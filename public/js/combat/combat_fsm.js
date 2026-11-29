@@ -27,9 +27,114 @@ import {
   CANONICAL_SPELLS,
   MagicCastController,
 } from './magic_runes.js';
+import {
+  BOSS_INTRO_TAUNT_BY_TITAN_ID,
+  resolveBossIntroTauntCandidates,
+} from '../game/animation_manifest.js';
+
+export { BOSS_INTRO_TAUNT_BY_TITAN_ID, resolveBossIntroTauntCandidates };
 
 export const FIXED_DT = 1 / 60;
 const COS_45_DEG = Math.SQRT1_2; // 0.7071067811865476
+
+/**
+ * Cycle 11 Physiological Human-Playable Windup Floor Caps (`BL 1..50+` & `Survivor Wave 1..25+`):
+ * Guarantees effective Titan windups NEVER compress below human visual-motor reaction thresholds:
+ *   - Light / standard strikes: `>= 420ms` (`0.420s`)
+ *   - Shield-break kicks / bashes / unparryable body strikes: `>= 520ms` (`0.520s`)
+ *   - Unblockable heavies / slams / chops: `>= 620ms` (`0.620s`)
+ */
+export const HUMAN_PLAYABLE_WINDUP_CAPS_SEC = Object.freeze({
+  LIGHT_MIN_SEC: 0.42,
+  SHIELD_BREAK_KICK_MIN_SEC: 0.52,
+  UNBLOCKABLE_HEAVY_MIN_SEC: 0.62,
+});
+
+export function classifyTitanStrikeFloorTier(rawStrike = {}) {
+  const cat = String(rawStrike?.attackCategory || 'WEAPON_LIGHT').toUpperCase();
+  const unblockable = rawStrike?.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
+  const parryable = rawStrike?.parryable !== false;
+  const baseWindup = Number(
+    rawStrike?.windupDurationSec ?? (rawStrike?.windupMs ? rawStrike.windupMs / 1000 : 0.55)
+  );
+  const isHeavyWeapon =
+    cat === 'WEAPON_HEAVY' &&
+    (unblockable ||
+      baseWindup >= 0.64 ||
+      Boolean(rawStrike?.isChop) ||
+      Boolean(rawStrike?.isHeavySlam) ||
+      Boolean(rawStrike?.isHeavyOvercommit) ||
+      Boolean(rawStrike?.triggersBlockBreakOnFinal) ||
+      Boolean(rawStrike?.triggersBreakOnDefense?.parry));
+
+  if (
+    isHeavyWeapon ||
+    cat === 'GRAB_BITE' ||
+    (unblockable && (Boolean(rawStrike?.isFinalChainPip) || (rawStrike?.damageMultiplier ?? 1) >= 1.35))
+  ) {
+    return 'UNBLOCKABLE_HEAVY';
+  }
+
+  if (
+    !parryable ||
+    unblockable ||
+    cat === 'BODY_KICK_STOMP' ||
+    cat === 'BODY_KICK' ||
+    cat === 'FOOT_STOMP' ||
+    cat === 'SHIELD_BASH' ||
+    cat === 'BODY_PUNCH_SWEEP' ||
+    cat === 'BODY_PUNCH'
+  ) {
+    return 'SHIELD_BREAK_KICK';
+  }
+
+  return 'LIGHT';
+}
+
+export function computeHumanPlayableWindupFloorSec(
+  rawStrike = {},
+  { isFirstStrike = false, isArenaPvp = false } = {}
+) {
+  const tier = classifyTitanStrikeFloorTier(rawStrike);
+  const cat = String(rawStrike?.attackCategory || 'WEAPON_LIGHT').toUpperCase();
+  const parryable = rawStrike?.parryable !== false;
+  const unblockable = rawStrike?.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
+  const baseWindup = Number(
+    rawStrike?.windupDurationSec ?? (rawStrike?.windupMs ? rawStrike.windupMs / 1000 : 0.55)
+  );
+
+  if (isArenaPvp) {
+    if (tier === 'UNBLOCKABLE_HEAVY') return HUMAN_PLAYABLE_WINDUP_CAPS_SEC.UNBLOCKABLE_HEAVY_MIN_SEC;
+    if (tier === 'SHIELD_BREAK_KICK') return HUMAN_PLAYABLE_WINDUP_CAPS_SEC.SHIELD_BREAK_KICK_MIN_SEC;
+    return HUMAN_PLAYABLE_WINDUP_CAPS_SEC.LIGHT_MIN_SEC;
+  }
+
+  const isHeavySlam =
+    cat === 'WEAPON_HEAVY' &&
+    (baseWindup >= 0.64 ||
+      Boolean(rawStrike?.triggersBlockBreakOnFinal) ||
+      Boolean(rawStrike?.triggersBreakOnDefense?.parry) ||
+      Boolean(rawStrike?.isHeavyOvercommit) ||
+      Boolean(rawStrike?.isHeavySlam));
+
+  let floorSec = isFirstStrike ? 0.48 : 0.45;
+  if (isHeavySlam) {
+    floorSec = Math.max(floorSec, 0.82);
+  } else if (!parryable || unblockable) {
+    floorSec = Math.max(floorSec, 0.68);
+  } else if (cat === 'WEAPON_HEAVY') {
+    floorSec = Math.max(floorSec, 0.58);
+  }
+
+  const hardPhysioFloor =
+    tier === 'UNBLOCKABLE_HEAVY'
+      ? HUMAN_PLAYABLE_WINDUP_CAPS_SEC.UNBLOCKABLE_HEAVY_MIN_SEC
+      : tier === 'SHIELD_BREAK_KICK'
+        ? HUMAN_PLAYABLE_WINDUP_CAPS_SEC.SHIELD_BREAK_KICK_MIN_SEC
+        : HUMAN_PLAYABLE_WINDUP_CAPS_SEC.LIGHT_MIN_SEC;
+
+  return Math.max(hardPhysioFloor, floorSec);
+}
 
 export const DUEL_STATES = Object.freeze({
   PRE_COMBAT_INSPECT: 'PRE_COMBAT_INSPECT',
@@ -701,8 +806,7 @@ export class ArenaTitanController {
 
     // Interpolate speed (1.25x fast -> 0.75x heavy) and damage (0.65x -> 1.50x)
     const sliderAnimSpeed = 1.25 - 0.50 * s;
-    const effectiveSpeed = sliderAnimSpeed * this.tierSpec.speedScalar;
-    const baseWindupSec = 0.50 / effectiveSpeed;
+    const effectiveSpeed = Math.max(0.35, sliderAnimSpeed * (this.tierSpec.speedScalar || 1.0));
     const dmgMultiplier = 0.65 + 0.85 * s;
     const isHeavyChop = s >= 0.65;
     const shieldDrain = s < 0.35 ? 1 : s < 0.65 ? 2 : 3;
@@ -711,6 +815,23 @@ export class ArenaTitanController {
     this.timeSinceLastSwingSec = 0;
     this.idleExhaustionRemainingSec = 4.0;
     const isFinalPip = this.remainingPips === 0;
+    const blockBehavior =
+      isFinalPip && isHeavyChop && this.tierSpec.unblockableFinisher
+        ? 'GUARD_CRUSH_UNBLOCKABLE'
+        : 'BLOCKABLE';
+    const rawWindupSec = 0.50 / effectiveSpeed;
+    const pvpFloorSec = computeHumanPlayableWindupFloorSec(
+      {
+        attackCategory: isHeavyChop ? 'WEAPON_HEAVY' : 'WEAPON_LIGHT',
+        isChop: isHeavyChop,
+        parryable: true,
+        blockBehavior,
+        isFinalChainPip: isFinalPip,
+        damageMultiplier: dmgMultiplier,
+      },
+      { isFirstStrike: false, isArenaPvp: true }
+    );
+    const baseWindupSec = Math.max(pvpFloorSec, rawWindupSec);
 
     return {
       moveName: isHeavyChop ? 'Titan Heavy Chop' : 'Titan Arena Slash',
@@ -723,10 +844,7 @@ export class ArenaTitanController {
       scratchable: baseWindupSec >= 0.65,
       parryable: true,
       clashChanceOnParry: isHeavyChop ? 0.25 : 0.0,
-      blockBehavior:
-        isFinalPip && isHeavyChop && this.tierSpec.unblockableFinisher
-          ? 'GUARD_CRUSH_UNBLOCKABLE'
-          : 'BLOCKABLE',
+      blockBehavior,
       shieldDrainPoints: shieldDrain,
       validDodges: resolveValidDodgesForSwing({ swingTravelDir: dir }),
       damageMultiplier: dmgMultiplier,
@@ -755,20 +873,35 @@ export class ArenaTitanController {
     this.idleExhaustionRemainingSec = 4.0;
 
     const swings = [];
+    const tierSpd = Math.max(0.35, this.tierSpec.speedScalar || 1.0);
     for (let i = 0; i < hitCount; i += 1) {
       const isLast = i === hitCount - 1;
+      const attackCategory = i % 2 === 0 ? 'SHIELD_BASH' : 'BODY_KICK_STOMP';
+      const blockBehavior = i % 2 === 0 || isLast ? 'GUARD_CRUSH_UNBLOCKABLE' : 'BLOCKABLE';
+      const damageMultiplier = isLast ? 1.45 : 0.95;
+      const furyFloorSec = computeHumanPlayableWindupFloorSec(
+        {
+          attackCategory,
+          parryable: false,
+          blockBehavior,
+          isFinalChainPip: isLast,
+          damageMultiplier,
+        },
+        { isFirstStrike: i === 0, isArenaPvp: true }
+      );
+      const windupDurationSec = Math.max(furyFloorSec, (isLast ? 0.66 : 0.54) / tierSpd);
       swings.push({
         moveName: isLast ? 'Titan Fury Finisher Slam' : `Titan Fury Kick/Bash ${i + 1}`,
-        attackCategory: i % 2 === 0 ? 'SHIELD_BASH' : 'BODY_KICK_STOMP',
+        attackCategory,
         trajectory: isLast ? 'Up -> Down' : i % 2 === 0 ? 'Center' : 'L -> R',
-        windupDurationSec: (isLast ? 0.58 : 0.42) / this.tierSpec.speedScalar,
+        windupDurationSec,
         scratchable: false,
         parryable: false,
         clashChanceOnParry: 0,
-        blockBehavior: i % 2 === 0 || isLast ? 'GUARD_CRUSH_UNBLOCKABLE' : 'BLOCKABLE',
+        blockBehavior,
         shieldDrainPoints: 2,
         validDodges: i % 2 === 0 || isLast ? ['LEFT', 'RIGHT'] : ['LEFT'],
-        damageMultiplier: isLast ? 1.45 : 0.95,
+        damageMultiplier,
         bonusElement: this.tierSpec.chopElement,
         bonusElementDamage: this.tierSpec.chopElemBonus,
         triggersBreakOnDefense: {
@@ -821,6 +954,7 @@ export class CombatFSM {
     this.strictOpposingParryOnly = options.strictOpposingParryOnly ?? false;
     this.mode = options.mode ?? 'CAMPAIGN'; // 'CAMPAIGN' | 'SURVIVAL' | 'ARENA_PVP'
     this.bloodlineIndex = options.bloodlineIndex ?? 1;
+    this.survivorWave = Math.max(0, Number(options.survivorWave) || 0);
     this.onEvent = options.onEvent ?? null;
     this.enemyChainProvider = options.enemyChainProvider ?? null;
 
@@ -949,6 +1083,7 @@ export class CombatFSM {
       undisarmable: Boolean(titanSpec.undisarmable || titanSpec.id === 'titan_25'), // Gortoel
       speedScalar: titanSpec.speedScalar ?? 1.0,
       chains: titanSpec.chains ?? null,
+      introTauntCandidates: resolveBossIntroTauntCandidates(titanSpec.id ?? 'titan_09'),
     };
 
     this.magicController.configureRing(this.player.ring, this.player.magicStat);
@@ -1052,6 +1187,17 @@ export class CombatFSM {
   }
 
   engageCombat(skipIntro = false) {
+    const introCandidates =
+      this.titan.introTauntCandidates || resolveBossIntroTauntCandidates(this.titan.id);
+    const hasBespokeBossIntro = Boolean(BOSS_INTRO_TAUNT_BY_TITAN_ID[this.titan.id]);
+    if (!skipIntro || hasBespokeBossIntro) {
+      this._emit('BOSS_INTRO_TAUNT', {
+        titanId: this.titan.id,
+        candidates: introCandidates,
+        primaryClip: introCandidates[0] || 'Intro_Taunt',
+        hasBespokeBossIntro,
+      });
+    }
     if (skipIntro) {
       this._enterNeutralStandoff(0.45);
     } else {
@@ -1061,8 +1207,25 @@ export class CombatFSM {
 
   _enterState(nextState, durationSec = 0) {
     const prev = this.state;
+    const safeDur = Number.isFinite(durationSec) && durationSec >= 0 ? durationSec : 0;
+
+    // Cleanly tear down transient state invariants when exiting modal/QTE sub-states
+    if (prev === DUEL_STATES.MAGIC_RUNE_CANVAS && nextState !== DUEL_STATES.MAGIC_RUNE_CANVAS) {
+      if (this.magicController.canvasOpen) {
+        this.magicController.canvasOpen = false;
+        this.magicController.activeStrokeByPointer.clear();
+        this.magicController.multiStrokeGraceTimerSec = null;
+      }
+    }
+    if (prev === DUEL_STATES.STAB_OPPORTUNITY && nextState !== DUEL_STATES.STAB_OPPORTUNITY) {
+      this.stabManager.reset();
+    }
+    if (prev === DUEL_STATES.SUPER_SEQUENCE && nextState !== DUEL_STATES.SUPER_SEQUENCE) {
+      this.superPhase = 'NONE';
+    }
+
     this.state = nextState;
-    this.stateTimerSec = durationSec;
+    this.stateTimerSec = safeDur;
 
     if (nextState === DUEL_STATES.SWORD_CLASH_QTE) {
       this.input.setMode('CLASH_QTE');
@@ -1080,7 +1243,7 @@ export class CombatFSM {
       }
     }
 
-    this._emit('STATE_CHANGED', { from: prev, to: nextState, durationSec });
+    this._emit('STATE_CHANGED', { from: prev, to: nextState, durationSec: safeDur });
   }
 
   _enterNeutralStandoff(decisionDelaySec = null) {
@@ -1096,25 +1259,31 @@ export class CombatFSM {
   }
 
   _addSuper(amountBase) {
-    if (amountBase <= 0) return;
+    if (amountBase <= 0 || !Number.isFinite(amountBase)) return;
     const prev = this.superMeter;
     const scaled = amountBase * (this.player.superChargeMultiplier ?? 1.0);
-    this.superMeter = Math.min(100.0, this.superMeter + scaled);
+    this.superMeter = Math.min(100.0, Math.max(0, this.superMeter + scaled));
     if (prev < 100.0 && this.superMeter >= 100.0) {
       this._emit('BANNER_CALLOUT', { banner: 'SUPER READY!' });
     }
   }
 
   _computeEffectiveTitanAnimSpeed() {
-    const bl = Math.max(1, Math.abs(this.bloodlineIndex));
+    const rawBL = Number.isFinite(this.bloodlineIndex) ? Math.abs(this.bloodlineIndex) : 1;
+    const waveEqBL = this.survivorWave > 0 ? Math.ceil(this.survivorWave / 2) : 1;
+    const bl = Math.max(1, rawBL, waveEqBL);
     const blScalar = Math.min(1.42, 1.0 + 0.035 * (bl - 1));
     const rageScalar = this.titan.hp <= 0.35 * this.titan.maxHP ? 1.15 : 1.0;
     const phase2Scalar = this.titan.raidriarPhase2 ? 1.20 : 1.0;
-    const rawPreChill = Math.min(1.60, this.titan.speedScalar * blScalar * rageScalar * phase2Scalar);
+    const baseSpeed =
+      Number.isFinite(this.titan.speedScalar) && this.titan.speedScalar > 0
+        ? this.titan.speedScalar
+        : 1.0;
+    const rawPreChill = Math.min(1.60, baseSpeed * blScalar * rageScalar * phase2Scalar);
     const compressedPreChill =
       rawPreChill <= 1.12 ? rawPreChill : 1.12 + Math.min(0.26, (rawPreChill - 1.12) * 0.55);
     const chillScalar = this.chillRemainingSec > 0 ? 0.85 : 1.0;
-    return compressedPreChill * chillScalar;
+    return Math.max(0.35, compressedPreChill * chillScalar);
   }
 
   _buildDefaultTitanChain() {
@@ -1287,32 +1456,23 @@ export class CombatFSM {
       return;
     }
 
-    const baseWindup = raw.windupDurationSec ?? 0.55;
+    const baseWindup =
+      Number.isFinite(raw.windupDurationSec) && raw.windupDurationSec > 0
+        ? raw.windupDurationSec
+        : raw.windupMs
+          ? raw.windupMs / 1000
+          : 0.55;
     const rawScaledWindup = baseWindup / animSpeed;
 
-    // Enforce Human Perceptual-Motor Fairness Floors (`>= 480ms` lead light / `>= 450ms` mid-flurry,
-    // `>= 680ms` unparryable/unblockable, `>= 820ms` heavy slam -> `>= 900ms` total impact)
+    // Enforce Cycle 11 Physiological Human-Playable Windup Floor Cap (`>= 420ms` light,
+    // `>= 520ms` shield-break kick/bash, `>= 620ms` unblockable heavy) + Campaign fairness floors!
     const isFirstStrike =
       this.chainIndex === 0 || (this.chainIndex === 1 && Boolean(this.activeChain[0]?.isStepback));
-    const parryable = raw.parryable !== false;
-    const unblockable = raw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
-    const cat = String(raw.attackCategory || 'WEAPON_LIGHT');
-    const isHeavySlam =
-      cat === 'WEAPON_HEAVY' &&
-      (baseWindup >= 0.64 ||
-        Boolean(raw.triggersBlockBreakOnFinal) ||
-        Boolean(raw.triggersBreakOnDefense?.parry) ||
-        Boolean(raw.isHeavyOvercommit) ||
-        Boolean(raw.isHeavySlam));
-
-    let minWindupFloor = isFirstStrike ? 0.48 : 0.45;
-    if (isHeavySlam) {
-      minWindupFloor = Math.max(minWindupFloor, 0.82);
-    } else if (!parryable || unblockable) {
-      minWindupFloor = Math.max(minWindupFloor, 0.68);
-    } else if (cat === 'WEAPON_HEAVY') {
-      minWindupFloor = Math.max(minWindupFloor, 0.58);
-    }
+    const minWindupFloor = computeHumanPlayableWindupFloorSec(raw, {
+      isFirstStrike,
+      isArenaPvp: Boolean(raw.isArenaPvpSwipe),
+    });
+    const floorTier = classifyTitanStrikeFloorTier(raw);
 
     const scaledWindup = Math.max(minWindupFloor, rawScaledWindup);
     const parryLead = (this.titan.isFastBoss ? 0.20 : 0.24) / Math.max(1.0, animSpeed * 0.85);
@@ -1322,6 +1482,8 @@ export class CombatFSM {
 
     this.currentSwing = {
       ...raw,
+      floorTier,
+      minWindupFloorSec: minWindupFloor,
       scaledWindupSec: scaledWindup,
       windupPhaseSec: windupBeforeParry,
       parryLeadSec: parryLead,
@@ -1800,8 +1962,9 @@ export class CombatFSM {
       case 'DODGE_RIGHT':
         this._onDodgeStart('RIGHT');
         break;
-      case 'DODGE_END':
-        if (this.dodge.side === intent.side) {
+      case 'DODGE_END': {
+        const endSide = String(intent.side || intent.direction || '').toUpperCase();
+        if (!endSide || this.dodge.side === endSide) {
           this.dodge.held = false;
           if (this.dodge.phase === 'ACTIVE' && this.dodge.timerSec > 0.42) {
             // End extended hold cleanly into recovery
@@ -1810,6 +1973,7 @@ export class CombatFSM {
           }
         }
         break;
+      }
       case 'BLOCK_START':
         this._onBlockStart();
         break;
@@ -1827,19 +1991,40 @@ export class CombatFSM {
         this._tryOpenMagicCanvas();
         break;
       case 'RUNE_POINTER_DOWN':
-        this.magicController.beginStroke(intent.pointerId, intent.x, intent.yUp);
+        if (this.state === DUEL_STATES.MAGIC_RUNE_CANVAS) {
+          this.magicController.beginStroke(
+            intent.pointerId ?? 1,
+            Number.isFinite(intent.x) ? intent.x : 0,
+            Number.isFinite(intent.yUp) ? intent.yUp : 0
+          );
+        }
         break;
       case 'RUNE_POINTER_MOVE':
-        this.magicController.moveStroke(intent.pointerId, intent.x, intent.yUp);
+        if (this.state === DUEL_STATES.MAGIC_RUNE_CANVAS) {
+          this.magicController.moveStroke(
+            intent.pointerId ?? 1,
+            Number.isFinite(intent.x) ? intent.x : 0,
+            Number.isFinite(intent.yUp) ? intent.yUp : 0
+          );
+        }
         break;
       case 'RUNE_POINTER_UP': {
-        const res = this.magicController.endStroke(intent.pointerId, intent.x, intent.yUp);
-        if (res) this._resolveMagicCanvasResult(res);
+        if (this.state === DUEL_STATES.MAGIC_RUNE_CANVAS) {
+          const res = this.magicController.endStroke(
+            intent.pointerId ?? 1,
+            Number.isFinite(intent.x) ? intent.x : 0,
+            Number.isFinite(intent.yUp) ? intent.yUp : 0
+          );
+          if (res) this._resolveMagicCanvasResult(res);
+        }
         break;
       }
       case 'RUNE_QUICK_KEY': {
-        const res = this.magicController.quickCastSlot(intent.slotIndex);
-        if (res) this._resolveMagicCanvasResult(res);
+        if (this.state === DUEL_STATES.MAGIC_RUNE_CANVAS) {
+          const slotIdx = Math.max(0, Math.trunc(Number(intent.slotIndex) || 0));
+          const res = this.magicController.quickCastSlot(slotIdx);
+          if (res) this._resolveMagicCanvasResult(res);
+        }
         break;
       }
       case 'CLASH_TAP':
@@ -1872,8 +2057,11 @@ export class CombatFSM {
     if (
       this.state === DUEL_STATES.SWORD_CLASH_QTE ||
       this.state === DUEL_STATES.MAGIC_RUNE_CANVAS ||
+      this.state === DUEL_STATES.MAGIC_CAST_EFFECT ||
       this.state === DUEL_STATES.SUPER_SEQUENCE ||
-      this.state === DUEL_STATES.PLAYER_HIT_STAGGER
+      this.state === DUEL_STATES.PLAYER_HIT_STAGGER ||
+      this.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE ||
+      this.state === DUEL_STATES.FINISHING_BONUS_PHASE
     ) {
       return;
     }
@@ -1887,14 +2075,15 @@ export class CombatFSM {
       this.block.held = false;
       this._emit('PLAYER_BLOCK_END', { reason: 'DODGE_CANCEL' });
     }
-    this.dodge.side = side;
+    const normSide = String(side || '').toUpperCase() === 'LEFT' ? 'LEFT' : 'RIGHT';
+    this.dodge.side = normSide;
     this.dodge.held = true;
     this.dodge.phase = 'STARTUP';
     this.dodge.timerSec = 2 * FIXED_DT; // 2 frames (33.3ms) startup!
-    const clip = side === 'LEFT' ? 'Dodge_Left' : 'Dodge_Right';
+    const clip = normSide === 'LEFT' ? 'Dodge_Left' : 'Dodge_Right';
     this._emit('PLAYER_DODGE_START', {
-      side,
-      direction: side,
+      side: normSide,
+      direction: normSide,
       animClip: clip,
       clip,
     });
@@ -1908,8 +2097,11 @@ export class CombatFSM {
     if (
       this.state === DUEL_STATES.SWORD_CLASH_QTE ||
       this.state === DUEL_STATES.MAGIC_RUNE_CANVAS ||
+      this.state === DUEL_STATES.MAGIC_CAST_EFFECT ||
       this.state === DUEL_STATES.SUPER_SEQUENCE ||
-      this.state === DUEL_STATES.PLAYER_HIT_STAGGER
+      this.state === DUEL_STATES.PLAYER_HIT_STAGGER ||
+      this.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE ||
+      this.state === DUEL_STATES.FINISHING_BONUS_PHASE
     ) {
       return;
     }
@@ -1929,9 +2121,13 @@ export class CombatFSM {
     if (this.superMeter < 100.0 || this.player.hp <= 0) return false;
     if (
       this.state === DUEL_STATES.SWORD_CLASH_QTE ||
+      this.state === DUEL_STATES.SUPER_SEQUENCE ||
       this.state === DUEL_STATES.PLAYER_HIT_STAGGER ||
+      this.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE ||
       this.state === DUEL_STATES.FINISHING_BONUS_PHASE ||
-      this.state === DUEL_STATES.PRE_COMBAT_INSPECT
+      this.state === DUEL_STATES.PRE_COMBAT_INSPECT ||
+      this.state === DUEL_STATES.VICTORY_SUMMARY ||
+      this.state === DUEL_STATES.PLAYER_DEFEAT
     ) {
       return false;
     }
@@ -1961,6 +2157,7 @@ export class CombatFSM {
     if (
       this.state === DUEL_STATES.PRE_COMBAT_INSPECT ||
       this.state === DUEL_STATES.SWORD_CLASH_QTE ||
+      this.state === DUEL_STATES.STAB_OPPORTUNITY ||
       this.state === DUEL_STATES.SUPER_SEQUENCE ||
       this.state === DUEL_STATES.MAGIC_RUNE_CANVAS ||
       this.state === DUEL_STATES.MAGIC_CAST_EFFECT ||
@@ -2146,8 +2343,13 @@ export class CombatFSM {
   }
 
   _onStabTap(intent) {
-    if (!this.stabManager.isActive()) return;
-    if (intent.type === 'STAB_TAP' && !this.stabManager.hitTest(intent.x, intent.yUp, false)) {
+    if (this.state !== DUEL_STATES.STAB_OPPORTUNITY || !this.stabManager.isActive()) return;
+    if (
+      intent.type === 'STAB_TAP' &&
+      (!Number.isFinite(intent.x) ||
+        !Number.isFinite(intent.yUp) ||
+        !this.stabManager.hitTest(intent.x, intent.yUp, false))
+    ) {
       return;
     }
 
@@ -2578,6 +2780,9 @@ export class CombatFSM {
   /* ------------------------------------------------------------------------ */
 
   step(dtRealSec = FIXED_DT) {
+    if (!Number.isFinite(dtRealSec) || dtRealSec < 0) {
+      dtRealSec = FIXED_DT;
+    }
     // Drain any queued input controller intents first
     const intents = this.input.drainIntents();
     for (const intent of intents) {
@@ -2752,11 +2957,15 @@ export class CombatFSM {
       case DUEL_STATES.TITAN_WINDUP: {
         this.swingElapsedSec += dtWorld;
         this.stateTimerSec -= dtWorld;
-        if (this.stateTimerSec <= 0 && this.currentSwing) {
-          this._enterState(
-            DUEL_STATES.TITAN_ACTIVE_SWING,
-            this.currentSwing.activeWindowSec
-          );
+        if (this.stateTimerSec <= 0) {
+          if (this.currentSwing) {
+            this._enterState(
+              DUEL_STATES.TITAN_ACTIVE_SWING,
+              this.currentSwing.activeWindowSec
+            );
+          } else {
+            this._enterNeutralStandoff(0.35);
+          }
         }
         break;
       }
@@ -2803,8 +3012,18 @@ export class CombatFSM {
 
       case DUEL_STATES.STAB_OPPORTUNITY: {
         const stabUpd = this.stabManager.update(dtRealSec);
-        if (stabUpd.expired) {
+        if (stabUpd.expired || !this.stabManager.isActive()) {
+          this.stabManager.reset();
           this._enterNeutralStandoff(0.35);
+        } else if (this.stabManager.activeReticle) {
+          this.stateTimerSec = Math.max(0, this.stabManager.activeReticle.remainingSec);
+        }
+        break;
+      }
+
+      case DUEL_STATES.MAGIC_RUNE_CANVAS: {
+        if (!this.magicController.canvasOpen) {
+          this._enterNeutralStandoff(0.30);
         }
         break;
       }

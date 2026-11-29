@@ -371,9 +371,24 @@ def add_shield_interior_rig(
         riser.apply_translation([0.0, 0.01, z_contact + riser_depth * 0.5 - 0.004])
         b.add_mesh(riser, mat_dark_iron, crease_deg=30.0)
 
-    pad = trimesh.creation.box(extents=[0.105, min(0.30, h * 0.42), 0.012])
+    mat_brass = MatSpec(f"{sid}_BuckleBrass", [0.86, 0.69, 0.28, 1.0], 0.92, 0.20, tex_set="mat_forged_steel", normal_scale=0.18)
+    pad_h = min(0.30, h * 0.42)
+    pad = trimesh.creation.box(extents=[0.106, pad_h, 0.011])
     pad.apply_translation([0.0, 0.01, z_contact - 0.004])
     b.add_mesh(pad, mat_pad, crease_deg=40.0)
+
+    # 6 Quilted Diamond Leather Cushion Tufts + 4 Brass Tufting Buttons along `-Z` Arm-Cushion!
+    for qi_y in (-0.30, 0.0, +0.30):
+        for q_sgn in (-1.0, 1.0):
+            tuft = trimesh.creation.icosphere(subdivisions=2, radius=0.024)
+            tuft.apply_scale([0.92, 1.32, 0.28])
+            tuft.apply_translation([q_sgn * 0.024, 0.01 + qi_y * pad_h, z_contact - 0.008])
+            b.add_mesh(tuft, mat_leather, crease_deg=55.0)
+    for bi_y in (-0.16, +0.16):
+        for b_sgn in (-1.0, 1.0):
+            t_btn = trimesh.creation.icosphere(subdivisions=1, radius=0.0045)
+            t_btn.apply_translation([b_sgn * 0.024, 0.01 + bi_y * pad_h, z_contact - 0.012])
+            b.add_mesh(t_btn, mat_brass, crease_deg=45.0)
 
     for idx_s, sy in enumerate((-min(0.115, h * 0.18), +min(0.125, h * 0.19))):
         # Wide flat arched heavy-leather forearm cuff strap (`width=0.044m, thick=0.007m`) anchored directly at `Z = 0.000m`!
@@ -407,18 +422,39 @@ def add_shield_interior_rig(
             for ry_o in (-0.015, +0.015):
                 rv_b = trimesh.creation.icosphere(subdivisions=1, radius=0.0055)
                 rv_b.apply_translation([sign * 0.076, sy + ry_o, z_contact - 0.006])
-                b.add_mesh(rv_b, mat_iron_trim)
+                b.add_mesh(rv_b, mat_brass)
 
-        # Upper strap gets forged brass/steel buckle; lower hand-strap gets solid iron grip bar (`step_177_shot_1`!)
+        # Upper enarme strap gets Hollow Beveled Brass Frame Buckle + Prong Tongue + Eyelets;
+        # Lower hand-station gets Cord-Wrapped Steel Fist-Bar (`guige` / grip handle) + Brass Ferrules!
         if idx_s == 1:
-            buckle = trimesh.creation.box(extents=[0.028, 0.052, 0.010])
-            buckle.apply_translation([0.0, sy, z_contact - 0.045])
-            b.add_mesh(buckle, mat_iron_trim, crease_deg=28.0)
+            bz_bk = z_contact - 0.044
+            for bx_b, by_b, bw_b, bh_b in [(0.0, sy + 0.024, 0.036, 0.007), (0.0, sy - 0.024, 0.036, 0.007), (-0.015, sy, 0.007, 0.054), (+0.015, sy, 0.007, 0.054)]:
+                b_rail = trimesh.creation.box(extents=[bw_b, bh_b, 0.009])
+                b_rail.apply_translation([bx_b, by_b, bz_bk])
+                b.add_mesh(b_rail, mat_brass, crease_deg=24.0)
+            prong_b = trimesh.creation.box(extents=[0.022, 0.0045, 0.011])
+            prong_b.apply_transform(trimesh.transformations.rotation_matrix(0.18, [0, 1, 0]))
+            prong_b.apply_translation([0.004, sy, bz_bk - 0.002])
+            b.add_mesh(prong_b, mat_brass, crease_deg=24.0)
+            for ey_x in (-0.034, -0.048):
+                eye_r = trimesh.creation.annulus(r_min=0.0025, r_max=0.0052, height=0.009, sections=12)
+                eye_r.apply_translation([ey_x, sy, z_contact - 0.037])
+                b.add_mesh(eye_r, mat_brass, crease_deg=32.0)
         else:
-            grip_bar = trimesh.creation.cylinder(radius=0.012, height=0.145, sections=14)
+            grip_bar = trimesh.creation.cylinder(radius=0.0115, height=0.146, sections=16)
             grip_bar.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
             grip_bar.apply_translation([0.0, sy, z_contact - 0.032])
             b.add_mesh(grip_bar, mat_dark_iron, crease_deg=35.0)
+            for gx_r in np.linspace(-0.046, +0.046, 7):
+                g_rib = trimesh.creation.torus(major_radius=0.0122, minor_radius=0.0028, major_sections=16, minor_sections=8)
+                g_rib.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [0, 1, 0]))
+                g_rib.apply_translation([float(gx_r), sy, z_contact - 0.032])
+                b.add_mesh(g_rib, mat_leather, crease_deg=45.0)
+            for fx_g in (-0.058, +0.058):
+                g_fer = trimesh.creation.cylinder(radius=0.0145, height=0.010, sections=16)
+                g_fer.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [0, 1, 0]))
+                g_fer.apply_translation([fx_g, sy, z_contact - 0.032])
+                b.add_mesh(g_fer, mat_brass, crease_deg=32.0)
 
 
 def build_sunstorm_shield(item: dict) -> MultiMatGLBBuilder:
@@ -483,26 +519,8 @@ def build_sunstorm_shield(item: dict) -> MultiMatGLBBuilder:
     cyan_ring.apply_translation([0.0, 0.02, 0.066])
     b.add_mesh(cyan_ring, mat_cyan)
 
-    # Rear spine brace bar + authentic dual buckled leather forearm harness anchored at `Z = 0.000m`!
-    brace = trimesh.creation.box(extents=[0.068, 0.46, 0.024])
-    brace.apply_translation([0.0, 0.02, 0.012])
-    b.add_mesh(brace, mat_gold)
-    for idx_s, sy in enumerate((-0.11, 0.14)):
-        s_angs = np.linspace(0.0, math.pi, 16)
-        sv_s, sf_s = [], []
-        for sa in s_angs:
-            sx = -0.072 * math.cos(sa)
-            sz = 0.001 - 0.044 * math.sin(sa)
-            sv_s.extend([[sx, sy - 0.022, sz], [sx, sy + 0.022, sz], [sx * 0.90, sy + 0.022, sz + 0.007], [sx * 0.90, sy - 0.022, sz + 0.007]])
-        for k in range(len(s_angs) - 1):
-            a, c = k * 4, (k + 1) * 4
-            for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
-                sf_s.extend([[a + i0, c + i0, c + i1], [a + i0, c + i1, a + i1]])
-        b.add_mesh(trimesh.Trimesh(vertices=sv_s, faces=sf_s, process=False), mat_leather, crease_deg=38.0)
-        if idx_s == 1:
-            buckle = trimesh.creation.box(extents=[0.028, 0.052, 0.010])
-            buckle.apply_translation([0.0, sy, -0.045])
-            b.add_mesh(buckle, mat_gold, crease_deg=28.0)
+    # Quilted rear leather arm-pad + golden spine brace + hollow golden buckle & cord-wrapped grip bar (`Z = 0.000m`)!
+    add_shield_interior_rig(b, "shd_12", "pointed_oval_sunburst", 0.64, 0.96, 0.065, mat_iron_trim=mat_gold, mat_leather=mat_leather, is_scifi=False)
     return b
 
 
@@ -1757,13 +1775,27 @@ def build_base_knight_helm_shell(
         b.add_mesh(loft_curved_cylinder_shell(0.092, 0.110, 0.018, 0.126, -1.05, -0.14, n_y=8, n_a=12), mat_shell, crease_deg=35.0)
         b.add_mesh(loft_curved_cylinder_shell(0.092, 0.110, 0.018, 0.126, +0.14, +1.05, n_y=8, n_a=12), mat_shell, crease_deg=35.0)
 
-    # 4 Domed Faceplate Rivets flanking the brow & nose bridge (exact `Steel Helm` detail in `step_315_shot_2`!)
+    # 4 Domed Faceplate Rivets + Chamfered Metallic Eye-Slit Glint Lips & Cheek Breath-Vent Bezels (`gold_03` macro craft!)
     if vkey not in ("visor_scifi_hud", "visor_skull"):
         for sign in (-1.0, 1.0):
             for rx_v, ry_v, rz_v in [(0.020, 0.140, 0.122), (0.048, 0.114, 0.106)]:
                 friv = trimesh.creation.icosphere(subdivisions=1, radius=0.0042)
                 friv.apply_translation([sign * rx_v, ry_v, rz_v])
                 b.add_mesh(friv, mat_trim, crease_deg=45.0)
+            # Upper & lower chamfered ocular eye-slit glint lips (`y = 0.136` & `y = 0.119`, keeping `y=0.128` slit 100% open!)
+            for ey_l, tilt_x in ((0.1365, +0.42), (0.1195, -0.42)):
+                lip = trimesh.creation.box(extents=[0.046, 0.0036, 0.006])
+                lip.apply_transform(trimesh.transformations.rotation_matrix(tilt_x, [1, 0, 0]))
+                lip.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.30, [0, 1, 0]))
+                lip.apply_translation([sign * 0.036, ey_l, 0.117])
+                b.add_mesh(lip, mat_trim, crease_deg=22.0)
+            # 3 Recessed Lower-Cheek Breath-Vent Slots (`y = 0.058..0.082`)
+            for bv_i in range(3):
+                b_vent = trimesh.creation.box(extents=[0.018, 0.0035, 0.005])
+                b_vent.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.48, [0, 1, 0]))
+                b_vent.apply_transform(trimesh.transformations.rotation_matrix(sign * 0.20, [0, 0, 1]))
+                b_vent.apply_translation([sign * (0.042 + 0.004 * bv_i), 0.082 - 0.011 * bv_i, 0.106 - 0.005 * bv_i])
+                b.add_mesh(b_vent, mat_dark_visor, crease_deg=24.0)
 
     # Raised Open-Slit Golden Crusader Cruciform Visor Frame (`gold_03_modular_armor_socket_craft.jpg`!)
     # Leaves the `11mm` horizontal eye-slit (`y=0.128`) and `11mm` vertical breath-slit (`x=0.0`) 100% open & dark!

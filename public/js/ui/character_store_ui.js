@@ -30,6 +30,36 @@ export const STORE_CATEGORIES = Object.freeze([
   { id: "ring", label: "Rings" },
 ]);
 
+/**
+ * Cycle 11: Computes live per-stat comparison deltas (`+ATK`, `+HP`, `+SHD`, `+MAG`)
+ * between `candidateItem` and `equippedItem` in the same slot.
+ */
+export function computeItemStatDeltas(candidateItem, equippedItem = null) {
+  if (!candidateItem) return [];
+  const cStats = candidateItem.stats || candidateItem;
+  const eStats = equippedItem ? (equippedItem.stats || equippedItem) : {};
+  const defs = [
+    { key: "attack", label: "ATK" },
+    { key: "health", label: "HP" },
+    { key: "shield", label: "SHD" },
+    { key: "magic", label: "MAG" },
+  ];
+  const out = [];
+  for (const { key, label } of defs) {
+    const cv = Number(cStats?.[key] || 0);
+    const ev = Number(eStats?.[key] || 0);
+    if (cv === 0 && ev === 0) continue;
+    const diff = cv - ev;
+    const cls = diff > 0 ? "is-pos" : diff < 0 ? "is-neg" : "is-even";
+    const text = diff > 0 ? `+${diff} ${label}` : diff < 0 ? `${diff} ${label}` : `=0 ${label}`;
+    out.push({ key, label, diff, cls, text });
+  }
+  if (out.length === 0) {
+    out.push({ key: "stats", label: "STATS", diff: 0, cls: "is-even", text: "=0 STATS" });
+  }
+  return out;
+}
+
 export class CharacterStoreUI {
   constructor({ onAction = () => {}, audio = null } = {}) {
     this.onAction = onAction;
@@ -491,15 +521,25 @@ export class CharacterStoreUI {
     const titleAndOrbRow = doc.createElement("div");
     titleAndOrbRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;";
 
+    const eqIdInCat = s.equipped?.[cat] || null;
+    const equippedInCat = eqIdInCat ? (s.catalog || []).find((it) => it.id === eqIdInCat) || null : null;
+    const deltaPills = !isEquipped ? computeItemStatDeltas(item, equippedInCat) : [];
+    const deltaStripHtml = !isEquipped
+      ? `<div class="ib-stat-delta-strip"><span class="ib-stat-delta-kicker">VS EQUIPPED:</span>${deltaPills
+          .map((d) => `<span class="ib-stat-delta-pill ${d.cls}">${escapeHtml(d.text)}</span>`)
+          .join("")}</div>`
+      : `<div class="ib-stat-delta-strip"><span class="ib-stat-delta-pill is-even">EQUIPPED IN SLOT</span></div>`;
+
     const itemTitleBlock = doc.createElement("div");
     itemTitleBlock.style.cssText = "min-width:0;";
     itemTitleBlock.innerHTML = `
       <div style="font-family:var(--ib-font-display);font-weight:900;font-size:clamp(0.98rem,1.85vw,1.24rem);line-height:1.1;color:#fff;text-shadow:0 2px 8px #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
         ${escapeHtml(item.name)} <span style="font-size:0.76rem;color:var(--ib-text-silver);font-weight:700;">${owned ? "x1" : `$${basePrice.toLocaleString()}`}</span>
       </div>
-      <div style="font-size:0.68rem;line-height:1.15;color:var(--ib-gold-bright);text-shadow:0 1px 4px #000;">
+      <div style="font-size:0.66rem;line-height:1.15;color:var(--ib-gold-bright);text-shadow:0 1px 4px #000;">
         ${owned ? `Sell: $${sellValue.toLocaleString()} (${isMastered ? "50% Mastered" : "25% Base"})` : `Price: $${basePrice.toLocaleString()}`}
       </div>
+      ${deltaStripHtml}
     `;
 
     const orbGroup = doc.createElement("div");
@@ -541,14 +581,19 @@ export class CharacterStoreUI {
     orbGroup.appendChild(mainOrb);
     titleAndOrbRow.append(itemTitleBlock, orbGroup);
 
-    // Sleek 24px-high Single-Row Glowing Ice-Blue MASTERED / XP Progress Bar!
+    // Sleek 24px Gold Mastery XP Progress Bar -> Gleaming `★ MASTERED (+1 SP)` Badge (Cycle 11)!
+    const mastTierSuffix = isMastered && (mInfo.masteredLevel || 1) > 1 ? ` ^${mInfo.masteredLevel}` : "";
     const mastBanner = doc.createElement("div");
-    mastBanner.className = `ib-ice-mastery-banner${isMastered ? " is-mastered" : ""}`;
+    mastBanner.className = `ib-ice-mastery-banner ib-gold-mastery-bar${isMastered ? " is-mastered" : ""}`;
     mastBanner.innerHTML = `
-      <div class="ib-ice-mastery-fill" style="width:${pct}%;"></div>
-      <div class="ib-ice-mastery-title">${isMastered ? "MASTERED" : "MASTERY"}</div>
+      <div class="ib-ice-mastery-fill ib-gold-mastery-fill" style="width:${pct}%;"></div>
+      <div class="ib-ice-mastery-title">${
+        isMastered
+          ? `<span class="ib-mastered-star-badge">★ MASTERED${mastTierSuffix} (+1 SP)</span>`
+          : `MASTERY (${pct}%)`
+      }</div>
       <div class="ib-ice-mastery-sub">
-        ${isMastered ? `XP ${Number(targetXp).toLocaleString()} (+1 SP)` : `XP ${Number(mInfo.xp).toLocaleString()} / ${Number(targetXp).toLocaleString()}`}
+        XP ${Number(isMastered ? targetXp : mInfo.xp).toLocaleString()} / ${Number(targetXp).toLocaleString()}
       </div>
     `;
 

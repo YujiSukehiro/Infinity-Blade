@@ -61,6 +61,8 @@ import {
 import {
   ANIMATION_MANIFEST,
   CLASH_STRAIN_CLIP_CANDIDATES,
+  BOSS_INTRO_TAUNT_BY_TITAN_ID,
+  resolveBossIntroTauntCandidates,
   resolveDirectionalHitReactCandidates,
 } from './game/animation_manifest.js';
 import {
@@ -100,7 +102,18 @@ import {
   resolveStrikeApexSpec,
   computeComboCrescendoProfile,
   classifyShieldMaterial,
+  HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
+  classifyTitanStrikeFloorTier,
+  computeHumanPlayableWindupFloorSec,
 } from './combat/combat_fsm.js';
+
+export {
+  BOSS_INTRO_TAUNT_BY_TITAN_ID,
+  resolveBossIntroTauntCandidates,
+  HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
+  classifyTitanStrikeFloorTier,
+  computeHumanPlayableWindupFloorSec,
+};
 
 /* -------------------------------------------------------------------------- */
 /* Canonical 24-Bone Fallback Parsed GLB (Headless Node & Missing-File Guard) */
@@ -212,10 +225,17 @@ export function createProceduralFallbackParsedGLB(label = 'fallback') {
     Hit_React_Heavy: 0.84,
     Hit_React_Light: 0.54,
     Clash_Strain_Loop: 0.90,
+    Intro_Taunt_Raidriar: 1.52,
+    Intro_Taunt_ZeroMech: 1.56,
+    Intro_Taunt_Gortoel: 1.50,
+    Intro_Taunt_Kuero: 1.46,
+    Intro_Taunt_Ealoseum: 1.50,
   };
   const clipNames = [
     'Idle_Combat', 'Idle_Exploration', 'Idle_Store_Portrait',
-    'Intro_Taunt', 'Walk_Exploration',
+    'Intro_Taunt', 'Intro_Taunt_Raidriar', 'Intro_Taunt_ZeroMech',
+    'Intro_Taunt_Gortoel', 'Intro_Taunt_Kuero', 'Intro_Taunt_Ealoseum',
+    'Walk_Exploration',
     'Draw_Unsheathe', 'Sheathe_Stow',
     'Equip_Weapon_Flourish', 'Equip_Shield_Brace', 'Equip_Armor_Flex',
     'Equip_Helm_Check', 'Equip_Ring_Check', 'Use_Potion_Drink',
@@ -1015,6 +1035,7 @@ export class InfinityBladeGame {
     this._lastShieldDamageRatio = 1.0;
     this._lastClashTugTelemetry = null;
     this._lastBloodlineAtmosphere = null;
+    this._lastBossIntroTaunt = null;
     this._exploreFootstepAccumSec = 0;
     this._exploreFootstepIndex = 0;
     this._lastExplorationFootstep = null;
@@ -2061,7 +2082,7 @@ export class InfinityBladeGame {
       await this.spawnEquippedKnight([-0.30, 0, 0.40], PROLOGUE_LOADOUT, [0.30, 0, -0.75]);
       await this.spawnTitanActor('titan_07', [0.30, 0, -0.75], 0, [-0.30, 0, 0.40]);
       playBestClip(this.sceneActors.siris, ['Intro_Taunt', 'Idle_Combat'], { loop: false });
-      playBestClip(this.sceneActors.titan, ['Intro_Taunt', 'Idle_Combat'], { loop: true });
+      playBestClip(this.sceneActors.titan, resolveBossIntroTauntCandidates('titan_07'), { loop: true });
 
       this.playCutscene(
         CUTSCENES.SCENE_01_PROLOGUE_INTRO,
@@ -2194,6 +2215,7 @@ export class InfinityBladeGame {
       strictOpposingParryOnly: Boolean(this.settings.strictOpposingParryOnly),
       mode: this.survivorSession ? 'SURVIVAL' : (this.mpMatch ? 'ARENA_PVP' : 'CAMPAIGN'),
       bloodlineIndex: this.slot.bloodline || 1,
+      survivorWave: this.survivorSession?.wave ?? 0,
       initialSuperMeter: isPrologue ? 0 : (this.slot.superMeter ?? 0),
       inputController: this.combatInput,
       onEvent: (evt) => this._onCombatEvent(evt, dbTitan),
@@ -2291,11 +2313,28 @@ export class InfinityBladeGame {
       }
     }
     if (this.sceneActors.titan) {
-      playBestClip(
-        this.sceneActors.titan,
-        skipIntro ? ['Idle_Combat'] : ['Intro_Taunt', 'Idle_Combat'],
-        { loop: skipIntro, speed: 1.0, restart: !skipIntro }
-      );
+      const introCandidates = resolveBossIntroTauntCandidates(encSpec.titanId);
+      const hasBespokeBossIntro = Boolean(BOSS_INTRO_TAUNT_BY_TITAN_ID[encSpec.titanId]);
+      if (!skipIntro || hasBespokeBossIntro) {
+        this.sceneActors.titan.desiredIdleClip = 'Idle_Combat';
+        playBestClip(this.sceneActors.titan, introCandidates, {
+          loop: false,
+          speed: 1.0,
+          restart: true,
+        });
+        this._lastBossIntroTaunt = {
+          titanId: encSpec.titanId,
+          candidates: [...introCandidates],
+          playedClip: this.sceneActors.titan.activeAnim?.name || null,
+          hasBespokeBossIntro,
+        };
+      } else {
+        playBestClip(this.sceneActors.titan, ['Idle_Combat'], {
+          loop: true,
+          speed: 1.0,
+          restart: false,
+        });
+      }
     }
     this.renderer.camera.setState(
       isTitanRole
@@ -2602,6 +2641,22 @@ export class InfinityBladeGame {
     }
 
     switch (evt.type) {
+      case 'BOSS_INTRO_TAUNT': {
+        if (titan) {
+          const introCands =
+            evt.candidates || resolveBossIntroTauntCandidates(evt.titanId || dbTitan?.id);
+          titan.desiredIdleClip = 'Idle_Combat';
+          playBestClip(titan, introCands, { loop: false, speed: 1.0, restart: true });
+          this._lastBossIntroTaunt = {
+            titanId: evt.titanId || dbTitan?.id || null,
+            candidates: [...introCands],
+            playedClip: titan.activeAnim?.name || null,
+            hasBespokeBossIntro: Boolean(evt.hasBespokeBossIntro),
+          };
+        }
+        break;
+      }
+
       case 'STATE_CHANGED': {
         if (evt.to === DUEL_STATES.TITAN_WINDUP && this.combatFSM?.currentSwing) {
           this.renderer?.vfx?.clearTrail?.('titan_sword');
@@ -4123,6 +4178,10 @@ export class InfinityBladeGame {
     await this.spawnEquippedKnight([0, 0, 1.8], null, [0, 0, -2.2]);
     await this.spawnTitanActor(waveSpec.titanId, [0, 0, -2.2], 0, [0, 0, 1.8]);
 
+    const survivorWaveRate = Math.min(
+      1.36,
+      +(1.04 + 0.014 * Math.max(0, (waveSpec.wave ?? 1) - 1)).toFixed(3)
+    );
     this.currentEncounterSpec = {
       nodeId: 'ARENA_COLISEUM',
       titanId: waveSpec.titanId,
@@ -4130,7 +4189,7 @@ export class InfinityBladeGame {
       maxHP: waveSpec.maxHP,
       slashDamage: waveSpec.slashDamage,
       shieldDrain: 2,
-      animRate: 1.08,
+      animRate: survivorWaveRate,
       isBoss: waveSpec.isMilestoneBoss,
       magicAndElementalImmune: false,
     };

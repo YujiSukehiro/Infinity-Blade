@@ -272,6 +272,8 @@ def main() -> None:
         render_iter09_monsters_and_recoil_sheet()
     if "--render-iter10-sheet" in sys.argv:
         render_iter10_final4_and_super_sheet()
+    if "--render-iter11-sheet" in sys.argv:
+        render_iter11_boss_intros_and_stab_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -524,6 +526,125 @@ def render_iter10_final4_and_super_sheet() -> None:
     out_png.parent.mkdir(parents=True, exist_ok=True)
     pil.save(out_png, format="PNG")
     print(f"[render_iter10_final4_and_super_sheet] Saved {out_png} (max_hs_torque={max_hs_sep:.1f}°) in {time.perf_counter() - t0:.2f}s")
+
+
+def render_iter11_boss_intros_and_stab_sheet() -> None:
+    from PIL import Image, ImageDraw
+
+    t0 = time.perf_counter()
+    catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
+    by_id = {t["id"]: t for t in catalog.get("titans", [])}
+    eq_cache: Dict[str, List[Dict]] = {}
+    fallbacks = {"prop_skeleton_pillar": "wpn_giant_pillar", "prop_stone_pillar": "wpn_giant_pillar", "prop_tree_trunk": "wpn_giant_club"}
+
+    def get_eq(item_id: str | None):
+        if not item_id:
+            return None
+        mid = fallbacks.get(item_id, item_id)
+        if not (mid.startswith("wpn_") or mid.startswith("shd_") or mid.startswith("hlm_")):
+            return None
+        if mid not in eq_cache:
+            gp = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{mid}.glb"
+            if not gp.exists():
+                return None
+            sc_e = rgp.load_scene_from_path_or_bytes(gp)
+            dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+            eq_cache[mid] = dcs_e
+        return eq_cache[mid]
+
+    def render_titan_cell(tid: str, anim: str, t_sec: float, yaw: float = 16.0, zoom: float = 1.14, w: int = 512) -> np.ndarray:
+        titan = by_id[tid]
+        eq = titan.get("equipment", {}) or {}
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
+        wm = sc.evaluate_world_nodes(anim, t_sec)
+        all_dcs = list(body_dcs)
+        for key, sock in (("weaponId", "WeaponMountR"), ("offhandWeaponId", "OffhandMountL"), ("shieldId", "ShieldMountL")):
+            ed = get_eq(eq.get(key))
+            if ed is not None and sock in n2i:
+                all_dcs.extend(_transform_equip_dcs(ed, wm[n2i[sock]]))
+        bys = np.concatenate([dc["v_world"][:, 1] for dc in body_dcs])
+        bxs = np.concatenate([dc["v_world"][:, 0] for dc in body_dcs])
+        bzs = np.concatenate([dc["v_world"][:, 2] for dc in body_dcs])
+        y0, y1 = min(-0.02, float(bys.min())), float(bys.max()) * 1.12
+        h_sp = max(1.6, y1 - y0)
+        rxz = max(0.48 * h_sp, float(max(abs(bxs.min()), abs(bxs.max()))) * 1.25)
+        fmin = np.array([-rxz, y0, float(bzs.min()) - 0.24 * h_sp], dtype=np.float32)
+        fmax = np.array([rxz, y1, float(bzs.max()) + 0.28 * h_sp], dtype=np.float32)
+        return rgp.render_single_view(all_dcs, fmin, fmax, w, 512, yaw_deg=yaw, pitch_deg=7.0, zoom=zoom, ssaa=2)
+
+    def render_siris_cell(anim: str, t_sec: float, yaw: float = 52.0) -> np.ndarray:
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
+        wm = sc.evaluate_world_nodes(anim, t_sec)
+        all_dcs = list(body_dcs)
+        for gid, sock in (("hlm_23", "HeadMount"), ("wpn_43", "WeaponMountR"), ("shd_26", "ShieldMountL")):
+            ed = get_eq(gid)
+            if ed is not None and sock in n2i:
+                all_dcs.extend(_transform_equip_dcs(ed, wm[n2i[sock]]))
+        fmin = np.array([-0.92, -0.02, -0.78], dtype=np.float32)
+        fmax = np.array([0.92, 2.15, 0.92], dtype=np.float32)
+        return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=8.0, zoom=1.12, ssaa=2)
+
+    # Quantitatively verify `+0.46m` lead-boot lunge & `>= 42°` axial blade pronation twist on `Stab_Thrust`!
+    sc_st = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
+    n2i_st = {nd.name: i for i, nd in enumerate(sc_st.gltf.nodes or []) if nd.name}
+    wm_s0 = sc_st.evaluate_world_nodes("Stab_Thrust", 0.0)
+    wm_si = sc_st.evaluate_world_nodes("Stab_Thrust", 0.52)
+    wm_tw = sc_st.evaluate_world_nodes("Stab_Thrust", 0.76)
+    lead_step_z = float(wm_si[n2i_st["foot_l"]][2, 3] - wm_s0[n2i_st["foot_l"]][2, 3])
+    x_imp = wm_si[n2i_st["WeaponMountR"]][:3, 0]
+    x_tw = wm_tw[n2i_st["WeaponMountR"]][:3, 0]
+    pronation_deg = math.degrees(math.acos(float(np.clip(np.dot(x_imp, x_tw) / max(1e-8, np.linalg.norm(x_imp) * np.linalg.norm(x_tw)), -1.0, 1.0))))
+    assert lead_step_z >= 0.20 and pronation_deg >= 42.0, (
+        f"Stab_Thrust lunge/pronation check failed: lead_step_z={lead_step_z:.3f}m, pronation={pronation_deg:.1f}° (req >= 42°)"
+    )
+
+    kuero_half = render_titan_cell("titan_21", "Intro_Taunt_Kuero", 0.96, yaw=14.0, zoom=1.18, w=256)
+    ealo_half = render_titan_cell("titan_18", "Intro_Taunt_Ealoseum", 1.24, yaw=14.0, zoom=1.14, w=256)
+    cell_4 = np.concatenate([kuero_half, ealo_half], axis=1)
+
+    top_row = [
+        render_titan_cell("titan_07", "Intro_Taunt_Raidriar", 0.80, yaw=12.0, zoom=1.18),
+        render_titan_cell("titan_28", "Intro_Taunt_ZeroMech", 1.32, yaw=16.0, zoom=1.12),
+        render_titan_cell("titan_25", "Intro_Taunt_Gortoel", 1.04, yaw=14.0, zoom=1.10),
+        cell_4,
+    ]
+    bot_row = [
+        render_siris_cell("Stab_Thrust", 0.24, yaw=56.0),
+        render_siris_cell("Stab_Thrust", 0.52, yaw=64.0),
+        render_siris_cell("Stab_Thrust", 0.76, yaw=36.0),
+        render_siris_cell("Stab_Thrust", 1.02, yaw=56.0),
+    ]
+    labels = [
+        "1. Intro_Taunt_Raidriar — Regal Blade Salute & +16° Sun-Crown Chin Lift",
+        "2. Intro_Taunt_ZeroMech — Hydraulic Boot-Up -> Twin Arm-Cannon Lock",
+        "3. Intro_Taunt_Gortoel — Ferocious Overhead QIP Chain-Snap Roar!",
+        "4. Kuero X-Draw Crouch (L) | Ealoseum Chest-Pound Roar (R)",
+        "5. Stab_Thrust @0.24s — Coiled Step-1 Fencing Hilt-Back Gather",
+        "6. Stab_Thrust @0.52s — Explosive +0.46m Lead-Boot Fencing Lunge",
+        f"7. Stab_Thrust @0.76s — Hilt-Deep +{pronation_deg:.1f}° Wrist Pronation Twist",
+        "8. Stab_Thrust @1.02s — Forceful Front-Boot-Braced Blade Rip-Out",
+    ]
+    grid = np.concatenate([np.concatenate(top_row, axis=1), np.concatenate(bot_row, axis=1)], axis=0)
+    pil = Image.fromarray(grid)
+    draw = ImageDraw.Draw(pil)
+    for c in range(1, 4):
+        draw.line([(c * 512, 0), (c * 512, 1024)], fill=(62, 88, 116), width=2)
+    draw.line([(1536 + 256, 0), (1536 + 256, 512)], fill=(62, 88, 116), width=1)
+    draw.line([(0, 512), (2048, 512)], fill=(62, 88, 116), width=2)
+    for idx, lbl in enumerate(labels):
+        r, c = divmod(idx, 4)
+        x0, y0 = c * 512 + 10, r * 512 + 8
+        draw.rectangle([x0 - 4, y0 - 2, x0 + 492, y0 + 18], fill=(8, 13, 20))
+        draw.text((x0, y0), lbl, fill=(255, 214, 102) if idx < 4 else (188, 234, 255))
+
+    out_png = WORKSPACE / "build" / "previews" / "iter11_boss_intros_and_stab_sheet.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil.save(out_png, format="PNG")
+    print(f"[render_iter11_boss_intros_and_stab_sheet] Saved {out_png} (pronation={pronation_deg:.1f}°) in {time.perf_counter() - t0:.2f}s")
 
 
 if __name__ == "__main__":

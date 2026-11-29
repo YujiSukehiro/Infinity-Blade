@@ -1,7 +1,7 @@
 {
   "env_bricks": {
     "category": "ai_photoreal_pbr",
-    "source": "ai/gothic_ashlar_masonry_weathered_v2",
+    "source": "ai/gothic_ashlar_masonry_chiseled_v3",
     "resolution": [
       1024,
       1024
@@ -13,7 +13,7 @@
   },
   "env_courtyard_stone": {
     "category": "ai_photoreal_pbr",
-    "source": "ai/courtyard_flagstone_paving_wet_v3",
+    "source": "ai/courtyard_flagstone_paving_wet_v4",
     "resolution": [
       1024,
       1024
@@ -73,7 +73,7 @@
   },
   "mat_royal_gold_filigree": {
     "category": "ai_photoreal_pbr",
-    "source": "ai/deathless_gold_filigree",
+    "source": "ai/deathless_gold_filigree_chased_v3",
     "resolution": [
       1024,
       1024

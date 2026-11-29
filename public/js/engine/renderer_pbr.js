@@ -864,14 +864,26 @@ export async function buildThreeAssetFromGLBBuffer(arrayBuffer, baseUrl = "", as
     const gltf = await loader.parseAsync(rawBuffer, baseUrl);
     const isArena = assetHint.includes("/arenas/");
     gltf.scene.traverse((obj) => {
+      if (obj.isSkinnedMesh && obj.skeleton) {
+        obj.skeleton._ibSharedTemplate = true;
+      }
       if (obj.isMesh) {
-        if (obj.geometry && obj.geometry.attributes.uv && !obj.geometry.attributes.uv1) {
-          obj.geometry.setAttribute("uv1", obj.geometry.attributes.uv);
+        if (obj.geometry) {
+          if (obj.geometry.attributes.uv && !obj.geometry.attributes.uv1) {
+            obj.geometry.setAttribute("uv1", obj.geometry.attributes.uv);
+          }
+          obj.geometry.userData = { ...obj.geometry.userData, ibSharedTemplate: true };
         }
         if (Array.isArray(obj.material)) {
-          obj.material = obj.material.map((m) => upgradeToPhysicalMaterial(m, assetHint));
+          obj.material = obj.material.map((m) => {
+            const up = upgradeToPhysicalMaterial(m, assetHint);
+            up.userData = { ...up.userData, ibSharedTemplate: true };
+            return up;
+          });
         } else {
-          obj.material = upgradeToPhysicalMaterial(obj.material, assetHint);
+          const up = upgradeToPhysicalMaterial(obj.material, assetHint);
+          up.userData = { ...up.userData, ibSharedTemplate: true };
+          obj.material = up;
         }
         obj.castShadow = true;
         obj.receiveShadow = true;
@@ -1098,27 +1110,33 @@ export class InfinityBladeRenderer {
     this.maxDpr = options.maxDpr || 2.0;
     this.camera = new CameraChoreographer(16 / 9);
 
-    const gl = canvas.getContext("webgl2", {
-      alpha: false,
-      antialias: false,
-      depth: true,
-      stencil: false,
-      powerPreference: "high-performance",
-      preserveDrawingBuffer: Boolean(options.preserveDrawingBuffer),
-    });
-    if (!gl) {
+    this.headlessThree = Boolean(options.headlessThree);
+    const gl = this.headlessThree
+      ? null
+      : canvas.getContext("webgl2", {
+          alpha: false,
+          antialias: false,
+          depth: true,
+          stencil: false,
+          powerPreference: "high-performance",
+          preserveDrawingBuffer: Boolean(options.preserveDrawingBuffer),
+        });
+    if (!gl && !this.headlessThree) {
       throw new Error("WebGL2 is required to run Infinity Blade");
     }
     this.gl = gl;
 
-    // Detect real browser WebGL2 vs lightweight unit-test mock context
+    // Detect real browser WebGL2 (or explicit headlessThree test harness) vs lightweight unit-test mock context
     this.useThreePipeline = Boolean(
+      this.headlessThree ||
       options.forceThree ||
-      (typeof gl.getShaderPrecisionFormat === "function" && typeof gl.getActiveUniform === "function")
+      (gl && typeof gl.getShaderPrecisionFormat === "function" && typeof gl.getActiveUniform === "function")
     );
 
     this.instances = new Set();
     this.assetCache = new Map();
+    this._clonedMaterials = new Set();
+    this._disposedCount = 0;
     this.sharedClipsParsed = null;
     this._sharedClipsPromise = null;
     this.activeZone = ZONE_PALETTES.ZONE_A;
@@ -1146,7 +1164,9 @@ export class InfinityBladeRenderer {
     this._lightningDuration = 0.44;
     this.stormLightningPulse = 0.0;
 
-    if (this.useThreePipeline) {
+    if (this.headlessThree) {
+      this._initHeadlessThreePipeline();
+    } else if (this.useThreePipeline) {
       this._initThreePipeline(canvas, gl, options);
     } else {
       this._initMockFallbackPipeline(canvas, gl);
@@ -1162,7 +1182,89 @@ export class InfinityBladeRenderer {
       }
     }
 
-    this.resizeToDisplaySize();
+    if (canvas) {
+      this.resizeToDisplaySize();
+    }
+  }
+
+  _initHeadlessThreePipeline() {
+    this.vfx = new SlashTrailAndParticleSystem(null);
+    this.threeRenderer = null;
+    this.pmremGenerator = null;
+    this.composer = null;
+    this.gtaoPass = null;
+    this.bloomPass = null;
+    this.smaaPass = null;
+    this.outputPass = null;
+    this.fallbackEnvMap = null;
+    this.skyPanoramaCache = new Map();
+
+    this.threeScene = new THREE.Scene();
+    this.threeScene.fog = new THREE.FogExp2(0x4c5a68, 0.0085);
+    this.threeCamera = new THREE.PerspectiveCamera(47, 16 / 9, 0.12, 280.0);
+
+    this.sunLight = new THREE.DirectionalLight(0xfff0d4, 1.75);
+    this._shadowHalfExtent = 4.8;
+    this.threeScene.add(this.sunLight);
+    this.threeScene.add(this.sunLight.target);
+
+    this.hemiLight = new THREE.HemisphereLight(0x789cc2, 0x1e2228, 0.85);
+    this.threeScene.add(this.hemiLight);
+
+    this.rimDirLight = new THREE.DirectionalLight(0xaad4ff, 0.65);
+    this.threeScene.add(this.rimDirLight);
+    this.threeScene.add(this.rimDirLight.target);
+
+    this.studioFillLight = new THREE.DirectionalLight(0xc2dcff, 0.0);
+    this.threeScene.add(this.studioFillLight);
+    this.threeScene.add(this.studioFillLight.target);
+
+    this.threePointLights = Array.from({ length: MAX_POINT_LIGHTS }, () => {
+      const pl = new THREE.PointLight(0xffaa55, 0.0, 14.0, 1.8);
+      this.threeScene.add(pl);
+      return pl;
+    });
+    this.flashPointLight = new THREE.PointLight(0xffcc88, 0.0, 7.5, 2.0);
+    this.threeScene.add(this.flashPointLight);
+
+    const contactGeom = new THREE.PlaneGeometry(1.18, 1.18);
+    const contactMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
+    this.contactShadowBlobs = [0, 1].map(() => {
+      const m = new THREE.Mesh(contactGeom, contactMat);
+      m.visible = false;
+      this.threeScene.add(m);
+      return m;
+    });
+
+    this.dizzyGroup = new THREE.Group();
+    this.dizzyGroup.visible = false;
+    this.dizzyStarMeshes = [];
+    this.threeScene.add(this.dizzyGroup);
+
+    this.vfxGroup = new THREE.Group();
+    this.threeScene.add(this.vfxGroup);
+    this._ribbonMeshes = new Map();
+    this._radialGlowTex = buildRadialGlowTexture(64);
+    this._streakLanceTex = buildStreakLanceTexture(64);
+    this._ribbonFeatherTex = buildRibbonFeatherTexture(128, 64);
+    this._shockwaveRingTex = buildShockwaveRingTexture(64);
+    this._coinGemTex = buildCoinGemTexture(64);
+    this._sparkPool = [];
+    this._shockwavePool = [];
+    this._spellArcPool = [];
+    this._spellPillarMesh = null;
+    this._spellWardMesh = null;
+    this._spellWardInnerMat = null;
+    this._spellSphereMesh = null;
+
+    this._initThreeHologramsAndGodRays();
+    this.postFX = {
+      bloomThreshold: 1.48,
+      bloomIntensity: 0.14,
+      magicSlowMo: 0,
+      resize: () => {},
+      update: () => {},
+    };
   }
 
   /* ------------------------------------------------------------------------ */
@@ -1579,6 +1681,7 @@ export class InfinityBladeRenderer {
   }
 
   dispose() {
+    this.clearScene();
     if (this._resizeObserver) {
       this._resizeObserver.disconnect();
       this._resizeObserver = null;
@@ -1589,6 +1692,12 @@ export class InfinityBladeRenderer {
       this._ribbonFeatherTex?.dispose();
       this._shockwaveRingTex?.dispose();
       this._coinGemTex?.dispose();
+      this.fallbackEnvMap?.dispose?.();
+      for (const entry of this.skyPanoramaCache?.values?.() || []) {
+        entry.bgTex?.dispose?.();
+        entry.envTex?.dispose?.();
+      }
+      this.skyPanoramaCache?.clear?.();
       this.pmremGenerator?.dispose();
       this.composer?.dispose();
       this.threeRenderer?.dispose();
@@ -1888,12 +1997,23 @@ export class InfinityBladeRenderer {
       if (!entry || !entry.instance) {
         if (prevSlotRoot) {
           prevSlotRoot.parent?.remove(prevSlotRoot);
+          this._disposeThreeSubtree?.(prevSlotRoot);
           inst._slotThreeRoots.delete(slot);
+          inst._prevAttachedRoots?.delete(prevSlotRoot);
         }
         return;
       }
       if (prevSlotRoot && prevSlotRoot !== entry.instance._threeRoot) {
         prevSlotRoot.parent?.remove(prevSlotRoot);
+        this._disposeThreeSubtree?.(prevSlotRoot);
+        inst._prevAttachedRoots?.delete(prevSlotRoot);
+        if (slot === "shield" && this._shieldDamageState) {
+          for (const [k, dmgEntry] of this._shieldDamageState.entries()) {
+            if (this._resolveActorForShieldDamage?.(dmgEntry.actorId) === inst) {
+              this._shieldDamageState.delete(k);
+            }
+          }
+        }
       }
       rootObj.position.set(inst.position[0], inst.position[1], inst.position[2]);
       rootObj.quaternion.set(inst.rotation[0], inst.rotation[1], inst.rotation[2], inst.rotation[3]);
@@ -2013,23 +2133,178 @@ export class InfinityBladeRenderer {
     return inst;
   }
 
+  /**
+   * Traverses a detached Three.js instance subtree and disposes any transient per-instance
+   * cloned materials (`ibShieldMatCloned`), per-instance dynamic geometries, and cloned
+   * `SkinnedMesh` `Skeleton` bone-textures WITHOUT ever touching `ibSharedTemplate === true`
+   * geometries/materials/skeletons inside `this.assetCache`!
+   */
+  _disposeThreeSubtree(rootObj) {
+    if (!rootObj || rootObj._ibDisposed || typeof rootObj.traverse !== "function") return;
+    rootObj._ibDisposed = true;
+    rootObj.traverse((obj) => {
+      obj._ibDisposed = true;
+      if (obj.isSkinnedMesh && obj.skeleton && !obj.skeleton._ibSharedTemplate && !obj.skeleton._ibDisposed) {
+        obj.skeleton._ibDisposed = true;
+        obj.skeleton.dispose?.();
+        this._disposedCount = (this._disposedCount || 0) + 1;
+      }
+      if (!obj.isMesh) return;
+      const geom = obj.geometry;
+      if (geom && !geom.userData?.ibSharedTemplate && !geom.userData?._ibDisposed) {
+        geom.userData = { ...geom.userData, _ibDisposed: true };
+        geom.dispose?.();
+        this._disposedCount = (this._disposedCount || 0) + 1;
+      }
+      const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+      for (const mat of mats) {
+        if (mat && !mat.userData?.ibSharedTemplate && !mat.userData?._ibDisposed) {
+          mat.userData = { ...mat.userData, _ibDisposed: true };
+          mat.dispose?.();
+          this._clonedMaterials?.delete(mat);
+          this._disposedCount = (this._disposedCount || 0) + 1;
+        }
+      }
+    });
+  }
+
+  _disposeInstanceResources(inst) {
+    if (!inst) return;
+    if (this.useThreePipeline) {
+      if (inst._threeMixer) {
+        try {
+          inst._threeMixer.stopAllAction();
+          if (inst._threeRoot) inst._threeMixer.uncacheRoot(inst._threeRoot);
+        } catch {
+          // Ignore mixer teardown errors on partial mocks
+        }
+        inst._threeMixer = null;
+      }
+      inst._threeActions?.clear?.();
+      inst._threeActiveAction = null;
+      inst._onPlayAnimationHook = null;
+      inst._onAttachEquipmentHook = null;
+
+      if (inst._slotThreeRoots) {
+        for (const childRoot of inst._slotThreeRoots.values()) {
+          childRoot?.parent?.remove(childRoot);
+          this._disposeThreeSubtree(childRoot);
+        }
+        inst._slotThreeRoots.clear();
+      }
+      if (inst._prevAttachedRoots) {
+        for (const oldRoot of inst._prevAttachedRoots) {
+          oldRoot?.parent?.remove(oldRoot);
+          this._disposeThreeSubtree(oldRoot);
+        }
+        inst._prevAttachedRoots.clear();
+      }
+      if (inst.attachments) {
+        for (const att of inst.attachments.values()) {
+          if (att?.instance?._threeRoot) {
+            att.instance._threeRoot.parent?.remove(att.instance._threeRoot);
+            this._disposeThreeSubtree(att.instance._threeRoot);
+            att.instance._threeRoot = null;
+          }
+        }
+      }
+      if (inst._threeRoot) {
+        inst._threeRoot.parent?.remove(inst._threeRoot);
+        this._disposeThreeSubtree(inst._threeRoot);
+        inst._threeRoot = null;
+      }
+    }
+    this._shieldDamageState?.delete(inst);
+  }
+
+  /**
+   * Returns live GPU / Three.js scene resource telemetry (`Cycle 11` Zero-Leak Endurance Gate):
+   *   - `activeArenaMeshes`: active static environment & grounded prop meshes
+   *   - `activeActorMeshes`: active skinned character + attached weapon/shield/helm meshes
+   *   - `clonedMaterials`: live non-template cloned materials (e.g. `ibShieldMatCloned`)
+   *   - `disposedCount`: cumulative transient skeletons, cloned materials & dynamic geometries disposed
+   */
+  getResourceTelemetry() {
+    let activeArenaMeshes = 0;
+    let activeActorMeshes = 0;
+    const liveClonedMats = new Set();
+    const visitedMeshes = new Set();
+
+    if (this.useThreePipeline) {
+      const scanSubtree = (rootObj, isActorBranch) => {
+        if (!rootObj || rootObj._ibDisposed || typeof rootObj.traverse !== "function") return;
+        rootObj.traverse((obj) => {
+          if (!obj.isMesh || visitedMeshes.has(obj)) return;
+          visitedMeshes.add(obj);
+          if (isActorBranch) activeActorMeshes++;
+          else activeArenaMeshes++;
+          const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+          for (const mat of mats) {
+            if (mat && !mat.userData?.ibSharedTemplate && !mat.userData?._ibDisposed) {
+              liveClonedMats.add(mat);
+            }
+          }
+        });
+      };
+
+      // Pass 1: Skinned actors + their bone-attached equipment (`weapon`, `shield`, `offhand`, `helmet`)
+      for (const inst of this.instances) {
+        if (!inst || !(inst.parsed?.skins?.length > 0)) continue;
+        if (inst._threeRoot) scanSubtree(inst._threeRoot, true);
+        for (const att of inst.attachments?.values?.() || []) {
+          if (att?.instance?._threeRoot) scanSubtree(att.instance._threeRoot, true);
+        }
+      }
+      // Pass 2: Arenas & grounded world props (`skins.length === 0`)
+      for (const inst of this.instances) {
+        if (!inst || inst.parsed?.skins?.length > 0) continue;
+        if (inst._threeRoot) scanSubtree(inst._threeRoot, false);
+      }
+    } else {
+      for (const inst of this.instances) {
+        const meshCount = (inst?.parsed?.nodes || []).filter((n) => n.mesh != null).length;
+        if (inst?.parsed?.skins?.length > 0) {
+          activeActorMeshes += meshCount;
+          for (const att of inst.attachments?.values?.() || []) {
+            activeActorMeshes += (att?.instance?.parsed?.nodes || []).filter((n) => n.mesh != null).length;
+          }
+        } else {
+          activeArenaMeshes += meshCount;
+        }
+      }
+    }
+
+    for (const m of this._clonedMaterials || []) {
+      if (m && !m.userData?._ibDisposed) liveClonedMats.add(m);
+    }
+
+    return {
+      activeArenaMeshes,
+      activeActorMeshes,
+      clonedMaterials: liveClonedMats.size,
+      disposedCount: this._disposedCount || 0,
+      activeInstances: this.instances.size,
+      cachedAssets: this.assetCache.size,
+      activeRibbonMeshes: this._ribbonMeshes ? this._ribbonMeshes.size : 0,
+    };
+  }
+
   removeInstance(inst) {
     this.instances.delete(inst);
     if (this.dizzyTargetInstance === inst) this.dizzyTargetInstance = null;
-    if (this.useThreePipeline && inst?._threeRoot) {
-      inst._threeRoot.parent?.remove(inst._threeRoot);
-    }
+    this._disposeInstanceResources(inst);
   }
 
   clearScene() {
     if (this.useThreePipeline) {
-      for (const inst of this.instances) {
-        if (inst._threeRoot) inst._threeRoot.parent?.remove(inst._threeRoot);
+      for (const inst of [...this.instances]) {
+        this._disposeInstanceResources(inst);
       }
       for (const rm of this._ribbonMeshes.values()) {
         this.vfxGroup.remove(rm);
         rm.geometry.dispose();
         rm.material.dispose();
+        this._disposedCount = (this._disposedCount || 0) + 2;
       }
       this._ribbonMeshes.clear();
     }
@@ -2123,12 +2398,15 @@ export class InfinityBladeRenderer {
             const c = m.clone();
             c.userData = {
               ...m.userData,
+              ibSharedTemplate: false,
+              _ibDisposed: false,
               ibShieldMatCloned: true,
               ibBaseRoughness: m.roughness ?? 0.38,
               ibBaseEmissive: m.emissive ? m.emissive.clone() : new THREE.Color(0, 0, 0),
               ibBaseEmissiveIntensity: m.emissiveIntensity ?? 1.0,
               ibBaseEmissiveMap: m.emissiveMap || null,
             };
+            this._clonedMaterials?.add(c);
             return c;
           }
           if (m.userData && m.userData.ibBaseRoughness === undefined) {
@@ -2555,6 +2833,7 @@ export class InfinityBladeRenderer {
         for (const oldRoot of inst._prevAttachedRoots) {
           if (!activeAttachedRoots.has(oldRoot)) {
             oldRoot.parent?.remove(oldRoot);
+            this._disposeThreeSubtree?.(oldRoot);
           }
         }
       }
@@ -2637,14 +2916,24 @@ export class InfinityBladeRenderer {
       this.bloomPass.threshold = effectiveZone.bloomThreshold;
       this.bloomPass.strength = effectiveZone.bloomIntensity + slowMoBoost;
     }
-    this.composer.render(scaledDt);
+    if (this.composer) {
+      this.composer.render(scaledDt);
+    }
   }
 
   _syncThreeSlashRibbonsAndParticles() {
-    // Update active Sword Slash Ribbons
+    // Update active Sword Slash Ribbons (pruning expired dynamic trail keys when > 8 to prevent unbounded map growth)
     for (const [id, mesh] of this._ribbonMeshes.entries()) {
       if (!this.vfx.trails.has(id)) {
-        mesh.visible = false;
+        if (this._ribbonMeshes.size > 8) {
+          this.vfxGroup.remove(mesh);
+          mesh.geometry.dispose();
+          mesh.material.dispose();
+          this._disposedCount = (this._disposedCount || 0) + 2;
+          this._ribbonMeshes.delete(id);
+        } else {
+          mesh.visible = false;
+        }
       }
     }
 

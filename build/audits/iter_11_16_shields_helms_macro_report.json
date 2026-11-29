@@ -1,0 +1,121 @@
+{
+  "itemsAudited": 16,
+  "minRSpan": 0.52,
+  "failures": [],
+  "previewPath": "build/previews/iter11_16_shields_helms_macro_sheet.png",
+  "elapsedSec": 7.0,
+  "items": [
+    {
+      "id": "shd_01",
+      "kind": "shield",
+      "triangles": 18006,
+      "rSpan": 0.72,
+      "zMin": -0.0443
+    },
+    {
+      "id": "shd_05",
+      "kind": "shield",
+      "triangles": 16006,
+      "rSpan": 0.8,
+      "zMin": -0.038
+    },
+    {
+      "id": "shd_12",
+      "kind": "shield",
+      "triangles": 9686,
+      "rSpan": 0.8,
+      "zMin": -0.0371
+    },
+    {
+      "id": "shd_14",
+      "kind": "shield",
+      "triangles": 12390,
+      "rSpan": 0.72,
+      "zMin": -0.0362
+    },
+    {
+      "id": "shd_21",
+      "kind": "shield",
+      "triangles": 12090,
+      "rSpan": 0.72,
+      "zMin": -0.038
+    },
+    {
+      "id": "shd_25",
+      "kind": "shield",
+      "triangles": 15550,
+      "rSpan": 0.78,
+      "zMin": -0.0369
+    },
+    {
+      "id": "shd_28",
+      "kind": "shield",
+      "triangles": 11982,
+      "rSpan": 0.78,
+      "zMin": -0.0398
+    },
+    {
+      "id": "shd_29",
+      "kind": "shield",
+      "triangles": 11982,
+      "rSpan": 0.78,
+      "zMin": -0.0398
+    },
+    {
+      "id": "hlm_01",
+      "kind": "helmet",
+      "triangles": 11750,
+      "rSpan": 0.62,
+      "yMin": 0.002
+    },
+    {
+      "id": "hlm_08",
+      "kind": "helmet",
+      "triangles": 14584,
+      "rSpan": 0.76,
+      "yMin": 0.002
+    },
+    {
+      "id": "hlm_09_c",
+      "kind": "helmet",
+      "triangles": 13562,
+      "rSpan": 0.68,
+      "yMin": 0.002
+    },
+    {
+      "id": "hlm_11",
+      "kind": "helmet",
+      "triangles": 12922,
+      "rSpan": 0.7,
+      "yMin": 0.002
+    },
+    {
+      "id": "hlm_23",
+      "kind": "helmet",
+      "triangles": 5194,
+      "rSpan": 0.52,
+      "yMin": -0.002
+    },
+    {
+      "id": "hlm_26",
+      "kind": "helmet",
+      "triangles": 14860,
+      "rSpan": 0.76,
+      "yMin": 0.002
+    },
+    {
+      "id": "hlm_30",
+      "kind": "helmet",
+      "triangles": 7904,
+      "rSpan": 0.7,
+      "yMin": 0.002
+    },
+    {
+      "id": "hlm_31",
+      "kind": "helmet",
+      "triangles": 7904,
+      "rSpan": 0.7,
+      "yMin": 0.002
+    }
+  ]
+}

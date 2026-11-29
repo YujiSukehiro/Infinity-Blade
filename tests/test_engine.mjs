@@ -1666,3 +1666,197 @@ test("Cycle 10: Generational Bloodline Atmospheres (setBloodlineAtmosphere, >=0.
   const pulse = mockRenderer._stepStormLightning(0.06, "ZONE_C");
   assert.ok(pulse > 0.0, "ZONE_C Throne Peak must trigger distant eclipse lightning when bloodline < 0");
 });
+
+test("Cycle 11: Citadel micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor GPU zero-leak endurance gate (getResourceTelemetry)", async () => {
+  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify exact 73 .webp texture count preserved & Citadel hero normal maps exist with non-empty byte sizes
+  const texDir = path.join(WORKSPACE, "public/assets/textures");
+  const webpFiles = fs.readdirSync(texDir).filter((f) => f.endsWith(".webp"));
+  assert.equal(webpFiles.length, 73, `Expected exact 73 .webp texture count, got ${webpFiles.length}`);
+  for (const heroTex of [
+    "env_bricks_albedo.webp",
+    "env_bricks_normal.webp",
+    "env_bricks_orm.webp",
+    "env_vault_plaster_albedo.webp",
+    "env_vault_plaster_normal.webp",
+    "env_vault_plaster_orm.webp",
+    "mat_royal_gold_filigree_albedo.webp",
+    "mat_royal_gold_filigree_normal.webp",
+    "mat_royal_gold_filigree_orm.webp",
+  ]) {
+    const st = fs.statSync(path.join(texDir, heroTex));
+    assert.ok(st.size > 12000, `Expected high-detail micro-relief texture ${heroTex} > 12KB, got ${st.size}B`);
+  }
+
+  // 2. Build real headless Three.js renderer and preload all 22 arenas, 28 Titans, 9 Siris Armors, gear & props
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true });
+  const initialTel = renderer.getResourceTelemetry();
+  assert.equal(initialTel.activeArenaMeshes, 0);
+  assert.equal(initialTel.activeActorMeshes, 0);
+  assert.equal(initialTel.clonedMaterials, 0);
+  assert.equal(initialTel.disposedCount, 0);
+
+  const arenasDir = path.join(WORKSPACE, "public/assets/models/arenas");
+  const arenaFiles = fs.readdirSync(arenasDir).filter((f) => f.endsWith(".glb")).sort();
+  assert.equal(arenaFiles.length, 22, `Expected 22 arena GLBs, got ${arenaFiles.length}`);
+
+  const loadCached = async (relPath) => {
+    const abs = path.join(WORKSPACE, "public", relPath);
+    if (renderer.assetCache.has(relPath)) return renderer.assetCache.get(relPath);
+    const buf = fs.readFileSync(abs);
+    return renderer.loadGLBFromArrayBuffer(relPath, buf);
+  };
+
+  const titanRels = Array.from({ length: 28 }, (_, i) => `assets/models/characters/titan_${String(i + 1).padStart(2, "0")}.glb`);
+  const armorRels = Array.from({ length: 9 }, (_, i) => `assets/models/equipment/siris_arm_${String(i + 1).padStart(2, "0")}.glb`);
+  const weaponRels = [
+    "assets/models/equipment/wpn_01.glb",
+    "assets/models/equipment/wpn_09.glb",
+    "assets/models/equipment/wpn_43.glb",
+    "assets/models/equipment/wpn_giant_club.glb",
+  ];
+  const shieldRels = [
+    "assets/models/equipment/shd_01.glb",
+    "assets/models/equipment/shd_12.glb",
+    "assets/models/equipment/shd_25.glb",
+    "assets/models/equipment/shd_28.glb",
+  ];
+  const helmRels = [
+    "assets/models/equipment/hlm_01.glb",
+    "assets/models/equipment/hlm_23.glb",
+    "assets/models/equipment/hlm_26.glb",
+  ];
+  const propRels = [
+    "assets/models/props/prop_chest_wooden.glb",
+    "assets/models/props/prop_chest_ornate.glb",
+    "assets/models/props/prop_potion_vial.glb",
+    "assets/models/props/prop_gold_bag.glb",
+    "assets/models/props/prop_obelisk.glb",
+  ];
+
+  // Run 50 consecutive Room swaps cycling all 22 Arenas, all 28 Titans, all 9 Siris Armors, shield fractures & hot-swaps!
+  let maxArenaMeshes = 0;
+  let maxActorMeshes = 0;
+  let maxClonedMatsInRoom = 0;
+  let room10Snapshot = null;
+
+  for (let roomIdx = 0; roomIdx < 50; roomIdx++) {
+    renderer.clearScene();
+    const afterClear = renderer.getResourceTelemetry();
+    assert.equal(afterClear.activeArenaMeshes, 0, `Room ${roomIdx} clearScene must leave 0 activeArenaMeshes`);
+    assert.equal(afterClear.activeActorMeshes, 0, `Room ${roomIdx} clearScene must leave 0 activeActorMeshes`);
+    assert.equal(afterClear.clonedMaterials, 0, `Room ${roomIdx} clearScene must dispose all clonedMaterials`);
+
+    const arenaRel = `assets/models/arenas/${arenaFiles[roomIdx % arenaFiles.length]}`;
+    const titanRel = titanRels[roomIdx % titanRels.length];
+    const armorRel = armorRels[roomIdx % armorRels.length];
+    const wpnRel = weaponRels[roomIdx % weaponRels.length];
+    const shdRelA = shieldRels[roomIdx % shieldRels.length];
+    const shdRelB = shieldRels[(roomIdx + 1) % shieldRels.length];
+    const hlmRel = helmRels[roomIdx % helmRels.length];
+    const propRelA = propRels[roomIdx % propRels.length];
+    const propRelB = propRels[(roomIdx + 2) % propRels.length];
+
+    const [arenaAsset, titanAsset, armorAsset, wpnAsset, shdAssetA, shdAssetB, hlmAsset, propAssetA, propAssetB] =
+      await Promise.all([
+        loadCached(arenaRel),
+        loadCached(titanRel),
+        loadCached(armorRel),
+        loadCached(wpnRel),
+        loadCached(shdRelA),
+        loadCached(shdRelB),
+        loadCached(hlmRel),
+        loadCached(propRelA),
+        loadCached(propRelB),
+      ]);
+
+    const arenaInst = renderer.spawnInstance(arenaAsset);
+    arenaInst.setTransform([0, 0, 0]);
+    const propInstA = renderer.spawnInstance(propAssetA);
+    propInstA.setTransform([-1.5, 0, 0.5]);
+    const propInstB = renderer.spawnInstance(propAssetB);
+    propInstB.setTransform([1.5, 0, 0.5]);
+
+    const siris = renderer.spawnInstance(armorAsset);
+    siris.setTransform([0, 0, 1.4]);
+    siris.attachEquipment("weapon", new GLTFInstance(wpnAsset));
+    siris.attachEquipment("shield", new GLTFInstance(shdAssetA));
+    siris.attachEquipment("helmet", new GLTFInstance(hlmAsset));
+
+    const titan = renderer.spawnInstance(titanAsset);
+    titan.setTransform([0, 0, -1.8]);
+    titan.attachEquipment("weapon", new GLTFInstance(wpnAsset));
+    if (roomIdx % 3 === 0) {
+      titan.attachEquipment("offhand", new GLTFInstance(wpnAsset));
+    }
+
+    // Trigger shield fracture (<0.50) to force per-instance material cloning (`ibShieldMatCloned`)
+    renderer.setShieldDamageRatio("siris", 0.22);
+    renderer.vfx.pushBladeSample(`slash_${roomIdx}`, [0, 1.0, 1.0], [0.4, 1.8, 0.8], roomIdx * 0.1, "physical");
+    renderer.vfx.pushBladeSample(`slash_${roomIdx}`, [0.2, 1.1, 1.0], [0.7, 1.6, 0.7], roomIdx * 0.1 + 0.016, "physical");
+    renderer.renderFrame(0.016);
+
+    const midTel = renderer.getResourceTelemetry();
+    assert.ok(midTel.activeArenaMeshes > 0, "Spawned arena + props must report > 0 activeArenaMeshes");
+    assert.ok(midTel.activeActorMeshes >= 5, "Spawned Siris + Titan + gear must report >= 5 activeActorMeshes");
+    assert.ok(midTel.clonedMaterials >= 1, "Fractured shield (<0.50) must track >= 1 clonedMaterial");
+
+    maxArenaMeshes = Math.max(maxArenaMeshes, midTel.activeArenaMeshes);
+    maxActorMeshes = Math.max(maxActorMeshes, midTel.activeActorMeshes);
+    maxClonedMatsInRoom = Math.max(maxClonedMatsInRoom, midTel.clonedMaterials);
+
+    // Hot-swap Siris shield in-room & loot a world prop -> must immediately dispose replaced shield's cloned material!
+    const disposedBeforeSwap = midTel.disposedCount;
+    siris.attachEquipment("shield", new GLTFInstance(shdAssetB));
+    renderer.removeInstance(propInstA);
+    renderer.renderFrame(0.016);
+
+    const afterSwapTel = renderer.getResourceTelemetry();
+    assert.equal(afterSwapTel.clonedMaterials, 0, "Hot-swapping damaged shield must immediately dispose its cloned materials");
+    assert.ok(afterSwapTel.disposedCount > disposedBeforeSwap, "Hot-swapping damaged shield must increment disposedCount");
+
+    // Re-damage new shield before leaving room to verify clearScene() also disposes cloned materials + skeletons!
+    renderer.setShieldDamageRatio("siris", 0.18);
+    assert.ok(renderer.getResourceTelemetry().clonedMaterials >= 1);
+
+    if (roomIdx === 9) {
+      room10Snapshot = renderer.getResourceTelemetry();
+    }
+  }
+
+  // Final teardown after 50 rooms x 28 Titans x 9 Armors
+  renderer.clearScene();
+  const finalTel = renderer.getResourceTelemetry();
+  assert.equal(finalTel.activeArenaMeshes, 0);
+  assert.equal(finalTel.activeActorMeshes, 0);
+  assert.equal(finalTel.clonedMaterials, 0);
+  assert.equal(finalTel.activeRibbonMeshes, 0);
+  assert.ok(finalTel.disposedCount >= 200, `Expected >= 200 disposed transient GPU resources across 50 rooms, got ${finalTel.disposedCount}`);
+  assert.ok(maxArenaMeshes < 450, `Expected bounded single-room arena mesh count < 450, got ${maxArenaMeshes}`);
+  assert.ok(maxActorMeshes < 120, `Expected bounded 2-actor mesh count < 120, got ${maxActorMeshes}`);
+  assert.ok(maxClonedMatsInRoom <= 24, `Expected bounded per-room clonedMaterials <= 24, got ${maxClonedMatsInRoom}`);
+  assert.ok(room10Snapshot && finalTel.disposedCount > room10Snapshot.disposedCount * 4, "disposedCount must advance steadily across all 50 rooms");
+
+  // 3. Verify ZERO shared `.glb` cache template corruption across all cached assets!
+  let checkedTemplateMeshes = 0;
+  for (const [key, asset] of renderer.assetCache.entries()) {
+    asset.threeTemplate.scene.traverse((obj) => {
+      if (obj.isMesh) {
+        checkedTemplateMeshes++;
+        assert.equal(obj.geometry.userData?.ibSharedTemplate, true, `Cached template geometry in ${key} must keep ibSharedTemplate`);
+        assert.notEqual(obj.geometry.userData?._ibDisposed, true, `Cached template geometry in ${key} must NEVER be disposed`);
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          assert.equal(m.userData?.ibSharedTemplate, true, `Cached template material in ${key} must keep ibSharedTemplate`);
+          assert.notEqual(m.userData?._ibDisposed, true, `Cached template material in ${key} must NEVER be disposed`);
+        }
+      }
+      if (obj.isSkinnedMesh && obj.skeleton) {
+        assert.equal(obj.skeleton._ibSharedTemplate, true, `Cached template skeleton in ${key} must keep _ibSharedTemplate`);
+      }
+    });
+  }
+  assert.ok(checkedTemplateMeshes >= 65, `Expected >= 65 cached template meshes verified intact, got ${checkedTemplateMeshes}`);
+  renderer.dispose();
+});

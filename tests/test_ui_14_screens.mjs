@@ -19,7 +19,8 @@ import {
   resolveIB1AmbienceZone,
 } from "../public/js/audio/sound_engine.js";
 import { UIManager, UI_SCREENS } from "../public/js/ui/ui_manager.js";
-import { ALL_ITEMS } from "../public/js/data/items_db.js";
+import { StoreInventoryModal, computeItemStatDeltas } from "../public/js/ui/store_inventory_modal.js";
+import { ALL_ITEMS, ITEMS_BY_ID } from "../public/js/data/items_db.js";
 
 class MockElement {
   constructor(tag, doc) {
@@ -547,4 +548,72 @@ test("4. Cycle 10 Material-Aware Shield Impact Foley (WOOD/BONE/STEEL/ENERGY) & 
   } finally {
     globalThis.AudioContext = prevCtx;
   }
+});
+
+test("5. Cycle 11 Store / Inventory Live Stat-Delta Comparison Pills (+ATK/-SHD/=0) & Gold Mastery Progress Bar", () => {
+  assert.equal(typeof StoreInventoryModal, "function");
+
+  // Direct unit check on computeItemStatDeltas across positive, negative, and even (=0) stats
+  const wpnSteel = ITEMS_BY_ID.wpn_01; // +4 ATK
+  const wpnInfinity = ITEMS_BY_ID.wpn_43; // +200 ATK
+  const wpnBronzeAxe = ITEMS_BY_ID.wpn_03; // +4 ATK (=0 vs wpn_01!)
+  const shdWall = ITEMS_BY_ID.shd_14; // +50 SHD
+  const shdGrummun = ITEMS_BY_ID.shd_03; // +8 SHD
+
+  const posDeltas = computeItemStatDeltas(wpnInfinity, wpnSteel);
+  assert.deepEqual(posDeltas, [{ key: "attack", label: "ATK", diff: 196, cls: "is-pos", text: "+196 ATK" }]);
+
+  const evenDeltas = computeItemStatDeltas(wpnBronzeAxe, wpnSteel);
+  assert.deepEqual(evenDeltas, [{ key: "attack", label: "ATK", diff: 0, cls: "is-even", text: "=0 ATK" }]);
+
+  const negDeltas = computeItemStatDeltas(shdGrummun, shdWall);
+  assert.deepEqual(negDeltas, [{ key: "shield", label: "SHD", diff: -42, cls: "is-neg", text: "-42 SHD" }]);
+
+  // Full UIManager DOM check for unequipped positive, negative, even, and Mastered ★ MASTERED (+1 SP) states
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer() });
+
+  ui.characterStoreUI.update({
+    gold: 900000,
+    ownedIds: ["wpn_01", "wpn_03", "wpn_43", "shd_14", "shd_03", "hlm_01", "arm_01", "rng_02"],
+    equipped: { weapon: "wpn_01", shield: "shd_14", helmet: "hlm_01", armor: "arm_01", ring: null },
+    masteryById: {
+      wpn_43: { xp: 6000, targetXp: 15000, masteredLevel: 0 },
+      shd_03: { xp: 2000, targetXp: 2000, masteredLevel: 1 },
+    },
+    catalog: ALL_ITEMS,
+  });
+
+  // 1) Inspect unequipped wpn_43 vs equipped wpn_01 -> +196 ATK (.is-pos) + 40% Gold Mastery Bar
+  ui.characterStoreUI.selectedItemId = "wpn_43";
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "weapon", viewMode: "STORE" });
+  const w43Html = ui.characterStoreUI.el.allHtmlText();
+  assert.match(w43Html, /ib-stat-delta-pill is-pos/);
+  assert.match(w43Html, /\+196 ATK/);
+  assert.match(w43Html, /ib-gold-mastery-bar/);
+  assert.match(w43Html, /MASTERY \(40%\)/);
+  assert.match(w43Html, /XP 6,000 \/ 15,000/);
+
+  // 2) Inspect unequipped wpn_03 vs equipped wpn_01 -> =0 ATK (.is-even)
+  ui.characterStoreUI.selectedItemId = "wpn_03";
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "weapon", viewMode: "STORE" });
+  const w03Html = ui.characterStoreUI.el.allHtmlText();
+  assert.match(w03Html, /ib-stat-delta-pill is-even/);
+  assert.match(w03Html, /=0 ATK/);
+
+  // 3) Inspect unequipped shd_03 vs equipped shd_14 -> -42 SHD (.is-neg) + gleaming ★ MASTERED (+1 SP) badge!
+  ui.characterStoreUI.selectedItemId = "shd_03";
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "shield", viewMode: "INVENTORY" });
+  const s03Html = ui.characterStoreUI.el.allHtmlText();
+  assert.match(s03Html, /ib-stat-delta-pill is-neg/);
+  assert.match(s03Html, /-42 SHD/);
+  assert.match(s03Html, /★ MASTERED \(\+1 SP\)/);
+
+  // 4) Inspect unequipped rng_02 when ring slot is empty (null) -> +3 MAG (.is-pos)
+  ui.characterStoreUI.selectedItemId = "rng_02";
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "ring", viewMode: "INVENTORY" });
+  assert.match(ui.characterStoreUI.el.allHtmlText(), /\+3 MAG/);
+
+  ui.destroy();
 });

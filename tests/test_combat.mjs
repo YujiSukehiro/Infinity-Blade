@@ -1978,6 +1978,347 @@ test('Cycle 10 Bloodline Atmospheres (`setBloodlineAtmosphere`), Material-Aware 
   game.destroy();
 });
 
+test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) & Exhaustive 28 Titans × BL 1/10/50 + Survivor Wave 25 Human-Windup Floor Gate', async () => {
+  const {
+    InfinityBladeGame,
+    BOSS_INTRO_TAUNT_BY_TITAN_ID,
+    resolveBossIntroTauntCandidates,
+    HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
+    classifyTitanStrikeFloorTier,
+  } = await import('../public/js/main.js');
+  const { ATTACK_CHAINS } = await import('../public/js/combat/enemy_ai.js');
+  const { TITANS_DB, computeEnemyStats } = await import('../public/js/data/enemies_db.js');
+
+  // 1) Canonical 5 Bespoke Boss Entrance Routings + Graceful `Intro_Taunt` Fallback
+  const expectedBossIntros = [
+    ['titan_07', 'Intro_Taunt_Raidriar', 'NODE_11'],
+    ['titan_28', 'Intro_Taunt_ZeroMech', 'NODE_18'],
+    ['titan_25', 'Intro_Taunt_Gortoel', 'NODE_16'],
+    ['titan_21', 'Intro_Taunt_Kuero', 'NODE_15'],
+    ['titan_18', 'Intro_Taunt_Ealoseum', 'NODE_17'],
+  ];
+  assert.equal(Object.keys(BOSS_INTRO_TAUNT_BY_TITAN_ID).length, 5);
+  assert.deepEqual(resolveBossIntroTauntCandidates('titan_09'), ['Intro_Taunt', 'Idle_Combat']);
+
+  const game = new InfinityBladeGame({ rng: () => 0.5 });
+  await game.boot({ searchParams: '?autostart=combat' });
+  game.slot.obeliskUnlocked = true;
+  game.slot.soulCellsCleared = { kuero: false, gortoel: false, ealoseum: false };
+
+  for (const [titanId, expectedClip, nodeId] of expectedBossIntros) {
+    assert.deepEqual(resolveBossIntroTauntCandidates(titanId), [
+      expectedClip,
+      'Intro_Taunt',
+      'Idle_Combat',
+    ]);
+    await game.enterNode(nodeId, { autoEngage: true, skipIntro: true });
+    assert.equal(game.combatFSM.titan.id, titanId);
+    assert.equal(
+      game.sceneActors.titan.activeAnim?.name,
+      expectedClip,
+      `Boss ${titanId} in ${nodeId} must play bespoke entrance clip ${expectedClip} on duel start`
+    );
+    assert.equal(game._lastBossIntroTaunt?.playedClip, expectedClip);
+  }
+
+  // Verify graceful fallback to `Intro_Taunt` when a boss GLB lacks the bespoke `Intro_Taunt_<Boss>` clip!
+  game.slot.currentRun.clearedEncounterNodes = [];
+  await game.enterNode('NODE_11', { autoEngage: false, skipWalk: true });
+  game.sceneActors.titan.animMap?.delete('Intro_Taunt_Raidriar');
+  if (game.currentEncounterSpec) game.currentEncounterSpec._cutscenePlayed = true;
+  await game.engageCurrentEncounter({ skipIntro: false });
+  assert.equal(
+    game.sceneActors.titan.activeAnim?.name,
+    'Intro_Taunt',
+    'Missing bespoke boss intro clip must fall back cleanly to Intro_Taunt'
+  );
+  game.destroy();
+
+  // 2) Exhaustive `28 Titans × BL 1 / BL 10 / BL 50 / BL -10` + `Survivor Wave 25` + `ArenaTitanController`
+  //    Human-Playable Windup Floor Cap (`>= 420ms` light, `>= 520ms` shield-break kick, `>= 620ms` unblockable heavy)!
+  assert.equal(HUMAN_PLAYABLE_WINDUP_CAPS_SEC.LIGHT_MIN_SEC, 0.42);
+  assert.equal(HUMAN_PLAYABLE_WINDUP_CAPS_SEC.SHIELD_BREAK_KICK_MIN_SEC, 0.52);
+  assert.equal(HUMAN_PLAYABLE_WINDUP_CAPS_SEC.UNBLOCKABLE_HEAVY_MIN_SEC, 0.62);
+
+  let checkedStrikeCount = 0;
+  for (const titan of TITANS_DB) {
+    for (const [bl, survWave, ngPlus] of [
+      [1, 0, 0],
+      [10, 0, 1],
+      [50, 0, 3],
+      [-10, 0, 0],
+      [12, 25, 2],
+    ]) {
+      const stats = computeEnemyStats(titan, {
+        bloodline: bl,
+        godKingKills: bl >= 50 ? 10 : Math.max(0, Math.floor(Math.abs(bl) / 3)),
+        ngPlusCycle: ngPlus,
+        seed: 77,
+      });
+      for (const chain of Object.values(ATTACK_CHAINS)) {
+        const fsm = new CombatFSM({
+          mode: survWave > 0 ? 'SURVIVAL' : 'CAMPAIGN',
+          bloodlineIndex: bl,
+          survivorWave: survWave,
+          playerSpec: { maxHP: 2000, totalAttackStat: 80, totalShieldStat: 30 },
+          titanSpec: {
+            id: titan.id,
+            name: titan.name,
+            rig: titan.rigClass,
+            level: stats.level,
+            maxHP: stats.maxHp,
+            slashDamage: stats.slashDmg,
+            speedScalar: stats.speedScalar,
+            isRaidriar: titan.id === 'titan_07',
+            parriesRequiredToBreak: stats.parriesRequired,
+          },
+        });
+        fsm.engageCombat(true);
+        // Stress worst-case speed stacking: <35% HP Enrage + Raidriar Phase 2!
+        fsm.titan.hp = Math.max(1, Math.floor(fsm.titan.maxHP * 0.25));
+        if (titan.id === 'titan_07') fsm.titan.raidriarPhase2 = true;
+
+        fsm.startTitanChain(chain);
+        while (fsm.state === DUEL_STATES.TITAN_STEPBACK) {
+          fsm.step(FIXED_DT);
+        }
+
+        for (let i = 0; i < chain.strikes.length; i += 1) {
+          const sw = fsm.currentSwing;
+          assert.ok(sw, `Missing strike ${i} in ${chain.id} for ${titan.id} at BL=${bl} Wave=${survWave}`);
+          assert.ok(Number.isFinite(sw.scaledWindupSec), 'scaledWindupSec must be finite');
+          const tier = classifyTitanStrikeFloorTier(sw);
+          const reqFloor =
+            tier === 'UNBLOCKABLE_HEAVY'
+              ? 0.62
+              : tier === 'SHIELD_BREAK_KICK'
+                ? 0.52
+                : 0.42;
+          assert.ok(
+            sw.scaledWindupSec + 1e-9 >= reqFloor,
+            `${titan.id} (BL=${bl}, Wave=${survWave}) ${chain.id}[${i}] (${sw.name}, tier=${tier}) windup=${sw.scaledWindupSec.toFixed(4)}s < ${reqFloor}s!`
+          );
+          checkedStrikeCount += 1;
+          fsm._advanceChainOrNeutral();
+        }
+      }
+    }
+  }
+  assert.ok(checkedStrikeCount >= 28 * 5 * 16 * 3, `Audited ${checkedStrikeCount} high-BL/Wave Titan strikes`);
+
+  // Also verify ArenaPvP Play-as-Titan Tiers 1..6 at fastest slider (`0.0`), heavy (`1.0`), & Fury Tiers 1..3!
+  for (let tierNum = 1; tierNum <= 6; tierNum += 1) {
+    const pvpCtrl = new ArenaTitanController(tierNum, () => 0.5);
+    for (const sliderVal of [0.0, 0.35, 0.70, 1.0]) {
+      pvpCtrl.resetRound();
+      pvpCtrl.setSlider(sliderVal);
+      while (pvpCtrl.remainingPips > 0) {
+        const sw = pvpCtrl.commandSwipeAttack(DIR.L);
+        const tier = classifyTitanStrikeFloorTier(sw);
+        const minReq = tier === 'UNBLOCKABLE_HEAVY' ? 0.62 : 0.42;
+        assert.ok(
+          sw.windupDurationSec + 1e-9 >= minReq,
+          `Arena Tier ${tierNum} slider=${sliderVal} windup=${sw.windupDurationSec.toFixed(4)}s < ${minReq}s`
+        );
+      }
+    }
+    for (const furyPts of [3, 6, 9]) {
+      pvpCtrl.resetRound();
+      pvpCtrl.furyPoints = furyPts;
+      pvpCtrl.furyTier = Math.floor(furyPts / 3);
+      const furySwings = pvpCtrl.activateFuryChain();
+      for (const fsw of furySwings) {
+        const tier = classifyTitanStrikeFloorTier(fsw);
+        const minReq = tier === 'UNBLOCKABLE_HEAVY' ? 0.62 : 0.52;
+        assert.ok(
+          fsw.windupDurationSec + 1e-9 >= minReq,
+          `Arena Tier ${tierNum} Fury swing (${fsw.moveName}) windup=${fsw.windupDurationSec.toFixed(4)}s < ${minReq}s`
+        );
+      }
+    }
+  }
+});
+
+test('Cycle 11b 300-Step Deterministic Chaos/Monkey Input Fuzz Across Mid-Frame Combat State Transitions (0 NaN, 0 Deadlocks)', async () => {
+  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const validStates = new Set(Object.values(DUEL_STATES));
+
+  // Deterministic LCG PRNG (`0` external randomness)
+  let seed = 0x1b2010c1;
+  const rand = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const randInt = (n) => Math.floor(rand() * n);
+
+  const game = new InfinityBladeGame({ rng: rand });
+  await game.boot({ searchParams: '?autostart=throne' }); // Raidriar w/ Magic Ring & Infinity Kit!
+
+  const makeChaosIntent = (fsm) => {
+    const roll = randInt(14);
+    const dir = randInt(8);
+    switch (roll) {
+      case 0:
+        return { type: 'DODGE_START', side: rand() < 0.5 ? 'LEFT' : 'RIGHT' };
+      case 1:
+        return { type: 'DODGE_END', side: rand() < 0.5 ? 'LEFT' : 'RIGHT' };
+      case 2:
+        return { type: 'BLOCK_START' };
+      case 3:
+        return { type: 'BLOCK_END' };
+      case 4:
+      case 5:
+        return { type: 'SLASH_SWIPE', dir, vector: DIR_VECTORS[dir] };
+      case 6: {
+        const ret = fsm.stabManager.activeReticle;
+        return {
+          type: 'STAB_TAP',
+          x: ret ? ret.x : 480,
+          yUp: ret ? ret.yUp : 270,
+        };
+      }
+      case 7:
+        return { type: 'STAB_KEY_TAP' };
+      case 8:
+        if (rand() < 0.35) fsm.superMeter = 100;
+        return { type: 'SUPER_TAP' };
+      case 9:
+        if (rand() < 0.35) fsm.magicController.cooldownRemainingSec = 0;
+        return { type: 'MAGIC_TAP' };
+      case 10:
+        return { type: 'RUNE_POINTER_DOWN', pointerId: 1, x: 420 + rand() * 80, yUp: 220 + rand() * 80 };
+      case 11:
+        return { type: 'RUNE_POINTER_MOVE', pointerId: 1, x: 440 + rand() * 90, yUp: 180 + rand() * 90 };
+      case 12:
+        return rand() < 0.5
+          ? { type: 'RUNE_POINTER_UP', pointerId: 1, x: 480, yUp: 260 }
+          : { type: 'RUNE_QUICK_KEY', slotIndex: randInt(3) };
+      default:
+        return { type: 'CLASH_TAP' };
+    }
+  };
+
+  let lastState = game.combatFSM.state;
+  let framesInSameState = 0;
+  const visitedStates = new Set();
+
+  // Execute 300 chaotic multi-intent simulation steps across mid-frame state transitions!
+  for (let stepIdx = 0; stepIdx < 300; stepIdx += 1) {
+    // Re-engage cleanly if a fight concluded so all 300 steps hammer active duel transitions
+    if (
+      !game.combatFSM ||
+      game.phase !== 'COMBAT' ||
+      game.combatFSM.state === DUEL_STATES.VICTORY_SUMMARY ||
+      game.combatFSM.state === DUEL_STATES.PLAYER_DEFEAT
+    ) {
+      game.slot.currentHP = game.slot.maxHP;
+      game.slot.currentRun.clearedEncounterNodes = [];
+      await game.enterNode(stepIdx % 2 === 0 ? 'NODE_11' : 'NODE_18', {
+        autoEngage: true,
+        skipIntro: stepIdx % 3 === 0,
+      });
+      lastState = game.combatFSM.state;
+      framesInSameState = 0;
+    }
+
+    const fsm = game.combatFSM;
+
+    // Periodically force high-contention mid-frame transitions (Clash QTE, Stab Reticle, Super=100)
+    if (stepIdx === 45 && fsm.state === DUEL_STATES.NEUTRAL_STANDOFF) {
+      fsm.clashCooldownSec = 0;
+      fsm.startTitanChain([
+        {
+          moveName: 'Chaos Clash Chop',
+          attackCategory: 'WEAPON_HEAVY',
+          trajectory: 'Up -> Down',
+          windupDurationSec: 0.82,
+          parryable: true,
+          clashChanceOnParry: 1.0,
+        },
+      ]);
+    } else if (stepIdx === 95 && fsm.state === DUEL_STATES.NEUTRAL_STANDOFF) {
+      fsm.stabManager.spawnSequence([{ socket: 'chest' }, { socket: 'head' }], 1.0);
+      fsm._enterState(DUEL_STATES.STAB_OPPORTUNITY, 1.50);
+    }
+
+    // Fire 2..5 overlapping intents mid-frame BEFORE stepping, plus 1..2 intents right after!
+    const burstBefore = 2 + randInt(4);
+    for (let b = 0; b < burstBefore; b += 1) {
+      if (fsm.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE && rand() < 0.4) {
+        fsm.chooseReclaimFallenSword();
+      } else {
+        fsm.handleIntent(makeChaosIntent(fsm));
+      }
+    }
+
+    game.stepFrame(FIXED_DT);
+
+    if (game.combatFSM) {
+      const burstAfter = 1 + randInt(2);
+      for (let a = 0; a < burstAfter; a += 1) {
+        game.combatFSM.handleIntent(makeChaosIntent(game.combatFSM));
+      }
+
+      const snap = game.combatFSM.getSnapshot();
+      visitedStates.add(snap.state);
+
+      // Strict Zero-NaN / Zero-Out-of-Bounds Invariant Gate
+      assert.ok(validStates.has(snap.state), `Step ${stepIdx}: invalid FSM state "${snap.state}"`);
+      assert.ok(
+        Number.isFinite(snap.playerHP) && snap.playerHP >= 0 && snap.playerHP <= snap.maxPlayerHP,
+        `Step ${stepIdx}: invalid playerHP=${snap.playerHP}/${snap.maxPlayerHP}`
+      );
+      assert.ok(
+        Number.isFinite(snap.titanHP) && snap.titanHP >= 0 && snap.titanHP <= snap.maxTitanHP,
+        `Step ${stepIdx}: invalid titanHP=${snap.titanHP}/${snap.maxTitanHP}`
+      );
+      assert.ok(
+        Number.isFinite(snap.shieldHP) && snap.shieldHP >= 0 && snap.shieldHP <= snap.maxShieldHP,
+        `Step ${stepIdx}: invalid shieldHP=${snap.shieldHP}/${snap.maxShieldHP}`
+      );
+      assert.ok(
+        Number.isFinite(snap.superMeter) && snap.superMeter >= 0 && snap.superMeter <= 100.0001,
+        `Step ${stepIdx}: invalid superMeter=${snap.superMeter}`
+      );
+      assert.ok(
+        Number.isFinite(snap.stateTimerSec) &&
+          Number.isFinite(snap.battleTimeSec) &&
+          Number.isFinite(snap.worldTimeScale) &&
+          snap.worldTimeScale > 0 &&
+          snap.worldTimeScale <= 1.05,
+        `Step ${stepIdx}: invalid timers stateTimer=${snap.stateTimerSec} worldTimeScale=${snap.worldTimeScale}`
+      );
+      for (const coord of game.sceneActors.siris?.position || []) {
+        assert.ok(Number.isFinite(coord), `Step ${stepIdx}: NaN in Siris 3D position`);
+      }
+      for (const coord of game.sceneActors.titan?.position || []) {
+        assert.ok(Number.isFinite(coord), `Step ${stepIdx}: NaN in Titan 3D position`);
+      }
+
+      // Strict Zero-Deadlock Gate (longest legal state is 8.0s Raidriar Choice = 480 frames; all others <= 240 frames)
+      if (snap.state === lastState) {
+        framesInSameState += 1;
+      } else {
+        lastState = snap.state;
+        framesInSameState = 0;
+      }
+      const maxLegalFrames = snap.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE ? 490 : 255;
+      assert.ok(
+        framesInSameState <= maxLegalFrames,
+        `Step ${stepIdx}: deadlock detected in state "${snap.state}" after ${framesInSameState} frames!`
+      );
+    }
+  }
+
+  assert.ok(
+    visitedStates.size >= 6,
+    `300-step Chaos Fuzz must exercise >= 6 distinct DUEL_STATES (exercised ${visitedStates.size}: ${[...visitedStates].join(', ')})`
+  );
+
+  game.destroy();
+});
+
+
 
 
 

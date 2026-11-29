@@ -1640,16 +1640,17 @@ body {
   font-size: 0.82rem;
 }
 
-/* Sleek 24px Single-Row Glowing Ice-Blue MASTERED / MASTERY Progress Bar (V3.1 <=118px card!) */
-.ib-ice-mastery-banner {
+/* Sleek 24px Gold Mastery XP Progress Bar & Gleaming `★ MASTERED (+1 SP)` Banner (Cycle 11) */
+.ib-ice-mastery-banner,
+.ib-gold-mastery-bar {
   position: relative;
   width: 100%;
   height: 24px;
   min-height: 24px;
   border-radius: 5px;
-  background: rgba(8, 20, 38, 0.86);
-  border: 1.5px solid #2b6cb8;
-  box-shadow: 0 0 14px rgba(48, 168, 255, 0.48), inset 0 0 10px rgba(72, 190, 255, 0.28);
+  background: linear-gradient(180deg, rgba(16, 14, 10, 0.92) 0%, rgba(8, 10, 18, 0.95) 100%);
+  border: 1.5px solid rgba(226, 182, 84, 0.76);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 240, 190, 0.18);
   overflow: hidden;
   display: flex;
   flex-direction: row;
@@ -1659,18 +1660,25 @@ body {
   padding: 0 10px;
 }
 
-.ib-ice-mastery-fill {
+.ib-ice-mastery-fill,
+.ib-gold-mastery-fill {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  background: linear-gradient(180deg, #3ea8eb 0%, #74dcff 50%, #2a8fd4 100%);
+  background: linear-gradient(180deg, #ffe799 0%, #d89b2b 54%, #8f5c0e 100%);
+  box-shadow: 0 0 12px rgba(242, 192, 78, 0.65);
   transition: width 0.25s ease-out;
 }
 
-.ib-ice-mastery-banner.is-mastered {
-  border-color: #6ce2ff;
-  box-shadow: 0 0 18px rgba(108, 226, 255, 0.8);
+.ib-ice-mastery-banner.is-mastered,
+.ib-gold-mastery-bar.is-mastered {
+  border-color: #ffe89c;
+  box-shadow: 0 0 18px rgba(246, 204, 92, 0.82), inset 0 0 12px rgba(255, 244, 200, 0.42);
+}
+
+.ib-ice-mastery-banner.is-mastered .ib-ice-mastery-fill {
+  background: linear-gradient(90deg, #c98e22 0%, #ffe694 50%, #d49a2a 100%);
 }
 
 .ib-ice-mastery-title {
@@ -1678,11 +1686,24 @@ body {
   z-index: 2;
   font-family: var(--ib-font-display);
   font-weight: 900;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   letter-spacing: 0.08em;
-  color: #ffffff;
-  text-shadow: 0 1px 4px rgba(4, 18, 38, 0.98);
+  color: #fff8e2;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.98), 0 0 6px rgba(18, 10, 2, 0.95);
   white-space: nowrap;
+}
+
+.ib-mastered-star-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(24, 16, 4, 0.78);
+  border: 1px solid rgba(255, 238, 178, 0.85);
+  color: #fff3bd;
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
 }
 
 .ib-ice-mastery-sub {
@@ -1690,10 +1711,61 @@ body {
   z-index: 2;
   font-family: var(--ib-font-display);
   font-weight: 800;
-  font-size: 0.72rem;
-  color: #eefaff;
-  text-shadow: 0 1px 4px rgba(4, 18, 38, 0.98);
+  font-size: 0.7rem;
+  color: #fff6dc;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.98);
   white-space: nowrap;
+}
+
+/* Live Stat-Delta Comparison Pills (`+14 ATK` .is-pos, `-3 SHD` .is-neg, `=0` .is-even — Cycle 11) */
+.ib-stat-delta-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.ib-stat-delta-kicker {
+  font-family: var(--ib-font-display);
+  font-weight: 800;
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  color: var(--ib-text-silver);
+  opacity: 0.88;
+  text-transform: uppercase;
+}
+
+.ib-stat-delta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 0.62rem;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+
+.ib-stat-delta-pill.is-pos {
+  background: linear-gradient(180deg, rgba(14, 58, 32, 0.94) 0%, rgba(7, 30, 16, 0.97) 100%);
+  border: 1px solid rgba(98, 236, 148, 0.88);
+  color: #9effc2;
+}
+
+.ib-stat-delta-pill.is-neg {
+  background: linear-gradient(180deg, rgba(64, 18, 22, 0.94) 0%, rgba(32, 8, 11, 0.97) 100%);
+  border: 1px solid rgba(255, 116, 116, 0.88);
+  color: #ff9ea4;
+}
+
+.ib-stat-delta-pill.is-even {
+  background: rgba(16, 22, 32, 0.86);
+  border: 1px solid rgba(132, 150, 174, 0.48);
+  color: #9fb0c4;
 }
 
 /* Inline Compact Dark Glass Stat Pills (`+12 ATK`, `+19 SHD`, `FIRE 1`, `LifeDrop+`) */

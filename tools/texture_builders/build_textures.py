@@ -172,6 +172,90 @@ def add_scratches(size: int, seed: int, count: int = 130, max_len: int = 85) -> 
     return np.clip(canvas, 0.0, 1.0)
 
 
+def synthesize_voronoi_stone_and_veins(
+    size: int,
+    num_cells: int,
+    seed: int,
+    warp_amp: float = 28.0,
+    vein_sigma_px: float = 2.6,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """
+    100% periodic (`wrap=True`) domain-warped 2D Voronoi partition returning:
+      - `cell_id_01`: `[0..1]` per-cell random value (for per-block mason chisel orientation & quarry tint)
+      - `vein_ridge_01`: `[0..1]` crisp fracture / calcite mineral vein network along `d2 - d1 -> 0`
+      - `chamfer_01`: `[0..1]` interior distance ramp away from cell seams
+    """
+    rng = np.random.default_rng(seed)
+    wx = (tileable_fbm(size, seed + 11, octaves=5, base_freq=4) - 0.5) * (2.0 * warp_amp)
+    wy = (tileable_fbm(size, seed + 23, octaves=5, base_freq=4) - 0.5) * (2.0 * warp_amp)
+
+    yy, xx = np.meshgrid(np.arange(size, dtype=np.float32), np.arange(size, dtype=np.float32), indexing="ij")
+    xw = (xx + wx) % float(size)
+    yw = (yy + wy) % float(size)
+    half = 0.5 * float(size)
+
+    pts_x = rng.uniform(0.0, float(size), size=num_cells).astype(np.float32)
+    pts_y = rng.uniform(0.0, float(size), size=num_cells).astype(np.float32)
+    cell_vals = rng.uniform(0.0, 1.0, size=num_cells).astype(np.float32)
+
+    d1 = np.full((size, size), 1e9, dtype=np.float32)
+    d2 = np.full((size, size), 1e9, dtype=np.float32)
+    best_val = np.zeros((size, size), dtype=np.float32)
+
+    for i in range(num_cells):
+        dx = ((xw - pts_x[i] + half) % float(size)) - half
+        dy = ((yw - pts_y[i] + half) % float(size)) - half
+        dist = np.sqrt(dx * dx + dy * dy)
+        closer = dist < d1
+        second = (~closer) & (dist < d2)
+        d2 = np.where(closer, d1, np.where(second, dist, d2))
+        d1 = np.where(closer, dist, d1)
+        best_val = np.where(closer, cell_vals[i], best_val)
+
+    gap = np.maximum(0.0, d2 - d1)
+    vein_ridge = np.exp(-((gap / max(0.5, vein_sigma_px)) ** 1.65)).astype(np.float32)
+    chamfer = np.clip(gap / 14.0, 0.0, 1.0).astype(np.float32)
+    return best_val, vein_ridge, chamfer
+
+
+def synthesize_gabor_mason_chisel(size: int, cell_orient_01: np.ndarray, seed: int) -> np.ndarray:
+    """
+    Synthesizes seamless (`wrap=True`) Gothic stonemason tooth-chisel / *boaster* drove marks:
+    4 periodic integer-wave Gabor flute carriers modulated by short hammer-stroke envelopes
+    and selected per ashlar block via `cell_orient_01`.
+    """
+    u = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[None, :]
+    v = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[:, None]
+    env_a = tileable_fbm(size, seed + 31, octaves=4, base_freq=16)
+    env_b = tileable_fbm(size, seed + 47, octaves=4, base_freq=24)
+    stroke_gate = np.clip(0.35 + 0.95 * env_a, 0.0, 1.0)
+    phase_jit = (env_b - 0.5) * 2.1
+
+    # Exact integer wave counts `(kx, ky)` guarantee 100% periodic wrap across x=0/size and y=0/size!
+    carriers = [
+        (96, 84),    # ~ +41 deg mason boaster tooling
+        (104, -76),  # ~ -36 deg cross-dressed stone face
+        (78, 108),   # ~ +54 deg steep tooth-chisel
+        (112, -64),  # ~ -30 deg shallow drove flutes
+    ]
+    bands = []
+    tau = 2.0 * math.pi
+    for idx, (kx, ky) in enumerate(carriers):
+        wave = np.sin(tau * (kx * u + ky * v) + phase_jit * (1.0 if idx % 2 == 0 else -1.0))
+        # Asymmetric carved chisel trough profile: sharp groove + flat-ish dressed ridge
+        groove = (0.5 + 0.5 * wave) ** 1.65 - 0.44
+        bands.append(groove * stroke_gate)
+
+    # Select carrier per Voronoi block with smooth transition across block boundaries
+    idx_f = np.clip(cell_orient_01 * 3.999, 0.0, 3.999)
+    b0 = (idx_f < 1.0).astype(np.float32)
+    b1 = ((idx_f >= 1.0) & (idx_f < 2.0)).astype(np.float32)
+    b2 = ((idx_f >= 2.0) & (idx_f < 3.0)).astype(np.float32)
+    b3 = (idx_f >= 3.0).astype(np.float32)
+    raw = b0 * bands[0] + b1 * bands[1] + b2 * bands[2] + b3 * bands[3]
+    return ndimage.gaussian_filter(raw, sigma=0.45, mode="wrap").astype(np.float32)
+
+
 def export_pbr_set(
     manifest: dict,
     name: str,
@@ -237,23 +321,56 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
         v_streaks = np.clip((v_streaks - v_streaks.mean()) * 3.4, -0.5, 0.5)
         macro_patina = tileable_fbm(S, 709, octaves=4, base_freq=4)
 
-        mortar_darken = 0.58 + 0.42 * ao
-        streak_mul = np.clip(1.0 - 0.20 * np.maximum(0.0, v_streaks) + 0.08 * (macro_patina - 0.5), 0.68, 1.12)
+        # Cycle 11: Multi-scale Gabor-Voronoi mason tooth-chisel tooling + spalled chamfers + hairline calcite veins!
+        stone_face = np.clip((ao - 0.52) / 0.36, 0.0, 1.0) * (1.0 - 0.70 * moss_mask)
+        cell_orient, calcite_vein, block_chamfer = synthesize_voronoi_stone_and_veins(
+            S, num_cells=22, seed=1101, warp_amp=22.0, vein_sigma_px=1.9
+        )
+        mason_chisel = synthesize_gabor_mason_chisel(S, cell_orient, seed=1103) * stone_face
+        spall_pits = np.clip((tileable_fbm(S, 1109, octaves=6, base_freq=18) - 0.66) * 3.2, 0.0, 1.0) * stone_face
+        vein_ash = calcite_vein * stone_face * np.clip((macro_patina - 0.36) * 2.2, 0.0, 1.0)
+
+        mortar_darken = 0.56 + 0.44 * ao
+        streak_mul = np.clip(1.0 - 0.20 * np.maximum(0.0, v_streaks) + 0.09 * (cell_orient - 0.5) * stone_face, 0.68, 1.14)
         ash_weathered = ash * mortar_darken[..., None] * streak_mul[..., None]
+
+        # Crisp stone-dust ridge brighten on mason chisel crowns + bright crystalline calcite veinlets
+        ash_weathered += mason_chisel[..., None] * np.array([15.0, 14.0, 12.0], dtype=np.float32)
+        ash_weathered -= spall_pits[..., None] * np.array([22.0, 21.0, 19.0], dtype=np.float32)
+        calcite_rgb = np.array([216.0, 212.0, 200.0], dtype=np.float32)
+        ash_weathered = ash_weathered * (1.0 - 0.42 * vein_ash[..., None]) + calcite_rgb * (0.42 * vein_ash[..., None])
 
         # Subtle olive-moss patina in deep recessed mortar pockets
         crevice_moss = np.clip((1.0 - ao) * 1.65 * np.clip((macro_patina - 0.48) * 2.8, 0.0, 1.0), 0.0, 0.42)
         moss_col = np.array([52.0, 66.0, 40.0], dtype=np.float32)
         ash_weathered = ash_weathered * (1.0 - crevice_moss[..., None]) + moss_col * crevice_moss[..., None]
 
-        rough = np.clip(0.74 + 0.20 * (1.0 - lum) + 0.10 * moss_mask - 0.10 * np.maximum(0.0, v_streaks), 0.48, 0.96)
+        ao_micro = np.clip(ao * (1.0 - 0.16 * spall_pits - 0.12 * np.maximum(0.0, -mason_chisel)), 0.09, 1.0)
+        rough = np.clip(
+            0.74
+            + 0.20 * (1.0 - lum)
+            + 0.10 * moss_mask
+            - 0.10 * np.maximum(0.0, v_streaks)
+            - 0.16 * np.maximum(0.0, mason_chisel)
+            - 0.22 * vein_ash
+            + 0.12 * spall_pits,
+            0.34,
+            0.96,
+        )
         metal = np.full((S, S), 0.02, dtype=np.float32)
-        nrm = scharr_height_to_normal(lum * (0.85 + 0.15 * ao), fine_strength=3.8, bevel_strength=6.4, wrap=True)
+        height_ash = (
+            lum * (0.82 + 0.18 * ao)
+            + 0.13 * mason_chisel
+            - 0.10 * spall_pits
+            + 0.05 * vein_ash
+            + 0.06 * block_chamfer * stone_face
+        )
+        nrm = scharr_height_to_normal(height_ash, fine_strength=5.2, bevel_strength=8.0, wrap=True)
         alb_u8 = np.clip(ash_weathered, 0, 255).astype(np.uint8)
-        export_pbr_set(manifest, "env_bricks", "ai_photoreal_pbr", "ai/gothic_ashlar_masonry_weathered_v2", alb_u8, nrm, ao, rough, metal)
+        export_pbr_set(manifest, "env_bricks", "ai_photoreal_pbr", "ai/gothic_ashlar_masonry_chiseled_v3", alb_u8, nrm, ao_micro, rough, metal)
 
     # -------------------------------------------------------------------------
-    # B. `courtyard_flagstone_paving.jpg` -> `env_courtyard_stone` (w/ Specular Puddles!)
+    # B. `courtyard_flagstone_paving.jpg` -> `env_courtyard_stone` (w/ Specular Puddles & Dry-Crown Calcite Veins!)
     # -------------------------------------------------------------------------
     flg_path = AI_TEX_DIR / "courtyard_flagstone_paving.jpg"
     if flg_path.exists():
@@ -269,27 +386,33 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
         puddle = np.clip((ndimage.gaussian_filter(puddle_raw, sigma=2.2, mode="wrap") - 0.16) * 2.4, 0.0, 1.0)
         wet_border = np.clip(ndimage.gaussian_filter(puddle, sigma=7.5, mode="wrap") * 1.45 - puddle * 0.55, 0.0, 1.0)
 
-        height_f = lum * (1.0 - 0.80 * puddle) + 0.18 * puddle
-        nrm = scharr_height_to_normal(height_f, fine_strength=3.6, bevel_strength=5.6, wrap=True)
+        ao_raw = extract_cavity_ao(lum, sigma=20.0, power=1.50, min_ao=0.15)
+        dry_crown = (1.0 - puddle) * (1.0 - 0.65 * wet_border) * np.clip((ao_raw - 0.48) / 0.40, 0.0, 1.0)
+        flg_cell, flg_vein, _ = synthesize_voronoi_stone_and_veins(S, num_cells=18, seed=1121, warp_amp=30.0, vein_sigma_px=2.1)
+        flg_chisel = synthesize_gabor_mason_chisel(S, flg_cell, seed=1123) * dry_crown
+
+        height_f = (lum + 0.09 * flg_chisel + 0.04 * flg_vein * dry_crown) * (1.0 - 0.80 * puddle) + 0.18 * puddle
+        nrm = scharr_height_to_normal(height_f, fine_strength=4.5, bevel_strength=6.8, wrap=True)
         # Flatten normals inside specular water puddles so skybox reflections mirror cleanly!
         flat_nrm = np.array([128.0, 128.0, 255.0], dtype=np.float32)
         nrm_puddle = np.clip(nrm.astype(np.float32) * (1.0 - 0.92 * puddle[..., None]) + flat_nrm * (0.92 * puddle[..., None]), 0, 255).astype(np.uint8)
 
-        # Darken wet porous limestone around & beneath rainwater puddles (`gold_02` physical wetting)
+        # Darken wet porous limestone around & beneath rainwater puddles (`gold_02` physical wetting) + dry calcite veinlets
         wet_darken = 1.0 - 0.26 * wet_border[..., None] - 0.18 * puddle[..., None]
-        flg_wet = flg * wet_darken
+        flg_wet = flg * wet_darken + flg_chisel[..., None] * 10.0
+        vein_flg_mask = flg_vein * dry_crown * 0.36
+        flg_wet = flg_wet * (1.0 - vein_flg_mask[..., None]) + np.array([212.0, 208.0, 198.0], dtype=np.float32) * vein_flg_mask[..., None]
         flg_wet[..., 2] += 10.0 * puddle  # subtle cool sky tint in deep puddle core
 
-        ao = extract_cavity_ao(lum, sigma=20.0, power=1.50, min_ao=0.15)
-        ao = np.clip(ao * (1.0 - 0.55 * puddle) + 0.96 * puddle, 0.15, 1.0)
-        dry_rough = np.clip(0.84 + 0.12 * moss - 0.08 * lum - 0.18 * wet_border, 0.52, 0.96)
+        ao = np.clip(ao_raw * (1.0 - 0.55 * puddle) + 0.96 * puddle, 0.15, 1.0)
+        dry_rough = np.clip(0.84 + 0.12 * moss - 0.08 * lum - 0.18 * wet_border - 0.18 * vein_flg_mask, 0.44, 0.96)
         rough = np.clip(dry_rough * (1.0 - puddle) + 0.052 * puddle, 0.05, 0.96)
         metal = np.full((S, S), 0.04, dtype=np.float32)
         export_pbr_set(
             manifest,
             "env_courtyard_stone",
             "ai_photoreal_pbr",
-            "ai/courtyard_flagstone_paving_wet_v3",
+            "ai/courtyard_flagstone_paving_wet_v4",
             np.clip(flg_wet, 0, 255).astype(np.uint8),
             nrm_puddle,
             ao,
@@ -414,20 +537,46 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
         )
 
         # `mat_royal_gold_filigree`: Combine ornate golden acanthus scrollwork (`y=514..636`) +
-        # geometric champagne-gold chevron fluting (`y=380..506`) for Raidriar & Helio!
+        # geometric champagne-gold chevron fluting (`y=380..506`) + Cycle 11 jewelers' burin chasing & millegrain pearls!
         gold_band = np.concatenate([dth[514:636, :, :], dth[380:506, :, :]], axis=0)
         gold_tile = make_horizontally_tileable_band(gold_band, out_size=S)
         lum_g = (0.299 * gold_tile[..., 0] + 0.587 * gold_tile[..., 1] + 0.114 * gold_tile[..., 2]) / 255.0
-        ao_g = extract_cavity_ao(lum_g, sigma=14.0, power=1.45, min_ao=0.22, wrap=True)
-        nrm_g = scharr_height_to_normal(lum_g, fine_strength=3.4, bevel_strength=5.8, wrap=True)
-        rough_g = np.clip(0.26 - 0.12 * lum_g + 0.20 * (1.0 - ao_g), 0.11, 0.58)
-        metal_g = np.clip(0.95 - 0.12 * (1.0 - ao_g), 0.78, 0.98)
+        ao_base_g = extract_cavity_ao(lum_g, sigma=13.0, power=1.60, min_ao=0.16, wrap=True)
+
+        # Separate burnished 24k acanthus scroll crowns from chased background troughs
+        crown_g = np.clip((ao_base_g - 0.62) / 0.28, 0.0, 1.0) * np.clip((lum_g - 0.40) / 0.34, 0.0, 1.0)
+        recess_g = np.clip(1.0 - crown_g * 1.25, 0.0, 1.0)
+        contour_g = np.clip(4.0 * crown_g * (1.0 - crown_g), 0.0, 1.0)
+
+        # Dual-angle (±58 deg) periodic jewelers' burin cross-hatch chasing in recessed troughs + millegrain pearls on scroll borders
+        ug = np.linspace(0.0, 1.0, S, endpoint=False, dtype=np.float32)[None, :]
+        vg = np.linspace(0.0, 1.0, S, endpoint=False, dtype=np.float32)[:, None]
+        tau = 2.0 * math.pi
+        hatch_a = np.sin(tau * (128.0 * ug + 204.0 * vg))
+        hatch_b = np.sin(tau * (128.0 * ug - 204.0 * vg))
+        burin_chasing = (0.5 * np.abs(hatch_a) + 0.5 * np.abs(hatch_b) - 0.62) * recess_g
+        pearl_grid = (0.5 + 0.5 * np.cos(tau * 96.0 * ug)) * (0.5 + 0.5 * np.cos(tau * 96.0 * vg))
+        millegrain = (pearl_grid ** 2.2) * contour_g
+
+        gold_enhanced = gold_tile * (0.86 + 0.22 * crown_g[..., None] - 0.16 * recess_g[..., None])
+        gold_enhanced += millegrain[..., None] * np.array([34.0, 28.0, 14.0], dtype=np.float32)
+        gold_enhanced += burin_chasing[..., None] * np.array([18.0, 14.0, 8.0], dtype=np.float32)
+
+        ao_g = np.clip(ao_base_g * (1.0 - 0.18 * recess_g) + 0.10 * crown_g, 0.14, 1.0)
+        height_g = lum_g * (0.82 + 0.22 * crown_g) + 0.14 * millegrain + 0.08 * burin_chasing
+        nrm_g = scharr_height_to_normal(height_g, fine_strength=4.9, bevel_strength=8.4, wrap=True)
+        rough_g = np.clip(
+            0.085 * crown_g + (0.38 + 0.12 * np.maximum(0.0, -burin_chasing)) * (1.0 - crown_g) + 0.14 * (1.0 - ao_g),
+            0.08,
+            0.56,
+        )
+        metal_g = np.clip(0.97 - 0.14 * (1.0 - ao_g), 0.78, 0.99)
         export_pbr_set(
             manifest,
             "mat_royal_gold_filigree",
             "ai_photoreal_pbr",
-            "ai/deathless_gold_filigree",
-            np.clip(gold_tile, 0, 255).astype(np.uint8),
+            "ai/deathless_gold_filigree_chased_v3",
+            np.clip(gold_enhanced, 0, 255).astype(np.uint8),
             nrm_g,
             ao_g,
             rough_g,
@@ -647,8 +796,67 @@ def process_ambientcg_scans(manifest: dict) -> None:
             rough = np.clip(rough * (1.0 - 0.42 * wet_beam), 0.16, 0.88)
             albedo = np.clip(albedo.astype(np.float32) * (1.0 - 0.18 * wet_beam[..., None]), 0, 255).astype(np.uint8)
         elif out_prefix == "env_vault_plaster":
-            # Polished marble vein specular variation (`NODE_10` / `NODE_11` Throne Room dais)
-            rough = np.clip(0.24 + 0.46 * (1.0 - grime_macro) * rough, 0.14, 0.78)
+            # Cycle 11: Citadel Throne Room Honed Architectural Marble (`NODE_10` / `NODE_11` Throne Dais & Columns)
+            # Two-scale domain-warped Voronoi calcite & imperial gold-ochre veins + staggered 4x4 honed slab chamfers!
+            m_cell, vein_major, _ = synthesize_voronoi_stone_and_veins(size, num_cells=11, seed=1151, warp_amp=68.0, vein_sigma_px=3.2)
+            _, vein_minor, _ = synthesize_voronoi_stone_and_veins(size, num_cells=28, seed=1163, warp_amp=32.0, vein_sigma_px=1.5)
+            breccia_fbm = tileable_fbm(size, 1171, octaves=6, base_freq=5)
+
+            # Staggered 4x4 honed marble ashlar slab micro-chamfer joints (`wrap=True`)
+            slab_seam = np.zeros((size, size), dtype=np.float32)
+            slab_h = size // 4
+            for r_s in range(4):
+                ry = (r_s * slab_h) % size
+                slab_seam[ry : ry + 3, :] = 1.0
+                x_off = 0 if (r_s % 2 == 0) else (size // 8)
+                for c_s in range(4):
+                    cx = (c_s * slab_h + x_off) % size
+                    y1 = ry + slab_h
+                    slab_seam[ry:y1, cx : min(size, cx + 3)] = 1.0
+            slab_bevel = ndimage.gaussian_filter(slab_seam, sigma=1.6, mode="wrap")
+
+            alb_m = albedo.astype(np.float32)
+            # Warm Carrara/Citadel honed marble base + subtle slate-dove breccia clouding
+            dove_cloud = np.clip((0.54 - breccia_fbm) * 1.6, 0.0, 0.55)
+            alb_m = alb_m * (1.04 + 0.06 * (m_cell[..., None] - 0.5)) * (1.0 - 0.22 * dove_cloud[..., None]) + np.array([112.0, 120.0, 132.0], dtype=np.float32) * (0.22 * dove_cloud[..., None])
+
+            # Primary imperial gold-sienna mineral veins + crisp white crystalline calcite veins
+            gold_vein_mask = np.clip(vein_major * (0.45 + 0.75 * breccia_fbm), 0.0, 0.85) * (1.0 - slab_seam)
+            white_calcite_mask = np.clip(vein_minor * 0.78 + 0.35 * (vein_major ** 2.2), 0.0, 0.88) * (1.0 - slab_seam)
+            alb_m = alb_m * (1.0 - 0.55 * gold_vein_mask[..., None]) + np.array([186.0, 152.0, 96.0], dtype=np.float32) * (0.55 * gold_vein_mask[..., None])
+            alb_m = alb_m * (1.0 - 0.62 * white_calcite_mask[..., None]) + np.array([238.0, 236.0, 228.0], dtype=np.float32) * (0.62 * white_calcite_mask[..., None])
+            alb_m *= (1.0 - 0.38 * slab_bevel[..., None])
+            albedo = np.clip(alb_m, 0, 255).astype(np.uint8)
+
+            # Fuse full scan micro-normal with crisp slab-chamfer bevels, crystalline calcite veins & honed crystal micro-facets
+            crystal_hi = tileable_fbm(size, 1177, octaves=5, base_freq=20)
+            marble_h = (
+                0.42 * breccia_fbm
+                + 0.12 * crystal_hi
+                + 0.24 * white_calcite_mask
+                - 0.20 * gold_vein_mask
+                - 0.85 * slab_bevel
+            )
+            vein_nrm = scharr_height_to_normal(marble_h, fine_strength=5.4, bevel_strength=8.6, wrap=True).astype(np.float32) / 255.0 * 2.0 - 1.0
+            scan_nrm = normal.astype(np.float32) / 255.0 * 2.0 - 1.0
+            fused_n = np.stack(
+                [
+                    scan_nrm[..., 0] * 0.92 + vein_nrm[..., 0] * 1.38,
+                    scan_nrm[..., 1] * 0.92 + vein_nrm[..., 1] * 1.38,
+                    np.ones((size, size), dtype=np.float32),
+                ],
+                axis=-1,
+            )
+            fused_n /= np.linalg.norm(fused_n, axis=-1, keepdims=True) + 1e-8
+            normal = np.clip((fused_n * 0.5 + 0.5) * 255.0, 0, 255).astype(np.uint8)
+
+            ao_deep = np.clip(ao_deep * (1.0 - 0.48 * slab_bevel - 0.12 * gold_vein_mask), 0.15, 1.0)
+            rough = np.clip(
+                0.11 + 0.28 * dove_cloud - 0.05 * white_calcite_mask + 0.14 * gold_vein_mask + 0.46 * slab_bevel + 0.10 * (1.0 - crystal_hi),
+                0.08,
+                0.72,
+            ).astype(np.float32)
+            metal = np.clip(0.14 * gold_vein_mask, 0.0, 0.18).astype(np.float32)
         export_pbr_set(
             manifest,
             out_prefix,
