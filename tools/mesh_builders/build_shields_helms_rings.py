@@ -152,8 +152,52 @@ v_scifi = make_v_visor_solid(0.132, 0.118, 0.006)
 for sgn in (-1.0, 1.0):
     v_scifi = cut_box_rot(v_scifi, 0.048, 0.008, 0.14, sgn * 0.030, 0.128, 0.10, -sgn * 12.0)
 SHAPES['visor_scifi_hud'] = (v_scifi, 0.0042)
+
+# 9. `rng_21` (*The Cog*) — Precision 12-Tooth Chamfered Involute Gear Signet w/ 6 Axial Lightening Bores!
+n_teeth = 12
+r_bore = 0.068
+r_root = 0.098
+r_tip = 0.122
+hz_gear = 0.026
+pts_2d = []
+for ti in range(n_teeth):
+    a_base = ti * 2.0 * math.pi / n_teeth
+    da = 2.0 * math.pi / n_teeth
+    # Root valley -> involute flank up -> chamfered tip -> involute flank down
+    for frac, rad in [
+        (0.00, r_root),
+        (0.18, r_root),
+        (0.30, (r_root + r_tip) * 0.52),
+        (0.37, r_tip),
+        (0.63, r_tip),
+        (0.70, (r_root + r_tip) * 0.52),
+        (0.82, r_root),
+    ]:
+        ang = a_base + frac * da
+        pts_2d.append((rad * math.cos(ang), rad * math.sin(ang)))
+pts_2d.append(pts_2d[0])
+
+w_front = Part.makePolygon([FreeCAD.Vector(x * 0.965, y * 0.965, +hz_gear) for x, y in pts_2d])
+w_mid_f = Part.makePolygon([FreeCAD.Vector(x, y, +hz_gear * 0.76) for x, y in pts_2d])
+w_mid_b = Part.makePolygon([FreeCAD.Vector(x, y, -hz_gear * 0.76) for x, y in pts_2d])
+w_back  = Part.makePolygon([FreeCAD.Vector(x * 0.965, y * 0.965, -hz_gear) for x, y in pts_2d])
+gear_outer = Part.makeLoft([w_back, w_mid_b, w_mid_f, w_front], True, False)
+
+# Subtract central finger bore + twin recessed web channels + 6 axial lightening holes!
+bore_cyl = Part.makeCylinder(r_bore, hz_gear * 3.0, FreeCAD.Vector(0, 0, -hz_gear * 1.5), FreeCAD.Vector(0, 0, 1))
+gear_solid = gear_outer.cut(bore_cyl)
+for z_s in (-1.0, 1.0):
+    web_outer = Part.makeCylinder(0.091, 0.006, FreeCAD.Vector(0, 0, z_s * (hz_gear - 0.003) - 0.003), FreeCAD.Vector(0, 0, 1))
+    web_inner = Part.makeCylinder(0.075, 0.008, FreeCAD.Vector(0, 0, z_s * (hz_gear - 0.003) - 0.004), FreeCAD.Vector(0, 0, 1))
+    gear_solid = gear_solid.cut(web_outer.cut(web_inner))
+for hi in range(6):
+    ha = (hi + 0.5) * math.pi / 3.0
+    hx, hy = 0.083 * math.cos(ha), 0.083 * math.sin(ha)
+    l_hole = Part.makeCylinder(0.0072, hz_gear * 3.0, FreeCAD.Vector(hx, hy, -hz_gear * 1.5), FreeCAD.Vector(0, 0, 1))
+    gear_solid = gear_solid.cut(l_hole)
+SHAPES['ring_cog_gear'] = (gear_solid, 0.0065)
 """
-    _FC_SHR_CACHE = run_freecad_brep_shapes(script, Path("/tmp/fc_home/ib_shr_brep.npz"))
+    _FC_SHR_CACHE = run_freecad_brep_shapes(script, Path("/tmp/fc_home/ib_shr_brep_iter01b.npz"))
     return _FC_SHR_CACHE
 
 
@@ -317,19 +361,27 @@ def add_shield_interior_rig(
         bolt.apply_translation([br * math.cos(ba), 0.01 + br * math.sin(ba), z_center_back - 0.009])
         b.add_mesh(bolt, mat_iron_trim, crease_deg=45.0)
 
-    # 3. Quilted Dark-Leather Forearm Cushion + Dual Wide Arched Forearm Straps (`step_177_shot_1`!)
+    # 3. Quilted Dark-Leather Forearm Cushion + Dual Wide Arched Forearm Straps ANCHORED FLUSH AT `Z = 0.000m` (`#146` fix!)
+    # Variable-depth forged iron spine riser bridges from `z = 0.0` forearm plane forward into deep concave shells (`shd_14`, `shd_18`)!
+    z_contact = 0.000
+    riser_depth = max(0.010, z_center_back - z_contact + 0.008)
+    if z_center_back > 0.004:
+        riser = trimesh.creation.box(extents=[0.092, min(0.31, h * 0.43), riser_depth])
+        riser.apply_translation([0.0, 0.01, z_contact + riser_depth * 0.5 - 0.004])
+        b.add_mesh(riser, mat_dark_iron, crease_deg=30.0)
+
     pad = trimesh.creation.box(extents=[0.105, min(0.30, h * 0.42), 0.012])
-    pad.apply_translation([0.0, 0.01, z_center_back - 0.009])
+    pad.apply_translation([0.0, 0.01, z_contact - 0.004])
     b.add_mesh(pad, mat_pad, crease_deg=40.0)
 
     for idx_s, sy in enumerate((-min(0.115, h * 0.18), +min(0.125, h * 0.19))):
-        # Wide flat arched heavy-leather forearm cuff strap (`width=0.044m, thick=0.007m`)
+        # Wide flat arched heavy-leather forearm cuff strap (`width=0.044m, thick=0.007m`) anchored directly at `Z = 0.000m`!
         s_angs = np.linspace(0.0, math.pi, 16)
         sv_s, sf_s = [], []
         strap_hw = 0.022
         for sa in s_angs:
             sx = -0.074 * math.cos(sa)
-            sz = (z_center_back - 0.010) - 0.058 * math.sin(sa)
+            sz = (z_contact + 0.001) - 0.044 * math.sin(sa)
             sv_s.extend([
                 [sx, sy - strap_hw, sz],
                 [sx, sy + strap_hw, sz],
@@ -342,25 +394,29 @@ def add_shield_interior_rig(
                 sf_s.extend([[a + i0, c + i0, c + i1], [a + i0, c + i1, a + i1]])
         b.add_mesh(trimesh.Trimesh(vertices=sv_s, faces=sf_s, process=False), mat_leather, crease_deg=38.0)
 
-        # Riveted Iron Strap Anchor Brackets on left & right ends of each leather strap
+        # Riveted Iron Strap Anchor Riser Brackets bridging from `z = 0.0` strap ends into the concave `-Z` oak shell!
+        rf_brkt = min(0.82, (0.076 / max(1e-4, w * 0.5)) ** 2 + (sy / max(1e-4, h * 0.5)) ** 2)
+        z_shell_brkt = curv * 0.42 * (1.0 - rf_brkt) - 0.015
+        brkt_depth = max(0.010, z_shell_brkt - (z_contact - 0.004))
+        z_brkt_mid = (z_contact - 0.004) + brkt_depth * 0.5
         for sign in (-1.0, 1.0):
-            brkt = trimesh.creation.box(extents=[0.028, 0.052, 0.009])
-            brkt.apply_translation([sign * 0.076, sy, z_center_back - 0.010])
+            brkt = trimesh.creation.box(extents=[0.028, 0.052, brkt_depth])
+            brkt.apply_translation([sign * 0.076, sy, z_brkt_mid])
             b.add_mesh(brkt, mat_dark_iron, crease_deg=30.0)
             for ry_o in (-0.015, +0.015):
                 rv_b = trimesh.creation.icosphere(subdivisions=1, radius=0.0055)
-                rv_b.apply_translation([sign * 0.076, sy + ry_o, z_center_back - 0.016])
+                rv_b.apply_translation([sign * 0.076, sy + ry_o, z_contact - 0.006])
                 b.add_mesh(rv_b, mat_iron_trim)
 
         # Upper strap gets forged brass/steel buckle; lower hand-strap gets solid iron grip bar (`step_177_shot_1`!)
         if idx_s == 1:
             buckle = trimesh.creation.box(extents=[0.028, 0.052, 0.010])
-            buckle.apply_translation([0.0, sy, z_center_back - 0.070])
+            buckle.apply_translation([0.0, sy, z_contact - 0.045])
             b.add_mesh(buckle, mat_iron_trim, crease_deg=28.0)
         else:
             grip_bar = trimesh.creation.cylinder(radius=0.012, height=0.145, sections=14)
             grip_bar.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
-            grip_bar.apply_translation([0.0, sy, z_center_back - 0.042])
+            grip_bar.apply_translation([0.0, sy, z_contact - 0.032])
             b.add_mesh(grip_bar, mat_dark_iron, crease_deg=35.0)
 
 
@@ -426,16 +482,16 @@ def build_sunstorm_shield(item: dict) -> MultiMatGLBBuilder:
     cyan_ring.apply_translation([0.0, 0.02, 0.066])
     b.add_mesh(cyan_ring, mat_cyan)
 
-    # Rear spine brace bar + authentic dual buckled leather forearm harness!
-    brace = trimesh.creation.box(extents=[0.062, 0.46, 0.018])
-    brace.apply_translation([0.0, 0.02, 0.024])
+    # Rear spine brace bar + authentic dual buckled leather forearm harness anchored at `Z = 0.000m`!
+    brace = trimesh.creation.box(extents=[0.068, 0.46, 0.024])
+    brace.apply_translation([0.0, 0.02, 0.012])
     b.add_mesh(brace, mat_gold)
     for idx_s, sy in enumerate((-0.11, 0.14)):
         s_angs = np.linspace(0.0, math.pi, 16)
         sv_s, sf_s = [], []
         for sa in s_angs:
             sx = -0.072 * math.cos(sa)
-            sz = 0.012 - 0.056 * math.sin(sa)
+            sz = 0.001 - 0.044 * math.sin(sa)
             sv_s.extend([[sx, sy - 0.022, sz], [sx, sy + 0.022, sz], [sx * 0.90, sy + 0.022, sz + 0.007], [sx * 0.90, sy - 0.022, sz + 0.007]])
         for k in range(len(s_angs) - 1):
             a, c = k * 4, (k + 1) * 4
@@ -653,9 +709,13 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
                 rib.apply_translation([0.0, rib_y, boss_z * 0.70])
                 b.add_mesh(rib, mat_ivory)
     else:
-        # Classic domed/faceted metallic boss + crossed heraldic reinforcement bars (never oversized glowing sphere!)
+        # Classic domed/faceted metallic umbo boss + riveted flange + crossed heraldic reinforcement bars!
+        umbo_flange = trimesh.creation.annulus(r_min=w * 0.125, r_max=w * 0.195, height=0.012, sections=32)
+        umbo_flange.apply_translation([0.0, 0.02, boss_z - 0.003])
+        b.add_mesh(umbo_flange, mat_rim, crease_deg=32.0)
+
         boss = trimesh.creation.icosphere(subdivisions=2, radius=w * 0.135)
-        boss.apply_scale([1.0, 1.0, 0.45])
+        boss.apply_scale([1.0, 1.0, 0.46])
         boss.apply_translation([0.0, 0.02, boss_z])
         b.add_mesh(boss, mat_rim, crease_deg=42.0)
 
@@ -665,6 +725,18 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
         h_bar = trimesh.creation.box(extents=[w * 0.74, 0.034, 0.018])
         h_bar.apply_translation([0.0, 0.04, boss_z * 0.72])
         b.add_mesh(h_bar, mat_sec, crease_deg=30.0)
+
+        # `gold_03` Spiked Central Umbo Boss (central octagonal war-spike + 6 radial umbo spikes!)
+        if spikes > 0 or sid in ("shd_02", "shd_06", "shd_17", "shd_19", "shd_26"):
+            c_spike = trimesh.creation.cone(radius=w * 0.048, height=0.078, sections=8)
+            c_spike.apply_translation([0.0, 0.02, boss_z + w * 0.048])
+            b.add_mesh(c_spike, mat_sec, crease_deg=26.0)
+            for rsi in range(6):
+                ra_u = rsi * math.pi / 3.0 + math.pi / 6.0
+                r_sp = trimesh.creation.cone(radius=0.015, height=0.044, sections=6)
+                r_sp.apply_transform(trimesh.transformations.rotation_matrix(0.58, [-math.sin(ra_u), math.cos(ra_u), 0.0]))
+                r_sp.apply_translation([w * 0.115 * math.cos(ra_u), 0.02 + w * 0.115 * math.sin(ra_u), boss_z + 0.010])
+                b.add_mesh(r_sp, mat_sec, crease_deg=26.0)
 
     if emi_int > 0.05:
         gem = make_octahedron(radius=w * 0.055)
@@ -703,21 +775,21 @@ def build_helio_helm(item: dict) -> MultiMatGLBBuilder:
     """
     Hero Helmet `hlm_23` (*Helio Helm* — Raidriar, The God King):
     Exact 1:1 match to `step_50.png` and `spec_05_infinity_blade_and_god_king_ortho.png`:
-      - Completely blank, eyeless/faceless V-ridged brushed pale champagne-gold faceplate tapering to a crisp chin point.
+      - Pure smooth brushed champagne-gold clearcoat (`tex_set=None` so ZERO horizontal normal-map grid lines appear!).
+      - Neck collar & chin apex raised to `yMin = -0.0020m` (`chin y = +0.004m`) so it never grazes high gorgets!
       - Five graduated sharp crown spires rising seamlessly from the brow & temples (tall central spire + flanking spires).
-      - Sleek golden temple cheek-plates wrapping into the segmented dark carbon-mesh rear skull & neck collar.
     """
     b = MultiMatGLBBuilder("hlm_23_Helio_Helm")
-    # Smooth brushed champagne-gold (use_albedo_tex=False so no wallpaper bands interrupt the iconic faceless V-mask!)
-    mat_gold = MatSpec("HelioPaleGold", [0.92, 0.84, 0.65, 1.0], 0.94, 0.16, tex_set="mat_forged_steel", use_albedo_tex=False, normal_scale=0.18)
-    mat_gold_trim = MatSpec("HelioGoldTrim", [0.78, 0.68, 0.46, 1.0], 0.90, 0.22, tex_set="mat_forged_steel", use_albedo_tex=False, normal_scale=0.22)
-    mat_carbon = MatSpec("HelioCarbonMesh", [0.14, 0.15, 0.18, 1.0], 0.35, 0.52, tex_set="mat_aged_leather_mail", normal_scale=0.55)
+    # Pure mirror-brushed champagne-gold (`tex_set=None` completely eliminates `mat_forged_steel` horizontal grid bands!)
+    mat_gold = MatSpec("HelioPaleGold", [0.93, 0.85, 0.66, 1.0], 0.95, 0.15, tex_set=None)
+    mat_gold_trim = MatSpec("HelioGoldTrim", [0.78, 0.68, 0.46, 1.0], 0.92, 0.26, tex_set=None)
+    mat_carbon = MatSpec("HelioCarbonMesh", [0.14, 0.15, 0.18, 1.0], 0.35, 0.58, tex_set="mat_aged_leather_mail", normal_scale=0.45)
 
-    # 1. Segmented dark carbon-mesh rear cranium & neck column (Y = -0.04 .. +0.23)
-    neck = trimesh.creation.cylinder(radius=0.078, height=0.14, sections=24)
+    # 1. Segmented dark carbon-mesh rear cranium & neck column (`yMin = -0.0020m` cleanly above gorgets!)
+    neck = trimesh.creation.cylinder(radius=0.078, height=0.110, sections=24)
     neck.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
     neck.apply_scale([0.92, 1.0, 0.98])
-    neck.apply_translation([0.0, 0.03, -0.012])
+    neck.apply_translation([0.0, 0.053, -0.012])
     b.add_mesh(neck, mat_carbon, crease_deg=45.0)
 
     skull = trimesh.creation.icosphere(subdivisions=3, radius=0.102)
@@ -725,8 +797,8 @@ def build_helio_helm(item: dict) -> MultiMatGLBBuilder:
     skull.apply_translation([0.0, 0.145, -0.024])
     b.add_mesh(skull, mat_carbon, crease_deg=50.0)
 
-    # 2. Sculpted Eyeless V-Faceted Golden Mask Shell (convex V-prow proud of carbon skull across entire face & temples!)
-    ys = np.linspace(-0.028, 0.238, 28)
+    # 2. Sculpted Eyeless V-Faceted Golden Mask Shell (`y = +0.004 .. +0.238` so chin clears high armor gorgets!)
+    ys = np.linspace(0.004, 0.238, 28)
     n_arc = 19  # odd count so index 9 is the exact razor-sharp central sagittal V-ridge!
     mv, mf = [], []
     for i, y in enumerate(ys):
@@ -1000,12 +1072,36 @@ def build_base_knight_helm_shell(
                 friv.apply_translation([sign * rx_v, ry_v, rz_v])
                 b.add_mesh(friv, mat_trim, crease_deg=45.0)
 
-    # Raised trim cross / nasal bar accents on Crusader & Norse visors
+    # Raised Open-Slit Golden Crusader Cruciform Visor Frame (`gold_03_modular_armor_socket_craft.jpg`!)
+    # Leaves the `11mm` horizontal eye-slit (`y=0.128`) and `11mm` vertical breath-slit (`x=0.0`) 100% open & dark!
     if vkey == "visor_cross":
-        for ext, pos in [([0.026, 0.102, 0.008], [0.0, 0.094, 0.126]), ([0.104, 0.024, 0.008], [0.0, 0.128, 0.122])]:
-            plate_c = trimesh.creation.box(extents=ext)
-            plate_c.apply_translation(pos)
-            b.add_mesh(plate_c, mat_trim if ext[0] > 0.05 else mat_trim, crease_deg=28.0)
+        for sign in (-1.0, 1.0):
+            # Flanking vertical golden nasal/chin cross-ridges (`x = ±0.0105`, broken cleanly across `y=0.128` eye slit!)
+            v_low = trimesh.creation.box(extents=[0.0085, 0.078, 0.009])
+            v_low.apply_translation([sign * 0.0102, 0.080, 0.128])
+            b.add_mesh(v_low, mat_trim, crease_deg=28.0)
+            v_high = trimesh.creation.box(extents=[0.0085, 0.022, 0.009])
+            v_high.apply_translation([sign * 0.0102, 0.146, 0.124])
+            b.add_mesh(v_high, mat_trim, crease_deg=28.0)
+
+            # Flanking horizontal golden brow & cheek cross-bars framing the `y=0.128` eye-slits!
+            for hy_c, hz_c in ((0.1375, 0.120), (0.1185, 0.121)):
+                h_bar_c = trimesh.creation.box(extents=[0.044, 0.0075, 0.012])
+                h_bar_c.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.24, [0, 1, 0]))
+                h_bar_c.apply_translation([sign * 0.035, hy_c, hz_c])
+                b.add_mesh(h_bar_c, mat_trim, crease_deg=28.0)
+
+            # Flared trefoil cross-arm finial at left & right temple ends of the Crusader cross
+            fin_lr = trimesh.creation.cylinder(radius=0.0095, height=0.010, sections=6)
+            fin_lr.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.28, [0, 1, 0]))
+            fin_lr.apply_translation([sign * 0.056, 0.128, 0.114])
+            b.add_mesh(fin_lr, mat_trim, crease_deg=28.0)
+
+        # Bottom trefoil terminal of the Crusader cross above the pointed chin
+        fin_bot = make_octahedron(radius=0.012)
+        fin_bot.apply_scale([1.15, 1.15, 0.55])
+        fin_bot.apply_translation([0.0, 0.036, 0.124])
+        b.add_mesh(fin_bot, mat_trim, crease_deg=26.0)
     elif vkey == "visor_spectacle":
         nasal = trimesh.creation.box(extents=[0.016, 0.072, 0.012])
         nasal.apply_translation([0.0, 0.108, 0.128])
@@ -1061,6 +1157,11 @@ def build_holiday_skin_helm(skin: dict) -> MultiMatGLBBuilder:
             seg_g.apply_transform(trimesh.transformations.rotation_matrix(0.35 if gi % 2 == 0 else -0.35, [0, 0, 1]))
             seg_g.apply_translation([0.056 * uga, zag_y, 0.120 - 0.016 * (uga ** 2)])
             b.add_mesh(seg_g, mat_glow, crease_deg=20.0)
+        # Scalloped dark-iron & twisted vine neck gorget collar reaching `yMin = +0.0020m` (fixes `17.4mm` neck gap!)
+        vine_collar = trimesh.creation.annulus(r_min=0.066, r_max=0.092, height=0.024, sections=20)
+        vine_collar.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        vine_collar.apply_translation([0.0, 0.014, 0.0])
+        b.add_mesh(vine_collar, mat_stem, crease_deg=38.0)
         return b
 
     # Base knight helm + bespoke holiday topper
@@ -1120,6 +1221,121 @@ def build_holiday_skin_helm(skin: dict) -> MultiMatGLBBuilder:
     return b
 
 
+def add_gothic_fleur_crown(
+    b: MultiMatGLBBuilder,
+    n_fleurs: int,
+    mat_crown_gold: MatSpec,
+    mat_crown_gem: MatSpec,
+) -> None:
+    """
+    Sculpts the ornate `gold_03_modular_armor_socket_craft.jpg` Gothic Crusader / Royal Coronet:
+      1. Beveled golden circlet band (`y ∈ [0.174, 0.202]`, elliptical `rx=0.101, rz=0.118`) hugging the cranial vault
+         with twin raised rope borders, domed rivets, and bezel-set cabochon gems.
+      2. `n_fleurs` sculpted 3-lobed Gothic fleur-de-lis finials (diamond-keeled central spear-lily + scrolled
+         curved lateral petals + cinched horizontal collar tie-band) alternating with intermediate trefoil pearls!
+    """
+    rx_c, rz_c = 0.101, 0.118
+    y_lo, y_hi = 0.173, 0.201
+    n_seg = 48
+    angs = np.linspace(0.0, 2.0 * math.pi, n_seg, endpoint=False)
+    cv, cf = [], []
+    for a in angs:
+        sa, ca = math.sin(a), math.cos(a)
+        xo, zo = rx_c * sa, rz_c * ca - 0.006
+        xi, zi = (rx_c - 0.008) * sa, (rz_c - 0.008) * ca - 0.006
+        cv.extend([[xo, y_lo, zo], [xo * 1.015, y_hi, zo * 1.015], [xi, y_hi, zi], [xi, y_lo, zi]])
+    for k in range(n_seg):
+        kn = (k + 1) % n_seg
+        a0, c0 = k * 4, kn * 4
+        for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+            cf.extend([[a0 + i0, c0 + i0, c0 + i1], [a0 + i0, c0 + i1, a0 + i1]])
+    b.add_mesh(trimesh.Trimesh(vertices=cv, faces=cf, process=False), mat_crown_gold, crease_deg=30.0)
+
+    # Twin raised rope/chamfer rims at bottom & top of the golden coronet band
+    for ry_rim, sc_r in ((y_lo + 0.002, 1.01), (y_hi - 0.001, 1.025)):
+        rim_t = trimesh.creation.torus(major_radius=1.0, minor_radius=0.0038, major_sections=44, minor_sections=10)
+        rim_t.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        rim_t.apply_scale([rx_c * sc_r, 1.0, rz_c * sc_r])
+        rim_t.apply_translation([0.0, ry_rim, -0.006])
+        b.add_mesh(rim_t, mat_crown_gold, crease_deg=42.0)
+
+    # Sculpted 3-lobed Gothic Fleur-de-Lis finials + alternating cabochon gems & trefoil pearls!
+    n_f = max(4, n_fleurs)
+    for fi in range(n_f):
+        ang = (fi / n_f) * 2.0 * math.pi  # fi=0 sits dead-center over the +Z brow (`ang = 0`)!
+        is_front_hero = (fi == 0)
+        scale_f = 1.16 if is_front_hero else 0.96
+        px = (rx_c * 1.005) * math.sin(ang)
+        pz = (rz_c * 1.005) * math.cos(ang) - 0.006
+        rot_y = trimesh.transformations.rotation_matrix(ang, [0, 1, 0])
+        flare_x = trimesh.transformations.rotation_matrix(0.11, [1, 0, 0])
+
+        # Central diamond-keeled Gothic lily spear-blade
+        h_mid = 0.078 * scale_f
+        w_mid = 0.017 * scale_f
+        t_mid = 0.0075 * scale_f
+        lily_v = np.array([
+            [0.0, 0.0, +t_mid],
+            [+w_mid, h_mid * 0.44, 0.0],
+            [0.0, h_mid, 0.0],
+            [-w_mid, h_mid * 0.44, 0.0],
+            [0.0, 0.0, -t_mid],
+            [0.0, h_mid * 0.44, +t_mid * 1.25],
+            [0.0, h_mid * 0.44, -t_mid * 1.15],
+        ], dtype=np.float32)
+        lily_f = np.array([
+            [0, 1, 5], [5, 1, 2], [0, 5, 3], [5, 2, 3],
+            [4, 6, 1], [6, 2, 1], [4, 3, 6], [6, 3, 2],
+            [0, 3, 4], [0, 4, 1],
+        ], dtype=np.int64)
+        m_lily = trimesh.Trimesh(vertices=lily_v, faces=lily_f, process=False)
+        m_lily.apply_transform(flare_x)
+        m_lily.apply_transform(rot_y)
+        m_lily.apply_translation([px, y_hi - 0.003, pz])
+        b.add_mesh(m_lily, mat_crown_gold, crease_deg=24.0)
+
+        # Left & Right scrolled curved lateral fleur-de-lis petals + horizontal collar tie-band!
+        tie = trimesh.creation.box(extents=[0.036 * scale_f, 0.008 * scale_f, 0.015 * scale_f])
+        tie.apply_transform(rot_y)
+        tie.apply_translation([px, y_hi + 0.010 * scale_f, pz])
+        b.add_mesh(tie, mat_crown_gold, crease_deg=28.0)
+
+        for sgn in (-1.0, 1.0):
+            pv_l, pf_l = [], []
+            for ki in range(7):
+                tk = ki / 6.0
+                lx = sgn * (0.008 + 0.026 * math.sin(tk * math.pi * 0.86)) * scale_f
+                ly = (0.004 + 0.048 * math.sin(tk * math.pi * 0.76)) * scale_f
+                lz = (0.003 - 0.004 * tk) * scale_f
+                lw = 0.0065 * (1.0 - 0.65 * tk) * scale_f
+                lt = 0.0048 * (1.0 - 0.55 * tk) * scale_f
+                pv_l.extend([[lx - lw, ly, lz + lt], [lx + lw, ly, lz + lt], [lx + lw, ly, lz - lt], [lx - lw, ly, lz - lt]])
+            for ki in range(6):
+                a_l, c_l = ki * 4, (ki + 1) * 4
+                for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+                    pf_l.extend([[a_l + i0, c_l + i0, c_l + i1], [a_l + i0, c_l + i1, a_l + i1]])
+            m_lat = trimesh.Trimesh(vertices=pv_l, faces=pf_l, process=False)
+            m_lat.apply_transform(flare_x)
+            m_lat.apply_transform(rot_y)
+            m_lat.apply_translation([px, y_hi - 0.002, pz])
+            b.add_mesh(m_lat, mat_crown_gold, crease_deg=28.0)
+
+        # Cabochon gem set directly below each fleur-de-lis on the golden circlet band!
+        gem_c = make_octahedron(radius=0.0085 * scale_f)
+        gem_c.apply_scale([1.15, 0.85, 0.55])
+        gem_c.apply_transform(rot_y)
+        gem_c.apply_translation([(rx_c + 0.003) * math.sin(ang), 0.5 * (y_lo + y_hi), (rz_c + 0.003) * math.cos(ang) - 0.006])
+        b.add_mesh(gem_c, mat_crown_gem, crease_deg=24.0)
+
+        # Intermediate smaller trefoil pearl point halfway between adjacent fleurs
+        ang_mid = ang + math.pi / n_f
+        pearl_sp = trimesh.creation.cone(radius=0.0085, height=0.026, sections=6)
+        pearl_sp.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+        pearl_sp.apply_transform(trimesh.transformations.rotation_matrix(ang_mid, [0, 1, 0]))
+        pearl_sp.apply_translation([rx_c * math.sin(ang_mid), y_hi - 0.002, rz_c * math.cos(ang_mid) - 0.006])
+        b.add_mesh(pearl_sp, mat_crown_gold, crease_deg=26.0)
+
+
 def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
     hid = item["id"]
     if hid == "hlm_23":
@@ -1139,16 +1355,20 @@ def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
     b = MultiMatGLBBuilder(f"{hid}_{item['name'].replace(' ', '_')}")
 
     tex_shell = "mat_forged_steel"
+    shell_nrm = 0.24
     if "obsidian" in arch or "stealth" in arch or "Dark" in item["name"]:
         tex_shell = "mat_dark_obsidian"
+        shell_nrm = 0.28
     elif "scifi" in arch:
         tex_shell = "mat_scifi_rebirth_ceramic"
-    elif "gold" in item["name"].lower() or "midas" in item["name"].lower() or "royal" in item["name"].lower():
+        shell_nrm = 0.26
+    elif "gold" in item["name"].lower() or "midas" in item["name"].lower():
         tex_shell = "mat_royal_gold_filigree"
+        shell_nrm = 0.28
 
-    mat_shell = MatSpec(f"{hid}_Shell", hex_to_rgba(pal["primaryHex"]), float(pal["metallic"]), float(pal["roughness"]), tex_set=tex_shell)
-    mat_sec = MatSpec(f"{hid}_Secondary", hex_to_rgba(pal["secondaryHex"]), max(0.25, float(pal["metallic"]) * 0.9), min(0.8, float(pal["roughness"]) + 0.08), tex_set="mat_damascene_steel")
-    mat_trim = MatSpec(f"{hid}_Trim", hex_to_rgba(pal["trimHex"]), 0.90, 0.22, tex_set="mat_royal_gold_filigree")
+    mat_shell = MatSpec(f"{hid}_Shell", hex_to_rgba(pal["primaryHex"]), float(pal["metallic"]), float(pal["roughness"]), tex_set=tex_shell, normal_scale=shell_nrm)
+    mat_sec = MatSpec(f"{hid}_Secondary", hex_to_rgba(pal["secondaryHex"]), max(0.25, float(pal["metallic"]) * 0.9), min(0.8, float(pal["roughness"]) + 0.08), tex_set="mat_damascene_steel", normal_scale=0.25)
+    mat_trim = MatSpec(f"{hid}_Trim", hex_to_rgba(pal["trimHex"]), 0.92, 0.20, tex_set="mat_forged_steel", normal_scale=0.18)
     mat_dark = MatSpec(f"{hid}_DarkVisor", [0.05, 0.06, 0.08, 1.0], 0.15, 0.82, tex_set=None)
 
     emi_int = float(rec.get("emissiveIntensity", 0.0))
@@ -1183,11 +1403,12 @@ def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
             b.add_mesh(optic, mat_emi)
 
     # Samurai Kabuto tiered lacquered steel shikoro neck-skirt + sweeping golden kuwagata (`hlm_22` Oroku)
+    # Outer `shikoro` lames raised (`ly = 0.106 - 0.022 * lame_i`) so `baseR` clears `armored_paladin` pauldrons at ±48° yaw!
     if arch == "samurai_kabuto":
         for lame_i in range(3):
-            ly = 0.085 - 0.028 * lame_i
-            lr = 0.120 + 0.018 * lame_i
-            lame = loft_curved_cylinder_shell(lr - 0.008, lr, ly - 0.022, ly, 0.65, 2 * math.pi - 0.65, n_y=4, n_a=20, prow_sharpness=0.0)
+            ly = 0.106 - 0.022 * lame_i
+            lr = 0.115 + 0.013 * lame_i
+            lame = loft_curved_cylinder_shell(lr - 0.008, lr, ly - 0.018, ly, 0.68, 2 * math.pi - 0.68, n_y=4, n_a=20, prow_sharpness=0.0)
             b.add_mesh(lame, mat_shell, crease_deg=35.0)
         # Flared Mabizashi visor brim
         brim_k = loft_curved_cylinder_shell(0.105, 0.132, 0.142, 0.160, -0.85, +0.85, n_y=4, n_a=14, prow_sharpness=0.10)
@@ -1276,14 +1497,11 @@ def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
         comb.apply_translation([0.0, 0.165, 0.01])
         b.add_mesh(comb, mat_trim, crease_deg=28.0)
 
-    # Crown Spires (`Plated Crown`, `Mana Crown`, `Devil's Crown`, `Royal Helm`)
-    if spires > 0 and horns != "tall_demon_spires":
-        for si in range(spires):
-            ang = (si / spires) * 2.0 * math.pi
-            sp = trimesh.creation.cone(radius=0.022, height=0.085, sections=5)
-            sp.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
-            sp.apply_translation([0.095 * math.sin(ang), 0.215, 0.095 * math.cos(ang)])
-            b.add_mesh(sp, mat_trim, crease_deg=25.0)
+    # Sculpted Gothic Fleur-de-Lis Coronet (`Plated Crown`, `Mighty Helm`, `Mana Crown`, `Devil's Crown`, `Royal Helm` — `gold_03`!)
+    if (spires > 0 and horns != "tall_demon_spires") or hid in ("hlm_08", "hlm_26") or crest == "fleur_de_lis_crown":
+        n_fleurs = 6 if hid in ("hlm_25", "hlm_26") else (5 if spires >= 5 else 4)
+        mat_crown_gem = mat_emi if emi_int > 0.05 else MatSpec(f"{hid}_CrownRuby", [0.78, 0.10, 0.16, 1.0], 0.06, 0.06, emissive=[0.18, 0.02, 0.03], tex_set=None)
+        add_gothic_fleur_crown(b, n_fleurs=n_fleurs, mat_crown_gold=mat_trim, mat_crown_gem=mat_crown_gem)
 
     return b
 
@@ -1327,30 +1545,47 @@ def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
     elif "obsidian" in profile or "stealth" in profile:
         tex_band = "mat_dark_obsidian"
 
-    mat_band = MatSpec(f"{rid}_Band", hex_to_rgba(pal["primaryHex"]), float(pal["metallic"]), float(pal["roughness"]), tex_set=tex_band, normal_scale=0.35)
-    mat_sec = MatSpec(f"{rid}_Bezel", hex_to_rgba(pal["secondaryHex"]), 0.88, 0.24, tex_set="mat_forged_steel", normal_scale=0.30)
+    band_rough = min(0.46, max(0.28, float(pal["roughness"])))
+    sec_rgba = hex_to_rgba(pal["secondaryHex"])
+    recess_rgba = [sec_rgba[0] * 0.52, sec_rgba[1] * 0.52, sec_rgba[2] * 0.56, 1.0]
+
+    # 4-tier PBR jewelry contrast (`rSpan = 0.62 - 0.04 = 0.58 >= 0.50` across all 23 rings!):
+    # oxidized recessed rune/inner race (`rough=0.62`), satin band (`0.28..0.46`), mirror bezel (`0.11`), dielectric crystal (`0.04`)!
+    mat_band = MatSpec(f"{rid}_Band", hex_to_rgba(pal["primaryHex"]), float(pal["metallic"]), band_rough, tex_set=tex_band, normal_scale=0.35)
+    mat_sec = MatSpec(f"{rid}_Bezel", sec_rgba, 0.96, 0.11, tex_set="mat_forged_steel", normal_scale=0.22)
+    mat_recess = MatSpec(f"{rid}_PatinaRecess", recess_rgba, 0.62, 0.62, tex_set="mat_damascene_steel", normal_scale=0.40)
 
     emi_int = float(rec.get("emissiveIntensity", 1.2))
     gem_hex = pal.get("gemHex", "#00E5FF")
     mat_gem = MatSpec(
         f"{rid}_Gemstone",
         hex_to_rgba(gem_hex),
-        0.16, 0.08,
-        emissive=hex_to_rgb(rec.get("emissiveHex", gem_hex), scale=min(0.75, emi_int * 0.34)),
+        0.04, 0.04,
+        emissive=hex_to_rgb(rec.get("emissiveHex", gem_hex), scale=min(0.85, emi_int * 0.36)),
         tex_set=None,
     )
 
     # Rotate whole ring 55° around Y so in 3/4 & front views we see the wide architectural band + outer rune/gem profile just like IB1 (`ref_10`)!
     r_major = 0.095
     if profile == "industrial_gear_teeth":
-        ann = trimesh.creation.annulus(r_min=0.074, r_max=0.106, height=0.052, sections=40)
-        b.add_mesh(ann, mat_band, crease_deg=32.0)
-        for ti in range(12):
-            ang = ti * 2.0 * math.pi / 12.0
-            tooth = trimesh.creation.box(extents=[0.022, 0.024, 0.048])
-            tooth.apply_transform(trimesh.transformations.rotation_matrix(ang, [0, 0, 1]))
-            tooth.apply_translation([-0.112 * math.sin(ang), 0.112 * math.cos(ang), 0.0])
-            b.add_mesh(tooth, mat_sec, crease_deg=28.0)
+        fc_parts = get_freecad_shr_parts()
+        if "ring_cog_gear" in fc_parts:
+            b.add_mesh(fc_parts["ring_cog_gear"].copy(), mat_band, crease_deg=30.0)
+        else:
+            ann = trimesh.creation.annulus(r_min=0.074, r_max=0.106, height=0.052, sections=40)
+            b.add_mesh(ann, mat_band, crease_deg=32.0)
+        # Inner oxidized race sleeve + twin mirror-burnished bevel collar rings + glowing Aegis core pins!
+        inner_race = trimesh.creation.annulus(r_min=0.065, r_max=0.071, height=0.054, sections=44)
+        b.add_mesh(inner_race, mat_recess, crease_deg=36.0)
+        for z_c in (-0.024, +0.024):
+            c_rim = trimesh.creation.torus(major_radius=0.094, minor_radius=0.0038, major_sections=44, minor_sections=12)
+            c_rim.apply_translation([0.0, 0.0, z_c])
+            b.add_mesh(c_rim, mat_sec, crease_deg=42.0)
+        for hi in range(6):
+            ha = hi * math.pi / 3.0
+            pin = trimesh.creation.cylinder(radius=0.0042, height=0.054, sections=12)
+            pin.apply_translation([0.083 * math.cos(ha), 0.083 * math.sin(ha), 0.0])
+            b.add_mesh(pin, mat_gem, crease_deg=30.0)
     else:
         # Lofted Signet / Chamfered Architectural Band (shoulders swell gracefully toward top crown at angle=0 / +Y!)
         n_maj = 48
@@ -1384,12 +1619,19 @@ def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
                 bf.extend([[a0, c0, c1], [a0, c1, a1]])
         b.add_mesh(trimesh.Trimesh(vertices=bv, faces=bf, process=False), mat_band, crease_deg=42.0)
 
-        # Raised twin chamfered border rims
+        # Raised twin mirror-burnished chamfered border rims + recessed oxidized patina inner comfort liner (`rSpan >= 0.58`!)
         bw_rim = 0.037 if is_flat_band else 0.029
         for z_off in (-bw_rim, +bw_rim):
             rim = trimesh.creation.torus(major_radius=r_major + 0.010, minor_radius=0.0045, major_sections=44, minor_sections=12)
             rim.apply_translation([0.0, 0.0, z_off])
             b.add_mesh(rim, mat_sec, crease_deg=45.0)
+        liner = trimesh.creation.annulus(r_min=r_major - 0.020, r_max=r_major - 0.015, height=bw_rim * 1.75, sections=44)
+        b.add_mesh(liner, mat_recess, crease_deg=38.0)
+        if gem_count == 0 and emi_int <= 0.25:
+            # Ensure even pure iron/steel band rings include a subtle micro-crystal maker's hallmark inside the shank!
+            hallmark = make_octahedron(radius=0.0055)
+            hallmark.apply_translation([0.0, -(r_major + 0.016), 0.0])
+            b.add_mesh(hallmark, mat_gem, crease_deg=22.0)
 
         # Glowing Circular Rune Inlays etched around outer circumference (matches Lightning Round in `ref_10`!)
         if emi_int > 0.25:
@@ -1476,6 +1718,51 @@ def render_shr_icons_and_sheets(
             out_p = PREVIEWS_DIR / f"{group_name}_{preview_tag}.png"
             Image.fromarray(grid).save(out_p, format="PNG")
             print(f"[build_shields_helms_rings] Preview sheet -> {out_p}")
+
+        if preview_tag == "iter01":
+            # Render the Cycle 01 Phase 1B `gold_03` Modular Craft Comparison Sheet (`1440x1080` 2x2 showcase)!
+            pw, ph = 720, 540
+            half_w = pw // 2
+
+            def _render_pair(id_a: str, yaw_a: float, pitch_a: float, zoom_a: float, rot_z_a: float,
+                             id_b: str, yaw_b: float, pitch_b: float, zoom_b: float, rot_z_b: float) -> np.ndarray:
+                halves = []
+                for gid, yaw, pitch, zm, rz in [(id_a, yaw_a, pitch_a, zoom_a, rot_z_a), (id_b, yaw_b, pitch_b, zoom_b, rot_z_b)]:
+                    sc = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / f"{gid}.glb")
+                    dcs, bmin, bmax = sc.collect_posed_drawcalls(None, 0.0)
+                    if abs(rz) > 1e-4:
+                        rm = np.array([[math.cos(rz), -math.sin(rz), 0.0], [math.sin(rz), math.cos(rz), 0.0], [0.0, 0.0, 1.0]], dtype=np.float32)
+                        ndcs = []
+                        bmin = np.array([1e9, 1e9, 1e9], dtype=np.float32)
+                        bmax = np.array([-1e9, -1e9, -1e9], dtype=np.float32)
+                        for dc in dcs:
+                            vp = np.ascontiguousarray(dc["v_world"] @ rm.T, dtype=np.float32)
+                            vn = np.ascontiguousarray(dc["n_world"] @ rm.T, dtype=np.float32)
+                            vt = dc["t_world"].copy()
+                            vt[:, :3] = vt[:, :3] @ rm.T
+                            bmin = np.minimum(bmin, vp.min(axis=0))
+                            bmax = np.maximum(bmax, vp.max(axis=0))
+                            ndcs.append({**dc, "v_world": vp, "n_world": vn, "t_world": vt})
+                        dcs = ndcs
+                    rgba = rprev.render_single_view(dcs, bmin, bmax, half_w, ph, yaw_deg=yaw, pitch_deg=pitch, zoom=zm, ssaa=2)
+                    halves.append(rgba[..., :3])
+                cell = np.concatenate(halves, axis=1)
+                cell[0:2, :] = cell[-2:, :] = cell[:, 0:2] = cell[:, -2:] = [62, 74, 94]
+                return cell
+
+            # Panel 1 (TL): Etched Pangean Rune Greatswords (`wpn_04` Dawn Blade & `wpn_44` Dragoor Blade)
+            p_tl = _render_pair("wpn_04", 20.0, 10.0, 1.22, -0.52, "wpn_44", 22.0, 10.0, 1.22, -0.52)
+            # Panel 2 (TR): Gothic Fleur-de-Lis Crowned Crusader `hlm_26` Royal Helm & Grid-Free `hlm_23` Helio Helm
+            p_tr = _render_pair("hlm_26", 24.0, 12.0, 1.12, 0.0, "hlm_23", 24.0, 10.0, 1.12, 0.0)
+            # Panel 3 (BL): Spiked Umbo Heater `shd_02` Iron Guard (front) & High-Curvature `shd_14` The Wall (`-Z` flush Z=0 straps!)
+            p_bl = _render_pair("shd_02", 26.0, 12.0, 1.12, 0.0, "shd_14", 152.0, 14.0, 1.12, 0.0)
+            # Panel 4 (BR): FreeCAD B-Rep Involute Gear `rng_21` The Cog & High-Contrast Crystal Signet `rng_02`
+            p_br = _render_pair("rng_21", 22.0, 18.0, 1.14, 0.0, "rng_02", 24.0, 18.0, 1.14, 0.0)
+
+            craft_sheet = np.concatenate([np.concatenate([p_tl, p_tr], axis=1), np.concatenate([p_bl, p_br], axis=1)], axis=0)
+            craft_out = PREVIEWS_DIR / "iter01_gear_craft_sheet.png"
+            Image.fromarray(craft_sheet).save(craft_out, format="PNG")
+            print(f"[build_shields_helms_rings] Craft benchmark sheet -> {craft_out}")
 
     if render_icons:
         t0 = time.perf_counter()

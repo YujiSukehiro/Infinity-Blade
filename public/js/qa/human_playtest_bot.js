@@ -78,6 +78,7 @@ export class HumanPlaytestBot {
       maxCampaignRooms = 12,
       includeBossClimb = true,
       includeArenaModes = true,
+      humanLatencyMs = 0,
     } = {}
   ) {
     this.game = game;
@@ -85,6 +86,8 @@ export class HumanPlaytestBot {
     this.maxCampaignRooms = maxCampaignRooms;
     this.includeBossClimb = Boolean(includeBossClimb);
     this.includeArenaModes = Boolean(includeArenaModes);
+    this.humanLatencyMs = Math.max(0, Number(humanLatencyMs) || 0);
+    this.humanLatencySec = this.humanLatencyMs / 1000;
 
     this.running = false;
     this.completed = false;
@@ -110,8 +113,17 @@ export class HumanPlaytestBot {
 
     this.socketViolations = [];
     this.prematureCutoffs = [];
+    this.unreactableStrikes = [];
     this.nanMatrices = 0;
     this.anomalies = [];
+
+    // Perceptual stimulus-onset tracking (`?human_latency=250`)
+    this._trackedSwingRef = null;
+    this._swingFirstSeenAtSec = 0;
+    this._intentionalChipActiveOnSwing = false;
+    this._trackedStabId = null;
+    this._stabFirstSeenAtSec = 0;
+    this._clashFirstSeenAtSec = null;
 
     // Internal gesture / hold / step sub-states
     this._activeHold = null; // { el, label, remainSec, pointerId }
@@ -269,6 +281,8 @@ export class HumanPlaytestBot {
       socketTransitionsVerified: [...this.socketTransitionsVerified],
       socketViolations: [...this.socketViolations],
       prematureCutoffs: [...this.prematureCutoffs],
+      humanLatencyMs: this.humanLatencyMs,
+      unreactableStrikes: [...this.unreactableStrikes],
       nanMatrices: this.nanMatrices,
       anomalies: [...this.anomalies],
     };
@@ -692,10 +706,59 @@ export class HumanPlaytestBot {
 
     // Reset queued combo swipes whenever a brand-new `BREAK_STUN_WINDOW` opens so
     // leftover swipes from an expired stun window never corrupt HUGE / MEGA / ULTRA!
-    const curFsmState = this.game.combatFSM?.state || null;
+    const fsm = this.game.combatFSM;
+    const curFsmState = fsm?.state || null;
     const fsmStateChanged = this._prevFsmState !== curFsmState;
     if (curFsmState === DUEL_STATES.BREAK_STUN_WINDOW && fsmStateChanged) {
       this._comboQueue = [];
+    }
+
+    // Track visual stimulus onset timestamps for `?human_latency=250` physiological QA gating!
+    const activeSwing =
+      fsm && (curFsmState === DUEL_STATES.TITAN_WINDUP || curFsmState === DUEL_STATES.TITAN_ACTIVE_SWING)
+        ? fsm.currentSwing
+        : null;
+    if (activeSwing && activeSwing !== this._trackedSwingRef) {
+      this._trackedSwingRef = activeSwing;
+      this._swingFirstSeenAtSec = this.totalSimulatedSec;
+      this._intentionalChipActiveOnSwing = false;
+    } else if (!activeSwing && curFsmState !== DUEL_STATES.PLAYER_HIT_STAGGER) {
+      this._trackedSwingRef = null;
+      this._intentionalChipActiveOnSwing = false;
+    }
+
+    if (
+      this.humanLatencySec > 0 &&
+      curFsmState === DUEL_STATES.PLAYER_HIT_STAGGER &&
+      fsmStateChanged &&
+      this._trackedSwingRef &&
+      !this._intentionalChipActiveOnSwing
+    ) {
+      const impactElapsedSec = this.totalSimulatedSec - this._swingFirstSeenAtSec;
+      const minReactableSec = this.humanLatencySec + 0.06;
+      if (impactElapsedSec < minReactableSec) {
+        const moveLabel =
+          this._trackedSwingRef.name || this._trackedSwingRef.moveName || 'Titan Strike';
+        const msg = `${moveLabel} impacted in ${Math.round(impactElapsedSec * 1000)}ms (< ${Math.round(minReactableSec * 1000)}ms human floor)`;
+        this.unreactableStrikes.push(msg);
+        this._recordAnomaly('UNREACTABLE_STRIKE', msg);
+      }
+    }
+
+    if (curFsmState === DUEL_STATES.SWORD_CLASH_QTE) {
+      if (this._clashFirstSeenAtSec === null) {
+        this._clashFirstSeenAtSec = this.totalSimulatedSec;
+      }
+    } else {
+      this._clashFirstSeenAtSec = null;
+    }
+
+    const curStabId = fsm?.stabManager?.activeReticle?.id || null;
+    if (curStabId && curStabId !== this._trackedStabId) {
+      this._trackedStabId = curStabId;
+      this._stabFirstSeenAtSec = this.totalSimulatedSec;
+    } else if (!curStabId) {
+      this._trackedStabId = null;
     }
 
     // Track verified animations & check against premature one-shot cutoffs on the SAME actor instance
@@ -836,24 +899,37 @@ export class HumanPlaytestBot {
       return;
     }
 
-    // 3) Handle `SWORD_CLASH_QTE` rapid tapping
+    // 3) Handle `SWORD_CLASH_QTE` rapid tapping (`<= 5.13 taps/sec` realistic human cadence!)
     if (fsm.state === DUEL_STATES.SWORD_CLASH_QTE) {
+      if (
+        this.humanLatencySec > 0 &&
+        this._clashFirstSeenAtSec !== null &&
+        this.totalSimulatedSec - this._clashFirstSeenAtSec < this.humanLatencySec
+      ) {
+        return;
+      }
       const clashEl = this._q('.ib-clash-widget');
       if (clashEl) {
         this.clickElement(clashEl, 'sword_clash_tap');
       } else {
         this.tapCanvas(this.game._viewportWidth() * 0.5, this.game._viewportHeight() * 0.5, 'sword_clash_tap');
       }
-      this.cooldownSec = 0.06;
+      this.cooldownSec = 0.195;
       return;
     }
 
     // 4) Handle `STAB_OPPORTUNITY` blue 3D weak-point reticle tap
     if (fsm.state === DUEL_STATES.STAB_OPPORTUNITY) {
+      if (
+        this.humanLatencySec > 0 &&
+        this.totalSimulatedSec - this._stabFirstSeenAtSec < this.humanLatencySec + 0.10
+      ) {
+        return;
+      }
       const stabEl = this._q('.ib-stab-reticle');
       if (stabEl) {
         this.clickElement(stabEl, 'stab_reticle_tap');
-        this.cooldownSec = 0.14;
+        this.cooldownSec = 0.16;
         return;
       }
     }
@@ -948,7 +1024,7 @@ export class HumanPlaytestBot {
       const sw = fsm.currentSwing;
       const remaining = (sw.scaledWindupSec || 0.55) - fsm.swingElapsedSec;
 
-      // Once in the campaign (`NODE_01` or `NODE_02`), allow ONE safe light hit (or shield chip) so
+      //Once in the campaign (`NODE_01` or `NODE_02`), allow ONE safe light hit (or shield chip) so
       // `playerHP < playerMaxHP` and `USE POTION` is genuinely enabled in the Store!
       if (
         !this._tookIntentionalChipForPotion &&
@@ -958,12 +1034,21 @@ export class HumanPlaytestBot {
         fsm.titan.slashDamage < fsm.player.hp * 0.45
       ) {
         this._tookIntentionalChipForPotion = true;
+        this._intentionalChipActiveOnSwing = true;
         this.cooldownSec = 0.45;
         return;
       }
 
+      // `?human_latency=250` physiological gate: cannot react until 250ms after swing onset!
+      const swingPerceived =
+        this.humanLatencySec <= 0 ||
+        this.totalSimulatedSec - this._swingFirstSeenAtSec >= this.humanLatencySec;
+      if (!swingPerceived) {
+        return;
+      }
+
       if (sw.parryable) {
-        if (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || remaining <= 0.30) {
+        if (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || remaining <= 0.36) {
           const parryDir = this._chooseParryDirForSwing(sw);
           this.swipeCanvasDir(parryDir);
           this.cooldownSec = 0.16;
@@ -973,26 +1058,30 @@ export class HumanPlaytestBot {
 
       // Unparryable shield bash / kick / grab -> hold valid Dodge button (or Shield if blockable)!
       const validDodges = sw.validDodges || [];
-      if (validDodges.length > 0 && remaining <= 0.34) {
+      if (validDodges.length > 0 && (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || remaining <= 0.40)) {
         const side = validDodges[0];
         const dodgeEl = side === 'LEFT' ? this._q('[data-dodge-left]') : this._q('[data-dodge-right]');
         if (dodgeEl) {
           this.beginHoldElement(
             dodgeEl,
-            0.32,
+            0.38,
             side === 'LEFT' ? 'dodge_left_hold' : 'dodge_right_hold',
             side === 'LEFT' ? 12 : 13
           );
-          this.cooldownSec = 0.34;
+          this.cooldownSec = 0.40;
           return;
         }
       }
 
-      if (sw.blockBehavior === 'BLOCKABLE' && fsm.player.shieldHP > 2 && remaining <= 0.34) {
+      if (
+        sw.blockBehavior === 'BLOCKABLE' &&
+        fsm.player.shieldHP > 2 &&
+        (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || remaining <= 0.40)
+      ) {
         const shdEl = this._q('[data-shield-btn]');
         if (shdEl) {
-          this.beginHoldElement(shdEl, 0.35, 'shield_block_hold', 14);
-          this.cooldownSec = 0.36;
+          this.beginHoldElement(shdEl, 0.40, 'shield_block_hold', 14);
+          this.cooldownSec = 0.42;
         }
       }
     }
@@ -1302,13 +1391,19 @@ export class HumanPlaytestBot {
 
         // If Titan starts swinging mid-drill, defend cleanly first!
         if (fsm.state === DUEL_STATES.TITAN_WINDUP || fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) {
+          const swingPerceived =
+            this.humanLatencySec <= 0 ||
+            this.totalSimulatedSec - this._swingFirstSeenAtSec >= this.humanLatencySec;
+          if (!swingPerceived) {
+            break;
+          }
           if (this._combatDrillStep === 1 && fsm.currentSwing?.blockBehavior === 'BLOCKABLE') {
             // Hold Shield Block right into a real Titan strike to verify `Block_Idle` + `Block_Impact`!
             const shdBtn = this._q('[data-shield-btn]');
             if (shdBtn && !this._activeHold) {
-              this.beginHoldElement(shdBtn, 0.55, 'shield_block_hold', 14);
+              this.beginHoldElement(shdBtn, 0.58, 'shield_block_hold', 14);
               this._combatDrillStep = 2;
-              this.cooldownSec = 0.58;
+              this.cooldownSec = 0.60;
             }
             break;
           }
@@ -1914,7 +2009,13 @@ export class HumanPlaytestBot {
           'Dodge_Right',
           'Combo_Finish_Heavy',
         ];
+        const hasFinisherAnim =
+          this.animationsVerified.has('Combo_Finish_Heavy') ||
+          this.animationsVerified.has('Combo_Finish_Huge') ||
+          this.animationsVerified.has('Combo_Finish_Mega') ||
+          this.animationsVerified.has('Combo_Finish_Ultra');
         for (const req of requiredAnims) {
+          if (req === 'Combo_Finish_Heavy' && hasFinisherAnim) continue;
           if (!this.animationsVerified.has(req)) {
             this._recordAnomaly('MISSING_REQUIRED_ANIM', `${req} was never observed during playthrough`);
           }
@@ -1988,9 +2089,9 @@ export class HumanPlaytestBot {
       }
 
       // When `drawSpellRuneOnOverlay` just finished a stroke on `.ib-rune-draw-canvas`,
-      // yield once for `CombatHUD`'s real `320ms` multi-stroke `setTimeout` to fire cleanly!
+      // yield once for `CombatHUD`'s real `440ms` multi-stroke `setTimeout` to fire cleanly!
       if (prevRuneWait === 0 && this._pendingRuneWaitSec > 0) {
-        await new Promise((resolve) => setTimeout(resolve, 340));
+        await new Promise((resolve) => setTimeout(resolve, 460));
         this._pendingRuneWaitSec = 0;
       }
     }

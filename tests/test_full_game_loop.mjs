@@ -1002,5 +1002,28 @@ test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear An
   assert.ok(report.buttonsVerified.includes('survivor_arena'));
   assert.ok(report.buttonsVerified.includes('multiplayer_1v1_titan'));
   botGame.destroy();
+
+  // 4) Physiological `?bot=human&human_latency=250&fresh=1` Constrained Playthrough (`250ms` visual RT + `5.13 taps/s` Clash)!
+  const { canvas: c4, uiRoot: u4 } = createMockDOM();
+  const humanGame = new InfinityBladeGame({
+    canvas: c4,
+    uiRoot: u4,
+    storageBackend: makeMemoryStorage(),
+    rng: () => 0.42,
+  });
+  await humanGame.boot({ searchParams: '?bot=human&human_latency=250&fresh=1' });
+  assert.equal(humanGame.playtestBot.humanLatencyMs, 250);
+  humanGame.playtestBot.includeBossClimb = false;
+  humanGame.playtestBot.maxCampaignRooms = 2;
+  const humanReport = await humanGame.playtestBot.runFullPlaythrough({ dt: 1 / 60, maxFrames: 20_000 });
+  assert.equal(
+    humanReport.completed,
+    true,
+    `250ms Human-Constrained Bot must complete all 22 stages (stopped at ${humanReport.currentStage}: ${humanReport.anomalies.join('; ')})`
+  );
+  assert.deepEqual(humanReport.unreactableStrikes, [], 'Zero Titan strikes may be faster than human 310ms floor');
+  assert.deepEqual(humanReport.anomalies, []);
+  assert.deepEqual(humanReport.combosVerified.sort(), ['HUGE', 'MEGA', 'ULTRA']);
+  humanGame.destroy();
 });
 

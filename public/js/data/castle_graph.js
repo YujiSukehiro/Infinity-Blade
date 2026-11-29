@@ -1202,6 +1202,7 @@ export const CASTLE_NODES = Object.freeze({
       fixedTitanId: 'titan_21', // Kuero
       titanPool: ['titan_21'],
       baseLevelBL1: 50,
+      preFightCutsceneId: 'SCENE_07B_KUERO_INTRO',
       guaranteedDropItemId: 'rng_17', // Dragoor Scale (Magic Ring)
       playerCombatPos: [0, 0, 0.85],
       titanSpawnPos: [0, 0, -1.20]
@@ -1265,6 +1266,7 @@ export const CASTLE_NODES = Object.freeze({
       fixedTitanId: 'titan_25', // Gortoel
       titanPool: ['titan_25'],
       baseLevelBL1: 100,
+      preFightCutsceneId: 'SCENE_07C_GORTOEL_INTRO',
       guaranteedDropItemId: 'shd_25', // Dragoor Bone (Shield)
       playerCombatPos: [0, 0, 1.10],
       titanSpawnPos: [0, 0, -1.65]
@@ -1399,6 +1401,7 @@ export const CASTLE_NODES = Object.freeze({
       fixedTitanId: 'titan_28', // Phase 1: Zero Mech (Lv 200+)
       phase2TitanId: 'titan_08', // Phase 2: Archarin (Mirrored Player Stats, Zero Heal!)
       zeroHealTransition: true,
+      preFightCutsceneId: 'SCENE_08A_ZEROMECH_INTRO',
       phase2CutsceneId: 'SCENE_08B_ARCHARIN_REVEAL',
       victoryCutsceneId: 'SCENE_08C_EARTH_MOON_HOLOGRAM',
       titanPool: ['titan_28'],

@@ -162,27 +162,32 @@ export function buildStreakLanceTexture(size = 64) {
 }
 
 /**
- * Builds a soft blade-feathering `64x64` `THREE.DataTexture` (`u` = hilt->tip, `v` = newest->oldest)
- * so sword slash ribbons taper cleanly at hilt and tail without hard polygon edges.
+ * Builds a `128x64` dual-filament striated blade-feathering `THREE.DataTexture` (`gold_01_combat_finisher_flourish`):
+ * blazing outer blade-tip arc + secondary inner energy filament + fine motion striations, tapering cleanly to `0` at hilt & tail.
  */
-function buildRibbonFeatherTexture(size = 64) {
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    const v01 = (y + 0.5) / size; // 0 = newest head, 1 = oldest tail
-    const tailFade = y === size - 1 ? 0.0 : Math.pow(Math.max(0.0, 1.0 - v01), 1.2) * _smoothFalloff(v01, 0.86, 1.0);
-    for (let x = 0; x < size; x++) {
-      const idx = (y * size + x) * 4;
-      const u01 = (x + 0.5) / size; // 0 = hilt, 1 = blade tip
-      const hiltFade = x === 0 ? 0.0 : _smoothFalloff(1.0 - u01, 0.72, 1.0);
-      const tipSoft = x === size - 1 ? 0.0 : (0.55 + 0.45 * _smoothFalloff(u01, 0.92, 1.0));
-      const a8 = Math.round(clamp(tailFade * hiltFade * tipSoft, 0.0, 1.0) * 255);
+function buildRibbonFeatherTexture(width = 128, height = 64) {
+  const data = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    const v01 = (y + 0.5) / height; // 0 = newest head, 1 = oldest tail
+    const tailFade = y === height - 1 ? 0.0 : Math.pow(Math.max(0.0, 1.0 - v01), 1.18) * _smoothFalloff(v01, 0.86, 1.0);
+    for (let x = 0; x < width; x++) {
+      const idx = (y * width + x) * 4;
+      const u01 = (x + 0.5) / width; // 0 = hilt, 1 = blade tip
+      const hiltFade = x === 0 ? 0.0 : _smoothFalloff(1.0 - u01, 0.76, 1.0);
+      const tipCap = x === width - 1 ? 0.0 : _smoothFalloff(u01, 0.95, 1.0);
+      // Outer blazing tip band (u ~ 0.82) + crisp inner energy filament (u ~ 0.42) + fine longitudinal striations
+      const outerArc = Math.exp(-Math.pow((u01 - 0.80) / 0.16, 2.0));
+      const innerFilament = 0.58 * Math.exp(-Math.pow((u01 - 0.40) / 0.075, 2.0));
+      const striation = 0.86 + 0.14 * Math.sin(u01 * Math.PI * 26.0);
+      const profile = Math.min(1.0, (0.34 + 0.72 * outerArc + innerFilament) * striation);
+      const a8 = Math.round(clamp(tailFade * hiltFade * tipCap * profile, 0.0, 1.0) * 255);
       data[idx] = 255;
       data[idx + 1] = 255;
       data[idx + 2] = 255;
       data[idx + 3] = a8;
     }
   }
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  const tex = new THREE.DataTexture(data, width, height, THREE.RGBAFormat);
   tex.wrapS = THREE.ClampToEdgeWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.magFilter = THREE.LinearFilter;
@@ -299,6 +304,13 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
       nameLower.includes("wood") ||
       nameLower.includes("bark"));
 
+  const isWetStoneOrMarbleFloor =
+    metal < 0.35 &&
+    (nameLower.includes("courtyard_stone") ||
+      nameLower.includes("bridge_stone") ||
+      nameLower.includes("vault_marble") ||
+      nameLower.includes("scifi_rebirth_white"));
+
   const isRebirthStage =
     nameLower.includes("node_18") ||
     nameLower.includes("rebirth") ||
@@ -318,25 +330,25 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
     color: srcMat.color ? srcMat.color.clone() : new THREE.Color(1, 1, 1),
     map: srcMat.map || null,
     normalMap: srcMat.normalMap || null,
-    normalScale: new THREE.Vector2(1.22, 1.22),
+    normalScale: new THREE.Vector2(isWetStoneOrMarbleFloor ? 1.32 : 1.22, isWetStoneOrMarbleFloor ? 1.32 : 1.22),
     roughnessMap: srcMat.roughnessMap || null,
     metalnessMap: srcMat.metalnessMap || null,
     aoMap: ormMap,
-    aoMapIntensity: ormMap ? 0.92 : 0.0,
+    aoMapIntensity: ormMap ? 0.94 : 0.0,
     emissive: srcMat.emissive ? srcMat.emissive.clone() : new THREE.Color(0, 0, 0),
     emissiveMap: srcMat.emissiveMap || null,
     emissiveIntensity: hasEmissive ? (isRebirthStage ? 0.75 : 1.05) : 1.0,
     metalness: metal,
-    roughness: clamp(rough, 0.07, 1.0),
+    roughness: clamp(rough, 0.055, 1.0),
     side: srcMat.side ?? THREE.FrontSide,
     transparent: Boolean(srcMat.transparent),
     opacity: srcMat.opacity ?? 1.0,
     alphaTest: srcMat.alphaTest || 0.0,
-    envMapIntensity: isDeathlessOrScifi ? 0.82 : isForgedBladeOrSteel ? 0.75 : 0.60,
+    envMapIntensity: isWetStoneOrMarbleFloor ? 0.84 : isDeathlessOrScifi ? 0.82 : isForgedBladeOrSteel ? 0.75 : 0.62,
     anisotropy: isForgedBladeOrSteel ? 0.65 : isDeathlessOrScifi ? 0.38 : 0.0,
     anisotropyRotation: 0.35,
-    clearcoat: isDeathlessOrScifi ? 0.62 : isForgedBladeOrSteel ? 0.18 : 0.0,
-    clearcoatRoughness: isDeathlessOrScifi ? 0.16 : 0.28,
+    clearcoat: isDeathlessOrScifi ? 0.62 : isWetStoneOrMarbleFloor ? 0.26 : isForgedBladeOrSteel ? 0.18 : 0.0,
+    clearcoatRoughness: isWetStoneOrMarbleFloor ? 0.14 : isDeathlessOrScifi ? 0.16 : 0.28,
     sheen: isClothOrLeather ? 0.48 : 0.0,
     sheenRoughness: isClothOrLeather ? 0.68 : 1.0,
     sheenColor: isClothOrLeather ? new THREE.Color(0.32, 0.25, 0.19) : new THREE.Color(0, 0, 0),
@@ -696,18 +708,20 @@ export class InfinityBladeRenderer {
     this.skyPanoramaCache = new Map(); // uri -> { bgTex, envTex }
     this._preloadZonePanoramas();
 
-    // Directional Sun w/ 2048x2048 PCFSoftShadowMap + Hemisphere + UE3 Silhouette Rim Light
+    // Directional Sun w/ 2048x2048 PCFSoftShadowMap (4.7mm duel texel density) + Hemisphere + UE3 Silhouette Rim Light
     this.sunLight = new THREE.DirectionalLight(0xfff0d4, 1.75);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(2048, 2048);
     this.sunLight.shadow.camera.near = 1.0;
     this.sunLight.shadow.camera.far = 36.0;
-    this.sunLight.shadow.camera.left = -8.0;
-    this.sunLight.shadow.camera.right = 8.0;
-    this.sunLight.shadow.camera.top = 8.0;
-    this.sunLight.shadow.camera.bottom = -8.0;
-    this.sunLight.shadow.bias = -0.00045;
-    this.sunLight.shadow.normalBias = 0.018;
+    this.sunLight.shadow.camera.left = -4.8;
+    this.sunLight.shadow.camera.right = 4.8;
+    this.sunLight.shadow.camera.top = 4.8;
+    this.sunLight.shadow.camera.bottom = -4.8;
+    this.sunLight.shadow.bias = -0.00024;
+    this.sunLight.shadow.normalBias = 0.009;
+    this.sunLight.shadow.radius = 2.0;
+    this._shadowHalfExtent = 4.8;
     this.threeScene.add(this.sunLight);
     this.threeScene.add(this.sunLight.target);
 
@@ -782,7 +796,7 @@ export class InfinityBladeRenderer {
     this._ribbonMeshes = new Map();
     this._radialGlowTex = buildRadialGlowTexture(64);
     this._streakLanceTex = buildStreakLanceTexture(64);
-    this._ribbonFeatherTex = buildRibbonFeatherTexture(64);
+    this._ribbonFeatherTex = buildRibbonFeatherTexture(128, 64);
     this._sparkPool = [];
     const sparkGeom = new THREE.PlaneGeometry(1, 1);
     for (let i = 0; i < 160; i++) {
@@ -819,8 +833,8 @@ export class InfinityBladeRenderer {
       try {
         this.gtaoPass = new GTAOPass(this.threeScene, this.threeCamera, initW, initH);
         this.gtaoPass.output = GTAOPass.OUTPUT.Default;
-        this.gtaoPass.blendIntensity = 0.65;
-        this.gtaoPass.updateGtaoMaterial({ radius: 0.34, distanceExponent: 1.4, thickness: 0.8, scale: 1.0, samples: 12 });
+        this.gtaoPass.blendIntensity = 0.76;
+        this.gtaoPass.updateGtaoMaterial({ radius: 0.42, distanceExponent: 1.6, thickness: 0.85, scale: 1.0, samples: 16 });
         this.composer.addPass(this.gtaoPass);
       } catch {
         this.gtaoPass = null;
@@ -856,6 +870,10 @@ export class InfinityBladeRenderer {
         (tex) => {
           tex.mapping = THREE.EquirectangularReflectionMapping;
           tex.colorSpace = THREE.SRGBColorSpace;
+          tex.generateMipmaps = true;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.anisotropy = 8;
           const envRT = this.pmremGenerator.fromEquirectangular(tex);
           this.skyPanoramaCache.set(uri, { bgTex: tex, envTex: envRT.texture });
         },
@@ -1482,9 +1500,19 @@ export class InfinityBladeRenderer {
     this.threeScene.fog.color.setRGB(effectiveZone.fogColor[0], effectiveZone.fogColor[1], effectiveZone.fogColor[2]);
     this.threeScene.fog.density = isStorePortrait ? 0.0015 : effectiveZone.fogDensity * 0.85;
 
-    // 3. Sync Sun Shadow Light, Hemisphere Fill, Rim Backlight & Flickering Point Lights
+    // 3. Sync Sun Shadow Light (dynamic ±4.8m tight duel ortho frustum = 4.7mm texel density), Hemisphere Fill & Rim Backlight
     const center = Vec3.lerp(Vec3.create(), this.camera.playerRoot, this.camera.titanRoot, 0.5);
     const sd = Vec3.normalize(Vec3.create(), effectiveZone.sunDir);
+    const desiredHalfExtent = this.camera.state === CAMERA_STATES.EXPLORATION_RAIL ? 8.5 : 4.8;
+    if (this._shadowHalfExtent !== desiredHalfExtent) {
+      this._shadowHalfExtent = desiredHalfExtent;
+      const sc = this.sunLight.shadow.camera;
+      sc.left = -desiredHalfExtent;
+      sc.right = desiredHalfExtent;
+      sc.top = desiredHalfExtent;
+      sc.bottom = -desiredHalfExtent;
+      sc.updateProjectionMatrix();
+    }
     this.sunLight.position.set(center[0] + sd[0] * 14, center[1] + sd[1] * 14, center[2] + sd[2] * 14);
     this.sunLight.target.position.set(center[0], center[1] + 0.8, center[2]);
     this.sunLight.target.updateMatrixWorld();

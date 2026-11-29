@@ -68,7 +68,7 @@ export function beginCastleRun(slot, {
     })
   };
 
-  const genCard = formatGenerationalCard(Math.abs(slot.bloodline) || 1, rng);
+  const genCard = formatGenerationalCard(slot.bloodline || 1, rng);
   return {
     nodeId: 'NODE_01',
     cutscene: CUTSCENES.SCENE_02_BLOODLINE_VOW,
@@ -228,6 +228,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
       animRate: nodeId === 'NODE_15' ? 1.25 : (nodeId === 'NODE_17' ? 1.35 : 1.05),
       isBoss: true,
       guaranteedDropItemId: enc.guaranteedDropItemId,
+      preFightCutscene: enc.preFightCutsceneId ? CUTSCENES[enc.preFightCutsceneId] : null,
       magicAndElementalImmune: false
     };
   }
@@ -264,6 +265,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
       isBoss: true,
       nextPhaseOnDefeat: 2,
       zeroHealTransition: true,
+      preFightCutscene: enc.preFightCutsceneId ? CUTSCENES[enc.preFightCutsceneId] : CUTSCENES.SCENE_08A_ZEROMECH_INTRO,
       magicAndElementalImmune: false
     };
   }

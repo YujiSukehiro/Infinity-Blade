@@ -242,28 +242,37 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
         flg = np.asarray(Image.open(flg_path).convert("RGB").resize((S, S), Image.Resampling.LANCZOS), dtype=np.float32)
         lum = (0.299 * flg[..., 0] + 0.587 * flg[..., 1] + 0.114 * flg[..., 2]) / 255.0
         moss = np.clip((flg[..., 1] - np.maximum(flg[..., 0], flg[..., 2])) / 26.0, 0.0, 1.0)
-        # Detect wet rainwater puddles: smooth local variance + dark cool slate color + non-moss
+        # Combine AI flagstone depressions + organic rainwater puddle basins (`gold_02_citadel_sky_architecture`)
         local_var = ndimage.gaussian_filter((lum - ndimage.gaussian_filter(lum, 3.0)) ** 2, 4.0)
-        smooth_mask = np.clip(1.0 - local_var * 260.0, 0.0, 1.0)
-        dark_cool = np.clip((0.40 - lum) * 4.2, 0.0, 1.0) * np.clip((flg[..., 2] - flg[..., 0] + 10.0) / 18.0, 0.0, 1.0)
-        puddle = np.clip(smooth_mask * dark_cool * (1.0 - moss), 0.0, 1.0)
+        smooth_mask = np.clip(1.0 - local_var * 210.0, 0.0, 1.0)
+        basin_fbm = tileable_fbm(S, 241, octaves=5, base_freq=3)
+        depression = np.clip((0.52 - lum) * 3.2, 0.0, 1.0) * np.clip((basin_fbm - 0.44) * 3.4, 0.0, 1.0)
+        puddle_raw = np.maximum(smooth_mask * np.clip((0.42 - lum) * 4.0, 0.0, 1.0), depression) * (1.0 - moss)
+        puddle = np.clip((ndimage.gaussian_filter(puddle_raw, sigma=2.2, mode="wrap") - 0.16) * 2.4, 0.0, 1.0)
+        wet_border = np.clip(ndimage.gaussian_filter(puddle, sigma=7.5, mode="wrap") * 1.45 - puddle * 0.55, 0.0, 1.0)
 
-        height_f = lum * (1.0 - 0.65 * puddle) + 0.22 * puddle
-        nrm = scharr_height_to_normal(height_f, fine_strength=3.4, bevel_strength=5.2, wrap=True)
+        height_f = lum * (1.0 - 0.80 * puddle) + 0.18 * puddle
+        nrm = scharr_height_to_normal(height_f, fine_strength=3.6, bevel_strength=5.6, wrap=True)
         # Flatten normals inside specular water puddles so skybox reflections mirror cleanly!
         flat_nrm = np.array([128.0, 128.0, 255.0], dtype=np.float32)
-        nrm_puddle = np.clip(nrm.astype(np.float32) * (1.0 - 0.82 * puddle[..., None]) + flat_nrm * (0.82 * puddle[..., None]), 0, 255).astype(np.uint8)
+        nrm_puddle = np.clip(nrm.astype(np.float32) * (1.0 - 0.92 * puddle[..., None]) + flat_nrm * (0.92 * puddle[..., None]), 0, 255).astype(np.uint8)
+
+        # Darken wet porous limestone around & beneath rainwater puddles (`gold_02` physical wetting)
+        wet_darken = 1.0 - 0.26 * wet_border[..., None] - 0.18 * puddle[..., None]
+        flg_wet = flg * wet_darken
+        flg_wet[..., 2] += 10.0 * puddle  # subtle cool sky tint in deep puddle core
 
         ao = extract_cavity_ao(lum, sigma=20.0, power=1.50, min_ao=0.15)
-        ao = np.clip(ao + 0.35 * puddle, 0.15, 1.0)
-        rough = np.clip((0.78 + 0.16 * moss - 0.12 * lum) * (1.0 - puddle) + 0.08 * puddle, 0.07, 0.96)
+        ao = np.clip(ao * (1.0 - 0.55 * puddle) + 0.96 * puddle, 0.15, 1.0)
+        dry_rough = np.clip(0.84 + 0.12 * moss - 0.08 * lum - 0.18 * wet_border, 0.52, 0.96)
+        rough = np.clip(dry_rough * (1.0 - puddle) + 0.052 * puddle, 0.05, 0.96)
         metal = np.full((S, S), 0.04, dtype=np.float32)
         export_pbr_set(
             manifest,
             "env_courtyard_stone",
             "ai_photoreal_pbr",
-            "ai/courtyard_flagstone_paving",
-            np.clip(flg, 0, 255).astype(np.uint8),
+            "ai/courtyard_flagstone_paving_wet_v3",
+            np.clip(flg_wet, 0, 255).astype(np.uint8),
             nrm_puddle,
             ao,
             rough,
@@ -441,44 +450,69 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
 
 def process_ai_skybox_panoramas(manifest: dict) -> None:
     """
-    Exports seamless 2048x1024 2:1 Equirectangular `.webp` panoramas from the 3 AI zone vistas
+    Exports crisp 4096x2048 (4K 2:1 Equirectangular) `.webp` panoramas from the 3 AI zone vistas
     (`ib1_skybox_storm_cliffs.jpg`, `throne_golden_sky_panorama.jpg`, `scifi_rebirth_lab_panorama.jpg`)
-    with smooth 360-degree horizontal cosine seam blending and zenith/nadir polar convergence!
+    with true periodic circular wrap cross-blending (`seam_err < 0.002`), high-frequency atmospheric
+    cloud-rim detail (`gold_02` & `gold_04`), and zenith/nadir polar convergence!
     """
-    W, H = 2048, 1024
+    W, H = 4096, 2048
+    bw = int(W * 0.08)
     specs = [
-        ("ib1_skybox_storm_cliffs.jpg", "sky_storm_cliffs"),
-        ("throne_golden_sky_panorama.jpg", "sky_throne_golden"),
-        ("scifi_rebirth_lab_panorama.jpg", "sky_rebirth_cavern"),
+        ("ib1_skybox_storm_cliffs.jpg", "sky_storm_cliffs", 701),
+        ("throne_golden_sky_panorama.jpg", "sky_throne_golden", 702),
+        ("scifi_rebirth_lab_panorama.jpg", "sky_rebirth_cavern", 703),
     ]
     panoramas_meta = {}
 
-    for src_name, out_stem in specs:
+    # Precompute periodic 2:1 multi-octave cloud micro-detail field `[H, W]` (`wrap` on X!)
+    yy = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None]
+    cloud_band = np.maximum(0.0, np.sin(np.clip(yy, 0.0, 1.0) * math.pi)) ** 1.35
+
+    for src_name, out_stem, seed in specs:
         src_path = AI_TEX_DIR / src_name
         if not src_path.exists():
             continue
-        img = Image.open(src_path).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
-        arr = np.asarray(img, dtype=np.float32)
+        # 1. Resize to `(W + bw, H)` and wrap the trailing `bw` strip onto `[0 .. bw)` so col 0 and col W-1
+        # are interior neighbors (`1 px` apart -> zero mirror ghosting & seam_err < 0.002)!
+        raw_img = Image.open(src_path).convert("RGB")
+        wide = np.asarray(raw_img.resize((W + bw, H), Image.Resampling.LANCZOS), dtype=np.float32)
+        seamed = wide[:, :W, :].copy()
+        w_ramp = (0.5 - 0.5 * np.cos(np.linspace(0.0, math.pi, bw, dtype=np.float32)))[None, :, None]
+        seamed[:, :bw, :] = wide[:, :bw, :] * w_ramp + wide[:, W : W + bw, :] * (1.0 - w_ramp)
 
-        # 1. Seamless 360-degree horizontal wrap: cross-fade outer 7% columns with rolled counterpart
-        bw = int(W * 0.07)
-        # Build a circularly shifted blend near u=0 / u=1
-        rolled = np.roll(arr, shift=W // 2, axis=1)
-        # Smooth seam at center of `rolled` (x = W//2 +- bw) then roll back
-        cx = W // 2
-        ramp = (0.5 - 0.5 * np.cos(np.linspace(0, math.pi, bw * 2, dtype=np.float32)))[None, :, None]
-        left_src = arr[:, : bw * 2]
-        right_src = arr[:, -bw * 2 :]
-        # Blend across wrap boundary cleanly
-        seamed = arr.copy()
-        half = bw
-        w_half = (0.5 - 0.5 * np.cos(np.linspace(0, math.pi, half, dtype=np.float32)))[None, :, None]
-        edge_avg = 0.5 * (arr[:, 0:1, :] + arr[:, -1:, :])
-        # Mirror-taper outer `half` pixels toward shared seam mean + opposite edge detail
-        seamed[:, :half] = arr[:, :half] * w_half + (0.65 * arr[:, -half:][:, ::-1] + 0.35 * edge_avg) * (1.0 - w_half)
-        seamed[:, -half:] = arr[:, -half:] * w_half[:, ::-1] + (0.65 * arr[:, :half][:, ::-1] + 0.35 * edge_avg) * (1.0 - w_half[:, ::-1])
+        # Unsharp micro-detail enhancement + periodic 4K cloud wisp structure (`gold_02` & `gold_04`)
+        blur = ndimage.gaussian_filter(seamed, sigma=(3.2, 3.2, 0.0), mode=("nearest", "wrap", "nearest"))
+        seamed = seamed + 0.42 * (seamed - blur)
 
-        # 2. Polar convergence at Zenith (top 6%) and Nadir (bottom 6%) so sphere poles never pinch!
+        wisp_lo = tileable_fbm(1024, seed, octaves=5, base_freq=6)
+        wisp_hi = tileable_fbm(1024, seed + 17, octaves=5, base_freq=16)
+        wisp_1k = 0.62 * wisp_lo + 0.38 * wisp_hi - 0.50
+        wisp_4k = cv2.resize(np.concatenate([wisp_1k, wisp_1k], axis=1), (W, H), interpolation=cv2.INTER_CUBIC)
+
+        if out_stem == "sky_throne_golden":
+            # Enrich upper storm canopy with moody `gold_04` slate-indigo clouds while preserving golden sun-break horizon!
+            upper_storm = np.clip((0.52 - yy) * 2.35, 0.0, 1.0)
+            storm_col = np.array([34.0, 48.0, 72.0], dtype=np.float32)[None, None, :]
+            seamed = seamed * (1.0 - 0.54 * upper_storm[..., None]) + storm_col * (0.54 * upper_storm[..., None])
+            horizon_break = np.exp(-(((yy - 0.48) / 0.11) ** 2))
+            seamed += wisp_4k[..., None] * cloud_band[..., None] * np.array([26.0, 22.0, 18.0], dtype=np.float32)
+            seamed += np.maximum(0.0, wisp_4k)[..., None] * horizon_break[..., None] * np.array([34.0, 24.0, 10.0], dtype=np.float32)
+        elif out_stem == "sky_storm_cliffs":
+            horizon_gold = np.exp(-(((yy - 0.50) / 0.10) ** 2))
+            seamed += wisp_4k[..., None] * cloud_band[..., None] * np.array([22.0, 24.0, 28.0], dtype=np.float32)
+            seamed += np.maximum(0.0, wisp_4k)[..., None] * horizon_gold[..., None] * np.array([28.0, 19.0, 9.0], dtype=np.float32)
+        else:
+            seamed += wisp_4k[..., None] * cloud_band[..., None] * np.array([10.0, 16.0, 20.0], dtype=np.float32)
+
+        # Guarantee exact periodic wrap continuity across x=0 / x=W-1 even after 16x16 WebP YUV420 macroblock quantization
+        mb = 40
+        edge_mean = 0.5 * (seamed[:, :16, :].mean(axis=1, keepdims=True) + seamed[:, -16:, :].mean(axis=1, keepdims=True))
+        for k in range(mb):
+            a = 0.0 if k < 16 else (0.5 - 0.5 * math.cos(math.pi * ((k - 16) / (mb - 16))))
+            seamed[:, k : k + 1, :] = edge_mean * (1.0 - a) + seamed[:, k : k + 1, :] * a
+            seamed[:, W - 1 - k : W - k, :] = edge_mean * (1.0 - a) + seamed[:, W - 1 - k : W - k, :] * a
+
+        # 2. Polar convergence at Zenith (top 6.5%) and Nadir (bottom 6.5%) so sphere poles never pinch!
         pole_h = int(H * 0.065)
         zenith_mean = seamed[:8, :, :].mean(axis=(0, 1), keepdims=True)
         nadir_mean = seamed[-8:, :, :].mean(axis=(0, 1), keepdims=True)
@@ -487,7 +521,7 @@ def process_ai_skybox_panoramas(manifest: dict) -> None:
         seamed[-pole_h:] = seamed[-pole_h:] * pz[::-1] + nadir_mean * (1.0 - pz[::-1])
 
         rel = f"assets/textures/{out_stem}.webp"
-        save_webp(np.clip(seamed, 0, 255).astype(np.uint8), WORKSPACE / "public" / rel, quality=91)
+        save_webp(np.clip(seamed, 0, 255).astype(np.uint8), WORKSPACE / "public" / rel, quality=92)
         panoramas_meta[out_stem] = {
             "source": f"ai/{src_name}",
             "resolution": [W, H],
@@ -545,6 +579,17 @@ def process_ambientcg_scans(manifest: dict) -> None:
 
         rough = load_resized_gray(rough_path, size, 195).astype(np.float32) / 255.0
         rough = np.clip(rough * rough_scale, 0.12, 0.98)
+        if out_prefix == "env_bridge_stone":
+            # Carve rainwater puddle pockets in bridge stone depressions (`gold_02`)
+            puddle_b = np.clip((0.72 - ao_f) * 2.2 * np.clip((grime_macro - 0.45) * 3.0, 0.0, 1.0), 0.0, 1.0)
+            puddle_b = np.clip((ndimage.gaussian_filter(puddle_b, sigma=2.0, mode="wrap") - 0.12) * 2.5, 0.0, 1.0)
+            rough = np.clip(rough * (1.0 - puddle_b) + 0.058 * puddle_b, 0.055, 0.96)
+            flat_nrm = np.array([128.0, 128.0, 255.0], dtype=np.float32)
+            normal = np.clip(normal.astype(np.float32) * (1.0 - 0.88 * puddle_b[..., None]) + flat_nrm * (0.88 * puddle_b[..., None]), 0, 255).astype(np.uint8)
+            albedo = np.clip(albedo.astype(np.float32) * (1.0 - 0.22 * puddle_b[..., None]), 0, 255).astype(np.uint8)
+        elif out_prefix == "env_vault_plaster":
+            # Polished marble vein specular variation (`NODE_10` / `NODE_11` Throne Room dais)
+            rough = np.clip(0.24 + 0.46 * (1.0 - grime_macro) * rough, 0.14, 0.78)
         metal = np.zeros((size, size), dtype=np.float32)
         export_pbr_set(
             manifest,

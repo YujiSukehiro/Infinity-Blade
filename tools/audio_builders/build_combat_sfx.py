@@ -211,15 +211,29 @@ def build_cue(cue_id, seed):
 
     if cue_id in ("hit_flesh_armor", "hit_huge", "hit_mega", "hit_ultra"):
         tier = {"hit_flesh_armor": 0, "hit_huge": 1, "hit_mega": 2, "hit_ultra": 3}[cue_id]
-        dur = 0.36 + tier * 0.22
+        dur = [0.36, 0.72, 0.98, 1.32][tier]
         n = int(SR * dur)
         t = np.arange(n) / SR
-        punch_f0 = [115, 88, 68, 52][tier]
-        punch = np.sin(2 * np.pi * np.cumsum(np.linspace(punch_f0 * 1.6, punch_f0 * 0.65, n)) / SR) * env_exp(t, 0.002, 0.22 + tier * 0.16)
-        cut = swept_bandpass_noise(rng, dur, [3200, 1100], q=2.8) * env_exp(t, 0.002, 0.14) * 0.75
-        plate = euler_bernoulli_sword(rng, dur, 890.0 - tier * 80, modes=8, t60=0.20 + tier * 0.14, strike_hardness=1.1) * 0.55
-        room = "cathedral" if tier >= 2 else "courtyard"
-        return stone_early_reflections(stereo_widen(punch * (1.0 + 0.3 * tier) + cut + plate, 7.5 + tier * 2, 0.4), room)
+        punch_f0 = [115, 76, 56, 42][tier]
+        punch = np.sin(2 * np.pi * np.cumsum(np.linspace(punch_f0 * 2.1, punch_f0 * 0.58, n)) / SR) * env_exp(t, 0.0018, 0.24 + tier * 0.22)
+        sub_shock = np.zeros(n)
+        if tier >= 1:
+            # Escalating dark-fantasy sub-bass shockwave + forged anvil harmonic ring for HUGE / MEGA / ULTRA!
+            sub_shock = np.sin(2 * np.pi * np.cumsum(np.linspace(98 - tier * 10, 34, n)) / SR) * env_exp(t, 0.004, 0.42 + tier * 0.22) * (0.65 + 0.28 * tier)
+            whoosh_tail = swept_bandpass_noise(rng, dur, [2800 + tier * 400, 520, 190], q=2.1) * env_exp(t, 0.008, 0.35 + tier * 0.18) * (0.35 + 0.15 * tier)
+            sub_shock += whoosh_tail
+        if tier >= 2:
+            # Heroic resonant D-fifth brass/bell impact accent on MEGA & ULTRA finishers
+            chord_freqs = [(146.83, 0.40), (220.0, 0.34), (293.66, 0.30)] if tier == 2 else [(73.42, 0.55), (146.83, 0.48), (220.0, 0.42), (440.0, 0.30), (587.33, 0.22)]
+            chord = sum(a * (0.6 * np.sin(2 * np.pi * f * t) + 0.4 * signal.sawtooth(2 * np.pi * f * t)) for f, a in chord_freqs)
+            b_lp, a_lp = signal.butter(2, (1500.0 + tier * 350.0) / (SR * 0.5), btype="low")
+            sub_shock += signal.lfilter(b_lp, a_lp, chord) * env_exp(t, 0.012, 0.65 + tier * 0.24) * 0.62
+        cut = swept_bandpass_noise(rng, dur, [3600, 1050], q=2.7) * env_exp(t, 0.0015, 0.16 + tier * 0.04) * 0.82
+        plate = euler_bernoulli_sword(rng, dur, 940.0 - tier * 75, modes=10, t60=0.24 + tier * 0.20, strike_hardness=1.15 + 0.18 * tier) * 0.68
+        if tier == 3:
+            plate += euler_bernoulli_sword(rng, dur, 1410.0, modes=10, t60=0.78, strike_hardness=1.45) * 0.48
+        room = "cathedral" if tier >= 1 else "courtyard"
+        return stone_early_reflections(stereo_widen(punch * (1.0 + 0.35 * tier) + sub_shock + cut + plate, 7.5 + tier * 2.5, 0.44), room)
 
     if cue_id == "stab_pierce":
         dur = 0.56

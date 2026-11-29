@@ -945,3 +945,47 @@ test("V5.2 THREE.AnimationMixer crossFadeTo LoopOnce regression: faded-out clip 
   }
   assert.equal(siris.getActiveAnimationState().clipName, "Idle_Store_Portrait");
 });
+
+test("Cycle 01 Phase 1B: 4096x2048 sky panoramas, wet-floor clearcoat, triggerImpactPunch & HUGE/MEGA/ULTRA camera tiers", () => {
+  // 1. Verify 4096x2048 resolution metadata in sky_panoramas.json
+  const skyMeta = JSON.parse(
+    fs.readFileSync(path.join(WORKSPACE, "public/assets/textures/sky_panoramas.json"), "utf-8")
+  );
+  for (const key of ["sky_storm_cliffs", "sky_throne_golden", "sky_rebirth_cavern"]) {
+    assert.deepEqual(skyMeta[key].resolution, [4096, 2048], `Expected 4096x2048 on ${key}`);
+  }
+
+  // 2. Verify wet courtyard stone & marble clearcoat upgrade in upgradeToPhysicalMaterial
+  const floorMat = upgradeToPhysicalMaterial(
+    new THREE.MeshStandardMaterial({ name: "courtyard_stone", metalness: 0.04, roughness: 0.96 }),
+    "assets/models/arenas/node_02_drawbridge_tree.glb"
+  );
+  assert.ok(floorMat.clearcoat >= 0.24, `Expected wet-stone clearcoat >= 0.24, got ${floorMat.clearcoat}`);
+  assert.ok(floorMat.envMapIntensity >= 0.80);
+
+  // 3. Verify triggerImpactPunch velocity impulse & escalating HUGE -> MEGA -> ULTRA finisher camera push-ins
+  const cam = new CameraChoreographer(932 / 430);
+  cam.setCombatAnchors([0, 0, 1.15], [0, 0, -1.10], { rigClass: "RIG_A_KNIGHT", titanScale: 1.0 });
+  cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
+  const fovBefore = cam.fovSpring.value;
+  cam.triggerImpactPunch({ kind: "slash", slashVector: [1, -0.4], finisherTier: "MEGA", strength: 1.0 });
+  cam.update(1 / 60);
+  assert.ok(cam.fovSpring.value < fovBefore, "triggerImpactPunch must immediately kick FOV inward on frame 1");
+
+  cam.setState(CAMERA_STATES.COMBO_EXECUTION, { comboHit: 3, isFinisher: true, finisherTier: "HUGE", snap: true });
+  const fovHuge = cam.fovSpring.value;
+  cam.setState(CAMERA_STATES.COMBO_EXECUTION, { comboHit: 4, isFinisher: true, finisherTier: "MEGA", snap: true });
+  const fovMega = cam.fovSpring.value;
+  cam.setState(CAMERA_STATES.COMBO_EXECUTION, { comboHit: 5, isFinisher: true, finisherTier: "ULTRA", slashVector: [1, 0], snap: true });
+  const fovUltra = cam.fovSpring.value;
+  assert.ok(fovUltra < fovMega && fovMega < fovHuge, `Expected escalating finisher zoom ULTRA(${fovUltra}) < MEGA(${fovMega}) < HUGE(${fovHuge})`);
+
+  // 4. Verify smooth 3-beat SUPER_SEQUENCE orbital trajectory (no NaNs, 0.40x slow-mo during active cleave)
+  cam.setState(CAMERA_STATES.SUPER_SEQUENCE, { snap: true });
+  const stepCoil = cam.update(0.08);
+  assert.equal(stepCoil.worldTimeScale, 1.0);
+  let stepOrbit = null;
+  for (let i = 0; i < 6; i++) stepOrbit = cam.update(0.08); // advances to 0.56s >= 0.45s
+  assert.equal(stepOrbit.worldTimeScale, 0.40);
+  assert.ok(Number.isFinite(cam.eye[0]) && Number.isFinite(cam.eye[1]) && Number.isFinite(cam.eye[2]));
+});

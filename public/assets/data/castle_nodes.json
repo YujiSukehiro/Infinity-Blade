@@ -2600,6 +2600,7 @@
           "titan_21"
         ],
         "baseLevelBL1": 50,
+        "preFightCutsceneId": "SCENE_07B_KUERO_INTRO",
         "guaranteedDropItemId": "rng_17",
         "playerCombatPos": [
           0,
@@ -2716,6 +2717,7 @@
           "titan_25"
         ],
         "baseLevelBL1": 100,
+        "preFightCutsceneId": "SCENE_07C_GORTOEL_INTRO",
         "guaranteedDropItemId": "shd_25",
         "playerCombatPos": [
           0,
@@ -2960,6 +2962,7 @@
         "fixedTitanId": "titan_28",
         "phase2TitanId": "titan_08",
         "zeroHealTransition": true,
+        "preFightCutsceneId": "SCENE_08A_ZEROMECH_INTRO",
         "phase2CutsceneId": "SCENE_08B_ARCHARIN_REVEAL",
         "victoryCutsceneId": "SCENE_08C_EARTH_MOON_HOLOGRAM",
         "titanPool": [

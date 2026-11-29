@@ -24,7 +24,7 @@ import { getRingAvailableSpells } from './data/spells_db.js';
 import { getTitanById, STAB_SOCKETS } from './data/enemies_db.js';
 import { ATTACK_CHAINS } from './combat/enemy_ai.js';
 import { CASTLE_NODES, getAvailableOutgoingLinks } from './data/castle_graph.js';
-import { CUTSCENES, VOICE_LINES } from './data/dialogue_pangean.js';
+import { CUTSCENES, VOICE_LINES, formatGenerationalCard } from './data/dialogue_pangean.js';
 
 import {
   ALL_ACHIEVEMENT_IDS,
@@ -353,55 +353,89 @@ export function compileCutsceneForUI(cutsceneSpec, templateVars = {}) {
   if (!cutsceneSpec) return null;
   if (Array.isArray(cutsceneSpec.lines)) return cutsceneSpec;
 
+  const yearsStr = templateVars.headline
+    ? String(templateVars.headline)
+    : `${String(templateVars.yearsLater ?? 20)} YEARS LATER`;
   const rawTitle = cutsceneSpec.titleCard
     || (cutsceneSpec.titleCardTemplate
       ? cutsceneSpec.titleCardTemplate
+          .replace('{YEARS} YEARS LATER', yearsStr)
           .replace('{YEARS}', String(templateVars.yearsLater ?? 20))
           .replace('{BLOODLINE}', String(templateVars.bloodline ?? 1))
       : '');
+
+  const attachBeatChoreo = (obj, beat) => ({
+    ...obj,
+    eyeFrom: beat.eyeFrom || beat.from || null,
+    eyeTo: beat.eyeTo || beat.to || null,
+    lookAt: beat.lookAt || null,
+    fov: beat.fov || null,
+    sirisAnim: beat.sirisAnim || null,
+    titanAnim: beat.titanAnim || null,
+    sirisPos: beat.sirisPos || null,
+    titanPos: beat.titanPos || null,
+    vfx: beat.vfx || null,
+  });
 
   const lines = [];
   for (const beat of cutsceneSpec.beats || []) {
     if (beat.kind === 'dialogue' && beat.voiceLineId && VOICE_LINES[beat.voiceLineId]) {
       const vl = VOICE_LINES[beat.voiceLineId];
-      lines.push({
-        voiceId: vl.id,
-        speaker: vl.speakerName,
-        pangean: vl.pangeanText,
-        english: vl.englishSubtitle,
-        durationSec: Math.max(2.2, vl.durationSec ?? 3.0),
-        anim: beat.anim || null,
-      });
+      lines.push(
+        attachBeatChoreo(
+          {
+            voiceId: vl.id,
+            speaker: vl.speakerName,
+            pangean: vl.pangeanText,
+            english: vl.englishSubtitle,
+            durationSec: Math.max(2.0, vl.durationSec ?? 3.0),
+            anim: beat.anim || null,
+          },
+          beat
+        )
+      );
     } else if (beat.kind === 'camera_crane' || beat.kind === 'camera_orbit') {
-      lines.push({
-        voiceId: null,
-        speaker: '',
-        pangean: '',
-        english: rawTitle.replace(/\n/g, ' — '),
-        durationSec: Math.max(1.6, beat.durationSec ?? 2.2),
-        eyeFrom: beat.from || null,
-        eyeTo: beat.to || null,
-        lookAt: beat.lookAt || null,
-      });
+      lines.push(
+        attachBeatChoreo(
+          {
+            voiceId: null,
+            speaker: '',
+            pangean: '',
+            english: rawTitle.replace(/\n/g, ' — '),
+            durationSec: Math.max(1.6, beat.durationSec ?? 2.2),
+          },
+          beat
+        )
+      );
     } else if (beat.kind === 'gesture' && (beat.durationSec ?? 0) > 0) {
-      lines.push({
-        voiceId: null,
-        speaker: '',
-        pangean: '',
-        english: lines.length > 0 ? lines[lines.length - 1].english : rawTitle,
-        durationSec: Math.max(1.2, beat.durationSec),
-        actor: beat.actor || null,
-        anim: beat.anim || null,
-      });
+      lines.push(
+        attachBeatChoreo(
+          {
+            voiceId: null,
+            speaker: '',
+            pangean: '',
+            english: lines.length > 0 ? lines[lines.length - 1].english : rawTitle,
+            durationSec: Math.max(1.2, beat.durationSec),
+            actor: beat.actor || null,
+            anim: beat.anim || null,
+          },
+          beat
+        )
+      );
     } else if (beat.kind === 'action' && (beat.durationSec ?? 0) > 0) {
-      lines.push({
-        voiceId: null,
-        speaker: '',
-        pangean: '',
-        english: rawTitle.replace(/\n/g, ' — '),
-        durationSec: Math.min(2.6, Math.max(1.1, beat.durationSec)),
-        anim: beat.anim || null,
-      });
+      lines.push(
+        attachBeatChoreo(
+          {
+            voiceId: null,
+            speaker: '',
+            pangean: '',
+            english: rawTitle.replace(/\n/g, ' — '),
+            durationSec: Math.min(2.8, Math.max(1.1, beat.durationSec)),
+            anim: beat.anim || null,
+          },
+          beat
+        )
+      );
     }
   }
 
@@ -727,7 +761,7 @@ function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
     }
   }
   const windupSec = Math.max(0.22, swing.scaledWindupSec ?? swing.windupDurationSec ?? 0.55);
-  const speed = clamp((clipDur * 0.46) / windupSec, 0.75, 2.15);
+  const speed = clamp((clipDur * 0.60) / windupSec, 0.35, 2.15);
   return { candidates, speed };
 }
 
@@ -850,12 +884,14 @@ export class InfinityBladeGame {
     this.arenaTitanCtrl = null;
     this.aiKnightCooldownSec = 0.65;
 
-    // V4 Combat Range, Lateral Dodge (±0.46m) & Step-In Strike Lunge (+0.32m) Springs
+    // V4 Combat Range, Lateral Dodge (±0.46m) & Tiered Step-In Strike Lunge (+0.32m..+0.52m) Springs
     this.combatPlayerAnchor = Vec3.create(0, 0, 1.025);
     this.combatTitanAnchor = Vec3.create(0, 0, -1.025);
     this.playerLateralSpring = new SpringDamper1D(0, 0.80, 18.0);
     this.playerLungeSpring = new SpringDamper1D(0, 0.82, 20.0);
     this.playerLungeHoldSec = 0;
+    this.playerLungePeakM = 0.32;
+    this.hitstopTimerSec = 0;
     this.titanLungeSpring = new SpringDamper1D(0, 0.80, 16.0);
 
     // V5 Diegetic Unsheathe/Sheathe Transfers, Store Flourish Trails & Playtest Bot
@@ -1026,7 +1062,7 @@ export class InfinityBladeGame {
         const nd = wInst.parsed.nodes[i];
         const orig = wInst._origRootPoses[i];
         if (nd.parent < 0 && stowed) {
-          Vec3.set(wInst.localTranslations[i], -0.14, 0.28, -0.18);
+          Vec3.set(wInst.localTranslations[i], -0.14, 0.28, -0.232);
           Quat.setAxisAngle(wInst.localRotations[i], [0, 0, 1], -2.52);
           nd._animDirty = true;
         } else if (orig) {
@@ -1050,7 +1086,7 @@ export class InfinityBladeGame {
         const nd = sInst.parsed.nodes[i];
         const orig = sInst._origRootPoses[i];
         if (nd.parent < 0 && stowed) {
-          Vec3.set(sInst.localTranslations[i], 0.02, 0.12, -0.23);
+          Vec3.set(sInst.localTranslations[i], 0.02, 0.12, -0.272);
           Quat.copy(sInst.localRotations[i], backShieldRot);
           nd._animDirty = true;
         } else if (orig) {
@@ -1291,10 +1327,21 @@ export class InfinityBladeGame {
       globalThis.window.__IB_GAME__ = this;
     }
 
-    const botMode = (params.get('bot') || '').toLowerCase() === 'human' || params.get('playtest_bot') === '1';
+    const rawHumanLatency = params.get('human_latency');
+    const parsedHumanLatencyMs =
+      rawHumanLatency !== null && rawHumanLatency !== ''
+        ? Math.max(0, Number(rawHumanLatency) || 0)
+        : 0;
+    const botMode =
+      (params.get('bot') || '').toLowerCase() === 'human' ||
+      params.get('playtest_bot') === '1' ||
+      rawHumanLatency !== null;
     if (botMode) {
       const { HumanPlaytestBot } = await import('./qa/human_playtest_bot.js');
-      this.playtestBot = new HumanPlaytestBot(this, { mountHUD: true });
+      this.playtestBot = new HumanPlaytestBot(this, {
+        mountHUD: true,
+        humanLatencyMs: parsedHumanLatencyMs,
+      });
       this.playtestBot.start();
     }
 
@@ -1362,22 +1409,124 @@ export class InfinityBladeGame {
     }
   }
 
+  _applyCutsceneBeat(beatIdx, beat) {
+    this._activeCutsceneBeatIndex = beatIdx;
+    if (!beat) return;
+
+    const siris = this.sceneActors.siris;
+    const titan = this.sceneActors.titan;
+    const isLoopClip = (name) =>
+      Boolean(name) &&
+      (name.startsWith('Idle_') ||
+        name.startsWith('idle_') ||
+        name === 'Walk_Exploration' ||
+        name === 'Block_Idle' ||
+        name === 'Dizzy_Stun_Open' ||
+        name.startsWith('talk_'));
+
+    if (siris && beat.sirisPos) {
+      const opp = beat.titanPos || titan?.position || [0, 0, -2.2];
+      const yaw = Math.atan2(opp[0] - beat.sirisPos[0], opp[2] - beat.sirisPos[2]);
+      const rot = Quat.setAxisAngle(Quat.create(), [0, 1, 0], yaw);
+      siris.setTransform(beat.sirisPos, rot, 1.0);
+    }
+    if (titan && beat.titanPos) {
+      const opp = beat.sirisPos || siris?.position || [0, 0, 1.8];
+      const yaw = Math.atan2(opp[0] - beat.titanPos[0], opp[2] - beat.titanPos[2]);
+      const rot = Quat.setAxisAngle(Quat.create(), [0, 1, 0], yaw);
+      titan.setTransform(beat.titanPos, rot, 1.0);
+    }
+
+    if (siris && beat.sirisAnim) {
+      const loop = isLoopClip(beat.sirisAnim);
+      siris.desiredIdleClip = loop ? beat.sirisAnim : 'Idle_Combat';
+      playBestClip(siris, [beat.sirisAnim, 'Idle_Combat'], {
+        loop,
+        speed: 1.0,
+        restart: true,
+        crossFade: 0.12,
+      });
+    }
+    if (titan && beat.titanAnim) {
+      const loop = isLoopClip(beat.titanAnim);
+      titan.desiredIdleClip = loop ? beat.titanAnim : 'Idle_Combat';
+      playBestClip(titan, [beat.titanAnim, 'Idle_Combat'], {
+        loop,
+        speed: 1.0,
+        restart: true,
+        crossFade: 0.12,
+      });
+    }
+
+    if (beat.vfx) {
+      const fxAnchor = titan ? [titan.position[0], titan.position[1] + 1.35, titan.position[2]] : [0, 1.35, -1.2];
+      this.renderer?.vfx?.spawnElementalBurst?.(fxAnchor, 'ice', 32);
+    }
+
+    if (beat.eyeFrom) {
+      Vec3.copy(this.renderer.camera.cutsceneEye, beat.eyeFrom);
+    }
+    if (beat.lookAt) {
+      Vec3.copy(this.renderer.camera.cutsceneTarget, beat.lookAt);
+    }
+    if (beat.fov) {
+      this.renderer.camera.cutsceneFov = beat.fov;
+    }
+    if (beat.eyeFrom || beat.lookAt || beat.fov) {
+      this.renderer.camera.setState(CAMERA_STATES.CUTSCENE_SHOT, { snap: true });
+    }
+  }
+
+  _restorePreCutsceneActorTransforms() {
+    const siris = this.sceneActors.siris;
+    const titan = this.sceneActors.titan;
+    if (siris && this._preCutsceneSirisPose) {
+      siris.setTransform(this._preCutsceneSirisPose.pos, this._preCutsceneSirisPose.rot, 1.0);
+    }
+    if (titan && this._preCutsceneTitanPose) {
+      titan.setTransform(this._preCutsceneTitanPose.pos, this._preCutsceneTitanPose.rot, 1.0);
+    }
+    this._preCutsceneSirisPose = null;
+    this._preCutsceneTitanPose = null;
+  }
+
   playCutscene(cutsceneSpec, onComplete, cameraShot = null) {
     this._closeAchievementsModal();
     this.phase = 'CUTSCENE';
     if (this.sceneActors.siris) {
       this.sceneActors.siris.visible = true;
       this._setKnightGearStowedOnBack(this.sceneActors.siris, false);
+      this._preCutsceneSirisPose = {
+        pos: [...this.sceneActors.siris.position],
+        rot: [...this.sceneActors.siris.rotation],
+      };
+    } else {
+      this._preCutsceneSirisPose = null;
     }
+    if (this.sceneActors.titan) {
+      this._preCutsceneTitanPose = {
+        pos: [...this.sceneActors.titan.position],
+        rot: [...this.sceneActors.titan.rotation],
+      };
+    } else {
+      this._preCutsceneTitanPose = null;
+    }
+
     this.postCutsceneCallback = onComplete || null;
+    const genCard = formatGenerationalCard(this.slot.bloodline || 1, this.rng);
     const compiled = compileCutsceneForUI(cutsceneSpec, {
-      yearsLater: 20,
-      bloodline: Math.abs(this.slot.bloodline || 1),
+      yearsLater: genCard.yearsLater,
+      bloodline: this.slot.bloodline || 1,
+      headline: genCard.headline,
     });
     this.activeCutsceneCompiled = compiled;
     this.cutsceneElapsedSec = 0;
+    this._activeCutsceneBeatIndex = -1;
 
-    if (cameraShot) {
+    const firstBeat = compiled?.lines?.[0] || null;
+    if (firstBeat && (firstBeat.eyeFrom || firstBeat.sirisAnim || firstBeat.titanAnim)) {
+      this._applyCutsceneBeat(0, firstBeat);
+    } else if (cameraShot) {
       if (cameraShot.eye) Vec3.copy(this.renderer.camera.cutsceneEye, cameraShot.eye);
       if (cameraShot.target) Vec3.copy(this.renderer.camera.cutsceneTarget, cameraShot.target);
       if (cameraShot.fov) this.renderer.camera.cutsceneFov = cameraShot.fov;
@@ -1397,6 +1546,7 @@ export class InfinityBladeGame {
         autoMusic: !compiled?.musicTrack,
       });
     } else if (this.postCutsceneCallback) {
+      this._restorePreCutsceneActorTransforms();
       const cb = this.postCutsceneCallback;
       this.postCutsceneCallback = null;
       cb();
@@ -2285,12 +2435,26 @@ export class InfinityBladeGame {
           this.renderer.vfx.spawnParrySparks(contactPos, [0, 1, 0], 36);
           this.renderer.triggerContactFlash(contactPos);
           this.renderer.camera.setState(CAMERA_STATES.PARRY_SUCCESS);
+          this.renderer?.camera?.triggerImpactPunch?.({
+            kind: 'PARRY_SUCCESS',
+            slashVector: [evt.swipeX || 0, 0],
+            dirX: evt.swipeX || 0,
+            strength: 0.45,
+            intensity: 0.45,
+          });
         } else if (b.includes('Parry Break')) {
           tone = 'gold';
           this.audio.playSFX('parry_break_chord');
           this.renderer.vfx.spawnParrySparks(contactPos, [0, 1, 0], 45);
           this.renderer.triggerContactFlash(contactPos);
           this.renderer.camera.setState(CAMERA_STATES.PARRY_BREAK);
+          this.renderer?.camera?.triggerImpactPunch?.({
+            kind: 'PARRY_BREAK',
+            slashVector: [evt.swipeX || 0, 0],
+            dirX: evt.swipeX || 0,
+            strength: 0.85,
+            intensity: 0.85,
+          });
         } else if (b.includes('Dodge')) {
           tone = 'cyan';
           this.audio.playSFX('dodge_evade');
@@ -2346,20 +2510,76 @@ export class InfinityBladeGame {
 
       case 'PLAYER_SLASH_HIT': {
         this.renderer?.vfx?.clearTrail?.('player_sword');
-        this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.26);
-        const pan = (DIR_VECTORS[evt.dir]?.x || 0) * 0.65;
+        const finSpec = evt.finisherSpec || null;
+        const isFinisher = Boolean(evt.combo?.isFinisher);
+        const tierRank = finSpec?.tierRank || evt.combo?.tierRank || 1;
+        this.playerLungeHoldSec = Math.max(
+          this.playerLungeHoldSec,
+          finSpec ? finSpec.lungeHoldSec : 0.26
+        );
+        this.playerLungePeakM = finSpec ? finSpec.lungeTargetM : 0.32;
+        if (finSpec && !evt.inSuperFlurry) {
+          this.hitstopTimerSec = Math.max(this.hitstopTimerSec, finSpec.hitstopSec);
+        }
+
+        const slashDirX = DIR_VECTORS[evt.dir]?.x || 0;
+        const pan = slashDirX * 0.65;
         this.audio.playSFX('slash_whoosh', { pan, weaponId: wpnId });
         this.audio.playSFX('hit_flesh_armor', { pan, weaponId: wpnId });
-        playBestClip(
-          siris,
-          evt.combo?.isFinisher ? ['Combo_Finish_Heavy', evt.animClip] : [evt.animClip],
-          { loop: false, speed: 1.25, restart: true }
-        );
-        playBestClip(titan, ['Hit_React', 'Hit_React_Light'], { loop: false, speed: 1.0, restart: true });
-        this.renderer.vfx.spawnBloodAndArmorHit(contactPos, [pan, 0.2, -1], evt.combo?.tierRank || 1);
+
+        const sirisClips = evt.inSuperFlurry
+          ? ['Super_Strike', evt.animClip, 'Combo_Finish_Heavy']
+          : isFinisher
+            ? [finSpec?.finisherClip, 'Combo_Finish_Heavy', evt.animClip].filter(Boolean)
+            : [evt.animClip];
+        const sirisClipSpeed = evt.inSuperFlurry
+          ? 1.30
+          : isFinisher
+            ? (tierRank >= 3 ? 1.02 : tierRank === 2 ? 1.12 : 1.20)
+            : 1.25;
+        playBestClip(siris, sirisClips, { loop: false, speed: sirisClipSpeed, restart: true });
+
+        if (isFinisher && tierRank >= 2) {
+          playBestClip(titan, ['Hit_React_Heavy', 'Hit_React', 'Hit_React_Light'], {
+            loop: false,
+            speed: tierRank >= 3 ? 0.86 : 0.94,
+            restart: true,
+          });
+          if (this.titanLungeSpring) {
+            this.titanLungeSpring.vel -= tierRank >= 3 ? 2.4 : 1.4;
+          }
+        } else {
+          playBestClip(titan, ['Hit_React', 'Hit_React_Light'], { loop: false, speed: 1.0, restart: true });
+        }
+
+        this.renderer.vfx.spawnBloodAndArmorHit(contactPos, [pan, 0.2, -1], tierRank);
+        if (finSpec) {
+          // `gold_01_combat_finisher_flourish.jpg`: radial steel impact burst (`42 / 64 / 88` lances) + contact flare
+          this.renderer.vfx.spawnParrySparks(contactPos, [pan, 0.35, 0.85], finSpec.sparkCount);
+          this.renderer.triggerContactFlash(contactPos);
+          if (tierRank >= 3) {
+            this.renderer.vfx.spawnElementalBurst(contactPos, evt.damage.weaponElement || 'infinity');
+          }
+        }
+
+        const slashVec = DIR_VECTORS[evt.dir] || { x: 0, y: 0 };
         this.renderer.camera.setState(CAMERA_STATES.COMBO_EXECUTION, {
           comboHit: evt.combo?.hitNumber || 1,
-          isFinisher: Boolean(evt.combo?.isFinisher),
+          isFinisher,
+          tierRank,
+          finisherTier: finSpec?.tier || evt.combo?.tier || null,
+          comboTier: finSpec?.tier || evt.combo?.tier || null,
+          slashVector: [slashVec.x || 0, slashVec.y || 0],
+          dirX: slashDirX,
+        });
+        this.renderer?.camera?.triggerImpactPunch?.({
+          kind: isFinisher ? 'FINISHER' : 'SLASH',
+          finisherTier: isFinisher ? (finSpec?.tier || 'HUGE') : null,
+          tierRank,
+          slashVector: [slashVec.x || 0, slashVec.y || 0],
+          dirX: slashDirX,
+          strength: isFinisher ? 0.34 + 0.18 * tierRank : 0.16,
+          intensity: isFinisher ? 0.34 + 0.18 * tierRank : 0.16,
         });
         this.ui?.combatHUD.showDamageNumber(evt.damage.totalHitDmg, {
           element: evt.damage.weaponElement,
@@ -3258,6 +3478,7 @@ export class InfinityBladeGame {
           break;
 
         case 'CUTSCENE_COMPLETE': {
+          this._restorePreCutsceneActorTransforms();
           const cb = this.postCutsceneCallback;
           this.postCutsceneCallback = null;
           if (cb) cb();
@@ -3269,9 +3490,11 @@ export class InfinityBladeGame {
           if (endingId === 'ENDING_A') {
             this.renderer.hologramMode = null;
             this.phase = 'MODAL';
+            const genCard = formatGenerationalCard(this.slot.bloodline || 1, this.rng);
             this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD, {
-              yearsLater: 20,
+              yearsLater: genCard.yearsLater,
               bloodline: this.slot.bloodline,
+              headline: genCard.headline,
               note: 'A new descendant rises against the Throne.',
             });
           } else {
@@ -3294,9 +3517,11 @@ export class InfinityBladeGame {
             this._persist();
           }
           this.phase = 'MODAL';
+          const genCard = formatGenerationalCard(this.slot.bloodline || 1, this.rng);
           this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD, {
-            yearsLater: 20,
+            yearsLater: genCard.yearsLater,
             bloodline: this.slot.bloodline,
+            headline: genCard.headline,
           });
           break;
         }
@@ -3897,15 +4122,22 @@ export class InfinityBladeGame {
       this.cutsceneElapsedSec += dt;
       const lines = this.activeCutsceneCompiled?.lines || [];
       let acc = 0;
-      for (const beat of lines) {
+      for (let i = 0; i < lines.length; i += 1) {
+        const beat = lines[i];
         const dur = Math.max(0.4, beat.durationSec || 2.0);
         if (this.cutsceneElapsedSec <= acc + dur) {
+          if (this._activeCutsceneBeatIndex !== i) {
+            this._applyCutsceneBeat(i, beat);
+          }
           const alpha = Math.max(0, Math.min(1, (this.cutsceneElapsedSec - acc) / dur));
           if (beat.eyeFrom && beat.eyeTo) {
             Vec3.lerp(this.renderer.camera.cutsceneEye, beat.eyeFrom, beat.eyeTo, alpha);
           }
           if (beat.lookAt) {
             Vec3.copy(this.renderer.camera.cutsceneTarget, beat.lookAt);
+          }
+          if (beat.fov) {
+            this.renderer.camera.cutsceneFov = beat.fov;
           }
           break;
         }
@@ -3948,19 +4180,25 @@ export class InfinityBladeGame {
         return camStep;
       }
 
-      // Update Lateral Dodge (±0.46m along `playerRight`) & Forward Strike Lunge (+0.32m) springs!
+      // Update Lateral Dodge (±0.46m along `playerRight`), Finisher Hitstop & Tiered Lunge (+0.32m..+0.52m) springs!
+      if (this.hitstopTimerSec > 0) {
+        this.hitstopTimerSec = Math.max(0, this.hitstopTimerSec - dt);
+      }
       if (this.playerLungeHoldSec > 0) {
         this.playerLungeHoldSec = Math.max(0, this.playerLungeHoldSec - dt);
+        if (this.playerLungeHoldSec === 0) {
+          this.playerLungePeakM = 0.32;
+        }
       }
       const fsmState = this.combatFSM.state;
       const sirisLungeTarget =
         fsmState === DUEL_STATES.SWORD_CLASH_QTE
           ? 0.36
-          : (this.playerLungeHoldSec > 0 ||
-             this.combatFSM.slashBuffer.isSwinging() ||
-             fsmState === DUEL_STATES.SUPER_SEQUENCE)
-            ? 0.32
-            : 0.0;
+          : this.playerLungeHoldSec > 0
+            ? this.playerLungePeakM
+            : (this.combatFSM.slashBuffer.isSwinging() || fsmState === DUEL_STATES.SUPER_SEQUENCE)
+              ? 0.32
+              : 0.0;
       this.playerLungeSpring.target = sirisLungeTarget;
 
       let titanLungeTarget = 0.0;
@@ -4013,9 +4251,10 @@ export class InfinityBladeGame {
         (isActorPlayingOneShot(this.sceneActors.siris) &&
           (sirisAnimName.startsWith('Slash_') ||
             sirisAnimName.startsWith('Parry_') ||
+            sirisAnimName.startsWith('Combo_Finish_') ||
             sirisAnimName === 'Draw_Unsheathe' ||
-            sirisAnimName === 'Combo_Finish_Heavy' ||
             sirisAnimName === 'Stab_Thrust' ||
+            sirisAnimName === 'Super_Strike' ||
             sirisAnimName === 'Super_Activation'));
       if (this.sceneActors.siris && sirisSwingingVisual) {
         const wpnSpec = ITEMS_BY_ID[this.slot.equipped?.weapon || 'wpn_01'];
@@ -4116,7 +4355,7 @@ export class InfinityBladeGame {
     this.combatFSM.stabManager.updateSocketPosition(sx * W, (1.0 - sy) * H);
     if (this.combatFSM.stabManager.activeReticle) {
       this.combatFSM.stabManager.activeReticle.hitboxRadius = Math.max(
-        48,
+        52,
         this.combatFSM.stabManager.activeReticle.hitboxRadius
       );
     }

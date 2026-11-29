@@ -207,14 +207,14 @@ export const VOICE_LINES = Object.freeze({
     'PROLOGUE_ANCESTOR',
     'Dei Rex! Tua tirania finire hodie!',
     '', // Original v1.0 opening challenge is un-subtitled atmospheric Pangean
-    2.6
+    3.0
   ),
   vo_02_prologue_sacrifice_whisper: createVoiceLine(
     'vo_02_prologue_sacrifice_whisper',
     'RAIDRIAR_GOD_KING',
     'Sacra... nondum...',
     '', // Raidriar's cold whisper over the fallen ancestor before "20 Years Later"
-    2.1
+    2.2
   ),
 
   // Scene 2: Iconic Generational Cliffside Vow ("Padre, vego vonzé")
@@ -223,7 +223,7 @@ export const VOICE_LINES = Object.freeze({
     'SIRIS_DESCENDANT',
     'Padre, vego vonzé.',
     'Father, I will avenge you.',
-    2.4
+    2.2
   ),
 
   // Scene 3: Humanoid Castle Titan Pre-Fight Taunts
@@ -232,28 +232,28 @@ export const VOICE_LINES = Object.freeze({
     'TITAN_KNIGHT_TAUNT',
     'Alia viktima pro Domino!',
     'Another lamb for the Master!',
-    2.2
+    2.4
   ),
   vo_05_titan_taunt_stones: createVoiceLine(
     'vo_05_titan_taunt_stones',
     'TITAN_KNIGHT_TAUNT',
     'Tua sanguis lavare haec petra.',
     'Your blood will stain these stones.',
-    2.5
+    2.65
   ),
   vo_06_titan_taunt_mortal: createVoiceLine(
     'vo_06_titan_taunt_mortal',
     'TITAN_KNIGHT_TAUNT',
     'Nulla mortalis transire!',
     'No mortal passes here!',
-    2.0
+    2.35
   ),
   vo_07_titan_taunt_die: createVoiceLine(
     'vo_07_titan_taunt_die',
     'TITAN_KNIGHT_TAUNT',
     'Veni, parvus eques — morire!',
     'Come then, little knight — die!',
-    2.3
+    2.5
   ),
 
   // Scene 4A: Throne Room Confrontation (First God King Kill Run, K == 0)
@@ -262,21 +262,21 @@ export const VOICE_LINES = Object.freeze({
     'RAIDRIAR_GOD_KING',
     'Ita... circulus manet. Sanguis crevit, sed mortalis es.',
     'So, the cycle continues. Your bloodline has grown strong... yet you remain mortal.',
-    4.4
+    4.95
   ),
   vo_09_siris_reign_ends: createVoiceLine(
     'vo_09_siris_reign_ends',
     'SIRIS_DESCENDANT',
     'Hodie tua vita finire, Dei Rex!',
     'Today your reign ends, God King!',
-    2.4
+    2.8
   ),
   vo_10_raidriar_kill_a_god: createVoiceLine(
     'vo_10_raidriar_kill_a_god',
     'RAIDRIAR_GOD_KING',
     'Non est tibi occidere deum. Veni!',
     'It is not for one such as you to kill a god. Come!',
-    3.2
+    3.55
   ),
 
   // Scene 4B: Throne Room Return Confrontation (Raidriar Reborn, K >= 1)
@@ -285,14 +285,14 @@ export const VOICE_LINES = Object.freeze({
     'SIRIS_DESCENDANT',
     'Quomodo?! Te occidi!',
     'How?! I killed you with my own hands!',
-    2.3
+    2.2
   ),
   vo_12_raidriar_death_cannot_hold: createVoiceLine(
     'vo_12_raidriar_death_cannot_hold',
     'RAIDRIAR_GOD_KING',
     'Stulto mortalis. Ego sum Inmortis! Redde mihi Gladiam meam!',
     'Foolish mortal. Death cannot hold me! Now return what belongs to me!',
-    4.3
+    5.5
   ),
 
   // Scene 4C: Player Defeated by Raidriar in Throne Room
@@ -301,7 +301,7 @@ export const VOICE_LINES = Object.freeze({
     'RAIDRIAR_GOD_KING',
     'Idem finis... sicut patres tui. Proxima generatio fortasse...',
     'The same end as your ancestors before you. Perhaps the next generation will prove worthy...',
-    4.6
+    5.55
   ),
 
   // Scene 5: Mid-Fight "Join Me" Disarm Choice (<= 33% God King HP) & Ending A ("Not In Kansas")
@@ -310,28 +310,28 @@ export const VOICE_LINES = Object.freeze({
     'RAIDRIAR_GOD_KING',
     'Mane! Virtutem tuam probasti. Junge me — servi mihi!',
     'Wait! You have proven your worth. Join me — serve at my side!',
-    3.8
+    4.9
   ),
   vo_15_raidriar_ending_a_champion: createVoiceLine(
     'vo_15_raidriar_ending_a_champion',
     'RAIDRIAR_GOD_KING',
     'Olim mortalis fui, sicut tu. Sed sunt hostes extra... multo pejores quam ego. Ad pugnandum eos, mihi opus est campione forti.',
     'I was once a mortal, much like you. But there are things out there... worse than me. To fight them, I need a strong champion by my side.',
-    6.8
+    10.25
   ),
   vo_16_siris_refuse_join: createVoiceLine(
     'vo_16_siris_refuse_join',
     'SIRIS_DESCENDANT',
     'Numquam! Pro patre meo!',
     'Never! I will only see you dead!',
-    2.2
+    2.35
   ),
   vo_17_raidriar_then_die: createVoiceLine(
     'vo_17_raidriar_then_die',
     'RAIDRIAR_GOD_KING',
     'Ergo morire sicut ceteri!',
     'Then die like all the rest!',
-    2.3
+    3.1
   ),
 
   // Scene 6: Slaying the God King & Ending B ("Now Stay Down!")
@@ -340,7 +340,7 @@ export const VOICE_LINES = Object.freeze({
     'RAIDRIAR_GOD_KING',
     'Victori spolia... Nos iterum videbimus...',
     'To the victor go the spoils. We will meet again.',
-    3.6
+    3.85
   ),
 
   // Scene 7: Dungeon Soul Cells (Kuero, Gortoel, and Verbatim Ealoseum Dialogue)
@@ -349,35 +349,35 @@ export const VOICE_LINES = Object.freeze({
     'KUERO_KING',
     'Libertas... per sanguinem!',
     '', // Kuero's rasping Pangean battle hiss (no conversational subtitle)
-    1.9
+    2.75
   ),
   vo_20_gortoel_roar: createVoiceLine(
     'vo_20_gortoel_roar',
     'GORTOEL_GIANT',
     'Groaaargh mor-talis!',
     '', // Gortoel's feral giant roar
-    2.1
+    2.55
   ),
   vo_21_ealoseum_found_a_way: createVoiceLine(
     'vo_21_ealoseum_found_a_way',
     'EALOSEUM_KING',
     'Ille viam invenit, nonne?',
     "He's found a way, hasn't he?",
-    2.5
+    2.45
   ),
   vo_22_siris_who_imprisoned: createVoiceLine(
     'vo_22_siris_who_imprisoned',
     'SIRIS_DESCENDANT',
     'Quis es tu? Cur hic clausus es?',
     'Who are you? Why are you imprisoned here?',
-    2.6
+    2.75
   ),
   vo_23_ealoseum_puppet_truly_die: createVoiceLine(
     'vo_23_ealoseum_puppet_truly_die',
     'EALOSEUM_KING',
     'Gladia quam tenes — scisne quid significet? Quid possit? Non... video te tantum pupam esse. Veni igitur — tempus est uni nostrum vere morire.',
     "The blade you hold - do you know what it means? What it's capable of? No - I see you are merely a puppet. Come then — it is time for one of us to truly die.",
-    7.4
+    11.6
   ),
 
   // Scene 8: The Rebirth Chamber - Zero Mech & Verbatim Archarin Twist Monologue
@@ -386,70 +386,70 @@ export const VOICE_LINES = Object.freeze({
     'ZERO_MECH_SYNTH',
     'Systema Zero activum. Exterminare.',
     '', // Synthesized robotic servo activation tone
-    2.2
+    3.45
   ),
   vo_25_archarin_bloodline_strong: createVoiceLine(
     'vo_25_archarin_bloodline_strong',
     'ARCHARIN_BLOOD_SLAVE',
     'Heh — sanguis vere fortis crevit. Admirabilis es.',
     'Heh - the bloodline has indeed grown strong. You are most impressive.',
-    3.8
+    4.2
   ),
   vo_26_siris_wha_who: createVoiceLine(
     'vo_26_siris_wha_who',
     'SIRIS_DESCENDANT',
     'Quid... Quis es tu?',
     'Wha... Who are you?',
-    1.8
+    2.1
   ),
   vo_27_archarin_our_kin_served: createVoiceLine(
     'vo_27_archarin_our_kin_served',
     'ARCHARIN_BLOOD_SLAVE',
     'Nostra stirps Domino bene servivit. Gladiam temperavimus, et potestatem ejus probavimus occidendo Inmortes hic clausos.',
     'Our kin have served the God King well. We have tempered the Blade, and proven its power by killing the Deathless imprisoned here.',
-    6.4
+    9.65
   ),
   vo_28_siris_who_are_you_shout: createVoiceLine(
     'vo_28_siris_who_are_you_shout',
     'SIRIS_DESCENDANT',
     'QUIS ES TU!',
     'WHO ARE YOU!',
-    1.5
+    1.8
   ),
   vo_29_archarin_chose_to_serve: createVoiceLine(
     'vo_29_archarin_chose_to_serve',
     'ARCHARIN_BLOOD_SLAVE',
     'Electus fui. Optio data est. Elegi servire — gustare inmortalitatem, aperire potestatem gladiae et reddere Domino nostro.',
     'I was... chosen. Offered a choice. I chose to serve - to taste immortality, to unlock the power of the sword and return it to our Master.',
-    6.9
+    10.05
   ),
   vo_30_siris_god_king_dead: createVoiceLine(
     'vo_30_siris_god_king_dead',
     'SIRIS_DESCENDANT',
     'Dei Rex mortuus est — occisus hac ipsa gladia!',
     'The God King is dead - killed by this very blade!',
-    2.9
+    3.85
   ),
   vo_31_archarin_blind_fool: createVoiceLine(
     'vo_31_archarin_blind_fool',
     'ARCHARIN_BLOOD_SLAVE',
     'Hmph. Stultus es, caecus veritati mundi circum te.',
     'Hmph. You are a fool, blind to the truth of the world around you.',
-    3.9
+    4.3
   ),
   vo_32_archarin_master_avenge: createVoiceLine(
     'vo_32_archarin_master_avenge',
     'ARCHARIN_BLOOD_SLAVE',
     'Dominus meus... me vindicabit... Ille jam renatus est...',
     'My Master... will avenge me... He lives even now...',
-    3.6
+    4.75
   ),
   vo_33_siris_ill_be_waiting: createVoiceLine(
     'vo_33_siris_ill_be_waiting',
     'SIRIS_DESCENDANT',
     'Dic illi... ego exspectabo.',
     "Tell him I'll be waiting.",
-    2.3
+    2.6
   )
 });
 
@@ -461,7 +461,47 @@ export const TITAN_TAUNT_VOICE_IDS = Object.freeze([
 ]);
 
 /**
- * Complete Real-Time In-Armor Cutscene Manifest (Scenes 1-8 + Variants)
+ * Verified canonical clip names present in `public/assets/models/characters/forge_shared_clips.glb`
+ * used for real-time 3D cutscene acting, weapon draws, throne staging, and boss reveals.
+ */
+export const VALID_CUTSCENE_SHARED_CLIPS = Object.freeze([
+  'Walk_Exploration',
+  'Idle_Combat',
+  'Idle_Exploration',
+  'idle_marshal_stand',
+  'idle_relaxed',
+  'Draw_Unsheathe',
+  'Sheathe_Stow',
+  'Equip_Weapon_Flourish',
+  'Equip_Shield_Brace',
+  'Equip_Helm_Check',
+  'Intro_Taunt',
+  'talk_emphatic',
+  'talk_explain',
+  'talk_nod_listen',
+  'skill_sovereign_wrath',
+  'Magic_Cast_Rune',
+  'GodKing_Infinity_Flurry',
+  'Stepback_Retreat',
+  'Dodge_Left',
+  'Block_Idle',
+  'Shield_Break_Stagger',
+  'Dizzy_Stun_Open',
+  'Stab_Thrust',
+  'Combo_Finish_Heavy',
+  'Attack_Shield_Bash',
+  'Hit_React',
+  'Death_Collapse',
+  'Dual_Cross_Scissor',
+  'Giant_Foot_Stomp',
+  'Giant_Bear_Grab',
+  'Mech_Turret_Spin'
+]);
+
+/**
+ * Complete Real-Time In-Armor Cutscene Manifest (18 Directed Scenes across Nodes 00..18)
+ * Every playable beat specifies shot/reverse-shot 3D camera rails (`eyeFrom`, `eyeTo`, `lookAt`, `fov`)
+ * and verified `forge_shared_clips.glb` animations (`sirisAnim`, `titanAnim`).
  * Note: usesPlayerEquippedGear = true on all post-prologue scenes so cutscenes
  * always render Siris's exact active Sword, Shield, Helmet, and Armor in real time!
  */
@@ -474,9 +514,47 @@ export const CUTSCENES = Object.freeze({
     usesPlayerEquippedGear: false, // Uses Prologue Ancestor preset gear
     skippable: true,
     beats: [
-      { kind: 'camera_crane', durationSec: 2.8, from: [0, 6.5, 13.0], to: [0, 1.8, 3.2], lookAt: [0, 2.2, -8.5] },
-      { kind: 'dialogue', voiceLineId: 'vo_01_prologue_challenge', anim: 'Ancestor_PointSwordChallenge' },
-      { kind: 'gesture', actor: 'titan_07', anim: 'Raidriar_TwoFingerBeckon', durationSec: 1.4 }
+      {
+        kind: 'camera_crane',
+        durationSec: 2.8,
+        from: [0.0, 5.4, 11.2],
+        to: [-1.15, 1.20, 3.35],
+        eyeFrom: [0.0, 5.4, 11.2],
+        eyeTo: [-1.15, 1.20, 3.35],
+        lookAt: [0.0, 1.85, -3.20],
+        fov: 42,
+        sirisPos: [-0.45, 0.0, 1.80],
+        titanPos: [0.0, 0.95, -4.85],
+        sirisAnim: 'Walk_Exploration',
+        titanAnim: 'skill_sovereign_wrath'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_01_prologue_challenge',
+        anim: 'Ancestor_PointSwordChallenge',
+        eyeFrom: [0.82, 1.54, 0.25],
+        eyeTo: [0.62, 1.48, 0.72],
+        lookAt: [-0.25, 1.46, 1.80],
+        fov: 36,
+        sirisPos: [-0.25, 0.0, 1.80],
+        titanPos: [0.0, 0.95, -4.85],
+        sirisAnim: 'Draw_Unsheathe',
+        titanAnim: 'idle_marshal_stand'
+      },
+      {
+        kind: 'gesture',
+        actor: 'titan_07',
+        anim: 'Raidriar_TwoFingerBeckon',
+        durationSec: 1.4,
+        eyeFrom: [-0.52, 1.18, 0.55],
+        eyeTo: [-0.30, 1.26, -0.25],
+        lookAt: [0.0, 1.56, -2.20],
+        fov: 35,
+        sirisPos: [0.0, 0.0, 1.80],
+        titanPos: [0.0, 0.0, -2.20],
+        sirisAnim: 'Idle_Combat',
+        titanAnim: 'Intro_Taunt'
+      }
     ]
   },
 
@@ -488,9 +566,40 @@ export const CUTSCENES = Object.freeze({
     usesPlayerEquippedGear: false,
     skippable: true,
     beats: [
-      { kind: 'action', anim: 'Ancestor_ChargeThrone_DisarmedByRaidriar', durationSec: 2.4 },
-      { kind: 'action', anim: 'Raidriar_ImpaleWithInfinityBlade', vfx: 'ib_rings_flare_cyan', durationSec: 2.2 },
-      { kind: 'dialogue', voiceLineId: 'vo_02_prologue_sacrifice_whisper', anim: 'Raidriar_WhisperAndRelease' },
+      {
+        kind: 'action',
+        anim: 'Ancestor_ChargeThrone_DisarmedByRaidriar',
+        durationSec: 2.4,
+        eyeFrom: [-1.45, 1.28, 1.85],
+        eyeTo: [-1.05, 1.14, 1.18],
+        lookAt: [0.0, 1.25, -0.20],
+        fov: 40,
+        sirisAnim: 'Shield_Break_Stagger',
+        titanAnim: 'Attack_Shield_Bash'
+      },
+      {
+        kind: 'action',
+        anim: 'Raidriar_ImpaleWithInfinityBlade',
+        vfx: 'ib_rings_flare_cyan',
+        durationSec: 2.2,
+        eyeFrom: [1.18, 1.16, 0.65],
+        eyeTo: [0.82, 1.24, 0.35],
+        lookAt: [0.0, 1.22, -0.15],
+        fov: 36,
+        sirisAnim: 'Dizzy_Stun_Open',
+        titanAnim: 'Stab_Thrust'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_02_prologue_sacrifice_whisper',
+        anim: 'Raidriar_WhisperAndRelease',
+        eyeFrom: [0.64, 1.34, 0.88],
+        eyeTo: [0.44, 1.38, 0.52],
+        lookAt: [0.0, 1.32, -0.45],
+        fov: 33,
+        sirisAnim: 'Death_Collapse',
+        titanAnim: 'talk_explain'
+      },
       { kind: 'fade_black', durationSec: 1.0 }
     ]
   },
@@ -503,9 +612,40 @@ export const CUTSCENES = Object.freeze({
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
-      { kind: 'camera_orbit', durationSec: 2.2, from: [-2.4, 1.4, 15.8], to: [-0.8, 1.65, 14.2], lookAt: [0, 1.6, 13.0] },
-      { kind: 'action', anim: 'Siris_DonEquippedHelmetAndDrawSword', durationSec: 1.8 },
-      { kind: 'dialogue', voiceLineId: 'vo_03_cliff_avenge_vow', anim: 'Siris_RaiseSwordToCitadel' }
+      {
+        kind: 'camera_orbit',
+        durationSec: 2.2,
+        from: [-2.4, 1.4, 15.8],
+        to: [-0.8, 1.65, 14.2],
+        eyeFrom: [-2.4, 1.4, 15.8],
+        eyeTo: [-0.8, 1.65, 14.2],
+        lookAt: [0.0, 1.6, 13.0],
+        fov: 42,
+        sirisAnim: 'Idle_Exploration',
+        titanAnim: null
+      },
+      {
+        kind: 'action',
+        anim: 'Siris_DonEquippedHelmetAndDrawSword',
+        durationSec: 1.8,
+        eyeFrom: [0.78, 1.52, 3.35],
+        eyeTo: [0.58, 1.48, 2.95],
+        lookAt: [0.0, 1.48, 1.80],
+        fov: 36,
+        sirisAnim: 'Equip_Helm_Check',
+        titanAnim: null
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_03_cliff_avenge_vow',
+        anim: 'Siris_RaiseSwordToCitadel',
+        eyeFrom: [-0.95, 1.12, 3.65],
+        eyeTo: [-0.68, 1.18, 3.15],
+        lookAt: [0.0, 1.85, -4.50],
+        fov: 43,
+        sirisAnim: 'skill_sovereign_wrath',
+        titanAnim: null
+      }
     ]
   },
 
@@ -517,7 +657,17 @@ export const CUTSCENES = Object.freeze({
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
-      { kind: 'action', anim: 'Siris_DropToKnees_TitanExecutionSilhouette', durationSec: 2.6 },
+      {
+        kind: 'action',
+        anim: 'Siris_DropToKnees_TitanExecutionSilhouette',
+        durationSec: 2.6,
+        eyeFrom: [1.38, 0.96, 2.45],
+        eyeTo: [1.85, 1.16, 1.42],
+        lookAt: [0.0, 0.88, 1.15],
+        fov: 38,
+        sirisAnim: 'Death_Collapse',
+        titanAnim: 'Combo_Finish_Heavy'
+      },
       { kind: 'fade_black', durationSec: 0.9 }
     ]
   },
@@ -530,9 +680,47 @@ export const CUTSCENES = Object.freeze({
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
-      { kind: 'dialogue', voiceLineId: 'vo_08_raidriar_cycle', anim: 'Raidriar_RiseFromThrone' },
-      { kind: 'dialogue', voiceLineId: 'vo_09_siris_reign_ends', anim: 'Siris_GuardReady' },
-      { kind: 'dialogue', voiceLineId: 'vo_10_raidriar_kill_a_god', anim: 'Raidriar_DescendStepsReadyBlade' }
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_08_raidriar_cycle',
+        anim: 'Raidriar_RiseFromThrone',
+        // Exact `gold_04_cutscene_throne_and_ui.jpg` low-angle composition:
+        // foreground-left Siris silhouette looking up at Raidriar raising The Infinity Blade under the Throne Arch!
+        eyeFrom: [-1.18, 1.16, 3.35],
+        eyeTo: [-0.88, 1.24, 2.75],
+        lookAt: [0.0, 1.82, -2.85],
+        fov: 42,
+        sirisPos: [-0.45, 0.0, 1.80],
+        titanPos: [0.0, 0.95, -4.85],
+        sirisAnim: 'idle_marshal_stand',
+        titanAnim: 'skill_sovereign_wrath'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_09_siris_reign_ends',
+        anim: 'Siris_GuardReady',
+        eyeFrom: [0.78, 1.52, -0.35],
+        eyeTo: [0.60, 1.48, 0.22],
+        lookAt: [-0.15, 1.45, 1.80],
+        fov: 36,
+        sirisPos: [-0.15, 0.0, 1.80],
+        titanPos: [0.0, 0.45, -3.20],
+        sirisAnim: 'Draw_Unsheathe',
+        titanAnim: 'idle_marshal_stand'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_10_raidriar_kill_a_god',
+        anim: 'Raidriar_DescendStepsReadyBlade',
+        eyeFrom: [-0.56, 1.16, 0.48],
+        eyeTo: [-0.32, 1.24, -0.32],
+        lookAt: [0.0, 1.56, -2.20],
+        fov: 35,
+        sirisPos: [0.0, 0.0, 1.80],
+        titanPos: [0.0, 0.0, -2.20],
+        sirisAnim: 'Idle_Combat',
+        titanAnim: 'Equip_Weapon_Flourish'
+      }
     ]
   },
 
@@ -544,8 +732,28 @@ export const CUTSCENES = Object.freeze({
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
-      { kind: 'dialogue', voiceLineId: 'vo_11_siris_how_killed_you', anim: 'Siris_RecoilShocked' },
-      { kind: 'dialogue', voiceLineId: 'vo_12_raidriar_death_cannot_hold', anim: 'Raidriar_ColdLaughReadyBlade' }
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_11_siris_how_killed_you',
+        anim: 'Siris_RecoilShocked',
+        eyeFrom: [0.68, 1.54, 0.32],
+        eyeTo: [0.44, 1.49, 0.85],
+        lookAt: [0.0, 1.46, 1.80],
+        fov: 35,
+        sirisAnim: 'Stepback_Retreat',
+        titanAnim: 'idle_marshal_stand'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_12_raidriar_death_cannot_hold',
+        anim: 'Raidriar_ColdLaughReadyBlade',
+        eyeFrom: [-0.68, 1.12, 0.28],
+        eyeTo: [-0.36, 1.22, -0.44],
+        lookAt: [0.0, 1.58, -2.20],
+        fov: 36,
+        sirisAnim: 'Idle_Combat',
+        titanAnim: 'skill_sovereign_wrath'
+      }
     ]
   },
 
@@ -557,8 +765,28 @@ export const CUTSCENES = Object.freeze({
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
-      { kind: 'action', anim: 'Raidriar_ImpaleSirisWithInfinityBlade', durationSec: 2.3 },
-      { kind: 'dialogue', voiceLineId: 'vo_13_raidriar_ancestors_end', anim: 'Raidriar_StandOverFallenSiris' },
+      {
+        kind: 'action',
+        anim: 'Raidriar_ImpaleSirisWithInfinityBlade',
+        durationSec: 2.3,
+        eyeFrom: [1.62, 1.26, 0.25],
+        eyeTo: [1.14, 1.18, 0.55],
+        lookAt: [0.0, 1.15, 0.35],
+        fov: 38,
+        sirisAnim: 'Shield_Break_Stagger',
+        titanAnim: 'Stab_Thrust'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_13_raidriar_ancestors_end',
+        anim: 'Raidriar_StandOverFallenSiris',
+        eyeFrom: [-0.58, 0.98, 1.15],
+        eyeTo: [-0.38, 1.06, 0.82],
+        lookAt: [0.0, 1.35, -1.40],
+        fov: 34,
+        sirisAnim: 'Death_Collapse',
+        titanAnim: 'talk_explain'
+      },
       { kind: 'fade_black', durationSec: 1.0 }
     ]
   },
@@ -571,8 +799,28 @@ export const CUTSCENES = Object.freeze({
     usesPlayerEquippedGear: true,
     skippable: false, // Contains mandatory diegetic 3D tap choice!
     beats: [
-      { kind: 'action', anim: 'Raidriar_ClashDisarmKnockSwordAcrossFloor', durationSec: 2.0 },
-      { kind: 'dialogue', voiceLineId: 'vo_14_raidriar_join_me_offer', anim: 'Raidriar_ExtendLeftHand' },
+      {
+        kind: 'action',
+        anim: 'Raidriar_ClashDisarmKnockSwordAcrossFloor',
+        durationSec: 2.0,
+        eyeFrom: [1.45, 1.34, 0.62],
+        eyeTo: [1.08, 1.26, 1.12],
+        lookAt: [0.0, 1.22, 0.0],
+        fov: 40,
+        sirisAnim: 'Shield_Break_Stagger',
+        titanAnim: 'Attack_Shield_Bash'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_14_raidriar_join_me_offer',
+        anim: 'Raidriar_ExtendLeftHand',
+        eyeFrom: [-0.88, 1.42, 2.58],
+        eyeTo: [-0.66, 1.36, 2.15],
+        lookAt: [0.0, 1.25, -1.65],
+        fov: 41,
+        sirisAnim: 'Dizzy_Stun_Open',
+        titanAnim: 'talk_explain'
+      },
       {
         kind: 'diegetic_3d_choice',
         choices: [
@@ -592,8 +840,28 @@ export const CUTSCENES = Object.freeze({
     skippable: true,
     unlocksAchievementId: 'ach_not_in_kansas',
     beats: [
-      { kind: 'action', anim: 'Siris_WalkToThroneAndKneel', durationSec: 2.8 },
-      { kind: 'dialogue', voiceLineId: 'vo_15_raidriar_ending_a_champion', anim: 'Raidriar_ShoulderClaspAndHologram' },
+      {
+        kind: 'action',
+        anim: 'Siris_WalkToThroneAndKneel',
+        durationSec: 2.8,
+        eyeFrom: [0.96, 1.32, 2.25],
+        eyeTo: [0.66, 1.16, 1.58],
+        lookAt: [0.0, 1.28, -0.40],
+        fov: 39,
+        sirisAnim: 'Sheathe_Stow',
+        titanAnim: 'idle_marshal_stand'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_15_raidriar_ending_a_champion',
+        anim: 'Raidriar_ShoulderClaspAndHologram',
+        eyeFrom: [0.0, 1.46, 2.75],
+        eyeTo: [0.0, 2.65, 5.65],
+        lookAt: [0.0, 1.48, -1.50],
+        fov: 44,
+        sirisAnim: 'talk_nod_listen',
+        titanAnim: 'talk_explain'
+      },
       { kind: 'roll_credits', endingCode: 'ENDING_A' }
     ]
   },
@@ -606,9 +874,39 @@ export const CUTSCENES = Object.freeze({
     usesPlayerEquippedGear: true,
     skippable: false,
     beats: [
-      { kind: 'action', anim: 'Siris_DiveRollAndSnatchSword', durationSec: 1.3 },
-      { kind: 'dialogue', voiceLineId: 'vo_16_siris_refuse_join', anim: 'Siris_SnapShieldGuard' },
-      { kind: 'dialogue', voiceLineId: 'vo_17_raidriar_then_die', anim: 'Raidriar_FuryEnrageRoar' }
+      {
+        kind: 'action',
+        anim: 'Siris_DiveRollAndSnatchSword',
+        durationSec: 1.3,
+        eyeFrom: [-1.12, 0.86, 2.25],
+        eyeTo: [-0.52, 1.28, 1.25],
+        lookAt: [0.25, 0.95, 0.85],
+        fov: 40,
+        sirisAnim: 'Dodge_Left',
+        titanAnim: 'idle_marshal_stand'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_16_siris_refuse_join',
+        anim: 'Siris_SnapShieldGuard',
+        eyeFrom: [0.68, 1.48, 0.25],
+        eyeTo: [0.46, 1.44, 0.72],
+        lookAt: [0.0, 1.44, 1.80],
+        fov: 36,
+        sirisAnim: 'Equip_Weapon_Flourish',
+        titanAnim: 'Idle_Combat'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_17_raidriar_then_die',
+        anim: 'Raidriar_FuryEnrageRoar',
+        eyeFrom: [-0.42, 1.20, -0.18],
+        eyeTo: [-0.22, 1.28, -0.72],
+        lookAt: [0.0, 1.58, -2.20],
+        fov: 34,
+        sirisAnim: 'Idle_Combat',
+        titanAnim: 'GodKing_Infinity_Flurry'
+      }
     ]
   },
 
@@ -622,9 +920,40 @@ export const CUTSCENES = Object.freeze({
     unlocksAchievementId: 'ach_now_stay_down',
     hologramType: 'GLOBAL_CITADEL_BEACONS', // Distinct from Ending C's Earth + Shattered Moon!
     beats: [
-      { kind: 'action', anim: 'Siris_WrestInfinityBladeAndImpaleRaidriar', vfx: 'ib_qip_destabilize_burst', durationSec: 2.9 },
-      { kind: 'dialogue', voiceLineId: 'vo_18_raidriar_victor_spoils', anim: 'Raidriar_CollapseOnDais' },
-      { kind: 'action', anim: 'Siris_TouchThroneConsole_ProjectGlobalCitadelBeacons', durationSec: 4.5 },
+      {
+        kind: 'action',
+        anim: 'Siris_WrestInfinityBladeAndImpaleRaidriar',
+        vfx: 'ib_qip_destabilize_burst',
+        durationSec: 2.9,
+        eyeFrom: [1.35, 1.28, -0.35],
+        eyeTo: [0.78, 1.34, -0.95],
+        lookAt: [0.0, 1.26, -1.65],
+        fov: 38,
+        sirisAnim: 'Stab_Thrust',
+        titanAnim: 'Hit_React'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_18_raidriar_victor_spoils',
+        anim: 'Raidriar_CollapseOnDais',
+        eyeFrom: [-0.48, 1.22, -0.85],
+        eyeTo: [-0.28, 1.16, -1.28],
+        lookAt: [0.0, 1.08, -2.20],
+        fov: 34,
+        sirisAnim: 'idle_marshal_stand',
+        titanAnim: 'Death_Collapse'
+      },
+      {
+        kind: 'action',
+        anim: 'Siris_TouchThroneConsole_ProjectGlobalCitadelBeacons',
+        durationSec: 4.5,
+        eyeFrom: [0.0, 1.78, 1.65],
+        eyeTo: [0.0, 3.05, 4.45],
+        lookAt: [0.0, 1.85, -2.40],
+        fov: 46,
+        sirisAnim: 'skill_sovereign_wrath',
+        titanAnim: 'Death_Collapse'
+      },
       { kind: 'roll_credits', endingCode: 'ENDING_B' }
     ]
   },
@@ -638,8 +967,95 @@ export const CUTSCENES = Object.freeze({
     skippable: true,
     unlocksAchievementId: 'ach_prison_break',
     beats: [
-      { kind: 'action', anim: 'Siris_PlungeInfinityBladeIntoObelisk', vfx: 'obelisk_cyan_floor_veins', durationSec: 2.8 },
-      { kind: 'action', anim: 'SoulCellDoors_UnsealAllThree', durationSec: 2.2 }
+      {
+        kind: 'action',
+        anim: 'Siris_PlungeInfinityBladeIntoObelisk',
+        vfx: 'obelisk_cyan_floor_veins',
+        durationSec: 2.8,
+        eyeFrom: [1.25, 1.16, 2.25],
+        eyeTo: [0.85, 1.32, 1.45],
+        lookAt: [0.0, 1.25, -1.50],
+        fov: 40,
+        sirisAnim: 'Stab_Thrust',
+        titanAnim: null
+      },
+      {
+        kind: 'action',
+        anim: 'SoulCellDoors_UnsealAllThree',
+        durationSec: 2.2,
+        eyeFrom: [0.0, 1.85, 2.85],
+        eyeTo: [0.0, 2.55, 4.65],
+        lookAt: [0.0, 1.45, -3.50],
+        fov: 46,
+        sirisAnim: 'Magic_Cast_Rune',
+        titanAnim: null
+      }
+    ]
+  },
+
+  SCENE_07B_KUERO_INTRO: {
+    id: 'SCENE_07B_KUERO_INTRO',
+    nodeId: 'NODE_15',
+    titleCard: null,
+    musicTrack: 'track_08',
+    usesPlayerEquippedGear: true,
+    skippable: true,
+    beats: [
+      {
+        kind: 'action',
+        anim: 'Kuero_QipSealShatter',
+        durationSec: 1.4,
+        eyeFrom: [-1.15, 1.32, 2.65],
+        eyeTo: [-0.65, 1.40, 1.45],
+        lookAt: [0.0, 1.55, -2.20],
+        fov: 40,
+        sirisAnim: 'Draw_Unsheathe',
+        titanAnim: 'idle_marshal_stand'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_19_kuero_warcry',
+        anim: 'Kuero_TwinBladeHiss',
+        eyeFrom: [0.55, 1.42, 0.25],
+        eyeTo: [0.32, 1.48, -0.55],
+        lookAt: [0.0, 1.58, -2.20],
+        fov: 35,
+        sirisAnim: 'Idle_Combat',
+        titanAnim: 'Intro_Taunt'
+      }
+    ]
+  },
+
+  SCENE_07C_GORTOEL_INTRO: {
+    id: 'SCENE_07C_GORTOEL_INTRO',
+    nodeId: 'NODE_16',
+    titleCard: null,
+    musicTrack: 'track_08',
+    usesPlayerEquippedGear: true,
+    skippable: true,
+    beats: [
+      {
+        kind: 'action',
+        anim: 'Gortoel_SnapContainmentChains',
+        durationSec: 1.5,
+        eyeFrom: [1.05, 0.78, 2.55],
+        eyeTo: [0.75, 0.92, 1.55],
+        lookAt: [0.0, 2.15, -2.20],
+        fov: 45,
+        sirisAnim: 'Block_Idle',
+        titanAnim: 'Giant_Foot_Stomp'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_20_gortoel_roar',
+        anim: 'Gortoel_FeralColossusRoar',
+        eyeFrom: [-0.72, 0.88, 1.15],
+        eyeTo: [-0.48, 1.02, 0.45],
+        lookAt: [0.0, 2.45, -2.20],
+        fov: 44,
+        sirisAnim: 'Equip_Shield_Brace',
+        titanAnim: 'Giant_Bear_Grab'
+      }
     ]
   },
 
@@ -651,9 +1067,72 @@ export const CUTSCENES = Object.freeze({
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
-      { kind: 'dialogue', voiceLineId: 'vo_21_ealoseum_found_a_way', anim: 'Ealoseum_InspectInfinityBlade' },
-      { kind: 'dialogue', voiceLineId: 'vo_22_siris_who_imprisoned', anim: 'Siris_GuardReady' },
-      { kind: 'dialogue', voiceLineId: 'vo_23_ealoseum_puppet_truly_die', anim: 'Ealoseum_DrawEnslaverAndVulcanis' }
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_21_ealoseum_found_a_way',
+        anim: 'Ealoseum_InspectInfinityBlade',
+        eyeFrom: [-1.05, 1.24, 2.65],
+        eyeTo: [-0.72, 1.32, 1.85],
+        lookAt: [0.0, 1.62, -2.20],
+        fov: 41,
+        sirisAnim: 'idle_marshal_stand',
+        titanAnim: 'talk_explain'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_22_siris_who_imprisoned',
+        anim: 'Siris_GuardReady',
+        eyeFrom: [0.74, 1.50, -0.25],
+        eyeTo: [0.54, 1.46, 0.35],
+        lookAt: [0.0, 1.46, 1.80],
+        fov: 36,
+        sirisAnim: 'talk_emphatic',
+        titanAnim: 'idle_marshal_stand'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_23_ealoseum_puppet_truly_die',
+        anim: 'Ealoseum_DrawEnslaverAndVulcanis',
+        eyeFrom: [-0.54, 1.18, 0.42],
+        eyeTo: [-0.28, 1.28, -0.45],
+        lookAt: [0.0, 1.60, -2.20],
+        fov: 35,
+        sirisAnim: 'Draw_Unsheathe',
+        titanAnim: 'skill_sovereign_wrath'
+      }
+    ]
+  },
+
+  SCENE_08A_ZEROMECH_INTRO: {
+    id: 'SCENE_08A_ZEROMECH_INTRO',
+    nodeId: 'NODE_18',
+    titleCard: null,
+    musicTrack: 'track_08',
+    usesPlayerEquippedGear: true,
+    skippable: true,
+    beats: [
+      {
+        kind: 'action',
+        anim: 'ZeroMech_HydraulicChassisBoot',
+        durationSec: 1.5,
+        eyeFrom: [-1.45, 0.95, 2.85],
+        eyeTo: [-0.82, 1.28, 1.45],
+        lookAt: [0.0, 2.15, -2.20],
+        fov: 44,
+        sirisAnim: 'Draw_Unsheathe',
+        titanAnim: 'Mech_Turret_Spin'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_24_zeromech_engage',
+        anim: 'ZeroMech_TargetLockWeaponsHot',
+        eyeFrom: [0.68, 1.18, 0.85],
+        eyeTo: [0.42, 1.32, 0.15],
+        lookAt: [0.0, 2.25, -2.20],
+        fov: 39,
+        sirisAnim: 'Idle_Combat',
+        titanAnim: 'Intro_Taunt'
+      }
     ]
   },
 
@@ -665,14 +1144,95 @@ export const CUTSCENES = Object.freeze({
     usesPlayerEquippedGear: true,
     skippable: true,
     beats: [
-      { kind: 'action', anim: 'ZeroMech_CollapseCockpitOpen_ArcharinSlowClap', durationSec: 2.8 },
-      { kind: 'dialogue', voiceLineId: 'vo_25_archarin_bloodline_strong', anim: 'Archarin_StepFromWreckage' },
-      { kind: 'dialogue', voiceLineId: 'vo_26_siris_wha_who', anim: 'Siris_StepBackShocked' },
-      { kind: 'dialogue', voiceLineId: 'vo_27_archarin_our_kin_served', anim: 'Archarin_GestureToClonePods' },
-      { kind: 'dialogue', voiceLineId: 'vo_28_siris_who_are_you_shout', anim: 'Siris_GripBladeFurious' },
-      { kind: 'dialogue', voiceLineId: 'vo_29_archarin_chose_to_serve', anim: 'Archarin_DrawClaymournAndTempest' },
-      { kind: 'dialogue', voiceLineId: 'vo_30_siris_god_king_dead', anim: 'Siris_PointInfinityBlade' },
-      { kind: 'dialogue', voiceLineId: 'vo_31_archarin_blind_fool', anim: 'Archarin_ReadyDarkGuard' }
+      {
+        kind: 'action',
+        anim: 'ZeroMech_CollapseCockpitOpen_ArcharinSlowClap',
+        durationSec: 2.8,
+        eyeFrom: [-1.35, 1.22, 2.45],
+        eyeTo: [-0.85, 1.34, 1.55],
+        lookAt: [0.0, 1.52, -2.20],
+        fov: 41,
+        sirisAnim: 'idle_marshal_stand',
+        titanAnim: 'idle_relaxed'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_25_archarin_bloodline_strong',
+        anim: 'Archarin_StepFromWreckage',
+        eyeFrom: [-0.58, 1.38, 0.35],
+        eyeTo: [-0.36, 1.44, -0.35],
+        lookAt: [0.0, 1.52, -2.20],
+        fov: 35,
+        sirisAnim: 'idle_marshal_stand',
+        titanAnim: 'talk_explain'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_26_siris_wha_who',
+        anim: 'Siris_StepBackShocked',
+        eyeFrom: [0.68, 1.52, 0.28],
+        eyeTo: [0.46, 1.48, 0.78],
+        lookAt: [0.0, 1.46, 1.80],
+        fov: 35,
+        sirisAnim: 'Stepback_Retreat',
+        titanAnim: 'idle_marshal_stand'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_27_archarin_our_kin_served',
+        anim: 'Archarin_GestureToClonePods',
+        // Wide lateral tracking shot sweeping across the glowing Deathless cloning pods!
+        eyeFrom: [-2.15, 1.88, 1.65],
+        eyeTo: [2.15, 1.88, 1.65],
+        lookAt: [0.0, 1.55, -2.20],
+        fov: 45,
+        sirisAnim: 'talk_nod_listen',
+        titanAnim: 'talk_explain'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_28_siris_who_are_you_shout',
+        anim: 'Siris_GripBladeFurious',
+        eyeFrom: [0.48, 1.52, 0.65],
+        eyeTo: [0.28, 1.48, 1.05],
+        lookAt: [0.0, 1.48, 1.80],
+        fov: 33,
+        sirisAnim: 'talk_emphatic',
+        titanAnim: 'idle_marshal_stand'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_29_archarin_chose_to_serve',
+        anim: 'Archarin_DrawClaymournAndTempest',
+        eyeFrom: [-0.62, 1.24, 0.45],
+        eyeTo: [-0.34, 1.32, -0.35],
+        lookAt: [0.0, 1.52, -2.20],
+        fov: 36,
+        sirisAnim: 'Idle_Combat',
+        titanAnim: 'Dual_Cross_Scissor'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_30_siris_god_king_dead',
+        anim: 'Siris_PointInfinityBlade',
+        eyeFrom: [0.66, 1.48, 0.15],
+        eyeTo: [0.42, 1.46, 0.68],
+        lookAt: [0.0, 1.46, 1.80],
+        fov: 35,
+        sirisAnim: 'Equip_Weapon_Flourish',
+        titanAnim: 'Idle_Combat'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_31_archarin_blind_fool',
+        anim: 'Archarin_ReadyDarkGuard',
+        eyeFrom: [-0.46, 1.22, -0.15],
+        eyeTo: [-0.24, 1.28, -0.68],
+        lookAt: [0.0, 1.52, -2.20],
+        fov: 34,
+        sirisAnim: 'Idle_Combat',
+        titanAnim: 'Intro_Taunt'
+      }
     ]
   },
 
@@ -686,20 +1246,72 @@ export const CUTSCENES = Object.freeze({
     unlocksAchievementId: 'ach_all_good_things',
     hologramType: 'PLANET_EARTH_AND_SHATTERED_MOON',
     beats: [
-      { kind: 'action', anim: 'Siris_ImpaleArcharin_AwakenInfinityBladeRings', vfx: 'ib_full_awakening_flare', durationSec: 2.6 },
-      { kind: 'dialogue', voiceLineId: 'vo_32_archarin_master_avenge', anim: 'Archarin_CollapseCoughing' },
-      { kind: 'dialogue', voiceLineId: 'vo_33_siris_ill_be_waiting', anim: 'Siris_WithdrawAwakenedBlade' },
+      {
+        kind: 'action',
+        anim: 'Siris_ImpaleArcharin_AwakenInfinityBladeRings',
+        vfx: 'ib_full_awakening_flare',
+        durationSec: 2.6,
+        eyeFrom: [1.32, 1.28, -0.25],
+        eyeTo: [0.76, 1.34, -0.88],
+        lookAt: [0.0, 1.25, -1.65],
+        fov: 38,
+        sirisAnim: 'Stab_Thrust',
+        titanAnim: 'Hit_React'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_32_archarin_master_avenge',
+        anim: 'Archarin_CollapseCoughing',
+        eyeFrom: [-0.52, 1.12, -0.78],
+        eyeTo: [-0.32, 1.04, -1.22],
+        lookAt: [0.0, 1.02, -2.20],
+        fov: 34,
+        sirisAnim: 'idle_marshal_stand',
+        titanAnim: 'Death_Collapse'
+      },
+      {
+        kind: 'dialogue',
+        voiceLineId: 'vo_33_siris_ill_be_waiting',
+        anim: 'Siris_WithdrawAwakenedBlade',
+        eyeFrom: [0.58, 1.46, 0.35],
+        eyeTo: [0.38, 1.44, 0.85],
+        lookAt: [0.0, 1.48, 1.80],
+        fov: 35,
+        sirisAnim: 'Sheathe_Stow',
+        titanAnim: 'Death_Collapse'
+      },
       { kind: 'roll_credits', endingCode: 'ENDING_C' },
-      { kind: 'action', anim: 'PostCredits_EmptyRaidriarPod_ActivateEarthShatteredMoonHologram', durationSec: 5.5 }
+      {
+        kind: 'action',
+        anim: 'PostCredits_EmptyRaidriarPod_ActivateEarthShatteredMoonHologram',
+        durationSec: 5.5,
+        eyeFrom: [0.0, 1.62, 1.85],
+        eyeTo: [0.0, 2.95, 4.85],
+        lookAt: [0.0, 1.95, -2.50],
+        fov: 46,
+        sirisAnim: 'idle_marshal_stand',
+        titanAnim: 'Death_Collapse'
+      }
     ]
   }
 });
 
 /**
  * Computes deterministic or seeded generational years-skipped title card:
- * Bloodline 1 ALWAYS shows "20 YEARS LATER"; Bloodline >= 2 shows 18, 19, 20, or 21 YEARS LATER.
+ * - Bloodline 1 ALWAYS shows "20 YEARS LATER";
+ * - Bloodline >= 2 shows 18, 19, 20, or 21 YEARS LATER;
+ * - Secret Negative Bloodline -1 shows "20 YEARS EARLIER" ("BLOODLINE -1").
  */
 export function formatGenerationalCard(bloodline = 1, rng = Math.random) {
+  if (bloodline < 0) {
+    const years = bloodline === -1 ? 20 : 18 + Math.floor(rng() * 4);
+    return {
+      yearsLater: years,
+      bloodline,
+      headline: bloodline === -1 ? '20 YEARS EARLIER' : `${years} YEARS LATER`,
+      subheadline: `BLOODLINE ${bloodline}`
+    };
+  }
   const years = bloodline === 1 ? 20 : 18 + Math.floor(rng() * 4);
   return {
     yearsLater: years,

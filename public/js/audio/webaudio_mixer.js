@@ -338,14 +338,20 @@ export class WebAudioMixer {
       if (onEnded) setTimeout(onEnded, 10);
       return true;
     }
+    this.stopVoiceLine();
     const buf = await this._loadBuffer(`assets/audio/vo/${lineId}.m4a`);
     const now = this.ctx.currentTime;
     if (buf) {
+      this.stopVoiceLine();
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
       src.playbackRate.value = pitchScale;
       src.connect(this.voGain);
-      if (onEnded) src.onended = onEnded;
+      this._activeVoiceSrc = src;
+      src.onended = () => {
+        if (this._activeVoiceSrc === src) this._activeVoiceSrc = null;
+        if (onEnded) onEnded();
+      };
       src.start(now);
       return true;
     }
@@ -369,6 +375,17 @@ export class WebAudioMixer {
     osc.stop(now + Math.min(1.25, durationHintSec + 0.05));
     if (onEnded) setTimeout(onEnded, Math.round(durationHintSec * 1000));
     return false;
+  }
+
+  stopVoiceLine() {
+    if (this._activeVoiceSrc) {
+      try {
+        this._activeVoiceSrc.onended = null;
+        this._activeVoiceSrc.stop();
+        this._activeVoiceSrc.disconnect();
+      } catch {}
+      this._activeVoiceSrc = null;
+    }
   }
 
   _makePanAndGain(pan, vol, destBus) {

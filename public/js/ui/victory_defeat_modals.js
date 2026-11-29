@@ -101,12 +101,12 @@ export class VictoryDefeatModals {
         }
 
         return `
-          <div style="display:grid;gap:3px;">
-            <div style="display:flex;justify-content:space-between;font-size:0.78rem;">
+          <div style="display:grid;gap:2px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.74rem;line-height:1.15;">
               <strong>${escapeHtml(sl.itemName)}</strong>
               ${statusHtml}
             </div>
-            <div style="height:8px;background:#09101a;border-radius:4px;overflow:hidden;border:1px solid rgba(115,130,145,0.4);">
+            <div style="height:6px;background:#09101a;border-radius:3px;overflow:hidden;border:1px solid rgba(115,130,145,0.4);">
               <div style="height:100%;width:${pct}%;background:${sl.wasAlreadyMastered ? "#6e2228" : (sl.justMastered ? "var(--ib-mastery-green)" : "var(--ib-shield-cyan)")};"></div>
             </div>
           </div>
@@ -117,24 +117,24 @@ export class VictoryDefeatModals {
     const backdrop = doc.createElement("div");
     backdrop.className = "ib-modal-backdrop";
     backdrop.innerHTML = `
-      <div class="ib-panel ib-panel-gold ib-modal-card">
-        <div style="font-family:var(--ib-font-display);font-size:1.55rem;color:var(--ib-gold-bright);text-align:center;letter-spacing:0.12em;">
+      <div class="ib-panel ib-panel-gold ib-modal-card" style="padding:12px 18px;">
+        <div style="font-family:var(--ib-font-display);font-size:1.32rem;line-height:1.1;color:var(--ib-gold-bright);text-align:center;letter-spacing:0.12em;">
           VICTORY!
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;padding:8px 12px;background:rgba(8,12,20,0.75);border-radius:8px;font-size:0.8rem;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:7px 0;padding:6px 10px;background:rgba(8,12,20,0.78);border-radius:6px;font-size:0.75rem;">
           <div>BASE BATTLE XP: <strong>+${Number(d.baseXp ?? 110).toLocaleString()}</strong></div>
           <div style="text-align:right;color:var(--ib-gold-bright);">GOLD LOOTED: <strong>+฿ ${Number(d.goldEarned ?? 0).toLocaleString()}</strong></div>
           <div>SPEED BONUS: <strong>+${Math.round((mods.speed ?? 0) * 100)}%</strong></div>
           <div style="text-align:right;">FINISHING BONUS: <strong>+${Math.round((mods.finishing ?? 0) * 100)}%</strong></div>
           <div>SHIELD INTACT: <strong>+${Math.round((mods.shield ?? 0) * 100)}%</strong></div>
           <div style="text-align:right;">SUPER / MAGIC: <strong>+${Math.round(((mods.super ?? 0) + (mods.magic ?? 0)) * 100)}%</strong></div>
-          <div style="grid-column:1 / -1;border-top:1px solid rgba(238,196,98,0.3);padding-top:5px;display:flex;justify-content:space-between;">
+          <div style="grid-column:1 / -1;border-top:1px solid rgba(238,196,98,0.3);padding-top:4px;display:flex;justify-content:space-between;">
             <span>TOTAL BATTLE XP (SPLIT 1/${slots.length || 5} PER GEAR SLOT):</span>
             <strong style="color:var(--ib-shield-soft);">+${Number(d.totalXp ?? 0).toLocaleString()} XP (CHAR +${Number(d.characterXpGained ?? d.totalXp ?? 0).toLocaleString()} XP)</strong>
           </div>
         </div>
 
-        <div style="display:grid;gap:7px;margin-bottom:14px;">
+        <div style="display:grid;gap:4px;margin-bottom:9px;">
           ${slotRowsHtml}
         </div>
 
@@ -227,17 +227,28 @@ export class VictoryDefeatModals {
 
     const blackout = doc.createElement("div");
     blackout.className = "ib-bloodline-card-vignette";
+    const ruleSvg = `
+      <div class="ib-filigree-rule" style="width:min(440px,70vw);" aria-hidden="true">
+        <span class="ib-filigree-line"></span>
+        <svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none">
+          <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/>
+        </svg>
+        <span class="ib-filigree-line is-right"></span>
+      </div>
+    `;
     blackout.innerHTML = `
-      <div style="font-family:var(--ib-font-display);font-size:1.1rem;color:var(--ib-text-silver);letter-spacing:0.18em;">
+      ${ruleSvg}
+      <div style="font-family:var(--ib-font-display);font-size:1.1rem;color:var(--ib-text-silver);letter-spacing:0.20em;">
         ${yearsLater} YEARS LATER...
       </div>
-      <div style="font-family:var(--ib-font-display);font-size:clamp(2.0rem,5vw,3.4rem);color:var(--ib-gold-bright);letter-spacing:0.14em;">
+      <div style="font-family:var(--ib-font-serif);font-weight:700;font-size:clamp(2.0rem,5vw,3.3rem);color:var(--ib-gold-bright);letter-spacing:0.14em;">
         BLOODLINE ${bloodline}
       </div>
-      <div style="font-size:0.84rem;color:var(--ib-shield-soft);margin-bottom:14px;">
+      <div style="font-size:0.84rem;color:var(--ib-shield-soft);margin-bottom:4px;">
         ${escapeHtml(note)}
       </div>
-      <button class="ib-btn ib-btn-gold" data-begin-bl>ENTER THE CITADEL &gt;</button>
+      ${ruleSvg}
+      <button class="ib-btn ib-btn-gold" data-begin-bl style="margin-top:6px;">ENTER THE CITADEL &gt;</button>
     `;
     blackout.querySelector("[data-begin-bl]")?.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_equip");

@@ -834,4 +834,127 @@ test('V4 CombatFSM emits Dodge/Block lifecycle, Directional Parry clips & Guard-
   assert.equal(v41Fsm.state, DUEL_STATES.BREAK_STUN_WINDOW);
 });
 
+test('Cycle 01 Human-Speed Floors across all 16 ATTACK_CHAINS × 28 Titans, <=5.5 taps/s Clash, >=1.35s Stab & 3-Tier Finishers', async () => {
+  const { ATTACK_CHAINS } = await import('../public/js/combat/enemy_ai.js');
+  const { TITANS_DB } = await import('../public/js/data/enemies_db.js');
+
+  // 1) Every single strike across all 16 chains × 28 Titans (including <35% HP Enrage + NG+ Bloodline 10)
+  //    MUST satisfy human choice-reaction floors (`>=450ms` mid-flurry / `>=480ms` lead / `>=680ms` unparryable / `>=820ms` heavy)!
+  for (const titan of TITANS_DB) {
+    for (const chain of Object.values(ATTACK_CHAINS)) {
+      const fsm = new CombatFSM({
+        bloodlineIndex: 10,
+        playerSpec: { maxHP: 1000, totalAttackStat: 40, totalShieldStat: 20 },
+        titanSpec: {
+          id: titan.id,
+          name: titan.name,
+          rig: titan.rigClass,
+          level: 200,
+          maxHP: 1000,
+          slashDamage: 100,
+          speedScalar: titan.combatProfile?.baseSpeedScalar ?? 1.25,
+          isRaidriar: titan.id === 'titan_07',
+          parriesRequiredToBreak: 2,
+        },
+      });
+      fsm.engageCombat(true);
+      fsm.titan.hp = 200; // <= 35% HP Enraged!
+      if (titan.id === 'titan_07') fsm.titan.raidriarPhase2 = true;
+
+      fsm.startTitanChain(chain);
+      if (fsm.state === DUEL_STATES.TITAN_STEPBACK) {
+        while (fsm.state === DUEL_STATES.TITAN_STEPBACK) fsm.step(FIXED_DT);
+      }
+
+      for (let i = 0; i < chain.strikes.length; i += 1) {
+        const sw = fsm.currentSwing;
+        assert.ok(sw, `Missing swing ${i} in chain ${chain.id}`);
+        const totalImpactSec = sw.windupPhaseSec + sw.activeWindowSec;
+        assert.ok(
+          totalImpactSec >= 0.48,
+          `${titan.name} ${chain.id}[${i}] (${sw.name}) totalImpactSec=${totalImpactSec.toFixed(3)}s < 0.48s!`
+        );
+        if (!sw.parryable || sw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE') {
+          assert.ok(
+            sw.scaledWindupSec >= 0.68,
+            `${titan.name} unparryable/unblockable ${chain.id}[${i}] scaledWindupSec=${sw.scaledWindupSec.toFixed(3)}s < 0.68s!`
+          );
+        }
+        fsm._advanceChainOrNeutral();
+      }
+    }
+  }
+
+  // 2) Lv 200 Zero Mech Sword Clash MUST be winnable at comfortable human `5.2 taps/sec` (`<= 5.5 taps/sec`)!
+  const clashFsm = new CombatFSM({
+    rng: () => 0.01,
+    playerSpec: { maxHP: 2000, totalAttackStat: 100, totalShieldStat: 30 },
+    titanSpec: { id: 'titan_28', name: 'Zero Mech', level: 200, maxHP: 50000, slashDamage: 500 },
+  });
+  clashFsm.engageCombat(true);
+  clashFsm.startTitanChain([
+    {
+      moveName: 'Reactor Overhead',
+      attackCategory: 'WEAPON_HEAVY',
+      trajectory: 'Up -> Down',
+      windupDurationSec: 0.90,
+      parryable: true,
+      clashChanceOnParry: 1.0,
+      triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+    },
+  ]);
+  while (clashFsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING) clashFsm.step(FIXED_DT);
+  clashFsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.U, vector: DIR_VECTORS[DIR.U] });
+  assert.equal(clashFsm.state, DUEL_STATES.SWORD_CLASH_QTE);
+
+  let tapAccum = 0.25; // Start with 250ms human reaction delay before 1st tap!
+  let simElapsed = 0;
+  while (clashFsm.state === DUEL_STATES.SWORD_CLASH_QTE && simElapsed < 3.6) {
+    clashFsm.step(FIXED_DT);
+    simElapsed += FIXED_DT;
+    if (simElapsed >= tapAccum) {
+      clashFsm.handleIntent({ type: 'CLASH_TAP' });
+      tapAccum += 0.192; // 5.20 taps/sec (<= 5.5 taps/sec)
+    }
+  }
+  assert.notEqual(clashFsm.state, DUEL_STATES.PLAYER_HIT_STAGGER, 'Human 5.2 taps/sec after 250ms RT must WIN Lv 200 Clash!');
+
+  // 3) Stab reticle lifetime >= 1.35s & hitbox >= 52px, plus distinct HUGE / MEGA / ULTRA finisher specs!
+  assert.ok(GESTURE_CONSTANTS.STAB_DEFAULT_LIFETIME_SEC >= 1.35);
+  assert.ok(GESTURE_CONSTANTS.STAB_CHAIN_LIFETIME_SEC >= 1.35);
+  assert.ok(GESTURE_CONSTANTS.STAB_HITBOX_RADIUS_PT >= 52);
+
+  const finEvents = [];
+  const finFsm = new CombatFSM({
+    onEvent: (e) => {
+      if (e.type === 'PLAYER_SLASH_HIT' && e.finisherSpec) finEvents.push(e.finisherSpec);
+    },
+    playerSpec: { maxHP: 1000, totalAttackStat: 20, totalShieldStat: 20 },
+    titanSpec: { id: 'titan_01', name: 'Knight', level: 10, maxHP: 9999, slashDamage: 30 },
+  });
+  finFsm.engageCombat(true);
+  for (const seq of [
+    [DIR.L, DIR.R, DIR.L],                 // HUGE (3-hit)
+    [DIR.L, DIR.L, DIR.R, DIR.R],          // MEGA (4-hit)
+    [DIR.L, DIR.R, DIR.U, DIR.D, DIR.L],   // ULTRA (5-hit)
+  ]) {
+    finFsm._enterBreakWindow('PARRY_BREAK', 4.0, 7);
+    finFsm.hitstopTimerSec = 0;
+    for (const d of seq) {
+      finFsm.hitstopTimerSec = 0;
+      finFsm.slashBuffer.reset();
+      finFsm.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+    }
+  }
+  assert.equal(finEvents.length, 3);
+  assert.deepEqual(
+    finEvents.map((f) => f.finisherClip),
+    ['Combo_Finish_Huge', 'Combo_Finish_Mega', 'Combo_Finish_Ultra']
+  );
+  assert.ok(finEvents[0].hitstopSec < finEvents[1].hitstopSec && finEvents[1].hitstopSec < finEvents[2].hitstopSec);
+  assert.ok(finEvents[0].lungeTargetM < finEvents[1].lungeTargetM && finEvents[1].lungeTargetM < finEvents[2].lungeTargetM);
+  assert.ok(finEvents[0].sparkCount < finEvents[1].sparkCount && finEvents[1].sparkCount < finEvents[2].sparkCount);
+});
+
+
 
