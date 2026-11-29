@@ -2552,6 +2552,12 @@ export class HumanPlaytestBot {
           if (engageOrb) {
             this.clickElement(this._parentOrSelf(engageOrb), 'engage_titan_orb');
             this.cooldownSec = 0.25;
+            break;
+          }
+          const pathNode = this._q('[data-hotspot-kind="path"]');
+          if (pathNode) {
+            this.clickElement(pathNode, 'path_fork_tap');
+            this.cooldownSec = 0.25;
           }
           break;
         }
@@ -3188,15 +3194,30 @@ export class HumanPlaytestBot {
     maxFrames = 36_000,
   } = {}) {
     this.start();
+    const yieldMacrotask =
+      typeof setImmediate === 'function'
+        ? () => new Promise((resolve) => setImmediate(resolve))
+        : typeof MessageChannel === 'function'
+          ? () =>
+              new Promise((resolve) => {
+                const ch = new MessageChannel();
+                ch.port1.onmessage = () => resolve();
+                ch.port2.postMessage(0);
+              })
+          : () => new Promise((resolve) => setTimeout(resolve, 0));
+
     let frame = 0;
     while (!this.completed && frame < maxFrames) {
+      while (this.game._transitionLock) {
+        await yieldMacrotask();
+      }
       const prevRuneWait = this._pendingRuneWaitSec;
       this.game.stepFrame(dt);
       frame += 1;
 
-      // Yield to microtasks every 4 frames so async `loadGLBAsset` / `enterNode` Promises resolve!
+      // Yield to macrotasks every 4 frames so async `loadGLBAsset` / `enterNode` fetch Promises resolve!
       if (frame % 4 === 0) {
-        await new Promise((resolve) => setImmediate(resolve));
+        await yieldMacrotask();
       }
 
       // When `drawSpellRuneOnOverlay` just finished a stroke on `.ib-rune-draw-canvas`,

@@ -779,10 +779,12 @@ export class CombatHUD {
     const bindHoldControl = (btn, { downAction, upAction, sfx = null, pan = 0, activeClass = "is-active" }) => {
       let isHeld = false;
       let activePointerId = null;
+      let activeTouchId = null;
       const win = this.el.ownerDocument?.defaultView || (typeof window !== "undefined" ? window : null);
       holdResetters.push(() => {
         isHeld = false;
         activePointerId = null;
+        activeTouchId = null;
         btn.classList.remove(activeClass);
       });
 
@@ -796,6 +798,12 @@ export class CombatHUD {
             btn.setPointerCapture?.(e.pointerId);
           } catch (_) {}
         }
+        if (e?.changedTouches && e.changedTouches.length > 0) {
+          const tid = e.changedTouches[0]?.identifier;
+          if (tid !== undefined && tid !== null) {
+            activeTouchId = tid;
+          }
+        }
         if (isHeld) return;
         isHeld = true;
         btn.classList.add(activeClass);
@@ -805,6 +813,7 @@ export class CombatHUD {
 
       const releaseHold = (e, { requireHeld = true } = {}) => {
         if (requireHeld && !isHeld) return;
+        // Multi-touch PointerEvent isolation: ignore lifts from a different finger's pointerId
         if (
           isHeld &&
           activePointerId !== null &&
@@ -814,11 +823,33 @@ export class CombatHUD {
         ) {
           return;
         }
+        // Multi-touch iOS TouchEvent isolation: TouchEvents on `window` have `e.pointerId === undefined`.
+        // If another finger lifted (`changedTouches`) while our held finger is still active in `e.touches`,
+        // keep Shield Block / Dodge held!
+        if (isHeld && (e?.touches !== undefined || e?.changedTouches !== undefined)) {
+          const remainingTouches = Array.from(e?.touches || []);
+          const liftedTouches = Array.from(e?.changedTouches || []);
+          if (activeTouchId !== null) {
+            const ourTouchStillDown = remainingTouches.some((t) => t?.identifier === activeTouchId);
+            const ourTouchLifted = liftedTouches.some((t) => t?.identifier === activeTouchId);
+            if (ourTouchStillDown && !ourTouchLifted) {
+              return;
+            }
+          } else if (remainingTouches.length > 0) {
+            const btnStillTouched = remainingTouches.some(
+              (t) => t?.target === btn || (typeof btn.contains === "function" && btn.contains(t?.target))
+            );
+            if (btnStillTouched) {
+              return;
+            }
+          }
+        }
         e?.preventDefault?.();
         if (!requireHeld) e?.stopPropagation?.();
         const pid = activePointerId;
         isHeld = false;
         activePointerId = null;
+        activeTouchId = null;
         btn.classList.remove(activeClass);
         if (pid !== null) {
           try {

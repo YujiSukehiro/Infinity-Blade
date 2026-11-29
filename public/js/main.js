@@ -2668,7 +2668,7 @@ export class InfinityBladeGame {
       titanPreview = {
         id: this.currentEncounterSpec.titanId,
         name: dbTitan?.name || 'Titan',
-        level: this.currentEncounterSpec.level,
+        level: Math.max(1, Number(this.currentEncounterSpec.level) || 1),
         hp: this.currentEncounterSpec.maxHP,
         attackElement: dbTitan?.combatProfile?.innateElements?.[0] || 'Physical',
         resistances: dbTitan?.combatProfile?.innateResistances || [],
@@ -5904,6 +5904,13 @@ export class InfinityBladeGame {
         }
 
         case 'SELECT_PATH_NODE': {
+          if (
+            this._transitionLock ||
+            !payload?.targetNodeId ||
+            payload.targetNodeId === this.slot?.currentNodeId
+          ) {
+            break;
+          }
           advanceToCastleNode(this.slot, payload.targetNodeId);
           this._persist();
           await this.enterNode(payload.targetNodeId);
@@ -6408,15 +6415,28 @@ export class InfinityBladeGame {
     const rawUnbindCanvasInput = this.combatInput.attachDOMListeners(canvas, win);
     const onLiveKeyDown = (e) => {
       if (e?.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      this.audio?.unlockAudio?.();
       this._setLiveInputMode('KEYBOARD');
+    };
+    // Capture-phase iOS Safari / WKWebView gesture hook: unlocks WebAudio & syncs TOUCH mode
+    // even when a HUD button (`Shield`, `Dodge`, `TAP SCREEN TO START`) calls `stopPropagation()`!
+    const onCapturePointerOrTouch = (e) => {
+      this.audio?.unlockAudio?.();
+      if (e?.pointerType === 'touch' || e?.type === 'touchstart') {
+        this._setLiveInputMode('TOUCH');
+      }
     };
     if (win && typeof win.addEventListener === 'function') {
       win.addEventListener('keydown', onLiveKeyDown);
+      win.addEventListener('pointerdown', onCapturePointerOrTouch, { capture: true, passive: true });
+      win.addEventListener('touchstart', onCapturePointerOrTouch, { capture: true, passive: true });
     }
     this._unbindCanvasInput = () => {
       rawUnbindCanvasInput?.();
       if (win && typeof win.removeEventListener === 'function') {
         win.removeEventListener('keydown', onLiveKeyDown);
+        win.removeEventListener('pointerdown', onCapturePointerOrTouch, { capture: true });
+        win.removeEventListener('touchstart', onCapturePointerOrTouch, { capture: true });
       }
     };
 

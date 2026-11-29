@@ -1,0 +1,117 @@
+{
+  "browserEngine": "Apple WebKit (Playwright webkit-mac-arm64)",
+  "profilesTested": [
+    {
+      "profile": "iPhone 15 Pro Max Landscape",
+      "viewport": {
+        "width": 932,
+        "height": 430
+      },
+      "deviceScaleFactor": 3,
+      "audioBeforeTap": {
+        "phase": "TITLE",
+        "ctxState": "running",
+        "unlocked": false
+      },
+      "audioAfterTap": {
+        "phase": "TITLE",
+        "ctxState": "running",
+        "unlocked": true
+      },
+      "http206AudioSlices": 0,
+      "octantTouchSwipesCount": 9,
+      "seenOctants": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "multitouchShieldHold": {
+        "heldAfterFinger1Down": true,
+        "stillHeldAfterFinger2Lift": true,
+        "releasedAfterFinger1Lift": true,
+        "inputModeAfterTouch": "TOUCH"
+      },
+      "canvasStatsOpening": {
+        "found": true,
+        "hasGL": true,
+        "drawingBufferWidth": 1864,
+        "drawingBufferHeight": 860,
+        "nonBlackSamples64": 64,
+        "meanLum": 0.1851,
+        "stdLum": 0.1092,
+        "glErrorCode": 0
+      },
+      "canvasStatsCombat": {
+        "found": true,
+        "hasGL": true,
+        "drawingBufferWidth": 1864,
+        "drawingBufferHeight": 860,
+        "nonBlackSamples64": 64,
+        "meanLum": 0.3166,
+        "stdLum": 0.2141,
+        "glErrorCode": 0
+      },
+      "webglMetalTelemetry": {
+        "contextsCreated": [
+          "webgl2"
+        ],
+        "vendor": "WebKit",
+        "renderer": "WebKit WebGL",
+        "unmaskedVendor": "Apple Inc.",
+        "unmaskedRenderer": "Apple GPU",
+        "glslVersion": "WebGL GLSL ES 3.00",
+        "shaderCompileCount": 418,
+        "shaderErrors": [],
+        "shaderWarnings": [],
+        "programLinkCount": 209,
+        "programErrors": [],
+        "glErrors": [],
+        "contextLostCount": 0,
+        "touchEventsSeen": 0,
+        "pointerTouchEventsSeen": 778
+      },
+      "stage22TouchBotSummary": {
+        "stage": "22_COMPLETE",
+        "errors": 0,
+        "buttonsClicked": 68,
+        "animationsVerified": 67
+      }
+    },
+    {
+      "profile": "iPhone SE (3rd Gen) Landscape",
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "deviceScaleFactor": 2,
+      "zetaStatus": {
+        "zetaActive": "true",
+        "pillText": "MOSS-ZETA 1.0x \u00b7 200ms WIN \u00b7 TITLE_LAUNCH_CAMPAIGN \u00b7 START_SOLO_CAMPAIGN"
+      },
+      "canvasStats": {
+        "found": true,
+        "hasGL": true,
+        "drawingBufferWidth": 1334,
+        "drawingBufferHeight": 750,
+        "nonBlackSamples64": 61,
+        "meanLum": 0.1791,
+        "stdLum": 0.1448,
+        "glErrorCode": 0
+      },
+      "seExplorationOverlap": {
+        "nodeCount": 2,
+        "maxOverlapPx2": 0,
+        "pairs": []
+      },
+      "shaderErrors": [],
+      "programErrors": []
+    }
+  ],
+  "failures": [],
+  "webkitVersion": "27.2"
+}

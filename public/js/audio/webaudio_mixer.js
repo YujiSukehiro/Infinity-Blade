@@ -301,16 +301,26 @@ export class WebAudioMixer {
   }
 
   /**
-   * Must be bound to first touchstart/pointerdown/keydown on iOS Safari PWA.
+   * Must be bound to first touchstart/pointerdown/keydown on iOS Safari PWA / WKWebView.
+   * Handles both initial `"suspended"` autoplay state and iOS Safari's `"interrupted"` state
+   * (after Control Center, lock-screen, or incoming phone call interruptions).
    */
   async unlockAudio() {
     if (!this.ctx) {
       this.unlocked = true;
       return true;
     }
-    if (this.ctx.state === "suspended") {
+    if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") {
       try {
         await this.ctx.resume();
+        if (!this._iosSilentPrimed && typeof this.ctx.createBuffer === "function") {
+          this._iosSilentPrimed = true;
+          const buf = this.ctx.createBuffer(1, 1, 22050);
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(this.masterGain || this.ctx.destination);
+          src.start(0);
+        }
       } catch {
         // Ignore until next user gesture
       }

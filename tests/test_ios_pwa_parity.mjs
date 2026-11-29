@@ -817,3 +817,59 @@ test('7. Cycle 28 Turnkey package.json Scripts, Mac + iPhone README Guide Accura
   assert.match(plistXml, /<plist\s+version="1\.0">/);
   assert.match(plistXml, /<\/plist>/);
 });
+
+test('8. Cycle 31 iOS Multi-Touch Shield/Dodge Hold Isolation, WebKit "interrupted" AudioContext Recovery & Turnkey InfinityBlade.xcodeproj + run_ios_simulator.sh Gate', async () => {
+  // 1) Verify WebAudioMixer recovers from iOS Safari / WKWebView non-standard `"interrupted"` AudioContext state
+  //    (triggered on physical iPhones after Control Center, Lock Screen, or incoming call interruptions)
+  const { WebAudioMixer } = await import('../public/js/audio/webaudio_mixer.js');
+  const mixer = new WebAudioMixer();
+  let resumeCalled = 0;
+  let silentBufferStarted = 0;
+  mixer.ctx = {
+    state: 'interrupted',
+    destination: {},
+    async resume() {
+      resumeCalled += 1;
+      this.state = 'running';
+    },
+    createBuffer() {
+      return {};
+    },
+    createBufferSource() {
+      return {
+        buffer: null,
+        connect() {},
+        start() {
+          silentBufferStarted += 1;
+        },
+      };
+    },
+  };
+  const unlocked = await mixer.unlockAudio();
+  assert.equal(unlocked, true, 'unlockAudio() must recover iOS Safari "interrupted" AudioContext to "running"');
+  assert.equal(resumeCalled, 1, 'unlockAudio() must invoke ctx.resume() when state === "interrupted"');
+  assert.equal(silentBufferStarted, 1, 'unlockAudio() must prime iOS hardware output pipeline once with 1-sample silent buffer');
+
+  // 2) Verify CombatHUD multi-touch isolation: holding Finger 1 on Center Shield Block while Finger 2 taps & lifts
+  //    elsewhere on the screen (firing window `touchend` with `e.pointerId === undefined`) MUST NOT drop Shield Block!
+  const combatHudSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'js/ui/combat_hud.js'), 'utf8');
+  assert.match(combatHudSrc, /activeTouchId/, 'CombatHUD bindHoldControl must track activeTouchId for iOS TouchEvents');
+  assert.match(combatHudSrc, /ourTouchStillDown\s*&&\s*!ourTouchLifted/, 'CombatHUD must keep hold active when a second touch lifts');
+
+  // 3) Verify turnkey Xcode project (`InfinityBlade.xcodeproj/project.pbxproj`) & `scripts/run_ios_simulator.sh`
+  const pbxprojPath = path.join(IOS_DIR, 'InfinityBlade.xcodeproj', 'project.pbxproj');
+  assert.ok(fs.existsSync(pbxprojPath), 'Missing turnkey Xcode project: ios/InfinityBladeWrapper/InfinityBlade.xcodeproj/project.pbxproj');
+  const pbxproj = fs.readFileSync(pbxprojPath, 'utf8');
+  assert.match(pbxproj, /InfinityBladeApp\.swift/);
+  assert.match(pbxproj, /GameWebView\.swift/);
+  assert.match(pbxproj, /path = \.\.\/\.\.\/public;/);
+  assert.match(pbxproj, /PRODUCT_BUNDLE_IDENTIFIER = com\.local\.infinityblade\.ib1;/);
+  assert.match(pbxproj, /SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";/);
+
+  const simLauncherPath = path.join(ROOT_DIR, 'scripts', 'run_ios_simulator.sh');
+  assert.ok(fs.existsSync(simLauncherPath), 'Missing official iOS Simulator launcher: scripts/run_ios_simulator.sh');
+  const simLauncher = fs.readFileSync(simLauncherPath, 'utf8');
+  assert.match(simLauncher, /xcrun simctl/);
+  assert.match(simLauncher, /xcodebuild/);
+  assert.match(simLauncher, /CODE_SIGNING_ALLOWED=NO/);
+});
