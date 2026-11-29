@@ -593,9 +593,25 @@ test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Ve
   }
 
   const playableKinds = new Set(['dialogue', 'action', 'gesture', 'camera_crane', 'camera_orbit']);
+  const sirisSpeakerProfiles = new Set(['SIRIS_DESCENDANT', 'PROLOGUE_ANCESTOR']);
+
   for (const scene of Object.values(CUTSCENES)) {
+    assert.ok(
+      typeof scene.chapterTitle === 'string' && scene.chapterTitle.length >= 6,
+      `${scene.id} must define canonical chapterTitle`
+    );
+    assert.ok(
+      typeof scene.chapterSubtitle === 'string' && scene.chapterSubtitle.length >= 6,
+      `${scene.id} must define canonical chapterSubtitle`
+    );
+
     const playableBeats = scene.beats.filter((b) => playableKinds.has(b.kind));
     assert.ok(playableBeats.length >= 1, `${scene.id} must have >= 1 playable beat`);
+
+    const nodeEnc = scene.nodeId ? CASTLE_NODES[scene.nodeId]?.encounter : null;
+    const defaultSirisPos = nodeEnc?.playerCombatPos || [0, 0, 0.85];
+    const defaultTitanPos = nodeEnc?.titanSpawnPos || [0, 0, -1.20];
+
     for (const beat of playableBeats) {
       assert.equal(beat.eyeFrom?.length, 3, `${scene.id} beat (${beat.kind}) missing 3D eyeFrom`);
       assert.equal(beat.eyeTo?.length, 3, `${scene.id} beat (${beat.kind}) missing 3D eyeTo`);
@@ -606,6 +622,37 @@ test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Ve
       }
       if (beat.titanAnim !== null && beat.titanAnim !== undefined) {
         assert.ok(actualSharedClips.has(beat.titanAnim), `${scene.id} titanAnim '${beat.titanAnim}' missing in forge_shared_clips.glb`);
+      }
+
+      // Strict front / 3/4-profile speaker framing audit (zero back-of-head dialogue shots!)
+      if (beat.kind === 'dialogue' && beat.voiceLineId) {
+        const vl = VOICE_LINES[beat.voiceLineId];
+        const isSirisSpeaker = sirisSpeakerProfiles.has(vl.speakerProfileId);
+        const sPos = beat.sirisPos || defaultSirisPos;
+        const tPos = beat.titanPos || defaultTitanPos;
+        const speakerPos = isSirisSpeaker ? sPos : tPos;
+        // Siris faces -Z toward Titan; Titan faces +Z toward Siris
+        const fwdX = isSirisSpeaker ? (tPos[0] - sPos[0]) : (sPos[0] - tPos[0]);
+        const fwdZ = isSirisSpeaker ? (tPos[2] - sPos[2]) : (sPos[2] - tPos[2]);
+        const fwdLen = Math.hypot(fwdX, fwdZ) || 1.0;
+        const fx = fwdX / fwdLen, fz = fwdZ / fwdLen;
+
+        for (const [label, eye] of [['eyeFrom', beat.eyeFrom], ['eyeTo', beat.eyeTo]]) {
+          const vx = eye[0] - speakerPos[0];
+          const vz = eye[2] - speakerPos[2];
+          const vLen = Math.hypot(vx, vz) || 1.0;
+          const cosFacing = (vx * fx + vz * fz) / vLen;
+          assert.ok(
+            cosFacing >= 0.55,
+            `${scene.id} (${beat.voiceLineId}) ${label} frames speaker from behind/side (cos=${cosFacing.toFixed(3)} < 0.55)`
+          );
+        }
+
+        const lookDistXZ = Math.hypot(beat.lookAt[0] - speakerPos[0], beat.lookAt[2] - speakerPos[2]);
+        assert.ok(
+          lookDistXZ <= 0.65,
+          `${scene.id} (${beat.voiceLineId}) lookAt misses speaker [${speakerPos}] by ${lookDistXZ.toFixed(2)}m in XZ`
+        );
       }
     }
   }

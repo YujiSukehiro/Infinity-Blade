@@ -232,6 +232,59 @@ export function buildShockwaveRingTexture(size = 64) {
 }
 
 /**
+ * Builds a `64x64` faceted octagonal coin / crystal-gem `THREE.DataTexture` (`0` alpha on all 4 borders)
+ * for spinning 3D loot fountain coins & gems (`vfx.spawnLootFountain`).
+ */
+export function buildCoinGemTexture(size = 64) {
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const v = ((y + 0.5) / size) * 2.0 - 1.0;
+    const isBorderY = y === 0 || y === size - 1;
+    for (let x = 0; x < size; x++) {
+      const idx = (y * size + x) * 4;
+      if (isBorderY || x === 0 || x === size - 1) {
+        data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
+        continue;
+      }
+      const u = ((x + 0.5) / size) * 2.0 - 1.0;
+      const au = Math.abs(u);
+      const av = Math.abs(v);
+      // Octagonal faceted coin/gem distance metric
+      const octR = Math.max(au, av, (au + av) * 0.7071);
+      const body = _smoothFalloff(octR, 0.74, 0.90);
+      const rimSpec = 0.38 * Math.exp(-Math.pow((octR - 0.66) / 0.085, 2.0));
+      const glint = 0.35 * Math.exp(-Math.pow((u + 0.24) / 0.26, 2.0) - Math.pow((v + 0.24) / 0.26, 2.0));
+      const lum = clamp(0.72 + rimSpec + glint, 0.0, 1.0);
+      const c8 = Math.round(lum * 255);
+      data[idx] = c8;
+      data[idx + 1] = c8;
+      data[idx + 2] = c8;
+      data[idx + 3] = Math.round(body * 255);
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Evaluates a normalized `[0..1]` double-flicker storm-cloud lightning envelope (`durationSec ~ 0.44s`):
+ * primary bolt leader peak (`u ~ 0.16`) + inter-stroke dip (`u ~ 0.34`) + secondary sheet-lightning pulse (`u ~ 0.54`).
+ */
+export function evaluateLightningDoubleFlicker(ageSec, durationSec = 0.44) {
+  if (!(ageSec > 0) || !(durationSec > 0) || ageSec >= durationSec) return 0.0;
+  const u = ageSec / durationSec;
+  const edgeTaper = Math.sin(Math.PI * u);
+  const stroke1 = Math.exp(-Math.pow((u - 0.16) / 0.085, 2.0));
+  const stroke2 = 0.86 * Math.exp(-Math.pow((u - 0.54) / 0.135, 2.0));
+  return clamp((stroke1 + stroke2) * Math.min(1.0, edgeTaper * 2.4), 0.0, 1.0);
+}
+
+/**
  * Converts a parsed/retargeted `gltf_loader.js` animation clip (`samplers` + `channels`)
  * into a native `THREE.AnimationClip` bound by node name (`<boneName>.quaternion` / `.position`).
  */
@@ -346,6 +399,20 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
       nameLower.includes("vault_marble") ||
       nameLower.includes("scifi_rebirth_white"));
 
+  const isArchitecturalStone =
+    metal < 0.38 &&
+    (isWetStoneOrMarbleFloor ||
+      nameLower.includes("stone") ||
+      nameLower.includes("brick") ||
+      nameLower.includes("masonry") ||
+      nameLower.includes("marble") ||
+      nameLower.includes("rock") ||
+      nameLower.includes("cliff") ||
+      nameLower.includes("ruin") ||
+      nameLower.includes("slate") ||
+      nameLower.includes("plaster") ||
+      nameLower.includes("arenas/"));
+
   const isRebirthStage =
     nameLower.includes("node_18") ||
     nameLower.includes("rebirth") ||
@@ -359,13 +426,14 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
 
   // Bind glTF ORM Red channel as `aoMap` even when the .glb only declared `metallicRoughnessTexture`!
   const ormMap = srcMat.aoMap || srcMat.metalnessMap || srcMat.roughnessMap || null;
+  const stoneNormalScale = isArchitecturalStone ? 1.35 : 1.22;
 
   const phys = new THREE.MeshPhysicalMaterial({
     name: srcMat.name || "ib_physical",
     color: srcMat.color ? srcMat.color.clone() : new THREE.Color(1, 1, 1),
     map: srcMat.map || null,
     normalMap: srcMat.normalMap || null,
-    normalScale: new THREE.Vector2(isWetStoneOrMarbleFloor ? 1.32 : 1.22, isWetStoneOrMarbleFloor ? 1.32 : 1.22),
+    normalScale: new THREE.Vector2(stoneNormalScale, stoneNormalScale),
     roughnessMap: srcMat.roughnessMap || null,
     metalnessMap: srcMat.metalnessMap || null,
     aoMap: ormMap,
@@ -685,6 +753,12 @@ export class InfinityBladeRenderer {
     this._scratchHead = Vec3.create();
     this.elapsedTime = 0;
 
+    // Distant Storm-Cloud Lightning Flash Controller (`ZONE_A` & `ZONE_STORE_STORM`, 9–15s interval, <= +0.35 rim/sky boost)
+    this._lightningCooldown = 9.0 + Math.random() * 6.0;
+    this._lightningAge = -1.0;
+    this._lightningDuration = 0.44;
+    this.stormLightningPulse = 0.0;
+
     if (this.useThreePipeline) {
       this._initThreePipeline(canvas, gl, options);
     } else {
@@ -839,6 +913,7 @@ export class InfinityBladeRenderer {
     this._streakLanceTex = buildStreakLanceTexture(64);
     this._ribbonFeatherTex = buildRibbonFeatherTexture(128, 64);
     this._shockwaveRingTex = buildShockwaveRingTexture(64);
+    this._coinGemTex = buildCoinGemTexture(64);
     this._sparkPool = [];
     const sparkGeom = new THREE.PlaneGeometry(1, 1);
     for (let i = 0; i < 240; i++) {
@@ -1049,6 +1124,7 @@ export class InfinityBladeRenderer {
       this._streakLanceTex?.dispose();
       this._ribbonFeatherTex?.dispose();
       this._shockwaveRingTex?.dispose();
+      this._coinGemTex?.dispose();
       this.pmremGenerator?.dispose();
       this.composer?.dispose();
       this.threeRenderer?.dispose();
@@ -1531,8 +1607,52 @@ export class InfinityBladeRenderer {
   /* Three.js 0.187.0 Per-Frame Scene Sync & Composer Render                  */
   /* ------------------------------------------------------------------------ */
 
+  /**
+   * Advances distant storm-horizon sheet lightning (`ZONE_A` & `ZONE_STORE_STORM` every 9–15s).
+   * Returns normalized `[0..1]` double-flicker intensity (scaled by `+0.35` in `_syncThreeSceneAndRender`).
+   */
+  _stepStormLightning(rawDt, zoneId) {
+    if (zoneId !== "ZONE_A" && zoneId !== "ZONE_STORE_STORM") {
+      this._lightningAge = -1.0;
+      this.stormLightningPulse = 0.0;
+      return 0.0;
+    }
+    if (!(rawDt > 0)) return this.stormLightningPulse || 0.0;
+
+    if (this._lightningAge >= 0.0) {
+      this._lightningAge += rawDt;
+      if (this._lightningAge >= this._lightningDuration) {
+        this._lightningAge = -1.0;
+        this.stormLightningPulse = 0.0;
+        this._lightningCooldown = 9.0 + Math.random() * 6.0;
+      } else {
+        this.stormLightningPulse = evaluateLightningDoubleFlicker(this._lightningAge, this._lightningDuration);
+      }
+      return this.stormLightningPulse;
+    }
+
+    this._lightningCooldown -= rawDt;
+    if (this._lightningCooldown <= 0.0) {
+      this._lightningDuration = 0.40 + Math.random() * 0.10;
+      this._lightningAge = Math.min(0.016, Math.max(0.002, -this._lightningCooldown));
+      this.stormLightningPulse = evaluateLightningDoubleFlicker(this._lightningAge, this._lightningDuration);
+    } else {
+      this.stormLightningPulse = 0.0;
+    }
+    return this.stormLightningPulse;
+  }
+
+  triggerStormLightning(durationSec = 0.44) {
+    this._lightningDuration = Math.max(0.18, durationSec);
+    this._lightningAge = 0.001;
+    this.stormLightningPulse = evaluateLightningDoubleFlicker(this._lightningAge, this._lightningDuration);
+    return this.stormLightningPulse;
+  }
+
   _syncThreeSceneAndRender(effectiveZone, scaledDt, hitstopActive) {
     const isStorePortrait = effectiveZone.id === "ZONE_STORE_STORM";
+    const isStormZone = effectiveZone.id === "ZONE_A" || isStorePortrait;
+    const stormBoost = isStormZone ? clamp(this.stormLightningPulse || 0.0, 0.0, 1.0) * 0.35 : 0.0;
 
     // 1. Sync CameraChoreographer -> THREE.PerspectiveCamera
     this.threeCamera.position.set(this.camera.eye[0], this.camera.eye[1], this.camera.eye[2]);
@@ -1543,26 +1663,30 @@ export class InfinityBladeRenderer {
     this.threeCamera.updateProjectionMatrix();
     this.threeCamera.updateMatrixWorld();
 
-    // 2. Sync Equirectangular AI Panorama Skybox + PMREM Environment IBL
+    // 2. Sync Equirectangular AI Panorama Skybox + PMREM Environment IBL (+ distant storm-horizon sheet lightning reflection!)
     const panoUri = ZONE_SKY_PANORAMAS[effectiveZone.id] || ZONE_SKY_PANORAMAS.ZONE_A;
     const panoEntry = this.skyPanoramaCache.get(panoUri);
     if (panoEntry) {
       this.threeScene.background = panoEntry.bgTex;
       this.threeScene.environment = panoEntry.envTex;
       this.threeScene.backgroundBlurriness = isStorePortrait ? 0.035 : 0.008;
-      this.threeScene.backgroundIntensity = effectiveZone.id.startsWith("ZONE_D") ? 0.65 : 0.92;
-      this.threeScene.environmentIntensity = isStorePortrait ? 0.92 : 0.68;
+      this.threeScene.backgroundIntensity = (effectiveZone.id.startsWith("ZONE_D") ? 0.65 : 0.92) + stormBoost * 0.62;
+      this.threeScene.environmentIntensity = (isStorePortrait ? 0.92 : 0.68) + stormBoost * 0.72;
     } else {
       this.threeScene.background = new THREE.Color(
-        effectiveZone.skyHorizon[0] * 0.65,
-        effectiveZone.skyHorizon[1] * 0.65,
-        effectiveZone.skyHorizon[2] * 0.65
+        effectiveZone.skyHorizon[0] * 0.65 + stormBoost * 0.32,
+        effectiveZone.skyHorizon[1] * 0.65 + stormBoost * 0.38,
+        effectiveZone.skyHorizon[2] * 0.65 + stormBoost * 0.48
       );
       this.threeScene.environment = this.fallbackEnvMap;
-      this.threeScene.environmentIntensity = isStorePortrait ? 0.92 : 0.68;
+      this.threeScene.environmentIntensity = (isStorePortrait ? 0.92 : 0.68) + stormBoost * 0.72;
     }
 
-    this.threeScene.fog.color.setRGB(effectiveZone.fogColor[0], effectiveZone.fogColor[1], effectiveZone.fogColor[2]);
+    this.threeScene.fog.color.setRGB(
+      effectiveZone.fogColor[0] + stormBoost * 0.16,
+      effectiveZone.fogColor[1] + stormBoost * 0.20,
+      effectiveZone.fogColor[2] + stormBoost * 0.26
+    );
     this.threeScene.fog.density = isStorePortrait ? 0.0015 : effectiveZone.fogDensity * 0.85;
 
     // 3. Sync Sun Shadow Light (dynamic ±4.8m tight duel ortho frustum = 4.7mm texel density), Studio Fill, Hemisphere & Rim
@@ -1593,16 +1717,16 @@ export class InfinityBladeRenderer {
       this.studioFillLight.target.position.set(pRoot[0], pRoot[1] + 1.05, pRoot[2]);
       this.studioFillLight.target.updateMatrixWorld();
       this.studioFillLight.color.setRGB(0.76, 0.86, 1.0);
-      this.studioFillLight.intensity = 0.92;
+      this.studioFillLight.intensity = 0.92 + stormBoost * 0.45;
 
-      this.hemiLight.color.setRGB(0.26, 0.32, 0.42);
+      this.hemiLight.color.setRGB(0.26 + stormBoost * 0.40, 0.32 + stormBoost * 0.46, 0.42 + stormBoost * 0.56);
       this.hemiLight.groundColor.setRGB(0.11, 0.12, 0.15);
 
       this.rimDirLight.position.set(pRoot[0] - 2.1, pRoot[1] + 2.5, pRoot[2] - 2.6);
       this.rimDirLight.target.position.set(pRoot[0], pRoot[1] + 1.15, pRoot[2]);
       this.rimDirLight.target.updateMatrixWorld();
       this.rimDirLight.color.setRGB(0.68, 0.85, 1.0);
-      this.rimDirLight.intensity = 1.22;
+      this.rimDirLight.intensity = 1.22 + stormBoost;
     } else {
       this.sunLight.position.set(center[0] + sd[0] * 14, center[1] + sd[1] * 14, center[2] + sd[2] * 14);
       this.sunLight.target.position.set(center[0], center[1] + 0.8, center[2]);
@@ -1619,25 +1743,25 @@ export class InfinityBladeRenderer {
       this.studioFillLight.target.position.set(center[0], center[1] + 1.0, center[2]);
       this.studioFillLight.target.updateMatrixWorld();
       this.studioFillLight.color.setRGB(0.74, 0.84, 0.98);
-      this.studioFillLight.intensity = 0.22;
+      this.studioFillLight.intensity = 0.22 + stormBoost * 0.50;
 
       this.hemiLight.color.setRGB(
-        effectiveZone.shadowSkyColor[0] * 1.20,
-        effectiveZone.shadowSkyColor[1] * 1.20,
-        effectiveZone.shadowSkyColor[2] * 1.20
+        effectiveZone.shadowSkyColor[0] * 1.20 + stormBoost * 0.42,
+        effectiveZone.shadowSkyColor[1] * 1.20 + stormBoost * 0.48,
+        effectiveZone.shadowSkyColor[2] * 1.20 + stormBoost * 0.58
       );
       this.hemiLight.groundColor.setRGB(0.06, 0.06, 0.08);
 
-      // Rim light positioned opposite camera/sun behind actors for crisp silhouette highlight
+      // Rim light positioned opposite camera/sun behind actors for crisp silhouette highlight (+0.35 storm lightning boost!)
       this.rimDirLight.position.set(center[0] - sd[0] * 9, center[1] + 2.8, center[2] - sd[2] * 9);
       this.rimDirLight.target.position.set(center[0], center[1] + 1.2, center[2]);
       this.rimDirLight.target.updateMatrixWorld();
       this.rimDirLight.color.setRGB(
-        clamp(effectiveZone.rimColor[0], 0, 1.1),
-        clamp(effectiveZone.rimColor[1], 0, 1.1),
-        clamp(effectiveZone.rimColor[2], 0, 1.1)
+        clamp(effectiveZone.rimColor[0] + stormBoost * 0.15, 0, 1.1),
+        clamp(effectiveZone.rimColor[1] + stormBoost * 0.18, 0, 1.1),
+        clamp(effectiveZone.rimColor[2] + stormBoost * 0.22, 0, 1.1)
       );
-      this.rimDirLight.intensity = 0.65;
+      this.rimDirLight.intensity = 0.65 + stormBoost;
     }
 
     for (let i = 0; i < MAX_POINT_LIGHTS; i++) {
@@ -1924,6 +2048,19 @@ export class InfinityBladeRenderer {
         }
         sm.scale.set(width, len, 1);
         sm.material.blending = THREE.AdditiveBlending;
+      } else if (p.mode === 5) {
+        const coinTex = this._coinGemTex || this._radialGlowTex;
+        if (sm.material.map !== coinTex) {
+          sm.material.map = coinTex;
+          sm.material.needsUpdate = true;
+        }
+        const diam = clamp(p.size * 1.75, 0.032, 0.16);
+        const spinSquash = Math.max(0.28, Math.abs(Math.cos(p.spinPhase || 0.0)));
+        sm.position.set(p.x, p.y, p.z);
+        sm.lookAt(this.threeCamera.position);
+        sm.rotateZ((p.spinPhase || 0.0) * 0.35);
+        sm.scale.set(diam * spinSquash, diam, 1);
+        sm.material.blending = THREE.AdditiveBlending;
       } else if (p.mode === 4) {
         if (sm.material.map !== this._radialGlowTex) {
           sm.material.map = this._radialGlowTex;
@@ -2203,6 +2340,7 @@ export class InfinityBladeRenderer {
     }
 
     const effectiveZone = this._updatePointLightsAndContacts();
+    this._stepStormLightning(rawDt, effectiveZone.id);
 
     if (!camStep.hitstopActive) {
       if (effectiveZone.id !== "ZONE_STORE_STORM" && scaledDt > 0) {

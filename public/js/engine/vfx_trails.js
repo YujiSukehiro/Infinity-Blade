@@ -125,7 +125,7 @@ void main() {
     fragColor = vec4(v_color.rgb * (0.85 + core * 1.4) * a, a);
     return;
   }
-  if (v_mode > 1.5) {
+  if (v_mode > 1.5 && v_mode < 2.5) {
     // Tapered razor-sharp white-blue radial Parry streak (step_201_shot_4)
     float across = abs(v_quadUV.x);
     float along = 1.0 - abs(v_quadUV.y);
@@ -538,6 +538,193 @@ export class SlashTrailAndParticleSystem {
   }
 
   /**
+   * Spawns a 3D interactive loot fountain (`kind`: `'gold'` | `'chest'` | `'potion'` | `'key'`)
+   * launching gleaming spinning gold coins / faceted gems on `-9.8 m/s^2` ballistic bounce arcs
+   * or buoyant swirling emerald healing motes when opening chests & collecting world pickups!
+   */
+  spawnLootFountain(pos = [0, 0, 0], kind = "gold", options = {}) {
+    const px = Array.isArray(pos) ? (pos[0] ?? 0) : (pos?.x ?? 0);
+    const rawY = Array.isArray(pos) ? (pos[1] ?? 0) : (pos?.y ?? 0);
+    const pz = Array.isArray(pos) ? (pos[2] ?? 0) : (pos?.z ?? 0);
+    const floorY = (options.groundY != null ? options.groundY : rawY) + 0.03;
+    const rawKind = String(kind || "gold").toLowerCase();
+    const normKind = rawKind.includes("chest") || rawKind.includes("ornate") || rawKind.includes("wooden")
+      ? "chest"
+      : rawKind.includes("potion") || rawKind.includes("vial") || rawKind.includes("heal")
+        ? "potion"
+        : rawKind.includes("key")
+          ? "key"
+          : "gold";
+    const sy = rawY + (normKind === "chest" ? 0.44 : 0.24);
+
+    if (normKind === "potion") {
+      // Buoyant swirling emerald healing motes + crystalline -9.8g elixir droplets
+      for (let i = 0; i < 18; i++) {
+        const ang = (i / 18) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+        const rad = 0.06 + Math.random() * 0.18;
+        const brightMint = i % 3 === 0;
+        this._emitParticle({
+          x: px + Math.cos(ang) * rad,
+          y: sy + Math.random() * 0.16,
+          z: pz + Math.sin(ang) * rad,
+          px: px + Math.cos(ang) * rad,
+          py: sy,
+          pz: pz + Math.sin(ang) * rad,
+          vx: Math.cos(ang) * (0.35 + Math.random() * 0.55),
+          vy: 1.35 + Math.random() * 1.65,
+          vz: Math.sin(ang) * (0.35 + Math.random() * 0.55),
+          gravity: 0.32,
+          drag: 0.85,
+          swirlPhase: ang,
+          swirlFreq: 3.8 + Math.random() * 2.4,
+          swirlAmp: 0.42 + Math.random() * 0.28,
+          r: brightMint ? 0.85 : 0.24,
+          g: brightMint ? 3.20 : 2.85,
+          b: brightMint ? 1.75 : 1.05,
+          alpha: 0.94,
+          size: 0.036 + Math.random() * 0.028,
+          bellFade: true,
+          lootKind: "potion",
+          mode: 4,
+          age: 0,
+          maxLife: 0.78 + Math.random() * 0.45,
+        });
+      }
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2 + Math.random() * 0.3;
+        const hSpd = 0.85 + Math.random() * 0.95;
+        this._emitParticle({
+          x: px, y: sy, z: pz,
+          px: px, py: sy, pz: pz,
+          vx: Math.cos(ang) * hSpd,
+          vy: 2.5 + Math.random() * 1.4,
+          vz: Math.sin(ang) * hSpd,
+          floorY,
+          bounce: 0.34,
+          gravity: -9.8,
+          drag: 0.75,
+          spinPhase: Math.random() * Math.PI * 2,
+          spinSpeed: 8.5 + Math.random() * 6.0,
+          r: 0.45, g: 3.05, b: 1.35,
+          alpha: 0.96,
+          size: 0.042 + Math.random() * 0.018,
+          lootKind: "potion",
+          mode: 5,
+          age: 0,
+          maxLife: 0.72 + Math.random() * 0.28,
+        });
+      }
+      this.spawnGroundShockwave([px, floorY - 0.03, pz], {
+        radius: 0.95,
+        color: "#22EE88",
+        count: 8,
+        groundY: floorY - 0.03,
+        duration: 0.36,
+      });
+      return;
+    }
+
+    const coinCount = normKind === "chest" ? 22 : normKind === "key" ? 14 : 16;
+    const gemCount = normKind === "chest" ? 8 : normKind === "key" ? 8 : 0;
+    const sparkCount = normKind === "chest" ? 10 : 8;
+
+    // 1. Spinning 24k Gold Coins on `-9.8 m/s^2` ballistic bounce arcs!
+    for (let i = 0; i < coinCount; i++) {
+      const ang = (i / coinCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.32;
+      const hSpd = (normKind === "chest" ? 1.25 : 0.95) + Math.random() * 1.35;
+      const vy = (normKind === "chest" ? 3.55 : 2.95) + Math.random() * 1.85;
+      this._emitParticle({
+        x: px + Math.cos(ang) * 0.08,
+        y: sy,
+        z: pz + Math.sin(ang) * 0.08,
+        px, py: sy, pz,
+        vx: Math.cos(ang) * hSpd,
+        vy,
+        vz: Math.sin(ang) * hSpd,
+        floorY,
+        bounce: 0.44,
+        gravity: -9.8,
+        drag: 0.65,
+        spinPhase: Math.random() * Math.PI * 2,
+        spinSpeed: 10.0 + Math.random() * 8.0,
+        r: 2.95,
+        g: 2.22 + Math.random() * 0.35,
+        b: 0.52 + Math.random() * 0.25,
+        alpha: 0.98,
+        size: 0.052 + Math.random() * 0.024,
+        lootKind: normKind,
+        mode: 5,
+        age: 0,
+        maxLife: 0.82 + Math.random() * 0.36,
+      });
+    }
+
+    // 2. Faceted Aegis-Cyan / Ruby / Emerald Gems (Chests & Skeleton Keys)
+    const gemPalettes = normKind === "key"
+      ? [[0.35, 2.65, 3.25], [2.95, 2.35, 0.72]]
+      : [[0.35, 2.65, 3.25], [3.10, 0.55, 0.95], [0.45, 2.95, 1.25]];
+    for (let i = 0; i < gemCount; i++) {
+      const ang = (i / gemCount) * Math.PI * 2 + 0.25;
+      const hSpd = 1.05 + Math.random() * 1.25;
+      const gp = gemPalettes[i % gemPalettes.length];
+      this._emitParticle({
+        x: px, y: sy + 0.05, z: pz,
+        px, py: sy, pz,
+        vx: Math.cos(ang) * hSpd,
+        vy: 3.85 + Math.random() * 1.75,
+        vz: Math.sin(ang) * hSpd,
+        floorY,
+        bounce: 0.48,
+        gravity: -9.8,
+        drag: 0.58,
+        spinPhase: Math.random() * Math.PI * 2,
+        spinSpeed: 12.0 + Math.random() * 7.0,
+        r: gp[0], g: gp[1], b: gp[2],
+        alpha: 0.99,
+        size: 0.058 + Math.random() * 0.022,
+        lootKind: normKind,
+        mode: 5,
+        age: 0,
+        maxLife: 0.88 + Math.random() * 0.34,
+      });
+    }
+
+    // 3. Celebratory Golden / Cyan Glint Sparks
+    for (let i = 0; i < sparkCount; i++) {
+      const ang = (i / sparkCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
+      const spd = 2.2 + Math.random() * 2.4;
+      const isKey = normKind === "key";
+      this._emitParticle({
+        x: px, y: sy + 0.06, z: pz,
+        px, py: sy + 0.06, pz,
+        vx: Math.cos(ang) * spd,
+        vy: 2.6 + Math.random() * 2.2,
+        vz: Math.sin(ang) * spd,
+        floorY,
+        gravity: -9.8,
+        drag: 1.6,
+        r: isKey ? 1.25 : 3.0,
+        g: isKey ? 2.75 : 2.45,
+        b: isKey ? 3.25 : 1.05,
+        alpha: 0.95,
+        size: 0.036 + Math.random() * 0.020,
+        lootKind: normKind,
+        mode: 0,
+        age: 0,
+        maxLife: 0.42 + Math.random() * 0.24,
+      });
+    }
+
+    this.spawnGroundShockwave([px, floorY - 0.03, pz], {
+      radius: normKind === "chest" ? 1.35 : 1.05,
+      color: normKind === "key" ? "#00D8FF" : "#FFD24C",
+      count: normKind === "chest" ? 12 : 8,
+      groundY: floorY - 0.03,
+      duration: 0.38,
+    });
+  }
+
+  /**
    * Emits buoyant rising glowing brazier/sconce embers around active flickering zone `pointLights` (`gold_02`).
    */
   updateAmbientEmbers(dt, pointLights) {
@@ -634,12 +821,23 @@ export class SlashTrailAndParticleSystem {
         p.x += Math.cos(p.swirlPhase) * p.swirlAmp * dt;
         p.z += Math.sin(p.swirlPhase * 0.87) * p.swirlAmp * dt;
       }
+      if (p.spinSpeed) {
+        p.spinPhase = (p.spinPhase || 0) + p.spinSpeed * dt;
+      }
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.z += p.vz * dt;
       if (p.floorY != null && p.y < p.floorY) {
         p.y = p.floorY;
-        if (p.vy < 0) p.vy = 0;
+        if (p.vy < 0) {
+          if (p.bounce && Math.abs(p.vy) > 0.45) {
+            p.vy = -p.vy * p.bounce;
+            p.vx *= 0.78;
+            p.vz *= 0.78;
+          } else {
+            p.vy = 0;
+          }
+        }
       }
     }
   }

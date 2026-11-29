@@ -589,6 +589,8 @@ export class CombatInputController {
     this.dodgeSizeScale = options.dodgeSizeScale ?? 1.0;
     this.safeInsets = options.safeInsets ?? { top: 0, right: 0, bottom: 0, left: 0 };
     this.magicEquipped = options.magicEquipped ?? true;
+    this.superReady = Boolean(options.superReady);
+    this.stabActive = Boolean(options.stabActive);
     this.mode = options.mode ?? 'COMBAT'; // 'COMBAT' | 'CLASH_QTE' | 'MAGIC_RUNE'
 
     this.onIntent = options.onIntent ?? null;
@@ -596,6 +598,7 @@ export class CombatInputController {
 
     this.pointers = new Map();
     this.heldKeys = new Set();
+    this._rightMouseBlockPid = null;
     this.queuedIntents = [];
     this._recomputeHud();
   }
@@ -889,16 +892,22 @@ export class CombatInputController {
   }
 
   /**
-   * Desktop Keyboard Fallback so Mac Chrome/Safari is 100% playable alongside iPhone Touch:
-   * - A / ArrowLeft: Hold Left Dodge (or Shift+Left = Slash Left)
-   * - D / ArrowRight: Hold Right Dodge (or Shift+Right = Slash Right)
-   * - S / Space: Hold Shield Block (or Shift+Down = Slash Down)
-   * - W / ArrowUp: Slash Up (when Shift held or always on I/J/K/L)
-   * - I/J/K/L + U/O/N/. (or Numpad 8/4/2/6/7/9/1/3): Instant 8-directional slashes!
-   * - Q: Super Move | E / M: Magic Canvas | F / Enter: Stab / Clash Tap | Esc / P: Pause
-   * - Keys 1..8 inside MAGIC_RUNE mode emit quick-cast helper `{ type: 'RUNE_QUICK_SPELL', index }`.
+   * First-Class Mac Keyboard + Mouse/Trackpad Controls alongside iPhone Touch:
+   * - A / ArrowLeft: Hold Left Dodge
+   * - D / ArrowRight: Hold Right Dodge
+   * - S / ArrowDown / Shift (Left or Right): Hold Shield Block
+   * - Space: Sword Clash Tap (`CLASH_QTE`) | Stab Tap (`stabActive`) | Super Move (`superReady`) | Hold Block
+   * - Q / E / M: Magic Rune Canvas (`Q` triggers Super when `superReady`, or Magic Rune Canvas via `fallbackMagicTap`)
+   * - Escape / P: Toggle Pause / Resume (or cancel Magic Rune Canvas)
+   * - I/J/K/L + U/O/N/. (or Numpad 8/4/2/6/7/9/1/3, W/ArrowUp): Instant 8-directional slashes!
+   * - Keys 1..8 inside `MAGIC_RUNE` mode quick-cast equipped Ring Spell slot.
    */
   keyDown(code, timeSec = 0, shiftKey = false) {
+    if (code === 'Escape' || code === 'KeyP') {
+      this._emit({ type: 'PAUSE_TAP', timeSec });
+      return;
+    }
+
     if (this.mode === 'CLASH_QTE' && (code === 'Space' || code === 'KeyF' || code === 'Enter')) {
       this._emit({
         type: 'CLASH_TAP',
@@ -910,6 +919,27 @@ export class CombatInputController {
       return;
     }
 
+    if (this.mode === 'MAGIC_RUNE') {
+      const digitMatch = /^Digit([1-8])$/.exec(code);
+      if (digitMatch) {
+        this._emit({ type: 'RUNE_QUICK_KEY', slotIndex: Number(digitMatch[1]) - 1, timeSec });
+      }
+      return;
+    }
+
+    // Spacebar smart contextual trigger on Mac: Stab Reticle -> Super Move (`superReady`) -> Hold Block!
+    if (code === 'Space') {
+      if (this.stabActive) {
+        this._emit({ type: 'STAB_KEY_TAP', timeSec });
+        return;
+      }
+      if (this.superReady) {
+        this._emit({ type: 'SUPER_TAP', fromKey: 'Space', timeSec });
+        return;
+      }
+    }
+
+    const isShiftCode = code === 'ShiftLeft' || code === 'ShiftRight' || code === 'Shift';
     const isHoldKey =
       code === 'KeyA' ||
       code === 'KeyD' ||
@@ -917,24 +947,12 @@ export class CombatInputController {
       code === 'ArrowRight' ||
       code === 'Space' ||
       code === 'KeyS' ||
-      code === 'ArrowDown';
+      code === 'ArrowDown' ||
+      isShiftCode;
 
     if (isHoldKey) {
       if (this.heldKeys.has(code)) return;
       this.heldKeys.add(code);
-    }
-
-    if (code === 'Escape' || code === 'KeyP') {
-      this._emit({ type: 'PAUSE_TAP', timeSec });
-      return;
-    }
-
-    if (this.mode === 'MAGIC_RUNE') {
-      const digitMatch = /^Digit([1-8])$/.exec(code);
-      if (digitMatch) {
-        this._emit({ type: 'RUNE_QUICK_KEY', slotIndex: Number(digitMatch[1]) - 1, timeSec });
-      }
-      return;
     }
 
     const emitKeySlash = (dir) => {
@@ -977,26 +995,21 @@ export class CombatInputController {
       return;
     }
 
-    if (shiftKey) {
-      if (code === 'ArrowLeft' || code === 'KeyA') return emitKeySlash(DIR.L);
-      if (code === 'ArrowRight' || code === 'KeyD') return emitKeySlash(DIR.R);
-      if (code === 'ArrowUp' || code === 'KeyW') return emitKeySlash(DIR.U);
-      if (code === 'ArrowDown' || code === 'KeyS') return emitKeySlash(DIR.D);
-    }
-
+    // Note: Do NOT hijack `A`/`D`/`ArrowLeft`/`ArrowRight` when `Shift` is held so players holding
+    // `Shift` (Shield Block) can seamlessly transition directly into Left/Right Dodge!
     if (code === 'KeyA' || code === 'ArrowLeft') {
       this._emit({ type: 'DODGE_START', side: 'LEFT', timeSec });
     } else if (code === 'KeyD' || code === 'ArrowRight') {
       this._emit({ type: 'DODGE_START', side: 'RIGHT', timeSec });
-    } else if (code === 'Space' || code === 'KeyS' || code === 'ArrowDown') {
+    } else if (code === 'Space' || code === 'KeyS' || code === 'ArrowDown' || isShiftCode) {
       this._emit({ type: 'BLOCK_START', timeSec });
     } else if (code === 'KeyW' || code === 'ArrowUp') {
       emitKeySlash(DIR.U);
     } else if (code === 'KeyQ') {
-      this._emit({ type: 'SUPER_TAP', timeSec });
+      this._emit({ type: 'SUPER_TAP', fromKey: 'KeyQ', fallbackMagicTap: true, timeSec });
     } else if (code === 'KeyE' || code === 'KeyM') {
       if (this.magicEquipped) {
-        this._emit({ type: 'MAGIC_TAP', timeSec });
+        this._emit({ type: 'MAGIC_TAP', fromKey: code, timeSec });
       }
     } else if (code === 'KeyF' || code === 'Enter') {
       this._emit({
@@ -1010,11 +1023,12 @@ export class CombatInputController {
     if (!this.heldKeys.has(code)) return;
     this.heldKeys.delete(code);
 
+    const isShiftCode = code === 'ShiftLeft' || code === 'ShiftRight' || code === 'Shift';
     if (code === 'KeyA' || code === 'ArrowLeft') {
       this._emit({ type: 'DODGE_END', side: 'LEFT', timeSec });
     } else if (code === 'KeyD' || code === 'ArrowRight') {
       this._emit({ type: 'DODGE_END', side: 'RIGHT', timeSec });
-    } else if (code === 'Space' || code === 'KeyS' || code === 'ArrowDown') {
+    } else if (code === 'Space' || code === 'KeyS' || code === 'ArrowDown' || isShiftCode) {
       this._emit({ type: 'BLOCK_END', timeSec });
     }
   }
@@ -1033,8 +1047,18 @@ export class CombatInputController {
     const eventTimeSec = (e) =>
       typeof e?.timeStamp === 'number' && e.timeStamp > 0 ? e.timeStamp * 0.001 : nowSec();
 
+    const onContextMenu = (e) => {
+      if (e.cancelable) e.preventDefault();
+    };
+
     const onPointerDown = (e) => {
       if (e.cancelable) e.preventDefault();
+      // Mac Mouse / Trackpad Secondary Click (`button === 2`) holds Shield Block!
+      if (e.button === 2) {
+        this._rightMouseBlockPid = e.pointerId ?? 'rmb';
+        this._emit({ type: 'BLOCK_START', timeSec: eventTimeSec(e), fromRightMouse: true });
+        return;
+      }
       const rect = element.getBoundingClientRect();
       this.setViewport(rect.width, rect.height, this.safeInsets);
       const { x, yUp } = this.domToLogical(e.clientX, e.clientY, rect);
@@ -1057,6 +1081,15 @@ export class CombatInputController {
     };
 
     const onPointerUp = (e) => {
+      if (
+        this._rightMouseBlockPid !== null &&
+        (e.button === 2 || (e.pointerId ?? 'rmb') === this._rightMouseBlockPid)
+      ) {
+        this._rightMouseBlockPid = null;
+        if (e.cancelable) e.preventDefault();
+        this._emit({ type: 'BLOCK_END', timeSec: eventTimeSec(e), fromRightMouse: true });
+        return;
+      }
       if (!this.pointers.has(e.pointerId)) return;
       if (e.cancelable) e.preventDefault();
       const rect = element.getBoundingClientRect();
@@ -1067,6 +1100,7 @@ export class CombatInputController {
     const resolveEventCode = (e) => {
       if (e.code) return e.code;
       const k = String(e.key || '');
+      if (k === 'Shift') return 'ShiftLeft';
       if (k.length === 1 && /[a-z]/i.test(k)) return `Key${k.toUpperCase()}`;
       if (k.length === 1 && /[0-9]/.test(k)) return `Digit${k}`;
       if (k === ' ') return 'Space';
@@ -1088,6 +1122,7 @@ export class CombatInputController {
       if (code) this.keyUp(code, nowSec());
     };
 
+    element.addEventListener('contextmenu', onContextMenu);
     element.addEventListener('pointerdown', onPointerDown, { passive: false });
     element.addEventListener('pointermove', onPointerMove, { passive: false });
     element.addEventListener('pointerup', onPointerUp, { passive: false });
@@ -1099,6 +1134,7 @@ export class CombatInputController {
     }
 
     return () => {
+      element.removeEventListener('contextmenu', onContextMenu);
       element.removeEventListener('pointerdown', onPointerDown);
       element.removeEventListener('pointermove', onPointerMove);
       element.removeEventListener('pointerup', onPointerUp);

@@ -693,8 +693,77 @@ def build_sculpted_hilt(
         bar = trimesh.creation.box(extents=[guard_width * 0.92, 0.022, 0.024])
         bar.apply_translation([0.0, 0.094, 0.0])
         guard_parts.append(bar)
+    elif guard_style in ("hooked_knuckle", "industrial_knuckle", "offset_duelist"):
+        # Forged S-curved Sabre / Duelist Knuckle-Guard Bow (`wpn_02` Talon, `wpn_11` Saw Tooth, `wpn_24` Unfaithful)!
+        bar = trimesh.creation.box(extents=[guard_width * 0.90, 0.024, 0.026])
+        bar.apply_translation([0.0, 0.094, 0.0])
+        guard_parts.append(bar)
+        k_arc = trimesh.creation.torus(major_radius=0.088, minor_radius=0.009, major_sections=24, minor_sections=12)
+        k_arc.apply_scale([0.78, 1.05, 0.85])
+        k_arc.apply_translation([0.042, 0.006, 0.0])
+        guard_parts.append(k_arc)
+        rear_hook = trimesh.creation.cone(radius=0.015, height=0.058, sections=8)
+        rear_hook.apply_transform(trimesh.transformations.rotation_matrix(0.55, [0, 0, 1]))
+        rear_hook.apply_translation([-half_gw * 0.82, 0.118, 0.0])
+        trim_parts.append(rear_hook)
+    elif guard_style in ("coiled_fangs", "split_fang_jaw", "swept_bat_horns", "horned_magma", "pitted_bronze_crescent", "vertebra_horns", "jagged_obsidian_hooks"):
+        # Twin Curved Predator Fang / Horn Crescent Quillons (`wpn_08` Slither, `wpn_15` Marrow, `wpn_18` Fang, `wpn_29` Ember, `wpn_32` Aeternum, `wpn_37` Khill, `wpn_51` Obsidian)!
+        for sign in (-1.0, 1.0):
+            f_angs = np.linspace(0.0, 1.35, 12)
+            fv_g, ff_g = [], []
+            th_fg = np.linspace(0, 2 * math.pi, 8, endpoint=False)
+            for idx_fa, fa_v in enumerate(f_angs):
+                t_fg = idx_fa / (len(f_angs) - 1)
+                fx_c = sign * (0.024 + (half_gw * 1.04) * math.sin(fa_v * 0.92))
+                fy_c = 0.092 + 0.068 * (1.0 - math.cos(fa_v))
+                fr_c = 0.019 * ((1.0 - t_fg * 0.84) ** 0.75)
+                for af in th_fg:
+                    fv_g.append([fx_c, fy_c + fr_c * math.cos(af), fr_c * 0.82 * math.sin(af)])
+            for k_fg in range(len(f_angs) - 1):
+                a, c = k_fg * 8, (k_fg + 1) * 8
+                for j in range(8):
+                    jn = (j + 1) % 8
+                    if sign > 0:
+                        ff_g.extend([[a + j, c + j, c + jn], [a + j, c + jn, a + jn]])
+                    else:
+                        ff_g.extend([[a + j, c + jn, c + j], [a + j, a + jn, c + jn]])
+            guard_parts.append(trimesh.Trimesh(vertices=fv_g, faces=ff_g, process=False))
+    elif guard_style in ("glacier_shards", "frost_snowflake_crown", "ice_crown_horns"):
+        # Crystalline 6-Spur Frost / Glacier Crown Crossguard (`wpn_33` Frostbite, `wpn_41` Shiver, `wpn_48` Randor)!
+        core_ice = make_octahedron(radius=0.036)
+        core_ice.apply_scale([1.45, 0.82, 0.62])
+        core_ice.apply_translation([0.0, 0.098, 0.0])
+        guard_parts.append(core_ice)
+        for sign in (-1.0, 1.0):
+            for s_ang, s_len in [(0.18, half_gw * 1.12), (0.58, half_gw * 0.82), (-0.24, half_gw * 0.68)]:
+                c_sp = trimesh.creation.cone(radius=0.016, height=s_len, sections=5)
+                c_sp.apply_transform(trimesh.transformations.rotation_matrix(sign * math.pi * 0.5, [0, 1, 0]))
+                c_sp.apply_transform(trimesh.transformations.rotation_matrix(sign * s_ang, [0, 0, 1]))
+                c_sp.apply_translation([sign * 0.022, 0.098, 0.0])
+                guard_parts.append(c_sp)
+    elif guard_style in ("forked_energy_prongs", "counterweight_angled", "minimal_emitter_collar"):
+        # Sleek Tuning-Fork / Angled Counterweight Emitter Guard (`wpn_34` Nerrix, `wpn_42` Ricochet, `wpn_52` Shard)!
+        collar_e = trimesh.creation.box(extents=[guard_width * 0.72, 0.030, 0.030])
+        collar_e.apply_translation([0.0, 0.096, 0.0])
+        guard_parts.append(collar_e)
+        for sign in (-1.0, 1.0):
+            fork_p = trimesh.creation.box(extents=[0.018, 0.092, 0.022])
+            fork_p.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.28, [0, 0, 1]))
+            fork_p.apply_translation([sign * (half_gw * 0.66), 0.132, 0.0])
+            trim_parts.append(fork_p)
     else:
-        # Tapered Octagonal Quillons with waisted center & flared Gothic tip finials (`step_315_shot_2`!)
+        # Tapered Octagonal Knightly Quillons (`wpn_01` Steel Sword, `wpn_09` Oathborn, `wpn_10` Claymourn, `wpn_40` Bobi):
+        # Waisted center + flared Gothic diamond-stop finials + central faceted shield-medallion & bolster rain-guard (`chappe`)!
+        chappe = trimesh.creation.cylinder(radius=0.028, height=0.024, sections=8)
+        chappe.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [1, 0, 0]))
+        chappe.apply_scale([1.15, 1.0, 0.68])
+        chappe.apply_translation([0.0, 0.114, 0.0])
+        trim_parts.append(chappe)
+        for zs_m in (-0.019, +0.019):
+            med = make_octahedron(radius=0.014)
+            med.apply_scale([1.05, 1.35, 0.45])
+            med.apply_translation([0.0, 0.096, zs_m])
+            trim_parts.append(med)
         tilt = -0.22 if "downturned" in guard_style else (0.18 if "horned" in guard_style else 0.03)
         for sign in (-1.0, 1.0):
             xs_q = np.linspace(0.032, half_gw * 1.06, 10)
@@ -703,7 +772,7 @@ def build_sculpted_hilt(
             for xk in xs_q:
                 tq = (xk - 0.032) / max(1e-5, half_gw * 1.06 - 0.032)
                 # Waisted mid-quillon flaring gracefully at tip!
-                waist = 0.88 - 0.26 * math.sin(tq * math.pi * 0.78) + 0.52 * (tq ** 2.4)
+                waist = 0.88 - 0.26 * math.sin(tq * math.pi * 0.78) + 0.56 * (tq ** 2.2)
                 yq = 0.095 + tilt * (xk - 0.032)
                 ry_q = 0.017 * waist
                 rz_q = 0.014 * waist
@@ -717,10 +786,9 @@ def build_sculpted_hilt(
                         qf.extend([[a + j, c + j, c + jn], [a + j, c + jn, a + jn]])
                     else:
                         qf.extend([[a + j, c + jn, c + j], [a + j, a + jn, c + jn]])
-            # End cap fan at tip
             tip_base = (len(xs_q) - 1) * 8
             tip_apex_idx = len(qv)
-            qv.append([sign * (half_gw * 1.14), 0.095 + tilt * (half_gw * 1.10 - 0.032), 0.0])
+            qv.append([sign * (half_gw * 1.15), 0.095 + tilt * (half_gw * 1.11 - 0.032), 0.0])
             for j in range(8):
                 jn = (j + 1) % 8
                 if sign > 0:
@@ -1874,9 +1942,12 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
     x_curve = curv * 0.28 * (t_norm ** 1.85)
     if "flamberge" in profile:
         x_curve = x_curve + 0.014 * np.sin(t_norm * 6.0 * 2.0 * math.pi) * (1.0 - t_norm * 0.5)
-    elif "zigzag" in profile or "thunderbolt" in profile:
-        # `wpn_21` (*Bolt*): Sharp angular lightning-bolt kink offsets along blade!
+    elif "zigzag" in profile or "thunderbolt" in profile or "stepped_lightning" in profile:
+        # `wpn_07` (*Sword of Storms*) & `wpn_21` (*Bolt*): Sharp angular lightning-bolt kink offsets along blade!
         x_curve = x_curve + 0.020 * (2.0 * np.abs(2.0 * ((t_norm * 3.5) - np.floor(t_norm * 3.5 + 0.5))) - 1.0) * (1.0 - 0.45 * t_norm)
+    elif "hawkbill" in profile:
+        # `wpn_02` (*Talon*): Predatory forward-curving hawkbill hook toward the tip!
+        x_curve = x_curve - 0.042 * (t_norm ** 2.35)
 
     notch_specs = None
     if notches > 0:
@@ -1984,14 +2055,26 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
             c_eye = trimesh.creation.annulus(r_min=0.012, r_max=0.022, height=ht_ring * 2.15, sections=20)
             c_eye.apply_translation([xc_ring - width * 0.12, yc_ring, 0.0])
             b.add_mesh(c_eye, mat_trim, crease_deg=32.0)
+        elif any(k in profile for k in ("arming_fuller", "ricasso", "notched_broadsword", "faceted_angular")):
+            # Knightly Arming / Longsword Squared Ricasso Bolster + Parrying Schilt Lugs (`wpn_01` Steel Sword, `wpn_09` Oathborn, `wpn_10` Claymourn, `wpn_42` Ricochet)!
+            ric_h = 0.088
+            ric = trimesh.creation.box(extents=[width * 0.92, ric_h, thick * 1.16])
+            ric.apply_translation([0.0, 0.112 + ric_h * 0.5, 0.0])
+            b.add_mesh(ric, mat_secondary, crease_deg=30.0)
+            for sgn_l in (-1.0, 1.0):
+                schilt = trimesh.creation.cone(radius=0.011, height=width * 0.44, sections=6)
+                schilt.apply_transform(trimesh.transformations.rotation_matrix(sgn_l * math.pi * 0.5, [0, 1, 0]))
+                schilt.apply_translation([sgn_l * width * 0.42, 0.112 + ric_h, 0.0])
+                b.add_mesh(schilt, mat_trim, crease_deg=26.0)
 
         # Discrete angular Pangean/Aegis rune glyphs inlaid inside the recessed fuller (`gold_03` benchmark!)
         if emi_intensity > 0.05:
             for rg in build_etched_pangean_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=12):
                 b.add_mesh(rg, mat_emissive, crease_deg=32.0)
-        elif length >= 0.94 and float(pal["metallic"]) > 0.65:
-            # Noble non-elemental greatswords (`Claymourn`, `Grayson`, etc.) get subtle gilded/trim-metal etched Pangean fuller runes!
-            for rg in build_etched_pangean_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=10):
+        elif float(pal["metallic"]) > 0.62 and length >= 0.82:
+            # Starter & mid-tier forged knightly blades (`wpn_01` Steel Sword, `wpn_09` Oathborn, `wpn_10` Claymourn, `wpn_42` Ricochet)
+            # get subtle non-emissive damascene/trim-metal etched Pangean maker's runes inside the deep fuller!
+            for rg in build_etched_pangean_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=9):
                 b.add_mesh(rg, mat_trim, crease_deg=32.0)
 
     return b

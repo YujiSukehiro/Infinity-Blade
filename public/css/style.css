@@ -496,6 +496,80 @@ body {
   border-radius: 999px;
 }
 
+/* Cinematic Top-Left Gold-Filigree Chapter Title Plate (Cycle 04) */
+.ib-chapter-plate {
+  position: absolute;
+  top: calc(var(--safe-top) + 10px);
+  left: var(--safe-left);
+  z-index: 25;
+  max-width: min(410px, 43vw);
+  padding: 7px 20px 8px 12px;
+  border-left: 2.5px solid var(--ib-gold-bright);
+  background: linear-gradient(
+    90deg,
+    rgba(5, 10, 18, 0.90) 0%,
+    rgba(7, 13, 24, 0.68) 66%,
+    rgba(5, 10, 18, 0) 100%
+  );
+  box-shadow: -2px 0 12px rgba(238, 196, 98, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  pointer-events: none;
+  animation: ibChapterPlateFade 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ibChapterPlateFade {
+  0% { opacity: 0; transform: translateX(-10px); }
+  14% { opacity: 1; transform: translateX(0); }
+  78% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(-4px); }
+}
+
+.ib-chapter-title {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: clamp(0.76rem, 1.55vw, 0.94rem);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #f6dfb0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.96), 0 0 14px rgba(238, 196, 98, 0.32);
+  line-height: 1.18;
+}
+
+.ib-chapter-rule {
+  width: min(220px, 32vw);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.9;
+}
+
+.ib-chapter-rule-diamond {
+  width: 11px;
+  height: 7px;
+  flex-shrink: 0;
+}
+
+.ib-chapter-rule-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(238, 196, 98, 0.92) 0%, rgba(107, 228, 255, 0.48) 58%, transparent 100%);
+}
+
+.ib-chapter-subtitle {
+  font-family: var(--ib-font-ui);
+  font-weight: 700;
+  font-size: clamp(0.62rem, 1.18vw, 0.74rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9edcff;
+  opacity: 0.92;
+  text-shadow: 0 1px 4px #000;
+  line-height: 1.2;
+}
+
 /* ============================================================================
  * SCREEN 03: EXPLORATION HUD (step_356_shot_1 & step_356_shot_2)
  * ============================================================================ */
@@ -924,20 +998,24 @@ body {
 }
 
 /* Bold Cyan Eurostile Callouts (HUGE HIT, PARRY BREAK!, BLOCK BREAK! — step_361 & step_27) */
-.ib-callout-banner {
+.ib-callout-banner,
+.ib-combat-callout {
   position: absolute;
   left: 50%;
-  top: calc(var(--safe-top) + 46px);
+  top: calc(var(--safe-top) + 42px);
   transform: translateX(-50%);
   font-family: var(--ib-font-display);
   font-weight: 900;
-  font-size: clamp(1.5rem, 3.8vw, 2.55rem);
+  font-size: clamp(1.48rem, 3.7vw, 2.45rem);
+  line-height: 1.05;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   color: #74dcff;
   -webkit-text-stroke: 1.5px #0c2238;
   text-shadow: 0 3px 0 #071320, 0 0 20px rgba(68, 196, 255, 0.65);
+  pointer-events: none;
+  z-index: 26;
   animation: ibBannerPop 0.78s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
 }
 
@@ -945,22 +1023,77 @@ body {
   0% { opacity: 0; transform: translateX(-50%) scale(1.42); }
   18% { opacity: 1; transform: translateX(-50%) scale(1.0); }
   78% { opacity: 1; transform: translateX(-50%) scale(1.0); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.96); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(0.96); }
 }
 
-.ib-callout-banner.is-mega {
+.ib-callout-banner.is-mega,
+.ib-combat-callout.is-mega {
   color: #ffe89c;
   -webkit-text-stroke: 1.6px #2a1804;
   text-shadow: 0 3px 0 #140b02, 0 0 22px rgba(255, 210, 92, 0.85), 0 0 34px rgba(82, 214, 255, 0.65);
-  font-size: clamp(1.65rem, 4.2vw, 2.85rem);
+  font-size: clamp(1.62rem, 4.05vw, 2.75rem);
 }
 
-.ib-callout-banner.is-ultra {
+.ib-callout-banner.is-ultra,
+.ib-combat-callout.is-ultra {
   color: #fff5ba;
   -webkit-text-stroke: 1.8px #381a02;
   text-shadow: 0 4px 0 #1a0900, 0 0 26px rgba(255, 184, 48, 0.98), 0 0 44px rgba(255, 108, 36, 0.82);
-  font-size: clamp(1.82rem, 4.7vw, 3.2rem);
+  font-size: clamp(1.76rem, 4.4vw, 3.05rem);
   letter-spacing: 0.09em;
+}
+
+/* Dedicated Secondary Sub-Alert Pill Lane (+42px below primary callout — zero collision on SUPER READY! + HUGE HIT!) */
+.ib-combat-sub-alert {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--safe-top) + 84px);
+  transform: translateX(-50%);
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(5, 12, 24, 0.90) 0%, rgba(12, 26, 48, 0.94) 50%, rgba(5, 12, 24, 0.90) 100%);
+  border: 1px solid rgba(116, 220, 255, 0.78);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85), 0 0 14px rgba(48, 176, 255, 0.42), inset 0 1px 0 rgba(214, 246, 255, 0.25);
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: clamp(0.72rem, 1.5vw, 0.9rem);
+  line-height: 1.15;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #8ce8ff;
+  text-shadow: 0 1px 3px #000, 0 0 10px rgba(72, 204, 255, 0.55);
+  pointer-events: none;
+  z-index: 26;
+  animation: ibSubAlertPop 0.92s cubic-bezier(0.2, 0.9, 0.3, 1.12) forwards;
+}
+
+.ib-combat-sub-alert.is-gold {
+  border-color: rgba(238, 196, 98, 0.82);
+  background: linear-gradient(90deg, rgba(16, 12, 6, 0.90) 0%, rgba(34, 24, 10, 0.94) 50%, rgba(16, 12, 6, 0.90) 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85), 0 0 14px rgba(238, 196, 98, 0.42), inset 0 1px 0 rgba(255, 240, 190, 0.28);
+  color: #ffe596;
+  text-shadow: 0 1px 3px #000, 0 0 10px rgba(255, 210, 96, 0.55);
+}
+
+.ib-combat-sub-alert.is-crimson {
+  border-color: rgba(255, 104, 104, 0.84);
+  background: linear-gradient(90deg, rgba(24, 6, 10, 0.92) 0%, rgba(46, 12, 18, 0.95) 50%, rgba(24, 6, 10, 0.92) 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.86), 0 0 14px rgba(255, 68, 68, 0.46), inset 0 1px 0 rgba(255, 200, 200, 0.24);
+  color: #ff8a92;
+  text-shadow: 0 1px 3px #000, 0 0 10px rgba(255, 76, 76, 0.6);
+}
+
+.ib-combat-sub-alert.is-silver {
+  border-color: rgba(176, 198, 224, 0.68);
+  color: #dceaff;
+}
+
+@keyframes ibSubAlertPop {
+  0% { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.92); }
+  16% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.0); }
+  80% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(5px) scale(0.96); }
 }
 
 /* Slow-Mo Magic Cast-Time Countdown Bar */

@@ -1003,22 +1003,136 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
                     guard_plate.apply_translation([sgn * w * 0.19, fy_m + 0.026, boss_z * 0.76 + 0.006])
                     b.add_mesh(guard_plate, mat_rim, crease_deg=28.0)
     else:
-        # Classic domed/faceted metallic umbo boss + riveted flange + crossed heraldic reinforcement bars!
-        umbo_flange = trimesh.creation.annulus(r_min=w * 0.125, r_max=w * 0.195, height=0.012, sections=32)
-        umbo_flange.apply_translation([0.0, 0.02, boss_z - 0.003])
+        # Bespoke Mid-Tier Heraldic Shield Reliefs (`shd_02..19` — Cycle 04 Craft Pass!)
+        motif = rec["reliefMotif"]
+        umbo_flange = trimesh.creation.annulus(r_min=w * 0.120, r_max=w * 0.195, height=0.014, sections=32)
+        umbo_flange.apply_translation([0.0, 0.02, boss_z - 0.002])
         b.add_mesh(umbo_flange, mat_rim, crease_deg=32.0)
 
-        boss = trimesh.creation.icosphere(subdivisions=2, radius=w * 0.135)
+        boss = trimesh.creation.icosphere(subdivisions=2, radius=w * 0.130)
         boss.apply_scale([1.0, 1.0, 0.46])
         boss.apply_translation([0.0, 0.02, boss_z])
         b.add_mesh(boss, mat_rim, crease_deg=42.0)
 
-        v_bar = trimesh.creation.box(extents=[0.034, h * 0.74, 0.018])
-        v_bar.apply_translation([0.0, 0.0, boss_z * 0.72])
-        b.add_mesh(v_bar, mat_sec, crease_deg=30.0)
-        h_bar = trimesh.creation.box(extents=[w * 0.74, 0.034, 0.018])
-        h_bar.apply_translation([0.0, 0.04, boss_z * 0.72])
-        b.add_mesh(h_bar, mat_sec, crease_deg=30.0)
+        if "gear_teeth" in motif or sid == "shd_03":
+            # `shd_03` (*Grummun*): 12-tooth forged bronze-iron gear ring around the umbo!
+            for gti in range(12):
+                ga_t = gti * 2.0 * math.pi / 12.0
+                g_tooth = trimesh.creation.box(extents=[0.024, 0.032, 0.018])
+                g_tooth.apply_transform(trimesh.transformations.rotation_matrix(ga_t - math.pi * 0.5, [0, 0, 1]))
+                g_tooth.apply_translation([w * 0.22 * math.cos(ga_t), 0.02 + w * 0.22 * math.sin(ga_t), boss_z * 0.85])
+                b.add_mesh(g_tooth, mat_sec, crease_deg=28.0)
+        elif "interlocking_lames" in motif or sid == "shd_08":
+            # `shd_08` (*Prime*): 4 Overlapping V-Chevron Knightly Armor Lames riveted across the face!
+            for li_s, ly_s in enumerate((+0.18, +0.05, -0.08, -0.21)):
+                lw_s = w * (0.38 - 0.05 * li_s)
+                for sgn in (-1.0, 1.0):
+                    lame_p = trimesh.creation.box(extents=[lw_s, 0.048, 0.016])
+                    lame_p.apply_transform(trimesh.transformations.rotation_matrix(sgn * 0.22, [0, 0, 1]))
+                    lame_p.apply_translation([sgn * lw_s * 0.48, ly_s, boss_z * 0.78 + 0.004])
+                    b.add_mesh(lame_p, mat_sec, crease_deg=28.0)
+        elif "tri_ward_nodes" in motif or sid == "shd_09":
+            # `shd_09` (*Supreme Shield*): 3 Glowing Aegis Ward Pylons linked by gilded bus-bars!
+            for wi_s in range(3):
+                wa_s = wi_s * 2.0 * math.pi / 3.0 + math.pi * 0.5
+                wx_s, wy_s = w * 0.24 * math.cos(wa_s), 0.02 + h * 0.22 * math.sin(wa_s)
+                pylon = trimesh.creation.annulus(r_min=0.018, r_max=0.034, height=0.018, sections=6)
+                pylon.apply_translation([wx_s, wy_s, boss_z * 0.80 + 0.005])
+                b.add_mesh(pylon, mat_rim, crease_deg=28.0)
+                if emi_int > 0.05:
+                    w_core = make_octahedron(radius=0.018)
+                    w_core.apply_scale([1.0, 1.0, 0.55])
+                    w_core.apply_translation([wx_s, wy_s, boss_z * 0.80 + 0.010])
+                    b.add_mesh(w_core, mat_emi, crease_deg=24.0)
+                strut_w = trimesh.creation.box(extents=[0.022, h * 0.22, 0.014])
+                strut_w.apply_transform(trimesh.transformations.rotation_matrix(wa_s - math.pi * 0.5, [0, 0, 1]))
+                strut_w.apply_translation([wx_s * 0.5, 0.02 + (wy_s - 0.02) * 0.5, boss_z * 0.84])
+                b.add_mesh(strut_w, mat_sec, crease_deg=28.0)
+        elif "ruby_core" in motif or "silver_filigree" in motif or sid in ("shd_10", "shd_11"):
+            # `shd_10` (*Silverlight*) & `shd_11` (*Ruby Shield*): Ornate Gothic Cross-Filigree + Prong-Set Centerpiece!
+            v_bar = trimesh.creation.box(extents=[0.032, h * 0.76, 0.018])
+            v_bar.apply_translation([0.0, 0.0, boss_z * 0.74])
+            b.add_mesh(v_bar, mat_rim, crease_deg=28.0)
+            h_bar = trimesh.creation.box(extents=[w * 0.74, 0.032, 0.018])
+            h_bar.apply_translation([0.0, 0.04, boss_z * 0.74])
+            b.add_mesh(h_bar, mat_rim, crease_deg=28.0)
+            # 6 Sculpted Golden/Silver Claws cradling the large central Ruby / Sunburst!
+            for pri in range(6):
+                pa_r = pri * math.pi / 3.0
+                claw_r = trimesh.creation.cone(radius=0.012, height=0.042, sections=5)
+                claw_r.apply_transform(trimesh.transformations.rotation_matrix(-0.55, [-math.sin(pa_r), math.cos(pa_r), 0.0]))
+                claw_r.apply_translation([w * 0.095 * math.cos(pa_r), 0.02 + w * 0.095 * math.sin(pa_r), boss_z + 0.014])
+                b.add_mesh(claw_r, mat_rim, crease_deg=26.0)
+            if sid == "shd_11":
+                ruby_big = make_octahedron(radius=w * 0.095)
+                ruby_big.apply_scale([0.88, 1.22, 0.58])
+                ruby_big.apply_translation([0.0, 0.02, boss_z + 0.026])
+                b.add_mesh(ruby_big, mat_emi, crease_deg=22.0)
+        elif "glacial_ice" in motif or sid == "shd_13":
+            # `shd_13` (*Hailstone*): 6 Asymmetric Crystalline Glacier Ridges radiating across the ice slab!
+            for gi_s in range(6):
+                ga_i = gi_s * math.pi / 3.0 + 0.25
+                ice_sp = trimesh.creation.cone(radius=0.028, height=w * 0.34, sections=5)
+                ice_sp.apply_transform(trimesh.transformations.rotation_matrix(-math.pi * 0.5, [1, 0, 0]))
+                ice_sp.apply_transform(trimesh.transformations.rotation_matrix(ga_i - math.pi * 0.5, [0, 0, 1]))
+                ice_sp.apply_translation([0.0, 0.02, boss_z * 0.85 + 0.008])
+                b.add_mesh(ice_sp, mat_emi if gi_s % 2 == 0 else mat_rim, crease_deg=22.0)
+        elif "petrified_stone" in motif or sid == "shd_14":
+            # `shd_14` (*The Wall*): 4 Heavy Riveted Iron Fortress Cross-Straps + Octagonal Bastion Boss!
+            for fy_w in (-0.24, -0.08, +0.10, +0.26):
+                f_band = trimesh.creation.box(extents=[w * 0.80, 0.030, 0.018])
+                rf_w = (fy_w / (h * 0.5)) ** 2
+                f_band.apply_translation([0.0, fy_w, curv * 0.42 * (1.0 - rf_w * 0.75) + thickness * 0.5])
+                b.add_mesh(f_band, mat_rim, crease_deg=28.0)
+            bastion = trimesh.creation.cylinder(radius=w * 0.145, height=0.026, sections=8)
+            bastion.apply_translation([0.0, 0.02, boss_z + 0.008])
+            b.add_mesh(bastion, mat_sec, crease_deg=28.0)
+        elif "iron_maiden" in motif or sid == "shd_17":
+            # `shd_17` (*The Maiden*): Gothic Coffin Pavise with Solemn Sculpted Iron Maiden Visage + Barred Lower Grate!
+            mask_m = trimesh.creation.icosphere(subdivisions=2, radius=w * 0.125)
+            mask_m.apply_scale([0.74, 1.15, 0.48])
+            mask_m.apply_translation([0.0, 0.195, boss_z * 0.76 + 0.018])
+            b.add_mesh(mask_m, mat_rim, crease_deg=38.0)
+            mat_dark_slit = MatSpec(f"{sid}_MaidenSlit", [0.05, 0.05, 0.07, 1.0], 0.1, 0.88, tex_set=None)
+            for sgn_m in (-1.0, 1.0):
+                m_eye = trimesh.creation.box(extents=[0.022, 0.007, 0.016])
+                m_eye.apply_translation([sgn_m * 0.022, 0.210, boss_z * 0.76 + 0.044])
+                b.add_mesh(m_eye, mat_dark_slit)
+            for gx_m in (-0.048, -0.016, +0.016, +0.048):
+                bar_m = trimesh.creation.box(extents=[0.010, 0.15, 0.018])
+                bar_m.apply_translation([gx_m, -0.135, boss_z * 0.76 + 0.006])
+                b.add_mesh(bar_m, mat_sec, crease_deg=28.0)
+        elif "beast_jaws" in motif or sid == "shd_19":
+            # `shd_19` (*Gnash*): Upper & Lower Forged Beast-Fang Jaw Arcs biting inward toward the glowing core!
+            for y_jaw, dir_j in ((+0.15, -1.0), (-0.11, +1.0)):
+                for fx_j in (-0.09, -0.045, 0.0, +0.045, +0.09):
+                    fang_j = trimesh.creation.cone(radius=0.016, height=0.068, sections=5)
+                    fang_j.apply_transform(trimesh.transformations.rotation_matrix(dir_j * math.pi * 0.5, [1, 0, 0]))
+                    fang_j.apply_translation([fx_j, y_jaw, boss_z * 0.84 + 0.012])
+                    b.add_mesh(fang_j, mat_rim, crease_deg=24.0)
+        elif "swept_wings" in motif or sid == "shd_16":
+            # `shd_16` (*Elith*): Twin Swept Valkyrie Wing-Blades + Central Glowing Aegis Conduit!
+            for sgn in (-1.0, 1.0):
+                for wi_e in range(4):
+                    w_blade = trimesh.creation.box(extents=[w * (0.32 - 0.04 * wi_e), 0.026, 0.016])
+                    w_blade.apply_transform(trimesh.transformations.rotation_matrix(sgn * (0.35 + 0.18 * wi_e), [0, 0, 1]))
+                    w_blade.apply_translation([sgn * w * 0.18, 0.12 - 0.055 * wi_e, boss_z * 0.80 + 0.006])
+                    b.add_mesh(w_blade, mat_rim, crease_deg=26.0)
+            cond_e = trimesh.creation.box(extents=[0.014, h * 0.62, 0.020])
+            cond_e.apply_translation([0.0, 0.0, boss_z * 0.78 + 0.005])
+            b.add_mesh(cond_e, mat_emi, crease_deg=26.0)
+        else:
+            # Classic Heraldic Crossed Reinforcement Bars + Chevron Gussets (`shd_02`, `shd_04`, `shd_06`, `shd_07`, `shd_15`)!
+            v_bar = trimesh.creation.box(extents=[0.034, h * 0.74, 0.018])
+            v_bar.apply_translation([0.0, 0.0, boss_z * 0.72])
+            b.add_mesh(v_bar, mat_sec, crease_deg=30.0)
+            h_bar = trimesh.creation.box(extents=[w * 0.74, 0.034, 0.018])
+            h_bar.apply_translation([0.0, 0.04, boss_z * 0.72])
+            b.add_mesh(h_bar, mat_sec, crease_deg=30.0)
+            if "norse" in motif or sid in ("shd_06", "shd_15"):
+                knot_r = trimesh.creation.annulus(r_min=w * 0.25, r_max=w * 0.31, height=0.016, sections=36)
+                knot_r.apply_translation([0.0, 0.02, boss_z * 0.74])
+                b.add_mesh(knot_r, mat_rim, crease_deg=32.0)
 
         # `gold_03` Spiked Central Umbo Boss (central octagonal war-spike + 6 radial umbo spikes!)
         if spikes > 0 or sid in ("shd_02", "shd_06", "shd_17", "shd_19", "shd_26"):
@@ -1314,7 +1428,7 @@ def build_base_knight_helm_shell(
             pf_t.extend([[t0, t1, t1 + 1], [t0, t1 + 1, t0 + 1], [b0, b0 + 1, b1 + 1], [b0, b1 + 1, b1]])
         b.add_mesh(trimesh.Trimesh(vertices=pv_t, faces=pf_t, process=False), mat_shell, crease_deg=30.0)
 
-        # Visor hinge pivot rosette & domed parietal rivets (`step_315_shot_2`!)
+        # Visor hinge pivot rosette, domed parietal rivets, & 15th-century right-cheek visor spring-latch stud!
         hinge = trimesh.creation.cylinder(radius=0.012, height=0.008, sections=14)
         hinge.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
         hinge.apply_translation([sign * 0.094, 0.114, 0.022])
@@ -1327,6 +1441,27 @@ def build_base_knight_helm_shell(
             riv = trimesh.creation.icosphere(subdivisions=1, radius=0.0046)
             riv.apply_translation([0.100 * de_r * math.sin(ang_r), ry_h, 0.119 * de_r * math.cos(ang_r) - 0.006])
             b.add_mesh(riv, mat_trim, crease_deg=45.0)
+
+    # Rolled Forged Nape & Cheek Gorget Rim Bead (`ang ∈ [0.78, 2π - 0.78]` hugging rear/side collar, ZERO front under-chin wire!)
+    nb_angs = np.linspace(0.78, 2.0 * math.pi - 0.78, 26)
+    nb_v, nb_f = [], []
+    th_nb = np.linspace(0, 2 * math.pi, 8, endpoint=False)
+    de_0 = math.sin(0.07 * math.pi * 0.95) ** 0.58
+    for nba in nb_angs:
+        ca_b, sa_b = math.cos(nba), math.sin(nba)
+        nape_fl = 0.026 * max(0.0, -ca_b - 0.10)
+        cx_b = 0.097 * de_0 * sa_b
+        cz_b = (0.116 * de_0 * ca_b) - nape_fl - 0.006
+        for t_b in th_nb:
+            dr_b = 0.0042 * math.cos(t_b)
+            dy_b = 0.0042 * math.sin(t_b)
+            nb_v.append([cx_b + dr_b * sa_b, 0.009 + dy_b, cz_b + dr_b * ca_b])
+    for kb in range(len(nb_angs) - 1):
+        a_b, c_b = kb * 8, (kb + 1) * 8
+        for jb in range(8):
+            jbn = (jb + 1) % 8
+            nb_f.extend([[a_b + jb, c_b + jb, c_b + jbn], [a_b + jb, c_b + jbn, a_b + jbn]])
+    b.add_mesh(trimesh.Trimesh(vertices=nb_v, faces=nb_f, process=False), mat_trim, crease_deg=42.0)
 
     # 4. Forged Overhanging V-Chevron Brow Plate (OUTWARD normals, hugging forehead cleanly!)
     b_angs = np.linspace(-1.18, +1.18, 21)
@@ -1780,16 +1915,83 @@ def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
                 fw.apply_translation([sign * 0.112, 0.165 + 0.025 * feather, -0.01 - 0.028 * feather])
                 b.add_mesh(fw, mat_trim, crease_deg=26.0)
 
-    # Roman Mohawk / Centurion Crests (`Gladius`, `Legion`, `Trajan`)
-    if crest in ("bladed_mohawk_sweep", "high_dorsal_box"):
-        comb = trimesh.creation.annulus(r_min=0.105, r_max=0.168, height=0.024, sections=24)
-        comb.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
-        comb.apply_translation([0.0, 0.165, 0.0])
-        b.add_mesh(comb, mat_trim, crease_deg=28.0)
+    # Roman Mohawk / Praetorian / Centurion Upper-Arc Horsehair Plume Crests + Brass Crest-Holders (`Gladius`, `Legion`, `Trajan`)!
+    if crest in ("bladed_mohawk_sweep", "high_dorsal_box", "sagittal_ridge"):
+        mat_plume = MatSpec(f"{hid}_HorsehairPlume", hex_to_rgba(pal["secondaryHex"]), 0.06, 0.78, tex_set="mat_aged_leather_mail")
+        # Upper-arc sagittal crest-holder & fluted horsehair plume (`phi ∈ [-0.55..+1.35]` -> strictly `y >= 0.10m`, ZERO bottom wrap!)
+        p_phis = np.linspace(-0.55, +1.35, 22)
+        hv_p, hf_p, pv_p, pf_p = [], [], [], []
+        for kp, phi_p in enumerate(p_phis):
+            sp_h, cp_h = math.sin(phi_p), math.cos(phi_p)
+            # phi_p = -0.55 is front brow (+Z), 0 is top crown (+Y), +1.35 is rear nape (-Z)
+            r_in_h, r_out_h = 0.104, 0.128
+            hv_p.extend([
+                [-0.009, 0.142 + r_in_h * cp_h, -r_in_h * sp_h - 0.005],
+                [+0.009, 0.142 + r_in_h * cp_h, -r_in_h * sp_h - 0.005],
+                [+0.009, 0.142 + r_out_h * cp_h, -r_out_h * sp_h - 0.005],
+                [-0.009, 0.142 + r_out_h * cp_h, -r_out_h * sp_h - 0.005],
+            ])
+            r_out_pl = 0.198 + 0.012 * math.sin((kp / (len(p_phis) - 1)) * math.pi)
+            pv_p.extend([
+                [-0.016, 0.142 + (r_out_h - 0.004) * cp_h, -(r_out_h - 0.004) * sp_h - 0.005],
+                [+0.016, 0.142 + (r_out_h - 0.004) * cp_h, -(r_out_h - 0.004) * sp_h - 0.005],
+                [+0.014, 0.142 + r_out_pl * cp_h, -r_out_pl * sp_h - 0.005],
+                [-0.014, 0.142 + r_out_pl * cp_h, -r_out_pl * sp_h - 0.005],
+            ])
+        for kp in range(len(p_phis) - 1):
+            a_p, c_p = kp * 4, (kp + 1) * 4
+            for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+                hf_p.extend([[a_p + i0, c_p + i0, c_p + i1], [a_p + i0, c_p + i1, a_p + i1]])
+                pf_p.extend([[a_p + i0, c_p + i0, c_p + i1], [a_p + i0, c_p + i1, a_p + i1]])
+        b.add_mesh(trimesh.Trimesh(vertices=hv_p, faces=hf_p, process=False), mat_trim, crease_deg=28.0)
+        if crest != "sagittal_ridge":
+            b.add_mesh(trimesh.Trimesh(vertices=pv_p, faces=pf_p, process=False), mat_plume, crease_deg=34.0)
     elif crest == "transverse_centurion":
-        comb = trimesh.creation.annulus(r_min=0.105, r_max=0.168, height=0.026, sections=24)
-        comb.apply_translation([0.0, 0.165, 0.01])
-        b.add_mesh(comb, mat_trim, crease_deg=28.0)
+        mat_plume = MatSpec(f"{hid}_CenturionPlume", hex_to_rgba(pal["secondaryHex"]), 0.06, 0.78, tex_set="mat_aged_leather_mail")
+        holder_t = trimesh.creation.box(extents=[0.14, 0.022, 0.022])
+        holder_t.apply_translation([0.0, 0.252, 0.0])
+        b.add_mesh(holder_t, mat_trim, crease_deg=28.0)
+        t_phis = np.linspace(-1.12, +1.12, 22)
+        tv_p, tf_p = [], []
+        for tp_a in t_phis:
+            sa_t, ca_t = math.sin(tp_a), math.cos(tp_a)
+            tv_p.extend([
+                [0.095 * sa_t, 0.165 + 0.095 * ca_t, -0.015],
+                [0.095 * sa_t, 0.165 + 0.095 * ca_t, +0.015],
+                [0.185 * sa_t, 0.165 + 0.185 * ca_t, +0.014],
+                [0.185 * sa_t, 0.165 + 0.185 * ca_t, -0.014],
+            ])
+        for kt in range(len(t_phis) - 1):
+            a_t, c_t = kt * 4, (kt + 1) * 4
+            for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+                tf_p.extend([[a_t + i0, c_t + i0, c_t + i1], [a_t + i0, c_t + i1, a_t + i1]])
+        b.add_mesh(trimesh.Trimesh(vertices=tv_p, faces=tf_p, process=False), mat_plume, crease_deg=34.0)
+    elif crest == "sun_filigree":
+        # `hlm_10` (*Midas Helm*): Radiant 9-Ray Golden Solar Halo Diadem!
+        for sri in range(9):
+            sa_m = -1.05 + 2.10 * (sri / 8.0)
+            s_ray = trimesh.creation.cone(radius=0.015, height=0.095 if sri % 2 == 0 else 0.068, sections=4)
+            s_ray.apply_transform(trimesh.transformations.rotation_matrix(-math.pi * 0.5 + 0.15, [1, 0, 0]))
+            s_ray.apply_transform(trimesh.transformations.rotation_matrix(-sa_m, [0, 0, 1]))
+            s_ray.apply_translation([0.092 * math.sin(sa_m), 0.192, 0.092 * math.cos(sa_m)])
+            b.add_mesh(s_ray, mat_trim, crease_deg=22.0)
+    elif crest == "cobra_hood_scales":
+        # `hlm_17` (*The Snake*): Flared Armored Cobra Hood Lateral Neck-Ribs + Venom Fang Spurs!
+        for sgn in (-1.0, 1.0):
+            hood_w = loft_curved_cylinder_shell(0.104, 0.134, 0.052, 0.168, sgn * 0.75 if sgn > 0 else -2.15, sgn * 2.15 if sgn > 0 else -0.75, n_y=6, n_a=10, prow_sharpness=0.0)
+            b.add_mesh(hood_w, mat_sec, crease_deg=30.0)
+            fang_s = trimesh.creation.cone(radius=0.009, height=0.038, sections=6)
+            fang_s.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [1, 0, 0]))
+            fang_s.apply_translation([sgn * 0.026, 0.058, 0.128])
+            b.add_mesh(fang_s, mat_trim, crease_deg=24.0)
+    if horns == "cheek_spikes":
+        # `hlm_04` (*Raulum*): 6 Menacing Forged Executioner Cheek & Brow Spikes!
+        for sgn in (-1.0, 1.0):
+            for cy_sp, cz_sp in [(0.068, 0.095), (0.102, 0.102), (0.156, 0.096)]:
+                c_sp4 = trimesh.creation.cone(radius=0.010, height=0.038, sections=5)
+                c_sp4.apply_transform(trimesh.transformations.rotation_matrix(sgn * 0.85, [0, 1, 0]))
+                c_sp4.apply_translation([sgn * 0.078, cy_sp, cz_sp])
+                b.add_mesh(c_sp4, mat_trim, crease_deg=24.0)
 
     # Sculpted Gothic Fleur-de-Lis Coronet (`Plated Crown`, `Mighty Helm`, `Mana Crown`, `Devil's Crown`, `Royal Helm` — `gold_03`!)
     if (spires > 0 and horns != "tall_demon_spires") or hid in ("hlm_08", "hlm_26") or crest == "fleur_de_lis_crown":
@@ -1967,23 +2169,54 @@ def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
 # ===========================================================================
 
 def make_brilliant_gem(radius: float = 0.024, height: float = 0.018) -> trimesh.Trimesh:
-    """Builds a 10-sided brilliant-cut gemstone (flat table + 10 crown facets + girdle + pavilion apex) along +Y."""
-    n = 10
+    """Builds a 12-sided brilliant-cut gemstone (flat table + 12 crown facets + girdle + pavilion apex) along +Y."""
+    n = 12
     angs = np.linspace(0, 2 * math.pi, n, endpoint=False)
-    vv = [[0.0, height * 0.55, 0.0], [0.0, -height * 0.65, 0.0]]  # 0: table center, 1: pavilion culet
+    vv = [[0.0, height * 0.56, 0.0], [0.0, -height * 0.65, 0.0]]  # 0: table center, 1: pavilion culet
     for a in angs:
-        vv.append([radius * 0.58 * math.cos(a), height * 0.55, radius * 0.58 * math.sin(a)])  # 2..11: table ring
+        vv.append([radius * 0.56 * math.cos(a), height * 0.56, radius * 0.56 * math.sin(a)])
     for a in angs:
-        vv.append([radius * math.cos(a), 0.0, radius * math.sin(a)])  # 12..21: girdle ring
+        vv.append([radius * math.cos(a), 0.0, radius * math.sin(a)])
     vf = []
     for k in range(n):
         kn = (k + 1) % n
         t0, t1 = 2 + k, 2 + kn
-        g0, g1 = 12 + k, 12 + kn
+        g0, g1 = 2 + n + k, 2 + n + kn
         vf.append([0, t1, t0])
         vf.extend([[t0, t1, g1], [t0, g1, g0]])
         vf.append([1, g0, g1])
     return trimesh.Trimesh(vertices=np.array(vv, dtype=np.float32), faces=np.array(vf, dtype=np.int64), process=False)
+
+
+def make_octagonal_emerald_crystal(rx: float = 0.024, rz: float = 0.028, height: float = 0.022) -> trimesh.Trimesh:
+    """Builds a stepped 8-sided octagonal emerald/table-cut arcane spell crystal along +Y."""
+    oct_pts = [
+        (+1.0, +0.46), (+0.46, +1.0), (-0.46, +1.0), (-1.0, +0.46),
+        (-1.0, -0.46), (-0.46, -1.0), (+0.46, -1.0), (+1.0, -0.46),
+    ]
+    vv = [[0.0, height * 0.58, 0.0], [0.0, -height * 0.60, 0.0]]
+    for sc_ring, y_lv in [(0.56, height * 0.58), (0.80, height * 0.34), (1.00, 0.0)]:
+        for px, pz in oct_pts:
+            vv.append([px * rx * sc_ring, y_lv, pz * rz * sc_ring])
+    vf = []
+    for k in range(8):
+        kn = (k + 1) % 8
+        t0, t1 = 2 + k, 2 + kn
+        m0, m1 = 10 + k, 10 + kn
+        g0, g1 = 18 + k, 18 + kn
+        vf.append([0, t1, t0])
+        vf.extend([[t0, t1, m1], [t0, m1, m0], [m0, m1, g1], [m0, g1, g0]])
+        vf.append([1, g0, g1])
+    return trimesh.Trimesh(vertices=np.array(vv, dtype=np.float32), faces=np.array(vf, dtype=np.int64), process=False)
+
+
+def make_faceted_cabochon_crystal(radius: float = 0.024, height: float = 0.020) -> trimesh.Trimesh:
+    """Builds a 16-sector domed multi-tier faceted cabochon spell stone along +Y."""
+    m = trimesh.creation.icosphere(subdivisions=2, radius=radius)
+    v = m.vertices.copy()
+    v[:, 1] = np.where(v[:, 1] >= 0.0, v[:, 1] * (height * 0.65 / radius), v[:, 1] * (height * 0.35 / radius))
+    m.vertices = v
+    return m
 
 
 def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
@@ -2003,13 +2236,13 @@ def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
 
     band_rough = min(0.46, max(0.28, float(pal["roughness"])))
     sec_rgba = hex_to_rgba(pal["secondaryHex"])
-    recess_rgba = [sec_rgba[0] * 0.52, sec_rgba[1] * 0.52, sec_rgba[2] * 0.56, 1.0]
+    recess_rgba = [sec_rgba[0] * 0.46, sec_rgba[1] * 0.46, sec_rgba[2] * 0.50, 1.0]
 
-    # 4-tier PBR jewelry contrast (`rSpan = 0.62 - 0.04 = 0.58 >= 0.50` across all 23 rings!):
-    # oxidized recessed rune/inner race (`rough=0.62`), satin band (`0.28..0.46`), mirror bezel (`0.11`), dielectric crystal (`0.04`)!
+    # 4-tier PBR jewelry contrast (`rSpan = 0.64 - 0.04 = 0.60 >= 0.54` across all 23 rings!):
+    # deep oxidized arcane channel (`rough=0.64`), satin band (`0.28..0.46`), mirror prongs/rims (`0.10`), dielectric crystal (`0.04`)!
     mat_band = MatSpec(f"{rid}_Band", hex_to_rgba(pal["primaryHex"]), float(pal["metallic"]), band_rough, tex_set=tex_band, normal_scale=0.35)
-    mat_sec = MatSpec(f"{rid}_Bezel", sec_rgba, 0.96, 0.11, tex_set="mat_forged_steel", normal_scale=0.22)
-    mat_recess = MatSpec(f"{rid}_PatinaRecess", recess_rgba, 0.62, 0.62, tex_set="mat_damascene_steel", normal_scale=0.40)
+    mat_sec = MatSpec(f"{rid}_Bezel", sec_rgba, 0.96, 0.10, tex_set="mat_forged_steel", normal_scale=0.20)
+    mat_recess = MatSpec(f"{rid}_PatinaRecess", recess_rgba, 0.58, 0.64, tex_set="mat_damascene_steel", normal_scale=0.42)
 
     emi_int = float(rec.get("emissiveIntensity", 1.2))
     gem_hex = pal.get("gemHex", "#00E5FF")
@@ -2017,11 +2250,10 @@ def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
         f"{rid}_Gemstone",
         hex_to_rgba(gem_hex),
         0.04, 0.04,
-        emissive=hex_to_rgb(rec.get("emissiveHex", gem_hex), scale=min(0.85, emi_int * 0.36)),
+        emissive=hex_to_rgb(rec.get("emissiveHex", gem_hex), scale=min(0.88, emi_int * 0.36)),
         tex_set=None,
     )
 
-    # Rotate whole ring 55° around Y so in 3/4 & front views we see the wide architectural band + outer rune/gem profile just like IB1 (`ref_10`)!
     r_major = 0.095
     if profile == "industrial_gear_teeth":
         fc_parts = get_freecad_shr_parts()
@@ -2030,7 +2262,6 @@ def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
         else:
             ann = trimesh.creation.annulus(r_min=0.074, r_max=0.106, height=0.052, sections=40)
             b.add_mesh(ann, mat_band, crease_deg=32.0)
-        # Inner oxidized race sleeve + twin mirror-burnished bevel collar rings + glowing Aegis core pins!
         inner_race = trimesh.creation.annulus(r_min=0.065, r_max=0.071, height=0.054, sections=44)
         b.add_mesh(inner_race, mat_recess, crease_deg=36.0)
         for z_c in (-0.024, +0.024):
@@ -2043,27 +2274,27 @@ def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
             pin.apply_translation([0.083 * math.cos(ha), 0.083 * math.sin(ha), 0.0])
             b.add_mesh(pin, mat_gem, crease_deg=30.0)
     else:
-        # Lofted Signet / Chamfered Architectural Band (shoulders swell gracefully toward top crown at angle=0 / +Y!)
-        n_maj = 48
-        n_min = 20
+        # Lofted Signet / Chamfered Architectural Band WITH Deep Recessed Central Arcane Channel!
+        n_maj = 56
+        n_min = 24
         maj_angs = np.linspace(0, 2 * math.pi, n_maj, endpoint=False)
         min_angs = np.linspace(0, 2 * math.pi, n_min, endpoint=False)
         bv, bf = [], []
         is_flat_band = gem_count == 0 or "band" in profile or "lattice" in profile
         for ma in maj_angs:
-            # Top of ring is ma = pi/2 (+Y)
             top_w = max(0.0, math.sin(ma)) ** 2.2 if gem_count > 0 else 0.0
-            rad_thick = 0.017 + 0.014 * top_w
-            band_half_w = (0.036 if is_flat_band else 0.028) + 0.018 * top_w
+            rad_thick = 0.018 + 0.014 * top_w
+            band_half_w = (0.036 if is_flat_band else 0.029) + 0.018 * top_w
             rc = r_major + 0.006 * top_w
             cx, cy = rc * math.cos(ma), rc * math.sin(ma)
             rx_dir, ry_dir = math.cos(ma), math.sin(ma)
             for na in min_angs:
-                # Superellipse cross-section for crisp chamfered jewelry band walls!
                 ca_n, sa_n = math.cos(na), math.sin(na)
-                p_exp = 3.2 if is_flat_band else 2.2
+                p_exp = 3.2 if is_flat_band else 2.3
                 den = (abs(ca_n) ** p_exp + abs(sa_n) ** p_exp) ** (1.0 / p_exp)
-                dr = rad_thick * (ca_n / den)
+                # Carve a crisp recessed central arcane channel on the outer face (`ca_n > 0.55` and `|sa_n| < 0.42`)!
+                groove_indent = 0.0038 * math.exp(-((sa_n / 0.28) ** 2)) if (ca_n > 0.45 and top_w < 0.45) else 0.0
+                dr = rad_thick * (ca_n / den) - groove_indent
                 dz = band_half_w * (sa_n / den)
                 bv.append([cx + dr * rx_dir, cy + dr * ry_dir, dz])
         for i in range(n_maj):
@@ -2075,32 +2306,54 @@ def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
                 bf.extend([[a0, c0, c1], [a0, c1, a1]])
         b.add_mesh(trimesh.Trimesh(vertices=bv, faces=bf, process=False), mat_band, crease_deg=42.0)
 
-        # Raised twin mirror-burnished chamfered border rims + recessed oxidized patina inner comfort liner (`rSpan >= 0.58`!)
-        bw_rim = 0.037 if is_flat_band else 0.029
+        # Oxidized recessed arcane channel floor band + twin mirror-burnished outer rope/chamfer rims + comfort liner!
+        ch_ring = trimesh.creation.annulus(r_min=r_major + 0.011, r_max=r_major + 0.0155, height=0.015, sections=48)
+        b.add_mesh(ch_ring, mat_recess, crease_deg=38.0)
+
+        bw_rim = 0.037 if is_flat_band else 0.030
         for z_off in (-bw_rim, +bw_rim):
-            rim = trimesh.creation.torus(major_radius=r_major + 0.010, minor_radius=0.0045, major_sections=44, minor_sections=12)
+            rim = trimesh.creation.torus(major_radius=r_major + 0.011, minor_radius=0.0046, major_sections=48, minor_sections=12)
             rim.apply_translation([0.0, 0.0, z_off])
             b.add_mesh(rim, mat_sec, crease_deg=45.0)
         liner = trimesh.creation.annulus(r_min=r_major - 0.020, r_max=r_major - 0.015, height=bw_rim * 1.75, sections=44)
         b.add_mesh(liner, mat_recess, crease_deg=38.0)
-        if gem_count == 0 and emi_int <= 0.25:
-            # Ensure even pure iron/steel band rings include a subtle micro-crystal maker's hallmark inside the shank!
-            hallmark = make_octahedron(radius=0.0055)
-            hallmark.apply_translation([0.0, -(r_major + 0.016), 0.0])
-            b.add_mesh(hallmark, mat_gem, crease_deg=22.0)
 
-        # Glowing Circular Rune Inlays etched around outer circumference (matches Lightning Round in `ref_10`!)
+        if rid == "rng_23" or gem_count == 0:
+            # `rng_23` (*Dark Halo*): Continuous Recessed Crimson Aegis Halo Ring + 4 Stealth Mech Clamp Bridges!
+            halo_core = trimesh.creation.annulus(r_min=r_major + 0.014, r_max=r_major + 0.019, height=0.010, sections=48)
+            b.add_mesh(halo_core, mat_gem, crease_deg=38.0)
+            for c_ang in (0.0, math.pi * 0.5, math.pi, math.pi * 1.5):
+                clamp_b = trimesh.creation.box(extents=[0.018, 0.016, bw_rim * 2.15])
+                clamp_b.apply_transform(trimesh.transformations.rotation_matrix(c_ang, [0, 0, 1]))
+                clamp_b.apply_translation([(r_major + 0.016) * math.cos(c_ang), (r_major + 0.016) * math.sin(c_ang), 0.0])
+                b.add_mesh(clamp_b, mat_sec, crease_deg=28.0)
+
+        # Discrete Etched Arcane Channel Glyphs & Profile Reliefs (`pyramid` studs, `flame` tongues, `scale` chevrons)!
         if emi_int > 0.25:
-            for r_ang in (-1.35, -0.65, 0.0, 0.65, 1.35, math.pi):
-                if gem_count > 0 and abs(r_ang) < 0.55:
-                    continue
-                rx = -(r_major + 0.0175) * math.sin(r_ang)
-                ry = (r_major + 0.0175) * math.cos(r_ang)
-                rune_ring = trimesh.creation.annulus(r_min=0.008, r_max=0.013, height=0.004, sections=18)
-                rune_ring.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
-                rune_ring.apply_transform(trimesh.transformations.rotation_matrix(-r_ang, [0, 0, 1]))
-                rune_ring.apply_translation([rx, ry, 0.0])
-                b.add_mesh(rune_ring, mat_gem)
+            glyph_angles = (-2.35, -1.65, -1.05, 1.05, 1.65, 2.35, math.pi) if gem_count > 0 else np.linspace(0, 2 * math.pi, 8, endpoint=False)
+            for idx_ga, r_ang in enumerate(glyph_angles):
+                rx = -(r_major + 0.0172) * math.sin(float(r_ang))
+                ry = (r_major + 0.0172) * math.cos(float(r_ang))
+                if "pyramid" in profile:
+                    pyr = trimesh.creation.cone(radius=0.012, height=0.011, sections=4)
+                    pyr.apply_transform(trimesh.transformations.rotation_matrix(-math.pi * 0.5, [1, 0, 0]))
+                    pyr.apply_transform(trimesh.transformations.rotation_matrix(-float(r_ang), [0, 0, 1]))
+                    pyr.apply_translation([rx, ry, 0.0])
+                    b.add_mesh(pyr, mat_sec if idx_ga % 2 == 0 else mat_gem, crease_deg=22.0)
+                else:
+                    # Angular Pangean chevron rune + circular conduit eyelet seated inside the recessed arcane channel!
+                    rune_ring = trimesh.creation.annulus(r_min=0.0065, r_max=0.0108, height=0.004, sections=16)
+                    rune_ring.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+                    rune_ring.apply_transform(trimesh.transformations.rotation_matrix(-float(r_ang), [0, 0, 1]))
+                    rune_ring.apply_translation([rx, ry, 0.0])
+                    b.add_mesh(rune_ring, mat_gem)
+                    for sgn_ch in (-1.0, 1.0):
+                        tick_r = trimesh.creation.box(extents=[0.0032, 0.013, 0.004])
+                        tick_r.apply_transform(trimesh.transformations.rotation_matrix(sgn_ch * 0.55, [0, 1, 0]))
+                        tick_r.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+                        tick_r.apply_transform(trimesh.transformations.rotation_matrix(-float(r_ang), [0, 0, 1]))
+                        tick_r.apply_translation([rx, ry, sgn_ch * 0.014])
+                        b.add_mesh(tick_r, mat_sec, crease_deg=26.0)
 
     # Spikes on Thorne (`rng_22`)
     if profile == "razor_spiked_iron":
@@ -2112,27 +2365,57 @@ def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
             sp.apply_translation([-(r_major + 0.015) * math.sin(ang), (r_major + 0.015) * math.cos(ang), 0.0])
             b.add_mesh(sp, mat_sec, crease_deg=25.0)
 
-    # Integrated Signet Bezel Cups & Brilliant-Cut Gemstones seated proud on top of the signet shoulder!
+    # Sculpted Multi-Prong Bezel Gem Collets & Faceted Cabochon / Octagonal Emerald / Brilliant Spell Crystals!
     if gem_count > 0:
         span_angles = [0.0] if gem_count == 1 else ([-0.28, 0.28] if gem_count == 2 else [-0.38, 0.0, 0.38])
+        use_emerald = any(k in profile for k in ("tri_bezel", "conduit", "trace", "pyramid", "archaic", "lattice", "gear"))
+        use_cabochon = any(k in profile for k in ("fractured", "jade", "vine", "halo_arc", "serpent", "rusted"))
+        # Dual-element Ice (`#00E5FF`) & Fire (`#FF3D00`) crystal pair for `rng_13` (*Ring of Ice and Fire*)!
+        mat_ice_dual = (
+            MatSpec(f"{rid}_IceCrystal", [0.05, 0.88, 1.0, 1.0], 0.04, 0.04, emissive=[0.04, 0.56, 0.78], tex_set=None)
+            if rid == "rng_13"
+            else mat_gem
+        )
         for gi, ga in enumerate(span_angles):
             is_center = gi == len(span_angles) // 2
             bezel_r = 0.029 if is_center else 0.021
-            r_seat = r_major + 0.036
+            r_seat = r_major + (0.028 if profile == "industrial_gear_teeth" else 0.036)
             gx = -r_seat * math.sin(ga)
             gy = r_seat * math.cos(ga)
+            rot_ga = trimesh.transformations.rotation_matrix(-ga, [0, 0, 1])
 
-            # Flared 10-sided signet collet cup cradling the gemstone girdle
-            cup = trimesh.creation.annulus(r_min=bezel_r * 0.68, r_max=bezel_r * 1.12, height=0.016, sections=10)
+            # Stepped Signet Gallery Basket + 6 (or 4) Sculpted Mirror-Burnished Claws/Prongs gripping the crystal girdle!
+            cup = trimesh.creation.annulus(r_min=bezel_r * 0.64, r_max=bezel_r * 1.10, height=0.015, sections=8 if use_emerald else 12)
             cup.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-            cup.apply_transform(trimesh.transformations.rotation_matrix(-ga, [0, 0, 1]))
+            cup.apply_transform(rot_ga)
             cup.apply_translation([gx, gy, 0.0])
             b.add_mesh(cup, mat_sec, crease_deg=28.0)
 
-            gem = make_brilliant_gem(radius=bezel_r * 0.96, height=0.026 if is_center else 0.019)
-            gem.apply_transform(trimesh.transformations.rotation_matrix(-ga, [0, 0, 1]))
+            n_prongs = 4 if use_emerald else 6
+            for pi_c in range(n_prongs):
+                pa_c = (pi_c + (0.5 if use_emerald else 0.0)) * 2.0 * math.pi / n_prongs
+                px_l = bezel_r * 1.02 * math.cos(pa_c)
+                pz_l = bezel_r * 1.02 * math.sin(pa_c)
+                prong_m = trimesh.creation.cone(radius=0.0042 if is_center else 0.0034, height=0.022 if is_center else 0.017, sections=6)
+                # Cone points +Z by default; rotate to point +Y and tilt inward (-16°) over crystal crown!
+                prong_m.apply_transform(trimesh.transformations.rotation_matrix(-math.pi * 0.5, [1, 0, 0]))
+                prong_m.apply_transform(trimesh.transformations.rotation_matrix(0.28, [math.sin(pa_c), 0.0, -math.cos(pa_c)]))
+                prong_m.apply_translation([px_l, 0.002, pz_l])
+                prong_m.apply_transform(rot_ga)
+                prong_m.apply_translation([gx, gy, 0.0])
+                b.add_mesh(prong_m, mat_sec, crease_deg=26.0)
+
+            g_h = 0.026 if is_center else 0.019
+            if use_emerald:
+                gem = make_octagonal_emerald_crystal(rx=bezel_r * 0.88, rz=bezel_r * 0.98, height=g_h)
+            elif use_cabochon:
+                gem = make_faceted_cabochon_crystal(radius=bezel_r * 0.94, height=g_h * 1.05)
+            else:
+                gem = make_brilliant_gem(radius=bezel_r * 0.96, height=g_h)
+            gem.apply_transform(rot_ga)
             gem.apply_translation([-(r_seat + 0.010) * math.sin(ga), (r_seat + 0.010) * math.cos(ga), 0.0])
-            b.add_mesh(gem, mat_gem, crease_deg=18.0)
+            active_gem_mat = mat_ice_dual if (rid == "rng_13" and gi == 0) else mat_gem
+            b.add_mesh(gem, active_gem_mat, crease_deg=18.0)
 
     # Pose ring at 3/4 oblique jewelry showcase angle (-28° Y yaw + +24° X forward tilt -> ~55° oblique band + crown gem!)
     rot_show = trimesh.transformations.euler_matrix(math.radians(24.0), math.radians(-28.0), 0.0)
@@ -2275,6 +2558,62 @@ def render_shr_icons_and_sheets(
             out_exotic = PREVIEWS_DIR / "iter03_exotic_boss_gear_sheet.png"
             Image.fromarray(sheet_3x4).save(out_exotic, format="PNG")
             print(f"[build_shields_helms_rings] Exotic boss gear sheet -> {out_exotic}")
+
+        if preview_tag == "iter04":
+            # Render Cycle 04 `iter04_starter_mid_and_rings_sheet.png` (`1600x1200` = `3 rows x 4 cols` of `400x400` @ `2x SSAA`)!
+            from PIL import ImageDraw
+            cw, ch = 400, 400
+            iter04_specs = [
+                # Row 1: Early & Mid Blades (`wpn_01..14`, `29..42`)
+                ("wpn_01", 20.0, 10.0, 1.20, -0.52, "wpn_01 Steel Sword (Schilt Ricasso)"),
+                ("wpn_07", 20.0, 10.0, 1.20, -0.52, "wpn_07 Sword of Storms (Lightning)"),
+                ("wpn_09", 20.0, 10.0, 1.20, -0.52, "wpn_09 Oathborn (Knight Longsword)"),
+                ("wpn_33", 20.0, 10.0, 1.20, -0.52, "wpn_33 Frostbite (Glacier Crown)"),
+                # Row 2: Mid Shields (`shd_02..19`) & Knightly Helmets (`hlm_01..19`)
+                ("shd_11", 24.0, 12.0, 1.12, 0.0,   "shd_11 Ruby Shield (6-Prong Ruby)"),
+                ("shd_17", 24.0, 12.0, 1.12, 0.0,   "shd_17 The Maiden (Visage Pavise)"),
+                ("hlm_06", 26.0, 12.0, 1.12, 0.0,   "hlm_06 Blue Steel (Hounskull Armet)"),
+                ("hlm_19", 28.0, 12.0, 1.10, 0.0,   "hlm_19 Trajan (Praetorian Plume)"),
+                # Row 3: All-Star Magic Rings w/ Multi-Prong Collets & Arcane Channels (`rng_01..23`)
+                ("rng_02", 24.0, 18.0, 1.14, 0.0,   "rng_02 Ring of Flames (6-Prong)"),
+                ("rng_05", 24.0, 18.0, 1.14, 0.0,   "rng_05 Ring of Elements (3-Emerald)"),
+                ("rng_13", 24.0, 18.0, 1.14, 0.0,   "rng_13 Ring of Ice & Fire (Dual)"),
+                ("rng_20", 24.0, 18.0, 1.14, 0.0,   "rng_20 Illuminatus (Pyramid Band)"),
+            ]
+            tiles = []
+            for gid, yaw, pitch, zm, rz, title in iter04_specs:
+                sc = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / f"{gid}.glb")
+                dcs, bmin, bmax = sc.collect_posed_drawcalls(None, 0.0)
+                if abs(rz) > 1e-4:
+                    rm = np.array([[math.cos(rz), -math.sin(rz), 0.0], [math.sin(rz), math.cos(rz), 0.0], [0.0, 0.0, 1.0]], dtype=np.float32)
+                    ndcs = []
+                    bmin = np.array([1e9, 1e9, 1e9], dtype=np.float32)
+                    bmax = np.array([-1e9, -1e9, -1e9], dtype=np.float32)
+                    for dc in dcs:
+                        vp = np.ascontiguousarray(dc["v_world"] @ rm.T, dtype=np.float32)
+                        vn = np.ascontiguousarray(dc["n_world"] @ rm.T, dtype=np.float32)
+                        vt = dc["t_world"].copy()
+                        vt[:, :3] = vt[:, :3] @ rm.T
+                        bmin = np.minimum(bmin, vp.min(axis=0))
+                        bmax = np.maximum(bmax, vp.max(axis=0))
+                        ndcs.append({**dc, "v_world": vp, "n_world": vn, "t_world": vt})
+                    dcs = ndcs
+                rgba = rprev.render_single_view(dcs, bmin, bmax, cw, ch, yaw_deg=yaw, pitch_deg=pitch, zoom=zm, ssaa=2)
+                pil_t = Image.fromarray(rgba[..., :3])
+                drw = ImageDraw.Draw(pil_t)
+                drw.rectangle([0, 0, cw - 1, 22], fill=(14, 18, 26))
+                drw.text((8, 5), title, fill=(235, 220, 182))
+                arr_t = np.asarray(pil_t, dtype=np.uint8).copy()
+                arr_t[0:2, :] = arr_t[-2:, :] = arr_t[:, 0:2] = arr_t[:, -2:] = [58, 70, 90]
+                tiles.append(arr_t)
+            sheet_04 = np.concatenate([
+                np.concatenate(tiles[0:4], axis=1),
+                np.concatenate(tiles[4:8], axis=1),
+                np.concatenate(tiles[8:12], axis=1),
+            ], axis=0)
+            out_04 = PREVIEWS_DIR / "iter04_starter_mid_and_rings_sheet.png"
+            Image.fromarray(sheet_04).save(out_04, format="PNG")
+            print(f"[build_shields_helms_rings] Cycle 04 starter/mid/rings sheet -> {out_04}")
 
     if render_icons:
         t0 = time.perf_counter()

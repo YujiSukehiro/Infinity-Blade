@@ -1094,6 +1094,11 @@ def get_clip_mapping_for_rig(
     elif rig_class == "RIG_E_MECH":
         m["Mech_Turret_Spin"] = ("shared", "bind_evade_spin")
 
+    if rig_class != "PLAYER_KNIGHT":
+        m["Raidriar_Helio_Tempest"] = ("shared", "v5_raidriar_helio_tempest")
+        m["ZeroMech_Hydraulic_Slam"] = ("shared", "v5_zeromech_hydraulic_slam")
+        m["Archarin_Mirror_Fury"] = ("shared", "v5_archarin_mirror_fury")
+
     if has_sovereign_clips:
         sov_overrides = {
             "Intro_Taunt": "intro_roar_unveil",
@@ -1404,6 +1409,7 @@ def build_paladin_undertasset_plate(
     sk_joints: List[int],
     name_to_idx: Dict[str, int],
     wbm: Optional[np.ndarray] = None,
+    ceramic_plate_hauberk: bool = False,
 ) -> Dict:
     """
     Repairs `armored_paladin`'s raw `TRELLIS.2` mesh gaps (`#114` Bug 2 + `gold_03` chainmail weave):
@@ -1431,8 +1437,9 @@ def build_paladin_undertasset_plate(
         z_slope: float,
         uv_pt: List[float],
         tile_maille: bool = False,
+        tip_taper: bool = False,
     ) -> None:
-        u_segs, v_segs = 10, 8
+        u_segs, v_segs = 10, 10
         cols, rows = u_segs + 1, v_segs + 1
         base_idx = len(verts)
         for layer_sign in (1.0, -1.0):
@@ -1441,7 +1448,12 @@ def build_paladin_undertasset_plate(
                 y = (y0 + (y1 - y0) * vf) * sf + y_shift
                 w_pel = float(np.clip(0.45 + 0.55 * vf, 0.0, 1.0))
                 w_leg = 1.0 - w_pel
-                xh = x_bot + (x_top - x_bot) * vf
+                if tip_taper and vf < 0.22:
+                    # Rounded shield-tip silhouette (`0.024 -> x_bot`) staying strictly inside lower tabard border!
+                    tf = vf / 0.22
+                    xh = 0.024 + (x_bot - 0.024) * math.sqrt(max(0.0, tf))
+                else:
+                    xh = x_bot + (x_top - x_bot) * vf
                 for c_i in range(cols):
                     uf = c_i / u_segs
                     xn = -1.0 + 2.0 * uf
@@ -1468,10 +1480,16 @@ def build_paladin_undertasset_plate(
                 ia, ib, ic, id_ = n_g + a, n_g + b, n_g + c, n_g + d
                 faces.extend([[ia, ic, ib], [ia, id_, ic]])
 
-    # 1) Flush armor-plate tabard infill strictly inside embossed front tabard (`UV [0.510, 0.893]`)
-    add_grid_sheet(0.068, 0.080, 0.735, 0.940, 0.174, 0.008, 0.003, [0.510, 0.893], tile_maille=False)
-    # 2) Woven-chainmail groin hauberk strictly above inner-thigh crotch arch (`gold_03` chainmail skirt!)
-    add_grid_sheet(0.092, 0.135, 0.792, 0.965, 0.126, 0.016, 0.014, [0.050, 0.980], tile_maille=True)
+    # 1) Recessed armor-plate tabard backing (`z0 = 0.160` strictly behind the `0.180..0.195` embossed front relief,
+    #    `y0 = 0.718` strictly inside the V-tip silhouette, UV `[0.515, 0.720]`) sealing micro-gaps with 0 poke-through!
+    add_grid_sheet(0.054, 0.076, 0.718, 0.940, 0.160, 0.007, 0.003, [0.515, 0.720], tile_maille=False, tip_taper=True)
+    # 2) Groin hauberk strictly above inner-thigh crotch arch (`gold_03` chainmail on metallic armors; smooth ceramic
+    #    under-plate on `arm_08` Omega so zero stark black hip-crease triangles contrast against white porcelain!)
+    add_grid_sheet(
+        0.092, 0.135, 0.792, 0.965, 0.126, 0.016, 0.014,
+        [0.515, 0.720] if ceramic_plate_hauberk else [0.050, 0.980],
+        tile_maille=(not ceramic_plate_hauberk),
+    )
 
     # 3) Tapered chainmail-lined left bicep sleeve (`upperarm_l -> lowerarm_l`) sealing raw mesh gap!
     if wbm is not None and "upperarm_l" in name_to_idx and "lowerarm_l" in name_to_idx:
@@ -2386,26 +2404,92 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
 
     out_clips: Dict[str, Dict] = {}
 
-    # 0. `Idle_Combat` (`1.80s` grounded combat guard loop — zero floating mid-stride feet!)
-    dp_cmb_inh = dp_cmb0 + np.array([0.0, -0.018, 0.012], dtype=np.float64) * inv_sf
-    dR_cmb_inh = apply_torso_head_twist(dR_cmb0, yaw_deg=-2.5, pitch_deg=2.2, head_yaw_deg=2.0)
-    solve_leg_ik_into_pose(dR_cmb_inh, dp_cmb_inh, "l", p_ank_l_floor + np.array([0.02, 0.0, 0.18]) * inv_sf, np.array([0.18, 0.15, 1.0]))
-    solve_leg_ik_into_pose(dR_cmb_inh, dp_cmb_inh, "r", p_ank_r_floor + np.array([-0.02, 0.0, -0.16]) * inv_sf, np.array([-0.18, 0.15, 1.0]))
-    out_clips["v5_idle_combat"] = bake_keyframed_clip(1.80, [
+    # 0. `Idle_Combat` (`2.60s` Cycle 04 organic guard micro-life: rhythmic ribcage breathing, alert visor scan,
+    #    subtle figure-8 blade/shield poise weave, and planted split-stance 2-bone leg IK!)
+    def make_combat_idle_micro_pose(
+        dp_off: List[float],
+        yaw_d: float,
+        pitch_d: float,
+        roll_d: float,
+        hyaw_d: float,
+        hpitch_d: float,
+        wpn_nudge: List[float],
+        shd_nudge: List[float],
+    ) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
+        dp_m = dp_cmb0 + np.array(dp_off, dtype=np.float64) * inv_sf
+        dR_m = apply_torso_head_twist(
+            dR_cmb0,
+            yaw_deg=yaw_d,
+            pitch_deg=pitch_d,
+            torso_roll_deg=roll_d,
+            head_yaw_deg=hyaw_d,
+            head_pitch_deg=hpitch_d,
+        )
+        solve_leg_ik_into_pose(dR_m, dp_m, "l", p_ank_l_floor + np.array([0.02, 0.0, 0.18]) * inv_sf, np.array([0.18, 0.15, 1.0]))
+        solve_leg_ik_into_pose(dR_m, dp_m, "r", p_ank_r_floor + np.array([-0.02, 0.0, -0.16]) * inv_sf, np.array([-0.18, 0.15, 1.0]))
+        fk_cmb_base = eval_fk_positions(dR_cmb0, dp_cmb0)
+        fk_cmb_now = eval_fk_positions(dR_m, dp_m)
+        sp3_delta = fk_cmb_now[n2i["spine_03"]] - fk_cmb_base[n2i["spine_03"]]
+        p_wr_r_tgt = fk_cmb_base[n2i["hand_r"]] + sp3_delta + np.array(wpn_nudge, dtype=np.float64) * inv_sf
+        r_wr_r_tgt = R.from_euler("xyz", [pitch_d * 0.5, yaw_d * 0.6, roll_d * 0.8], degrees=True).as_matrix() @ (dR_cmb0["hand_r"] @ wbm[n2i["hand_r"], :3, :3])
+        solve_arm_ik_into_pose(dR_m, dp_m, "r", p_wr_r_tgt, np.array([-0.85, -0.35, 0.22]), r_hand_world=r_wr_r_tgt)
+        p_wr_l_tgt = fk_cmb_base[n2i["hand_l"]] + sp3_delta + np.array(shd_nudge, dtype=np.float64) * inv_sf
+        solve_left_shield_arm_ik(dR_m, dp_m, p_wr_l_tgt, np.array([0.85, -0.35, 0.15]), np.array([0.40, 0.08, 0.91]))
+        return dR_m, dp_m
+
+    dR_cmb_b1, dp_cmb_b1 = make_combat_idle_micro_pose(
+        [0.008, -0.012, 0.014], yaw_d=-3.2, pitch_d=-1.8, roll_d=1.6, hyaw_d=3.6, hpitch_d=-1.8,
+        wpn_nudge=[-0.012, 0.018, 0.014], shd_nudge=[0.008, 0.014, 0.012],
+    )
+    dR_cmb_b2, dp_cmb_b2 = make_combat_idle_micro_pose(
+        [0.000, -0.024, 0.006], yaw_d=1.4, pitch_d=2.4, roll_d=-0.8, hyaw_d=-1.6, hpitch_d=1.6,
+        wpn_nudge=[0.010, -0.014, 0.008], shd_nudge=[-0.006, -0.008, 0.010],
+    )
+    dR_cmb_b3, dp_cmb_b3 = make_combat_idle_micro_pose(
+        [-0.008, -0.010, -0.008], yaw_d=2.8, pitch_d=1.0, roll_d=-1.6, hyaw_d=-3.4, hpitch_d=-1.2,
+        wpn_nudge=[0.014, 0.010, -0.010], shd_nudge=[0.010, 0.008, -0.006],
+    )
+    out_clips["v5_idle_combat"] = bake_keyframed_clip(2.60, [
         (0.00, dR_cmb0, dp_cmb0),
-        (0.90, dR_cmb_inh, dp_cmb_inh),
-        (1.80, dR_cmb0, dp_cmb0),
+        (0.65, dR_cmb_b1, dp_cmb_b1),
+        (1.30, dR_cmb_b2, dp_cmb_b2),
+        (1.95, dR_cmb_b3, dp_cmb_b3),
+        (2.60, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # 0A. `Idle_Exploration` (`2.40s` seamless breathing loop anchored to `dR_exp0, dp_exp0`!)
-    dp_exp_inh = dp_exp0 + np.array([0.0, 0.011 * inv_sf, 0.0])
-    dR_exp_inh = apply_torso_head_twist(dR_exp0, yaw_deg=-1.2, pitch_deg=-2.2, head_pitch_deg=1.6)
-    solve_leg_ik_into_pose(dR_exp_inh, dp_exp_inh, "l", p_ank_l_exp, np.array([0.20, 0.10, 0.97]))
-    solve_leg_ik_into_pose(dR_exp_inh, dp_exp_inh, "r", p_ank_r_exp, np.array([-0.20, 0.10, 0.97]))
-    out_clips["v5_idle_exploration"] = bake_keyframed_clip(2.40, [
+    # 0A. `Idle_Exploration` (`3.20s` Cycle 04 living knight chest-breathing + vigilant horizon scan + arm micro-sway!)
+    def make_explore_idle_micro_pose(
+        dp_y_m: float,
+        yaw_d: float,
+        pitch_d: float,
+        roll_d: float,
+        hyaw_d: float,
+        hpitch_d: float,
+        hroll_d: float,
+    ) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
+        dp_e = dp_exp0 + np.array([0.0, dp_y_m * inv_sf, 0.0])
+        dR_e = apply_torso_head_twist(
+            dR_exp0,
+            yaw_deg=yaw_d,
+            pitch_deg=pitch_d,
+            torso_roll_deg=roll_d,
+            head_yaw_deg=hyaw_d,
+            head_pitch_deg=hpitch_d,
+            head_roll_deg=hroll_d,
+        )
+        solve_leg_ik_into_pose(dR_e, dp_e, "l", p_ank_l_exp, np.array([0.20, 0.10, 0.97]))
+        solve_leg_ik_into_pose(dR_e, dp_e, "r", p_ank_r_exp, np.array([-0.20, 0.10, 0.97]))
+        return dR_e, dp_e
+
+    dR_exp_b1, dp_exp_b1 = make_explore_idle_micro_pose(0.013, yaw_d=-2.2, pitch_d=-2.4, roll_d=1.2, hyaw_d=4.4, hpitch_d=-1.8, hroll_d=1.6)
+    dR_exp_b2, dp_exp_b2 = make_explore_idle_micro_pose(-0.004, yaw_d=0.8, pitch_d=1.2, roll_d=-0.6, hyaw_d=0.6, hpitch_d=1.4, hroll_d=-0.5)
+    dR_exp_b3, dp_exp_b3 = make_explore_idle_micro_pose(0.010, yaw_d=2.4, pitch_d=-1.8, roll_d=-1.2, hyaw_d=-4.0, hpitch_d=-1.4, hroll_d=-1.5)
+    out_clips["v5_idle_exploration"] = bake_keyframed_clip(3.20, [
         (0.00, dR_exp0, dp_exp0),
-        (1.20, dR_exp_inh, dp_exp_inh),
-        (2.40, dR_exp0, dp_exp0),
+        (0.80, dR_exp_b1, dp_exp_b1),
+        (1.60, dR_exp_b2, dp_exp_b2),
+        (2.40, dR_exp_b3, dp_exp_b3),
+        (3.20, dR_exp0, dp_exp0),
     ])
 
     # 0B. `Idle_Store_Portrait` (`2.40s` Cycle 02 `gold_03` Diagonal Blade + Forward-Outward Shield Portrait!)
@@ -3331,6 +3415,154 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (1.45, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
+    # ==========================================================================
+    # Cycle 04 `#175` Item 1.2: Three Bespoke Deathless Boss Signature Moves!
+    #   1) `Raidriar_Helio_Tempest` (`1.68s` Sweeping 360° Helio Spin -> Airborne Overhead Cataclysm!)
+    #   2) `ZeroMech_Hydraulic_Slam` (`1.82s` Heavy +44cm Servo-Stomp -> Twin-Piston Overhead Crush!)
+    #   3) `Archarin_Mirror_Fury` (`1.62s` Blazing 3-Beat Descendant Mirror Cross-Flurry!)
+    # ==========================================================================
+
+    # 28. `Raidriar_Helio_Tempest` (`1.68s` Whole-Body 360° Helio Cyclone Spin -> Airborne Overhead Cataclysm!)
+    dR_rh_coil, dp_rh_coil = make_combat_action_pose(
+        dp_offset_185=[-0.04, -0.20, -0.06],
+        ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.26],
+        yaw_deg=38.0, pitch_deg=14.0, pelvis_yaw_deg=24.0, torso_roll_deg=-8.0, head_yaw_deg=-18.0,
+        wpn_rel_sp3_185=[0.22, 0.08, 0.30], y_blade=[0.74, 0.42, 0.52], x_edge=[-0.58, -0.20, 0.79],
+        pole_r=[-0.76, -0.40, 0.38], shd_rel_sp3_185=[0.36, 0.02, 0.24],
+    )
+    dR_rh_spin1, dp_rh_spin1 = make_combat_action_pose(
+        dp_offset_185=[0.02, 0.14, 0.04],
+        ank_l_off_185=[0.03, 0.20, 0.20], ank_r_off_185=[-0.03, 0.16, -0.14],
+        yaw_deg=-34.0, pitch_deg=10.0, pelvis_yaw_deg=-115.0, torso_roll_deg=8.0,
+        wpn_rel_sp3_185=[-0.40, 0.14, 0.24], y_blade=[-0.76, 0.28, 0.58], x_edge=[0.58, 0.14, 0.80],
+        pole_r=[-0.88, -0.25, 0.20], shd_rel_sp3_185=[0.38, 0.04, 0.20],
+    )
+    dR_rh_spin2, dp_rh_spin2 = make_combat_action_pose(
+        dp_offset_185=[0.02, 0.20, 0.08],
+        ank_l_off_185=[0.04, 0.24, 0.26], ank_r_off_185=[-0.04, 0.18, -0.20],
+        yaw_deg=-26.0, pitch_deg=6.0, pelvis_yaw_deg=125.0, torso_roll_deg=-8.0,
+        wpn_rel_sp3_185=[0.20, 0.24, 0.30], y_blade=[0.66, 0.42, 0.62], x_edge=[-0.64, 0.14, 0.75],
+        pole_r=[-0.86, 0.05, 0.36], shd_rel_sp3_185=[0.36, 0.10, 0.22],
+    )
+    dR_rh_apex, dp_rh_apex = make_combat_action_pose(
+        dp_offset_185=[0.0, 0.32, 0.10],
+        ank_l_off_185=[0.04, 0.36, 0.32], ank_r_off_185=[-0.04, 0.24, -0.24],
+        yaw_deg=14.0, pitch_deg=-20.0, pelvis_yaw_deg=8.0, head_pitch_deg=14.0,
+        wpn_rel_sp3_185=[-0.20, 0.46, 0.10], y_blade=[-0.06, 0.88, -0.47], x_edge=[0.16, 0.46, 0.87],
+        pole_r=[-0.84, 0.12, 0.48], shd_rel_sp3_185=[0.38, 0.14, 0.22],
+    )
+    dR_rh_slam, dp_rh_slam = make_combat_action_pose(
+        dp_offset_185=[0.02, -0.26, 0.16],
+        ank_l_off_185=[0.04, 0.0, 0.44], ank_r_off_185=[-0.04, 0.0, -0.36],
+        yaw_deg=-30.0, pitch_deg=28.0, pelvis_yaw_deg=-12.0, torso_roll_deg=8.0, head_yaw_deg=18.0, head_pitch_deg=-12.0,
+        wpn_rel_sp3_185=[0.12, -0.22, 0.36], y_blade=[0.42, -0.46, 0.78], x_edge=[0.18, 0.86, 0.48],
+        pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.38, -0.04, 0.16], rear_foot_pitch_deg=14.0,
+    )
+    out_clips["v5_raidriar_helio_tempest"] = bake_keyframed_clip(1.68, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.24, dR_rh_coil, dp_rh_coil),
+        (0.44, dR_rh_spin1, dp_rh_spin1),
+        (0.62, dR_rh_spin2, dp_rh_spin2),
+        (0.82, dR_rh_apex, dp_rh_apex),
+        (1.06, dR_rh_slam, dp_rh_slam),
+        (1.24, dR_rh_slam, dp_rh_slam),
+        (1.68, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    # 29. `ZeroMech_Hydraulic_Slam` (`1.82s` Heavy Servo-Stomp -> Twin-Piston Overhead Crush!)
+    dR_zm_crouch, dp_zm_crouch = make_combat_action_pose(
+        dp_offset_185=[-0.04, -0.18, -0.06],
+        ank_l_off_185=[0.06, 0.0, 0.16], ank_r_off_185=[-0.06, 0.0, -0.22],
+        yaw_deg=12.0, pitch_deg=14.0, pelvis_yaw_deg=6.0,
+        wpn_rel_sp3_185=[-0.38, 0.06, 0.20], y_blade=[-0.34, 0.86, 0.38], x_edge=[0.22, -0.42, 0.88],
+        shd_rel_sp3_185=[0.38, 0.04, 0.24],
+    )
+    dR_zm_hoist, dp_zm_hoist = make_combat_action_pose(
+        dp_offset_185=[0.04, 0.06, -0.04],
+        ank_l_off_185=[0.06, 0.0, 0.12], ank_r_off_185=[-0.06, 0.44, 0.16],
+        yaw_deg=18.0, pitch_deg=-16.0, torso_roll_deg=8.0, head_pitch_deg=10.0,
+        wpn_rel_sp3_185=[-0.40, 0.34, 0.08], y_blade=[-0.28, 0.94, 0.20], x_edge=[0.24, -0.22, 0.94],
+        shd_rel_sp3_185=[0.40, 0.18, 0.20],
+    )
+    dR_zm_stomp, dp_zm_stomp = make_combat_action_pose(
+        dp_offset_185=[-0.02, -0.24, 0.10],
+        ank_l_off_185=[0.06, 0.0, -0.20], ank_r_off_185=[-0.06, 0.0, 0.36],
+        yaw_deg=-14.0, pitch_deg=22.0, pelvis_yaw_deg=-8.0, head_pitch_deg=-10.0,
+        wpn_rel_sp3_185=[-0.34, 0.18, 0.24], y_blade=[-0.22, 0.88, 0.42], x_edge=[0.20, -0.44, 0.88],
+        shd_rel_sp3_185=[0.36, -0.06, 0.26],
+    )
+    dR_zm_charge, dp_zm_charge = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.14, 0.04],
+        ank_l_off_185=[0.05, 0.0, 0.32], ank_r_off_185=[-0.05, 0.0, -0.30],
+        yaw_deg=16.0, pitch_deg=-28.0, pelvis_yaw_deg=8.0, head_pitch_deg=18.0,
+        wpn_rel_sp3_185=[-0.18, 0.52, -0.06], y_blade=[-0.08, 0.72, -0.69], x_edge=[0.18, 0.68, 0.71],
+        pole_r=[-0.86, 0.14, 0.44], shd_rel_sp3_185=[0.40, 0.22, 0.16],
+    )
+    dR_zm_crush, dp_zm_crush = make_combat_action_pose(
+        dp_offset_185=[0.02, -0.30, 0.18],
+        ank_l_off_185=[0.06, 0.0, 0.42], ank_r_off_185=[-0.06, 0.0, -0.36],
+        yaw_deg=-24.0, pitch_deg=34.0, pelvis_yaw_deg=-12.0, torso_roll_deg=8.0, head_pitch_deg=-14.0,
+        wpn_rel_sp3_185=[0.08, -0.26, 0.38], y_blade=[0.28, -0.52, 0.81], x_edge=[0.16, 0.84, 0.52],
+        pole_r=[-0.84, -0.34, 0.28], shd_rel_sp3_185=[0.38, -0.10, 0.20], rear_foot_pitch_deg=16.0,
+    )
+    out_clips["v5_zeromech_hydraulic_slam"] = bake_keyframed_clip(1.82, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.16, dR_zm_crouch, dp_zm_crouch),
+        (0.32, dR_zm_hoist, dp_zm_hoist),
+        (0.48, dR_zm_stomp, dp_zm_stomp),
+        (0.74, dR_zm_charge, dp_zm_charge),
+        (0.98, dR_zm_crush, dp_zm_crush),
+        (1.16, dR_zm_crush, dp_zm_crush),
+        (1.82, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    # 30. `Archarin_Mirror_Fury` (`1.62s` Blazing 3-Beat Descendant Mirror Cross-Flurry!)
+    dR_am_coil, dp_am_coil = make_combat_action_pose(
+        dp_offset_185=[0.04, -0.18, -0.06],
+        ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.28],
+        yaw_deg=34.0, pitch_deg=10.0, pelvis_yaw_deg=16.0, torso_roll_deg=7.0, head_yaw_deg=-22.0,
+        wpn_rel_sp3_185=[-0.42, 0.26, 0.04], y_blade=[-0.56, 0.72, -0.40], x_edge=[0.66, 0.18, -0.72],
+        pole_r=[-0.88, -0.18, 0.34], shd_rel_sp3_185=[0.34, 0.04, 0.26],
+    )
+    dR_am_hit1, dp_am_hit1 = make_combat_action_pose(
+        dp_offset_185=[0.02, -0.22, 0.12],
+        ank_l_off_185=[0.04, 0.0, 0.38], ank_r_off_185=[-0.04, 0.0, -0.32],
+        yaw_deg=-38.0, pitch_deg=18.0, pelvis_yaw_deg=-16.0, torso_roll_deg=8.0, head_yaw_deg=24.0,
+        wpn_rel_sp3_185=[0.18, -0.10, 0.34], y_blade=[0.68, -0.34, 0.65], x_edge=[0.62, 0.68, -0.39],
+        pole_r=[-0.78, -0.38, 0.34], shd_rel_sp3_185=[0.38, -0.04, 0.18], rear_foot_pitch_deg=12.0,
+    )
+    dR_am_hit2, dp_am_hit2 = make_combat_action_pose(
+        dp_offset_185=[-0.04, -0.20, 0.14],
+        ank_l_off_185=[0.04, 0.0, 0.36], ank_r_off_185=[-0.04, 0.0, -0.32],
+        yaw_deg=40.0, pitch_deg=14.0, pelvis_yaw_deg=16.0, torso_roll_deg=-10.0, head_yaw_deg=-24.0,
+        wpn_rel_sp3_185=[-0.36, 0.16, 0.30], y_blade=[-0.72, 0.44, 0.54], x_edge=[-0.54, -0.22, -0.81],
+        pole_r=[-0.86, -0.32, 0.36], shd_rel_sp3_185=[0.36, 0.02, 0.24], rear_foot_pitch_deg=10.0,
+    )
+    dR_am_leap, dp_am_leap = make_combat_action_pose(
+        dp_offset_185=[0.0, 0.22, 0.08],
+        ank_l_off_185=[0.04, 0.24, 0.30], ank_r_off_185=[-0.04, 0.16, -0.24],
+        yaw_deg=18.0, pitch_deg=-16.0, pelvis_yaw_deg=8.0, head_pitch_deg=12.0,
+        wpn_rel_sp3_185=[-0.22, 0.42, 0.08], y_blade=[-0.12, 0.86, -0.49], x_edge=[0.18, 0.48, 0.86],
+        pole_r=[-0.84, 0.10, 0.48], shd_rel_sp3_185=[0.38, 0.12, 0.22],
+    )
+    dR_am_fin, dp_am_fin = make_combat_action_pose(
+        dp_offset_185=[0.02, -0.26, 0.18],
+        ank_l_off_185=[0.04, 0.0, 0.44], ank_r_off_185=[-0.04, 0.0, -0.36],
+        yaw_deg=-34.0, pitch_deg=26.0, pelvis_yaw_deg=-14.0, torso_roll_deg=9.0, head_yaw_deg=20.0, head_pitch_deg=-10.0,
+        wpn_rel_sp3_185=[0.14, -0.18, 0.38], y_blade=[0.46, -0.38, 0.80], x_edge=[0.18, 0.88, 0.44],
+        pole_r=[-0.84, -0.32, 0.30], shd_rel_sp3_185=[0.38, -0.06, 0.16], rear_foot_pitch_deg=15.0,
+    )
+    out_clips["v5_archarin_mirror_fury"] = bake_keyframed_clip(1.62, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.20, dR_am_coil, dp_am_coil),
+        (0.40, dR_am_hit1, dp_am_hit1),
+        (0.64, dR_am_hit2, dp_am_hit2),
+        (0.84, dR_am_leap, dp_am_leap),
+        (1.06, dR_am_fin, dp_am_fin),
+        (1.22, dR_am_fin, dp_am_fin),
+        (1.62, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
     return out_clips
 
 
@@ -3428,6 +3660,9 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
         "Giant_Weapon_Drop_2": ("shared", "v5_giant_weapon_drop_2"),
         "Mech_Turret_Spin": ("shared", "bind_evade_spin"),
         "GodKing_Infinity_Flurry": ("shared", "skill_sovereign_wrath"),
+        "Raidriar_Helio_Tempest": ("shared", "v5_raidriar_helio_tempest"),
+        "ZeroMech_Hydraulic_Slam": ("shared", "v5_zeromech_hydraulic_slam"),
+        "Archarin_Mirror_Fury": ("shared", "v5_archarin_mirror_fury"),
     })
     for ib_name, (kind, stem) in alias_map.items():
         if stem in shared_cache:
@@ -3607,6 +3842,18 @@ def build_single_forge_character_glb(
             tri_w_arm = np.mean(w_arm_l[tris_p], axis=1)
             drop_bicep_rim = (tri_w_arm > 0.45) & (t_proj >= 0.36) & (t_proj <= 0.68)
             F = tris_p[~drop_bicep_rim].reshape(-1)
+        # Per `#175` Item 1.1: Remap inner groin/tabard backing UVs behind raw `TRELLIS` tabard slits directly
+        # to solid center plate UV `[0.515, 0.720]` so micro-gaps show 100% matching white/gold plate instead of black!
+        inner_tabard_backing = (
+            (np.abs(V[:, 0]) <= 0.074)
+            & (V[:, 1] >= 0.640)
+            & (V[:, 1] <= 0.945)
+            & (V[:, 2] >= -0.025)
+            & (V[:, 2] <= 0.177)
+        )
+        if np.any(inner_tabard_backing):
+            UV = UV.copy()
+            UV[inner_tabard_backing] = np.array([0.515, 0.720], dtype=np.float32)
 
     # Compute smooth position-welded vertex normals + Lengyel VEC4 tangents!
     N_smooth, T_vec4 = compute_welded_smooth_normals_and_tangents(V, UV, F)
@@ -3614,7 +3861,11 @@ def build_single_forge_character_glb(
 
     # Per `#114` Bug 2 & `#119`: Weld contoured tabard infill, groin under-tasset & left bicep sleeve on `armored_paladin`!
     if is_paladin_slug:
-        ut_geo = build_paladin_undertasset_plate(sf, y_shift, sk_joints, dst_bind["name_to_idx"], wbm=dst_bind["world_bind_m"])
+        ut_geo = build_paladin_undertasset_plate(
+            sf, y_shift, sk_joints, dst_bind["name_to_idx"],
+            wbm=dst_bind["world_bind_m"],
+            ceramic_plate_hauberk=bool(grade_cfg.get("ceramic", False)),
+        )
         v_off = V.shape[0]
         V = np.concatenate([V, ut_geo["V"]], axis=0)
         N_smooth = np.concatenate([N_smooth, ut_geo["N"]], axis=0)
@@ -4200,6 +4451,95 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         canvas = Image.new("RGB", (w, h), (10, 14, 20))
         canvas.paste(im_r, ((w - nw) // 2, (h - nh) // 2))
         return np.asarray(canvas, dtype=np.uint8)
+
+    # Sheet E (Cycle 04 Primary Deliverable): `iter04_omega_tabard_and_boss_signatures.png` (3x2 grid:
+    # 1. `siris_arm_08` Omega Groin-Tabard Close-Up (0 Dark Slit — 100% Solid Porcelain-Platinum Plate!)
+    # 2. `siris_arm_08` Omega Full Equipped Portrait (`hlm_30` Fusion + `wpn_28` Kraken + `shd_28` Tempest)
+    # 3. `titan_07` Raidriar `Raidriar_Helio_Tempest` @ t=0.82s (360° Helio Spin -> Airborne Sky-Apex!)
+    # 4. `titan_07` Raidriar `Raidriar_Helio_Tempest` @ t=1.06s (Planted Overhead Infinity Blade Slam!)
+    # 5. `titan_28` Zero Mech `ZeroMech_Hydraulic_Slam` @ t=0.98s (Servo-Stomp -> Twin-Piston Hydraulic Crush!)
+    # 6. `titan_08` Archarin `Archarin_Mirror_Fury` @ t=0.64s (Blazing 3-Beat Descendant Mirror Cross-Flurry!))
+    raidriar_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb")
+    archarin_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_08.glb")
+    zeromech_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_28.glb")
+    hlm30_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hlm_30.glb").collect_posed_drawcalls(None, 0.0)
+    shd28_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "shd_28.glb").collect_posed_drawcalls(None, 0.0)
+    wpn28_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "wpn_28.glb").collect_posed_drawcalls(None, 0.0)
+    wpn53_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "wpn_53.glb").collect_posed_drawcalls(None, 0.0)
+
+    # Cycle 04 Strict Boss Signature & Tabard Assertions:
+    for b_sc, b_clip, b_dur, min_p_dy, min_w_span in (
+        (raidriar_sc, "Raidriar_Helio_Tempest", 1.68, 0.45, 0.85),
+        (zeromech_sc, "ZeroMech_Hydraulic_Slam", 1.82, 0.50, 1.40),
+        (archarin_sc, "Archarin_Mirror_Fury", 1.62, 0.35, 0.85),
+    ):
+        bn2i = {nd.name: i for i, nd in enumerate(b_sc.gltf.nodes or []) if nd.name}
+        b_samples = [b_sc.evaluate_world_nodes(b_clip, u * b_dur) for u in np.linspace(0.0, 1.0, 18)]
+        b_pys = [float(wm_b[bn2i["pelvis"]][1, 3]) for wm_b in b_samples]
+        b_wps = np.array([wm_b[bn2i["WeaponMountR"]][:3, 3] for wm_b in b_samples])
+        p_span = max(b_pys) - min(b_pys)
+        w_span = float(np.max(np.linalg.norm(b_wps[:, None, :] - b_wps[None, :, :], axis=-1)))
+        assert p_span >= min_p_dy and w_span >= min_w_span, (
+            f"{b_clip} span too small: pelvis_dy={p_span:.3f}m (req {min_p_dy}), wpn_span={w_span:.3f}m (req {min_w_span})"
+        )
+
+    def render_titan_wpn_shd_panel(t_sc, anim_n: str, t_s: float, yaw: float, pitch: float, zoom: float, w_dcs, s_dcs=None, h_max: float = 2.45) -> np.ndarray:
+        tn2i = {nd.name: i for i, nd in enumerate(t_sc.gltf.nodes or []) if nd.name}
+        wm_t = t_sc.evaluate_world_nodes(anim_n, t_s)
+        t_dcs, _, _ = t_sc.collect_posed_drawcalls(anim_n, t_s)
+        all_t = list(t_dcs) + _transform_equip_drawcalls(w_dcs, wm_t[tn2i["WeaponMountR"]])
+        if s_dcs is not None:
+            all_t.extend(_transform_equip_drawcalls(s_dcs, wm_t[tn2i["ShieldMountL"]]))
+        rad_xz = 0.96 * (h_max / 2.40)
+        fmin_t = np.array([-rad_xz, -0.04, -rad_xz * 0.85], dtype=np.float32)
+        fmax_t = np.array([rad_xz, h_max, rad_xz * 0.90], dtype=np.float32)
+        return rgp.render_single_view(all_t, fmin_t, fmax_t, 512, 512, yaw_deg=yaw, pitch_deg=pitch, zoom=zoom, ssaa=2)
+
+    a08_dcs, _, _ = siris_a08_sc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
+    i4_p1 = rgp.render_single_view(
+        a08_dcs,
+        np.array([-0.26, 0.56, -0.20], dtype=np.float32),
+        np.array([0.26, 1.08, 0.28], dtype=np.float32),
+        512, 512, yaw_deg=8.0, pitch_deg=4.0, zoom=1.22, ssaa=2,
+    )
+    # Assert zero black slit pixels (`luma < 95`) on the sculpted `siris_arm_08` groin tabard face (`x: 224..288, y: 150..308`)!
+    tab_center_crop = i4_p1[150:308, 224:288]
+    tab_center_lum = 0.299 * tab_center_crop[:, :, 0] + 0.587 * tab_center_crop[:, :, 1] + 0.114 * tab_center_crop[:, :, 2]
+    dark_slit_px = int(np.sum(tab_center_lum < 95.0))
+    assert dark_slit_px == 0, f"siris_arm_08 groin tabard center crop still has {dark_slit_px} dark slit pixels (min_lum={tab_center_lum.min():.1f})!"
+    print(f"[build_characters Iter04] PASSED OMEGA TABARD SLIT GATE (0 dark px, min_center_lum={tab_center_lum.min():.1f}) & BOSS SIGNATURE GATES!")
+
+    i4_p2 = render_equipped_panel(
+        siris_a08_sc, "Idle_Store_Portrait", 0.0, yaw=12.0, pitch=6.0, zoom=1.12,
+        portrait_closeup=False, custom_gear=(hlm30_dcs, shd28_dcs, wpn28_dcs)
+    )
+    i4_p3 = render_titan_wpn_shd_panel(raidriar_sc, "Raidriar_Helio_Tempest", 0.82, yaw=24.0, pitch=10.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
+    i4_p4 = render_titan_wpn_shd_panel(raidriar_sc, "Raidriar_Helio_Tempest", 1.06, yaw=28.0, pitch=12.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
+    i4_p5 = render_titan_wpn_shd_panel(zeromech_sc, "ZeroMech_Hydraulic_Slam", 0.98, yaw=26.0, pitch=12.0, zoom=1.02, w_dcs=wpn53_dcs, s_dcs=None, h_max=4.35)
+    i4_p6 = render_titan_wpn_shd_panel(archarin_sc, "Archarin_Mirror_Fury", 0.64, yaw=22.0, pitch=10.0, zoom=1.08, w_dcs=wpn_dcs, s_dcs=shd28_dcs, h_max=2.45)
+
+    grid_i4 = np.concatenate([
+        np.concatenate([i4_p1, i4_p2, i4_p3], axis=1),
+        np.concatenate([i4_p4, i4_p5, i4_p6], axis=1),
+    ], axis=0)
+    pil_i4 = Image.fromarray(grid_i4)
+    draw_i4 = ImageDraw.Draw(pil_i4)
+    for x_div in (512, 1024):
+        draw_i4.line([(x_div, 0), (x_div, 1024)], fill=(65, 92, 120), width=2)
+    draw_i4.line([(0, 512), (1536, 512)], fill=(65, 92, 120), width=2)
+    for (lx, ly), lbl in [
+        ((12, 10), "1. siris_arm_08 Omega Tabard Close-Up (0 Dark Slit, Solid Porcelain)"),
+        ((524, 10), "2. siris_arm_08 Omega + Fusion + Kraken + Tempest Portrait"),
+        ((1036, 10), "3. Raidriar_Helio_Tempest @0.82s (360° Spin -> Airborne Apex)"),
+        ((12, 522), "4. Raidriar_Helio_Tempest @1.06s (Planted Infinity Blade Slam)"),
+        ((524, 522), "5. ZeroMech_Hydraulic_Slam @0.98s (Servo-Stomp & Piston Crush)"),
+        ((1036, 522), "6. Archarin_Mirror_Fury @0.64s (3-Beat Descendant Cross-Flurry)"),
+    ]:
+        draw_i4.rectangle([lx - 4, ly - 2, lx + 482, ly + 16], fill=(8, 13, 20))
+        draw_i4.text((lx, ly), lbl, fill=(185, 232, 255))
+    i4_out = WORKSPACE / "build" / "previews" / "iter04_omega_tabard_and_boss_signatures.png"
+    i4_out.parent.mkdir(parents=True, exist_ok=True)
+    pil_i4.save(i4_out, format="PNG")
 
     # Sheet D (Cycle 03 Primary Deliverable): `iter03_arm02_arm08_giant_dual_sheet.png` (3x2 grid:
     # 1. `siris_arm_02` Bronze / Osseous Ivory-Bronze Knight Plate (Full Living Knight, 0 Skeleton Ribs!)
