@@ -37,6 +37,7 @@ LOOP_CLIP_NAMES = {
     "Clash_Strain_Loop",
     "Dizzy_Stun_Open",
     "Walk_Exploration",
+    "Raidriar_Blade_Skyward",
     "idle",
     "guard_loop",
     "bind_lock_loop",
@@ -279,6 +280,8 @@ def main() -> None:
         render_iter12_parry_riposte_and_5rig_deaths_sheet()
     if "--render-iter13-sheet" in sys.argv:
         render_iter13_equip_draw_sheathe_sheet()
+    if "--render-iter14-sheet" in sys.argv:
+        render_iter14_store_pose_bronze_and_skyward_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -1079,6 +1082,178 @@ def render_iter13_equip_draw_sheathe_sheet() -> None:
         f"(draw_err={max_draw_transfer_m*100:.2f}cm, stow_err={max_stow_transfer_m*100:.2f}cm, "
         f"min_visor_clr={min(min_forearm_visor_m, min_blade_visor_m):.3f}m, curl={min_finger_curl_deg:.1f}deg) "
         f"in {time.perf_counter() - t0:.2f}s"
+    )
+
+
+def render_iter14_store_pose_bronze_and_skyward_sheet() -> None:
+    """
+    Cycle 14 (`#261` Section 1): Quantitative Bullseye Verification + `4 x 2` (`2048 x 1024`) Contact Sheet:
+      1. `Idle_Store_Portrait`: `40..45 deg` knightly diagonal blade (`>= 0.22m` lateral clearance from `HeadMount`,
+         `0%` visor occlusion, `ShieldMountL` `+Z` `dot > 0.75`).
+      2. `siris_arm_04` warm `#C89B54` antique bronze-gold trim accents + `siris_arm_01/03/04` steel roughness `>= 0.22` (`rSpan >= 0.30`).
+      3. `Raidriar_Blade_Skyward` (`1.80s` loopable challenge hold): `+48 deg` aloft blade with `|x_edge · [0,0,1]| < 0.35`.
+    """
+    import io
+    import pygltflib
+    from PIL import Image, ImageDraw
+
+    t0 = time.perf_counter()
+    eq_cache: Dict[str, List[Dict]] = {}
+
+    def get_eq(item_id: str) -> List[Dict]:
+        if item_id not in eq_cache:
+            gp = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{item_id}.glb"
+            sc_e = rgp.load_scene_from_path_or_bytes(gp)
+            dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+            eq_cache[item_id] = dcs_e
+        return eq_cache[item_id]
+
+    def _pt_seg_dist(p: np.ndarray, a: np.ndarray, b: np.ndarray) -> float:
+        ab = b - a
+        lsq = float(np.dot(ab, ab))
+        u = max(0.0, min(1.0, float(np.dot(p - a, ab)) / lsq)) if lsq > 1e-10 else 0.0
+        return float(np.linalg.norm(p - (a + u * ab)))
+
+    # 1. Verify `Idle_Store_Portrait` 40..45 deg blade angle, >=0.22m HeadMount clearance & ShieldMountL +Z dot > 0.75 across all 9 armors!
+    arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
+    min_hm_lat_m = 999.0
+    min_hm_seg_m = 999.0
+    min_shd_dot = 999.0
+    blade_deg_04 = 0.0
+    for ap in arm_paths:
+        sc_a = rgp.load_scene_from_path_or_bytes(ap)
+        n2i = {nd.name: i for i, nd in enumerate(sc_a.gltf.nodes or []) if nd.name}
+        wm = sc_a.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
+        m_w = wm[n2i["WeaponMountR"]]
+        yb = m_w[:3, 1] / max(1e-8, float(np.linalg.norm(m_w[:3, 1])))
+        deg = math.degrees(math.atan2(float(yb[1]), float(math.hypot(yb[0], yb[2]))))
+        assert 40.0 <= deg <= 45.0, f"{ap.name} Idle_Store_Portrait blade angle {deg:.2f} deg outside [40, 45] deg!"
+        if ap.name == "siris_arm_04.glb":
+            blade_deg_04 = deg
+
+        p_hm = wm[n2i["HeadMount"]][:3, 3]
+        s_at_hm = max(0.0, (float(p_hm[1]) - float(m_w[1, 3])) / max(1e-5, float(yb[1])))
+        p_bl_at_hm_y = m_w[:3, 3] + yb * s_at_hm
+        lat_clr = abs(float(p_bl_at_hm_y[0] - p_hm[0]))
+        seg_clr = _pt_seg_dist(p_hm, m_w[:3, 3], m_w[:3, 3] + yb * 1.15)
+        min_hm_lat_m = min(min_hm_lat_m, lat_clr)
+        min_hm_seg_m = min(min_hm_seg_m, seg_clr)
+        assert lat_clr >= 0.22 and seg_clr >= 0.22, (
+            f"{ap.name} Idle_Store_Portrait HeadMount clearance < 0.22m (lat={lat_clr:.3f}m, seg={seg_clr:.3f}m)!"
+        )
+
+        m_sh = wm[n2i["ShieldMountL"]]
+        out_v = m_sh[:3, 3] - wm[n2i["spine_03"]][:3, 3]
+        out_v /= max(1e-8, float(np.linalg.norm(out_v)))
+        dot_z = float(np.dot(m_sh[:3, 2], out_v))
+        min_shd_dot = min(min_shd_dot, dot_z)
+        assert dot_z > 0.75, f"{ap.name} ShieldMountL +Z dot={dot_z:.3f} <= 0.75!"
+
+    # 2. Verify `siris_arm_01/03/04` steel roughness floor >= 0.22 (and rSpan >= 0.30) + `#C89B54` bronze trim on `siris_arm_04`!
+    for aid in ("siris_arm_01", "siris_arm_03", "siris_arm_04"):
+        g_m = pygltflib.GLTF2().load(str(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{aid}.glb"))
+        blob_m = g_m.binary_blob()
+        bv_mr = g_m.bufferViews[g_m.images[2].bufferView]
+        mr_im = np.asarray(Image.open(io.BytesIO(blob_m[bv_mr.byteOffset:bv_mr.byteOffset + bv_mr.byteLength])).convert("RGB"), dtype=np.float32) / 255.0
+        r_min = float(mr_im[:, :, 1].min())
+        r_span = float(mr_im[:, :, 1].max() - r_min)
+        assert r_min >= 0.22, f"{aid} roughness min {r_min:.3f} < 0.22!"
+        assert r_span >= 0.30, f"{aid} roughness span {r_span:.3f} < 0.30!"
+        if aid == "siris_arm_04":
+            bv_alb = g_m.bufferViews[g_m.images[1].bufferView]
+            alb_im = np.asarray(Image.open(io.BytesIO(blob_m[bv_alb.byteOffset:bv_alb.byteOffset + bv_alb.byteLength])).convert("RGB"), dtype=np.float32) / 255.0
+            warm_px = int(np.sum((alb_im[:, :, 0] - alb_im[:, :, 2]) > 0.14))
+            assert warm_px >= 4000, f"siris_arm_04 missing baked #C89B54 bronze trim texels (warm_px={warm_px} < 4000)!"
+
+    # 3. Verify `Raidriar_Blade_Skyward` on `titan_07.glb` & `forge_shared_clips.glb` (+48 deg aloft, |x_edge · Z| < 0.35)!
+    sc_r = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb")
+    n2i_r = {nd.name: i for i, nd in enumerate(sc_r.gltf.nodes or []) if nd.name}
+    assert any(a.name == "Raidriar_Blade_Skyward" for a in (sc_r.gltf.animations or [])), "Missing Raidriar_Blade_Skyward on titan_07.glb!"
+    wm_r = sc_r.evaluate_world_nodes("Raidriar_Blade_Skyward", 0.0)
+    m_wr = wm_r[n2i_r["WeaponMountR"]]
+    yb_r = m_wr[:3, 1] / max(1e-8, float(np.linalg.norm(m_wr[:3, 1])))
+    xb_r = m_wr[:3, 0] / max(1e-8, float(np.linalg.norm(m_wr[:3, 0])))
+    sky_deg = math.degrees(math.atan2(float(yb_r[1]), float(math.hypot(yb_r[0], yb_r[2]))))
+    x_dot_z = abs(float(xb_r[2]))
+    assert 42.0 <= sky_deg <= 56.0, f"Raidriar_Blade_Skyward blade elevation {sky_deg:.1f} deg outside [42, 56] deg!"
+    assert x_dot_z < 0.35, f"Raidriar_Blade_Skyward |x_edge · [0,0,1]| = {x_dot_z:.3f} >= 0.35!"
+
+    def render_siris(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, yaw: float, closeup: bool = False) -> np.ndarray:
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        body_dcs, _, _ = sc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
+        wm = sc.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
+        all_dcs = list(body_dcs)
+        all_dcs.extend(_transform_equip_dcs(get_eq(hlm_id), wm[n2i["HeadMount"]]))
+        all_dcs.extend(_transform_equip_dcs(get_eq(wpn_id), wm[n2i["WeaponMountR"]]))
+        all_dcs.extend(_transform_equip_dcs(get_eq(shd_id), wm[n2i["ShieldMountL"]]))
+        if closeup:
+            fmin = np.array([-0.54, 0.78, -0.42], dtype=np.float32)
+            fmax = np.array([0.58, 1.94, 0.48], dtype=np.float32)
+        else:
+            fmin = np.array([-0.74, 0.0, -0.58], dtype=np.float32)
+            fmax = np.array([0.78, 1.98, 0.62], dtype=np.float32)
+        return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=5.0, zoom=1.18, ssaa=2)
+
+    def render_raidriar(t_sec: float, yaw: float, zoom: float = 1.12) -> np.ndarray:
+        body_dcs, _, _ = sc_r.collect_posed_drawcalls("Raidriar_Blade_Skyward", t_sec)
+        wm = sc_r.evaluate_world_nodes("Raidriar_Blade_Skyward", t_sec)
+        all_dcs = list(body_dcs)
+        all_dcs.extend(_transform_equip_dcs(get_eq("wpn_43"), wm[n2i_r["WeaponMountR"]]))
+        all_dcs.extend(_transform_equip_dcs(get_eq("shd_23"), wm[n2i_r["ShieldMountL"]]))
+        fmin = np.array([-1.25, -0.02, -0.85], dtype=np.float32)
+        fmax = np.array([1.25, 2.75, 0.85], dtype=np.float32)
+        return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=6.0, zoom=zoom, ssaa=2)
+
+    def load_gold_crop(fname: str) -> np.ndarray:
+        im = Image.open(WORKSPACE / "docs" / "reference_standards" / fname).convert("RGB")
+        scale = max(512 / im.width, 512 / im.height)
+        nw, nh = int(round(im.width * scale)), int(round(im.height * scale))
+        im_r = im.resize((nw, nh), Image.Resampling.LANCZOS)
+        x0, y0 = (nw - 512) // 2, (nh - 512) // 2
+        return np.asarray(im_r.crop((x0, y0, x0 + 512, y0 + 512)), dtype=np.uint8)
+
+    top_row = [
+        load_gold_crop("gold_03_modular_armor_socket_craft.jpg"),
+        render_siris("siris_arm_04", "hlm_26", "wpn_43", "shd_04", yaw=-22.0, closeup=True),
+        render_siris("siris_arm_04", "hlm_26", "wpn_43", "shd_04", yaw=0.0, closeup=False),
+        render_siris("siris_arm_01", "hlm_01", "wpn_01", "shd_01", yaw=-18.0, closeup=True),
+    ]
+    bot_row = [
+        load_gold_crop("gold_04_cutscene_throne_and_ui.jpg"),
+        render_raidriar(0.0, yaw=0.0, zoom=1.14),
+        render_raidriar(0.90, yaw=18.0, zoom=1.14),
+        render_siris("siris_arm_03", "hlm_08", "wpn_16", "shd_17", yaw=-18.0, closeup=True),
+    ]
+    labels = [
+        "1. Gold Ref 03 Target - 42 deg Blade & Bronze-Gilded Gunmetal",
+        f"2. siris_arm_04 Store (-22 deg) - {blade_deg_04:.1f} deg Blade & #C89B54 Trim",
+        f"3. siris_arm_04 Front (0 deg) - {min_hm_lat_m*100:.0f}cm HeadMount Clearance (0% Clip)",
+        "4. siris_arm_01 Original Gunmetal - Brushed Roughness >= 0.26",
+        "5. Gold Ref 04 Target - Raidriar Skyward Infinity Blade Challenge",
+        f"6. Raidriar_Blade_Skyward @0.0s - +{sky_deg:.1f} deg Aloft (|x.Z|={x_dot_z:.2f})",
+        "7. Raidriar_Blade_Skyward @0.9s - Seamless 1.80s Loop Inhale",
+        "8. siris_arm_03 Brushed Slate Plate - Roughness Floor >= 0.32",
+    ]
+    grid = np.concatenate([np.concatenate(top_row, axis=1), np.concatenate(bot_row, axis=1)], axis=0)
+    pil = Image.fromarray(grid)
+    draw = ImageDraw.Draw(pil)
+    for c in range(1, 4):
+        draw.line([(c * 512, 0), (c * 512, 1024)], fill=(62, 88, 116), width=2)
+    draw.line([(0, 512), (2048, 512)], fill=(62, 88, 116), width=2)
+    for idx, lbl in enumerate(labels):
+        r, c = divmod(idx, 4)
+        x0, y0 = c * 512 + 10, r * 512 + 8
+        draw.rectangle([x0 - 4, y0 - 2, x0 + 494, y0 + 18], fill=(8, 13, 20))
+        draw.text((x0, y0), lbl, fill=(255, 214, 102) if idx in (0, 4) else (188, 234, 255))
+
+    out_png = WORKSPACE / "build" / "previews" / "iter14_store_pose_bronze_and_skyward_sheet.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil.save(out_png, format="PNG")
+    print(
+        f"[render_iter14_store_pose_bronze_and_skyward_sheet] Saved {out_png} "
+        f"(store_blade={blade_deg_04:.1f}deg, hm_lat={min_hm_lat_m:.3f}m, shd_dot={min_shd_dot:.3f}, "
+        f"sky_deg={sky_deg:.1f}deg, x_dot_z={x_dot_z:.3f}) in {time.perf_counter() - t0:.2f}s"
     )
 
 

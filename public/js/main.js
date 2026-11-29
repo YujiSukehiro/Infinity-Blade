@@ -3145,6 +3145,12 @@ export class InfinityBladeGame {
         } else if (b === 'SUPER READY!') {
           tone = 'cyan';
           this.audio.playSFX('super_ready');
+        } else if (b === 'Shock Stun!') {
+          tone = 'cyan';
+          this.audio.playSFX('parry_break_chord', {
+            pitchScale: 1.12 * (wpnWeightBanner.sfxPitchScale ?? 1.0),
+            weaponId: wpnId,
+          });
         } else if (b === 'IMMUNE!') {
           tone = 'crimson';
         }
@@ -3542,15 +3548,71 @@ export class InfinityBladeGame {
           spellId,
           sirisCastOrigin,
           titanChestPos,
+          wasImmune: Boolean(evt.wasImmune),
+          shockStunTriggered: Boolean(evt.shockStunTriggered),
         };
 
-        if (!isSelfSpell && !evt.wasImmune && titan) {
-          playBestClip(titan, ['Hit_React', 'Hit_React_Light'], { loop: false, restart: true });
+        if (evt.wasImmune) {
+          this.audio.playSFX('parry_clang', { weaponId: wpnId });
+          if (titan) {
+            playBestClip(titan, ['Block_Impact_Light', 'Block_Impact', 'Parry_Deflect'], {
+              loop: false,
+              restart: true,
+            });
+          }
+          const immuneElem = normalizeCombatElementType(evt.element || spellId);
+          if (immuneElem) {
+            this.renderer?.vfx?.spawnElementalHitBurst?.(titanChestPos, immuneElem, true);
+          }
+          this.ui?.combatHUD?.showCallout?.('IMMUNE!', 'silver', { subAlert: true });
+        } else if (!isSelfSpell && titan) {
+          if (evt.shockStunTriggered) {
+            titan.desiredIdleClip = 'Dizzy_Stun_Open';
+            playBestClip(titan, ['Dizzy_Stun_Open', 'Hit_React'], { loop: true, restart: true });
+          } else {
+            playBestClip(titan, ['Hit_React', 'Hit_React_Light'], { loop: false, restart: true });
+          }
         }
-        if (spellId === 'heal' && evt.healedHP) {
-          this.ui?.combatHUD.showDamageNumber(evt.healedHP, { nx: 0.22, ny: 0.24, element: 'heal' });
+        if (spellId === 'shield') {
+          const maxShd = Math.max(1, evt.maxShieldHP ?? this.combatFSM?.player?.maxShieldHP ?? 1);
+          const curShd = evt.shieldHP ?? this.combatFSM?.player?.shieldHP ?? 0;
+          const shdRatio = clamp(curShd / maxShd, 0.0, 1.0);
+          this._lastShieldDamageRatio = shdRatio;
+          this.renderer?.setShieldDamageRatio?.('siris', shdRatio);
+          if ((evt.actualRestoredShield ?? evt.restoredShield ?? 0) > 0) {
+            this.ui?.combatHUD.showDamageNumber(evt.actualRestoredShield ?? evt.restoredShield, {
+              nx: 0.22,
+              ny: 0.28,
+              element: 'shield',
+            });
+          }
+        } else if (spellId === 'heal' && evt.healedHP) {
+          this.ui?.combatHUD.showDamageNumber(evt.actualHealedHP || evt.healedHP, {
+            nx: 0.22,
+            ny: 0.24,
+            element: 'heal',
+          });
         } else if (evt.upfrontDamage) {
-          this.ui?.combatHUD.showDamageNumber(evt.upfrontDamage, { element: spellId });
+          this.ui?.combatHUD.showDamageNumber(evt.upfrontDamage, {
+            element: spellId,
+            elementType: normalizeCombatElementType(evt.element || spellId),
+            elementalDamage: evt.upfrontDamage,
+          });
+        }
+        break;
+      }
+
+      case 'DOT_TICK': {
+        const dotElem = normalizeCombatElementType(evt.element || evt.spellId);
+        if (dotElem) {
+          this.renderer?.vfx?.spawnElementalHitBurst?.(contactPos, dotElem, false);
+        }
+        if (evt.damage) {
+          this.ui?.combatHUD?.showDamageNumber?.(evt.damage, {
+            element: evt.element || evt.spellId,
+            elementType: dotElem,
+            elementalDamage: evt.damage,
+          });
         }
         break;
       }

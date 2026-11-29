@@ -10,6 +10,7 @@
  */
 
 import { buildSaveBackupRowHTML, bindSaveBackupControls } from "./title_options_ui.js";
+import { SPELL_GLYPH_LABELS } from "./combat_hud.js";
 
 export const ELEMENT_BADGE_META = Object.freeze({
   fire: { icon: "🔥", label: "FIRE", cls: "is-elem-fire" },
@@ -633,28 +634,45 @@ export class CharacterStoreUI {
       }
     }
 
-    // Color-coded Ring Spells (`🔥 FIRE 1`, `❄️ ICE 1`, `💚 HEAL 2`, etc.)
+    // Color-coded Ring Spells (`🔥 FIRE 1 • O`, `❄️ ICE 1 • ┐`, `💚 HEAL 2 • ⊔`, etc.) + Dedicated Rune Hint Strip
+    let ringRuneHintEl = null;
     if (item.spells?.length) {
+      const runeChipsHtml = [];
       for (const sp of item.spells) {
-        if (typeof sp === "string") {
-          const sKey = sp.toLowerCase();
-          const meta = ELEMENT_BADGE_META[sKey];
-          pills.push({
-            text: meta ? `${meta.icon} ${meta.label}` : sp.toUpperCase(),
-            cls: meta?.cls || "",
-          });
-        } else {
-          const sId = String(sp.spellId || sp.spell || sp.id || "spell").toLowerCase();
-          const sName = sId.toUpperCase();
-          const sTier = sp.tier ?? sp.level ?? "";
-          const meta = ELEMENT_BADGE_META[sId];
-          const baseText = `${sName} ${sTier}`.trim();
-          pills.push({
-            text: meta ? `${meta.icon} ${baseText}` : baseText,
-            cls: meta?.cls || "",
-          });
+        const sId = typeof sp === "string"
+          ? sp.toLowerCase()
+          : String(sp.spellId || sp.spell || sp.id || "spell").toLowerCase();
+        const sTier = typeof sp === "string" ? "" : (sp.tier ?? sp.level ?? "");
+        const sName = sId.toUpperCase();
+        const meta = ELEMENT_BADGE_META[sId];
+        const glyph = SPELL_GLYPH_LABELS[sId];
+        const baseText = `${sName} ${sTier}`.trim();
+        pills.push({
+          text: meta ? `${meta.icon} ${baseText}` : baseText,
+          cls: meta?.cls || "",
+        });
+        if (glyph) {
+          runeChipsHtml.push(`
+            <span class="ib-ring-rune-chip" data-ring-spell="${escapeHtml(sId)}">
+              <svg class="ib-ring-rune-mini-svg" viewBox="0 0 68 68" fill="none" aria-hidden="true">
+                <path d="${glyph.svgPath}" stroke="#74dcff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>${escapeHtml(baseText)} • ${escapeHtml(glyph.traceHint)}</span>
+            </span>
+          `);
         }
       }
+      if (runeChipsHtml.length) {
+        ringRuneHintEl = doc.createElement("div");
+        ringRuneHintEl.className = "ib-ring-rune-hint-strip";
+        ringRuneHintEl.setAttribute("data-ring-rune-hint", item.id);
+        ringRuneHintEl.innerHTML = `<span class="ib-ring-rune-kicker">RUNE GUIDE:</span>${runeChipsHtml.join("")}`;
+      }
+    } else if (cat === "ring") {
+      ringRuneHintEl = doc.createElement("div");
+      ringRuneHintEl.className = "ib-ring-rune-hint-strip";
+      ringRuneHintEl.setAttribute("data-ring-rune-hint", item.id);
+      ringRuneHintEl.innerHTML = `<span class="ib-ring-rune-kicker">RUNE GUIDE:</span><span class="ib-ring-rune-chip" data-ring-spell="passive">PASSIVE TACTICAL RING (NO ACTIVE SPELLS)</span>`;
     }
 
     // Color-coded Passive Enchantment / Perk badges (`💠 +XP%`, `🪙 +GOLD%`, `❤️ LifeDrop+`, `🎁 ItemDrop+`)
@@ -707,7 +725,11 @@ export class CharacterStoreUI {
     rightBtns.appendChild(compareBtn);
 
     bottomSplit.append(statStack, rightBtns);
-    midWrap.append(titleAndOrbRow, mastBanner, bottomSplit);
+    if (ringRuneHintEl) {
+      midWrap.append(titleAndOrbRow, mastBanner, ringRuneHintEl, bottomSplit);
+    } else {
+      midWrap.append(titleAndOrbRow, mastBanner, bottomSplit);
+    }
     stage.appendChild(midWrap);
 
     return stage;

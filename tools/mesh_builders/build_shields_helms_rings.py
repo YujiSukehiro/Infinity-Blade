@@ -718,14 +718,31 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
     mat_rim = MatSpec(f"{sid}_Rim", hex_to_rgba(pal["trimHex"]), 0.88, 0.24, tex_set="mat_royal_gold_filigree" if pal["metallic"] > 0.5 else "mat_forged_steel")
     mat_strap = MatSpec(f"{sid}_Straps", [0.24, 0.17, 0.13, 1.0], 0.12, 0.72, tex_set="mat_aged_leather_mail")
 
+    SHIELD_ELEM_COLORS = {
+        "fire":   ("#FF4D12", [0.96, 0.26, 0.03]),
+        "ice":    ("#5CEBFF", [0.16, 0.86, 1.08]),
+        "shock":  ("#4F8BFF", [0.24, 0.62, 1.14]),
+        "poison": ("#4CFF6E", [0.22, 1.00, 0.14]),
+        "light":  ("#FFF08A", [1.08, 0.96, 0.44]),
+        "dark":   ("#BA38FF", [0.76, 0.12, 1.10]),
+        "drain":  ("#FF1755", [0.94, 0.08, 0.34]),
+    }
+    resistances = [str(r).lower() for r in (item.get("resistances") or [])]
     emi_int = float(rec.get("emissiveIntensity", 0.0))
-    mat_emi = MatSpec(
-        f"{sid}_Emissive",
-        hex_to_rgba(rec.get("emissiveHex", "#FFFFFF")),
-        0.2, 0.14,
-        emissive=hex_to_rgb(rec.get("emissiveHex", "#000000"), scale=min(1.3, emi_int * 0.6)) if emi_int > 0.05 else [0, 0, 0],
-        tex_set=None,
-    )
+    if resistances:
+        emi_int = max(emi_int, 0.95)
+    if float(rec.get("emissiveIntensity", 0.0)) <= 0.05 and resistances:
+        lead_el = resistances[0]
+        sh_hex, sh_rgb = SHIELD_ELEM_COLORS.get(lead_el, ("#40C4FF", [0.18, 0.72, 0.95]))
+        mat_emi = MatSpec(f"{sid}_WardEmissive", hex_to_rgba(sh_hex), 0.14, 0.10, emissive=sh_rgb, tex_set=None)
+    else:
+        mat_emi = MatSpec(
+            f"{sid}_Emissive",
+            hex_to_rgba(rec.get("emissiveHex", "#FFFFFF")),
+            0.16, 0.10,
+            emissive=hex_to_rgb(rec.get("emissiveHex", "#000000"), scale=min(1.3, emi_int * 0.6)) if emi_int > 0.05 else [0, 0, 0],
+            tex_set=None,
+        )
 
     # 1. Curved convex radial shell (rings r_frac = 0 .. 1, angles 0 .. 2π)
     n_rings = 9
@@ -1351,8 +1368,14 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
                 bar_m.apply_translation([gx_m, -0.135, boss_z * 0.76 + 0.006])
                 b.add_mesh(bar_m, mat_sec, crease_deg=28.0)
         elif "beast_jaws" in motif or sid == "shd_19":
-            # `shd_19` (*Gnash*): Upper & Lower Forged Beast-Fang Jaw Arcs biting inward toward the glowing core!
+            # `shd_19` (*Gnash*): Upper & Lower Forged Beast-Fang Jaw Arcs biting inward toward a Glowing Bio-Venom Maw & Ring Core!
+            venom_ring = trimesh.creation.annulus(r_min=w * 0.056, r_max=w * 0.092, height=0.018, sections=20)
+            venom_ring.apply_translation([0.0, 0.02, boss_z + 0.016])
+            b.add_mesh(venom_ring, mat_emi, crease_deg=28.0)
             for y_jaw, dir_j in ((+0.15, -1.0), (-0.11, +1.0)):
+                jaw_slit = trimesh.creation.box(extents=[0.19, 0.014, 0.014])
+                jaw_slit.apply_translation([0.0, y_jaw + (0.018 if dir_j < 0 else -0.018), boss_z * 0.84 + 0.008])
+                b.add_mesh(jaw_slit, mat_emi, crease_deg=24.0)
                 for fx_j in (-0.09, -0.045, 0.0, +0.045, +0.09):
                     fang_j = trimesh.creation.cone(radius=0.016, height=0.068, sections=5)
                     fang_j.apply_transform(trimesh.transformations.rotation_matrix(dir_j * math.pi * 0.5, [1, 0, 0]))
@@ -1397,8 +1420,21 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
     if emi_int > 0.05 and not ("skull" in rec.get("reliefMotif", "") or "cranium" in rec.get("reliefMotif", "")):
         gem = make_octahedron(radius=w * 0.055)
         gem.apply_scale([0.9, 1.20, 0.55])
-        gem.apply_translation([0.0, 0.02, boss_z + 0.024])
+        gem.apply_translation([0.0, 0.02, boss_z + 0.028])
         b.add_mesh(gem, mat_emi, crease_deg=25.0)
+        # Multi-element resistance ward cabochons inlaid symmetrically around the shield umbo!
+        if len(resistances) >= 2:
+            for ri_w, res_name in enumerate(resistances[:3]):
+                w_hex, w_rgb = SHIELD_ELEM_COLORS.get(res_name, ("#40C4FF", [0.18, 0.72, 0.95]))
+                m_ward_sub = MatSpec(f"{sid}_Ward_{res_name}", hex_to_rgba(w_hex), 0.12, 0.08, emissive=w_rgb, tex_set=None)
+                ang_w = math.pi * 0.5 + (ri_w - 0.5 * (min(len(resistances), 3) - 1)) * 1.15
+                wx_r, wy_r = w * 0.21 * math.cos(ang_w), 0.02 + w * 0.21 * math.sin(ang_w)
+                rf2_w = min(0.85, (wx_r / (w * 0.5)) ** 2 + (wy_r / (h * 0.5)) ** 2)
+                wz_r = curv * 0.42 * (1.0 - rf2_w) + thickness * 0.5 + 0.012
+                w_gem = make_octahedron(radius=0.016)
+                w_gem.apply_scale([0.95, 0.95, 0.52])
+                w_gem.apply_translation([wx_r, wy_r, wz_r])
+                b.add_mesh(w_gem, m_ward_sub, crease_deg=24.0)
 
     # Perimeter spikes (Grummun, Osseous, Maiden, Gnash, Dragoor Bone, Foundry)
     if spikes > 0:

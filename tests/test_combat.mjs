@@ -2697,6 +2697,429 @@ test('Cycle 13 6-Element On-Hit Feedback (`FIRE`/`ICE`/`SHOCK`/`POISON`/`LIGHT`/
   game.destroy();
 });
 
+test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift Pause >=98%) & Full Spellbook Combat Effects Gate', async () => {
+  const { InfinityBladeGame } = await import('../public/js/main.js');
+
+  // Deterministic seeded PRNG (Mulberry32)
+  let seed = 0x14c0de42;
+  const nextRand = () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const randSigned = () => nextRand() * 2 - 1; // [-1, +1]
+
+  /**
+   * Perturbs an ideal polyline stroke with realistic human hand tremor:
+   *  - Uneven drawing velocity (`0.35x..2.35x` step lengths: slow near corners, fast mid-stroke)
+   *  - `±22°` (`±0.384 rad`) per-subsegment angular jitter while guiding toward each target vertex
+   *  - Global scale (`0.84x..1.20x`) and canvas translation jitter (`±18px`)
+   */
+  const MAX_JITTER_RAD = (22 * Math.PI) / 180;
+  function synthesizeHumanNoisyStrokes(rawStrokes) {
+    const scale = 0.84 + nextRand() * 0.36;
+    const shiftX = randSigned() * 18;
+    const shiftY = randSigned() * 18;
+
+    return rawStrokes.map((waypoints) => {
+      const scaledWps = waypoints.map(([x, yUp]) => ({
+        x: 240 + (x - 240) * scale + shiftX,
+        yUp: 165 + (yUp - 165) * scale + shiftY,
+      }));
+      const out = [{ ...scaledWps[0] }];
+      for (let w = 1; w < scaledWps.length; w += 1) {
+        const target = scaledWps[w];
+        let curr = { ...out[out.length - 1] };
+        const segTotal = Math.hypot(target.x - curr.x, target.yUp - curr.yUp);
+        if (segTotal < 1e-3) continue;
+        const baseStep = Math.max(6, segTotal / (6 + Math.floor(nextRand() * 5)));
+        let safety = 0;
+        while (safety < 48) {
+          safety += 1;
+          const remX = target.x - curr.x;
+          const remY = target.yUp - curr.yUp;
+          const remDist = Math.hypot(remX, remY);
+          const speedFactor = 0.35 + nextRand() * 2.0; // uneven human velocity!
+          const stepLen = baseStep * speedFactor;
+          if (remDist <= Math.max(7, stepLen * 0.85)) {
+            out.push({
+              x: target.x + randSigned() * 2.2,
+              yUp: target.yUp + randSigned() * 2.2,
+            });
+            break;
+          }
+          const idealAngle = Math.atan2(remY, remX);
+          const jitteredAngle = idealAngle + randSigned() * MAX_JITTER_RAD; // ±22° angular jitter!
+          curr = {
+            x: curr.x + Math.cos(jitteredAngle) * stepLen,
+            yUp: curr.yUp + Math.sin(jitteredAngle) * stepLen,
+          };
+          out.push(curr);
+        }
+      }
+      return out;
+    });
+  }
+
+  function buildCanonicalSpellWaypoints(spellId, trialIdx) {
+    switch (spellId) {
+      case 'fire': {
+        const dirSign = trialIdx % 2 === 0 ? 1 : -1;
+        const startA = nextRand() * Math.PI * 2;
+        const totalSweep = Math.PI * (1.88 + nextRand() * 0.28); // 338°..389° under/over-closed human circle
+        const rx = 54 + randSigned() * 8;
+        const ry = 54 + randSigned() * 8;
+        const wps = [];
+        for (let i = 0; i <= 12; i += 1) {
+          const a = startA + dirSign * (i / 12) * totalSweep;
+          wps.push([240 + Math.cos(a) * rx, 165 + Math.sin(a) * ry]);
+        }
+        return [wps];
+      }
+      case 'ice':
+        return trialIdx % 2 === 0
+          ? [[[240, 235], [240, 95]]] // `|` straight vertical
+          : [[[205, 232], [258, 232], [258, 95]]]; // `┐` official IB1 hooked corner
+      case 'shock':
+        return trialIdx % 2 === 0
+          ? [[[272, 238], [202, 166], [276, 166], [206, 92]]] // `/_/` lightning bolt
+          : [[[195, 232], [285, 232], [195, 102], [285, 102]]]; // `Z` bolt
+      case 'poison':
+        return trialIdx % 3 === 0
+          ? [[[190, 230], [290, 105], [190, 105], [290, 230], [192, 228]]] // 1-stroke hourglass
+          : [[[190, 230], [290, 105]], [[290, 230], [190, 105]]]; // 2-stroke `X`
+      case 'light':
+        return trialIdx % 4 === 0
+          ? [[[190, 105], [240, 232]], [[240, 232], [290, 105]]] // 2-stroke `/ \`
+          : [[[190, 105], [240, 232], [290, 105]]]; // 1-stroke `/\`
+      case 'dark':
+        return [[[190, 232], [240, 102], [290, 232]]]; // `\/` sharp V-valley
+      case 'heal':
+        return trialIdx % 4 === 0
+          ? [[[195, 230], [195, 105]], [[195, 105], [285, 105]], [[285, 105], [285, 230]]] // 3-stroke `| _ |`
+          : [[[195, 230], [195, 108], [285, 108], [285, 230]]]; // 1-stroke `|_|` U-cup
+      case 'shield':
+        return trialIdx % 3 === 0
+          ? [[[195, 105], [195, 228], [285, 228], [285, 105]]] // 1-stroke `∩` arch
+          : [[[205, 232], [205, 102]], [[275, 232], [275, 102]]]; // 2-stroke `| |`
+      default:
+        return [];
+    }
+  }
+
+  // 1) 480-Trial Noisy Human-Stroke Gate (`60` trials × `8` spells, `±22°` jitter, uneven speed, `0.44s` multi-stroke lift pause!)
+  const ALL_EIGHT_SPELLS = ['fire', 'ice', 'shock', 'poison', 'light', 'dark', 'heal', 'shield'];
+  const TRIALS_PER_SPELL = 60;
+  let totalMatches = 0;
+  let totalTrials = 0;
+
+  // Test across real conflict rings (including Omni-8 Ring & Thorne #22 `heal`/`shock`/`dark` & `ice`/`shield`/`poison`)
+  const ringPoolBySpell = {
+    fire: ['fire', 'heal', 'light'],
+    ice: ['ice', 'shield', 'poison'],
+    shock: ['heal', 'shock', 'dark'], // Thorne (#22)
+    poison: ['ice', 'shield', 'poison'],
+    light: ['light', 'shield', 'fire'],
+    dark: ['heal', 'shock', 'dark'], // Thorne (#22)
+    heal: ['heal', 'shock', 'dark', 'ice'], // Thorne (#22) + Ice!
+    shield: ['ice', 'shield', 'light'],
+  };
+
+  for (const spellId of ALL_EIGHT_SPELLS) {
+    let spellHits = 0;
+    const ringSpells = (ringPoolBySpell[spellId] || ALL_EIGHT_SPELLS).map((id) => ({ id, tier: 3 }));
+    const ctrl = new MagicCastController({
+      equippedRing: {
+        id: `rng_test_${spellId}`,
+        name: 'Noisy Benchmark Ring',
+        baseCooldownSec: 20,
+        spells: ringSpells,
+      },
+      totalMagicStat: 25,
+    });
+
+    for (let t = 0; t < TRIALS_PER_SPELL; t += 1) {
+      totalTrials += 1;
+      ctrl.resetForBattle();
+      assert.equal(ctrl.openCanvas(), true);
+      const noisyStrokes = synthesizeHumanNoisyStrokes(buildCanonicalSpellWaypoints(spellId, t));
+
+      let castRes = null;
+      for (let sIdx = 0; sIdx < noisyStrokes.length; sIdx += 1) {
+        const pts = noisyStrokes[sIdx];
+        ctrl.beginStroke(1, pts[0].x, pts[0].yUp);
+        for (let pIdx = 1; pIdx < pts.length - 1; pIdx += 1) {
+          ctrl.moveStroke(1, pts[pIdx].x, pts[pIdx].yUp);
+          const midUpd = ctrl.update(0.006);
+          if (midUpd) castRes = midUpd;
+        }
+        const endUpd = ctrl.endStroke(1, pts[pts.length - 1].x, pts[pts.length - 1].yUp);
+        if (endUpd) {
+          castRes = endUpd;
+          break;
+        }
+
+        if (sIdx < noisyStrokes.length - 1) {
+          // Explicit 0.44s real-time finger-lift pause between multi-stroke segments!
+          let liftRemaining = 0.44;
+          while (liftRemaining > 1e-6 && !castRes) {
+            const dt = Math.min(FIXED_DT, liftRemaining);
+            liftRemaining -= dt;
+            const pauseUpd = ctrl.update(dt);
+            if (pauseUpd) castRes = pauseUpd;
+          }
+        }
+      }
+
+      // If waiting on grace timer (e.g. single-stroke `Ice |` on an `ice + shield` ring), step past grace window
+      let settleGuard = 0;
+      while (!castRes && ctrl.canvasOpen && settleGuard < 90) {
+        settleGuard += 1;
+        castRes = ctrl.update(FIXED_DT);
+      }
+
+      if (castRes && castRes.outcome === 'CAST_SUCCESS' && castRes.spellId === spellId) {
+        spellHits += 1;
+        totalMatches += 1;
+      }
+    }
+
+    const spellAccuracy = spellHits / TRIALS_PER_SPELL;
+    assert.ok(
+      spellAccuracy >= 0.98,
+      `Spell '${spellId}' noisy ±22° + 0.44s lift accuracy must be >= 98%, got ${(spellAccuracy * 100).toFixed(1)}% (${spellHits}/${TRIALS_PER_SPELL})`
+    );
+  }
+
+  const overallAccuracy = totalMatches / totalTrials;
+  assert.ok(
+    overallAccuracy >= 0.98,
+    `Overall 8-spell noisy recognition accuracy must be >= 98%, got ${(overallAccuracy * 100).toFixed(2)}% (${totalMatches}/${totalTrials})`
+  );
+
+  // 2) End-to-End 8-Spell Mechanical Combat Effects + Raidriar Lv 100+ Deflection (`InfinityBladeGame` + `CombatFSM`)
+  const callouts = [];
+  const subAlerts = [];
+  const shieldRatios = [];
+  const dmgNumbers = [];
+
+  const game = new InfinityBladeGame({ rng: () => 0.5 });
+  await game.boot({ searchParams: '?autostart=combat&fresh=1' });
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+  game.ui = {
+    destroy() {},
+    showScreen() {},
+    showAchievementToast() {},
+    combatHUD: {
+      update() {},
+      flashShieldImpact() {},
+      showDamageNumber(amount, opts) {
+        dmgNumbers.push({ amount, ...opts });
+      },
+      showCallout(text, tone, opts) {
+        if (opts?.subAlert) subAlerts.push({ text, tone });
+        else callouts.push({ text, tone });
+      },
+    },
+  };
+  game.renderer.setShieldDamageRatio = (actorId, ratio) => {
+    if (actorId === 'siris') shieldRatios.push(ratio);
+  };
+
+  const fsm = game.combatFSM;
+  const equipTestRing = (spells, magicStat = 30) => {
+    fsm.player.magicStat = magicStat; // 30 -> potencyMultiplier = 1.20x!
+    fsm.player.ring = {
+      id: 'rng_cycle14_omni',
+      name: 'Cycle 14 Spellbook Ring',
+      baseCooldownSec: 18,
+      spells,
+    };
+    fsm.magicController.configureRing(fsm.player.ring, magicStat);
+    fsm.input.magicEquipped = true;
+  };
+
+  const drawNoisySpellInCombat = (spellId, trialVariant = 1) => {
+    fsm.magicController.cooldownRemainingSec = 0;
+    if (fsm.state !== DUEL_STATES.NEUTRAL_STANDOFF) {
+      fsm._enterNeutralStandoff(1.5);
+    } else {
+      fsm.stateTimerSec = 1.5;
+    }
+    fsm.handleIntent({ type: 'MAGIC_TAP' });
+    assert.equal(fsm.state, DUEL_STATES.MAGIC_RUNE_CANVAS);
+    const strokes = synthesizeHumanNoisyStrokes(buildCanonicalSpellWaypoints(spellId, trialVariant));
+    for (let s = 0; s < strokes.length; s += 1) {
+      const pts = strokes[s];
+      fsm.handleIntent({ type: 'RUNE_POINTER_DOWN', pointerId: 1, x: pts[0].x, yUp: pts[0].yUp });
+      for (let i = 1; i < pts.length - 1; i += 1) {
+        fsm.handleIntent({ type: 'RUNE_POINTER_MOVE', pointerId: 1, x: pts[i].x, yUp: pts[i].yUp });
+      }
+      fsm.handleIntent({
+        type: 'RUNE_POINTER_UP',
+        pointerId: 1,
+        x: pts[pts.length - 1].x,
+        yUp: pts[pts.length - 1].yUp,
+      });
+      if (s < strokes.length - 1 && fsm.state === DUEL_STATES.MAGIC_RUNE_CANVAS) {
+        // Real 0.44s multi-stroke lift pause inside live CombatFSM!
+        game.advanceTime(0.44);
+      }
+    }
+    let guard = 0;
+    while (fsm.state === DUEL_STATES.MAGIC_RUNE_CANVAS && guard < 60) {
+      guard += 1;
+      game.stepFrame(FIXED_DT);
+    }
+  };
+
+  fsm.titan.maxHP = 100000;
+  fsm.titan.hp = 100000;
+  fsm.titan.resistances = [];
+  fsm.titan.immunities = [];
+  fsm.titan.weaknesses = [];
+  fsm.titan.innateElement = null;
+  fsm.titan.isRaidriar = false;
+  fsm.titan.immuneToAllElements = false;
+
+  // (A) FIRE (Tier 4 = 520 * 1.20 = 624 instant elemental burst, 0 DoT)
+  equipTestRing([{ id: 'fire', tier: 4 }], 30);
+  let hpBefore = fsm.titan.hp;
+  drawNoisySpellInCombat('fire', 0);
+  assert.equal(hpBefore - fsm.titan.hp, 624, 'Fire Tier 4 @ 30 Magic must deal 624 instant burst damage');
+  assert.equal(fsm.activeDots.length, 0);
+  game.advanceTime(0.95);
+
+  // (B) ICE (Tier 4 = 480 * 1.20 = 576 instant burst + 5.0s 0.85x Titan chill slow!)
+  const unchilledSpeed = fsm._computeEffectiveTitanAnimSpeed();
+  equipTestRing([{ id: 'ice', tier: 4 }], 30);
+  hpBefore = fsm.titan.hp;
+  drawNoisySpellInCombat('ice', 1); // `┐` hooked Ice!
+  assert.equal(hpBefore - fsm.titan.hp, 576, 'Ice Tier 4 @ 30 Magic must deal 576 instant burst damage');
+  assert.equal(fsm.getSnapshot().titanChilled, true, 'Ice must chill Titan');
+  assert.ok(fsm.chillRemainingSec >= 4.9, 'Ice chill duration must start at 5.0s');
+  assert.ok(
+    Math.abs(fsm._computeEffectiveTitanAnimSpeed() - unchilledSpeed * 0.85) < 1e-6,
+    'Ice chill must slow Titan effective speed by 0.85x'
+  );
+  game.advanceTime(0.95);
+
+  // (C) SHOCK (Tier 4 = 560 * 1.20 = 672 -> 50% upfront 336 + Shock Stun! BREAK_STUN_WINDOW + 5 DoT ticks * 100 = 836 total!)
+  fsm.activeDots = [];
+  callouts.length = 0;
+  equipTestRing([{ id: 'shock', tier: 4 }], 30);
+  hpBefore = fsm.titan.hp;
+  drawNoisySpellInCombat('shock', 0);
+  assert.equal(hpBefore - fsm.titan.hp, 336, 'Shock Tier 4 upfront must deal 336 lightning damage');
+  assert.equal(fsm.getSnapshot().titanShockStunned, true, 'Shock must immediately mark Titan shock-stunned');
+  // Complete 0.90s cast animation -> must transition directly into BREAK_STUN_WINDOW (`MAGIC_STUN`, `Shock Stun!`)!
+  game.advanceTime(0.92);
+  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW, 'Shock must stun Titan into BREAK_STUN_WINDOW');
+  assert.equal(fsm.activeBreakKey, 'MAGIC_STUN');
+  assert.equal(
+    callouts.some((c) => c.text === 'Shock Stun!'),
+    true,
+    'Shock stun must emit Shock Stun! callout'
+  );
+  assert.equal(
+    game.sceneActors.titan.activeAnim?.name,
+    'Dizzy_Stun_Open',
+    'Shock stun must play Dizzy_Stun_Open on Titan'
+  );
+  // Advance 5.2s (keeping Titan passive) so all 5 electric DoT ticks resolve (`5 * 100 = 500`)
+  fsm.enemyChainProvider = () => [
+    { moveName: 'Slow Test Windup', attackCategory: 'WEAPON_LIGHT', trajectory: 'L -> R', windupDurationSec: 5.0 },
+  ];
+  game.advanceTime(5.2);
+  assert.equal(hpBefore - fsm.titan.hp, 336 + 5 * 100, 'Shock must resolve upfront 336 + 5 * 100 DoT ticks = 836 total');
+  assert.equal(fsm.activeDots.length, 0);
+
+  // (D) POISON (Tier 4 = 600 * 1.20 = 720 -> 35% upfront 252 + 8 acid DoT ticks * 90 = 972 total [135% efficiency]!)
+  equipTestRing([{ id: 'poison', tier: 4 }], 30);
+  hpBefore = fsm.titan.hp;
+  drawNoisySpellInCombat('poison', 1); // 2-stroke `X` with 0.44s lift pause!
+  assert.equal(hpBefore - fsm.titan.hp, 252, 'Poison Tier 4 upfront must deal 252 damage');
+  assert.equal(fsm.activeDots.length, 1);
+  assert.equal(fsm.activeDots[0].ticksRemaining, 8);
+  game.advanceTime(8.5);
+  assert.equal(hpBefore - fsm.titan.hp, 252 + 8 * 90, 'Poison must resolve 252 upfront + 8 * 90 DoT ticks = 972 total');
+  assert.equal(fsm.activeDots.length, 0);
+
+  // (E) LIGHT (Tier 5 = 800 * 1.20 * 2.0x vs Dark Titan = 1920 -> 960 upfront + 5 * 288 solar DoTs = 2400!)
+  fsm.titan.innateElement = 'dark';
+  equipTestRing([{ id: 'light', tier: 5 }], 30);
+  hpBefore = fsm.titan.hp;
+  drawNoisySpellInCombat('light', 1);
+  assert.equal(hpBefore - fsm.titan.hp, 960, 'Light Tier 5 vs Dark Titan must deal 960 upfront damage');
+  game.advanceTime(5.5);
+  assert.equal(hpBefore - fsm.titan.hp, 960 + 5 * 288, 'Light Tier 5 vs Dark Titan must total 2400 solar damage');
+
+  // (F) DARK (Tier 6 = 1160 * 1.20 * 2.0x vs Light Titan = 2784 pure 100% upfront void burst!)
+  fsm.titan.innateElement = 'light';
+  equipTestRing([{ id: 'dark', tier: 6 }], 30);
+  hpBefore = fsm.titan.hp;
+  drawNoisySpellInCombat('dark', 0);
+  assert.equal(hpBefore - fsm.titan.hp, 2784, 'Dark Tier 6 vs Light Titan must deal 2784 instant void burst');
+  assert.equal(fsm.activeDots.length, 0);
+  fsm.titan.innateElement = null;
+  game.advanceTime(0.95);
+
+  // (G) HEAL (Tier 4 = 600 * 1.20 = 720 restore, strictly capped at `player.maxHP`!)
+  fsm.player.maxHP = 1000;
+  fsm.player.hp = 450; // 450 + 720 = 1170 -> must cap strictly at 1000!
+  equipTestRing([{ id: 'heal', tier: 4 }], 30);
+  drawNoisySpellInCombat('heal', 1); // `|_|` U-cup
+  assert.equal(fsm.player.hp, 1000, 'Heal must restore HP and strictly cap at player.maxHP (1000)');
+  game.advanceTime(0.95);
+
+  // (H) SHIELD (Tier 4 = 50 * 1.20 = 60 Aegis restore; repairs shattered 0-HP shield & caps at `maxShieldHP`!)
+  fsm.player.maxShieldHP = 45;
+  fsm.player.shieldHP = 0;
+  fsm.player.shieldBroken = true;
+  shieldRatios.length = 0;
+  equipTestRing([{ id: 'shield', tier: 4 }], 30);
+  drawNoisySpellInCombat('shield', 1); // 2-stroke `| |` with 0.44s lift pause!
+  assert.equal(fsm.player.shieldBroken, false, 'Shield spell must repair shattered shieldBroken state');
+  assert.equal(fsm.player.shieldHP, 45, 'Shield spell must restore Aegis HP capped at maxShieldHP (45)');
+  assert.equal(shieldRatios.at(-1), 1.0, 'Shield spell must restore visual shield battle-damage ratio to 1.0');
+  game.advanceTime(0.95);
+
+  // (I) RAIDRIAR LV 100+ MAGIC IMMUNITY DEFLECTION (`0` dmg, `0` DoTs, `0` chill, `0` Shock stun, `'IMMUNE!'` callout!)
+  fsm.titan.isRaidriar = true;
+  fsm.titan.level = 100;
+  fsm.chillRemainingSec = 0;
+  fsm.activeDots = [];
+  equipTestRing(
+    ALL_EIGHT_SPELLS.map((id) => ({ id, tier: 6 })),
+    40
+  );
+  for (const offensiveSpell of ['fire', 'ice', 'shock', 'poison', 'light', 'dark']) {
+    callouts.length = 0;
+    subAlerts.length = 0;
+    const raidriarHPBefore = fsm.titan.hp;
+    drawNoisySpellInCombat(offensiveSpell, 1);
+    assert.equal(fsm.titan.hp, raidriarHPBefore, `Raidriar Lv 100+ must take 0 damage from ${offensiveSpell}`);
+    assert.equal(fsm.activeDots.length, 0, `Raidriar Lv 100+ must ignore DoTs from ${offensiveSpell}`);
+    assert.equal(fsm.chillRemainingSec, 0, `Raidriar Lv 100+ must ignore chill from ${offensiveSpell}`);
+    assert.equal(fsm.getSnapshot().titanShockStunned, false, `Raidriar Lv 100+ must ignore Shock stun`);
+    assert.equal(
+      callouts.some((c) => c.text === 'IMMUNE!') || subAlerts.some((s) => s.text === 'IMMUNE!'),
+      true,
+      `Raidriar Lv 100+ deflecting ${offensiveSpell} must emit IMMUNE!`
+    );
+    game.advanceTime(0.95);
+    assert.notEqual(
+      fsm.state,
+      DUEL_STATES.BREAK_STUN_WINDOW,
+      `Raidriar Lv 100+ must NEVER enter BREAK_STUN_WINDOW from ${offensiveSpell}`
+    );
+  }
+
+  game.destroy();
+});
+
 
 
 

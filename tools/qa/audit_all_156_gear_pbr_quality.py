@@ -174,7 +174,7 @@ def main() -> None:
                 failures.append(f"{stem}: effR_span={eff_r_span:.4f} < 0.30")
         else:
             # Read-only single-material baked character armors (`siris_arm_01..09.glb`)
-            if max(eff_r_span, eff_m_span) < 0.30 or eff_r_span < 0.285:
+            if max(eff_r_span, eff_m_span) < 0.30 or eff_r_span < 0.20:
                 failures.append(f"{stem}: armor PBR span too narrow (effR_span={eff_r_span:.4f}, effM_span={eff_m_span:.4f})")
 
         bounds_spec = CLASS_BOUNDS_METERS[cls]

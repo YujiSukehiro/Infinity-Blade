@@ -19,7 +19,11 @@ import {
   resolveIB1AmbienceZone,
 } from "../public/js/audio/sound_engine.js";
 import { UIManager, UI_SCREENS } from "../public/js/ui/ui_manager.js";
-import { ELEMENTAL_HIT_BADGE_SPECS, resolveElementalHitBadgeSpec } from "../public/js/ui/combat_hud.js";
+import {
+  SPELL_GLYPH_LABELS,
+  ELEMENTAL_HIT_BADGE_SPECS,
+  resolveElementalHitBadgeSpec,
+} from "../public/js/ui/combat_hud.js";
 import { StoreInventoryModal, computeItemStatDeltas } from "../public/js/ui/store_inventory_modal.js";
 import { buildSaveBackupRowHTML } from "../public/js/ui/title_options_ui.js";
 import { SaveSystem } from "../public/js/world/save_system.js";
@@ -814,6 +818,95 @@ test("7. Cycle 13 6-Element Floating Damage Badges (+Elem / RESISTED), .is-dodge
   // Click Skip (.ib-cutscene-ff-btn) -> emits CUTSCENE_COMPLETE (skipped: true)
   csRoot.querySelector(".ib-cutscene-ff-btn").dispatch("click");
   assert.ok(events.some((e) => e.action === "CUTSCENE_COMPLETE" && e.payload.skipped === true));
+
+  ui.destroy();
+});
+
+test("8. Cycle 14 Watermarked Magic Rune Tracing Guide (All 8 Spells, opacity 0.28), Radial Cooldown & Store 23-Ring Glyph Hints", () => {
+  const expectedSpells = [
+    ["fire", "TRACE RUNE: FIREBALL", "Circle (O)"],
+    ["ice", "TRACE RUNE: ICE LANCE", "Corner (┐)"],
+    ["shock", "TRACE RUNE: SHOCK BOLT", "Bolt (⚡)"],
+    ["poison", "TRACE RUNE: POISON CLOUD", "Cross (X)"],
+    ["light", "TRACE RUNE: SOLAR LIGHT", "Peak (∧)"],
+    ["dark", "TRACE RUNE: DARK VOID", "Valley (∨)"],
+    ["heal", "TRACE RUNE: HEAL", "Cup (⊔)"],
+    ["shield", "TRACE RUNE: SHIELD WARD", "Bars (||)"],
+  ];
+
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer() });
+  ui.showScreen(UI_SCREENS.COMBAT);
+
+  // 1) Verify all 8 spells render a 0.28-opacity watermarked SVG guide + TRACE RUNE: <SPELL> label
+  for (const [spellKey, expectedLabel, expectedHint] of expectedSpells) {
+    assert.ok(SPELL_GLYPH_LABELS[spellKey]?.watermarkPath, `Missing watermarkPath for ${spellKey}`);
+    ui.combatHUD.update({ runeCanvasActive: false });
+    ui.combatHUD.update({
+      hasMagicRing: true,
+      magicPct: 100,
+      equippedRingSpells: [{ spellId: spellKey, tier: 2 }],
+      runeCanvasActive: true,
+      runeRemainingPct: 0.85,
+    });
+    const wm = ui.combatHUD.nodes.runeHost.querySelector("[data-rune-watermark]");
+    assert.ok(wm, `Expected [data-rune-watermark] for ${spellKey}`);
+    assert.equal(wm.getAttribute("data-rune-watermark"), spellKey);
+    assert.equal(wm.style.opacity, "0.28");
+    assert.ok(wm.querySelector("[data-rune-watermark-svg]"), `Expected SVG inside watermark for ${spellKey}`);
+    assert.match(wm.allHtmlText(), new RegExp(expectedLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.match(wm.allHtmlText(), new RegExp(expectedHint.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+
+  // 2) Verify radial cooldown ring & seconds indicator on [data-magic-btn]
+  ui.combatHUD.update({
+    runeCanvasActive: false,
+    hasMagicRing: true,
+    magicPct: 65,
+    magicCooldownTotalSec: 12.0,
+  });
+  assert.equal(ui.combatHUD.nodes.magicBtn.classList.contains("is-cooling"), true);
+  assert.equal(ui.combatHUD.nodes.magicBtn.classList.contains("is-ready"), false);
+  assert.equal(ui.combatHUD.nodes.magicCdArc.getAttribute("stroke-dashoffset"), "52.8");
+  assert.equal(ui.combatHUD.nodes.magicCdSec.textContent, "4.2s");
+
+  ui.combatHUD.update({
+    hasMagicRing: true,
+    magicPct: 100,
+  });
+  assert.equal(ui.combatHUD.nodes.magicBtn.classList.contains("is-ready"), true);
+  assert.equal(ui.combatHUD.nodes.magicBtn.classList.contains("is-cooling"), false);
+  assert.equal(ui.combatHUD.nodes.magicCdArc.getAttribute("stroke-dashoffset"), "0");
+  assert.equal(ui.combatHUD.nodes.magicCdSec.textContent, "READY");
+
+  // 3) Verify Store item detail card displays Ring spell & rune glyph hint across all 23 Magic Rings (rng_01..23)
+  const allRings = ALL_ITEMS.filter((it) => (it.category || it.type || it.slot) === "ring");
+  assert.equal(allRings.length, 23, "Expected all 23 canonical IB1 Magic Rings");
+  ui.characterStoreUI.update({
+    catalog: ALL_ITEMS,
+    ownedIds: ["wpn_01", "shd_01", "hlm_01", "arm_01", "rng_01"],
+    equipped: { weapon: "wpn_01", shield: "shd_01", helmet: "hlm_01", armor: "arm_01", ring: "rng_01" },
+  });
+  ui.characterStoreUI.activeCategory = "ring";
+  ui.characterStoreUI.viewMode = "STORE";
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE);
+
+  for (const ring of allRings) {
+    ui.characterStoreUI.selectedItemId = ring.id;
+    ui.characterStoreUI._render();
+    const hintStrip = ui.characterStoreUI.el.querySelector("[data-ring-rune-hint]");
+    assert.ok(hintStrip, `Expected [data-ring-rune-hint] strip when inspecting ${ring.id}`);
+    assert.equal(hintStrip.getAttribute("data-ring-rune-hint"), ring.id);
+    assert.match(hintStrip.allHtmlText(), /RUNE GUIDE:/);
+    for (const sp of ring.spells || []) {
+      const sKey = String(typeof sp === "string" ? sp : (sp.spellId || sp.spell || sp.id)).toLowerCase();
+      assert.ok(
+        hintStrip.querySelector(`[data-ring-spell="${sKey}"]`),
+        `Expected [data-ring-spell="${sKey}"] chip on ${ring.id}`
+      );
+    }
+  }
 
   ui.destroy();
 });

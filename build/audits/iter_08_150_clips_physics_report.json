@@ -1,10 +1,10 @@
 {
-  "sharedClipCount": 166,
+  "sharedClipCount": 167,
   "characterGlbCount": 37,
-  "totalAnimationsAudited": 2550,
+  "totalAnimationsAudited": 2579,
   "sharedSummary": {
     "file": "forge_shared_clips.glb",
-    "clipCount": 166,
+    "clipCount": 167,
     "worstFootY": -0.0065,
     "worstLoopSeamQ": 0.0,
     "worstLoopSeamT": 0.0,
@@ -623,7 +623,7 @@
     },
     "Idle_Store_Portrait": {
       "duration": 2.4,
-      "maxOmegaRadS": 0.103,
+      "maxOmegaRadS": 0.069,
       "minFootY": 0.0141,
       "loopSeamQ": 0.0,
       "heavySpineTorqueDeg": null
@@ -959,7 +959,7 @@
     },
     "Equip_Weapon_Flourish": {
       "duration": 1.05,
-      "maxOmegaRadS": 12.016,
+      "maxOmegaRadS": 14.735,
       "minFootY": 0.0141,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
@@ -973,28 +973,28 @@
     },
     "Equip_Armor_Flex": {
       "duration": 1.05,
-      "maxOmegaRadS": 5.19,
+      "maxOmegaRadS": 6.312,
       "minFootY": 0.0141,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Equip_Helm_Check": {
       "duration": 0.9,
-      "maxOmegaRadS": 14.498,
+      "maxOmegaRadS": 17.955,
       "minFootY": 0.0141,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Equip_Ring_Check": {
       "duration": 0.95,
-      "maxOmegaRadS": 14.278,
+      "maxOmegaRadS": 17.322,
       "minFootY": 0.0141,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Use_Potion_Drink": {
       "duration": 1.3,
-      "maxOmegaRadS": 10.476,
+      "maxOmegaRadS": 12.762,
       "minFootY": 0.0141,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
@@ -1103,6 +1103,13 @@
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": 179.89
+    },
+    "Raidriar_Blade_Skyward": {
+      "duration": 1.8,
+      "maxOmegaRadS": 0.166,
+      "minFootY": 0.0006,
+      "loopSeamQ": 0.0,
+      "heavySpineTorqueDeg": null
     },
     "ZeroMech_Hydraulic_Slam": {
       "duration": 1.82,

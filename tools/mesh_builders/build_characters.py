@@ -3276,6 +3276,7 @@ def get_clip_mapping_for_rig(
 
     if rig_class != "PLAYER_KNIGHT":
         m["Raidriar_Helio_Tempest"] = ("shared", "v5_raidriar_helio_tempest")
+        m["Raidriar_Blade_Skyward"] = ("shared", "v5_raidriar_blade_skyward")
         m["ZeroMech_Hydraulic_Slam"] = ("shared", "v5_zeromech_hydraulic_slam")
         m["Archarin_Mirror_Fury"] = ("shared", "v5_archarin_mirror_fury")
         m["Intro_Taunt_Raidriar"] = ("shared", "v5_intro_taunt_raidriar")
@@ -4080,6 +4081,8 @@ def grade_and_compress_textures(
     ceramic_shell: bool = False,
     gunmetal_steel: bool = False,
     ivory_bronze_plate: bool = False,
+    bronze_trimmed_gunmetal: bool = False,
+    mesh_bronze_trim_uv_mask: Optional[np.ndarray] = None,
     brightness: float = 1.0,
     contrast: float = 1.0,
     metal_boost: float = 0.0,
@@ -4093,6 +4096,7 @@ def grade_and_compress_textures(
     stamp_dark_maille_swatch: bool = False,
 ) -> Tuple[bytes, bytes, bytes, Optional[bytes], List[float]]:
     alb_arr = alb_dil.astype(np.float32) / 255.0
+    raw_alb_orig = alb_arr.copy()
     mr_arr = mr_dil.astype(np.float32) / 255.0
     nrm_out = nrm_dil.copy()
     lum = 0.2126 * alb_arr[:, :, 0] + 0.7152 * alb_arr[:, :, 1] + 0.0722 * alb_arr[:, :, 2]
@@ -4107,6 +4111,31 @@ def grade_and_compress_textures(
         alb_arr = dark_joint * (1.0 - plate_mask) + ivory * plate_mask
         mr_arr[:, :, 1] = 0.36 * plate_mask[:, :, 0] + 0.65 * (1.0 - plate_mask[:, :, 0])
         mr_arr[:, :, 2] = 0.26 * plate_mask[:, :, 0] + 0.45 * (1.0 - plate_mask[:, :, 0])
+    elif bronze_trimmed_gunmetal:
+        # Cycle 14 `#261` Item 1.1: `siris_arm_04` (*Plate Armor* / `gold_03` Bullseye!) — dark brushed gunmetal
+        # steel cuirass & spaulders (`roughness >= 0.26`, zero white specular blowouts!) framed by warm antique
+        # bronze-gold (`#C89B54` = `[0.784, 0.608, 0.329]`) trim accents along pauldron rims & breastplate borders!
+        p92 = max(0.18, float(np.percentile(lum[uv_inside] if np.any(uv_inside) else lum, 92)))
+        norm_l = np.clip(lum / p92, 0.0, 1.15)
+        plate_m = np.clip((np.maximum(norm_l, mr_arr[:, :, 2]) - 0.08) / 0.24, 0.0, 1.0)[:, :, None]
+        nrm_f0 = nrm_out.astype(np.float32) / 255.0
+        curv_edge = np.clip((np.linalg.norm(nrm_f0[:, :, :2] - 0.5, axis=2) - 0.16) * 2.8, 0.0, 1.0)
+        warm_raw0 = np.clip((raw_alb_orig[:, :, 0] - raw_alb_orig[:, :, 2]) * 4.4, 0.0, 1.0)
+        bevel_b = np.clip(1.0 - np.abs(norm_l - 0.38) * 3.2, 0.0, 1.0) * curv_edge
+        uv_trim = mesh_bronze_trim_uv_mask if mesh_bronze_trim_uv_mask is not None else np.zeros_like(lum)
+        bronze_w = np.clip(np.maximum(uv_trim * 0.92, 0.60 * warm_raw0 + 0.48 * bevel_b), 0.0, 1.0)[:, :, None]
+
+        steel_shade = (0.145 + 0.225 * (np.clip(norm_l, 0.02, 1.15) ** 0.55))[:, :, None]
+        gunmetal_rgb = steel_shade * np.array([0.92, 0.96, 1.04], dtype=np.float32)[None, None, :]
+        # Warm antique `#C89B54` bronze-gold (`[0.784, 0.608, 0.329]`) scaled cleanly below post-curve knee
+        bronze_rgb = np.array([0.62, 0.46, 0.23], dtype=np.float32)[None, None, :] * (0.58 + 0.50 * (np.clip(norm_l, 0.04, 1.15) ** 0.48)[:, :, None])
+        plate_rgb = gunmetal_rgb * (1.0 - bronze_w) + bronze_rgb * bronze_w
+        maille_dark = np.array([0.078, 0.076, 0.074], dtype=np.float32)[None, None, :]
+        alb_arr = maille_dark * (1.0 - plate_m) + plate_rgb * plate_m
+        plate_rough = 0.34 * (1.0 - bronze_w[:, :, 0]) + 0.26 * bronze_w[:, :, 0]
+        plate_metal = 0.80 * (1.0 - bronze_w[:, :, 0]) + 0.88 * bronze_w[:, :, 0]
+        mr_arr[:, :, 1] = np.clip(plate_rough * plate_m[:, :, 0] + 0.74 * (1.0 - plate_m[:, :, 0]), 0.26, 0.78)
+        mr_arr[:, :, 2] = np.clip(plate_metal * plate_m[:, :, 0] + 0.18 * (1.0 - plate_m[:, :, 0]), 0.12, 0.90)
     elif ivory_bronze_plate:
         # Cycle 03 `#167` Item 1.1: `siris_arm_02` (*Bronze / Osseous Knight Armor*) built on living human
         # knight `ashen_knight` — sculpted fossilized ivory-bone laminar plates framed by burnished classical
@@ -4133,13 +4162,13 @@ def grade_and_compress_textures(
         p92 = max(0.18, float(np.percentile(lum[uv_inside] if np.any(uv_inside) else lum, 92)))
         norm_l = np.clip(lum / p92, 0.0, 1.15)
         plate_m = np.clip((np.maximum(norm_l, mr_arr[:, :, 2]) - 0.08) / 0.24, 0.0, 1.0)[:, :, None]
-        steel_v = (0.155 + 0.285 * (np.clip(norm_l, 0.01, 1.2) ** 0.54))[:, :, None]
+        steel_v = (0.145 + 0.245 * (np.clip(norm_l, 0.01, 1.15) ** 0.55))[:, :, None]
         # Subtle warm bronze-iron alloy on warm raw texels vs cool gunmetal steel on plate surfaces
-        warm_bias = np.clip((alb_arr[:, :, 0] - alb_arr[:, :, 2]) * 3.2, 0.0, 1.0)[:, :, None]
-        steel_tint = np.array([0.94, 0.98, 1.05], dtype=np.float32)[None, None, :] * (1.0 - 0.45 * warm_bias) + np.array([1.14, 0.96, 0.76], dtype=np.float32)[None, None, :] * (0.45 * warm_bias)
-        leather_dark = np.array([0.09, 0.085, 0.082], dtype=np.float32)[None, None, :]
+        warm_bias = np.clip((raw_alb_orig[:, :, 0] - raw_alb_orig[:, :, 2]) * 3.4, 0.0, 1.0)[:, :, None]
+        steel_tint = np.array([0.94, 0.98, 1.05], dtype=np.float32)[None, None, :] * (1.0 - 0.48 * warm_bias) + np.array([1.16, 0.96, 0.74], dtype=np.float32)[None, None, :] * (0.48 * warm_bias)
+        leather_dark = np.array([0.085, 0.082, 0.078], dtype=np.float32)[None, None, :]
         alb_arr = leather_dark * (1.0 - plate_m) + (steel_v * steel_tint) * plate_m
-        mr_arr[:, :, 1] = np.clip((0.34 - 0.06 * np.clip(norm_l - 0.4, -0.3, 0.6)) * plate_m[:, :, 0] + 0.66 * (1.0 - plate_m[:, :, 0]), 0.24, 0.72)
+        mr_arr[:, :, 1] = np.clip((0.35 - 0.06 * np.clip(norm_l - 0.4, -0.3, 0.6)) * plate_m[:, :, 0] + 0.72 * (1.0 - plate_m[:, :, 0]), 0.26, 0.76)
         mr_arr[:, :, 2] = np.clip(0.84 * plate_m[:, :, 0] + 0.18 * (1.0 - plate_m[:, :, 0]), 0.12, 0.88)
     elif tint_hex and tint_strength > 0.0:
         h = tint_hex.lstrip("#")
@@ -4157,8 +4186,8 @@ def grade_and_compress_textures(
 
     ao_est = np.clip(0.38 + 0.95 * lum, 0.20, 1.0)
     mr_arr[:, :, 0] = np.minimum(mr_arr[:, :, 0] if mr_arr[:, :, 0].mean() > 0.05 else 1.0, ao_est)
-    if (not ceramic_shell) and (not gunmetal_steel) and (not ivory_bronze_plate):
-        mr_arr[:, :, 1] = np.clip(mr_arr[:, :, 1] * rough_scale, 0.38, 0.95)
+    if (not ceramic_shell) and (not gunmetal_steel) and (not ivory_bronze_plate) and (not bronze_trimmed_gunmetal):
+        mr_arr[:, :, 1] = np.clip(mr_arr[:, :, 1] * rough_scale, 0.32, 0.95)
         mr_arr[:, :, 2] = np.clip(mr_arr[:, :, 2] * 0.74 + metal_boost * np.clip(lum * 1.4, 0.0, 1.0), 0.0, 0.84)
 
     # Stamp procedural European 4-in-1 interlocking iron-ring chainmail tile (`gold_03` gorget & hauberk)
@@ -4813,10 +4842,10 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (3.20, dR_exp0, dp_exp0),
     ])
 
-    # 0B. `Idle_Store_Portrait` (`2.40s` Cycle 02 `gold_03` Diagonal Blade + Forward-Outward Shield Portrait!)
-    # Left arm hangs slightly out-and-forward (`elbow flexed ~35°`), pronated/supinated analytically so dorsal
-    # `ShieldMountL` `+Z` points `[+0.44, +0.05, +0.897]` (at Store `yaw = -22°`, world `+Z` = `[+0.07, +0.05, +0.996]`
-    # straight into the camera — 100% outer shield boss/crest visible, 0% inner planks/straps!).
+    # 0B. `Idle_Store_Portrait` (`2.40s` Cycle 14 `gold_03` Bullseye: `42°` Visor-Clearing Diagonal Blade + Outward `+Z` Shield!)
+    # Hilt rests low at Siris's right hip (`[-0.24, -0.27, +0.26]`) and `WeaponMountR` `+Y` sweeps at an exact `42.0°`
+    # knightly diagonal across the cuirass (`[+0.742, +0.666, +0.072]`), clearing `HeadMount` laterally by `>= 0.34m > 0.22m`
+    # (`0%` helmet/crown/visor occlusion!) with broad cyan-rune blade flat gleaming straight into the Store camera!
     def make_gold03_store_pose(breath_u: float = 0.0) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
         dp_s = dp_exp0 + np.array([0.0, (0.011 * breath_u) * inv_sf, 0.0])
         dR_s = apply_torso_head_twist(
@@ -4829,13 +4858,13 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         solve_leg_ik_into_pose(dR_s, dp_s, "l", p_ank_l_exp, np.array([0.18, 0.15, 1.0]))
         solve_leg_ik_into_pose(dR_s, dp_s, "r", p_ank_r_exp, np.array([-0.18, 0.15, 1.0]))
         fk_s = eval_fk_positions(dR_s, dp_s)
-        p_wpn_st = fk_s[n2i["spine_03"]] + np.array([-0.15, -0.17 + 0.012 * breath_u, 0.27]) * inv_sf
+        p_wpn_st = fk_s[n2i["spine_03"]] + np.array([-0.24, -0.27 + 0.010 * breath_u, 0.26]) * inv_sf
         p_wr_st, r_wr_st = build_sword_hand_target(
             p_wpn_st,
-            np.array([0.62, 0.75 + 0.02 * breath_u, 0.23]),
-            np.array([0.75, -0.62, 0.16]),
+            np.array([0.742, 0.666 + 0.012 * breath_u, 0.072]),
+            np.array([0.665, -0.740, 0.095]),
         )
-        solve_arm_ik_into_pose(dR_s, dp_s, "r", p_wr_st, np.array([-0.86, -0.34, -0.16]), r_hand_world=r_wr_st)
+        solve_arm_ik_into_pose(dR_s, dp_s, "r", p_wr_st, np.array([-0.88, -0.34, -0.18]), r_hand_world=r_wr_st)
         solve_left_shield_arm_ik(
             dR_s,
             dp_s,
@@ -6560,6 +6589,52 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (2.05, dR_dcm_dead, dp_dcm_dead),
     ], preserve_pelvis_xz=True)
 
+    # ==========================================================================
+    # Cycle 14 `#261` Item 1.2: `Raidriar_Blade_Skyward` (`1.80s` Loopable Challenge Hold — `gold_04` Bullseye!)
+    # Raidriar holds the cyan-glowing Infinity Blade (`wpn_43`) high aloft (`+48.0°` above horizontal,
+    # `wpn_rel_sp3_185 = [-0.46, +0.30, +0.16]`) with the broad rune-etched flat turned directly toward `-Z`
+    # (`|x_edge · [0,0,1]| = 0.105 < 0.35`, broad face gleaming straight toward the Throne approach camera!).
+    # ==========================================================================
+    dR_rbs_0, dp_rbs_0 = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.03, 0.0],
+        ank_l_off_185=[0.04, 0.0, 0.16], ank_r_off_185=[-0.04, 0.0, -0.16],
+        yaw_deg=-8.0, pitch_deg=-6.0, pelvis_yaw_deg=-4.0, head_yaw_deg=8.0, head_pitch_deg=8.0,
+        wpn_rel_sp3_185=[-0.46, 0.30, 0.16],
+        y_blade=[-0.643, 0.743, 0.185],
+        x_edge=[-0.742, -0.662, 0.105],
+        pole_r=[-0.88, -0.18, 0.34],
+        shd_rel_sp3_185=[0.40, -0.14, 0.18],
+    )
+    fk_rbs0 = eval_fk_positions(dR_rbs_0, dp_rbs_0)
+    solve_left_shield_arm_ik(
+        dR_rbs_0, dp_rbs_0,
+        fk_rbs0[n2i["spine_03"]] + np.array([0.40, -0.14, 0.18]) * inv_sf,
+        np.array([0.86, -0.28, -0.24]),
+        np.array([0.46, 0.06, 0.886]),
+    )
+    dR_rbs_inh, dp_rbs_inh = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.018, 0.008],
+        ank_l_off_185=[0.04, 0.0, 0.16], ank_r_off_185=[-0.04, 0.0, -0.16],
+        yaw_deg=-6.5, pitch_deg=-7.8, pelvis_yaw_deg=-3.0, head_yaw_deg=7.0, head_pitch_deg=9.5,
+        wpn_rel_sp3_185=[-0.47, 0.315, 0.165],
+        y_blade=[-0.635, 0.750, 0.185],
+        x_edge=[-0.748, -0.655, 0.105],
+        pole_r=[-0.88, -0.16, 0.35],
+        shd_rel_sp3_185=[0.41, -0.13, 0.19],
+    )
+    fk_rbs1 = eval_fk_positions(dR_rbs_inh, dp_rbs_inh)
+    solve_left_shield_arm_ik(
+        dR_rbs_inh, dp_rbs_inh,
+        fk_rbs1[n2i["spine_03"]] + np.array([0.41, -0.13, 0.19]) * inv_sf,
+        np.array([0.86, -0.28, -0.24]),
+        np.array([0.46, 0.06, 0.886]),
+    )
+    out_clips["v5_raidriar_blade_skyward"] = bake_keyframed_clip(1.80, [
+        (0.00, dR_rbs_0, dp_rbs_0),
+        (0.90, dR_rbs_inh, dp_rbs_inh),
+        (1.80, dR_rbs_0, dp_rbs_0),
+    ], preserve_pelvis_xz=True)
+
     return out_clips
 
 
@@ -6659,6 +6734,7 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
         "Mech_Turret_Spin": ("shared", "bind_evade_spin"),
         "GodKing_Infinity_Flurry": ("shared", "skill_sovereign_wrath"),
         "Raidriar_Helio_Tempest": ("shared", "v5_raidriar_helio_tempest"),
+        "Raidriar_Blade_Skyward": ("shared", "v5_raidriar_blade_skyward"),
         "ZeroMech_Hydraulic_Slam": ("shared", "v5_zeromech_hydraulic_slam"),
         "Archarin_Mirror_Fury": ("shared", "v5_archarin_mirror_fury"),
         "Intro_Taunt_Raidriar": ("shared", "v5_intro_taunt_raidriar"),
@@ -6707,8 +6783,8 @@ SIRIS_FORGE_MAPPING: Dict[str, Dict] = {
     # arm_02: Bronze / Osseous Knight Armor (`#167` Item 1.1: full living human knight `ashen_knight` in sculpted fossilized ivory & classical bronze plate over dark chainmail — 0 bare skeleton bones!)
     "arm_02": dict(slug="ashen_knight",     tint="#CD7F32", strength=0.78, desat=0.20, ceramic=False, ivory_bronze_plate=True, bright=1.02, contrast=1.06, metal=0.68, rough=0.36, emi=None, emi_i=0.0),
     # arm_03..09: Distinct medieval/Deathless/Omega tiers across `ashen_knight` & `armored_paladin`!
-    "arm_03": dict(slug="ashen_knight",     tint="#5C6674", strength=0.68, desat=0.50, ceramic=False, bright=0.92, contrast=1.10, metal=0.50, rough=0.78, emi=None, emi_i=0.0),
-    "arm_04": dict(slug="ashen_knight",     tint="#B6C2D0", strength=0.78, desat=0.60, ceramic=False, bright=1.06, contrast=1.10, metal=0.56, rough=0.68, emi=None, emi_i=0.0),
+    "arm_03": dict(slug="ashen_knight",     tint="#5C6674", strength=0.68, desat=0.50, ceramic=False, bright=0.90, contrast=1.08, metal=0.62, rough=0.78, emi=None, emi_i=0.0),
+    "arm_04": dict(slug="ashen_knight",     tint="#C89B54", strength=0.78, desat=0.15, ceramic=False, bronze_trimmed_gunmetal=True, bright=0.98, contrast=1.06, metal=0.82, rough=0.34, emi=None, emi_i=0.0),
     "arm_05": dict(slug="armored_paladin",  tint="#38706C", strength=0.86, desat=0.85, ceramic=False, bright=0.90, contrast=1.08, metal=0.38, rough=0.90, emi=None, emi_i=0.0),
     "arm_06": dict(slug="armored_paladin",  tint="#DFC896", strength=0.88, desat=0.85, ceramic=False, bright=0.96, contrast=1.06, metal=0.42, rough=0.86, emi="#00E5FF", emi_i=0.75),
     "arm_07": dict(slug="armored_paladin",  tint="#1E2430", strength=0.88, desat=0.90, ceramic=False, bright=0.68, contrast=1.16, metal=0.40, rough=0.86, emi="#00E5FF", emi_i=0.95),
@@ -6943,6 +7019,61 @@ def build_single_forge_character_glb(
         vambrace_dorsal_r=vambrace_r,
     )
 
+    mesh_trim_uv: Optional[np.ndarray] = None
+    if bool(grade_cfg.get("bronze_trimmed_gunmetal", False)):
+        # Rasterize `#C89B54` antique bronze-gold trim mask onto `1024x1024` UV space along pauldron rims,
+        # gorget collar, pectoral/armhole bevels, waist fauld border, sternum ridge & vambrace cuffs (`gold_03`!)
+        j_names_arr = [nodes[ji].name or "" for ji in sk_joints]
+        dom_slot = J[np.arange(len(V)), np.argmax(W, axis=1)]
+        dom_bn = [j_names_arr[int(s)] if int(s) < len(j_names_arr) else "" for s in dom_slot]
+        is_pld = np.array([b in ("clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r") for b in dom_bn])
+        is_chs = np.array([b in ("spine_02", "spine_03") for b in dom_bn])
+        is_vam = np.array([b in ("lowerarm_l", "lowerarm_r") for b in dom_bn])
+        vx_a, vy_v, vz_v = np.abs(V[:, 0]), V[:, 1], V[:, 2]
+
+        trim_v = np.zeros(len(V), dtype=np.float32)
+        # Pauldron outer rim, lower spaulder lame border & upper shoulder-collar crest
+        pld_rim = np.maximum.reduce([
+            np.clip((vx_a - 0.312) / 0.024, 0.0, 1.0),
+            np.clip((1.272 - vy_v) / 0.024, 0.0, 1.0) * (vx_a > 0.21),
+            np.clip((vy_v - 1.495) / 0.025, 0.0, 1.0),
+        ])
+        trim_v[is_pld] = pld_rim[is_pld]
+        # Breastplate gorget collar, lateral pectoral border, waist rim & central sternum crest
+        chs_rim = np.maximum.reduce([
+            np.clip((vy_v - 1.452) / 0.024, 0.0, 1.0),
+            np.clip((vx_a - 0.136) / 0.022, 0.0, 1.0) * (vy_v > 1.22),
+            np.clip((1.228 - vy_v) / 0.024, 0.0, 1.0) * (vz_v > -0.02),
+            0.85 * np.clip((0.020 - vx_a) / 0.012, 0.0, 1.0) * (vz_v > 0.095) * (vy_v > 1.23) * (vy_v < 1.45),
+        ])
+        trim_v[is_chs] = chs_rim[is_chs]
+        # Vambrace cuff & couter borders
+        vam_rim = np.clip((vy_v - 1.12) / 0.03, 0.0, 1.0) + np.clip((0.92 - vy_v) / 0.03, 0.0, 1.0)
+        trim_v[is_vam] = np.clip(vam_rim[is_vam] * 0.80, 0.0, 1.0)
+
+        tris = F.reshape(-1, 3)
+        tri_max = np.max(trim_v[tris], axis=1)
+        hot_tris = tris[tri_max > 0.05]
+        mesh_trim_uv = np.zeros((1024, 1024), dtype=np.float32)
+        if len(hot_tris) > 0:
+            uv0, uv1, uv2 = UV[hot_tris[:, 0]], UV[hot_tris[:, 1]], UV[hot_tris[:, 2]]
+            tv0, tv1, tv2 = trim_v[hot_tris[:, 0]], trim_v[hot_tris[:, 1]], trim_v[hot_tris[:, 2]]
+            for b0, b1 in ((1.0, 0.0), (0.0, 1.0), (0.0, 0.0), (0.5, 0.5), (0.5, 0.0), (0.0, 0.5), (0.33, 0.33), (0.6, 0.2), (0.2, 0.6), (0.2, 0.2)):
+                b2 = 1.0 - b0 - b1
+                uv_s = b0 * uv0 + b1 * uv1 + b2 * uv2
+                val_s = b0 * tv0 + b1 * tv1 + b2 * tv2
+                cols_s = np.clip((np.mod(uv_s[:, 0], 1.0) * 1023.0).astype(np.int32), 0, 1023)
+                rows_s = np.clip((np.mod(uv_s[:, 1], 1.0) * 1023.0).astype(np.int32), 0, 1023)
+                np.maximum.at(mesh_trim_uv, (rows_s, cols_s), val_s)
+            # 5x5 max-dilate + 3x3 smooth feather so UV borders wrap seamlessly across texels!
+            for sh in (-2, -1, 1, 2):
+                mesh_trim_uv = np.maximum(mesh_trim_uv, np.roll(mesh_trim_uv, sh, axis=0))
+                mesh_trim_uv = np.maximum(mesh_trim_uv, np.roll(mesh_trim_uv, sh, axis=1))
+            mesh_trim_uv = (
+                mesh_trim_uv
+                + 0.5 * (np.roll(mesh_trim_uv, 1, 0) + np.roll(mesh_trim_uv, -1, 0) + np.roll(mesh_trim_uv, 1, 1) + np.roll(mesh_trim_uv, -1, 1))
+            ) / 3.0
+
     nrm_b, alb_b, mr_b, emi_b, emi_fac = grade_and_compress_textures(
         nrm_dil,
         alb_dil,
@@ -6954,6 +7085,8 @@ def build_single_forge_character_glb(
         ceramic_shell=bool(grade_cfg.get("ceramic", False)),
         gunmetal_steel=bool(grade_cfg.get("gunmetal_steel", False)),
         ivory_bronze_plate=bool(grade_cfg.get("ivory_bronze_plate", False)),
+        bronze_trimmed_gunmetal=bool(grade_cfg.get("bronze_trimmed_gunmetal", False)),
+        mesh_bronze_trim_uv_mask=mesh_trim_uv,
         brightness=float(grade_cfg.get("bright", 1.0)),
         contrast=float(grade_cfg.get("contrast", 1.0)),
         metal_boost=float(grade_cfg.get("metal", 0.0)),

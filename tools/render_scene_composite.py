@@ -342,14 +342,21 @@ def rasterize_scene_drawcall(
                 ru = (math.atan2(rx, -rz) / (2.0 * math.pi) + 0.5) % 1.0
                 rv = math.acos(min(1.0, max(-1.0, ry))) / math.pi
                 pr, pg, pb, _ = sample_tex_bilinear(pano_tex, ru, 1.0 - rv)
-                env_s = (1.15 - rough * 0.72) * ao
+                if ny > 0.85 and rough < 0.22:
+                    env_s = (1.18 - rough * 0.65) * ao
+                else:
+                    env_s = ((max(0.0, 1.0 - rough * 0.82)) ** 1.45) * 0.72 * ao
                 env_r = (pr * 0.85 + sky_col[0] * 0.35) * env_s
                 env_g = (pg * 0.85 + sky_col[1] * 0.35) * env_s
                 env_b = (pb * 0.85 + sky_col[2] * 0.35) * env_s
 
-                # Cycle 13: Crisp Grazing Fresnel Rim Polish + Dual-Boot Contact Shadow AO & Specular Occlusion!
-                rim_mask = ((1.0 - ndotv) ** 3.2) * min(1.0, max(0.0, 0.42 + 0.58 * (1.0 - ndotl)))
-                rim_s = rim_strength * (0.48 + 0.64 * metal)
+                # Cycle 14: Clamped Grazing Fresnel Rim Polish (`<= 0.11` linear, modulated by `1.0 - rough`) + Dual-Boot Contact Shadow AO!
+                rim_smooth = max(0.0, 1.0 - rough)
+                rim_mask = ((1.0 - ndotv) ** 3.8) * min(1.0, max(0.0, 0.35 + 0.65 * (1.0 - ndotl))) * (0.25 + 0.75 * rim_smooth)
+                rim_s = rim_strength * (0.42 + 0.58 * metal)
+                add_rim_r = min(0.11, rim_col[0] * rim_mask * rim_s)
+                add_rim_g = min(0.11, rim_col[1] * rim_mask * rim_s)
+                add_rim_b = min(0.11, rim_col[2] * rim_mask * rim_s)
 
                 ground_ao = 1.0
                 if foot_a[1] > -100.0 and abs(wpy - foot_a[1]) < 0.24:
@@ -377,9 +384,9 @@ def rasterize_scene_drawcall(
                 em_g = eg * emissive_factor[1] * 2.5
                 em_b = eb * emissive_factor[2] * 2.5
 
-                hr = albedo_r * kd * (sky_col[0] * amb_scale + sun_col[0] * ndotl * ground_ao / math.pi) + (spec_r + env_r * f0_r) * spec_occ + rim_col[0] * rim_mask * rim_s + em_r
-                hg = albedo_g * kd * (sky_col[1] * amb_scale + sun_col[1] * ndotl * ground_ao / math.pi) + (spec_g + env_g * f0_g) * spec_occ + rim_col[1] * rim_mask * rim_s + em_g
-                hb = albedo_b * kd * (sky_col[2] * amb_scale + sun_col[2] * ndotl * ground_ao / math.pi) + (spec_b + env_b * f0_b) * spec_occ + rim_col[2] * rim_mask * rim_s + em_b
+                hr = albedo_r * kd * (sky_col[0] * amb_scale + sun_col[0] * ndotl * ground_ao / math.pi) + (spec_r + env_r * f0_r) * spec_occ + add_rim_r + em_r
+                hg = albedo_g * kd * (sky_col[1] * amb_scale + sun_col[1] * ndotl * ground_ao / math.pi) + (spec_g + env_g * f0_g) * spec_occ + add_rim_g + em_g
+                hb = albedo_b * kd * (sky_col[2] * amb_scale + sun_col[2] * ndotl * ground_ao / math.pi) + (spec_b + env_b * f0_b) * spec_occ + add_rim_b + em_b
 
                 fog_f = min(0.82, max(0.0, 1.0 - math.exp(-((cam_dist * fog_density) ** 1.5))))
                 fb_hdr[y, x, 0] = hr * (1.0 - fog_f) + fog_col[0] * fog_f
@@ -460,6 +467,7 @@ def spawn_actor_with_gear(
     shield_rel: str | None = None,
     offhand_rel: str | None = None,
     helm_rel: str | None = None,
+    weapon_cyan_charge: bool = False,
 ) -> tuple[list[dict], tuple[float, float]]:
     body_scene = load_scene_from_path_or_bytes(WORKSPACE / "public" / body_rel)
     if yaw_override_rad is not None:
@@ -477,8 +485,9 @@ def spawn_actor_with_gear(
 
     body_dcs, _, _ = body_scene.collect_posed_drawcalls(anim_name, anim_time)
     node_worlds = body_scene.evaluate_world_nodes(anim_name, anim_time)
-    all_dcs = transform_drawcalls(body_dcs, actor_mat, rim_strength=0.90)
+    all_dcs = transform_drawcalls(body_dcs, actor_mat, rim_strength=0.46)
 
+    solid_white = make_solid_tex((1.0, 1.0, 1.0, 1.0)) if weapon_cyan_charge else None
     for slot_rel, bone_name, bone_idx in [
         (weapon_rel, "WeaponMountR", BONE_WEAPON_R),
         (shield_rel, "ShieldMountL", BONE_SHIELD_L),
@@ -494,7 +503,17 @@ def spawn_actor_with_gear(
         eq_dcs, _, _ = eq_scene.collect_posed_drawcalls(None, 0.0)
         b_node = resolve_bone_node(body_scene, bone_name, bone_idx)
         eq_world = actor_mat @ node_worlds[b_node]
-        all_dcs.extend(transform_drawcalls(eq_dcs, eq_world, rim_strength=0.95))
+        tr_eq = transform_drawcalls(eq_dcs, eq_world, rim_strength=0.52)
+        if weapon_cyan_charge and bone_name == "WeaponMountR" and solid_white is not None:
+            for wdc in tr_eq:
+                # Illuminate ONLY the Infinity Blade's blade/rune core submeshes (preserving dark hilt/grip contrast)
+                if np.any(wdc["mat"]["emissive_factor"] > 0.05) or wdc["mat"]["rough_factor"] < 0.34:
+                    wdc["mat"] = {
+                        **wdc["mat"],
+                        "emissive_tex": solid_white,
+                        "emissive_factor": np.array([0.08, 1.38, 1.85], dtype=np.float32),
+                    }
+        all_dcs.extend(tr_eq)
 
     ys = np.concatenate([dc["v_world"][:, 1] for dc in all_dcs[: len(body_dcs)]])
     return all_dcs, (float(ys.min()), float(ys.max()))
@@ -907,6 +926,7 @@ def render_master_live_plate(
             weapon_rel=titan_spec.get("weapon"),
             shield_rel=titan_spec.get("shield"),
             offhand_rel=titan_spec.get("offhand"),
+            weapon_cyan_charge=bool(titan_spec.get("weapon_cyan_charge", False)),
         )
         if arena_rel:
             foot_b = np.array(titan_spec["pos"], dtype=np.float32)
@@ -1018,84 +1038,85 @@ def main() -> None:
     out_dir = WORKSPACE / "build" / "previews"
     ref_dir = WORKSPACE / "docs" / "reference_standards"
 
-    # 1. Master Live Plate 01 (`gold_01`: Combat Finisher Lunge on `NODE_05` Long Stone Bridge)
+    # 1. Master Live Plate 01 (`gold_01`: Combat Finisher Lunge on `NODE_05` Long Stone Bridge w/ Cross-Parapet Citadel Spires & Misty Mountains!)
     z_gold01 = {
         **ZONE_LIGHTING["ZONE_A"],
         "sun_dir": np.array([0.52, 0.54, 0.66], dtype=np.float32),
-        "sun_col": np.array([2.75, 2.48, 2.02], dtype=np.float32),
+        "sun_col": np.array([2.78, 2.50, 2.04], dtype=np.float32),
         "sky_col": np.array([0.22, 0.28, 0.36], dtype=np.float32),
-        "rim_col": np.array([0.96, 1.05, 1.18], dtype=np.float32),
-        "sky_exposure": 1.12,
+        "rim_col": np.array([0.82, 0.90, 1.02], dtype=np.float32),
+        "sky_exposure": 1.14,
     }
     live_01, m01 = render_master_live_plate(
         out_path=out_dir / "iter13_live_01_combat_finisher.png",
         arena_rel="assets/models/arenas/node_05_long_bridge.glb",
         zone_lighting=z_gold01,
-        cam_pos=np.array([0.58, 1.04, 2.68], dtype=np.float32),
-        look_target=np.array([-0.08, 1.34, -1.15], dtype=np.float32),
-        fov_deg=50.0,
+        cam_pos=np.array([0.46, 0.98, 2.72], dtype=np.float32),
+        look_target=np.array([-0.10, 1.38, -1.15], dtype=np.float32),
+        fov_deg=52.0,
         siris_spec={
             "body": "assets/models/equipment/siris_arm_01.glb",
             "helm": "assets/models/equipment/hlm_01.glb",
             "weapon": "assets/models/equipment/wpn_09.glb",
-            "pos": [0.76, 0.0, 0.62],
-            "face_target": [-0.56, 0.0, -1.20],
+            "pos": [0.82, 0.0, 0.62],
+            "face_target": [-0.66, 0.0, -1.22],
             "anim": "Stab_Thrust",
             "time": 0.52,
         },
         titan_spec={
             "body": "assets/models/characters/titan_09.glb",
             "weapon": "assets/models/equipment/wpn_48.glb",
-            "pos": [-0.58, 0.0, -1.22],
-            "face_target": [0.76, 0.0, 0.62],
+            "pos": [-0.66, 0.0, -1.22],
+            "face_target": [0.82, 0.0, 0.62],
             "anim": "Hit_React_Heavy",
             "time": 0.18,
         },
         finisher_vfx=True,
+        sky_yaw=0.25,
     )
 
-    # 2. Master Live Plate 02 (`gold_02`: Citadel Exterior Sky, Gothic Colonnade, Braziers & Wet Flagstone Puddles)
+    # 2. Master Live Plate 02 (`gold_02`: Citadel Exterior Sky, 5-Bay Open Gothic Colonnade, Cathedral Spire, Misty Mountains & Wet Puddles!)
     z_gold02 = {
         **ZONE_LIGHTING["ZONE_A"],
-        "sun_dir": np.array([0.62, 0.42, -0.66], dtype=np.float32),
-        "sun_col": np.array([2.85, 2.38, 1.72], dtype=np.float32),
-        "sky_col": np.array([0.21, 0.27, 0.35], dtype=np.float32),
-        "rim_col": np.array([1.05, 0.92, 0.74], dtype=np.float32),
-        "sky_exposure": 1.08,
+        "sun_dir": np.array([0.68, 0.36, -0.64], dtype=np.float32),
+        "sun_col": np.array([3.05, 2.48, 1.74], dtype=np.float32),
+        "sky_col": np.array([0.23, 0.29, 0.37], dtype=np.float32),
+        "rim_col": np.array([0.96, 0.84, 0.68], dtype=np.float32),
+        "sky_exposure": 1.18,
     }
     live_02, m02 = render_master_live_plate(
         out_path=out_dir / "iter13_live_02_citadel_architecture.png",
         arena_rel="assets/models/arenas/node_03b_balcony_1.glb",
         zone_lighting=z_gold02,
-        cam_pos=np.array([-1.48, 1.48, 4.15], dtype=np.float32),
-        look_target=np.array([0.75, 2.55, -5.80], dtype=np.float32),
-        fov_deg=54.0,
-        sky_yaw=-0.35,
+        cam_pos=np.array([-1.65, 1.44, 5.45], dtype=np.float32),
+        look_target=np.array([0.62, 4.18, -12.4], dtype=np.float32),
+        fov_deg=57.0,
+        sky_yaw=-0.22,
     )
 
-    # 3. Master Live Plate 03 (`gold_03`: 3-Point Studio Store Portrait — Crowned Crusader Knight, Rune Greatsword & Spiked Shield)
+    # 3. Master Live Plate 03 (`gold_03`: 3-Point Studio Store Portrait — Full Sword Tip Framing, 42° Diagonal Rune Greatsword & #C89B54 Bronze Trim!)
     z_gold03 = {
         **ZONE_LIGHTING["ZONE_STORE_STORM"],
         "sun_dir": np.array([-0.52, 0.56, 0.65], dtype=np.float32),
-        "sun_col": np.array([2.72, 2.64, 2.52], dtype=np.float32),
-        "sky_col": np.array([0.24, 0.30, 0.40], dtype=np.float32),
-        "rim_col": np.array([0.96, 1.12, 1.34], dtype=np.float32),
+        "sun_col": np.array([2.85, 2.74, 2.58], dtype=np.float32),
+        "sky_col": np.array([0.22, 0.27, 0.36], dtype=np.float32),
+        "rim_col": np.array([0.78, 0.90, 1.08], dtype=np.float32),
         "sky_exposure": 0.40,
     }
     live_03, m03 = render_master_live_plate(
         out_path=out_dir / "iter13_live_03_store_portrait.png",
         arena_rel=None,
         zone_lighting=z_gold03,
-        cam_pos=np.array([0.06, 9.02, 1.98], dtype=np.float32),
-        look_target=np.array([-0.02, 9.26, 0.0], dtype=np.float32),
-        fov_deg=34.0,
+        cam_pos=np.array([0.10, 9.10, 2.52], dtype=np.float32),
+        look_target=np.array([0.08, 9.32, 0.0], dtype=np.float32),
+        fov_deg=36.5,
         siris_spec={
             "body": "assets/models/equipment/siris_arm_04.glb",
             "helm": "assets/models/equipment/hlm_26.glb",
             "weapon": "assets/models/equipment/wpn_43.glb",
             "shield": "assets/models/equipment/shd_04.glb",
             "pos": [0.0, 8.0, 0.0],
-            "yaw": math.radians(-18.0),
+            "yaw": math.radians(-16.0),
             "anim": "Idle_Store_Portrait",
             "time": 0.12,
         },
@@ -1103,23 +1124,29 @@ def main() -> None:
         sky_tint=np.array([0.22, 0.29, 0.42], dtype=np.float32),
     )
 
-    # 4. Master Live Plate 04 (`gold_04`: Throne Cutscene Rule-of-Thirds OTS vs Raidriar Raising The Infinity Blade + Cinema Subtitle)
+    # 4. Master Live Plate 04 (`gold_04`: Throne Cutscene Rule-of-Thirds OTS vs Raidriar Raising The Infinity Blade (`Raidriar_Blade_Skyward`) + Open Ocular Storm Vista!)
+    raidriar_scene_probe = load_scene_from_path_or_bytes(WORKSPACE / "public/assets/models/characters/titan_07.glb")
+    has_skyward_clip = any(a.name == "Raidriar_Blade_Skyward" for a in (raidriar_scene_probe.gltf.animations or []))
+    raidriar_clip = "Raidriar_Blade_Skyward" if has_skyward_clip else "Magic_Cast_Rune"
+    raidriar_time = 0.95 if has_skyward_clip else 0.44
+    print(f"[render_scene_composite] Plate 04 Raidriar clip={raidriar_clip} (t={raidriar_time}s)")
+
     z_gold04 = {
         **ZONE_LIGHTING["ZONE_C"],
         "sun_dir": np.array([0.28, 0.76, 0.58], dtype=np.float32),
         "sun_col": np.array([1.85, 2.25, 2.85], dtype=np.float32),
-        "sky_col": np.array([0.21, 0.28, 0.40], dtype=np.float32),
-        "rim_col": np.array([0.82, 1.16, 1.42], dtype=np.float32),
+        "sky_col": np.array([0.20, 0.27, 0.38], dtype=np.float32),
+        "rim_col": np.array([0.74, 0.98, 1.18], dtype=np.float32),
         "fog_col": np.array([0.10, 0.16, 0.25], dtype=np.float32),
         "fog_density": 0.0068,
-        "sky_exposure": 0.56,
+        "sky_exposure": 0.58,
     }
     live_04, m04 = render_master_live_plate(
         out_path=out_dir / "iter13_live_04_throne_cutscene_ui.png",
         arena_rel="assets/models/arenas/node_11_throne_room.glb",
         zone_lighting=z_gold04,
-        cam_pos=np.array([-0.12, 1.24, 3.92], dtype=np.float32),
-        look_target=np.array([-0.10, 1.86, -2.35], dtype=np.float32),
+        cam_pos=np.array([-0.14, 1.24, 3.92], dtype=np.float32),
+        look_target=np.array([-0.08, 1.88, -2.35], dtype=np.float32),
         fov_deg=50.0,
         siris_spec={
             "body": "assets/models/equipment/siris_arm_01.glb",
@@ -1135,8 +1162,9 @@ def main() -> None:
             "weapon": "assets/models/equipment/wpn_43.glb",
             "pos": [0.28, 0.24, -2.32],
             "face_target": [-1.04, 0.0, 1.56],
-            "anim": "Magic_Cast_Rune",
-            "time": 0.44,
+            "anim": raidriar_clip,
+            "time": raidriar_time,
+            "weapon_cyan_charge": True,
         },
         sky_yaw=-0.42,
         sky_tint=np.array([0.24, 0.44, 0.88], dtype=np.float32),
@@ -1175,8 +1203,8 @@ def main() -> None:
         draw.text((ox_r + 16, oy + 10), lbl_r, fill=(162, 255, 204))
 
     footer = (
-        "CYCLE 13 MASTER 4x2 GOLD REFERENCE VS LIVE 1920x1080 (2x SSAA) 3D PBR COMPARISON | "
-        "Cycles 01->13 Cumulative Architecture, Micro-Relief, Bespoke Rigs, Dual-Boot AO & Volumetric VFX"
+        "CYCLE 14 MASTER 4x2 GOLD REFERENCE VS LIVE 1920x1080 (2x SSAA) 3D PBR COMPARISON | "
+        "Cathedral Spire Vistas, Open 5-Bay Colonnade, 42-Deg Store Pose, #C89B54 Bronze Trim, <=0.11 Rim & Raidriar Skyward Blade"
     )
     draw.text((16, ch * 4 + pad * 5 + 10), footer, fill=(168, 232, 255))
 

@@ -2751,3 +2751,144 @@ body {
   z-index: 1;
   pointer-events: none;
 }
+
+/* ============================================================================
+ * CYCLE 14: WATERMARKED MAGIC RUNE TRACING GUIDE, RADIAL SPELL COOLDOWN RING
+ * & STORE MAGIC RING GLYPH HINT STRIP
+ * ============================================================================ */
+.ib-rune-watermark-guide {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  opacity: 0.28;
+  pointer-events: none !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ib-rune-watermark-svg {
+  width: clamp(148px, 28dvh, 210px);
+  height: clamp(148px, 28dvh, 210px);
+  filter: drop-shadow(0 0 14px rgba(238, 196, 98, 0.72)) drop-shadow(0 0 24px rgba(84, 214, 255, 0.65));
+}
+
+.ib-rune-watermark-label {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: clamp(0.76rem, 1.5vw, 0.96rem);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffe8a2;
+  text-shadow: 0 2px 6px #000, 0 0 14px rgba(107, 228, 255, 0.75);
+  white-space: nowrap;
+}
+
+.ib-rune-watermark-sub {
+  font-family: var(--ib-font-ui);
+  font-weight: 700;
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: #bceeff;
+  text-shadow: 0 1px 4px #000;
+  white-space: nowrap;
+}
+
+.ib-magic-cooldown-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ib-magic-cd-track {
+  stroke: rgba(120, 180, 240, 0.24);
+}
+
+.ib-magic-cd-arc {
+  stroke: #7ce8ff;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.1s linear;
+}
+
+.ib-radial-magic.is-ready .ib-magic-cd-arc {
+  stroke: #ffe484;
+}
+
+.ib-radial-magic.is-cooling .ib-magic-glyph-icon {
+  opacity: 0.48;
+}
+
+.ib-magic-cooldown-sec {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  font-family: var(--ib-font-num);
+  font-weight: 900;
+  font-size: 0.54rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #d6f4ff;
+  text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.95);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.ib-radial-magic.is-ready .ib-magic-cooldown-sec {
+  color: #ffe898;
+  font-size: 0.48rem;
+  letter-spacing: 0.08em;
+}
+
+.ib-ring-rune-hint-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, rgba(8, 18, 34, 0.92) 0%, rgba(14, 28, 50, 0.88) 100%);
+  border: 1px solid rgba(107, 228, 255, 0.52);
+  box-shadow: inset 0 1px 0 rgba(214, 246, 255, 0.16), 0 2px 8px rgba(0, 0, 0, 0.72);
+}
+
+.ib-ring-rune-kicker {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: var(--ib-gold-bright);
+  text-transform: uppercase;
+}
+
+.ib-ring-rune-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(6, 12, 22, 0.88);
+  border: 1px solid rgba(130, 220, 255, 0.55);
+  font-family: var(--ib-font-ui);
+  font-weight: 800;
+  font-size: 0.62rem;
+  color: #dcf4ff;
+  white-space: nowrap;
+}
+
+.ib-ring-rune-mini-svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}

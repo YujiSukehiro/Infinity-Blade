@@ -1,0 +1,1159 @@
+{
+  "totalElementalItemsAudited": 82,
+  "minEmissiveTriangles": 8,
+  "minMaxEmissiveChannel": 0.4625,
+  "minEffRSpan": 0.4744,
+  "failures": [],
+  "previewPath": "build/previews/iter14_elemental_gear_glow_sheet.png",
+  "elapsedSec": 15.19,
+  "items": [
+    {
+      "id": "wpn_04",
+      "name": "Dawn Blade",
+      "element": "FIRE",
+      "totalTriangles": 7008,
+      "emissiveTriangles": 512,
+      "maxEmissiveChannel": 0.7904,
+      "peakEmissiveRGB": [
+        0.79,
+        0.198,
+        0.023
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_05",
+      "name": "Wormwood",
+      "element": "ICE",
+      "totalTriangles": 8058,
+      "emissiveTriangles": 60,
+      "maxEmissiveChannel": 0.8512,
+      "peakEmissiveRGB": [
+        0.122,
+        0.669,
+        0.851
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_06",
+      "name": "Gemini",
+      "element": "DRAIN",
+      "totalTriangles": 7620,
+      "emissiveTriangles": 64,
+      "maxEmissiveChannel": 0.7296,
+      "peakEmissiveRGB": [
+        0.73,
+        0.061,
+        0.258
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_07",
+      "name": "Sword of Storms",
+      "element": "SHOCK",
+      "totalTriangles": 7048,
+      "emissiveTriangles": 552,
+      "maxEmissiveChannel": 0.9187,
+      "peakEmissiveRGB": [
+        0.19,
+        0.491,
+        0.919
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_08",
+      "name": "Slither",
+      "element": "POISON",
+      "totalTriangles": 5684,
+      "emissiveTriangles": 512,
+      "maxEmissiveChannel": 0.7904,
+      "peakEmissiveRGB": [
+        0.167,
+        0.79,
+        0.106
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_11",
+      "name": "Saw Tooth",
+      "element": "POISON",
+      "totalTriangles": 7650,
+      "emissiveTriangles": 512,
+      "maxEmissiveChannel": 0.7904,
+      "peakEmissiveRGB": [
+        0.167,
+        0.79,
+        0.106
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_12",
+      "name": "FireBrand",
+      "element": "FIRE",
+      "totalTriangles": 7118,
+      "emissiveTriangles": 512,
+      "maxEmissiveChannel": 0.7904,
+      "peakEmissiveRGB": [
+        0.79,
+        0.198,
+        0.023
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_14",
+      "name": "Kludd",
+      "element": "SHOCK",
+      "totalTriangles": 7896,
+      "emissiveTriangles": 960,
+      "maxEmissiveChannel": 0.8816,
+      "peakEmissiveRGB": [
+        0.182,
+        0.471,
+        0.882
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_16",
+      "name": "Riptide",
+      "element": "DRAIN",
+      "totalTriangles": 7238,
+      "emissiveTriangles": 512,
+      "maxEmissiveChannel": 0.7296,
+      "peakEmissiveRGB": [
+        0.73,
+        0.061,
+        0.258
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_17",
+      "name": "Incubus",
+      "element": "ICE",
+      "totalTriangles": 7020,
+      "emissiveTriangles": 524,
+      "maxEmissiveChannel": 0.8512,
+      "peakEmissiveRGB": [
+        0.122,
+        0.669,
+        0.851
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_18",
+      "name": "Fang",
+      "element": "FIRE",
+      "totalTriangles": 5684,
+      "emissiveTriangles": 512,
+      "maxEmissiveChannel": 0.8237,
+      "peakEmissiveRGB": [
+        0.824,
+        0.206,
+        0.024
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_19",
+      "name": "Thorneblade",
+      "element": "DRAIN",
+      "totalTriangles": 7128,
+      "emissiveTriangles": 512,
+      "maxEmissiveChannel": 0.887,
+      "peakEmissiveRGB": [
+        0.887,
+        0.074,
+        0.314
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_20",
+      "name": "Lady Finger",
+      "element": "DRAIN",
+      "totalTriangles": 8844,
+      "emissiveTriangles": 568,
+      "maxEmissiveChannel": 0.7296,
+      "peakEmissiveRGB": [
+        0.73,
+        0.061,
+        0.258
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_21",
+      "name": "Bolt",
+      "element": "SHOCK",
+      "totalTriangles": 7168,
+      "emissiveTriangles": 552,
+      "maxEmissiveChannel": 0.8932,
+      "peakEmissiveRGB": [
+        0.185,
+        0.477,
+        0.893
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_25",
+      "name": "Glimmer",
+      "element": "POISON",
+      "totalTriangles": 7128,
+      "emissiveTriangles": 512,
+      "maxEmissiveChannel": 0.7904,
+      "peakEmissiveRGB": [
+        0.167,
+        0.79,
+        0.106
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_28",
+      "name": "Kraken",
+      "element": "SHOCK",
+      "totalTriangles": 8888,
+      "emissiveTriangles": 80,
+      "maxEmissiveChannel": 1.85,
+      "peakEmissiveRGB": [
+        0.12,
+        1.35,
+        1.85
+      ],
+      "effRSpan": 0.5499
+    },
+    {
+      "id": "wpn_29",
+      "name": "Ember",
+      "element": "FIRE",
+      "totalTriangles": 7128,
+      "emissiveTriangles": 512,
+      "maxEmissiveChannel": 0.961,
+      "peakEmissiveRGB": [
+        0.961,
+        0.24,
+        0.028
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_30",
+      "name": "Balloon of War",
+      "element": "DRAIN",
+      "totalTriangles": 9440,
+      "emissiveTriangles": 4564,
+      "maxEmissiveChannel": 0.92,
+      "peakEmissiveRGB": [
+        0.92,
+        0.08,
+        0.34
+      ],
+      "effRSpan": 0.5216
+    },
+    {
+      "id": "wpn_32",
+      "name": "Aeternum",
+      "element": "DRAIN",
+      "totalTriangles": 7620,
+      "emissiveTriangles": 64,
+      "maxEmissiveChannel": 0.7814,
+      "peakEmissiveRGB": [
+        0.781,
+        0.065,
+        0.277
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_33",
+      "name": "Frostbite",
+      "element": "ICE",
+      "totalTriangles": 6856,
+      "emissiveTriangles": 524,
+      "maxEmissiveChannel": 0.9363,
+      "peakEmissiveRGB": [
+        0.134,
+        0.736,
+        0.936
+      ],
+      "effRSpan": 0.5534
+    },
+    {
+      "id": "wpn_34",
+      "name": "Nerrix",
+      "element": "SHOCK",
+      "totalTriangles": 5472,
+      "emissiveTriangles": 552,
+      "maxEmissiveChannel": 0.9953,
+      "peakEmissiveRGB": [
+        0.206,
+        0.532,
+        0.995
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_36",
+      "name": "Forge",
+      "element": "DARK",
+      "totalTriangles": 8384,
+      "emissiveTriangles": 960,
+      "maxEmissiveChannel": 0.8664,
+      "peakEmissiveRGB": [
+        0.593,
+        0.091,
+        0.866
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_37",
+      "name": "Khill",
+      "element": "POISON",
+      "totalTriangles": 7128,
+      "emissiveTriangles": 512,
+      "maxEmissiveChannel": 0.8694,
+      "peakEmissiveRGB": [
+        0.184,
+        0.869,
+        0.117
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_39",
+      "name": "Jawbreaker",
+      "element": "POISON",
+      "totalTriangles": 7980,
+      "emissiveTriangles": 960,
+      "maxEmissiveChannel": 0.7904,
+      "peakEmissiveRGB": [
+        0.167,
+        0.79,
+        0.106
+      ],
+      "effRSpan": 0.5016
+    },
+    {
+      "id": "wpn_40",
+      "name": "Bobi",
+      "element": "LIGHT",
+      "totalTriangles": 7152,
+      "emissiveTriangles": 536,
+      "maxEmissiveChannel": 1.1334,
+      "peakEmissiveRGB": [
+        1.133,
+        0.992,
+        0.445
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_41",
+      "name": "Shiver",
+      "element": "ICE",
+      "totalTriangles": 6968,
+      "emissiveTriangles": 580,
+      "maxEmissiveChannel": 1.1827,
+      "peakEmissiveRGB": [
+        0.169,
+        0.929,
+        1.183
+      ],
+      "effRSpan": 0.564
+    },
+    {
+      "id": "wpn_43",
+      "name": "The Infinity Blade",
+      "element": "LIGHT",
+      "totalTriangles": 24074,
+      "emissiveTriangles": 2148,
+      "maxEmissiveChannel": 0.68,
+      "peakEmissiveRGB": [
+        0.05,
+        0.44,
+        0.68
+      ],
+      "effRSpan": 0.4744
+    },
+    {
+      "id": "wpn_44",
+      "name": "Dragoor Blade",
+      "element": "FIRE",
+      "totalTriangles": 6860,
+      "emissiveTriangles": 592,
+      "maxEmissiveChannel": 1.08,
+      "peakEmissiveRGB": [
+        1.08,
+        0.24,
+        0.02
+      ],
+      "effRSpan": 0.5499
+    },
+    {
+      "id": "wpn_45",
+      "name": "Silver",
+      "element": "DARK",
+      "totalTriangles": 7578,
+      "emissiveTriangles": 512,
+      "maxEmissiveChannel": 1.0534,
+      "peakEmissiveRGB": [
+        0.721,
+        0.111,
+        1.053
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_46",
+      "name": "Poison Scythe",
+      "element": "POISON",
+      "totalTriangles": 8098,
+      "emissiveTriangles": 60,
+      "maxEmissiveChannel": 1.0525,
+      "peakEmissiveRGB": [
+        0.223,
+        1.053,
+        0.142
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_47",
+      "name": "Enslaver",
+      "element": "DRAIN",
+      "totalTriangles": 7008,
+      "emissiveTriangles": 960,
+      "maxEmissiveChannel": 0.9293,
+      "peakEmissiveRGB": [
+        0.929,
+        0.077,
+        0.329
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_48",
+      "name": "Randor",
+      "element": "ICE",
+      "totalTriangles": 6856,
+      "emissiveTriangles": 524,
+      "maxEmissiveChannel": 1.2074,
+      "peakEmissiveRGB": [
+        0.172,
+        0.949,
+        1.207
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_49",
+      "name": "Gnarl",
+      "element": "FIRE",
+      "totalTriangles": 8018,
+      "emissiveTriangles": 960,
+      "maxEmissiveChannel": 1.144,
+      "peakEmissiveRGB": [
+        1.144,
+        0.286,
+        0.033
+      ],
+      "effRSpan": 0.5016
+    },
+    {
+      "id": "wpn_51",
+      "name": "Obsidian",
+      "element": "SHOCK",
+      "totalTriangles": 5724,
+      "emissiveTriangles": 552,
+      "maxEmissiveChannel": 1.1994,
+      "peakEmissiveRGB": [
+        0.248,
+        0.641,
+        1.199
+      ],
+      "effRSpan": 0.5675
+    },
+    {
+      "id": "wpn_52",
+      "name": "Shard",
+      "element": "SHOCK",
+      "totalTriangles": 5504,
+      "emissiveTriangles": 572,
+      "maxEmissiveChannel": 1.2992,
+      "peakEmissiveRGB": [
+        0.269,
+        0.694,
+        1.299
+      ],
+      "effRSpan": 0.5675
+    },
+    {
+      "id": "wpn_53",
+      "name": "X-SC2",
+      "element": "DRAIN",
+      "totalTriangles": 6054,
+      "emissiveTriangles": 64,
+      "maxEmissiveChannel": 1.056,
+      "peakEmissiveRGB": [
+        1.056,
+        0.088,
+        0.374
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "wpn_54",
+      "name": "Dark X-SC2",
+      "element": "DARK",
+      "totalTriangles": 6054,
+      "emissiveTriangles": 64,
+      "maxEmissiveChannel": 1.2768,
+      "peakEmissiveRGB": [
+        0.874,
+        0.134,
+        1.277
+      ],
+      "effRSpan": 0.5722
+    },
+    {
+      "id": "shd_05",
+      "name": "Osseous",
+      "element": "FIRE",
+      "totalTriangles": 16006,
+      "emissiveTriangles": 16,
+      "maxEmissiveChannel": 0.55,
+      "peakEmissiveRGB": [
+        0.55,
+        0.14,
+        0.02
+      ],
+      "effRSpan": 0.8847
+    },
+    {
+      "id": "shd_06",
+      "name": "Odin Guard",
+      "element": "SHOCK",
+      "totalTriangles": 12718,
+      "emissiveTriangles": 8,
+      "maxEmissiveChannel": 0.57,
+      "peakEmissiveRGB": [
+        0.0,
+        0.512,
+        0.57
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_07",
+      "name": "Dorn",
+      "element": "POISON",
+      "totalTriangles": 12342,
+      "emissiveTriangles": 8,
+      "maxEmissiveChannel": 1.0,
+      "peakEmissiveRGB": [
+        0.22,
+        1.0,
+        0.14
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_09",
+      "name": "Supreme Shield",
+      "element": "ICE",
+      "totalTriangles": 12546,
+      "emissiveTriangles": 56,
+      "maxEmissiveChannel": 1.14,
+      "peakEmissiveRGB": [
+        0.24,
+        0.62,
+        1.14
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_10",
+      "name": "Silverlight",
+      "element": "FIRE",
+      "totalTriangles": 12418,
+      "emissiveTriangles": 24,
+      "maxEmissiveChannel": 1.08,
+      "peakEmissiveRGB": [
+        0.16,
+        0.86,
+        1.08
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_11",
+      "name": "Ruby Shield",
+      "element": "FIRE",
+      "totalTriangles": 12434,
+      "emissiveTriangles": 40,
+      "maxEmissiveChannel": 1.14,
+      "peakEmissiveRGB": [
+        0.24,
+        0.62,
+        1.14
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_12",
+      "name": "Sunstorm",
+      "element": "SHOCK",
+      "totalTriangles": 9686,
+      "emissiveTriangles": 256,
+      "maxEmissiveChannel": 0.78,
+      "peakEmissiveRGB": [
+        0.06,
+        0.5,
+        0.78
+      ],
+      "effRSpan": 0.9125
+    },
+    {
+      "id": "shd_13",
+      "name": "Hailstone",
+      "element": "ICE",
+      "totalTriangles": 12526,
+      "emissiveTriangles": 38,
+      "maxEmissiveChannel": 0.72,
+      "peakEmissiveRGB": [
+        0.181,
+        0.553,
+        0.72
+      ],
+      "effRSpan": 0.8953
+    },
+    {
+      "id": "shd_15",
+      "name": "Norsal",
+      "element": "ICE",
+      "totalTriangles": 12646,
+      "emissiveTriangles": 24,
+      "maxEmissiveChannel": 1.14,
+      "peakEmissiveRGB": [
+        0.24,
+        0.62,
+        1.14
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_16",
+      "name": "Elith",
+      "element": "FIRE",
+      "totalTriangles": 12442,
+      "emissiveTriangles": 36,
+      "maxEmissiveChannel": 1.14,
+      "peakEmissiveRGB": [
+        0.24,
+        0.62,
+        1.14
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_17",
+      "name": "The Maiden",
+      "element": "FIRE",
+      "totalTriangles": 12934,
+      "emissiveTriangles": 24,
+      "maxEmissiveChannel": 1.1,
+      "peakEmissiveRGB": [
+        0.76,
+        0.12,
+        1.1
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_18",
+      "name": "The Patriot",
+      "element": "FIRE",
+      "totalTriangles": 12126,
+      "emissiveTriangles": 32,
+      "maxEmissiveChannel": 1.08,
+      "peakEmissiveRGB": [
+        0.16,
+        0.86,
+        1.08
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_19",
+      "name": "Gnash",
+      "element": "POISON",
+      "totalTriangles": 12834,
+      "emissiveTriangles": 192,
+      "maxEmissiveChannel": 0.69,
+      "peakEmissiveRGB": [
+        0.319,
+        0.69,
+        0.008
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_20",
+      "name": "Cloven",
+      "element": "FIRE",
+      "totalTriangles": 11974,
+      "emissiveTriangles": 104,
+      "maxEmissiveChannel": 1.1,
+      "peakEmissiveRGB": [
+        0.76,
+        0.12,
+        1.1
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_21",
+      "name": "Maximus",
+      "element": "SHOCK",
+      "totalTriangles": 12122,
+      "emissiveTriangles": 32,
+      "maxEmissiveChannel": 1.14,
+      "peakEmissiveRGB": [
+        0.24,
+        0.62,
+        1.14
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_23",
+      "name": "Phoenix Guard",
+      "element": "FIRE",
+      "totalTriangles": 12122,
+      "emissiveTriangles": 32,
+      "maxEmissiveChannel": 1.1,
+      "peakEmissiveRGB": [
+        0.76,
+        0.12,
+        1.1
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_24",
+      "name": "Hexan",
+      "element": "LIGHT",
+      "totalTriangles": 12246,
+      "emissiveTriangles": 176,
+      "maxEmissiveChannel": 0.78,
+      "peakEmissiveRGB": [
+        0.78,
+        0.749,
+        0.48
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_25",
+      "name": "Dragoor Bone",
+      "element": "FIRE",
+      "totalTriangles": 15550,
+      "emissiveTriangles": 16,
+      "maxEmissiveChannel": 0.72,
+      "peakEmissiveRGB": [
+        0.72,
+        0.172,
+        0.0
+      ],
+      "effRSpan": 0.8847
+    },
+    {
+      "id": "shd_26",
+      "name": "Foundry",
+      "element": "FIRE/DARK",
+      "totalTriangles": 12086,
+      "emissiveTriangles": 56,
+      "maxEmissiveChannel": 0.84,
+      "peakEmissiveRGB": [
+        0.84,
+        0.287,
+        0.112
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_27",
+      "name": "Vulcanis",
+      "element": "SHOCK",
+      "totalTriangles": 11974,
+      "emissiveTriangles": 104,
+      "maxEmissiveChannel": 1.14,
+      "peakEmissiveRGB": [
+        0.24,
+        0.62,
+        1.14
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_28",
+      "name": "Tempest",
+      "element": "SHOCK",
+      "totalTriangles": 12006,
+      "emissiveTriangles": 116,
+      "maxEmissiveChannel": 1.14,
+      "peakEmissiveRGB": [
+        0.24,
+        0.62,
+        1.14
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "shd_29",
+      "name": "Dark Tempest",
+      "element": "FIRE/DARK",
+      "totalTriangles": 11982,
+      "emissiveTriangles": 92,
+      "maxEmissiveChannel": 1.14,
+      "peakEmissiveRGB": [
+        1.14,
+        0.103,
+        0.304
+      ],
+      "effRSpan": 0.9087
+    },
+    {
+      "id": "rng_01",
+      "name": "Shattered Circle",
+      "element": "ICE",
+      "totalTriangles": 8272,
+      "emissiveTriangles": 1216,
+      "maxEmissiveChannel": 0.4625,
+      "peakEmissiveRGB": [
+        0.253,
+        0.439,
+        0.462
+      ],
+      "effRSpan": 0.5963
+    },
+    {
+      "id": "rng_02",
+      "name": "Ring of Flames",
+      "element": "FIRE",
+      "totalTriangles": 8064,
+      "emissiveTriangles": 976,
+      "maxEmissiveChannel": 0.504,
+      "peakEmissiveRGB": [
+        0.504,
+        0.121,
+        0.0
+      ],
+      "effRSpan": 0.6008
+    },
+    {
+      "id": "rng_03",
+      "name": "Lightning Round",
+      "element": "SHOCK",
+      "totalTriangles": 7944,
+      "emissiveTriangles": 944,
+      "maxEmissiveChannel": 0.504,
+      "peakEmissiveRGB": [
+        0.0,
+        0.453,
+        0.504
+      ],
+      "effRSpan": 0.6008
+    },
+    {
+      "id": "rng_04",
+      "name": "Rusty Ring",
+      "element": "HEAL",
+      "totalTriangles": 8272,
+      "emissiveTriangles": 1216,
+      "maxEmissiveChannel": 0.4862,
+      "peakEmissiveRGB": [
+        0.366,
+        0.486,
+        0.399
+      ],
+      "effRSpan": 0.5963
+    },
+    {
+      "id": "rng_05",
+      "name": "Ring of Elements",
+      "element": "FIRE",
+      "totalTriangles": 8264,
+      "emissiveTriangles": 1040,
+      "maxEmissiveChannel": 0.504,
+      "peakEmissiveRGB": [
+        0.126,
+        0.387,
+        0.504
+      ],
+      "effRSpan": 0.6008
+    },
+    {
+      "id": "rng_06",
+      "name": "Shield Halo",
+      "element": "HEAL",
+      "totalTriangles": 8760,
+      "emissiveTriangles": 1536,
+      "maxEmissiveChannel": 0.504,
+      "peakEmissiveRGB": [
+        0.257,
+        0.35,
+        0.504
+      ],
+      "effRSpan": 0.6008
+    },
+    {
+      "id": "rng_07",
+      "name": "Venom Ring",
+      "element": "POISON",
+      "totalTriangles": 10784,
+      "emissiveTriangles": 1856,
+      "maxEmissiveChannel": 0.504,
+      "peakEmissiveRGB": [
+        0.233,
+        0.504,
+        0.006
+      ],
+      "effRSpan": 0.6008
+    },
+    {
+      "id": "rng_08",
+      "name": "Frozen Band",
+      "element": "ICE",
+      "totalTriangles": 8512,
+      "emissiveTriangles": 1120,
+      "maxEmissiveChannel": 0.504,
+      "peakEmissiveRGB": [
+        0.047,
+        0.504,
+        0.504
+      ],
+      "effRSpan": 0.5963
+    },
+    {
+      "id": "rng_09",
+      "name": "Gridiron",
+      "element": "LIGHT",
+      "totalTriangles": 8392,
+      "emissiveTriangles": 992,
+      "maxEmissiveChannel": 0.504,
+      "peakEmissiveRGB": [
+        0.504,
+        0.484,
+        0.31
+      ],
+      "effRSpan": 0.5963
+    },
+    {
+      "id": "rng_10",
+      "name": "The Conduit",
+      "element": "HEAL",
+      "totalTriangles": 8264,
+      "emissiveTriangles": 1040,
+      "maxEmissiveChannel": 0.504,
+      "peakEmissiveRGB": [
+        0.504,
+        0.287,
+        0.0
+      ],
+      "effRSpan": 0.6008
+    },
+    {
+      "id": "rng_11",
+      "name": "Zeus Loop",
+      "element": "SHOCK",
+      "totalTriangles": 8216,
+      "emissiveTriangles": 992,
+      "maxEmissiveChannel": 0.504,
+      "peakEmissiveRGB": [
+        0.0,
+        0.453,
+        0.504
+      ],
+      "effRSpan": 0.6008
+    },
+    {
+      "id": "rng_12",
+      "name": "Circle of Life",
+      "element": "HEAL",
+      "totalTriangles": 10296,
+      "emissiveTriangles": 1536,
+      "maxEmissiveChannel": 0.4744,
+      "peakEmissiveRGB": [
+        0.208,
+        0.474,
+        0.344
+      ],
+      "effRSpan": 0.6008
+    },
+    {
+      "id": "rng_13",
+      "name": "Ring of Ice and Fire",
+      "element": "HEAL",
+      "totalTriangles": 8216,
+      "emissiveTriangles": 992,
+      "maxEmissiveChannel": 0.78,
+      "peakEmissiveRGB": [
+        0.04,
+        0.56,
+        0.78
+      ],
+      "effRSpan": 0.6008
+    },
+    {
+      "id": "rng_14",
+      "name": "Jade Band",
+      "element": "POISON",
+      "totalTriangles": 8272,
+      "emissiveTriangles": 1216,
+      "maxEmissiveChannel": 0.504,
+      "peakEmissiveRGB": [
+        0.233,
+        0.504,
+        0.006
+      ],
+      "effRSpan": 0.5963
+    },
+    {
+      "id": "rng_15",
+      "name": "Cryo Loop",
+      "element": "ICE",
+      "totalTriangles": 8296,
+      "emissiveTriangles": 1072,
+      "maxEmissiveChannel": 0.504,
+      "peakEmissiveRGB": [
+        0.0,
+        0.453,
+        0.504
+      ],
+      "effRSpan": 0.6008
+    },
+    {
+      "id": "rng_16",
+      "name": "Soulless Circle",
+      "element": "DARK",
+      "totalTriangles": 8432,
+      "emissiveTriangles": 1040,
+      "maxEmissiveChannel": 0.504,
+      "peakEmissiveRGB": [
+        0.336,
+        0.0,
+        0.504
+      ],
+      "effRSpan": 0.5963
+    },
+    {
+      "id": "rng_17",
+      "name": "Dragoor Scale",
+      "element": "HEAL",
+      "totalTriangles": 8288,
+      "emissiveTriangles": 992,
+      "maxEmissiveChannel": 0.504,
+      "peakEmissiveRGB": [
+        0.504,
+        0.121,
+        0.0
+      ],
+      "effRSpan": 0.6008
+    },
+    {
+      "id": "rng_18",
+      "name": "Kward",
+      "element": "HEAL",
+      "totalTriangles": 7944,
+      "emissiveTriangles": 944,
+      "maxEmissiveChannel": 0.4744,
+      "peakEmissiveRGB": [
+        0.208,
+        0.474,
+        0.344
+      ],
+      "effRSpan": 0.6008
+    },
+    {
+      "id": "rng_19",
+      "name": "Fire Circle",
+      "element": "FIRE",
+      "totalTriangles": 8496,
+      "emissiveTriangles": 1072,
+      "maxEmissiveChannel": 0.792,
+      "peakEmissiveRGB": [
+        0.792,
+        0.071,
+        0.211
+      ],
+      "effRSpan": 0.6008
+    },
+    {
+      "id": "rng_20",
+      "name": "Illuminatus",
+      "element": "FIRE",
+      "totalTriangles": 7256,
+      "emissiveTriangles": 168,
+      "maxEmissiveChannel": 0.7059,
+      "peakEmissiveRGB": [
+        0.632,
+        0.697,
+        0.706
+      ],
+      "effRSpan": 0.6008
+    },
+    {
+      "id": "rng_21",
+      "name": "The Cog",
+      "element": "LIGHT",
+      "totalTriangles": 21896,
+      "emissiveTriangles": 336,
+      "maxEmissiveChannel": 0.828,
+      "peakEmissiveRGB": [
+        0.828,
+        0.796,
+        0.51
+      ],
+      "effRSpan": 0.5963
+    },
+    {
+      "id": "rng_22",
+      "name": "Thorne",
+      "element": "HEAL",
+      "totalTriangles": 8532,
+      "emissiveTriangles": 1040,
+      "maxEmissiveChannel": 0.8437,
+      "peakEmissiveRGB": [
+        0.722,
+        0.0,
+        0.844
+      ],
+      "effRSpan": 0.5963
+    },
+    {
+      "id": "rng_23",
+      "name": "Dark Halo",
+      "element": "DARK",
+      "totalTriangles": 7376,
+      "emissiveTriangles": 1408,
+      "maxEmissiveChannel": 0.684,
+      "peakEmissiveRGB": [
+        0.684,
+        0.062,
+        0.182
+      ],
+      "effRSpan": 0.5963
+    }
+  ]
+}

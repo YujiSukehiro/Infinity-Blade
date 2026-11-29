@@ -20,8 +20,8 @@
 
 export const RUNE_CONSTANTS = Object.freeze({
   SLOW_MO_TIME_SCALE: 0.12,
-  DRAW_TIMEOUT_REAL_SEC: 2.60,
-  MULTI_STROKE_GRACE_REAL_SEC: 0.44,
+  DRAW_TIMEOUT_REAL_SEC: 3.00,
+  MULTI_STROKE_GRACE_REAL_SEC: 0.60,
   CAST_ANIMATION_SEC: 0.90,
   MIN_COOLDOWN_FLOOR_SEC: 1.50,
   MAGIC_COOLDOWN_DIVISOR: 185.0,
@@ -66,6 +66,8 @@ export const CANONICAL_SPELLS = Object.freeze({
     upfrontRatio: 0.50,
     dotTicks: 5,
     dotRatioPerTick: 0.15, // 50% + 5 * 15% = 125% total
+    stunDurationSec: 2.20,
+    stunMaxHits: 5,
     chillSpeedScale: 1.0,
     chillDurationSec: 0,
   }),
@@ -262,21 +264,46 @@ function segmentsIntersect(a, b, c, d) {
          ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
 }
 
+function smoothPolyline(pts, passes = 2) {
+  if (!Array.isArray(pts) || pts.length <= 2 || passes <= 0) {
+    return pts ? pts.map((p) => ({ ...p })) : [];
+  }
+  let curr = pts.map((p) => ({ ...p }));
+  for (let pass = 0; pass < passes; pass += 1) {
+    const next = curr.map((p) => ({ ...p }));
+    for (let i = 1; i < curr.length - 1; i += 1) {
+      if (curr[i].strokeId !== undefined &&
+          (curr[i - 1].strokeId !== curr[i].strokeId || curr[i + 1].strokeId !== curr[i].strokeId)) {
+        continue;
+      }
+      next[i] = {
+        ...curr[i],
+        x: 0.25 * curr[i - 1].x + 0.50 * curr[i].x + 0.25 * curr[i + 1].x,
+        yUp: 0.25 * curr[i - 1].yUp + 0.50 * curr[i].yUp + 0.25 * curr[i + 1].yUp,
+      };
+    }
+    curr = next;
+  }
+  return curr;
+}
+
 function hasSelfOrCrossIntersection(strokes) {
   if (strokes.length >= 2) {
-    const s0 = resampleStrokes([strokes[0]], 16);
-    const s1 = resampleStrokes([strokes[1]], 16);
-    for (let i = 0; i < s0.length - 1; i += 1) {
-      for (let j = 0; j < s1.length - 1; j += 1) {
+    const s0 = smoothPolyline(resampleStrokes([strokes[0]], 18), 2);
+    const s1 = smoothPolyline(resampleStrokes([strokes[1]], 18), 2);
+    // Require interior crossing (`2 .. len-3`) so 2-stroke `/ \` or `|_` joins meeting at an endpoint aren't treated as `Poison X`
+    for (let i = 2; i < s0.length - 3; i += 1) {
+      for (let j = 2; j < s1.length - 3; j += 1) {
         if (segmentsIntersect(s0[i], s0[i + 1], s1[j], s1[j + 1])) return true;
       }
     }
   }
   if (strokes.length === 1) {
-    const pts = resampleStrokes(strokes, 24);
-    // Exclude very first & very last segment pair so closed circle/square closure isn't counted as an X cross
-    for (let i = 1; i < pts.length - 3; i += 1) {
-      for (let j = i + 3; j < pts.length - 2; j += 1) {
+    const pts = smoothPolyline(resampleStrokes(strokes, 24), 2);
+    // Exclude only immediate start/end loop-closure tip so over-closed `Fire O` circles aren't treated as `Poison` X-crosses
+    for (let i = 1; i < pts.length - 2; i += 1) {
+      for (let j = i + 3; j < pts.length - 1; j += 1) {
+        if (i <= 2 && j >= pts.length - 4) continue;
         if (segmentsIntersect(pts[i], pts[i + 1], pts[j], pts[j + 1])) return true;
       }
     }
@@ -289,7 +316,10 @@ function buildTemplates() {
     const strokes = coordsList.map((strokeCoords) =>
       strokeCoords.map(([x, yUp]) => ({ x, yUp }))
     );
-    return normalizePointCloud(resampleStrokes(strokes, RUNE_CONSTANTS.RESAMPLE_POINTS));
+    return {
+      strokeCount: coordsList.length,
+      cloud: normalizePointCloud(resampleStrokes(strokes, RUNE_CONSTANTS.RESAMPLE_POINTS)),
+    };
   };
 
   // Circle points
@@ -300,20 +330,21 @@ function buildTemplates() {
   }
 
   return [
-    { spell: 'fire', cloud: poly([circlePts]) },
-    { spell: 'ice', cloud: poly([[[0, 100], [0, 0]]]) },
-    { spell: 'ice', cloud: poly([[[0, 100], [32, 100], [32, 0]]]) }, // Official IB1 `┐` hook
-    { spell: 'shock', cloud: poly([[[70, 100], [10, 52], [80, 52], [15, 0]]]) },
-    { spell: 'shock', cloud: poly([[[10, 100], [85, 100], [15, 0], [90, 0]]]) },
-    { spell: 'poison', cloud: poly([[[0, 100], [100, 0]], [[100, 100], [0, 0]]]) },
-    { spell: 'poison', cloud: poly([[[0, 100], [100, 0], [0, 0], [100, 100], [0, 100]]]) },
-    { spell: 'light', cloud: poly([[[0, 0], [50, 100], [100, 0]]]) },
-    { spell: 'light', cloud: poly([[[0, 0], [50, 100], [100, 0], [0, 0]]]) },
-    { spell: 'dark', cloud: poly([[[0, 100], [50, 0], [100, 100]]]) },
-    { spell: 'heal', cloud: poly([[[0, 100], [0, 0], [100, 0], [100, 100]]]) },
-    { spell: 'heal', cloud: poly([[[0, 100], [0, 0], [100, 0], [100, 100], [0, 100]]]) },
-    { spell: 'shield', cloud: poly([[[0, 100], [0, 0]], [[80, 100], [80, 0]]]) },
-    { spell: 'shield', cloud: poly([[[0, 0], [0, 100], [100, 100], [100, 0]]]) }, // `∩` arch
+    { spell: 'fire', ...poly([circlePts]) },
+    { spell: 'ice', ...poly([[[0, 100], [0, 0]]]) },
+    { spell: 'ice', ...poly([[[0, 100], [32, 100], [32, 0]]]) }, // Official IB1 `┐` hook
+    { spell: 'shock', ...poly([[[70, 100], [10, 52], [80, 52], [15, 0]]]) },
+    { spell: 'shock', ...poly([[[10, 100], [85, 100], [15, 0], [90, 0]]]) },
+    { spell: 'poison', ...poly([[[0, 100], [100, 0]], [[100, 100], [0, 0]]]) },
+    { spell: 'poison', ...poly([[[0, 100], [100, 0], [0, 0], [100, 100], [0, 100]]]) },
+    { spell: 'light', ...poly([[[0, 0], [50, 100], [100, 0]]]) },
+    { spell: 'light', ...poly([[[0, 0], [50, 100], [100, 0], [0, 0]]]) },
+    { spell: 'dark', ...poly([[[0, 100], [50, 0], [100, 100]]]) },
+    { spell: 'heal', ...poly([[[0, 100], [0, 0], [100, 0], [100, 100]]]) },
+    { spell: 'heal', ...poly([[[0, 100], [0, 0], [100, 0], [100, 100], [0, 100]]]) },
+    { spell: 'heal', ...poly([[[0, 100], [0, 0]], [[0, 0], [100, 0]], [[100, 0], [100, 100]]]) },
+    { spell: 'shield', ...poly([[[0, 100], [0, 0]], [[80, 100], [80, 0]]]) },
+    { spell: 'shield', ...poly([[[0, 0], [0, 100], [100, 100], [100, 0]]]) }, // `∩` arch
   ];
 }
 
@@ -357,111 +388,140 @@ export class MagicRuneRecognizer {
     const nStrokes = cleanStrokes.length;
     const intersects = hasSelfOrCrossIntersection(cleanStrokes);
 
-    // 1. Multi-stroke topological features (2-stroke `Shield | |` vs 2-stroke `Poison X` vs 2-stroke `Light /_\` vs 3-stroke `Heal`)
+    // 1. Multi-stroke topological features (2-stroke `Shield | |` vs 2-stroke `Poison X` vs 2-stroke `Light` / `Dark` vs 3-stroke `Heal`)
     if (nStrokes === 2) {
-      const b0 = computeBoundingBox([cleanStrokes[0]]);
-      const b1 = computeBoundingBox([cleanStrokes[1]]);
-      const len0 = strokePathLength(cleanStrokes[0]);
-      const len1 = strokePathLength(cleanStrokes[1]);
+      const s0 = smoothPolyline(resampleStrokes([cleanStrokes[0]], 19), 2);
+      const s1 = smoothPolyline(resampleStrokes([cleanStrokes[1]], 19), 2);
+      const b0 = computeBoundingBox([s0]);
+      const b1 = computeBoundingBox([s1]);
+      const len0 = strokePathLength(s0);
+      const len1 = strokePathLength(s1);
       const chord0 = Math.hypot(
-        cleanStrokes[0][cleanStrokes[0].length - 1].x - cleanStrokes[0][0].x,
-        cleanStrokes[0][cleanStrokes[0].length - 1].yUp - cleanStrokes[0][0].yUp
+        s0[s0.length - 1].x - s0[0].x,
+        s0[s0.length - 1].yUp - s0[0].yUp
       );
       const chord1 = Math.hypot(
-        cleanStrokes[1][cleanStrokes[1].length - 1].x - cleanStrokes[1][0].x,
-        cleanStrokes[1][cleanStrokes[1].length - 1].yUp - cleanStrokes[1][0].yUp
+        s1[s1.length - 1].x - s1[0].x,
+        s1[s1.length - 1].yUp - s1[0].yUp
       );
       const straight0 = len0 > 1e-4 ? chord0 / len0 : 0;
       const straight1 = len1 > 1e-4 ? chord1 / len1 : 0;
-      const vert0 = b0.height > 1e-4 && b0.width / b0.height < 0.42 && straight0 >= 0.78;
-      const vert1 = b1.height > 1e-4 && b1.width / b1.height < 0.42 && straight1 >= 0.78;
+      const vert0 = b0.height > 1e-4 && b0.width / b0.height < 0.38 && straight0 >= 0.78;
+      const vert1 = b1.height > 1e-4 && b1.width / b1.height < 0.38 && straight1 >= 0.78;
       const centerSepX = Math.abs((b0.minX + b0.maxX) * 0.5 - (b1.minX + b1.maxX) * 0.5);
+      const top0 = s0[0].yUp >= s0[s0.length - 1].yUp ? s0[0] : s0[s0.length - 1];
+      const bot0 = s0[0].yUp < s0[s0.length - 1].yUp ? s0[0] : s0[s0.length - 1];
+      const top1 = s1[0].yUp >= s1[s1.length - 1].yUp ? s1[0] : s1[s1.length - 1];
+      const bot1 = s1[0].yUp < s1[s1.length - 1].yUp ? s1[0] : s1[s1.length - 1];
+      const topGap = Math.hypot(top0.x - top1.x, top0.yUp - top1.yUp);
+      const botGap = Math.hypot(bot0.x - bot1.x, bot0.yUp - bot1.yUp);
+      const parallelEndsSeparated =
+        topGap >= Math.max(12, bbox.width * 0.28) && botGap >= Math.max(12, bbox.width * 0.28);
 
-      if (vert0 && vert1 && centerSepX > 20 && !intersects) {
-        scores.shield = 0.96;
-      } else if (intersects) {
-        scores.poison = 0.96;
+      if (intersects) {
+        scores.poison = 0.97;
+      } else if (
+        vert0 &&
+        vert1 &&
+        parallelEndsSeparated &&
+        centerSepX > Math.max(12, bbox.width * 0.22)
+      ) {
+        scores.shield = 0.97;
       } else {
-        // Check 2-stroke Light `/_\` (caret `/\` + horizontal base `_`)
-        const horiz1 = b1.width > 1e-4 && b1.height / b1.width < 0.35;
+        // Check 2-stroke Light (`/ \` caret legs meeting near top OR `/\` + horizontal base `_`)
+        const horiz1 = b1.width > 1e-4 && b1.height / b1.width < 0.40;
         if (horiz1 && b0.height > 20) {
-          scores.light = 0.91;
+          scores.light = 0.93;
+        } else if (bbox.width > 20 && topGap < 0.36 * bbox.diag && botGap >= 0.45 * bbox.width) {
+          scores.light = 0.95;
+        } else if (bbox.width > 20 && botGap < 0.36 * bbox.diag && topGap >= 0.45 * bbox.width) {
+          scores.dark = 0.95;
         }
       }
     } else if (nStrokes === 3) {
       // 3-stroke Heal `| _ |`
-      scores.heal = 0.88;
+      scores.heal = 0.94;
     }
 
-    // 2. Single-stroke high-precision geometric feature analysis
+    // 2. Single-stroke noise-hardened (`±22°` human jitter) geometric feature analysis
+    let isUnfinishedSingleSlash = false;
     if (nStrokes === 1) {
-      const pts = resampleStrokes(cleanStrokes, 32);
+      const rawPts = resampleStrokes(cleanStrokes, 32);
+      const pts = smoothPolyline(rawPts, 3);
+      const sb = computeBoundingBox([pts]);
       const pStart = pts[0];
       const pEnd = pts[pts.length - 1];
-      const totalLen = strokePathLength(cleanStrokes);
+      const smoothedLen = strokePathLength(pts);
       const chordLen = Math.hypot(pEnd.x - pStart.x, pEnd.yUp - pStart.yUp);
-      const straightness = totalLen > 1e-4 ? chordLen / totalLen : 0;
-      const startEndRatio = bbox.diag > 1e-4 ? chordLen / bbox.diag : 1;
-      const aspect = bbox.height > 1e-4 ? bbox.width / bbox.height : 10;
+      const straightness = smoothedLen > 1e-4 ? chordLen / smoothedLen : 0;
+      const startEndRatio = sb.diag > 1e-4 ? chordLen / sb.diag : 1;
+      const aspect = sb.height > 1e-4 ? sb.width / sb.height : 10;
 
-      // Total turning angle & sharp interior corners
+      // Total turning angle on smoothed polyline & stride-2 chord corner extraction
       let signedTurnSum = 0;
-      let absTurnSum = 0;
+      for (let i = 1; i < pts.length - 1; i += 1) {
+        const a1 = Math.atan2(pts[i].yUp - pts[i - 1].yUp, pts[i].x - pts[i - 1].x);
+        const a2 = Math.atan2(pts[i + 1].yUp - pts[i].yUp, pts[i + 1].x - pts[i].x);
+        let da = a2 - a1;
+        while (da > Math.PI) da -= Math.PI * 2;
+        while (da < -Math.PI) da += Math.PI * 2;
+        signedTurnSum += da;
+      }
+
       const corners = [];
-      const coarse = resampleStrokes(cleanStrokes, 17);
-      for (let i = 1; i < coarse.length - 1; i += 1) {
-        const v1x = coarse[i].x - coarse[i - 1].x;
-        const v1y = coarse[i].yUp - coarse[i - 1].yUp;
-        const v2x = coarse[i + 1].x - coarse[i].x;
-        const v2y = coarse[i + 1].yUp - coarse[i].yUp;
+      const coarse = smoothPolyline(resampleStrokes(cleanStrokes, 25), 2);
+      const stride = 2;
+      for (let i = stride; i < coarse.length - stride; i += 1) {
+        const v1x = coarse[i].x - coarse[i - stride].x;
+        const v1y = coarse[i].yUp - coarse[i - stride].yUp;
+        const v2x = coarse[i + stride].x - coarse[i].x;
+        const v2y = coarse[i + stride].yUp - coarse[i].yUp;
         const a1 = Math.atan2(v1y, v1x);
         const a2 = Math.atan2(v2y, v2x);
         let da = a2 - a1;
         while (da > Math.PI) da -= Math.PI * 2;
         while (da < -Math.PI) da += Math.PI * 2;
-        signedTurnSum += da;
-        absTurnSum += Math.abs(da);
         const turnDeg = (Math.abs(da) * 180) / Math.PI;
-        if (turnDeg >= 48) {
-          if (corners.length === 0 || i - corners[corners.length - 1].idx >= 2) {
+        if (turnDeg >= 44) {
+          if (corners.length === 0 || i - corners[corners.length - 1].idx >= 3) {
             corners.push({
               idx: i,
               turnDeg,
               signedDeg: (da * 180) / Math.PI,
-              xNorm: bbox.width > 1e-4 ? (coarse[i].x - bbox.minX) / bbox.width : 0.5,
-              yNorm: bbox.height > 1e-4 ? (coarse[i].yUp - bbox.minY) / bbox.height : 0.5,
+              xNorm: sb.width > 1e-4 ? (coarse[i].x - sb.minX) / sb.width : 0.5,
+              yNorm: sb.height > 1e-4 ? (coarse[i].yUp - sb.minY) / sb.height : 0.5,
             });
           } else if (turnDeg > corners[corners.length - 1].turnDeg) {
             corners[corners.length - 1] = {
               idx: i,
               turnDeg,
               signedDeg: (da * 180) / Math.PI,
-              xNorm: bbox.width > 1e-4 ? (coarse[i].x - bbox.minX) / bbox.width : 0.5,
-              yNorm: bbox.height > 1e-4 ? (coarse[i].yUp - bbox.minY) / bbox.height : 0.5,
+              xNorm: sb.width > 1e-4 ? (coarse[i].x - sb.minX) / sb.width : 0.5,
+              yNorm: sb.height > 1e-4 ? (coarse[i].yUp - sb.minY) / sb.height : 0.5,
             };
           }
         }
       }
 
-      const startYNorm = bbox.height > 1e-4 ? (pStart.yUp - bbox.minY) / bbox.height : 0.5;
-      const endYNorm = bbox.height > 1e-4 ? (pEnd.yUp - bbox.minY) / bbox.height : 0.5;
-      const startXNorm = bbox.width > 1e-4 ? (pStart.x - bbox.minX) / bbox.width : 0.5;
-      const endXNorm = bbox.width > 1e-4 ? (pEnd.x - bbox.minX) / bbox.width : 0.5;
+      const startYNorm = sb.height > 1e-4 ? (pStart.yUp - sb.minY) / sb.height : 0.5;
+      const endYNorm = sb.height > 1e-4 ? (pEnd.yUp - sb.minY) / sb.height : 0.5;
+      const startXNorm = sb.width > 1e-4 ? (pStart.x - sb.minX) / sb.width : 0.5;
+      const endXNorm = sb.width > 1e-4 ? (pEnd.x - sb.minX) / sb.width : 0.5;
 
-      // Measure horizontal span near bottom 20% and top 20% (crucial for Heal `|_|` vs Dark `\/` vs Shield `∩` vs Light `/\`)
+      // Measure horizontal span near bottom 16% and top 16% (eliminates dead-zones for Heal `|_|` vs Dark `\/` & Shield `∩` vs Light `/\`)
       let bottomMinX = 1;
       let bottomMaxX = 0;
       let topMinX = 1;
       let topMaxX = 0;
       let midCount = 0;
       for (const p of pts) {
-        const xn = bbox.width > 1e-4 ? (p.x - bbox.minX) / bbox.width : 0.5;
-        const yn = bbox.height > 1e-4 ? (p.yUp - bbox.minY) / bbox.height : 0.5;
-        if (yn <= 0.22) {
+        const xn = sb.width > 1e-4 ? (p.x - sb.minX) / sb.width : 0.5;
+        const yn = sb.height > 1e-4 ? (p.yUp - sb.minY) / sb.height : 0.5;
+        if (yn <= 0.16) {
           if (xn < bottomMinX) bottomMinX = xn;
           if (xn > bottomMaxX) bottomMaxX = xn;
         }
-        if (yn >= 0.78) {
+        if (yn >= 0.84) {
           if (xn < topMinX) topMinX = xn;
           if (xn > topMaxX) topMaxX = xn;
         }
@@ -473,34 +533,43 @@ export class MagicRuneRecognizer {
       const topSpanRatio = Math.max(0, topMaxX - topMinX);
       const absSignedTurnDeg = (Math.abs(signedTurnSum) * 180) / Math.PI;
 
-      // A) ICE: Straight vertical line `|` OR Official IB1 hooked corner `┐` (`Right -> Down`)
-      if (aspect < 0.32 && straightness >= 0.80) {
+      // Guard: a single straight non-vertical diagonal/horizontal stroke (`\` or `/` or `_`) is Stroke 1 of a multi-stroke rune, NOT Ice!
+      if (!intersects && corners.length === 0 && aspect >= 0.32 && straightness >= 0.82) {
+        isUnfinishedSingleSlash = true;
+      }
+
+      // A) ICE: Straight vertical line `|` OR Official IB1 hooked corner `┐` (`Right -> Down` through top-right vertex!)
+      if (aspect < 0.31 && straightness >= 0.80) {
         scores.ice = 0.97;
       } else if (
         !intersects &&
         corners.length === 1 &&
-        startYNorm >= 0.72 &&
-        endYNorm <= 0.25 &&
-        endXNorm >= startXNorm + 0.35 &&
-        corners[0].yNorm >= 0.65 &&
-        aspect >= 0.15 &&
-        aspect <= 1.25
+        corners[0].turnDeg >= 56 &&
+        corners[0].signedDeg < -45 &&
+        startYNorm >= 0.68 &&
+        endYNorm <= 0.28 &&
+        endXNorm >= startXNorm + 0.24 &&
+        corners[0].xNorm >= 0.62 &&
+        corners[0].yNorm >= 0.64 &&
+        aspect >= 0.14 &&
+        aspect <= 1.35
       ) {
-        // `┐` hooked top-left -> top-right -> bottom-right!
-        scores.ice = 0.95;
+        // `┐` hooked top-left -> top-right (`xNorm >= 0.62, yNorm >= 0.64`) -> bottom-right!
+        scores.ice = 0.96;
       }
 
       // B) POISON (1-stroke hourglass / figure-8 with interior self-crossing)
       if (intersects && midCount >= 2) {
-        scores.poison = Math.max(scores.poison, 0.93);
+        scores.poison = Math.max(scores.poison, 0.94);
       }
 
-      // C) FIRE (`O` closed loop) vs Closed-Square HEAL (`[]`)
-      if (startEndRatio < 0.36 && absSignedTurnDeg >= 235 && aspect >= 0.42 && aspect <= 2.3) {
-        const sharpRightAngles = corners.filter((c) => c.turnDeg >= 68).length;
-        if (sharpRightAngles >= 3 && bottomSpanRatio >= 0.68 && topSpanRatio >= 0.68) {
-          // Closed 4-corner box `[]` -> Heal, while also giving Fire moderate score if Ring only has Fire
-          scores.heal = Math.max(scores.heal, 0.89);
+      // C) FIRE (`O` closed loop) vs Closed-Square HEAL (`[]`) vs Closed-Triangle LIGHT (`/_\`)
+      if (startEndRatio < 0.44 && absSignedTurnDeg >= 205 && aspect >= 0.38 && aspect <= 2.50) {
+        const sharpCorners = corners.filter((c) => c.turnDeg >= 62).length;
+        if (sharpCorners >= 2 && topSpanRatio < 0.36 && bottomSpanRatio >= 0.55) {
+          scores.light = Math.max(scores.light, 0.95);
+        } else if (sharpCorners >= 3 && bottomSpanRatio >= 0.62 && topSpanRatio >= 0.62) {
+          scores.heal = Math.max(scores.heal, 0.90);
           scores.fire = Math.max(scores.fire, 0.82);
         } else if (!intersects) {
           scores.fire = Math.max(scores.fire, 0.96);
@@ -508,44 +577,45 @@ export class MagicRuneRecognizer {
       }
 
       // D) HEAL (`|_|` open-top U-cup / bracket) vs DARK (`\/` sharp V-valley)
-      //    Thorne (#22) Disambiguation:
-      //    - Heal `|_|` starts high, goes down left wall, traverses wide bottom (`bottomSpanRatio >= 0.45`), goes up right wall!
-      //    - Dark `\/` converges to a narrow single bottom apex (`bottomSpanRatio < 0.35`, 1 corner at bottom)!
+      //    Thorne (#22) Disambiguation with zero dead-zone:
       if (
         !intersects &&
-        startYNorm >= 0.62 &&
-        endYNorm >= 0.62 &&
-        Math.abs(endXNorm - startXNorm) >= 0.45 &&
-        aspect >= 0.40 &&
-        aspect <= 2.40
+        startYNorm >= 0.56 &&
+        endYNorm >= 0.56 &&
+        Math.abs(endXNorm - startXNorm) >= 0.36 &&
+        aspect >= 0.34 &&
+        aspect <= 2.60
       ) {
-        const bottomCorners = corners.filter((c) => c.yNorm <= 0.38);
-        if (bottomSpanRatio >= 0.44 || bottomCorners.length >= 2) {
-          scores.heal = Math.max(scores.heal, 0.95);
-        } else if (corners.length === 1 && corners[0].yNorm <= 0.25 && bottomSpanRatio < 0.36) {
-          scores.dark = Math.max(scores.dark, 0.95);
+        const bottomCorners = corners.filter((c) => c.yNorm <= 0.42);
+        if (bottomSpanRatio >= 0.38 || bottomCorners.length >= 2) {
+          scores.heal = Math.max(scores.heal, 0.96);
+        } else {
+          scores.dark = Math.max(scores.dark, 0.96);
         }
       }
 
       // E) SHIELD (`∩` 1-stroke top-closed arch) vs LIGHT (`/\` sharp upward caret)
       if (
         !intersects &&
-        startYNorm <= 0.38 &&
-        endYNorm <= 0.38 &&
-        Math.abs(endXNorm - startXNorm) >= 0.45 &&
-        aspect >= 0.38 &&
-        aspect <= 2.40
+        startYNorm <= 0.44 &&
+        endYNorm <= 0.44 &&
+        Math.abs(endXNorm - startXNorm) >= 0.36 &&
+        aspect >= 0.34 &&
+        aspect <= 2.60
       ) {
-        const topCorners = corners.filter((c) => c.yNorm >= 0.62);
-        if (topSpanRatio >= 0.46 || topCorners.length >= 2) {
-          scores.shield = Math.max(scores.shield, 0.94);
-        } else if (corners.length === 1 && corners[0].yNorm >= 0.75 && topSpanRatio < 0.36) {
-          scores.light = Math.max(scores.light, 0.95);
+        const topCorners = corners.filter((c) => c.yNorm >= 0.58);
+        if (topSpanRatio >= 0.40 || topCorners.length >= 2) {
+          scores.shield = Math.max(scores.shield, 0.95);
+        } else {
+          scores.light = Math.max(scores.light, 0.96);
         }
       }
 
       // F) SHOCK (`/_/` Z / N / Lightning bolt: >= 2 opposing interior turns!)
-      if (!intersects && corners.length >= 2 && startEndRatio >= 0.38) {
+      const looksLikeUorArch =
+        (startYNorm >= 0.56 && endYNorm >= 0.56 && bottomSpanRatio >= 0.38) ||
+        (startYNorm <= 0.44 && endYNorm <= 0.44 && topSpanRatio >= 0.40);
+      if (!intersects && !looksLikeUorArch && corners.length >= 2 && startEndRatio >= 0.34) {
         let signAlternations = 0;
         for (let i = 1; i < corners.length; i += 1) {
           if (corners[i].signedDeg * corners[i - 1].signedDeg < 0) {
@@ -554,23 +624,26 @@ export class MagicRuneRecognizer {
         }
         // Ensure U-cup (`|_|`, where both turns bend the SAME sign!) is NEVER misclassified as Shock!
         if (signAlternations >= 1) {
-          scores.shock = Math.max(scores.shock, 0.95);
+          scores.shock = Math.max(scores.shock, 0.96);
         }
       }
     }
 
-    // 3. Blend with `$P` 32-point normalized cloud matching for forgiving hand-drawn curves
+    // 3. Blend with `$P` 32-point smoothed normalized cloud matching for forgiving hand-drawn curves
+    const smoothedCandidateStrokes = cleanStrokes.map((s) =>
+      smoothPolyline(resampleStrokes([s], 18), 2)
+    );
     const candidateCloud = normalizePointCloud(
-      resampleStrokes(cleanStrokes, RUNE_CONSTANTS.RESAMPLE_POINTS)
+      resampleStrokes(smoothedCandidateStrokes, RUNE_CONSTANTS.RESAMPLE_POINTS)
     );
     for (const tpl of TEMPLATES) {
-      // Do not cross-contaminate single-stroke vs 2-stroke parallel Shield if stroke counts conflict sharply
+      if (nStrokes === 1 && tpl.strokeCount > 1) continue;
+      if (nStrokes >= 2 && tpl.strokeCount === 1 && tpl.spell === 'ice') continue;
       const d = greedyCloudDistance(candidateCloud, tpl.cloud);
-      // Map cloud distance (0.00 -> 1.0, 0.22 -> 0.80, 0.44 -> 0.60)
       const cloudScore = Math.max(0, 1.0 - d * 0.90);
-      // Only let `$P` boost up to 0.86 if not contradicting `Thorne` Heal/Dark/Shock rules
-      if (cloudScore > scores[tpl.spell]) {
-        scores[tpl.spell] = Math.min(0.87, cloudScore);
+      const cap = isUnfinishedSingleSlash ? 0.55 : 0.87;
+      if (Math.min(cap, cloudScore) > scores[tpl.spell]) {
+        scores[tpl.spell] = Math.min(cap, cloudScore);
       }
     }
 
@@ -758,24 +831,43 @@ export class MagicCastController {
       return null;
     }
 
-    // Check if we can evaluate immediately OR should wait 0.32s for a possible 2nd stroke
-    // (e.g. first vertical line `|` when Ring has BOTH `ice` and `shield`, or first `\` of `poison` `X`!)
+    // Check if we can evaluate immediately OR should wait `MULTI_STROKE_GRACE_REAL_SEC` (`0.60s`) for a
+    // multi-stroke follow-up (supporting realistic `0.44s` human finger-lift pauses on `Shield | |`, `Poison X`,
+    // 2-stroke `Light`, or 3-stroke `Heal | _ |`!).
     const allowed = this.getAllowedSpellIds();
     const ringHasMultiStroke =
-      allowed.includes('shield') || allowed.includes('poison') || allowed.includes('light');
+      allowed.includes('shield') ||
+      allowed.includes('poison') ||
+      allowed.includes('light') ||
+      allowed.includes('heal');
 
     const evalNow = this.recognizer.recognize(this.strokes, allowed);
 
     if (this.strokes.length === 1 && ringHasMultiStroke) {
-      // Wait 0.32s if:
-      //  a) No valid 1-stroke spell matched yet (e.g. first `\` of `X`, or first `|` when ring only has `shield`), OR
-      //  b) First stroke matched `ice` (`|`) while the Ring ALSO has `shield` (`| |`)!
-      const ambiguousIceVsShield =
-        evalNow.matched && evalNow.spellId === 'ice' && allowed.includes('shield');
-      if (!evalNow.matched || ambiguousIceVsShield) {
+      const s0Smoothed = smoothPolyline(resampleStrokes([this.strokes[0]], 15), 2);
+      const b0 = computeBoundingBox([s0Smoothed]);
+      const p0Start = s0Smoothed[0];
+      const p0End = s0Smoothed[s0Smoothed.length - 1];
+      const s0Len = strokePathLength(s0Smoothed);
+      const s0Chord = p0Start && p0End ? Math.hypot(p0End.x - p0Start.x, p0End.yUp - p0Start.yUp) : 0;
+      const s0Straight = s0Len > 1e-4 ? s0Chord / s0Len : 0;
+      const isStraightSingleVert = b0.height > 1e-4 && b0.width / b0.height < 0.32;
+      const isSingleDiagonalSlash =
+        b0.height > 1e-4 && b0.width / b0.height >= 0.32 && s0Straight >= 0.78;
+      const ambiguousIceVsMulti =
+        evalNow.matched &&
+        evalNow.spellId === 'ice' &&
+        isStraightSingleVert &&
+        (allowed.includes('shield') || allowed.includes('heal'));
+      const ambiguousDiagForMulti =
+        isSingleDiagonalSlash && (allowed.includes('poison') || allowed.includes('light'));
+      if (!evalNow.matched || ambiguousIceVsMulti || ambiguousDiagForMulti) {
         this.multiStrokeGraceTimerSec = RUNE_CONSTANTS.MULTI_STROKE_GRACE_REAL_SEC;
         return null;
       }
+    } else if (this.strokes.length === 2 && allowed.includes('heal') && !evalNow.matched) {
+      this.multiStrokeGraceTimerSec = RUNE_CONSTANTS.MULTI_STROKE_GRACE_REAL_SEC;
+      return null;
     }
 
     return this._finalizeEvaluation(evalNow);
@@ -788,7 +880,7 @@ export class MagicCastController {
     if (!this.canvasOpen || !this.hasCastableSpells()) return null;
     const entry = this.equippedRing.spells[slotIndex];
     if (!entry) return null;
-    const spellId = String(entry.id || entry.spell).toLowerCase();
+    const spellId = String(entry.spellId || entry.id || entry.spell || '').toLowerCase();
     return this._commitSpellCast(spellId, 1.0);
   }
 
@@ -804,8 +896,15 @@ export class MagicCastController {
     this.cooldownRemainingSec = this.cooldownTotalSec;
 
     const tier = Math.max(1, Math.min(6, this.getRingSpellTier(spellId) || 1));
-    const def = this.spellsDb[spellId] || CANONICAL_SPELLS[spellId];
-    const baseVal = def.tiers[tier] ?? def.tiers[1];
+    const canonicalDef = CANONICAL_SPELLS[spellId];
+    const rawDef = this.spellsDb[spellId] || canonicalDef;
+    const def = canonicalDef ? { ...canonicalDef, ...rawDef } : rawDef;
+    const baseVal =
+      def.tiers?.[tier] ??
+      def.tierBaseValues?.[tier - 1] ??
+      canonicalDef?.tiers?.[tier] ??
+      canonicalDef?.tiers?.[1] ??
+      100;
     const potencyMult = computeSpellPotencyMultiplier(this.totalMagicStat);
 
     return {
@@ -816,7 +915,7 @@ export class MagicCastController {
       confidence,
       baseMagnitude: baseVal,
       potencyMultiplier: potencyMult,
-      scaledMagnitude: Math.floor(baseVal * potencyMult),
+      scaledMagnitude: Math.floor(baseVal * potencyMult + 1e-9),
       cooldownSec: this.cooldownTotalSec,
       spellDef: def,
     };
