@@ -1,0 +1,2070 @@
+/**
+ * V2 AAA Three.js 0.187.0 PBR + Equirectangular IBL + GTAO + UnrealBloom + SMAA + 24-Bone Mixer Renderer
+ * (`public/js/engine/renderer_pbr.js`)
+ *
+ * Architecture:
+ *  - Primary Browser / iOS WKWebView / PWA Pipeline (`Three.js 0.187.0`):
+ *      * `THREE.WebGLRenderer` (`PCFSoftShadowMap` 2048x2048, `ACESFilmicToneMapping`)
+ *      * `EffectComposer`: `RenderPass` -> `GTAOPass` -> `UnrealBloomPass` -> `SMAAPass` -> `OutputPass`
+ *      * `THREE.PMREMGenerator` Equirectangular IBL & Skybox from the 3 seamless 2048x1024 AI zone
+ *        panoramas (`sky_storm_cliffs.webp`, `sky_throne_golden.webp`, `sky_rebirth_cavern.webp`)
+ *        with instant `RoomEnvironment` IBL fallback while async `.webp` panoramas stream in!
+ *      * `GLTFLoader` + `upgradeToPhysicalMaterial`: upgrades all `.glb` materials to
+ *        `THREE.MeshPhysicalMaterial` (`anisotropy` on forged blades, `clearcoat` on Deathless/Helio/
+ *        Zero Mech plate, `sheen` on leather/cloth, plus `aoMap` wired to `_orm.webp` Red channel!)
+ *      * `SkeletonUtils.clone` + `THREE.AnimationMixer` with `.crossFadeTo(..., 0.12)` pose blending
+ *        and live `THREE.Bone` socket syncing (`Head`, `ShieldMount.L`, `WeaponMount.R`, back-stow `Chest`)
+ *      * 3D Orbiting Golden Dizzy Stars + Halo, Wide White-Hot Core Slash Ribbons, Long White Radial
+ *        Parry Lance Streaks, Flickering Zone `THREE.PointLight`s, Foot Contact Shadow blobs, and
+ *        Ending B (`BEACONS`) / Ending C (`EARTH_MOON`) 3D Holograms!
+ *  - Deterministic Lightweight Mock-WebGL2 Fallback:
+ *      * Automatically engages when `canvas.getContext("webgl2")` returns the lightweight unit-test
+ *        mock context in `tests/test_browser_webgl2_e2e.mjs` (where `getShaderPrecisionFormat` is absent).
+ */
+
+import * as THREE from "../../vendor/three/build/three.module.js";
+import { GLTFLoader } from "../../vendor/three/examples/jsm/loaders/GLTFLoader.js";
+import { EffectComposer } from "../../vendor/three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "../../vendor/three/examples/jsm/postprocessing/RenderPass.js";
+import { GTAOPass } from "../../vendor/three/examples/jsm/postprocessing/GTAOPass.js";
+import { UnrealBloomPass } from "../../vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { SMAAPass } from "../../vendor/three/examples/jsm/postprocessing/SMAAPass.js";
+import { OutputPass } from "../../vendor/three/examples/jsm/postprocessing/OutputPass.js";
+import { RoomEnvironment } from "../../vendor/three/examples/jsm/environments/RoomEnvironment.js";
+import * as SkeletonUtils from "../../vendor/three/examples/jsm/utils/SkeletonUtils.js";
+
+import { Mat4, Vec3, clamp } from "./math.js";
+import {
+  BONE_INDEX,
+  BONE_NAME_ALIASES,
+  GLTFInstance,
+  parseGLB,
+  uploadParsedGLB,
+} from "./gltf_loader.js";
+import {
+  GODRAY_FS,
+  GODRAY_VS,
+  HOLOGRAM_FS,
+  HOLOGRAM_VS,
+  MAX_POINT_LIGHTS,
+  PBR_SKINNED_FS,
+  PBR_SKINNED_VS,
+  SHADOW_DEPTH_FS,
+  SHADOW_DEPTH_VS,
+  SKYBOX_FS,
+  SKYBOX_VS,
+  ZONE_PALETTES,
+  paletteForNodeId,
+} from "./pbr_shaders.js";
+import { PostFXPipeline } from "./post_fx.js";
+import { SlashTrailAndParticleSystem, TRAIL_PALETTES } from "./vfx_trails.js";
+import { CAMERA_STATES, CameraChoreographer } from "./camera_rails.js";
+
+export { THREE, GLTFLoader, SkeletonUtils };
+
+export const SHARED_CHARACTER_CLIPS_URL = "assets/models/characters/forge_shared_clips.glb";
+
+const _tmpDesiredPos = new THREE.Vector3();
+const _tmpDesiredQuat = new THREE.Quaternion();
+const _tmpUnitScale = new THREE.Vector3(1, 1, 1);
+const _tmpDesiredMat = new THREE.Matrix4();
+const _tmpTargetWorldMat = new THREE.Matrix4();
+const _tmpToPos = new THREE.Vector3();
+const _tmpToQuat = new THREE.Quaternion();
+const _tmpToScale = new THREE.Vector3(1, 1, 1);
+const _tmpFromPos = new THREE.Vector3();
+const _tmpFromQuat = new THREE.Quaternion();
+const _tmpBlendPos = new THREE.Vector3();
+const _tmpBlendQuat = new THREE.Quaternion();
+const _tmpBlendWorldMat = new THREE.Matrix4();
+const _tmpInvParentMat = new THREE.Matrix4();
+const _tmpLocalMat = new THREE.Matrix4();
+const _sparkLocalX = new THREE.Vector3();
+const _sparkLocalY = new THREE.Vector3();
+const _sparkStreakDir = new THREE.Vector3();
+
+function _smoothFalloff(val, inner, outer) {
+  if (val >= outer) return 0.0;
+  if (val <= inner) return 1.0;
+  const t = (outer - val) / Math.max(1e-6, outer - inner);
+  return t * t * (3.0 - 2.0 * t);
+}
+
+/**
+ * Builds a procedural `64x64` soft circular Gaussian `THREE.DataTexture` (`0` alpha at all 4 borders)
+ * for round hit sparks and blood droplets (eliminating sharp-edged square particles).
+ */
+export function buildRadialGlowTexture(size = 64) {
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const v = ((y + 0.5) / size) * 2.0 - 1.0;
+    const isBorderY = y === 0 || y === size - 1;
+    for (let x = 0; x < size; x++) {
+      const idx = (y * size + x) * 4;
+      if (isBorderY || x === 0 || x === size - 1) {
+        data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
+        continue;
+      }
+      const u = ((x + 0.5) / size) * 2.0 - 1.0;
+      const r = Math.hypot(u, v);
+      const alpha = Math.exp(-r * r * 5.5) * _smoothFalloff(r, 0.85, 1.0);
+      const a8 = Math.round(clamp(alpha, 0.0, 1.0) * 255);
+      data[idx] = 255;
+      data[idx + 1] = 255;
+      data[idx + 2] = 255;
+      data[idx + 3] = a8;
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Builds a procedural `64x64` razor-tapered diamond/lance `THREE.DataTexture` (`0` alpha at all 4 borders)
+ * for 360° directional Parry steel sparks and velocity streaks.
+ */
+export function buildStreakLanceTexture(size = 64) {
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const v = ((y + 0.5) / size) * 2.0 - 1.0;
+    const isBorderY = y === 0 || y === size - 1;
+    for (let x = 0; x < size; x++) {
+      const idx = (y * size + x) * 4;
+      if (isBorderY || x === 0 || x === size - 1) {
+        data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
+        continue;
+      }
+      const u = ((x + 0.5) / size) * 2.0 - 1.0;
+      const au = Math.abs(u);
+      const av = Math.abs(v);
+      const across = Math.exp(-au * 6.0) * _smoothFalloff(au, 0.85, 1.0);
+      const along = Math.pow(Math.max(0.0, 1.0 - av), 1.4) * _smoothFalloff(av, 0.90, 1.0);
+      const alpha = across * along;
+      const a8 = Math.round(clamp(alpha, 0.0, 1.0) * 255);
+      data[idx] = 255;
+      data[idx + 1] = 255;
+      data[idx + 2] = 255;
+      data[idx + 3] = a8;
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Builds a soft blade-feathering `64x64` `THREE.DataTexture` (`u` = hilt->tip, `v` = newest->oldest)
+ * so sword slash ribbons taper cleanly at hilt and tail without hard polygon edges.
+ */
+function buildRibbonFeatherTexture(size = 64) {
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const v01 = (y + 0.5) / size; // 0 = newest head, 1 = oldest tail
+    const tailFade = y === size - 1 ? 0.0 : Math.pow(Math.max(0.0, 1.0 - v01), 1.2) * _smoothFalloff(v01, 0.86, 1.0);
+    for (let x = 0; x < size; x++) {
+      const idx = (y * size + x) * 4;
+      const u01 = (x + 0.5) / size; // 0 = hilt, 1 = blade tip
+      const hiltFade = x === 0 ? 0.0 : _smoothFalloff(1.0 - u01, 0.72, 1.0);
+      const tipSoft = x === size - 1 ? 0.0 : (0.55 + 0.45 * _smoothFalloff(u01, 0.92, 1.0));
+      const a8 = Math.round(clamp(tailFade * hiltFade * tipSoft, 0.0, 1.0) * 255);
+      data[idx] = 255;
+      data[idx + 1] = 255;
+      data[idx + 2] = 255;
+      data[idx + 3] = a8;
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Converts a parsed/retargeted `gltf_loader.js` animation clip (`samplers` + `channels`)
+ * into a native `THREE.AnimationClip` bound by node name (`<boneName>.quaternion` / `.position`).
+ */
+export function parsedClipToThreeAnimationClip(parsedAnim) {
+  if (!parsedAnim || !Array.isArray(parsedAnim.channels)) return null;
+  const tracks = [];
+  for (const ch of parsedAnim.channels) {
+    if (!ch.targetNodeName) continue;
+    const samp = parsedAnim.samplers[ch.samplerIndex];
+    if (!samp || !samp.input || !samp.output) continue;
+    if (ch.path === "rotation") {
+      tracks.push(new THREE.QuaternionKeyframeTrack(`${ch.targetNodeName}.quaternion`, samp.input, samp.output));
+    } else if (ch.path === "translation") {
+      tracks.push(new THREE.VectorKeyframeTrack(`${ch.targetNodeName}.position`, samp.input, samp.output));
+    } else if (ch.path === "scale") {
+      tracks.push(new THREE.VectorKeyframeTrack(`${ch.targetNodeName}.scale`, samp.input, samp.output));
+    }
+  }
+  if (tracks.length === 0) return null;
+  return new THREE.AnimationClip(parsedAnim.name, parsedAnim.duration, tracks);
+}
+
+/**
+ * Resolves a Three.js mount/bone `Object3D` across dot-free (`WeaponMountR`) and dotted
+ * (`WeaponMount.R`, sanitized by `THREE.PropertyBinding.sanitizeNodeName`!) names + `BONE_NAME_ALIASES`.
+ */
+export function resolveThreeMountObject(boneByName, slotOrKey, targetBoneName = null) {
+  if (!boneByName) return null;
+  const tryLookup = (name) => {
+    if (!name) return null;
+    if (boneByName.has(name)) return boneByName.get(name);
+    const sanitized = String(name).replace(/\./g, "");
+    if (sanitized && boneByName.has(sanitized)) return boneByName.get(sanitized);
+    return null;
+  };
+
+  const direct = tryLookup(targetBoneName);
+  if (direct) return direct;
+
+  for (const key of [targetBoneName, targetBoneName?.replace(/\./g, ""), slotOrKey]) {
+    if (!key) continue;
+    const cands = BONE_NAME_ALIASES[key];
+    if (cands) {
+      for (const c of cands) {
+        const hit = tryLookup(c);
+        if (hit) return hit;
+      }
+    }
+  }
+  return tryLookup(slotOrKey);
+}
+
+export const ZONE_SKY_PANORAMAS = {
+  ZONE_A: "assets/textures/sky_storm_cliffs.webp",
+  ZONE_B: "assets/textures/sky_storm_cliffs.webp",
+  ZONE_STORE_STORM: "assets/textures/sky_storm_cliffs.webp",
+  ZONE_C: "assets/textures/sky_throne_golden.webp",
+  ZONE_C_HOLOGRAM: "assets/textures/sky_throne_golden.webp",
+  ZONE_D_DUNGEON: "assets/textures/sky_rebirth_cavern.webp",
+  ZONE_D_REBIRTH: "assets/textures/sky_rebirth_cavern.webp",
+};
+
+/**
+ * Upgrades a `GLTFLoader` material (`MeshStandardMaterial`) to `THREE.MeshPhysicalMaterial`
+ * with anisotropic forged steel highlights, Deathless/Zero-Mech clearcoat, leather/cloth sheen,
+ * and ORM Red-channel cavity `aoMap` binding!
+ */
+export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
+  if (!srcMat) return new THREE.MeshPhysicalMaterial({ color: 0x9aa2ad, metalness: 0.85, roughness: 0.3 });
+  if (srcMat.isMeshPhysicalMaterial && srcMat.userData?.ibUpgraded) return srcMat;
+
+  const nameLower = `${srcMat.name || ""} ${assetHint || ""}`.toLowerCase();
+  const metal = srcMat.metalness ?? 0.5;
+  const rough = srcMat.roughness ?? 0.5;
+
+  const isDeathlessOrScifi =
+    nameLower.includes("gold") ||
+    nameLower.includes("aegis") ||
+    nameLower.includes("infinity") ||
+    nameLower.includes("scifi") ||
+    nameLower.includes("obsidian") ||
+    nameLower.includes("wpn_43") ||
+    nameLower.includes("arm_06") ||
+    nameLower.includes("titan_07") ||
+    nameLower.includes("titan_08") ||
+    nameLower.includes("titan_28");
+
+  const isForgedBladeOrSteel =
+    metal >= 0.6 &&
+    (nameLower.includes("wpn_") ||
+      nameLower.includes("steel") ||
+      nameLower.includes("damascene") ||
+      nameLower.includes("iron") ||
+      nameLower.includes("plate") ||
+      nameLower.includes("siris") ||
+      nameLower.includes("hlm_") ||
+      nameLower.includes("shd_"));
+
+  const isClothOrLeather =
+    metal < 0.28 &&
+    (nameLower.includes("leather") ||
+      nameLower.includes("cloth") ||
+      nameLower.includes("banner") ||
+      nameLower.includes("burlap") ||
+      nameLower.includes("wood") ||
+      nameLower.includes("bark"));
+
+  const isRebirthStage =
+    nameLower.includes("node_18") ||
+    nameLower.includes("rebirth") ||
+    nameLower.includes("stage_18") ||
+    nameLower.includes("vat");
+
+  const hasEmissive = Boolean(
+    srcMat.emissiveMap ||
+      (srcMat.emissive && srcMat.emissive.r + srcMat.emissive.g + srcMat.emissive.b > 0.01)
+  );
+
+  // Bind glTF ORM Red channel as `aoMap` even when the .glb only declared `metallicRoughnessTexture`!
+  const ormMap = srcMat.aoMap || srcMat.metalnessMap || srcMat.roughnessMap || null;
+
+  const phys = new THREE.MeshPhysicalMaterial({
+    name: srcMat.name || "ib_physical",
+    color: srcMat.color ? srcMat.color.clone() : new THREE.Color(1, 1, 1),
+    map: srcMat.map || null,
+    normalMap: srcMat.normalMap || null,
+    normalScale: new THREE.Vector2(1.22, 1.22),
+    roughnessMap: srcMat.roughnessMap || null,
+    metalnessMap: srcMat.metalnessMap || null,
+    aoMap: ormMap,
+    aoMapIntensity: ormMap ? 0.92 : 0.0,
+    emissive: srcMat.emissive ? srcMat.emissive.clone() : new THREE.Color(0, 0, 0),
+    emissiveMap: srcMat.emissiveMap || null,
+    emissiveIntensity: hasEmissive ? (isRebirthStage ? 0.75 : 1.05) : 1.0,
+    metalness: metal,
+    roughness: clamp(rough, 0.07, 1.0),
+    side: srcMat.side ?? THREE.FrontSide,
+    transparent: Boolean(srcMat.transparent),
+    opacity: srcMat.opacity ?? 1.0,
+    alphaTest: srcMat.alphaTest || 0.0,
+    envMapIntensity: isDeathlessOrScifi ? 0.82 : isForgedBladeOrSteel ? 0.75 : 0.60,
+    anisotropy: isForgedBladeOrSteel ? 0.65 : isDeathlessOrScifi ? 0.38 : 0.0,
+    anisotropyRotation: 0.35,
+    clearcoat: isDeathlessOrScifi ? 0.62 : isForgedBladeOrSteel ? 0.18 : 0.0,
+    clearcoatRoughness: isDeathlessOrScifi ? 0.16 : 0.28,
+    sheen: isClothOrLeather ? 0.48 : 0.0,
+    sheenRoughness: isClothOrLeather ? 0.68 : 1.0,
+    sheenColor: isClothOrLeather ? new THREE.Color(0.32, 0.25, 0.19) : new THREE.Color(0, 0, 0),
+  });
+
+  for (const tex of [phys.map, phys.normalMap, phys.roughnessMap, phys.metalnessMap, phys.aoMap, phys.emissiveMap]) {
+    if (tex) {
+      tex.anisotropy = 8;
+    }
+  }
+  phys.userData.ibUpgraded = true;
+  return phys;
+}
+
+/**
+ * Parses a binary `.glb` ArrayBuffer via `Three.js` `GLTFLoader` and upgrades all mesh primitives
+ * to `THREE.MeshPhysicalMaterial` + shadow casters/receivers. Safe in Browser and Node (with polyfill).
+ */
+export async function buildThreeAssetFromGLBBuffer(arrayBuffer, baseUrl = "", assetHint = "") {
+  const rawBuffer = ArrayBuffer.isView(arrayBuffer)
+    ? arrayBuffer.buffer.slice(arrayBuffer.byteOffset, arrayBuffer.byteOffset + arrayBuffer.byteLength)
+    : arrayBuffer;
+  const hadSelf = typeof globalThis.self !== "undefined";
+  if (!hadSelf) globalThis.self = globalThis;
+  try {
+    const loader = new GLTFLoader();
+    const gltf = await loader.parseAsync(rawBuffer, baseUrl);
+    const isArena = assetHint.includes("/arenas/");
+    gltf.scene.traverse((obj) => {
+      if (obj.isMesh) {
+        if (obj.geometry && obj.geometry.attributes.uv && !obj.geometry.attributes.uv1) {
+          obj.geometry.setAttribute("uv1", obj.geometry.attributes.uv);
+        }
+        if (Array.isArray(obj.material)) {
+          obj.material = obj.material.map((m) => upgradeToPhysicalMaterial(m, assetHint));
+        } else {
+          obj.material = upgradeToPhysicalMaterial(obj.material, assetHint);
+        }
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+        obj.frustumCulled = isArena;
+      }
+    });
+    return { scene: gltf.scene, animations: gltf.animations || [] };
+  } finally {
+    if (!hadSelf) delete globalThis.self;
+  }
+}
+
+function buildContactShadowTexture() {
+  const size = 64;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const dy = (y + 0.5) / size * 2 - 1;
+    for (let x = 0; x < size; x++) {
+      const dx = (x + 0.5) / size * 2 - 1;
+      const r = Math.min(1, Math.hypot(dx, dy));
+      const a = Math.pow(1 - r, 2.1) * 0.68;
+      const p = (y * size + x) * 4;
+      data[p] = 4;
+      data[p + 1] = 6;
+      data[p + 2] = 10;
+      data[p + 3] = Math.round(a * 255);
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function buildFivePointStarGeometry(outerR = 0.085, innerR = 0.036, thickness = 0.018) {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = (i / 10) * Math.PI * 2 - Math.PI * 0.5;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  const geom = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
+  geom.center();
+  return geom;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Lightweight Fallback WebGL2 Helpers (for Unit-Test Mock WebGL2 Contexts)   */
+/* -------------------------------------------------------------------------- */
+
+function compileAndLink(gl, vsSrc, fsSrc, label) {
+  const vs = gl.createShader(gl.VERTEX_SHADER);
+  gl.shaderSource(vs, vsSrc);
+  gl.compileShader(vs);
+  if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) {
+    throw new Error(`[${label}] VS error: ${gl.getShaderInfoLog(vs)}`);
+  }
+  const fs = gl.createShader(gl.FRAGMENT_SHADER);
+  gl.shaderSource(fs, fsSrc);
+  gl.compileShader(fs);
+  if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
+    throw new Error(`[${label}] FS error: ${gl.getShaderInfoLog(fs)}`);
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    throw new Error(`[${label}] Link error: ${gl.getProgramInfoLog(prog)}`);
+  }
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  return prog;
+}
+
+function createSolidTexture(gl, rgba, srgb = false) {
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, srgb ? gl.SRGB8_ALPHA8 : gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(rgba));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  return tex;
+}
+
+function buildZoneCubemap(gl, palette) {
+  const size = 64;
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_CUBE_MAP, tex);
+  const sun = Vec3.normalize(Vec3.create(), palette.sunDir);
+  const data = new Uint8Array(size * size * 4);
+  const faceDir = (face, u, v, out) => {
+    switch (face) {
+      case 0: return Vec3.normalize(out, [1, -v, -u]);
+      case 1: return Vec3.normalize(out, [-1, -v, u]);
+      case 2: return Vec3.normalize(out, [u, 1, v]);
+      case 3: return Vec3.normalize(out, [u, -1, -v]);
+      case 4: return Vec3.normalize(out, [u, -v, 1]);
+      default: return Vec3.normalize(out, [-u, -v, -1]);
+    }
+  };
+  const d = Vec3.create();
+  for (let face = 0; face < 6; face++) {
+    let p = 0;
+    for (let y = 0; y < size; y++) {
+      const v = ((y + 0.5) / size) * 2.0 - 1.0;
+      for (let x = 0; x < size; x++) {
+        const u = ((x + 0.5) / size) * 2.0 - 1.0;
+        faceDir(face, u, v, d);
+        const upFactor = clamp(d[1], 0, 1);
+        let r = palette.skyHorizon[0] + (palette.skyZenith[0] - palette.skyHorizon[0]) * Math.pow(upFactor, 0.58);
+        let g = palette.skyHorizon[1] + (palette.skyZenith[1] - palette.skyHorizon[1]) * Math.pow(upFactor, 0.58);
+        let b = palette.skyHorizon[2] + (palette.skyZenith[2] - palette.skyHorizon[2]) * Math.pow(upFactor, 0.58);
+        const sunSpec = Math.pow(Math.max(0, Vec3.dot(d, sun)), 14.0) * 0.62;
+        r += palette.sunColor[0] * 0.28 * sunSpec;
+        g += palette.sunColor[1] * 0.28 * sunSpec;
+        b += palette.sunColor[2] * 0.28 * sunSpec;
+        data[p++] = clamp(Math.round((r / (1 + r * 0.38)) * 255), 0, 255);
+        data[p++] = clamp(Math.round((g / (1 + g * 0.38)) * 255), 0, 255);
+        data[p++] = clamp(Math.round((b / (1 + b * 0.38)) * 255), 0, 255);
+        data[p++] = 255;
+      }
+    }
+    gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + face, 0, gl.RGBA8, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  }
+  gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
+  gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return tex;
+}
+
+function buildSphereVAO(gl, radius = 1.0, latSegs = 20, lonSegs = 30) {
+  const pos = [], nrm = [], uv = [], idx = [];
+  for (let y = 0; y <= latSegs; y++) {
+    const v = y / latSegs;
+    const phi = v * Math.PI;
+    for (let x = 0; x <= lonSegs; x++) {
+      const u = x / lonSegs;
+      const theta = u * Math.PI * 2;
+      const nx = -Math.cos(theta) * Math.sin(phi);
+      const ny = Math.cos(phi);
+      const nz = Math.sin(theta) * Math.sin(phi);
+      pos.push(nx * radius, ny * radius, nz * radius);
+      nrm.push(nx, ny, nz);
+      uv.push(u, v);
+    }
+  }
+  for (let y = 0; y < latSegs; y++) {
+    for (let x = 0; x < lonSegs; x++) {
+      const a = y * (lonSegs + 1) + x;
+      const b = a + lonSegs + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const bind = (loc, arr, sz) => {
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, sz, gl.FLOAT, false, 0, 0);
+  };
+  bind(0, pos, 3);
+  bind(1, nrm, 3);
+  bind(3, uv, 2);
+  const ibo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, count: idx.length };
+}
+
+function buildCubeVAO(gl) {
+  const v = new Float32Array([
+    -1,-1,-1, 1,-1,-1, 1, 1,-1, -1,-1,-1, 1, 1,-1, -1, 1,-1,
+    -1,-1, 1, 1, 1, 1, 1,-1, 1, -1,-1, 1, -1, 1, 1, 1, 1, 1,
+    -1, 1, 1, -1, 1,-1, -1,-1,-1, -1, 1, 1, -1,-1,-1, -1,-1, 1,
+     1, 1, 1, 1,-1,-1, 1, 1,-1, 1,-1,-1, 1, 1, 1, 1,-1, 1,
+    -1,-1,-1, 1,-1,-1, 1,-1, 1, -1,-1,-1, 1,-1, 1, -1,-1, 1,
+    -1, 1,-1, 1, 1, 1, 1, 1,-1, -1, 1,-1, -1, 1, 1, 1, 1, 1,
+  ]);
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  return { vao, count: 36 };
+}
+
+function buildGodRayQuadVAO(gl) {
+  const pos = new Float32Array([-0.8, 0, 0, 0.8, 0, 0, 1.4, 9.0, 0, -0.8, 0, 0, 1.4, 9.0, 0, -1.4, 9.0, 0]);
+  const uv = new Float32Array([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]);
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const bp = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bp);
+  gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  const bu = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bu);
+  gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(3);
+  gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  return { vao, count: 6 };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Master `InfinityBladeRenderer`                                             */
+/* -------------------------------------------------------------------------- */
+
+export class InfinityBladeRenderer {
+  constructor(canvas, options = {}) {
+    this.canvas = canvas;
+    this.maxDpr = options.maxDpr || 2.0;
+    this.camera = new CameraChoreographer(16 / 9);
+
+    const gl = canvas.getContext("webgl2", {
+      alpha: false,
+      antialias: false,
+      depth: true,
+      stencil: false,
+      powerPreference: "high-performance",
+      preserveDrawingBuffer: Boolean(options.preserveDrawingBuffer),
+    });
+    if (!gl) {
+      throw new Error("WebGL2 is required to run Infinity Blade");
+    }
+    this.gl = gl;
+
+    // Detect real browser WebGL2 vs lightweight unit-test mock context
+    this.useThreePipeline = Boolean(
+      options.forceThree ||
+      (typeof gl.getShaderPrecisionFormat === "function" && typeof gl.getActiveUniform === "function")
+    );
+
+    this.instances = new Set();
+    this.assetCache = new Map();
+    this.sharedClipsParsed = null;
+    this._sharedClipsPromise = null;
+    this.activeZone = ZONE_PALETTES.ZONE_A;
+    this.shadowsEnabled = true;
+    this.hologramMode = null;
+    this.hologramOrigin = Vec3.create(0, 1.85, 0);
+    this.dizzyTargetInstance = null;
+
+    this.flashPos = Vec3.create(0, 1.4, 1.2);
+    this.flashColor = Vec3.create(0, 0, 0);
+    this._pointPosFlat = new Float32Array(MAX_POINT_LIGHTS * 3);
+    this._pointColFlat = new Float32Array(MAX_POINT_LIGHTS * 3);
+    this._footPosFlat = new Float32Array([0, -999, 0, 0, -999, 0]);
+    this._scratchModel = Mat4.create();
+    this._scratchHead = Vec3.create();
+    this.elapsedTime = 0;
+
+    if (this.useThreePipeline) {
+      this._initThreePipeline(canvas, gl, options);
+    } else {
+      this._initMockFallbackPipeline(canvas, gl);
+    }
+
+    this._resizeObserver = null;
+    if (typeof globalThis.ResizeObserver === "function" && canvas && typeof canvas === "object") {
+      try {
+        this._resizeObserver = new globalThis.ResizeObserver(() => this.resizeToDisplaySize());
+        this._resizeObserver.observe(canvas);
+      } catch {
+        this._resizeObserver = null;
+      }
+    }
+
+    this.resizeToDisplaySize();
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Three.js 0.187.0 AAA Pipeline Initialization                             */
+  /* ------------------------------------------------------------------------ */
+
+  _initThreePipeline(canvas, gl, options) {
+    this.vfx = new SlashTrailAndParticleSystem(null);
+
+    this.threeRenderer = new THREE.WebGLRenderer({
+      canvas,
+      context: gl,
+      powerPreference: "high-performance",
+      antialias: false,
+      stencil: false,
+      depth: true,
+      preserveDrawingBuffer: Boolean(options.preserveDrawingBuffer),
+    });
+    this.threeRenderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.threeRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.threeRenderer.toneMappingExposure = 0.96;
+    this.threeRenderer.shadowMap.enabled = true;
+    this.threeRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    this.threeScene = new THREE.Scene();
+    this.threeScene.fog = new THREE.FogExp2(0x4c5a68, 0.0085);
+    this.threeCamera = new THREE.PerspectiveCamera(47, 16 / 9, 0.12, 280.0);
+
+    // Instant procedural RoomEnvironment IBL on frame 0 while 2K `.webp` AI panoramas stream in!
+    this.pmremGenerator = new THREE.PMREMGenerator(this.threeRenderer);
+    this.pmremGenerator.compileEquirectangularShader();
+    const roomEnv = new RoomEnvironment();
+    this.fallbackEnvMap = this.pmremGenerator.fromScene(roomEnv, 0.04).texture;
+    roomEnv.dispose();
+    this.threeScene.environment = this.fallbackEnvMap;
+    this.threeScene.environmentIntensity = 0.68;
+    this.threeScene.background = new THREE.Color(0x182638);
+
+    this.skyPanoramaCache = new Map(); // uri -> { bgTex, envTex }
+    this._preloadZonePanoramas();
+
+    // Directional Sun w/ 2048x2048 PCFSoftShadowMap + Hemisphere + UE3 Silhouette Rim Light
+    this.sunLight = new THREE.DirectionalLight(0xfff0d4, 1.75);
+    this.sunLight.castShadow = true;
+    this.sunLight.shadow.mapSize.set(2048, 2048);
+    this.sunLight.shadow.camera.near = 1.0;
+    this.sunLight.shadow.camera.far = 36.0;
+    this.sunLight.shadow.camera.left = -8.0;
+    this.sunLight.shadow.camera.right = 8.0;
+    this.sunLight.shadow.camera.top = 8.0;
+    this.sunLight.shadow.camera.bottom = -8.0;
+    this.sunLight.shadow.bias = -0.00045;
+    this.sunLight.shadow.normalBias = 0.018;
+    this.threeScene.add(this.sunLight);
+    this.threeScene.add(this.sunLight.target);
+
+    this.hemiLight = new THREE.HemisphereLight(0x789cc2, 0x1e2228, 0.85);
+    this.threeScene.add(this.hemiLight);
+
+    this.rimDirLight = new THREE.DirectionalLight(0xaad4ff, 0.65);
+    this.rimDirLight.castShadow = false;
+    this.threeScene.add(this.rimDirLight);
+    this.threeScene.add(this.rimDirLight.target);
+
+    // 4 Zone Point Lights (flickering wall sconces / cloning vats) + 1 Combat Contact Flash Light
+    this.threePointLights = Array.from({ length: MAX_POINT_LIGHTS }, () => {
+      const pl = new THREE.PointLight(0xffaa55, 0.0, 14.0, 1.8);
+      pl.castShadow = false;
+      this.threeScene.add(pl);
+      return pl;
+    });
+    this.flashPointLight = new THREE.PointLight(0xffcc88, 0.0, 7.5, 2.0);
+    this.threeScene.add(this.flashPointLight);
+
+    // Dual Actor Foot Contact Shadow Blobs (prevents floating feet on uneven stone)
+    const contactShadowTex = buildContactShadowTexture();
+    const contactMat = new THREE.MeshBasicMaterial({
+      map: contactShadowTex,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    });
+    const contactGeom = new THREE.PlaneGeometry(1.18, 1.18);
+    contactGeom.rotateX(-Math.PI * 0.5);
+    this.contactShadowBlobs = [0, 1].map(() => {
+      const m = new THREE.Mesh(contactGeom, contactMat);
+      m.visible = false;
+      m.renderOrder = 2;
+      this.threeScene.add(m);
+      return m;
+    });
+
+    // 3D Orbiting Golden Dizzy Stars + Halo Group (`step_361_shot_4`)
+    this.dizzyGroup = new THREE.Group();
+    this.dizzyGroup.visible = false;
+    const haloMat = new THREE.MeshBasicMaterial({
+      color: 0xffd24c,
+      transparent: true,
+      opacity: 0.78,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const haloMesh = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.014, 8, 36), haloMat);
+    haloMesh.rotation.x = Math.PI * 0.5 - 0.24;
+    this.dizzyGroup.add(haloMesh);
+    const starGeom = buildFivePointStarGeometry(0.085, 0.036, 0.016);
+    const starMat = new THREE.MeshBasicMaterial({
+      color: 0xffe875,
+      transparent: true,
+      opacity: 0.96,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    this.dizzyStarMeshes = Array.from({ length: 5 }, () => {
+      const sm = new THREE.Mesh(starGeom, starMat);
+      this.dizzyGroup.add(sm);
+      return sm;
+    });
+    this.threeScene.add(this.dizzyGroup);
+
+    // Dynamic 3D Slash Ribbon + Parry Streak / Spark VFX Group
+    this.vfxGroup = new THREE.Group();
+    this.threeScene.add(this.vfxGroup);
+    this._ribbonMeshes = new Map();
+    this._radialGlowTex = buildRadialGlowTexture(64);
+    this._streakLanceTex = buildStreakLanceTexture(64);
+    this._ribbonFeatherTex = buildRibbonFeatherTexture(64);
+    this._sparkPool = [];
+    const sparkGeom = new THREE.PlaneGeometry(1, 1);
+    for (let i = 0; i < 160; i++) {
+      const sm = new THREE.Mesh(
+        sparkGeom,
+        new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+          map: this._streakLanceTex,
+          transparent: true,
+          opacity: 0,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        })
+      );
+      sm.visible = false;
+      sm.renderOrder = 22;
+      this.vfxGroup.add(sm);
+      this._sparkPool.push(sm);
+    }
+
+    // Ending B (`BEACONS`) & Ending C (`EARTH_MOON`) 3D Hologram Group
+    this._initThreeHologramsAndGodRays();
+
+    // Post-Processing Composer: RenderPass -> GTAOPass -> UnrealBloomPass -> SMAAPass -> OutputPass
+    const initW = Math.max(2, canvas.width || 960);
+    const initH = Math.max(2, canvas.height || 540);
+    this.composer = new EffectComposer(this.threeRenderer);
+    this.renderPass = new RenderPass(this.threeScene, this.threeCamera);
+    this.composer.addPass(this.renderPass);
+
+    this.gtaoPass = null;
+    if (options.enableGTAO !== false) {
+      try {
+        this.gtaoPass = new GTAOPass(this.threeScene, this.threeCamera, initW, initH);
+        this.gtaoPass.output = GTAOPass.OUTPUT.Default;
+        this.gtaoPass.blendIntensity = 0.65;
+        this.gtaoPass.updateGtaoMaterial({ radius: 0.34, distanceExponent: 1.4, thickness: 0.8, scale: 1.0, samples: 12 });
+        this.composer.addPass(this.gtaoPass);
+      } catch {
+        this.gtaoPass = null;
+      }
+    }
+
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(initW, initH), 0.14, 0.28, 1.48);
+    this.composer.addPass(this.bloomPass);
+
+    this.smaaPass = new SMAAPass(initW, initH);
+    this.composer.addPass(this.smaaPass);
+
+    this.outputPass = new OutputPass();
+    this.composer.addPass(this.outputPass);
+
+    // Mirror postFX property interface for compatibility
+    this.postFX = {
+      bloomThreshold: 1.48,
+      bloomIntensity: 0.14,
+      magicSlowMo: 0,
+      resize: () => {},
+      update: () => {},
+    };
+  }
+
+  _preloadZonePanoramas() {
+    if (typeof globalThis.document === "undefined") return;
+    const texLoader = new THREE.TextureLoader();
+    const uniqueUris = new Set(Object.values(ZONE_SKY_PANORAMAS));
+    for (const uri of uniqueUris) {
+      texLoader.load(
+        uri,
+        (tex) => {
+          tex.mapping = THREE.EquirectangularReflectionMapping;
+          tex.colorSpace = THREE.SRGBColorSpace;
+          const envRT = this.pmremGenerator.fromEquirectangular(tex);
+          this.skyPanoramaCache.set(uri, { bgTex: tex, envTex: envRT.texture });
+        },
+        undefined,
+        () => {}
+      );
+    }
+  }
+
+  _initThreeHologramsAndGodRays() {
+    this.holoGroup = new THREE.Group();
+    this.holoGroup.visible = false;
+    const globeMat = new THREE.MeshBasicMaterial({
+      color: 0x38c8ff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.48,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const innerMat = new THREE.MeshBasicMaterial({
+      color: 0x1668a8,
+      transparent: true,
+      opacity: 0.20,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    this.holoEarth = new THREE.Mesh(new THREE.SphereGeometry(1.15, 28, 20), globeMat);
+    this.holoEarth.add(new THREE.Mesh(new THREE.SphereGeometry(1.11, 20, 14), innerMat));
+    this.holoGroup.add(this.holoEarth);
+
+    const beaconMat = new THREE.MeshBasicMaterial({
+      color: 0xff8c2e,
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const beaconGeom = new THREE.SphereGeometry(0.065, 10, 8);
+    this.holoBeacons = Array.from({ length: 8 }, () => {
+      const m = new THREE.Mesh(beaconGeom, beaconMat);
+      this.holoGroup.add(m);
+      return m;
+    });
+
+    const moonMat = new THREE.MeshBasicMaterial({
+      color: 0x8ce5ff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.65,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    this.holoMoon = new THREE.Mesh(new THREE.SphereGeometry(0.30, 16, 12), moonMat);
+    this.holoGroup.add(this.holoMoon);
+    this.holoShards = Array.from({ length: 6 }, () => {
+      const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), moonMat);
+      this.holoGroup.add(s);
+      return s;
+    });
+    this.threeScene.add(this.holoGroup);
+
+    // God-ray polygon cones disabled (panorama IBL + FogExp2 handle atmospheric shafts cleanly without hard quad edges)
+    this.godRayGroup = new THREE.Group();
+    this.godRayGroup.visible = false;
+    this.threeScene.add(this.godRayGroup);
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Lightweight Mock-WebGL2 Fallback Initialization                          */
+  /* ------------------------------------------------------------------------ */
+
+  _initMockFallbackPipeline(canvas, gl) {
+    this.fallbackTextures = {
+      white: createSolidTexture(gl, [255, 255, 255, 255], true),
+      black: createSolidTexture(gl, [0, 0, 0, 255], true),
+      orm: createSolidTexture(gl, [255, 110, 230, 255], false),
+      normal: createSolidTexture(gl, [128, 128, 255, 255], false),
+    };
+    this.progShadow = compileAndLink(gl, SHADOW_DEPTH_VS, SHADOW_DEPTH_FS, "Shadow");
+    this.progPBR = compileAndLink(gl, PBR_SKINNED_VS, PBR_SKINNED_FS, "PBR");
+    this.progSkybox = compileAndLink(gl, SKYBOX_VS, SKYBOX_FS, "Skybox");
+    this.progHolo = compileAndLink(gl, HOLOGRAM_VS, HOLOGRAM_FS, "Hologram");
+    this.progGodRay = compileAndLink(gl, GODRAY_VS, GODRAY_FS, "GodRay");
+    this._cacheUniformLocations();
+    this._initShadowMap(2048);
+
+    this.cubemaps = new Map();
+    for (const [key, pal] of Object.entries(ZONE_PALETTES)) {
+      this.cubemaps.set(key, buildZoneCubemap(gl, pal));
+    }
+    this.skyCube = buildCubeVAO(gl);
+    this.holoSphere = buildSphereVAO(gl, 1.0, 20, 30);
+    this.godRayQuad = buildGodRayQuadVAO(gl);
+    this.postFX = new PostFXPipeline(gl, canvas.width || 960, canvas.height || 540);
+    this.vfx = new SlashTrailAndParticleSystem(gl);
+
+    this.lightViewMatrix = Mat4.create();
+    this.lightProjMatrix = Mat4.create();
+    this.lightViewProjMatrix = Mat4.create();
+  }
+
+  dispose() {
+    if (this._resizeObserver) {
+      this._resizeObserver.disconnect();
+      this._resizeObserver = null;
+    }
+    if (this.useThreePipeline) {
+      this._radialGlowTex?.dispose();
+      this._streakLanceTex?.dispose();
+      this._ribbonFeatherTex?.dispose();
+      this.pmremGenerator?.dispose();
+      this.composer?.dispose();
+      this.threeRenderer?.dispose();
+    }
+  }
+
+  _cacheUniformLocations() {
+    const gl = this.gl;
+    const locs = (prog, names) => {
+      const out = {};
+      for (const n of names) out[n] = gl.getUniformLocation(prog, n);
+      return out;
+    };
+    this.uShadow = locs(this.progShadow, ["u_lightViewProj", "u_model", "u_isSkinned", "u_jointMatrices[0]"]);
+    this.uPBR = locs(this.progPBR, [
+      "u_viewProj", "u_lightViewProj", "u_model", "u_isSkinned", "u_jointMatrices[0]",
+      "u_albedoMap", "u_normalMap", "u_ormMap", "u_emissiveMap", "u_envCubemap", "u_shadowMap",
+      "u_baseColorFactor", "u_metalRoughFactor", "u_emissiveFactor", "u_uvScale",
+      "u_camPos", "u_sunDir", "u_sunColor", "u_shadowSkyColor", "u_rimColor",
+      "u_rimStrength", "u_rimExponent", "u_fogColor", "u_fogDensity", "u_shadowsEnabled",
+      "u_flashPos", "u_flashColor", "u_statusTint",
+      "u_pointLightPos[0]", "u_pointLightColor[0]", "u_actorFootPos[0]",
+    ]);
+  }
+
+  _initShadowMap(size) {
+    const gl = this.gl;
+    this.shadowSize = size;
+    this.shadowTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, this.shadowTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, size, size, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    this.shadowFbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.shadowTex, 0);
+    gl.drawBuffers([gl.NONE]);
+    gl.readBuffer(gl.NONE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Public `docs/CONTRACTS.md` API                                           */
+  /* ------------------------------------------------------------------------ */
+
+  resizeToDisplaySize() {
+    const dpr = Math.min(globalThis.window?.devicePixelRatio || 1, this.maxDpr);
+    const rect = typeof this.canvas.getBoundingClientRect === "function" ? this.canvas.getBoundingClientRect() : null;
+    const cssW = (rect && rect.width > 0 ? rect.width : 0) || this.canvas.clientWidth || this.canvas.width || 960;
+    const cssH = (rect && rect.height > 0 ? rect.height : 0) || this.canvas.clientHeight || this.canvas.height || 540;
+    const w = Math.max(2, Math.round(cssW * dpr));
+    const h = Math.max(2, Math.round(cssH * dpr));
+
+    this.camera.setViewportAspect(cssW, cssH);
+
+    if (this.useThreePipeline) {
+      this.threeRenderer.setPixelRatio(1);
+      this.threeRenderer.setSize(w, h, false);
+      this.threeCamera.aspect = this.camera.aspect;
+      this.threeCamera.updateProjectionMatrix();
+      this.composer.setSize(w, h);
+      if (this.gtaoPass) this.gtaoPass.setSize(w, h);
+      if (this.bloomPass) this.bloomPass.resolution.set(w, h);
+      if (this.smaaPass) this.smaaPass.setSize(w, h);
+    } else {
+      if (this.canvas.width !== w || this.canvas.height !== h) {
+        this.canvas.width = w;
+        this.canvas.height = h;
+      }
+      this.postFX.resize(w, h);
+    }
+  }
+
+  setZoneByNode(nodeId) {
+    this.activeZone = paletteForNodeId(nodeId);
+    this.postFX.bloomThreshold = this.activeZone.bloomThreshold;
+    this.postFX.bloomIntensity = this.activeZone.bloomIntensity;
+  }
+
+  setZonePalette(paletteKey) {
+    if (ZONE_PALETTES[paletteKey]) {
+      this.activeZone = ZONE_PALETTES[paletteKey];
+      this.postFX.bloomThreshold = this.activeZone.bloomThreshold;
+      this.postFX.bloomIntensity = this.activeZone.bloomIntensity;
+    }
+  }
+
+  setDizzyStarsTarget(instOrNull) {
+    this.dizzyTargetInstance = instOrNull || null;
+  }
+
+  async ensureSharedClipsLoaded(url = SHARED_CHARACTER_CLIPS_URL) {
+    if (this.sharedClipsParsed) return this.sharedClipsParsed;
+    if (this._sharedClipsPromise) return this._sharedClipsPromise;
+    this._sharedClipsPromise = (async () => {
+      try {
+        const resp = await fetch(url);
+        if (!resp || !resp.ok) return null;
+        const ab = await resp.arrayBuffer();
+        this.sharedClipsParsed = parseGLB(ab, "");
+        for (const inst of this.instances) {
+          if (inst.parsed.skins.length > 0) {
+            inst.bindSharedAnimations(this.sharedClipsParsed);
+          }
+        }
+        return this.sharedClipsParsed;
+      } catch {
+        return null;
+      }
+    })();
+    return this._sharedClipsPromise;
+  }
+
+  async loadGLBAsset(url) {
+    if (this.assetCache.has(url)) return this.assetCache.get(url);
+
+    const resp = await fetch(url);
+    if (!resp.ok) {
+      throw new Error(`Failed to fetch GLB ${url}: HTTP ${resp.status}`);
+    }
+    const slashIdx = url.lastIndexOf("/");
+    const baseUrl = slashIdx >= 0 ? url.slice(0, slashIdx + 1) : "";
+    const arrayBuf = await resp.arrayBuffer();
+    const parsed = parseGLB(arrayBuf, baseUrl);
+
+    if (parsed.skins.length > 0 && url !== SHARED_CHARACTER_CLIPS_URL) {
+      await this.ensureSharedClipsLoaded();
+    }
+
+    if (this.useThreePipeline) {
+      const threeTemplate = await buildThreeAssetFromGLBBuffer(arrayBuf, baseUrl, url);
+      const asset = { parsed, gpuMeshes: null, threeTemplate, url };
+      this.assetCache.set(url, asset);
+      return asset;
+    }
+
+    const uploaded = await uploadParsedGLB(this.gl, parsed, this.fallbackTextures);
+    this.assetCache.set(url, uploaded);
+    return uploaded;
+  }
+
+  async loadGLBFromArrayBuffer(key, arrayBuffer) {
+    const parsed = parseGLB(arrayBuffer);
+    if (this.useThreePipeline) {
+      const threeTemplate = await buildThreeAssetFromGLBBuffer(arrayBuffer, "", key || "");
+      const asset = { parsed, gpuMeshes: null, threeTemplate, url: key || "" };
+      if (key) this.assetCache.set(key, asset);
+      return asset;
+    }
+    const uploaded = await uploadParsedGLB(this.gl, parsed, this.fallbackTextures);
+    if (key) this.assetCache.set(key, uploaded);
+    return uploaded;
+  }
+
+  _ensureThreeObjectForInstance(inst) {
+    if (!this.useThreePipeline || !inst || inst._threeRoot) return inst?._threeRoot || null;
+
+    const tpl = inst._assetRef?.threeTemplate;
+    let rootObj;
+    let mixer = null;
+    const actions = new Map();
+
+    if (tpl && tpl.scene) {
+      rootObj = SkeletonUtils.clone(tpl.scene);
+      if (!mixer && (tpl.animations?.length > 0 || inst.parsed.skins.length > 0)) {
+        mixer = new THREE.AnimationMixer(rootObj);
+        for (const clip of tpl.animations || []) {
+          actions.set(clip.name, mixer.clipAction(clip));
+        }
+      }
+    } else {
+      rootObj = new THREE.Group();
+    }
+
+    // Index Three.js bones/nodes by BOTH exact name AND dot-stripped name (`THREE.GLTFLoader` sanitizes `.`!)
+    const boneByName = new Map();
+    rootObj.traverse((o) => {
+      if (o.name) {
+        boneByName.set(o.name, o);
+        const noDots = o.name.replace(/\./g, "");
+        if (noDots && !boneByName.has(noDots)) {
+          boneByName.set(noDots, o);
+        }
+      }
+    });
+
+    inst._threeRoot = rootObj;
+    inst._threeMixer = mixer;
+    inst._threeActions = actions;
+    inst._threeActiveAction = null;
+    inst._threeBoneByName = boneByName;
+    inst._threeWorldSynced = false;
+
+    if (mixer) {
+      mixer.addEventListener("finished", (evt) => {
+        if (!evt?.action || evt.action !== inst._threeActiveAction) return;
+        const finishedName = evt.action.getClip?.()?.name || "";
+        if (finishedName.includes("Death") || finishedName.includes("death")) return;
+        const idleTarget = inst.desiredIdleClip || "Idle_Combat";
+        if (idleTarget && idleTarget !== finishedName) {
+          inst.playAnimation(idleTarget, { loop: true, speed: 1.0, restart: true, crossFade: 0.14 });
+        }
+      });
+    }
+
+    const triggerThreeClip = (clipName, { loop = true, speed = 1.0, restart = true, crossFade = 0.12 } = {}) => {
+      if (!mixer) return;
+      // If clip was lazily retargeted from `forge_shared_clips.glb`, materialize its THREE.AnimationClip once!
+      if (!actions.has(clipName) && inst.activeAnim && inst.activeAnim.name === clipName) {
+        const dynThreeClip = parsedClipToThreeAnimationClip(inst.activeAnim);
+        if (dynThreeClip) {
+          actions.set(clipName, mixer.clipAction(dynThreeClip));
+        }
+      }
+      if (!actions.has(clipName)) return;
+      const nextAct = actions.get(clipName);
+      const prevAct = inst._threeActiveAction;
+
+      // Stop any stale background actions so faded-out LoopOnce clips never accumulate in the mixer
+      for (const a of actions.values()) {
+        if (a !== prevAct && a !== nextAct) {
+          a.stop();
+        }
+      }
+
+      nextAct.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1);
+      nextAct.clampWhenFinished = !loop;
+      nextAct.enabled = true;
+      nextAct.setEffectiveTimeScale(1);
+      nextAct.timeScale = speed;
+
+      if (prevAct === nextAct) {
+        if (restart) {
+          nextAct.setEffectiveWeight(1);
+          nextAct.reset().play();
+        }
+        return;
+      }
+      nextAct.setEffectiveWeight(1);
+      nextAct.reset().play();
+      if (prevAct && crossFade > 0) {
+        prevAct.crossFadeTo(nextAct, crossFade, false);
+      } else if (prevAct) {
+        prevAct.stop();
+      }
+      inst._threeActiveAction = nextAct;
+    };
+
+    inst._onPlayAnimationHook = triggerThreeClip;
+    inst._slotThreeRoots = new Map();
+    inst._onAttachEquipmentHook = (slot, entry) => {
+      const prevSlotRoot = inst._slotThreeRoots.get(slot);
+      if (!entry || !entry.instance) {
+        if (prevSlotRoot) {
+          prevSlotRoot.parent?.remove(prevSlotRoot);
+          inst._slotThreeRoots.delete(slot);
+        }
+        return;
+      }
+      if (prevSlotRoot && prevSlotRoot !== entry.instance._threeRoot) {
+        prevSlotRoot.parent?.remove(prevSlotRoot);
+      }
+      rootObj.position.set(inst.position[0], inst.position[1], inst.position[2]);
+      rootObj.quaternion.set(inst.rotation[0], inst.rotation[1], inst.rotation[2], inst.rotation[3]);
+      rootObj.scale.set(inst.scale[0], inst.scale[1], inst.scale[2]);
+      rootObj.updateMatrixWorld(true);
+      const childRoot = this._syncThreeAttachmentForInstance(inst, rootObj, entry);
+      if (childRoot) {
+        inst._slotThreeRoots.set(slot, childRoot);
+        if (!inst._prevAttachedRoots) inst._prevAttachedRoots = new Set();
+        inst._prevAttachedRoots.add(childRoot);
+      }
+      inst._threeWorldSynced = true;
+    };
+    if (inst.activeAnim) {
+      triggerThreeClip(inst.activeAnim.name, {
+        loop: inst.animLoop,
+        speed: inst.animSpeed,
+        restart: true,
+        crossFade: 0,
+      });
+    }
+    return rootObj;
+  }
+
+  _syncThreeAttachmentForInstance(inst, rootObj, att) {
+    const { slot, boneNodeIndex, instance: childInst, transfer } = att;
+    if (!childInst) return null;
+    if (!childInst._assetRef) {
+      for (const cached of this.assetCache.values()) {
+        if (cached.parsed === childInst.parsed) {
+          childInst._assetRef = cached;
+          break;
+        }
+      }
+    }
+    const childRoot = this._ensureThreeObjectForInstance(childInst);
+    if (!childRoot) return null;
+    childRoot.visible = childInst.visible;
+
+    const targetBoneName = inst.parsed.nodes[boneNodeIndex]?.name || null;
+    const targetBoneObj = resolveThreeMountObject(inst._threeBoneByName, slot, targetBoneName) || rootObj;
+    if (childRoot.parent !== targetBoneObj) {
+      targetBoneObj.add(childRoot);
+    }
+
+    _tmpDesiredPos.set(0, 0, 0);
+    _tmpDesiredQuat.set(0, 0, 0, 1);
+    if (childInst.localTranslations.length > 0 && childInst.parsed.nodes[0]) {
+      const restT = childInst.parsed.nodes[0].translation;
+      const restR = childInst.parsed.nodes[0].rotation;
+      const lt = childInst.localTranslations[0];
+      const lr = childInst.localRotations[0];
+      const isModified =
+        Math.abs(lt[0] - restT[0]) > 1e-4 ||
+        Math.abs(lt[1] - restT[1]) > 1e-4 ||
+        Math.abs(lt[2] - restT[2]) > 1e-4 ||
+        Math.abs(lr[0] - restR[0]) > 1e-4 ||
+        Math.abs(lr[1] - restR[1]) > 1e-4 ||
+        Math.abs(lr[2] - restR[2]) > 1e-4 ||
+        Math.abs(lr[3] - restR[3]) > 1e-4;
+      if (isModified) {
+        _tmpDesiredPos.set(lt[0] - restT[0], lt[1] - restT[1], lt[2] - restT[2]);
+        _tmpDesiredQuat.set(lr[0], lr[1], lr[2], lr[3]);
+      }
+    }
+
+    if (transfer && transfer.duration > 0) {
+      const alpha = clamp(transfer.elapsed / transfer.duration, 0.0, 1.0);
+      _tmpDesiredMat.compose(_tmpDesiredPos, _tmpDesiredQuat, _tmpUnitScale);
+      _tmpTargetWorldMat.multiplyMatrices(targetBoneObj.matrixWorld, _tmpDesiredMat);
+      _tmpTargetWorldMat.decompose(_tmpToPos, _tmpToQuat, _tmpToScale);
+
+      _tmpFromPos.set(transfer.fromWorldPos[0], transfer.fromWorldPos[1], transfer.fromWorldPos[2]);
+      _tmpFromQuat.set(
+        transfer.fromWorldQuat[0],
+        transfer.fromWorldQuat[1],
+        transfer.fromWorldQuat[2],
+        transfer.fromWorldQuat[3]
+      );
+      _tmpBlendPos.lerpVectors(_tmpFromPos, _tmpToPos, alpha);
+      _tmpBlendQuat.slerpQuaternions(_tmpFromQuat, _tmpToQuat, alpha);
+
+      _tmpBlendWorldMat.compose(_tmpBlendPos, _tmpBlendQuat, _tmpToScale);
+      _tmpInvParentMat.copy(targetBoneObj.matrixWorld).invert();
+      _tmpLocalMat.multiplyMatrices(_tmpInvParentMat, _tmpBlendWorldMat);
+      _tmpLocalMat.decompose(childRoot.position, childRoot.quaternion, childRoot.scale);
+    } else {
+      childRoot.position.copy(_tmpDesiredPos);
+      childRoot.quaternion.copy(_tmpDesiredQuat);
+      childRoot.scale.set(1, 1, 1);
+    }
+
+    childRoot.updateMatrixWorld(true);
+    att.worldMatrix.set(childRoot.matrixWorld.elements);
+    Mat4.getTranslation(att.worldPos, att.worldMatrix);
+    Mat4.getRotation(att.worldQuat, att.worldMatrix);
+    att.hasWorldPose = true;
+
+    const deltaMat = inst._computeChildDeltaMatrix(childInst);
+    Mat4.invert(inst._scratchInvDelta, deltaMat);
+    Mat4.multiply(childInst.modelMatrix, att.worldMatrix, inst._scratchInvDelta);
+
+    return childRoot;
+  }
+
+  spawnInstance(uploadedAsset) {
+    const inst = new GLTFInstance(uploadedAsset);
+    inst._assetRef = uploadedAsset;
+    if (this.sharedClipsParsed && inst.parsed.skins.length > 0) {
+      inst.bindSharedAnimations(this.sharedClipsParsed);
+    }
+    this.instances.add(inst);
+    if (this.useThreePipeline) {
+      const rootObj = this._ensureThreeObjectForInstance(inst);
+      if (rootObj) this.threeScene.add(rootObj);
+    }
+    return inst;
+  }
+
+  removeInstance(inst) {
+    this.instances.delete(inst);
+    if (this.dizzyTargetInstance === inst) this.dizzyTargetInstance = null;
+    if (this.useThreePipeline && inst?._threeRoot) {
+      inst._threeRoot.parent?.remove(inst._threeRoot);
+    }
+  }
+
+  clearScene() {
+    if (this.useThreePipeline) {
+      for (const inst of this.instances) {
+        if (inst._threeRoot) inst._threeRoot.parent?.remove(inst._threeRoot);
+      }
+      for (const rm of this._ribbonMeshes.values()) {
+        this.vfxGroup.remove(rm);
+        rm.geometry.dispose();
+        rm.material.dispose();
+      }
+      this._ribbonMeshes.clear();
+    }
+    this.instances.clear();
+    this.vfx.trails.clear();
+    this.vfx.particles.length = 0;
+    this.vfx.setDizzyStars(null, false);
+    this.dizzyTargetInstance = null;
+    this.hologramMode = null;
+  }
+
+  triggerContactFlash(worldPos, r = 4.5, g = 3.2, b = 1.4) {
+    Vec3.copy(this.flashPos, worldPos);
+    Vec3.set(this.flashColor, r, g, b);
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Shared Per-Frame Lighting, Contact Shadow & Dizzy Star State             */
+  /* ------------------------------------------------------------------------ */
+
+  _updatePointLightsAndContacts() {
+    const z = this.activeZone;
+    const effectiveZone =
+      (this.camera.state === CAMERA_STATES.STORE_PORTRAIT ||
+        (this.camera.state === CAMERA_STATES.CHARACTER_TURNTABLE && Math.abs(this.camera.playerRoot[2]) < 0.15))
+        ? ZONE_PALETTES.ZONE_STORE_STORM
+        : z;
+
+    this._pointPosFlat.fill(0);
+    this._pointColFlat.fill(0);
+    const pls = effectiveZone.pointLights || [];
+    for (let i = 0; i < Math.min(pls.length, MAX_POINT_LIGHTS); i++) {
+      const pl = pls[i];
+      const flk = pl.flicker
+        ? 0.88 + 0.12 * Math.sin(this.elapsedTime * 11.5 + i * 2.1) * Math.cos(this.elapsedTime * 17.3)
+        : 1.0;
+      this._pointPosFlat[i * 3] = pl.pos[0];
+      this._pointPosFlat[i * 3 + 1] = pl.pos[1];
+      this._pointPosFlat[i * 3 + 2] = pl.pos[2];
+      this._pointColFlat[i * 3] = pl.color[0] * flk;
+      this._pointColFlat[i * 3 + 1] = pl.color[1] * flk;
+      this._pointColFlat[i * 3 + 2] = pl.color[2] * flk;
+    }
+
+    this._footPosFlat[1] = -999;
+    this._footPosFlat[4] = -999;
+    let footSlot = 0;
+    let dizzyInst = this.dizzyTargetInstance;
+
+    for (const inst of this.instances) {
+      if (!inst.visible || inst.parsed.skins.length === 0) continue;
+      if (footSlot < 2) {
+        this._footPosFlat[footSlot * 3] = inst.position[0];
+        this._footPosFlat[footSlot * 3 + 1] = inst.position[1];
+        this._footPosFlat[footSlot * 3 + 2] = inst.position[2];
+        footSlot++;
+      }
+      if (!dizzyInst && inst.activeAnim) {
+        const an = inst.activeAnim.name || "";
+        if (an.includes("Dizzy") || an.includes("Staggered_Open")) {
+          dizzyInst = inst;
+        }
+      }
+    }
+
+    if (dizzyInst && dizzyInst.visible) {
+      dizzyInst.getSocketWorldPosition("head", [0, 0.32, 0], this._scratchHead);
+      this.vfx.setDizzyStars(this._scratchHead, true, 0.34);
+    } else {
+      this.vfx.setDizzyStars(null, false);
+    }
+
+    return effectiveZone;
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Three.js 0.187.0 Per-Frame Scene Sync & Composer Render                  */
+  /* ------------------------------------------------------------------------ */
+
+  _syncThreeSceneAndRender(effectiveZone, scaledDt, hitstopActive) {
+    const isStorePortrait = effectiveZone.id === "ZONE_STORE_STORM";
+
+    // 1. Sync CameraChoreographer -> THREE.PerspectiveCamera
+    this.threeCamera.position.set(this.camera.eye[0], this.camera.eye[1], this.camera.eye[2]);
+    this.threeCamera.up.set(this.camera.up[0], this.camera.up[1], this.camera.up[2]);
+    this.threeCamera.fov = clamp(this.camera.fovSpring.value, 22, 85);
+    this.threeCamera.aspect = this.camera.aspect;
+    this.threeCamera.lookAt(this.camera.target[0], this.camera.target[1], this.camera.target[2]);
+    this.threeCamera.updateProjectionMatrix();
+    this.threeCamera.updateMatrixWorld();
+
+    // 2. Sync Equirectangular AI Panorama Skybox + PMREM Environment IBL
+    const panoUri = ZONE_SKY_PANORAMAS[effectiveZone.id] || ZONE_SKY_PANORAMAS.ZONE_A;
+    const panoEntry = this.skyPanoramaCache.get(panoUri);
+    if (panoEntry) {
+      this.threeScene.background = panoEntry.bgTex;
+      this.threeScene.environment = panoEntry.envTex;
+      this.threeScene.backgroundBlurriness = isStorePortrait ? 0.035 : 0.008;
+      this.threeScene.backgroundIntensity = effectiveZone.id.startsWith("ZONE_D") ? 0.65 : 0.92;
+      this.threeScene.environmentIntensity = isStorePortrait ? 0.85 : 0.68;
+    } else {
+      this.threeScene.background = new THREE.Color(
+        effectiveZone.skyHorizon[0] * 0.65,
+        effectiveZone.skyHorizon[1] * 0.65,
+        effectiveZone.skyHorizon[2] * 0.65
+      );
+      this.threeScene.environment = this.fallbackEnvMap;
+      this.threeScene.environmentIntensity = isStorePortrait ? 0.85 : 0.68;
+    }
+
+    this.threeScene.fog.color.setRGB(effectiveZone.fogColor[0], effectiveZone.fogColor[1], effectiveZone.fogColor[2]);
+    this.threeScene.fog.density = isStorePortrait ? 0.0015 : effectiveZone.fogDensity * 0.85;
+
+    // 3. Sync Sun Shadow Light, Hemisphere Fill, Rim Backlight & Flickering Point Lights
+    const center = Vec3.lerp(Vec3.create(), this.camera.playerRoot, this.camera.titanRoot, 0.5);
+    const sd = Vec3.normalize(Vec3.create(), effectiveZone.sunDir);
+    this.sunLight.position.set(center[0] + sd[0] * 14, center[1] + sd[1] * 14, center[2] + sd[2] * 14);
+    this.sunLight.target.position.set(center[0], center[1] + 0.8, center[2]);
+    this.sunLight.target.updateMatrixWorld();
+    this.sunLight.color.setRGB(
+      clamp(effectiveZone.sunColor[0] / 2.5, 0, 1),
+      clamp(effectiveZone.sunColor[1] / 2.5, 0, 1),
+      clamp(effectiveZone.sunColor[2] / 2.5, 0, 1)
+    );
+    this.sunLight.intensity = 1.75;
+    this.sunLight.castShadow = this.shadowsEnabled;
+
+    this.hemiLight.color.setRGB(
+      effectiveZone.shadowSkyColor[0] * 1.20,
+      effectiveZone.shadowSkyColor[1] * 1.20,
+      effectiveZone.shadowSkyColor[2] * 1.20
+    );
+    this.hemiLight.groundColor.setRGB(0.06, 0.06, 0.08);
+
+    // Rim light positioned opposite camera/sun behind actors for crisp silhouette highlight
+    this.rimDirLight.position.set(center[0] - sd[0] * 9, center[1] + 2.8, center[2] - sd[2] * 9);
+    this.rimDirLight.target.position.set(center[0], center[1] + 1.2, center[2]);
+    this.rimDirLight.target.updateMatrixWorld();
+    this.rimDirLight.color.setRGB(
+      clamp(effectiveZone.rimColor[0], 0, 1.1),
+      clamp(effectiveZone.rimColor[1], 0, 1.1),
+      clamp(effectiveZone.rimColor[2], 0, 1.1)
+    );
+    this.rimDirLight.intensity = isStorePortrait ? 0.85 : 0.65;
+
+    for (let i = 0; i < MAX_POINT_LIGHTS; i++) {
+      const pl = this.threePointLights[i];
+      const r = this._pointColFlat[i * 3];
+      const g = this._pointColFlat[i * 3 + 1];
+      const b = this._pointColFlat[i * 3 + 2];
+      const mag = Math.max(r, g, b);
+      if (mag > 0.01 && !isStorePortrait) {
+        pl.position.set(this._pointPosFlat[i * 3], this._pointPosFlat[i * 3 + 1], this._pointPosFlat[i * 3 + 2]);
+        pl.color.setRGB(r / mag, g / mag, b / mag);
+        pl.intensity = mag * 1.05;
+        pl.visible = true;
+      } else {
+        pl.intensity = 0;
+        pl.visible = false;
+      }
+    }
+
+    const flashMag = Math.max(this.flashColor[0], this.flashColor[1], this.flashColor[2]);
+    if (flashMag > 0.02) {
+      this.flashPointLight.position.set(this.flashPos[0], this.flashPos[1], this.flashPos[2]);
+      this.flashPointLight.color.setRGB(this.flashColor[0] / flashMag, this.flashColor[1] / flashMag, this.flashColor[2] / flashMag);
+      this.flashPointLight.intensity = flashMag * 3.0;
+      this.flashPointLight.visible = true;
+    } else {
+      this.flashPointLight.visible = false;
+    }
+
+    // 4. Sync Character/Arena Instances, AnimationMixers & Bone-Attached Weapons/Shields/Helmets
+    for (const inst of this.instances) {
+      const rootObj = this._ensureThreeObjectForInstance(inst);
+      if (!rootObj) continue;
+
+      const isSkinnedActor = inst.parsed.skins.length > 0;
+      const showInst = inst.visible && (!isStorePortrait || isSkinnedActor);
+      rootObj.visible = showInst;
+      if (!showInst) continue;
+
+      rootObj.position.set(inst.position[0], inst.position[1], inst.position[2]);
+      rootObj.quaternion.set(inst.rotation[0], inst.rotation[1], inst.rotation[2], inst.rotation[3]);
+      rootObj.scale.set(inst.scale[0], inst.scale[1], inst.scale[2]);
+
+      if (inst._threeMixer && !hitstopActive && scaledDt > 0) {
+        inst._threeMixer.update(scaledDt);
+      }
+
+      // Update actor skeleton world matrices BEFORE attachment sync so `targetBoneObj.matrixWorld`
+      // is exact for smooth world-space socket transfers (`ChestMount <-> WeaponMountR/ShieldMountL`)!
+      rootObj.updateMatrixWorld(true);
+
+      // Sync modular equipment (`weapon` -> `WeaponMountR`, `shield` -> `ShieldMountL`, `offhand` -> `OffhandMountL`,
+      // `helmet` -> `HeadMount`, or `ChestMount` back-stow!) directly onto Three.js mount nodes!
+      const activeAttachedRoots = new Set();
+      for (const att of inst.attachments.values()) {
+        const childRoot = this._syncThreeAttachmentForInstance(inst, rootObj, att);
+        if (childRoot) {
+          activeAttachedRoots.add(childRoot);
+          inst._slotThreeRoots?.set(att.slot, childRoot);
+        }
+      }
+
+      // Detach any previously attached equipment that was unequipped/disarmed/replaced
+      if (inst._prevAttachedRoots) {
+        for (const oldRoot of inst._prevAttachedRoots) {
+          if (!activeAttachedRoots.has(oldRoot)) {
+            oldRoot.parent?.remove(oldRoot);
+          }
+        }
+      }
+      inst._prevAttachedRoots = activeAttachedRoots;
+      inst._threeWorldSynced = true;
+    }
+
+    // 5. Foot Contact Shadow Blobs
+    for (let s = 0; s < 2; s++) {
+      const fy = this._footPosFlat[s * 3 + 1];
+      const blob = this.contactShadowBlobs[s];
+      if (fy > -100 && !isStorePortrait) {
+        blob.visible = true;
+        blob.position.set(this._footPosFlat[s * 3], fy + 0.014, this._footPosFlat[s * 3 + 2]);
+      } else {
+        blob.visible = false;
+      }
+    }
+
+    // 6. 3D Orbiting Golden Dizzy Stars + Halo (`step_361_shot_4`)
+    if (this.vfx.dizzyStars.active) {
+      this.dizzyGroup.visible = true;
+      const dc = this.vfx.dizzyStars.center;
+      this.dizzyGroup.position.set(dc[0], dc[1], dc[2]);
+      const rad = this.vfx.dizzyStars.radius;
+      for (let k = 0; k < this.dizzyStarMeshes.length; k++) {
+        const a = (k / 5) * Math.PI * 2 + this.vfx.dizzyStars.phase;
+        const sm = this.dizzyStarMeshes[k];
+        sm.position.set(Math.cos(a) * rad, Math.sin(a) * rad * 0.24, Math.sin(a) * rad);
+        sm.lookAt(this.threeCamera.position);
+      }
+    } else {
+      this.dizzyGroup.visible = false;
+    }
+
+    // 7. Dynamic 120Hz Sword Slash Ribbons + Radial Parry Lance Streaks & Hit Particles
+    this._syncThreeSlashRibbonsAndParticles();
+
+    // 8. Ending B/C 3D Holograms (polygon god-rays kept strictly hidden)
+    this.godRayGroup.visible = false;
+    if (this.hologramMode) {
+      this.holoGroup.visible = true;
+      this.holoGroup.position.set(this.hologramOrigin[0], this.hologramOrigin[1], this.hologramOrigin[2]);
+      this.holoEarth.rotation.y = this.elapsedTime * 0.5;
+      const isBeacons = this.hologramMode === "BEACONS";
+      const isMoon = this.hologramMode === "EARTH_MOON";
+      for (let b = 0; b < this.holoBeacons.length; b++) {
+        const bm = this.holoBeacons[b];
+        bm.visible = isBeacons;
+        if (isBeacons) {
+          const ang = b * 0.785 + this.elapsedTime * 0.5;
+          const lat = ((b % 3) - 1) * 0.52;
+          bm.position.set(Math.cos(lat) * Math.cos(ang) * 1.18, Math.sin(lat) * 1.18, Math.cos(lat) * Math.sin(ang) * 1.18);
+        }
+      }
+      this.holoMoon.visible = isMoon;
+      if (isMoon) {
+        const orb = this.elapsedTime * 0.42;
+        this.holoMoon.position.set(Math.cos(orb) * 2.15, 0.32 * Math.sin(orb), Math.sin(orb) * 2.15);
+      }
+      for (let s = 0; s < this.holoShards.length; s++) {
+        const sh = this.holoShards[s];
+        sh.visible = isMoon;
+        if (isMoon) {
+          const sa = s * 1.04 + this.elapsedTime * 0.9;
+          sh.position.set(
+            this.holoMoon.position.x + Math.cos(sa) * 0.48,
+            this.holoMoon.position.y + ((s % 2) - 0.5) * 0.18,
+            this.holoMoon.position.z + Math.sin(sa) * 0.48
+          );
+        }
+      }
+    } else {
+      this.holoGroup.visible = false;
+    }
+
+    // 9. Sync PostFX Bloom Threshold/Strength & Render Full Composer Pipeline
+    if (this.bloomPass) {
+      const slowMoBoost = this.camera.state === CAMERA_STATES.MAGIC_RUNE_CANVAS ? 0.06 : 0.0;
+      this.bloomPass.threshold = effectiveZone.bloomThreshold;
+      this.bloomPass.strength = effectiveZone.bloomIntensity + slowMoBoost;
+    }
+    this.composer.render(scaledDt);
+  }
+
+  _syncThreeSlashRibbonsAndParticles() {
+    // Update active Sword Slash Ribbons
+    for (const [id, mesh] of this._ribbonMeshes.entries()) {
+      if (!this.vfx.trails.has(id)) {
+        mesh.visible = false;
+      }
+    }
+
+    for (const [id, trail] of this.vfx.trails.entries()) {
+      if (trail.samples.length < 2) {
+        const staleMesh = this._ribbonMeshes.get(id);
+        if (staleMesh) staleMesh.visible = false;
+        continue;
+      }
+      const pts = this.vfx.buildSubdividedRibbonPoints(trail.samples, 18);
+      const pal = TRAIL_PALETTES[trail.paletteKey] || TRAIL_PALETTES.physical;
+
+      let mesh = this._ribbonMeshes.get(id);
+      const vertCount = pts.length * 2;
+      if (!mesh) {
+        const geom = new THREE.BufferGeometry();
+        geom.setAttribute("position", new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3));
+        geom.setAttribute("color", new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3));
+        geom.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(vertCount * 2), 2));
+        const indices = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+          indices.push(a, b, c, b, d, c);
+        }
+        geom.setIndex(indices);
+        const mat = new THREE.MeshBasicMaterial({
+          map: this._ribbonFeatherTex,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.88,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        });
+        mesh = new THREE.Mesh(geom, mat);
+        mesh.frustumCulled = false;
+        mesh.renderOrder = 20;
+        this.vfxGroup.add(mesh);
+        this._ribbonMeshes.set(id, mesh);
+      }
+
+      mesh.visible = true;
+      const posAttr = mesh.geometry.attributes.position;
+      const colAttr = mesh.geometry.attributes.color;
+      const uvAttr = mesh.geometry.attributes.uv;
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const headTaper = Math.min(1.0, (1.0 - p.age) * 10.0);
+        const fade = Math.pow(Math.max(0, 1.0 - p.age), 1.35) * headTaper;
+        posAttr.setXYZ(i * 2, p.base[0], p.base[1], p.base[2]);
+        posAttr.setXYZ(i * 2 + 1, p.tip[0], p.tip[1], p.tip[2]);
+        colAttr.setXYZ(i * 2, pal.edge[0] * fade * 1.35, pal.edge[1] * fade * 1.35, pal.edge[2] * fade * 1.35);
+        colAttr.setXYZ(i * 2 + 1, pal.core[0] * fade * 2.1, pal.core[1] * fade * 2.1, pal.core[2] * fade * 2.1);
+        if (uvAttr) {
+          uvAttr.setXY(i * 2, 0.0, clamp(p.age, 0.0, 1.0));
+          uvAttr.setXY(i * 2 + 1, 1.0, clamp(p.age, 0.0, 1.0));
+        }
+      }
+      posAttr.needsUpdate = true;
+      colAttr.needsUpdate = true;
+      if (uvAttr) uvAttr.needsUpdate = true;
+    }
+
+    // Update Radial Parry Streaks & Hit Sparks Pool
+    const parts = this.vfx.particles;
+    const activeCount = Math.min(parts.length, this._sparkPool.length);
+    for (let i = 0; i < this._sparkPool.length; i++) {
+      const sm = this._sparkPool[i];
+      if (i >= activeCount) {
+        sm.visible = false;
+        continue;
+      }
+      const p = parts[i];
+      const lifeLeft = Math.max(0, 1.0 - p.age / p.maxLife);
+      sm.visible = true;
+      if (p.mode === 2 || p.mode === 0) {
+        if (sm.material.map !== this._streakLanceTex) {
+          sm.material.map = this._streakLanceTex;
+          sm.material.needsUpdate = true;
+        }
+        const dx = p.x - p.px;
+        const dy = p.y - p.py;
+        const dz = p.z - p.pz;
+        const rawLen = Math.hypot(dx, dy, dz);
+        const len = Math.min(0.48, Math.max(p.size * 1.35, rawLen));
+        const width = clamp(p.size * (p.mode === 2 ? 0.38 : 0.65), 0.025, 0.055);
+        if (rawLen > 1e-4) {
+          const invL = 1.0 / rawLen;
+          _sparkStreakDir.set(dx * invL, dy * invL, dz * invL);
+          sm.position.set(
+            p.px + _sparkStreakDir.x * (len * 0.5),
+            p.py + _sparkStreakDir.y * (len * 0.5),
+            p.pz + _sparkStreakDir.z * (len * 0.5)
+          );
+        } else {
+          _sparkStreakDir.set(0, 1, 0);
+          sm.position.set(p.x, p.y, p.z);
+        }
+        sm.lookAt(this.threeCamera.position);
+        _sparkLocalX.set(1, 0, 0).applyQuaternion(sm.quaternion);
+        _sparkLocalY.set(0, 1, 0).applyQuaternion(sm.quaternion);
+        const projX = _sparkStreakDir.dot(_sparkLocalX);
+        const projY = _sparkStreakDir.dot(_sparkLocalY);
+        if (Math.abs(projX) > 1e-5 || Math.abs(projY) > 1e-5) {
+          sm.rotateZ(Math.atan2(-projX, projY));
+        }
+        sm.scale.set(width, len, 1);
+        sm.material.blending = THREE.AdditiveBlending;
+      } else {
+        if (sm.material.map !== this._radialGlowTex) {
+          sm.material.map = this._radialGlowTex;
+          sm.material.needsUpdate = true;
+        }
+        const diam = clamp(p.size * 1.45, 0.025, 0.14);
+        sm.position.set(p.x, p.y, p.z);
+        sm.lookAt(this.threeCamera.position);
+        sm.scale.set(diam, diam, 1);
+        sm.material.blending = THREE.NormalBlending;
+      }
+      const mMax = Math.max(1.0, p.r, p.g, p.b);
+      sm.material.color.setRGB(p.r / mMax, p.g / mMax, p.b / mMax);
+      sm.material.opacity = clamp(p.alpha * lifeLeft, 0, 1);
+    }
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Fallback Mock-WebGL2 Render Passes                                       */
+  /* ------------------------------------------------------------------------ */
+
+  _collectVisibleInstances() {
+    const out = [];
+    const visit = (inst) => {
+      if (!inst || !inst.visible || !inst.gpuMeshes) return;
+      out.push(inst);
+      for (const att of inst.attachments.values()) {
+        visit(att.instance);
+      }
+    };
+    for (const inst of this.instances) visit(inst);
+    return out;
+  }
+
+  _updateLightSpaceMatrix() {
+    const center = Vec3.lerp(Vec3.create(), this.camera.playerRoot, this.camera.titanRoot, 0.5);
+    const sunDir = Vec3.normalize(Vec3.create(), this.activeZone.sunDir);
+    const lightEye = Vec3.scaleAndAdd(Vec3.create(), center, sunDir, 14.0);
+    Mat4.lookAt(this.lightViewMatrix, lightEye, center, [0, 1, 0]);
+    Mat4.ortho(this.lightProjMatrix, -7.5, 7.5, -7.5, 7.5, 1.0, 34.0);
+    Mat4.multiply(this.lightViewProjMatrix, this.lightProjMatrix, this.lightViewMatrix);
+  }
+
+  _renderShadowPass(drawList) {
+    if (!this.shadowsEnabled) return;
+    const gl = this.gl;
+    this._updateLightSpaceMatrix();
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFbo);
+    gl.viewport(0, 0, this.shadowSize, this.shadowSize);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.FRONT);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+
+    gl.useProgram(this.progShadow);
+    gl.uniformMatrix4fv(this.uShadow.u_lightViewProj, false, this.lightViewProjMatrix);
+
+    for (const inst of drawList) {
+      if (!inst.castsShadow) continue;
+      for (const nd of inst.parsed.nodes) {
+        if (nd.mesh == null) continue;
+        const gpuMesh = inst.gpuMeshes[nd.mesh];
+        const isSkinnedNode = nd.skin != null && inst.parsed.skins.length > 0;
+        if (isSkinnedNode) {
+          gl.uniformMatrix4fv(this.uShadow.u_model, false, inst.modelMatrix);
+          gl.uniformMatrix4fv(this.uShadow["u_jointMatrices[0]"], false, inst.jointMatrices);
+        } else {
+          Mat4.multiply(this._scratchModel, inst.modelMatrix, inst.nodeWorldMatrices[nd.index]);
+          gl.uniformMatrix4fv(this.uShadow.u_model, false, this._scratchModel);
+        }
+        for (const prim of gpuMesh.primitives) {
+          gl.uniform1i(this.uShadow.u_isSkinned, isSkinnedNode && prim.isSkinned ? 1 : 0);
+          gl.bindVertexArray(prim.vao);
+          if (prim.hasIndices) gl.drawElements(gl.TRIANGLES, prim.indexCount, prim.indexType, 0);
+          else gl.drawArrays(gl.TRIANGLES, 0, prim.vertexCount);
+        }
+      }
+    }
+    gl.cullFace(gl.BACK);
+    gl.bindVertexArray(null);
+  }
+
+  _renderSkybox(z) {
+    const gl = this.gl;
+    gl.depthFunc(gl.LEQUAL);
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+    gl.useProgram(this.progSkybox);
+    gl.uniformMatrix4fv(gl.getUniformLocation(this.progSkybox, "u_viewProjNoTrans"), false, this.camera.viewProjNoTransMatrix);
+    gl.uniform3fv(gl.getUniformLocation(this.progSkybox, "u_skyZenith"), z.skyZenith);
+    gl.uniform3fv(gl.getUniformLocation(this.progSkybox, "u_skyHorizon"), z.skyHorizon);
+    gl.uniform3fv(gl.getUniformLocation(this.progSkybox, "u_sunDir"), z.sunDir);
+    gl.uniform3fv(gl.getUniformLocation(this.progSkybox, "u_sunColor"), z.sunColor);
+    gl.uniform1f(gl.getUniformLocation(this.progSkybox, "u_cloudCover"), z.cloudCover ?? 0.65);
+    gl.uniform1f(gl.getUniformLocation(this.progSkybox, "u_time"), this.elapsedTime);
+    gl.bindVertexArray(this.skyCube.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, this.skyCube.count);
+    gl.bindVertexArray(null);
+    gl.depthMask(true);
+    gl.depthFunc(gl.LESS);
+    gl.enable(gl.CULL_FACE);
+  }
+
+  _renderPBRPass(drawList, z) {
+    const gl = this.gl;
+    const u = this.uPBR;
+    gl.useProgram(this.progPBR);
+    gl.uniformMatrix4fv(u.u_viewProj, false, this.camera.viewProjMatrix);
+    gl.uniformMatrix4fv(u.u_lightViewProj, false, this.lightViewProjMatrix);
+    gl.uniform3fv(u.u_camPos, this.camera.eye);
+    gl.uniform3fv(u.u_sunDir, z.sunDir);
+    gl.uniform3fv(u.u_sunColor, z.sunColor);
+    gl.uniform3fv(u.u_shadowSkyColor, z.shadowSkyColor);
+    gl.uniform3fv(u.u_rimColor, z.rimColor);
+    gl.uniform1f(u.u_rimExponent, 3.0);
+    gl.uniform3fv(u.u_fogColor, z.fogColor);
+    gl.uniform1f(u.u_fogDensity, z.fogDensity);
+    gl.uniform1i(u.u_shadowsEnabled, this.shadowsEnabled ? 1 : 0);
+    gl.uniform3fv(u.u_flashPos, this.flashPos);
+    gl.uniform3fv(u.u_flashColor, this.flashColor);
+    gl.uniform3fv(u["u_pointLightPos[0]"], this._pointPosFlat);
+    gl.uniform3fv(u["u_pointLightColor[0]"], this._pointColFlat);
+    gl.uniform3fv(u["u_actorFootPos[0]"], this._footPosFlat);
+    gl.uniform2f(u.u_uvScale, 1.0, 1.0);
+
+    gl.uniform1i(u.u_albedoMap, 0);
+    gl.uniform1i(u.u_normalMap, 1);
+    gl.uniform1i(u.u_ormMap, 2);
+    gl.uniform1i(u.u_emissiveMap, 3);
+    gl.uniform1i(u.u_envCubemap, 4);
+    gl.uniform1i(u.u_shadowMap, 5);
+
+    gl.activeTexture(gl.TEXTURE4);
+    gl.bindTexture(gl.TEXTURE_CUBE_MAP, this.cubemaps.get(z.id) || this.cubemaps.get("ZONE_A"));
+    gl.activeTexture(gl.TEXTURE5);
+    gl.bindTexture(gl.TEXTURE_2D, this.shadowTex);
+
+    for (const inst of drawList) {
+      gl.uniform1f(u.u_rimStrength, inst.rimStrength);
+      gl.uniform4fv(u.u_statusTint, inst.statusTint);
+      for (const nd of inst.parsed.nodes) {
+        if (nd.mesh == null) continue;
+        const gpuMesh = inst.gpuMeshes[nd.mesh];
+        const isSkinnedNode = nd.skin != null && inst.parsed.skins.length > 0;
+        if (isSkinnedNode) {
+          gl.uniformMatrix4fv(u.u_model, false, inst.modelMatrix);
+          gl.uniformMatrix4fv(u["u_jointMatrices[0]"], false, inst.jointMatrices);
+        } else {
+          Mat4.multiply(this._scratchModel, inst.modelMatrix, inst.nodeWorldMatrices[nd.index]);
+          gl.uniformMatrix4fv(u.u_model, false, this._scratchModel);
+        }
+        for (const prim of gpuMesh.primitives) {
+          const mat = prim.material;
+          if (mat.doubleSided) gl.disable(gl.CULL_FACE);
+          else gl.enable(gl.CULL_FACE);
+          gl.uniform1i(u.u_isSkinned, isSkinnedNode && prim.isSkinned ? 1 : 0);
+          gl.uniform4fv(u.u_baseColorFactor, mat.baseColorFactor);
+          gl.uniform2f(u.u_metalRoughFactor, mat.metallicFactor, mat.roughnessFactor);
+          gl.uniform3fv(u.u_emissiveFactor, mat.emissiveFactor);
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, mat.glAlbedo);
+          gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mat.glNormal);
+          gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, mat.glOrm);
+          gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, mat.glEmissive);
+          gl.bindVertexArray(prim.vao);
+          if (prim.hasIndices) gl.drawElements(gl.TRIANGLES, prim.indexCount, prim.indexType, 0);
+          else gl.drawArrays(gl.TRIANGLES, 0, prim.vertexCount);
+        }
+      }
+    }
+    gl.enable(gl.CULL_FACE);
+    gl.bindVertexArray(null);
+  }
+
+  _renderGodRaysAndHolograms(z) {
+    const gl = this.gl;
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+
+    if (z.godRays) {
+      gl.useProgram(this.progGodRay);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.progGodRay, "u_viewProj"), false, this.camera.viewProjMatrix);
+      gl.uniform4fv(gl.getUniformLocation(this.progGodRay, "u_rayColor"), z.godRayColor);
+      gl.uniform1f(gl.getUniformLocation(this.progGodRay, "u_time"), this.elapsedTime);
+      const uModel = gl.getUniformLocation(this.progGodRay, "u_model");
+      gl.bindVertexArray(this.godRayQuad.vao);
+      for (let i = 0; i < 3; i++) {
+        Mat4.fromTRS(this._scratchModel, [-2.5 + i * 2.5, 0.2, -3.5 + i * 1.8], [0, 0, -0.26, 0.965], [1.1, 1.0, 1.0]);
+        gl.uniformMatrix4fv(uModel, false, this._scratchModel);
+        gl.drawArrays(gl.TRIANGLES, 0, this.godRayQuad.count);
+      }
+    }
+
+    if (this.hologramMode) {
+      gl.useProgram(this.progHolo);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.progHolo, "u_viewProj"), false, this.camera.viewProjMatrix);
+      gl.uniform3fv(gl.getUniformLocation(this.progHolo, "u_camPos"), this.camera.eye);
+      gl.uniform1f(gl.getUniformLocation(this.progHolo, "u_time"), this.elapsedTime);
+      const uModel = gl.getUniformLocation(this.progHolo, "u_model");
+      const uCol = gl.getUniformLocation(this.progHolo, "u_holoColor");
+      gl.bindVertexArray(this.holoSphere.vao);
+
+      const spinY = Math.sin(this.elapsedTime * 0.25);
+      const cosY = Math.cos(this.elapsedTime * 0.25);
+      Mat4.fromTRS(this._scratchModel, this.hologramOrigin, [0, spinY, 0, cosY], [1.15, 1.15, 1.15]);
+      gl.uniformMatrix4fv(uModel, false, this._scratchModel);
+      gl.uniform3f(uCol, 0.22, 0.78, 1.0);
+      gl.drawElements(gl.TRIANGLES, this.holoSphere.count, gl.UNSIGNED_SHORT, 0);
+
+      if (this.hologramMode === "BEACONS") {
+        gl.uniform3f(uCol, 1.0, 0.55, 0.18);
+        for (let b = 0; b < 8; b++) {
+          const ang = b * 0.785 + this.elapsedTime * 0.5;
+          const lat = ((b % 3) - 1) * 0.52;
+          Mat4.fromTRS(
+            this._scratchModel,
+            [this.hologramOrigin[0] + Math.cos(lat) * Math.cos(ang) * 1.18, this.hologramOrigin[1] + Math.sin(lat) * 1.18, this.hologramOrigin[2] + Math.cos(lat) * Math.sin(ang) * 1.18],
+            [0, 0, 0, 1],
+            [0.065, 0.065, 0.065]
+          );
+          gl.uniformMatrix4fv(uModel, false, this._scratchModel);
+          gl.drawElements(gl.TRIANGLES, this.holoSphere.count, gl.UNSIGNED_SHORT, 0);
+        }
+      } else if (this.hologramMode === "EARTH_MOON") {
+        const orbit = this.elapsedTime * 0.42;
+        const mx = this.hologramOrigin[0] + Math.cos(orbit) * 2.15;
+        const my = this.hologramOrigin[1] + 0.32 * Math.sin(orbit);
+        const mz = this.hologramOrigin[2] + Math.sin(orbit) * 2.15;
+        gl.uniform3f(uCol, 0.55, 0.90, 1.0);
+        Mat4.fromTRS(this._scratchModel, [mx, my, mz], [0, 0, 0, 1], [0.30, 0.28, 0.30]);
+        gl.uniformMatrix4fv(uModel, false, this._scratchModel);
+        gl.drawElements(gl.TRIANGLES, this.holoSphere.count, gl.UNSIGNED_SHORT, 0);
+      }
+    }
+
+    gl.bindVertexArray(null);
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    gl.enable(gl.CULL_FACE);
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Master Frame Step (`renderFrame(rawDt)`)                                 */
+  /* ------------------------------------------------------------------------ */
+
+  renderFrame(rawDt) {
+    const camStep = this.camera.update(rawDt);
+    const scaledDt = rawDt * camStep.worldTimeScale;
+    this.elapsedTime += scaledDt;
+
+    const flashDecay = Math.max(0, 1.0 - rawDt * 24.0);
+    Vec3.scale(this.flashColor, this.flashColor, flashDecay);
+
+    this.postFX.magicSlowMo =
+      this.camera.state === CAMERA_STATES.MAGIC_RUNE_CANVAS ? 1.0 : Math.max(0, this.postFX.magicSlowMo - rawDt * 5.0);
+    this.postFX.update(rawDt);
+
+    if (!camStep.hitstopActive) {
+      for (const inst of this.instances) {
+        inst.update(scaledDt);
+      }
+      this.vfx.update(scaledDt, this.elapsedTime);
+    }
+
+    const effectiveZone = this._updatePointLightsAndContacts();
+
+    if (this.useThreePipeline) {
+      this._syncThreeSceneAndRender(effectiveZone, scaledDt, camStep.hitstopActive);
+      return camStep;
+    }
+
+    const drawList = this._collectVisibleInstances();
+    const isStorePortrait = effectiveZone.id === "ZONE_STORE_STORM";
+    const filteredDraws = isStorePortrait
+      ? drawList.filter((inst) => inst.parsed.skins.length > 0 || !this.instances.has(inst))
+      : drawList;
+
+    this._renderShadowPass(filteredDraws);
+    this.postFX.beginScenePass();
+    this._renderSkybox(effectiveZone);
+    this._renderPBRPass(filteredDraws, effectiveZone);
+    this._renderGodRaysAndHolograms(effectiveZone);
+    this.vfx.render(this.camera.viewProjMatrix, this.camera.camRight, this.camera.camUp, this.elapsedTime);
+    this.postFX.resolveAndComposite();
+
+    return camStep;
+  }
+}

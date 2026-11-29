@@ -1,0 +1,837 @@
+/**
+ * Exhaustive Unit & Integration Test Suite for IB1 (2010, v1.0-v1.4) Combat Engine
+ * Run with: `node --test tests/test_combat.mjs`
+ */
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  DIR,
+  DIR_VECTORS,
+  GESTURE_CONSTANTS,
+  oppositeDir,
+  quantizeAngleToDir8,
+  computeCombatHudRegions,
+  SlashInputBuffer,
+  StabReticleManager,
+  CombatInputController,
+} from '../public/js/combat/gestures.js';
+
+import {
+  COMBO_PATTERNS,
+  COMBO_TIERS,
+  ComboTracker,
+} from '../public/js/combat/combo_tracker.js';
+
+import {
+  CANONICAL_SPELLS,
+  computeSpellPotencyMultiplier,
+  computeRingCooldownSec,
+  MagicRuneRecognizer,
+  MagicCastController,
+} from '../public/js/combat/magic_runes.js';
+
+import {
+  FIXED_DT,
+  DUEL_STATES,
+  resolveWeaponTrailAndFoley,
+  resolveValidDodgesForSwing,
+  isValidParryVector,
+  computeTitanElementMultiplier,
+  computeFlatShieldDrain,
+  computeVictoryRewards,
+  ArenaTitanController,
+  CombatFSM,
+} from '../public/js/combat/combat_fsm.js';
+
+/* -------------------------------------------------------------------------- */
+/* 1. Touch Input, 8-Way Quantization, Early-Fire, Buffer & Desktop Fallback  */
+/* -------------------------------------------------------------------------- */
+
+test('8-sector 45-degree directional quantization & modular opposite arithmetic', () => {
+  assert.equal(quantizeAngleToDir8(100, 0), DIR.R);
+  assert.equal(quantizeAngleToDir8(70, 70), DIR.UR);
+  assert.equal(quantizeAngleToDir8(0, 100), DIR.U);
+  assert.equal(quantizeAngleToDir8(-70, 70), DIR.UL);
+  assert.equal(quantizeAngleToDir8(-100, 0), DIR.L);
+  assert.equal(quantizeAngleToDir8(-70, -70), DIR.DL);
+  assert.equal(quantizeAngleToDir8(0, -100), DIR.D);
+  assert.equal(quantizeAngleToDir8(70, -70), DIR.DR);
+
+  for (let d = 0; d < 8; d += 1) {
+    assert.equal(oppositeDir(oppositeDir(d)), d);
+  }
+  assert.equal(oppositeDir(DIR.L), DIR.R);
+  assert.equal(oppositeDir(DIR.U), DIR.D);
+  assert.equal(oppositeDir(DIR.UL), DIR.DR);
+  assert.equal(oppositeDir(DIR.UR), DIR.DL);
+});
+
+test('Mid-stroke early-fire swipe recognition, refractory lock, resting-thumb reset & HUD buttons', () => {
+  const input = new CombatInputController({ viewportWidth: 480, viewportHeight: 320 });
+
+  // 1) Mid-stroke early-fire (`D >= 64pt`, `V >= 320pt/s`) fires BEFORE pointerUp, once per touch ID!
+  input.pointerDown(1, 200, 160, 0.00);
+  input.pointerMove(1, 235, 160, 0.04); // 35pt < 64pt -> not yet
+  assert.equal(input.drainIntents().length, 0);
+
+  input.pointerMove(1, 272, 160, 0.08); // 72pt >= 64pt, V = 900pt/s -> EARLY FIRE!
+  let intents = input.drainIntents();
+  assert.equal(intents.length, 1);
+  assert.equal(intents[0].type, 'SLASH_SWIPE');
+  assert.equal(intents[0].dir, DIR.R);
+  assert.equal(intents[0].earlyFired, true);
+
+  // Further movement & lift on same touch ID must NOT fire a 2nd slash (refractory lock)
+  input.pointerMove(1, 350, 160, 0.12);
+  input.pointerUp(1, 350, 160, 0.14);
+  assert.equal(input.drainIntents().length, 0);
+
+  // 2) Resting-thumb reset (`> 280ms` stationary -> quick flick still registers cleanly!)
+  input.pointerDown(2, 240, 160, 1.00);
+  input.pointerMove(2, 242, 160, 1.35); // rested 350ms with < 42pt movement -> resets origin
+  input.pointerMove(2, 165, 160, 1.43); // rapid 77pt left flick in 80ms -> fires Left!
+  intents = input.drainIntents();
+  assert.equal(intents.length, 1);
+  assert.equal(intents[0].dir, DIR.L);
+  input.pointerUp(2, 165, 160, 1.45);
+
+  // 3) v1.2 Dodge Size Slider `[0.75, 1.50]` scales HUD hitboxes & triggers instant TouchDown Dodge
+  input.setDodgeSizeScale(1.50);
+  const hud = computeCombatHudRegions(480, 320, 1.50);
+  assert.equal(hud.leftDodge.w, 108);
+  input.pointerDown(3, hud.leftDodge.cx, hud.leftDodge.cy, 2.00);
+  intents = input.drainIntents();
+  assert.equal(intents[0].type, 'DODGE_START');
+  assert.equal(intents[0].side, 'LEFT');
+  input.pointerUp(3, hud.leftDodge.cx, hud.leftDodge.cy, 2.20);
+  intents = input.drainIntents();
+  assert.equal(intents[0].type, 'DODGE_END');
+
+  // 4) Desktop keyboard fallback (WASD/Arrows/Space/Q/E/IJKL+UON.)
+  input.keyDown('KeyJ', 3.0);
+  input.keyUp('KeyJ', 3.05);
+  input.keyDown('Space', 3.1);
+  input.keyUp('Space', 3.2);
+  input.keyDown('KeyQ', 3.3);
+  input.keyUp('KeyQ', 3.35);
+  intents = input.drainIntents();
+  assert.equal(intents[0].type, 'SLASH_SWIPE');
+  assert.equal(intents[0].dir, DIR.L);
+  assert.equal(intents[1].type, 'BLOCK_START');
+  assert.equal(intents[2].type, 'BLOCK_END');
+  assert.equal(intents[3].type, 'SUPER_TAP');
+});
+
+test('1-Slot Late-Cancel SlashInputBuffer & Blue Stab Reticle Chains', () => {
+  const buf = new SlashInputBuffer();
+  assert.equal(buf.offerSwipe({ dir: DIR.L }), 'IMMEDIATE');
+  buf.startSlash({ dir: DIR.L });
+
+  // Spam swipe at 0.10s (< 0.18s) is ignored
+  buf.update(0.10);
+  assert.equal(buf.offerSwipe({ dir: DIR.R }), 'IGNORED_EARLY');
+  assert.equal(buf.canDefensiveCancel(), false);
+
+  // At 0.19s: inside [0.18s, 0.38s] buffer window (latest overwrites)
+  buf.update(0.09);
+  assert.equal(buf.offerSwipe({ dir: DIR.U }), 'BUFFERED');
+  assert.equal(buf.offerSwipe({ dir: DIR.R }), 'BUFFERED');
+
+  // At 0.205s: defensive cancel opens 4 frames before offensive cancel
+  buf.update(0.015);
+  assert.equal(buf.canDefensiveCancel(), true);
+  assert.equal(buf.canOffensiveCancel(), false);
+
+  // At 0.245s: buffered swipe dispatches cleanly!
+  const ev = buf.update(0.04);
+  assert.equal(ev.readyBufferedSwipe.dir, DIR.R);
+
+  // Stab reticle 3-chain sequence
+  const stabMgr = new StabReticleManager();
+  stabMgr.spawnSequence([
+    { socket: 'chest', x: 240, yUp: 180 },
+    { socket: 'left_shoulder', x: 210, yUp: 210 },
+    { socket: 'head', x: 240, yUp: 240 },
+  ]);
+  assert.equal(stabMgr.hitTest(240, 180, true), true);
+  assert.equal(stabMgr.consumeHit().sequenceComplete, false);
+  assert.equal(stabMgr.consumeHit().sequenceComplete, false);
+  const third = stabMgr.consumeHit();
+  assert.equal(third.sequenceComplete, true);
+  assert.equal(third.stabsLandedInSequence, 3);
+});
+
+/* -------------------------------------------------------------------------- */
+/* 2. All 30 Canonical Combo Patterns (HUGE_01..08, MEGA_01..08, ULTRA_01..14)*/
+/* -------------------------------------------------------------------------- */
+
+test('All 30 canonical HUGE, MEGA, and ULTRA combo patterns evaluate with zero prefix collision', () => {
+  const allPatterns = Object.values(COMBO_PATTERNS);
+  assert.equal(allPatterns.length, 30);
+
+  for (const pat of allPatterns) {
+    const tracker = new ComboTracker();
+    let finalRes = null;
+    for (let i = 0; i < pat.dirs.length; i += 1) {
+      const res = tracker.registerHit(pat.dirs[i]);
+      if (i < pat.dirs.length - 1) {
+        assert.equal(
+          res.isFinisher,
+          false,
+          `Pattern ${pat.id} prematurely finished on hit ${i + 1} as ${res.tier}!`
+        );
+        assert.equal(res.physMultiplier, 1.0);
+      } else {
+        finalRes = res;
+      }
+    }
+    assert.equal(finalRes.isFinisher, true, `Pattern ${pat.id} failed to trigger finisher!`);
+    assert.equal(finalRes.tier, pat.tier);
+    assert.equal(finalRes.patternId, pat.id);
+    if (pat.tier === 'HUGE') assert.equal(finalRes.physMultiplier, 2.0);
+    if (pat.tier === 'MEGA') assert.equal(finalRes.physMultiplier, 2.5);
+    if (pat.tier === 'ULTRA') assert.equal(finalRes.physMultiplier, 3.0);
+  }
+
+  // Verify repeating same direction 3x (`L, L, L`) never triggers a combo finisher
+  const repeatTracker = new ComboTracker();
+  assert.equal(repeatTracker.registerHit(DIR.L).isFinisher, false);
+  assert.equal(repeatTracker.registerHit(DIR.L).isFinisher, false);
+  assert.equal(repeatTracker.registerHit(DIR.L).isFinisher, false);
+
+  // Verify 0.55s inter-hit timeout resets chain
+  repeatTracker.update(0.60);
+  assert.equal(repeatTracker.state, 'EMPTY');
+  assert.equal(COMBO_TIERS.ULTRA, 3);
+});
+
+/* -------------------------------------------------------------------------- */
+/* 3. All 8 Magic Runes (`Ice ┐/|`, `Shield ||/∩`, `Thorne` Disambiguation)   */
+/* -------------------------------------------------------------------------- */
+
+test('MagicRuneRecognizer matches all 8 IB1 spells, alternate glyphs & disambiguates Thorne (#22)', () => {
+  const rec = new MagicRuneRecognizer();
+
+  const makeCircle = () => {
+    const pts = [];
+    for (let i = 0; i <= 24; i += 1) {
+      const a = (i / 24) * Math.PI * 2;
+      pts.push({ x: 240 + Math.cos(a) * 60, yUp: 160 + Math.sin(a) * 60 });
+    }
+    return [pts];
+  };
+
+  // 1) Fire `O`
+  assert.equal(rec.recognize(makeCircle()).spellId, 'fire');
+
+  // 2) Ice: BOTH straight vertical `|` AND official IB1 Ring UI hooked corner `┐` (`Right -> Down`)
+  const iceVert = [[{ x: 240, yUp: 240 }, { x: 242, yUp: 100 }]];
+  const iceHook = [[{ x: 210, yUp: 230 }, { x: 255, yUp: 230 }, { x: 255, yUp: 100 }]];
+  assert.equal(rec.recognize(iceVert).spellId, 'ice');
+  assert.equal(rec.recognize(iceHook).spellId, 'ice');
+
+  // 3) Shock `/_/` lightning zig-zag
+  const shockBolt = [[
+    { x: 270, yUp: 240 },
+    { x: 200, yUp: 165 },
+    { x: 275, yUp: 165 },
+    { x: 205, yUp: 90 },
+  ]];
+  assert.equal(rec.recognize(shockBolt).spellId, 'shock');
+
+  // 4) Poison `X` (2-stroke cross AND 1-stroke hourglass)
+  const poisonCross = [
+    [{ x: 190, yUp: 230 }, { x: 290, yUp: 110 }],
+    [{ x: 290, yUp: 230 }, { x: 190, yUp: 110 }],
+  ];
+  const poisonHourglass = [[
+    { x: 190, yUp: 230 },
+    { x: 290, yUp: 110 },
+    { x: 190, yUp: 110 },
+    { x: 290, yUp: 230 },
+    { x: 190, yUp: 230 },
+  ]];
+  assert.equal(rec.recognize(poisonCross).spellId, 'poison');
+  assert.equal(rec.recognize(poisonHourglass).spellId, 'poison');
+
+  // 5) Light `/\` upward caret
+  const lightCaret = [[{ x: 190, yUp: 110 }, { x: 240, yUp: 230 }, { x: 290, yUp: 110 }]];
+  assert.equal(rec.recognize(lightCaret).spellId, 'light');
+
+  // 6) Dark `\/` sharp V-valley
+  const darkV = [[{ x: 190, yUp: 230 }, { x: 240, yUp: 105 }, { x: 290, yUp: 230 }]];
+  assert.equal(rec.recognize(darkV).spellId, 'dark');
+
+  // 7) Shield: BOTH 2 parallel vertical strokes `| |` AND 1-stroke top-closed arch `∩`
+  const shieldParallel = [
+    [{ x: 205, yUp: 230 }, { x: 205, yUp: 105 }],
+    [{ x: 275, yUp: 230 }, { x: 275, yUp: 105 }],
+  ];
+  const shieldArch = [[
+    { x: 195, yUp: 105 },
+    { x: 195, yUp: 225 },
+    { x: 285, yUp: 225 },
+    { x: 285, yUp: 105 },
+  ]];
+  assert.equal(rec.recognize(shieldParallel).spellId, 'shield');
+  assert.equal(rec.recognize(shieldArch).spellId, 'shield');
+
+  // 8) Historical `Thorne` (#22: `heal`, `shock`, `dark`) Disambiguation Test!
+  //    Even a slightly rounded hurried `|_|` U-cup MUST classify as `heal` (never `shock` or `dark`)!
+  const thorneSpells = ['heal', 'shock', 'dark'];
+  const hurriedHealU = [[
+    { x: 195, yUp: 225 },
+    { x: 198, yUp: 125 },
+    { x: 215, yUp: 110 },
+    { x: 265, yUp: 110 },
+    { x: 282, yUp: 125 },
+    { x: 285, yUp: 225 },
+  ]];
+  assert.equal(rec.recognize(hurriedHealU, thorneSpells).spellId, 'heal');
+  assert.equal(rec.recognize(darkV, thorneSpells).spellId, 'dark');
+  assert.equal(rec.recognize(shockBolt, thorneSpells).spellId, 'shock');
+
+  // 9) Equipped Ring Restriction & Non-Punitive Fizzle + Magic Stat Scaling
+  const ctrl = new MagicCastController({
+    equippedRing: {
+      id: 'rng_01',
+      name: 'Shattered Circle',
+      baseCooldownSec: 25,
+      spells: [{ id: 'ice', tier: 1 }],
+    },
+    totalMagicStat: 10,
+  });
+  assert.equal(ctrl.openCanvas(), true);
+  // Draw Fire `O` while wearing Ice-only ring -> FIZZLE & 100% ring charge kept!
+  const firePts = makeCircle()[0];
+  ctrl.beginStroke(1, firePts[0].x, firePts[0].yUp);
+  for (let i = 1; i < firePts.length - 1; i += 1) {
+    ctrl.moveStroke(1, firePts[i].x, firePts[i].yUp);
+  }
+  const fizzleRes = ctrl.endStroke(1, firePts[firePts.length - 1].x, firePts[firePts.length - 1].yUp);
+  assert.equal(fizzleRes.outcome, 'FIZZLE');
+  assert.equal(ctrl.isReady(), true);
+
+  // Magic potency & cooldown equations (`+1%` above 10; `1.5s` floor at `>= 180 Magic`)
+  assert.equal(computeSpellPotencyMultiplier(10), 1.0);
+  assert.equal(computeSpellPotencyMultiplier(60), 1.5);
+  assert.equal(computeRingCooldownSec(36, 185), 1.5);
+  assert.ok(CANONICAL_SPELLS.poison.tiers[6] === 1200);
+});
+
+/* -------------------------------------------------------------------------- */
+/* 4. Defensive Triad: Directional Dodge, Shield Drain/Bleed/Break, Parry     */
+/* -------------------------------------------------------------------------- */
+
+test('Directional Dodge Matrix, Zero Stamina, Shield Bleed/Break/Repair & Parry Dot-Product', () => {
+  // Directional dodge rules
+  assert.deepEqual(resolveValidDodgesForSwing({ trajectory: 'L -> R' }), ['LEFT']);
+  assert.deepEqual(resolveValidDodgesForSwing({ trajectory: 'UL -> DR' }), ['LEFT']);
+  assert.deepEqual(resolveValidDodgesForSwing({ trajectory: 'R -> L' }), ['RIGHT']);
+  assert.deepEqual(resolveValidDodgesForSwing({ trajectory: 'UR -> DL' }), ['RIGHT']);
+  assert.deepEqual(resolveValidDodgesForSwing({ trajectory: 'DL -> UR' }), ['RIGHT']);
+  assert.deepEqual(resolveValidDodgesForSwing({ trajectory: 'DR -> UL' }), ['LEFT']);
+  assert.deepEqual(resolveValidDodgesForSwing({ trajectory: 'Up -> Down' }), ['LEFT', 'RIGHT']);
+  assert.deepEqual(resolveValidDodgesForSwing({ trajectory: 'Center (Tracking Fist)' }), []);
+
+  // Parry vector math: Opposing (`180°`) and Colinear (`0°`) pass in IB1 mode; Perpendicular (`90°`) fails!
+  const lrSwing = { attackCategory: 'WEAPON_LIGHT', trajectory: 'L -> R', parryable: true };
+  assert.equal(isValidParryVector(DIR_VECTORS[DIR.L], lrSwing, false), true); // Opposing
+  assert.equal(isValidParryVector(DIR_VECTORS[DIR.R], lrSwing, false), true); // Colinear "Freak" parry
+  assert.equal(isValidParryVector(DIR_VECTORS[DIR.R], lrSwing, true), false); // Strict opposing rejects colinear
+  assert.equal(isValidParryVector(DIR_VECTORS[DIR.U], lrSwing, false), false); // Perpendicular fails!
+  assert.equal(
+    isValidParryVector(DIR_VECTORS[DIR.L], { attackCategory: 'SHIELD_BASH', trajectory: 'Center' }),
+    false
+  );
+
+  // Full FSM Shield Bleed -> Shield Break -> Shield Spell (`| |`) Repair test!
+  const fsm = new CombatFSM({
+    rng: () => 0.99, // suppress random Clash
+    playerSpec: {
+      maxHP: 600,
+      totalAttackStat: 20,
+      totalShieldStat: 3, // Low shield so 2 heavy blocks shatter it!
+      shieldResistances: [], // No Fire resistance -> Fire bleeds 100%!
+      totalMagicStat: 20,
+      ring: { id: 'rng_06', name: 'Shield Halo', baseCooldownSec: 30, spells: [{ id: 'shield', tier: 1 }] },
+    },
+    titanSpec: {
+      id: 'titan_18',
+      name: 'Ealoseum',
+      level: 10,
+      maxHP: 1000,
+      slashDamage: 100,
+      elementalType: 'fire',
+      elementalDamage: 25,
+      parriesRequiredToBreak: 2,
+    },
+  });
+  fsm.engageCombat(true);
+
+  // Launch a 2-hit Fire chain where each hit drains 2 Shield points
+  fsm.startTitanChain([
+    {
+      moveName: 'Fire Slash 1',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.45,
+      parryable: true,
+      blockBehavior: 'BLOCKABLE',
+      shieldDrainPoints: 2,
+      triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+    },
+    {
+      moveName: 'Fire Slash 2',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'R -> L',
+      windupDurationSec: 0.45,
+      parryable: true,
+      blockBehavior: 'BLOCKABLE',
+      shieldDrainPoints: 2,
+      triggersBreakOnDefense: { parry: true, dodge: true, block: true },
+    },
+  ]);
+
+  // Hold Block!
+  fsm.handleIntent({ type: 'BLOCK_START' });
+  while (fsm.chainIndex === 0 && fsm.state !== DUEL_STATES.PLAYER_HIT_STAGGER) {
+    fsm.step(FIXED_DT);
+  }
+  // Hit 1 blocked: ShieldHP drops 3 -> 1 (`0` phys damage, `25` unresisted Fire bleeds into HP -> 575 HP!)
+  assert.equal(fsm.player.shieldHP, 1);
+  assert.equal(fsm.player.hp, 575);
+  assert.equal(fsm.player.shieldBroken, false);
+
+  // Keep holding Block into Hit 2 -> ShieldHP drops 1 -> 0 -> SHIELD BROKEN!
+  while (fsm.state !== DUEL_STATES.PLAYER_HIT_STAGGER) {
+    fsm.step(FIXED_DT);
+  }
+  assert.equal(fsm.player.shieldHP, 0);
+  assert.equal(fsm.player.shieldBroken, true);
+
+  // Advance out of stagger to Neutral, then cast Shield `| |` to repair broken shield mid-fight!
+  while (fsm.state !== DUEL_STATES.NEUTRAL_STANDOFF) {
+    fsm.step(FIXED_DT);
+  }
+  fsm.handleIntent({ type: 'MAGIC_TAP' });
+  assert.equal(fsm.state, DUEL_STATES.MAGIC_RUNE_CANVAS);
+  assert.equal(fsm.worldTimeScale, 0.12);
+  fsm.handleIntent({ type: 'RUNE_QUICK_KEY', slotIndex: 0 }); // Cast Shield 1
+  assert.equal(fsm.player.shieldBroken, false);
+  assert.equal(fsm.player.shieldHP, 3);
+});
+
+/* -------------------------------------------------------------------------- */
+/* 5. Multi-Parry Chains, Giant 1st/2nd Disarm, Scratch, Clash & Super Move   */
+/* -------------------------------------------------------------------------- */
+
+test('Scratch chip hit, Multi-Parry chain, Giant 1st & 2nd Weapon Disarm, Clash QTE & Super Carryover', () => {
+  const fsm = new CombatFSM({
+    rng: () => 0.10, // Triggers Clash when clashChanceOnParry >= 0.25!
+    playerSpec: {
+      maxHP: 1200,
+      totalAttackStat: 50,
+      weapon: { id: 'wpn_43', name: 'The Infinity Blade', element: null, elementBonus: 0 },
+      totalShieldStat: 30,
+    },
+    titanSpec: {
+      id: 'titan_22',
+      name: 'Feral Troll',
+      rig: 'RIG_D_GIANT',
+      level: 15,
+      maxHP: 5000,
+      slashDamage: 80,
+      parriesRequiredToBreak: 2,
+    },
+  });
+  assert.equal(resolveWeaponTrailAndFoley(fsm.player.weapon).trailHex, '#00D8FF');
+
+  fsm.engageCombat(true);
+  fsm.startTitanChain([
+    {
+      moveName: 'Slow Club Swing 1',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.80, // >= 0.65s -> Scratchable!
+      parryable: true,
+      clashChanceOnParry: 0.0,
+      triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+    },
+    {
+      moveName: 'Giant Heavy Overhead',
+      attackCategory: 'WEAPON_HEAVY',
+      trajectory: 'Up -> Down',
+      windupDurationSec: 0.80,
+      parryable: true,
+      clashChanceOnParry: 0.0, // Test clean 2-parry break + 1st Disarm first
+      triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+    },
+  ]);
+
+  // 1) Land a `Scratch!` (`0.20x * 50 = 10` dmg) in first 45% of windup without interrupting swing!
+  fsm.step(0.10);
+  assert.equal(fsm.state, DUEL_STATES.TITAN_WINDUP);
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  assert.equal(fsm.metrics.scratches, 1);
+  assert.equal(fsm.titan.hp, 4990);
+  assert.equal(fsm.state, DUEL_STATES.TITAN_WINDUP); // Swing continues!
+
+  // 2) Advance to active parry window of Swing 1 -> `Parry!` (1 of 2, chain continues!)
+  while (fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING) {
+    fsm.step(FIXED_DT);
+  }
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(fsm.metrics.parries, 1);
+  assert.equal(fsm.state, DUEL_STATES.TITAN_WINDUP); // Advanced to Swing 2!
+
+  // Clear hitstop & advance to active parry window of Swing 2 -> `Parry Break!!` + 1st GIANT DISARM!
+  while (fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING) {
+    fsm.step(FIXED_DT);
+  }
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.U, vector: DIR_VECTORS[DIR.U] });
+  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW);
+  assert.equal(fsm.titan.disarmStage, 1); // Knocked 1H club flying -> draws Tree Trunk!
+
+  // Clear hitstop, then execute a 5-Hit ULTRA HIT! (`L, R, U, D, L`) + frame-tight SUPER CARRYOVER!
+  fsm.hitstopTimerSec = 0;
+  fsm.superMeter = 100.0;
+  for (const dir of [DIR.L, DIR.R, DIR.U, DIR.D, DIR.L]) {
+    fsm.slashBuffer.reset(); // fast-step test hits inside stun window
+    fsm.handleIntent({ type: 'SLASH_SWIPE', dir, vector: DIR_VECTORS[dir] });
+  }
+  assert.equal(fsm.comboTracker.combosCompleted.ULTRA, 1);
+
+  // Activate Super immediately (`dt = 0s` after Ultra Finisher -> Carryover active + 2nd Giant Disarm at end!)
+  fsm.handleIntent({ type: 'SUPER_TAP' });
+  assert.equal(fsm.state, DUEL_STATES.SUPER_SEQUENCE);
+  assert.equal(fsm.superCarryoverActive, true);
+
+  // Advance 0.46s past shockwave burst into 1.80s slow-mo slash flurry
+  fsm.step(0.46);
+  assert.equal(fsm.superPhase, 'SLOW_MO_SLASHES');
+  assert.equal(fsm.worldTimeScale, 0.40);
+  const hpBeforeCarryoverHit = fsm.titan.hp;
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  assert.equal(hpBeforeCarryoverHit - fsm.titan.hp, 150); // 3.0x * 50 Carryover on Hit 1!
+
+  // Finish Super slow-mo -> enters Dizzy Stars + triggers 2nd Giant Disarm (`disarmStage == 2` Bare-Handed!)
+  fsm.step(1.85);
+  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW);
+  assert.equal(fsm.titan.disarmStage, 2);
+
+  // Test Sword Clash QTE Win (`TAP!` rapid tapping >= 1.0)
+  fsm.clashCooldownSec = 0;
+  fsm.startTitanChain([
+    {
+      moveName: 'Clash Trigger Chop',
+      attackCategory: 'WEAPON_HEAVY',
+      trajectory: 'Up -> Down',
+      windupDurationSec: 0.50,
+      parryable: true,
+      clashChanceOnParry: 1.0,
+      triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+    },
+  ]);
+  while (fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING) {
+    fsm.step(FIXED_DT);
+  }
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.U, vector: DIR_VECTORS[DIR.U] });
+  assert.equal(fsm.state, DUEL_STATES.SWORD_CLASH_QTE);
+  for (let i = 0; i < 8; i += 1) {
+    fsm.handleIntent({ type: 'CLASH_TAP' });
+  }
+  assert.ok(
+    fsm.state === DUEL_STATES.STAB_OPPORTUNITY || fsm.state === DUEL_STATES.BREAK_STUN_WINDOW
+  );
+});
+
+/* -------------------------------------------------------------------------- */
+/* 6. Raidriar Lv 100+ Immunity & 33% Choice, Finishing Bonus, 1/N XP & PvP   */
+/* -------------------------------------------------------------------------- */
+
+test('Raidriar 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N XP Split & Arena Titan PvP', () => {
+  // 1) Raidriar Lv 100+ 100% Magic & Elemental Immunity
+  assert.equal(
+    computeTitanElementMultiplier('fire', { isRaidriar: true, level: 100 }),
+    0.0
+  );
+  assert.equal(
+    computeTitanElementMultiplier('fire', { isRaidriar: true, level: 50 }),
+    1.0
+  );
+
+  // 2) Raidriar First-Kill `<= 33% HP` Throne Choice + `FINISHING BONUS!` Overkill -> Victory XP
+  const bossFsm = new CombatFSM({
+    playerSpec: {
+      maxHP: 1800,
+      totalAttackStat: 250,
+      totalShieldStat: 40,
+      equippedItems: [
+        { slot: 'weapon', id: 'wpn_10', name: 'Claymourn', masteryXP: 5000, masteryTargetXP: 5000 }, // MASTERED!
+        { slot: 'shield', id: 'shd_08', name: 'Prime', masteryXP: 2000, masteryTargetXP: 2000 }, // MASTERED!
+        { slot: 'helmet', id: 'hlm_05', name: 'Titanium Horn', masteryXP: 100, masteryTargetXP: 5000 },
+        { slot: 'armor', id: 'arm_04', name: 'Plate Armor', masteryXP: 200, masteryTargetXP: 10000 },
+        { slot: 'ring', id: 'rng_13', name: 'Ring of Ice and Fire', masteryXP: 0, masteryTargetXP: 14200 },
+      ],
+    },
+    titanSpec: {
+      id: 'titan_07',
+      name: 'Raidriar',
+      isRaidriar: true,
+      isFirstRaidriarKillRun: true,
+      level: 50,
+      maxHP: 600,
+      slashDamage: 120,
+    },
+  });
+  bossFsm.engageCombat(true);
+  bossFsm._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+  // 2 hits of 250 dmg drops Raidriar 600 -> 100 HP (`<= 33%` of 600) -> triggers Diegetic Throne Choice!
+  bossFsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  bossFsm.slashBuffer.reset();
+  bossFsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  assert.equal(bossFsm.state, DUEL_STATES.RAIDRIAR_THRONE_CHOICE);
+
+  // Tap Fallen Sword to refuse servitude & enter Phase 2!
+  assert.equal(bossFsm.chooseReclaimFallenSword(), true);
+  assert.equal(bossFsm.titan.raidriarPhase2, true);
+
+  // Deal finishing blow -> enters `1.75s` `FINISHING BONUS!` at `0.35x` speed!
+  bossFsm._enterBreakWindow('PARRY_BREAK', 3.0, 5);
+  bossFsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(bossFsm.state, DUEL_STATES.FINISHING_BONUS_PHASE);
+  assert.equal(bossFsm.worldTimeScale, 0.35);
+
+  // Land 5 frantic overkill slashes (`0.16s` halved cooldown)
+  for (let i = 0; i < 5; i += 1) {
+    bossFsm.handleIntent({ type: 'SLASH_SWIPE', dir: i % 2 === 0 ? DIR.L : DIR.R });
+    bossFsm.step(0.20);
+  }
+  assert.equal(bossFsm.metrics.overkillHits, 5);
+
+  // Complete `1.75s` window -> `VICTORY_SUMMARY` with exact `1/5` (`20%`) Mastery XP split!
+  bossFsm.step(1.0);
+  assert.equal(bossFsm.state, DUEL_STATES.VICTORY_SUMMARY);
+  const rewards = bossFsm.victoryRewards;
+  assert.ok(rewards.totalXP > 0);
+  // 2 of 5 items were already Mastered -> 2 slots discard red XP, 3 unmastered slots absorb `3 * floor(TotalXP/5)`!
+  const expectedShare = Math.floor(rewards.totalXP / 5);
+  assert.equal(rewards.characterXPGained, 3 * expectedShare);
+  assert.equal(rewards.totalDiscardedRedXP, 2 * expectedShare);
+
+  // 3) Zero Mech -> Archarin Zero-Heal Mirror-Stat Transition & Survival Armor Full-Heal
+  bossFsm.player.hp = 420;
+  bossFsm.player.shieldHP = 11;
+  bossFsm.initBattle(
+    { maxHP: 1800, totalAttackStat: 250, totalShieldStat: 40 },
+    { id: 'titan_08', name: 'Archarin', isArcharin: true },
+    { preserveAllState: true, autoEngage: true, skipIntro: true }
+  );
+  assert.equal(bossFsm.player.hp, 420); // Zero post-fight heal!
+  assert.equal(bossFsm.player.shieldHP, 11); // Zero shield refill!
+  assert.equal(bossFsm.titan.maxHP, 12000); // max(12000, playerMaxHP)
+
+  bossFsm.applySurvivalArmorUpgrade(34, 2); // Equip Helio Armor (+34 HP) -> Full Heal!
+  assert.equal(bossFsm.player.hp, 60 * 36);
+
+  // 4) Update 1.3 Human-Controlled Titan PvP Controller (`ArenaTitanController`)
+  const pvpTitan = new ArenaTitanController(6, () => 0.5); // Tier 6: The God King (6 pips)
+  assert.equal(pvpTitan.maxPips, 6);
+  pvpTitan.setSlider(0.90); // Heavy Chop setting
+  const chopSwing = pvpTitan.commandSwipeAttack(DIR.D);
+  assert.equal(chopSwing.attackCategory, 'WEAPON_HEAVY');
+  assert.equal(chopSwing.bonusElement, 'shock');
+  assert.equal(chopSwing.shieldDrainPoints, 3);
+  assert.equal(pvpTitan.remainingPips, 5);
+
+  // Voluntary 0.85s pause resets Chain Pips back to 6; 4.0s idle triggers self-Dizzy!
+  pvpTitan.update(0.90, { isTitanNeutral: true });
+  assert.equal(pvpTitan.remainingPips, 6);
+  const idleRes = pvpTitan.update(3.20, { isTitanNeutral: true });
+  assert.equal(idleRes.selfDizzyTriggered, true);
+
+  // Popping 3 damage skulls charges Fury Tier 1 and unlocks unparryable Fury Combo!
+  for (let i = 0; i < 3; i += 1) {
+    const sk = pvpTitan.spawnDamageSkull(480, 320);
+    const pop = pvpTitan.tapSkull(sk.x, sk.yUp);
+    assert.equal(pop.popped, true);
+    assert.equal(pop.stunReductionSec, 0.12);
+  }
+  assert.equal(pvpTitan.furyTier, 1);
+  const furyChain = pvpTitan.activateFuryChain();
+  assert.equal(furyChain.length, 2);
+  assert.equal(furyChain[0].parryable, false);
+
+  assert.equal(computeFlatShieldDrain(3, 8, true), 2);
+});
+
+test('Direct interoperability with enemy_ai.js ATTACK_CHAINS (Stepback + Hit 1 abortsChainOnParry)', async () => {
+  const { ATTACK_CHAINS } = await import('../public/js/combat/enemy_ai.js');
+  const fsm = new CombatFSM({
+    rng: () => 0.99,
+    playerSpec: { maxHP: 600, totalAttackStat: 25, totalShieldStat: 19 },
+    titanSpec: { id: 'titan_08', name: 'Archarin', level: 150, maxHP: 12000, slashDamage: 950, parriesRequiredToBreak: 3 },
+  });
+  fsm.engageCombat(true);
+  fsm.startTitanChain(ATTACK_CHAINS.A3);
+
+  // Chain A3 begins with a 380ms Stepback retreat where player slashes whiff `"Missed!"`
+  assert.equal(fsm.state, DUEL_STATES.TITAN_STEPBACK);
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(fsm.eventLog.some((e) => e.banner === 'Missed!'), true);
+
+  // Advance through stepback into Hit 1 active swing (`L->R` with `abortsChainOnParry: true`)
+  while (fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING) {
+    fsm.step(FIXED_DT);
+  }
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  // Even though `parriesRequiredToBreak` is 3, Hit 1's `abortsChainOnParry` immediately aborts Hits 2-4 into Parry Break!!
+  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW);
+});
+
+/* -------------------------------------------------------------------------- */
+/* 7. V4 Full-Arc Animation Events: Dodge/Block Start-End, Directional Parry, */
+/*    Guard Deflect, Scratch, Whiff & Finishing Bonus Slash Payloads          */
+/* -------------------------------------------------------------------------- */
+
+test('V4 CombatFSM emits Dodge/Block lifecycle, Directional Parry clips & Guard-Deflect/Scratch/Bonus animClip payloads', () => {
+  const events = [];
+  const fsm = new CombatFSM({
+    rng: () => 0.99,
+    onEvent: (evt) => events.push(evt),
+    playerSpec: { maxHP: 800, totalAttackStat: 40, totalShieldStat: 20 },
+    titanSpec: {
+      id: 'titan_09',
+      name: 'Warden',
+      level: 8,
+      maxHP: 400,
+      slashDamage: 50,
+      parriesRequiredToBreak: 2,
+    },
+  });
+  fsm.engageCombat(true);
+
+  // 1) Guard-deflected swipe in NEUTRAL_STANDOFF carries `dir` + `animClip`!
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.DR, vector: DIR_VECTORS[DIR.DR] });
+  const deflectEvt = events.find((e) => e.type === 'TITAN_GUARD_DEFLECTED');
+  assert.ok(deflectEvt, 'TITAN_GUARD_DEFLECTED must fire on un-stunned slash');
+  assert.equal(deflectEvt.dir, DIR.DR);
+  assert.equal(deflectEvt.animClip, 'Slash_Diag_UL2DR');
+
+  // 2) Shield Block hold & release emit `PLAYER_BLOCK_START` and `PLAYER_BLOCK_END`!
+  fsm.slashBuffer.reset();
+  fsm.handleIntent({ type: 'BLOCK_START' });
+  assert.equal(events.some((e) => e.type === 'PLAYER_BLOCK_START'), true);
+  fsm.handleIntent({ type: 'BLOCK_END' });
+  assert.equal(events.some((e) => e.type === 'PLAYER_BLOCK_END' && e.reason === 'RELEASED'), true);
+
+  // 3) Left Dodge emits `PLAYER_DODGE_START` (`Dodge_Left`) and `PLAYER_DODGE_END` on completion!
+  fsm.stateTimerSec = 10.0;
+  fsm.handleIntent({ type: 'DODGE_START', side: 'LEFT' });
+  fsm.handleIntent({ type: 'DODGE_END', side: 'LEFT' });
+  const dodgeStart = events.find((e) => e.type === 'PLAYER_DODGE_START');
+  assert.ok(dodgeStart);
+  assert.equal(dodgeStart.side, 'LEFT');
+  assert.equal(dodgeStart.animClip, 'Dodge_Left');
+  for (let i = 0; i < 40; i += 1) fsm.step(FIXED_DT);
+  const dodgeEnd = events.find((e) => e.type === 'PLAYER_DODGE_END');
+  assert.ok(dodgeEnd);
+  assert.equal(dodgeEnd.side, 'LEFT');
+
+  // 4) `Scratch!` and Directional `PLAYER_PARRY_SUCCESS` (`Parry_Left`, `Parry_Right`, `Parry_Deflect`)!
+  fsm.startTitanChain([
+    {
+      moveName: 'Slow L2R',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.80,
+      parryable: true,
+      clashChanceOnParry: 0,
+      triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+    },
+    {
+      moveName: 'Overhead Chop',
+      attackCategory: 'WEAPON_HEAVY',
+      trajectory: 'Up -> Down',
+      windupDurationSec: 0.55,
+      parryable: true,
+      clashChanceOnParry: 0,
+      triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+    },
+  ]);
+  fsm.step(0.10);
+  fsm.slashBuffer.reset();
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  const scratchEvt = events.find((e) => e.type === 'BANNER_CALLOUT' && e.banner === 'Scratch!');
+  assert.ok(scratchEvt);
+  assert.equal(scratchEvt.animClip, 'Slash_R2L');
+
+  while (fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING) fsm.step(FIXED_DT);
+  fsm.slashBuffer.reset();
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  const parryLeftEvt = events.find((e) => e.type === 'PLAYER_PARRY_SUCCESS' && e.parryClip === 'Parry_Left');
+  assert.ok(parryLeftEvt, 'Swiping Left (-X) to parry must select Parry_Left');
+
+  while (fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING) fsm.step(FIXED_DT);
+  fsm.slashBuffer.reset();
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.U, vector: DIR_VECTORS[DIR.U] });
+  const parryCenterEvt = events.find((e) => e.type === 'PLAYER_PARRY_SUCCESS' && e.parryClip === 'Parry_Deflect');
+  assert.ok(parryCenterEvt, 'Swiping Up (X=0) to parry must select Parry_Deflect');
+
+  // 5) Kill Titan -> `FINISHING_BONUS_SLASH` carries `dir`, `animClip`, and positive `damage`!
+  fsm.titan.hp = 10;
+  fsm.hitstopTimerSec = 0;
+  fsm.slashBuffer.reset();
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  assert.equal(fsm.state, DUEL_STATES.FINISHING_BONUS_PHASE);
+  fsm.step(0.20);
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.UR, vector: DIR_VECTORS[DIR.UR] });
+  const bonusEvt = events.find((e) => e.type === 'FINISHING_BONUS_SLASH');
+  assert.ok(bonusEvt);
+  assert.equal(bonusEvt.dir, DIR.UR);
+  assert.equal(bonusEvt.animClip, 'Slash_Diag_DL2UR');
+  assert.ok(bonusEvt.damage > 0);
+
+  // 6) V4.1 Generous Late-Windup Parry Lead Window (`<= 0.28s` before impact in `TITAN_WINDUP` parries!)
+  //    + `PLAYER_WHIFF_SLASH` on early non-scratch windup swipes & wrong-angle late swipes!
+  const v41Events = [];
+  const v41Fsm = new CombatFSM({
+    rng: () => 0.99,
+    onEvent: (evt) => v41Events.push(evt),
+    playerSpec: { maxHP: 800, totalAttackStat: 40, totalShieldStat: 20 },
+    titanSpec: { id: 'titan_09', name: 'Warden', level: 8, maxHP: 400, slashDamage: 60, parriesRequiredToBreak: 1 },
+  });
+  v41Fsm.engageCombat(true);
+  v41Fsm.startTitanChain([
+    {
+      moveName: 'Fast Unscratchable Horizontal',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.60,
+      scratchable: false,
+      parryable: true,
+      clashChanceOnParry: 0,
+      triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+    },
+  ]);
+
+  // Early unscratchable windup (`elapsed = 0.08s`, `remaining = 0.52s`) -> `PLAYER_WHIFF_SLASH` without taking damage!
+  v41Fsm.step(0.08);
+  assert.equal(v41Fsm.state, DUEL_STATES.TITAN_WINDUP);
+  v41Fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.D, vector: DIR_VECTORS[DIR.D] });
+  assert.equal(v41Fsm.player.hp, 800);
+  assert.equal(v41Events.some((e) => e.type === 'PLAYER_WHIFF_SLASH' && e.animClip === 'Slash_U2D'), true);
+
+  // Late windup (`elapsed = 0.34s`, `remaining = 0.26s` STILL in `TITAN_WINDUP`) + VALID opposing `DIR.L` -> PARRY!
+  v41Fsm.step(0.26);
+  assert.equal(v41Fsm.state, DUEL_STATES.TITAN_WINDUP);
+  v41Fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(v41Fsm.metrics.parries, 1, 'Valid parry swipe at 0.26s remaining in TITAN_WINDUP must succeed!');
+  assert.equal(v41Fsm.player.hp, 800);
+  assert.equal(v41Fsm.state, DUEL_STATES.BREAK_STUN_WINDOW);
+});
+
+

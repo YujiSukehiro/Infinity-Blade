@@ -1,0 +1,266 @@
+{
+  "env_bricks": {
+    "category": "ai_photoreal_pbr",
+    "source": "ai/gothic_ashlar_masonry",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/env_bricks_albedo.webp",
+    "normal": "assets/textures/env_bricks_normal.webp",
+    "orm": "assets/textures/env_bricks_orm.webp",
+    "emissive": null
+  },
+  "env_courtyard_stone": {
+    "category": "ai_photoreal_pbr",
+    "source": "ai/courtyard_flagstone_paving",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/env_courtyard_stone_albedo.webp",
+    "normal": "assets/textures/env_courtyard_stone_normal.webp",
+    "orm": "assets/textures/env_courtyard_stone_orm.webp",
+    "emissive": null
+  },
+  "mat_iron_bull_gate": {
+    "category": "ai_photoreal_pbr",
+    "source": "ai/ib1_bull_gate_relief",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/mat_iron_bull_gate_albedo.webp",
+    "normal": "assets/textures/mat_iron_bull_gate_normal.webp",
+    "orm": "assets/textures/mat_iron_bull_gate_orm.webp",
+    "emissive": null
+  },
+  "mat_ornate_armor_trim": {
+    "category": "ai_photoreal_pbr",
+    "source": "ai/ib1_ornate_armor_trim",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/mat_ornate_armor_trim_albedo.webp",
+    "normal": "assets/textures/mat_ornate_armor_trim_normal.webp",
+    "orm": "assets/textures/mat_ornate_armor_trim_orm.webp",
+    "emissive": null
+  },
+  "mat_forged_steel": {
+    "category": "ai_photoreal_pbr",
+    "source": "ai/ib1_ornate_armor_trim_steel",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/mat_forged_steel_albedo.webp",
+    "normal": "assets/textures/mat_forged_steel_normal.webp",
+    "orm": "assets/textures/mat_forged_steel_orm.webp",
+    "emissive": null
+  },
+  "mat_deathless_gold_platinum": {
+    "category": "ai_photoreal_pbr",
+    "source": "ai/deathless_gold_platinum_trim",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/mat_deathless_gold_platinum_albedo.webp",
+    "normal": "assets/textures/mat_deathless_gold_platinum_normal.webp",
+    "orm": "assets/textures/mat_deathless_gold_platinum_orm.webp",
+    "emissive": "assets/textures/mat_deathless_gold_platinum_emissive.webp"
+  },
+  "mat_royal_gold_filigree": {
+    "category": "ai_photoreal_pbr",
+    "source": "ai/deathless_gold_filigree",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/mat_royal_gold_filigree_albedo.webp",
+    "normal": "assets/textures/mat_royal_gold_filigree_normal.webp",
+    "orm": "assets/textures/mat_royal_gold_filigree_orm.webp",
+    "emissive": null
+  },
+  "mat_aegis_infinity": {
+    "category": "ai_photoreal_pbr",
+    "source": "ai/deathless_aegis_infinity",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/mat_aegis_infinity_albedo.webp",
+    "normal": "assets/textures/mat_aegis_infinity_normal.webp",
+    "orm": "assets/textures/mat_aegis_infinity_orm.webp",
+    "emissive": "assets/textures/mat_aegis_infinity_emissive.webp"
+  },
+  "env_bridge_stone": {
+    "category": "environment_scan",
+    "source": "AmbientCG/PavingStones127_V2",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/env_bridge_stone_albedo.webp",
+    "normal": "assets/textures/env_bridge_stone_normal.webp",
+    "orm": "assets/textures/env_bridge_stone_orm.webp",
+    "emissive": null
+  },
+  "env_vault_plaster": {
+    "category": "environment_scan",
+    "source": "AmbientCG/Plaster001_V2",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/env_vault_plaster_albedo.webp",
+    "normal": "assets/textures/env_vault_plaster_normal.webp",
+    "orm": "assets/textures/env_vault_plaster_orm.webp",
+    "emissive": null
+  },
+  "env_roof_slate": {
+    "category": "environment_scan",
+    "source": "AmbientCG/RoofingTiles003_V2",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/env_roof_slate_albedo.webp",
+    "normal": "assets/textures/env_roof_slate_normal.webp",
+    "orm": "assets/textures/env_roof_slate_orm.webp",
+    "emissive": null
+  },
+  "env_heavy_wood": {
+    "category": "environment_scan",
+    "source": "AmbientCG/Wood051_V2",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/env_heavy_wood_albedo.webp",
+    "normal": "assets/textures/env_heavy_wood_normal.webp",
+    "orm": "assets/textures/env_heavy_wood_orm.webp",
+    "emissive": null
+  },
+  "env_planks": {
+    "category": "environment_scan",
+    "source": "AmbientCG/Planks037A_V2",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/env_planks_albedo.webp",
+    "normal": "assets/textures/env_planks_normal.webp",
+    "orm": "assets/textures/env_planks_orm.webp",
+    "emissive": null
+  },
+  "env_courtyard_grass": {
+    "category": "environment_scan",
+    "source": "AmbientCG/Grass004_V2",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/env_courtyard_grass_albedo.webp",
+    "normal": "assets/textures/env_courtyard_grass_normal.webp",
+    "orm": "assets/textures/env_courtyard_grass_orm.webp",
+    "emissive": null
+  },
+  "env_ruin_ground": {
+    "category": "environment_scan",
+    "source": "AmbientCG/Ground103_V2",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/env_ruin_ground_albedo.webp",
+    "normal": "assets/textures/env_ruin_ground_normal.webp",
+    "orm": "assets/textures/env_ruin_ground_orm.webp",
+    "emissive": null
+  },
+  "mat_damascene_steel": {
+    "category": "procedural_pbr",
+    "source": "procedural_ib1_v2_1024",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/mat_damascene_steel_albedo.webp",
+    "normal": "assets/textures/mat_damascene_steel_normal.webp",
+    "orm": "assets/textures/mat_damascene_steel_orm.webp",
+    "emissive": null
+  },
+  "mat_dark_obsidian": {
+    "category": "procedural_pbr",
+    "source": "procedural_ib1_v2_1024",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/mat_dark_obsidian_albedo.webp",
+    "normal": "assets/textures/mat_dark_obsidian_normal.webp",
+    "orm": "assets/textures/mat_dark_obsidian_orm.webp",
+    "emissive": "assets/textures/mat_dark_obsidian_emissive.webp"
+  },
+  "mat_aged_leather_mail": {
+    "category": "procedural_pbr",
+    "source": "procedural_ib1_v2_1024",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/mat_aged_leather_mail_albedo.webp",
+    "normal": "assets/textures/mat_aged_leather_mail_normal.webp",
+    "orm": "assets/textures/mat_aged_leather_mail_orm.webp",
+    "emissive": null
+  },
+  "mat_bone_chitin": {
+    "category": "procedural_pbr",
+    "source": "procedural_ib1_v2_1024",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/mat_bone_chitin_albedo.webp",
+    "normal": "assets/textures/mat_bone_chitin_normal.webp",
+    "orm": "assets/textures/mat_bone_chitin_orm.webp",
+    "emissive": null
+  },
+  "mat_scifi_rebirth_ceramic": {
+    "category": "procedural_pbr",
+    "source": "procedural_ib1_v2_1024",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/mat_scifi_rebirth_ceramic_albedo.webp",
+    "normal": "assets/textures/mat_scifi_rebirth_ceramic_normal.webp",
+    "orm": "assets/textures/mat_scifi_rebirth_ceramic_orm.webp",
+    "emissive": null
+  },
+  "mat_industrial_vat": {
+    "category": "procedural_pbr",
+    "source": "procedural_ib1_v2_1024",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/mat_industrial_vat_albedo.webp",
+    "normal": "assets/textures/mat_industrial_vat_normal.webp",
+    "orm": "assets/textures/mat_industrial_vat_orm.webp",
+    "emissive": "assets/textures/mat_industrial_vat_emissive.webp"
+  },
+  "mat_weathered_bronze": {
+    "category": "procedural_pbr",
+    "source": "procedural_ib1_v2_1024",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "albedo": "assets/textures/mat_weathered_bronze_albedo.webp",
+    "normal": "assets/textures/mat_weathered_bronze_normal.webp",
+    "orm": "assets/textures/mat_weathered_bronze_orm.webp",
+    "emissive": null
+  }
+}

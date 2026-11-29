@@ -1,0 +1,2472 @@
+/**
+ * Infinity Blade (2010, v1.0-v1.4) - 60 Hz Deterministic 1v1 Duel State Machine,
+ * Damage/Elemental/XP Engine, Survival Mode Rules & v1.3 Human-Controlled Titan PvP.
+ *
+ * Pure ES2024 module with zero external dependencies. Synchronized 1:1 with:
+ *   - `docs/research/00_MASTER_GAME_DESIGN_BIBLE.md`
+ *   - `docs/research/01_combat_and_controls.md`
+ *   - `docs/research/02_items_equipment_and_magic.md`
+ *   - `docs/research/04_enemies_and_bosses.md`
+ *   - `docs/research/05_visuals_ui_audio_and_references.md`
+ */
+
+import {
+  DIR,
+  DIR_NAMES,
+  DIR_ANIM_CLIPS,
+  unitVectorForDir,
+  dot2D,
+  parseEnemyTrajectory,
+  SlashInputBuffer,
+  StabReticleManager,
+  CombatInputController,
+} from './gestures.js';
+import { ComboTracker } from './combo_tracker.js';
+import {
+  RUNE_CONSTANTS,
+  CANONICAL_SPELLS,
+  MagicCastController,
+} from './magic_runes.js';
+
+export const FIXED_DT = 1 / 60;
+const COS_45_DEG = Math.SQRT1_2; // 0.7071067811865476
+
+export const DUEL_STATES = Object.freeze({
+  PRE_COMBAT_INSPECT: 'PRE_COMBAT_INSPECT',
+  ENGAGE_INTRO: 'ENGAGE_INTRO',
+  NEUTRAL_STANDOFF: 'NEUTRAL_STANDOFF',
+  TITAN_GUARD_DEFLECT: 'TITAN_GUARD_DEFLECT',
+  TITAN_STEPBACK: 'TITAN_STEPBACK',
+  TITAN_WINDUP: 'TITAN_WINDUP',
+  TITAN_ACTIVE_SWING: 'TITAN_ACTIVE_SWING',
+  PLAYER_HIT_STAGGER: 'PLAYER_HIT_STAGGER',
+  SWORD_CLASH_QTE: 'SWORD_CLASH_QTE',
+  STAB_OPPORTUNITY: 'STAB_OPPORTUNITY',
+  BREAK_STUN_WINDOW: 'BREAK_STUN_WINDOW',
+  SUPER_SEQUENCE: 'SUPER_SEQUENCE',
+  MAGIC_RUNE_CANVAS: 'MAGIC_RUNE_CANVAS',
+  MAGIC_CAST_EFFECT: 'MAGIC_CAST_EFFECT',
+  RAIDRIAR_THRONE_CHOICE: 'RAIDRIAR_THRONE_CHOICE',
+  FINISHING_BONUS_PHASE: 'FINISHING_BONUS_PHASE',
+  VICTORY_SUMMARY: 'VICTORY_SUMMARY',
+  PLAYER_DEFEAT: 'PLAYER_DEFEAT',
+});
+
+export const ELEMENT_OPPOSITES = Object.freeze({
+  fire: 'ice',
+  ice: 'fire',
+  shock: 'poison',
+  poison: 'shock',
+  light: 'dark',
+  dark: 'light',
+});
+
+export const BREAK_SPECS = Object.freeze({
+  BLOCK_BREAK: Object.freeze({ banner: 'Block Break!', durationSec: 1.35, fastBossSec: 1.15, maxHits: 3 }),
+  DODGE_BREAK: Object.freeze({ banner: 'Dodge Break!!', durationSec: 1.85, heavySlamSec: 2.15, maxHits: 4, heavyMaxHits: 5 }),
+  PARRY_BREAK: Object.freeze({ banner: 'Parry Break!!', durationSec: 2.35, heavyOvercommitSec: 2.95, maxHits: 5, heavyMaxHits: 7 }),
+  STAB_BREAK: Object.freeze({ banner: 'Stab!', durationSec: 2.40, maxHits: 5 }),
+  CLASH_BREAK: Object.freeze({ banner: null, durationSec: 2.65, maxHits: 6 }),
+  SUPER_DIZZY: Object.freeze({ banner: null, durationSec: 2.50, maxHits: 5 }),
+});
+
+export const ARENA_TITAN_TIERS = Object.freeze([
+  Object.freeze({ tier: 1, id: 'titan_09', name: 'Horned Guardian', rig: 'RIG_B_BRUTE', attackBonus: 25, chopElement: null, chopElemBonus: 0, maxPips: 3, speedScalar: 1.00 }),
+  Object.freeze({ tier: 2, id: 'titan_22', name: 'Feral Troll', rig: 'RIG_D_GIANT', attackBonus: 35, chopElement: null, chopElemBonus: 0, unblockableFinisher: true, maxPips: 3, speedScalar: 0.95 }),
+  Object.freeze({ tier: 3, id: 'titan_26', name: 'Iron Golem', rig: 'RIG_E_MECH', attackBonus: 50, chopElement: null, chopElemBonus: 0, unblockableRam: true, maxPips: 4, speedScalar: 1.00 }),
+  Object.freeze({ tier: 4, id: 'titan_02', name: 'Assassin', rig: 'RIG_A_KNIGHT', attackBonus: 40, chopElement: 'shock', chopElemBonus: 5, maxPips: 4, speedScalar: 1.20 }),
+  Object.freeze({ tier: 5, id: 'titan_04', name: 'Iron Guard', rig: 'RIG_A_KNIGHT', attackBonus: 50, chopElement: 'shock', chopElemBonus: 10, maxPips: 5, speedScalar: 1.30 }),
+  Object.freeze({ tier: 6, id: 'titan_07', name: 'The God King', rig: 'RIG_A_KNIGHT', attackBonus: 60, chopElement: 'shock', chopElemBonus: 15, maxPips: 6, speedScalar: 1.40 }),
+]);
+
+/**
+ * Resolve visual sword ribbon trail color & SFX profile per `05` Sec 4 & `00` Sec 4.2.
+ */
+export function resolveWeaponTrailAndFoley(weapon = {}) {
+  const id = String(weapon.id || '').toLowerCase();
+  const name = String(weapon.name || '').toLowerCase();
+
+  if (id === 'wpn_43' || name === 'the infinity blade') {
+    return { trailHex: '#00D8FF', trailMode: 'INFINITY_BLUE', sfxProfile: 'INFINITY_BLADE' };
+  }
+  if (id === 'wpn_20' || name === 'lady finger') {
+    return { trailHex: '#FF77CC', trailMode: 'RAINBOW_HEARTS', sfxProfile: 'LADY_FINGER' };
+  }
+  if (id === 'wpn_30' || name === 'balloon of war') {
+    return { trailHex: '#FF77CC', trailMode: 'RAINBOW_HEARTS', sfxProfile: 'BALLOON_SQUEAK' };
+  }
+  if (id === 'wpn_35' || name === 'touch of death') {
+    return { trailHex: '#FF5A1F', trailMode: 'PHYSICAL_ORANGE', sfxProfile: 'FINGER_SLAP' };
+  }
+
+  const elemTint = {
+    fire: '#FF6B1A',
+    ice: '#5CE6FF',
+    shock: '#8C66FF',
+    poison: '#42E66C',
+    light: '#FFF099',
+    dark: '#9922CC',
+    drain: '#D91E48',
+  };
+  const elem = String(weapon.element || '').toLowerCase();
+  return {
+    trailHex: '#FF5A1F', // Default physical ribbon is fiery red-orange (#FF5A1F)
+    elementOverlayHex: elemTint[elem] || null,
+    trailMode: 'PHYSICAL_ORANGE',
+    sfxProfile: weapon.sfxProfile || 'SWORD_STEEL',
+  };
+}
+
+/**
+ * Exact IB1 Directional Dodge Matrix (`01` Sec 4.1 & `04` Sec 4.2).
+ * - High-origin swings (`L -> R`, `UL -> DR`): Dodge LEFT (toward high origin)
+ * - High-origin swings (`R -> L`, `UR -> DL`): Dodge RIGHT (toward high origin)
+ * - Low rising scoops (`DL -> UR`, `L -> Center` stomp): Dodge RIGHT (away from low scoop)
+ * - Low rising scoops (`DR -> UL`): Dodge LEFT (away from low scoop)
+ * - Centered overheads/uppercuts/thrusts/bashes/stomps (`Up -> Down`, `Down -> Up`, `Center`): BOTH
+ * - Tracking gut-punch / double-arm clap: NEITHER (`[]`, must Block!)
+ */
+export function resolveValidDodgesForSwing(swingSpec = {}) {
+  if (Array.isArray(swingSpec.validDodges)) {
+    return swingSpec.validDodges;
+  }
+  const parsed = parseEnemyTrajectory(swingSpec.trajectory ?? swingSpec.swingTravelDir ?? 'Up -> Down');
+  if (parsed.isTrackingAllSides) {
+    return [];
+  }
+  if (parsed.isLowScoopOriginLeft) {
+    return ['RIGHT'];
+  }
+  if (parsed.isLowScoopOriginRight) {
+    return ['LEFT'];
+  }
+  if (parsed.isCentered || parsed.travelDir === DIR.D || parsed.travelDir === DIR.U) {
+    return ['LEFT', 'RIGHT'];
+  }
+  switch (parsed.travelDir) {
+    case DIR.R: // L -> R
+    case DIR.DR: // UL -> DR
+      return ['LEFT'];
+    case DIR.L: // R -> L
+    case DIR.DL: // UR -> DL
+      return ['RIGHT'];
+    case DIR.UR: // DL -> UR (low-left scoop rising high-right)
+      return ['RIGHT'];
+    case DIR.UL: // DR -> UL (low-right scoop rising high-left)
+      return ['LEFT'];
+    default:
+      return ['LEFT', 'RIGHT'];
+  }
+}
+
+/**
+ * Exact IB1 Parry Vector Check (`01` Sec 4.3):
+ * - Canonical Opposing Parry: `dot(U_player, U_enemy) <= -cos(45°)`
+ * - Authentic IB1 Plane Intersection ("Freak" / Colinear Parry): `abs(dot) >= cos(45°)`
+ * - Special Center Impale Thrust (`Chain B2 Hit 5`, `GK-2 Hit 5`): `DIR.L` or `DIR.R` side-swat deflects!
+ */
+export function isValidParryVector(playerSwipeVec, swingSpec = {}, strictOpposingOnly = false) {
+  if (swingSpec.parryable === false) return false;
+  const cat = String(swingSpec.attackCategory || 'WEAPON_LIGHT').toUpperCase();
+  if (
+    cat === 'SHIELD_BASH' ||
+    cat === 'BODY_KICK_STOMP' ||
+    cat === 'BODY_PUNCH_SWEEP' ||
+    cat === 'GRAB_BITE'
+  ) {
+    return false;
+  }
+
+  const parsed = parseEnemyTrajectory(swingSpec.trajectory ?? swingSpec.swingTravelDir ?? DIR.D);
+  if (parsed.isCenterThrust) {
+    // Horizontal side-deflection (`Left` or `Right`) parries straight center thrusts!
+    return Math.abs(playerSwipeVec.x) >= COS_45_DEG;
+  }
+  if (parsed.travelDir === null) {
+    return false;
+  }
+
+  const enemyVec = parsed.vector;
+  const d = dot2D(playerSwipeVec, enemyVec);
+  if (strictOpposingOnly) {
+    return d <= -COS_45_DEG + 1e-6;
+  }
+  return Math.abs(d) >= COS_45_DEG - 1e-6;
+}
+
+/**
+ * Compute Elemental Affinity Multiplier `M_elem` (`2.0x` Weak, `1.0x` Neutral, `0.5x` Resist, `0.0x` Immune).
+ */
+export function computeTitanElementMultiplier(element, titan = {}) {
+  if (!element) return 0.0;
+  const elem = String(element).toLowerCase();
+
+  // Raidriar Lv 100+ is 100% IMMUNE to ALL Magic & Elemental damage!
+  if (titan.immuneToAllElements || (titan.isRaidriar && (titan.level ?? 50) >= 100)) {
+    return 0.0;
+  }
+  // Construct immunity: Iron Golem / Plated Golem / Zero Mech immune to Poison & Drain (and Zero Mech to Ice/Shock)
+  const immunities = (titan.immunities || []).map((e) => String(e).toLowerCase());
+  if (immunities.includes(elem) || immunities.includes('all')) {
+    return 0.0;
+  }
+
+  const weaknesses = (titan.weaknesses || []).map((e) => String(e).toLowerCase());
+  if (weaknesses.includes(elem)) {
+    // Allow explicit override (e.g. Gortoel 1.5x or standard 2.0x)
+    if (titan.weaknessMultipliers && typeof titan.weaknessMultipliers[elem] === 'number') {
+      return titan.weaknessMultipliers[elem];
+    }
+    return 2.0;
+  }
+
+  const resistances = (titan.resistances || []).map((e) => String(e).toLowerCase());
+  if (resistances.includes(elem)) {
+    return 0.5;
+  }
+
+  // Automatic opposing innate element rule (`Fire <-> Ice`, `Shock <-> Poison`, `Light <-> Dark`)
+  const titanInnate = String(titan.innateElement || '').toLowerCase();
+  if (titanInnate && ELEMENT_OPPOSITES[elem] === titanInnate) {
+    return 2.0;
+  }
+  if (titanInnate && titanInnate === elem) {
+    return 0.5;
+  }
+
+  return 1.0;
+}
+
+/**
+ * Compute flat integer Shield Points drained on a successful block (`01` Sec 4.2).
+ */
+export function computeFlatShieldDrain(
+  baseSwingShieldDrain = 1,
+  bloodlineIndex = 1,
+  hasBluntShieldMod = false
+) {
+  const effectiveBL = Math.max(1, Math.abs(bloodlineIndex));
+  const raw = baseSwingShieldDrain + Math.floor(effectiveBL / 4);
+  const divisor = hasBluntShieldMod ? 2 : 1;
+  return Math.max(1, Math.floor(raw / divisor));
+}
+
+/**
+ * Compute IB1 Post-Battle Victory XP & Canonical `1/N` Equipped-Slot Mastery Split (`01` Sec 7.3 & `02` Sec 6.1).
+ */
+export function computeVictoryRewards({
+  titanLevel = 1,
+  battleDurationSec = 20,
+  overkillHits = 0,
+  maxComboTierReached = 0, // 0=None, 1=Huge, 2=Mega, 3=Ultra
+  shieldHPEnd = 19,
+  maxShieldHP = 19,
+  supersUsed = 0,
+  magicsUsed = 0,
+  xpGearMultiplier = 1.0, // XP+ = 1.15/1.25, XP++ = 1.30/1.50
+  goldPlusBonus = 0.0,
+  equippedItems = [], // Array of 4 (no Ring) or 5 items: { slot, id, name, masteryXP, masteryTargetXP, xpGainMultiplier }
+}) {
+  const L = Math.max(1, titanLevel);
+  const baseBattleXP = 75 + 35 * L;
+
+  const bSpeed =
+    0.30 * Math.max(0, Math.min(1, 1.0 - (battleDurationSec - 15.0) / 75.0));
+  const bFinish =
+    0.02 * Math.min(10, Math.max(0, overkillHits)) +
+    0.05 * Math.max(0, Math.min(1, maxComboTierReached / 3));
+  const bShield =
+    maxShieldHP > 0 ? 0.15 * Math.max(0, Math.min(1, shieldHPEnd / maxShieldHP)) : 0;
+  const bSuper = Math.min(0.15, 0.10 * Math.max(0, supersUsed));
+  const bMagic = Math.min(0.15, 0.075 * Math.max(0, magicsUsed));
+
+  const battleBonusXP = Math.floor(
+    baseBattleXP * (bSpeed + bFinish + bShield + bSuper + bMagic)
+  );
+  const totalXP = Math.floor((baseBattleXP + battleBonusXP) * xpGearMultiplier);
+
+  // Canonical IB1 1/N Slot Split (N = 4 without Ring, N = 5 with Ring)
+  const activeSlots = equippedItems.filter(Boolean);
+  const N = Math.max(1, activeSlots.length || 5);
+  const baseSlotShare = Math.floor(totalXP / N);
+
+  let characterXPGained = 0;
+  let totalDiscardedRedXP = 0;
+  let newlyMasteredSkillPoints = 0;
+
+  const slotBreakdowns = activeSlots.map((item) => {
+    const itemGainMult = item.xpGainMultiplier ?? 1.0;
+    const slotShareXP = Math.floor(baseSlotShare * itemGainMult);
+    const prevXP = item.masteryXP ?? 0;
+    const targetXP = item.masteryTargetXP ?? 1000;
+    const wasAlreadyMastered = prevXP >= targetXP;
+
+    if (wasAlreadyMastered) {
+      totalDiscardedRedXP += slotShareXP;
+      return {
+        slot: item.slot,
+        id: item.id,
+        name: item.name,
+        slotShareXP,
+        absorbedXP: 0,
+        discardedRedXP: slotShareXP,
+        newMasteryXP: targetXP,
+        masteryTargetXP: targetXP,
+        wasAlreadyMastered: true,
+        justMastered: false,
+      };
+    }
+
+    const remaining = Math.max(0, targetXP - prevXP);
+    const absorbedXP = Math.min(slotShareXP, remaining);
+    const discardedOverflow = Math.max(0, slotShareXP - absorbedXP);
+    const newMasteryXP = prevXP + absorbedXP;
+    const justMastered = newMasteryXP >= targetXP;
+
+    characterXPGained += absorbedXP;
+    if (justMastered) {
+      newlyMasteredSkillPoints += 1;
+    }
+
+    return {
+      slot: item.slot,
+      id: item.id,
+      name: item.name,
+      slotShareXP,
+      absorbedXP,
+      discardedRedXP: discardedOverflow,
+      newMasteryXP,
+      masteryTargetXP: targetXP,
+      wasAlreadyMastered: false,
+      justMastered,
+    };
+  });
+
+  const overkillGold = overkillHits * (5 + Math.floor(L * 0.8));
+  const battleGoldDrop = Math.floor(
+    (40 + 28 * L + 8 * Math.pow(L, 1.35) + overkillGold) * (1 + goldPlusBonus)
+  );
+
+  return {
+    baseBattleXP,
+    modifiers: {
+      killSpeed: bSpeed,
+      finishingBonus: bFinish,
+      shieldRemaining: bShield,
+      superUsed: bSuper,
+      magicUsed: bMagic,
+    },
+    battleBonusXP,
+    totalXP,
+    occupiedSlotsCount: N,
+    baseSlotShareXP: baseSlotShare,
+    characterXPGained,
+    totalDiscardedRedXP,
+    newlyMasteredSkillPoints,
+    slotBreakdowns,
+    overkillGold,
+    battleGoldDrop,
+  };
+}
+
+/**
+ * Update 1.3 `Infinity Blade: Arena` Human-Controlled Titan PvP Controller.
+ * Implements:
+ *   - 8-directional swipe-to-attack + 1-slot next-swing buffer
+ *   - Left vertical Attack Speed / Power Slider `[0.0 Fast/Light .. 1.0 Slow/Heavy Chop]`
+ *   - Attack Chain Pips (`3..6` pips; `0.85s` voluntary pause resets chain before break!)
+ *   - `4.0s` Idle Exhaustion Timer -> forces Titan self-Dizzy if turtling
+ *   - Damage-popping Fury Skulls when Knight hits stunned Titan (`-0.12s` stun shave + Fury Tier 1..3)
+ */
+export class ArenaTitanController {
+  constructor(titanTierNumber = 1, rng = Math.random) {
+    this.rng = rng;
+    this.selectTier(titanTierNumber);
+  }
+
+  selectTier(titanTierNumber = 1) {
+    const idx = Math.max(0, Math.min(ARENA_TITAN_TIERS.length - 1, titanTierNumber - 1));
+    this.tierSpec = ARENA_TITAN_TIERS[idx];
+    this.resetRound();
+  }
+
+  resetRound() {
+    this.speedPowerSlider = 0.35; // 0.0 = Fast/Light, 1.0 = Slow/Heavy Chop
+    this.maxPips = this.tierSpec.maxPips;
+    this.remainingPips = this.maxPips;
+    this.timeSinceLastSwingSec = 0;
+    this.idleExhaustionRemainingSec = 4.0;
+    this.furyPoints = 0; // 3 skulls = Tier 1, 6 = Tier 2, 9 = Tier 3
+    this.furyTier = 0;
+    this.activeSkulls = [];
+    this.bufferedCommand = null;
+    this._skullSeq = 0;
+  }
+
+  setSlider(value01) {
+    this.speedPowerSlider = Math.max(0, Math.min(1, Number(value01) || 0));
+  }
+
+  /**
+   * Spawn a glowing Fury Skull on the Titan's body when the Knight lands a hit during stun.
+   */
+  spawnDamageSkull(viewportWidth = 480, viewportHeight = 320) {
+    this._skullSeq += 1;
+    const skull = {
+      id: `skull_${this._skullSeq}`,
+      x: viewportWidth * (0.30 + 0.40 * this.rng()),
+      yUp: viewportHeight * (0.28 + 0.44 * this.rng()),
+      radiusPt: 30,
+      remainingSec: 0.55,
+    };
+    this.activeSkulls.push(skull);
+    return skull;
+  }
+
+  /**
+   * Human Titan taps screen at (x, yUp) during stun to pop a Fury Skull.
+   */
+  tapSkull(x, yUp) {
+    for (let i = this.activeSkulls.length - 1; i >= 0; i -= 1) {
+      const sk = this.activeSkulls[i];
+      if (Math.hypot(x - sk.x, yUp - sk.yUp) <= sk.radiusPt) {
+        this.activeSkulls.splice(i, 1);
+        this.furyPoints = Math.min(9, this.furyPoints + 1);
+        this.furyTier = Math.floor(this.furyPoints / 3);
+        return {
+          popped: true,
+          stunReductionSec: 0.12,
+          furyPoints: this.furyPoints,
+          furyTier: this.furyTier,
+        };
+      }
+    }
+    return { popped: false, stunReductionSec: 0, furyPoints: this.furyPoints, furyTier: this.furyTier };
+  }
+
+  /**
+   * Build a `TitanSwingSpec` from a human Titan's 8-directional swipe + current Slider setting.
+   */
+  commandSwipeAttack(dir8) {
+    if (this.remainingPips <= 0) return null;
+    const dir = dir8 & 7;
+    const s = this.speedPowerSlider; // 0 = Fast/Light, 1 = Slow/Heavy Chop
+
+    // Interpolate speed (1.25x fast -> 0.75x heavy) and damage (0.65x -> 1.50x)
+    const sliderAnimSpeed = 1.25 - 0.50 * s;
+    const effectiveSpeed = sliderAnimSpeed * this.tierSpec.speedScalar;
+    const baseWindupSec = 0.50 / effectiveSpeed;
+    const dmgMultiplier = 0.65 + 0.85 * s;
+    const isHeavyChop = s >= 0.70;
+    const shieldDrain = s < 0.35 ? 1 : s < 0.70 ? 2 : 3;
+
+    this.remainingPips -= 1;
+    this.timeSinceLastSwingSec = 0;
+    this.idleExhaustionRemainingSec = 4.0;
+    const isFinalPip = this.remainingPips === 0;
+
+    return {
+      moveName: isHeavyChop ? 'Titan Heavy Chop' : 'Titan Arena Slash',
+      attackCategory: isHeavyChop ? 'WEAPON_HEAVY' : 'WEAPON_LIGHT',
+      swingTravelDir: dir,
+      windupDurationSec: baseWindupSec,
+      scratchable: baseWindupSec >= 0.65,
+      parryable: true,
+      clashChanceOnParry: isHeavyChop ? 0.25 : 0.0,
+      blockBehavior:
+        isFinalPip && isHeavyChop && this.tierSpec.unblockableFinisher
+          ? 'GUARD_CRUSH_UNBLOCKABLE'
+          : 'BLOCKABLE',
+      shieldDrainPoints: shieldDrain,
+      validDodges: resolveValidDodgesForSwing({ swingTravelDir: dir }),
+      damageMultiplier: dmgMultiplier,
+      bonusElement: isHeavyChop ? this.tierSpec.chopElement : null,
+      bonusElementDamage: isHeavyChop ? this.tierSpec.chopElemBonus : 0,
+      triggersBreakOnDefense: {
+        parry: isFinalPip,
+        dodge: isFinalPip,
+        block: isFinalPip && isHeavyChop,
+      },
+      isFinalChainPip: isFinalPip,
+    };
+  }
+
+  /**
+   * Consume 1 Chain Pip & accumulated Fury Tier (`1..3`) to launch an unparryable Fury Combo!
+   */
+  activateFuryChain() {
+    if (this.furyTier <= 0 || this.remainingPips <= 0) return null;
+    const tier = this.furyTier;
+    const hitCount = tier === 1 ? 2 : tier === 2 ? 3 : 4;
+    this.furyPoints = 0;
+    this.furyTier = 0;
+    this.remainingPips -= 1;
+    this.timeSinceLastSwingSec = 0;
+    this.idleExhaustionRemainingSec = 4.0;
+
+    const swings = [];
+    for (let i = 0; i < hitCount; i += 1) {
+      const isLast = i === hitCount - 1;
+      swings.push({
+        moveName: isLast ? 'Titan Fury Finisher Slam' : `Titan Fury Kick/Bash ${i + 1}`,
+        attackCategory: i % 2 === 0 ? 'SHIELD_BASH' : 'BODY_KICK_STOMP',
+        trajectory: isLast ? 'Up -> Down' : i % 2 === 0 ? 'Center' : 'L -> R',
+        windupDurationSec: (isLast ? 0.58 : 0.42) / this.tierSpec.speedScalar,
+        scratchable: false,
+        parryable: false,
+        clashChanceOnParry: 0,
+        blockBehavior: i % 2 === 0 || isLast ? 'GUARD_CRUSH_UNBLOCKABLE' : 'BLOCKABLE',
+        shieldDrainPoints: 2,
+        validDodges: i % 2 === 0 || isLast ? ['LEFT', 'RIGHT'] : ['LEFT'],
+        damageMultiplier: isLast ? 1.45 : 0.95,
+        bonusElement: this.tierSpec.chopElement,
+        bonusElementDamage: this.tierSpec.chopElemBonus,
+        triggersBreakOnDefense: {
+          parry: false,
+          dodge: isLast,
+          block: false,
+        },
+        isFinalChainPip: isLast,
+      });
+    }
+    return swings;
+  }
+
+  /**
+   * Update Titan timers while in neutral/between-swings (`isTitanNeutral`) or stunned (`isTitanStunned`).
+   */
+  update(dt, { isTitanNeutral = false } = {}) {
+    // Tick active Fury Skulls
+    for (let i = this.activeSkulls.length - 1; i >= 0; i -= 1) {
+      this.activeSkulls[i].remainingSec -= dt;
+      if (this.activeSkulls[i].remainingSec <= 0) {
+        this.activeSkulls.splice(i, 1);
+      }
+    }
+
+    if (isTitanNeutral) {
+      this.timeSinceLastSwingSec += dt;
+      // Pausing 0.85s mid-chain voluntarily resets Chain Pips before exhausting the final pip!
+      if (this.remainingPips < this.maxPips && this.timeSinceLastSwingSec >= 0.85) {
+        this.remainingPips = this.maxPips;
+      }
+
+      this.idleExhaustionRemainingSec -= dt;
+      if (this.idleExhaustionRemainingSec <= 0) {
+        this.idleExhaustionRemainingSec = 4.0;
+        this.remainingPips = this.maxPips;
+        return { selfDizzyTriggered: true };
+      }
+    }
+    return { selfDizzyTriggered: false };
+  }
+}
+
+/**
+ * Master 60 Hz Deterministic IB1 Combat Duel Engine (`CombatFSM`).
+ */
+export class CombatFSM {
+  constructor(options = {}) {
+    this.rng = options.rng ?? Math.random;
+    this.strictOpposingParryOnly = options.strictOpposingParryOnly ?? false;
+    this.mode = options.mode ?? 'CAMPAIGN'; // 'CAMPAIGN' | 'SURVIVAL' | 'ARENA_PVP'
+    this.bloodlineIndex = options.bloodlineIndex ?? 1;
+    this.onEvent = options.onEvent ?? null;
+    this.enemyChainProvider = options.enemyChainProvider ?? null;
+
+    this.comboTracker = new ComboTracker();
+    this.slashBuffer = new SlashInputBuffer();
+    this.stabManager = new StabReticleManager();
+    this.magicController = new MagicCastController({
+      spellsDb: options.spellsDb ?? CANONICAL_SPELLS,
+    });
+    this.input =
+      options.inputController ??
+      new CombatInputController({
+        stabTestCallback: (x, yUp, bullseyeOnly) =>
+          this.stabManager.hitTest(x, yUp, bullseyeOnly),
+      });
+
+    this.superMeter = options.initialSuperMeter ?? 0; // Persists across battles in a Bloodline!
+    this.initBattle(options.playerSpec, options.titanSpec, { autoEngage: false });
+  }
+
+  _emit(type, detail = {}) {
+    const evt = { type, state: this.state, battleTimeSec: this.battleTimeSec, ...detail };
+    this.eventLog.push(evt);
+    if (typeof this.onEvent === 'function') {
+      this.onEvent(evt);
+    }
+    return evt;
+  }
+
+  /**
+   * Initialize or transition to a new battle.
+   * Supports:
+   *   - Standard Campaign (`ShieldHP` resets 100%, `SuperMeter` persists)
+   *   - Survival Mode (`PlayerHP` persists unless Armor upgraded, `ShieldHP` resets 100%)
+   *   - Zero Mech -> Archarin (`preserveAllState: true` = zero heal, zero shield refill!)
+   */
+  initBattle(playerSpec = {}, titanSpec = {}, opts = {}) {
+    const baseHealth = playerSpec.baseHealth ?? 2;
+    const gearHealth = playerSpec.gearHealth ?? 8;
+    const allocatedHealth = playerSpec.allocatedHealth ?? 0;
+    const totalHealthPts = playerSpec.totalHealthStat ?? baseHealth + allocatedHealth + gearHealth;
+    const computedMaxHP = playerSpec.maxHP ?? 60 * totalHealthPts;
+
+    const totalAttack =
+      playerSpec.totalAttackStat ??
+      (playerSpec.baseAttack ?? 10) +
+        (playerSpec.allocatedAttack ?? 0) +
+        (playerSpec.weaponAttackBonus ?? 4);
+
+    const totalShield =
+      playerSpec.totalShieldStat ??
+      (playerSpec.baseShield ?? 10) +
+        (playerSpec.allocatedShield ?? 0) +
+        (playerSpec.shieldBonus ?? 9);
+
+    const totalMagic =
+      playerSpec.totalMagicStat ??
+      (playerSpec.baseMagic ?? 10) +
+        (playerSpec.allocatedMagic ?? 0) +
+        (playerSpec.ringMagicBonus ?? 0);
+
+    const preserveHP = Boolean(opts.preservePlayerHP || opts.preserveAllState);
+    const preserveShield = Boolean(opts.preserveAllState);
+
+    this.player = {
+      maxHP: computedMaxHP,
+      hp:
+        preserveHP && this.player
+          ? Math.max(1, Math.min(computedMaxHP, this.player.hp))
+          : Math.min(computedMaxHP, playerSpec.currentHP ?? computedMaxHP),
+      attackStat: totalAttack,
+      weaponPhysBonus: 0, // Already folded into totalAttack unless passed separately
+      weapon: playerSpec.weapon ?? { id: 'wpn_01', name: 'Steel Sword', element: null, elementBonus: 0 },
+      maxShieldHP: totalShield,
+      shieldHP:
+        preserveShield && this.player
+          ? Math.min(totalShield, this.player.shieldHP)
+          : totalShield,
+      shieldBroken:
+        preserveShield && this.player ? Boolean(this.player.shieldBroken) : false,
+      shieldResistances: (playerSpec.shieldResistances || []).map((e) => String(e).toLowerCase()),
+      hasBluntShieldMod: Boolean(playerSpec.hasBluntShieldMod),
+      magicStat: totalMagic,
+      ring: playerSpec.ring ?? null,
+      superChargeMultiplier: playerSpec.superChargeMultiplier ?? 1.0,
+      xpGearMultiplier: playerSpec.xpGearMultiplier ?? 1.0,
+      goldPlusBonus: playerSpec.goldPlusBonus ?? 0.0,
+      equippedItems: playerSpec.equippedItems ?? [],
+      trailProfile: resolveWeaponTrailAndFoley(playerSpec.weapon),
+    };
+
+    // Archarin mirror-stat support (`04` Sec 6.6)
+    const isArcharin = Boolean(titanSpec.isArcharin || titanSpec.id === 'titan_08');
+    const titanMaxHP = isArcharin
+      ? Math.max(12000, this.player.maxHP)
+      : titanSpec.maxHP ?? 360;
+    const titanSlashDmg = isArcharin
+      ? Math.max(950, Math.round(1.15 * this.player.attackStat))
+      : titanSpec.slashDamage ?? 35;
+
+    this.titan = {
+      id: titanSpec.id ?? 'titan_09',
+      name: titanSpec.name ?? 'Horned Guardian',
+      level: titanSpec.level ?? 1,
+      rig: titanSpec.rig ?? 'RIG_B_BRUTE',
+      maxHP: titanMaxHP,
+      hp: titanSpec.currentHP ?? titanMaxHP,
+      slashDamage: titanSlashDmg,
+      elementalType: titanSpec.elementalType ? String(titanSpec.elementalType).toLowerCase() : null,
+      elementalDamage: titanSpec.elementalDamage ?? (isArcharin ? Math.round(titanSlashDmg * 0.45) : 0),
+      innateElement: titanSpec.innateElement ? String(titanSpec.innateElement).toLowerCase() : null,
+      immunities: titanSpec.immunities ?? [],
+      resistances: titanSpec.resistances ?? [],
+      weaknesses: titanSpec.weaknesses ?? [],
+      weaknessMultipliers: titanSpec.weaknessMultipliers ?? null,
+      isRaidriar: Boolean(titanSpec.isRaidriar || titanSpec.id === 'titan_07'),
+      isFirstRaidriarKillRun: Boolean(titanSpec.isFirstRaidriarKillRun),
+      raidriarChoiceTriggered: false,
+      raidriarPhase2: false,
+      immuneToAllElements: Boolean(titanSpec.immuneToAllElements),
+      isFastBoss: Boolean(titanSpec.isFastBoss || titanSpec.rig === 'RIG_C_DUAL'),
+      parriesRequiredToBreak: titanSpec.parriesRequiredToBreak ?? 1,
+      disarmStage: titanSpec.disarmStage ?? 0, // For RIG_D_GIANT: 0=1H, 1=2H Trunk/Pillar, 2=Bare-Handed
+      undisarmable: Boolean(titanSpec.undisarmable || titanSpec.id === 'titan_25'), // Gortoel
+      speedScalar: titanSpec.speedScalar ?? 1.0,
+      chains: titanSpec.chains ?? null,
+    };
+
+    this.magicController.configureRing(this.player.ring, this.player.magicStat);
+    if (opts.preserveAllState && opts.previousMagicCooldownSec !== undefined) {
+      this.magicController.cooldownRemainingSec = opts.previousMagicCooldownSec;
+    }
+    this.input.magicEquipped = this.magicController.hasCastableSpells();
+
+    this.comboTracker.resetBattleStats();
+    this.slashBuffer.reset();
+    this.stabManager.reset();
+
+    // Live per-battle state & timers
+    this.eventLog = [];
+    this.battleTimeSec = 0;
+    this.worldTimeScale = 1.0;
+    this.microSlowMoTimerSec = 0;
+    this.hitstopTimerSec = 0;
+    this.clashCooldownSec = 0;
+
+    // Dodge & Block state (Zero Dodge Stamina in IB1!)
+    this.dodge = {
+      phase: 'NONE', // 'NONE' | 'STARTUP' | 'ACTIVE' | 'RECOVERY'
+      side: null, // 'LEFT' | 'RIGHT'
+      held: false,
+      timerSec: 0,
+    };
+    this.block = {
+      held: false,
+      startupTimerSec: 0,
+      releaseTimerSec: 0,
+    };
+
+    // Active Titan chain & swing state
+    this.activeChain = [];
+    this.chainIndex = 0;
+    this.currentSwing = null;
+    this.swingElapsedSec = 0;
+    this.scratchedCurrentSwing = false;
+    this.parriesLandedInChain = 0;
+
+    // Break / Clash / Super / Finishing / Status state
+    this.stateTimerSec = 0;
+    this.breakMaxHits = 0;
+    this.breakHitsLanded = 0;
+    this.lastUltraFinisherTimeSec = -999;
+    this.superCarryoverActive = false;
+    this.superPhase = 'NONE';
+
+    this.clash = {
+      meter: 0.50,
+      timerSec: 0,
+      pushDecayRate: 0.32,
+      tapsThisSecond: 0,
+      tapWindowAccumSec: 0,
+    };
+
+    this.activeDots = []; // { spellId, element, dmgPerTick, ticksRemaining, tickTimerSec }
+    this.chillRemainingSec = 0;
+
+    // Battle XP & Telemetry counters
+    this.metrics = {
+      parries: 0,
+      dodges: 0,
+      blocks: 0,
+      scratches: 0,
+      stabs: 0,
+      supersUsed: 0,
+      magicsUsed: 0,
+      overkillHits: 0,
+      finishingCooldownSec: 0,
+      damageTakenHP: 0,
+      counterHitsLanded: 0,
+    };
+
+    this.victoryRewards = null;
+    this.endingTriggered = null;
+
+    this.arenaTitanController =
+      this.mode === 'ARENA_PVP'
+        ? opts.arenaTitanController ?? new ArenaTitanController(opts.arenaTitanTier ?? 1, this.rng)
+        : null;
+
+    if (opts.autoEngage) {
+      this.engageCombat(Boolean(opts.skipIntro));
+    } else {
+      this._enterState(DUEL_STATES.PRE_COMBAT_INSPECT, 0);
+    }
+  }
+
+  /**
+   * Survival Mode between-round Armor Upgrade Full-Heal rule (`01` Sec 8.1):
+   * Purchasing & equipping a new Armor suit replenishes PlayerHP to 100%!
+   */
+  applySurvivalArmorUpgrade(newGearHealthBonus, basePlusAllocHealth = 2) {
+    const newMaxHP = 60 * (basePlusAllocHealth + newGearHealthBonus);
+    this.player.maxHP = newMaxHP;
+    this.player.hp = newMaxHP;
+    this._emit('SURVIVAL_ARMOR_FULL_HEAL', { maxHP: newMaxHP });
+  }
+
+  engageCombat(skipIntro = false) {
+    if (skipIntro) {
+      this._enterNeutralStandoff(0.45);
+    } else {
+      this._enterState(DUEL_STATES.ENGAGE_INTRO, 0.80);
+    }
+  }
+
+  _enterState(nextState, durationSec = 0) {
+    const prev = this.state;
+    this.state = nextState;
+    this.stateTimerSec = durationSec;
+
+    if (nextState === DUEL_STATES.SWORD_CLASH_QTE) {
+      this.input.setMode('CLASH_QTE');
+      this.worldTimeScale = 1.0;
+    } else if (nextState === DUEL_STATES.MAGIC_RUNE_CANVAS) {
+      this.input.setMode('MAGIC_RUNE');
+      this.worldTimeScale = RUNE_CONSTANTS.SLOW_MO_TIME_SCALE;
+    } else if (nextState === DUEL_STATES.FINISHING_BONUS_PHASE) {
+      this.input.setMode('COMBAT');
+      this.worldTimeScale = 0.35;
+    } else if (nextState !== DUEL_STATES.SUPER_SEQUENCE) {
+      this.input.setMode('COMBAT');
+      if (this.microSlowMoTimerSec <= 0) {
+        this.worldTimeScale = 1.0;
+      }
+    }
+
+    this._emit('STATE_CHANGED', { from: prev, to: nextState, durationSec });
+  }
+
+  _enterNeutralStandoff(decisionDelaySec = null) {
+    const isEnraged = this.titan.hp <= 0.35 * this.titan.maxHP;
+    const defaultDelay = isEnraged
+      ? 0.25
+      : 0.35 + 0.55 * this.rng();
+    this.activeChain = [];
+    this.chainIndex = 0;
+    this.currentSwing = null;
+    this.parriesLandedInChain = 0;
+    this._enterState(DUEL_STATES.NEUTRAL_STANDOFF, decisionDelaySec ?? defaultDelay);
+  }
+
+  _addSuper(amountBase) {
+    if (amountBase <= 0) return;
+    const prev = this.superMeter;
+    const scaled = amountBase * (this.player.superChargeMultiplier ?? 1.0);
+    this.superMeter = Math.min(100.0, this.superMeter + scaled);
+    if (prev < 100.0 && this.superMeter >= 100.0) {
+      this._emit('BANNER_CALLOUT', { banner: 'SUPER READY!' });
+    }
+  }
+
+  _computeEffectiveTitanAnimSpeed() {
+    const bl = Math.max(1, Math.abs(this.bloodlineIndex));
+    const blScalar = Math.min(1.42, 1.0 + 0.035 * (bl - 1));
+    const rageScalar = this.titan.hp <= 0.35 * this.titan.maxHP ? 1.15 : 1.0;
+    const phase2Scalar = this.titan.raidriarPhase2 ? 1.20 : 1.0;
+    const totalPreChill = Math.min(1.60, this.titan.speedScalar * blScalar * rageScalar * phase2Scalar);
+    const chillScalar = this.chillRemainingSec > 0 ? 0.85 : 1.0;
+    return totalPreChill * chillScalar;
+  }
+
+  _buildDefaultTitanChain() {
+    if (typeof this.enemyChainProvider === 'function') {
+      const custom = this.enemyChainProvider(this.titan, this);
+      if (Array.isArray(custom) && custom.length > 0) return custom;
+    }
+    if (Array.isArray(this.titan.chains) && this.titan.chains.length > 0) {
+      const idx = Math.floor(this.rng() * this.titan.chains.length) % this.titan.chains.length;
+      return this.titan.chains[idx];
+    }
+
+    // Built-in canonical fallback chains per Rig Class (including Giant Disarm stages D1 -> D2 -> D3)
+    if (this.titan.rig === 'RIG_D_GIANT') {
+      if (this.titan.disarmStage >= 2 && !this.titan.undisarmable) {
+        // Chain D3: Bare-Handed Brawler (Tracking Gut-Punch -> Clap -> Bear-Grab)
+        return [
+          {
+            moveName: 'Center Gut-Punch Haymaker',
+            attackCategory: 'BODY_PUNCH_SWEEP',
+            trajectory: 'Center (Tracking Fist)',
+            windupDurationSec: 0.58,
+            parryable: false,
+            blockBehavior: 'BLOCKABLE',
+            shieldDrainPoints: 2,
+            validDodges: [],
+            triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+          },
+          {
+            moveName: 'Double-Arm Wide Clap',
+            attackCategory: 'BODY_PUNCH_SWEEP',
+            trajectory: 'Both Sides -> Center',
+            windupDurationSec: 0.60,
+            parryable: false,
+            blockBehavior: 'BLOCKABLE',
+            shieldDrainPoints: 3,
+            validDodges: [],
+            triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+          },
+          {
+            moveName: 'Two-Handed Bear-Grab Slam',
+            attackCategory: 'GRAB_BITE',
+            trajectory: 'Center',
+            windupDurationSec: 0.78,
+            parryable: false,
+            blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+            shieldDrainPoints: 3,
+            validDodges: ['LEFT', 'RIGHT'],
+            isHeavySlam: true,
+            triggersBreakOnDefense: { parry: false, dodge: true, block: false },
+          },
+        ];
+      }
+      if (this.titan.disarmStage === 1 || this.titan.undisarmable) {
+        // Chain D2: Pillar / Tree-Trunk Bash and Slam
+        return [
+          { isStepback: true, windupDurationSec: 0.50, moveName: 'Lumbering Stepback' },
+          {
+            moveName: 'Battering-Ram Sweep R->L',
+            attackCategory: 'WEAPON_HEAVY',
+            trajectory: 'R -> L',
+            windupDurationSec: 0.76,
+            parryable: true,
+            blockBehavior: 'BLOCKABLE',
+            shieldDrainPoints: 3,
+            triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+          },
+          {
+            moveName: 'Reverse Trunk Sweep L->R',
+            attackCategory: 'WEAPON_HEAVY',
+            trajectory: 'L -> R',
+            windupDurationSec: 0.74,
+            parryable: true,
+            blockBehavior: 'BLOCKABLE',
+            shieldDrainPoints: 3,
+            triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+          },
+          {
+            moveName: 'Pillar Caber Slam',
+            attackCategory: 'WEAPON_HEAVY',
+            trajectory: 'Up -> Down',
+            windupDurationSec: 0.85,
+            parryable: true,
+            isHeavyOvercommit: true,
+            blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+            shieldDrainPoints: 3,
+            triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+          },
+        ];
+      }
+    }
+
+    // Standard 3-hit Knight/Brute Cross-Combo (`UL->DR`, `R->L`, `Up->Down`)
+    return [
+      {
+        moveName: 'Forehand Diagonal Cut',
+        attackCategory: 'WEAPON_LIGHT',
+        trajectory: 'UL -> DR',
+        windupDurationSec: 0.52,
+        parryable: true,
+        blockBehavior: 'BLOCKABLE',
+        shieldDrainPoints: 1,
+        triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+      },
+      {
+        moveName: 'Backhand Horizontal Return',
+        attackCategory: 'WEAPON_LIGHT',
+        trajectory: 'R -> L',
+        windupDurationSec: 0.44,
+        parryable: true,
+        blockBehavior: 'BLOCKABLE',
+        shieldDrainPoints: 1,
+        triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+      },
+      {
+        moveName: 'Delayed Overhead Chop',
+        attackCategory: 'WEAPON_HEAVY',
+        trajectory: 'Up -> Down',
+        windupDurationSec: 0.70,
+        parryable: true,
+        clashChanceOnParry: 0.25,
+        damageMultiplier: 1.5,
+        blockBehavior: 'BLOCKABLE',
+        shieldDrainPoints: 3,
+        triggersBreakOnDefense: { parry: true, dodge: true, block: true },
+      },
+    ];
+  }
+
+  /**
+   * Explicitly launch a specific Titan chain (accepts either a raw Array of swings
+   * OR an `ATTACK_CHAINS` object `{ isFuryStepback, stepbackMs, strikes }` from `enemy_ai.js`).
+   */
+  startTitanChain(chainInput) {
+    let swingsArray = null;
+    if (Array.isArray(chainInput)) {
+      swingsArray = chainInput.slice();
+    } else if (chainInput && Array.isArray(chainInput.strikes)) {
+      swingsArray = [];
+      if (chainInput.isFuryStepback && (chainInput.stepbackMs ?? 0) > 0) {
+        swingsArray.push({
+          isStepback: true,
+          moveName: `${chainInput.name || chainInput.id} Stepback`,
+          windupDurationSec: chainInput.stepbackMs / 1000,
+        });
+      }
+      swingsArray.push(...chainInput.strikes);
+    }
+    if (!swingsArray || swingsArray.length === 0) return;
+    this.activeChain = swingsArray;
+    this.chainIndex = 0;
+    this.parriesLandedInChain = 0;
+    this._loadCurrentChainSwing();
+  }
+
+  _loadCurrentChainSwing() {
+    if (this.chainIndex >= this.activeChain.length) {
+      this._enterNeutralStandoff();
+      return;
+    }
+
+    const raw = this.activeChain[this.chainIndex];
+    const animSpeed = this._computeEffectiveTitanAnimSpeed();
+
+    if (raw.isStepback) {
+      const dur = (raw.windupDurationSec ?? 0.40) / animSpeed;
+      this.currentSwing = raw;
+      this.swingElapsedSec = 0;
+      this._enterState(DUEL_STATES.TITAN_STEPBACK, dur);
+      return;
+    }
+
+    const baseWindup = raw.windupDurationSec ?? 0.55;
+    const scaledWindup = baseWindup / animSpeed;
+    const parryLead = (this.titan.isFastBoss ? 0.20 : 0.24) / Math.max(1.0, animSpeed * 0.85);
+    const activeWindowWidth = parryLead + 0.03;
+    const windupBeforeParry = Math.max(0.05, scaledWindup - parryLead);
+
+    this.currentSwing = {
+      ...raw,
+      scaledWindupSec: scaledWindup,
+      windupPhaseSec: windupBeforeParry,
+      parryLeadSec: parryLead,
+      activeWindowSec: activeWindowWidth,
+      scratchable: raw.scratchable ?? baseWindup >= 0.65,
+      validDodges: resolveValidDodgesForSwing(raw),
+    };
+    this.swingElapsedSec = 0;
+    this.scratchedCurrentSwing = false;
+    this._enterState(DUEL_STATES.TITAN_WINDUP, windupBeforeParry);
+  }
+
+  _advanceChainOrNeutral() {
+    this.chainIndex += 1;
+    if (this.chainIndex < this.activeChain.length) {
+      this._loadCurrentChainSwing();
+    } else {
+      this._enterNeutralStandoff();
+    }
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Damage, Break, Disarm & Death Resolution                                 */
+  /* ------------------------------------------------------------------------ */
+
+  _calculatePlayerSlashDamage(physMultiplier, elemMultiplier) {
+    const baseAtk = this.player.attackStat + (this.player.weaponPhysBonus ?? 0);
+    const physHitDmg = Math.max(1, Math.floor(baseAtk * physMultiplier));
+
+    let elemHitDmg = 0;
+    let wasImmune = false;
+    const wpn = this.player.weapon || {};
+    const wpnElem = wpn.element ? String(wpn.element).toLowerCase() : null;
+    const wpnElemBonus = Number(wpn.elementBonus ?? 0);
+
+    if (wpnElem && wpnElemBonus > 0 && elemMultiplier > 0) {
+      const mElem = computeTitanElementMultiplier(wpnElem, this.titan);
+      if (mElem === 0) {
+        wasImmune = true;
+      } else {
+        elemHitDmg = Math.floor(wpnElemBonus * mElem * elemMultiplier);
+      }
+    }
+
+    return {
+      physHitDmg,
+      elemHitDmg,
+      totalHitDmg: physHitDmg + elemHitDmg,
+      weaponElement: wpnElem,
+      wasImmune,
+    };
+  }
+
+  _applyDamageToTitan(totalDmg, { weaponElement = null, elemHitDmg = 0, wasImmune = false, source = 'SLASH' } = {}) {
+    if (wasImmune) {
+      this._emit('BANNER_CALLOUT', { banner: 'IMMUNE!', source });
+    }
+
+    const actualDealt = Math.max(0, Math.min(this.titan.hp, totalDmg));
+    this.titan.hp = Math.max(0, this.titan.hp - totalDmg);
+    this.metrics.counterHitsLanded += 1;
+
+    // Weapon `Drain` passive life-steal (`100%` of actual Drain elem damage dealt heals Siris!)
+    if (weaponElement === 'drain' && elemHitDmg > 0 && actualDealt > 0) {
+      const drainHeal = Math.min(elemHitDmg, actualDealt);
+      this.player.hp = Math.min(this.player.maxHP, this.player.hp + drainHeal);
+      this._emit('PLAYER_DRAIN_HEAL', { amount: drainHeal, playerHP: this.player.hp });
+    }
+
+    // Arena PvP: spawn floating Fury Skulls on Titan screen when Knight hits stunned Titan!
+    if (this.arenaTitanController && source === 'SLASH') {
+      this.arenaTitanController.spawnDamageSkull(
+        this.input.viewportWidth,
+        this.input.viewportHeight
+      );
+    }
+
+    // Check Raidriar <= 33% HP Mid-Fight Disarm Choice (`04` Sec 6.3 & `03` Sec 4.2)
+    if (
+      this.titan.isRaidriar &&
+      !this.titan.raidriarPhase2 &&
+      this.titan.hp > 0 &&
+      this.titan.hp <= 0.33 * this.titan.maxHP
+    ) {
+      if (this.titan.isFirstRaidriarKillRun && !this.titan.raidriarChoiceTriggered) {
+        this.titan.raidriarChoiceTriggered = true;
+        this.slashBuffer.reset();
+        this._enterState(DUEL_STATES.RAIDRIAR_THRONE_CHOICE, 8.0);
+        return { killed: false, raidriarChoice: true };
+      }
+      this.titan.raidriarPhase2 = true;
+      this._emit('RAIDRIAR_PHASE_2_ENRAGE', { titanHP: this.titan.hp });
+    }
+
+    if (this.titan.hp <= 0) {
+      this._enterFinishingBonusPhase();
+      return { killed: true };
+    }
+    return { killed: false };
+  }
+
+  /**
+   * Diegetic 3D Throne Choice (`<= 33%` Raidriar HP on First Kill Run):
+   * - `chooseRaidriarJoin()` -> Ending A ("Not In Kansas")
+   * - `chooseReclaimFallenSword()` -> Enraged Phase 2 duel!
+   */
+  chooseRaidriarJoin() {
+    if (this.state !== DUEL_STATES.RAIDRIAR_THRONE_CHOICE) return false;
+    this.endingTriggered = 'ENDING_A_JOIN_GOD_KING';
+    this._emit('ENDING_TRIGGERED', { ending: this.endingTriggered });
+    this._enterState(DUEL_STATES.VICTORY_SUMMARY, 0);
+    return true;
+  }
+
+  chooseReclaimFallenSword() {
+    if (this.state !== DUEL_STATES.RAIDRIAR_THRONE_CHOICE) return false;
+    this.titan.raidriarPhase2 = true;
+    this._emit('RAIDRIAR_SWORD_RECLAIMED', {});
+    this._enterNeutralStandoff(0.35);
+    return true;
+  }
+
+  _enterBreakWindow(breakKey, customDurationSec = null, customMaxHits = null) {
+    const spec = BREAK_SPECS[breakKey] || BREAK_SPECS.PARRY_BREAK;
+    const dur = customDurationSec ?? spec.durationSec;
+    const maxHits = customMaxHits ?? spec.maxHits;
+
+    this.slashBuffer.reset();
+    this.comboTracker.resetChain();
+    this.breakMaxHits = maxHits;
+    this.breakHitsLanded = 0;
+
+    if (spec.banner) {
+      this._emit('BANNER_CALLOUT', { banner: spec.banner, breakKey });
+    }
+
+    // Giant 1st & 2nd Weapon Disarm (`RIG_D_GIANT` except Gortoel `undisarmable`)
+    if (
+      (breakKey === 'PARRY_BREAK' || breakKey === 'SUPER_DIZZY') &&
+      this.titan.rig === 'RIG_D_GIANT' &&
+      !this.titan.undisarmable &&
+      this.titan.disarmStage < 2
+    ) {
+      this.titan.disarmStage += 1;
+      this._emit('GIANT_WEAPON_DISARMED', {
+        titanId: this.titan.id,
+        newDisarmStage: this.titan.disarmStage, // 1 = Tree Trunk/Pillar, 2 = Bare-Handed Brawler
+      });
+    }
+
+    this._enterState(DUEL_STATES.BREAK_STUN_WINDOW, dur);
+  }
+
+  _enterFinishingBonusPhase() {
+    this.titan.hp = 0;
+    this.metrics.finishingCooldownSec = 0;
+    this._emit('BANNER_CALLOUT', { banner: 'FINISHING BONUS!' });
+    this._enterState(DUEL_STATES.FINISHING_BONUS_PHASE, 1.75);
+  }
+
+  _finalizeVictory() {
+    this.worldTimeScale = 1.0;
+    this.victoryRewards = computeVictoryRewards({
+      titanLevel: this.titan.level,
+      battleDurationSec: this.battleTimeSec,
+      overkillHits: this.metrics.overkillHits,
+      maxComboTierReached: this.comboTracker.maxComboTierReached,
+      shieldHPEnd: this.player.shieldHP,
+      maxShieldHP: this.player.maxShieldHP,
+      supersUsed: this.metrics.supersUsed,
+      magicsUsed: this.metrics.magicsUsed,
+      xpGearMultiplier: this.player.xpGearMultiplier,
+      goldPlusBonus: this.player.goldPlusBonus,
+      equippedItems: this.player.equippedItems,
+    });
+    this._emit('BATTLE_VICTORY', { rewards: this.victoryRewards });
+    this._enterState(DUEL_STATES.VICTORY_SUMMARY, 0);
+  }
+
+  _applyTitanHitToPlayer(physDmg, elemDmg, elemType, reason) {
+    let finalElemDmg = elemDmg;
+    // Shield passive elemental resistance reduces unblocked elemental damage by 50% (`00` Sec 4.2)
+    if (
+      elemType &&
+      finalElemDmg > 0 &&
+      this.player.shieldResistances.includes(String(elemType).toLowerCase())
+    ) {
+      finalElemDmg = Math.floor(finalElemDmg * 0.5);
+    }
+
+    const totalDmg = Math.max(1, Math.floor(physDmg) + Math.floor(finalElemDmg));
+    this.player.hp = Math.max(0, this.player.hp - totalDmg);
+    this.metrics.damageTakenHP += totalDmg;
+
+    // Taking direct HP damage charges Super (`+35% * (DmgTaken / MaxHP)`)
+    this._addSuper(35.0 * (totalDmg / Math.max(1, this.player.maxHP)));
+
+    // Enemy LifeDrain (Dark Knight `50%`, Ealoseum / Zero Mech `100%` of Drain portion)
+    if (String(elemType).toLowerCase() === 'drain' && finalElemDmg > 0 && this.titan.hp > 0) {
+      const drainScale = this.titan.id === 'titan_17' ? 0.5 : 1.0;
+      const healAmt = Math.floor(finalElemDmg * drainScale);
+      this.titan.hp = Math.min(this.titan.maxHP, this.titan.hp + healAmt);
+      this._emit('TITAN_DRAIN_HEAL', { amount: healAmt, titanHP: this.titan.hp });
+    }
+
+    // Cancel any active player slash or dodge
+    this.slashBuffer.reset();
+    this.dodge.phase = 'NONE';
+    this.dodge.held = false;
+
+    this._emit('PLAYER_HIT', {
+      physDmg: Math.floor(physDmg),
+      elemDmg: Math.floor(finalElemDmg),
+      totalDmg,
+      reason,
+      playerHP: this.player.hp,
+    });
+
+    if (this.player.hp <= 0) {
+      this._emit('BATTLE_DEFEAT', {
+        counterHitsLanded: this.metrics.counterHitsLanded,
+      });
+      this._enterState(DUEL_STATES.PLAYER_DEFEAT, 0);
+      return;
+    }
+
+    this._enterState(DUEL_STATES.PLAYER_HIT_STAGGER, 0.32);
+  }
+
+  _resolveSwingImpact() {
+    const swing = this.currentSwing;
+    if (!swing) {
+      this._advanceChainOrNeutral();
+      return;
+    }
+
+    const dmgMult = swing.damageMultiplier ?? (swing.isChop ? 2.0 : 1.0);
+    const rawPhys = this.titan.slashDamage * dmgMult;
+    const elemType = swing.bonusElement ?? this.titan.elementalType;
+    const rawElem = (this.titan.elementalDamage ?? 0) + (swing.bonusElementDamage ?? 0);
+    const isFinalInChain =
+      Boolean(swing.isFinalChainPip) || this.chainIndex >= this.activeChain.length - 1;
+
+    // 1. Check Active Left/Right Dodge (`i-frames` during ACTIVE phase!)
+    if (this.dodge.phase === 'ACTIVE' && this.dodge.side) {
+      if (swing.validDodges.includes(this.dodge.side)) {
+        this.metrics.dodges += 1;
+        this._addSuper(4.0);
+
+        const triggersBreak =
+          swing.triggersBreakOnDefense?.dodge ?? isFinalInChain;
+
+        // Optional post-whiff Blue Stab Circle (`spawnsStabOnDodgeWhiff` / `spawnsStabSocket` in Campaign/Survival, disabled in Arena PvP!)
+        const stabSocket = swing.spawnsStabOnDodgeWhiff ?? (triggersBreak ? swing.spawnsStabSocket : null);
+        if (stabSocket && this.mode !== 'ARENA_PVP') {
+          this._emit('BANNER_CALLOUT', { banner: 'Dodge!' });
+          this.stabManager.spawnSequence(
+            [{ socket: stabSocket }],
+            this.input.hud.uiScale
+          );
+          this._enterState(DUEL_STATES.STAB_OPPORTUNITY, 0.75);
+          return;
+        }
+
+        if (triggersBreak) {
+          const isHeavy = Boolean(swing.isHeavySlam || swing.isChop || swing.attackCategory === 'WEAPON_HEAVY');
+          this._enterBreakWindow(
+            'DODGE_BREAK',
+            isHeavy ? BREAK_SPECS.DODGE_BREAK.heavySlamSec : BREAK_SPECS.DODGE_BREAK.durationSec,
+            isHeavy ? BREAK_SPECS.DODGE_BREAK.heavyMaxHits : BREAK_SPECS.DODGE_BREAK.maxHits
+          );
+          return;
+        }
+
+        this._emit('BANNER_CALLOUT', { banner: 'Dodge!' });
+        this._advanceChainOrNeutral();
+        return;
+      }
+
+      // Wrong dodge direction or undodgeable tracking punch -> Clipped!
+      this._applyTitanHitToPlayer(rawPhys, rawElem, elemType, 'DODGE_CLIPPED');
+      return;
+    }
+
+    // 2. Check Active Center Shield Block
+    const isBlockingReady =
+      this.block.held &&
+      !this.player.shieldBroken &&
+      this.player.shieldHP > 0 &&
+      this.block.startupTimerSec <= 0;
+
+    if (isBlockingReady) {
+      if (swing.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE') {
+        // Unblockable attack crushes guard, deals 100% full damage, and deducts 2 ShieldHP!
+        this.player.shieldHP = Math.max(0, this.player.shieldHP - 2);
+        if (this.player.shieldHP === 0) {
+          this.player.shieldBroken = true;
+          this._emit('BANNER_CALLOUT', { banner: 'Shield Broken!' });
+        }
+        this._applyTitanHitToPlayer(rawPhys, rawElem, elemType, 'UNBLOCKABLE_GUARD_CRUSH');
+        return;
+      }
+
+      const shieldDrain = computeFlatShieldDrain(
+        swing.shieldDrainPoints ?? swing.baseSwingShieldDrain ?? 1,
+        this.bloodlineIndex,
+        this.player.hasBluntShieldMod
+      );
+      const shieldBefore = this.player.shieldHP;
+      const shieldAfter = Math.max(0, shieldBefore - shieldDrain);
+      this.player.shieldHP = shieldAfter;
+
+      // Elemental Chip Bleed-Through (`100%` bleed if Shield lacks resistance to `elemType`!)
+      const resistsElem =
+        elemType && this.player.shieldResistances.includes(String(elemType).toLowerCase());
+      const elemBleed = elemType && rawElem > 0 && !resistsElem ? Math.floor(rawElem) : 0;
+
+      if (shieldAfter <= 0) {
+        // Shield Shatter Event (`Shield Broken!`)
+        this.player.shieldBroken = true;
+        if (this.block.held) {
+          this.block.held = false;
+          this._emit('PLAYER_BLOCK_END', { reason: 'SHIELD_BROKEN' });
+        }
+        this._emit('BANNER_CALLOUT', { banner: 'Shield Broken!' });
+
+        const overflowRatio = Math.max(0, shieldDrain - shieldBefore) / Math.max(1, shieldDrain);
+        const overflowPhys = Math.floor(0.50 * overflowRatio * rawPhys);
+        const totalBreakBleed = overflowPhys + elemBleed;
+
+        if (totalBreakBleed > 0) {
+          this.player.hp = Math.max(0, this.player.hp - totalBreakBleed);
+          this.metrics.damageTakenHP += totalBreakBleed;
+          this._addSuper(35.0 * (totalBreakBleed / Math.max(1, this.player.maxHP)));
+          if (String(elemType).toLowerCase() === 'drain' && elemBleed > 0) {
+            this.titan.hp = Math.min(this.titan.maxHP, this.titan.hp + elemBleed);
+          }
+          if (this.player.hp <= 0) {
+            this._emit('BATTLE_DEFEAT', { counterHitsLanded: this.metrics.counterHitsLanded });
+            this._enterState(DUEL_STATES.PLAYER_DEFEAT, 0);
+            return;
+          }
+        }
+        this._enterState(DUEL_STATES.PLAYER_HIT_STAGGER, 0.35);
+        return;
+      }
+
+      // Intact Block! Apply any unresisted elemental bleed directly to PlayerHP
+      this.metrics.blocks += 1;
+      this._addSuper(2.5);
+
+      if (elemBleed > 0) {
+        this.player.hp = Math.max(0, this.player.hp - elemBleed);
+        this.metrics.damageTakenHP += elemBleed;
+        if (String(elemType).toLowerCase() === 'drain') {
+          const drainScale = this.titan.id === 'titan_17' ? 0.5 : 1.0;
+          this.titan.hp = Math.min(this.titan.maxHP, this.titan.hp + Math.floor(elemBleed * drainScale));
+        }
+        this._emit('ELEMENTAL_SHIELD_BLEED', {
+          element: elemType,
+          bleedDamage: elemBleed,
+          playerHP: this.player.hp,
+        });
+        if (this.player.hp <= 0) {
+          this._emit('BATTLE_DEFEAT', { counterHitsLanded: this.metrics.counterHitsLanded });
+          this._enterState(DUEL_STATES.PLAYER_DEFEAT, 0);
+          return;
+        }
+      }
+
+      const triggersBlockBreak =
+        swing.triggersBreakOnDefense?.block ??
+        (isFinalInChain && Boolean(swing.triggersBlockBreakOnFinal));
+
+      if (triggersBlockBreak) {
+        this._enterBreakWindow(
+          'BLOCK_BREAK',
+          this.titan.isFastBoss
+            ? BREAK_SPECS.BLOCK_BREAK.fastBossSec
+            : BREAK_SPECS.BLOCK_BREAK.durationSec,
+          BREAK_SPECS.BLOCK_BREAK.maxHits
+        );
+        return;
+      }
+
+      this._emit('BANNER_CALLOUT', { banner: 'Blocked!', shieldHP: this.player.shieldHP });
+      this._advanceChainOrNeutral();
+      return;
+    }
+
+    // 3. Unprotected or in dodge recovery -> Direct Hit!
+    this._applyTitanHitToPlayer(rawPhys, rawElem, elemType, 'UNPROTECTED');
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Player Intent Handlers                                                   */
+  /* ------------------------------------------------------------------------ */
+
+  handleIntent(intent) {
+    if (!intent) return;
+
+    if (
+      this.state === DUEL_STATES.VICTORY_SUMMARY ||
+      this.state === DUEL_STATES.PLAYER_DEFEAT
+    ) {
+      return;
+    }
+
+    switch (intent.type) {
+      case 'DODGE_START':
+        this._onDodgeStart(intent.side || intent.direction);
+        break;
+      case 'DODGE_LEFT':
+        this._onDodgeStart('LEFT');
+        break;
+      case 'DODGE_RIGHT':
+        this._onDodgeStart('RIGHT');
+        break;
+      case 'DODGE_END':
+        if (this.dodge.side === intent.side) {
+          this.dodge.held = false;
+          if (this.dodge.phase === 'ACTIVE' && this.dodge.timerSec > 0.42) {
+            // End extended hold cleanly into recovery
+            this.dodge.phase = 'RECOVERY';
+            this.dodge.timerSec = 0.13;
+          }
+        }
+        break;
+      case 'BLOCK_START':
+        this._onBlockStart();
+        break;
+      case 'BLOCK_END':
+        if (this.block.held) {
+          this.block.held = false;
+          this.block.releaseTimerSec = 0.067;
+          this._emit('PLAYER_BLOCK_END', { reason: 'RELEASED' });
+        }
+        break;
+      case 'SUPER_TAP':
+        this._tryActivateSuper();
+        break;
+      case 'MAGIC_TAP':
+        this._tryOpenMagicCanvas();
+        break;
+      case 'RUNE_POINTER_DOWN':
+        this.magicController.beginStroke(intent.pointerId, intent.x, intent.yUp);
+        break;
+      case 'RUNE_POINTER_MOVE':
+        this.magicController.moveStroke(intent.pointerId, intent.x, intent.yUp);
+        break;
+      case 'RUNE_POINTER_UP': {
+        const res = this.magicController.endStroke(intent.pointerId, intent.x, intent.yUp);
+        if (res) this._resolveMagicCanvasResult(res);
+        break;
+      }
+      case 'RUNE_QUICK_KEY': {
+        const res = this.magicController.quickCastSlot(intent.slotIndex);
+        if (res) this._resolveMagicCanvasResult(res);
+        break;
+      }
+      case 'CLASH_TAP':
+        this._onClashTap();
+        break;
+      case 'STAB_TAP':
+      case 'STAB_KEY_TAP':
+        this._onStabTap(intent);
+        break;
+      case 'SLASH_SWIPE':
+        this._onSlashSwipe(intent);
+        break;
+      default:
+        break;
+    }
+  }
+
+  _clearDodge(reason = 'COMPLETE') {
+    if (this.dodge.phase !== 'NONE') {
+      const prevSide = this.dodge.side;
+      this.dodge.phase = 'NONE';
+      this.dodge.side = null;
+      this.dodge.held = false;
+      this.dodge.timerSec = 0;
+      this._emit('PLAYER_DODGE_END', { side: prevSide, direction: prevSide, reason });
+    }
+  }
+
+  _onDodgeStart(side) {
+    if (
+      this.state === DUEL_STATES.SWORD_CLASH_QTE ||
+      this.state === DUEL_STATES.MAGIC_RUNE_CANVAS ||
+      this.state === DUEL_STATES.SUPER_SEQUENCE ||
+      this.state === DUEL_STATES.PLAYER_HIT_STAGGER
+    ) {
+      return;
+    }
+    if (!this.slashBuffer.cancelForDefense()) {
+      return;
+    }
+    if (this.dodge.phase !== 'NONE') {
+      return;
+    }
+    if (this.block.held) {
+      this.block.held = false;
+      this._emit('PLAYER_BLOCK_END', { reason: 'DODGE_CANCEL' });
+    }
+    this.dodge.side = side;
+    this.dodge.held = true;
+    this.dodge.phase = 'STARTUP';
+    this.dodge.timerSec = 2 * FIXED_DT; // 2 frames (33.3ms) startup!
+    const clip = side === 'LEFT' ? 'Dodge_Left' : 'Dodge_Right';
+    this._emit('PLAYER_DODGE_START', {
+      side,
+      direction: side,
+      animClip: clip,
+      clip,
+    });
+  }
+
+  _onBlockStart() {
+    if (this.player.shieldBroken || this.player.shieldHP <= 0) {
+      this._emit('SHIELD_UNAVAILABLE_CLICK', {});
+      return;
+    }
+    if (
+      this.state === DUEL_STATES.SWORD_CLASH_QTE ||
+      this.state === DUEL_STATES.MAGIC_RUNE_CANVAS ||
+      this.state === DUEL_STATES.SUPER_SEQUENCE ||
+      this.state === DUEL_STATES.PLAYER_HIT_STAGGER
+    ) {
+      return;
+    }
+    if (!this.slashBuffer.cancelForDefense()) {
+      return;
+    }
+    this._clearDodge('BLOCK_CANCEL');
+    const wasHeld = this.block.held;
+    this.block.held = true;
+    this.block.startupTimerSec = 2 * FIXED_DT; // 2 frames (33.3ms) raise!
+    if (!wasHeld) {
+      this._emit('PLAYER_BLOCK_START', { animClip: 'Block_Idle' });
+    }
+  }
+
+  _tryActivateSuper() {
+    if (this.superMeter < 100.0 || this.player.hp <= 0) return false;
+    if (
+      this.state === DUEL_STATES.SWORD_CLASH_QTE ||
+      this.state === DUEL_STATES.PLAYER_HIT_STAGGER ||
+      this.state === DUEL_STATES.FINISHING_BONUS_PHASE ||
+      this.state === DUEL_STATES.PRE_COMBAT_INSPECT
+    ) {
+      return false;
+    }
+
+    // Authentic IB1 Super Carryover check (`±0.08s` of an Ultra Hit finisher!)
+    this.superCarryoverActive =
+      Math.abs(this.battleTimeSec - this.lastUltraFinisherTimeSec) <= 0.085;
+
+    this.superMeter = 0;
+    this.metrics.supersUsed += 1;
+    this.slashBuffer.reset();
+    this.comboTracker.resetChain();
+    this.currentSwing = null;
+    this.activeChain = [];
+
+    this.superPhase = 'SHOCKWAVE_BURST';
+    this.worldTimeScale = 1.0;
+    this._emit('SUPER_ACTIVATED', { carryover: this.superCarryoverActive });
+    this._enterState(DUEL_STATES.SUPER_SEQUENCE, 0.45);
+    return true;
+  }
+
+  _tryOpenMagicCanvas() {
+    if (!this.magicController.isReady()) return false;
+    if (
+      this.state === DUEL_STATES.PRE_COMBAT_INSPECT ||
+      this.state === DUEL_STATES.SWORD_CLASH_QTE ||
+      this.state === DUEL_STATES.SUPER_SEQUENCE ||
+      this.state === DUEL_STATES.MAGIC_RUNE_CANVAS ||
+      this.state === DUEL_STATES.MAGIC_CAST_EFFECT ||
+      this.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE ||
+      this.state === DUEL_STATES.FINISHING_BONUS_PHASE ||
+      this.state === DUEL_STATES.VICTORY_SUMMARY ||
+      this.state === DUEL_STATES.PLAYER_DEFEAT
+    ) {
+      return false;
+    }
+    this._preMagicState = {
+      state: this.state === DUEL_STATES.ENGAGE_INTRO ? DUEL_STATES.NEUTRAL_STANDOFF : this.state,
+      stateTimerSec: this.state === DUEL_STATES.ENGAGE_INTRO ? 0.35 : this.stateTimerSec,
+    };
+    if (this.magicController.openCanvas()) {
+      this._enterState(DUEL_STATES.MAGIC_RUNE_CANVAS, RUNE_CONSTANTS.DRAW_TIMEOUT_REAL_SEC);
+      return true;
+    }
+    return false;
+  }
+
+  _resolveMagicCanvasResult(res) {
+    if (res.outcome !== 'CAST_SUCCESS') {
+      // Non-punitive fizzle: restore previous combat state & keep 100% ring charge!
+      this._emit('MAGIC_FIZZLE', {
+        drawnUnownedSpell: res.drawnUnownedSpell ?? null,
+      });
+      if (this._preMagicState) {
+        this._enterState(this._preMagicState.state, this._preMagicState.stateTimerSec);
+      } else {
+        this._enterNeutralStandoff(0.25);
+      }
+      return;
+    }
+
+    this.metrics.magicsUsed += 1;
+    const def = res.spellDef;
+
+    // Interrupt Titan swing & resolve spell effect!
+    this.currentSwing = null;
+    this.activeChain = [];
+    this.slashBuffer.reset();
+
+    if (res.spellId === 'heal') {
+      this.player.hp = Math.min(this.player.maxHP, this.player.hp + res.scaledMagnitude);
+      this._emit('MAGIC_CAST', {
+        spellId: 'heal',
+        tier: res.tier,
+        healedHP: res.scaledMagnitude,
+        playerHP: this.player.hp,
+      });
+      this._enterState(DUEL_STATES.MAGIC_CAST_EFFECT, RUNE_CONSTANTS.CAST_ANIMATION_SEC);
+      return;
+    }
+
+    if (res.spellId === 'shield') {
+      this.player.shieldHP = Math.min(
+        this.player.maxShieldHP,
+        this.player.shieldHP + res.scaledMagnitude
+      );
+      if (this.player.shieldHP > 0) {
+        this.player.shieldBroken = false; // Repairs broken 0 shield!
+      }
+      this._emit('MAGIC_CAST', {
+        spellId: 'shield',
+        tier: res.tier,
+        restoredShield: res.scaledMagnitude,
+        shieldHP: this.player.shieldHP,
+      });
+      this._enterState(DUEL_STATES.MAGIC_CAST_EFFECT, RUNE_CONSTANTS.CAST_ANIMATION_SEC);
+      return;
+    }
+
+    // Offensive Elemental Spell (`fire`, `ice`, `shock`, `poison`, `light`, `dark`)
+    const mElem = computeTitanElementMultiplier(def.element, this.titan);
+    if (mElem === 0) {
+      this._emit('BANNER_CALLOUT', { banner: 'IMMUNE!', source: 'MAGIC' });
+      this._emit('MAGIC_CAST', {
+        spellId: res.spellId,
+        tier: res.tier,
+        upfrontDamage: 0,
+        wasImmune: true,
+      });
+      this._enterState(DUEL_STATES.MAGIC_CAST_EFFECT, RUNE_CONSTANTS.CAST_ANIMATION_SEC);
+      return;
+    }
+
+    const totalBaseScaled = res.baseMagnitude * res.potencyMultiplier * mElem;
+    const upfrontDmg = Math.floor(totalBaseScaled * (def.upfrontRatio ?? 1.0));
+
+    if (def.chillDurationSec > 0) {
+      this.chillRemainingSec = Math.max(this.chillRemainingSec, def.chillDurationSec);
+    }
+
+    if (def.dotTicks > 0 && def.dotRatioPerTick > 0) {
+      const dmgPerTick = Math.max(1, Math.floor(totalBaseScaled * def.dotRatioPerTick));
+      this.activeDots.push({
+        spellId: res.spellId,
+        element: def.element,
+        dmgPerTick,
+        ticksRemaining: def.dotTicks,
+        tickTimerSec: 1.0,
+      });
+    }
+
+    this._emit('MAGIC_CAST', {
+      spellId: res.spellId,
+      tier: res.tier,
+      upfrontDamage: upfrontDmg,
+      elementMultiplier: mElem,
+    });
+
+    const killCheck = this._applyDamageToTitan(upfrontDmg, { source: 'MAGIC' });
+    if (!killCheck.killed && !killCheck.raidriarChoice) {
+      this._enterState(DUEL_STATES.MAGIC_CAST_EFFECT, RUNE_CONSTANTS.CAST_ANIMATION_SEC);
+    }
+  }
+
+  _onClashTap() {
+    if (this.state !== DUEL_STATES.SWORD_CLASH_QTE) return;
+    if (this.clash.tapsThisSecond >= 14) return; // Hardware touch-bounce cap: 14 taps/sec
+    this.clash.tapsThisSecond += 1;
+    this.clash.meter = Math.min(1.0, this.clash.meter + 0.085);
+    if (this.clash.meter >= 1.0) {
+      this._resolveClashWin();
+    }
+  }
+
+  _resolveClashWin() {
+    this.clashCooldownSec = 18.0;
+    // Arena PvP grants 100% instant Super on Clash Win; Campaign grants +25%
+    this._addSuper(this.mode === 'ARENA_PVP' ? 100.0 : 25.0);
+    this._emit('SWORD_CLASH_WIN', { superMeter: this.superMeter });
+
+    // In Campaign/Survival, 50% chance to spawn 1-3 chained Blue Stab Circles!
+    if (this.mode !== 'ARENA_PVP' && this.rng() < 0.50) {
+      const sockets = ['chest', 'left_shoulder', 'head'];
+      const count = 1 + (Math.floor(this.rng() * 3) % 3);
+      const specs = sockets.slice(0, count).map((socket) => ({ socket }));
+      this.stabManager.spawnSequence(specs, this.input.hud.uiScale);
+      this._enterState(DUEL_STATES.STAB_OPPORTUNITY, 0.65 * count);
+      return;
+    }
+
+    this._enterBreakWindow(
+      'CLASH_BREAK',
+      BREAK_SPECS.CLASH_BREAK.durationSec,
+      BREAK_SPECS.CLASH_BREAK.maxHits
+    );
+  }
+
+  _resolveClashLoss() {
+    this.clashCooldownSec = 18.0;
+    const rawPhys = 1.25 * this.titan.slashDamage;
+    const rawElem = this.titan.elementalDamage ?? 0;
+    this._emit('SWORD_CLASH_LOSS', {});
+    this._applyTitanHitToPlayer(rawPhys, rawElem, this.titan.elementalType, 'CLASH_LOSS');
+  }
+
+  _onStabTap(intent) {
+    if (!this.stabManager.isActive()) return;
+    if (intent.type === 'STAB_TAP' && !this.stabManager.hitTest(intent.x, intent.yUp, false)) {
+      return;
+    }
+
+    const hitInfo = this.stabManager.consumeHit();
+    if (!hitInfo) return;
+
+    this.metrics.stabs += 1;
+    this._addSuper(8.0);
+    this._emit('BANNER_CALLOUT', { banner: 'Stab!', socket: hitInfo.socket });
+
+    // Official IB1 Stab rule: 2.0x Raw Physical ONLY (`0.0x` weapon elemental)
+    const dmg = this._calculatePlayerSlashDamage(2.0, 0.0);
+    const killCheck = this._applyDamageToTitan(dmg.physHitDmg, { source: 'STAB' });
+    if (killCheck.killed || killCheck.raidriarChoice) return;
+
+    if (hitInfo.sequenceComplete) {
+      this._enterBreakWindow(
+        'STAB_BREAK',
+        BREAK_SPECS.STAB_BREAK.durationSec,
+        BREAK_SPECS.STAB_BREAK.maxHits
+      );
+    } else {
+      // Refresh window for next chained Stab reticle
+      this.stateTimerSec = this.stabManager.activeReticle.lifetimeSec;
+    }
+  }
+
+  _onSlashSwipe(intent) {
+    const dir = intent.dir & 7;
+    const swipeVec = intent.vector || unitVectorForDir(dir);
+
+    // 1. Post-KO `FINISHING BONUS!` frantic slashes (`0.16s` halved cooldown!)
+    if (this.state === DUEL_STATES.FINISHING_BONUS_PHASE) {
+      if (this.metrics.finishingCooldownSec <= 0) {
+        this.metrics.overkillHits += 1;
+        this.metrics.finishingCooldownSec = 0.16;
+        const dmg = this._calculatePlayerSlashDamage(1.25, 1.0);
+        this._emit('FINISHING_BONUS_SLASH', {
+          dir,
+          animClip: DIR_ANIM_CLIPS[dir],
+          overkillHits: this.metrics.overkillHits,
+          damage: dmg.totalHitDmg,
+          weaponElement: dmg.weaponElement,
+        });
+      }
+      return;
+    }
+
+    // 2. Active Enemy Swing -> PARRY CHECK!
+    if (this.state === DUEL_STATES.TITAN_ACTIVE_SWING && this.currentSwing) {
+      if (isValidParryVector(swipeVec, this.currentSwing, this.strictOpposingParryOnly)) {
+        this._handleValidParry(dir);
+        return;
+      }
+      // Wrong parry angle or unparryable body strike -> Siris swings & blow lands!
+      this._emit('PLAYER_WHIFF_SLASH', {
+        dir,
+        animClip: DIR_ANIM_CLIPS[dir],
+        reason: 'FAILED_PARRY',
+      });
+      this._resolveSwingImpact();
+      return;
+    }
+
+    // 3. Titan Wind-Up -> `Scratch!` chip, Generous Late-Windup Parry Lead Window, or Whiff!
+    if (this.state === DUEL_STATES.TITAN_WINDUP && this.currentSwing) {
+      const totalWindup = this.currentSwing.scaledWindupSec;
+      const elapsedInSwing = this.swingElapsedSec;
+      const remainingToImpact = totalWindup - elapsedInSwing;
+      const inFirst45Pct = elapsedInSwing <= 0.45 * totalWindup;
+
+      if (this.currentSwing.scratchable && inFirst45Pct && !this.scratchedCurrentSwing) {
+        this.scratchedCurrentSwing = true;
+        this.metrics.scratches += 1;
+        this._addSuper(2.5);
+        const dmg = this._calculatePlayerSlashDamage(0.20, 1.0);
+        this._emit('BANNER_CALLOUT', {
+          banner: 'Scratch!',
+          damage: dmg.totalHitDmg,
+          weaponElement: dmg.weaponElement,
+          dir,
+          animClip: DIR_ANIM_CLIPS[dir],
+        });
+        this._applyDamageToTitan(dmg.totalHitDmg, {
+          weaponElement: dmg.weaponElement,
+          elemHitDmg: dmg.elemHitDmg,
+          wasImmune: dmg.wasImmune,
+          source: 'SCRATCH',
+        });
+        return;
+      }
+
+      // Authentic IB1 generous late-windup parry lead window (`<= 0.36s` before active/impact):
+      // swiping along a valid opposing/colinear parry vector parries cleanly instead of taking damage!
+      if (
+        remainingToImpact <= 0.36 &&
+        isValidParryVector(swipeVec, this.currentSwing, this.strictOpposingParryOnly)
+      ) {
+        this._handleValidParry(dir);
+        return;
+      }
+
+      // Wrong-direction or unparryable swipe in the final `0.28s` leaves Siris open when the blow lands!
+      if (remainingToImpact <= 0.28) {
+        this._emit('PLAYER_WHIFF_SLASH', {
+          dir,
+          animClip: DIR_ANIM_CLIPS[dir],
+          reason: 'WRONG_LATE_PARRY',
+        });
+        this._clearDodge('PREMATURE_SLASH');
+        if (this.block.held) {
+          this.block.held = false;
+          this._emit('PLAYER_BLOCK_END', { reason: 'PREMATURE_SLASH' });
+        }
+        this._resolveSwingImpact();
+        return;
+      }
+
+      // Mid-windup non-scratch swipe: always play responsive sword swing + whoosh!
+      this._emit('PLAYER_WHIFF_SLASH', {
+        dir,
+        animClip: DIR_ANIM_CLIPS[dir],
+        reason: 'EARLY_WINDUP_WHIFF',
+      });
+      return;
+    }
+
+    // 4. Titan Stepback Retreat -> `"Missed!"`
+    if (this.state === DUEL_STATES.TITAN_STEPBACK) {
+      this._emit('BANNER_CALLOUT', {
+        banner: 'Missed!',
+        dir,
+        animClip: DIR_ANIM_CLIPS[dir],
+      });
+      return;
+    }
+
+    // 5. Neutral Guarded Titan -> Deflected (`0` damage) + immediate `0.15s` counter-chain!
+    if (this.state === DUEL_STATES.NEUTRAL_STANDOFF) {
+      this._emit('TITAN_GUARD_DEFLECTED', {
+        dir,
+        animClip: DIR_ANIM_CLIPS[dir],
+        damage: 0,
+      });
+      this._enterState(DUEL_STATES.TITAN_GUARD_DEFLECT, 0.15);
+      return;
+    }
+
+    if (this.state === DUEL_STATES.TITAN_GUARD_DEFLECT) {
+      this._emit('TITAN_GUARD_DEFLECTED', {
+        dir,
+        animClip: DIR_ANIM_CLIPS[dir],
+        damage: 0,
+      });
+      return;
+    }
+
+    // 6. Open Window (`BREAK_STUN_WINDOW` or `SUPER_SEQUENCE` Slow-Mo Slash Flurry)!
+    const inSuperFlurry =
+      this.state === DUEL_STATES.SUPER_SEQUENCE && this.superPhase === 'SLOW_MO_SLASHES';
+
+    if (this.state === DUEL_STATES.BREAK_STUN_WINDOW || inSuperFlurry) {
+      // During Super slow-mo flurry, slashes fire faster without standard 0.38s lockout
+      if (inSuperFlurry) {
+        this._executeOpenComboHit(dir, true);
+        return;
+      }
+
+      const offerStatus = this.slashBuffer.offerSwipe({ dir, swipeVec });
+      if (offerStatus === 'IMMEDIATE') {
+        this.slashBuffer.startSlash({ dir, swipeVec });
+        this._executeOpenComboHit(dir, false);
+      }
+      return;
+    }
+
+    // 7. Fallback (`ENGAGE_INTRO`, `STAB_OPPORTUNITY` missed tap-swipe, recovery, etc.):
+    //    ensure 100% of player swipes outside stagger/QTE/rune-canvas produce a visible swing!
+    if (
+      this.state !== DUEL_STATES.PLAYER_HIT_STAGGER &&
+      this.state !== DUEL_STATES.SWORD_CLASH_QTE &&
+      this.state !== DUEL_STATES.MAGIC_RUNE_CANVAS
+    ) {
+      this._emit('PLAYER_WHIFF_SLASH', {
+        dir,
+        animClip: DIR_ANIM_CLIPS[dir],
+        reason: this.state,
+      });
+    }
+  }
+
+  _handleValidParry(dir) {
+    const swing = this.currentSwing;
+    this.metrics.parries += 1;
+    this.parriesLandedInChain += 1;
+    this.slashBuffer.reset();
+    this._clearDodge('PARRY_CANCEL');
+
+    const swipeVec = unitVectorForDir(dir);
+    const swipeX = swipeVec.x ?? 0;
+    const parryClip =
+      swipeX < -0.25 ? 'Parry_Left' : swipeX > 0.25 ? 'Parry_Right' : 'Parry_Deflect';
+
+    // Check Sword Clash QTE trigger (`WEAPON_HEAVY` + `clashCooldown == 0`)
+    const clashProb = swing.clashChanceOnParry ?? (swing.attackCategory === 'WEAPON_HEAVY' ? 0.25 : 0);
+    if (clashProb > 0 && this.clashCooldownSec <= 0 && this.rng() < clashProb) {
+      this.clash.meter = 0.50;
+      this.clash.timerSec = 0;
+      this.clash.tapsThisSecond = 0;
+      this.clash.tapWindowAccumSec = 0;
+      this.clash.pushDecayRate = Math.max(
+        0.32,
+        Math.min(0.68, 0.32 + 0.004 * this.titan.level)
+      );
+      this._enterState(DUEL_STATES.SWORD_CLASH_QTE, 3.50);
+      return;
+    }
+
+    this._addSuper(10.0);
+
+    const isFinalInChain =
+      Boolean(swing.isFinalChainPip) || this.chainIndex >= this.activeChain.length - 1;
+    const explicitInterrupt =
+      Boolean(swing.abortsChainOnParry) || Boolean(swing.triggersBreakOnDefense?.parry);
+    const metParryQuota = this.parriesLandedInChain >= this.titan.parriesRequiredToBreak;
+
+    if (explicitInterrupt || (isFinalInChain && metParryQuota) || (metParryQuota && isFinalInChain)) {
+      this.hitstopTimerSec = 0.090; // 90ms dramatic Parry Break hitstop
+      const isHeavyOvercommit = Boolean(
+        swing.isHeavyOvercommit ||
+        swing.attackCategory === 'WEAPON_HEAVY' ||
+        this.titan.rig === 'RIG_D_GIANT'
+      );
+
+      this._emit('PLAYER_PARRY_SUCCESS', {
+        dir,
+        swipeX,
+        parryClip,
+        isBreak: true,
+      });
+
+      // In Campaign/Survival, 35% chance to expose a quick Blue Stab Reticle on Parry Break
+      if (swing.spawnsStabOnParryBreak && this.mode !== 'ARENA_PVP') {
+        this._emit('BANNER_CALLOUT', { banner: 'Parry Break!!', dir, swipeX, parryClip });
+        this.stabManager.spawnSequence(
+          [{ socket: swing.spawnsStabOnParryBreak }],
+          this.input.hud.uiScale
+        );
+        this._enterState(DUEL_STATES.STAB_OPPORTUNITY, 0.75);
+        return;
+      }
+
+      this._enterBreakWindow(
+        'PARRY_BREAK',
+        isHeavyOvercommit
+          ? BREAK_SPECS.PARRY_BREAK.heavyOvercommitSec
+          : BREAK_SPECS.PARRY_BREAK.durationSec,
+        isHeavyOvercommit
+          ? BREAK_SPECS.PARRY_BREAK.heavyMaxHits
+          : BREAK_SPECS.PARRY_BREAK.maxHits
+      );
+      return;
+    }
+
+    if (metParryQuota && this.activeChain.length === 1) {
+      this.hitstopTimerSec = 0.090;
+      this._emit('PLAYER_PARRY_SUCCESS', {
+        dir,
+        swipeX,
+        parryClip,
+        isBreak: true,
+      });
+      this._enterBreakWindow('PARRY_BREAK');
+      return;
+    }
+
+    // Multi-parry chain continues (`Parry!` sparks + clang, Titan swings strike k+1!)
+    this.hitstopTimerSec = 0.050; // 50ms crisp deflect hitstop
+    this._emit('PLAYER_PARRY_SUCCESS', {
+      dir,
+      swipeX,
+      parryClip,
+      isBreak: false,
+    });
+    this._emit('BANNER_CALLOUT', {
+      banner: 'Parry!',
+      dir,
+      swipeX,
+      parryClip,
+      parriesLandedInChain: this.parriesLandedInChain,
+      parriesRequired: this.titan.parriesRequiredToBreak,
+    });
+    this._advanceChainOrNeutral();
+  }
+
+  _executeOpenComboHit(dir, inSuperFlurry = false) {
+    const comboRes = this.comboTracker.registerHit(dir);
+    let physMult = comboRes.physMultiplier;
+
+    // Super Carryover bonus on 1st hit of Super Flurry if activated right on Ultra Finisher!
+    if (inSuperFlurry && this.superCarryoverActive) {
+      physMult = Math.max(physMult, 3.0);
+      this.superCarryoverActive = false;
+    }
+
+    if (!inSuperFlurry) {
+      this._addSuper(comboRes.superGain);
+    }
+
+    if (comboRes.isFinisher) {
+      this._emit('BANNER_CALLOUT', {
+        banner: comboRes.banner,
+        patternId: comboRes.patternId,
+        tier: comboRes.tier,
+      });
+      if (comboRes.tier === 'ULTRA') {
+        this.lastUltraFinisherTimeSec = this.battleTimeSec;
+      }
+      if (!inSuperFlurry) {
+        this.worldTimeScale = comboRes.slowMoScale;
+        this.microSlowMoTimerSec = 0.18;
+      }
+    }
+
+    const dmg = this._calculatePlayerSlashDamage(physMult, comboRes.elemMultiplier);
+    this._emit('PLAYER_SLASH_HIT', {
+      dir,
+      dirName: DIR_NAMES[dir],
+      animClip: DIR_ANIM_CLIPS[dir],
+      combo: comboRes,
+      damage: dmg,
+      trail: this.player.trailProfile,
+    });
+
+    const killCheck = this._applyDamageToTitan(dmg.totalHitDmg, {
+      weaponElement: dmg.weaponElement,
+      elemHitDmg: dmg.elemHitDmg,
+      wasImmune: dmg.wasImmune,
+      source: 'SLASH',
+    });
+    if (killCheck.killed || killCheck.raidriarChoice) return;
+
+    if (!inSuperFlurry && this.state === DUEL_STATES.BREAK_STUN_WINDOW) {
+      this.breakHitsLanded += 1;
+      if (this.breakHitsLanded >= this.breakMaxHits) {
+        this.slashBuffer.reset();
+        this._enterNeutralStandoff();
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Main 60 Hz Simulation Step (`step(dtRealSec)`)                           */
+  /* ------------------------------------------------------------------------ */
+
+  step(dtRealSec = FIXED_DT) {
+    // Drain any queued input controller intents first
+    const intents = this.input.drainIntents();
+    for (const intent of intents) {
+      this.handleIntent(intent);
+    }
+
+    if (
+      this.state === DUEL_STATES.PRE_COMBAT_INSPECT ||
+      this.state === DUEL_STATES.VICTORY_SUMMARY ||
+      this.state === DUEL_STATES.PLAYER_DEFEAT
+    ) {
+      return this.getSnapshot();
+    }
+
+    // Hitstop freeze (`50ms` Parry / `90ms` Parry Break)
+    if (this.hitstopTimerSec > 0) {
+      this.hitstopTimerSec = Math.max(0, this.hitstopTimerSec - dtRealSec);
+      return this.getSnapshot();
+    }
+
+    // Update Magic Ring real-time cooldown / Rune Canvas timer (uses real-time seconds!)
+    const magicUpdateRes = this.magicController.update(dtRealSec);
+    if (magicUpdateRes) {
+      this._resolveMagicCanvasResult(magicUpdateRes);
+    }
+
+    // Micro slow-mo decay on combo finishers
+    if (this.microSlowMoTimerSec > 0) {
+      this.microSlowMoTimerSec = Math.max(0, this.microSlowMoTimerSec - dtRealSec);
+      if (this.microSlowMoTimerSec === 0 && this.state === DUEL_STATES.BREAK_STUN_WINDOW) {
+        this.worldTimeScale = 1.0;
+      }
+    }
+
+    const dtWorld = dtRealSec * this.worldTimeScale;
+    this.battleTimeSec += dtRealSec;
+
+    if (this.clashCooldownSec > 0) {
+      this.clashCooldownSec = Math.max(0, this.clashCooldownSec - dtRealSec);
+    }
+    if (this.chillRemainingSec > 0) {
+      this.chillRemainingSec = Math.max(0, this.chillRemainingSec - dtWorld);
+    }
+
+    // Tick active Elemental DoTs (`Shock`, `Poison`, `Light`)
+    for (let i = this.activeDots.length - 1; i >= 0; i -= 1) {
+      const dot = this.activeDots[i];
+      dot.tickTimerSec -= dtWorld;
+      if (dot.tickTimerSec <= 0 && this.titan.hp > 0 && this.state !== DUEL_STATES.FINISHING_BONUS_PHASE) {
+        dot.tickTimerSec += 1.0;
+        dot.ticksRemaining -= 1;
+        this._emit('DOT_TICK', {
+          spellId: dot.spellId,
+          element: dot.element,
+          damage: dot.dmgPerTick,
+        });
+        const killCheck = this._applyDamageToTitan(dot.dmgPerTick, { source: 'DOT' });
+        if (killCheck.killed) return this.getSnapshot();
+        if (dot.ticksRemaining <= 0) {
+          this.activeDots.splice(i, 1);
+        }
+      }
+    }
+
+    // Tick Dodge State (`STARTUP -> ACTIVE (0.42s tap / 0.85s hold) -> RECOVERY (0.13s-0.15s)`)
+    if (this.dodge.phase !== 'NONE') {
+      if (this.dodge.phase === 'STARTUP') {
+        this.dodge.timerSec -= dtRealSec;
+        if (this.dodge.timerSec <= 0) {
+          this.dodge.phase = 'ACTIVE';
+          this.dodge.timerSec = 0;
+        }
+      } else if (this.dodge.phase === 'ACTIVE') {
+        this.dodge.timerSec += dtRealSec;
+        const maxActive = this.dodge.held ? 0.85 : 0.42;
+        if (this.dodge.timerSec >= maxActive) {
+          this.dodge.phase = 'RECOVERY';
+          this.dodge.timerSec = this.dodge.held ? 0.15 : 0.13;
+          this.dodge.held = false;
+        }
+      } else if (this.dodge.phase === 'RECOVERY') {
+        this.dodge.timerSec -= dtRealSec;
+        if (this.dodge.timerSec <= 0) {
+          this._clearDodge('RECOVERY_COMPLETE');
+        }
+      }
+    }
+
+    // Tick Shield Block startup/release
+    if (this.block.startupTimerSec > 0) {
+      this.block.startupTimerSec = Math.max(0, this.block.startupTimerSec - dtRealSec);
+    }
+    if (this.block.releaseTimerSec > 0) {
+      this.block.releaseTimerSec = Math.max(0, this.block.releaseTimerSec - dtRealSec);
+    }
+
+    // Tick 1-Slot Slash Buffer & Combo inter-hit timeout
+    const bufEvents = this.slashBuffer.update(dtRealSec);
+    if (
+      bufEvents.readyBufferedSwipe &&
+      this.state === DUEL_STATES.BREAK_STUN_WINDOW
+    ) {
+      this.slashBuffer.startSlash(bufEvents.readyBufferedSwipe);
+      this._executeOpenComboHit(bufEvents.readyBufferedSwipe.dir, false);
+      if (this.state !== DUEL_STATES.BREAK_STUN_WINDOW) {
+        return this.getSnapshot();
+      }
+    }
+
+    if (this.state === DUEL_STATES.BREAK_STUN_WINDOW) {
+      this.comboTracker.update(dtRealSec);
+    }
+
+    // Update Arena PvP Titan Controller if active
+    if (this.arenaTitanController) {
+      const pvpRes = this.arenaTitanController.update(dtRealSec, {
+        isTitanNeutral: this.state === DUEL_STATES.NEUTRAL_STANDOFF,
+      });
+      if (pvpRes.selfDizzyTriggered && this.state === DUEL_STATES.NEUTRAL_STANDOFF) {
+        this._emit('TITAN_IDLE_SELF_DIZZY', {});
+        this._enterBreakWindow('DODGE_BREAK', 2.0, 4);
+        return this.getSnapshot();
+      }
+    }
+
+    // State-specific timer & transition progression
+    switch (this.state) {
+      case DUEL_STATES.ENGAGE_INTRO: {
+        this.stateTimerSec -= dtWorld;
+        if (this.stateTimerSec <= 0) {
+          this._enterNeutralStandoff(0.45);
+        }
+        break;
+      }
+
+      case DUEL_STATES.NEUTRAL_STANDOFF: {
+        if (this.mode === 'ARENA_PVP') {
+          // Human Titan drives swings; wait for commandSwipeAttack / self-dizzy
+          break;
+        }
+        this.stateTimerSec -= dtWorld;
+        if (this.stateTimerSec <= 0) {
+          this.startTitanChain(this._buildDefaultTitanChain());
+        }
+        break;
+      }
+
+      case DUEL_STATES.TITAN_GUARD_DEFLECT: {
+        this.stateTimerSec -= dtWorld;
+        if (this.stateTimerSec <= 0) {
+          if (this.mode === 'ARENA_PVP') {
+            this._enterNeutralStandoff(4.0);
+          } else {
+            this.startTitanChain(this._buildDefaultTitanChain());
+          }
+        }
+        break;
+      }
+
+      case DUEL_STATES.TITAN_STEPBACK: {
+        this.stateTimerSec -= dtWorld;
+        if (this.stateTimerSec <= 0) {
+          this._advanceChainOrNeutral();
+        }
+        break;
+      }
+
+      case DUEL_STATES.TITAN_WINDUP: {
+        this.swingElapsedSec += dtWorld;
+        this.stateTimerSec -= dtWorld;
+        if (this.stateTimerSec <= 0 && this.currentSwing) {
+          this._enterState(
+            DUEL_STATES.TITAN_ACTIVE_SWING,
+            this.currentSwing.activeWindowSec
+          );
+        }
+        break;
+      }
+
+      case DUEL_STATES.TITAN_ACTIVE_SWING: {
+        this.swingElapsedSec += dtWorld;
+        this.stateTimerSec -= dtWorld;
+        if (this.stateTimerSec <= 0) {
+          this._resolveSwingImpact();
+        }
+        break;
+      }
+
+      case DUEL_STATES.PLAYER_HIT_STAGGER: {
+        this.stateTimerSec -= dtWorld;
+        if (this.stateTimerSec <= 0) {
+          this._advanceChainOrNeutral();
+        }
+        break;
+      }
+
+      case DUEL_STATES.SWORD_CLASH_QTE: {
+        this.clash.timerSec += dtRealSec;
+        this.clash.tapWindowAccumSec += dtRealSec;
+        if (this.clash.tapWindowAccumSec >= 1.0) {
+          this.clash.tapWindowAccumSec -= 1.0;
+          this.clash.tapsThisSecond = 0;
+        }
+        this.clash.meter -= this.clash.pushDecayRate * dtRealSec;
+        if (this.clash.meter <= 0) {
+          this.clash.meter = 0;
+          this._resolveClashLoss();
+        } else if (this.clash.timerSec >= 3.50) {
+          if (this.clash.meter >= 0.50) {
+            this._resolveClashWin();
+          } else {
+            this._resolveClashLoss();
+          }
+        }
+        break;
+      }
+
+      case DUEL_STATES.STAB_OPPORTUNITY: {
+        const stabUpd = this.stabManager.update(dtRealSec);
+        if (stabUpd.expired) {
+          this._enterNeutralStandoff(0.35);
+        }
+        break;
+      }
+
+      case DUEL_STATES.BREAK_STUN_WINDOW: {
+        // Use real-time seconds so finisher micro-slow-mo doesn't artificially alter hit budget
+        this.stateTimerSec -= dtRealSec;
+        if (this.stateTimerSec <= 0) {
+          this.slashBuffer.reset();
+          this.comboTracker.resetChain();
+          this._enterNeutralStandoff();
+        }
+        break;
+      }
+
+      case DUEL_STATES.SUPER_SEQUENCE: {
+        // Super sequence uses real-time durations (`0.45s` burst -> `1.80s` @ `0.40x` slow-mo slashes -> `2.50s` Dizzy)
+        this.stateTimerSec -= dtRealSec;
+        if (this.stateTimerSec <= 0) {
+          if (this.superPhase === 'SHOCKWAVE_BURST') {
+            this.superPhase = 'SLOW_MO_SLASHES';
+            this.worldTimeScale = 0.40;
+            this.comboTracker.resetChain();
+            this.stateTimerSec = 1.80;
+            this._emit('SUPER_SLOW_MO_SLASH_WINDOW', { durationRealSec: 1.80 });
+          } else {
+            this.superPhase = 'NONE';
+            this.worldTimeScale = 1.0;
+            this._emit('SUPER_DIZZY_STARS', { durationSec: 2.50 });
+            this._enterBreakWindow(
+              'SUPER_DIZZY',
+              BREAK_SPECS.SUPER_DIZZY.durationSec,
+              BREAK_SPECS.SUPER_DIZZY.maxHits
+            );
+          }
+        }
+        break;
+      }
+
+      case DUEL_STATES.MAGIC_CAST_EFFECT: {
+        this.stateTimerSec -= dtRealSec;
+        if (this.stateTimerSec <= 0) {
+          this._enterNeutralStandoff(0.40);
+        }
+        break;
+      }
+
+      case DUEL_STATES.RAIDRIAR_THRONE_CHOICE: {
+        this.stateTimerSec -= dtRealSec;
+        if (this.stateTimerSec <= 0) {
+          // Default to reclaiming sword if 8s timer expires without tapping Raidriar
+          this.chooseReclaimFallenSword();
+        }
+        break;
+      }
+
+      case DUEL_STATES.FINISHING_BONUS_PHASE: {
+        if (this.metrics.finishingCooldownSec > 0) {
+          this.metrics.finishingCooldownSec = Math.max(
+            0,
+            this.metrics.finishingCooldownSec - dtRealSec
+          );
+        }
+        this.stateTimerSec -= dtRealSec;
+        if (this.stateTimerSec <= 0) {
+          this._finalizeVictory();
+        }
+        break;
+      }
+
+      default:
+        break;
+    }
+
+    return this.getSnapshot();
+  }
+
+  /**
+   * Read-only snapshot consumed by WebGL2 Renderer, Camera Rails, Audio Mixer, and UI HUD.
+   */
+  getSnapshot() {
+    return {
+      state: this.state,
+      stateTimerSec: this.stateTimerSec,
+      battleTimeSec: this.battleTimeSec,
+      worldTimeScale: this.worldTimeScale,
+      playerHP: this.player.hp,
+      maxPlayerHP: this.player.maxHP,
+      playerHPBarHex: '#1B6BFF', // Canonical IB1 electric cobalt-blue Player HP bar
+      shieldHP: this.player.shieldHP,
+      maxShieldHP: this.player.maxShieldHP,
+      shieldBroken: this.player.shieldBroken,
+      superMeter: this.superMeter,
+      superReady: this.superMeter >= 100.0,
+      magicReady: this.magicController.isReady(),
+      magicProgress: this.magicController.getMeterProgress(),
+      magicCanvasOpen: this.magicController.canvasOpen,
+      magicStrokes: this.magicController.strokes,
+      titanHP: this.titan.hp,
+      maxTitanHP: this.titan.maxHP,
+      titanHPBarHex: '#D92B20', // Canonical IB1 crimson-red Enemy HP bar
+      titanName: this.titan.name,
+      titanLevel: this.titan.level,
+      titanChilled: this.chillRemainingSec > 0,
+      dodge: { ...this.dodge },
+      blocking: this.block.held && !this.player.shieldBroken,
+      stabReticle: this.stabManager.getVisualState(),
+      clashMeter: this.state === DUEL_STATES.SWORD_CLASH_QTE ? this.clash.meter : null,
+      metrics: { ...this.metrics },
+      victoryRewards: this.victoryRewards,
+      endingTriggered: this.endingTriggered,
+    };
+  }
+}

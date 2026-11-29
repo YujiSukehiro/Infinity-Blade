@@ -1,0 +1,4840 @@
+{
+  "schemaVersion": "1.0.0",
+  "gameTitle": "Infinity Blade (2010, v1.0-v1.4)",
+  "boneIndices": {
+    "0": "Root",
+    "1": "Pelvis",
+    "2": "Spine_01",
+    "3": "Spine_02",
+    "4": "Neck",
+    "5": "Head",
+    "6": "Clavicle.L",
+    "7": "UpperArm.L",
+    "8": "Forearm.L",
+    "9": "Hand.L",
+    "10": "ShieldMount.L",
+    "11": "Clavicle.R",
+    "12": "UpperArm.R",
+    "13": "Forearm.R",
+    "14": "Hand.R",
+    "15": "WeaponMount.R",
+    "16": "Thigh.L",
+    "17": "Calf.L",
+    "18": "Foot.L",
+    "19": "Toe.L",
+    "20": "Thigh.R",
+    "21": "Calf.R",
+    "22": "Foot.R",
+    "23": "Toe.R"
+  },
+  "stabSockets": {
+    "head": {
+      "boneIndex": 5,
+      "boneName": "Head",
+      "localOffset": [
+        0,
+        0.08,
+        0.14
+      ],
+      "radiusPt": 44
+    },
+    "chest": {
+      "boneIndex": 3,
+      "boneName": "Spine_02",
+      "localOffset": [
+        0,
+        0.12,
+        0.22
+      ],
+      "radiusPt": 44
+    },
+    "left_shoulder": {
+      "boneIndex": 6,
+      "boneName": "Clavicle.L",
+      "localOffset": [
+        0.16,
+        0.04,
+        0.12
+      ],
+      "radiusPt": 44
+    },
+    "right_rib": {
+      "boneIndex": 12,
+      "boneName": "UpperArm.R",
+      "localOffset": [
+        -0.14,
+        -0.12,
+        0.16
+      ],
+      "radiusPt": 44
+    },
+    "stomach": {
+      "boneIndex": 2,
+      "boneName": "Spine_01",
+      "localOffset": [
+        0,
+        0.04,
+        0.2
+      ],
+      "radiusPt": 44
+    },
+    "left_knee": {
+      "boneIndex": 17,
+      "boneName": "Calf.L",
+      "localOffset": [
+        0,
+        0.22,
+        0.12
+      ],
+      "radiusPt": 44
+    }
+  },
+  "rigClasses": {
+    "RIG_A_KNIGHT": {
+      "id": "RIG_A_KNIGHT",
+      "name": "Human-Sized Light Sword & Shield",
+      "scaleRange": [
+        1,
+        1.08
+      ],
+      "baseHeightMeters": 1.83,
+      "pelvisHeightMeters": 0.96,
+      "shoulderWidthScalar": 1,
+      "torsoMassScalar": 1,
+      "headScalar": 1,
+      "hpMult": 1,
+      "atkMult": 1,
+      "weaponConfig": "1H_SWORD_AND_SHIELD",
+      "disarmable": false,
+      "maxDisarms": 0,
+      "defaultNormalChains": [
+        "A1",
+        "A2"
+      ],
+      "defaultFuryChains": [
+        "A3"
+      ],
+      "specialRigFlags": []
+    },
+    "RIG_B_BRUTE": {
+      "id": "RIG_B_BRUTE",
+      "name": "Large Armored Sword & Shield",
+      "scaleRange": [
+        1.25,
+        1.4
+      ],
+      "baseHeightMeters": 2.38,
+      "pelvisHeightMeters": 1.22,
+      "shoulderWidthScalar": 1.38,
+      "torsoMassScalar": 1.35,
+      "headScalar": 1.05,
+      "hpMult": 1.25,
+      "atkMult": 1.15,
+      "weaponConfig": "HEAVY_1H_AND_TOWER_SHIELD",
+      "disarmable": false,
+      "maxDisarms": 0,
+      "defaultNormalChains": [
+        "B1",
+        "B2"
+      ],
+      "defaultFuryChains": [
+        "B3"
+      ],
+      "specialRigFlags": [
+        "OVERSIZED_PAULDRONS"
+      ]
+    },
+    "RIG_C_DUAL": {
+      "id": "RIG_C_DUAL",
+      "name": "Dual-Wielding Acrobat / Blademaster",
+      "scaleRange": [
+        1.05,
+        1.28
+      ],
+      "baseHeightMeters": 2.05,
+      "pelvisHeightMeters": 1.04,
+      "shoulderWidthScalar": 1.08,
+      "torsoMassScalar": 0.95,
+      "headScalar": 1.05,
+      "hpMult": 1.1,
+      "atkMult": 0.85,
+      "weaponConfig": "DUAL_BLADES",
+      "disarmable": false,
+      "maxDisarms": 0,
+      "defaultNormalChains": [
+        "C1"
+      ],
+      "defaultFuryChains": [
+        "C2"
+      ],
+      "specialRigFlags": [
+        "DUAL_WIELD_OFFHAND",
+        "HEAD_360_YAW_CAPABLE"
+      ]
+    },
+    "RIG_D_GIANT": {
+      "id": "RIG_D_GIANT",
+      "name": "Towering Organic Giant (Club/Axe/Pillar)",
+      "scaleRange": [
+        1.85,
+        2.2
+      ],
+      "baseHeightMeters": 3.75,
+      "pelvisHeightMeters": 1.88,
+      "shoulderWidthScalar": 1.85,
+      "torsoMassScalar": 1.9,
+      "headScalar": 0.85,
+      "hpMult": 1.5,
+      "atkMult": 1.4,
+      "weaponConfig": "GIANT_1H_OR_2H_PILLAR",
+      "disarmable": true,
+      "maxDisarms": 2,
+      "defaultNormalChains": [
+        "D1"
+      ],
+      "defaultFuryChains": [
+        "D2"
+      ],
+      "disarmedStage1Chains": [
+        "D2"
+      ],
+      "disarmedStage2Chains": [
+        "D3"
+      ],
+      "specialRigFlags": [
+        "DETACHABLE_PRIMARY_WEAPON",
+        "TWO_HAND_PILLAR_IK"
+      ]
+    },
+    "RIG_E_MECH": {
+      "id": "RIG_E_MECH",
+      "name": "Mechanical Automaton & Exo-Mech",
+      "scaleRange": [
+        1.8,
+        2.15
+      ],
+      "baseHeightMeters": 3.55,
+      "pelvisHeightMeters": 1.8,
+      "shoulderWidthScalar": 1.75,
+      "torsoMassScalar": 1.8,
+      "headScalar": 0.9,
+      "hpMult": 1.45,
+      "atkMult": 1.3,
+      "weaponConfig": "MECH_WEAPON_AND_INTEGRATED_PLATE",
+      "disarmable": false,
+      "maxDisarms": 0,
+      "defaultNormalChains": [
+        "E1"
+      ],
+      "defaultFuryChains": [
+        "E2"
+      ],
+      "specialRigFlags": [
+        "SPINE_360_TURRET_YAW",
+        "INTEGRATED_FOREARM_SHIELD",
+        "DYNAMO_ROTOR_CHILD"
+      ]
+    }
+  },
+  "bloodlinePaletteTiers": [
+    {
+      "tier": 1,
+      "name": "Weathered",
+      "minBloodline": 1,
+      "maxBloodline": 1,
+      "primaryMetalHex": "#6E6A63",
+      "secondaryClothHex": "#5A3A2E",
+      "trimHex": "#8C7248",
+      "emissiveHex": "#000000",
+      "metallic": 0.68,
+      "roughness": 0.56,
+      "elementalAttackChance": 0,
+      "elementPool": [
+        "Fire",
+        "Ice",
+        "Shock",
+        "Poison"
+      ],
+      "resistanceCount": 0,
+      "immunityCount": 0
+    },
+    {
+      "tier": 2,
+      "name": "Tempered",
+      "minBloodline": 2,
+      "maxBloodline": 3,
+      "primaryMetalHex": "#8F969E",
+      "secondaryClothHex": "#8A1F1F",
+      "trimHex": "#B89752",
+      "emissiveHex": "#224466",
+      "metallic": 0.82,
+      "roughness": 0.38,
+      "elementalAttackChance": 0.5,
+      "elementPool": [
+        "Fire",
+        "Ice",
+        "Shock",
+        "Poison",
+        "Drain"
+      ],
+      "resistanceCount": 1,
+      "immunityCount": 0
+    },
+    {
+      "tier": 3,
+      "name": "OrnateGilded",
+      "minBloodline": 4,
+      "maxBloodline": 6,
+      "primaryMetalHex": "#3D434D",
+      "secondaryClothHex": "#1F3A68",
+      "trimHex": "#DFB657",
+      "emissiveHex": "#00A8E8",
+      "metallic": 0.9,
+      "roughness": 0.26,
+      "elementalAttackChance": 0.85,
+      "elementPool": [
+        "Fire",
+        "Ice",
+        "Shock",
+        "Poison",
+        "Drain",
+        "Light",
+        "Dark"
+      ],
+      "resistanceCount": 1,
+      "immunityCount": 1
+    },
+    {
+      "tier": 4,
+      "name": "ObsidianApex",
+      "minBloodline": 7,
+      "maxBloodline": 9999,
+      "primaryMetalHex": "#1B1D24",
+      "secondaryClothHex": "#4A0E17",
+      "trimHex": "#E5C675",
+      "emissiveHex": "#00D8FF",
+      "metallic": 0.94,
+      "roughness": 0.2,
+      "elementalAttackChance": 1,
+      "elementPool": [
+        "Fire",
+        "Ice",
+        "Shock",
+        "Poison",
+        "Drain",
+        "Light",
+        "Dark"
+      ],
+      "resistanceCount": 2,
+      "immunityCount": 2
+    }
+  ],
+  "proceduralTitanNames": {
+    "personalNames": [
+      "Terak",
+      "Vaelor",
+      "Kragos",
+      "Morvex",
+      "Draven",
+      "Zorath",
+      "Kaelen",
+      "Gormak",
+      "Thalos",
+      "Vorin",
+      "Sarkon",
+      "Malakor",
+      "Baelor",
+      "Rathos",
+      "Ulric",
+      "Drogath",
+      "Xandor",
+      "Valen",
+      "Korvus",
+      "Torak",
+      "Mordec",
+      "Galdor",
+      "Syrax",
+      "Vorgath",
+      "Terrovax",
+      "Malkor",
+      "Vengar",
+      "Xylos",
+      "Korbane",
+      "Vorak",
+      "Dregan",
+      "Sarvik"
+    ],
+    "prefixes": [
+      "Feral",
+      "Iron",
+      "Plated",
+      "Horned",
+      "Marrow",
+      "Dark",
+      "Brutal",
+      "Rusted",
+      "Gilded",
+      "Crimson",
+      "Obsidian",
+      "Frozen",
+      "Infernal",
+      "Venomous"
+    ],
+    "epithets": [
+      "the Undying",
+      "the Unbroken",
+      "the Soulless",
+      "the Butcher",
+      "the Sentinel",
+      "the Oathbreaker",
+      "the Risen",
+      "the Devourer",
+      "the Executioner",
+      "the Warden",
+      "the Blademaster",
+      "the Impaler",
+      "Guard of Lantimor",
+      "Hound of Raidriar",
+      "the Hollow",
+      "the Forsaken"
+    ]
+  },
+  "elementOpposites": {
+    "Fire": "Ice",
+    "Ice": "Fire",
+    "Shock": "Poison",
+    "Poison": "Shock",
+    "Light": "Dark",
+    "Dark": "Light",
+    "fire": "ice",
+    "ice": "fire",
+    "shock": "poison",
+    "poison": "shock",
+    "light": "dark",
+    "dark": "light"
+  },
+  "allElements": [
+    "Fire",
+    "Ice",
+    "Shock",
+    "Poison",
+    "Light",
+    "Dark",
+    "Drain"
+  ],
+  "titans": [
+    {
+      "id": "titan_01",
+      "index": 1,
+      "name": "Hedge Knight",
+      "patch": "v1.0",
+      "rigClass": "RIG_A_KNIGHT",
+      "scale": 1,
+      "isBoss": false,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_01.glb",
+      "equipment": {
+        "weaponId": "wpn_09",
+        "altWeaponIds": [
+          "wpn_01",
+          "wpn_04"
+        ],
+        "offhandWeaponId": null,
+        "shieldId": "shd_10",
+        "altShieldIds": [
+          "shd_01",
+          "shd_02"
+        ],
+        "helmetId": "hlm_03",
+        "armorId": "arm_03",
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "knight_surcoat_plate",
+        "primaryHex": "#565B64",
+        "secondaryHex": "#941E1E",
+        "trimHex": "#2B2D33",
+        "emissiveHex": "#000000",
+        "skinHex": "#222222",
+        "metallic": 0.8,
+        "roughness": 0.42,
+        "trailHex": "#FF5A1F",
+        "specialFeatures": [
+          "blackened_plated_crown",
+          "crimson_surcoat_over_iron"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_01",
+        "NODE_02",
+        "NODE_03B",
+        "NODE_07"
+      ],
+      "combatProfile": {
+        "baseElement": null,
+        "innateResistances": [],
+        "innateImmunities": [],
+        "vulnerableElements": [],
+        "normalChains": [
+          "A1",
+          "A2"
+        ],
+        "furyChains": [
+          "A3"
+        ],
+        "speedScalar": 1,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 1,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "knight_raspy_mid"
+      }
+    },
+    {
+      "id": "titan_02",
+      "index": 2,
+      "name": "Assassin",
+      "patch": "v1.0",
+      "rigClass": "RIG_A_KNIGHT",
+      "scale": 1,
+      "isBoss": false,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_02.glb",
+      "equipment": {
+        "weaponId": "wpn_08",
+        "altWeaponIds": [
+          "wpn_09",
+          "wpn_02"
+        ],
+        "offhandWeaponId": null,
+        "shieldId": "shd_09",
+        "altShieldIds": [
+          "shd_10"
+        ],
+        "helmetId": "hlm_24",
+        "armorId": "arm_01",
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "sleek_rogue_brigandine",
+        "primaryHex": "#2E3138",
+        "secondaryHex": "#4E3B2B",
+        "trimHex": "#8E6F3E",
+        "emissiveHex": "#FF4500",
+        "skinHex": "#222222",
+        "metallic": 0.65,
+        "roughness": 0.44,
+        "trailHex": "#52D017",
+        "specialFeatures": [
+          "fiery_visor_slit",
+          "crouched_fencing_posture"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_03B",
+        "NODE_07",
+        "NODE_08"
+      ],
+      "combatProfile": {
+        "baseElement": "Poison",
+        "innateResistances": [
+          "Poison"
+        ],
+        "innateImmunities": [],
+        "vulnerableElements": [
+          "Shock"
+        ],
+        "normalChains": [
+          "A1",
+          "A2"
+        ],
+        "furyChains": [
+          "A3"
+        ],
+        "speedScalar": 1.15,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 2,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "assassin_hiss_high"
+      }
+    },
+    {
+      "id": "titan_03",
+      "index": 3,
+      "name": "Cavalier",
+      "patch": "v1.2",
+      "rigClass": "RIG_A_KNIGHT",
+      "scale": 1.02,
+      "isBoss": false,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_03.glb",
+      "equipment": {
+        "weaponId": "wpn_05",
+        "altWeaponIds": [
+          "wpn_37"
+        ],
+        "offhandWeaponId": null,
+        "shieldId": "shd_16",
+        "altShieldIds": [
+          "shd_17"
+        ],
+        "helmetId": "hlm_02",
+        "armorId": "arm_02",
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "cavalry_bronze_cuirass",
+        "primaryHex": "#A67B44",
+        "secondaryHex": "#3C5238",
+        "trimHex": "#D8B268",
+        "emissiveHex": "#48D1CC",
+        "skinHex": "#2A2522",
+        "metallic": 0.86,
+        "roughness": 0.34,
+        "trailHex": "#66E0FF",
+        "specialFeatures": [
+          "crested_cavalry_sallet",
+          "tiered_shoulder_lames"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_03B",
+        "NODE_04",
+        "NODE_09"
+      ],
+      "combatProfile": {
+        "baseElement": "Ice",
+        "innateResistances": [
+          "Fire",
+          "Shock"
+        ],
+        "innateImmunities": [],
+        "vulnerableElements": [],
+        "normalChains": [
+          "A1",
+          "A2"
+        ],
+        "furyChains": [
+          "A3"
+        ],
+        "speedScalar": 1.06,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 2,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "knight_baritone"
+      }
+    },
+    {
+      "id": "titan_04",
+      "index": 4,
+      "name": "Iron Guard",
+      "patch": "v1.2",
+      "rigClass": "RIG_A_KNIGHT",
+      "scale": 1.04,
+      "isBoss": false,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_04.glb",
+      "equipment": {
+        "weaponId": "wpn_52",
+        "altWeaponIds": [
+          "wpn_27"
+        ],
+        "offhandWeaponId": null,
+        "shieldId": "shd_23",
+        "altShieldIds": [
+          "shd_02"
+        ],
+        "helmetId": "hlm_24",
+        "armorId": "arm_07",
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "stealth_night_plate",
+        "primaryHex": "#1C2230",
+        "secondaryHex": "#10131A",
+        "trimHex": "#8CA4C0",
+        "emissiveHex": "#00E5FF",
+        "skinHex": "#181A20",
+        "metallic": 0.9,
+        "roughness": 0.25,
+        "trailHex": "#00E5FF",
+        "specialFeatures": [
+          "cyan_seam_conduits",
+          "razor_overlapping_lames"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_07",
+        "NODE_08",
+        "NODE_14B"
+      ],
+      "combatProfile": {
+        "baseElement": "Shock",
+        "innateResistances": [
+          "Fire",
+          "Light",
+          "Dark"
+        ],
+        "innateImmunities": [],
+        "vulnerableElements": [
+          "Poison"
+        ],
+        "normalChains": [
+          "A1",
+          "A2"
+        ],
+        "furyChains": [
+          "A3"
+        ],
+        "speedScalar": 1.22,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 2,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "deathless_guard_filtered"
+      }
+    },
+    {
+      "id": "titan_05",
+      "index": 5,
+      "name": "Knight Templar",
+      "patch": "v1.2",
+      "rigClass": "RIG_A_KNIGHT",
+      "scale": 1.02,
+      "isBoss": false,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_05.glb",
+      "equipment": {
+        "weaponId": "wpn_21",
+        "altWeaponIds": [
+          "wpn_09"
+        ],
+        "offhandWeaponId": null,
+        "shieldId": "shd_15",
+        "altShieldIds": [
+          "shd_06"
+        ],
+        "helmetId": "hlm_22",
+        "armorId": "arm_01",
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "studded_leather_kabuto",
+        "primaryHex": "#4E3829",
+        "secondaryHex": "#2B2623",
+        "trimHex": "#A69F94",
+        "emissiveHex": "#38B6FF",
+        "skinHex": "#2C2520",
+        "metallic": 0.62,
+        "roughness": 0.48,
+        "trailHex": "#38B6FF",
+        "specialFeatures": [
+          "oroku_crescent_horns",
+          "brigandine_skirt"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_04",
+        "NODE_05",
+        "NODE_14B"
+      ],
+      "combatProfile": {
+        "baseElement": "Shock",
+        "innateResistances": [
+          "Ice",
+          "Shock"
+        ],
+        "innateImmunities": [],
+        "vulnerableElements": [
+          "Poison"
+        ],
+        "normalChains": [
+          "A1",
+          "A2"
+        ],
+        "furyChains": [
+          "A3"
+        ],
+        "speedScalar": 1.08,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 2,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "knight_baritone"
+      }
+    },
+    {
+      "id": "titan_06",
+      "index": 6,
+      "name": "Rogue Knight",
+      "patch": "v1.2",
+      "rigClass": "RIG_A_KNIGHT",
+      "scale": 1,
+      "isBoss": false,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_06.glb",
+      "equipment": {
+        "weaponId": "wpn_24",
+        "altWeaponIds": [
+          "wpn_25"
+        ],
+        "offhandWeaponId": null,
+        "shieldId": "shd_07",
+        "altShieldIds": [
+          "shd_02"
+        ],
+        "helmetId": "hlm_19",
+        "armorId": "arm_01",
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "weathered_leather_centurion",
+        "primaryHex": "#4A3628",
+        "secondaryHex": "#3B3E42",
+        "trimHex": "#B89A5A",
+        "emissiveHex": "#59C938",
+        "skinHex": "#2C2520",
+        "metallic": 0.64,
+        "roughness": 0.46,
+        "trailHex": "#FF5A1F",
+        "specialFeatures": [
+          "trajan_bladed_mohawk_crest",
+          "asymmetrical_pauldron"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_01",
+        "NODE_04",
+        "NODE_12"
+      ],
+      "combatProfile": {
+        "baseElement": "Poison",
+        "innateResistances": [
+          "Poison"
+        ],
+        "innateImmunities": [],
+        "vulnerableElements": [
+          "Shock"
+        ],
+        "normalChains": [
+          "A1",
+          "A2"
+        ],
+        "furyChains": [
+          "A3"
+        ],
+        "speedScalar": 1.05,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 2,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "knight_raspy_mid"
+      }
+    },
+    {
+      "id": "titan_07",
+      "index": 7,
+      "name": "Raidriar, The God King",
+      "patch": "v1.0",
+      "rigClass": "RIG_A_KNIGHT",
+      "scale": 1.08,
+      "isBoss": true,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_07.glb",
+      "equipment": {
+        "weaponId": "wpn_43",
+        "altWeaponIds": [
+          "wpn_34"
+        ],
+        "offhandWeaponId": null,
+        "shieldId": "shd_12",
+        "altShieldIds": [],
+        "helmetId": "hlm_23",
+        "armorId": "arm_06",
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "helio_deathless_sovereign",
+        "primaryHex": "#D8D4C8",
+        "secondaryHex": "#E6CFA0",
+        "trimHex": "#22262E",
+        "emissiveHex": "#00D8FF",
+        "skinHex": "#181A20",
+        "metallic": 0.94,
+        "roughness": 0.18,
+        "trailHex": "#00D8FF",
+        "specialFeatures": [
+          "eyeless_3_spire_helio_crown",
+          "chevron_fluted_helio_plate",
+          "infinity_blade_blue_slash_arc"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_00",
+        "NODE_11"
+      ],
+      "combatProfile": {
+        "baseElement": "Light",
+        "secondaryElement": "Fire",
+        "innateResistances": [
+          "Shock",
+          "Poison"
+        ],
+        "innateImmunities": [],
+        "immuneToAllMagicAndElementsAtLevel": 100,
+        "vulnerableElements": [],
+        "normalChains": [
+          "GK-1",
+          "GK-2"
+        ],
+        "furyChains": [
+          "GK-3"
+        ],
+        "speedScalar": 1.18,
+        "lowHpRageThreshold": 0.33,
+        "midFightDisarmThreshold": 0.33,
+        "parriesRequiredBase": 3,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "unlocksStoreItemId": "wpn_43",
+        "voiceProfile": "raidriar_regal_pangean"
+      }
+    },
+    {
+      "id": "titan_08",
+      "index": 8,
+      "name": "Archarin",
+      "patch": "v1.2",
+      "rigClass": "RIG_A_KNIGHT",
+      "scale": 1,
+      "isBoss": true,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_08.glb",
+      "equipment": {
+        "weaponId": "wpn_10",
+        "altWeaponIds": [],
+        "offhandWeaponId": null,
+        "shieldId": "shd_28",
+        "altShieldIds": [
+          "shd_08"
+        ],
+        "helmetId": "hlm_06",
+        "armorId": "arm_04",
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "ancestral_gothic_plate",
+        "primaryHex": "#7A8EA8",
+        "secondaryHex": "#232B38",
+        "trimHex": "#C4C9D4",
+        "emissiveHex": "#7B2CBF",
+        "skinHex": "#D2B49C",
+        "metallic": 0.88,
+        "roughness": 0.28,
+        "trailHex": "#8A2BE2",
+        "specialFeatures": [
+          "blue_steel_hawk_armet",
+          "claymourn_notched_blade",
+          "dark_aura_wisps"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_18"
+      ],
+      "combatProfile": {
+        "baseElement": "Dark",
+        "elementalDamageRatio": 0.45,
+        "innateResistances": [
+          "Shock",
+          "Light",
+          "Drain"
+        ],
+        "innateImmunities": [],
+        "vulnerableElements": [
+          "Light"
+        ],
+        "normalChains": [
+          "A2",
+          "A1"
+        ],
+        "furyChains": [
+          "A3"
+        ],
+        "speedScalar": 1.38,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 3,
+        "disarmable": false,
+        "mirrorsPlayerStats": true,
+        "minMirrorHp": 12000,
+        "minMirrorSlashDmg": 950,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "archarin_mocking_pangean"
+      }
+    },
+    {
+      "id": "titan_09",
+      "index": 9,
+      "name": "Horned Guardian",
+      "patch": "v1.0",
+      "rigClass": "RIG_B_BRUTE",
+      "scale": 1.3,
+      "isBoss": false,
+      "isMiniBoss": true,
+      "modelPath": "assets/models/characters/titan_09.glb",
+      "equipment": {
+        "weaponId": "wpn_22",
+        "altWeaponIds": [],
+        "offhandWeaponId": null,
+        "shieldId": "shd_03",
+        "altShieldIds": [],
+        "helmetId": "hlm_05",
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "fur_chainmail_brute",
+        "primaryHex": "#5A534C",
+        "secondaryHex": "#4A3728",
+        "trimHex": "#8A6F48",
+        "emissiveHex": "#000000",
+        "skinHex": "#8E7B6D",
+        "metallic": 0.72,
+        "roughness": 0.52,
+        "trailHex": "#FF5A1F",
+        "specialFeatures": [
+          "wide_bull_horns",
+          "fur_shoulder_pelt",
+          "rusted_pauldron_chains"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_01",
+        "NODE_07"
+      ],
+      "combatProfile": {
+        "baseElement": null,
+        "innateResistances": [],
+        "innateImmunities": [],
+        "vulnerableElements": [],
+        "normalChains": [
+          "B1",
+          "B2"
+        ],
+        "furyChains": [
+          "B3"
+        ],
+        "speedScalar": 0.96,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 2,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "brute_roar_deep"
+      }
+    },
+    {
+      "id": "titan_10",
+      "index": 10,
+      "name": "Storm Paladin",
+      "patch": "v1.0",
+      "rigClass": "RIG_B_BRUTE",
+      "scale": 1.32,
+      "isBoss": false,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_10.glb",
+      "equipment": {
+        "weaponId": "wpn_07",
+        "altWeaponIds": [],
+        "offhandWeaponId": null,
+        "shieldId": "shd_06",
+        "altShieldIds": [],
+        "helmetId": "hlm_08",
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "paladin_royal_heavy_plate",
+        "primaryHex": "#254E8A",
+        "secondaryHex": "#AFC0D8",
+        "trimHex": "#D4AF37",
+        "emissiveHex": "#00C8FF",
+        "skinHex": "#1E2430",
+        "metallic": 0.9,
+        "roughness": 0.28,
+        "trailHex": "#00C8FF",
+        "specialFeatures": [
+          "enclosed_paladin_greathelm",
+          "electric_arc_particles",
+          "electronic_laugh"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_04",
+        "NODE_08"
+      ],
+      "combatProfile": {
+        "baseElement": "Shock",
+        "innateResistances": [
+          "Shock"
+        ],
+        "innateImmunities": [
+          "Shock"
+        ],
+        "vulnerableElements": [
+          "Poison"
+        ],
+        "normalChains": [
+          "B2",
+          "B1"
+        ],
+        "furyChains": [
+          "B3"
+        ],
+        "speedScalar": 1.04,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 2,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "paladin_electronic_vocoder"
+      }
+    },
+    {
+      "id": "titan_11",
+      "index": 11,
+      "name": "Inferno Paladin",
+      "patch": "v1.0",
+      "rigClass": "RIG_B_BRUTE",
+      "scale": 1.32,
+      "isBoss": false,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_11.glb",
+      "equipment": {
+        "weaponId": "wpn_18",
+        "altWeaponIds": [
+          "wpn_29"
+        ],
+        "offhandWeaponId": null,
+        "shieldId": "shd_06",
+        "altShieldIds": [],
+        "helmetId": "hlm_08",
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "paladin_royal_heavy_plate",
+        "primaryHex": "#7A1C14",
+        "secondaryHex": "#2C2220",
+        "trimHex": "#E07A22",
+        "emissiveHex": "#FF5500",
+        "skinHex": "#221410",
+        "metallic": 0.86,
+        "roughness": 0.34,
+        "trailHex": "#FF5500",
+        "specialFeatures": [
+          "enclosed_paladin_greathelm",
+          "molten_fissure_plate",
+          "ember_sparks"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_04",
+        "NODE_05"
+      ],
+      "combatProfile": {
+        "baseElement": "Fire",
+        "innateResistances": [
+          "Fire"
+        ],
+        "innateImmunities": [
+          "Fire"
+        ],
+        "vulnerableElements": [
+          "Ice"
+        ],
+        "normalChains": [
+          "B2",
+          "B1"
+        ],
+        "furyChains": [
+          "B3"
+        ],
+        "speedScalar": 1.04,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 2,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "paladin_furnace_growl"
+      }
+    },
+    {
+      "id": "titan_12",
+      "index": 12,
+      "name": "Frozen Paladin",
+      "patch": "v1.0",
+      "rigClass": "RIG_B_BRUTE",
+      "scale": 1.32,
+      "isBoss": false,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_12.glb",
+      "equipment": {
+        "weaponId": "wpn_17",
+        "altWeaponIds": [
+          "wpn_33"
+        ],
+        "offhandWeaponId": null,
+        "shieldId": "shd_06",
+        "altShieldIds": [
+          "shd_13"
+        ],
+        "helmetId": "hlm_08",
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "paladin_royal_heavy_plate",
+        "primaryHex": "#A6D8E8",
+        "secondaryHex": "#E8F6FA",
+        "trimHex": "#5C8EA8",
+        "emissiveHex": "#80F0FF",
+        "skinHex": "#1C2D36",
+        "metallic": 0.85,
+        "roughness": 0.24,
+        "trailHex": "#80F0FF",
+        "specialFeatures": [
+          "enclosed_paladin_greathelm",
+          "rime_frost_crust",
+          "cold_mist_breath"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_08",
+        "NODE_09"
+      ],
+      "combatProfile": {
+        "baseElement": "Ice",
+        "innateResistances": [
+          "Ice"
+        ],
+        "innateImmunities": [
+          "Ice"
+        ],
+        "vulnerableElements": [
+          "Fire"
+        ],
+        "normalChains": [
+          "B2",
+          "B1"
+        ],
+        "furyChains": [
+          "B3"
+        ],
+        "speedScalar": 1.02,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 2,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "paladin_echo_chill"
+      }
+    },
+    {
+      "id": "titan_13",
+      "index": 13,
+      "name": "Venom Paladin",
+      "patch": "v1.0",
+      "rigClass": "RIG_B_BRUTE",
+      "scale": 1.32,
+      "isBoss": false,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_13.glb",
+      "equipment": {
+        "weaponId": "wpn_25",
+        "altWeaponIds": [],
+        "offhandWeaponId": null,
+        "shieldId": "shd_06",
+        "altShieldIds": [
+          "shd_19"
+        ],
+        "helmetId": "hlm_08",
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "paladin_royal_heavy_plate",
+        "primaryHex": "#3B4236",
+        "secondaryHex": "#4E5B31",
+        "trimHex": "#7A8C45",
+        "emissiveHex": "#66FF22",
+        "skinHex": "#1E241B",
+        "metallic": 0.78,
+        "roughness": 0.42,
+        "trailHex": "#66FF22",
+        "specialFeatures": [
+          "enclosed_paladin_greathelm",
+          "acid_patina_plate",
+          "toxin_drip"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_05",
+        "NODE_14B"
+      ],
+      "combatProfile": {
+        "baseElement": "Poison",
+        "innateResistances": [
+          "Poison"
+        ],
+        "innateImmunities": [
+          "Poison"
+        ],
+        "vulnerableElements": [
+          "Shock"
+        ],
+        "normalChains": [
+          "B2",
+          "B1"
+        ],
+        "furyChains": [
+          "B3"
+        ],
+        "speedScalar": 1.03,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 2,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "paladin_gurgle_low"
+      }
+    },
+    {
+      "id": "titan_14",
+      "index": 14,
+      "name": "Brute",
+      "patch": "v1.0",
+      "rigClass": "RIG_B_BRUTE",
+      "scale": 1.35,
+      "isBoss": false,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_14.glb",
+      "equipment": {
+        "weaponId": "wpn_11",
+        "altWeaponIds": [],
+        "offhandWeaponId": null,
+        "shieldId": "shd_02",
+        "altShieldIds": [],
+        "helmetId": "hlm_15",
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "bare_chested_scarred_brute",
+        "primaryHex": "#52565C",
+        "secondaryHex": "#403126",
+        "trimHex": "#786D5F",
+        "emissiveHex": "#4EC928",
+        "skinHex": "#9C9690",
+        "metallic": 0.55,
+        "roughness": 0.62,
+        "trailHex": "#52D017",
+        "specialFeatures": [
+          "bare_chest_twin_x_scars",
+          "odins_wisdom_winged_helm",
+          "heavy_iron_kilt"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_02",
+        "NODE_09",
+        "NODE_12"
+      ],
+      "combatProfile": {
+        "baseElement": "Poison",
+        "innateResistances": [],
+        "innateImmunities": [],
+        "vulnerableElements": [
+          "Shock"
+        ],
+        "normalChains": [
+          "B1",
+          "B2"
+        ],
+        "furyChains": [
+          "B3"
+        ],
+        "speedScalar": 1,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 2,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "brute_roar_deep"
+      }
+    },
+    {
+      "id": "titan_15",
+      "index": 15,
+      "name": "Marrow Fiend",
+      "patch": "v1.1",
+      "rigClass": "RIG_B_BRUTE",
+      "scale": 1.34,
+      "isBoss": false,
+      "isMiniBoss": true,
+      "modelPath": "assets/models/characters/titan_15.glb",
+      "equipment": {
+        "weaponId": "wpn_15",
+        "altWeaponIds": [],
+        "offhandWeaponId": null,
+        "shieldId": "shd_05",
+        "altShieldIds": [],
+        "helmetId": "hlm_14",
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "bone_lashed_necrotic_plate",
+        "primaryHex": "#DFD6C2",
+        "secondaryHex": "#5C1919",
+        "trimHex": "#3A322D",
+        "emissiveHex": "#C9184A",
+        "skinHex": "#2B2121",
+        "metallic": 0.32,
+        "roughness": 0.64,
+        "trailHex": "#C9184A",
+        "specialFeatures": [
+          "horned_bleached_skull_helm",
+          "ribcage_bone_armor",
+          "banshee_enrage_shriek"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_05",
+        "NODE_07"
+      ],
+      "combatProfile": {
+        "baseElement": "Drain",
+        "innateResistances": [
+          "Fire",
+          "Ice"
+        ],
+        "innateImmunities": [],
+        "vulnerableElements": [
+          "Light"
+        ],
+        "normalChains": [
+          "B2",
+          "B1"
+        ],
+        "furyChains": [
+          "B3"
+        ],
+        "speedScalar": 1.12,
+        "lowHpRageThreshold": 0.4,
+        "parriesRequiredBase": 2,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "marrow_fiend_banshee"
+      }
+    },
+    {
+      "id": "titan_16",
+      "index": 16,
+      "name": "Rookbane",
+      "patch": "v1.4",
+      "rigClass": "RIG_B_BRUTE",
+      "scale": 1.36,
+      "isBoss": false,
+      "isMiniBoss": true,
+      "modelPath": "assets/models/characters/titan_16.glb",
+      "equipment": {
+        "weaponId": "wpn_37",
+        "altWeaponIds": [
+          "wpn_42"
+        ],
+        "offhandWeaponId": null,
+        "shieldId": "shd_19",
+        "altShieldIds": [
+          "shd_03"
+        ],
+        "helmetId": null,
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "savage_berserker_fur_chains",
+        "primaryHex": "#48392E",
+        "secondaryHex": "#691D1D",
+        "trimHex": "#9E7B46",
+        "emissiveHex": "#B81D24",
+        "skinHex": "#7D6859",
+        "metallic": 0.64,
+        "roughness": 0.54,
+        "trailHex": "#C9184A",
+        "specialFeatures": [
+          "decapitated_horse_head_helm",
+          "bloodied_iron_chains",
+          "bronze_trophies"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_02"
+      ],
+      "combatProfile": {
+        "baseElement": "Drain",
+        "innateResistances": [
+          "Poison"
+        ],
+        "innateImmunities": [],
+        "vulnerableElements": [],
+        "normalChains": [
+          "B2",
+          "B1"
+        ],
+        "furyChains": [
+          "B3"
+        ],
+        "speedScalar": 1.16,
+        "lowHpRageThreshold": 0.38,
+        "parriesRequiredBase": 3,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "berserker_snarl_deep"
+      }
+    },
+    {
+      "id": "titan_17",
+      "index": 17,
+      "name": "The Dark Knight",
+      "patch": "v1.0",
+      "rigClass": "RIG_B_BRUTE",
+      "scale": 1.38,
+      "isBoss": true,
+      "isMiniBoss": true,
+      "modelPath": "assets/models/characters/titan_17.glb",
+      "equipment": {
+        "weaponId": "wpn_32",
+        "altWeaponIds": [],
+        "offhandWeaponId": null,
+        "shieldId": "shd_04",
+        "altShieldIds": [],
+        "helmetId": "hlm_11",
+        "armorId": "arm_07",
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "towering_obsidian_champion",
+        "primaryHex": "#15161B",
+        "secondaryHex": "#28152E",
+        "trimHex": "#4F5461",
+        "emissiveHex": "#B5179E",
+        "skinHex": "#0F0F12",
+        "metallic": 0.92,
+        "roughness": 0.22,
+        "trailHex": "#B5179E",
+        "specialFeatures": [
+          "towering_horned_dark_helm",
+          "crimson_violet_soul_visor",
+          "obsidian_aegis_plate"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_00",
+        "NODE_10"
+      ],
+      "combatProfile": {
+        "baseElement": "Drain",
+        "drainHealRatio": 0.5,
+        "innateResistances": [
+          "Dark",
+          "Drain"
+        ],
+        "innateImmunities": [],
+        "vulnerableElements": [
+          "Light"
+        ],
+        "normalChains": [
+          "B1",
+          "B2"
+        ],
+        "furyChains": [
+          "B3"
+        ],
+        "speedScalar": 1.1,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 3,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "dark_knight_hollow_bass"
+      }
+    },
+    {
+      "id": "titan_18",
+      "index": 18,
+      "name": "Ealoseum",
+      "patch": "v1.2",
+      "rigClass": "RIG_B_BRUTE",
+      "scale": 1.4,
+      "isBoss": true,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_18.glb",
+      "equipment": {
+        "weaponId": "wpn_47",
+        "altWeaponIds": [],
+        "offhandWeaponId": null,
+        "shieldId": "shd_27",
+        "altShieldIds": [],
+        "helmetId": "hlm_29",
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "golden_deathless_warlord_plate",
+        "primaryHex": "#D4A843",
+        "secondaryHex": "#4A2416",
+        "trimHex": "#FFF0B8",
+        "emissiveHex": "#FF4800",
+        "skinHex": "#1F1410",
+        "metallic": 0.95,
+        "roughness": 0.19,
+        "trailHex": "#FF4800",
+        "specialFeatures": [
+          "golden_deathless_war_crown",
+          "goat_skull_enslaver_mace",
+          "molten_vulcanis_shield"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_17"
+      ],
+      "combatProfile": {
+        "baseElement": "Fire",
+        "secondaryElement": "Drain",
+        "drainHealRatio": 0.5,
+        "innateResistances": [
+          "Shock",
+          "Light",
+          "Dark"
+        ],
+        "innateImmunities": [
+          "Fire",
+          "Shock"
+        ],
+        "vulnerableElements": [
+          "Ice"
+        ],
+        "normalChains": [
+          "B2",
+          "B1"
+        ],
+        "furyChains": [
+          "B3"
+        ],
+        "speedScalar": 1.35,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 4,
+        "disarmable": false,
+        "baseBossLevel": 150,
+        "baseBossHp": 42000,
+        "ngPlusLevelStep": 100,
+        "guaranteedDropItemId": "wpn_44",
+        "voiceProfile": "ealoseum_booming_pangean"
+      }
+    },
+    {
+      "id": "titan_19",
+      "index": 19,
+      "name": "Wood Jester",
+      "patch": "v1.2",
+      "rigClass": "RIG_C_DUAL",
+      "scale": 1.22,
+      "isBoss": false,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_19.glb",
+      "equipment": {
+        "weaponId": "wpn_26",
+        "altWeaponIds": [
+          "wpn_05"
+        ],
+        "offhandWeaponId": "wpn_26",
+        "shieldId": null,
+        "altShieldIds": [],
+        "helmetId": null,
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "carved_wood_harlequin_lamellar",
+        "primaryHex": "#8C6239",
+        "secondaryHex": "#A62626",
+        "trimHex": "#D9B36C",
+        "emissiveHex": "#FF2A00",
+        "skinHex": "#D8CCB8",
+        "metallic": 0.35,
+        "roughness": 0.58,
+        "trailHex": "#52D017",
+        "specialFeatures": [
+          "two_faced_jester_mask_360",
+          "owl_head_spin",
+          "harlequin_motley_lamellar"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_02",
+        "NODE_09",
+        "NODE_13"
+      ],
+      "combatProfile": {
+        "baseElement": "Poison",
+        "innateResistances": [
+          "Shock"
+        ],
+        "innateImmunities": [],
+        "vulnerableElements": [
+          "Fire"
+        ],
+        "normalChains": [
+          "C1"
+        ],
+        "furyChains": [
+          "C2"
+        ],
+        "speedScalar": 1.18,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 3,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "wood_jester_manic_giggle"
+      }
+    },
+    {
+      "id": "titan_20",
+      "index": 20,
+      "name": "Plated Sorok",
+      "patch": "v1.2",
+      "rigClass": "RIG_C_DUAL",
+      "scale": 1.26,
+      "isBoss": false,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_20.glb",
+      "equipment": {
+        "weaponId": "wpn_46",
+        "altWeaponIds": [],
+        "offhandWeaponId": "wpn_46",
+        "shieldId": null,
+        "altShieldIds": [],
+        "helmetId": null,
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "chitinous_carapace_blademaster",
+        "primaryHex": "#4A4333",
+        "secondaryHex": "#2E4A29",
+        "trimHex": "#9C8A54",
+        "emissiveHex": "#68FF00",
+        "skinHex": "#22281E",
+        "metallic": 0.68,
+        "roughness": 0.4,
+        "trailHex": "#68FF00",
+        "specialFeatures": [
+          "insectoid_mandible_visor",
+          "segmented_chitin_carapace",
+          "twin_poison_scythes"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_05",
+        "NODE_13"
+      ],
+      "combatProfile": {
+        "baseElement": "Poison",
+        "innateResistances": [
+          "Poison"
+        ],
+        "innateImmunities": [
+          "Poison"
+        ],
+        "vulnerableElements": [
+          "Shock"
+        ],
+        "normalChains": [
+          "C1"
+        ],
+        "furyChains": [
+          "C2"
+        ],
+        "speedScalar": 1.2,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 3,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "sorok_chitter_rasp"
+      }
+    },
+    {
+      "id": "titan_21",
+      "index": 21,
+      "name": "Kuero",
+      "patch": "v1.2",
+      "rigClass": "RIG_C_DUAL",
+      "scale": 1.12,
+      "isBoss": true,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_21.glb",
+      "equipment": {
+        "weaponId": "wpn_05",
+        "altWeaponIds": [
+          "wpn_45"
+        ],
+        "offhandWeaponId": "wpn_45",
+        "shieldId": null,
+        "altShieldIds": [],
+        "helmetId": null,
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "hooded_deathless_shinobi",
+        "primaryHex": "#242028",
+        "secondaryHex": "#6E141E",
+        "trimHex": "#B8B8C8",
+        "emissiveHex": "#70E8FF",
+        "skinHex": "#1B1920",
+        "metallic": 0.72,
+        "roughness": 0.36,
+        "trailHex": "#70E8FF",
+        "specialFeatures": [
+          "tattered_crimson_shadow_hood",
+          "twin_wormwood_silver_katanas"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_15"
+      ],
+      "combatProfile": {
+        "baseElement": "Ice",
+        "innateResistances": [
+          "Ice",
+          "Poison"
+        ],
+        "innateImmunities": [
+          "Ice"
+        ],
+        "vulnerableElements": [
+          "Fire"
+        ],
+        "normalChains": [
+          "C1"
+        ],
+        "furyChains": [
+          "C2"
+        ],
+        "speedScalar": 1.25,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 3,
+        "disarmable": false,
+        "baseBossLevel": 50,
+        "baseBossHp": 7200,
+        "ngPlusLevelStep": 100,
+        "guaranteedDropItemId": "rng_17",
+        "voiceProfile": "kuero_whisper_pangean"
+      }
+    },
+    {
+      "id": "titan_22",
+      "index": 22,
+      "name": "Feral Troll",
+      "patch": "v1.0",
+      "rigClass": "RIG_D_GIANT",
+      "scale": 2.05,
+      "isBoss": false,
+      "isMiniBoss": true,
+      "modelPath": "assets/models/characters/titan_22.glb",
+      "equipment": {
+        "weaponId": "wpn_31",
+        "altWeaponIds": [],
+        "offhandWeaponId": null,
+        "shieldId": null,
+        "altShieldIds": [],
+        "helmetId": null,
+        "armorId": null,
+        "disarmBackupWeapons": [
+          "prop_tree_trunk",
+          "bare_fists"
+        ]
+      },
+      "visualRecipe": {
+        "bodyArchetype": "hulking_kavre_troll",
+        "primaryHex": "#5E6354",
+        "secondaryHex": "#4A3B2C",
+        "trimHex": "#524B44",
+        "emissiveHex": "#000000",
+        "skinHex": "#6B705E",
+        "metallic": 0.25,
+        "roughness": 0.78,
+        "trailHex": "#FF5A1F",
+        "specialFeatures": [
+          "blinding_kavre_iron_mask",
+          "iron_wrist_shackles",
+          "disarmable_tree_trunk"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_04",
+        "NODE_06",
+        "NODE_09"
+      ],
+      "combatProfile": {
+        "baseElement": null,
+        "innateResistances": [],
+        "innateImmunities": [],
+        "vulnerableElements": [
+          "Fire"
+        ],
+        "normalChains": [
+          "D1"
+        ],
+        "furyChains": [
+          "D2"
+        ],
+        "speedScalar": 0.95,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 3,
+        "disarmable": true,
+        "maxDisarms": 2,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "troll_bellow_subbass"
+      }
+    },
+    {
+      "id": "titan_23",
+      "index": 23,
+      "name": "Executioner",
+      "patch": "v1.0",
+      "rigClass": "RIG_D_GIANT",
+      "scale": 2,
+      "isBoss": false,
+      "isMiniBoss": true,
+      "modelPath": "assets/models/characters/titan_23.glb",
+      "equipment": {
+        "weaponId": "wpn_05",
+        "altWeaponIds": [],
+        "offhandWeaponId": null,
+        "shieldId": null,
+        "altShieldIds": [],
+        "helmetId": "hlm_04",
+        "armorId": null,
+        "disarmBackupWeapons": [
+          "prop_stone_pillar",
+          "bare_fists"
+        ]
+      },
+      "visualRecipe": {
+        "bodyArchetype": "decaying_giant_executioner",
+        "primaryHex": "#5C5F66",
+        "secondaryHex": "#443227",
+        "trimHex": "#6E1919",
+        "emissiveHex": "#66E0FF",
+        "skinHex": "#9EA39A",
+        "metallic": 0.45,
+        "roughness": 0.66,
+        "trailHex": "#66E0FF",
+        "specialFeatures": [
+          "oversized_gray_raulum_helm",
+          "tattered_butcher_apron",
+          "blood_stained_boot_soles",
+          "disarmable_stone_pillar"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_08",
+        "NODE_12",
+        "NODE_14B"
+      ],
+      "combatProfile": {
+        "baseElement": "Ice",
+        "innateResistances": [
+          "Ice"
+        ],
+        "innateImmunities": [],
+        "vulnerableElements": [
+          "Fire"
+        ],
+        "normalChains": [
+          "D1"
+        ],
+        "furyChains": [
+          "D2"
+        ],
+        "speedScalar": 0.98,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 3,
+        "disarmable": true,
+        "maxDisarms": 2,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "giant_groan_deep"
+      }
+    },
+    {
+      "id": "titan_24",
+      "index": 24,
+      "name": "Warden",
+      "patch": "v1.2",
+      "rigClass": "RIG_D_GIANT",
+      "scale": 2.1,
+      "isBoss": false,
+      "isMiniBoss": true,
+      "modelPath": "assets/models/characters/titan_24.glb",
+      "equipment": {
+        "weaponId": "wpn_36",
+        "altWeaponIds": [],
+        "offhandWeaponId": null,
+        "shieldId": null,
+        "altShieldIds": [],
+        "helmetId": null,
+        "armorId": null,
+        "disarmBackupWeapons": [
+          "prop_stone_pillar",
+          "bare_fists"
+        ]
+      },
+      "visualRecipe": {
+        "bodyArchetype": "stitched_chainmail_giant",
+        "primaryHex": "#4E4A46",
+        "secondaryHex": "#6B5548",
+        "trimHex": "#3A3532",
+        "emissiveHex": "#FF5500",
+        "skinHex": "#8C7D70",
+        "metallic": 0.58,
+        "roughness": 0.6,
+        "trailHex": "#FF5500",
+        "specialFeatures": [
+          "spiked_iron_cage_helm",
+          "stitched_frankenstein_flesh",
+          "tattered_chainmail"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_06",
+        "NODE_09",
+        "NODE_12"
+      ],
+      "combatProfile": {
+        "baseElement": "Fire",
+        "secondaryElement": "Dark",
+        "innateResistances": [
+          "Fire",
+          "Dark"
+        ],
+        "innateImmunities": [],
+        "vulnerableElements": [
+          "Ice",
+          "Light"
+        ],
+        "normalChains": [
+          "D1"
+        ],
+        "furyChains": [
+          "D2"
+        ],
+        "speedScalar": 1,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 3,
+        "disarmable": true,
+        "maxDisarms": 2,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "troll_bellow_subbass"
+      }
+    },
+    {
+      "id": "titan_25",
+      "index": 25,
+      "name": "Gortoel",
+      "patch": "v1.2",
+      "rigClass": "RIG_D_GIANT",
+      "scale": 2.2,
+      "isBoss": true,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_25.glb",
+      "equipment": {
+        "weaponId": "prop_skeleton_pillar",
+        "altWeaponIds": [],
+        "offhandWeaponId": null,
+        "shieldId": null,
+        "altShieldIds": [],
+        "helmetId": null,
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "behemoth_deathless_king",
+        "primaryHex": "#59483B",
+        "secondaryHex": "#D8CEBE",
+        "trimHex": "#3B322C",
+        "emissiveHex": "#FF8800",
+        "skinHex": "#6E5A4B",
+        "metallic": 0.36,
+        "roughness": 0.72,
+        "trailHex": "#FF5A1F",
+        "specialFeatures": [
+          "horned_bone_iron_crown",
+          "skeleton_bound_stone_pillar",
+          "heavy_prison_chains"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_16"
+      ],
+      "combatProfile": {
+        "baseElement": null,
+        "innateResistances": [
+          "Shock",
+          "Drain"
+        ],
+        "innateImmunities": [],
+        "vulnerableElements": [
+          "Fire"
+        ],
+        "fireVulnerabilityMultiplier": 1.5,
+        "normalChains": [
+          "D2"
+        ],
+        "furyChains": [
+          "D2"
+        ],
+        "speedScalar": 1.08,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 3,
+        "disarmable": false,
+        "maxDisarms": 0,
+        "baseBossLevel": 100,
+        "baseBossHp": 24500,
+        "ngPlusLevelStep": 100,
+        "guaranteedDropItemId": "shd_25",
+        "voiceProfile": "gortoel_earthshaking_roar"
+      }
+    },
+    {
+      "id": "titan_26",
+      "index": 26,
+      "name": "Iron Golem",
+      "patch": "v1.0",
+      "rigClass": "RIG_E_MECH",
+      "scale": 1.9,
+      "isBoss": false,
+      "isMiniBoss": true,
+      "modelPath": "assets/models/characters/titan_26.glb",
+      "equipment": {
+        "weaponId": "wpn_28",
+        "altWeaponIds": [],
+        "offhandWeaponId": null,
+        "shieldId": "integrated_wrought_iron_plate",
+        "altShieldIds": [],
+        "helmetId": null,
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "wrought_iron_clockwork_automaton",
+        "primaryHex": "#383B40",
+        "secondaryHex": "#8C6D3F",
+        "trimHex": "#595E66",
+        "emissiveHex": "#00C8FF",
+        "skinHex": "#22252A",
+        "metallic": 0.92,
+        "roughness": 0.34,
+        "trailHex": "#00C8FF",
+        "specialFeatures": [
+          "riveted_furnace_ocular_head",
+          "exposed_spinning_brass_gears",
+          "spinning_kraken_dynamo",
+          "integrated_left_iron_plate"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_06",
+        "NODE_09",
+        "NODE_12"
+      ],
+      "combatProfile": {
+        "baseElement": "Shock",
+        "innateResistances": [
+          "Shock",
+          "Ice"
+        ],
+        "innateImmunities": [
+          "Poison",
+          "Drain"
+        ],
+        "vulnerableElements": [],
+        "normalChains": [
+          "E1"
+        ],
+        "furyChains": [
+          "E1"
+        ],
+        "speedScalar": 1,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 3,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "golem_hydraulic_servo"
+      }
+    },
+    {
+      "id": "titan_27",
+      "index": 27,
+      "name": "Plated Golem",
+      "patch": "v1.0",
+      "rigClass": "RIG_E_MECH",
+      "scale": 1.95,
+      "isBoss": false,
+      "isMiniBoss": true,
+      "modelPath": "assets/models/characters/titan_27.glb",
+      "equipment": {
+        "weaponId": "wpn_14",
+        "altWeaponIds": [],
+        "offhandWeaponId": null,
+        "shieldId": "integrated_electrum_plate",
+        "altShieldIds": [],
+        "helmetId": null,
+        "armorId": null,
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "gilded_electrum_clockwork_automaton",
+        "primaryHex": "#D8B458",
+        "secondaryHex": "#4E545C",
+        "trimHex": "#FFF2C2",
+        "emissiveHex": "#00E5FF",
+        "skinHex": "#2A2D32",
+        "metallic": 0.96,
+        "roughness": 0.18,
+        "trailHex": "#00E5FF",
+        "specialFeatures": [
+          "golden_electrum_sentinel_crest",
+          "gleaming_sanctum_armor_plates",
+          "integrated_electrum_shield_plate"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_09"
+      ],
+      "combatProfile": {
+        "baseElement": "Shock",
+        "innateResistances": [
+          "Fire",
+          "Ice",
+          "Shock"
+        ],
+        "innateImmunities": [
+          "Poison",
+          "Drain"
+        ],
+        "vulnerableElements": [],
+        "normalChains": [
+          "E1"
+        ],
+        "furyChains": [
+          "E1"
+        ],
+        "speedScalar": 1.06,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 3,
+        "disarmable": false,
+        "guaranteedDropItemId": null,
+        "voiceProfile": "golem_hydraulic_servo"
+      }
+    },
+    {
+      "id": "titan_28",
+      "index": 28,
+      "name": "Zero Mech",
+      "patch": "v1.2",
+      "rigClass": "RIG_E_MECH",
+      "scale": 2.15,
+      "isBoss": true,
+      "isMiniBoss": false,
+      "modelPath": "assets/models/characters/titan_28.glb",
+      "equipment": {
+        "weaponId": "wpn_53",
+        "altWeaponIds": [
+          "wpn_54"
+        ],
+        "offhandWeaponId": null,
+        "shieldId": "shd_28",
+        "altShieldIds": [
+          "shd_29"
+        ],
+        "helmetId": "hlm_30",
+        "armorId": "arm_08",
+        "disarmBackupWeapons": []
+      },
+      "visualRecipe": {
+        "bodyArchetype": "scifi_ceramic_exo_mech",
+        "primaryHex": "#E8ECEF",
+        "secondaryHex": "#252930",
+        "trimHex": "#8C96A4",
+        "emissiveHex": "#00F0FF",
+        "skinHex": "#181B20",
+        "metallic": 0.88,
+        "roughness": 0.2,
+        "trailHex": "#FF1E56",
+        "specialFeatures": [
+          "aerodynamic_cockpit_sensor_dome",
+          "waist_turret_360_servo",
+          "shoulder_steam_thrusters",
+          "x_sc2_ceramic_drain_blade"
+        ]
+      },
+      "spawnNodes": [
+        "NODE_18"
+      ],
+      "combatProfile": {
+        "baseElement": "Drain",
+        "drainHealRatio": 0.35,
+        "innateResistances": [
+          "Fire"
+        ],
+        "innateImmunities": [
+          "Poison",
+          "Ice",
+          "Shock"
+        ],
+        "vulnerableElements": [
+          "Light",
+          "Dark"
+        ],
+        "normalChains": [
+          "E1",
+          "E2"
+        ],
+        "furyChains": [
+          "E2"
+        ],
+        "speedScalar": 1.2,
+        "lowHpRageThreshold": 0.35,
+        "parriesRequiredBase": 4,
+        "disarmable": false,
+        "baseBossLevel": 200,
+        "baseBossHp": 52000,
+        "ngPlusLevelStep": 100,
+        "zeroPostFightHealIntoId": "titan_08",
+        "guaranteedDropItemId": null,
+        "unlocksStoreItemIds": [
+          "wpn_51",
+          "wpn_53",
+          "shd_28",
+          "hlm_30",
+          "arm_08",
+          "rng_21",
+          "rng_22"
+        ],
+        "voiceProfile": "zero_mech_synthesized_pa"
+      }
+    }
+  ],
+  "attackChains": {
+    "A1": {
+      "id": "A1",
+      "rigClass": "RIG_A_KNIGHT",
+      "name": "Standard Knight Cross-Combo",
+      "isFuryStepback": false,
+      "stepbackMs": 0,
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Forehand Diagonal Cut",
+          "telegraph": "Steps right foot forward, raises sword over enemy right shoulder (screen-left)",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "UL->DR",
+          "swingOriginDir": "UL",
+          "swingTravelDir": "DR",
+          "enemyVector2D": [
+            0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "canonicalParryDir": "UL",
+          "canonicalParryVector2D": [
+            -0.7071067811865476,
+            0.7071067811865476
+          ],
+          "windupMs": 520,
+          "windupDurationSec": 0.52,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Backhand Horizontal Return",
+          "telegraph": "Twists hips immediately from low-right into flat backhand sweep",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "R->L",
+          "swingOriginDir": "R",
+          "swingTravelDir": "L",
+          "enemyVector2D": [
+            -1,
+            0
+          ],
+          "canonicalParryDir": "R",
+          "canonicalParryVector2D": [
+            1,
+            0
+          ],
+          "windupMs": 420,
+          "windupDurationSec": 0.42,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Delayed Overhead Chop",
+          "telegraph": "Two-step hop, raises sword high above head with brief hang-time pause",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Up->Down",
+          "swingOriginDir": "U",
+          "swingTravelDir": "D",
+          "enemyVector2D": [
+            0,
+            -1
+          ],
+          "canonicalParryDir": "U",
+          "canonicalParryVector2D": [
+            0,
+            1
+          ],
+          "windupMs": 680,
+          "windupDurationSec": 0.68,
+          "scratchable": true,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0.25,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": true,
+          "spawnsStabSocket": "chest"
+        }
+      ]
+    },
+    "A2": {
+      "id": "A2",
+      "rigClass": "RIG_A_KNIGHT",
+      "name": "Shield-Jab & Kick Mixup",
+      "isFuryStepback": false,
+      "stepbackMs": 0,
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Quick Low Rising Cut",
+          "telegraph": "Dips sword toward left knee (screen-right), flicks upward",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "DR->UL",
+          "swingOriginDir": "DR",
+          "swingTravelDir": "UL",
+          "enemyVector2D": [
+            -0.7071067811865476,
+            0.7071067811865476
+          ],
+          "canonicalParryDir": "DR",
+          "canonicalParryVector2D": [
+            0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "windupMs": 400,
+          "windupDurationSec": 0.4,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Roundhouse Side Kick",
+          "telegraph": "Pivots on lead leg, swings armored boot from screen-left into ribs",
+          "attackCategory": "BODY_KICK_STOMP",
+          "trajectory": "L->R",
+          "swingOriginDir": "L",
+          "swingTravelDir": "R",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 450,
+          "windupDurationSec": 0.45,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Spinning Backhand Slash",
+          "telegraph": "Carries kick momentum into full 360° clockwise sword spin",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "L->R",
+          "swingOriginDir": "L",
+          "swingTravelDir": "R",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": "L",
+          "canonicalParryVector2D": [
+            -1,
+            0
+          ],
+          "windupMs": 500,
+          "windupDurationSec": 0.5,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 4,
+          "name": "Lunging Shield Rim Bash",
+          "telegraph": "Tucks head behind shield, charges straight down center line with red glint",
+          "attackCategory": "SHIELD_BASH",
+          "trajectory": "Center",
+          "swingOriginDir": "CENTER",
+          "swingTravelDir": "CENTER",
+          "enemyVector2D": [
+            0,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 580,
+          "windupDurationSec": 0.58,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "GUARD_CRUSH_UNBLOCKABLE",
+          "baseSwingShieldDrain": 0,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": "left_shoulder"
+        }
+      ]
+    },
+    "A3": {
+      "id": "A3",
+      "rigClass": "RIG_A_KNIGHT",
+      "name": "Triple-Slash Stepback Flurry",
+      "isFuryStepback": true,
+      "stepbackMs": 380,
+      "stepbackDescription": "Agile back-hop out of range, twirls blade twice (player slashes whiff \"Missed!\")",
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Dash-In Left Slash",
+          "telegraph": "Explosive sprint slash from screen-left (parrying Hit 1 aborts Hits 2-4!)",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "L->R",
+          "swingOriginDir": "L",
+          "swingTravelDir": "R",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": "L",
+          "canonicalParryVector2D": [
+            -1,
+            0
+          ],
+          "windupMs": 340,
+          "windupDurationSec": 0.34,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": true,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Rapid Right Slash",
+          "telegraph": "Instant wrist-snap slash from screen-right",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "R->L",
+          "swingOriginDir": "R",
+          "swingTravelDir": "L",
+          "enemyVector2D": [
+            -1,
+            0
+          ],
+          "canonicalParryDir": "R",
+          "canonicalParryVector2D": [
+            1,
+            0
+          ],
+          "windupMs": 290,
+          "windupDurationSec": 0.29,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Double-Right Feint Slash",
+          "telegraph": "Micro-hitch spin back to screen-right, slashes R->L a second time",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "UR->DL",
+          "swingOriginDir": "UR",
+          "swingTravelDir": "DL",
+          "enemyVector2D": [
+            -0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "canonicalParryDir": "UR",
+          "canonicalParryVector2D": [
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "windupMs": 360,
+          "windupDurationSec": 0.36,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 4,
+          "name": "Jumping Plunge Cleave",
+          "telegraph": "Leaps into air, slams glowing blade straight down",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Up->Down",
+          "swingOriginDir": "U",
+          "swingTravelDir": "D",
+          "enemyVector2D": [
+            0,
+            -1
+          ],
+          "canonicalParryDir": "U",
+          "canonicalParryVector2D": [
+            0,
+            1
+          ],
+          "windupMs": 560,
+          "windupDurationSec": 0.56,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0.25,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": true,
+          "spawnsStabSocket": "head"
+        }
+      ]
+    },
+    "B1": {
+      "id": "B1",
+      "rigClass": "RIG_B_BRUTE",
+      "name": "Guardian's Crushing 3-Piece",
+      "isFuryStepback": false,
+      "stepbackMs": 0,
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Wide Haymaker Cleave",
+          "telegraph": "Roars, pulls blade far behind right hip (screen-left), lumbers into wide sweep",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "L->R",
+          "swingOriginDir": "L",
+          "swingTravelDir": "R",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": "L",
+          "canonicalParryVector2D": [
+            -1,
+            0
+          ],
+          "windupMs": 640,
+          "windupDurationSec": 0.64,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Tower Shield Charge Bash",
+          "telegraph": "Drops shoulder behind heavy shield, stomps forward down center",
+          "attackCategory": "SHIELD_BASH",
+          "trajectory": "Center",
+          "swingOriginDir": "CENTER",
+          "swingTravelDir": "CENTER",
+          "enemyVector2D": [
+            0,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 600,
+          "windupDurationSec": 0.6,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "GUARD_CRUSH_UNBLOCKABLE",
+          "baseSwingShieldDrain": 0,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Executioner's Overhead Split",
+          "telegraph": "Raises glowing elemental sword high overhead, slams ground",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Up->Down",
+          "swingOriginDir": "U",
+          "swingTravelDir": "D",
+          "enemyVector2D": [
+            0,
+            -1
+          ],
+          "canonicalParryDir": "U",
+          "canonicalParryVector2D": [
+            0,
+            1
+          ],
+          "windupMs": 760,
+          "windupDurationSec": 0.76,
+          "scratchable": true,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0.3,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": true,
+          "spawnsStabSocket": "stomach"
+        }
+      ]
+    },
+    "B2": {
+      "id": "B2",
+      "rigClass": "RIG_B_BRUTE",
+      "name": "Paladin's Elemental Tempest",
+      "isFuryStepback": false,
+      "stepbackMs": 0,
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "High Right-to-Left Chop",
+          "telegraph": "Steps left, brings blade down diagonally from screen-right",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "UR->DL",
+          "swingOriginDir": "UR",
+          "swingTravelDir": "DL",
+          "enemyVector2D": [
+            -0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "canonicalParryDir": "UR",
+          "canonicalParryVector2D": [
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "windupMs": 540,
+          "windupDurationSec": 0.54,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Rising Uppercut Rip",
+          "telegraph": "Drags sword tip sparks across stone floor upward",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Down->Up",
+          "swingOriginDir": "D",
+          "swingTravelDir": "U",
+          "enemyVector2D": [
+            0,
+            1
+          ],
+          "canonicalParryDir": "D",
+          "canonicalParryVector2D": [
+            0,
+            -1
+          ],
+          "windupMs": 480,
+          "windupDurationSec": 0.48,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Armored Boot Front Kick",
+          "telegraph": "Heavy straight-leg Spartan kick to player shield/chest",
+          "attackCategory": "BODY_KICK_STOMP",
+          "trajectory": "Center",
+          "swingOriginDir": "CENTER",
+          "swingTravelDir": "CENTER",
+          "enemyVector2D": [
+            0,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 440,
+          "windupDurationSec": 0.44,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "GUARD_CRUSH_UNBLOCKABLE",
+          "baseSwingShieldDrain": 0,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 4,
+          "name": "Spinning Backhand Cleave",
+          "telegraph": "Spins 360° off kick landing into horizontal sweep from screen-left",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "L->R",
+          "swingOriginDir": "L",
+          "swingTravelDir": "R",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": "L",
+          "canonicalParryVector2D": [
+            -1,
+            0
+          ],
+          "windupMs": 510,
+          "windupDurationSec": 0.51,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 5,
+          "name": "Delayed Lunging Impale Thrust",
+          "telegraph": "Coils blade back at waist with elemental flare, lunges straight forward",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Center",
+          "swingOriginDir": "CENTER",
+          "swingTravelDir": "CENTER",
+          "enemyVector2D": [
+            0,
+            0
+          ],
+          "canonicalParryDir": "L_OR_R",
+          "canonicalParryVector2D": [
+            -1,
+            0
+          ],
+          "windupMs": 700,
+          "windupDurationSec": 0.7,
+          "scratchable": true,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0.3,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": true,
+          "spawnsStabSocket": "chest"
+        }
+      ]
+    },
+    "B3": {
+      "id": "B3",
+      "rigClass": "RIG_B_BRUTE",
+      "name": "Berserker Fury Stampede",
+      "isFuryStepback": true,
+      "stepbackMs": 450,
+      "stepbackDescription": "Steps back, slams sword flat against shield twice (CLANG-CLANG!)",
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Shield-First Bull Rush",
+          "telegraph": "Sprints in with shield bash (must Dodge!)",
+          "attackCategory": "SHIELD_BASH",
+          "trajectory": "Center",
+          "swingOriginDir": "CENTER",
+          "swingTravelDir": "CENTER",
+          "enemyVector2D": [
+            0,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 430,
+          "windupDurationSec": 0.43,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "GUARD_CRUSH_UNBLOCKABLE",
+          "baseSwingShieldDrain": 0,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Fast Left Cleave",
+          "telegraph": "Immediate follow-up slash from screen-left",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "L->R",
+          "swingOriginDir": "L",
+          "swingTravelDir": "R",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": "L",
+          "canonicalParryVector2D": [
+            -1,
+            0
+          ],
+          "windupMs": 360,
+          "windupDurationSec": 0.36,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Fast Right Cleave",
+          "telegraph": "Immediate return slash from screen-right",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "R->L",
+          "swingOriginDir": "R",
+          "swingTravelDir": "L",
+          "enemyVector2D": [
+            -1,
+            0
+          ],
+          "canonicalParryDir": "R",
+          "canonicalParryVector2D": [
+            1,
+            0
+          ],
+          "windupMs": 350,
+          "windupDurationSec": 0.35,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 4,
+          "name": "Gauntlet Backhand Punch",
+          "telegraph": "Swings shield-arm fist across player head from screen-right",
+          "attackCategory": "BODY_PUNCH_SWEEP",
+          "trajectory": "R->L",
+          "swingOriginDir": "R",
+          "swingTravelDir": "L",
+          "enemyVector2D": [
+            -1,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 390,
+          "windupDurationSec": 0.39,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 5,
+          "name": "Leaping Volcanic Slam",
+          "telegraph": "Huge jump cleave with full elemental explosion on impact",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Up->Down",
+          "swingOriginDir": "U",
+          "swingTravelDir": "D",
+          "enemyVector2D": [
+            0,
+            -1
+          ],
+          "canonicalParryDir": "U",
+          "canonicalParryVector2D": [
+            0,
+            1
+          ],
+          "windupMs": 650,
+          "windupDurationSec": 0.65,
+          "scratchable": true,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0.35,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": true,
+          "spawnsStabSocket": "right_rib"
+        }
+      ]
+    },
+    "C1": {
+      "id": "C1",
+      "rigClass": "RIG_C_DUAL",
+      "name": "Scissor Flurry",
+      "isFuryStepback": false,
+      "stepbackMs": 0,
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Lead Right-Hand Slash",
+          "telegraph": "Crosses arms over chest, snaps screen-left blade diagonally down",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "UL->DR",
+          "swingOriginDir": "UL",
+          "swingTravelDir": "DR",
+          "enemyVector2D": [
+            0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "canonicalParryDir": "UL",
+          "canonicalParryVector2D": [
+            -0.7071067811865476,
+            0.7071067811865476
+          ],
+          "windupMs": 350,
+          "windupDurationSec": 0.35,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Off-Hand Follow Slash",
+          "telegraph": "Immediately trails second blade along opposite diagonal",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "UR->DL",
+          "swingOriginDir": "UR",
+          "swingTravelDir": "DL",
+          "enemyVector2D": [
+            -0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "canonicalParryDir": "UR",
+          "canonicalParryVector2D": [
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "windupMs": 240,
+          "windupDurationSec": 0.24,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Low Horizontal Twin-Sweep",
+          "telegraph": "Crouches low, sweeps blade left-to-right at waist/thigh height",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "L->R",
+          "swingOriginDir": "L",
+          "swingTravelDir": "R",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": "L",
+          "canonicalParryVector2D": [
+            -1,
+            0
+          ],
+          "windupMs": 320,
+          "windupDurationSec": 0.32,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 4,
+          "name": "Spinning Reverse Slash",
+          "telegraph": "Pirouettes 360° into fast right-to-left neck slash",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "R->L",
+          "swingOriginDir": "R",
+          "swingTravelDir": "L",
+          "enemyVector2D": [
+            -1,
+            0
+          ],
+          "canonicalParryDir": "R",
+          "canonicalParryVector2D": [
+            1,
+            0
+          ],
+          "windupMs": 300,
+          "windupDurationSec": 0.3,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 5,
+          "name": "Twin X-Scissor Chop",
+          "telegraph": "Raises BOTH blades overhead in an X, slams straight down together",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Up->Down",
+          "swingOriginDir": "U",
+          "swingTravelDir": "D",
+          "enemyVector2D": [
+            0,
+            -1
+          ],
+          "canonicalParryDir": "U",
+          "canonicalParryVector2D": [
+            0,
+            1
+          ],
+          "windupMs": 520,
+          "windupDurationSec": 0.52,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0.25,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": true,
+          "spawnsStabSocket": "chest"
+        }
+      ]
+    },
+    "C2": {
+      "id": "C2",
+      "rigClass": "RIG_C_DUAL",
+      "name": "Jester's Owl-Spin & Acrobatics",
+      "isFuryStepback": true,
+      "stepbackMs": 420,
+      "headSpinYawDeg": 180,
+      "stepbackDescription": "Backflips away; head spins 180° to angry demon face with eerie giggle",
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Cartwheel Slash Left",
+          "telegraph": "Cartwheels forward, scooping upward from lower screen-left",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "DL->UR",
+          "swingOriginDir": "DL",
+          "swingTravelDir": "UR",
+          "enemyVector2D": [
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "canonicalParryDir": "DL",
+          "canonicalParryVector2D": [
+            -0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "windupMs": 380,
+          "windupDurationSec": 0.38,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Cartwheel Slash Right",
+          "telegraph": "Lands and whips off-hand blade from upper screen-right",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "UR->DL",
+          "swingOriginDir": "UR",
+          "swingTravelDir": "DL",
+          "enemyVector2D": [
+            -0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "canonicalParryDir": "UR",
+          "canonicalParryVector2D": [
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "windupMs": 280,
+          "windupDurationSec": 0.28,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Spinning Sweep Kick",
+          "telegraph": "Drops low on one hand, sweeps legs R->L (unparryable trap!)",
+          "attackCategory": "BODY_KICK_STOMP",
+          "trajectory": "R->L",
+          "swingOriginDir": "R",
+          "swingTravelDir": "L",
+          "enemyVector2D": [
+            -1,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 360,
+          "windupDurationSec": 0.36,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 4,
+          "name": "Delayed Fake-Out Slash",
+          "telegraph": "Freezes mid-pose for 250ms head-twitch, then snaps fast horizontal cut",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "L->R",
+          "swingOriginDir": "L",
+          "swingTravelDir": "R",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": "L",
+          "canonicalParryVector2D": [
+            -1,
+            0
+          ],
+          "windupMs": 540,
+          "windupDurationSec": 0.54,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 5,
+          "name": "Handspring Flip Kick",
+          "telegraph": "Leaps straight up and drives both boots into chest",
+          "attackCategory": "BODY_KICK_STOMP",
+          "trajectory": "Center",
+          "swingOriginDir": "CENTER",
+          "swingTravelDir": "CENTER",
+          "enemyVector2D": [
+            0,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 430,
+          "windupDurationSec": 0.43,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "GUARD_CRUSH_UNBLOCKABLE",
+          "baseSwingShieldDrain": 0,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 6,
+          "name": "Falling Corkscrew Twin-Slam",
+          "telegraph": "Somersaults down with both blades pointed vertically",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Up->Down",
+          "swingOriginDir": "U",
+          "swingTravelDir": "D",
+          "enemyVector2D": [
+            0,
+            -1
+          ],
+          "canonicalParryDir": "U",
+          "canonicalParryVector2D": [
+            0,
+            1
+          ],
+          "windupMs": 560,
+          "windupDurationSec": 0.56,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0.25,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": true,
+          "spawnsStabSocket": "head"
+        }
+      ]
+    },
+    "D1": {
+      "id": "D1",
+      "rigClass": "RIG_D_GIANT",
+      "name": "Giant's 1H Club/Axe Rampage",
+      "isFuryStepback": false,
+      "stepbackMs": 0,
+      "disarmStage": 0,
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Earth-Shaking Foot Stomp",
+          "telegraph": "Lifts colossal right boot (screen-left) high, slams ground with dust shockwave",
+          "attackCategory": "BODY_KICK_STOMP",
+          "trajectory": "L->Center",
+          "swingOriginDir": "L",
+          "swingTravelDir": "CENTER",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 680,
+          "windupDurationSec": 0.68,
+          "scratchable": true,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "GUARD_CRUSH_UNBLOCKABLE",
+          "baseSwingShieldDrain": 0,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Wide Club/Axe Golf-Swing",
+          "telegraph": "Drags weapon along ground on screen-left, rips upward diagonally",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "DL->UR",
+          "swingOriginDir": "DL",
+          "swingTravelDir": "UR",
+          "enemyVector2D": [
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "canonicalParryDir": "DL",
+          "canonicalParryVector2D": [
+            -0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "windupMs": 720,
+          "windupDurationSec": 0.72,
+          "scratchable": true,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Left-Fist Backhand Swat",
+          "telegraph": "Swings massive free left hand from screen-right like swatting a fly",
+          "attackCategory": "BODY_PUNCH_SWEEP",
+          "trajectory": "R->L",
+          "swingOriginDir": "R",
+          "swingTravelDir": "L",
+          "enemyVector2D": [
+            -1,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 560,
+          "windupDurationSec": 0.56,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 4,
+          "name": "Two-Handed Overhead Crater Slam",
+          "telegraph": "Grips weapon with both hands, roars, slams straight down",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Up->Down",
+          "swingOriginDir": "U",
+          "swingTravelDir": "D",
+          "enemyVector2D": [
+            0,
+            -1
+          ],
+          "canonicalParryDir": "U",
+          "canonicalParryVector2D": [
+            0,
+            1
+          ],
+          "windupMs": 880,
+          "windupDurationSec": 0.88,
+          "scratchable": true,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0.35,
+          "blockBehavior": "GUARD_CRUSH_UNBLOCKABLE",
+          "baseSwingShieldDrain": 0,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": "left_knee"
+        }
+      ]
+    },
+    "D2": {
+      "id": "D2",
+      "rigClass": "RIG_D_GIANT",
+      "name": "Pillar / Tree-Trunk 'Bash and Slam' Stepback",
+      "isFuryStepback": true,
+      "stepbackMs": 500,
+      "disarmStage": 1,
+      "stepbackDescription": "Stomps backward, plants stone pillar/trunk vertically with deafening thud",
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Battering-Ram Horizontal Sweep",
+          "telegraph": "Swings entire tree trunk/pillar horizontally across whole arena R->L",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "R->L",
+          "swingOriginDir": "R",
+          "swingTravelDir": "L",
+          "enemyVector2D": [
+            -1,
+            0
+          ],
+          "canonicalParryDir": "R",
+          "canonicalParryVector2D": [
+            1,
+            0
+          ],
+          "windupMs": 760,
+          "windupDurationSec": 0.76,
+          "scratchable": true,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Reverse Trunk Sweep",
+          "telegraph": "Reverses momentum into massive L->R sweep",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "L->R",
+          "swingOriginDir": "L",
+          "swingTravelDir": "R",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": "L",
+          "canonicalParryVector2D": [
+            -1,
+            0
+          ],
+          "windupMs": 740,
+          "windupDurationSec": 0.74,
+          "scratchable": true,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Crushing Left-Hook Punch",
+          "telegraph": "Releases one hand from pillar to throw sudden heavy punch from screen-right",
+          "attackCategory": "BODY_PUNCH_SWEEP",
+          "trajectory": "R->L",
+          "swingOriginDir": "R",
+          "swingTravelDir": "L",
+          "enemyVector2D": [
+            -1,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 500,
+          "windupDurationSec": 0.5,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 4,
+          "name": "Pillar Caber Slam",
+          "telegraph": "Heaves pillar overhead and slams straight down onto player",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Up->Down",
+          "swingOriginDir": "U",
+          "swingTravelDir": "D",
+          "enemyVector2D": [
+            0,
+            -1
+          ],
+          "canonicalParryDir": "U",
+          "canonicalParryVector2D": [
+            0,
+            1
+          ],
+          "windupMs": 850,
+          "windupDurationSec": 0.85,
+          "scratchable": true,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0.35,
+          "blockBehavior": "GUARD_CRUSH_UNBLOCKABLE",
+          "baseSwingShieldDrain": 0,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": "stomach"
+        }
+      ]
+    },
+    "D3": {
+      "id": "D3",
+      "rigClass": "RIG_D_GIANT",
+      "name": "Enraged Bare-Handed Brawler / Grab",
+      "isFuryStepback": false,
+      "stepbackMs": 0,
+      "disarmStage": 2,
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Center Gut-Punch Haymaker",
+          "telegraph": "Massive fist chambered center-mass (tracks side leans — must Shield Block!)",
+          "attackCategory": "BODY_PUNCH_SWEEP",
+          "trajectory": "Center",
+          "swingOriginDir": "CENTER",
+          "swingTravelDir": "CENTER",
+          "enemyVector2D": [
+            0,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 580,
+          "windupDurationSec": 0.58,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Double-Arm Wide Clap",
+          "telegraph": "Slams both colossal palms inward from left & right simultaneously (must Block!)",
+          "attackCategory": "BODY_PUNCH_SWEEP",
+          "trajectory": "Both->Center",
+          "swingOriginDir": "BOTH",
+          "swingTravelDir": "CENTER",
+          "enemyVector2D": [
+            0,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 600,
+          "windupDurationSec": 0.6,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Two-Handed Bear-Grab / Ground Pound",
+          "telegraph": "Lunges straight down center to grab/crush player into stone",
+          "attackCategory": "GRAB_BITE",
+          "trajectory": "Center",
+          "swingOriginDir": "CENTER",
+          "swingTravelDir": "CENTER",
+          "enemyVector2D": [
+            0,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 780,
+          "windupDurationSec": 0.78,
+          "scratchable": true,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "GUARD_CRUSH_UNBLOCKABLE",
+          "baseSwingShieldDrain": 0,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": "head"
+        }
+      ]
+    },
+    "E1": {
+      "id": "E1",
+      "rigClass": "RIG_E_MECH",
+      "name": "Dynamo Overload Sequence",
+      "isFuryStepback": false,
+      "stepbackMs": 0,
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Gear-Wind Horizontal Smash",
+          "telegraph": "Torso rotates 90° with loud ratcheting click, whips Kraken/Kludd L->R",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "L->R",
+          "swingOriginDir": "L",
+          "swingTravelDir": "R",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": "L",
+          "canonicalParryVector2D": [
+            -1,
+            0
+          ],
+          "windupMs": 660,
+          "windupDurationSec": 0.66,
+          "scratchable": true,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Integrated Forearm Plate Ram",
+          "telegraph": "Steam vents from left shoulder; slams iron shield-plate straight ahead",
+          "attackCategory": "SHIELD_BASH",
+          "trajectory": "Center",
+          "swingOriginDir": "CENTER",
+          "swingTravelDir": "CENTER",
+          "enemyVector2D": [
+            0,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 580,
+          "windupDurationSec": 0.58,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "GUARD_CRUSH_UNBLOCKABLE",
+          "baseSwingShieldDrain": 0,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Piston Uppercut Smash",
+          "telegraph": "Crouches hydraulics, fires club straight up from floor with electric arc",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Down->Up",
+          "swingOriginDir": "D",
+          "swingTravelDir": "U",
+          "enemyVector2D": [
+            0,
+            1
+          ],
+          "canonicalParryDir": "D",
+          "canonicalParryVector2D": [
+            0,
+            -1
+          ],
+          "windupMs": 540,
+          "windupDurationSec": 0.54,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 4,
+          "name": "Tesla Ground-Discharge Slam",
+          "telegraph": "Spins dynamo core overhead, slams floor creating shockwave",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Up->Down",
+          "swingOriginDir": "U",
+          "swingTravelDir": "D",
+          "enemyVector2D": [
+            0,
+            -1
+          ],
+          "canonicalParryDir": "U",
+          "canonicalParryVector2D": [
+            0,
+            1
+          ],
+          "windupMs": 820,
+          "windupDurationSec": 0.82,
+          "scratchable": true,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0.3,
+          "blockBehavior": "GUARD_CRUSH_UNBLOCKABLE",
+          "baseSwingShieldDrain": 0,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": "chest"
+        }
+      ]
+    },
+    "E2": {
+      "id": "E2",
+      "rigClass": "RIG_E_MECH",
+      "name": "Zero-Mech Servo Overdrive",
+      "isFuryStepback": true,
+      "stepbackMs": 400,
+      "turretSpinYawDeg": 360,
+      "stepbackDescription": "Booster vents hiss white steam as Zero Mech glides back into combat stance",
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Jet-Assisted Diagonal Cut",
+          "telegraph": "Boosts forward, slashing X-SC2 ceramic blade UR->DL",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "UR->DL",
+          "swingOriginDir": "UR",
+          "swingTravelDir": "DL",
+          "enemyVector2D": [
+            -0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "canonicalParryDir": "UR",
+          "canonicalParryVector2D": [
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "windupMs": 410,
+          "windupDurationSec": 0.41,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Servo Spin Back-Slash",
+          "telegraph": "Full 360° waist-turret rotation slashing L->R without footwork",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "L->R",
+          "swingOriginDir": "L",
+          "swingTravelDir": "R",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": "L",
+          "canonicalParryVector2D": [
+            -1,
+            0
+          ],
+          "windupMs": 370,
+          "windupDurationSec": 0.37,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "X-Shield Inertial Slam",
+          "telegraph": "Slams Tempest/X-Shield edge forward with concussive wave",
+          "attackCategory": "SHIELD_BASH",
+          "trajectory": "Center",
+          "swingOriginDir": "CENTER",
+          "swingTravelDir": "CENTER",
+          "enemyVector2D": [
+            0,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 480,
+          "windupDurationSec": 0.48,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "GUARD_CRUSH_UNBLOCKABLE",
+          "baseSwingShieldDrain": 0,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 4,
+          "name": "Cross-Cut Ceramic Sweep",
+          "telegraph": "Rapid follow-up horizontal cut R->L",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "R->L",
+          "swingOriginDir": "R",
+          "swingTravelDir": "L",
+          "enemyVector2D": [
+            -1,
+            0
+          ],
+          "canonicalParryDir": "R",
+          "canonicalParryVector2D": [
+            1,
+            0
+          ],
+          "windupMs": 360,
+          "windupDurationSec": 0.36,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 5,
+          "name": "Reactor Overhead Execution",
+          "telegraph": "Red visor flare + twin-hand overhead X-SC2 guillotine chop",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Up->Down",
+          "swingOriginDir": "U",
+          "swingTravelDir": "D",
+          "enemyVector2D": [
+            0,
+            -1
+          ],
+          "canonicalParryDir": "U",
+          "canonicalParryVector2D": [
+            0,
+            1
+          ],
+          "windupMs": 640,
+          "windupDurationSec": 0.64,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0.35,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": true,
+          "spawnsStabSocket": "head"
+        }
+      ]
+    },
+    "GK-1": {
+      "id": "GK-1",
+      "rigClass": "RIG_A_KNIGHT",
+      "name": "Royal Execution",
+      "isFuryStepback": false,
+      "stepbackMs": 0,
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Fast Royal Forehand",
+          "telegraph": "Raidriar snaps The Infinity Blade high-left into diagonal cut",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "UL->DR",
+          "swingOriginDir": "UL",
+          "swingTravelDir": "DR",
+          "enemyVector2D": [
+            0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "canonicalParryDir": "UL",
+          "canonicalParryVector2D": [
+            -0.7071067811865476,
+            0.7071067811865476
+          ],
+          "windupMs": 440,
+          "windupDurationSec": 0.44,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Imperial Backhand Slash",
+          "telegraph": "Immediate fluid return sweep R->L",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "R->L",
+          "swingOriginDir": "R",
+          "swingTravelDir": "L",
+          "enemyVector2D": [
+            -1,
+            0
+          ],
+          "canonicalParryDir": "R",
+          "canonicalParryVector2D": [
+            1,
+            0
+          ],
+          "windupMs": 360,
+          "windupDurationSec": 0.36,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Sunstorm Shield Bash",
+          "telegraph": "Drives golden Sunstorm shield straight into player guard",
+          "attackCategory": "SHIELD_BASH",
+          "trajectory": "Center",
+          "swingOriginDir": "CENTER",
+          "swingTravelDir": "CENTER",
+          "enemyVector2D": [
+            0,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 480,
+          "windupDurationSec": 0.48,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "GUARD_CRUSH_UNBLOCKABLE",
+          "baseSwingShieldDrain": 0,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 4,
+          "name": "Delayed Overhead Infinity Slam",
+          "telegraph": "Elevates glowing blue-arc Infinity Blade overhead, cleaves downward",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Up->Down",
+          "swingOriginDir": "U",
+          "swingTravelDir": "D",
+          "enemyVector2D": [
+            0,
+            -1
+          ],
+          "canonicalParryDir": "U",
+          "canonicalParryVector2D": [
+            0,
+            1
+          ],
+          "windupMs": 650,
+          "windupDurationSec": 0.65,
+          "scratchable": true,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0.3,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": true,
+          "spawnsStabSocket": "chest"
+        }
+      ]
+    },
+    "GK-2": {
+      "id": "GK-2",
+      "rigClass": "RIG_A_KNIGHT",
+      "name": "Imperial Kick-Spin",
+      "isFuryStepback": false,
+      "stepbackMs": 0,
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Low Rising Infinity Cut",
+          "telegraph": "Scoops Infinity Blade low-right to high-left",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "DR->UL",
+          "swingOriginDir": "DR",
+          "swingTravelDir": "UL",
+          "enemyVector2D": [
+            -0.7071067811865476,
+            0.7071067811865476
+          ],
+          "canonicalParryDir": "DR",
+          "canonicalParryVector2D": [
+            0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "windupMs": 380,
+          "windupDurationSec": 0.38,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Spinning Jumping Kick",
+          "telegraph": "Leaps into spinning martial-arts kick from screen-left",
+          "attackCategory": "BODY_KICK_STOMP",
+          "trajectory": "L->R",
+          "swingOriginDir": "L",
+          "swingTravelDir": "R",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 410,
+          "windupDurationSec": 0.41,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Spin Follow Slash",
+          "telegraph": "Continues spin into fast horizontal Infinity Blade cut L->R",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "L->R",
+          "swingOriginDir": "L",
+          "swingTravelDir": "R",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": "L",
+          "canonicalParryVector2D": [
+            -1,
+            0
+          ],
+          "windupMs": 340,
+          "windupDurationSec": 0.34,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 4,
+          "name": "Horizontal Rip Return",
+          "telegraph": "Snaps blade back R->L",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "R->L",
+          "swingOriginDir": "R",
+          "swingTravelDir": "L",
+          "enemyVector2D": [
+            -1,
+            0
+          ],
+          "canonicalParryDir": "R",
+          "canonicalParryVector2D": [
+            1,
+            0
+          ],
+          "windupMs": 340,
+          "windupDurationSec": 0.34,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 5,
+          "name": "Lunging Center Impale Thrust",
+          "telegraph": "Coils Infinity Blade at hip and lunges straight down center",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Center",
+          "swingOriginDir": "CENTER",
+          "swingTravelDir": "CENTER",
+          "enemyVector2D": [
+            0,
+            0
+          ],
+          "canonicalParryDir": "L_OR_R",
+          "canonicalParryVector2D": [
+            -1,
+            0
+          ],
+          "windupMs": 550,
+          "windupDurationSec": 0.55,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0.35,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": true,
+          "spawnsStabSocket": "right_rib"
+        }
+      ]
+    },
+    "GK-3": {
+      "id": "GK-3",
+      "rigClass": "RIG_A_KNIGHT",
+      "name": "Phase 2 \"Infinity Flurry\"",
+      "isFuryStepback": true,
+      "stepbackMs": 350,
+      "stepbackDescription": "Raidriar flourishes The Infinity Blade in a glowing cyan arc as he steps back",
+      "strikes": [
+        {
+          "hitIndex": 1,
+          "name": "Dash Slash Left-to-Right",
+          "telegraph": "Blistering dash slash from screen-left (aborts flurry on Lv 50 parry; requires 2 parries at Lv 100+)",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "L->R",
+          "swingOriginDir": "L",
+          "swingTravelDir": "R",
+          "enemyVector2D": [
+            1,
+            0
+          ],
+          "canonicalParryDir": "L",
+          "canonicalParryVector2D": [
+            -1,
+            0
+          ],
+          "windupMs": 310,
+          "windupDurationSec": 0.31,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": true,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 2,
+          "name": "Rapid Return Right-to-Left",
+          "telegraph": "270ms rapid return slash R->L",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "R->L",
+          "swingOriginDir": "R",
+          "swingTravelDir": "L",
+          "enemyVector2D": [
+            -1,
+            0
+          ],
+          "canonicalParryDir": "R",
+          "canonicalParryVector2D": [
+            1,
+            0
+          ],
+          "windupMs": 270,
+          "windupDurationSec": 0.27,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 3,
+          "name": "Rapid Cross Down-Right",
+          "telegraph": "270ms diagonal slash UL->DR",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "UL->DR",
+          "swingOriginDir": "UL",
+          "swingTravelDir": "DR",
+          "enemyVector2D": [
+            0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "canonicalParryDir": "UL",
+          "canonicalParryVector2D": [
+            -0.7071067811865476,
+            0.7071067811865476
+          ],
+          "windupMs": 270,
+          "windupDurationSec": 0.27,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "LEFT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 4,
+          "name": "Rapid Cross Down-Left",
+          "telegraph": "280ms diagonal slash UR->DL",
+          "attackCategory": "WEAPON_LIGHT",
+          "trajectory": "UR->DL",
+          "swingOriginDir": "UR",
+          "swingTravelDir": "DL",
+          "enemyVector2D": [
+            -0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "canonicalParryDir": "UR",
+          "canonicalParryVector2D": [
+            0.7071067811865476,
+            0.7071067811865476
+          ],
+          "windupMs": 280,
+          "windupDurationSec": 0.28,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 1,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 5,
+          "name": "Punishing Roundhouse Kick",
+          "telegraph": "Unparryable roundhouse kick R->L to punish parry-mashing",
+          "attackCategory": "BODY_KICK_STOMP",
+          "trajectory": "R->L",
+          "swingOriginDir": "R",
+          "swingTravelDir": "L",
+          "enemyVector2D": [
+            -1,
+            0
+          ],
+          "canonicalParryDir": null,
+          "canonicalParryVector2D": null,
+          "windupMs": 360,
+          "windupDurationSec": 0.36,
+          "scratchable": false,
+          "parryable": false,
+          "isChop": false,
+          "clashChanceOnParry": 0,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 2,
+          "validDodges": [
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": false,
+          "spawnsStabSocket": null
+        },
+        {
+          "hitIndex": 6,
+          "name": "Leaping Two-Handed Infinity Cleave",
+          "telegraph": "Soars into air and cleaves The Infinity Blade straight down",
+          "attackCategory": "WEAPON_HEAVY",
+          "trajectory": "Up->Down",
+          "swingOriginDir": "U",
+          "swingTravelDir": "D",
+          "enemyVector2D": [
+            0,
+            -1
+          ],
+          "canonicalParryDir": "U",
+          "canonicalParryVector2D": [
+            0,
+            1
+          ],
+          "windupMs": 540,
+          "windupDurationSec": 0.54,
+          "scratchable": false,
+          "parryable": true,
+          "isChop": true,
+          "clashChanceOnParry": 0.35,
+          "blockBehavior": "BLOCKABLE",
+          "baseSwingShieldDrain": 3,
+          "validDodges": [
+            "LEFT",
+            "RIGHT"
+          ],
+          "abortsChainOnParry": false,
+          "triggersBlockBreakOnFinal": true,
+          "spawnsStabSocket": "head"
+        }
+      ]
+    }
+  },
+  "breakSpecs": {
+    "BLOCK_BREAK": {
+      "type": "BLOCK_BREAK",
+      "banner": "Block Break!",
+      "baseDurationSec": 1.35,
+      "fastBossDurationSec": 1.15,
+      "maxHits": 3
+    },
+    "DODGE_BREAK": {
+      "type": "DODGE_BREAK",
+      "banner": "Dodge Break!!",
+      "baseDurationSec": 1.85,
+      "heavySlamDurationSec": 2.15,
+      "maxHits": 4,
+      "heavyMaxHits": 5
+    },
+    "PARRY_BREAK": {
+      "type": "PARRY_BREAK",
+      "banner": "Parry Break!!",
+      "baseDurationSec": 2.35,
+      "maxHits": 5
+    },
+    "HEAVY_PARRY_BREAK": {
+      "type": "PARRY_BREAK",
+      "banner": "Parry Break!!",
+      "baseDurationSec": 2.95,
+      "maxHits": 7
+    },
+    "STAB_STUN": {
+      "type": "STAB_STUN",
+      "banner": "Stab!",
+      "baseDurationSec": 2.4,
+      "maxHits": 5
+    },
+    "CLASH_WIN": {
+      "type": "CLASH_WIN",
+      "banner": "Clash Won!",
+      "baseDurationSec": 2.65,
+      "maxHits": 6
+    },
+    "MAGIC_STUN": {
+      "type": "MAGIC_STUN",
+      "banner": "Magic Stun!",
+      "baseDurationSec": 2.6,
+      "maxHits": 5
+    },
+    "SUPER_DIZZY": {
+      "type": "SUPER_DIZZY",
+      "banner": "Super Break!!",
+      "baseDurationSec": 2.5,
+      "maxHits": 5
+    }
+  },
+  "arenaMultiplayerTitans": [
+    {
+      "tier": 1,
+      "titanId": "titan_09",
+      "name": "Horned Guardian",
+      "rigClass": "RIG_B_BRUTE",
+      "unlockCostGold": 0,
+      "statAttackBonus": 25,
+      "chopElement": null,
+      "chopElementBonus": 0,
+      "maxChainDots": 3,
+      "chainBonus": 2,
+      "speedBonus": 1,
+      "speedScalar": 1,
+      "specialPerk": "Shield Bash Guard-Crush"
+    },
+    {
+      "tier": 2,
+      "titanId": "titan_22",
+      "name": "Feral Troll",
+      "rigClass": "RIG_D_GIANT",
+      "unlockCostGold": 5000,
+      "statAttackBonus": 35,
+      "chopElement": null,
+      "chopElementBonus": 0,
+      "maxChainDots": 3,
+      "chainBonus": 2,
+      "speedBonus": 1,
+      "speedScalar": 0.95,
+      "specialPerk": "Unblockable Stomp Finisher"
+    },
+    {
+      "tier": 3,
+      "titanId": "titan_26",
+      "name": "Iron Golem",
+      "rigClass": "RIG_E_MECH",
+      "unlockCostGold": 15000,
+      "statAttackBonus": 50,
+      "chopElement": "Shock",
+      "chopElementBonus": 0,
+      "maxChainDots": 4,
+      "chainBonus": 3,
+      "speedBonus": 1,
+      "speedScalar": 1,
+      "specialPerk": "Unblockable Forearm Ram"
+    },
+    {
+      "tier": 4,
+      "titanId": "titan_02",
+      "name": "Assassin",
+      "rigClass": "RIG_A_KNIGHT",
+      "unlockCostGold": 35000,
+      "statAttackBonus": 40,
+      "chopElement": "Shock",
+      "chopElementBonus": 5,
+      "maxChainDots": 4,
+      "chainBonus": 3,
+      "speedBonus": 3,
+      "speedScalar": 1.2,
+      "specialPerk": "Shock (+5) & Fast Stepback"
+    },
+    {
+      "tier": 5,
+      "titanId": "titan_04",
+      "name": "Iron Guard",
+      "rigClass": "RIG_A_KNIGHT",
+      "unlockCostGold": 75000,
+      "statAttackBonus": 50,
+      "chopElement": "Shock",
+      "chopElementBonus": 10,
+      "maxChainDots": 5,
+      "chainBonus": 4,
+      "speedBonus": 4,
+      "speedScalar": 1.3,
+      "specialPerk": "Shock (+10) & 5-Dot Chain"
+    },
+    {
+      "tier": 6,
+      "titanId": "titan_07",
+      "name": "The God King",
+      "rigClass": "RIG_A_KNIGHT",
+      "unlockCostGold": 150000,
+      "statAttackBonus": 60,
+      "chopElement": "Shock",
+      "chopElementBonus": 15,
+      "maxChainDots": 6,
+      "chainBonus": 5,
+      "speedBonus": 5,
+      "speedScalar": 1.4,
+      "specialPerk": "Shock (+15) & Infinity Flurry"
+    }
+  ]
+}

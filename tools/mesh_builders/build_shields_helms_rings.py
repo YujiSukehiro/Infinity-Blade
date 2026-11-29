@@ -1,0 +1,1608 @@
+#!/usr/bin/env python3
+"""
+Infinity Blade (2010) — 3D Shields (29), Helmets (31 + 10 Holiday Skins = 41), & Magic Rings (23) Builder
+(`tools/mesh_builders/build_shields_helms_rings.py`)
+
+Strictly respects ownership boundaries (`docs/CONTRACTS.md` & Coordinator #44):
+  - Outputs `public/assets/models/equipment/{shd_01..29,hlm_01..31,hlm_09_a..j,rng_01..23}.glb` (93 .glb files)
+  - Outputs `public/assets/ui/icons/{shd_*,hlm_*,rng_*}.webp` (93 256x256 RGBA .webp shop icons)
+  - Does NOT touch `siris_arm_*` or `arm_*.webp` (owned by `@enemies-bosses`).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import trimesh
+from PIL import Image
+
+WORKSPACE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(WORKSPACE / "tools"))
+sys.path.insert(0, str(WORKSPACE / "tools" / "mesh_builders"))
+
+from build_weapons import (
+    CATALOG_PATH,
+    EQUIP_OUT_DIR,
+    ICONS_OUT_DIR,
+    PREVIEWS_DIR,
+    MatSpec,
+    MultiMatGLBBuilder,
+    hex_to_rgb,
+    hex_to_rgba,
+    make_octahedron,
+    run_freecad_brep_shapes,
+)
+
+
+_FC_SHR_CACHE: dict[str, trimesh.Trimesh] | None = None
+
+
+def get_freecad_shr_parts() -> dict[str, trimesh.Trimesh]:
+    """Builds OpenCASCADE B-Rep boolean-cut Visor Faceplates (`step_315_shot_2`) & notched shield bodies once per run."""
+    global _FC_SHR_CACHE
+    if _FC_SHR_CACHE is not None:
+        return _FC_SHR_CACHE
+    script = """
+import math
+
+def make_v_visor_solid(prow_z=0.130, mid_y=0.112, beak_extra=0.0):
+    # Lofts a 5mm-thick V-keeled medieval-scifi knightly visor shell from pointed chin (y=0.004) to brow (y=0.156)
+    rows = [
+        (0.002, 0.022, 0.094, 0.018, 0.045),
+        (0.052, 0.072, 0.118 + beak_extra * 0.45, 0.082, 0.026),
+        (mid_y, 0.094, prow_z + beak_extra, 0.094, 0.022),
+        (0.156, 0.092, 0.120, 0.092, 0.024),
+    ]
+    thick = 0.0065
+    wires = []
+    for y, wx_mid, z_c, wx_end, z_end in rows:
+        outer_pts = [
+            FreeCAD.Vector(-wx_end, y, z_end),
+            FreeCAD.Vector(-wx_mid * 0.56, y, z_c * 0.72 + z_end * 0.28),
+            FreeCAD.Vector(0.0, y, z_c),
+            FreeCAD.Vector(+wx_mid * 0.56, y, z_c * 0.72 + z_end * 0.28),
+            FreeCAD.Vector(+wx_end, y, z_end),
+        ]
+        inner_pts = [
+            FreeCAD.Vector(+wx_end * 0.94, y, z_end - thick),
+            FreeCAD.Vector(+wx_mid * 0.53, y, z_c * 0.72 + z_end * 0.28 - thick * 1.15),
+            FreeCAD.Vector(0.0, y, z_c - thick * 1.25),
+            FreeCAD.Vector(-wx_mid * 0.53, y, z_c * 0.72 + z_end * 0.28 - thick * 1.15),
+            FreeCAD.Vector(-wx_end * 0.94, y, z_end - thick),
+        ]
+        poly = Part.makePolygon(outer_pts + inner_pts + [outer_pts[0]])
+        wires.append(poly)
+    return Part.makeLoft(wires, True, True)
+
+def cut_box_rot(shp, w, h, d, x, y, z, ang_z=0.0):
+    bx = Part.makeBox(w, h, d, FreeCAD.Vector(-w*0.5, -h*0.5, -d*0.5))
+    if abs(ang_z) > 1e-4:
+        bx.rotate(FreeCAD.Vector(0,0,0), FreeCAD.Vector(0,0,1), ang_z)
+    bx.translate(FreeCAD.Vector(x, y, z))
+    return shp.cut(bx)
+
+# 1. Steel Helm (`step_315_shot_2`): Fierce slanted eye slits + narrow vertical nasal/mouth slot + 6 breath holes!
+v_tslit = make_v_visor_solid(0.130, 0.116, 0.0)
+for sgn in (-1.0, 1.0):
+    v_tslit = cut_box_rot(v_tslit, 0.044, 0.0105, 0.14, sgn * 0.032, 0.128, 0.10, -sgn * 10.5)
+    for bh_i, (bx_o, by_o) in enumerate([(0.030, 0.056), (0.044, 0.068), (0.036, 0.040)]):
+        hole = Part.makeCylinder(0.0038, 0.12, FreeCAD.Vector(sgn * bx_o, by_o, 0.04), FreeCAD.Vector(0, 0, 1))
+        v_tslit = v_tslit.cut(hole)
+v_tslit = cut_box_rot(v_tslit, 0.0095, 0.074, 0.14, 0.0, 0.086, 0.10, 0.0)
+SHAPES['visor_t_slit'] = (v_tslit, 0.0042)
+
+# 2. Y-Slot Barbute / Corinthian (`Gold Fury`, `Adamantine`, `Kaldan`, `Shadow`)
+v_yslot = make_v_visor_solid(0.128, 0.114, 0.0)
+for sgn in (-1.0, 1.0):
+    v_yslot = cut_box_rot(v_yslot, 0.048, 0.013, 0.14, sgn * 0.030, 0.130, 0.10, -sgn * 14.0)
+v_yslot = cut_box_rot(v_yslot, 0.016, 0.095, 0.14, 0.0, 0.076, 0.10, 0.0)
+SHAPES['visor_y_slot'] = (v_yslot, 0.0042)
+
+# 3. Authentic 15th-Century Hounskull / Hawk-Beak Armet (`Blue Steel`, `The Snake` — NO pyramid cone!)
+v_beak = make_v_visor_solid(0.126, 0.102, 0.026)
+for sgn in (-1.0, 1.0):
+    v_beak = cut_box_rot(v_beak, 0.042, 0.009, 0.16, sgn * 0.030, 0.128, 0.10, -sgn * 8.0)
+    for rx_i, ry_i in [(0.024, 0.074), (0.038, 0.078), (0.050, 0.082), (0.030, 0.058)]:
+        hole = Part.makeCylinder(0.0040, 0.16, FreeCAD.Vector(sgn * rx_i, ry_i, 0.04), FreeCAD.Vector(0, 0, 1))
+        v_beak = v_beak.cut(hole)
+SHAPES['visor_hawk_beak'] = (v_beak, 0.0042)
+
+# 4. Crusader Greathelm Cross-Slits (`Mighty Helm`, `Royal Helm`)
+v_cross = make_v_visor_solid(0.128, 0.115, 0.0)
+v_cross = cut_box_rot(v_cross, 0.098, 0.011, 0.14, 0.0, 0.128, 0.10, 0.0)
+v_cross = cut_box_rot(v_cross, 0.011, 0.096, 0.14, 0.0, 0.092, 0.10, 0.0)
+for sgn in (-1.0, 1.0):
+    for ry_i in (0.052, 0.070):
+        for rx_i in (0.028, 0.044):
+            v_cross = v_cross.cut(Part.makeCylinder(0.0038, 0.14, FreeCAD.Vector(sgn * rx_i, ry_i, 0.04), FreeCAD.Vector(0, 0, 1)))
+SHAPES['visor_cross'] = (v_cross, 0.0042)
+
+# 5. Executioner / Gladiator Barred Portcullis Grille (`Raulum`, `Gladius`, `Libertine`)
+v_grate = make_v_visor_solid(0.128, 0.114, 0.0)
+for gx in (-0.042, -0.021, 0.0, 0.021, 0.042):
+    for gy in (0.068, 0.100, 0.130):
+        v_grate = cut_box_rot(v_grate, 0.013, 0.020, 0.14, gx, gy, 0.10, 0.0)
+SHAPES['visor_grate'] = (v_grate, 0.0042)
+
+# 6. Skull Visage (`Titanium Horn`, `Iron Skull`)
+v_skull = make_v_visor_solid(0.128, 0.112, 0.0)
+for sgn in (-1.0, 1.0):
+    orb = Part.makeCylinder(0.020, 0.14, FreeCAD.Vector(sgn * 0.032, 0.126, 0.04), FreeCAD.Vector(0, 0, 1))
+    v_skull = v_skull.cut(orb)
+v_skull = cut_box_rot(v_skull, 0.018, 0.024, 0.14, 0.0, 0.094, 0.10, 0.0)
+for tx in (-0.028, -0.014, 0.0, 0.014, 0.028):
+    v_skull = cut_box_rot(v_skull, 0.006, 0.026, 0.14, tx, 0.048, 0.10, 0.0)
+SHAPES['visor_skull'] = (v_skull, 0.0042)
+
+# 7. Norse Spectacle / Open Jaw Nasal (`Phoenix Helm`, `Odin's Wisdom`, `Mana Crown`)
+v_spec = make_v_visor_solid(0.128, 0.115, 0.0)
+for sgn in (-1.0, 1.0):
+    orb = Part.makeCylinder(0.022, 0.14, FreeCAD.Vector(sgn * 0.034, 0.126, 0.04), FreeCAD.Vector(0, 0, 1))
+    v_spec = v_spec.cut(orb)
+v_spec = cut_box_rot(v_spec, 0.068, 0.068, 0.14, 0.0, 0.038, 0.10, 0.0)
+SHAPES['visor_spectacle'] = (v_spec, 0.0042)
+
+# 8. Angular Sci-Fi Exo-Visor (`Vim`, `Colossal`, `Fusion`, `Dark Fusion`)
+v_scifi = make_v_visor_solid(0.132, 0.118, 0.006)
+for sgn in (-1.0, 1.0):
+    v_scifi = cut_box_rot(v_scifi, 0.048, 0.008, 0.14, sgn * 0.030, 0.128, 0.10, -sgn * 12.0)
+SHAPES['visor_scifi_hud'] = (v_scifi, 0.0042)
+"""
+    _FC_SHR_CACHE = run_freecad_brep_shapes(script, Path("/tmp/fc_home/ib_shr_brep.npz"))
+    return _FC_SHR_CACHE
+
+
+# ===========================================================================
+# PART 1: 3D SHIELDS (`shd_01` .. `shd_29`, Origin `(0,0,0)` at ShieldMount.L, Boss Facing `+Z`)
+# ===========================================================================
+
+def shield_outline_radius(shape: str, angle: float, w: float, h: float) -> tuple[float, float]:
+    """Parametric 2D outline `(x, y)` for angle ∈ [0, 2π) tailored to each IB1 shield silhouette."""
+    ca = math.cos(angle)
+    sa = math.sin(angle)
+    hw = w * 0.5
+    hh = h * 0.5
+
+    if shape in ("round_targe", "round_convex_disc", "notched_buckler"):
+        notch = 1.0 + (0.08 * math.cos(8.0 * angle) if shape == "notched_buckler" else 0.0)
+        return hw * ca * notch, hh * sa * notch
+
+    if shape in ("hexagon_matrix", "hexagonal_tactical"):
+        # Crisp 6-sided polygon modulation
+        sec = (angle % (math.pi / 3.0)) - (math.pi / 6.0)
+        poly = math.cos(math.pi / 6.0) / max(0.5, math.cos(sec))
+        return hw * ca * poly, hh * sa * poly
+
+    if shape in ("tower_scutum", "smelter_slab", "imperial_pavise"):
+        # Rounded superellipse rectangle
+        p = 4.2
+        denom = (abs(ca) ** p + abs(sa) ** p) ** (1.0 / p)
+        return hw * (ca / max(1e-5, denom)), hh * (sa / max(1e-5, denom))
+
+    if shape in ("coffin_pavise",):
+        # Octagonal coffin silhouette
+        p = 2.6
+        denom = (abs(ca) ** p + abs(sa) ** p) ** (1.0 / p)
+        taper = 0.72 + 0.28 * max(0.0, sa + 0.35)
+        return hw * taper * (ca / max(1e-5, denom)), hh * (sa / max(1e-5, denom))
+
+    if shape in ("pointed_oval_sunburst", "ribcage_oval", "domed_carapace"):
+        taper = 1.0 - 0.26 * (sa ** 2) * (0.6 if sa > 0 else 1.2)
+        return hw * ca * taper, hh * sa
+
+    if shape in ("bifurcated_twin_prong", "fanged_maw"):
+        # Twin pronged top/bottom indentation!
+        indent = 1.0 - 0.30 * math.exp(-((abs(ca)) / 0.24) ** 2)
+        taper = 0.85 + 0.20 * sa
+        return hw * ca * taper, hh * sa * indent
+
+    if shape in ("phoenix_wings", "winged_crest"):
+        wing = 1.0 + 0.24 * max(0.0, sa) * (abs(ca) ** 0.8)
+        bottom_point = 1.0 - 0.35 * max(0.0, -sa) * (1.0 - abs(ca))
+        return hw * ca * wing * bottom_point, hh * sa
+
+    # Default Heater / Kite / Teardrop / Volcanic Kite shield: flat/arched top (+Y), tapered point at bottom (-Y)!
+    if sa >= 0.0:
+        # Broad arched top shoulders
+        p = 3.2
+        denom = (abs(ca) ** p + abs(sa) ** p) ** (1.0 / p)
+        return hw * (ca / max(1e-5, denom)), hh * 0.72 * (sa / max(1e-5, denom))
+    else:
+        # Graceful parabolic kite taper down to -hh*1.12
+        u = -sa  # 0 at equator -> 1 at bottom point
+        width_taper = (1.0 - (u ** 1.55)) ** 0.68
+        return hw * np.sign(ca) * (abs(ca) ** 0.85) * max(0.03, width_taper), -hh * 1.12 * u
+
+
+def add_shield_interior_rig(
+    b: MultiMatGLBBuilder,
+    sid: str,
+    shape: str,
+    w: float,
+    h: float,
+    curv: float,
+    mat_iron_trim: MatSpec,
+    mat_leather: MatSpec,
+    is_scifi: bool = False,
+) -> None:
+    """
+    Builds the detailed concave `-Z` interior visible in `step_177_shot_1_combat_378s.png`:
+      1. 6 distinct 3D beveled weathered oak planks (or gunmetal shock-plates on sci-fi shields) with deep V-seams.
+      2. 2 horizontal forged-iron cross-battens + central riveted boss backing plate + domed iron rivets.
+      3. Padded leather forearm cushion + dual wide heavy-leather forearm straps (`enarmes`) w/ iron buckle & D-grip!
+    """
+    mat_wood_back = (
+        MatSpec(f"{sid}_BackComposite", [0.22, 0.25, 0.29, 1.0], 0.72, 0.44, tex_set="mat_forged_steel")
+        if is_scifi
+        else MatSpec(f"{sid}_BackOakPlanks", [0.48, 0.34, 0.21, 1.0], 0.06, 0.78, tex_set="env_heavy_wood", use_albedo_tex=False, normal_scale=0.55)
+    )
+    mat_seam_back = MatSpec(f"{sid}_BackPlankSeam", [0.07, 0.05, 0.03, 1.0], 0.05, 0.92, tex_set=None, double_sided=True)
+    mat_dark_iron = MatSpec(f"{sid}_BackIron", [0.28, 0.30, 0.34, 1.0], 0.86, 0.38, tex_set="mat_forged_steel")
+    mat_pad = MatSpec(f"{sid}_ForearmPad", [0.16, 0.12, 0.09, 1.0], 0.08, 0.82, tex_set="mat_aged_leather_mail")
+
+    # 1. Convex/Concave Interior Oak Lining Shell (radial grid strictly inside rf=0.88 so ZERO corners ever poke outside rim!)
+    n_rings_b = 7
+    n_ang_b = 48
+    angs_b = np.linspace(0, 2 * math.pi, n_ang_b, endpoint=False)
+    bv_sh, bf_sh = [[0.0, 0.0, curv * 0.42 - 0.015]], []
+    for ir in range(1, n_rings_b + 1):
+        rf = (ir / n_rings_b) * 0.88
+        zb = curv * 0.42 * (1.0 - rf * rf) - 0.015
+        for a in angs_b:
+            ox, oy = shield_outline_radius(shape, float(a), w, h)
+            bv_sh.append([ox * rf, oy * rf, zb])
+    for k in range(n_ang_b):
+        kn = (k + 1) % n_ang_b
+        bf_sh.append([0, 1 + kn, 1 + k])  # Strictly `-Z` normal!
+    for ir in range(n_rings_b - 1):
+        ba0 = 1 + ir * n_ang_b
+        ba1 = 1 + (ir + 1) * n_ang_b
+        for k in range(n_ang_b):
+            kn = (k + 1) % n_ang_b
+            bf_sh.extend([[ba0 + k, ba0 + kn, ba1 + kn], [ba0 + k, ba1 + kn, ba1 + k]])
+    b.add_mesh(trimesh.Trimesh(vertices=bv_sh, faces=bf_sh, process=False), mat_wood_back, crease_deg=42.0)
+
+    # 5 Recessed Dark Vertical Plank Grooves across the `-Z` oak interior (`step_177_shot_1_combat_378s.png`!)
+    sample_angs = np.linspace(0, 2 * math.pi, 180, endpoint=False)
+    outline_pts = np.array([shield_outline_radius(shape, float(a), w * 0.84, h * 0.84) for a in sample_angs], dtype=np.float32)
+    for px_frac in (-0.56, -0.28, 0.0, +0.28, +0.56):
+        sx = px_frac * w * 0.42
+        near = outline_pts[np.abs(outline_pts[:, 0] - sx) < w * 0.06]
+        if len(near) < 2:
+            continue
+        ymin_s, ymax_s = float(near[:, 1].min()) * 0.92, float(near[:, 1].max()) * 0.92
+        if ymax_s - ymin_s < 0.06:
+            continue
+        ys_g = np.linspace(ymin_s, ymax_s, 10)
+        gv, gf = [], []
+        hw_g = 0.0038
+        for yv in ys_g:
+            rf2 = min(0.85, (sx / max(1e-4, w * 0.5)) ** 2 + (yv / max(1e-4, h * 0.5)) ** 2)
+            zg = curv * 0.42 * (1.0 - rf2) - 0.0195
+            gv.extend([[sx - hw_g, yv, zg], [sx + hw_g, yv, zg]])
+        for k in range(len(ys_g) - 1):
+            a, c = k * 2, (k + 1) * 2
+            gf.extend([[a, a + 1, c + 1], [a, c + 1, c]])
+        b.add_mesh(trimesh.Trimesh(vertices=gv, faces=gf, process=False), mat_seam_back)
+
+    # 2. Two Horizontal Riveted Forged-Iron Cross-Battens + Central Riveted Boss Backing Plate!
+    z_center_back = curv * 0.36 - 0.011
+    for by in (-h * 0.19, +h * 0.19):
+        near_y = outline_pts[np.abs(outline_pts[:, 1] - by) < h * 0.08]
+        span_w = (float(near_y[:, 0].max() - near_y[:, 0].min()) * 0.90) if len(near_y) >= 2 else (w * 0.68)
+        batten = trimesh.creation.box(extents=[max(0.12, span_w), 0.032, 0.010])
+        rf_y = (by / max(1e-4, h * 0.5)) ** 2
+        bz = curv * 0.36 * max(0.0, 1.0 - 0.35 - rf_y * 0.5) - 0.012
+        batten.apply_translation([0.0, by, bz])
+        b.add_mesh(batten, mat_dark_iron, crease_deg=30.0)
+        for rx_f in (-0.36, -0.18, 0.0, 0.18, 0.36):
+            riv = trimesh.creation.icosphere(subdivisions=1, radius=0.0075)
+            riv.apply_scale([1.0, 1.0, 0.65])
+            riv.apply_translation([span_w * rx_f, by, bz - 0.006])
+            b.add_mesh(riv, mat_iron_trim, crease_deg=45.0)
+
+    # Central octagonal iron boss backing plate + 6 domed bolts
+    boss_plate = trimesh.creation.cylinder(radius=min(w, h) * 0.14, height=0.010, sections=8)
+    boss_plate.apply_translation([0.0, 0.01, z_center_back - 0.003])
+    b.add_mesh(boss_plate, mat_dark_iron, crease_deg=30.0)
+    for bi in range(6):
+        ba = bi * math.pi / 3.0
+        br = min(w, h) * 0.105
+        bolt = trimesh.creation.icosphere(subdivisions=1, radius=0.007)
+        bolt.apply_translation([br * math.cos(ba), 0.01 + br * math.sin(ba), z_center_back - 0.009])
+        b.add_mesh(bolt, mat_iron_trim, crease_deg=45.0)
+
+    # 3. Quilted Dark-Leather Forearm Cushion + Dual Wide Arched Forearm Straps (`step_177_shot_1`!)
+    pad = trimesh.creation.box(extents=[0.105, min(0.30, h * 0.42), 0.012])
+    pad.apply_translation([0.0, 0.01, z_center_back - 0.009])
+    b.add_mesh(pad, mat_pad, crease_deg=40.0)
+
+    for idx_s, sy in enumerate((-min(0.115, h * 0.18), +min(0.125, h * 0.19))):
+        # Wide flat arched heavy-leather forearm cuff strap (`width=0.044m, thick=0.007m`)
+        s_angs = np.linspace(0.0, math.pi, 16)
+        sv_s, sf_s = [], []
+        strap_hw = 0.022
+        for sa in s_angs:
+            sx = -0.074 * math.cos(sa)
+            sz = (z_center_back - 0.010) - 0.058 * math.sin(sa)
+            sv_s.extend([
+                [sx, sy - strap_hw, sz],
+                [sx, sy + strap_hw, sz],
+                [sx * 0.90, sy + strap_hw, sz + 0.007],
+                [sx * 0.90, sy - strap_hw, sz + 0.007],
+            ])
+        for k in range(len(s_angs) - 1):
+            a, c = k * 4, (k + 1) * 4
+            for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+                sf_s.extend([[a + i0, c + i0, c + i1], [a + i0, c + i1, a + i1]])
+        b.add_mesh(trimesh.Trimesh(vertices=sv_s, faces=sf_s, process=False), mat_leather, crease_deg=38.0)
+
+        # Riveted Iron Strap Anchor Brackets on left & right ends of each leather strap
+        for sign in (-1.0, 1.0):
+            brkt = trimesh.creation.box(extents=[0.028, 0.052, 0.009])
+            brkt.apply_translation([sign * 0.076, sy, z_center_back - 0.010])
+            b.add_mesh(brkt, mat_dark_iron, crease_deg=30.0)
+            for ry_o in (-0.015, +0.015):
+                rv_b = trimesh.creation.icosphere(subdivisions=1, radius=0.0055)
+                rv_b.apply_translation([sign * 0.076, sy + ry_o, z_center_back - 0.016])
+                b.add_mesh(rv_b, mat_iron_trim)
+
+        # Upper strap gets forged brass/steel buckle; lower hand-strap gets solid iron grip bar (`step_177_shot_1`!)
+        if idx_s == 1:
+            buckle = trimesh.creation.box(extents=[0.028, 0.052, 0.010])
+            buckle.apply_translation([0.0, sy, z_center_back - 0.070])
+            b.add_mesh(buckle, mat_iron_trim, crease_deg=28.0)
+        else:
+            grip_bar = trimesh.creation.cylinder(radius=0.012, height=0.145, sections=14)
+            grip_bar.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
+            grip_bar.apply_translation([0.0, sy, z_center_back - 0.042])
+            b.add_mesh(grip_bar, mat_dark_iron, crease_deg=35.0)
+
+
+def build_sunstorm_shield(item: dict) -> MultiMatGLBBuilder:
+    """Hero Shield `shd_12` (*Sunstorm* — Raidriar's iconic gold/platinum sunburst Deathless shield)."""
+    b = MultiMatGLBBuilder("shd_12_Sunstorm")
+    mat_gold = MatSpec("SunstormChampagneGold", [0.91, 0.82, 0.60, 1.0], 0.93, 0.16, tex_set="mat_royal_gold_filigree", use_albedo_tex=False, normal_scale=0.30)
+    mat_plat = MatSpec("SunstormPlatinumPlate", [0.87, 0.90, 0.94, 1.0], 0.94, 0.17, tex_set="mat_forged_steel", use_albedo_tex=True, normal_scale=0.35)
+    mat_leather = MatSpec("SunstormStrapLeather", [0.22, 0.18, 0.16, 1.0], 0.15, 0.70, tex_set="mat_aged_leather_mail")
+    mat_cyan = MatSpec("SunstormAegisCore", [0.20, 0.88, 1.0, 1.0], 0.25, 0.12, emissive=[0.06, 0.50, 0.78], tex_set=None)
+
+    # Outer pointed Deathless oval rim
+    n_ang = 64
+    angs = np.linspace(0, 2 * math.pi, n_ang, endpoint=False)
+    rim_v, rim_f = [], []
+    for a in angs:
+        ox, oy = shield_outline_radius("pointed_oval_sunburst", float(a), 0.64, 0.96)
+        ix, iy = ox * 0.83, oy * 0.83
+        rim_v.extend([[ix, iy, 0.036], [ox, oy, 0.014], [ox, oy, -0.016], [ix, iy, 0.010]])
+    for k in range(n_ang):
+        kn = (k + 1) % n_ang
+        a, c = k * 4, kn * 4
+        for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+            rim_f.extend([[a + i0, c + i0, c + i1], [a + i0, c + i1, a + i1]])
+    b.add_mesh(trimesh.Trimesh(vertices=rim_v, faces=rim_f, process=False), mat_gold, crease_deg=32.0)
+
+    # 8 Tapered Curved Sunburst Sector Plates (spanning 22° of every 45° sector so ALL 8 radial sun-slits stay wide open!)
+    for sec_i in range(8):
+        a_mid = sec_i * (math.pi / 4.0)
+        sub_as = np.linspace(a_mid - 0.19, a_mid + 0.19, 7)
+        r_steps = np.linspace(0.18, 0.85, 6)
+        pv, pf = [], []
+        for ir, rf in enumerate(r_steps):
+            dome_z = 0.065 * (1.0 - 0.65 * (rf ** 2))
+            for sa in sub_as:
+                ox, oy = shield_outline_radius("pointed_oval_sunburst", float(sa), 0.64, 0.96)
+                pv.extend([[ox * rf, oy * rf, dome_z + 0.010], [ox * rf, oy * rf, dome_z - 0.010]])
+        n_sa = len(sub_as)
+        for ir in range(len(r_steps) - 1):
+            for ja in range(n_sa - 1):
+                p00 = (ir * n_sa + ja) * 2
+                p01 = (ir * n_sa + ja + 1) * 2
+                p10 = ((ir + 1) * n_sa + ja) * 2
+                p11 = ((ir + 1) * n_sa + ja + 1) * 2
+                pf.extend([[p00, p10, p11], [p00, p11, p01]])
+                pf.extend([[p00 + 1, p01 + 1, p11 + 1], [p00 + 1, p11 + 1, p10 + 1]])
+            # Stitch radial slit side walls so every sun-slit has crisp 3D metal thickness!
+            for ja_edge, flip in ((0, False), (n_sa - 1, True)):
+                pe0 = (ir * n_sa + ja_edge) * 2
+                pe1 = ((ir + 1) * n_sa + ja_edge) * 2
+                if not flip:
+                    pf.extend([[pe0, pe0 + 1, pe1 + 1], [pe0, pe1 + 1, pe1]])
+                else:
+                    pf.extend([[pe0, pe1, pe1 + 1], [pe0, pe1 + 1, pe0 + 1]])
+        b.add_mesh(trimesh.Trimesh(vertices=pv, faces=pf, process=False), mat_plat if sec_i % 2 == 0 else mat_gold, crease_deg=30.0)
+
+    # Central Aegis Keyhole Ring Boss + Recessed Cyan Energy Ring
+    boss_ring = trimesh.creation.annulus(r_min=0.052, r_max=0.125, height=0.034, sections=40)
+    boss_ring.apply_translation([0.0, 0.02, 0.068])
+    b.add_mesh(boss_ring, mat_gold, crease_deg=32.0)
+
+    cyan_ring = trimesh.creation.annulus(r_min=0.036, r_max=0.054, height=0.026, sections=32)
+    cyan_ring.apply_translation([0.0, 0.02, 0.066])
+    b.add_mesh(cyan_ring, mat_cyan)
+
+    # Rear spine brace bar + authentic dual buckled leather forearm harness!
+    brace = trimesh.creation.box(extents=[0.062, 0.46, 0.018])
+    brace.apply_translation([0.0, 0.02, 0.024])
+    b.add_mesh(brace, mat_gold)
+    for idx_s, sy in enumerate((-0.11, 0.14)):
+        s_angs = np.linspace(0.0, math.pi, 16)
+        sv_s, sf_s = [], []
+        for sa in s_angs:
+            sx = -0.072 * math.cos(sa)
+            sz = 0.012 - 0.056 * math.sin(sa)
+            sv_s.extend([[sx, sy - 0.022, sz], [sx, sy + 0.022, sz], [sx * 0.90, sy + 0.022, sz + 0.007], [sx * 0.90, sy - 0.022, sz + 0.007]])
+        for k in range(len(s_angs) - 1):
+            a, c = k * 4, (k + 1) * 4
+            for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+                sf_s.extend([[a + i0, c + i0, c + i1], [a + i0, c + i1, a + i1]])
+        b.add_mesh(trimesh.Trimesh(vertices=sv_s, faces=sf_s, process=False), mat_leather, crease_deg=38.0)
+        if idx_s == 1:
+            buckle = trimesh.creation.box(extents=[0.028, 0.052, 0.010])
+            buckle.apply_translation([0.0, sy, -0.045])
+            b.add_mesh(buckle, mat_gold, crease_deg=28.0)
+    return b
+
+
+def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
+    sid = item["id"]
+    if sid == "shd_12":
+        return build_sunstorm_shield(item)
+
+    rec = item["visualRecipe"]
+    pal = rec["metalPalette"]
+    shape = rec["shieldShape"]
+    w = float(rec["width"])
+    h = float(rec["height"])
+    curv = float(rec["curvature"])
+    rim_t = float(rec["rimThickness"])
+    spikes = int(rec["spikeCount"])
+
+    b = MultiMatGLBBuilder(f"{sid}_{item['name'].replace(' ', '_')}")
+
+    tex_face = "mat_forged_steel"
+    use_alb = False
+    if "oak" in rec["reliefMotif"] or "wood" in rec["reliefMotif"] or sid == "shd_01":
+        tex_face = "env_heavy_wood"
+        use_alb = False  # Use warm oak factor `[0.48, 0.35, 0.22]` + crisp wood grain normal/ORM!
+    elif "stone" in rec["reliefMotif"]:
+        tex_face = "env_courtyard_stone"
+        use_alb = True
+    elif "obsidian" in rec["reliefMotif"]:
+        tex_face = "mat_dark_obsidian"
+    elif "scifi" in shape:
+        tex_face = "mat_scifi_rebirth_ceramic"
+    elif "skull" in rec["reliefMotif"] or "scutes" in rec["reliefMotif"]:
+        tex_face = "mat_bone_chitin"
+
+    mat_face = MatSpec(f"{sid}_Face", hex_to_rgba(pal["primaryHex"]), float(pal["metallic"]), float(pal["roughness"]), tex_set=tex_face, use_albedo_tex=use_alb)
+    mat_sec = MatSpec(f"{sid}_Secondary", hex_to_rgba(pal["secondaryHex"]), max(0.2, float(pal["metallic"]) * 0.9), min(0.85, float(pal["roughness"]) + 0.06), tex_set="mat_damascene_steel")
+    mat_rim = MatSpec(f"{sid}_Rim", hex_to_rgba(pal["trimHex"]), 0.88, 0.24, tex_set="mat_royal_gold_filigree" if pal["metallic"] > 0.5 else "mat_forged_steel")
+    mat_strap = MatSpec(f"{sid}_Straps", [0.24, 0.17, 0.13, 1.0], 0.12, 0.72, tex_set="mat_aged_leather_mail")
+
+    emi_int = float(rec.get("emissiveIntensity", 0.0))
+    mat_emi = MatSpec(
+        f"{sid}_Emissive",
+        hex_to_rgba(rec.get("emissiveHex", "#FFFFFF")),
+        0.2, 0.14,
+        emissive=hex_to_rgb(rec.get("emissiveHex", "#000000"), scale=min(1.3, emi_int * 0.6)) if emi_int > 0.05 else [0, 0, 0],
+        tex_set=None,
+    )
+
+    # 1. Curved convex radial shell (rings r_frac = 0 .. 1, angles 0 .. 2π)
+    n_rings = 9
+    n_ang = 48
+    angs = np.linspace(0, 2 * math.pi, n_ang, endpoint=False)
+    thickness = 0.022
+
+    sv, sf = [], []
+    # Center front & back vertices
+    sv.append([0.0, 0.0, curv * 0.42 + thickness * 0.5])
+    sv.append([0.0, 0.0, curv * 0.42 - thickness * 0.5])
+
+    for ir in range(1, n_rings + 1):
+        rf = (ir / n_rings) * 0.90  # Inner 90% is shield body; outer 10% is thick raised rim!
+        dome_z = curv * 0.42 * (1.0 - rf * rf)
+        for a in angs:
+            ox, oy = shield_outline_radius(shape, float(a), w, h)
+            sv.extend([
+                [ox * rf, oy * rf, dome_z + thickness * 0.5],
+                [ox * rf, oy * rf, dome_z - thickness * 0.5],
+            ])
+
+    # Triangle fan around center (ring 1)
+    for k in range(n_ang):
+        kn = (k + 1) % n_ang
+        c0 = 2 + k * 2
+        c1 = 2 + kn * 2
+        sf.append([0, c0, c1])
+        sf.append([1, c1 + 1, c0 + 1])
+
+    # Quad rings 1 .. n_rings-1
+    for ir in range(n_rings - 1):
+        base_a = 2 + ir * n_ang * 2
+        base_b = 2 + (ir + 1) * n_ang * 2
+        for k in range(n_ang):
+            kn = (k + 1) % n_ang
+            a0, a1 = base_a + k * 2, base_a + kn * 2
+            b0, b1 = base_b + k * 2, base_b + kn * 2
+            sf.extend([[a0, b0, b1], [a0, b1, a1]])
+            sf.extend([[a0 + 1, a1 + 1, b1 + 1], [a0 + 1, b1 + 1, b0 + 1]])
+
+    b.add_mesh(trimesh.Trimesh(vertices=sv, faces=sf, process=False), mat_face, crease_deg=42.0)
+
+    # 2. Raised Beveled Perimeter Rim (`rf = 0.88 .. 1.02`) + Rim Rivets
+    rv, rf_faces = [], []
+    for a in angs:
+        ox, oy = shield_outline_radius(shape, float(a), w, h)
+        rv.extend([
+            [ox * 0.88, oy * 0.88, thickness * 0.5 + rim_t * 0.45],
+            [ox * 1.01, oy * 1.01, thickness * 0.35],
+            [ox * 1.01, oy * 1.01, -thickness * 0.65],
+            [ox * 0.88, oy * 0.88, -thickness * 0.5 - rim_t * 0.20],
+        ])
+    for k in range(n_ang):
+        kn = (k + 1) % n_ang
+        a, c = k * 4, kn * 4
+        for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+            rf_faces.extend([[a + i0, c + i0, c + i1], [a + i0, c + i1, a + i1]])
+    b.add_mesh(trimesh.Trimesh(vertices=rv, faces=rf_faces, process=False), mat_rim, crease_deg=32.0)
+
+    # 2B. Heavy Domed Perimeter Rim Rivets (`step_356_shot_2` & `step_177_shot_1`: 14 forged rivets around rim!)
+    n_rim_rivets = 14
+    for rri in range(n_rim_rivets):
+        ra = (rri + 0.5) * 2.0 * math.pi / n_rim_rivets
+        ox, oy = shield_outline_radius(shape, ra, w, h)
+        for z_side, z_pos in ((+1.0, thickness * 0.45 + rim_t * 0.36), (-1.0, -thickness * 0.58 - rim_t * 0.12)):
+            riv = trimesh.creation.icosphere(subdivisions=1, radius=0.0105)
+            riv.apply_scale([1.0, 1.0, 0.55])
+            riv.apply_translation([ox * 0.945, oy * 0.945, z_pos])
+            b.add_mesh(riv, mat_sec if z_side > 0 else mat_rim, crease_deg=45.0)
+
+    # 2C. Exterior Curved 3D Oak Plank Seams on Wooden Shield (`shd_01` — matches `step_356_shot_2` stowed shield!)
+    if "oak" in rec["reliefMotif"] or "wood" in rec["reliefMotif"] or sid == "shd_01":
+        mat_seam = MatSpec(f"{sid}_PlankSeam", [0.08, 0.05, 0.03, 1.0], 0.05, 0.92, tex_set=None, double_sided=True)
+        for px_frac in (-0.56, -0.28, 0.0, +0.28, +0.56):
+            sx_seam = px_frac * w * 0.42
+            max_y = h * 0.42 * math.sqrt(max(0.04, 1.0 - (px_frac * 0.96) ** 2))
+            ys_sm = np.linspace(-max_y, +max_y, 14)
+            gv_f, gf_f = [], []
+            for yv in ys_sm:
+                rf2 = min(0.85, (sx_seam / (w * 0.5)) ** 2 + (yv / (h * 0.5)) ** 2)
+                zf = curv * 0.42 * (1.0 - rf2) + thickness * 0.5 + 0.0055
+                gv_f.extend([[sx_seam - 0.0045, yv, zf], [sx_seam + 0.0045, yv, zf]])
+            for k in range(len(ys_sm) - 1):
+                a, c = k * 2, (k + 1) * 2
+                gf_f.extend([[a, c + 1, a + 1], [a, c, c + 1]])
+            b.add_mesh(trimesh.Trimesh(vertices=gv_f, faces=gf_f, process=False), mat_seam)
+
+    # 3. Central Shield Boss & Heraldic Reliefs
+    boss_z = curv * 0.42 + thickness * 0.5
+    if sid == "shd_01":
+        # Wooden Shield (`step_356_shot_2`): Wide riveted forged-iron umbo flange ring + stepped central iron boss!
+        flange = trimesh.creation.annulus(r_min=w * 0.13, r_max=w * 0.25, height=0.016, sections=36)
+        flange.apply_translation([0.0, 0.0, boss_z - 0.004])
+        b.add_mesh(flange, mat_rim, crease_deg=32.0)
+        for bri in range(8):
+            ba = bri * math.pi / 4.0
+            riv_b = trimesh.creation.icosphere(subdivisions=1, radius=0.0085)
+            riv_b.apply_scale([1.0, 1.0, 0.55])
+            riv_b.apply_translation([w * 0.195 * math.cos(ba), w * 0.195 * math.sin(ba), boss_z + 0.006])
+            b.add_mesh(riv_b, mat_sec, crease_deg=45.0)
+        cap = trimesh.creation.icosphere(subdivisions=2, radius=w * 0.125)
+        cap.apply_scale([1.0, 1.0, 0.52])
+        cap.apply_translation([0.0, 0.0, boss_z + 0.006])
+        b.add_mesh(cap, mat_rim, crease_deg=45.0)
+        knob = trimesh.creation.cylinder(radius=w * 0.045, height=0.018, sections=20)
+        knob.apply_translation([0.0, 0.0, boss_z + 0.036])
+        b.add_mesh(knob, mat_sec, crease_deg=32.0)
+    elif sid == "shd_18":
+        # The Patriot: Concentric stepped rings + 5-point embossed star boss!
+        mid_ring = trimesh.creation.annulus(r_min=w * 0.24, r_max=w * 0.36, height=0.018, sections=40)
+        mid_ring.apply_translation([0.0, 0.0, boss_z * 0.68])
+        b.add_mesh(mid_ring, mat_sec)
+        for p_i in range(5):
+            pa = p_i * 2.0 * math.pi / 5.0 + math.pi * 0.5
+            ray = trimesh.creation.cone(radius=0.028, height=0.095, sections=4)
+            ray.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+            ray.apply_transform(trimesh.transformations.rotation_matrix(pa - math.pi * 0.5, [0, 0, 1]))
+            ray.apply_translation([0.0, 0.0, boss_z + 0.008])
+            b.add_mesh(ray, mat_sec, crease_deg=25.0)
+    elif "skull" in rec["reliefMotif"]:
+        # Osseous / Dragoor Bone sculpted ivory horned skull + dark eye/nose sockets + curved ribcage!
+        mat_ivory = MatSpec(f"{sid}_IvorySkull", [0.86, 0.83, 0.75, 1.0], 0.08, 0.48, tex_set="mat_bone_chitin", normal_scale=0.22)
+        mat_socket = MatSpec(f"{sid}_EyeSocket", [0.05, 0.05, 0.06, 1.0], 0.1, 0.9, tex_set=None)
+        cranium = trimesh.creation.icosphere(subdivisions=3, radius=w * 0.16)
+        cranium.apply_scale([0.92, 1.08, 0.72])
+        cranium.apply_translation([0.0, 0.08, boss_z + 0.016])
+        b.add_mesh(cranium, mat_ivory, crease_deg=48.0)
+
+        maxilla = trimesh.creation.box(extents=[w * 0.18, 0.075, 0.058])
+        maxilla.apply_translation([0.0, -0.005, boss_z + 0.022])
+        b.add_mesh(maxilla.subdivide(), mat_ivory, crease_deg=45.0)
+
+        # Dark recessed eye sockets + triangular nasal cavity + 5 ivory teeth proud of cranium front!
+        skull_front_z = boss_z + 0.016 + (w * 0.16 * 0.72)
+        for sign in (-1.0, 1.0):
+            eye = trimesh.creation.cylinder(radius=0.022, height=0.022, sections=14)
+            eye.apply_translation([sign * 0.035, 0.068, skull_front_z - 0.004])
+            b.add_mesh(eye, mat_socket)
+        nose = trimesh.creation.cylinder(radius=0.014, height=0.022, sections=3)
+        nose.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 0, 1]))
+        nose.apply_translation([0.0, 0.032, skull_front_z - 0.002])
+        b.add_mesh(nose, mat_socket, crease_deg=20.0)
+        for tx in (-0.032, -0.016, 0.0, 0.016, 0.032):
+            tooth = trimesh.creation.box(extents=[0.011, 0.024, 0.018])
+            tooth.apply_translation([tx, -0.040, boss_z + 0.054])
+            b.add_mesh(tooth, mat_ivory, crease_deg=25.0)
+
+        for sign in (-1.0, 1.0):
+            horn = trimesh.creation.cone(radius=0.030, height=0.20, sections=12)
+            horn.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+            horn.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.68, [0, 0, 1]))
+            horn.apply_translation([sign * 0.075, 0.13, boss_z + 0.02])
+            b.add_mesh(horn, mat_rim, crease_deg=35.0)
+            for idx_r, rib_y in enumerate((-0.19, -0.09, 0.01)):
+                rib = trimesh.creation.torus(major_radius=w * (0.28 + 0.03 * idx_r), minor_radius=0.014, major_sections=20, minor_sections=10)
+                rib.apply_scale([1.0, 0.42, 0.65])
+                rib.apply_translation([0.0, rib_y, boss_z * 0.70])
+                b.add_mesh(rib, mat_ivory)
+    else:
+        # Classic domed/faceted metallic boss + crossed heraldic reinforcement bars (never oversized glowing sphere!)
+        boss = trimesh.creation.icosphere(subdivisions=2, radius=w * 0.135)
+        boss.apply_scale([1.0, 1.0, 0.45])
+        boss.apply_translation([0.0, 0.02, boss_z])
+        b.add_mesh(boss, mat_rim, crease_deg=42.0)
+
+        v_bar = trimesh.creation.box(extents=[0.034, h * 0.74, 0.018])
+        v_bar.apply_translation([0.0, 0.0, boss_z * 0.72])
+        b.add_mesh(v_bar, mat_sec, crease_deg=30.0)
+        h_bar = trimesh.creation.box(extents=[w * 0.74, 0.034, 0.018])
+        h_bar.apply_translation([0.0, 0.04, boss_z * 0.72])
+        b.add_mesh(h_bar, mat_sec, crease_deg=30.0)
+
+    if emi_int > 0.05:
+        gem = make_octahedron(radius=w * 0.055)
+        gem.apply_scale([0.9, 1.20, 0.55])
+        gem.apply_translation([0.0, 0.02, boss_z + 0.024])
+        b.add_mesh(gem, mat_emi, crease_deg=25.0)
+
+    # Perimeter spikes (Grummun, Osseous, Maiden, Gnash, Dragoor Bone, Foundry)
+    if spikes > 0:
+        for si in range(spikes):
+            ang = (si + 0.5) * 2.0 * math.pi / spikes
+            ox, oy = shield_outline_radius(shape, ang, w, h)
+            sp = trimesh.creation.cone(radius=0.022, height=0.068, sections=6)
+            sp.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+            sp.apply_transform(trimesh.transformations.rotation_matrix(ang - math.pi * 0.5, [0, 0, 1]))
+            sp.apply_translation([ox * 0.99, oy * 0.99, 0.0])
+            b.add_mesh(sp, mat_rim, crease_deg=25.0)
+
+    # 4. Detailed Concave `-Z` Interior: 3D Oak Planks + Riveted Iron Cross-Battens + Dual Buckled Leather Forearm Straps!
+    add_shield_interior_rig(
+        b, sid, shape, w, h, curv,
+        mat_iron_trim=mat_rim,
+        mat_leather=mat_strap,
+        is_scifi=("scifi" in shape or sid in ("shd_24", "shd_28", "shd_29")),
+    )
+
+    return b
+
+
+# ===========================================================================
+# PART 2: 3D HELMETS (`hlm_01`..`hlm_31` + `hlm_09_a`..`hlm_09_j` = 41 Models)
+# Origin `(0,0,0)` at `Head` bone pivot (base of skull); visor faces `+Z`!
+# ===========================================================================
+
+def build_helio_helm(item: dict) -> MultiMatGLBBuilder:
+    """
+    Hero Helmet `hlm_23` (*Helio Helm* — Raidriar, The God King):
+    Exact 1:1 match to `step_50.png` and `spec_05_infinity_blade_and_god_king_ortho.png`:
+      - Completely blank, eyeless/faceless V-ridged brushed pale champagne-gold faceplate tapering to a crisp chin point.
+      - Five graduated sharp crown spires rising seamlessly from the brow & temples (tall central spire + flanking spires).
+      - Sleek golden temple cheek-plates wrapping into the segmented dark carbon-mesh rear skull & neck collar.
+    """
+    b = MultiMatGLBBuilder("hlm_23_Helio_Helm")
+    # Smooth brushed champagne-gold (use_albedo_tex=False so no wallpaper bands interrupt the iconic faceless V-mask!)
+    mat_gold = MatSpec("HelioPaleGold", [0.92, 0.84, 0.65, 1.0], 0.94, 0.16, tex_set="mat_forged_steel", use_albedo_tex=False, normal_scale=0.18)
+    mat_gold_trim = MatSpec("HelioGoldTrim", [0.78, 0.68, 0.46, 1.0], 0.90, 0.22, tex_set="mat_forged_steel", use_albedo_tex=False, normal_scale=0.22)
+    mat_carbon = MatSpec("HelioCarbonMesh", [0.14, 0.15, 0.18, 1.0], 0.35, 0.52, tex_set="mat_aged_leather_mail", normal_scale=0.55)
+
+    # 1. Segmented dark carbon-mesh rear cranium & neck column (Y = -0.04 .. +0.23)
+    neck = trimesh.creation.cylinder(radius=0.078, height=0.14, sections=24)
+    neck.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+    neck.apply_scale([0.92, 1.0, 0.98])
+    neck.apply_translation([0.0, 0.03, -0.012])
+    b.add_mesh(neck, mat_carbon, crease_deg=45.0)
+
+    skull = trimesh.creation.icosphere(subdivisions=3, radius=0.102)
+    skull.apply_scale([0.88, 1.12, 1.02])
+    skull.apply_translation([0.0, 0.145, -0.024])
+    b.add_mesh(skull, mat_carbon, crease_deg=50.0)
+
+    # 2. Sculpted Eyeless V-Faceted Golden Mask Shell (convex V-prow proud of carbon skull across entire face & temples!)
+    ys = np.linspace(-0.028, 0.238, 28)
+    n_arc = 19  # odd count so index 9 is the exact razor-sharp central sagittal V-ridge!
+    mv, mf = [], []
+    for i, y in enumerate(ys):
+        t = i / (len(ys) - 1)  # 0 at sharp chin -> 1 at crown brow
+        w_profile = 0.016 + 0.092 * (math.sin(min(1.0, t * 1.28) * math.pi * 0.5) ** 0.65)
+        z_prow = 0.114 + 0.034 * math.sin(t * math.pi * 0.80) - 0.022 * ((1.0 - t) ** 1.6)
+        z_temple = -0.018 * (t ** 0.85)
+        for j in range(n_arc):
+            u = (j / (n_arc - 1)) * 2.0 - 1.0  # -1 left temple -> 0 sharp V-center ridge -> +1 right temple
+            au = abs(u)
+            x = np.sign(u) * math.sin(au * math.pi * 0.5) * w_profile
+            # Convex V-prow: crisp crease at u=0 (`-0.38*au`) + full cheek arch (`cos`) so carbon skull NEVER pokes through!
+            v_arch = (1.0 - 0.34 * au) * math.cos(au * math.pi * 0.48)
+            z_outer = z_temple + (z_prow - z_temple) * v_arch
+            mv.append([x, y, z_outer])
+            mv.append([x * 0.90, y, z_outer - 0.014])
+
+    stride = n_arc * 2
+    for i in range(len(ys) - 1):
+        for j in range(n_arc - 1):
+            a0, a1 = i * stride + j * 2, i * stride + (j + 1) * 2
+            c0, c1 = (i + 1) * stride + j * 2, (i + 1) * stride + (j + 1) * 2
+            mf.extend([[a0, a1, c1], [a0, c1, c0]])
+            mf.extend([[a0 + 1, c0 + 1, c1 + 1], [a0 + 1, c1 + 1, a1 + 1]])
+        for j_edge in (0, n_arc - 1):
+            ae = i * stride + j_edge * 2
+            ce = (i + 1) * stride + j_edge * 2
+            if j_edge == 0:
+                mf.extend([[ae, ce, ce + 1], [ae, ce + 1, ae + 1]])
+            else:
+                mf.extend([[ae, ae + 1, ce + 1], [ae, ce + 1, ce]])
+
+    b.add_mesh(trimesh.Trimesh(vertices=mv, faces=mf, process=False), mat_gold, crease_deg=24.0)
+
+    # 3. Five Graduated Sharp Triangular Crown Spires rising seamlessly from brow & temples (swept slightly back!)
+    spire_configs = [
+        (0.0, 0.220, 0.112, 0.042, 0.182, 0.0, -0.10),        # Tallest central spire (reaches Y = 0.40!)
+        (-0.056, 0.216, 0.076, 0.035, 0.144, 0.14, -0.14),    # Left inner spire
+        (+0.056, 0.216, 0.076, 0.035, 0.144, -0.14, -0.14),   # Right inner spire
+        (-0.094, 0.204, 0.016, 0.028, 0.104, 0.28, -0.22),    # Left temple fin spire
+        (+0.094, 0.204, 0.016, 0.028, 0.104, -0.28, -0.22),   # Right temple fin spire
+    ]
+    for sx, sy, sz, sw, sh, tilt_z, sweep_x in spire_configs:
+        sv = np.array([
+            [0.0, 0.0, +0.016],          # Sharp front ridge matching V-mask!
+            [+sw, 0.0, -0.008],          # Right base
+            [0.0, 0.0, -0.020],          # Inner back base
+            [-sw, 0.0, -0.008],          # Left base
+            [0.0, sh, -0.006],           # Razor crown tip!
+        ], dtype=np.float32)
+        sf = np.array([[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4], [0, 3, 2], [0, 2, 1]], dtype=np.int64)
+        sp_m = trimesh.Trimesh(vertices=sv, faces=sf, process=False)
+        sp_m.apply_transform(trimesh.transformations.rotation_matrix(sweep_x, [1, 0, 0]))
+        sp_m.apply_transform(trimesh.transformations.rotation_matrix(tilt_z, [0, 0, 1]))
+        sp_m.apply_translation([sx, sy, sz])
+        b.add_mesh(sp_m, mat_gold, crease_deg=20.0)
+
+    return b
+
+
+def loft_curved_cylinder_shell(
+    r_inner: float,
+    r_outer: float,
+    y_lo: float,
+    y_hi: float,
+    ang_lo: float,
+    ang_hi: float,
+    n_y: int = 8,
+    n_a: int = 12,
+    prow_sharpness: float = 0.14,
+) -> trimesh.Trimesh:
+    """Lofts a smoothly curved armored plate around Y (+Z = angle 0) with strictly OUTWARD face normals!"""
+    ys = np.linspace(y_lo, y_hi, n_y)
+    angs = np.linspace(ang_lo, ang_hi, n_a)
+    vv, vf = [], []
+    for y in ys:
+        ty = (y - y_lo) / max(1e-5, y_hi - y_lo)
+        chin_taper = 0.88 + 0.12 * ty
+        for a in angs:
+            prow = 1.0 + prow_sharpness * max(0.0, math.cos(a)) ** 2
+            ro = r_outer * chin_taper * prow
+            ri = r_inner * chin_taper * prow
+            vv.extend([[ro * math.sin(a), y, ro * math.cos(a)], [ri * math.sin(a), y, ri * math.cos(a)]])
+    stride = n_a * 2
+    for i in range(n_y - 1):
+        for j in range(n_a - 1):
+            p00 = i * stride + j * 2
+            p01 = i * stride + (j + 1) * 2
+            p10 = (i + 1) * stride + j * 2
+            p11 = (i + 1) * stride + (j + 1) * 2
+            # Outer shell (+radial normal): (p01 - p00) x (p10 - p00) points outward!
+            vf.extend([[p00, p01, p11], [p00, p11, p10]])
+            # Inner shell (-radial normal):
+            vf.extend([[p00 + 1, p10 + 1, p11 + 1], [p00 + 1, p11 + 1, p01 + 1]])
+        for j_e, flip in ((0, True), (n_a - 1, False)):
+            pe0 = i * stride + j_e * 2
+            pe1 = (i + 1) * stride + j_e * 2
+            if not flip:
+                vf.extend([[pe0, pe1, pe1 + 1], [pe0, pe1 + 1, pe0 + 1]])
+            else:
+                vf.extend([[pe0, pe0 + 1, pe1 + 1], [pe0, pe1 + 1, pe1]])
+    # Top & bottom rim caps so shell is 100% closed watertight!
+    for j in range(n_a - 1):
+        b0, b1 = j * 2, (j + 1) * 2
+        t0, t1 = (n_y - 1) * stride + j * 2, (n_y - 1) * stride + (j + 1) * 2
+        vf.extend([[b0, b0 + 1, b1 + 1], [b0, b1 + 1, b1]])
+        vf.extend([[t0, t1, t1 + 1], [t0, t1 + 1, t0 + 1]])
+    return trimesh.Trimesh(vertices=vv, faces=vf, process=False)
+
+
+def select_visor_brep_key(visor_style: str) -> str:
+    vs = visor_style.lower()
+    if "beak" in vs or "fang" in vs:
+        return "visor_hawk_beak"
+    if "cross" in vs:
+        return "visor_cross"
+    if "grate" in vs or "grille" in vs or "mesh" in vs:
+        return "visor_grate"
+    if "skull" in vs or "orbit" in vs:
+        return "visor_skull"
+    if "spectacle" in vs or "open" in vs:
+        return "visor_spectacle"
+    if "sealed" in vs or "optic" in vs or "seam" in vs or "bunker" in vs:
+        return "visor_scifi_hud"
+    if "y_slot" in vs or "v_visor" in vs or "angled" in vs or "ember" in vs:
+        return "visor_y_slot"
+    return "visor_t_slit"
+
+
+def build_base_knight_helm_shell(
+    b: MultiMatGLBBuilder,
+    mat_shell: MatSpec,
+    mat_trim: MatSpec,
+    mat_dark_visor: MatSpec,
+    visor_style: str = "hinged_t_slit",
+) -> None:
+    """
+    1:1 UE3 Medieval-SciFi Visored Close-Helm (`step_315_shot_2_char_1345s.png` & `step_177_shot_1`):
+      - ZERO round bowling-ball sphere & ZERO protruding pyramid nose!
+      - Anatomical tapered cranial vault with raised sagittal keel ridge (`x=0`), scalloped parietal temple plates,
+        flared articulated 3-lame lobster-tail nape guard (`z -> -0.132`), forged V-chevron brow plate,
+        domed steel rivets, and OpenCASCADE B-Rep boolean-cut hinged visor faceplate!
+    """
+    # 1. Recessed pitch-dark inner shadow head positioned cleanly behind B-Rep visor slits (narrower X so cheeks never clip)!
+    inner = trimesh.creation.icosphere(subdivisions=2, radius=0.094)
+    inner.apply_scale([0.74, 1.14, 0.96])
+    inner.apply_translation([0.0, 0.114, 0.020])
+    b.add_mesh(inner, mat_dark_visor, crease_deg=55.0)
+
+    # 2. Anatomical Sagittal-Keeled Cranial Vault + Flared Lobster-Tail Nape Shell (OUTWARD CCW normals!)
+    n_y = 26
+    n_th = 40
+    ys = np.linspace(0.005, 0.256, n_y)
+    ths = np.linspace(0.0, 2 * math.pi, n_th, endpoint=False)  # th=0 is +Z front, pi is -Z nape!
+    cv, cf = [], []
+    for i, y in enumerate(ys):
+        ty = i / (n_y - 1)  # 0 at neck base -> 1 at sagittal crown apex
+        if ty >= 0.999:
+            for _ in ths:
+                cv.append([0.0, 0.256, -0.006])
+            continue
+        dome_env = math.sin(min(1.0, ty * 0.93 + 0.07) * math.pi * 0.95) ** 0.58
+        rx_base = 0.096 * dome_env
+        rz_base = 0.115 * dome_env
+        for th in ths:
+            sa = math.sin(th)
+            ca = math.cos(th)
+            # Tuck only lower face opening (`ty < 0.48`) behind visor, keeping upper forehead 100% solid above brow!
+            front_tuck = 0.84 if (ca > 0.35 and ty < 0.48) else 1.0
+            # Raised sagittal dorsal keel ridge along top/back centerline (`|sa|` near 0, `ty > 0.42`)!
+            keel = 0.015 * max(0.0, ty - 0.40) * math.sin((1.0 - ty) * math.pi * 0.85) * (max(0.0, 1.0 - abs(sa) * 3.0) ** 1.5)
+            # Flared lobster-tail rear nape guard (`ca < -0.10` and `ty < 0.44`) matching `step_315_shot_2` side profile!
+            nape_flare = 0.026 * max(0.0, -ca - 0.10) * (max(0.0, 1.0 - ty / 0.44) ** 1.25)
+            lame_rib = 0.003 * abs(math.sin(ty * 18.0)) if (ca < -0.2 and ty < 0.38) else 0.0
+            x = rx_base * sa * front_tuck
+            z = (rz_base * ca * front_tuck) - nape_flare - lame_rib - 0.006
+            cv.append([x, y + keel, z])
+    for i in range(n_y - 1):
+        for j in range(n_th):
+            jn = (j + 1) % n_th
+            a0, a1 = i * n_th + j, i * n_th + jn
+            c0, c1 = (i + 1) * n_th + j, (i + 1) * n_th + jn
+            # Strictly OUTWARD normal: (a1 - a0) x (c0 - a0) points radially outward!
+            cf.extend([[a0, a1, c1], [a0, c1, c0]])
+    b.add_mesh(trimesh.Trimesh(vertices=cv, faces=cf, process=False), mat_shell, crease_deg=36.0)
+
+    # 3. Contoured Scalloped Cheek / Parietal Plates hugging the cranium (`step_315_shot_2` scrolled relief!)
+    for sign in (-1.0, 1.0):
+        n_py, n_pa = 8, 12
+        pys = np.linspace(0.032, 0.174, n_py)
+        pangs = np.linspace(0.50, 2.28, n_pa) if sign > 0 else np.linspace(-2.28, -0.50, n_pa)
+        pv_t, pf_t = [], []
+        for y in pys:
+            ty = (y - 0.005) / (0.256 - 0.005)
+            dome_env = math.sin(min(1.0, ty * 0.93 + 0.07) * math.pi * 0.95) ** 0.58
+            rx_o = 0.099 * dome_env
+            rz_o = 0.118 * dome_env
+            for a in pangs:
+                pv_t.extend([
+                    [rx_o * math.sin(a), y, rz_o * math.cos(a) - 0.006],
+                    [(rx_o - 0.006) * math.sin(a), y, (rz_o - 0.006) * math.cos(a) - 0.006],
+                ])
+        st_t = n_pa * 2
+        for i in range(n_py - 1):
+            for j in range(n_pa - 1):
+                p00, p01 = i * st_t + j * 2, i * st_t + (j + 1) * 2
+                p10, p11 = (i + 1) * st_t + j * 2, (i + 1) * st_t + (j + 1) * 2
+                pf_t.extend([[p00, p01, p11], [p00, p11, p10]])
+                pf_t.extend([[p00 + 1, p10 + 1, p11 + 1], [p00 + 1, p11 + 1, p01 + 1]])
+            for j_e, flip in ((0, True), (n_pa - 1, False)):
+                pe0, pe1 = i * st_t + j_e * 2, (i + 1) * st_t + j_e * 2
+                if not flip:
+                    pf_t.extend([[pe0, pe1, pe1 + 1], [pe0, pe1 + 1, pe0 + 1]])
+                else:
+                    pf_t.extend([[pe0, pe0 + 1, pe1 + 1], [pe0, pe1 + 1, pe1]])
+        for j in range(n_pa - 1):
+            t0, t1 = (n_py - 1) * st_t + j * 2, (n_py - 1) * st_t + (j + 1) * 2
+            b0, b1 = j * 2, (j + 1) * 2
+            pf_t.extend([[t0, t1, t1 + 1], [t0, t1 + 1, t0 + 1], [b0, b0 + 1, b1 + 1], [b0, b1 + 1, b1]])
+        b.add_mesh(trimesh.Trimesh(vertices=pv_t, faces=pf_t, process=False), mat_shell, crease_deg=30.0)
+
+        # Visor hinge pivot rosette & domed parietal rivets (`step_315_shot_2`!)
+        hinge = trimesh.creation.cylinder(radius=0.012, height=0.008, sections=14)
+        hinge.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
+        hinge.apply_translation([sign * 0.094, 0.114, 0.022])
+        b.add_mesh(hinge, mat_trim, crease_deg=32.0)
+
+        for rx_a, ry_h in [(0.75, 0.156), (1.18, 0.164), (1.65, 0.156), (2.05, 0.130)]:
+            ang_r = sign * rx_a
+            ty_r = (ry_h - 0.005) / 0.251
+            de_r = math.sin(min(1.0, ty_r * 0.93 + 0.07) * math.pi * 0.95) ** 0.58
+            riv = trimesh.creation.icosphere(subdivisions=1, radius=0.0046)
+            riv.apply_translation([0.100 * de_r * math.sin(ang_r), ry_h, 0.119 * de_r * math.cos(ang_r) - 0.006])
+            b.add_mesh(riv, mat_trim, crease_deg=45.0)
+
+    # 4. Forged Overhanging V-Chevron Brow Plate (OUTWARD normals, hugging forehead cleanly!)
+    b_angs = np.linspace(-1.18, +1.18, 21)
+    bv, bf = [], []
+    for ba in b_angs:
+        aba = abs(ba)
+        y_dip = 0.146 + 0.014 * (aba ** 1.25)
+        ro = 0.098 + 0.028 * (max(0.0, math.cos(ba)) ** 1.5)
+        ri = ro - 0.012
+        bv.extend([
+            [ro * math.sin(ba), y_dip - 0.006, ro * math.cos(ba)],
+            [ro * math.sin(ba), y_dip + 0.010, (ro - 0.003) * math.cos(ba)],
+            [ri * math.sin(ba), y_dip + 0.010, ri * math.cos(ba)],
+            [ri * math.sin(ba), y_dip - 0.006, ri * math.cos(ba)],
+        ])
+    for k in range(len(b_angs) - 1):
+        a, c = k * 4, (k + 1) * 4
+        # Outward normals (+Z/+Y/-Y/-Z): (c+i0 - a+i0) is +X, (a+i1 - a+i0) is +Y -> +X x +Y = +Z!
+        for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+            bf.extend([[a + i0, c + i0, c + i1], [a + i0, c + i1, a + i1]])
+    b.add_mesh(trimesh.Trimesh(vertices=bv, faces=bf, process=False), mat_trim, crease_deg=28.0)
+
+    # 6. OpenCASCADE B-Rep Boolean-Cut Visored Knight Faceplate (`step_315_shot_2`!)
+    fc_parts = get_freecad_shr_parts()
+    vkey = select_visor_brep_key(visor_style)
+    if vkey in fc_parts:
+        b.add_mesh(fc_parts[vkey], mat_shell, crease_deg=28.0)
+    else:
+        b.add_mesh(loft_curved_cylinder_shell(0.092, 0.110, 0.018, 0.126, -1.05, -0.14, n_y=8, n_a=12), mat_shell, crease_deg=35.0)
+        b.add_mesh(loft_curved_cylinder_shell(0.092, 0.110, 0.018, 0.126, +0.14, +1.05, n_y=8, n_a=12), mat_shell, crease_deg=35.0)
+
+    # 4 Domed Faceplate Rivets flanking the brow & nose bridge (exact `Steel Helm` detail in `step_315_shot_2`!)
+    if vkey not in ("visor_scifi_hud", "visor_skull"):
+        for sign in (-1.0, 1.0):
+            for rx_v, ry_v, rz_v in [(0.020, 0.140, 0.122), (0.048, 0.114, 0.106)]:
+                friv = trimesh.creation.icosphere(subdivisions=1, radius=0.0042)
+                friv.apply_translation([sign * rx_v, ry_v, rz_v])
+                b.add_mesh(friv, mat_trim, crease_deg=45.0)
+
+    # Raised trim cross / nasal bar accents on Crusader & Norse visors
+    if vkey == "visor_cross":
+        for ext, pos in [([0.026, 0.102, 0.008], [0.0, 0.094, 0.126]), ([0.104, 0.024, 0.008], [0.0, 0.128, 0.122])]:
+            plate_c = trimesh.creation.box(extents=ext)
+            plate_c.apply_translation(pos)
+            b.add_mesh(plate_c, mat_trim if ext[0] > 0.05 else mat_trim, crease_deg=28.0)
+    elif vkey == "visor_spectacle":
+        nasal = trimesh.creation.box(extents=[0.016, 0.072, 0.012])
+        nasal.apply_translation([0.0, 0.108, 0.128])
+        b.add_mesh(nasal, mat_trim, crease_deg=28.0)
+
+
+def build_holiday_skin_helm(skin: dict) -> MultiMatGLBBuilder:
+    """Builds each of the 10 distinct seasonal calendar 3D models (`hlm_09_a` .. `hlm_09_j`)."""
+    sid = skin["id"]
+    crest = skin["helmCrest"]
+    b = MultiMatGLBBuilder(f"{sid}_{skin['name']}")
+
+    mat_primary = MatSpec(f"{sid}_Primary", hex_to_rgba(skin["primaryHex"]), 0.55, 0.32, tex_set="mat_forged_steel")
+    mat_sec = MatSpec(f"{sid}_Secondary", hex_to_rgba(skin["secondaryHex"]), 0.30, 0.55, tex_set="mat_bone_chitin")
+    mat_steel = MatSpec(f"{sid}_KnightSteel", [0.76, 0.80, 0.85, 1.0], 0.90, 0.24, tex_set="mat_forged_steel", use_albedo_tex=True)
+    mat_dark = MatSpec(f"{sid}_DarkVisor", [0.06, 0.07, 0.09, 1.0], 0.2, 0.8, tex_set=None)
+    emi_hex = skin.get("emissiveHex", "#000000")
+    mat_emi = MatSpec(f"{sid}_Glow", hex_to_rgba(emi_hex), 0.15, 0.15, emissive=hex_to_rgb(emi_hex, 0.85) if emi_hex != "#000000" else [0, 0, 0], tex_set=None)
+
+    if crest == "pumpkin_stem":
+        # Hallow (`hlm_09_h`): Ribbed Jack-o'-lantern pumpkin war-helm with twisted green stem & jagged grin!
+        mat_pump = MatSpec(f"{sid}_Pumpkin", hex_to_rgba(skin["primaryHex"]), 0.08, 0.42, tex_set="mat_bone_chitin", normal_scale=0.22)
+        mat_stem = MatSpec(f"{sid}_Stem", hex_to_rgba(skin["secondaryHex"]), 0.08, 0.65, tex_set="env_heavy_wood", normal_scale=0.35)
+        mat_glow = MatSpec(f"{sid}_CandleGlow", hex_to_rgba(emi_hex), 0.10, 0.20, emissive=hex_to_rgb(emi_hex, 0.55), tex_set=None)
+        for rib_i in range(10):
+            ang = rib_i * 2.0 * math.pi / 10.0
+            lobe = trimesh.creation.icosphere(subdivisions=2, radius=0.078)
+            lobe.apply_scale([0.68, 1.38, 0.85])
+            lobe.apply_transform(trimesh.transformations.rotation_matrix(ang, [0, 1, 0]))
+            lobe.apply_translation([0.056 * math.cos(ang), 0.125, 0.056 * math.sin(ang)])
+            b.add_mesh(lobe, mat_pump, crease_deg=52.0)
+        # Curved organic pumpkin stem
+        for st_i in range(7):
+            ts = st_i / 6.0
+            st_seg = trimesh.creation.cylinder(radius=0.026 * (1.0 - 0.58 * ts), height=0.018, sections=7)
+            st_seg.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2 + 0.35 * ts, [1, 0, 0]))
+            st_seg.apply_translation([0.018 * (ts ** 1.5), 0.238 + 0.068 * ts, -0.024 * (ts ** 1.4)])
+            b.add_mesh(st_seg, mat_stem, crease_deg=35.0)
+        for sx in (-0.042, 0.042):
+            eye = trimesh.creation.cylinder(radius=0.022, height=0.014, sections=3)
+            eye.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [0, 0, 1]))
+            eye.apply_translation([sx, 0.148, 0.118])
+            b.add_mesh(eye, mat_glow, crease_deg=20.0)
+        nose = trimesh.creation.cylinder(radius=0.014, height=0.014, sections=3)
+        nose.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [0, 0, 1]))
+        nose.apply_translation([0.0, 0.116, 0.124])
+        b.add_mesh(nose, mat_glow, crease_deg=20.0)
+        # Jagged 7-segment Jack-o'-lantern zig-zag smile!
+        for gi in range(7):
+            uga = (gi / 6.0) * 2.0 - 1.0
+            zag_y = 0.076 + 0.014 * (uga ** 2) + (0.008 if gi % 2 == 0 else -0.006)
+            seg_g = trimesh.creation.box(extents=[0.019, 0.018, 0.014])
+            seg_g.apply_transform(trimesh.transformations.rotation_matrix(0.35 if gi % 2 == 0 else -0.35, [0, 0, 1]))
+            seg_g.apply_translation([0.056 * uga, zag_y, 0.120 - 0.016 * (uga ** 2)])
+            b.add_mesh(seg_g, mat_glow, crease_deg=20.0)
+        return b
+
+    # Base knight helm + bespoke holiday topper
+    build_base_knight_helm_shell(b, mat_steel, mat_primary, mat_dark)
+
+    if crest == "santa_pom_hat":
+        # Clauz (`hlm_09_j`): Fluffy white fur brim + drooping crimson Santa cone + white pom-pom!
+        brim = trimesh.creation.torus(major_radius=0.116, minor_radius=0.026, major_sections=24, minor_sections=14)
+        brim.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        brim.apply_translation([0.0, 0.195, 0.0])
+        b.add_mesh(brim, mat_sec, crease_deg=55.0)
+        for k in range(8):
+            t = k / 7.0
+            seg = trimesh.creation.icosphere(subdivisions=2, radius=0.095 * (1.0 - 0.78 * t))
+            seg.apply_translation([0.065 * (t ** 1.6), 0.22 + 0.14 * math.sin(t * 1.9), -0.05 * t])
+            b.add_mesh(seg, mat_primary, crease_deg=55.0)
+        pom = trimesh.creation.icosphere(subdivisions=2, radius=0.036)
+        pom.apply_translation([0.075, 0.33, -0.055])
+        b.add_mesh(pom, mat_sec, crease_deg=55.0)
+    elif crest == "bunny_ears":
+        for sx in (-0.052, 0.052):
+            ear = trimesh.creation.capsule(height=0.18, radius=0.026, count=[12, 12])
+            ear.apply_scale([0.85, 1.0, 0.42])
+            ear.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+            ear.apply_transform(trimesh.transformations.rotation_matrix(-sx * 2.2, [0, 0, 1]))
+            ear.apply_translation([sx * 1.2, 0.31, 0.0])
+            b.add_mesh(ear, mat_sec, crease_deg=50.0)
+    elif crest == "shamrock_tophat":
+        brim = trimesh.creation.cylinder(radius=0.145, height=0.014, sections=28)
+        brim.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        brim.apply_translation([0.0, 0.215, 0.0])
+        b.add_mesh(brim, mat_primary)
+        hat = trimesh.creation.cylinder(radius=0.098, height=0.15, sections=24)
+        hat.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        hat.apply_translation([0.0, 0.29, 0.0])
+        b.add_mesh(hat, mat_primary)
+        buckle = trimesh.creation.box(extents=[0.048, 0.038, 0.016])
+        buckle.apply_translation([0.0, 0.24, 0.098])
+        b.add_mesh(buckle, mat_sec)
+    elif crest == "gridiron_stripes":
+        for gy in (0.06, 0.09, 0.12):
+            bar = trimesh.creation.torus(major_radius=0.115, minor_radius=0.007, major_sections=20, minor_sections=8)
+            bar.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+            bar.apply_translation([0.0, gy, 0.02])
+            b.add_mesh(bar, mat_sec)
+    else:
+        # Icicle / Solar / Turkey / Cherub / Vine radial crown spikes/plumes
+        n_sp = 9
+        for si in range(n_sp):
+            ang = -1.1 + 2.2 * (si / (n_sp - 1))
+            sp = trimesh.creation.cone(radius=0.024, height=0.12, sections=6)
+            sp.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+            sp.apply_transform(trimesh.transformations.rotation_matrix(-ang * 0.65, [0, 0, 1]))
+            sp.apply_translation([0.09 * math.sin(ang), 0.235, -0.02 * abs(ang)])
+            b.add_mesh(sp, mat_primary if si % 2 == 0 else mat_sec, crease_deg=28.0)
+
+    return b
+
+
+def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
+    hid = item["id"]
+    if hid == "hlm_23":
+        return build_helio_helm(item)
+    if hid == "hlm_09":
+        # Default Holiday Helm .glb uses iconic Clauz festive model (`hlm_09_j`)
+        return build_holiday_skin_helm(item["holidayVariants"][9])
+
+    rec = item["visualRecipe"]
+    pal = rec["metalPalette"]
+    arch = rec["helmArchetype"]
+    crest = rec["helmCrest"]
+    horns = rec["hornStyle"]
+    spires = int(rec["spireCount"])
+    wings = float(rec["wingScale"])
+
+    b = MultiMatGLBBuilder(f"{hid}_{item['name'].replace(' ', '_')}")
+
+    tex_shell = "mat_forged_steel"
+    if "obsidian" in arch or "stealth" in arch or "Dark" in item["name"]:
+        tex_shell = "mat_dark_obsidian"
+    elif "scifi" in arch:
+        tex_shell = "mat_scifi_rebirth_ceramic"
+    elif "gold" in item["name"].lower() or "midas" in item["name"].lower() or "royal" in item["name"].lower():
+        tex_shell = "mat_royal_gold_filigree"
+
+    mat_shell = MatSpec(f"{hid}_Shell", hex_to_rgba(pal["primaryHex"]), float(pal["metallic"]), float(pal["roughness"]), tex_set=tex_shell)
+    mat_sec = MatSpec(f"{hid}_Secondary", hex_to_rgba(pal["secondaryHex"]), max(0.25, float(pal["metallic"]) * 0.9), min(0.8, float(pal["roughness"]) + 0.08), tex_set="mat_damascene_steel")
+    mat_trim = MatSpec(f"{hid}_Trim", hex_to_rgba(pal["trimHex"]), 0.90, 0.22, tex_set="mat_royal_gold_filigree")
+    mat_dark = MatSpec(f"{hid}_DarkVisor", [0.05, 0.06, 0.08, 1.0], 0.15, 0.82, tex_set=None)
+
+    emi_int = float(rec.get("emissiveIntensity", 0.0))
+    mat_emi = MatSpec(
+        f"{hid}_VisorGlow",
+        hex_to_rgba(rec.get("emissiveHex", "#00E5FF")),
+        0.2, 0.12,
+        emissive=hex_to_rgb(rec.get("emissiveHex", "#000000"), scale=min(1.4, emi_int * 0.65)) if emi_int > 0.05 else [0, 0, 0],
+        tex_set=None,
+    )
+
+    build_base_knight_helm_shell(b, mat_shell, mat_trim, mat_dark, visor_style=rec["visorStyle"])
+
+    if rec.get("faceless"):
+        # Faceted angular Deathless exo-visor plate (replaces bulbous icosphere!)
+        exo_v = np.array([
+            [0.0, 0.025, 0.128], [-0.058, 0.065, 0.106], [+0.058, 0.065, 0.106],
+            [0.0, 0.122, 0.138], [-0.078, 0.138, 0.082], [+0.078, 0.138, 0.082],
+            [0.0, 0.172, 0.122],
+        ], dtype=np.float32)
+        exo_f = np.array([
+            [0, 3, 1], [0, 2, 3], [1, 3, 4], [3, 2, 5], [4, 3, 6], [3, 5, 6],
+        ], dtype=np.int64)
+        b.add_mesh(trimesh.Trimesh(vertices=exo_v, faces=exo_f, process=False), mat_sec, crease_deg=24.0)
+
+    if emi_int > 0.05:
+        # Recessed glowing optic strip sitting cleanly behind the B-Rep visor slits!
+        for sgn in (-1.0, 1.0):
+            optic = trimesh.creation.box(extents=[0.040, 0.012, 0.012])
+            optic.apply_transform(trimesh.transformations.rotation_matrix(-sgn * 0.18, [0, 0, 1]))
+            optic.apply_translation([sgn * 0.030, 0.128, 0.106])
+            b.add_mesh(optic, mat_emi)
+
+    # Samurai Kabuto tiered lacquered steel shikoro neck-skirt + sweeping golden kuwagata (`hlm_22` Oroku)
+    if arch == "samurai_kabuto":
+        for lame_i in range(3):
+            ly = 0.085 - 0.028 * lame_i
+            lr = 0.120 + 0.018 * lame_i
+            lame = loft_curved_cylinder_shell(lr - 0.008, lr, ly - 0.022, ly, 0.65, 2 * math.pi - 0.65, n_y=4, n_a=20, prow_sharpness=0.0)
+            b.add_mesh(lame, mat_shell, crease_deg=35.0)
+        # Flared Mabizashi visor brim
+        brim_k = loft_curved_cylinder_shell(0.105, 0.132, 0.142, 0.160, -0.85, +0.85, n_y=4, n_a=14, prow_sharpness=0.10)
+        b.add_mesh(brim_k, mat_trim, crease_deg=30.0)
+        # Sweeping tapered golden Kuwagata horns + central Maedate medallion!
+        medallion = trimesh.creation.cylinder(radius=0.024, height=0.010, sections=20)
+        medallion.apply_translation([0.0, 0.182, 0.116])
+        b.add_mesh(medallion, mat_trim)
+        for sign in (-1.0, 1.0):
+            kv, kf = [], []
+            for ki in range(10):
+                tk = ki / 9.0
+                kx = sign * (0.022 + 0.088 * (tk ** 1.15))
+                ky = 0.180 + 0.145 * tk
+                kz = 0.114 - 0.020 * (tk ** 1.5)
+                kw = 0.020 * (1.0 - 0.85 * tk)
+                kv.extend([[kx - kw, ky, kz + 0.004], [kx + kw, ky, kz + 0.004], [kx + kw, ky, kz - 0.004], [kx - kw, ky, kz - 0.004]])
+            for ki in range(9):
+                a, c = ki * 4, (ki + 1) * 4
+                for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+                    kf.extend([[a + i0, c + i0, c + i1], [a + i0, c + i1, a + i1]])
+            b.add_mesh(trimesh.Trimesh(vertices=kv, faces=kf, process=False), mat_trim, crease_deg=25.0)
+
+    # Smooth Continuous Curved Bull / Demon Horns (24-slice lofted 3D swept tube — zero stair-stepping!)
+    if horns in ("wide_bull_horns", "tall_demon_spires"):
+        is_demon = horns == "tall_demon_spires"
+        for sign in (-1.0, 1.0):
+            n_hs = 22
+            n_hc = 14
+            th_h = np.linspace(0, 2 * math.pi, n_hc, endpoint=False)
+            hv, hf = [], []
+            for i in range(n_hs):
+                t = i / (n_hs - 1)
+                if is_demon:
+                    # Sweeps outward from temple then curves sharply skyward & slightly inward/back!
+                    center = np.array([
+                        sign * (0.092 + 0.058 * math.sin(t * math.pi * 0.82)),
+                        0.168 + 0.235 * (t ** 0.92),
+                        0.015 - 0.045 * (t ** 1.4),
+                    ], dtype=np.float64)
+                    tang = np.array([sign * 0.045 * math.cos(t * math.pi * 0.82), 0.235, -0.06], dtype=np.float64)
+                else:
+                    # Wide Viking/Minotaur bull horns sweeping boldly outward then curving forward & up!
+                    center = np.array([
+                        sign * (0.094 + 0.145 * math.sin(t * math.pi * 0.68)),
+                        0.160 - 0.015 * math.sin(t * math.pi) + 0.135 * (t ** 1.65),
+                        0.005 + 0.065 * (t ** 1.5),
+                    ], dtype=np.float64)
+                    tang = np.array([sign * 0.12 * math.cos(t * math.pi * 0.68), 0.22 * t, 0.09 * t], dtype=np.float64)
+                tang /= np.linalg.norm(tang) + 1e-9
+                up_ref = np.array([0.0, 0.0, 1.0]) if abs(tang[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
+                n1 = np.cross(tang, up_ref)
+                n1 /= np.linalg.norm(n1) + 1e-9
+                n2 = np.cross(tang, n1)
+                rib = 1.0 + 0.05 * math.sin(t * 9.0 * 2.0 * math.pi) * (1.0 - t)
+                r = 0.032 * ((1.0 - t) ** 0.85) * rib
+                for a in th_h:
+                    pt = center + r * (math.cos(a) * n1 + math.sin(a) * n2)
+                    hv.append(pt.tolist())
+            for i in range(n_hs - 1):
+                for j in range(n_hc):
+                    jn = (j + 1) % n_hc
+                    a0, a1 = i * n_hc + j, i * n_hc + jn
+                    c0, c1 = (i + 1) * n_hc + j, (i + 1) * n_hc + jn
+                    hf.extend([[a0, c0, c1], [a0, c1, a1]])
+            b.add_mesh(trimesh.Trimesh(vertices=hv, faces=hf, process=False), mat_trim if not is_demon else mat_shell, crease_deg=45.0)
+
+    # Temple Wings (`Phoenix Helm`, `Odin's Wisdom`, `Conqueror`)
+    if wings > 0.1:
+        for sign in (-1.0, 1.0):
+            for feather in range(4):
+                fw = trimesh.creation.box(extents=[0.014, (0.14 - 0.02 * feather) * wings, 0.042])
+                fw.apply_transform(trimesh.transformations.rotation_matrix(-0.38 - 0.12 * feather, [1, 0, 0]))
+                fw.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.22, [0, 0, 1]))
+                fw.apply_translation([sign * 0.112, 0.165 + 0.025 * feather, -0.01 - 0.028 * feather])
+                b.add_mesh(fw, mat_trim, crease_deg=26.0)
+
+    # Roman Mohawk / Centurion Crests (`Gladius`, `Legion`, `Trajan`)
+    if crest in ("bladed_mohawk_sweep", "high_dorsal_box"):
+        comb = trimesh.creation.annulus(r_min=0.105, r_max=0.168, height=0.024, sections=24)
+        comb.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
+        comb.apply_translation([0.0, 0.165, 0.0])
+        b.add_mesh(comb, mat_trim, crease_deg=28.0)
+    elif crest == "transverse_centurion":
+        comb = trimesh.creation.annulus(r_min=0.105, r_max=0.168, height=0.026, sections=24)
+        comb.apply_translation([0.0, 0.165, 0.01])
+        b.add_mesh(comb, mat_trim, crease_deg=28.0)
+
+    # Crown Spires (`Plated Crown`, `Mana Crown`, `Devil's Crown`, `Royal Helm`)
+    if spires > 0 and horns != "tall_demon_spires":
+        for si in range(spires):
+            ang = (si / spires) * 2.0 * math.pi
+            sp = trimesh.creation.cone(radius=0.022, height=0.085, sections=5)
+            sp.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+            sp.apply_translation([0.095 * math.sin(ang), 0.215, 0.095 * math.cos(ang)])
+            b.add_mesh(sp, mat_trim, crease_deg=25.0)
+
+    return b
+
+
+# ===========================================================================
+# PART 3: 3D MAGIC RINGS (`rng_01` .. `rng_23`)
+# ===========================================================================
+
+def make_brilliant_gem(radius: float = 0.024, height: float = 0.018) -> trimesh.Trimesh:
+    """Builds a 10-sided brilliant-cut gemstone (flat table + 10 crown facets + girdle + pavilion apex) along +Y."""
+    n = 10
+    angs = np.linspace(0, 2 * math.pi, n, endpoint=False)
+    vv = [[0.0, height * 0.55, 0.0], [0.0, -height * 0.65, 0.0]]  # 0: table center, 1: pavilion culet
+    for a in angs:
+        vv.append([radius * 0.58 * math.cos(a), height * 0.55, radius * 0.58 * math.sin(a)])  # 2..11: table ring
+    for a in angs:
+        vv.append([radius * math.cos(a), 0.0, radius * math.sin(a)])  # 12..21: girdle ring
+    vf = []
+    for k in range(n):
+        kn = (k + 1) % n
+        t0, t1 = 2 + k, 2 + kn
+        g0, g1 = 12 + k, 12 + kn
+        vf.append([0, t1, t0])
+        vf.extend([[t0, t1, g1], [t0, g1, g0]])
+        vf.append([1, g0, g1])
+    return trimesh.Trimesh(vertices=np.array(vv, dtype=np.float32), faces=np.array(vf, dtype=np.int64), process=False)
+
+
+def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
+    rid = item["id"]
+    rec = item["visualRecipe"]
+    pal = rec["metalPalette"]
+    profile = rec["bandProfile"]
+    gem_count = int(rec["gemCount"])
+
+    b = MultiMatGLBBuilder(f"{rid}_{item['name'].replace(' ', '_')}")
+
+    tex_band = "mat_royal_gold_filigree" if float(pal["metallic"]) > 0.7 else "mat_bone_chitin"
+    if "iron" in profile or "lattice" in profile or "gear" in profile:
+        tex_band = "mat_forged_steel"
+    elif "obsidian" in profile or "stealth" in profile:
+        tex_band = "mat_dark_obsidian"
+
+    mat_band = MatSpec(f"{rid}_Band", hex_to_rgba(pal["primaryHex"]), float(pal["metallic"]), float(pal["roughness"]), tex_set=tex_band, normal_scale=0.35)
+    mat_sec = MatSpec(f"{rid}_Bezel", hex_to_rgba(pal["secondaryHex"]), 0.88, 0.24, tex_set="mat_forged_steel", normal_scale=0.30)
+
+    emi_int = float(rec.get("emissiveIntensity", 1.2))
+    gem_hex = pal.get("gemHex", "#00E5FF")
+    mat_gem = MatSpec(
+        f"{rid}_Gemstone",
+        hex_to_rgba(gem_hex),
+        0.16, 0.08,
+        emissive=hex_to_rgb(rec.get("emissiveHex", gem_hex), scale=min(0.75, emi_int * 0.34)),
+        tex_set=None,
+    )
+
+    # Rotate whole ring 55° around Y so in 3/4 & front views we see the wide architectural band + outer rune/gem profile just like IB1 (`ref_10`)!
+    r_major = 0.095
+    if profile == "industrial_gear_teeth":
+        ann = trimesh.creation.annulus(r_min=0.074, r_max=0.106, height=0.052, sections=40)
+        b.add_mesh(ann, mat_band, crease_deg=32.0)
+        for ti in range(12):
+            ang = ti * 2.0 * math.pi / 12.0
+            tooth = trimesh.creation.box(extents=[0.022, 0.024, 0.048])
+            tooth.apply_transform(trimesh.transformations.rotation_matrix(ang, [0, 0, 1]))
+            tooth.apply_translation([-0.112 * math.sin(ang), 0.112 * math.cos(ang), 0.0])
+            b.add_mesh(tooth, mat_sec, crease_deg=28.0)
+    else:
+        # Lofted Signet / Chamfered Architectural Band (shoulders swell gracefully toward top crown at angle=0 / +Y!)
+        n_maj = 48
+        n_min = 20
+        maj_angs = np.linspace(0, 2 * math.pi, n_maj, endpoint=False)
+        min_angs = np.linspace(0, 2 * math.pi, n_min, endpoint=False)
+        bv, bf = [], []
+        is_flat_band = gem_count == 0 or "band" in profile or "lattice" in profile
+        for ma in maj_angs:
+            # Top of ring is ma = pi/2 (+Y)
+            top_w = max(0.0, math.sin(ma)) ** 2.2 if gem_count > 0 else 0.0
+            rad_thick = 0.017 + 0.014 * top_w
+            band_half_w = (0.036 if is_flat_band else 0.028) + 0.018 * top_w
+            rc = r_major + 0.006 * top_w
+            cx, cy = rc * math.cos(ma), rc * math.sin(ma)
+            rx_dir, ry_dir = math.cos(ma), math.sin(ma)
+            for na in min_angs:
+                # Superellipse cross-section for crisp chamfered jewelry band walls!
+                ca_n, sa_n = math.cos(na), math.sin(na)
+                p_exp = 3.2 if is_flat_band else 2.2
+                den = (abs(ca_n) ** p_exp + abs(sa_n) ** p_exp) ** (1.0 / p_exp)
+                dr = rad_thick * (ca_n / den)
+                dz = band_half_w * (sa_n / den)
+                bv.append([cx + dr * rx_dir, cy + dr * ry_dir, dz])
+        for i in range(n_maj):
+            inext = (i + 1) % n_maj
+            for j in range(n_min):
+                jn = (j + 1) % n_min
+                a0, a1 = i * n_min + j, i * n_min + jn
+                c0, c1 = inext * n_min + j, inext * n_min + jn
+                bf.extend([[a0, c0, c1], [a0, c1, a1]])
+        b.add_mesh(trimesh.Trimesh(vertices=bv, faces=bf, process=False), mat_band, crease_deg=42.0)
+
+        # Raised twin chamfered border rims
+        bw_rim = 0.037 if is_flat_band else 0.029
+        for z_off in (-bw_rim, +bw_rim):
+            rim = trimesh.creation.torus(major_radius=r_major + 0.010, minor_radius=0.0045, major_sections=44, minor_sections=12)
+            rim.apply_translation([0.0, 0.0, z_off])
+            b.add_mesh(rim, mat_sec, crease_deg=45.0)
+
+        # Glowing Circular Rune Inlays etched around outer circumference (matches Lightning Round in `ref_10`!)
+        if emi_int > 0.25:
+            for r_ang in (-1.35, -0.65, 0.0, 0.65, 1.35, math.pi):
+                if gem_count > 0 and abs(r_ang) < 0.55:
+                    continue
+                rx = -(r_major + 0.0175) * math.sin(r_ang)
+                ry = (r_major + 0.0175) * math.cos(r_ang)
+                rune_ring = trimesh.creation.annulus(r_min=0.008, r_max=0.013, height=0.004, sections=18)
+                rune_ring.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+                rune_ring.apply_transform(trimesh.transformations.rotation_matrix(-r_ang, [0, 0, 1]))
+                rune_ring.apply_translation([rx, ry, 0.0])
+                b.add_mesh(rune_ring, mat_gem)
+
+    # Spikes on Thorne (`rng_22`)
+    if profile == "razor_spiked_iron":
+        for si in range(10):
+            ang = si * 2.0 * math.pi / 10.0
+            sp = trimesh.creation.cone(radius=0.013, height=0.040, sections=5)
+            sp.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+            sp.apply_transform(trimesh.transformations.rotation_matrix(-ang, [0, 0, 1]))
+            sp.apply_translation([-(r_major + 0.015) * math.sin(ang), (r_major + 0.015) * math.cos(ang), 0.0])
+            b.add_mesh(sp, mat_sec, crease_deg=25.0)
+
+    # Integrated Signet Bezel Cups & Brilliant-Cut Gemstones seated proud on top of the signet shoulder!
+    if gem_count > 0:
+        span_angles = [0.0] if gem_count == 1 else ([-0.28, 0.28] if gem_count == 2 else [-0.38, 0.0, 0.38])
+        for gi, ga in enumerate(span_angles):
+            is_center = gi == len(span_angles) // 2
+            bezel_r = 0.029 if is_center else 0.021
+            r_seat = r_major + 0.036
+            gx = -r_seat * math.sin(ga)
+            gy = r_seat * math.cos(ga)
+
+            # Flared 10-sided signet collet cup cradling the gemstone girdle
+            cup = trimesh.creation.annulus(r_min=bezel_r * 0.68, r_max=bezel_r * 1.12, height=0.016, sections=10)
+            cup.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+            cup.apply_transform(trimesh.transformations.rotation_matrix(-ga, [0, 0, 1]))
+            cup.apply_translation([gx, gy, 0.0])
+            b.add_mesh(cup, mat_sec, crease_deg=28.0)
+
+            gem = make_brilliant_gem(radius=bezel_r * 0.96, height=0.026 if is_center else 0.019)
+            gem.apply_transform(trimesh.transformations.rotation_matrix(-ga, [0, 0, 1]))
+            gem.apply_translation([-(r_seat + 0.010) * math.sin(ga), (r_seat + 0.010) * math.cos(ga), 0.0])
+            b.add_mesh(gem, mat_gem, crease_deg=18.0)
+
+    # Pose ring at 3/4 oblique jewelry showcase angle (-28° Y yaw + +24° X forward tilt -> ~55° oblique band + crown gem!)
+    rot_show = trimesh.transformations.euler_matrix(math.radians(24.0), math.radians(-28.0), 0.0)
+    for _, (_, m_list, _) in b.parts_by_mat.items():
+        for m in m_list:
+            m.apply_transform(rot_show)
+
+    return b
+
+
+def render_shr_icons_and_sheets(
+    shields: list[dict],
+    helmets: list[dict],
+    holiday_variants: list[dict],
+    rings: list[dict],
+    render_icons: bool,
+    preview_tag: str | None,
+) -> None:
+    import render_glb_preview as rprev
+
+    if preview_tag:
+        # Individual 1024x1024 4-view sheets for Steel Helm (`hlm_01`), Wooden Shield (`shd_01` front+interior!), Sunstorm (`shd_12`), and Helio Helm (`hlm_23`)
+        for hid in ("hlm_01", "hlm_06", "shd_01", "shd_12", "hlm_23"):
+            scene = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / f"{hid}.glb")
+            rprev.render_contact_sheet(scene, f"{hid}.glb ({preview_tag})", PREVIEWS_DIR / f"{hid}_{preview_tag}.png", panel_size=512, ssaa=2)
+
+        # Hero 2x2 sheets for Shields, Helmets, and Rings
+        for group_name, ids_list in [
+            ("shields_heroes", ["shd_01", "shd_12", "shd_18", "shd_05"]),
+            ("helms_heroes", ["hlm_01", "hlm_23", "hlm_11", "hlm_22"]),
+            ("rings_heroes", ["rng_02", "rng_13", "rng_20", "rng_22"]),
+        ]:
+            panels = []
+            for item_id in ids_list:
+                scene = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / f"{item_id}.glb")
+                dcs, bmin, bmax = scene.collect_posed_drawcalls(None, 0.0)
+                panels.append(rprev.render_single_view(dcs, bmin, bmax, 512, 512, yaw_deg=26.0, pitch_deg=16.0, zoom=1.08, ssaa=2))
+            grid = np.concatenate([np.concatenate(panels[:2], axis=1), np.concatenate(panels[2:], axis=1)], axis=0)
+            out_p = PREVIEWS_DIR / f"{group_name}_{preview_tag}.png"
+            Image.fromarray(grid).save(out_p, format="PNG")
+            print(f"[build_shields_helms_rings] Preview sheet -> {out_p}")
+
+    if render_icons:
+        t0 = time.perf_counter()
+        ICONS_OUT_DIR.mkdir(parents=True, exist_ok=True)
+        all_icon_targets = (
+            [(s["id"], 24.0, 12.0) for s in shields]
+            + [(h["id"], 28.0, 14.0) for h in helmets]
+            + [(hv["id"], 28.0, 14.0) for hv in holiday_variants]
+            + [(r["id"], 32.0, 24.0) for r in rings]
+        )
+        for item_id, yaw, pitch in all_icon_targets:
+            scene = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / f"{item_id}.glb")
+            dcs, bmin, bmax = scene.collect_posed_drawcalls(None, 0.0)
+            rgba = rprev.render_single_view(
+                dcs, bmin, bmax, 256, 256,
+                yaw_deg=yaw, pitch_deg=pitch, zoom=1.12, ssaa=2, transparent_bg=True,
+            )
+            Image.fromarray(rgba).save(ICONS_OUT_DIR / f"{item_id}.webp", format="WEBP", quality=92)
+        print(f"[build_shields_helms_rings] Rendered all {len(all_icon_targets)} .webp icons in {time.perf_counter() - t0:.2f}s")
+        # Build a 4x6 shop icon montage sheet across Weapons, Shields, Helms, Holiday Skins & Rings for visual sign-off!
+        sample_icons = [
+            "wpn_01", "wpn_10", "wpn_28", "wpn_30", "wpn_43", "wpn_44",
+            "shd_01", "shd_05", "shd_12", "shd_18", "shd_25", "shd_29",
+            "hlm_01", "hlm_11", "hlm_22", "hlm_23", "hlm_09_h", "hlm_09_j",
+            "rng_02", "rng_04", "rng_13", "rng_20", "rng_21", "rng_22",
+        ]
+        rows = []
+        for r_idx in range(4):
+            row_cells = []
+            for c_idx in range(6):
+                ic_name = sample_icons[r_idx * 6 + c_idx]
+                ic_path = ICONS_OUT_DIR / f"{ic_name}.webp"
+                if ic_path.exists():
+                    rgba = np.array(Image.open(ic_path).convert("RGBA"), dtype=np.float32) / 255.0
+                    bg = np.array([0.13, 0.16, 0.21], dtype=np.float32)
+                    comp_rgb = rgba[..., :3] * rgba[..., 3:4] + bg * (1.0 - rgba[..., 3:4])
+                    # Thin subtle cell border
+                    comp_u8 = (np.clip(comp_rgb, 0.0, 1.0) * 255.0).astype(np.uint8)
+                    comp_u8[0, :] = comp_u8[-1, :] = comp_u8[:, 0] = comp_u8[:, -1] = [52, 64, 82]
+                    row_cells.append(comp_u8)
+            if len(row_cells) == 6:
+                rows.append(np.concatenate(row_cells, axis=1))
+        if len(rows) == 4:
+            mont_path = PREVIEWS_DIR / f"shop_icons_montage_{preview_tag or 'v2'}.png"
+            Image.fromarray(np.concatenate(rows, axis=0)).save(mont_path, format="PNG")
+            print(f"[build_shields_helms_rings] Shop icons montage -> {mont_path}")
+
+
+def normalize_shield_forearm_scale(b: MultiMatGLBBuilder, shape: str) -> MultiMatGLBBuilder:
+    """
+    Normalizes all 29 shields (`shd_01..29`) to authentic IB1 forearm dimensions (`#106` V4.1):
+      - Round/buckler shields: `0.50m–0.53m` diameter (`W <= 0.53m, H <= 0.53m`)
+      - Hexagonal shields: `0.55m–0.56m` height (`W <= 0.51m`)
+      - Heater/kite/sunburst/pavise/tower shields: `0.62m–0.675m` max Y height, `<= 0.515m` max X width
+      - Strictly preserves the `Z = 0` forearm strap mount plane!
+    """
+    bmin = np.array([1e9, 1e9, 1e9], dtype=np.float64)
+    bmax = np.array([-1e9, -1e9, -1e9], dtype=np.float64)
+    for _, (_, m_list, _) in b.parts_by_mat.items():
+        for m in m_list:
+            if len(m.vertices) > 0:
+                bmin = np.minimum(bmin, m.vertices.min(axis=0))
+                bmax = np.maximum(bmax, m.vertices.max(axis=0))
+
+    cur_w = max(1e-5, float(bmax[0] - bmin[0]))
+    cur_h = max(1e-5, float(bmax[1] - bmin[1]))
+    cx = 0.5 * float(bmin[0] + bmax[0])
+    cy = 0.5 * float(bmin[1] + bmax[1])
+
+    if shape == "notched_buckler":
+        s = 0.50 / max(cur_w, cur_h)
+        sx = sy = sz = s
+    elif shape in ("round_targe", "round_convex_disc"):
+        target_d = 0.52 if shape == "round_targe" else 0.53
+        s = target_d / max(cur_w, cur_h)
+        sx = sy = sz = s
+    elif shape in ("hexagonal_tactical", "hexagon_matrix"):
+        s = min(0.51 / cur_w, 0.56 / cur_h)
+        sx = sy = sz = s
+    else:
+        t_tall = max(0.0, min(1.0, (cur_h - 0.69) / 0.32))
+        target_h = 0.62 + 0.055 * t_tall
+        sy = target_h / cur_h
+        sx = min(sy, 0.515 / cur_w)
+        sz = 0.5 * (sx + sy)
+
+    for _, (_, m_list, _) in b.parts_by_mat.items():
+        for m in m_list:
+            if len(m.vertices) > 0:
+                v = m.vertices.copy()
+                v[:, 0] = (v[:, 0] - cx) * sx
+                v[:, 1] = (v[:, 1] - cy) * sy
+                v[:, 2] = v[:, 2] * sz  # Preserves Z = 0 forearm strap plane!
+                m.vertices = v
+    return b
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build IB1 Shields (29), Helmets (41), & Rings (23)")
+    parser.add_argument("--icons", action="store_true", help="Render 256x256 RGBA .webp icons")
+    parser.add_argument("--preview-tag", default=None, help="Render hero sheets (e.g. v1, v2) to build/previews/")
+    args = parser.parse_args()
+
+    t0 = time.perf_counter()
+    catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    shields = catalog["shields"]
+    helmets = catalog["helmets"]
+    holiday_variants = catalog["holidayHelmVariants"]
+    rings = catalog["rings"]
+
+    EQUIP_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    total_tris = 0
+
+    for shd in shields:
+        shd_b = normalize_shield_forearm_scale(build_parametric_shield(shd), shd["visualRecipe"]["shieldShape"])
+        total_tris += shd_b.export_glb(EQUIP_OUT_DIR / f"{shd['id']}.glb")
+    for hlm in helmets:
+        total_tris += build_parametric_helmet(hlm).export_glb(EQUIP_OUT_DIR / f"{hlm['id']}.glb")
+    for hv in holiday_variants:
+        total_tris += build_holiday_skin_helm(hv).export_glb(EQUIP_OUT_DIR / f"{hv['id']}.glb")
+    for rng in rings:
+        total_tris += build_parametric_ring(rng).export_glb(EQUIP_OUT_DIR / f"{rng['id']}.glb")
+
+    total_files = len(shields) + len(helmets) + len(holiday_variants) + len(rings)
+    print(f"[build_shields_helms_rings] Built {total_files} .glb files ({total_tris:,} total tris) in {time.perf_counter() - t0:.2f}s")
+    render_shr_icons_and_sheets(shields, helmets, holiday_variants, rings, args.icons, args.preview_tag)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,712 @@
+/**
+ * Infinity Blade (2010, v1.0-v1.4) — Screen 04: V2 1:1 Footage-Matched Combat HUD
+ * Matched to live 2010 UE3 footage (step_177_shot_1, step_234_shot_1, step_246_shot_2, step_361_shot_4):
+ * - Thin sleek Royal-Blue Player HP & Crimson Enemy HP bars w/ orange-gold damage-drain trail
+ * - Top-center silver trapezoidal crossed-swords notch (pauses active duel)
+ * - Sapphire-blue circular glass Super & Magic orbs (guaranteed reliable click + pointerdown dispatch!)
+ * - Bottom metallic-blue Shield HP crest + double-outline `<` / `>` corner chevrons
+ * - Bold cyan Eurostile callouts (`HUGE HIT`, `PARRY BREAK!`, `BLOCK BREAK!`)
+ * - Bottom-row glowing neon-blue Ring Spell Rune Guides (`U HEAL 2`, `O FIRE 2`, `X POISON 2`) during 0.12x Slow-Mo Magic!
+ */
+
+import { ALL_ITEMS, ITEMS_BY_ID } from "../data/items_db.js";
+
+export const SPELL_GLYPH_LABELS = Object.freeze({
+  fire: { symbol: "O", name: "FIRE", svgPath: "M 34 10 A 24 24 0 1 0 38 10.4" },
+  ice: { symbol: "┐", name: "ICE", svgPath: "M 18 14 L 46 14 L 46 58" },
+  shock: { symbol: "⚡", name: "SHOCK", svgPath: "M 44 10 L 18 32 L 46 36 L 20 58" },
+  poison: { symbol: "X", name: "POISON", svgPath: "M 16 14 L 52 54 M 52 14 L 16 54" },
+  light: { symbol: "∧", name: "LIGHT", svgPath: "M 14 56 L 34 12 L 54 56" },
+  dark: { symbol: "∨", name: "DARK", svgPath: "M 14 14 L 34 56 L 54 14" },
+  heal: { symbol: "⊔", name: "HEAL", svgPath: "M 16 14 L 16 54 L 52 54 L 52 14" },
+  shield: { symbol: "||", name: "SHIELD", svgPath: "M 22 14 L 22 56 M 46 14 L 46 56" },
+});
+
+export class CombatHUD {
+  constructor({ onAction = () => {}, audio = null } = {}) {
+    this.onAction = onAction;
+    this.audio = audio;
+    this.el = null;
+    this.pauseModalOpen = false;
+    this._runeStrokes = [];
+    this._currentStroke = null;
+    this._multiStrokeTimer = null;
+    this._lastMagicFireMs = 0;
+    this._lastSuperFireMs = 0;
+    this._ghostPlayerPct = 100;
+    this._ghostTitanPct = 100;
+
+    this.state = {
+      playerHP: 600,
+      playerMaxHP: 600,
+      titanName: "HORNED GUARDIAN",
+      titanLevel: 1,
+      titanHP: 500,
+      titanMaxHP: 500,
+      titanAttackElement: null,
+      titanResistances: [],
+      titanImmunities: [],
+      shieldHP: 19,
+      maxShieldHP: 19,
+      isBlocking: false,
+      shieldBroken: false,
+      superPct: 0,
+      hasMagicRing: false,
+      magicPct: 100,
+      equippedRingId: null,
+      equippedRingSpells: [], // ['fire', ...] or [{ spellId: 'heal', tier: 2 }, ...]
+      dodgeScale: 1.0,
+      musicVolume: 0.75,
+      sfxVolume: 0.90,
+      stabReticle: null,
+      clashMeter: null,
+      runeCanvasActive: false,
+      runeRemainingPct: 1.0,
+    };
+  }
+
+  mount(parent) {
+    this.el = parent.ownerDocument.createElement("section");
+    this.el.className = "ib-screen ib-combat-screen is-hidden";
+    this.el.dataset.screen = "COMBAT";
+    parent.appendChild(this.el);
+    this._buildDOM();
+    this.update({});
+    return this;
+  }
+
+  show() {
+    if (!this.el) return;
+    this.pauseModalOpen = false;
+    this._ghostPlayerPct = 100;
+    this._ghostTitanPct = 100;
+    this.el.classList.remove("is-hidden");
+    this._syncDOM();
+  }
+
+  hide() {
+    this.pauseModalOpen = false;
+    this._releaseAllHolds?.();
+    if (this._multiStrokeTimer) clearTimeout(this._multiStrokeTimer);
+    if (this.el) this.el.classList.add("is-hidden");
+  }
+
+  update(patch = {}) {
+    Object.assign(this.state, patch);
+    if (patch.dodgeScale !== undefined && this.el) {
+      this.el.ownerDocument.documentElement.style?.setProperty?.("--dodge-scale", String(this.state.dodgeScale));
+    }
+    if (this.el && !this.el.classList.contains("is-hidden")) {
+      this._syncDOM();
+    }
+  }
+
+  showCallout(text, tone = "cyan") {
+    if (!this.el) return;
+    const doc = this.el.ownerDocument;
+    const banner = doc.createElement("div");
+    banner.className = "ib-callout-banner";
+    const palette = {
+      silver: "#e8f2ff",
+      blue: "#6cd8ff",
+      cyan: "#74dcff",
+      gold: "#74dcff", // Iconic 2010 IB1 break/hit banners use electric icy-cyan!
+      crimson: "#ff4848",
+    };
+    banner.style.color = palette[tone] || palette.cyan;
+    banner.textContent = text;
+    this.nodes.fxLayer.appendChild(banner);
+    setTimeout(() => banner.remove(), 820);
+  }
+
+  showDamageNumber(amount, { nx = 0.54, ny = 0.44, element = null } = {}) {
+    if (!this.el) return;
+    const doc = this.el.ownerDocument;
+    const numEl = doc.createElement("div");
+    numEl.className = "ib-damage-float";
+    const elemColors = {
+      fire: "#ff6e28",
+      ice: "#5ad8ff",
+      shock: "#96b8ff",
+      poison: "#82eb55",
+      light: "#fff096",
+      dark: "#b969ff",
+      heal: "#4ed16e",
+    };
+    const normElem = element ? String(element).toLowerCase() : null;
+    numEl.style.color = elemColors[normElem] || "#ffffff";
+    numEl.style.left = `${Math.round(nx * 100)}%`;
+    numEl.style.top = `${Math.round(ny * 100)}%`;
+    numEl.textContent = amount > 0 && normElem === "heal" ? `+${amount}` : `-${Math.abs(amount)}`;
+    this.nodes.fxLayer.appendChild(numEl);
+    setTimeout(() => numEl.remove(), 680);
+  }
+
+  flashShieldImpact() {
+    if (!this.nodes?.shieldBtn) return;
+    this.nodes.shieldBtn.classList.add("is-impact");
+    setTimeout(() => this.nodes?.shieldBtn?.classList.remove("is-impact"), 160);
+  }
+
+  _buildDOM() {
+    this.el.innerHTML = `
+      <div class="ib-combat-top-bridge">
+        <div class="ib-hp-wing-left">
+          <div class="ib-hp-num-left" data-player-num>600</div>
+          <div class="ib-hp-track" data-player-track>
+            <div class="ib-hp-ghost" data-player-ghost style="left:0;width:100%;"></div>
+            <div class="ib-hp-fill-player" data-player-fill style="width:100%;"></div>
+          </div>
+        </div>
+
+        <button class="ib-top-sword-notch ib-pause-medallion" data-pause-btn aria-label="Pause">
+          <svg viewBox="0 0 28 24" width="22" height="19" fill="none" stroke="#f2f8ff" stroke-width="2.2" stroke-linecap="round">
+            <line x1="6" y1="19" x2="22" y2="4" /><line x1="7" y1="14" x2="11" y2="18" />
+            <line x1="22" y1="19" x2="6" y2="4" /><line x1="21" y1="14" x2="17" y2="18" />
+          </svg>
+        </button>
+
+        <div class="ib-hp-wing-right">
+          <div class="ib-hp-num-right" data-titan-num>500</div>
+          <div class="ib-hp-track" data-titan-track>
+            <div class="ib-hp-ghost" data-titan-ghost style="right:0;width:100%;"></div>
+            <div class="ib-hp-fill-titan" data-titan-fill style="width:100%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ib-titan-meta-strip" data-titan-meta></div>
+
+      <button type="button" class="ib-radial-btn ib-radial-super" data-super-btn title="Super Attack (Q)">
+        <svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#e4f6ff" stroke-width="2.8" stroke-linecap="round" style="position:relative;z-index:2;">
+          <line x1="9" y1="26" x2="17" y2="10" />
+          <line x1="15" y1="26" x2="23" y2="10" />
+          <line x1="21" y1="26" x2="29" y2="10" />
+        </svg>
+      </button>
+
+      <button type="button" class="ib-radial-btn ib-radial-magic" data-magic-btn title="Cast Magic (E)">
+        <svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#e4f6ff" stroke-width="2.4" stroke-linecap="round" style="position:relative;z-index:2;">
+          <circle cx="18" cy="18" r="5.5" />
+          <line x1="18" y1="5" x2="18" y2="10" /><line x1="18" y1="26" x2="18" y2="31" />
+          <line x1="5" y1="18" x2="10" y2="18" /><line x1="26" y1="18" x2="31" y2="18" />
+          <line x1="9" y1="9" x2="12.5" y2="12.5" /><line x1="23.5" y1="23.5" x2="27" y2="27" />
+          <line x1="27" y1="9" x2="23.5" y2="12.5" /><line x1="12.5" y1="23.5" x2="9" y2="27" />
+        </svg>
+      </button>
+
+      <div class="ib-dodge-btn ib-dodge-left" data-dodge-left title="Dodge Left (A)">
+        <svg viewBox="0 0 48 64" width="42" height="54" fill="none" stroke="currentColor" stroke-width="3.2">
+          <polyline points="30,8 12,32 30,56" />
+          <polyline points="40,12 24,32 40,52" opacity="0.7" />
+        </svg>
+      </div>
+
+      <div class="ib-shield-btn" data-shield-btn title="Hold Shield Block (Space)">
+        <span class="ib-shield-num" data-shield-num>19</span>
+      </div>
+
+      <div class="ib-dodge-btn ib-dodge-right" data-dodge-right title="Dodge Right (D)">
+        <svg viewBox="0 0 48 64" width="42" height="54" fill="none" stroke="currentColor" stroke-width="3.2">
+          <polyline points="18,8 36,32 18,56" />
+          <polyline points="8,12 24,32 8,52" opacity="0.7" />
+        </svg>
+      </div>
+
+      <div data-contextual-layer style="position:absolute;inset:0;pointer-events:none;z-index:22;"></div>
+      <div data-fx-layer style="position:absolute;inset:0;pointer-events:none;z-index:23;"></div>
+      <div data-rune-host></div>
+      <div data-pause-host></div>
+    `;
+
+    const q = (sel) => this.el.querySelector(sel);
+    this.nodes = {
+      playerGhost: q("[data-player-ghost]"),
+      playerFill: q("[data-player-fill]"),
+      playerNum: q("[data-player-num]"),
+      titanGhost: q("[data-titan-ghost]"),
+      titanFill: q("[data-titan-fill]"),
+      titanNum: q("[data-titan-num]"),
+      titanMeta: q("[data-titan-meta]"),
+      pauseBtn: q("[data-pause-btn]"),
+      superBtn: q("[data-super-btn]"),
+      magicBtn: q("[data-magic-btn]"),
+      dodgeLeft: q("[data-dodge-left]"),
+      dodgeRight: q("[data-dodge-right]"),
+      shieldBtn: q("[data-shield-btn]"),
+      shieldNum: q("[data-shield-num]"),
+      contextualLayer: q("[data-contextual-layer]"),
+      fxLayer: q("[data-fx-layer]"),
+      runeHost: q("[data-rune-host]"),
+      pauseHost: q("[data-pause-host]"),
+    };
+
+    this._holdCleanups = [];
+    const holdResetters = [];
+    this._releaseAllHolds = () => {
+      for (const reset of holdResetters) reset();
+    };
+    const bindHoldControl = (btn, { downAction, upAction, sfx = null, pan = 0, activeClass = "is-active" }) => {
+      let isHeld = false;
+      let activePointerId = null;
+      const win = this.el.ownerDocument?.defaultView || (typeof window !== "undefined" ? window : null);
+      holdResetters.push(() => {
+        isHeld = false;
+        activePointerId = null;
+        btn.classList.remove(activeClass);
+      });
+
+      const onPress = (e) => {
+        e?.preventDefault?.();
+        e?.stopPropagation?.();
+        if (this.state.runeCanvasActive) return;
+        if (e?.pointerId !== undefined && e?.pointerId !== null) {
+          activePointerId = e.pointerId;
+          try {
+            btn.setPointerCapture?.(e.pointerId);
+          } catch (_) {}
+        }
+        if (isHeld) return;
+        isHeld = true;
+        btn.classList.add(activeClass);
+        if (sfx) this.audio?.playSFX?.(sfx, { pan });
+        this.onAction(downAction, {});
+      };
+
+      const releaseHold = (e, { requireHeld = true } = {}) => {
+        if (requireHeld && !isHeld) return;
+        if (
+          isHeld &&
+          activePointerId !== null &&
+          e?.pointerId !== undefined &&
+          e?.pointerId !== null &&
+          e.pointerId !== activePointerId
+        ) {
+          return;
+        }
+        e?.preventDefault?.();
+        if (!requireHeld) e?.stopPropagation?.();
+        const pid = activePointerId;
+        isHeld = false;
+        activePointerId = null;
+        btn.classList.remove(activeClass);
+        if (pid !== null) {
+          try {
+            btn.releasePointerCapture?.(pid);
+          } catch (_) {}
+        }
+        this.onAction(upAction, {});
+      };
+
+      const onDirectRelease = (e) => releaseHold(e, { requireHeld: true });
+      const onWindowRelease = (e) => releaseHold(e, { requireHeld: true });
+
+      btn.addEventListener("pointerdown", onPress);
+      btn.addEventListener("mousedown", onPress);
+      btn.addEventListener("touchstart", onPress, { passive: false });
+
+      btn.addEventListener("pointerup", onDirectRelease);
+      btn.addEventListener("pointercancel", onDirectRelease);
+      btn.addEventListener("lostpointercapture", onDirectRelease);
+      btn.addEventListener("mouseup", onDirectRelease);
+      btn.addEventListener("touchend", onDirectRelease);
+      btn.addEventListener("touchcancel", onDirectRelease);
+      btn.addEventListener("contextmenu", (e) => e?.preventDefault?.());
+
+      if (win?.addEventListener) {
+        win.addEventListener("pointerup", onWindowRelease);
+        win.addEventListener("pointercancel", onWindowRelease);
+        win.addEventListener("mouseup", onWindowRelease);
+        win.addEventListener("touchend", onWindowRelease);
+        win.addEventListener("blur", onWindowRelease);
+        this._holdCleanups.push(() => {
+          win.removeEventListener?.("pointerup", onWindowRelease);
+          win.removeEventListener?.("pointercancel", onWindowRelease);
+          win.removeEventListener?.("mouseup", onWindowRelease);
+          win.removeEventListener?.("touchend", onWindowRelease);
+          win.removeEventListener?.("blur", onWindowRelease);
+        });
+      }
+    };
+
+    bindHoldControl(this.nodes.dodgeLeft, {
+      downAction: "DODGE_LEFT_DOWN",
+      upAction: "DODGE_LEFT_UP",
+      sfx: "dodge_evade",
+      pan: -0.65,
+      activeClass: "is-active",
+    });
+
+    bindHoldControl(this.nodes.dodgeRight, {
+      downAction: "DODGE_RIGHT_DOWN",
+      upAction: "DODGE_RIGHT_UP",
+      sfx: "dodge_evade",
+      pan: 0.65,
+      activeClass: "is-active",
+    });
+
+    bindHoldControl(this.nodes.shieldBtn, {
+      downAction: "BLOCK_DOWN",
+      upAction: "BLOCK_UP",
+      activeClass: "is-blocking",
+    });
+
+    const triggerSuper = (e) => {
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - this._lastSuperFireMs < 180) return;
+      if (this.state.superPct >= 99.5) {
+        this._lastSuperFireMs = now;
+        this.audio?.playSFX?.("super_burst");
+        this.onAction("TRIGGER_SUPER", {});
+      }
+    };
+    this.nodes.superBtn.addEventListener("pointerdown", triggerSuper);
+    this.nodes.superBtn.addEventListener("click", triggerSuper);
+
+    // Fix V1 Magic `✶` Button Bug: handle both pointerdown & click with dedup guard!
+    const triggerMagic = (e) => {
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - this._lastMagicFireMs < 180) return;
+      if (this.state.hasMagicRing && this.state.magicPct >= 99.5) {
+        this._lastMagicFireMs = now;
+        this.audio?.playSFX?.("magic_canvas_hum");
+        this.onAction("OPEN_MAGIC_CANVAS", {});
+      }
+    };
+    this.nodes.magicBtn.addEventListener("pointerdown", triggerMagic);
+    this.nodes.magicBtn.addEventListener("click", triggerMagic);
+
+    this.nodes.pauseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.audio?.playSFX?.("ui_tap");
+      this.pauseModalOpen = !this.pauseModalOpen;
+      this.onAction(this.pauseModalOpen ? "PAUSE_COMBAT" : "RESUME_COMBAT", {});
+      this._syncDOM();
+    });
+  }
+
+  _syncDOM() {
+    if (!this.nodes) return;
+    const s = this.state;
+
+    const pPct = Math.max(0, Math.min(100, (s.playerHP / Math.max(1, s.playerMaxHP)) * 100));
+    const tPct = Math.max(0, Math.min(100, (s.titanHP / Math.max(1, s.titanMaxHP)) * 100));
+
+    // Preserve orange damage-drain trail for 130ms when HP drops, then CSS transitions smoothly!
+    this.nodes.playerFill.style.width = `${pPct.toFixed(1)}%`;
+    this.nodes.playerNum.textContent = `${Math.max(0, Math.ceil(s.playerHP))}`;
+    if (pPct >= this._ghostPlayerPct) {
+      this._ghostPlayerPct = pPct;
+      this.nodes.playerGhost.style.width = `${pPct.toFixed(1)}%`;
+    } else {
+      this._ghostPlayerPct = pPct;
+      if (this._pGhostTimer) clearTimeout(this._pGhostTimer);
+      this._pGhostTimer = setTimeout(() => {
+        if (this.nodes?.playerGhost) this.nodes.playerGhost.style.width = `${this._ghostPlayerPct.toFixed(1)}%`;
+      }, 130);
+    }
+
+    this.nodes.titanFill.style.width = `${tPct.toFixed(1)}%`;
+    this.nodes.titanNum.textContent = `${Math.max(0, Math.ceil(s.titanHP))}`;
+    if (tPct >= this._ghostTitanPct) {
+      this._ghostTitanPct = tPct;
+      this.nodes.titanGhost.style.width = `${tPct.toFixed(1)}%`;
+    } else {
+      this._ghostTitanPct = tPct;
+      if (this._tGhostTimer) clearTimeout(this._tGhostTimer);
+      this._tGhostTimer = setTimeout(() => {
+        if (this.nodes?.titanGhost) this.nodes.titanGhost.style.width = `${this._ghostTitanPct.toFixed(1)}%`;
+      }, 130);
+    }
+
+    const chips = [`<span class="ib-elem-chip" style="border-color:var(--ib-bevel-gold);color:var(--ib-gold-bright);">${escapeHtml(s.titanName)} LVL ${s.titanLevel}</span>`];
+    if (s.titanAttackElement) {
+      chips.push(`<span class="ib-elem-chip" style="border-color:#ff8438;color:#ffb482;">ATK: ${escapeHtml(s.titanAttackElement)}</span>`);
+    }
+    for (const r of s.titanResistances || []) {
+      chips.push(`<span class="ib-elem-chip" style="border-color:#5ad8ff;color:#9ee8ff;">RES: ${escapeHtml(r)}</span>`);
+    }
+    for (const im of s.titanImmunities || []) {
+      chips.push(`<span class="ib-elem-chip" style="border-color:#ff5c5c;color:#ff9e9e;">IMMUNE: ${escapeHtml(im)}</span>`);
+    }
+    this.nodes.titanMeta.innerHTML = chips.join("");
+
+    // Sapphire-Blue Circular Glass Super & Magic Orbs
+    const supPct = Math.max(0, Math.min(100, s.superPct));
+    this.nodes.superBtn.classList.toggle("is-ready", supPct >= 99.5);
+    this.nodes.superBtn.style.background = `linear-gradient(0deg, #1b6eff ${supPct}%, #081224 ${supPct}%)`;
+
+    this.nodes.magicBtn.style.display = s.hasMagicRing ? "grid" : "none";
+    const magPct = Math.max(0, Math.min(100, s.magicPct));
+    this.nodes.magicBtn.classList.toggle("is-ready", s.hasMagicRing && magPct >= 99.5);
+    this.nodes.magicBtn.style.background = `linear-gradient(0deg, #2478ff ${magPct}%, #081224 ${magPct}%)`;
+
+    this.nodes.shieldNum.textContent = `${Math.max(0, Math.ceil(s.shieldHP))}`;
+    this.nodes.shieldBtn.classList.toggle("is-blocking", Boolean(s.isBlocking));
+    this.nodes.shieldBtn.classList.toggle("is-broken", Boolean(s.shieldBroken || s.shieldHP <= 0));
+
+    // V3.1 Magic Cast Clearance: hide bottom Shield & Dodge controls during rune drawing (step_246_shot_2!)
+    const isCasting = Boolean(s.runeCanvasActive);
+    this.el.classList.toggle("is-magic-casting", isCasting);
+    for (const ctrl of [this.nodes.shieldBtn, this.nodes.dodgeLeft, this.nodes.dodgeRight]) {
+      ctrl.style.opacity = isCasting ? "0" : "";
+      ctrl.style.pointerEvents = isCasting ? "none" : "";
+    }
+
+    this._renderContextualWidgets();
+    this._renderRuneCanvas();
+    this._renderPauseModal();
+  }
+
+  _renderContextualWidgets() {
+    const doc = this.el.ownerDocument;
+    this.nodes.contextualLayer.innerHTML = "";
+
+    if (this.state.stabReticle) {
+      const sr = this.state.stabReticle;
+      const stab = doc.createElement("div");
+      stab.className = "ib-stab-reticle";
+      stab.style.left = `${Math.round((sr.screenX ?? 0.54) * 100)}%`;
+      stab.style.top = `${Math.round((sr.screenY ?? 0.48) * 100)}%`;
+      const scale = 0.55 + 0.55 * Math.max(0, Math.min(1, sr.remainingPct ?? 1));
+      stab.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(2)})`;
+      stab.innerHTML = `<div class="ib-stab-bullseye"></div>`;
+      stab.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        this.audio?.playSFX?.("stab_pierce");
+        this.onAction("TAP_STAB_RETICLE", { id: sr.id });
+      });
+      this.nodes.contextualLayer.appendChild(stab);
+    }
+
+    if (this.state.clashMeter !== null && this.state.clashMeter !== undefined) {
+      const pct = Math.max(0, Math.min(1, Number(this.state.clashMeter)));
+      const clash = doc.createElement("div");
+      clash.className = "ib-clash-widget";
+      clash.style.borderRadius = "50%";
+      clash.style.background = `conic-gradient(#58c8ff ${pct * 360}deg, #1b2434 0deg)`;
+      clash.innerHTML = `
+        <div style="width:94px;height:94px;border-radius:50%;background:#0c1e34;border:3px solid var(--ib-shield-cyan);display:grid;place-items:center;font-family:var(--ib-font-display);font-weight:900;font-size:1.25rem;color:#fff;">
+          TAP!
+        </div>
+      `;
+      clash.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        this.audio?.playSFX?.("clash_lock_tick", { pitchScale: 0.9 + pct * 0.35 });
+        this.onAction("TAP_SWORD_CLASH", {});
+      });
+      this.nodes.contextualLayer.appendChild(clash);
+    }
+  }
+
+  _renderRuneCanvas() {
+    const doc = this.el.ownerDocument;
+    if (!this.state.runeCanvasActive) {
+      this.nodes.runeHost.innerHTML = "";
+      this._runeStrokes = [];
+      return;
+    }
+    if (this.nodes.runeHost.firstChild) return;
+
+    const overlay = doc.createElement("div");
+    overlay.className = "ib-rune-overlay";
+
+    const canvas = doc.createElement("canvas");
+    canvas.className = "ib-rune-draw-canvas";
+    canvas.width = 960;
+    canvas.height = 640;
+
+    // Bottom-row glowing neon-blue Ring Spell Rune Guides (`U HEAL 2`, `O FIRE 2`, `X POISON 2` — step_246_shot_2!)
+    const guides = doc.createElement("div");
+    guides.className = "ib-rune-guides-bottom";
+    const resolvedSpells = this._resolveEquippedRingSpells();
+    guides.innerHTML = resolvedSpells
+      .map((sp) => {
+        const key = String(sp.spellId || sp.spell || sp.id || "fire").toLowerCase();
+        const tier = sp.tier ?? sp.level ?? "";
+        const g = SPELL_GLYPH_LABELS[key] || { symbol: "?", name: key.toUpperCase(), svgPath: "M 18 34 L 50 34" };
+        const label = tier ? `${g.name} ${tier}` : g.name;
+        return `
+          <div class="ib-rune-guide-item">
+            <svg class="ib-rune-guide-svg" viewBox="0 0 68 68" fill="none">
+              <path d="${g.svgPath}" stroke="#44b4ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+              <path d="${g.svgPath}" stroke="#e8f8ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="ib-rune-guide-caption">${escapeHtml(label)}</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    overlay.append(canvas, guides);
+    this.nodes.runeHost.appendChild(overlay);
+    this._bindRuneCanvasInput(canvas);
+  }
+
+  _bindRuneCanvasInput(canvas) {
+    this._runeStrokes = [];
+    const ctx2d = typeof canvas.getContext === "function" ? canvas.getContext("2d") : null;
+
+    const toNormPt = (e) => {
+      const rect = canvas.getBoundingClientRect?.() || { left: 0, top: 0, width: 960, height: 640 };
+      const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 960;
+      const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 640;
+      return { x, y };
+    };
+
+    const redraw = () => {
+      if (!ctx2d) return;
+      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+      ctx2d.lineCap = "round";
+      ctx2d.lineJoin = "round";
+      for (const stroke of this._runeStrokes) {
+        if (stroke.length < 2) continue;
+        ctx2d.strokeStyle = "rgba(56, 178, 255, 0.68)";
+        ctx2d.lineWidth = 22;
+        ctx2d.beginPath();
+        ctx2d.moveTo(stroke[0].x, stroke[0].y);
+        for (let i = 1; i < stroke.length; i++) ctx2d.lineTo(stroke[i].x, stroke[i].y);
+        ctx2d.stroke();
+
+        ctx2d.strokeStyle = "#f4fcff";
+        ctx2d.lineWidth = 7;
+        ctx2d.stroke();
+      }
+    };
+
+    canvas.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      if (this._multiStrokeTimer) clearTimeout(this._multiStrokeTimer);
+      this._currentStroke = [toNormPt(e)];
+      this._runeStrokes.push(this._currentStroke);
+      redraw();
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!this._currentStroke) return;
+      this._currentStroke.push(toNormPt(e));
+      redraw();
+    });
+
+    const finishStroke = () => {
+      if (!this._currentStroke) return;
+      this._currentStroke = null;
+      this._multiStrokeTimer = setTimeout(() => {
+        const strokesCopy = this._runeStrokes.slice();
+        this._runeStrokes = [];
+        this.onAction("SUBMIT_MAGIC_RUNE_STROKES", { strokes: strokesCopy });
+      }, 320);
+    };
+
+    canvas.addEventListener("pointerup", finishStroke);
+    canvas.addEventListener("pointercancel", finishStroke);
+  }
+
+  _renderPauseModal() {
+    const doc = this.el.ownerDocument;
+    this.nodes.pauseHost.innerHTML = "";
+    if (!this.pauseModalOpen) return;
+
+    const modal = doc.createElement("div");
+    modal.className = "ib-modal-backdrop";
+    modal.style.zIndex = "40";
+    modal.innerHTML = `
+      <div class="ib-panel ib-panel-gold ib-modal-card" style="max-width:440px;">
+        <div style="font-family:var(--ib-font-display);font-weight:900;font-size:1.25rem;color:var(--ib-gold-bright);text-align:center;margin-bottom:6px;">
+          COMBAT PAUSED
+        </div>
+        <div style="text-align:center;font-size:0.76rem;color:var(--ib-text-silver);margin-bottom:14px;">
+          Equipment swapping &amp; Potions are locked during active duels.
+        </div>
+        <div style="display:grid;gap:10px;margin-bottom:16px;font-size:0.82rem;">
+          <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <span>MUSIC VOLUME</span>
+            <input type="range" min="0" max="1" step="0.05" value="${this.state.musicVolume}" data-opt-music />
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <span>FX VOLUME</span>
+            <input type="range" min="0" max="1" step="0.05" value="${this.state.sfxVolume}" data-opt-sfx />
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <span>DODGE BUTTON SIZE (${this.state.dodgeScale.toFixed(2)}x)</span>
+            <input type="range" min="0.75" max="1.50" step="0.05" value="${this.state.dodgeScale}" data-opt-dodge />
+          </label>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button class="ib-btn ib-btn-gold" data-resume>RESUME DUEL</button>
+          <button class="ib-btn" data-title>EXIT TO TITLE</button>
+        </div>
+      </div>
+    `;
+
+    modal.querySelector("[data-opt-music]")?.addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      this.state.musicVolume = v;
+      this.audio?.setMusicVolume?.(v);
+      this.onAction("SET_MUSIC_VOLUME", { value: v });
+    });
+    modal.querySelector("[data-opt-sfx]")?.addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      this.state.sfxVolume = v;
+      this.audio?.setSFXVolume?.(v);
+      this.onAction("SET_SFX_VOLUME", { value: v });
+    });
+    modal.querySelector("[data-opt-dodge]")?.addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      this.update({ dodgeScale: v });
+      this.onAction("SET_DODGE_BUTTON_SCALE", { value: v });
+    });
+    modal.querySelector("[data-resume]")?.addEventListener("click", () => {
+      this.pauseModalOpen = false;
+      this.audio?.playSFX?.("ui_tap");
+      this.onAction("RESUME_COMBAT", {});
+      this._syncDOM();
+    });
+    modal.querySelector("[data-title]")?.addEventListener("click", () => {
+      this.pauseModalOpen = false;
+      this.audio?.playSFX?.("ui_tap");
+      this.onAction("RETURN_TO_TITLE", {});
+    });
+
+    this.nodes.pauseHost.appendChild(modal);
+  }
+
+  _resolveEquippedRingSpells() {
+    const s = this.state;
+    if (s.equippedRingId && ITEMS_BY_ID?.get?.(s.equippedRingId)?.spells?.length) {
+      return ITEMS_BY_ID.get(s.equippedRingId).spells;
+    }
+    const raw = s.equippedRingSpells?.length ? s.equippedRingSpells : ["fire"];
+    if (typeof raw[0] === "object" && raw[0] !== null) return raw;
+    const ids = raw.map((x) => String(x).toLowerCase());
+    const sig = ids.slice().sort().join(",");
+    const matchedRing = (ALL_ITEMS || []).find((it) => {
+      if ((it.category || it.type || it.slot) !== "ring" || !it.spells?.length) return false;
+      const rSig = it.spells.map((sp) => String(sp.spellId || sp.spell || sp.id).toLowerCase()).sort().join(",");
+      return rSig === sig;
+    });
+    if (matchedRing) return matchedRing.spells;
+    return ids.map((spellId) => ({ spellId, tier: 1 }));
+  }
+
+  destroy() {
+    if (this._multiStrokeTimer) clearTimeout(this._multiStrokeTimer);
+    if (this._pGhostTimer) clearTimeout(this._pGhostTimer);
+    if (this._tGhostTimer) clearTimeout(this._tGhostTimer);
+    if (this._holdCleanups) {
+      for (const fn of this._holdCleanups) fn();
+      this._holdCleanups = [];
+    }
+    this.el?.remove();
+    this.el = null;
+  }
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}

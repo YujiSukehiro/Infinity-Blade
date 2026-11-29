@@ -1,0 +1,803 @@
+#!/usr/bin/env python3
+"""
+V2 AAA AI-Enhanced + Photogrammetry PBR Texture & Panorama Builder (`tools/texture_builders/build_textures.py`)
+
+Ingests all 8 high-resolution AI textures (`build/ai_textures/*.jpg`) + CC0 AmbientCG 2K scans
+into `public/assets/textures/`:
+  - Multi-scale Scharr tangent-space NormalGL maps (`_normal.webp`)
+  - Deep cavity AO, material-separated Roughness (including wet specular puddles on courtyard
+    flagstones!) & Metallic maps (`_orm.webp`)
+  - Extracted glowing `#00E5FF` Aegis rune & bioluminescent vat emissive maps (`_emissive.webp`)
+  - Seamless `2048x1024` 2:1 Equirectangular Skybox & IBL Panoramas (`sky_storm_cliffs.webp`,
+    `sky_throne_golden.webp`, `sky_rebirth_cavern.webp`) with cosine horizontal seam blending &
+    polar convergence for `Three.js` `EquirectangularReflectionMapping` + `PMREMGenerator`!
+"""
+from __future__ import annotations
+
+import json
+import math
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+WORKSPACE = Path(__file__).resolve().parents[2]
+OUT_DIR = WORKSPACE / "public" / "assets" / "textures"
+AI_TEX_DIR = WORKSPACE / "build" / "ai_textures"
+AMBIENTCG_DIR = Path.home() / ".cache" / "forge-v2" / "ambientcg"
+
+# Remaining AmbientCG photogrammetry sets (note: `env_bricks` & `env_courtyard_stone` are now
+# upgraded directly with the bespoke 1:1 AI Gothic Ashlar & Courtyard Flagstone Puddle scans!)
+AMBIENTCG_SETS = [
+    ("PavingStones127", "env_bridge_stone", 1.02, (0.76, 0.76, 0.74), True),
+    ("Plaster001", "env_vault_plaster", 1.05, (0.74, 0.73, 0.70), False),
+    ("RoofingTiles003", "env_roof_slate", 1.00, (0.68, 0.73, 0.80), False),
+    ("Wood051", "env_heavy_wood", 1.04, (0.78, 0.70, 0.60), False),
+    ("Planks037A", "env_planks", 1.04, (0.76, 0.69, 0.60), False),
+    ("Grass004", "env_courtyard_grass", 1.05, (0.74, 0.80, 0.64), False),
+    ("Ground103", "env_ruin_ground", 1.05, (0.76, 0.72, 0.66), True),
+]
+
+
+def save_webp(arr: np.ndarray, path: Path, quality: int = 90) -> None:
+    Image.fromarray(arr).save(path, format="WEBP", quality=quality, method=4)
+
+
+def load_resized_gray(path: Path, size: int, default_val: int) -> np.ndarray:
+    if path.exists():
+        img = Image.open(path).convert("L").resize((size, size), Image.Resampling.LANCZOS)
+        return np.asarray(img, dtype=np.uint8)
+    return np.full((size, size), default_val, dtype=np.uint8)
+
+
+def _scharr_xy(field: np.ndarray, wrap: bool = True) -> tuple[np.ndarray, np.ndarray]:
+    pad_mode = "wrap" if wrap else "edge"
+    p = np.pad(field.astype(np.float32), 1, mode=pad_mode)
+    gx = (
+        3.0 * (p[:-2, 2:] - p[:-2, :-2])
+        + 10.0 * (p[1:-1, 2:] - p[1:-1, :-2])
+        + 3.0 * (p[2:, 2:] - p[2:, :-2])
+    ) / 16.0
+    gy = (
+        3.0 * (p[2:, :-2] - p[:-2, :-2])
+        + 10.0 * (p[2:, 1:-1] - p[:-2, 1:-1])
+        + 3.0 * (p[2:, 2:] - p[:-2, 2:])
+    ) / 16.0
+    return gx, gy
+
+
+def scharr_height_to_normal(height_01: np.ndarray, fine_strength: float = 3.2, bevel_strength: float = 4.5, wrap: bool = True) -> np.ndarray:
+    """Multi-scale Scharr operator converting [0..1] heightfield to crisp NormalGL (+X right, +Y up, +Z out)."""
+    h = height_01.astype(np.float32)
+
+    # Fine micro-surface detail (scratches, stone pores, weave)
+    gx_fine, gy_fine = _scharr_xy(h, wrap=wrap)
+
+    # Medium macro-bevel relief (ashlar chamfers, scrollwork, bull horns, armor seams)
+    h_macro = ndimage.gaussian_filter(h, sigma=2.2, mode="wrap" if wrap else "nearest")
+    gx_macro, gy_macro = _scharr_xy(h_macro, wrap=wrap)
+
+    dx = gx_fine * fine_strength + gx_macro * bevel_strength
+    dy = gy_fine * fine_strength + gy_macro * bevel_strength
+    nx = -dx
+    ny = dy  # NormalGL (+Y up in UV space; image row y increases downward)
+    nz = np.ones_like(dx)
+    inv_len = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz + 1e-8)
+    rgb = np.stack(
+        [
+            (nx * inv_len * 0.5 + 0.5) * 255.0,
+            (ny * inv_len * 0.5 + 0.5) * 255.0,
+            (nz * inv_len * 0.5 + 0.5) * 255.0,
+        ],
+        axis=-1,
+    )
+    return np.clip(rgb, 0, 255).astype(np.uint8)
+
+
+def height_to_normal(height: np.ndarray, strength: float = 4.5) -> np.ndarray:
+    return scharr_height_to_normal(height, fine_strength=strength * 0.55, bevel_strength=strength * 0.65, wrap=True)
+
+
+def extract_cavity_ao(lum_01: np.ndarray, sigma: float = 16.0, power: float = 1.35, min_ao: float = 0.18, wrap: bool = True) -> np.ndarray:
+    """Computes local crevice ambient occlusion in [min_ao..1.0] from luminance/relief."""
+    local_mean = ndimage.gaussian_filter(lum_01, sigma=sigma, mode="wrap" if wrap else "nearest")
+    ratio = np.clip(lum_01 / (local_mean + 0.08), 0.0, 1.18) / 1.08
+    ao = np.clip(ratio ** power, min_ao, 1.0)
+    return ao.astype(np.float32)
+
+
+def make_horizontally_tileable_band(band_rgb: np.ndarray, out_size: int = 1024, blend_frac: float = 0.08) -> np.ndarray:
+    """Tiles/resizes an RGB strip into a seamless `out_size x out_size` texture with vertical & horizontal wrap."""
+    bh, bw, _ = band_rgb.shape
+    reps = max(2, int(round(out_size / max(bh, 32))))
+    # Mirror-blend vertical strip joins so there is zero horizontal band seam
+    blend_v = max(4, int(bh * 0.12))
+    rows = []
+    base = band_rgb.astype(np.float32)
+    # Smooth top-bottom wrap on single strip first
+    w_v = (0.5 - 0.5 * np.cos(np.linspace(0, math.pi, blend_v, dtype=np.float32)))[:, None, None]
+    strip_seamless = base.copy()
+    strip_seamless[:blend_v] = base[:blend_v] * w_v + base[-blend_v:] * (1.0 - w_v)
+    strip_seamless[-blend_v:] = base[-blend_v:] * w_v[::-1] + base[:blend_v] * (1.0 - w_v[::-1])
+    for r in range(reps):
+        # Shift odd rows by half width for staggered ashlar/plate break-up
+        shift = (bw // 2) if (r % 2 == 1) else 0
+        rows.append(np.roll(strip_seamless, shift=shift, axis=1))
+    tiled = np.concatenate(rows, axis=0)
+    resized = cv2.resize(tiled, (out_size, out_size), interpolation=cv2.INTER_LANCZOS4)
+
+    # Smooth horizontal left-right wrap
+    bx = max(8, int(out_size * blend_frac))
+    wx = (0.5 - 0.5 * np.cos(np.linspace(0, math.pi, bx, dtype=np.float32)))[None, :, None]
+    out = resized.copy()
+    out[:, :bx] = resized[:, :bx] * wx + resized[:, -bx:] * (1.0 - wx)
+    out[:, -bx:] = resized[:, -bx:] * wx[:, ::-1] + resized[:, :bx] * (1.0 - wx[:, ::-1])
+    return np.clip(out, 0, 255).astype(np.float32)
+
+
+def tileable_fbm(size: int, seed: int, octaves: int = 6, persistence: float = 0.54, base_freq: int = 4) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    acc = np.zeros((size, size), dtype=np.float32)
+    amp = 1.0
+    norm = 0.0
+    for o in range(octaves):
+        freq = base_freq * (2 ** o)
+        if freq >= size:
+            break
+        grid = rng.random((freq, freq), dtype=np.float32)
+        grid_wrap = np.pad(grid, ((0, 1), (0, 1)), mode="wrap")
+        up = cv2.resize(grid_wrap, (size + 1, size + 1), interpolation=cv2.INTER_CUBIC)[:size, :size]
+        acc += up * amp
+        norm += amp
+        amp *= persistence
+    acc /= max(norm, 1e-6)
+    return np.clip((acc - acc.min()) / (acc.max() - acc.min() + 1e-6), 0.0, 1.0)
+
+
+def add_scratches(size: int, seed: int, count: int = 130, max_len: int = 85) -> np.ndarray:
+    canvas = np.zeros((size, size), dtype=np.float32)
+    rng = np.random.default_rng(seed)
+    for _ in range(count):
+        x0, y0 = rng.integers(0, size, size=2)
+        angle = rng.uniform(0, math.pi)
+        length = rng.uniform(12, max_len)
+        dx, dy = int(math.cos(angle) * length), int(math.sin(angle) * length)
+        val = float(rng.uniform(0.28, 0.95))
+        for ox in (-size, 0, size):
+            for oy in (-size, 0, size):
+                cv2.line(canvas, (int(x0 + ox), int(y0 + oy)), (int(x0 + dx + ox), int(y0 + dy + oy)), val, 1, cv2.LINE_AA)
+    return np.clip(canvas, 0.0, 1.0)
+
+
+def export_pbr_set(
+    manifest: dict,
+    name: str,
+    category: str,
+    source: str,
+    albedo_u8: np.ndarray,
+    normal_u8: np.ndarray,
+    ao_01: np.ndarray,
+    rough_01: np.ndarray,
+    metal_01: np.ndarray,
+    emissive_u8: np.ndarray | None = None,
+) -> None:
+    h, w, _ = albedo_u8.shape
+    orm_u8 = np.stack(
+        [
+            np.clip(ao_01 * 255.0, 10, 255).astype(np.uint8),
+            np.clip(rough_01 * 255.0, 12, 252).astype(np.uint8),
+            np.clip(metal_01 * 255.0, 0, 255).astype(np.uint8),
+        ],
+        axis=-1,
+    )
+    a_rel = f"assets/textures/{name}_albedo.webp"
+    n_rel = f"assets/textures/{name}_normal.webp"
+    o_rel = f"assets/textures/{name}_orm.webp"
+    save_webp(albedo_u8, WORKSPACE / "public" / a_rel, quality=90)
+    save_webp(normal_u8, WORKSPACE / "public" / n_rel, quality=92)
+    save_webp(orm_u8, WORKSPACE / "public" / o_rel, quality=90)
+
+    e_rel = None
+    if emissive_u8 is not None:
+        e_rel = f"assets/textures/{name}_emissive.webp"
+        save_webp(emissive_u8, WORKSPACE / "public" / e_rel, quality=90)
+
+    manifest[name] = {
+        "category": category,
+        "source": source,
+        "resolution": [w, h],
+        "albedo": a_rel,
+        "normal": n_rel,
+        "orm": o_rel,
+        "emissive": e_rel,
+    }
+
+
+def process_ai_surface_and_trim_textures(manifest: dict) -> None:
+    S = 1024
+
+    # -------------------------------------------------------------------------
+    # A. `gothic_ashlar_masonry.jpg` -> `env_bricks` (and alias `env_gothic_ashlar`)
+    # -------------------------------------------------------------------------
+    ash_path = AI_TEX_DIR / "gothic_ashlar_masonry.jpg"
+    if ash_path.exists():
+        ash = np.asarray(Image.open(ash_path).convert("RGB").resize((S, S), Image.Resampling.LANCZOS), dtype=np.float32)
+        lum = (0.299 * ash[..., 0] + 0.587 * ash[..., 1] + 0.114 * ash[..., 2]) / 255.0
+        moss_mask = np.clip((ash[..., 1] - 0.55 * (ash[..., 0] + ash[..., 2])) / 38.0, 0.0, 1.0)
+        ao = extract_cavity_ao(lum, sigma=18.0, power=1.55, min_ao=0.14)
+        rough = np.clip(0.76 + 0.18 * (1.0 - lum) + 0.10 * moss_mask, 0.52, 0.96)
+        metal = np.full((S, S), 0.02, dtype=np.float32)
+        nrm = scharr_height_to_normal(lum, fine_strength=3.6, bevel_strength=5.4, wrap=True)
+        alb_u8 = np.clip(ash, 0, 255).astype(np.uint8)
+        export_pbr_set(manifest, "env_bricks", "ai_photoreal_pbr", "ai/gothic_ashlar_masonry", alb_u8, nrm, ao, rough, metal)
+
+    # -------------------------------------------------------------------------
+    # B. `courtyard_flagstone_paving.jpg` -> `env_courtyard_stone` (w/ Specular Puddles!)
+    # -------------------------------------------------------------------------
+    flg_path = AI_TEX_DIR / "courtyard_flagstone_paving.jpg"
+    if flg_path.exists():
+        flg = np.asarray(Image.open(flg_path).convert("RGB").resize((S, S), Image.Resampling.LANCZOS), dtype=np.float32)
+        lum = (0.299 * flg[..., 0] + 0.587 * flg[..., 1] + 0.114 * flg[..., 2]) / 255.0
+        moss = np.clip((flg[..., 1] - np.maximum(flg[..., 0], flg[..., 2])) / 26.0, 0.0, 1.0)
+        # Detect wet rainwater puddles: smooth local variance + dark cool slate color + non-moss
+        local_var = ndimage.gaussian_filter((lum - ndimage.gaussian_filter(lum, 3.0)) ** 2, 4.0)
+        smooth_mask = np.clip(1.0 - local_var * 260.0, 0.0, 1.0)
+        dark_cool = np.clip((0.40 - lum) * 4.2, 0.0, 1.0) * np.clip((flg[..., 2] - flg[..., 0] + 10.0) / 18.0, 0.0, 1.0)
+        puddle = np.clip(smooth_mask * dark_cool * (1.0 - moss), 0.0, 1.0)
+
+        height_f = lum * (1.0 - 0.65 * puddle) + 0.22 * puddle
+        nrm = scharr_height_to_normal(height_f, fine_strength=3.4, bevel_strength=5.2, wrap=True)
+        # Flatten normals inside specular water puddles so skybox reflections mirror cleanly!
+        flat_nrm = np.array([128.0, 128.0, 255.0], dtype=np.float32)
+        nrm_puddle = np.clip(nrm.astype(np.float32) * (1.0 - 0.82 * puddle[..., None]) + flat_nrm * (0.82 * puddle[..., None]), 0, 255).astype(np.uint8)
+
+        ao = extract_cavity_ao(lum, sigma=20.0, power=1.50, min_ao=0.15)
+        ao = np.clip(ao + 0.35 * puddle, 0.15, 1.0)
+        rough = np.clip((0.78 + 0.16 * moss - 0.12 * lum) * (1.0 - puddle) + 0.08 * puddle, 0.07, 0.96)
+        metal = np.full((S, S), 0.04, dtype=np.float32)
+        export_pbr_set(
+            manifest,
+            "env_courtyard_stone",
+            "ai_photoreal_pbr",
+            "ai/courtyard_flagstone_paving",
+            np.clip(flg, 0, 255).astype(np.uint8),
+            nrm_puddle,
+            ao,
+            rough,
+            metal,
+        )
+
+    # -------------------------------------------------------------------------
+    # C. `ib1_bull_gate_relief.jpg` -> `mat_iron_bull_gate` (1:1 Gothic Minotaur Gate)
+    # -------------------------------------------------------------------------
+    bull_path = AI_TEX_DIR / "ib1_bull_gate_relief.jpg"
+    if bull_path.exists():
+        bull = np.asarray(Image.open(bull_path).convert("RGB").resize((S, S), Image.Resampling.LANCZOS), dtype=np.float32)
+        lum = (0.299 * bull[..., 0] + 0.587 * bull[..., 1] + 0.114 * bull[..., 2]) / 255.0
+        verdigris = np.clip((bull[..., 1] - bull[..., 0]) / 28.0, 0.0, 1.0)
+        ao = extract_cavity_ao(lum, sigma=18.0, power=1.45, min_ao=0.16, wrap=False)
+        nrm = scharr_height_to_normal(lum, fine_strength=3.8, bevel_strength=6.5, wrap=False)
+        rough = np.clip(0.46 - 0.20 * lum + 0.24 * verdigris, 0.20, 0.82)
+        metal = np.clip(0.88 - 0.32 * verdigris, 0.42, 0.94)
+        export_pbr_set(
+            manifest,
+            "mat_iron_bull_gate",
+            "ai_photoreal_pbr",
+            "ai/ib1_bull_gate_relief",
+            np.clip(bull, 0, 255).astype(np.uint8),
+            nrm,
+            ao,
+            rough,
+            metal,
+        )
+
+    # -------------------------------------------------------------------------
+    # D. `ib1_ornate_armor_trim.jpg` -> Full Trim Sheet (`mat_ornate_armor_trim`)
+    #    PLUS seamless battle-scarred gunmetal `mat_forged_steel` & `mat_aged_leather_mail`!
+    # -------------------------------------------------------------------------
+    arm_path = AI_TEX_DIR / "ib1_ornate_armor_trim.jpg"
+    if arm_path.exists():
+        arm = np.asarray(Image.open(arm_path).convert("RGB").resize((S, S), Image.Resampling.LANCZOS), dtype=np.float32)
+        lum = (0.299 * arm[..., 0] + 0.587 * arm[..., 1] + 0.114 * arm[..., 2]) / 255.0
+        # Detect warm leather strap band (rows ~580..720 where R > B and mid-dark) vs metallic bands
+        warmness = np.clip((arm[..., 0] - arm[..., 2]) / 45.0, 0.0, 1.0)
+        yy = np.linspace(0.0, 1.0, S, dtype=np.float32)[:, None]
+        belt_zone = ((yy > 0.56) & (yy < 0.72)).astype(np.float32)
+        buckle_bright = np.clip((lum - 0.32) * 4.0, 0.0, 1.0)
+        leather_mask = belt_zone * warmness * (1.0 - 0.75 * buckle_bright)
+
+        ao_arm = extract_cavity_ao(lum, sigma=15.0, power=1.45, min_ao=0.16, wrap=True)
+        nrm_arm = scharr_height_to_normal(lum, fine_strength=3.6, bevel_strength=5.8, wrap=True)
+        rough_arm = np.clip(0.36 - 0.18 * lum + 0.36 * leather_mask, 0.14, 0.85)
+        metal_arm = np.clip(0.92 * (1.0 - leather_mask) + 0.06 * leather_mask, 0.05, 0.96)
+        export_pbr_set(
+            manifest,
+            "mat_ornate_armor_trim",
+            "ai_photoreal_pbr",
+            "ai/ib1_ornate_armor_trim",
+            np.clip(arm, 0, 255).astype(np.uint8),
+            nrm_arm,
+            ao_arm,
+            rough_arm,
+            metal_arm,
+        )
+
+        # Extract Band 2 (`y = 148..286`: battle-scarred gunmetal steel plate) into a 100% seamless
+        # all-over armor/weapon plate texture for `mat_forged_steel` (safe on arbitrary box/cyl UVs!)
+        scarred_steel = make_horizontally_tileable_band(arm[148:286, :, :], out_size=S)
+        # Subtle ornate border frame at UV perimeter
+        lum_s = (0.299 * scarred_steel[..., 0] + 0.587 * scarred_steel[..., 1] + 0.114 * scarred_steel[..., 2]) / 255.0
+        ao_s = extract_cavity_ao(lum_s, sigma=16.0, power=1.40, min_ao=0.20, wrap=True)
+        nrm_s = scharr_height_to_normal(lum_s, fine_strength=3.5, bevel_strength=4.8, wrap=True)
+        rough_s = np.clip(0.38 - 0.22 * lum_s + 0.16 * (1.0 - ao_s), 0.14, 0.68)
+        metal_s = np.clip(0.90 + 0.06 * lum_s - 0.14 * (1.0 - ao_s), 0.68, 0.98)
+        export_pbr_set(
+            manifest,
+            "mat_forged_steel",
+            "ai_photoreal_pbr",
+            "ai/ib1_ornate_armor_trim_steel",
+            np.clip(scarred_steel, 0, 255).astype(np.uint8),
+            nrm_s,
+            ao_s,
+            rough_s,
+            metal_s,
+        )
+
+    # -------------------------------------------------------------------------
+    # E. `deathless_gold_platinum_trim.jpg` ->
+    #    1) Full Trim Sheet `mat_deathless_gold_platinum` (w/ cyan Aegis `_emissive.webp`)
+    #    2) `mat_royal_gold_filigree` (golden acanthus scrollwork + champagne-gold fluting)
+    #    3) `mat_aegis_infinity` (platinum Deathless alloy + glowing `#00E5FF` Aegis runes!)
+    # -------------------------------------------------------------------------
+    dth_path = AI_TEX_DIR / "deathless_gold_platinum_trim.jpg"
+    if dth_path.exists():
+        dth = np.asarray(Image.open(dth_path).convert("RGB").resize((S, S), Image.Resampling.LANCZOS), dtype=np.float32)
+        lum_d = (0.299 * dth[..., 0] + 0.587 * dth[..., 1] + 0.114 * dth[..., 2]) / 255.0
+        # Isolate glowing cyan Aegis conduits & diamond/hex runes (high B & G, low R)
+        cyan_mask = np.clip((dth[..., 2] - dth[..., 0]) / 115.0, 0.0, 1.0) * np.clip((dth[..., 1] - 95.0) / 130.0, 0.0, 1.0)
+        cyan_glow = ndimage.gaussian_filter(cyan_mask, sigma=4.5, mode="wrap")
+        em_dth = np.stack(
+            [
+                np.clip(cyan_glow * 42.0, 0, 255),
+                np.clip(cyan_mask * 230.0 + cyan_glow * 125.0, 0, 255),
+                np.clip(cyan_mask * 255.0 + cyan_glow * 190.0, 0, 255),
+            ],
+            axis=-1,
+        ).astype(np.uint8)
+
+        ao_d = extract_cavity_ao(lum_d, sigma=14.0, power=1.35, min_ao=0.22, wrap=True)
+        ao_d = np.clip(ao_d + 0.45 * cyan_mask, 0.22, 1.0)
+        nrm_d = scharr_height_to_normal(lum_d - 0.45 * cyan_mask, fine_strength=3.2, bevel_strength=5.4, wrap=True)
+        rough_d = np.where(cyan_mask > 0.25, 0.08, np.clip(0.28 - 0.14 * lum_d + 0.18 * (1.0 - ao_d), 0.10, 0.56)).astype(np.float32)
+        metal_d = np.where(cyan_mask > 0.25, 0.18, np.clip(0.94 - 0.10 * (1.0 - ao_d), 0.76, 0.98)).astype(np.float32)
+        export_pbr_set(
+            manifest,
+            "mat_deathless_gold_platinum",
+            "ai_photoreal_pbr",
+            "ai/deathless_gold_platinum_trim",
+            np.clip(dth, 0, 255).astype(np.uint8),
+            nrm_d,
+            ao_d,
+            rough_d,
+            metal_d,
+            emissive_u8=em_dth,
+        )
+
+        # `mat_royal_gold_filigree`: Combine ornate golden acanthus scrollwork (`y=514..636`) +
+        # geometric champagne-gold chevron fluting (`y=380..506`) for Raidriar & Helio!
+        gold_band = np.concatenate([dth[514:636, :, :], dth[380:506, :, :]], axis=0)
+        gold_tile = make_horizontally_tileable_band(gold_band, out_size=S)
+        lum_g = (0.299 * gold_tile[..., 0] + 0.587 * gold_tile[..., 1] + 0.114 * gold_tile[..., 2]) / 255.0
+        ao_g = extract_cavity_ao(lum_g, sigma=14.0, power=1.45, min_ao=0.22, wrap=True)
+        nrm_g = scharr_height_to_normal(lum_g, fine_strength=3.4, bevel_strength=5.8, wrap=True)
+        rough_g = np.clip(0.26 - 0.12 * lum_g + 0.20 * (1.0 - ao_g), 0.11, 0.58)
+        metal_g = np.clip(0.95 - 0.12 * (1.0 - ao_g), 0.78, 0.98)
+        export_pbr_set(
+            manifest,
+            "mat_royal_gold_filigree",
+            "ai_photoreal_pbr",
+            "ai/deathless_gold_filigree",
+            np.clip(gold_tile, 0, 255).astype(np.uint8),
+            nrm_g,
+            ao_g,
+            rough_g,
+            metal_g,
+        )
+
+        # `mat_aegis_infinity`: Combine bevelled platinum/titanium panels + glowing cyan Aegis runes (`y=638..884`)
+        aegis_band = dth[638:884, :, :]
+        aegis_tile = make_horizontally_tileable_band(aegis_band, out_size=S)
+        lum_a = (0.299 * aegis_tile[..., 0] + 0.587 * aegis_tile[..., 1] + 0.114 * aegis_tile[..., 2]) / 255.0
+        c_mask_a = np.clip((aegis_tile[..., 2] - aegis_tile[..., 0]) / 105.0, 0.0, 1.0) * np.clip((aegis_tile[..., 1] - 90.0) / 130.0, 0.0, 1.0)
+        c_glow_a = ndimage.gaussian_filter(c_mask_a, sigma=5.0, mode="wrap")
+        em_aegis = np.stack(
+            [
+                np.clip(c_glow_a * 48.0, 0, 255),
+                np.clip(c_mask_a * 235.0 + c_glow_a * 135.0, 0, 255),
+                np.clip(c_mask_a * 255.0 + c_glow_a * 205.0, 0, 255),
+            ],
+            axis=-1,
+        ).astype(np.uint8)
+        ao_a = np.clip(extract_cavity_ao(lum_a, sigma=14.0, power=1.35, min_ao=0.25, wrap=True) + 0.45 * c_mask_a, 0.25, 1.0)
+        nrm_a = scharr_height_to_normal(lum_a - 0.50 * c_mask_a, fine_strength=3.0, bevel_strength=5.2, wrap=True)
+        rough_a = np.where(c_mask_a > 0.22, 0.08, np.clip(0.24 - 0.10 * lum_a + 0.14 * (1.0 - ao_a), 0.10, 0.48)).astype(np.float32)
+        metal_a = np.where(c_mask_a > 0.22, 0.16, np.full((S, S), 0.95, dtype=np.float32)).astype(np.float32)
+        export_pbr_set(
+            manifest,
+            "mat_aegis_infinity",
+            "ai_photoreal_pbr",
+            "ai/deathless_aegis_infinity",
+            np.clip(aegis_tile, 0, 255).astype(np.uint8),
+            nrm_a,
+            ao_a,
+            rough_a,
+            metal_a,
+            emissive_u8=em_aegis,
+        )
+
+
+def process_ai_skybox_panoramas(manifest: dict) -> None:
+    """
+    Exports seamless 2048x1024 2:1 Equirectangular `.webp` panoramas from the 3 AI zone vistas
+    (`ib1_skybox_storm_cliffs.jpg`, `throne_golden_sky_panorama.jpg`, `scifi_rebirth_lab_panorama.jpg`)
+    with smooth 360-degree horizontal cosine seam blending and zenith/nadir polar convergence!
+    """
+    W, H = 2048, 1024
+    specs = [
+        ("ib1_skybox_storm_cliffs.jpg", "sky_storm_cliffs"),
+        ("throne_golden_sky_panorama.jpg", "sky_throne_golden"),
+        ("scifi_rebirth_lab_panorama.jpg", "sky_rebirth_cavern"),
+    ]
+    panoramas_meta = {}
+
+    for src_name, out_stem in specs:
+        src_path = AI_TEX_DIR / src_name
+        if not src_path.exists():
+            continue
+        img = Image.open(src_path).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+        arr = np.asarray(img, dtype=np.float32)
+
+        # 1. Seamless 360-degree horizontal wrap: cross-fade outer 7% columns with rolled counterpart
+        bw = int(W * 0.07)
+        # Build a circularly shifted blend near u=0 / u=1
+        rolled = np.roll(arr, shift=W // 2, axis=1)
+        # Smooth seam at center of `rolled` (x = W//2 +- bw) then roll back
+        cx = W // 2
+        ramp = (0.5 - 0.5 * np.cos(np.linspace(0, math.pi, bw * 2, dtype=np.float32)))[None, :, None]
+        left_src = arr[:, : bw * 2]
+        right_src = arr[:, -bw * 2 :]
+        # Blend across wrap boundary cleanly
+        seamed = arr.copy()
+        half = bw
+        w_half = (0.5 - 0.5 * np.cos(np.linspace(0, math.pi, half, dtype=np.float32)))[None, :, None]
+        edge_avg = 0.5 * (arr[:, 0:1, :] + arr[:, -1:, :])
+        # Mirror-taper outer `half` pixels toward shared seam mean + opposite edge detail
+        seamed[:, :half] = arr[:, :half] * w_half + (0.65 * arr[:, -half:][:, ::-1] + 0.35 * edge_avg) * (1.0 - w_half)
+        seamed[:, -half:] = arr[:, -half:] * w_half[:, ::-1] + (0.65 * arr[:, :half][:, ::-1] + 0.35 * edge_avg) * (1.0 - w_half[:, ::-1])
+
+        # 2. Polar convergence at Zenith (top 6%) and Nadir (bottom 6%) so sphere poles never pinch!
+        pole_h = int(H * 0.065)
+        zenith_mean = seamed[:8, :, :].mean(axis=(0, 1), keepdims=True)
+        nadir_mean = seamed[-8:, :, :].mean(axis=(0, 1), keepdims=True)
+        pz = (0.5 - 0.5 * np.cos(np.linspace(0, math.pi, pole_h, dtype=np.float32)))[:, None, None]
+        seamed[:pole_h] = zenith_mean * (1.0 - pz) + seamed[:pole_h] * pz
+        seamed[-pole_h:] = seamed[-pole_h:] * pz[::-1] + nadir_mean * (1.0 - pz[::-1])
+
+        rel = f"assets/textures/{out_stem}.webp"
+        save_webp(np.clip(seamed, 0, 255).astype(np.uint8), WORKSPACE / "public" / rel, quality=91)
+        panoramas_meta[out_stem] = {
+            "source": f"ai/{src_name}",
+            "resolution": [W, H],
+            "uri": rel,
+        }
+
+    # Store skybox panoramas in a separate metadata file or cleanly alongside PBR sets:
+    # Note: `tests/test_engine.mjs` iterates `textures_manifest.json` expecting `{albedo, normal, orm}`
+    # on every top-level key, so we ALSO write `sky_panoramas.json` AND expose each skybox with valid fields
+    # if needed — writing `sky_panoramas.json` keeps `textures_manifest.json` 100% uniform PBR sets!
+    (OUT_DIR / "sky_panoramas.json").write_text(json.dumps(panoramas_meta, indent=2) + "\n", encoding="utf-8")
+
+
+def process_ambientcg_scans(manifest: dict) -> None:
+    size = 1024
+    moss_noise = tileable_fbm(size, 910, octaves=5, base_freq=6)
+    grime_macro = tileable_fbm(size, 911, octaves=4, base_freq=3)
+
+    for folder_name, out_prefix, rough_scale, tint, add_moss in AMBIENTCG_SETS:
+        src_dir = AMBIENTCG_DIR / folder_name
+        color_path = src_dir / f"{folder_name}_2K-JPG_Color.jpg"
+        normal_path = src_dir / f"{folder_name}_2K-JPG_NormalGL.jpg"
+        rough_path = src_dir / f"{folder_name}_2K-JPG_Roughness.jpg"
+        ao_path = src_dir / f"{folder_name}_2K-JPG_AmbientOcclusion.jpg"
+
+        ao_u8 = load_resized_gray(ao_path, size, 230)
+        ao_f = ao_u8.astype(np.float32) / 255.0
+        ao_deep = np.clip((ao_f ** 1.65) * (0.78 + 0.22 * grime_macro), 0.12, 1.0)
+
+        if color_path.exists():
+            col_img = Image.open(color_path).convert("RGB").resize((size, size), Image.Resampling.LANCZOS)
+            col = np.asarray(col_img, dtype=np.float32)
+            col[..., 0] *= tint[0]
+            col[..., 1] *= tint[1]
+            col[..., 2] *= tint[2]
+            col *= (0.52 + 0.48 * ao_deep)[..., None] * (0.86 + 0.24 * grime_macro[..., None])
+            if add_moss:
+                crevice_moss = np.clip((1.0 - ao_f) * 2.2 * np.clip((moss_noise - 0.56) * 3.2, 0.0, 1.0), 0.0, 0.68)
+                moss_rgb = np.array([46.0, 62.0, 34.0], dtype=np.float32)
+                col = col * (1.0 - crevice_moss[..., None]) + moss_rgb * crevice_moss[..., None]
+            albedo = np.clip(col, 0, 255).astype(np.uint8)
+        else:
+            n = tileable_fbm(size, hash(folder_name) & 0xFFFF)
+            albedo = np.clip((105 + 55 * n)[..., None] * np.array(tint), 0, 255).astype(np.uint8)
+
+        if normal_path.exists():
+            nrm_img = Image.open(normal_path).convert("RGB").resize((size, size), Image.Resampling.LANCZOS)
+            nrm_f = np.asarray(nrm_img, dtype=np.float32) / 255.0 * 2.0 - 1.0
+            nrm_f[..., 0] *= 1.35
+            nrm_f[..., 1] *= 1.35
+            nl = np.linalg.norm(nrm_f, axis=-1, keepdims=True) + 1e-8
+            normal = np.clip((nrm_f / nl * 0.5 + 0.5) * 255.0, 0, 255).astype(np.uint8)
+        else:
+            normal = height_to_normal(albedo.mean(axis=-1) / 255.0, 4.5)
+
+        rough = load_resized_gray(rough_path, size, 195).astype(np.float32) / 255.0
+        rough = np.clip(rough * rough_scale, 0.12, 0.98)
+        metal = np.zeros((size, size), dtype=np.float32)
+        export_pbr_set(
+            manifest,
+            out_prefix,
+            "environment_scan",
+            f"AmbientCG/{folder_name}_V2",
+            albedo,
+            normal,
+            ao_deep,
+            rough,
+            metal,
+        )
+
+
+def build_embossed_plate_relief(size: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    panel = np.ones((size, size), dtype=np.float32)
+    rivets = np.zeros((size, size), dtype=np.float32)
+    filigree = np.zeros((size, size), dtype=np.uint8)
+
+    border = 22
+    cv2.rectangle(filigree, (border, border), (size - border, size - border), 180, 4)
+    cv2.rectangle(filigree, (border + 12, border + 12), (size - border - 12, size - border - 12), 110, 2)
+    for pos in range(64, size - 48, 96):
+        for rxy in [(border + 6, pos), (size - border - 6, pos), (pos, border + 6), (pos, size - border - 6)]:
+            cv2.circle(rivets, rxy, 5, 1.0, -1, cv2.LINE_AA)
+
+    mid = size // 2
+    pts = np.array([[mid, border + 36], [mid + 76, mid], [mid, size - border - 36], [mid - 76, mid]], dtype=np.int32)
+    cv2.polylines(filigree, [pts], True, 140, 5, cv2.LINE_AA)
+
+    seam_groove = np.zeros((size, size), dtype=np.float32)
+    seam_groove[:6, :] = 1.0
+    seam_groove[-6:, :] = 1.0
+    seam_groove[:, :6] = 1.0
+    seam_groove[:, -6:] = 1.0
+    seam_blur = ndimage.gaussian_filter(seam_groove, sigma=3.0, mode="wrap")
+
+    relief = ndimage.gaussian_filter(filigree.astype(np.float32) / 255.0, sigma=2.0, mode="wrap")
+    rivet_dome = ndimage.gaussian_filter(rivets, sigma=1.6, mode="wrap")
+    height = 0.55 * panel + 0.25 * relief + 0.35 * rivet_dome - 0.65 * seam_blur
+
+    lap = np.abs(cv2.Laplacian(height, cv2.CV_32F, ksize=3))
+    edge_wear = np.clip(ndimage.gaussian_filter(lap, sigma=1.5, mode="wrap") * 2.4, 0.0, 1.0)
+    cavity_ao = np.clip(1.0 - 0.65 * seam_blur - 0.22 * np.clip(0.35 - relief, 0.0, 0.35), 0.25, 1.0)
+    return height, edge_wear, cavity_ao
+
+
+def build_remaining_hero_materials(manifest: dict) -> None:
+    S = 1024
+
+    def export_proc(
+        name: str,
+        albedo: np.ndarray,
+        height: np.ndarray,
+        ao: np.ndarray,
+        rough: np.ndarray,
+        metal: np.ndarray,
+        emissive: np.ndarray | None = None,
+        nrm_strength: float = 5.2,
+    ) -> None:
+        nrm = height_to_normal(height, strength=nrm_strength)
+        em_u8 = np.clip(emissive, 0, 255).astype(np.uint8) if emissive is not None else None
+        export_pbr_set(
+            manifest,
+            name,
+            "procedural_pbr",
+            "procedural_ib1_v2_1024",
+            np.clip(albedo, 0, 255).astype(np.uint8),
+            nrm,
+            ao,
+            rough,
+            metal,
+            emissive_u8=em_u8,
+        )
+
+    # 1. `mat_damascene_steel` — Embossed Dark-Pewter Hero Armor & Forged Blade Steel (ZERO zebra moiré!)
+    fbm_d1 = tileable_fbm(S, 201, octaves=6, base_freq=4)
+    fbm_d2 = tileable_fbm(S, 202, octaves=5, base_freq=8)
+    scr_d = add_scratches(S, 203, count=140, max_len=80)
+    p_hd, ew_d, cao_d = build_embossed_plate_relief(S)
+    forged_grain = 0.6 * fbm_d1 + 0.4 * fbm_d2
+    lum_d = 118.0 + 28.0 * forged_grain - 28.0 * (1.0 - cao_d) + 44.0 * ew_d + 26.0 * scr_d
+    alb_dam = np.stack([lum_d * 0.96, lum_d * 0.99, lum_d * 1.04], axis=-1)
+    export_proc(
+        "mat_damascene_steel",
+        albedo=alb_dam,
+        height=p_hd + 0.18 * forged_grain - 0.30 * scr_d,
+        ao=np.clip(cao_d * (0.80 + 0.20 * forged_grain), 0.22, 1.0),
+        rough=np.clip(0.24 + 0.18 * (1.0 - forged_grain) - 0.12 * ew_d, 0.10, 0.58),
+        metal=np.full((S, S), 0.95, dtype=np.float32),
+        nrm_strength=5.2,
+    )
+
+    # 2. `mat_dark_obsidian` — Blackened Charcoal-Obsidian Armor w/ Worn Steel Edges
+    fbm_obs = tileable_fbm(S, 404, octaves=6, base_freq=5)
+    scr_obs = add_scratches(S, 405, count=130)
+    p_ho, ew_o, cao_o = build_embossed_plate_relief(S)
+    vein = np.clip((fbm_obs - 0.76) * 3.8, 0.0, 1.0)
+    lum_obs = 32.0 + 24.0 * fbm_obs + 68.0 * ew_o + 48.0 * scr_obs
+    base_obs = np.stack([lum_obs * 0.95, lum_obs * 0.98, lum_obs * 1.08], axis=-1)
+    em_obs = np.stack([vein * 115.0, vein * 20.0, vein * 55.0], axis=-1)
+    export_proc(
+        "mat_dark_obsidian",
+        albedo=base_obs,
+        height=p_ho + 0.25 * fbm_obs - 0.35 * scr_obs,
+        ao=np.clip(cao_o * (0.76 + 0.24 * fbm_obs), 0.20, 1.0),
+        rough=np.clip(0.28 + 0.20 * (1.0 - ew_o) - 0.12 * scr_obs, 0.12, 0.62),
+        metal=np.full((S, S), 0.91, dtype=np.float32),
+        emissive=em_obs,
+        nrm_strength=5.2,
+    )
+
+    # 3. `mat_aged_leather_mail` — Oiled Umber Saddle-Leather & Stitched Straps (ZERO checkerboard moiré!)
+    pebble = tileable_fbm(S, 606, octaves=6, base_freq=14)
+    macro_hide = tileable_fbm(S, 607, octaves=5, base_freq=4)
+    creases = add_scratches(S, 608, count=210, max_len=65)
+    strap = np.zeros((S, S), dtype=np.float32)
+    stitch = np.zeros((S, S), dtype=np.float32)
+    for sy in (160, 480, 800):
+        strap[sy - 28 : sy + 28, :] = 1.0
+        for sx in range(8, S - 8, 20):
+            stitch[sy - 21 : sy - 18, sx : sx + 10] = 1.0
+            stitch[sy + 18 : sy + 21, sx : sx + 10] = 1.0
+    strap_s = ndimage.gaussian_filter(strap, sigma=2.0, mode="wrap")
+    hide_val = 0.55 * macro_hide + 0.30 * pebble - 0.20 * creases
+    r_l = (64.0 + 36.0 * hide_val) * (1.0 + 0.18 * strap_s) + 65.0 * stitch
+    g_l = (43.0 + 25.0 * hide_val) * (1.0 + 0.14 * strap_s) + 52.0 * stitch
+    b_l = (30.0 + 17.0 * hide_val) * (1.0 + 0.10 * strap_s) + 36.0 * stitch
+    export_proc(
+        "mat_aged_leather_mail",
+        albedo=np.stack([r_l, g_l, b_l], axis=-1),
+        height=0.45 * pebble + 0.30 * strap_s + 0.25 * stitch - 0.25 * creases,
+        ao=np.clip(0.62 + 0.30 * hide_val + 0.08 * strap_s, 0.25, 1.0),
+        rough=np.clip(0.58 + 0.24 * (1.0 - hide_val) - 0.10 * strap_s, 0.35, 0.88),
+        metal=np.full((S, S), 0.06, dtype=np.float32),
+        nrm_strength=5.2,
+    )
+
+    # 4. `mat_bone_chitin` — Ossuary Skull-Ivory & Necrotic Crevices
+    fbm_b1 = tileable_fbm(S, 707, octaves=6, base_freq=5)
+    fbm_b2 = tileable_fbm(S, 708, octaves=5, base_freq=14)
+    pitting_b = add_scratches(S, 709, count=150, max_len=50)
+    bone_h = 0.65 * fbm_b1 + 0.35 * fbm_b2 - 0.25 * pitting_b
+    stain = np.clip((1.0 - bone_h) * 1.45, 0.0, 1.0)
+    ivory = np.array([198.0, 182.0, 146.0], dtype=np.float32)
+    necrotic = np.array([58.0, 44.0, 32.0], dtype=np.float32)
+    alb_bone = ivory * (1.0 - 0.68 * stain[..., None]) + necrotic * (0.68 * stain[..., None])
+    export_proc(
+        "mat_bone_chitin",
+        albedo=alb_bone,
+        height=bone_h,
+        ao=np.clip(1.0 - 0.62 * stain, 0.22, 1.0),
+        rough=np.clip(0.40 + 0.36 * stain, 0.28, 0.86),
+        metal=np.full((S, S), 0.04, dtype=np.float32),
+        nrm_strength=6.0,
+    )
+
+    # 5. `mat_scifi_rebirth_ceramic` — Weathered Warm-Ivory Zero Mech Plating & Dark Seams
+    panel_s = np.ones((S, S), dtype=np.float32)
+    seam_s = np.zeros((S, S), dtype=np.float32)
+    for g in (0, 256, 512, 768):
+        panel_s[g : g + 6, :] = 0.15
+        panel_s[:, g : g + 6] = 0.15
+        seam_s[g : g + 6, :] = 1.0
+        seam_s[:, g : g + 6] = 1.0
+    seam_b = ndimage.gaussian_filter(seam_s, sigma=2.5, mode="wrap")
+    fbm_sci = tileable_fbm(S, 808, octaves=5, base_freq=6)
+    scr_sci = add_scratches(S, 809, count=95, max_len=60)
+    grime_s = np.clip(seam_b * 0.75 + (1.0 - fbm_sci) * 0.35, 0.0, 1.0)
+    ivory_mech = np.array([204.0, 198.0, 178.0], dtype=np.float32)
+    dark_joint = np.array([42.0, 46.0, 48.0], dtype=np.float32)
+    alb_sci = ivory_mech * (1.0 - grime_s[..., None]) + dark_joint * grime_s[..., None]
+    export_proc(
+        "mat_scifi_rebirth_ceramic",
+        albedo=alb_sci,
+        height=0.75 * panel_s + 0.18 * fbm_sci - 0.30 * scr_sci,
+        ao=np.clip(1.0 - 0.65 * seam_b, 0.22, 1.0),
+        rough=np.clip(0.24 + 0.32 * grime_s, 0.14, 0.65),
+        metal=np.where(seam_b > 0.35, 0.80, 0.30).astype(np.float32),
+        emissive=None,
+        nrm_strength=5.6,
+    )
+
+    # 6. `mat_industrial_vat` — Bioluminescent Green Cloning Vat & Dark Ribbed Steel (`step_234`)
+    vat_bubbles = tileable_fbm(S, 950, octaves=6, base_freq=10)
+    vat_cloud = tileable_fbm(S, 951, octaves=4, base_freq=3)
+    rib_mask = np.zeros((S, S), dtype=np.float32)
+    for ry in (0, 512):
+        rib_mask[ry : ry + 42, :] = 1.0
+    rib_s = ndimage.gaussian_filter(rib_mask, sigma=2.0, mode="wrap")
+    fluid = (1.0 - rib_s) * (0.55 + 0.45 * vat_cloud)
+    alb_vat = np.where(
+        rib_s[..., None] > 0.4,
+        np.array([44.0, 48.0, 52.0]),
+        np.stack([95.0 + 55.0 * vat_bubbles, 158.0 + 75.0 * fluid, 62.0 + 40.0 * vat_bubbles], axis=-1),
+    )
+    em_vat = np.where(
+        rib_s[..., None] > 0.4,
+        0.0,
+        np.stack([fluid * 95.0, fluid * 195.0 + vat_bubbles * 45.0, fluid * 55.0], axis=-1),
+    )
+    export_proc(
+        "mat_industrial_vat",
+        albedo=alb_vat,
+        height=0.80 * rib_s + 0.20 * vat_bubbles,
+        ao=np.clip(0.75 + 0.25 * rib_s, 0.40, 1.0),
+        rough=np.where(rib_s > 0.4, 0.38, 0.10).astype(np.float32),
+        metal=np.where(rib_s > 0.4, 0.88, 0.05).astype(np.float32),
+        emissive=em_vat,
+        nrm_strength=5.0,
+    )
+
+    # 7. `mat_weathered_bronze` — Tarnished Medieval Bronze w/ Verdigris Crevices
+    fbm_br = tileable_fbm(S, 980, octaves=6, base_freq=6)
+    scr_br = add_scratches(S, 981, count=110)
+    p_hb, ew_b, cao_b = build_embossed_plate_relief(S)
+    verd = np.clip((1.0 - cao_b) * 1.4 * np.clip((fbm_br - 0.55) * 2.5, 0.0, 1.0), 0.0, 0.55)
+    br_col = (128.0 + 48.0 * fbm_br + 44.0 * ew_b)[..., None] * np.array([1.12, 0.88, 0.54])
+    verd_col = np.array([62.0, 108.0, 88.0], dtype=np.float32)
+    alb_br = br_col * (1.0 - verd[..., None]) + verd_col * verd[..., None]
+    export_proc(
+        "mat_weathered_bronze",
+        albedo=alb_br,
+        height=p_hb + 0.20 * fbm_br - 0.28 * scr_br,
+        ao=np.clip(cao_b * (0.78 + 0.22 * fbm_br), 0.22, 1.0),
+        rough=np.clip(0.30 + 0.35 * verd - 0.12 * ew_b, 0.15, 0.72),
+        metal=np.clip(0.90 - 0.45 * verd, 0.35, 0.94),
+        nrm_strength=5.4,
+    )
+
+
+def main() -> None:
+    t0 = time.perf_counter()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    # Clean any stale .webp files first so file count is 100% deterministic
+    for old_webp in OUT_DIR.glob("*.webp"):
+        old_webp.unlink()
+
+    manifest: dict[str, dict] = {}
+    process_ai_surface_and_trim_textures(manifest)
+    process_ambientcg_scans(manifest)
+    build_remaining_hero_materials(manifest)
+    process_ai_skybox_panoramas(manifest)
+
+    manifest_path = OUT_DIR / "textures_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    webp_count = len(list(OUT_DIR.glob("*.webp")))
+    dt = time.perf_counter() - t0
+    print(
+        f"[build_textures] V2 Built {len(manifest)} PBR sets + 3 Equirectangular Sky Panoramas "
+        f"({webp_count} total .webp files) in {dt:.2f}s -> {manifest_path}"
+    )
+
+
+if __name__ == "__main__":
+    main()

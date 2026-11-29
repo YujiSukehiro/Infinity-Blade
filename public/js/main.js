@@ -1,0 +1,4291 @@
+/**
+ * Infinity Blade (2010, v1.0-v1.4) — Master 3D Game Orchestrator (`public/js/main.js`)
+ *
+ * Wires all 30 ES2024 modules (`engine/*`, `combat/*`, `data/*`, `game/*`, `ui/*`, `audio/*`)
+ * into a unified 60fps WebGL2 + iOS Safe-Area PWA experience AND supports deterministic
+ * headless execution under `node --test tests/test_full_game_loop.mjs`.
+ */
+
+import { Vec3, Quat, SpringDamper1D, clamp, lerp, intersectRaySphere } from './engine/math.js';
+import { GLTFInstance, uploadParsedGLB } from './engine/gltf_loader.js';
+import { CAMERA_STATES, CameraChoreographer } from './engine/camera_rails.js';
+import { InfinityBladeRenderer } from './engine/renderer_pbr.js';
+
+import { UIManager, UI_SCREENS } from './ui/ui_manager.js';
+import { WebAudioMixer, resolveIB1MusicTrack } from './audio/webaudio_mixer.js';
+
+import {
+  ALL_ITEMS,
+  ITEMS_BY_ID,
+  getEffectiveItemSpec,
+  isItemUnlockedInStore,
+} from './data/items_db.js';
+import { getRingAvailableSpells } from './data/spells_db.js';
+import { getTitanById, STAB_SOCKETS } from './data/enemies_db.js';
+import { ATTACK_CHAINS } from './combat/enemy_ai.js';
+import { CASTLE_NODES, getAvailableOutgoingLinks } from './data/castle_graph.js';
+import { CUTSCENES, VOICE_LINES } from './data/dialogue_pangean.js';
+
+import {
+  ALL_ACHIEVEMENT_IDS,
+  ACHIEVEMENTS_DB,
+  evaluateAndUnlockAchievements,
+} from './game/achievements.js';
+import {
+  SaveSystem,
+  STARTER_LOADOUT,
+  PROLOGUE_LOADOUT,
+} from './game/save_system.js';
+import {
+  beginCastleRun,
+  completePrologueNormal,
+  triggerNegativeBloodlineFromPrologue,
+  restartBloodlineOne,
+  computeNodeEncounterSpec,
+  advanceToCastleNode,
+  collectWorldPickup,
+  openCastleChest,
+  activateObeliskInDungeon,
+  recordNodeVictory,
+  handlePlayerDeath,
+  resolveGodKingMidFightChoice,
+  completeGodKingVictory,
+  completeRebirthChamberVictory,
+  continueCurrentCycleAfterArcharin,
+  startNewGamePlus as startBloodlineNewGamePlus,
+  SurvivorArenaSession,
+  MultiplayerArenaMatch,
+  ARENA_PLAYABLE_TITANS,
+} from './game/bloodlines.js';
+import {
+  EQUIP_SLOTS,
+  computePlayerTotals,
+  xpRequiredForNextLevel,
+  getItemMasteryTargetXP,
+  isItemMasteredInCycle,
+  computeBattleVictoryXP,
+  distributeBattleXPToLoadout,
+  masterItemWithGold,
+  equipItem,
+  buyStoreItem,
+  sellInventoryItem,
+  grantFreeItemDrop,
+  allocateSkillPoint,
+  resetAllocatedStats,
+  useHealthPotion,
+  restoreShieldBetweenBattles,
+  computeBattleGoldDrop,
+} from './game/progression_xp.js';
+
+import {
+  DIR,
+  DIR_VECTORS,
+  DIR_ANIM_CLIPS,
+  CombatInputController,
+} from './combat/gestures.js';
+import { MagicRuneRecognizer } from './combat/magic_runes.js';
+import {
+  FIXED_DT,
+  DUEL_STATES,
+  CombatFSM,
+  ArenaTitanController,
+} from './combat/combat_fsm.js';
+
+/* -------------------------------------------------------------------------- */
+/* Canonical 24-Bone Fallback Parsed GLB (Headless Node & Missing-File Guard) */
+/* -------------------------------------------------------------------------- */
+
+const CANONICAL_24_BONES = Object.freeze([
+  { name: 'Root', parent: -1, t: [0, 0, 0] },
+  { name: 'Hips', parent: 0, t: [0, 0.96, 0] },
+  { name: 'Spine', parent: 1, t: [0, 0.18, 0] },
+  { name: 'Chest', parent: 2, t: [0, 0.24, 0] },
+  { name: 'Neck', parent: 3, t: [0, 0.22, 0] },
+  { name: 'Head', parent: 4, t: [0, 0.14, 0] },
+  { name: 'Clavicle.L', parent: 3, t: [0.14, 0.16, 0] },
+  { name: 'UpperArm.L', parent: 6, t: [0.12, -0.04, 0] },
+  { name: 'ForeArm.L', parent: 7, t: [0, -0.28, 0] },
+  { name: 'Hand.L', parent: 8, t: [0, -0.25, 0] },
+  { name: 'ShieldMount.L', parent: 8, t: [0.05, -0.14, 0.06] },
+  { name: 'Clavicle.R', parent: 3, t: [-0.14, 0.16, 0] },
+  { name: 'UpperArm.R', parent: 11, t: [-0.12, -0.04, 0] },
+  { name: 'ForeArm.R', parent: 12, t: [0, -0.28, 0] },
+  { name: 'Hand.R', parent: 13, t: [0, -0.25, 0] },
+  { name: 'WeaponMount.R', parent: 14, t: [0, -0.04, 0.04] },
+  { name: 'Thigh.L', parent: 1, t: [0.12, -0.06, 0] },
+  { name: 'Shin.L', parent: 16, t: [0, -0.44, 0] },
+  { name: 'Foot.L', parent: 17, t: [0, -0.42, 0] },
+  { name: 'Toe.L', parent: 18, t: [0, -0.04, 0.12] },
+  { name: 'Thigh.R', parent: 1, t: [-0.12, -0.06, 0] },
+  { name: 'Shin.R', parent: 20, t: [0, -0.44, 0] },
+  { name: 'Foot.R', parent: 21, t: [0, -0.42, 0] },
+  { name: 'Toe.R', parent: 22, t: [0, -0.04, 0.12] },
+]);
+
+export function createProceduralFallbackParsedGLB(label = 'fallback') {
+  const nodes = CANONICAL_24_BONES.map((b, index) => ({
+    index,
+    name: b.name,
+    parent: b.parent,
+    children: [],
+    mesh: index === 0 ? 0 : null,
+    skin: index === 0 ? 0 : null,
+    translation: new Float32Array(b.t),
+    rotation: new Float32Array([0, 0, 0, 1]),
+    scale: new Float32Array([1, 1, 1]),
+    matrix: null,
+  }));
+  for (const nd of nodes) {
+    if (nd.parent >= 0) nodes[nd.parent].children.push(nd.index);
+  }
+
+  // Minimal valid box mesh so WebGL2 VAO upload & bounds work cleanly if needed
+  const positions = new Float32Array([
+    -0.25, 0.0, -0.2, 0.25, 0.0, -0.2, 0.25, 1.8, -0.2, -0.25, 1.8, -0.2,
+    -0.25, 0.0, 0.2, 0.25, 0.0, 0.2, 0.25, 1.8, 0.2, -0.25, 1.8, 0.2,
+  ]);
+  const normals = new Float32Array([
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+  ]);
+  const tangents = new Float32Array([
+    1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1,
+    1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1,
+  ]);
+  const uvs = new Float32Array([
+    0, 0, 1, 0, 1, 1, 0, 1,
+    0, 0, 1, 0, 1, 1, 0, 1,
+  ]);
+  const joints = new Uint8Array(8 * 4);
+  const weights = new Float32Array(8 * 4);
+  for (let i = 0; i < 8; i += 1) {
+    joints[i * 4] = 1;
+    weights[i * 4] = 1.0;
+  }
+  const indices = new Uint16Array([
+    0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7,
+    0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6,
+    0, 4, 7, 0, 7, 3, 1, 2, 6, 1, 6, 5,
+  ]);
+
+  const ibms = new Float32Array(24 * 16);
+  for (let i = 0; i < 24; i += 1) {
+    ibms[i * 16] = 1;
+    ibms[i * 16 + 5] = 1;
+    ibms[i * 16 + 10] = 1;
+    ibms[i * 16 + 15] = 1;
+  }
+
+  const clipDurations = {
+    Idle_Combat: 1.20,
+    Idle_Exploration: 1.20,
+    Idle_Store_Portrait: 1.20,
+    Draw_Unsheathe: 0.95,
+    Sheathe_Stow: 0.95,
+    Equip_Weapon_Flourish: 1.05,
+    Equip_Shield_Brace: 0.95,
+    Equip_Armor_Flex: 1.05,
+    Equip_Helm_Check: 0.90,
+    Equip_Ring_Check: 0.95,
+    Use_Potion_Drink: 1.30,
+  };
+  const clipNames = [
+    'Idle_Combat', 'Idle_Exploration', 'Idle_Store_Portrait',
+    'Intro_Taunt', 'Walk_Exploration',
+    'Draw_Unsheathe', 'Sheathe_Stow',
+    'Equip_Weapon_Flourish', 'Equip_Shield_Brace', 'Equip_Armor_Flex',
+    'Equip_Helm_Check', 'Equip_Ring_Check', 'Use_Potion_Drink',
+    'Slash_L2R', 'Slash_R2L', 'Slash_U2D', 'Slash_D2U',
+    'Slash_UL2DR', 'Slash_UR2DL', 'Slash_DL2UR', 'Slash_DR2UL',
+    'Combo_Finish_Heavy', 'Stab_Thrust', 'Dodge_Left', 'Dodge_Right',
+    'Block_Idle', 'Block_Impact', 'Block_Impact_Light', 'Shield_Break_Stagger',
+    'Parry_Deflect', 'Parry_Left', 'Parry_Right', 'Stepback_Retreat',
+    'Attack_Shield_Bash', 'Attack_Kick_Roundhouse', 'Attack_Punch_Backhand',
+    'Giant_Foot_Stomp', 'Giant_Pillar_Sweep', 'Dual_Cross_Scissor', 'GodKing_Infinity_Flurry',
+    'Dizzy_Stun_Open', 'Blade_Clash_Loop', 'Super_Activation',
+    'Magic_Cast_Rune', 'Hit_React', 'Death_Collapse',
+  ];
+  const animations = clipNames.map((name) => {
+    const dur = clipDurations[name] || 0.60;
+    return {
+      name,
+      duration: dur,
+      samplers: [
+        {
+          input: new Float32Array([0, dur * 0.5, dur]),
+          output: new Float32Array([0, 0, 0, 1, 0, 0.12, 0, 0.9927, 0, 0, 0, 1]),
+          interpolation: 'LINEAR',
+        },
+      ],
+      channels: [{ samplerIndex: 0, targetNode: 3, path: 'rotation' }],
+    };
+  });
+
+  return {
+    label,
+    nodes,
+    meshes: [
+      {
+        name: label,
+        primitives: [
+          {
+            positions,
+            normals,
+            tangents,
+            uvs,
+            joints,
+            weights,
+            indices,
+            vertexCount: 8,
+            indexCount: indices.length,
+            materialIndex: 0,
+          },
+        ],
+      },
+    ],
+    materials: [
+      {
+        name: 'default_steel',
+        baseColorFactor: new Float32Array([0.76, 0.78, 0.82, 1.0]),
+        metallicFactor: 0.88,
+        roughnessFactor: 0.32,
+        emissiveFactor: new Float32Array([0, 0, 0]),
+        baseColorTex: null,
+        ormTex: null,
+        normalTex: null,
+        emissiveTex: null,
+        doubleSided: true,
+      },
+    ],
+    images: [],
+    skins: [
+      {
+        name: 'Armature',
+        joints: Array.from({ length: 24 }, (_, i) => i),
+        inverseBindMatrices: ibms,
+      },
+    ],
+    animations,
+    boundsMin: new Float32Array([-0.25, 0, -0.2]),
+    boundsMax: new Float32Array([0.25, 1.8, 0.2]),
+  };
+}
+
+/**
+ * Lightweight Headless 3D Scene Adapter mirroring `InfinityBladeRenderer` when
+ * running in Node.js (`node --test`) or environments without a WebGL2 context.
+ */
+export class HeadlessSceneRenderer {
+  constructor(width = 960, height = 540) {
+    this.width = width;
+    this.height = height;
+    this.camera = new CameraChoreographer(width / height);
+    this.instances = new Set();
+    this.assetCache = new Map();
+    this.activeZoneNode = 'NODE_01';
+    this.hologramMode = null;
+    this.hologramOrigin = Vec3.create(0, 1.85, 0);
+    this.elapsedTime = 0;
+    this.vfx = {
+      trails: new Map(),
+      particles: [],
+      pushBladeSample: (key, base, tip, t, paletteKey) => {
+        this.vfx.trails.set(key, { base: [...base], tip: [...tip], t, paletteKey });
+      },
+      clearTrail: (key) => {
+        if (key) this.vfx.trails.delete(key);
+        else this.vfx.trails.clear();
+      },
+      spawnParrySparks: () => {},
+      spawnBloodAndArmorHit: () => {},
+      spawnShieldShatter: () => {},
+      spawnElementalBurst: () => {},
+    };
+  }
+
+  resizeToDisplaySize() {}
+  setZoneByNode(nodeId) { this.activeZoneNode = nodeId; }
+  setZonePalette() {}
+  triggerContactFlash() {}
+
+  async loadGLBAsset(url) {
+    if (this.assetCache.has(url)) return this.assetCache.get(url);
+    const parsed = createProceduralFallbackParsedGLB(url);
+    const asset = { parsed, gpuMeshes: null, url };
+    this.assetCache.set(url, asset);
+    return asset;
+  }
+
+  spawnInstance(uploadedAsset) {
+    const inst = new GLTFInstance(uploadedAsset);
+    this.instances.add(inst);
+    return inst;
+  }
+
+  removeInstance(inst) {
+    this.instances.delete(inst);
+  }
+
+  clearScene() {
+    this.instances.clear();
+    this.vfx.trails.clear();
+    this.hologramMode = null;
+  }
+
+  renderFrame(rawDt) {
+    const camStep = this.camera.update(rawDt);
+    const scaledDt = rawDt * camStep.worldTimeScale;
+    this.elapsedTime += scaledDt;
+    if (!camStep.hitstopActive) {
+      for (const inst of this.instances) {
+        inst.update(scaledDt);
+      }
+    }
+    return camStep;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Helpers: Cutscene Adapter, Slot Synchronization & Animation Clip Resolver  */
+/* -------------------------------------------------------------------------- */
+
+export function compileCutsceneForUI(cutsceneSpec, templateVars = {}) {
+  if (!cutsceneSpec) return null;
+  if (Array.isArray(cutsceneSpec.lines)) return cutsceneSpec;
+
+  const rawTitle = cutsceneSpec.titleCard
+    || (cutsceneSpec.titleCardTemplate
+      ? cutsceneSpec.titleCardTemplate
+          .replace('{YEARS}', String(templateVars.yearsLater ?? 20))
+          .replace('{BLOODLINE}', String(templateVars.bloodline ?? 1))
+      : '');
+
+  const lines = [];
+  for (const beat of cutsceneSpec.beats || []) {
+    if (beat.kind === 'dialogue' && beat.voiceLineId && VOICE_LINES[beat.voiceLineId]) {
+      const vl = VOICE_LINES[beat.voiceLineId];
+      lines.push({
+        voiceId: vl.id,
+        speaker: vl.speakerName,
+        pangean: vl.pangeanText,
+        english: vl.englishSubtitle,
+        durationSec: Math.max(2.2, vl.durationSec ?? 3.0),
+        anim: beat.anim || null,
+      });
+    } else if (beat.kind === 'camera_crane' || beat.kind === 'camera_orbit') {
+      lines.push({
+        voiceId: null,
+        speaker: '',
+        pangean: '',
+        english: rawTitle.replace(/\n/g, ' — '),
+        durationSec: Math.max(1.6, beat.durationSec ?? 2.2),
+        eyeFrom: beat.from || null,
+        eyeTo: beat.to || null,
+        lookAt: beat.lookAt || null,
+      });
+    } else if (beat.kind === 'gesture' && (beat.durationSec ?? 0) > 0) {
+      lines.push({
+        voiceId: null,
+        speaker: '',
+        pangean: '',
+        english: lines.length > 0 ? lines[lines.length - 1].english : rawTitle,
+        durationSec: Math.max(1.2, beat.durationSec),
+        actor: beat.actor || null,
+        anim: beat.anim || null,
+      });
+    } else if (beat.kind === 'action' && (beat.durationSec ?? 0) > 0) {
+      lines.push({
+        voiceId: null,
+        speaker: '',
+        pangean: '',
+        english: rawTitle.replace(/\n/g, ' — '),
+        durationSec: Math.min(2.6, Math.max(1.1, beat.durationSec)),
+        anim: beat.anim || null,
+      });
+    }
+  }
+
+  if (lines.length === 0) {
+    lines.push({
+      voiceId: null,
+      speaker: '',
+      pangean: '',
+      english: rawTitle || '',
+      durationSec: 1.8,
+    });
+  }
+
+  return {
+    id: cutsceneSpec.id,
+    title: rawTitle || cutsceneSpec.id,
+    musicTrack: cutsceneSpec.musicTrack || null,
+    lines,
+  };
+}
+
+/**
+ * Keeps `SaveSlotState` (`bloodlines.js` / `save_system.js`) and `progression_xp.js`
+ * (`itemProgress`, `unlockFlags`, `currentLevelXP`, `unspentSkillPoints`) 100% synced.
+ */
+export function syncSaveSlotState(slot) {
+  if (!slot.itemProgress) slot.itemProgress = {};
+  if (!Array.isArray(slot.ownedItems)) slot.ownedItems = [];
+  if (!slot.itemMastery) slot.itemMastery = {};
+  if (!slot.unlockFlags) {
+    slot.unlockFlags = {
+      defeatedGodKing: false,
+      defeatedZeroMech: false,
+      reachedNegativeBloodline10: false,
+      slainKuero: false,
+      slainGortoel: false,
+      slainEaloseum: false,
+    };
+  }
+
+  for (const item of ALL_ITEMS) {
+    if (!slot.itemProgress[item.id]) {
+      slot.itemProgress[item.id] = {
+        itemId: item.id,
+        owned: false,
+        xp: 0,
+        masteredCycle: -1,
+        everMastered: false,
+        masteryCount: 0,
+      };
+    }
+  }
+
+  // Bidirectional owned & XP sync
+  for (const id of slot.ownedItems) {
+    if (slot.itemProgress[id]) slot.itemProgress[id].owned = true;
+  }
+  for (const eqSlot of EQUIP_SLOTS) {
+    const eqId = slot.equipped?.[eqSlot];
+    if (eqId && slot.itemProgress[eqId]) {
+      slot.itemProgress[eqId].owned = true;
+    }
+  }
+
+  const rebuiltOwned = [];
+  for (const [id, rec] of Object.entries(slot.itemProgress)) {
+    if (rec.owned) rebuiltOwned.push(id);
+    const mLegacy = slot.itemMastery[id];
+    if (mLegacy && mLegacy.xp > rec.xp) {
+      rec.xp = mLegacy.xp;
+    }
+    slot.itemMastery[id] = {
+      xp: rec.xp,
+      masteredTier: rec.masteryCount || (rec.masteredCycle >= 0 ? rec.masteredCycle + 1 : 0),
+    };
+  }
+  slot.ownedItems = rebuiltOwned;
+
+  // Unlock flags sync
+  slot.defeatedGodKing = Boolean(slot.defeatedGodKing || slot.unlockFlags.defeatedGodKing || slot.godKingKillsTotal > 0);
+  slot.unlockFlags.defeatedGodKing = slot.defeatedGodKing;
+
+  slot.defeatedZeroMech = Boolean(slot.defeatedZeroMech || slot.unlockFlags.defeatedZeroMech || slot.newGamePlusEligible);
+  slot.unlockFlags.defeatedZeroMech = slot.defeatedZeroMech;
+
+  slot.reachedNegativeBloodline10 = Boolean(
+    slot.reachedNegativeBloodline10 ||
+    slot.darkMechUnlocked ||
+    slot.unlockFlags.reachedNegativeBloodline10 ||
+    slot.bloodline <= -10
+  );
+  slot.darkMechUnlocked = slot.reachedNegativeBloodline10;
+  slot.unlockFlags.reachedNegativeBloodline10 = slot.reachedNegativeBloodline10;
+
+  if (slot.soulCellsCleared) {
+    if (slot.soulCellsCleared.kuero) slot.unlockFlags.slainKuero = true;
+    if (slot.soulCellsCleared.gortoel) slot.unlockFlags.slainGortoel = true;
+    if (slot.soulCellsCleared.ealoseum) slot.unlockFlags.slainEaloseum = true;
+  }
+
+  slot.loanedNegativeBloodlineSet = Boolean(slot.darkMechLoanActive);
+  slot.restatCount = Math.max(slot.restatCount ?? 0, slot.statRespecCount ?? 0);
+  slot.statRespecCount = slot.restatCount;
+
+  const totals = computePlayerTotals(slot);
+  slot.maxHP = totals.maxHP;
+  if (typeof slot.currentHP !== 'number' || Number.isNaN(slot.currentHP)) {
+    slot.currentHP = totals.maxHP;
+  } else {
+    slot.currentHP = Math.max(0, Math.min(totals.maxHP, slot.currentHP));
+  }
+  slot.characterXP = slot.currentLevelXP ?? slot.characterXP ?? 0;
+  slot.currentLevelXP = slot.characterXP;
+
+  return totals;
+}
+
+function playBestClip(inst, candidates, opts = { loop: true, speed: 1.0, restart: true }) {
+  if (!inst) return false;
+  for (const name of candidates) {
+    if (!name) continue;
+    if (inst.playAnimation(name, opts)) return true;
+    const alt = name.replace('_Diag_', '_');
+    if (alt !== name && inst.playAnimation(alt, opts)) return true;
+  }
+  return inst.playAnimation(0, opts);
+}
+
+function isActorPlayingOneShot(inst) {
+  if (!inst) return false;
+  if (typeof inst.isPlayingOneShot === 'function') {
+    return Boolean(inst.isPlayingOneShot());
+  }
+  return Boolean(
+    !inst.animLoop &&
+    inst.activeAnim &&
+    inst.animTime < inst.activeAnim.duration * 0.90 &&
+    inst.activeAnim.name !== 'Death_Collapse'
+  );
+}
+
+/**
+ * Standard slab Ray-vs-AABB intersection (`t >= 0` on hit, `-1` on miss).
+ */
+export function intersectRayAABB(rayOrigin, rayDir, boxMin, boxMax) {
+  let tmin = 0.0;
+  let tmax = Infinity;
+  for (let i = 0; i < 3; i += 1) {
+    const o = rayOrigin[i];
+    const d = rayDir[i];
+    const bMin = boxMin[i];
+    const bMax = boxMax[i];
+    if (Math.abs(d) < 1e-8) {
+      if (o < bMin || o > bMax) return -1;
+    } else {
+      let t1 = (bMin - o) / d;
+      let t2 = (bMax - o) / d;
+      if (t1 > t2) {
+        const tmp = t1;
+        t1 = t2;
+        t2 = tmp;
+      }
+      tmin = Math.max(tmin, t1);
+      tmax = Math.min(tmax, t2);
+      if (tmin > tmax) return -1;
+    }
+  }
+  return tmin >= 0 ? tmin : tmax >= 0 ? 0 : -1;
+}
+
+/**
+ * Clamps a 3D blade segment `[segA, segB]` onto a defender's 3D hurtbox AABB `[boxMin, boxMax]`
+ * so parry sparks, blood, and contact flashes ignite right on the 3D blade/armor intersection!
+ */
+function clampBladeSegmentToHurtbox(segA, segB, boxMin, boxMax, out = Vec3.create()) {
+  let bestDistSq = Infinity;
+  let bestX = (boxMin[0] + boxMax[0]) * 0.5;
+  let bestY = (boxMin[1] + boxMax[1]) * 0.5;
+  let bestZ = (boxMin[2] + boxMax[2]) * 0.5;
+
+  for (let s = 0; s <= 6; s += 1) {
+    const t = s / 6;
+    const px = segA[0] + (segB[0] - segA[0]) * t;
+    const py = segA[1] + (segB[1] - segA[1]) * t;
+    const pz = segA[2] + (segB[2] - segA[2]) * t;
+    const cx = clamp(px, boxMin[0], boxMax[0]);
+    const cy = clamp(py, boxMin[1], boxMax[1]);
+    const cz = clamp(pz, boxMin[2], boxMax[2]);
+    const dSq = (px - cx) ** 2 + (py - cy) ** 2 + (pz - cz) ** 2;
+    if (dSq < bestDistSq) {
+      bestDistSq = dSq;
+      bestX = cx;
+      bestY = cy;
+      bestZ = cz;
+    }
+  }
+  return Vec3.set(out, bestX, bestY, bestZ);
+}
+
+/**
+ * Computes true sword-fighting standoff positions (`~2.05m` Knight/Dual, `~2.35m` Brute,
+ * `~2.75m` Giant/Mech) centered on the room's encounter midpoint so 3D blades physically reach!
+ */
+export function resolveCombatStandoffPositions(nodeId, rigClass = 'RIG_A_KNIGHT') {
+  const enc = CASTLE_NODES[nodeId]?.encounter;
+  const pRaw = enc?.playerCombatPos || [0, 0, 0.85];
+  const tRaw = enc?.titanSpawnPos || [0, 0, -1.20];
+  const midX = (pRaw[0] + tRaw[0]) * 0.5;
+  const midY = (pRaw[1] + tRaw[1]) * 0.5;
+  const midZ = (pRaw[2] + tRaw[2]) * 0.5;
+
+  let separation = 2.05;
+  if (rigClass === 'RIG_D_GIANT' || rigClass === 'RIG_E_MECH') {
+    separation = 2.75;
+  } else if (rigClass === 'RIG_B_BRUTE') {
+    separation = 2.35;
+  }
+
+  const signZ = pRaw[2] >= tRaw[2] ? 1.0 : -1.0;
+  return {
+    playerPos: [midX, midY, midZ + signZ * (separation * 0.5)],
+    titanPos: [midX, midY, midZ - signZ * (separation * 0.5)],
+    separation,
+  };
+}
+
+const DIR_NUM_TO_TRAVEL_KEY = ['R', 'UR', 'U', 'UL', 'L', 'DL', 'D', 'DR'];
+
+function extractSwingTravelKey(swing) {
+  if (!swing) return 'L';
+  if (typeof swing.incomingDir === 'string') return swing.incomingDir.toUpperCase();
+  if (typeof swing.swingTravelDir === 'number') {
+    return DIR_NUM_TO_TRAVEL_KEY[swing.swingTravelDir & 7] || 'L';
+  }
+  if (typeof swing.swingTravelDir === 'string') {
+    return swing.swingTravelDir.toUpperCase();
+  }
+  const traj = String(swing.trajectory || '').replace(/\s+/g, '');
+  const arrowIdx = traj.indexOf('->');
+  if (arrowIdx >= 0) {
+    const rhs = traj.slice(arrowIdx + 2).toUpperCase();
+    if (rhs === 'DOWN') return 'D';
+    if (rhs === 'UP') return 'U';
+    return rhs;
+  }
+  return 'D';
+}
+
+function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
+  if (!swing) {
+    return { candidates: ['Slash_L2R', 'Intro_Taunt'], speed: 1.0 };
+  }
+  const cat = String(swing.attackCategory || 'WEAPON_LIGHT').toUpperCase();
+  const rig = dbTitan?.rigClass || 'RIG_A_KNIGHT';
+  const candidates = [];
+
+  if (cat === 'SHIELD_BASH') {
+    candidates.push('Attack_Shield_Bash', 'Block_Impact', 'Slash_L2R');
+  } else if (cat === 'FOOT_STOMP') {
+    candidates.push('Giant_Foot_Stomp', 'Attack_Kick_Roundhouse', 'Slash_U2D');
+  } else if (cat === 'BODY_KICK') {
+    candidates.push('Attack_Kick_Roundhouse', 'Giant_Foot_Stomp', 'Slash_R2L');
+  } else if (cat === 'BODY_PUNCH' || cat === 'BODY_PUNCH_SWEEP' || cat === 'GRAB_BITE') {
+    candidates.push('Attack_Punch_Backhand', 'Combo_Finish_Heavy', 'Slash_R2L');
+  } else {
+    const travel = extractSwingTravelKey(swing);
+    const isFinisher = Boolean(
+      swing.isFinalChainPip ||
+      swing.triggersBlockBreakOnFinal ||
+      swing.isHeavyOvercommit ||
+      swing.isChop
+    );
+    if (isFinisher) {
+      if (dbTitan?.id === 'titan_07') candidates.push('GodKing_Infinity_Flurry', 'Combo_Finish_Heavy');
+      else if (rig === 'RIG_D_GIANT') candidates.push('Giant_Pillar_Sweep', 'Combo_Finish_Heavy');
+      else if (rig === 'RIG_C_DUAL') candidates.push('Dual_Cross_Scissor', 'Combo_Finish_Heavy');
+      else if (travel === 'D' || travel === 'CENTER') candidates.push('Combo_Finish_Heavy');
+    }
+
+    switch (travel) {
+      case 'R':
+        candidates.push('Slash_L2R', 'Slash_UL2DR');
+        break;
+      case 'L':
+        candidates.push('Slash_R2L', 'Slash_UR2DL');
+        break;
+      case 'D':
+      case 'CENTER':
+        candidates.push('Slash_U2D', 'Combo_Finish_Heavy');
+        break;
+      case 'U':
+        candidates.push('Slash_D2U', 'Slash_DL2UR');
+        break;
+      case 'DR':
+        candidates.push('Slash_UL2DR', 'Slash_Diag_UL2DR', 'Slash_L2R');
+        break;
+      case 'DL':
+        candidates.push('Slash_UR2DL', 'Slash_Diag_UR2DL', 'Slash_R2L');
+        break;
+      case 'UR':
+        candidates.push('Slash_DL2UR', 'Slash_Diag_DL2UR', 'Slash_D2U');
+        break;
+      case 'UL':
+        candidates.push('Slash_DR2UL', 'Slash_Diag_DR2UL', 'Slash_R2L');
+        break;
+      default:
+        candidates.push('Slash_L2R', 'Slash_R2L');
+        break;
+    }
+  }
+  candidates.push('Slash_L2R', 'Intro_Taunt');
+
+  let clipDur = 0.95;
+  if (titanInst?.parsed?.animations) {
+    for (const cName of candidates) {
+      const found = titanInst.parsed.animations.find(
+        (a) => a.name === cName || a.name === cName.replace('_Diag_', '_')
+      );
+      if (found && found.duration > 0.1) {
+        clipDur = found.duration;
+        break;
+      }
+    }
+  }
+  const windupSec = Math.max(0.22, swing.scaledWindupSec ?? swing.windupDurationSec ?? 0.55);
+  const speed = clamp((clipDur * 0.46) / windupSec, 0.75, 2.15);
+  return { candidates, speed };
+}
+
+function resolveParryClipCandidates(evt) {
+  const sx = Number(evt?.swipeX ?? (evt?.dir != null ? DIR_VECTORS[evt.dir & 7]?.x : 0) ?? 0);
+  const fallbackSlash = evt?.dir != null ? DIR_ANIM_CLIPS[evt.dir & 7] : 'Slash_L2R';
+  if (sx < -0.25) return ['Parry_Left', 'Parry_Deflect', fallbackSlash];
+  if (sx > 0.25) return ['Parry_Right', 'Parry_Deflect', fallbackSlash];
+  return ['Parry_Deflect', 'Parry_Left', fallbackSlash];
+}
+
+function enchantmentTierSymbol(tierNum = 0) {
+  if (tierNum <= 0) return 'none';
+  return '+'.repeat(Math.min(4, tierNum));
+}
+
+function resolveTrailPaletteKey(weaponSpec) {
+  if (!weaponSpec) return 'physical';
+  if (weaponSpec.id === 'wpn_43') return 'infinity';
+  if (weaponSpec.id === 'wpn_20' || weaponSpec.id === 'wpn_30') return 'rainbow';
+  const elemType = weaponSpec.element?.type ? String(weaponSpec.element.type).toLowerCase() : null;
+  if (elemType && ['fire', 'ice', 'shock', 'poison', 'light', 'dark', 'drain'].includes(elemType)) {
+    return elemType;
+  }
+  return 'physical';
+}
+
+/**
+ * Computes Y-axis yaw (radians) so a `.glb` authored facing `+Z` in local space
+ * turns to face `faceTarget` on the XZ plane (`yaw = atan2(dx, dz)`).
+ */
+function computeYawFacing(fromPos, faceTarget) {
+  if (!fromPos || !faceTarget) return 0;
+  const dx = faceTarget[0] - fromPos[0];
+  const dz = faceTarget[2] - fromPos[2];
+  if (Math.hypot(dx, dz) < 1e-5) return 0;
+  return Math.atan2(dx, dz);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Master Game Orchestrator (`InfinityBladeGame`)                             */
+/* -------------------------------------------------------------------------- */
+
+export class InfinityBladeGame {
+  constructor({
+    canvas = null,
+    uiRoot = null,
+    storageBackend = null,
+    renderer = null,
+    audio = null,
+    rng = Math.random,
+  } = {}) {
+    this.canvas = canvas;
+    this.uiRoot = uiRoot;
+    this.rng = rng;
+
+    this.saveSystem = new SaveSystem(storageBackend);
+    this.settings = this.saveSystem.loadGlobalSettings();
+    this.activeSlotIndex = this.settings.activeSlotIndex ?? 0;
+    this.slot = this.saveSystem.getOrCreateSlot(this.activeSlotIndex);
+    syncSaveSlotState(this.slot);
+
+    this.audio = audio || new WebAudioMixer({
+      musicVolume: this.settings.musicVolume,
+      sfxVolume: this.settings.sfxVolume,
+      voVolume: this.settings.voiceVolume,
+    });
+
+    if (renderer) {
+      this.renderer = renderer;
+    } else if (canvas && typeof canvas.getContext === 'function') {
+      try {
+        this.renderer = new InfinityBladeRenderer(canvas, { maxDpr: 2.0 });
+      } catch {
+        this.renderer = new HeadlessSceneRenderer(canvas.width || 960, canvas.height || 540);
+      }
+    } else {
+      this.renderer = new HeadlessSceneRenderer(960, 540);
+    }
+
+    this.ui = uiRoot ? new UIManager({ root: uiRoot, audio: this.audio }) : null;
+    if (this.ui) {
+      this.ui.setDodgeButtonScale(this.settings.dodgeButtonScale);
+      this._bindUIActions();
+    }
+
+    this.runeRecognizer = new MagicRuneRecognizer();
+    this.combatInput = new CombatInputController({
+      viewportWidth: this._viewportWidth(),
+      viewportHeight: this._viewportHeight(),
+      dodgeSizeScale: this.settings.dodgeButtonScale,
+    });
+
+    // Active 3D scene handles
+    this.sceneActors = {
+      arena: null,
+      siris: null,
+      titan: null,
+      worldProps: [], // [{ id, kind, position, radius, instance }]
+    };
+
+    // Runtime mode state
+    this.phase = 'TITLE'; // 'TITLE' | 'CUTSCENE' | 'EXPLORATION' | 'COMBAT' | 'STORE' | 'MODAL' | 'ARENA_PVP'
+    this.combatPaused = false;
+    this.combatFSM = null;
+    this.currentEncounterSpec = null;
+    this.rebirthPhase = 1; // 1 = Zero Mech, 2 = Archarin
+    this.postCutsceneCallback = null;
+    this.activeCutsceneCompiled = null;
+    this.cutsceneElapsedSec = 0;
+    this._pendingBloodlineVow = null;
+    this.returnScreenAfterStore = UI_SCREENS.EXPLORATION;
+    this.storePortraitYawDeg = -22.0; // Heroic 3/4 right-58% Inventory/Store portrait yaw
+
+    // Update 1.3 Arena sessions
+    this.survivorSession = null;
+    this.mpMatch = null;
+    this.mpUnlockedTiers = new Set([1]);
+    this.mpLobbyCountdownSec = 0;
+    this.arenaTitanCtrl = null;
+    this.aiKnightCooldownSec = 0.65;
+
+    // V4 Combat Range, Lateral Dodge (±0.46m) & Step-In Strike Lunge (+0.32m) Springs
+    this.combatPlayerAnchor = Vec3.create(0, 0, 1.025);
+    this.combatTitanAnchor = Vec3.create(0, 0, -1.025);
+    this.playerLateralSpring = new SpringDamper1D(0, 0.80, 18.0);
+    this.playerLungeSpring = new SpringDamper1D(0, 0.82, 20.0);
+    this.playerLungeHoldSec = 0;
+    this.titanLungeSpring = new SpringDamper1D(0, 0.80, 16.0);
+
+    // V5 Diegetic Unsheathe/Sheathe Transfers, Store Flourish Trails & Playtest Bot
+    this._pendingGearTransfer = null; // { mode: 'UNSHEATHE' | 'SHEATHE', remainSec: number }
+    this._storeTrailRemainSec = 0;
+    this._pendingVictoryModal = null; // { remainSec: number, screenData: object }
+    this._transitionLock = false;
+    this.playtestBot = null;
+
+    this._unbindCanvasInput = null;
+    this._rafId = null;
+    this._lastFrameMs = null;
+
+    if (canvas && typeof canvas.addEventListener === 'function') {
+      this._bindViewportAnd3DPicking(canvas);
+    }
+  }
+
+  _viewportWidth() {
+    return this.canvas?.clientWidth || this.canvas?.width || this.renderer.width || 960;
+  }
+
+  _viewportHeight() {
+    return this.canvas?.clientHeight || this.canvas?.height || this.renderer.height || 540;
+  }
+
+  _persist() {
+    syncSaveSlotState(this.slot);
+    this.saveSystem.saveSlot(this.activeSlotIndex, this.slot);
+  }
+
+  _notifyAchievements(newlyUnlocked = []) {
+    if (!this.ui || !Array.isArray(newlyUnlocked)) return;
+    for (const ach of newlyUnlocked) {
+      this.ui.showAchievementToast(ach.title, ach.points);
+    }
+  }
+
+  _getWorldEnchantmentTiers() {
+    const totals = syncSaveSlotState(this.slot);
+    const helmEnch = totals.resolvedGear.helmet?.enchantment;
+    return {
+      goldDropTier: helmEnch?.type === 'goldDrop' ? enchantmentTierSymbol(helmEnch.tier) : 'none',
+      lifeDropTier: helmEnch?.type === 'lifeDrop' ? enchantmentTierSymbol(helmEnch.tier) : 'none',
+      goldPlusTier: helmEnch?.type === 'gold' ? enchantmentTierSymbol(helmEnch.tier) : 'none',
+      itemDropTier: helmEnch?.type === 'itemDrop' ? enchantmentTierSymbol(helmEnch.tier) : 'none',
+    };
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Safe 3D GLB Loader & Modular Equipment Attachment                        */
+  /* ------------------------------------------------------------------------ */
+
+  async _safeLoadGLB(path) {
+    try {
+      return await this.renderer.loadGLBAsset(path);
+    } catch {
+      const fallbackParsed = createProceduralFallbackParsedGLB(path);
+      if (this.renderer.gl && this.renderer.fallbackTextures) {
+        const uploaded = await uploadParsedGLB(
+          this.renderer.gl,
+          fallbackParsed,
+          this.renderer.fallbackTextures
+        );
+        this.renderer.assetCache.set(path, uploaded);
+        return uploaded;
+      }
+      const headlessAsset = { parsed: fallbackParsed, gpuMeshes: null, url: path };
+      this.renderer.assetCache.set(path, headlessAsset);
+      return headlessAsset;
+    }
+  }
+
+  async spawnEquippedKnight(position = [0, 0, 1.8], equippedOverride = null, faceTarget = null) {
+    if (this.sceneActors.siris) {
+      this.renderer.removeInstance(this.sceneActors.siris);
+      this.sceneActors.siris = null;
+    }
+
+    const eq = equippedOverride || this.slot.equipped || STARTER_LOADOUT;
+    const armSpec = getEffectiveItemSpec(eq.armor || 'arm_01');
+    const wpnSpec = getEffectiveItemSpec(eq.weapon || 'wpn_01');
+    const shdSpec = getEffectiveItemSpec(eq.shield || 'shd_01');
+    const hlmSpec = getEffectiveItemSpec(eq.helmet || 'hlm_01');
+
+    const [armAsset, wpnAsset, shdAsset, hlmAsset] = await Promise.all([
+      this._safeLoadGLB(armSpec?.modelPath || `assets/models/equipment/siris_${eq.armor || 'arm_01'}.glb`),
+      this._safeLoadGLB(wpnSpec?.modelPath || `assets/models/equipment/${eq.weapon || 'wpn_01'}.glb`),
+      this._safeLoadGLB(shdSpec?.modelPath || `assets/models/equipment/${eq.shield || 'shd_01'}.glb`),
+      this._safeLoadGLB(hlmSpec?.modelPath || `assets/models/equipment/${eq.helmet || 'hlm_01'}.glb`),
+    ]);
+
+    const siris = this.renderer.spawnInstance(armAsset);
+    // All character/armor/helmet/shield `.glb`s face `+Z` in local space:
+    // - On Title & Character/Store Turntable (camera at `+Z`): `faceTarget` is `+Z` (`yaw = 0`).
+    // - In Combat / Cutscenes / Arena (`player` at `+Z`, `titan` at `-Z`): `faceTarget` is `-Z` (`yaw = Math.PI`).
+    const resolvedTarget =
+      faceTarget ||
+      (this.phase === 'TITLE' || this.phase === 'STORE'
+        ? [position[0], position[1], position[2] + 1.0]
+        : [0, 0, -2.2]);
+    const yaw = computeYawFacing(position, resolvedTarget);
+    const rot = Quat.setAxisAngle(Quat.create(), [0, 1, 0], yaw);
+    siris.setTransform(position, rot, 1.0);
+    siris.visible = true;
+
+    const wpnInst = new GLTFInstance(wpnAsset);
+    const shdInst = new GLTFInstance(shdAsset);
+    const hlmInst = new GLTFInstance(hlmAsset);
+    this._cacheOrigRootPose(wpnInst);
+    this._cacheOrigRootPose(shdInst);
+
+    siris.attachEquipment('weapon', wpnInst);
+    siris.attachEquipment('shield', shdInst);
+    siris.attachEquipment('helmet', hlmInst);
+    siris._gearStowedOnBack = false;
+    siris._inStorePortraitStage = false;
+    siris._spawnedEquippedIds = {
+      armor: eq.armor || 'arm_01',
+      weapon: eq.weapon || 'wpn_01',
+      shield: eq.shield || 'shd_01',
+      helmet: eq.helmet || 'hlm_01',
+      ring: eq.ring || null,
+    };
+
+    if (this.phase === 'EXPLORATION') {
+      siris.desiredIdleClip = 'Idle_Exploration';
+      this._setKnightGearStowedOnBack(siris, true);
+      playBestClip(siris, ['Idle_Exploration', 'Idle_Combat']);
+    } else {
+      siris.desiredIdleClip = 'Idle_Combat';
+      playBestClip(siris, ['Idle_Combat']);
+    }
+
+    this.sceneActors.siris = siris;
+    return siris;
+  }
+
+  _cacheOrigRootPose(inst) {
+    if (!inst || inst._origRootPoses) return;
+    inst._origRootPoses = inst.parsed.nodes.map((nd) => ({
+      t: new Float32Array(nd.translation),
+      r: new Float32Array(nd.rotation),
+    }));
+  }
+
+  /**
+   * 1:1 IB1 3rd-Person Exploration Back-Stow (`step_356_shot_1` & `step_356_shot_2`)
+   * with V5 zero-pop world-space `smoothTransferSec` socket handoff:
+   * - `stowed = true`: attaches Sword & Shield to `ChestMount` on Siris's back.
+   * - `stowed = false`: restores Sword & Shield to `WeaponMountR` & `ShieldMountL`.
+   */
+  _setKnightGearStowedOnBack(siris, stowed, { smoothTransferSec = 0 } = {}) {
+    if (!siris) return;
+    const wpnAtt = siris.attachments.get('weapon');
+    const shdAtt = siris.attachments.get('shield');
+    const chestNodeIdx =
+      siris.nodeNameMap?.get('ChestMount') ??
+      siris.nodeNameMap?.get('Chest') ??
+      siris.nodeNameMap?.get('spine_03') ??
+      siris.nodeNameMap?.get('spine_02') ??
+      siris.resolveBoneNode('ChestMount', 3);
+
+    if (wpnAtt?.instance) {
+      const wInst = wpnAtt.instance;
+      this._cacheOrigRootPose(wInst);
+      for (let i = 0; i < wInst.parsed.nodes.length; i += 1) {
+        const nd = wInst.parsed.nodes[i];
+        const orig = wInst._origRootPoses[i];
+        if (nd.parent < 0 && stowed) {
+          Vec3.set(wInst.localTranslations[i], -0.14, 0.28, -0.18);
+          Quat.setAxisAngle(wInst.localRotations[i], [0, 0, 1], -2.52);
+          nd._animDirty = true;
+        } else if (orig) {
+          Vec3.copy(wInst.localTranslations[i], orig.t);
+          Quat.copy(wInst.localRotations[i], orig.r);
+          nd._animDirty = true;
+        }
+      }
+      wInst.updateMatrices();
+      siris.attachEquipment('weapon', wInst, stowed ? chestNodeIdx : null, { smoothTransferSec });
+    }
+
+    if (shdAtt?.instance) {
+      const sInst = shdAtt.instance;
+      this._cacheOrigRootPose(sInst);
+      const rotY180 = Quat.setAxisAngle(Quat.create(), [0, 1, 0], Math.PI);
+      const tiltBack = Quat.setAxisAngle(Quat.create(), [1, 0, 0], -0.10);
+      const backShieldRot = Quat.multiply(Quat.create(), rotY180, tiltBack);
+
+      for (let i = 0; i < sInst.parsed.nodes.length; i += 1) {
+        const nd = sInst.parsed.nodes[i];
+        const orig = sInst._origRootPoses[i];
+        if (nd.parent < 0 && stowed) {
+          Vec3.set(sInst.localTranslations[i], 0.02, 0.12, -0.23);
+          Quat.copy(sInst.localRotations[i], backShieldRot);
+          nd._animDirty = true;
+        } else if (orig) {
+          Vec3.copy(sInst.localTranslations[i], orig.t);
+          Quat.copy(sInst.localRotations[i], orig.r);
+          nd._animDirty = true;
+        }
+      }
+      sInst.updateMatrices();
+      siris.attachEquipment('shield', sInst, stowed ? chestNodeIdx : null, { smoothTransferSec });
+    }
+
+    siris._gearStowedOnBack = Boolean(stowed);
+    siris.updateMatrices();
+  }
+
+  _flushPendingGearTransfer({ immediate = false } = {}) {
+    if (!this._pendingGearTransfer) return;
+    const { mode } = this._pendingGearTransfer;
+    this._pendingGearTransfer = null;
+    const siris = this.sceneActors.siris;
+    if (!siris) return;
+    const transferSec = immediate ? 0 : 0.12;
+    if (mode === 'UNSHEATHE') {
+      this._setKnightGearStowedOnBack(siris, false, { smoothTransferSec: transferSec });
+      this.renderer?.vfx?.clearTrail?.('player_sword');
+      this.audio.playSFX('ui_equip');
+      this.audio.playSFX('slash_whoosh', { weaponId: this.slot.equipped?.weapon || 'wpn_01' });
+      this._storeTrailRemainSec = Math.max(this._storeTrailRemainSec, 0.38);
+      this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.22);
+    } else if (mode === 'SHEATHE') {
+      this._setKnightGearStowedOnBack(siris, true, { smoothTransferSec: transferSec });
+      this.audio.playSFX('ui_equip');
+    }
+  }
+
+  _flushPendingVictoryModal() {
+    if (!this._pendingVictoryModal) return;
+    const { screenData } = this._pendingVictoryModal;
+    this._pendingVictoryModal = null;
+    this.phase = 'MODAL';
+    if (this.ui) {
+      this.ui.showScreen(UI_SCREENS.VICTORY, screenData);
+    }
+  }
+
+  /**
+   * Positions Siris in 3rd-person over-the-shoulder foreground during `EXPLORATION`
+   * (`step_356_shot_1_ib1_approach_332s.png` & `step_356_shot_2_ib1_courtyard_337s.png`),
+   * walking forward along the spline with Shield & Sword stowed on his back toward the Titan!
+   */
+  _updateExplorationKnightPose() {
+    const siris = this.sceneActors.siris;
+    if (!siris || this.phase !== 'EXPLORATION') return;
+    siris.visible = true;
+    if (!siris._gearStowedOnBack) {
+      this._setKnightGearStowedOnBack(siris, true);
+    }
+
+    const cam = this.renderer.camera;
+    const node = CASTLE_NODES[this.slot.currentNodeId] || CASTLE_NODES.NODE_01;
+    const titanPos = node.encounter?.titanSpawnPos || [0, 0, -2.2];
+
+    let baseEye = [0, 1.70, 2.2];
+    let baseLook = titanPos;
+    if (cam.railPoints?.length > 0 && typeof cam._evalCatmullSpline === 'function') {
+      baseEye = cam._evalCatmullSpline(cam.railPoints, cam.railProgress, Vec3.create());
+      if (cam.railLooks?.length > 0) {
+        baseLook = cam._evalCatmullSpline(cam.railLooks, cam.railProgress, Vec3.create());
+      }
+    }
+
+    const fwdX = baseLook[0] - baseEye[0];
+    const fwdZ = baseLook[2] - baseEye[2];
+    const fwdLen = Math.hypot(fwdX, fwdZ) || 1.0;
+    const nx = fwdX / fwdLen;
+    const nz = fwdZ / fwdLen;
+    // Right vector on XZ plane = `[ -nz, 0, nx ]`; offset `-0.46m` left + `1.65m` forward of spline eye!
+    const rx = -nz;
+    const rz = nx;
+    const sirisPos = [
+      baseEye[0] + nx * 1.65 - rx * 0.46,
+      0.0,
+      baseEye[2] + nz * 1.65 - rz * 0.46,
+    ];
+    const faceTarget = this.currentEncounterSpec ? titanPos : [baseLook[0], 0, baseLook[2]];
+    const yaw = computeYawFacing(sirisPos, faceTarget);
+    const rot = Quat.setAxisAngle(Quat.create(), [0, 1, 0], yaw);
+    siris.setTransform(sirisPos, rot, 1.0);
+
+    playBestClip(
+      siris,
+      cam.isWalkingRail
+        ? ['Walk_Exploration', 'Idle_Exploration', 'Idle_Combat']
+        : ['Idle_Exploration', 'Idle_Combat'],
+      { loop: true, speed: 1.0, restart: false }
+    );
+  }
+
+  async spawnTitanActor(titanId, position = [0, 0, -2.2], disarmStage = 0, faceTarget = [0, 0, 1.8]) {
+    if (this.sceneActors.titan) {
+      this.renderer.removeInstance(this.sceneActors.titan);
+      this.sceneActors.titan = null;
+    }
+
+    const dbTitan = getTitanById(titanId) || getTitanById('titan_09');
+    const modelPath = dbTitan?.modelPath || `assets/models/characters/${titanId}.glb`;
+    const titanAsset = await this._safeLoadGLB(modelPath);
+    const titanInst = this.renderer.spawnInstance(titanAsset);
+
+    // Note: `titan_01..28.glb` already bake `dbTitan.scale` into vertex & bone coordinates,
+    // so instance transform scale must stay `1.0` (`titanScale` is passed only to `camera.setCombatAnchors`).
+    const yaw = computeYawFacing(position, faceTarget);
+    const rotFacePlayer = Quat.setAxisAngle(Quat.create(), [0, 1, 0], yaw);
+    titanInst.setTransform(position, rotFacePlayer, 1.0);
+
+    await this._syncTitanWeaponAttachment(titanInst, dbTitan, disarmStage);
+    playBestClip(titanInst, ['Idle_Combat']);
+
+    this.sceneActors.titan = titanInst;
+    return titanInst;
+  }
+
+  async _syncTitanWeaponAttachment(titanInst, dbTitan, disarmStage = 0) {
+    if (!titanInst || !dbTitan) return;
+
+    // Giant 1st & 2nd Weapon Disarm `.glb` Swap (`Club -> wpn_giant_trunk/pillar -> Bare-Handed`)!
+    if (dbTitan.rigClass === 'RIG_D_GIANT' && dbTitan.id !== 'titan_25') {
+      if (disarmStage === 0) {
+        const wpnId = dbTitan.equipment?.weaponId || 'wpn_giant_club';
+        const wpnPath = ITEMS_BY_ID[wpnId]?.modelPath || `assets/models/equipment/${wpnId}.glb`;
+        const wpnAsset = await this._safeLoadGLB(wpnPath);
+        titanInst.attachEquipment('weapon', new GLTFInstance(wpnAsset));
+      } else if (disarmStage === 1) {
+        const stage1Prop = dbTitan.id === 'titan_24' ? 'wpn_giant_pillar' : 'wpn_giant_trunk';
+        const trunkAsset = await this._safeLoadGLB(`assets/models/equipment/${stage1Prop}.glb`);
+        titanInst.attachEquipment('weapon', new GLTFInstance(trunkAsset));
+      } else {
+        // Stage 2 Bare-Handed Brawler: detach weapon completely!
+        titanInst.attachEquipment('weapon', null);
+      }
+      return;
+    }
+
+    // Dual-Wield Acrobat / Blademaster Titans (`RIG_C_DUAL`: Assassin, Wood Jester, Plated Sorok, Kuero):
+    // Attach BOTH right-hand blade (`weapon` -> `WeaponMountR`) AND left-hand blade (`offhand` -> `OffhandMountL`)!
+    if (dbTitan.rigClass === 'RIG_C_DUAL') {
+      const mainWpnId = dbTitan.equipment?.weaponId || 'wpn_05';
+      const offWpnId = dbTitan.equipment?.offhandWeaponId || mainWpnId;
+      const mainPath = ITEMS_BY_ID[mainWpnId]?.modelPath || `assets/models/equipment/${mainWpnId}.glb`;
+      const offPath = ITEMS_BY_ID[offWpnId]?.modelPath || `assets/models/equipment/${offWpnId}.glb`;
+      const [mainAsset, offAsset] = await Promise.all([
+        this._safeLoadGLB(mainPath),
+        this._safeLoadGLB(offPath),
+      ]);
+      titanInst.attachEquipment('weapon', new GLTFInstance(mainAsset));
+      titanInst.attachEquipment('offhand', new GLTFInstance(offAsset));
+      return;
+    }
+
+    // Standard armed Titans
+    const wpnId = dbTitan.equipment?.weaponId;
+    if (wpnId && ITEMS_BY_ID[wpnId]) {
+      const wpnAsset = await this._safeLoadGLB(ITEMS_BY_ID[wpnId].modelPath);
+      titanInst.attachEquipment('weapon', new GLTFInstance(wpnAsset));
+    }
+    const shdId = dbTitan.equipment?.shieldId;
+    if (shdId && ITEMS_BY_ID[shdId]) {
+      const shdAsset = await this._safeLoadGLB(ITEMS_BY_ID[shdId].modelPath);
+      titanInst.attachEquipment('shield', new GLTFInstance(shdAsset));
+    }
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Boot, Query Params & Screen Transitions                                  */
+  /* ------------------------------------------------------------------------ */
+
+  async boot({ searchParams = null } = {}) {
+    const params = searchParams instanceof URLSearchParams
+      ? searchParams
+      : new URLSearchParams(
+          typeof searchParams === 'string'
+            ? searchParams
+            : (globalThis.location?.search || '')
+        );
+
+    const autostart = (params.get('autostart') || '').toLowerCase();
+    const skipSplash = params.get('skip_splash') === '1' || Boolean(autostart);
+    if (params.get('fresh') === '1') {
+      this.slot = this.saveSystem.saveSlot(this.activeSlotIndex, this._freshPrologueSlot());
+    }
+
+    if (!autostart) {
+      await this.enterTitleScreen({ skipSplash });
+    } else if (autostart === 'prologue') {
+      this.slot = this.saveSystem.saveSlot(this.activeSlotIndex, this._freshPrologueSlot());
+      await this.enterNode('NODE_00', { autoEngage: true, skipIntro: true });
+    } else if (autostart === 'combat') {
+      if (!this.slot.prologueCompleted) {
+        completePrologueNormal(this.slot, this._getWorldEnchantmentTiers());
+      }
+      if (!this.slot.equipped?.ring) {
+        grantFreeItemDrop(this.slot, 'rng_05'); // Ring of Elements (Fire 1, Ice 1, Shock 1)
+        equipItem(this.slot, 'rng_05');
+      }
+      this._persist();
+      await this.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+    } else if (autostart === 'throne') {
+      this._grantDebugEndgameKit({ withInfinityBlade: false });
+      this.slot.currentNodeId = 'NODE_11';
+      await this.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
+    } else if (autostart === 'rebirth') {
+      this._grantDebugEndgameKit({ withInfinityBlade: true });
+      this.slot.obeliskUnlocked = true;
+      this.slot.soulCellsCleared = { kuero: true, gortoel: true, ealoseum: true };
+      this.slot.currentNodeId = 'NODE_18';
+      await this.enterNode('NODE_18', { autoEngage: true, skipIntro: true });
+    } else if (autostart === 'store') {
+      if (!this.slot.prologueCompleted) {
+        completePrologueNormal(this.slot, this._getWorldEnchantmentTiers());
+      }
+      this.slot.gold = Math.max(this.slot.gold, 600_000);
+      this.slot.defeatedGodKing = true;
+      this.slot.infinityBladeStoreUnlocked = true;
+      this.slot.unlockFlags.defeatedGodKing = true;
+      this._persist();
+      await this.enterNode('NODE_01', { autoEngage: false, skipWalk: true });
+      await this.openCharacterStore();
+    } else if (autostart === 'survivor') {
+      await this.startSurvivorMode();
+    } else if (autostart === 'pvp') {
+      await this.startMultiplayerMode({ autoStartRoundAsTitan: true });
+    } else {
+      await this.enterTitleScreen({ skipSplash });
+    }
+
+    if (typeof globalThis.window !== 'undefined') {
+      globalThis.window.__IB_GAME__ = this;
+    }
+
+    const botMode = (params.get('bot') || '').toLowerCase() === 'human' || params.get('playtest_bot') === '1';
+    if (botMode) {
+      const { HumanPlaytestBot } = await import('./qa/human_playtest_bot.js');
+      this.playtestBot = new HumanPlaytestBot(this, { mountHUD: true });
+      this.playtestBot.start();
+    }
+
+    this.startLoop();
+    return this;
+  }
+
+  _freshPrologueSlot() {
+    this.saveSystem.deleteSlot(this.activeSlotIndex);
+    const s = this.saveSystem.getOrCreateSlot(this.activeSlotIndex);
+    syncSaveSlotState(s);
+    return s;
+  }
+
+  _grantDebugEndgameKit({ withInfinityBlade = false } = {}) {
+    if (!this.slot.prologueCompleted) {
+      completePrologueNormal(this.slot, this._getWorldEnchantmentTiers());
+    }
+    const items = ['wpn_10', 'shd_14', 'hlm_18', 'arm_06', 'rng_13'];
+    if (withInfinityBlade) items.push('wpn_43', 'shd_25', 'rng_17', 'wpn_44');
+    for (const id of items) {
+      grantFreeItemDrop(this.slot, id);
+    }
+    equipItem(this.slot, withInfinityBlade ? 'wpn_43' : 'wpn_10');
+    equipItem(this.slot, withInfinityBlade ? 'shd_25' : 'shd_14');
+    equipItem(this.slot, 'hlm_18');
+    equipItem(this.slot, 'arm_06', { fullHealOnArmorChange: true });
+    equipItem(this.slot, 'rng_13');
+    this.slot.allocatedStats.health = Math.max(this.slot.allocatedStats.health, 25);
+    this.slot.allocatedStats.attack = Math.max(this.slot.allocatedStats.attack, 35);
+    const totals = syncSaveSlotState(this.slot);
+    this.slot.currentHP = totals.maxHP;
+    this._persist();
+  }
+
+  async enterTitleScreen({ skipSplash = false } = {}) {
+    this._closeAchievementsModal();
+    this.phase = 'TITLE';
+    this.combatFSM = null;
+    this.renderer.clearScene();
+    this.renderer.setZoneByNode('NODE_01');
+
+    const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.NODE_01.modelPath);
+    this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
+    await this.spawnEquippedKnight([0, 0, 0.8], null, [0, 0, 1.8]);
+    if (this.sceneActors.siris) this.sceneActors.siris.visible = true;
+
+    this.renderer.camera.setCombatAnchors([0, 0, 0.8], [0, 0, -2.5]);
+    this.renderer.camera.turntableYawDeg = 24;
+    this.renderer.camera.setState(CAMERA_STATES.CHARACTER_TURNTABLE, { snap: true });
+    this.renderer.camera.update(0.001);
+
+    const unlockedCount = Object.keys(this.slot.unlockedAchievements || {}).length;
+    if (this.ui) {
+      this.ui.titleScreen.update({
+        activeSlot: this.activeSlotIndex + 1,
+        bloodline: this.slot.bloodline || 1,
+        level: this.slot.level || 1,
+        ngPlusCycle: this.slot.ngPlusCycle || 0,
+        hasSave: Boolean(this.slot.prologueCompleted),
+        unlockedAchievementCount: unlockedCount,
+        totalAchievements: ALL_ACHIEVEMENT_IDS.length,
+      });
+      this.ui.showScreen(UI_SCREENS.TITLE, { skipSplash });
+    }
+  }
+
+  playCutscene(cutsceneSpec, onComplete, cameraShot = null) {
+    this._closeAchievementsModal();
+    this.phase = 'CUTSCENE';
+    if (this.sceneActors.siris) {
+      this.sceneActors.siris.visible = true;
+      this._setKnightGearStowedOnBack(this.sceneActors.siris, false);
+    }
+    this.postCutsceneCallback = onComplete || null;
+    const compiled = compileCutsceneForUI(cutsceneSpec, {
+      yearsLater: 20,
+      bloodline: Math.abs(this.slot.bloodline || 1),
+    });
+    this.activeCutsceneCompiled = compiled;
+    this.cutsceneElapsedSec = 0;
+
+    if (cameraShot) {
+      if (cameraShot.eye) Vec3.copy(this.renderer.camera.cutsceneEye, cameraShot.eye);
+      if (cameraShot.target) Vec3.copy(this.renderer.camera.cutsceneTarget, cameraShot.target);
+      if (cameraShot.fov) this.renderer.camera.cutsceneFov = cameraShot.fov;
+      this.renderer.camera.setState(CAMERA_STATES.CUTSCENE_SHOT, { snap: true });
+    } else {
+      this.renderer.camera.setState(CAMERA_STATES.CUTSCENE_SHOT, { snap: false });
+    }
+    this.renderer.camera.update(0.001);
+
+    if (compiled?.musicTrack) {
+      this.audio.playMusic(compiled.musicTrack);
+    }
+
+    if (this.ui) {
+      this.ui.showScreen(UI_SCREENS.CUTSCENE, {
+        scene: compiled,
+        autoMusic: !compiled?.musicTrack,
+      });
+    } else if (this.postCutsceneCallback) {
+      const cb = this.postCutsceneCallback;
+      this.postCutsceneCallback = null;
+      cb();
+    }
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Castle Exploration, 3D Spline Walk, 3D Raycast Loot & Forks              */
+  /* ------------------------------------------------------------------------ */
+
+  async enterNode(nodeId, { autoEngage = false, skipWalk = false, skipIntro = false, phase = 1 } = {}) {
+    const node = CASTLE_NODES[nodeId] || CASTLE_NODES.NODE_01;
+    this.slot.currentNodeId = node.id;
+    this.rebirthPhase = phase;
+    syncSaveSlotState(this.slot);
+
+    this.renderer.clearScene();
+    this.renderer.setZoneByNode(node.id);
+    this.sceneActors.worldProps = [];
+
+    const arenaAsset = await this._safeLoadGLB(node.modelPath);
+    this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
+
+    const playerPos = node.encounter?.playerCombatPos || [0, 0, 1.8];
+    const titanPos = node.encounter?.titanSpawnPos || [0, 0, -2.2];
+    await this.spawnEquippedKnight(
+      playerPos,
+      node.id === 'NODE_00' ? PROLOGUE_LOADOUT : null,
+      titanPos
+    );
+
+    // Determine whether this room still has an active Titan encounter
+    const isCleared = (this.slot.currentRun?.clearedEncounterNodes || []).includes(node.id);
+    const totals = computePlayerTotals(this.slot);
+    this.currentEncounterSpec = (!isCleared && node.encounter)
+      ? computeNodeEncounterSpec(node.id, this.slot, {
+          playerMaxHP: totals.maxHP,
+          playerBaseSlashDmg: totals.rawPhysicalDamage,
+          phase,
+        })
+      : null;
+
+    if (this.currentEncounterSpec) {
+      await this.spawnTitanActor(this.currentEncounterSpec.titanId, titanPos, 0, playerPos);
+    }
+
+    // Spawn 3D interactive world props (Chests, Gold Bags, Potions, NODE_14A Obelisk)
+    await this._spawnNodeWorldProps(node);
+
+    // Configure Exploration Camera Spline
+    const spline = node.entrySpline;
+    if (spline?.controlPoints?.length) {
+      this.renderer.camera.setExplorationSpline(spline.controlPoints, spline.lookAtPoints);
+      this.renderer.camera.railProgress = skipWalk ? 1.0 : 0.0;
+      this.renderer.camera.isWalkingRail = !skipWalk;
+      this.exploreSplineDurationSec = Math.max(0.5, spline.durationSec || 3.5);
+    }
+
+    if (autoEngage && this.currentEncounterSpec) {
+      await this.engageCurrentEncounter({ skipIntro });
+      return;
+    }
+
+    // 1:1 3rd-Person Over-the-Shoulder Exploration (`step_356_shot_1/2`):
+    // Keep `siris.visible = true` with Shield & Sword stowed on his `Chest` back mounts!
+    this.phase = 'EXPLORATION';
+    this._updateExplorationKnightPose();
+    this._syncExplorationHUD();
+    if (this.ui) {
+      this.ui.showScreen(UI_SCREENS.EXPLORATION, { nodeId: node.id });
+    }
+  }
+
+  async _spawnNodeWorldProps(node) {
+    this.sceneActors.worldProps = [];
+
+    // 1) Fixed Room Chest
+    if (node.chest && !(this.slot.currentRun?.openedChests || []).includes(node.chest.id)) {
+      const chestPath = node.chest.type === 'guarded_ornate'
+        ? 'assets/models/props/prop_chest_ornate.glb'
+        : 'assets/models/props/prop_chest_wooden.glb';
+      const asset = await this._safeLoadGLB(chestPath);
+      const inst = this.renderer.spawnInstance(asset);
+      inst.setTransform(node.chest.position);
+      this.sceneActors.worldProps.push({
+        id: node.chest.id,
+        kind: 'chest',
+        label: node.chest.type === 'guarded_ornate' ? 'ORNATE CHEST' : 'WOODEN CHEST',
+        position: node.chest.position,
+        radius: 0.95,
+        instance: inst,
+      });
+    }
+
+    // 2) NODE_14A Dungeon Obelisk
+    if (node.id === 'NODE_14A' && !this.slot.obeliskUnlocked) {
+      const obPos = node.obelisk?.position || [0, 0.8, -1.5];
+      const asset = await this._safeLoadGLB('assets/models/props/prop_obelisk.glb');
+      const inst = this.renderer.spawnInstance(asset);
+      inst.setTransform(obPos);
+      this.sceneActors.worldProps.push({
+        id: 'obelisk_14a',
+        kind: 'obelisk',
+        label: 'ANCIENT OBELISK',
+        position: obPos,
+        radius: 1.15,
+        instance: inst,
+      });
+    }
+
+    // 3) RNG Spawned Gold Bags & Health Potions
+    const pickups = this.slot.currentRun?.spawnedPickupsByNode?.[node.id] || [];
+    for (const p of pickups) {
+      if (p.collected) continue;
+      const propPath = p.kind === 'potion'
+        ? 'assets/models/props/prop_potion_vial.glb'
+        : 'assets/models/props/prop_gold_bag.glb';
+      const asset = await this._safeLoadGLB(propPath);
+      const inst = this.renderer.spawnInstance(asset);
+      inst.setTransform(p.position);
+      this.sceneActors.worldProps.push({
+        id: p.anchorId,
+        kind: p.kind === 'potion' ? 'potion' : 'gold',
+        label: p.kind === 'potion' ? 'HEALTH VIAL' : `GOLD (+${p.goldAmount}G)`,
+        position: p.position,
+        radius: 0.75,
+        instance: inst,
+      });
+    }
+  }
+
+  /**
+   * Applies per-room `panLimits` (`walkYawDeg` vs `idleYawDeg`, up to ±75° in `NODE_02`
+   * so tucked side chests like `chest_01` at `[-4.6, 0, -1.8]` pan cleanly into view!).
+   */
+  panExplorationCamera(deltaYawDeg = 0, deltaPitchDeg = 0) {
+    const node = CASTLE_NODES[this.slot.currentNodeId] || CASTLE_NODES.NODE_01;
+    const isWalking = Boolean(this.renderer.camera.isWalkingRail);
+    const maxYaw = isWalking
+      ? (node.panLimits?.walkYawDeg ?? 22)
+      : (node.panLimits?.idleYawDeg ?? 45);
+    const minPitch = isWalking
+      ? -(node.panLimits?.walkPitchDeg ?? 12)
+      : (node.panLimits?.idlePitchDownDeg ?? -20);
+    const maxPitch = isWalking
+      ? (node.panLimits?.walkPitchDeg ?? 12)
+      : (node.panLimits?.idlePitchUpDeg ?? 24);
+    const cam = this.renderer.camera;
+    cam.panYawDeg = Math.max(-maxYaw, Math.min(maxYaw, cam.panYawDeg + deltaYawDeg));
+    cam.panPitchDeg = Math.max(minPitch, Math.min(maxPitch, cam.panPitchDeg + deltaPitchDeg));
+    this._syncExplorationHUD();
+  }
+
+  /**
+   * 3D Raycast Picking (`camera.pickRay` + `intersectRayAABB` against `prop.instance.computeWorldMeshAABB()`
+   * padded by `+0.18m` touch margin) for tapping directly on 3D Chests, Gold Bags, Potion Vials & Obelisk!
+   */
+  tryPickWorldProp3D(screenX, screenY, viewportW = this._viewportWidth(), viewportH = this._viewportHeight()) {
+    if (this.phase !== 'EXPLORATION') return null;
+    const { origin, dir } = this.renderer.camera.pickRay(screenX, screenY, viewportW, viewportH);
+    const pad = 0.18;
+
+    let bestHit = null;
+    let bestT = Infinity;
+    for (const prop of this.sceneActors.worldProps) {
+      let boxMin;
+      let boxMax;
+      const liveBounds = prop.instance?.computeWorldMeshAABB?.();
+      if (liveBounds?.min && liveBounds?.max) {
+        boxMin = [liveBounds.min[0] - pad, liveBounds.min[1] - pad, liveBounds.min[2] - pad];
+        boxMax = [liveBounds.max[0] + pad, liveBounds.max[1] + pad, liveBounds.max[2] + pad];
+      } else {
+        const r = (prop.radius || 0.75) + pad;
+        const h = prop.kind === 'obelisk' ? 2.1 : prop.kind === 'chest' ? 1.05 : 0.75;
+        boxMin = [prop.position[0] - r, prop.position[1] - pad, prop.position[2] - r];
+        boxMax = [prop.position[0] + r, prop.position[1] + h + pad, prop.position[2] + r];
+      }
+      const t = intersectRayAABB(origin, dir, boxMin, boxMax);
+      if (t >= 0 && t < bestT) {
+        bestT = t;
+        bestHit = prop;
+      }
+    }
+    if (bestHit) {
+      return this.handleCollectWorldLoot(bestHit.id, bestHit.kind);
+    }
+    return null;
+  }
+
+  handleCollectWorldLoot(lootId, kind) {
+    const nodeId = this.slot.currentNodeId;
+    const ench = this._getWorldEnchantmentTiers();
+
+    if (kind === 'chest') {
+      const unownedCandidates = ALL_ITEMS
+        .filter((it) => !this.slot.itemProgress[it.id]?.owned && it.price > 0 && it.price <= 85000)
+        .map((it) => it.id);
+      const res = openCastleChest(this.slot, nodeId, {
+        goldPlusTier: ench.goldPlusTier,
+        itemDropTier: ench.itemDropTier,
+        unownedCandidateItemIds: unownedCandidates,
+        rng: this.rng,
+      });
+      if (res.opened) {
+        this._removeWorldProp(lootId);
+        this._persist();
+        this._syncExplorationHUD();
+      }
+      return res;
+    }
+
+    if (kind === 'obelisk') {
+      const res = activateObeliskInDungeon(this.slot);
+      if (res.unlocked) {
+        this._removeWorldProp(lootId);
+        this._notifyAchievements(res.unlockedAchievements);
+        this._persist();
+        if (res.cutscene) {
+          this.playCutscene(res.cutscene, () => {
+            this.phase = 'EXPLORATION';
+            this._updateExplorationKnightPose();
+            this._syncExplorationHUD();
+            this.ui?.showScreen(UI_SCREENS.EXPLORATION, { nodeId });
+          });
+        } else {
+          this._syncExplorationHUD();
+        }
+      }
+      return res;
+    }
+
+    // Gold bag or Health potion anchor
+    const res = collectWorldPickup(this.slot, nodeId, lootId);
+    if (res.collected) {
+      this._removeWorldProp(lootId);
+      this._persist();
+      this._syncExplorationHUD();
+    }
+    return res;
+  }
+
+  _removeWorldProp(propId) {
+    const idx = this.sceneActors.worldProps.findIndex((p) => p.id === propId);
+    if (idx >= 0) {
+      const [removed] = this.sceneActors.worldProps.splice(idx, 1);
+      if (removed.instance) this.renderer.removeInstance(removed.instance);
+    }
+  }
+
+  _syncExplorationHUD() {
+    if (!this.ui) return;
+    const node = CASTLE_NODES[this.slot.currentNodeId] || CASTLE_NODES.NODE_01;
+    const W = this._viewportWidth();
+    const H = this._viewportHeight();
+    const isEncounterAlive = Boolean(this.currentEncounterSpec);
+
+    const projectNorm = (pos, fallbackX = 0.5, fallbackY = 0.5) => {
+      const pr = this.renderer.camera.projectToViewport(pos, W, H);
+      if (!pr.visible) return { x: fallbackX, y: fallbackY, visible: false };
+      return {
+        x: Math.max(0.08, Math.min(0.92, pr.x / Math.max(1, W))),
+        y: Math.max(0.12, Math.min(0.88, pr.y / Math.max(1, H))),
+        visible: true,
+      };
+    };
+
+    // Outgoing Blue Path / Fork Circles (available once room's encounter is cleared, or detour links like Balcony 1!)
+    const availLinks = getAvailableOutgoingLinks(node.id, {
+      bloodline: this.slot.bloodline,
+      ngPlusCycle: this.slot.ngPlusCycle,
+      visitedNodes: this.slot.currentRun?.visitedNodes,
+      obeliskUnlocked: this.slot.obeliskUnlocked,
+      soulCellsCleared: this.slot.soulCellsCleared,
+    }).filter((lk) => !isEncounterAlive || lk.targetNodeId === 'NODE_03B');
+
+    const pathTargets = availLinks.map((lk, idx) => {
+      const p = projectNorm(lk.worldAnchor || [0, 1.4, -6], 0.35 + idx * 0.3, 0.52);
+      return {
+        id: lk.targetNodeId,
+        label: lk.label,
+        screenX: p.x,
+        screenY: p.y,
+      };
+    });
+
+    // Loot targets (skip guarded ornate chest while guard Titan is still alive!)
+    const lootTargets = this.sceneActors.worldProps
+      .filter((prop) => {
+        if (prop.kind === 'chest' && node.chest?.type === 'guarded_ornate' && isEncounterAlive) {
+          return false;
+        }
+        return true;
+      })
+      .map((prop, idx) => {
+        const p = projectNorm(
+          [prop.position[0], prop.position[1] + 0.4, prop.position[2]],
+          0.22 + idx * 0.18,
+          0.74
+        );
+        return {
+          id: prop.id,
+          kind: prop.kind,
+          label: prop.label,
+          screenX: p.x,
+          screenY: p.y,
+        };
+      });
+
+    let titanPreview = null;
+    if (this.currentEncounterSpec) {
+      const dbTitan = getTitanById(this.currentEncounterSpec.titanId) || getTitanById('titan_09');
+      const tSpawn = node.encounter?.titanSpawnPos || [0, 0, -2.2];
+      const tp = projectNorm([tSpawn[0], tSpawn[1] + 1.35, tSpawn[2]], 0.50, 0.48);
+      titanPreview = {
+        id: this.currentEncounterSpec.titanId,
+        name: dbTitan?.name || 'Titan',
+        level: this.currentEncounterSpec.level,
+        hp: this.currentEncounterSpec.maxHP,
+        attackElement: dbTitan?.combatProfile?.innateElements?.[0] || 'Physical',
+        resistances: dbTitan?.combatProfile?.innateResistances || [],
+        immunities: this.currentEncounterSpec.magicAndElementalImmune
+          ? ['ALL MAGIC & ELEMENTS']
+          : (dbTitan?.combatProfile?.innateImmunities || []),
+        screenX: tp.x,
+        screenY: tp.y,
+      };
+    }
+
+    const totalPotions = (this.slot.potions?.full || 0) + (this.slot.potions?.small || 0);
+    this.ui.explorationHUD.update({
+      nodeId: node.id,
+      nodeName: node.name,
+      gold: this.slot.gold,
+      level: this.slot.level,
+      unspentStatPoints: this.slot.unspentSkillPoints,
+      potions: totalPotions,
+      ownsInfinityBlade: Boolean(this.slot.itemProgress?.wpn_43?.owned),
+      pathTargets,
+      lootTargets,
+      titanPreview,
+    });
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Engaging 3D Combat (Campaign, Bosses, Survivor & 1v1 Arena PvP)          */
+  /* ------------------------------------------------------------------------ */
+
+  async engageCurrentEncounter({ skipIntro = false, preserveAllState = false } = {}) {
+    if (!this.currentEncounterSpec) return null;
+    const nodeId = this.slot.currentNodeId;
+    const encSpec = this.currentEncounterSpec;
+
+    // Pre-fight Prologue (`NODE_00`), Throne (`NODE_11`), or Ealoseum (`NODE_17`) real-time cutscene!
+    if (!skipIntro && nodeId === 'NODE_00' && !encSpec._prologueIntroPlayed) {
+      encSpec._prologueIntroPlayed = true;
+      // Stage Raidriar (`titan_07` wielding `wpn_43` The Infinity Blade) opposite the Prologue Ancestor
+      // matching `step_315_shot_1_raidriar_1155s.png`, then swap to Dark Knight (`titan_17`) for tutorial!
+      await this.spawnEquippedKnight([-0.30, 0, 0.40], PROLOGUE_LOADOUT, [0.30, 0, -0.75]);
+      await this.spawnTitanActor('titan_07', [0.30, 0, -0.75], 0, [-0.30, 0, 0.40]);
+      playBestClip(this.sceneActors.siris, ['Intro_Taunt', 'Idle_Combat'], { loop: false });
+      playBestClip(this.sceneActors.titan, ['Intro_Taunt', 'Idle_Combat'], { loop: true });
+
+      this.playCutscene(
+        CUTSCENES.SCENE_01_PROLOGUE_INTRO,
+        async () => {
+          const pPos = CASTLE_NODES.NODE_00.encounter.playerCombatPos;
+          const tPos = CASTLE_NODES.NODE_00.encounter.titanSpawnPos;
+          await this.spawnEquippedKnight(pPos, PROLOGUE_LOADOUT, tPos);
+          await this.spawnTitanActor('titan_17', tPos, 0, pPos);
+          await this.engageCurrentEncounter({ skipIntro: true, preserveAllState });
+        },
+        {
+          eye: [0.22, 1.50, 1.58],
+          target: [0.0, 1.46, -0.32],
+          fov: 36.0,
+        }
+      );
+      return null;
+    }
+    if (!skipIntro && encSpec.preFightCutscene && !encSpec._cutscenePlayed) {
+      encSpec._cutscenePlayed = true;
+      this.playCutscene(encSpec.preFightCutscene, () => {
+        this.engageCurrentEncounter({ skipIntro: true, preserveAllState });
+      });
+      return null;
+    }
+    if (!skipIntro && nodeId === 'NODE_17' && !encSpec._cutscenePlayed) {
+      encSpec._cutscenePlayed = true;
+      this.playCutscene(CUTSCENES.SCENE_07D_EALOSEUM, () => {
+        this.engageCurrentEncounter({ skipIntro: true, preserveAllState });
+      });
+      return null;
+    }
+
+    const isPrologue = nodeId === 'NODE_00';
+    const equippedMap = isPrologue ? PROLOGUE_LOADOUT : this.slot.equipped;
+    const tempStateForTotals = isPrologue
+      ? { ...this.slot, equipped: { ...PROLOGUE_LOADOUT } }
+      : this.slot;
+    const totals = computePlayerTotals(tempStateForTotals);
+
+    if (!preserveAllState) {
+      restoreShieldBetweenBattles(this.slot);
+    }
+
+    const wpnSpec = totals.resolvedGear.weapon || ITEMS_BY_ID.wpn_01;
+    const ringSpec = totals.resolvedGear.ring;
+    const normalizedRingSpells = Array.isArray(ringSpec?.spells)
+      ? ringSpec.spells
+          .map((s) => {
+            const id = String(s.spellId || s.spell || s.id || '').toLowerCase();
+            return id ? { id, tier: Number(s.tier ?? s.level ?? 1) } : null;
+          })
+          .filter(Boolean)
+      : [];
+    const ringControllerSpec = ringSpec && normalizedRingSpells.length > 0
+      ? {
+          id: ringSpec.id,
+          name: ringSpec.name,
+          baseCooldownSec: ringSpec.baseCooldownSec,
+          spells: normalizedRingSpells,
+        }
+      : null;
+
+    const dbTitan = getTitanById(encSpec.titanId) || getTitanById('titan_09');
+    const rigClass = dbTitan?.rigClass || 'RIG_A_KNIGHT';
+    const chainIds = [
+      ...(dbTitan?.combatProfile?.normalChains || ['A1']),
+      ...(dbTitan?.combatProfile?.furyChains || []),
+    ];
+    const resolvedChains = chainIds
+      .map((cid) => ATTACK_CHAINS[cid])
+      .filter(Boolean);
+
+    const elemType = encSpec.darkElementRatio
+      ? 'dark'
+      : (dbTitan?.combatProfile?.innateElements?.[0] || null);
+    const elemDmg = encSpec.darkElementRatio
+      ? Math.round(encSpec.slashDamage * encSpec.darkElementRatio)
+      : Math.round(encSpec.slashDamage * 0.30 * (elemType ? 1 : 0));
+
+    const standoff = resolveCombatStandoffPositions(nodeId, rigClass);
+    const playerCombatPos = standoff.playerPos;
+    const titanSpawnPos = standoff.titanPos;
+    Vec3.copy(this.combatPlayerAnchor, playerCombatPos);
+    Vec3.copy(this.combatTitanAnchor, titanSpawnPos);
+    this.playerLateralSpring.snap(0);
+    this.playerLungeSpring.snap(0);
+    this.playerLungeHoldSec = 0;
+    this.titanLungeSpring.snap(0);
+
+    this._pendingVictoryModal = null;
+    if (this._pendingGearTransfer?.mode === 'SHEATHE') {
+      this._flushPendingGearTransfer({ immediate: true });
+    }
+    const wasGearStowedOnEngage = Boolean(this.sceneActors.siris?._gearStowedOnBack);
+    const isTitanRole = Boolean(this.mpMatch && this.mpMatch.playerRole === 'titan');
+    const shouldPlayUnsheathe = !skipIntro && wasGearStowedOnEngage && !isTitanRole;
+
+    if (this.sceneActors.siris) {
+      this.sceneActors.siris.visible = true;
+      this.sceneActors.siris._inStorePortraitStage = false;
+      this.sceneActors.siris.desiredIdleClip = 'Idle_Combat';
+      if (!shouldPlayUnsheathe) {
+        this._pendingGearTransfer = null;
+        this._setKnightGearStowedOnBack(this.sceneActors.siris, false, { smoothTransferSec: 0 });
+      }
+      const sirisYaw = computeYawFacing(playerCombatPos, titanSpawnPos);
+      const sirisRot = Quat.setAxisAngle(Quat.create(), [0, 1, 0], sirisYaw);
+      this.sceneActors.siris.setTransform(playerCombatPos, sirisRot, 1.0);
+    }
+    if (this.sceneActors.titan) {
+      this.sceneActors.titan.visible = true;
+      this.sceneActors.titan.desiredIdleClip = 'Idle_Combat';
+      const titanYaw = computeYawFacing(titanSpawnPos, playerCombatPos);
+      const titanRot = Quat.setAxisAngle(Quat.create(), [0, 1, 0], titanYaw);
+      this.sceneActors.titan.setTransform(titanSpawnPos, titanRot, 1.0);
+    }
+
+    // In 1v1 Play-as-Titan (`mpMatch.playerRole === 'titan'`), pass `{ rigClass, titanScale, isTitanPvp: true }`
+    // so `CameraChoreographer` frames `TITAN_PVP_STANDOFF` cleanly behind the playable Titan!
+    this.renderer.camera.setCombatAnchors(playerCombatPos, titanSpawnPos, {
+      rigClass,
+      titanScale: isTitanRole ? (dbTitan?.scale || 1.35) : (dbTitan?.scale ?? 1.0),
+      isTitanPvp: isTitanRole,
+    });
+
+    const prevFSM = this.combatFSM;
+    this.combatFSM = new CombatFSM({
+      rng: this.rng,
+      strictOpposingParryOnly: Boolean(this.settings.strictOpposingParryOnly),
+      mode: this.survivorSession ? 'SURVIVAL' : (this.mpMatch ? 'ARENA_PVP' : 'CAMPAIGN'),
+      bloodlineIndex: this.slot.bloodline || 1,
+      initialSuperMeter: isPrologue ? 0 : (this.slot.superMeter ?? 0),
+      inputController: this.combatInput,
+      onEvent: (evt) => this._onCombatEvent(evt, dbTitan),
+      playerSpec: {
+        maxHP: isPrologue ? 600 : totals.maxHP,
+        currentHP: preserveAllState && prevFSM
+          ? prevFSM.player.hp
+          : (isPrologue ? 600 : (this.survivorSession ? this.survivorSession.persistentHP : this.slot.currentHP)),
+        totalAttackStat: totals.rawPhysicalDamage,
+        weapon: {
+          id: wpnSpec.id,
+          name: wpnSpec.name,
+          element: wpnSpec.element?.type || null,
+          elementBonus: wpnSpec.element?.amount || 0,
+        },
+        totalShieldStat: totals.maxShieldHP,
+        shieldResistances: totals.shieldResistances,
+        hasBluntShieldMod: totals.resolvedGear.shield?.id === 'shd_02',
+        totalMagicStat: totals.totalStats.magic,
+        ring: ringControllerSpec,
+        xpGearMultiplier: totals.enchantments.xpGlobalMultiplier,
+        goldPlusBonus: totals.enchantments.goldBonus,
+        equippedItems: EQUIP_SLOTS
+          .filter((sl) => Boolean(equippedMap[sl]))
+          .map((sl) => {
+            const id = equippedMap[sl];
+            const rec = this.slot.itemProgress[id] || { xp: 0, masteredCycle: -1 };
+            const targetXP = getItemMasteryTargetXP(id, this.slot.ngPlusCycle);
+            return {
+              slot: sl,
+              id,
+              name: ITEMS_BY_ID[id]?.name || id,
+              masteryXP: isItemMasteredInCycle(this.slot, id) ? targetXP : rec.xp,
+              masteryTargetXP: targetXP,
+              xpGainMultiplier: totals.enchantments.slotXpGainMultipliers[sl] ?? 1.0,
+            };
+          }),
+      },
+      titanSpec: {
+        id: encSpec.titanId,
+        name: dbTitan?.name || 'Titan',
+        level: encSpec.level,
+        rig: rigClass,
+        maxHP: encSpec.maxHP,
+        slashDamage: encSpec.slashDamage,
+        elementalType: elemType,
+        elementalDamage: elemDmg,
+        immunities: dbTitan?.combatProfile?.innateImmunities || [],
+        resistances: dbTitan?.combatProfile?.innateResistances || [],
+        weaknesses: dbTitan?.combatProfile?.vulnerableElements || [],
+        weaknessMultipliers: encSpec.titanId === 'titan_25' ? { fire: 1.5 } : null,
+        isRaidriar: encSpec.titanId === 'titan_07',
+        isFirstRaidriarKillRun: Boolean(encSpec.midFightJoinPromptAtHPFraction),
+        immuneToAllElements: Boolean(encSpec.magicAndElementalImmune),
+        isArcharin: encSpec.titanId === 'titan_08',
+        parriesRequiredToBreak: dbTitan?.combatProfile?.baseParriesToBreak ?? 2,
+        undisarmable: encSpec.titanId === 'titan_25',
+        speedScalar: encSpec.animRate ?? 1.0,
+        chains: resolvedChains.length > 0 ? resolvedChains : null,
+      },
+    });
+
+    if (preserveAllState && prevFSM) {
+      this.combatFSM.player.hp = prevFSM.player.hp;
+      this.combatFSM.player.shieldHP = prevFSM.player.shieldHP;
+      this.combatFSM.player.shieldBroken = prevFSM.player.shieldBroken;
+      this.combatFSM.magicController.cooldownRemainingSec =
+        prevFSM.magicController.cooldownRemainingSec;
+    }
+
+    this.combatInput.drainIntents();
+    this.combatInput.stabTestCallback = (x, yUp, bullseyeOnly) =>
+      this.combatFSM?.stabManager.hitTest(x, yUp, bullseyeOnly) ?? false;
+
+    this.combatPaused = false;
+    this.combatFSM.engageCombat(skipIntro);
+    if (this.sceneActors.siris) {
+      if (shouldPlayUnsheathe) {
+        this.sceneActors.siris.desiredIdleClip = 'Idle_Combat';
+        playBestClip(this.sceneActors.siris, ['Draw_Unsheathe', 'Intro_Taunt', 'Idle_Combat'], {
+          loop: false,
+          speed: 1.0,
+          restart: true,
+          crossFade: 0.08,
+        });
+        this._pendingGearTransfer = { mode: 'UNSHEATHE', remainSec: 0.34 };
+      } else {
+        playBestClip(this.sceneActors.siris, ['Idle_Combat'], {
+          loop: true,
+          speed: 1.0,
+          restart: false,
+        });
+      }
+    }
+    if (this.sceneActors.titan) {
+      playBestClip(
+        this.sceneActors.titan,
+        skipIntro ? ['Idle_Combat'] : ['Intro_Taunt', 'Idle_Combat'],
+        { loop: skipIntro, speed: 1.0, restart: !skipIntro }
+      );
+    }
+    this.renderer.camera.setState(
+      isTitanRole
+        ? (CAMERA_STATES.TITAN_PVP_STANDOFF || CAMERA_STATES.NEUTRAL_STANDOFF)
+        : (skipIntro ? CAMERA_STATES.NEUTRAL_STANDOFF : CAMERA_STATES.ENGAGE_INTRO),
+      { snap: skipIntro || isTitanRole }
+    );
+    this.renderer.camera.update(0.001);
+
+    if (this.mpMatch && this.mpMatch.playerRole === 'titan') {
+      this.phase = 'ARENA_PVP';
+      this.arenaTitanCtrl = new ArenaTitanController(this.mpMatch.selectedTitanTier, this.rng);
+      this.combatFSM.mode = 'ARENA_PVP';
+      this.combatFSM.arenaTitanController = this.arenaTitanCtrl;
+      this.ui?.showScreen(UI_SCREENS.ARENA_PVP, {
+        subMode: 'TITAN_COMBAT',
+        titanId: encSpec.titanId,
+      });
+      this._syncArenaTitanHUD();
+    } else {
+      this.phase = 'COMBAT';
+      this._syncCombatHUD();
+      this.ui?.showScreen(UI_SCREENS.COMBAT, {
+        nodeId,
+        titanId: encSpec.titanId,
+        rigClass,
+      });
+    }
+
+    return this.combatFSM;
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Real-Time 3D Animation, Camera, VFX & Audio Synchronization              */
+  /* ------------------------------------------------------------------------ */
+
+  _getActorHurtboxAABB(actor, fallbackPos, scaleHint = 1.0) {
+    const live = actor?.computeWorldHurtboxBounds?.();
+    if (live?.min && live?.max) {
+      return live;
+    }
+    const pos = actor?.position || fallbackPos || [0, 0, 0];
+    const hw = 0.36 * scaleHint;
+    const h = 1.82 * scaleHint;
+    return {
+      min: [pos[0] - hw, pos[1] + 0.12, pos[2] - hw],
+      max: [pos[0] + hw, pos[1] + h, pos[2] + hw],
+      center: [pos[0], pos[1] + h * 0.52, pos[2]],
+      radius: hw * 1.4,
+    };
+  }
+
+  _compute3DContactPoint(mode = 'player_to_titan', dbTitan = null) {
+    const siris = this.sceneActors.siris;
+    const titan = this.sceneActors.titan;
+    if (mode === 'titan_to_player' && titan) {
+      const defBox = this._getActorHurtboxAABB(siris, this.combatPlayerAnchor, 1.0);
+      const [bBase, bTip] = titan.getWeaponBladeSegmentWorld(1.35);
+      return clampBladeSegmentToHurtbox(bBase, bTip, defBox.min, defBox.max);
+    }
+    if (siris) {
+      const wpnSpec = ITEMS_BY_ID[this.slot.equipped?.weapon || 'wpn_01'];
+      const bladeLen = wpnSpec?.visualRecipe?.length ?? 1.15;
+      const [bBase, bTip] = siris.getWeaponBladeSegmentWorld(bladeLen);
+      const tid = dbTitan?.id || this.combatFSM?.titan?.id || this.currentEncounterSpec?.titanId || null;
+      const tScale = dbTitan?.scale ?? (tid ? getTitanById(tid)?.scale : 1.0) ?? 1.0;
+      const defBox = this._getActorHurtboxAABB(titan, this.combatTitanAnchor, tScale);
+      return clampBladeSegmentToHurtbox(bBase, bTip, defBox.min, defBox.max);
+    }
+    const mid = Vec3.lerp(
+      Vec3.create(),
+      this.renderer.camera.playerRoot,
+      this.renderer.camera.titanRoot,
+      0.55
+    );
+    mid[1] += 1.25;
+    return mid;
+  }
+
+  _onCombatEvent(evt, dbTitan) {
+    const siris = this.sceneActors.siris;
+    const titan = this.sceneActors.titan;
+    const wpnId = this.slot.equipped?.weapon || 'wpn_01';
+    const isTitanStrikeEvt =
+      evt.type === 'PLAYER_HIT' ||
+      (evt.type === 'BANNER_CALLOUT' &&
+        (String(evt.banner || '').includes('Blocked') ||
+          String(evt.banner || '').includes('Shield Broken')));
+    const contactPos = this._compute3DContactPoint(
+      isTitanStrikeEvt ? 'titan_to_player' : 'player_to_titan',
+      dbTitan
+    );
+
+    // Flush any pending `Draw_Unsheathe` handoff immediately if Siris acts or gets struck early!
+    if (
+      this._pendingGearTransfer?.mode === 'UNSHEATHE' &&
+      (evt.type === 'PLAYER_DODGE_START' ||
+        evt.type === 'PLAYER_BLOCK_START' ||
+        evt.type === 'PLAYER_PARRY_SUCCESS' ||
+        evt.type === 'TITAN_GUARD_DEFLECTED' ||
+        evt.type === 'PLAYER_WHIFF_SLASH' ||
+        evt.type === 'PLAYER_SLASH_HIT' ||
+        evt.type === 'PLAYER_HIT' ||
+        (evt.type === 'STATE_CHANGED' &&
+          (evt.to === DUEL_STATES.MAGIC_RUNE_CANVAS ||
+            evt.to === DUEL_STATES.SUPER_SEQUENCE ||
+            evt.to === DUEL_STATES.SWORD_CLASH_QTE)))
+    ) {
+      this._flushPendingGearTransfer({ immediate: false });
+    }
+
+    switch (evt.type) {
+      case 'STATE_CHANGED': {
+        if (evt.to === DUEL_STATES.TITAN_WINDUP && this.combatFSM?.currentSwing) {
+          this.renderer?.vfx?.clearTrail?.('titan_sword');
+          const { candidates, speed } = resolveTitanSwingAnimAndSpeed(
+            this.combatFSM.currentSwing,
+            dbTitan,
+            titan
+          );
+          playBestClip(titan, candidates, { loop: false, speed, restart: true });
+          this.audio.playSFX(
+            this.combatFSM.currentSwing.attackCategory === 'WEAPON_HEAVY'
+              ? 'titan_whoosh_heavy'
+              : 'titan_whoosh_light'
+          );
+        } else if (evt.to === DUEL_STATES.TITAN_STEPBACK) {
+          playBestClip(titan, ['Stepback_Retreat', 'Dodge_Left', 'Idle_Combat'], {
+            loop: false,
+            speed: 1.15,
+            restart: true,
+          });
+        } else if (evt.to === DUEL_STATES.BREAK_STUN_WINDOW) {
+          if (titan) titan.desiredIdleClip = 'Dizzy_Stun_Open';
+          playBestClip(titan, ['Dizzy_Stun_Open', 'Parry_Staggered_Open'], { loop: true, speed: 1.0, restart: true });
+          this.renderer.camera.setState(CAMERA_STATES.PARRY_BREAK);
+        } else if (evt.to === DUEL_STATES.SWORD_CLASH_QTE) {
+          playBestClip(siris, ['Blade_Clash_Loop'], { loop: true });
+          playBestClip(titan, ['Blade_Clash_Loop'], { loop: true });
+          this.renderer.camera.setState(CAMERA_STATES.SWORD_CLASH_QTE);
+          this.audio.playSFX('clash_lock_tick');
+        } else if (evt.to === DUEL_STATES.STAB_OPPORTUNITY) {
+          this.renderer.camera.setState(CAMERA_STATES.STAB_OPPORTUNITY, { focusPoint: contactPos });
+        } else if (evt.to === DUEL_STATES.MAGIC_RUNE_CANVAS) {
+          this.renderer.camera.setState(CAMERA_STATES.MAGIC_RUNE_CANVAS);
+          this.audio.setSlowMoDucking(true);
+          this._syncCombatHUD();
+        } else if (evt.from === DUEL_STATES.MAGIC_RUNE_CANVAS) {
+          this.audio.setSlowMoDucking(false);
+          this._syncCombatHUD();
+        } else if (evt.to === DUEL_STATES.FINISHING_BONUS_PHASE) {
+          this.renderer.camera.setState(CAMERA_STATES.FINISHING_BONUS);
+        } else if (evt.to === DUEL_STATES.NEUTRAL_STANDOFF) {
+          const desiredSirisIdle = this.combatFSM?.block?.held ? 'Block_Idle' : 'Idle_Combat';
+          if (siris) siris.desiredIdleClip = desiredSirisIdle;
+          if (titan) titan.desiredIdleClip = 'Idle_Combat';
+          if (!isActorPlayingOneShot(siris)) {
+            playBestClip(siris, [desiredSirisIdle, 'Idle_Combat'], { loop: true, speed: 1.0, restart: false });
+          }
+          if (!isActorPlayingOneShot(titan)) {
+            playBestClip(titan, ['Idle_Combat'], { loop: true, speed: 1.0, restart: false });
+          }
+          const isTitanPvpNow = Boolean(this.mpMatch && this.mpMatch.playerRole === 'titan');
+          this.renderer.camera.setState(
+            isTitanPvpNow
+              ? (CAMERA_STATES.TITAN_PVP_STANDOFF || CAMERA_STATES.NEUTRAL_STANDOFF)
+              : CAMERA_STATES.NEUTRAL_STANDOFF
+          );
+        } else if (evt.to === DUEL_STATES.RAIDRIAR_THRONE_CHOICE) {
+          this._showDiegeticThroneChoice();
+        }
+        break;
+      }
+
+      case 'PLAYER_DODGE_START': {
+        const isLeft = evt.side === 'LEFT';
+        this.playerLateralSpring.target = isLeft ? -0.46 : 0.46;
+        this.renderer.camera.setState(isLeft ? CAMERA_STATES.DODGE_LEFT : CAMERA_STATES.DODGE_RIGHT);
+        playBestClip(siris, [isLeft ? 'Dodge_Left' : 'Dodge_Right'], {
+          loop: false,
+          speed: 1.15,
+          restart: true,
+        });
+        break;
+      }
+
+      case 'PLAYER_DODGE_END': {
+        this.playerLateralSpring.target = 0.0;
+        break;
+      }
+
+      case 'PLAYER_BLOCK_START': {
+        if (siris) siris.desiredIdleClip = 'Block_Idle';
+        playBestClip(siris, ['Block_Idle'], {
+          loop: true,
+          speed: 1.0,
+          restart: true,
+          crossFade: 0.08,
+        });
+        break;
+      }
+
+      case 'PLAYER_BLOCK_END': {
+        if (siris) siris.desiredIdleClip = 'Idle_Combat';
+        if (!isActorPlayingOneShot(siris)) {
+          playBestClip(siris, ['Idle_Combat'], {
+            loop: true,
+            speed: 1.0,
+            restart: false,
+            crossFade: 0.12,
+          });
+        }
+        break;
+      }
+
+      case 'PLAYER_PARRY_SUCCESS': {
+        this.renderer?.vfx?.clearTrail?.('player_sword');
+        this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.20);
+        playBestClip(siris, resolveParryClipCandidates(evt), {
+          loop: false,
+          speed: 1.20,
+          restart: true,
+        });
+        break;
+      }
+
+      case 'TITAN_GUARD_DEFLECTED': {
+        this.renderer?.vfx?.clearTrail?.('player_sword');
+        this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.24);
+        const deflectClip = evt.animClip || DIR_ANIM_CLIPS[evt.dir & 7] || 'Slash_L2R';
+        playBestClip(siris, [deflectClip, 'Slash_L2R'], {
+          loop: false,
+          speed: 1.35,
+          restart: true,
+        });
+        playBestClip(titan, ['Block_Impact_Light', 'Block_Impact', 'Parry_Deflect'], {
+          loop: false,
+          speed: 1.15,
+          restart: true,
+        });
+        this.audio.playSFX('parry_clang');
+        this.renderer.vfx.spawnParrySparks(contactPos, [0, 1, 0], 26);
+        this.renderer.triggerContactFlash(contactPos);
+        this.ui?.combatHUD.showCallout('Deflected!', 'silver');
+        break;
+      }
+
+      case 'PLAYER_WHIFF_SLASH': {
+        this.renderer?.vfx?.clearTrail?.('player_sword');
+        this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.20);
+        const pan = (DIR_VECTORS[(evt.dir ?? 0) & 7]?.x || 0) * 0.55;
+        const whiffClip = evt.animClip || DIR_ANIM_CLIPS[(evt.dir ?? 0) & 7] || 'Slash_L2R';
+        this.audio.playSFX('slash_whoosh', { pan, weaponId: wpnId });
+        playBestClip(siris, [whiffClip, 'Slash_L2R'], {
+          loop: false,
+          speed: 1.32,
+          restart: true,
+        });
+        break;
+      }
+
+      case 'FINISHING_BONUS_SLASH': {
+        this.renderer?.vfx?.clearTrail?.('player_sword');
+        this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.24);
+        const pan = (DIR_VECTORS[evt.dir]?.x || 0) * 0.65;
+        const finClip = evt.animClip || DIR_ANIM_CLIPS[evt.dir & 7] || 'Slash_L2R';
+        this.audio.playSFX('slash_whoosh', { pan, weaponId: wpnId });
+        this.audio.playSFX('hit_flesh_armor', { pan, weaponId: wpnId });
+        playBestClip(siris, [finClip, 'Slash_L2R'], {
+          loop: false,
+          speed: 1.50,
+          restart: true,
+        });
+        playBestClip(titan, ['Hit_React', 'Hit_React_Light'], {
+          loop: false,
+          speed: 1.25,
+          restart: true,
+        });
+        this.renderer.vfx.spawnBloodAndArmorHit(contactPos, [pan, 0.2, -1], 2);
+        if (evt.damage) {
+          this.ui?.combatHUD.showDamageNumber(evt.damage, { element: evt.weaponElement });
+        }
+        break;
+      }
+
+      case 'BANNER_CALLOUT': {
+        const b = evt.banner || '';
+        let tone = 'gold';
+        if (b.includes('Parry!')) {
+          tone = 'silver';
+          this.audio.playSFX('parry_clang');
+          playBestClip(siris, resolveParryClipCandidates(evt), { loop: false, speed: 1.20, restart: true });
+          this.renderer.vfx.spawnParrySparks(contactPos, [0, 1, 0], 36);
+          this.renderer.triggerContactFlash(contactPos);
+          this.renderer.camera.setState(CAMERA_STATES.PARRY_SUCCESS);
+        } else if (b.includes('Parry Break')) {
+          tone = 'gold';
+          this.audio.playSFX('parry_break_chord');
+          this.renderer.vfx.spawnParrySparks(contactPos, [0, 1, 0], 45);
+          this.renderer.triggerContactFlash(contactPos);
+          this.renderer.camera.setState(CAMERA_STATES.PARRY_BREAK);
+        } else if (b.includes('Dodge')) {
+          tone = 'cyan';
+          this.audio.playSFX('dodge_evade');
+        } else if (b.includes('Blocked')) {
+          tone = 'silver';
+          this.audio.playSFX('shield_block_thud');
+          this.ui?.combatHUD.flashShieldImpact();
+          playBestClip(siris, ['Block_Impact'], { loop: false, restart: true });
+          this.renderer.camera.setState(CAMERA_STATES.BLOCK_IMPACT, { shieldDrain: 1, shieldBroken: false });
+        } else if (b.includes('Shield Broken')) {
+          tone = 'crimson';
+          this.audio.playSFX('shield_shatter');
+          playBestClip(siris, ['Shield_Break_Stagger'], { loop: false, restart: true });
+          this.renderer.vfx.spawnShieldShatter(contactPos);
+          this.renderer.camera.setState(CAMERA_STATES.BLOCK_IMPACT, { shieldBroken: true });
+        } else if (b === 'Scratch!') {
+          tone = 'silver';
+          this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.22);
+          const scrClip = evt.animClip || DIR_ANIM_CLIPS[(evt.dir ?? 0) & 7] || 'Slash_L2R';
+          this.audio.playSFX('slash_whoosh', { weaponId: wpnId });
+          this.audio.playSFX('hit_flesh_armor', { weaponId: wpnId });
+          playBestClip(siris, [scrClip, 'Slash_L2R'], { loop: false, speed: 1.35, restart: true });
+          this.renderer.vfx.spawnParrySparks(contactPos, [0, 1, 0], 18);
+          if (evt.damage) {
+            this.ui?.combatHUD.showDamageNumber(evt.damage, { element: evt.weaponElement });
+          }
+        } else if (b === 'Missed!') {
+          tone = 'silver';
+          this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.20);
+          const missClip = evt.animClip || DIR_ANIM_CLIPS[(evt.dir ?? 0) & 7] || 'Slash_L2R';
+          this.audio.playSFX('slash_whoosh', { weaponId: wpnId });
+          playBestClip(siris, [missClip, 'Slash_L2R'], { loop: false, speed: 1.30, restart: true });
+        } else if (b === 'HUGE HIT!') {
+          this.audio.playSFX('hit_huge');
+        } else if (b === 'MEGA HIT!') {
+          this.audio.playSFX('hit_mega');
+        } else if (b === 'ULTRA HIT!') {
+          this.audio.playSFX('hit_ultra');
+        } else if (b === 'Stab!') {
+          tone = 'cyan';
+          this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.28);
+          this.audio.playSFX('stab_pierce');
+          playBestClip(siris, ['Stab_Thrust'], { loop: false, speed: 1.15, restart: true });
+        } else if (b === 'SUPER READY!') {
+          tone = 'cyan';
+          this.audio.playSFX('super_ready');
+        } else if (b === 'IMMUNE!') {
+          tone = 'crimson';
+        }
+        this.ui?.combatHUD.showCallout(b, tone);
+        break;
+      }
+
+      case 'PLAYER_SLASH_HIT': {
+        this.renderer?.vfx?.clearTrail?.('player_sword');
+        this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.26);
+        const pan = (DIR_VECTORS[evt.dir]?.x || 0) * 0.65;
+        this.audio.playSFX('slash_whoosh', { pan, weaponId: wpnId });
+        this.audio.playSFX('hit_flesh_armor', { pan, weaponId: wpnId });
+        playBestClip(
+          siris,
+          evt.combo?.isFinisher ? ['Combo_Finish_Heavy', evt.animClip] : [evt.animClip],
+          { loop: false, speed: 1.25, restart: true }
+        );
+        playBestClip(titan, ['Hit_React', 'Hit_React_Light'], { loop: false, speed: 1.0, restart: true });
+        this.renderer.vfx.spawnBloodAndArmorHit(contactPos, [pan, 0.2, -1], evt.combo?.tierRank || 1);
+        this.renderer.camera.setState(CAMERA_STATES.COMBO_EXECUTION, {
+          comboHit: evt.combo?.hitNumber || 1,
+          isFinisher: Boolean(evt.combo?.isFinisher),
+        });
+        this.ui?.combatHUD.showDamageNumber(evt.damage.totalHitDmg, {
+          element: evt.damage.weaponElement,
+        });
+
+        // Prologue Tutorial Intervention: landing 2 counter-hits on Dark Knight triggers Raidriar Execution!
+        // Note: `PLAYER_SLASH_HIT` fires right before `_applyDamageToTitan` increments `counterHitsLanded`.
+        if (
+          this.slot.currentNodeId === 'NODE_00' &&
+          (this.combatFSM?.metrics.counterHitsLanded ?? 0) + 1 >= 2
+        ) {
+          this._handlePrologueCounterComplete();
+        }
+        break;
+      }
+
+      case 'PLAYER_HIT': {
+        this.audio.playSFX('hit_flesh_armor');
+        playBestClip(siris, ['Hit_React', 'Hit_React_Heavy'], { loop: false });
+        this.ui?.combatHUD.showDamageNumber(evt.totalDmg, { nx: 0.24, ny: 0.30 });
+        break;
+      }
+
+      case 'SUPER_ACTIVATED': {
+        this.audio.playSFX('super_burst');
+        playBestClip(siris, ['Super_Activation'], { loop: false });
+        this.renderer.camera.setState(CAMERA_STATES.SUPER_SEQUENCE);
+        break;
+      }
+
+      case 'MAGIC_CAST': {
+        const cue = `magic_cast_${evt.spellId}`;
+        this.audio.playSFX(cue);
+        playBestClip(siris, ['Magic_Cast_Rune'], { loop: false });
+        this.renderer.vfx.spawnElementalBurst(contactPos, evt.spellId);
+        if (evt.spellId === 'heal' && evt.healedHP) {
+          this.ui?.combatHUD.showDamageNumber(evt.healedHP, { nx: 0.22, ny: 0.24, element: 'heal' });
+        } else if (evt.upfrontDamage) {
+          this.ui?.combatHUD.showDamageNumber(evt.upfrontDamage, { element: evt.spellId });
+        }
+        break;
+      }
+
+      case 'MAGIC_FIZZLE': {
+        this.audio.playSFX('magic_fizzle');
+        this.ui?.combatHUD.showCallout('FIZZLE', 'silver');
+        break;
+      }
+
+      case 'GIANT_WEAPON_DISARMED': {
+        this.ui?.combatHUD.showCallout(
+          evt.newDisarmStage === 1 ? 'WEAPON DISARMED!' : 'BARE-HANDED RAGE!',
+          'gold'
+        );
+        this._syncTitanWeaponAttachment(this.sceneActors.titan, dbTitan, evt.newDisarmStage);
+        break;
+      }
+
+      case 'BATTLE_VICTORY': {
+        this._flushPendingGearTransfer({ immediate: true });
+        playBestClip(titan, ['Death_Collapse'], { loop: false, restart: true });
+        const isCampaignExplorationVictory =
+          !this.mpMatch &&
+          !this.survivorSession &&
+          !(this.slot.currentNodeId === 'NODE_18' && this.rebirthPhase === 1);
+        if (isCampaignExplorationVictory && siris) {
+          siris.desiredIdleClip = 'Idle_Exploration';
+          playBestClip(siris, ['Sheathe_Stow', 'Intro_Taunt', 'Idle_Exploration'], {
+            loop: false,
+            speed: 1.0,
+            restart: true,
+            crossFade: 0.10,
+          });
+          this._pendingGearTransfer = { mode: 'SHEATHE', remainSec: 0.55 };
+        }
+        this._handleBattleVictory(evt.rewards);
+        break;
+      }
+
+      case 'BATTLE_DEFEAT': {
+        playBestClip(siris, ['Death_Collapse'], { loop: false });
+        this._handleBattleDefeat(evt);
+        break;
+      }
+
+      default:
+        break;
+    }
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Prologue, Boss Transitions, Endings A/B/C, Victory & Defeat Handlers     */
+  /* ------------------------------------------------------------------------ */
+
+  _handlePrologueCounterComplete() {
+    this.combatFSM = null;
+    const res = completePrologueNormal(this.slot, this._getWorldEnchantmentTiers());
+    this._notifyAchievements(res.unlockedAchievements);
+    this._persist();
+
+    // Enter `CUTSCENE` synchronously so `ui.activeScreen === CUTSCENE` immediately, while staging
+    // Raidriar's close-up throat-grab / glowing Infinity Blade execution (`step_315_shot_1`)!
+    if (this.ui) {
+      Promise.all([
+        this.spawnEquippedKnight([-0.26, 0, 0.25], PROLOGUE_LOADOUT, [0.26, 0, -0.45]),
+        this.spawnTitanActor('titan_07', [0.26, 0, -0.45], 0, [-0.26, 0, 0.25]),
+      ]).then(() => {
+        if (this.phase === 'CUTSCENE') {
+          playBestClip(this.sceneActors.siris, ['Hit_React', 'Death_Collapse'], { loop: false });
+          playBestClip(this.sceneActors.titan, ['Slash_U2D', 'Intro_Taunt'], { loop: false });
+        }
+      });
+    }
+
+    this.playCutscene(
+      res.executionCutscene,
+      async () => {
+        if (this.ui) {
+          // Prepare night-lit Citadel `NODE_01` vista behind the `"20 Years Later"` Bloodline 1 card!
+          this.renderer.clearScene();
+          this.renderer.setZoneByNode('NODE_01');
+          this._pendingBloodlineVow = res.nextBloodlineIntro || CUTSCENES.SCENE_02_BLOODLINE_VOW;
+          this.phase = 'MODAL';
+          this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD, {
+            yearsLater: res.generationalCard.yearsLater,
+            bloodline: 1,
+            note: 'Padre, vego vonzé — Father, I will avenge you!',
+          });
+          const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.NODE_01.modelPath);
+          if (this.phase === 'MODAL') {
+            this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
+            await this.spawnEquippedKnight([0, 0, 1.8], STARTER_LOADOUT, [0, 0, -2.5]);
+          }
+        } else {
+          await this.enterNode('NODE_01');
+        }
+      },
+      {
+        eye: [0.10, 1.48, 1.35],
+        target: [0.0, 1.45, -0.10],
+        fov: 34.0,
+      }
+    );
+  }
+
+  _showDiegeticThroneChoice() {
+    this.phase = 'MODAL';
+    const W = this._viewportWidth();
+    const H = this._viewportHeight();
+    const raidPos = this.renderer.camera.projectToViewport([0, 1.5, -2.0], W, H);
+    const swordPos = this.renderer.camera.projectToViewport([-0.4, 0.15, 0.8], W, H);
+
+    this.ui?.showScreen(UI_SCREENS.THRONE_CHOICE, {
+      raidriarScreenX: raidPos.visible ? raidPos.x / W : 0.52,
+      raidriarScreenY: raidPos.visible ? raidPos.y / H : 0.36,
+      swordScreenX: swordPos.visible ? swordPos.x / W : 0.38,
+      swordScreenY: swordPos.visible ? swordPos.y / H : 0.76,
+    });
+  }
+
+  async _handleBattleVictory(fsmRewards) {
+    const nodeId = this.slot.currentNodeId;
+    this.slot.superMeter = this.combatFSM?.superMeter ?? 0;
+
+    // 1. Multiplayer 1v1 Round Completion
+    if (this.mpMatch) {
+      const roundRes = this.mpMatch.recordRoundResult('knight');
+      this._notifyAchievements(roundRes.unlockedAchievements);
+      this._persist();
+      await this._enterMultiplayerLobbyAfterRound(roundRes);
+      return;
+    }
+
+    // 2. Single-Player Survivor Wave Completion
+    if (this.survivorSession) {
+      const remHP = Math.max(1, this.combatFSM?.player.hp ?? this.slot.currentHP);
+      const waveRes = this.survivorSession.completeWave({
+        remainingPlayerHP: remHP,
+        maxShieldHP: this.combatFSM?.player.maxShieldHP ?? 19,
+      });
+      this.slot.currentHP = waveRes.persistentHP;
+      const dist = distributeBattleXPToLoadout(this.slot, fsmRewards.totalXP);
+      if (dist.levelUpSummary.fullHealTriggered) {
+        this.survivorSession.persistentHP = dist.levelUpSummary.maxHP;
+      }
+      this._notifyAchievements(waveRes.unlockedAchievements);
+      this._persist();
+
+      this.phase = 'ARENA_PVP';
+      this.ui?.showScreen(UI_SCREENS.ARENA_PVP, {
+        subMode: 'SURVIVOR_BANNER',
+        waveNumber: waveRes.clearedWave,
+        knightHP: this.survivorSession.persistentHP,
+        knightMaxHP: this.survivorSession.maxHP,
+      });
+      return;
+    }
+
+    // 3. Rebirth Chamber (`NODE_18`) Phase 1 Zero Mech -> Immediate Zero-Heal Archarin Duel!
+    if (nodeId === 'NODE_18' && this.rebirthPhase === 1) {
+      // Distribute Zero Mech XP & Gold, EXCEPT if Level-Up occurs or not, Zero Mech -> Archarin
+      // strictly preserves post-fight HP/Shield without menu/potion access (`04` Sec 6.5)!
+      const postZeroHP = Math.max(1, this.combatFSM?.player.hp ?? this.slot.currentHP);
+      distributeBattleXPToLoadout(this.slot, fsmRewards.totalXP);
+      this.slot.gold += fsmRewards.battleGoldDrop;
+      this.slot.currentHP = postZeroHP;
+      this._persist();
+
+      this.rebirthPhase = 2;
+      const totals = computePlayerTotals(this.slot);
+      this.currentEncounterSpec = computeNodeEncounterSpec('NODE_18', this.slot, {
+        playerMaxHP: totals.maxHP,
+        playerBaseSlashDmg: totals.rawPhysicalDamage,
+        phase: 2,
+      });
+      await this.spawnTitanActor(
+        'titan_08',
+        CASTLE_NODES.NODE_18.encounter.titanSpawnPos,
+        0,
+        CASTLE_NODES.NODE_18.encounter.playerCombatPos
+      );
+
+      this.playCutscene(CUTSCENES.SCENE_08B_ARCHARIN_REVEAL, () => {
+        this.engageCurrentEncounter({ skipIntro: true, preserveAllState: true });
+      });
+      return;
+    }
+
+    // 4. Standard Campaign / Boss / Raidriar / Archarin Victory XP & Gold Distribution
+    this.slot.currentHP = Math.max(1, this.combatFSM?.player.hp ?? this.slot.currentHP);
+    const xpCalc = computeBattleVictoryXP({
+      titanLevel: this.currentEncounterSpec?.level ?? 1,
+      battleDurationSec: this.combatFSM?.battleTimeSec ?? 20,
+      overkillHits: this.combatFSM?.metrics.overkillHits ?? 0,
+      maxComboTierReached: this.combatFSM?.comboTracker.maxComboTierReached ?? 0,
+      shieldHPEnd: this.combatFSM?.player.shieldHP ?? 19,
+      maxShieldHP: this.combatFSM?.player.maxShieldHP ?? 19,
+      supersUsed: this.combatFSM?.metrics.supersUsed ?? 0,
+      spellsCast: this.combatFSM?.metrics.magicsUsed ?? 0,
+      xpBonusMultiplier: fsmRewards.xpGearMultiplier ?? 1.0,
+    });
+    const dist = distributeBattleXPToLoadout(this.slot, xpCalc.totalXP);
+    const goldEarned = computeBattleGoldDrop({
+      titanLevel: this.currentEncounterSpec?.level ?? 1,
+      overkillHits: this.combatFSM?.metrics.overkillHits ?? 0,
+      bloodline: this.slot.bloodline,
+      ngPlusCycle: this.slot.ngPlusCycle,
+      goldPlusBonus: computePlayerTotals(this.slot).enchantments.goldBonus,
+    });
+    this.slot.gold += goldEarned;
+
+    const nodeVictoryInfo = recordNodeVictory(this.slot, nodeId);
+    if (nodeVictoryInfo.droppedItemId) {
+      grantFreeItemDrop(this.slot, nodeVictoryInfo.droppedItemId);
+    }
+    this._notifyAchievements(nodeVictoryInfo.unlockedAchievements);
+    this._persist();
+
+    const slotResults = dist.slotBreakdown.map((sb) => ({
+      slot: sb.slot,
+      itemName: ITEMS_BY_ID[sb.itemId]?.name || sb.itemId,
+      xpGained: sb.absorbedXP,
+      wastedXp: sb.discardedXP,
+      pct: Math.round((sb.xpAfter / Math.max(1, sb.targetXP)) * 100),
+      wasAlreadyMastered: sb.status === 'discarded_mastered',
+      justMastered: sb.newlyMastered,
+    }));
+
+    const screenData = {
+      baseXp: xpCalc.baseBattleXP,
+      totalXp: xpCalc.totalXP,
+      characterXpGained: dist.characterXPGained,
+      goldEarned,
+      modifiers: {
+        speed: xpCalc.modifiers.speed,
+        finishing: xpCalc.modifiers.finishing,
+        shield: xpCalc.modifiers.shieldRemaining,
+        super: xpCalc.modifiers.superUsed,
+        magic: xpCalc.modifiers.magicUsed,
+      },
+      slotResults,
+      newlyMasteredIds: dist.newlyMasteredIds,
+      leveledUp: dist.levelUpSummary.levelsGained > 0,
+      unspentStatPoints: this.slot.unspentSkillPoints,
+    };
+
+    if (this.ui && this._pendingGearTransfer?.mode === 'SHEATHE') {
+      this.phase = 'VICTORY_SHEATHE';
+      this._pendingVictoryModal = { remainSec: 0.95, screenData };
+    } else {
+      this.phase = 'MODAL';
+      if (this.ui) {
+        this.ui.showScreen(UI_SCREENS.VICTORY, screenData);
+      }
+    }
+  }
+
+  _handleBattleDefeat(defeatEvt = {}) {
+    const nodeId = this.slot.currentNodeId;
+
+    // 1. Multiplayer 1v1: Knight defeated -> Titan wins round!
+    if (this.mpMatch) {
+      const roundRes = this.mpMatch.recordRoundResult('titan');
+      this._notifyAchievements(roundRes.unlockedAchievements);
+      this._persist();
+      this._enterMultiplayerLobbyAfterRound(roundRes);
+      return;
+    }
+
+    // 2. Survivor Mode Game Over -> Return to Title keeping earned Gold/XP
+    if (this.survivorSession) {
+      this.survivorSession.completeWave({ remainingPlayerHP: 0 });
+      this.survivorSession = null;
+      this.slot.currentHP = this.slot.maxHP;
+      this._persist();
+      this.phase = 'MODAL';
+      this.ui?.showScreen(UI_SCREENS.DEFEAT, { isPrologueTutorial: false, isGodKing: false });
+      return;
+    }
+
+    // 3. Prologue Tutorial Death (`NODE_00`): allows Retry OR "Restart Castle" -> Negative Bloodline `-1`!
+    this._lastPrologueCounterHits = defeatEvt.counterHitsLanded ?? 0;
+    this.phase = 'MODAL';
+    this.ui?.showScreen(UI_SCREENS.DEFEAT, {
+      isPrologueTutorial: nodeId === 'NODE_00',
+      isGodKing: nodeId === 'NODE_11',
+    });
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Post-Victory Continuation (Ending B Beacons, Ending C Earth/Moon & Map)  */
+  /* ------------------------------------------------------------------------ */
+
+  async continueAfterVictoryModal() {
+    this._pendingVictoryModal = null;
+    this._flushPendingGearTransfer({ immediate: true });
+    const nodeId = this.slot.currentNodeId;
+    this.currentEncounterSpec = null;
+    if (this.sceneActors.titan) {
+      this.renderer.removeInstance(this.sceneActors.titan);
+      this.sceneActors.titan = null;
+    }
+
+    // Ending B: Raidriar Slain (`NODE_11`) -> `BEACONS` Hologram + Store Unlock `wpn_43`!
+    if (nodeId === 'NODE_11') {
+      const endB = completeGodKingVictory(this.slot, this._getWorldEnchantmentTiers());
+      this._notifyAchievements(endB.unlockedAchievements);
+      this._persist();
+      this.renderer.hologramMode = 'BEACONS';
+      this.playCutscene(endB.cutscene, () => {
+        this.phase = 'MODAL';
+        this.ui?.showScreen(UI_SCREENS.CREDITS, {
+          endingId: 'ENDING_B',
+          subtitle: 'THE GOD KING HAS FALLEN — THE INFINITY BLADE AWAITS IN THE STORE',
+        });
+      });
+      return;
+    }
+
+    // Ending C: Zero Mech + Archarin Slain (`NODE_18`) -> `EARTH_MOON` Hologram + NG+ Choice!
+    if (nodeId === 'NODE_18' && this.rebirthPhase === 2) {
+      const endC = completeRebirthChamberVictory(this.slot);
+      this._notifyAchievements(endC.unlockedAchievements);
+      this._persist();
+      this.renderer.hologramMode = 'EARTH_MOON';
+      this.playCutscene(endC.cutscene, () => {
+        this.phase = 'MODAL';
+        this.ui?.showScreen(UI_SCREENS.CREDITS, {
+          endingId: 'ENDING_C',
+          subtitle: 'ALL GOOD THINGS... — PLANET EARTH & SHATTERED MOON TELEMETRY',
+        });
+      });
+      return;
+    }
+
+    // Regular Castle Room or Soul Cell Boss Cleared -> Return to 3rd-Person Exploration in current room!
+    this.phase = 'EXPLORATION';
+    this.renderer.camera.setState(CAMERA_STATES.EXPLORATION_RAIL);
+    this._updateExplorationKnightPose();
+    this._syncExplorationHUD();
+    this.ui?.showScreen(UI_SCREENS.EXPLORATION, { nodeId });
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Character Sheet / 5-Tab Store / Full-Bleed Right-58% 3D Portrait         */
+  /* ------------------------------------------------------------------------ */
+
+  async _applyStorePortraitFraming(equippedOverride = null, { changedSlot = null } = {}) {
+    // Place Siris elevated at `y = 8.0` so he silhouettes cleanly against the UE3 storm-cloud skybox
+    // without bridge walls behind his helmet, and frame waist-up (`[0.85m..1.83m]`) on the RIGHT 58%
+    // of the screen (`screenX ≈ 70.5%`, 1:1 with `step_315_shot_2_char_1345s.png`)!
+    this._pendingGearTransfer = null;
+    const useDedicatedStoreState = Boolean(CAMERA_STATES.STORE_PORTRAIT);
+    const portraitPos = useDedicatedStoreState ? [0, 8.0, 0] : [0.33, 8.0, 0];
+    const eq = equippedOverride || this.slot.equipped || STARTER_LOADOUT;
+    const existingSiris = this.sceneActors.siris;
+    const prevEq = existingSiris?._spawnedEquippedIds || null;
+
+    let detectedSlot = changedSlot;
+    if (!detectedSlot && prevEq && existingSiris?._inStorePortraitStage) {
+      if ((eq.armor || 'arm_01') !== (prevEq.armor || 'arm_01')) detectedSlot = 'armor';
+      else if ((eq.weapon || 'wpn_01') !== (prevEq.weapon || 'wpn_01')) detectedSlot = 'weapon';
+      else if ((eq.shield || 'shd_01') !== (prevEq.shield || 'shd_01')) detectedSlot = 'shield';
+      else if ((eq.helmet || 'hlm_01') !== (prevEq.helmet || 'hlm_01')) detectedSlot = 'helmet';
+      else if ((eq.ring || null) !== (prevEq.ring || null)) detectedSlot = 'ring';
+    }
+
+    const canUpdateInPlace =
+      Boolean(existingSiris && existingSiris._inStorePortraitStage && prevEq) &&
+      (eq.armor || 'arm_01') === (prevEq.armor || 'arm_01');
+
+    if (canUpdateInPlace) {
+      existingSiris.visible = true;
+      existingSiris.desiredIdleClip = 'Idle_Store_Portrait';
+      if (existingSiris._gearStowedOnBack) {
+        this._setKnightGearStowedOnBack(existingSiris, false, { smoothTransferSec: 0 });
+      }
+      const swapTasks = [];
+      if ((eq.weapon || 'wpn_01') !== (prevEq.weapon || 'wpn_01')) {
+        const wpnSpec = getEffectiveItemSpec(eq.weapon || 'wpn_01');
+        swapTasks.push(
+          this._safeLoadGLB(wpnSpec?.modelPath || `assets/models/equipment/${eq.weapon || 'wpn_01'}.glb`).then(
+            (wpnAsset) => {
+              const wInst = new GLTFInstance(wpnAsset);
+              this._cacheOrigRootPose(wInst);
+              existingSiris.attachEquipment('weapon', wInst);
+            }
+          )
+        );
+      }
+      if ((eq.shield || 'shd_01') !== (prevEq.shield || 'shd_01')) {
+        const shdSpec = getEffectiveItemSpec(eq.shield || 'shd_01');
+        swapTasks.push(
+          this._safeLoadGLB(shdSpec?.modelPath || `assets/models/equipment/${eq.shield || 'shd_01'}.glb`).then(
+            (shdAsset) => {
+              const sInst = new GLTFInstance(shdAsset);
+              this._cacheOrigRootPose(sInst);
+              existingSiris.attachEquipment('shield', sInst);
+            }
+          )
+        );
+      }
+      if ((eq.helmet || 'hlm_01') !== (prevEq.helmet || 'hlm_01')) {
+        const hlmSpec = getEffectiveItemSpec(eq.helmet || 'hlm_01');
+        swapTasks.push(
+          this._safeLoadGLB(hlmSpec?.modelPath || `assets/models/equipment/${eq.helmet || 'hlm_01'}.glb`).then(
+            (hlmAsset) => {
+              const hInst = new GLTFInstance(hlmAsset);
+              existingSiris.attachEquipment('helmet', hInst);
+            }
+          )
+        );
+      }
+      if (swapTasks.length > 0) {
+        await Promise.all(swapTasks);
+      }
+      existingSiris._spawnedEquippedIds = {
+        armor: eq.armor || 'arm_01',
+        weapon: eq.weapon || 'wpn_01',
+        shield: eq.shield || 'shd_01',
+        helmet: eq.helmet || 'hlm_01',
+        ring: eq.ring || null,
+      };
+      const yawRad = (this.storePortraitYawDeg * Math.PI) / 180;
+      const rot = Quat.setAxisAngle(Quat.create(), [0, 1, 0], yawRad);
+      existingSiris.setTransform(portraitPos, rot, 1.0);
+      existingSiris.updateMatrices();
+    } else {
+      await this.spawnEquippedKnight(portraitPos, eq, [portraitPos[0], 8.0, 1.5]);
+      const siris = this.sceneActors.siris;
+      if (siris) {
+        siris.visible = true;
+        siris._inStorePortraitStage = true;
+        siris.desiredIdleClip = 'Idle_Store_Portrait';
+        this._setKnightGearStowedOnBack(siris, false, { smoothTransferSec: 0 });
+        const yawRad = (this.storePortraitYawDeg * Math.PI) / 180;
+        const rot = Quat.setAxisAngle(Quat.create(), [0, 1, 0], yawRad);
+        siris.setTransform(portraitPos, rot, 1.0);
+      }
+    }
+
+    const siris = this.sceneActors.siris;
+    if (siris) {
+      siris.desiredIdleClip = 'Idle_Store_Portrait';
+      if (detectedSlot === 'weapon') {
+        this.renderer?.vfx?.clearTrail?.('player_sword');
+        playBestClip(siris, ['Equip_Weapon_Flourish', 'Slash_D2U', 'Idle_Store_Portrait'], {
+          loop: false,
+          speed: 1.0,
+          restart: true,
+          crossFade: 0.10,
+        });
+        this._storeTrailRemainSec = Math.max(this._storeTrailRemainSec, 0.45);
+        this.audio.playSFX('slash_whoosh', { weaponId: eq.weapon || 'wpn_01' });
+      } else if (detectedSlot === 'shield') {
+        playBestClip(siris, ['Equip_Shield_Brace', 'Block_Idle', 'Idle_Store_Portrait'], {
+          loop: false,
+          speed: 1.0,
+          restart: true,
+          crossFade: 0.10,
+        });
+        this.audio.playSFX('shield_block_thud');
+      } else if (detectedSlot === 'armor') {
+        playBestClip(siris, ['Equip_Armor_Flex', 'Intro_Taunt', 'Idle_Store_Portrait'], {
+          loop: false,
+          speed: 1.0,
+          restart: true,
+          crossFade: 0.10,
+        });
+        this.audio.playSFX('ui_equip');
+      } else if (detectedSlot === 'helmet') {
+        playBestClip(siris, ['Equip_Helm_Check', 'Intro_Taunt', 'Idle_Store_Portrait'], {
+          loop: false,
+          speed: 1.0,
+          restart: true,
+          crossFade: 0.10,
+        });
+      } else if (detectedSlot === 'ring') {
+        playBestClip(siris, ['Equip_Ring_Check', 'Magic_Cast_Rune', 'Idle_Store_Portrait'], {
+          loop: false,
+          speed: 1.0,
+          restart: true,
+          crossFade: 0.10,
+        });
+        const ringElem = ITEMS_BY_ID[eq.ring]?.spells?.[0]?.spellId || 'fire';
+        this.renderer.vfx.spawnElementalBurst(
+          [siris.position[0] - 0.18, siris.position[1] + 1.25, siris.position[2] + 0.25],
+          ringElem,
+          22
+        );
+        this.audio.playSFX('magic_canvas_hum');
+      } else if (detectedSlot === 'potion') {
+        playBestClip(siris, ['Use_Potion_Drink', 'Equip_Ring_Check', 'Idle_Store_Portrait'], {
+          loop: false,
+          speed: 1.0,
+          restart: true,
+          crossFade: 0.10,
+        });
+        this.renderer.vfx.spawnElementalBurst(
+          [siris.position[0], siris.position[1] + 1.35, siris.position[2] + 0.15],
+          'heal',
+          20
+        );
+      } else if (!canUpdateInPlace) {
+        playBestClip(siris, ['Idle_Store_Portrait', 'Idle_Exploration', 'Idle_Combat'], {
+          loop: true,
+          speed: 0.75,
+          restart: false,
+        });
+      }
+    }
+
+    this.renderer.camera.setCombatAnchors(portraitPos, [portraitPos[0], 8.0, 2.5]);
+    if (useDedicatedStoreState) {
+      this.renderer.camera.setState(CAMERA_STATES.STORE_PORTRAIT, { snap: !canUpdateInPlace });
+    } else {
+      Vec3.set(this.renderer.camera.cutsceneEye, -0.03, 9.37, 1.52);
+      Vec3.set(this.renderer.camera.cutsceneTarget, -0.03, 9.34, 0.0);
+      this.renderer.camera.cutsceneFov = 36.0;
+      this.renderer.camera.setState(CAMERA_STATES.CUTSCENE_SHOT, { snap: !canUpdateInPlace });
+    }
+    this.renderer.camera.update(0.001);
+  }
+
+  async openCharacterStore({ category = 'weapon', openOptions = false, returnScreen = UI_SCREENS.EXPLORATION } = {}) {
+    this._closeAchievementsModal();
+    this.returnScreenAfterStore = returnScreen;
+    this.phase = 'STORE';
+    await this._applyStorePortraitFraming(null);
+
+    this._syncCharacterStoreUI();
+    this.ui?.showScreen(UI_SCREENS.CHARACTER_STORE, { category, openOptions });
+  }
+
+  _closeAchievementsModal() {
+    if (!this.uiRoot || typeof this.uiRoot.querySelector !== 'function') return;
+    const existing = this.uiRoot.querySelector('[data-achievements-modal]');
+    if (existing) existing.remove();
+  }
+
+  openAchievementsModal() {
+    if (!this.uiRoot || !this.uiRoot.ownerDocument) return null;
+    this._closeAchievementsModal();
+
+    const doc = this.uiRoot.ownerDocument;
+    const unlockedMap = this.slot.unlockedAchievements || {};
+    const allList = ALL_ACHIEVEMENT_IDS.map((id) => ACHIEVEMENTS_DB[id]).filter(Boolean);
+    const unlockedCount = allList.filter((a) => Boolean(unlockedMap[a.id])).length;
+    const totalPoints = allList.reduce((acc, a) => acc + (a.points || 0), 0);
+    const earnedPoints = allList.reduce(
+      (acc, a) => acc + (unlockedMap[a.id] ? (a.points || 0) : 0),
+      0
+    );
+
+    const backdrop = doc.createElement('div');
+    backdrop.className = 'ib-modal-backdrop ib-interactive';
+    backdrop.setAttribute('data-achievements-modal', '1');
+    backdrop.style.cssText = 'position:absolute;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,8,14,0.82);pointer-events:auto;';
+
+    const rowsHtml = allList
+      .map((ach) => {
+        const isUnlocked = Boolean(unlockedMap[ach.id]);
+        const borderCol = isUnlocked ? 'rgba(238,196,98,0.65)' : 'rgba(115,130,145,0.32)';
+        const titleCol = isUnlocked ? 'var(--ib-gold-bright)' : 'var(--ib-text-silver)';
+        const badgeText = isUnlocked ? 'UNLOCKED' : (ach.secret ? 'SECRET' : 'LOCKED');
+        const badgeCol = isUnlocked ? '#4ed16e' : '#8d9aa8';
+        return `
+          <div data-ach-id="${ach.id}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:rgba(10,16,24,0.92);border:1px solid ${borderCol};">
+            <div style="text-align:left;">
+              <div style="font-family:var(--ib-font-display);font-size:0.88rem;color:${titleCol};">
+                ${isUnlocked ? '🏆 ' : ''}${ach.title} <span style="font-size:0.7rem;opacity:0.7;">(${ach.patch})</span>
+              </div>
+              <div style="font-size:0.76rem;color:var(--ib-text-silver);margin-top:3px;">
+                ${ach.description}
+              </div>
+            </div>
+            <div style="text-align:right;white-space:nowrap;">
+              <div style="font-family:var(--ib-font-num);font-weight:800;font-size:0.86rem;color:var(--ib-gold-bright);">${ach.points} G</div>
+              <div style="font-size:0.66rem;font-weight:800;letter-spacing:0.06em;color:${badgeCol};">${badgeText}</div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    backdrop.innerHTML = `
+      <div class="ib-panel ib-panel-gold ib-modal-card" style="width:min(640px,92vw);max-height:84vh;display:flex;flex-direction:column;gap:12px;padding:18px 20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(238,196,98,0.38);padding-bottom:8px;">
+          <div>
+            <div style="font-family:var(--ib-font-display);font-size:1.15rem;color:var(--ib-gold-bright);letter-spacing:0.08em;">
+              GAME CENTER ACHIEVEMENTS
+            </div>
+            <div style="font-size:0.76rem;color:var(--ib-text-silver);">
+              Unlocked ${unlockedCount} / ${allList.length} • ${earnedPoints} / ${totalPoints} G
+            </div>
+          </div>
+          <button class="ib-btn ib-btn-gold" data-ach-close>CLOSE</button>
+        </div>
+        <div style="display:grid;gap:8px;overflow-y:auto;max-height:58vh;padding-right:4px;">
+          ${rowsHtml}
+        </div>
+      </div>
+    `;
+
+    const closeBtn = backdrop.querySelector('[data-ach-close]');
+    closeBtn?.addEventListener('click', () => {
+      this.audio?.playSFX?.('ui_tap');
+      this._closeAchievementsModal();
+    });
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) {
+        this.audio?.playSFX?.('ui_tap');
+        this._closeAchievementsModal();
+      }
+    });
+
+    this.uiRoot.appendChild(backdrop);
+    return backdrop;
+  }
+
+  _syncCharacterStoreUI() {
+    if (!this.ui) return;
+    const totals = syncSaveSlotState(this.slot);
+    const unlockCtx = {
+      ngPlusCycle: this.slot.ngPlusCycle,
+      ...this.slot.unlockFlags,
+    };
+
+    const catalog = ALL_ITEMS.map((it) => ({
+      ...getEffectiveItemSpec(it.id),
+      category: it.slot,
+      locked: !this.slot.itemProgress[it.id]?.owned && !isItemUnlockedInStore(it, unlockCtx),
+    }));
+
+    const masteryById = {};
+    for (const it of ALL_ITEMS) {
+      const rec = this.slot.itemProgress[it.id] || { xp: 0, masteryCount: 0, masteredCycle: -1 };
+      const targetXp = getItemMasteryTargetXP(it, this.slot.ngPlusCycle);
+      masteryById[it.id] = {
+        xp: rec.masteredCycle === this.slot.ngPlusCycle ? targetXp : rec.xp,
+        targetXp,
+        masteredLevel: rec.masteredCycle === this.slot.ngPlusCycle ? (this.slot.ngPlusCycle + 1) : 0,
+      };
+    }
+
+    const slotsSummary = this.saveSystem.listSlots().map((s) => ({
+      slot: s.slotIndex + 1,
+      label: s.exists
+        ? `Slot ${s.slotIndex + 1} — BL ${s.bloodline} • LVL ${s.level} (${s.gold.toLocaleString()}G)`
+        : `Slot ${s.slotIndex + 1} — Empty`,
+    }));
+
+    this.ui.characterStoreUI.update({
+      bloodline: this.slot.bloodline || 1,
+      ngPlusCycle: this.slot.ngPlusCycle || 0,
+      level: this.slot.level,
+      xpCurrent: this.slot.currentLevelXP,
+      xpNextLevel: xpRequiredForNextLevel(this.slot.level),
+      gold: this.slot.gold,
+      potions: (this.slot.potions?.full || 0) + (this.slot.potions?.small || 0),
+      playerHP: this.survivorSession ? this.survivorSession.persistentHP : this.slot.currentHP,
+      playerMaxHP: totals.maxHP,
+      unspentStatPoints: this.slot.unspentSkillPoints,
+      restatCount: this.slot.restatCount || 0,
+      stats: totals.allocatedStats,
+      totalStats: totals.totalStats,
+      equipped: { ...this.slot.equipped },
+      ownedIds: [...this.slot.ownedItems],
+      masteryById,
+      catalog,
+      activeSlot: this.activeSlotIndex + 1,
+      saveSlotsSummary: slotsSummary,
+      musicVolume: this.settings.musicVolume,
+      sfxVolume: this.settings.sfxVolume,
+      dodgeScale: this.settings.dodgeButtonScale,
+      turntablePassthrough: true,
+    });
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Update 1.3 Arena Modes: Single-Player Survivor & 1v1 Play-as-Titan       */
+  /* ------------------------------------------------------------------------ */
+
+  async startSurvivorMode() {
+    this.mpMatch = null;
+    syncSaveSlotState(this.slot);
+    this.survivorSession = new SurvivorArenaSession(this.slot, { seed: Date.now() & 0xffff });
+    await this._launchNextSurvivorWave();
+  }
+
+  async _launchNextSurvivorWave() {
+    if (!this.survivorSession) return;
+    const waveSpec = this.survivorSession.getCurrentWaveSpec();
+    this.slot.currentNodeId = 'ARENA_COLISEUM';
+    this.renderer.clearScene();
+    this.renderer.setZoneByNode('ARENA_COLISEUM');
+
+    const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.ARENA_COLISEUM.modelPath);
+    this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
+    await this.spawnEquippedKnight([0, 0, 1.8], null, [0, 0, -2.2]);
+    await this.spawnTitanActor(waveSpec.titanId, [0, 0, -2.2], 0, [0, 0, 1.8]);
+
+    this.currentEncounterSpec = {
+      nodeId: 'ARENA_COLISEUM',
+      titanId: waveSpec.titanId,
+      level: waveSpec.level,
+      maxHP: waveSpec.maxHP,
+      slashDamage: waveSpec.slashDamage,
+      shieldDrain: 2,
+      animRate: 1.08,
+      isBoss: waveSpec.isMilestoneBoss,
+      magicAndElementalImmune: false,
+    };
+
+    await this.engageCurrentEncounter({ skipIntro: true });
+  }
+
+  async startMultiplayerMode({ autoStartRoundAsTitan = false } = {}) {
+    this.survivorSession = null;
+    syncSaveSlotState(this.slot);
+    this.mpMatch = new MultiplayerArenaMatch(this.slot, { playerRole: 'titan' });
+    this.mpUnlockedTiers = new Set([1]);
+    this.mpLobbyCountdownSec = 0;
+
+    if (autoStartRoundAsTitan) {
+      await this._launchMultiplayerRound();
+      return;
+    }
+
+    this.mpLobbyCountdownSec = 15.0;
+    this.phase = 'ARENA_PVP';
+    this._syncMultiplayerLobbyHUD();
+  }
+
+  async _enterMultiplayerLobbyAfterRound(roundRes) {
+    this.combatFSM = null;
+    this.arenaTitanCtrl = null;
+    if (!this.mpMatch || roundRes?.matchOver) {
+      this.mpLobbyCountdownSec = 0;
+      await this.enterTitleScreen({ skipSplash: true });
+      return;
+    }
+    this.mpLobbyCountdownSec = 15.0;
+    this.phase = 'ARENA_PVP';
+    this._syncMultiplayerLobbyHUD();
+  }
+
+  _syncMultiplayerLobbyHUD() {
+    if (!this.ui || !this.mpMatch) return;
+    const activeSpec = this.mpMatch.getActivePlayableTitanSpec();
+    const roleUpper = this.mpMatch.playerRole === 'knight' ? 'KNIGHT' : 'TITAN';
+    const arenaGold = this.mpMatch.playerRole === 'knight'
+      ? this.mpMatch.knightGold
+      : this.mpMatch.titanGold;
+
+    this.ui.showScreen(UI_SCREENS.ARENA_PVP, {
+      subMode: 'MP_LOBBY',
+      roundNumber: this.mpMatch.round,
+      playerRole: roleUpper,
+      knightWins: this.mpMatch.knightWins,
+      titanWins: this.mpMatch.titanWins,
+      lobbyCountdownSec: Math.max(0, Math.ceil(this.mpLobbyCountdownSec || 15)),
+      arenaGold,
+      playableTitans: ARENA_PLAYABLE_TITANS.map((t) => ({
+        id: t.titanId,
+        name: `${t.name} (Tier ${t.tier})`,
+        cost: this.mpUnlockedTiers.has(t.tier) ? 0 : t.unlockGold,
+      })),
+      selectedTitanId: activeSpec.titanId,
+    });
+  }
+
+  async _launchMultiplayerRound() {
+    if (!this.mpMatch) return;
+    this._transitionLock = true;
+    try {
+      this.mpLobbyCountdownSec = 0;
+      const titanTierSpec = this.mpMatch.getActivePlayableTitanSpec();
+      this.slot.currentNodeId = 'ARENA_COLISEUM';
+      this.combatFSM = null;
+      this.arenaTitanCtrl = null;
+      this.sceneActors.arena = null;
+      this.sceneActors.siris = null;
+      this.sceneActors.titan = null;
+      this.renderer.clearScene();
+      this.renderer.setZoneByNode('ARENA_COLISEUM');
+
+      const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.ARENA_COLISEUM.modelPath);
+      this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
+      await this.spawnEquippedKnight([0, 0, 1.8], null, [0, 0, -2.2]);
+      await this.spawnTitanActor(titanTierSpec.titanId, [0, 0, -2.2], 0, [0, 0, 1.8]);
+
+      const titanSpec = getTitanById(titanTierSpec.titanId) || getTitanById('titan_09');
+      const isTitanRole = this.mpMatch.playerRole === 'titan';
+      this.renderer.camera.setCombatAnchors([0, 0, 1.8], [0, 0, -2.2], {
+        rigClass: titanSpec?.rigClass || 'RIG_A_KNIGHT',
+        titanScale: titanSpec?.scale || 1.35,
+        isTitanPvp: isTitanRole,
+      });
+
+      this.currentEncounterSpec = {
+        nodeId: 'ARENA_COLISEUM',
+        titanId: titanTierSpec.titanId,
+        level: 12 + this.mpMatch.round * 6,
+        maxHP: 1400 + titanTierSpec.tier * 350,
+        slashDamage: 45 + titanTierSpec.attackBonus,
+        shieldDrain: 2,
+        animRate: titanTierSpec.speedScalar,
+        isBoss: true,
+        magicAndElementalImmune: false,
+      };
+      this.aiKnightCooldownSec = 0.55;
+      await this.engageCurrentEncounter({ skipIntro: true });
+    } finally {
+      this._transitionLock = false;
+    }
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* UI Event Router (`_bindUIActions`)                                       */
+  /* ------------------------------------------------------------------------ */
+
+  _bindUIActions() {
+    this.ui.on('*', async (action, payload) => {
+      switch (action) {
+        case 'CYCLE_SAVE_SLOT': {
+          this.activeSlotIndex = (this.activeSlotIndex + 1) % 5;
+          this.settings = this.saveSystem.saveGlobalSettings({ activeSlotIndex: this.activeSlotIndex });
+          this.slot = this.saveSystem.getOrCreateSlot(this.activeSlotIndex);
+          syncSaveSlotState(this.slot);
+          await this.enterTitleScreen({ skipSplash: true });
+          break;
+        }
+
+        case 'START_CAMPAIGN': {
+          this.survivorSession = null;
+          this.mpMatch = null;
+          if (!this.slot.prologueCompleted) {
+            await this.enterNode('NODE_00', { autoEngage: true });
+          } else {
+            await this.enterNode(this.slot.currentNodeId || 'NODE_01');
+          }
+          break;
+        }
+
+        case 'START_SURVIVOR':
+          await this.startSurvivorMode();
+          break;
+
+        case 'START_MULTIPLAYER':
+          await this.startMultiplayerMode();
+          break;
+
+        case 'OPEN_ACHIEVEMENTS':
+          this.openAchievementsModal();
+          break;
+
+        case 'CUTSCENE_COMPLETE': {
+          const cb = this.postCutsceneCallback;
+          this.postCutsceneCallback = null;
+          if (cb) cb();
+          break;
+        }
+
+        case 'CREDITS_COMPLETE': {
+          const endingId = payload.endingId;
+          if (endingId === 'ENDING_A') {
+            this.renderer.hologramMode = null;
+            this.phase = 'MODAL';
+            this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD, {
+              yearsLater: 20,
+              bloodline: this.slot.bloodline,
+              note: 'A new descendant rises against the Throne.',
+            });
+          } else {
+            const canNgPlus = endingId === 'ENDING_C' && Boolean(this.slot.newGamePlusEligible);
+            this.phase = 'MODAL';
+            this.ui.showScreen(UI_SCREENS.HOLOGRAM_CONSOLE, {
+              endingId,
+              canStartNgPlus: canNgPlus,
+              consoleScreenX: 0.50,
+              consoleScreenY: 0.58,
+            });
+          }
+          break;
+        }
+
+        case 'HOLOGRAM_PROCEED_NEXT_BLOODLINE': {
+          this.renderer.hologramMode = null;
+          if (payload.endingId === 'ENDING_C') {
+            continueCurrentCycleAfterArcharin(this.slot, this._getWorldEnchantmentTiers());
+            this._persist();
+          }
+          this.phase = 'MODAL';
+          this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD, {
+            yearsLater: 20,
+            bloodline: this.slot.bloodline,
+          });
+          break;
+        }
+
+        case 'START_NEW_GAME_PLUS': {
+          this.renderer.hologramMode = null;
+          startBloodlineNewGamePlus(this.slot);
+          for (const it of ALL_ITEMS) {
+            const rec = this.slot.itemProgress[it.id];
+            rec.owned = Boolean(it.starter);
+            rec.xp = 0;
+          }
+          syncSaveSlotState(this.slot);
+          this._persist();
+          this.phase = 'MODAL';
+          this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD, {
+            yearsLater: 20,
+            bloodline: 1,
+            note: `NewGame+${this.slot.ngPlusCycle}: Level & Stats Kept — Re-Master Gear (Item^${this.slot.ngPlusCycle + 1})!`,
+          });
+          break;
+        }
+
+        case 'BLOODLINE_CARD_COMPLETE': {
+          if (this._pendingBloodlineVow) {
+            const vowScene = this._pendingBloodlineVow;
+            this._pendingBloodlineVow = null;
+            this.playCutscene(
+              vowScene,
+              async () => {
+                await this.enterNode('NODE_01');
+              },
+              {
+                eye: [-0.85, 1.55, 3.65],
+                target: [0.0, 1.42, 1.80],
+                fov: 40.0,
+              }
+            );
+          } else {
+            await this.enterNode('NODE_01');
+          }
+          break;
+        }
+
+        case 'PAN_EXPLORATION_CAMERA': {
+          this.panExplorationCamera(payload.deltaYawDeg || 0, payload.deltaPitchDeg || 0);
+          break;
+        }
+
+        case 'SELECT_PATH_NODE': {
+          advanceToCastleNode(this.slot, payload.targetNodeId);
+          this._persist();
+          await this.enterNode(payload.targetNodeId);
+          break;
+        }
+
+        case 'COLLECT_WORLD_LOOT': {
+          this.handleCollectWorldLoot(payload.lootId, payload.kind);
+          break;
+        }
+
+        case 'ENGAGE_TITAN': {
+          await this.engageCurrentEncounter();
+          break;
+        }
+
+        case 'OPEN_CHARACTER_HUB': {
+          await this.openCharacterStore({ returnScreen: UI_SCREENS.EXPLORATION });
+          break;
+        }
+
+        case 'CLOSE_CHARACTER_HUB': {
+          if (this.returnScreenAfterStore === UI_SCREENS.ARENA_PVP && this.survivorSession) {
+            this.phase = 'ARENA_PVP';
+            this.ui.showScreen(UI_SCREENS.ARENA_PVP, {
+              subMode: 'SURVIVOR_BANNER',
+              waveNumber: Math.max(1, this.survivorSession.wave - 1),
+              knightHP: this.survivorSession.persistentHP,
+              knightMaxHP: this.survivorSession.maxHP,
+            });
+          } else {
+            await this.enterNode(this.slot.currentNodeId || 'NODE_01', { skipWalk: true });
+          }
+          break;
+        }
+
+        case 'ROTATE_KNIGHT_TURNTABLE': {
+          const deltaDeg = (payload.deltaRad || 0) * (180 / Math.PI);
+          this.storePortraitYawDeg += deltaDeg;
+          this.renderer.camera.turntableYawDeg += deltaDeg;
+          if (this.phase === 'STORE' && this.sceneActors.siris) {
+            const pos = this.sceneActors.siris.position;
+            const rot = Quat.setAxisAngle(Quat.create(), [0, 1, 0], (this.storePortraitYawDeg * Math.PI) / 180);
+            this.sceneActors.siris.setTransform(pos, rot, 1.0);
+          }
+          break;
+        }
+
+        case 'PREVIEW_STORE_ITEM': {
+          const item = ITEMS_BY_ID[payload.itemId];
+          if (item) {
+            const slotKey = item.slot || item.category || payload.category || 'weapon';
+            const previewEq = { ...this.slot.equipped, [slotKey]: item.id };
+            await this._applyStorePortraitFraming(previewEq, { changedSlot: slotKey });
+          }
+          break;
+        }
+
+        case 'BUY_ITEM': {
+          syncSaveSlotState(this.slot);
+          const itemSpec = ITEMS_BY_ID[payload.itemId];
+          const slotKey = itemSpec?.slot || itemSpec?.category || null;
+          const res = buyStoreItem(this.slot, payload.itemId, { autoEquip: true });
+          if (res.ok) {
+            const isArmor = slotKey === 'armor';
+            if (this.survivorSession) {
+              const tot = computePlayerTotals(this.slot);
+              this.survivorSession.applyMaxHPUpgradeDelta(tot.maxHP, isArmor);
+            }
+            this._persist();
+            await this._applyStorePortraitFraming(null, { changedSlot: slotKey });
+            this._syncCharacterStoreUI();
+          }
+          break;
+        }
+
+        case 'SELL_ITEM': {
+          syncSaveSlotState(this.slot);
+          const res = sellInventoryItem(this.slot, payload.itemId);
+          if (res.ok) {
+            this._persist();
+            await this._applyStorePortraitFraming(null);
+            this._syncCharacterStoreUI();
+          }
+          break;
+        }
+
+        case 'EQUIP_ITEM': {
+          syncSaveSlotState(this.slot);
+          const itemSpec = ITEMS_BY_ID[payload.itemId];
+          const slotKey = itemSpec?.slot || itemSpec?.category || payload.category || null;
+          const res = equipItem(this.slot, payload.itemId, { fullHealOnArmorChange: false });
+          if (res.ok) {
+            this._persist();
+            if (this.phase === 'STORE') {
+              await this._applyStorePortraitFraming(null, { changedSlot: slotKey });
+              this._syncCharacterStoreUI();
+            }
+          }
+          break;
+        }
+
+        case 'INSTANT_MASTER_ITEM': {
+          syncSaveSlotState(this.slot);
+          const res = masterItemWithGold(this.slot, payload.itemId);
+          if (res.ok) {
+            if (this.survivorSession && res.levelUpSummary.fullHealTriggered) {
+              this.survivorSession.persistentHP = res.levelUpSummary.maxHP;
+            }
+            this._persist();
+            this._syncCharacterStoreUI();
+          }
+          break;
+        }
+
+        case 'ALLOCATE_STAT_POINT': {
+          syncSaveSlotState(this.slot);
+          const res = allocateSkillPoint(this.slot, payload.stat, 1);
+          if (res.ok) {
+            if (this.survivorSession && payload.stat === 'health') {
+              this.survivorSession.applyMaxHPUpgradeDelta(res.totals.maxHP, false);
+            }
+            this._persist();
+            this._syncCharacterStoreUI();
+          }
+          break;
+        }
+
+        case 'RESPEC_STATS': {
+          syncSaveSlotState(this.slot);
+          const res = resetAllocatedStats(this.slot);
+          if (res.ok) {
+            this._persist();
+            this._syncCharacterStoreUI();
+          }
+          break;
+        }
+
+        case 'USE_POTION_OUT_OF_COMBAT': {
+          syncSaveSlotState(this.slot);
+          const pType = (this.slot.potions?.full || 0) > 0 ? 'full' : 'small';
+          const res = useHealthPotion(this.slot, pType, false);
+          if (res.ok) {
+            if (this.survivorSession) {
+              this.survivorSession.persistentHP = this.slot.currentHP;
+            }
+            this._persist();
+            if (this.phase === 'STORE') {
+              await this._applyStorePortraitFraming(null, { changedSlot: 'potion' });
+            }
+            this._syncCharacterStoreUI();
+          }
+          break;
+        }
+
+        // Active Combat HUD bindings -> `CombatFSM` (animations & camera states fire via `_onCombatEvent`!)
+        case 'DODGE_LEFT_DOWN':
+          this.combatFSM?.handleIntent({ type: 'DODGE_START', side: 'LEFT' });
+          break;
+        case 'DODGE_LEFT_UP':
+          this.combatFSM?.handleIntent({ type: 'DODGE_END', side: 'LEFT' });
+          break;
+        case 'DODGE_RIGHT_DOWN':
+          this.combatFSM?.handleIntent({ type: 'DODGE_START', side: 'RIGHT' });
+          break;
+        case 'DODGE_RIGHT_UP':
+          this.combatFSM?.handleIntent({ type: 'DODGE_END', side: 'RIGHT' });
+          break;
+        case 'BLOCK_DOWN':
+          this.combatFSM?.handleIntent({ type: 'BLOCK_START' });
+          break;
+        case 'BLOCK_UP':
+          this.combatFSM?.handleIntent({ type: 'BLOCK_END' });
+          break;
+        case 'TRIGGER_SUPER':
+          this.combatFSM?.handleIntent({ type: 'SUPER_TAP' });
+          break;
+        case 'OPEN_MAGIC_CANVAS':
+          this.combatFSM?.handleIntent({ type: 'MAGIC_TAP' });
+          this._syncCombatHUD();
+          break;
+        case 'SUBMIT_MAGIC_RUNE_STROKES': {
+          if (!this.combatFSM) break;
+          // Convert CombatHUD's 960x640 top-left 2D canvas coordinates (`y` down) into `yUp = 640 - y`!
+          const convertedStrokes = (payload.strokes || []).map((st) =>
+            st.map((p) => ({ x: p.x, yUp: 640 - p.y }))
+          );
+          const allowed = this.combatFSM.magicController.getAllowedSpellIds();
+          const evalRes = this.runeRecognizer.recognize(convertedStrokes, allowed);
+          const castRes = this.combatFSM.magicController._finalizeEvaluation(evalRes);
+          this.combatFSM._resolveMagicCanvasResult(castRes);
+          this._syncCombatHUD();
+          break;
+        }
+        case 'TAP_STAB_RETICLE':
+          this.combatFSM?.handleIntent({ type: 'STAB_KEY_TAP' });
+          break;
+        case 'TAP_SWORD_CLASH':
+          this.combatFSM?.handleIntent({ type: 'CLASH_TAP' });
+          break;
+        case 'PAUSE_COMBAT':
+          this.combatPaused = true;
+          break;
+        case 'RESUME_COMBAT':
+          this.combatPaused = false;
+          break;
+        case 'RETURN_TO_TITLE':
+          this.combatPaused = false;
+          await this.enterTitleScreen({ skipSplash: true });
+          break;
+
+        // Modals & Choices
+        case 'THRONE_CHOICE_JOIN': {
+          this.combatFSM?.chooseRaidriarJoin();
+          const joinRes = resolveGodKingMidFightChoice(
+            this.slot,
+            'CHOICE_JOIN_RAIDRIAR',
+            this._getWorldEnchantmentTiers()
+          );
+          this._notifyAchievements(joinRes.unlockedAchievements);
+          this._persist();
+          this.playCutscene(joinRes.cutscene, () => {
+            this.phase = 'MODAL';
+            this.ui.showScreen(UI_SCREENS.CREDITS, {
+              endingId: 'ENDING_A',
+              subtitle: 'NOT IN KANSAS — SERVANT OF THE GOD KING',
+            });
+          });
+          break;
+        }
+
+        case 'THRONE_CHOICE_FIGHT': {
+          const refRes = resolveGodKingMidFightChoice(
+            this.slot,
+            'CHOICE_RECLAIM_SWORD',
+            this._getWorldEnchantmentTiers()
+          );
+          this.playCutscene(refRes.cutscene, () => {
+            this.combatFSM?.chooseReclaimFallenSword();
+            this.phase = 'COMBAT';
+            this.ui.showScreen(UI_SCREENS.COMBAT, {
+              nodeId: 'NODE_11',
+              titanId: 'titan_07',
+            });
+          });
+          break;
+        }
+
+        case 'VICTORY_OPEN_STATS':
+          await this.continueAfterVictoryModal();
+          if (this.phase === 'EXPLORATION') {
+            await this.openCharacterStore({ returnScreen: UI_SCREENS.EXPLORATION });
+          }
+          break;
+
+        case 'VICTORY_CONTINUE':
+          await this.continueAfterVictoryModal();
+          break;
+
+        case 'DEFEAT_RESTART_BATTLE':
+          if (this.slot.currentNodeId === 'NODE_00') {
+            await this.enterNode('NODE_00', { autoEngage: true, skipIntro: true });
+          } else {
+            this.slot.currentHP = this.slot.maxHP;
+            await this.engageCurrentEncounter({ skipIntro: true });
+          }
+          break;
+
+        case 'PROLOGUE_ENTER_NEGATIVE_BLOODLINE': {
+          const negRes = triggerNegativeBloodlineFromPrologue(this.slot, {
+            landedCounterHitsInTutorial: this._lastPrologueCounterHits || 0,
+            selectedRestartCastle: true,
+          });
+          syncSaveSlotState(this.slot);
+          this._notifyAchievements(negRes.unlockedAchievements);
+          this._persist();
+          await this.enterNode('NODE_01');
+          break;
+        }
+
+        case 'DEFEAT_NEXT_BLOODLINE': {
+          const deathRes = handlePlayerDeath(this.slot, this._getWorldEnchantmentTiers());
+          syncSaveSlotState(this.slot);
+          this._notifyAchievements(deathRes.unlockedAchievements);
+          this._persist();
+          this.playCutscene(deathRes.deathCutscene, () => {
+            this.phase = 'MODAL';
+            this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD, {
+              yearsLater: deathRes.generationalCard.yearsLater,
+              bloodline: deathRes.newBloodline,
+            });
+          });
+          break;
+        }
+
+        // Settings & Slot Management
+        case 'SET_MUSIC_VOLUME':
+          this.settings = this.saveSystem.saveGlobalSettings({ musicVolume: payload.value });
+          this.audio.setMusicVolume(payload.value);
+          break;
+        case 'SET_SFX_VOLUME':
+          this.settings = this.saveSystem.saveGlobalSettings({ sfxVolume: payload.value });
+          this.audio.setSFXVolume(payload.value);
+          break;
+        case 'SET_DODGE_BUTTON_SCALE':
+          this.settings = this.saveSystem.saveGlobalSettings({ dodgeButtonScale: payload.value });
+          this.combatInput.setDodgeSizeScale(payload.value);
+          this.ui.setDodgeButtonScale(payload.value);
+          break;
+        case 'SWITCH_SAVE_SLOT': {
+          const newIdx = Math.max(0, Math.min(4, (payload.slot || 1) - 1));
+          this.activeSlotIndex = newIdx;
+          this.settings = this.saveSystem.saveGlobalSettings({ activeSlotIndex: newIdx });
+          this.slot = this.saveSystem.getOrCreateSlot(newIdx);
+          syncSaveSlotState(this.slot);
+          await this.enterTitleScreen({ skipSplash: true });
+          break;
+        }
+        case 'RESTART_BLOODLINE_ONE':
+          restartBloodlineOne(this.slot, this._getWorldEnchantmentTiers());
+          syncSaveSlotState(this.slot);
+          this._persist();
+          await this.enterNode('NODE_01');
+          break;
+        case 'REPLAY_TUTORIAL':
+          await this.enterNode('NODE_00', { autoEngage: true });
+          break;
+        case 'OPEN_CREDITS':
+          this.phase = 'MODAL';
+          this.ui.showScreen(UI_SCREENS.CREDITS, { endingId: 'CREDITS_VIEW' });
+          break;
+
+        // Update 1.3 Survivor & 1v1 Multiplayer Actions
+        case 'SURVIVOR_OPEN_STORE':
+          await this.openCharacterStore({ returnScreen: UI_SCREENS.ARENA_PVP });
+          break;
+        case 'SURVIVOR_NEXT_WAVE':
+          await this._launchNextSurvivorWave();
+          break;
+        case 'ARENA_SELECT_TITAN': {
+          if (this.mpMatch) {
+            const found = ARENA_PLAYABLE_TITANS.find((t) => t.titanId === payload.titanId);
+            if (found) {
+              if (this.mpUnlockedTiers.has(found.tier)) {
+                this.mpMatch.selectedTitanTier = found.tier;
+              } else {
+                const unlockRes = this.mpMatch.unlockTitanTier(found.tier);
+                if (unlockRes.unlocked) this.mpUnlockedTiers.add(found.tier);
+              }
+              this._syncMultiplayerLobbyHUD();
+            }
+          }
+          break;
+        }
+        case 'ARENA_SWITCH_ROLE': {
+          if (this.mpMatch) {
+            this.mpMatch.playerRole = String(payload.role || 'TITAN').toLowerCase();
+            this._syncMultiplayerLobbyHUD();
+          }
+          break;
+        }
+        case 'ARENA_START_ROUND':
+          await this._launchMultiplayerRound();
+          break;
+        case 'TITAN_SET_SPEED_POWER':
+          this.arenaTitanCtrl?.setSlider(payload.value);
+          break;
+        case 'TITAN_TRIGGER_FURY_COMBO': {
+          const swings = this.arenaTitanCtrl?.activateFuryChain();
+          if (swings && this.combatFSM?.state === DUEL_STATES.NEUTRAL_STANDOFF) {
+            this.combatFSM.startTitanChain(swings);
+          }
+          break;
+        }
+        case 'TITAN_TAP_FURY_SKULL': {
+          if (this.arenaTitanCtrl && this.combatFSM) {
+            const sk = this.arenaTitanCtrl.activeSkulls.find((s) => s.id === payload.skullId);
+            if (sk) {
+              const pop = this.arenaTitanCtrl.tapSkull(sk.x, sk.yUp);
+              if (pop.popped && this.combatFSM.state === DUEL_STATES.BREAK_STUN_WINDOW) {
+                this.combatFSM.stateTimerSec = Math.max(0.1, this.combatFSM.stateTimerSec - pop.stunReductionSec);
+              }
+            }
+          }
+          break;
+        }
+        default:
+          break;
+      }
+    });
+  }
+
+  _bindViewportAnd3DPicking(canvas) {
+    // Bind 8-way swipe slash + tap + keyboard directly on `<canvas id="game-canvas">`
+    // (`.ib-ui-root` is `pointer-events: none` and a sibling of `canvas`, so all open-arena
+    // combat swipes/taps land directly on `canvas` while HUD buttons intercept their own taps!)
+    const doc = canvas.ownerDocument || globalThis.document;
+    const win = doc?.defaultView || globalThis.window;
+
+    this._unbindCanvasInput = this.combatInput.attachDOMListeners(canvas, win);
+
+    // Forward canvas/swipe intents when in Human-Controlled Titan PvP
+    this.combatInput.onIntent = (intent) => {
+      if (this.phase === 'ARENA_PVP' && this.arenaTitanCtrl && intent.type === 'SLASH_SWIPE') {
+        if (this.combatFSM?.state === DUEL_STATES.NEUTRAL_STANDOFF) {
+          const sw = this.arenaTitanCtrl.commandSwipeAttack(intent.dir);
+          if (sw) this.combatFSM.startTitanChain([sw]);
+        }
+      }
+    };
+
+    let storeDragX = null;
+    canvas.addEventListener('pointerdown', (e) => {
+      this.audio.unlockAudio();
+      if (this.phase === 'EXPLORATION') {
+        const rect = canvas.getBoundingClientRect();
+        this.tryPickWorldProp3D(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
+      } else if (this.phase === 'STORE') {
+        storeDragX = e.clientX;
+      }
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (this.phase === 'STORE' && storeDragX !== null) {
+        const dx = e.clientX - storeDragX;
+        storeDragX = e.clientX;
+        this.storePortraitYawDeg += dx * 0.65;
+        this.renderer.camera.turntableYawDeg += dx * 0.65;
+        if (this.sceneActors.siris) {
+          const pos = this.sceneActors.siris.position;
+          const rot = Quat.setAxisAngle(Quat.create(), [0, 1, 0], (this.storePortraitYawDeg * Math.PI) / 180);
+          this.sceneActors.siris.setTransform(pos, rot, 1.0);
+        }
+      }
+    });
+    const endStoreDrag = () => { storeDragX = null; };
+    canvas.addEventListener('pointerup', endStoreDrag);
+    canvas.addEventListener('pointercancel', endStoreDrag);
+
+    // Also support 3D raycast prop picking through ExplorationHUD's free-look pan layer on tap (<12px drag)
+    // AND delegated `.click()` fallback on `[data-magic-btn]` / `[data-super-btn]` for browser automation & accessibility!
+    if (this.uiRoot && typeof this.uiRoot.addEventListener === 'function') {
+      let downPt = null;
+      this.uiRoot.addEventListener('pointerdown', (e) => {
+        this.audio.unlockAudio();
+        if (this.phase === 'EXPLORATION') {
+          downPt = { x: e.clientX, y: e.clientY, target: e.target };
+        } else {
+          downPt = null;
+        }
+      });
+      this.uiRoot.addEventListener('pointerup', (e) => {
+        if (!downPt || this.phase !== 'EXPLORATION') return;
+        const dist = Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y);
+        const tag = String(downPt.target?.tagName || '').toUpperCase();
+        const isButtonOrBadge =
+          tag === 'BUTTON' || Boolean(downPt.target?.closest?.('button, .ib-world-node'));
+        downPt = null;
+        if (dist < 12 && !isButtonOrBadge) {
+          const rect = canvas.getBoundingClientRect();
+          this.tryPickWorldProp3D(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
+        }
+      });
+      this.uiRoot.addEventListener('click', (e) => {
+        if (this.phase !== 'COMBAT' || !this.combatFSM) return;
+        const magicTarget = e.target?.closest?.('[data-magic-btn], .ib-radial-magic');
+        if (magicTarget && this.combatFSM.magicController.isReady()) {
+          this.audio.playSFX('magic_canvas_hum');
+          this.combatFSM.handleIntent({ type: 'MAGIC_TAP' });
+          this._syncCombatHUD();
+          return;
+        }
+        const superTarget = e.target?.closest?.('[data-super-btn], .ib-radial-super');
+        if (superTarget && this.combatFSM.superMeter >= 100) {
+          this.audio.playSFX('super_burst');
+          this.combatFSM.handleIntent({ type: 'SUPER_TAP' });
+          this._syncCombatHUD();
+        }
+      });
+    }
+
+    if (win && typeof win.addEventListener === 'function') {
+      win.addEventListener('resize', () => {
+        this.renderer.resizeToDisplaySize();
+        this.combatInput.setViewport(this._viewportWidth(), this._viewportHeight());
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Per-Frame Tick (`stepFrame(rawDt)`) & Deterministic Multi-Step Helper    */
+  /* ------------------------------------------------------------------------ */
+
+  advanceTime(durationSec, stepDt = FIXED_DT) {
+    let remaining = Math.max(0, Number(durationSec) || 0);
+    const chunk = Math.min(0.05, Math.max(0.001, stepDt));
+    let lastCam = null;
+    while (remaining > 1e-6) {
+      const dt = Math.min(chunk, remaining);
+      lastCam = this.stepFrame(dt);
+      remaining -= dt;
+    }
+    return lastCam;
+  }
+
+  stepFrame(rawDt = FIXED_DT) {
+    const dt = Math.min(0.05, Math.max(0.0, rawDt));
+
+    // V5 Diegetic Unsheathe (`0.34s`) / Sheathe (`0.55s`) world-space socket transfer timer
+    if (this._pendingGearTransfer) {
+      this._pendingGearTransfer.remainSec -= dt;
+      if (this._pendingGearTransfer.remainSec <= 0) {
+        this._flushPendingGearTransfer({ immediate: false });
+      }
+    }
+
+    // V5 Victory Sheathe (`0.95s`) delay before displaying Victory Summary modal
+    if (this._pendingVictoryModal) {
+      this._pendingVictoryModal.remainSec -= dt;
+      if (this._pendingVictoryModal.remainSec <= 0) {
+        this._flushPendingVictoryModal();
+      }
+    }
+
+    // V5 Store `Equip_Weapon_Flourish` (`0.45s`) & `Draw_Unsheathe` (`0.38s`) blade trail timer
+    if (this._storeTrailRemainSec > 0) {
+      this._storeTrailRemainSec = Math.max(0, this._storeTrailRemainSec - dt);
+      if (this.sceneActors.siris && this.phase !== 'COMBAT' && this.phase !== 'ARENA_PVP') {
+        const eqWpnId =
+          this.sceneActors.siris._spawnedEquippedIds?.weapon ||
+          this.slot.equipped?.weapon ||
+          'wpn_01';
+        const wpnSpec = ITEMS_BY_ID[eqWpnId];
+        const bladeLen = wpnSpec?.visualRecipe?.length ?? 1.15;
+        const [base, tip] = this.sceneActors.siris.getWeaponBladeSegmentWorld(bladeLen);
+        this.renderer.vfx.pushBladeSample(
+          'player_sword',
+          base,
+          tip,
+          this.renderer.elapsedTime,
+          resolveTrailPaletteKey(wpnSpec)
+        );
+      }
+    }
+
+    if (this.phase === 'TITLE') {
+      this.renderer.camera.turntableYawDeg += dt * 10.0;
+    } else if (this.phase === 'CUTSCENE') {
+      this.cutsceneElapsedSec += dt;
+      const lines = this.activeCutsceneCompiled?.lines || [];
+      let acc = 0;
+      for (const beat of lines) {
+        const dur = Math.max(0.4, beat.durationSec || 2.0);
+        if (this.cutsceneElapsedSec <= acc + dur) {
+          const alpha = Math.max(0, Math.min(1, (this.cutsceneElapsedSec - acc) / dur));
+          if (beat.eyeFrom && beat.eyeTo) {
+            Vec3.lerp(this.renderer.camera.cutsceneEye, beat.eyeFrom, beat.eyeTo, alpha);
+          }
+          if (beat.lookAt) {
+            Vec3.copy(this.renderer.camera.cutsceneTarget, beat.lookAt);
+          }
+          break;
+        }
+        acc += dur;
+      }
+    } else if (this.phase === 'EXPLORATION') {
+      if (this.renderer.camera.isWalkingRail) {
+        this.renderer.camera.railProgress = Math.min(
+          1.0,
+          this.renderer.camera.railProgress + dt / Math.max(0.5, this.exploreSplineDurationSec || 3.5)
+        );
+        if (this.renderer.camera.railProgress >= 1.0) {
+          this.renderer.camera.isWalkingRail = false;
+        }
+        this._updateExplorationKnightPose();
+        this._syncExplorationHUD();
+      } else {
+        this._updateExplorationKnightPose();
+      }
+    } else if (this.phase === 'ARENA_PVP' && !this.combatFSM && this.mpMatch && this.mpLobbyCountdownSec > 0) {
+      const prevCeil = Math.ceil(this.mpLobbyCountdownSec);
+      this.mpLobbyCountdownSec = Math.max(0, this.mpLobbyCountdownSec - dt);
+      const nextCeil = Math.ceil(this.mpLobbyCountdownSec);
+      if (this.mpLobbyCountdownSec <= 0) {
+        this._launchMultiplayerRound();
+      } else if (nextCeil !== prevCeil) {
+        this._syncMultiplayerLobbyHUD();
+      }
+    } else if ((this.phase === 'COMBAT' || this.phase === 'ARENA_PVP') && this.combatFSM && !this.combatPaused) {
+      // If Human-Controlled Titan PvP is active, drain player inputs for Titan & run AI Knight opponent!
+      if (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan') {
+        this.combatInput.drainIntents();
+        this._stepArenaAIKnight(dt);
+      }
+
+      this.combatFSM.step(dt);
+      if (!this.combatFSM) {
+        const camStep = this.renderer.renderFrame(dt);
+        this.playtestBot?.onFrame?.(dt, camStep);
+        return camStep;
+      }
+
+      // Update Lateral Dodge (±0.46m along `playerRight`) & Forward Strike Lunge (+0.32m) springs!
+      if (this.playerLungeHoldSec > 0) {
+        this.playerLungeHoldSec = Math.max(0, this.playerLungeHoldSec - dt);
+      }
+      const fsmState = this.combatFSM.state;
+      const sirisLungeTarget =
+        fsmState === DUEL_STATES.SWORD_CLASH_QTE
+          ? 0.36
+          : (this.playerLungeHoldSec > 0 ||
+             this.combatFSM.slashBuffer.isSwinging() ||
+             fsmState === DUEL_STATES.SUPER_SEQUENCE)
+            ? 0.32
+            : 0.0;
+      this.playerLungeSpring.target = sirisLungeTarget;
+
+      let titanLungeTarget = 0.0;
+      if (fsmState === DUEL_STATES.SWORD_CLASH_QTE) {
+        titanLungeTarget = 0.36;
+      } else if (fsmState === DUEL_STATES.TITAN_STEPBACK) {
+        titanLungeTarget = -0.42;
+      } else if (
+        fsmState === DUEL_STATES.TITAN_ACTIVE_SWING ||
+        (fsmState === DUEL_STATES.TITAN_WINDUP &&
+          this.combatFSM.currentSwing &&
+          this.combatFSM.swingElapsedSec >= 0.45 * (this.combatFSM.currentSwing.scaledWindupSec || 0.55))
+      ) {
+        titanLungeTarget = 0.30;
+      }
+      this.titanLungeSpring.target = titanLungeTarget;
+
+      const latOffset = this.playerLateralSpring.step(dt);
+      const pLunge = this.playerLungeSpring.step(dt);
+      const tLunge = this.titanLungeSpring.step(dt);
+
+      const cam = this.renderer.camera;
+      const pFwd = cam.playerForward;
+      const pRight = cam.playerRight;
+      if (this.sceneActors.siris) {
+        const sp = [
+          this.combatPlayerAnchor[0] + pRight[0] * latOffset + pFwd[0] * pLunge,
+          this.combatPlayerAnchor[1],
+          this.combatPlayerAnchor[2] + pRight[2] * latOffset + pFwd[2] * pLunge,
+        ];
+        const sYaw = computeYawFacing(this.combatPlayerAnchor, this.combatTitanAnchor);
+        this.sceneActors.siris.setTransform(sp, Quat.setAxisAngle(Quat.create(), [0, 1, 0], sYaw), 1.0);
+      }
+      if (this.sceneActors.titan) {
+        const tp = [
+          this.combatTitanAnchor[0] - pFwd[0] * tLunge,
+          this.combatTitanAnchor[1],
+          this.combatTitanAnchor[2] - pFwd[2] * tLunge,
+        ];
+        const tYaw = computeYawFacing(this.combatTitanAnchor, this.combatPlayerAnchor);
+        this.sceneActors.titan.setTransform(tp, Quat.setAxisAngle(Quat.create(), [0, 1, 0], tYaw), 1.0);
+      }
+
+      // Push 120Hz Sword Ribbon Trail samples on BOTH `siris` AND `titan` during active swings!
+      const sirisAnimName = this.sceneActors.siris?.activeAnim?.name || '';
+      const sirisSwingingVisual =
+        this.combatFSM.slashBuffer.isSwinging() ||
+        this.playerLungeHoldSec > 0 ||
+        this._storeTrailRemainSec > 0 ||
+        (isActorPlayingOneShot(this.sceneActors.siris) &&
+          (sirisAnimName.startsWith('Slash_') ||
+            sirisAnimName.startsWith('Parry_') ||
+            sirisAnimName === 'Draw_Unsheathe' ||
+            sirisAnimName === 'Combo_Finish_Heavy' ||
+            sirisAnimName === 'Stab_Thrust' ||
+            sirisAnimName === 'Super_Activation'));
+      if (this.sceneActors.siris && sirisSwingingVisual) {
+        const wpnSpec = ITEMS_BY_ID[this.slot.equipped?.weapon || 'wpn_01'];
+        const bladeLen = wpnSpec?.visualRecipe?.length ?? 1.15;
+        const [base, tip] = this.sceneActors.siris.getWeaponBladeSegmentWorld(bladeLen);
+        this.renderer.vfx.pushBladeSample(
+          'player_sword',
+          base,
+          tip,
+          this.renderer.elapsedTime,
+          resolveTrailPaletteKey(wpnSpec)
+        );
+      }
+
+      const titanSwingingVisual =
+        this.sceneActors.titan &&
+        this.sceneActors.titan.attachments.has('weapon') &&
+        (fsmState === DUEL_STATES.TITAN_ACTIVE_SWING ||
+          (fsmState === DUEL_STATES.TITAN_WINDUP &&
+            this.combatFSM.currentSwing &&
+            this.combatFSM.swingElapsedSec >= 0.35 * (this.combatFSM.currentSwing.scaledWindupSec || 0.55)));
+      if (titanSwingingVisual) {
+        const titanElem = this.combatFSM.titan.elementalType;
+        const titanPalette =
+          this.combatFSM.titan.id === 'titan_07'
+            ? 'infinity'
+            : titanElem && ['fire', 'ice', 'shock', 'poison', 'light', 'dark', 'drain'].includes(titanElem)
+              ? titanElem
+              : 'physical';
+        const [tBase, tTip] = this.sceneActors.titan.getWeaponBladeSegmentWorld(1.30);
+        this.renderer.vfx.pushBladeSample(
+          'titan_sword',
+          tBase,
+          tTip,
+          this.renderer.elapsedTime,
+          titanPalette
+        );
+      }
+
+      this._projectActiveStabReticle();
+
+      if (this.phase === 'COMBAT') {
+        this._syncCombatHUD();
+      } else if (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan') {
+        this._syncArenaTitanHUD();
+      }
+    }
+
+    const camStep = this.renderer.renderFrame(dt);
+    this.playtestBot?.onFrame?.(dt, camStep);
+    return camStep;
+  }
+
+  _stepArenaAIKnight(dt) {
+    if (!this.combatFSM) return;
+    this.aiKnightCooldownSec -= dt;
+    if (this.aiKnightCooldownSec > 0) return;
+
+    if (this.combatFSM.state === DUEL_STATES.TITAN_ACTIVE_SWING && this.combatFSM.currentSwing) {
+      this.aiKnightCooldownSec = 0.28;
+      const sw = this.combatFSM.currentSwing;
+      const roll = this.rng();
+      if (sw.parryable && roll < 0.38) {
+        this.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+      } else if (sw.validDodges.length > 0 && roll < 0.72) {
+        this.combatFSM.handleIntent({ type: 'DODGE_START', side: sw.validDodges[0] });
+      } else if (sw.blockBehavior === 'BLOCKABLE') {
+        this.combatFSM.handleIntent({ type: 'BLOCK_START' });
+      }
+    } else if (this.combatFSM.state === DUEL_STATES.BREAK_STUN_WINDOW) {
+      this.aiKnightCooldownSec = 0.26;
+      const dirs = [DIR.L, DIR.R, DIR.U, DIR.D, DIR.L];
+      const pick = dirs[this.combatFSM.breakHitsLanded % dirs.length];
+      this.combatFSM.slashBuffer.reset();
+      this.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: pick, vector: DIR_VECTORS[pick] });
+    }
+  }
+
+  _projectActiveStabReticle() {
+    if (!this.combatFSM || !this.sceneActors.titan) return null;
+    const snap = this.combatFSM.getSnapshot();
+    if (!snap.stabReticle) return null;
+    const W = this._viewportWidth();
+    const H = this._viewportHeight();
+    const sockSpec = STAB_SOCKETS[snap.stabReticle.socket] || STAB_SOCKETS.chest;
+    const worldPt = this.sceneActors.titan.getSocketWorldPosition(
+      snap.stabReticle.socket,
+      sockSpec.localOffset
+    );
+    const toCam = Vec3.sub(Vec3.create(), this.renderer.camera.eye, worldPt);
+    if (Vec3.length(toCam) > 1e-4) {
+      Vec3.normalize(toCam, toCam);
+      Vec3.scaleAndAdd(worldPt, worldPt, toCam, 0.14);
+    }
+    const proj = this.renderer.camera.projectToViewport(worldPt, W, H);
+    const sx = proj.visible ? proj.x / Math.max(1, W) : 0.52;
+    const sy = proj.visible ? proj.y / Math.max(1, H) : 0.46;
+    this.combatFSM.stabManager.updateSocketPosition(sx * W, (1.0 - sy) * H);
+    if (this.combatFSM.stabManager.activeReticle) {
+      this.combatFSM.stabManager.activeReticle.hitboxRadius = Math.max(
+        48,
+        this.combatFSM.stabManager.activeReticle.hitboxRadius
+      );
+    }
+    return {
+      id: snap.stabReticle.socket,
+      screenX: sx,
+      screenY: sy,
+      remainingPct: 1.0 - snap.stabReticle.progress,
+    };
+  }
+
+  _syncCombatHUD() {
+    if (!this.ui || !this.combatFSM) return;
+    const snap = this.combatFSM.getSnapshot();
+    const stabHud = this._projectActiveStabReticle();
+
+    this.ui.combatHUD.update({
+      playerHP: snap.playerHP,
+      playerMaxHP: snap.maxPlayerHP,
+      titanName: snap.titanName.toUpperCase(),
+      titanLevel: snap.titanLevel,
+      titanHP: snap.titanHP,
+      titanMaxHP: snap.maxTitanHP,
+      titanAttackElement: this.combatFSM.titan.elementalType,
+      titanResistances: this.combatFSM.titan.resistances,
+      titanImmunities: this.combatFSM.titan.immuneToAllElements
+        ? ['ALL']
+        : this.combatFSM.titan.immunities,
+      shieldHP: snap.shieldHP,
+      maxShieldHP: snap.maxShieldHP,
+      isBlocking: snap.blocking,
+      shieldBroken: snap.shieldBroken,
+      superPct: snap.superMeter,
+      hasMagicRing: this.combatFSM.magicController.hasCastableSpells(),
+      magicPct: snap.magicProgress * 100,
+      equippedRingSpells: this.combatFSM.magicController.getEquippedRingSpells(),
+      stabReticle: stabHud,
+      clashMeter: snap.clashMeter,
+      runeCanvasActive: snap.magicCanvasOpen,
+    });
+  }
+
+  _syncArenaTitanHUD() {
+    if (!this.ui || !this.combatFSM || !this.arenaTitanCtrl) return;
+    const W = this._viewportWidth();
+    const H = this._viewportHeight();
+    const remSec = this.arenaTitanCtrl.idleExhaustionRemainingSec;
+    this.ui.arenaHUD.update({
+      subMode: 'TITAN_COMBAT',
+      knightWins: this.mpMatch?.knightWins ?? 0,
+      titanWins: this.mpMatch?.titanWins ?? 0,
+      knightHP: this.combatFSM.player.hp,
+      knightMaxHP: this.combatFSM.player.maxHP,
+      titanHP: this.combatFSM.titan.hp,
+      titanMaxHP: this.combatFSM.titan.maxHP,
+      speedPowerSlider: this.arenaTitanCtrl.speedPowerSlider,
+      chainPipsRemaining: this.arenaTitanCtrl.remainingPips,
+      chainPipsMax: this.arenaTitanCtrl.maxPips,
+      idleTimerRemainingSec: remSec,
+      idleTimerMaxSec: 4.0,
+      furyTier: this.arenaTitanCtrl.furyTier,
+      furyChargePct: Math.min(100, (this.arenaTitanCtrl.furyPoints / 3) * 100),
+      activeFurySkulls: this.arenaTitanCtrl.activeSkulls.map((sk) => ({
+        id: sk.id,
+        screenX: sk.x / Math.max(1, W),
+        screenY: 1.0 - sk.yUp / Math.max(1, H),
+      })),
+    });
+
+    // Enforce high-contrast Attack Timer visibility in 1v1 Play-as-Titan HUD!
+    const arenaEl = this.ui.arenaHUD?.el;
+    if (arenaEl && Array.isArray(arenaEl.children) && arenaEl.children[1]) {
+      const idleWrap = arenaEl.children[1];
+      const isUrgent = remSec <= 1.5;
+      if (idleWrap.style && !idleWrap.hasAttribute?.('data-v2-styled')) {
+        idleWrap.style.background = 'rgba(6, 10, 18, 0.92)';
+        idleWrap.style.padding = '6px 10px';
+        idleWrap.style.borderRadius = '8px';
+        idleWrap.style.border = isUrgent
+          ? '2px solid #ff3b3b'
+          : '1.5px solid rgba(0, 216, 255, 0.85)';
+        idleWrap.style.boxShadow = '0 4px 14px rgba(0, 0, 0, 0.75)';
+        const children = idleWrap.children || [];
+        const labelEl = children[1];
+        if (labelEl?.style) {
+          labelEl.style.color = isUrgent ? '#ffdede' : '#ffffff';
+          labelEl.style.fontWeight = '900';
+          labelEl.style.fontSize = '0.78rem';
+          labelEl.style.letterSpacing = '0.05em';
+          labelEl.style.textShadow = '0 1px 4px #000000';
+        }
+      }
+    }
+  }
+
+  startLoop() {
+    if (this._rafId !== null || typeof globalThis.requestAnimationFrame !== 'function') return;
+    const tick = (nowMs) => {
+      if (this._rafId === null) return;
+      if (this._lastFrameMs === null) this._lastFrameMs = nowMs;
+      const dt = Math.min(0.05, Math.max(0.001, (nowMs - this._lastFrameMs) * 0.001));
+      this._lastFrameMs = nowMs;
+      try {
+        this.stepFrame(dt);
+      } catch (err) {
+        console.error('[IB Loop Error]', err);
+        this.playtestBot?._recordAnomaly?.('LOOP_EXCEPTION', String(err?.message || err));
+      } finally {
+        if (this._rafId !== null) {
+          this._rafId = globalThis.requestAnimationFrame(tick);
+        }
+      }
+    };
+    this._rafId = globalThis.requestAnimationFrame(tick);
+  }
+
+  stopLoop() {
+    if (this._rafId !== null && typeof globalThis.cancelAnimationFrame === 'function') {
+      globalThis.cancelAnimationFrame(this._rafId);
+      this._rafId = null;
+    }
+    this._lastFrameMs = null;
+  }
+
+  destroy() {
+    this.stopLoop();
+    if (this._unbindCanvasInput) this._unbindCanvasInput();
+    this.ui?.destroy();
+    this.audio?.stopMusic(0.05);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Browser Auto-Boot Entrypoint (`public/index.html` -> `./js/main.js`)       */
+/* -------------------------------------------------------------------------- */
+
+export async function bootInfinityBladeBrowser(doc = globalThis.document) {
+  if (!doc || !doc.body) return null;
+
+  let canvas =
+    doc.querySelector('#gl-canvas, #ib-canvas, #game-canvas, canvas');
+  if (!canvas) {
+    canvas = doc.createElement('canvas');
+    canvas.id = 'gl-canvas';
+    canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;';
+    doc.body.appendChild(canvas);
+  }
+
+  let uiRoot =
+    doc.querySelector('#ui-root, #ib-ui-root, #app');
+  if (!uiRoot) {
+    uiRoot = doc.createElement('div');
+    uiRoot.id = 'ui-root';
+    doc.body.appendChild(uiRoot);
+  }
+
+  const game = new InfinityBladeGame({ canvas, uiRoot });
+  await game.boot();
+  return game;
+}
+
+if (typeof globalThis.window !== 'undefined' && typeof globalThis.document !== 'undefined') {
+  if (globalThis.document.readyState === 'loading') {
+    globalThis.document.addEventListener('DOMContentLoaded', () => {
+      bootInfinityBladeBrowser();
+    });
+  } else {
+    bootInfinityBladeBrowser();
+  }
+}
+
+export { resolveIB1MusicTrack, ACHIEVEMENTS_DB };

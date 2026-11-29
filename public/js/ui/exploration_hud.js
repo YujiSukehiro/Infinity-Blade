@@ -1,0 +1,269 @@
+/**
+ * Infinity Blade (2010, v1.0-v1.4) — Screen 03: V2 1:1 Footage-Matched Exploration HUD
+ * Matched to live 2010 UE3 footage (step_356_shot_1 & step_356_shot_2):
+ * - Top-center silver trapezoidal crossed-swords notch (opens Inventory / Character Hub)
+ * - Compact top-right `$Gold` & `LVL` pill (+ unspent Skill Points alert badge)
+ * - Bottom-right glossy 3D royal-blue spherical `!` button (`TAP TO TOGGLE INFO` — highlights loot & Titan stats)
+ * - Projected 3D->2D Blue Path/Fork circles, Free Chests / Gold Bags / Potions / Obelisk, & Engage Reticle
+ */
+
+export class ExplorationHUD {
+  constructor({ onAction = () => {}, audio = null } = {}) {
+    this.onAction = onAction;
+    this.audio = audio;
+    this.el = null;
+    this.inspectOpen = false;
+    this._panState = null;
+
+    this.state = {
+      nodeId: "NODE_01",
+      nodeName: "The River & Cobblestone Bridge",
+      gold: 0,
+      level: 1,
+      unspentStatPoints: 0,
+      potions: 1,
+      ownsInfinityBlade: false,
+      pathTargets: [],
+      lootTargets: [],
+      titanPreview: null,
+    };
+  }
+
+  mount(parent) {
+    this.el = parent.ownerDocument.createElement("section");
+    this.el.className = "ib-screen ib-exploration-screen is-hidden";
+    this.el.dataset.screen = "EXPLORATION";
+    parent.appendChild(this.el);
+    this._render();
+    return this;
+  }
+
+  show() {
+    if (!this.el) return;
+    this.el.classList.remove("is-hidden");
+    this._render();
+  }
+
+  hide() {
+    this.inspectOpen = false;
+    if (this.el) this.el.classList.add("is-hidden");
+  }
+
+  update(patch = {}) {
+    Object.assign(this.state, patch);
+    if (this.el && !this.el.classList.contains("is-hidden")) {
+      this._render();
+    }
+  }
+
+  _render() {
+    if (!this.el) return;
+    const doc = this.el.ownerDocument;
+    this.el.innerHTML = "";
+
+    // 1. Free-Look Camera Pan Layer
+    const panLayer = doc.createElement("div");
+    panLayer.className = "ib-interactive";
+    panLayer.style.cssText = "position:absolute;inset:0;z-index:1;";
+    this._bindCameraPan(panLayer);
+    this.el.appendChild(panLayer);
+
+    // 2. Top-Center Silver Trapezoidal Crossed-Swords Notch (step_356_shot_1/2!)
+    const topCenter = doc.createElement("div");
+    topCenter.className = "ib-exp-top-center";
+    const notchBtn = doc.createElement("button");
+    notchBtn.className = "ib-top-sword-notch";
+    notchBtn.title = "Open Inventory & Character";
+    notchBtn.innerHTML = `<svg viewBox="0 0 28 24" width="22" height="19" fill="none" stroke="#f2f8ff" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="19" x2="22" y2="4"/><line x1="7" y1="14" x2="11" y2="18"/><line x1="22" y1="19" x2="6" y2="4"/><line x1="21" y1="14" x2="17" y2="18"/></svg>`;
+    notchBtn.addEventListener("click", () => {
+      this.audio?.unlockAudio?.();
+      this.audio?.playSFX?.("ui_tap");
+      this.onAction("OPEN_CHARACTER_HUB", {});
+    });
+    topCenter.appendChild(notchBtn);
+    this.el.appendChild(topCenter);
+
+    // 3. Compact Top-Right `$Gold • LVL` Hub Pill
+    const hubBtn = doc.createElement("button");
+    hubBtn.className = "ib-exp-helmet-hub";
+    hubBtn.style.zIndex = "5";
+    const spHtml = this.state.unspentStatPoints > 0
+      ? `<span class="ib-exp-sp-badge">+${this.state.unspentStatPoints} SP</span>`
+      : "";
+    hubBtn.innerHTML = `
+      <span style="font-family:var(--ib-font-display);font-weight:900;font-size:0.86rem;color:#fff;">
+        <span style="color:#eac15a;">$</span>${Number(this.state.gold).toLocaleString()} <span style="color:var(--ib-text-silver);font-size:0.74rem;">• LVL ${this.state.level}</span>
+      </span>
+      ${spHtml}
+    `;
+    hubBtn.addEventListener("click", () => {
+      this.audio?.unlockAudio?.();
+      this.audio?.playSFX?.("ui_tap");
+      this.onAction("OPEN_CHARACTER_HUB", {});
+    });
+    this.el.appendChild(hubBtn);
+
+    // 4. Blue Navigation Path / Fork Selection Circles
+    for (const path of this.state.pathTargets || []) {
+      const node = doc.createElement("div");
+      node.className = "ib-world-node";
+      node.style.left = `${clampPct(path.screenX ?? 0.5)}%`;
+      node.style.top = `${clampPct(path.screenY ?? 0.52)}%`;
+      node.style.zIndex = "4";
+      node.innerHTML = `
+        <div class="ib-blue-path-ring"><span style="color:#fff;font-size:1.3rem;font-weight:900;">▲</span></div>
+        <div style="margin-top:5px;padding:2px 8px;border-radius:4px;background:rgba(6,10,18,0.86);color:var(--ib-shield-soft);font-family:var(--ib-font-display);font-size:0.72rem;font-weight:800;white-space:nowrap;">
+          ${escapeHtml(path.label || "ADVANCE")}
+        </div>
+      `;
+      node.addEventListener("click", () => {
+        this.audio?.unlockAudio?.();
+        this.audio?.playSFX?.("ui_tap", { pan: ((path.screenX ?? 0.5) - 0.5) * 1.4 });
+        this.onAction("SELECT_PATH_NODE", { targetNodeId: path.id });
+      });
+      this.el.appendChild(node);
+    }
+
+    // 5. World Pickups: Gold Bags, Potion Vials, Free-Opening Chests & NODE_14A Obelisk
+    for (const loot of this.state.lootTargets || []) {
+      const itemEl = doc.createElement("div");
+      itemEl.className = "ib-world-node";
+      itemEl.style.left = `${clampPct(loot.screenX ?? 0.3)}%`;
+      itemEl.style.top = `${clampPct(loot.screenY ?? 0.72)}%`;
+      itemEl.style.zIndex = "4";
+
+      const badge = doc.createElement("div");
+      badge.className = "ib-loot-target";
+      if (loot.kind === "chest") {
+        badge.textContent = `✦ ${loot.label || "OPEN CHEST"}`;
+      } else if (loot.kind === "potion") {
+        badge.style.borderColor = "#ff7a8a";
+        badge.style.color = "#ffb8c2";
+        badge.textContent = `✦ ${loot.label || "HEALTH VIAL"}`;
+      } else if (loot.kind === "obelisk") {
+        badge.style.borderColor = "var(--ib-shield-cyan)";
+        badge.style.color = "var(--ib-shield-soft)";
+        badge.textContent = this.state.ownsInfinityBlade
+          ? "✦ INSERT THE INFINITY BLADE"
+          : "✦ ANCIENT OBELISK SLOT";
+      } else {
+        badge.textContent = `✦ ${loot.label || "GOLD BAG"}`;
+      }
+
+      itemEl.appendChild(badge);
+      itemEl.addEventListener("click", () => {
+        this.audio?.unlockAudio?.();
+        const pan = ((loot.screenX ?? 0.5) - 0.5) * 1.5;
+        const sfxMap = { gold: "loot_gold", chest: "loot_chest", potion: "loot_potion", obelisk: "ui_equip" };
+        this.audio?.playSFX?.(sfxMap[loot.kind] || "loot_gold", { pan });
+        this.onAction("COLLECT_WORLD_LOOT", { lootId: loot.id, kind: loot.kind });
+      });
+      this.el.appendChild(itemEl);
+    }
+
+    // 6. Waiting Titan Engage Reticle + Bottom-Right Glossy Blue Spherical `!` Info Button (step_356_shot_2!)
+    if (this.state.titanPreview) {
+      const tp = this.state.titanPreview;
+      const tx = clampPct(tp.screenX ?? 0.52);
+      const ty = clampPct(tp.screenY ?? 0.48);
+
+      const engageNode = doc.createElement("div");
+      engageNode.className = "ib-world-node";
+      engageNode.style.left = `${tx}%`;
+      engageNode.style.top = `${ty}%`;
+      engageNode.style.zIndex = "4";
+      engageNode.innerHTML = `
+        <div class="ib-engage-reticle" title="Engage Titan">⚔</div>
+        <div style="margin-top:5px;padding:2px 9px;border-radius:4px;background:rgba(16,8,10,0.88);border:1px solid #ff6b6b;color:#fff;font-family:var(--ib-font-display);font-weight:800;font-size:0.74rem;white-space:nowrap;">
+          ${escapeHtml(tp.name)} • LVL ${tp.level}
+        </div>
+      `;
+      engageNode.addEventListener("click", () => {
+        this.audio?.unlockAudio?.();
+        this.audio?.playSFX?.("ui_equip");
+        this.onAction("ENGAGE_TITAN", { titanId: tp.id });
+      });
+      this.el.appendChild(engageNode);
+    }
+
+    // Glossy 3D Royal-Blue `!` Info Toggle Button anchored cleanly in bottom-right corner
+    const inspBtn = doc.createElement("button");
+    inspBtn.className = "ib-inspect-btn";
+    inspBtn.style.zIndex = "6";
+    inspBtn.title = "Tap to Toggle Info";
+    inspBtn.textContent = "!";
+    inspBtn.addEventListener("click", () => {
+      this.audio?.unlockAudio?.();
+      this.audio?.playSFX?.("ui_tap");
+      this.inspectOpen = !this.inspectOpen;
+      this._render();
+    });
+    this.el.appendChild(inspBtn);
+
+    if (this.inspectOpen) {
+      const tp = this.state.titanPreview;
+      const modal = doc.createElement("div");
+      modal.className = "ib-panel ib-panel-gold ib-inspect-modal";
+      modal.style.zIndex = "7";
+      if (tp) {
+        const resStr = (tp.resistances || []).length ? tp.resistances.join(", ").toUpperCase() : "NONE";
+        const immStr = (tp.immunities || []).length ? tp.immunities.join(", ").toUpperCase() : "NONE";
+        modal.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(238,196,98,0.4);padding-bottom:6px;margin-bottom:8px;">
+            <strong style="font-family:var(--ib-font-display);color:var(--ib-gold-bright);font-size:0.98rem;">${escapeHtml(tp.name)}</strong>
+            <span style="color:var(--ib-shield-soft);font-weight:800;font-size:0.84rem;">LVL ${tp.level}</span>
+          </div>
+          <div style="display:grid;gap:5px;font-size:0.8rem;">
+            <div style="display:flex;justify-content:space-between;"><span>HEALTH:</span><strong style="color:#ff6e6e;">${Number(tp.hp || 0).toLocaleString()} HP</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>ELEMENTAL ATK:</span><strong style="color:var(--ib-shield-soft);">${escapeHtml((tp.attackElement || "PHYSICAL").toUpperCase())}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>RESIST (0.5x):</span><strong style="color:#ffb36b;">${escapeHtml(resStr)}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>IMMUNE (0.0x):</span><strong style="color:#ff5c5c;">${escapeHtml(immStr)}</strong></div>
+          </div>
+        `;
+      } else {
+        modal.innerHTML = `
+          <div style="font-family:var(--ib-font-display);color:var(--ib-gold-bright);font-size:0.9rem;margin-bottom:4px;">
+            ${escapeHtml(this.state.nodeName || this.state.nodeId)}
+          </div>
+          <div style="font-size:0.78rem;color:var(--ib-text-silver);">
+            Drag across screen to look around for hidden Gold Bags, Health Vials, and Treasure Chests.
+          </div>
+        `;
+      }
+      this.el.appendChild(modal);
+    }
+  }
+
+  _bindCameraPan(layer) {
+    layer.addEventListener("pointerdown", (e) => {
+      this._panState = { x: e.clientX, y: e.clientY };
+    });
+    layer.addEventListener("pointermove", (e) => {
+      if (!this._panState) return;
+      const dx = e.clientX - this._panState.x;
+      const dy = e.clientY - this._panState.y;
+      this._panState.x = e.clientX;
+      this._panState.y = e.clientY;
+      this.onAction("PAN_EXPLORATION_CAMERA", { deltaYawDeg: -dx * 0.12, deltaPitchDeg: -dy * 0.08 });
+    });
+    const clear = () => { this._panState = null; };
+    layer.addEventListener("pointerup", clear);
+    layer.addEventListener("pointercancel", clear);
+  }
+
+  destroy() {
+    this.el?.remove();
+    this.el = null;
+  }
+}
+
+function clampPct(norm) {
+  return Math.max(6, Math.min(94, Number(norm) * 100));
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}

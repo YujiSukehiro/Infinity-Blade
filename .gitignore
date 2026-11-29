@@ -1,0 +1,24 @@
+# Python & local asset build artifacts
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+build/previews/
+build/tls/
+build/three_vendor/
+build/ai_textures/
+build/forge_raw/
+build/fc_cache/
+build/*.npz
+
+# macOS & editor artifacts
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Optional local TLS certs / logs
+*.pem
+*.key
+*.crt
+*.log

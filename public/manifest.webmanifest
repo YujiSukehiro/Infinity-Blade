@@ -1,0 +1,28 @@
+{
+  "id": "./index.html",
+  "name": "Infinity Blade",
+  "short_name": "Infinity Blade",
+  "description": "Faithful 3D WebGL2 recreation of Infinity Blade (2010, v1.0–v1.4: Deathless Kings, Arena & Awakening).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#05070b",
+  "theme_color": "#05070b",
+  "categories": ["games", "action", "entertainment"],
+  "icons": [
+    {
+      "src": "./assets/ui/app_icon_180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/ui/app_icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

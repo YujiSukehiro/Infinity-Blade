@@ -1,0 +1,466 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  ALL_ELEMENTS,
+  ARENA_MULTIPLAYER_TITANS,
+  BLOODLINE_PALETTE_TIERS,
+  BONE_INDICES,
+  BONE_NAME_TO_INDEX,
+  PROCEDURAL_TITAN_NAMES,
+  RIG_CLASSES,
+  STAB_SOCKETS,
+  TITANS_BY_ID,
+  TITANS_DB,
+  computeBattleRewards,
+  computeEnemyStats,
+  computeRegularEnemyLevel,
+  computeSurvivalWaveEnemy,
+  generateTitanDisplayName,
+  getSpawnPoolForNode,
+  getTitanById,
+  getTitansByRig,
+} from '../public/js/data/enemies_db.js';
+
+import {
+  AI_STATES,
+  ATTACK_CHAINS,
+  BREAK_SPECS,
+  DIR_VECTORS,
+  EnemyAIController,
+  PARRY_COS_THRESHOLD,
+  RebirthChamberSequenceController,
+  isParryAngleValid,
+} from '../public/js/combat/enemy_ai.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const WORKSPACE_ROOT = path.resolve(__dirname, '..');
+
+test('1. Complete 28-Titan IB1 Bestiary, 5 Rigs, 24-Bone Contract & JSON Catalog Sync', () => {
+  assert.equal(TITANS_DB.length, 28, 'Must contain all 28 canonical IB1 Titans & Bosses');
+
+  // Verify exact IDs titan_01 .. titan_28 and canonical spot-checks from #31
+  for (let i = 1; i <= 28; i += 1) {
+    const id = `titan_${String(i).padStart(2, '0')}`;
+    const t = getTitanById(id);
+    assert.equal(t.id, id);
+    assert.equal(t.index, i);
+    assert.equal(t.modelPath, `assets/models/characters/${id}.glb`);
+    assert.ok(RIG_CLASSES[t.rigClass], `Valid rigClass on ${id}`);
+  }
+
+  assert.equal(TITANS_BY_ID.titan_07.name, 'Raidriar, The God King');
+  assert.equal(TITANS_BY_ID.titan_07.equipment.weaponId, 'wpn_43');
+  assert.equal(TITANS_BY_ID.titan_08.name, 'Archarin');
+  assert.equal(TITANS_BY_ID.titan_08.equipment.weaponId, 'wpn_10');
+  assert.equal(TITANS_BY_ID.titan_15.name, 'Marrow Fiend');
+  assert.equal(TITANS_BY_ID.titan_17.name, 'The Dark Knight');
+  assert.equal(TITANS_BY_ID.titan_18.name, 'Ealoseum');
+  assert.equal(TITANS_BY_ID.titan_18.combatProfile.guaranteedDropItemId, 'wpn_44');
+  assert.equal(TITANS_BY_ID.titan_19.name, 'Wood Jester');
+  assert.equal(TITANS_BY_ID.titan_21.name, 'Kuero');
+  assert.equal(TITANS_BY_ID.titan_21.combatProfile.guaranteedDropItemId, 'rng_17');
+  assert.equal(TITANS_BY_ID.titan_25.name, 'Gortoel');
+  assert.equal(TITANS_BY_ID.titan_25.combatProfile.guaranteedDropItemId, 'shd_25');
+  assert.equal(TITANS_BY_ID.titan_28.name, 'Zero Mech');
+  assert.equal(TITANS_BY_ID.titan_28.equipment.weaponId, 'wpn_53');
+
+  // Verify Rig counts: 8 + 10 + 3 + 4 + 3 = 28
+  assert.equal(getTitansByRig('RIG_A_KNIGHT').length, 8);
+  assert.equal(getTitansByRig('RIG_B_BRUTE').length, 10);
+  assert.equal(getTitansByRig('RIG_C_DUAL').length, 3);
+  assert.equal(getTitansByRig('RIG_D_GIANT').length, 4);
+  assert.equal(getTitansByRig('RIG_E_MECH').length, 3);
+
+  // Verify 24-bone contract (`0..23` with `5:Head`, `10:ShieldMount.L`, `15:WeaponMount.R`)
+  assert.equal(Object.keys(BONE_INDICES).length, 24);
+  assert.equal(BONE_INDICES[5], 'Head');
+  assert.equal(BONE_INDICES[10], 'ShieldMount.L');
+  assert.equal(BONE_INDICES[15], 'WeaponMount.R');
+  assert.equal(BONE_NAME_TO_INDEX['ShieldMount.L'], 10);
+  assert.equal(Object.keys(STAB_SOCKETS).length, 6);
+
+  // Verify JSON catalog parity
+  const jsonPath = path.join(WORKSPACE_ROOT, 'public/assets/data/enemies_catalog.json');
+  const parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+  assert.equal(parsed.titans.length, 28);
+  assert.equal(Object.keys(parsed.attackChains).length, 16);
+  assert.equal(parsed.arenaMultiplayerTitans.length, 6);
+  assert.deepEqual(parsed.boneIndices['15'], 'WeaponMount.R');
+});
+
+test('2. Procedural Pangean Naming, Castle Node Spawn Pools, Scaling & 5-Modifier XP / 1-over-N Split', () => {
+  // Story bosses keep exact names; regular Titans generate deterministic Pangean titles
+  assert.equal(generateTitanDisplayName('titan_07', { seed: 42 }), 'Raidriar, The God King');
+  assert.equal(generateTitanDisplayName('titan_18', { seed: 42 }), 'Ealoseum');
+  const regName1 = generateTitanDisplayName('titan_01', { seed: 42, bloodline: 2, nodeId: 'NODE_02' });
+  const regName2 = generateTitanDisplayName('titan_01', { seed: 42, bloodline: 2, nodeId: 'NODE_02' });
+  assert.equal(regName1, regName2);
+  assert.notEqual(regName1, 'Hedge Knight');
+  assert.ok(PROCEDURAL_TITAN_NAMES.personalNames.some((n) => regName1.startsWith(n)));
+
+  // Node spawn pools
+  const bl1Bridge = getSpawnPoolForNode('NODE_01', { bloodline: 1, ngPlusCycle: 0 });
+  assert.equal(bl1Bridge.length, 1);
+  assert.equal(bl1Bridge[0].id, 'titan_09');
+  assert.equal(getSpawnPoolForNode('NODE_11')[0].id, 'titan_07');
+  assert.equal(getSpawnPoolForNode('NODE_18').length, 2);
+
+  // Level scaling: BL1, Negative BL, NG+
+  assert.equal(computeRegularEnemyLevel({ bloodline: 1, encounterIndex: 1 }), 1);
+  assert.ok(computeRegularEnemyLevel({ bloodline: -1, encounterIndex: 1 }) >= 50);
+  assert.equal(computeRegularEnemyLevel({ bloodline: 1, encounterIndex: 1, ngPlusCycle: 1 }), 51);
+
+  // Lv 1 Horned Guardian benchmark (~361 HP, 29 Slash, 58 Chop vs 600 HP starter player)
+  const lv1Hg = computeEnemyStats('titan_09', { level: 1, bloodline: 1 });
+  assert.equal(lv1Hg.maxHp, 361);
+  assert.equal(lv1Hg.slashDmg, 29);
+  assert.equal(lv1Hg.chopDmg, 58);
+
+  // Arena 6-tier playable Titan progression (`Horned Guardian` +25 -> `The God King` +60)
+  assert.equal(ARENA_MULTIPLAYER_TITANS.length, 6);
+  assert.equal(ARENA_MULTIPLAYER_TITANS[0].titanId, 'titan_09');
+  assert.equal(ARENA_MULTIPLAYER_TITANS[0].statAttackBonus, 25);
+  assert.equal(ARENA_MULTIPLAYER_TITANS[5].titanId, 'titan_07');
+  assert.equal(ARENA_MULTIPLAYER_TITANS[5].statAttackBonus, 60);
+  assert.equal(ARENA_MULTIPLAYER_TITANS[5].maxChainDots, 6);
+
+  // Post-Battle Victory XP: BaseBattleXP = 75 + 35*L + 5 modifiers + 1/N Mastery Split
+  const rewards = computeBattleRewards({
+    level: 10,
+    battleDurationSec: 12, // full +30% speed
+    overkillHits: 10,      // +20% finishing
+    maxComboTierReached: 3,// +5% combo
+    shieldRemainingRatio: 1.0, // +15% shield
+    supersUsed: 2,         // +15% super cap
+    magicsUsed: 2,         // +15% magic cap => total +100% bonus!
+    equippedSlotsCount: 5,
+    masteredSlotsCount: 3, // 3/5 mastered => 60% discarded in crimson red, 40% to Character XP!
+    isBoss: true,
+    rng: () => 0.5,
+  });
+  assert.equal(rewards.baseBattleXp, 75 + 35 * 10); // 425
+  assert.equal(rewards.totalXp, 850);
+  assert.equal(rewards.slotShareXp, 170);
+  assert.equal(rewards.characterXpGained, 340); // 2 unmastered * 170
+  assert.equal(rewards.discardedMasteredXp, 510); // 3 mastered * 170
+  assert.equal(rewards.didDropGold, true);
+
+  // Survival Mode milestone wave 5
+  const wave1 = computeSurvivalWaveEnemy(1, 20, 7);
+  const wave5 = computeSurvivalWaveEnemy(5, 20, 7);
+  assert.equal(wave1.isMilestoneBossWave, false);
+  assert.equal(wave5.isMilestoneBossWave, true);
+  assert.equal(wave5.rewardMultiplier, 1.50);
+  assert.ok(wave5.enemy.level > wave1.enemy.level);
+});
+
+test('3. All 16 Attack Chains, Parry Dot-Product Math, Rising-Scoop Dodges & Undodgeable Strikes', () => {
+  const expectedIds = [
+    'A1', 'A2', 'A3',
+    'B1', 'B2', 'B3',
+    'C1', 'C2',
+    'D1', 'D2', 'D3',
+    'E1', 'E2',
+    'GK-1', 'GK-2', 'GK-3',
+  ];
+  assert.deepEqual(Object.keys(ATTACK_CHAINS), expectedIds);
+
+  // Verify A1 (3), A2 (4), A3 (4), B1 (3), B2 (5), B3 (5), C1 (5), C2 (6), D1 (4), D2 (4), D3 (3), E1 (4), E2 (5), GK-1 (4), GK-2 (5), GK-3 (6)
+  assert.equal(ATTACK_CHAINS.A1.strikes.length, 3);
+  assert.equal(ATTACK_CHAINS.C2.strikes.length, 6);
+  assert.equal(ATTACK_CHAINS['GK-3'].strikes.length, 6);
+
+  // Verify Parry Vector Math (`|dot| >= cos(45°)`)
+  const lrSwing = ATTACK_CHAINS.A3.strikes[0]; // L->R (`enemyVector2D = [+1, 0]`)
+  assert.equal(isParryAngleValid(lrSwing, DIR_VECTORS.L, { strictOpposingOnly: true }), true);
+  assert.equal(isParryAngleValid(lrSwing, DIR_VECTORS.R, { strictOpposingOnly: false }), true); // Authentic IB1 colinear parry
+  assert.equal(isParryAngleValid(lrSwing, DIR_VECTORS.R, { strictOpposingOnly: true }), false); // Disabled in strict mode
+  assert.equal(isParryAngleValid(lrSwing, DIR_VECTORS.U), false); // Perpendicular 90° fails!
+
+  // Verify Unparryable body strikes reject parry
+  const kickSwing = ATTACK_CHAINS.A2.strikes[1];
+  assert.equal(kickSwing.parryable, false);
+  assert.equal(isParryAngleValid(kickSwing, DIR_VECTORS.L), false);
+
+  // Verify Rising Diagonal Scoop Dodge Sides (`DL->UR` evaded by RIGHT; `DR->UL` evaded by LEFT)
+  assert.deepEqual(ATTACK_CHAINS.C2.strikes[0].validDodges, ['RIGHT']); // DL->UR
+  assert.deepEqual(ATTACK_CHAINS.A2.strikes[0].validDodges, ['LEFT']);  // DR->UL
+
+  // Verify Chain D3 bare-handed tracking gut-punch & double-arm clap are UNDODGEABLE (`[]`) and must be Blocked
+  assert.deepEqual(ATTACK_CHAINS.D3.strikes[0].validDodges, []);
+  assert.equal(ATTACK_CHAINS.D3.strikes[0].blockBehavior, 'BLOCKABLE');
+  assert.deepEqual(ATTACK_CHAINS.D3.strikes[1].validDodges, []);
+  assert.equal(ATTACK_CHAINS.D3.strikes[2].blockBehavior, 'GUARD_CRUSH_UNBLOCKABLE');
+});
+
+test('4. Stepback Whiff, Hit-1 Flurry Abort, Scratch! & 1st/2nd RIG_D_GIANT Weapon Disarms', () => {
+  // Archarin / Assassin A3 Stepback: slashing during retreat whiffs "Missed!", parrying Hit 1 aborts flurry!
+  const assassinAi = new EnemyAIController('titan_02', { level: 25, seed: 10 });
+  assassinAi.activeChain = ATTACK_CHAINS.A3;
+  assassinAi.state = AI_STATES.STEPBACK_RETREAT;
+  assassinAi.stateTimerSec = 0.30;
+
+  const whiff = assassinAi.applyPlayerAttack({ rawPhysDmg: 50 });
+  assert.equal(whiff.outcome, 'MISSED_STEPBACK');
+  assert.equal(whiff.banner, 'Missed!');
+  assert.equal(whiff.damageDealt, 0);
+
+  // Advance out of stepback into Hit 1 windup (`L->R`) and parry Hit 1 -> aborts Hits 2-4 into Parry Break!!
+  assassinAi.update(0.35);
+  assert.equal(assassinAi.state, AI_STATES.WINDUP_TELEGRAPH);
+  assert.equal(assassinAi.strikeIndex, 0);
+  const abortParry = assassinAi.resolvePlayerParry(DIR_VECTORS.L, 0.10, { rng: () => 0.99 });
+  assert.equal(abortParry.outcome, 'PARRY_BREAK');
+  assert.equal(abortParry.banner, 'Parry Break!!');
+  assert.equal(assassinAi.state, AI_STATES.DIZZY_BREAK);
+
+  // Test Scratch! during first 45% of slow windup (`>=650ms`) without interrupting swing
+  const knightAi = new EnemyAIController('titan_01', { level: 10, seed: 3 });
+  knightAi.activeChain = ATTACK_CHAINS.A1;
+  knightAi._beginStrikeWindup(2); // Hit 3 Delayed Overhead Chop (680ms, scratchable)
+  const hpBefore = knightAi.hp;
+  const scratchRes = knightAi.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: 'Fire', weaponElemDmg: 20 });
+  assert.equal(scratchRes.outcome, 'SCRATCH_LANDED');
+  assert.equal(scratchRes.banner, 'Scratch!');
+  assert.equal(scratchRes.damageDealt, 40); // 0.20*100 phys + 1.0*20 Fire
+  assert.equal(knightAi.hp, hpBefore - 40);
+  assert.equal(knightAi.state, AI_STATES.WINDUP_TELEGRAPH, 'Scratch must NOT interrupt enemy windup');
+
+  // Test Feral Troll (`titan_22`) 1st & 2nd Weapon Disarm (`D1 -> D2 -> D3`), while Gortoel (`titan_25`) is undisarmable
+  const trollAi = new EnemyAIController('titan_22', { level: 15, seed: 5 });
+  assert.equal(trollAi.currentWeaponId, 'wpn_31'); // Brunt
+  trollAi.activeChain = ATTACK_CHAINS.D1;
+  trollAi._beginStrikeWindup(3); // Hit 4 Crater Slam (final hit)
+  const disarm1 = trollAi.resolvePlayerParry(DIR_VECTORS.U, 0.12, { rng: () => 0.99 });
+  assert.equal(disarm1.outcome, 'PARRY_BREAK');
+  assert.equal(disarm1.giantDisarm.disarmStage, 1);
+  assert.equal(trollAi.currentWeaponId, 'prop_tree_trunk');
+  assert.deepEqual(trollAi.normalChains, ['D2']);
+
+  // Recover and trigger 2nd Disarm via Super Move -> Bare-Handed Brawler (`D3`)!
+  trollAi.update(3.1);
+  const superDisarm2 = trollAi.activatePlayerSuper();
+  assert.equal(superDisarm2.giantDisarm.disarmStage, 2);
+  assert.equal(trollAi.currentWeaponId, 'bare_fists');
+  assert.deepEqual(trollAi.normalChains, ['D3']);
+
+  // Gortoel (`titan_25`) never disarms his skeleton-bound pillar
+  const gortoelAi = new EnemyAIController('titan_25', { ngPlusCycle: 0, seed: 8 });
+  const gSuper = gortoelAi.activatePlayerSuper();
+  assert.equal(gSuper.giantDisarm, null);
+  assert.equal(gortoelAi.currentWeaponId, 'prop_skeleton_pillar');
+  // Gortoel takes 1.5x Fire damage
+  const gFire = gortoelAi.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: 'Fire', weaponElemDmg: 100, isSuperSlash: true });
+  assert.equal(gFire.elementalDamage, 150);
+});
+
+test('5. Prologue Dark Knight, Raidriar Lv 50 vs Lv 100+ Immunity & 33% HP Disarm Choice', () => {
+  // Prologue Dark Knight triggers Raidriar execution cutscene on 2nd landed hit
+  const prologueDk = new EnemyAIController('titan_17', { isPrologueTutorial: true, seed: 1 });
+  assert.equal(prologueDk.stats.slashDmg, 15);
+  prologueDk.update(0.7); // Enter Neutral Guard (0.45s opening window)
+  const hit1 = prologueDk.applyPlayerAttack({ rawPhysDmg: 20 });
+  assert.equal(hit1.outcome, 'HIT_LANDED');
+  const hit2 = prologueDk.applyPlayerAttack({ rawPhysDmg: 20 });
+  assert.equal(hit2.outcome, 'PROLOGUE_RAIDRIAR_INTERVENTION');
+  assert.equal(hit2.triggersCutscene, 'SCENE_01_SACRIFICE_EXECUTION');
+
+  // Raidriar Level 50 (First Kill): takes Magic/Elemental damage & triggers 33% HP "Join Me" Disarm Choice
+  const gk50 = new EnemyAIController('titan_07', { godKingKills: 0, ngPlusCycle: 0, seed: 2 });
+  assert.equal(gk50.stats.level, 50);
+  assert.equal(gk50.stats.maxHp, 6500);
+  assert.equal(gk50.stats.immuneToAllMagicAndElements, false);
+
+  const magic50 = gk50.applyPlayerMagic({ spellElement: 'Fire', spellDamage: 500 });
+  assert.equal(magic50.outcome, 'MAGIC_HIT_STUN');
+  assert.equal(magic50.damageDealt, 500);
+
+  // Drop Raidriar below 33% HP (<= 2145 HP) -> triggers MID_FIGHT_DISARM_CHOICE
+  const pushToChoice = gk50.applyPlayerAttack({ rawPhysDmg: 4000 });
+  assert.equal(pushToChoice.outcome, 'RAIDRIAR_MID_FIGHT_DISARM');
+  assert.equal(gk50.state, AI_STATES.MID_FIGHT_DISARM_CHOICE);
+
+  // Player taps Fallen Sword -> enters Phase 2 Enraged Fury!
+  const reclaim = gk50.chooseReclaimSword();
+  assert.equal(reclaim.accepted, true);
+  assert.equal(reclaim.phase, 2);
+  assert.equal(gk50.raidriarPhase, 2);
+
+  // Raidriar Level 100 (Post-1st Kill): 100% IMMUNE to ALL Magic & Elemental Damage!
+  const gk100 = new EnemyAIController('titan_07', { godKingKills: 1, ngPlusCycle: 0, seed: 2 });
+  assert.equal(gk100.stats.level, 100);
+  assert.equal(gk100.stats.maxHp, 19500);
+  assert.equal(gk100.stats.immuneToAllMagicAndElements, true);
+
+  const magic100 = gk100.applyPlayerMagic({ spellElement: 'Shock', spellDamage: 900 });
+  assert.equal(magic100.outcome, 'MAGIC_IMMUNE');
+  assert.equal(magic100.banner, 'IMMUNE!');
+  assert.equal(magic100.damageDealt, 0);
+
+  gk100.activatePlayerSuper();
+  const elemHit100 = gk100.applyPlayerAttack({ rawPhysDmg: 300, weaponElement: 'Fire', weaponElemDmg: 200, isSuperSlash: true });
+  assert.equal(elemHit100.physicalDamage, 300);
+  assert.equal(elemHit100.elementalDamage, 0);
+  assert.equal(elemHit100.elementBanner, 'IMMUNE!');
+});
+
+test('6. Ealoseum Dual Fire+Drain Shield-Bleed & NODE_18 Zero Mech -> Archarin Zero-Heal Mirror Duel', () => {
+  // Ealoseum (`titan_18`, Lv 150, +100/NG+) bleeds Fire+Drain through unresisted shields & heals himself!
+  const ealoseum = new EnemyAIController('titan_18', { ngPlusCycle: 0, seed: 9 });
+  assert.equal(ealoseum.stats.level, 150);
+  assert.equal(ealoseum.stats.maxHp, 42000);
+  ealoseum.hp = 30000; // wounded so we can verify LifeDrain self-heal
+  ealoseum.activeChain = ATTACK_CHAINS.B2;
+  ealoseum._beginStrikeWindup(0);
+
+  // Block WITHOUT Fire or Drain resistance -> bleeds elemental damage & heals Ealoseum!
+  const unresistedBlock = ealoseum.resolvePlayerBlock({
+    playerShieldHp: 50,
+    shieldResistances: ['Ice'],
+    bloodlineIndex: 4,
+  });
+  assert.equal(unresistedBlock.outcome, 'BLOCKED_CONTINUE');
+  assert.equal(unresistedBlock.physicalDamage, 0);
+  assert.ok(unresistedBlock.elementalBleedDamage > 0, 'Unresisted Fire+Drain must bleed through shield');
+  assert.ok(unresistedBlock.enemyHealed > 0, 'Unresisted Drain must heal Ealoseum');
+  assert.equal(ealoseum.hp, 30000 + unresistedBlock.enemyHealed);
+  assert.equal(ealoseum.ealoseumDetectedShieldTurtle, true);
+
+  // Block WITH Dragoor Bone (`Fire`, `Shock`, `Drain` resistances) -> 0 bleed, 0 heal!
+  const dragoorBlock = ealoseum.resolvePlayerBlock({
+    playerShieldHp: 50,
+    shieldResistances: ['Fire', 'Shock', 'Drain'],
+    bloodlineIndex: 4,
+  });
+  assert.equal(dragoorBlock.elementalBleedDamage, 0);
+  assert.equal(dragoorBlock.enemyHealed, 0);
+
+  // NG+1 Ealoseum scales +100 levels -> Lv 250
+  const ealoseumNg1 = computeEnemyStats('titan_18', { ngPlusCycle: 1 });
+  assert.equal(ealoseumNg1.level, 250);
+
+  // NODE_18 Rebirth Chamber: Zero Mech (Lv 200, 52,000 HP) -> Zero-Heal Transition -> Archarin Mirror Duel
+  const rebirth = new RebirthChamberSequenceController({
+    ngPlusCycle: 0,
+    playerState: {
+      hp: 15600,
+      maxHp: 15600,
+      shieldHp: 80,
+      maxShieldHp: 80,
+      baseSlashDmg: 1000,
+      level: 85,
+      superMeter: 100,
+      ringCooldownSec: 0,
+    },
+    seed: 12,
+  });
+
+  assert.equal(rebirth.stage, 'ZERO_MECH');
+  assert.equal(rebirth.activeController.stats.level, 200);
+  assert.equal(rebirth.activeController.stats.maxHp, 52000);
+
+  // Defeat Zero Mech while player drops to 4,120 HP and 12 Shield HP
+  rebirth.activeController.activatePlayerSuper();
+  const killMech = rebirth.activeController.applyPlayerAttack({ rawPhysDmg: 60000, isSuperSlash: true });
+  assert.equal(killMech.outcome, 'BOSS_CINEMATIC_KO');
+  assert.equal(rebirth.activeController.state, AI_STATES.DEFEATED);
+
+  const transition = rebirth.transitionAfterZeroMechVictory({
+    hp: 4120,
+    shieldHp: 12,
+    superMeter: 100,
+    ringCooldownSec: 6.5,
+  });
+
+  assert.equal(transition.stage, 'ARCHARIN');
+  assert.equal(transition.healedPlayerHp, 0);
+  assert.equal(transition.refilledShieldHp, 0);
+  assert.equal(transition.potionsAllowed, false);
+  assert.equal(transition.preservedPlayerState.hp, 4120);
+  assert.equal(transition.preservedPlayerState.shieldHp, 12);
+  assert.equal(transition.archarinStats.maxHp, 15600, 'Archarin must mirror 100% of Player MaxHP');
+  assert.equal(transition.archarinStats.slashDmg, 1150, 'Archarin slash = 1.15x Player BaseSlashDmg');
+  assert.deepEqual(transition.archarinStats.attackElements, ['Dark']);
+});
+
+test('7. Low-HP <35% Rage Speed-Up, Marrow Fiend <40% Rage, Dodge/Block Breaks & Post-KO Finishing Bonus', () => {
+  // Marrow Fiend (`titan_15`) enters Rage at <=40% HP (earlier than standard 35%)
+  const marrow = new EnemyAIController('titan_15', { level: 20, bloodline: 3, seed: 4 });
+  const baseSpeed = marrow.getEffectiveSpeedScalar();
+  assert.equal(marrow.isEnraged, false);
+
+  // Drop Marrow Fiend to 39% HP -> triggers Rage (`1.15x` speed boost)
+  marrow.activatePlayerSuper();
+  const dropDmg = Math.ceil(marrow.maxHp * 0.61);
+  marrow.applyPlayerAttack({ rawPhysDmg: dropDmg, isSuperSlash: true });
+  assert.equal(marrow.isEnraged, true);
+  assert.ok(marrow.getEffectiveSpeedScalar() > baseSpeed);
+
+  // Dodge Break on final strike of Chain A1 -> 2.15s heavy slam whiff opening (5 hits)
+  const knight = new EnemyAIController('titan_01', { level: 10, seed: 6 });
+  knight.activeChain = ATTACK_CHAINS.A1;
+  knight._beginStrikeWindup(2); // Final hit (Overhead Chop)
+  const dodgeBreak = knight.resolvePlayerDodge('LEFT');
+  assert.equal(dodgeBreak.outcome, 'DODGE_BREAK');
+  assert.equal(dodgeBreak.breakDurationSec, 2.15);
+  assert.equal(dodgeBreak.maxBreakHits, 5);
+
+  // Deplete regular Titan HP -> enters 1.75s FINISHING_BONUS state allowing rapid overkill hits
+  const killHit = knight.applyPlayerAttack({ rawPhysDmg: 99999 });
+  assert.equal(killHit.outcome, 'ENTER_FINISHING_BONUS');
+  assert.equal(knight.state, AI_STATES.FINISHING_BONUS);
+  const overkill1 = knight.applyPlayerAttack({ rawPhysDmg: 50 });
+  assert.equal(overkill1.outcome, 'FINISHING_OVERKILL_HIT');
+  assert.equal(overkill1.finishingHitsLanded, 1);
+  knight.update(1.80);
+  assert.equal(knight.state, AI_STATES.DEFEATED);
+});
+
+test('8. Case-Insensitive Lowercase <-> TitleCase Element Interop (`items_db` / `spells_db` / `combat_fsm`)', () => {
+  // Lowercase 'fire' weaponElement against Gortoel (`titan_25`) triggers 1.5x Fire vulnerability
+  const gortoel = new EnemyAIController('titan_25', { ngPlusCycle: 0, seed: 11 });
+  gortoel.activatePlayerSuper();
+  const lcFire = gortoel.applyPlayerAttack({
+    rawPhysDmg: 100,
+    weaponElement: 'fire',
+    weaponElemDmg: 100,
+    isSuperSlash: true,
+  });
+  assert.equal(lcFire.elementalDamage, 150, "Lowercase 'fire' must match Gortoel's 1.5x Fire weakness");
+
+  // Lowercase shieldResistances `['fire', 'shock', 'drain']` from `items_db.js` blocks Ealoseum bleed & heal
+  const ealoseum = new EnemyAIController('titan_18', { ngPlusCycle: 0, seed: 11 });
+  ealoseum.hp = 30000;
+  ealoseum.activeChain = ATTACK_CHAINS.B2;
+  ealoseum._beginStrikeWindup(0);
+  const lcShieldBlock = ealoseum.resolvePlayerBlock({
+    playerShieldHp: 65,
+    shieldResistances: ['fire', 'shock', 'drain'],
+    bloodlineIndex: 4,
+  });
+  assert.equal(lcShieldBlock.elementalBleedDamage, 0);
+  assert.equal(lcShieldBlock.enemyHealed, 0);
+  assert.equal(ealoseum.ealoseumDetectedShieldTurtle, false);
+
+  // Lowercase 'ice' spell against Kuero (`titan_21`, Ice immune) -> IMMUNE!; lowercase 'fire' -> 2.0x!
+  const kuero = new EnemyAIController('titan_21', { ngPlusCycle: 0, seed: 11 });
+  const lcIceSpell = kuero.applyPlayerMagic({ spellElement: 'ice', spellDamage: 200 });
+  assert.equal(lcIceSpell.outcome, 'MAGIC_IMMUNE');
+  const lcFireSpell = kuero.applyPlayerMagic({ spellElement: 'fire', spellDamage: 200 });
+  assert.equal(lcFireSpell.outcome, 'MAGIC_HIT_STUN');
+  assert.equal(lcFireSpell.damageDealt, 400);
+
+  // Lowercase 'ice' spell applies 8.0s slow & lowercase 'drain' weapon heals player
+  const troll = new EnemyAIController('titan_22', { level: 20, seed: 11 });
+  const slowRes = troll.applyPlayerMagic({ spellElement: 'ice', spellDamage: 100 });
+  assert.equal(slowRes.iceSlowApplied, true);
+  assert.equal(troll.iceSlowRemainingSec, 8.0);
+  const drainHit = troll.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: 'drain', weaponElemDmg: 45 });
+  assert.equal(drainHit.playerDrainHealed, 45);
+});
+
+

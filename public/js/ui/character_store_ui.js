@@ -1,0 +1,719 @@
+/**
+ * Infinity Blade (2010, v1.0-v1.4) — Screen 05: 1:1 Full-Bleed 3D Inventory / Store / Stats UI
+ * Matched directly to live 2010 gameplay footage (step_315_shot_2_char_1345s.png):
+ * - Full-bleed transparent right 58% stage showing waist-up 3D Siris (360° drag-rotatable!)
+ * - Left 42% translucent horizontal-scanline INVENTORY / STORE / STATS column with
+ *   vertical 3D-depth floating item carousel & bottom-left glowing `∞` filter bar
+ * - Top-right `$Gold` readout, large circular glowing sapphire `✓` Equip / `$` Buy medallion,
+ *   glowing ice-blue `MASTERED` / XP banner, dark stat pills (`FIRE 1`, `+2`, `LifeDrop+`),
+ *   single-line `MASTER NOW`, and brushed bronze `COMPARE` / `CHARACTER` toggle!
+ */
+
+export const STORE_CATEGORIES = Object.freeze([
+  { id: "all", label: "All" },
+  { id: "weapon", label: "Blades" },
+  { id: "shield", label: "Shields" },
+  { id: "helmet", label: "Helms" },
+  { id: "armor", label: "Armor" },
+  { id: "ring", label: "Rings" },
+]);
+
+export class CharacterStoreUI {
+  constructor({ onAction = () => {}, audio = null } = {}) {
+    this.onAction = onAction;
+    this.audio = audio;
+    this.el = null;
+    this.activeCategory = "weapon";
+    this.viewMode = "STORE"; // 'INVENTORY' | 'STORE' | 'STATS'
+    this.selectedItemId = null;
+    this.optionsOpen = false;
+    this._dragX = null;
+
+    this.state = {
+      bloodline: 1,
+      ngPlusCycle: 0,
+      level: 1,
+      xpCurrent: 0,
+      xpNextLevel: 500,
+      gold: 0,
+      potions: 1,
+      playerHP: 600,
+      playerMaxHP: 600,
+      unspentStatPoints: 0,
+      restatCount: 0,
+      stats: { health: 2, attack: 10, shield: 10, magic: 10 },
+      totalStats: { health: 10, attack: 14, shield: 19, magic: 10 },
+      equipped: { weapon: "wpn_01", shield: "shd_01", helmet: "hlm_01", armor: "arm_01", ring: null },
+      ownedIds: ["wpn_01", "shd_01", "hlm_01", "arm_01"],
+      masteryById: {},
+      catalog: [],
+      activeSlot: 1,
+      saveSlotsSummary: [
+        { slot: 1, label: "Slot 1 — BL 1 • LVL 1" },
+        { slot: 2, label: "Slot 2 — Empty" },
+        { slot: 3, label: "Slot 3 — Empty" },
+        { slot: 4, label: "Slot 4 — Empty" },
+        { slot: 5, label: "Slot 5 — Empty" },
+      ],
+      musicVolume: 0.75,
+      sfxVolume: 0.90,
+      dodgeScale: 1.00,
+      turntablePassthrough: true,
+    };
+  }
+
+  mount(parent) {
+    this.el = parent.ownerDocument.createElement("section");
+    this.el.className = "ib-screen ib-store-screen turntable-passthrough is-hidden";
+    this.el.dataset.screen = "CHARACTER_STORE";
+    parent.appendChild(this.el);
+    this._render();
+    return this;
+  }
+
+  show({ category = null, openOptions = false, viewMode = null } = {}) {
+    if (!this.el) return;
+    if (category) this.activeCategory = category;
+    if (viewMode) this.viewMode = viewMode;
+    this.optionsOpen = Boolean(openOptions);
+    this.el.classList.remove("is-hidden");
+    this._ensureSelectedItem();
+    this._render();
+  }
+
+  hide() {
+    this.optionsOpen = false;
+    if (this.el) this.el.classList.add("is-hidden");
+  }
+
+  update(patch = {}) {
+    Object.assign(this.state, patch);
+    this._ensureSelectedItem();
+    if (this.el && !this.el.classList.contains("is-hidden")) {
+      this._render();
+    }
+  }
+
+  _visibleItems() {
+    const ownedSet = new Set(this.state.ownedIds || []);
+    let list = (this.state.catalog || []).filter((it) => {
+      const cat = it.category || it.type || it.slot;
+      if (this.activeCategory !== "all" && cat !== this.activeCategory) return false;
+      if (this.viewMode === "INVENTORY") return ownedSet.has(it.id);
+      return true;
+    });
+    if (!list.length && this.viewMode === "INVENTORY") {
+      // Fallback to all items in category if player owns 0 rings yet
+      list = (this.state.catalog || []).filter((it) => {
+        const cat = it.category || it.type || it.slot;
+        return this.activeCategory === "all" || cat === this.activeCategory;
+      });
+    }
+    return list.slice().sort((a, b) => {
+      const ao = ownedSet.has(a.id) ? 0 : 1;
+      const bo = ownedSet.has(b.id) ? 0 : 1;
+      if (ao !== bo) return ao - bo;
+      return (a.price ?? 0) - (b.price ?? 0);
+    });
+  }
+
+  _ensureSelectedItem() {
+    const items = this._visibleItems();
+    if (!items.length) {
+      this.selectedItemId = null;
+      return;
+    }
+    if (!items.some((it) => it.id === this.selectedItemId)) {
+      const eqCat = this.activeCategory === "all" ? "helmet" : this.activeCategory;
+      const eqId = this.state.equipped?.[eqCat];
+      this.selectedItemId = items.find((it) => it.id === eqId)?.id || items[0].id;
+    }
+  }
+
+  _render() {
+    if (!this.el) return;
+    const doc = this.el.ownerDocument;
+    this.el.innerHTML = "";
+
+    const items = this._visibleItems();
+    const selectedItem = items.find((it) => it.id === this.selectedItemId) || items[0] || null;
+
+    this.el.append(
+      this._buildLeftScanlineRail(doc, items),
+      this._buildRightPortraitOverlay(doc, selectedItem)
+    );
+
+    if (this.optionsOpen) {
+      this.el.appendChild(this._buildOptionsModal(doc));
+    }
+  }
+
+  _buildLeftScanlineRail(doc, items) {
+    const s = this.state;
+    const rail = doc.createElement("div");
+    rail.className = "ib-inv-left-rail";
+
+    // 1. Header: Split $/✓ Medallion + INVENTORY / STORE / CHARACTER Title + Mode Pills
+    const headerWrap = doc.createElement("div");
+    headerWrap.style.cssText = "display:flex;flex-direction:column;gap:8px;";
+
+    const topRow = doc.createElement("div");
+    topRow.className = "ib-inv-header";
+
+    const modeOrb = doc.createElement("button");
+    modeOrb.className = "ib-inv-mode-orb";
+    modeOrb.title = "Switch Inventory / Store / Character Stats";
+    modeOrb.textContent = this.viewMode === "INVENTORY" ? "✓/$" : (this.viewMode === "STORE" ? "$/✓" : "⚔");
+    modeOrb.addEventListener("click", () => {
+      this.audio?.playSFX?.("ui_tap");
+      this.viewMode = this.viewMode === "STORE" ? "INVENTORY" : (this.viewMode === "INVENTORY" ? "STATS" : "STORE");
+      this._ensureSelectedItem();
+      this._render();
+    });
+
+    const titleEl = doc.createElement("div");
+    titleEl.className = "ib-inv-title";
+    titleEl.textContent = this.viewMode === "INVENTORY" ? "INVENTORY" : (this.viewMode === "STATS" ? "CHARACTER" : "STORE");
+
+    topRow.append(modeOrb, titleEl);
+
+    // Quick Mode Switcher Strip (INVENTORY | STORE | STATS + SP badge)
+    const modeStrip = doc.createElement("div");
+    modeStrip.style.cssText = "display:flex;gap:5px;flex-wrap:wrap;";
+    const modes = [
+      { id: "INVENTORY", label: "INVENTORY" },
+      { id: "STORE", label: "STORE" },
+      { id: "STATS", label: s.unspentStatPoints > 0 ? `STATS (+${s.unspentStatPoints})` : "CHARACTER" },
+    ];
+    for (const m of modes) {
+      const b = doc.createElement("button");
+      b.className = `ib-btn${this.viewMode === m.id ? " ib-btn-cyan" : ""}`;
+      b.style.cssText = "padding:4px 9px;font-size:0.68rem;";
+      b.textContent = m.label;
+      b.addEventListener("click", () => {
+        this.audio?.playSFX?.("ui_tap");
+        this.viewMode = m.id;
+        this._ensureSelectedItem();
+        this._render();
+      });
+      modeStrip.appendChild(b);
+    }
+
+    headerWrap.append(topRow, modeStrip);
+    rail.appendChild(headerWrap);
+
+    // 2. Center Body: Either Character Stats Panel OR Vertical 3D-Depth Floating Item Carousel
+    if (this.viewMode === "STATS") {
+      rail.appendChild(this._buildStatsBody(doc));
+    } else {
+      const carousel = doc.createElement("div");
+      carousel.className = "ib-inv-carousel";
+      const ownedSet = new Set(s.ownedIds || []);
+
+      for (const item of items) {
+        const cat = item.category || item.type || item.slot;
+        const owned = ownedSet.has(item.id);
+        const isEquipped = s.equipped?.[cat] === item.id;
+        const defaultTargetXp = item.baseMasteryXP ?? item.masteryXp ?? item.baseMasteryXp ?? 1000;
+        const mInfo = s.masteryById?.[item.id] || { xp: 0, targetXp: defaultTargetXp, masteredLevel: 0 };
+        const targetXp = mInfo.targetXp ?? defaultTargetXp;
+        const isMastered = (mInfo.masteredLevel || 0) >= (s.ngPlusCycle || 0) + 1 || mInfo.xp >= targetXp;
+
+        const card = doc.createElement("div");
+        card.className = `ib-carousel-card${item.id === this.selectedItemId ? " is-selected" : ""}`;
+
+        const thumb = doc.createElement("img");
+        thumb.className = "ib-carousel-thumb";
+        thumb.src = item.iconPath || `assets/ui/icons/${item.id}.webp`;
+        thumb.alt = item.name;
+        thumb.addEventListener("error", () => { thumb.style.visibility = "hidden"; });
+
+        const meta = doc.createElement("div");
+        meta.style.cssText = "flex:1;min-width:0;";
+        const subText = owned
+          ? (isMastered ? "MASTERED" : `${Math.round((mInfo.xp / Math.max(1, targetXp)) * 100)}% XP`)
+          : `$${Number(item.price || 0).toLocaleString()}`;
+        const subCol = isMastered ? "var(--ib-mastery-sky)" : (owned ? "var(--ib-text-silver)" : "var(--ib-gold-bright)");
+        meta.innerHTML = `
+          <div style="font-family:var(--ib-font-display);font-weight:800;font-size:0.88rem;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            ${escapeHtml(item.name)}
+          </div>
+          <div style="font-size:0.72rem;font-weight:800;color:${subCol};margin-top:2px;">
+            ${subText}
+          </div>
+        `;
+
+        card.append(thumb, meta);
+        if (isEquipped) {
+          const tick = doc.createElement("div");
+          tick.className = "ib-carousel-eq-tick";
+          tick.textContent = "✓";
+          card.appendChild(tick);
+        }
+
+        card.addEventListener("click", () => {
+          this.audio?.playSFX?.("ui_tap");
+          this.selectedItemId = item.id;
+          this.onAction("PREVIEW_STORE_ITEM", { itemId: item.id, category: cat });
+          this._render();
+        });
+        carousel.appendChild(card);
+      }
+      rail.appendChild(carousel);
+    }
+
+    // 3. Bottom-Left Infinity `∞` Category Filter Bar (`∞ All` in step_315_shot_2!)
+    const filterBar = doc.createElement("div");
+    filterBar.className = "ib-inv-filter-bar";
+
+    const infOrb = doc.createElement("button");
+    infOrb.className = "ib-infinity-orb";
+    infOrb.textContent = "∞";
+    infOrb.title = "Cycle Equipment Category";
+    infOrb.addEventListener("click", () => {
+      this.audio?.playSFX?.("ui_tap");
+      const idx = STORE_CATEGORIES.findIndex((c) => c.id === this.activeCategory);
+      this.activeCategory = STORE_CATEGORIES[(idx + 1) % STORE_CATEGORIES.length].id;
+      if (this.viewMode === "STATS") this.viewMode = "STORE";
+      this._ensureSelectedItem();
+      this._render();
+    });
+    filterBar.appendChild(infOrb);
+
+    for (const cat of STORE_CATEGORIES) {
+      const pill = doc.createElement("button");
+      const active = this.viewMode !== "STATS" && this.activeCategory === cat.id;
+      pill.className = `ib-btn${active ? " ib-btn-gold" : ""}`;
+      pill.style.cssText = "padding:4px 8px;font-size:0.66rem;";
+      pill.textContent = cat.label;
+      pill.addEventListener("click", () => {
+        this.audio?.playSFX?.("ui_tap");
+        this.activeCategory = cat.id;
+        if (this.viewMode === "STATS") this.viewMode = "STORE";
+        this._ensureSelectedItem();
+        this._render();
+      });
+      filterBar.appendChild(pill);
+    }
+
+    rail.appendChild(filterBar);
+    return rail;
+  }
+
+  _buildStatsBody(doc) {
+    const s = this.state;
+    const wrap = doc.createElement("div");
+    wrap.style.cssText = "flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:10px 2px;touch-action:pan-y;";
+
+    const ngStr = s.ngPlusCycle > 0 ? ` • NG+${s.ngPlusCycle}` : "";
+    const info = doc.createElement("div");
+    info.style.cssText = "padding:8px 10px;background:rgba(8,14,22,0.82);border:1px solid rgba(120,165,205,0.35);border-radius:6px;font-size:0.76rem;";
+    info.innerHTML = `
+      <div style="font-family:var(--ib-font-display);font-weight:800;color:var(--ib-gold-bright);">
+        BLOODLINE ${s.bloodline}${ngStr} • LEVEL ${s.level}
+      </div>
+      <div style="color:var(--ib-shield-soft);margin-top:3px;">
+        HP: ${Math.ceil(s.playerHP)} / ${Math.ceil(s.playerMaxHP)} • XP: ${Number(s.xpCurrent).toLocaleString()} / ${Number(s.xpNextLevel).toLocaleString()}
+      </div>
+      <div style="color:var(--ib-mastery-green);font-weight:800;margin-top:3px;">
+        UNSPENT SKILL POINTS: ${s.unspentStatPoints}
+      </div>
+    `;
+    wrap.appendChild(info);
+
+    const totalHP = (s.totalStats?.health ?? 10) * 60;
+    const magicMult = (1.0 + 0.01 * Math.max(0, (s.totalStats?.magic ?? 10) - 10)).toFixed(2);
+    const statDefs = [
+      { key: "health", label: "HEALTH", val: `${s.totalStats?.health ?? 10} (${totalHP} HP)`, sub: "+60 HP / pt", col: "#ff6e6e" },
+      { key: "attack", label: "ATTACK", val: `${s.totalStats?.attack ?? 14}`, sub: "+1 Phys DMG / pt", col: "#e4eef8" },
+      { key: "shield", label: "SHIELD", val: `${s.totalStats?.shield ?? 19}`, sub: "+1 Shield HP / pt", col: "#5fe1ff" },
+      { key: "magic", label: "MAGIC", val: `${s.totalStats?.magic ?? 10} (${magicMult}x)`, sub: "+1% >10 & CD", col: "#bce4ff" },
+    ];
+
+    for (const st of statDefs) {
+      const row = doc.createElement("div");
+      row.style.cssText = "display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:6px 10px;background:rgba(8,14,22,0.85);border:1px solid rgba(120,150,180,0.4);border-radius:6px;";
+      row.innerHTML = `
+        <div>
+          <div style="font-family:var(--ib-font-display);font-weight:800;font-size:0.8rem;color:${st.col};">${st.label}</div>
+          <div style="font-size:0.65rem;color:var(--ib-text-silver);">${st.sub}</div>
+        </div>
+        <div style="font-family:var(--ib-font-num);font-weight:800;font-size:0.84rem;">${st.val}</div>
+      `;
+      const addBtn = doc.createElement("button");
+      addBtn.className = "ib-btn";
+      addBtn.style.cssText = "padding:4px 10px;font-size:0.78rem;border-color:var(--ib-mastery-green);background:#1b5230;";
+      addBtn.disabled = s.unspentStatPoints <= 0;
+      addBtn.textContent = "+";
+      addBtn.addEventListener("click", () => {
+        this.audio?.playSFX?.("ui_equip");
+        this.onAction("ALLOCATE_STAT_POINT", { stat: st.key });
+      });
+      row.appendChild(addBtn);
+      wrap.appendChild(row);
+    }
+
+    const utilRow = doc.createElement("div");
+    utilRow.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;";
+
+    const potBtn = doc.createElement("button");
+    potBtn.className = "ib-btn ib-btn-crimson";
+    potBtn.style.cssText = "flex:1;padding:6px 8px;font-size:0.7rem;";
+    potBtn.disabled = !(s.potions > 0 && s.playerHP < s.playerMaxHP);
+    potBtn.textContent = `USE POTION (x${s.potions})`;
+    potBtn.addEventListener("click", () => {
+      this.audio?.playSFX?.("loot_potion");
+      this.onAction("USE_POTION_OUT_OF_COMBAT", {});
+    });
+
+    const restatCost = 100000 * Math.pow(2, s.restatCount || 0);
+    const respecBtn = doc.createElement("button");
+    respecBtn.className = "ib-btn";
+    respecBtn.style.cssText = "padding:6px 8px;font-size:0.7rem;";
+    respecBtn.disabled = s.gold < restatCost;
+    respecBtn.textContent = `RESET (${(restatCost / 1000).toFixed(0)}k)`;
+    respecBtn.addEventListener("click", () => {
+      this.audio?.playSFX?.("ui_equip");
+      this.onAction("RESPEC_STATS", { cost: restatCost });
+    });
+
+    utilRow.append(potBtn, respecBtn);
+    wrap.appendChild(utilRow);
+    return wrap;
+  }
+
+  _buildRightPortraitOverlay(doc, item) {
+    const s = this.state;
+    const stage = doc.createElement("div");
+    stage.className = "ib-inv-right-stage";
+
+    // Full-bleed 360° Knight Turntable Drag Rotation on right 58% stage!
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.target.closest?.("button")) return;
+      this._dragX = e.clientX;
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (this._dragX === null) return;
+      const dx = e.clientX - this._dragX;
+      this._dragX = e.clientX;
+      this.onAction("ROTATE_KNIGHT_TURNTABLE", { deltaRad: dx * 0.014 });
+    });
+    const endDrag = () => { this._dragX = null; };
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", endDrag);
+
+    // 1. Top Row: < Return to Citadel | Potion Quick Pill | Options | $Gold Readout
+    const topBar = doc.createElement("div");
+    topBar.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;";
+
+    const navBtns = doc.createElement("div");
+    navBtns.style.cssText = "display:flex;gap:6px;align-items:center;";
+
+    const resumeBtn = doc.createElement("button");
+    resumeBtn.className = "ib-btn";
+    resumeBtn.style.cssText = "padding:6px 12px;font-size:0.75rem;";
+    resumeBtn.textContent = "< RETURN";
+    resumeBtn.addEventListener("click", () => {
+      this.audio?.playSFX?.("ui_tap");
+      this.hide();
+      this.onAction("CLOSE_CHARACTER_HUB", {});
+    });
+    navBtns.appendChild(resumeBtn);
+
+    if (s.potions > 0 && s.playerHP < s.playerMaxHP) {
+      const quickPot = doc.createElement("button");
+      quickPot.className = "ib-btn ib-btn-crimson";
+      quickPot.style.cssText = "padding:6px 10px;font-size:0.72rem;";
+      quickPot.textContent = `POTION x${s.potions}`;
+      quickPot.addEventListener("click", () => {
+        this.audio?.playSFX?.("loot_potion");
+        this.onAction("USE_POTION_OUT_OF_COMBAT", {});
+      });
+      navBtns.appendChild(quickPot);
+    }
+
+    const optBtn = doc.createElement("button");
+    optBtn.className = "ib-btn";
+    optBtn.style.cssText = "padding:6px 10px;font-size:0.72rem;";
+    optBtn.textContent = "OPTIONS";
+    optBtn.addEventListener("click", () => {
+      this.audio?.playSFX?.("ui_tap");
+      this.optionsOpen = true;
+      this._render();
+    });
+    navBtns.appendChild(optBtn);
+
+    const goldReadout = doc.createElement("div");
+    goldReadout.className = "ib-gold-readout";
+    goldReadout.innerHTML = `<span class="ib-dollar">$</span>${Number(s.gold).toLocaleString()}`;
+
+    topBar.append(navBtns, goldReadout);
+    stage.appendChild(topBar);
+
+    if (!item) return stage;
+
+    const cat = item.category || item.type || item.slot || "weapon";
+    const ownedSet = new Set(s.ownedIds || []);
+    const owned = ownedSet.has(item.id);
+    const isEquipped = s.equipped?.[cat] === item.id;
+    const ownedInCatCount = (s.catalog || []).filter((it) => (it.category || it.type || it.slot) === cat && ownedSet.has(it.id)).length;
+
+    const defaultTargetXp = item.baseMasteryXP ?? item.masteryXp ?? item.baseMasteryXp ?? 1000;
+    const mInfo = s.masteryById?.[item.id] || { xp: 0, targetXp: defaultTargetXp, masteredLevel: 0 };
+    const targetXp = mInfo.targetXp ?? defaultTargetXp;
+    const isMastered = (mInfo.masteredLevel || 0) >= (s.ngPlusCycle || 0) + 1 || mInfo.xp >= targetXp;
+    const pct = isMastered ? 100 : Math.min(100, Math.round((mInfo.xp / Math.max(1, targetXp)) * 100));
+
+    const basePrice = item.price || 0;
+    const sellValue = isMastered
+      ? (item.sellPriceMastered ?? Math.floor(basePrice * 0.50))
+      : (item.sellPriceUnmastered ?? Math.floor(basePrice * 0.25));
+    const remainingRatio = Math.max(0, 1 - mInfo.xp / Math.max(1, targetXp));
+    const masterGoldCost = Math.max(100, Math.ceil(basePrice * 0.55 * remainingRatio));
+
+    // 2. Compact Bottom-Right Item Overlay (<=118px tall at 932x430 so 3D Siris is 100% unobstructed!)
+    const midWrap = doc.createElement("div");
+    midWrap.className = "ib-store-detail-card";
+    midWrap.style.cssText = "display:flex;flex-direction:column;gap:4px;max-width:min(390px,52vw);width:100%;margin-top:auto;margin-left:auto;margin-bottom:2px;pointer-events:none;";
+
+    // Upper-Right Compact Circular Sapphire `✓` / `BUY` Medallion + Item Title Row
+    const titleAndOrbRow = doc.createElement("div");
+    titleAndOrbRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;";
+
+    const itemTitleBlock = doc.createElement("div");
+    itemTitleBlock.style.cssText = "min-width:0;";
+    itemTitleBlock.innerHTML = `
+      <div style="font-family:var(--ib-font-display);font-weight:900;font-size:clamp(0.98rem,1.85vw,1.24rem);line-height:1.1;color:#fff;text-shadow:0 2px 8px #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+        ${escapeHtml(item.name)} <span style="font-size:0.76rem;color:var(--ib-text-silver);font-weight:700;">${owned ? "x1" : `$${basePrice.toLocaleString()}`}</span>
+      </div>
+      <div style="font-size:0.68rem;line-height:1.15;color:var(--ib-gold-bright);text-shadow:0 1px 4px #000;">
+        ${owned ? `Sell: $${sellValue.toLocaleString()} (${isMastered ? "50% Mastered" : "25% Base"})` : `Price: $${basePrice.toLocaleString()}`}
+      </div>
+    `;
+
+    const orbGroup = doc.createElement("div");
+    orbGroup.style.cssText = "display:flex;align-items:center;gap:6px;pointer-events:auto;flex-shrink:0;";
+
+    if (owned && ownedInCatCount >= 2 && !isEquipped && basePrice > 0) {
+      const sellBtn = doc.createElement("button");
+      sellBtn.className = "ib-btn ib-btn-crimson";
+      sellBtn.style.cssText = "height:28px;border-radius:999px;padding:0 10px;font-size:0.68rem;display:inline-flex;align-items:center;";
+      sellBtn.textContent = `SELL $${sellValue.toLocaleString()}`;
+      sellBtn.addEventListener("click", () => {
+        this.audio?.playSFX?.("loot_gold");
+        this.onAction("SELL_ITEM", { itemId: item.id, sellValue });
+      });
+      orbGroup.appendChild(sellBtn);
+    }
+
+    const mainOrb = doc.createElement("button");
+    if (!owned) {
+      mainOrb.className = "ib-action-orb-lg is-buy";
+      mainOrb.disabled = s.gold < basePrice || Boolean(item.locked);
+      mainOrb.textContent = item.locked ? "LOCK" : "BUY";
+      mainOrb.addEventListener("click", () => {
+        this.audio?.playSFX?.("loot_gold");
+        this.onAction("BUY_ITEM", { itemId: item.id, price: basePrice });
+      });
+    } else {
+      mainOrb.className = "ib-action-orb-lg";
+      mainOrb.title = isEquipped ? "Equipped" : "Tap to Equip";
+      mainOrb.style.opacity = isEquipped ? "1.0" : "0.88";
+      mainOrb.textContent = isEquipped ? "✓" : "EQUIP";
+      if (!isEquipped) mainOrb.style.fontSize = "0.74rem";
+      mainOrb.addEventListener("click", () => {
+        if (isEquipped) return;
+        this.audio?.playSFX?.("ui_equip");
+        this.onAction("EQUIP_ITEM", { itemId: item.id, category: cat });
+      });
+    }
+    orbGroup.appendChild(mainOrb);
+    titleAndOrbRow.append(itemTitleBlock, orbGroup);
+
+    // Sleek 24px-high Single-Row Glowing Ice-Blue MASTERED / XP Progress Bar!
+    const mastBanner = doc.createElement("div");
+    mastBanner.className = `ib-ice-mastery-banner${isMastered ? " is-mastered" : ""}`;
+    mastBanner.innerHTML = `
+      <div class="ib-ice-mastery-fill" style="width:${pct}%;"></div>
+      <div class="ib-ice-mastery-title">${isMastered ? "MASTERED" : "MASTERY"}</div>
+      <div class="ib-ice-mastery-sub">
+        ${isMastered ? `XP ${Number(targetXp).toLocaleString()} (+1 SP)` : `XP ${Number(mInfo.xp).toLocaleString()} / ${Number(targetXp).toLocaleString()}`}
+      </div>
+    `;
+
+    // Bottom Row: Inline Compact Stat Pills (`+12 ATK`, `+19 SHD`, `FIRE 1`) + 30px-tall `MASTER NOW` & `CHARACTER`
+    const bottomSplit = doc.createElement("div");
+    bottomSplit.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;";
+
+    const statStack = doc.createElement("div");
+    statStack.className = "ib-dark-stat-stack";
+    const pills = [];
+    const st = item.stats || item;
+    if (st.health) pills.push(`+${st.health} HP (+${st.health * 60})`);
+    if (st.attack) pills.push(`+${st.attack} ATK`);
+    if (st.shield) pills.push(`+${st.shield} SHD`);
+    if (st.magic) pills.push(`+${st.magic} MAG`);
+    if (item.element && typeof item.element === "object" && item.element.type) {
+      pills.push(`+${item.element.amount} ${String(item.element.type).toUpperCase()}`);
+    } else if (item.element && item.elementAmount) {
+      pills.push(`+${item.elementAmount} ${String(item.element).toUpperCase()}`);
+    }
+    if (item.resistances?.length) {
+      pills.push(`RES: ${item.resistances.join("/").toUpperCase()}`);
+    }
+    // Fix V1 bug: items_db.js uses `{ spellId, tier }` on Rings!
+    if (item.spells?.length) {
+      for (const sp of item.spells) {
+        if (typeof sp === "string") {
+          pills.push(sp.toUpperCase());
+        } else {
+          const sName = String(sp.spellId || sp.spell || sp.id || "SPELL").toUpperCase();
+          const sTier = sp.tier ?? sp.level ?? "";
+          pills.push(`${sName} ${sTier}`.trim());
+        }
+      }
+    }
+    const enchLabel = item.enchantment?.label || item.enchantment || item.perk;
+    if (enchLabel && typeof enchLabel === "string") pills.push(enchLabel);
+
+    statStack.innerHTML = pills
+      .map((p) => `<div class="ib-dark-stat-pill">${escapeHtml(p)}</div>`)
+      .join("");
+
+    const rightBtns = doc.createElement("div");
+    rightBtns.style.cssText = "display:flex;gap:6px;align-items:center;margin-left:auto;pointer-events:auto;";
+
+    if (owned && !isMastered) {
+      const mstNow = doc.createElement("button");
+      mstNow.className = "ib-btn ib-btn-gold";
+      mstNow.style.cssText = "height:30px;padding:0 10px;font-size:0.7rem;display:inline-flex;align-items:center;";
+      mstNow.disabled = s.gold < masterGoldCost;
+      mstNow.textContent = `MASTER NOW ($${masterGoldCost.toLocaleString()})`;
+      mstNow.addEventListener("click", () => {
+        this.audio?.playSFX?.("ui_mastered");
+        this.onAction("INSTANT_MASTER_ITEM", { itemId: item.id, goldCost: masterGoldCost });
+      });
+      rightBtns.appendChild(mstNow);
+    }
+
+    const compareBtn = doc.createElement("button");
+    compareBtn.className = "ib-btn ib-compare-btn";
+    compareBtn.style.cssText = "height:30px;padding:0 10px;font-size:0.7rem;display:inline-flex;align-items:center;";
+    compareBtn.textContent = this.viewMode === "STATS" ? "ITEMS" : "CHARACTER";
+    compareBtn.addEventListener("click", () => {
+      this.audio?.playSFX?.("ui_tap");
+      this.viewMode = this.viewMode === "STATS" ? "INVENTORY" : "STATS";
+      this._render();
+    });
+    rightBtns.appendChild(compareBtn);
+
+    bottomSplit.append(statStack, rightBtns);
+    midWrap.append(titleAndOrbRow, mastBanner, bottomSplit);
+    stage.appendChild(midWrap);
+
+    return stage;
+  }
+
+  _buildOptionsModal(doc) {
+    const s = this.state;
+    const backdrop = doc.createElement("div");
+    backdrop.className = "ib-modal-backdrop";
+    backdrop.style.zIndex = "50";
+
+    const slotOptions = (s.saveSlotsSummary || [])
+      .map((sl) => `<option value="${sl.slot}" ${sl.slot === s.activeSlot ? "selected" : ""}>${escapeHtml(sl.label)}</option>`)
+      .join("");
+
+    backdrop.innerHTML = `
+      <div class="ib-panel ib-panel-gold ib-modal-card" style="max-width:520px;">
+        <div style="font-family:var(--ib-font-display);font-weight:900;font-size:1.25rem;color:var(--ib-gold-bright);text-align:center;margin-bottom:12px;">
+          OPTIONS &amp; LINEAGE SETTINGS
+        </div>
+        <div style="display:grid;gap:10px;font-size:0.84rem;margin-bottom:14px;">
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>MUSIC VOLUME</span>
+            <input type="range" min="0" max="1" step="0.05" value="${s.musicVolume}" data-opt-music />
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>SOUND FX VOLUME</span>
+            <input type="range" min="0" max="1" step="0.05" value="${s.sfxVolume}" data-opt-sfx />
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>DODGE BUTTON SIZE (${s.dodgeScale.toFixed(2)}x)</span>
+            <input type="range" min="0.75" max="1.50" step="0.05" value="${s.dodgeScale}" data-opt-dodge />
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>CHARACTER SAVE SLOT (v1.2)</span>
+            <select data-opt-slot style="background:#101824;color:#fff;border:1px solid var(--ib-bevel-gold);padding:4px 8px;border-radius:6px;">
+              ${slotOptions}
+            </select>
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <button class="ib-btn ib-btn-gold" data-restart-bl1>RESTART BLOODLINE 1</button>
+          <button class="ib-btn" data-tutorial>REPLAY TUTORIAL</button>
+          <button class="ib-btn" data-credits>CREDITS</button>
+          <button class="ib-btn ib-btn-cyan" data-close-opt>DONE</button>
+        </div>
+      </div>
+    `;
+
+    backdrop.querySelector("[data-opt-music]")?.addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      s.musicVolume = v;
+      this.audio?.setMusicVolume?.(v);
+      this.onAction("SET_MUSIC_VOLUME", { value: v });
+    });
+    backdrop.querySelector("[data-opt-sfx]")?.addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      s.sfxVolume = v;
+      this.audio?.setSFXVolume?.(v);
+      this.onAction("SET_SFX_VOLUME", { value: v });
+    });
+    backdrop.querySelector("[data-opt-dodge]")?.addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      s.dodgeScale = v;
+      doc.documentElement.style?.setProperty?.("--dodge-scale", String(v));
+      this.onAction("SET_DODGE_BUTTON_SCALE", { value: v });
+    });
+    backdrop.querySelector("[data-opt-slot]")?.addEventListener("change", (e) => {
+      const slot = Number(e.target.value);
+      this.audio?.playSFX?.("ui_tap");
+      this.onAction("SWITCH_SAVE_SLOT", { slot });
+    });
+    backdrop.querySelector("[data-restart-bl1]")?.addEventListener("click", () => {
+      this.audio?.playSFX?.("ui_equip");
+      this.optionsOpen = false;
+      this.onAction("RESTART_BLOODLINE_ONE", {});
+    });
+    backdrop.querySelector("[data-tutorial]")?.addEventListener("click", () => {
+      this.audio?.playSFX?.("ui_tap");
+      this.optionsOpen = false;
+      this.onAction("REPLAY_TUTORIAL", {});
+    });
+    backdrop.querySelector("[data-credits]")?.addEventListener("click", () => {
+      this.audio?.playSFX?.("ui_tap");
+      this.optionsOpen = false;
+      this.onAction("OPEN_CREDITS", {});
+    });
+    backdrop.querySelector("[data-close-opt]")?.addEventListener("click", () => {
+      this.audio?.playSFX?.("ui_tap");
+      this.optionsOpen = false;
+      this._render();
+    });
+
+    return backdrop;
+  }
+
+  destroy() {
+    this.el?.remove();
+    this.el = null;
+  }
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}

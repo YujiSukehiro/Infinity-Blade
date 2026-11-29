@@ -1,0 +1,652 @@
+/**
+ * V2 120 Hz White-Hot Core Weapon Slash Ribbons, Long Radial Parry Streaks &
+ * 3D Orbiting Golden Dizzy Stars (`vfx_trails.js`)
+ * Matched 1:1 to live 2010 UE3 gameplay captures:
+ *  - `step_361_shot_4`: Wide white-hot core slash streaks + 3D golden orbiting dizzy stars & halo
+ *  - `step_201_shot_4`: Long white radial Parry lance streaks + hot steel sparks
+ *  - `#FF5A1F` physical outer glow, `#00D8FF` Infinity Blade cyan, elemental & rainbow overrides
+ */
+
+import { Vec3 } from "./math.js";
+
+export function resolveTrailPaletteKey(rawKey) {
+  if (!rawKey) return "physical";
+  const k = String(rawKey).trim().toLowerCase();
+  if (TRAIL_PALETTES[k]) return k;
+  if (k.includes("infinity") || k === "cyan" || k === "blue_arc") return "infinity";
+  if (k.includes("rainbow") || k.includes("heart")) return "rainbow";
+  if (k === "lightning" || k === "electric") return "shock";
+  if (k === "lifedrain" || k === "bleed") return "drain";
+  return "physical";
+}
+
+export const TRAIL_PALETTES = {
+  physical: { core: [1.0, 0.96, 0.90], edge: [1.0, 0.42, 0.14], hdrBoost: 2.6 },     // White-hot core -> #FF5A1F edge
+  infinity: { core: [0.88, 0.99, 1.0], edge: [0.0, 0.847, 1.0], hdrBoost: 3.1 },     // White-cyan core -> #00D8FF
+  fire: { core: [1.0, 0.95, 0.78], edge: [1.0, 0.42, 0.10], hdrBoost: 2.8 },
+  ice: { core: [0.95, 0.99, 1.0], edge: [0.48, 0.91, 1.0], hdrBoost: 2.6 },
+  shock: { core: [0.92, 0.96, 1.0], edge: [0.43, 0.66, 1.0], hdrBoost: 2.9 },
+  poison: { core: [0.90, 1.0, 0.80], edge: [0.43, 0.92, 0.22], hdrBoost: 2.4 },
+  light: { core: [1.0, 1.0, 0.96], edge: [1.0, 0.92, 0.58], hdrBoost: 3.1 },
+  dark: { core: [0.92, 0.45, 0.82], edge: [0.24, 0.05, 0.34], hdrBoost: 2.4 },
+  drain: { core: [1.0, 0.55, 0.65], edge: [0.85, 0.08, 0.22], hdrBoost: 2.5 },
+  rainbow: { core: [1.0, 0.95, 1.0], edge: [0.35, 0.95, 1.0], hdrBoost: 2.7, rainbow: true },
+};
+
+export const RIBBON_VS = `#version 300 es
+precision highp float;
+layout(location = 0) in vec3 a_position;
+layout(location = 1) in vec2 a_uv;        // x = across blade [0..1], y = age [0=newest..1=oldest]
+layout(location = 2) in vec4 a_color;
+
+uniform mat4 u_viewProj;
+out vec2 v_uv;
+out vec4 v_color;
+void main() {
+  v_uv = a_uv;
+  v_color = a_color;
+  gl_Position = u_viewProj * vec4(a_position, 1.0);
+}
+`;
+
+export const RIBBON_FS = `#version 300 es
+precision highp float;
+in vec2 v_uv;
+in vec4 v_color;
+uniform vec3 u_edgeColor;
+out vec4 fragColor;
+void main() {
+  float ageFade = pow(clamp(1.0 - v_uv.y, 0.0, 1.0), 1.25);
+  // Wide white-hot central streak (step_361_shot_4) feathering into glowing elemental edge
+  float centerBand = exp(-pow((v_uv.x - 0.68) * 3.4, 2.0));
+  float outerGlow = smoothstep(0.0, 0.30, v_uv.x) * (1.0 - smoothstep(0.92, 1.0, v_uv.x) * 0.25);
+  vec3 col = mix(u_edgeColor, v_color.rgb, clamp(centerBand * 1.15, 0.0, 1.0));
+  col += vec3(1.6, 1.55, 1.45) * centerBand * (1.0 - v_uv.y * 0.55);
+  float alpha = v_color.a * ageFade * outerGlow;
+  fragColor = vec4(col * alpha, alpha);
+}
+`;
+
+export const PARTICLE_VS = `#version 300 es
+precision highp float;
+layout(location = 0) in vec3 a_pos;
+layout(location = 1) in vec3 a_prevPos;
+layout(location = 2) in vec4 a_color;
+layout(location = 3) in vec2 a_sizeMode; // x = width/size, y = 0 spark | 1 blood | 2 long radial lance | 3 dizzy star
+layout(location = 4) in float a_corner;  // 0..3 quad vertex
+
+uniform mat4 u_viewProj;
+uniform vec3 u_camRight;
+uniform vec3 u_camUp;
+
+out vec2 v_quadUV;
+out vec4 v_color;
+out float v_mode;
+
+void main() {
+  int c = int(a_corner + 0.5);
+  vec2 corner = vec2((c == 1 || c == 2) ? 1.0 : -1.0, (c >= 2) ? 1.0 : -1.0);
+  v_quadUV = corner;
+  v_color = a_color;
+  v_mode = a_sizeMode.y;
+
+  vec3 worldPos;
+  if (a_sizeMode.y < 0.5 || (a_sizeMode.y > 1.5 && a_sizeMode.y < 2.5)) {
+    // Velocity-stretched spark or ultra-long radial Parry lance (step_201_shot_4)
+    vec3 streak = a_pos - a_prevPos;
+    float slen = length(streak);
+    vec3 dir = slen > 0.001 ? (streak / slen) : u_camUp;
+    vec3 side = normalize(cross(dir, u_camRight + vec3(0.001, 0.002, 0.0)));
+    float widthScale = (a_sizeMode.y > 1.5) ? 0.22 : 0.35;
+    worldPos = mix(a_prevPos, a_pos, corner.y * 0.5 + 0.5) + side * (corner.x * a_sizeMode.x * widthScale);
+  } else {
+    worldPos = a_pos + (u_camRight * corner.x + u_camUp * corner.y) * a_sizeMode.x;
+  }
+  gl_Position = u_viewProj * vec4(worldPos, 1.0);
+}
+`;
+
+export const PARTICLE_FS = `#version 300 es
+precision highp float;
+in vec2 v_quadUV;
+in vec4 v_color;
+in float v_mode;
+out vec4 fragColor;
+void main() {
+  if (v_mode > 2.5) {
+    // 5-pointed / 4-pointed radiant golden Dizzy Star glyph (step_361_shot_4)
+    float r = length(v_quadUV);
+    if (r > 1.0) discard;
+    float ang = atan(v_quadUV.y, v_quadUV.x);
+    float star5 = 0.48 + 0.42 * cos(ang * 5.0);
+    float core = exp(-r * 5.2);
+    float shape = smoothstep(star5, star5 - 0.22, r) + core * 0.9;
+    float a = clamp(shape * v_color.a, 0.0, 1.0);
+    fragColor = vec4(v_color.rgb * (0.85 + core * 1.4) * a, a);
+    return;
+  }
+  if (v_mode > 1.5) {
+    // Tapered razor-sharp white-blue radial Parry streak (step_201_shot_4)
+    float across = abs(v_quadUV.x);
+    float along = 1.0 - abs(v_quadUV.y);
+    float beam = exp(-across * 4.5) * pow(clamp(along, 0.0, 1.0), 0.65);
+    fragColor = vec4(v_color.rgb * beam, v_color.a * beam);
+    return;
+  }
+  float r2 = dot(v_quadUV, v_quadUV);
+  if (r2 > 1.0) discard;
+  float falloff = pow(1.0 - r2, v_mode < 0.5 ? 2.2 : 1.3);
+  fragColor = vec4(v_color.rgb * falloff, v_color.a * falloff);
+}
+`;
+
+function buildShader(gl, vsSrc, fsSrc) {
+  const vs = gl.createShader(gl.VERTEX_SHADER);
+  gl.shaderSource(vs, vsSrc);
+  gl.compileShader(vs);
+  const fs = gl.createShader(gl.FRAGMENT_SHADER);
+  gl.shaderSource(fs, fsSrc);
+  gl.compileShader(fs);
+  const p = gl.createProgram();
+  gl.attachShader(p, vs);
+  gl.attachShader(p, fs);
+  gl.linkProgram(p);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  return p;
+}
+
+function hsvToRgb(h, s, v) {
+  const i = Math.floor(h * 6);
+  const f = h * 6 - i;
+  const p = v * (1 - s);
+  const q = v * (1 - f * s);
+  const t = v * (1 - (1 - f) * s);
+  switch (i % 6) {
+    case 0: return [v, t, p];
+    case 1: return [q, v, p];
+    case 2: return [p, v, t];
+    case 3: return [p, q, v];
+    case 4: return [t, p, v];
+    default: return [v, p, q];
+  }
+}
+
+export class SlashTrailAndParticleSystem {
+  constructor(gl = null) {
+    this.gl = gl;
+    this.trails = new Map();
+    this.particles = [];
+    this.maxParticles = 640;
+    this.maxRibbonSegments = 36;
+
+    // 3D Orbiting Golden Dizzy Stars state (step_361_shot_4)
+    this.dizzyStars = {
+      active: false,
+      center: Vec3.create(0, 2.05, -2.2),
+      radius: 0.34,
+      phase: 0,
+    };
+
+    if (gl) {
+      this._initGL(gl);
+    }
+  }
+
+  _initGL(gl) {
+    this.progRibbon = buildShader(gl, RIBBON_VS, RIBBON_FS);
+    this.ribbonVao = gl.createVertexArray();
+    this.ribbonVbo = gl.createBuffer();
+    this.ribbonData = new Float32Array((this.maxRibbonSegments + 1) * 2 * 9);
+
+    gl.bindVertexArray(this.ribbonVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.ribbonVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, this.ribbonData.byteLength, gl.DYNAMIC_DRAW);
+    const rStride = 9 * 4;
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, rStride, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, rStride, 12);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 4, gl.FLOAT, false, rStride, 20);
+
+    this.progParticle = buildShader(gl, PARTICLE_VS, PARTICLE_FS);
+    this.particleVao = gl.createVertexArray();
+    this.particleVbo = gl.createBuffer();
+    this.particleIbo = gl.createBuffer();
+    this.particleVertData = new Float32Array((this.maxParticles + 24) * 4 * 13);
+    const idx = new Uint16Array((this.maxParticles + 24) * 6);
+    for (let i = 0; i < this.maxParticles + 24; i++) {
+      const v = i * 4;
+      const o = i * 6;
+      idx[o] = v; idx[o + 1] = v + 1; idx[o + 2] = v + 2;
+      idx[o + 3] = v; idx[o + 4] = v + 2; idx[o + 5] = v + 3;
+    }
+
+    gl.bindVertexArray(this.particleVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.particleVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, this.particleVertData.byteLength, gl.DYNAMIC_DRAW);
+    const pStride = 13 * 4;
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, pStride, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, pStride, 12);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 4, gl.FLOAT, false, pStride, 24);
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(3, 2, gl.FLOAT, false, pStride, 40);
+    gl.enableVertexAttribArray(4);
+    gl.vertexAttribPointer(4, 1, gl.FLOAT, false, pStride, 48);
+
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.particleIbo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+  }
+
+  setDizzyStars(headWorldPos, active = true, radius = 0.34) {
+    this.dizzyStars.active = Boolean(active);
+    if (headWorldPos) {
+      Vec3.copy(this.dizzyStars.center, headWorldPos);
+    }
+    this.dizzyStars.radius = radius;
+  }
+
+  pushBladeSample(trailId, basePos, tipPos, timeSec, paletteKey = "physical") {
+    let trail = this.trails.get(trailId);
+    if (!trail) {
+      trail = { samples: [], paletteKey };
+      this.trails.set(trailId, trail);
+    }
+    trail.paletteKey = resolveTrailPaletteKey(paletteKey);
+    if (Vec3.distance(basePos, tipPos) > 3.0) {
+      trail.samples.length = 0;
+      return;
+    }
+    if (trail.samples.length > 0) {
+      const prev = trail.samples[trail.samples.length - 1];
+      if (
+        timeSec - prev.time > 0.12 ||
+        timeSec < prev.time ||
+        Vec3.distance(prev.tip, tipPos) > 1.05
+      ) {
+        trail.samples.length = 0;
+      }
+    }
+    trail.samples.push({
+      base: Vec3.copy(Vec3.create(), basePos),
+      tip: Vec3.copy(Vec3.create(), tipPos),
+      time: timeSec,
+    });
+    if (trail.samples.length > 24) {
+      trail.samples.shift();
+    }
+  }
+
+  clearTrail(trailId) {
+    this.trails.delete(trailId);
+  }
+
+  _emitParticle(p) {
+    if (this.particles.length >= this.maxParticles) {
+      this.particles.shift();
+    }
+    this.particles.push(p);
+  }
+
+  /**
+   * Spawns 14 long white-blue radial Parry lance streaks (`step_201_shot_4`) + hot steel sparks.
+   */
+  spawnParrySparks(pos, normal = [0, 0.5, 1], count = 36) {
+    // 1. Long radial white-hot Parry lance streaks (step_201_shot_4)
+    const lanceCount = Math.max(10, Math.round(count * 0.38));
+    for (let i = 0; i < lanceCount; i++) {
+      const ang = (i / lanceCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+      const len = 0.24 + Math.random() * 0.22;
+      const dx = Math.cos(ang) * len;
+      const dy = Math.sin(ang) * len * 0.88;
+      const dz = (Math.random() - 0.5) * 0.22;
+      this._emitParticle({
+        x: pos[0] + dx,
+        y: pos[1] + dy,
+        z: pos[2] + dz,
+        px: pos[0] + dx * 0.06,
+        py: pos[1] + dy * 0.06,
+        pz: pos[2] + dz * 0.06,
+        vx: dx * 3.5,
+        vy: dy * 3.5,
+        vz: dz * 2.0,
+        gravity: 0.0,
+        drag: 8.5,
+        keepAnchorOrigin: true,
+        ox: pos[0], oy: pos[1], oz: pos[2],
+        r: 2.6, g: 2.85, b: 3.2,
+        alpha: 0.98,
+        size: 0.085 + Math.random() * 0.055,
+        mode: 2, // radial lance streak
+        age: 0,
+        maxLife: 0.16 + Math.random() * 0.09,
+      });
+    }
+
+    // 2. High-velocity tangent sparks
+    for (let i = 0; i < count; i++) {
+      const speed = 3.6 + Math.random() * 7.2;
+      const vx = normal[0] * speed * 0.5 + (Math.random() - 0.5) * speed * 1.5;
+      const vy = Math.abs(normal[1]) * speed * 0.4 + Math.random() * speed * 0.95;
+      const vz = normal[2] * speed * 0.5 + (Math.random() - 0.5) * speed * 1.5;
+      this._emitParticle({
+        x: pos[0], y: pos[1], z: pos[2],
+        px: pos[0], py: pos[1], pz: pos[2],
+        vx, vy, vz,
+        gravity: -9.8,
+        drag: 1.8,
+        r: 2.8, g: 2.05 + Math.random() * 0.55, b: 0.75 + Math.random() * 0.65,
+        alpha: 0.96,
+        size: 0.036 + Math.random() * 0.028,
+        mode: 0,
+        age: 0,
+        maxLife: 0.18 + Math.random() * 0.18,
+      });
+    }
+  }
+
+  spawnBloodAndArmorHit(pos, slashDir = [1, 0, 0], multiplierTier = 1.0) {
+    const sparkCount = Math.round(14 * Math.min(2.0, multiplierTier));
+    this.spawnParrySparks(pos, slashDir, sparkCount);
+    const bloodCount = Math.round(22 * Math.min(2.2, multiplierTier));
+    for (let i = 0; i < bloodCount; i++) {
+      const spd = 1.4 + Math.random() * 3.8;
+      const isCore = i < 6;
+      this._emitParticle({
+        x: pos[0] + (Math.random() - 0.5) * 0.12,
+        y: pos[1] + (Math.random() - 0.5) * 0.12,
+        z: pos[2] + (Math.random() - 0.5) * 0.12,
+        px: pos[0], py: pos[1], pz: pos[2],
+        vx: slashDir[0] * spd * 0.75 + (Math.random() - 0.5) * 2.2,
+        vy: slashDir[1] * spd * 0.55 + Math.random() * 1.6,
+        vz: (Math.random() - 0.5) * 2.0,
+        gravity: -7.5,
+        drag: 3.2,
+        r: isCore ? 0.431 : 0.659,
+        g: isCore ? 0.031 : 0.078,
+        b: isCore ? 0.055 : 0.110,
+        alpha: isCore ? 0.88 : 0.92,
+        size: isCore ? 0.14 + Math.random() * 0.08 : 0.045 + Math.random() * 0.04,
+        mode: 1,
+        age: 0,
+        maxLife: 0.34 + Math.random() * 0.14,
+      });
+    }
+  }
+
+  spawnShieldShatter(pos) {
+    this.spawnParrySparks(pos, [0, 0.3, 1], 42);
+    for (let i = 0; i < 26; i++) {
+      this._emitParticle({
+        x: pos[0], y: pos[1], z: pos[2],
+        px: pos[0], py: pos[1], pz: pos[2],
+        vx: (Math.random() - 0.5) * 6.5,
+        vy: 1.5 + Math.random() * 4.5,
+        vz: 1.0 + Math.random() * 4.0,
+        gravity: -11.5,
+        drag: 0.8,
+        r: 0.52, g: 0.44, b: 0.34,
+        alpha: 0.95,
+        size: 0.07 + Math.random() * 0.05,
+        mode: 1,
+        age: 0,
+        maxLife: 0.55 + Math.random() * 0.3,
+      });
+    }
+  }
+
+  spawnElementalBurst(pos, element = "fire") {
+    const pal = TRAIL_PALETTES[resolveTrailPaletteKey(element)] || TRAIL_PALETTES.infinity;
+    for (let i = 0; i < 38; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const el = (Math.random() - 0.3) * Math.PI;
+      const spd = 2.0 + Math.random() * 5.2;
+      this._emitParticle({
+        x: pos[0], y: pos[1], z: pos[2],
+        px: pos[0], py: pos[1], pz: pos[2],
+        vx: Math.cos(a) * Math.cos(el) * spd,
+        vy: Math.sin(el) * spd + 1.2,
+        vz: Math.sin(a) * Math.cos(el) * spd,
+        gravity: element === "fire" || element === "light" ? 2.2 : -4.5,
+        drag: 2.2,
+        r: pal.edge[0] * pal.hdrBoost,
+        g: pal.edge[1] * pal.hdrBoost,
+        b: pal.edge[2] * pal.hdrBoost,
+        alpha: 0.92,
+        size: 0.055 + Math.random() * 0.045,
+        mode: 0,
+        age: 0,
+        maxLife: 0.28 + Math.random() * 0.26,
+      });
+    }
+  }
+
+  update(dt, nowSec) {
+    this.dizzyStars.phase += dt * 4.2;
+
+    // 0.19s slash trail persistence (expires cleanly < 0.25s while keeping wide combo streaks visible)
+    const maxHistory = 0.19;
+    for (const [id, trail] of this.trails.entries()) {
+      while (trail.samples.length > 0 && nowSec - trail.samples[0].time > maxHistory) {
+        trail.samples.shift();
+      }
+      if (trail.samples.length === 0) {
+        this.trails.delete(id);
+      }
+    }
+
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.age += dt;
+      if (p.age >= p.maxLife) {
+        this.particles.splice(i, 1);
+        continue;
+      }
+      if (p.keepAnchorOrigin) {
+        p.px = p.ox; p.py = p.oy; p.pz = p.oz;
+      } else {
+        p.px = p.x; p.py = p.y; p.pz = p.z;
+      }
+      const damp = Math.max(0.0, 1.0 - p.drag * dt);
+      p.vx *= damp;
+      p.vy = p.vy * damp + p.gravity * dt;
+      p.vz *= damp;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.z += p.vz * dt;
+    }
+  }
+
+  buildSubdividedRibbonPoints(samples, targetSegments = 18) {
+    if (samples.length < 2) return [];
+    const out = [];
+    const n = samples.length;
+    const bOut = Vec3.create();
+    const tOut = Vec3.create();
+
+    for (let s = 0; s <= targetSegments; s++) {
+      const u = (s / targetSegments) * (n - 1);
+      const i1 = Math.min(n - 2, Math.floor(u));
+      const frac = u - i1;
+      const i0 = Math.max(0, i1 - 1);
+      const i2 = Math.min(n - 1, i1 + 1);
+      const i3 = Math.min(n - 1, i1 + 2);
+
+      Vec3.catmullRom(bOut, samples[i0].base, samples[i1].base, samples[i2].base, samples[i3].base, frac);
+      Vec3.catmullRom(tOut, samples[i0].tip, samples[i1].tip, samples[i2].tip, samples[i3].tip, frac);
+      const age = 1.0 - s / targetSegments;
+      out.push({
+        base: [bOut[0], bOut[1], bOut[2]],
+        tip: [tOut[0], tOut[1], tOut[2]],
+        age,
+      });
+    }
+    return out;
+  }
+
+  render(viewProjMat, camRight, camUp, nowSec = 0) {
+    const gl = this.gl;
+    if (!gl) return;
+
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+
+    // 1. Additive Wide White-Core Sword Trail Ribbons
+    if (this.trails.size > 0) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      gl.useProgram(this.progRibbon);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.progRibbon, "u_viewProj"), false, viewProjMat);
+      const uEdge = gl.getUniformLocation(this.progRibbon, "u_edgeColor");
+      gl.bindVertexArray(this.ribbonVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.ribbonVbo);
+
+      for (const trail of this.trails.values()) {
+        if (trail.samples.length < 2) continue;
+        const pts = this.buildSubdividedRibbonPoints(trail.samples, 18);
+        const pal = TRAIL_PALETTES[trail.paletteKey] || TRAIL_PALETTES.physical;
+        gl.uniform3f(uEdge, pal.edge[0] * pal.hdrBoost, pal.edge[1] * pal.hdrBoost, pal.edge[2] * pal.hdrBoost);
+
+        let ptr = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          let cr = pal.core[0] * pal.hdrBoost;
+          let cg = pal.core[1] * pal.hdrBoost;
+          let cb = pal.core[2] * pal.hdrBoost;
+          if (pal.rainbow) {
+            const rgb = hsvToRgb((p.age * 1.2 + nowSec * 1.5) % 1.0, 0.72, pal.hdrBoost);
+            cr = rgb[0]; cg = rgb[1]; cb = rgb[2];
+          }
+
+          this.ribbonData[ptr++] = p.base[0];
+          this.ribbonData[ptr++] = p.base[1];
+          this.ribbonData[ptr++] = p.base[2];
+          this.ribbonData[ptr++] = 0.0;
+          this.ribbonData[ptr++] = p.age;
+          this.ribbonData[ptr++] = cr;
+          this.ribbonData[ptr++] = cg;
+          this.ribbonData[ptr++] = cb;
+          this.ribbonData[ptr++] = 0.92;
+
+          this.ribbonData[ptr++] = p.tip[0];
+          this.ribbonData[ptr++] = p.tip[1];
+          this.ribbonData[ptr++] = p.tip[2];
+          this.ribbonData[ptr++] = 1.0;
+          this.ribbonData[ptr++] = p.age;
+          this.ribbonData[ptr++] = cr;
+          this.ribbonData[ptr++] = cg;
+          this.ribbonData[ptr++] = cb;
+          this.ribbonData[ptr++] = 0.96;
+        }
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.ribbonData.subarray(0, ptr));
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, pts.length * 2);
+      }
+    }
+
+    // 2. Build ephemeral 3D Orbiting Golden Dizzy Stars + Halo segments when active (step_361_shot_4)
+    const dizzyItems = [];
+    if (this.dizzyStars.active) {
+      const cx = this.dizzyStars.center[0];
+      const cy = this.dizzyStars.center[1];
+      const cz = this.dizzyStars.center[2];
+      const rad = this.dizzyStars.radius;
+      const tilt = 0.24;
+
+      // Tilted elliptical golden halo segments (12 segments)
+      const haloSegs = 12;
+      for (let s = 0; s < haloSegs; s++) {
+        const a0 = (s / haloSegs) * Math.PI * 2 + this.dizzyStars.phase * 0.4;
+        const a1 = ((s + 1) / haloSegs) * Math.PI * 2 + this.dizzyStars.phase * 0.4;
+        dizzyItems.push({
+          x: cx + Math.cos(a1) * rad,
+          y: cy + Math.sin(a1) * rad * tilt,
+          z: cz + Math.sin(a1) * rad,
+          px: cx + Math.cos(a0) * rad,
+          py: cy + Math.sin(a0) * rad * tilt,
+          pz: cz + Math.sin(a0) * rad,
+          r: 2.2, g: 1.75, b: 0.45, alpha: 0.78,
+          size: 0.042, mode: 2, age: 0, maxLife: 1,
+        });
+      }
+      // 5 orbiting golden 5-pointed stars
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2 + this.dizzyStars.phase;
+        const pulse = 0.095 + 0.025 * Math.sin(this.dizzyStars.phase * 2.0 + k);
+        const sx = cx + Math.cos(a) * rad;
+        const sy = cy + Math.sin(a) * rad * tilt + 0.02 * Math.cos(a * 2.0);
+        const sz = cz + Math.sin(a) * rad;
+        dizzyItems.push({
+          x: sx, y: sy, z: sz,
+          px: sx, py: sy, pz: sz,
+          r: 3.1, g: 2.55, b: 0.85, alpha: 0.98,
+          size: pulse, mode: 3, age: 0, maxLife: 1,
+        });
+      }
+    }
+
+    // 3. Render Particles + Radial Parry Streaks + 3D Dizzy Stars
+    if (this.particles.length > 0 || dizzyItems.length > 0) {
+      gl.useProgram(this.progParticle);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.progParticle, "u_viewProj"), false, viewProjMat);
+      gl.uniform3fv(gl.getUniformLocation(this.progParticle, "u_camRight"), camRight);
+      gl.uniform3fv(gl.getUniformLocation(this.progParticle, "u_camUp"), camUp);
+      gl.bindVertexArray(this.particleVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.particleVbo);
+
+      for (const pass of [
+        { blend: "alpha", match: (m) => m === 1 },
+        { blend: "add", match: (m) => m !== 1 },
+      ]) {
+        let count = 0;
+        let ptr = 0;
+        const emitQuad = (p, lifeLeft) => {
+          const a = p.alpha * lifeLeft;
+          for (let c = 0; c < 4; c++) {
+            this.particleVertData[ptr++] = p.x;
+            this.particleVertData[ptr++] = p.y;
+            this.particleVertData[ptr++] = p.z;
+            this.particleVertData[ptr++] = p.px;
+            this.particleVertData[ptr++] = p.py;
+            this.particleVertData[ptr++] = p.pz;
+            this.particleVertData[ptr++] = p.r;
+            this.particleVertData[ptr++] = p.g;
+            this.particleVertData[ptr++] = p.b;
+            this.particleVertData[ptr++] = a;
+            this.particleVertData[ptr++] = p.size;
+            this.particleVertData[ptr++] = p.mode;
+            this.particleVertData[ptr++] = c;
+          }
+          count++;
+        };
+
+        for (let i = 0; i < this.particles.length; i++) {
+          const p = this.particles[i];
+          if (pass.match(p.mode)) emitQuad(p, 1.0 - p.age / p.maxLife);
+        }
+        for (let i = 0; i < dizzyItems.length; i++) {
+          const d = dizzyItems[i];
+          if (pass.match(d.mode)) emitQuad(d, 1.0);
+        }
+
+        if (count === 0) continue;
+        gl.enable(gl.BLEND);
+        if (pass.blend === "add") gl.blendFunc(gl.ONE, gl.ONE);
+        else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.particleVertData.subarray(0, ptr));
+        gl.drawElements(gl.TRIANGLES, count * 6, gl.UNSIGNED_SHORT, 0);
+      }
+    }
+
+    gl.bindVertexArray(null);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.enable(gl.CULL_FACE);
+  }
+}

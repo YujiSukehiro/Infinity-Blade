@@ -1,0 +1,26 @@
+{
+  "sky_storm_cliffs": {
+    "source": "ai/ib1_skybox_storm_cliffs.jpg",
+    "resolution": [
+      2048,
+      1024
+    ],
+    "uri": "assets/textures/sky_storm_cliffs.webp"
+  },
+  "sky_throne_golden": {
+    "source": "ai/throne_golden_sky_panorama.jpg",
+    "resolution": [
+      2048,
+      1024
+    ],
+    "uri": "assets/textures/sky_throne_golden.webp"
+  },
+  "sky_rebirth_cavern": {
+    "source": "ai/scifi_rebirth_lab_panorama.jpg",
+    "resolution": [
+      2048,
+      1024
+    ],
+    "uri": "assets/textures/sky_rebirth_cavern.webp"
+  }
+}

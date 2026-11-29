@@ -1,0 +1,947 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  DEG2RAD,
+  Mat4,
+  Quat,
+  SpringDamper1D,
+  SpringDamperVec3,
+  Vec3,
+  closestPointSegmentAABB,
+  intersectRayAABB,
+  intersectRaySphere,
+  projectWorldToScreen,
+  screenPointToWorldRay,
+} from "../public/js/engine/math.js";
+import {
+  BONE_INDEX,
+  GLTFInstance,
+  STAB_SOCKET_BONES,
+  closestPointSegmentAABB as gltfClosestPointSegmentAABB,
+  intersectRayAABB as gltfIntersectRayAABB,
+  parseGLB,
+} from "../public/js/engine/gltf_loader.js";
+import {
+  MAX_SKIN_JOINTS,
+  PBR_SKINNED_FS,
+  PBR_SKINNED_VS,
+  ZONE_PALETTES,
+  paletteForNodeId,
+} from "../public/js/engine/pbr_shaders.js";
+import {
+  SlashTrailAndParticleSystem,
+  TRAIL_PALETTES,
+  resolveTrailPaletteKey,
+} from "../public/js/engine/vfx_trails.js";
+import {
+  CAMERA_STATES,
+  CameraChoreographer,
+} from "../public/js/engine/camera_rails.js";
+import {
+  THREE,
+  SkeletonUtils,
+  ZONE_SKY_PANORAMAS,
+  buildRadialGlowTexture,
+  buildStreakLanceTexture,
+  buildThreeAssetFromGLBBuffer,
+  parsedClipToThreeAnimationClip,
+  resolveThreeMountObject,
+  upgradeToPhysicalMaterial,
+} from "../public/js/engine/renderer_pbr.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const WORKSPACE = path.resolve(__dirname, "..");
+
+/**
+ * Helper: Builds a valid binary `.glb` v2.0 ArrayBuffer with 24 canonical joints,
+ * inverseBindMatrices, skinned triangle mesh, and a keyframed `Slash_L2R` animation.
+ */
+function createSynthetic24BoneGLB() {
+  const chunks = [];
+  const bufferViews = [];
+  const accessors = [];
+  let byteOffset = 0;
+
+  const appendBuffer = (typedArr, compType, accType, count, target = undefined) => {
+    const raw = new Uint8Array(typedArr.buffer, typedArr.byteOffset, typedArr.byteLength);
+    const pad = (4 - (raw.byteLength % 4)) % 4;
+    const padded = new Uint8Array(raw.byteLength + pad);
+    padded.set(raw);
+    chunks.push(padded);
+
+    const bvIdx = bufferViews.length;
+    const bv = { buffer: 0, byteOffset, byteLength: raw.byteLength };
+    if (target) bv.target = target;
+    bufferViews.push(bv);
+    byteOffset += padded.byteLength;
+
+    const accIdx = accessors.length;
+    accessors.push({ bufferView: bvIdx, byteOffset: 0, componentType: compType, count, type: accType });
+    return accIdx;
+  };
+
+  // 3 vertices forming a triangle weighted to WeaponMount.R (bone 15) & Chest (bone 3)
+  const pos = new Float32Array([0, 0, 0, 0.2, 1.0, 0, -0.2, 1.0, 0]);
+  const nrm = new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]);
+  const uv = new Float32Array([0, 0, 1, 1, 0, 1]);
+  const joints = new Uint8Array([
+    15, 0, 0, 0,
+    15, 3, 0, 0,
+    3, 0, 0, 0,
+  ]);
+  const weights = new Float32Array([
+    1, 0, 0, 0,
+    0.5, 0.5, 0, 0,
+    1, 0, 0, 0,
+  ]);
+  const idx = new Uint16Array([0, 1, 2]);
+
+  const ibms = new Float32Array(24 * 16);
+  for (let b = 0; b < 24; b++) {
+    ibms[b * 16] = 1;
+    ibms[b * 16 + 5] = 1;
+    ibms[b * 16 + 10] = 1;
+    ibms[b * 16 + 15] = 1;
+  }
+
+  const animTimes = new Float32Array([0.0, 0.5]);
+  const q0 = Quat.create(0, 0, 0, 1);
+  const q1 = Quat.setAxisAngle(Quat.create(), [0, 0, 1], Math.PI * 0.5);
+  const animRots = new Float32Array([...q0, ...q1]);
+
+  const accPos = appendBuffer(pos, 5126, "VEC3", 3, 34962);
+  const accNrm = appendBuffer(nrm, 5126, "VEC3", 3, 34962);
+  const accUv = appendBuffer(uv, 5126, "VEC2", 3, 34962);
+  const accJnt = appendBuffer(joints, 5121, "VEC4", 3, 34962);
+  const accWgt = appendBuffer(weights, 5126, "VEC4", 3, 34962);
+  const accIdx = appendBuffer(idx, 5123, "SCALAR", 3, 34963);
+  const accIbm = appendBuffer(ibms, 5126, "MAT4", 24);
+  const accTime = appendBuffer(animTimes, 5126, "SCALAR", 2);
+  const accRot = appendBuffer(animRots, 5126, "VEC4", 2);
+
+  const boneNames = [
+    "Root", "Hips", "Spine", "Chest", "Neck", "Head",
+    "Clavicle.L", "UpperArm.L", "ForeArm.L", "Hand.L", "ShieldMount.L",
+    "Clavicle.R", "UpperArm.R", "ForeArm.R", "Hand.R", "WeaponMount.R",
+    "Thigh.L", "Shin.L", "Foot.L", "Toe.L",
+    "Thigh.R", "Shin.R", "Foot.R", "Toe.R",
+  ];
+
+  // Simple chain 0 -> 1 -> ... -> 23 plus node 24 holding the skinned mesh
+  const nodes = boneNames.map((name, i) => ({
+    name,
+    children: i < 23 ? [i + 1] : [],
+    translation: [0, i === 0 ? 0 : 0.08, 0],
+    rotation: [0, 0, 0, 1],
+    scale: [1, 1, 1],
+  }));
+  nodes.push({ name: "KnightMesh", mesh: 0, skin: 0 });
+
+  const gltfJson = {
+    asset: { version: "2.0", generator: "test_engine" },
+    scene: 0,
+    scenes: [{ nodes: [0, 24] }],
+    nodes,
+    skins: [{
+      name: "RIG_A_KNIGHT",
+      joints: Array.from({ length: 24 }, (_, i) => i),
+      inverseBindMatrices: accIbm,
+    }],
+    meshes: [{
+      name: "ArmorBody",
+      primitives: [{
+        attributes: {
+          POSITION: accPos,
+          NORMAL: accNrm,
+          TEXCOORD_0: accUv,
+          JOINTS_0: accJnt,
+          WEIGHTS_0: accWgt,
+        },
+        indices: accIdx,
+        material: 0,
+      }],
+    }],
+    materials: [{
+      name: "SteelPlate",
+      pbrMetallicRoughness: { baseColorFactor: [0.85, 0.88, 0.92, 1.0], metallicFactor: 0.95, roughnessFactor: 0.22 },
+      emissiveFactor: [0.0, 0.85, 1.0],
+    }],
+    animations: [{
+      name: "Slash_L2R",
+      samplers: [{ input: accTime, output: accRot, interpolation: "LINEAR" }],
+      channels: [{ sampler: 0, target: { node: 15, path: "rotation" } }],
+    }],
+    buffers: [{ byteLength: byteOffset }],
+    bufferViews,
+    accessors,
+  };
+
+  let jsonBytes = new TextEncoder().encode(JSON.stringify(gltfJson));
+  const jsonPad = (4 - (jsonBytes.byteLength % 4)) % 4;
+  if (jsonPad > 0) {
+    const paddedJson = new Uint8Array(jsonBytes.byteLength + jsonPad);
+    paddedJson.set(jsonBytes);
+    paddedJson.fill(0x20, jsonBytes.byteLength);
+    jsonBytes = paddedJson;
+  }
+
+  const totalLength = 12 + 8 + jsonBytes.byteLength + 8 + byteOffset;
+  const glb = new ArrayBuffer(totalLength);
+  const dv = new DataView(glb);
+  const u8 = new Uint8Array(glb);
+
+  dv.setUint32(0, 0x46546c67, true); // 'glTF'
+  dv.setUint32(4, 2, true);
+  dv.setUint32(8, totalLength, true);
+
+  dv.setUint32(12, jsonBytes.byteLength, true);
+  dv.setUint32(16, 0x4e4f534a, true); // 'JSON'
+  u8.set(jsonBytes, 20);
+
+  const binHeaderOff = 20 + jsonBytes.byteLength;
+  dv.setUint32(binHeaderOff, byteOffset, true);
+  dv.setUint32(binHeaderOff + 4, 0x004e4942, true); // 'BIN\0'
+
+  let writePtr = binHeaderOff + 8;
+  for (const ch of chunks) {
+    u8.set(ch, writePtr);
+    writePtr += ch.byteLength;
+  }
+  return glb;
+}
+
+test("math.js: Mat4 invert, projection, unprojection & ray-sphere picking round-trip", () => {
+  const eye = Vec3.create(-0.58, 1.42, -1.95);
+  const center = Vec3.create(0, 1.40, 2.35);
+  const view = Mat4.lookAt(Mat4.create(), eye, center, [0, 1, 0]);
+  const proj = Mat4.perspective(Mat4.create(), 44 * DEG2RAD, 16 / 9, 0.1, 200.0);
+  const vp = Mat4.multiply(Mat4.create(), proj, view);
+  const invVp = Mat4.invert(Mat4.create(), vp);
+
+  // Verify M * M^-1 == Identity
+  const ident = Mat4.multiply(Mat4.create(), vp, invVp);
+  assert.ok(Math.abs(ident[0] - 1) < 1e-4);
+  assert.ok(Math.abs(ident[5] - 1) < 1e-4);
+  assert.ok(Math.abs(ident[10] - 1) < 1e-4);
+  assert.ok(Math.abs(ident[15] - 1) < 1e-4);
+
+  // Project Titan sternum weak-point socket & pick back with ray-sphere
+  const screen = projectWorldToScreen(center, vp, 960, 540);
+  assert.equal(screen.visible, true);
+  assert.ok(screen.x > 300 && screen.x < 750);
+  assert.ok(screen.y > 150 && screen.y < 390);
+
+  const ray = screenPointToWorldRay(screen.x, screen.y, 960, 540, invVp);
+  const hitT = intersectRaySphere(ray.origin, ray.dir, center, 0.25);
+  assert.ok(hitT > 0, "Screen ray must intersect projected weak-point sphere");
+});
+
+test("math.js: SpringDamper1D & Quat.slerp stability", () => {
+  const s = new SpringDamper1D(44.0, 0.78, 14.0);
+  s.target = 34.0;
+  for (let i = 0; i < 60; i++) s.step(1 / 60);
+  assert.ok(Math.abs(s.value - 34.0) < 0.05, `Expected convergence to 34.0, got ${s.value}`);
+
+  const sv = new SpringDamperVec3([0, 0, 0], 0.78, 14.0);
+  sv.setTarget(1, 2, -3);
+  for (let i = 0; i < 60; i++) sv.step(1 / 60);
+  assert.ok(Vec3.distance(sv.out, [1, 2, -3]) < 0.05);
+
+  const qA = Quat.create(0, 0, 0, 1);
+  const qB = Quat.setAxisAngle(Quat.create(), [0, 1, 0], Math.PI * 0.5);
+  // Negate qB to test shortest-arc antipodal handling
+  const qBNeg = Quat.create(-qB[0], -qB[1], -qB[2], -qB[3]);
+  const qMid = Quat.slerp(Quat.create(), qA, qBNeg, 0.5);
+  const vRot = Vec3.transformQuat(Vec3.create(), [0, 0, 1], qMid);
+  assert.ok(Math.abs(vRot[0] - Math.SQRT1_2) < 1e-3);
+  assert.ok(Math.abs(vRot[2] - Math.SQRT1_2) < 1e-3);
+});
+
+test("gltf_loader.js: 24-bone binary GLB parse, animation slerp & Weapon/Shield/Helm socket attachment", () => {
+  const glbBuf = createSynthetic24BoneGLB();
+  const parsed = parseGLB(glbBuf);
+
+  assert.equal(parsed.nodes.length, 25);
+  assert.equal(parsed.skins.length, 1);
+  assert.equal(parsed.skins[0].joints.length, 24);
+  assert.equal(parsed.animations.length, 1);
+  assert.equal(parsed.animations[0].name, "Slash_L2R");
+
+  const knight = new GLTFInstance(parsed);
+  knight.setTransform([1.0, 0.0, -0.5]);
+  knight.updateMatrices();
+
+  // Verify Stab weak-point sockets map to distinct world coordinates
+  const headPos = knight.getSocketWorldPosition("head");
+  const stomachPos = knight.getSocketWorldPosition("stomach");
+  assert.ok(headPos[1] > stomachPos[1], "Head socket must be higher than stomach socket");
+  assert.equal(BONE_INDEX.HEAD, 5);
+  assert.equal(BONE_INDEX.SHIELD_MOUNT_L, 10);
+  assert.equal(BONE_INDEX.WEAPON_MOUNT_R, 15);
+  assert.deepEqual(STAB_SOCKET_BONES, {
+    head: 5,
+    chest: 3,
+    left_shoulder: 6,
+    right_rib: 12,
+    stomach: 2,
+    left_knee: 17,
+  });
+
+  // Attach modular weapon, shield, and helmet instances
+  const sword = new GLTFInstance(parsed);
+  const shield = new GLTFInstance(parsed);
+  const helm = new GLTFInstance(parsed);
+  knight.attachEquipment("weapon", sword);
+  knight.attachEquipment("shield", shield);
+  knight.attachEquipment("helmet", helm);
+
+  const [base0, tip0] = knight.getWeaponBladeSegmentWorld(1.2);
+  assert.ok(Math.abs(tip0[0] - base0[0]) < 1e-4, "Rest blade points straight up +Y");
+
+  // Play Slash_L2R to t = 0.5s (rotates WeaponMount.R 90 deg around Z -> blade points along -X!)
+  assert.equal(knight.playAnimation("Slash_L2R", { loop: false, speed: 1.0 }), true);
+  knight.update(0.5);
+
+  const [base1, tip1] = knight.getWeaponBladeSegmentWorld(1.2);
+  assert.ok(Math.abs((tip1[0] - base1[0]) - (-1.2)) < 1e-3, `Expected rotated blade dx=-1.2, got ${tip1[0] - base1[0]}`);
+  // Attached sword modelMatrix must have rotated in lockstep with WeaponMount.R
+  assert.ok(Math.abs(sword.modelMatrix[4] - (-1.0)) < 1e-3);
+});
+
+test("pbr_shaders.js: Canonical IB1 Zone palettes & WebGL2 #version 300 es 128-joint shader contracts", () => {
+  assert.equal(MAX_SKIN_JOINTS, 128);
+  assert.ok(PBR_SKINNED_VS.startsWith("#version 300 es"));
+  assert.ok(PBR_SKINNED_FS.startsWith("#version 300 es"));
+  assert.ok(PBR_SKINNED_VS.includes("u_jointMatrices[128]"));
+  assert.ok(PBR_SKINNED_FS.includes("sampler2DShadow u_shadowMap"));
+  assert.ok(PBR_SKINNED_FS.includes("u_rimExponent"));
+
+  assert.equal(paletteForNodeId("NODE_01").id, "ZONE_A");
+  assert.equal(paletteForNodeId("NODE_07").id, "ZONE_B");
+  assert.equal(paletteForNodeId("NODE_08").id, "ZONE_A"); // Upper Balcony 2 exterior
+  assert.equal(paletteForNodeId("NODE_09").id, "ZONE_B");
+  assert.equal(paletteForNodeId("NODE_11").id, "ZONE_C");
+  assert.equal(paletteForNodeId("NODE_14B").id, "ZONE_B"); // Dungeon Stairs Up -> Great Hall
+  assert.equal(paletteForNodeId("NODE_15").id, "ZONE_D_DUNGEON");
+  assert.equal(paletteForNodeId("NODE_18").id, "ZONE_D_REBIRTH");
+  for (const pal of Object.values(ZONE_PALETTES)) {
+    assert.ok(pal.bloomThreshold >= 1.40, `Expected HDR-only bloomThreshold >= 1.40 on ${pal.id}`);
+    assert.ok(pal.bloomIntensity <= 0.22, `Expected subtle bloomIntensity <= 0.22 on ${pal.id}`);
+  }
+});
+
+test("vfx_trails.js: 120Hz Catmull-Rom sword trails (#FF5A1F default vs #00D8FF Infinity Blade) & particle physics", () => {
+  // Verify canonical V2 white-hot core + IB1 physical red-orange (#FF5A1F) vs Infinity Blade cyan (#00D8FF) edges
+  assert.ok(TRAIL_PALETTES.physical.core[0] > 0.95 && TRAIL_PALETTES.physical.core[2] > 0.85);
+  assert.ok(TRAIL_PALETTES.physical.edge[0] > 0.95 && TRAIL_PALETTES.physical.edge[2] < 0.2);
+  assert.ok(TRAIL_PALETTES.infinity.edge[0] < 0.05 && TRAIL_PALETTES.infinity.edge[2] > 0.95);
+  assert.equal(resolveTrailPaletteKey("rainbow_hearts"), "rainbow");
+  assert.equal(resolveTrailPaletteKey("infinity_blue"), "infinity");
+  assert.equal(resolveTrailPaletteKey("Fire"), "fire");
+  assert.equal(resolveTrailPaletteKey("Drain"), "drain");
+
+  const vfx = new SlashTrailAndParticleSystem(null);
+  vfx.pushBladeSample("siris", [0, 1.0, 0], [0, 2.2, 0], 0.00, "infinity");
+  vfx.pushBladeSample("siris", [0.4, 1.0, 0], [0.9, 2.0, 0], 0.04, "infinity");
+  vfx.pushBladeSample("siris", [0.8, 0.9, 0], [1.7, 1.4, 0], 0.08, "infinity");
+
+  const subdiv = vfx.buildSubdividedRibbonPoints(vfx.trails.get("siris").samples, 18);
+  assert.equal(subdiv.length, 19);
+  assert.equal(subdiv[0].age, 1.0);
+  assert.equal(subdiv[18].age, 0.0);
+
+  vfx.spawnParrySparks([0, 1.4, 1.0], [0, 0.5, 1], 36);
+  vfx.spawnBloodAndArmorHit([0, 1.4, 1.8], [1, 0, 0], 1.5);
+  assert.ok(vfx.particles.length > 60);
+
+  // Advance past 0.145s trail lifetime & particle decay
+  vfx.update(0.25, 0.30);
+  assert.equal(vfx.trails.has("siris"), false, "Expired slash ribbon samples must auto-prune");
+});
+
+test("camera_rails.js: V3.1 932x430 lower-left Siris standoff (47°/52° FOV), StorePortrait, TitanPvP, Parry hitstop & Magic 0.12x slow-mo", () => {
+  const cam = new CameraChoreographer(932 / 430);
+  cam.setCombatAnchors([0, 0, 1.8], [0, 0, -2.2], { rigClass: "RIG_A_KNIGHT", titanScale: 1.0 });
+  cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
+  assert.ok(Math.abs(cam.fovSpring.value - 47.0) < 1e-3);
+
+  // Siris torso [0, 1.15, 1.8] must frame cleanly in the lower-left (x ~ 0.24..0.36), never blocking center Titan!
+  const sirisScreen = cam.projectToViewport([0, 1.15, 1.8], 932, 430);
+  const titanScreen = cam.projectToViewport([0, 1.24, -2.2], 932, 430);
+  const sirisNx = sirisScreen.x / 932;
+  const titanNx = titanScreen.x / 932;
+  assert.ok(sirisNx > 0.20 && sirisNx < 0.37, `Expected Siris in lower-left [0.20..0.37], got ${sirisNx}`);
+  assert.ok(titanNx > 0.46 && titanNx < 0.60, `Expected Titan unobstructed near center, got ${titanNx}`);
+
+  // Giant rig auto-widens NeutralStandoff FOV to 52° and drops to low-angle upward tilt (eye.y=0.88 -> target.y=1.95)
+  cam.setCombatAnchors([0, 0, 2.3], [0, 0, -2.9], { rigClass: "RIG_D_GIANT", titanScale: 2.05 });
+  cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
+  assert.ok(Math.abs(cam.fovSpring.value - 52.0) < 1e-3);
+  assert.ok(cam.eye[1] < 1.0 && cam.target[1] > 1.85, "Giant/Mech camera must tilt upward from low eye height");
+
+  // Full-bleed StorePortrait anchors Siris in the upper-right 58% (nx ~ 0.68)
+  cam.setCombatAnchors([0, 8.0, 0], [0, 8.0, 2.5]);
+  cam.setState(CAMERA_STATES.STORE_PORTRAIT, { snap: true });
+  const storeProj = cam.projectToViewport([0, 9.4, 0], 932, 430);
+  const storeNx = storeProj.x / 932;
+  const storeNy = storeProj.y / 430;
+  assert.ok(storeNx > 0.60 && storeNx < 0.78, `Expected Store Siris on right 58%, got ${storeNx}`);
+  assert.ok(storeNy > 0.05 && storeNy < 0.55, `Expected Store Siris torso/head in upper half, got ${storeNy}`);
+
+  // Parry! triggers 50ms hitstop (worldTimeScale === 0), Parry Break!! triggers 90ms hitstop
+  cam.setState(CAMERA_STATES.PARRY_BREAK);
+  const step1 = cam.update(0.03);
+  assert.equal(step1.hitstopActive, true);
+  assert.equal(step1.worldTimeScale, 0.0);
+  const step2 = cam.update(0.07);
+  assert.equal(step2.hitstopActive, true);
+  const step3 = cam.update(0.02);
+  assert.equal(step3.hitstopActive, false);
+
+  // MagicRuneCanvas runs world at 0.12x
+  cam.setState(CAMERA_STATES.MAGIC_RUNE_CANVAS);
+  assert.equal(cam.update(0.016).worldTimeScale, 0.12);
+
+  // Exploration spline + ±35°/±20° free-look clamp
+  cam.setExplorationSpline([[0, 1.7, -4], [0, 1.7, 0]], [[0, 1.5, 4], [0, 1.5, 8]]);
+  cam.panExploration(90.0, -50.0);
+  assert.equal(cam.panYawDeg, 35.0);
+  assert.equal(cam.panPitchDeg, -20.0);
+});
+
+test("Three.js 0.187.0 integration: GLTFLoader, MeshPhysicalMaterial upgrades & AnimationMixer crossFadeTo", async () => {
+  assert.equal(THREE.REVISION, "187");
+
+  // Parse synthetic 24-bone GLB directly through Three.js GLTFLoader + upgradeToPhysicalMaterial
+  const glbBuf = createSynthetic24BoneGLB();
+  const threeAsset = await buildThreeAssetFromGLBBuffer(glbBuf, "", "assets/models/equipment/wpn_43.glb");
+  assert.ok(threeAsset.scene.isObject3D);
+  assert.equal(threeAsset.animations.length, 1);
+
+  let foundPhysical = null;
+  threeAsset.scene.traverse((obj) => {
+    if (obj.isMesh && obj.material?.isMeshPhysicalMaterial) {
+      foundPhysical = obj.material;
+    }
+  });
+  assert.ok(foundPhysical, "Mesh material must be upgraded to THREE.MeshPhysicalMaterial");
+  assert.ok(foundPhysical.clearcoat > 0.5, "Infinity Blade / Deathless hint must activate clearcoat");
+  assert.ok(foundPhysical.anisotropy > 0.3, "Metallic blade must activate anisotropy");
+
+  const leatherMat = upgradeToPhysicalMaterial(
+    new THREE.MeshStandardMaterial({ name: "aged_leather", metalness: 0.06, roughness: 0.7 }),
+    "leather_strap"
+  );
+  assert.ok(leatherMat.sheen > 0.4, "Low-metalness leather must activate cloth/leather sheen");
+
+  // Verify SkeletonUtils.clone + THREE.AnimationMixer action playback
+  const cloned = SkeletonUtils.clone(threeAsset.scene);
+  const mixer = new THREE.AnimationMixer(cloned);
+  const action = mixer.clipAction(threeAsset.animations[0]);
+  action.play();
+  mixer.update(0.25);
+  assert.ok(action.isRunning());
+});
+
+test("V3 128-joint humanoid_ue5 dynamic sockets & bind-delta Kimodo shared-clip retargeting", () => {
+  const sentinelPath = path.join(WORKSPACE, "build/forge_raw/characters/sentinel_prime/sentinel_prime.glb");
+  const sharedClipPath = path.join(WORKSPACE, "build/forge_raw/shared_clips/attack_swing.glb");
+  if (!fs.existsSync(sentinelPath) || !fs.existsSync(sharedClipPath)) return;
+
+  const sentParsed = parseGLB(fs.readFileSync(sentinelPath));
+  const clipParsed = parseGLB(fs.readFileSync(sharedClipPath));
+  assert.ok(sentParsed.skins[0].joints.length >= 52 && sentParsed.skins[0].joints.length <= MAX_SKIN_JOINTS);
+
+  const inst = new GLTFInstance(sentParsed);
+  inst.bindSharedAnimations(clipParsed);
+
+  // Dynamic humanoid_ue5 socket resolution across all 6 Stab sockets + weapon/shield/helm/chest
+  const headPos = inst.getSocketWorldPosition("head");
+  const chestPos = inst.getSocketWorldPosition("chest");
+  const stomachPos = inst.getSocketWorldPosition("stomach");
+  const kneePos = inst.getSocketWorldPosition("left_knee");
+  assert.ok(headPos[1] > chestPos[1] && chestPos[1] > stomachPos[1] && stomachPos[1] > kneePos[1]);
+  assert.ok(inst.resolveBoneNode("weapon") >= 0);
+  assert.ok(inst.resolveBoneNode("shield") >= 0);
+  assert.ok(inst.resolveBoneNode("Chest", 3) >= 0);
+
+  // Bind-delta retargeting of `Slash_L2R` -> `attack_swing` onto sentinel_prime (`min_local_qdot = 0.0010`)
+  assert.equal(inst.playAnimation("Slash_L2R", { loop: false, crossFade: 0 }), true);
+  inst.update(0.25);
+  for (let i = 0; i < inst.jointMatrices.length; i++) {
+    assert.ok(Number.isFinite(inst.jointMatrices[i]), `Non-finite jointMatrix[${i}]`);
+  }
+  const threeClip = parsedClipToThreeAnimationClip(inst.activeAnim);
+  assert.ok(threeClip && threeClip.tracks.length >= 50, "Retargeted clip must convert cleanly to THREE.AnimationClip");
+});
+
+test("V2 AI + Scan Texture pipeline verification: all 22 PBR sets & 3 Equirectangular Sky Panoramas (73 .webp) exist", () => {
+  const manifestPath = path.join(WORKSPACE, "public", "assets", "textures", "textures_manifest.json");
+  assert.equal(fs.existsSync(manifestPath), true, "textures_manifest.json must exist");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+  const keys = Object.keys(manifest);
+  assert.equal(keys.length, 22);
+  for (const reqKey of [
+    "env_bricks",
+    "env_courtyard_stone",
+    "mat_forged_steel",
+    "mat_ornate_armor_trim",
+    "mat_deathless_gold_platinum",
+    "mat_royal_gold_filigree",
+    "mat_aegis_infinity",
+    "mat_iron_bull_gate",
+  ]) {
+    assert.ok(manifest[reqKey], `Missing required V2 texture set ${reqKey}`);
+  }
+
+  for (const key of keys) {
+    const entry = manifest[key];
+    for (const mapField of ["albedo", "normal", "orm"]) {
+      const fullPath = path.join(WORKSPACE, "public", entry[mapField]);
+      assert.equal(fs.existsSync(fullPath), true, `Missing ${fullPath}`);
+      assert.ok(fs.statSync(fullPath).size > 200, `Empty texture ${fullPath}`);
+    }
+    if (entry.emissive) {
+      const emPath = path.join(WORKSPACE, "public", entry.emissive);
+      assert.equal(fs.existsSync(emPath), true, `Missing emissive ${emPath}`);
+    }
+  }
+
+  // Verify 3 seamless 2048x1024 equirectangular zone panoramas
+  const skyMetaPath = path.join(WORKSPACE, "public", "assets", "textures", "sky_panoramas.json");
+  assert.equal(fs.existsSync(skyMetaPath), true, "sky_panoramas.json must exist");
+  for (const panoRel of new Set(Object.values(ZONE_SKY_PANORAMAS))) {
+    const fullPano = path.join(WORKSPACE, "public", panoRel);
+    assert.equal(fs.existsSync(fullPano), true, `Missing skybox panorama ${fullPano}`);
+    assert.ok(fs.statSync(fullPano).size > 15_000, `Skybox panorama unexpectedly small: ${fullPano}`);
+  }
+});
+
+test("V4 Three.js Socket Mount Resolution (dot-stripped & dot-free), One-Shot Auto-Idle & 3D World Hurtbox/AABB", async () => {
+  assert.equal(intersectRayAABB, gltfIntersectRayAABB);
+  assert.equal(closestPointSegmentAABB, gltfClosestPointSegmentAABB);
+
+  const sirisPath = path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb");
+  const wpnPath = path.join(WORKSPACE, "public/assets/models/equipment/wpn_01.glb");
+  const shdPath = path.join(WORKSPACE, "public/assets/models/equipment/shd_01.glb");
+  const sharedPath = path.join(WORKSPACE, "public/assets/models/characters/forge_shared_clips.glb");
+
+  const sirisBuf = fs.readFileSync(sirisPath);
+  const wpnBuf = fs.readFileSync(wpnPath);
+  const shdBuf = fs.readFileSync(shdPath);
+
+  const sirisParsed = parseGLB(sirisBuf);
+  const wpnParsed = parseGLB(wpnBuf);
+  const shdParsed = parseGLB(shdBuf);
+
+  const sirisInst = new GLTFInstance(sirisParsed);
+  if (fs.existsSync(sharedPath)) {
+    sirisInst.bindSharedAnimations(parseGLB(fs.readFileSync(sharedPath)));
+  }
+  const wpnInst = new GLTFInstance(wpnParsed);
+  const shdInst = new GLTFInstance(shdParsed);
+  const offInst = new GLTFInstance(wpnParsed);
+
+  sirisInst.setTransform([0, 0, 1.15]);
+  sirisInst.attachEquipment("weapon", wpnInst);
+  sirisInst.attachEquipment("shield", shdInst);
+  sirisInst.attachEquipment("offhand", offInst);
+  sirisInst.updateMatrices();
+
+  // Load real siris_arm_01.glb through Three.js GLTFLoader + SkeletonUtils.clone (which strips '.' from node names!)
+  const sirisThreeAsset = await buildThreeAssetFromGLBBuffer(sirisBuf, "", "assets/models/equipment/siris_arm_01.glb");
+  const clonedRoot = SkeletonUtils.clone(sirisThreeAsset.scene);
+  const boneByName = new Map();
+  clonedRoot.traverse((o) => {
+    if (o.name) {
+      boneByName.set(o.name, o);
+      const stripped = o.name.replace(/\./g, "");
+      if (stripped && !boneByName.has(stripped)) {
+        boneByName.set(stripped, o);
+      }
+    }
+  });
+
+  const wpnTargetName = sirisParsed.nodes[sirisInst.attachments.get("weapon")?.nodeIdx]?.name;
+  const shdTargetName = sirisParsed.nodes[sirisInst.attachments.get("shield")?.nodeIdx]?.name;
+  const offTargetName = sirisParsed.nodes[sirisInst.attachments.get("offhand")?.nodeIdx]?.name;
+
+  const threeWpnMount = resolveThreeMountObject(boneByName, "weapon", wpnTargetName);
+  const threeShdMount = resolveThreeMountObject(boneByName, "shield", shdTargetName);
+  const threeOffMount = resolveThreeMountObject(boneByName, "offhand", offTargetName);
+
+  assert.ok(threeWpnMount, "Three.js weapon mount object must resolve");
+  assert.ok(threeShdMount, "Three.js shield mount object must resolve");
+  assert.ok(threeOffMount, "Three.js offhand mount object must resolve");
+  assert.ok(
+    threeWpnMount.name.includes("WeaponMount"),
+    `Expected WeaponMountR/WeaponMount.R in Three.js, never raw hand_r (got '${threeWpnMount.name}')`
+  );
+  assert.ok(
+    threeShdMount.name.includes("ShieldMount"),
+    `Expected ShieldMountL/ShieldMount.L in Three.js, never raw lowerarm_l (got '${threeShdMount.name}')`
+  );
+
+  // Verify One-Shot Completion + Auto-Crossfade to desiredIdleClip (and Death_Collapse exclusion)
+  sirisInst.desiredIdleClip = "Block_Idle";
+  const resolvedBlockIdle = sirisInst._resolveAnimationClip("Block_Idle");
+  assert.ok(resolvedBlockIdle, "Character must resolve Block_Idle or fallback idle clip");
+
+  assert.equal(sirisInst.playAnimation("Slash_L2R", { loop: false, speed: 1.0, crossFade: 0 }), true);
+  sirisInst.update(0.08);
+  assert.equal(sirisInst.isPlayingOneShot(), true, "isPlayingOneShot() must be true during active non-looping slash");
+
+  // Advance to end of clip, then tick once to trigger smooth auto-return to desiredIdleClip
+  sirisInst.update(2.5);
+  sirisInst.update(0.016);
+  assert.equal(sirisInst.activeAnim.name, resolvedBlockIdle.name, "Completed one-shot must auto-return to desiredIdleClip");
+  assert.equal(sirisInst.animLoop, true);
+
+  const resolvedDeath = sirisInst._resolveAnimationClip("Death_Collapse");
+  if (resolvedDeath && sirisInst.playAnimation("Death_Collapse", { loop: false, speed: 1.0, crossFade: 0 })) {
+    sirisInst.update(0.10);
+    assert.equal(sirisInst.isPlayingOneShot(), false, "Death_Collapse must not flag isPlayingOneShot() guard");
+    sirisInst.update(5.0);
+    sirisInst.update(0.016);
+    assert.equal(sirisInst.activeAnim.name, resolvedDeath.name, "Death_Collapse must hold final collapsed pose");
+  }
+
+  // Verify live 3D Hurtbox AABB, static mesh AABB, intersectRayAABB & closestPointSegmentAABB
+  sirisInst.playAnimation("Idle_Combat", { loop: true, crossFade: 0 });
+  sirisInst.update(0.05);
+  const hurtbox = sirisInst.computeWorldHurtboxBounds();
+  assert.ok(hurtbox.max[1] - hurtbox.min[1] > 1.35, `Expected full humanoid hurtbox height > 1.35m, got ${hurtbox.max[1] - hurtbox.min[1]}`);
+  assert.ok(Math.abs(hurtbox.center[2] - 1.15) < 0.45, `Expected hurtbox Z near 1.15, got ${hurtbox.center[2]}`);
+  assert.ok(hurtbox.radius > 0.70);
+
+  const wpnBox = wpnInst.computeWorldMeshAABB(0.08);
+  assert.ok(wpnBox.max[1] > wpnBox.min[1], "Weapon world mesh AABB must have positive extent");
+
+  // Ray cast straight at Siris chest hurtbox from Z = 4.0 -> -Z
+  const tHit = intersectRayAABB([hurtbox.center[0], hurtbox.center[1], 4.0], [0, 0, -1], hurtbox.min, hurtbox.max, 0.02);
+  assert.ok(tHit > 1.5 && tHit < 3.5, `Expected ray-AABB hit at ~2.5m, got ${tHit}`);
+  const tMiss = intersectRayAABB([hurtbox.center[0] + 3.0, hurtbox.center[1], 4.0], [0, 0, -1], hurtbox.min, hurtbox.max, 0.0);
+  assert.equal(tMiss, -1, "Offset ray must miss hurtbox AABB");
+
+  // Sword blade segment sweeping right through Siris chest hurtbox -> clamped contact point === hurtbox.center
+  const hitPt = closestPointSegmentAABB(
+    [hurtbox.center[0] - 0.6, hurtbox.center[1], hurtbox.center[2]],
+    [hurtbox.center[0] + 0.6, hurtbox.center[1], hurtbox.center[2]],
+    hurtbox.min,
+    hurtbox.max
+  );
+  assert.ok(Vec3.distance(hitPt, hurtbox.center) < 1e-4, `Expected contact point at hurtbox center, got ${hitPt}`);
+
+  const missPt = closestPointSegmentAABB(
+    [hurtbox.center[0] - 0.6, hurtbox.center[1], hurtbox.max[2] + 1.2],
+    [hurtbox.center[0] + 0.6, hurtbox.center[1], hurtbox.max[2] + 1.2],
+    hurtbox.min,
+    hurtbox.max
+  );
+  assert.ok(Math.abs(missPt[2] - hurtbox.max[2]) < 1e-5, `Expected front-clamped contact Z=${hurtbox.max[2]}, got ${missPt[2]}`);
+});
+
+test("V5 Zero-Pop Smooth Socket Handoff (smoothTransferSec) & Live Animation/Socket Introspection API", async () => {
+  const sirisPath = path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb");
+  const wpnPath = path.join(WORKSPACE, "public/assets/models/equipment/wpn_43.glb");
+  const shdPath = path.join(WORKSPACE, "public/assets/models/equipment/shd_25.glb");
+  const hlmPath = path.join(WORKSPACE, "public/assets/models/equipment/hlm_18.glb");
+
+  const sirisBuf = fs.readFileSync(sirisPath);
+  const wpnBuf = fs.readFileSync(wpnPath);
+  const shdBuf = fs.readFileSync(shdPath);
+  const hlmBuf = fs.readFileSync(hlmPath);
+
+  const [sirisThree, wpnThree, shdThree, hlmThree] = await Promise.all([
+    buildThreeAssetFromGLBBuffer(sirisBuf, "", "assets/models/equipment/siris_arm_01.glb"),
+    buildThreeAssetFromGLBBuffer(wpnBuf, "", "assets/models/equipment/wpn_43.glb"),
+    buildThreeAssetFromGLBBuffer(shdBuf, "", "assets/models/equipment/shd_25.glb"),
+    buildThreeAssetFromGLBBuffer(hlmBuf, "", "assets/models/equipment/hlm_18.glb"),
+  ]);
+
+  const sirisAsset = { parsed: parseGLB(sirisBuf), threeTemplate: sirisThree };
+  const wpnAsset = { parsed: parseGLB(wpnBuf), threeTemplate: wpnThree };
+  const shdAsset = { parsed: parseGLB(shdBuf), threeTemplate: shdThree };
+  const hlmAsset = { parsed: parseGLB(hlmBuf), threeTemplate: hlmThree };
+
+  // Test with a lightweight Three.js-wired harness via InfinityBladeRenderer-compatible hooks
+  const siris = new GLTFInstance(sirisAsset);
+  siris._assetRef = sirisAsset;
+  const wpn = new GLTFInstance(wpnAsset);
+  wpn._assetRef = wpnAsset;
+  const shd = new GLTFInstance(shdAsset);
+  shd._assetRef = shdAsset;
+  const hlm = new GLTFInstance(hlmAsset);
+  hlm._assetRef = hlmAsset;
+
+  // Wire real Three.js SkeletonUtils clone + AnimationMixer + _onAttachEquipmentHook via minimal renderer mock
+  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const proto = InfinityBladeRenderer.prototype;
+  const fakeRenderer = {
+    useThreePipeline: true,
+    assetCache: new Map([
+      ["siris", sirisAsset],
+      ["wpn", wpnAsset],
+      ["shd", shdAsset],
+      ["hlm", hlmAsset],
+    ]),
+    _ensureThreeObjectForInstance: proto._ensureThreeObjectForInstance,
+    _syncThreeAttachmentForInstance: proto._syncThreeAttachmentForInstance,
+  };
+  const rootObj = fakeRenderer._ensureThreeObjectForInstance(siris);
+  assert.ok(rootObj.isObject3D);
+
+  siris.setTransform([0, 0, 1.15]);
+  const chestNodeIdx = siris.resolveBoneNode("ChestMount", BONE_INDEX.CHEST);
+
+  // 1. Stow sword & shield on ChestMount (simulating Exploration back-stow with local offsets)
+  Vec3.set(wpn.localTranslations[0], -0.14, 0.28, -0.18);
+  Quat.setAxisAngle(wpn.localRotations[0], [0, 0, 1], -2.52);
+  wpn.parsed.nodes[0]._animDirty = true;
+  wpn.updateMatrices();
+
+  Vec3.set(shd.localTranslations[0], 0.02, 0.12, -0.23);
+  Quat.setAxisAngle(shd.localRotations[0], [0, 1, 0], Math.PI);
+  shd.parsed.nodes[0]._animDirty = true;
+  shd.updateMatrices();
+
+  siris.attachEquipment("weapon", wpn, chestNodeIdx);
+  siris.attachEquipment("shield", shd, chestNodeIdx);
+  siris.attachEquipment("helmet", hlm);
+
+  // Verify getAttachedSocketNames() reads actual Three.js parent node names!
+  const stowedSockets = siris.getAttachedSocketNames();
+  assert.equal(stowedSockets.weapon, "ChestMount");
+  assert.equal(stowedSockets.shield, "ChestMount");
+  assert.equal(stowedSockets.offhand, null);
+  assert.ok(stowedSockets.helmet?.includes("Head"));
+
+  // Verify V5 clip fallback resolution & getActiveAnimationState() with live THREE.AnimationMixer!
+  siris.desiredIdleClip = "Idle_Store_Portrait";
+  for (const v5Clip of [
+    "Draw_Unsheathe",
+    "Sheathe_Stow",
+    "Equip_Weapon_Flourish",
+    "Equip_Shield_Brace",
+    "Equip_Armor_Flex",
+    "Equip_Helm_Check",
+    "Equip_Ring_Check",
+    "Use_Potion_Drink",
+  ]) {
+    assert.ok(siris._resolveAnimationClip(v5Clip), `Must resolve V5 clip or fallback for ${v5Clip}`);
+  }
+  assert.equal(siris.playAnimation("Draw_Unsheathe", { loop: false, speed: 1.0, crossFade: 0 }), true);
+  siris.update(0.10);
+  siris._threeMixer.update(0.10);
+  rootObj.updateMatrixWorld(true);
+  for (const att of siris.attachments.values()) {
+    fakeRenderer._syncThreeAttachmentForInstance(siris, rootObj, att);
+  }
+
+  const animTelemetry = siris.getActiveAnimationState();
+  assert.equal(typeof animTelemetry.clipName, "string");
+  assert.ok(animTelemetry.duration > 0);
+  assert.ok(Math.abs(animTelemetry.time - 0.10) < 1e-4);
+  assert.ok(animTelemetry.progress > 0 && animTelemetry.progress <= 1);
+  assert.equal(animTelemetry.loop, false);
+  assert.equal(animTelemetry.desiredIdleClip, "Idle_Store_Portrait");
+  assert.equal(animTelemetry.threeClipName, animTelemetry.clipName);
+  assert.ok(Math.abs(animTelemetry.threeTime - 0.10) < 1e-3);
+  assert.equal(animTelemetry.threeRunning, true);
+
+  // 2. Capture exact Three.js world position & blade tip BEFORE unsheathe handoff (`ChestMount -> WeaponMountR`)
+  const preTransferPos = new THREE.Vector3();
+  const preTransferQuat = new THREE.Quaternion();
+  wpn._threeRoot.getWorldPosition(preTransferPos);
+  wpn._threeRoot.getWorldQuaternion(preTransferQuat);
+  const [, preTip] = siris.getWeaponBladeSegmentWorld(1.25);
+
+  // Reset child local offsets (exactly as `_setKnightGearStowedOnBack(siris, false)` does) & trigger smoothTransferSec = 0.12!
+  Vec3.copy(wpn.localTranslations[0], wpn.parsed.nodes[0].translation);
+  Quat.copy(wpn.localRotations[0], wpn.parsed.nodes[0].rotation);
+  wpn.updateMatrices();
+  Vec3.copy(shd.localTranslations[0], shd.parsed.nodes[0].translation);
+  Quat.copy(shd.localRotations[0], shd.parsed.nodes[0].rotation);
+  shd.updateMatrices();
+
+  siris.attachEquipment("weapon", wpn, null, { smoothTransferSec: 0.12 });
+  siris.attachEquipment("shield", shd, null, { smoothTransferSec: 0.12 });
+
+  // Socket parent names MUST immediately reflect WeaponMountR & ShieldMountL
+  const drawnSockets = siris.getAttachedSocketNames();
+  assert.equal(drawnSockets.weapon, "WeaponMountR");
+  assert.equal(drawnSockets.shield, "ShieldMountL");
+
+  // Frame 0 (`elapsed === 0`): 0.000mm teleport/pop despite reparenting to WeaponMountR!
+  const t0Pos = new THREE.Vector3();
+  const t0Quat = new THREE.Quaternion();
+  wpn._threeRoot.getWorldPosition(t0Pos);
+  wpn._threeRoot.getWorldQuaternion(t0Quat);
+  const [, t0Tip] = siris.getWeaponBladeSegmentWorld(1.25);
+
+  const jumpAtT0 = preTransferPos.distanceTo(t0Pos);
+  const tipJumpAtT0 = Vec3.distance(preTip, t0Tip);
+  assert.ok(jumpAtT0 < 1e-4, `Expected 0.000mm world pop at transfer start, got ${jumpAtT0}m`);
+  assert.ok(tipJumpAtT0 < 1e-4, `Expected 0.000mm blade tip pop at transfer start, got ${tipJumpAtT0}m`);
+  assert.ok(Math.abs(preTransferQuat.dot(t0Quat)) > 0.9999, "Expected 0.000deg quaternion pop at transfer start");
+
+  // Step 10 frames at 60 Hz (`dt = 1/60s`) through the 0.12s transfer and assert < 12cm smooth per-frame continuity!
+  let prevStepPos = t0Pos.clone();
+  for (let step = 0; step < 10; step++) {
+    const dt = 1 / 60;
+    siris.update(dt);
+    siris._threeMixer.update(dt);
+    rootObj.updateMatrixWorld(true);
+    for (const att of siris.attachments.values()) {
+      fakeRenderer._syncThreeAttachmentForInstance(siris, rootObj, att);
+    }
+    const curPos = new THREE.Vector3();
+    wpn._threeRoot.getWorldPosition(curPos);
+    const frameDelta = prevStepPos.distanceTo(curPos);
+    assert.ok(frameDelta < 0.12, `Expected smooth frame delta < 0.12m at step ${step}, got ${frameDelta}m`);
+    prevStepPos.copy(curPos);
+  }
+
+  // After 0.167s (> 0.12s), transfer must have cleanly completed & locked 1:1 onto WeaponMountR!
+  assert.equal(siris.attachments.get("weapon").transfer, null);
+  const mountWorldPos = new THREE.Vector3();
+  siris._threeBoneByName.get("WeaponMountR").getWorldPosition(mountWorldPos);
+  assert.ok(prevStepPos.distanceTo(mountWorldPos) < 1e-4, "Completed transfer must converge 1:1 onto WeaponMountR");
+});
+
+test("V5.1 VFX Polish: Zero-border spark/lance DataTextures, 360deg camera-aligned Parry rotateZ & anti-bridge slash ribbons", async () => {
+  // 1. Verify zero border alpha & bright center peak on both 64x64 procedural particle DataTextures
+  for (const [label, tex] of [
+    ["radialGlow", buildRadialGlowTexture(64)],
+    ["streakLance", buildStreakLanceTexture(64)],
+  ]) {
+    const d = tex.image.data;
+    assert.equal(d.length, 64 * 64 * 4);
+    for (let i = 0; i < 64; i++) {
+      assert.equal(d[(0 * 64 + i) * 4 + 3], 0, `${label} top border alpha must be 0`);
+      assert.equal(d[(63 * 64 + i) * 4 + 3], 0, `${label} bottom border alpha must be 0`);
+      assert.equal(d[(i * 64 + 0) * 4 + 3], 0, `${label} left border alpha must be 0`);
+      assert.equal(d[(i * 64 + 63) * 4 + 3], 0, `${label} right border alpha must be 0`);
+    }
+    const centerAlpha = d[(32 * 64 + 32) * 4 + 3];
+    assert.ok(centerAlpha > 200, `${label} center alpha must be bright, got ${centerAlpha}`);
+  }
+
+  // 2. Verify cross-swing gap/distance break in pushBladeSample & single-sample stale ribbon hiding
+  const vfx = new SlashTrailAndParticleSystem(null);
+  vfx.pushBladeSample("titan_sword", [0, 1.0, 0], [0, 2.1, 0], 1.00, "physical");
+  vfx.pushBladeSample("titan_sword", [0.3, 1.0, 0], [0.5, 2.0, 0], 1.02, "physical");
+  assert.equal(vfx.trails.get("titan_sword").samples.length, 2);
+
+  // Separate swing 0.35s later (> 0.12s) or > 1.05m jump MUST reset trail instead of bridging!
+  vfx.pushBladeSample("titan_sword", [-1.2, 1.0, 0], [-1.8, 2.0, 0], 1.40, "physical");
+  assert.equal(vfx.trails.get("titan_sword").samples.length, 1, "Cross-swing sample must clear stale samples");
+
+  // 3. Verify _syncThreeSlashRibbonsAndParticles hides single-sample stale meshes AND aligns 360deg Parry lances
+  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const threeCamera = new THREE.PerspectiveCamera(47, 932 / 430, 0.1, 100);
+  threeCamera.position.set(0.78, 1.28, 2.83);
+  threeCamera.lookAt(-0.20, 1.20, -1.10);
+  threeCamera.updateMatrixWorld();
+
+  const vfxGroup = new THREE.Group();
+  const radialTex = buildRadialGlowTexture(64);
+  const lanceTex = buildStreakLanceTexture(64);
+  const sparkGeom = new THREE.PlaneGeometry(1, 1);
+  const sparkPool = Array.from({ length: 64 }, () => {
+    const sm = new THREE.Mesh(
+      sparkGeom,
+      new THREE.MeshBasicMaterial({ map: lanceTex, alphaMap: lanceTex, transparent: true, depthWrite: false })
+    );
+    vfxGroup.add(sm);
+    return sm;
+  });
+
+  // Pre-seed a visible ribbon mesh, then run sync when titan_sword has only 1 sample -> must hide!
+  const fakeRibbonMesh = new THREE.Mesh(sparkGeom, new THREE.MeshBasicMaterial());
+  fakeRibbonMesh.visible = true;
+  const mockCtx = {
+    vfx,
+    threeCamera,
+    vfxGroup,
+    _ribbonMeshes: new Map([["titan_sword", fakeRibbonMesh]]),
+    _radialGlowTex: radialTex,
+    _streakLanceTex: lanceTex,
+    _ribbonFeatherTex: radialTex,
+    _sparkPool: sparkPool,
+  };
+
+  vfx.spawnParrySparks([0, 1.25, 0.1], [0, 0.3, 1], 24);
+  InfinityBladeRenderer.prototype._syncThreeSlashRibbonsAndParticles.call(mockCtx);
+
+  assert.equal(fakeRibbonMesh.visible, false, "Single-sample trail mesh must hide immediately instead of freezing midair");
+
+  // Verify radial parry lance meshes span diverse screen angles (not all vertical [0,1,0]!) & obey width/length clamps
+  const angles = [];
+  for (let i = 0; i < 10; i++) {
+    const sm = sparkPool[i];
+    assert.equal(sm.visible, true);
+    assert.ok(sm.scale.x >= 0.025 && sm.scale.x <= 0.055, `Expected crisp spark width [0.025..0.055], got ${sm.scale.x}`);
+    assert.ok(sm.scale.y <= 0.48 + 1e-5, `Expected clamped lance length <= 0.48m, got ${sm.scale.y}`);
+    const worldY = new THREE.Vector3(0, 1, 0).applyQuaternion(sm.quaternion);
+    angles.push(Math.atan2(worldY.y, worldY.x));
+  }
+  const minAng = Math.min(...angles);
+  const maxAng = Math.max(...angles);
+  assert.ok(maxAng - minAng > 2.5, `Expected 360deg radial Parry spark spread > 2.5 rad, got ${maxAng - minAng}`);
+});
+
+test("V5.2 THREE.AnimationMixer crossFadeTo LoopOnce regression: faded-out clip never yanks active clip to idle", async () => {
+  const sirisPath = path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb");
+  const sirisBuf = fs.readFileSync(sirisPath);
+  const sirisThree = await buildThreeAssetFromGLBBuffer(sirisBuf, "", "assets/models/equipment/siris_arm_01.glb");
+  const sirisAsset = { parsed: parseGLB(sirisBuf), threeTemplate: sirisThree };
+
+  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const siris = new GLTFInstance(sirisAsset);
+  siris._assetRef = sirisAsset;
+  InfinityBladeRenderer.prototype._ensureThreeObjectForInstance.call(
+    { useThreePipeline: true, assetCache: new Map([["siris", sirisAsset]]), _syncThreeAttachmentForInstance() {} },
+    siris
+  );
+
+  siris.desiredIdleClip = "Idle_Store_Portrait";
+
+  // Start Equip_Weapon_Flourish (1.05s LoopOnce) and advance to t = 0.75s (0.30s remaining)
+  assert.equal(siris.playAnimation("Equip_Weapon_Flourish", { loop: false, speed: 1.0, crossFade: 0.12 }), true);
+  for (let i = 0; i < 45; i++) {
+    siris.update(1 / 60);
+    siris._threeMixer.update(1 / 60);
+  }
+  assert.equal(siris.activeAnim.name, "Equip_Weapon_Flourish");
+
+  // Crossfade to Equip_Shield_Brace (0.95s LoopOnce) while Equip_Weapon_Flourish has ~0.30s left!
+  assert.equal(siris.playAnimation("Equip_Shield_Brace", { loop: false, speed: 1.0, crossFade: 0.12 }), true);
+
+  // Advance 0.40s (24 frames @ 60Hz) — past when faded-out Equip_Weapon_Flourish hits its 1.05s end!
+  for (let i = 0; i < 24; i++) {
+    siris.update(1 / 60);
+    siris._threeMixer.update(1 / 60);
+  }
+
+  // Active animation MUST still be Equip_Shield_Brace (~42% progress), NOT yanked to Idle_Store_Portrait!
+  const midState = siris.getActiveAnimationState();
+  assert.equal(
+    midState.clipName,
+    "Equip_Shield_Brace",
+    `Faded-out LoopOnce clip must NOT yank active clip to idle (got ${midState.clipName})`
+  );
+  assert.equal(midState.threeClipName, "Equip_Shield_Brace");
+  assert.equal(midState.threeRunning, true);
+
+  // Let Equip_Shield_Brace finish its full 0.95s arc -> NOW it must smoothly auto-return to Idle_Store_Portrait!
+  for (let i = 0; i < 40; i++) {
+    siris.update(1 / 60);
+    siris._threeMixer.update(1 / 60);
+  }
+  assert.equal(siris.getActiveAnimationState().clipName, "Idle_Store_Portrait");
+});

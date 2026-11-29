@@ -1,0 +1,1365 @@
+/* ============================================================================
+ * Infinity Blade (2010, v1.0-v1.4) — V2 1:1 Footage-Matched Retina Stylesheet
+ * Matched pixel-for-pixel to 2010 UE3 iOS gameplay footage:
+ *   - step_315_shot_2_char_1345s.png (Full-bleed 3D Store/Inventory + scanline carousel + ice-blue MASTERED)
+ *   - step_177_shot_1_combat_378s.png (Thin blue/red HP bars + orange drain + silver trapezoidal sword notch + shield 10)
+ *   - step_246_shot_2_magic_rune_2.png (Bottom-row glowing neon-blue U HEAL 2 / O FIRE 2 / X POISON 2 rune guides)
+ *   - step_356_shot_2_ib1_courtyard_337s.png (3rd-person Exploration + glossy blue ! orb + top sword notch)
+ * ============================================================================ */
+
+:root {
+  --safe-top: max(6px, env(safe-area-inset-top, 0px));
+  --safe-right: max(14px, env(safe-area-inset-right, 0px));
+  --safe-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  --safe-left: max(14px, env(safe-area-inset-left, 0px));
+
+  --dodge-scale: 1.00;
+
+  --ib-panel-bg: rgba(10, 16, 24, 0.86);
+  --ib-panel-deep: rgba(6, 10, 16, 0.94);
+  --ib-bevel-steel: #788898;
+  --ib-bevel-silver: #dce6f2;
+  --ib-bevel-gold: #eec462;
+  --ib-gold-bright: #ffe28c;
+  --ib-player-hp-blue: #185eff;
+  --ib-player-hp-hi: #63a4ff;
+  --ib-titan-hp-crimson: #cc2016;
+  --ib-titan-hp-hi: #ff5844;
+  --ib-drain-orange: #ff941a;
+  --ib-shield-cyan: #00d8ff;
+  --ib-shield-soft: #6be4ff;
+  --ib-magic-violet: #68b8ff;
+  --ib-magic-soft: #bce4ff;
+  --ib-mastery-green: #4ed16e;
+  --ib-mastery-sky: #6ce2ff;
+  --ib-wasted-red: #e03a3a;
+  --ib-text-ivory: #f5eedc;
+  --ib-text-silver: #c8d4e0;
+
+  --ib-font-display: "Eurostile", "Bank Gothic", "Futura", "Avenir Next Condensed", "Helvetica Neue", sans-serif;
+  --ib-font-serif: "Copperplate", "Optima", "Cinzel", Georgia, serif;
+  --ib-font-ui: "Helvetica Neue", "Avenir Next", -apple-system, BlinkMacSystemFont, sans-serif;
+  --ib-font-num: "Helvetica Neue", "DIN Condensed", -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Global hidden utility — fixes V1 stray empty toast pill! */
+.is-hidden,
+[hidden] {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100dvw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #05070b;
+  color: #ffffff;
+  font-family: var(--ib-font-ui);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+#game-canvas,
+.ib-webgl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  touch-action: none;
+}
+
+.ib-ui-root {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ib-screen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ib-interactive {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* ============================================================================
+ * 0. PORTRAIT ROTATE GUARD
+ * ============================================================================ */
+.ib-portrait-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 32px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 42%, #182636 0%, #06090f 78%);
+  pointer-events: auto;
+}
+
+.ib-portrait-guard.force-visible {
+  display: flex;
+}
+
+@media (orientation: portrait) and (max-width: 920px) {
+  .ib-portrait-guard:not(.force-dismissed) {
+    display: flex;
+  }
+}
+
+.ib-rotate-glyph {
+  width: 84px;
+  height: 52px;
+  border: 3px solid var(--ib-bevel-gold);
+  border-radius: 10px;
+  position: relative;
+  box-shadow: 0 0 24px rgba(238, 196, 98, 0.35);
+  animation: ibRotateTilt 2.0s ease-in-out infinite;
+}
+
+@keyframes ibRotateTilt {
+  0%, 100% { transform: rotate(-90deg); }
+  45%, 75% { transform: rotate(0deg); }
+}
+
+.ib-portrait-title {
+  font-family: var(--ib-font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: 0.1em;
+  color: var(--ib-gold-bright);
+}
+
+.ib-portrait-sub {
+  font-size: 0.95rem;
+  color: var(--ib-text-silver);
+  max-width: 300px;
+}
+
+/* ============================================================================
+ * SHARED PANELS & BUTTONS
+ * ============================================================================ */
+.ib-panel {
+  background: var(--ib-panel-bg);
+  border: 1.5px solid var(--ib-bevel-steel);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 28px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.ib-panel-gold {
+  border-color: var(--ib-bevel-gold);
+}
+
+.ib-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  font-family: var(--ib-font-display);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #ffffff;
+  background: linear-gradient(180deg, #2b3c50 0%, #141f2c 100%);
+  border: 1.5px solid var(--ib-bevel-silver);
+  border-radius: 6px;
+  padding: 8px 15px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 10px rgba(0, 0, 0, 0.55);
+  transition: transform 0.07s ease, filter 0.12s ease;
+}
+
+.ib-btn:active {
+  transform: scale(0.96);
+  filter: brightness(1.18);
+}
+
+.ib-btn-gold {
+  background: linear-gradient(180deg, #5c461c 0%, #2e210a 100%);
+  border-color: var(--ib-gold-bright);
+  color: var(--ib-gold-bright);
+}
+
+.ib-btn-cyan {
+  background: linear-gradient(180deg, #1b5680 0%, #0d2c44 100%);
+  border-color: var(--ib-shield-cyan);
+}
+
+.ib-btn-crimson {
+  background: linear-gradient(180deg, #741c22 0%, #3b0c10 100%);
+  border-color: #ff6262;
+}
+
+.ib-btn-amber,
+.ib-compare-btn {
+  background: linear-gradient(180deg, #b8732a 0%, #6e3d0c 52%, #4a2605 100%);
+  border: 2px solid #160d04;
+  box-shadow: inset 0 1px 1px rgba(255, 214, 150, 0.45), 0 4px 12px rgba(0, 0, 0, 0.75);
+  color: #261404;
+  text-shadow: 0 1px 0 rgba(255, 198, 120, 0.45);
+  font-weight: 900;
+}
+
+.ib-btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ============================================================================
+ * TOP-CENTER SILVER TRAPEZOIDAL CROSSED-SWORDS NOTCH (step_177 & step_356!)
+ * ============================================================================ */
+.ib-top-sword-notch {
+  position: relative;
+  width: 56px;
+  height: 32px;
+  background: linear-gradient(180deg, #aebac8 0%, #626e7c 48%, #343d48 100%);
+  clip-path: polygon(0 0, 100% 0, 80% 100%, 20% 100%);
+  border-top: 1px solid #eef6ff;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
+  z-index: 26;
+}
+
+.ib-top-sword-notch::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: linear-gradient(180deg, #7f8c9b 0%, #46505c 100%);
+  clip-path: polygon(2% 0, 98% 0, 79% 96%, 21% 96%);
+  z-index: -1;
+}
+
+.ib-top-sword-notch span {
+  color: #f4f9ff;
+  font-size: 1.05rem;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+}
+
+/* ============================================================================
+ * SCREEN 01: BOOT SPLASH & LIVE 3D TITLE SCREEN
+ * ============================================================================ */
+.ib-splash-overlay {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+  pointer-events: auto;
+}
+
+.ib-splash-crest {
+  font-family: var(--ib-font-serif);
+  font-size: clamp(1.4rem, 3.6vw, 2.6rem);
+  letter-spacing: 0.18em;
+  color: var(--ib-bevel-silver);
+}
+
+.ib-splash-sub {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  letter-spacing: 0.22em;
+  color: var(--ib-bevel-gold);
+}
+
+.ib-title-layout {
+  position: absolute;
+  inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+}
+
+.ib-title-topbar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ib-title-logo-img {
+  width: min(54vw, 500px);
+  max-height: 34dvh;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.85));
+}
+
+.ib-tap-start-prompt {
+  pointer-events: auto;
+  cursor: pointer;
+  font-family: var(--ib-font-display);
+  font-weight: 800;
+  font-size: clamp(1.1rem, 2.3vw, 1.6rem);
+  letter-spacing: 0.16em;
+  color: var(--ib-gold-bright);
+  padding: 14px 32px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+  animation: ibPulseAlpha 1.6s ease-in-out infinite;
+}
+
+@keyframes ibPulseAlpha {
+  0%, 100% { opacity: 1.0; transform: scale(1.0); }
+  50% { opacity: 0.48; transform: scale(0.985); }
+}
+
+.ib-mode-bar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ============================================================================
+ * SCREEN 02: CUTSCENE LETTERBOX & PANGEAN SUBTITLE BAR (step_315_shot_1)
+ * ============================================================================ */
+.ib-letterbox-top,
+.ib-letterbox-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 22;
+}
+
+.ib-letterbox-top {
+  top: 0;
+  height: max(8dvh, calc(var(--safe-top) + 32px));
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 var(--safe-right);
+}
+
+.ib-letterbox-bottom {
+  bottom: 0;
+  min-height: max(12dvh, calc(var(--safe-bottom) + 52px));
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.55) 68%, rgba(0, 0, 0, 0) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 10px calc(var(--safe-left) + 24px) calc(var(--safe-bottom) + 8px);
+}
+
+.ib-subtitle-text {
+  font-family: var(--ib-font-ui);
+  font-weight: 700;
+  font-size: clamp(1.02rem, 2.2vw, 1.42rem);
+  color: #ffffff;
+  text-align: center;
+  line-height: 1.35;
+  text-shadow: 0 2px 4px #000, 0 0 12px #000;
+}
+
+.ib-subtitle-pangean {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--ib-bevel-gold);
+  opacity: 0.9;
+  margin-bottom: 3px;
+  text-shadow: 0 1px 4px #000;
+}
+
+.ib-skip-pill {
+  pointer-events: auto;
+  cursor: pointer;
+  background: rgba(16, 26, 40, 0.88);
+  border: 1.5px solid var(--ib-shield-soft);
+  color: #ffffff;
+  font-family: var(--ib-font-display);
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  padding: 6px 15px;
+  border-radius: 999px;
+}
+
+/* ============================================================================
+ * SCREEN 03: EXPLORATION HUD (step_356_shot_1 & step_356_shot_2)
+ * ============================================================================ */
+.ib-exp-top-center {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ib-exp-helmet-hub {
+  position: absolute;
+  top: var(--safe-top);
+  right: var(--safe-right);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(8, 14, 22, 0.76);
+  border: 1.5px solid rgba(220, 230, 242, 0.55);
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+}
+
+.ib-exp-sp-badge {
+  background: #1d6b38;
+  border: 1.5px solid var(--ib-mastery-green);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  animation: ibPulseAlpha 1.2s infinite;
+}
+
+.ib-world-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ib-blue-path-ring {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid var(--ib-shield-cyan);
+  background: radial-gradient(circle, rgba(0, 216, 255, 0.34) 0%, rgba(0, 38, 72, 0.62) 75%);
+  box-shadow: 0 0 18px rgba(0, 216, 255, 0.85), inset 0 0 10px rgba(140, 235, 255, 0.65);
+  display: grid;
+  place-items: center;
+  animation: ibNodeRipple 1.5s ease-in-out infinite;
+}
+
+@keyframes ibNodeRipple {
+  0%, 100% { transform: scale(1.0); box-shadow: 0 0 14px rgba(0, 216, 255, 0.68); }
+  50% { transform: scale(1.08); box-shadow: 0 0 26px rgba(120, 235, 255, 0.98); }
+}
+
+.ib-engage-reticle {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: 3px solid #ff4d4d;
+  background: radial-gradient(circle, rgba(220, 38, 28, 0.45) 0%, rgba(20, 10, 14, 0.75) 75%);
+  box-shadow: 0 0 24px rgba(255, 68, 56, 0.88);
+  display: grid;
+  place-items: center;
+  font-size: 1.55rem;
+  animation: ibNodeRipple 1.25s ease-in-out infinite;
+}
+
+.ib-loot-target {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(10, 16, 26, 0.82);
+  border: 1.5px solid var(--ib-gold-bright);
+  color: var(--ib-gold-bright);
+  font-size: 0.76rem;
+  font-weight: 800;
+  box-shadow: 0 0 16px rgba(255, 226, 140, 0.55);
+}
+
+/* Glossy 3D Royal-Blue Spherical `!` Button in Bottom-Right (step_356_shot_2!) */
+.ib-inspect-btn {
+  position: absolute;
+  right: var(--safe-right);
+  bottom: var(--safe-bottom);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 24%, rgba(255, 255, 255, 0.85) 0%, rgba(130, 200, 255, 0.45) 22%, transparent 46%),
+    radial-gradient(circle at 50% 55%, #2b82ff 0%, #0d42a6 68%, #071f52 100%);
+  border: 2.5px solid #8cbfff;
+  color: #ffffff;
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 1.75rem;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8), 0 0 18px rgba(43, 130, 255, 0.65);
+}
+
+.ib-inspect-modal {
+  position: absolute;
+  right: var(--safe-right);
+  bottom: calc(var(--safe-bottom) + 66px);
+  width: min(330px, 44vw);
+  padding: 13px 15px;
+  pointer-events: auto;
+}
+
+/* ============================================================================
+ * SCREEN 04: 1:1 ACTIVE COMBAT HUD (step_177, step_234, step_246, step_361)
+ * ============================================================================ */
+.ib-combat-top-bridge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 12px;
+  z-index: 24;
+}
+
+.ib-hp-wing-left,
+.ib-hp-wing-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.ib-hp-wing-right {
+  flex-direction: row-reverse;
+}
+
+.ib-hp-track {
+  position: relative;
+  flex: 1;
+  height: 13px;
+  background: rgba(6, 10, 18, 0.86);
+  border: 1.5px solid rgba(150, 168, 190, 0.65);
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+/* Orange-Gold Damage-Drain Trail! */
+.ib-hp-ghost {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #ffd26a 0%, var(--ib-drain-orange) 100%);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ib-hp-fill-player {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, var(--ib-player-hp-hi) 0%, var(--ib-player-hp-blue) 52%, #0c3596 100%);
+  transition: width 0.08s linear;
+}
+
+.ib-hp-fill-titan {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, var(--ib-titan-hp-hi) 0%, var(--ib-titan-hp-crimson) 52%, #7d110a 100%);
+  transition: width 0.08s linear;
+}
+
+.ib-hp-num-left,
+.ib-hp-num-right {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 2px 4px #000, 0 0 8px #000;
+  min-width: 36px;
+}
+
+.ib-hp-num-right {
+  text-align: right;
+}
+
+.ib-pause-medallion {
+  pointer-events: auto;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+}
+
+.ib-titan-meta-strip {
+  position: absolute;
+  top: calc(var(--safe-top) + 22px);
+  left: calc(50% + 36px);
+  right: calc(var(--safe-right) + 66px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  z-index: 20;
+}
+
+.ib-elem-chip {
+  font-family: var(--ib-font-display);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(8, 13, 20, 0.88);
+  border: 1px solid rgba(130, 150, 175, 0.55);
+  text-transform: uppercase;
+}
+
+/* Sapphire-Blue Circular Glass Super & Magic Orbs (z-index: 30 so clicks NEVER get blocked!) */
+.ib-radial-btn {
+  position: absolute;
+  top: calc(var(--safe-top) + 28px);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2.5px solid #6b7d94;
+  display: grid;
+  place-items: center;
+  pointer-events: auto !important;
+  cursor: pointer;
+  z-index: 30;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85), inset 0 3px 6px rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+
+.ib-radial-btn::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 14%;
+  width: 72%;
+  height: 36%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.ib-radial-super {
+  left: var(--safe-left);
+}
+
+.ib-radial-magic {
+  right: var(--safe-right);
+}
+
+.ib-radial-btn.is-ready {
+  border-color: #aee6ff;
+  box-shadow: 0 0 22px rgba(48, 168, 255, 0.95), inset 0 0 14px rgba(145, 228, 255, 0.78);
+  animation: ibNodeRipple 1.15s ease-in-out infinite;
+}
+
+/* Sleek Double-Line Corner Dodge Chevrons & Metallic-Blue Shield Crest (step_177_shot_1) */
+.ib-dodge-btn {
+  position: absolute;
+  bottom: var(--safe-bottom);
+  width: calc(70px * var(--dodge-scale));
+  height: calc(70px * var(--dodge-scale));
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+  z-index: 28;
+  opacity: 0.78;
+  color: #dce8f6;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.92));
+  transition: transform 0.05s ease, opacity 0.08s ease;
+}
+
+.ib-dodge-btn > * {
+  pointer-events: none;
+  user-select: none;
+}
+
+.ib-dodge-left {
+  left: var(--safe-left);
+}
+
+.ib-dodge-right {
+  right: var(--safe-right);
+}
+
+.ib-dodge-btn:active,
+.ib-dodge-btn.is-active {
+  opacity: 1.0;
+  transform: scale(0.92);
+  color: var(--ib-shield-cyan);
+}
+
+.ib-shield-btn {
+  position: absolute;
+  bottom: var(--safe-bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78px;
+  height: 74px;
+  background: url("../assets/ui/shield_crest.png") center / contain no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+  z-index: 28;
+  filter: drop-shadow(0 0 14px rgba(56, 178, 255, 0.72));
+  transition: transform 0.06s ease, filter 0.1s ease;
+}
+
+.ib-shield-btn > * {
+  pointer-events: none;
+  user-select: none;
+}
+
+.ib-shield-btn.is-blocking {
+  transform: translateX(-50%) scale(1.07);
+  filter: drop-shadow(0 0 20px rgba(110, 232, 255, 0.98));
+}
+
+.ib-shield-btn.is-impact {
+  filter: drop-shadow(0 0 24px rgba(255, 152, 36, 0.98)) brightness(1.28);
+}
+
+.ib-shield-btn.is-broken {
+  opacity: 0.55;
+  filter: grayscale(0.75) drop-shadow(0 0 12px rgba(224, 58, 58, 0.92));
+}
+
+/* Hide bottom Shield & Dodge buttons during Slow-Mo Magic Rune Cast (step_246_shot_2!) */
+.ib-combat-screen.is-magic-casting .ib-shield-btn,
+.ib-combat-screen.is-magic-casting .ib-dodge-btn {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.ib-shield-num {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 1.45rem;
+  color: #ffffff;
+  text-shadow: 0 2px 5px #000;
+  margin-top: -3px;
+}
+
+/* Bold Cyan Eurostile Callouts (HUGE HIT, PARRY BREAK!, BLOCK BREAK! — step_361 & step_27) */
+.ib-callout-banner {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--safe-top) + 46px);
+  transform: translateX(-50%);
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: clamp(1.5rem, 3.8vw, 2.55rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #74dcff;
+  -webkit-text-stroke: 1.5px #0c2238;
+  text-shadow: 0 3px 0 #071320, 0 0 20px rgba(68, 196, 255, 0.65);
+  animation: ibBannerPop 0.78s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+}
+
+@keyframes ibBannerPop {
+  0% { opacity: 0; transform: translateX(-50%) scale(1.42); }
+  18% { opacity: 1; transform: translateX(-50%) scale(1.0); }
+  78% { opacity: 1; transform: translateX(-50%) scale(1.0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.96); }
+}
+
+.ib-stab-reticle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 3.5px solid #48ccff;
+  background: radial-gradient(circle, rgba(72, 204, 255, 0.25) 0%, transparent 70%);
+  box-shadow: 0 0 22px #24b8ff, inset 0 0 12px rgba(255, 255, 255, 0.85);
+  pointer-events: auto;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.ib-stab-bullseye {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 12px #48ccff;
+}
+
+.ib-clash-widget {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+  width: 132px;
+  height: 132px;
+  pointer-events: auto;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.ib-damage-float {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 1.5rem;
+  text-shadow: 0 2px 6px #000;
+  animation: ibDamageRise 0.65s ease-out forwards;
+}
+
+@keyframes ibDamageRise {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 42px)) scale(0.92); }
+}
+
+/* 0.12x Slow-Mo Magic Rune Canvas + Bottom Neon-Blue Spell Guides (step_246_shot_2!) */
+.ib-rune-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  background: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.04) 0%, rgba(4, 10, 22, 0.42) 100%);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--safe-top) var(--safe-right) calc(var(--safe-bottom) + 6px) var(--safe-left);
+}
+
+.ib-rune-draw-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  z-index: 1;
+}
+
+.ib-rune-guides-bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(28px, 7vw, 76px);
+  pointer-events: none;
+  padding-bottom: 2px;
+}
+
+.ib-rune-guide-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ib-rune-guide-svg {
+  width: 68px;
+  height: 68px;
+  filter: drop-shadow(0 0 8px #2ea8ff) drop-shadow(0 0 18px #0077ff);
+}
+
+.ib-rune-guide-caption {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 0.86rem;
+  letter-spacing: 0.06em;
+  color: #e8f6ff;
+  text-shadow: 0 2px 5px #000, 0 0 10px rgba(0, 140, 255, 0.85);
+}
+
+/* ============================================================================
+ * SCREEN 05: 1:1 FULL-BLEED 3D INVENTORY / STORE SCREEN (step_315_shot_2!)
+ * ============================================================================ */
+.ib-store-screen,
+.ib-store-screen.turntable-passthrough {
+  background: transparent !important;
+  pointer-events: auto;
+  position: absolute;
+  inset: 0;
+}
+
+/* Left 42% Translucent Scanline Column */
+.ib-inv-left-rail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 42%;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(6, 12, 20, 0.68) 0px,
+      rgba(6, 12, 20, 0.68) 3px,
+      rgba(18, 30, 44, 0.48) 3px,
+      rgba(18, 30, 44, 0.48) 6px
+    );
+  border-right: 1.5px solid rgba(120, 165, 205, 0.35);
+  backdrop-filter: blur(10px) saturate(1.25);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--safe-top) 12px var(--safe-bottom) var(--safe-left);
+  z-index: 5;
+}
+
+.ib-inv-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Split Silver/Blue $/✓ Mode Medallion from step_315_shot_2 */
+.ib-inv-mode-orb {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2e84ff 0%, #194b96 48%, #5e6875 52%, #2c333c 100%);
+  border: 2.5px solid #c8daee;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.9rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+  flex-shrink: 0;
+}
+
+.ib-inv-title {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: clamp(1.35rem, 2.8vw, 2.05rem);
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+}
+
+/* Vertical 3D-Depth Floating Item Carousel */
+.ib-inv-carousel {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 6px;
+  touch-action: pan-y;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.ib-carousel-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(10, 18, 28, 0.42);
+  border: 1px solid rgba(130, 160, 190, 0.22);
+  cursor: pointer;
+  transform: scale(0.88);
+  opacity: 0.68;
+  transition: transform 0.16s ease, opacity 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.ib-carousel-card.is-selected {
+  transform: scale(1.0);
+  opacity: 1.0;
+  background: linear-gradient(90deg, rgba(24, 58, 96, 0.75) 0%, rgba(12, 26, 44, 0.45) 100%);
+  border-color: rgba(108, 226, 255, 0.85);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+}
+
+.ib-carousel-thumb {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.85));
+  flex-shrink: 0;
+}
+
+.ib-carousel-eq-tick {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #63c4ff, #1254b5);
+  border: 1.5px solid #d4f0ff;
+  color: #9effc4;
+  font-size: 0.8rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(48, 168, 255, 0.85);
+}
+
+/* Bottom-Left Infinity `∞` Filter Bar (step_315_shot_2!) */
+.ib-inv-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+}
+
+.ib-infinity-orb {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #58b8ff, #0f4699);
+  border: 2px solid #bce4ff;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 1.15rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(48, 168, 255, 0.75);
+}
+
+/* Right 58% Full-Bleed 3D Portrait Stage & Floating Overlay */
+.ib-inv-right-stage {
+  position: absolute;
+  left: 42%;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) 18px;
+  cursor: grab;
+}
+
+.ib-gold-readout {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: clamp(1.3rem, 2.6vw, 1.95rem);
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+}
+
+.ib-gold-readout .ib-dollar {
+  color: #eac15a;
+  margin-right: 2px;
+}
+
+/* Compact Circular Glowing Sapphire ✓ Equip / $ Buy Medallion (932x430 V3.1 fit!) */
+.ib-action-orb-lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 24%, rgba(255, 255, 255, 0.72) 0%, rgba(125, 200, 255, 0.25) 28%, transparent 52%),
+    radial-gradient(circle at 50% 55%, #2b86ff 0%, #103d91 70%, #081c47 100%);
+  border: 2.5px solid #101824;
+  box-shadow: 0 0 18px rgba(43, 134, 255, 0.82), inset 0 0 10px rgba(130, 220, 255, 0.65);
+  color: #a6ffcb;
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 1.35rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+  flex-shrink: 0;
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.ib-action-orb-lg:active {
+  transform: scale(0.94);
+}
+
+.ib-action-orb-lg.is-buy {
+  color: #ffe28c;
+  font-size: 0.82rem;
+}
+
+/* Sleek 24px Single-Row Glowing Ice-Blue MASTERED / MASTERY Progress Bar (V3.1 <=118px card!) */
+.ib-ice-mastery-banner {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  min-height: 24px;
+  border-radius: 5px;
+  background: rgba(8, 20, 38, 0.86);
+  border: 1.5px solid #2b6cb8;
+  box-shadow: 0 0 14px rgba(48, 168, 255, 0.48), inset 0 0 10px rgba(72, 190, 255, 0.28);
+  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.ib-ice-mastery-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #3ea8eb 0%, #74dcff 50%, #2a8fd4 100%);
+  transition: width 0.25s ease-out;
+}
+
+.ib-ice-mastery-banner.is-mastered {
+  border-color: #6ce2ff;
+  box-shadow: 0 0 18px rgba(108, 226, 255, 0.8);
+}
+
+.ib-ice-mastery-title {
+  position: relative;
+  z-index: 2;
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(4, 18, 38, 0.98);
+  white-space: nowrap;
+}
+
+.ib-ice-mastery-sub {
+  position: relative;
+  z-index: 2;
+  font-family: var(--ib-font-display);
+  font-weight: 800;
+  font-size: 0.72rem;
+  color: #eefaff;
+  text-shadow: 0 1px 4px rgba(4, 18, 38, 0.98);
+  white-space: nowrap;
+}
+
+/* Inline Compact Dark Glass Stat Pills (`+12 ATK`, `+19 SHD`, `FIRE 1`, `LifeDrop+`) */
+.ib-dark-stat-stack {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.ib-dark-stat-pill {
+  min-width: 0;
+  padding: 3px 8px;
+  background: rgba(6, 10, 16, 0.86);
+  border: 1px solid rgba(120, 140, 165, 0.52);
+  border-radius: 3px;
+  font-family: var(--ib-font-display);
+  font-weight: 800;
+  font-size: 0.74rem;
+  line-height: 1.15;
+  color: #ffffff;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+/* ============================================================================
+ * SCREENS 06-09: MODALS, BLOODLINE CARD & ARENA PVP HUD
+ * ============================================================================ */
+.ib-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 7, 12, 0.78);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+
+.ib-modal-card {
+  width: min(680px, 92vw);
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 18px 22px;
+  touch-action: pan-y;
+}
+
+.ib-xp-slot-wasted {
+  color: var(--ib-wasted-red);
+  font-weight: 800;
+}
+
+.ib-bloodline-blackout {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 38%, rgba(18, 30, 48, 0.72) 0%, rgba(2, 4, 8, 0.96) 80%);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+/* Translucent Night-Citadel Passthrough for "20 YEARS LATER..." Bloodline Card (final_step_366!) */
+.ib-bloodline-card-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 44%, rgba(6, 12, 24, 0.34) 0%, rgba(2, 5, 12, 0.76) 88%);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-shadow: 0 3px 14px #000, 0 0 24px rgba(0, 0, 0, 0.95);
+}
+
+/* Cutscene Bottom-Right Brushed-Silver `>>` Skip Chevron (step_356_shot_1!) */
+.ib-cutscene-ff-btn {
+  position: absolute;
+  right: var(--safe-right);
+  bottom: var(--safe-bottom);
+  z-index: 28;
+  pointer-events: auto;
+  cursor: pointer;
+  background: rgba(8, 12, 20, 0.52);
+  border: 1.5px solid rgba(220, 232, 246, 0.55);
+  border-radius: 6px;
+  padding: 5px 12px;
+  color: #e8f2ff;
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 1.15rem;
+  letter-spacing: -1px;
+  text-shadow: 0 2px 6px #000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+  opacity: 0.78;
+  transition: opacity 0.15s ease, transform 0.08s ease;
+}
+
+.ib-cutscene-ff-btn:hover,
+.ib-cutscene-ff-btn.is-revealed {
+  opacity: 1.0;
+  border-color: var(--ib-shield-cyan);
+}
+
+.ib-titan-speed-rail {
+  position: absolute;
+  left: var(--safe-left);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: min(210px, 52dvh);
+  background: rgba(10, 18, 28, 0.9);
+  border: 2px solid var(--ib-bevel-gold);
+  border-radius: 10px;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 4px;
+}
+
+.ib-chain-pips {
+  position: absolute;
+  top: calc(var(--safe-top) + 42px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7px;
+}
+
+.ib-chain-pip {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--ib-bevel-gold);
+  background: rgba(30, 40, 52, 0.85);
+}
+
+.ib-chain-pip.is-filled {
+  background: var(--ib-gold-bright);
+  box-shadow: 0 0 8px var(--ib-gold-bright);
+}
+
+.ib-fury-skull-pop {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(224, 42, 42, 0.88), rgba(64, 8, 12, 0.95));
+  border: 2.5px solid #ff9e9e;
+  pointer-events: auto;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  box-shadow: 0 0 18px rgba(255, 56, 56, 0.95);
+}
+
+/* Toast Banner — strictly hidden when empty or .is-hidden, placed cleanly below top HUD! */
+.ib-achievement-toast {
+  position: fixed;
+  top: calc(var(--safe-top) + 52px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: rgba(12, 22, 34, 0.94);
+  border: 1.5px solid var(--ib-gold-bright);
+  color: var(--ib-gold-bright);
+  font-family: var(--ib-font-display);
+  font-weight: 800;
+  font-size: 0.82rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
+.ib-achievement-toast:empty {
+  display: none !important;
+}

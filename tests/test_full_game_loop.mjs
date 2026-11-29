@@ -1,0 +1,1006 @@
+/**
+ * End-to-End Integration Test Suite for `public/js/main.js` (`InfinityBladeGame`)
+ * Exercises all 30 integrated modules across the complete Infinity Blade (2010, v1.0-v1.4) loop:
+ *   1. Title Screen + QA Query Params (`?autostart=prologue|combat|throne|rebirth|store|survivor|pvp`)
+ *   2. Prologue (`NODE_00`) -> Secret Negative Bloodlines (`-1..-10` `Dark Mech` unlock) AND Normal Prologue -> `"Padre, vego vonzé"`
+ *   3. Castle Exploration (`NODE_01..18`): Catmull-Rom Spline Walk, Pan, 3D Raycast Pickup/Chest/Obelisk Taps & Forks
+ *   4. Character/Store (`Screen 05`): Buy, Equip (`attachEquipment` live 3D `.glb` swap), Instant Gold Mastery, Stat Alloc, Out-of-Combat Potion
+ *   5. Full 3D Combat: Combos, Sword Trails (`#FF5A1F` vs `#00D8FF` `wpn_43`), Parry/Shield/Magic/Super, 1st & 2nd Giant Weapon Disarm `.glb` Swap
+ *   6. Bosses & Endings: Raidriar `<=33% HP` Diegetic Choice -> Ending A & Ending B (`BEACONS`), Soul Cells (`Dragoor` drops), `Zero Mech -> Archarin` Zero-Heal Mirror Duel -> Ending C (`EARTH_MOON`) -> `NewGame+`
+ *   7. Update 1.3 Arena Modes: Single-Player Survivor (HP persistence + Armor Full-Heal) & 1v1 Play-as-Titan PvP
+ *   8. Full UIManager DOM Wiring (`bootInfinityBladeBrowser`, `SUBMIT_MAGIC_RUNE_STROKES` Y-inversion, Store/Character actions & Ending A flow)
+ */
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  InfinityBladeGame,
+  bootInfinityBladeBrowser,
+  compileCutsceneForUI,
+  syncSaveSlotState,
+} from '../public/js/main.js';
+import { DIR, DIR_VECTORS } from '../public/js/combat/gestures.js';
+import { DUEL_STATES, FIXED_DT } from '../public/js/combat/combat_fsm.js';
+import { CUTSCENES } from '../public/js/data/dialogue_pangean.js';
+import { UI_SCREENS } from '../public/js/ui/ui_manager.js';
+
+function makeMemoryStorage() {
+  const map = new Map();
+  return {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(String(k), String(v)),
+    removeItem: (k) => map.delete(k),
+    clear: () => map.clear(),
+  };
+}
+
+/**
+ * Minimal zero-dependency Mock DOM supporting `UIManager` + all 9 UI screens in `node --test`.
+ */
+function createMockDOM() {
+  class MockClassList {
+    constructor(el) {
+      this.el = el;
+      this.set = new Set();
+    }
+    _syncFromAttr(str) {
+      this.set.clear();
+      for (const tok of String(str || '').split(/\s+/).filter(Boolean)) {
+        this.set.add(tok);
+      }
+    }
+    _syncToAttr() {
+      this.el._className = [...this.set].join(' ');
+    }
+    add(...tokens) {
+      for (const t of tokens) if (t) this.set.add(t);
+      this._syncToAttr();
+    }
+    remove(...tokens) {
+      for (const t of tokens) this.set.delete(t);
+      this._syncToAttr();
+    }
+    contains(t) {
+      return this.set.has(t);
+    }
+    toggle(t, force) {
+      const shouldAdd = force !== undefined ? Boolean(force) : !this.set.has(t);
+      if (shouldAdd) this.set.add(t);
+      else this.set.delete(t);
+      this._syncToAttr();
+      return shouldAdd;
+    }
+  }
+
+  class MockElement {
+    constructor(tagName, ownerDocument) {
+      this.tagName = String(tagName || 'div').toUpperCase();
+      this.ownerDocument = ownerDocument;
+      this.id = '';
+      this._className = '';
+      this.classList = new MockClassList(this);
+      this.dataset = {};
+      this.attributes = new Map();
+      this.style = {
+        setProperty(k, v) {
+          this[k] = v;
+        },
+      };
+      this.children = [];
+      this.parentNode = null;
+      this.textContent = '';
+      this._innerHTML = '';
+      this.listeners = new Map();
+      this.width = 960;
+      this.height = 540;
+      this.clientWidth = 960;
+      this.clientHeight = 540;
+    }
+    get className() {
+      return this._className;
+    }
+    set className(v) {
+      this._className = String(v || '');
+      this.classList._syncFromAttr(this._className);
+    }
+    get firstChild() {
+      return this.children[0] || null;
+    }
+    get parentElement() {
+      return this.parentNode;
+    }
+    click() {
+      const ClickEventCtor = globalThis.Event || null;
+      const ev = typeof ClickEventCtor === 'function'
+        ? new ClickEventCtor('click', { bubbles: true, cancelable: true })
+        : { type: 'click', bubbles: true };
+      this.dispatchEvent(ev);
+    }
+    get innerHTML() {
+      return this._innerHTML;
+    }
+    set innerHTML(html) {
+      this._innerHTML = String(html || '');
+      this.children = [];
+      // Materialize lightweight elements for `[data-...]` attributes so `.querySelector('[data-...]')` works!
+      const tagRegex = /<([a-zA-Z0-9-]+)([^>]*)>/g;
+      let match;
+      while ((match = tagRegex.exec(this._innerHTML)) !== null) {
+        const tag = match[1];
+        const attrs = match[2] || '';
+        if (tag.startsWith('/')) continue;
+        const child = new MockElement(tag, this.ownerDocument);
+        const idM = attrs.match(/\bid="([^"]+)"/);
+        if (idM) child.id = idM[1];
+        const clsM = attrs.match(/\bclass="([^"]+)"/);
+        if (clsM) child.className = clsM[1];
+        const dataRegex = /\b(data-[a-zA-Z0-9-]+)(?:="([^"]*)")?/g;
+        let dm;
+        while ((dm = dataRegex.exec(attrs)) !== null) {
+          child.attributes.set(dm[1], dm[2] ?? '');
+        }
+        child.parentNode = this;
+        this.children.push(child);
+      }
+    }
+    setAttribute(k, v) {
+      if (k === 'id') this.id = String(v);
+      else if (k === 'class') this.className = String(v);
+      this.attributes.set(k, String(v));
+    }
+    getAttribute(k) {
+      return this.attributes.get(k) ?? null;
+    }
+    appendChild(child) {
+      if (!child) return child;
+      child.parentNode = this;
+      this.children.push(child);
+      return child;
+    }
+    append(...nodes) {
+      for (const n of nodes) {
+        if (n && typeof n === 'object') this.appendChild(n);
+      }
+    }
+    remove() {
+      if (!this.parentNode) return;
+      const idx = this.parentNode.children.indexOf(this);
+      if (idx >= 0) this.parentNode.children.splice(idx, 1);
+      this.parentNode = null;
+    }
+    getBoundingClientRect() {
+      return { left: 0, top: 0, width: this.width || 960, height: this.height || 540 };
+    }
+    getContext() {
+      return null;
+    }
+    addEventListener(type, fn) {
+      if (!this.listeners.has(type)) this.listeners.set(type, new Set());
+      this.listeners.get(type).add(fn);
+    }
+    removeEventListener(type, fn) {
+      this.listeners.get(type)?.delete(fn);
+    }
+    dispatchEvent(evt) {
+      if (typeof globalThis.Event === 'function' && evt instanceof globalThis.Event) {
+        try {
+          Object.defineProperty(evt, 'target', { value: this, configurable: true });
+        } catch (_) {}
+        for (const fn of this.listeners.get(evt.type) || []) {
+          fn(evt);
+        }
+        return true;
+      }
+      const e = {
+        type: evt?.type,
+        target: this,
+        cancelable: true,
+        preventDefault() {},
+        stopPropagation() {},
+        ...evt,
+      };
+      for (const fn of this.listeners.get(e.type) || []) {
+        fn(e);
+      }
+      return true;
+    }
+    _matchesSingle(sel) {
+      const s = sel.trim();
+      if (!s) return false;
+      if (s.startsWith('#')) return this.id === s.slice(1);
+      if (s.startsWith('.')) return this.classList.contains(s.slice(1));
+      if (s.startsWith('[') && s.endsWith(']')) {
+        const inner = s.slice(1, -1);
+        const eqIdx = inner.indexOf('=');
+        if (eqIdx < 0) return this.attributes.has(inner);
+        const key = inner.slice(0, eqIdx).trim();
+        const val = inner.slice(eqIdx + 1).trim().replace(/^['"]|['"]$/g, '');
+        return this.attributes.get(key) === val;
+      }
+      return this.tagName === s.toUpperCase();
+    }
+    matches(selectorList) {
+      return String(selectorList)
+        .split(',')
+        .some((sel) => this._matchesSingle(sel));
+    }
+    closest(selectorList) {
+      let cur = this;
+      while (cur) {
+        if (typeof cur.matches === 'function' && cur.matches(selectorList)) return cur;
+        cur = cur.parentNode;
+      }
+      return null;
+    }
+    querySelector(selectorList) {
+      for (const child of this.children) {
+        if (child.matches(selectorList)) return child;
+        const found = child.querySelector(selectorList);
+        if (found) return found;
+      }
+      return null;
+    }
+    querySelectorAll(selectorList) {
+      const out = [];
+      for (const child of this.children) {
+        if (child.matches(selectorList)) out.push(child);
+        out.push(...child.querySelectorAll(selectorList));
+      }
+      return out;
+    }
+  }
+
+  const winListeners = new Map();
+  const mockWin = {
+    addEventListener(t, fn) {
+      if (!winListeners.has(t)) winListeners.set(t, new Set());
+      winListeners.get(t).add(fn);
+    },
+    removeEventListener(t, fn) {
+      winListeners.get(t)?.delete(fn);
+    },
+    dispatchEvent(e) {
+      for (const fn of winListeners.get(e.type) || []) fn(e);
+    },
+  };
+
+  const doc = {
+    defaultView: mockWin,
+    readyState: 'complete',
+    documentElement: new MockElement('html', null),
+    body: null,
+    createElement(tag) {
+      return new MockElement(tag, doc);
+    },
+    querySelector(sel) {
+      return doc.body.querySelector(sel);
+    },
+    querySelectorAll(sel) {
+      return doc.body.querySelectorAll(sel);
+    },
+    addEventListener() {},
+  };
+  doc.documentElement.ownerDocument = doc;
+  doc.body = new MockElement('body', doc);
+  doc.documentElement.appendChild(doc.body);
+
+  const canvas = doc.createElement('canvas');
+  canvas.id = 'game-canvas';
+  canvas.className = 'ib-webgl-canvas';
+  doc.body.appendChild(canvas);
+
+  const uiRoot = doc.createElement('div');
+  uiRoot.id = 'ui-root';
+  uiRoot.className = 'ib-ui-root';
+  doc.body.appendChild(uiRoot);
+
+  return { doc, mockWin, canvas, uiRoot };
+}
+
+test('Title boot, Pangean Cutscene compiler ("Padre, vego vonzé"), Prologue & Secret Negative Bloodline -1', async () => {
+  const vowCompiled = compileCutsceneForUI(CUTSCENES.SCENE_02_BLOODLINE_VOW);
+  assert.ok(vowCompiled.lines.some((l) => l.pangean.includes('Padre, vego vonzé')));
+
+  // 1) Pure `/` boot enters Title Screen with 3D Knight facing `+Z` turntable camera (`yaw = 0`)
+  const storage = makeMemoryStorage();
+  const game = new InfinityBladeGame({ storageBackend: storage, rng: () => 0.5 });
+  await game.boot({ searchParams: '' });
+  assert.equal(game.phase, 'TITLE');
+  assert.ok(game.sceneActors.siris);
+  assert.equal(game.sceneActors.siris.visible, true);
+  // Facing +Z on Title Screen -> identity quaternion `w ≈ 1, y ≈ 0`
+  assert.ok(Math.abs(game.sceneActors.siris.rotation[3]) > 0.99);
+  assert.ok(game.sceneActors.siris.attachments.has('weapon'));
+  assert.ok(game.sceneActors.siris.attachments.has('shield'));
+  assert.ok(game.sceneActors.siris.attachments.has('helmet'));
+
+  // 2) Secret Negative Bloodline `-1` trigger: die in NODE_00 Prologue with 0 counter-hits!
+  await game.boot({ searchParams: '?autostart=prologue' });
+  assert.equal(game.slot.currentNodeId, 'NODE_00');
+  assert.equal(game.phase, 'COMBAT');
+  assert.equal(game.sceneActors.siris.visible, true);
+  // In Combat (`player` at `+Z`, `titan` at `-Z`):
+  // - Siris rotates `Math.PI` around Y (`|y| ≈ 1, |w| ≈ 0`) to face `-Z` toward Titan!
+  // - Titan keeps `0` yaw (`|w| ≈ 1, |y| ≈ 0`) to face `+Z` toward Siris nose-to-nose!
+  assert.ok(Math.abs(game.sceneActors.siris.rotation[1]) > 0.99, 'Siris must face -Z toward Titan in Combat');
+  assert.ok(Math.abs(game.sceneActors.titan.rotation[3]) > 0.99, 'Titan must face +Z toward Siris in Combat');
+
+  // Let Dark Knight kill Siris without landing any counter-hits
+  game.combatFSM._applyTitanHitToPlayer(9999, 0, null, 'TUTORIAL_FAIL');
+  assert.equal(game.combatFSM.state, DUEL_STATES.PLAYER_DEFEAT);
+
+  // Trigger "Restart Castle" -> Negative Bloodline -1 wearing loaned Dark Mech set!
+  const { triggerNegativeBloodlineFromPrologue } = await import('../public/js/game/bloodlines.js');
+  const negRes = triggerNegativeBloodlineFromPrologue(game.slot, {
+    landedCounterHitsInTutorial: 0,
+    selectedRestartCastle: true,
+  });
+  syncSaveSlotState(game.slot);
+  assert.equal(negRes.enteredNegativeBloodline, true);
+  assert.equal(game.slot.bloodline, -1);
+  assert.equal(game.slot.equipped.weapon, 'wpn_54'); // Dark X-SC2
+  assert.equal(game.slot.equipped.armor, 'arm_09'); // Dark Omega XOS-7
+  assert.ok(game.slot.unlockedAchievements.ach_howd_you_do_that);
+
+  // 3) Normal Prologue path: landing 2 counter-hits on Dark Knight completes Prologue -> Bloodline 1!
+  const game2 = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
+  await game2.boot({ searchParams: '?autostart=prologue' });
+  game2.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
+  game2.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  game2.combatFSM.slashBuffer.reset();
+  game2.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  assert.equal(game2.slot.prologueCompleted, true);
+  assert.equal(game2.slot.bloodline, 1);
+  assert.equal(game2.slot.maxHP, 600);
+  assert.ok(game2.slot.unlockedAchievements.ach_training_day);
+});
+
+test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant 1st/2nd .glb Disarm', async () => {
+  const game = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.25 });
+  await game.boot({ searchParams: '?autostart=combat' });
+  assert.equal(game.slot.currentNodeId, 'NODE_01');
+  assert.equal(game.phase, 'COMBAT');
+
+  // Defeat Horned Guardian in NODE_01 & verify Sword Ribbon Trail sampling during active slash
+  game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
+  game.combatFSM.titan.hp = 10;
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(game.combatFSM.state, DUEL_STATES.FINISHING_BONUS_PHASE);
+  game.advanceTime(1.85); // Complete 1.75s Finishing Bonus in 60Hz steps!
+  assert.ok(game.slot.gold > 0);
+  await game.continueAfterVictoryModal();
+  assert.equal(game.phase, 'EXPLORATION');
+  assert.equal(
+    game.sceneActors.siris.visible,
+    true,
+    '1:1 V2 3rd-Person Exploration must keep Siris visible with Shield & Sword stowed on Chest back mounts!'
+  );
+  assert.equal(game.sceneActors.siris._gearStowedOnBack, true);
+  assert.equal(
+    game.sceneActors.siris.attachments.get('weapon').boneNodeIndex,
+    game.sceneActors.siris.resolveBoneNode('Chest', 3)
+  );
+  assert.equal(
+    game.sceneActors.siris.attachments.get('shield').boneNodeIndex,
+    game.sceneActors.siris.resolveBoneNode('Chest', 3)
+  );
+
+  // Advance to NODE_02 (has free wooden chest_01 + RNG pickups + FORK_A!)
+  const { advanceToCastleNode } = await import('../public/js/game/bloodlines.js');
+  advanceToCastleNode(game.slot, 'NODE_02');
+  await game.enterNode('NODE_02', { skipWalk: false });
+  assert.equal(game.sceneActors.siris.visible, true);
+  assert.equal(game.sceneActors.siris._gearStowedOnBack, true);
+  assert.equal(game.renderer.camera.isWalkingRail, true);
+
+  // Advance simulation until Catmull-Rom entry spline completes walk
+  game.advanceTime((game.exploreSplineDurationSec || 5.0) + 0.25);
+  assert.equal(game.renderer.camera.isWalkingRail, false);
+
+  // Test per-room free-look Pan (`NODE_02` idleYawDeg = 75°) + 3D Raycast Pick onto `chest_01`!
+  const chestProp = game.sceneActors.worldProps.find((p) => p.kind === 'chest');
+  assert.ok(chestProp, 'chest_01 should spawn as a 3D prop in NODE_02');
+  game.panExplorationCamera(-50, -10); // Pan left toward gatehouse stone pillar (`[-4.6, 0, -1.8]`)
+  game.advanceTime(0.65); // Let spring-damper camera settle onto panned target
+  const proj = game.renderer.camera.projectToViewport(
+    [chestProp.position[0], chestProp.position[1] + 0.35, chestProp.position[2]],
+    960,
+    540
+  );
+  assert.equal(proj.visible, true);
+  const pickRes = game.tryPickWorldProp3D(proj.x, proj.y, 960, 540);
+  assert.equal(pickRes?.opened, true);
+  assert.ok(game.slot.currentRun.openedChests.includes('chest_01'));
+
+  // Test Full-Bleed Right-58% 3D Store Portrait (`step_315_shot_2`), Store Buy & 360° Rotation!
+  await game.boot({ searchParams: '?autostart=store' });
+  assert.equal(game.phase, 'STORE');
+  assert.equal(game.sceneActors.siris.visible, true);
+  assert.equal(game.sceneActors.siris._gearStowedOnBack, false);
+  const storeProj = game.renderer.camera.projectToViewport(
+    [
+      game.sceneActors.siris.position[0],
+      game.sceneActors.siris.position[1] + 1.35,
+      game.sceneActors.siris.position[2],
+    ],
+    960,
+    540
+  );
+  assert.equal(storeProj.visible, true);
+  assert.ok(
+    storeProj.x / 960 > 0.54,
+    `Store 3D Siris portrait must project onto the right 58% of viewport (got ${(storeProj.x / 960).toFixed(2)})`
+  );
+  const { buyStoreItem, useHealthPotion } = await import('../public/js/game/progression_xp.js');
+  const buyIB = buyStoreItem(game.slot, 'wpn_43', { autoEquip: true });
+  assert.equal(buyIB.ok, true);
+  await game._applyStorePortraitFraming(null);
+  assert.equal(game.slot.equipped.weapon, 'wpn_43');
+
+  game.slot.currentHP = 200;
+  game.slot.potions.full = 2;
+  const potRes = useHealthPotion(game.slot, 'full', false);
+  assert.equal(potRes.ok, true);
+  assert.equal(game.slot.currentHP, game.slot.maxHP);
+
+  // Test Giant (`titan_22` Feral Troll) 1st & 2nd Weapon Disarm `.glb` attachment swap + `infinity` sword trail!
+  game.currentEncounterSpec = {
+    nodeId: 'NODE_04',
+    titanId: 'titan_22',
+    level: 15,
+    maxHP: 9000,
+    slashDamage: 90,
+    shieldDrain: 3,
+    animRate: 1.0,
+    isBoss: false,
+  };
+  await game.spawnTitanActor('titan_22', [0, 0, -2.2], 0);
+  assert.equal(game.sceneActors.titan.attachments.has('weapon'), true);
+  await game.engageCurrentEncounter({ skipIntro: true });
+
+  // 1st Parry Break -> swaps 1H club to 2H `wpn_giant_trunk.glb` & samples `infinity` sword ribbon trail!
+  game.combatFSM._enterBreakWindow('PARRY_BREAK', 2.95, 6);
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(game.combatFSM.titan.disarmStage, 1);
+  assert.ok(
+    game.sceneActors.titan.attachments.get('weapon').instance.parsed.label.includes('wpn_giant_trunk')
+  );
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  game.stepFrame(FIXED_DT);
+  assert.equal(game.renderer.vfx.trails.get('player_sword')?.paletteKey, 'infinity');
+
+  // 2nd Parry Break -> detaches weapon completely (`Bare-Handed Brawler`)!
+  game.combatFSM._enterBreakWindow('PARRY_BREAK', 2.95, 6);
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(game.combatFSM.titan.disarmStage, 2);
+  assert.equal(game.sceneActors.titan.attachments.has('weapon'), false);
+});
+
+test('Raidriar Ending B (BEACONS Hologram), Soul Cells, Zero Mech -> Archarin Ending C (EARTH_MOON) & Arena Modes', async () => {
+  // 1) Throne Room Raidriar Victory -> Ending B (`BEACONS` Hologram + Store `wpn_43` unlock, NOT free drop!)
+  const game = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
+  await game.boot({ searchParams: '?autostart=throne' });
+  assert.equal(game.slot.currentNodeId, 'NODE_11');
+  assert.equal(game.slot.itemProgress.wpn_43.owned, false);
+
+  // Drop Raidriar to <= 33% HP -> Diegetic Throne Choice -> Reclaim Sword -> Defeat Raidriar!
+  game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+  game.combatFSM.titan.hp = Math.floor(game.combatFSM.titan.maxHP * 0.30);
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(game.combatFSM.state, DUEL_STATES.RAIDRIAR_THRONE_CHOICE);
+  game.combatFSM.chooseReclaimFallenSword();
+
+  game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+  game.combatFSM.titan.hp = 10;
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  game.advanceTime(1.85); // Complete 1.75s Finishing Bonus
+  await game.continueAfterVictoryModal();
+
+  assert.equal(game.renderer.hologramMode, 'BEACONS');
+  assert.equal(game.slot.infinityBladeStoreUnlocked, true);
+  assert.equal(game.slot.itemProgress.wpn_43.owned, false); // Strictly unlocked in Store for 514,900g, never free!
+
+  // 2) Dungeon Soul Cells (`NODE_15` Kuero -> guaranteed `Dragoor` `wpn_44` drop!)
+  const gameCell = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
+  await gameCell.boot({ searchParams: '?autostart=rebirth' });
+  gameCell.slot.soulCellsCleared = { kuero: false, gortoel: false, ealoseum: false };
+  delete gameCell.slot.itemProgress.wpn_44;
+  syncSaveSlotState(gameCell.slot);
+  await gameCell.enterNode('NODE_15', { autoEngage: true, skipIntro: true });
+  gameCell.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+  gameCell.combatFSM.titan.hp = 10;
+  gameCell.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  gameCell.advanceTime(1.85);
+  assert.equal(gameCell.slot.soulCellsCleared.kuero, true);
+  assert.equal(gameCell.slot.itemProgress.wpn_44.owned, true); // Guaranteed Dragoor drop!
+
+  // 3) Rebirth Chamber (`NODE_18`): Zero Mech -> Zero-Heal Mirror-Stat Archarin -> Ending C (`EARTH_MOON`)!
+  const gameRebirth = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
+  await gameRebirth.boot({ searchParams: '?autostart=rebirth' });
+  assert.equal(gameRebirth.combatFSM.titan.id, 'titan_28'); // Phase 1: Zero Mech
+  assert.deepEqual([...gameRebirth.sceneActors.titan.scale], [1, 1, 1]); // Baked .glb scale must not double-scale!
+  assert.equal(gameRebirth.renderer.camera.isGiantRig, true); // Camera still widens FOV to 50° for Giants/Mechs!
+
+  // Damage Siris to 777 HP & 5 Shield, then slay Zero Mech -> must preserve 777 HP & 5 Shield into Archarin!
+  gameRebirth.combatFSM.player.hp = 777;
+  gameRebirth.combatFSM.player.shieldHP = 5;
+  gameRebirth.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+  gameRebirth.combatFSM.titan.hp = 10;
+  gameRebirth.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  gameRebirth.advanceTime(1.85); // Triggers immediate Archarin Phase 2 transition!
+  await new Promise((r) => setTimeout(r, 15));
+
+  assert.equal(gameRebirth.rebirthPhase, 2);
+  assert.equal(gameRebirth.combatFSM.titan.id, 'titan_08'); // Phase 2: Archarin
+  assert.equal(gameRebirth.combatFSM.player.hp, 777); // Zero post-fight heal!
+  assert.equal(gameRebirth.combatFSM.player.shieldHP, 5); // Zero shield refill!
+  assert.equal(
+    gameRebirth.combatFSM.titan.maxHP,
+    Math.max(12000, gameRebirth.combatFSM.player.maxHP)
+  );
+
+  // Defeat Archarin -> Ending C (`EARTH_MOON` hologram + `newGamePlusEligible`)!
+  gameRebirth.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+  gameRebirth.combatFSM.titan.hp = 10;
+  gameRebirth.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  gameRebirth.advanceTime(1.85);
+  await gameRebirth.continueAfterVictoryModal();
+  assert.equal(gameRebirth.renderer.hologramMode, 'EARTH_MOON');
+  assert.equal(gameRebirth.slot.newGamePlusEligible, true);
+
+  // 4) Update 1.3 Survivor Mode & 1v1 Play-as-Titan Mode QA Autostart
+  const gameSurv = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
+  await gameSurv.boot({ searchParams: '?autostart=survivor' });
+  assert.ok(gameSurv.survivorSession);
+  gameSurv.combatFSM.player.hp = 333;
+  gameSurv.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+  gameSurv.combatFSM.titan.hp = 5;
+  gameSurv.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  gameSurv.advanceTime(1.85);
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(gameSurv.survivorSession.persistentHP, 333); // HP persists without auto-regen!
+
+  const gamePvP = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
+  await gamePvP.boot({ searchParams: '?autostart=pvp' });
+  assert.equal(gamePvP.phase, 'ARENA_PVP');
+  assert.ok(gamePvP.arenaTitanCtrl);
+  assert.equal(gamePvP.renderer.camera.isTitanPvp, true);
+  assert.ok(gamePvP.renderer.camera.titanScale > 1.0 || gamePvP.renderer.camera.titanScale === 1.0);
+  // Camera must frame BEHIND the Titan (`z < titanPos.z = -2.2`) looking `+Z` toward AI Knight!
+  assert.ok(
+    gamePvP.renderer.camera.eye[2] < gamePvP.sceneActors.titan.position[2],
+    `PvP Play-as-Titan camera must sit behind Titan at -Z (eye.z=${gamePvP.renderer.camera.eye[2]})`
+  );
+  const sw = gamePvP.arenaTitanCtrl.commandSwipeAttack(DIR.R);
+  gamePvP.combatFSM.startTitanChain([sw]);
+  gamePvP.stepFrame(FIXED_DT);
+  assert.equal(gamePvP.combatFSM.state, DUEL_STATES.TITAN_WINDUP);
+
+  // Verify Round 1 -> Round 2 transition in 1v1 Multiplayer!
+  gamePvP.combatFSM._applyTitanHitToPlayer(99999, 0, null, 'TITAN_KO_KNIGHT');
+  assert.equal(gamePvP.mpMatch.titanWins, 1);
+  assert.equal(gamePvP.mpMatch.round, 2);
+  assert.equal(gamePvP.mpLobbyCountdownSec, 15.0);
+  await gamePvP._launchMultiplayerRound();
+  assert.equal(gamePvP.phase, 'ARENA_PVP');
+  assert.ok(gamePvP.combatFSM);
+  assert.equal(gamePvP.combatFSM.state, DUEL_STATES.NEUTRAL_STANDOFF);
+});
+
+test('Full UIManager DOM mounting (`index.html` IDs), Magic Rune Y-inversion, Store UI actions & Ending A + NG+', async () => {
+  const { doc, canvas, uiRoot } = createMockDOM();
+
+  // Verify `bootInfinityBladeBrowser` discovers `#game-canvas` and `#ui-root` matching `public/index.html`!
+  const bootedGame = await bootInfinityBladeBrowser(doc);
+  assert.ok(bootedGame);
+  assert.equal(bootedGame.canvas, canvas);
+  assert.equal(bootedGame.uiRoot, uiRoot);
+  assert.equal(bootedGame.ui.activeScreen, UI_SCREENS.TITLE);
+
+  // Verify Title Screen `OPEN_ACHIEVEMENTS` modal renders all 15 achievements & closes cleanly!
+  bootedGame.ui.emit('OPEN_ACHIEVEMENTS', {});
+  const achModal = uiRoot.querySelector('[data-achievements-modal]');
+  assert.ok(achModal, 'OPEN_ACHIEVEMENTS must mount [data-achievements-modal] card');
+  assert.equal(achModal.querySelectorAll('[data-ach-id]').length, 15);
+  achModal.querySelector('[data-ach-close]').dispatchEvent({ type: 'click' });
+  assert.equal(uiRoot.querySelector('[data-achievements-modal]'), null);
+  bootedGame.destroy();
+
+  // Verify `SOLO CAMPAIGN` (`START_CAMPAIGN`) plays full real-time Prologue Cutscene (`SCENE_01_PROLOGUE_INTRO`)
+  // instead of auto-skipping in <800ms -> Dark Knight Tutorial -> Raidriar Execution -> `"20 Years Later"` -> `"Padre, vego vonzé"`!
+  const { doc: docPro, canvas: canvasPro, uiRoot: uiRootPro } = createMockDOM();
+  const proGame = new InfinityBladeGame({
+    canvas: canvasPro,
+    uiRoot: uiRootPro,
+    storageBackend: makeMemoryStorage(),
+    rng: () => 0.5,
+  });
+  await proGame.boot({ searchParams: '' });
+  proGame.ui.emit('START_CAMPAIGN', {});
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(proGame.phase, 'CUTSCENE', 'SOLO CAMPAIGN must enter real-time Prologue Cutscene');
+  assert.equal(proGame.ui.activeScreen, UI_SCREENS.CUTSCENE);
+  assert.equal(proGame.activeCutsceneCompiled?.id, 'SCENE_01_PROLOGUE_INTRO');
+  const introDuration = proGame.activeCutsceneCompiled.lines.reduce((s, l) => s + (l.durationSec || 0), 0);
+  assert.ok(introDuration >= 5.5, `Prologue intro cutscene must be >= 5.5s (got ${introDuration}s)`);
+  // Advance past Prologue Intro (`SKIP >>` / `CUTSCENE_COMPLETE`) -> Dark Knight Tutorial!
+  proGame.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(proGame.phase, 'COMBAT');
+  assert.equal(proGame.combatFSM.titan.id, 'titan_17');
+  // Land 2 counter-hits -> Raidriar Execution Cutscene -> `"20 Years Later"` Card -> `"Padre, vego vonzé"` -> `NODE_01`!
+  proGame.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
+  proGame.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  proGame.combatFSM.slashBuffer.reset();
+  proGame.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(proGame.ui.activeScreen, UI_SCREENS.CUTSCENE);
+  assert.equal(proGame.activeCutsceneCompiled?.id, 'SCENE_01_EXECUTION');
+  proGame.ui.emit('CUTSCENE_COMPLETE', {});
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(proGame.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
+  proGame.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(proGame.activeCutsceneCompiled?.id, 'SCENE_02_BLOODLINE_VOW');
+  proGame.ui.emit('CUTSCENE_COMPLETE', {});
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(proGame.slot.currentNodeId, 'NODE_01');
+  assert.equal(proGame.phase, 'EXPLORATION');
+  proGame.destroy();
+
+  // Mount full UIManager-backed game instance with memory storage
+  const { doc: doc2, canvas: canvas2, uiRoot: uiRoot2, mockWin: win2 } = createMockDOM();
+  const game = new InfinityBladeGame({
+    canvas: canvas2,
+    uiRoot: uiRoot2,
+    storageBackend: makeMemoryStorage(),
+    rng: () => 0.5,
+  });
+  await game.boot({ searchParams: '?autostart=throne' });
+  assert.equal(game.ui.activeScreen, UI_SCREENS.COMBAT);
+
+  // Verify `rng_13` Ring spells NEVER resolve to `'undefined'` & carry exact spellId + tier!
+  const allowedSpells = game.combatFSM.magicController.getAllowedSpellIds();
+  const ringSpellObjs = game.combatFSM.magicController.getEquippedRingSpells();
+  assert.deepEqual(allowedSpells, ['heal', 'fire', 'ice']);
+  assert.equal(ringSpellObjs[0].spellId, 'heal');
+  assert.equal(ringSpellObjs[0].tier, 3);
+
+  // Test `E` key (`keydown` with `key: 'e'`) AND `OPEN_MAGIC_CANVAS` -> `0.12x` `MAGIC_RUNE_CANVAS`!
+  win2.dispatchEvent({ type: 'keydown', key: 'e', code: '' });
+  game.stepFrame(FIXED_DT);
+  assert.equal(game.combatFSM.state, DUEL_STATES.MAGIC_RUNE_CANVAS);
+  assert.equal(game.combatFSM.worldTimeScale, 0.12);
+
+  // Draw a clean closed Circle (`O` = Fire) on 960x640 2D Canvas (`+Y` downward -> `yUp = 640 - y`!)
+  const canvasStroke2D = Array.from({ length: 25 }, (_, i) => {
+    const th = (i / 24) * Math.PI * 2;
+    return { x: 480 + 110 * Math.cos(th), y: 320 + 110 * Math.sin(th) };
+  });
+  game.ui.emit('SUBMIT_MAGIC_RUNE_STROKES', { strokes: [canvasStroke2D] });
+  await new Promise((r) => setTimeout(r, 5));
+  assert.notEqual(game.combatFSM.state, DUEL_STATES.MAGIC_RUNE_CANVAS);
+  assert.equal(game.combatFSM.metrics.magicsUsed, 1, 'Fire O rune must cast cleanly (not fizzle on undefined)!');
+
+  // Trigger Raidriar `<=33% HP` Diegetic Throne Choice -> `THRONE_CHOICE_JOIN` -> Ending A!
+  game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+  game.combatFSM.titan.hp = Math.floor(game.combatFSM.titan.maxHP * 0.28);
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(game.ui.activeScreen, UI_SCREENS.THRONE_CHOICE);
+
+  game.ui.emit('THRONE_CHOICE_JOIN', {});
+  assert.ok(game.slot.unlockedAchievements.ach_not_in_kansas);
+  assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE);
+  game.ui.emit('CUTSCENE_COMPLETE', {});
+  assert.equal(game.ui.activeScreen, UI_SCREENS.CREDITS);
+  game.ui.emit('CREDITS_COMPLETE', { endingId: 'ENDING_A' });
+  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
+  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(game.slot.currentNodeId, 'NODE_01');
+  assert.equal(game.ui.activeScreen, UI_SCREENS.EXPLORATION);
+
+  // Test Character/Store UI Actions (`OPEN_CHARACTER_HUB`, `ALLOCATE_STAT_POINT`, `BUY_ITEM`, `START_NEW_GAME_PLUS`)
+  game.slot.unspentSkillPoints = 2;
+  game.slot.gold = 50_000;
+  game.ui.emit('OPEN_CHARACTER_HUB', {});
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(game.ui.activeScreen, UI_SCREENS.CHARACTER_STORE);
+
+  const hpBefore = game.slot.maxHP;
+  game.ui.emit('ALLOCATE_STAT_POINT', { stat: 'health' });
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(game.slot.maxHP, hpBefore + 60); // Canonical IB1 +60 HP per Health point!
+
+  game.ui.emit('BUY_ITEM', { itemId: 'wpn_02' });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(game.slot.equipped.weapon, 'wpn_02');
+
+  // Test `START_NEW_GAME_PLUS` keeps Level & Stats while resetting non-starter inventory for Item^2 re-mastery!
+  const levelBeforeNg = game.slot.level;
+  game.slot.newGamePlusEligible = true;
+  game.ui.emit('START_NEW_GAME_PLUS', {});
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(game.slot.ngPlusCycle, 1);
+  assert.equal(game.slot.level, levelBeforeNg);
+  assert.equal(game.slot.equipped.weapon, 'wpn_01');
+  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
+
+  game.destroy();
+});
+
+test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips, Dual-Wield Offhand, 3D Hurtbox Sparks & AABB Picking', async () => {
+  const game = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.99 });
+  await game.boot({ searchParams: '' });
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+
+  const siris = game.sceneActors.siris;
+  const titan = game.sceneActors.titan;
+  assert.ok(siris && titan);
+
+  // 1) True sword-fighting standoff separation (~2.05m for RIG_A_KNIGHT, closing the old 4.0m air-gap!)
+  const knightSep = Math.hypot(
+    siris.position[0] - titan.position[0],
+    siris.position[2] - titan.position[2]
+  );
+  assert.ok(
+    Math.abs(knightSep - 2.05) < 0.08,
+    `Knight standoff separation must be ~2.05m (got ${knightSep.toFixed(3)}m)`
+  );
+
+  // 2) Shield Block Hold (`Block_Idle` loop + `desiredIdleClip`) & Release (`Idle_Combat`)
+  game.combatFSM.handleIntent({ type: 'BLOCK_START' });
+  assert.equal(siris.desiredIdleClip, 'Block_Idle');
+  assert.equal(siris.activeAnim?.name, 'Block_Idle');
+  assert.equal(siris.animLoop, true);
+  game.combatFSM.handleIntent({ type: 'BLOCK_END' });
+  assert.equal(siris.desiredIdleClip, 'Idle_Combat');
+
+  // 3) Lateral Dodge (`Dodge_Left` clip + lateral shift toward -playerRight up to 0.46m + smooth return!)
+  game.combatFSM.stateTimerSec = 10.0; // Hold AI standoff while testing dodge & guard-deflect
+  const baseX = siris.position[0];
+  game.combatFSM.handleIntent({ type: 'DODGE_START', side: 'LEFT' });
+  assert.equal(siris.activeAnim?.name, 'Dodge_Left');
+  assert.equal(siris.animLoop, false);
+  game.advanceTime(0.18);
+  assert.ok(
+    Math.abs(siris.position[0] - baseX) > 0.18,
+    `Active Dodge_Left must laterally shift Siris in 3D space (got dx=${(siris.position[0] - baseX).toFixed(3)}m)`
+  );
+  game.combatFSM.handleIntent({ type: 'DODGE_END', side: 'LEFT' });
+  game.advanceTime(0.65); // Complete dodge + settle spring back to anchor
+  assert.ok(Math.abs(siris.position[0] - baseX) < 0.05);
+
+  // 4) Guard-deflected swipe plays directional `Slash_*` on Siris + `Block_Impact_Light` on Titan + 120Hz trail + +0.32m lunge!
+  const baseZ = siris.position[2];
+  let lastCallout = null;
+  game.ui = {
+    combatHUD: {
+      showCallout: (text, tone) => { lastCallout = { text, tone }; },
+      update: () => {},
+      flashShieldImpact: () => {},
+      showDamageNumber: () => {},
+    },
+    showScreen: () => {},
+  };
+  game.combatFSM.slashBuffer.reset();
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(siris.activeAnim?.name, 'Slash_R2L');
+  assert.equal(titan.activeAnim?.name, 'Block_Impact_Light');
+  assert.deepEqual(lastCallout, { text: 'Deflected!', tone: 'silver' });
+  game.ui = null;
+  game.advanceTime(0.08);
+  assert.ok(
+    siris.position[2] < baseZ - 0.08,
+    `Active strike lunge must step Siris forward toward Titan (-Z) (got dz=${(siris.position[2] - baseZ).toFixed(3)}m)`
+  );
+  assert.ok(
+    game.renderer.vfx.trails.has('player_sword'),
+    'Guard-deflected slash must still emit 120Hz Siris blade ribbon trail samples!'
+  );
+
+  // 5) Directional & Tempo-Synced Titan Windup (`Attack_Shield_Bash` + `Slash_U2D`) + Titan 120Hz Sword Trail
+  //    + Non-interrupting `NEUTRAL_STANDOFF` while one-shot clip is mid-arc!
+  game.combatFSM.startTitanChain([
+    {
+      moveName: 'Slow Heavy Chop',
+      attackCategory: 'WEAPON_HEAVY',
+      trajectory: 'Up -> Down',
+      windupDurationSec: 0.90,
+      parryable: true,
+      blockBehavior: 'BLOCKABLE',
+      triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+    },
+  ]);
+  const slowSpeed = titan.animSpeed;
+  game.advanceTime(0.40); // Advance past 35% windup backswing into forward blade arc!
+  assert.ok(
+    game.renderer.vfx.trails.has('titan_sword'),
+    'Active Titan weapon slash must emit 120Hz titan_sword ribbon trail samples!'
+  );
+
+  game.combatFSM.startTitanChain([
+    {
+      moveName: 'Shield Slam',
+      attackCategory: 'SHIELD_BASH',
+      trajectory: 'Center',
+      windupDurationSec: 0.24, // Fast windup -> scaled animSpeed > slowSpeed!
+      parryable: false,
+      blockBehavior: 'UNBLOCKABLE',
+      triggersBreakOnDefense: { parry: false, dodge: true, block: false },
+    },
+  ]);
+  assert.equal(titan.activeAnim?.name, 'Attack_Shield_Bash');
+  assert.ok(
+    titan.animSpeed > slowSpeed,
+    `Fast 0.24s windup must tempo-scale Titan clip faster than 0.90s heavy chop (${titan.animSpeed} vs ${slowSpeed})`
+  );
+
+  // Verify `STATE_CHANGED -> NEUTRAL_STANDOFF` does NOT cut off an active Siris one-shot clip!
+  siris.playAnimation('Slash_U2D', { loop: false, speed: 1.0, restart: true });
+  siris.animTime = 0.10;
+  assert.equal(siris.isPlayingOneShot(), true);
+  game.combatFSM._enterState(DUEL_STATES.NEUTRAL_STANDOFF);
+  assert.equal(siris.activeAnim?.name, 'Slash_U2D', 'NEUTRAL_STANDOFF must let active one-shot finish its arc!');
+
+  // 6) 3D Hurtbox Contact Point Clamping (`_compute3DContactPoint`) & Camera-Facing Stab Reticle (`>= 48px`)
+  const contact = game._compute3DContactPoint('player_to_titan');
+  const titanBox = game._getActorHurtboxAABB(titan, game.combatTitanAnchor, 1.0);
+  assert.ok(
+    contact[0] >= titanBox.min[0] - 1e-4 && contact[0] <= titanBox.max[0] + 1e-4 &&
+    contact[1] >= titanBox.min[1] - 1e-4 && contact[1] <= titanBox.max[1] + 1e-4 &&
+    contact[2] >= titanBox.min[2] - 1e-4 && contact[2] <= titanBox.max[2] + 1e-4,
+    '3D contact spark position must lie cleanly inside/on the defender 3D hurtbox AABB!'
+  );
+  game.combatFSM.stabManager.spawnSequence([{ socket: 'chest' }], 1.0);
+  game.combatFSM._enterState(DUEL_STATES.STAB_OPPORTUNITY, 0.75);
+  const stabProj = game._projectActiveStabReticle();
+  assert.ok(stabProj);
+  assert.ok(game.combatFSM.stabManager.activeReticle.hitboxRadius >= 48);
+
+  // 7) Dual-Wield `RIG_C_DUAL` (`titan_21` Kuero) attaches BOTH `'weapon'` AND `'offhand'` (`OffhandMountL`)!
+  await game.enterNode('NODE_15', { autoEngage: true, skipIntro: true });
+  assert.equal(game.sceneActors.titan.attachments.has('weapon'), true);
+  assert.equal(
+    game.sceneActors.titan.attachments.has('offhand'),
+    true,
+    'RIG_C_DUAL Titans (Kuero / Wood Jester / Assassin) must mount a second blade on OffhandMountL!'
+  );
+
+  // 8) Giant (`NODE_18` Zero Mech `RIG_E_MECH`) uses ~2.75m standoff separation!
+  await game.enterNode('NODE_18', { autoEngage: true, skipIntro: true });
+  const mechSep = Math.hypot(
+    game.sceneActors.siris.position[0] - game.sceneActors.titan.position[0],
+    game.sceneActors.siris.position[2] - game.sceneActors.titan.position[2]
+  );
+  assert.ok(
+    Math.abs(mechSep - 2.75) < 0.08,
+    `Giant/Mech standoff separation must be ~2.75m (got ${mechSep.toFixed(3)}m)`
+  );
+});
+
+test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear Animations & Full 22-Stage HumanPlaytestBot', async () => {
+  // 1) Diegetic `Draw_Unsheathe` (`ChestMount -> WeaponMountR/ShieldMountL`) & `Sheathe_Stow` (`WeaponMountR -> ChestMount`)
+  const { canvas: c1, uiRoot: u1 } = createMockDOM();
+  const game = new InfinityBladeGame({
+    canvas: c1,
+    uiRoot: u1,
+    storageBackend: makeMemoryStorage(),
+    rng: () => 0.99,
+  });
+  await game.boot({ searchParams: '' });
+  await game.enterNode('NODE_01', { autoEngage: false, skipWalk: true });
+  assert.equal(game.sceneActors.siris._gearStowedOnBack, true);
+
+  // Engage WITHOUT `skipIntro` -> `Draw_Unsheathe` starts with gear stowed on `ChestMount` at `t=0`,
+  // then transfers smoothly at `t=0.34s` onto `WeaponMountR` & `ShieldMountL`!
+  await game.engageCurrentEncounter({ skipIntro: false });
+  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Draw_Unsheathe');
+  assert.equal(game.sceneActors.siris._gearStowedOnBack, true, 'Gear must remain stowed on ChestMount during initial 0.34s reach');
+  game.advanceTime(0.40);
+  assert.equal(game.sceneActors.siris._gearStowedOnBack, false, 'Gear must smoothly transfer to WeaponMountR/ShieldMountL at t=0.34s');
+  assert.equal(game.renderer.vfx.trails.has('player_sword'), true, 'Draw_Unsheathe flourish must emit 120Hz sword trail');
+  game.advanceTime(0.70);
+  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Idle_Combat', 'Draw_Unsheathe must auto-return to Idle_Combat');
+
+  // Slay Titan -> `BATTLE_VICTORY` triggers `Death_Collapse` on Titan + `Sheathe_Stow` (`0.55s` transfer -> `0.95s` Victory Modal)!
+  game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+  game.combatFSM.titan.hp = 5;
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  game.advanceTime(1.80); // Complete 1.75s Finishing Bonus -> enters `VICTORY_SHEATHE`!
+  assert.equal(game.phase, 'VICTORY_SHEATHE');
+  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Sheathe_Stow');
+  assert.equal(game.sceneActors.titan.activeAnim?.name, 'Death_Collapse');
+  assert.equal(game.sceneActors.siris._gearStowedOnBack, false, 'Sword starts Sheathe_Stow in hand');
+  game.advanceTime(0.60); // Cross 0.55s sheathe apex -> gear transfers onto `ChestMount`!
+  assert.equal(game.sceneActors.siris._gearStowedOnBack, true);
+  game.advanceTime(0.45); // Cross 0.95s -> `UI_SCREENS.VICTORY` modal opens!
+  assert.equal(game.ui.activeScreen, UI_SCREENS.VICTORY);
+  game.destroy();
+
+  // 2) Flicker-Free In-Place Store Gear Swaps (`Equip_*` & `Use_Potion_Drink` preserving Siris instance & turntable yaw!)
+  const { canvas: c2, uiRoot: u2 } = createMockDOM();
+  const storeGame = new InfinityBladeGame({
+    canvas: c2,
+    uiRoot: u2,
+    storageBackend: makeMemoryStorage(),
+    rng: () => 0.5,
+  });
+  await storeGame.boot({ searchParams: '?autostart=store' });
+  storeGame.slot.gold = 900_000;
+  storeGame.slot.currentHP = Math.max(100, storeGame.slot.maxHP - 120);
+  storeGame.slot.potions.full = 2;
+  storeGame._syncCharacterStoreUI();
+  storeGame.ui.emit('ROTATE_KNIGHT_TURNTABLE', { deltaRad: 0.5 });
+  const rotatedYaw = storeGame.storePortraitYawDeg;
+  const origSirisRef = storeGame.sceneActors.siris;
+
+  storeGame.ui.emit('PREVIEW_STORE_ITEM', { itemId: 'wpn_02', category: 'weapon' });
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(storeGame.sceneActors.siris, origSirisRef, 'Weapon swap in Store must update in-place without respawning Siris!');
+  assert.equal(storeGame.storePortraitYawDeg, rotatedYaw);
+  assert.equal(storeGame.sceneActors.siris.activeAnim?.name, 'Equip_Weapon_Flourish');
+
+  storeGame.ui.emit('PREVIEW_STORE_ITEM', { itemId: 'shd_02', category: 'shield' });
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(storeGame.sceneActors.siris, origSirisRef);
+  assert.equal(storeGame.sceneActors.siris.activeAnim?.name, 'Equip_Shield_Brace');
+
+  storeGame.ui.emit('PREVIEW_STORE_ITEM', { itemId: 'hlm_02', category: 'helmet' });
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(storeGame.sceneActors.siris, origSirisRef);
+  assert.equal(storeGame.sceneActors.siris.activeAnim?.name, 'Equip_Helm_Check');
+
+  storeGame.ui.emit('PREVIEW_STORE_ITEM', { itemId: 'rng_02', category: 'ring' });
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(storeGame.sceneActors.siris, origSirisRef);
+  assert.equal(storeGame.sceneActors.siris.activeAnim?.name, 'Equip_Ring_Check');
+
+  storeGame.ui.emit('USE_POTION_OUT_OF_COMBAT', {});
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(storeGame.sceneActors.siris, origSirisRef);
+  assert.equal(storeGame.sceneActors.siris.activeAnim?.name, 'Use_Potion_Drink');
+
+  storeGame.ui.emit('PREVIEW_STORE_ITEM', { itemId: 'arm_02', category: 'armor' });
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(storeGame.sceneActors.siris.activeAnim?.name, 'Equip_Armor_Flex');
+  assert.equal(storeGame.storePortraitYawDeg, rotatedYaw, 'Armor swap must preserve Store turntable yaw!');
+  storeGame.destroy();
+
+  // 3) Full 22-Stage `HumanPlaytestBot` (`?bot=human&fresh=1`) via strictly real DOM events (`0` anomalies)!
+  const { canvas: c3, uiRoot: u3 } = createMockDOM();
+  const botStorage = makeMemoryStorage();
+  const botGame = new InfinityBladeGame({
+    canvas: c3,
+    uiRoot: u3,
+    storageBackend: botStorage,
+    rng: () => 0.42,
+  });
+  // Pre-dirty slot to verify `?fresh=1` resets cleanly back to a brand-new Prologue slot!
+  botGame.slot.prologueCompleted = true;
+  botGame.slot.bloodline = 4;
+  botGame.saveSystem.saveSlot(botGame.activeSlotIndex, botGame.slot);
+
+  await botGame.boot({ searchParams: '?bot=human&fresh=1' });
+  assert.equal(botGame.slot.prologueCompleted, false, '?fresh=1 must reset active slot to fresh Prologue');
+  assert.ok(botGame.playtestBot, '?bot=human must instantiate and start HumanPlaytestBot');
+  assert.ok(u3.querySelector('#ib-bot-hud'), '?bot=human must mount #ib-bot-hud status pill');
+
+  // Configure concise room cap for unit suite while still running all 22 stages (Campaign + Store + Unsheathe/Sheathe + Survivor + 1v1 PvP)!
+  botGame.playtestBot.includeBossClimb = false;
+  botGame.playtestBot.maxCampaignRooms = 2;
+  const report = await botGame.playtestBot.runFullPlaythrough({ dt: 1 / 60, maxFrames: 18_000 });
+
+  assert.equal(report.completed, true, `HumanPlaytestBot must complete all 22 stages (stopped at ${report.currentStage}: ${report.anomalies.join('; ')})`);
+  assert.deepEqual(report.anomalies, []);
+  assert.equal(report.storeTabsVerified.length, 5);
+  assert.equal(report.slashDirsVerified.length, 8);
+  assert.ok(report.socketTransitionsVerified.includes('ChestMount->WeaponMountR'));
+  assert.ok(report.socketTransitionsVerified.includes('WeaponMountR->ChestMount'));
+  assert.ok(report.animationsVerified.includes('Use_Potion_Drink'));
+  assert.ok(report.buttonsVerified.includes('survivor_arena'));
+  assert.ok(report.buttonsVerified.includes('multiplayer_1v1_titan'));
+  botGame.destroy();
+});
+
