@@ -1,0 +1,221 @@
+{
+  "cycle": "iter-09",
+  "grid": "6x3",
+  "totalCutscenesRendered": 18,
+  "sheetResolution": [
+    2936,
+    896
+  ],
+  "cellResolution": [
+    480,
+    270
+  ],
+  "ssaa": 2,
+  "totalRenderSec": 29.09,
+  "scenes": [
+    {
+      "sceneId": "SCENE_01_PROLOGUE_INTRO",
+      "shortCode": "01A \u2022 PROLOGUE",
+      "chapterTitle": "PROLOGUE \u2022 THE SACRIFICE",
+      "arena": "assets/models/arenas/node_00_prologue_throne.glb",
+      "zone": "ZONE_C",
+      "propKinds": [],
+      "meanLuminance": 0.3506,
+      "renderSec": 4.81
+    },
+    {
+      "sceneId": "SCENE_01_EXECUTION",
+      "shortCode": "01B \u2022 EXECUTION",
+      "chapterTitle": "THE FALL OF AUSAR",
+      "arena": "assets/models/arenas/node_00_prologue_throne.glb",
+      "zone": "ZONE_C",
+      "propKinds": [],
+      "meanLuminance": 0.2929,
+      "renderSec": 0.41
+    },
+    {
+      "sceneId": "SCENE_02_BLOODLINE_VOW",
+      "shortCode": "02 \u2022 BLOODLINE VOW",
+      "chapterTitle": "THE BLOODLINE AWAKENS",
+      "arena": "assets/models/arenas/node_01_river_bridge.glb",
+      "zone": "ZONE_A",
+      "propKinds": [
+        "PEDESTAL_BLADE"
+      ],
+      "meanLuminance": 0.2133,
+      "renderSec": 2.72
+    },
+    {
+      "sceneId": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
+      "shortCode": "03 \u2022 FALLEN SCION",
+      "chapterTitle": "A BLOODLINE BROKEN",
+      "arena": "assets/models/arenas/node_02_drawbridge_tree.glb",
+      "zone": "ZONE_A",
+      "propKinds": [],
+      "meanLuminance": 0.265,
+      "renderSec": 3.75
+    },
+    {
+      "sceneId": "SCENE_04A_THRONE_CONFRONTATION_FIRST",
+      "shortCode": "04A \u2022 THRONE FIRST",
+      "chapterTitle": "THE THRONE OF THE GOD KING",
+      "arena": "assets/models/arenas/node_11_throne_room.glb",
+      "zone": "ZONE_C",
+      "propKinds": [
+        "PEDESTAL_BLADE"
+      ],
+      "meanLuminance": 0.3818,
+      "renderSec": 2.35
+    },
+    {
+      "sceneId": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
+      "shortCode": "04B \u2022 RAIDRIAR REBORN",
+      "chapterTitle": "THE DEATHLESS SOVEREIGN",
+      "arena": "assets/models/arenas/node_11_throne_room.glb",
+      "zone": "ZONE_C",
+      "propKinds": [
+        "PEDESTAL_BLADE"
+      ],
+      "meanLuminance": 0.2801,
+      "renderSec": 0.4
+    },
+    {
+      "sceneId": "SCENE_04C_THRONE_PLAYER_DEFEAT",
+      "shortCode": "04C \u2022 THRONE DEFEAT",
+      "chapterTitle": "THE CYCLE ENDURES",
+      "arena": "assets/models/arenas/node_11_throne_room.glb",
+      "zone": "ZONE_C",
+      "propKinds": [
+        "PEDESTAL_BLADE"
+      ],
+      "meanLuminance": 0.368,
+      "renderSec": 0.43
+    },
+    {
+      "sceneId": "SCENE_05_JOIN_ME_DISARM_PROMPT",
+      "shortCode": "05 \u2022 JOIN ME CHOICE",
+      "chapterTitle": "THE SOVEREIGN'S GAMBIT",
+      "arena": "assets/models/arenas/node_11_throne_room.glb",
+      "zone": "ZONE_C",
+      "propKinds": [
+        "FALLEN_BLADE"
+      ],
+      "meanLuminance": 0.3788,
+      "renderSec": 0.4
+    },
+    {
+      "sceneId": "SCENE_05A_ENDING_A_COMPLIANCE",
+      "shortCode": "05A \u2022 ENDING A",
+      "chapterTitle": "ENDING A \u2022 CHAMPION OF THE THRONE",
+      "arena": "assets/models/arenas/node_11_throne_room.glb",
+      "zone": "ZONE_C",
+      "propKinds": [
+        "PEDESTAL_BLADE"
+      ],
+      "meanLuminance": 0.309,
+      "renderSec": 0.38
+    },
+    {
+      "sceneId": "SCENE_05B_REFUSE_JOIN_PHASE_2",
+      "shortCode": "05B \u2022 DEFIANCE",
+      "chapterTitle": "DEFIANCE OF THE SACRIFICE",
+      "arena": "assets/models/arenas/node_11_throne_room.glb",
+      "zone": "ZONE_C",
+      "propKinds": [
+        "FALLEN_BLADE"
+      ],
+      "meanLuminance": 0.3693,
+      "renderSec": 0.41
+    },
+    {
+      "sceneId": "SCENE_06_ENDING_B_USURPER",
+      "shortCode": "06 \u2022 ENDING B",
+      "chapterTitle": "ENDING B \u2022 THE USURPER",
+      "arena": "assets/models/arenas/node_11_throne_room.glb",
+      "zone": "ZONE_C",
+      "propKinds": [
+        "PEDESTAL_BLADE",
+        "BEACONS_HOLOGRAM"
+      ],
+      "meanLuminance": 0.3879,
+      "renderSec": 0.38
+    },
+    {
+      "sceneId": "SCENE_07A_OBELISK_ACTIVATE",
+      "shortCode": "07A \u2022 OBELISK SEAL",
+      "chapterTitle": "THE SUBTERRANEAN SEAL",
+      "arena": "assets/models/arenas/node_14a_obelisk_rotunda.glb",
+      "zone": "ZONE_D",
+      "propKinds": [
+        "OBELISK_PROP",
+        "PEDESTAL_BLADE",
+        "OBELISK_BEAM"
+      ],
+      "meanLuminance": 0.2045,
+      "renderSec": 2.71
+    },
+    {
+      "sceneId": "SCENE_07B_KUERO_INTRO",
+      "shortCode": "07B \u2022 SOUL CELL I",
+      "chapterTitle": "SOUL CELL I \u2022 KUERO",
+      "arena": "assets/models/arenas/node_15_soul_cell_kuero.glb",
+      "zone": "ZONE_D",
+      "propKinds": [],
+      "meanLuminance": 0.1832,
+      "renderSec": 2.2
+    },
+    {
+      "sceneId": "SCENE_07C_GORTOEL_INTRO",
+      "shortCode": "07C \u2022 SOUL CELL II",
+      "chapterTitle": "SOUL CELL II \u2022 GORTOEL",
+      "arena": "assets/models/arenas/node_16_soul_cell_gortoel.glb",
+      "zone": "ZONE_D",
+      "propKinds": [],
+      "meanLuminance": 0.1737,
+      "renderSec": 2.3
+    },
+    {
+      "sceneId": "SCENE_07D_EALOSEUM",
+      "shortCode": "07D \u2022 SOUL CELL III",
+      "chapterTitle": "SOUL CELL III \u2022 EALOSEUM",
+      "arena": "assets/models/arenas/node_17_soul_cell_ealoseum.glb",
+      "zone": "ZONE_D",
+      "propKinds": [],
+      "meanLuminance": 0.1728,
+      "renderSec": 2.17
+    },
+    {
+      "sceneId": "SCENE_08A_ZEROMECH_INTRO",
+      "shortCode": "08A \u2022 ZERO MECH",
+      "chapterTitle": "THE REBIRTH CHAMBER",
+      "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
+      "zone": "ZONE_D_REBIRTH",
+      "propKinds": [],
+      "meanLuminance": 0.2907,
+      "renderSec": 1.73
+    },
+    {
+      "sceneId": "SCENE_08B_ARCHARIN_REVEAL",
+      "shortCode": "08B \u2022 ARCHARIN",
+      "chapterTitle": "BLOOD OF THE ANCESTOR",
+      "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
+      "zone": "ZONE_D_REBIRTH",
+      "propKinds": [],
+      "meanLuminance": 0.3044,
+      "renderSec": 1.07
+    },
+    {
+      "sceneId": "SCENE_08C_EARTH_MOON_HOLOGRAM",
+      "shortCode": "08C \u2022 TRUE AWAKENING",
+      "chapterTitle": "ENDING C \u2022 AWAKENING",
+      "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
+      "zone": "ZONE_D_REBIRTH",
+      "propKinds": [
+        "PEDESTAL_BLADE",
+        "EARTH_MOON_HOLOGRAM"
+      ],
+      "meanLuminance": 0.3759,
+      "renderSec": 0.37
+    }
+  ]
+}

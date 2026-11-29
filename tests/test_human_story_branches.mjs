@@ -25,14 +25,27 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { InfinityBladeGame, syncSaveSlotState } from '../public/js/main.js';
 import { HumanPlaytestBot } from '../public/js/qa/human_playtest_bot.js';
 import { DIR, DIR_VECTORS } from '../public/js/combat/gestures.js';
 import { DUEL_STATES, FIXED_DT } from '../public/js/combat/combat_fsm.js';
 import { UI_SCREENS } from '../public/js/ui/ui_manager.js';
-import { formatGenerationalCard } from '../public/js/data/dialogue_pangean.js';
+import { CUTSCENES, formatGenerationalCard } from '../public/js/data/dialogue_pangean.js';
 import { grantFreeItemDrop, equipItem } from '../public/js/game/progression_xp.js';
+import {
+  ALL_18_CUTSCENE_IDS,
+  CUTSCENE_STAGE_PROPS,
+  CUTSCENE_STORYBOARD_SPECS,
+  CutsceneDirector,
+  getCutsceneStageProps,
+} from '../public/js/game/cutscene_director.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = path.resolve(__dirname, '..');
 
 function makeMemoryStorage() {
   const map = new Map();
@@ -855,4 +868,173 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Obelisk -> 3 Soul Cells (Kuero/Go
   assert.equal(game.slot.currentNodeId, 'NODE_01');
   assert.equal(game.ui.activeScreen, UI_SCREENS.EXPLORATION);
   game.destroy();
+});
+
+/* -------------------------------------------------------------------------- */
+/* 5. Cycle 09 3D Cutscene Stage Props & All-18-Cutscenes Storyboard Audit    */
+/* -------------------------------------------------------------------------- */
+
+test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07A Obelisk Beam, SCENE_08C Earth & Shattered Moon) & 18-Cutscene Storyboard', async () => {
+  // 1) Verify all 18 canonical cutscenes (`SCENE_01..08C`) are covered 1:1 in `CUTSCENE_STORYBOARD_SPECS`
+  assert.equal(ALL_18_CUTSCENE_IDS.length, 18);
+  assert.equal(CUTSCENE_STORYBOARD_SPECS.length, 18);
+  assert.deepEqual(ALL_18_CUTSCENE_IDS, Object.keys(CUTSCENES));
+
+  for (const spec of CUTSCENE_STORYBOARD_SPECS) {
+    assert.ok(
+      fs.existsSync(path.join(ROOT_DIR, 'public', spec.arenaModelPath)),
+      `Storyboard arena GLB missing for ${spec.sceneId}: ${spec.arenaModelPath}`
+    );
+    assert.ok(
+      fs.existsSync(path.join(ROOT_DIR, 'public', spec.sirisGear.armorModel)),
+      `Storyboard Siris armor GLB missing for ${spec.sceneId}`
+    );
+    if (spec.titanActor) {
+      assert.ok(
+        fs.existsSync(path.join(ROOT_DIR, 'public', spec.titanActor.bodyModel)),
+        `Storyboard Titan GLB missing for ${spec.sceneId}`
+      );
+    }
+    for (const p of spec.stageProps) {
+      if (p.modelPath) {
+        assert.ok(
+          fs.existsSync(path.join(ROOT_DIR, 'public', p.modelPath)),
+          `Cutscene prop GLB missing for ${spec.sceneId}: ${p.modelPath}`
+        );
+      }
+    }
+  }
+
+  // 2) Verify declarative `sceneProps` on `SCENE_02`, `SCENE_04*`, `SCENE_05*`, `SCENE_07A`, and `SCENE_08C`
+  for (const bladeScene of [
+    'SCENE_02',
+    'SCENE_04',
+    'SCENE_04A_THRONE_CONFRONTATION_FIRST',
+    'SCENE_04B_THRONE_CONFRONTATION_REBORN',
+    'SCENE_04C_THRONE_PLAYER_DEFEAT',
+    'SCENE_05',
+    'SCENE_05_JOIN_ME_DISARM_PROMPT',
+    'SCENE_05A_ENDING_A_COMPLIANCE',
+    'SCENE_05B_REFUSE_JOIN_PHASE_2',
+  ]) {
+    const props = getCutsceneStageProps(bladeScene);
+    assert.ok(props.length >= 1, `${bladeScene} must declare >= 1 gleaming Infinity Blade stage prop`);
+    assert.ok(
+      props.some((p) => p.modelPath === 'assets/models/equipment/wpn_43.glb'),
+      `${bladeScene} must reference authentic wpn_43.glb`
+    );
+  }
+
+  const obeliskProps = getCutsceneStageProps('SCENE_07A');
+  assert.ok(obeliskProps.some((p) => p.modelPath === 'assets/models/props/prop_obelisk.glb'));
+  assert.ok(obeliskProps.some((p) => p.modelPath === 'assets/models/equipment/wpn_43.glb'));
+  assert.ok(obeliskProps.some((p) => p.kind === 'OBELISK_ACTIVATION_BEAM'), 'SCENE_07A must spawn glowing Obelisk beam');
+
+  const awakeningProps = getCutsceneStageProps('SCENE_08C');
+  const holoSpec = awakeningProps.find((p) => p.kind === 'PLANETARY_EARTH_MOON_HOLOGRAM');
+  assert.ok(holoSpec, 'SCENE_08C must spawn PLANETARY_EARTH_MOON_HOLOGRAM');
+  assert.equal(holoSpec.hologramMode, 'EARTH_MOON');
+  assert.match(holoSpec.narrativeBeatCaption, /Look at what he guards/i);
+  assert.ok(holoSpec.shatteredMoonShardCount >= 8, 'SCENE_08C hologram must include shattered Moon fragments');
+
+  // 3) Verify Three.js helper hooks (`threeScene` + `threeLib`) mount, animate, and cleanly dispose geometries/materials!
+  let disposedGeoms = 0;
+  let disposedMats = 0;
+  const mockThreeLib = {
+    Group: class {
+      constructor() {
+        this.name = '';
+        this.userData = {};
+        this.children = [];
+        this.position = { x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; } };
+        this.rotation = { x: 0, y: 0, z: 0 };
+      }
+      add(ch) { this.children.push(ch); }
+    },
+    Mesh: class {
+      constructor(geometry, material) {
+        this.geometry = geometry;
+        this.material = material;
+        this.children = [];
+        this.position = { x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; } };
+      }
+    },
+    SphereGeometry: class { dispose() { disposedGeoms += 1; } },
+    TorusGeometry: class { dispose() { disposedGeoms += 1; } },
+    CylinderGeometry: class { dispose() { disposedGeoms += 1; } },
+    MeshBasicMaterial: class { dispose() { disposedMats += 1; } },
+    Color: class { constructor(r, g, b) { this.r = r; this.g = g; this.b = b; } },
+  };
+  const mockThreeScene = {
+    children: [],
+    add(o) { this.children.push(o); },
+    remove(o) { this.children = this.children.filter((c) => c !== o); },
+  };
+
+  const headlessDirector = new CutsceneDirector({ threeScene: mockThreeScene, threeLib: mockThreeLib });
+  const snap08C = await headlessDirector.mountScene('SCENE_08C_EARTH_MOON_HOLOGRAM');
+  assert.equal(snap08C.activePropCount, 2);
+  assert.equal(mockThreeScene.children.length, 2, 'Three.js scene must mount pedestal blade + Earth/Moon hologram groups');
+  const startY = snap08C.hologram.origin[1];
+
+  const afterRise = headlessDirector.update(1.5);
+  assert.ok(afterRise.hologram.origin[1] > startY, 'SCENE_08C Earth/Moon hologram must rise smoothly above chamber');
+  assert.ok(afterRise.hologram.earthYawRad > 0, 'SCENE_08C Planet Earth hologram must rotate axially');
+  assert.equal(afterRise.hologram.shatteredMoonShards.length, 9);
+
+  headlessDirector.disposeScene();
+  assert.equal(mockThreeScene.children.length, 0, 'disposeScene() must remove all Three.js cutscene prop groups');
+  assert.ok(disposedGeoms >= 4 && disposedMats >= 4, 'disposeScene() must dispose Three.js geometries & materials');
+  assert.equal(headlessDirector.getSnapshot().activePropCount, 0);
+
+  // 4) Verify live `CutsceneDirector.attachToGame(game)` spawns & disposes native WebGL2/Headless GLB instances cleanly!
+  const { canvas, uiRoot } = createMockDOM();
+  const game = new InfinityBladeGame({
+    canvas,
+    uiRoot,
+    storageBackend: makeMemoryStorage(),
+    rng: () => 0.5,
+  });
+  await game.boot({ searchParams: '?skip_splash=1' });
+  const director = CutsceneDirector.attachToGame(game);
+
+  const baseInstances = game.renderer.instances.size;
+  game.playCutscene(CUTSCENES.SCENE_05_JOIN_ME_DISARM_PROMPT, () => {});
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(director.activeNativeInstances.length, 1, 'SCENE_05 must spawn fallen wpn_43.glb instance');
+  assert.equal(game.renderer.instances.size, baseInstances + 1);
+  game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(director.activeNativeInstances.length, 0, 'Completing SCENE_05 must dispose fallen wpn_43.glb instance');
+  assert.equal(game.renderer.instances.size, baseInstances, 'Zero leaked prop instances allowed after cutscene');
+
+  game.playCutscene(CUTSCENES.SCENE_07A_OBELISK_ACTIVATE, () => {});
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(director.activeNativeInstances.length, 2, 'SCENE_07A must spawn prop_obelisk.glb + slotted wpn_43.glb');
+  assert.ok(director.activeBeamState, 'SCENE_07A must activate Obelisk cyan/gold column state');
+  game.stepFrame(0.25);
+  game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(director.activeNativeInstances.length, 0);
+
+  game.playCutscene(CUTSCENES.SCENE_08C_EARTH_MOON_HOLOGRAM, () => {});
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(game.renderer.hologramMode, 'EARTH_MOON');
+  game.stepFrame(0.8);
+  assert.ok(director.activeHologramState.earthYawRad > 0);
+  game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(game.renderer.hologramMode, 'EARTH_MOON', 'Ending C post-cutscene console preserves EARTH_MOON hologram');
+  assert.equal(director.activeNativeInstances.length, 0);
+  game.destroy();
+
+  // 5) Verify rendered `6 x 3` All-18-Cutscenes Storyboard Sheet & Audit Report exist on disk!
+  const sheetPath = path.join(ROOT_DIR, 'build/previews/iter09_all_18_cutscenes_sheet.png');
+  const reportPath = path.join(ROOT_DIR, 'build/audits/iter_09_cutscenes_storyboard_report.json');
+  assert.ok(fs.existsSync(sheetPath), 'Expected build/previews/iter09_all_18_cutscenes_sheet.png to exist');
+  assert.ok(fs.statSync(sheetPath).size > 200_000, 'Storyboard PNG must be non-trivial high-res image');
+  const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+  assert.equal(report.grid, '6x3');
+  assert.equal(report.totalCutscenesRendered, 18);
+  assert.equal(report.scenes.length, 18);
 });

@@ -946,6 +946,7 @@ export class CombatFSM {
 
     this.clash = {
       meter: 0.50,
+      balance: 0.50,
       timerSec: 0,
       pushDecayRate: 0.32,
       tapsThisSecond: 0,
@@ -1490,12 +1491,36 @@ export class CombatFSM {
     this.dodge.phase = 'NONE';
     this.dodge.held = false;
 
+    const sw = this.currentSwing;
+    let incomingDirX = 0;
+    let incomingDirY = -1;
+    if (sw) {
+      const parsed = parseEnemyTrajectory(sw.trajectory ?? sw.swingTravelDir ?? DIR.D);
+      if (parsed?.vector) {
+        incomingDirX = parsed.vector.x ?? 0;
+        incomingDirY = parsed.vector.y ?? -1;
+      }
+    }
+    const isHeavy = Boolean(
+      reason === 'CLASH_LOSS' ||
+        reason === 'UNBLOCKABLE_GUARD_CRUSH' ||
+        sw?.isChop ||
+        sw?.isHeavySlam ||
+        sw?.isHeavyOvercommit ||
+        sw?.attackCategory === 'WEAPON_HEAVY' ||
+        sw?.attackCategory === 'GRAB_BITE' ||
+        sw?.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE'
+    );
+
     this._emit('PLAYER_HIT', {
       physDmg: Math.floor(physDmg),
       elemDmg: Math.floor(finalElemDmg),
       totalDmg,
       reason,
       playerHP: this.player.hp,
+      incomingDirX,
+      incomingDirY,
+      isHeavy,
     });
 
     if (this.player.hp <= 0) {
@@ -2015,11 +2040,20 @@ export class CombatFSM {
     }
   }
 
+  get clashBalance() {
+    return this.state === DUEL_STATES.SWORD_CLASH_QTE ? this.clash.meter : 0.50;
+  }
+
   _onClashTap() {
     if (this.state !== DUEL_STATES.SWORD_CLASH_QTE) return;
     if (this.clash.tapsThisSecond >= 14) return; // Hardware touch-bounce cap: 14 taps/sec
     this.clash.tapsThisSecond += 1;
     this.clash.meter = Math.min(1.0, this.clash.meter + 0.118);
+    this.clash.balance = this.clash.meter;
+    this._emit('CLASH_TUG_TAP', {
+      clashBalance: this.clash.meter,
+      tapsThisSecond: this.clash.tapsThisSecond,
+    });
     if (this.clash.meter >= 1.0) {
       this._resolveClashWin();
     }
@@ -2282,6 +2316,7 @@ export class CombatFSM {
     const clashProb = swing.clashChanceOnParry ?? (swing.attackCategory === 'WEAPON_HEAVY' ? 0.25 : 0);
     if (clashProb > 0 && this.clashCooldownSec <= 0 && this.rng() < clashProb) {
       this.clash.meter = 0.50;
+      this.clash.balance = 0.50;
       this.clash.timerSec = 0;
       this.clash.tapsThisSecond = 0;
       this.clash.tapWindowAccumSec = 0;
@@ -2696,8 +2731,10 @@ export class CombatFSM {
           this.clash.tapsThisSecond = 0;
         }
         this.clash.meter -= this.clash.pushDecayRate * dtRealSec;
+        this.clash.balance = Math.max(0, Math.min(1, this.clash.meter));
         if (this.clash.meter <= 0) {
           this.clash.meter = 0;
+          this.clash.balance = 0;
           this._resolveClashLoss();
         } else if (this.clash.timerSec >= 3.60) {
           if (this.clash.meter >= 0.50) {
@@ -2805,6 +2842,10 @@ export class CombatFSM {
       playerHPBarHex: '#1B6BFF', // Canonical IB1 electric cobalt-blue Player HP bar
       shieldHP: this.player.shieldHP,
       maxShieldHP: this.player.maxShieldHP,
+      shieldRatio:
+        this.player.shieldBroken || this.player.maxShieldHP <= 0
+          ? 0
+          : Math.max(0, Math.min(1, this.player.shieldHP / this.player.maxShieldHP)),
       shieldBroken: this.player.shieldBroken,
       superMeter: this.superMeter,
       superReady: this.superMeter >= 100.0,
@@ -2822,6 +2863,7 @@ export class CombatFSM {
       blocking: this.block.held && !this.player.shieldBroken,
       stabReticle: this.stabManager.getVisualState(),
       clashMeter: this.state === DUEL_STATES.SWORD_CLASH_QTE ? this.clash.meter : null,
+      clashBalance: this.state === DUEL_STATES.SWORD_CLASH_QTE ? this.clash.meter : null,
       metrics: { ...this.metrics },
       victoryRewards: this.victoryRewards,
       endingTriggered: this.endingTriggered,

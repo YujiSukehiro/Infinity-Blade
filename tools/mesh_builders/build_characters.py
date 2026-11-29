@@ -1012,6 +1012,12 @@ BOSS_KIT_SWATCHES: Dict[str, Dict] = {
     "titan_06": dict(plate=[0.15, 0.16, 0.20], plate_mr=[0.92, 0.38, 0.82], metal=[0.24, 0.17, 0.12], metal_mr=[0.86, 0.78, 0.08], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
     # Cycle 07 `#199` Critical Lore Fix: `titan_09` = Level 1 Medieval Minotaur-Horned Guardian (`emi_hex=None` -> 0 sci-fi glow!)
     "titan_09": dict(plate=[0.24, 0.23, 0.22], plate_mr=[0.94, 0.42, 0.84], metal=[0.48, 0.38, 0.22], metal_mr=[0.90, 0.44, 0.52], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
+    # Cycle 09 `#217`: Five Monster & Mini-Boss Signature Sculpts (`#14 Brute`, `#16 Rookbane`, `#19 Wood Jester`, `#22 Feral Troll`, `#24 Warden`)
+    "titan_14": dict(plate=[0.22, 0.23, 0.26], plate_mr=[0.94, 0.38, 0.86], metal=[0.54, 0.41, 0.21], metal_mr=[0.90, 0.36, 0.82], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
+    "titan_16": dict(plate=[0.14, 0.15, 0.18], plate_mr=[0.94, 0.36, 0.86], metal=[0.48, 0.11, 0.13], metal_mr=[0.88, 0.62, 0.22], glow=[0.18, 1.00, 0.52], glow_mr=[1.00, 0.20, 0.10], emi_hex="#22FF88"),
+    "titan_19": dict(plate=[0.74, 0.66, 0.50], plate_mr=[0.92, 0.46, 0.12], metal=[0.72, 0.56, 0.18], metal_mr=[0.96, 0.24, 0.88], glow=[0.62, 0.10, 0.14], glow_mr=[0.88, 0.56, 0.08], emi_hex=None),
+    "titan_22": dict(plate=[0.18, 0.19, 0.22], plate_mr=[0.94, 0.42, 0.86], metal=[0.76, 0.70, 0.54], metal_mr=[0.92, 0.44, 0.16], glow=[0.28, 0.22, 0.18], glow_mr=[0.88, 0.58, 0.74], emi_hex=None),
+    "titan_24": dict(plate=[0.16, 0.17, 0.20], plate_mr=[0.94, 0.40, 0.86], metal=[0.36, 0.26, 0.16], metal_mr=[0.90, 0.42, 0.82], glow=[1.00, 0.34, 0.06], glow_mr=[1.00, 0.22, 0.10], emi_hex="#FF5722"),
     # Named Deathless Kings & Story Bosses
     "titan_08": dict(plate=[0.54, 0.60, 0.70], plate_mr=[0.98, 0.25, 0.86], metal=[0.12, 0.14, 0.18], metal_mr=[0.90, 0.34, 0.80], glow=[0.68, 0.34, 1.00], emi_hex="#A259FF"),
     "titan_17": dict(plate=[0.055, 0.060, 0.080], plate_mr=[0.96, 0.28, 0.82], metal=[0.035, 0.038, 0.050], metal_mr=[0.88, 0.40, 0.80], glow=[1.00, 0.10, 0.22], emi_hex="#FF1744"),
@@ -1090,6 +1096,18 @@ def build_boss_silhouette_kit(
         V[skull_mask, 0] = np.clip(hx + (V[skull_mask, 0] - hx) * 0.44, hx - rx_h * 0.76, hx + rx_h * 0.76)
         V[skull_mask, 2] = np.clip(hz + (V[skull_mask, 2] - hz) * 0.62, hz - rz_h * 0.76, hz + rz_h * 0.76)
         V[skull_mask, 1] = np.minimum(V[skull_mask, 1], hy1 - 0.03 * hs)
+    elif titan_id == "titan_14":
+        # `bandit_brute` has `head` bone at `1.56m` while skull sits above `0.81 * full_h` (`2.02m..2.50m`)
+        skull_mask = ((w_hd + 0.65 * w_nk) > 0.25) & (V[:, 1] > full_h * 0.81)
+        vh = V[skull_mask].astype(np.float64)
+        hx = float(np.median(vh[:, 0]))
+        hz = float(0.5 * (np.percentile(vh[:, 2], 18) + np.percentile(vh[:, 2], 86)))
+        hy0 = float(full_h * 0.825)
+        hy1 = float(full_h * 0.992)
+        rx_h = 0.122 * hs
+        rz_h = 0.136 * hs
+        V[skull_mask, 0] = np.clip(hx + (V[skull_mask, 0] - hx) * 0.76, hx - rx_h * 0.86, hx + rx_h * 0.86)
+        V[skull_mask, 1] = np.minimum(V[skull_mask, 1], hy1 - 0.025 * hs)
     else:
         hd_mask = ((w_hd + 0.65 * w_nk) > 0.26) & (V[:, 1] > full_h * 0.81) if titan_id in ("titan_01", "titan_03", "titan_05", "titan_06") else (w_hd > 0.25)
         if np.any(hd_mask):
@@ -1107,8 +1125,8 @@ def build_boss_silhouette_kit(
             hx, hy0, hy1, hz = float(p_hd[0]), float(p_hd[1] - 0.06 * hs), float(p_hd[1] + 0.24 * hs), float(p_hd[2])
             rx_h, rz_h = 0.112 * hs, 0.125 * hs
 
-        # Tuck bare faces/heads (`titan_01,03,05,06,18,23`), raw small horns (`titan_08`), or rock noses (`titan_26/27`)
-        if titan_id in ("titan_01", "titan_03", "titan_05", "titan_06", "titan_08", "titan_18", "titan_21", "titan_23", "titan_26", "titan_27") and np.any(hd_mask):
+        # Tuck bare faces/heads (`titan_01,03,05,06,18,19,23,24`), raw small horns (`titan_08`), or rock noses (`titan_26/27`)
+        if titan_id in ("titan_01", "titan_03", "titan_05", "titan_06", "titan_08", "titan_18", "titan_19", "titan_21", "titan_23", "titan_24", "titan_26", "titan_27") and np.any(hd_mask):
             V[hd_mask, 0] = np.clip(hx + (V[hd_mask, 0] - hx) * 0.66, hx - rx_h * 0.78, hx + rx_h * 0.78)
             V[hd_mask, 2] = np.clip(hz + (V[hd_mask, 2] - hz) * 0.68, hz - rz_h * 0.78, hz + rz_h * 0.78)
             V[hd_mask, 1] = np.minimum(V[hd_mask, 1], hy1 - 0.03 * hs)
@@ -1609,6 +1627,272 @@ def build_boss_silhouette_kit(
                 _make_oriented_box_rings(p_cr + u_cr * (0.5 * h_c * hs), u_cr, r_cr, f_cr, h_len=h_c * hs, rx0=0.014 * hs, rz0=0.032 * hs, rx1=0.005 * hs, rz1=0.014 * hs, chamfer=0.22),
                 uv_plate if idx_c % 2 == 0 else uv_metal, j_hd, w_hd1,
             )
+
+    elif titan_id == "titan_14":
+        # Cycle 09 `#217` #14 Brute: Studded Executioner Half-Helm + Hammered-Iron Gladiator Jaw-Guard + Spiked Pauldrons!
+        half_prof = [
+            (0.52, 1.06, 1.04, 1.12),
+            (0.80, 1.02, 1.00, 1.06),
+            (1.04, 0.74, 0.78, 0.80),
+        ]
+        hh_rings = [np.array([[hx + ct * rx_h * sx_m, hy0 + yf * hh, hz + (st * rz_h * sz_f if st >= 0.0 else st * rz_h * sz_b)] for ct, st in oct12], dtype=np.float64) for yf, sx_m, sz_b, sz_f in half_prof]
+        _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, hh_rings, uv_plate, j_hd, w_hd1)
+        # 5 riveted bronze brow studs + sagittal executioner crest
+        for deg_st in (-44.0, -22.0, 0.0, 22.0, 44.0):
+            rad_st = math.radians(deg_st)
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    np.array([hx + math.sin(rad_st) * rx_h * 1.04, hy0 + 0.56 * hh, hz + math.cos(rad_st) * rz_h * 1.10]),
+                    np.array([math.sin(rad_st), 0.15, math.cos(rad_st)]),
+                    np.array([math.cos(rad_st), 0.0, -math.sin(rad_st)]),
+                    np.array([0.0, 1.0, 0.0]),
+                    h_len=0.026 * hs, rx0=0.016 * hs, rz0=0.016 * hs, rx1=0.008 * hs, rz1=0.008 * hs, chamfer=0.28,
+                ),
+                uv_metal, j_hd, w_hd1,
+            )
+        # Heavy protruding hammered-iron Gladiator Jaw-Guard / Mandible Mask + 3 dark breathing slits
+        jaw_prof = [
+            (-0.08, 0.82, 0.78, 1.08),
+            ( 0.18, 0.98, 0.86, 1.24),
+            ( 0.40, 0.96, 0.84, 1.16),
+        ]
+        jw_rings = []
+        jw_rws = []
+        for idx_j, (yf_j, sx_j, sz_bj, sz_fj) in enumerate(jaw_prof):
+            pts_j = [[hx + ct * rx_h * sx_j, hy0 + yf_j * hh, hz + (st * rz_h * sz_fj + 0.026 * hs * (st ** 3.0) if st >= 0.0 else st * rz_h * sz_bj)] for ct, st in oct12]
+            jw_rings.append(np.array(pts_j, dtype=np.float64))
+            jw_rws.append((j_hd, [0.75, 0.25, 0.0, 0.0] if idx_j == 0 else w_hd1))
+        _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, jw_rings, uv_plate, j_hd, w_hd1, ring_weights=jw_rws)
+        for xf_jv in (-0.28, 0.0, 0.28):
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    np.array([hx + xf_jv * rx_h, hy0 + 0.16 * hh, hz + rz_h * 1.24]),
+                    np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
+                    h_len=0.16 * hh, rx0=0.008 * hs, rz0=0.014 * hs, rx1=0.008 * hs, rz1=0.014 * hs, chamfer=0.18,
+                ),
+                uv_glow, j_hd, w_hd1,
+            )
+        add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
+
+    elif titan_id == "titan_16":
+        # Cycle 09 `#217` #16 Rookbane [MINI]: Jagged 7-Spike Necrotic Iron Crown w/ Glowing Soul-Gem + Spiked Pauldrons + Tattered War-Belt/Tassets!
+        crn_prof = [
+            (0.58, 1.06, 1.04, 1.08),
+            (0.76, 1.12, 1.10, 1.14),
+        ]
+        crn_rings = [np.array([[hx + ct * rx_h * sx_c, hy0 + yf_c * hh, hz + (st * rz_h * sz_fc if st >= 0.0 else st * rz_h * sz_bc)] for ct, st in oct12], dtype=np.float64) for yf_c, sx_c, sz_bc, sz_fc in crn_prof]
+        _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, crn_rings, uv_plate, j_hd, w_hd1, cap_bottom=False, cap_top=False)
+        for k_sp in range(7):
+            deg_rk = -90.0 + 30.0 * k_sp
+            rad_rk = math.radians(deg_rk)
+            h_sp_rk = (0.24 if k_sp == 3 else (0.19 if k_sp in (2, 4) else 0.14)) * hs
+            u_rk = np.array([math.sin(rad_rk) * 0.28, 0.95, math.cos(rad_rk) * 0.22], dtype=np.float64)
+            u_rk /= np.linalg.norm(u_rk)
+            r_rk = _orth_unit(np.array([math.cos(rad_rk), 0.0, -math.sin(rad_rk)]), u_rk)
+            f_rk = np.cross(u_rk, r_rk)
+            p_rk = np.array([hx + math.sin(rad_rk) * rx_h * 1.06, hy0 + 0.74 * hh, hz + math.cos(rad_rk) * rz_h * 1.08], dtype=np.float64)
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(p_rk + u_rk * (0.5 * h_sp_rk), u_rk, r_rk, f_rk, h_len=h_sp_rk, rx0=0.020 * hs, rz0=0.014 * hs, rx1=0.003 * hs, rz1=0.003 * hs, chamfer=0.20),
+                uv_plate, j_hd, w_hd1,
+            )
+        # Forehead Necrotic Emerald-Cyan Soul-Gem in forged iron bezel
+        _append_lofted_rings(
+            verts, uvs, j_arr, w_arr, faces,
+            _make_oriented_box_rings(
+                np.array([hx, hy0 + 0.70 * hh, hz + rz_h * 1.15]),
+                np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
+                h_len=0.065 * hs, rx0=0.024 * hs, rz0=0.018 * hs, rx1=0.024 * hs, rz1=0.018 * hs, chamfer=0.35,
+            ),
+            uv_glow, j_hd, w_hd1,
+        )
+        add_shoulder_pauldrons(uv_plate, spike_uv=uv_plate)
+        # Tattered Obsidian-Crimson War-Belt & 5 Hanging Armored Tassets (`pelvis` bone)
+        if "pelvis" in n2i:
+            pel_s = get_slot("pelvis", 0)
+            p_pel = wbm[n2i["pelvis"], :3, 3]
+            j_pl, w_pl1 = [pel_s, 0, 0, 0], [1.0, 0.0, 0.0, 0.0]
+            belt_rings = []
+            for dy_bl, rx_bl, rz_bl in ((-0.04, 0.175, 0.135), (0.05, 0.168, 0.128)):
+                belt_rings.append(np.array([[float(p_pel[0]) + ct * rx_bl * hs, float(p_pel[1]) + dy_bl * hs, float(p_pel[2]) + st * rz_bl * hs] for ct, st in oct12], dtype=np.float64))
+            _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, belt_rings, uv_plate, j_pl, w_pl1)
+            # Soul-gem belt buckle + 5 hanging obsidian-crimson tattered tassets
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(np.array([float(p_pel[0]), float(p_pel[1]), float(p_pel[2]) + 0.145 * hs]), np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.075 * hs, rx0=0.036 * hs, rz0=0.022 * hs, rx1=0.036 * hs, rz1=0.022 * hs, chamfer=0.30),
+                uv_glow, j_pl, w_pl1,
+            )
+            for deg_ts, len_ts in ((-78.0, 0.30), (-38.0, 0.34), (0.0, 0.38), (38.0, 0.34), (78.0, 0.30)):
+                rad_ts = math.radians(deg_ts)
+                u_ts = np.array([math.sin(rad_ts) * 0.14, -0.98, math.cos(rad_ts) * 0.12], dtype=np.float64)
+                u_ts /= np.linalg.norm(u_ts)
+                r_ts = _orth_unit(np.array([math.cos(rad_ts), 0.0, -math.sin(rad_ts)]), u_ts)
+                f_ts = np.cross(u_ts, r_ts)
+                p_ts = np.array([float(p_pel[0]) + math.sin(rad_ts) * 0.172 * hs, float(p_pel[1]) - 0.03 * hs, float(p_pel[2]) + math.cos(rad_ts) * 0.132 * hs], dtype=np.float64)
+                _append_lofted_rings(
+                    verts, uvs, j_arr, w_arr, faces,
+                    _make_oriented_box_rings(p_ts + u_ts * (0.5 * len_ts * hs), u_ts, r_ts, f_ts, h_len=len_ts * hs, rx0=0.052 * hs, rz0=0.012 * hs, rx1=0.012 * hs, rz1=0.005 * hs, chamfer=0.20),
+                    uv_metal, j_pl, w_pl1,
+                )
+
+    elif titan_id == "titan_19":
+        # Cycle 09 `#217` #19 Wood Jester: Carved Painted Wood Harlequin Mask + Twin Curled Jester Horns w/ Brass Bells + Dagged Collar!
+        y_v, z_v = add_armored_helm_shell(uv_plate, keel=0.042)
+        # Sinister arched crimson Harlequin brow ridges + carved dark grin & eye slits
+        for sx in (-1.0, 1.0):
+            u_br = np.array([sx * 0.88, 0.44, -0.18], dtype=np.float64)
+            u_br /= np.linalg.norm(u_br)
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(np.array([hx + sx * rx_h * 0.44, y_v + 0.032 * hs, z_v - 0.018 * hs]), u_br, np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]), h_len=rx_h * 0.78, rx0=0.014 * hs, rz0=0.018 * hs, rx1=0.008 * hs, rz1=0.014 * hs, chamfer=0.24),
+                uv_glow, j_hd, w_hd1,
+            )
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(np.array([hx + sx * rx_h * 0.42, y_v + 0.004 * hs, z_v - 0.012 * hs]), u_br, np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]), h_len=rx_h * 0.56, rx0=0.008 * hs, rz0=0.014 * hs, rx1=0.006 * hs, rz1=0.012 * hs, chamfer=0.18),
+                uv_metal, j_hd, w_hd1,
+            )
+        # Twin Curled Jester Fool's-Cap Horns + Hanging 3D Brass Bells at each curled horn tip!
+        for sx in (-1.0, 1.0):
+            p_jb = np.array([hx + sx * rx_h * 0.62, hy0 + 0.88 * hh, hz], dtype=np.float64)
+            j_dirs = [[sx * 0.56, 0.82, 0.06], [sx * 0.88, 0.46, 0.04], [sx * 0.94, -0.28, 0.08], [sx * 0.48, -0.86, 0.14]]
+            j_lens = [0.11 * hs, 0.11 * hs, 0.09 * hs, 0.07 * hs]
+            add_curved_horn(p_jb, dirs=j_dirs, lens=j_lens, r0=0.048 * hs, horn_uv=uv_glow)
+            p_tip = p_jb.copy()
+            for dv_j, dl_j in zip(j_dirs, j_lens):
+                uv_d = np.array(dv_j, dtype=np.float64)
+                p_tip = p_tip + (uv_d / np.linalg.norm(uv_d)) * dl_j
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(p_tip, np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.052 * hs, rx0=0.026 * hs, rz0=0.026 * hs, rx1=0.024 * hs, rz1=0.024 * hs, chamfer=0.42),
+                uv_metal, j_hd, w_hd1,
+            )
+        # 6 Radially Fanned Dagged Jester Collar Points + Brass Tip Bells (`neck_01`)
+        j_nk, w_nk1 = [nk_slot, sp2_slot, 0, 0], [0.75, 0.25, 0.0, 0.0]
+        for k_cl in range(6):
+            ang_cl = math.radians(30.0 + 60.0 * k_cl)
+            u_cl = np.array([math.sin(ang_cl) * 0.92, -0.34, math.cos(ang_cl) * 0.92], dtype=np.float64)
+            u_cl /= np.linalg.norm(u_cl)
+            r_cl = _orth_unit(np.array([math.cos(ang_cl), 0.0, -math.sin(ang_cl)]), u_cl)
+            f_cl = np.cross(u_cl, r_cl)
+            p_cl = np.array([hx + math.sin(ang_cl) * rx_h * 0.78, hy0 - 0.06 * hh, hz + math.cos(ang_cl) * rz_h * 0.78], dtype=np.float64)
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(p_cl + u_cl * (0.085 * hs), u_cl, r_cl, f_cl, h_len=0.17 * hs, rx0=0.048 * hs, rz0=0.012 * hs, rx1=0.008 * hs, rz1=0.005 * hs, chamfer=0.22),
+                uv_glow if k_cl % 2 == 0 else uv_plate, j_nk, w_nk1,
+            )
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(p_cl + u_cl * (0.175 * hs), np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.032 * hs, rx0=0.016 * hs, rz0=0.016 * hs, rx1=0.016 * hs, rz1=0.016 * hs, chamfer=0.40),
+                uv_metal, j_nk, w_nk1,
+            )
+
+    elif titan_id == "titan_22":
+        # Cycle 09 `#217` #22 Feral Troll [MINI]: Shackled Broken Iron Wrist Manacles & Hanging Chains + Lower Boar Tusks + Spiked Shoulder-Guard!
+        for sx in (-1.0, 1.0):
+            p_bt = np.array([hx + sx * rx_h * 0.64, hy0 + 0.16 * hh, hz + rz_h * 0.76], dtype=np.float64)
+            add_curved_horn(
+                p_bt,
+                dirs=[[sx * 0.34, -0.08, 0.93], [sx * 0.20, 0.56, 0.80], [sx * 0.04, 0.94, 0.34]],
+                lens=[0.075 * hs, 0.085 * hs, 0.065 * hs],
+                r0=0.030 * hs,
+                horn_uv=uv_metal,
+            )
+        # Shackled Broken Forged-Iron Prison Manacles + 4 Hanging Chain Links on BOTH Wrists!
+        for side, sx in (("l", 1.0), ("r", -1.0)):
+            la_nm, hn_nm = f"lowerarm_{side}", f"hand_{side}"
+            if la_nm not in n2i or hn_nm not in n2i:
+                continue
+            la_s = get_slot(la_nm, sp2_slot)
+            hn_s = get_slot(hn_nm, la_s)
+            p_la = wbm[n2i[la_nm], :3, 3]
+            p_hn = wbm[n2i[hn_nm], :3, 3]
+            v_fa = p_hn - p_la
+            fa_len = max(0.12 * hs, float(np.linalg.norm(v_fa)))
+            u_fa = v_fa / fa_len
+            r_fa = _orth_unit(np.array([0.0, 1.0, 0.0]), u_fa)
+            f_fa = np.cross(u_fa, r_fa)
+            p_mn = p_hn - u_fa * (0.18 * fa_len)
+            j_mn, w_mn = [hn_s, la_s, 0, 0], [0.65, 0.35, 0.0, 0.0]
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(p_mn, u_fa, r_fa, f_fa, h_len=0.085 * hs, rx0=0.086 * hs, rz0=0.086 * hs, rx1=0.084 * hs, rz1=0.084 * hs, chamfer=0.35),
+                uv_plate, j_mn, w_mn,
+            )
+            # 4 interlocking broken heavy iron chain links hanging `-Y` below each wrist manacle
+            u_ch = np.array([sx * 0.12, -0.98, -0.06], dtype=np.float64)
+            u_ch /= np.linalg.norm(u_ch)
+            j_ch, w_ch1 = [hn_s, 0, 0, 0], [1.0, 0.0, 0.0, 0.0]
+            p_anchor = p_mn + np.array([0.0, -0.075 * hs, 0.0])
+            for lk_i in range(4):
+                p_lk = p_anchor + u_ch * ((0.045 + 0.078 * lk_i) * hs)
+                r_lk = np.array([1.0, 0.0, 0.0]) if (lk_i % 2 == 0) else np.array([0.0, 0.0, 1.0])
+                r_lk = _orth_unit(r_lk, u_ch)
+                f_lk = np.cross(u_ch, r_lk)
+                _append_lofted_rings(
+                    verts, uvs, j_arr, w_arr, faces,
+                    _make_oriented_box_rings(p_lk, u_ch, r_lk, f_lk, h_len=0.086 * hs, rx0=0.036 * hs, rz0=0.016 * hs, rx1=0.036 * hs, rz1=0.016 * hs, chamfer=0.32),
+                    uv_plate if (lk_i % 2 == 0) else uv_glow, j_ch, w_ch1,
+                )
+        add_shoulder_pauldrons(uv_plate, spike_uv=uv_plate)
+
+    elif titan_id == "titan_24":
+        # Cycle 09 `#217` #24 Warden [MINI]: Brutal Open-Barred Dungeon Jailer Iron Cage-Helm + Spiked Torturer Shoulder Rack!
+        for yf_cg in (0.02, 0.54, 1.04):
+            cg_rings = []
+            for dy_h in (-0.018 * hh, 0.018 * hh):
+                cg_rings.append(np.array([[hx + ct * rx_h * 1.15, hy0 + (yf_cg * hh + dy_h), hz + st * rz_h * 1.15] for ct, st in oct12], dtype=np.float64))
+            _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, cg_rings, uv_metal if yf_cg == 0.54 else uv_plate, j_hd, w_hd1)
+        for k_cb in range(8):
+            ang_cb = 2.0 * math.pi * k_cb / 8.0
+            ct_b, st_b = math.cos(ang_cb), math.sin(ang_cb)
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    np.array([hx + ct_b * rx_h * 1.13, hy0 + 0.53 * hh, hz + st_b * rz_h * 1.13]),
+                    np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
+                    h_len=1.08 * hh, rx0=0.013 * hs, rz0=0.013 * hs, rx1=0.013 * hs, rz1=0.013 * hs, chamfer=0.24,
+                ),
+                uv_plate, j_hd, w_hd1,
+            )
+            if k_cb % 2 == 0:
+                _append_lofted_rings(
+                    verts, uvs, j_arr, w_arr, faces,
+                    _make_oriented_box_rings(
+                        np.array([hx + ct_b * rx_h * 1.08, hy0 + 1.13 * hh, hz + st_b * rz_h * 1.08]),
+                        np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
+                        h_len=0.14 * hs, rx0=0.018 * hs, rz0=0.018 * hs, rx1=0.003 * hs, rz1=0.003 * hs, chamfer=0.20,
+                    ),
+                    uv_metal, j_hd, w_hd1,
+                )
+        # Smoldering dungeon-brazier eyes glowing inside the iron jailer cage
+        for sx in (-1.0, 1.0):
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(np.array([hx + sx * rx_h * 0.36, hy0 + 0.58 * hh, hz + rz_h * 0.86]), np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.028 * hs, rx0=0.020 * hs, rz0=0.016 * hs, rx1=0.020 * hs, rz1=0.016 * hs, chamfer=0.35),
+                uv_glow, j_hd, w_hd1,
+            )
+        # Spiked Torturer Shoulder Rack (3 fanned spikes per shoulder!)
+        add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
+        for side, sx in (("l", 1.0), ("r", -1.0)):
+            ua_nm = f"upperarm_{side}"
+            if ua_nm not in n2i:
+                continue
+            ua_s = get_slot(ua_nm, sp2_slot)
+            p_ua = wbm[n2i[ua_nm], :3, 3]
+            j_ua, w_ua1 = [ua_s, 0, 0, 0], [1.0, 0.0, 0.0, 0.0]
+            for z_off_t, tilt_z_t in ((-0.08, -0.35), (0.08, 0.35)):
+                u_tr = np.array([sx * 0.48, 0.84, tilt_z_t], dtype=np.float64)
+                u_tr /= np.linalg.norm(u_tr)
+                r_tr = _orth_unit(np.array([0.0, 0.0, 1.0]), u_tr)
+                f_tr = np.cross(u_tr, r_tr)
+                _append_lofted_rings(
+                    verts, uvs, j_arr, w_arr, faces,
+                    _make_oriented_box_rings(p_ua + np.array([sx * 0.06 * hs, 0.14 * hs, z_off_t * hs]), u_tr, r_tr, f_tr, h_len=0.18 * hs, rx0=0.022 * hs, rz0=0.020 * hs, rx1=0.003 * hs, rz1=0.003 * hs, chamfer=0.20),
+                    uv_metal, j_ua, w_ua1,
+                )
 
     elif titan_id == "titan_17":
         # The Dark Knight: Jet-Obsidian Dread-Helm + Spiked Brow + Twin Swept Great-Horns!
@@ -2665,9 +2949,13 @@ def get_clip_mapping_for_rig(
         "Parry_Right": ("shared", "parry_deflect_right"),
         "Dizzy_Stun_Open": ("shared", "v5_dizzy_stun_open"),
         "Blade_Clash_Loop": ("shared", "bind_lock_loop"),
+        "Clash_Strain_Loop": ("shared", "v5_clash_strain_loop"),
         "Super_Activation": ("shared", "v5_super_activation"),
         "Magic_Cast_Rune": ("shared", "v5_magic_cast_rune"),
         "Hit_React": ("shared", "hit_flinch_front"),
+        "Hit_React_Left": ("shared", "v5_hit_react_left"),
+        "Hit_React_Right": ("shared", "v5_hit_react_right"),
+        "Hit_React_Heavy": ("shared", "v5_hit_react_heavy"),
         "Death_Collapse": ("shared", "v5_death_collapse"),
         "Stepback_Retreat": ("shared", "dodge_step_back"),
         "Attack_Shield_Bash": ("shared", "sns_heavy"),
@@ -5328,6 +5616,115 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (1.06, dR_am_fin, dp_am_fin),
         (1.22, dR_am_fin, dp_am_fin),
         (1.62, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    # ==========================================================================
+    # Cycle 09 `#217` Item 1.2: Biomechanical Directional Hit-React & Clash-Strain Clips!
+    #   - `Hit_React_Left` (`0.84s`): Whips head, clavicle & upper torso `-Y` yaw (`-34°`) + right roll (`+15°`)!
+    #   - `Hit_React_Right` (`0.84s`): Whips head, clavicle & upper torso `+Y` yaw (`+34°`) + left roll (`-15°`)!
+    #   - `Hit_React_Heavy` (`1.12s`): Deep `-26cm` knee buckle & `-26°` backward torso snap + gut crunch recovery!
+    #   - `Clash_Strain_Loop` (`0.84s`): Seamless high-tension locked-sword forward brace tremor (`0.000` seam)!
+    # ==========================================================================
+    dR_hrl_snap, dp_hrl_snap = make_combat_action_pose(
+        dp_offset_185=[-0.09, -0.11, -0.11],
+        ank_l_off_185=[0.04, 0.0, 0.20], ank_r_off_185=[-0.06, 0.0, -0.28],
+        yaw_deg=-34.0, pitch_deg=-10.0, pelvis_yaw_deg=-14.0, torso_roll_deg=15.0,
+        head_yaw_deg=-28.0, head_pitch_deg=-10.0, head_roll_deg=14.0,
+        wpn_rel_sp3_185=[-0.44, 0.08, 0.14], y_blade=[-0.56, 0.72, 0.41], x_edge=[0.22, -0.44, 0.87],
+        shd_rel_sp3_185=[0.38, 0.02, 0.22],
+    )
+    if "clavicle_l" in dR_hrl_snap and "clavicle_r" in dR_hrl_snap:
+        r_cl_l = R.from_euler("yxz", [-10.0, -4.0, 8.0], degrees=True).as_matrix()
+        dR_hrl_snap["clavicle_l"] = r_cl_l @ dR_hrl_snap["clavicle_l"]
+        dR_hrl_snap["clavicle_r"] = r_cl_l @ dR_hrl_snap["clavicle_r"]
+    dR_hrl_settle, dp_hrl_settle = make_combat_action_pose(
+        dp_offset_185=[-0.03, -0.14, -0.05],
+        ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.24],
+        yaw_deg=-10.0, pitch_deg=8.0, pelvis_yaw_deg=-4.0, torso_roll_deg=5.0, head_yaw_deg=-6.0,
+        wpn_rel_sp3_185=[-0.38, 0.04, 0.22], y_blade=[-0.40, 0.82, 0.40], x_edge=[0.22, -0.44, 0.87],
+        shd_rel_sp3_185=[0.34, -0.02, 0.24],
+    )
+    out_clips["v5_hit_react_left"] = bake_keyframed_clip(0.84, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.22, dR_hrl_snap, dp_hrl_snap),
+        (0.50, dR_hrl_settle, dp_hrl_settle),
+        (0.84, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    dR_hrr_snap, dp_hrr_snap = make_combat_action_pose(
+        dp_offset_185=[0.09, -0.11, -0.11],
+        ank_l_off_185=[0.06, 0.0, 0.20], ank_r_off_185=[-0.04, 0.0, -0.28],
+        yaw_deg=34.0, pitch_deg=-10.0, pelvis_yaw_deg=14.0, torso_roll_deg=-15.0,
+        head_yaw_deg=28.0, head_pitch_deg=-10.0, head_roll_deg=-14.0,
+        wpn_rel_sp3_185=[-0.28, 0.12, 0.20], y_blade=[-0.20, 0.84, 0.50], x_edge=[0.22, -0.44, 0.87],
+        shd_rel_sp3_185=[0.42, 0.06, 0.14],
+    )
+    if "clavicle_l" in dR_hrr_snap and "clavicle_r" in dR_hrr_snap:
+        r_cl_r = R.from_euler("yxz", [10.0, -4.0, -8.0], degrees=True).as_matrix()
+        dR_hrr_snap["clavicle_l"] = r_cl_r @ dR_hrr_snap["clavicle_l"]
+        dR_hrr_snap["clavicle_r"] = r_cl_r @ dR_hrr_snap["clavicle_r"]
+    dR_hrr_settle, dp_hrr_settle = make_combat_action_pose(
+        dp_offset_185=[0.03, -0.14, -0.05],
+        ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.24],
+        yaw_deg=10.0, pitch_deg=8.0, pelvis_yaw_deg=4.0, torso_roll_deg=-5.0, head_yaw_deg=6.0,
+        wpn_rel_sp3_185=[-0.34, 0.06, 0.24], y_blade=[-0.34, 0.84, 0.42], x_edge=[0.22, -0.44, 0.87],
+        shd_rel_sp3_185=[0.36, 0.00, 0.22],
+    )
+    out_clips["v5_hit_react_right"] = bake_keyframed_clip(0.84, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.22, dR_hrr_snap, dp_hrr_snap),
+        (0.50, dR_hrr_settle, dp_hrr_settle),
+        (0.84, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    dR_hrh_snap, dp_hrh_snap = make_combat_action_pose(
+        dp_offset_185=[-0.02, -0.26, -0.18],
+        ank_l_off_185=[0.05, 0.0, 0.18], ank_r_off_185=[-0.05, 0.0, -0.34],
+        yaw_deg=-12.0, pitch_deg=-26.0, pelvis_yaw_deg=-6.0, pelvis_pitch_deg=-10.0, torso_roll_deg=8.0,
+        head_yaw_deg=-8.0, head_pitch_deg=-24.0, head_roll_deg=8.0,
+        wpn_rel_sp3_185=[-0.42, 0.14, 0.12], y_blade=[-0.48, 0.72, 0.50], x_edge=[0.20, -0.48, 0.85],
+        shd_rel_sp3_185=[0.40, 0.10, 0.14],
+    )
+    dR_hrh_crunch, dp_hrh_crunch = make_combat_action_pose(
+        dp_offset_185=[0.01, -0.29, -0.20],
+        ank_l_off_185=[0.05, 0.0, 0.18], ank_r_off_185=[-0.05, 0.0, -0.34],
+        yaw_deg=6.0, pitch_deg=18.0, pelvis_pitch_deg=6.0, torso_roll_deg=-4.0, head_pitch_deg=14.0,
+        wpn_rel_sp3_185=[-0.36, -0.14, 0.22], y_blade=[-0.36, 0.42, 0.83], x_edge=[0.20, -0.78, 0.59],
+        shd_rel_sp3_185=[0.36, -0.10, 0.22],
+    )
+    out_clips["v5_hit_react_heavy"] = bake_keyframed_clip(1.12, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.24, dR_hrh_snap, dp_hrh_snap),
+        (0.58, dR_hrh_crunch, dp_hrh_crunch),
+        (1.12, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    dR_cs_0, dp_cs_0 = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.20, 0.12],
+        ank_l_off_185=[0.05, 0.0, 0.36], ank_r_off_185=[-0.05, 0.0, -0.32],
+        yaw_deg=-14.0, pitch_deg=22.0, pelvis_yaw_deg=-8.0, torso_roll_deg=5.0, head_yaw_deg=10.0, head_pitch_deg=-12.0,
+        wpn_rel_sp3_185=[-0.10, 0.08, 0.34], y_blade=[0.66, 0.60, 0.45], x_edge=[0.52, -0.76, 0.39],
+        pole_r=[-0.82, -0.30, 0.24], shd_rel_sp3_185=[0.26, 0.02, 0.32],
+    )
+    dR_cs_push, dp_cs_push = make_combat_action_pose(
+        dp_offset_185=[0.015, -0.22, 0.15],
+        ank_l_off_185=[0.05, 0.0, 0.36], ank_r_off_185=[-0.05, 0.0, -0.32],
+        yaw_deg=-18.0, pitch_deg=25.0, pelvis_yaw_deg=-10.0, torso_roll_deg=7.0, head_yaw_deg=13.0, head_pitch_deg=-14.0,
+        wpn_rel_sp3_185=[-0.08, 0.09, 0.37], y_blade=[0.68, 0.58, 0.45], x_edge=[0.52, -0.76, 0.39],
+        pole_r=[-0.82, -0.30, 0.24], shd_rel_sp3_185=[0.26, 0.03, 0.34],
+    )
+    dR_cs_strain, dp_cs_strain = make_combat_action_pose(
+        dp_offset_185=[-0.015, -0.19, 0.10],
+        ank_l_off_185=[0.05, 0.0, 0.36], ank_r_off_185=[-0.05, 0.0, -0.32],
+        yaw_deg=-11.0, pitch_deg=20.0, pelvis_yaw_deg=-6.0, torso_roll_deg=3.0, head_yaw_deg=8.0, head_pitch_deg=-10.0,
+        wpn_rel_sp3_185=[-0.12, 0.07, 0.32], y_blade=[0.64, 0.62, 0.45], x_edge=[0.52, -0.76, 0.39],
+        pole_r=[-0.82, -0.30, 0.24], shd_rel_sp3_185=[0.26, 0.01, 0.31],
+    )
+    out_clips["v5_clash_strain_loop"] = bake_keyframed_clip(0.84, [
+        (0.00, dR_cs_0, dp_cs_0),
+        (0.28, dR_cs_push, dp_cs_push),
+        (0.56, dR_cs_strain, dp_cs_strain),
+        (0.84, dR_cs_0, dp_cs_0),
     ], preserve_pelvis_xz=True)
 
     return out_clips

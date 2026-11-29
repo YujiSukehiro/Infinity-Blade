@@ -183,6 +183,7 @@ export class SlashTrailAndParticleSystem {
     this.maxRibbonSegments = 36;
     this._emberSpawnAccum = 0;
     this._moteSpawnAccum = 0;
+    this._clashSparkAccum = 0;
 
     // 3D Orbiting Golden Dizzy Stars state (step_361_shot_4)
     this.dizzyStars = {
@@ -384,22 +385,208 @@ export class SlashTrailAndParticleSystem {
   }
 
   spawnShieldShatter(pos) {
-    this.spawnParrySparks(pos, [0, 0.3, 1], 42);
-    for (let i = 0; i < 26; i++) {
+    this.spawnShieldShatterBurst(pos, false);
+  }
+
+  /**
+   * Flings 16 (>= 14) spinning 3D splinter / Aegis shards on `-9.8 m/s^2` gravity bounce arcs
+   * plus radial fracture lances & ground shockwave when a 3D shield shatters at `hpRatio === 0.0` (`Cycle 09`).
+   */
+  spawnShieldShatterBurst(worldPos = [0, 1.15, 0], isEnergy = false) {
+    const px = Array.isArray(worldPos) ? (worldPos[0] ?? 0) : (worldPos?.x ?? 0);
+    const py = Array.isArray(worldPos) ? (worldPos[1] ?? 1.15) : (worldPos?.y ?? 1.15);
+    const pz = Array.isArray(worldPos) ? (worldPos[2] ?? 0) : (worldPos?.z ?? 0);
+    const baseGroundY = py > 0.35 && py < 4.5 ? 0.0 : Math.max(0.0, py - 1.15);
+    const floorY = baseGroundY + 0.03;
+    const energy = Boolean(isEnergy);
+
+    // 1. 16 Spinning 3D Splinter / Aegis Shards (`mode: 5`) with gravity bounce!
+    const shardCount = 16;
+    for (let i = 0; i < shardCount; i++) {
+      const ang = (i / shardCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
+      const hSpd = 1.65 + Math.random() * 2.85;
+      const vy = 2.15 + Math.random() * 2.75;
+      const isSteelPlate = i % 2 === 0;
+      const sr = energy ? (isSteelPlate ? 0.45 : 0.95) : (isSteelPlate ? 2.25 : 2.15);
+      const sg = energy ? (isSteelPlate ? 2.95 : 3.25) : (isSteelPlate ? 2.18 : 1.42);
+      const sb = energy ? (isSteelPlate ? 3.65 : 3.85) : (isSteelPlate ? 2.08 : 0.72);
       this._emitParticle({
-        x: pos[0], y: pos[1], z: pos[2],
-        px: pos[0], py: pos[1], pz: pos[2],
-        vx: (Math.random() - 0.5) * 6.5,
-        vy: 1.5 + Math.random() * 4.5,
-        vz: 1.0 + Math.random() * 4.0,
-        gravity: -11.5,
-        drag: 0.8,
-        r: 0.52, g: 0.44, b: 0.34,
-        alpha: 0.95,
-        size: 0.07 + Math.random() * 0.05,
-        mode: 1,
+        x: px + Math.cos(ang) * 0.10,
+        y: py + (Math.random() - 0.4) * 0.16,
+        z: pz + Math.sin(ang) * 0.10,
+        px, py, pz,
+        vx: Math.cos(ang) * hSpd,
+        vy,
+        vz: Math.sin(ang) * hSpd + 0.45,
+        floorY,
+        bounce: 0.44,
+        gravity: -9.8,
+        drag: 0.65,
+        spinPhase: Math.random() * Math.PI * 2,
+        spinSpeed: (i % 2 === 0 ? 1 : -1) * (11.5 + Math.random() * 8.5),
+        r: sr,
+        g: sg,
+        b: sb,
+        alpha: 0.98,
+        size: 0.068 + Math.random() * 0.036,
+        isShieldShard: true,
+        shardEnergy: energy,
+        mode: 5,
         age: 0,
-        maxLife: 0.55 + Math.random() * 0.3,
+        maxLife: 0.82 + Math.random() * 0.36,
+      });
+    }
+
+    // 2. 18 Radial Fracture Lance Streaks (`mode: 2`)
+    for (let i = 0; i < 18; i++) {
+      const ang = (i / 18) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+      const len = 0.26 + Math.random() * 0.20;
+      const dx = Math.cos(ang) * len;
+      const dy = Math.sin(ang) * len * 0.90;
+      const dz = (Math.random() - 0.5) * 0.24;
+      this._emitParticle({
+        x: px + dx, y: py + dy, z: pz + dz,
+        px, py, pz,
+        vx: dx * 5.2, vy: dy * 4.8, vz: dz * 3.8,
+        keepAnchorOrigin: true,
+        ox: px, oy: py, oz: pz,
+        gravity: 0.0,
+        drag: 6.8,
+        r: energy ? 0.85 : 3.35,
+        g: energy ? 3.05 : 2.15,
+        b: energy ? 3.75 : 0.95,
+        alpha: 0.98,
+        size: 0.092 + Math.random() * 0.038,
+        mode: 2,
+        age: 0,
+        maxLife: 0.24 + Math.random() * 0.12,
+      });
+    }
+
+    this.spawnGroundShockwave([px, baseGroundY, pz], {
+      radius: 1.52,
+      color: energy ? "#00E5FF" : "#FF8C38",
+      count: 16,
+      groundY: baseGroundY,
+      duration: 0.40,
+    });
+  }
+
+  /**
+   * Showers white-hot tangential steel sparks (`mode: 2` + `mode: 0`) and rising incandescent embers (`mode: 4`)
+   * from the locked blade crosspoint during `SWORD_CLASH_QTE` (`Cycle 09`).
+   */
+  spawnClashGrindSparks(worldMidpoint = [0, 1.25, 0], clashBalance = 0.5, dt = 0.016) {
+    const mx = Array.isArray(worldMidpoint) ? (worldMidpoint[0] ?? 0) : (worldMidpoint?.x ?? 0);
+    const my = Array.isArray(worldMidpoint) ? (worldMidpoint[1] ?? 1.25) : (worldMidpoint?.y ?? 1.25);
+    const mz = Array.isArray(worldMidpoint) ? (worldMidpoint[2] ?? 0) : (worldMidpoint?.z ?? 0);
+    const bal = Math.max(0.0, Math.min(1.0, Number.isFinite(clashBalance) ? clashBalance : 0.5));
+    const stepDt = Math.max(0.004, Math.min(0.12, Number.isFinite(dt) && dt > 0 ? dt : 0.016));
+    const floorY = (my > 0.35 && my < 4.5 ? 0.0 : Math.max(0.0, my - 1.25)) + 0.03;
+
+    this._clashSparkAccum += stepDt;
+    const interval = 0.014;
+    let bursts = 0;
+    while (this._clashSparkAccum >= interval && bursts < 5) {
+      this._clashSparkAccum -= interval;
+      bursts++;
+    }
+    if (bursts === 0 && stepDt >= 0.008) {
+      bursts = 1;
+      this._clashSparkAccum = 0;
+    }
+
+    // Color shifts from molten crimson-orange (Titan pressing, bal < 0.45) -> white-gold -> cyan-gold (Siris surging, bal > 0.55)
+    const winAdv = Math.max(0.0, (bal - 0.5) * 2.0);
+    const loseStrain = Math.max(0.0, (0.5 - bal) * 2.0);
+    const baseR = 3.40 + 0.35 * loseStrain - 0.55 * winAdv;
+    const baseG = 2.65 - 0.85 * loseStrain + 0.45 * winAdv;
+    const baseB = 1.45 - 0.85 * loseStrain + 1.85 * winAdv;
+
+    for (let b = 0; b < bursts; b++) {
+      // 1. Two opposing tangential X-blade shear lance sparks (`±45deg` / `±135deg` grind plane)
+      for (let s = 0; s < 2; s++) {
+        const baseAng = (s === 0 ? 0.72 : -2.42) + (Math.random() - 0.5) * 0.95;
+        const len = 0.16 + Math.random() * 0.18;
+        const tx = Math.cos(baseAng) * len;
+        const ty = Math.sin(baseAng) * len;
+        const tz = (Math.random() - 0.5) * 0.14;
+        this._emitParticle({
+          x: mx + tx, y: my + ty, z: mz + tz,
+          px: mx, py: my, pz: mz,
+          vx: tx * 16.5,
+          vy: ty * 15.0 + 0.6,
+          vz: tz * 8.5,
+          keepAnchorOrigin: true,
+          ox: mx, oy: my, oz: mz,
+          gravity: 0.0,
+          drag: 8.2,
+          r: baseR,
+          g: baseG,
+          b: baseB,
+          alpha: 0.98,
+          size: 0.068 + Math.random() * 0.032,
+          isClashSpark: true,
+          clashBalance: bal,
+          mode: 2,
+          age: 0,
+          maxLife: 0.11 + Math.random() * 0.09,
+        });
+      }
+
+      // 2. Ballistic bouncing white-hot steel grind sparks (`-9.8g` floor bounce)
+      for (let k = 0; k < 2; k++) {
+        const side = k === 0 ? 1 : -1;
+        const spd = 2.4 + Math.random() * 3.4;
+        const elev = (Math.random() - 0.22) * 1.15;
+        this._emitParticle({
+          x: mx + (Math.random() - 0.5) * 0.06,
+          y: my + (Math.random() - 0.5) * 0.06,
+          z: mz + (Math.random() - 0.5) * 0.06,
+          px: mx, py: my, pz: mz,
+          vx: side * Math.cos(elev) * spd,
+          vy: Math.sin(elev) * spd + 1.15,
+          vz: (Math.random() - 0.5) * 1.85,
+          floorY,
+          bounce: 0.42,
+          gravity: -9.8,
+          drag: 1.4,
+          r: baseR,
+          g: baseG * 0.95,
+          b: baseB * 0.85,
+          alpha: 0.96,
+          size: 0.030 + Math.random() * 0.022,
+          isClashSpark: true,
+          mode: 0,
+          age: 0,
+          maxLife: 0.36 + Math.random() * 0.24,
+        });
+      }
+
+      // 3. Buoyant rising forge-ember from superheated blade lock
+      this._emitParticle({
+        x: mx + (Math.random() - 0.5) * 0.10,
+        y: my + 0.04,
+        z: mz + (Math.random() - 0.5) * 0.10,
+        px: mx, py: my, pz: mz,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: 1.15 + Math.random() * 1.10,
+        vz: (Math.random() - 0.5) * 0.45,
+        gravity: 0.35,
+        drag: 0.55,
+        swirlPhase: Math.random() * Math.PI * 2,
+        swirlFreq: 3.6 + Math.random() * 2.0,
+        swirlAmp: 0.25,
+        r: 3.35,
+        g: 1.65 + Math.random() * 0.65,
+        b: 0.32 + winAdv * 1.25,
+        alpha: 0.88,
+        size: 0.024 + Math.random() * 0.018,
+        bellFade: true,
+        isClashEmber: true,
+        mode: 4,
+        age: 0,
+        maxLife: 0.55 + Math.random() * 0.35,
       });
     }
   }

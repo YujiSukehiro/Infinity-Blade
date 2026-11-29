@@ -1494,6 +1494,40 @@ def build_helio_helm(item: dict) -> MultiMatGLBBuilder:
         sp_m.apply_translation([sx, sy, sz])
         b.add_mesh(sp_m, mat_gold, crease_deg=20.0)
 
+    # 4. Sculpted Champagne-Gold Rear Occipital Plates, Dorsal Spine Keel & 3-Lame Nape Guard (`180-deg` Turntable!)
+    for sgn in (-1.0, 1.0):
+        occ_ys = np.linspace(0.092, 0.226, 12)
+        occ_as = np.linspace(1.62, 2.94, 12) if sgn > 0 else np.linspace(-2.94, -1.62, 12)
+        ov_h, of_h = [], []
+        for iy_o, yo in enumerate(occ_ys):
+            to = iy_o / (len(occ_ys) - 1)
+            dome_o = math.sin(min(1.0, to * 0.90 + 0.14) * math.pi * 0.92) ** 0.58
+            rx_o = 0.094 * dome_o
+            rz_o = 0.108 * dome_o
+            for ao in occ_as:
+                xo, zo = rx_o * math.sin(ao), rz_o * math.cos(ao) - 0.022
+                ov_h.extend([[xo, yo, zo], [xo * 0.92, yo, zo + 0.008]])
+        st_o = len(occ_as) * 2
+        for iy_o in range(len(occ_ys) - 1):
+            for ja_o in range(len(occ_as) - 1):
+                p00, p01 = iy_o * st_o + ja_o * 2, iy_o * st_o + (ja_o + 1) * 2
+                p10, p11 = (iy_o + 1) * st_o + ja_o * 2, (iy_o + 1) * st_o + (ja_o + 1) * 2
+                of_h.extend([[p00, p01, p11], [p00, p11, p10], [p00 + 1, p10 + 1, p11 + 1], [p00 + 1, p11 + 1, p01 + 1]])
+        b.add_mesh(trimesh.Trimesh(vertices=ov_h, faces=of_h, process=False), mat_gold, crease_deg=28.0)
+
+    # 3 Articulated Golden Nape Lames (`y = 0.018..0.092`, `baseR <= 0.114m` -> 0 pauldron/gorget collision!)
+    for li_h in range(3):
+        ly_lo = 0.016 + 0.026 * li_h
+        lr_o = 0.094 - 0.004 * li_h
+        lame_h = loft_curved_cylinder_shell(lr_o - 0.007, lr_o, ly_lo, ly_lo + 0.024, 2.05, 2.0 * math.pi - 2.05, n_y=4, n_a=16, prow_sharpness=0.0)
+        lame_h.apply_translation([0.0, 0.0, -0.020])
+        b.add_mesh(lame_h, mat_gold_trim if li_h % 2 == 1 else mat_gold, crease_deg=32.0)
+
+    dorsal_keel = trimesh.creation.box(extents=[0.012, 0.145, 0.016])
+    dorsal_keel.apply_transform(trimesh.transformations.rotation_matrix(0.14, [1, 0, 0]))
+    dorsal_keel.apply_translation([0.0, 0.125, -0.118])
+    b.add_mesh(dorsal_keel, mat_gold_trim, crease_deg=24.0)
+
     return b
 
 
@@ -2835,11 +2869,30 @@ def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
                 ef_c.extend([[a_e + i0, c_e + i1, c_e + i0], [a_e + i0, a_e + i1, c_e + i1]])
         b.add_mesh(trimesh.Trimesh(vertices=ev_c, faces=ef_c, process=False), mat_sec, crease_deg=28.0)
 
-        # Recessed glowing Aegis sagittal conduit strip inlaid along front crest slope
+        # Recessed glowing Aegis sagittal conduit strip inlaid along front crest slope + Rear Occipital Neural Reactor!
         dorsal_conduit = trimesh.creation.box(extents=[0.0065, 0.072, 0.008])
         dorsal_conduit.apply_transform(trimesh.transformations.rotation_matrix(-0.62, [1, 0, 0]))
         dorsal_conduit.apply_translation([0.0, 0.212, 0.088])
         b.add_mesh(dorsal_conduit, mat_emi)
+
+        rear_hub = trimesh.creation.cylinder(radius=0.026, height=0.014, sections=8)
+        rear_hub.apply_transform(trimesh.transformations.rotation_matrix(0.18, [1, 0, 0]))
+        rear_hub.apply_translation([0.0, 0.114, -0.118])
+        b.add_mesh(rear_hub, mat_trim, crease_deg=26.0)
+        rear_ring = trimesh.creation.annulus(r_min=0.009, r_max=0.017, height=0.016, sections=16)
+        rear_ring.apply_transform(trimesh.transformations.rotation_matrix(0.18, [1, 0, 0]))
+        rear_ring.apply_translation([0.0, 0.114, -0.120])
+        b.add_mesh(rear_ring, mat_emi)
+        rear_spine = trimesh.creation.box(extents=[0.006, 0.068, 0.010])
+        rear_spine.apply_transform(trimesh.transformations.rotation_matrix(-0.24, [1, 0, 0]))
+        rear_spine.apply_translation([0.0, 0.062, -0.124])
+        b.add_mesh(rear_spine, mat_emi)
+        for sgn_v in (-1.0, 1.0):
+            vent_r = trimesh.creation.box(extents=[0.026, 0.008, 0.012])
+            vent_r.apply_transform(trimesh.transformations.rotation_matrix(sgn_v * 0.35, [0, 0, 1]))
+            vent_r.apply_transform(trimesh.transformations.rotation_matrix(sgn_v * 0.38, [0, 1, 0]))
+            vent_r.apply_translation([sgn_v * 0.046, 0.092, -0.108])
+            b.add_mesh(vent_r, mat_emi)
         for sgn in (-1.0, 1.0):
             ear_pod = trimesh.creation.cylinder(radius=0.026, height=0.018, sections=8)
             ear_pod.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [0, 1, 0]))
