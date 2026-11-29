@@ -1,0 +1,123 @@
+{
+  "failures": [],
+  "etagVerified": {
+    "etag": "\"18ec7e2b0a823f1a-a9a78\"",
+    "cacheControl": "public, max-age=300, must-revalidate"
+  },
+  "mobileGpuConfig": {
+    "isMobileFastPath": true,
+    "maxDpr": 1.5,
+    "hasComposer": false,
+    "hasGtaoPass": false,
+    "hasBloomPass": false,
+    "hasSmaaPass": false,
+    "shadowMapWidth": 1024,
+    "antialiasContext": true,
+    "drawingBufferW": 1398,
+    "drawingBufferH": 645
+  },
+  "storyTransitionCheck": {
+    "telAfterDoubleTap": {
+      "activeArenaMeshes": 17,
+      "activeActorMeshes": 35,
+      "clonedMaterials": 9,
+      "disposedCount": 5,
+      "activeInstances": 3,
+      "cachedAssets": 11,
+      "evictedAssetCount": 1,
+      "activeRibbonMeshes": 0,
+      "isMobileFastPath": true,
+      "contextLostCount": 0,
+      "webglGeometries": 72,
+      "webglTextures": 120,
+      "webglPrograms": 43
+    },
+    "vowCutsceneState": {
+      "phase": "CUTSCENE",
+      "hasArena": true,
+      "hasSiris": true,
+      "instanceCount": 2,
+      "nonBlackPixelRatio": 0.993,
+      "emptySceneFrames": 0
+    }
+  },
+  "vramMarathon8Rooms": [
+    {
+      "node": "NODE_01",
+      "cachedAssets": 13,
+      "evictedAssetCount": 8,
+      "webglTextures": 134,
+      "webglGeometries": 89,
+      "emptySceneFrames": 0,
+      "contextLostCount": 0
+    },
+    {
+      "node": "NODE_02",
+      "cachedAssets": 15,
+      "evictedAssetCount": 12,
+      "webglTextures": 171,
+      "webglGeometries": 104,
+      "emptySceneFrames": 0,
+      "contextLostCount": 0
+    },
+    {
+      "node": "NODE_03A",
+      "cachedAssets": 11,
+      "evictedAssetCount": 17,
+      "webglTextures": 131,
+      "webglGeometries": 82,
+      "emptySceneFrames": 0,
+      "contextLostCount": 0
+    },
+    {
+      "node": "NODE_04",
+      "cachedAssets": 15,
+      "evictedAssetCount": 18,
+      "webglTextures": 159,
+      "webglGeometries": 104,
+      "emptySceneFrames": 0,
+      "contextLostCount": 0
+    },
+    {
+      "node": "NODE_05",
+      "cachedAssets": 15,
+      "evictedAssetCount": 22,
+      "webglTextures": 166,
+      "webglGeometries": 106,
+      "emptySceneFrames": 0,
+      "contextLostCount": 0
+    },
+    {
+      "node": "NODE_06",
+      "cachedAssets": 14,
+      "evictedAssetCount": 26,
+      "webglTextures": 149,
+      "webglGeometries": 93,
+      "emptySceneFrames": 0,
+      "contextLostCount": 0
+    },
+    {
+      "node": "NODE_10",
+      "cachedAssets": 15,
+      "evictedAssetCount": 29,
+      "webglTextures": 161,
+      "webglGeometries": 103,
+      "emptySceneFrames": 0,
+      "contextLostCount": 0
+    },
+    {
+      "node": "NODE_11",
+      "cachedAssets": 15,
+      "evictedAssetCount": 33,
+      "webglTextures": 160,
+      "webglGeometries": 100,
+      "emptySceneFrames": 0,
+      "contextLostCount": 0
+    }
+  ],
+  "wirelessTelemetryEndpointVerified": {
+    "nodeId": "NODE_11",
+    "isMobileFastPath": true,
+    "clientIp": "127.0.0.1"
+  }
+}

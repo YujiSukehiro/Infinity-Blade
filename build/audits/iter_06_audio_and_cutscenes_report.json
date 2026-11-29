@@ -1,6 +1,6 @@
 {
   "cycle": 22,
-  "elapsedSec": 1.277,
+  "elapsedSec": 1.864,
   "totalAudioFilesAudited": 81,
   "countsByCategory": {
     "vo": 33,
@@ -918,7 +918,7 @@
         "rmsDb": -16.71,
         "overallRmsDbfs": -16.71,
         "activeRmsDbfs": -15.4,
-        "maxAbsSample": 0.661176,
+        "maxAbsSample": 0.661175,
         "clippedSampleCount": 0,
         "clippedSampleRatio": 0.0,
         "peakDbfs": -3.59,
@@ -1023,7 +1023,7 @@
         "rmsDb": -16.1,
         "overallRmsDbfs": -16.1,
         "activeRmsDbfs": -15.44,
-        "maxAbsSample": 0.700356,
+        "maxAbsSample": 0.700357,
         "clippedSampleCount": 0,
         "clippedSampleRatio": 0.0,
         "peakDbfs": -3.09,

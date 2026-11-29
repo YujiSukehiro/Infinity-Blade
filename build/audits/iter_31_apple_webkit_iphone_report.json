@@ -39,21 +39,21 @@
       "canvasStatsOpening": {
         "found": true,
         "hasGL": true,
-        "drawingBufferWidth": 1864,
-        "drawingBufferHeight": 860,
-        "nonBlackSamples64": 64,
-        "meanLum": 0.1851,
-        "stdLum": 0.1092,
+        "drawingBufferWidth": 1398,
+        "drawingBufferHeight": 645,
+        "nonBlackSamples64": 62,
+        "meanLum": 0.1689,
+        "stdLum": 0.1019,
         "glErrorCode": 0
       },
       "canvasStatsCombat": {
         "found": true,
         "hasGL": true,
-        "drawingBufferWidth": 1864,
-        "drawingBufferHeight": 860,
-        "nonBlackSamples64": 64,
-        "meanLum": 0.3166,
-        "stdLum": 0.2141,
+        "drawingBufferWidth": 1398,
+        "drawingBufferHeight": 645,
+        "nonBlackSamples64": 58,
+        "meanLum": 0.1563,
+        "stdLum": 0.1521,
         "glErrorCode": 0
       },
       "webglMetalTelemetry": {
@@ -65,21 +65,21 @@
         "unmaskedVendor": "Apple Inc.",
         "unmaskedRenderer": "Apple GPU",
         "glslVersion": "WebGL GLSL ES 3.00",
-        "shaderCompileCount": 418,
+        "shaderCompileCount": 504,
         "shaderErrors": [],
         "shaderWarnings": [],
-        "programLinkCount": 209,
+        "programLinkCount": 252,
         "programErrors": [],
         "glErrors": [],
         "contextLostCount": 0,
         "touchEventsSeen": 0,
-        "pointerTouchEventsSeen": 778
+        "pointerTouchEventsSeen": 880
       },
       "stage22TouchBotSummary": {
         "stage": "22_COMPLETE",
         "errors": 0,
-        "buttonsClicked": 68,
-        "animationsVerified": 67
+        "buttonsClicked": 66,
+        "animationsVerified": 65
       }
     },
     {
@@ -91,16 +91,16 @@
       "deviceScaleFactor": 2,
       "zetaStatus": {
         "zetaActive": "true",
-        "pillText": "MOSS-ZETA 1.0x \u00b7 200ms WIN \u00b7 TITLE_LAUNCH_CAMPAIGN \u00b7 START_SOLO_CAMPAIGN"
+        "pillText": "MOSS-ZETA 1.0x \u00b7 200ms WIN \u00b7 TITLE_LAUNCH_CAMPAIGN \u00b7 WATCH_CUTSCENE_1X"
       },
       "canvasStats": {
         "found": true,
         "hasGL": true,
-        "drawingBufferWidth": 1334,
-        "drawingBufferHeight": 750,
-        "nonBlackSamples64": 61,
-        "meanLum": 0.1791,
-        "stdLum": 0.1448,
+        "drawingBufferWidth": 1001,
+        "drawingBufferHeight": 563,
+        "nonBlackSamples64": 64,
+        "meanLum": 0.2362,
+        "stdLum": 0.1187,
         "glErrorCode": 0
       },
       "seExplorationOverlap": {

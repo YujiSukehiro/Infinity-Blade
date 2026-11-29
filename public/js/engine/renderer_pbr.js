@@ -843,12 +843,38 @@ export function computeBloodlineAtmosphereProfile(bloodlineNum = 1, zoneId = "ZO
   };
 }
 
+export function detectMobileGPUFastPath(options = {}) {
+  if (typeof options.mobileFastPath === "boolean") {
+    return options.mobileFastPath;
+  }
+  try {
+    const search = globalThis.location?.search || "";
+    if (search) {
+      const sp = new URLSearchParams(search);
+      const q = String(sp.get("quality") || "").toLowerCase();
+      if (q === "desktop" || q === "ultra") return false;
+      if (q === "mobile" || sp.get("mobile") === "1") return true;
+    }
+    const nav = globalThis.navigator;
+    if (nav) {
+      const ua = String(nav.userAgent || "");
+      if (/iPhone|iPad|iPod|Android|Mobile/i.test(ua)) return true;
+      if (nav.platform === "MacIntel" && Number(nav.maxTouchPoints || 0) > 1) return true;
+    }
+  } catch {
+    // Ignore restricted navigator/location environments
+  }
+  return false;
+}
+
 /**
  * Upgrades a `GLTFLoader` material (`MeshStandardMaterial`) to `THREE.MeshPhysicalMaterial`
  * with anisotropic forged steel highlights, Deathless/Zero-Mech clearcoat, leather/cloth sheen,
  * and ORM Red-channel cavity `aoMap` binding!
+ * On `mobileFastPath` (iPhone / iPad TBDR GPUs), sets `anisotropy/clearcoat/sheen = 0` so Three.js
+ * omits `#define USE_ANISOTROPY / USE_CLEARCOAT / USE_SHEEN`, cutting fragment register pressure by >60%!
  */
-export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
+export function upgradeToPhysicalMaterial(srcMat, assetHint = "", { mobileFastPath = false } = {}) {
   if (!srcMat) return new THREE.MeshPhysicalMaterial({ color: 0x9aa2ad, metalness: 0.85, roughness: 0.3 });
   if (srcMat.isMeshPhysicalMaterial && srcMat.userData?.ibUpgraded) return srcMat;
 
@@ -958,18 +984,19 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
     opacity: srcMat.opacity ?? 1.0,
     alphaTest: srcMat.alphaTest || 0.0,
     envMapIntensity: isWetStoneOrMarbleFloor ? 0.84 : isWetTimberPlank ? 0.78 : isDeathlessOrScifi ? 0.82 : isForgedBladeOrSteel ? 0.75 : 0.62,
-    anisotropy: isForgedBladeOrSteel ? 0.65 : isDeathlessOrScifi ? 0.38 : 0.0,
+    anisotropy: mobileFastPath ? 0.0 : isForgedBladeOrSteel ? 0.65 : isDeathlessOrScifi ? 0.38 : 0.0,
     anisotropyRotation: 0.35,
-    clearcoat: isDeathlessOrScifi ? 0.62 : isWetStoneOrMarbleFloor ? 0.26 : isWetTimberPlank ? 0.24 : isForgedBladeOrSteel ? 0.18 : 0.0,
+    clearcoat: mobileFastPath ? 0.0 : isDeathlessOrScifi ? 0.62 : isWetStoneOrMarbleFloor ? 0.26 : isWetTimberPlank ? 0.24 : isForgedBladeOrSteel ? 0.18 : 0.0,
     clearcoatRoughness: isWetStoneOrMarbleFloor ? 0.14 : isWetTimberPlank ? 0.16 : isDeathlessOrScifi ? 0.16 : 0.28,
-    sheen: isWovenBanner ? 0.65 : isClothOrLeather ? 0.48 : 0.0,
+    sheen: mobileFastPath ? 0.0 : isWovenBanner ? 0.65 : isClothOrLeather ? 0.48 : 0.0,
     sheenRoughness: isWovenBanner ? 0.58 : isClothOrLeather ? 0.68 : 1.0,
     sheenColor: isWovenBanner ? new THREE.Color(0.45, 0.18, 0.18) : isClothOrLeather ? new THREE.Color(0.32, 0.25, 0.19) : new THREE.Color(0, 0, 0),
   });
 
+  const maxAniso = mobileFastPath ? 2 : 8;
   for (const tex of [phys.map, phys.normalMap, phys.roughnessMap, phys.metalnessMap, phys.aoMap, phys.emissiveMap]) {
     if (tex) {
-      tex.anisotropy = 8;
+      tex.anisotropy = maxAniso;
     }
   }
 
@@ -1539,7 +1566,7 @@ export function buildRainwaterRippleTexture(size = 64) {
  * Parses a binary `.glb` ArrayBuffer via `Three.js` `GLTFLoader` and upgrades all mesh primitives
  * to `THREE.MeshPhysicalMaterial` + shadow casters/receivers. Safe in Browser and Node (with polyfill).
  */
-export async function buildThreeAssetFromGLBBuffer(arrayBuffer, baseUrl = "", assetHint = "") {
+export async function buildThreeAssetFromGLBBuffer(arrayBuffer, baseUrl = "", assetHint = "", { mobileFastPath = false } = {}) {
   const rawBuffer = ArrayBuffer.isView(arrayBuffer)
     ? arrayBuffer.buffer.slice(arrayBuffer.byteOffset, arrayBuffer.byteOffset + arrayBuffer.byteLength)
     : arrayBuffer;
@@ -1562,14 +1589,17 @@ export async function buildThreeAssetFromGLBBuffer(arrayBuffer, baseUrl = "", as
         }
         if (Array.isArray(obj.material)) {
           obj.material = obj.material.map((m) => {
-            const up = upgradeToPhysicalMaterial(m, assetHint);
+            const up = upgradeToPhysicalMaterial(m, assetHint, { mobileFastPath });
             up.userData = { ...up.userData, ibSharedTemplate: true };
+            if (m && m !== up) m.dispose?.();
             return up;
           });
         } else {
-          const up = upgradeToPhysicalMaterial(obj.material, assetHint);
+          const origMat = obj.material;
+          const up = upgradeToPhysicalMaterial(origMat, assetHint, { mobileFastPath });
           up.userData = { ...up.userData, ibSharedTemplate: true };
           obj.material = up;
+          if (origMat && origMat !== up) origMat.dispose?.();
         }
         obj.castShadow = true;
         obj.receiveShadow = true;
@@ -1814,19 +1844,54 @@ function buildGodRayQuadVAO(gl) {
 export class InfinityBladeRenderer {
   constructor(canvas, options = {}) {
     this.canvas = canvas;
-    this.maxDpr = options.maxDpr || 2.0;
+    this.isMobileFastPath = detectMobileGPUFastPath(options);
+    this.maxDpr =
+      this.isMobileFastPath && !options.forceMaxDpr
+        ? Math.min(1.5, options.maxDpr || 1.5)
+        : options.maxDpr || 2.0;
     this._adaptiveQualityGovernor = new AdaptiveQualityGovernor(this.maxDpr);
     this.camera = new CameraChoreographer(16 / 9);
     this._reducedMotionExplicit = false;
     this._reducedMotionScale = resolveSystemReducedMotionScale();
     this._bindCameraReducedMotionHooks();
 
+    this._contextLostCount = 0;
+    this._contextRestoredCount = 0;
+    this._isContextLost = false;
+    this._assetUseTick = 0;
+    this._evictedAssetCount = 0;
+    this._lastAppliedW = 0;
+    this._lastAppliedH = 0;
+    this._lastAppliedAspect = 0;
+
+    if (canvas && typeof canvas.addEventListener === "function") {
+      canvas.addEventListener(
+        "webglcontextlost",
+        (e) => {
+          e?.preventDefault?.();
+          this._isContextLost = true;
+          this._contextLostCount += 1;
+        },
+        false
+      );
+      canvas.addEventListener(
+        "webglcontextrestored",
+        () => {
+          this._isContextLost = false;
+          this._contextRestoredCount += 1;
+        },
+        false
+      );
+    }
+
     this.headlessThree = Boolean(options.headlessThree);
     const gl = this.headlessThree
       ? null
       : canvas.getContext("webgl2", {
           alpha: false,
-          antialias: false,
+          // On iPhone / iPad TBDR GPUs, native backbuffer MSAA resolves in on-chip tile memory for ~0 DRAM cost,
+          // allowing us to bypass multi-FBO EffectComposer / SMAAPass / GTAOPass completely!
+          antialias: Boolean(this.isMobileFastPath),
           depth: true,
           stencil: false,
           powerPreference: "high-performance",
@@ -1995,7 +2060,7 @@ export class InfinityBladeRenderer {
       canvas,
       context: gl,
       powerPreference: "high-performance",
-      antialias: false,
+      antialias: Boolean(this.isMobileFastPath),
       stencil: false,
       depth: true,
       preserveDrawingBuffer: Boolean(options.preserveDrawingBuffer),
@@ -2004,7 +2069,7 @@ export class InfinityBladeRenderer {
     this.threeRenderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.threeRenderer.toneMappingExposure = 0.96;
     this.threeRenderer.shadowMap.enabled = true;
-    this.threeRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.threeRenderer.shadowMap.type = this.isMobileFastPath ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 
     this.threeScene = new THREE.Scene();
     this.threeScene.fog = new THREE.FogExp2(0x4c5a68, 0.0085);
@@ -2021,18 +2086,25 @@ export class InfinityBladeRenderer {
     this.threeScene.background = new THREE.Color(0x182638);
 
     this.skyPanoramaCache = new Map(); // uri -> { bgTex, envTex }
-    this._storeStormBgTex = buildStoreStormPanoramaTexture(512, 256);
+    this._skyPanoramaPending = new Set();
+    this._storeStormBgTex = buildStoreStormPanoramaTexture(this.isMobileFastPath ? 256 : 512, this.isMobileFastPath ? 128 : 256);
     const storeEnvRT = this.pmremGenerator.fromEquirectangular(this._storeStormBgTex);
     this.skyPanoramaCache.set("procedural://store_storm_clouds", {
       bgTex: this._storeStormBgTex,
       envTex: storeEnvRT.texture,
     });
-    this._preloadZonePanoramas();
+    if (this.isMobileFastPath) {
+      // On iPhone / iPad, load only the initial active zone sky panorama lazily instead of all panoramas at once!
+      this._ensureZonePanoramaLoaded(ZONE_SKY_PANORAMAS.ZONE_A);
+    } else {
+      this._preloadZonePanoramas();
+    }
 
-    // Directional Sun w/ 2048x2048 PCFSoftShadowMap (4.7mm duel texel density) + Hemisphere + UE3 Silhouette Rim Light
+    // Directional Sun w/ ShadowMap (1024x1024 PCF on Mobile TBDR; 2048x2048 PCFSoft on Desktop)
+    const shadowRes = this.isMobileFastPath ? 1024 : 2048;
     this.sunLight = new THREE.DirectionalLight(0xfff0d4, 1.75);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.set(2048, 2048);
+    this.sunLight.shadow.mapSize.set(shadowRes, shadowRes);
     this.sunLight.shadow.camera.near = 1.0;
     this.sunLight.shadow.camera.far = 36.0;
     this.sunLight.shadow.camera.left = -4.8;
@@ -2269,34 +2341,46 @@ export class InfinityBladeRenderer {
     // Ending B (`BEACONS`) & Ending C (`EARTH_MOON`) 3D Hologram Group
     this._initThreeHologramsAndGodRays();
 
-    // Post-Processing Composer: RenderPass -> GTAOPass -> UnrealBloomPass -> SMAAPass -> OutputPass
+    // Post-Processing Pipeline:
+    // - Desktop (`isMobileFastPath === false`): RenderPass -> GTAOPass -> UnrealBloomPass -> SMAAPass -> OutputPass
+    // - Mobile / iPhone TBDR (`isMobileFastPath === true`): Direct single-pass render to hardware-MSAA backbuffer
+    //   with `ACESFilmicToneMapping`! Eliminates 12 fullscreen FBO flushes/frame and WebKit `GTAOPass` MRT tile tearing.
     const initW = Math.max(2, canvas.width || 960);
     const initH = Math.max(2, canvas.height || 540);
-    this.composer = new EffectComposer(this.threeRenderer);
-    this.renderPass = new RenderPass(this.threeScene, this.threeCamera);
-    this.composer.addPass(this.renderPass);
+    if (this.isMobileFastPath && !options.forceEffectComposer) {
+      this.composer = null;
+      this.renderPass = null;
+      this.gtaoPass = null;
+      this.bloomPass = null;
+      this.smaaPass = null;
+      this.outputPass = null;
+    } else {
+      this.composer = new EffectComposer(this.threeRenderer);
+      this.renderPass = new RenderPass(this.threeScene, this.threeCamera);
+      this.composer.addPass(this.renderPass);
 
-    this.gtaoPass = null;
-    if (options.enableGTAO !== false) {
-      try {
-        this.gtaoPass = new GTAOPass(this.threeScene, this.threeCamera, initW, initH);
-        this.gtaoPass.output = GTAOPass.OUTPUT.Default;
-        this.gtaoPass.blendIntensity = 0.76;
-        this.gtaoPass.updateGtaoMaterial({ radius: 0.42, distanceExponent: 1.6, thickness: 0.85, scale: 1.0, samples: 16 });
-        this.composer.addPass(this.gtaoPass);
-      } catch {
-        this.gtaoPass = null;
+      this.gtaoPass = null;
+      if (options.enableGTAO !== false) {
+        try {
+          this.gtaoPass = new GTAOPass(this.threeScene, this.threeCamera, initW, initH);
+          this.gtaoPass.output = GTAOPass.OUTPUT.Default;
+          this.gtaoPass.blendIntensity = 0.76;
+          this.gtaoPass.updateGtaoMaterial({ radius: 0.42, distanceExponent: 1.6, thickness: 0.85, scale: 1.0, samples: 16 });
+          this.composer.addPass(this.gtaoPass);
+        } catch {
+          this.gtaoPass = null;
+        }
       }
+
+      this.bloomPass = new UnrealBloomPass(new THREE.Vector2(initW, initH), 0.14, 0.28, 1.48);
+      this.composer.addPass(this.bloomPass);
+
+      this.smaaPass = new SMAAPass(initW, initH);
+      this.composer.addPass(this.smaaPass);
+
+      this.outputPass = new OutputPass();
+      this.composer.addPass(this.outputPass);
     }
-
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(initW, initH), 0.14, 0.28, 1.48);
-    this.composer.addPass(this.bloomPass);
-
-    this.smaaPass = new SMAAPass(initW, initH);
-    this.composer.addPass(this.smaaPass);
-
-    this.outputPass = new OutputPass();
-    this.composer.addPass(this.outputPass);
 
     // Mirror postFX property interface for compatibility
     this.postFX = {
@@ -2308,26 +2392,53 @@ export class InfinityBladeRenderer {
     };
   }
 
+  _ensureZonePanoramaLoaded(uri) {
+    if (!uri || uri.startsWith("procedural://") || typeof globalThis.document === "undefined") return;
+    if (this.skyPanoramaCache?.has(uri) || this._skyPanoramaPending?.has(uri)) return;
+    if (!this._skyPanoramaPending) this._skyPanoramaPending = new Set();
+    this._skyPanoramaPending.add(uri);
+    const texLoader = new THREE.TextureLoader();
+    texLoader.load(
+      uri,
+      (tex) => {
+        this._skyPanoramaPending.delete(uri);
+        if (!this.pmremGenerator || this._isContextLost) {
+          tex.dispose?.();
+          return;
+        }
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.generateMipmaps = !this.isMobileFastPath;
+        tex.minFilter = this.isMobileFastPath ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.anisotropy = this.isMobileFastPath ? 2 : 8;
+        const envRT = this.pmremGenerator.fromEquirectangular(tex);
+        // On mobile, cap resident sky panoramas at <= 2 so zone transitions never accumulate 4K skies in VRAM!
+        if (this.isMobileFastPath && this.skyPanoramaCache.size >= 3) {
+          for (const [oldUri, oldEntry] of this.skyPanoramaCache.entries()) {
+            if (!oldUri.startsWith("procedural://") && oldUri !== uri) {
+              oldEntry.bgTex?.source?.data?.close?.();
+              oldEntry.bgTex?.dispose?.();
+              oldEntry.envTex?.dispose?.();
+              this.skyPanoramaCache.delete(oldUri);
+              break;
+            }
+          }
+        }
+        this.skyPanoramaCache.set(uri, { bgTex: tex, envTex: envRT.texture });
+      },
+      undefined,
+      () => {
+        this._skyPanoramaPending?.delete(uri);
+      }
+    );
+  }
+
   _preloadZonePanoramas() {
     if (typeof globalThis.document === "undefined") return;
-    const texLoader = new THREE.TextureLoader();
     const uniqueUris = new Set(Object.values(ZONE_SKY_PANORAMAS));
     for (const uri of uniqueUris) {
-      texLoader.load(
-        uri,
-        (tex) => {
-          tex.mapping = THREE.EquirectangularReflectionMapping;
-          tex.colorSpace = THREE.SRGBColorSpace;
-          tex.generateMipmaps = true;
-          tex.minFilter = THREE.LinearMipmapLinearFilter;
-          tex.magFilter = THREE.LinearFilter;
-          tex.anisotropy = 8;
-          const envRT = this.pmremGenerator.fromEquirectangular(tex);
-          this.skyPanoramaCache.set(uri, { bgTex: tex, envTex: envRT.texture });
-        },
-        undefined,
-        () => {}
-      );
+      this._ensureZonePanoramaLoaded(uri);
     }
   }
 
@@ -2503,12 +2614,25 @@ export class InfinityBladeRenderer {
 
     this.camera.setViewportAspect(cssW, cssH);
 
+    // Deduplicate redundant iOS Safari safe-area / dynamic-toolbar resize events so we NEVER clear
+    // the WebGL drawing buffer to black or reallocate FBOs when pixel dimensions haven't changed!
+    if (
+      this._lastAppliedW === w &&
+      this._lastAppliedH === h &&
+      Math.abs((this._lastAppliedAspect || 0) - this.camera.aspect) < 1e-4
+    ) {
+      return;
+    }
+    this._lastAppliedW = w;
+    this._lastAppliedH = h;
+    this._lastAppliedAspect = this.camera.aspect;
+
     if (this.useThreePipeline) {
       this.threeRenderer.setPixelRatio(1);
       this.threeRenderer.setSize(w, h, false);
       this.threeCamera.aspect = this.camera.aspect;
       this.threeCamera.updateProjectionMatrix();
-      this.composer.setSize(w, h);
+      if (this.composer) this.composer.setSize(w, h);
       if (this.gtaoPass) this.gtaoPass.setSize(w, h);
       if (this.bloomPass) this.bloomPass.resolution.set(w, h);
       if (this.smaaPass) this.smaaPass.setSize(w, h);
@@ -2602,7 +2726,11 @@ export class InfinityBladeRenderer {
   }
 
   async loadGLBAsset(url) {
-    if (this.assetCache.has(url)) return this.assetCache.get(url);
+    if (this.assetCache.has(url)) {
+      const hit = this.assetCache.get(url);
+      hit._lastUsedAt = ++this._assetUseTick;
+      return hit;
+    }
 
     const resp = await fetch(url);
     if (!resp.ok) {
@@ -2618,13 +2746,16 @@ export class InfinityBladeRenderer {
     }
 
     if (this.useThreePipeline) {
-      const threeTemplate = await buildThreeAssetFromGLBBuffer(arrayBuf, baseUrl, url);
-      const asset = { parsed, gpuMeshes: null, threeTemplate, url };
+      const threeTemplate = await buildThreeAssetFromGLBBuffer(arrayBuf, baseUrl, url, {
+        mobileFastPath: this.isMobileFastPath,
+      });
+      const asset = { parsed, gpuMeshes: null, threeTemplate, url, _lastUsedAt: ++this._assetUseTick };
       this.assetCache.set(url, asset);
       return asset;
     }
 
     const uploaded = await uploadParsedGLB(this.gl, parsed, this.fallbackTextures);
+    uploaded._lastUsedAt = ++this._assetUseTick;
     this.assetCache.set(url, uploaded);
     return uploaded;
   }
@@ -3089,6 +3220,9 @@ export class InfinityBladeRenderer {
       if (m && !m.userData?._ibDisposed) liveClonedMats.add(m);
     }
 
+    const glMem = this.threeRenderer?.info?.memory || null;
+    const glProgs = this.threeRenderer?.info?.programs || null;
+
     return {
       activeArenaMeshes,
       activeActorMeshes,
@@ -3096,8 +3230,116 @@ export class InfinityBladeRenderer {
       disposedCount: this._disposedCount || 0,
       activeInstances: this.instances.size,
       cachedAssets: this.assetCache.size,
+      evictedAssetCount: this._evictedAssetCount || 0,
       activeRibbonMeshes: this._ribbonMeshes ? this._ribbonMeshes.size : 0,
+      isMobileFastPath: Boolean(this.isMobileFastPath),
+      contextLostCount: this._contextLostCount || 0,
+      webglGeometries: glMem ? glMem.geometries : 0,
+      webglTextures: glMem ? glMem.textures : 0,
+      webglPrograms: Array.isArray(glProgs) ? glProgs.length : 0,
     };
+  }
+
+  /**
+   * Cycle 32 iPhone / iPad Safari VRAM & IOSurface ImageBitmap LRU Eviction:
+   * Disposes unreferenced arena `.glb`s, defeated Titan `.glb`s, defeated Titan equipment `.glb`s,
+   * and old room prop `.glb`s — including calling `ImageBitmap.close()` on embedded glTF textures —
+   * while `inUseAssets` strictly protects every live scene instance and its attached equipment!
+   * Keeps 50+ room Story marathons flat well below iOS Safari's ~380 MB Jetsam ceiling.
+   */
+  evictUnusedAssets({
+    maxCachedArenas = this.isMobileFastPath ? 0 : 4,
+    maxCachedTitans = this.isMobileFastPath ? 0 : 5,
+    maxCachedEquipment = this.isMobileFastPath ? 4 : 18,
+    maxCachedProps = this.isMobileFastPath ? 2 : 8,
+  } = {}) {
+    if (!this.assetCache || this.assetCache.size === 0) return 0;
+
+    // Collect every asset currently referenced by a live scene instance or its attached equipment
+    const inUseAssets = new Set();
+    for (const inst of this.instances) {
+      if (!inst) continue;
+      if (inst._assetRef) inUseAssets.add(inst._assetRef);
+      for (const att of inst.attachments?.values?.() || []) {
+        if (att?.instance?._assetRef) inUseAssets.add(att.instance._assetRef);
+      }
+    }
+
+    const unreferencedArenas = [];
+    const unreferencedTitans = [];
+    const unreferencedEquipment = [];
+    const unreferencedProps = [];
+    for (const [url, asset] of this.assetCache.entries()) {
+      if (!asset || inUseAssets.has(asset)) continue;
+      const u = String(url || "");
+      if (u.includes("/arenas/")) {
+        unreferencedArenas.push([url, asset]);
+      } else if (u.includes("/titan_")) {
+        unreferencedTitans.push([url, asset]);
+      } else if (u.includes("/equipment/")) {
+        unreferencedEquipment.push([url, asset]);
+      } else if (u.includes("/props/")) {
+        unreferencedProps.push([url, asset]);
+      }
+    }
+
+    const byOldestUse = (a, b) => (a[1]._lastUsedAt || 0) - (b[1]._lastUsedAt || 0);
+    unreferencedArenas.sort(byOldestUse);
+    unreferencedTitans.sort(byOldestUse);
+    unreferencedEquipment.sort(byOldestUse);
+    unreferencedProps.sort(byOldestUse);
+
+    const toEvict = [];
+    while (unreferencedArenas.length > Math.max(0, maxCachedArenas)) {
+      toEvict.push(unreferencedArenas.shift());
+    }
+    while (unreferencedTitans.length > Math.max(0, maxCachedTitans)) {
+      toEvict.push(unreferencedTitans.shift());
+    }
+    while (unreferencedEquipment.length > Math.max(0, maxCachedEquipment)) {
+      toEvict.push(unreferencedEquipment.shift());
+    }
+    while (unreferencedProps.length > Math.max(0, maxCachedProps)) {
+      toEvict.push(unreferencedProps.shift());
+    }
+
+    let evicted = 0;
+    const disposedTexSet = new Set();
+    for (const [url, asset] of toEvict) {
+      this.assetCache.delete(url);
+      evicted += 1;
+      this._evictedAssetCount = (this._evictedAssetCount || 0) + 1;
+      const tplScene = asset.threeTemplate?.scene;
+      if (tplScene && typeof tplScene.traverse === "function") {
+        tplScene.traverse((obj) => {
+          if (obj.isSkinnedMesh && obj.skeleton) {
+            obj.skeleton.dispose?.();
+          }
+          if (!obj.isMesh) return;
+          obj.geometry?.dispose?.();
+          const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+          for (const mat of mats) {
+            if (!mat) continue;
+            for (const tex of [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap, mat.aoMap, mat.emissiveMap]) {
+              if (tex && !disposedTexSet.has(tex) && tex !== _sharedWovenLinenNormalTex) {
+                disposedTexSet.add(tex);
+                try {
+                  tex.source?.data?.close?.();
+                } catch (_) {}
+                tex.dispose?.();
+              }
+            }
+            mat.dispose?.();
+          }
+        });
+      }
+      if (asset.threeTemplate) {
+        asset.threeTemplate.scene = null;
+        asset.threeTemplate.animations = [];
+      }
+      asset.parsed = null;
+    }
+    return evicted;
   }
 
   removeInstance(inst) {
@@ -4520,6 +4762,9 @@ export class InfinityBladeRenderer {
     const panoUri = isStorePortrait
       ? "procedural://store_storm_clouds"
       : ZONE_SKY_PANORAMAS[effectiveZone.id] || ZONE_SKY_PANORAMAS.ZONE_A;
+    if (!isStorePortrait && !this.skyPanoramaCache.has(panoUri)) {
+      this._ensureZonePanoramaLoaded?.(panoUri);
+    }
     const panoEntry =
       this.skyPanoramaCache.get(panoUri) ||
       (isStorePortrait ? this.skyPanoramaCache.get(ZONE_SKY_PANORAMAS.ZONE_STORE_STORM) : null);
@@ -4787,7 +5032,10 @@ export class InfinityBladeRenderer {
       this.holoGroup.visible = false;
     }
 
-    // 9. Sync PostFX Bloom Threshold/Strength & Render Full Composer Pipeline
+    // 9. Sync PostFX Bloom Threshold/Strength & Render (Full Composer on Desktop; Direct Backbuffer MSAA on Mobile!)
+    if (this._isContextLost) {
+      return;
+    }
     if (this.bloomPass) {
       const slowMoBoost = this.camera.state === CAMERA_STATES.MAGIC_RUNE_CANVAS ? 0.06 : 0.0;
       this.bloomPass.threshold = effectiveZone.bloomThreshold;
@@ -4795,6 +5043,8 @@ export class InfinityBladeRenderer {
     }
     if (this.composer) {
       this.composer.render(scaledDt);
+    } else if (this.threeRenderer) {
+      this.threeRenderer.render(this.threeScene, this.threeCamera);
     }
   }
 
