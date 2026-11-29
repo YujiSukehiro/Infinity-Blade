@@ -1,0 +1,33 @@
+{
+  "pairingsAudited": {
+    "armorByHelmet": 369,
+    "armorByWeapon": 486,
+    "armorByShield": 261
+  },
+  "metrics": {
+    "maxHelmBaseYLocalMeters": 0.002,
+    "minPauldronClearanceMeters": 0.0079,
+    "minBladeArmClearanceMeters": 0.2929,
+    "maxShieldStrapZMinMeters": -0.0333,
+    "idleStorePortraitShieldCamDot": {
+      "arm_01": 0.661,
+      "arm_02": 0.582,
+      "arm_03": 0.661,
+      "arm_04": 0.661,
+      "arm_05": 0.466,
+      "arm_06": 0.466,
+      "arm_07": 0.466,
+      "arm_08": 0.466,
+      "arm_09": 0.466
+    }
+  },
+  "failures": {
+    "neckGapCount": 0,
+    "pauldronCollisionCount": 0,
+    "gripOrBladeClearanceCount": 0,
+    "strapOrShoulderClearanceCount": 0,
+    "samples": []
+  },
+  "showcasePath": "build/previews/iter02_modular_armor_helm_matrix.png",
+  "elapsedSec": 21.49
+}

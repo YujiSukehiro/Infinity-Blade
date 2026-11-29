@@ -89,6 +89,42 @@ export function resolveIB1MusicTrack({ screen = "EXPLORATION", nodeId = "NODE_01
   return "track_05"; // Citadel upper & exterior
 }
 
+/**
+ * -24 dB linear amplitude scalar (10^(-24/20) = 0.0630957) for subtle procedural room/wind ambience.
+ */
+export const AMBIENCE_BASE_GAIN = 0.0631;
+
+export const IB1_AMBIENCE_ZONES = Object.freeze({
+  citadel_wind: {
+    id: "citadel_wind",
+    description: "Zone A/B — Exterior & Upper Citadel mountain wind",
+    baseGain: AMBIENCE_BASE_GAIN,
+  },
+  dungeon_braziers: {
+    id: "dungeon_braziers",
+    description: "Zone C — Subterranean crackling dungeon braziers & distant iron chains",
+    baseGain: AMBIENCE_BASE_GAIN,
+  },
+  astral_hall: {
+    id: "astral_hall",
+    description: "Zone D — Throne Sanctuary & Rebirth Chamber resonant astral hall drone",
+    baseGain: AMBIENCE_BASE_GAIN,
+  },
+});
+
+/**
+ * Resolves the canonical IB1 environmental ambience bed (`citadel_wind` | `dungeon_braziers` | `astral_hall`)
+ * from any Castle `nodeId`, `zone`, or active `trackId`.
+ */
+export function resolveIB1AmbienceZone({ zone = null, nodeId = null, trackId = null } = {}) {
+  if (zone && IB1_AMBIENCE_ZONES[zone]) return zone;
+  if (nodeId === "NODE_00" || nodeId === "NODE_11" || nodeId === "NODE_18") return "astral_hall";
+  if (nodeId && /^NODE_1[2-7]/.test(nodeId)) return "dungeon_braziers";
+  if (trackId === "track_11") return "astral_hall";
+  if (trackId === "track_07" || trackId === "track_08") return "dungeon_braziers";
+  return "citadel_wind";
+}
+
 export class WebAudioMixer {
   constructor(options = {}) {
     this.basePath = options.basePath ?? "";
@@ -101,11 +137,14 @@ export class WebAudioMixer {
     this.unlocked = false;
     this.slowMoDucked = false;
     this.currentTrackId = null;
+    this.currentAmbienceZone = null;
 
     this.bufferCache = new Map();
     this.failedUrls = new Set();
     this.activeVoices = [];
     this.musicState = null;
+    this.ambienceState = null;
+    this._proceduralAmbBuffers = new Map();
 
     this._initContextIfBrowser();
   }
@@ -137,6 +176,11 @@ export class WebAudioMixer {
       this.voGain = this.ctx.createGain();
       this.voGain.gain.value = this.voVolume;
       this.voGain.connect(this.masterGain);
+
+      // Subtle -24 dB Environmental Ambience Bus beneath Music & Pangean VO
+      this.ambienceGain = this.ctx.createGain();
+      this.ambienceGain.gain.value = AMBIENCE_BASE_GAIN * (this.musicVolume > 0.01 ? 1.0 : 0.0);
+      this.ambienceGain.connect(this.masterGain);
     } catch {
       this.ctx = null;
     }
@@ -166,6 +210,10 @@ export class WebAudioMixer {
     if (this.ctx && this.musicGain) {
       const duckScalar = this.slowMoDucked ? 0.50 : 1.0;
       this.musicGain.gain.setTargetAtTime(this.musicVolume * duckScalar, this.ctx.currentTime, 0.04);
+      if (this.ambienceGain) {
+        const ambTarget = this.musicVolume > 0.01 ? AMBIENCE_BASE_GAIN * (0.35 + 0.65 * this.musicVolume) * duckScalar : 0.0;
+        this.ambienceGain.gain.setTargetAtTime(ambTarget, this.ctx.currentTime, 0.06);
+      }
     }
   }
 
@@ -189,6 +237,13 @@ export class WebAudioMixer {
     this.musicFilter.frequency.setTargetAtTime(targetHz, now, Math.max(0.02, transitionSec * 0.4));
     this.musicGain.gain.cancelScheduledValues(now);
     this.musicGain.gain.setTargetAtTime(targetGain, now, Math.max(0.02, transitionSec * 0.4));
+    if (this.ambienceGain) {
+      const ambTarget = this.musicVolume > 0.01
+        ? AMBIENCE_BASE_GAIN * (0.35 + 0.65 * this.musicVolume) * (this.slowMoDucked ? 0.50 : 1.0)
+        : 0.0;
+      this.ambienceGain.gain.cancelScheduledValues(now);
+      this.ambienceGain.gain.setTargetAtTime(ambTarget, now, Math.max(0.02, transitionSec * 0.4));
+    }
   }
 
   async _loadBuffer(relUrl) {
@@ -212,11 +267,13 @@ export class WebAudioMixer {
   }
 
   /**
-   * Crossfades cleanly into one of the 11 canonical IB1 Josh Aker tracks.
+   * Crossfades cleanly into one of the 11 canonical IB1 Josh Aker tracks
+   * and cues the matching -24 dB procedural environmental ambience bed.
    */
-  async playMusic(trackId, { fadeSec = 0.80 } = {}) {
+  async playMusic(trackId, { fadeSec = 0.80, nodeId = null, zone = null } = {}) {
     const spec = IB1_MUSIC_TRACKS[trackId];
     if (!spec) return false;
+    this.setAmbienceZone(resolveIB1AmbienceZone({ zone, nodeId, trackId }), { fadeSec });
     if (this.currentTrackId === trackId && this.musicState) return true;
 
     this.stopMusic(fadeSec);
@@ -386,6 +443,159 @@ export class WebAudioMixer {
       } catch {}
       this._activeVoiceSrc = null;
     }
+  }
+
+  /**
+   * Crossfades into a subtle -24 dB procedural environmental soundscape
+   * (`citadel_wind` | `dungeon_braziers` | `astral_hall`) beneath music & VO.
+   */
+  setAmbienceZone(zoneId, { fadeSec = 0.90 } = {}) {
+    const resolved = IB1_AMBIENCE_ZONES[zoneId] ? zoneId : "citadel_wind";
+    if (this.currentAmbienceZone === resolved && this.ambienceState) return true;
+    this.stopAmbience(fadeSec * 0.65);
+    this.currentAmbienceZone = resolved;
+    if (!this.ctx || !this.ambienceGain) return true;
+
+    const now = this.ctx.currentTime;
+    const layerGain = this.ctx.createGain();
+    layerGain.gain.setValueAtTime(0.0001, now);
+    layerGain.gain.linearRampToValueAtTime(1.0, now + Math.max(0.08, fadeSec));
+    layerGain.connect(this.ambienceGain);
+
+    const nodes = [];
+    const loopBuf = this._getOrBuildAmbienceBuffer(resolved);
+    if (loopBuf) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = loopBuf;
+      src.loop = true;
+      if (resolved === "citadel_wind") {
+        // Slowly modulating mountain-pass bandpass filter (gusting wind)
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 320;
+        bp.Q.value = 1.45;
+        const lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+        lfo.type = "sine";
+        lfo.frequency.value = 0.13;
+        lfoGain.gain.value = 95;
+        lfo.connect(lfoGain);
+        lfoGain.connect(bp.frequency);
+        src.connect(bp);
+        bp.connect(layerGain);
+        lfo.start(now);
+        src.start(now);
+        nodes.push(src, lfo, lfoGain, bp);
+      } else {
+        src.connect(layerGain);
+        src.start(now);
+        nodes.push(src);
+      }
+    }
+
+    if (resolved === "astral_hall") {
+      // Subtle D-fifth resonant Throne/Rebirth hall shimmer mixed softly with hall air
+      for (const [hz, amp] of [[146.83, 0.16], [220.0, 0.12], [293.88, 0.08]]) {
+        const osc = this.ctx.createOscillator();
+        const og = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = hz;
+        og.gain.value = amp;
+        osc.connect(og);
+        og.connect(layerGain);
+        osc.start(now);
+        nodes.push(osc, og);
+      }
+    }
+
+    this.ambienceState = { zoneId: resolved, gain: layerGain, nodes };
+    return true;
+  }
+
+  stopAmbience(fadeSec = 0.45) {
+    if (!this.ambienceState) {
+      this.currentAmbienceZone = null;
+      return;
+    }
+    const prev = this.ambienceState;
+    this.ambienceState = null;
+    this.currentAmbienceZone = null;
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    try {
+      prev.gain.gain.cancelScheduledValues(now);
+      prev.gain.gain.setValueAtTime(Math.max(0.0001, prev.gain.gain.value), now);
+      prev.gain.gain.linearRampToValueAtTime(0.0001, now + Math.max(0.04, fadeSec));
+      setTimeout(() => {
+        for (const n of prev.nodes) {
+          try { n.stop?.(); n.disconnect?.(); } catch {}
+        }
+        try { prev.gain.disconnect(); } catch {}
+      }, Math.ceil(fadeSec * 1000) + 60);
+    } catch {}
+  }
+
+  _getOrBuildAmbienceBuffer(zoneId) {
+    if (!this.ctx || typeof this.ctx.createBuffer !== "function") return null;
+    if (this._proceduralAmbBuffers.has(zoneId)) return this._proceduralAmbBuffers.get(zoneId);
+
+    const sr = this.ctx.sampleRate || 44100;
+    const durSec = 5.0;
+    const len = Math.floor(sr * durSec);
+    const buf = this.ctx.createBuffer(2, len, sr);
+    let seed = zoneId === "dungeon_braziers" ? 2903 : (zoneId === "astral_hall" ? 7919 : 1301);
+    const nextRand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return (seed / 0xffffffff) * 2.0 - 1.0;
+    };
+
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let lp1 = 0;
+      let lp2 = 0;
+      let clinkEnv = 0;
+      let clinkFreq = 1850;
+      for (let i = 0; i < len; i++) {
+        const w = nextRand();
+        lp1 += 0.042 * (w - lp1);
+        lp2 += 0.012 * (lp1 - lp2);
+        let sample = 0;
+
+        if (zoneId === "citadel_wind") {
+          const swell = 0.68 + 0.32 * Math.sin((2 * Math.PI * i) / len + ch * 1.1);
+          sample = (lp1 * 0.65 + lp2 * 0.85) * swell * 0.9;
+        } else if (zoneId === "dungeon_braziers") {
+          // Warm hearth fire draft + stochastic ember crackles & faint distant chain metallic clinks
+          const hearth = lp2 * 1.15 + (lp1 - lp2) * 0.42;
+          const crackle = Math.abs(w) > 0.9965 ? w * 0.55 : 0.0;
+          if (Math.abs(w) > 0.99985 && clinkEnv < 0.01) {
+            clinkEnv = 0.14;
+            clinkFreq = 1420 + (ch * 310) + Math.abs(w) * 420;
+          }
+          clinkEnv *= 0.9991;
+          const chainClink = clinkEnv > 0.001
+            ? clinkEnv * (Math.sin((2 * Math.PI * clinkFreq * i) / sr) + 0.5 * Math.sin((2 * Math.PI * clinkFreq * 1.49 * i) / sr))
+            : 0.0;
+          sample = hearth + crackle + chainClink;
+        } else {
+          // Astral hall soft air cushion
+          const breath = 0.72 + 0.28 * Math.cos((2 * Math.PI * i) / len + ch * 0.8);
+          sample = lp2 * 0.55 * breath;
+        }
+        data[i] = sample;
+      }
+
+      // Seamless loop boundary crossfade (first/last 2048 samples)
+      const xf = Math.min(2048, Math.floor(len * 0.05));
+      for (let k = 0; k < xf; k++) {
+        const a = k / xf;
+        data[k] = data[k] * a + data[len - xf + k] * (1.0 - a);
+      }
+    }
+
+    this._proceduralAmbBuffers.set(zoneId, buf);
+    return buf;
   }
 
   _makePanAndGain(pan, vol, destBus) {
