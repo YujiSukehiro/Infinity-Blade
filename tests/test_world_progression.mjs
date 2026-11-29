@@ -22,6 +22,7 @@ import {
 import {
   CUTSCENES,
   TITAN_TAUNT_VOICE_IDS,
+  VALID_CUTSCENE_SHARED_CLIPS,
   VOICE_LINES,
   VOICE_LINES_CATALOG,
   VOICE_PROFILES,
@@ -569,5 +570,59 @@ test('9. Seamless cross-module SaveSlotState compatibility with progression_xp.j
   completeGodKingVictory(slot);
   assert.equal(slot.unlockFlags.defeatedGodKing, true);
   assert.equal(isItemUnlockedInStore('wpn_43', slot), true);
+});
+
+test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Verification & Boss Intros', () => {
+  const cutsceneIds = Object.keys(CUTSCENES);
+  assert.equal(cutsceneIds.length, 18, 'Expected all 18 directed cutscenes (including Kuero, Gortoel, Zero Mech intros)');
+  assert.ok(CUTSCENES.SCENE_07B_KUERO_INTRO);
+  assert.ok(CUTSCENES.SCENE_07C_GORTOEL_INTRO);
+  assert.ok(CUTSCENES.SCENE_08A_ZEROMECH_INTRO);
+
+  // Parse binary GLB JSON chunk directly from `forge_shared_clips.glb` to verify 100% real animation clip names
+  const glbBuf = fs.readFileSync(path.join(ROOT_DIR, 'public/assets/models/characters/forge_shared_clips.glb'));
+  const jsonChunkLen = glbBuf.readUInt32LE(12);
+  const glbJson = JSON.parse(glbBuf.subarray(20, 20 + jsonChunkLen).toString('utf8'));
+  const actualSharedClips = new Set((glbJson.animations || []).map((a) => a.name));
+
+  for (const clipName of VALID_CUTSCENE_SHARED_CLIPS) {
+    assert.ok(actualSharedClips.has(clipName), `VALID_CUTSCENE_SHARED_CLIPS entry ${clipName} missing from forge_shared_clips.glb`);
+  }
+
+  const playableKinds = new Set(['dialogue', 'action', 'gesture', 'camera_crane', 'camera_orbit']);
+  for (const scene of Object.values(CUTSCENES)) {
+    const playableBeats = scene.beats.filter((b) => playableKinds.has(b.kind));
+    assert.ok(playableBeats.length >= 1, `${scene.id} must have >= 1 playable beat`);
+    for (const beat of playableBeats) {
+      assert.equal(beat.eyeFrom?.length, 3, `${scene.id} beat (${beat.kind}) missing 3D eyeFrom`);
+      assert.equal(beat.eyeTo?.length, 3, `${scene.id} beat (${beat.kind}) missing 3D eyeTo`);
+      assert.equal(beat.lookAt?.length, 3, `${scene.id} beat (${beat.kind}) missing 3D lookAt`);
+      assert.ok(beat.fov >= 28 && beat.fov <= 55, `${scene.id} beat fov out of cinematic range: ${beat.fov}`);
+      if (beat.sirisAnim !== null && beat.sirisAnim !== undefined) {
+        assert.ok(actualSharedClips.has(beat.sirisAnim), `${scene.id} sirisAnim '${beat.sirisAnim}' missing in forge_shared_clips.glb`);
+      }
+      if (beat.titanAnim !== null && beat.titanAnim !== undefined) {
+        assert.ok(actualSharedClips.has(beat.titanAnim), `${scene.id} titanAnim '${beat.titanAnim}' missing in forge_shared_clips.glb`);
+      }
+    }
+  }
+
+  // Verify shot/reverse-shot camera cuts on multi-dialogue scenes (`SCENE_04A` & `SCENE_08B`)
+  assert.notDeepEqual(
+    CUTSCENES.SCENE_04A_THRONE_CONFRONTATION_FIRST.beats[0].eyeFrom,
+    CUTSCENES.SCENE_04A_THRONE_CONFRONTATION_FIRST.beats[1].eyeFrom,
+    'SCENE_04A must cut from wide Throne Dais (gold_04) to reverse OTS on Siris'
+  );
+  assert.equal(CUTSCENES.SCENE_08B_ARCHARIN_REVEAL.beats.length, 8);
+
+  // Verify Soul Cell & Rebirth Chamber preFightCutscene wiring + Negative Bloodline generational card
+  const slot = createFreshSaveSlot(0);
+  completePrologueNormal(slot);
+  assert.equal(computeNodeEncounterSpec('NODE_15', slot).preFightCutscene.id, 'SCENE_07B_KUERO_INTRO');
+  assert.equal(computeNodeEncounterSpec('NODE_16', slot).preFightCutscene.id, 'SCENE_07C_GORTOEL_INTRO');
+  assert.equal(computeNodeEncounterSpec('NODE_17', slot).preFightCutscene.id, 'SCENE_07D_EALOSEUM');
+  assert.equal(computeNodeEncounterSpec('NODE_18', slot, { phase: 1 }).preFightCutscene.id, 'SCENE_08A_ZEROMECH_INTRO');
+  assert.equal(formatGenerationalCard(-1).headline, '20 YEARS EARLIER');
+  assert.equal(formatGenerationalCard(-1).subheadline, 'BLOODLINE -1');
 });
 

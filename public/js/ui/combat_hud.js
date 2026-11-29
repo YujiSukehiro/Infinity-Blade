@@ -106,17 +106,24 @@ export class CombatHUD {
     const doc = this.el.ownerDocument;
     const banner = doc.createElement("div");
     banner.className = "ib-callout-banner";
-    const palette = {
-      silver: "#e8f2ff",
-      blue: "#6cd8ff",
-      cyan: "#74dcff",
-      gold: "#74dcff", // Iconic 2010 IB1 break/hit banners use electric icy-cyan!
-      crimson: "#ff4848",
-    };
-    banner.style.color = palette[tone] || palette.cyan;
+    const upper = String(text ?? "").toUpperCase();
+    if (tone === "ultra" || upper.includes("ULTRA")) {
+      banner.classList.add("is-ultra");
+    } else if (tone === "mega" || upper.includes("MEGA")) {
+      banner.classList.add("is-mega");
+    } else {
+      const palette = {
+        silver: "#e8f2ff",
+        blue: "#6cd8ff",
+        cyan: "#74dcff",
+        gold: "#ffe28c",
+        crimson: "#ff4848",
+      };
+      banner.style.color = palette[tone] || palette.cyan;
+    }
     banner.textContent = text;
     this.nodes.fxLayer.appendChild(banner);
-    setTimeout(() => banner.remove(), 820);
+    setTimeout(() => banner.remove(), 860);
   }
 
   showDamageNumber(amount, { nx = 0.54, ny = 0.44, element = null } = {}) {
@@ -506,12 +513,31 @@ export class CombatHUD {
     if (!this.state.runeCanvasActive) {
       this.nodes.runeHost.innerHTML = "";
       this._runeStrokes = [];
+      this._runeTimerFillEl = null;
       return;
     }
-    if (this.nodes.runeHost.firstChild) return;
+    if (this.nodes.runeHost.firstChild) {
+      if (this._runeTimerFillEl) {
+        const remPct = Math.max(0, Math.min(100, (this.state.runeRemainingPct ?? 1.0) * 100));
+        this._runeTimerFillEl.style.width = `${remPct.toFixed(1)}%`;
+      }
+      return;
+    }
 
     const overlay = doc.createElement("div");
     overlay.className = "ib-rune-overlay";
+
+    // Top-Center Slow-Mo Magic Cast-Time Countdown Bar
+    const timerWrap = doc.createElement("div");
+    timerWrap.className = "ib-rune-timer-wrap";
+    const initPct = Math.max(0, Math.min(100, (this.state.runeRemainingPct ?? 1.0) * 100));
+    timerWrap.innerHTML = `
+      <div class="ib-rune-timer-label">DRAW MAGIC RUNE</div>
+      <div class="ib-rune-timer-track">
+        <div class="ib-rune-timer-fill" data-rune-timer-fill style="width:${initPct.toFixed(1)}%;"></div>
+      </div>
+    `;
+    this._runeTimerFillEl = timerWrap.querySelector("[data-rune-timer-fill]");
 
     const canvas = doc.createElement("canvas");
     canvas.className = "ib-rune-draw-canvas";
@@ -540,7 +566,7 @@ export class CombatHUD {
       })
       .join("");
 
-    overlay.append(canvas, guides);
+    overlay.append(timerWrap, canvas, guides);
     this.nodes.runeHost.appendChild(overlay);
     this._bindRuneCanvasInput(canvas);
   }

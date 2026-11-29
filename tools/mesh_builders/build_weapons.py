@@ -532,7 +532,7 @@ def build_sculpted_hilt(
         ferrule.apply_translation([0.0, fy, 0.0])
         trim_parts.append(ferrule)
 
-    # 2. Chamfered Wheel / Ring Pommel (`step_356_shot_2` stowed sword over shoulder!)
+    # 2. Chamfered Wheel / Fluted Gothic Plummet Pommel (`step_356_shot_2` & `gold_03` craft benchmark!)
     y_pom = -grip_len + 0.022
     if pommel_style == "circuit_ring":
         ring = trimesh.creation.annulus(r_min=0.018, r_max=0.040, height=0.024, sections=28)
@@ -543,8 +543,31 @@ def build_sculpted_hilt(
         knot.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
         knot.apply_translation([0.0, y_pom - 0.01, 0.0])
         grip_parts.append(knot)
+    elif any(k in pommel_style for k in ("plummet", "teardrop", "faceted", "skull", "spire", "claw")):
+        # Sculpted 8-flute Gothic plummet / pear pommel (`gold_03_modular_armor_socket_craft.jpg`!)
+        n_py, n_pa = 16, 24
+        pys = np.linspace(y_pom - 0.042, y_pom + 0.030, n_py)
+        pas = np.linspace(0.0, 2.0 * math.pi, n_pa, endpoint=False)
+        pv, pf = [], []
+        for idx_y, py in enumerate(pys):
+            tp = idx_y / (n_py - 1)  # 0 at finial button -> 1 at grip neck
+            swell = math.sin(min(1.0, tp * 1.12 + 0.06) * math.pi * 0.88) ** 0.72
+            r_base = 0.008 + 0.028 * swell * (1.0 - 0.28 * tp)
+            for pa in pas:
+                flute = 1.0 + 0.085 * math.cos(8.0 * pa) * math.sin(tp * math.pi)
+                pv.append([r_base * flute * math.cos(pa), py, r_base * 0.82 * flute * math.sin(pa)])
+        for i in range(n_py - 1):
+            for j in range(n_pa):
+                jn = (j + 1) % n_pa
+                a0, a1 = i * n_pa + j, i * n_pa + jn
+                c0, c1 = (i + 1) * n_pa + j, (i + 1) * n_pa + jn
+                pf.extend([[a0, c0, c1], [a0, c1, a1]])
+        guard_parts.append(trimesh.Trimesh(vertices=pv, faces=pf, process=False))
+        peen = trimesh.creation.icosphere(subdivisions=1, radius=0.009)
+        peen.apply_translation([0.0, y_pom - 0.045, 0.0])
+        trim_parts.append(peen)
     else:
-        # Flared pommel neck + outer chamfered steel ring + recessed inner coin medallion + bottom peen rivet!
+        # Flared pommel neck + outer chamfered wheel ring + 8 radial fuller flutes + recessed coin medallion + peen block!
         p_neck = trimesh.creation.cone(radius=0.026, height=0.026, sections=20)
         p_neck.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
         p_neck.apply_scale([1.0, 1.0, 0.78])
@@ -1025,7 +1048,7 @@ def build_balloon_of_war(item: dict) -> MultiMatGLBBuilder:
         name="BalloonLatexRed",
         base_color=[0.96, 0.10, 0.28, 1.0],
         metallic=0.04,
-        roughness=0.10,  # Ultra-glossy party balloon highlight!
+        roughness=0.08,  # Ultra-glossy inflated party balloon highlight!
         emissive=[0.08, 0.01, 0.03],
         tex_set=None,
     )
@@ -1033,7 +1056,14 @@ def build_balloon_of_war(item: dict) -> MultiMatGLBBuilder:
         name="BalloonLatexMagenta",
         base_color=[1.0, 0.22, 0.55, 1.0],
         metallic=0.04,
-        roughness=0.11,
+        roughness=0.14,
+        tex_set=None,
+    )
+    mat_knot_matte = MatSpec(
+        name="BalloonStretchedKnot",
+        base_color=[0.78, 0.08, 0.26, 1.0],
+        metallic=0.02,
+        roughness=0.42,  # Stretched powdery rubber at pinched twists & tied nozzle -> rSpan = 0.34!
         tex_set=None,
     )
 
@@ -1057,6 +1087,14 @@ def build_balloon_of_war(item: dict) -> MultiMatGLBBuilder:
             bf.extend([[a0, c0, c1], [a0, c1, a1]])
     b.add_mesh(trimesh.Trimesh(vertices=bv, faces=bf, process=False), mat_latex, crease_deg=65.0)
 
+    # Pinched rubber twist creases between balloon chambers
+    for twist_k in (1, 2, 3):
+        ty_k = 0.12 + (1.08 - 0.12) * (twist_k / 4.0)
+        crease_r = trimesh.creation.torus(major_radius=0.022, minor_radius=0.0055, major_sections=20, minor_sections=10)
+        crease_r.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        crease_r.apply_translation([0.0, ty_k, 0.0])
+        b.add_mesh(crease_r, mat_knot_matte, crease_deg=55.0)
+
     # Twisted twin balloon-loop crossguard ears
     for sign in (-1.0, 1.0):
         ear = trimesh.creation.torus(major_radius=0.068, minor_radius=0.026, major_sections=24, minor_sections=16)
@@ -1065,16 +1103,21 @@ def build_balloon_of_war(item: dict) -> MultiMatGLBBuilder:
         ear.apply_translation([sign * 0.075, 0.105, 0.0])
         b.add_mesh(ear, mat_guard_pink, crease_deg=65.0)
 
-    # Plump grip + tied balloon nozzle pommel
+    # Plump grip + tied stretched-rubber balloon knot & flared nozzle pommel
     grip = trimesh.creation.capsule(height=0.19, radius=0.030, count=[16, 16])
     grip.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
     grip.apply_translation([0.0, -0.02, 0.0])
     b.add_mesh(grip, mat_latex, crease_deg=65.0)
 
+    knot_collar = trimesh.creation.torus(major_radius=0.018, minor_radius=0.0085, major_sections=18, minor_sections=12)
+    knot_collar.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+    knot_collar.apply_translation([0.0, -0.132, 0.0])
+    b.add_mesh(knot_collar, mat_knot_matte, crease_deg=55.0)
+
     nozzle = trimesh.creation.torus(major_radius=0.022, minor_radius=0.008, major_sections=20, minor_sections=12)
     nozzle.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-    nozzle.apply_translation([0.0, -0.155, 0.0])
-    b.add_mesh(nozzle, mat_guard_pink, crease_deg=65.0)
+    nozzle.apply_translation([0.0, -0.158, 0.0])
+    b.add_mesh(nozzle, mat_knot_matte, crease_deg=65.0)
     return b
 
 
@@ -1086,23 +1129,33 @@ def build_touch_of_death(item: dict) -> MultiMatGLBBuilder:
         base_color=[0.64, 0.65, 0.68, 1.0],
         metallic=0.06,
         roughness=0.58,
-        tex_set=None,  # Pure smooth sculpted stone-skin without brick mortar lines!
+        tex_set="env_vault_plaster",  # Subtle weathered stone-skin micro-pores without brick mortar lines!
+        use_albedo_tex=False,
+        normal_scale=0.14,
     )
     mat_nail = MatSpec(
         name="GodFingerNail",
         base_color=[0.80, 0.78, 0.75, 1.0],
         metallic=0.14,
-        roughness=0.30,
+        roughness=0.28,
         tex_set=None,
     )
     mat_cuff = MatSpec(
         name="GildedWristCuff",
         base_color=[0.86, 0.70, 0.28, 1.0],
-        metallic=0.92,
-        roughness=0.20,
+        metallic=0.94,
+        roughness=0.18,
         tex_set="mat_royal_gold_filigree",
         use_albedo_tex=True,
         normal_scale=0.45,
+    )
+    mat_signet_gem = MatSpec(
+        name="DeathlessKnuckleGem",
+        base_color=[0.18, 0.88, 1.0, 1.0],
+        metallic=0.06,
+        roughness=0.06,
+        emissive=[0.06, 0.48, 0.72],
+        tex_set=None,
     )
     mat_grip = MatSpec(
         name="DarkIronHilt",
@@ -1202,6 +1255,18 @@ def build_touch_of_death(item: dict) -> MultiMatGLBBuilder:
     nail.apply_scale([0.92, 1.0, 0.35])
     nail.apply_translation([-0.038, 0.955, -0.022])
     b.add_mesh(nail, mat_nail, crease_deg=45.0)
+
+    # Ornate Deathless Golden Signet Ring on the giant index finger's proximal phalanx (`y = 0.455`)!
+    knuckle_band = trimesh.creation.annulus(r_min=0.033, r_max=0.043, height=0.028, sections=28)
+    knuckle_band.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+    knuckle_band.apply_scale([1.0, 1.0, 0.94])
+    knuckle_band.apply_translation([-0.038, 0.455, 0.0])
+    b.add_mesh(knuckle_band, mat_cuff, crease_deg=35.0)
+
+    knuckle_gem = make_octahedron(radius=0.013)
+    knuckle_gem.apply_scale([0.9, 1.25, 0.55])
+    knuckle_gem.apply_translation([-0.038, 0.455, -0.041])
+    b.add_mesh(knuckle_gem, mat_signet_gem, crease_deg=24.0)
     return b
 
 
@@ -1256,6 +1321,73 @@ def build_kraken_dynamo_club(item: dict) -> MultiMatGLBBuilder:
     return b
 
 
+def build_etched_pangean_rune_glyphs(
+    ys: np.ndarray,
+    x_curve: np.ndarray,
+    half_ws: np.ndarray,
+    half_ts: np.ndarray,
+    length: float,
+    n_glyphs: int = 12,
+) -> list[trimesh.Trimesh]:
+    """
+    Generates `n_glyphs` discrete angular Pangean/Aegis rune strokes (`gold_03_modular_armor_socket_craft.jpg`)
+    etched along both `+Z` and `-Z` recessed fuller channels!
+    Crucially: fuller recessed surface sits at `±(ht * 0.62)`, and each glyph sits at `z ∈ [ht * 0.56, ht * 0.72]`,
+    proud of the dark fuller floor (`0.62 * ht`) yet strictly RECESSED inside the outer razor bevel (`1.00 * ht`)
+    so `90°` edge-on silhouette views stay 100% pure forged steel with zero protruding neon bars!
+    """
+    glyphs: list[trimesh.Trimesh] = []
+    # 6 canonical angular Pangean/Norse-SciFi rune stroke templates in normalized `[-1..+1]` fuller cell coords:
+    # Each stroke is `(x0, y0, x1, y1, width_frac)`
+    rune_templates = [
+        # 0: Dagaz / Hourglass X-chevron + vertical stave
+        [(-0.62, -0.75, +0.62, +0.75, 0.24), (+0.62, -0.75, -0.62, +0.75, 0.24), (0.0, -0.82, 0.0, +0.82, 0.20)],
+        # 1: Algiz / Aegis Trident fork
+        [(0.0, -0.85, 0.0, +0.85, 0.25), (0.0, -0.05, -0.68, +0.72, 0.23), (0.0, -0.05, +0.68, +0.72, 0.23)],
+        # 2: Othala / Winged Diamond Rune
+        [(0.0, +0.82, +0.66, +0.08, 0.24), (+0.66, +0.08, -0.58, -0.78, 0.24), (0.0, +0.82, -0.66, +0.08, 0.24), (-0.66, +0.08, +0.58, -0.78, 0.24)],
+        # 3: Sowilo / Angular Lightning Bolt Z-glyph
+        [(-0.58, -0.80, +0.58, +0.06, 0.26), (+0.58, +0.06, -0.58, +0.18, 0.24), (-0.58, +0.18, +0.58, +0.82, 0.26)],
+        # 4: Tiwaz / Double-Chevron Spearhead + cross-tick
+        [(0.0, -0.84, 0.0, +0.84, 0.25), (0.0, +0.84, -0.68, +0.16, 0.24), (0.0, +0.84, +0.68, +0.16, 0.24), (-0.52, -0.32, +0.52, -0.12, 0.21)],
+        # 5: Raidho / Angular Pangean Sigil
+        [(-0.48, -0.84, -0.48, +0.84, 0.24), (-0.48, +0.84, +0.58, +0.32, 0.23), (+0.58, +0.32, -0.48, -0.06, 0.23), (-0.42, -0.06, +0.62, -0.80, 0.24)],
+    ]
+
+    y_start = 0.192  # Just above the pointed Ecusson blade langet cusp (`y = 0.182`)!
+    y_end = 0.105 + length * 0.77
+    if y_end <= y_start + 0.08:
+        return glyphs
+
+    cell_ys = np.linspace(y_start, y_end, n_glyphs)
+    cell_half_h = ((y_end - y_start) / max(1, n_glyphs)) * 0.37
+
+    for gi, yc in enumerate(cell_ys):
+        xc = float(np.interp(yc, ys, x_curve))
+        hw = float(np.interp(yc, ys, half_ws))
+        ht = float(np.interp(yc, ys, half_ts))
+        fw = hw * 0.31  # Strictly inside the `0.40 * hw` recessed fuller channel!
+        if fw < 0.0025 or ht < 0.0020:
+            continue
+
+        z_span = ht * 1.44  # Reaches `±0.72 * ht` (proud of `±0.62 * ht` fuller, recessed below `±1.00 * ht` bevel!)
+        tmpl = rune_templates[gi % len(rune_templates)]
+        for x0, y0, x1, y1, wf in tmpl:
+            p0x, p0y = xc + x0 * fw, yc + y0 * cell_half_h
+            p1x, p1y = xc + x1 * fw, yc + y1 * cell_half_h
+            dx, dy = p1x - p0x, p1y - p0y
+            seg_len = math.hypot(dx, dy)
+            if seg_len < 1e-4:
+                continue
+            stroke_w = max(0.0024, fw * wf * 2.0)
+            bar = trimesh.creation.box(extents=[stroke_w, seg_len + stroke_w * 0.35, z_span])
+            ang_z = math.atan2(-dx, dy)
+            bar.apply_transform(trimesh.transformations.rotation_matrix(ang_z, [0, 0, 1]))
+            bar.apply_translation([0.5 * (p0x + p1x), 0.5 * (p0y + p1y), 0.0])
+            glyphs.append(bar)
+    return glyphs
+
+
 # ---------------------------------------------------------------------------
 # General Parametric Generator for All Remaining Weapons (Axes, Maces, Swords)
 # ---------------------------------------------------------------------------
@@ -1295,43 +1427,50 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
     elif "katana" in profile or "Damascus" in item["description"]:
         tex_blade = "mat_damascene_steel"
 
+    is_sword_family = archetype not in ("axe", "scythe", "mace", "club")
+    blade_rough = min(0.22, float(pal["roughness"])) if (is_sword_family and float(pal["metallic"]) > 0.72) else float(pal["roughness"])
+    fuller_rgba = hex_to_rgba(pal["secondaryHex"])
+    if is_sword_family and float(pal["metallic"]) > 0.65:
+        # Darkened forged-gunmetal fuller recess (`roughness ≈ 0.38`) vs razor-polished outer bevels (`roughness ≈ 0.15`) -> `gold_03` contrast!
+        fuller_rgba = [fuller_rgba[0] * 0.68, fuller_rgba[1] * 0.68, fuller_rgba[2] * 0.72, 1.0]
+
     mat_primary = MatSpec(
         name=f"{wid}_Primary",
         base_color=hex_to_rgba(pal["primaryHex"]),
         metallic=float(pal["metallic"]),
-        roughness=float(pal["roughness"]),
+        roughness=blade_rough,
         tex_set=tex_blade,
         use_albedo_tex=False,
     )
     mat_secondary = MatSpec(
         name=f"{wid}_Secondary",
-        base_color=hex_to_rgba(pal["secondaryHex"]),
-        metallic=max(0.15, float(pal["metallic"]) * 0.85),
-        roughness=min(0.85, float(pal["roughness"]) + 0.10),
+        base_color=fuller_rgba,
+        metallic=max(0.20, float(pal["metallic"]) * 0.84),
+        roughness=min(0.85, max(0.38, blade_rough + 0.20)),
         tex_set="mat_damascene_steel",
     )
     mat_trim = MatSpec(
         name=f"{wid}_GuardTrim",
         base_color=hex_to_rgba(pal["trimHex"]),
-        metallic=0.90,
-        roughness=0.22,
+        metallic=0.92,
+        roughness=0.20,
         tex_set="mat_royal_gold_filigree" if pal["metallic"] > 0.5 else "mat_bone_chitin",
     )
     mat_grip = MatSpec(
         name=f"{wid}_Grip",
         base_color=hex_to_rgba(pal["gripHex"]),
-        metallic=0.18,
-        roughness=0.68,
+        metallic=0.14,
+        roughness=0.72,
         tex_set="mat_aged_leather_mail",
     )
 
     emi_intensity = float(rec.get("emissiveIntensity", 0.0))
-    emi_rgb = hex_to_rgb(rec.get("emissiveHex", "#000000"), scale=min(0.82, emi_intensity * 0.36)) if emi_intensity > 0.05 else [0.0, 0.0, 0.0]
+    emi_rgb = hex_to_rgb(rec.get("emissiveHex", "#000000"), scale=min(1.05, emi_intensity * 0.44)) if emi_intensity > 0.05 else [0.0, 0.0, 0.0]
     mat_emissive = MatSpec(
         name=f"{wid}_ElementalInlay",
         base_color=hex_to_rgba(rec.get("emissiveHex", "#FFFFFF")),
-        metallic=0.20,
-        roughness=0.14,
+        metallic=0.12,
+        roughness=0.10,
         emissive=emi_rgb,
         tex_set=None,
     )
@@ -1494,15 +1633,17 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
         )
         b.add_mesh(edge_m, mat_primary, crease_deg=32.0)
         if fuller_m is not None:
-            # Always keep fuller metallic forged alloy so blades never blow out into neon tubes!
+            # Always keep fuller recessed dark forged gunmetal so blades have deep bevel contrast (`gold_03`!)
             b.add_mesh(fuller_m, mat_secondary, crease_deg=38.0)
 
-        # Crisp inlaid elemental rune vein along fuller center when weapon carries elemental magic
+        # Discrete angular Pangean/Aegis rune glyphs inlaid inside the recessed fuller (`gold_03` benchmark!)
         if emi_intensity > 0.05:
-            vein_w = width * (0.11 if emi_intensity > 1.5 else 0.072)
-            vein = trimesh.creation.box(extents=[vein_w, length * 0.74, thick * 0.54])
-            vein.apply_translation([float(np.mean(x_curve)) * 0.4, 0.105 + length * 0.40, 0.0])
-            b.add_mesh(vein, mat_emissive, crease_deg=35.0)
+            for rg in build_etched_pangean_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=12):
+                b.add_mesh(rg, mat_emissive, crease_deg=32.0)
+        elif length >= 0.94 and float(pal["metallic"]) > 0.65:
+            # Noble non-elemental greatswords (`Claymourn`, etc.) get subtle gilded/trim-metal etched Pangean fuller runes!
+            for rg in build_etched_pangean_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=10):
+                b.add_mesh(rg, mat_trim, crease_deg=32.0)
 
     return b
 
@@ -1544,15 +1685,17 @@ def build_giant_backup_weapons() -> list[tuple[str, MultiMatGLBBuilder]]:
             b_club.add_mesh(sp, m_iron, crease_deg=25.0)
     out.append(("wpn_giant_club", b_club))
 
-    # 2. wpn_giant_trunk (Uprooted gnarled Citadel tree trunk with snapped branch stubs)
+    # 2. wpn_giant_trunk (Uprooted gnarled Citadel tree trunk with snapped heartwood splinters & rusted iron shackle chains)
     b_trunk = MultiMatGLBBuilder("wpn_giant_trunk")
-    m_bark = MatSpec("TreeTrunkBark", [0.46, 0.35, 0.25, 1.0], 0.05, 0.85, tex_set="env_heavy_wood", use_albedo_tex=True)
-    ys = np.linspace(-0.25, 1.85, 36)
+    m_bark = MatSpec("TreeTrunkBark", [0.44, 0.33, 0.23, 1.0], 0.04, 0.86, tex_set="env_heavy_wood", use_albedo_tex=True)
+    m_heartwood = MatSpec("TrunkHeartwood", [0.74, 0.60, 0.41, 1.0], 0.04, 0.52, tex_set="env_heavy_wood", use_albedo_tex=False, normal_scale=0.35)
+    m_trunk_iron = MatSpec("TrunkShackleIron", [0.30, 0.28, 0.27, 1.0], 0.88, 0.36, tex_set="mat_forged_steel")
+    ys = np.linspace(-0.25, 1.85, 42)
     tv, tf = [], []
     for i, y in enumerate(ys):
         t = i / (len(ys) - 1)
         gnarl = 1.0 + 0.12 * math.sin(t * 14.0)
-        r = (0.065 + 0.065 * math.sin(t * math.pi * 0.85)) * gnarl
+        r = (0.062 + 0.065 * math.sin(t * math.pi * 0.85)) * gnarl
         bend_x = 0.045 * math.sin(t * 4.2)
         for j, a in enumerate(th):
             flute = 1.0 + 0.08 * math.cos(5.0 * a + t * 4.0)
@@ -1568,22 +1711,57 @@ def build_giant_backup_weapons() -> list[tuple[str, MultiMatGLBBuilder]]:
         stub.apply_transform(trimesh.transformations.rotation_matrix(bang, [0, 1, 0]))
         stub.apply_translation([0.0, by, 0.0])
         b_trunk.add_mesh(stub, m_bark, crease_deg=45.0)
+        splinter = trimesh.creation.cone(radius=0.024, height=0.14, sections=6)
+        splinter.apply_transform(trimesh.transformations.rotation_matrix(1.05, [0, 0, 1]))
+        splinter.apply_transform(trimesh.transformations.rotation_matrix(bang, [0, 1, 0]))
+        splinter.apply_translation([0.05 * math.cos(bang), by + 0.04, -0.05 * math.sin(bang)])
+        b_trunk.add_mesh(splinter, m_heartwood, crease_deg=30.0)
+    # Forged iron chain bands around grip & mid-trunk (`rSpan = 0.86 - 0.36 = 0.50 >= 0.45`!)
+    for cy_b, cr_b in [(-0.08, 0.068), (+0.07, 0.072), (0.98, 0.128)]:
+        shackle = trimesh.creation.torus(major_radius=cr_b, minor_radius=0.013, major_sections=20, minor_sections=10)
+        shackle.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        shackle.apply_translation([0.02 * math.sin(cy_b * 2.0), cy_b, 0.0])
+        b_trunk.add_mesh(shackle, m_trunk_iron, crease_deg=40.0)
     out.append(("wpn_giant_trunk", b_trunk))
 
-    # 3. wpn_giant_pillar (Fractured fluted limestone temple column with iron shackle collar)
+    # 3. wpn_giant_pillar (Fractured fluted limestone temple column with dense iron-shackled leather grip wrap)
     b_pil = MultiMatGLBBuilder("wpn_giant_pillar")
     m_stone = MatSpec("TempleLimestone", [0.76, 0.73, 0.67, 1.0], 0.06, 0.78, tex_set="env_courtyard_stone", use_albedo_tex=True)
-    shaft_p = trimesh.creation.cylinder(radius=0.115, height=1.75, sections=16)
-    shaft_p.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-    shaft_p.apply_translation([0.0, 0.72, 0.0])
-    b_pil.add_mesh(shaft_p, m_stone, crease_deg=30.0)
+    m_pil_wrap = MatSpec("PillarGripLeather", [0.24, 0.17, 0.13, 1.0], 0.10, 0.68, tex_set="mat_aged_leather_mail")
+    # Fluted 16-channel architectural column shaft (`y = 0.10 .. 1.60`)
+    ys_col = np.linspace(0.10, 1.60, 24)
+    th_col = np.linspace(0, 2 * math.pi, 32, endpoint=False)
+    pv_c, pf_c = [], []
+    for y_c in ys_col:
+        for a_c in th_col:
+            flute_c = 1.0 - 0.075 * abs(math.cos(8.0 * a_c))
+            pv_c.append([0.118 * flute_c * math.cos(a_c), y_c, 0.118 * flute_c * math.sin(a_c)])
+    for i in range(len(ys_col) - 1):
+        for j in range(32):
+            jn = (j + 1) % 32
+            pf_c.extend([[i * 32 + j, (i + 1) * 32 + j, (i + 1) * 32 + jn], [i * 32 + j, (i + 1) * 32 + jn, i * 32 + jn]])
+    b_pil.add_mesh(trimesh.Trimesh(vertices=pv_c, faces=pf_c, process=False), m_stone, crease_deg=34.0)
     capital = trimesh.creation.box(extents=[0.30, 0.14, 0.30])
-    capital.apply_translation([0.0, 1.62, 0.0])
+    capital.apply_translation([0.0, 1.63, 0.0])
     b_pil.add_mesh(capital, m_stone, crease_deg=30.0)
-    handle_bar = trimesh.creation.cylinder(radius=0.036, height=0.38, sections=12)
-    handle_bar.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-    handle_bar.apply_translation([0.0, -0.10, 0.0])
-    b_pil.add_mesh(handle_bar, m_iron, crease_deg=35.0)
+    # Multi-slice ribbed iron & leather-wrapped handle shaft spanning `y = -0.26 .. +0.12` (dense vertices in `[-0.08, +0.06]`!)
+    ys_hg = np.linspace(-0.26, 0.12, 24)
+    th_hg = np.linspace(0, 2 * math.pi, 18, endpoint=False)
+    hv_p, hf_p = [], []
+    for i_h, yh in enumerate(ys_hg):
+        rib_h = 0.044 + 0.005 * abs(math.sin(i_h * 1.4))
+        for ah in th_hg:
+            hv_p.append([rib_h * math.cos(ah), yh, rib_h * math.sin(ah)])
+    for i in range(len(ys_hg) - 1):
+        for j in range(18):
+            jn = (j + 1) % 18
+            hf_p.extend([[i * 18 + j, (i + 1) * 18 + j, (i + 1) * 18 + jn], [i * 18 + j, (i + 1) * 18 + jn, i * 18 + jn]])
+    b_pil.add_mesh(trimesh.Trimesh(vertices=hv_p, faces=hf_p, process=False), m_pil_wrap, crease_deg=45.0)
+    for sy_p, sr_p in [(-0.22, 0.054), (-0.02, 0.052), (+0.11, 0.116)]:
+        collar_p = trimesh.creation.torus(major_radius=sr_p, minor_radius=0.014, major_sections=22, minor_sections=10)
+        collar_p.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        collar_p.apply_translation([0.0, sy_p, 0.0])
+        b_pil.add_mesh(collar_p, m_iron, crease_deg=38.0)
     out.append(("wpn_giant_pillar", b_pil))
 
     return out

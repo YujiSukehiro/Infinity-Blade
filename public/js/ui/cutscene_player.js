@@ -126,18 +126,45 @@ export class CutscenePlayer {
     topNotchWrap.style.zIndex = "26";
     topNotchWrap.innerHTML = `<div class="ib-top-sword-notch" aria-hidden="true"><svg viewBox="0 0 28 24" width="22" height="19" fill="none" stroke="#f2f8ff" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="19" x2="22" y2="4"/><line x1="7" y1="14" x2="11" y2="18"/><line x1="22" y1="19" x2="6" y2="4"/><line x1="21" y1="14" x2="17" y2="18"/></svg></div>`;
 
+    const makeFiligreeRule = () => {
+      const rule = doc.createElement("div");
+      rule.className = "ib-filigree-rule";
+      rule.setAttribute("aria-hidden", "true");
+      rule.innerHTML = `
+        <span class="ib-filigree-line"></span>
+        <svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none">
+          <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/>
+        </svg>
+        <span class="ib-filigree-line is-right"></span>
+      `;
+      return rule;
+    };
+
     const botBar = doc.createElement("div");
     botBar.className = "ib-letterbox-bottom";
-    if (line.pangean) {
-      const pEl = doc.createElement("div");
-      pEl.className = "ib-subtitle-pangean";
-      pEl.textContent = line.speaker ? `${line.speaker}: "${line.pangean}"` : `"${line.pangean}"`;
-      botBar.appendChild(pEl);
+    const hasSubtitleContent = Boolean(line.pangean || line.english);
+    if (hasSubtitleContent) {
+      botBar.appendChild(makeFiligreeRule());
+
+      if (line.pangean) {
+        const pEl = doc.createElement("div");
+        pEl.className = "ib-subtitle-pangean";
+        pEl.textContent = line.speaker ? `${line.speaker}: "${line.pangean}"` : `"${line.pangean}"`;
+        botBar.appendChild(pEl);
+      }
+      const eEl = doc.createElement("div");
+      eEl.className = "ib-subtitle-text";
+      eEl.textContent = line.english || line.pangean || "";
+      botBar.appendChild(eEl);
+
+      botBar.appendChild(makeFiligreeRule());
+    } else {
+      botBar.style.background = "transparent";
+      const eEl = doc.createElement("div");
+      eEl.className = "ib-subtitle-text";
+      eEl.textContent = "";
+      botBar.appendChild(eEl);
     }
-    const eEl = doc.createElement("div");
-    eEl.className = "ib-subtitle-text";
-    eEl.textContent = line.english || "";
-    botBar.appendChild(eEl);
 
     // Bottom-right brushed-silver `>>` skip chevron (step_356_shot_1_ib1_approach_332s.png!)
     const ffBtn = doc.createElement("button");
@@ -173,6 +200,7 @@ export class CutscenePlayer {
 
   hide() {
     this._clearTimers();
+    this.audio?.stopVoiceLine?.();
     if (this.el) this.el.classList.add("is-hidden");
   }
 

@@ -857,9 +857,11 @@ export class CombatFSM {
     const blScalar = Math.min(1.42, 1.0 + 0.035 * (bl - 1));
     const rageScalar = this.titan.hp <= 0.35 * this.titan.maxHP ? 1.15 : 1.0;
     const phase2Scalar = this.titan.raidriarPhase2 ? 1.20 : 1.0;
-    const totalPreChill = Math.min(1.60, this.titan.speedScalar * blScalar * rageScalar * phase2Scalar);
+    const rawPreChill = Math.min(1.60, this.titan.speedScalar * blScalar * rageScalar * phase2Scalar);
+    const compressedPreChill =
+      rawPreChill <= 1.12 ? rawPreChill : 1.12 + Math.min(0.26, (rawPreChill - 1.12) * 0.55);
     const chillScalar = this.chillRemainingSec > 0 ? 0.85 : 1.0;
-    return totalPreChill * chillScalar;
+    return compressedPreChill * chillScalar;
   }
 
   _buildDefaultTitanChain() {
@@ -1033,8 +1035,35 @@ export class CombatFSM {
     }
 
     const baseWindup = raw.windupDurationSec ?? 0.55;
-    const scaledWindup = baseWindup / animSpeed;
+    const rawScaledWindup = baseWindup / animSpeed;
+
+    // Enforce Human Perceptual-Motor Fairness Floors (`>= 480ms` lead light / `>= 450ms` mid-flurry,
+    // `>= 680ms` unparryable/unblockable, `>= 820ms` heavy slam -> `>= 900ms` total impact)
+    const isFirstStrike =
+      this.chainIndex === 0 || (this.chainIndex === 1 && Boolean(this.activeChain[0]?.isStepback));
+    const parryable = raw.parryable !== false;
+    const unblockable = raw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
+    const cat = String(raw.attackCategory || 'WEAPON_LIGHT');
+    const isHeavySlam =
+      cat === 'WEAPON_HEAVY' &&
+      (baseWindup >= 0.64 ||
+        Boolean(raw.triggersBlockBreakOnFinal) ||
+        Boolean(raw.triggersBreakOnDefense?.parry) ||
+        Boolean(raw.isHeavyOvercommit) ||
+        Boolean(raw.isHeavySlam));
+
+    let minWindupFloor = isFirstStrike ? 0.48 : 0.45;
+    if (isHeavySlam) {
+      minWindupFloor = Math.max(minWindupFloor, 0.82);
+    } else if (!parryable || unblockable) {
+      minWindupFloor = Math.max(minWindupFloor, 0.68);
+    } else if (cat === 'WEAPON_HEAVY') {
+      minWindupFloor = Math.max(minWindupFloor, 0.58);
+    }
+
+    const scaledWindup = Math.max(minWindupFloor, rawScaledWindup);
     const parryLead = (this.titan.isFastBoss ? 0.20 : 0.24) / Math.max(1.0, animSpeed * 0.85);
+    const lateWindupParryLeadSec = Math.max(0.38, Math.min(0.48, scaledWindup * 0.52));
     const activeWindowWidth = parryLead + 0.03;
     const windupBeforeParry = Math.max(0.05, scaledWindup - parryLead);
 
@@ -1043,6 +1072,7 @@ export class CombatFSM {
       scaledWindupSec: scaledWindup,
       windupPhaseSec: windupBeforeParry,
       parryLeadSec: parryLead,
+      lateWindupParryLeadSec,
       activeWindowSec: activeWindowWidth,
       scratchable: raw.scratchable ?? baseWindup >= 0.65,
       validDodges: resolveValidDodgesForSwing(raw),
@@ -1195,6 +1225,7 @@ export class CombatFSM {
 
   _enterFinishingBonusPhase() {
     this.titan.hp = 0;
+    this.hitstopTimerSec = 0;
     this.metrics.finishingCooldownSec = 0;
     this._emit('BANNER_CALLOUT', { banner: 'FINISHING BONUS!' });
     this._enterState(DUEL_STATES.FINISHING_BONUS_PHASE, 1.75);
@@ -1300,7 +1331,7 @@ export class CombatFSM {
             [{ socket: stabSocket }],
             this.input.hud.uiScale
           );
-          this._enterState(DUEL_STATES.STAB_OPPORTUNITY, 0.75);
+          this._enterState(DUEL_STATES.STAB_OPPORTUNITY, 1.50);
           return;
         }
 
@@ -1599,6 +1630,8 @@ export class CombatFSM {
       Math.abs(this.battleTimeSec - this.lastUltraFinisherTimeSec) <= 0.085;
 
     this.superMeter = 0;
+    this.hitstopTimerSec = 0;
+    this.microSlowMoTimerSec = 0;
     this.metrics.supersUsed += 1;
     this.slashBuffer.reset();
     this.comboTracker.resetChain();
@@ -1739,7 +1772,7 @@ export class CombatFSM {
     if (this.state !== DUEL_STATES.SWORD_CLASH_QTE) return;
     if (this.clash.tapsThisSecond >= 14) return; // Hardware touch-bounce cap: 14 taps/sec
     this.clash.tapsThisSecond += 1;
-    this.clash.meter = Math.min(1.0, this.clash.meter + 0.085);
+    this.clash.meter = Math.min(1.0, this.clash.meter + 0.118);
     if (this.clash.meter >= 1.0) {
       this._resolveClashWin();
     }
@@ -1757,7 +1790,7 @@ export class CombatFSM {
       const count = 1 + (Math.floor(this.rng() * 3) % 3);
       const specs = sockets.slice(0, count).map((socket) => ({ socket }));
       this.stabManager.spawnSequence(specs, this.input.hud.uiScale);
-      this._enterState(DUEL_STATES.STAB_OPPORTUNITY, 0.65 * count);
+      this._enterState(DUEL_STATES.STAB_OPPORTUNITY, 1.35 * count);
       return;
     }
 
@@ -1871,10 +1904,11 @@ export class CombatFSM {
         return;
       }
 
-      // Authentic IB1 generous late-windup parry lead window (`<= 0.36s` before active/impact):
+      // Authentic IB1 proportional late-windup parry lead window (`max(0.38s, min(0.48s, 0.52 * windup))`):
       // swiping along a valid opposing/colinear parry vector parries cleanly instead of taking damage!
+      const lateParryLead = this.currentSwing.lateWindupParryLeadSec ?? 0.38;
       if (
-        remainingToImpact <= 0.36 &&
+        remainingToImpact <= lateParryLead &&
         isValidParryVector(swipeVec, this.currentSwing, this.strictOpposingParryOnly)
       ) {
         this._handleValidParry(dir);
@@ -1989,11 +2023,12 @@ export class CombatFSM {
       this.clash.timerSec = 0;
       this.clash.tapsThisSecond = 0;
       this.clash.tapWindowAccumSec = 0;
+      // Human-calibrated Clash pushback (`3.40–4.92 taps/sec` across Lv 1–200, strictly `<= 5.5 taps/sec`)
       this.clash.pushDecayRate = Math.max(
-        0.32,
-        Math.min(0.68, 0.32 + 0.004 * this.titan.level)
+        0.20,
+        Math.min(0.38, 0.20 + 0.0009 * this.titan.level)
       );
-      this._enterState(DUEL_STATES.SWORD_CLASH_QTE, 3.50);
+      this._enterState(DUEL_STATES.SWORD_CLASH_QTE, 3.60);
       return;
     }
 
@@ -2020,14 +2055,14 @@ export class CombatFSM {
         isBreak: true,
       });
 
-      // In Campaign/Survival, 35% chance to expose a quick Blue Stab Reticle on Parry Break
+      // In Campaign/Survival, 35% chance to expose a Blue Stab Reticle (`1.50s` human window) on Parry Break
       if (swing.spawnsStabOnParryBreak && this.mode !== 'ARENA_PVP') {
         this._emit('BANNER_CALLOUT', { banner: 'Parry Break!!', dir, swipeX, parryClip });
         this.stabManager.spawnSequence(
           [{ socket: swing.spawnsStabOnParryBreak }],
           this.input.hud.uiScale
         );
-        this._enterState(DUEL_STATES.STAB_OPPORTUNITY, 0.75);
+        this._enterState(DUEL_STATES.STAB_OPPORTUNITY, 1.50);
         return;
       }
 
@@ -2088,18 +2123,59 @@ export class CombatFSM {
       this._addSuper(comboRes.superGain);
     }
 
+    let finisherSpec = null;
     if (comboRes.isFinisher) {
+      const rank = comboRes.tierRank || (comboRes.tier === 'ULTRA' ? 3 : comboRes.tier === 'MEGA' ? 2 : 1);
+      finisherSpec =
+        rank >= 3
+          ? {
+              tier: comboRes.tier || 'ULTRA',
+              tierRank: 3,
+              hitstopSec: 0.135,
+              slowMoSec: 0.34,
+              slowMoScale: 0.20,
+              lungeTargetM: 0.52,
+              lungeHoldSec: 0.42,
+              sparkCount: 88,
+              finisherClip: 'Combo_Finish_Ultra',
+            }
+          : rank === 2
+            ? {
+                tier: 'MEGA',
+                tierRank: 2,
+                hitstopSec: 0.090,
+                slowMoSec: 0.24,
+                slowMoScale: 0.32,
+                lungeTargetM: 0.43,
+                lungeHoldSec: 0.34,
+                sparkCount: 64,
+                finisherClip: 'Combo_Finish_Mega',
+              }
+            : {
+                tier: 'HUGE',
+                tierRank: 1,
+                hitstopSec: 0.055,
+                slowMoSec: 0.15,
+                slowMoScale: 0.45,
+                lungeTargetM: 0.36,
+                lungeHoldSec: 0.28,
+                sparkCount: 42,
+                finisherClip: 'Combo_Finish_Huge',
+              };
+
       this._emit('BANNER_CALLOUT', {
         banner: comboRes.banner,
         patternId: comboRes.patternId,
         tier: comboRes.tier,
+        tierRank: finisherSpec.tierRank,
       });
       if (comboRes.tier === 'ULTRA') {
         this.lastUltraFinisherTimeSec = this.battleTimeSec;
       }
       if (!inSuperFlurry) {
-        this.worldTimeScale = comboRes.slowMoScale;
-        this.microSlowMoTimerSec = 0.18;
+        this.hitstopTimerSec = finisherSpec.hitstopSec;
+        this.worldTimeScale = finisherSpec.slowMoScale;
+        this.microSlowMoTimerSec = finisherSpec.slowMoSec;
       }
     }
 
@@ -2108,6 +2184,8 @@ export class CombatFSM {
       dir,
       dirName: DIR_NAMES[dir],
       animClip: DIR_ANIM_CLIPS[dir],
+      inSuperFlurry,
+      finisherSpec,
       combo: comboRes,
       damage: dmg,
       trail: this.player.trailProfile,
@@ -2149,10 +2227,14 @@ export class CombatFSM {
       return this.getSnapshot();
     }
 
-    // Hitstop freeze (`50ms` Parry / `90ms` Parry Break)
+    // Hitstop freeze (`50ms` Parry / `90ms` Parry Break / `55/90/135ms` HUGE/MEGA/ULTRA finishers)
     if (this.hitstopTimerSec > 0) {
-      this.hitstopTimerSec = Math.max(0, this.hitstopTimerSec - dtRealSec);
-      return this.getSnapshot();
+      const consumed = Math.min(dtRealSec, this.hitstopTimerSec);
+      this.hitstopTimerSec = Math.max(0, this.hitstopTimerSec - consumed);
+      dtRealSec -= consumed;
+      if (dtRealSec <= 1e-6) {
+        return this.getSnapshot();
+      }
     }
 
     // Update Magic Ring real-time cooldown / Rune Canvas timer (uses real-time seconds!)
@@ -2342,7 +2424,7 @@ export class CombatFSM {
         if (this.clash.meter <= 0) {
           this.clash.meter = 0;
           this._resolveClashLoss();
-        } else if (this.clash.timerSec >= 3.50) {
+        } else if (this.clash.timerSec >= 3.60) {
           if (this.clash.meter >= 0.50) {
             this._resolveClashWin();
           } else {
@@ -2442,6 +2524,7 @@ export class CombatFSM {
       stateTimerSec: this.stateTimerSec,
       battleTimeSec: this.battleTimeSec,
       worldTimeScale: this.worldTimeScale,
+      hitstopTimerSec: this.hitstopTimerSec,
       playerHP: this.player.hp,
       maxPlayerHP: this.player.maxHP,
       playerHPBarHex: '#1B6BFF', // Canonical IB1 electric cobalt-blue Player HP bar

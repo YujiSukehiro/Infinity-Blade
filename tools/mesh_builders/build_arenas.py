@@ -53,14 +53,14 @@ MATERIAL_PRESETS = {
         "tex_set": "env_courtyard_stone",
         "baseColorFactor": [0.84, 0.79, 0.70, 1.0],
         "metallicFactor": 0.04,
-        "roughnessFactor": 0.85,
+        "roughnessFactor": 0.96,
         "uv_scale": 0.42,
     },
     "bridge_stone": {
         "tex_set": "env_bridge_stone",
         "baseColorFactor": [0.76, 0.73, 0.66, 1.0],
         "metallicFactor": 0.05,
-        "roughnessFactor": 0.84,
+        "roughnessFactor": 0.96,
         "uv_scale": 0.45,
     },
     "masonry_bricks": {
@@ -212,10 +212,10 @@ MATERIAL_PRESETS = {
     },
     "dark_obsidian": {
         "tex_set": "mat_dark_obsidian",
-        "baseColorFactor": [0.22, 0.24, 0.29, 1.0],
-        "metallicFactor": 0.78,
-        "roughnessFactor": 0.26,
-        "emissiveFactor": [0.20, 0.08, 0.32],
+        "baseColorFactor": [0.38, 0.41, 0.47, 1.0],
+        "metallicFactor": 0.82,
+        "roughnessFactor": 0.28,
+        "emissiveFactor": [0.0, 0.0, 0.0],
         "uv_scale": 0.55,
     },
     "obsidian_matte": {
@@ -278,8 +278,8 @@ MATERIAL_PRESETS = {
     "crystal_glass": {
         "tex_set": "mat_damascene_steel",
         "baseColorFactor": [0.84, 0.94, 1.0, 1.0],
-        "metallicFactor": 0.88,
-        "roughnessFactor": 0.08,
+        "metallicFactor": 0.04,
+        "roughnessFactor": 0.06,
         "uv_scale": 1.40,
     },
     "scifi_rebirth_white": {
@@ -1341,9 +1341,13 @@ def add_exterior_citadel_horizon(
             (14.2, -2.8, 1.8, 2.20, 12.2),
         ]
     for idx, (tx, ty, tz, tr, th) in enumerate(tower_coords):
-        add_citadel_castle_keep_tower(b, tx, ty, tz, radius=tr, height=th, octagonal=(idx % 2 == 1))
-    # Connecting distant curtain wall ramparts between rear & side keeps
-    b.add("masonry_bricks", box_part([24.0, 6.4, 1.15], [0.0, 1.2, 13.8]))
+        add_citadel_castle_keep_tower(b, tx, ty - 2.5, tz, radius=tr, height=th + 2.5, octagonal=(idx % 2 == 1))
+    # Connecting distant curtain wall ramparts anchored deep into cliff bedrock (`y = -7.4m`, zero corner gaps!)
+    b.add("masonry_bricks", box_part([28.0, 12.2, 1.35], [0.0, -1.7, 13.8]))
+    for bx in (-10.0, -5.0, 0.0, 5.0, 10.0):
+        b.add("masonry_bricks", frustum_part(1.45, 1.65, 1.05, 1.20, 9.2, [bx, -6.8, 13.4]))
+    b.add("masonry_bricks", box_part([1.25, 8.8, 15.6], [-13.6, -4.2, 4.0]))
+    b.add("masonry_bricks", box_part([1.25, 8.8, 15.6], [13.6, -4.2, 4.0]))
     add_crenellated_parapet(b, "masonry_bricks", -13.6, -3.5, 11.5, wall_h=3.6)
     add_crenellated_parapet(b, "masonry_bricks", 13.6, -3.5, 11.5, wall_h=3.6)
 
@@ -2054,11 +2058,22 @@ def build_throne_room_stage(name: str, prologue_variant: bool = False) -> MultiM
 
     b.add("courtyard_stone", torus_part(ring_r, 0.42, 48, 12, [0.0, col_h + 1.45, 1.2], axis="y"))
 
-    # B-Rep Pierced Gothic Rose Window behind Throne (+Z pre-flip -> -Z post-flip)
+    # Carved Stone Perimeter Balustrade Railing around outer colonnade (`gold_04_cutscene_throne_and_ui`: zero unrimmed floor drop-off!)
+    bal_r = radius - 0.55
+    b.add("courtyard_stone", torus_part(bal_r, 0.16, 48, 10, [0.0, 0.14, 1.2], axis="y"))
+    b.add("courtyard_stone", torus_part(bal_r, 0.14, 48, 10, [0.0, 0.96, 1.2], axis="y"))
+    for bi_bal in range(48):
+        ba_b = (bi_bal / 48.0) * math.pi * 2.0
+        bx_b, bz_b = math.sin(ba_b) * bal_r, 1.2 + math.cos(ba_b) * bal_r
+        b.add("vault_marble", cyl_part(0.085, 0.78, 10, [bx_b, 0.54, bz_b]))
+
+    # B-Rep Pierced Gothic Rose Window + Carved Circular Astronomical Ring Arch (`gold_04`!) behind Throne
     b.add("royal_gold", brep_part("rose_window_tracery", [0.0, 7.85, 11.45], scale=1.02))
     b.add("courtyard_stone", torus_part(3.15, 0.24, 40, 12, [0.0, 7.85, 11.45], axis="z"))
+    b.add("courtyard_stone", torus_part(3.48, 0.30, 48, 14, [0.0, 4.35, 9.85], axis="z"))
+    b.add("royal_gold", torus_part(3.18, 0.085, 48, 10, [0.0, 4.35, 9.82], axis="z"))
 
-    # Stepped Marble Throne Dais + B-Rep Monolithic Deathless Throne
+    # Stepped Marble Throne Dais + Sculpted Dark-Obsidian & Royal-Gold Beveled Deathless Throne (`gold_04`!)
     for step_i in range(4):
         sw = 7.0 - step_i * 0.85
         sd = 4.2 - step_i * 0.55
@@ -2066,9 +2081,14 @@ def build_throne_room_stage(name: str, prologue_variant: bool = False) -> MultiM
         b.add("royal_gold", box_part([sw + 0.08, 0.07, 0.14], [0.0, 0.32 + step_i * 0.34, 7.8 + step_i * 0.35 - sd * 0.5]))
 
     ty, tz = 1.36, 9.05
-    b.add("obsidian_matte", brep_part("throne_monolith", [0.0, ty, tz]))
+    b.add("dark_obsidian", brep_part("throne_monolith", [0.0, ty, tz]))
+    # Sculpted gold & silver-steel bevel trim framing Throne front (-Z pre-flip -> +Z camera-facing post-flip!) & dorsal stiles
     for sx in (-1.0, 1.0):
         b.add("royal_gold", box_part([0.16, 4.2, 0.48], [sx * 1.18, ty + 3.1, tz + 0.62], rot_z=-sx * 0.12))
+        b.add("royal_gold", box_part([0.24, 0.96, 1.24], [sx * 0.98, ty + 0.82, tz - 0.22]))
+        b.add("scifi_silver_metal", box_part([0.15, 4.15, 0.22], [sx * 0.76, ty + 2.95, tz - 0.12]))
+        b.add("royal_gold", box_part([0.10, 4.05, 0.18], [sx * 0.58, ty + 2.90, tz - 0.16]))
+    b.add("royal_gold", torus_part(0.58, 0.06, 28, 10, [0.0, ty + 3.45, tz - 0.18], axis="z"))
     for sx, sh, rotz in ((-0.72, 1.35, 0.16), (0.0, 1.85, 0.0), (0.72, 1.35, -0.16)):
         b.add("royal_gold", cone_part(0.22, sh, 12, [sx, ty + 5.75, tz + 0.65], rot_z=rotz))
 
@@ -2499,8 +2519,9 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         #   - 6 B-Rep bolted ceiling spotlight cans with 16-hole cooling shrouds & blazing white flood lenses
         #   - 4 B-Rep articulated hydraulic robot arms flanking the cloning vats
         #   - 8 Continuous 4-strut B-Rep cloning vat rigs (ZERO floating pillar caps!) with glowing GREEN fluid & 14-part clone bodies!
-        b.add("obsidian_matte", box_part([17.2, 0.52, 25.0], [0.0, -0.28, 3.0]))
-        b.add("scifi_rebirth_white", build_beveled_flagstones(14.8, 22.8, z_center=3.0, nx=12, nz=18, seed=1801, y_base=-0.02))
+        b.add("obsidian_matte", box_part([17.2, 0.52, 25.0], [0.0, -0.34, 3.0]))
+        b.add("scifi_silver_metal", box_part([15.0, 0.04, 23.0], [0.0, -0.008, 3.0]))
+        b.add("scifi_rebirth_white", build_beveled_flagstones(14.8, 22.8, z_center=3.0, nx=12, nz=18, seed=1801, y_base=-0.015))
         b.add("dark_plate_steel", box_part([5.2, 0.05, 19.5], [0.0, 0.032, 3.0]))
         for rail_x in (-2.68, 2.68):
             b.add("scifi_silver_metal", box_part([0.22, 0.09, 19.5], [rail_x, 0.05, 3.0]))
@@ -2620,7 +2641,7 @@ def build_prop_chest_ornate() -> MultiMaterialSceneBuilder:
 
 def build_prop_gold_bag() -> MultiMaterialSceneBuilder:
     b = MultiMaterialSceneBuilder("prop_gold_bag")
-    b.add("burlap_canvas", sphere_part(0.26, 3, [1.14, 0.86, 1.08], [0.0, 0.21, 0.0]))
+    b.add("burlap_canvas", sphere_part(0.26, 3, [1.14, 0.86, 1.08], [0.0, 0.224, 0.0]))
     b.add("burlap_canvas", sphere_part(0.17, 2, [1.12, 0.92, 1.04], [0.05, 0.28, 0.04]))
     b.add("heavy_wood", torus_part(0.112, 0.026, 24, 10, [0.0, 0.40, 0.0], axis="y"))
     b.add("heavy_wood", torus_part(0.106, 0.019, 24, 10, [0.0, 0.43, 0.0], axis="y"))

@@ -13,7 +13,7 @@
   },
   "env_courtyard_stone": {
     "category": "ai_photoreal_pbr",
-    "source": "ai/courtyard_flagstone_paving",
+    "source": "ai/courtyard_flagstone_paving_wet_v3",
     "resolution": [
       1024,
       1024

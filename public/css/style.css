@@ -363,32 +363,75 @@ body {
 }
 
 .ib-letterbox-bottom {
-  bottom: 0;
-  min-height: max(12dvh, calc(var(--safe-bottom) + 52px));
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.55) 68%, rgba(0, 0, 0, 0) 100%);
+  bottom: calc(var(--safe-bottom) + 8px);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(680px, 76vw);
+  min-height: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(4, 8, 15, 0) 0%,
+    rgba(5, 10, 18, 0.86) 15%,
+    rgba(6, 12, 22, 0.93) 50%,
+    rgba(5, 10, 18, 0.86) 85%,
+    rgba(4, 8, 15, 0) 100%
+  );
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  padding: 10px calc(var(--safe-left) + 24px) calc(var(--safe-bottom) + 8px);
+  justify-content: center;
+  padding: 7px 28px 8px;
+  pointer-events: none;
+}
+
+/* Regal gold_04 Champagne-Gold & Cyan Filigree Divider Rule (`──❖──`) */
+.ib-filigree-rule {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.ib-filigree-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(107, 228, 255, 0.45) 30%, rgba(238, 196, 98, 0.88) 100%);
+}
+
+.ib-filigree-line.is-right {
+  background: linear-gradient(90deg, rgba(238, 196, 98, 0.88) 0%, rgba(107, 228, 255, 0.45) 70%, transparent 100%);
+}
+
+.ib-filigree-diamond {
+  width: 14px;
+  height: 8px;
+  flex-shrink: 0;
 }
 
 .ib-subtitle-text {
-  font-family: var(--ib-font-ui);
-  font-weight: 700;
-  font-size: clamp(1.02rem, 2.2vw, 1.42rem);
-  color: #ffffff;
+  font-family: var(--ib-font-serif);
+  font-weight: 600;
+  font-size: clamp(0.98rem, 2.0vw, 1.32rem);
+  letter-spacing: 0.02em;
+  color: #f4dfa6;
   text-align: center;
-  line-height: 1.35;
-  text-shadow: 0 2px 4px #000, 0 0 12px #000;
+  line-height: 1.32;
+  margin: 4px 0;
+  text-shadow: 0 2px 4px #000, 0 0 12px rgba(0, 0, 0, 0.98);
 }
 
 .ib-subtitle-pangean {
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  color: var(--ib-bevel-gold);
-  opacity: 0.9;
-  margin-bottom: 3px;
+  font-family: var(--ib-font-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.10em;
+  color: #9edcff;
+  opacity: 0.88;
+  margin-top: 3px;
+  margin-bottom: 0;
   text-shadow: 0 1px 4px #000;
 }
 
@@ -807,6 +850,61 @@ body {
   100% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.96); }
 }
 
+.ib-callout-banner.is-mega {
+  color: #ffe89c;
+  -webkit-text-stroke: 1.6px #2a1804;
+  text-shadow: 0 3px 0 #140b02, 0 0 22px rgba(255, 210, 92, 0.85), 0 0 34px rgba(82, 214, 255, 0.65);
+  font-size: clamp(1.65rem, 4.2vw, 2.85rem);
+}
+
+.ib-callout-banner.is-ultra {
+  color: #fff5ba;
+  -webkit-text-stroke: 1.8px #381a02;
+  text-shadow: 0 4px 0 #1a0900, 0 0 26px rgba(255, 184, 48, 0.98), 0 0 44px rgba(255, 108, 36, 0.82);
+  font-size: clamp(1.82rem, 4.7vw, 3.2rem);
+  letter-spacing: 0.09em;
+}
+
+/* Slow-Mo Magic Cast-Time Countdown Bar */
+.ib-rune-timer-wrap {
+  position: absolute;
+  top: calc(var(--safe-top) + 36px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: min(260px, 44vw);
+  pointer-events: none;
+}
+
+.ib-rune-timer-label {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: #d6f2ff;
+  text-shadow: 0 1px 4px #000, 0 0 10px rgba(46, 168, 255, 0.85);
+}
+
+.ib-rune-timer-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(6, 14, 28, 0.84);
+  border: 1px solid rgba(120, 210, 255, 0.65);
+  overflow: hidden;
+  box-shadow: 0 0 12px rgba(0, 150, 255, 0.5);
+}
+
+.ib-rune-timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2b8eff 0%, #8cf0ff 100%);
+  transition: width 0.08s linear;
+}
+
 .ib-stab-reticle {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -925,13 +1023,13 @@ body {
   inset: 0;
 }
 
-/* Left 42% Translucent Scanline Column */
+/* Left 42% Translucent Scanline Column (capped cleanly at 480px on 1440x900 desktop!) */
 .ib-inv-left-rail {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  width: 42%;
+  width: min(42%, 480px);
   background:
     repeating-linear-gradient(
       180deg,
@@ -1064,10 +1162,10 @@ body {
   box-shadow: 0 0 12px rgba(48, 168, 255, 0.75);
 }
 
-/* Right 58% Full-Bleed 3D Portrait Stage & Floating Overlay */
+/* Right 58%+ Full-Bleed 3D Portrait Stage & Floating Overlay */
 .ib-inv-right-stage {
   position: absolute;
-  left: 42%;
+  left: min(42%, 480px);
   right: 0;
   top: 0;
   bottom: 0;

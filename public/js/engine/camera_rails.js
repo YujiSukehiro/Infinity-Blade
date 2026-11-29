@@ -90,6 +90,8 @@ export class CameraChoreographer {
     this.shakeTime = 0;
     this.clashIntensity = 0;
     this.comboHitIndex = 0;
+    this.finisherTier = null;
+    this.slashVector = Vec3.create(1, 0, 0);
     this.focusSocketWorld = Vec3.create(0, 1.4, -1.8);
     this.hitstopRemaining = 0;
     this.slowMoTimer = 0;
@@ -181,26 +183,63 @@ export class CameraChoreographer {
     if (opts.focusPoint) Vec3.copy(this.focusSocketWorld, opts.focusPoint);
     if (opts.comboHit != null) this.comboHitIndex = opts.comboHit;
     if (opts.storeRightBias !== undefined) this.storeRightBias = opts.storeRightBias;
+    if (opts.finisherTier !== undefined) this.finisherTier = opts.finisherTier;
+    else if (newState !== CAMERA_STATES.COMBO_EXECUTION) this.finisherTier = null;
+    if (opts.slashVector) {
+      this.slashVector[0] = opts.slashVector[0] ?? 0;
+      this.slashVector[1] = opts.slashVector[1] ?? 0;
+      this.slashVector[2] = 0;
+    }
 
     if (newState === CAMERA_STATES.BLOCK_IMPACT) {
       const drain = opts.shieldDrain ?? 1;
       if (opts.shieldBroken) {
         this.rollSpring.impulse(-140.0);
         this.rollSpring.target = -8.0;
+        this.fovSpring.impulse(38.0);
         this.addTrauma(0.55);
       } else {
+        this.fovSpring.impulse(16.0 * drain);
         this.addTrauma(0.18 * drain);
       }
     } else if (newState === CAMERA_STATES.PARRY_SUCCESS) {
       this.hitstopRemaining = Math.max(this.hitstopRemaining, 0.050);
-      this.addTrauma(0.22);
+      this.fovSpring.impulse(-48.0);
+      this.rollSpring.impulse((this.slashVector[0] >= 0 ? 1 : -1) * 28.0);
+      this.addTrauma(0.24);
     } else if (newState === CAMERA_STATES.PARRY_BREAK) {
       this.hitstopRemaining = Math.max(this.hitstopRemaining, 0.090);
-      this.addTrauma(0.35);
-    } else if (newState === CAMERA_STATES.COMBO_EXECUTION && opts.isFinisher) {
-      this.slowMoTimer = 0.18;
-      this.slowMoScale = 0.30;
-      this.addTrauma(0.42);
+      this.fovSpring.impulse(-88.0);
+      this.rollSpring.impulse((this.slashVector[0] >= 0 ? 1 : -1) * 44.0);
+      this.addTrauma(0.38);
+    } else if (newState === CAMERA_STATES.COMBO_EXECUTION) {
+      const tier = String(opts.finisherTier || "").toUpperCase();
+      if (opts.isFinisher) {
+        if (tier === "ULTRA" || (!tier && this.comboHitIndex >= 5)) {
+          this.slowMoTimer = 0.25;
+          this.slowMoScale = 0.22;
+          this.fovSpring.impulse(-92.0);
+          this.rollSpring.impulse((this.slashVector[0] >= 0 ? 1 : -1) * 58.0);
+          this.addTrauma(0.56);
+        } else if (tier === "MEGA" || (!tier && this.comboHitIndex === 4)) {
+          this.slowMoTimer = 0.21;
+          this.slowMoScale = 0.26;
+          this.fovSpring.impulse(-74.0);
+          this.rollSpring.impulse((this.slashVector[0] >= 0 ? 1 : -1) * 42.0);
+          this.addTrauma(0.48);
+        } else {
+          this.slowMoTimer = 0.18;
+          this.slowMoScale = 0.30;
+          this.fovSpring.impulse(-58.0);
+          this.addTrauma(0.42);
+        }
+      } else {
+        this.fovSpring.impulse(-22.0 - clamp(this.comboHitIndex, 1, 5) * 4.0);
+        this.addTrauma(0.14);
+      }
+    } else if (newState === CAMERA_STATES.SUPER_SEQUENCE || newState === CAMERA_STATES.NEUTRAL_STANDOFF || newState === CAMERA_STATES.EXPLORATION_RAIL) {
+      this.slowMoTimer = 0;
+      this.slowMoScale = 1.0;
     } else if (newState === CAMERA_STATES.MAGIC_RUNE_CANVAS) {
       this.slowMoScale = 0.12;
     } else if (newState === CAMERA_STATES.FINISHING_BONUS) {
@@ -223,6 +262,36 @@ export class CameraChoreographer {
 
   addTrauma(amount) {
     this.trauma = clamp(this.trauma + amount, 0, 1.0);
+  }
+
+  /**
+   * Delivers an immediate spring-velocity camera punch aligned with a slash, parry, stab, or finisher
+   * without altering resting state anchors.
+   */
+  triggerImpactPunch({ kind = "slash", slashVector = null, finisherTier = null, strength = 1.0 } = {}) {
+    const s = clamp(strength, 0.1, 2.5);
+    const sx = slashVector ? (slashVector[0] ?? 0) : 0;
+    const sy = slashVector ? (slashVector[1] ?? 0) : 0;
+    if (slashVector) {
+      this.slashVector[0] = sx;
+      this.slashVector[1] = sy;
+    }
+    if (finisherTier) this.finisherTier = finisherTier;
+
+    const tierUpper = String(finisherTier || "").toUpperCase();
+    const tierMul = tierUpper === "ULTRA" ? 1.65 : tierUpper === "MEGA" ? 1.35 : tierUpper === "HUGE" ? 1.15 : 1.0;
+    const k = s * tierMul;
+
+    this.fovSpring.impulse(-38.0 * k);
+    this.lookSpring.impulse(
+      this.playerRight[0] * sx * 0.85 * k,
+      sy * 0.55 * k,
+      this.playerRight[2] * sx * 0.85 * k
+    );
+    if (kind === "finisher" || kind === "parry" || tierUpper) {
+      this.rollSpring.impulse((sx >= 0 ? 1 : -1) * 36.0 * k);
+    }
+    this.addTrauma(0.16 * k);
   }
 
   _evalCatmullSpline(pts, u, out) {
@@ -359,9 +428,21 @@ export class CameraChoreographer {
 
       case CAMERA_STATES.COMBO_EXECUTION: {
         const hitStep = clamp(this.comboHitIndex, 1, 5);
-        fov = lerp(42.0, 36.0, (hitStep - 1) / 4);
-        const orbitLat = hitStep >= 5 ? -0.22 : (hitStep % 2 === 0 ? 0.10 : -0.10);
-        this._playerRelativeToWorld(rightBase * 0.72 + orbitLat, eyeYBase + 0.04, backBase + 0.08 * hitStep, eye);
+        const tierUpper = String(this.finisherTier || "").toUpperCase();
+        const isUltra = tierUpper === "ULTRA" || hitStep >= 5;
+        const isMega = tierUpper === "MEGA" || hitStep === 4;
+        fov = isUltra ? 33.5 : isMega ? 35.0 : lerp(42.0, 36.5, (hitStep - 1) / 4);
+        const slashBias = clamp(this.slashVector[0] * 0.08, -0.10, 0.10);
+        const orbitLat = (isUltra ? -0.24 : (hitStep % 2 === 0 ? 0.11 : -0.11)) + slashBias;
+        const eyeDrop = isUltra ? -0.10 : isMega ? -0.04 : 0.04;
+        const forwardPush = (isUltra ? 0.46 : isMega ? 0.38 : 0.08 * hitStep);
+        this._playerRelativeToWorld(rightBase * 0.72 + orbitLat, eyeYBase + eyeDrop, backBase + forwardPush, eye);
+        if (isUltra) {
+          roll = this.slashVector[0] >= 0 ? 4.5 : -4.5;
+          look[1] += 0.10;
+        } else if (isMega) {
+          roll = this.slashVector[0] >= 0 ? 2.8 : -2.8;
+        }
         break;
       }
 
@@ -381,12 +462,29 @@ export class CameraChoreographer {
       }
 
       case CAMERA_STATES.SUPER_SEQUENCE: {
+        // 3-Beat Heroic Orbital Super Arc:
+        // Beat 1 (0..0.45s): Low wide anticipation coil pull-back (fov 54°)
+        // Beat 2 (0.45..1.55s): Smooth 28° shoulder orbital sweep around Siris
+        // Beat 3 (1.55..2.25s): Tight 34.5° impact cleave zoom + heroic Dutch roll
         if (this.stateTimer < 0.45) {
-          fov = 54.0;
-          this._playerRelativeToWorld(rightBase, eyeYBase + 0.12, backBase - 0.45, eye);
+          const u1 = clamp(this.stateTimer / 0.45, 0, 1);
+          fov = lerp(51.0, 54.5, u1);
+          this._playerRelativeToWorld(rightBase + 0.12 * u1, eyeYBase - 0.12 * u1, backBase - 0.48 * u1, eye);
+          roll = -2.0 * u1;
+        } else if (this.stateTimer < 1.55) {
+          const u2 = clamp((this.stateTimer - 0.45) / 1.10, 0, 1);
+          const s2 = u2 * u2 * (3.0 - 2.0 * u2);
+          fov = lerp(54.5, 38.0, s2);
+          const orbitRight = lerp(rightBase + 0.12, rightBase * 0.52, s2) + Math.sin(s2 * Math.PI) * 0.34;
+          const orbitUp = lerp(eyeYBase - 0.12, eyeYBase + 0.06, s2);
+          const orbitBack = lerp(backBase - 0.48, backBase + 0.28, s2);
+          this._playerRelativeToWorld(orbitRight, orbitUp, orbitBack, eye);
+          roll = lerp(-2.0, 3.2, s2);
         } else {
-          fov = 38.0;
-          this._playerRelativeToWorld(rightBase * 0.68, eyeYBase, backBase + 0.30, eye);
+          const u3 = clamp((this.stateTimer - 1.55) / 0.70, 0, 1);
+          fov = lerp(34.5, 38.0, u3);
+          this._playerRelativeToWorld(rightBase * 0.62, eyeYBase - 0.04, backBase + 0.42 - 0.12 * u3, eye);
+          roll = lerp(4.2, 0.0, u3);
         }
         break;
       }
