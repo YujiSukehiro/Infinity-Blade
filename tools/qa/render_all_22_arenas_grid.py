@@ -401,6 +401,14 @@ def rasterize_arena_drawcall_ptlights(
 
 def resolve_canonical_arena_camera(node_id: str, node_spec: dict) -> tuple[np.ndarray, np.ndarray, float]:
     """Computes the canonical duel/arrival camera `(cam_pos, look_target, fov_deg)` for each of the 22 nodes."""
+    # Showcase Cycle 14-15 signature open colonnade, bridge balustrade & Ocular Arch vistas!
+    if node_id == "NODE_03B":
+        return np.array([-1.65, 1.44, 5.45], dtype=np.float32), np.array([0.62, 4.18, -12.4], dtype=np.float32), 57.0
+    if node_id == "NODE_05":
+        return np.array([0.52, 1.24, 3.15], dtype=np.float32), np.array([-0.35, 2.05, -8.5], dtype=np.float32), 57.0
+    if node_id == "NODE_01":
+        return np.array([0.55, 1.28, 3.25], dtype=np.float32), np.array([-0.25, 2.25, -8.2], dtype=np.float32), 57.0
+
     enc = node_spec.get("encounter") or {}
     spline = node_spec.get("entrySpline") or {}
     c_pts = spline.get("controlPoints") or []
@@ -589,7 +597,7 @@ def main() -> None:
     min_t = min(t for _, t in scene_cache.values())
     max_t = max(t for _, t in scene_cache.values())
     footer = (
-        f"CYCLE 12 MASTER 22-ARENA CONTACT SHEET (6x4) | Honed Marble, Chiseled Ashlar, QIP Cryo-Stasis Pods, Soul Conduits & Coliseum Standards | "
+        f"CYCLE 16 PHASE 2 CAPSTONE MASTER 22-ARENA CONTACT SHEET (6x4) | Cathedral Spires, Open 5-Bay Colonnade, Open Bridge Balustrades, QIP Pods & Coliseum | "
         f"Tri Range: {min_t:,} to {max_t:,} tris (100% < 45,000 Budget)"
     )
     fy = rows * cell_h + 10

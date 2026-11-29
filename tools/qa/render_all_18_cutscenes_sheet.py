@@ -48,6 +48,7 @@ from render_scene_composite import (
 )
 
 PREVIEW_SHEET_OUT = WORKSPACE / "build" / "previews" / "iter09_all_18_cutscenes_sheet.png"
+PREVIEW_ITER16_OUT = WORKSPACE / "build" / "previews" / "iter16_all_18_cutscenes_sheet.png"
 PREVIEW_CLOSEUP_OUT = WORKSPACE / "build" / "previews" / "iter10_hologram_and_ots_closeup.png"
 REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_09_cutscenes_storyboard_report.json"
 
@@ -55,6 +56,17 @@ ARTIFACT_DIR = Path("/Users/connor/.gemini/antigravity/brain/21a39f40-62a7-40d6-
 
 EXTENDED_ZONES = {
     **ZONE_LIGHTING,
+    "ZONE_C_STORM": {
+        **ZONE_LIGHTING["ZONE_C"],
+        "sun_dir": np.array([0.26, 0.76, 0.59], dtype=np.float32),
+        "sun_col": np.array([1.95, 2.32, 2.88], dtype=np.float32),
+        "sky_col": np.array([0.20, 0.27, 0.38], dtype=np.float32),
+        "rim_col": np.array([0.76, 0.98, 1.18], dtype=np.float32),
+        "fog_col": np.array([0.11, 0.17, 0.26], dtype=np.float32),
+        "fog_density": 0.0062,
+        "panorama": "assets/textures/sky_storm_cliffs.webp",
+        "sky_exposure": 0.72,
+    },
     "ZONE_B": {
         "sun_dir": np.array([-0.32, 0.78, 0.54], dtype=np.float32),
         "sun_col": np.array([2.15, 2.18, 2.30], dtype=np.float32),
@@ -67,13 +79,34 @@ EXTENDED_ZONES = {
     },
     "ZONE_D": {
         "sun_dir": np.array([0.22, 0.86, 0.46], dtype=np.float32),
-        "sun_col": np.array([1.82, 2.05, 2.25], dtype=np.float32),
-        "sky_col": np.array([0.07, 0.13, 0.20], dtype=np.float32),
-        "rim_col": np.array([0.52, 0.94, 1.18], dtype=np.float32),
-        "fog_col": np.array([0.05, 0.09, 0.14], dtype=np.float32),
-        "fog_density": 0.0110,
+        "sun_col": np.array([1.92, 2.22, 2.48], dtype=np.float32),
+        "sky_col": np.array([0.10, 0.18, 0.26], dtype=np.float32),
+        "rim_col": np.array([0.48, 0.98, 1.24], dtype=np.float32),
+        "fog_col": np.array([0.05, 0.11, 0.16], dtype=np.float32),
+        "fog_density": 0.0095,
         "panorama": "assets/textures/sky_rebirth_cavern.webp",
-        "sky_exposure": 0.82,
+        "sky_exposure": 0.92,
+    },
+    "ZONE_D_SOUL_CELL": {
+        "sun_dir": np.array([0.18, 0.86, 0.48], dtype=np.float32),
+        "sun_col": np.array([1.58, 2.38, 2.16], dtype=np.float32),
+        "sky_col": np.array([0.07, 0.20, 0.19], dtype=np.float32),
+        "rim_col": np.array([0.28, 1.12, 0.92], dtype=np.float32),
+        "fog_col": np.array([0.04, 0.13, 0.12], dtype=np.float32),
+        "fog_density": 0.0098,
+        "panorama": "assets/textures/sky_rebirth_cavern.webp",
+        "sky_exposure": 0.88,
+    },
+    "ZONE_D_DAWN": {
+        **ZONE_LIGHTING["ZONE_D_REBIRTH"],
+        "sun_dir": np.array([0.16, 0.86, 0.48], dtype=np.float32),
+        "sun_col": np.array([2.35, 2.26, 1.98], dtype=np.float32),
+        "sky_col": np.array([0.14, 0.22, 0.28], dtype=np.float32),
+        "rim_col": np.array([0.92, 1.02, 0.78], dtype=np.float32),
+        "fog_col": np.array([0.08, 0.14, 0.20], dtype=np.float32),
+        "fog_density": 0.0072,
+        "panorama": "assets/textures/sky_rebirth_cavern.webp",
+        "sky_exposure": 0.96,
     },
 }
 
@@ -560,7 +593,7 @@ def build_hologram_ring_and_shard_drawcalls(origin: list[float], is_earth_moon: 
     return dcs, holo_meta
 
 
-# All 18 Canonical Cutscenes with Rule-of-Thirds OTS Cameras (`±0.56m..0.72m` shoulder offset + `+0.14m` elevation)
+# All 18 Canonical Cutscenes with Rule-of-Thirds OTS Cameras & Cycles 11->15 Upgrades
 SCENE_STORYBOARD_TABLE = [
     {
         "sceneId": "SCENE_01_PROLOGUE_INTRO",
@@ -569,12 +602,13 @@ SCENE_STORYBOARD_TABLE = [
         "chapterSubtitle": "THE DARK CITADEL — 20 YEARS EARLIER",
         "subtitle": '"Dei Rex! Tua tirania finire hodie!" — Ancestor challenges Raidriar',
         "arena": "assets/models/arenas/node_00_prologue_throne.glb",
-        "zone": "ZONE_C",
-        "eye": [0.06, 1.56, 2.68],
-        "lookAt": [-0.06, 1.34, -0.95],
-        "fov": 43.0,
-        "siris": {"body": "siris_arm_05", "helm": "hlm_22", "wpn": "wpn_22", "shd": "shd_18", "pos": [-0.62, 0.0, 1.28], "anim": "Draw_Unsheathe", "t": 0.45},
-        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.36, 0.0, -1.55], "scale": 1.08, "anim": "skill_sovereign_wrath", "t": 0.45},
+        "zone": "ZONE_C_STORM",
+        "stormLightning": True,
+        "eye": [0.06, 1.44, 3.05],
+        "lookAt": [-0.04, 1.72, -2.05],
+        "fov": 47.0,
+        "siris": {"body": "siris_arm_05", "helm": "hlm_22", "wpn": "wpn_22", "shd": "shd_18", "pos": [-0.74, 0.0, 1.38], "anim": "Draw_Unsheathe", "t": 0.45},
+        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.34, 0.0, -1.78], "scale": 1.08, "anim": "Raidriar_Blade_Skyward", "t": 0.95, "cyanBladeCharge": True},
         "props": [],
     },
     {
@@ -589,7 +623,7 @@ SCENE_STORYBOARD_TABLE = [
         "lookAt": [0.0, 1.18, -0.35],
         "fov": 40.0,
         "siris": {"body": "siris_arm_05", "helm": "hlm_22", "wpn": "wpn_22", "shd": "shd_18", "pos": [-0.10, 0.0, 0.42], "anim": "Death_Collapse", "t": 0.55},
-        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.12, 0.0, -0.95], "scale": 1.08, "anim": "Stab_Thrust", "t": 0.42},
+        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.12, 0.0, -0.95], "scale": 1.08, "anim": "Stab_Thrust", "t": 0.42, "cyanBladeCharge": True},
         "props": [],
     },
     {
@@ -600,12 +634,13 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"Padre, vego vonzé." — "Father, I will avenge you."',
         "arena": "assets/models/arenas/node_01_river_bridge.glb",
         "zone": "ZONE_A",
-        "eye": [-1.05, 1.44, -0.85],
-        "lookAt": [0.08, 1.26, 1.45],
-        "fov": 43.0,
-        "siris": {"body": "siris_arm_01", "helm": "hlm_01", "wpn": "wpn_01", "shd": "shd_01", "pos": [-0.22, 0.0, 1.75], "face": [-0.65, 0.0, -1.2], "anim": "skill_sovereign_wrath", "t": 0.48},
+        "stormLightning": True,
+        "eye": [0.18, 1.38, 7.65],
+        "lookAt": [0.22, 4.65, -14.5],
+        "fov": 52.0,
+        "siris": {"body": "siris_arm_01", "helm": "hlm_01", "wpn": "wpn_01", "shd": "shd_01", "pos": [-0.95, 0.0, 5.20], "face": [0.20, 0.0, -14.0], "anim": "skill_sovereign_wrath", "t": 0.48},
         "titan": None,
-        "props": [{"kind": "PEDESTAL_BLADE", "pos": [0.38, 0.96, 0.72], "euler": [math.pi, 0.35, 0.06], "pedestalH": 0.22}],
+        "props": [{"kind": "PEDESTAL_BLADE", "pos": [0.58, 0.96, 3.65], "euler": [math.pi, 0.38, 0.08], "pedestalH": 0.22}],
     },
     {
         "sceneId": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
@@ -615,11 +650,11 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"Your blood will stain these stones." — Generational Cycle Continues',
         "arena": "assets/models/arenas/node_02_drawbridge_tree.glb",
         "zone": "ZONE_A",
-        "eye": [0.12, 1.48, 2.25],
-        "lookAt": [-0.04, 1.18, -0.75],
-        "fov": 42.0,
-        "siris": {"body": "siris_arm_02", "helm": "hlm_03", "wpn": "wpn_04", "shd": "shd_02", "pos": [-0.54, 0.0, 0.85], "anim": "Death_Collapse", "t": 0.62},
-        "titan": {"body": "titan_15", "wpn": "wpn_15", "shd": "shd_05", "off": None, "pos": [0.34, 0.0, -1.05], "scale": 1.26, "anim": "Combo_Finish_Heavy", "t": 0.45},
+        "eye": [0.12, 1.48, 2.38],
+        "lookAt": [-0.04, 1.38, -1.35],
+        "fov": 45.0,
+        "siris": {"body": "siris_arm_03", "helm": "hlm_06", "wpn": "wpn_06", "shd": "shd_04", "pos": [-0.56, 0.0, 0.88], "anim": "Death_Collapse", "t": 0.62},
+        "titan": {"body": "titan_15", "wpn": "wpn_15", "shd": "shd_05", "off": None, "pos": [0.36, 0.0, -1.12], "scale": 1.26, "anim": "Titan_Unblockable_Sky_Cleave", "t": 0.96},
         "props": [],
     },
     {
@@ -627,14 +662,15 @@ SCENE_STORYBOARD_TABLE = [
         "shortCode": "04A • THRONE FIRST",
         "chapterTitle": "THE THRONE OF THE GOD KING",
         "chapterSubtitle": "HIGH SANCTUARY OF RAIDRIAR",
-        "subtitle": '"So, the cycle continues... yet you remain mortal."',
+        "subtitle": '"Your bloodline ends here." — "So, the cycle continues..."',
         "arena": "assets/models/arenas/node_11_throne_room.glb",
-        "zone": "ZONE_C",
-        "eye": [0.08, 1.56, 2.68],
-        "lookAt": [-0.04, 1.32, -0.95],
-        "fov": 43.0,
-        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": "wpn_10", "shd": "shd_09", "pos": [-0.64, 0.0, 1.25], "anim": "idle_marshal_stand", "t": 0.25},
-        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.40, 0.0, -1.55], "scale": 1.08, "anim": "skill_sovereign_wrath", "t": 0.45},
+        "zone": "ZONE_C_STORM",
+        "stormLightning": True,
+        "eye": [0.08, 1.42, 3.08],
+        "lookAt": [-0.04, 1.68, -2.05],
+        "fov": 47.0,
+        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": "wpn_10", "shd": "shd_09", "pos": [-0.74, 0.0, 1.32], "anim": "idle_marshal_stand", "t": 0.25},
+        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.38, 0.0, -1.78], "scale": 1.08, "anim": "Raidriar_Blade_Skyward", "t": 0.95, "cyanBladeCharge": True},
         "props": [{"kind": "PEDESTAL_BLADE", "pos": [0.04, 0.96, -0.22], "euler": [math.pi, 0.12, 0.0], "pedestalH": 0.24}],
     },
     {
@@ -644,12 +680,13 @@ SCENE_STORYBOARD_TABLE = [
         "chapterSubtitle": "APEX SANCTUARY — RAIDRIAR REBORN",
         "subtitle": '"Foolish mortal. Death cannot hold me! Return what belongs to me!"',
         "arena": "assets/models/arenas/node_11_throne_room.glb",
-        "zone": "ZONE_C",
-        "eye": [-0.08, 1.56, 2.62],
-        "lookAt": [0.04, 1.32, -0.92],
-        "fov": 43.0,
-        "siris": {"body": "siris_arm_05", "helm": "hlm_22", "wpn": "wpn_43", "shd": "shd_18", "pos": [0.64, 0.0, 1.22], "anim": "Stepback_Retreat", "t": 0.35},
-        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [-0.40, 0.0, -1.50], "scale": 1.08, "anim": "Equip_Weapon_Flourish", "t": 0.45},
+        "zone": "ZONE_C_STORM",
+        "stormLightning": True,
+        "eye": [-0.08, 1.44, 2.96],
+        "lookAt": [0.04, 1.64, -1.95],
+        "fov": 46.0,
+        "siris": {"body": "siris_arm_05", "helm": "hlm_22", "wpn": "wpn_43", "shd": "shd_18", "pos": [0.72, 0.0, 1.28], "anim": "Stepback_Retreat", "t": 0.35},
+        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [-0.38, 0.0, -1.72], "scale": 1.08, "anim": "Raidriar_Blade_Skyward", "t": 0.95, "cyanBladeCharge": True},
         "props": [{"kind": "PEDESTAL_BLADE", "pos": [-0.04, 0.96, -0.22], "euler": [math.pi, -0.24, 0.0], "pedestalH": 0.24}],
     },
     {
@@ -704,12 +741,13 @@ SCENE_STORYBOARD_TABLE = [
         "chapterSubtitle": "WRATH OF THE GOD KING",
         "subtitle": '"Never! I will only see you dead!" — "Then die like all the rest!"',
         "arena": "assets/models/arenas/node_11_throne_room.glb",
-        "zone": "ZONE_C",
-        "eye": [0.08, 1.52, 2.48],
-        "lookAt": [0.0, 1.26, -0.82],
-        "fov": 42.0,
-        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": "wpn_10", "shd": "shd_09", "pos": [-0.62, 0.0, 1.12], "anim": "Equip_Weapon_Flourish", "t": 0.40},
-        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.40, 0.0, -1.32], "scale": 1.08, "anim": "GodKing_Infinity_Flurry", "t": 0.35},
+        "zone": "ZONE_C_STORM",
+        "stormLightning": True,
+        "eye": [0.08, 1.40, 2.92],
+        "lookAt": [0.0, 1.62, -1.92],
+        "fov": 46.0,
+        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": "wpn_10", "shd": "shd_09", "pos": [-0.70, 0.0, 1.22], "anim": "Equip_Weapon_Flourish", "t": 0.40},
+        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.38, 0.0, -1.68], "scale": 1.08, "anim": "Raidriar_Blade_Skyward", "t": 0.95, "cyanBladeCharge": True},
         "props": [{"kind": "FALLEN_BLADE", "pos": [0.06, 0.11, 0.02], "euler": [math.pi * 0.44, 0.42, 0.16]}],
     },
     {
@@ -738,10 +776,10 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": "Siris plunges The Infinity Blade into the Obelisk — 3 Soul Cells Unsealed",
         "arena": "assets/models/arenas/node_14a_obelisk_rotunda.glb",
         "zone": "ZONE_D",
-        "eye": [-0.12, 1.62, 1.45],
-        "lookAt": [-0.04, 1.42, -1.50],
-        "fov": 46.0,
-        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [0.64, 0.22, -0.15], "face": [0.0, 0.22, -1.50], "anim": "Magic_Cast_Rune", "t": 0.42},
+        "eye": [-0.18, 2.16, 2.24],
+        "lookAt": [-0.04, 1.02, -1.55],
+        "fov": 50.0,
+        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [0.76, 0.22, -0.05], "face": [0.0, 0.22, -1.50], "anim": "Magic_Cast_Rune", "t": 0.42},
         "titan": None,
         "props": [
             {"kind": "OBELISK_PROP", "pos": [0.0, 0.22, -1.50]},
@@ -756,12 +794,12 @@ SCENE_STORYBOARD_TABLE = [
         "chapterSubtitle": "SILENT BLADE OF LANTIMOR",
         "subtitle": '"Libertas... per sanguinem!" — Kuero shatters his QIP seal',
         "arena": "assets/models/arenas/node_15_soul_cell_kuero.glb",
-        "zone": "ZONE_D",
+        "zone": "ZONE_D_SOUL_CELL",
         "eye": [0.06, 1.52, 2.38],
         "lookAt": [-0.02, 1.34, -0.95],
         "fov": 42.0,
         "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-0.58, 0.0, 1.05], "anim": "Draw_Unsheathe", "t": 0.45},
-        "titan": {"body": "titan_21", "wpn": "wpn_36", "shd": None, "off": "wpn_36", "pos": [0.34, 0.0, -1.30], "scale": 1.06, "anim": "Intro_Taunt", "t": 0.38},
+        "titan": {"body": "titan_21", "wpn": "wpn_36", "shd": None, "off": "wpn_36", "pos": [0.34, 0.0, -1.30], "scale": 1.06, "anim": "Intro_Taunt_Kuero", "t": 0.72},
         "props": [],
     },
     {
@@ -771,12 +809,12 @@ SCENE_STORYBOARD_TABLE = [
         "chapterSubtitle": "THE FERAL DEATHLESS COLOSSUS",
         "subtitle": '"Groaaargh mor-talis!" — Gortoel snaps his containment chains',
         "arena": "assets/models/arenas/node_16_soul_cell_gortoel.glb",
-        "zone": "ZONE_D",
-        "eye": [-0.08, 1.26, 2.65],
-        "lookAt": [0.04, 1.82, -1.55],
-        "fov": 47.0,
-        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [0.64, 0.0, 1.18], "anim": "Equip_Shield_Brace", "t": 0.42},
-        "titan": {"body": "titan_25", "wpn": "wpn_48", "shd": None, "off": None, "pos": [-0.34, 0.0, -1.68], "scale": 1.82, "anim": "Giant_Bear_Grab", "t": 0.42},
+        "zone": "ZONE_D_SOUL_CELL",
+        "eye": [-0.10, 1.48, 3.55],
+        "lookAt": [0.02, 1.88, -1.75],
+        "fov": 52.0,
+        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [0.82, 0.0, 1.65], "anim": "Equip_Shield_Brace", "t": 0.42},
+        "titan": {"body": "titan_25", "wpn": "wpn_48", "shd": None, "off": None, "pos": [-0.34, 0.0, -1.75], "scale": 1.82, "anim": "Intro_Taunt_Gortoel", "t": 0.76},
         "props": [],
     },
     {
@@ -786,12 +824,12 @@ SCENE_STORYBOARD_TABLE = [
         "chapterSubtitle": "ANCIENT MONARCH OF THE QIP PRISON",
         "subtitle": '"I see you are merely a puppet. Time for one of us to truly die."',
         "arena": "assets/models/arenas/node_17_soul_cell_ealoseum.glb",
-        "zone": "ZONE_D",
+        "zone": "ZONE_D_SOUL_CELL",
         "eye": [0.06, 1.52, 2.38],
         "lookAt": [-0.02, 1.40, -1.05],
         "fov": 42.0,
         "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-0.58, 0.0, 1.05], "anim": "talk_emphatic", "t": 0.40},
-        "titan": {"body": "titan_18", "wpn": "wpn_44", "shd": None, "off": "wpn_39", "pos": [0.36, 0.0, -1.35], "scale": 1.12, "anim": "skill_sovereign_wrath", "t": 0.45},
+        "titan": {"body": "titan_18", "wpn": "wpn_44", "shd": None, "off": "wpn_39", "pos": [0.36, 0.0, -1.35], "scale": 1.12, "anim": "Intro_Taunt_Ealoseum", "t": 0.78},
         "props": [],
     },
     {
@@ -802,11 +840,11 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"Systema Zero activum. Exterminare." — Guardian Chassis Online',
         "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
         "zone": "ZONE_D_REBIRTH",
-        "eye": [0.08, 1.32, 2.75],
-        "lookAt": [-0.02, 1.95, -1.55],
-        "fov": 48.0,
-        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-0.66, 0.0, 1.22], "anim": "Idle_Combat", "t": 0.25},
-        "titan": {"body": "titan_28", "wpn": "wpn_53", "shd": "shd_28", "off": None, "pos": [0.34, 0.0, -1.68], "scale": 2.10, "anim": "Mech_Turret_Spin", "t": 0.35},
+        "eye": [0.10, 1.72, 4.35],
+        "lookAt": [-0.02, 2.28, -1.85],
+        "fov": 54.0,
+        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-1.04, 0.0, 2.25], "anim": "Idle_Combat", "t": 0.25},
+        "titan": {"body": "titan_28", "wpn": "wpn_53", "shd": "shd_28", "off": None, "pos": [0.36, 0.0, -1.85], "scale": 2.10, "anim": "Intro_Taunt_ZeroMech", "t": 0.78},
         "props": [],
     },
     {
@@ -817,11 +855,11 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"I chose to serve — to taste immortality and return the sword to our Master."',
         "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
         "zone": "ZONE_D_REBIRTH",
-        "eye": [-0.06, 1.52, 2.42],
-        "lookAt": [0.02, 1.38, -1.10],
-        "fov": 42.0,
-        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [0.60, 0.0, 1.08], "anim": "Equip_Weapon_Flourish", "t": 0.42},
-        "titan": {"body": "titan_08", "wpn": "wpn_41", "shd": None, "off": "wpn_42", "pos": [-0.36, 0.0, -1.42], "scale": 1.06, "anim": "Dual_Cross_Scissor", "t": 0.38},
+        "eye": [-0.08, 1.56, 2.86],
+        "lookAt": [0.02, 1.48, -1.65],
+        "fov": 49.0,
+        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [0.68, 0.0, 1.22], "anim": "Equip_Weapon_Flourish", "t": 0.42},
+        "titan": {"body": "titan_08", "wpn": "wpn_41", "shd": None, "off": "wpn_42", "pos": [-0.38, 0.0, -1.52], "scale": 1.06, "anim": "Dual_Cross_Scissor", "t": 0.38},
         "props": [],
     },
     {
@@ -831,12 +869,12 @@ SCENE_STORYBOARD_TABLE = [
         "chapterSubtitle": "PLANET EARTH & THE SHATTERED MOON",
         "subtitle": '"Look at what he guards..." — "Tell him I\'ll be waiting."',
         "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
-        "zone": "ZONE_D_REBIRTH",
-        "eye": [0.14, 1.62, 2.78],
-        "lookAt": [0.16, 1.72, -0.78],
-        "fov": 47.0,
-        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-0.82, 0.0, 0.78], "face": [0.05, 0.0, -0.78], "anim": "idle_marshal_stand", "t": 0.30},
-        "titan": {"body": "titan_08", "wpn": None, "shd": None, "off": None, "pos": [1.08, 0.0, -0.35], "scale": 1.05, "anim": "Death_Collapse", "t": 0.72},
+        "zone": "ZONE_D_DAWN",
+        "eye": [0.14, 1.62, 2.95],
+        "lookAt": [0.14, 1.72, -1.10],
+        "fov": 50.0,
+        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-0.84, 0.0, 0.86], "face": [0.05, 0.0, -0.78], "anim": "talk_explain", "t": 0.42},
+        "titan": {"body": "titan_08", "wpn": None, "shd": None, "off": None, "pos": [1.12, 0.0, -0.35], "scale": 1.05, "anim": "Death_Collapse", "t": 0.72},
         "props": [
             {"kind": "PEDESTAL_BLADE", "pos": [0.0, 0.92, -0.78], "euler": [math.pi, 0.0, 0.0], "pedestalH": 0.28},
             {"kind": "EARTH_MOON_HOLOGRAM", "pos": [0.0, 1.92, -0.78]},
@@ -909,6 +947,7 @@ def spawn_cached_actor(
     shd_rel: str | None = None,
     off_rel: str | None = None,
     helm_rel: str | None = None,
+    cyan_blade_charge: bool = False,
 ) -> list[dict]:
     body_scene = cache.get_scene(body_rel)
     yaw = math.atan2(face_target[0] - pos[0], face_target[2] - pos[2])
@@ -919,7 +958,7 @@ def spawn_cached_actor(
     )
     body_dcs, _, _ = body_scene.collect_posed_drawcalls(anim_name, anim_time)
     node_worlds = body_scene.evaluate_world_nodes(anim_name, anim_time)
-    out = transform_drawcalls(body_dcs, actor_mat, rim_strength=0.92)
+    out = transform_drawcalls(body_dcs, actor_mat, rim_strength=0.68)
 
     for slot_rel, bone_name, bone_idx in [
         (wpn_rel, "WeaponMountR", BONE_WEAPON_R),
@@ -932,8 +971,38 @@ def spawn_cached_actor(
         eq_raw = cache.get_static_drawcalls(slot_rel)
         b_node = resolve_bone_node(body_scene, bone_name, bone_idx)
         eq_world = actor_mat @ node_worlds[b_node]
-        out.extend(transform_drawcalls(eq_raw, eq_world, rim_strength=0.98))
+        transformed = transform_drawcalls(eq_raw, eq_world, rim_strength=0.78)
+        if cyan_blade_charge and slot_rel.endswith("wpn_43.glb"):
+            for dc in transformed:
+                m_copy = dict(dc["mat"])
+                ef = np.array(m_copy["emissive_factor"], dtype=np.float32)
+                if float(ef.max()) > 0.01:
+                    m_copy["emissive_factor"] = np.clip(ef * 1.65 + np.array([0.08, 0.42, 0.62], dtype=np.float32), 0.0, 2.2)
+                dc["mat"] = m_copy
+        out.extend(transformed)
     return out
+
+
+def stamp_storm_lightning_and_godrays_hdr(fb_hdr: np.ndarray, zbuf: np.ndarray) -> None:
+    """Adds subtle storm-arch diagonal volumetric shafts & distant jagged cloud lightning on sky pixels."""
+    H, W, _ = fb_hdr.shape
+    yy = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None]
+    xx = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :]
+    diag = (xx - 0.66) + (yy - 0.16) * 0.40
+    shaft_a = np.exp(-((diag / 0.075) ** 2)) * np.clip(1.16 - yy * 1.15, 0.0, 1.0)
+    shaft_b = np.exp(-(((diag + 0.12) / 0.055) ** 2)) * np.clip(1.10 - yy * 1.20, 0.0, 1.0)
+    sky_mask = np.isinf(zbuf).astype(np.float32)
+    vol = (0.19 * shaft_a + 0.12 * shaft_b) * (0.38 + 0.62 * sky_mask)
+    fb_hdr[..., 0] += vol * 0.70
+    fb_hdr[..., 1] += vol * 0.96
+    fb_hdr[..., 2] += vol * 1.25
+
+    bolt_x = 0.78 + 0.012 * np.sin(yy * 54.0) + 0.006 * np.cos(yy * 118.0) - 0.022 * (yy - 0.14)
+    bolt = np.exp(-(((xx - bolt_x) / 0.0022) ** 2)) * ((yy > 0.13) & (yy < 0.38)).astype(np.float32) * sky_mask
+    bolt_halo = np.exp(-(((xx - bolt_x) / 0.018) ** 2)) * ((yy > 0.11) & (yy < 0.40)).astype(np.float32) * sky_mask
+    fb_hdr[..., 0] += bolt * 3.4 + bolt_halo * 0.30
+    fb_hdr[..., 1] += bolt * 4.0 + bolt_halo * 0.46
+    fb_hdr[..., 2] += bolt * 4.8 + bolt_halo * 0.68
 
 
 def build_stage_prop_drawcalls(cache: SceneCache, props: list[dict]) -> tuple[list[dict], list[dict]]:
@@ -1043,6 +1112,7 @@ def render_cutscene_cell(
             wpn_rel=f"assets/models/equipment/{t_cfg['wpn']}.glb" if t_cfg.get("wpn") else None,
             shd_rel=f"assets/models/equipment/{t_cfg['shd']}.glb" if t_cfg.get("shd") else None,
             off_rel=f"assets/models/equipment/{t_cfg['off']}.glb" if t_cfg.get("off") else None,
+            cyan_blade_charge=bool(t_cfg.get("cyanBladeCharge", False)),
         )
 
     prop_dcs, hologram_passes = build_stage_prop_drawcalls(cache, spec["props"])
@@ -1107,6 +1177,10 @@ def render_cutscene_cell(
                 foot_a,
                 foot_b,
             )
+
+    # 1b) Climactic Storm Lightning & Open Ocular Arch Volumetric Shafts (`01A`, `02`, `04A`, `04B`, `05B`)
+    if spec.get("stormLightning"):
+        stamp_storm_lightning_and_godrays_hdr(fb_hdr, zbuf)
 
     # 2) Depth-Tested Translucent Hologram Pass (`opacity = 0.24` sapphire ocean + `#40F4FF` raised continents + Crescent Shattered Moon!)
     for h_meta in hologram_passes:
@@ -1213,6 +1287,9 @@ def render_cutscene_cell(
         "chapterTitle": spec["chapterTitle"],
         "arena": spec["arena"],
         "zone": spec["zone"],
+        "sirisAnim": s_cfg["anim"],
+        "titanAnim": t_cfg["anim"] if t_cfg else None,
+        "stormLightning": bool(spec.get("stormLightning", False)),
         "propKinds": [p["kind"] for p in spec["props"]],
         "sirisScreenX": round(siris_sx, 3),
         "titanScreenX": round(titan_sx, 3) if titan_sx is not None else None,
@@ -1246,7 +1323,7 @@ def render_closeup_4way_sheet(cache: SceneCache) -> None:
     sdraw.rectangle([0, 0, cw - 1, header_h - 2], fill=(14, 20, 32), outline=(214, 172, 74), width=1)
     sdraw.text(
         (20, 9),
-        "CYCLE 10 CINEMA INSPECTION — RULE-OF-THIRDS OTS SIGHTLINES & TRANSLUCENT CONTINENT EARTH / SHATTERED MOON HOLOGRAM",
+        "CYCLE 16 CAPSTONE CINEMA INSPECTION — RAIDRIAR SKYWARD BLADE OTS & #40F4FF CONTINENT EARTH / SHATTERED MOON HOLOGRAM",
         font=f_h1,
         fill=(248, 212, 112),
     )
@@ -1289,13 +1366,13 @@ def main() -> None:
     sdraw.rectangle([0, 0, sheet_w - 1, header_h - 2], fill=(14, 20, 32), outline=(214, 172, 74), width=1)
     sdraw.text(
         (20, 9),
-        "INFINITY BLADE (2010, v1.0–v1.4) — ALL 18 REAL-TIME 3D CUTSCENES STORYBOARD, OTS SIGHTLINES & TRANSLUCENT HOLOGRAMS (6 × 3)",
+        "INFINITY BLADE (2010, v1.0–v1.4) — CYCLE 16 MASTER ALL 18 3D CUTSCENES STORYBOARD, SKYWARD BLADE, VISTAS & HOLOGRAMS (6 × 3)",
         font=f_h1,
         fill=(248, 212, 112),
     )
     sdraw.text(
         (20, 32),
-        "Cycle 10 QA: Rule-of-Thirds OTS Cameras (0% Occlusion) + Auto-Sized Chapter Plates + Translucent Sapphire/#40F4FF Continent Earth & Crescent Shattered Moon",
+        "Cycles 11–16 Capstone: Raidriar_Blade_Skyward Ocular Arch + NODE_01 Belfry Spire Balustrade + NODE_14A Floor Runes + NODE_18 QIP Pods & Earth/Moon Hologram",
         font=f_h2,
         fill=(168, 206, 236),
     )
@@ -1318,15 +1395,17 @@ def main() -> None:
     PREVIEW_SHEET_OUT.parent.mkdir(parents=True, exist_ok=True)
     REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(PREVIEW_SHEET_OUT, format="PNG")
+    sheet.save(PREVIEW_ITER16_OUT, format="PNG")
     if ARTIFACT_DIR.exists():
         shutil.copy2(PREVIEW_SHEET_OUT, ARTIFACT_DIR / PREVIEW_SHEET_OUT.name)
+        shutil.copy2(PREVIEW_ITER16_OUT, ARTIFACT_DIR / PREVIEW_ITER16_OUT.name)
 
     print("[cutscene_sheet] Rendering 2x2 close-up inspection sheet (iter10_hologram_and_ots_closeup.png)...")
     render_closeup_4way_sheet(cache)
 
     total_sec = round(time.perf_counter() - t0, 2)
     summary = {
-        "cycle": "iter-10",
+        "cycle": "iter-16",
         "grid": "6x3",
         "totalCutscenesRendered": len(reports),
         "sheetResolution": [sheet_w, sheet_h],

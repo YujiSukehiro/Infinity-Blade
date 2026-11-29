@@ -1,5 +1,5 @@
 {
-  "cycle": "iter-10",
+  "cycle": "iter-16",
   "grid": "6x3",
   "totalCutscenesRendered": 18,
   "sheetResolution": [
@@ -12,21 +12,24 @@
   ],
   "closeupPath": "build/previews/iter10_hologram_and_ots_closeup.png",
   "ssaa": 2,
-  "totalRenderSec": 40.58,
+  "totalRenderSec": 41.34,
   "scenes": [
     {
       "sceneId": "SCENE_01_PROLOGUE_INTRO",
       "shortCode": "01A \u2022 PROLOGUE",
       "chapterTitle": "PROLOGUE \u2022 THE SACRIFICE",
       "arena": "assets/models/arenas/node_00_prologue_throne.glb",
-      "zone": "ZONE_C",
+      "zone": "ZONE_C_STORM",
+      "sirisAnim": "Draw_Unsheathe",
+      "titanAnim": "Raidriar_Blade_Skyward",
+      "stormLightning": true,
       "propKinds": [],
-      "sirisScreenX": 0.185,
-      "titanScreenX": 0.574,
+      "sirisScreenX": 0.203,
+      "titanScreenX": 0.55,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.3109,
-      "renderSec": 6.55
+      "meanLuminance": 0.3066,
+      "renderSec": 3.99
     },
     {
       "sceneId": "SCENE_01_EXECUTION",
@@ -34,13 +37,16 @@
       "chapterTitle": "THE FALL OF AUSAR",
       "arena": "assets/models/arenas/node_00_prologue_throne.glb",
       "zone": "ZONE_C",
+      "sirisAnim": "Death_Collapse",
+      "titanAnim": "Stab_Thrust",
+      "stormLightning": false,
       "propKinds": [],
       "sirisScreenX": 0.216,
       "titanScreenX": 0.657,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.3034,
-      "renderSec": 0.68
+      "meanLuminance": 0.2662,
+      "renderSec": 0.71
     },
     {
       "sceneId": "SCENE_02_BLOODLINE_VOW",
@@ -48,15 +54,18 @@
       "chapterTitle": "THE BLOODLINE AWAKENS",
       "arena": "assets/models/arenas/node_01_river_bridge.glb",
       "zone": "ZONE_A",
+      "sirisAnim": "skill_sovereign_wrath",
+      "titanAnim": null,
+      "stormLightning": true,
       "propKinds": [
         "PEDESTAL_BLADE"
       ],
-      "sirisScreenX": 0.606,
+      "sirisScreenX": 0.228,
       "titanScreenX": null,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.2079,
-      "renderSec": 3.66
+      "meanLuminance": 0.2613,
+      "renderSec": 4.47
     },
     {
       "sceneId": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
@@ -64,45 +73,54 @@
       "chapterTitle": "A BLOODLINE BROKEN",
       "arena": "assets/models/arenas/node_02_drawbridge_tree.glb",
       "zone": "ZONE_A",
+      "sirisAnim": "Death_Collapse",
+      "titanAnim": "Titan_Unblockable_Sky_Cleave",
+      "stormLightning": false,
       "propKinds": [],
-      "sirisScreenX": 0.204,
-      "titanScreenX": 0.588,
+      "sirisScreenX": 0.228,
+      "titanScreenX": 0.576,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.2995,
-      "renderSec": 4.81
+      "meanLuminance": 0.2305,
+      "renderSec": 4.31
     },
     {
       "sceneId": "SCENE_04A_THRONE_CONFRONTATION_FIRST",
       "shortCode": "04A \u2022 THRONE FIRST",
       "chapterTitle": "THE THRONE OF THE GOD KING",
       "arena": "assets/models/arenas/node_11_throne_room.glb",
-      "zone": "ZONE_C",
+      "zone": "ZONE_C_STORM",
+      "sirisAnim": "idle_marshal_stand",
+      "titanAnim": "Raidriar_Blade_Skyward",
+      "stormLightning": true,
       "propKinds": [
         "PEDESTAL_BLADE"
       ],
-      "sirisScreenX": 0.173,
-      "titanScreenX": 0.578,
+      "sirisScreenX": 0.215,
+      "titanScreenX": 0.555,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.3246,
-      "renderSec": 2.9
+      "meanLuminance": 0.322,
+      "renderSec": 2.86
     },
     {
       "sceneId": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
       "shortCode": "04B \u2022 RAIDRIAR REBORN",
       "chapterTitle": "THE DEATHLESS SOVEREIGN",
       "arena": "assets/models/arenas/node_11_throne_room.glb",
-      "zone": "ZONE_C",
+      "zone": "ZONE_C_STORM",
+      "sirisAnim": "Stepback_Retreat",
+      "titanAnim": "Raidriar_Blade_Skyward",
+      "stormLightning": true,
       "propKinds": [
         "PEDESTAL_BLADE"
       ],
-      "sirisScreenX": 0.833,
-      "titanScreenX": 0.42,
+      "sirisScreenX": 0.797,
+      "titanScreenX": 0.441,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.3213,
-      "renderSec": 0.55
+      "meanLuminance": 0.3178,
+      "renderSec": 0.46
     },
     {
       "sceneId": "SCENE_04C_THRONE_PLAYER_DEFEAT",
@@ -110,6 +128,9 @@
       "chapterTitle": "THE CYCLE ENDURES",
       "arena": "assets/models/arenas/node_11_throne_room.glb",
       "zone": "ZONE_C",
+      "sirisAnim": "Death_Collapse",
+      "titanAnim": "talk_explain",
+      "stormLightning": false,
       "propKinds": [
         "PEDESTAL_BLADE"
       ],
@@ -117,8 +138,8 @@
       "titanScreenX": 0.585,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.3265,
-      "renderSec": 0.53
+      "meanLuminance": 0.3015,
+      "renderSec": 0.52
     },
     {
       "sceneId": "SCENE_05_JOIN_ME_DISARM_PROMPT",
@@ -126,6 +147,9 @@
       "chapterTitle": "THE SOVEREIGN'S GAMBIT",
       "arena": "assets/models/arenas/node_11_throne_room.glb",
       "zone": "ZONE_C",
+      "sirisAnim": "Dizzy_Stun_Open",
+      "titanAnim": "talk_explain",
+      "stormLightning": false,
       "propKinds": [
         "FALLEN_BLADE"
       ],
@@ -133,8 +157,8 @@
       "titanScreenX": 0.576,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.3423,
-      "renderSec": 0.47
+      "meanLuminance": 0.3138,
+      "renderSec": 0.49
     },
     {
       "sceneId": "SCENE_05A_ENDING_A_COMPLIANCE",
@@ -142,6 +166,9 @@
       "chapterTitle": "ENDING A \u2022 CHAMPION OF THE THRONE",
       "arena": "assets/models/arenas/node_11_throne_room.glb",
       "zone": "ZONE_C",
+      "sirisAnim": "talk_nod_listen",
+      "titanAnim": "idle_marshal_stand",
+      "stormLightning": false,
       "propKinds": [
         "PEDESTAL_BLADE"
       ],
@@ -149,24 +176,27 @@
       "titanScreenX": 0.422,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.3429,
-      "renderSec": 0.52
+      "meanLuminance": 0.3001,
+      "renderSec": 0.53
     },
     {
       "sceneId": "SCENE_05B_REFUSE_JOIN_PHASE_2",
       "shortCode": "05B \u2022 DEFIANCE",
       "chapterTitle": "DEFIANCE OF THE SACRIFICE",
       "arena": "assets/models/arenas/node_11_throne_room.glb",
-      "zone": "ZONE_C",
+      "zone": "ZONE_C_STORM",
+      "sirisAnim": "Equip_Weapon_Flourish",
+      "titanAnim": "Raidriar_Blade_Skyward",
+      "stormLightning": true,
       "propKinds": [
         "FALLEN_BLADE"
       ],
-      "sirisScreenX": 0.149,
-      "titanScreenX": 0.58,
+      "sirisScreenX": 0.208,
+      "titanScreenX": 0.554,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.3364,
-      "renderSec": 0.53
+      "meanLuminance": 0.318,
+      "renderSec": 0.47
     },
     {
       "sceneId": "SCENE_06_ENDING_B_USURPER",
@@ -174,6 +204,9 @@
       "chapterTitle": "ENDING B \u2022 THE USURPER",
       "arena": "assets/models/arenas/node_11_throne_room.glb",
       "zone": "ZONE_C",
+      "sirisAnim": "skill_sovereign_wrath",
+      "titanAnim": "Death_Collapse",
+      "stormLightning": false,
       "propKinds": [
         "PEDESTAL_BLADE",
         "BEACONS_HOLOGRAM"
@@ -182,8 +215,8 @@
       "titanScreenX": 0.633,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.3482,
-      "renderSec": 0.9
+      "meanLuminance": 0.3281,
+      "renderSec": 0.86
     },
     {
       "sceneId": "SCENE_07A_OBELISK_ACTIVATE",
@@ -191,59 +224,71 @@
       "chapterTitle": "THE SUBTERRANEAN SEAL",
       "arena": "assets/models/arenas/node_14a_obelisk_rotunda.glb",
       "zone": "ZONE_D",
+      "sirisAnim": "Magic_Cast_Rune",
+      "titanAnim": null,
+      "stormLightning": false,
       "propKinds": [
         "OBELISK_PROP",
         "PEDESTAL_BLADE",
         "OBELISK_BEAM"
       ],
-      "sirisScreenX": 0.792,
+      "sirisScreenX": 0.713,
       "titanScreenX": null,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.2493,
-      "renderSec": 2.84
+      "meanLuminance": 0.2094,
+      "renderSec": 3.08
     },
     {
       "sceneId": "SCENE_07B_KUERO_INTRO",
       "shortCode": "07B \u2022 SOUL CELL I",
       "chapterTitle": "SOUL CELL I \u2022 KUERO",
       "arena": "assets/models/arenas/node_15_soul_cell_kuero.glb",
-      "zone": "ZONE_D",
+      "zone": "ZONE_D_SOUL_CELL",
+      "sirisAnim": "Draw_Unsheathe",
+      "titanAnim": "Intro_Taunt_Kuero",
+      "stormLightning": false,
       "propKinds": [],
       "sirisScreenX": 0.172,
       "titanScreenX": 0.573,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.1673,
-      "renderSec": 2.3
+      "meanLuminance": 0.1329,
+      "renderSec": 2.56
     },
     {
       "sceneId": "SCENE_07C_GORTOEL_INTRO",
       "shortCode": "07C \u2022 SOUL CELL II",
       "chapterTitle": "SOUL CELL II \u2022 GORTOEL",
       "arena": "assets/models/arenas/node_16_soul_cell_gortoel.glb",
-      "zone": "ZONE_D",
+      "zone": "ZONE_D_SOUL_CELL",
+      "sirisAnim": "Equip_Shield_Brace",
+      "titanAnim": "Intro_Taunt_Gortoel",
+      "stormLightning": false,
       "propKinds": [],
-      "sirisScreenX": 0.797,
-      "titanScreenX": 0.442,
+      "sirisScreenX": 0.766,
+      "titanScreenX": 0.461,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.1825,
-      "renderSec": 2.39
+      "meanLuminance": 0.1298,
+      "renderSec": 2.74
     },
     {
       "sceneId": "SCENE_07D_EALOSEUM",
       "shortCode": "07D \u2022 SOUL CELL III",
       "chapterTitle": "SOUL CELL III \u2022 EALOSEUM",
       "arena": "assets/models/arenas/node_17_soul_cell_ealoseum.glb",
-      "zone": "ZONE_D",
+      "zone": "ZONE_D_SOUL_CELL",
+      "sirisAnim": "talk_emphatic",
+      "titanAnim": "Intro_Taunt_Ealoseum",
+      "stormLightning": false,
       "propKinds": [],
       "sirisScreenX": 0.17,
       "titanScreenX": 0.576,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.1959,
-      "renderSec": 2.28
+      "meanLuminance": 0.1543,
+      "renderSec": 2.63
     },
     {
       "sceneId": "SCENE_08A_ZEROMECH_INTRO",
@@ -251,13 +296,16 @@
       "chapterTitle": "THE REBIRTH CHAMBER",
       "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
       "zone": "ZONE_D_REBIRTH",
+      "sirisAnim": "Idle_Combat",
+      "titanAnim": "Intro_Taunt_ZeroMech",
+      "stormLightning": false,
       "propKinds": [],
       "sirisScreenX": 0.207,
-      "titanScreenX": 0.552,
+      "titanScreenX": 0.534,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.3311,
-      "renderSec": 1.98
+      "meanLuminance": 0.2759,
+      "renderSec": 2.46
     },
     {
       "sceneId": "SCENE_08B_ARCHARIN_REVEAL",
@@ -265,30 +313,36 @@
       "chapterTitle": "BLOOD OF THE ANCESTOR",
       "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
       "zone": "ZONE_D_REBIRTH",
+      "sirisAnim": "Equip_Weapon_Flourish",
+      "titanAnim": "Dual_Cross_Scissor",
+      "stormLightning": false,
       "propKinds": [],
-      "sirisScreenX": 0.838,
-      "titanScreenX": 0.426,
+      "sirisScreenX": 0.769,
+      "titanScreenX": 0.444,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.3235,
-      "renderSec": 1.16
+      "meanLuminance": 0.3005,
+      "renderSec": 1.51
     },
     {
       "sceneId": "SCENE_08C_EARTH_MOON_HOLOGRAM",
       "shortCode": "08C \u2022 TRUE AWAKENING",
       "chapterTitle": "ENDING C \u2022 AWAKENING",
       "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
-      "zone": "ZONE_D_REBIRTH",
+      "zone": "ZONE_D_DAWN",
+      "sirisAnim": "talk_explain",
+      "titanAnim": "Death_Collapse",
+      "stormLightning": false,
       "propKinds": [
         "PEDESTAL_BLADE",
         "EARTH_MOON_HOLOGRAM"
       ],
-      "sirisScreenX": 0.183,
-      "titanScreenX": 0.691,
+      "sirisScreenX": 0.216,
+      "titanScreenX": 0.68,
       "chapterPlateTruncatedChars": 0,
       "chapterPlateClearOfBadge": true,
-      "meanLuminance": 0.3114,
-      "renderSec": 0.46
+      "meanLuminance": 0.3179,
+      "renderSec": 0.54
     }
   ]
 }

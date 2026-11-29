@@ -172,17 +172,21 @@ function hsvToRgb(h, s, v) {
   }
 }
 
+export const MAX_RAINWATER_RIPPLES = 10;
+
 export class SlashTrailAndParticleSystem {
   constructor(gl = null) {
     this.gl = gl;
     this.trails = new Map();
     this.particles = [];
     this.shockwaves = [];
+    this.rainRipples = [];
     this.spellConstructs = [];
     this.maxParticles = 640;
     this.maxRibbonSegments = 36;
     this._emberSpawnAccum = 0;
     this._moteSpawnAccum = 0;
+    this._rainRippleSpawnAccum = 0;
     this._clashSparkAccum = 0;
 
     // 3D Orbiting Golden Dizzy Stars state (step_361_shot_4)
@@ -1874,6 +1878,72 @@ export class SlashTrailAndParticleSystem {
     }
   }
 
+  /**
+   * Cycle 16: Spawns subtle concentric silver-cyan rainwater puddle drop-ripples at `y = 0.015m`
+   * across wet exterior flagstones in `ZONE_A` Bridges/Courtyards, strictly capped at `<= 10` (`MAX_RAINWATER_RIPPLES`).
+   */
+  updateRainwaterRipples(dt, zoneId = "ZONE_A") {
+    if (!(dt > 0)) return 0;
+    const zStr = String(zoneId || "").toUpperCase();
+    const isExteriorWetStone = zStr === "ZONE_A" || zStr.startsWith("ZONE_A_");
+    if (!isExteriorWetStone) {
+      this._rainRippleSpawnAccum = 0;
+      return 0;
+    }
+
+    // ~6.5 raindrops/sec across wet exterior flagstones while strictly respecting MAX_RAINWATER_RIPPLES (10)
+    this._rainRippleSpawnAccum = Math.min(4.0, (this._rainRippleSpawnAccum || 0) + dt * 6.5);
+    let spawned = 0;
+    while (this._rainRippleSpawnAccum >= 1.0) {
+      this._rainRippleSpawnAccum -= 1.0;
+      if (this.rainRipples.length >= MAX_RAINWATER_RIPPLES) {
+        break;
+      }
+      const rx = (Math.random() - 0.5) * 5.2;
+      const rz = -1.2 + (Math.random() - 0.5) * 8.4;
+      const maxRadius = 0.16 + Math.random() * 0.18;
+      const maxLife = 0.72 + Math.random() * 0.42;
+      this.rainRipples.push({
+        x: rx,
+        y: 0.015,
+        z: rz,
+        maxRadius,
+        r: 0.82,
+        g: 1.05,
+        b: 1.24,
+        opacity: 0.34 + Math.random() * 0.08,
+        age: 0.0,
+        maxLife,
+      });
+      // Subtle upward micro-droplet crown glint at puddle impact point
+      this._emitParticle({
+        x: rx,
+        y: 0.025,
+        z: rz,
+        px: rx,
+        py: 0.015,
+        pz: rz,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: 0.52 + Math.random() * 0.34,
+        vz: (Math.random() - 0.5) * 0.22,
+        floorY: 0.015,
+        gravity: -4.8,
+        drag: 1.6,
+        r: 0.92,
+        g: 1.15,
+        b: 1.36,
+        alpha: 0.48,
+        size: 0.022,
+        isRainSplash: true,
+        mode: 0,
+        age: 0.0,
+        maxLife: 0.20,
+      });
+      spawned++;
+    }
+    return spawned;
+  }
+
   update(dt, nowSec) {
     this.dizzyStars.phase += dt * 4.2;
 
@@ -1893,6 +1963,14 @@ export class SlashTrailAndParticleSystem {
       sw.age += dt;
       if (sw.age >= sw.maxLife) {
         this.shockwaves.splice(i, 1);
+      }
+    }
+
+    for (let i = this.rainRipples.length - 1; i >= 0; i--) {
+      const rp = this.rainRipples[i];
+      rp.age += dt;
+      if (rp.age >= rp.maxLife) {
+        this.rainRipples.splice(i, 1);
       }
     }
 

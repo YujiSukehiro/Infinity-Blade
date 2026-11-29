@@ -11,6 +11,24 @@
  * - Diegetic 3D Throne Choice Circles at ~33% God King HP (Tap Raidriar "Join Me" vs Tap Fallen Sword "Fight")
  */
 
+export function toRomanNumeral(num) {
+  const n = Math.max(1, Math.min(3999, Math.abs(Math.trunc(Number(num) || 1))));
+  const table = [
+    [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"],
+    [100, "C"], [90, "XC"], [50, "L"], [40, "XL"],
+    [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
+  ];
+  let rem = n;
+  let out = "";
+  for (const [val, sym] of table) {
+    while (rem >= val) {
+      out += sym;
+      rem -= val;
+    }
+  }
+  return out;
+}
+
 export class VictoryDefeatModals {
   constructor({ onAction = () => {}, audio = null } = {}) {
     this.onAction = onAction;
@@ -47,9 +65,15 @@ export class VictoryDefeatModals {
     this._renderDefeat();
   }
 
-  showBloodlineTransition({ yearsLater = 20, bloodline = 2, note = "Retains Gold, XP, Level & Equipment" } = {}) {
+  showBloodlineTransition({
+    yearsLater = 20,
+    bloodline = 2,
+    headline = null,
+    subheadline = null,
+    note = "Retains Gold, XP, Level & Equipment",
+  } = {}) {
     this.mode = "BLOODLINE_CARD";
-    this.data = { yearsLater, bloodline, note };
+    this.data = { yearsLater, bloodline, headline, subheadline, note };
     if (!this.el) return;
     this.el.classList.remove("is-hidden");
     this.audio?.playMusic?.("track_02", { fadeSec: 0.6 });
@@ -87,23 +111,26 @@ export class VictoryDefeatModals {
 
     const mods = d.modifiers || {};
     const slots = d.slotResults || []; // [{ slot, itemName, xpGained, wastedXp, pct, wasAlreadyMastered, justMastered }]
+    const newlyMasteredSlots = slots.filter((sl) => Boolean(sl.justMastered));
+    const justMasteredCount = Math.max(newlyMasteredSlots.length, (d.newlyMasteredIds || []).length);
 
     const slotRowsHtml = slots
       .map((sl) => {
         const pct = sl.wasAlreadyMastered || sl.justMastered ? 100 : Math.min(100, Math.round(sl.pct ?? 0));
         let statusHtml = "";
         if (sl.justMastered) {
-          statusHtml = `<span style="color:var(--ib-mastery-green);font-weight:800;">MASTERED! (+1 SKILL PT)</span>`;
+          statusHtml = `<span class="ib-victory-mastered-badge" data-item-mastered-badge>★ ITEM MASTERED (+1 SP)</span>`;
         } else if (sl.wasAlreadyMastered) {
-          statusHtml = `<span class="ib-xp-slot-wasted">MASTERED — DISCARDED -${Number(sl.wastedXp || 0).toLocaleString()} XP!</span>`;
+          statusHtml = `<span class="ib-xp-slot-wasted">MASTERED — DISCARDED -${Number(sl.wastedXp || 0).toLocaleString("en-US")} XP!</span>`;
         } else {
-          statusHtml = `<span style="color:var(--ib-shield-soft);">+${Number(sl.xpGained || 0).toLocaleString()} XP (${pct}%)</span>`;
+          statusHtml = `<span style="color:var(--ib-shield-soft);">+${Number(sl.xpGained || 0).toLocaleString("en-US")} XP (${pct}%)</span>`;
         }
 
         const fillMod = sl.wasAlreadyMastered ? " is-wasted" : (sl.justMastered ? " is-mastered" : "");
+        const rowMod = sl.justMastered ? " is-just-mastered" : "";
         return `
-          <div style="display:grid;gap:2px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;line-height:1.15;">
+          <div class="ib-victory-slot-row${rowMod}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.72rem;line-height:1.15;">
               <strong>${escapeHtml(sl.itemName)}</strong>
               ${statusHtml}
             </div>
@@ -115,11 +142,26 @@ export class VictoryDefeatModals {
       })
       .join("");
 
+    const masteredSummaryHtml =
+      justMasteredCount > 0 && newlyMasteredSlots.length === 0
+        ? `<div class="ib-victory-mastered-banner" data-item-mastered-badge>★ ITEM MASTERED (+${justMasteredCount} SP)</div>`
+        : "";
+
+    const skillPtsAwarded = Math.max(2, (Number(d.levelsGained) || 1) * 2);
+    const levelUpBannerHtml = d.leveledUp
+      ? `<div class="ib-victory-levelup-banner" data-levelup-banner>⚔ LEVEL UP!${
+          d.newLevel ? ` LVL ${d.newLevel}` : ""
+        } • +${skillPtsAwarded} SKILL POINTS EARNED</div>`
+      : "";
+
+    const formattedTotalXp = Number(d.totalXp ?? 0).toLocaleString("en-US");
+    const formattedGold = Number(d.goldEarned ?? 0).toLocaleString("en-US");
+
     const backdrop = doc.createElement("div");
     backdrop.className = "ib-modal-backdrop";
     backdrop.innerHTML = `
-      <div class="ib-panel ib-panel-gold ib-modal-card" style="padding:12px 18px;">
-        <div style="font-family:var(--ib-font-display);font-size:1.32rem;line-height:1.1;color:var(--ib-gold-bright);text-align:center;letter-spacing:0.14em;">
+      <div class="ib-panel ib-panel-gold ib-modal-card ib-victory-card" style="padding:10px 16px;">
+        <div style="font-family:var(--ib-font-display);font-size:1.26rem;line-height:1.08;color:var(--ib-gold-bright);text-align:center;letter-spacing:0.14em;">
           VICTORY!
         </div>
         <div class="ib-filigree-rule" style="width:72%;margin:3px auto 5px;" aria-hidden="true">
@@ -129,20 +171,29 @@ export class VictoryDefeatModals {
           </svg>
           <span class="ib-filigree-line is-right"></span>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:7px 0;padding:6px 10px;background:rgba(8,12,20,0.78);border-radius:6px;font-size:0.75rem;">
-          <div>BASE BATTLE XP: <strong>+${Number(d.baseXp ?? 110).toLocaleString()}</strong></div>
-          <div style="text-align:right;color:var(--ib-gold-bright);">GOLD LOOTED: <strong>+฿ ${Number(d.goldEarned ?? 0).toLocaleString()}</strong></div>
+
+        <div class="ib-victory-tally-hero" data-victory-tally>
+          <div class="ib-victory-tally-pill is-xp" data-victory-xp>+${formattedTotalXp} XP</div>
+          <div class="ib-victory-tally-pill is-gold" data-victory-gold>+${formattedGold} GOLD</div>
+        </div>
+
+        ${levelUpBannerHtml}
+        ${masteredSummaryHtml}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin:5px 0;padding:5px 9px;background:rgba(8,12,20,0.78);border-radius:6px;font-size:0.71rem;">
+          <div>BASE BATTLE XP: <strong>+${Number(d.baseXp ?? 110).toLocaleString("en-US")}</strong></div>
+          <div style="text-align:right;color:var(--ib-gold-bright);">GOLD LOOTED: <strong>+${formattedGold} GOLD</strong></div>
           <div>SPEED BONUS: <strong>+${Math.round((mods.speed ?? 0) * 100)}%</strong></div>
           <div style="text-align:right;">FINISHING BONUS: <strong>+${Math.round((mods.finishing ?? 0) * 100)}%</strong></div>
           <div>SHIELD INTACT: <strong>+${Math.round((mods.shield ?? 0) * 100)}%</strong></div>
           <div style="text-align:right;">SUPER / MAGIC: <strong>+${Math.round(((mods.super ?? 0) + (mods.magic ?? 0)) * 100)}%</strong></div>
-          <div style="grid-column:1 / -1;border-top:1px solid rgba(238,196,98,0.3);padding-top:4px;display:flex;justify-content:space-between;">
+          <div style="grid-column:1 / -1;border-top:1px solid rgba(238,196,98,0.3);padding-top:3px;display:flex;justify-content:space-between;">
             <span>TOTAL BATTLE XP (SPLIT 1/${slots.length || 5} PER GEAR SLOT):</span>
-            <strong style="color:var(--ib-shield-soft);">+${Number(d.totalXp ?? 0).toLocaleString()} XP (CHAR +${Number(d.characterXpGained ?? d.totalXp ?? 0).toLocaleString()} XP)</strong>
+            <strong style="color:var(--ib-shield-soft);">+${formattedTotalXp} XP (CHAR +${Number(d.characterXpGained ?? d.totalXp ?? 0).toLocaleString("en-US")} XP)</strong>
           </div>
         </div>
 
-        <div style="display:grid;gap:4px;margin-bottom:9px;">
+        <div style="display:grid;gap:3px;margin-bottom:7px;">
           ${slotRowsHtml}
         </div>
 
@@ -230,38 +281,61 @@ export class VictoryDefeatModals {
 
   _renderBloodlineCard() {
     const doc = this.el.ownerDocument;
-    const { yearsLater, bloodline, note } = this.data;
+    const { yearsLater = 20, bloodline = 2, headline = null, subheadline = null, note = "Retains Gold, XP, Level & Equipment" } = this.data;
     this.el.innerHTML = "";
 
+    const blNum = Number(bloodline) || 1;
+    const isNegative = blNum < 0;
+    const roman = toRomanNumeral(Math.abs(blNum));
+
     const blackout = doc.createElement("div");
-    blackout.className = "ib-bloodline-card-vignette";
+    blackout.className = `ib-bloodline-card-vignette${isNegative ? " is-negative-eclipse" : ""}`;
+    blackout.setAttribute("data-bloodline-theme", isNegative ? "negative-eclipse" : "golden-scion");
+
+    const diamondStroke = isNegative ? "#ff6868" : "#eec462";
+    const diamondFill = isNegative ? "rgba(255, 72, 88, 0.38)" : "rgba(107, 228, 255, 0.32)";
     const ruleSvg = `
-      <div class="ib-filigree-rule" style="width:min(440px,70vw);" aria-hidden="true">
+      <div class="ib-filigree-rule${isNegative ? " is-crimson-eclipse" : ""}" data-filigree-divider style="width:min(460px,72vw);" aria-hidden="true">
         <span class="ib-filigree-line"></span>
+        <span class="ib-pangean-filigree-glyph" aria-hidden="true">──❖──</span>
         <svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none">
-          <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/>
+          <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="${diamondStroke}" stroke-width="1.2" fill="${diamondFill}"/>
         </svg>
         <span class="ib-filigree-line is-right"></span>
       </div>
     `;
+
+    const kickerText = headline
+      ? String(headline).toUpperCase()
+      : isNegative
+        ? `ECLIPSE OF THE SACRIFICE • DEPTH ${Math.abs(blNum)}`
+        : `${yearsLater} YEARS LATER...`;
+    const mainTitle = subheadline ? String(subheadline).toUpperCase() : `BLOODLINE ${blNum}`;
+    const scionSubtitle = isNegative
+      ? `NEGATIVE BLOODLINE ${roman} — CRIMSON ECLIPSE`
+      : `BLOODLINE ${roman} — YEARS LATER`;
+
     blackout.innerHTML = `
       ${ruleSvg}
-      <div style="font-family:var(--ib-font-display);font-size:1.1rem;color:var(--ib-text-silver);letter-spacing:0.20em;">
-        ${yearsLater} YEARS LATER...
+      <div class="ib-bloodline-kicker">
+        ${escapeHtml(kickerText)}
       </div>
-      <div style="font-family:var(--ib-font-serif);font-weight:700;font-size:clamp(2.0rem,5vw,3.3rem);color:var(--ib-gold-bright);letter-spacing:0.14em;">
-        BLOODLINE ${bloodline}
+      <div class="ib-bloodline-main-title">
+        ${escapeHtml(mainTitle)}
       </div>
-      <div style="font-size:0.84rem;color:var(--ib-shield-soft);margin-bottom:4px;">
+      <div class="ib-bloodline-scion-sub" data-bloodline-subtitle>
+        ${escapeHtml(scionSubtitle)}
+      </div>
+      <div style="font-size:0.82rem;color:${isNegative ? "#ffb8c0" : "var(--ib-shield-soft)"};margin-bottom:2px;">
         ${escapeHtml(note)}
       </div>
       ${ruleSvg}
-      <button class="ib-btn ib-btn-gold" data-begin-bl style="margin-top:6px;">ENTER THE CITADEL &gt;</button>
+      <button class="ib-btn ${isNegative ? "ib-btn-crimson" : "ib-btn-gold"}" data-begin-bl style="margin-top:4px;">ENTER THE CITADEL &gt;</button>
     `;
     blackout.querySelector("[data-begin-bl]")?.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_equip");
       this.hide();
-      this.onAction("BLOODLINE_CARD_COMPLETE", { bloodline });
+      this.onAction("BLOODLINE_CARD_COMPLETE", { bloodline: blNum });
     });
     this.el.appendChild(blackout);
   }

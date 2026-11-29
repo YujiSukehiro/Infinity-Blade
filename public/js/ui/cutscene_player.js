@@ -179,7 +179,9 @@ export class CutscenePlayer {
    */
   playCredits({ endingId = "ENDING_B", subtitle = "THE CYCLE CONTINUES" } = {}) {
     this._clearTimers();
+    this._unbindKeyListener();
     this.mode = "CREDITS";
+    this.creditsSpeed = 1;
     this.activeScene = { endingId, subtitle };
     if (!this.el) return;
     this.el.classList.remove("is-hidden");
@@ -188,30 +190,87 @@ export class CutscenePlayer {
     const doc = this.el.ownerDocument;
     this.el.innerHTML = "";
     const wrap = doc.createElement("div");
-    wrap.className = "ib-bloodline-blackout";
-    wrap.innerHTML = `
-      <div style="font-family:var(--ib-font-display);font-size:clamp(1.5rem,3.4vw,2.5rem);color:var(--ib-gold-bright);letter-spacing:0.14em;">
-        INFINITY BLADE
-      </div>
-      <div style="color:var(--ib-shield-soft);font-size:0.9rem;letter-spacing:0.12em;">${escapeHtml(subtitle)}</div>
-      <div style="max-width:520px;text-align:center;color:var(--ib-text-silver);font-size:0.86rem;line-height:1.65;margin:10px 0;">
-        <div><strong>CREATED BY</strong> — ChAIR Entertainment &amp; Epic Games (2010)</div>
-        <div><strong>DIRECTOR &amp; DESIGN</strong> — Donald Mustard</div>
-        <div><strong>PROGRAMMING</strong> — Geremy Mustard, Scott K. Bowen</div>
-        <div><strong>ART DIRECTION</strong> — Adam Ford</div>
-        <div><strong>ORIGINAL MUSIC &amp; SOUND</strong> — Josh Aker</div>
-        <div><strong>LORE &amp; AWAKENING</strong> — Brandon Sanderson</div>
+    wrap.className = "ib-bloodline-blackout ib-credits-screen";
+    wrap.setAttribute("data-credits-screen", endingId);
+
+    const filigreeHtml = `
+      <div class="ib-filigree-rule" data-filigree-divider style="width:min(480px,74vw);" aria-hidden="true">
+        <span class="ib-filigree-line"></span>
+        <span class="ib-pangean-filigree-glyph" aria-hidden="true">──❖──</span>
+        <svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none">
+          <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/>
+        </svg>
+        <span class="ib-filigree-line is-right"></span>
       </div>
     `;
+
+    wrap.innerHTML = `
+      ${filigreeHtml}
+      <div class="ib-credits-header">
+        <div class="ib-credits-logo-title">INFINITY BLADE</div>
+        <div class="ib-credits-subtitle">${escapeHtml(subtitle)}</div>
+      </div>
+      <div class="ib-credits-roll-viewport" data-credits-viewport>
+        <div class="ib-credits-roll-track" data-credits-track style="animation-duration:18s;">
+          <div><strong>CREATED BY</strong> — ChAIR Entertainment &amp; Epic Games (2010)</div>
+          <div><strong>DIRECTOR &amp; CREATIVE DESIGN</strong> — Donald Mustard</div>
+          <div><strong>LEAD PROGRAMMING</strong> — Geremy Mustard, Scott K. Bowen</div>
+          <div><strong>ART DIRECTION</strong> — Adam Ford</div>
+          <div><strong>ORIGINAL MUSIC &amp; AUDIO</strong> — Josh Aker</div>
+          <div><strong>LORE &amp; THE AWAKENING</strong> — Brandon Sanderson</div>
+          <div><strong>PANGEAN DIALOGUE &amp; WORLD</strong> — Temple of Lantimor Archive</div>
+        </div>
+      </div>
+      ${filigreeHtml}
+    `;
+
+    const actionsBar = doc.createElement("div");
+    actionsBar.className = "ib-credits-actions";
+    actionsBar.setAttribute("data-credits-actions", "true");
+
+    const ffBtn = doc.createElement("button");
+    ffBtn.type = "button";
+    ffBtn.className = "ib-btn ib-btn-cyan";
+    ffBtn.setAttribute("data-credits-ff", "true");
+    ffBtn.textContent = "2x FAST-FORWARD";
+    ffBtn.addEventListener("click", () => {
+      this.audio?.playSFX?.("ui_tap");
+      this.creditsSpeed = this.creditsSpeed === 2 ? 1 : 2;
+      const track = wrap.querySelector("[data-credits-track]");
+      if (track) {
+        track.classList.toggle("is-fast-forward", this.creditsSpeed === 2);
+        track.style.animationDuration = this.creditsSpeed === 2 ? "9s" : "18s";
+      }
+      ffBtn.classList.toggle("ib-btn-gold", this.creditsSpeed === 2);
+      ffBtn.textContent = this.creditsSpeed === 2 ? "2x FAST-FORWARD: ON" : "2x FAST-FORWARD";
+      this.onAction("CREDITS_FAST_FORWARD", { speed: this.creditsSpeed, endingId });
+    });
+
     const contBtn = doc.createElement("button");
+    contBtn.type = "button";
     contBtn.className = "ib-btn ib-btn-gold";
+    contBtn.setAttribute("data-credits-continue", "true");
     contBtn.textContent = endingId === "ENDING_C" ? "PROCEED TO POST-GAME / NEWGAME+ >" : "CONTINUE BLOODLINE >";
     contBtn.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_equip");
       this.hide();
       this.onAction("CREDITS_COMPLETE", { endingId });
     });
-    wrap.appendChild(contBtn);
+
+    const titleBtn = doc.createElement("button");
+    titleBtn.type = "button";
+    titleBtn.className = "ib-btn";
+    titleBtn.setAttribute("data-credits-title", "true");
+    titleBtn.textContent = "RETURN TO TITLE";
+    titleBtn.addEventListener("click", () => {
+      this.audio?.playSFX?.("ui_tap");
+      this.hide();
+      this.onAction("CREDITS_RETURN_TO_TITLE", { endingId });
+      this.onAction("RETURN_TO_TITLE", { from: "CREDITS", endingId });
+    });
+
+    actionsBar.append(ffBtn, contBtn, titleBtn);
+    wrap.appendChild(actionsBar);
     this.el.appendChild(wrap);
   }
 

@@ -3446,6 +3446,126 @@ test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Gr
   game.destroy();
 });
 
+test('Cycle 16 HumanPlaytestBot Rich Tactical Telemetry (`getSummary()` Mastery Counters & `impossibleWindupsObserved` Gate)', async () => {
+  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { HumanPlaytestBot } = await import('../public/js/qa/human_playtest_bot.js');
+
+  const game = new InfinityBladeGame({ rng: () => 0.99 }); // deterministic (no random Clash override)
+  await game.boot({ searchParams: '?autostart=combat&fresh=1' });
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+
+  const bot = new HumanPlaytestBot(game, { mountHUD: false, humanLatencyMs: 250 });
+  const fsm = game.combatFSM;
+  fsm.player.maxHP = 10000;
+  fsm.player.hp = 10000;
+  fsm.titan.maxHP = 100000;
+  fsm.titan.hp = 100000;
+  fsm.titan.parriesRequiredToBreak = 1;
+  fsm.player.ring = {
+    id: 'rng_05',
+    name: 'Ring of Elements',
+    baseCooldownSec: 15,
+    spells: [{ id: 'fire', tier: 2 }],
+  };
+  fsm.magicController.configureRing(fsm.player.ring, 20);
+  fsm.input.magicEquipped = true;
+
+  const stepWithTelemetry = (frames) => {
+    for (let i = 0; i < frames; i += 1) {
+      game.stepFrame(FIXED_DT);
+      bot.auditPassiveFrame(FIXED_DT);
+    }
+  };
+
+  // 1) Perfect Parry (`TITAN_ACTIVE_SWING`) -> `PARRY_BREAK` -> `1.35x` `RIPOSTE!` (`parriesLanded = 1`, `ripostesLanded = 1`)
+  fsm.startTitanChain([
+    {
+      moveName: 'Compliant Light Cut',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.52,
+      parryable: true,
+      triggersBreakOnDefense: { parry: true, dodge: false, block: false },
+      isFinalChainPip: true,
+    },
+  ]);
+  while (fsm.state === DUEL_STATES.TITAN_WINDUP) {
+    stepWithTelemetry(1);
+  }
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  stepWithTelemetry(2);
+  fsm.hitstopTimerSec = 0;
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  stepWithTelemetry(2);
+
+  // 2) Final-Swing Dodge -> `DODGE_BREAK` -> `1.20x` `DODGE COUNTER!` (`dodgesSucceeded = 1`, `dodgeCountersLanded = 1`)
+  fsm._enterNeutralStandoff(0.1);
+  fsm.startTitanChain([
+    {
+      moveName: 'Compliant Heavy Chop',
+      attackCategory: 'WEAPON_HEAVY',
+      isChop: true,
+      trajectory: 'Up -> Down',
+      windupDurationSec: 0.85,
+      validDodges: ['LEFT', 'RIGHT'],
+      triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+      isFinalChainPip: true,
+    },
+  ]);
+  while (fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING) {
+    stepWithTelemetry(1);
+  }
+  fsm.stateTimerSec = 0.08;
+  fsm.handleIntent({ type: 'DODGE_LEFT' });
+  while (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) {
+    stepWithTelemetry(1);
+  }
+  fsm.handleIntent({ type: 'DODGE_END', side: 'LEFT' });
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.U, vector: DIR_VECTORS[DIR.U] });
+  stepWithTelemetry(2);
+
+  // 3) Stab (`stabsLanded = 1`), Super (`supersCast = 1`), and Magic Spell (`spellsCast = 1`)
+  fsm.stabManager.spawnSequence([{ socket: 'chest' }], 1.0);
+  fsm._enterState(DUEL_STATES.STAB_OPPORTUNITY, 1.50);
+  fsm.handleIntent({ type: 'STAB_KEY_TAP' });
+  stepWithTelemetry(2);
+
+  fsm._enterNeutralStandoff(0.5);
+  fsm.superMeter = 100;
+  fsm.handleIntent({ type: 'SUPER_TAP' });
+  stepWithTelemetry(160); // Complete Super burst + slow-mo window -> Dizzy
+
+  fsm._enterNeutralStandoff(0.5);
+  fsm.magicController.cooldownRemainingSec = 0;
+  fsm.handleIntent({ type: 'MAGIC_TAP' });
+  fsm.handleIntent({ type: 'RUNE_QUICK_KEY', slotIndex: 0 });
+  stepWithTelemetry(60);
+
+  const summary = bot.getSummary();
+  assert.equal(summary.parriesLanded, 1);
+  assert.equal(summary.ripostesLanded, 1);
+  assert.equal(summary.dodgesSucceeded, 1);
+  assert.equal(summary.dodgeCountersLanded, 1);
+  assert.equal(summary.stabsLanded, 1);
+  assert.equal(summary.supersCast, 1);
+  assert.equal(summary.spellsCast, 1);
+  assert.equal(summary.impossibleWindupsObserved, 0, 'Compliant >=420ms/620ms windups must record 0 impossibleWindupsObserved');
+  assert.equal(summary.windupsAudited, 2);
+
+  // 4) Verify `impossibleWindupsObserved` catches a synthetic malformed sub-floor windup (`0.25s < 0.42s`)!
+  fsm._enterState(DUEL_STATES.TITAN_WINDUP, 0.25);
+  fsm.currentSwing = {
+    moveName: 'Synthetic Sub-Floor Glitch Strike',
+    attackCategory: 'WEAPON_LIGHT',
+    trajectory: 'L -> R',
+    scaledWindupSec: 0.25,
+  };
+  bot.auditPassiveFrame(FIXED_DT);
+  assert.equal(bot.getSummary().impossibleWindupsObserved, 1, 'Sub-420ms windup must increment impossibleWindupsObserved');
+
+  game.destroy();
+});
+
 
 
 

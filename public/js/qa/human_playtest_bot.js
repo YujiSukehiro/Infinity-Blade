@@ -14,7 +14,11 @@
  */
 
 import { DIR, DIR_VECTORS, oppositeDir } from '../combat/gestures.js';
-import { DUEL_STATES } from '../combat/combat_fsm.js';
+import {
+  DUEL_STATES,
+  HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
+  classifyTitanStrikeFloorTier,
+} from '../combat/combat_fsm.js';
 import { UI_SCREENS } from '../ui/ui_manager.js';
 
 export const PLAYTEST_STAGES = Object.freeze([
@@ -114,8 +118,23 @@ export class HumanPlaytestBot {
     this.socketViolations = [];
     this.prematureCutoffs = [];
     this.unreactableStrikes = [];
+    this.impossibleWindupDetails = [];
+    this.impossibleWindupsObserved = 0;
+    this.windupsAudited = 0;
     this.nanMatrices = 0;
     this.anomalies = [];
+
+    // Cycle 16 Rich Tactical Combat Mastery Counters (strictly read-only telemetry)
+    this.ripostesLanded = 0;
+    this.dodgeCountersLanded = 0;
+    this.parriesLanded = 0;
+    this.dodgesSucceeded = 0;
+    this.stabsLanded = 0;
+    this.supersCast = 0;
+    this.spellsCast = 0;
+    this._processedEventIdxByLog = new WeakMap();
+    this._prevDodgesByMetrics = new WeakMap();
+    this._prevStabsByMetrics = new WeakMap();
 
     // Perceptual stimulus-onset tracking (`?human_latency=250`)
     this._trackedSwingRef = null;
@@ -256,11 +275,38 @@ export class HumanPlaytestBot {
     this.hudEl.textContent = `[BOT ${statusTag}] ${this.stage} • ${fps}fps • Btns:${this.buttonsVerified.size} Anims:${this.animationsVerified.size} • Err:${this.anomalies.length}${errSuffix}`;
   }
 
+  getSummary() {
+    return {
+      completed: this.completed,
+      currentStage: this.stage,
+      stageIndex: this.stageIndex,
+      totalStages: PLAYTEST_STAGES.length,
+      framesSimulated: this.framesSimulated,
+      totalSimulatedSec: +this.totalSimulatedSec.toFixed(2),
+      humanLatencyMs: this.humanLatencyMs,
+      roomsCleared: this._roomsCleared,
+      ripostesLanded: this.ripostesLanded,
+      dodgeCountersLanded: this.dodgeCountersLanded,
+      parriesLanded: this.parriesLanded,
+      dodgesSucceeded: this.dodgesSucceeded,
+      stabsLanded: this.stabsLanded,
+      supersCast: this.supersCast,
+      spellsCast: this.spellsCast,
+      impossibleWindupsObserved: this.impossibleWindupsObserved,
+      windupsAudited: this.windupsAudited,
+      unreactableStrikesCount: this.unreactableStrikes.length,
+      anomaliesCount: this.anomalies.length,
+      combosVerified: [...this.combosVerified],
+      slashDirsVerified: [...this.slashDirsVerified],
+    };
+  }
+
   getReport() {
     const avgFps =
       this._fpsSamples.length > 0
         ? +(this._fpsSamples.reduce((a, b) => a + b, 0) / this._fpsSamples.length).toFixed(1)
         : 60.0;
+    const summary = this.getSummary();
     return {
       completed: this.completed,
       currentStage: this.stage,
@@ -282,9 +328,20 @@ export class HumanPlaytestBot {
       socketViolations: [...this.socketViolations],
       prematureCutoffs: [...this.prematureCutoffs],
       humanLatencyMs: this.humanLatencyMs,
+      ripostesLanded: this.ripostesLanded,
+      dodgeCountersLanded: this.dodgeCountersLanded,
+      parriesLanded: this.parriesLanded,
+      dodgesSucceeded: this.dodgesSucceeded,
+      stabsLanded: this.stabsLanded,
+      supersCast: this.supersCast,
+      spellsCast: this.spellsCast,
+      impossibleWindupsObserved: this.impossibleWindupsObserved,
+      impossibleWindupDetails: [...this.impossibleWindupDetails],
+      windupsAudited: this.windupsAudited,
       unreactableStrikes: [...this.unreactableStrikes],
       nanMatrices: this.nanMatrices,
       anomalies: [...this.anomalies],
+      summary,
     };
   }
 
@@ -713,7 +770,50 @@ export class HumanPlaytestBot {
       this._comboQueue = [];
     }
 
-    // Track visual stimulus onset timestamps for `?human_latency=250` physiological QA gating!
+    // Track visual stimulus onset timestamps & physiological windup floors (`420ms / 520ms / 620ms`)!
+    if (fsm && Array.isArray(fsm.eventLog)) {
+      const startIdx = this._processedEventIdxByLog.get(fsm.eventLog) || 0;
+      for (let i = startIdx; i < fsm.eventLog.length; i += 1) {
+        const evt = fsm.eventLog[i];
+        if (!evt) continue;
+        switch (evt.type) {
+          case 'PARRY_RIPOSTE_HIT':
+            this.ripostesLanded += 1;
+            break;
+          case 'DODGE_COUNTER_HIT':
+            this.dodgeCountersLanded += 1;
+            break;
+          case 'PLAYER_PARRY_SUCCESS':
+            this.parriesLanded += 1;
+            break;
+          case 'SUPER_ACTIVATED':
+            this.supersCast += 1;
+            break;
+          case 'MAGIC_CAST_SUCCESS':
+            this.spellsCast += 1;
+            break;
+          default:
+            break;
+        }
+      }
+      this._processedEventIdxByLog.set(fsm.eventLog, fsm.eventLog.length);
+    }
+
+    if (fsm?.metrics && typeof fsm.metrics === 'object') {
+      const prevDodges = this._prevDodgesByMetrics.get(fsm.metrics) || 0;
+      const curDodges = Number(fsm.metrics.dodges) || 0;
+      if (curDodges > prevDodges) {
+        this.dodgesSucceeded += curDodges - prevDodges;
+        this._prevDodgesByMetrics.set(fsm.metrics, curDodges);
+      }
+      const prevStabs = this._prevStabsByMetrics.get(fsm.metrics) || 0;
+      const curStabs = Number(fsm.metrics.stabs) || 0;
+      if (curStabs > prevStabs) {
+        this.stabsLanded += curStabs - prevStabs;
+        this._prevStabsByMetrics.set(fsm.metrics, curStabs);
+      }
+    }
+
     const activeSwing =
       fsm && (curFsmState === DUEL_STATES.TITAN_WINDUP || curFsmState === DUEL_STATES.TITAN_ACTIVE_SWING)
         ? fsm.currentSwing
@@ -722,6 +822,27 @@ export class HumanPlaytestBot {
       this._trackedSwingRef = activeSwing;
       this._swingFirstSeenAtSec = this.totalSimulatedSec;
       this._intentionalChipActiveOnSwing = false;
+
+      if (!activeSwing.isStepback) {
+        this.windupsAudited += 1;
+        const tier = classifyTitanStrikeFloorTier(activeSwing);
+        const minPhysioSec =
+          tier === 'UNBLOCKABLE_HEAVY'
+            ? HUMAN_PLAYABLE_WINDUP_CAPS_SEC.UNBLOCKABLE_HEAVY_MIN_SEC
+            : tier === 'SHIELD_BREAK_KICK'
+              ? HUMAN_PLAYABLE_WINDUP_CAPS_SEC.SHIELD_BREAK_KICK_MIN_SEC
+              : HUMAN_PLAYABLE_WINDUP_CAPS_SEC.LIGHT_MIN_SEC;
+        const effWindupSec = Number(
+          activeSwing.scaledWindupSec ?? activeSwing.windupDurationSec ?? 0
+        );
+        if (!Number.isFinite(effWindupSec) || effWindupSec + 1e-6 < minPhysioSec) {
+          this.impossibleWindupsObserved += 1;
+          const moveLabel = activeSwing.name || activeSwing.moveName || 'Titan Strike';
+          const detail = `${moveLabel} (${tier}) scaledWindupSec=${effWindupSec.toFixed(3)}s < ${minPhysioSec.toFixed(2)}s floor`;
+          this.impossibleWindupDetails.push(detail);
+          this._recordAnomaly('IMPOSSIBLE_WINDUP', detail);
+        }
+      }
     } else if (!activeSwing && curFsmState !== DUEL_STATES.PLAYER_HIT_STAGGER) {
       this._trackedSwingRef = null;
       this._intentionalChipActiveOnSwing = false;
@@ -741,6 +862,7 @@ export class HumanPlaytestBot {
           this._trackedSwingRef.name || this._trackedSwingRef.moveName || 'Titan Strike';
         const msg = `${moveLabel} impacted in ${Math.round(impactElapsedSec * 1000)}ms (< ${Math.round(minReactableSec * 1000)}ms human floor)`;
         this.unreactableStrikes.push(msg);
+        this.impossibleWindupsObserved += 1;
         this._recordAnomaly('UNREACTABLE_STRIKE', msg);
       }
     }
@@ -1047,8 +1169,37 @@ export class HumanPlaytestBot {
         return;
       }
 
+      // If we haven't yet verified a `DODGE COUNTER! (1.20x)` flank opener and this is a final chain strike
+      // with a valid dodge side (after Stage 09), evade it via DOM Dodge button to open a `DODGE_BREAK` window!
+      const isFinalStrike =
+        Boolean(sw.isFinalChainPip) ||
+        (Array.isArray(fsm.activeChain) && fsm.chainIndex >= fsm.activeChain.length - 1);
+      const validDodges = sw.validDodges || [];
+      if (
+        this.dodgeCountersLanded < 1 &&
+        allowSpecialDrills &&
+        isFinalStrike &&
+        validDodges.length > 0 &&
+        (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || remaining <= 0.38)
+      ) {
+        const side = validDodges[0];
+        const dodgeEl = side === 'LEFT' ? this._q('[data-dodge-left]') : this._q('[data-dodge-right]');
+        if (dodgeEl) {
+          this.beginHoldElement(
+            dodgeEl,
+            0.38,
+            side === 'LEFT' ? 'dodge_left_hold' : 'dodge_right_hold',
+            side === 'LEFT' ? 12 : 13
+          );
+          this.cooldownSec = 0.40;
+          return;
+        }
+      }
+
       if (sw.parryable) {
-        if (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || remaining <= 0.36) {
+        // Time parries inside `TITAN_ACTIVE_SWING` (`~250ms` window) when seeking Perfect-Parry Ripostes!
+        const shouldWaitForPerfectParry = this.ripostesLanded < 2 && fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING;
+        if (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || (!shouldWaitForPerfectParry && remaining <= 0.36)) {
           const parryDir = this._chooseParryDirForSwing(sw);
           this.swipeCanvasDir(parryDir);
           this.cooldownSec = 0.16;
@@ -1057,7 +1208,6 @@ export class HumanPlaytestBot {
       }
 
       // Unparryable shield bash / kick / grab -> hold valid Dodge button (or Shield if blockable)!
-      const validDodges = sw.validDodges || [];
       if (validDodges.length > 0 && (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || remaining <= 0.40)) {
         const side = validDodges[0];
         const dodgeEl = side === 'LEFT' ? this._q('[data-dodge-left]') : this._q('[data-dodge-right]');
@@ -1090,6 +1240,15 @@ export class HumanPlaytestBot {
   /* ------------------------------------------------------------------------ */
   /* Per-Frame Step (`onFrame(dt)`) Driving All 22 Stages                     */
   /* ------------------------------------------------------------------------ */
+
+  /**
+   * Read-only passive telemetry hook for external/manual emulator scripts (e.g. Mac Keyboard/Mouse Viewport 2).
+   */
+  auditPassiveFrame(dt = 1 / 60) {
+    this.framesSimulated += 1;
+    this.totalSimulatedSec += dt;
+    this._auditFrame(dt);
+  }
 
   onFrame(dt) {
     if (!this.running || this.completed) return;
