@@ -46,6 +46,7 @@ import {
   SkeletonUtils,
   ZONE_SKY_PANORAMAS,
   buildRadialGlowTexture,
+  buildShockwaveRingTexture,
   buildStreakLanceTexture,
   buildThreeAssetFromGLBBuffer,
   parsedClipToThreeAnimationClip,
@@ -988,4 +989,144 @@ test("Cycle 01 Phase 1B: 4096x2048 sky panoramas, wet-floor clearcoat, triggerIm
   for (let i = 0; i < 6; i++) stepOrbit = cam.update(0.08); // advances to 0.56s >= 0.45s
   assert.equal(stepOrbit.worldTimeScale, 0.40);
   assert.ok(Number.isFinite(cam.eye[0]) && Number.isFinite(cam.eye[1]) && Number.isFinite(cam.eye[2]));
+});
+
+test("Cycle 02: 3-point Store studio lighting, buoyant brazier embers & y=0.03m spawnGroundShockwave", async () => {
+  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify buildShockwaveRingTexture(64) has zero border alpha, hollow center, and bright annular peak at r ~ 0.74
+  const ringTex = buildShockwaveRingTexture(64);
+  const rd = ringTex.image.data;
+  assert.equal(rd.length, 64 * 64 * 4);
+  for (let i = 0; i < 64; i++) {
+    assert.equal(rd[(0 * 64 + i) * 4 + 3], 0, "shockwave top border alpha must be 0");
+    assert.equal(rd[(63 * 64 + i) * 4 + 3], 0, "shockwave bottom border alpha must be 0");
+    assert.equal(rd[(i * 64 + 0) * 4 + 3], 0, "shockwave left border alpha must be 0");
+    assert.equal(rd[(i * 64 + 63) * 4 + 3], 0, "shockwave right border alpha must be 0");
+  }
+  const centerRingAlpha = rd[(32 * 64 + 32) * 4 + 3];
+  const peakRingCol = Math.round(31.5 + 0.74 * 31.5); // ~55
+  const peakRingAlpha = rd[(32 * 64 + peakRingCol) * 4 + 3];
+  assert.ok(centerRingAlpha < 15, `Expected hollow shockwave ring center alpha < 15, got ${centerRingAlpha}`);
+  assert.ok(peakRingAlpha > 190, `Expected bright annular shockwave peak > 190, got ${peakRingAlpha}`);
+
+  // 2. Verify buoyant rising brazier/sconce embers around flickering zone pointLights
+  const vfx = new SlashTrailAndParticleSystem(null);
+  vfx.updateAmbientEmbers(0.35, ZONE_PALETTES.ZONE_A.pointLights);
+  const embers = vfx.particles.filter((p) => p.isEmber && p.mode === 4);
+  assert.ok(embers.length >= 4, `Expected >= 4 rising brazier embers spawned, got ${embers.length}`);
+  const initialMeanY = embers.reduce((s, p) => s + p.y, 0) / embers.length;
+  vfx.update(0.25, 0.25);
+  const risenMeanY = embers.reduce((s, p) => s + p.y, 0) / embers.length;
+  assert.ok(risenMeanY > initialMeanY + 0.12, `Expected embers to rise buoyantly (${initialMeanY} -> ${risenMeanY})`);
+
+  // 3. Verify spawnGroundShockwave snaps chest-height contactPos [0.2, 1.25, -1.1] down onto y = 0.03m floor & syncs mesh pool
+  vfx.particles.length = 0;
+  vfx.spawnGroundShockwave([0.2, 1.25, -1.1], { radius: 2.2, color: "#00D8FF", count: 28, duration: 0.42 });
+  assert.equal(vfx.shockwaves.length, 1);
+  assert.ok(Math.abs(vfx.shockwaves[0].y - 0.03) < 1e-6, `Expected shockwave ring y=0.03m, got ${vfx.shockwaves[0].y}`);
+  assert.equal(vfx.particles.length, 28);
+  for (const p of vfx.particles) {
+    assert.ok(p.y >= 0.03 && p.y <= 0.08, `Shockwave particles must hug arena floor y~0.03m, got ${p.y}`);
+  }
+
+  const threeCamera = new THREE.PerspectiveCamera(47, 932 / 430, 0.1, 100);
+  threeCamera.position.set(0, 1.6, 3.0);
+  threeCamera.lookAt(0, 0.8, -1.0);
+  threeCamera.updateMatrixWorld();
+
+  const vfxGroup = new THREE.Group();
+  const radialTex = buildRadialGlowTexture(64);
+  const lanceTex = buildStreakLanceTexture(64);
+  const sparkGeom = new THREE.PlaneGeometry(1, 1);
+  const sparkPool = Array.from({ length: 48 }, () => {
+    const sm = new THREE.Mesh(
+      sparkGeom,
+      new THREE.MeshBasicMaterial({ map: lanceTex, transparent: true, depthWrite: false })
+    );
+    vfxGroup.add(sm);
+    return sm;
+  });
+  const shockGeom = new THREE.PlaneGeometry(2, 2);
+  shockGeom.rotateX(-Math.PI * 0.5);
+  const shockPool = Array.from({ length: 6 }, () => {
+    const rm = new THREE.Mesh(
+      shockGeom,
+      new THREE.MeshBasicMaterial({ map: ringTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    vfxGroup.add(rm);
+    return rm;
+  });
+
+  vfx.update(0.10, 0.35);
+  InfinityBladeRenderer.prototype._syncThreeSlashRibbonsAndParticles.call({
+    vfx,
+    threeCamera,
+    vfxGroup,
+    _ribbonMeshes: new Map(),
+    _radialGlowTex: radialTex,
+    _streakLanceTex: lanceTex,
+    _ribbonFeatherTex: radialTex,
+    _sparkPool: sparkPool,
+    _shockwavePool: shockPool,
+  });
+  assert.equal(shockPool[0].visible, true, "Active ground shockwave ring mesh must be visible");
+  assert.ok(Math.abs(shockPool[0].position.y - 0.03) < 1e-6);
+  assert.ok(shockPool[0].scale.x > 0.8 && shockPool[0].scale.x <= 2.2);
+  assert.equal(shockPool[1].visible, false);
+
+  vfx.update(0.45, 0.80);
+  assert.equal(vfx.shockwaves.length, 0, "Ground shockwave ring must expire cleanly after duration");
+
+  // 4. Verify 3-point ZONE_STORE_STORM studio lighting activates front-left studioFillLight & cool rimDirLight
+  const cam = new CameraChoreographer(932 / 430);
+  cam.setCombatAnchors([0, 0, 1.15], [0, 0, -1.10]);
+  cam.setState(CAMERA_STATES.STORE_PORTRAIT, { snap: true });
+  cam.update(1 / 60);
+
+  const sunLight = new THREE.DirectionalLight(0xffffff, 1);
+  const rimDirLight = new THREE.DirectionalLight(0xffffff, 1);
+  const studioFillLight = new THREE.DirectionalLight(0xffffff, 0);
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0x000000, 0.85);
+  const mockStoreRenderer = {
+    camera: cam,
+    threeCamera,
+    threeScene: Object.assign(new THREE.Scene(), { fog: new THREE.FogExp2(0x10141c, 0.002) }),
+    skyPanoramaCache: new Map(),
+    fallbackEnvMap: null,
+    _shadowHalfExtent: 4.8,
+    shadowsEnabled: true,
+    sunLight,
+    rimDirLight,
+    studioFillLight,
+    hemiLight,
+    threePointLights: Array.from({ length: 4 }, () => new THREE.PointLight()),
+    _pointPosFlat: new Float32Array(12),
+    _pointColFlat: new Float32Array(12),
+    flashColor: Vec3.create(),
+    flashPos: Vec3.create(),
+    flashPointLight: new THREE.PointLight(),
+    instances: new Set(),
+    _footPosFlat: new Float32Array([0, -999, 0, 0, -999, 0]),
+    contactShadowBlobs: [new THREE.Mesh(), new THREE.Mesh()],
+    vfx: new SlashTrailAndParticleSystem(null),
+    dizzyGroup: new THREE.Group(),
+    dizzyStarMeshes: [],
+    _syncThreeSlashRibbonsAndParticles() {},
+    godRayGroup: new THREE.Group(),
+    hologramMode: null,
+    holoGroup: new THREE.Group(),
+    bloomPass: { threshold: 1.0, strength: 0.1 },
+    composer: { render() {} },
+  };
+  InfinityBladeRenderer.prototype._syncThreeSceneAndRender.call(
+    mockStoreRenderer,
+    ZONE_PALETTES.ZONE_STORE_STORM,
+    1 / 60,
+    false
+  );
+  assert.ok(studioFillLight.intensity >= 0.85, `Expected front-left studioFillLight >= 0.85 in Store, got ${studioFillLight.intensity}`);
+  assert.ok(studioFillLight.position.x < cam.playerRoot[0] - 2.0, "studioFillLight must illuminate from front-left (-X)");
+  assert.ok(rimDirLight.intensity >= 1.15, `Expected crisp Store rimDirLight >= 1.15, got ${rimDirLight.intensity}`);
+  assert.ok(sunLight.intensity <= 1.70, "Store sunLight key must stay balanced <= 1.70 so gold/silver armors never clip");
 });

@@ -283,8 +283,7 @@ export class CharacterStoreUI {
     for (const cat of STORE_CATEGORIES) {
       const pill = doc.createElement("button");
       const active = this.viewMode !== "STATS" && this.activeCategory === cat.id;
-      pill.className = `ib-btn${active ? " ib-btn-gold" : ""}`;
-      pill.style.cssText = "padding:4px 8px;font-size:0.66rem;";
+      pill.className = `ib-btn ib-filter-pill${active ? " ib-btn-gold" : ""}`;
       pill.textContent = cat.label;
       pill.addEventListener("click", () => {
         this.audio?.playSFX?.("ui_tap");

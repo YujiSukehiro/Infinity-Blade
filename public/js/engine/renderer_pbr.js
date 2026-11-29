@@ -197,6 +197,41 @@ function buildRibbonFeatherTexture(width = 128, height = 64) {
 }
 
 /**
+ * Builds a `64x64` soft annular ring `THREE.DataTexture` (`0` alpha at all 4 borders)
+ * for expanding radial ground shockwaves on `y = 0.03m`.
+ */
+export function buildShockwaveRingTexture(size = 64) {
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const v = ((y + 0.5) / size) * 2.0 - 1.0;
+    const isBorderY = y === 0 || y === size - 1;
+    for (let x = 0; x < size; x++) {
+      const idx = (y * size + x) * 4;
+      if (isBorderY || x === 0 || x === size - 1) {
+        data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
+        continue;
+      }
+      const u = ((x + 0.5) / size) * 2.0 - 1.0;
+      const r = Math.hypot(u, v);
+      const ring = Math.exp(-Math.pow((r - 0.74) / 0.14, 2.0)) * _smoothFalloff(r, 0.88, 1.0);
+      const innerHaze = 0.04 * _smoothFalloff(r, 0.0, 0.78);
+      const a8 = Math.round(clamp(ring + innerHaze, 0.0, 1.0) * 255);
+      data[idx] = 255;
+      data[idx + 1] = 255;
+      data[idx + 2] = 255;
+      data[idx + 3] = a8;
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
  * Converts a parsed/retargeted `gltf_loader.js` animation clip (`samplers` + `channels`)
  * into a native `THREE.AnimationClip` bound by node name (`<boneName>.quaternion` / `.position`).
  */
@@ -733,6 +768,12 @@ export class InfinityBladeRenderer {
     this.threeScene.add(this.rimDirLight);
     this.threeScene.add(this.rimDirLight.target);
 
+    // Studio Front-Left Fill Light (`gold_03` 3-point Store portrait bevel sheen on dark gunmetal armors!)
+    this.studioFillLight = new THREE.DirectionalLight(0xc2dcff, 0.0);
+    this.studioFillLight.castShadow = false;
+    this.threeScene.add(this.studioFillLight);
+    this.threeScene.add(this.studioFillLight.target);
+
     // 4 Zone Point Lights (flickering wall sconces / cloning vats) + 1 Combat Contact Flash Light
     this.threePointLights = Array.from({ length: MAX_POINT_LIGHTS }, () => {
       const pl = new THREE.PointLight(0xffaa55, 0.0, 14.0, 1.8);
@@ -797,9 +838,10 @@ export class InfinityBladeRenderer {
     this._radialGlowTex = buildRadialGlowTexture(64);
     this._streakLanceTex = buildStreakLanceTexture(64);
     this._ribbonFeatherTex = buildRibbonFeatherTexture(128, 64);
+    this._shockwaveRingTex = buildShockwaveRingTexture(64);
     this._sparkPool = [];
     const sparkGeom = new THREE.PlaneGeometry(1, 1);
-    for (let i = 0; i < 160; i++) {
+    for (let i = 0; i < 240; i++) {
       const sm = new THREE.Mesh(
         sparkGeom,
         new THREE.MeshBasicMaterial({
@@ -817,6 +859,27 @@ export class InfinityBladeRenderer {
       this.vfxGroup.add(sm);
       this._sparkPool.push(sm);
     }
+
+    const shockGeom = new THREE.PlaneGeometry(2, 2);
+    shockGeom.rotateX(-Math.PI * 0.5);
+    this._shockwavePool = Array.from({ length: 6 }, () => {
+      const rm = new THREE.Mesh(
+        shockGeom,
+        new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+          map: this._shockwaveRingTex,
+          transparent: true,
+          opacity: 0,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        })
+      );
+      rm.visible = false;
+      rm.renderOrder = 19;
+      this.vfxGroup.add(rm);
+      return rm;
+    });
 
     // Ending B (`BEACONS`) & Ending C (`EARTH_MOON`) 3D Hologram Group
     this._initThreeHologramsAndGodRays();
@@ -985,6 +1048,7 @@ export class InfinityBladeRenderer {
       this._radialGlowTex?.dispose();
       this._streakLanceTex?.dispose();
       this._ribbonFeatherTex?.dispose();
+      this._shockwaveRingTex?.dispose();
       this.pmremGenerator?.dispose();
       this.composer?.dispose();
       this.threeRenderer?.dispose();
@@ -1393,6 +1457,7 @@ export class InfinityBladeRenderer {
     this.instances.clear();
     this.vfx.trails.clear();
     this.vfx.particles.length = 0;
+    this.vfx.shockwaves.length = 0;
     this.vfx.setDizzyStars(null, false);
     this.dizzyTargetInstance = null;
     this.hologramMode = null;
@@ -1486,7 +1551,7 @@ export class InfinityBladeRenderer {
       this.threeScene.environment = panoEntry.envTex;
       this.threeScene.backgroundBlurriness = isStorePortrait ? 0.035 : 0.008;
       this.threeScene.backgroundIntensity = effectiveZone.id.startsWith("ZONE_D") ? 0.65 : 0.92;
-      this.threeScene.environmentIntensity = isStorePortrait ? 0.85 : 0.68;
+      this.threeScene.environmentIntensity = isStorePortrait ? 0.92 : 0.68;
     } else {
       this.threeScene.background = new THREE.Color(
         effectiveZone.skyHorizon[0] * 0.65,
@@ -1494,13 +1559,13 @@ export class InfinityBladeRenderer {
         effectiveZone.skyHorizon[2] * 0.65
       );
       this.threeScene.environment = this.fallbackEnvMap;
-      this.threeScene.environmentIntensity = isStorePortrait ? 0.85 : 0.68;
+      this.threeScene.environmentIntensity = isStorePortrait ? 0.92 : 0.68;
     }
 
     this.threeScene.fog.color.setRGB(effectiveZone.fogColor[0], effectiveZone.fogColor[1], effectiveZone.fogColor[2]);
     this.threeScene.fog.density = isStorePortrait ? 0.0015 : effectiveZone.fogDensity * 0.85;
 
-    // 3. Sync Sun Shadow Light (dynamic ±4.8m tight duel ortho frustum = 4.7mm texel density), Hemisphere Fill & Rim Backlight
+    // 3. Sync Sun Shadow Light (dynamic ±4.8m tight duel ortho frustum = 4.7mm texel density), Studio Fill, Hemisphere & Rim
     const center = Vec3.lerp(Vec3.create(), this.camera.playerRoot, this.camera.titanRoot, 0.5);
     const sd = Vec3.normalize(Vec3.create(), effectiveZone.sunDir);
     const desiredHalfExtent = this.camera.state === CAMERA_STATES.EXPLORATION_RAIL ? 8.5 : 4.8;
@@ -1513,34 +1578,67 @@ export class InfinityBladeRenderer {
       sc.bottom = -desiredHalfExtent;
       sc.updateProjectionMatrix();
     }
-    this.sunLight.position.set(center[0] + sd[0] * 14, center[1] + sd[1] * 14, center[2] + sd[2] * 14);
-    this.sunLight.target.position.set(center[0], center[1] + 0.8, center[2]);
-    this.sunLight.target.updateMatrixWorld();
-    this.sunLight.color.setRGB(
-      clamp(effectiveZone.sunColor[0] / 2.5, 0, 1),
-      clamp(effectiveZone.sunColor[1] / 2.5, 0, 1),
-      clamp(effectiveZone.sunColor[2] / 2.5, 0, 1)
-    );
-    this.sunLight.intensity = 1.75;
-    this.sunLight.castShadow = this.shadowsEnabled;
 
-    this.hemiLight.color.setRGB(
-      effectiveZone.shadowSkyColor[0] * 1.20,
-      effectiveZone.shadowSkyColor[1] * 1.20,
-      effectiveZone.shadowSkyColor[2] * 1.20
-    );
-    this.hemiLight.groundColor.setRGB(0.06, 0.06, 0.08);
+    if (isStorePortrait) {
+      // Balanced 3-Point Studio Portrait Rig (`gold_03`): crisp bevel sheen on dark gunmetal armors without clipping gold/silver
+      const pRoot = this.camera.playerRoot;
+      this.sunLight.position.set(pRoot[0] + 2.4, pRoot[1] + 2.6, pRoot[2] + 2.9);
+      this.sunLight.target.position.set(pRoot[0], pRoot[1] + 1.05, pRoot[2]);
+      this.sunLight.target.updateMatrixWorld();
+      this.sunLight.color.setRGB(1.0, 0.96, 0.90);
+      this.sunLight.intensity = 1.62;
+      this.sunLight.castShadow = this.shadowsEnabled;
 
-    // Rim light positioned opposite camera/sun behind actors for crisp silhouette highlight
-    this.rimDirLight.position.set(center[0] - sd[0] * 9, center[1] + 2.8, center[2] - sd[2] * 9);
-    this.rimDirLight.target.position.set(center[0], center[1] + 1.2, center[2]);
-    this.rimDirLight.target.updateMatrixWorld();
-    this.rimDirLight.color.setRGB(
-      clamp(effectiveZone.rimColor[0], 0, 1.1),
-      clamp(effectiveZone.rimColor[1], 0, 1.1),
-      clamp(effectiveZone.rimColor[2], 0, 1.1)
-    );
-    this.rimDirLight.intensity = isStorePortrait ? 0.85 : 0.65;
+      this.studioFillLight.position.set(pRoot[0] - 2.8, pRoot[1] + 1.35, pRoot[2] + 2.6);
+      this.studioFillLight.target.position.set(pRoot[0], pRoot[1] + 1.05, pRoot[2]);
+      this.studioFillLight.target.updateMatrixWorld();
+      this.studioFillLight.color.setRGB(0.76, 0.86, 1.0);
+      this.studioFillLight.intensity = 0.92;
+
+      this.hemiLight.color.setRGB(0.26, 0.32, 0.42);
+      this.hemiLight.groundColor.setRGB(0.11, 0.12, 0.15);
+
+      this.rimDirLight.position.set(pRoot[0] - 2.1, pRoot[1] + 2.5, pRoot[2] - 2.6);
+      this.rimDirLight.target.position.set(pRoot[0], pRoot[1] + 1.15, pRoot[2]);
+      this.rimDirLight.target.updateMatrixWorld();
+      this.rimDirLight.color.setRGB(0.68, 0.85, 1.0);
+      this.rimDirLight.intensity = 1.22;
+    } else {
+      this.sunLight.position.set(center[0] + sd[0] * 14, center[1] + sd[1] * 14, center[2] + sd[2] * 14);
+      this.sunLight.target.position.set(center[0], center[1] + 0.8, center[2]);
+      this.sunLight.target.updateMatrixWorld();
+      this.sunLight.color.setRGB(
+        clamp(effectiveZone.sunColor[0] / 2.5, 0, 1),
+        clamp(effectiveZone.sunColor[1] / 2.5, 0, 1),
+        clamp(effectiveZone.sunColor[2] / 2.5, 0, 1)
+      );
+      this.sunLight.intensity = 1.75;
+      this.sunLight.castShadow = this.shadowsEnabled;
+
+      this.studioFillLight.position.set(center[0] - sd[0] * 6.0, center[1] + 1.5, center[2] + 4.2);
+      this.studioFillLight.target.position.set(center[0], center[1] + 1.0, center[2]);
+      this.studioFillLight.target.updateMatrixWorld();
+      this.studioFillLight.color.setRGB(0.74, 0.84, 0.98);
+      this.studioFillLight.intensity = 0.22;
+
+      this.hemiLight.color.setRGB(
+        effectiveZone.shadowSkyColor[0] * 1.20,
+        effectiveZone.shadowSkyColor[1] * 1.20,
+        effectiveZone.shadowSkyColor[2] * 1.20
+      );
+      this.hemiLight.groundColor.setRGB(0.06, 0.06, 0.08);
+
+      // Rim light positioned opposite camera/sun behind actors for crisp silhouette highlight
+      this.rimDirLight.position.set(center[0] - sd[0] * 9, center[1] + 2.8, center[2] - sd[2] * 9);
+      this.rimDirLight.target.position.set(center[0], center[1] + 1.2, center[2]);
+      this.rimDirLight.target.updateMatrixWorld();
+      this.rimDirLight.color.setRGB(
+        clamp(effectiveZone.rimColor[0], 0, 1.1),
+        clamp(effectiveZone.rimColor[1], 0, 1.1),
+        clamp(effectiveZone.rimColor[2], 0, 1.1)
+      );
+      this.rimDirLight.intensity = 0.65;
+    }
 
     for (let i = 0; i < MAX_POINT_LIGHTS; i++) {
       const pl = this.threePointLights[i];
@@ -1760,7 +1858,28 @@ export class InfinityBladeRenderer {
       if (uvAttr) uvAttr.needsUpdate = true;
     }
 
-    // Update Radial Parry Streaks & Hit Sparks Pool
+    // Update Expanding Ground Shockwave Rings (`y = 0.03m`)
+    if (this._shockwavePool) {
+      const waves = this.vfx.shockwaves || [];
+      for (let i = 0; i < this._shockwavePool.length; i++) {
+        const rm = this._shockwavePool[i];
+        if (i >= waves.length) {
+          rm.visible = false;
+          continue;
+        }
+        const sw = waves[i];
+        const u = clamp(sw.age / Math.max(1e-4, sw.maxLife), 0, 1);
+        const curR = sw.maxRadius * (0.18 + 0.82 * (1.0 - Math.pow(1.0 - u, 2.6)));
+        rm.visible = true;
+        rm.position.set(sw.x, sw.y, sw.z);
+        rm.scale.set(curR, curR, 1);
+        const cMax = Math.max(1.0, sw.r, sw.g, sw.b);
+        rm.material.color.setRGB(sw.r / cMax, sw.g / cMax, sw.b / cMax);
+        rm.material.opacity = Math.pow(1.0 - u, 1.5) * 0.88;
+      }
+    }
+
+    // Update Radial Parry Streaks, Rising Brazier Embers & Hit Sparks Pool
     const parts = this.vfx.particles;
     const activeCount = Math.min(parts.length, this._sparkPool.length);
     for (let i = 0; i < this._sparkPool.length; i++) {
@@ -1805,6 +1924,16 @@ export class InfinityBladeRenderer {
         }
         sm.scale.set(width, len, 1);
         sm.material.blending = THREE.AdditiveBlending;
+      } else if (p.mode === 4) {
+        if (sm.material.map !== this._radialGlowTex) {
+          sm.material.map = this._radialGlowTex;
+          sm.material.needsUpdate = true;
+        }
+        const diam = clamp(p.size * 1.65, 0.024, 0.22);
+        sm.position.set(p.x, p.y, p.z);
+        sm.lookAt(this.threeCamera.position);
+        sm.scale.set(diam, diam, 1);
+        sm.material.blending = THREE.AdditiveBlending;
       } else {
         if (sm.material.map !== this._radialGlowTex) {
           sm.material.map = this._radialGlowTex;
@@ -1818,7 +1947,9 @@ export class InfinityBladeRenderer {
       }
       const mMax = Math.max(1.0, p.r, p.g, p.b);
       sm.material.color.setRGB(p.r / mMax, p.g / mMax, p.b / mMax);
-      sm.material.opacity = clamp(p.alpha * lifeLeft, 0, 1);
+      const uAge = clamp(p.age / Math.max(1e-4, p.maxLife), 0, 1);
+      const fadeEnv = p.bellFade ? Math.sin(Math.PI * Math.pow(uAge, 0.72)) : lifeLeft;
+      sm.material.opacity = clamp(p.alpha * fadeEnv, 0, 1);
     }
   }
 
@@ -2069,10 +2200,16 @@ export class InfinityBladeRenderer {
       for (const inst of this.instances) {
         inst.update(scaledDt);
       }
-      this.vfx.update(scaledDt, this.elapsedTime);
     }
 
     const effectiveZone = this._updatePointLightsAndContacts();
+
+    if (!camStep.hitstopActive) {
+      if (effectiveZone.id !== "ZONE_STORE_STORM" && scaledDt > 0) {
+        this.vfx.updateAmbientEmbers(scaledDt, effectiveZone.pointLights);
+      }
+      this.vfx.update(scaledDt, this.elapsedTime);
+    }
 
     if (this.useThreePipeline) {
       this._syncThreeSceneAndRender(effectiveZone, scaledDt, camStep.hitstopActive);

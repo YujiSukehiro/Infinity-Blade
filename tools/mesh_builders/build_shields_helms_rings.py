@@ -505,8 +505,166 @@ def build_sunstorm_shield(item: dict) -> MultiMatGLBBuilder:
     return b
 
 
+def build_wooden_shield(item: dict) -> MultiMatGLBBuilder:
+    """
+    Hero Starter Shield `shd_01` (*Wooden Shield* — Siris's iconic Bloodline 1 round oak targe):
+      - 6 individually sculpted 3D cambered weathered-oak planks across the convex `+Z` front face
+        (warm heartwood & aged-oak plank alternation, deep chamfered V-seams, `env_heavy_wood` grain normals).
+      - Heavy forged wrought-iron tire rim with 16 domed perimeter rivets + 4 cardinal iron rim-clasp plates.
+      - Stepped hammered-steel central Umbo Boss: scalloped 8-bolt iron flange collar + deep-drawn dome + central finial stud.
+      - Complete `-Z` concave oak interior with riveted iron cross-battens & flush `Z = 0.000m` dual leather forearm straps!
+    """
+    sid = "shd_01"
+    w, h, curv, rim_t = 0.62, 0.62, 0.16, 0.028
+    b = MultiMatGLBBuilder("shd_01_Wooden_Shield")
+
+    mat_oak_a = MatSpec("WoodenOakHeartwood", [0.52, 0.36, 0.22, 1.0], 0.05, 0.72, tex_set="env_heavy_wood", use_albedo_tex=False, normal_scale=0.68)
+    mat_oak_b = MatSpec("WoodenOakAged", [0.43, 0.29, 0.17, 1.0], 0.05, 0.78, tex_set="env_heavy_wood", use_albedo_tex=False, normal_scale=0.72)
+    mat_seam = MatSpec("WoodenPlankGroove", [0.09, 0.06, 0.04, 1.0], 0.04, 0.92, tex_set=None)
+    mat_rim_iron = MatSpec("WoodenForgedTireRim", [0.40, 0.44, 0.49, 1.0], 0.88, 0.30, tex_set="mat_forged_steel", normal_scale=0.40)
+    mat_umbo_steel = MatSpec("WoodenHammeredUmbo", [0.56, 0.60, 0.66, 1.0], 0.92, 0.22, tex_set="mat_forged_steel", normal_scale=0.32)
+    mat_strap = MatSpec("WoodenHarnessLeather", [0.24, 0.17, 0.13, 1.0], 0.10, 0.72, tex_set="mat_aged_leather_mail")
+
+    # 1. Six Individually Sculpted 3D Cambered Oak Planks across the `+Z` Convex Face (`x ∈ [-r_in, +r_in]`)!
+    r_disc = w * 0.5 * 0.90  # 0.279m inner oak disc radius inside steel tire rim
+    plank_edges = np.linspace(-r_disc, +r_disc, 7)
+    gap = 0.0028
+    for p_idx in range(6):
+        x_lo = float(plank_edges[p_idx]) + (gap if p_idx > 0 else 0.0)
+        x_hi = float(plank_edges[p_idx + 1]) - (gap if p_idx < 5 else 0.0)
+        xs_p = np.linspace(x_lo, x_hi, 7)
+        n_yp = 26
+        pv, pf = [], []
+        plank_relief_z = 0.0022 if (p_idx % 2 == 0) else 0.0
+        for ix, xv in enumerate(xs_p):
+            u_plank = (ix / (len(xs_p) - 1)) * 2.0 - 1.0  # -1 left plank bevel -> 0 plank crown -> +1 right plank bevel
+            chamfer_z = 0.0052 * (1.0 - (u_plank ** 4)) - 0.0035 * (u_plank ** 6)
+            y_lim = math.sqrt(max(0.0004, r_disc * r_disc - min(abs(xv), r_disc * 0.995) ** 2))
+            ys_p = np.linspace(-y_lim, +y_lim, n_yp)
+            for yv in ys_p:
+                rf2 = min(1.0, (xv * xv + yv * yv) / (r_disc * r_disc))
+                dome_z = curv * 0.42 * (1.0 - rf2 * 0.82)
+                zf = dome_z + 0.011 + chamfer_z + plank_relief_z
+                zb = dome_z - 0.006
+                pv.extend([[xv, yv, zf], [xv, yv, zb]])
+        stride = n_yp * 2
+        for ix in range(len(xs_p) - 1):
+            for iy in range(n_yp - 1):
+                p00 = ix * stride + iy * 2
+                p01 = ix * stride + (iy + 1) * 2
+                p10 = (ix + 1) * stride + iy * 2
+                p11 = (ix + 1) * stride + (iy + 1) * 2
+                # +Z outward front normal: (p10 - p00) is +X, (p01 - p00) is +Y -> +X x +Y = +Z!
+                pf.extend([[p00, p10, p11], [p00, p11, p01]])
+                pf.extend([[p00 + 1, p01 + 1, p11 + 1], [p00 + 1, p11 + 1, p10 + 1]])
+        # Stitch left & right chamfered plank V-groove side walls so every seam has real 3D shadow depth!
+        for ix_e, flip in ((0, True), (len(xs_p) - 1, False)):
+            for iy in range(n_yp - 1):
+                pe0 = ix_e * stride + iy * 2
+                pe1 = ix_e * stride + (iy + 1) * 2
+                if not flip:
+                    pf.extend([[pe0, pe0 + 1, pe1 + 1], [pe0, pe1 + 1, pe1]])
+                else:
+                    pf.extend([[pe0, pe1, pe1 + 1], [pe0, pe1 + 1, pe0 + 1]])
+        b.add_mesh(trimesh.Trimesh(vertices=pv, faces=pf, process=False), mat_oak_a if p_idx % 2 == 0 else mat_oak_b, crease_deg=36.0)
+
+    # Curved dark backing seal strips following the exact convex dome behind the 5 V-grooves (ZERO straight-bar protrusion!)
+    for s_idx in range(1, 6):
+        sx_g = float(plank_edges[s_idx])
+        y_lg = math.sqrt(max(0.001, r_disc * r_disc - sx_g * sx_g)) * 0.96
+        ys_seal = np.linspace(-y_lg, +y_lg, 14)
+        sv_g, sf_g = [], []
+        for y_s in ys_seal:
+            rf2_s = min(1.0, (sx_g * sx_g + y_s * y_s) / (r_disc * r_disc))
+            dz_s = curv * 0.42 * (1.0 - rf2_s * 0.82)
+            sv_g.extend([
+                [sx_g - 0.0045, y_s, dz_s + 0.0072],
+                [sx_g + 0.0045, y_s, dz_s + 0.0072],
+                [sx_g + 0.0045, y_s, dz_s - 0.0040],
+                [sx_g - 0.0045, y_s, dz_s - 0.0040],
+            ])
+        for k_s in range(len(ys_seal) - 1):
+            a_s, c_s = k_s * 4, (k_s + 1) * 4
+            for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+                sf_g.extend([[a_s + i0, c_s + i1, c_s + i0], [a_s + i0, a_s + i1, c_s + i1]])
+        b.add_mesh(trimesh.Trimesh(vertices=sv_g, faces=sf_g, process=False), mat_seam)
+
+    # 2. Heavy Forged Wrought-Iron Tire Rim (`rf = 0.87 .. 1.01`) + 16 Domed Rim Rivets + 4 Cardinal Rim Clasps!
+    n_ang = 56
+    angs = np.linspace(0, 2 * math.pi, n_ang, endpoint=False)
+    thickness = 0.024
+    rv, rf_faces = [], []
+    for a in angs:
+        ox, oy = shield_outline_radius("round_targe", float(a), w, h)
+        rv.extend([
+            [ox * 0.87, oy * 0.87, thickness * 0.5 + rim_t * 0.52],
+            [ox * 1.01, oy * 1.01, thickness * 0.40],
+            [ox * 1.01, oy * 1.01, -thickness * 0.65],
+            [ox * 0.87, oy * 0.87, -thickness * 0.5 - rim_t * 0.22],
+        ])
+    for k in range(n_ang):
+        kn = (k + 1) % n_ang
+        a0, c0 = k * 4, kn * 4
+        for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+            rf_faces.extend([[a0 + i0, c0 + i0, c0 + i1], [a0 + i0, c0 + i1, a0 + i1]])
+    b.add_mesh(trimesh.Trimesh(vertices=rv, faces=rf_faces, process=False), mat_rim_iron, crease_deg=32.0)
+
+    for rri in range(16):
+        ra = (rri + 0.5) * 2.0 * math.pi / 16.0
+        ox, oy = shield_outline_radius("round_targe", ra, w, h)
+        for z_pos in (thickness * 0.48 + rim_t * 0.42, -thickness * 0.58 - rim_t * 0.12):
+            riv = trimesh.creation.icosphere(subdivisions=1, radius=0.011)
+            riv.apply_scale([1.0, 1.0, 0.58])
+            riv.apply_translation([ox * 0.94, oy * 0.94, z_pos])
+            b.add_mesh(riv, mat_umbo_steel, crease_deg=45.0)
+
+    # 4 Forged Iron Radial Clasp Brackets locking the oak planks to the steel rim at N/S/E/W
+    for ca_i in range(4):
+        ca_ang = ca_i * math.pi * 0.5
+        clasp = trimesh.creation.box(extents=[0.036, 0.088, 0.012])
+        clasp.apply_transform(trimesh.transformations.rotation_matrix(ca_ang - math.pi * 0.5, [0, 0, 1]))
+        clasp.apply_translation([w * 0.39 * math.cos(ca_ang), h * 0.39 * math.sin(ca_ang), 0.032])
+        b.add_mesh(clasp, mat_rim_iron, crease_deg=28.0)
+
+    # 3. Stepped Hammered-Steel Central Umbo Boss (`+Z` Front Centerpiece)!
+    boss_z = curv * 0.42 + 0.016
+    flange = trimesh.creation.annulus(r_min=w * 0.125, r_max=w * 0.255, height=0.016, sections=40)
+    flange.apply_translation([0.0, 0.0, boss_z - 0.003])
+    b.add_mesh(flange, mat_rim_iron, crease_deg=32.0)
+
+    bevel_collar = trimesh.creation.annulus(r_min=w * 0.115, r_max=w * 0.150, height=0.022, sections=36)
+    bevel_collar.apply_translation([0.0, 0.0, boss_z + 0.004])
+    b.add_mesh(bevel_collar, mat_umbo_steel, crease_deg=34.0)
+
+    for bri in range(8):
+        ba = bri * math.pi / 4.0 + math.pi / 8.0
+        riv_b = trimesh.creation.icosphere(subdivisions=1, radius=0.0095)
+        riv_b.apply_scale([1.0, 1.0, 0.58])
+        riv_b.apply_translation([w * 0.202 * math.cos(ba), w * 0.202 * math.sin(ba), boss_z + 0.007])
+        b.add_mesh(riv_b, mat_umbo_steel, crease_deg=45.0)
+
+    cap = trimesh.creation.icosphere(subdivisions=3, radius=w * 0.122)
+    cap.apply_scale([1.0, 1.0, 0.58])
+    cap.apply_translation([0.0, 0.0, boss_z + 0.008])
+    b.add_mesh(cap, mat_umbo_steel, crease_deg=48.0)
+
+    finial_ring = trimesh.creation.annulus(r_min=w * 0.026, r_max=w * 0.052, height=0.016, sections=24)
+    finial_ring.apply_translation([0.0, 0.0, boss_z + 0.044])
+    b.add_mesh(finial_ring, mat_rim_iron, crease_deg=32.0)
+
+    finial_stud = trimesh.creation.cone(radius=w * 0.032, height=0.024, sections=16)
+    finial_stud.apply_translation([0.0, 0.0, boss_z + 0.048])
+    b.add_mesh(finial_stud, mat_umbo_steel, crease_deg=32.0)
+
+    # 4. Complete Concave `-Z` Oak Plank + Riveted Iron Cross-Battens + Flush `Z = 0.000m` Dual Leather Straps!
+    add_shield_interior_rig(b, sid, "round_targe", w, h, curv, mat_iron_trim=mat_rim_iron, mat_leather=mat_strap, is_scifi=False)
+    return b
+
+
 def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
     sid = item["id"]
+    if sid == "shd_01":
+        return build_wooden_shield(item)
     if sid == "shd_12":
         return build_sunstorm_shield(item)
 

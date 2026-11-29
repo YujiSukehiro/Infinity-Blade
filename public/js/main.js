@@ -892,6 +892,8 @@ export class InfinityBladeGame {
     this.playerLungeHoldSec = 0;
     this.playerLungePeakM = 0.32;
     this.hitstopTimerSec = 0;
+    this._lastTelegraphGlint = null;
+    this._groundShockwavesTriggered = 0;
     this.titanLungeSpring = new SpringDamper1D(0, 0.80, 16.0);
 
     // V5 Diegetic Unsheathe/Sheathe Transfers, Store Flourish Trails & Playtest Bot
@@ -2255,17 +2257,46 @@ export class InfinityBladeGame {
       case 'STATE_CHANGED': {
         if (evt.to === DUEL_STATES.TITAN_WINDUP && this.combatFSM?.currentSwing) {
           this.renderer?.vfx?.clearTrail?.('titan_sword');
+          const sw = this.combatFSM.currentSwing;
           const { candidates, speed } = resolveTitanSwingAnimAndSpeed(
-            this.combatFSM.currentSwing,
+            sw,
             dbTitan,
             titan
           );
           playBestClip(titan, candidates, { loop: false, speed, restart: true });
           this.audio.playSFX(
-            this.combatFSM.currentSwing.attackCategory === 'WEAPON_HEAVY'
+            sw.attackCategory === 'WEAPON_HEAVY'
               ? 'titan_whoosh_heavy'
               : 'titan_whoosh_light'
           );
+
+          // Cycle 02 Human-Readable 3D Telegraph Windup Glints:
+          // - Unparryable (`SHIELD_BASH` / `KICK` / `PUNCH` / `GRAB` / `GUARD_CRUSH_UNBLOCKABLE`):
+          //   warm-amber/crimson warning burst at the attacking limb/shield so humans intuitively Dodge/Block!
+          // - Parryable blade swing: crisp silver-steel glint on the 3D weapon tip so humans intuitively Parry!
+          const isUnblockable = sw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
+          const isUnparryable = sw.parryable === false || isUnblockable;
+          if (isUnparryable) {
+            const isKick = String(sw.attackCategory || '').includes('KICK');
+            const tPos = titan?.position || this.combatTitanAnchor || [0, 0, -1.05];
+            const glintPos = [tPos[0], tPos[1] + (isKick ? 0.58 : 1.34), tPos[2] + 0.36];
+            this.renderer?.vfx?.spawnElementalBurst?.(glintPos, isUnblockable ? 'drain' : 'fire');
+            this.renderer?.triggerContactFlash?.(glintPos);
+            this._lastTelegraphGlint = {
+              kind: isUnblockable ? 'CRIMSON_UNBLOCKABLE' : 'AMBER_UNPARRYABLE',
+              pos: glintPos,
+              swingName: sw.name || sw.moveName || 'Strike',
+            };
+          } else {
+            const [, bladeTip] = titan?.getWeaponBladeSegmentWorld?.(1.30) || [contactPos, contactPos];
+            const glintPos = bladeTip || contactPos;
+            this.renderer?.vfx?.spawnParrySparks?.(glintPos, [0, 0.65, 0.75], 12);
+            this._lastTelegraphGlint = {
+              kind: 'SILVER_PARRYABLE',
+              pos: glintPos,
+              swingName: sw.name || sw.moveName || 'Strike',
+            };
+          }
         } else if (evt.to === DUEL_STATES.TITAN_STEPBACK) {
           playBestClip(titan, ['Stepback_Retreat', 'Dodge_Left', 'Idle_Combat'], {
             loop: false,
@@ -2458,6 +2489,22 @@ export class InfinityBladeGame {
         } else if (b.includes('Dodge')) {
           tone = 'cyan';
           this.audio.playSFX('dodge_evade');
+          const curSw = this.combatFSM?.currentSwing;
+          if (
+            curSw &&
+            (curSw.isChop ||
+              curSw.attackCategory === 'WEAPON_HEAVY' ||
+              curSw.attackCategory === 'GRAB_BITE' ||
+              curSw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE')
+          ) {
+            const slamGround = [contactPos[0], (siris?.position?.[1] ?? 0) + 0.03, contactPos[2]];
+            this._groundShockwavesTriggered += 1;
+            this.renderer?.vfx?.spawnGroundShockwave?.(slamGround, {
+              radius: 1.85,
+              color: [1.0, 0.58, 0.24],
+              count: 34,
+            });
+          }
         } else if (b.includes('Blocked')) {
           tone = 'silver';
           this.audio.playSFX('shield_block_thud');
@@ -2560,6 +2607,23 @@ export class InfinityBladeGame {
           if (tierRank >= 3) {
             this.renderer.vfx.spawnElementalBurst(contactPos, evt.damage.weaponElement || 'infinity');
           }
+          if (tierRank >= 2) {
+            const groundPos = [contactPos[0], (titan?.position?.[1] ?? 0) + 0.03, contactPos[2]];
+            this._groundShockwavesTriggered += 1;
+            this.renderer?.vfx?.spawnGroundShockwave?.(groundPos, {
+              radius: tierRank >= 3 ? 2.15 : 1.45,
+              color: tierRank >= 3 ? [1.0, 0.86, 0.42] : [0.55, 0.90, 1.0],
+              count: tierRank >= 3 ? 44 : 28,
+            });
+          }
+        } else if (evt.inSuperFlurry) {
+          const superGround = [contactPos[0], (titan?.position?.[1] ?? 0) + 0.03, contactPos[2]];
+          this._groundShockwavesTriggered += 1;
+          this.renderer?.vfx?.spawnGroundShockwave?.(superGround, {
+            radius: 1.65,
+            color: [0.35, 0.92, 1.0],
+            count: 32,
+          });
         }
 
         const slashVec = DIR_VECTORS[evt.dir] || { x: 0, y: 0 };
@@ -2599,6 +2663,22 @@ export class InfinityBladeGame {
       case 'PLAYER_HIT': {
         this.audio.playSFX('hit_flesh_armor');
         playBestClip(siris, ['Hit_React', 'Hit_React_Heavy'], { loop: false });
+        const hitSw = this.combatFSM?.currentSwing;
+        if (
+          hitSw &&
+          (hitSw.isChop ||
+            hitSw.attackCategory === 'WEAPON_HEAVY' ||
+            hitSw.attackCategory === 'GRAB_BITE' ||
+            hitSw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE')
+        ) {
+          const slamGround = [contactPos[0], (siris?.position?.[1] ?? 0) + 0.03, contactPos[2]];
+          this._groundShockwavesTriggered += 1;
+          this.renderer?.vfx?.spawnGroundShockwave?.(slamGround, {
+            radius: 1.90,
+            color: [1.0, 0.45, 0.20],
+            count: 38,
+          });
+        }
         this.ui?.combatHUD.showDamageNumber(evt.totalDmg, { nx: 0.24, ny: 0.30 });
         break;
       }
@@ -2606,6 +2686,17 @@ export class InfinityBladeGame {
       case 'SUPER_ACTIVATED': {
         this.audio.playSFX('super_burst');
         playBestClip(siris, ['Super_Activation'], { loop: false });
+        const burstGround = [
+          siris?.position?.[0] ?? 0,
+          (siris?.position?.[1] ?? 0) + 0.03,
+          siris?.position?.[2] ?? 0,
+        ];
+        this._groundShockwavesTriggered += 1;
+        this.renderer?.vfx?.spawnGroundShockwave?.(burstGround, {
+          radius: 2.30,
+          color: [0.40, 0.94, 1.0],
+          count: 48,
+        });
         this.renderer.camera.setState(CAMERA_STATES.SUPER_SEQUENCE);
         break;
       }

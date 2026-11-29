@@ -113,7 +113,7 @@ in vec4 v_color;
 in float v_mode;
 out vec4 fragColor;
 void main() {
-  if (v_mode > 2.5) {
+  if (v_mode > 2.5 && v_mode < 3.5) {
     // 5-pointed / 4-pointed radiant golden Dizzy Star glyph (step_361_shot_4)
     float r = length(v_quadUV);
     if (r > 1.0) discard;
@@ -177,8 +177,10 @@ export class SlashTrailAndParticleSystem {
     this.gl = gl;
     this.trails = new Map();
     this.particles = [];
+    this.shockwaves = [];
     this.maxParticles = 640;
     this.maxRibbonSegments = 36;
+    this._emberSpawnAccum = 0;
 
     // 3D Orbiting Golden Dizzy Stars state (step_361_shot_4)
     this.dizzyStars = {
@@ -426,6 +428,169 @@ export class SlashTrailAndParticleSystem {
     }
   }
 
+  /**
+   * Spawns an expanding radial ground shockwave ring + skimming stone-spark & dust burst on `y = 0.03m`
+   * for `Combo_Finish_Mega/Ultra`, `Super_Strike`, and Giant heavy slams.
+   */
+  spawnGroundShockwave(pos = [0, 0, 0], { radius = 1.85, color = null, count = 32, groundY = null, duration = 0.42 } = {}) {
+    const px = pos?.[0] ?? 0;
+    const rawY = pos?.[1] ?? 0;
+    const pz = pos?.[2] ?? 0;
+    const floorY = groundY != null ? groundY : (rawY > 0.45 && rawY < 4.5 ? 0.0 : rawY);
+    const yRing = floorY + 0.03;
+    const maxR = Math.max(0.4, Number(radius) || 1.85);
+    const nTotal = Math.max(8, Math.min(96, Math.round(Number(count) || 32)));
+
+    let cr = 2.35, cg = 1.72, cb = 0.82;
+    if (Array.isArray(color) && color.length >= 3) {
+      const cMax = Math.max(color[0], color[1], color[2], 0.001);
+      const scale = cMax <= 1.05 ? 2.2 : 1.0;
+      cr = color[0] * scale;
+      cg = color[1] * scale;
+      cb = color[2] * scale;
+    } else if (typeof color === "string") {
+      if (color.startsWith("#") && (color.length === 7 || color.length === 4)) {
+        const hex = color.length === 4
+          ? `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`
+          : color;
+        cr = (parseInt(hex.slice(1, 3), 16) / 255) * 2.3;
+        cg = (parseInt(hex.slice(3, 5), 16) / 255) * 2.3;
+        cb = (parseInt(hex.slice(5, 7), 16) / 255) * 2.3;
+      } else {
+        const pal = TRAIL_PALETTES[resolveTrailPaletteKey(color)] || TRAIL_PALETTES.physical;
+        cr = pal.edge[0] * 2.2;
+        cg = pal.edge[1] * 2.2;
+        cb = pal.edge[2] * 2.2;
+      }
+    }
+
+    if (this.shockwaves.length >= 6) {
+      this.shockwaves.shift();
+    }
+    this.shockwaves.push({
+      x: px,
+      y: yRing,
+      z: pz,
+      maxRadius: maxR,
+      r: cr,
+      g: cg,
+      b: cb,
+      age: 0,
+      maxLife: Math.max(0.18, duration),
+    });
+
+    const sparkCount = Math.ceil(nTotal * 0.58);
+    const dustCount = nTotal - sparkCount;
+
+    // 1. Low-skimming radial stone/steel sparks hugging y = 0.03m
+    for (let i = 0; i < sparkCount; i++) {
+      const ang = (i / sparkCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
+      const spd = (maxR * 2.8) * (0.75 + Math.random() * 0.55);
+      const r0 = 0.14 + Math.random() * 0.10;
+      const sx = px + Math.cos(ang) * r0;
+      const sz = pz + Math.sin(ang) * r0;
+      this._emitParticle({
+        x: sx, y: yRing + 0.01, z: sz,
+        px: px, py: yRing, pz: pz,
+        vx: Math.cos(ang) * spd,
+        vy: 0.35 + Math.random() * 0.85,
+        vz: Math.sin(ang) * spd,
+        floorY: yRing,
+        gravity: -4.2,
+        drag: 3.8,
+        r: cr * 1.15,
+        g: cg * 1.10,
+        b: cb * 0.95,
+        alpha: 0.96,
+        size: 0.038 + Math.random() * 0.026,
+        mode: 0,
+        age: 0,
+        maxLife: 0.24 + Math.random() * 0.16,
+      });
+    }
+
+    // 2. Expanding radial stone-dust / shock-glow puffs on y = 0.03m
+    for (let i = 0; i < dustCount; i++) {
+      const ang = (i / Math.max(1, dustCount)) * Math.PI * 2 + (Math.random() - 0.5) * 0.30;
+      const spd = (maxR * 1.9) * (0.70 + Math.random() * 0.45);
+      const sx = px + Math.cos(ang) * 0.18;
+      const sz = pz + Math.sin(ang) * 0.18;
+      this._emitParticle({
+        x: sx, y: yRing + 0.02, z: sz,
+        px: sx, py: yRing + 0.02, pz: sz,
+        vx: Math.cos(ang) * spd,
+        vy: 0.22 + Math.random() * 0.42,
+        vz: Math.sin(ang) * spd,
+        floorY: yRing,
+        gravity: -0.6,
+        drag: 3.4,
+        r: cr * 0.65 + 0.42,
+        g: cg * 0.65 + 0.38,
+        b: cb * 0.65 + 0.32,
+        alpha: 0.72,
+        size: 0.085 + Math.random() * 0.055,
+        bellFade: true,
+        mode: 4,
+        age: 0,
+        maxLife: 0.30 + Math.random() * 0.16,
+      });
+    }
+  }
+
+  /**
+   * Emits buoyant rising glowing brazier/sconce embers around active flickering zone `pointLights` (`gold_02`).
+   */
+  updateAmbientEmbers(dt, pointLights) {
+    if (!Array.isArray(pointLights) || pointLights.length === 0 || dt <= 0) return;
+    let activeEmbers = 0;
+    for (let i = 0; i < this.particles.length; i++) {
+      if (this.particles[i].isEmber) activeEmbers++;
+    }
+    if (activeEmbers >= 36) return;
+
+    this._emberSpawnAccum += dt;
+    const interval = 0.11;
+    while (this._emberSpawnAccum >= interval && activeEmbers < 36) {
+      this._emberSpawnAccum -= interval;
+      for (let i = 0; i < pointLights.length; i++) {
+        const pl = pointLights[i];
+        if (!pl || !pl.pos) continue;
+        const col = pl.color || [2.4, 1.35, 0.52];
+        const isWarmTorchOrBrazier = Boolean(pl.flicker) || col[0] > col[2] * 1.35;
+        if (!isWarmTorchOrBrazier || activeEmbers >= 36) continue;
+
+        const ang = Math.random() * Math.PI * 2;
+        const rad = Math.random() * 0.24;
+        const ex = pl.pos[0] + Math.cos(ang) * rad;
+        const ey = pl.pos[1] - 0.12 + Math.random() * 0.22;
+        const ez = pl.pos[2] + Math.sin(ang) * rad;
+        this._emitParticle({
+          x: ex, y: ey, z: ez,
+          px: ex, py: ey, pz: ez,
+          vx: (Math.random() - 0.5) * 0.22,
+          vy: 0.62 + Math.random() * 0.78,
+          vz: (Math.random() - 0.5) * 0.22,
+          gravity: 0.28,
+          drag: 0.45,
+          swirlPhase: Math.random() * Math.PI * 2,
+          swirlFreq: 2.8 + Math.random() * 2.2,
+          swirlAmp: 0.32 + Math.random() * 0.24,
+          r: 3.1,
+          g: 1.38 + Math.random() * 0.85,
+          b: 0.24 + Math.random() * 0.26,
+          alpha: 0.90,
+          size: 0.022 + Math.random() * 0.022,
+          bellFade: true,
+          isEmber: true,
+          mode: 4,
+          age: 0,
+          maxLife: 1.35 + Math.random() * 0.85,
+        });
+        activeEmbers++;
+      }
+    }
+  }
+
   update(dt, nowSec) {
     this.dizzyStars.phase += dt * 4.2;
 
@@ -437,6 +602,14 @@ export class SlashTrailAndParticleSystem {
       }
       if (trail.samples.length === 0) {
         this.trails.delete(id);
+      }
+    }
+
+    for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+      const sw = this.shockwaves[i];
+      sw.age += dt;
+      if (sw.age >= sw.maxLife) {
+        this.shockwaves.splice(i, 1);
       }
     }
 
@@ -456,9 +629,18 @@ export class SlashTrailAndParticleSystem {
       p.vx *= damp;
       p.vy = p.vy * damp + p.gravity * dt;
       p.vz *= damp;
+      if (p.swirlFreq) {
+        p.swirlPhase += p.swirlFreq * dt;
+        p.x += Math.cos(p.swirlPhase) * p.swirlAmp * dt;
+        p.z += Math.sin(p.swirlPhase * 0.87) * p.swirlAmp * dt;
+      }
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.z += p.vz * dt;
+      if (p.floorY != null && p.y < p.floorY) {
+        p.y = p.floorY;
+        if (p.vy < 0) p.vy = 0;
+      }
     }
   }
 

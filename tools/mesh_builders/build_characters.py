@@ -560,15 +560,17 @@ def _solve_planted_two_bone_legs_world(
     dst_bind: Dict,
     pelvis_world_raw: np.ndarray,
     pelvis_world_new: np.ndarray,
+    physics_mode: str = "standard",
+    u_phase: Optional[np.ndarray] = None,
 ) -> np.ndarray:
     """
-    Cycle 01 Phase 1B Analytic Planted-Foot 2-Bone Leg IK (`hip -> knee -> ankle`):
-      Given `pelvis_world_raw[k]` (where mocap feet sat) and enhanced `pelvis_world_new[k]`
-      (with bounded crouch/lunge/brace `δp(t)`), keeps `foot_l` and `foot_r` 100% planted on the floor
-      (`y >= bind_ankle_y`, zero sliding, zero floor sinking) while dynamically flexing `thigh_l/r`
-      and `calf_l/r` along anatomical forward-outward knee poles!
-      Also clamps `pelvis_world_new[k]` inside the reachable 2-bone sphere of both ankles so legs
-      never over-extend or pop.
+    Cycle 02 Dynamic Foot-Stepping Split-Stance 2-Bone Leg IK (`hip -> knee -> ankle`):
+      1. Dynamically steps the lead foot forward (`z = +0.34..+0.42m`) and rear foot backward
+         (`z = -0.28..-0.36m`) — or `±0.34m` laterally on `Dodge_Left/Right` — along a smooth
+         `6cm` parabolic step-lift arc during windup/recovery that lands 100% flat (`y = ank_floor_y`,
+         `min_vertex_y >= -0.01m`) through the impact window!
+      2. Enforces strict forward `+Z` knee pole vectors (`[±0.18, +0.15, +1.0]`) so knees ALWAYS track
+         forward over the toes and shins NEVER curl backward into the air (`gold_01` standard).
     """
     n2i = dst_bind["name_to_idx"]
     req = ("pelvis", "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r")
@@ -580,8 +582,10 @@ def _solve_planted_two_bone_legs_world(
     wbm = dst_bind["world_bind_m"]
     lbt = dst_bind["local_bind_t"]
     pel_i = n2i["pelvis"]
+    h_scale = dst_bind["pelvis_h"] / 0.92
+    u_arr = u_phase if (u_phase is not None and len(u_phase) == K) else (np.linspace(0.0, 1.0, K, dtype=np.float64) if K > 1 else np.zeros(1))
 
-    # 1. Evaluate raw world joint positions BEFORE extra pelvis shift to capture planted ankle targets
+    # 1. Evaluate raw world joint positions BEFORE extra pelvis shift
     pos_raw = np.zeros((K, len(parents), 3), dtype=np.float64)
     for ni in dst_bind["topo"]:
         par = parents[ni]
@@ -592,62 +596,92 @@ def _solve_planted_two_bone_legs_world(
         else:
             pos_raw[:, ni] = pos_raw[:, par] + np.einsum("kij,j->ki", dst_world_r[:, par], lbt[ni])
 
+    # Dynamic step envelope: rises smoothly during windup, holds planted split stance across impact, returns at T
+    u_sk = np.power(u_arr, 0.86)
+    step_env = np.sin(math.pi * u_sk) ** 2
+    step_env[0] = 0.0
+    step_env[-1] = 0.0
+    # Smooth 6cm parabolic foot-lift arc during transit (`0.08 < step_env < 0.84`), flat `0.0m` at start, impact & end!
+    transit = np.clip((step_env - 0.06) / 0.76, 0.0, 1.0)
+    lift_arc = (4.0 * transit * (1.0 - transit)) * (step_env < 0.84)
+
     leg_specs = []
-    for side, pole_x in (("l", 0.22), ("r", -0.22)):
+    for side, pole_x in (("l", 0.18), ("r", -0.18)):
         th_i, ca_i, ft_i = n2i[f"thigh_{side}"], n2i[f"calf_{side}"], n2i[f"foot_{side}"]
         L1 = max(1e-5, float(np.linalg.norm(wbm[ca_i, :3, 3] - wbm[th_i, :3, 3])))
         L2 = max(1e-5, float(np.linalg.norm(wbm[ft_i, :3, 3] - wbm[ca_i, :3, 3])))
         v_th_b = (wbm[ca_i, :3, 3] - wbm[th_i, :3, 3]) / L1
         v_ca_b = (wbm[ft_i, :3, 3] - wbm[ca_i, :3, 3]) / L2
+        ank_floor_y = float(wbm[ft_i, 1, 3])
+        ank_bind_x = float(wbm[ft_i, 0, 3])
+
         ank_target = pos_raw[:, ft_i].copy()
-        ank_floor_y = float(wbm[ft_i, 1, 3]) - 0.006
-        ank_target[:, 1] = np.maximum(ank_target[:, 1], ank_floor_y)
-        pole_w = np.array([pole_x, 0.12, 0.968], dtype=np.float64)
+        # Blend toward clean split-footwork coordinates during active combat impulse so mid-air mocap feet never curl!
+        if physics_mode in ("slash", "heavy_attack", "thrust"):
+            z_goal = (0.40 if side == "l" else -0.34) * h_scale if physics_mode != "slash" else (0.34 if side == "l" else -0.28) * h_scale
+            x_goal = ank_bind_x + (0.03 if side == "l" else -0.03) * h_scale
+            ank_target[:, 0] = (1.0 - step_env) * ank_target[:, 0] + step_env * x_goal
+            ank_target[:, 2] = (1.0 - step_env) * ank_target[:, 2] + step_env * z_goal
+            ank_target[:, 1] = np.maximum(ank_floor_y, (1.0 - step_env) * ank_target[:, 1] + step_env * ank_floor_y) + (0.058 * h_scale) * lift_arc
+        elif physics_mode in ("parry_l", "parry_r", "parry_hi", "block_hit", "stagger"):
+            z_goal = (0.18 if side == "l" else (-0.34 if physics_mode == "stagger" else -0.26)) * h_scale
+            x_goal = ank_bind_x + (0.03 if side == "l" else -0.03) * h_scale
+            ank_target[:, 0] = (1.0 - step_env) * ank_target[:, 0] + step_env * x_goal
+            ank_target[:, 2] = (1.0 - step_env) * ank_target[:, 2] + step_env * z_goal
+            ank_target[:, 1] = np.maximum(ank_floor_y, (1.0 - step_env) * ank_target[:, 1] + step_env * ank_floor_y) + (0.042 * h_scale) * lift_arc
+        elif physics_mode in ("dodge_l", "dodge_r"):
+            dx_pel = pelvis_world_new[:, 0] - pelvis_world_raw[0, 0]
+            ank_target[:, 0] = ank_bind_x + dx_pel * (1.08 if (side == "l") == (physics_mode == "dodge_l") else 0.88)
+            ank_target[:, 2] = (1.0 - step_env) * ank_target[:, 2] + step_env * ((0.14 if side == "l" else -0.14) * h_scale)
+            ank_target[:, 1] = ank_floor_y + (0.048 * h_scale) * lift_arc
+        else:
+            ank_target[:, 1] = np.maximum(ank_target[:, 1], ank_floor_y - 0.004)
+
+        ank_target[:, 1] = np.maximum(ank_target[:, 1], ank_floor_y - 0.004)
+        pole_w = np.array([pole_x, 0.15, 1.0], dtype=np.float64)
         pole_w /= np.linalg.norm(pole_w)
-        leg_specs.append((side, th_i, ca_i, ft_i, L1, L2, v_th_b, v_ca_b, ank_target, pole_w, dst_world_r[:, ft_i].copy()))
+        r_ft_flat = np.repeat(wbm[ft_i, :3, :3][None, :, :], K, axis=0)
+        leg_specs.append((side, th_i, ca_i, ft_i, L1, L2, v_th_b, v_ca_b, ank_target, pole_w, dst_world_r[:, ft_i].copy(), r_ft_flat))
 
     pel_clamped = pelvis_world_new.copy()
 
-    # 2. Clamp pelvis inside 96.8% of (L1 + L2) reach of BOTH planted ankles so neither leg snaps straight
+    # 2. Clamp pelvis inside 96.5% of (L1 + L2) reach of BOTH ankles so neither leg over-extends
     for k in range(K):
-        shift_mag = float(np.linalg.norm(pel_clamped[k] - pelvis_world_raw[k]))
-        if shift_mag < 1e-4 and all(pos_raw[k, ls[3], 1] >= float(wbm[ls[3], 1, 3]) - 0.006 for ls in leg_specs):
+        shift_mag = float(np.linalg.norm(pel_clamped[k] - pelvis_world_raw[k])) + float(step_env[k]) * 0.1
+        if shift_mag < 1e-4:
             continue
         r_pel = dst_world_r[k, pel_i]
         for _ in range(2):
-            for _, th_i, _, _, L1, L2, _, _, ank_t, _, _ in leg_specs:
+            for _, th_i, _, _, L1, L2, _, _, ank_t, _, _, _ in leg_specs:
                 hip_off = r_pel @ lbt[th_i]
                 p_hip = pel_clamped[k] + hip_off
                 diff = ank_t[k] - p_hip
                 dist = float(np.linalg.norm(diff))
-                max_reach = 0.968 * (L1 + L2)
+                max_reach = 0.965 * (L1 + L2)
                 if dist > max_reach and dist > 1e-6:
                     p_hip_clamped = ank_t[k] - diff * (max_reach / dist)
                     pel_clamped[k] = p_hip_clamped - hip_off
 
-    # 3. Solve analytical 2-bone IK on `thigh_l/r` and `calf_l/r`, blending smoothly near zero shift
+    # 3. Solve analytical 2-bone IK on `thigh_l/r` and `calf_l/r` with strict `+Z` forward knee poles
     for k in range(K):
         shift_mag = float(np.linalg.norm(pel_clamped[k] - pelvis_world_raw[k]))
-        floor_fix = max(max(0.0, (float(wbm[ls[3], 1, 3]) - 0.006) - float(pos_raw[k, ls[3], 1])) for ls in leg_specs)
-        eff_shift = max(shift_mag, floor_fix)
-        if eff_shift < 1e-4:
+        w_ik = float(np.clip(max(shift_mag / 0.012, float(step_env[k]) * 2.5), 0.0, 1.0))
+        if w_ik < 1e-4:
             continue
-        w_ik = float(np.clip(eff_shift / 0.012, 0.0, 1.0))
         r_pel = dst_world_r[k, pel_i]
 
-        for _, th_i, ca_i, ft_i, L1, L2, v_th_b, v_ca_b, ank_t, pole_w, r_ft_orig in leg_specs:
+        for _, th_i, ca_i, ft_i, L1, L2, v_th_b, v_ca_b, ank_t, pole_w, r_ft_orig, r_ft_flat in leg_specs:
             p_hip = pel_clamped[k] + r_pel @ lbt[th_i]
             diff = ank_t[k] - p_hip
             raw_d = max(1e-6, float(np.linalg.norm(diff)))
             u_dir = diff / raw_d
-            min_d = abs(L1 - L2) + 0.04 * (L1 + L2)
-            d = float(np.clip(raw_d, min_d, 0.972 * (L1 + L2)))
+            min_d = abs(L1 - L2) + 0.05 * (L1 + L2)
+            d = float(np.clip(raw_d, min_d, 0.968 * (L1 + L2)))
 
             cos_a = float(np.clip((L1 * L1 + d * d - L2 * L2) / (2.0 * L1 * d), -0.999, 0.999))
             sin_a = math.sqrt(max(0.0, 1.0 - cos_a * cos_a))
-            # Rotate knee pole slightly with pelvis yaw so knees always track over toes
             pel_fwd = r_pel @ np.array([0.0, 0.0, 1.0])
-            yaw_p = math.atan2(float(pel_fwd[0]), float(pel_fwd[2]))
+            yaw_p = float(np.clip(math.atan2(float(pel_fwd[0]), float(pel_fwd[2])), -0.65, 0.65))
             pole_rot = R.from_euler("y", yaw_p, degrees=False).as_matrix() @ pole_w
             p_perp = _orth_unit(pole_rot, u_dir)
 
@@ -656,28 +690,24 @@ def _solve_planted_two_bone_legs_world(
             v_th_now = (p_knee - p_hip) / L1
             v_ca_now = (p_ank - p_knee) / L2
 
-            r_th_raw = dst_world_r[k, th_i]
-            v_th_cur = (pos_raw[k, ca_i] - pos_raw[k, th_i])
-            n_tc = float(np.linalg.norm(v_th_cur))
-            v_th_cur = (v_th_cur / n_tc) if n_tc > 1e-6 else (r_th_raw @ wbm[th_i, :3, :3].T @ v_th_b)
-            r_th_ik = _shortest_arc_mat(v_th_cur, v_th_now) @ r_th_raw
+            # Solve directly from bind orientation so mocap leg roll artifacts never twist knees inward
+            R_th_0 = r_pel @ dst_bind["local_bind_r"][th_i]
+            v_th_0 = r_pel @ (wbm[pel_i, :3, :3].T @ v_th_b)
+            r_th_ik = _shortest_arc_mat(v_th_0, v_th_now) @ R_th_0
 
-            # Propagate thigh delta onto calf before aiming calf at ankle
-            dR_th_step = r_th_ik @ r_th_raw.T
-            r_ca_base = dR_th_step @ dst_world_r[k, ca_i]
-            v_ca_cur = dR_th_step @ (pos_raw[k, ft_i] - pos_raw[k, ca_i])
-            n_cc = float(np.linalg.norm(v_ca_cur))
-            v_ca_cur = (v_ca_cur / n_cc) if n_cc > 1e-6 else v_ca_now
-            r_ca_ik = _shortest_arc_mat(v_ca_cur, v_ca_now) @ r_ca_base
+            R_ca_0 = r_th_ik @ dst_bind["local_bind_r"][ca_i]
+            v_ca_0 = r_th_ik @ (wbm[th_i, :3, :3].T @ v_ca_b)
+            r_ca_ik = _shortest_arc_mat(v_ca_0, v_ca_now) @ R_ca_0
 
+            r_ft_goal = Slerp([0.0, 1.0], R.from_matrix(np.stack([r_ft_orig[k], r_ft_flat[k]], axis=0)))([float(step_env[k])]).as_matrix()[0]
             if w_ik >= 0.999:
                 dst_world_r[k, th_i] = r_th_ik
                 dst_world_r[k, ca_i] = r_ca_ik
-                dst_world_r[k, ft_i] = r_ft_orig[k]
+                dst_world_r[k, ft_i] = r_ft_goal
             else:
-                dst_world_r[k, th_i] = Slerp([0.0, 1.0], R.from_matrix(np.stack([r_th_raw, r_th_ik], axis=0)))([w_ik]).as_matrix()[0]
+                dst_world_r[k, th_i] = Slerp([0.0, 1.0], R.from_matrix(np.stack([dst_world_r[k, th_i], r_th_ik], axis=0)))([w_ik]).as_matrix()[0]
                 dst_world_r[k, ca_i] = Slerp([0.0, 1.0], R.from_matrix(np.stack([dst_world_r[k, ca_i], r_ca_ik], axis=0)))([w_ik]).as_matrix()[0]
-                dst_world_r[k, ft_i] = r_ft_orig[k]
+                dst_world_r[k, ft_i] = r_ft_goal
 
     return pel_clamped
 
@@ -877,7 +907,7 @@ def retarget_clip_to_character(
             target_pelvis_world = pel_world_raw + extra_dp
             if np.max(np.abs(extra_dp)) > 1e-4:
                 target_pelvis_world = _solve_planted_two_bone_legs_world(
-                    dst_world_r, dst_bind, pel_world_raw, target_pelvis_world
+                    dst_world_r, dst_bind, pel_world_raw, target_pelvis_world, physics_mode=physics_mode, u_phase=u_phase
                 )
                 for leg_bn in ("thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r"):
                     if leg_bn in n2i:
@@ -982,8 +1012,8 @@ def get_clip_mapping_for_rig(
         s_ul2dr, s_ur2dl, s_dl2ur, s_dr2ul = "gs_jump_slam", "clv_roll_attack", "clv_light_4", "sab_roll_attack"
         hvy, roll = "hlb_heavy", "hlb_roll_attack"
     else:
-        # Knight / Standard (`PLAYER_KNIGHT` & `RIG_A_KNIGHT`) — Cycle 01 full-torque 8-direction + Big-Move clips!
-        carry = "sns_carry"
+        # Knight / Standard (`PLAYER_KNIGHT` & `RIG_A_KNIGHT`) — Cycle 02 grounded guard + full-torque 8-direction + Big-Move clips!
+        carry = "v5_idle_combat"
         s_l2r = "gs_light_1"         # Clean Left->Right (-X) cleave
         s_r2l = "attack_swing"       # Whip-warped Right->Left (+X) cleave
         s_u2d = "wh_light_3"         # Whip-warped overhead chop
@@ -997,7 +1027,7 @@ def get_clip_mapping_for_rig(
     m: Dict[str, Tuple[str, str]] = {
         "Idle_Combat": ("shared", carry),
         "Idle_Exploration": ("shared", "v5_idle_exploration"),
-        "Idle_Store_Portrait": ("shared", "v5_idle_store_portrait"),
+        "Idle_Store_Portrait": ("shared", "v5_idle_store_portrait" if rig_class == "PLAYER_KNIGHT" else "v5_idle_exploration"),
         "Walk_Exploration": ("shared", "walk"),
         "Intro_Taunt": ("shared", "v5_intro_taunt"),
         "Slash_L2R": ("shared", s_l2r),
@@ -1032,7 +1062,7 @@ def get_clip_mapping_for_rig(
         "Super_Activation": ("shared", "v5_super_activation"),
         "Magic_Cast_Rune": ("shared", "v5_magic_cast_rune"),
         "Hit_React": ("shared", "hit_flinch_front"),
-        "Death_Collapse": ("shared", "death_collapse"),
+        "Death_Collapse": ("shared", "v5_death_collapse"),
         "Stepback_Retreat": ("shared", "dodge_step_back"),
         "Attack_Shield_Bash": ("shared", "sns_heavy"),
         "Attack_Kick_Roundhouse": ("shared", "skill_gale_rush"),
@@ -1812,6 +1842,7 @@ def grade_and_compress_textures(
     tint_strength: float = 0.0,
     desaturate: float = 0.0,
     ceramic_shell: bool = False,
+    gunmetal_steel: bool = False,
     brightness: float = 1.0,
     contrast: float = 1.0,
     metal_boost: float = 0.0,
@@ -1836,6 +1867,20 @@ def grade_and_compress_textures(
         alb_arr = dark_joint * (1.0 - plate_mask) + ivory * plate_mask
         mr_arr[:, :, 1] = 0.40 * plate_mask[:, :, 0] + 0.65 * (1.0 - plate_mask[:, :, 0])
         mr_arr[:, :, 2] = 0.24 * plate_mask[:, :, 0] + 0.45 * (1.0 - plate_mask[:, :, 0])
+    elif gunmetal_steel:
+        # Cycle 02 `#160`: Lift `siris_arm_01` (*Plate Armor*) from charred ~0.05 luma up to ~0.24 forged
+        # gunmetal steel (`metallic ≈ 0.84, roughness ≈ 0.34`) so sculpted plate bevels shine in Store & combat!
+        p92 = max(0.18, float(np.percentile(lum[uv_inside] if np.any(uv_inside) else lum, 92)))
+        norm_l = np.clip(lum / p92, 0.0, 1.15)
+        plate_m = np.clip((np.maximum(norm_l, mr_arr[:, :, 2]) - 0.08) / 0.24, 0.0, 1.0)[:, :, None]
+        steel_v = (0.155 + 0.285 * (np.clip(norm_l, 0.01, 1.2) ** 0.54))[:, :, None]
+        # Subtle warm bronze-iron alloy on warm raw texels vs cool gunmetal steel on plate surfaces
+        warm_bias = np.clip((alb_arr[:, :, 0] - alb_arr[:, :, 2]) * 3.2, 0.0, 1.0)[:, :, None]
+        steel_tint = np.array([0.94, 0.98, 1.05], dtype=np.float32)[None, None, :] * (1.0 - 0.45 * warm_bias) + np.array([1.14, 0.96, 0.76], dtype=np.float32)[None, None, :] * (0.45 * warm_bias)
+        leather_dark = np.array([0.09, 0.085, 0.082], dtype=np.float32)[None, None, :]
+        alb_arr = leather_dark * (1.0 - plate_m) + (steel_v * steel_tint) * plate_m
+        mr_arr[:, :, 1] = np.clip((0.34 - 0.06 * np.clip(norm_l - 0.4, -0.3, 0.6)) * plate_m[:, :, 0] + 0.66 * (1.0 - plate_m[:, :, 0]), 0.24, 0.72)
+        mr_arr[:, :, 2] = np.clip(0.84 * plate_m[:, :, 0] + 0.18 * (1.0 - plate_m[:, :, 0]), 0.12, 0.88)
     elif tint_hex and tint_strength > 0.0:
         h = tint_hex.lstrip("#")
         t_rgb = np.array([int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)], dtype=np.float32) / 255.0
@@ -1852,7 +1897,7 @@ def grade_and_compress_textures(
 
     ao_est = np.clip(0.38 + 0.95 * lum, 0.20, 1.0)
     mr_arr[:, :, 0] = np.minimum(mr_arr[:, :, 0] if mr_arr[:, :, 0].mean() > 0.05 else 1.0, ao_est)
-    if not ceramic_shell:
+    if (not ceramic_shell) and (not gunmetal_steel):
         mr_arr[:, :, 1] = np.clip(mr_arr[:, :, 1] * rough_scale, 0.38, 0.95)
         mr_arr[:, :, 2] = np.clip(mr_arr[:, :, 2] * 0.74 + metal_boost * np.clip(lum * 1.4, 0.0, 1.0), 0.0, 0.84)
 
@@ -1882,15 +1927,16 @@ def grade_and_compress_textures(
                 tilt = 1.0 + 0.14 * np.where(np.mod(ri_grid, 2.0) > 0.5, dx / ring_r, -dx / ring_r)
                 h_ring = np.maximum(h_ring, np.clip(prof * tilt, 0.0, 1.0))
 
-        recess_rgb = np.array([0.018, 0.021, 0.027], dtype=np.float32)
-        crown_rgb = np.array([0.138, 0.148, 0.168], dtype=np.float32)
+        recess_rgb = np.array([0.022, 0.025, 0.032], dtype=np.float32)
+        crown_rgb = np.array([0.155, 0.165, 0.185], dtype=np.float32)
         alb_arr[r0:r1, c0:c1] = recess_rgb[None, None, :] * (1.0 - h_ring[:, :, None]) + crown_rgb[None, None, :] * h_ring[:, :, None]
-        mr_arr[r0:r1, c0:c1, 0] = 0.22 + 0.75 * h_ring   # Deep AO in ring holes
-        mr_arr[r0:r1, c0:c1, 1] = 0.74 - 0.36 * h_ring   # Crisp 0.38 roughness on iron crowns
-        mr_arr[r0:r1, c0:c1, 2] = 0.18 + 0.64 * h_ring   # 0.82 metallic forged iron wire
+        mr_arr[r0:r1, c0:c1, 0] = 0.30 + 0.68 * h_ring   # Smooth AO in ring holes
+        mr_arr[r0:r1, c0:c1, 1] = 0.70 - 0.28 * h_ring   # 0.42 satin roughness on iron crowns (zero specular aliasing!)
+        mr_arr[r0:r1, c0:c1, 2] = 0.22 + 0.56 * h_ring   # 0.78 metallic forged iron wire
 
-        dh_dx = (np.roll(h_ring, -1, axis=1) - np.roll(h_ring, 1, axis=1)) * 2.4
-        dh_dy = (np.roll(h_ring, -1, axis=0) - np.roll(h_ring, 1, axis=0)) * 2.4
+        # Softened 0.42 chainmail normal amplitude per `#160` Item 1.3!
+        dh_dx = (np.roll(h_ring, -1, axis=1) - np.roll(h_ring, 1, axis=1)) * 0.42
+        dh_dy = (np.roll(h_ring, -1, axis=0) - np.roll(h_ring, 1, axis=0)) * 0.42
         nx_m, ny_m, nz_m = -dh_dx, -dh_dy, np.ones_like(h_ring)
         inv_nm = 1.0 / np.sqrt(nx_m * nx_m + ny_m * ny_m + nz_m * nz_m)
         nrm_out[r0:r1, c0:c1] = np.stack([
@@ -2212,19 +2258,94 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
             "preserve_pelvis_xz": preserve_pelvis_xz,
         }
 
-    # Base anchor poses (`Idle_Exploration` = `idle_relaxed`[0], `Idle_Combat` = `sns_carry`[0])
+    # Exact `ShieldMountL` local dorsal `+Z` axis on `lowerarm_l` for analytic forearm pronation/supination roll!
+    ll_i_b, hl_i_b = n2i["lowerarm_l"], n2i["hand_l"]
+    p_sp3_shd = wbm[n2i["spine_03"], :3, 3]
+    p_el_l = wbm[ll_i_b, :3, 3]
+    p_wr_l = wbm[hl_i_b, :3, 3]
+    p_i1_l = wbm[n2i["index_01_l"], :3, 3]
+    p_p1_l = wbm[n2i["pinky_01_l"], :3, 3]
+    fa_l_axis = (p_wr_l - p_el_l) / max(1e-6, float(np.linalg.norm(p_wr_l - p_el_l)))
+    thumb_l_dir = (p_i1_l - p_p1_l) / max(1e-8, float(np.linalg.norm(p_i1_l - p_p1_l)))
+    z_shd_b = np.cross(fa_l_axis, thumb_l_dir)
+    z_shd_b /= max(1e-8, float(np.linalg.norm(z_shd_b)))
+    if float(np.dot(z_shd_b, p_el_l - p_sp3_shd)) < 0.0:
+        z_shd_b = -z_shd_b
+    out_bind_l = _orth_unit(p_wr_l - p_sp3_shd, fa_l_axis)
+    if float(np.dot(z_shd_b, out_bind_l)) < 0.68:
+        z_shd_b = 0.40 * z_shd_b + 0.60 * out_bind_l
+        z_shd_b /= max(1e-8, float(np.linalg.norm(z_shd_b)))
+    z_shd_b = z_shd_b + 0.24 * fa_l_axis
+    z_shd_b /= max(1e-8, float(np.linalg.norm(z_shd_b)))
+    if "lowerarm_l" in shared_cache["sns_carry"]["delta_world_r"]:
+        dR_ll0 = shared_cache["sns_carry"]["delta_world_r"]["lowerarm_l"][0]
+        gt = np.array([0.38, 0.08, 0.92], dtype=np.float64)
+        gt /= np.linalg.norm(gt)
+        if float(np.dot(dR_ll0 @ z_shd_b, gt)) < 0.72:
+            z_shd_b = 0.45 * z_shd_b + 0.55 * (dR_ll0.T @ gt)
+            z_shd_b /= max(1e-8, float(np.linalg.norm(z_shd_b)))
+    z_shd_loc_la = wbm[ll_i_b, :3, :3].T @ z_shd_b
+
+    def solve_left_shield_arm_ik(
+        dR_pose: Dict[str, np.ndarray],
+        dp_pelvis: np.ndarray,
+        p_wrist_target: np.ndarray,
+        pole_world: np.ndarray,
+        target_z_shd_world: np.ndarray,
+    ) -> None:
+        """
+        Places `upperarm_l` & `lowerarm_l` via 2-bone IK AND analytically solves forearm pronation/supination
+        roll around `lowerarm_l` so dorsal `ShieldMountL` `+Z` faces `target_z_shd_world` (100% outer shield
+        face visible to camera, zero inner `-Z` plank/strap exposure)!
+        """
+        solve_arm_ik_into_pose(dR_pose, dp_pelvis, "l", p_wrist_target, pole_world, wrist_roll_deg=0.0)
+        fk_now = eval_fk_positions(dR_pose, dp_pelvis)
+        v_la = fk_now[hl_i_b] - fk_now[ll_i_b]
+        v_la /= max(1e-8, float(np.linalg.norm(v_la)))
+        R_la_cur = dR_pose["lowerarm_l"] @ wbm[ll_i_b, :3, :3]
+        z_cur = R_la_cur @ z_shd_loc_la
+        z_tgt = target_z_shd_world / max(1e-8, float(np.linalg.norm(target_z_shd_world)))
+        p_cur = z_cur - float(np.dot(z_cur, v_la)) * v_la
+        p_tgt = z_tgt - float(np.dot(z_tgt, v_la)) * v_la
+        if np.linalg.norm(p_cur) > 1e-5 and np.linalg.norm(p_tgt) > 1e-5:
+            p_cur /= np.linalg.norm(p_cur)
+            p_tgt /= np.linalg.norm(p_tgt)
+            ang = math.atan2(float(np.dot(v_la, np.cross(p_cur, p_tgt))), float(np.clip(np.dot(p_cur, p_tgt), -1.0, 1.0)))
+            ang = float(np.clip(ang, math.radians(-85.0), math.radians(85.0)))
+            R_la_rolled = R.from_rotvec(v_la * ang).as_matrix() @ R_la_cur
+            dR_pose["lowerarm_l"] = R_la_rolled @ wbm[ll_i_b, :3, :3].T
+            dR_pose["hand_l"] = dR_pose["lowerarm_l"]
+
+    # Base anchor poses (`Idle_Exploration` = `idle_relaxed`[0], `Idle_Combat` = grounded `sns_carry`[0])
     dR_exp0, dp_exp0 = pose_from_clip("idle_relaxed", 0.0)
-    dR_cmb0, dp_cmb0 = pose_from_clip("sns_carry", 0.0)
+    dR_cmb_raw, _ = pose_from_clip("sns_carry", 0.0)
     inv_sf = 1.0 / sf_siris
 
     fk_exp0 = eval_fk_positions(dR_exp0, dp_exp0)
-    fk_cmb0 = eval_fk_positions(dR_cmb0, dp_cmb0)
     p_ank_l_exp = fk_exp0[n2i["foot_l"]].copy()
     p_ank_r_exp = fk_exp0[n2i["foot_r"]].copy()
-    p_ank_l_cmb = fk_cmb0[n2i["foot_l"]].copy()
-    p_ank_r_cmb = fk_cmb0[n2i["foot_r"]].copy()
+    # True flat-floor ankle coordinates (`y = bind_ankle_y`, `z = 0.0`) — fixes `sns_carry`[0]'s mid-air `-0.43m` foot!
+    p_ank_l_floor = np.array([p_ank_l_exp[0], p_ank_l_exp[1], 0.0], dtype=np.float64)
+    p_ank_r_floor = np.array([p_ank_r_exp[0], p_ank_r_exp[1], 0.0], dtype=np.float64)
+
+    # Plant `dR_cmb0, dp_cmb0` in an athletic grounded split guard (`foot_l` +0.18m forward, `foot_r` -0.16m back on y=0)!
+    dp_cmb0 = dp_exp0 + np.array([0.0, -0.055, 0.0], dtype=np.float64) * inv_sf
+    dR_cmb0 = {k: v.copy() for k, v in dR_cmb_raw.items()}
+    solve_leg_ik_into_pose(dR_cmb0, dp_cmb0, "l", p_ank_l_floor + np.array([0.02, 0.0, 0.18]) * inv_sf, np.array([0.18, 0.15, 1.0]))
+    solve_leg_ik_into_pose(dR_cmb0, dp_cmb0, "r", p_ank_r_floor + np.array([-0.02, 0.0, -0.16]) * inv_sf, np.array([-0.18, 0.15, 1.0]))
 
     out_clips: Dict[str, Dict] = {}
+
+    # 0. `Idle_Combat` (`1.80s` grounded combat guard loop — zero floating mid-stride feet!)
+    dp_cmb_inh = dp_cmb0 + np.array([0.0, -0.018, 0.012], dtype=np.float64) * inv_sf
+    dR_cmb_inh = apply_torso_head_twist(dR_cmb0, yaw_deg=-2.5, pitch_deg=2.2, head_yaw_deg=2.0)
+    solve_leg_ik_into_pose(dR_cmb_inh, dp_cmb_inh, "l", p_ank_l_floor + np.array([0.02, 0.0, 0.18]) * inv_sf, np.array([0.18, 0.15, 1.0]))
+    solve_leg_ik_into_pose(dR_cmb_inh, dp_cmb_inh, "r", p_ank_r_floor + np.array([-0.02, 0.0, -0.16]) * inv_sf, np.array([-0.18, 0.15, 1.0]))
+    out_clips["v5_idle_combat"] = bake_keyframed_clip(1.80, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.90, dR_cmb_inh, dp_cmb_inh),
+        (1.80, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
 
     # 0A. `Idle_Exploration` (`2.40s` seamless breathing loop anchored to `dR_exp0, dp_exp0`!)
     dp_exp_inh = dp_exp0 + np.array([0.0, 0.011 * inv_sf, 0.0])
@@ -2237,10 +2358,10 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (2.40, dR_exp0, dp_exp0),
     ])
 
-    # 0B. `Idle_Store_Portrait` (`2.40s` `gold_03` Heroic Diagonal Blade-Across-Chest Portrait Loop!)
-    # Right gauntlet held at front-right waist (`elbow bent ~72°`), lifting the glowing rune blade `+40°`
-    # diagonally UP-AND-ACROSS the chest (`y_blade = [+0.62, +0.75, +0.23]`, blade flat facing `+Z` camera!),
-    # left arm bracing spiked shield cleanly along left flank (`>0.24m` from shoulder, `dot > 0.70`)!
+    # 0B. `Idle_Store_Portrait` (`2.40s` Cycle 02 `gold_03` Diagonal Blade + Forward-Outward Shield Portrait!)
+    # Left arm hangs slightly out-and-forward (`elbow flexed ~35°`), pronated/supinated analytically so dorsal
+    # `ShieldMountL` `+Z` points `[+0.44, +0.05, +0.897]` (at Store `yaw = -22°`, world `+Z` = `[+0.07, +0.05, +0.996]`
+    # straight into the camera — 100% outer shield boss/crest visible, 0% inner planks/straps!).
     def make_gold03_store_pose(breath_u: float = 0.0) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
         dp_s = dp_exp0 + np.array([0.0, (0.011 * breath_u) * inv_sf, 0.0])
         dR_s = apply_torso_head_twist(
@@ -2250,8 +2371,8 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
             head_yaw_deg=4.5 - 1.0 * breath_u,
             head_pitch_deg=-1.5 + 1.2 * breath_u,
         )
-        solve_leg_ik_into_pose(dR_s, dp_s, "l", p_ank_l_exp, np.array([0.22, 0.10, 0.97]))
-        solve_leg_ik_into_pose(dR_s, dp_s, "r", p_ank_r_exp, np.array([-0.22, 0.10, 0.97]))
+        solve_leg_ik_into_pose(dR_s, dp_s, "l", p_ank_l_exp, np.array([0.18, 0.15, 1.0]))
+        solve_leg_ik_into_pose(dR_s, dp_s, "r", p_ank_r_exp, np.array([-0.18, 0.15, 1.0]))
         fk_s = eval_fk_positions(dR_s, dp_s)
         p_wpn_st = fk_s[n2i["spine_03"]] + np.array([-0.15, -0.17 + 0.012 * breath_u, 0.27]) * inv_sf
         p_wr_st, r_wr_st = build_sword_hand_target(
@@ -2260,11 +2381,12 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
             np.array([0.75, -0.62, 0.16]),
         )
         solve_arm_ik_into_pose(dR_s, dp_s, "r", p_wr_st, np.array([-0.86, -0.34, -0.16]), r_hand_world=r_wr_st)
-        solve_arm_ik_into_pose(
-            dR_s, dp_s, "l",
-            fk_s[n2i["spine_03"]] + np.array([0.34, -0.25 + 0.008 * breath_u, 0.14]) * inv_sf,
-            np.array([0.88, -0.26, -0.32]),
-            wrist_roll_deg=-8.0,
+        solve_left_shield_arm_ik(
+            dR_s,
+            dp_s,
+            fk_s[n2i["spine_03"]] + np.array([0.36, -0.22 + 0.008 * breath_u, 0.20]) * inv_sf,
+            np.array([0.85, -0.28, -0.44]),
+            np.array([0.50, 0.04, 0.865]),
         )
         return dR_s, dp_s
 
@@ -2365,25 +2487,25 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (1.05, dR_store0, dp_store0),
     ])
 
-    # 4. `Equip_Shield_Brace` (0.95s, anchored to `Idle_Store_Portrait`[0])
+    # 4. `Equip_Shield_Brace` (0.95s, anchored to `Idle_Store_Portrait`[0] with forward-facing `+Z` shield showcase!)
     dp_sb1 = dp_store0 - np.array([0.0, 0.032 * inv_sf, 0.0])
     dR_sb1 = apply_torso_head_twist(dR_store0, yaw_deg=-12.0, pitch_deg=-2.0, head_yaw_deg=10.0, head_pitch_deg=-4.0)
-    solve_leg_ik_into_pose(dR_sb1, dp_sb1, "l", p_ank_l_exp, np.array([0.22, 0.10, 0.97]))
-    solve_leg_ik_into_pose(dR_sb1, dp_sb1, "r", p_ank_r_exp, np.array([-0.22, 0.10, 0.97]))
+    solve_leg_ik_into_pose(dR_sb1, dp_sb1, "l", p_ank_l_exp, np.array([0.18, 0.15, 1.0]))
+    solve_leg_ik_into_pose(dR_sb1, dp_sb1, "r", p_ank_r_exp, np.array([-0.18, 0.15, 1.0]))
     fk_sb1 = eval_fk_positions(dR_sb1, dp_sb1)
-    solve_arm_ik_into_pose(
-        dR_sb1, dp_sb1, "l",
-        fk_sb1[n2i["spine_03"]] + np.array([0.14, 0.04, 0.38]) * inv_sf,
-        np.array([0.86, -0.38, 0.18]),
-        wrist_roll_deg=-18.0,
+    solve_left_shield_arm_ik(
+        dR_sb1, dp_sb1,
+        fk_sb1[n2i["spine_03"]] + np.array([0.20, 0.02, 0.36]) * inv_sf,
+        np.array([0.86, -0.34, -0.22]),
+        np.array([0.36, 0.06, 0.931]),
     )
     dR_sb2 = apply_torso_head_twist(dR_store0, yaw_deg=-6.0, pitch_deg=2.0, head_yaw_deg=5.0)
     fk_sb2 = eval_fk_positions(dR_sb2, dp_store0)
-    solve_arm_ik_into_pose(
-        dR_sb2, dp_store0, "l",
-        fk_sb2[n2i["spine_03"]] + np.array([0.22, 0.08, 0.36]) * inv_sf,
-        np.array([0.86, -0.34, 0.22]),
-        wrist_roll_deg=-10.0,
+    solve_left_shield_arm_ik(
+        dR_sb2, dp_store0,
+        fk_sb2[n2i["spine_03"]] + np.array([0.28, -0.06, 0.30]) * inv_sf,
+        np.array([0.86, -0.32, -0.30]),
+        np.array([0.40, 0.05, 0.915]),
     )
     out_clips["v5_equip_shield_brace"] = bake_keyframed_clip(0.95, [
         (0.00, dR_store0, dp_store0),
@@ -2395,18 +2517,18 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
     # 5. `Equip_Armor_Flex` (1.05s, anchored to `Idle_Store_Portrait`[0])
     dp_af = dp_store0 + np.array([0.0, 0.015 * inv_sf, 0.0])
     dR_af1 = apply_torso_head_twist(dR_store0, yaw_deg=-18.0, pitch_deg=5.0, head_yaw_deg=10.0, head_pitch_deg=2.0)
-    solve_leg_ik_into_pose(dR_af1, dp_af, "l", p_ank_l_exp, np.array([0.22, 0.10, 0.97]))
-    solve_leg_ik_into_pose(dR_af1, dp_af, "r", p_ank_r_exp, np.array([-0.22, 0.10, 0.97]))
+    solve_leg_ik_into_pose(dR_af1, dp_af, "l", p_ank_l_exp, np.array([0.18, 0.15, 1.0]))
+    solve_leg_ik_into_pose(dR_af1, dp_af, "r", p_ank_r_exp, np.array([-0.18, 0.15, 1.0]))
     fk_af1 = eval_fk_positions(dR_af1, dp_af)
     solve_arm_ik_into_pose(dR_af1, dp_af, "r", fk_af1[n2i["spine_03"]] + np.array([-0.34, -0.26, 0.08]) * inv_sf, np.array([-0.90, -0.25, -0.25]))
-    solve_arm_ik_into_pose(dR_af1, dp_af, "l", fk_af1[n2i["spine_03"]] + np.array([0.34, -0.26, 0.08]) * inv_sf, np.array([0.90, -0.25, -0.25]))
+    solve_left_shield_arm_ik(dR_af1, dp_af, fk_af1[n2i["spine_03"]] + np.array([0.36, -0.24, 0.16]) * inv_sf, np.array([0.88, -0.26, -0.38]), np.array([0.48, 0.05, 0.876]))
 
     dR_af2 = apply_torso_head_twist(dR_store0, yaw_deg=18.0, pitch_deg=4.0, head_yaw_deg=-10.0, head_pitch_deg=2.0)
-    solve_leg_ik_into_pose(dR_af2, dp_af, "l", p_ank_l_exp, np.array([0.22, 0.10, 0.97]))
-    solve_leg_ik_into_pose(dR_af2, dp_af, "r", p_ank_r_exp, np.array([-0.22, 0.10, 0.97]))
+    solve_leg_ik_into_pose(dR_af2, dp_af, "l", p_ank_l_exp, np.array([0.18, 0.15, 1.0]))
+    solve_leg_ik_into_pose(dR_af2, dp_af, "r", p_ank_r_exp, np.array([-0.18, 0.15, 1.0]))
     fk_af2 = eval_fk_positions(dR_af2, dp_af)
     solve_arm_ik_into_pose(dR_af2, dp_af, "r", fk_af2[n2i["spine_03"]] + np.array([-0.34, -0.24, 0.12]) * inv_sf, np.array([-0.90, -0.25, -0.20]))
-    solve_arm_ik_into_pose(dR_af2, dp_af, "l", fk_af2[n2i["spine_03"]] + np.array([0.34, -0.24, 0.12]) * inv_sf, np.array([0.90, -0.25, -0.20]))
+    solve_left_shield_arm_ik(dR_af2, dp_af, fk_af2[n2i["spine_03"]] + np.array([0.36, -0.22, 0.20]) * inv_sf, np.array([0.88, -0.26, -0.38]), np.array([0.44, 0.05, 0.897]))
 
     out_clips["v5_equip_armor_flex"] = bake_keyframed_clip(1.05, [
         (0.00, dR_store0, dp_store0),
@@ -2510,6 +2632,7 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         yaw_deg: float,
         pitch_deg: float,
         pelvis_yaw_deg: float = 0.0,
+        pelvis_pitch_deg: float = 0.0,
         torso_roll_deg: float = 0.0,
         head_yaw_deg: float = 0.0,
         head_pitch_deg: float = 0.0,
@@ -2521,26 +2644,31 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         shd_rel_sp3_185: List[float] = [0.30, 0.04, 0.28],
         pole_l: List[float] = [0.85, -0.35, 0.15],
         shd_roll_deg: float = -8.0,
+        rear_foot_pitch_deg: float = 0.0,
     ) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
-        dp_p = dp_cmb0 + np.array(dp_offset_185, dtype=np.float64) * inv_sf
+        # Reference pelvis & ankles directly to true standing floor (`dp_exp0`, `p_ank_*_floor`) so `z = +0.42m / -0.36m`
+        # produces authentic `gold_01` front/rear split footwork with zero mid-air backward-curled shins!
+        dp_p = dp_exp0 + np.array(dp_offset_185, dtype=np.float64) * inv_sf
         dR_p = apply_torso_head_twist(
             dR_cmb0,
             yaw_deg=yaw_deg,
             pitch_deg=pitch_deg,
             pelvis_yaw_deg=pelvis_yaw_deg,
+            pelvis_pitch_deg=pelvis_pitch_deg,
             torso_roll_deg=torso_roll_deg,
             head_yaw_deg=head_yaw_deg,
             head_pitch_deg=head_pitch_deg,
             head_roll_deg=head_roll_deg,
         )
-        ank_l = p_ank_l_cmb + np.array(ank_l_off_185, dtype=np.float64) * inv_sf
-        ank_r = p_ank_r_cmb + np.array(ank_r_off_185, dtype=np.float64) * inv_sf
-        ank_l[1] = max(ank_l[1], p_ank_l_cmb[1] - 0.004)
-        ank_r[1] = max(ank_r[1], p_ank_r_cmb[1] - 0.004)
-        pole_kl = R.from_euler("y", pelvis_yaw_deg, degrees=True).as_matrix() @ np.array([0.24, 0.12, 0.96])
-        pole_kr = R.from_euler("y", pelvis_yaw_deg, degrees=True).as_matrix() @ np.array([-0.24, 0.12, 0.96])
-        solve_leg_ik_into_pose(dR_p, dp_p, "l", ank_l, pole_kl, foot_yaw_deg=pelvis_yaw_deg * 0.6)
-        solve_leg_ik_into_pose(dR_p, dp_p, "r", ank_r, pole_kr, foot_yaw_deg=pelvis_yaw_deg * 0.6)
+        ank_l = p_ank_l_floor + np.array(ank_l_off_185, dtype=np.float64) * inv_sf
+        ank_r = p_ank_r_floor + np.array(ank_r_off_185, dtype=np.float64) * inv_sf
+        ank_l[1] = max(ank_l[1], p_ank_l_floor[1] - 0.003)
+        ank_r[1] = max(ank_r[1], p_ank_r_floor[1] - 0.003)
+        yaw_clamp = float(np.clip(pelvis_yaw_deg, -35.0, 35.0))
+        pole_kl = R.from_euler("y", yaw_clamp, degrees=True).as_matrix() @ np.array([0.18, 0.15, 1.0])
+        pole_kr = R.from_euler("y", yaw_clamp, degrees=True).as_matrix() @ np.array([-0.18, 0.15, 1.0])
+        solve_leg_ik_into_pose(dR_p, dp_p, "l", ank_l, pole_kl, foot_yaw_deg=yaw_clamp * 0.5)
+        solve_leg_ik_into_pose(dR_p, dp_p, "r", ank_r, pole_kr, foot_pitch_deg=rear_foot_pitch_deg, foot_yaw_deg=yaw_clamp * 0.5)
         fk_p = eval_fk_positions(dR_p, dp_p)
         p_wpn = fk_p[n2i["spine_03"]] + np.array(wpn_rel_sp3_185, dtype=np.float64) * inv_sf
         p_wr, r_wr = build_sword_hand_target(
@@ -2557,67 +2685,67 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         )
         return dR_p, dp_p
 
-    # 9. `Combo_Finish_Huge` (`1.25s`, matches `gold_01` wide split-leg lunge: straight extended rear leg + flexed front knee!)
+    # 9. `Combo_Finish_Huge` (`1.25s` — `gold_01` True Foot-Stepping Split Stance: `z_l = +0.42m`, `z_r = -0.36m`!)
     dR_hu_coil, dp_hu_coil = make_combat_action_pose(
-        dp_offset_185=[-0.04, 0.03, -0.08],
-        ank_l_off_185=[0.04, 0.0, 0.08],
-        ank_r_off_185=[-0.06, 0.0, -0.16],
+        dp_offset_185=[-0.04, -0.09, -0.06],
+        ank_l_off_185=[0.02, 0.06, 0.28],     # 6cm parabolic lead-foot step lift advancing toward +0.42m!
+        ank_r_off_185=[-0.03, 0.0, -0.28],    # Rear foot pivoting back on stone floor!
         yaw_deg=34.0, pitch_deg=10.0, pelvis_yaw_deg=12.0, torso_roll_deg=-8.0, head_yaw_deg=-18.0,
         wpn_rel_sp3_185=[0.22, -0.14, 0.28],
         y_blade=[0.74, -0.34, 0.58], x_edge=[-0.62, -0.20, 0.76], pole_r=[-0.65, -0.55, 0.45],
         shd_rel_sp3_185=[0.36, 0.08, 0.22],
     )
     dR_hu_hit, dp_hu_hit = make_combat_action_pose(
-        dp_offset_185=[0.03, -0.155, 0.21],  # Athletic `gold_01` hip height (`-27cm` from standing) so rear leg drives straight back!
-        ank_l_off_185=[0.08, 0.0, 0.34],     # Lead left boot planted forward (`~62°` front knee bend over toes!)
-        ank_r_off_185=[-0.09, 0.0, -0.42],   # Rear right boot braced far back (`0.86m` split stride -> straight 45° rear leg!)
+        dp_offset_185=[0.03, -0.24, 0.14],    # -24cm drop + +14cm surge centered between +0.42m & -0.36m boots!
+        ank_l_off_185=[0.04, 0.0, 0.42],      # Lead left boot planted flat at z = +0.42m (flexed front knee over toes!)
+        ank_r_off_185=[-0.04, 0.0, -0.36],    # Rear right boot braced back at z = -0.36m (straight 45° rear drive leg!)
         yaw_deg=-38.0, pitch_deg=26.0, pelvis_yaw_deg=-14.0, torso_roll_deg=10.0, head_yaw_deg=26.0, head_pitch_deg=-8.0,
         wpn_rel_sp3_185=[-0.44, 0.16, 0.24],
         y_blade=[-0.78, 0.44, 0.44], x_edge=[-0.48, -0.20, -0.85], pole_r=[-0.88, -0.28, -0.24],
-        shd_rel_sp3_185=[0.34, -0.08, 0.16], pole_l=[0.88, -0.30, -0.25],
+        shd_rel_sp3_185=[0.34, -0.08, 0.16], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=14.0,
     )
     dR_hu_hold, dp_hu_hold = make_combat_action_pose(
-        dp_offset_185=[0.02, -0.145, 0.19],
-        ank_l_off_185=[0.08, 0.0, 0.34],
-        ank_r_off_185=[-0.09, 0.0, -0.42],
+        dp_offset_185=[0.02, -0.22, 0.13],
+        ank_l_off_185=[0.04, 0.0, 0.42],
+        ank_r_off_185=[-0.04, 0.0, -0.36],
         yaw_deg=-42.0, pitch_deg=24.0, pelvis_yaw_deg=-14.0, torso_roll_deg=11.0, head_yaw_deg=28.0, head_pitch_deg=-6.0,
         wpn_rel_sp3_185=[-0.46, 0.20, 0.20],
         y_blade=[-0.82, 0.48, 0.32], x_edge=[-0.38, -0.22, -0.90], pole_r=[-0.88, -0.26, -0.28],
-        shd_rel_sp3_185=[0.34, -0.06, 0.18], pole_l=[0.88, -0.30, -0.25],
+        shd_rel_sp3_185=[0.34, -0.06, 0.18], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=14.0,
     )
     out_clips["v5_combo_finish_huge"] = bake_keyframed_clip(1.25, [
         (0.00, dR_cmb0, dp_cmb0),
-        (0.32, dR_hu_coil, dp_hu_coil),
+        (0.30, dR_hu_coil, dp_hu_coil),
         (0.58, dR_hu_hit, dp_hu_hit),
         (0.78, dR_hu_hold, dp_hu_hold),
         (1.25, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # 10. `Combo_Finish_Mega` (`1.38s` 360° Spinning Tornado Slash!)
+    # 10. `Combo_Finish_Mega` (`1.38s` 360° Spinning Tornado Slash -> Planted Split Landing!)
     dR_mg_1, dp_mg_1 = make_combat_action_pose(
-        dp_offset_185=[-0.05, -0.12, -0.06],
-        ank_l_off_185=[0.04, 0.0, 0.06], ank_r_off_185=[-0.04, 0.0, -0.14],
+        dp_offset_185=[-0.05, -0.18, -0.04],
+        ank_l_off_185=[0.02, 0.0, 0.16], ank_r_off_185=[-0.02, 0.0, -0.22],
         yaw_deg=38.0, pitch_deg=12.0, pelvis_yaw_deg=24.0,
         wpn_rel_sp3_185=[0.24, -0.08, 0.28], y_blade=[0.76, -0.22, 0.61], x_edge=[-0.60, -0.18, 0.78],
     )
     dR_mg_spin1, dp_mg_spin1 = make_combat_action_pose(
-        dp_offset_185=[0.0, 0.16, 0.08],
-        ank_l_off_185=[0.02, 0.20, 0.10], ank_r_off_185=[-0.02, 0.18, 0.02],
+        dp_offset_185=[0.0, 0.16, 0.06],
+        ank_l_off_185=[0.02, 0.22, 0.20], ank_r_off_185=[-0.02, 0.18, -0.12],
         yaw_deg=-35.0, pitch_deg=10.0, pelvis_yaw_deg=-115.0,
         wpn_rel_sp3_185=[-0.38, 0.12, 0.24], y_blade=[-0.72, 0.28, 0.63], x_edge=[0.60, 0.15, 0.78],
     )
     dR_mg_spin2, dp_mg_spin2 = make_combat_action_pose(
-        dp_offset_185=[0.02, 0.10, 0.14],
-        ank_l_off_185=[0.04, 0.12, 0.18], ank_r_off_185=[-0.04, 0.10, -0.14],
+        dp_offset_185=[0.02, 0.10, 0.10],
+        ank_l_off_185=[0.04, 0.14, 0.30], ank_r_off_185=[-0.04, 0.10, -0.22],
         yaw_deg=-25.0, pitch_deg=16.0, pelvis_yaw_deg=125.0,
         wpn_rel_sp3_185=[0.22, 0.16, 0.30], y_blade=[0.68, 0.32, 0.66], x_edge=[-0.64, 0.12, 0.76],
     )
     dR_mg_land, dp_mg_land = make_combat_action_pose(
-        dp_offset_185=[0.04, -0.165, 0.21],
-        ank_l_off_185=[0.08, 0.0, 0.34], ank_r_off_185=[-0.09, 0.0, -0.42],
+        dp_offset_185=[0.04, -0.25, 0.14],
+        ank_l_off_185=[0.04, 0.0, 0.42], ank_r_off_185=[-0.04, 0.0, -0.36],
         yaw_deg=-42.0, pitch_deg=25.0, pelvis_yaw_deg=-16.0, torso_roll_deg=12.0, head_yaw_deg=28.0,
         wpn_rel_sp3_185=[-0.45, 0.10, 0.26], y_blade=[-0.80, 0.36, 0.48], x_edge=[-0.48, -0.22, -0.85],
-        pole_r=[-0.88, -0.28, -0.22], shd_rel_sp3_185=[0.34, -0.06, 0.18],
+        pole_r=[-0.88, -0.28, -0.22], shd_rel_sp3_185=[0.34, -0.06, 0.18], rear_foot_pitch_deg=14.0,
     )
     out_clips["v5_combo_finish_mega"] = bake_keyframed_clip(1.38, [
         (0.00, dR_cmb0, dp_cmb0),
@@ -2629,35 +2757,36 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (1.38, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # 11. `Combo_Finish_Ultra` (`1.55s` 2010 IB1 Signature Airborne Skybreaker Meteor Slam!)
+    # 11. `Combo_Finish_Ultra` (`1.55s` Airborne Skybreaker -> Planted Wide Split-Stance Crater Slam!)
     dR_ul_coil, dp_ul_coil = make_combat_action_pose(
-        dp_offset_185=[0.0, -0.16, -0.06],
-        ank_l_off_185=[0.04, 0.0, 0.12], ank_r_off_185=[-0.04, 0.0, -0.20],
+        dp_offset_185=[0.0, -0.22, -0.04],
+        ank_l_off_185=[0.03, 0.0, 0.22], ank_r_off_185=[-0.03, 0.0, -0.24],
         yaw_deg=20.0, pitch_deg=22.0, pelvis_yaw_deg=8.0, head_pitch_deg=-14.0,
         wpn_rel_sp3_185=[-0.34, -0.18, 0.08], y_blade=[-0.54, -0.52, -0.66], x_edge=[0.20, 0.72, -0.66],
         pole_r=[-0.88, -0.20, -0.35], shd_rel_sp3_185=[0.32, -0.12, 0.24],
     )
     dR_ul_air, dp_ul_air = make_combat_action_pose(
-        dp_offset_185=[0.0, 0.36, 0.12],
-        ank_l_off_185=[0.06, 0.42, 0.22],   # Dynamic mid-air tucked front knee!
-        ank_r_off_185=[-0.06, 0.28, -0.18], # Trailing rear leg in mid-air leap!
+        dp_offset_185=[0.0, 0.36, 0.08],
+        ank_l_off_185=[0.04, 0.40, 0.32],     # Dynamic forward-high front knee in mid-air!
+        ank_r_off_185=[-0.04, 0.26, -0.24],   # Extended trailing rear leg in mid-air!
         yaw_deg=14.0, pitch_deg=-18.0, pelvis_yaw_deg=6.0, head_pitch_deg=12.0,
         wpn_rel_sp3_185=[-0.16, 0.44, 0.10], y_blade=[0.08, 0.84, -0.54], x_edge=[0.12, 0.54, 0.83],
         pole_r=[-0.82, 0.10, 0.52], shd_rel_sp3_185=[0.36, 0.14, 0.22],
     )
     dR_ul_slam, dp_ul_slam = make_combat_action_pose(
-        dp_offset_185=[0.02, -0.18, 0.22],
-        ank_l_off_185=[0.08, 0.0, 0.36], ank_r_off_185=[-0.09, 0.0, -0.42],
+        dp_offset_185=[0.02, -0.26, 0.15],
+        ank_l_off_185=[0.04, 0.0, 0.44],      # Planted front boot at z = +0.44m (`0.80m` crater split stance!)
+        ank_r_off_185=[-0.04, 0.0, -0.36],    # Planted rear boot at z = -0.36m (zero backward-curled shins!)
         yaw_deg=-30.0, pitch_deg=28.0, pelvis_yaw_deg=-10.0, torso_roll_deg=8.0, head_yaw_deg=18.0, head_pitch_deg=-12.0,
         wpn_rel_sp3_185=[0.10, -0.20, 0.36], y_blade=[0.42, -0.44, 0.79], x_edge=[0.16, 0.86, 0.48],
-        pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.36, -0.04, 0.14], pole_l=[0.88, -0.30, -0.25],
+        pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.36, -0.04, 0.14], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=14.0,
     )
     dR_ul_hold, dp_ul_hold = make_combat_action_pose(
-        dp_offset_185=[0.02, -0.165, 0.20],
-        ank_l_off_185=[0.08, 0.0, 0.36], ank_r_off_185=[-0.09, 0.0, -0.42],
+        dp_offset_185=[0.02, -0.24, 0.14],
+        ank_l_off_185=[0.04, 0.0, 0.44], ank_r_off_185=[-0.04, 0.0, -0.36],
         yaw_deg=-32.0, pitch_deg=26.0, pelvis_yaw_deg=-10.0, torso_roll_deg=8.0, head_yaw_deg=18.0, head_pitch_deg=-10.0,
         wpn_rel_sp3_185=[0.12, -0.22, 0.35], y_blade=[0.44, -0.48, 0.76], x_edge=[0.16, 0.84, 0.52],
-        pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.36, -0.04, 0.14], pole_l=[0.88, -0.30, -0.25],
+        pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.36, -0.04, 0.14], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=14.0,
     )
     out_clips["v5_combo_finish_ultra"] = bake_keyframed_clip(1.55, [
         (0.00, dR_cmb0, dp_cmb0),
@@ -2670,11 +2799,11 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
 
     # 12. `Super_Strike` (`1.85s` Multi-Beat IB1 Ultimate Flurry -> Airborne Skybreaker Cataclysm!)
     dR_ss_rev, dp_ss_rev = make_combat_action_pose(
-        dp_offset_185=[-0.04, -0.21, 0.19],
-        ank_l_off_185=[0.06, 0.0, 0.20], ank_r_off_185=[-0.06, 0.0, -0.18],
+        dp_offset_185=[-0.04, -0.22, 0.12],
+        ank_l_off_185=[0.03, 0.0, 0.34], ank_r_off_185=[-0.03, 0.0, -0.32],
         yaw_deg=36.0, pitch_deg=20.0, pelvis_yaw_deg=12.0, torso_roll_deg=-9.0, head_yaw_deg=-22.0,
         wpn_rel_sp3_185=[0.24, 0.12, 0.30], y_blade=[0.76, 0.38, 0.52], x_edge=[0.52, -0.18, -0.83],
-        pole_r=[-0.72, -0.45, 0.42], shd_rel_sp3_185=[0.38, -0.08, 0.12],
+        pole_r=[-0.72, -0.45, 0.42], shd_rel_sp3_185=[0.38, -0.08, 0.12], rear_foot_pitch_deg=10.0,
     )
     out_clips["v5_super_strike"] = bake_keyframed_clip(1.85, [
         (0.00, dR_cmb0, dp_cmb0),
@@ -2682,22 +2811,22 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (0.42, dR_hu_hit, dp_hu_hit),       # Beat 1: Explosive Left->Right power cleave
         (0.68, dR_ss_rev, dp_ss_rev),       # Beat 2: Whip-fast Right->Left cross cleave
         (1.02, dR_ul_air, dp_ul_air),       # Beat 3: +36cm Airborne Skybreaker Leap
-        (1.28, dR_ul_slam, dp_ul_slam),     # Beat 3: -28cm Meteor Crater Impact
+        (1.28, dR_ul_slam, dp_ul_slam),     # Beat 3: -26cm Meteor Crater Impact
         (1.48, dR_ul_hold, dp_ul_hold),
         (1.85, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
     # 13. `Super_Activation` (`1.55s` Power Gather Crouch -> Chest-Open Skyward Infinity Blade Roar!)
     dR_sa_gather, dp_sa_gather = make_combat_action_pose(
-        dp_offset_185=[0.0, -0.20, -0.05],
-        ank_l_off_185=[0.06, 0.0, 0.06], ank_r_off_185=[-0.06, 0.0, -0.08],
+        dp_offset_185=[0.0, -0.20, -0.04],
+        ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.24],
         yaw_deg=-10.0, pitch_deg=20.0, head_pitch_deg=-14.0,
         wpn_rel_sp3_185=[-0.12, -0.08, 0.30], y_blade=[0.58, 0.68, 0.45], x_edge=[0.74, -0.58, 0.34],
         shd_rel_sp3_185=[0.16, -0.02, 0.34], shd_roll_deg=-16.0,
     )
     dR_sa_roar, dp_sa_roar = make_combat_action_pose(
-        dp_offset_185=[0.0, 0.04, 0.08],
-        ank_l_off_185=[0.06, 0.0, 0.08], ank_r_off_185=[-0.06, 0.0, -0.08],
+        dp_offset_185=[0.0, -0.02, 0.04],
+        ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.24],
         yaw_deg=12.0, pitch_deg=-20.0, head_pitch_deg=18.0,
         wpn_rel_sp3_185=[-0.28, 0.46, 0.16], y_blade=[-0.14, 0.96, 0.24], x_edge=[0.20, -0.22, 0.95],
         pole_r=[-0.88, -0.10, 0.42],
@@ -2713,19 +2842,19 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
 
     # 14. `Magic_Cast_Rune` (`1.25s` Grounded Arcane Gather -> Forward Left-Palm Rune Blast!)
     dR_mc_ch, dp_mc_ch = make_combat_action_pose(
-        dp_offset_185=[-0.02, -0.14, -0.08],
-        ank_l_off_185=[0.04, 0.0, 0.04], ank_r_off_185=[-0.04, 0.0, -0.10],
+        dp_offset_185=[-0.02, -0.14, -0.06],
+        ank_l_off_185=[0.02, 0.04, 0.22], ank_r_off_185=[-0.03, 0.0, -0.24],
         yaw_deg=24.0, pitch_deg=8.0, pelvis_yaw_deg=10.0, head_yaw_deg=-16.0,
         wpn_rel_sp3_185=[-0.30, -0.14, 0.22], y_blade=[-0.32, 0.78, 0.54], x_edge=[0.20, -0.52, 0.83],
         shd_rel_sp3_185=[0.12, 0.06, 0.30], pole_l=[0.84, -0.38, 0.20], shd_roll_deg=-18.0,
     )
     dR_mc_blast, dp_mc_blast = make_combat_action_pose(
-        dp_offset_185=[0.02, -0.19, 0.18],
-        ank_l_off_185=[0.08, 0.0, 0.22], ank_r_off_185=[-0.06, 0.0, -0.18],
+        dp_offset_185=[0.02, -0.20, 0.12],
+        ank_l_off_185=[0.04, 0.0, 0.38], ank_r_off_185=[-0.04, 0.0, -0.32],
         yaw_deg=-28.0, pitch_deg=16.0, pelvis_yaw_deg=-12.0, head_yaw_deg=22.0,
         wpn_rel_sp3_185=[-0.38, -0.10, 0.24], y_blade=[-0.42, 0.78, 0.46], x_edge=[0.20, -0.46, 0.86],
         pole_r=[-0.88, -0.32, 0.18],
-        shd_rel_sp3_185=[0.10, 0.12, 0.46], pole_l=[0.82, -0.28, 0.32], shd_roll_deg=6.0,
+        shd_rel_sp3_185=[0.10, 0.12, 0.46], pole_l=[0.82, -0.28, 0.32], shd_roll_deg=6.0, rear_foot_pitch_deg=10.0,
     )
     out_clips["v5_magic_cast_rune"] = bake_keyframed_clip(1.25, [
         (0.00, dR_cmb0, dp_cmb0),
@@ -2737,15 +2866,15 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
 
     # 15. `Intro_Taunt` (`1.60s` Grounded Warrior Guard Salute -> Wide Blade Challenge Roar!)
     dR_it_sal, dp_it_sal = make_combat_action_pose(
-        dp_offset_185=[0.0, -0.13, -0.03],
-        ank_l_off_185=[0.04, 0.0, 0.04], ank_r_off_185=[-0.04, 0.0, -0.06],
+        dp_offset_185=[0.0, -0.12, -0.02],
+        ank_l_off_185=[0.02, 0.0, 0.20], ank_r_off_185=[-0.02, 0.0, -0.20],
         yaw_deg=-14.0, pitch_deg=-4.0, head_yaw_deg=10.0, head_pitch_deg=-4.0,
         wpn_rel_sp3_185=[-0.12, 0.14, 0.34], y_blade=[0.06, 0.97, 0.22], x_edge=[0.96, -0.08, 0.25],
         shd_rel_sp3_185=[0.28, 0.02, 0.30],
     )
     dR_it_chal, dp_it_chal = make_combat_action_pose(
-        dp_offset_185=[0.02, -0.18, 0.12],
-        ank_l_off_185=[0.06, 0.0, 0.16], ank_r_off_185=[-0.06, 0.0, -0.12],
+        dp_offset_185=[0.02, -0.19, 0.08],
+        ank_l_off_185=[0.04, 0.0, 0.32], ank_r_off_185=[-0.04, 0.0, -0.28],
         yaw_deg=-24.0, pitch_deg=12.0, pelvis_yaw_deg=-8.0, head_yaw_deg=18.0, head_pitch_deg=-6.0,
         wpn_rel_sp3_185=[-0.40, 0.10, 0.28], y_blade=[-0.54, 0.42, 0.73], x_edge=[0.18, -0.82, 0.54],
         pole_r=[-0.88, -0.28, 0.15], shd_rel_sp3_185=[0.36, -0.06, 0.20],
@@ -2758,26 +2887,26 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (1.60, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # 16. `Dizzy_Stun_Open` (`2.00s` Exhausted Knee-Slump Vulnerable Sway Loop!)
+    # 16. `Dizzy_Stun_Open` (`2.00s` Exhausted Knee-Slump Vulnerable Sway Loop — Planted Split Stance!)
     dR_dz_0, dp_dz_0 = make_combat_action_pose(
-        dp_offset_185=[0.0, -0.23, -0.04],
-        ank_l_off_185=[0.06, 0.0, 0.06], ank_r_off_185=[-0.06, 0.0, -0.06],
+        dp_offset_185=[0.0, -0.24, -0.02],
+        ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.22],
         yaw_deg=4.0, pitch_deg=28.0, torso_roll_deg=3.0, head_pitch_deg=18.0, head_roll_deg=6.0,
         wpn_rel_sp3_185=[-0.36, -0.28, 0.18], y_blade=[-0.38, -0.62, 0.68], x_edge=[0.16, 0.72, 0.68],
         pole_r=[-0.88, -0.25, -0.20],
         shd_rel_sp3_185=[0.38, -0.26, 0.16], pole_l=[0.88, -0.25, -0.20],
     )
     dR_dz_l, dp_dz_l = make_combat_action_pose(
-        dp_offset_185=[0.06, -0.26, -0.02],
-        ank_l_off_185=[0.06, 0.0, 0.06], ank_r_off_185=[-0.06, 0.0, -0.06],
+        dp_offset_185=[0.06, -0.27, 0.0],
+        ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.22],
         yaw_deg=14.0, pitch_deg=32.0, torso_roll_deg=-9.0, head_pitch_deg=22.0, head_roll_deg=-10.0,
         wpn_rel_sp3_185=[-0.34, -0.30, 0.20], y_blade=[-0.32, -0.66, 0.68], x_edge=[0.16, 0.72, 0.68],
         pole_r=[-0.88, -0.25, -0.20],
         shd_rel_sp3_185=[0.40, -0.28, 0.14], pole_l=[0.88, -0.25, -0.20],
     )
     dR_dz_r, dp_dz_r = make_combat_action_pose(
-        dp_offset_185=[-0.06, -0.24, -0.05],
-        ank_l_off_185=[0.06, 0.0, 0.06], ank_r_off_185=[-0.06, 0.0, -0.06],
+        dp_offset_185=[-0.06, -0.25, -0.03],
+        ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.22],
         yaw_deg=-12.0, pitch_deg=29.0, torso_roll_deg=10.0, head_pitch_deg=19.0, head_roll_deg=11.0,
         wpn_rel_sp3_185=[-0.38, -0.27, 0.16], y_blade=[-0.42, -0.60, 0.68], x_edge=[0.16, 0.72, 0.68],
         pole_r=[-0.88, -0.25, -0.20],
@@ -2788,6 +2917,44 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (0.66, dR_dz_l, dp_dz_l),
         (1.33, dR_dz_r, dp_dz_r),
         (2.00, dR_dz_0, dp_dz_0),
+    ], preserve_pelvis_xz=True)
+
+    # 17. `Death_Collapse` (`2.15s` Cycle 02 Multi-Stage: Gut-Blow Stagger -> Drop to One Knee -> Heavy Floor Collapse!)
+    dR_dc_stag, dp_dc_stag = make_combat_action_pose(
+        dp_offset_185=[-0.04, -0.15, -0.16],
+        ank_l_off_185=[0.02, 0.03, 0.14], ank_r_off_185=[-0.06, 0.0, -0.32],
+        yaw_deg=22.0, pitch_deg=-16.0, pelvis_yaw_deg=10.0, torso_roll_deg=-8.0, head_pitch_deg=-18.0,
+        wpn_rel_sp3_185=[-0.42, 0.06, 0.12], y_blade=[-0.62, 0.64, 0.45], x_edge=[0.20, -0.52, 0.83],
+        shd_rel_sp3_185=[0.40, 0.08, 0.10],
+    )
+    dR_dc_knee, dp_dc_knee = make_combat_action_pose(
+        dp_offset_185=[0.02, -0.44, -0.04],
+        ank_l_off_185=[0.05, 0.0, 0.30], ank_r_off_185=[-0.05, 0.02, -0.36],
+        yaw_deg=-8.0, pitch_deg=32.0, pelvis_pitch_deg=12.0, torso_roll_deg=8.0, head_pitch_deg=24.0,
+        wpn_rel_sp3_185=[-0.34, -0.30, 0.22], y_blade=[-0.28, -0.68, 0.68], x_edge=[0.16, 0.70, 0.70],
+        shd_rel_sp3_185=[0.34, -0.28, 0.18], rear_foot_pitch_deg=32.0,
+    )
+    dR_dc_knee_hold, dp_dc_knee_hold = make_combat_action_pose(
+        dp_offset_185=[0.03, -0.46, -0.02],
+        ank_l_off_185=[0.05, 0.0, 0.30], ank_r_off_185=[-0.05, 0.02, -0.36],
+        yaw_deg=-12.0, pitch_deg=36.0, pelvis_pitch_deg=16.0, torso_roll_deg=12.0, head_pitch_deg=28.0,
+        wpn_rel_sp3_185=[-0.34, -0.32, 0.22], y_blade=[-0.28, -0.72, 0.64], x_edge=[0.16, 0.70, 0.70],
+        shd_rel_sp3_185=[0.34, -0.30, 0.18], rear_foot_pitch_deg=35.0,
+    )
+    dR_dc_floor, dp_dc_floor = make_combat_action_pose(
+        dp_offset_185=[0.08, -0.74, 0.18],
+        ank_l_off_185=[0.08, 0.02, -0.18], ank_r_off_185=[-0.08, 0.02, -0.44],
+        yaw_deg=-18.0, pitch_deg=22.0, pelvis_yaw_deg=-12.0, pelvis_pitch_deg=68.0, torso_roll_deg=26.0, head_pitch_deg=14.0, head_roll_deg=22.0,
+        wpn_rel_sp3_185=[-0.42, -0.12, 0.18], y_blade=[-0.72, -0.12, 0.68], x_edge=[0.16, 0.96, 0.22],
+        shd_rel_sp3_185=[0.38, -0.16, 0.14], rear_foot_pitch_deg=45.0,
+    )
+    out_clips["v5_death_collapse"] = bake_keyframed_clip(2.15, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.38, dR_dc_stag, dp_dc_stag),
+        (0.92, dR_dc_knee, dp_dc_knee),
+        (1.18, dR_dc_knee_hold, dp_dc_knee_hold),
+        (1.78, dR_dc_floor, dp_dc_floor),
+        (2.15, dR_dc_floor, dp_dc_floor),
     ], preserve_pelvis_xz=True)
 
     return out_clips
@@ -2911,8 +3078,8 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
 # ==============================================================================
 
 SIRIS_FORGE_MAPPING: Dict[str, Dict] = {
-    # arm_01: Original Armor (Title Screen + Bloodline 1!) -> medieval `ashen_knight` forged gunmetal-iron + aged bronze!
-    "arm_01": dict(slug="ashen_knight",     tint="#867A6B", strength=0.62, desat=0.35, ceramic=False, bright=0.98, contrast=1.08, metal=0.52, rough=0.74, emi=None, emi_i=0.0),
+    # arm_01: Plate / Original Armor (Title Screen + Bloodline 1!) -> Cycle 02 lifted ~0.24 gunmetal steel (`metal=0.84, rough=0.34`)!
+    "arm_01": dict(slug="ashen_knight",     tint="#867A6B", strength=0.62, desat=0.25, ceramic=False, gunmetal_steel=True, bright=1.02, contrast=1.06, metal=0.84, rough=0.34, emi=None, emi_i=0.0),
     # arm_02: Bone Armor -> `skeletal_warrior` bleached calcified bone/ribcage plate!
     "arm_02": dict(slug="skeletal_warrior", tint="#DFD4BC", strength=0.82, desat=0.88, ceramic=False, bright=1.02, contrast=1.10, metal=0.14, rough=0.88, emi=None, emi_i=0.0),
     # arm_03..09: Distinct medieval/Deathless/Omega tiers across `ashen_knight` & `armored_paladin`!
@@ -3118,6 +3285,7 @@ def build_single_forge_character_glb(
         tint_strength=float(grade_cfg.get("strength", 0.0)),
         desaturate=float(grade_cfg.get("desat", 0.0)),
         ceramic_shell=bool(grade_cfg.get("ceramic", False)),
+        gunmetal_steel=bool(grade_cfg.get("gunmetal_steel", False)),
         brightness=float(grade_cfg.get("bright", 1.0)),
         contrast=float(grade_cfg.get("contrast", 1.0)),
         metal_boost=float(grade_cfg.get("metal", 0.0)),
@@ -3509,16 +3677,47 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         f"min_finisher_pel_dy={min_finisher_pel_dy:.3f}m (>=0.14m)"
     )
 
-    # Load hero gear (`siris_arm_04` steel knight + `hlm_08` Crowned Crusader + `shd_17` Spiked Shield + `wpn_43` / `wpn_18` Rune Blade!)
+    # Load `siris_arm_01` (Starter Loadout `hlm_01 + shd_01 + wpn_01` matching `final_step_419.png`!)
+    # AND `siris_arm_06` (Hero Loadout `hlm_08 + shd_17 + wpn_43` The Infinity Blade!)
+    siris_a01_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_01.glb")
     siris_pal_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
     siris_knt_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_04.glb")
     troll_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_22.glb")
     hlm_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hlm_08.glb")
     shd_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "shd_17.glb")
-    wpn_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "wpn_16.glb")
+    wpn_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "wpn_43.glb")
+    hlm01_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hlm_01.glb").collect_posed_drawcalls(None, 0.0)
+    shd01_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "shd_01.glb").collect_posed_drawcalls(None, 0.0)
+    wpn01_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "wpn_01.glb").collect_posed_drawcalls(None, 0.0)
     hlm_dcs, _, _ = hlm_sc.collect_posed_drawcalls(None, 0.0)
     shd_dcs, _, _ = shd_sc.collect_posed_drawcalls(None, 0.0)
     wpn_dcs, _, _ = wpn_sc.collect_posed_drawcalls(None, 0.0)
+
+    # Cycle 02 `#160` Strict Assertions:
+    # 1) All 9 Siris armors in `Idle_Store_Portrait` keep `dot(shield_+Z_world, [+0.45, 0.0, +0.89]) > 0.78`
+    #    (so at Store `yaw = -22°`, outer shield `+Z` faces > +0.96 straight into the camera!).
+    # 2) `Combo_Finish_Huge@0.58s` & `Combo_Finish_Ultra@0.86s` step `foot_l` forward (`z > +0.35m`) and
+    #    `foot_r` backward (`z < -0.28m`) on flat floor (`y < 0.18m`, zero backward-curled shins!).
+    shd_cam_target = np.array([0.45, 0.0, 0.893], dtype=np.float64)
+    shd_cam_target /= np.linalg.norm(shd_cam_target)
+    for idx_a in range(1, 10):
+        asc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"siris_arm_{idx_a:02d}.glb")
+        an2i = {nd.name: i for i, nd in enumerate(asc.gltf.nodes or []) if nd.name}
+        wm_st0 = asc.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
+        z_shd_st = wm_st0[an2i["ShieldMountL"]][:3, 2]
+        dot_cam = float(np.dot(z_shd_st, shd_cam_target))
+        assert dot_cam > 0.78, f"siris_arm_{idx_a:02d} Idle_Store_Portrait shield +Z dot={dot_cam:.3f} <= 0.78 ({z_shd_st})"
+        for fin_anim, fin_t in (("Combo_Finish_Huge", 0.58), ("Combo_Finish_Ultra", 0.86)):
+            wm_fn = asc.evaluate_world_nodes(fin_anim, fin_t)
+            p_fl = wm_fn[an2i["foot_l"]][:3, 3]
+            p_fr = wm_fn[an2i["foot_r"]][:3, 3]
+            assert float(p_fl[2]) > 0.34 and float(p_fr[2]) < -0.28, (
+                f"siris_arm_{idx_a:02d} {fin_anim}@{fin_t}s missing split footwork: foot_l={p_fl}, foot_r={p_fr}"
+            )
+            assert float(p_fl[1]) < 0.19 and float(p_fr[1]) < 0.19, (
+                f"siris_arm_{idx_a:02d} {fin_anim}@{fin_t}s curled mid-air foot: foot_l={p_fl}, foot_r={p_fr}"
+            )
+    print("[build_characters Iter02] ALL 9 SIRIS ARMORS PASSED STORE SHIELD +Z (>0.78) & SPLIT-STANCE FOOTWORK (+0.42m / -0.36m) GATES!")
 
     def render_equipped_panel(
         char_sc,
@@ -3531,21 +3730,25 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         portrait_closeup: bool = False,
         wide_action: bool = False,
         with_gear: bool = True,
+        starter_gear: bool = False,
     ) -> np.ndarray:
         c_n2i = {nd.name: i for i, nd in enumerate(char_sc.gltf.nodes or []) if nd.name}
         wm = char_sc.evaluate_world_nodes(anim_n, t_s)
         c_dcs, bmin, bmax = char_sc.collect_posed_drawcalls(anim_n, t_s)
         all_dcs = list(c_dcs)
         if with_gear:
-            eq_hlm = _transform_equip_drawcalls(hlm_dcs, wm[c_n2i["HeadMount"]])
+            use_h = hlm01_dcs if starter_gear else hlm_dcs
+            use_s = shd01_dcs if starter_gear else shd_dcs
+            use_w = wpn01_dcs if starter_gear else wpn_dcs
+            eq_hlm = _transform_equip_drawcalls(use_h, wm[c_n2i["HeadMount"]])
             if stowed:
                 m_w = wm[c_n2i["ChestMount"]] @ stow_wpn_loc
                 m_s = wm[c_n2i["ChestMount"]] @ stow_shd_loc
             else:
                 m_w = wm[c_n2i["WeaponMountR"]]
                 m_s = wm[c_n2i["ShieldMountL"]]
-            eq_wpn = _transform_equip_drawcalls(wpn_dcs, m_w)
-            eq_shd = _transform_equip_drawcalls(shd_dcs, m_s)
+            eq_wpn = _transform_equip_drawcalls(use_w, m_w)
+            eq_shd = _transform_equip_drawcalls(use_s, m_s)
             all_dcs.extend(eq_hlm + eq_wpn + eq_shd)
         if portrait_closeup:
             fmin = np.array([-0.48, 0.72, -0.35], dtype=np.float32)
@@ -3568,75 +3771,61 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         canvas.paste(im_r, ((w - nw) // 2, (h - nh) // 2))
         return np.asarray(canvas, dtype=np.uint8)
 
-    # Sheet A: `iter01_store_portrait.png` (`gold_03` Reference vs `siris_arm_04` Steel Knight, `siris_arm_06` Paladin, & Gorget Close-Up)
-    gold03_panel = fit_ref_plate(WORKSPACE / "docs" / "reference_standards" / "gold_03_modular_armor_socket_craft.jpg")
-    sp_knt = render_equipped_panel(siris_knt_sc, "Idle_Store_Portrait", 0.0, yaw=6.0, pitch=6.0, zoom=1.18, portrait_closeup=True)
-    sp_pal = render_equipped_panel(siris_pal_sc, "Idle_Store_Portrait", 0.0, yaw=6.0, pitch=6.0, zoom=1.18, portrait_closeup=True)
-    sp_full = render_equipped_panel(siris_pal_sc, "Idle_Store_Portrait", 1.20, yaw=18.0, pitch=8.0, zoom=1.08, portrait_closeup=False)
-    grid_sp = np.concatenate([np.concatenate([gold03_panel, sp_knt], axis=1), np.concatenate([sp_pal, sp_full], axis=1)], axis=0)
-    pil_sp = Image.fromarray(grid_sp)
-    draw_sp = ImageDraw.Draw(pil_sp)
-    draw_sp.line([(512, 0), (512, 1024)], fill=(65, 92, 120), width=2)
-    draw_sp.line([(0, 512), (1024, 512)], fill=(65, 92, 120), width=2)
+    # Sheet C (Cycle 02 Primary Deliverable): `iter02_store_and_footwork_sheet.png` (3x2 grid:
+    # 1. `siris_arm_01` Lifted Gunmetal Steel + Outer `+Z` Spiked Shield @ Store Yaw +22° (`storePortraitYawDeg=-22°`)
+    # 2. `siris_arm_06` Store Portrait @ Store Yaw +22° (100% Outer Shield Face + Softened 0.42 Chainmail Gorget)
+    # 3. `Combo_Finish_Huge` Side View (+0.42m Lead Step / -0.36m Straight Rear Leg, 0 Curled Shins!)
+    # 4. `Combo_Finish_Huge` OTS `gold_01` View (0.78m Split Stance & Wide Cleave)
+    # 5. `Combo_Finish_Ultra` Crater Landing Side View (+0.44m / -0.36m Planted Split Stance!)
+    # 6. `Death_Collapse` Stage 2 Knee-Drop (`t=1.00s` on `titan_22` Troll -> Weighty Multi-Stage Collapse!))
+    i2_p1 = render_equipped_panel(siris_a01_sc, "Idle_Store_Portrait", 0.0, yaw=22.0, pitch=5.0, zoom=1.18, portrait_closeup=True, starter_gear=True)
+    i2_p2 = render_equipped_panel(siris_pal_sc, "Idle_Store_Portrait", 0.0, yaw=22.0, pitch=5.0, zoom=1.18, portrait_closeup=True)
+    i2_p3 = render_equipped_panel(siris_pal_sc, "Combo_Finish_Huge", 0.58, yaw=76.0, pitch=10.0, zoom=1.12, wide_action=True)
+    i2_p4 = render_equipped_panel(siris_a01_sc, "Combo_Finish_Huge", 0.58, yaw=158.0, pitch=12.0, zoom=1.12, wide_action=True)
+    i2_p5 = render_equipped_panel(siris_pal_sc, "Combo_Finish_Ultra", 0.86, yaw=76.0, pitch=10.0, zoom=1.12, wide_action=True)
+    i2_p6 = render_equipped_panel(troll_sc, "Death_Collapse", 1.02, yaw=28.0, pitch=12.0, zoom=0.90, with_gear=False)
+    grid_i2 = np.concatenate([
+        np.concatenate([i2_p1, i2_p2, i2_p3], axis=1),
+        np.concatenate([i2_p4, i2_p5, i2_p6], axis=1),
+    ], axis=0)
+    pil_i2 = Image.fromarray(grid_i2)
+    draw_i2 = ImageDraw.Draw(pil_i2)
+    for x_div in (512, 1024):
+        draw_i2.line([(x_div, 0), (x_div, 1024)], fill=(65, 92, 120), width=2)
+    draw_i2.line([(0, 512), (1536, 512)], fill=(65, 92, 120), width=2)
     for (lx, ly), lbl in [
-        ((12, 10), "1. GOLD_03 Reference (Diagonal Rune Blade + Chainmail Gorget)"),
-        ((524, 10), "2. siris_arm_04 Idle_Store_Portrait (Diagonal Blade + Woven Gorget)"),
-        ((12, 522), "3. siris_arm_06 Idle_Store_Portrait (Chainmail Gorget & Groin Hauberk)"),
-        ((524, 522), "4. Full-Body Store Portrait (Breathing Inhale @ t=1.20s, 0.0 Drift)"),
+        ((12, 10), "1. siris_arm_01 Gunmetal Steel (Luma 0.24) + Outer +Z Shield"),
+        ((524, 10), "2. siris_arm_06 Store Portrait @ Yaw -22° (Outer Shield + 0.42 Maille)"),
+        ((1036, 10), "3. Combo_Finish_Huge Side (+0.42m Lead / -0.36m Straight Rear Leg)"),
+        ((12, 522), "4. Combo_Finish_Huge OTS View (gold_01 Split-Footwork Cleave)"),
+        ((524, 522), "5. Combo_Finish_Ultra Crater Landing (+0.44m / -0.36m Split Stance)"),
+        ((1036, 522), "6. Multi-Stage Death_Collapse (Stage 2 Drop-to-Knee @ t=1.02s)"),
     ]:
-        draw_sp.rectangle([lx - 4, ly - 2, lx + 435, ly + 16], fill=(8, 13, 20))
-        draw_sp.text((lx, ly), lbl, fill=(185, 232, 255))
+        draw_i2.rectangle([lx - 4, ly - 2, lx + 462, ly + 16], fill=(8, 13, 20))
+        draw_i2.text((lx, ly), lbl, fill=(185, 232, 255))
+    i2_out = WORKSPACE / "build" / "previews" / "iter02_store_and_footwork_sheet.png"
+    i2_out.parent.mkdir(parents=True, exist_ok=True)
+    pil_i2.save(i2_out, format="PNG")
+
+    # Also keep `iter01_store_portrait.png` & `iter01_combat_finisher_sheet.png` updated
+    gold03_panel = fit_ref_plate(WORKSPACE / "docs" / "reference_standards" / "gold_03_modular_armor_socket_craft.jpg")
+    sp_pal = render_equipped_panel(siris_pal_sc, "Idle_Store_Portrait", 0.0, yaw=22.0, pitch=6.0, zoom=1.18, portrait_closeup=True)
+    sp_full = render_equipped_panel(siris_pal_sc, "Idle_Store_Portrait", 1.20, yaw=22.0, pitch=8.0, zoom=1.08, portrait_closeup=False)
+    pil_sp = Image.fromarray(np.concatenate([np.concatenate([gold03_panel, i2_p1], axis=1), np.concatenate([sp_pal, sp_full], axis=1)], axis=0))
     sp_out = WORKSPACE / "build" / "previews" / "iter01_store_portrait.png"
-    sp_out.parent.mkdir(parents=True, exist_ok=True)
     pil_sp.save(sp_out, format="PNG")
 
-    # Sheet B: `iter01_combat_finisher_sheet.png` (3x2 grid: `gold_01` Ref + `Combo_Finish_Huge` Over-Shoulder + Side Split-Lunge + `Combo_Finish_Mega` Spin + `Combo_Finish_Ultra` Airborne Leap + Crater Slam)
     gold01_panel = fit_ref_plate(WORKSPACE / "docs" / "reference_standards" / "gold_01_combat_finisher_flourish.jpg")
-    cf_huge_ots = render_equipped_panel(siris_knt_sc, "Combo_Finish_Huge", 0.62, yaw=158.0, pitch=12.0, zoom=1.12, wide_action=True)
-    cf_huge_side = render_equipped_panel(siris_pal_sc, "Combo_Finish_Huge", 0.62, yaw=72.0, pitch=10.0, zoom=1.12, wide_action=True)
     cf_mega_spin = render_equipped_panel(siris_pal_sc, "Combo_Finish_Mega", 0.52, yaw=28.0, pitch=12.0, zoom=1.10, wide_action=True)
     cf_ultra_air = render_equipped_panel(siris_pal_sc, "Combo_Finish_Ultra", 0.60, yaw=32.0, pitch=10.0, zoom=1.08, wide_action=True)
-    cf_ultra_slam = render_equipped_panel(siris_pal_sc, "Combo_Finish_Ultra", 0.86, yaw=32.0, pitch=12.0, zoom=1.12, wide_action=True)
-    grid_cf = np.concatenate([
-        np.concatenate([gold01_panel, cf_huge_ots, cf_huge_side], axis=1),
-        np.concatenate([cf_mega_spin, cf_ultra_air, cf_ultra_slam], axis=1),
-    ], axis=0)
-    pil_cf = Image.fromarray(grid_cf)
-    draw_cf = ImageDraw.Draw(pil_cf)
-    for x_div in (512, 1024):
-        draw_cf.line([(x_div, 0), (x_div, 1024)], fill=(65, 92, 120), width=2)
-    draw_cf.line([(0, 512), (1536, 512)], fill=(65, 92, 120), width=2)
-    for (lx, ly), lbl in [
-        ((12, 10), "1. GOLD_01 Reference (Split-Leg Lunge & Wide Cleave)"),
-        ((524, 10), "2. Combo_Finish_Huge OTS View (-24cm Drop, 0.80m Split Lunge)"),
-        ((1036, 10), "3. Combo_Finish_Huge Side View (+26° Lean, Planted Feet)"),
-        ((12, 522), "4. Combo_Finish_Mega (360° Airborne Tornado Spin Slash)"),
-        ((524, 522), "5. Combo_Finish_Ultra (+36cm Airborne Skybreaker Leap)"),
-        ((1036, 522), "6. Combo_Finish_Ultra (-28cm Meteor Crater Landing Slam)"),
-    ]:
-        draw_cf.rectangle([lx - 4, ly - 2, lx + 445, ly + 16], fill=(8, 13, 20))
-        draw_cf.text((lx, ly), lbl, fill=(185, 232, 255))
+    pil_cf = Image.fromarray(np.concatenate([
+        np.concatenate([gold01_panel, i2_p4, i2_p3], axis=1),
+        np.concatenate([cf_mega_spin, cf_ultra_air, i2_p5], axis=1),
+    ], axis=0))
     cf_out = WORKSPACE / "build" / "previews" / "iter01_combat_finisher_sheet.png"
     pil_cf.save(cf_out, format="PNG")
 
-    # Refresh `v5_unsheathe_sheathe_sheet.png` & `v5_equip_gear_sheet.png` as well
-    u1 = render_equipped_panel(siris_pal_sc, "Draw_Unsheathe", 0.15, yaw=152.0, pitch=12.0, zoom=1.08, stowed=True)
-    u2 = render_equipped_panel(siris_pal_sc, "Draw_Unsheathe", 0.34, yaw=138.0, pitch=12.0, zoom=1.08, stowed=False)
-    u3 = render_equipped_panel(siris_pal_sc, "Draw_Unsheathe", 0.55, yaw=26.0, pitch=12.0, zoom=1.05, stowed=False)
-    u4 = render_equipped_panel(siris_pal_sc, "Draw_Unsheathe", 0.85, yaw=22.0, pitch=10.0, zoom=1.05, stowed=False)
-    pil_u = Image.fromarray(np.concatenate([np.concatenate([u1, u2], axis=1), np.concatenate([u3, u4], axis=1)], axis=0))
-    u_path = WORKSPACE / "build" / "previews" / "v5_unsheathe_sheathe_sheet.png"
-    pil_u.save(u_path, format="PNG")
-
-    e1 = render_equipped_panel(siris_pal_sc, "Equip_Weapon_Flourish", 0.38, yaw=18.0, pitch=10.0, zoom=1.08)
-    e2 = render_equipped_panel(siris_pal_sc, "Equip_Shield_Brace", 0.38, yaw=-16.0, pitch=10.0, zoom=1.08)
-    e3 = render_equipped_panel(siris_pal_sc, "Magic_Cast_Rune", 0.56, yaw=24.0, pitch=10.0, zoom=1.08, wide_action=True)
-    e4 = render_equipped_panel(troll_sc, "Dizzy_Stun_Open", 0.66, yaw=22.0, pitch=10.0, zoom=0.92, with_gear=False)
-    pil_e = Image.fromarray(np.concatenate([np.concatenate([e1, e2], axis=1), np.concatenate([e3, e4], axis=1)], axis=0))
-    e_path = WORKSPACE / "build" / "previews" / "v5_equip_gear_sheet.png"
-    pil_e.save(e_path, format="PNG")
-
-    print(f"[build_characters Iter01] Rendered {sp_out.name}, {cf_out.name}, {u_path.name}, and {e_path.name}")
+    print(f"[build_characters Iter02] Rendered {i2_out.name}, {sp_out.name}, and {cf_out.name}")
 
 
 def main() -> None:

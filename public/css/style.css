@@ -1138,28 +1138,46 @@ body {
   box-shadow: 0 0 10px rgba(48, 168, 255, 0.85);
 }
 
-/* Bottom-Left Infinity `∞` Filter Bar (step_315_shot_2!) */
+/* Bottom-Left Single-Row Infinity `∞` Filter Bar (fits 100% on 1 row at 932x430!) */
 .ib-inv-filter-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  padding-top: 6px;
+  gap: 3px;
+  flex-wrap: nowrap;
+  width: 100%;
+  padding-top: 4px;
+  flex-shrink: 0;
 }
 
 .ib-infinity-orb {
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #58b8ff, #0f4699);
-  border: 2px solid #bce4ff;
+  border: 1.5px solid #bce4ff;
   color: #ffffff;
   font-weight: 900;
-  font-size: 1.15rem;
+  font-size: 0.96rem;
   display: grid;
   place-items: center;
   cursor: pointer;
-  box-shadow: 0 0 12px rgba(48, 168, 255, 0.75);
+  flex-shrink: 0;
+  padding: 0;
+  box-shadow: 0 0 10px rgba(48, 168, 255, 0.75);
+}
+
+.ib-filter-pill {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  padding: 0 5px;
+  font-size: 0.58rem;
+  letter-spacing: 0.02em;
+  border-width: 1px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Right 58%+ Full-Bleed 3D Portrait Stage & Floating Overlay */

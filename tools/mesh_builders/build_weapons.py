@@ -768,15 +768,18 @@ def build_the_infinity_blade(item: dict) -> MultiMatGLBBuilder:
         tex_set=None,
     )
 
-    # 1. Grip (-0.17 .. +0.062) + Tapered Hilt Throat + 3 Diamond Circuit Cutout Inlays + Pommel Ring (-0.20)
-    ys_g = np.linspace(-0.175, 0.064, 20)
-    segs_g = 20
+    # 1. Precision 16-Rib Deathless Titanium & Leather Grip (-0.175 .. +0.064) + 3 Recessed Cyan Circuit Collets!
+    ys_g = np.linspace(-0.175, 0.064, 68)
+    segs_g = 24
     th_g = np.linspace(0, 2 * math.pi, segs_g, endpoint=False)
     gv, gf = [], []
     for i, y in enumerate(ys_g):
-        sw = 1.0 + 0.12 * math.sin(i / (len(ys_g) - 1) * math.pi)
+        tg = i / (len(ys_g) - 1)
+        sw = 0.92 + 0.16 * math.sin(tg * math.pi * 0.90) + 0.05 * tg
+        rib = 0.91 + 0.12 * (abs(math.sin((tg * 16.0 + 0.15 * math.sin(0.0)) * math.pi)) ** 0.58)
         for th in th_g:
-            gv.append([0.020 * sw * math.cos(th), y, 0.015 * sw * math.sin(th)])
+            rib_th = 0.90 + 0.125 * (abs(math.sin((tg * 16.0 + 0.16 * math.sin(th)) * math.pi)) ** 0.58)
+            gv.append([0.0205 * sw * rib_th * math.cos(th), y, 0.0155 * sw * rib_th * math.sin(th)])
     for i in range(len(ys_g) - 1):
         for j in range(segs_g):
             jn = (j + 1) % segs_g
@@ -786,24 +789,39 @@ def build_the_infinity_blade(item: dict) -> MultiMatGLBBuilder:
             gf.append([gv_a0, gv_b1, gv_a1])
     b.add_mesh(trimesh.Trimesh(vertices=gv, faces=gf, process=False), mat_grip, crease_deg=45.0)
 
+    # Stepped platinum grip ferrules + bronzed waist collar
+    for fy_ib, r_ib, h_ib, m_ib in [(-0.170, 0.024, 0.016, mat_platinum), (-0.055, 0.023, 0.010, mat_bronze_core), (0.058, 0.026, 0.016, mat_platinum)]:
+        fer_ib = trimesh.creation.cylinder(radius=r_ib, height=h_ib, sections=24)
+        fer_ib.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        fer_ib.apply_scale([1.0, 1.0, 0.76])
+        fer_ib.apply_translation([0.0, fy_ib, 0.0])
+        b.add_mesh(fer_ib, m_ib, crease_deg=34.0)
+
     # Sculpted platinum hilt throat bridging grip into keyhole ring base
-    throat = trimesh.creation.cone(radius=0.044, height=0.042, sections=24)
+    throat = trimesh.creation.cone(radius=0.046, height=0.044, sections=28)
     throat.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
     throat.apply_scale([1.0, 1.0, 0.62])
     throat.apply_translation([0.0, 0.072, 0.0])
     b.add_mesh(throat, mat_platinum, crease_deg=34.0)
 
-    # 3 Glowing Cyan Diamond Nodes on both front (+Z) and back (-Z) of grip
+    # 3 Glowing Cyan Diamond Nodes seated inside bronzed collet frames on front (+Z) and back (-Z) of grip
     for dy in (-0.115, -0.055, 0.005):
-        dia = make_octahedron(radius=0.014)
-        dia.apply_scale([0.95, 1.35, 1.45])
+        collet = make_octahedron(radius=0.0165)
+        collet.apply_scale([1.05, 1.42, 1.32])
+        collet.apply_translation([0.0, dy, 0.0])
+        b.add_mesh(collet, mat_bronze_core, crease_deg=26.0)
+        dia = make_octahedron(radius=0.0135)
+        dia.apply_scale([0.92, 1.28, 1.46])
         dia.apply_translation([0.0, dy, 0.0])
         b.add_mesh(dia, mat_aegis_rune, crease_deg=25.0)
 
-    # Pommel Ring at Y = -0.195
-    pom_ring = trimesh.creation.annulus(r_min=0.016, r_max=0.036, height=0.022, sections=28)
-    pom_ring.apply_translation([0.0, -0.192, 0.0])
+    # Chamfered Circuit-Ring Pommel at Y = -0.194 with recessed bronzed inner race & cyan iris ring
+    pom_ring = trimesh.creation.annulus(r_min=0.017, r_max=0.038, height=0.024, sections=32)
+    pom_ring.apply_translation([0.0, -0.194, 0.0])
     b.add_mesh(pom_ring, mat_platinum, crease_deg=34.0)
+    pom_glow = trimesh.creation.annulus(r_min=0.0145, r_max=0.0185, height=0.018, sections=28)
+    pom_glow.apply_translation([0.0, -0.194, 0.0])
+    b.add_mesh(pom_glow, mat_aegis_rune, crease_deg=36.0)
 
     # 2. Iconic Open Circular Keyhole Ring Guard + 6-Hole Split Core (OpenCASCADE B-Rep Solid Boolean CAD!)
     ring_cy = 0.145
@@ -851,22 +869,43 @@ SHAPES['ib_bronze_core'] = (core_loft, 0.0042)
         keyhole.apply_translation([0.0, ring_cy, 0.0])
         b.add_mesh(keyhole, mat_platinum, crease_deg=34.0)
 
-    # Subtle glowing inner chamfer ring inside keyhole
-    inner_glow_ring = trimesh.creation.annulus(r_min=r_in * 0.97, r_max=r_in * 1.05, height=0.020, sections=40)
+    # Stepped bronzed-titanium raceway & glowing cyan Aegis iris inside the OpenCASCADE Keyhole Ring Guard!
+    bronze_race = trimesh.creation.annulus(r_min=r_in * 1.05, r_max=r_out * 0.84, height=0.030, sections=44)
+    bronze_race.apply_translation([0.0, ring_cy, 0.0])
+    b.add_mesh(bronze_race, mat_bronze_core, crease_deg=36.0)
+
+    inner_glow_ring = trimesh.creation.annulus(r_min=r_in * 0.96, r_max=r_in * 1.07, height=0.022, sections=44)
     inner_glow_ring.apply_translation([0.0, ring_cy, 0.0])
     b.add_mesh(inner_glow_ring, mat_aegis_rune, crease_deg=40.0)
 
-    # 2 Exterior Tapered Quillon Points around the Keyhole Ring (±X crossguard spikes)
+    # 4 Sculpted Cardinal Keyhole Points: ±X Swept Quillon Spikes + Twin Split-Blade Root Talons clasping the lower fuller!
     for sign in (-1.0, 1.0):
         wing_v = np.array([
-            [sign * 0.080, ring_cy + 0.034, 0.0],
-            [sign * 0.080, ring_cy - 0.034, 0.0],
-            [sign * 0.080, ring_cy, +0.015],
-            [sign * 0.080, ring_cy, -0.015],
-            [sign * 0.168, ring_cy, 0.0],
+            [sign * 0.078, ring_cy + 0.036, 0.0],
+            [sign * 0.078, ring_cy - 0.032, 0.0],
+            [sign * 0.078, ring_cy + 0.002, +0.016],
+            [sign * 0.078, ring_cy + 0.002, -0.016],
+            [sign * 0.176, ring_cy + 0.014, 0.0],
         ], dtype=np.float32)
         wing_f = np.array([[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [0, 3, 1], [0, 1, 2]], dtype=np.int64)
-        b.add_mesh(trimesh.Trimesh(vertices=wing_v, faces=wing_f, process=False), mat_platinum, crease_deg=25.0)
+        b.add_mesh(trimesh.Trimesh(vertices=wing_v, faces=wing_f, process=False), mat_platinum, crease_deg=24.0)
+        # Cyan energy groove along each quillon wing
+        q_trace = trimesh.creation.box(extents=[0.056, 0.0045, 0.021])
+        q_trace.apply_transform(trimesh.transformations.rotation_matrix(sign * 0.14, [0, 0, 1]))
+        q_trace.apply_translation([sign * 0.114, ring_cy + 0.006, 0.0])
+        b.add_mesh(q_trace, mat_aegis_rune, crease_deg=28.0)
+
+        # Twin sculpted titanium talons rising from keyhole ring up the outer blade shoulders (`y = 0.21 .. 0.34`)!
+        talon_v = np.array([
+            [sign * 0.036, 0.215, +0.016], [sign * 0.064, 0.215, 0.0], [sign * 0.036, 0.215, -0.016],
+            [sign * 0.044, 0.345, 0.0],
+        ], dtype=np.float32)
+        talon_f = (
+            np.array([[0, 1, 3], [1, 2, 3], [2, 0, 3], [0, 2, 1]], dtype=np.int64)
+            if sign > 0
+            else np.array([[0, 3, 1], [1, 3, 2], [2, 3, 0], [0, 1, 2]], dtype=np.int64)
+        )
+        b.add_mesh(trimesh.Trimesh(vertices=talon_v, faces=talon_f, process=False), mat_bronze_core, crease_deg=26.0)
 
     # Smoothly lofted blade-root collar transitioning top of keyhole ring (Y=0.215) seamlessly into blade base (Y=0.265)!
     cy_s = np.linspace(0.212, 0.265, 6)
@@ -1013,7 +1052,7 @@ SHAPES['ib_bronze_core'] = (core_loft, 0.0042)
         rim.apply_translation([0.0, hy, 0.0])
         glow_rim_meshes.append(rim)
 
-    # Hairline cyan Aegis circuit traces connecting adjacent fuller holes (recessed inside fuller channel!)
+    # Hairline cyan Aegis circuit traces + lateral Pangean micro-chevrons connecting adjacent fuller holes (recessed inside fuller!)
     for idx_h in range(len(hole_specs) - 1):
         hy0, hr0 = hole_specs[idx_h]
         hy1, hr1 = hole_specs[idx_h + 1]
@@ -1021,10 +1060,31 @@ SHAPES['ib_bronze_core'] = (core_loft, 0.0042)
         y_b = hy1 - hr1 * 1.06
         if y_b > y_a + 0.004:
             ym_tr = 0.5 * (y_a + y_b)
-            ft_tr = blade_half_thick(ym_tr) * 0.63
-            trace = trimesh.creation.box(extents=[0.0038, y_b - y_a, ft_tr * 1.90])
+            ft_tr = blade_half_thick(ym_tr) * 0.65
+            trace = trimesh.creation.box(extents=[0.0040, y_b - y_a, ft_tr * 1.92])
             trace.apply_translation([0.0, ym_tr, 0.0])
             glow_rim_meshes.append(trace)
+            # Flanking angled Aegis circuit ticks inside the recessed bronze fuller!
+            fw_tr = fuller_half_width(ym_tr) * 0.72
+            for sgn_t in (-1.0, 1.0):
+                tick = trimesh.creation.box(extents=[0.0030, min(0.026, (y_b - y_a) * 0.55), ft_tr * 1.90])
+                tick.apply_transform(trimesh.transformations.rotation_matrix(sgn_t * 0.52, [0, 0, 1]))
+                tick.apply_translation([sgn_t * fw_tr * 0.58, ym_tr, 0.0])
+                glow_rim_meshes.append(tick)
+
+    # Engraved Bronzed-Titanium Bevel Rib Inlays along Left & Right Platinum Blade Wings (`y = 0.34 .. 0.96`, flush inside wing slope!)
+    for y_rib in (0.34, 0.46, 0.58, 0.70, 0.83, 0.96):
+        hw_r = blade_half_width(y_rib)
+        fw_r = fuller_half_width(y_rib)
+        ht_r = blade_half_thick(y_rib)
+        x_mid_wing = fw_r + (hw_r - fw_r) * 0.28
+        # Outer bevel slopes linearly from `ht_r` at `fw_r` down to `0` at `hw_r`; stay strictly inside outer edge!
+        z_wing_min = ht_r * (1.0 - ((x_mid_wing + 0.006) - fw_r) / max(1e-4, hw_r - fw_r))
+        for sgn_w in (-1.0, 1.0):
+            chev = trimesh.creation.box(extents=[0.0028, 0.044, max(0.0018, z_wing_min * 1.96)])
+            chev.apply_transform(trimesh.transformations.rotation_matrix(-sgn_w * 0.18, [0, 0, 1]))
+            chev.apply_translation([sgn_w * x_mid_wing, y_rib, 0.0])
+            b.add_mesh(chev, mat_bronze_core, crease_deg=30.0)
 
     if "ib_bronze_core" in fc_ib:
         b.add_mesh(fc_ib["ib_bronze_core"], mat_bronze_core, crease_deg=34.0)
@@ -1033,6 +1093,117 @@ SHAPES['ib_bronze_core'] = (core_loft, 0.0042)
             b.add_mesh(fm, mat_bronze_core, crease_deg=55.0)
     for gm in glow_rim_meshes:
         b.add_mesh(gm, mat_aegis_rune, crease_deg=40.0)
+
+    return b
+
+
+def build_dragoor_blade(item: dict) -> MultiMatGLBBuilder:
+    """
+    Hero Centerpiece Builder for `wpn_44` (*Dragoor Blade* — Vile/Draconic Dark-Obsidian Greatsword):
+      - Swept volcanic-obsidian scalloped double-bevel blade with 7 sculpted draconic wing-barbs & dorsal talon hook.
+      - Deep crimson-bronze fuller channel (`roughness=0.42`) housing 14 discrete glowing molten-ember Pangean runes
+        plus lateral magma vein fissures radiating toward each wing-barb (recessed strictly inside `±ht`).
+      - Sculpted ribbed golden dragon-wing crossguard (`#D4AF37`) with crimson Deathless dragon-eye collet & clawed plummet pommel!
+    """
+    b = MultiMatGLBBuilder("wpn_44_Dragoor_Blade")
+    mat_obsidian = MatSpec(
+        name="DragoorVolcanicObsidian",
+        base_color=[0.17, 0.13, 0.14, 1.0],
+        metallic=0.88,
+        roughness=0.20,
+        tex_set="mat_dark_obsidian",
+        use_albedo_tex=False,
+        normal_scale=0.30,
+    )
+    mat_crimson_fuller = MatSpec(
+        name="DragoorCrimsonBronzeFuller",
+        base_color=[0.42, 0.11, 0.11, 1.0],
+        metallic=0.78,
+        roughness=0.44,
+        tex_set="mat_damascene_steel",
+        normal_scale=0.35,
+    )
+    mat_gold_wing = MatSpec(
+        name="DragoorGildedWingGuard",
+        base_color=[0.85, 0.69, 0.24, 1.0],
+        metallic=0.94,
+        roughness=0.18,
+        tex_set="mat_forged_steel",
+        normal_scale=0.20,
+    )
+    mat_grip = MatSpec(
+        name="DragoorScaleLeatherGrip",
+        base_color=[0.22, 0.15, 0.12, 1.0],
+        metallic=0.14,
+        roughness=0.72,
+        tex_set="mat_aged_leather_mail",
+    )
+    mat_ember = MatSpec(
+        name="DragoorMoltenEmberRunes",
+        base_color=[1.0, 0.30, 0.04, 1.0],
+        metallic=0.10,
+        roughness=0.08,
+        emissive=[1.08, 0.24, 0.02],
+        tex_set=None,
+    )
+
+    # 1. Sculpted 18-Rib Leather Grip + Swept Ribbed Dragon-Wing Crossguard + Clawed Gothic Plummet Pommel!
+    grip_parts, guard_parts, trim_parts = build_sculpted_hilt(
+        grip_len=0.23,
+        guard_style="dragon_wings",
+        guard_width=0.25,
+        pommel_style="claw_plummet",
+        grip_style="leather_cord",
+    )
+    for m in grip_parts:
+        b.add_mesh(m, mat_grip, crease_deg=45.0)
+    for m in guard_parts:
+        b.add_mesh(m, mat_gold_wing, crease_deg=30.0)
+    for m in trim_parts:
+        b.add_mesh(m, mat_crimson_fuller, crease_deg=30.0)
+
+    # Central Glowing Molten Dragon-Eye Gem set into both +Z and -Z crossguard ecusson faces + ember pommel core
+    for z_eye in (-0.020, +0.020):
+        eye_bezel = trimesh.creation.annulus(r_min=0.009, r_max=0.016, height=0.008, sections=16)
+        eye_bezel.apply_translation([0.0, 0.102, z_eye])
+        b.add_mesh(eye_bezel, mat_gold_wing, crease_deg=30.0)
+        eye_gem = make_octahedron(radius=0.012)
+        eye_gem.apply_scale([0.75, 1.35, 0.55])
+        eye_gem.apply_translation([0.0, 0.102, z_eye + (0.004 if z_eye > 0 else -0.004)])
+        b.add_mesh(eye_gem, mat_ember, crease_deg=22.0)
+
+    # 2. Scalloped Draconic Wing-Blade Loft (`y = 0.105 .. 1.245`) with 7 Fierce Forward-Swept Wing Serrations!
+    length = 1.14
+    n_slices = 68
+    ys = np.linspace(0.105, 0.105 + length, n_slices)
+    t_norm = (ys - 0.105) / length
+    scallop = 1.0 + 0.14 * np.abs(np.sin(t_norm * 7.0 * math.pi)) * (1.0 - 0.55 * t_norm)
+    env = (0.82 + 0.34 * np.sin(np.clip(t_norm * 1.22, 0.0, 1.0) * math.pi)) * scallop
+    env = np.where(t_norm > 0.74, env * (np.maximum(0.0, 1.0 - (t_norm - 0.74) / 0.26) ** 0.76), env)
+    env[-1] = 0.0
+
+    half_ws = 0.048 * env
+    half_ts = 0.0082 * (1.0 - 0.66 * (t_norm ** 1.2))
+    x_curve = 0.026 * (t_norm ** 1.75)
+    serr_specs = (7, 0.105 + length * 0.15, 0.105 + length * 0.78, 0.016)
+    notch_specs = [(0.105 + length * (0.30 + 0.18 * k), 0.024, 0.020) for k in range(3)]
+
+    edge_m, fuller_m = loft_blade_profile(
+        ys, half_ws, half_ts,
+        fuller_ratio=0.42,
+        fuller_recess=0.40,
+        x_curve=x_curve,
+        single_edged=False,
+        spine_notches=notch_specs,
+        edge_serrations=serr_specs,
+    )
+    b.add_mesh(edge_m, mat_obsidian, crease_deg=30.0)
+    if fuller_m is not None:
+        b.add_mesh(fuller_m, mat_crimson_fuller, crease_deg=36.0)
+
+    # 14 Discrete Molten-Ember Pangean Rune Glyphs + Lateral Magma Vein Ticks inside the Recessed Fuller!
+    for rg in build_etched_pangean_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=14):
+        b.add_mesh(rg, mat_ember, crease_deg=30.0)
 
     return b
 
@@ -1370,7 +1541,7 @@ def build_etched_pangean_rune_glyphs(
         if fw < 0.0025 or ht < 0.0020:
             continue
 
-        z_span = ht * 1.44  # Reaches `±0.72 * ht` (proud of `±0.62 * ht` fuller, recessed below `±1.00 * ht` bevel!)
+        z_span = ht * 1.30  # Reaches `±0.65 * ht` (proud of `±0.60..0.62 * ht` fuller, strictly below `±1.00 * ht` bevel!)
         tmpl = rune_templates[gi % len(rune_templates)]
         for x0, y0, x1, y1, wf in tmpl:
             p0x, p0y = xc + x0 * fw, yc + y0 * cell_half_h
@@ -1396,6 +1567,8 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
     wid = item["id"]
     if wid == "wpn_43":
         return build_the_infinity_blade(item)
+    if wid == "wpn_44":
+        return build_dragoor_blade(item)
     if wid == "wpn_30":
         return build_balloon_of_war(item)
     if wid == "wpn_35":
