@@ -970,10 +970,14 @@ export class InfinityBladeGame {
     this.playerLungeSpring = new SpringDamper1D(0, 0.82, 20.0);
     this.playerLungeHoldSec = 0;
     this.playerLungePeakM = 0.32;
+    this.playerBlockSkidHoldSec = 0;
+    this.playerBlockSkidTargetM = -0.14;
     this.hitstopTimerSec = 0;
     this._lastTelegraphGlint = null;
     this._lastStrikeApexSync = null;
     this._lastSpellCastVfx = null;
+    this._lastShieldBlockSkid = null;
+    this._lastParryMissedAngle = null;
     this._groundShockwavesTriggered = 0;
     this._pvpTitanTrailRemainSec = 0;
     this.titanLungeSpring = new SpringDamper1D(0, 0.80, 16.0);
@@ -2365,6 +2369,7 @@ export class InfinityBladeGame {
     useAltApex = false,
   } = {}) {
     const siris = this.sceneActors.siris;
+    this.playerBlockSkidHoldSec = 0;
     this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, lungeHoldSec);
     this.playerLungePeakM = lungeTargetM;
     this.playerLungeSpring.target = lungeTargetM;
@@ -2665,6 +2670,74 @@ export class InfinityBladeGame {
         break;
       }
 
+      case 'SHIELD_BLOCKED': {
+        const isHeavy = Boolean(evt.isHeavy);
+        const skidM = evt.knockbackSkidM ?? (isHeavy ? -0.28 : -0.14);
+        const blockContact = this._syncTitanStrikeApexAndContact(dbTitan, isHeavy ? 0.052 : 0.036);
+
+        // Physical Shield Block-Skid Knockback (`-0.14m` light / `-0.28m` heavy) + Boot-Dust Shockwave (`0.68m`)!
+        this.playerLungeHoldSec = 0;
+        this.playerBlockSkidHoldSec = isHeavy ? 0.24 : 0.16;
+        this.playerBlockSkidTargetM = skidM;
+        this.playerLungeSpring.target = skidM;
+        this.playerLungeSpring.value = Math.min(this.playerLungeSpring.value, skidM * 0.65);
+        this.playerLungeSpring.vel -= isHeavy ? 2.6 : 1.5;
+
+        const cam = this.renderer?.camera;
+        if (siris && cam) {
+          const pFwd = cam.playerForward || [0, 0, -1];
+          const pRight = cam.playerRight || [1, 0, 0];
+          const latOffset = this.playerLateralSpring?.value || 0;
+          const pSkid = this.playerLungeSpring.value;
+          const sp = [
+            this.combatPlayerAnchor[0] + pRight[0] * latOffset + pFwd[0] * pSkid,
+            this.combatPlayerAnchor[1],
+            this.combatPlayerAnchor[2] + pRight[2] * latOffset + pFwd[2] * pSkid,
+          ];
+          const sYaw = computeYawFacing(this.combatPlayerAnchor, this.combatTitanAnchor);
+          siris.setTransform(sp, Quat.setAxisAngle(Quat.create(), [0, 1, 0], sYaw), 1.0);
+        }
+
+        const footAnchor = siris?.position || this.combatPlayerAnchor || [0, 0, 1.025];
+        const bootDustPos = [footAnchor[0], (footAnchor[1] ?? 0) + 0.03, footAnchor[2]];
+        this._groundShockwavesTriggered += 1;
+        this.renderer?.vfx?.spawnGroundShockwave?.(bootDustPos, {
+          radius: 0.68,
+          color: [0.84, 0.79, 0.72],
+          count: isHeavy ? 18 : 12,
+          duration: 0.30,
+        });
+
+        this._lastShieldBlockSkid = {
+          isHeavy,
+          knockbackSkidM: skidM,
+          springTarget: this.playerLungeSpring.target,
+          springValue: this.playerLungeSpring.value,
+          bootDustRadius: 0.68,
+          bootDustPos,
+        };
+
+        this.audio.playSFX('shield_block_thud');
+        this.ui?.combatHUD.flashShieldImpact();
+        playBestClip(siris, ['Block_Impact'], { loop: false, restart: true });
+        this.renderer.vfx.spawnParrySparks(blockContact, [0, 0.5, 0.85], isHeavy ? 28 : 20);
+        this.renderer.camera.setState(CAMERA_STATES.BLOCK_IMPACT, {
+          shieldDrain: evt.shieldDrain ?? 1,
+          shieldBroken: false,
+        });
+        break;
+      }
+
+      case 'PARRY_MISSED_ANGLE': {
+        this._lastParryMissedAngle = {
+          dir: evt.dir,
+          trajectory: evt.trajectory ?? null,
+          windowPhase: evt.windowPhase ?? null,
+        };
+        this.ui?.combatHUD?.showCallout?.('WRONG PARRY ANGLE!', 'gold', { subAlert: true });
+        break;
+      }
+
       case 'PLAYER_PARRY_SUCCESS': {
         this.renderer?.vfx?.clearTrail?.('player_sword');
         this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.20);
@@ -2817,12 +2890,14 @@ export class InfinityBladeGame {
           }
         } else if (b.includes('Blocked')) {
           tone = 'silver';
-          const blockContact = this._syncTitanStrikeApexAndContact(dbTitan, 0.036);
-          this.audio.playSFX('shield_block_thud');
-          this.ui?.combatHUD.flashShieldImpact();
-          playBestClip(siris, ['Block_Impact'], { loop: false, restart: true });
-          this.renderer.vfx.spawnParrySparks(blockContact, [0, 0.5, 0.85], 20);
-          this.renderer.camera.setState(CAMERA_STATES.BLOCK_IMPACT, { shieldDrain: 1, shieldBroken: false });
+          if (!evt.fromShieldBlocked) {
+            const blockContact = this._syncTitanStrikeApexAndContact(dbTitan, 0.036);
+            this.audio.playSFX('shield_block_thud');
+            this.ui?.combatHUD.flashShieldImpact();
+            playBestClip(siris, ['Block_Impact'], { loop: false, restart: true });
+            this.renderer.vfx.spawnParrySparks(blockContact, [0, 0.5, 0.85], 20);
+            this.renderer.camera.setState(CAMERA_STATES.BLOCK_IMPACT, { shieldDrain: 1, shieldBroken: false });
+          }
         } else if (b.includes('Shield Broken')) {
           tone = 'crimson';
           const breakContact = this._syncTitanStrikeApexAndContact(dbTitan, 0.075);
@@ -4797,15 +4872,20 @@ export class InfinityBladeGame {
           this.playerLungePeakM = 0.32;
         }
       }
+      if (this.playerBlockSkidHoldSec > 0) {
+        this.playerBlockSkidHoldSec = Math.max(0, this.playerBlockSkidHoldSec - dt);
+      }
       const fsmState = this.combatFSM.state;
       const sirisLungeTarget =
         fsmState === DUEL_STATES.SWORD_CLASH_QTE
           ? 0.36
           : this.playerLungeHoldSec > 0
             ? this.playerLungePeakM
-            : (this.combatFSM.slashBuffer.isSwinging() || fsmState === DUEL_STATES.SUPER_SEQUENCE)
-              ? 0.32
-              : 0.0;
+            : this.playerBlockSkidHoldSec > 0
+              ? this.playerBlockSkidTargetM
+              : (this.combatFSM.slashBuffer.isSwinging() || fsmState === DUEL_STATES.SUPER_SEQUENCE)
+                ? 0.32
+                : 0.0;
       this.playerLungeSpring.target = sirisLungeTarget;
 
       let titanLungeTarget = 0.0;
@@ -5123,7 +5203,7 @@ export class InfinityBladeGame {
   destroy() {
     this.stopLoop();
     if (this._unbindCanvasInput) this._unbindCanvasInput();
-    this.ui?.destroy();
+    this.ui?.destroy?.();
     this.audio?.stopMusic(0.05);
   }
 }

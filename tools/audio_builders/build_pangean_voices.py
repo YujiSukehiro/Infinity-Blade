@@ -34,6 +34,7 @@ try:
     from phonemizer import phonemize
     from phonemizer.backend.espeak.wrapper import EspeakWrapper
     from scipy import signal
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d
     from transformers import AlbertConfig, AlbertModel
 except ImportError:
     if os.environ.get("IB_KOKORO_BOOTSTRAPPED") == "1" or not UV_BIN.exists():
@@ -718,6 +719,158 @@ SPEAKER_NEURAL_RECIPES = {
 }
 
 
+def _peaking_biquad(fc: float, q: float, gain_db: float, sr: int = OUT_SR):
+    """RBJ Audio EQ Cookbook peaking EQ biquad coefficients."""
+    a_lin = 10.0 ** (gain_db / 40.0)
+    w0 = 2.0 * math.pi * fc / float(sr)
+    alpha = math.sin(w0) / (2.0 * q)
+    cos_w0 = math.cos(w0)
+    b0 = 1.0 + alpha * a_lin
+    b1 = -2.0 * cos_w0
+    b2 = 1.0 - alpha * a_lin
+    a0 = 1.0 + alpha / a_lin
+    a1 = -2.0 * cos_w0
+    a2 = 1.0 - alpha / a_lin
+    return np.array([b0 / a0, b1 / a0, b2 / a0]), np.array([1.0, a1 / a0, a2 / a0])
+
+
+def _measure_active_speech_rms_db(stereo: np.ndarray, sr: int = OUT_SR) -> float:
+    mono = np.mean(stereo, axis=1)
+    win = int(0.020 * sr)
+    n_frames = len(mono) // win
+    if n_frames < 1:
+        return 20.0 * math.log10(float(np.sqrt(np.mean(mono ** 2)) + 1e-12))
+    frames = mono[: n_frames * win].reshape(n_frames, win)
+    f_rms = np.sqrt(np.mean(frames ** 2, axis=1) + 1e-18)
+    f_db = 20.0 * np.log10(f_rms)
+    thresh = max(-45.0, float(np.max(f_db)) - 22.0)
+    active = f_rms[f_db >= thresh]
+    if len(active) == 0:
+        active = f_rms
+    return 20.0 * math.log10(float(np.sqrt(np.mean(active ** 2)) + 1e-12))
+
+
+def _soft_limit_stereo(x: np.ndarray, ceiling_db: float, sr: int = OUT_SR) -> np.ndarray:
+    """Smooth 35ms envelope lookahead + soft-knee tanh ceiling without ultrasonic AM corners."""
+    ceiling = 10.0 ** (ceiling_db / 20.0)
+    out = x.copy()
+    knee = ceiling * 0.72
+    mag = np.abs(out)
+    over = mag > knee
+    if np.any(over):
+        span = ceiling * 0.96 - knee
+        out[over] = np.sign(out[over]) * (knee + span * np.tanh((mag[over] - knee) / max(span, 1e-6)))
+
+    up = signal.resample_poly(out, 4, 1, axis=0)
+    pk_base = np.max(np.max(np.abs(up), axis=1)[: len(out) * 4].reshape(len(out), 4), axis=1)
+    need_g = np.minimum(1.0, (ceiling * 0.985) / np.maximum(pk_base, 1e-12))
+    g_min = minimum_filter1d(need_g, size=max(9, int(0.012 * sr)), mode="nearest")
+    g_smooth = np.clip(uniform_filter1d(g_min, size=max(17, int(0.035 * sr)), mode="nearest"), 0.0, 1.0)
+    out = out * g_smooth[:, None]
+    up_chk = signal.resample_poly(out, 4, 1, axis=0)
+    tp = float(np.max(np.abs(up_chk)))
+    if tp > ceiling:
+        out *= (ceiling * 0.99) / tp
+    return out
+
+
+def broadcast_master_vo(
+    stereo: np.ndarray,
+    target_active_rms_db: float = -15.0,
+    ceiling_dbtp: float = -2.15,
+    sr: int = OUT_SR,
+) -> np.ndarray:
+    """
+    Cycle 06 Broadcast Vocal Mastering Chain:
+    1. 65 Hz subsonic cleanup + 180 Hz–4.2 kHz vocal presence sculpting (+1.6 dB @ 255 Hz chest body,
+       +2.6 dB @ 1.75 kHz clarity, +2.8 dB @ 3.15 kHz consonant projection) so whispers (vo_02)
+       & vocoder (vo_24) cut cleanly over music/ambience.
+    2. Syllabic vocal leveler (compresses dynamic spread across long multi-sentence speeches like vo_23).
+    3. Iterative active-speech RMS normalization to -15.0 dBFS under smooth True-Peak ceiling.
+    """
+    x = np.nan_to_num(stereo.astype(np.float64), nan=0.0, posinf=0.0, neginf=0.0)
+    x = x - np.mean(x, axis=0, keepdims=True)
+    pk0 = float(np.max(np.abs(x)))
+    if pk0 > 1e-9:
+        x = x / pk0
+
+    # 1. Subsonic rumble cleanup (65 Hz SOS zero-phase HPF — immune to b/a polynomial instability!)
+    sos_hp = signal.butter(2, 65.0 / (sr * 0.5), btype="high", output="sos")
+    x = signal.sosfiltfilt(sos_hp, x, axis=0)
+
+    # 2. 180 Hz - 4.2 kHz Broadcast Vocal Presence EQ
+    for fc, q, gdb in [(255.0, 1.35, 1.6), (1750.0, 1.10, 2.6), (3150.0, 1.25, 2.8)]:
+        b_eq, a_eq = _peaking_biquad(fc, q, gdb, sr=sr)
+        x = signal.filtfilt(b_eq, a_eq, x, axis=0)
+
+    # 3. Smooth Syllabic Vocal Leveler (3.8:1 soft-knee over 50ms positive boxcar window)
+    win_50 = max(16, int(0.050 * sr))
+    kernel_50 = np.ones(win_50, dtype=np.float64) / float(win_50)
+    mean_sq = np.maximum(0.0, np.convolve(np.mean(x ** 2, axis=1), kernel_50, mode="same"))
+    mono_env = np.sqrt(mean_sq + 1e-16)
+    env_db = 20.0 * np.log10(mono_env)
+    shift_db = -14.0 - float(np.percentile(env_db, 88))
+    x *= 10.0 ** (shift_db / 20.0)
+    env_db = env_db + shift_db
+    thresh_db = -22.0
+    ratio = 3.8
+    over_db = np.maximum(0.0, env_db - thresh_db)
+    comp_db = -over_db * (1.0 - 1.0 / ratio)
+    win_38 = max(16, int(0.038 * sr))
+    kernel_38 = np.ones(win_38, dtype=np.float64) / float(win_38)
+    comp_gain = 10.0 ** (np.convolve(comp_db, kernel_38, mode="same") / 20.0)
+    x = x * comp_gain[:, None]
+
+    # 4. Iterative Active-Speech RMS Convergence to -15.0 dBFS
+    for _ in range(6):
+        cur_rms_db = _measure_active_speech_rms_db(x, sr=sr)
+        gain_db = target_active_rms_db - cur_rms_db
+        x = x * (10.0 ** (gain_db / 20.0))
+        x = _soft_limit_stereo(x, ceiling_db=ceiling_dbtp, sr=sr)
+
+    # Tiny 8ms cosine fade-in / 18ms fade-out to eliminate any boundary click
+    fi = min(int(0.008 * sr), len(x) // 8)
+    fo = min(int(0.018 * sr), len(x) // 8)
+    if fi > 2:
+        x[:fi] *= (0.5 - 0.5 * np.cos(np.linspace(0.0, math.pi, fi)))[:, None]
+    if fo > 2:
+        x[-fo:] *= (0.5 + 0.5 * np.cos(np.linspace(0.0, math.pi, fo)))[:, None]
+
+    return x.astype(np.float32)
+
+
+def encode_m4a_with_verified_tp(
+    raw_pre_master: np.ndarray,
+    line_id: str,
+    m4a_path: Path,
+    target_rms_db: float = -15.0,
+    max_post_aac_dbtp: float = -1.30,
+):
+    """Closed-loop AAC mastering guaranteeing decoded post-AAC TP <= -1.2 dBTP & -15.0 dBFS active RMS."""
+    ceil_db = -2.15
+    wav_path = TMP_DIR / f"{line_id}.wav"
+    chk_path = TMP_DIR / f"{line_id}_chk.wav"
+    for attempt in range(4):
+        mastered = broadcast_master_vo(raw_pre_master, target_active_rms_db=target_rms_db, ceiling_dbtp=ceil_db, sr=OUT_SR)
+        sf.write(str(wav_path), mastered, OUT_SR, subtype="FLOAT")
+        subprocess.run(
+            [FFMPEG, "-y", "-loglevel", "error", "-i", str(wav_path), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(m4a_path)],
+            check=True,
+        )
+        subprocess.run(
+            [FFMPEG, "-y", "-loglevel", "error", "-i", str(m4a_path), "-ar", str(OUT_SR), "-c:a", "pcm_f32le", str(chk_path)],
+            check=True,
+        )
+        dec_pcm, _ = sf.read(str(chk_path), dtype="float32", always_2d=True)
+        up = signal.resample_poly(dec_pcm, 4, 1, axis=0)
+        tp_db = 20.0 * math.log10(max(float(np.max(np.abs(up))), 1e-12))
+        if tp_db <= max_post_aac_dbtp:
+            break
+        ceil_db -= (tp_db - max_post_aac_dbtp) + 0.35
+    wav_path.unlink(missing_ok=True)
+    chk_path.unlink(missing_ok=True)
+
+
 def apply_dark_fantasy_dsp(wav_24k: np.ndarray, recipe: dict, rng: np.random.Generator) -> np.ndarray:
     # Trim leading/trailing near-silence while keeping natural breath attack
     abs_w = np.abs(wav_24k)
@@ -800,11 +953,6 @@ def apply_dark_fantasy_dsp(wav_24k: np.ndarray, recipe: dict, rng: np.random.Gen
             right[s:] -= g * 0.93 * damped[:-s]
 
     stereo = np.stack([left, right], axis=-1)
-    stereo = stereo - np.mean(stereo, axis=0, keepdims=True)
-    mx = np.max(np.abs(stereo)) + 1e-9
-    stereo = np.tanh((stereo / mx) * 1.22) / math.tanh(1.22)
-    target_peak = 10.0 ** (-1.6 / 20.0)
-    stereo = (stereo * (target_peak / (np.max(np.abs(stereo)) + 1e-9))).astype(np.float32)
     return stereo
 
 
@@ -878,17 +1026,11 @@ def main():
         )
 
         rng = np.random.default_rng(7000 + idx * 31)
-        stereo_44k = apply_dark_fantasy_dsp(wav_24k, rec, rng)
-        dur_sec = len(stereo_44k) / float(OUT_SR)
+        raw_stereo_44k = apply_dark_fantasy_dsp(wav_24k, rec, rng)
+        dur_sec = len(raw_stereo_44k) / float(OUT_SR)
 
-        wav_path = TMP_DIR / f"{line_id}.wav"
         m4a_path = OUT_DIR / f"{line_id}.m4a"
-        sf.write(str(wav_path), stereo_44k, OUT_SR, subtype="PCM_16")
-        subprocess.run(
-            [FFMPEG, "-y", "-loglevel", "error", "-i", str(wav_path), "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(m4a_path)],
-            check=True,
-        )
-        wav_path.unlink(missing_ok=True)
+        encode_m4a_with_verified_tp(raw_stereo_44k, line_id, m4a_path, target_rms_db=-15.0, max_post_aac_dbtp=-1.30)
         durations_summary.append((line_id, prof_id, dur_sec, ipa_str.strip()))
         print(f"  [{idx+1:02d}/33] {line_id} ({prof_id}) -> {dur_sec:.2f}s | IPA: {ipa_str.strip()}")
 

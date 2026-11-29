@@ -829,81 +829,310 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
             ray.apply_translation([0.0, 0.0, boss_z + 0.008])
             b.add_mesh(ray, mat_sec, crease_deg=25.0)
     elif "skull" in rec["reliefMotif"] or "cranium" in rec["reliefMotif"]:
-        # Osseous (`shd_05`) & Dragoor Bone (`shd_25`) sculpted horned skull + recessed glowing/dark eye sockets + ribcage!
+        # Cycle 06 Fierce Predatory Angular Wyvern / Dragon Skull (`shd_25` *Dragoor Bone* & `shd_05` *Osseous*)!
+        # Zero spherical `icosphere` egg & zero round circle eyes:
+        #   - Angular V-tapered draconic cranium & maxilla loft with razor sagittal snout ridge & zygomatic cheek-spurs
+        #   - Menacing 42° (`0.733 rad`) inward-raked supraorbital brow-horns casting deep shadow over slanted triangular eye-slits
+        #   - Glowing vertical slit-pupils + flared oblique nostrils + snarling hinged V-mandible + 10 interlocking curved fangs!
         is_dragoor = sid == "shd_25" or "dragon" in rec["reliefMotif"]
         mat_ivory = MatSpec(
-            f"{sid}_IvorySkull",
-            [0.72, 0.66, 0.58, 1.0] if is_dragoor else [0.86, 0.83, 0.75, 1.0],
-            0.12 if is_dragoor else 0.08,
-            0.52 if is_dragoor else 0.48,
+            f"{sid}_WyvernBone",
+            [0.74, 0.66, 0.56, 1.0] if is_dragoor else [0.85, 0.81, 0.72, 1.0],
+            0.14 if is_dragoor else 0.08,
+            0.48 if is_dragoor else 0.46,
             tex_set="mat_bone_chitin",
-            normal_scale=0.30,
+            normal_scale=0.38,
         )
-        mat_socket = MatSpec(f"{sid}_EyeSocket", [0.05, 0.05, 0.06, 1.0], 0.1, 0.9, tex_set=None)
-        cranium = trimesh.creation.icosphere(subdivisions=3, radius=w * (0.18 if is_dragoor else 0.16))
-        cranium.apply_scale([0.96 if is_dragoor else 0.92, 1.16 if is_dragoor else 1.08, 0.76])
-        cranium.apply_translation([0.0, 0.08, boss_z + 0.018])
-        b.add_mesh(cranium, mat_ivory, crease_deg=48.0)
+        mat_fang = MatSpec(
+            f"{sid}_PredatorFang",
+            [0.92, 0.88, 0.78, 1.0],
+            0.10,
+            0.22,  # Polished enamel fangs!
+            tex_set=None,
+        )
+        mat_socket = MatSpec(f"{sid}_EyeSocket", [0.03, 0.03, 0.04, 1.0], 0.08, 0.92, tex_set=None)
+        sc_d = 1.08 if is_dragoor else 0.98
 
-        maxilla = trimesh.creation.box(extents=[w * 0.18, 0.082 if is_dragoor else 0.075, 0.062])
-        maxilla.apply_translation([0.0, -0.005, boss_z + 0.024])
-        b.add_mesh(maxilla.subdivide(), mat_ivory, crease_deg=45.0)
+        # On `shd_05` (*Osseous*), add an 8-ring dome-conforming charred-ossuary medallion behind the pale skull & ribs so ivory pops cleanly!
+        if not is_dragoor:
+            mat_ossuary = MatSpec(f"{sid}_OssuaryShadow", [0.18, 0.16, 0.14, 1.0], 0.14, 0.78, tex_set="mat_dark_obsidian", normal_scale=0.22)
+            bv_o, bf_o = [[0.0, 0.0, curv * 0.42 + thickness * 0.5 + 0.0055]], []
+            n_oa = 32
+            rfs_o = np.linspace(0.10, 0.62, 8)
+            for ir_o, rf_o in enumerate(rfs_o):
+                taper_o = 0.0055 if ir_o < len(rfs_o) - 1 else 0.0015
+                dz_o = curv * 0.42 * (1.0 - float(rf_o * rf_o)) + thickness * 0.5 + taper_o
+                for ka_o in range(n_oa):
+                    ao = ka_o * 2.0 * math.pi / n_oa
+                    ox_o, oy_o = shield_outline_radius(shape, ao, w, h)
+                    bv_o.append([ox_o * float(rf_o), oy_o * float(rf_o), dz_o])
+            for ka_o in range(n_oa):
+                kan = (ka_o + 1) % n_oa
+                bf_o.append([0, 1 + ka_o, 1 + kan])
+                for ir_o in range(len(rfs_o) - 1):
+                    r0 = 1 + ir_o * n_oa
+                    r1 = 1 + (ir_o + 1) * n_oa
+                    bf_o.extend([[r0 + ka_o, r1 + ka_o, r1 + kan], [r0 + ka_o, r1 + kan, r0 + kan]])
+            b.add_mesh(trimesh.Trimesh(vertices=bv_o, faces=bf_o, process=False), mat_ossuary, crease_deg=36.0)
 
-        skull_front_z = boss_z + 0.018 + (w * (0.18 if is_dragoor else 0.16) * 0.76)
+        # 1. Angular Faceted Wyvern Cranium + V-Tapered Reptilian Maxilla Snout (`y = -0.068 .. +0.205`)!
+        ys_sk = np.linspace(-0.068 * sc_d, +0.205 * sc_d, 22)
+        n_arc_sk = 15  # odd count so index 7 is the razor-sharp central sagittal snout ridge (`u = 0`)!
+        sk_v, sk_f = [], []
+        for isk, yk in enumerate(ys_sk):
+            tk = isk / (len(ys_sk) - 1)  # 0 at sharp V-snout tip -> 1 at swept occipital crest
+            # Width profile: narrow V-tapered snout (`tk < 0.48`) flaring sharply at zygomatic temporal cheek-horns (`tk ~ 0.72`)!
+            if tk < 0.52:
+                u_s = tk / 0.52
+                w_sk = (0.034 + 0.062 * (u_s ** 1.18)) * sc_d
+            else:
+                u_c = (tk - 0.52) / 0.48
+                zyg = 1.0 + 0.22 * math.exp(-(((u_c - 0.36) / 0.20) ** 2))
+                w_sk = 0.096 * sc_d * zyg * math.sqrt(max(0.05, 1.0 - 0.88 * (u_c ** 2.4)))
+
+            # Dorsal sagittal ridge protrudes aggressively along snout (`tk ~ 0.20..0.55`) then sweeps back into shield
+            z_keel = boss_z + (0.098 * math.sin(min(1.0, tk * 1.15 + 0.14) * math.pi * 0.86) + 0.022 * (1.0 - tk)) * sc_d
+            z_base_sk = boss_z - 0.004
+            # Deep lateral eye-orbit hollow (`tk ∈ [0.54, 0.74]`) tucked beneath the 42° brow-horns!
+            orbit_hollow = 0.028 * math.exp(-(((tk - 0.63) / 0.09) ** 2)) * sc_d
+
+            for jsk in range(n_arc_sk):
+                u_a = (jsk / (n_arc_sk - 1)) * 2.0 - 1.0  # -1 left jaw/cheek -> 0 sharp sagittal snout ridge -> +1 right
+                au = abs(u_a)
+                xk = np.sign(u_a) * (au ** 0.88) * w_sk
+                # Angular faceted dragon skull cross-section: sharp central dorsal keel (`1 - 0.52*au`) + concave orbital/maxillary side walls!
+                keel_profile = (1.0 - 0.46 * au) * (math.cos(au * math.pi * 0.49) ** 0.78)
+                orb_indent = orbit_hollow * math.exp(-(((au - 0.56) / 0.22) ** 2))
+                zk_front = max(z_base_sk + 0.008, z_base_sk + (z_keel - z_base_sk) * keel_profile - orb_indent)
+                sk_v.append([xk, yk, zk_front])
+                sk_v.append([xk * 0.88, yk, z_base_sk])
+
+        st_sk = n_arc_sk * 2
+        for isk in range(len(ys_sk) - 1):
+            for jsk in range(n_arc_sk - 1):
+                a0, a1 = isk * st_sk + jsk * 2, isk * st_sk + (jsk + 1) * 2
+                c0, c1 = (isk + 1) * st_sk + jsk * 2, (isk + 1) * st_sk + (jsk + 1) * 2
+                # +Z outward front normal (`(a1-a0)` is +X, `(c0-a0)` is +Y -> +X x +Y = +Z!)
+                sk_f.extend([[a0, a1, c1], [a0, c1, c0]])
+                sk_f.extend([[a0 + 1, c0 + 1, c1 + 1], [a0 + 1, c1 + 1, a1 + 1]])
+            for j_edge, flip in ((0, True), (n_arc_sk - 1, False)):
+                ae, ce = isk * st_sk + j_edge * 2, (isk + 1) * st_sk + j_edge * 2
+                if flip:
+                    sk_f.extend([[ae, ce, ce + 1], [ae, ce + 1, ae + 1]])
+                else:
+                    sk_f.extend([[ae, ae + 1, ce + 1], [ae, ce + 1, ce]])
+        # Cap bottom snout lip & top occipital crest
+        for jsk in range(n_arc_sk - 1):
+            b0, b1 = jsk * 2, (jsk + 1) * 2
+            t0, t1 = (len(ys_sk) - 1) * st_sk + jsk * 2, (len(ys_sk) - 1) * st_sk + (jsk + 1) * 2
+            sk_f.extend([[b0, b0 + 1, b1 + 1], [b0, b1 + 1, b1], [t0, t1, t1 + 1], [t0, t1 + 1, t0 + 1]])
+        b.add_mesh(trimesh.Trimesh(vertices=sk_v, faces=sk_f, process=False), mat_ivory, crease_deg=26.0)
+
+        # 5 Serrated Dorsal Snout-Bridge Bone Scutes stepping aggressively up the sagittal nasal ridge!
+        for sci_d in range(5):
+            ts_d = sci_d / 4.0
+            sy_sc = (-0.025 + 0.145 * ts_d) * sc_d
+            sz_sc = boss_z + (0.092 + 0.018 * math.sin(ts_d * math.pi)) * sc_d
+            scute_fin = trimesh.creation.cone(radius=0.011 * sc_d, height=0.028 * sc_d, sections=4)
+            scute_fin.apply_transform(trimesh.transformations.rotation_matrix(-0.48, [1, 0, 0]))
+            scute_fin.apply_translation([0.0, sy_sc, sz_sc])
+            b.add_mesh(scute_fin, mat_rim, crease_deg=22.0)
+
+        # 2. Menacing `42°` (`0.733 rad`) Inward-Raked Armored Supraorbital Brow-Horns + Slanted Triangular Eye-Slits!
+        # Notice the sign of rotation: inner nasal glabella (`x -> 0`) plunges LOW (`y = 0.072`), outer temporal horn sweeps HIGH (`y = 0.142`)!
+        scowl_rad = math.radians(42.0)
         for sign in (-1.0, 1.0):
-            eye = trimesh.creation.cylinder(radius=0.022, height=0.022, sections=14)
-            eye.apply_translation([sign * 0.036, 0.068, skull_front_z - 0.004])
-            b.add_mesh(eye, mat_socket)
-            if is_dragoor and emi_int > 0.05:
-                # Glowing molten-ember dragon pupils seated inside the dark orbital sockets!
-                pupil = make_octahedron(radius=0.013)
-                pupil.apply_scale([0.85, 0.85, 0.55])
-                pupil.apply_translation([sign * 0.036, 0.068, skull_front_z + 0.004])
-                b.add_mesh(pupil, mat_emi, crease_deg=24.0)
-                # Serrated draconic brow ridge plates
-                brow_d = trimesh.creation.box(extents=[0.058, 0.016, 0.022])
-                brow_d.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.34, [0, 0, 1]))
-                brow_d.apply_translation([sign * 0.042, 0.098, skull_front_z - 0.002])
-                b.add_mesh(brow_d, mat_rim, crease_deg=28.0)
-        nose = trimesh.creation.cylinder(radius=0.014, height=0.022, sections=3)
-        nose.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 0, 1]))
-        nose.apply_translation([0.0, 0.032, skull_front_z - 0.002])
-        b.add_mesh(nose, mat_socket, crease_deg=20.0)
-        for tx in (-0.032, -0.016, 0.0, 0.016, 0.032):
-            tooth = trimesh.creation.cone(radius=0.0075, height=0.032, sections=5) if is_dragoor else trimesh.creation.box(extents=[0.011, 0.024, 0.018])
-            if is_dragoor:
-                tooth.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [1, 0, 0]))
-            tooth.apply_translation([tx, -0.042, boss_z + 0.056])
-            b.add_mesh(tooth, mat_ivory, crease_deg=25.0)
+            # Sculpted wedge-shaped armored supraorbital brow ridge overhanging +22mm in +Z to cast shadow over the eye!
+            brow_v = np.array([
+                [-0.044, -0.008, -0.012], [+0.048, -0.006, -0.012],
+                [+0.054, +0.011, +0.018], [-0.040, +0.009, +0.022],
+                [-0.044, +0.014, -0.012], [+0.048, +0.016, -0.012],
+            ], dtype=np.float32) * sc_d
+            brow_f = np.array([
+                [0, 1, 2], [0, 2, 3], [3, 2, 5], [3, 5, 4],
+                [4, 5, 1], [4, 1, 0], [0, 3, 4], [1, 5, 2],
+            ], dtype=np.int64)
+            m_brow = trimesh.Trimesh(vertices=brow_v, faces=brow_f, process=False)
+            if sign < 0:
+                m_brow.vertices[:, 0] *= -1.0
+                m_brow.faces = m_brow.faces[:, ::-1]
+            # +sign * 42° around Z tilts inner end DOWN toward snout bridge & outer end UP toward horn!
+            m_brow.apply_transform(trimesh.transformations.rotation_matrix(sign * scowl_rad, [0, 0, 1]))
+            m_brow.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.26, [0, 1, 0]))
+            m_brow.apply_translation([sign * 0.052 * sc_d, 0.112 * sc_d, boss_z + 0.088 * sc_d])
+            b.add_mesh(m_brow, mat_rim, crease_deg=22.0)
 
+            # Slanted Triangular Predator Eye-Slit Cavity (`42°` angry rake tucked right under the brow overhang!)
+            eye_tri = trimesh.creation.cylinder(radius=0.024 * sc_d, height=0.022, sections=3)
+            eye_tri.apply_scale([1.45, 0.56, 1.0])
+            eye_tri.apply_transform(trimesh.transformations.rotation_matrix(sign * scowl_rad, [0, 0, 1]))
+            eye_tri.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.34, [0, 1, 0]))
+            eye_tri.apply_translation([sign * 0.048 * sc_d, 0.088 * sc_d, boss_z + 0.074 * sc_d])
+            b.add_mesh(eye_tri, mat_socket, crease_deg=20.0)
+
+            # Razor-Sharp Vertical Reptilian Slit-Pupil (`shd_25` glowing molten ember; `shd_05` deep bone-amber glint)!
+            mat_pupil = mat_emi if (is_dragoor and emi_int > 0.05) else MatSpec(
+                f"{sid}_AmberSlit", [0.85, 0.32, 0.06, 1.0], 0.10, 0.12, emissive=[0.55, 0.14, 0.02], tex_set=None
+            )
+            slit_p = make_octahedron(radius=0.011 * sc_d)
+            slit_p.apply_scale([0.28, 1.15, 0.45])  # Vertical razor cat/dragon slit-pupil!
+            slit_p.apply_transform(trimesh.transformations.rotation_matrix(sign * 0.16, [0, 0, 1]))
+            slit_p.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.34, [0, 1, 0]))
+            slit_p.apply_translation([sign * 0.047 * sc_d, 0.087 * sc_d, boss_z + 0.085 * sc_d])
+            b.add_mesh(slit_p, mat_pupil, crease_deg=20.0)
+
+            # Flared Oblique Reptilian Nostril Slits near the sharp V-snout tip!
+            nostril = trimesh.creation.box(extents=[0.008 * sc_d, 0.022 * sc_d, 0.018])
+            nostril.apply_transform(trimesh.transformations.rotation_matrix(sign * 0.45, [0, 0, 1]))
+            nostril.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.38, [0, 1, 0]))
+            nostril.apply_translation([sign * 0.021 * sc_d, -0.026 * sc_d, boss_z + 0.078 * sc_d])
+            b.add_mesh(nostril, mat_socket, crease_deg=20.0)
+
+            # Sharp Zygomatic Cheek-Spike jutting outward below the temporal arch
+            cheek_sp = trimesh.creation.cone(radius=0.015 * sc_d, height=0.058 * sc_d, sections=5)
+            cheek_sp.apply_transform(trimesh.transformations.rotation_matrix(sign * 1.15, [0, 1, 0]))
+            cheek_sp.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.35, [0, 0, 1]))
+            cheek_sp.apply_translation([sign * 0.088 * sc_d, 0.072 * sc_d, boss_z + 0.036 * sc_d])
+            b.add_mesh(cheek_sp, mat_ivory, crease_deg=24.0)
+
+        # 3. Snarling Hinged V-Prow Lower Dragon Mandible Loft + Pitch-Dark Maw + 10 Interlocking Curved Predator Fangs!
+        maw_core = trimesh.creation.cylinder(radius=0.046 * sc_d, height=0.046 * sc_d, sections=6)
+        maw_core.apply_scale([0.92, 1.35, 1.0])
+        maw_core.apply_translation([0.0, -0.076 * sc_d, boss_z + 0.036 * sc_d])
+        b.add_mesh(maw_core, mat_socket, crease_deg=28.0)
+
+        # Sleek V-Tapered Reptilian Mandibular Arch (curves from left jaw hinge -> razor V-symphysis chin -> right jaw hinge!)
+        jv_m, jf_m = [], []
+        n_jm = 13  # odd count so index 6 (`uj = 0`) is the razor-sharp V-chin prow!
+        for kjm in range(n_jm):
+            uj = (kjm / (n_jm - 1)) * 2.0 - 1.0  # -1 left hinge -> 0 sharp V-chin -> +1 right hinge
+            auj = abs(uj)
+            jx_c = uj * 0.056 * sc_d
+            jy_c = (-0.116 + 0.082 * (auj ** 1.35)) * sc_d
+            jz_c = boss_z + (0.068 - 0.040 * (auj ** 1.45)) * sc_d
+            thk_y = (0.015 - 0.004 * auj) * sc_d
+            thk_z = (0.016 - 0.005 * auj) * sc_d
+            jv_m.extend([
+                [jx_c, jy_c + thk_y * 0.55, jz_c + thk_z * 0.35],   # Alveolar gum ridge
+                [jx_c * 1.04, jy_c - thk_y * 0.45, jz_c + thk_z],   # Sharp outer V-bevel keel!
+                [jx_c, jy_c - thk_y * 1.05, jz_c - thk_z * 0.45],   # Ventral gular chin edge
+                [jx_c * 0.84, jy_c + thk_y * 0.20, jz_c - thk_z],   # Inner lingual wall
+            ])
+        for kjm in range(n_jm - 1):
+            a_m, c_m = kjm * 4, (kjm + 1) * 4
+            for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+                jf_m.extend([[a_m + i0, a_m + i1, c_m + i1], [a_m + i0, c_m + i1, c_m + i0]])
+        b.add_mesh(trimesh.Trimesh(vertices=jv_m, faces=jf_m, process=False), mat_ivory, crease_deg=26.0)
+
+        chin_sp = trimesh.creation.cone(radius=0.015 * sc_d, height=0.042 * sc_d, sections=4)
+        chin_sp.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.62, [1, 0, 0]))
+        chin_sp.apply_translation([0.0, -0.124 * sc_d, boss_z + 0.066 * sc_d])
+        b.add_mesh(chin_sp, mat_rim if is_dragoor else mat_ivory, crease_deg=24.0)
+
+        def _make_curved_fang(rad_f: float, len_f: float, point_down: bool, in_tilt: float) -> trimesh.Trimesh:
+            fv_c, ff_c = [], []
+            th_fc = np.linspace(0, 2 * math.pi, 8, endpoint=False)
+            dir_y = -1.0 if point_down else +1.0
+            for ifc in range(7):
+                tfc = ifc / 6.0
+                fx_i = in_tilt * 0.008 * (tfc ** 1.8)
+                fy_i = dir_y * len_f * tfc
+                fz_i = -0.009 * (tfc ** 1.9)  # Curves fiercely inward toward throat!
+                rf_i = rad_f * ((1.0 - tfc * 0.94) ** 0.76)
+                for afc in th_fc:
+                    fv_c.append([fx_i + rf_i * math.cos(afc), fy_i, fz_i + rf_i * math.sin(afc)])
+            for ifc in range(6):
+                for jfc in range(8):
+                    jfcn = (jfc + 1) % 8
+                    a0, a1 = ifc * 8 + jfc, ifc * 8 + jfcn
+                    c0, c1 = (ifc + 1) * 8 + jfc, (ifc + 1) * 8 + jfcn
+                    if point_down:
+                        ff_c.extend([[a0, a1, c1], [a0, c1, c0]])
+                    else:
+                        ff_c.extend([[a0, c0, c1], [a0, c1, a1]])
+            return trimesh.Trimesh(vertices=fv_c, faces=ff_c, process=False)
+
+        # 6 Upper Maxillary Curved Predator Fangs along the V-snout (including 2 massive Sabre-Canines!)
+        upper_fang_specs = [
+            (-0.013, -0.064, 0.088, 0.0065, 0.030),
+            (+0.013, -0.064, 0.088, 0.0065, 0.030),
+            (-0.032, -0.056, 0.080, 0.0092, 0.046),  # Left giant sabre-canine!
+            (+0.032, -0.056, 0.080, 0.0092, 0.046),  # Right giant sabre-canine!
+            (-0.050, -0.042, 0.064, 0.0072, 0.034),
+            (+0.050, -0.042, 0.064, 0.0072, 0.034),
+        ]
+        for fx_u, fy_u, fz_u, fr_u, fl_u in upper_fang_specs:
+            fm_u = _make_curved_fang(fr_u * sc_d, fl_u * sc_d, point_down=True, in_tilt=-np.sign(fx_u))
+            fm_u.apply_translation([fx_u * sc_d, fy_u * sc_d, boss_z + fz_u * sc_d])
+            b.add_mesh(fm_u, mat_fang, crease_deg=32.0)
+
+        # 4 Lower Mandibular Curved Fangs jutting upward into the upper diastema gaps (`6 + 4 = 10` interlocking fangs!)
+        lower_fang_specs = [
+            (-0.022, -0.104, 0.072, 0.0078, 0.038),
+            (+0.022, -0.104, 0.072, 0.0078, 0.038),
+            (-0.041, -0.094, 0.062, 0.0068, 0.030),
+            (+0.041, -0.094, 0.062, 0.0068, 0.030),
+        ]
+        for fx_l, fy_l, fz_l, fr_l, fl_l in lower_fang_specs:
+            fm_l = _make_curved_fang(fr_l * sc_d, fl_l * sc_d, point_down=False, in_tilt=-np.sign(fx_l))
+            fm_l.apply_translation([fx_l * sc_d, fy_l * sc_d, boss_z + fz_l * sc_d])
+            b.add_mesh(fm_l, mat_fang, crease_deg=32.0)
+
+        # 4. Heavy Swept Multi-Ridge Wyvern Crown Horns + Segmented Vertebral Column & 6 Beveled 3D Rib-Blades!
         for sign in (-1.0, 1.0):
-            # Multi-slice curved serrated dragon/bull horns on skull shields
-            n_hs_s = 14
+            n_hs_s = 16
             hv_s, hf_s = [], []
-            th_hs = np.linspace(0, 2 * math.pi, 10, endpoint=False)
+            th_hs = np.linspace(0, 2 * math.pi, 12, endpoint=False)
             for ih in range(n_hs_s):
                 th_t = ih / (n_hs_s - 1)
-                hx_c = sign * (0.068 + (0.145 if is_dragoor else 0.115) * (th_t ** 0.88))
-                hy_c = 0.125 + (0.165 if is_dragoor else 0.125) * (th_t ** 1.15)
-                hz_c = boss_z + 0.020 + 0.025 * math.sin(th_t * math.pi)
-                hr_c = (0.034 if is_dragoor else 0.028) * ((1.0 - th_t) ** 0.82) * (1.0 + 0.08 * math.sin(th_t * 18.0))
+                hx_c = sign * (0.064 + (0.155 if is_dragoor else 0.130) * (th_t ** 0.86))
+                hy_c = 0.135 + (0.175 if is_dragoor else 0.140) * (th_t ** 1.12)
+                hz_c = boss_z + 0.042 + 0.022 * math.sin(th_t * math.pi * 0.85) - 0.028 * (th_t ** 1.6)
+                hr_c = (0.038 if is_dragoor else 0.032) * ((1.0 - th_t * 0.95) ** 0.80) * (1.0 + 0.09 * math.sin(th_t * 22.0))
                 for ah in th_hs:
-                    hv_s.append([hx_c + hr_c * 0.45 * math.cos(ah), hy_c + hr_c * 0.45 * math.sin(ah), hz_c + hr_c * math.sin(ah)])
+                    keel_h = 1.0 + 0.18 * math.cos(2.0 * ah)
+                    hv_s.append([hx_c + hr_c * 0.52 * keel_h * math.cos(ah), hy_c + hr_c * 0.48 * math.sin(ah), hz_c + hr_c * 0.85 * math.sin(ah)])
             for ih in range(n_hs_s - 1):
-                for jh in range(10):
-                    jhn = (jh + 1) % 10
-                    a0, a1 = ih * 10 + jh, ih * 10 + jhn
-                    c0, c1 = (ih + 1) * 10 + jh, (ih + 1) * 10 + jhn
+                for jh in range(12):
+                    jhn = (jh + 1) % 12
+                    a0, a1 = ih * 12 + jh, ih * 12 + jhn
+                    c0, c1 = (ih + 1) * 12 + jh, (ih + 1) * 12 + jhn
                     if sign > 0:
                         hf_s.extend([[a0, c0, c1], [a0, c1, a1]])
                     else:
                         hf_s.extend([[a0, a1, c1], [a0, c1, c0]])
-            b.add_mesh(trimesh.Trimesh(vertices=hv_s, faces=hf_s, process=False), mat_rim, crease_deg=38.0)
-        for idx_r, rib_y in enumerate((-0.19, -0.09, 0.01)):
-            rib = trimesh.creation.torus(major_radius=w * (0.28 + 0.03 * idx_r), minor_radius=0.014, major_sections=20, minor_sections=10)
-            rib.apply_scale([1.0, 0.42, 0.65])
-            rib.apply_translation([0.0, rib_y, boss_z * 0.70])
-            b.add_mesh(rib, mat_ivory)
+            b.add_mesh(trimesh.Trimesh(vertices=hv_s, faces=hf_s, process=False), mat_rim, crease_deg=36.0)
+
+        # Central segmented cervical vertebrae + 3 pairs of tapered beveled 3D rib-scythes (replaces thin torus loops!)
+        for vi_s, vy_s in enumerate((-0.145, -0.195, -0.245)):
+            vert_b = make_octahedron(radius=0.022 * (1.0 - 0.12 * vi_s))
+            vert_b.apply_scale([1.15, 0.85, 0.70])
+            vert_b.apply_translation([0.0, vy_s, boss_z * 0.76 + 0.012])
+            b.add_mesh(vert_b, mat_ivory, crease_deg=26.0)
+            for sign in (-1.0, 1.0):
+                rv_b, rf_b = [], []
+                for iri in range(10):
+                    tr_b = iri / 9.0
+                    ang_rb = tr_b * 1.45
+                    rx_c = sign * w * (0.04 + (0.28 - 0.035 * vi_s) * math.sin(ang_rb))
+                    ry_c = vy_s + 0.068 * (1.0 - math.cos(ang_rb))
+                    rz_c = boss_z * (0.78 - 0.24 * tr_b) + 0.010
+                    rw_t = 0.016 * (1.0 - 0.72 * tr_b)
+                    rz_t = 0.011 * (1.0 - 0.65 * tr_b)
+                    rv_b.extend([
+                        [rx_c, ry_c + rw_t, rz_c],
+                        [rx_c, ry_c, rz_c + rz_t],
+                        [rx_c, ry_c - rw_t, rz_c],
+                        [rx_c, ry_c, rz_c - rz_t],
+                    ])
+                for iri in range(9):
+                    a_r, c_r = iri * 4, (iri + 1) * 4
+                    for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+                        if sign > 0:
+                            rf_b.extend([[a_r + i0, c_r + i0, c_r + i1], [a_r + i0, c_r + i1, a_r + i1]])
+                        else:
+                            rf_b.extend([[a_r + i0, c_r + i1, c_r + i0], [a_r + i0, a_r + i1, c_r + i1]])
+                b.add_mesh(trimesh.Trimesh(vertices=rv_b, faces=rf_b, process=False), mat_ivory, crease_deg=30.0)
     elif sid in ("shd_28", "shd_29"):
         # `Tempest` (`shd_28`) & `Dark Tempest` (`shd_29`) — Zero Mech / Deathless Aegis Reactive Riot Shields!
         # 3 Stacked Angular Ceramic-Titanium Reactive V-Chevron Armor Plates + Recessed Glowing Aegis Conduits!
@@ -1147,7 +1376,7 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
                 r_sp.apply_translation([w * 0.115 * math.cos(ra_u), 0.02 + w * 0.115 * math.sin(ra_u), boss_z + 0.010])
                 b.add_mesh(r_sp, mat_sec, crease_deg=26.0)
 
-    if emi_int > 0.05:
+    if emi_int > 0.05 and not ("skull" in rec.get("reliefMotif", "") or "cranium" in rec.get("reliefMotif", "")):
         gem = make_octahedron(radius=w * 0.055)
         gem.apply_scale([0.9, 1.20, 0.55])
         gem.apply_translation([0.0, 0.02, boss_z + 0.024])
@@ -2615,6 +2844,79 @@ def render_shr_icons_and_sheets(
             out_04 = PREVIEWS_DIR / "iter04_starter_mid_and_rings_sheet.png"
             Image.fromarray(sheet_04).save(out_04, format="PNG")
             print(f"[build_shields_helms_rings] Cycle 04 starter/mid/rings sheet -> {out_04}")
+
+        if preview_tag == "iter06":
+            # Render Cycle 06 `iter06_fierce_dragoor_osseous_sheet.png` (`1536x1024` = `2 rows x 3 cols` of `512x512` @ `2x SSAA`)!
+            # Row 1: `shd_25` (*Dragoor Bone*) Front Close-Up | `shd_25` 3/4 Angle | Equipped on Siris `Helio + Infinity Blade` Store Portrait!
+            # Row 2: `shd_05` (*Osseous*) Front Close-Up      | `shd_05` 3/4 Angle | Equipped on Siris `Night + Dark Helm + Dragoor Blade`!
+            from PIL import ImageDraw
+
+            def _label_cell(rgba_arr: np.ndarray, title: str) -> np.ndarray:
+                pil_c = Image.fromarray(rgba_arr[..., :3])
+                drw = ImageDraw.Draw(pil_c)
+                drw.rectangle([0, 0, 511, 24], fill=(14, 18, 26))
+                drw.text((8, 6), title, fill=(242, 222, 166))
+                arr_c = np.asarray(pil_c, dtype=np.uint8).copy()
+                arr_c[0:2, :] = arr_c[-2:, :] = arr_c[:, 0:2] = arr_c[:, -2:] = [62, 74, 94]
+                return arr_c
+
+            def _transform_dcs(dcs: list[dict], mat4: np.ndarray) -> list[dict]:
+                R = mat4[:3, :3].astype(np.float32)
+                inv_RT = np.linalg.inv(R).T.astype(np.float32)
+                out = []
+                for dc in dcs:
+                    v = dc["v_world"]
+                    vh = np.concatenate([v, np.ones((v.shape[0], 1), dtype=np.float32)], axis=-1)
+                    vw = np.ascontiguousarray((vh @ mat4.T)[:, :3], dtype=np.float32)
+                    nw = dc["n_world"] @ inv_RT.T
+                    nw /= np.linalg.norm(nw, axis=-1, keepdims=True) + 1e-8
+                    tw_xyz = dc["t_world"][:, :3] @ R.T
+                    tw_xyz /= np.linalg.norm(tw_xyz, axis=-1, keepdims=True) + 1e-8
+                    tw = np.concatenate([tw_xyz, dc["t_world"][:, 3:4]], axis=-1).astype(np.float32)
+                    out.append({**dc, "v_world": vw, "n_world": np.ascontiguousarray(nw, dtype=np.float32), "t_world": tw})
+                return out
+
+            def _render_equipped(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, title: str) -> np.ndarray:
+                asc = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / f"siris_{arm_id}.glb")
+                wmats = asc.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
+                base_dcs, _, _ = asc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
+                node_map = {nd.name: idx for idx, nd in enumerate(asc.gltf.nodes or []) if nd.name}
+                hsc = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / f"{hlm_id}.glb")
+                wsc = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / f"{wpn_id}.glb")
+                ssc = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / f"{shd_id}.glb")
+                hdcs, _, _ = hsc.collect_posed_drawcalls(None, 0.0)
+                wdcs, _, _ = wsc.collect_posed_drawcalls(None, 0.0)
+                sdcs, _, _ = ssc.collect_posed_drawcalls(None, 0.0)
+                comb = (
+                    base_dcs
+                    + _transform_dcs(hdcs, wmats[node_map["HeadMount"]])
+                    + _transform_dcs(wdcs, wmats[node_map["WeaponMountR"]])
+                    + _transform_dcs(sdcs, wmats[node_map["ShieldMountL"]])
+                )
+                cmin = np.array([-0.56, 0.78, -0.42], dtype=np.float32)
+                cmax = np.array([+0.56, 1.98, +0.42], dtype=np.float32)
+                rgba = rprev.render_single_view(comb, cmin, cmax, 512, 512, yaw_deg=-22.0, pitch_deg=6.0, zoom=1.24, ssaa=2)
+                return _label_cell(rgba, title)
+
+            sc25 = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / "shd_25.glb")
+            d25, bmin25, bmax25 = sc25.collect_posed_drawcalls(None, 0.0)
+            sc05 = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / "shd_05.glb")
+            d05, bmin05, bmax05 = sc05.collect_posed_drawcalls(None, 0.0)
+
+            r1 = np.concatenate([
+                _label_cell(rprev.render_single_view(d25, bmin25, bmax25, 512, 512, yaw_deg=0.0, pitch_deg=6.0, zoom=1.18, ssaa=2), "shd_25 Dragoor Bone | Front Wyvern Skull (42 deg Scowl)"),
+                _label_cell(rprev.render_single_view(d25, bmin25, bmax25, 512, 512, yaw_deg=28.0, pitch_deg=12.0, zoom=1.16, ssaa=2), "shd_25 Dragoor Bone | 3/4 Snout, Brow Overhang & 10 Fangs"),
+                _render_equipped("arm_06", "hlm_23", "wpn_43", "shd_25", "Store Portrait: Helio + Infinity Blade + Fierce Dragoor"),
+            ], axis=1)
+            r2 = np.concatenate([
+                _label_cell(rprev.render_single_view(d05, bmin05, bmax05, 512, 512, yaw_deg=0.0, pitch_deg=6.0, zoom=1.18, ssaa=2), "shd_05 Osseous | Front Wyvern Skull & 3D Rib-Blades"),
+                _label_cell(rprev.render_single_view(d05, bmin05, bmax05, 512, 512, yaw_deg=28.0, pitch_deg=12.0, zoom=1.16, ssaa=2), "shd_05 Osseous | 3/4 Predatory Maxilla & Curved Horns"),
+                _render_equipped("arm_07", "hlm_11", "wpn_44", "shd_05", "Store Portrait: Night + Dark Helm + Dragoor + Osseous"),
+            ], axis=1)
+
+            out_06 = PREVIEWS_DIR / "iter06_fierce_dragoor_osseous_sheet.png"
+            Image.fromarray(np.concatenate([r1, r2], axis=0)).save(out_06, format="PNG")
+            print(f"[build_shields_helms_rings] Cycle 06 fierce Wyvern skull sheet -> {out_06}")
 
     if render_icons:
         t0 = time.perf_counter()

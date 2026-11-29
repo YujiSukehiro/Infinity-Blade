@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import {
@@ -858,5 +859,47 @@ test('11. 3D Arena Prop Grounding, Wall/Column Clearance & 15%-85% Safe Viewport
   }
   assert.equal(verifiedProps, 42, 'Must verify all 10 chests + 31 pickup anchors + 1 obelisk = 42 world props');
   assert.ok(verifiedLinks >= 24, 'Must verify all campaign outgoing links');
+});
+
+test('12. Automated 81-File Audio Mastering (33 VO + 37 SFX + 11 Music) & 18-Cutscene Beat Integrity Audit', () => {
+  const voDir = path.join(ROOT_DIR, 'public/assets/audio/vo');
+  const sfxDir = path.join(ROOT_DIR, 'public/assets/audio/sfx');
+  const musicDir = path.join(ROOT_DIR, 'public/assets/audio/music');
+
+  const voFiles = fs.readdirSync(voDir).filter((f) => f.endsWith('.m4a')).sort();
+  const sfxFiles = fs.readdirSync(sfxDir).filter((f) => f.endsWith('.m4a')).sort();
+  const musicFiles = fs.readdirSync(musicDir).filter((f) => f.endsWith('.m4a')).sort();
+
+  assert.equal(voFiles.length, 33, 'Expected all 33 spoken Pangean VO .m4a files');
+  assert.equal(sfxFiles.length, 37, 'Expected all 37 SFX .m4a files');
+  assert.equal(musicFiles.length, 11, 'Expected all 11 Music stem .m4a files');
+  assert.equal(voFiles.length + sfxFiles.length + musicFiles.length, 81, 'Expected 81 total .m4a audio files');
+
+  // Execute full 81-file PCM waveform & 18-cutscene beat auditor (`tools/qa/audit_audio_and_cutscenes.py`)
+  const pyBin = fs.existsSync(path.join(ROOT_DIR, '.venv/bin/python'))
+    ? path.join(ROOT_DIR, '.venv/bin/python')
+    : 'python3';
+  const stdout = execFileSync(
+    pyBin,
+    [path.join(ROOT_DIR, 'tools/qa/audit_audio_and_cutscenes.py')],
+    { cwd: ROOT_DIR, encoding: 'utf8', timeout: 30000 }
+  );
+  assert.match(stdout, /files=81\/81/);
+  assert.match(stdout, /errors=0/);
+
+  const reportPath = path.join(ROOT_DIR, 'build/audits/iter_06_audio_and_cutscenes_report.json');
+  const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+  assert.equal(report.totalAudioFilesAudited, 81);
+  assert.equal(report.totalCutscenesAudited, 18);
+  assert.ok(report.totalBeatsAudited >= 50, `Expected >= 50 cutscene beats audited, got ${report.totalBeatsAudited}`);
+  assert.equal(report.errorCount, 0);
+
+  // Assert tight VO durationSec synchronization across all 33 lines
+  for (const row of report.voDurationSync) {
+    assert.ok(
+      row.padSec >= -0.06 && row.padSec <= 0.75,
+      `VO ${row.id} durationSec (${row.declaredSec}s) out of sync with PCM (${row.pcmSec}s)`
+    );
+  }
 });
 
