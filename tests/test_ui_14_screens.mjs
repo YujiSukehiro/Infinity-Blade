@@ -19,6 +19,7 @@ import {
   resolveIB1AmbienceZone,
 } from "../public/js/audio/sound_engine.js";
 import { UIManager, UI_SCREENS } from "../public/js/ui/ui_manager.js";
+import { ELEMENTAL_HIT_BADGE_SPECS, resolveElementalHitBadgeSpec } from "../public/js/ui/combat_hud.js";
 import { StoreInventoryModal, computeItemStatDeltas } from "../public/js/ui/store_inventory_modal.js";
 import { buildSaveBackupRowHTML } from "../public/js/ui/title_options_ui.js";
 import { SaveSystem } from "../public/js/world/save_system.js";
@@ -151,7 +152,7 @@ class MockElement {
       const expected = inner.slice(eqIdx + 1).replace(/^["']|["']$/g, "");
       return this.attributes.get(attr) === expected;
     }
-    if (sel.startsWith(".")) return this.classList.contains(sel.slice(1));
+    if (sel.startsWith(".")) return sel.slice(1).split(".").filter(Boolean).every((c) => this.classList.contains(c));
     return this.tagName === sel.toUpperCase();
   }
   querySelector(sel) {
@@ -687,6 +688,132 @@ test("6. Cycle 12 5-Slot Save Export/Import Backup Controls & Gold-Cyan RIPOSTE!
   assert.match(fxHtml, /PARRY!/);
   assert.match(fxHtml, /ib-combat-sub-alert is-riposte/);
   assert.match(fxHtml, /RIPOSTE! \(1\.35x\)/);
+
+  ui.destroy();
+});
+
+test("7. Cycle 13 6-Element Floating Damage Badges (+Elem / RESISTED), .is-dodge-counter & Cutscene HUD Bar Zero-Overlap (932x430 & 1440x900)", () => {
+  const expectedPalette = [
+    ["FIRE", "#ff7a33", "🔥"],
+    ["ICE", "#6ee8ff", "❄️"],
+    ["SHOCK", "#b394ff", "⚡"],
+    ["POISON", "#5eff8a", "☠️"],
+    ["LIGHT", "#fff099", "☀️"],
+    ["DARK", "#d870ff", "🌑"],
+  ];
+  for (const [elemKey, hex, icon] of expectedPalette) {
+    const spec = resolveElementalHitBadgeSpec(elemKey.toLowerCase());
+    assert.ok(spec, `Missing elemental badge spec for ${elemKey}`);
+    assert.equal(ELEMENTAL_HIT_BADGE_SPECS[elemKey].color, hex);
+    assert.equal(spec.color, hex);
+    assert.equal(spec.icon, icon);
+  }
+  assert.equal(resolveElementalHitBadgeSpec("venom").key, "POISON");
+  assert.equal(resolveElementalHitBadgeSpec("lightning").key, "SHOCK");
+
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer() });
+  const events = [];
+  ui.on("*", (action, payload) => events.push({ action, payload }));
+
+  // 1) Verify all 6 color-coded Elemental Bonus Pills (+48 🔥 ..) + Muted Slate RESISTED pill + .is-dodge-counter & .is-resisted sub-alerts
+  ui.showScreen(UI_SCREENS.COMBAT);
+  for (const [elemKey, hex, icon] of expectedPalette) {
+    ui.combatHUD.nodes.fxLayer.innerHTML = "";
+    ui.combatHUD.showDamageNumber(168, {
+      physicalDamage: 120,
+      elementType: elemKey,
+      elementalDamage: 48,
+      elementResisted: false,
+    });
+    const pill = ui.combatHUD.nodes.fxLayer.querySelector(`.ib-elem-hit-pill.is-elem-${elemKey.toLowerCase()}`);
+    assert.ok(pill, `Expected .is-elem-${elemKey.toLowerCase()} pill`);
+    assert.equal(pill.getAttribute("data-elem-color"), hex);
+    assert.equal(pill.style.color, hex);
+    assert.match(pill.allHtmlText(), new RegExp(`\\+48\\s*${icon}`));
+    assert.match(ui.combatHUD.nodes.fxLayer.allHtmlText(), /-120/);
+  }
+
+  // Resisted elemental hit -> muted slate RESISTED badge alongside physical damage
+  ui.combatHUD.nodes.fxLayer.innerHTML = "";
+  ui.combatHUD.showDamageNumber(95, {
+    physicalDamage: 95,
+    elementType: "FIRE",
+    elementalDamage: 0,
+    elementResisted: true,
+  });
+  const resPill = ui.combatHUD.nodes.fxLayer.querySelector(".ib-elem-hit-pill.is-resisted");
+  assert.ok(resPill, "Expected .ib-elem-hit-pill.is-resisted when elementResisted=true");
+  assert.equal(resPill.getAttribute("data-elem-resisted"), "true");
+  assert.equal(resPill.textContent, "RESISTED");
+
+  // Sub-alerts: DODGE COUNTER! (1.20x) -> .is-dodge-counter, RESISTED! -> .is-resisted
+  ui.combatHUD.showCallout("DODGE COUNTER! (1.20x)", "dodge-counter");
+  assert.ok(ui.combatHUD.nodes.fxLayer.querySelector(".ib-combat-sub-alert.is-dodge-counter"));
+  ui.combatHUD.showCallout("RESISTED!", "resisted");
+  assert.ok(ui.combatHUD.nodes.fxLayer.querySelector(".ib-combat-sub-alert.is-resisted"));
+
+  // 2) Cutscene HUD Bar (`Beat k / N • Tap/Space Next • Skip`) + Beat Advancing + Exact 932x430 & 1440x900 0 px² Overlap
+  ui.showScreen(UI_SCREENS.CUTSCENE, {
+    scene: {
+      id: "SCENE_04A_THRONE_CONFRONTATION_FIRST",
+      chapterTitle: "THE THRONE OF THE GOD KING",
+      chapterSubtitle: "HIGH SANCTUARY OF RAIDRIAR",
+      lines: [
+        { voiceId: "vo_01", speaker: "Raidriar", pangean: "Anlath!", english: "Step forward, Sacrifice.", durationSec: 9.0 },
+        { voiceId: "vo_02", speaker: "Siris", pangean: "Padre, vego vonzé.", english: "Father, I will avenge you.", durationSec: 9.0 },
+        { voiceId: "vo_03", speaker: "Raidriar", pangean: "Nolo!", english: "Then die as he did!", durationSec: 9.0 },
+      ],
+    },
+  });
+
+  const csRoot = ui.cutscenePlayer.el;
+  assert.ok(csRoot.querySelector(".ib-chapter-plate"));
+  assert.ok(csRoot.querySelector(".ib-subtitle-ribbon"));
+  assert.ok(csRoot.querySelector(".ib-cutscene-hud-bar"));
+  assert.match(csRoot.querySelector("[data-cutscene-beat]").allHtmlText(), /Beat 1 \/ 3/);
+  assert.match(csRoot.querySelector("[data-cutscene-next]").allHtmlText(), /Tap\/Space Next/);
+  assert.match(csRoot.querySelector(".ib-cutscene-ff-btn").allHtmlText(), /Skip/);
+
+  // Exact CSS bounding-box overlap check across 932x430 iPhone Landscape & 1440x900 MacBook Pro viewports
+  const viewports = [
+    { name: "iPhone 932x430", w: 932, h: 430, safe: { top: 0, right: 44, bottom: 21, left: 44 } },
+    { name: "MacBook 1440x900", w: 1440, h: 900, safe: { top: 0, right: 16, bottom: 14, left: 16 } },
+  ];
+  for (const vp of viewports) {
+    const chapterW = Math.min(372, vp.w * 0.38);
+    const chapterRect = { left: vp.safe.left, top: vp.safe.top + 10, right: vp.safe.left + chapterW, bottom: vp.safe.top + 66 };
+    const notchRect = { left: vp.w * 0.5 - 28, top: vp.safe.top, right: vp.w * 0.5 + 28, bottom: vp.safe.top + 36 };
+    const hudW = Math.min(368, vp.w * 0.38);
+    const hudRect = { left: vp.w - vp.safe.right - hudW, top: vp.safe.top + 10, right: vp.w - vp.safe.right, bottom: vp.safe.top + 42 };
+    const subW = Math.min(660, vp.w * 0.70);
+    const subBottom = vp.h - vp.safe.bottom - 8;
+    const subRect = { left: vp.w * 0.5 - subW * 0.5, top: subBottom - 78, right: vp.w * 0.5 + subW * 0.5, bottom: subBottom };
+
+    const rects = [
+      ["chapterPlate", chapterRect],
+      ["topSwordNotch", notchRect],
+      ["cutsceneHudBar", hudRect],
+      ["subtitleRibbon", subRect],
+    ];
+    for (let i = 0; i < rects.length; i += 1) {
+      for (let j = i + 1; j < rects.length; j += 1) {
+        const ox = Math.max(0, Math.min(rects[i][1].right, rects[j][1].right) - Math.max(rects[i][1].left, rects[j][1].left));
+        const oy = Math.max(0, Math.min(rects[i][1].bottom, rects[j][1].bottom) - Math.max(rects[i][1].top, rects[j][1].top));
+        assert.equal(ox * oy, 0, `[${vp.name}] Expected 0 px² overlap between ${rects[i][0]} and ${rects[j][0]}`);
+      }
+    }
+  }
+
+  // Click Tap/Space Next -> advances Beat 1/3 -> Beat 2/3
+  csRoot.querySelector("[data-cutscene-next]").dispatch("click");
+  assert.match(csRoot.querySelector("[data-cutscene-beat]").allHtmlText(), /Beat 2 \/ 3/);
+  assert.ok(events.some((e) => e.action === "CUTSCENE_BEAT_ADVANCE" && e.payload.beatIndex === 1));
+
+  // Click Skip (.ib-cutscene-ff-btn) -> emits CUTSCENE_COMPLETE (skipped: true)
+  csRoot.querySelector(".ib-cutscene-ff-btn").dispatch("click");
+  assert.ok(events.some((e) => e.action === "CUTSCENE_COMPLETE" && e.payload.skipped === true));
 
   ui.destroy();
 });

@@ -1,0 +1,2776 @@
+{
+  "totalGLBsAudited": 159,
+  "nanVerticesTotal": 0,
+  "degenerateNormalsTotal": 0,
+  "minModularGearEffRSpan": 0.3932,
+  "failures": [],
+  "summaryByClass": {
+    "weapon": {
+      "count": 54,
+      "minEffRSpan": 0.4369,
+      "maxEffRSpan": 0.5722,
+      "dyRangeMeters": [
+        1.168,
+        1.513
+      ],
+      "totalTriangles": 410212
+    },
+    "giant_weapon": {
+      "count": 3,
+      "minEffRSpan": 0.5511,
+      "maxEffRSpan": 0.7586,
+      "dyRangeMeters": [
+        1.65,
+        2.1
+      ],
+      "totalTriangles": 8384
+    },
+    "shield": {
+      "count": 29,
+      "minEffRSpan": 0.8847,
+      "maxEffRSpan": 0.9125,
+      "dyRangeMeters": [
+        0.5,
+        0.6745
+      ],
+      "totalTriangles": 367370
+    },
+    "helmet": {
+      "count": 41,
+      "minEffRSpan": 0.3932,
+      "maxEffRSpan": 0.8325,
+      "dyRangeMeters": [
+        0.254,
+        0.4276
+      ],
+      "totalTriangles": 457848
+    },
+    "ring": {
+      "count": 23,
+      "minEffRSpan": 0.5963,
+      "maxEffRSpan": 0.6008,
+      "dyRangeMeters": [
+        0.2516,
+        0.2886
+      ],
+      "totalTriangles": 207044
+    },
+    "armor": {
+      "count": 9,
+      "minEffRSpan": 0.2902,
+      "maxEffRSpan": 0.6706,
+      "dyRangeMeters": [
+        1.5831,
+        1.584
+      ],
+      "totalTriangles": 201761
+    }
+  },
+  "previewPath": "build/previews/iter13_midtier_gear_audit_sheet.png",
+  "elapsedSec": 25.57,
+  "items": [
+    {
+      "id": "hlm_01",
+      "name": "Steel Helm",
+      "class": "helmet",
+      "vertices": 35250,
+      "triangles": 11750,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.2031,
+        0.254,
+        0.2492
+      ]
+    },
+    {
+      "id": "hlm_02",
+      "name": "Gold Fury",
+      "class": "helmet",
+      "vertices": 22662,
+      "triangles": 7554,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8115,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.2031,
+        0.268,
+        0.257
+      ]
+    },
+    {
+      "id": "hlm_03",
+      "name": "Plated Crown",
+      "class": "helmet",
+      "vertices": 43752,
+      "triangles": 14584,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.8456,
+      "dimsMeters": [
+        0.2334,
+        0.2859,
+        0.2596
+      ]
+    },
+    {
+      "id": "hlm_04",
+      "name": "Raulum",
+      "class": "helmet",
+      "vertices": 21780,
+      "triangles": 7260,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.2131,
+        0.254,
+        0.249
+      ]
+    },
+    {
+      "id": "hlm_05",
+      "name": "Titanium Horn",
+      "class": "helmet",
+      "vertices": 33558,
+      "triangles": 11186,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.4999,
+        0.293,
+        0.249
+      ]
+    },
+    {
+      "id": "hlm_06",
+      "name": "Blue Steel",
+      "class": "helmet",
+      "vertices": 29430,
+      "triangles": 9810,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.2031,
+        0.254,
+        0.273
+      ]
+    },
+    {
+      "id": "hlm_07",
+      "name": "Phoenix Helm",
+      "class": "helmet",
+      "vertices": 31440,
+      "triangles": 10480,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.2694,
+        0.2822,
+        0.2705
+      ]
+    },
+    {
+      "id": "hlm_08",
+      "name": "Mighty Helm",
+      "class": "helmet",
+      "vertices": 43752,
+      "triangles": 14584,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.8456,
+      "dimsMeters": [
+        0.2281,
+        0.2859,
+        0.2697
+      ]
+    },
+    {
+      "id": "hlm_09",
+      "name": "Holiday Helm",
+      "class": "helmet",
+      "vertices": 63624,
+      "triangles": 21208,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8325,
+      "effMSpan": 0.9392,
+      "dimsMeters": [
+        0.288,
+        0.3907,
+        0.2912
+      ]
+    },
+    {
+      "id": "hlm_09_a",
+      "name": "Frosted",
+      "class": "helmet",
+      "vertices": 36942,
+      "triangles": 12314,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7871,
+      "effMSpan": 0.5403,
+      "dimsMeters": [
+        0.24,
+        0.3503,
+        0.2739
+      ]
+    },
+    {
+      "id": "hlm_09_b",
+      "name": "LoveBaby",
+      "class": "helmet",
+      "vertices": 43266,
+      "triangles": 14422,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8325,
+      "effMSpan": 0.9378,
+      "dimsMeters": [
+        0.2479,
+        0.2617,
+        0.2868
+      ]
+    },
+    {
+      "id": "hlm_09_c",
+      "name": "Kaun",
+      "class": "helmet",
+      "vertices": 40686,
+      "triangles": 13562,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8325,
+      "effMSpan": 0.9365,
+      "dimsMeters": [
+        0.304,
+        0.378,
+        0.3283
+      ]
+    },
+    {
+      "id": "hlm_09_d",
+      "name": "EggHead",
+      "class": "helmet",
+      "vertices": 41154,
+      "triangles": 13718,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8325,
+      "effMSpan": 0.9383,
+      "dimsMeters": [
+        0.205,
+        0.4276,
+        0.2508
+      ]
+    },
+    {
+      "id": "hlm_09_e",
+      "name": "Sprung",
+      "class": "helmet",
+      "vertices": 44130,
+      "triangles": 14710,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8325,
+      "effMSpan": 0.94,
+      "dimsMeters": [
+        0.2378,
+        0.2663,
+        0.2735
+      ]
+    },
+    {
+      "id": "hlm_09_f",
+      "name": "Sunspike",
+      "class": "helmet",
+      "vertices": 37512,
+      "triangles": 12504,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8325,
+      "effMSpan": 0.79,
+      "dimsMeters": [
+        0.4572,
+        0.39,
+        0.2535
+      ]
+    },
+    {
+      "id": "hlm_09_g",
+      "name": "Leatherhead",
+      "class": "helmet",
+      "vertices": 35850,
+      "triangles": 11950,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8153,
+      "effMSpan": 0.9316,
+      "dimsMeters": [
+        0.2031,
+        0.2565,
+        0.2789
+      ]
+    },
+    {
+      "id": "hlm_09_h",
+      "name": "Hallow",
+      "class": "helmet",
+      "vertices": 10404,
+      "triangles": 3468,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8024,
+      "effMSpan": 0.7678,
+      "dimsMeters": [
+        0.2457,
+        0.329,
+        0.2611
+      ]
+    },
+    {
+      "id": "hlm_09_i",
+      "name": "Gobble",
+      "class": "helmet",
+      "vertices": 38202,
+      "triangles": 12734,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8325,
+      "effMSpan": 0.9374,
+      "dimsMeters": [
+        0.3595,
+        0.3878,
+        0.3195
+      ]
+    },
+    {
+      "id": "hlm_09_j",
+      "name": "Clauz",
+      "class": "helmet",
+      "vertices": 63624,
+      "triangles": 21208,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8325,
+      "effMSpan": 0.9392,
+      "dimsMeters": [
+        0.288,
+        0.3907,
+        0.2912
+      ]
+    },
+    {
+      "id": "hlm_10",
+      "name": "Midas Helm",
+      "class": "helmet",
+      "vertices": 35466,
+      "triangles": 11822,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8134,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.3226,
+        0.2839,
+        0.2492
+      ]
+    },
+    {
+      "id": "hlm_11",
+      "name": "Dark Helm",
+      "class": "helmet",
+      "vertices": 38766,
+      "triangles": 12922,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.3311,
+        0.401,
+        0.2492
+      ]
+    },
+    {
+      "id": "hlm_12",
+      "name": "Gladius",
+      "class": "helmet",
+      "vertices": 22608,
+      "triangles": 7536,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.903,
+      "dimsMeters": [
+        0.2031,
+        0.3477,
+        0.3262
+      ]
+    },
+    {
+      "id": "hlm_13",
+      "name": "Legion",
+      "class": "helmet",
+      "vertices": 35790,
+      "triangles": 11930,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.903,
+      "dimsMeters": [
+        0.333,
+        0.3477,
+        0.2492
+      ]
+    },
+    {
+      "id": "hlm_14",
+      "name": "Iron Skull",
+      "class": "helmet",
+      "vertices": 30114,
+      "triangles": 10038,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.2031,
+        0.254,
+        0.249
+      ]
+    },
+    {
+      "id": "hlm_15",
+      "name": "Odin's Wisdom",
+      "class": "helmet",
+      "vertices": 31440,
+      "triangles": 10480,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.2595,
+        0.2721,
+        0.261
+      ]
+    },
+    {
+      "id": "hlm_16",
+      "name": "Mana Crown",
+      "class": "helmet",
+      "vertices": 39312,
+      "triangles": 13104,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.2281,
+        0.2859,
+        0.2712
+      ]
+    },
+    {
+      "id": "hlm_17",
+      "name": "The Snake",
+      "class": "helmet",
+      "vertices": 30918,
+      "triangles": 10306,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.2678,
+        0.254,
+        0.273
+      ]
+    },
+    {
+      "id": "hlm_18",
+      "name": "Adamantine",
+      "class": "helmet",
+      "vertices": 22158,
+      "triangles": 7386,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.2031,
+        0.254,
+        0.2481
+      ]
+    },
+    {
+      "id": "hlm_19",
+      "name": "Trajan",
+      "class": "helmet",
+      "vertices": 36258,
+      "triangles": 12086,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.903,
+      "dimsMeters": [
+        0.2031,
+        0.3477,
+        0.3264
+      ]
+    },
+    {
+      "id": "hlm_20",
+      "name": "Kaldan",
+      "class": "helmet",
+      "vertices": 24270,
+      "triangles": 8090,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.22,
+        0.2739,
+        0.2688
+      ]
+    },
+    {
+      "id": "hlm_21",
+      "name": "Libertine",
+      "class": "helmet",
+      "vertices": 21636,
+      "triangles": 7212,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.2166,
+        0.2707,
+        0.249
+      ]
+    },
+    {
+      "id": "hlm_22",
+      "name": "Oroku",
+      "class": "helmet",
+      "vertices": 39426,
+      "triangles": 13142,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.2802,
+        0.323,
+        0.2847
+      ]
+    },
+    {
+      "id": "hlm_23",
+      "name": "Helio Helm",
+      "class": "helmet",
+      "vertices": 15582,
+      "triangles": 5194,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.3932,
+      "effMSpan": 0.9349,
+      "dimsMeters": [
+        0.2434,
+        0.4025,
+        0.2802
+      ]
+    },
+    {
+      "id": "hlm_24",
+      "name": "Shadow",
+      "class": "helmet",
+      "vertices": 25506,
+      "triangles": 8502,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.2233,
+        0.276,
+        0.2604
+      ]
+    },
+    {
+      "id": "hlm_25",
+      "name": "Devil's Crown",
+      "class": "helmet",
+      "vertices": 31506,
+      "triangles": 10502,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.254,
+        0.2969,
+        0.2649
+      ]
+    },
+    {
+      "id": "hlm_26",
+      "name": "Royal Helm",
+      "class": "helmet",
+      "vertices": 44580,
+      "triangles": 14860,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7953,
+      "effMSpan": 0.8456,
+      "dimsMeters": [
+        0.2283,
+        0.2859,
+        0.2697
+      ]
+    },
+    {
+      "id": "hlm_27",
+      "name": "Vim",
+      "class": "helmet",
+      "vertices": 23766,
+      "triangles": 7922,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.22,
+        0.2739,
+        0.2749
+      ]
+    },
+    {
+      "id": "hlm_28",
+      "name": "Colossal Helm",
+      "class": "helmet",
+      "vertices": 24102,
+      "triangles": 8034,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.21,
+        0.254,
+        0.288
+      ]
+    },
+    {
+      "id": "hlm_29",
+      "name": "Conqueror",
+      "class": "helmet",
+      "vertices": 35898,
+      "triangles": 11966,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.2737,
+        0.2865,
+        0.2688
+      ]
+    },
+    {
+      "id": "hlm_30",
+      "name": "Fusion Helmet",
+      "class": "helmet",
+      "vertices": 23712,
+      "triangles": 7904,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.22,
+        0.2739,
+        0.2749
+      ]
+    },
+    {
+      "id": "hlm_31",
+      "name": "Dark Fusion",
+      "class": "helmet",
+      "vertices": 23712,
+      "triangles": 7904,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7847,
+      "effMSpan": 0.7556,
+      "dimsMeters": [
+        0.22,
+        0.2739,
+        0.2749
+      ]
+    },
+    {
+      "id": "rng_01",
+      "name": "Shattered Circle",
+      "class": "ring",
+      "vertices": 24816,
+      "triangles": 8272,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5963,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2262,
+        0.267,
+        0.1843
+      ]
+    },
+    {
+      "id": "rng_02",
+      "name": "Ring of Flames",
+      "class": "ring",
+      "vertices": 24192,
+      "triangles": 8064,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6008,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.253,
+        0.2777,
+        0.1843
+      ]
+    },
+    {
+      "id": "rng_03",
+      "name": "Lightning Round",
+      "class": "ring",
+      "vertices": 23832,
+      "triangles": 7944,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6008,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2262,
+        0.2647,
+        0.1843
+      ]
+    },
+    {
+      "id": "rng_04",
+      "name": "Rusty Ring",
+      "class": "ring",
+      "vertices": 24816,
+      "triangles": 8272,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5963,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2322,
+        0.2698,
+        0.1976
+      ]
+    },
+    {
+      "id": "rng_05",
+      "name": "Ring of Elements",
+      "class": "ring",
+      "vertices": 24792,
+      "triangles": 8264,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6008,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2262,
+        0.2647,
+        0.1877
+      ]
+    },
+    {
+      "id": "rng_06",
+      "name": "Shield Halo",
+      "class": "ring",
+      "vertices": 26280,
+      "triangles": 8760,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6008,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2262,
+        0.266,
+        0.1852
+      ]
+    },
+    {
+      "id": "rng_07",
+      "name": "Venom Ring",
+      "class": "ring",
+      "vertices": 32352,
+      "triangles": 10784,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6008,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2306,
+        0.2685,
+        0.1894
+      ]
+    },
+    {
+      "id": "rng_08",
+      "name": "Frozen Band",
+      "class": "ring",
+      "vertices": 25536,
+      "triangles": 8512,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5963,
+      "effMSpan": 0.9326,
+      "dimsMeters": [
+        0.2435,
+        0.2735,
+        0.1894
+      ]
+    },
+    {
+      "id": "rng_09",
+      "name": "Gridiron",
+      "class": "ring",
+      "vertices": 25176,
+      "triangles": 8392,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5963,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.235,
+        0.2696,
+        0.1976
+      ]
+    },
+    {
+      "id": "rng_10",
+      "name": "The Conduit",
+      "class": "ring",
+      "vertices": 24792,
+      "triangles": 8264,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6008,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2322,
+        0.2675,
+        0.1976
+      ]
+    },
+    {
+      "id": "rng_11",
+      "name": "Zeus Loop",
+      "class": "ring",
+      "vertices": 24648,
+      "triangles": 8216,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6008,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2262,
+        0.266,
+        0.1852
+      ]
+    },
+    {
+      "id": "rng_12",
+      "name": "Circle of Life",
+      "class": "ring",
+      "vertices": 30888,
+      "triangles": 10296,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6008,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2306,
+        0.2675,
+        0.1852
+      ]
+    },
+    {
+      "id": "rng_13",
+      "name": "Ring of Ice and Fire",
+      "class": "ring",
+      "vertices": 24648,
+      "triangles": 8216,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6008,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2262,
+        0.266,
+        0.1852
+      ]
+    },
+    {
+      "id": "rng_14",
+      "name": "Jade Band",
+      "class": "ring",
+      "vertices": 24816,
+      "triangles": 8272,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5963,
+      "effMSpan": 0.9408,
+      "dimsMeters": [
+        0.2262,
+        0.267,
+        0.1843
+      ]
+    },
+    {
+      "id": "rng_15",
+      "name": "Cryo Loop",
+      "class": "ring",
+      "vertices": 24888,
+      "triangles": 8296,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6008,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2435,
+        0.2725,
+        0.1852
+      ]
+    },
+    {
+      "id": "rng_16",
+      "name": "Soulless Circle",
+      "class": "ring",
+      "vertices": 25296,
+      "triangles": 8432,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5963,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2262,
+        0.267,
+        0.1894
+      ]
+    },
+    {
+      "id": "rng_17",
+      "name": "Dragoor Scale",
+      "class": "ring",
+      "vertices": 24864,
+      "triangles": 8288,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6008,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2262,
+        0.266,
+        0.1852
+      ]
+    },
+    {
+      "id": "rng_18",
+      "name": "Kward",
+      "class": "ring",
+      "vertices": 23832,
+      "triangles": 7944,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6008,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2262,
+        0.2647,
+        0.1843
+      ]
+    },
+    {
+      "id": "rng_19",
+      "name": "Fire Circle",
+      "class": "ring",
+      "vertices": 25488,
+      "triangles": 8496,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6008,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.253,
+        0.2777,
+        0.1894
+      ]
+    },
+    {
+      "id": "rng_20",
+      "name": "Illuminatus",
+      "class": "ring",
+      "vertices": 21768,
+      "triangles": 7256,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6008,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2322,
+        0.2675,
+        0.1976
+      ]
+    },
+    {
+      "id": "rng_21",
+      "name": "The Cog",
+      "class": "ring",
+      "vertices": 65688,
+      "triangles": 21896,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5963,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2374,
+        0.2613,
+        0.1808
+      ]
+    },
+    {
+      "id": "rng_22",
+      "name": "Thorne",
+      "class": "ring",
+      "vertices": 25596,
+      "triangles": 8532,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5963,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.266,
+        0.2886,
+        0.1894
+      ]
+    },
+    {
+      "id": "rng_23",
+      "name": "Dark Halo",
+      "class": "ring",
+      "vertices": 22128,
+      "triangles": 7376,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5963,
+      "effMSpan": 0.9303,
+      "dimsMeters": [
+        0.2491,
+        0.2516,
+        0.1941
+      ]
+    },
+    {
+      "id": "shd_01",
+      "name": "Wooden Shield",
+      "class": "shield",
+      "vertices": 54018,
+      "triangles": 18006,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8847,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.52,
+        0.52,
+        0.1732
+      ]
+    },
+    {
+      "id": "shd_02",
+      "name": "Iron Guard",
+      "class": "shield",
+      "vertices": 37266,
+      "triangles": 12422,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.515,
+        0.6204,
+        0.2107
+      ]
+    },
+    {
+      "id": "shd_03",
+      "name": "Grummun",
+      "class": "shield",
+      "vertices": 37914,
+      "triangles": 12638,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.5,
+        0.5,
+        0.1821
+      ]
+    },
+    {
+      "id": "shd_04",
+      "name": "Aegis",
+      "class": "shield",
+      "vertices": 37002,
+      "triangles": 12334,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.4581,
+        0.6365,
+        0.1337
+      ]
+    },
+    {
+      "id": "shd_05",
+      "name": "Osseous",
+      "class": "shield",
+      "vertices": 48018,
+      "triangles": 16006,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8847,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.4477,
+        0.6609,
+        0.1878
+      ]
+    },
+    {
+      "id": "shd_06",
+      "name": "Odin Guard",
+      "class": "shield",
+      "vertices": 38154,
+      "triangles": 12718,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.5048,
+        0.6429,
+        0.1876
+      ]
+    },
+    {
+      "id": "shd_07",
+      "name": "Dorn",
+      "class": "shield",
+      "vertices": 37002,
+      "triangles": 12334,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.5138,
+        0.6236,
+        0.1458
+      ]
+    },
+    {
+      "id": "shd_08",
+      "name": "Prime",
+      "class": "shield",
+      "vertices": 37218,
+      "triangles": 12406,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.4682,
+        0.6388,
+        0.1329
+      ]
+    },
+    {
+      "id": "shd_09",
+      "name": "Supreme Shield",
+      "class": "shield",
+      "vertices": 37566,
+      "triangles": 12522,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.4974,
+        0.56,
+        0.1426
+      ]
+    },
+    {
+      "id": "shd_10",
+      "name": "Silverlight",
+      "class": "shield",
+      "vertices": 37182,
+      "triangles": 12394,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.4795,
+        0.6347,
+        0.1485
+      ]
+    },
+    {
+      "id": "shd_11",
+      "name": "Ruby Shield",
+      "class": "shield",
+      "vertices": 37230,
+      "triangles": 12410,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.4705,
+        0.6379,
+        0.1522
+      ]
+    },
+    {
+      "id": "shd_12",
+      "name": "Sunstorm",
+      "class": "shield",
+      "vertices": 29058,
+      "triangles": 9686,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9125,
+      "effMSpan": 0.93,
+      "dimsMeters": [
+        0.4443,
+        0.6664,
+        0.0961
+      ]
+    },
+    {
+      "id": "shd_13",
+      "name": "Hailstone",
+      "class": "shield",
+      "vertices": 37578,
+      "triangles": 12526,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8953,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.515,
+        0.6508,
+        0.175
+      ]
+    },
+    {
+      "id": "shd_14",
+      "name": "The Wall",
+      "class": "shield",
+      "vertices": 37170,
+      "triangles": 12390,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.903,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.4934,
+        0.6715,
+        0.1413
+      ]
+    },
+    {
+      "id": "shd_15",
+      "name": "Norsal",
+      "class": "shield",
+      "vertices": 37866,
+      "triangles": 12622,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.515,
+        0.6236,
+        0.1421
+      ]
+    },
+    {
+      "id": "shd_16",
+      "name": "Elith",
+      "class": "shield",
+      "vertices": 37278,
+      "triangles": 12426,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.4735,
+        0.6472,
+        0.1325
+      ]
+    },
+    {
+      "id": "shd_17",
+      "name": "The Maiden",
+      "class": "shield",
+      "vertices": 38730,
+      "triangles": 12910,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.4275,
+        0.6745,
+        0.159
+      ]
+    },
+    {
+      "id": "shd_18",
+      "name": "The Patriot",
+      "class": "shield",
+      "vertices": 36282,
+      "triangles": 12094,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.53,
+        0.53,
+        0.1533
+      ]
+    },
+    {
+      "id": "shd_19",
+      "name": "Gnash",
+      "class": "shield",
+      "vertices": 37950,
+      "triangles": 12650,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.515,
+        0.6431,
+        0.1843
+      ]
+    },
+    {
+      "id": "shd_20",
+      "name": "Cloven",
+      "class": "shield",
+      "vertices": 35850,
+      "triangles": 11950,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.4411,
+        0.6423,
+        0.137
+      ]
+    },
+    {
+      "id": "shd_21",
+      "name": "Maximus",
+      "class": "shield",
+      "vertices": 36270,
+      "triangles": 12090,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.4886,
+        0.6611,
+        0.1036
+      ]
+    },
+    {
+      "id": "shd_22",
+      "name": "Terrapin",
+      "class": "shield",
+      "vertices": 35826,
+      "triangles": 11942,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8847,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.515,
+        0.6438,
+        0.1572
+      ]
+    },
+    {
+      "id": "shd_23",
+      "name": "Phoenix Guard",
+      "class": "shield",
+      "vertices": 36294,
+      "triangles": 12098,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.494,
+        0.6576,
+        0.127
+      ]
+    },
+    {
+      "id": "shd_24",
+      "name": "Hexan",
+      "class": "shield",
+      "vertices": 36738,
+      "triangles": 12246,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9021,
+      "dimsMeters": [
+        0.51,
+        0.522,
+        0.1343
+      ]
+    },
+    {
+      "id": "shd_25",
+      "name": "Dragoor Bone",
+      "class": "shield",
+      "vertices": 46650,
+      "triangles": 15550,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.8847,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.515,
+        0.6564,
+        0.1916
+      ]
+    },
+    {
+      "id": "shd_26",
+      "name": "Foundry",
+      "class": "shield",
+      "vertices": 36258,
+      "triangles": 12086,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.515,
+        0.6745,
+        0.1464
+      ]
+    },
+    {
+      "id": "shd_27",
+      "name": "Vulcanis",
+      "class": "shield",
+      "vertices": 35850,
+      "triangles": 11950,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9056,
+      "dimsMeters": [
+        0.5056,
+        0.6483,
+        0.1331
+      ]
+    },
+    {
+      "id": "shd_28",
+      "name": "Tempest",
+      "class": "shield",
+      "vertices": 35946,
+      "triangles": 11982,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9021,
+      "dimsMeters": [
+        0.5123,
+        0.6515,
+        0.1314
+      ]
+    },
+    {
+      "id": "shd_29",
+      "name": "Dark Tempest",
+      "class": "shield",
+      "vertices": 35946,
+      "triangles": 11982,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.9087,
+      "effMSpan": 0.9021,
+      "dimsMeters": [
+        0.5123,
+        0.6515,
+        0.1314
+      ]
+    },
+    {
+      "id": "siris_arm_01",
+      "name": "siris_arm_01",
+      "class": "armor",
+      "vertices": 20483,
+      "triangles": 22869,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.349,
+      "effMSpan": 0.498,
+      "dimsMeters": [
+        1.2154,
+        1.584,
+        0.4547
+      ]
+    },
+    {
+      "id": "siris_arm_02",
+      "name": "siris_arm_02",
+      "class": "armor",
+      "vertices": 20483,
+      "triangles": 22869,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.2902,
+      "effMSpan": 0.4627,
+      "dimsMeters": [
+        1.2154,
+        1.584,
+        0.4547
+      ]
+    },
+    {
+      "id": "siris_arm_03",
+      "name": "siris_arm_03",
+      "class": "armor",
+      "vertices": 20483,
+      "triangles": 22869,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5059,
+      "effMSpan": 0.898,
+      "dimsMeters": [
+        1.2154,
+        1.584,
+        0.4547
+      ]
+    },
+    {
+      "id": "siris_arm_04",
+      "name": "siris_arm_04",
+      "class": "armor",
+      "vertices": 20483,
+      "triangles": 22869,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.4039,
+      "effMSpan": 0.8941,
+      "dimsMeters": [
+        1.2154,
+        1.584,
+        0.4547
+      ]
+    },
+    {
+      "id": "siris_arm_05",
+      "name": "siris_arm_05",
+      "class": "armor",
+      "vertices": 15976,
+      "triangles": 22057,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6706,
+      "effMSpan": 0.9333,
+      "dimsMeters": [
+        1.1609,
+        1.5831,
+        0.4583
+      ]
+    },
+    {
+      "id": "siris_arm_06",
+      "name": "siris_arm_06",
+      "class": "armor",
+      "vertices": 15976,
+      "triangles": 22057,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6078,
+      "effMSpan": 0.9412,
+      "dimsMeters": [
+        1.1609,
+        1.5831,
+        0.4583
+      ]
+    },
+    {
+      "id": "siris_arm_07",
+      "name": "siris_arm_07",
+      "class": "armor",
+      "vertices": 15976,
+      "triangles": 22057,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6039,
+      "effMSpan": 0.9333,
+      "dimsMeters": [
+        1.1609,
+        1.5831,
+        0.4583
+      ]
+    },
+    {
+      "id": "siris_arm_08",
+      "name": "siris_arm_08",
+      "class": "armor",
+      "vertices": 15976,
+      "triangles": 22057,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.4235,
+      "effMSpan": 0.4706,
+      "dimsMeters": [
+        1.1609,
+        1.5831,
+        0.4583
+      ]
+    },
+    {
+      "id": "siris_arm_09",
+      "name": "siris_arm_09",
+      "class": "armor",
+      "vertices": 15976,
+      "triangles": 22057,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.6078,
+      "effMSpan": 0.9412,
+      "dimsMeters": [
+        1.1609,
+        1.5831,
+        0.4583
+      ]
+    },
+    {
+      "id": "wpn_01",
+      "name": "Steel Sword",
+      "class": "weapon",
+      "vertices": 21072,
+      "triangles": 7024,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.253,
+        1.29,
+        0.0506
+      ]
+    },
+    {
+      "id": "wpn_02",
+      "name": "Talon",
+      "class": "weapon",
+      "vertices": 22050,
+      "triangles": 7350,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2224,
+        1.23,
+        0.081
+      ]
+    },
+    {
+      "id": "wpn_03",
+      "name": "Bronze Axe",
+      "class": "weapon",
+      "vertices": 24174,
+      "triangles": 8058,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.4901,
+        1.289,
+        0.064
+      ]
+    },
+    {
+      "id": "wpn_04",
+      "name": "Dawn Blade",
+      "class": "weapon",
+      "vertices": 21000,
+      "triangles": 7000,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2772,
+        1.33,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_05",
+      "name": "Wormwood",
+      "class": "weapon",
+      "vertices": 24174,
+      "triangles": 8058,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.5351,
+        1.369,
+        0.064
+      ]
+    },
+    {
+      "id": "wpn_06",
+      "name": "Gemini",
+      "class": "weapon",
+      "vertices": 22860,
+      "triangles": 7620,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.253,
+        1.31,
+        0.0506
+      ]
+    },
+    {
+      "id": "wpn_07",
+      "name": "Sword of Storms",
+      "class": "weapon",
+      "vertices": 21000,
+      "triangles": 7000,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2772,
+        1.35,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_08",
+      "name": "Slither",
+      "class": "weapon",
+      "vertices": 17028,
+      "triangles": 5676,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2645,
+        1.2992,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_09",
+      "name": "Oathborn",
+      "class": "weapon",
+      "vertices": 21072,
+      "triangles": 7024,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.253,
+        1.37,
+        0.0506
+      ]
+    },
+    {
+      "id": "wpn_10",
+      "name": "Claymourn",
+      "class": "weapon",
+      "vertices": 21072,
+      "triangles": 7024,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.3105,
+        1.43,
+        0.0506
+      ]
+    },
+    {
+      "id": "wpn_11",
+      "name": "Saw Tooth",
+      "class": "weapon",
+      "vertices": 22926,
+      "triangles": 7642,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2224,
+        1.27,
+        0.081
+      ]
+    },
+    {
+      "id": "wpn_12",
+      "name": "FireBrand",
+      "class": "weapon",
+      "vertices": 21330,
+      "triangles": 7110,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2772,
+        1.33,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_13",
+      "name": "Retribution",
+      "class": "weapon",
+      "vertices": 20808,
+      "triangles": 6936,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.275,
+        1.33,
+        0.275
+      ]
+    },
+    {
+      "id": "wpn_14",
+      "name": "Kludd",
+      "class": "weapon",
+      "vertices": 23688,
+      "triangles": 7896,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2948,
+        1.35,
+        0.2948
+      ]
+    },
+    {
+      "id": "wpn_15",
+      "name": "Marrow",
+      "class": "weapon",
+      "vertices": 16020,
+      "triangles": 5340,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.4969,
+      "effMSpan": 0.1896,
+      "dimsMeters": [
+        0.2645,
+        1.3492,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_16",
+      "name": "Riptide",
+      "class": "weapon",
+      "vertices": 21690,
+      "triangles": 7230,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.253,
+        1.31,
+        0.0506
+      ]
+    },
+    {
+      "id": "wpn_17",
+      "name": "Incubus",
+      "class": "weapon",
+      "vertices": 21000,
+      "triangles": 7000,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2772,
+        1.37,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_18",
+      "name": "Fang",
+      "class": "weapon",
+      "vertices": 17028,
+      "triangles": 5676,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2645,
+        1.3492,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_19",
+      "name": "Thorneblade",
+      "class": "weapon",
+      "vertices": 21360,
+      "triangles": 7120,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.253,
+        1.39,
+        0.0506
+      ]
+    },
+    {
+      "id": "wpn_20",
+      "name": "Lady Finger",
+      "class": "weapon",
+      "vertices": 26508,
+      "triangles": 8836,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2532,
+        1.407,
+        0.1341
+      ]
+    },
+    {
+      "id": "wpn_21",
+      "name": "Bolt",
+      "class": "weapon",
+      "vertices": 21360,
+      "triangles": 7120,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.253,
+        1.33,
+        0.0506
+      ]
+    },
+    {
+      "id": "wpn_22",
+      "name": "Iron Claw",
+      "class": "weapon",
+      "vertices": 21774,
+      "triangles": 7258,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.253,
+        1.37,
+        0.0506
+      ]
+    },
+    {
+      "id": "wpn_23",
+      "name": "Ruin",
+      "class": "weapon",
+      "vertices": 20004,
+      "triangles": 6668,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.253,
+        1.2421,
+        0.0506
+      ]
+    },
+    {
+      "id": "wpn_24",
+      "name": "Unfaithful",
+      "class": "weapon",
+      "vertices": 22050,
+      "triangles": 7350,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2224,
+        1.34,
+        0.081
+      ]
+    },
+    {
+      "id": "wpn_25",
+      "name": "Glimmer",
+      "class": "weapon",
+      "vertices": 21360,
+      "triangles": 7120,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.253,
+        1.35,
+        0.0506
+      ]
+    },
+    {
+      "id": "wpn_26",
+      "name": "Ellorium",
+      "class": "weapon",
+      "vertices": 21096,
+      "triangles": 7032,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2464,
+        1.327,
+        0.0578
+      ]
+    },
+    {
+      "id": "wpn_27",
+      "name": "Nexus",
+      "class": "weapon",
+      "vertices": 18162,
+      "triangles": 6054,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2935,
+        1.3659,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_28",
+      "name": "Kraken",
+      "class": "weapon",
+      "vertices": 26664,
+      "triangles": 8888,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5499,
+      "effMSpan": 0.9308,
+      "dimsMeters": [
+        0.23,
+        1.3,
+        0.216
+      ]
+    },
+    {
+      "id": "wpn_29",
+      "name": "Ember",
+      "class": "weapon",
+      "vertices": 21360,
+      "triangles": 7120,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2645,
+        1.37,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_30",
+      "name": "Balloon of War",
+      "class": "weapon",
+      "vertices": 28272,
+      "triangles": 9424,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5016,
+      "effMSpan": 0.0391,
+      "dimsMeters": [
+        0.3041,
+        1.278,
+        0.0918
+      ]
+    },
+    {
+      "id": "wpn_31",
+      "name": "Brunt",
+      "class": "weapon",
+      "vertices": 27714,
+      "triangles": 9238,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.5651,
+        1.429,
+        0.102
+      ]
+    },
+    {
+      "id": "wpn_32",
+      "name": "Aeternum",
+      "class": "weapon",
+      "vertices": 22860,
+      "triangles": 7620,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2645,
+        1.43,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_33",
+      "name": "Frostbite",
+      "class": "weapon",
+      "vertices": 20508,
+      "triangles": 6836,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5534,
+      "effMSpan": 0.3385,
+      "dimsMeters": [
+        0.2864,
+        1.41,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_34",
+      "name": "Nerrix",
+      "class": "weapon",
+      "vertices": 16272,
+      "triangles": 5424,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.1879,
+        1.3759,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_35",
+      "name": "Touch of Death",
+      "class": "weapon",
+      "vertices": 45060,
+      "triangles": 15020,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.4369,
+      "effMSpan": 0.94,
+      "dimsMeters": [
+        0.2039,
+        1.168,
+        0.1968
+      ]
+    },
+    {
+      "id": "wpn_36",
+      "name": "Forge",
+      "class": "weapon",
+      "vertices": 25152,
+      "triangles": 8384,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.3346,
+        1.43,
+        0.3346
+      ]
+    },
+    {
+      "id": "wpn_37",
+      "name": "Khill",
+      "class": "weapon",
+      "vertices": 21360,
+      "triangles": 7120,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2645,
+        1.34,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_38",
+      "name": "Echo",
+      "class": "weapon",
+      "vertices": 24420,
+      "triangles": 8140,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.4969,
+      "effMSpan": 0.1974,
+      "dimsMeters": [
+        0.275,
+        1.42,
+        0.2615
+      ]
+    },
+    {
+      "id": "wpn_39",
+      "name": "Jawbreaker",
+      "class": "weapon",
+      "vertices": 23940,
+      "triangles": 7980,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.4969,
+      "effMSpan": 0.2893,
+      "dimsMeters": [
+        0.2849,
+        1.41,
+        0.2849
+      ]
+    },
+    {
+      "id": "wpn_40",
+      "name": "Bobi",
+      "class": "weapon",
+      "vertices": 21360,
+      "triangles": 7120,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.253,
+        1.37,
+        0.0506
+      ]
+    },
+    {
+      "id": "wpn_41",
+      "name": "Shiver",
+      "class": "weapon",
+      "vertices": 20844,
+      "triangles": 6948,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.564,
+      "effMSpan": 0.2893,
+      "dimsMeters": [
+        0.2864,
+        1.39,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_42",
+      "name": "Ricochet",
+      "class": "weapon",
+      "vertices": 15984,
+      "triangles": 5328,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.1879,
+        1.3659,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_43",
+      "name": "The Infinity Blade",
+      "class": "weapon",
+      "vertices": 72222,
+      "triangles": 24074,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.4744,
+      "effMSpan": 0.9243,
+      "dimsMeters": [
+        0.352,
+        1.512,
+        0.057
+      ]
+    },
+    {
+      "id": "wpn_44",
+      "name": "Dragoor Blade",
+      "class": "weapon",
+      "vertices": 20580,
+      "triangles": 6860,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5499,
+      "effMSpan": 0.9192,
+      "dimsMeters": [
+        0.315,
+        1.507,
+        0.0612
+      ]
+    },
+    {
+      "id": "wpn_45",
+      "name": "Silver",
+      "class": "weapon",
+      "vertices": 22710,
+      "triangles": 7570,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.159,
+        1.3763,
+        0.1399
+      ]
+    },
+    {
+      "id": "wpn_46",
+      "name": "Poison Scythe",
+      "class": "weapon",
+      "vertices": 24294,
+      "triangles": 8098,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.5956,
+        1.513,
+        0.1
+      ]
+    },
+    {
+      "id": "wpn_47",
+      "name": "Enslaver",
+      "class": "weapon",
+      "vertices": 21024,
+      "triangles": 7008,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.316,
+        1.4692,
+        0.2726
+      ]
+    },
+    {
+      "id": "wpn_48",
+      "name": "Randor",
+      "class": "weapon",
+      "vertices": 20508,
+      "triangles": 6836,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2864,
+        1.43,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_49",
+      "name": "Gnarl",
+      "class": "weapon",
+      "vertices": 24054,
+      "triangles": 8018,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.4969,
+      "effMSpan": 0.1904,
+      "dimsMeters": [
+        0.3149,
+        1.45,
+        0.3197
+      ]
+    },
+    {
+      "id": "wpn_50",
+      "name": "Grayson",
+      "class": "weapon",
+      "vertices": 20088,
+      "triangles": 6696,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.26,
+        1.44,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_51",
+      "name": "Obsidian",
+      "class": "weapon",
+      "vertices": 17028,
+      "triangles": 5676,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5675,
+      "effMSpan": 0.4369,
+      "dimsMeters": [
+        0.2645,
+        1.4192,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_52",
+      "name": "Shard",
+      "class": "weapon",
+      "vertices": 16368,
+      "triangles": 5456,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5675,
+      "effMSpan": 0.3385,
+      "dimsMeters": [
+        0.1879,
+        1.3959,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_53",
+      "name": "X-SC2",
+      "class": "weapon",
+      "vertices": 18162,
+      "triangles": 6054,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2935,
+        1.4559,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_54",
+      "name": "Dark X-SC2",
+      "class": "weapon",
+      "vertices": 18162,
+      "triangles": 6054,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5722,
+      "effMSpan": 0.914,
+      "dimsMeters": [
+        0.2935,
+        1.4559,
+        0.046
+      ]
+    },
+    {
+      "id": "wpn_giant_club",
+      "name": "wpn_giant_club",
+      "class": "giant_weapon",
+      "vertices": 5940,
+      "triangles": 1980,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5511,
+      "effMSpan": 0.8859,
+      "dimsMeters": [
+        0.4,
+        1.65,
+        0.3464
+      ]
+    },
+    {
+      "id": "wpn_giant_pillar",
+      "name": "wpn_giant_pillar",
+      "class": "giant_weapon",
+      "vertices": 10896,
+      "triangles": 3632,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.7586,
+      "effMSpan": 0.8859,
+      "dimsMeters": [
+        0.3,
+        1.96,
+        0.3
+      ]
+    },
+    {
+      "id": "wpn_giant_trunk",
+      "name": "wpn_giant_trunk",
+      "class": "giant_weapon",
+      "vertices": 8316,
+      "triangles": 2772,
+      "nanVertices": 0,
+      "degenerateNormals": 0,
+      "hasORM": true,
+      "effRSpan": 0.5907,
+      "effMSpan": 0.8662,
+      "dimsMeters": [
+        0.395,
+        2.1,
+        0.3535
+      ]
+    }
+  ]
+}

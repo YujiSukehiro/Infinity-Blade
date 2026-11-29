@@ -409,12 +409,13 @@ body {
   padding: 0 var(--safe-right);
 }
 
-.ib-letterbox-bottom {
+.ib-letterbox-bottom,
+.ib-subtitle-ribbon {
   bottom: calc(var(--safe-bottom) + 8px);
   left: 50%;
   right: auto;
   transform: translateX(-50%);
-  width: min(680px, 76vw);
+  width: min(660px, 70vw);
   min-height: 0;
   background: linear-gradient(
     90deg,
@@ -428,7 +429,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 7px 28px 8px;
+  padding: 7px 26px 8px;
   pointer-events: none;
 }
 
@@ -496,14 +497,14 @@ body {
   border-radius: 999px;
 }
 
-/* Cinematic Top-Left Gold-Filigree Chapter Title Plate (Cycle 04) */
+/* Cinematic Top-Left Gold-Filigree Chapter Title Plate (Cycle 04 + Cycle 13 0-Overlap Width Cap) */
 .ib-chapter-plate {
   position: absolute;
   top: calc(var(--safe-top) + 10px);
   left: var(--safe-left);
   z-index: 25;
-  max-width: min(410px, 43vw);
-  padding: 7px 20px 8px 12px;
+  max-width: min(372px, 38vw);
+  padding: 7px 18px 8px 12px;
   border-left: 2.5px solid var(--ib-gold-bright);
   background: linear-gradient(
     90deg,
@@ -2578,4 +2579,175 @@ body {
 
 .ib-achievement-toast.is-crimson .ib-ach-headline {
   color: #ffd0d4;
+}
+
+/* ============================================================================
+ * CYCLE 13: 6-ELEMENT COMBAT FLOATING BADGES, DODGE COUNTER / RESISTED SUB-ALERTS
+ * & UNIFIED TOP-RIGHT CUTSCENE HUD BAR (0 px² OVERLAP ON 932x430 & 1440x900)
+ * ============================================================================ */
+.ib-combat-sub-alert.is-dodge-counter {
+  border-color: #6bf5c8;
+  background: linear-gradient(90deg, rgba(6, 30, 26, 0.94) 0%, rgba(12, 48, 42, 0.96) 50%, rgba(6, 30, 26, 0.94) 100%);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.88),
+    0 0 16px rgba(94, 255, 198, 0.56),
+    inset 0 1px 0 rgba(210, 255, 238, 0.38);
+  color: #b8ffe8;
+  letter-spacing: 0.13em;
+  text-shadow: 0 1px 3px #000, 0 0 12px rgba(94, 255, 198, 0.72);
+}
+
+.ib-combat-sub-alert.is-resisted {
+  border-color: rgba(150, 168, 192, 0.74);
+  background: linear-gradient(90deg, rgba(16, 22, 32, 0.92) 0%, rgba(28, 36, 50, 0.95) 50%, rgba(16, 22, 32, 0.92) 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(210, 224, 242, 0.2);
+  color: #b4c3d6;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 3px #000;
+}
+
+.ib-damage-float.has-elem-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.ib-dmg-primary {
+  color: #ffffff;
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 1.48rem;
+  text-shadow: 0 2px 6px #000;
+}
+
+.ib-elem-hit-pill {
+  --elem-color: #6ee8ff;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(6, 12, 22, 0.90);
+  border: 1.5px solid var(--elem-color);
+  color: var(--elem-color);
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.85), 0 0 12px rgba(255, 255, 255, 0.16);
+  text-shadow: 0 1px 3px #000;
+}
+
+.ib-elem-hit-pill.is-elem-fire   { --elem-color: #ff7a33; color: #ff7a33; border-color: #ff7a33; }
+.ib-elem-hit-pill.is-elem-ice    { --elem-color: #6ee8ff; color: #6ee8ff; border-color: #6ee8ff; }
+.ib-elem-hit-pill.is-elem-shock  { --elem-color: #b394ff; color: #b394ff; border-color: #b394ff; }
+.ib-elem-hit-pill.is-elem-poison { --elem-color: #5eff8a; color: #5eff8a; border-color: #5eff8a; }
+.ib-elem-hit-pill.is-elem-light  { --elem-color: #fff099; color: #fff099; border-color: #fff099; }
+.ib-elem-hit-pill.is-elem-dark   { --elem-color: #d870ff; color: #d870ff; border-color: #d870ff; }
+
+.ib-elem-hit-pill.is-resisted {
+  --elem-color: #8c9db4;
+  color: #a8b7cc;
+  border-color: rgba(140, 157, 180, 0.72);
+  background: rgba(18, 24, 34, 0.92);
+  font-size: 0.68rem;
+  letter-spacing: 0.11em;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.82);
+}
+
+/* Unified Top-Right Cutscene HUD Bar (`Beat k / N • Tap/Space Next • Skip`) */
+.ib-cutscene-hud-bar {
+  position: absolute;
+  top: calc(var(--safe-top) + 10px);
+  right: var(--safe-right);
+  z-index: 28;
+  max-width: min(368px, 38vw);
+  padding: 4px 8px 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(12, 20, 32, 0.88) 0%, rgba(5, 10, 18, 0.94) 100%);
+  border: 1px solid rgba(238, 196, 98, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 204, 0.22), 0 4px 14px rgba(0, 0, 0, 0.82);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+  white-space: nowrap;
+  opacity: 0.9;
+  transition: opacity 0.16s ease, border-color 0.16s ease;
+}
+
+.ib-cutscene-hud-bar:hover,
+.ib-cutscene-hud-bar.is-revealed {
+  opacity: 1.0;
+  border-color: rgba(107, 228, 255, 0.85);
+}
+
+.ib-cutscene-beat-pill {
+  font-family: var(--ib-font-display);
+  font-weight: 800;
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ib-gold-bright);
+  text-shadow: 0 1px 3px #000;
+}
+
+.ib-cutscene-hud-sep {
+  color: rgba(158, 220, 255, 0.55);
+  font-size: 0.66rem;
+  pointer-events: none;
+}
+
+.ib-cutscene-next-btn {
+  appearance: none;
+  background: rgba(24, 38, 58, 0.72);
+  border: 1px solid rgba(116, 208, 255, 0.45);
+  border-radius: 999px;
+  padding: 2px 8px;
+  color: #cfeaff;
+  font-family: var(--ib-font-ui);
+  font-weight: 700;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.ib-cutscene-next-btn:hover {
+  border-color: #74dcff;
+  color: #ffffff;
+}
+
+.ib-cutscene-hud-bar .ib-cutscene-ff-btn {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: 1;
+  overflow: hidden;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  opacity: 0.96;
+  background: rgba(18, 28, 44, 0.92);
+  border: 1px solid rgba(238, 196, 98, 0.72);
+}
+
+.ib-skip-hold-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(84, 214, 255, 0.42) 0%, rgba(238, 196, 98, 0.55) 100%);
+  transition: width 0.4s linear;
+  pointer-events: none;
+}
+
+.ib-skip-label {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
 }

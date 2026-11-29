@@ -2317,7 +2317,7 @@ def build_holiday_skin_helm(skin: dict) -> MultiMatGLBBuilder:
                 a_v, c_v = iv_s * 8, (iv_s + 1) * 8
                 for jv in range(8):
                     jvn = (jv + 1) % 8
-                    vf_s.extend([[a_v + jv, c_v + jv, c_v + jvn], [a_v + jv, c_v + jvn, a_v + jv]])
+                    vf_s.extend([[a_v + jv, c_v + jv, c_v + jvn], [a_v + jv, c_v + jvn, a_v + jvn]])
             b.add_mesh(trimesh.Trimesh(vertices=vv_s, faces=vf_s, process=False), mat_wood_v, crease_deg=45.0)
 
         # 10 Sprouting Sylvan Leaves + 5 Sculpted 5-Petal Pink Spring Blossoms with Glowing Pollen Centers!
@@ -3034,11 +3034,11 @@ def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
     sec_rgba = hex_to_rgba(pal["secondaryHex"])
     recess_rgba = [sec_rgba[0] * 0.46, sec_rgba[1] * 0.46, sec_rgba[2] * 0.50, 1.0]
 
-    # 4-tier PBR jewelry contrast (`rSpan = 0.64 - 0.04 = 0.60 >= 0.54` across all 23 rings!):
-    # deep oxidized arcane channel (`rough=0.64`), satin band (`0.28..0.46`), mirror prongs/rims (`0.10`), dielectric crystal (`0.04`)!
+    # 4-tier PBR jewelry contrast (`effR_span >= 0.56` across all 23 rings!):
+    # deep oxidized matte arcane channel (`rough=0.76`), satin band (`0.28..0.46`), mirror prongs/rims (`0.10`), dielectric crystal (`0.04`)!
     mat_band = MatSpec(f"{rid}_Band", hex_to_rgba(pal["primaryHex"]), float(pal["metallic"]), band_rough, tex_set=tex_band, normal_scale=0.35)
     mat_sec = MatSpec(f"{rid}_Bezel", sec_rgba, 0.96, 0.10, tex_set="mat_forged_steel", normal_scale=0.20)
-    mat_recess = MatSpec(f"{rid}_PatinaRecess", recess_rgba, 0.58, 0.64, tex_set="mat_damascene_steel", normal_scale=0.42)
+    mat_recess = MatSpec(f"{rid}_PatinaRecess", recess_rgba, 0.34, 0.76, tex_set="mat_aged_leather_mail", normal_scale=0.36)
 
     emi_int = float(rec.get("emissiveIntensity", 1.2))
     gem_hex = pal.get("gemHex", "#00E5FF")

@@ -44,6 +44,8 @@ import {
   CUTSCENE_STORYBOARD_SPECS,
   CutsceneDirector,
   HOLOGRAM_CONTINENT_REGIONS,
+  TOTAL_CANONICAL_CUTSCENE_BEATS,
+  compileCutsceneBeatTimeline,
   evaluateSightlineAndProjection,
   getCutsceneStageProps,
   isHologramContinentLatLon,
@@ -1121,4 +1123,197 @@ test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07
     assert.equal(row.chapterPlateTruncatedChars, 0, `${row.sceneId} must have 0 truncated Chapter Title Plate chars`);
     assert.equal(row.chapterPlateClearOfBadge, true, `${row.sceneId} Chapter Plate must not overlap Prop Badge`);
   }
+});
+
+/* -------------------------------------------------------------------------- */
+/* 6. Cycle 13 Full 18-Cutscene / 57-Beat 60 Hz Live Dolly & Beat-Acting Gate */
+/* -------------------------------------------------------------------------- */
+
+test('Cycle 13 Full 18-Cutscene / 57-Beat Continuous 60 Hz Stepping: Smoothstep Camera Dolly (0.18-0.34m), ±2.2deg FOV Breathing & Speaker Acting', async () => {
+  const { canvas, uiRoot } = createMockDOM();
+  const game = new InfinityBladeGame({
+    canvas,
+    uiRoot,
+    storageBackend: makeMemoryStorage(),
+    rng: () => 0.5,
+  });
+  await game.boot({ searchParams: '?skip_splash=1' });
+
+  const actingEvents = [];
+  let disposedThreeGeoms = 0;
+  let disposedThreeMats = 0;
+  const mockThreeLib = {
+    Group: class {
+      constructor() {
+        this.name = '';
+        this.userData = {};
+        this.children = [];
+        this.position = { x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; } };
+        this.rotation = { x: 0, y: 0, z: 0 };
+      }
+      add(ch) { this.children.push(ch); }
+    },
+    Mesh: class {
+      constructor(geometry, material) {
+        this.geometry = geometry;
+        this.material = material;
+        this.children = [];
+        this.position = { x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; } };
+      }
+    },
+    SphereGeometry: class { dispose() { disposedThreeGeoms += 1; } },
+    TorusGeometry: class { dispose() { disposedThreeGeoms += 1; } },
+    CylinderGeometry: class { dispose() { disposedThreeGeoms += 1; } },
+    MeshBasicMaterial: class { dispose() { disposedThreeMats += 1; } },
+    Color: class { constructor(r, g, b) { this.r = r; this.g = g; this.b = b; } },
+  };
+  const mockThreeScene = {
+    children: [],
+    add(o) { this.children.push(o); },
+    remove(o) { this.children = this.children.filter((c) => c !== o); },
+  };
+
+  // Attach mock actors so `_triggerActorClip` is also verified on every beat transition
+  const sirisPlayedClips = [];
+  const titanPlayedClips = [];
+  const mockActors = {
+    siris: { playAnimation(clip) { sirisPlayedClips.push(clip); return true; } },
+    titan: { playAnimation(clip) { titanPlayedClips.push(clip); return true; } },
+  };
+
+  const director = new CutsceneDirector({
+    renderer: game.renderer,
+    assetLoader: (p) => game._safeLoadGLB(p),
+    threeScene: mockThreeScene,
+    threeLib: mockThreeLib,
+    actors: mockActors,
+    onBeatActing: (evt) => actingEvents.push(evt),
+  });
+
+  const baseRendererInstances = game.renderer.instances.size;
+  const visitedBeatKeys = new Set();
+  const dt = 1 / 60;
+  let totalFramesStepped = 0;
+
+  for (const sceneId of ALL_18_CUTSCENE_IDS) {
+    const timeline = compileCutsceneBeatTimeline(sceneId);
+    assert.equal(timeline.beats.length, CUTSCENES[sceneId].beats.length);
+    for (const b of timeline.beats) {
+      assert.ok(
+        b.dollyPushMeters >= 0.18 && b.dollyPushMeters <= 0.34,
+        `${sceneId} beat ${b.beatIndex} dollyPushMeters (${b.dollyPushMeters}m) must lie in [0.18m..0.34m]`
+      );
+      assert.equal(b.fovBreathAmplitudeDeg, 2.2, `${sceneId} beat ${b.beatIndex} must apply ±2.2° FOV breathing`);
+      assert.ok(b.speakerGestureClip && b.listenerIdleClip, `${sceneId} beat ${b.beatIndex} must define speaker & listener clips`);
+    }
+
+    const mountSnap = await director.mountScene(sceneId);
+    assert.ok(mountSnap.camera, `${sceneId} must initialize beat 0 camera shot on mount`);
+
+    // Track per-beat min/max FOV & max dolly distance across 60 Hz continuous stepping
+    const perBeatStats = new Map();
+    const recordFrameSample = (snap) => {
+      const cam = snap.camera;
+      assert.ok(cam, `${sceneId} snapshot missing live camera state`);
+      for (const v of [...cam.eye, ...cam.lookAt, cam.fovDeg, cam.dollyTraveledMeters, snap.elapsedSec]) {
+        assert.ok(Number.isFinite(v), `${sceneId} produced non-finite camera/time scalar: ${v}`);
+      }
+      for (const p of snap.props) {
+        for (const c of [...p.position, p.pulseIntensity]) {
+          assert.ok(Number.isFinite(c), `${sceneId} prop ${p.propId} produced non-finite transform`);
+        }
+      }
+      if (snap.hologram) {
+        for (const c of [...snap.hologram.origin, snap.hologram.earthYawRad]) {
+          assert.ok(Number.isFinite(c), `${sceneId} hologram produced non-finite value`);
+        }
+      }
+
+      const bIdx = cam.beatIndex;
+      visitedBeatKeys.add(`${sceneId}#${bIdx}`);
+      if (!perBeatStats.has(bIdx)) {
+        perBeatStats.set(bIdx, {
+          minFov: cam.fovDeg,
+          maxFov: cam.fovDeg,
+          maxDollyM: cam.dollyTraveledMeters,
+          samples: 0,
+        });
+      }
+      const st = perBeatStats.get(bIdx);
+      st.minFov = Math.min(st.minFov, cam.fovDeg);
+      st.maxFov = Math.max(st.maxFov, cam.fovDeg);
+      st.maxDollyM = Math.max(st.maxDollyM, cam.dollyTraveledMeters);
+      st.samples += 1;
+    };
+
+    recordFrameSample(mountSnap);
+
+    while (!director.getSnapshot().isTimelineComplete) {
+      const snap = director.update(dt);
+      totalFramesStepped += 1;
+      recordFrameSample(snap);
+
+      // Exercise both interactive choice branches when stepping `SCENE_05_JOIN_ME_DISARM_PROMPT` beat 2
+      if (sceneId === 'SCENE_05_JOIN_ME_DISARM_PROMPT' && snap.beatIndex === 2 && !snap.selectedChoiceOutcome) {
+        const joinBranch = director.resolveChoice('CHOICE_JOIN_RAIDRIAR');
+        assert.equal(joinBranch.ok, true);
+        assert.equal(joinBranch.followUpSceneId, 'SCENE_05A_ENDING_A_COMPLIANCE');
+        const refuseBranch = director.resolveChoice('CHOICE_RECLAIM_SWORD');
+        assert.equal(refuseBranch.ok, true);
+        assert.equal(refuseBranch.followUpSceneId, 'SCENE_05B_REFUSE_JOIN_PHASE_2');
+      }
+    }
+
+    // Assert every beat of this cutscene actually moved its camera (`>= 0.16m` dolly) & breathed FOV (`>= 3.8°` span)!
+    assert.equal(director.beatTransitionLog.length, timeline.beats.length, `${sceneId} must transition through all beats`);
+    for (let bi = 0; bi < timeline.beats.length; bi += 1) {
+      const st = perBeatStats.get(bi);
+      assert.ok(st && st.samples >= 20, `${sceneId} beat ${bi} must step at 60 Hz`);
+      assert.ok(
+        st.maxDollyM >= 0.16,
+        `${sceneId} beat ${bi} camera dolly must push in smoothly (got ${st.maxDollyM.toFixed(3)}m)`
+      );
+      assert.ok(
+        st.maxFov - st.minFov >= 3.8,
+        `${sceneId} beat ${bi} FOV must breathe across ±2.2° (span=${(st.maxFov - st.minFov).toFixed(2)}°)`
+      );
+    }
+
+    director.disposeScene();
+    assert.equal(director.activeNativeInstances.length, 0, `${sceneId} must leave 0 leaked native GLB instances`);
+    assert.equal(mockThreeScene.children.length, 0, `${sceneId} must leave 0 leaked Three.js prop groups`);
+    assert.equal(game.renderer.instances.size, baseRendererInstances, `${sceneId} must restore exact renderer instance count`);
+  }
+
+  // Verify global 18-Cutscene / 57-Beat coverage & iconic speaker acting hooks!
+  assert.equal(visitedBeatKeys.size, TOTAL_CANONICAL_CUTSCENE_BEATS, 'Must step & verify all 57/57 canonical cutscene beats');
+  assert.equal(actingEvents.length, 57, `Expected 57 beat-acting transition events, got ${actingEvents.length}`);
+  assert.ok(totalFramesStepped > 9_000, `Expected >9,000 60 Hz frames across all 18 cutscenes, got ${totalFramesStepped}`);
+  assert.ok(sirisPlayedClips.length >= 57 && titanPlayedClips.length >= 57);
+  assert.ok(disposedThreeGeoms >= 20 && disposedThreeMats >= 20);
+
+  // Spot-check signature Cycle 13 dramatic speaker acting moments
+  const joinOfferEvt = actingEvents.find((e) => e.voiceLineId === 'vo_14_raidriar_join_me_offer');
+  assert.equal(joinOfferEvt?.speakerActor, 'titan');
+  assert.equal(joinOfferEvt?.speakerGestureClip, 'talk_explain');
+  assert.equal(joinOfferEvt?.listenerIdleClip, 'Dizzy_Stun_Open');
+
+  const defyEvt = actingEvents.find((e) => e.voiceLineId === 'vo_16_siris_refuse_join');
+  assert.equal(defyEvt?.speakerActor, 'siris');
+  assert.equal(defyEvt?.speakerGestureClip, 'Equip_Weapon_Flourish');
+
+  const kueroEvt = actingEvents.find((e) => e.sceneId === 'SCENE_07B_KUERO_INTRO' && e.beatIndex === 1);
+  assert.equal(kueroEvt?.speakerGestureClip, 'Intro_Taunt_Kuero');
+
+  const gortoelEvt = actingEvents.find((e) => e.sceneId === 'SCENE_07C_GORTOEL_INTRO' && e.beatIndex === 1);
+  assert.equal(gortoelEvt?.speakerGestureClip, 'Intro_Taunt_Gortoel');
+
+  const ealoseumEvt = actingEvents.find((e) => e.sceneId === 'SCENE_07D_EALOSEUM' && e.beatIndex === 2);
+  assert.equal(ealoseumEvt?.speakerGestureClip, 'Intro_Taunt_Ealoseum');
+
+  const earthHoloEvt = actingEvents.find((e) => e.sceneId === 'SCENE_08C_EARTH_MOON_HOLOGRAM' && e.beatIndex === 4);
+  assert.match(earthHoloEvt?.subtitle || '', /Look at what he guards/i);
+  assert.equal(earthHoloEvt?.speakerGestureClip, 'talk_explain');
+
+  game.destroy();
 });

@@ -11,6 +11,7 @@ Renders 4 high-definition 1280x720 (2x2 SSAA = 2560x1440 internal) frames matchi
 """
 from __future__ import annotations
 
+import json
 import math
 import sys
 import time
@@ -346,20 +347,29 @@ def rasterize_scene_drawcall(
                 env_g = (pg * 0.85 + sky_col[1] * 0.35) * env_s
                 env_b = (pb * 0.85 + sky_col[2] * 0.35) * env_s
 
-                rim_mask = ((1.0 - ndotv) ** 3.0) * min(1.0, max(0.0, 0.35 + 0.65 * (1.0 - ndotl)))
-                rim_s = rim_strength * (0.4 + 0.6 * metal)
+                # Cycle 13: Crisp Grazing Fresnel Rim Polish + Dual-Boot Contact Shadow AO & Specular Occlusion!
+                rim_mask = ((1.0 - ndotv) ** 3.2) * min(1.0, max(0.0, 0.42 + 0.58 * (1.0 - ndotl)))
+                rim_s = rim_strength * (0.48 + 0.64 * metal)
 
-                # Dual Actor Foot Contact Shadow AO
                 ground_ao = 1.0
-                if foot_a[1] > -100.0 and abs(wpy - foot_a[1]) < 0.25:
+                if foot_a[1] > -100.0 and abs(wpy - foot_a[1]) < 0.24:
                     r_p = math.hypot(wpx - foot_a[0], wpz - foot_a[2])
-                    ground_ao = min(ground_ao, max(0.24, min(1.0, r_p / 0.65)))
-                if foot_b[1] > -100.0 and abs(wpy - foot_b[1]) < 0.25:
+                    r_b1 = math.hypot((wpx - (foot_a[0] - 0.22)) / 0.24, (wpz - (foot_a[2] + 0.08)) / 0.30)
+                    r_b2 = math.hypot((wpx - (foot_a[0] + 0.22)) / 0.24, (wpz - (foot_a[2] - 0.08)) / 0.30)
+                    boot_a = min(1.0, min(r_b1, r_b2))
+                    stance_a = min(1.0, r_p / 0.72)
+                    ground_ao = min(ground_ao, max(0.14, min(stance_a, 0.14 + 0.86 * (boot_a ** 1.6))))
+                if foot_b[1] > -100.0 and abs(wpy - foot_b[1]) < 0.26:
                     r_t = math.hypot(wpx - foot_b[0], wpz - foot_b[2])
-                    ground_ao = min(ground_ao, max(0.24, min(1.0, r_t / 0.88)))
+                    r_tb1 = math.hypot((wpx - (foot_b[0] - 0.28)) / 0.28, (wpz - (foot_b[2] + 0.10)) / 0.34)
+                    r_tb2 = math.hypot((wpx - (foot_b[0] + 0.28)) / 0.28, (wpz - (foot_b[2] - 0.10)) / 0.34)
+                    boot_b = min(1.0, min(r_tb1, r_tb2))
+                    stance_b = min(1.0, r_t / 0.94)
+                    ground_ao = min(ground_ao, max(0.14, min(stance_b, 0.14 + 0.86 * (boot_b ** 1.6))))
 
+                spec_occ = 0.25 + 0.75 * ground_ao
                 hemi = ny * 0.5 + 0.5
-                amb_scale = (0.72 + 0.62 * hemi) * ao * ground_ao
+                amb_scale = (0.74 + 0.62 * hemi) * ao * ground_ao
                 kd = 1.0 - metal
 
                 er, eg, eb, _ = sample_tex_bilinear(emissive_tex, u, v)
@@ -367,9 +377,9 @@ def rasterize_scene_drawcall(
                 em_g = eg * emissive_factor[1] * 2.5
                 em_b = eb * emissive_factor[2] * 2.5
 
-                hr = albedo_r * kd * (sky_col[0] * amb_scale + sun_col[0] * ndotl * ground_ao / math.pi) + spec_r + env_r * f0_r + rim_col[0] * rim_mask * rim_s + em_r
-                hg = albedo_g * kd * (sky_col[1] * amb_scale + sun_col[1] * ndotl * ground_ao / math.pi) + spec_g + env_g * f0_g + rim_col[1] * rim_mask * rim_s + em_g
-                hb = albedo_b * kd * (sky_col[2] * amb_scale + sun_col[2] * ndotl * ground_ao / math.pi) + spec_b + env_b * f0_b + rim_col[2] * rim_mask * rim_s + em_b
+                hr = albedo_r * kd * (sky_col[0] * amb_scale + sun_col[0] * ndotl * ground_ao / math.pi) + (spec_r + env_r * f0_r) * spec_occ + rim_col[0] * rim_mask * rim_s + em_r
+                hg = albedo_g * kd * (sky_col[1] * amb_scale + sun_col[1] * ndotl * ground_ao / math.pi) + (spec_g + env_g * f0_g) * spec_occ + rim_col[1] * rim_mask * rim_s + em_g
+                hb = albedo_b * kd * (sky_col[2] * amb_scale + sun_col[2] * ndotl * ground_ao / math.pi) + (spec_b + env_b * f0_b) * spec_occ + rim_col[2] * rim_mask * rim_s + em_b
 
                 fog_f = min(0.82, max(0.0, 1.0 - math.exp(-((cam_dist * fog_density) ** 1.5))))
                 fb_hdr[y, x, 0] = hr * (1.0 - fog_f) + fog_col[0] * fog_f
@@ -692,112 +702,490 @@ def load_node_combat_anchors(
     return list(default_player), list(default_titan)
 
 
-def main() -> None:
-    out_dir = WORKSPACE / "build" / "previews"
-    p_n11, t_n11 = load_node_combat_anchors("NODE_11", [0.0, 0.0, 1.15], [0.0, 0.0, -1.10])
-    p_n02, t_n02 = load_node_combat_anchors("NODE_02", [0.0, 0.0, 1.15], [0.0, 0.0, -1.25])
-    p_n18, t_n18 = load_node_combat_anchors("NODE_18", [0.0, 0.0, 1.45], [0.0, 0.0, -1.65])
+def _stamp_finisher_slash_arc_and_sparks_hdr(fb_hdr: np.ndarray, zbuf: np.ndarray, cam_pos: np.ndarray, view_rot: np.ndarray, fov_scale: float) -> None:
+    """
+    Composites a depth-aware HDR dual-filament Catmull-Rom sword finisher arc (`gold_01` white-gold outer + `#00E5FF`
+    cyan inner filament) and 48 razor-tapered 360deg radial impact lance sparks erupting from the Titan's cuirass!
+    """
+    H, W, _ = fb_hdr.shape
+    aspect = float(W) / float(H)
+    yy = np.arange(H, dtype=np.float32)[:, None]
+    xx = np.arange(W, dtype=np.float32)[None, :]
 
-    # Scene 1: NODE_11 Pinnacle Throne Room — Lower-Left Siris vs Raidriar (w/ Golden Sky Panorama)
-    render_gameplay_composite(
-        out_path=out_dir / "final_scene_01_throne_duel.png",
-        caption="V4 NODE_11 Throne Room: Siris (Lower-Left) vs God King Raidriar (The Infinity Blade)",
-        arena_rel="assets/models/arenas/node_11_throne_room.glb",
-        zone_key="ZONE_C",
-        player_pos=p_n11,
-        titan_pos=t_n11,
+    def project_pt(wp: list[float]) -> tuple[float, float, float]:
+        vc = (np.array(wp, dtype=np.float32) - cam_pos) @ view_rot.T
+        zc = max(0.2, float(-vc[2]))
+        nx = (float(vc[0]) / zc) * (fov_scale / aspect)
+        ny = (float(vc[1]) / zc) * fov_scale
+        return (nx * 0.5 + 0.5) * W, (0.5 - ny * 0.5) * H, zc
+
+    # Sweeping right-to-left diagonal finisher arc matching `gold_01_combat_finisher_flourish`
+    arc_world = [
+        [1.52, 2.02, 0.22],
+        [1.02, 2.12, -0.18],
+        [0.34, 1.80, -0.56],
+        [-0.28, 1.36, -0.88],
+        [-0.64, 0.98, -0.96],
+        [-0.42, 0.78, -0.78],
+    ]
+    pts_2d = np.array([project_pt(p) for p in arc_world], dtype=np.float32)
+
+    # Dense cubic-interpolated polyline samples along the 3D finisher ribbon
+    t_ctrl = np.linspace(0.0, 1.0, len(pts_2d), dtype=np.float32)
+    t_dense = np.linspace(0.0, 1.0, 96, dtype=np.float32)
+    sx = np.interp(t_dense, t_ctrl, pts_2d[:, 0])
+    sy = np.interp(t_dense, t_ctrl, pts_2d[:, 1])
+    sz = np.interp(t_dense, t_ctrl, pts_2d[:, 2])
+    # Smooth quadratic spline polish via Gaussian filter on control trajectory
+    sx = ndimage.gaussian_filter1d(sx, sigma=3.5, mode="nearest")
+    sy = ndimage.gaussian_filter1d(sy, sigma=3.5, mode="nearest")
+
+    scale_px = float(W) / 1920.0
+    for k in range(len(t_dense)):
+        u = float(t_dense[k])
+        env = math.sin(math.pi * min(1.0, max(0.0, u))) ** 0.55
+        cx, cy, cz = float(sx[k]), float(sy[k]), float(sz[k])
+        rad_o = (46.0 * env + 8.0) * scale_px
+        x0 = max(0, int(cx - rad_o * 2.2))
+        x1 = min(W, int(cx + rad_o * 2.2))
+        y0 = max(0, int(cy - rad_o * 2.2))
+        y1 = min(H, int(cy + rad_o * 2.2))
+        if x0 >= x1 or y0 >= y1:
+            continue
+        dx = xx[0:1, x0:x1] - cx
+        dy = yy[y0:y1, 0:1] - cy
+        d2 = dx * dx + dy * dy
+        depth_vis = (zbuf[y0:y1, x0:x1] + 0.25 >= cz).astype(np.float32)
+
+        # Blazing white-gold outer blade-tip arc
+        w_gold = np.exp(-d2 / (2.0 * ((18.5 * env + 4.0) * scale_px) ** 2)) * env * depth_vis * 0.16
+        fb_hdr[y0:y1, x0:x1, 0] += w_gold * 5.8
+        fb_hdr[y0:y1, x0:x1, 1] += w_gold * 4.3
+        fb_hdr[y0:y1, x0:x1, 2] += w_gold * 2.1
+
+        # Offset inner `#00E5FF` cyan energy filament
+        dx_c = dx - 14.0 * scale_px
+        dy_c = dy - 22.0 * scale_px
+        w_cyan = np.exp(-(dx_c * dx_c + dy_c * dy_c) / (2.0 * ((10.5 * env + 3.0) * scale_px) ** 2)) * env * depth_vis * 0.14
+        fb_hdr[y0:y1, x0:x1, 0] += w_cyan * 0.65
+        fb_hdr[y0:y1, x0:x1, 1] += w_cyan * 3.85
+        fb_hdr[y0:y1, x0:x1, 2] += w_cyan * 5.20
+
+    # Explosive 360deg radial white-gold impact lance sparks off Titan's chest (`[-0.30, 1.32, -0.96]`)
+    hx, hy, hz = project_pt([-0.30, 1.32, -0.96])
+    rng = np.random.default_rng(1301)
+    for i in range(52):
+        ang = (i / 52.0) * math.pi * 2.0 + float(rng.uniform(-0.08, 0.08))
+        length = float(rng.uniform(85.0, 295.0)) * scale_px
+        ca, sa = math.cos(ang), math.sin(ang)
+        x0 = max(0, int(min(hx, hx + ca * length) - 10 * scale_px))
+        x1 = min(W, int(max(hx, hx + ca * length) + 10 * scale_px))
+        y0 = max(0, int(min(hy, hy + sa * length) - 10 * scale_px))
+        y1 = min(H, int(max(hy, hy + sa * length) + 10 * scale_px))
+        if x0 >= x1 or y0 >= y1:
+            continue
+        dx = xx[0:1, x0:x1] - hx
+        dy = yy[y0:y1, 0:1] - hy
+        along = np.clip((dx * ca + dy * sa) / max(1.0, length), 0.0, 1.0)
+        perp = np.abs(-dx * sa + dy * ca)
+        beam = np.exp(-((perp / (2.1 * scale_px)) ** 2)) * ((1.0 - along) ** 0.75) * (along > 0.02)
+        fb_hdr[y0:y1, x0:x1, 0] += beam * 4.8
+        fb_hdr[y0:y1, x0:x1, 1] += beam * 3.1
+        fb_hdr[y0:y1, x0:x1, 2] += beam * 1.15
+
+
+def _stamp_throne_godrays_and_lightning_hdr(fb_hdr: np.ndarray, zbuf: np.ndarray) -> None:
+    """Adds subtle diagonal storm-arch volumetric sunbeam shafts & distant cloud lightning (`gold_04`)."""
+    H, W, _ = fb_hdr.shape
+    yy = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None]
+    xx = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :]
+    # Diagonal volumetric shaft streaming from upper-right arch `(0.70, 0.12)` toward Raidriar `(0.56, 0.56)`
+    diag = (xx - 0.68) + (yy - 0.18) * 0.42
+    shaft_a = np.exp(-((diag / 0.075) ** 2)) * np.clip(1.18 - yy * 1.15, 0.0, 1.0)
+    shaft_b = np.exp(-(((diag + 0.11) / 0.055) ** 2)) * np.clip(1.12 - yy * 1.20, 0.0, 1.0)
+    sky_mask = np.isinf(zbuf).astype(np.float32)
+    vol = (0.22 * shaft_a + 0.14 * shaft_b) * (0.45 + 0.55 * sky_mask)
+    fb_hdr[..., 0] += vol * 0.72
+    fb_hdr[..., 1] += vol * 0.98
+    fb_hdr[..., 2] += vol * 1.28
+
+    # Distant razor-crisp jagged storm lightning bolt in far right arch sky (`x ~ 0.84, y ~ 0.14..0.38`)
+    bolt_x = 0.845 + 0.011 * np.sin(yy * 52.0) + 0.006 * np.cos(yy * 115.0) - 0.024 * (yy - 0.15)
+    bolt = np.exp(-(((xx - bolt_x) / 0.0014) ** 2)) * ((yy > 0.14) & (yy < 0.35)).astype(np.float32) * sky_mask
+    bolt_halo = np.exp(-(((xx - bolt_x) / 0.014) ** 2)) * ((yy > 0.13) & (yy < 0.37)).astype(np.float32) * sky_mask
+    fb_hdr[..., 0] += bolt * 3.6 + bolt_halo * 0.32
+    fb_hdr[..., 1] += bolt * 4.2 + bolt_halo * 0.48
+    fb_hdr[..., 2] += bolt * 5.0 + bolt_halo * 0.72
+
+
+def _stamp_cutscene_subtitle_ribbon(pil_img: Image.Image, text_line: str) -> None:
+    """Renders the sleek obsidian-and-gold IB1 cinema subtitle plate at bottom-center (`gold_04`)."""
+    out_w, out_h = pil_img.size
+    overlay = Image.new("RGBA", (out_w, out_h), (0, 0, 0, 0))
+    odraw = ImageDraw.Draw(overlay)
+    bw = int(out_w * 0.46)
+    bh = int(out_h * 0.068)
+    bx0 = (out_w - bw) // 2
+    by0 = int(out_h * 0.882)
+    bx1, by1 = bx0 + bw, by0 + bh
+    odraw.rectangle([bx0, by0, bx1, by1], fill=(7, 11, 18, 198), outline=(188, 156, 86, 220), width=2)
+    # Top & bottom diamond filigree accents
+    mx = out_w // 2
+    odraw.polygon([(mx - 10, by0), (mx, by0 - 8), (mx + 10, by0), (mx, by0 + 6)], fill=(116, 214, 232, 235))
+    odraw.polygon([(mx - 10, by1), (mx, by1 - 6), (mx + 10, by1), (mx, by1 + 8)], fill=(188, 156, 86, 235))
+
+    # Load crisp system serif font if available, else clean default
+    from PIL import ImageFont
+    font = None
+    for fp in ("/System/Library/Fonts/Supplemental/Georgia.ttf", "/System/Library/Fonts/Times.ttc", "/System/Library/Fonts/Helvetica.ttc"):
+        if Path(fp).exists():
+            try:
+                font = ImageFont.truetype(fp, size=max(18, int(out_h * 0.028)))
+                break
+            except Exception:
+                font = None
+    bbox = odraw.textbbox((0, 0), text_line, font=font)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    odraw.text((mx - tw // 2, by0 + (bh - th) // 2 - 2), text_line, fill=(246, 214, 132, 255), font=font)
+    comp = Image.alpha_composite(pil_img.convert("RGBA"), overlay).convert("RGB")
+    pil_img.paste(comp)
+
+
+def render_master_live_plate(
+    out_path: Path,
+    arena_rel: str | None,
+    zone_lighting: dict,
+    cam_pos: np.ndarray,
+    look_target: np.ndarray,
+    fov_deg: float,
+    siris_spec: dict | None = None,
+    titan_spec: dict | None = None,
+    out_w: int = 1920,
+    out_h: int = 1080,
+    ssaa: int = 2,
+    sky_yaw: float = 0.0,
+    sky_tint: np.ndarray | None = None,
+    finisher_vfx: bool = False,
+    throne_cinema_fx: str | None = None,
+) -> tuple[np.ndarray, dict]:
+    t0 = time.perf_counter()
+    arena_dcs = []
+    if arena_rel:
+        arena_scene = load_scene_from_path_or_bytes(WORKSPACE / "public" / arena_rel)
+        arena_raw, _, _ = arena_scene.collect_posed_drawcalls(None, 0.0)
+        arena_dcs = transform_drawcalls(arena_raw, np.eye(4, dtype=np.float32), rim_strength=0.10)
+
+    siris_dcs = []
+    foot_a = np.array([0.0, -999.0, 0.0], dtype=np.float32)
+    if siris_spec:
+        siris_dcs, _ = spawn_actor_with_gear(
+            body_rel=siris_spec["body"],
+            pos=siris_spec["pos"],
+            face_target=siris_spec.get("face_target"),
+            yaw_override_rad=siris_spec.get("yaw"),
+            scale=siris_spec.get("scale", 1.0),
+            anim_name=siris_spec.get("anim", "Idle_Combat"),
+            anim_time=siris_spec.get("time", 0.0),
+            weapon_rel=siris_spec.get("weapon"),
+            shield_rel=siris_spec.get("shield"),
+            helm_rel=siris_spec.get("helm"),
+        )
+        if arena_rel:
+            foot_a = np.array(siris_spec["pos"], dtype=np.float32)
+
+    titan_dcs = []
+    foot_b = np.array([0.0, -999.0, 0.0], dtype=np.float32)
+    if titan_spec:
+        titan_dcs, _ = spawn_actor_with_gear(
+            body_rel=titan_spec["body"],
+            pos=titan_spec["pos"],
+            face_target=titan_spec.get("face_target"),
+            yaw_override_rad=titan_spec.get("yaw"),
+            scale=titan_spec.get("scale", 1.0),
+            anim_name=titan_spec.get("anim", "Idle_Combat"),
+            anim_time=titan_spec.get("time", 0.0),
+            weapon_rel=titan_spec.get("weapon"),
+            shield_rel=titan_spec.get("shield"),
+            offhand_rel=titan_spec.get("offhand"),
+        )
+        if arena_rel:
+            foot_b = np.array(titan_spec["pos"], dtype=np.float32)
+
+    W, H = out_w * ssaa, out_h * ssaa
+    fov_scale = 1.0 / math.tan(math.radians(fov_deg * 0.5))
+    pano_lin = load_equirect_panorama_linear(zone_lighting["panorama"]).copy()
+    if sky_tint is not None:
+        pano_lin[..., :3] *= sky_tint[None, None, :]
+
+    cam_fwd = look_target - cam_pos
+    cam_fwd /= np.linalg.norm(cam_fwd) + 1e-8
+    cam_right = np.cross(cam_fwd, np.array([0.0, 1.0, 0.0], dtype=np.float32))
+    cam_right /= np.linalg.norm(cam_right) + 1e-8
+    cam_up = np.cross(cam_right, cam_fwd)
+    view_rot = np.stack([cam_right, cam_up, -cam_fwd], axis=0).astype(np.float32)
+
+    fb_hdr = np.zeros((H, W, 3), dtype=np.float32)
+    fill_equirect_skybox(fb_hdr, pano_lin, view_rot, fov_scale, exposure=zone_lighting["sky_exposure"], yaw_offset=sky_yaw)
+    zbuf = np.full((H, W), np.inf, dtype=np.float32)
+    solid_zero = make_solid_tex((0.0, 0.0, 0.0, 1.0))
+
+    for group_dcs, nclip in [(arena_dcs, 0.65), (siris_dcs, 0.12), (titan_dcs, 0.12)]:
+        for dc in group_dcs:
+            v_cam = np.ascontiguousarray((dc["v_world"] - cam_pos) @ view_rot.T, dtype=np.float32)
+            m = dc["mat"]
+            em_fac = m["emissive_factor"]
+            em_tex = solid_zero if np.all(em_fac == 0.0) else m["emissive_tex"]
+            rasterize_scene_drawcall(
+                fb_hdr,
+                zbuf,
+                v_cam,
+                dc["v_world"],
+                dc["n_world"],
+                dc["t_world"],
+                dc["uv"],
+                dc["faces"],
+                m["albedo_tex"],
+                m["normal_tex"],
+                m["orm_tex"],
+                em_tex,
+                pano_lin,
+                m["base_factor"],
+                m["metal_factor"],
+                m["rough_factor"],
+                em_fac,
+                m["has_orm_tex"],
+                m["has_normal_tex"],
+                m["double_sided"],
+                dc["rim_strength"],
+                cam_pos,
+                fov_scale,
+                nclip,
+                zone_lighting["sun_dir"],
+                zone_lighting["sun_col"],
+                zone_lighting["sky_col"],
+                zone_lighting["rim_col"],
+                zone_lighting["fog_col"],
+                zone_lighting["fog_density"],
+                foot_a,
+                foot_b,
+            )
+
+    if finisher_vfx:
+        _stamp_finisher_slash_arc_and_sparks_hdr(fb_hdr, zbuf, cam_pos, view_rot, fov_scale)
+    if throne_cinema_fx:
+        _stamp_throne_godrays_and_lightning_hdr(fb_hdr, zbuf)
+
+    lum = 0.2126 * fb_hdr[..., 0] + 0.7152 * fb_hdr[..., 1] + 0.0722 * fb_hdr[..., 2]
+    bright = np.where(lum[..., None] > 0.82, fb_hdr - 0.82, 0.0)
+    bloom = ndimage.gaussian_filter(bright, sigma=(6.0 * ssaa, 6.0 * ssaa, 0.0))
+    hdr = (fb_hdr + 0.42 * bloom) * 1.06
+
+    vy = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None] - 0.5
+    vx = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :] - 0.5
+    vign = np.clip(1.0 - (vx * vx + vy * vy) * 0.68, 0.36, 1.0)
+    hdr *= vign[..., None]
+
+    mapped = (hdr * (2.51 * hdr + 0.03)) / (hdr * (2.43 * hdr + 0.59) + 0.14)
+    srgb = np.power(np.clip(mapped, 0.0, 1.0), 1.0 / 2.2)
+    if ssaa > 1:
+        srgb = srgb.reshape((out_h, ssaa, out_w, ssaa, 3)).mean(axis=(1, 3))
+
+    rgb_u8 = np.clip(srgb * 255.0, 0, 255).astype(np.uint8)
+    pil_img = Image.fromarray(rgb_u8)
+    if throne_cinema_fx:
+        _stamp_cutscene_subtitle_ribbon(pil_img, throne_cinema_fx)
+        rgb_u8 = np.asarray(pil_img, dtype=np.uint8)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    pil_img.save(out_path, format="PNG")
+    lum_s = 0.2126 * (rgb_u8[..., 0] / 255.0) + 0.7152 * (rgb_u8[..., 1] / 255.0) + 0.0722 * (rgb_u8[..., 2] / 255.0)
+    dt = time.perf_counter() - t0
+    metrics = {
+        "file": out_path.name,
+        "resolution": [out_w, out_h],
+        "ssaa": ssaa,
+        "meanLum": round(float(lum_s.mean()), 4),
+        "p95Lum": round(float(np.percentile(lum_s, 95)), 4),
+        "p15Lum": round(float(np.percentile(lum_s, 15)), 4),
+        "renderSec": round(dt, 2),
+    }
+    print(f"[render_scene_composite] {out_path.name} (1920x1080 @ {ssaa}x SSAA) rendered in {dt:.2f}s | metrics={metrics}")
+    return rgb_u8, metrics
+
+
+def main() -> None:
+    t_all = time.perf_counter()
+    out_dir = WORKSPACE / "build" / "previews"
+    ref_dir = WORKSPACE / "docs" / "reference_standards"
+
+    # 1. Master Live Plate 01 (`gold_01`: Combat Finisher Lunge on `NODE_05` Long Stone Bridge)
+    z_gold01 = {
+        **ZONE_LIGHTING["ZONE_A"],
+        "sun_dir": np.array([0.52, 0.54, 0.66], dtype=np.float32),
+        "sun_col": np.array([2.75, 2.48, 2.02], dtype=np.float32),
+        "sky_col": np.array([0.22, 0.28, 0.36], dtype=np.float32),
+        "rim_col": np.array([0.96, 1.05, 1.18], dtype=np.float32),
+        "sky_exposure": 1.12,
+    }
+    live_01, m01 = render_master_live_plate(
+        out_path=out_dir / "iter13_live_01_combat_finisher.png",
+        arena_rel="assets/models/arenas/node_05_long_bridge.glb",
+        zone_lighting=z_gold01,
+        cam_pos=np.array([0.58, 1.04, 2.68], dtype=np.float32),
+        look_target=np.array([-0.08, 1.34, -1.15], dtype=np.float32),
+        fov_deg=50.0,
+        siris_spec={
+            "body": "assets/models/equipment/siris_arm_01.glb",
+            "helm": "assets/models/equipment/hlm_01.glb",
+            "weapon": "assets/models/equipment/wpn_09.glb",
+            "pos": [0.76, 0.0, 0.62],
+            "face_target": [-0.56, 0.0, -1.20],
+            "anim": "Stab_Thrust",
+            "time": 0.52,
+        },
+        titan_spec={
+            "body": "assets/models/characters/titan_09.glb",
+            "weapon": "assets/models/equipment/wpn_48.glb",
+            "pos": [-0.58, 0.0, -1.22],
+            "face_target": [0.76, 0.0, 0.62],
+            "anim": "Hit_React_Heavy",
+            "time": 0.18,
+        },
+        finisher_vfx=True,
+    )
+
+    # 2. Master Live Plate 02 (`gold_02`: Citadel Exterior Sky, Gothic Colonnade, Braziers & Wet Flagstone Puddles)
+    z_gold02 = {
+        **ZONE_LIGHTING["ZONE_A"],
+        "sun_dir": np.array([0.62, 0.42, -0.66], dtype=np.float32),
+        "sun_col": np.array([2.85, 2.38, 1.72], dtype=np.float32),
+        "sky_col": np.array([0.21, 0.27, 0.35], dtype=np.float32),
+        "rim_col": np.array([1.05, 0.92, 0.74], dtype=np.float32),
+        "sky_exposure": 1.08,
+    }
+    live_02, m02 = render_master_live_plate(
+        out_path=out_dir / "iter13_live_02_citadel_architecture.png",
+        arena_rel="assets/models/arenas/node_03b_balcony_1.glb",
+        zone_lighting=z_gold02,
+        cam_pos=np.array([-1.48, 1.48, 4.15], dtype=np.float32),
+        look_target=np.array([0.75, 2.55, -5.80], dtype=np.float32),
+        fov_deg=54.0,
+        sky_yaw=-0.35,
+    )
+
+    # 3. Master Live Plate 03 (`gold_03`: 3-Point Studio Store Portrait — Crowned Crusader Knight, Rune Greatsword & Spiked Shield)
+    z_gold03 = {
+        **ZONE_LIGHTING["ZONE_STORE_STORM"],
+        "sun_dir": np.array([-0.52, 0.56, 0.65], dtype=np.float32),
+        "sun_col": np.array([2.72, 2.64, 2.52], dtype=np.float32),
+        "sky_col": np.array([0.24, 0.30, 0.40], dtype=np.float32),
+        "rim_col": np.array([0.96, 1.12, 1.34], dtype=np.float32),
+        "sky_exposure": 0.40,
+    }
+    live_03, m03 = render_master_live_plate(
+        out_path=out_dir / "iter13_live_03_store_portrait.png",
+        arena_rel=None,
+        zone_lighting=z_gold03,
+        cam_pos=np.array([0.06, 9.02, 1.98], dtype=np.float32),
+        look_target=np.array([-0.02, 9.26, 0.0], dtype=np.float32),
+        fov_deg=34.0,
         siris_spec={
             "body": "assets/models/equipment/siris_arm_04.glb",
-            "weapon": "assets/models/equipment/wpn_10.glb",
-            "shield": "assets/models/equipment/shd_09.glb",
-            "helm": "assets/models/equipment/hlm_18.glb",
+            "helm": "assets/models/equipment/hlm_26.glb",
+            "weapon": "assets/models/equipment/wpn_43.glb",
+            "shield": "assets/models/equipment/shd_04.glb",
+            "pos": [0.0, 8.0, 0.0],
+            "yaw": math.radians(-18.0),
+            "anim": "Idle_Store_Portrait",
+            "time": 0.12,
+        },
+        sky_yaw=0.45,
+        sky_tint=np.array([0.22, 0.29, 0.42], dtype=np.float32),
+    )
+
+    # 4. Master Live Plate 04 (`gold_04`: Throne Cutscene Rule-of-Thirds OTS vs Raidriar Raising The Infinity Blade + Cinema Subtitle)
+    z_gold04 = {
+        **ZONE_LIGHTING["ZONE_C"],
+        "sun_dir": np.array([0.28, 0.76, 0.58], dtype=np.float32),
+        "sun_col": np.array([1.85, 2.25, 2.85], dtype=np.float32),
+        "sky_col": np.array([0.21, 0.28, 0.40], dtype=np.float32),
+        "rim_col": np.array([0.82, 1.16, 1.42], dtype=np.float32),
+        "fog_col": np.array([0.10, 0.16, 0.25], dtype=np.float32),
+        "fog_density": 0.0068,
+        "sky_exposure": 0.56,
+    }
+    live_04, m04 = render_master_live_plate(
+        out_path=out_dir / "iter13_live_04_throne_cutscene_ui.png",
+        arena_rel="assets/models/arenas/node_11_throne_room.glb",
+        zone_lighting=z_gold04,
+        cam_pos=np.array([-0.12, 1.24, 3.92], dtype=np.float32),
+        look_target=np.array([-0.10, 1.86, -2.35], dtype=np.float32),
+        fov_deg=50.0,
+        siris_spec={
+            "body": "assets/models/equipment/siris_arm_01.glb",
+            "helm": "assets/models/equipment/hlm_01.glb",
+            "weapon": "assets/models/equipment/wpn_01.glb",
+            "pos": [-1.04, 0.0, 1.56],
+            "face_target": [0.26, 0.25, -2.32],
             "anim": "Idle_Combat",
-            "time": 0.15,
+            "time": 0.20,
         },
         titan_spec={
             "body": "assets/models/characters/titan_07.glb",
             "weapon": "assets/models/equipment/wpn_43.glb",
-            "shield": "assets/models/equipment/shd_12.glb",
-            "scale": 1.08,
-            "anim": "Idle_Combat",
-            "time": 0.25,
+            "pos": [0.28, 0.24, -2.32],
+            "face_target": [-1.04, 0.0, 1.56],
+            "anim": "Magic_Cast_Rune",
+            "time": 0.44,
         },
-        is_giant=False,
+        sky_yaw=-0.42,
+        sky_tint=np.array([0.24, 0.44, 0.88], dtype=np.float32),
+        throne_cinema_fx="Your bloodline ends here.",
     )
 
-    # Scene 2: NODE_02 Courtyard Drawbridge — Siris vs Marrow Fiend (w/ Storm Cliffs Panorama & Flagstone Puddles)
-    render_gameplay_composite(
-        out_path=out_dir / "final_scene_02_courtyard_brute.png",
-        caption="V4 NODE_02 Courtyard Bridge: Siris (Lower-Left) vs Marrow Fiend (Storm Cliffs & Wet Flagstones)",
-        arena_rel="assets/models/arenas/node_02_drawbridge_tree.glb",
-        zone_key="ZONE_A",
-        player_pos=p_n02,
-        titan_pos=t_n02,
-        siris_spec={
-            "body": "assets/models/equipment/siris_arm_03.glb",
-            "weapon": "assets/models/equipment/wpn_09.glb",
-            "shield": "assets/models/equipment/shd_04.glb",
-            "helm": "assets/models/equipment/hlm_01.glb",
-            "anim": "Idle_Combat",
-            "time": 0.10,
-        },
-        titan_spec={
-            "body": "assets/models/characters/titan_15.glb",
-            "weapon": "assets/models/equipment/wpn_15.glb",
-            "shield": "assets/models/equipment/shd_05.glb",
-            "scale": 1.34,
-            "anim": "Intro_Taunt",
-            "time": 0.30,
-        },
-        is_giant=False,
-    )
+    # 5. Assemble `4 x 2` Side-by-Side Sheet (`build/previews/iter13_gold_reference_vs_live_4plates.png`)
+    pairs = [
+        ("01. COMBAT FINISHER FLOURISH", "gold_01_combat_finisher_flourish.jpg", live_01, m01),
+        ("02. CITADEL EXTERIOR SKY & WET MASONRY", "gold_02_citadel_sky_architecture.jpg", live_02, m02),
+        ("03. MODULAR ARMOR & SOCKET STUDIO PORTRAIT", "gold_03_modular_armor_socket_craft.jpg", live_03, m03),
+        ("04. THRONE CUTSCENE OTS & SUBTITLE UI", "gold_04_cutscene_throne_and_ui.jpg", live_04, m04),
+    ]
+    cw, ch = 1120, 630
+    pad = 10
+    sheet = Image.new("RGB", (cw * 2 + pad * 3, ch * 4 + pad * 5 + 40), (8, 12, 18))
+    draw = ImageDraw.Draw(sheet)
 
-    # Scene 3: NODE_18 Sci-Fi Rebirth Bay — Low-Angle 52deg FOV Siris vs Zero Mech (w/ Rebirth Cavern Panorama)
-    render_gameplay_composite(
-        out_path=out_dir / "final_scene_03_rebirth_zeromech.png",
-        caption="V4 NODE_18 Rebirth Bay: Low-Angle Siris (The Infinity Blade) vs Zero Mech (2.15x)",
-        arena_rel="assets/models/arenas/node_18_rebirth_chamber.glb",
-        zone_key="ZONE_D_REBIRTH",
-        player_pos=p_n18,
-        titan_pos=t_n18,
-        siris_spec={
-            "body": "assets/models/equipment/siris_arm_06.glb",
-            "weapon": "assets/models/equipment/wpn_43.glb",
-            "shield": "assets/models/equipment/shd_25.glb",
-            "helm": "assets/models/equipment/hlm_23.glb",
-            "anim": "Idle_Combat",
-            "time": 0.15,
-        },
-        titan_spec={
-            "body": "assets/models/characters/titan_28.glb",
-            "weapon": "assets/models/equipment/wpn_53.glb",
-            "shield": "assets/models/equipment/shd_28.glb",
-            "scale": 2.15,
-            "anim": "Idle_Combat",
-            "time": 0.20,
-        },
-        is_giant=True,
-    )
+    for r_i, (title, ref_name, live_rgb, m) in enumerate(pairs):
+        ref_img = Image.open(ref_dir / ref_name).convert("RGB").resize((cw, ch), Image.Resampling.LANCZOS)
+        live_img = Image.fromarray(live_rgb).resize((cw, ch), Image.Resampling.LANCZOS)
+        oy = pad + r_i * (ch + pad)
 
-    # Scene 4: Full-Bleed Right-58% Store Portrait (`STORE_PORTRAIT`) against Storm Cliffs Skybox!
-    render_gameplay_composite(
-        out_path=out_dir / "final_scene_04_store_portrait.png",
-        caption="V5 STORE_PORTRAIT: Right-58% Full-Bleed 3D Siris (Helio Armor + Infinity Blade) over Storm Cliffs",
-        arena_rel=None,
-        zone_key="ZONE_STORE_STORM",
-        player_pos=[0.0, 8.0, 0.0],
-        titan_pos=[0.0, 8.0, 2.5],
-        siris_spec={
-            "body": "assets/models/equipment/siris_arm_06.glb",
-            "weapon": "assets/models/equipment/wpn_43.glb",
-            "shield": "assets/models/equipment/shd_25.glb",
-            "helm": "assets/models/equipment/hlm_23.glb",
-            "anim": "Idle_Store_Portrait",
-            "time": 0.0,
-        },
-        titan_spec=None,
-        is_store_portrait=True,
+        ox_l = pad
+        sheet.paste(ref_img, (ox_l, oy))
+        draw.rectangle([ox_l, oy, ox_l + cw - 1, oy + ch - 1], outline=(214, 178, 92), width=2)
+        lbl_l = f"GOLD REFERENCE - {title} ({ref_name})"
+        draw.rectangle([ox_l + 10, oy + 8, ox_l + min(cw - 10, 22 + len(lbl_l) * 6), oy + 26], fill=(10, 14, 22))
+        draw.text((ox_l + 16, oy + 10), lbl_l, fill=(252, 220, 132))
+
+        ox_r = pad * 2 + cw
+        sheet.paste(live_img, (ox_r, oy))
+        draw.rectangle([ox_r, oy, ox_r + cw - 1, oy + ch - 1], outline=(98, 224, 172), width=2)
+        lbl_r = f"LIVE 1920x1080 2xSSAA 3D PBR RENDER - {title} | meanLum={m['meanLum']:.3f}"
+        draw.rectangle([ox_r + 10, oy + 8, ox_r + min(cw - 10, 22 + len(lbl_r) * 6), oy + 26], fill=(10, 14, 22))
+        draw.text((ox_r + 16, oy + 10), lbl_r, fill=(162, 255, 204))
+
+    footer = (
+        "CYCLE 13 MASTER 4x2 GOLD REFERENCE VS LIVE 1920x1080 (2x SSAA) 3D PBR COMPARISON | "
+        "Cycles 01->13 Cumulative Architecture, Micro-Relief, Bespoke Rigs, Dual-Boot AO & Volumetric VFX"
     )
+    draw.text((16, ch * 4 + pad * 5 + 10), footer, fill=(168, 232, 255))
+
+    sheet_path = out_dir / "iter13_gold_reference_vs_live_4plates.png"
+    sheet.save(sheet_path, format="PNG")
+    report_path = WORKSPACE / "build" / "audits" / "iter_13_gold_vs_live_4plates_report.json"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps({"plates": [m01, m02, m03, m04], "sheetSize": list(sheet.size)}, indent=2) + "\n", encoding="utf-8")
+    print(f"[render_scene_composite] Saved {sheet_path} ({sheet.size[0]}x{sheet.size[1]}) in {time.perf_counter() - t_all:.2f}s")
 
 
 if __name__ == "__main__":

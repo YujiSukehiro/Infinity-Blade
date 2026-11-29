@@ -1,0 +1,56 @@
+{
+  "plates": [
+    {
+      "file": "iter13_live_01_combat_finisher.png",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "ssaa": 2,
+      "meanLum": 0.3078,
+      "p95Lum": 0.8263,
+      "p15Lum": 0.1513,
+      "renderSec": 8.49
+    },
+    {
+      "file": "iter13_live_02_citadel_architecture.png",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "ssaa": 2,
+      "meanLum": 0.2334,
+      "p95Lum": 0.4489,
+      "p15Lum": 0.1247,
+      "renderSec": 5.05
+    },
+    {
+      "file": "iter13_live_03_store_portrait.png",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "ssaa": 2,
+      "meanLum": 0.1767,
+      "p95Lum": 0.4979,
+      "p15Lum": 0.0491,
+      "renderSec": 3.13
+    },
+    {
+      "file": "iter13_live_04_throne_cutscene_ui.png",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "ssaa": 2,
+      "meanLum": 0.2934,
+      "p95Lum": 0.5611,
+      "p15Lum": 0.111,
+      "renderSec": 6.77
+    }
+  ],
+  "sheetSize": [
+    2270,
+    2610
+  ]
+}

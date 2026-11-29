@@ -1,0 +1,13 @@
+{
+  "armorsAudited": 9,
+  "maxDrawTransferCm": 0.01,
+  "maxStowTransferCm": 0.91,
+  "minForearmVisorClearanceM": 0.2505,
+  "minBladeVisorClearanceM": 0.1028,
+  "minShieldVisorClearanceM": 0.4553,
+  "minHelmGorgetClearanceM": 0.2051,
+  "minShieldBraceOutwardDot": 0.7617,
+  "minFingerGripCurlDeg": 159.62,
+  "maxFingerTipToHiltM": 0.1179,
+  "failures": 0
+}

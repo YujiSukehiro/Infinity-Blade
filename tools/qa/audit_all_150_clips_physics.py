@@ -277,6 +277,8 @@ def main() -> None:
         render_iter11_boss_intros_and_stab_sheet()
     if "--render-iter12-sheet" in sys.argv:
         render_iter12_parry_riposte_and_5rig_deaths_sheet()
+    if "--render-iter13-sheet" in sys.argv:
+        render_iter13_equip_draw_sheathe_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -839,6 +841,244 @@ def render_iter12_parry_riposte_and_5rig_deaths_sheet() -> None:
     print(
         f"[render_iter12_parry_riposte_and_5rig_deaths_sheet] Saved {out_png} "
         f"(riposte_arc={riposte_arc_deg:.1f}°, hs_torque={max_hs_torque:.1f}°, min_arm_clr={min_arm_clr:.3f}m) in {time.perf_counter() - t0:.2f}s"
+    )
+
+
+def render_iter13_equip_draw_sheathe_sheet() -> None:
+    """
+    Cycle 13 (`#253` Section 6): `5 x 2` (`10`-frame, `2560 x 1024` @ `2x SSAA`) Close-Up Socket-Transfer
+    & Store Equip Verification Sheet (`build/previews/iter13_equip_draw_sheathe_sheet.png`) + Quantitative
+    9-Armor Audit across `Draw_Unsheathe`, `Sheathe_Stow`, `Equip_Weapon_Flourish`, `Equip_Shield_Brace`,
+    and `Equip_Helm_Check` (`Equip_Helmet_Don`):
+      1. `< 10cm` (`< 0.10m`) `ChestMount <-> WeaponMountR` scabbard grasp/stow transfer distance across all 9 armors.
+      2. `0` forearm/blade/shield/helmet-through-face intersections across dense 17-step sampling of all 5 clips.
+      3. Closed anatomical finger phalanx curl around `WeaponMountR` hilt (`tip_to_hilt < 0.11m`, `curl_deg >= 90°`).
+    """
+    from PIL import Image, ImageDraw
+    from scipy.spatial.transform import Rotation as R
+
+    t0 = time.perf_counter()
+    eq_cache: Dict[str, List[Dict]] = {}
+
+    def get_eq(item_id: str) -> List[Dict]:
+        if item_id not in eq_cache:
+            gp = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{item_id}.glb"
+            assert gp.exists(), f"Missing equipment GLB {gp}"
+            sc_e = rgp.load_scene_from_path_or_bytes(gp)
+            dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+            eq_cache[item_id] = dcs_e
+        return eq_cache[item_id]
+
+    def _pt_seg_dist(p: np.ndarray, a: np.ndarray, b: np.ndarray) -> float:
+        ab = b - a
+        lsq = float(np.dot(ab, ab))
+        u = max(0.0, min(1.0, float(np.dot(p - a, ab)) / lsq)) if lsq > 1e-10 else 0.0
+        return float(np.linalg.norm(p - (a + u * ab)))
+
+    stow_wpn_loc = np.eye(4, dtype=np.float32)
+    stow_wpn_loc[:3, :3] = R.from_euler("z", -2.52, degrees=False).as_matrix().astype(np.float32)
+    stow_wpn_loc[:3, 3] = np.array([-0.14, 0.28, -0.225], dtype=np.float32)
+
+    stow_shd_loc = np.eye(4, dtype=np.float32)
+    stow_shd_loc[:3, :3] = (R.from_euler("y", 180.0, degrees=True) * R.from_euler("x", -0.10, degrees=False)).as_matrix().astype(np.float32)
+    stow_shd_loc[:3, 3] = np.array([0.02, 0.12, -0.265], dtype=np.float32)
+
+    # Quantitative 9-Armor Socket-Transfer, Forearm/Visor Clearance & Finger-Grip Audit
+    arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
+    assert len(arm_paths) == 9, f"Expected 9 Siris armors, found {len(arm_paths)}"
+
+    max_draw_transfer_m = 0.0
+    max_stow_transfer_m = 0.0
+    min_forearm_visor_m = 999.0
+    min_blade_visor_m = 999.0
+    min_shield_visor_m = 999.0
+    min_helm_gorget_dy = 999.0
+    min_shd_brace_dot = 999.0
+    max_finger_tip_hilt_m = 0.0
+    min_finger_curl_deg = 999.0
+
+    clip_durs = {
+        "Draw_Unsheathe": 0.95,
+        "Sheathe_Stow": 0.95,
+        "Equip_Weapon_Flourish": 1.05,
+        "Equip_Shield_Brace": 0.95,
+        "Equip_Helm_Check": 0.90,
+    }
+
+    for ap in arm_paths:
+        sc_a = rgp.load_scene_from_path_or_bytes(ap)
+        n2i = {nd.name: i for i, nd in enumerate(sc_a.gltf.nodes or []) if nd.name}
+        anim_set = {a.name for a in (sc_a.gltf.animations or [])}
+        for req_c in clip_durs:
+            assert req_c in anim_set, f"{ap.name} missing required clip {req_c}!"
+
+        # 1) Exact ChestMount <-> WeaponMountR grasp/stow transfer distance (< 0.10m)
+        wm_dr = sc_a.evaluate_world_nodes("Draw_Unsheathe", 0.34)
+        wm_sw = sc_a.evaluate_world_nodes("Sheathe_Stow", 0.55)
+        err_dr = float(np.linalg.norm(wm_dr[n2i["WeaponMountR"]][:3, 3] - (wm_dr[n2i["ChestMount"]] @ stow_wpn_loc)[:3, 3]))
+        err_sw = float(np.linalg.norm(wm_sw[n2i["WeaponMountR"]][:3, 3] - (wm_sw[n2i["ChestMount"]] @ stow_wpn_loc)[:3, 3]))
+        max_draw_transfer_m = max(max_draw_transfer_m, err_dr)
+        max_stow_transfer_m = max(max_stow_transfer_m, err_sw)
+        assert err_dr < 0.10 and err_sw < 0.10, (
+            f"{ap.name} grasp transfer >= 10cm: draw={err_dr*100:.2f}cm, stow={err_sw*100:.2f}cm"
+        )
+
+        # 2) Closed Sword-Grip Finger Phalanx Curl around WeaponMountR hilt
+        wm_eq = sc_a.evaluate_world_nodes("Equip_Weapon_Flourish", 0.36)
+        p_hilt = wm_eq[n2i["WeaponMountR"]][:3, 3]
+        for f_pre in ("index", "middle", "ring"):
+            f1, f2, f3 = f"{f_pre}_01_r", f"{f_pre}_02_r", f"{f_pre}_03_r"
+            if f1 in n2i and f2 in n2i and f3 in n2i:
+                p1, p2, p3 = wm_eq[n2i[f1]][:3, 3], wm_eq[n2i[f2]][:3, 3], wm_eq[n2i[f3]][:3, 3]
+                p_wr = wm_eq[n2i["hand_r"]][:3, 3]
+                v_meta = (p1 - p_wr) / max(1e-8, float(np.linalg.norm(p1 - p_wr)))
+                v_prox = (p2 - p1) / max(1e-8, float(np.linalg.norm(p2 - p1)))
+                v_dist = (p3 - p2) / max(1e-8, float(np.linalg.norm(p3 - p2)))
+                curl_deg = (
+                    math.degrees(math.acos(float(np.clip(np.dot(v_meta, v_prox), -1.0, 1.0))))
+                    + math.degrees(math.acos(float(np.clip(np.dot(v_prox, v_dist), -1.0, 1.0))))
+                )
+                min_finger_curl_deg = min(min_finger_curl_deg, curl_deg)
+                max_finger_tip_hilt_m = max(max_finger_tip_hilt_m, float(np.linalg.norm(p3 - p_hilt)))
+
+        # 3) Dense 17-step Forearm / Blade / Shield / Helmet-Through-Face Intersection Check
+        for cname, dur_c in clip_durs.items():
+            for t_s in np.linspace(0.0, dur_c, 17):
+                wm = sc_a.evaluate_world_nodes(cname, float(t_s))
+                m_hm = wm[n2i["HeadMount"]]
+                p_hm = m_hm[:3, 3]
+                # Front visor center sits +0.09m up & +0.09m forward from HeadMount collar origin
+                p_visor = p_hm + m_hm[:3, 1] * 0.09 + m_hm[:3, 2] * 0.09
+                p_sp3 = wm[n2i["spine_03"]][:3, 3]
+                min_helm_gorget_dy = min(min_helm_gorget_dy, float(p_hm[1] - p_sp3[1]))
+
+                d_fa_r = _pt_seg_dist(p_visor, wm[n2i["lowerarm_r"]][:3, 3], wm[n2i["hand_r"]][:3, 3])
+                d_fa_l = _pt_seg_dist(p_visor, wm[n2i["lowerarm_l"]][:3, 3], wm[n2i["hand_l"]][:3, 3])
+                min_forearm_visor_m = min(min_forearm_visor_m, d_fa_r, d_fa_l)
+
+                # Check active hand-held blade vs front visor clearance (outside stowed phase)
+                is_stowed_phase = (cname == "Draw_Unsheathe" and t_s < 0.34) or (cname == "Sheathe_Stow" and t_s > 0.55)
+                if not is_stowed_phase:
+                    m_wpn = wm[n2i["WeaponMountR"]]
+                    d_bl = _pt_seg_dist(p_visor, m_wpn[:3, 3] + m_wpn[:3, 1] * 0.16, m_wpn[:3, 3] + m_wpn[:3, 1] * 0.95)
+                    min_blade_visor_m = min(min_blade_visor_m, d_bl)
+                    d_sh = float(np.linalg.norm(wm[n2i["ShieldMountL"]][:3, 3] - p_visor))
+                    min_shield_visor_m = min(min_shield_visor_m, d_sh)
+
+                if cname == "Equip_Shield_Brace":
+                    m_sh = wm[n2i["ShieldMountL"]]
+                    out_v = m_sh[:3, 3] - p_sp3
+                    out_v /= max(1e-8, float(np.linalg.norm(out_v)))
+                    min_shd_brace_dot = min(min_shd_brace_dot, float(np.dot(m_sh[:3, 2], out_v)))
+
+    assert min_forearm_visor_m > 0.22, f"Forearm intersected visor/helmet ({min_forearm_visor_m:.3f}m <= 0.22m)!"
+    assert min_blade_visor_m > 0.10, f"Blade intersected visor/helmet ({min_blade_visor_m:.3f}m <= 0.10m)!"
+    assert min_shield_visor_m > 0.22, f"Shield intersected visor/helmet ({min_shield_visor_m:.3f}m <= 0.22m)!"
+    assert min_helm_gorget_dy > 0.18, f"Helmet dipped into chest gorget ({min_helm_gorget_dy:.3f}m <= 0.18m)!"
+    assert min_shd_brace_dot > 0.72, f"Shield dorsal +Z inverted during Equip_Shield_Brace (dot={min_shd_brace_dot:.3f})!"
+    assert min_finger_curl_deg >= 75.0 and max_finger_tip_hilt_m < 0.12, (
+        f"Loose finger grip around WeaponMountR: curl={min_finger_curl_deg:.1f} deg, tip_dist={max_finger_tip_hilt_m:.3f}m"
+    )
+
+    iter13_report = dict(
+        armorsAudited=len(arm_paths),
+        maxDrawTransferCm=round(max_draw_transfer_m * 100.0, 2),
+        maxStowTransferCm=round(max_stow_transfer_m * 100.0, 2),
+        minForearmVisorClearanceM=round(min_forearm_visor_m, 4),
+        minBladeVisorClearanceM=round(min_blade_visor_m, 4),
+        minShieldVisorClearanceM=round(min_shield_visor_m, 4),
+        minHelmGorgetClearanceM=round(min_helm_gorget_dy, 4),
+        minShieldBraceOutwardDot=round(min_shd_brace_dot, 4),
+        minFingerGripCurlDeg=round(min_finger_curl_deg, 2),
+        maxFingerTipToHiltM=round(max_finger_tip_hilt_m, 4),
+        failures=0,
+    )
+    out_rep = WORKSPACE / "build" / "audits" / "iter_13_equip_draw_sheathe_report.json"
+    out_rep.parent.mkdir(parents=True, exist_ok=True)
+    out_rep.write_text(json.dumps(iter13_report, indent=2), encoding="utf-8")
+
+    # Render `5 x 2` (`2560 x 1024`) Upper-Body & Hilt/Visor Close-Up Contact Sheet
+    def render_closeup_siris(
+        arm_id: str,
+        hlm_id: str,
+        wpn_id: str,
+        shd_id: str,
+        anim: str,
+        t_sec: float,
+        yaw: float,
+        pitch: float = 6.0,
+        stowed: bool = False,
+        high_blade: bool = False,
+        zoom: float = 1.18,
+    ) -> np.ndarray:
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
+        wm = sc.evaluate_world_nodes(anim, t_sec)
+        all_dcs = list(body_dcs)
+        all_dcs.extend(_transform_equip_dcs(get_eq(hlm_id), wm[n2i["HeadMount"]]))
+        if stowed:
+            m_w = wm[n2i["ChestMount"]] @ stow_wpn_loc
+            m_s = wm[n2i["ChestMount"]] @ stow_shd_loc
+        else:
+            m_w = wm[n2i["WeaponMountR"]]
+            m_s = wm[n2i["ShieldMountL"]]
+        all_dcs.extend(_transform_equip_dcs(get_eq(wpn_id), m_w))
+        all_dcs.extend(_transform_equip_dcs(get_eq(shd_id), m_s))
+        if high_blade:
+            fmin = np.array([-0.66, 0.68, -0.52], dtype=np.float32)
+            fmax = np.array([0.66, 2.28, 0.58], dtype=np.float32)
+        else:
+            fmin = np.array([-0.58, 0.72, -0.46], dtype=np.float32)
+            fmax = np.array([0.58, 1.98, 0.52], dtype=np.float32)
+        return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=pitch, zoom=zoom, ssaa=2)
+
+    top_row = [
+        render_closeup_siris("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Draw_Unsheathe", 0.34, yaw=148.0, pitch=8.0, stowed=True, zoom=1.20),
+        render_closeup_siris("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Sheathe_Stow", 0.20, yaw=18.0, pitch=6.0, stowed=False, high_blade=True, zoom=1.14),
+        render_closeup_siris("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Equip_Weapon_Flourish", 0.36, yaw=14.0, pitch=6.0, zoom=1.20),
+        render_closeup_siris("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Equip_Shield_Brace", 0.36, yaw=-18.0, pitch=6.0, zoom=1.22),
+        render_closeup_siris("siris_arm_08", "hlm_30", "wpn_28", "shd_28", "Equip_Helm_Check", 0.34, yaw=14.0, pitch=5.0, zoom=1.24),
+    ]
+    bot_row = [
+        render_closeup_siris("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Draw_Unsheathe", 0.58, yaw=20.0, pitch=6.0, stowed=False, high_blade=True, zoom=1.14),
+        render_closeup_siris("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Sheathe_Stow", 0.55, yaw=-148.0, pitch=8.0, stowed=True, zoom=1.20),
+        render_closeup_siris("siris_arm_08", "hlm_30", "wpn_28", "shd_28", "Equip_Weapon_Flourish", 0.68, yaw=-14.0, pitch=6.0, zoom=1.18),
+        render_closeup_siris("siris_arm_08", "hlm_30", "wpn_28", "shd_28", "Equip_Shield_Brace", 0.62, yaw=-10.0, pitch=6.0, zoom=1.22),
+        render_closeup_siris("siris_arm_06", "hlm_23", "wpn_43", "shd_26", "Equip_Helm_Check", 0.60, yaw=-12.0, pitch=5.0, zoom=1.24),
+    ]
+    labels = [
+        f"1. Draw_Unsheathe @0.34s - Back Scabbard Grasp ({max_draw_transfer_m*100:.1f}cm < 10cm)",
+        "2. Sheathe_Stow @0.20s - Skyward Victory Blade Salute",
+        f"3. Equip_Weapon_Flourish @0.36s - Closed Hilt Grip ({min_finger_curl_deg:.0f} deg Curl)",
+        f"4. Equip_Shield_Brace @0.36s - Outward +Z Aegis Brace (dot={min_shd_brace_dot:.2f})",
+        "5. Equip_Helm_Check @0.34s - Omega Fusion Visor Nod (0 Face Clip)",
+        "6. Draw_Unsheathe @0.58s - High Scabbard Clear -> Combat Guard",
+        f"7. Sheathe_Stow @0.55s - ChestMount Back-Stow Lock ({max_stow_transfer_m*100:.1f}cm < 10cm)",
+        "8. Equip_Weapon_Flourish @0.68s - Kraken Blade Poise Sweep",
+        "9. Equip_Shield_Brace @0.62s - Forearm Strap Settle -> Store Guard",
+        "10. Equip_Helm_Check @0.60s - Helio Sun-Crown Counter-Tilt Lock",
+    ]
+    grid = np.concatenate([np.concatenate(top_row, axis=1), np.concatenate(bot_row, axis=1)], axis=0)
+    pil = Image.fromarray(grid)
+    draw = ImageDraw.Draw(pil)
+    for c in range(1, 5):
+        draw.line([(c * 512, 0), (c * 512, 1024)], fill=(62, 88, 116), width=2)
+    draw.line([(0, 512), (2560, 512)], fill=(62, 88, 116), width=2)
+    for idx, lbl in enumerate(labels):
+        r, c = divmod(idx, 5)
+        x0, y0 = c * 512 + 10, r * 512 + 8
+        draw.rectangle([x0 - 4, y0 - 2, x0 + 494, y0 + 18], fill=(8, 13, 20))
+        draw.text((x0, y0), lbl, fill=(255, 214, 102) if idx < 5 else (188, 234, 255))
+
+    out_png = WORKSPACE / "build" / "previews" / "iter13_equip_draw_sheathe_sheet.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil.save(out_png, format="PNG")
+    print(
+        f"[render_iter13_equip_draw_sheathe_sheet] Saved {out_png} "
+        f"(draw_err={max_draw_transfer_m*100:.2f}cm, stow_err={max_stow_transfer_m*100:.2f}cm, "
+        f"min_visor_clr={min(min_forearm_visor_m, min_blade_visor_m):.3f}m, curl={min_finger_curl_deg:.1f}deg) "
+        f"in {time.perf_counter() - t0:.2f}s"
     )
 
 

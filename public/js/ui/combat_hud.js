@@ -22,6 +22,49 @@ export const SPELL_GLYPH_LABELS = Object.freeze({
   shield: { symbol: "||", name: "SHIELD", svgPath: "M 22 14 L 22 56 M 46 14 L 46 56" },
 });
 
+/**
+ * Canonical 6-Element Combat Floating Hit Badge Palette (Cycle 13).
+ */
+export const ELEMENTAL_HIT_BADGE_SPECS = Object.freeze({
+  FIRE: Object.freeze({ key: "FIRE", color: "#ff7a33", icon: "🔥", label: "FIRE" }),
+  ICE: Object.freeze({ key: "ICE", color: "#6ee8ff", icon: "❄️", label: "ICE" }),
+  SHOCK: Object.freeze({ key: "SHOCK", color: "#b394ff", icon: "⚡", label: "SHOCK" }),
+  POISON: Object.freeze({ key: "POISON", color: "#5eff8a", icon: "☠️", label: "POISON" }),
+  LIGHT: Object.freeze({ key: "LIGHT", color: "#fff099", icon: "☀️", label: "LIGHT" }),
+  DARK: Object.freeze({ key: "DARK", color: "#d870ff", icon: "🌑", label: "DARK" }),
+});
+
+const ELEMENT_KEY_ALIASES = Object.freeze({
+  FIRE: "FIRE",
+  FLAME: "FIRE",
+  ICE: "ICE",
+  FROST: "ICE",
+  WATER: "ICE",
+  CRYO: "ICE",
+  SHOCK: "SHOCK",
+  LIGHTNING: "SHOCK",
+  ELECTRIC: "SHOCK",
+  POISON: "POISON",
+  VENOM: "POISON",
+  ACID: "POISON",
+  LIGHT: "LIGHT",
+  HOLY: "LIGHT",
+  SOLAR: "LIGHT",
+  SPECTRUM: "LIGHT",
+  INFINITY: "LIGHT",
+  DARK: "DARK",
+  SHADOW: "DARK",
+  VOID: "DARK",
+  DRAIN: "DARK",
+});
+
+export function resolveElementalHitBadgeSpec(rawElement) {
+  if (!rawElement) return null;
+  const upper = String(rawElement).trim().toUpperCase();
+  const canonical = ELEMENT_KEY_ALIASES[upper] || (ELEMENTAL_HIT_BADGE_SPECS[upper] ? upper : null);
+  return canonical ? ELEMENTAL_HIT_BADGE_SPECS[canonical] : null;
+}
+
 export class CombatHUD {
   constructor({ onAction = () => {}, audio = null } = {}) {
     this.onAction = onAction;
@@ -127,7 +170,12 @@ export class CombatHUD {
       Boolean(opts?.subAlert) ||
       tone === "sub" ||
       tone === "riposte" ||
-      /SUPER READY|MAGIC READY|SHIELD BROK|SHIELD BREAK|IMMUNE|FIZZLE|RIPOSTE/i.test(upper);
+      tone === "dodge-counter" ||
+      tone === "dodge_counter" ||
+      tone === "resisted" ||
+      /SUPER READY|MAGIC READY|SHIELD BROK|SHIELD BREAK|IMMUNE|RESISTED|FIZZLE|RIPOSTE|DODGE COUNTER|DODGE BREAK|AGILE FLANK/i.test(
+        upper
+      );
 
     if (isSubAlert) {
       if (this._activeSubAlert) {
@@ -138,6 +186,14 @@ export class CombatHUD {
       sub.className = "ib-combat-sub-alert";
       if (tone === "riposte" || /RIPOSTE/.test(upper)) {
         sub.classList.add("is-riposte");
+      } else if (
+        tone === "dodge-counter" ||
+        tone === "dodge_counter" ||
+        /DODGE COUNTER|DODGE BREAK|AGILE FLANK/.test(upper)
+      ) {
+        sub.classList.add("is-dodge-counter");
+      } else if (tone === "resisted" || /RESISTED/.test(upper)) {
+        sub.classList.add("is-resisted");
       } else if (tone === "crimson" || /SHIELD BROK|SHIELD BREAK|IMMUNE/.test(upper)) {
         sub.classList.add("is-crimson");
       } else if (tone === "gold" || /MAGIC READY/.test(upper)) {
@@ -184,27 +240,88 @@ export class CombatHUD {
     }, 860);
   }
 
-  showDamageNumber(amount, { nx = 0.54, ny = 0.44, element = null } = {}) {
-    if (!this.el) return;
+  showDamageNumber(amount, opts = {}) {
+    if (!this.el || !this.nodes?.fxLayer) return;
     const doc = this.el.ownerDocument;
+    const isObjPayload = amount !== null && typeof amount === "object";
+    const nx = opts.nx ?? 0.54;
+    const ny = opts.ny ?? 0.44;
+    const rawElem =
+      opts.elementType ??
+      opts.element ??
+      (isObjPayload ? (amount.elementType ?? amount.weaponElement ?? null) : null);
+    const normElem = rawElem ? String(rawElem).trim().toLowerCase() : null;
+
     const numEl = doc.createElement("div");
     numEl.className = "ib-damage-float";
-    const elemColors = {
-      fire: "#ff6e28",
-      ice: "#5ad8ff",
-      shock: "#96b8ff",
-      poison: "#82eb55",
-      light: "#fff096",
-      dark: "#b969ff",
-      heal: "#4ed16e",
-    };
-    const normElem = element ? String(element).toLowerCase() : null;
-    numEl.style.color = elemColors[normElem] || "#ffffff";
     numEl.style.left = `${Math.round(nx * 100)}%`;
     numEl.style.top = `${Math.round(ny * 100)}%`;
-    numEl.textContent = amount > 0 && normElem === "heal" ? `+${amount}` : `-${Math.abs(amount)}`;
+
+    const rawNumeric = isObjPayload
+      ? Number(amount.totalHitDmg ?? amount.amount ?? amount.physHitDmg ?? 0)
+      : Number(amount);
+    const totalNum = Math.abs(Math.round(Number.isFinite(rawNumeric) ? rawNumeric : 0));
+
+    if (normElem === "heal") {
+      numEl.style.color = "#4ed16e";
+      numEl.textContent = `+${totalNum}`;
+      this.nodes.fxLayer.appendChild(numEl);
+      setTimeout(() => numEl.remove(), 680);
+      return;
+    }
+
+    const elemSpec = resolveElementalHitBadgeSpec(rawElem);
+    const rawElemDmg =
+      opts.elementalDamage ??
+      opts.elemHitDmg ??
+      (isObjPayload ? (amount.elementalDamage ?? amount.elemHitDmg ?? 0) : 0);
+    const elemDmg = Math.max(0, Math.round(Number(rawElemDmg) || 0));
+    const isResisted = Boolean(
+      opts.elementResisted ??
+        opts.resisted ??
+        opts.wasImmune ??
+        (isObjPayload ? (amount.elementResisted ?? amount.wasImmune ?? false) : false)
+    );
+    const explicitPhys =
+      opts.physicalDamage ??
+      opts.physHitDmg ??
+      (isObjPayload ? (amount.physicalDamage ?? amount.physHitDmg ?? null) : null);
+    const physNum =
+      explicitPhys !== null && explicitPhys !== undefined
+        ? Math.abs(Math.round(Number(explicitPhys) || 0))
+        : elemDmg > 0 && totalNum > elemDmg
+          ? totalNum - elemDmg
+          : totalNum;
+
+    if (elemSpec && (elemDmg > 0 || isResisted)) {
+      numEl.classList.add("has-elem-pill");
+      const primarySpan = doc.createElement("span");
+      primarySpan.className = "ib-dmg-primary";
+      primarySpan.textContent = `-${physNum}`;
+      numEl.appendChild(primarySpan);
+
+      const pillSpan = doc.createElement("span");
+      if (isResisted) {
+        pillSpan.className = "ib-elem-hit-pill is-resisted";
+        pillSpan.setAttribute("data-elem-type", elemSpec.key);
+        pillSpan.setAttribute("data-elem-resisted", "true");
+        pillSpan.textContent = "RESISTED";
+      } else {
+        pillSpan.className = `ib-elem-hit-pill is-elem-${elemSpec.key.toLowerCase()}`;
+        pillSpan.setAttribute("data-elem-type", elemSpec.key);
+        pillSpan.setAttribute("data-elem-color", elemSpec.color);
+        pillSpan.style.color = elemSpec.color;
+        pillSpan.style.setProperty?.("--elem-color", elemSpec.color);
+        pillSpan.textContent = `+${elemDmg} ${elemSpec.icon}`;
+      }
+      numEl.appendChild(pillSpan);
+    } else {
+      numEl.style.color = elemSpec ? elemSpec.color : "#ffffff";
+      numEl.textContent = `-${totalNum}`;
+    }
+
     this.nodes.fxLayer.appendChild(numEl);
-    setTimeout(() => numEl.remove(), 680);
+    setTimeout(() => numEl.remove(), 740);
   }
 
   flashShieldImpact() {

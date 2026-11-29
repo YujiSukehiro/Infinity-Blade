@@ -110,6 +110,9 @@ import {
   classifyTitanStrikeFloorTier,
   computeHumanPlayableWindupFloorSec,
   PERFECT_PARRY_RIPOSTE_SPEC,
+  DODGE_COUNTER_FLANK_SPEC,
+  CANONICAL_SIX_ELEMENTS,
+  normalizeCombatElementType,
 } from './combat/combat_fsm.js';
 
 export {
@@ -120,6 +123,9 @@ export {
   resolveRigDeathCollapseCandidates,
   resolveRigDeathShockwaveSchedule,
   PERFECT_PARRY_RIPOSTE_SPEC,
+  DODGE_COUNTER_FLANK_SPEC,
+  CANONICAL_SIX_ELEMENTS,
+  normalizeCombatElementType,
   HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
   classifyTitanStrikeFloorTier,
   computeHumanPlayableWindupFloorSec,
@@ -361,6 +367,7 @@ export class HeadlessSceneRenderer {
       spawnBloodAndArmorHit: () => {},
       spawnShieldShatter: () => {},
       spawnElementalBurst: () => {},
+      spawnElementalHitBurst: () => {},
       spawnSpellCastEffect: () => {},
       spawnGroundShockwave: () => {},
       spawnLootFountain: () => {},
@@ -1048,6 +1055,8 @@ export class InfinityBladeGame {
     this._lastBloodlineAtmosphere = null;
     this._lastBossIntroTaunt = null;
     this._lastParryRiposte = null;
+    this._lastDodgeCounter = null;
+    this._lastElementalHitFeedback = null;
     this._lastTitanDeathCollapse = null;
     this._pendingDeathShockwaves = [];
     this._deathShockwavesFired = [];
@@ -3150,12 +3159,15 @@ export class InfinityBladeGame {
         const wpnWeight = evt.weightProfile || resolveWeaponWeightProfile(wpnSpecHit);
         const isFinisher = Boolean(evt.combo?.isFinisher);
         const isRiposte = Boolean(evt.isRiposte);
+        const isDodgeCounter = Boolean(evt.isDodgeCounter);
         const tierRank = finSpec?.tierRank || evt.combo?.tierRank || 1;
         const lungeTargetM = finSpec
           ? finSpec.lungeTargetM
           : isRiposte
             ? 0.42
-            : (evt.inSuperFlurry ? 0.38 : 0.32);
+            : isDodgeCounter
+              ? 0.38
+              : (evt.inSuperFlurry ? 0.38 : 0.32);
         const lungeHoldSec = finSpec ? finSpec.lungeHoldSec : isRiposte ? 0.32 : 0.26;
         const baseHs = wpnWeight.baseHitstopSec ?? 0.058;
         const rawVisualHitstopSec = finSpec && !evt.inSuperFlurry
@@ -3250,6 +3262,53 @@ export class InfinityBladeGame {
             hitstopSec: visualHitstopSec,
             totalDamage: evt.damage.totalHitDmg,
             subAlertText: PERFECT_PARRY_RIPOSTE_SPEC.subAlertText,
+          };
+        } else if (isDodgeCounter) {
+          this.ui?.combatHUD?.showCallout?.(
+            DODGE_COUNTER_FLANK_SPEC.subAlertText,
+            'dodge-counter',
+            { subAlert: true }
+          );
+          this.renderer.vfx.spawnParrySparks(apexContactPos, [pan, 0.40, 0.80], 34);
+          const dodgeCounterStrength = 0.52 * (wpnWeight.cameraImpulseScale ?? 1.0);
+          this.renderer?.camera?.triggerImpactPunch?.({
+            kind: 'DODGE_COUNTER',
+            slashVector: [slashDirX, DIR_VECTORS[evt.dir]?.y || 0],
+            dirX: slashDirX,
+            strength: dodgeCounterStrength,
+            intensity: dodgeCounterStrength,
+          });
+          this._lastDodgeCounter = {
+            dir: evt.dir,
+            dodgeSide: evt.dodgeSide || null,
+            flankMultiplier: evt.dodgeCounterMultiplier || DODGE_COUNTER_FLANK_SPEC.damageMultiplier,
+            totalDamage: evt.damage.totalHitDmg,
+            subAlertText: DODGE_COUNTER_FLANK_SPEC.subAlertText,
+          };
+        }
+
+        // Cycle 13 6-Element On-Hit Combat Feedback (`FIRE`, `ICE`, `SHOCK`, `POISON`, `LIGHT`, `DARK`) & `RESISTED!` Sub-Alert
+        const hitElementType = evt.elementType || normalizeCombatElementType(evt.damage?.weaponElement);
+        const hitElementalDamage = evt.elementalDamage ?? evt.damage?.elemHitDmg ?? 0;
+        const hitElementResisted = Boolean(evt.elementResisted ?? evt.damage?.elementResisted);
+        if (hitElementType) {
+          this.renderer?.vfx?.spawnElementalHitBurst?.(
+            apexContactPos,
+            hitElementType,
+            hitElementResisted
+          );
+          if (hitElementResisted) {
+            this.ui?.combatHUD?.showCallout?.('RESISTED!', 'silver', {
+              subAlert: true,
+              elementType: hitElementType,
+              elementResisted: true,
+            });
+          }
+          this._lastElementalHitFeedback = {
+            elementType: hitElementType,
+            elementalDamage: hitElementalDamage,
+            elementResisted: hitElementResisted,
+            hitWorldPos: [apexContactPos[0], apexContactPos[1], apexContactPos[2]],
           };
         }
 
@@ -3353,6 +3412,11 @@ export class InfinityBladeGame {
         });
         this.ui?.combatHUD.showDamageNumber(evt.damage.totalHitDmg, {
           element: evt.damage.weaponElement,
+          elementType: hitElementType,
+          elementalDamage: hitElementalDamage,
+          physDamage: evt.damage.physHitDmg,
+          physicalDamage: evt.damage.physHitDmg,
+          elementResisted: hitElementResisted,
         });
 
         // Prologue Tutorial Intervention: landing 2 counter-hits on Dark Knight triggers Raidriar Execution!

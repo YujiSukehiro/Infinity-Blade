@@ -1466,8 +1466,9 @@ def build_balloon_of_war(item: dict) -> MultiMatGLBBuilder:
         name="BalloonStretchedKnot",
         base_color=[0.78, 0.08, 0.26, 1.0],
         metallic=0.02,
-        roughness=0.60,  # Stretched powdery rubber at pinched twists & tied nozzle -> rSpan = 0.52!
-        tex_set=None,
+        roughness=0.72,  # Talc-dusted powdery stretched rubber at pinched twists & tied nozzle -> ORM rSpan >= 0.50!
+        tex_set="mat_aged_leather_mail",
+        normal_scale=0.16,
     )
 
     # Pinched 260Q Twist-Balloon Sword Blade (4 glossy latex bubbles + uninflated rubber tip nipple at Y = 1.09!)
@@ -1527,7 +1528,7 @@ def build_balloon_of_war(item: dict) -> MultiMatGLBBuilder:
             for jl in range(14):
                 jln = (jl + 1) % 14
                 if sign > 0:
-                    lf_b.extend([[a_l + jl, c_l + jl, c_l + jln], [a_l + jl, c_l + jln, a_l + jl]])
+                    lf_b.extend([[a_l + jl, c_l + jl, c_l + jln], [a_l + jl, c_l + jln, a_l + jln]])
                 else:
                     lf_b.extend([[a_l + jl, c_l + jln, c_l + jl], [a_l + jl, a_l + jln, c_l + jln]])
         b.add_mesh(trimesh.Trimesh(vertices=lv_b, faces=lf_b, process=False), mat_guard_pink, crease_deg=65.0)
@@ -1562,7 +1563,7 @@ def build_touch_of_death(item: dict) -> MultiMatGLBBuilder:
         name="GodFingerStoneFlesh",
         base_color=[0.64, 0.65, 0.68, 1.0],
         metallic=0.06,
-        roughness=0.58,
+        roughness=0.68,
         tex_set="env_vault_plaster",  # Subtle weathered stone-skin micro-pores without brick mortar lines!
         use_albedo_tex=False,
         normal_scale=0.14,
@@ -2139,6 +2140,19 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
                 r_horn = trimesh.creation.torus(major_radius=0.068, minor_radius=0.018, major_sections=20, minor_sections=10)
                 r_horn.apply_translation([sgn_h * 0.072, head_y0 + head_h * 0.72, 0.0])
                 b.add_mesh(r_horn, mat_trim, crease_deg=42.0)
+        elif "mandible" in profile or wid == "wpn_39":
+            # `wpn_39` (*Jawbreaker*): Twin Swept Lower Mandible Bone Tusks + 6 Interlocking Molar Fang Spurs!
+            for sgn_j in (-1.0, 1.0):
+                tusk_j = trimesh.creation.cone(radius=0.022, height=0.145, sections=6)
+                tusk_j.apply_transform(trimesh.transformations.rotation_matrix(-math.pi * 0.5, [1, 0, 0]))
+                tusk_j.apply_transform(trimesh.transformations.rotation_matrix(-sgn_j * 0.42, [0, 0, 1]))
+                tusk_j.apply_translation([sgn_j * (head_r * 0.72), head_y0 + 0.02, 0.0])
+                b.add_mesh(tusk_j, mat_trim, crease_deg=24.0)
+                for mi_j in range(3):
+                    molar_f = trimesh.creation.cone(radius=0.015, height=0.056, sections=5)
+                    molar_f.apply_transform(trimesh.transformations.rotation_matrix(sgn_j * math.pi * 0.5, [0, 1, 0]))
+                    molar_f.apply_translation([sgn_j * (head_r * 0.88), head_y0 + head_h * (0.24 + 0.26 * mi_j), 0.0])
+                    b.add_mesh(molar_f, mat_trim, crease_deg=24.0)
 
         crown_spike = trimesh.creation.cone(radius=head_r * 0.44, height=0.125, sections=8)
         crown_spike.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
@@ -2298,6 +2312,22 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
             c_eye = trimesh.creation.annulus(r_min=0.012, r_max=0.022, height=ht_ring * 2.15, sections=20)
             c_eye.apply_translation([xc_ring - width * 0.12, yc_ring, 0.0])
             b.add_mesh(c_eye, mat_trim, crease_deg=32.0)
+        elif "broken" in profile or wid == "wpn_23":
+            # `wpn_23` (*Ruin*): Jagged Asymmetric Battle-Snapped Fracture Shards + 2 Forged Iron Fuller Repair Staples!
+            y_tip = 0.105 + length
+            for sx_r, sh_r, sa_r in [(-width * 0.24, 0.095, -0.14), (+0.004, 0.052, +0.08), (+width * 0.22, 0.125, +0.12)]:
+                sh_m = trimesh.creation.cone(radius=width * 0.18, height=sh_r, sections=4)
+                sh_m.apply_scale([1.0, 0.28, 1.0])
+                sh_m.apply_transform(trimesh.transformations.rotation_matrix(-math.pi * 0.5, [1, 0, 0]))
+                sh_m.apply_transform(trimesh.transformations.rotation_matrix(sa_r, [0, 0, 1]))
+                sh_m.apply_translation([sx_r, y_tip - 0.012, 0.0])
+                b.add_mesh(sh_m, mat_primary, crease_deg=22.0)
+            for sy_st in (0.105 + length * 0.38, 0.105 + length * 0.62):
+                ht_s = float(np.interp(sy_st, ys, half_ts))
+                staple = trimesh.creation.box(extents=[width * 0.56, 0.016, ht_s * 2.25])
+                staple.apply_transform(trimesh.transformations.rotation_matrix(0.24, [0, 0, 1]))
+                staple.apply_translation([0.0, sy_st, 0.0])
+                b.add_mesh(staple, mat_trim, crease_deg=26.0)
         elif any(k in profile for k in ("arming_fuller", "ricasso", "notched_broadsword", "faceted_angular")):
             # Knightly Arming / Longsword Squared Ricasso Bolster + Parrying Schilt Lugs (`wpn_01` Steel Sword, `wpn_09` Oathborn, `wpn_10` Claymourn, `wpn_42` Ricochet)!
             ric_h = 0.088

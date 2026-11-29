@@ -52,6 +52,31 @@ export const PERFECT_PARRY_RIPOSTE_SPEC = Object.freeze({
   subAlertText: 'RIPOSTE! (1.35x)',
 });
 
+export const DODGE_COUNTER_FLANK_SPEC = Object.freeze({
+  damageMultiplier: 1.20,
+  subAlertText: 'DODGE COUNTER! (1.20x)',
+});
+
+export const CANONICAL_SIX_ELEMENTS = Object.freeze([
+  'FIRE',
+  'ICE',
+  'SHOCK',
+  'POISON',
+  'LIGHT',
+  'DARK',
+]);
+
+export function normalizeCombatElementType(rawElement) {
+  if (!rawElement) return null;
+  const key = String(rawElement).trim().toUpperCase();
+  if (!key) return null;
+  if (key === 'VENOM') return 'POISON';
+  if (CANONICAL_SIX_ELEMENTS.includes(key) || key === 'DRAIN') {
+    return key;
+  }
+  return null;
+}
+
 export const FIXED_DT = 1 / 60;
 const COS_45_DEG = Math.SQRT1_2; // 0.7071067811865476
 
@@ -1157,6 +1182,11 @@ export class CombatFSM {
       parryDir: null,
       windowPhase: null,
     };
+    this.dodgeCounterWindow = {
+      active: false,
+      remainingSec: 0,
+      dodgeSide: null,
+    };
 
     this.clash = {
       meter: 0.50,
@@ -1252,6 +1282,10 @@ export class CombatFSM {
       if (this.parryCounterWindow) {
         this.parryCounterWindow.active = false;
         this.parryCounterWindow.remainingSec = 0;
+      }
+      if (this.dodgeCounterWindow) {
+        this.dodgeCounterWindow.active = false;
+        this.dodgeCounterWindow.remainingSec = 0;
       }
     }
 
@@ -1547,15 +1581,23 @@ export class CombatFSM {
 
     let elemHitDmg = 0;
     let wasImmune = false;
+    let elementResisted = false;
+    let elementMultiplier = 1.0;
     const wpn = this.player.weapon || {};
     const wpnElem = wpn.element ? String(wpn.element).toLowerCase() : null;
+    const elementType = normalizeCombatElementType(wpnElem);
     const wpnElemBonus = Number(wpn.elementBonus ?? 0);
 
     if (wpnElem && wpnElemBonus > 0 && elemMultiplier > 0) {
       const mElem = computeTitanElementMultiplier(wpnElem, this.titan);
+      elementMultiplier = mElem;
       if (mElem === 0) {
         wasImmune = true;
+        elementResisted = true;
       } else {
+        if (mElem < 1.0) {
+          elementResisted = true;
+        }
         elemHitDmg = Math.floor(wpnElemBonus * mElem * elemMultiplier);
       }
     }
@@ -1563,8 +1605,12 @@ export class CombatFSM {
     return {
       physHitDmg,
       elemHitDmg,
+      elementalDamage: elemHitDmg,
       totalHitDmg: physHitDmg + elemHitDmg,
       weaponElement: wpnElem,
+      elementType,
+      elementMultiplier,
+      elementResisted,
       wasImmune,
     };
   }
@@ -1678,6 +1724,17 @@ export class CombatFSM {
     } else if (this.parryCounterWindow) {
       this.parryCounterWindow.active = false;
       this.parryCounterWindow.remainingSec = 0;
+    }
+
+    if (breakKey === 'DODGE_BREAK' && !opts?.skipDodgeCounter) {
+      this.dodgeCounterWindow = {
+        active: true,
+        remainingSec: dur,
+        dodgeSide: opts?.dodgeSide || this.dodge.side || 'LEFT',
+      };
+    } else if (this.dodgeCounterWindow) {
+      this.dodgeCounterWindow.active = false;
+      this.dodgeCounterWindow.remainingSec = 0;
     }
 
     if (spec.banner) {
@@ -2766,6 +2823,21 @@ export class CombatFSM {
       physMult = +(physMult * PERFECT_PARRY_RIPOSTE_SPEC.damageMultiplier).toFixed(6);
     }
 
+    const isDodgeCounter = Boolean(
+      !inSuperFlurry &&
+        !isRiposte &&
+        this.state === DUEL_STATES.BREAK_STUN_WINDOW &&
+        this.breakHitsLanded === 0 &&
+        this.dodgeCounterWindow?.active &&
+        this.dodgeCounterWindow.remainingSec > 0
+    );
+    const dodgeSide = isDodgeCounter ? this.dodgeCounterWindow.dodgeSide : null;
+    if (isDodgeCounter) {
+      this.dodgeCounterWindow.active = false;
+      this.dodgeCounterWindow.remainingSec = 0;
+      physMult = +(physMult * DODGE_COUNTER_FLANK_SPEC.damageMultiplier).toFixed(6);
+    }
+
     // Super Carryover bonus on 1st hit of Super Flurry if activated right on Ultra Finisher!
     if (inSuperFlurry && this.superCarryoverActive) {
       physMult = Math.max(physMult, 3.0);
@@ -2869,6 +2941,27 @@ export class CombatFSM {
       });
     }
 
+    if (isDodgeCounter) {
+      this._emit('DODGE_COUNTER_HIT', {
+        dir,
+        dirName: DIR_NAMES[dir],
+        dodgeSide,
+        flankMultiplier: DODGE_COUNTER_FLANK_SPEC.damageMultiplier,
+        subAlertText: DODGE_COUNTER_FLANK_SPEC.subAlertText,
+        damage: dmg,
+      });
+    }
+
+    if (dmg.elementResisted && dmg.elementType) {
+      this._emit('ELEMENT_RESISTED', {
+        elementType: dmg.elementType,
+        elementalDamage: dmg.elementalDamage,
+        elementMultiplier: dmg.elementMultiplier,
+        wasImmune: dmg.wasImmune,
+        source: 'SLASH',
+      });
+    }
+
     this._emit('PLAYER_SLASH_HIT', {
       dir,
       dirName: DIR_NAMES[dir],
@@ -2881,6 +2974,13 @@ export class CombatFSM {
       riposteMultiplier: isRiposte ? PERFECT_PARRY_RIPOSTE_SPEC.damageMultiplier : 1.0,
       riposteHitstopSec: isRiposte ? PERFECT_PARRY_RIPOSTE_SPEC.hitstopSec : 0,
       riposteCandidates,
+      isDodgeCounter,
+      dodgeCounterMultiplier: isDodgeCounter ? DODGE_COUNTER_FLANK_SPEC.damageMultiplier : 1.0,
+      dodgeSide,
+      elementType: dmg.elementType,
+      elementalDamage: dmg.elementalDamage,
+      elementResisted: dmg.elementResisted,
+      elementMultiplier: dmg.elementMultiplier,
       finisherSpec,
       weightProfile,
       combo: comboRes,
@@ -3049,7 +3149,7 @@ export class CombatFSM {
       });
       if (pvpRes.selfDizzyTriggered && this.state === DUEL_STATES.NEUTRAL_STANDOFF) {
         this._emit('TITAN_IDLE_SELF_DIZZY', {});
-        this._enterBreakWindow('DODGE_BREAK', 2.0, 4);
+        this._enterBreakWindow('DODGE_BREAK', 2.0, 4, { skipDodgeCounter: true });
         return this.getSnapshot();
       }
     }
@@ -3180,6 +3280,15 @@ export class CombatFSM {
           );
           if (this.parryCounterWindow.remainingSec <= 0) {
             this.parryCounterWindow.active = false;
+          }
+        }
+        if (this.dodgeCounterWindow?.active) {
+          this.dodgeCounterWindow.remainingSec = Math.max(
+            0,
+            this.dodgeCounterWindow.remainingSec - dtRealSec
+          );
+          if (this.dodgeCounterWindow.remainingSec <= 0) {
+            this.dodgeCounterWindow.active = false;
           }
         }
         if (this.stateTimerSec <= 0) {
