@@ -3383,3 +3383,21 @@ body {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.88), 0 0 18px rgba(255, 168, 56, 0.96);
   }
 }
+
+/* ============================================================================
+ * CYCLE 18: STORE 3D TURNTABLE `🔍 WAIST-UP` <-> `🧍 FULL ARMOR` CAMERA PILL
+ * ============================================================================ */
+.ib-store-zoom-pill {
+  padding: 6px 10px;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  border-color: rgba(116, 214, 255, 0.68);
+  color: #daf4ff;
+  white-space: nowrap;
+}
+
+.ib-store-zoom-pill.is-full-body {
+  border-color: rgba(238, 196, 98, 0.88);
+  background: linear-gradient(180deg, rgba(44, 30, 10, 0.92) 0%, rgba(18, 12, 5, 0.96) 100%);
+  color: #ffe89a;
+}

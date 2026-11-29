@@ -118,6 +118,9 @@ import {
   computeHumanPlayableWindupFloorSec,
   PERFECT_PARRY_RIPOSTE_SPEC,
   DODGE_COUNTER_FLANK_SPEC,
+  STORE_ZOOM_MODES,
+  SUB_BASS_IMPACT_TIERS,
+  resolveSubBassImpactTier,
   CANONICAL_SIX_ELEMENTS,
   normalizeCombatElementType,
 } from './combat/combat_fsm.js';
@@ -131,6 +134,9 @@ export {
   resolveRigDeathShockwaveSchedule,
   PERFECT_PARRY_RIPOSTE_SPEC,
   DODGE_COUNTER_FLANK_SPEC,
+  STORE_ZOOM_MODES,
+  SUB_BASS_IMPACT_TIERS,
+  resolveSubBassImpactTier,
   CANONICAL_SIX_ELEMENTS,
   normalizeCombatElementType,
   HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
@@ -390,6 +396,14 @@ export class HeadlessSceneRenderer {
   }
 
   setShieldDamageRatio() {}
+  setStoreZoomMode(mode = 'HERO') {
+    const norm = String(mode || 'HERO').trim().toUpperCase().startsWith('FULL')
+      ? 'FULL_BODY'
+      : 'HERO';
+    this.storeZoomMode = norm;
+    this.camera?.setStoreZoomMode?.(norm);
+    return norm;
+  }
   setBloodlineAtmosphere() {}
   resizeToDisplaySize() {}
   setZoneByNode(nodeId) { this.activeZoneNode = nodeId; }
@@ -1037,6 +1051,10 @@ export class InfinityBladeGame {
     this._pendingBloodlineVow = null;
     this.returnScreenAfterStore = UI_SCREENS.EXPLORATION;
     this.storePortraitYawDeg = -22.0; // Heroic 3/4 right-58% Inventory/Store portrait yaw
+    this.storeZoomMode = STORE_ZOOM_MODES.HERO; // Default waist/mid-thigh-up portrait framing (`HERO` <-> `FULL_BODY`)
+    this._storeZoomHandledByUiActionStamp = false;
+    this._lastStoreZoomChange = null;
+    this._lastImpactSubBoom = null;
 
     // Update 1.3 Arena sessions
     this.survivorSession = null;
@@ -3460,6 +3478,19 @@ export class InfinityBladeGame {
           );
         }
 
+        // Cycle 18: Sub-Bass Impact Bloom (`playImpactSubBoom`) on `5-Hit ULTRA` Finishers & `1.35x RIPOSTE!` Strikes
+        const subBoomTier =
+          evt.subBassBloomTier ||
+          resolveSubBassImpactTier({
+            isRiposte,
+            isFinisher,
+            tierRank,
+            inSuperFlurry: Boolean(evt.inSuperFlurry),
+          });
+        if (subBoomTier) {
+          this._triggerImpactSubBoom(subBoomTier, wpnId);
+        }
+
         // Clean progressive `COMBO` sub-callout (`2-HIT COMBO` -> `3-HIT BIG COMBO!` -> `4-HIT HUGE/MEGA` -> `5-HIT ULTRA`)
         if (
           escalation.subCalloutText &&
@@ -4294,6 +4325,7 @@ export class InfinityBladeGame {
       }
     }
 
+    this.renderer?.setStoreZoomMode?.(this.storeZoomMode);
     this.renderer.camera.setCombatAnchors(portraitPos, [portraitPos[0], 8.0, 2.5]);
     if (useDedicatedStoreState) {
       this.renderer.camera.setState(CAMERA_STATES.STORE_PORTRAIT, { snap: !canUpdateInPlace });
@@ -4304,6 +4336,81 @@ export class InfinityBladeGame {
       this.renderer.camera.setState(CAMERA_STATES.CUTSCENE_SHOT, { snap: !canUpdateInPlace });
     }
     this.renderer.camera.update(0.001);
+  }
+
+  /**
+   * Cycle 18: Sets or toggles the Store 3D Turntable portrait zoom mode (`'HERO'` waist-up vs `'FULL_BODY'` head-to-boots).
+   */
+  setStoreZoomMode(mode = STORE_ZOOM_MODES.HERO, { source = 'API', playSfx = false, syncUI = true } = {}) {
+    const raw = String(mode || STORE_ZOOM_MODES.HERO).trim().toUpperCase();
+    const nextMode = raw === 'FULL_BODY' || raw === 'FULL'
+      ? STORE_ZOOM_MODES.FULL_BODY
+      : STORE_ZOOM_MODES.HERO;
+    this.storeZoomMode = nextMode;
+    this.renderer?.setStoreZoomMode?.(nextMode);
+    if (this.phase === 'STORE') {
+      this.renderer?.camera?.update?.(0.001);
+    }
+    if (playSfx) {
+      this.audio?.playSFX?.('ui_tap');
+    }
+    if (this.ui?.characterStoreUI?.state) {
+      this.ui.characterStoreUI.state.storeZoomMode = nextMode;
+    }
+    if (syncUI) {
+      if (this.ui?.characterStoreUI && this.phase === 'STORE') {
+        this.ui.characterStoreUI.update({ storeZoomMode: nextMode });
+      } else if (this.uiRoot && typeof this.uiRoot.querySelectorAll === 'function') {
+        const isFull = nextMode === STORE_ZOOM_MODES.FULL_BODY;
+        const btns = this.uiRoot.querySelectorAll('[data-store-zoom-toggle]');
+        for (const btn of btns) {
+          btn.classList?.toggle?.('is-full-body', isFull);
+          btn.setAttribute?.('data-zoom-mode', nextMode);
+          btn.textContent = isFull ? '🧍 FULL ARMOR' : '🔍 WAIST-UP';
+        }
+      }
+    }
+    this._lastStoreZoomChange = { mode: nextMode, source };
+    return nextMode;
+  }
+
+  toggleStoreZoomMode({ explicitMode = null, source = 'TOGGLE', playSfx = true, syncUI = true } = {}) {
+    const targetMode = explicitMode
+      ? explicitMode
+      : this.storeZoomMode === STORE_ZOOM_MODES.FULL_BODY
+        ? STORE_ZOOM_MODES.HERO
+        : STORE_ZOOM_MODES.FULL_BODY;
+    return this.setStoreZoomMode(targetMode, { source, playSfx, syncUI });
+  }
+
+  /**
+   * Cycle 18: Sub-Bass Impact Bloom (`playImpactSubBoom`) with graceful low-end `playSFX` fallback.
+   */
+  _triggerImpactSubBoom(tier, weaponId = null) {
+    const normTier = String(tier || SUB_BASS_IMPACT_TIERS.ULTRA).trim().toUpperCase().includes('RIPOSTE')
+      ? SUB_BASS_IMPACT_TIERS.RIPOSTE
+      : SUB_BASS_IMPACT_TIERS.ULTRA;
+    let mixerSummary = null;
+    let usedFallbackSfx = false;
+    if (typeof this.audio?.playImpactSubBoom === 'function') {
+      mixerSummary = this.audio.playImpactSubBoom(normTier, { weaponId }) || null;
+    } else {
+      usedFallbackSfx = true;
+      this.audio?.playSFX?.(normTier === SUB_BASS_IMPACT_TIERS.ULTRA ? 'hit_ultra' : 'parry_break_chord', {
+        pitchScale: normTier === SUB_BASS_IMPACT_TIERS.ULTRA ? 0.68 : 0.76,
+        weaponId,
+        subBoomFallback: true,
+      });
+    }
+    const record = {
+      tier: normTier,
+      weaponId,
+      usedFallbackSfx,
+      mixerSummary,
+      battleTimeSec: this.combatFSM?.battleTimeSec ?? 0,
+    };
+    this._lastImpactSubBoom = record;
+    return record;
   }
 
   async openCharacterStore({ category = 'weapon', openOptions = false, returnScreen = UI_SCREENS.EXPLORATION } = {}) {
@@ -4457,6 +4564,7 @@ export class InfinityBladeGame {
       musicVolume: this.settings.musicVolume,
       sfxVolume: this.settings.sfxVolume,
       dodgeScale: this.settings.dodgeButtonScale,
+      storeZoomMode: this.storeZoomMode,
       turntablePassthrough: true,
     });
   }
@@ -5029,6 +5137,22 @@ export class InfinityBladeGame {
           break;
         }
 
+        case 'TOGGLE_STORE_ZOOM':
+        case 'SET_STORE_ZOOM':
+        case 'STORE_ZOOM_TOGGLE': {
+          this._storeZoomHandledByUiActionStamp = true;
+          Promise.resolve().then(() => {
+            this._storeZoomHandledByUiActionStamp = false;
+          });
+          const explicit = payload?.mode || payload?.storeZoomMode || null;
+          if (explicit) {
+            this.setStoreZoomMode(explicit, { source: action, playSfx: false, syncUI: false });
+          } else {
+            this.toggleStoreZoomMode({ source: action, playSfx: false, syncUI: false });
+          }
+          break;
+        }
+
         case 'PREVIEW_STORE_ITEM': {
           const item = ITEMS_BY_ID[payload.itemId];
           if (item) {
@@ -5495,9 +5619,15 @@ export class InfinityBladeGame {
     const endStoreDrag = () => { storeDragX = null; };
     canvas.addEventListener('pointerup', endStoreDrag);
     canvas.addEventListener('pointercancel', endStoreDrag);
+    canvas.addEventListener('dblclick', (e) => {
+      if (this.phase !== 'STORE') return;
+      if (e?._ibStoreZoomHandled) return;
+      if (e) e._ibStoreZoomHandled = true;
+      this.toggleStoreZoomMode({ source: 'CANVAS_DBLCLICK', playSfx: true, syncUI: true });
+    });
 
     // Also support 3D raycast prop picking through ExplorationHUD's free-look pan layer on tap (<12px drag)
-    // AND delegated `.click()` fallback on `[data-magic-btn]` / `[data-super-btn]` for browser automation & accessibility!
+    // AND delegated `.click()` fallback on `[data-magic-btn]` / `[data-super-btn]` / `[data-store-zoom-toggle]`!
     if (this.uiRoot && typeof this.uiRoot.addEventListener === 'function') {
       let downPt = null;
       this.uiRoot.addEventListener('pointerdown', (e) => {
@@ -5525,6 +5655,15 @@ export class InfinityBladeGame {
         }
       });
       this.uiRoot.addEventListener('click', (e) => {
+        if (this.phase === 'STORE' && e.target?.closest?.('[data-store-zoom-toggle]')) {
+          if (this._storeZoomHandledByUiActionStamp || e?._ibStoreZoomHandled) {
+            this._storeZoomHandledByUiActionStamp = false;
+            return;
+          }
+          if (e) e._ibStoreZoomHandled = true;
+          this.toggleStoreZoomMode({ source: 'DOM_ZOOM_TOGGLE', playSfx: true, syncUI: true });
+          return;
+        }
         if (this.phase === 'ARENA_PVP' && e.target?.closest?.('[data-titan-special]')) {
           this.triggerPlayableTitanFurySpecial({ source: 'DOM_SPECIAL_CLICK' });
           return;
@@ -5543,6 +5682,19 @@ export class InfinityBladeGame {
           this.combatFSM.handleIntent({ type: 'SUPER_TAP' });
           this._syncCombatHUD();
         }
+      });
+      this.uiRoot.addEventListener('dblclick', (e) => {
+        if (this.phase !== 'STORE') return;
+        if (
+          e.target?.closest?.(
+            '.ib-inv-left-rail, .ib-store-detail-card, .ib-modal-card, .ib-modal-backdrop, button, input, select, a, [data-store-zoom-toggle]'
+          )
+        ) {
+          return;
+        }
+        if (e?._ibStoreZoomHandled) return;
+        if (e) e._ibStoreZoomHandled = true;
+        this.toggleStoreZoomMode({ source: 'STAGE_DBLCLICK', playSfx: true, syncUI: true });
       });
     }
 

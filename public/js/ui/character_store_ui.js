@@ -108,6 +108,7 @@ export class CharacterStoreUI {
       musicVolume: 0.75,
       sfxVolume: 0.90,
       dodgeScale: 1.00,
+      storeZoomMode: "HERO",
       turntablePassthrough: true,
     };
   }
@@ -137,6 +138,12 @@ export class CharacterStoreUI {
   }
 
   update(patch = {}) {
+    if (patch.storeZoomMode) {
+      patch = {
+        ...patch,
+        storeZoomMode: patch.storeZoomMode === "FULL" || patch.storeZoomMode === "FULL_BODY" ? "FULL_BODY" : "HERO",
+      };
+    }
     Object.assign(this.state, patch);
     this._ensureSelectedItem();
     if (this.el && !this.el.classList.contains("is-hidden")) {
@@ -491,6 +498,27 @@ export class CharacterStoreUI {
       this._render();
     });
     navBtns.appendChild(optBtn);
+
+    // Cycle 18: Store 3D Turntable `🔍 WAIST-UP` (`HERO`) <-> `🧍 FULL ARMOR` (`FULL_BODY`) Camera Zoom Pill
+    const isFullBody = s.storeZoomMode === "FULL_BODY";
+    const zoomBtn = doc.createElement("button");
+    zoomBtn.type = "button";
+    zoomBtn.className = `ib-btn ib-store-zoom-pill${isFullBody ? " is-full-body" : ""}`;
+    zoomBtn.setAttribute("data-store-zoom-toggle", "true");
+    zoomBtn.setAttribute("data-zoom-mode", isFullBody ? "FULL_BODY" : "HERO");
+    zoomBtn.title = "Toggle Waist-Up / Full-Armor Camera";
+    zoomBtn.textContent = isFullBody ? "🧍 FULL ARMOR" : "🔍 WAIST-UP";
+    zoomBtn.addEventListener("click", () => {
+      this.audio?.playSFX?.("ui_tap");
+      const nextMode = this.state.storeZoomMode === "FULL_BODY" ? "HERO" : "FULL_BODY";
+      this.state.storeZoomMode = nextMode;
+      const nowFull = nextMode === "FULL_BODY";
+      zoomBtn.classList.toggle("is-full-body", nowFull);
+      zoomBtn.setAttribute("data-zoom-mode", nextMode);
+      zoomBtn.textContent = nowFull ? "🧍 FULL ARMOR" : "🔍 WAIST-UP";
+      this.onAction("TOGGLE_STORE_ZOOM", { mode: nextMode, storeZoomMode: nextMode });
+    });
+    navBtns.appendChild(zoomBtn);
 
     const goldReadout = doc.createElement("div");
     goldReadout.className = "ib-gold-readout";

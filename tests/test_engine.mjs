@@ -2201,3 +2201,61 @@ test("Cycle 17: 3D Boss Enrage Auras across all 4 palettes (RAGE_CRIMSON, HELIO_
   assert.ok(critic.summary.maxSurfaceHighlightClipPct < 1.2);
   assert.ok(critic.topActionablePolishCandidatesCycles18To20.length >= 3);
 });
+
+test("Cycle 18: Store HERO/FULL_BODY zoom toggle (setStoreZoomMode), ZONE_D +10% midtone fill & Blind Visual Critic >= 83.5 mean / >= 80.0 Plate 03 gates", async () => {
+  const {
+    InfinityBladeRenderer,
+    STORE_ZOOM_MODES,
+    computeBloodlineAtmosphereProfile,
+  } = await import("../public/js/engine/renderer_pbr.js");
+
+  assert.equal(STORE_ZOOM_MODES.HERO, "HERO");
+  assert.equal(STORE_ZOOM_MODES.FULL_BODY, "FULL_BODY");
+
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  renderer.setZoneByNode("STORE_PORTRAIT");
+  renderer.camera.setState("STORE_PORTRAIT", { snap: true });
+
+  // 1. Verify HERO waist-up vs FULL_BODY armor zoom modes
+  const heroProf = renderer.setStoreZoomMode("HERO");
+  assert.equal(heroProf.mode, "HERO");
+  assert.equal(renderer.storeZoomMode, "HERO");
+  renderer.renderFrame(1 / 60);
+  const heroFov = renderer.threeCamera.fov;
+  const heroZ = renderer.threeCamera.position.z;
+
+  const fullProf = renderer.setStoreZoomMode("FULL_BODY");
+  assert.equal(fullProf.mode, "FULL_BODY");
+  assert.equal(renderer.storeZoomMode, "FULL_BODY");
+  renderer.renderFrame(1 / 60);
+  const fullFov = renderer.threeCamera.fov;
+  const fullZ = renderer.threeCamera.position.z;
+
+  assert.ok(heroFov < fullFov && heroZ < fullZ, `HERO zoom (${heroFov}deg, z=${heroZ}) must be tighter/closer than FULL_BODY (${fullFov}deg, z=${fullZ})`);
+
+  // 2. Verify ZONE_D_DUNGEON +10% midtone vault fill lift preserves strong shadow readability
+  const baseExteriorAtmo = computeBloodlineAtmosphereProfile(1, "ZONE_A");
+  const dungeonAtmo = computeBloodlineAtmosphereProfile(1, "ZONE_D_DUNGEON");
+  assert.ok(dungeonAtmo.ambientReadability >= 0.34, `Expected lifted ZONE_D_DUNGEON ambientReadability >= 0.34, got ${dungeonAtmo.ambientReadability}`);
+  assert.ok(
+    dungeonAtmo.studioFillIntensity >= baseExteriorAtmo.studioFillIntensity * 1.099,
+    `Expected +10% lifted ZONE_D_DUNGEON studioFillIntensity (${dungeonAtmo.studioFillIntensity} vs ${baseExteriorAtmo.studioFillIntensity})`
+  );
+
+  // 3. Verify Cycle 18 Blind Visual Critic quantitative gates: overallMeanScore >= 83.5 & Plate 03 >= 80.0!
+  const critic = JSON.parse(fs.readFileSync(path.join(WORKSPACE, "build/audits/iter_17_visual_critic_report.json"), "utf-8"));
+  assert.ok(
+    critic.summary.overallMeanQualityScore100 >= 83.5,
+    `Expected overallMeanQualityScore100 >= 83.5, got ${critic.summary.overallMeanQualityScore100}`
+  );
+  const plate03 = critic.goldVsLive4PlatesComparison.find((p) => p.plateIndex === 3);
+  assert.ok(plate03, "Missing Plate 03 comparison entry");
+  assert.ok(
+    plate03.liveQualityScore100 >= 80.0,
+    `Expected Plate 03 liveQualityScore100 >= 80.0, got ${plate03.liveQualityScore100}`
+  );
+  assert.ok(
+    plate03.liveEdgeDensityPct >= 7.8,
+    `Expected Plate 03 liveEdgeDensityPct >= 7.8%, got ${plate03.liveEdgeDensityPct}%`
+  );
+});

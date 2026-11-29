@@ -1,20 +1,38 @@
 #!/usr/bin/env python3
 """
-Cycle 07 Holiday Helms & Secret Easter-Egg Weapons 4x4 Close-Up Auditor (`tools/qa/render_holiday_and_secret_gear.py`)
+Cycle 18 Equipped-on-Siris Seasonal Holiday Helms (`hlm_09_a..j`) & Secret Novelty Weapons
+(`wpn_20`, `wpn_30`, `wpn_31`, `wpn_35`) `7 x 2 = 14-Cell` Studio Showcase & Clearance Auditor
+(`tools/qa/render_holiday_and_secret_gear.py`)
 
-Renders a high-resolution `2048 x 2048` (`4 x 4` grid of `512 x 512` @ `2x SSAA`) 3D studio inspection sheet:
-  - Cells 1..10: All 10 seasonal Holiday Helm 3D variants (`hlm_09_a` .. `hlm_09_j`:
-    Frosted, LoveBaby, Kaun, EggHead, Sprung, Sunspike, Leatherhead, Hallow, Gobble, Clauz)
-  - Cells 11..14: All 4 Secret / Easter-Egg IB1 Weapons (`wpn_20` Lady Finger, `wpn_30` Balloon of War,
-    `wpn_31` Brunt, `wpn_35` Touch of Death)
-  - Cells 15..16: 2 Equipped Hero Store-Portrait Showcase Views (`Clauz + Balloon of War` and `Hallow + Touch of Death`)
+Renders a high-resolution `3136 x 1024` (`7 cols x 2 rows = 14` cells of `448 x 512` @ `2x SSAA`)
+studio inspection sheet mounting ALL 10 seasonal Holiday Helms (`HeadMount`) and ALL 4 secret
+Easter-egg Novelty Weapons (`WeaponMountR`) directly onto Siris's 9 two-tone 3D armors in the
+`41.8 deg` visor-clearing `Idle_Store_Portrait` pose (each cell featuring a `108 x 108` high-res
+corner studio close-up inset of the featured Holiday Helm or Novelty Weapon!):
 
-Also verifies PBR roughness contrast (`rSpan >= 0.50`), polycount bounds, and socket bounds across all 14 items,
-writing `build/previews/iter07_holiday_and_secret_gear_sheet.png` and `build/audits/iter_07_holiday_and_secret_report.json`.
+  - Cells 01..10: `hlm_09_a` (*Frosted*), `hlm_09_b` (*LoveBaby*), `hlm_09_c` (*Kaun*),
+                  `hlm_09_d` (*EggHead*), `hlm_09_e` (*Sprung*), `hlm_09_f` (*Sunspike*),
+                  `hlm_09_g` (*Leatherhead*), `hlm_09_h` (*Hallow*), `hlm_09_i` (*Gobble*),
+                  `hlm_09_j` (*Clauz*)
+  - Cells 11..14: `wpn_20` (*Lady Finger*), `wpn_30` (*Balloon of War*),
+                  `wpn_31` (*Brunt*), `wpn_35` (*Touch of Death*)
+
+Quantitative Gates:
+  1. Exhaustive `9 armors x 10 holiday helms = 90` pairings: `0` hat-brim/pumpkin/turkey/wreath
+     pauldron collisions (`minPauldronClearanceM >= 0.004m`) & `0` neck gaps (`yMin in [-0.012, +0.0055]m`).
+  2. Exhaustive `9 armors x 4 novelty weapons = 36` pairings: crisp closed hilt grips at `WeaponMountR`
+     (`gripSliceVerts >= 12`, `maxFingerTipToHiltM <= 0.130m`, `minBladeArmClearanceM > 0.14m`).
+  3. All `14 / 14` rendered loadouts verify `bladeElevationDeg` in `[36.0, 48.0]` (`41.78 deg`)
+     and `bladeHeadClearanceM >= 0.22m` (`0%` visor/hat occlusion!).
+
+Outputs:
+  - `build/previews/iter18_holiday_and_novelty_equipped_sheet.png`
+  - `build/audits/iter_18_holiday_and_novelty_equipped_report.json`
 """
 from __future__ import annotations
 
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -28,19 +46,46 @@ sys.path.insert(0, str(WORKSPACE / "tools"))
 import render_glb_preview as rprev
 
 EQUIP_DIR = WORKSPACE / "public" / "assets" / "models" / "equipment"
-PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter07_holiday_and_secret_gear_sheet.png"
-REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_07_holiday_and_secret_report.json"
+PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter18_holiday_and_novelty_equipped_sheet.png"
+REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_18_holiday_and_novelty_equipped_report.json"
+
+# (featured_id, kind, arm_id, hlm_id, wpn_id, shd_id, title, subtitle)
+EQUIPPED_SHOWCASE_14 = [
+    # 10 Seasonal Holiday Helms (`hlm_09_a..j`) across all 9 two-tone Siris armors!
+    ("hlm_09_a", "helm", "arm_08", "hlm_09_a", "wpn_41", "shd_13", "01. Frosted (hlm_09_a)",      "Omega Silver + Shiver + Hailstone"),
+    ("hlm_09_b", "helm", "arm_04", "hlm_09_b", "wpn_20", "shd_11", "02. LoveBaby (hlm_09_b)",     "Royal Bronze + Lady Finger + Ruby"),
+    ("hlm_09_c", "helm", "arm_05", "hlm_09_c", "wpn_25", "shd_19", "03. Kaun Top-Hat (hlm_09_c)", "Emerald/Gold + Glimmer + Gnash"),
+    ("hlm_09_d", "helm", "arm_02", "hlm_09_d", "wpn_26", "shd_10", "04. EggHead (hlm_09_d)",      "Bronze Plate + Ellorium + Silverlight"),
+    ("hlm_09_e", "helm", "arm_01", "hlm_09_e", "wpn_05", "shd_01", "05. Sprung Wreath (hlm_09_e)","Brass Original + Wormwood + Oak"),
+    ("hlm_09_f", "helm", "arm_06", "hlm_09_f", "wpn_40", "shd_12", "06. Sunspike Halo (hlm_09_f)","Helio Gold + Bobi + Sunstorm"),
+    ("hlm_09_g", "helm", "arm_03", "hlm_09_g", "wpn_28", "shd_18", "07. Leatherhead (hlm_09_g)",  "Silver-Iron + Kraken + Patriot"),
+    ("hlm_09_h", "helm", "arm_07", "hlm_09_h", "wpn_44", "shd_25", "08. Hallow Pumpkin (hlm_09_h)","Crimson Night + Dragoor Set"),
+    ("hlm_09_i", "helm", "arm_04", "hlm_09_i", "wpn_18", "shd_16", "09. Gobble Turkey (hlm_09_i)", "Royal Bronze + Fang + Elith"),
+    ("hlm_09_j", "helm", "arm_09", "hlm_09_j", "wpn_48", "shd_11", "10. Clauz Santa (hlm_09_j)",  "Dark Mech + Randor + Ruby Shield"),
+    # 4 Secret Novelty Weapons (`wpn_20`, `wpn_30`, `wpn_31`, `wpn_35`)!
+    ("wpn_20", "weapon", "arm_04", "hlm_21",   "wpn_20", "shd_10", "11. Lady Finger (wpn_20)",    "Cup-Hilt Heart Estoc + Libertine"),
+    ("wpn_30", "weapon", "arm_06", "hlm_09_j", "wpn_30", "shd_18", "12. Balloon of War (wpn_30)", "260Q Twist-Latex Sword + Clauz"),
+    ("wpn_31", "weapon", "arm_03", "hlm_28",   "wpn_31", "shd_03", "13. Brunt Cog-Axe (wpn_31)",  "14-Tooth Boiler Axe + Colossal"),
+    ("wpn_35", "weapon", "arm_07", "hlm_09_h", "wpn_35", "shd_05", "14. Touch of Death (wpn_35)", "Giant God-Finger + Hallow + Osseous"),
+]
 
 
-def label_cell(rgba_arr: np.ndarray, title: str, subtitle: str) -> np.ndarray:
-    pil_c = Image.fromarray(rgba_arr[..., :3])
-    drw = ImageDraw.Draw(pil_c)
-    drw.rectangle([0, 0, 511, 38], fill=(14, 18, 26))
-    drw.text((8, 5), title, fill=(246, 226, 168))
-    drw.text((8, 21), subtitle, fill=(168, 198, 232))
-    arr_c = np.asarray(pil_c, dtype=np.uint8).copy()
-    arr_c[0:2, :] = arr_c[-2:, :] = arr_c[:, 0:2] = arr_c[:, -2:] = [62, 74, 94]
-    return arr_c
+def find_node_index(scene: rprev.LoadedGLBScene, target_name: str) -> int:
+    for idx, nd in enumerate(scene.gltf.nodes or []):
+        if nd.name == target_name:
+            return idx
+    stripped = target_name.replace(".", "")
+    for idx, nd in enumerate(scene.gltf.nodes or []):
+        if nd.name and nd.name.replace(".", "") == stripped:
+            return idx
+    raise KeyError(f"Socket/bone node {target_name!r} not found")
+
+
+def point_to_segment_dist(p: np.ndarray, a: np.ndarray, b: np.ndarray) -> float:
+    ab = b - a
+    len_sq = float(np.dot(ab, ab))
+    t = max(0.0, min(1.0, float(np.dot(p - a, ab)) / len_sq)) if len_sq > 1e-10 else 0.0
+    return float(np.linalg.norm(p - (a + t * ab)))
 
 
 def transform_dcs(dcs: list[dict], mat4: np.ndarray) -> list[dict]:
@@ -60,112 +105,209 @@ def transform_dcs(dcs: list[dict], mat4: np.ndarray) -> list[dict]:
     return out
 
 
-def render_equipped_cell(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, title: str, sub: str) -> np.ndarray:
-    asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"siris_{arm_id}.glb")
-    wmats = asc.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
-    base_dcs, _, _ = asc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
-    node_map = {nd.name: idx for idx, nd in enumerate(asc.gltf.nodes or []) if nd.name}
-    hsc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"{hlm_id}.glb")
-    wsc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"{wpn_id}.glb")
-    ssc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"{shd_id}.glb")
-    hdcs, _, _ = hsc.collect_posed_drawcalls(None, 0.0)
-    wdcs, _, _ = wsc.collect_posed_drawcalls(None, 0.0)
-    sdcs, _, _ = ssc.collect_posed_drawcalls(None, 0.0)
-    comb = (
-        base_dcs
-        + transform_dcs(hdcs, wmats[node_map["HeadMount"]])
-        + transform_dcs(wdcs, wmats[node_map["WeaponMountR"]])
-        + transform_dcs(sdcs, wmats[node_map["ShieldMountL"]])
-    )
-    cmin = np.array([-0.56, 0.80, -0.42], dtype=np.float32)
-    cmax = np.array([+0.56, 2.02, +0.42], dtype=np.float32)
-    rgba = rprev.render_single_view(comb, cmin, cmax, 512, 512, yaw_deg=-18.0, pitch_deg=6.0, zoom=1.24, ssaa=2)
-    return label_cell(rgba, title, sub)
+def make_z_rot_mat4(deg: float) -> np.ndarray:
+    rad = math.radians(deg)
+    c, s = math.cos(rad), math.sin(rad)
+    return np.array([[c, -s, 0.0, 0.0], [s, c, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], dtype=np.float32)
 
 
 def main() -> None:
     t0 = time.perf_counter()
-    holiday_specs = [
-        ("hlm_09_a", "hlm_09_a | Frosted (Winter)", "11 Prismatic Icicles + Brow Stalactites", 24.0, 12.0, 1.18),
-        ("hlm_09_b", "hlm_09_b | LoveBaby (Valentine)", "3D Gold/Ruby Heart + Cherub Temple Wings", 26.0, 12.0, 1.18),
-        ("hlm_09_c", "hlm_09_c | Kaun (St. Patrick)", "Emerald Velvet Top-Hat + Gold Buckle + Shamrock", 24.0, 12.0, 1.18),
-        ("hlm_09_d", "hlm_09_d | EggHead (Easter)", "Faberge Pastel Egg + Plush Pink-Hollow Bunny Ears", 22.0, 10.0, 1.18),
-        ("hlm_09_e", "hlm_09_e | Sprung (Spring)", "Braided Sylvan Vines + Leaves + 5 Sakura Blossoms", 24.0, 14.0, 1.18),
-        ("hlm_09_f", "hlm_09_f | Sunspike (Summer)", "13-Ray Apollo Solar Halo + Glowing Sun-Disc", 20.0, 10.0, 1.18),
-        ("hlm_09_g", "hlm_09_g | Leatherhead (Football)", "Stitched Pigskin Laces + Chrome Gridiron Cage", 26.0, 10.0, 1.18),
-        ("hlm_09_h", "hlm_09_h | Hallow (Halloween)", "Carved 12-Rib Jack-o'-Lantern + Inner Candle Glow", 20.0, 10.0, 1.18),
-        ("hlm_09_i", "hlm_09_i | Gobble (Thanksgiving)", "Pilgrim Buckle Hat + 9-Feather Turkey Tail Fan", 24.0, 12.0, 1.18),
-        ("hlm_09_j", "hlm_09_j | Clauz (Christmas)", "Tufted Snowy Fur + Lofted Velvet Cone + Holly", 24.0, 12.0, 1.18),
-    ]
-    weapon_specs = [
-        ("wpn_20", "wpn_20 | Lady Finger (Secret Estoc)", "Swept Rose-Gold Cup-Basket + Heart Escutcheon", 24.0, 10.0, 1.24),
-        ("wpn_30", "wpn_30 | Balloon of War (+40 Drain)", "Twisted 260Q Latex Loops + Nipple Tip + Tied Knot", 24.0, 12.0, 1.24),
-        ("wpn_31", "wpn_31 | Brunt (Salvaged Troll Axe)", "14-Tooth Iron Cogwheel + Riveted Boiler Plates", 18.0, 10.0, 1.22),
-        ("wpn_35", "wpn_35 | Touch of Death (God-Finger)", "Anatomical Knuckle Folds + Nail Lunula + Gold Cuff", 26.0, 12.0, 1.24),
-    ]
 
-    cells: list[np.ndarray] = []
-    audit_items: list[dict] = []
+    holiday_ids = [f"hlm_09_{ch}" for ch in "abcdefghij"]
+    novelty_wpn_ids = ["wpn_20", "wpn_30", "wpn_31", "wpn_35"]
+    all_arm_ids = [f"arm_{i:02d}" for i in range(1, 10)]
+
+    # Preload equipment scenes needed for exhaustive audit + 14-cell showcase
+    needed_equip = set(holiday_ids + novelty_wpn_ids)
+    for _, _, _, hid, wid, sid, _, _ in EQUIPPED_SHOWCASE_14:
+        needed_equip.update((hid, wid, sid))
+
+    equip_cache: dict[str, tuple[list[dict], np.ndarray, np.ndarray, np.ndarray]] = {}
+    for eid in sorted(needed_equip):
+        esc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"{eid}.glb")
+        edcs, bmin_e, bmax_e = esc.collect_posed_drawcalls(None, 0.0)
+        verts_e = np.vstack([dc["v_world"] for dc in edcs])
+        equip_cache[eid] = (edcs, verts_e, bmin_e, bmax_e)
+
+    armor_cache: dict[str, tuple[rprev.LoadedGLBScene, list[np.ndarray], list[dict], np.ndarray]] = {}
+    for aid in all_arm_ids:
+        asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"siris_{aid}.glb")
+        wmats = asc.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
+        adcs, _, _ = asc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
+        averts = np.vstack([dc["v_world"] for dc in adcs])
+        armor_cache[aid] = (asc, wmats, adcs, averts)
+
     failures: list[str] = []
+    min_pauldron_clear_m = 999.0
+    min_blade_arm_clear_m = 999.0
+    max_finger_tip_to_hilt_m = 0.0
 
-    for item_id, title, sub, yaw, pitch, zm in holiday_specs + weapon_specs:
-        glb_p = EQUIP_DIR / f"{item_id}.glb"
-        sc = rprev.load_scene_from_path_or_bytes(glb_p)
-        dcs, bmin, bmax = sc.collect_posed_drawcalls(None, 0.0)
-        tris = int(sum(len(dc["faces"]) for dc in dcs))
-        roughs = [
-            float(m.pbrMetallicRoughness.roughnessFactor if (m.pbrMetallicRoughness and m.pbrMetallicRoughness.roughnessFactor is not None) else 1.0)
-            for m in (sc.gltf.materials or [])
-        ]
-        r_span = round(max(roughs) - min(roughs), 4) if len(roughs) >= 2 else 0.0
-        if r_span < 0.50:
-            failures.append(f"{item_id}: rSpan={r_span:.3f} < 0.50")
+    # 1. Exhaustive 9 Armors x 10 Holiday Helms (`90` pairings) & 9 Armors x 4 Novelty Weapons (`36` pairings) Audit!
+    for aid in all_arm_ids:
+        asc, wmats, _, siris_verts = armor_cache[aid]
+        m_head = wmats[find_node_index(asc, "HeadMount")]
+        m_wpn = wmats[find_node_index(asc, "WeaponMountR")]
+        head_origin = m_head[:3, 3]
 
-        if item_id.startswith("wpn_"):
-            # Frame diagonal 42-deg hero view for tall weapons so hilt & tip fill the 512x512 cell!
-            rot42 = np.array([
-                [0.743145, -0.669131, 0.0, 0.0],
-                [0.669131, +0.743145, 0.0, 0.0],
-                [0.0, 0.0, 1.0, 0.0],
-                [0.0, 0.0, 0.0, 1.0],
-            ], dtype=np.float32)
-            rdcs = transform_dcs(dcs, rot42)
-            all_v = np.vstack([dc["v_world"] for dc in rdcs])
-            bmin_r, bmax_r = all_v.min(axis=0), all_v.max(axis=0)
-            rgba = rprev.render_single_view(rdcs, bmin_r, bmax_r, 512, 512, yaw_deg=yaw, pitch_deg=pitch, zoom=zm, ssaa=2)
+        pauldron_mask = (
+            (np.abs(siris_verts[:, 0] - head_origin[0]) > 0.145)
+            & (siris_verts[:, 1] > head_origin[1] + 0.025)
+            & (siris_verts[:, 1] < head_origin[1] + 0.220)
+        )
+        pauldron_pts = siris_verts[pauldron_mask]
+
+        for hid in holiday_ids:
+            _, h_verts, _, _ = equip_cache[hid]
+            y_min_local = float(h_verts[:, 1].min())
+            if y_min_local > 0.0055 or y_min_local < -0.012:
+                failures.append(f"{aid}x{hid}: neck gap yMin_local={y_min_local:.4f}m")
+            vh = np.concatenate([h_verts, np.ones((len(h_verts), 1), dtype=np.float32)], axis=-1)
+            hw = (vh @ m_head.T)[:, :3]
+            if len(pauldron_pts) > 0:
+                low_lat = hw[(np.abs(hw[:, 0] - head_origin[0]) > 0.135) & (hw[:, 1] < head_origin[1] + 0.045)]
+                if len(low_lat) > 0:
+                    min_d = float(np.linalg.norm(low_lat[:, None, :] - pauldron_pts[None, :, :], axis=-1).min())
+                    min_pauldron_clear_m = min(min_pauldron_clear_m, min_d)
+                    if min_d < 0.004:
+                        failures.append(f"{aid}x{hid}: pauldron collision min_d={min_d:.4f}m")
+
+        p_sh_r = wmats[find_node_index(asc, "upperarm_r")][:3, 3]
+        p_el_r = wmats[find_node_index(asc, "lowerarm_r")][:3, 3]
+        p_wr_r = wmats[find_node_index(asc, "hand_r")][:3, 3]
+        p_hilt_w = m_wpn[:3, 3]
+        wpn_up = m_wpn[:3, 1] / (float(np.linalg.norm(m_wpn[:3, 1])) + 1e-8)
+
+        # Verify closed sword-hand finger phalanges wrap tightly around the WeaponMountR hilt axis!
+        for fname in ("index_03_r", "middle_03_r", "ring_03_r"):
+            f_pos = wmats[find_node_index(asc, fname)][:3, 3]
+            d_hilt = point_to_segment_dist(f_pos, p_hilt_w - 0.10 * wpn_up, p_hilt_w + 0.10 * wpn_up)
+            max_finger_tip_to_hilt_m = max(max_finger_tip_to_hilt_m, d_hilt)
+            if d_hilt > 0.130:
+                failures.append(f"{aid}@{fname}: open grip d_hilt={d_hilt:.4f}m > 0.130m")
+
+        for wid in novelty_wpn_ids:
+            _, w_verts, _, _ = equip_cache[wid]
+            grip_slice = w_verts[(w_verts[:, 1] >= -0.06) & (w_verts[:, 1] <= 0.05)]
+            if len(grip_slice) < 12 or float(w_verts[:, 1].min()) > -0.05:
+                failures.append(f"{aid}x{wid}: missing hilt grip geometry at WeaponMountR origin")
+            for by in (0.18, 0.45, 0.75, 0.95):
+                pb = (m_wpn @ np.array([0.0, by, 0.0, 1.0], dtype=np.float32))[:3]
+                d_arm = min(point_to_segment_dist(pb, p_el_r, p_wr_r), point_to_segment_dist(pb, p_sh_r, p_el_r))
+                min_blade_arm_clear_m = min(min_blade_arm_clear_m, d_arm)
+                if d_arm <= 0.14:
+                    failures.append(f"{aid}x{wid}: blade-arm dist {d_arm:.3f}m <= 0.14m")
+
+    # 2. Render `7 x 2 = 14` Equipped-on-Siris Showcase Sheet (`3136 x 1024`, `448 x 512` per cell @ `2x SSAA`)!
+    cw, ch = 448, 512
+    rot_diag = make_z_rot_mat4(-38.0)
+    cells: list[np.ndarray] = []
+    cell_reports: list[dict] = []
+
+    for feat_id, kind, aid, hid, wid, sid, title, sub in EQUIPPED_SHOWCASE_14:
+        asc, wmats, arm_dcs, _ = armor_cache[aid]
+        m_head = wmats[find_node_index(asc, "HeadMount")]
+        m_wpn = wmats[find_node_index(asc, "WeaponMountR")]
+        m_shd = wmats[find_node_index(asc, "ShieldMountL")]
+
+        hdcs, _, hbmin, hbmax = equip_cache[hid]
+        wdcs, _, wbmin, wbmax = equip_cache[wid]
+        sdcs, _, _, _ = equip_cache[sid]
+
+        p_hilt = (m_wpn @ np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32))[:3]
+        p_tip = (m_wpn @ np.array([0.0, 1.25, 0.0, 1.0], dtype=np.float32))[:3]
+        b_dir = p_tip - p_hilt
+        b_len = float(np.linalg.norm(b_dir)) + 1e-8
+        b_unit = b_dir / b_len
+        blade_elev_deg = round(math.degrees(math.atan2(float(b_unit[1]), math.hypot(float(b_unit[0]), float(b_unit[2])))), 2)
+        p_head_c = (m_head @ np.array([0.0, 0.12, 0.02, 1.0], dtype=np.float32))[:3]
+        t_proj = max(0.0, min(b_len, float(np.dot(p_head_c - p_hilt, b_unit))))
+        head_clear_m = round(float(np.linalg.norm(p_head_c - (p_hilt + t_proj * b_unit))), 4)
+        if not (35.0 <= blade_elev_deg <= 50.0) or head_clear_m < 0.22:
+            failures.append(f"{feat_id} ({aid}): bladeElev={blade_elev_deg}deg headClear={head_clear_m}m")
+
+        hlm_w = transform_dcs(hdcs, m_head)
+        wpn_w = transform_dcs(wdcs, m_wpn)
+        shd_w = transform_dcs(sdcs, m_shd)
+        comb = arm_dcs + hlm_w + wpn_w + shd_w
+
+        upper_pts = np.vstack(
+            [dc["v_world"][dc["v_world"][:, 1] >= 0.72] for dc in arm_dcs if np.any(dc["v_world"][:, 1] >= 0.72)]
+            + [dc["v_world"] for dc in (hlm_w + wpn_w + shd_w)]
+        )
+        u_min, u_max = upper_pts.min(axis=0), upper_pts.max(axis=0)
+        x_ext = max(abs(float(u_min[0])), abs(float(u_max[0])), 0.54) + 0.03
+        z_ext = max(abs(float(u_min[2])), abs(float(u_max[2])), 0.44) + 0.03
+        cmin = np.array([-x_ext, 0.74, -z_ext], dtype=np.float32)
+        cmax = np.array([+x_ext, max(1.94, float(u_max[1]) + 0.05), +z_ext], dtype=np.float32)
+
+        rgba = rprev.render_single_view(comb, cmin, cmax, cw, ch, yaw_deg=-20.0, pitch_deg=7.5, zoom=1.24, ssaa=2)
+        pil_c = Image.fromarray(rgba[..., :3]).convert("RGBA")
+
+        # High-res `108 x 108` corner studio close-up inset of the featured Holiday Helm or Novelty Weapon!
+        if kind == "helm":
+            ins_rgba = rprev.render_single_view(hdcs, hbmin, hbmax, 216, 216, yaw_deg=24.0, pitch_deg=12.0, zoom=1.18, ssaa=2, transparent_bg=True)
+            accent = (242, 198, 122)
         else:
-            rgba = rprev.render_single_view(dcs, bmin, bmax, 512, 512, yaw_deg=yaw, pitch_deg=pitch, zoom=zm, ssaa=2)
+            r_wdcs = transform_dcs(wdcs, rot_diag)
+            rv_w = np.vstack([dc["v_world"] for dc in r_wdcs])
+            ins_rgba = rprev.render_single_view(r_wdcs, rv_w.min(axis=0), rv_w.max(axis=0), 216, 216, yaw_deg=20.0, pitch_deg=12.0, zoom=1.18, ssaa=2, transparent_bg=True)
+            accent = (142, 224, 255)
 
-        cells.append(label_cell(rgba, f"{title} [{tris:,} tris]", sub))
-        audit_items.append({
-            "id": item_id,
-            "triangles": tris,
-            "rSpan": r_span,
-            "bmin": [round(float(x), 4) for x in bmin],
-            "bmax": [round(float(x), 4) for x in bmax],
+        ins_sz = 108
+        ins_box = Image.new("RGBA", (ins_sz + 6, ins_sz + 6), (11, 15, 24, 232))
+        ImageDraw.Draw(ins_box).rectangle([0, 0, ins_sz + 5, ins_sz + 5], outline=(*accent, 255), width=2)
+        ins_box.alpha_composite(Image.fromarray(ins_rgba).resize((ins_sz, ins_sz), Image.Resampling.LANCZOS), (3, 3))
+        pil_c.alpha_composite(ins_box, (cw - (ins_sz + 12), ch - (ins_sz + 12)))
+
+        rgb_c = pil_c.convert("RGB")
+        drw = ImageDraw.Draw(rgb_c)
+        drw.rectangle([0, 0, cw - 1, 36], fill=(12, 16, 25))
+        drw.text((8, 4), f"{title} [{aid}]", fill=accent)
+        drw.text((8, 20), f"{sub} | {blade_elev_deg:.1f}deg clr={head_clear_m:.2f}m", fill=(184, 212, 240))
+        arr_c = np.asarray(rgb_c, dtype=np.uint8).copy()
+        arr_c[0:2, :] = arr_c[-2:, :] = arr_c[:, 0:2] = arr_c[:, -2:] = [62, 76, 98]
+        cells.append(arr_c)
+
+        cell_reports.append({
+            "featuredId": feat_id,
+            "kind": kind,
+            "armorId": aid,
+            "loadout": {"helmet": hid, "weapon": wid, "shield": sid},
+            "bladeElevationDeg": blade_elev_deg,
+            "bladeHeadClearanceMeters": head_clear_m,
         })
 
-    cells.append(render_equipped_cell("arm_06", "hlm_09_j", "wpn_30", "shd_11", "Equipped: Clauz + Balloon of War", "Helio Plate + Ruby Shield Store Portrait"))
-    cells.append(render_equipped_cell("arm_07", "hlm_09_h", "wpn_35", "shd_25", "Equipped: Hallow + Touch of Death", "Night Plate + Fierce Dragoor Bone Shield"))
-
-    rows = [np.concatenate(cells[r * 4:(r + 1) * 4], axis=1) for r in range(4)]
+    rows = [np.concatenate(cells[:7], axis=1), np.concatenate(cells[7:], axis=1)]
     sheet = np.concatenate(rows, axis=0)
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(sheet).save(PREVIEW_OUT, format="PNG")
 
-    REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_OUT.write_text(json.dumps({
-        "itemCount": len(audit_items),
+    report = {
+        "equippedCellsRendered": len(cell_reports),
+        "holidayArmorPairingsAudited": len(all_arm_ids) * len(holiday_ids),
+        "noveltyWeaponPairingsAudited": len(all_arm_ids) * len(novelty_wpn_ids),
+        "minPauldronClearanceMeters": round(float(min_pauldron_clear_m), 4) if min_pauldron_clear_m < 900.0 else None,
+        "minBladeArmClearanceMeters": round(float(min_blade_arm_clear_m), 4),
+        "maxFingerTipToHiltMeters": round(float(max_finger_tip_to_hilt_m), 4),
         "failures": failures,
-        "minRSpan": min(x["rSpan"] for x in audit_items),
-        "items": audit_items,
-    }, indent=2), encoding="utf-8")
+        "previewPath": str(PREVIEW_OUT.relative_to(WORKSPACE)),
+        "elapsedSec": round(time.perf_counter() - t0, 2),
+        "cells": cell_reports,
+    }
+    REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_OUT.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
-    dt = time.perf_counter() - t0
-    print(f"[render_holiday_and_secret_gear] Audited {len(audit_items)}/14 items in {dt:.2f}s | minRSpan={min(x['rSpan'] for x in audit_items):.3f} | Failures={len(failures)}")
-    print(f"[render_holiday_and_secret_gear] 4x4 Showcase -> {PREVIEW_OUT}")
+    print(
+        f"[render_holiday_and_secret_gear] Rendered 14/14 equipped cells + audited 90 holiday & 36 novelty pairings "
+        f"in {report['elapsedSec']}s | maxFingerHilt={report['maxFingerTipToHiltMeters']:.4f}m | "
+        f"minBladeArm={report['minBladeArmClearanceMeters']:.3f}m | Failures={len(failures)}"
+    )
+    print(f"[render_holiday_and_secret_gear] 7x2 Equipped Showcase -> {PREVIEW_OUT}")
     if failures:
-        raise SystemExit(f"Holiday/Secret Gear Audit FAILED: {failures}")
+        for fmsg in failures[:20]:
+            print("  FAIL:", fmsg)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

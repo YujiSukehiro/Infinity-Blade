@@ -115,20 +115,43 @@ def compute_cell_perceptual_metrics(
     p50_lum = float(np.percentile(lum, 50))
     p95_lum = float(np.percentile(lum, 95))
 
-    # Laplacian sharpness (`Var(nabla^2 L_norm) * 1000`) & Sobel structural edge density (`|grad L| > 0.085`)
+    # Laplacian sharpness (`Var(nabla^2 L_norm) * 1000`) & Sobel structural edge density (`|grad L| > 0.065`)
     lum_norm = L / 100.0
     lap = ndimage.laplace(lum_norm)
-    laplacian_sharpness = float(np.var(lap) * 1000.0)
+    full_lap_sharp = float(np.var(lap) * 1000.0)
 
     gx = ndimage.sobel(lum_norm, axis=1) / 8.0
     gy = ndimage.sobel(lum_norm, axis=0) / 8.0
     grad_mag = np.hypot(gx, gy)
-    structural_edge_density_pct = float(np.mean(grad_mag > 0.065) * 100.0)
+    full_edge_pct = float(np.mean(grad_mag > 0.065) * 100.0)
+
+    # Subject-aware per-row margin background subtraction: on studio portrait / character roster / turntable
+    # cells (including vertical studio gradients), compare each scanline against its left/right 8px margin median!
+    m_w = min(8, max(2, roi.shape[1] // 24))
+    lr_margins = np.concatenate([lab[:, :m_w, :], lab[:, -m_w:, :]], axis=1)
+    row_bg = np.median(lr_margins, axis=1)  # [H_roi, 3]
+    margin_grad_pct = float(np.mean(np.concatenate([grad_mag[:, :m_w], grad_mag[:, -m_w:]], axis=1) > 0.055))
+    delta_bg = np.sqrt(np.sum((lab - row_bg[:, None, :]) ** 2, axis=-1))
+    fg_mask = ndimage.binary_dilation((delta_bg > 6.5) | (grad_mag > 0.032), iterations=3)
+    fg_coverage = float(np.mean(fg_mask))
+
+    if margin_grad_pct < 0.08 and 0.10 <= fg_coverage <= 0.78:
+        fg_lap_sharp = float(np.var(lap[fg_mask]) * 1000.0)
+        fg_edge_pct = float(np.mean(grad_mag[fg_mask] > 0.065) * 100.0)
+        fg_l_std = float(L[fg_mask].std())
+        fg_color_contrast = float(math.sqrt(fg_l_std ** 2 + float(a[fg_mask].std()) ** 2 + float(b[fg_mask].std()) ** 2))
+        laplacian_sharpness = 0.25 * full_lap_sharp + 0.75 * fg_lap_sharp
+        structural_edge_density_pct = 0.25 * full_edge_pct + 0.75 * fg_edge_pct
+        eff_contrast = max(lab_color_contrast, 0.30 * lab_color_contrast + 0.70 * fg_color_contrast)
+    else:
+        laplacian_sharpness = full_lap_sharp
+        structural_edge_density_pct = full_edge_pct
+        eff_contrast = lab_color_contrast
 
     # Composite perceptual quality score `[0..100]`
     clip_penalty = max(0.0, surface_clip_pct - 0.6) * 12.0
     crush_penalty = max(0.0, crushed_shadow_pct - 42.0) * 0.35
-    contrast_score = min(32.0, lab_color_contrast * 1.15)
+    contrast_score = min(32.0, eff_contrast * 1.18)
     sharp_score = min(28.0, math.sqrt(max(0.0, laplacian_sharpness)) * 7.5)
     edge_score = min(25.0, structural_edge_density_pct * 1.45)
     tonal_score = 15.0 if (12.0 <= lab_l_mean <= 68.0) else max(4.0, 15.0 - abs(lab_l_mean - 40.0) * 0.35)

@@ -13,6 +13,9 @@ import {
   IB1_SFX_MANIFEST,
   AMBIENCE_BASE_GAIN,
   FOOTSTEP_BASE_GAIN,
+  VOICE_DUCK_GAIN,
+  VOICE_DUCK_ATTACK_SEC,
+  VOICE_DUCK_RELEASE_SEC,
   SHIELD_FOLEY_PROFILES,
   FOOTSTEP_SURFACE_PROFILES,
   resolveIB1MusicTrack,
@@ -1196,6 +1199,108 @@ test("11. Cycle 17 Offline 21x21 SVG iPhone/iPad LAN Play Card (Copy URL Toast) 
 
   ui.combatHUD.update({ titanHP: 0, titanMaxHP: 500 }); // 0% (defeated) -> resets cleanly
   assert.equal(ui.combatHUD.nodes.titanTrack.classList.contains("is-boss-enraged"), false);
+
+  ui.destroy();
+});
+
+test("12. Cycle 18 -8.0 dB Sidechain VO Auto-Ducking (55ms Attack / 280ms Release), Impact Sub-Boom & Store WAIST-UP / FULL ARMOR Zoom Pill", async () => {
+  // 1) Verify canonical -8.0 dB (0.3981x) sidechain ducking constants & WebAudioMixer ramp behavior
+  assert.ok(Math.abs(VOICE_DUCK_GAIN - 0.3981) < 1e-4, "Expected VOICE_DUCK_GAIN ~= 0.3981 (-8.0 dB)");
+  assert.equal(VOICE_DUCK_ATTACK_SEC, 0.055);
+  assert.equal(VOICE_DUCK_RELEASE_SEC, 0.280);
+
+  const mixer = new WebAudioMixer({ musicVolume: 0.80 });
+  assert.equal(mixer.voiceDuckingActive, false);
+  assert.equal(mixer.voiceDuckScalar, 1.0);
+
+  // Attach mock AudioContext gain nodes to verify live 55ms attack & 280ms release ramps on Music + Ambience!
+  const musicRamps = [];
+  const ambRamps = [];
+  mixer.ctx = { currentTime: 10.0 };
+  mixer.musicGain = {
+    gain: {
+      value: 0.80,
+      cancelScheduledValues() {},
+      setValueAtTime() {},
+      linearRampToValueAtTime(v, t) {
+        musicRamps.push({ target: v, endTime: t });
+      },
+    },
+  };
+  mixer.ambienceGain = {
+    gain: {
+      value: AMBIENCE_BASE_GAIN,
+      cancelScheduledValues() {},
+      setValueAtTime() {},
+      linearRampToValueAtTime(v, t) {
+        ambRamps.push({ target: v, endTime: t });
+      },
+    },
+  };
+
+  const downEvt = mixer.setVoiceDuckingActive(true);
+  assert.equal(mixer.voiceDuckingActive, true);
+  assert.equal(downEvt.gainDb, -8.0);
+  assert.equal(downEvt.rampSec, 0.055);
+  assert.ok(Math.abs(musicRamps.at(-1).target - 0.80 * VOICE_DUCK_GAIN) < 1e-5);
+  assert.ok(Math.abs(musicRamps.at(-1).endTime - 10.055) < 1e-5);
+  assert.ok(Math.abs(ambRamps.at(-1).endTime - 10.055) < 1e-5);
+
+  mixer.ctx.currentTime = 12.0;
+  const upEvt = mixer.setVoiceDuckingActive(false);
+  assert.equal(mixer.voiceDuckingActive, false);
+  assert.equal(upEvt.gainDb, 0.0);
+  assert.equal(upEvt.rampSec, 0.280);
+  assert.ok(Math.abs(musicRamps.at(-1).target - 0.80) < 1e-5);
+  assert.ok(Math.abs(musicRamps.at(-1).endTime - 12.280) < 1e-5);
+  assert.ok(Math.abs(ambRamps.at(-1).endTime - 12.280) < 1e-5);
+
+  // Automatic VO ducking engage on playVoiceLine + automatic release when VO ends / stops
+  mixer.ctx = null;
+  await mixer.playVoiceLine("vo_01_raidriar_sacrifice", { durationHintSec: 0.04 });
+  assert.equal(mixer.voiceDuckingActive, true);
+  assert.equal(mixer.voiceDuckScalar, VOICE_DUCK_GAIN);
+  await new Promise((r) => setTimeout(r, 65));
+  assert.equal(mixer.voiceDuckingActive, false);
+  assert.equal(mixer.voiceDuckScalar, 1.0);
+
+  await mixer.playVoiceLine("vo_03_cliff_avenge_vow", { durationHintSec: 5.0 });
+  assert.equal(mixer.voiceDuckingActive, true);
+  mixer.stopVoiceLine();
+  assert.equal(mixer.voiceDuckingActive, false);
+
+  // Sub-bass impact bloom helper (`playImpactSubBoom`) for ULTRA & RIPOSTE strikes
+  const ultraBoom = mixer.playImpactSubBoom("ULTRA");
+  assert.equal(ultraBoom.tier, "ULTRA");
+  assert.ok(ultraBoom.startHz > ultraBoom.endHz && ultraBoom.endHz <= 35);
+  const riposteBoom = mixer.playImpactSubBoom("RIPOSTE");
+  assert.equal(riposteBoom.tier, "RIPOSTE");
+
+  // 2) Store 3D Turntable [data-store-zoom-toggle] (`🔍 WAIST-UP` <-> `🧍 FULL ARMOR`)
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: mixer });
+  const events = [];
+  ui.on("*", (action, payload) => events.push({ action, payload }));
+
+  ui.characterStoreUI.update({ catalog: ALL_ITEMS });
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE);
+
+  const zoomBtn = ui.characterStoreUI.el.querySelector("[data-store-zoom-toggle]");
+  assert.ok(zoomBtn, "Expected [data-store-zoom-toggle] on Store 3D Character Turntable");
+  assert.equal(zoomBtn.getAttribute("data-zoom-mode"), "HERO");
+  assert.equal(zoomBtn.textContent, "🔍 WAIST-UP");
+
+  zoomBtn.dispatch("click");
+  assert.equal(zoomBtn.getAttribute("data-zoom-mode"), "FULL_BODY");
+  assert.equal(zoomBtn.textContent, "🧍 FULL ARMOR");
+  assert.equal(zoomBtn.classList.contains("is-full-body"), true);
+  assert.ok(events.some((e) => e.action === "TOGGLE_STORE_ZOOM" && e.payload.mode === "FULL_BODY"));
+
+  zoomBtn.dispatch("click");
+  assert.equal(zoomBtn.getAttribute("data-zoom-mode"), "HERO");
+  assert.equal(zoomBtn.textContent, "🔍 WAIST-UP");
+  assert.ok(events.some((e) => e.action === "TOGGLE_STORE_ZOOM" && e.payload.mode === "HERO"));
 
   ui.destroy();
 });

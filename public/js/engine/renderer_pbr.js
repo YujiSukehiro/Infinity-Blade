@@ -624,14 +624,25 @@ export function computeBloodlineAtmosphereProfile(bloodlineNum = 1, zoneId = "ZO
     Math.max(preset.hemiSkyMin[2], baseZone.shadowSkyColor[2] * 1.20 * preset.hemiSkyScale[2]),
   ];
 
+  let studioFillIntensity = preset.studioFillIntensity;
+  // Cycle 18 Candidate #3: +10% subterranean cyan/amber Aegis vault midtone fill in deep Dungeon & Soul-Cell rooms
+  if (baseZone.id === "ZONE_D_DUNGEON") {
+    hemiSkyRGB = [
+      hemiSkyRGB[0] * 1.10 + 0.014,
+      hemiSkyRGB[1] * 1.10 + 0.022,
+      hemiSkyRGB[2] * 1.10 + 0.030,
+    ];
+    studioFillIntensity = preset.studioFillIntensity * 1.10;
+  }
+
   // Enforce strict minimum shadow/ambient readability >= 0.28 (zero crushed black silhouettes!)
   const calcReadability = (sky, fillInt) =>
     0.2126 * sky[0] + 0.7152 * sky[1] + 0.0722 * sky[2] + fillInt * 0.42;
-  let ambientReadability = calcReadability(hemiSkyRGB, preset.studioFillIntensity);
+  let ambientReadability = calcReadability(hemiSkyRGB, studioFillIntensity);
   if (ambientReadability < 0.30) {
     const lift = (0.30 - ambientReadability) + 0.015;
     hemiSkyRGB = [hemiSkyRGB[0] + lift, hemiSkyRGB[1] + lift, hemiSkyRGB[2] + lift];
-    ambientReadability = calcReadability(hemiSkyRGB, preset.studioFillIntensity);
+    ambientReadability = calcReadability(hemiSkyRGB, studioFillIntensity);
   }
 
   const rimColorRGB = [
@@ -658,7 +669,7 @@ export function computeBloodlineAtmosphereProfile(bloodlineNum = 1, zoneId = "ZO
     hemiSkyRGB,
     hemiGroundRGB: [...preset.hemiGroundRGB],
     studioFillRGB: [...preset.studioFillRGB],
-    studioFillIntensity: preset.studioFillIntensity,
+    studioFillIntensity,
     rimColorRGB,
     rimIntensity: preset.rimIntensity,
     fogColorRGB,
@@ -876,6 +887,10 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
 
 export { BOSS_ENRAGE_AURA_PALETTES, resolveBossEnrageAuraPalette };
 export const MAX_FRESNEL_RIM_LINEAR = 0.11;
+export const STORE_ZOOM_MODES = {
+  HERO: "HERO",
+  FULL_BODY: "FULL_BODY",
+};
 
 /**
  * Cycle 16: Builds a zero-border double-concentric capillary ring `THREE.DataTexture`
@@ -3116,6 +3131,32 @@ export class InfinityBladeRenderer {
     return this.stormLightningPulse;
   }
 
+  /**
+   * Cycle 18: Switches the 3D Store / Inventory portrait camera between `'HERO'` (waist/mid-thigh-up
+   * `gold_03` portrait framing `targetY = +1.22m`, `dist = 1.94m`, `fov = 32.5°`) and `'FULL_BODY'`
+   * (`targetY = +1.06m`, `dist = 2.68m`, `fov = 38.0°`).
+   */
+  setStoreZoomMode(mode = "HERO") {
+    const raw = String(mode || "HERO").trim().toUpperCase();
+    const normMode =
+      raw === "FULL_BODY" || raw === "FULL" || raw === "FULL_ARMOR" || raw === "WIDE"
+        ? STORE_ZOOM_MODES.FULL_BODY
+        : STORE_ZOOM_MODES.HERO;
+    this.storeZoomMode = normMode;
+    this._storeZoomExplicit = true;
+    const isHero = normMode === STORE_ZOOM_MODES.HERO;
+    const profile = {
+      mode: normMode,
+      fovDeg: isHero ? 32.5 : 38.0,
+      distance: isHero ? 1.94 : 2.68,
+      eyeYOffset: isHero ? 1.26 : 1.20,
+      targetYOffset: isHero ? 1.22 : 1.06,
+      leftShift: isHero ? -0.40 : -0.55,
+    };
+    this._storeZoomProfile = profile;
+    return profile;
+  }
+
   _syncThreeSceneAndRender(effectiveZone, scaledDt, hitstopActive) {
     const isStorePortrait = effectiveZone.id === "ZONE_STORE_STORM";
     const atmo =
@@ -3128,12 +3169,36 @@ export class InfinityBladeRenderer {
       (Boolean(atmo.heightenedEclipseLightning) && effectiveZone.id === "ZONE_C");
     const stormBoost = isStormZone ? clamp(this.stormLightningPulse || 0.0, 0.0, 1.0) * 0.35 : 0.0;
 
-    // 1. Sync CameraChoreographer -> THREE.PerspectiveCamera
-    this.threeCamera.position.set(this.camera.eye[0], this.camera.eye[1], this.camera.eye[2]);
-    this.threeCamera.up.set(this.camera.up[0], this.camera.up[1], this.camera.up[2]);
-    this.threeCamera.fov = clamp(this.camera.fovSpring.value, 22, 85);
-    this.threeCamera.aspect = this.camera.aspect;
-    this.threeCamera.lookAt(this.camera.target[0], this.camera.target[1], this.camera.target[2]);
+    // 1. Sync CameraChoreographer -> THREE.PerspectiveCamera (+ Cycle 18 Store HERO / FULL_BODY zoom framing!)
+    if (isStorePortrait && this._storeZoomProfile) {
+      const zp = this._storeZoomProfile;
+      const pRoot = this.camera.playerRoot;
+      const rad = (this.camera.turntableYawDeg || 0) * (Math.PI / 180);
+      const isTurntable = this.camera.state === CAMERA_STATES.CHARACTER_TURNTABLE;
+      const dirX = isTurntable ? Math.sin(rad) : 0.0;
+      const dirZ = isTurntable ? Math.cos(rad) : 1.0;
+      const camRightX = dirZ;
+      const camRightZ = -dirX;
+      this.threeCamera.position.set(
+        pRoot[0] + dirX * zp.distance,
+        pRoot[1] + zp.eyeYOffset,
+        pRoot[2] + dirZ * zp.distance
+      );
+      this.threeCamera.up.set(0, 1, 0);
+      this.threeCamera.fov = zp.fovDeg;
+      this.threeCamera.aspect = this.camera.aspect;
+      this.threeCamera.lookAt(
+        pRoot[0] + camRightX * zp.leftShift,
+        pRoot[1] + zp.targetYOffset,
+        pRoot[2] + camRightZ * zp.leftShift
+      );
+    } else {
+      this.threeCamera.position.set(this.camera.eye[0], this.camera.eye[1], this.camera.eye[2]);
+      this.threeCamera.up.set(this.camera.up[0], this.camera.up[1], this.camera.up[2]);
+      this.threeCamera.fov = clamp(this.camera.fovSpring.value, 22, 85);
+      this.threeCamera.aspect = this.camera.aspect;
+      this.threeCamera.lookAt(this.camera.target[0], this.camera.target[1], this.camera.target[2]);
+    }
     this.threeCamera.updateProjectionMatrix();
     this.threeCamera.updateMatrixWorld();
 
@@ -3145,9 +3210,9 @@ export class InfinityBladeRenderer {
     if (panoEntry) {
       this.threeScene.background = panoEntry.bgTex;
       this.threeScene.environment = panoEntry.envTex;
-      this.threeScene.backgroundBlurriness = isStorePortrait ? 0.035 : 0.008;
-      this.threeScene.backgroundIntensity = (effectiveZone.id.startsWith("ZONE_D") ? 0.65 : 0.92) * bgScale + stormBoost * 0.62;
-      this.threeScene.environmentIntensity = (isStorePortrait ? 0.92 : 0.68) * envScale + stormBoost * 0.72;
+      this.threeScene.backgroundBlurriness = isStorePortrait ? 0.028 : 0.008;
+      this.threeScene.backgroundIntensity = (isStorePortrait ? 1.06 : effectiveZone.id.startsWith("ZONE_D") ? 0.72 : 0.94) * bgScale + stormBoost * 0.62;
+      this.threeScene.environmentIntensity = (isStorePortrait ? 0.98 : 0.72) * envScale + stormBoost * 0.72;
     } else {
       this.threeScene.background = new THREE.Color(
         atmo.fogColorRGB[0] * 0.78 + stormBoost * 0.32,
@@ -3201,8 +3266,8 @@ export class InfinityBladeRenderer {
       this.rimDirLight.position.set(pRoot[0] - 2.1, pRoot[1] + 2.5, pRoot[2] - 2.6);
       this.rimDirLight.target.position.set(pRoot[0], pRoot[1] + 1.15, pRoot[2]);
       this.rimDirLight.target.updateMatrixWorld();
-      this.rimDirLight.color.setRGB(0.68, 0.85, 1.0);
-      this.rimDirLight.intensity = 1.22 + stormBoost;
+      this.rimDirLight.color.setRGB(0.76, 0.90, 1.14);
+      this.rimDirLight.intensity = 1.44 + stormBoost;
     } else {
       this.sunLight.position.set(center[0] + sd[0] * 14, center[1] + sd[1] * 14, center[2] + sd[2] * 14);
       this.sunLight.target.position.set(center[0], center[1] + 0.8, center[2]);
@@ -3236,6 +3301,7 @@ export class InfinityBladeRenderer {
       this.rimDirLight.intensity = atmo.rimIntensity + stormBoost;
     }
 
+    const dungeonBoost = effectiveZone.id === "ZONE_D_DUNGEON" ? 1.10 : 1.0;
     for (let i = 0; i < MAX_POINT_LIGHTS; i++) {
       const pl = this.threePointLights[i];
       const r = this._pointColFlat[i * 3];
@@ -3245,7 +3311,7 @@ export class InfinityBladeRenderer {
       if (mag > 0.01 && !isStorePortrait) {
         pl.position.set(this._pointPosFlat[i * 3], this._pointPosFlat[i * 3 + 1], this._pointPosFlat[i * 3 + 2]);
         pl.color.setRGB(r / mag, g / mag, b / mag);
-        pl.intensity = mag * 1.05;
+        pl.intensity = mag * 1.05 * dungeonBoost;
         pl.visible = true;
       } else {
         pl.intensity = 0;

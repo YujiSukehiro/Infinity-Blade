@@ -63,6 +63,29 @@ export const DODGE_COUNTER_FLANK_SPEC = Object.freeze({
   subAlertText: 'DODGE COUNTER! (1.20x)',
 });
 
+export const STORE_ZOOM_MODES = Object.freeze({
+  HERO: 'HERO',
+  FULL_BODY: 'FULL_BODY',
+});
+
+export const SUB_BASS_IMPACT_TIERS = Object.freeze({
+  ULTRA: 'ULTRA',
+  RIPOSTE: 'RIPOSTE',
+});
+
+export function resolveSubBassImpactTier({
+  isRiposte = false,
+  isFinisher = false,
+  tierRank = 0,
+  inSuperFlurry = false,
+} = {}) {
+  if (isRiposte) return SUB_BASS_IMPACT_TIERS.RIPOSTE;
+  if (!inSuperFlurry && isFinisher && Number(tierRank) >= 3) {
+    return SUB_BASS_IMPACT_TIERS.ULTRA;
+  }
+  return null;
+}
+
 export const CANONICAL_SIX_ELEMENTS = Object.freeze([
   'FIRE',
   'ICE',
@@ -3217,6 +3240,13 @@ export class CombatFSM {
       });
     }
 
+    const subBassBloomTier = resolveSubBassImpactTier({
+      isRiposte,
+      isFinisher: Boolean(comboRes.isFinisher),
+      tierRank: finisherSpec?.tierRank ?? comboRes.tierRank ?? 0,
+      inSuperFlurry,
+    });
+
     this._emit('PLAYER_SLASH_HIT', {
       dir,
       dirName: DIR_NAMES[dir],
@@ -3225,6 +3255,7 @@ export class CombatFSM {
       apexSpec,
       crescendo,
       escalation,
+      subBassBloomTier,
       inSuperFlurry,
       isRiposte,
       riposteMultiplier: isRiposte ? PERFECT_PARRY_RIPOSTE_SPEC.damageMultiplier : 1.0,

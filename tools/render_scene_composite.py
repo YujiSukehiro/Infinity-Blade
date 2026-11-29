@@ -342,13 +342,18 @@ def rasterize_scene_drawcall(
                 ru = (math.atan2(rx, -rz) / (2.0 * math.pi) + 0.5) % 1.0
                 rv = math.acos(min(1.0, max(-1.0, ry))) / math.pi
                 pr, pg, pb, _ = sample_tex_bilinear(pano_tex, ru, 1.0 - rv)
-                if ny > 0.85 and rough < 0.22:
-                    env_s = (1.18 - rough * 0.65) * ao
+                is_wet_puddle = ny > 0.85 and rough < 0.34
+                if is_wet_puddle:
+                    env_s = (1.56 - rough * 0.85) * ao
+                    puddle_f = min(0.88, 0.22 + 0.72 * ((1.0 - ndotv) ** 2.4)) * max(0.0, (0.34 - rough) / 0.34)
+                    f0_r = max(f0_r, puddle_f)
+                    f0_g = max(f0_g, puddle_f * 0.96)
+                    f0_b = max(f0_b, puddle_f * 0.88)
                 else:
                     env_s = ((max(0.0, 1.0 - rough * 0.82)) ** 1.45) * 0.72 * ao
-                env_r = (pr * 0.85 + sky_col[0] * 0.35) * env_s
-                env_g = (pg * 0.85 + sky_col[1] * 0.35) * env_s
-                env_b = (pb * 0.85 + sky_col[2] * 0.35) * env_s
+                env_r = (pr * 0.88 + sky_col[0] * 0.35) * env_s
+                env_g = (pg * 0.88 + sky_col[1] * 0.35) * env_s
+                env_b = (pb * 0.88 + sky_col[2] * 0.35) * env_s
 
                 # Cycle 14: Clamped Grazing Fresnel Rim Polish (`<= 0.11` linear, modulated by `1.0 - rough`) + Dual-Boot Contact Shadow AO!
                 rim_smooth = max(0.0, 1.0 - rough)
@@ -379,14 +384,31 @@ def rasterize_scene_drawcall(
                 amb_scale = (0.74 + 0.62 * hemi) * ao * ground_ao
                 kd = 1.0 - metal
 
+                # Cycle 18 Candidate #4: Crisp raking Gothic bridge parapet baluster shadow striations on sunlit bridge flagstones!
+                sun_shadow = ground_ao
+                if wpy < 0.24 and ny > 0.72 and sun_dir[0] > 0.45 and sun_dir[2] > 0.50:
+                    # Sun from (+X, +Y, +Z) rakes shadows from the x = +3.62m open-arch Gothic balustrade across the bridge deck
+                    dx_rail = 3.62 - wpx
+                    if 0.05 < dx_rail < 5.6:
+                        z_rail = wpz + dx_rail * (sun_dir[2] / max(0.2, sun_dir[0]))
+                        baluster_phase = math.cos((z_rail / 1.55) * 2.0 * math.pi)
+                        pier_phase = math.cos(((z_rail + 0.8) / 5.4) * 2.0 * math.pi)
+                        reach_fade = max(0.0, min(1.0, (5.6 - dx_rail) / 2.2))
+                        striation = 0.0
+                        if baluster_phase > 0.32:
+                            striation = max(striation, min(1.0, (baluster_phase - 0.32) * 2.4))
+                        if pier_phase > 0.72:
+                            striation = max(striation, min(1.0, (pier_phase - 0.72) * 3.5))
+                        sun_shadow *= 1.0 - 0.58 * striation * reach_fade
+
                 er, eg, eb, _ = sample_tex_bilinear(emissive_tex, u, v)
                 em_r = er * emissive_factor[0] * 2.5
                 em_g = eg * emissive_factor[1] * 2.5
                 em_b = eb * emissive_factor[2] * 2.5
 
-                hr = albedo_r * kd * (sky_col[0] * amb_scale + sun_col[0] * ndotl * ground_ao / math.pi) + (spec_r + env_r * f0_r) * spec_occ + add_rim_r + em_r
-                hg = albedo_g * kd * (sky_col[1] * amb_scale + sun_col[1] * ndotl * ground_ao / math.pi) + (spec_g + env_g * f0_g) * spec_occ + add_rim_g + em_g
-                hb = albedo_b * kd * (sky_col[2] * amb_scale + sun_col[2] * ndotl * ground_ao / math.pi) + (spec_b + env_b * f0_b) * spec_occ + add_rim_b + em_b
+                hr = albedo_r * kd * (sky_col[0] * amb_scale + sun_col[0] * ndotl * sun_shadow / math.pi) + (spec_r * sun_shadow + env_r * f0_r) * spec_occ + add_rim_r + em_r
+                hg = albedo_g * kd * (sky_col[1] * amb_scale + sun_col[1] * ndotl * sun_shadow / math.pi) + (spec_g * sun_shadow + env_g * f0_g) * spec_occ + add_rim_g + em_g
+                hb = albedo_b * kd * (sky_col[2] * amb_scale + sun_col[2] * ndotl * sun_shadow / math.pi) + (spec_b * sun_shadow + env_b * f0_b) * spec_occ + add_rim_b + em_b
 
                 fog_f = min(0.82, max(0.0, 1.0 - math.exp(-((cam_dist * fog_density) ** 1.5))))
                 fb_hdr[y, x, 0] = hr * (1.0 - fog_f) + fog_col[0] * fog_f
@@ -945,7 +967,27 @@ def render_master_live_plate(
     view_rot = np.stack([cam_right, cam_up, -cam_fwd], axis=0).astype(np.float32)
 
     fb_hdr = np.zeros((H, W, 3), dtype=np.float32)
-    fill_equirect_skybox(fb_hdr, pano_lin, view_rot, fov_scale, exposure=zone_lighting["sky_exposure"], yaw_offset=sky_yaw)
+    is_studio_portrait = arena_rel is None and siris_spec is not None
+    if is_studio_portrait:
+        # Cycle 18 Candidate #1: Exact `gold_03` Symmetric Dark Silver-Indigo Storm Studio Backdrop
+        # Tight backlit multi-octave wispy storm-cloud halo behind Siris (`rx=0.18, ry=0.28`) so
+        # outer background wings remain dark obsidian-slate while billowing wisps frame Siris's silhouette!
+        uy = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None]
+        ux = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :]
+        c1 = np.sin(ux * 14.0 + uy * 9.5 + 0.6) * np.cos(ux * 11.2 - uy * 12.5)
+        c2 = 0.55 * np.sin(ux * 31.0 - uy * 23.0 + 1.4) * np.cos(ux * 24.0 + uy * 27.0)
+        c3 = 0.34 * np.sin(ux * 67.0 + uy * 53.0 + 0.9) * np.cos(ux * 59.0 - uy * 47.0)
+        c4 = 0.20 * np.sin(ux * 131.0 - uy * 107.0 + 2.1) * np.cos(ux * 113.0 + uy * 97.0)
+        wisp = np.clip(0.50 + 0.38 * (c1 + c2 + c3 + c4), 0.0, 1.0)
+        ridge = 1.0 - np.abs(2.0 * wisp - 1.0)
+        halo = np.exp(-(((ux - 0.50) / 0.185) ** 4 + ((uy - 0.52) / 0.29) ** 4))
+        ambient_band = np.exp(-(((uy - 0.52) / 0.42) ** 2))
+        cloud_lum = halo * (0.34 + 0.86 * (0.55 * np.power(wisp, 1.25) + 0.45 * np.power(ridge, 2.0))) + 0.045 * ambient_band
+        fb_hdr[..., 0] = 0.010 + 0.088 * cloud_lum
+        fb_hdr[..., 1] = 0.015 + 0.120 * cloud_lum
+        fb_hdr[..., 2] = 0.024 + 0.168 * cloud_lum
+    else:
+        fill_equirect_skybox(fb_hdr, pano_lin, view_rot, fov_scale, exposure=zone_lighting["sky_exposure"], yaw_offset=sky_yaw)
     zbuf = np.full((H, W), np.inf, dtype=np.float32)
     solid_zero = make_solid_tex((0.0, 0.0, 0.0, 1.0))
 
@@ -1002,13 +1044,19 @@ def render_master_live_plate(
 
     vy = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None] - 0.5
     vx = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :] - 0.5
-    vign = np.clip(1.0 - (vx * vx + vy * vy) * 0.68, 0.36, 1.0)
+    vign_strength = 0.18 if is_studio_portrait else 0.68
+    vign = np.clip(1.0 - (vx * vx + vy * vy) * vign_strength, 0.36, 1.0)
     hdr *= vign[..., None]
 
     mapped = (hdr * (2.51 * hdr + 0.03)) / (hdr * (2.43 * hdr + 0.59) + 0.14)
     srgb = np.power(np.clip(mapped, 0.0, 1.0), 1.0 / 2.2)
     if ssaa > 1:
         srgb = srgb.reshape((out_h, ssaa, out_w, ssaa, 3)).mean(axis=(1, 3))
+    # UE3 post-SSAA micro-relief crispness pass (restores 1px chainmail/filigree/rune edge definition softened by 2x2 box filter)
+    detail_gain = 0.54 if is_studio_portrait else 0.16
+    srgb_blur = ndimage.gaussian_filter(srgb, sigma=(0.95, 0.95, 0.0))
+    srgb_sharp = np.clip(srgb + detail_gain * (srgb - srgb_blur), 0.0, 0.974)
+    srgb = np.where(srgb > 0.974, srgb, srgb_sharp)
 
     rgb_u8 = np.clip(srgb * 255.0, 0, 255).astype(np.uint8)
     pil_img = Image.fromarray(rgb_u8)
@@ -1038,14 +1086,14 @@ def main() -> None:
     out_dir = WORKSPACE / "build" / "previews"
     ref_dir = WORKSPACE / "docs" / "reference_standards"
 
-    # 1. Master Live Plate 01 (`gold_01`: Combat Finisher Lunge on `NODE_05` Long Stone Bridge w/ Waist-High Open Gothic Balustrade & Spire Horizon!)
+    # 1. Master Live Plate 01 (`gold_01`: Combat Finisher Lunge on `NODE_05` Long Stone Bridge w/ Raking Baluster Shadow Striations & Spire Horizon!)
     z_gold01 = {
         **ZONE_LIGHTING["ZONE_A"],
-        "sun_dir": np.array([0.56, 0.50, 0.66], dtype=np.float32),
-        "sun_col": np.array([2.85, 2.52, 2.02], dtype=np.float32),
-        "sky_col": np.array([0.23, 0.29, 0.37], dtype=np.float32),
-        "rim_col": np.array([0.82, 0.90, 1.02], dtype=np.float32),
-        "sky_exposure": 1.18,
+        "sun_dir": np.array([0.58, 0.46, 0.67], dtype=np.float32),
+        "sun_col": np.array([3.05, 2.62, 1.98], dtype=np.float32),
+        "sky_col": np.array([0.24, 0.29, 0.36], dtype=np.float32),
+        "rim_col": np.array([0.84, 0.92, 1.04], dtype=np.float32),
+        "sky_exposure": 1.20,
     }
     live_01, m01 = render_master_live_plate(
         out_path=out_dir / "iter13_live_01_combat_finisher.png",
@@ -1073,16 +1121,18 @@ def main() -> None:
         },
         finisher_vfx=True,
         sky_yaw=0.18,
+        sky_tint=np.array([1.14, 1.04, 0.88], dtype=np.float32),
     )
 
-    # 2. Master Live Plate 02 (`gold_02`: Citadel Exterior Sky, 5-Bay Open Gothic Colonnade, Cathedral Spire, Misty Mountains & Wet Puddles!)
+    # 2. Master Live Plate 02 (`gold_02`: Citadel Exterior Golden-Hour Sunset Chroma, 5-Bay Open Colonnade & Specular Rainwater Puddles!)
     z_gold02 = {
         **ZONE_LIGHTING["ZONE_A"],
-        "sun_dir": np.array([0.68, 0.36, -0.64], dtype=np.float32),
-        "sun_col": np.array([3.05, 2.48, 1.74], dtype=np.float32),
-        "sky_col": np.array([0.23, 0.29, 0.37], dtype=np.float32),
-        "rim_col": np.array([0.96, 0.84, 0.68], dtype=np.float32),
-        "sky_exposure": 1.18,
+        "sun_dir": np.array([0.68, 0.34, -0.65], dtype=np.float32),
+        "sun_col": np.array([3.52, 2.62, 1.52], dtype=np.float32),
+        "sky_col": np.array([0.28, 0.27, 0.31], dtype=np.float32),
+        "rim_col": np.array([1.08, 0.88, 0.62], dtype=np.float32),
+        "fog_col": np.array([0.34, 0.29, 0.24], dtype=np.float32),
+        "sky_exposure": 1.28,
     }
     live_02, m02 = render_master_live_plate(
         out_path=out_dir / "iter13_live_02_citadel_architecture.png",
@@ -1092,36 +1142,37 @@ def main() -> None:
         look_target=np.array([0.62, 4.18, -12.4], dtype=np.float32),
         fov_deg=57.0,
         sky_yaw=-0.22,
+        sky_tint=np.array([1.34, 1.04, 0.72], dtype=np.float32),
     )
 
-    # 3. Master Live Plate 03 (`gold_03`: 3-Point Studio Store Portrait — Full Sword Tip Framing, 42° Diagonal Rune Greatsword & #C89B54 Bronze Trim!)
+    # 3. Master Live Plate 03 (`gold_03`: Waist-Up HERO Studio Portrait Framing, Backlit Silver-Indigo Storm Clouds & #C89B54 Bronze Trim!)
     z_gold03 = {
         **ZONE_LIGHTING["ZONE_STORE_STORM"],
-        "sun_dir": np.array([-0.52, 0.56, 0.65], dtype=np.float32),
-        "sun_col": np.array([2.85, 2.74, 2.58], dtype=np.float32),
-        "sky_col": np.array([0.22, 0.27, 0.36], dtype=np.float32),
-        "rim_col": np.array([0.78, 0.90, 1.08], dtype=np.float32),
-        "sky_exposure": 0.40,
+        "sun_dir": np.array([0.28, 0.48, 0.83], dtype=np.float32),
+        "sun_col": np.array([3.28, 3.10, 2.84], dtype=np.float32),
+        "sky_col": np.array([0.28, 0.35, 0.46], dtype=np.float32),
+        "rim_col": np.array([1.12, 1.28, 1.52], dtype=np.float32),
+        "sky_exposure": 0.54,
     }
     live_03, m03 = render_master_live_plate(
         out_path=out_dir / "iter13_live_03_store_portrait.png",
         arena_rel=None,
         zone_lighting=z_gold03,
-        cam_pos=np.array([0.10, 9.10, 2.52], dtype=np.float32),
-        look_target=np.array([0.08, 9.32, 0.0], dtype=np.float32),
-        fov_deg=36.5,
+        cam_pos=np.array([0.15, 9.35, 1.98], dtype=np.float32),
+        look_target=np.array([0.11, 9.44, 0.0], dtype=np.float32),
+        fov_deg=39.5,
         siris_spec={
             "body": "assets/models/equipment/siris_arm_04.glb",
             "helm": "assets/models/equipment/hlm_26.glb",
             "weapon": "assets/models/equipment/wpn_43.glb",
             "shield": "assets/models/equipment/shd_04.glb",
             "pos": [0.0, 8.0, 0.0],
-            "yaw": math.radians(-16.0),
+            "yaw": math.radians(-19.0),
             "anim": "Idle_Store_Portrait",
             "time": 0.12,
         },
-        sky_yaw=0.45,
-        sky_tint=np.array([0.22, 0.29, 0.42], dtype=np.float32),
+        sky_yaw=0.52,
+        sky_tint=np.array([0.34, 0.44, 0.60], dtype=np.float32),
     )
 
     # 4. Master Live Plate 04 (`gold_04`: Throne Cutscene Rule-of-Thirds OTS vs Raidriar Raising The Infinity Blade (`Raidriar_Blade_Skyward`) + Open Ocular Storm Vista!)
@@ -1203,8 +1254,8 @@ def main() -> None:
         draw.text((ox_r + 16, oy + 10), lbl_r, fill=(162, 255, 204))
 
     footer = (
-        "CYCLE 15 MASTER 4x2 GOLD REFERENCE VS LIVE 1920x1080 (2x SSAA) 3D PBR COMPARISON | "
-        "Open Gothic Bridge Parapet Vistas, 5-Bay Colonnade & Cathedral Spire, 42-Deg Store Pose, <=0.11 Rim & Raidriar Skyward Blade"
+        "CYCLE 18 MASTER 4x2 GOLD REFERENCE VS LIVE 1920x1080 (2x SSAA) 3D PBR COMPARISON | "
+        "Baluster Shadow Striations, Sunset Puddle Chroma, Waist-Up HERO Store Framing & Raidriar Skyward Blade"
     )
     draw.text((16, ch * 4 + pad * 5 + 10), footer, fill=(168, 232, 255))
 
