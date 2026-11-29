@@ -23,6 +23,7 @@ Outputs:
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 import re
@@ -47,6 +48,12 @@ EXPECTED_COUNTS = {
     "sfx": 37,
     "music": 11,
 }
+
+# Cycle 22 Strict Mastering Thresholds across ALL 81 .m4a files (33 VO + 37 SFX + 11 Music)
+MAX_ABS_SAMPLE_CEILING = 0.985
+MIN_OVERALL_RMS_DBFS = -38.0
+MAX_ABS_DC_OFFSET = 0.005
+VALID_SAMPLE_RATES_HZ = {44100, 48000}
 
 
 def compute_active_rms_dbfs(mono: np.ndarray, sr: int, gate_db: float = -42.0) -> float:
@@ -84,26 +91,32 @@ def probe_m4a_file(path: Path, category: str, tmp_dir: Path) -> tuple[dict, list
             f"{category}/{path.name}: missing or empty file"
         ]
 
-    # 1. Container / codec header check via `afinfo`
+    # 1. Container / AAC-LC codec header check via `afinfo`
     af = subprocess.run(["/usr/bin/afinfo", str(path)], capture_output=True, text=True)
     if af.returncode != 0:
         errors.append(f"{category}/{path.name}: afinfo failed ({af.stderr.strip()})")
     af_out = af.stdout
     sr_match = re.search(r"(\d+)\s*Hz", af_out)
     dur_match = re.search(r"estimated duration:\s*([\d.]+)\s*sec", af_out)
+    ch_match = re.search(r"(\d+)\s+ch", af_out)
     header_sr = int(sr_match.group(1)) if sr_match else 0
     header_dur = float(dur_match.group(1)) if dur_match else 0.0
-    if "aac" not in af_out.lower():
-        errors.append(f"{category}/{path.name}: expected AAC stream in M4A header")
-    if header_sr < 22050:
-        errors.append(f"{category}/{path.name}: invalid header sample rate {header_sr} Hz")
+    header_channels = int(ch_match.group(1)) if ch_match else 1
+    is_aac_lc = ("aac" in af_out.lower()) and ("he-aac" not in af_out.lower())
+    if not is_aac_lc:
+        errors.append(f"{category}/{path.name}: expected AAC-LC stream in M4A header")
+    if header_sr not in VALID_SAMPLE_RATES_HZ:
+        errors.append(
+            f"{category}/{path.name}: sample rate {header_sr} Hz not in valid {sorted(VALID_SAMPLE_RATES_HZ)} Hz"
+        )
     if header_dur <= 0.10:
         errors.append(f"{category}/{path.name}: header duration {header_dur:.3f}s <= 0.10s")
 
-    # 2. Full PCM Float32 decode via `afconvert`
+    # 2. Full Multi-Channel Float32 PCM decode via `afconvert` at native header sample rate
+    decode_sr = header_sr if header_sr in VALID_SAMPLE_RATES_HZ else 44100
     wav_path = tmp_dir / f"{category}_{path.stem}.wav"
     conv = subprocess.run(
-        ["/usr/bin/afconvert", "-f", "WAVE", "-d", "LEF32@44100", str(path), str(wav_path)],
+        ["/usr/bin/afconvert", "-f", "WAVE", "-d", f"LEF32@{decode_sr}", str(path), str(wav_path)],
         capture_output=True,
         text=True,
     )
@@ -120,22 +133,56 @@ def probe_m4a_file(path: Path, category: str, tmp_dir: Path) -> tuple[dict, list
     if not np.all(np.isfinite(pcm)):
         errors.append(f"{category}/{path.name}: decoded PCM contains NaN or Inf samples")
 
+    total_samples = int(pcm.size)
+    if total_samples == 0:
+        errors.append(f"{category}/{path.name}: decoded 0 PCM samples")
+        return {"file": path.name, "category": category, "valid": False}, errors
+
     mono = np.mean(pcm, axis=1) if pcm.ndim > 1 else pcm
     pcm_dur = float(len(mono)) / float(sr)
     overall_rms = float(np.sqrt(np.mean(np.square(mono)) + 1e-12))
     overall_rms_db = float(20.0 * math.log10(overall_rms + 1e-12))
     active_rms_db = compute_active_rms_dbfs(mono, sr)
-    peak_lin = float(np.max(np.abs(mono))) if len(mono) else 0.0
-    peak_db = float(20.0 * math.log10(peak_lin + 1e-12))
-    dc_offset = float(np.mean(mono)) if len(mono) else 0.0
-    clip_run = max_clipped_run_length(mono, thresh=1.02 if category == "sfx" else 0.9999)
+
+    # Multi-channel true sample peak & clipping ratio across ALL decoded channels
+    max_abs_sample = float(np.max(np.abs(pcm)))
+    peak_db = float(20.0 * math.log10(max_abs_sample + 1e-12))
+    clipped_count = int(np.sum(np.abs(pcm) > MAX_ABS_SAMPLE_CEILING))
+    clipped_sample_ratio = float(clipped_count) / float(total_samples)
+    clip_run = max_clipped_run_length(
+        np.max(np.abs(pcm), axis=1) if pcm.ndim > 1 else pcm,
+        thresh=MAX_ABS_SAMPLE_CEILING,
+    )
+
+    # Worst-channel & mono DC offset
+    if pcm.ndim > 1:
+        ch_means = np.mean(pcm, axis=0)
+        worst_idx = int(np.argmax(np.abs(ch_means)))
+        dc_offset = float(ch_means[worst_idx])
+    else:
+        dc_offset = float(np.mean(pcm))
 
     min_dur = {"vo": 1.10, "sfx": 0.12, "music": 15.0}[category]
-    min_rms_db = {"vo": -28.0, "sfx": -32.0, "music": -20.0}[category]
+    min_rms_db = max(MIN_OVERALL_RMS_DBFS, {"vo": -28.0, "sfx": -32.0, "music": -20.0}[category])
     if pcm_dur < min_dur:
         errors.append(f"{category}/{path.name}: PCM duration {pcm_dur:.3f}s < {min_dur:.2f}s floor")
-    if overall_rms_db < min_rms_db:
-        errors.append(f"{category}/{path.name}: silent/weak overall RMS {overall_rms_db:.2f} dBFS < {min_rms_db:.1f} dBFS")
+    if abs(pcm_dur - header_dur) > 0.15:
+        errors.append(
+            f"{category}/{path.name}: PCM duration ({pcm_dur:.3f}s) diverges from M4A header ({header_dur:.3f}s)"
+        )
+    if overall_rms_db < MIN_OVERALL_RMS_DBFS or overall_rms_db < min_rms_db:
+        errors.append(
+            f"{category}/{path.name}: silent/weak overall RMS {overall_rms_db:.2f} dBFS < {min_rms_db:.1f} dBFS"
+        )
+    if max_abs_sample > MAX_ABS_SAMPLE_CEILING or clipped_count > 0:
+        errors.append(
+            f"{category}/{path.name}: digital clipping burst maxAbsSample={max_abs_sample:.5f} > {MAX_ABS_SAMPLE_CEILING} "
+            f"(clippedSamples={clipped_count}, ratio={clipped_sample_ratio:.6f})"
+        )
+    if abs(dc_offset) > MAX_ABS_DC_OFFSET:
+        errors.append(
+            f"{category}/{path.name}: DC offset |{dc_offset:.6f}| > {MAX_ABS_DC_OFFSET:.3f}"
+        )
     if category == "vo" and not (-17.5 <= active_rms_db <= -12.5):
         errors.append(f"{category}/{path.name}: VO active speech RMS {active_rms_db:.2f} dBFS out of [-17.5, -12.5] dBFS")
     if category == "vo" and peak_db > -0.50:
@@ -144,21 +191,25 @@ def probe_m4a_file(path: Path, category: str, tmp_dir: Path) -> tuple[dict, list
         errors.append(f"{category}/{path.name}: Music RMS {overall_rms_db:.2f} dBFS out of [-18.0, -11.5] dBFS")
     if category == "music" and peak_db > -0.50:
         errors.append(f"{category}/{path.name}: Music post-AAC peak {peak_db:.2f} dBTP > -0.50 dBTP ceiling")
-    if abs(dc_offset) > 0.02:
-        errors.append(f"{category}/{path.name}: excessive DC offset {dc_offset:.4f}")
-    if category in ("vo", "music") and clip_run >= 1:
-        errors.append(f"{category}/{path.name}: post-AAC clipped samples detected ({clip_run} samples >= 0.9999)")
 
     metrics = {
         "file": path.name,
         "category": category,
         "sizeBytes": path.stat().st_size,
+        "codec": "AAC-LC" if is_aac_lc else "UNKNOWN",
+        "aacLcValid": is_aac_lc,
+        "channels": int(pcm.shape[1]) if pcm.ndim > 1 else max(1, header_channels),
         "headerSampleRateHz": header_sr,
+        "headerDurationSec": round(header_dur, 4),
         "pcmDurationSec": round(pcm_dur, 4),
+        "rmsDb": round(overall_rms_db, 2),
         "overallRmsDbfs": round(overall_rms_db, 2),
         "activeRmsDbfs": round(active_rms_db, 2),
+        "maxAbsSample": round(max_abs_sample, 6),
+        "clippedSampleCount": clipped_count,
+        "clippedSampleRatio": round(clipped_sample_ratio, 8),
         "peakDbfs": round(peak_db, 2),
-        "dcOffset": round(dc_offset, 5),
+        "dcOffset": round(dc_offset, 6),
         "maxClipRunSamples": clip_run,
         "valid": len(errors) == 0,
     }
@@ -188,17 +239,23 @@ def run_audit() -> tuple[dict, list[str]]:
 
     with tempfile.TemporaryDirectory() as td_str:
         td = Path(td_str)
+        tasks: list[tuple[str, Path]] = []
         for cat, exp_count in EXPECTED_COUNTS.items():
             cat_dir = AUDIO_ROOT / cat
             files = sorted(cat_dir.glob("*.m4a"))
             if len(files) != exp_count:
                 all_errors.append(f"{cat}: expected {exp_count} .m4a files, found {len(files)}")
             for f in files:
-                m, errs = probe_m4a_file(f, cat, td)
-                audio_metrics[cat].append(m)
-                all_errors.extend(errs)
-                if cat == "vo":
-                    vo_pcm_dur_by_id[f.stem] = m.get("pcmDurationSec", 0.0)
+                tasks.append((cat, f))
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(lambda item: probe_m4a_file(item[1], item[0], td), tasks))
+
+        for (cat, f), (m, errs) in zip(tasks, results):
+            audio_metrics[cat].append(m)
+            all_errors.extend(errs)
+            if cat == "vo":
+                vo_pcm_dur_by_id[f.stem] = m.get("pcmDurationSec", 0.0)
 
     # 3. Verify 1:1 VO catalog sync & tight `durationSec` bounds
     vo_sync_rows = []
@@ -349,12 +406,27 @@ def run_audit() -> tuple[dict, list[str]]:
             all_errors.append(f"webaudio_mixer.js missing Cycle 10 foley token: {req_token}")
 
     elapsed_s = round(time.perf_counter() - t0, 3)
-    total_audio_files = sum(len(v) for v in audio_metrics.values())
+    all_rows = [m for rows in audio_metrics.values() for m in rows]
+    total_audio_files = len(all_rows)
+    waveform_summary = {
+        "maxAbsSampleObserved": round(max((m.get("maxAbsSample", 0.0) for m in all_rows), default=0.0), 6),
+        "maxClippedSampleRatioObserved": round(
+            max((m.get("clippedSampleRatio", 0.0) for m in all_rows), default=0.0), 8
+        ),
+        "minRmsDbObserved": round(min((m.get("rmsDb", 0.0) for m in all_rows), default=0.0), 2),
+        "maxAbsDcOffsetObserved": round(max((abs(m.get("dcOffset", 0.0)) for m in all_rows), default=0.0), 6),
+        "sampleRatesObservedHz": sorted({m.get("headerSampleRateHz", 0) for m in all_rows}),
+        "allAacLcValid": all(bool(m.get("aacLcValid")) for m in all_rows),
+        "clippedFilesCount": sum(1 for m in all_rows if m.get("clippedSampleCount", 0) > 0),
+        "silentFilesCount": sum(1 for m in all_rows if m.get("rmsDb", -999.0) < MIN_OVERALL_RMS_DBFS),
+        "dcOffsetViolationsCount": sum(1 for m in all_rows if abs(m.get("dcOffset", 1.0)) > MAX_ABS_DC_OFFSET),
+    }
     report = {
-        "cycle": 6,
+        "cycle": 22,
         "elapsedSec": elapsed_s,
         "totalAudioFilesAudited": total_audio_files,
         "countsByCategory": {k: len(v) for k, v in audio_metrics.items()},
+        "waveformMasteringSummary": waveform_summary,
         "totalCutscenesAudited": len(cutscenes),
         "totalBeatsAudited": total_beats,
         "playableBeatsAudited": playable_beats,

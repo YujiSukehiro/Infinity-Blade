@@ -5102,6 +5102,94 @@ test('Cycle 21 Full HTML5 Standard Gamepad Duel (8-Way Right-Stick Slashes, Oppo
   game.destroy();
 });
 
+/* -------------------------------------------------------------------------- */
+/* Test 32: Cycle 22 Live Elemental Weapon-Trail Sync (`setWeaponTrailElement`)*/
+/* -------------------------------------------------------------------------- */
+
+test('Cycle 22 Live Elemental Weapon-Trail Sync (setWeaponTrailElement on Weapon Equip, Store Preview, Duel Start & Unequip/Clear)', async () => {
+  const {
+    InfinityBladeGame,
+    HeadlessSceneRenderer,
+    resolveWeaponTrailElement,
+  } = await import('../public/js/main.js');
+  const { grantFreeItemDrop } = await import('../public/js/game/progression_xp.js');
+
+  // 1) Unit-verify `resolveWeaponTrailElement` across all 6 canonical elements + Drain + Physical + Null
+  assert.equal(resolveWeaponTrailElement('wpn_04'), 'FIRE');   // Dawn Blade (Fire)
+  assert.equal(resolveWeaponTrailElement('wpn_05'), 'ICE');    // Wormwood (Ice)
+  assert.equal(resolveWeaponTrailElement('wpn_07'), 'SHOCK');  // Sword of Storms (Shock)
+  assert.equal(resolveWeaponTrailElement('wpn_08'), 'POISON'); // Slither (Poison)
+  assert.equal(resolveWeaponTrailElement('wpn_40'), 'LIGHT');  // Bobi (Light)
+  assert.equal(resolveWeaponTrailElement('wpn_36'), 'DARK');   // Forge (Dark)
+  assert.equal(resolveWeaponTrailElement('wpn_06'), 'DARK');   // Gemini (Drain -> Dark)
+  assert.equal(resolveWeaponTrailElement('wpn_01'), null);     // Steel Sword (Physical -> null)
+  assert.equal(resolveWeaponTrailElement(null), null);
+
+  // 2) Live `InfinityBladeGame` -> `renderer.setWeaponTrailElement(...)` sync on Equip, Store Preview, Duel Start & Clear
+  const renderer = new HeadlessSceneRenderer(960, 540);
+  const trailCalls = [];
+  const origSetTrail = renderer.setWeaponTrailElement.bind(renderer);
+  renderer.setWeaponTrailElement = (elem) => {
+    const applied = origSetTrail(elem);
+    trailCalls.push({ raw: elem ?? null, applied });
+    return applied;
+  };
+
+  const game = new InfinityBladeGame({
+    renderer,
+    rng: () => 0.42,
+  });
+
+  await game.boot({ searchParams: '?autostart=store&fresh=1' });
+  assert.equal(renderer.getWeaponTrailElement(), 'DEFAULT', 'Starter wpn_01 must use DEFAULT forged steel-cyan trail');
+
+  const sixElementBlades = [
+    { id: 'wpn_04', expected: 'FIRE' },
+    { id: 'wpn_05', expected: 'ICE' },
+    { id: 'wpn_07', expected: 'SHOCK' },
+    { id: 'wpn_08', expected: 'POISON' },
+    { id: 'wpn_40', expected: 'LIGHT' },
+    { id: 'wpn_36', expected: 'DARK' },
+  ];
+
+  for (const spec of sixElementBlades) {
+    grantFreeItemDrop(game.slot, spec.id);
+    const res = equipItemOnGame(game, spec.id);
+    assert.equal(res, spec.expected);
+    assert.equal(renderer.getWeaponTrailElement(), spec.expected, `Equipping ${spec.id} must sync ${spec.expected} trail`);
+  }
+
+  function equipItemOnGame(g, itemId) {
+    g.slot.equipped.weapon = itemId;
+    return g.syncEquippedWeaponTrail();
+  }
+
+  // Starting a live duel (`engageCurrentEncounter` with `wpn_07` Shock equipped) resets on clearScene then applies `SHOCK`!
+  equipItemOnGame(game, 'wpn_07');
+  trailCalls.length = 0;
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+  assert.equal(renderer.getWeaponTrailElement(), 'SHOCK', 'Duel start with wpn_07 must set SHOCK weapon trail');
+  assert.equal(trailCalls.some((c) => c.raw === null && c.applied === 'DEFAULT'), true, 'Scene clear must reset weapon trail first');
+  assert.equal(trailCalls[trailCalls.length - 1].applied, 'SHOCK');
+
+  // Prologue (`NODE_00`) uses `PROLOGUE_LOADOUT` (`wpn_10` Claymourn physical -> `DEFAULT`)!
+  await game.enterNode('NODE_00', { autoEngage: true, skipIntro: true });
+  assert.equal(renderer.getWeaponTrailElement(), 'DEFAULT', 'Prologue physical Claymourn must reset trail to DEFAULT');
+
+  // Re-equip elemental blade, then unequip (`null`) and `destroy()` -> resets cleanly to `DEFAULT`!
+  equipItemOnGame(game, 'wpn_40');
+  assert.equal(renderer.getWeaponTrailElement(), 'LIGHT');
+
+  game.slot.equipped.weapon = null;
+  assert.equal(game.syncEquippedWeaponTrail(), 'DEFAULT', 'Unequipping weapon must reset trail to DEFAULT');
+  assert.equal(renderer.getWeaponTrailElement(), 'DEFAULT');
+
+  equipItemOnGame(game, 'wpn_04');
+  assert.equal(renderer.getWeaponTrailElement(), 'FIRE');
+  game.destroy();
+  assert.equal(renderer.getWeaponTrailElement(), 'DEFAULT', 'destroy() must reset weapon trail element to DEFAULT');
+});
+
 
 
 

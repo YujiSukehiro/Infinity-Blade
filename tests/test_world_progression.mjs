@@ -3019,6 +3019,86 @@ test('19. Cycle 20 Exhaustive 22-Node Camera-Rail & 18-Cutscene 60 Hz Frame-by-F
   );
 });
 
+test('20. Cycle 22 Deep PCM Waveform Mastering Audit Across All 81/81 .m4a Files (33 VO + 37 SFX + 11 Music: 0 Clipping, >= -38 dBFS, |DC| <= 0.005, AAC-LC)', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const reportPath = path.join(ROOT_DIR, 'build/audits/iter_06_audio_and_cutscenes_report.json');
+  const pythonBin = path.join(ROOT_DIR, '.venv/bin/python');
+  const auditScript = path.join(ROOT_DIR, 'tools/qa/audit_audio_and_cutscenes.py');
+
+  // Re-run only if Test 12 did not already write the Cycle 22 report in this process
+  let report = fs.existsSync(reportPath) ? JSON.parse(fs.readFileSync(reportPath, 'utf8')) : null;
+  if (!report || report.cycle !== 22 || !report.waveformMasteringSummary) {
+    execFileSync(pythonBin, [auditScript], { cwd: ROOT_DIR, encoding: 'utf8' });
+    report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+  }
+
+  assert.equal(report.totalAudioFilesAudited, 81, 'Must decode-verify all 81 .m4a files');
+  assert.deepEqual(report.countsByCategory, { vo: 33, sfx: 37, music: 11 });
+  assert.equal(report.errorCount, 0, `Audio waveform mastering errors: ${(report.errors || []).join('; ')}`);
+
+  const summary = report.waveformMasteringSummary;
+  assert.ok(summary, 'Expected waveformMasteringSummary block in audit report');
+  assert.equal(summary.allAacLcValid, true, 'All 81 .m4a streams must be valid AAC-LC');
+  assert.equal(summary.clippedFilesCount, 0, 'Zero .m4a files may contain full-scale clipping bursts');
+  assert.equal(summary.silentFilesCount, 0, 'Zero .m4a files may be silent (< -38.0 dBFS)');
+  assert.equal(summary.dcOffsetViolationsCount, 0, 'Zero .m4a files may exceed |dcOffset| <= 0.005');
+  assert.ok(
+    summary.maxAbsSampleObserved <= 0.985,
+    `Global maxAbsSample (${summary.maxAbsSampleObserved}) must be <= 0.985`
+  );
+  assert.equal(summary.maxClippedSampleRatioObserved, 0, 'Global clippedSampleRatio must be strictly 0');
+  assert.ok(
+    summary.minRmsDbObserved >= -38.0,
+    `Global minRmsDb (${summary.minRmsDbObserved} dBFS) must be >= -38.0 dBFS`
+  );
+  assert.ok(
+    summary.maxAbsDcOffsetObserved <= 0.005,
+    `Global max |dcOffset| (${summary.maxAbsDcOffsetObserved}) must be <= 0.005`
+  );
+
+  const voiceLinesJson = JSON.parse(
+    fs.readFileSync(path.join(ROOT_DIR, 'public/assets/data/voice_lines.json'), 'utf8')
+  );
+  const voiceLinesMap = voiceLinesJson.voiceLines || {};
+  assert.equal(Object.keys(voiceLinesMap).length, 33);
+
+  const allMetrics = [
+    ...(report.audioMetrics.vo || []),
+    ...(report.audioMetrics.sfx || []),
+    ...(report.audioMetrics.music || []),
+  ];
+  assert.equal(allMetrics.length, 81);
+
+  for (const m of allMetrics) {
+    const label = `${m.category}/${m.file}`;
+    assert.equal(m.valid, true, `${label} failed mastering audit`);
+    assert.equal(m.aacLcValid, true, `${label} must be AAC-LC`);
+    assert.ok(
+      m.headerSampleRateHz === 44100 || m.headerSampleRateHz === 48000,
+      `${label} sample rate (${m.headerSampleRateHz} Hz) must be 44.1 kHz or 48 kHz`
+    );
+    assert.ok(m.pcmDurationSec > 0 && Number.isFinite(m.pcmDurationSec), `${label} must have positive duration`);
+    assert.ok(
+      m.maxAbsSample <= 0.985,
+      `${label} maxAbsSample (${m.maxAbsSample}) exceeded <= 0.985 ceiling`
+    );
+    assert.equal(m.clippedSampleRatio, 0, `${label} clippedSampleRatio (${m.clippedSampleRatio}) must be 0`);
+    assert.ok(m.rmsDb >= -38.0, `${label} rmsDb (${m.rmsDb} dBFS) fell below -38.0 dBFS`);
+    assert.ok(Math.abs(m.dcOffset) <= 0.005, `${label} |dcOffset| (${m.dcOffset}) exceeded 0.005`);
+
+    if (m.category === 'vo') {
+      const voId = m.file.replace(/\.m4a$/, '');
+      const vlEntry = voiceLinesMap[voId];
+      assert.ok(vlEntry, `Missing voice_lines.json entry for ${voId}`);
+      const padSec = vlEntry.durationSec - m.pcmDurationSec;
+      assert.ok(
+        padSec >= -0.06 && padSec <= 0.75,
+        `${label} duration (${m.pcmDurationSec}s) out of sync with voice_lines.json (${vlEntry.durationSec}s)`
+      );
+    }
+  }
+});
+
 
 
 

@@ -239,6 +239,9 @@ def main() -> None:
     if "--only-iter21-sheet" in sys.argv:
         render_iter21_boss_big_moves_and_zeromech_sheet()
         return
+    if "--only-iter22-sheet" in sys.argv:
+        render_iter22_28titans_active_apex_reach_sheet()
+        return
     t0 = time.perf_counter()
     shared_path = WORKSPACE / "public" / "assets" / "models" / "characters" / "forge_shared_clips.glb"
     arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
@@ -316,6 +319,8 @@ def main() -> None:
         render_iter20_dual_wield_and_giant_disarm_sheet()
     if "--render-iter21-sheet" in sys.argv:
         render_iter21_boss_big_moves_and_zeromech_sheet()
+    if "--render-iter22-sheet" in sys.argv:
+        render_iter22_28titans_active_apex_reach_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -2654,6 +2659,190 @@ def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
         f"(turret_span={turret_span_deg:.1f}deg, jet_apex_norm={jet_apex_norm_m:.3f}m, "
         f"jet_apex_world={jet_apex_world_m:.3f}m, min_foot_y={min(min_turret_foot_y, min_jet_foot_y):.4f}m) "
         f"in {time.perf_counter() - t0:.2f}s"
+    )
+
+
+def render_iter22_28titans_active_apex_reach_sheet() -> None:
+    """
+    Cycle 22 (`#324` Section 5):
+      1. Mounts ALL `28 / 28` Titans (`titan_01..28.glb`) with their canonical `enemies_db.js` weapon (`wpn_*` / `prop_*`)
+         + offhand (`OffhandMountL`) + shield (`shd_*`) at their primary active-swing impact apex.
+      2. Quantitatively verifies forward offensive reach toward the player (`+Z` forward extension `>= 0.45m * h_scale`
+         ahead of pelvis, `0` backward away-from-player swings, `min_foot_y >= -0.025m`).
+      3. Renders a crisp `7 x 4` (`28`-cell, `2688 x 1536` @ `2x SSAA`) PBR All-28-Titans Impact-Apex & Offensive Reach
+         Sheet (`build/previews/iter22_28titans_active_apex_reach_sheet.png`).
+    """
+    from PIL import Image, ImageDraw
+
+    t0 = time.perf_counter()
+    catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
+    titans = sorted(catalog.get("titans", []), key=lambda x: int(x["index"]))
+    assert len(titans) == 28, f"Expected 28 Titans, found {len(titans)}"
+
+    eq_cache: Dict[str, List[Dict]] = {}
+    eq_len_cache: Dict[str, float] = {}
+    fallbacks = {
+        "prop_skeleton_pillar": "wpn_giant_pillar",
+        "prop_stone_pillar": "wpn_giant_pillar",
+        "prop_tree_trunk": "wpn_giant_club",
+    }
+
+    def get_eq(item_id: str | None):
+        if not item_id:
+            return None
+        mid = fallbacks.get(item_id, item_id)
+        if not (mid.startswith("wpn_") or mid.startswith("shd_") or mid.startswith("hlm_")):
+            return None
+        if mid not in eq_cache:
+            gp = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{mid}.glb"
+            if not gp.exists():
+                return None
+            sc_e = rgp.load_scene_from_path_or_bytes(gp)
+            dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+            eq_cache[mid] = dcs_e
+            eq_len_cache[mid] = float(max(dc["v_world"][:, 1].max() for dc in dcs_e))
+        return eq_cache[mid]
+
+    # Canonical primary active-swing impact-apex clip & timestamp per Titan (`titan_01..28`)
+    apex_specs: Dict[str, Tuple[str, float, float]] = {
+        "titan_01": ("Slash_UL2DR", 0.45, 22.0),
+        "titan_02": ("Slash_UL2DR", 0.45, 22.0),
+        "titan_03": ("Slash_L2R", 0.45, 24.0),
+        "titan_04": ("Slash_R2L", 0.45, -24.0),
+        "titan_05": ("Slash_U2D", 0.45, 24.0),
+        "titan_06": ("Slash_DL2UR", 0.45, 22.0),
+        "titan_07": ("Slash_UL2DR", 0.45, 22.0),
+        "titan_08": ("Archarin_Mirror_Fury", 1.06, 22.0),
+        "titan_09": ("Titan_Unblockable_Sky_Cleave", 0.98, 24.0),
+        "titan_10": ("Slash_L2R", 0.45, 24.0),
+        "titan_11": ("Combo_Finish_Huge", 0.58, -22.0),
+        "titan_12": ("Slash_UR2DL", 0.45, -24.0),
+        "titan_13": ("Stab_Thrust", 0.52, 26.0),
+        "titan_14": ("Slash_U2D", 0.45, 24.0),
+        "titan_15": ("Titan_Unblockable_Sky_Cleave", 0.98, 22.0),
+        "titan_16": ("Slash_DR2UL", 0.45, -22.0),
+        "titan_17": ("Slash_UL2DR", 0.45, 22.0),
+        "titan_18": ("Titan_Unblockable_Sky_Cleave", 0.98, 24.0),
+        "titan_19": ("Jester_Owl_Spin_Flip", 0.78, 20.0),
+        "titan_20": ("Dual_Whirlwind", 0.88, -20.0),
+        "titan_21": ("Dual_Cross_Scissor", 0.48, 18.0),
+        "titan_22": ("Giant_Overhead_Smash", 0.82, 26.0),
+        "titan_23": ("Giant_Overhead_Smash", 0.82, -24.0),
+        "titan_24": ("Giant_Pillar_Sweep", 0.80, 24.0),
+        "titan_25": ("Giant_Pillar_Sweep", 0.80, -24.0),
+        "titan_26": ("Mech_Jet_Leap_Slam", 0.98, 24.0),
+        "titan_27": ("ZeroMech_Hydraulic_Slam", 0.98, -24.0),
+        "titan_28": ("ZeroMech_Hydraulic_Slam", 0.98, 24.0),
+    }
+
+    cell_px = 384
+    min_reach_norm = 999.0
+    max_reach_norm = 0.0
+    min_foot_y_all = 999.0
+    backward_swings = 0
+    cells: List[np.ndarray] = []
+    cell_meta: List[Tuple[int, str, str, float]] = []
+
+    for titan in titans:
+        tid = titan["id"]
+        idx = int(titan["index"])
+        cname, t_apex, yaw = apex_specs[tid]
+        eq = titan.get("equipment", {}) or {}
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        anms = {a.name for a in (sc.gltf.animations or [])}
+        assert cname in anms, f"{tid}.glb missing primary strike clip {cname}!"
+
+        bwm = sc.evaluate_world_nodes(None, 0.0)
+        hs = max(0.85, float(bwm[n2i["head"]][1, 3]) / 1.62)
+
+        body_dcs, _, _ = sc.collect_posed_drawcalls(cname, t_apex)
+        wm = sc.evaluate_world_nodes(cname, t_apex)
+        dcs = list(body_dcs)
+
+        wpn_id = eq.get("weaponId")
+        off_id = eq.get("offhandWeaponId")
+        shd_id = eq.get("shieldId")
+
+        wpn_dcs = get_eq(wpn_id)
+        if wpn_dcs is not None and "WeaponMountR" in n2i:
+            dcs.extend(_transform_equip_dcs(wpn_dcs, wm[n2i["WeaponMountR"]]))
+        off_dcs = get_eq(off_id)
+        if off_dcs is not None and "OffhandMountL" in n2i:
+            dcs.extend(_transform_equip_dcs(off_dcs, wm[n2i["OffhandMountL"]]))
+        shd_dcs = get_eq(shd_id)
+        if shd_dcs is not None and "ShieldMountL" in n2i:
+            dcs.extend(_transform_equip_dcs(shd_dcs, wm[n2i["ShieldMountL"]]))
+
+        mid_w = fallbacks.get(wpn_id, wpn_id) if wpn_id else ""
+        wlen = eq_len_cache.get(mid_w, 1.08)
+
+        pz = float(wm[n2i["pelvis"]][2, 3])
+        mw = wm[n2i["WeaponMountR"]]
+        tip_r = mw[:3, 3] + mw[:3, 1] * wlen
+        ext_z = max(float(tip_r[2]), float(mw[2, 3])) - pz
+        if off_dcs is not None and "OffhandMountL" in n2i:
+            ml = wm[n2i["OffhandMountL"]]
+            mid_o = fallbacks.get(off_id, off_id) if off_id else ""
+            olen = eq_len_cache.get(mid_o, 1.05)
+            tip_l = ml[:3, 3] + ml[:3, 1] * olen
+            ext_z = max(ext_z, float(tip_l[2]) - pz, float(ml[2, 3]) - pz)
+
+        reach_norm = ext_z / hs
+        if reach_norm <= 0.0:
+            backward_swings += 1
+        fy = min(float(wm[n2i["foot_l"]][1, 3]), float(wm[n2i["foot_r"]][1, 3]))
+
+        assert reach_norm >= 0.45, f"{tid}::{cname}@{t_apex}s offensive reach {reach_norm:.3f}m < 0.45m * h_scale!"
+        assert fy >= -0.025, f"{tid}::{cname}@{t_apex}s subterranean foot y={fy:.4f}m < -0.025m!"
+        min_reach_norm = min(min_reach_norm, reach_norm)
+        max_reach_norm = max(max_reach_norm, reach_norm)
+        min_foot_y_all = min(min_foot_y_all, fy)
+
+        h_m = 1.85 * float(titan.get("scale", 1.15))
+        fmin = np.array([-h_m * 0.56, -0.02, -h_m * 0.42], dtype=np.float32)
+        fmax = np.array([h_m * 0.56, h_m * 1.12, h_m * 0.62], dtype=np.float32)
+        im_cell = rgp.render_single_view(dcs, fmin, fmax, cell_px, cell_px, yaw_deg=yaw, pitch_deg=8.0, zoom=1.24, ssaa=2)
+        cells.append(im_cell)
+        cell_meta.append((idx, titan["name"], cname, reach_norm))
+
+    assert backward_swings == 0, f"Detected {backward_swings} backward away-from-player swings!"
+
+    # Assemble 7 columns x 4 rows = 28 cells (`2688 x 1536`)
+    rows_img = [np.concatenate(cells[r * 7:(r + 1) * 7], axis=1) for r in range(4)]
+    grid = np.concatenate(rows_img, axis=0)
+    pil = Image.fromarray(grid)
+    draw = ImageDraw.Draw(pil)
+
+    for c in range(1, 7):
+        draw.line([(c * cell_px, 0), (c * cell_px, 4 * cell_px)], fill=(58, 84, 112), width=2)
+    for r in range(1, 4):
+        draw.line([(0, r * cell_px), (7 * cell_px, r * cell_px)], fill=(58, 84, 112), width=2)
+
+    boss_indices = {7, 8, 17, 18, 21, 25, 28}
+    for i, (idx, tname, cname, r_norm) in enumerate(cell_meta):
+        r, c = divmod(i, 7)
+        x0, y0 = c * cell_px + 6, r * cell_px + 6
+        short_n = tname.replace(", The God King", "").replace("The ", "")
+        short_c = (
+            cname.replace("Titan_Unblockable_", "")
+            .replace("ZeroMech_", "")
+            .replace("Archarin_", "")
+            .replace("Giant_", "")
+        )
+        lbl1 = f"#{idx:02d} {short_n}"
+        lbl2 = f"{short_c} | +{r_norm:.2f}x"
+        draw.rectangle([x0 - 3, y0 - 2, x0 + cell_px - 12, y0 + 30], fill=(8, 13, 20))
+        draw.text((x0, y0), lbl1, fill=(255, 214, 102) if idx in boss_indices else (210, 238, 255))
+        draw.text((x0, y0 + 14), lbl2, fill=(116, 232, 184))
+
+    out_png = WORKSPACE / "build" / "previews" / "iter22_28titans_active_apex_reach_sheet.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil.save(out_png, format="PNG")
+    print(
+        f"[render_iter22_28titans_active_apex_reach_sheet] Saved {out_png} "
+        f"(28/28 Titans, min_reach={min_reach_norm:.3f}x, max_reach={max_reach_norm:.3f}x, "
+        f"backward_swings={backward_swings}, min_foot_y={min_foot_y_all:.4f}m) in {time.perf_counter() - t0:.2f}s"
     )
 
 

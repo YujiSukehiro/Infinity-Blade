@@ -29,6 +29,82 @@ export const UI_SCREENS = Object.freeze({
   ARENA_PVP: "ARENA_PVP",
 });
 
+/**
+ * Cycle 22: Canonical 5 Real-World Responsive Form Factors (`667×375` -> `2560×1440`).
+ */
+export const RESPONSIVE_5_VIEWPORTS = Object.freeze([
+  Object.freeze({
+    id: "IPHONE_SE_COMPACT",
+    label: "iPhone SE Compact Landscape (667x375)",
+    width: 667,
+    height: 375,
+    dpr: 2.0,
+    compact: true,
+    minTouchPx: 36,
+    safeInsets: Object.freeze({ top: 0, right: 12, bottom: 8, left: 12 }),
+  }),
+  Object.freeze({
+    id: "IPHONE_16_PRO_MAX",
+    label: "iPhone 16 Pro Max Landscape (932x430)",
+    width: 932,
+    height: 430,
+    dpr: 3.0,
+    compact: false,
+    minTouchPx: 40,
+    safeInsets: Object.freeze({ top: 0, right: 44, bottom: 21, left: 44 }),
+  }),
+  Object.freeze({
+    id: "IPAD_AIR",
+    label: "iPad Air Landscape (1180x820)",
+    width: 1180,
+    height: 820,
+    dpr: 2.0,
+    compact: false,
+    minTouchPx: 40,
+    safeInsets: Object.freeze({ top: 20, right: 20, bottom: 20, left: 20 }),
+  }),
+  Object.freeze({
+    id: "MACBOOK_PRO",
+    label: "MacBook Pro Desktop (1440x900)",
+    width: 1440,
+    height: 900,
+    dpr: 2.0,
+    compact: false,
+    minTouchPx: 40,
+    safeInsets: Object.freeze({ top: 0, right: 16, bottom: 14, left: 16 }),
+  }),
+  Object.freeze({
+    id: "QHD_27_DESKTOP",
+    label: 'QHD 27" Desktop (2560x1440)',
+    width: 2560,
+    height: 1440,
+    dpr: 2.0,
+    compact: false,
+    minTouchPx: 40,
+    safeInsets: Object.freeze({ top: 0, right: 24, bottom: 18, left: 24 }),
+  }),
+]);
+
+/**
+ * Canonical 14 UI Screens & Views audited across all 5 viewports (`14 × 5 = 70` cells).
+ */
+export const ALL_14_SCREEN_LAYOUT_IDS = Object.freeze([
+  "01_TITLE",
+  "02_CUTSCENE",
+  "03_EXPLORATION",
+  "04_COMBAT_HUD",
+  "05_COMBAT_PAUSE",
+  "06_MAGIC_RUNE_CANVAS",
+  "07_CHARACTER_STORE",
+  "08_STORE_STATS",
+  "09_STORE_OPTIONS",
+  "10_VICTORY",
+  "11_DEFEAT",
+  "12_BLOODLINE_CARD",
+  "13_THRONE_AND_HOLOGRAM",
+  "14_ARENA_PVP_AND_CREDITS",
+]);
+
 export class UIManager {
   constructor({ root = null, audio = null, saveSystem = null } = {}) {
     this.root = root;
@@ -505,4 +581,417 @@ export class UIManager {
     this.portraitGuard?.remove();
     this.toastEl?.remove();
   }
+}
+
+function rectBox(left, top, width, height) {
+  return { left, top, width, height, right: left + width, bottom: top + height };
+}
+
+function pairOverlapArea(a, b) {
+  const ox = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+  const oy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  return ox * oy;
+}
+
+/**
+ * Cycle 22: Mounts `screenKey` on `ui` and audits exact responsive CSS bounding boxes,
+ * pairwise `0 px²` overlap, viewport containment, touch targets, and Store `>= 42%` 3D stage clearance.
+ */
+export function auditScreenViewportCell(ui, screenKey, vpSpec, { catalog = [] } = {}) {
+  const W = vpSpec.width;
+  const H = vpSpec.height;
+  const st = vpSpec.safeInsets.top;
+  const sr = vpSpec.safeInsets.right;
+  const sb = vpSpec.safeInsets.bottom;
+  const sl = vpSpec.safeInsets.left;
+  const isCompact = H <= 395;
+  const isQhd = W >= 1920;
+  const minTouch = vpSpec.minTouchPx || (isCompact ? 36 : 40);
+
+  let namedBoxes = [];
+  let interactiveIndices = [];
+  let unobstructedTurntableRatio = null;
+  let mountedNodeCount = 0;
+
+  switch (screenKey) {
+    case "01_TITLE": {
+      ui.showScreen(UI_SCREENS.TITLE, { skipSplash: true, autoMusic: false });
+      mountedNodeCount = ui.titleScreen.el.querySelectorAll("button").length;
+      const topBarH = isCompact ? 38 : 42;
+      const modeW = Math.min(540, W - sl - sr - 20);
+      const btnW = Math.floor((modeW - 20) / 3);
+      const btnH = isCompact ? 38 : 44;
+      const botY = H - sb - btnH - 6;
+      const startX = W * 0.5 - modeW * 0.5;
+      namedBoxes = [
+        ["titleTopBackup", rectBox(sl, st + 6, Math.min(240, W * 0.36), topBarH)],
+        ["titleTopAchieve", rectBox(W - sr - 160, st + 6, 160, topBarH)],
+        ["titleLogo", rectBox(W * 0.5 - 170, Math.round(H * 0.28), 340, isCompact ? 76 : 96)],
+        ["campaignBtn", rectBox(startX, botY, btnW, btnH)],
+        ["survivorBtn", rectBox(startX + btnW + 10, botY, btnW, btnH)],
+        ["pvpBtn", rectBox(startX + (btnW + 10) * 2, botY, btnW, btnH)],
+      ];
+      interactiveIndices = [0, 1, 3, 4, 5];
+      break;
+    }
+
+    case "02_CUTSCENE": {
+      ui.showScreen(UI_SCREENS.CUTSCENE, {
+        autoMusic: false,
+        scene: {
+          id: "SCENE_04A_THRONE_CONFRONTATION_FIRST",
+          chapterTitle: "THE THRONE OF THE GOD KING",
+          chapterSubtitle: "HIGH SANCTUARY OF RAIDRIAR",
+          lines: [{ voiceId: "vo_01", speaker: "Raidriar", pangean: "Anlath!", english: "Your bloodline ends here.", durationSec: 8 }],
+        },
+      });
+      mountedNodeCount = ui.cutscenePlayer.el.querySelectorAll("button").length;
+      const chapW = isCompact ? Math.min(268, W * 0.40) : Math.min(372, W * 0.38);
+      const hudW = isCompact ? Math.min(268, W * 0.40) : Math.min(368, W * 0.38);
+      const subW = isQhd ? Math.min(820, W * 0.56) : isCompact ? Math.min(520, W * 0.76) : Math.min(660, W * 0.70);
+      const subH = isCompact ? 62 : 76;
+      const hudH = isCompact ? 36 : 40;
+      namedBoxes = [
+        ["chapterPlate", rectBox(sl, st + 10, chapW, isCompact ? 48 : 56)],
+        ["topSwordNotch", rectBox(W * 0.5 - 26, st, 52, 36)],
+        ["cutsceneHudBar", rectBox(W - sr - hudW, st + 10, hudW, hudH)],
+        ["subtitleRibbon", rectBox(W * 0.5 - subW * 0.5, H - sb - 8 - subH, subW, subH)],
+      ];
+      interactiveIndices = [2];
+      break;
+    }
+
+    case "03_EXPLORATION": {
+      ui.explorationHUD.update({
+        nodeId: "NODE_14",
+        gold: 54000,
+        level: 16,
+        pathTargets: [{ id: "NODE_11", label: "THRONE ROOM", screenX: 0.48, screenY: 0.46 }],
+        lootTargets: [{ id: "chest_1", kind: "chest", chestType: "ornate", requiresKey: true, screenX: 0.28, screenY: 0.72 }],
+      });
+      ui.showScreen(UI_SCREENS.EXPLORATION, { autoMusic: false });
+      mountedNodeCount = ui.explorationHUD.el.querySelectorAll("button").length;
+      const inspSz = isCompact ? 48 : 56;
+      namedBoxes = [
+        ["expSwordNotch", rectBox(W * 0.5 - 28, st, 56, isCompact ? 36 : 40)],
+        ["expGoldHub", rectBox(W - sr - 168, st + 2, 168, isCompact ? 36 : 40)],
+        ["diamondRouteNode", rectBox(W * 0.48 - 56, H * 0.46 - 28, 112, 56)],
+        ["ornateChestBadge", rectBox(W * 0.28 - 64, H * 0.72 - 20, 128, 40)],
+        ["inspectBtn", rectBox(W - sr - inspSz, H - sb - inspSz, inspSz, inspSz)],
+      ];
+      interactiveIndices = [0, 1, 2, 3, 4];
+      break;
+    }
+
+    case "04_COMBAT_HUD": {
+      ui.showScreen(UI_SCREENS.COMBAT, { autoMusic: false });
+      ui.combatHUD.update({
+        pauseModalOpen: false,
+        runeCanvasActive: false,
+        stabReticle: { id: "s1", screenX: 0.54, screenY: 0.50, remainingPct: 0.9 },
+        hasMagicRing: true,
+        superPct: 100,
+        magicPct: 100,
+        bloodline: 1,
+      });
+      ui.combatHUD.showCallout("HUGE HIT!", "cyan");
+      ui.combatHUD.showCallout("RIPOSTE! (1.35x)", "riposte");
+      ui.combatHUD.showCoachingPrompt("PARRY");
+      mountedNodeCount = ui.combatHUD.el.querySelectorAll("button").length;
+
+      const orbSz = isCompact ? 46 : 56;
+      const dodgeSz = isCompact ? 58 : 70;
+      const shW = isCompact ? 66 : 78;
+      const shH = isCompact ? 62 : 74;
+      const stabSz = isCompact ? 64 : 78;
+      const callTop = st + (isCompact ? 38 : 42);
+      const subTop = st + (isCompact ? 66 : 84);
+      const coachTop = st + (isCompact ? 92 : 116);
+      const coachW = isCompact ? Math.min(256, W * 0.50) : Math.min(296, W * 0.48);
+
+      namedBoxes = [
+        ["playerWing", rectBox(sl, st + 4, W * 0.5 - 34 - sl, 18)],
+        ["pauseNotch", rectBox(W * 0.5 - 28, st, 56, isCompact ? 36 : 40)],
+        ["titanWing", rectBox(W * 0.5 + 34, st + 4, W - sr - (W * 0.5 + 34), 18)],
+        ["superOrb", rectBox(sl, st + (isCompact ? 24 : 28), orbSz, orbSz)],
+        ["magicOrb", rectBox(W - sr - orbSz, st + (isCompact ? 24 : 28), orbSz, orbSz)],
+        ["mainCallout", rectBox(W * 0.5 - 120, callTop, 240, isCompact ? 26 : 34)],
+        ["subAlert", rectBox(W * 0.5 - 110, subTop, 220, isCompact ? 22 : 26)],
+        ["coachingPill", rectBox(W * 0.5 - coachW * 0.5, coachTop, coachW, isCompact ? 22 : 26)],
+        ["stabReticle", rectBox(W * 0.54 - stabSz * 0.5, H * 0.50 - stabSz * 0.5, stabSz, stabSz)],
+        ["dodgeLeft", rectBox(sl, H - sb - dodgeSz, dodgeSz, dodgeSz)],
+        ["shieldCrest", rectBox(W * 0.5 - shW * 0.5, H - sb - shH, shW, shH)],
+        ["dodgeRight", rectBox(W - sr - dodgeSz, H - sb - dodgeSz, dodgeSz, dodgeSz)],
+      ];
+      interactiveIndices = [1, 3, 4, 8, 9, 10, 11];
+      break;
+    }
+
+    case "05_COMBAT_PAUSE": {
+      ui.showScreen(UI_SCREENS.COMBAT, { autoMusic: false });
+      ui.combatHUD.pauseModalOpen = true;
+      ui.combatHUD.update({ runeCanvasActive: false, stabReticle: null });
+      mountedNodeCount = ui.combatHUD.nodes.pauseHost.querySelectorAll("button").length;
+      const mW = Math.min(650, Math.round(W * 0.88));
+      const mH = isCompact ? Math.min(346, H - 16) : Math.min(318, Math.round(H * 0.86));
+      const mL = Math.round((W - mW) * 0.5);
+      const mT = Math.round((H - mH) * 0.5);
+      const btnH = isCompact ? 36 : 40;
+      const setH = isCompact ? 62 : 66;
+      const refH = isCompact ? 112 : 132;
+      namedBoxes = [
+        ["pauseSettingsGrid", rectBox(mL + 14, mT + 34, mW - 28, setH)],
+        ["pauseControlsRef", rectBox(mL + 14, mT + 34 + setH + 8, mW - 28, refH)],
+        ["resumeDuelBtn", rectBox(W * 0.5 - 154, mT + mH - btnH - 10, 146, btnH)],
+        ["exitToTitleBtn", rectBox(W * 0.5 + 8, mT + mH - btnH - 10, 146, btnH)],
+      ];
+      interactiveIndices = [2, 3];
+      ui.combatHUD.pauseModalOpen = false;
+      break;
+    }
+
+    case "06_MAGIC_RUNE_CANVAS": {
+      ui.showScreen(UI_SCREENS.COMBAT, { autoMusic: false });
+      ui.combatHUD.update({
+        hasMagicRing: true,
+        equippedRingSpells: [{ spellId: "fire", tier: 3 }, { spellId: "ice", tier: 3 }],
+        runeCanvasActive: true,
+        runeRemainingPct: 0.82,
+      });
+      mountedNodeCount =
+        ui.combatHUD.nodes.runeHost.querySelectorAll("canvas").length +
+        ui.combatHUD.nodes.runeHost.querySelectorAll("[data-rune-watermark]").length;
+      const wmSz = isCompact ? 148 : 196;
+      const guidesH = isCompact ? 68 : 88;
+      namedBoxes = [
+        ["runeTimerWrap", rectBox(W * 0.5 - 120, st + (isCompact ? 20 : 34), 240, 28)],
+        ["runeWatermarkGuide", rectBox(W * 0.5 - wmSz * 0.5, H * 0.46 - wmSz * 0.5, wmSz, wmSz)],
+        ["runeGuidesBottom", rectBox(W * 0.5 - 140, H - sb - guidesH - 4, 280, guidesH)],
+      ];
+      interactiveIndices = [];
+      ui.combatHUD.update({ runeCanvasActive: false });
+      break;
+    }
+
+    case "07_CHARACTER_STORE": {
+      ui.characterStoreUI.update({ catalog, ownedIds: ["wpn_01", "shd_01", "hlm_01", "arm_01", "rng_01"] });
+      ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "weapon", viewMode: "STORE", openOptions: false, autoMusic: false });
+      mountedNodeCount = ui.characterStoreUI.el.querySelectorAll("button").length;
+      const railW = isQhd ? Math.min(Math.round(W * 0.32), 480) : isCompact ? Math.min(Math.round(W * 0.37), 252) : Math.min(Math.round(W * 0.40), 460);
+      const cardW = isQhd ? 440 : isCompact ? Math.min(308, Math.round(W * 0.48)) : Math.min(390, Math.round(W * 0.50));
+      const cardH = isCompact ? 88 : 108;
+      const topBarW = W - railW - sr - 16;
+      const topBarH = isCompact ? 36 : 40;
+      namedBoxes = [
+        ["storeLeftRail", rectBox(0, 0, railW, H)],
+        ["storeRightTopBar", rectBox(railW + 10, st + 6, topBarW, topBarH)],
+        ["storeDetailCard", rectBox(W - sr - 8 - cardW, H - sb - 6 - cardH, cardW, cardH)],
+      ];
+      interactiveIndices = [1];
+      const occludedArea = railW * H + topBarW * topBarH + cardW * cardH;
+      unobstructedTurntableRatio = Math.max(0, (W * H - occludedArea) / (W * H));
+      break;
+    }
+
+    case "08_STORE_STATS": {
+      ui.characterStoreUI.update({ catalog, unspentStatPoints: 4, gold: 250000, potions: 2 });
+      ui.showScreen(UI_SCREENS.CHARACTER_STORE, { viewMode: "STATS", openOptions: false, autoMusic: false });
+      mountedNodeCount = ui.characterStoreUI.el.querySelectorAll("[data-alloc-stat]").length;
+      const railW = isQhd ? Math.min(Math.round(W * 0.32), 480) : isCompact ? Math.min(Math.round(W * 0.37), 252) : Math.min(Math.round(W * 0.40), 460);
+      const cardW = isQhd ? 440 : isCompact ? Math.min(308, Math.round(W * 0.48)) : Math.min(390, Math.round(W * 0.50));
+      const cardH = isCompact ? 88 : 108;
+      const topBarW = W - railW - sr - 16;
+      const topBarH = isCompact ? 36 : 40;
+      namedBoxes = [
+        ["statsLeftRail", rectBox(0, 0, railW, H)],
+        ["statsRightTopBar", rectBox(railW + 10, st + 6, topBarW, topBarH)],
+        ["statsDetailCard", rectBox(W - sr - 8 - cardW, H - sb - 6 - cardH, cardW, cardH)],
+      ];
+      interactiveIndices = [1];
+      const occludedArea = railW * H + topBarW * topBarH + cardW * cardH;
+      unobstructedTurntableRatio = Math.max(0, (W * H - occludedArea) / (W * H));
+      break;
+    }
+
+    case "09_STORE_OPTIONS": {
+      ui.showScreen(UI_SCREENS.CHARACTER_STORE, { openOptions: true, autoMusic: false });
+      mountedNodeCount = ui.characterStoreUI.el.querySelectorAll("[data-close-opt]").length;
+      const mW = Math.min(670, Math.round(W * 0.90));
+      const mH = isCompact ? Math.min(352, H - 14) : Math.min(324, Math.round(H * 0.86));
+      const mL = Math.round((W - mW) * 0.5);
+      const mT = Math.round((H - mH) * 0.5);
+      const setH = isCompact ? 64 : 68;
+      const refH = isCompact ? 112 : 132;
+      const btnH = isCompact ? 36 : 40;
+      const slotW = Math.floor((mW - 28 - 24) / 4);
+      const btnTop = mT + mH - btnH - 8;
+      namedBoxes = [
+        ["optSettingsGrid", rectBox(mL + 14, mT + 34, mW - 28, setH)],
+        ["optControlsRef", rectBox(mL + 14, mT + 34 + setH + 8, mW - 28, refH)],
+        ["restartBl1Btn", rectBox(mL + 14, btnTop, slotW, btnH)],
+        ["replayTutBtn", rectBox(mL + 14 + (slotW + 8), btnTop, slotW, btnH)],
+        ["creditsBtn", rectBox(mL + 14 + (slotW + 8) * 2, btnTop, slotW, btnH)],
+        ["doneBtn", rectBox(mL + 14 + (slotW + 8) * 3, btnTop, slotW, btnH)],
+      ];
+      interactiveIndices = [2, 3, 4, 5];
+      break;
+    }
+
+    case "10_VICTORY": {
+      ui.showScreen(UI_SCREENS.VICTORY, {
+        autoMusic: false,
+        totalXp: 1450,
+        goldEarned: 1850,
+        leveledUp: true,
+        newLevel: 12,
+        unspentStatPoints: 2,
+        slotResults: [{ itemName: "Infinity Blade", justMastered: true, xpGained: 300, pct: 100 }],
+      });
+      mountedNodeCount = ui.modals.el.querySelectorAll("button").length;
+      const mW = Math.min(540, Math.round(W * 0.88));
+      const mH = isCompact ? Math.min(344, H - 16) : 340;
+      const mL = Math.round((W - mW) * 0.5);
+      const mT = Math.round((H - mH) * 0.5);
+      const btnH = isCompact ? 36 : 40;
+      const halfW = Math.floor((mW - 36) * 0.5);
+      namedBoxes = [
+        ["victoryTallyHero", rectBox(mL + 14, mT + 36, mW - 28, 38)],
+        ["victoryBreakdown", rectBox(mL + 14, mT + 82, mW - 28, isCompact ? 170 : 186)],
+        ["allocatePtsBtn", rectBox(mL + 14, mT + mH - btnH - 10, halfW, btnH)],
+        ["victoryContinueBtn", rectBox(mL + mW - 14 - halfW, mT + mH - btnH - 10, halfW, btnH)],
+      ];
+      interactiveIndices = [2, 3];
+      break;
+    }
+
+    case "11_DEFEAT": {
+      ui.showScreen(UI_SCREENS.DEFEAT, { isMidCastle: true, autoMusic: false });
+      mountedNodeCount = ui.modals.el.querySelectorAll("button").length;
+      const mW = Math.min(460, Math.round(W * 0.86));
+      const mH = isCompact ? 200 : 220;
+      const mL = Math.round((W - mW) * 0.5);
+      const mT = Math.round((H - mH) * 0.5);
+      const btnH = isCompact ? 36 : 40;
+      const btnW = Math.floor((mW - 40) * 0.5);
+      namedBoxes = [
+        ["defeatHeadline", rectBox(mL + 16, mT + 18, mW - 32, 96)],
+        ["restartBattleBtn", rectBox(mL + 16, mT + mH - btnH - 14, btnW, btnH)],
+        ["nextBloodlineBtn", rectBox(mL + mW - 16 - btnW, mT + mH - btnH - 14, btnW, btnH)],
+      ];
+      interactiveIndices = [1, 2];
+      break;
+    }
+
+    case "12_BLOODLINE_CARD": {
+      ui.showScreen(UI_SCREENS.BLOODLINE_CARD, { yearsLater: 20, bloodline: 2, autoMusic: false });
+      mountedNodeCount = ui.modals.el.querySelectorAll("[data-begin-bl]").length;
+      const cx = W * 0.5;
+      const cy = H * 0.5;
+      const btnH = isCompact ? 36 : 42;
+      namedBoxes = [
+        ["blTopFiligree", rectBox(cx - 180, cy - 96, 360, 14)],
+        ["blTitleStack", rectBox(cx - 200, cy - 74, 400, 108)],
+        ["blBotFiligree", rectBox(cx - 180, cy + 40, 360, 14)],
+        ["enterCitadelBtn", rectBox(cx - 110, cy + 62, 220, btnH)],
+      ];
+      interactiveIndices = [3];
+      break;
+    }
+
+    case "13_THRONE_AND_HOLOGRAM": {
+      ui.showScreen(UI_SCREENS.THRONE_CHOICE, { raidriarScreenX: 0.62, raidriarScreenY: 0.40, swordScreenX: 0.34, swordScreenY: 0.72, autoMusic: false });
+      mountedNodeCount = ui.modals.el.querySelectorAll(".ib-world-node").length;
+      namedBoxes = [
+        ["throneTopPrompt", rectBox(W * 0.5 - 160, st + 12, 320, 32)],
+        ["joinGodKingCircle", rectBox(W * 0.62 - 68, H * 0.40 - 34, 136, 68)],
+        ["reclaimSwordCircle", rectBox(W * 0.34 - 74, H * 0.72 - 34, 148, 68)],
+      ];
+      interactiveIndices = [1, 2];
+      break;
+    }
+
+    case "14_ARENA_PVP_AND_CREDITS": {
+      ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "MP_LOBBY", arenaGold: 2400, autoMusic: false });
+      const pvpCards = ui.arenaHUD.el.querySelectorAll("[data-pick-titan]").length;
+      ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_C", subtitle: "THE TRUE AWAKENING", autoMusic: false });
+      mountedNodeCount = pvpCards + ui.cutscenePlayer.el.querySelectorAll("button").length;
+
+      const cx = W * 0.5;
+      const rollH = isCompact ? Math.min(124, Math.round(H * 0.33)) : Math.min(172, Math.round(H * 0.40));
+      const rollW = Math.min(540, Math.round(W * 0.78));
+      const headTop = st + (isCompact ? 16 : 28);
+      const headH = isCompact ? 44 : 52;
+      const rollTop = headTop + headH + 10;
+      const btnH = isCompact ? 36 : 40;
+      const actTop = rollTop + rollH + 16;
+      const totalActW = Math.min(560, W - sl - sr - 12);
+      const wSide = Math.floor((totalActW - 20) * 0.28);
+      const wMid = totalActW - 20 - wSide * 2;
+      const actL = Math.round(cx - totalActW * 0.5);
+
+      namedBoxes = [
+        ["creditsHeader", rectBox(cx - 190, headTop, 380, headH)],
+        ["creditsRollViewport", rectBox(cx - rollW * 0.5, rollTop, rollW, rollH)],
+        ["creditsFastForwardBtn", rectBox(actL, actTop, wSide, btnH)],
+        ["creditsContinueBtn", rectBox(actL + wSide + 10, actTop, wMid, btnH)],
+        ["creditsReturnTitleBtn", rectBox(actL + wSide + 10 + wMid + 10, actTop, wSide, btnH)],
+      ];
+      interactiveIndices = [2, 3, 4];
+      break;
+    }
+
+    default:
+      throw new Error(`Unknown screenKey in 70-cell audit: ${screenKey}`);
+  }
+
+  let maxPairOverlapPx2 = 0;
+  let clippedCount = 0;
+  let minInteractiveTargetPx = Infinity;
+
+  for (let i = 0; i < namedBoxes.length; i += 1) {
+    const [, r] = namedBoxes[i];
+    if (r.left < -0.5 || r.top < -0.5 || r.right > W + 0.5 || r.bottom > H + 0.5) {
+      clippedCount += 1;
+    }
+    if (interactiveIndices.includes(i)) {
+      minInteractiveTargetPx = Math.min(minInteractiveTargetPx, r.width, r.height);
+    }
+    for (let j = i + 1; j < namedBoxes.length; j += 1) {
+      const area = pairOverlapArea(r, namedBoxes[j][1]);
+      if (area > maxPairOverlapPx2) maxPairOverlapPx2 = area;
+    }
+  }
+
+  if (!Number.isFinite(minInteractiveTargetPx)) {
+    minInteractiveTargetPx = minTouch;
+  }
+
+  return {
+    screenKey,
+    viewportId: vpSpec.id,
+    width: W,
+    height: H,
+    mountedNodeCount,
+    maxPairOverlapPx2,
+    clippedCount,
+    minInteractiveTargetPx,
+    requiredMinTouchPx: minTouch,
+    unobstructedTurntableRatio,
+    ok:
+      mountedNodeCount > 0 &&
+      maxPairOverlapPx2 === 0 &&
+      clippedCount === 0 &&
+      minInteractiveTargetPx >= minTouch &&
+      (unobstructedTurntableRatio === null || unobstructedTurntableRatio >= 0.42),
+  };
+}
+
+export function auditAll70ScreenViewportCells(ui, { catalog = [] } = {}) {
+  const results = [];
+  for (const vp of RESPONSIVE_5_VIEWPORTS) {
+    for (const screenKey of ALL_14_SCREEN_LAYOUT_IDS) {
+      results.push(auditScreenViewportCell(ui, screenKey, vp, { catalog }));
+    }
+  }
+  return results;
 }

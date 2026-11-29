@@ -36,6 +36,7 @@ import {
   computeHumanFairWindupSec,
   isParryAngleValid,
 } from '../public/js/combat/enemy_ai.js';
+import { resolveTitanSwingAnimAndSpeed } from '../public/js/main.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE_ROOT = path.resolve(__dirname, '..');
@@ -679,6 +680,88 @@ test('10. Cycle 21 RIG_E_MECH (E1/E2 Chains, >=620ms Heavy Laser/Leap Floors, <5
     const shockAtk = golem.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: 'Shock', weaponElemDmg: 200 });
     assert.equal(shockAtk.elementalDamage, 100, `${golemId} must halve Shock damage (0.5x resistance)`);
   }
+});
+
+test('11. Cycle 22 All-16-Attack-Chains (`A1..GK-3`) x All-28-Titans Zero-Fallback `.glb` Strike-Clip Coverage Audit', () => {
+  function readGlbAnimations(glbAbsPath) {
+    const buf = fs.readFileSync(glbAbsPath);
+    assert.equal(buf.readUInt32LE(0), 0x46546c67, `${glbAbsPath} must have glTF magic header`);
+    const jsonChunkLen = buf.readUInt32LE(12);
+    const gltfJson = JSON.parse(buf.subarray(20, 20 + jsonChunkLen).toString('utf8'));
+    const names = new Set((gltfJson.animations || []).map((a) => a.name));
+    return {
+      names,
+      animArray: [...names].map((name) => ({ name, duration: 1.25 })),
+    };
+  }
+
+  const allChainIds = Object.keys(ATTACK_CHAINS);
+  assert.equal(allChainIds.length, 16, 'Must audit all 16 canonical IB1 attack chains (A1..GK-3)');
+  const coveredChains = new Set();
+  let auditedStrikePairs = 0;
+
+  for (const titan of TITANS_DB) {
+    const glbPath = path.join(WORKSPACE_ROOT, 'public', titan.modelPath);
+    assert.ok(fs.existsSync(glbPath), `Missing Titan GLB: ${glbPath}`);
+    const { names: glbAnimSet, animArray } = readGlbAnimations(glbPath);
+
+    // Every Titan GLB must also carry core combat state clips (`Idle_Combat`, `Intro_Taunt`, `Dizzy_Stun_Open`, `Death_Collapse`)
+    for (const coreClip of ['Idle_Combat', 'Intro_Taunt', 'Dizzy_Stun_Open', 'Death_Collapse', 'Clash_Strain_Loop']) {
+      assert.ok(glbAnimSet.has(coreClip), `${titan.id}.glb missing core combat clip ${coreClip}`);
+    }
+
+    // Collect every chain this Titan can execute across Phase 1, Phase 2 / Fury, and Giant Disarm Stages 0..2
+    const assignedChains = new Set([
+      ...titan.combatProfile.normalChains,
+      ...titan.combatProfile.furyChains,
+      ...(titan.combatProfile.disarmable ? ['D1', 'D2', 'D3'] : []),
+      ...(titan.id === 'titan_07' ? ['GK-1', 'GK-2', 'GK-3'] : []),
+    ]);
+    assert.ok(assignedChains.size >= 1, `${titan.id} must have >= 1 assigned attack chain`);
+
+    for (const chainId of assignedChains) {
+      const chain = ATTACK_CHAINS[chainId];
+      assert.ok(chain, `Unknown chain ${chainId} on ${titan.id}`);
+      coveredChains.add(chainId);
+
+      // Stepback chains must also have `Stepback_Retreat` inside the Titan GLB
+      if (chain.isFuryStepback) {
+        assert.ok(glbAnimSet.has('Stepback_Retreat'), `${titan.id}.glb missing Stepback_Retreat for ${chainId}`);
+      }
+
+      chain.strikes.forEach((strike, idx) => {
+        auditedStrikePairs += 1;
+        const strikeWithFinalFlag =
+          idx === chain.strikes.length - 1 ? { ...strike, isFinalChainPip: true } : strike;
+
+        if (strike.animClip) {
+          assert.ok(
+            glbAnimSet.has(strike.animClip),
+            `${titan.id}.glb missing explicit strike.animClip "${strike.animClip}" (${chainId}#${strike.hitIndex})`
+          );
+        }
+
+        const resolved = resolveTitanSwingAnimAndSpeed(strikeWithFinalFlag, titan, {
+          animations: animArray,
+        });
+        const primaryCandidate = resolved.candidates[0];
+        assert.ok(primaryCandidate, `${titan.id} ${chainId}#${strike.hitIndex} produced empty primary candidate`);
+        assert.ok(
+          glbAnimSet.has(primaryCandidate),
+          `${titan.id}.glb missing primary strike clip "${primaryCandidate}" for ${chainId}#${strike.hitIndex} (${strike.name})`
+        );
+        assert.equal(
+          resolved.matchedClipName,
+          primaryCandidate,
+          `${titan.id} ${chainId}#${strike.hitIndex} fell back from "${primaryCandidate}" to "${resolved.matchedClipName}"`
+        );
+      });
+    }
+  }
+
+  // Every single one of the 16 canonical chains (`A1..GK-3`) must be covered across the 28-Titan roster!
+  assert.deepEqual([...coveredChains].sort(), [...allChainIds].sort());
+  assert.ok(auditedStrikePairs >= 300, `Expected >= 300 strike x Titan pairings, audited ${auditedStrikePairs}`);
 });
 
 

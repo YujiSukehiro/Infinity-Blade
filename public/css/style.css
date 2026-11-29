@@ -1439,13 +1439,13 @@ body {
   inset: 0;
 }
 
-/* Left 42% Translucent Scanline Column (capped cleanly at 480px on 1440x900 desktop!) */
+/* Left 40% Translucent Scanline Column (capped cleanly at 460px on desktop so >= 42%..78% 3D stage stays unobstructed!) */
 .ib-inv-left-rail {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  width: min(42%, 480px);
+  width: min(40%, 460px);
   background:
     repeating-linear-gradient(
       180deg,
@@ -1596,10 +1596,10 @@ body {
   justify-content: center;
 }
 
-/* Right 58%+ Full-Bleed 3D Portrait Stage & Floating Overlay */
+/* Right 60%+ Full-Bleed 3D Portrait Stage & Floating Overlay */
 .ib-inv-right-stage {
   position: absolute;
-  left: min(42%, 480px);
+  left: min(40%, 460px);
   right: 0;
   top: 0;
   bottom: 0;
@@ -3585,4 +3585,136 @@ body {
 
 .ib-achievement-toast.is-controller-toast .ib-ach-headline {
   color: #ffe99e;
+}
+
+/* ============================================================================
+ * CYCLE 22: 5-VIEWPORT × 14-SCREEN RESPONSIVE MICRO-TYPOGRAPHY & SAFE-ZONE
+ * MATRIX (`667×375` iPhone SE, `932×430` iPhone 16 Pro Max, `1180×820` iPad Air,
+ * `1440×900` MacBook Pro, `2560×1440` QHD 27" Desktop — 0 px² Overlap)
+ * ============================================================================ */
+@media (max-height: 395px) {
+  .ib-combat-callout,
+  .ib-callout-banner {
+    top: calc(var(--safe-top) + 38px);
+    font-size: clamp(1.12rem, 3.2vw, 1.48rem);
+  }
+
+  .ib-combat-sub-alert {
+    top: calc(var(--safe-top) + 66px);
+    font-size: 0.64rem;
+    padding: 2px 10px;
+  }
+
+  .ib-coaching-prompt-pill {
+    top: calc(var(--safe-top) + 92px);
+    font-size: 0.56rem;
+    padding: 3px 10px;
+    max-width: min(256px, 50vw);
+  }
+
+  .ib-radial-super,
+  .ib-radial-magic {
+    width: 46px;
+    height: 46px;
+    top: calc(var(--safe-top) + 24px);
+  }
+
+  .ib-dodge-left,
+  .ib-dodge-right {
+    width: calc(58px * var(--dodge-scale, 1));
+    height: calc(58px * var(--dodge-scale, 1));
+  }
+
+  .ib-shield-btn {
+    width: 66px;
+    height: 62px;
+  }
+
+  .ib-stab-reticle {
+    width: 64px;
+    height: 64px;
+  }
+
+  .ib-clash-widget {
+    top: 54%;
+    width: 212px;
+    min-height: 108px;
+    gap: 5px;
+  }
+
+  .ib-clash-medallion {
+    width: 78px;
+    height: 78px;
+  }
+
+  .ib-chapter-plate {
+    max-width: min(268px, 40vw);
+    padding: 5px 12px 6px 10px;
+  }
+
+  .ib-cutscene-hud-bar {
+    max-width: min(268px, 40vw);
+    padding: 3px 7px 3px 9px;
+    gap: 4px;
+  }
+
+  .ib-letterbox-bottom,
+  .ib-subtitle-ribbon {
+    width: min(520px, 76vw);
+    padding: 5px 18px 6px;
+  }
+
+  .ib-inv-left-rail {
+    width: min(37%, 252px);
+    padding: var(--safe-top) 8px var(--safe-bottom) var(--safe-left);
+  }
+
+  .ib-inv-right-stage {
+    left: min(37%, 252px);
+  }
+
+  .ib-store-detail-card {
+    max-width: min(308px, 48vw) !important;
+    gap: 3px !important;
+  }
+
+  .ib-modal-card {
+    max-height: calc(100dvh - 14px);
+    padding: 8px 12px;
+  }
+
+  .ib-controls-ref-card {
+    padding: 5px 8px;
+    margin: 5px 0;
+  }
+
+  .ib-credits-roll-viewport {
+    max-height: min(124px, 33dvh);
+    padding: 5px 10px;
+  }
+
+  .ib-credits-actions .ib-btn {
+    min-height: 36px;
+    padding: 5px 9px;
+    font-size: 0.62rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  .ib-inv-left-rail {
+    width: min(32%, 480px);
+  }
+
+  .ib-inv-right-stage {
+    left: min(32%, 480px);
+  }
+
+  .ib-store-detail-card {
+    max-width: 440px !important;
+  }
+
+  .ib-letterbox-bottom,
+  .ib-subtitle-ribbon {
+    width: min(820px, 56vw);
+  }
 }

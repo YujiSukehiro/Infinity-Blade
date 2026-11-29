@@ -21,7 +21,13 @@ import {
   resolveIB1MusicTrack,
   resolveIB1AmbienceZone,
 } from "../public/js/audio/sound_engine.js";
-import { UIManager, UI_SCREENS } from "../public/js/ui/ui_manager.js";
+import {
+  UIManager,
+  UI_SCREENS,
+  RESPONSIVE_5_VIEWPORTS,
+  ALL_14_SCREEN_LAYOUT_IDS,
+  auditAll70ScreenViewportCells,
+} from "../public/js/ui/ui_manager.js";
 import {
   SPELL_GLYPH_LABELS,
   ELEMENTAL_HIT_BADGE_SPECS,
@@ -164,6 +170,9 @@ class MockElement {
     }
   }
   matchesSelector(sel) {
+    if (sel.includes(",")) {
+      return sel.split(",").map((s) => s.trim()).filter(Boolean).some((s) => this.matchesSelector(s));
+    }
     if (sel.startsWith("[") && sel.endsWith("]")) {
       const inner = sel.slice(1, -1);
       const eqIdx = inner.indexOf("=");
@@ -1690,5 +1699,51 @@ test("15. Cycle 21 Dynamic TOUCH / KEYBOARD / GAMEPAD HUD Keycap Badges, Coachin
   assert.match(ui.toastEl.allHtmlText(), /CONTROLLER DISCONNECTED/);
   assert.ok(events.some((e) => e.action === "CONTROLLER_DISCONNECTED"));
 
+  ui.destroy();
+});
+
+test("16. Cycle 22 Exhaustive 5-Viewport × 14-Screen (70/70 Cells) Responsive Zero-Overlap, Touch-Target & >=42% Store Turntable Matrix", () => {
+  assert.equal(RESPONSIVE_5_VIEWPORTS.length, 5);
+  assert.equal(ALL_14_SCREEN_LAYOUT_IDS.length, 14);
+  assert.deepEqual(
+    RESPONSIVE_5_VIEWPORTS.map((v) => `${v.width}x${v.height}`),
+    ["667x375", "932x430", "1180x820", "1440x900", "2560x1440"]
+  );
+
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer() });
+
+  const cells = auditAll70ScreenViewportCells(ui, { catalog: ALL_ITEMS });
+  assert.equal(cells.length, 70, "Expected exactly 5 viewports × 14 screens = 70 cells");
+
+  const storeCells = [];
+  for (const cell of cells) {
+    assert.ok(cell.mountedNodeCount > 0, `[${cell.viewportId} :: ${cell.screenKey}] Expected mounted DOM nodes`);
+    assert.equal(
+      cell.maxPairOverlapPx2,
+      0,
+      `[${cell.viewportId} :: ${cell.screenKey}] Expected 0 px² overlap, got ${cell.maxPairOverlapPx2}`
+    );
+    assert.equal(
+      cell.clippedCount,
+      0,
+      `[${cell.viewportId} :: ${cell.screenKey}] Expected 0 clipped off-screen controls, got ${cell.clippedCount}`
+    );
+    assert.ok(
+      cell.minInteractiveTargetPx >= cell.requiredMinTouchPx,
+      `[${cell.viewportId} :: ${cell.screenKey}] Interactive target ${cell.minInteractiveTargetPx}px < ${cell.requiredMinTouchPx}px floor`
+    );
+    if (cell.unobstructedTurntableRatio !== null) {
+      storeCells.push(cell);
+      assert.ok(
+        cell.unobstructedTurntableRatio >= 0.42,
+        `[${cell.viewportId} :: ${cell.screenKey}] Store 3D turntable unobstructed ratio ${(cell.unobstructedTurntableRatio * 100).toFixed(1)}% < 42.0%`
+      );
+    }
+    assert.equal(cell.ok, true, `[${cell.viewportId} :: ${cell.screenKey}] Cell failed audit`);
+  }
+
+  assert.equal(storeCells.length, 10, "Expected 2 Store views × 5 viewports = 10 Store stage clearance audits");
   ui.destroy();
 });

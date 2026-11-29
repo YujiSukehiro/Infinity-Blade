@@ -259,6 +259,7 @@ export class CombatHUD {
     this.el = parent.ownerDocument.createElement("section");
     this.el.className = "ib-screen ib-combat-screen is-hidden";
     this.el.dataset.screen = "COMBAT";
+    this.el.setAttribute("data-responsive-hud", "5-viewports");
     parent.appendChild(this.el);
     this._buildDOM();
     this.update({});
