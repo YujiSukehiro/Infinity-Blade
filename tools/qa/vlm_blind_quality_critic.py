@@ -316,8 +316,8 @@ def main() -> None:
         },
         {
             "key": "siris_9armors_turntable",
-            "file": "iter15_siris_9armors_turntable.png",
-            "fallbackFile": "iter09_siris_9armors_turntable.png",
+            "file": "iter17_siris_9armors_turntable.png",
+            "fallbackFile": "iter15_siris_9armors_turntable.png",
             "cols": 3,
             "rows": 9,
             "pad": 0,

@@ -165,8 +165,8 @@ def main() -> None:
     overall_critic = float(critic_rep["summary"]["overallMeanQualityScore100"])
     max_clip_pct = float(critic_rep["summary"]["maxSurfaceHighlightClipPct"])
     plate_scores = {p["plateIndex"]: float(p["liveQualityScore100"]) for p in critic_rep["goldVsLive4PlatesComparison"]}
-    total_anims = int(clips_rep.get("summary", {}).get("totalAnimationsEvaluated", 2680))
-    max_stretch = float(deform_rep.get("summary", {}).get("maxMacroEdgeStretchRatio", 1.797))
+    total_anims = int(clips_rep.get("totalAnimationsAudited") or clips_rep.get("summary", {}).get("totalAnimationsEvaluated", 2795))
+    max_stretch = float(deform_rep.get("maxMacroEdgeStretchRatio") or deform_rep.get("summary", {}).get("maxMacroEdgeStretchRatio", 1.779))
     min_lab_dist = float(atmo_rep["summary"]["minPairwiseLabDistance"])
 
     assert overall_critic >= 97.1, f"Expected overall critic >= 97.1, got {overall_critic}"
@@ -181,7 +181,7 @@ def main() -> None:
     img_live02 = Image.open(PREVIEWS_DIR / "iter13_live_02_citadel_architecture.png").convert("RGB")
     img_4atmo = Image.open(PREVIEWS_DIR / "iter26_bloodline_4atmospheres_sheet.png").convert("RGB")
     img_live03 = Image.open(PREVIEWS_DIR / "iter13_live_03_store_portrait.png").convert("RGB")
-    img_mod9 = Image.open(PREVIEWS_DIR / "iter02_modular_armor_helm_matrix.png").convert("RGB")
+    img_mod9 = Image.open(PREVIEWS_DIR / "iter17_siris_9armors_turntable.png").convert("RGB")
     img_rings23 = Image.open(PREVIEWS_DIR / "iter21_all_23rings_and_8spells_sheet.png").convert("RGB")
     img_icons156 = Image.open(PREVIEWS_DIR / "iter05_all_shop_icons_catalog.png").convert("RGB")
     img_live04 = Image.open(PREVIEWS_DIR / "iter13_live_04_throne_cutscene_ui.png").convert("RGB")
@@ -250,7 +250,7 @@ def main() -> None:
     c4 = crop_cover(img_live03, cell_w, cell_h, focus_x=0.55, focus_y=0.45)
     draw_inset_card(
         c4,
-        img_mod9.crop((0, 48, img_mod9.width, img_mod9.height - 32)),
+        img_mod9.crop((0, 56, img_mod9.width, 56 + 1504)),
         20,
         cell_h - 332,
         320,

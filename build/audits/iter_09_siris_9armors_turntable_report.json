@@ -8,13 +8,13 @@
   ],
   "neckOccipitalGapCount": 0,
   "omegaTabardDarkSlitPixels": 0,
-  "minOmegaTabardCenterLum": 130.81,
+  "minOmegaTabardCenterLum": 131.16,
   "minTwoToneLumContrast": 0.1891,
   "minEffPbrSpan": 0.4627,
   "failures": [],
   "previewPath": "build/previews/iter17_siris_9armors_turntable.png",
   "legacyPreviewPath": "build/previews/iter09_siris_9armors_turntable.png",
-  "elapsedSec": 20.28,
+  "elapsedSec": 23.14,
   "panoplies": [
     {
       "armorId": "arm_01",
@@ -25,8 +25,8 @@
         "shield": "shd_01",
         "ring": "rng_01"
       },
-      "bladeElevationDeg": 41.78,
-      "bladeHeadClearanceMeters": 0.3339,
+      "bladeElevationDeg": 41.74,
+      "bladeHeadClearanceMeters": 0.3725,
       "triangles": {
         "armor": 22869,
         "helmet": 11750,
@@ -50,8 +50,8 @@
         "shield": "shd_21",
         "ring": "rng_02"
       },
-      "bladeElevationDeg": 41.78,
-      "bladeHeadClearanceMeters": 0.3339,
+      "bladeElevationDeg": 41.74,
+      "bladeHeadClearanceMeters": 0.3725,
       "triangles": {
         "armor": 22869,
         "helmet": 7536,
@@ -75,8 +75,8 @@
         "shield": "shd_02",
         "ring": "rng_06"
       },
-      "bladeElevationDeg": 41.78,
-      "bladeHeadClearanceMeters": 0.3339,
+      "bladeElevationDeg": 41.74,
+      "bladeHeadClearanceMeters": 0.3725,
       "triangles": {
         "armor": 22869,
         "helmet": 14584,
@@ -100,8 +100,8 @@
         "shield": "shd_14",
         "ring": "rng_12"
       },
-      "bladeElevationDeg": 41.78,
-      "bladeHeadClearanceMeters": 0.3339,
+      "bladeElevationDeg": 41.74,
+      "bladeHeadClearanceMeters": 0.3725,
       "triangles": {
         "armor": 22869,
         "helmet": 14860,
@@ -125,8 +125,8 @@
         "shield": "shd_10",
         "ring": "rng_14"
       },
-      "bladeElevationDeg": 41.78,
-      "bladeHeadClearanceMeters": 0.378,
+      "bladeElevationDeg": 41.74,
+      "bladeHeadClearanceMeters": 0.4254,
       "triangles": {
         "armor": 22057,
         "helmet": 7386,
@@ -150,8 +150,8 @@
         "shield": "shd_12",
         "ring": "rng_20"
       },
-      "bladeElevationDeg": 41.78,
-      "bladeHeadClearanceMeters": 0.378,
+      "bladeElevationDeg": 41.74,
+      "bladeHeadClearanceMeters": 0.4254,
       "triangles": {
         "armor": 22057,
         "helmet": 5194,
@@ -175,8 +175,8 @@
         "shield": "shd_25",
         "ring": "rng_17"
       },
-      "bladeElevationDeg": 41.78,
-      "bladeHeadClearanceMeters": 0.378,
+      "bladeElevationDeg": 41.74,
+      "bladeHeadClearanceMeters": 0.4254,
       "triangles": {
         "armor": 22057,
         "helmet": 12922,
@@ -200,8 +200,8 @@
         "shield": "shd_28",
         "ring": "rng_21"
       },
-      "bladeElevationDeg": 41.78,
-      "bladeHeadClearanceMeters": 0.378,
+      "bladeElevationDeg": 41.74,
+      "bladeHeadClearanceMeters": 0.4254,
       "triangles": {
         "armor": 22057,
         "helmet": 7904,
@@ -225,8 +225,8 @@
         "shield": "shd_29",
         "ring": "rng_23"
       },
-      "bladeElevationDeg": 41.78,
-      "bladeHeadClearanceMeters": 0.378,
+      "bladeElevationDeg": 41.74,
+      "bladeHeadClearanceMeters": 0.4254,
       "triangles": {
         "armor": 22057,
         "helmet": 7904,
