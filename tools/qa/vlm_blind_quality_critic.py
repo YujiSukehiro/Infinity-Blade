@@ -453,7 +453,7 @@ def main() -> None:
 
     elapsed = round(time.perf_counter() - t0, 3)
     report = {
-        "cycle": 20,
+        "cycle": 23,
         "generatedAtEpoch": round(time.time(), 2),
         "elapsedSec": elapsed,
         "vlmStatus": vlm_status,

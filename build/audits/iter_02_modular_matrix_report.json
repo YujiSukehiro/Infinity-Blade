@@ -1,8 +1,131 @@
 {
+  "totalPairingsAudited": 1116,
   "pairingsAudited": {
     "armorByHelmet": 369,
     "armorByWeapon": 486,
     "armorByShield": 261
+  },
+  "scabbardTransfer": {
+    "maxDrawTransferCm": 0.701,
+    "maxStowTransferCm": 0.827,
+    "byArmor": {
+      "arm_01": {
+        "drawTransferCm": 0.701,
+        "stowTransferCm": 0.714
+      },
+      "arm_02": {
+        "drawTransferCm": 0.701,
+        "stowTransferCm": 0.714
+      },
+      "arm_03": {
+        "drawTransferCm": 0.701,
+        "stowTransferCm": 0.714
+      },
+      "arm_04": {
+        "drawTransferCm": 0.701,
+        "stowTransferCm": 0.714
+      },
+      "arm_05": {
+        "drawTransferCm": 0.701,
+        "stowTransferCm": 0.827
+      },
+      "arm_06": {
+        "drawTransferCm": 0.701,
+        "stowTransferCm": 0.827
+      },
+      "arm_07": {
+        "drawTransferCm": 0.701,
+        "stowTransferCm": 0.827
+      },
+      "arm_08": {
+        "drawTransferCm": 0.701,
+        "stowTransferCm": 0.827
+      },
+      "arm_09": {
+        "drawTransferCm": 0.701,
+        "stowTransferCm": 0.827
+      }
+    }
+  },
+  "worldPropsSummary": {
+    "propsAudited": 6,
+    "maxAbsYMinMeters": 0.0,
+    "meanTrianglesPerProp": 7369.7,
+    "allHaveORM": true,
+    "props": [
+      {
+        "id": "prop_chest_wooden",
+        "vertices": 7017,
+        "triangles": 7948,
+        "yMinMeters": 0.0,
+        "hasORM": true,
+        "dimsMeters": [
+          0.9865,
+          0.8707,
+          0.7682
+        ]
+      },
+      {
+        "id": "prop_chest_ornate",
+        "vertices": 8107,
+        "triangles": 8924,
+        "yMinMeters": 0.0,
+        "hasORM": true,
+        "dimsMeters": [
+          1.0309,
+          0.9247,
+          0.7994
+        ]
+      },
+      {
+        "id": "prop_potion_vial",
+        "vertices": 2832,
+        "triangles": 3324,
+        "yMinMeters": -0.0,
+        "hasORM": true,
+        "dimsMeters": [
+          0.392,
+          0.62,
+          0.392
+        ]
+      },
+      {
+        "id": "prop_gold_bag",
+        "vertices": 12226,
+        "triangles": 17088,
+        "yMinMeters": 0.0,
+        "hasORM": true,
+        "dimsMeters": [
+          0.667,
+          0.5831,
+          0.6118
+        ]
+      },
+      {
+        "id": "prop_key_skeleton",
+        "vertices": 3114,
+        "triangles": 3496,
+        "yMinMeters": 0.0,
+        "hasORM": true,
+        "dimsMeters": [
+          0.2795,
+          0.2434,
+          0.7592
+        ]
+      },
+      {
+        "id": "prop_obelisk",
+        "vertices": 3050,
+        "triangles": 3438,
+        "yMinMeters": -0.0,
+        "hasORM": true,
+        "dimsMeters": [
+          1.76,
+          1.58,
+          1.76
+        ]
+      }
+    ]
   },
   "metrics": {
     "maxHelmBaseYLocalMeters": 0.002,
@@ -26,8 +149,10 @@
     "pauldronCollisionCount": 0,
     "gripOrBladeClearanceCount": 0,
     "strapOrShoulderClearanceCount": 0,
+    "scabbardTransferFailureCount": 0,
+    "worldPropFailureCount": 0,
     "samples": []
   },
   "showcasePath": "build/previews/iter02_modular_armor_helm_matrix.png",
-  "elapsedSec": 24.77
+  "elapsedSec": 28.42
 }

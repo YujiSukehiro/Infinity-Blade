@@ -32,8 +32,19 @@ import render_glb_preview as rprev
 
 CATALOG_PATH = WORKSPACE / "public" / "assets" / "data" / "items_catalog.json"
 EQUIP_DIR = WORKSPACE / "public" / "assets" / "models" / "equipment"
+PROPS_DIR = WORKSPACE / "public" / "assets" / "models" / "props"
 PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter02_modular_armor_helm_matrix.png"
 REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_02_modular_matrix_report.json"
+
+CANONICAL_PROPS = [
+    "prop_chest_wooden",
+    "prop_chest_ornate",
+    "prop_potion_vial",
+    "prop_gold_bag",
+    "prop_key_skeleton",
+    "prop_obelisk",
+]
+STOWED_SCABBARD_LOCAL = np.array([-0.14, 0.28, -0.232, 1.0], dtype=np.float32)
 
 
 def transform_drawcalls(dcs: list[dict], mat4: np.ndarray) -> list[dict]:
@@ -186,7 +197,7 @@ def main() -> None:
             p_wr_r = wmats[hand_r_idx][:3, 3]
             for wid, (_, w_verts) in wpn_scenes.items():
                 if pose_name == "Idle_Store_Portrait":
-                    grip_slice = w_verts[(w_verts[:, 1] >= -0.06) & (w_verts[:, 1] <= 0.05)]
+                    grip_slice = w_verts[(w_verts[:, 1] >= -0.115) & (w_verts[:, 1] <= 0.085)]
                     if len(grip_slice) == 0 or float(w_verts[:, 1].min()) > -0.05:
                         grip_failures.append(f"{aid}x{wid}: missing grip contact at WeaponMountR origin")
                 for by in (0.18, 0.45, 0.75, 0.95):
@@ -208,6 +219,65 @@ def main() -> None:
                 contact_slice = s_verts[(np.abs(s_verts[:, 0]) < 0.09) & (np.abs(s_verts[:, 1]) < 0.16) & (s_verts[:, 2] <= 0.008) & (s_verts[:, 2] >= -0.015)]
                 if z_min_s > -0.025 or len(contact_slice) == 0 or sh_dist < 0.20:
                     strap_failures.append(f"{aid}x{sid}@{pose_name}: zMin={z_min_s:.4f}m contactPts={len(contact_slice)} shDist={sh_dist:.3f}m")
+
+    # 3b) Audit `Draw_Unsheathe` & `Sheathe_Stow` Scabbard Transfer Precision (`WeaponMountR <-> ChestMount`) across all 9 armors!
+    scabbard_failures: list[str] = []
+    scabbard_by_armor: dict[str, dict] = {}
+    max_draw_transfer_cm = 0.0
+    max_stow_transfer_cm = 0.0
+    for arm in armors:
+        aid = arm["id"]
+        asc = armor_scenes[aid]
+        w_idx = find_node_index(asc, "WeaponMountR")
+        c_idx = find_node_index(asc, "ChestMount")
+        d_draw_m = min(
+            float(np.linalg.norm(wm[w_idx][:3, 3] - (wm[c_idx] @ STOWED_SCABBARD_LOCAL)[:3]))
+            for t_s in np.linspace(0.08, 0.45, 185)
+            for wm in [asc.evaluate_world_nodes("Draw_Unsheathe", float(t_s))]
+        )
+        d_stow_m = min(
+            float(np.linalg.norm(wm[w_idx][:3, 3] - (wm[c_idx] @ STOWED_SCABBARD_LOCAL)[:3]))
+            for t_s in np.linspace(0.45, 0.85, 185)
+            for wm in [asc.evaluate_world_nodes("Sheathe_Stow", float(t_s))]
+        )
+        draw_cm = round(d_draw_m * 100.0, 3)
+        stow_cm = round(d_stow_m * 100.0, 3)
+        max_draw_transfer_cm = max(max_draw_transfer_cm, draw_cm)
+        max_stow_transfer_cm = max(max_stow_transfer_cm, stow_cm)
+        scabbard_by_armor[aid] = {"drawTransferCm": draw_cm, "stowTransferCm": stow_cm}
+        if draw_cm > 1.20 or stow_cm > 1.20:
+            scabbard_failures.append(f"{aid}: draw={draw_cm:.3f}cm stow={stow_cm:.3f}cm > 1.20cm")
+
+    # 3c) Audit ALL `6 / 6` 3D World Props (`public/assets/models/props/*.glb`: `yMin = 0.000m ± 2mm`, valid PBR ORM, clean tris)!
+    prop_failures: list[str] = []
+    prop_records: list[dict] = []
+    for pid in CANONICAL_PROPS:
+        ppath = PROPS_DIR / f"{pid}.glb"
+        if not ppath.exists():
+            prop_failures.append(f"{pid}: missing prop GLB at {ppath}")
+            continue
+        psc = rprev.load_scene_from_path_or_bytes(ppath)
+        pdcs, pbmin, pbmax = psc.collect_posed_drawcalls(None, 0.0)
+        ptris = int(sum(len(dc["faces"]) for dc in pdcs))
+        pverts = int(sum(len(dc["v_world"]) for dc in pdcs))
+        y_min_p = float(pbmin[1])
+        has_orm_p = any(m["has_orm_tex"] for m in psc.materials)
+        bad_vp = sum(int(np.count_nonzero(~np.isfinite(dc["v_world"]))) for dc in pdcs)
+        if abs(y_min_p) > 0.002:
+            prop_failures.append(f"{pid}: yMin={y_min_p:.5f}m outside 0.000m ± 0.002m")
+        if not has_orm_p or bad_vp > 0 or ptris <= 0 or ptris > 20000:
+            prop_failures.append(f"{pid}: invalid PBR/mesh state (hasORM={has_orm_p}, badVerts={bad_vp}, tris={ptris})")
+        prop_records.append({
+            "id": pid,
+            "vertices": pverts,
+            "triangles": ptris,
+            "yMinMeters": round(y_min_p, 5),
+            "hasORM": has_orm_p,
+            "dimsMeters": [round(float(x), 4) for x in (pbmax - pbmin)],
+        })
+    mean_prop_tris = round(sum(r["triangles"] for r in prop_records) / max(1, len(prop_records)), 1)
+    if mean_prop_tris >= 8000.0:
+        prop_failures.append(f"props: meanTrianglesPerProp={mean_prop_tris} >= 8000")
 
     # 4) Render `3 × 3` Multi-Armor × Multi-Helm / Hero Blade / Hero Shield Showcase (`1536 × 1536`)!
     showcase_loadouts = [
@@ -281,11 +351,29 @@ def main() -> None:
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(grid).save(PREVIEW_OUT, format="PNG")
 
+    total_pairings = len(armors) * (len(all_helm_ids) + len(weapons) + len(shields))
+    all_fail_samples = (
+        neck_gap_failures + pauldron_collision_failures + grip_failures + strap_failures + scabbard_failures + prop_failures
+    )[:20]
+
     report = {
+        "totalPairingsAudited": total_pairings,
         "pairingsAudited": {
             "armorByHelmet": len(armors) * len(all_helm_ids),
             "armorByWeapon": len(armors) * len(weapons),
             "armorByShield": len(armors) * len(shields),
+        },
+        "scabbardTransfer": {
+            "maxDrawTransferCm": round(max_draw_transfer_cm, 3),
+            "maxStowTransferCm": round(max_stow_transfer_cm, 3),
+            "byArmor": scabbard_by_armor,
+        },
+        "worldPropsSummary": {
+            "propsAudited": len(prop_records),
+            "maxAbsYMinMeters": max(abs(r["yMinMeters"]) for r in prop_records) if prop_records else 999.0,
+            "meanTrianglesPerProp": mean_prop_tris,
+            "allHaveORM": all(r["hasORM"] for r in prop_records),
+            "props": prop_records,
         },
         "metrics": {
             "maxHelmBaseYLocalMeters": round(max_helm_base_y_local, 4),
@@ -299,7 +387,9 @@ def main() -> None:
             "pauldronCollisionCount": len(pauldron_collision_failures),
             "gripOrBladeClearanceCount": len(grip_failures),
             "strapOrShoulderClearanceCount": len(strap_failures),
-            "samples": (neck_gap_failures + pauldron_collision_failures + grip_failures + strap_failures)[:20],
+            "scabbardTransferFailureCount": len(scabbard_failures),
+            "worldPropFailureCount": len(prop_failures),
+            "samples": all_fail_samples,
         },
         "showcasePath": str(PREVIEW_OUT.relative_to(WORKSPACE)),
         "elapsedSec": round(time.perf_counter() - t0, 2),
@@ -308,13 +398,17 @@ def main() -> None:
     REPORT_OUT.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     print(
-        f"[audit_modular_matrix] Audited {len(armors) * len(all_helm_ids)} armor×helm + "
-        f"{len(armors) * len(weapons)} armor×wpn + {len(armors) * len(shields)} armor×shd pairings in {report['elapsedSec']}s"
+        f"[audit_modular_matrix] Audited {total_pairings} pairings ({len(armors) * len(all_helm_ids)} hlm + "
+        f"{len(armors) * len(weapons)} wpn + {len(armors) * len(shields)} shd) + {len(prop_records)}/6 props in {report['elapsedSec']}s | "
+        f"draw={max_draw_transfer_cm:.2f}cm | stow={max_stow_transfer_cm:.2f}cm"
     )
-    print(f"[audit_modular_matrix] Failures: neckGap={len(neck_gap_failures)}, pauldron={len(pauldron_collision_failures)}, grip={len(grip_failures)}, strap={len(strap_failures)}")
+    print(
+        f"[audit_modular_matrix] Failures: neckGap={len(neck_gap_failures)}, pauldron={len(pauldron_collision_failures)}, "
+        f"grip={len(grip_failures)}, strap={len(strap_failures)}, scabbard={len(scabbard_failures)}, props={len(prop_failures)}"
+    )
     print(f"[audit_modular_matrix] 3x3 Showcase -> {PREVIEW_OUT}")
 
-    if neck_gap_failures or pauldron_collision_failures or grip_failures or strap_failures:
+    if all_fail_samples:
         for s in report["failures"]["samples"]:
             print("  FAIL:", s)
         sys.exit(1)

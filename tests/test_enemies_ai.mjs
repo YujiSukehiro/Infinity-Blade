@@ -764,4 +764,74 @@ test('11. Cycle 22 All-16-Attack-Chains (`A1..GK-3`) x All-28-Titans Zero-Fallba
   assert.ok(auditedStrikePairs >= 300, `Expected >= 300 strike x Titan pairings, audited ${auditedStrikePairs}`);
 });
 
+test('12. Cycle 23 Zero-Regression Lock: 2,680-Animation Physics Gate & 9x6=54 Extreme-Pose Armor Deformation (<=1.85x)', () => {
+  // 1. Verify full 2,680-Animation Biomechanical Physics & Grounded Foot Gate (`iter_08_150_clips_physics_report.json`)
+  const physJsonPath = path.join(WORKSPACE_ROOT, 'build/audits/iter_08_150_clips_physics_report.json');
+  assert.ok(fs.existsSync(physJsonPath), `Missing physics report: ${physJsonPath}`);
+  const physRep = JSON.parse(fs.readFileSync(physJsonPath, 'utf8'));
+
+  assert.equal(physRep.characterGlbCount, 37, 'Must audit all 37 character GLBs (9 Siris armors + 28 Titans)');
+  assert.ok(physRep.sharedClipCount >= 176, `Expected >= 176 shared clips, got ${physRep.sharedClipCount}`);
+  assert.ok(
+    physRep.totalAnimationsAudited >= 2680,
+    `Expected >= 2,680 total animations audited, got ${physRep.totalAnimationsAudited}`
+  );
+  assert.equal(physRep.failureCount, 0);
+  assert.deepEqual(physRep.failures, []);
+  assert.ok(physRep.globalWorstFootY >= -0.025, `Foot floor violation: ${physRep.globalWorstFootY}m < -0.025m`);
+  assert.ok(physRep.globalWorstLoopSeamQ < 0.001, `Loop seam violation: ${physRep.globalWorstLoopSeamQ}`);
+  assert.ok(physRep.globalWorstOmegaRadS <= 32.0, `Omega velocity violation: ${physRep.globalWorstOmegaRadS} rad/s`);
+  assert.ok(physRep.globalMinHeavyTorqueDeg >= 16.0, `Heavy spine torque violation: ${physRep.globalMinHeavyTorqueDeg} deg`);
+
+  // 2. Verify All 9 x 6 = 54 Extreme-Pose Two-Tone Siris Armor Deformation Invariants (`<= 1.85x`)
+  const deformJsonPath = path.join(WORKSPACE_ROOT, 'build/audits/iter_08_9armors_extreme_poses_report.json');
+  assert.ok(fs.existsSync(deformJsonPath), `Missing extreme-pose deformation report: ${deformJsonPath}`);
+  const deformRep = JSON.parse(fs.readFileSync(deformJsonPath, 'utf8'));
+
+  assert.equal(deformRep.cellsAudited, 54);
+  assert.equal(deformRep.armorsAudited, 9);
+  assert.equal(deformRep.posesAudited.length, 6);
+  assert.equal(deformRep.octantSlashChecks, 72);
+  assert.equal(deformRep.cells.length, 54);
+
+  const sm = deformRep.summaryMetrics;
+  assert.equal(sm.nanMatrixCount, 0);
+  assert.equal(sm.spikeFailureCount, 0);
+  assert.equal(sm.bladeTorsoFailureCount, 0);
+  assert.ok(
+    sm.maxMacroEdgeStretchRatio <= 1.85,
+    `maxMacroEdgeStretchRatio ${sm.maxMacroEdgeStretchRatio}x exceeds 1.85x ceiling`
+  );
+  assert.ok(
+    sm.maxP99AllEdgeStretchRatio <= 1.85,
+    `maxP99AllEdgeStretchRatio ${sm.maxP99AllEdgeStretchRatio}x exceeds 1.85x ceiling`
+  );
+  assert.ok(
+    sm.maxOctantSlashMacroStretchRatio <= 1.85,
+    `maxOctantSlashMacroStretchRatio ${sm.maxOctantSlashMacroStretchRatio}x exceeds 1.85x ceiling`
+  );
+  assert.ok(sm.minBladeTorsoDistMeters > 0.160, `minBladeTorsoDistMeters ${sm.minBladeTorsoDistMeters}m <= 0.160m`);
+  assert.ok(
+    sm.minOctantSlashBladeTorsoMeters > 0.160,
+    `minOctantSlashBladeTorsoMeters ${sm.minOctantSlashBladeTorsoMeters}m <= 0.160m`
+  );
+
+  for (const cell of deformRep.cells) {
+    assert.equal(cell.hasNaN, false, `${cell.armorId}@${cell.pose} has NaN`);
+    assert.equal(cell.spikeTriangles, 0, `${cell.armorId}@${cell.pose} has spike triangles`);
+    assert.ok(
+      cell.maxMacroEdgeStretchRatio <= 1.85,
+      `${cell.armorId}@${cell.pose} macro stretch ${cell.maxMacroEdgeStretchRatio}x > 1.85x`
+    );
+    assert.ok(
+      cell.minBladeTorsoDistMeters > 0.160,
+      `${cell.armorId}@${cell.pose} blade-torso ${cell.minBladeTorsoDistMeters}m <= 0.160m`
+    );
+  }
+
+  const sheetPngPath = path.join(WORKSPACE_ROOT, 'build/previews/iter08_9armors_extreme_poses.png');
+  assert.ok(fs.existsSync(sheetPngPath), `Missing rendered 9x6 sheet: ${sheetPngPath}`);
+  assert.ok(fs.statSync(sheetPngPath).size > 200000, 'Rendered 9x6 sheet PNG must be non-trivial');
+});
+
 

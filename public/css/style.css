@@ -3717,4 +3717,141 @@ body {
   .ib-subtitle-ribbon {
     width: min(820px, 56vw);
   }
+
+  .ib-ui-root[data-subtitle-size="LARGE"] .ib-letterbox-bottom,
+  .ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-ribbon {
+    width: min(980px, 64vw);
+  }
+}
+
+/* ============================================================================
+ * CYCLE 23: AAA ACCESSIBILITY & PLAYER COMFORT SUITE
+ * - WCAG AA Okabe-Ito Colorblind HUD Palettes (`[data-colorblind-mode]`:
+ *   Cyan `#56B4E9` vs Vermilion `#D55E00` / Amber `#E69F00` + `▲`/`▼` symbols)
+ * - Reduced Motion (`[data-reduced-motion-scale="0.5" | "0.0"]`)
+ * - Large `125%` Cutscene Subtitles (`[data-subtitle-size="LARGE"]`, 0 px² overlap)
+ * ============================================================================ */
+.ib-opt-select {
+  background: #101824;
+  color: #ffffff;
+  border: 1px solid var(--ib-bevel-gold);
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-family: var(--ib-font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  max-width: 158px;
+}
+
+/* 1. Colorblind Okabe-Ito Palettes (`DEUTERANOPIA`, `PROTANOPIA`, `TRITANOPIA`) */
+.ib-ui-root[data-colorblind-mode="DEUTERANOPIA"] {
+  --ib-player-hp-blue: #56B4E9;
+  --ib-player-hp-hi: #9EE0FF;
+  --ib-titan-hp-crimson: #D55E00;
+  --ib-titan-hp-hi: #FF9848;
+  --ib-mastery-green: #56B4E9;
+  --ib-wasted-red: #D55E00;
+}
+
+.ib-ui-root[data-colorblind-mode="PROTANOPIA"] {
+  --ib-player-hp-blue: #56B4E9;
+  --ib-player-hp-hi: #A8E6FF;
+  --ib-titan-hp-crimson: #E69F00;
+  --ib-titan-hp-hi: #FFD466;
+  --ib-mastery-green: #56B4E9;
+  --ib-wasted-red: #E69F00;
+}
+
+.ib-ui-root[data-colorblind-mode="TRITANOPIA"] {
+  --ib-player-hp-blue: #56B4E9;
+  --ib-player-hp-hi: #B2EBF2;
+  --ib-titan-hp-crimson: #D55E00;
+  --ib-titan-hp-hi: #FF8A65;
+  --ib-mastery-green: #56B4E9;
+  --ib-wasted-red: #D55E00;
+}
+
+.ib-ui-root[data-colorblind-mode="DEUTERANOPIA"] .ib-stat-delta-pill.is-pos,
+.ib-ui-root[data-colorblind-mode="PROTANOPIA"] .ib-stat-delta-pill.is-pos,
+.ib-ui-root[data-colorblind-mode="TRITANOPIA"] .ib-stat-delta-pill.is-pos {
+  background: linear-gradient(180deg, rgba(10, 44, 68, 0.96) 0%, rgba(6, 24, 40, 0.98) 100%);
+  border-color: #56B4E9;
+  color: #B8ECFF;
+}
+
+.ib-ui-root[data-colorblind-mode="DEUTERANOPIA"] .ib-stat-delta-pill.is-neg,
+.ib-ui-root[data-colorblind-mode="TRITANOPIA"] .ib-stat-delta-pill.is-neg {
+  background: linear-gradient(180deg, rgba(68, 28, 4, 0.96) 0%, rgba(36, 14, 2, 0.98) 100%);
+  border-color: #D55E00;
+  color: #FFBE88;
+}
+
+.ib-ui-root[data-colorblind-mode="PROTANOPIA"] .ib-stat-delta-pill.is-neg {
+  background: linear-gradient(180deg, rgba(66, 44, 4, 0.96) 0%, rgba(34, 22, 2, 0.98) 100%);
+  border-color: #E69F00;
+  color: #FFE08A;
+}
+
+.ib-ui-root[data-colorblind-mode="DEUTERANOPIA"] .ib-stab-reticle,
+.ib-ui-root[data-colorblind-mode="PROTANOPIA"] .ib-stab-reticle {
+  border-color: #F0E442;
+  box-shadow: 0 0 22px rgba(240, 228, 66, 0.92), inset 0 0 14px rgba(86, 180, 233, 0.72);
+}
+
+.ib-ui-root[data-colorblind-mode="TRITANOPIA"] .ib-stab-reticle {
+  border-color: #CC79A7;
+  box-shadow: 0 0 22px rgba(204, 121, 167, 0.94), inset 0 0 14px rgba(255, 255, 255, 0.72);
+}
+
+/* 2. Large `125%` Cutscene Subtitles (`[data-subtitle-size="LARGE"]`) */
+.ib-ui-root[data-subtitle-size="LARGE"] .ib-letterbox-bottom,
+.ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-ribbon {
+  width: min(780px, 78vw);
+  padding: 9px 28px 10px;
+}
+
+.ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-text {
+  font-size: clamp(1.225rem, 2.5vw, 1.65rem);
+  line-height: 1.3;
+}
+
+.ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-pangean {
+  font-size: 0.90rem;
+}
+
+@media (max-height: 395px) {
+  .ib-ui-root[data-subtitle-size="LARGE"] .ib-letterbox-bottom,
+  .ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-ribbon {
+    width: min(580px, 84vw);
+    padding: 6px 20px 7px;
+  }
+
+  .ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-text {
+    font-size: clamp(1.06rem, 2.35vw, 1.28rem);
+    line-height: 1.22;
+  }
+
+  .ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-pangean {
+    font-size: 0.78rem;
+  }
+}
+
+/* 3. Reduced Motion (`0.5` softened pulses / `0.0` zero-flash static comfort) */
+.ib-ui-root[data-reduced-motion-scale="0.5"] .ib-radial-btn.is-ready,
+.ib-ui-root[data-reduced-motion-scale="0.5"] .ib-blue-path-ring,
+.ib-ui-root[data-reduced-motion-scale="0.5"] .ib-diamond-medallion,
+.ib-ui-root[data-reduced-motion-scale="0.5"] .ib-shield-btn.is-critical-fracture,
+.ib-ui-root[data-reduced-motion-scale="0.5"] .ib-hp-track.is-boss-enraged {
+  animation-duration: 2.6s !important;
+}
+
+.ib-ui-root[data-reduced-motion-scale="0.0"] .ib-radial-btn.is-ready,
+.ib-ui-root[data-reduced-motion-scale="0.0"] .ib-blue-path-ring,
+.ib-ui-root[data-reduced-motion-scale="0.0"] .ib-diamond-medallion,
+.ib-ui-root[data-reduced-motion-scale="0.0"] .ib-shield-btn.is-critical-fracture,
+.ib-ui-root[data-reduced-motion-scale="0.0"] .ib-hp-track.is-boss-enraged,
+.ib-ui-root[data-reduced-motion-scale="0.0"] .ib-hp-fill-titan.is-boss-enraged,
+.ib-ui-root[data-reduced-motion-scale="0.0"] .ib-exp-sp-badge {
+  animation: none !important;
+  transition: none !important;
 }

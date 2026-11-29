@@ -5190,6 +5190,226 @@ test('Cycle 22 Live Elemental Weapon-Trail Sync (setWeaponTrailElement on Weapon
   assert.equal(renderer.getWeaponTrailElement(), 'DEFAULT', 'destroy() must reset weapon trail element to DEFAULT');
 });
 
+/* -------------------------------------------------------------------------- */
+/* Test 33: Cycle 23 Input Comfort Controls & Accessibility Propagation       */
+/* -------------------------------------------------------------------------- */
+
+test('Cycle 23 Customizable Input Comfort Controls (Gamepad Deadzone, Rumble Mute, Swipe Sensitivity 0.75x..1.50x) & Reduced-Motion Accessibility Propagation', async () => {
+  const {
+    InfinityBladeGame,
+    HeadlessSceneRenderer,
+    clampSwipeSensitivity,
+  } = await import('../public/js/main.js');
+  const { GamepadController } = await import('../public/js/input/gamepad_controller.js');
+  const { CombatInputController, DIR } = await import('../public/js/combat/gestures.js');
+  const { DUEL_STATES, FIXED_DT } = await import('../public/js/combat/combat_fsm.js');
+
+  // 1) `GamepadController.setDeadzone({ stickDeadzone, flickThreshold, rumbleEnabled })`
+  const actuatorCalls = [];
+  const padState = {
+    id: 'Xbox Wireless Controller (STANDARD GAMEPAD)',
+    index: 0,
+    connected: true,
+    mapping: 'standard',
+    axes: [0, 0, 0, 0],
+    buttons: Array.from({ length: 16 }, () => ({ pressed: false, touched: false, value: 0 })),
+    vibrationActuator: {
+      type: 'dual-rumble',
+      playEffect(type, params) {
+        actuatorCalls.push({ type, params: { ...params } });
+        return Promise.resolve('complete');
+      },
+    },
+  };
+
+  const gp = new GamepadController({
+    gamepadProvider: () => [padState],
+  });
+
+  // High deadzone + firm flick threshold (`stickDeadzone: 0.36, flickThreshold: 0.74`)
+  const firmCfg = gp.setDeadzone({ stickDeadzone: 0.36, flickThreshold: 0.74 });
+  assert.equal(firmCfg.stickDeadzone, 0.36);
+  assert.equal(firmCfg.flickThreshold, 0.74);
+  assert.equal(firmCfg.rumbleEnabled, true);
+
+  // Stick drift `0.35 <= 0.36` on both Left Stick & Right Stick must produce 0 actions
+  padState.axes = [-0.35, 0, 0.35, 0];
+  assert.equal(gp.poll(FIXED_DT).length, 0, 'Stick drift <= stickDeadzone (0.36) must be suppressed');
+
+  // Tilt `0.68` (>= default 0.62, but < custom 0.74 flickThreshold) must NOT fire a slash
+  padState.axes = [0, 0, 0.68, 0];
+  assert.equal(gp.poll(FIXED_DT).length, 0, 'Right-stick tilt < custom flickThreshold (0.74) must not fire');
+
+  // Deliberate `0.80 >= 0.74` flick fires `DIR.R` slash!
+  padState.axes = [0, 0, 0.80, 0];
+  const firedFirm = gp.poll(FIXED_DT);
+  assert.equal(firedFirm.length, 1);
+  assert.equal(firedFirm[0].type, 'SLASH_SWIPE');
+  assert.equal(firedFirm[0].dir, DIR.R);
+
+  // Return to neutral & lower thresholds (`stickDeadzone: 0.10, flickThreshold: 0.44`) -> light `0.48` flick fires!
+  padState.axes = [0, 0, 0, 0];
+  gp.poll(FIXED_DT);
+  const lightCfg = gp.setDeadzone({ stickDeadzone: 0.10, flickThreshold: 0.44 });
+  assert.equal(lightCfg.stickDeadzone, 0.10);
+  assert.equal(lightCfg.flickThreshold, 0.44);
+  padState.axes = [0, 0, 0, -0.48];
+  const firedLight = gp.poll(FIXED_DT);
+  assert.equal(firedLight.length, 1);
+  assert.equal(firedLight[0].dir, DIR.U);
+
+  // Boundary clamping check (`0.05 .. 0.45` deadzone, `flickThreshold >= stickDeadzone + 0.08`)
+  const clampedCfg = gp.setDeadzone({ stickDeadzone: 0.99, flickThreshold: 0.20 });
+  assert.equal(clampedCfg.stickDeadzone, 0.45);
+  assert.ok(clampedCfg.flickThreshold >= clampedCfg.stickDeadzone + 0.08);
+
+  // 2) Haptic Rumble Toggle (`rumbleEnabled: false` mutes actuator; `true` restores it)
+  gp.rumbleHistory.length = 0;
+  actuatorCalls.length = 0;
+  gp.setDeadzone({ rumbleEnabled: false });
+  const mutedRes = gp.triggerRumble('PERFECT_PARRY');
+  assert.equal(mutedRes.muted, true);
+  assert.equal(mutedRes.actuatorInvoked, false);
+  assert.equal(actuatorCalls.length, 0, 'rumbleEnabled: false must mute vibrationActuator.playEffect');
+  assert.equal(gp.rumbleHistory.length, 0);
+
+  gp.setDeadzone({ rumbleEnabled: true });
+  const liveRes = gp.triggerRumble('PERFECT_PARRY');
+  assert.equal(liveRes.actuatorInvoked, true);
+  assert.equal(actuatorCalls.length, 1);
+  assert.equal(gp.rumbleHistory.length, 1);
+  gp.destroy();
+
+  // 3) `CombatInputController.setSwipeSensitivity(multiplier)` (`0.75x .. 1.50x`)
+  assert.equal(clampSwipeSensitivity(0.25), 0.75);
+  assert.equal(clampSwipeSensitivity(2.40), 1.50);
+  assert.equal(clampSwipeSensitivity(1.25), 1.25);
+
+  const inputCtrl = new CombatInputController({ viewportWidth: 480, viewportHeight: 320 });
+  assert.equal(inputCtrl.getSwipeSensitivity(), 1.0);
+  assert.equal(inputCtrl.getSwipeThresholds().minSwipePx, 42);
+
+  // At default `1.00x` (`minSwipePx = 42px`), a `32px` flick must NOT fire a slash
+  inputCtrl.pointerDown(1, 240, 160, 1.00);
+  inputCtrl.pointerMove(1, 272, 160, 1.05);
+  inputCtrl.pointerUp(1, 272, 160, 1.06);
+  assert.equal(inputCtrl.drainIntents().length, 0, '32px swipe at 1.00x sensitivity must not fire (< 42px)');
+
+  // At high `1.50x` sensitivity (`minSwipePx = 28px`), the exact same `32px` flick FIRES cleanly!
+  assert.equal(inputCtrl.setSwipeSensitivity(1.50), 1.50);
+  assert.equal(inputCtrl.getSwipeThresholds().minSwipePx, 28);
+  inputCtrl.pointerDown(2, 240, 160, 2.00);
+  inputCtrl.pointerMove(2, 272, 160, 2.05);
+  inputCtrl.pointerUp(2, 272, 160, 2.06);
+  const sensHighIntents = inputCtrl.drainIntents();
+  assert.equal(sensHighIntents.length, 1, '32px swipe at 1.50x sensitivity must fire (>= 28px)');
+  assert.equal(sensHighIntents[0].type, 'SLASH_SWIPE');
+  assert.equal(sensHighIntents[0].dir, DIR.R);
+
+  // At low `0.75x` sensitivity (`minSwipePx = 56px`), a `48px` flick is suppressed while a `64px` flick fires!
+  assert.equal(inputCtrl.setSwipeSensitivity(0.75), 0.75);
+  assert.equal(inputCtrl.getSwipeThresholds().minSwipePx, 56);
+  inputCtrl.pointerDown(3, 240, 160, 3.00);
+  inputCtrl.pointerMove(3, 288, 160, 3.06);
+  inputCtrl.pointerUp(3, 288, 160, 3.07);
+  assert.equal(inputCtrl.drainIntents().length, 0, '48px swipe at 0.75x sensitivity must be suppressed (< 56px)');
+
+  inputCtrl.pointerDown(4, 240, 160, 4.00);
+  inputCtrl.pointerMove(4, 304, 160, 4.06);
+  inputCtrl.pointerUp(4, 304, 160, 4.07);
+  assert.equal(inputCtrl.drainIntents().length, 1, '64px swipe at 0.75x sensitivity must fire (>= 56px)');
+
+  // 4) End-to-End `InfinityBladeGame` Accessibility & Input Comfort Propagation (`reducedMotionScale` 1.0 -> 0.5 -> 0.0)
+  const renderer = new HeadlessSceneRenderer(960, 540);
+  const rmCalls = [];
+  const origSetRm = renderer.setReducedMotionScale.bind(renderer);
+  renderer.setReducedMotionScale = (s) => {
+    const out = origSetRm(s);
+    rmCalls.push(out);
+    return out;
+  };
+
+  padState.axes = [0, 0, 0, 0];
+  actuatorCalls.length = 0;
+  const game = new InfinityBladeGame({
+    renderer,
+    gamepadProvider: () => [padState],
+    rng: () => 0.42,
+  });
+  await game.boot({ searchParams: '?autostart=combat&fresh=1' });
+
+  // Propagate `reducedMotionScale = 0.5`, `stickDeadzone = 0.32`, `flickThreshold = 0.70`, `rumbleEnabled = false`, `swipeSensitivity = 1.35`
+  const appliedMid = game.setAccessibilityAndInputOptions({
+    colorblindMode: 'DEUTERANOPIA',
+    reducedMotionScale: 0.5,
+    subtitleSize: 'LARGE',
+    stickDeadzone: 0.32,
+    flickThreshold: 0.70,
+    rumbleEnabled: false,
+    swipeSensitivity: 1.35,
+  });
+  assert.equal(appliedMid.reducedMotionScale, 0.5);
+  assert.equal(renderer.getReducedMotionScale(), 0.5);
+  assert.equal(game.gamepad.stickDeadzone, 0.32);
+  assert.equal(game.gamepad.flickThreshold, 0.70);
+  assert.equal(game.gamepad.rumbleEnabled, false);
+  assert.equal(game.combatInput.getSwipeSensitivity(), 1.35);
+
+  // Verify live combat `PERFECT_PARRY` respects `rumbleEnabled = false` (`0` actuator calls!)
+  game.combatFSM.titan.parriesRequiredToBreak = 1;
+  game.combatFSM.startTitanChain([
+    {
+      moveName: 'Comfort Audit Slash',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.56,
+      parryable: true,
+      isFinalChainPip: true,
+      triggersBreakOnDefense: { parry: true },
+    },
+  ]);
+  while (game.combatFSM.state === DUEL_STATES.TITAN_WINDUP) {
+    game.stepFrame(FIXED_DT);
+  }
+  padState.axes = [0, 0, -0.92, 0];
+  game.stepFrame(FIXED_DT);
+  padState.axes = [0, 0, 0, 0];
+  game.stepFrame(FIXED_DT);
+  assert.equal(game.combatFSM.state, DUEL_STATES.BREAK_STUN_WINDOW);
+  assert.equal(actuatorCalls.length, 0, 'Muted rumbleEnabled in game options must suppress live combat rumble');
+
+  // Re-enabling `rumbleEnabled = true` immediately restores live combat rumble on the next parry
+  game.setAccessibilityAndInputOptions({ rumbleEnabled: true });
+  game.combatFSM.startTitanChain([
+    {
+      moveName: 'Comfort Audit Slash Restore',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'R -> L',
+      windupDurationSec: 0.56,
+      parryable: true,
+      isFinalChainPip: true,
+      triggersBreakOnDefense: { parry: true },
+    },
+  ]);
+  while (game.combatFSM.state === DUEL_STATES.TITAN_WINDUP) {
+    game.stepFrame(FIXED_DT);
+  }
+  padState.axes = [0, 0, 0.92, 0];
+  game.stepFrame(FIXED_DT);
+  padState.axes = [0, 0, 0, 0];
+  game.stepFrame(FIXED_DT);
+  assert.equal(game.combatFSM.state, DUEL_STATES.BREAK_STUN_WINDOW);
+  assert.ok(actuatorCalls.length >= 1, 'Re-enabling rumbleEnabled must restore live combat dual-rumble');
+
+  // Zero-motion `reducedMotionScale = 0.0` propagation
+  const appliedZero = game.setAccessibilityAndInputOptions({ reducedMotionScale: 0.0 });
+  assert.equal(appliedZero.reducedMotionScale, 0.0);
+  assert.equal(renderer.getReducedMotionScale(), 0.0);
+  assert.ok(rmCalls.includes(0.5) && rmCalls.includes(0.0));
+
+  game.destroy();
+});
+
 
 
 

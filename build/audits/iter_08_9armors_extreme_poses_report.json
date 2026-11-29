@@ -9,10 +9,13 @@
     "Block_Impact_Heavy",
     "Draw_Unsheathe"
   ],
+  "octantSlashChecks": 72,
   "summaryMetrics": {
     "maxMacroEdgeStretchRatio": 1.7969,
     "maxP99AllEdgeStretchRatio": 1.7969,
-    "minBladeTorsoDistMeters": 0.4979,
+    "minBladeTorsoDistMeters": 0.498,
+    "maxOctantSlashMacroStretchRatio": 1.7356,
+    "minOctantSlashBladeTorsoMeters": 0.5778,
     "nanMatrixCount": 0,
     "spikeFailureCount": 0,
     "bladeTorsoFailureCount": 0
@@ -22,8 +25,8 @@
     "spikes": [],
     "bladeTorso": []
   },
-  "previewPath": "build/previews/iter08_9armors_6poses_deformation.png",
-  "elapsedSec": 18.27,
+  "previewPath": "build/previews/iter08_9armors_extreme_poses.png",
+  "elapsedSec": 16.65,
   "cells": [
     {
       "armorId": "arm_01",
@@ -33,9 +36,9 @@
       "hasNaN": false,
       "spikeTriangles": 0,
       "maxMacroEdgeStretchRatio": 1.0168,
-      "p99AllEdgeStretchRatio": 1.5458,
+      "p99AllEdgeStretchRatio": 1.546,
       "maxAbsEdgeLengthMeters": 0.28,
-      "minBladeTorsoDistMeters": 0.4979
+      "minBladeTorsoDistMeters": 0.498
     },
     {
       "armorId": "arm_01",
@@ -45,9 +48,9 @@
       "hasNaN": false,
       "spikeTriangles": 0,
       "maxMacroEdgeStretchRatio": 1.0145,
-      "p99AllEdgeStretchRatio": 1.5367,
+      "p99AllEdgeStretchRatio": 1.5361,
       "maxAbsEdgeLengthMeters": 0.2797,
-      "minBladeTorsoDistMeters": 0.6909
+      "minBladeTorsoDistMeters": 0.6946
     },
     {
       "armorId": "arm_01",
@@ -105,9 +108,9 @@
       "hasNaN": false,
       "spikeTriangles": 0,
       "maxMacroEdgeStretchRatio": 1.0168,
-      "p99AllEdgeStretchRatio": 1.5458,
+      "p99AllEdgeStretchRatio": 1.546,
       "maxAbsEdgeLengthMeters": 0.28,
-      "minBladeTorsoDistMeters": 0.4979
+      "minBladeTorsoDistMeters": 0.498
     },
     {
       "armorId": "arm_02",
@@ -117,9 +120,9 @@
       "hasNaN": false,
       "spikeTriangles": 0,
       "maxMacroEdgeStretchRatio": 1.0145,
-      "p99AllEdgeStretchRatio": 1.5367,
+      "p99AllEdgeStretchRatio": 1.5361,
       "maxAbsEdgeLengthMeters": 0.2797,
-      "minBladeTorsoDistMeters": 0.6909
+      "minBladeTorsoDistMeters": 0.6946
     },
     {
       "armorId": "arm_02",
@@ -177,9 +180,9 @@
       "hasNaN": false,
       "spikeTriangles": 0,
       "maxMacroEdgeStretchRatio": 1.0168,
-      "p99AllEdgeStretchRatio": 1.5458,
+      "p99AllEdgeStretchRatio": 1.546,
       "maxAbsEdgeLengthMeters": 0.28,
-      "minBladeTorsoDistMeters": 0.4979
+      "minBladeTorsoDistMeters": 0.498
     },
     {
       "armorId": "arm_03",
@@ -189,9 +192,9 @@
       "hasNaN": false,
       "spikeTriangles": 0,
       "maxMacroEdgeStretchRatio": 1.0145,
-      "p99AllEdgeStretchRatio": 1.5367,
+      "p99AllEdgeStretchRatio": 1.5361,
       "maxAbsEdgeLengthMeters": 0.2797,
-      "minBladeTorsoDistMeters": 0.6909
+      "minBladeTorsoDistMeters": 0.6946
     },
     {
       "armorId": "arm_03",
@@ -249,9 +252,9 @@
       "hasNaN": false,
       "spikeTriangles": 0,
       "maxMacroEdgeStretchRatio": 1.0168,
-      "p99AllEdgeStretchRatio": 1.5458,
+      "p99AllEdgeStretchRatio": 1.546,
       "maxAbsEdgeLengthMeters": 0.28,
-      "minBladeTorsoDistMeters": 0.4979
+      "minBladeTorsoDistMeters": 0.498
     },
     {
       "armorId": "arm_04",
@@ -261,9 +264,9 @@
       "hasNaN": false,
       "spikeTriangles": 0,
       "maxMacroEdgeStretchRatio": 1.0145,
-      "p99AllEdgeStretchRatio": 1.5367,
+      "p99AllEdgeStretchRatio": 1.5361,
       "maxAbsEdgeLengthMeters": 0.2797,
-      "minBladeTorsoDistMeters": 0.6909
+      "minBladeTorsoDistMeters": 0.6946
     },
     {
       "armorId": "arm_04",
@@ -320,8 +323,8 @@
       "timeSec": 0.312,
       "hasNaN": false,
       "spikeTriangles": 0,
-      "maxMacroEdgeStretchRatio": 1.5806,
-      "p99AllEdgeStretchRatio": 1.5806,
+      "maxMacroEdgeStretchRatio": 1.5808,
+      "p99AllEdgeStretchRatio": 1.5808,
       "maxAbsEdgeLengthMeters": 0.1478,
       "minBladeTorsoDistMeters": 0.5151
     },
@@ -332,10 +335,10 @@
       "timeSec": 0.62,
       "hasNaN": false,
       "spikeTriangles": 0,
-      "maxMacroEdgeStretchRatio": 1.6283,
-      "p99AllEdgeStretchRatio": 1.6283,
+      "maxMacroEdgeStretchRatio": 1.6281,
+      "p99AllEdgeStretchRatio": 1.6281,
       "maxAbsEdgeLengthMeters": 0.1475,
-      "minBladeTorsoDistMeters": 0.6828
+      "minBladeTorsoDistMeters": 0.6865
     },
     {
       "armorId": "arm_05",
@@ -392,8 +395,8 @@
       "timeSec": 0.312,
       "hasNaN": false,
       "spikeTriangles": 0,
-      "maxMacroEdgeStretchRatio": 1.5806,
-      "p99AllEdgeStretchRatio": 1.5806,
+      "maxMacroEdgeStretchRatio": 1.5808,
+      "p99AllEdgeStretchRatio": 1.5808,
       "maxAbsEdgeLengthMeters": 0.1478,
       "minBladeTorsoDistMeters": 0.5151
     },
@@ -404,10 +407,10 @@
       "timeSec": 0.62,
       "hasNaN": false,
       "spikeTriangles": 0,
-      "maxMacroEdgeStretchRatio": 1.6283,
-      "p99AllEdgeStretchRatio": 1.6283,
+      "maxMacroEdgeStretchRatio": 1.6281,
+      "p99AllEdgeStretchRatio": 1.6281,
       "maxAbsEdgeLengthMeters": 0.1475,
-      "minBladeTorsoDistMeters": 0.6828
+      "minBladeTorsoDistMeters": 0.6865
     },
     {
       "armorId": "arm_06",
@@ -464,8 +467,8 @@
       "timeSec": 0.312,
       "hasNaN": false,
       "spikeTriangles": 0,
-      "maxMacroEdgeStretchRatio": 1.5806,
-      "p99AllEdgeStretchRatio": 1.5806,
+      "maxMacroEdgeStretchRatio": 1.5808,
+      "p99AllEdgeStretchRatio": 1.5808,
       "maxAbsEdgeLengthMeters": 0.1478,
       "minBladeTorsoDistMeters": 0.5151
     },
@@ -476,10 +479,10 @@
       "timeSec": 0.62,
       "hasNaN": false,
       "spikeTriangles": 0,
-      "maxMacroEdgeStretchRatio": 1.6283,
-      "p99AllEdgeStretchRatio": 1.6283,
+      "maxMacroEdgeStretchRatio": 1.6281,
+      "p99AllEdgeStretchRatio": 1.6281,
       "maxAbsEdgeLengthMeters": 0.1475,
-      "minBladeTorsoDistMeters": 0.6828
+      "minBladeTorsoDistMeters": 0.6865
     },
     {
       "armorId": "arm_07",
@@ -536,8 +539,8 @@
       "timeSec": 0.312,
       "hasNaN": false,
       "spikeTriangles": 0,
-      "maxMacroEdgeStretchRatio": 1.5806,
-      "p99AllEdgeStretchRatio": 1.5806,
+      "maxMacroEdgeStretchRatio": 1.5808,
+      "p99AllEdgeStretchRatio": 1.5808,
       "maxAbsEdgeLengthMeters": 0.1478,
       "minBladeTorsoDistMeters": 0.5151
     },
@@ -548,10 +551,10 @@
       "timeSec": 0.62,
       "hasNaN": false,
       "spikeTriangles": 0,
-      "maxMacroEdgeStretchRatio": 1.6283,
-      "p99AllEdgeStretchRatio": 1.6283,
+      "maxMacroEdgeStretchRatio": 1.6281,
+      "p99AllEdgeStretchRatio": 1.6281,
       "maxAbsEdgeLengthMeters": 0.1475,
-      "minBladeTorsoDistMeters": 0.6828
+      "minBladeTorsoDistMeters": 0.6865
     },
     {
       "armorId": "arm_08",
@@ -608,8 +611,8 @@
       "timeSec": 0.312,
       "hasNaN": false,
       "spikeTriangles": 0,
-      "maxMacroEdgeStretchRatio": 1.5806,
-      "p99AllEdgeStretchRatio": 1.5806,
+      "maxMacroEdgeStretchRatio": 1.5808,
+      "p99AllEdgeStretchRatio": 1.5808,
       "maxAbsEdgeLengthMeters": 0.1478,
       "minBladeTorsoDistMeters": 0.5151
     },
@@ -620,10 +623,10 @@
       "timeSec": 0.62,
       "hasNaN": false,
       "spikeTriangles": 0,
-      "maxMacroEdgeStretchRatio": 1.6283,
-      "p99AllEdgeStretchRatio": 1.6283,
+      "maxMacroEdgeStretchRatio": 1.6281,
+      "p99AllEdgeStretchRatio": 1.6281,
       "maxAbsEdgeLengthMeters": 0.1475,
-      "minBladeTorsoDistMeters": 0.6828
+      "minBladeTorsoDistMeters": 0.6865
     },
     {
       "armorId": "arm_09",

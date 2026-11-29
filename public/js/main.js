@@ -97,6 +97,7 @@ import {
   DIR_VECTORS,
   DIR_ANIM_CLIPS,
   CombatInputController,
+  clampSwipeSensitivity,
 } from './combat/gestures.js';
 import {
   GamepadController,
@@ -444,6 +445,23 @@ export class HeadlessSceneRenderer {
   }
   getWeaponTrailElement() {
     return this._weaponTrailElement || 'DEFAULT';
+  }
+  setReducedMotionScale(scale = undefined) {
+    let norm = 1.0;
+    if (scale === undefined || scale === null) {
+      const prefersReduce = Boolean(
+        globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+      );
+      norm = prefersReduce ? 0.0 : 1.0;
+    } else if (Number.isFinite(Number(scale))) {
+      norm = Math.max(0.0, Math.min(1.0, Number(scale)));
+    }
+    this._reducedMotionScale = norm;
+    this.camera?.setReducedMotionScale?.(norm);
+    return norm;
+  }
+  getReducedMotionScale() {
+    return this._reducedMotionScale ?? 1.0;
   }
   setStoreZoomMode(mode = 'HERO') {
     const norm = String(mode || 'HERO').trim().toUpperCase().startsWith('FULL')
@@ -1122,17 +1140,16 @@ export class InfinityBladeGame {
       this.renderer = new HeadlessSceneRenderer(960, 540);
     }
 
-    this.ui = uiRoot ? new UIManager({ root: uiRoot, audio: this.audio }) : null;
-    if (this.ui) {
-      this.ui.setDodgeButtonScale(this.settings.dodgeButtonScale);
-      this._bindUIActions();
-    }
+    this.ui = uiRoot
+      ? new UIManager({ root: uiRoot, audio: this.audio, saveSystem: this.saveSystem })
+      : null;
 
     this.runeRecognizer = new MagicRuneRecognizer();
     this.combatInput = new CombatInputController({
       viewportWidth: this._viewportWidth(),
       viewportHeight: this._viewportHeight(),
       dodgeSizeScale: this.settings.dodgeButtonScale,
+      swipeSensitivity: this.settings.swipeSensitivity ?? 1.0,
     });
     this.activeInputMode = 'TOUCH';
     this._lastWeaponTrailElement = 'DEFAULT';
@@ -1141,8 +1158,62 @@ export class InfinityBladeGame {
     this._gamepadExplorePathIndex = 0;
     this.gamepad = new GamepadController({
       gamepadProvider,
+      stickDeadzone: this.settings.stickDeadzone,
+      flickThreshold: this.settings.flickThreshold,
+      rumbleEnabled: this.settings.rumbleEnabled ?? true,
       onAction: (act) => this._handleGamepadAction(act),
     });
+
+    this._syncingUiAccessibility = false;
+    const uiInitialAcc = this.ui?.getAccessibilityOptions?.() || null;
+    const prefersReduceMotion = Boolean(
+      (uiRoot?.ownerDocument?.defaultView || globalThis.window)?.matchMedia?.(
+        '(prefers-reduced-motion: reduce)'
+      )?.matches
+    );
+    this.accessibilityAndInput = {
+      colorblindMode: String(
+        this.settings.colorblindMode || uiInitialAcc?.colorblindMode || 'NONE'
+      ).toUpperCase(),
+      reducedMotionScale:
+        this.settings.reducedMotionScale !== undefined
+          ? Math.max(0.0, Math.min(1.0, Number(this.settings.reducedMotionScale)))
+          : uiInitialAcc?.reducedMotionScale !== undefined
+            ? Math.max(0.0, Math.min(1.0, Number(uiInitialAcc.reducedMotionScale)))
+            : prefersReduceMotion
+              ? 0.0
+              : 1.0,
+      subtitleSize: String(
+        this.settings.subtitleSize || uiInitialAcc?.subtitleSize || 'STANDARD'
+      ).toUpperCase(),
+      stickDeadzone: this.gamepad.stickDeadzone,
+      flickThreshold: this.gamepad.flickThreshold,
+      rumbleEnabled: this.gamepad.rumbleEnabled,
+      swipeSensitivity: this.combatInput.getSwipeSensitivity(),
+    };
+    this.renderer?.setReducedMotionScale?.(this.accessibilityAndInput.reducedMotionScale);
+
+    if (this.ui) {
+      this.ui.setDodgeButtonScale(this.settings.dodgeButtonScale);
+      if (typeof this.ui.setAccessibilityOptions === 'function') {
+        const origSetUiAcc = this.ui.setAccessibilityOptions.bind(this.ui);
+        this.ui.setAccessibilityOptions = (opts = {}, meta = {}) => {
+          const prevFlag = this._syncingUiAccessibility;
+          this._syncingUiAccessibility = true;
+          try {
+            const res = origSetUiAcc(opts, meta);
+            if (!prevFlag && opts && typeof opts === 'object') {
+              this.setAccessibilityAndInputOptions(opts, { fromUI: true });
+            }
+            return res;
+          } finally {
+            this._syncingUiAccessibility = prevFlag;
+          }
+        };
+      }
+      this._bindUIActions();
+      this.setAccessibilityAndInputOptions(this.accessibilityAndInput, { persist: false });
+    }
 
     // Active 3D scene handles
     this.sceneActors = {
@@ -1541,6 +1612,109 @@ export class InfinityBladeGame {
     const target =
       weaponIdOverride !== undefined ? weaponIdOverride : (this.slot?.equipped?.weapon || null);
     return this._syncWeaponTrailElement(target);
+  }
+
+  /**
+   * Cycle 23: Unified Accessibility & Input Comfort configurator propagating:
+   *   - `reducedMotionScale` (`1.0 | 0.5 | 0.0`) -> `renderer.setReducedMotionScale(...)` + `ui`
+   *   - `colorblindMode` (`'NONE' | 'DEUTERANOPIA' | 'PROTANOPIA' | 'TRITANOPIA'`) -> `ui`
+   *   - `subtitleSize` (`'STANDARD' | 'LARGE'`) -> `ui`
+   *   - `stickDeadzone`, `flickThreshold`, `rumbleEnabled` -> `gamepad.setDeadzone(...)`
+   *   - `swipeSensitivity` (`0.75 .. 1.50`) -> `combatInput.setSwipeSensitivity(...)`
+   */
+  setAccessibilityAndInputOptions(patch = {}, { fromUI = false, persist = true } = {}) {
+    if (!patch || typeof patch !== 'object') {
+      return this.getAccessibilityAndInputOptions();
+    }
+
+    if (patch.colorblindMode !== undefined) {
+      this.accessibilityAndInput.colorblindMode = String(patch.colorblindMode || 'NONE')
+        .trim()
+        .toUpperCase();
+    }
+    if (patch.subtitleSize !== undefined) {
+      this.accessibilityAndInput.subtitleSize =
+        String(patch.subtitleSize || 'STANDARD').trim().toUpperCase() === 'LARGE'
+          ? 'LARGE'
+          : 'STANDARD';
+    }
+    if (patch.reducedMotionScale !== undefined && Number.isFinite(Number(patch.reducedMotionScale))) {
+      const clampedRm = Math.max(0.0, Math.min(1.0, Number(patch.reducedMotionScale)));
+      const appliedRm = this.renderer?.setReducedMotionScale?.(clampedRm);
+      this.accessibilityAndInput.reducedMotionScale =
+        typeof appliedRm === 'number' && Number.isFinite(appliedRm) ? appliedRm : clampedRm;
+    }
+
+    const hasGamepadPatch =
+      patch.stickDeadzone !== undefined ||
+      patch.flickThreshold !== undefined ||
+      patch.rumbleEnabled !== undefined;
+    if (hasGamepadPatch && this.gamepad) {
+      const dzCfg = this.gamepad.setDeadzone({
+        stickDeadzone: patch.stickDeadzone,
+        flickThreshold: patch.flickThreshold,
+        rumbleEnabled: patch.rumbleEnabled,
+      });
+      this.accessibilityAndInput.stickDeadzone = dzCfg.stickDeadzone;
+      this.accessibilityAndInput.flickThreshold = dzCfg.flickThreshold;
+      this.accessibilityAndInput.rumbleEnabled = dzCfg.rumbleEnabled;
+    }
+
+    if (patch.swipeSensitivity !== undefined && this.combatInput) {
+      const appliedSens = this.combatInput.setSwipeSensitivity(patch.swipeSensitivity);
+      this.accessibilityAndInput.swipeSensitivity = appliedSens;
+    }
+
+    if (!fromUI && !this._syncingUiAccessibility && typeof this.ui?.setAccessibilityOptions === 'function') {
+      this._syncingUiAccessibility = true;
+      try {
+        this.ui.setAccessibilityOptions({
+          colorblindMode: this.accessibilityAndInput.colorblindMode,
+          reducedMotionScale: this.accessibilityAndInput.reducedMotionScale,
+          subtitleSize: this.accessibilityAndInput.subtitleSize,
+        });
+      } finally {
+        this._syncingUiAccessibility = false;
+      }
+    }
+
+    if (persist && this.saveSystem?.saveGlobalSettings) {
+      this.settings = {
+        ...this.saveSystem.saveGlobalSettings({
+          ...this.settings,
+          ...this.accessibilityAndInput,
+        }),
+        ...this.accessibilityAndInput,
+      };
+    } else {
+      this.settings = {
+        ...this.settings,
+        ...this.accessibilityAndInput,
+      };
+    }
+
+    return this.getAccessibilityAndInputOptions();
+  }
+
+  setAccessibilityOptions(patch = {}) {
+    return this.setAccessibilityAndInputOptions(patch);
+  }
+
+  setInputComfortOptions(patch = {}) {
+    return this.setAccessibilityAndInputOptions(patch);
+  }
+
+  getAccessibilityAndInputOptions() {
+    return {
+      ...this.accessibilityAndInput,
+      reducedMotionScale:
+        this.renderer?.getReducedMotionScale?.() ?? this.accessibilityAndInput.reducedMotionScale,
+      stickDeadzone: this.gamepad?.stickDeadzone ?? this.accessibilityAndInput.stickDeadzone,
+      flickThreshold: this.gamepad?.flickThreshold ?? this.accessibilityAndInput.flickThreshold,
+      rumbleEnabled: this.gamepad?.rumbleEnabled ?? this.accessibilityAndInput.rumbleEnabled,
+      swipeSensitivity:
+        this.combatInput?.getSwipeSensitivity?.() ?? this.accessibilityAndInput.swipeSensitivity,
+    };
   }
 
   getGiantWeaponStage() {
@@ -5618,6 +5792,60 @@ export class InfinityBladeGame {
           this.combatInput.setDodgeSizeScale(payload.value);
           this.ui.setDodgeButtonScale(payload.value);
           break;
+        case 'ACCESSIBILITY_CHANGED':
+        case 'ACCESSIBILITY_OPTIONS_CHANGED':
+        case 'SET_ACCESSIBILITY_OPTIONS':
+        case 'INPUT_COMFORT_CHANGED':
+        case 'SET_INPUT_COMFORT':
+          if (!this._syncingUiAccessibility) {
+            this.setAccessibilityAndInputOptions(payload || {}, {
+              fromUI:
+                action === 'ACCESSIBILITY_CHANGED' ||
+                action === 'ACCESSIBILITY_OPTIONS_CHANGED' ||
+                action === 'SET_ACCESSIBILITY_OPTIONS',
+            });
+          }
+          break;
+        case 'SET_REDUCED_MOTION':
+        case 'SET_REDUCED_MOTION_SCALE':
+          this.setAccessibilityAndInputOptions({
+            reducedMotionScale: payload?.reducedMotionScale ?? payload?.scale ?? payload?.value,
+          });
+          break;
+        case 'SET_COLORBLIND_MODE':
+          this.setAccessibilityAndInputOptions({
+            colorblindMode: payload?.colorblindMode ?? payload?.mode ?? payload?.value,
+          });
+          break;
+        case 'SET_SUBTITLE_SIZE':
+          this.setAccessibilityAndInputOptions({
+            subtitleSize: payload?.subtitleSize ?? payload?.size ?? payload?.value,
+          });
+          break;
+        case 'SET_SWIPE_SENSITIVITY':
+          this.setAccessibilityAndInputOptions({
+            swipeSensitivity: payload?.swipeSensitivity ?? payload?.multiplier ?? payload?.value,
+          });
+          break;
+        case 'SET_GAMEPAD_DEADZONE':
+        case 'SET_STICK_DEADZONE':
+          this.setAccessibilityAndInputOptions({
+            stickDeadzone: payload?.stickDeadzone ?? payload?.deadzone ?? payload?.value,
+            flickThreshold: payload?.flickThreshold,
+            rumbleEnabled: payload?.rumbleEnabled,
+          });
+          break;
+        case 'SET_GAMEPAD_FLICK_THRESHOLD':
+          this.setAccessibilityAndInputOptions({
+            flickThreshold: payload?.flickThreshold ?? payload?.value,
+          });
+          break;
+        case 'SET_RUMBLE_ENABLED':
+        case 'SET_HAPTIC_RUMBLE':
+          this.setAccessibilityAndInputOptions({
+            rumbleEnabled: payload?.rumbleEnabled ?? payload?.enabled ?? payload?.value,
+          });
+          break;
         case 'SWITCH_SAVE_SLOT': {
           const newIdx = Math.max(0, Math.min(4, (payload.slot || 1) - 1));
           this.activeSlotIndex = newIdx;
@@ -7162,4 +7390,9 @@ if (typeof globalThis.window !== 'undefined' && typeof globalThis.document !== '
   }
 }
 
-export { resolveIB1MusicTrack, ACHIEVEMENTS_DB, classifyShieldMaterial };
+export {
+  resolveIB1MusicTrack,
+  ACHIEVEMENTS_DB,
+  classifyShieldMaterial,
+  clampSwipeSensitivity,
+};

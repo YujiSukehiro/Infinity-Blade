@@ -2626,3 +2626,91 @@ test("Cycle 22: 6-Element Sword-Slash Ribbon Tinting (setWeaponTrailElement) & d
   assert.ok(platesReport.plates[2].meanLum <= 0.20, `Plate 03 meanLum (${platesReport.plates[2].meanLum}) must stay dark forged steel <= 0.20`);
   assert.ok(platesReport.plates[3].meanLum <= 0.325, `Plate 04 meanLum (${platesReport.plates[3].meanLum}) must preserve dark storm drama <= 0.325`);
 });
+
+test("Cycle 23: CAMERA_MOTION_SCALES, setReducedMotionScale (1.0 / 0.5 / 0.0 + prefers-reduced-motion) & Remastered 22-Arenas / 18-Cutscenes >= 96.7 critic gate", async () => {
+  const {
+    InfinityBladeRenderer,
+    CAMERA_MOTION_SCALES,
+    resolveSystemReducedMotionScale,
+  } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify exported canonical CAMERA_MOTION_SCALES = [1.0, 0.5, 0.0]
+  assert.deepEqual(Array.from(CAMERA_MOTION_SCALES), [1.0, 0.5, 0.0]);
+
+  // 2. Verify OS `prefers-reduced-motion: reduce` auto-defaults to 0.0 when unset, and restores cleanly
+  const prevMatchMedia = globalThis.matchMedia;
+  try {
+    globalThis.matchMedia = (q) => ({ matches: String(q).includes("prefers-reduced-motion: reduce") });
+    assert.equal(resolveSystemReducedMotionScale(), 0.0);
+    const osReducedRenderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+    assert.equal(osReducedRenderer.getReducedMotionScale(), 0.0, "prefers-reduced-motion: reduce must default scale to 0.0");
+
+    globalThis.matchMedia = () => ({ matches: false });
+    assert.equal(resolveSystemReducedMotionScale(), 1.0);
+    assert.equal(osReducedRenderer.getReducedMotionScale(), 1.0, "Unset reduced-motion must follow live OS media query");
+
+    // Explicit override locks user preference even if OS query reports reduce
+    globalThis.matchMedia = () => ({ matches: true });
+    assert.equal(osReducedRenderer.setReducedMotionScale(0.5), 0.5);
+    assert.equal(osReducedRenderer.getReducedMotionScale(), 0.5);
+    // Resetting with null restores OS auto-detection
+    assert.equal(osReducedRenderer.setReducedMotionScale(null), 0.0);
+  } finally {
+    globalThis.matchMedia = prevMatchMedia;
+  }
+
+  // 3. Verify camera impact punch (FOV kick + look/roll/trauma shake), lightning flash, and contact flash scale cleanly across 1.0, 0.5, 0.0
+  const measureMotionAtScale = (scale) => {
+    const r = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+    r.setZoneByNode("NODE_01");
+    r.camera.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
+    r.renderFrame(1 / 60);
+    const restFov = r.camera.fovSpring.value;
+    const restEyeX = r.camera.eye[0];
+    const restEyeY = r.camera.eye[1];
+
+    assert.equal(r.setReducedMotionScale(scale), scale);
+    r.camera.triggerImpactPunch({ kind: "finisher", slashVector: [1, 0.5], finisherTier: "ULTRA", strength: 1.4 });
+    r.triggerStormLightning(0.44);
+    r.triggerContactFlash([0, 1.3, 0.5], 4.5, 3.2, 1.4);
+    const flashPeak = Math.max(r.flashColor[0], r.flashColor[1], r.flashColor[2]);
+
+    r.renderFrame(1 / 60);
+    const pulse = r.stormLightningPulse;
+    const fovKick = Math.abs(r.camera.fovSpring.value - restFov);
+    const eyeDisp = Math.hypot(r.camera.eye[0] - restEyeX, r.camera.eye[1] - restEyeY);
+    const trauma = r.camera.trauma;
+    return { fovKick, eyeDisp, trauma, pulse, flashPeak };
+  };
+
+  const m100 = measureMotionAtScale(1.0);
+  const m050 = measureMotionAtScale(0.5);
+  const m000 = measureMotionAtScale(0.0);
+
+  // Full motion (1.0) produces strong FOV punch, camera shake, storm lightning & contact flash
+  assert.ok(m100.fovKick > 0.25, `Expected full-motion fovKick > 0.25, got ${m100.fovKick}`);
+  assert.ok(m100.trauma > 0.15, `Expected full-motion trauma > 0.15, got ${m100.trauma}`);
+  assert.ok(m100.pulse > 0.03, `Expected full-motion stormLightningPulse > 0.03, got ${m100.pulse}`);
+  assert.ok(m100.flashPeak > 4.0, `Expected full-motion flashPeak > 4.0, got ${m100.flashPeak}`);
+  // Half motion (0.5) scales FOV kick, trauma, lightning pulse & contact flash by ~50%
+  assert.ok(Math.abs(m050.fovKick - m100.fovKick * 0.5) < 0.02, `Expected 50% FOV kick: 0.5=${m050.fovKick}, 1.0=${m100.fovKick}`);
+  assert.ok(Math.abs(m050.pulse - m100.pulse * 0.5) < 1e-4, `Expected 50% lightning pulse: 0.5=${m050.pulse}, 1.0=${m100.pulse}`);
+  assert.ok(Math.abs(m050.flashPeak - m100.flashPeak * 0.5) < 1e-4, `Expected 50% contact flash: 0.5=${m050.flashPeak}, 1.0=${m100.flashPeak}`);
+  assert.ok(m050.trauma < m100.trauma * 0.65, `Expected scaled trauma at 0.5: ${m050.trauma} vs ${m100.trauma}`);
+  // Zero motion (0.0) eliminates 100% of camera shake, hit-punch FOV kick, lightning flashes & contact flashes!
+  assert.ok(m000.fovKick < 1e-6, `Expected 0 FOV kick at scale 0.0, got ${m000.fovKick}`);
+  assert.ok(m000.eyeDisp < 1e-6, `Expected 0 eye shake displacement at scale 0.0, got ${m000.eyeDisp}`);
+  assert.equal(m000.trauma, 0);
+  assert.equal(m000.pulse, 0);
+  assert.equal(m000.flashPeak, 0);
+
+  // 4. Verify Blind Perceptual Critic overallMeanQualityScore100 >= 96.7 / 100 across all 5 sheets (remastered 22-arenas & 18-cutscenes)
+  const critic = JSON.parse(fs.readFileSync(path.join(WORKSPACE, "build/audits/iter_17_visual_critic_report.json"), "utf-8"));
+  assert.equal(critic.cycle, 23);
+  assert.ok(
+    critic.summary.overallMeanQualityScore100 >= 96.7,
+    `Expected Cycle 23 overallMeanQualityScore100 >= 96.7, got ${critic.summary.overallMeanQualityScore100}`
+  );
+  assert.equal(critic.summary.allCellsPassHighlightClipGate, true);
+  assert.ok(critic.summary.maxSurfaceHighlightClipPct <= 1.2);
+});

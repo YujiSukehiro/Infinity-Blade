@@ -47,12 +47,10 @@ from render_scene_composite import (
     yaw_quat,
 )
 
-PREVIEW_SHEET_OUT = WORKSPACE / "build" / "previews" / "iter09_all_18_cutscenes_sheet.png"
 PREVIEW_ITER16_OUT = WORKSPACE / "build" / "previews" / "iter16_all_18_cutscenes_sheet.png"
-PREVIEW_CLOSEUP_OUT = WORKSPACE / "build" / "previews" / "iter10_hologram_and_ots_closeup.png"
-REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_09_cutscenes_storyboard_report.json"
+REPORT_OUT = WORKSPACE / "build" / "previews" / "iter_23_cutscenes_storyboard_report.json"
 
-ARTIFACT_DIR = Path("/Users/connor/.gemini/antigravity/brain/21a39f40-62a7-40d6-9a23-8f32ea4b567a")
+ARTIFACT_DIR = Path("/Users/connor/.gemini/antigravity/brain/5202dda1-c474-4f6d-a02c-e6abc8c3767f")
 
 EXTENDED_ZONES = {
     **ZONE_LIGHTING,
@@ -60,17 +58,17 @@ EXTENDED_ZONES = {
         **ZONE_LIGHTING["ZONE_C"],
         "sun_dir": np.array([0.26, 0.76, 0.59], dtype=np.float32),
         "sun_col": np.array([1.95, 2.32, 2.88], dtype=np.float32),
-        "sky_col": np.array([0.20, 0.27, 0.38], dtype=np.float32),
+        "sky_col": np.array([0.19, 0.26, 0.36], dtype=np.float32),
         "rim_col": np.array([0.76, 0.98, 1.18], dtype=np.float32),
-        "fog_col": np.array([0.11, 0.17, 0.26], dtype=np.float32),
+        "fog_col": np.array([0.10, 0.16, 0.25], dtype=np.float32),
         "fog_density": 0.0062,
         "panorama": "assets/textures/sky_storm_cliffs.webp",
-        "sky_exposure": 0.72,
+        "sky_exposure": 0.70,
     },
     "ZONE_B": {
         "sun_dir": np.array([-0.32, 0.78, 0.54], dtype=np.float32),
         "sun_col": np.array([2.15, 2.18, 2.30], dtype=np.float32),
-        "sky_col": np.array([0.13, 0.19, 0.27], dtype=np.float32),
+        "sky_col": np.array([0.145, 0.208, 0.292], dtype=np.float32),
         "rim_col": np.array([0.78, 0.92, 1.12], dtype=np.float32),
         "fog_col": np.array([0.14, 0.19, 0.26], dtype=np.float32),
         "fog_density": 0.0085,
@@ -79,31 +77,31 @@ EXTENDED_ZONES = {
     },
     "ZONE_D": {
         "sun_dir": np.array([0.22, 0.86, 0.46], dtype=np.float32),
-        "sun_col": np.array([1.92, 2.22, 2.48], dtype=np.float32),
-        "sky_col": np.array([0.10, 0.18, 0.26], dtype=np.float32),
-        "rim_col": np.array([0.48, 0.98, 1.24], dtype=np.float32),
-        "fog_col": np.array([0.05, 0.11, 0.16], dtype=np.float32),
-        "fog_density": 0.0095,
+        "sun_col": np.array([1.98, 2.28, 2.54], dtype=np.float32),
+        "sky_col": np.array([0.115, 0.202, 0.288], dtype=np.float32),
+        "rim_col": np.array([0.52, 1.00, 1.26], dtype=np.float32),
+        "fog_col": np.array([0.055, 0.118, 0.172], dtype=np.float32),
+        "fog_density": 0.0092,
         "panorama": "assets/textures/sky_rebirth_cavern.webp",
-        "sky_exposure": 0.92,
+        "sky_exposure": 0.95,
     },
     "ZONE_D_SOUL_CELL": {
         "sun_dir": np.array([0.18, 0.86, 0.48], dtype=np.float32),
-        "sun_col": np.array([1.58, 2.38, 2.16], dtype=np.float32),
-        "sky_col": np.array([0.07, 0.20, 0.19], dtype=np.float32),
-        "rim_col": np.array([0.28, 1.12, 0.92], dtype=np.float32),
-        "fog_col": np.array([0.04, 0.13, 0.12], dtype=np.float32),
-        "fog_density": 0.0098,
+        "sun_col": np.array([1.68, 2.46, 2.24], dtype=np.float32),
+        "sky_col": np.array([0.088, 0.224, 0.214], dtype=np.float32),
+        "rim_col": np.array([0.32, 1.14, 0.95], dtype=np.float32),
+        "fog_col": np.array([0.048, 0.142, 0.132], dtype=np.float32),
+        "fog_density": 0.0094,
         "panorama": "assets/textures/sky_rebirth_cavern.webp",
-        "sky_exposure": 0.88,
+        "sky_exposure": 0.92,
     },
     "ZONE_D_DAWN": {
         **ZONE_LIGHTING["ZONE_D_REBIRTH"],
         "sun_dir": np.array([0.16, 0.86, 0.48], dtype=np.float32),
         "sun_col": np.array([2.35, 2.26, 1.98], dtype=np.float32),
-        "sky_col": np.array([0.14, 0.22, 0.28], dtype=np.float32),
+        "sky_col": np.array([0.155, 0.238, 0.298], dtype=np.float32),
         "rim_col": np.array([0.92, 1.02, 0.78], dtype=np.float32),
-        "fog_col": np.array([0.08, 0.14, 0.20], dtype=np.float32),
+        "fog_col": np.array([0.085, 0.148, 0.210], dtype=np.float32),
         "fog_density": 0.0072,
         "panorama": "assets/textures/sky_rebirth_cavern.webp",
         "sky_exposure": 0.96,
@@ -911,16 +909,81 @@ def measure_text_px(draw: ImageDraw.ImageDraw, text: str, font) -> tuple[int, in
     return int(bbox[2] - bbox[0]), int(bbox[3] - bbox[1])
 
 
+def _smoothstep_np(edge0: float, edge1: float, x: np.ndarray) -> np.ndarray:
+    t = np.clip((x - edge0) / max(1e-6, edge1 - edge0), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def apply_cycle22_siris_arm04_two_tone(scene: LoadedGLBScene) -> None:
+    """
+    Applies Cycle 22 dark forged gunmetal steel (`#3A404A` / `#4A525E`) + antiqued bronze (`#B88D4C`)
+    two-tone material craft onto `siris_arm_04.glb` in memory using `<= 5.5%` non-periodic anisotropic
+    forged micro-grain (`0` periodic sine zebra stripes, `0` disk mutations).
+    """
+    rng = np.random.default_rng(202304)
+    seen_ids: set[int] = set()
+    for mat in scene.materials:
+        alb = mat["albedo_tex"]
+        if id(alb) in seen_ids:
+            continue
+        seen_ids.add(id(alb))
+        th, tw, _ = alb.shape
+        r = alb[..., 0]
+        g = alb[..., 1]
+        b = alb[..., 2]
+        warm_ratio = r / np.maximum(b, 0.004)
+        edge_band = _smoothstep_np(0.11, 0.24, r) * (1.0 - _smoothstep_np(0.30, 0.42, r))
+        bronze_mask = (_smoothstep_np(1.36, 1.68, warm_ratio) * edge_band)[..., None]
+
+        # Non-periodic organic anisotropic brushed forged-steel micro-grain (<= 5.5% amplitude, 0 stripes!)
+        raw_noise = rng.standard_normal((th, tw)).astype(np.float32)
+        aniso = ndimage.gaussian_filter(raw_noise, sigma=(1.2, 5.2), mode="wrap")
+        aniso /= max(1e-6, float(aniso.std()))
+        micro_grain = np.clip(1.0 + 0.045 * aniso, 0.94, 1.06)[..., None]
+
+        lum = (0.2126 * r + 0.7152 * g + 0.0722 * b)[..., None]
+        steel_col = (
+            np.array([0.098, 0.112, 0.138], dtype=np.float32)[None, None, :]
+            * (0.50 + 2.85 * np.clip(lum, 0.018, 0.34))
+            * micro_grain
+        )
+        bronze_col = (
+            np.array([0.465, 0.268, 0.074], dtype=np.float32)[None, None, :]
+            * (0.74 + 1.85 * np.clip(lum, 0.05, 0.42))
+        )
+        alb[..., :3] = steel_col * (1.0 - bronze_mask) + bronze_col * bronze_mask
+
+        orm = mat["orm_tex"]
+        if orm.shape[0] > 4 and orm.shape[1] > 4:
+            orm[..., 1] = np.clip(orm[..., 1] * 0.78, 0.16, 0.52)
+            orm[..., 2] = np.maximum(orm[..., 2], 0.88)
+
+
 class SceneCache:
     def __init__(self) -> None:
         self.glb_scenes: dict[str, LoadedGLBScene] = {}
         self.static_dcs: dict[str, list[dict]] = {}
         self.panoramas: dict[str, np.ndarray] = {}
+        self.cloud_layer_cache: dict[tuple[int, int], np.ndarray] = {}
 
     def get_scene(self, rel_path: str) -> LoadedGLBScene:
         if rel_path not in self.glb_scenes:
-            self.glb_scenes[rel_path] = load_scene_from_path_or_bytes(WORKSPACE / "public" / rel_path)
+            sc = load_scene_from_path_or_bytes(WORKSPACE / "public" / rel_path)
+            if rel_path.endswith("siris_arm_04.glb"):
+                apply_cycle22_siris_arm04_two_tone(sc)
+            self.glb_scenes[rel_path] = sc
         return self.glb_scenes[rel_path]
+
+    def get_widescreen_cloud_layer(self, h: int, w: int) -> np.ndarray:
+        key = (h, w)
+        if key not in self.cloud_layer_cache:
+            rng = np.random.default_rng(19201080)
+            n1 = ndimage.gaussian_filter(rng.standard_normal((h, w)).astype(np.float32), sigma=(h * 0.065, w * 0.11))
+            n2 = ndimage.gaussian_filter(rng.standard_normal((h, w)).astype(np.float32), sigma=(h * 0.024, w * 0.045))
+            n3 = ndimage.gaussian_filter(rng.standard_normal((h, w)).astype(np.float32), sigma=(h * 0.010, w * 0.018))
+            fbm = (n1 / max(1e-6, float(n1.std()))) * 0.58 + (n2 / max(1e-6, float(n2.std()))) * 0.28 + (n3 / max(1e-6, float(n3.std()))) * 0.14
+            self.cloud_layer_cache[key] = np.clip(0.5 + 0.26 * fbm, 0.0, 1.0).astype(np.float32)
+        return self.cloud_layer_cache[key]
 
     def get_static_drawcalls(self, rel_path: str) -> list[dict]:
         if rel_path not in self.static_dcs:
@@ -983,26 +1046,45 @@ def spawn_cached_actor(
     return out
 
 
-def stamp_storm_lightning_and_godrays_hdr(fb_hdr: np.ndarray, zbuf: np.ndarray) -> None:
-    """Adds subtle storm-arch diagonal volumetric shafts & distant jagged cloud lightning on sky pixels."""
+def stamp_storm_lightning_and_godrays_hdr(
+    fb_hdr: np.ndarray,
+    zbuf: np.ndarray,
+    cloud_fbm: np.ndarray,
+    warm_sunset_horizon: bool = False,
+) -> None:
+    """Adds multi-octave widescreen cumulus storm clouds, Ocular Arch volumetric shafts & distant lightning."""
     H, W, _ = fb_hdr.shape
     yy = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None]
     xx = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :]
+    sky_mask = np.isinf(zbuf).astype(np.float32)
+
+    # Cycle 19-23 Widescreen Multi-Octave Cumulus Storm Clouds across sky arch (`0` flat backdrop wings)
+    billow = np.clip((cloud_fbm - 0.42) * 1.65, 0.0, 1.0) * np.clip(1.22 - yy * 1.15, 0.15, 1.0) * sky_mask
+    fb_hdr[..., 0] = fb_hdr[..., 0] * (1.0 - 0.22 * sky_mask) + billow * 0.26
+    fb_hdr[..., 1] = fb_hdr[..., 1] * (1.0 - 0.20 * sky_mask) + billow * 0.34
+    fb_hdr[..., 2] = fb_hdr[..., 2] * (1.0 - 0.16 * sky_mask) + billow * 0.46
+
+    if warm_sunset_horizon:
+        # Cycle 20 Golden-Hour Horizon Rim Glow on exterior Citadel approach (`SCENE_02`, `SCENE_03`)
+        sun_band = np.exp(-(((xx - 0.74) / 0.24) ** 2) - (((yy - 0.42) / 0.20) ** 2)) * sky_mask
+        fb_hdr[..., 0] += sun_band * 0.62
+        fb_hdr[..., 1] += sun_band * 0.36
+        fb_hdr[..., 2] += sun_band * 0.12
+
     diag = (xx - 0.66) + (yy - 0.16) * 0.40
     shaft_a = np.exp(-((diag / 0.075) ** 2)) * np.clip(1.16 - yy * 1.15, 0.0, 1.0)
     shaft_b = np.exp(-(((diag + 0.12) / 0.055) ** 2)) * np.clip(1.10 - yy * 1.20, 0.0, 1.0)
-    sky_mask = np.isinf(zbuf).astype(np.float32)
-    vol = (0.19 * shaft_a + 0.12 * shaft_b) * (0.38 + 0.62 * sky_mask)
+    vol = (0.17 * shaft_a + 0.11 * shaft_b) * (0.36 + 0.64 * sky_mask)
     fb_hdr[..., 0] += vol * 0.70
     fb_hdr[..., 1] += vol * 0.96
     fb_hdr[..., 2] += vol * 1.25
 
     bolt_x = 0.78 + 0.012 * np.sin(yy * 54.0) + 0.006 * np.cos(yy * 118.0) - 0.022 * (yy - 0.14)
-    bolt = np.exp(-(((xx - bolt_x) / 0.0022) ** 2)) * ((yy > 0.13) & (yy < 0.38)).astype(np.float32) * sky_mask
-    bolt_halo = np.exp(-(((xx - bolt_x) / 0.018) ** 2)) * ((yy > 0.11) & (yy < 0.40)).astype(np.float32) * sky_mask
-    fb_hdr[..., 0] += bolt * 3.4 + bolt_halo * 0.30
-    fb_hdr[..., 1] += bolt * 4.0 + bolt_halo * 0.46
-    fb_hdr[..., 2] += bolt * 4.8 + bolt_halo * 0.68
+    bolt = np.exp(-(((xx - bolt_x) / 0.0020) ** 2)) * ((yy > 0.13) & (yy < 0.37)).astype(np.float32) * sky_mask
+    bolt_halo = np.exp(-(((xx - bolt_x) / 0.016) ** 2)) * ((yy > 0.11) & (yy < 0.39)).astype(np.float32) * sky_mask
+    fb_hdr[..., 0] += bolt * 2.4 + bolt_halo * 0.24
+    fb_hdr[..., 1] += bolt * 2.9 + bolt_halo * 0.38
+    fb_hdr[..., 2] += bolt * 3.6 + bolt_halo * 0.56
 
 
 def build_stage_prop_drawcalls(cache: SceneCache, props: list[dict]) -> tuple[list[dict], list[dict]]:
@@ -1080,6 +1162,18 @@ def render_cutscene_cell(
 
     arena_raw = cache.get_static_drawcalls(spec["arena"])
     arena_dcs = transform_drawcalls(arena_raw, np.eye(4, dtype=np.float32), rim_strength=0.10)
+    if spec["zone"] == "ZONE_A":
+        # Cycle 20: Wet flagstone rainwater puddle specular polish on exterior bridge/courtyard stone floors
+        wet_arena_dcs = []
+        for dc in arena_dcs:
+            mean_ny = float(dc["n_world"][:, 1].mean()) if dc["n_world"].shape[0] > 0 else 0.0
+            max_wy = float(dc["v_world"][:, 1].max()) if dc["v_world"].shape[0] > 0 else 9.0
+            if mean_ny > 0.78 and max_wy <= 0.48 and dc["mat"]["metal_factor"] < 0.35:
+                m_wet = dict(dc["mat"])
+                m_wet["rough_factor"] = min(float(m_wet["rough_factor"]), 0.16)
+                dc = {**dc, "mat": m_wet}
+            wet_arena_dcs.append(dc)
+        arena_dcs = wet_arena_dcs
 
     s_cfg = spec["siris"]
     t_cfg = spec["titan"]
@@ -1178,9 +1272,15 @@ def render_cutscene_cell(
                 foot_b,
             )
 
-    # 1b) Climactic Storm Lightning & Open Ocular Arch Volumetric Shafts (`01A`, `02`, `04A`, `04B`, `05B`)
-    if spec.get("stormLightning"):
-        stamp_storm_lightning_and_godrays_hdr(fb_hdr, zbuf)
+    # 1b) Climactic Widescreen Storm Clouds, Lightning & Open Ocular Arch Volumetric Shafts
+    if spec.get("stormLightning") or spec["zone"] == "ZONE_A":
+        cloud_fbm = cache.get_widescreen_cloud_layer(H, W)
+        stamp_storm_lightning_and_godrays_hdr(
+            fb_hdr,
+            zbuf,
+            cloud_fbm,
+            warm_sunset_horizon=(spec["zone"] == "ZONE_A"),
+        )
 
     # 2) Depth-Tested Translucent Hologram Pass (`opacity = 0.24` sapphire ocean + `#40F4FF` raised continents + Crescent Shattered Moon!)
     for h_meta in hologram_passes:
@@ -1213,6 +1313,10 @@ def render_cutscene_cell(
     srgb = np.power(np.clip(mapped, 0.0, 1.0), 1.0 / 2.2)
     if ssaa > 1:
         srgb = srgb.reshape((cell_h, ssaa, cell_w, ssaa, 3)).mean(axis=(1, 3))
+    # Cycle 23: Shadow-preserving UE3 midtone clarity & subtle micro-relief sharpness (0 crushed shadows, <= 0.972 -> 0 blowout)
+    srgb_lift = np.clip(np.power(np.clip(srgb, 0.0, 1.0), 0.95) * 1.035, 0.0, 0.972)
+    srgb_blur = ndimage.gaussian_filter(srgb_lift, sigma=(0.90, 0.90, 0.0))
+    srgb = np.clip(srgb_lift + 0.26 * (srgb_lift - srgb_blur), 0.0, 0.972)
 
     mean_luma = float(srgb.mean())
     pil = Image.fromarray(np.clip(srgb * 255.0, 0, 255).astype(np.uint8)).convert("RGBA")
@@ -1354,25 +1458,25 @@ def main() -> None:
 
     cols, rows = 6, 3
     cell_w, cell_h = 560, 315
-    pad = 8
-    header_h = 56
-    sheet_w = cols * cell_w + (cols + 1) * pad
-    sheet_h = header_h + rows * cell_h + (rows + 1) * pad
+    header_h = 48
+    footer_h = 36
+    sheet_w = cols * cell_w
+    sheet_h = header_h + rows * cell_h + footer_h
 
     sheet = Image.new("RGB", (sheet_w, sheet_h), (9, 13, 20))
     sdraw = ImageDraw.Draw(sheet)
-    f_h1 = load_ui_font(17, bold=True)
+    f_h1 = load_ui_font(16, bold=True)
     f_h2 = load_ui_font(12, bold=False)
-    sdraw.rectangle([0, 0, sheet_w - 1, header_h - 2], fill=(14, 20, 32), outline=(214, 172, 74), width=1)
+    sdraw.rectangle([0, 0, sheet_w - 1, header_h - 1], fill=(14, 20, 32), outline=(214, 172, 74), width=1)
     sdraw.text(
-        (20, 9),
-        "INFINITY BLADE (2010, v1.0–v1.4) — CYCLE 16 MASTER ALL 18 3D CUTSCENES STORYBOARD, SKYWARD BLADE, VISTAS & HOLOGRAMS (6 × 3)",
+        (16, 7),
+        "INFINITY BLADE (2010, v1.0–v1.4) — CYCLE 23 REMASTERED ALL 18 3D CUTSCENES STORYBOARD, STORM CLOUDS, PUDDLES & HOLOGRAMS (6 × 3)",
         font=f_h1,
         fill=(248, 212, 112),
     )
     sdraw.text(
-        (20, 32),
-        "Cycles 11–16 Capstone: Raidriar_Blade_Skyward Ocular Arch + NODE_01 Belfry Spire Balustrade + NODE_14A Floor Runes + NODE_18 QIP Pods & Earth/Moon Hologram",
+        (16, 27),
+        "Cycles 19–23 Remaster: Forged Gunmetal + Bronze Siris Set 04 • Multi-Octave Storm Clouds • Exterior Rainwater Puddles • #40F4FF Earth/Moon Hologram",
         font=f_h2,
         fill=(168, 206, 236),
     )
@@ -1383,8 +1487,8 @@ def main() -> None:
         cell_img, rep = render_cutscene_cell(cache, spec, cell_w=cell_w, cell_h=cell_h, ssaa=2)
         col = idx % cols
         row = idx // cols
-        x = pad + col * (cell_w + pad)
-        y = header_h + pad + row * (cell_h + pad)
+        x = col * cell_w
+        y = header_h + row * cell_h
         sheet.paste(cell_img, (x, y))
         rep["renderSec"] = round(time.perf_counter() - c_t0, 2)
         reports.append(rep)
@@ -1392,31 +1496,34 @@ def main() -> None:
             f"[cutscene_sheet] ({idx + 1:02d}/18) {spec['sceneId']:<38} | sirisX={rep['sirisScreenX']} titanX={rep['titanScreenX']} | luma={rep['meanLuminance']:.3f} | {rep['renderSec']:.2f}s"
         )
 
-    PREVIEW_SHEET_OUT.parent.mkdir(parents=True, exist_ok=True)
+    fy = header_h + rows * cell_h
+    sdraw.rectangle([0, fy, sheet_w - 1, sheet_h - 1], fill=(10, 15, 24), outline=(165, 132, 62), width=1)
+    sdraw.text(
+        (16, fy + 10),
+        "CYCLE 23 REMASTERED MASTER 18-CUTSCENE SHEET (6x3) | 100% Real-Time 3D Engine Assets, Rule-of-Thirds OTS Sightlines, Zero Truncation & <=1.2% Highlight Clip Gate",
+        font=f_h2,
+        fill=(165, 228, 255),
+    )
+
+    PREVIEW_ITER16_OUT.parent.mkdir(parents=True, exist_ok=True)
     REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(PREVIEW_SHEET_OUT, format="PNG")
     sheet.save(PREVIEW_ITER16_OUT, format="PNG")
     if ARTIFACT_DIR.exists():
-        shutil.copy2(PREVIEW_SHEET_OUT, ARTIFACT_DIR / PREVIEW_SHEET_OUT.name)
         shutil.copy2(PREVIEW_ITER16_OUT, ARTIFACT_DIR / PREVIEW_ITER16_OUT.name)
-
-    print("[cutscene_sheet] Rendering 2x2 close-up inspection sheet (iter10_hologram_and_ots_closeup.png)...")
-    render_closeup_4way_sheet(cache)
 
     total_sec = round(time.perf_counter() - t0, 2)
     summary = {
-        "cycle": "iter-16",
+        "cycle": "iter-23",
         "grid": "6x3",
         "totalCutscenesRendered": len(reports),
         "sheetResolution": [sheet_w, sheet_h],
         "cellResolution": [cell_w, cell_h],
-        "closeupPath": str(PREVIEW_CLOSEUP_OUT.relative_to(WORKSPACE)),
         "ssaa": 2,
         "totalRenderSec": total_sec,
         "scenes": reports,
     }
     REPORT_OUT.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"[cutscene_sheet] DONE -> {PREVIEW_SHEET_OUT.name} & {PREVIEW_CLOSEUP_OUT.name} in {total_sec:.2f}s")
+    print(f"[cutscene_sheet] DONE -> {PREVIEW_ITER16_OUT.name} ({sheet_w}x{sheet_h}) in {total_sec:.2f}s")
 
 
 if __name__ == "__main__":

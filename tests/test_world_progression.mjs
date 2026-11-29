@@ -3099,6 +3099,258 @@ test('20. Cycle 22 Deep PCM Waveform Mastering Audit Across All 81/81 .m4a Files
   }
 });
 
+test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migration & Prototype-Pollution Import Sanitization Gate', async () => {
+  const {
+    DEFAULT_ACCESSIBILITY_SETTINGS,
+    DEFAULT_COACHING_COUNTS,
+    stripPrototypePollutionKeys,
+    migrateSaveSlotSchema,
+  } = await import('../public/js/world/save_system.js');
+
+  /* ========================================================================
+   * PART A: Browser localStorage QuotaExceededError & Safari Private Survival
+   * ======================================================================== */
+  let quotaLocked = false;
+  const underlyingMap = new Map();
+  const quotaStorage = {
+    getItem(k) {
+      return underlyingMap.has(k) ? underlyingMap.get(k) : null;
+    },
+    setItem(k, v) {
+      if (quotaLocked) {
+        const err = new Error('The quota has been exceeded.');
+        err.name = 'QuotaExceededError';
+        throw err;
+      }
+      underlyingMap.set(String(k), String(v));
+    },
+    removeItem(k) {
+      if (quotaLocked) {
+        const err = new Error('Safari Private Mode restriction');
+        err.name = 'SecurityError';
+        throw err;
+      }
+      underlyingMap.delete(String(k));
+    },
+    clear() {
+      underlyingMap.clear();
+    },
+  };
+
+  const quotaSaveSys = new SaveSystem(quotaStorage);
+  const slot0 = quotaSaveSys.getOrCreateSlot(0, 'Quota Survivor');
+  completePrologueNormal(slot0);
+  slot0.gold = 12_500;
+  quotaSaveSys.saveSlot(0, slot0);
+  assert.equal(quotaSaveSys.storageFallbackActive, false);
+  assert.equal(quotaSaveSys.lastStorageWarning, null);
+
+  // Trigger mid-session QuotaExceededError -> must NOT throw, must preserve live progress in memory, and record lastStorageWarning!
+  quotaLocked = true;
+  slot0.gold = 88_888;
+  slot0.bloodline = 4;
+  assert.doesNotThrow(() => {
+    quotaSaveSys.saveSlot(0, slot0);
+    quotaSaveSys.saveGlobalSettings({
+      musicVolume: 0.42,
+      accessibility: { colorblindMode: 'DEUTERANOPIA', subtitleSize: 'LARGE', reducedMotionScale: 0.5 },
+    });
+  });
+
+  assert.equal(quotaSaveSys.storageFallbackActive, true, 'QuotaExceededError must activate graceful in-memory fallback');
+  assert.ok(quotaSaveSys.lastStorageWarning, 'QuotaExceededError must populate lastStorageWarning telemetry');
+  assert.equal(quotaSaveSys.lastStorageWarning.fallbackMode, 'IN_MEMORY');
+  assert.ok(
+    quotaSaveSys.recoveryLog.some((r) => r.reason === 'STORAGE_QUOTA_OR_ACCESS_ERROR' && r.code === 'QuotaExceededError'),
+    'recoveryLog must record QuotaExceededError event'
+  );
+
+  // Reloading while quota is STILL exceeded must return the latest 88,888g / BL 4 state (zero progress loss!)
+  const reloadedDuringQuota = quotaSaveSys.loadSlot(0);
+  assert.equal(reloadedDuringQuota.gold, 88_888, 'In-memory fallback must return latest post-quota gold without reverting to stale storage');
+  assert.equal(reloadedDuringQuota.bloodline, 4);
+  const settingsDuringQuota = quotaSaveSys.loadGlobalSettings();
+  assert.equal(settingsDuringQuota.musicVolume, 0.42);
+  assert.equal(settingsDuringQuota.accessibility.colorblindMode, 'DEUTERANOPIA');
+  assert.equal(settingsDuringQuota.accessibility.subtitleSize, 'LARGE');
+  assert.equal(settingsDuringQuota.accessibility.reducedMotionScale, 0.5);
+
+  // Once quota is freed, next save flushes cleanly back to underlying storage!
+  quotaLocked = false;
+  reloadedDuringQuota.gold = 99_999;
+  quotaSaveSys.saveSlot(0, reloadedDuringQuota);
+  assert.equal(quotaSaveSys.getStorageHealth().fallbackKeysCount, 1); // Only GLOBAL_SETTINGS remains in shadow map until next settings write
+  assert.equal(JSON.parse(underlyingMap.get(`${SAVE_STORAGE_PREFIX}0`)).gold, 99_999);
+
+  // Also test total Safari Private Mode Lockdown (both getItem AND setItem throw SecurityError)
+  const lockedPrivateStorage = {
+    getItem() {
+      const e = new Error('Access denied');
+      e.name = 'SecurityError';
+      throw e;
+    },
+    setItem() {
+      const e = new Error('Access denied');
+      e.name = 'SecurityError';
+      throw e;
+    },
+    removeItem() {
+      const e = new Error('Access denied');
+      e.name = 'SecurityError';
+      throw e;
+    },
+  };
+  const privateSaveSys = new SaveSystem(lockedPrivateStorage);
+  const privSlot = privateSaveSys.getOrCreateSlot(1, 'Private Mode Knight');
+  privSlot.gold = 7_777;
+  privateSaveSys.saveSlot(1, privSlot);
+  assert.equal(privateSaveSys.loadSlot(1).gold, 7_777);
+  assert.equal(privateSaveSys.lastStorageWarning.code, 'SecurityError');
+
+  /* ========================================================================
+   * PART B: Legacy v1 / Partial JSON Forward Migration (Cycle 15–23 Fields)
+   * ======================================================================== */
+  const legacyV1Payload = {
+    schemaVersion: 1,
+    prologueCompleted: true,
+    mode: 'NegativeBloodline',
+    bloodline: -4,
+    ngPlusCycle: 2,
+    level: 19,
+    gold: 74_500,
+    characterXP: 1_850, // Legacy v1 XP field (missing currentLevelXP)
+    ownedItems: ['wpn_01', 'wpn_12', 'shd_01', 'hlm_01', 'arm_01'],
+    equipped: {
+      weapon: 'wpn_12',
+      shield: 'shd_01',
+      helmet: 'hlm_01',
+      armor: 'arm_01',
+      ring: null,
+    },
+    currentNodeId: 'NODE_04',
+    currentRun: {
+      visitedNodes: ['NODE_01', 'NODE_02', 'NODE_03A', 'NODE_04'],
+      openedChests: ['chest_01'],
+    },
+    // Intentionally missing: accessibility, coachingCounts, top-level openedChests, ngPlusTier, negativeBloodlineDepth, unlockFlags, itemProgress
+  };
+
+  const migCheck = migrateSaveSlotSchema(legacyV1Payload, 2);
+  assert.equal(migCheck.schemaVersion, CURRENT_SAVE_SCHEMA_VERSION);
+  assert.equal(migCheck.ngPlusTier, 2);
+  assert.equal(migCheck.negativeBloodlineDepth, 4);
+  assert.deepEqual(migCheck.openedChests, ['chest_01']);
+
+  const migSaveSys = new SaveSystem();
+  const migImport = migSaveSys.importSlotJSON(2, JSON.stringify(legacyV1Payload));
+  assert.equal(migImport.ok, true);
+  const migratedSlot = migSaveSys.loadSlot(2);
+
+  // Lossless preservation of legacy v1 progression
+  assert.equal(migratedSlot.schemaVersion, CURRENT_SAVE_SCHEMA_VERSION);
+  assert.equal(migratedSlot.gold, 74_500);
+  assert.equal(migratedSlot.level, 19);
+  assert.equal(migratedSlot.currentLevelXP, 1_850);
+  assert.equal(migratedSlot.bloodline, -4);
+  assert.equal(migratedSlot.equipped.weapon, 'wpn_12');
+  assert.equal(migratedSlot.currentNodeId, 'NODE_04');
+
+  // Auto-migrated Cycle 15–23 defaults & derived fields
+  assert.deepEqual(migratedSlot.accessibility, DEFAULT_ACCESSIBILITY_SETTINGS);
+  assert.deepEqual(migratedSlot.coachingCounts, DEFAULT_COACHING_COUNTS);
+  assert.deepEqual(migratedSlot.openedChests, ['chest_01']);
+  assert.deepEqual(migratedSlot.currentRun.openedChests, ['chest_01']);
+  assert.equal(migratedSlot.ngPlusTier, 2);
+  assert.equal(migratedSlot.negativeBloodlineDepth, 4);
+
+  /* ========================================================================
+   * PART C: Hostile / Tampered Import Sanitization & Zero Prototype Pollution
+   * ======================================================================== */
+  const hostileRawJSON =
+    '{' +
+    '"__proto__":{"pollutedAdmin":true,"isDeathless":"yes"},' +
+    '"constructor":{"prototype":{"pwnedPrototype":1337}},' +
+    '"slot":{' +
+      '"__proto__":{"slotProtoPolluted":true},' +
+      '"prologueCompleted":true,' +
+      '"gold":-999999,' +
+      '"level":-88,' +
+      '"currentHP":-42000,' +
+      '"unspentSkillPoints":-500,' +
+      '"skeletonKeys":-12,' +
+      '"ngPlusCycle":-3,' +
+      '"ngPlusTier":-9,' +
+      '"negativeBloodlineDepth":999,' +
+      '"allocatedStats":{"health":-15,"attack":"NaN","__proto__":{"statPolluted":1}},' +
+      '"equipped":{"weapon":"toString","shield":"wpn_fake_999","helmet":"__proto__","armor":"constructor","ring":"valueOf"},' +
+      '"ownedItems":["wpn_01","wpn_does_not_exist","__proto__","toString","constructor"],' +
+      '"masteredItems":["wpn_01","toString","wpn_ghost"],' +
+      '"unlockedAchievements":{"__proto__":{"achPolluted":true},"ach_training_day":true,"evil_script_key":true},' +
+      '"currentNodeId":"constructor",' +
+      '"openedChests":["chest_01","__proto__",""],' +
+      '"accessibility":{"colorblindMode":"HACKED_MODE","reducedMotionScale":99,"subtitleSize":"GIANT_999","stickDeadzone":-5,"swipeSensitivity":99}' +
+    '}' +
+    '}';
+
+  const stripProbe = stripPrototypePollutionKeys(JSON.parse(hostileRawJSON));
+  assert.ok(stripProbe.strippedCount >= 4, `Expected >= 4 dangerous keys stripped, got ${stripProbe.strippedCount}`);
+
+  const hostileSaveSys = new SaveSystem();
+  const sanitizedImport = hostileSaveSys.importSlotJSON(0, hostileRawJSON);
+  assert.equal(sanitizedImport.ok, true);
+  assert.equal(sanitizedImport.healed, true);
+  assert.ok(
+    sanitizedImport.issues.includes('PROTOTYPE_POLLUTION_KEY_STRIPPED'),
+    `Expected PROTOTYPE_POLLUTION_KEY_STRIPPED in issues (${sanitizedImport.issues.join(', ')})`
+  );
+
+  // Verify ZERO Object.prototype mutation anywhere in the JS runtime!
+  const freshProbeObj = {};
+  assert.equal(freshProbeObj.pollutedAdmin, undefined);
+  assert.equal(freshProbeObj.isDeathless, undefined);
+  assert.equal(freshProbeObj.pwnedPrototype, undefined);
+  assert.equal(freshProbeObj.slotProtoPolluted, undefined);
+  assert.equal(freshProbeObj.statPolluted, undefined);
+  assert.equal(freshProbeObj.achPolluted, undefined);
+
+  const clean = sanitizedImport.slot;
+  assert.equal(clean.gold, 0, 'Negative gold injection must clamp to 0');
+  assert.equal(clean.level, 1, 'Negative level injection must clamp to 1');
+  assert.ok(clean.currentHP >= 600 && clean.currentHP === clean.maxHP, 'Negative HP must heal to full MaxHP');
+  assert.equal(clean.unspentSkillPoints, 0);
+  assert.equal(clean.skeletonKeys, 0);
+  assert.equal(clean.ngPlusCycle, 0);
+  assert.equal(clean.ngPlusTier, 0);
+  assert.equal(clean.negativeBloodlineDepth, 10, 'Out-of-bounds negativeBloodlineDepth (999) must clamp to max 10');
+  assert.deepEqual(clean.equipped, STARTER_LOADOUT, 'Object.prototype method names ("toString", "constructor", "valueOf") must NEVER pass item lookup');
+  assert.deepEqual(clean.ownedItems.sort(), [...STARTER_OWNED_ITEMS].sort());
+  assert.deepEqual(clean.masteredItems, ['wpn_01']);
+  assert.deepEqual(clean.unlockedAchievements, { ach_training_day: true });
+  assert.equal(clean.currentNodeId, 'NODE_01', '"constructor" nodeId must repair to NODE_01');
+  assert.deepEqual(clean.openedChests, ['chest_01']);
+  assert.equal(clean.accessibility.colorblindMode, 'NONE');
+  assert.equal(clean.accessibility.reducedMotionScale, 1.0);
+  assert.equal(clean.accessibility.subtitleSize, 'NORMAL');
+  assert.equal(clean.accessibility.stickDeadzone, 0.05);
+  assert.equal(clean.accessibility.swipeSensitivity, 1.50);
+
+  // Also verify negative negativeBloodlineDepth (-99) clamps to 0 & hostile 5-slot Bundle Import strips prototype pollution cleanly
+  const negDepthSlotJSON = '{"negativeBloodlineDepth":-99,"__proto__":{"bundleSlotPolluted":true}}';
+  const hostileBundleJSON =
+    '{"slots":[' + hostileRawJSON + ',' + negDepthSlotJSON + ',null],"globalSettings":{"__proto__":' +
+    '{"badGlobalProto":1},"musicVolume":-9,"dodgeButtonScale":99}}';
+  const bundleRes = hostileSaveSys.importAllSlotsBundleJSON(hostileBundleJSON);
+  assert.equal(bundleRes.ok, true);
+  assert.equal(bundleRes.importedCount, 2);
+  assert.ok(bundleRes.strippedPrototypeKeys >= 5);
+  assert.equal(({}).pollutedAdmin, undefined);
+  assert.equal(({}).bundleSlotPolluted, undefined);
+  assert.equal(({}).badGlobalProto, undefined);
+  assert.equal(hostileSaveSys.loadSlot(1).negativeBloodlineDepth, 0, 'Negative negativeBloodlineDepth (-99) must clamp to 0');
+  assert.equal(hostileSaveSys.loadGlobalSettings().musicVolume, 0.0);
+  assert.equal(hostileSaveSys.loadGlobalSettings().dodgeButtonScale, 1.50);
+});
+
 
 
 

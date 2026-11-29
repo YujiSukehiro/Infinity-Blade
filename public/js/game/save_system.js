@@ -69,6 +69,36 @@ export const DARK_MECH_LOADOUT = Object.freeze({
 
 export const DARK_MECH_ITEM_IDS = Object.freeze(Object.values(DARK_MECH_LOADOUT));
 
+export const VALID_COLORBLIND_MODES = Object.freeze([
+  'NONE',
+  'DEUTERANOPIA',
+  'PROTANOPIA',
+  'TRITANOPIA',
+]);
+
+export const DEFAULT_ACCESSIBILITY_SETTINGS = Object.freeze({
+  colorblindMode: 'NONE',
+  reducedMotionScale: 1.0,
+  subtitleSize: 'NORMAL',
+  coachingHintsEnabled: true,
+  rumbleEnabled: true,
+  stickDeadzone: 0.18,
+  swipeSensitivity: 1.0,
+});
+
+export const DEFAULT_COACHING_COUNTS = Object.freeze({
+  PARRY: 0,
+  DODGE: 0,
+  BLOCK: 0,
+  SUPER: 0,
+  MAGIC: 0,
+  STAB: 0,
+  CLASH: 0,
+});
+
+export const DANGEROUS_PROTO_KEYS = Object.freeze(['__proto__', 'constructor', 'prototype']);
+const DANGEROUS_KEY_SET = new Set(DANGEROUS_PROTO_KEYS);
+
 export const DEFAULT_GLOBAL_SETTINGS = Object.freeze({
   musicVolume: 0.85,
   sfxVolume: 0.95,
@@ -76,9 +106,98 @@ export const DEFAULT_GLOBAL_SETTINGS = Object.freeze({
   dodgeButtonScale: 1.0, // v1.2 Dodge Size Slider clamped to [0.75, 1.50]
   strictOpposingParryOnly: false,
   activeSlotIndex: 0,
+  accessibility: DEFAULT_ACCESSIBILITY_SETTINGS,
 });
 
 const VALID_MODES = new Set(['Prologue', 'OriginalGame', 'NegativeBloodline', 'NewGamePlus']);
+
+function hasOwnKey(obj, key) {
+  return Boolean(obj) && typeof key === 'string' && Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+/**
+ * Recursively strips `__proto__`, `constructor`, and `prototype` own-properties from untrusted
+ * parsed JSON payloads or objects, writing properties via `Object.defineProperty` so prototype
+ * setters on `Object.prototype` can NEVER fire.
+ */
+export function stripPrototypePollutionKeys(value, maxDepth = 14) {
+  let strippedCount = 0;
+  const strippedPaths = [];
+
+  const visit = (node, depth, pathPrefix) => {
+    if (depth > maxDepth || node === null || typeof node !== 'object') {
+      return node;
+    }
+    if (Array.isArray(node)) {
+      return node.map((item, idx) => visit(item, depth + 1, `${pathPrefix}[${idx}]`));
+    }
+    const cleanObj = {};
+    for (const key of Object.getOwnPropertyNames(node)) {
+      if (DANGEROUS_KEY_SET.has(key)) {
+        strippedCount += 1;
+        strippedPaths.push(pathPrefix ? `${pathPrefix}.${key}` : key);
+        continue;
+      }
+      const desc = Object.getOwnPropertyDescriptor(node, key);
+      if (!desc || !desc.enumerable) continue;
+      const safeVal = visit(desc.value, depth + 1, pathPrefix ? `${pathPrefix}.${key}` : key);
+      Object.defineProperty(cleanObj, key, {
+        value: safeVal,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
+    }
+    return cleanObj;
+  };
+
+  const cleaned = visit(value, 0, '');
+  return { cleaned, strippedCount, strippedPaths };
+}
+
+export function sanitizeAccessibilitySettings(candidate) {
+  const src = isPlainObject(candidate) ? candidate : {};
+  const rawCb = typeof src.colorblindMode === 'string' ? src.colorblindMode.trim().toUpperCase() : 'NONE';
+  const colorblindMode = VALID_COLORBLIND_MODES.includes(rawCb) ? rawCb : 'NONE';
+  const rawSub = typeof src.subtitleSize === 'string' ? src.subtitleSize.trim().toUpperCase() : 'NORMAL';
+  const subtitleSize = rawSub === 'LARGE' ? 'LARGE' : 'NORMAL';
+  return {
+    colorblindMode,
+    reducedMotionScale: sanitizeFiniteFloat(
+      src.reducedMotionScale,
+      DEFAULT_ACCESSIBILITY_SETTINGS.reducedMotionScale,
+      0.0,
+      1.0
+    ),
+    subtitleSize,
+    coachingHintsEnabled:
+      src.coachingHintsEnabled === undefined ? true : Boolean(src.coachingHintsEnabled),
+    rumbleEnabled: src.rumbleEnabled === undefined ? true : Boolean(src.rumbleEnabled),
+    stickDeadzone: sanitizeFiniteFloat(
+      src.stickDeadzone,
+      DEFAULT_ACCESSIBILITY_SETTINGS.stickDeadzone,
+      0.05,
+      0.45
+    ),
+    swipeSensitivity: sanitizeFiniteFloat(
+      src.swipeSensitivity,
+      DEFAULT_ACCESSIBILITY_SETTINGS.swipeSensitivity,
+      0.75,
+      1.50
+    ),
+  };
+}
+
+export function sanitizeCoachingCounts(candidate) {
+  const src = isPlainObject(candidate) ? candidate : {};
+  const out = {};
+  for (const skillKey of Object.keys(DEFAULT_COACHING_COUNTS)) {
+    out[skillKey] = hasOwnKey(src, skillKey)
+      ? sanitizeFiniteInt(src[skillKey], 0, 0, 999_999)
+      : 0;
+  }
+  return out;
+}
 
 function sanitizeFiniteInt(value, fallback = 0, min = 0, max = 999_999_999) {
   const n = typeof value === 'number' ? value : Number(value);
@@ -155,8 +274,10 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
     mode: 'Prologue',
     prologueCompleted: false,
     ngPlusCycle: 0,
+    ngPlusTier: 0,
     newGamePlusEligible: false,
     bloodline: 0, // 0 during NODE_00 Prologue; becomes 1 on normal completion or -1 on secret loss
+    negativeBloodlineDepth: 0,
     completedBloodlinesCount: 0,
     ngPlusBloodlinesCompleted: 0,
 
@@ -208,6 +329,10 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
 
     // Active Castle Traversal Run State
     currentNodeId: 'NODE_00',
+    openedChests: [],
+    skeletonKeys: baseProg.skeletonKeys ?? 0,
+    coachingCounts: { ...DEFAULT_COACHING_COUNTS },
+    accessibility: { ...DEFAULT_ACCESSIBILITY_SETTINGS },
     currentRun: {
       runSeed: 1001 + slotIndex * 97,
       visitedNodes: ['NODE_00'],
@@ -226,11 +351,13 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
 }
 
 /**
- * Upgrades legacy v0/v1 save payloads to `CURRENT_SAVE_SCHEMA_VERSION` (v2).
+ * Upgrades legacy v0/v1/partial save payloads to `CURRENT_SAVE_SCHEMA_VERSION` (v2),
+ * backfilling Cycle 15–23 fields (`accessibility`, `coachingCounts`, `openedChests`,
+ * `ngPlusTier`, `negativeBloodlineDepth`) with lossless defaults.
  */
 export function migrateSaveSlotSchema(rawCandidate, slotIndex = 0) {
   if (!isPlainObject(rawCandidate)) return rawCandidate;
-  const migrated = { ...rawCandidate };
+  const { cleaned: migrated } = stripPrototypePollutionKeys(rawCandidate);
   const prevVersion = Number(migrated.schemaVersion ?? 0);
   if (!Number.isFinite(prevVersion) || prevVersion < CURRENT_SAVE_SCHEMA_VERSION) {
     if (migrated.currentLevelXP === undefined && Number.isFinite(Number(migrated.characterXP))) {
@@ -248,14 +375,61 @@ export function migrateSaveSlotSchema(rawCandidate, slotIndex = 0) {
     }
     migrated.schemaVersion = CURRENT_SAVE_SCHEMA_VERSION;
   }
+
+  // Forward-migrate Cycle 15–23 fields even on partial v1/v2 payloads
+  if (migrated.ngPlusCycle === undefined && migrated.ngPlusTier !== undefined) {
+    migrated.ngPlusCycle = sanitizeFiniteInt(migrated.ngPlusTier, 0, 0, 9999);
+  }
+  if (migrated.ngPlusTier === undefined) {
+    migrated.ngPlusTier = sanitizeFiniteInt(migrated.ngPlusCycle, 0, 0, 9999);
+  }
+  if (migrated.negativeBloodlineDepth === undefined) {
+    const rawBl = Number(migrated.bloodline);
+    migrated.negativeBloodlineDepth = migrated.reachedNegativeBloodline10
+      ? 10
+      : Number.isFinite(rawBl) && rawBl < 0
+        ? Math.min(10, Math.abs(Math.trunc(rawBl)))
+        : 0;
+  }
+  if (!isPlainObject(migrated.accessibility)) {
+    migrated.accessibility = { ...DEFAULT_ACCESSIBILITY_SETTINGS };
+  } else {
+    migrated.accessibility = sanitizeAccessibilitySettings(migrated.accessibility);
+  }
+  if (!isPlainObject(migrated.coachingCounts)) {
+    migrated.coachingCounts = { ...DEFAULT_COACHING_COUNTS };
+  } else {
+    migrated.coachingCounts = sanitizeCoachingCounts(migrated.coachingCounts);
+  }
+  const mergedChests = new Set();
+  if (Array.isArray(migrated.openedChests)) {
+    for (const c of migrated.openedChests) {
+      if (typeof c === 'string' && c.length > 0 && c.length <= 64 && !DANGEROUS_KEY_SET.has(c)) {
+        mergedChests.add(c);
+      }
+    }
+  }
+  if (Array.isArray(migrated.currentRun?.openedChests)) {
+    for (const c of migrated.currentRun.openedChests) {
+      if (typeof c === 'string' && c.length > 0 && c.length <= 64 && !DANGEROUS_KEY_SET.has(c)) {
+        mergedChests.add(c);
+      }
+    }
+  }
+  migrated.openedChests = [...mergedChests];
+  if (isPlainObject(migrated.currentRun) && !Array.isArray(migrated.currentRun.openedChests)) {
+    migrated.currentRun = { ...migrated.currentRun, openedChests: [...mergedChests] };
+  }
+
   migrated.slotIndex = slotIndex;
   return migrated;
 }
 
 /**
  * Self-Healing Save Slot Sanitizer:
- * Repairs any `NaN`, `Infinity`, negative stats/gold/XP, invalid node IDs, broken equipment references,
- * or missing progression tables so corrupted `localStorage` or edited JSON never crashes boot or soft-locks a slot.
+ * Repairs any `NaN`, `Infinity`, negative stats/gold/XP, prototype-pollution keys, invalid node IDs,
+ * broken equipment references, or missing progression tables so corrupted `localStorage` or edited JSON
+ * never crashes boot, pollutes `Object.prototype`, or soft-locks a slot.
  */
 export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   const safeIdx = sanitizeFiniteInt(slotIndex, 0, 0, MAX_SAVE_SLOTS - 1);
@@ -270,7 +444,12 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
     };
   }
 
-  const migrated = migrateSaveSlotSchema(candidate, safeIdx);
+  const { cleaned: strippedCandidate, strippedCount } = stripPrototypePollutionKeys(candidate);
+  if (strippedCount > 0) {
+    issues.push('PROTOTYPE_POLLUTION_KEY_STRIPPED');
+  }
+
+  const migrated = migrateSaveSlotSchema(strippedCandidate, safeIdx);
   const out = { ...template, ...migrated };
   out.slotIndex = safeIdx;
   out.schemaVersion = CURRENT_SAVE_SCHEMA_VERSION;
@@ -279,11 +458,19 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
       ? migrated.slotLabel.trim().slice(0, 48)
       : template.slotLabel;
 
-  // 1) Mode, Prologue & Cycle counters
+  // 1) Mode, Prologue & Cycle counters (`ngPlusCycle` & `ngPlusTier`)
   out.prologueCompleted = Boolean(migrated.prologueCompleted);
   out.ngPlusCycle = sanitizeFiniteInt(migrated.ngPlusCycle, 0, 0, 9999);
-  if (migrated.ngPlusCycle !== undefined && out.ngPlusCycle !== migrated.ngPlusCycle) {
+  if (strippedCandidate.ngPlusCycle !== undefined && out.ngPlusCycle !== strippedCandidate.ngPlusCycle) {
     issues.push('NG_PLUS_CYCLE_CLAMPED');
+  }
+  const rawNgTier = strippedCandidate.ngPlusTier;
+  out.ngPlusTier = sanitizeFiniteInt(rawNgTier ?? out.ngPlusCycle, out.ngPlusCycle, 0, 9999);
+  if (
+    rawNgTier !== undefined &&
+    (typeof rawNgTier !== 'number' || !Number.isFinite(rawNgTier) || rawNgTier < 0 || rawNgTier > 9999 || !Number.isInteger(rawNgTier))
+  ) {
+    issues.push('NG_PLUS_TIER_SANITIZED');
   }
 
   if (VALID_MODES.has(migrated.mode)) {
@@ -364,12 +551,12 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   out.equipped = { ...fallbackLoadout };
 
   for (const slotKey of EQUIP_SLOTS) {
-    const candId = rawEq[slotKey];
+    const candId = hasOwnKey(rawEq, slotKey) ? rawEq[slotKey] : undefined;
     if (slotKey === 'ring' && (candId === null || candId === undefined || candId === '')) {
       out.equipped.ring = null;
       continue;
     }
-    const spec = typeof candId === 'string' ? ITEMS_BY_ID[candId] : null;
+    const spec = hasOwnKey(ITEMS_BY_ID, candId) ? ITEMS_BY_ID[candId] : null;
     const specSlot = spec?.slot || spec?.category || null;
     if (spec && specSlot === slotKey) {
       out.equipped[slotKey] = candId;
@@ -383,18 +570,26 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   const validOwnedSet = new Set(STARTER_OWNED_ITEMS);
   if (Array.isArray(migrated.ownedItems)) {
     for (const id of migrated.ownedItems) {
-      if (typeof id === 'string' && ITEMS_BY_ID[id]) validOwnedSet.add(id);
+      if (hasOwnKey(ITEMS_BY_ID, id)) {
+        validOwnedSet.add(id);
+      } else {
+        issues.push('UNKNOWN_OWNED_ITEM_STRIPPED');
+      }
     }
   }
   for (const eqId of Object.values(out.equipped)) {
-    if (eqId && ITEMS_BY_ID[eqId]) validOwnedSet.add(eqId);
+    if (hasOwnKey(ITEMS_BY_ID, eqId)) validOwnedSet.add(eqId);
   }
 
   const rawProg = isPlainObject(migrated.itemProgress) ? migrated.itemProgress : {};
-  if (!isPlainObject(migrated.itemProgress)) issues.push('ITEM_PROGRESS_REBUILT');
+  if (!isPlainObject(strippedCandidate.itemProgress) && strippedCandidate.itemProgress !== undefined) {
+    issues.push('ITEM_PROGRESS_REBUILT');
+  } else if (!isPlainObject(migrated.itemProgress)) {
+    issues.push('ITEM_PROGRESS_REBUILT');
+  }
   const cleanProg = {};
   for (const item of ALL_ITEMS) {
-    const prev = isPlainObject(rawProg[item.id]) ? rawProg[item.id] : null;
+    const prev = hasOwnKey(rawProg, item.id) && isPlainObject(rawProg[item.id]) ? rawProg[item.id] : null;
     const xp = prev ? sanitizeFiniteInt(prev.xp, 0, 0, 999_999_999) : 0;
     const masteredCycle = prev ? sanitizeFiniteInt(prev.masteredCycle, -1, -1, out.ngPlusCycle) : -1;
     const masteryCount = prev ? sanitizeFiniteInt(prev.masteryCount, masteredCycle >= 0 ? 1 : 0, 0, 9999) : 0;
@@ -411,11 +606,14 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   }
   out.itemProgress = cleanProg;
   out.ownedItems = [...validOwnedSet];
+  out.masteredItems = Array.isArray(migrated.masteredItems)
+    ? [...new Set(migrated.masteredItems.filter((id) => hasOwnKey(ITEMS_BY_ID, id)))]
+    : [];
 
   const rawItemMastery = isPlainObject(migrated.itemMastery) ? migrated.itemMastery : {};
   const cleanItemMastery = {};
   for (const id of out.ownedItems) {
-    const pm = isPlainObject(rawItemMastery[id]) ? rawItemMastery[id] : null;
+    const pm = hasOwnKey(rawItemMastery, id) && isPlainObject(rawItemMastery[id]) ? rawItemMastery[id] : null;
     cleanItemMastery[id] = {
       xp: pm ? sanitizeFiniteInt(pm.xp, cleanProg[id]?.xp ?? 0, 0, 999_999_999) : (cleanProg[id]?.xp ?? 0),
       masteredTier: pm ? sanitizeFiniteInt(pm.masteredTier, cleanProg[id]?.masteryCount ?? 0, 0, 9999) : (cleanProg[id]?.masteryCount ?? 0),
@@ -423,13 +621,20 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   }
   out.itemMastery = cleanItemMastery;
 
-  // 7) Potions, Unlock Flags, Soul Cells & Achievements
+  // 7) Potions, Skeleton Keys, Unlock Flags, Soul Cells, Accessibility, Coaching & Achievements
   const rawPot = isPlainObject(migrated.potions) ? migrated.potions : {};
   out.potions = {
     small: sanitizeFiniteInt(rawPot.small, 0, 0, 999),
     full: sanitizeFiniteInt(rawPot.full, template.potions.full, 0, 999),
     carryCap: sanitizeFiniteInt(rawPot.carryCap, 99, 5, 999),
   };
+  out.skeletonKeys = sanitizeFiniteInt(strippedCandidate.skeletonKeys, template.skeletonKeys ?? 0, 0, 9999);
+  if (
+    strippedCandidate.skeletonKeys !== undefined &&
+    (typeof strippedCandidate.skeletonKeys !== 'number' || !Number.isFinite(strippedCandidate.skeletonKeys) || strippedCandidate.skeletonKeys < 0)
+  ) {
+    issues.push('SKELETON_KEYS_SANITIZED');
+  }
 
   const rawCells = isPlainObject(migrated.soulCellsCleared) ? migrated.soulCellsCleared : {};
   out.soulCellsCleared = {
@@ -464,32 +669,68 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
     slainEaloseum: Boolean(rawUF.slainEaloseum || out.soulCellsCleared.ealoseum),
   };
 
-  out.unlockedAchievements = isPlainObject(migrated.unlockedAchievements)
-    ? { ...migrated.unlockedAchievements }
-    : {};
+  const derivedNegDepth = out.reachedNegativeBloodline10
+    ? 10
+    : out.bloodline < 0
+      ? Math.min(10, Math.abs(out.bloodline))
+      : 0;
+  const rawNegDepth = strippedCandidate.negativeBloodlineDepth;
+  out.negativeBloodlineDepth = Math.max(
+    derivedNegDepth,
+    sanitizeFiniteInt(rawNegDepth ?? derivedNegDepth, derivedNegDepth, 0, 10)
+  );
+  if (
+    rawNegDepth !== undefined &&
+    (typeof rawNegDepth !== 'number' || !Number.isFinite(rawNegDepth) || rawNegDepth < 0 || rawNegDepth > 10 || !Number.isInteger(rawNegDepth))
+  ) {
+    issues.push('NEGATIVE_BLOODLINE_DEPTH_CLAMPED');
+  }
+
+  out.accessibility = sanitizeAccessibilitySettings(migrated.accessibility);
+  out.coachingCounts = sanitizeCoachingCounts(migrated.coachingCounts);
+
+  const cleanAchievements = {};
+  if (isPlainObject(migrated.unlockedAchievements)) {
+    for (const [achKey, achVal] of Object.entries(migrated.unlockedAchievements)) {
+      if (!DANGEROUS_KEY_SET.has(achKey) && /^ach_[a-z0-9_]{1,60}$/.test(achKey) && Boolean(achVal)) {
+        cleanAchievements[achKey] = typeof achVal === 'string' ? achVal.slice(0, 64) : true;
+      }
+    }
+  }
+  out.unlockedAchievements = cleanAchievements;
 
   // 8) Active Castle Node & Current Run Self-Healing
   const defaultNode = out.prologueCompleted ? 'NODE_01' : 'NODE_00';
-  if (typeof migrated.currentNodeId === 'string' && CASTLE_NODES[migrated.currentNodeId]) {
+  if (hasOwnKey(CASTLE_NODES, migrated.currentNodeId)) {
     out.currentNodeId = migrated.currentNodeId;
   } else {
     out.currentNodeId = defaultNode;
     issues.push('CURRENT_NODE_REPAIRED');
   }
 
-  const rawRun = isPlainObject(migrated.currentRun) ? migrated.currentRun : null;
+  const rawRun = isPlainObject(strippedCandidate.currentRun) ? migrated.currentRun : null;
   if (!rawRun) issues.push('CURRENT_RUN_REBUILT');
+  const cleanChestsSet = new Set();
+  for (const list of [migrated.openedChests, rawRun?.openedChests]) {
+    if (Array.isArray(list)) {
+      for (const c of list) {
+        if (typeof c === 'string' && c.length > 0 && c.length <= 64 && !DANGEROUS_KEY_SET.has(c)) {
+          cleanChestsSet.add(c);
+        }
+      }
+    }
+  }
+  const cleanOpenedChests = [...cleanChestsSet];
+  out.openedChests = cleanOpenedChests;
   out.currentRun = {
     runSeed: sanitizeFiniteInt(rawRun?.runSeed, 1001 + safeIdx * 97, 1, 2_147_483_647),
     visitedNodes: Array.isArray(rawRun?.visitedNodes)
-      ? rawRun.visitedNodes.filter((n) => typeof n === 'string' && CASTLE_NODES[n])
+      ? rawRun.visitedNodes.filter((n) => hasOwnKey(CASTLE_NODES, n))
       : [out.currentNodeId],
     clearedEncounterNodes: Array.isArray(rawRun?.clearedEncounterNodes)
-      ? rawRun.clearedEncounterNodes.filter((n) => typeof n === 'string' && CASTLE_NODES[n])
+      ? rawRun.clearedEncounterNodes.filter((n) => hasOwnKey(CASTLE_NODES, n))
       : [],
-    openedChests: Array.isArray(rawRun?.openedChests)
-      ? rawRun.openedChests.filter((c) => typeof c === 'string')
-      : [],
+    openedChests: [...cleanOpenedChests],
     spawnedPickupsByNode: isPlainObject(rawRun?.spawnedPickupsByNode) ? rawRun.spawnedPickupsByNode : {},
     raidriarJoinPromptSeenThisRun: Boolean(rawRun?.raidriarJoinPromptSeenThisRun),
   };
@@ -520,22 +761,96 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
 
 export function sanitizeGlobalSettings(candidate) {
   if (!isPlainObject(candidate)) {
-    return { ...DEFAULT_GLOBAL_SETTINGS };
+    return {
+      ...DEFAULT_GLOBAL_SETTINGS,
+      accessibility: { ...DEFAULT_ACCESSIBILITY_SETTINGS },
+    };
   }
+  const { cleaned } = stripPrototypePollutionKeys(candidate);
   return {
-    musicVolume: sanitizeFiniteFloat(candidate.musicVolume, DEFAULT_GLOBAL_SETTINGS.musicVolume, 0.0, 1.0),
-    sfxVolume: sanitizeFiniteFloat(candidate.sfxVolume, DEFAULT_GLOBAL_SETTINGS.sfxVolume, 0.0, 1.0),
-    voiceVolume: sanitizeFiniteFloat(candidate.voiceVolume, DEFAULT_GLOBAL_SETTINGS.voiceVolume, 0.0, 1.0),
-    dodgeButtonScale: sanitizeFiniteFloat(candidate.dodgeButtonScale, DEFAULT_GLOBAL_SETTINGS.dodgeButtonScale, 0.75, 1.50),
-    strictOpposingParryOnly: Boolean(candidate.strictOpposingParryOnly),
-    activeSlotIndex: sanitizeFiniteInt(candidate.activeSlotIndex, 0, 0, MAX_SAVE_SLOTS - 1),
+    musicVolume: sanitizeFiniteFloat(cleaned.musicVolume, DEFAULT_GLOBAL_SETTINGS.musicVolume, 0.0, 1.0),
+    sfxVolume: sanitizeFiniteFloat(cleaned.sfxVolume, DEFAULT_GLOBAL_SETTINGS.sfxVolume, 0.0, 1.0),
+    voiceVolume: sanitizeFiniteFloat(cleaned.voiceVolume, DEFAULT_GLOBAL_SETTINGS.voiceVolume, 0.0, 1.0),
+    dodgeButtonScale: sanitizeFiniteFloat(cleaned.dodgeButtonScale, DEFAULT_GLOBAL_SETTINGS.dodgeButtonScale, 0.75, 1.50),
+    strictOpposingParryOnly: Boolean(cleaned.strictOpposingParryOnly),
+    activeSlotIndex: sanitizeFiniteInt(cleaned.activeSlotIndex, 0, 0, MAX_SAVE_SLOTS - 1),
+    accessibility: sanitizeAccessibilitySettings(cleaned.accessibility),
   };
 }
 
 export class SaveSystem {
   constructor(storageBackend = null) {
     this.storage = resolveStorageBackend(storageBackend);
+    this.fallbackMemoryMap = new Map();
+    this.storageFallbackActive = false;
+    this.lastStorageWarning = null;
     this.recoveryLog = [];
+  }
+
+  _recordStorageWarning(err, key, scope) {
+    const code = err?.name || err?.code || 'QuotaExceededError';
+    const message = String(err?.message || err || 'Storage unavailable');
+    this.storageFallbackActive = true;
+    this.lastStorageWarning = {
+      code,
+      message,
+      key: String(key),
+      scope,
+      fallbackMode: 'IN_MEMORY',
+      timestamp: new Date().toISOString(),
+    };
+    this.recoveryLog.push({
+      scope,
+      reason: 'STORAGE_QUOTA_OR_ACCESS_ERROR',
+      code,
+      key: String(key),
+    });
+  }
+
+  _safeGetItem(key, scope = 'STORAGE_READ') {
+    const strKey = String(key);
+    if (this.fallbackMemoryMap.has(strKey)) {
+      return this.fallbackMemoryMap.get(strKey);
+    }
+    try {
+      return this.storage.getItem(strKey);
+    } catch (err) {
+      this._recordStorageWarning(err, strKey, scope);
+      return null;
+    }
+  }
+
+  _safeSetItem(key, value, scope = 'STORAGE_WRITE') {
+    const strKey = String(key);
+    const strVal = String(value);
+    try {
+      this.storage.setItem(strKey, strVal);
+      // Primary storage succeeded: remove shadow fallback entry so external storage.clear() stays authoritative
+      this.fallbackMemoryMap.delete(strKey);
+      return true;
+    } catch (err) {
+      this.fallbackMemoryMap.set(strKey, strVal);
+      this._recordStorageWarning(err, strKey, scope);
+      return false;
+    }
+  }
+
+  _safeRemoveItem(key, scope = 'STORAGE_DELETE') {
+    const strKey = String(key);
+    this.fallbackMemoryMap.delete(strKey);
+    try {
+      this.storage.removeItem(strKey);
+    } catch (err) {
+      this._recordStorageWarning(err, strKey, scope);
+    }
+  }
+
+  getStorageHealth() {
+    return {
+      storageFallbackActive: this.storageFallbackActive,
+      fallbackKeysCount: this.fallbackMemoryMap.size,
+      lastStorageWarning: this.lastStorageWarning,
+    };
   }
 
   _slotKey(slotIndex) {
@@ -546,14 +861,14 @@ export class SaveSystem {
   }
 
   loadGlobalSettings() {
-    const raw = this.storage.getItem(GLOBAL_SETTINGS_KEY);
-    if (!raw) return { ...DEFAULT_GLOBAL_SETTINGS };
+    const raw = this._safeGetItem(GLOBAL_SETTINGS_KEY, 'GLOBAL_SETTINGS');
+    if (!raw) return sanitizeGlobalSettings(null);
     try {
       const parsed = JSON.parse(raw);
       return sanitizeGlobalSettings(parsed);
     } catch {
-      const defaults = { ...DEFAULT_GLOBAL_SETTINGS };
-      this.storage.setItem(GLOBAL_SETTINGS_KEY, JSON.stringify(defaults));
+      const defaults = sanitizeGlobalSettings(null);
+      this._safeSetItem(GLOBAL_SETTINGS_KEY, JSON.stringify(defaults), 'GLOBAL_SETTINGS');
       this.recoveryLog.push({ scope: 'GLOBAL_SETTINGS', reason: 'MALFORMED_SETTINGS_JSON' });
       return defaults;
     }
@@ -564,7 +879,7 @@ export class SaveSystem {
       ...this.loadGlobalSettings(),
       ...(isPlainObject(partialSettings) ? partialSettings : {}),
     });
-    this.storage.setItem(GLOBAL_SETTINGS_KEY, JSON.stringify(merged));
+    this._safeSetItem(GLOBAL_SETTINGS_KEY, JSON.stringify(merged), 'GLOBAL_SETTINGS');
     return merged;
   }
 
@@ -574,13 +889,13 @@ export class SaveSystem {
     const copy = structuredClone(sanitized);
     copy.slotIndex = slotIndex;
     copy.updatedAt = new Date().toISOString();
-    this.storage.setItem(key, JSON.stringify(copy));
+    this._safeSetItem(key, JSON.stringify(copy), `SLOT_${slotIndex}`);
     return copy;
   }
 
   loadSlot(slotIndex) {
     const key = this._slotKey(slotIndex);
-    const raw = this.storage.getItem(key);
+    const raw = this._safeGetItem(key, `SLOT_${slotIndex}`);
     if (raw === null || raw === undefined) return null;
 
     let parsed = null;
@@ -593,7 +908,7 @@ export class SaveSystem {
 
     if (corruptJson || !isPlainObject(parsed)) {
       const healedFresh = createFreshSaveSlot(slotIndex);
-      this.storage.setItem(key, JSON.stringify(healedFresh));
+      this._safeSetItem(key, JSON.stringify(healedFresh), `SLOT_${slotIndex}`);
       this.recoveryLog.push({
         scope: `SLOT_${slotIndex}`,
         reason: corruptJson ? 'MALFORMED_OR_TRUNCATED_JSON' : 'NON_OBJECT_JSON_PAYLOAD',
@@ -603,7 +918,7 @@ export class SaveSystem {
 
     const { slot, healed, issues } = sanitizeSaveSlotState(parsed, slotIndex);
     if (healed) {
-      this.storage.setItem(key, JSON.stringify(slot));
+      this._safeSetItem(key, JSON.stringify(slot), `SLOT_${slotIndex}`);
       if (issues.length > 0) {
         this.recoveryLog.push({
           scope: `SLOT_${slotIndex}`,
@@ -624,7 +939,7 @@ export class SaveSystem {
 
   deleteSlot(slotIndex) {
     const key = this._slotKey(slotIndex);
-    this.storage.removeItem(key);
+    this._safeRemoveItem(key, `SLOT_${slotIndex}`);
   }
 
   /**
@@ -663,12 +978,16 @@ export class SaveSystem {
       return { ok: false, error: 'INVALID_IMPORT_ROOT', slot: null };
     }
 
-    const candidateSlot = isPlainObject(payload.slot) ? payload.slot : payload;
+    const { cleaned: safePayload, strippedCount: rootProtoStripped } = stripPrototypePollutionKeys(payload);
+    const candidateSlot = isPlainObject(safePayload.slot) ? safePayload.slot : payload;
     const { slot: cleanSlot, healed, issues } = sanitizeSaveSlotState(candidateSlot, targetSlotIndex);
+    if (rootProtoStripped > 0 && !issues.includes('PROTOTYPE_POLLUTION_KEY_STRIPPED')) {
+      issues.push('PROTOTYPE_POLLUTION_KEY_STRIPPED');
+    }
     const saved = this.saveSlot(targetSlotIndex, cleanSlot);
     return {
       ok: true,
-      healed,
+      healed: healed || rootProtoStripped > 0,
       issues,
       slot: saved,
     };
@@ -712,22 +1031,24 @@ export class SaveSystem {
       return { ok: false, error: 'INVALID_BUNDLE_STRUCTURE', importedCount: 0 };
     }
 
-    if (isPlainObject(parsed.globalSettings)) {
-      this.saveGlobalSettings(parsed.globalSettings);
+    const { cleaned: safeBundle, strippedCount } = stripPrototypePollutionKeys(parsed);
+    if (isPlainObject(safeBundle.globalSettings)) {
+      this.saveGlobalSettings(safeBundle.globalSettings);
     }
 
     let importedCount = 0;
-    for (let i = 0; i < Math.min(MAX_SAVE_SLOTS, parsed.slots.length); i++) {
-      const entry = parsed.slots[i];
+    for (let i = 0; i < Math.min(MAX_SAVE_SLOTS, safeBundle.slots.length); i++) {
+      const entry = safeBundle.slots[i];
       if (entry === null || entry === undefined) {
         this.deleteSlot(i);
       } else {
-        const { slot: cleanSlot } = sanitizeSaveSlotState(entry, i);
+        const slotPayload = isPlainObject(entry) && isPlainObject(entry.slot) ? entry.slot : entry;
+        const { slot: cleanSlot } = sanitizeSaveSlotState(slotPayload, i);
         this.saveSlot(i, cleanSlot);
         importedCount += 1;
       }
     }
-    return { ok: true, importedCount };
+    return { ok: true, importedCount, strippedPrototypeKeys: strippedCount };
   }
 
   listSlots() {
