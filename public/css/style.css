@@ -4065,3 +4065,92 @@ body {
     font-size: 0.60rem;
   }
 }
+
+/* ============================================================================
+ * CYCLE 26: 1-TAP STORE INVENTORY QUICK-FILTER PILLS (`ALL` / `OWNED` /
+ * `UNMASTERED` / `ELEMENTAL`) & EMPTY-FILTER FRIENDLY RECOVERY CARD
+ * ============================================================================ */
+.ib-store-quick-filter-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 2px 0;
+}
+
+.ib-store-qfilter-pill {
+  min-height: 28px;
+  padding: 3px 4px;
+  border-radius: 5px;
+  font-family: var(--ib-font-display);
+  font-weight: 800;
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ib-store-empty-filter-card {
+  margin: auto 4px;
+  padding: 14px 12px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(14, 20, 32, 0.94) 0%, rgba(7, 10, 18, 0.98) 100%);
+  border: 1px solid rgba(238, 196, 98, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 204, 0.2), 0 4px 14px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.ib-store-empty-title {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--ib-gold-bright);
+  text-transform: uppercase;
+}
+
+.ib-store-empty-sub {
+  font-family: var(--ib-font-ui);
+  font-size: 0.64rem;
+  color: var(--ib-text-silver);
+  line-height: 1.25;
+}
+
+.ib-store-reset-filter-btn {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+@media (max-height: 395px) {
+  .ib-store-quick-filter-bar {
+    gap: 3px;
+  }
+
+  .ib-store-qfilter-pill {
+    min-height: 26px;
+    padding: 2px 3px;
+    font-size: 0.50rem;
+    letter-spacing: 0.02em;
+  }
+
+  .ib-store-empty-filter-card {
+    padding: 10px 8px;
+    gap: 4px;
+  }
+
+  .ib-store-empty-title {
+    font-size: 0.64rem;
+  }
+
+  .ib-store-empty-sub {
+    font-size: 0.56rem;
+  }
+}

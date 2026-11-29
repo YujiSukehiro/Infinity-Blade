@@ -44,6 +44,56 @@ export const STORE_CATEGORIES = Object.freeze([
   { id: "ring", label: "Rings" },
 ]);
 
+export const STORE_QUICK_FILTERS = Object.freeze(["ALL", "OWNED", "UNMASTERED", "ELEMENTAL"]);
+
+export function normalizeStoreQuickFilter(mode) {
+  const raw = String(mode || "ALL").trim().toUpperCase();
+  return STORE_QUICK_FILTERS.includes(raw) ? raw : "ALL";
+}
+
+/**
+ * Cycle 26: Filters category items by `ALL | OWNED | UNMASTERED | ELEMENTAL`.
+ */
+export function applyStoreQuickFilter(
+  items = [],
+  filterMode = "ALL",
+  { ownedIds = [], masteryById = {}, ngPlusCycle = 0 } = {}
+) {
+  const norm = normalizeStoreQuickFilter(filterMode);
+  if (!Array.isArray(items) || items.length === 0) return [];
+  if (norm === "ALL") return items.slice();
+
+  const ownedSet = ownedIds instanceof Set ? ownedIds : new Set(ownedIds || []);
+  const reqTier = Math.max(1, Math.trunc(Number(ngPlusCycle) || 0) + 1);
+
+  return items.filter((item) => {
+    if (!item) return false;
+    if (norm === "OWNED") {
+      return ownedSet.has(item.id);
+    }
+    if (norm === "UNMASTERED") {
+      const defaultTargetXp = item.baseMasteryXP ?? item.masteryXp ?? item.baseMasteryXp ?? 1000;
+      const mInfo = masteryById?.[item.id] || { xp: 0, targetXp: defaultTargetXp, masteredLevel: 0 };
+      const targetXp = mInfo.targetXp ?? defaultTargetXp;
+      const isMastered =
+        (Number(mInfo.masteredLevel) || 0) >= reqTier || Number(mInfo.xp || 0) >= targetXp;
+      return !isMastered;
+    }
+    if (norm === "ELEMENTAL") {
+      const rawElemType =
+        item.element && typeof item.element === "object" ? item.element.type : item.element;
+      const rawElemAmt =
+        item.element && typeof item.element === "object" ? item.element.amount : item.elementAmount;
+      const hasOffensiveElem = Boolean(rawElemType && (rawElemAmt === undefined || Number(rawElemAmt) > 0));
+      const hasResistance =
+        (Array.isArray(item.resistances) && item.resistances.length > 0) || Boolean(item.resistance);
+      const hasSpells = Array.isArray(item.spells) && item.spells.length > 0;
+      return hasOffensiveElem || hasResistance || hasSpells;
+    }
+    return true;
+  });
+}
+
 /**
  * Cycle 11: Computes live per-stat comparison deltas (`+ATK`, `+HP`, `+SHD`, `+MAG`)
  * between `candidateItem` and `equippedItem` in the same slot.
@@ -273,6 +323,7 @@ export class CharacterStoreUI {
     this.audio = audio;
     this.el = null;
     this.activeCategory = "weapon";
+    this.activeQuickFilter = "ALL"; // 'ALL' | 'OWNED' | 'UNMASTERED' | 'ELEMENTAL'
     this.viewMode = "STORE"; // 'INVENTORY' | 'STORE' | 'STATS'
     this.selectedItemId = null;
     this.optionsOpen = false;
@@ -327,14 +378,30 @@ export class CharacterStoreUI {
     return this;
   }
 
-  show({ category = null, openOptions = false, viewMode = null } = {}) {
+  show({ category = null, openOptions = false, viewMode = null, storeFilter = null } = {}) {
     if (!this.el) return;
     if (category) this.activeCategory = category;
     if (viewMode) this.viewMode = viewMode;
+    if (storeFilter !== null && storeFilter !== undefined) {
+      this.activeQuickFilter = normalizeStoreQuickFilter(storeFilter);
+    }
     this.optionsOpen = Boolean(openOptions);
     this.el.classList.remove("is-hidden");
     this._ensureSelectedItem();
     this._render();
+  }
+
+  setStoreFilter(filterMode = "ALL") {
+    this.activeQuickFilter = normalizeStoreQuickFilter(filterMode);
+    this._ensureSelectedItem();
+    if (this.el && !this.el.classList.contains("is-hidden")) {
+      this._render();
+    }
+    return this.activeQuickFilter;
+  }
+
+  getStoreFilter() {
+    return this.activeQuickFilter || "ALL";
   }
 
   hide() {
@@ -349,6 +416,9 @@ export class CharacterStoreUI {
         storeZoomMode: patch.storeZoomMode === "FULL" || patch.storeZoomMode === "FULL_BODY" ? "FULL_BODY" : "HERO",
       };
     }
+    if (patch.storeFilter !== undefined) {
+      this.activeQuickFilter = normalizeStoreQuickFilter(patch.storeFilter);
+    }
     Object.assign(this.state, patch);
     this._ensureSelectedItem();
     if (this.el && !this.el.classList.contains("is-hidden")) {
@@ -358,17 +428,25 @@ export class CharacterStoreUI {
 
   _visibleItems() {
     const ownedSet = new Set(this.state.ownedIds || []);
+    const qFilter = normalizeStoreQuickFilter(this.activeQuickFilter);
     let list = (this.state.catalog || []).filter((it) => {
       const cat = it.category || it.type || it.slot;
       if (this.activeCategory !== "all" && cat !== this.activeCategory) return false;
-      if (this.viewMode === "INVENTORY") return ownedSet.has(it.id);
+      if (this.viewMode === "INVENTORY" && qFilter === "ALL") return ownedSet.has(it.id);
       return true;
     });
-    if (!list.length && this.viewMode === "INVENTORY") {
-      // Fallback to all items in category if player owns 0 rings yet
+    if (!list.length && this.viewMode === "INVENTORY" && qFilter === "ALL") {
+      // Fallback to all items in category if player owns 0 rings yet (only under default ALL filter)
       list = (this.state.catalog || []).filter((it) => {
         const cat = it.category || it.type || it.slot;
         return this.activeCategory === "all" || cat === this.activeCategory;
+      });
+    }
+    if (qFilter !== "ALL") {
+      list = applyStoreQuickFilter(list, qFilter, {
+        ownedIds: ownedSet,
+        masteryById: this.state.masteryById,
+        ngPlusCycle: this.state.ngPlusCycle || 0,
       });
     }
     return list.slice().sort((a, b) => {
@@ -462,6 +540,33 @@ export class CharacterStoreUI {
     }
 
     headerWrap.append(topRow, modeStrip);
+
+    // Cycle 26: 1-Tap Store Inventory Quick-Filter Pills (`ALL` / `OWNED` / `UNMASTERED` / `ELEMENTAL`)
+    if (this.viewMode !== "STATS") {
+      const qFilterBar = doc.createElement("div");
+      qFilterBar.className = "ib-store-quick-filter-bar";
+      qFilterBar.setAttribute("data-store-filter-bar", "true");
+      const currentFilter = normalizeStoreQuickFilter(this.activeQuickFilter);
+      for (const fMode of STORE_QUICK_FILTERS) {
+        const fBtn = doc.createElement("button");
+        fBtn.type = "button";
+        const isActive = currentFilter === fMode;
+        fBtn.className = `ib-btn ib-store-qfilter-pill${isActive ? " ib-btn-gold is-active" : ""}`;
+        fBtn.setAttribute("data-store-filter", fMode);
+        fBtn.setAttribute("aria-pressed", isActive ? "true" : "false");
+        fBtn.textContent = fMode;
+        fBtn.addEventListener("click", () => {
+          this.audio?.playSFX?.("ui_tap");
+          this.activeQuickFilter = fMode;
+          this._ensureSelectedItem();
+          this._render();
+          this.onAction("SET_STORE_FILTER", { filter: fMode });
+        });
+        qFilterBar.appendChild(fBtn);
+      }
+      headerWrap.appendChild(qFilterBar);
+    }
+
     rail.appendChild(headerWrap);
 
     // 2. Center Body: Either Character Stats Panel OR Vertical 3D-Depth Floating Item Carousel
@@ -471,6 +576,36 @@ export class CharacterStoreUI {
       const carousel = doc.createElement("div");
       carousel.className = "ib-inv-carousel";
       const ownedSet = new Set(s.ownedIds || []);
+
+      if (items.length === 0) {
+        const emptyCard = doc.createElement("div");
+        emptyCard.className = "ib-store-empty-filter-card";
+        emptyCard.setAttribute("data-store-empty-state", "true");
+
+        const emptyTitle = doc.createElement("div");
+        emptyTitle.className = "ib-store-empty-title";
+        emptyTitle.textContent = "NO MATCHING GEAR IN THIS TAB";
+
+        const emptySub = doc.createElement("div");
+        emptySub.className = "ib-store-empty-sub";
+        emptySub.textContent = `0 items match ${normalizeStoreQuickFilter(this.activeQuickFilter)} in this category.`;
+
+        const resetBtn = doc.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "ib-btn ib-btn-gold ib-store-reset-filter-btn";
+        resetBtn.setAttribute("data-store-filter-reset", "true");
+        resetBtn.textContent = "SHOW ALL";
+        resetBtn.addEventListener("click", () => {
+          this.audio?.playSFX?.("ui_tap");
+          this.activeQuickFilter = "ALL";
+          this._ensureSelectedItem();
+          this._render();
+          this.onAction("SET_STORE_FILTER", { filter: "ALL", reset: true });
+        });
+
+        emptyCard.append(emptyTitle, emptySub, resetBtn);
+        carousel.appendChild(emptyCard);
+      }
 
       for (const item of items) {
         const cat = item.category || item.type || item.slot;

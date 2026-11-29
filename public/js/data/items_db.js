@@ -988,6 +988,139 @@ export function isItemUnlockedInStore(itemOrId, unlockState = {}) {
   return true;
 }
 
+export const STORE_FILTER_MODES = Object.freeze(['ALL', 'OWNED', 'UNMASTERED', 'ELEMENTAL']);
+
+/**
+ * Filters a Store / Inventory item list according to one of the 4 canonical quick-filter modes:
+ *   - `'ALL'`:        all unlocked (or currently owned) items in the given list
+ *   - `'OWNED'`:      only items currently owned by the player (`ownedItems` / `ownedIds` / `itemProgress`)
+ *   - `'UNMASTERED'`: owned or unlocked items that have NOT yet reached 100% Mastery at the active NG+ tier
+ *   - `'ELEMENTAL'`:  owned or unlocked items carrying an offensive `element`, defensive `resistances`, or ring `spells`
+ *
+ * Seamlessly accepts `SaveSlotState` (`ownedItems`, `itemMastery`), `PlayerProgressionState` (`itemProgress`),
+ * and `CharacterStoreUI` state (`ownedIds`, `masteryById`).
+ */
+export function filterStoreCatalogItems(items, filterMode = 'ALL', slotState = {}) {
+  if (!Array.isArray(items) || items.length === 0) return [];
+  const rawMode = typeof filterMode === 'string' ? filterMode.trim().toUpperCase() : 'ALL';
+  const mode = STORE_FILTER_MODES.includes(rawMode) ? rawMode : 'ALL';
+  const st = slotState && typeof slotState === 'object' ? slotState : {};
+
+  const ngPlusCycle = Math.max(
+    0,
+    Math.trunc(Number(st.ngPlusCycle ?? st.ngPlusTier ?? 0) || 0),
+  );
+  const activeMasteryTier = ngPlusCycle + 1;
+
+  const ownedSet = new Set();
+  for (const listCandidate of [st.ownedItems, st.ownedIds]) {
+    if (Array.isArray(listCandidate) || listCandidate instanceof Set) {
+      for (const id of listCandidate) {
+        if (typeof id === 'string') ownedSet.add(id);
+      }
+    }
+  }
+  if (st.itemProgress && typeof st.itemProgress === 'object') {
+    for (const [id, rec] of Object.entries(st.itemProgress)) {
+      if (rec?.owned) ownedSet.add(id);
+    }
+  }
+
+  const legacyMasteredSet = Array.isArray(st.masteredItems)
+    ? new Set(st.masteredItems)
+    : null;
+
+  const out = [];
+  for (const rawEntry of items) {
+    const item = typeof rawEntry === 'string' ? ITEMS_BY_ID[rawEntry] : rawEntry;
+    if (!item || typeof item !== 'object') continue;
+    const id = item.id;
+    const canonical = (id && Object.hasOwn(ITEMS_BY_ID, id)) ? ITEMS_BY_ID[id] : null;
+
+    const isOwned = Boolean(item.owned) || (typeof id === 'string' && ownedSet.has(id));
+    let isUnlocked = true;
+    if (item.unlocked !== undefined || item.isUnlocked !== undefined) {
+      isUnlocked = Boolean(item.unlocked ?? item.isUnlocked);
+    } else if (item.locked === true) {
+      isUnlocked = false;
+    } else if (canonical?.unlockRule) {
+      isUnlocked = isItemUnlockedInStore(canonical, st);
+    }
+
+    if (mode === 'OWNED') {
+      if (isOwned) out.push(item);
+      continue;
+    }
+
+    if (!isOwned && !isUnlocked) continue;
+
+    if (mode === 'ALL') {
+      out.push(item);
+      continue;
+    }
+
+    if (mode === 'ELEMENTAL') {
+      const src = canonical ?? item;
+      const hasElem = Boolean(
+        (typeof item.element === 'string' && item.element.length > 0)
+        || item.element?.type
+        || src.element?.type,
+      );
+      const resArr = item.resistances ?? src.resistances;
+      const hasRes = Boolean(
+        (Array.isArray(resArr) && resArr.length > 0)
+        || (typeof item.resistance === 'string' && item.resistance.length > 0),
+      );
+      const spArr = item.spells ?? src.spells;
+      const hasSpells = Array.isArray(spArr) && spArr.length > 0;
+      if (hasElem || hasRes || hasSpells) {
+        out.push(item);
+      }
+      continue;
+    }
+
+    if (mode === 'UNMASTERED') {
+      const baseMasteryXP = Number(
+        item.baseMasteryXP ?? item.masteryXp ?? canonical?.baseMasteryXP ?? 1000,
+      );
+      const cycleTargetXP = baseMasteryXP * activeMasteryTier;
+      let isMastered = Boolean(item.mastered || item.isMastered);
+
+      const mRec = (id && st.masteryById && Object.hasOwn(st.masteryById, id))
+        ? st.masteryById[id]
+        : (id && st.itemMastery && Object.hasOwn(st.itemMastery, id))
+          ? st.itemMastery[id]
+          : null;
+      if (!isMastered && mRec && typeof mRec === 'object') {
+        const tierReached = Number(mRec.masteredLevel ?? mRec.masteredTier ?? 0) || 0;
+        const targetForCheck = Number(mRec.targetXp ?? cycleTargetXP);
+        if (tierReached >= activeMasteryTier || (targetForCheck > 0 && Number(mRec.xp || 0) >= targetForCheck)) {
+          isMastered = true;
+        }
+      }
+
+      const pRec = (id && st.itemProgress && Object.hasOwn(st.itemProgress, id))
+        ? st.itemProgress[id]
+        : null;
+      if (!isMastered && pRec && typeof pRec === 'object') {
+        if (pRec.masteredCycle === ngPlusCycle || (cycleTargetXP > 0 && Number(pRec.xp || 0) >= cycleTargetXP)) {
+          isMastered = true;
+        }
+      }
+
+      if (!isMastered && ngPlusCycle === 0 && !mRec && !pRec && id && legacyMasteredSet?.has(id)) {
+        isMastered = true;
+      }
+
+      if (!isMastered) {
+        out.push(item);
+      }
+    }
+  }
+
+  return out;
+}
+
 export function createItemsCatalogObject() {
   const totalBaseMasteryXP = ALL_ITEMS.reduce((acc, item) => acc + item.baseMasteryXP, 0);
   return {

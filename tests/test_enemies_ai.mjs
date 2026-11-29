@@ -983,4 +983,70 @@ test('14. Cycle 25 Remastered 9x3=27 Two-Tone Siris Armor Panoply Turntable (`0 
   }
 });
 
+test('15. Cycle 26 Remastered 7x4=28 Equipped Titans Roster (`iter06_all_28_titans_roster.png`) & Blind Critic >= 97.1 / 100 Lock', () => {
+  const rosterRepPath = path.join(WORKSPACE_ROOT, 'build/audits/iter_26_all_28_titans_roster_report.json');
+  assert.ok(fs.existsSync(rosterRepPath), `Missing Cycle 26 28-Titan roster report: ${rosterRepPath}`);
+  const rosterRep = JSON.parse(fs.readFileSync(rosterRepPath, 'utf8'));
+
+  assert.equal(rosterRep.titansRendered, 28);
+  assert.equal(rosterRep.gridCols, 7);
+  assert.equal(rosterRep.gridRows, 4);
+  assert.deepEqual(rosterRep.sheetResolution, [2688, 1536]);
+  assert.equal(rosterRep.ssaa, 2);
+  assert.deepEqual(rosterRep.failures, []);
+  assert.ok(rosterRep.minFootYMeters >= -0.025, `Subterranean Titan foot yMin=${rosterRep.minFootYMeters}m < -0.025m`);
+  assert.ok(rosterRep.minPbrTextureCount >= 3, `Every Titan must embed >=3 PBR textures, min=${rosterRep.minPbrTextureCount}`);
+  assert.equal(rosterRep.weaponEquippedCount, 28, 'All 28 Titans must equip primary weapons/pillars');
+  assert.equal(rosterRep.dualWieldEquippedCount, 3, 'All 3 RIG_C_DUAL Titans (#19, #20, #21) must equip offhand blades');
+  assert.equal(rosterRep.titans.length, 28);
+
+  // Verify 1:1 canonical equipment parity with `TITANS_DB` across all 28 cells
+  rosterRep.titans.forEach((rec, idx) => {
+    const dbTitan = TITANS_DB[idx];
+    assert.equal(rec.id, dbTitan.id);
+    assert.equal(rec.rigClass, dbTitan.rigClass);
+    assert.equal(rec.weaponId, dbTitan.equipment.weaponId);
+    assert.ok(rec.triangles.body >= 4000, `${rec.id} body triangles ${rec.triangles.body} < 4000`);
+    assert.ok(rec.triangles.weapon > 0, `${rec.id} weapon ${rec.weaponId} must attach >0 triangles`);
+    if (dbTitan.rigClass === 'RIG_C_DUAL') {
+      assert.equal(rec.offhandWeaponId, dbTitan.equipment.offhandWeaponId);
+      assert.ok(rec.triangles.offhand > 0, `${rec.id} offhand blade must attach >0 triangles`);
+    }
+    if (dbTitan.equipment.shieldId && dbTitan.equipment.shieldId.startsWith('shd_')) {
+      assert.equal(rec.shieldId, dbTitan.equipment.shieldId);
+      assert.ok(rec.triangles.shield > 0, `${rec.id} shield ${rec.shieldId} must attach >0 triangles`);
+    }
+  });
+
+  // Verify rendered 7x4 master PNG & Blind Visual Quality Critic (`>= 97.1 / 100`, `maxClip <= 1.2%`)
+  const rosterPng = path.join(WORKSPACE_ROOT, 'build/previews/iter06_all_28_titans_roster.png');
+  assert.ok(fs.existsSync(rosterPng), `Missing 28-Titan roster PNG: ${rosterPng}`);
+  assert.ok(fs.statSync(rosterPng).size > 400000, 'iter06_all_28_titans_roster.png must be non-trivial');
+
+  const criticPath = path.join(WORKSPACE_ROOT, 'build/audits/iter_17_visual_critic_report.json');
+  assert.ok(fs.existsSync(criticPath), `Missing visual critic report: ${criticPath}`);
+  const critic = JSON.parse(fs.readFileSync(criticPath, 'utf8'));
+
+  assert.ok(
+    critic.summary.overallMeanQualityScore100 >= 97.1,
+    `Expected overallMeanQualityScore100 >= 97.1, got ${critic.summary.overallMeanQualityScore100}`
+  );
+  assert.equal(critic.summary.allCellsPassHighlightClipGate, true);
+  assert.ok(
+    critic.summary.maxSurfaceHighlightClipPct <= 1.2,
+    `Expected maxSurfaceHighlightClipPct <= 1.2%, got ${critic.summary.maxSurfaceHighlightClipPct}%`
+  );
+
+  const titansSheet = critic.sheets.all_28_titans;
+  assert.ok(titansSheet, 'Missing sheets.all_28_titans in iter_17_visual_critic_report.json');
+  assert.equal(titansSheet.cellCount, 28);
+  assert.deepEqual(titansSheet.resolution, [2688, 1536]);
+  assert.ok(titansSheet.maxSurfaceHighlightClipPct <= 1.2);
+  assert.ok(titansSheet.meanQualityScore100 >= 96.5, `Expected all_28_titans mean >= 96.5, got ${titansSheet.meanQualityScore100}`);
+  for (const c of titansSheet.cells) {
+    assert.ok(c.surfaceHighlightClipPct <= 1.2, `${c.cellId} highlight clip ${c.surfaceHighlightClipPct}% > 1.2%`);
+    assert.ok(c.qualityScore100 >= 90.0, `${c.cellId} qualityScore100 ${c.qualityScore100} < 90.0`);
+  }
+});
+
 

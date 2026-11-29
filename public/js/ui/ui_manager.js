@@ -18,7 +18,12 @@ import {
   normalizeSubtitleSize,
   resolveColorblindPalette,
 } from "./combat_hud.js";
-import { CharacterStoreUI, formatCareerChronicle } from "./character_store_ui.js";
+import {
+  CharacterStoreUI,
+  STORE_QUICK_FILTERS,
+  applyStoreQuickFilter,
+  formatCareerChronicle,
+} from "./character_store_ui.js";
 import { VictoryDefeatModals } from "./victory_defeat_modals.js";
 import { ArenaPvPHUD } from "./arena_pvp_hud.js";
 import { resolveIB1MusicTrack } from "../audio/webaudio_mixer.js";
@@ -31,6 +36,8 @@ export {
   COLORBLIND_PALETTES,
   resolveColorblindPalette,
   formatCareerChronicle,
+  STORE_QUICK_FILTERS,
+  applyStoreQuickFilter,
 };
 
 export const ACCESSIBILITY_STORAGE_KEY = "ib1_2010_accessibility_options";
@@ -471,6 +478,14 @@ export class UIManager {
 
   getAccessibilityOptions() {
     return { ...this.accessibilityOptions };
+  }
+
+  setStoreFilter(filterMode = "ALL") {
+    return this.characterStoreUI?.setStoreFilter?.(filterMode) || "ALL";
+  }
+
+  getStoreFilter() {
+    return this.characterStoreUI?.getStoreFilter?.() || "ALL";
   }
 
   /**
@@ -947,7 +962,7 @@ export function auditScreenViewportCell(
   ui,
   screenKey,
   vpSpec,
-  { catalog = [], victoryOptions = null, statsOptions = null } = {}
+  { catalog = [], victoryOptions = null, statsOptions = null, storeOptions = null } = {}
 ) {
   const W = vpSpec.width;
   const H = vpSpec.height;
@@ -1128,20 +1143,37 @@ export function auditScreenViewportCell(
     }
 
     case "07_CHARACTER_STORE": {
-      ui.characterStoreUI.update({ catalog, ownedIds: ["wpn_01", "shd_01", "hlm_01", "arm_01", "rng_01"] });
-      ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "weapon", viewMode: "STORE", openOptions: false, autoMusic: false });
+      ui.characterStoreUI.update({
+        catalog,
+        ownedIds: ["wpn_01", "shd_01", "hlm_01", "arm_01", "rng_01"],
+        ...(storeOptions || {}),
+      });
+      ui.showScreen(UI_SCREENS.CHARACTER_STORE, {
+        category: storeOptions?.category || "weapon",
+        viewMode: "STORE",
+        storeFilter: storeOptions?.storeFilter ?? undefined,
+        openOptions: false,
+        autoMusic: false,
+      });
       mountedNodeCount = ui.characterStoreUI.el.querySelectorAll("button").length;
       const railW = isQhd ? Math.min(Math.round(W * 0.32), 480) : isCompact ? Math.min(Math.round(W * 0.37), 252) : Math.min(Math.round(W * 0.40), 460);
       const cardW = isQhd ? 440 : isCompact ? Math.min(308, Math.round(W * 0.48)) : Math.min(390, Math.round(W * 0.50));
       const cardH = isCompact ? 88 : 108;
       const topBarW = W - railW - sr - 16;
       const topBarH = isCompact ? 36 : 40;
+      const railHeadH = isCompact ? 54 : 62;
+      const qFilterH = isCompact ? 36 : 40;
+      const botCatH = isCompact ? 36 : 40;
+      const carouselAvailH = Math.max(96, H - st - sb - railHeadH - qFilterH - botCatH - 12);
       namedBoxes = [
-        ["storeLeftRail", rectBox(0, 0, railW, H)],
+        ["storeRailHeader", rectBox(0, st, railW, railHeadH)],
+        ["storeQuickFilterBar", rectBox(0, st + railHeadH + 4, railW, qFilterH)],
+        ["storeCarouselBody", rectBox(0, st + railHeadH + 4 + qFilterH + 4, railW, carouselAvailH)],
+        ["storeBottomCategoryBar", rectBox(0, H - sb - botCatH, railW, botCatH)],
         ["storeRightTopBar", rectBox(railW + 10, st + 6, topBarW, topBarH)],
         ["storeDetailCard", rectBox(W - sr - 8 - cardW, H - sb - 6 - cardH, cardW, cardH)],
       ];
-      interactiveIndices = [1];
+      interactiveIndices = [1, 3, 4];
       const occludedArea = railW * H + topBarW * topBarH + cardW * cardH;
       unobstructedTurntableRatio = Math.max(0, (W * H - occludedArea) / (W * H));
       break;
