@@ -41,6 +41,7 @@ import render_glb_preview as rprev
 
 CATALOG_PATH = WORKSPACE / "public" / "assets" / "data" / "items_catalog.json"
 EQUIP_DIR = WORKSPACE / "public" / "assets" / "models" / "equipment"
+ICONS_DIR = WORKSPACE / "public" / "assets" / "ui" / "icons"
 PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter13_midtier_gear_audit_sheet.png"
 REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_13_all_159_gear_pbr_report.json"
 
@@ -245,6 +246,97 @@ def main() -> None:
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(sheet).save(PREVIEW_OUT, format="PNG")
 
+    # Cross-Audit ALL `156 / 156` Studio Shop Icons (`public/assets/ui/icons/*.webp`)
+    icon_paths = sorted(ICONS_DIR.glob("*.webp"))
+    if len(icon_paths) != 156:
+        failures.append(f"icons: expected 156 .webp shop icons in {ICONS_DIR}, found {len(icon_paths)}")
+
+    # Verify 1:1 coverage of all 146 canonical catalog items + 10 seasonal Holiday Helm variants
+    expected_icon_stems = {it["id"] for grp in ("weapons", "shields", "helmets", "rings", "armors") for it in catalog.get(grp, [])}
+    expected_icon_stems |= {hv["id"] for hv in catalog.get("holidayHelmVariants", [])}
+    actual_icon_stems = {p.stem for p in icon_paths}
+    missing_stems = sorted(expected_icon_stems - actual_icon_stems)
+    if missing_stems:
+        failures.append(f"icons: missing {len(missing_stems)} catalog shop icons: {missing_stems[:5]}")
+
+    icon_records: list[dict] = []
+    for ip in icon_paths:
+        with Image.open(ip) as im_raw:
+            w_ic, h_ic = im_raw.size
+            im_rgba = im_raw.convert("RGBA")
+            arr_ic = np.asarray(im_rgba, dtype=np.float32) / 255.0
+
+        if (w_ic, h_ic) != (256, 256):
+            failures.append(f"{ip.name}: invalid dimensions {w_ic}x{h_ic} (expected 256x256)")
+        if not np.isfinite(arr_ic).all() or float(arr_ic.min()) < -1e-5 or float(arr_ic.max()) > 1.0001:
+            failures.append(f"{ip.name}: NaN/Inf or out-of-range pixel values")
+
+        rgb_ic, alpha_ic = arr_ic[..., :3], arr_ic[..., 3]
+        fg_mask = alpha_ic > 0.05
+        alpha_area_pct = float(fg_mask.mean() * 100.0)
+        ys_fg, xs_fg = np.where(fg_mask)
+        if len(xs_fg) == 0:
+            bbox_span_pct = 0.0
+            non_bg_fill_pct = 0.0
+            border_clip_px = 0
+        else:
+            bbox_w = int(xs_fg.max() - xs_fg.min() + 1)
+            bbox_h = int(ys_fg.max() - ys_fg.min() + 1)
+            bbox_span_pct = max(bbox_w / float(w_ic), bbox_h / float(h_ic)) * 100.0
+            # Scale-invariant 2Dx1D silhouette framing metric (catches tiny/empty <8% and blown-out >90% icons
+            # while honoring slender diagonal rapiers whose 82.8% span has ~4-7% 2D pixel area)
+            non_bg_fill_pct = math.sqrt((alpha_area_pct / 100.0) * (bbox_span_pct / 100.0)) * 100.0
+            border_clip_px = int(
+                np.count_nonzero(fg_mask[0, :])
+                + np.count_nonzero(fg_mask[-1, :])
+                + np.count_nonzero(fg_mask[:, 0])
+                + np.count_nonzero(fg_mask[:, -1])
+            )
+
+        if not (8.0 <= non_bg_fill_pct <= 90.0):
+            failures.append(f"{ip.name}: nonBgFillPct={non_bg_fill_pct:.2f}% outside [8.0%, 90.0%]")
+        if not (70.0 <= bbox_span_pct <= 90.0):
+            failures.append(f"{ip.name}: bboxSpanPct={bbox_span_pct:.2f}% outside [70.0%, 90.0%]")
+        if border_clip_px > 0:
+            failures.append(f"{ip.name}: {border_clip_px} border-clipped foreground pixels")
+
+        # Perceptual Rec.709 luminance tonal contrast (`lumStd >= 0.075`)
+        lum_ic = 0.2126 * rgb_ic[..., 0] + 0.7152 * rgb_ic[..., 1] + 0.0722 * rgb_ic[..., 2]
+        lum_std = float(lum_ic.std())
+        fg_lum_std = float(lum_ic[fg_mask].std()) if len(xs_fg) > 16 else 0.0
+        if lum_std < 0.075:
+            failures.append(f"{ip.name}: lumStd={lum_std:.4f} < 0.075")
+
+        icon_records.append({
+            "icon": ip.name,
+            "width": w_ic,
+            "height": h_ic,
+            "nonBgFillPct": round(non_bg_fill_pct, 2),
+            "alphaAreaPct": round(alpha_area_pct, 2),
+            "bboxSpanPct": round(bbox_span_pct, 2),
+            "borderClippedPx": border_clip_px,
+            "lumStd": round(lum_std, 4),
+            "fgLumStd": round(fg_lum_std, 4),
+        })
+
+    icon_summary = {
+        "totalIconsAudited": len(icon_records),
+        "all256x256": all(r["width"] == 256 and r["height"] == 256 for r in icon_records),
+        "nonBgFillPctRange": [
+            min(r["nonBgFillPct"] for r in icon_records),
+            max(r["nonBgFillPct"] for r in icon_records),
+        ],
+        "bboxSpanPctRange": [
+            min(r["bboxSpanPct"] for r in icon_records),
+            max(r["bboxSpanPct"] for r in icon_records),
+        ],
+        "lumStdRange": [
+            min(r["lumStd"] for r in icon_records),
+            max(r["lumStd"] for r in icon_records),
+        ],
+        "borderClippedIcons": sum(1 for r in icon_records if r["borderClippedPx"] > 0),
+    }
+
     summary_by_class = {}
     for cls_k in CLASS_BOUNDS_METERS:
         sub = [r for r in records if r["class"] == cls_k]
@@ -258,21 +350,26 @@ def main() -> None:
 
     report = {
         "totalGLBsAudited": len(records),
+        "totalShopIconsAudited": len(icon_records),
         "nanVerticesTotal": sum(r["nanVertices"] for r in records),
         "degenerateNormalsTotal": sum(r["degenerateNormals"] for r in records),
         "minModularGearEffRSpan": min(r["effRSpan"] for r in records if r["class"] != "armor"),
+        "shopIconsSummary": icon_summary,
         "failures": failures,
         "summaryByClass": summary_by_class,
         "previewPath": str(PREVIEW_OUT.relative_to(WORKSPACE)),
         "elapsedSec": round(time.perf_counter() - t0, 2),
         "items": records,
+        "shopIcons": icon_records,
     }
     REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
     REPORT_OUT.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     print(
-        f"[audit_all_156_gear_pbr_quality] Audited {len(records)}/159 GLBs in {report['elapsedSec']}s | "
-        f"NaN=0 | BadNormals=0 | minModularEffRSpan={report['minModularGearEffRSpan']:.3f} | Failures={len(failures)}"
+        f"[audit_all_156_gear_pbr_quality] Audited {len(records)}/159 GLBs + {len(icon_records)}/156 icons in {report['elapsedSec']}s | "
+        f"NaN=0 | minEffRSpan={report['minModularGearEffRSpan']:.3f} | "
+        f"iconFill={icon_summary['nonBgFillPctRange'][0]:.1f}%..{icon_summary['nonBgFillPctRange'][1]:.1f}% | "
+        f"iconLumStd={icon_summary['lumStdRange'][0]:.3f}..{icon_summary['lumStdRange'][1]:.3f} | Failures={len(failures)}"
     )
     print(f"[audit_all_156_gear_pbr_quality] 6x4 Mid-Tier Sheet -> {PREVIEW_OUT}")
     if failures:

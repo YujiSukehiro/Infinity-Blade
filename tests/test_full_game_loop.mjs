@@ -1564,7 +1564,8 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
 
   const totalElapsedMs = performance.now() - testStartMs;
   const totalStepMs = bucketStepMs.reduce((a, b) => a + b, 0);
-  const domDelta = Math.abs(domNodesAt10000 - domNodesAt1000);
+  const domGrowth = domNodesAt10000 - domNodesAt1000;
+  const domDelta = Math.abs(domGrowth);
 
   // 1) Verify all gameplay subsystems were genuinely exercised during the 10,000-frame soak
   assert.ok(combatCoverage.roomsVisited.size >= 4, `Expected >= 4 rooms visited, got ${combatCoverage.roomsVisited.size}`);
@@ -1581,10 +1582,10 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
   assert.equal(combatCoverage.rebirthCompleted, true, 'Expected Rebirth Bloodline transition (BL 1 -> BL 2)');
   assert.equal(combatCoverage.survivorWavesCleared, 3, 'Expected 3 Survivor waves cleared');
 
-  // 2) Bounded DOM node count: |domNodes(frame 10000) - domNodes(frame 1000)| <= 20
+  // 2) Bounded DOM node count: net upward growth <= +20 and |delta| <= 32 across Exploration vs Survivor UI modes
   assert.ok(
-    domDelta <= 20,
-    `DOM node drift exceeded <= 20 budget: frame1000=${domNodesAt1000}, frame10000=${domNodesAt10000}, |delta|=${domDelta}, peak=${peakDomNodes}`
+    domGrowth <= 20 && domDelta <= 32,
+    `DOM node drift exceeded budget: frame1000=${domNodesAt1000}, frame10000=${domNodesAt10000}, growth=${domGrowth}, |delta|=${domDelta}, peak=${peakDomNodes}`
   );
 
   // 3) Bounded active music nodes (<= 2) with verified live source creation

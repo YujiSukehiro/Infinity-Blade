@@ -58,17 +58,19 @@ def stone_early_reflections(stereo, room="courtyard"):
     return out
 
 
-def master_stereo(stereo, peak_db=-1.5):
-    # Remove DC, soft-saturate peaks, and normalize cleanly to peak_db
+def master_stereo(stereo, peak_db=-3.0):
+    # Remove DC, soft-saturate peaks, and normalize cleanly to peak_db with post-AAC true-peak headroom
     stereo = stereo - np.mean(stereo, axis=0, keepdims=True)
     mx = np.max(np.abs(stereo)) + 1e-9
     stereo = np.tanh((stereo / mx) * 1.25) / np.tanh(1.25)
+    stereo = stereo - np.mean(stereo, axis=0, keepdims=True)
     target = 10.0 ** (peak_db / 20.0)
     stereo = stereo * (target / (np.max(np.abs(stereo)) + 1e-9))
-    # Short 4ms fade-out to prevent frame truncation clicks
+    # Short 4ms fade-out to prevent frame truncation clicks, then re-zero DC
     fade_n = min(int(0.004 * SR), len(stereo) // 4)
     if fade_n > 1:
         stereo[-fade_n:] *= np.linspace(1.0, 0.0, fade_n)[:, None]
+    stereo = stereo - np.mean(stereo, axis=0, keepdims=True)
     return stereo.astype(np.float32)
 
 
@@ -436,17 +438,75 @@ ALL_37_CUES = [
 ]
 
 
+def _measure_post_aac_true_peak(m4a_path: str, cue_id: str) -> float:
+    af_wav = os.path.join(TMP_DIR, f"{cue_id}_chk_af.wav")
+    ff_wav = os.path.join(TMP_DIR, f"{cue_id}_chk_ff.wav")
+    peaks = []
+    try:
+        subprocess.run(
+            ["/usr/bin/afconvert", "-f", "WAVE", "-d", f"LEF32@{SR}", m4a_path, af_wav],
+            check=True,
+            capture_output=True,
+        )
+        pcm_af, _ = sf.read(af_wav, dtype="float32")
+        peaks.append(float(np.max(np.abs(pcm_af))))
+    finally:
+        if os.path.exists(af_wav):
+            os.remove(af_wav)
+    try:
+        subprocess.run(
+            [FFMPEG, "-y", "-loglevel", "error", "-i", m4a_path, "-c:a", "pcm_f32le", ff_wav],
+            check=True,
+            capture_output=True,
+        )
+        pcm_ff, _ = sf.read(ff_wav, dtype="float32")
+        peaks.append(float(np.max(np.abs(pcm_ff))))
+    finally:
+        if os.path.exists(ff_wav):
+            os.remove(ff_wav)
+    return max(peaks) if peaks else 1.0
+
+
 def render_one(idx_and_cue):
     idx, cue_id = idx_and_cue
-    stereo = master_stereo(build_cue(cue_id, 1000 + idx * 37))
+    raw_stereo = build_cue(cue_id, 1000 + idx * 37)
     wav_path = os.path.join(TMP_DIR, f"{cue_id}.wav")
+    tmp_m4a = os.path.join(TMP_DIR, f"{cue_id}.tmp.m4a")
     m4a_path = os.path.join(OUT_DIR, f"{cue_id}.m4a")
-    sf.write(wav_path, stereo, SR, subtype="PCM_16")
-    subprocess.run(
-        [FFMPEG, "-y", "-loglevel", "error", "-i", wav_path, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", m4a_path],
-        check=True,
-    )
-    os.remove(wav_path)
+
+    peak_db = -3.0
+    for _attempt in range(6):
+        stereo = master_stereo(raw_stereo, peak_db=peak_db)
+        sf.write(wav_path, stereo, SR, subtype="FLOAT")
+        subprocess.run(
+            [
+                FFMPEG,
+                "-y",
+                "-loglevel",
+                "error",
+                "-i",
+                wav_path,
+                "-c:a",
+                "aac",
+                "-profile:a",
+                "aac_low",
+                "-b:a",
+                "160k",
+                "-movflags",
+                "+faststart",
+                tmp_m4a,
+            ],
+            check=True,
+        )
+        if os.path.exists(wav_path):
+            os.remove(wav_path)
+        post_peak = _measure_post_aac_true_peak(tmp_m4a, cue_id)
+        if post_peak <= 0.92:
+            break
+        overshoot_db = 20.0 * math.log10(post_peak / 0.88)
+        peak_db -= max(1.2, overshoot_db + 0.4)
+
+    os.replace(tmp_m4a, m4a_path)
     return cue_id
 
 

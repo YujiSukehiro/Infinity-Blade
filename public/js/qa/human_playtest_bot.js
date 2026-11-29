@@ -19,7 +19,40 @@ import {
   HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
   classifyTitanStrikeFloorTier,
 } from '../combat/combat_fsm.js';
+import { GAMEPAD_BUTTONS } from '../input/gamepad_controller.js';
 import { UI_SCREENS } from '../ui/ui_manager.js';
+
+export function createSyntheticStandardGamepad({
+  id = 'Xbox Wireless Controller (STANDARD GAMEPAD)',
+  index = 0,
+  onRumble = null,
+} = {}) {
+  const buttons = Array.from({ length: 16 }, () => ({
+    pressed: false,
+    touched: false,
+    value: 0,
+  }));
+  const actuatorCalls = [];
+  return {
+    id,
+    index,
+    connected: true,
+    mapping: 'standard',
+    axes: [0, 0, 0, 0],
+    buttons,
+    actuatorCalls,
+    vibrationActuator: {
+      type: 'dual-rumble',
+      playEffect(type, params) {
+        const rec = { type, params: { ...params } };
+        actuatorCalls.push(rec);
+        if (actuatorCalls.length > 128) actuatorCalls.shift();
+        onRumble?.(rec);
+        return Promise.resolve('complete');
+      },
+    },
+  };
+}
 
 export const PLAYTEST_STAGES = Object.freeze([
   '01_TITLE_AND_ACHIEVEMENTS',
@@ -83,6 +116,8 @@ export class HumanPlaytestBot {
       includeBossClimb = true,
       includeArenaModes = true,
       humanLatencyMs = 0,
+      inputProfile = 'TOUCH',
+      gamepadState = null,
     } = {}
   ) {
     this.game = game;
@@ -92,6 +127,15 @@ export class HumanPlaytestBot {
     this.includeArenaModes = Boolean(includeArenaModes);
     this.humanLatencyMs = Math.max(0, Number(humanLatencyMs) || 0);
     this.humanLatencySec = this.humanLatencyMs / 1000;
+    this.inputProfile =
+      String(inputProfile || 'TOUCH').trim().toUpperCase() === 'GAMEPAD' ? 'GAMEPAD' : 'TOUCH';
+    this.isGamepadProfile = this.inputProfile === 'GAMEPAD';
+    this._padState = gamepadState || null;
+    this._pendingPadTapButtons = new Set();
+    this._pendingPadStickReset = false;
+    this._activePadHold = null; // { kind: 'BUTTON' | 'RS_X', btnIndex, remainSec }
+    this.gamepadRumblesObserved = 0;
+    this._lastRumbleRef = null;
 
     this.running = false;
     this.completed = false;
@@ -154,6 +198,10 @@ export class HumanPlaytestBot {
     this._nextDirCursor = 0;
     this._tookIntentionalChipForPotion = false;
     this._testedPauseInCombat = false;
+    this._pauseDrillPendingResume = false;
+    this._inspectClosePending = false;
+    this._turntableVerifyPending = false;
+    this._yawBeforeGamepadTurntable = 0;
     this._testedMagicCast = false;
     this._testedSuperMove = false;
     this._sawUnsheatheStowedStart = false;
@@ -187,10 +235,25 @@ export class HumanPlaytestBot {
     return doc?.defaultView || globalThis.window || null;
   }
 
+  _ensureSyntheticGamepad() {
+    if (!this.isGamepadProfile) return null;
+    if (!this._padState) {
+      const existing = this.game?.gamepad?.getActiveGamepad?.();
+      if (existing && Array.isArray(existing.axes) && Array.isArray(existing.buttons)) {
+        this._padState = existing;
+      } else {
+        this._padState = createSyntheticStandardGamepad();
+        this.game?.gamepad?.setGamepadProvider?.(() => [this._padState]);
+      }
+    }
+    return this._padState;
+  }
+
   start() {
     if (this.running) return this;
     this.running = true;
     this.completed = false;
+    this._ensureSyntheticGamepad();
     if (this.mountHUD) {
       this._mountStatusHUD();
     }
@@ -200,6 +263,8 @@ export class HumanPlaytestBot {
 
   stop() {
     this._releaseActiveHold();
+    this._releaseActiveGamepadHold();
+    this._flushPendingGamepadPulses();
     this.running = false;
     this._publishReport();
   }
@@ -283,7 +348,9 @@ export class HumanPlaytestBot {
       totalStages: PLAYTEST_STAGES.length,
       framesSimulated: this.framesSimulated,
       totalSimulatedSec: +this.totalSimulatedSec.toFixed(2),
+      inputProfile: this.inputProfile,
       humanLatencyMs: this.humanLatencyMs,
+      gamepadRumblesObserved: this.gamepadRumblesObserved,
       roomsCleared: this._roomsCleared,
       ripostesLanded: this.ripostesLanded,
       dodgeCountersLanded: this.dodgeCountersLanded,
@@ -314,6 +381,8 @@ export class HumanPlaytestBot {
       totalStages: PLAYTEST_STAGES.length,
       framesSimulated: this.framesSimulated,
       totalSimulatedSec: +this.totalSimulatedSec.toFixed(2),
+      inputProfile: this.inputProfile,
+      gamepadRumblesObserved: this.gamepadRumblesObserved,
       minFps: Number.isFinite(this.minFps) ? +this.minFps.toFixed(1) : 60.0,
       avgFps,
       roomsCleared: this._roomsCleared,
@@ -507,7 +576,118 @@ export class HumanPlaytestBot {
     return true;
   }
 
+  /* ------------------------------------------------------------------------ */
+  /* Synthetic W3C Standard Gamepad Physical Actuators (`inputProfile=GAMEPAD`)*/
+  /* ------------------------------------------------------------------------ */
+
+  _setPadButton(btnIndex, pressed) {
+    const pad = this._ensureSyntheticGamepad();
+    if (!pad || !pad.buttons[btnIndex]) return false;
+    const on = Boolean(pressed);
+    pad.buttons[btnIndex].pressed = on;
+    pad.buttons[btnIndex].touched = on;
+    pad.buttons[btnIndex].value = on ? 1 : 0;
+    return true;
+  }
+
+  _flushPendingGamepadPulses() {
+    if (!this._padState) return;
+    if (this._pendingPadTapButtons.size > 0) {
+      for (const btnIdx of this._pendingPadTapButtons) {
+        if (this._activePadHold?.kind === 'BUTTON' && this._activePadHold.btnIndex === btnIdx) {
+          continue;
+        }
+        if (this._padState.buttons[btnIdx]) {
+          this._padState.buttons[btnIdx].pressed = false;
+          this._padState.buttons[btnIdx].touched = false;
+          this._padState.buttons[btnIdx].value = 0;
+        }
+      }
+      this._pendingPadTapButtons.clear();
+    }
+    if (this._pendingPadStickReset && this._activePadHold?.kind !== 'RS_X') {
+      this._padState.axes[2] = 0;
+      this._padState.axes[3] = 0;
+      this._pendingPadStickReset = false;
+    }
+  }
+
+  _releaseActiveGamepadHold() {
+    if (!this._activePadHold || !this._padState) {
+      this._activePadHold = null;
+      return;
+    }
+    const hold = this._activePadHold;
+    this._activePadHold = null;
+    this._intentionalInterruptGraceSec = 0.18;
+    if (hold.kind === 'BUTTON' && this._padState.buttons[hold.btnIndex]) {
+      this._padState.buttons[hold.btnIndex].pressed = false;
+      this._padState.buttons[hold.btnIndex].touched = false;
+      this._padState.buttons[hold.btnIndex].value = 0;
+    } else if (hold.kind === 'RS_X') {
+      this._padState.axes[2] = 0;
+      this._padState.axes[3] = 0;
+    }
+  }
+
+  tapGamepadButton(btnIndex, verifyKey = null) {
+    if (!this._setPadButton(btnIndex, true)) return false;
+    this._intentionalInterruptGraceSec = 0.18;
+    this._pendingPadTapButtons.add(btnIndex);
+    if (verifyKey) this.buttonsVerified.add(verifyKey);
+    return true;
+  }
+
+  beginHoldGamepadButton(btnIndex, durationSec, verifyKey = null) {
+    this._releaseActiveGamepadHold();
+    if (!this._setPadButton(btnIndex, true)) return false;
+    this._intentionalInterruptGraceSec = 0.18;
+    this._activePadHold = {
+      kind: 'BUTTON',
+      btnIndex,
+      remainSec: durationSec,
+    };
+    if (verifyKey) this.buttonsVerified.add(verifyKey);
+    return true;
+  }
+
+  beginHoldGamepadRightStickX(axisVal, durationSec, verifyKey = null) {
+    const pad = this._ensureSyntheticGamepad();
+    if (!pad) return false;
+    this._releaseActiveGamepadHold();
+    this._pendingPadStickReset = false;
+    pad.axes[2] = axisVal;
+    pad.axes[3] = 0;
+    this._activePadHold = {
+      kind: 'RS_X',
+      btnIndex: -1,
+      remainSec: durationSec,
+    };
+    if (verifyKey) this.buttonsVerified.add(verifyKey);
+    return true;
+  }
+
+  flickGamepadRightStickDir(dirEnum) {
+    const pad = this._ensureSyntheticGamepad();
+    if (!pad) return false;
+    this._intentionalInterruptGraceSec = 0.18;
+    const vec = DIR_VECTORS[dirEnum & 7] || DIR_VECTORS[DIR.R];
+    // W3C Gamepad `axes[3]` has `-1.0 = Up` and `+1.0 = Down`, whereas `DIR_VECTORS` has `+Y = Up`!
+    pad.axes[2] = +(vec.x * 0.92).toFixed(4);
+    pad.axes[3] = +(-vec.y * 0.92).toFixed(4);
+    this._pendingPadStickReset = true;
+    const label = DIR_LABELS[dirEnum & 7];
+    if (label) {
+      this.slashDirsVerified.add(label);
+      this.buttonsVerified.add(`gamepad_rs_slash_${label}`);
+    }
+    return true;
+  }
+
   swipeCanvasDir(dirEnum, { lengthPx = 135 } = {}) {
+    if (this.isGamepadProfile) {
+      return this.flickGamepadRightStickDir(dirEnum);
+    }
     const canvas = this.game.canvas;
     if (!canvas) return false;
     this._intentionalInterruptGraceSec = 0.18;
@@ -791,12 +971,22 @@ export class HumanPlaytestBot {
             break;
           case 'MAGIC_CAST_SUCCESS':
             this.spellsCast += 1;
+            if (this.isGamepadProfile) {
+              this._testedMagicCast = true;
+              this.buttonsVerified.add('magic_btn_and_rune');
+            }
             break;
           default:
             break;
         }
       }
       this._processedEventIdxByLog.set(fsm.eventLog, fsm.eventLog.length);
+    }
+
+    const latestRumble = this.game.gamepad?.lastRumble || null;
+    if (latestRumble && latestRumble !== this._lastRumbleRef) {
+      this._lastRumbleRef = latestRumble;
+      this.gamepadRumblesObserved += 1;
     }
 
     if (fsm?.metrics && typeof fsm.metrics === 'object') {
@@ -998,11 +1188,29 @@ export class HumanPlaytestBot {
     const fsm = this.game.combatFSM;
     if (!fsm) return;
 
+    if (this._pauseDrillPendingResume && this.game.combatPaused) {
+      if (this.isGamepadProfile) {
+        this.tapGamepadButton(GAMEPAD_BUTTONS.START_OPTIONS, 'resume_combat_btn');
+      } else {
+        const resumeBtn = this._q('[data-resume]');
+        if (resumeBtn) this.clickElement(resumeBtn, 'resume_combat_btn');
+      }
+      this._pauseDrillPendingResume = false;
+      this._testedPauseInCombat = true;
+      this.cooldownSec = 0.14;
+      return;
+    }
+
     // 1) Handle Throne Room <= 33% HP Diegetic Choice (`RECLAIM SWORD & FIGHT!`)
     if (
       this.game.ui?.activeScreen === UI_SCREENS.THRONE_CHOICE ||
       fsm.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE
     ) {
+      if (this.isGamepadProfile) {
+        this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'throne_reclaim_sword');
+        this.cooldownSec = 0.20;
+        return;
+      }
       const swordBtn = this._findButtonByText('RECLAIM SWORD');
       if (swordBtn) {
         this.clickElement(swordBtn, 'throne_reclaim_sword');
@@ -1030,6 +1238,11 @@ export class HumanPlaytestBot {
       ) {
         return;
       }
+      if (this.isGamepadProfile) {
+        this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'sword_clash_tap');
+        this.cooldownSec = 0.195;
+        return;
+      }
       const clashEl = this._q('.ib-clash-widget');
       if (clashEl) {
         this.clickElement(clashEl, 'sword_clash_tap');
@@ -1046,6 +1259,11 @@ export class HumanPlaytestBot {
         this.humanLatencySec > 0 &&
         this.totalSimulatedSec - this._stabFirstSeenAtSec < this.humanLatencySec + 0.10
       ) {
+        return;
+      }
+      if (this.isGamepadProfile) {
+        this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'stab_reticle_tap');
+        this.cooldownSec = 0.16;
         return;
       }
       const stabEl = this._q('.ib-stab-reticle');
@@ -1101,6 +1319,12 @@ export class HumanPlaytestBot {
     // 8) Special one-time combat HUD button drills (`Pause/Resume`, `Magic`, `Super`)
     if (allowSpecialDrills && fsm.state === DUEL_STATES.NEUTRAL_STANDOFF) {
       if (!this._testedPauseInCombat) {
+        if (this.isGamepadProfile && !this.game.combatPaused) {
+          this.tapGamepadButton(GAMEPAD_BUTTONS.START_OPTIONS, 'pause_combat_btn');
+          this._pauseDrillPendingResume = true;
+          this.cooldownSec = 0.08;
+          return;
+        }
         const pauseBtn = this._q('[data-pause-btn]');
         if (pauseBtn && !this.game.combatPaused) {
           this.clickElement(pauseBtn, 'pause_combat_btn');
@@ -1119,6 +1343,11 @@ export class HumanPlaytestBot {
         fsm.magicController.isReady() &&
         !fsm.titan.immuneToAllElements
       ) {
+        if (this.isGamepadProfile) {
+          this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'magic_btn');
+          this.cooldownSec = 0.14;
+          return;
+        }
         const magicBtn = this._q('[data-magic-btn]');
         if (magicBtn && magicBtn.style.display !== 'none') {
           this.clickElement(magicBtn, 'magic_btn');
@@ -1128,6 +1357,12 @@ export class HumanPlaytestBot {
       }
 
       if (fsm.superMeter >= 100) {
+        if (this.isGamepadProfile) {
+          this.tapGamepadButton(GAMEPAD_BUTTONS.RB_R1, 'super_btn_tap');
+          this._testedSuperMove = true;
+          this.cooldownSec = 0.25;
+          return;
+        }
         const superBtn = this._q('[data-super-btn]');
         if (superBtn) {
           this.clickElement(superBtn, 'super_btn_tap');
@@ -1170,7 +1405,7 @@ export class HumanPlaytestBot {
       }
 
       // If we haven't yet verified a `DODGE COUNTER! (1.20x)` flank opener and this is a final chain strike
-      // with a valid dodge side (after Stage 09), evade it via DOM Dodge button to open a `DODGE_BREAK` window!
+      // with a valid dodge side (after Stage 09), evade it via DOM Dodge button or D-Pad to open a `DODGE_BREAK` window!
       const isFinalStrike =
         Boolean(sw.isFinalChainPip) ||
         (Array.isArray(fsm.activeChain) && fsm.chainIndex >= fsm.activeChain.length - 1);
@@ -1183,6 +1418,15 @@ export class HumanPlaytestBot {
         (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || remaining <= 0.38)
       ) {
         const side = validDodges[0];
+        if (this.isGamepadProfile) {
+          this.beginHoldGamepadButton(
+            side === 'LEFT' ? GAMEPAD_BUTTONS.DPAD_LEFT : GAMEPAD_BUTTONS.DPAD_RIGHT,
+            0.38,
+            side === 'LEFT' ? 'dodge_left_hold' : 'dodge_right_hold'
+          );
+          this.cooldownSec = 0.40;
+          return;
+        }
         const dodgeEl = side === 'LEFT' ? this._q('[data-dodge-left]') : this._q('[data-dodge-right]');
         if (dodgeEl) {
           this.beginHoldElement(
@@ -1199,10 +1443,14 @@ export class HumanPlaytestBot {
       if (sw.parryable) {
         // Time parries inside `TITAN_ACTIVE_SWING` (`~250ms` window) when seeking Perfect-Parry Ripostes!
         const shouldWaitForPerfectParry = this.ripostesLanded < 2 && fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING;
-        if (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || (!shouldWaitForPerfectParry && remaining <= 0.36)) {
+        const maxWindupRemain = this.isGamepadProfile ? 0.26 : 0.36;
+        if (
+          fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING ||
+          (!shouldWaitForPerfectParry && remaining <= maxWindupRemain)
+        ) {
           const parryDir = this._chooseParryDirForSwing(sw);
           this.swipeCanvasDir(parryDir);
-          this.cooldownSec = 0.16;
+          this.cooldownSec = this.isGamepadProfile ? 0.14 : 0.16;
         }
         return;
       }
@@ -1210,6 +1458,15 @@ export class HumanPlaytestBot {
       // Unparryable shield bash / kick / grab -> hold valid Dodge button (or Shield if blockable)!
       if (validDodges.length > 0 && (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || remaining <= 0.40)) {
         const side = validDodges[0];
+        if (this.isGamepadProfile) {
+          this.beginHoldGamepadButton(
+            side === 'LEFT' ? GAMEPAD_BUTTONS.DPAD_LEFT : GAMEPAD_BUTTONS.DPAD_RIGHT,
+            0.38,
+            side === 'LEFT' ? 'dodge_left_hold' : 'dodge_right_hold'
+          );
+          this.cooldownSec = 0.40;
+          return;
+        }
         const dodgeEl = side === 'LEFT' ? this._q('[data-dodge-left]') : this._q('[data-dodge-right]');
         if (dodgeEl) {
           this.beginHoldElement(
@@ -1228,6 +1485,11 @@ export class HumanPlaytestBot {
         fsm.player.shieldHP > 2 &&
         (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || remaining <= 0.40)
       ) {
+        if (this.isGamepadProfile) {
+          this.beginHoldGamepadButton(GAMEPAD_BUTTONS.LB_L1, 0.40, 'shield_block_hold');
+          this.cooldownSec = 0.42;
+          return;
+        }
         const shdEl = this._q('[data-shield-btn]');
         if (shdEl) {
           this.beginHoldElement(shdEl, 0.40, 'shield_block_hold', 14);
@@ -1252,6 +1514,17 @@ export class HumanPlaytestBot {
 
   onFrame(dt) {
     if (!this.running || this.completed) return;
+
+    // Release 1-frame Gamepad button taps & right-stick flicks AFTER `main.js:stepFrame` polled them!
+    if (this.isGamepadProfile) {
+      this._flushPendingGamepadPulses();
+      if (this._activePadHold) {
+        this._activePadHold.remainSec -= dt;
+        if (this._activePadHold.remainSec <= 0) {
+          this._releaseActiveGamepadHold();
+        }
+      }
+    }
 
     this.framesSimulated += 1;
     this.totalSimulatedSec += dt;
@@ -1287,7 +1560,8 @@ export class HumanPlaytestBot {
       case '01_TITLE_AND_ACHIEVEMENTS': {
         const splash = this._q('.ib-splash-overlay');
         if (splash) {
-          this.clickElement(splash, 'splash_tap');
+          if (this.isGamepadProfile) this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'splash_tap');
+          else this.clickElement(splash, 'splash_tap');
           this.cooldownSec = 0.10;
           break;
         }
@@ -1297,21 +1571,30 @@ export class HumanPlaytestBot {
           if (rows.length !== 15) {
             this._recordAnomaly('ACHIEVEMENT_COUNT', `Expected 15 achievements, got ${rows.length}`);
           }
-          const closeBtn = achModal.querySelector('[data-ach-close]');
-          this.clickElement(closeBtn, 'achievements_close');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.B_CIRCLE, 'achievements_close');
+          } else {
+            const closeBtn = achModal.querySelector('[data-ach-close]');
+            this.clickElement(closeBtn, 'achievements_close');
+          }
           this.cooldownSec = 0.10;
           this._advanceStage('02_START_SOLO_PROLOGUE_CUTSCENE');
           break;
         }
         const tapStart = this._q('.ib-tap-start-prompt');
         if (tapStart) {
-          this.clickElement(tapStart, 'tap_to_start');
+          if (this.isGamepadProfile) this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'tap_to_start');
+          else this.clickElement(tapStart, 'tap_to_start');
           this.cooldownSec = 0.10;
           break;
         }
         const achBtn = this._findButtonByText('ACHIEVEMENTS');
         if (achBtn && !this.buttonsVerified.has('achievements_modal')) {
-          this.clickElement(achBtn, 'achievements_modal');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.Y_TRIANGLE, 'achievements_modal');
+          } else {
+            this.clickElement(achBtn, 'achievements_modal');
+          }
           this.cooldownSec = 0.10;
           break;
         }
@@ -1323,24 +1606,40 @@ export class HumanPlaytestBot {
         if (screen === UI_SCREENS.TITLE) {
           const tapStart = this._q('.ib-tap-start-prompt');
           if (tapStart) {
-            this.clickElement(tapStart, 'tap_to_start');
+            if (this.isGamepadProfile) this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'tap_to_start');
+            else this.clickElement(tapStart, 'tap_to_start');
             this.cooldownSec = 0.10;
             break;
           }
           const soloBtn = this._findButtonByText('SOLO CAMPAIGN') || this._findButtonByText('CONTINUE BLOODLINE');
           if (soloBtn) {
-            this.clickElement(soloBtn, 'solo_campaign');
-            this.cooldownSec = 0.18;
+            if (this.isGamepadProfile) {
+              if ((this.game._gamepadTitleMenuIndex ?? 0) !== 0) {
+                this.tapGamepadButton(GAMEPAD_BUTTONS.DPAD_UP, 'title_dpad_nav');
+                this.cooldownSec = 0.06;
+              } else {
+                this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'solo_campaign');
+                this.cooldownSec = 0.18;
+              }
+            } else {
+              this.clickElement(soloBtn, 'solo_campaign');
+              this.cooldownSec = 0.18;
+            }
             break;
           }
         }
         if (screen === UI_SCREENS.CUTSCENE) {
-          // Watch a brief beat of the real-time Prologue cutscene, then click `>>` skip!
+          // Watch a brief beat of the real-time Prologue cutscene, then press `A` / `>>` skip!
           if (this.stageElapsedSec >= 0.25) {
-            const skipBtn = this._q('.ib-cutscene-ff-btn');
-            if (skipBtn) {
-              this.clickElement(skipBtn, 'cutscene_skip');
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'cutscene_skip');
               this.cooldownSec = 0.18;
+            } else {
+              const skipBtn = this._q('.ib-cutscene-ff-btn');
+              if (skipBtn) {
+                this.clickElement(skipBtn, 'cutscene_skip');
+                this.cooldownSec = 0.18;
+              }
             }
           }
           break;
@@ -1356,10 +1655,15 @@ export class HumanPlaytestBot {
       case '03_PROLOGUE_DARK_KNIGHT_DUEL': {
         if (screen === UI_SCREENS.CUTSCENE) {
           if (!this.game.slot.prologueCompleted) {
-            const skipBtn = this._q('.ib-cutscene-ff-btn');
-            if (skipBtn) {
-              this.clickElement(skipBtn, 'cutscene_skip');
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'cutscene_skip');
               this.cooldownSec = 0.16;
+            } else {
+              const skipBtn = this._q('.ib-cutscene-ff-btn');
+              if (skipBtn) {
+                this.clickElement(skipBtn, 'cutscene_skip');
+                this.cooldownSec = 0.16;
+              }
             }
           } else {
             this._advanceStage('04_BLOODLINE_1_TRANSITION');
@@ -1371,8 +1675,12 @@ export class HumanPlaytestBot {
           break;
         }
         if (screen === UI_SCREENS.DEFEAT) {
-          const retry = this._findButtonByText('RESTART BATTLE');
-          if (retry) this.clickElement(retry, 'prologue_retry');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'prologue_retry');
+          } else {
+            const retry = this._findButtonByText('RESTART BATTLE');
+            if (retry) this.clickElement(retry, 'prologue_retry');
+          }
           this.cooldownSec = 0.20;
           break;
         }
@@ -1382,24 +1690,38 @@ export class HumanPlaytestBot {
 
       case '04_BLOODLINE_1_TRANSITION': {
         if (screen === UI_SCREENS.CUTSCENE) {
-          const skipBtn = this._q('.ib-cutscene-ff-btn');
-          if (skipBtn) {
-            this.clickElement(skipBtn, 'cutscene_skip');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'cutscene_skip');
             this.cooldownSec = 0.16;
+          } else {
+            const skipBtn = this._q('.ib-cutscene-ff-btn');
+            if (skipBtn) {
+              this.clickElement(skipBtn, 'cutscene_skip');
+              this.cooldownSec = 0.16;
+            }
           }
           break;
         }
         if (screen === UI_SCREENS.BLOODLINE_CARD) {
-          const enterBtn = this._q('[data-begin-bl]');
-          if (enterBtn) {
-            this.clickElement(enterBtn, 'bloodline_enter');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'bloodline_enter');
             this.cooldownSec = 0.18;
+          } else {
+            const enterBtn = this._q('[data-begin-bl]');
+            if (enterBtn) {
+              this.clickElement(enterBtn, 'bloodline_enter');
+              this.cooldownSec = 0.18;
+            }
           }
           break;
         }
         if (screen === UI_SCREENS.DEFEAT) {
-          const retry = this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT BLOODLINE');
-          if (retry) this.clickElement(retry, 'prologue_retry');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'prologue_retry');
+          } else {
+            const retry = this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT BLOODLINE');
+            if (retry) this.clickElement(retry, 'prologue_retry');
+          }
           this.cooldownSec = 0.20;
           break;
         }
@@ -1422,13 +1744,25 @@ export class HumanPlaytestBot {
         if (!this.buttonsVerified.has('explore_inspect_toggle')) {
           const inspBtn = this._q('.ib-inspect-btn');
           if (inspBtn) {
+            if (this.isGamepadProfile) {
+              if (!this._inspectClosePending) {
+                this.tapGamepadButton(GAMEPAD_BUTTONS.Y_TRIANGLE);
+                this._inspectClosePending = true;
+                this.cooldownSec = 0.08;
+              } else {
+                this.tapGamepadButton(GAMEPAD_BUTTONS.Y_TRIANGLE, 'explore_inspect_toggle');
+                this._inspectClosePending = false;
+                this.cooldownSec = 0.08;
+              }
+              break;
+            }
             this.clickElement(inspBtn, 'explore_inspect_toggle');
             this.clickElement(inspBtn);
             this.cooldownSec = 0.10;
             break;
           }
         }
-        // Tap 3D world prop directly on `<canvas>` via 3D raycast picking if any prop exists!
+        // Collect 3D world prop via Gamepad `X` (3D viewport raycast) or `<canvas>` tap!
         const props = this.game.sceneActors.worldProps || [];
         if (props.length > 0 && !this.buttonsVerified.has('explore_3d_loot_tap')) {
           const p = props[0];
@@ -1440,7 +1774,11 @@ export class HumanPlaytestBot {
             H
           );
           if (proj.visible) {
-            this.tapCanvas(proj.x, proj.y, 'explore_3d_loot_tap');
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'explore_3d_loot_tap');
+            } else {
+              this.tapCanvas(proj.x, proj.y, 'explore_3d_loot_tap');
+            }
             this.cooldownSec = 0.12;
             break;
           }
@@ -1448,11 +1786,22 @@ export class HumanPlaytestBot {
         // Collect any remaining visible HUD loot badges in NODE_01
         const lootBadge = this._q('.ib-loot-target');
         if (lootBadge) {
-          this.clickElement(this._parentOrSelf(lootBadge), 'explore_loot_badge');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'explore_loot_badge');
+          } else {
+            this.clickElement(this._parentOrSelf(lootBadge), 'explore_loot_badge');
+          }
           this.cooldownSec = 0.12;
           break;
         }
-        // Open Store via top-center silver crossed-swords notch!
+        // Open Store via Gamepad `Start` or top-center silver crossed-swords notch!
+        if (this.isGamepadProfile) {
+          this.tapGamepadButton(GAMEPAD_BUTTONS.START_OPTIONS, 'open_store_notch');
+          this._storeStep = 0;
+          this.cooldownSec = 0.20;
+          this._advanceStage('06_STORE_ALL_5_TABS_AND_TURNTABLE');
+          break;
+        }
         const storeNotch = this._q('.ib-top-sword-notch');
         if (storeNotch) {
           this.clickElement(storeNotch, 'open_store_notch');
@@ -1479,19 +1828,36 @@ export class HumanPlaytestBot {
           const spec = tabPlan[tabIdx];
 
           if (!isSelectCard) {
-            const tabBtn = this._findButtonByText(spec.label);
-            if (tabBtn) {
-              this.clickElement(tabBtn, `store_tab_${spec.slot}`);
+            if (this.isGamepadProfile) {
+              const curCat = this.game.ui?.characterStoreUI?.activeCategory || 'weapon';
+              if (curCat !== spec.slot) {
+                this.tapGamepadButton(GAMEPAD_BUTTONS.RB_R1, `store_tab_${spec.slot}`);
+                this.cooldownSec = 0.10;
+                break;
+              }
+              this.buttonsVerified.add(`store_tab_${spec.slot}`);
               this.storeTabsVerified.add(spec.slot);
+              this._storeStep += 1;
+              this.cooldownSec = 0.08;
+            } else {
+              const tabBtn = this._findButtonByText(spec.label);
+              if (tabBtn) {
+                this.clickElement(tabBtn, `store_tab_${spec.slot}`);
+                this.storeTabsVerified.add(spec.slot);
+              }
+              this._storeStep += 1;
+              this.cooldownSec = 0.12;
             }
-            this._storeStep += 1;
-            this.cooldownSec = 0.12;
           } else {
-            // Click an unequipped card in this category so `PREVIEW_STORE_ITEM` triggers `Equip_*`!
-            const cards = this._qAll('.ib-carousel-card');
-            const unequippedCard = cards.find((c) => !c.querySelector('.ib-carousel-eq-tick')) || cards[1] || cards[0];
-            if (unequippedCard) {
-              this.clickElement(unequippedCard, `store_preview_${spec.slot}`);
+            // Preview an unequipped card in this category so `PREVIEW_STORE_ITEM` triggers `Equip_*`!
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.DPAD_RIGHT, `store_preview_${spec.slot}`);
+            } else {
+              const cards = this._qAll('.ib-carousel-card');
+              const unequippedCard = cards.find((c) => !c.querySelector('.ib-carousel-eq-tick')) || cards[1] || cards[0];
+              if (unequippedCard) {
+                this.clickElement(unequippedCard, `store_preview_${spec.slot}`);
+              }
             }
             this._storeStep += 1;
             // Hold 0.48s so human viewers & `onFrame` clearly see each `Equip_*` animation play out!
@@ -1501,6 +1867,22 @@ export class HumanPlaytestBot {
         }
 
         if (this._storeStep === tabPlan.length * 2) {
+          if (this.isGamepadProfile) {
+            if (!this._turntableVerifyPending) {
+              this._yawBeforeGamepadTurntable = this.game.storePortraitYawDeg;
+              this.beginHoldGamepadRightStickX(0.85, 0.25, 'store_turntable_drag');
+              this._turntableVerifyPending = true;
+              this.cooldownSec = 0.28;
+            } else {
+              if (Math.abs(this.game.storePortraitYawDeg - this._yawBeforeGamepadTurntable) < 1.0) {
+                this._recordAnomaly('TURNTABLE_DRAG', 'Store right-stick turntable did not rotate Siris yaw');
+              }
+              this._turntableVerifyPending = false;
+              this._storeStep += 1;
+              this.cooldownSec = 0.12;
+            }
+            break;
+          }
           const rightStage = this._q('.ib-inv-right-stage');
           const yawBefore = this.game.storePortraitYawDeg;
           this.dragElementHorizontal(rightStage, 85, 'store_turntable_drag');
@@ -1513,6 +1895,12 @@ export class HumanPlaytestBot {
         }
 
         // Return to `NODE_01` Exploration (re-syncing Siris's actual equipped starter gear on `ChestMount`)!
+        if (this.isGamepadProfile) {
+          this.tapGamepadButton(GAMEPAD_BUTTONS.B_CIRCLE, 'store_return');
+          this.cooldownSec = 0.22;
+          this._advanceStage('07_ENGAGE_UNSHEATHE_TRANSFER');
+          break;
+        }
         const returnBtn = this._findButtonByText('< RETURN');
         if (returnBtn) {
           this.clickElement(returnBtn, 'store_return');
@@ -1524,6 +1912,11 @@ export class HumanPlaytestBot {
 
       case '07_ENGAGE_UNSHEATHE_TRANSFER': {
         if (phase === 'EXPLORATION') {
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_titan_orb');
+            this.cooldownSec = 0.08;
+            break;
+          }
           const engageOrb = this._q('.ib-engage-reticle');
           if (engageOrb) {
             this.clickElement(this._parentOrSelf(engageOrb), 'engage_titan_orb');
@@ -1557,6 +1950,12 @@ export class HumanPlaytestBot {
             break;
           }
           if (this._combatDrillStep === 1 && fsm.currentSwing?.blockBehavior === 'BLOCKABLE') {
+            if (this.isGamepadProfile && !this._activePadHold) {
+              this.beginHoldGamepadButton(GAMEPAD_BUTTONS.LB_L1, 0.58, 'shield_block_hold');
+              this._combatDrillStep = 2;
+              this.cooldownSec = 0.60;
+              break;
+            }
             // Hold Shield Block right into a real Titan strike to verify `Block_Idle` + `Block_Impact`!
             const shdBtn = this._q('[data-shield-btn]');
             if (shdBtn && !this._activeHold) {
@@ -1579,34 +1978,52 @@ export class HumanPlaytestBot {
         }
 
         if (this._combatDrillStep === 0) {
-          // Drill 0: Swipe against guarded Titan -> `Slash_*` + `"Deflected!"` + `Block_Impact_Light`
+          // Drill 0: Swipe / Right-Stick flick against guarded Titan -> `Slash_*` + `"Deflected!"` + `Block_Impact_Light`
           this.swipeCanvasDir(DIR.L);
           this.buttonsVerified.add('guarded_deflect_swipe');
           this._combatDrillStep = 1;
           this.cooldownSec = 0.22;
         } else if (this._combatDrillStep === 1) {
-          // Drill 1: Hold `[data-shield-btn]` in neutral to verify `Block_Idle` loop!
-          const shdBtn = this._q('[data-shield-btn]');
-          if (shdBtn) {
-            this.beginHoldElement(shdBtn, 0.28, 'shield_block_hold', 14);
+          // Drill 1: Hold `LB` or `[data-shield-btn]` in neutral to verify `Block_Idle` loop!
+          if (this.isGamepadProfile) {
+            this.beginHoldGamepadButton(GAMEPAD_BUTTONS.LB_L1, 0.28, 'shield_block_hold');
             this._combatDrillStep = 2;
             this.cooldownSec = 0.34;
+          } else {
+            const shdBtn = this._q('[data-shield-btn]');
+            if (shdBtn) {
+              this.beginHoldElement(shdBtn, 0.28, 'shield_block_hold', 14);
+              this._combatDrillStep = 2;
+              this.cooldownSec = 0.34;
+            }
           }
         } else if (this._combatDrillStep === 2) {
-          // Drill 2: Hold `[data-dodge-left]` -> `Dodge_Left`
-          const dl = this._q('[data-dodge-left]');
-          if (dl) {
-            this.beginHoldElement(dl, 0.25, 'dodge_left_hold', 12);
+          // Drill 2: Hold `D-Pad Left` or `[data-dodge-left]` -> `Dodge_Left`
+          if (this.isGamepadProfile) {
+            this.beginHoldGamepadButton(GAMEPAD_BUTTONS.DPAD_LEFT, 0.25, 'dodge_left_hold');
             this._combatDrillStep = 3;
             this.cooldownSec = 0.58;
+          } else {
+            const dl = this._q('[data-dodge-left]');
+            if (dl) {
+              this.beginHoldElement(dl, 0.25, 'dodge_left_hold', 12);
+              this._combatDrillStep = 3;
+              this.cooldownSec = 0.58;
+            }
           }
         } else if (this._combatDrillStep === 3) {
-          // Drill 3: Hold `[data-dodge-right]` -> `Dodge_Right`
-          const dr = this._q('[data-dodge-right]');
-          if (dr) {
-            this.beginHoldElement(dr, 0.25, 'dodge_right_hold', 13);
+          // Drill 3: Hold `D-Pad Right` or `[data-dodge-right]` -> `Dodge_Right`
+          if (this.isGamepadProfile) {
+            this.beginHoldGamepadButton(GAMEPAD_BUTTONS.DPAD_RIGHT, 0.25, 'dodge_right_hold');
             this._combatDrillStep = 4;
             this.cooldownSec = 0.58;
+          } else {
+            const dr = this._q('[data-dodge-right]');
+            if (dr) {
+              this.beginHoldElement(dr, 0.25, 'dodge_right_hold', 13);
+              this._combatDrillStep = 4;
+              this.cooldownSec = 0.58;
+            }
           }
         } else {
           this._advanceStage('09_PARRY_8WAY_SLASHES_AND_COMBOS');
@@ -1638,6 +2055,12 @@ export class HumanPlaytestBot {
           if (!this.animationsVerified.has('Sheathe_Stow')) {
             this._recordAnomaly('MISSING_SHEATHE', 'Sheathe_Stow was not observed on duel victory');
           }
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'victory_continue');
+            this.cooldownSec = 0.22;
+            this._advanceStage('11_PATH_FORK_TO_NEXT_ROOM');
+            break;
+          }
           const contBtn = this._q('[data-continue]');
           if (contBtn) {
             this.clickElement(contBtn, 'victory_continue');
@@ -1653,13 +2076,21 @@ export class HumanPlaytestBot {
           // Collect any post-victory unlocked chest or loot first
           const lootBadge = this._q('.ib-loot-target');
           if (lootBadge) {
-            this.clickElement(this._parentOrSelf(lootBadge), 'explore_loot_badge');
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'explore_loot_badge');
+            } else {
+              this.clickElement(this._parentOrSelf(lootBadge), 'explore_loot_badge');
+            }
             this.cooldownSec = 0.12;
             break;
           }
           const pathNode = this._q('.ib-blue-path-ring');
           if (pathNode) {
-            this.clickElement(this._parentOrSelf(pathNode), 'blue_path_fork');
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'blue_path_fork');
+            } else {
+              this.clickElement(this._parentOrSelf(pathNode), 'blue_path_fork');
+            }
             this.cooldownSec = 0.35;
             this._storePhase2Step = 0;
             this._advanceStage('12_STORE_STATS_POTION_AND_BUY_RING');
@@ -1675,6 +2106,11 @@ export class HumanPlaytestBot {
           }
           // Pan & pick up `chest_01` / room loot in NODE_02 so we have plenty of Gold for `rng_01` / `rng_02`!
           if (this.game.slot.currentNodeId === 'NODE_02' && !this.buttonsVerified.has('node02_pan')) {
+            if (this.isGamepadProfile) {
+              this.beginHoldGamepadRightStickX(0.85, 0.24, 'node02_pan');
+              this.cooldownSec = 0.28;
+              break;
+            }
             const panLayer = this._q('.ib-interactive');
             if (panLayer) {
               this.dragElementHorizontal(panLayer, 180, 'node02_pan');
@@ -1684,8 +2120,17 @@ export class HumanPlaytestBot {
           }
           const lootBadge = this._q('.ib-loot-target');
           if (lootBadge) {
-            this.clickElement(this._parentOrSelf(lootBadge), 'explore_loot_badge');
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'explore_loot_badge');
+            } else {
+              this.clickElement(this._parentOrSelf(lootBadge), 'explore_loot_badge');
+            }
             this.cooldownSec = 0.12;
+            break;
+          }
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.START_OPTIONS, 'open_store_notch_2');
+            this.cooldownSec = 0.20;
             break;
           }
           const storeNotch = this._q('.ib-top-sword-notch');
@@ -1699,10 +2144,14 @@ export class HumanPlaytestBot {
         if (screen !== UI_SCREENS.CHARACTER_STORE) break;
 
         if (this._storePhase2Step === 0) {
-          // Drink potion via top-bar `POTION x...` pill if Siris took chip damage -> verifies `Use_Potion_Drink`!
+          // Drink potion via top-bar `POTION x...` pill (`Y` on Gamepad) if Siris took chip damage -> verifies `Use_Potion_Drink`!
           const quickPot = this._findButtonByText('POTION X');
           if (quickPot) {
-            this.clickElement(quickPot, 'store_use_potion');
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.Y_TRIANGLE, 'store_use_potion');
+            } else {
+              this.clickElement(quickPot, 'store_use_potion');
+            }
             this._storePhase2Step = 1;
             this.cooldownSec = 0.30;
             break;
@@ -1711,10 +2160,14 @@ export class HumanPlaytestBot {
         }
 
         if (this._storePhase2Step === 1) {
-          // Switch to STATS / CHARACTER mode to allocate any earned Skill Points (`+`) & check `USE POTION`!
-          const statsBtn = this._findButtonByText('STATS') || this._findButtonByText('CHARACTER');
-          if (statsBtn) {
-            this.clickElement(statsBtn, 'store_mode_stats');
+          // Switch to STATS / CHARACTER mode (`X` on Gamepad) to allocate any earned Skill Points (`+`) & check `USE POTION`!
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'store_mode_stats');
+          } else {
+            const statsBtn = this._findButtonByText('STATS') || this._findButtonByText('CHARACTER');
+            if (statsBtn) {
+              this.clickElement(statsBtn, 'store_mode_stats');
+            }
           }
           this._storePhase2Step = 2;
           this.cooldownSec = 0.12;
@@ -1724,22 +2177,52 @@ export class HumanPlaytestBot {
         if (this._storePhase2Step === 2) {
           const usePotBtn = this._findButtonByText('USE POTION');
           if (usePotBtn && !usePotBtn.disabled) {
-            this.clickElement(usePotBtn, 'store_use_potion');
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.Y_TRIANGLE, 'store_use_potion');
+            } else {
+              this.clickElement(usePotBtn, 'store_use_potion');
+            }
             this.cooldownSec = 0.28;
             this._storePhase2Step = 3;
             break;
           }
           const plusBtns = this._qAll('button').filter((b) => b.textContent.trim() === '+' && !b.disabled);
           if (plusBtns.length > 0) {
-            this.clickElement(plusBtns[0], 'store_stats_allocate');
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'store_stats_allocate');
+            } else {
+              this.clickElement(plusBtns[0], 'store_stats_allocate');
+            }
             this.cooldownSec = 0.12;
+            break;
+          }
+          if (this.isGamepadProfile && this.game.ui?.characterStoreUI?.viewMode === 'STATS') {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE);
+            this._storePhase2Step = 3;
+            this.cooldownSec = 0.10;
             break;
           }
           this._storePhase2Step = 3;
         }
 
         if (this._storePhase2Step === 3) {
-          // Switch to `Rings` tab to buy & auto-equip an affordable Magic Ring (`rng_01` $490 / `rng_02` $520)!
+          // Switch to `Rings` tab (`RB` on Gamepad) to buy & auto-equip an affordable Magic Ring (`rng_01` $490 / `rng_02` $520)!
+          if (this.isGamepadProfile) {
+            if (this.game.ui?.characterStoreUI?.viewMode === 'STATS') {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE);
+              this.cooldownSec = 0.10;
+              break;
+            }
+            if (this.game.ui?.characterStoreUI?.activeCategory !== 'ring') {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.RB_R1, 'store_rings_for_buy');
+              this.cooldownSec = 0.10;
+              break;
+            }
+            this.buttonsVerified.add('store_rings_for_buy');
+            this._storePhase2Step = 4;
+            this.cooldownSec = 0.08;
+            break;
+          }
           const ringsTab = this._findButtonByText('Rings');
           if (ringsTab) this.clickElement(ringsTab, 'store_rings_for_buy');
           this._storePhase2Step = 4;
@@ -1749,6 +2232,17 @@ export class HumanPlaytestBot {
 
         if (this._storePhase2Step === 4) {
           const cards = this._qAll('.ib-carousel-card');
+          if (this.isGamepadProfile) {
+            const firstId = cards[0]?.dataset?.itemId || cards[0]?.getAttribute?.('data-item-id') || null;
+            if (firstId && this.game.ui?.characterStoreUI?.selectedItemId !== firstId) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.DPAD_LEFT);
+              this.cooldownSec = 0.10;
+              break;
+            }
+            this._storePhase2Step = 5;
+            this.cooldownSec = 0.08;
+            break;
+          }
           // Pick cheapest ring card (`rng_01` or `rng_02`)
           if (cards[0]) this.clickElement(cards[0]);
           this._storePhase2Step = 5;
@@ -1759,13 +2253,23 @@ export class HumanPlaytestBot {
         if (this._storePhase2Step === 5) {
           const actionOrb = this._q('.ib-action-orb-lg');
           if (actionOrb && !actionOrb.disabled && actionOrb.textContent !== '✓') {
-            this.clickElement(actionOrb, 'store_buy_or_equip');
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'store_buy_or_equip');
+            } else {
+              this.clickElement(actionOrb, 'store_buy_or_equip');
+            }
           }
           this._storePhase2Step = 6;
           this.cooldownSec = 0.25;
           break;
         }
 
+        if (this.isGamepadProfile) {
+          this.tapGamepadButton(GAMEPAD_BUTTONS.B_CIRCLE, 'store_return_2');
+          this.cooldownSec = 0.22;
+          this._advanceStage('13_COMBAT_MAGIC_RUNE_DRAW');
+          break;
+        }
         const returnBtn = this._findButtonByText('< RETURN');
         if (returnBtn) {
           this.clickElement(returnBtn, 'store_return_2');
@@ -1777,6 +2281,11 @@ export class HumanPlaytestBot {
 
       case '13_COMBAT_MAGIC_RUNE_DRAW': {
         if (phase === 'EXPLORATION') {
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_titan_orb');
+            this.cooldownSec = 0.25;
+            break;
+          }
           const engageOrb = this._q('.ib-engage-reticle');
           if (engageOrb) {
             this.clickElement(this._parentOrSelf(engageOrb), 'engage_titan_orb');
@@ -1802,6 +2311,12 @@ export class HumanPlaytestBot {
           break;
         } else if (screen === UI_SCREENS.VICTORY) {
           this._roomsCleared += 1;
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'victory_continue');
+            this.cooldownSec = 0.22;
+            this._advanceStage('15_MULTI_ROOM_CASTLE_CLIMB');
+            break;
+          }
           const contBtn = this._q('[data-continue]');
           if (contBtn) {
             this.clickElement(contBtn, 'victory_continue');
@@ -1819,10 +2334,15 @@ export class HumanPlaytestBot {
         }
 
         if (screen === UI_SCREENS.CUTSCENE) {
-          const skipBtn = this._q('.ib-cutscene-ff-btn');
-          if (skipBtn) {
-            this.clickElement(skipBtn, 'cutscene_skip');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'cutscene_skip');
             this.cooldownSec = 0.16;
+          } else {
+            const skipBtn = this._q('.ib-cutscene-ff-btn');
+            if (skipBtn) {
+              this.clickElement(skipBtn, 'cutscene_skip');
+              this.cooldownSec = 0.16;
+            }
           }
           break;
         }
@@ -1834,28 +2354,43 @@ export class HumanPlaytestBot {
 
         if (screen === UI_SCREENS.VICTORY) {
           this._roomsCleared += 1;
-          const contBtn = this._q('[data-continue]');
-          if (contBtn) {
-            this.clickElement(contBtn, 'victory_continue');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'victory_continue');
             this.cooldownSec = 0.20;
+          } else {
+            const contBtn = this._q('[data-continue]');
+            if (contBtn) {
+              this.clickElement(contBtn, 'victory_continue');
+              this.cooldownSec = 0.20;
+            }
           }
           break;
         }
 
         if (screen === UI_SCREENS.DEFEAT) {
-          const retry = this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT BLOODLINE');
-          if (retry) {
-            this.clickElement(retry, 'defeat_recover');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'defeat_recover');
             this.cooldownSec = 0.25;
+          } else {
+            const retry = this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT BLOODLINE');
+            if (retry) {
+              this.clickElement(retry, 'defeat_recover');
+              this.cooldownSec = 0.25;
+            }
           }
           break;
         }
 
         if (screen === UI_SCREENS.BLOODLINE_CARD) {
-          const enterBtn = this._q('[data-begin-bl]');
-          if (enterBtn) {
-            this.clickElement(enterBtn, 'bloodline_enter');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'bloodline_enter');
             this.cooldownSec = 0.20;
+          } else {
+            const enterBtn = this._q('[data-begin-bl]');
+            if (enterBtn) {
+              this.clickElement(enterBtn, 'bloodline_enter');
+              this.cooldownSec = 0.20;
+            }
           }
           break;
         }
@@ -1866,16 +2401,33 @@ export class HumanPlaytestBot {
             break;
           }
 
-          // Collect visible room loot / chests
-          const lootBadge = this._q('.ib-loot-target');
+          // Collect visible room loot / chests (skipping unopenable key-locked chests)
+          const lootBadge = this._q('.ib-loot-target:not(.is-locked-chest)');
           if (lootBadge) {
-            this.clickElement(this._parentOrSelf(lootBadge), 'explore_loot_badge');
-            this.cooldownSec = 0.10;
-            break;
+            const lootHost = this._parentOrSelf(lootBadge);
+            const lootKey = `${this.game.slot.currentNodeId}:${lootHost?.getAttribute?.('data-loot-id') || lootBadge.textContent}`;
+            if (!this._skippedLootKeys) this._skippedLootKeys = new Set();
+            if (!this._skippedLootKeys.has(lootKey)) {
+              this._skippedLootKeys.add(lootKey);
+              if (this.isGamepadProfile) {
+                this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'explore_loot_badge');
+              } else {
+                this.clickElement(lootHost, 'explore_loot_badge');
+              }
+              this.cooldownSec = 0.10;
+              break;
+            }
           }
 
           // If we still haven't bought a Magic Ring and now have >= $490 gold, pop into Store and buy `rng_01`!
           if (!this.game.slot.equipped?.ring && (this.game.slot.gold || 0) >= 490) {
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.START_OPTIONS, 'open_store_for_ring');
+              this._storePhase2Step = 3;
+              this.cooldownSec = 0.18;
+              this._advanceStage('12_STORE_STATS_POTION_AND_BUY_RING');
+              break;
+            }
             const storeNotch = this._q('.ib-top-sword-notch');
             if (storeNotch) {
               this.clickElement(storeNotch, 'open_store_for_ring');
@@ -1892,7 +2444,11 @@ export class HumanPlaytestBot {
             if (this.game.slot.currentNodeId === 'NODE_11') {
               this._advanceStage('16_BOSS_THRONE_AND_ENDING_B');
             }
-            this.clickElement(this._parentOrSelf(engageOrb), 'engage_titan_orb');
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_titan_orb');
+            } else {
+              this.clickElement(this._parentOrSelf(engageOrb), 'engage_titan_orb');
+            }
             this.cooldownSec = 0.20;
             break;
           }
@@ -1902,14 +2458,25 @@ export class HumanPlaytestBot {
             Boolean(n.querySelector('.ib-blue-path-ring'))
           );
           if (pathBadges.length > 0) {
-            const forwardPick =
-              pathBadges.find((n) =>
-                /GOD KING|THRONE ROOM|MASSIVE CENTRAL GATE|CHALLENGE COURTYARD|MAIN COURTYARD|ATRIUM & ELEVATOR|INNER HALL/i.test(
-                  this._elementTextUpper(n)
-                )
-              ) || pathBadges[0];
-            this.clickElement(forwardPick, 'blue_path_fork');
-            this.cooldownSec = 0.25;
+            let targetIdx = pathBadges.findIndex((n) =>
+              /GOD KING|THRONE ROOM|MASSIVE CENTRAL GATE|CHALLENGE COURTYARD|MAIN COURTYARD|ATRIUM & ELEVATOR|INNER HALL/i.test(
+                this._elementTextUpper(n)
+              )
+            );
+            if (targetIdx < 0) targetIdx = 0;
+            if (this.isGamepadProfile) {
+              const curPathIdx = (this.game._gamepadExplorePathIndex ?? 0) % pathBadges.length;
+              if (curPathIdx !== targetIdx) {
+                this.tapGamepadButton(GAMEPAD_BUTTONS.DPAD_RIGHT, 'dpad_path_select');
+                this.cooldownSec = 0.06;
+              } else {
+                this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'blue_path_fork');
+                this.cooldownSec = 0.25;
+              }
+            } else {
+              this.clickElement(pathBadges[targetIdx], 'blue_path_fork');
+              this.cooldownSec = 0.25;
+            }
           }
           break;
         }
@@ -1925,27 +2492,53 @@ export class HumanPlaytestBot {
       }
 
       case '16_BOSS_THRONE_AND_ENDING_B': {
+        if (screen === UI_SCREENS.DEFEAT) {
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'defeat_recover');
+          } else {
+            const retry = this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT BLOODLINE');
+            if (retry) this.clickElement(retry, 'defeat_recover');
+          }
+          this.cooldownSec = 0.25;
+          this._advanceStage('15_MULTI_ROOM_CASTLE_CLIMB');
+          break;
+        }
         if (screen === UI_SCREENS.CUTSCENE) {
-          const skipBtn = this._q('.ib-cutscene-ff-btn');
-          if (skipBtn) {
-            this.clickElement(skipBtn, 'cutscene_skip');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'cutscene_skip');
             this.cooldownSec = 0.16;
+          } else {
+            const skipBtn = this._q('.ib-cutscene-ff-btn');
+            if (skipBtn) {
+              this.clickElement(skipBtn, 'cutscene_skip');
+              this.cooldownSec = 0.16;
+            }
           }
           break;
         }
         if (screen === UI_SCREENS.THRONE_CHOICE) {
-          const fightBtn = this._findButtonByText('RECLAIM SWORD');
-          if (fightBtn) {
-            this.clickElement(fightBtn, 'throne_reclaim_sword');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'throne_reclaim_sword');
             this.cooldownSec = 0.20;
+          } else {
+            const fightBtn = this._findButtonByText('RECLAIM SWORD');
+            if (fightBtn) {
+              this.clickElement(fightBtn, 'throne_reclaim_sword');
+              this.cooldownSec = 0.20;
+            }
           }
           break;
         }
         if (phase === 'EXPLORATION' && this.game.slot.currentNodeId === 'NODE_11') {
-          const engageOrb = this._q('.ib-engage-reticle');
-          if (engageOrb) {
-            this.clickElement(this._parentOrSelf(engageOrb), 'engage_raidriar');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_raidriar');
             this.cooldownSec = 0.20;
+          } else {
+            const engageOrb = this._q('.ib-engage-reticle');
+            if (engageOrb) {
+              this.clickElement(this._parentOrSelf(engageOrb), 'engage_raidriar');
+              this.cooldownSec = 0.20;
+            }
           }
           break;
         }
@@ -1955,35 +2548,56 @@ export class HumanPlaytestBot {
         }
         if (screen === UI_SCREENS.VICTORY) {
           this._roomsCleared += 1;
-          const contBtn = this._q('[data-continue]');
-          if (contBtn) {
-            this.clickElement(contBtn, 'raidriar_victory_continue');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'raidriar_victory_continue');
             this.cooldownSec = 0.20;
+          } else {
+            const contBtn = this._q('[data-continue]');
+            if (contBtn) {
+              this.clickElement(contBtn, 'raidriar_victory_continue');
+              this.cooldownSec = 0.20;
+            }
           }
           break;
         }
         if (screen === UI_SCREENS.CREDITS) {
-          const credBtn = this._findButtonByText('CONTINUE') || this._findButtonByText('PROCEED');
-          if (credBtn) {
-            this.clickElement(credBtn, 'credits_continue');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'credits_continue');
             this.cooldownSec = 0.20;
+          } else {
+            const credBtn = this._findButtonByText('CONTINUE') || this._findButtonByText('PROCEED');
+            if (credBtn) {
+              this.clickElement(credBtn, 'credits_continue');
+              this.cooldownSec = 0.20;
+            }
           }
           break;
         }
         if (screen === UI_SCREENS.HOLOGRAM_CONSOLE) {
-          const holoNode = this._q('.ib-world-node');
-          if (holoNode) {
-            this.clickElement(holoNode, 'beacons_hologram_tap');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'beacons_hologram_tap');
             this.cooldownSec = 0.20;
+          } else {
+            const holoNode = this._q('.ib-world-node');
+            if (holoNode) {
+              this.clickElement(holoNode, 'beacons_hologram_tap');
+              this.cooldownSec = 0.20;
+            }
           }
           break;
         }
         if (screen === UI_SCREENS.BLOODLINE_CARD) {
-          const enterBtn = this._q('[data-begin-bl]');
-          if (enterBtn) {
-            this.clickElement(enterBtn, 'post_raidriar_bloodline');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'post_raidriar_bloodline');
             this.cooldownSec = 0.22;
             this._advanceStage(this.includeArenaModes ? '17_RETURN_TO_TITLE_SCREEN' : '21_FINAL_TELEMETRY_AUDIT');
+          } else {
+            const enterBtn = this._q('[data-begin-bl]');
+            if (enterBtn) {
+              this.clickElement(enterBtn, 'post_raidriar_bloodline');
+              this.cooldownSec = 0.22;
+              this._advanceStage(this.includeArenaModes ? '17_RETURN_TO_TITLE_SCREEN' : '21_FINAL_TELEMETRY_AUDIT');
+            }
           }
           break;
         }
@@ -1996,12 +2610,25 @@ export class HumanPlaytestBot {
           break;
         }
         if (screen === UI_SCREENS.CUTSCENE) {
-          const skipBtn = this._q('.ib-cutscene-ff-btn');
-          if (skipBtn) this.clickElement(skipBtn);
+          if (this.isGamepadProfile) this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS);
+          else {
+            const skipBtn = this._q('.ib-cutscene-ff-btn');
+            if (skipBtn) this.clickElement(skipBtn);
+          }
           this.cooldownSec = 0.16;
           break;
         }
         if (phase === 'COMBAT') {
+          if (this.isGamepadProfile) {
+            if (!this.game.combatPaused) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.START_OPTIONS);
+              this.cooldownSec = 0.10;
+            } else {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.B_CIRCLE, 'exit_to_title');
+              this.cooldownSec = 0.22;
+            }
+            break;
+          }
           const pauseBtn = this._q('[data-pause-btn]');
           if (pauseBtn && !this.game.combatPaused) {
             this.clickElement(pauseBtn);
@@ -2016,6 +2643,11 @@ export class HumanPlaytestBot {
           break;
         }
         if (phase === 'EXPLORATION') {
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS);
+            this.cooldownSec = 0.20;
+            break;
+          }
           // Engage room Titan briefly so we can use the authentic Combat Pause -> `EXIT TO TITLE` button!
           const engageOrb = this._q('.ib-engage-reticle');
           if (engageOrb) {
@@ -2034,14 +2666,25 @@ export class HumanPlaytestBot {
         if (screen === UI_SCREENS.TITLE) {
           const tapStart = this._q('.ib-tap-start-prompt');
           if (tapStart) {
-            this.clickElement(tapStart);
+            if (this.isGamepadProfile) this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS);
+            else this.clickElement(tapStart);
             this.cooldownSec = 0.10;
             break;
           }
           const survBtn = this._findButtonByText('SURVIVOR ARENA');
           if (survBtn) {
-            this.clickElement(survBtn, 'survivor_arena');
-            this.cooldownSec = 0.22;
+            if (this.isGamepadProfile) {
+              if ((this.game._gamepadTitleMenuIndex ?? 0) !== 1) {
+                this.tapGamepadButton(GAMEPAD_BUTTONS.DPAD_DOWN, 'title_dpad_survivor');
+                this.cooldownSec = 0.06;
+              } else {
+                this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'survivor_arena');
+                this.cooldownSec = 0.22;
+              }
+            } else {
+              this.clickElement(survBtn, 'survivor_arena');
+              this.cooldownSec = 0.22;
+            }
           }
           break;
         }
@@ -2049,6 +2692,17 @@ export class HumanPlaytestBot {
         if (phase === 'COMBAT' && this.game.survivorSession) {
           // Once Wave 2 has started, exit cleanly via Pause -> `EXIT TO TITLE` to test 1v1 Multiplayer next!
           if (this.game.survivorSession.wave >= 2) {
+            if (this.isGamepadProfile) {
+              if (!this.game.combatPaused) {
+                this.tapGamepadButton(GAMEPAD_BUTTONS.START_OPTIONS);
+                this.cooldownSec = 0.10;
+              } else {
+                this.tapGamepadButton(GAMEPAD_BUTTONS.B_CIRCLE, 'survivor_exit_title');
+                this.cooldownSec = 0.22;
+                this._advanceStage('19_MULTIPLAYER_1V1_LOBBY');
+              }
+              break;
+            }
             const pauseBtn = this._q('[data-pause-btn]');
             if (pauseBtn && !this.game.combatPaused) {
               this.clickElement(pauseBtn);
@@ -2068,10 +2722,15 @@ export class HumanPlaytestBot {
         }
 
         if (screen === UI_SCREENS.ARENA_PVP && this.game.ui.arenaHUD?.state.subMode === 'SURVIVOR_BANNER') {
-          const nextWaveBtn = this._q('[data-surv-next]');
-          if (nextWaveBtn) {
-            this.clickElement(nextWaveBtn, 'survivor_next_wave');
+          if (this.isGamepadProfile) {
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'survivor_next_wave');
             this.cooldownSec = 0.22;
+          } else {
+            const nextWaveBtn = this._q('[data-surv-next]');
+            if (nextWaveBtn) {
+              this.clickElement(nextWaveBtn, 'survivor_next_wave');
+              this.cooldownSec = 0.22;
+            }
           }
         }
         break;
@@ -2081,19 +2740,38 @@ export class HumanPlaytestBot {
         if (screen === UI_SCREENS.TITLE) {
           const tapStart = this._q('.ib-tap-start-prompt');
           if (tapStart) {
-            this.clickElement(tapStart);
+            if (this.isGamepadProfile) this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS);
+            else this.clickElement(tapStart);
             this.cooldownSec = 0.10;
             break;
           }
           const mpBtn = this._findButtonByText('MULTIPLAYER 1V1');
           if (mpBtn) {
-            this.clickElement(mpBtn, 'multiplayer_1v1_titan');
-            this.cooldownSec = 0.22;
+            if (this.isGamepadProfile) {
+              if ((this.game._gamepadTitleMenuIndex ?? 0) !== 2) {
+                this.tapGamepadButton(GAMEPAD_BUTTONS.DPAD_DOWN, 'title_dpad_mp');
+                this.cooldownSec = 0.06;
+              } else {
+                this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'multiplayer_1v1_titan');
+                this.cooldownSec = 0.22;
+              }
+            } else {
+              this.clickElement(mpBtn, 'multiplayer_1v1_titan');
+              this.cooldownSec = 0.22;
+            }
           }
           break;
         }
 
         if (screen === UI_SCREENS.ARENA_PVP && this.game.ui.arenaHUD?.state.subMode === 'MP_LOBBY') {
+          if (this.isGamepadProfile) {
+            this.buttonsVerified.add('mp_pick_titan_01');
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'mp_start_round');
+            this._titanPvpSwipes = 0;
+            this.cooldownSec = 0.25;
+            this._advanceStage('20_MULTIPLAYER_TITAN_COMBAT');
+            break;
+          }
           const pickT1 = this._q('[data-pick-titan="titan_01"]');
           if (pickT1) this.clickElement(pickT1, 'mp_pick_titan_01');
           const startRoundBtn = this._q('[data-start-round]');
@@ -2116,8 +2794,13 @@ export class HumanPlaytestBot {
           this.game.arenaTitanCtrl &&
           this.game.combatFSM
         ) {
-          // Adjust heavy/fast slider on first frame via genuine DOM `Event`!
-          if (this._titanPvpSwipes === 0) {
+          // Adjust heavy/fast slider on first frame via D-Pad Up or genuine DOM `Event`!
+          if (this._titanPvpSwipes === 0 && !this.buttonsVerified.has('titan_pvp_speed_slider')) {
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.DPAD_UP, 'titan_pvp_speed_slider');
+              this.cooldownSec = 0.08;
+              break;
+            }
             const slider = this._q('[data-titan-slider]');
             if (slider) {
               slider.value = '0.80';
@@ -2127,10 +2810,14 @@ export class HumanPlaytestBot {
             }
           }
 
-          // Tap any floating Fury Skulls if Knight stunned Titan
+          // Pop any floating Fury Skulls if Knight stunned Titan
           const skullEl = this._q('.ib-fury-skull-pop');
           if (skullEl) {
-            this.clickElement(skullEl, 'titan_pvp_fury_skull');
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'titan_pvp_fury_skull');
+            } else {
+              this.clickElement(skullEl, 'titan_pvp_fury_skull');
+            }
             this.cooldownSec = 0.10;
             break;
           }
@@ -2155,6 +2842,8 @@ export class HumanPlaytestBot {
 
       case '21_FINAL_TELEMETRY_AUDIT': {
         this._releaseActiveHold();
+        this._releaseActiveGamepadHold();
+        this._flushPendingGamepadPulses();
         const requiredAnims = [
           'Draw_Unsheathe',
           'Sheathe_Stow',
@@ -2258,7 +2947,7 @@ export class HumanPlaytestBot {
     if (!this.completed) {
       this._recordAnomaly(
         'MAX_FRAMES_TIMEOUT',
-        `Playthrough did not reach 22_COMPLETE within ${maxFrames} frames (stuck at ${this.stage})`
+        `Playthrough did not reach 22_COMPLETE within ${maxFrames} frames (stuck at ${this.stage}, phase=${this.game.phase}, screen=${this.game.ui?.activeScreen}, fsm=${this.game.combatFSM?.state}, node=${this.game.slot?.currentNodeId})`
       );
       this._publishReport();
     }

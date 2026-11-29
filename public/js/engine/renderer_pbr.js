@@ -887,8 +887,8 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
       nameLower.includes("siris_arm_04") ||
       nameLower.includes("hlm_26");
     if (nameLower.includes("hlm_26_shell")) {
-      phys.color.setHex(0x5e646e);
-      phys.roughness = 0.26;
+      phys.color.setHex(0x464e5a);
+      phys.roughness = 0.25;
       phys.metalness = 0.90;
       phys.anisotropy = 0.72;
     } else if (nameLower.includes("hlm_26_trim")) {
@@ -916,10 +916,13 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
               float ibWarmRatio = diffuseColor.r / max(diffuseColor.b, 0.004);
               float ibEdgeBand = smoothstep(0.11, 0.24, diffuseColor.r) * (1.0 - smoothstep(0.30, 0.42, diffuseColor.r));
               float ibBronzeMask = smoothstep(1.36, 1.68, ibWarmRatio) * ibEdgeBand;
-              float ibFold = 0.5 + 0.5 * sin(vIbDamascusPos.x * 58.0 + vIbDamascusPos.y * 42.0 + 2.4 * sin(vIbDamascusPos.y * 19.0 - vIbDamascusPos.z * 23.0));
+              // Cycle 22: Subtle <= 6% organic brushed forged-steel micro-grain (0 periodic zebra stripes!)
+              float ibG1 = sin(vIbDamascusPos.x * 97.0 + vIbDamascusPos.y * 149.0 + vIbDamascusPos.z * 73.0);
+              float ibG2 = cos(vIbDamascusPos.y * 211.0 - vIbDamascusPos.x * 131.0 + vIbDamascusPos.z * 89.0);
+              float ibMicroGrain = 0.97 + 0.06 * (0.5 + 0.25 * (ibG1 + ibG2));
               float ibLum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-              vec3 ibSteelCol = vec3(0.155, 0.176, 0.214) * (0.38 + 3.60 * clamp(ibLum, 0.015, 0.32)) * (0.86 + 0.28 * ibFold);
-              vec3 ibBronzeCol = vec3(0.510, 0.288, 0.078) * (0.72 + 1.95 * clamp(ibLum, 0.05, 0.42));
+              vec3 ibSteelCol = vec3(0.092, 0.106, 0.132) * (0.42 + 2.85 * clamp(ibLum, 0.015, 0.32)) * ibMicroGrain;
+              vec3 ibBronzeCol = vec3(0.465, 0.268, 0.074) * (0.72 + 1.85 * clamp(ibLum, 0.05, 0.42));
               diffuseColor.rgb = mix(ibSteelCol, ibBronzeCol, ibBronzeMask);
             }`
           );
@@ -957,6 +960,99 @@ export const TITAN_WEAPON_STAGES = {
   PILLAR: "PILLAR",
   UNARMED: "UNARMED",
 };
+
+const _BASE_WEAPON_TRAIL_PALETTES = {
+  DEFAULT: {
+    id: "DEFAULT",
+    label: "Forged Steel-Cyan",
+    paletteKey: "physical",
+    core: [0.94, 0.98, 1.0],
+    edge: [0.42, 0.80, 1.0],
+    widthScale: 1.0,
+    opacity: 0.88,
+  },
+  FIRE: {
+    id: "FIRE",
+    label: "Fire",
+    paletteKey: "fire",
+    core: [1.0, 0.96, 0.78],
+    edge: [1.0, 0.38, 0.08],
+    widthScale: 1.08,
+    opacity: 0.94,
+  },
+  ICE: {
+    id: "ICE",
+    label: "Ice",
+    paletteKey: "ice",
+    core: [0.94, 0.99, 1.0],
+    edge: [0.36, 0.88, 1.0],
+    widthScale: 0.96,
+    opacity: 0.92,
+  },
+  SHOCK: {
+    id: "SHOCK",
+    label: "Shock",
+    paletteKey: "shock",
+    core: [0.92, 0.97, 1.0],
+    edge: [0.38, 0.64, 1.0],
+    widthScale: 0.92,
+    opacity: 0.95,
+  },
+  POISON: {
+    id: "POISON",
+    label: "Poison",
+    paletteKey: "poison",
+    core: [0.90, 1.0, 0.76],
+    edge: [0.38, 0.92, 0.18],
+    widthScale: 1.04,
+    opacity: 0.90,
+  },
+  LIGHT: {
+    id: "LIGHT",
+    label: "Light",
+    paletteKey: "light",
+    core: [1.0, 1.0, 0.94],
+    edge: [1.0, 0.88, 0.44],
+    widthScale: 1.10,
+    opacity: 0.96,
+  },
+  DARK: {
+    id: "DARK",
+    label: "Dark",
+    paletteKey: "dark",
+    core: [0.92, 0.48, 0.88],
+    edge: [0.36, 0.08, 0.54],
+    widthScale: 1.06,
+    opacity: 0.92,
+  },
+};
+
+export const WEAPON_TRAIL_ELEMENT_PALETTES = Object.freeze({
+  ..._BASE_WEAPON_TRAIL_PALETTES,
+  Default: _BASE_WEAPON_TRAIL_PALETTES.DEFAULT,
+  Fire: _BASE_WEAPON_TRAIL_PALETTES.FIRE,
+  Ice: _BASE_WEAPON_TRAIL_PALETTES.ICE,
+  Shock: _BASE_WEAPON_TRAIL_PALETTES.SHOCK,
+  Poison: _BASE_WEAPON_TRAIL_PALETTES.POISON,
+  Light: _BASE_WEAPON_TRAIL_PALETTES.LIGHT,
+  Dark: _BASE_WEAPON_TRAIL_PALETTES.DARK,
+});
+
+export function resolveWeaponTrailElementPalette(element) {
+  if (!element) return _BASE_WEAPON_TRAIL_PALETTES.DEFAULT;
+  const k = String(element).trim().toUpperCase();
+  if (!k || k === "NONE" || k === "DEFAULT" || k === "PHYSICAL" || k === "STEEL" || k === "CYAN") {
+    return _BASE_WEAPON_TRAIL_PALETTES.DEFAULT;
+  }
+  if (_BASE_WEAPON_TRAIL_PALETTES[k]) return _BASE_WEAPON_TRAIL_PALETTES[k];
+  if (k.includes("FIRE") || k.includes("FLAME")) return _BASE_WEAPON_TRAIL_PALETTES.FIRE;
+  if (k.includes("ICE") || k.includes("FROST") || k.includes("COLD")) return _BASE_WEAPON_TRAIL_PALETTES.ICE;
+  if (k.includes("SHOCK") || k.includes("ELECTR") || k.includes("LIGHTNING")) return _BASE_WEAPON_TRAIL_PALETTES.SHOCK;
+  if (k.includes("POISON") || k.includes("VENOM") || k.includes("TOXIN") || k.includes("ACID")) return _BASE_WEAPON_TRAIL_PALETTES.POISON;
+  if (k.includes("LIGHT") || k.includes("SOLAR") || k.includes("SPECTRUM") || k.includes("HOLY")) return _BASE_WEAPON_TRAIL_PALETTES.LIGHT;
+  if (k.includes("DARK") || k.includes("VOID") || k.includes("SHADOW") || k.includes("DRAIN")) return _BASE_WEAPON_TRAIL_PALETTES.DARK;
+  return _BASE_WEAPON_TRAIL_PALETTES.DEFAULT;
+}
 
 /**
  * Cycle 19: Builds a seamless (`u = 0..1` periodic) 2:1 Equirectangular Multi-Octave Storm-Cloud
@@ -3192,6 +3288,21 @@ export class InfinityBladeRenderer {
     return this.titanWeaponStage || TITAN_WEAPON_STAGES.CLUB;
   }
 
+  /**
+   * Cycle 22: Configures 6-Element Sword-Slash Ribbon Tinting (`'FIRE' | 'ICE' | 'SHOCK' | 'POISON' | 'LIGHT' | 'DARK'`
+   * or `null` / `'DEFAULT'` forged steel-cyan) for active `pushBladeSample` weapon trails (`0` GPU leaks).
+   */
+  setWeaponTrailElement(element = null) {
+    const pal = resolveWeaponTrailElementPalette(element);
+    this._weaponTrailElement = pal.id;
+    this._weaponTrailPalette = pal;
+    return pal.id;
+  }
+
+  getWeaponTrailElement() {
+    return this._weaponTrailElement || "DEFAULT";
+  }
+
   /* ------------------------------------------------------------------------ */
   /* Shared Per-Frame Lighting, Contact Shadow & Dizzy Star State             */
   /* ------------------------------------------------------------------------ */
@@ -3670,7 +3781,13 @@ export class InfinityBladeRenderer {
         continue;
       }
       const pts = this.vfx.buildSubdividedRibbonPoints(trail.samples, 18);
-      const pal = TRAIL_PALETTES[trail.paletteKey] || TRAIL_PALETTES.physical;
+      const isEnemyTrail = String(id).toLowerCase().includes("titan") || String(id).toLowerCase().includes("enemy");
+      const elemPal = !isEnemyTrail && this._weaponTrailPalette && this._weaponTrailPalette.id !== "DEFAULT"
+        ? this._weaponTrailPalette
+        : null;
+      const pal = elemPal || TRAIL_PALETTES[trail.paletteKey] || TRAIL_PALETTES.physical;
+      const widthScale = elemPal ? elemPal.widthScale : 1.0;
+      const targetOpacity = elemPal ? elemPal.opacity : 0.88;
 
       let mesh = this._ribbonMeshes.get(id);
       const vertCount = pts.length * 2;
@@ -3689,7 +3806,7 @@ export class InfinityBladeRenderer {
           map: this._ribbonFeatherTex,
           vertexColors: true,
           transparent: true,
-          opacity: 0.88,
+          opacity: targetOpacity,
           side: THREE.DoubleSide,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
@@ -3702,20 +3819,27 @@ export class InfinityBladeRenderer {
       }
 
       mesh.visible = true;
+      mesh.material.opacity = targetOpacity;
       const posAttr = mesh.geometry.attributes.position;
       const colAttr = mesh.geometry.attributes.color;
       const uvAttr = mesh.geometry.attributes.uv;
       for (let i = 0; i < pts.length; i++) {
         const p = pts[i];
-        const headTaper = Math.min(1.0, (1.0 - p.age) * 10.0);
-        const fade = Math.pow(Math.max(0, 1.0 - p.age), 1.35) * headTaper;
-        posAttr.setXYZ(i * 2, p.base[0], p.base[1], p.base[2]);
+        const age01 = clamp(p.age, 0.0, 1.0);
+        const headTaper = Math.min(1.0, (1.0 - age01) * 10.0);
+        // Smooth tail width taper (`base` pulls smoothly toward `tip` as `age -> 1.0`) + smooth alpha decay
+        const widthTaper = clamp(widthScale * Math.pow(Math.max(0.0, 1.0 - age01 * 0.82), 0.55) * (0.45 + 0.55 * headTaper), 0.12, 1.25);
+        const bx = p.tip[0] + (p.base[0] - p.tip[0]) * widthTaper;
+        const by = p.tip[1] + (p.base[1] - p.tip[1]) * widthTaper;
+        const bz = p.tip[2] + (p.base[2] - p.tip[2]) * widthTaper;
+        const fade = Math.pow(Math.max(0, 1.0 - age01), 1.35) * headTaper;
+        posAttr.setXYZ(i * 2, bx, by, bz);
         posAttr.setXYZ(i * 2 + 1, p.tip[0], p.tip[1], p.tip[2]);
         colAttr.setXYZ(i * 2, pal.edge[0] * fade * 1.35, pal.edge[1] * fade * 1.35, pal.edge[2] * fade * 1.35);
         colAttr.setXYZ(i * 2 + 1, pal.core[0] * fade * 2.1, pal.core[1] * fade * 2.1, pal.core[2] * fade * 2.1);
         if (uvAttr) {
-          uvAttr.setXY(i * 2, 0.0, clamp(p.age, 0.0, 1.0));
-          uvAttr.setXY(i * 2 + 1, 1.0, clamp(p.age, 0.0, 1.0));
+          uvAttr.setXY(i * 2, 0.0, age01);
+          uvAttr.setXY(i * 2 + 1, 1.0, age01);
         }
       }
       posAttr.needsUpdate = true;

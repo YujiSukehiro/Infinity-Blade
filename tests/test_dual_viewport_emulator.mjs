@@ -34,7 +34,11 @@ import { SlashTrailAndParticleSystem } from '../public/js/engine/vfx_trails.js';
 import { UI_SCREENS } from '../public/js/ui/ui_manager.js';
 import { grantFreeItemDrop, equipItem } from '../public/js/game/progression_xp.js';
 import { InfinityBladeGame, syncSaveSlotState } from '../public/js/main.js';
-import { HumanPlaytestBot, PLAYTEST_STAGES } from '../public/js/qa/human_playtest_bot.js';
+import {
+  HumanPlaytestBot,
+  PLAYTEST_STAGES,
+  createSyntheticStandardGamepad,
+} from '../public/js/qa/human_playtest_bot.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE_ROOT = path.resolve(__dirname, '..');
@@ -1456,6 +1460,139 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     assert.ok(macSummary.stabsLanded >= 1, `Expected Mac stabsLanded >= 1, got ${macSummary.stabsLanded}`);
     assert.ok(macSummary.supersCast >= 1, `Expected Mac supersCast >= 1, got ${macSummary.supersCast}`);
     assert.ok(macSummary.spellsCast >= 1, `Expected Mac spellsCast >= 1, got ${macSummary.spellsCast}`);
+
+    game.destroy();
+  } finally {
+    globalThis.window = origWin;
+    globalThis.document = origDoc;
+    restoreFetch();
+  }
+});
+
+/* -------------------------------------------------------------------------- */
+/* Test 3: Viewport 3 — Console / MFi Gamepad Emulator (1920×1080, DPR 2)     */
+/* -------------------------------------------------------------------------- */
+
+test('3. Viewport 3 — Console / MFi Gamepad Emulator (1920x1080, DPR 2, Gamepad, humanLatencyMs=250, fresh=1): Full Stage 1->22 Playtest & Dual-Rumble Gate', async () => {
+  const restoreFetch = installDiskFetch();
+  const origWin = globalThis.window;
+  const origDoc = globalThis.document;
+
+  const consoleView = createEmulatorViewport({
+    width: 1920,
+    height: 1080,
+    dpr: 2.0,
+    safeInsets: { top: 0, right: 24, bottom: 18, left: 24 },
+    search: '?bot=human&input=gamepad&human_latency=250&fresh=1',
+  });
+  globalThis.window = consoleView.win;
+  globalThis.document = consoleView.doc;
+
+  try {
+    const storage = makeMemoryStorage();
+    const syntheticPad = createSyntheticStandardGamepad({
+      id: 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)',
+      index: 0,
+    });
+
+    const game = new InfinityBladeGame({
+      canvas: consoleView.canvas,
+      uiRoot: consoleView.uiRoot,
+      storageBackend: storage,
+      gamepadProvider: () => [syntheticPad],
+      rng: () => 0.42,
+    });
+
+    await game.boot({ searchParams: '?bot=human&input=gamepad&human_latency=250&fresh=1' });
+    assert.equal(consoleView.win.devicePixelRatio, 2.0);
+    assert.equal(game._viewportWidth(), 1920);
+    assert.equal(game._viewportHeight(), 1080);
+    assert.equal(game.slot.prologueCompleted, false, '?fresh=1 must start on fresh Bloodline 1 Prologue');
+    assert.ok(game.playtestBot, '?bot=human&input=gamepad must instantiate HumanPlaytestBot');
+    assert.equal(game.playtestBot.inputProfile, 'GAMEPAD');
+    assert.equal(game.playtestBot.humanLatencyMs, 250);
+
+    game.playtestBot.includeBossClimb = true;
+    game.playtestBot.includeArenaModes = true;
+    game.playtestBot.maxCampaignRooms = 14;
+
+    const report = await game.playtestBot.runFullPlaythrough({
+      dt: DT_60HZ,
+      maxFrames: 85_000,
+    });
+
+    assert.equal(
+      report.completed,
+      true,
+      `[Console 1920x1080 Gamepad] Bot stopped at ${report.currentStage} (${report.stageIndex + 1}/${PLAYTEST_STAGES.length}): anomalies=${report.anomalies.join('; ')}`
+    );
+    assert.equal(report.currentStage, '22_COMPLETE');
+    assert.equal(report.inputProfile, 'GAMEPAD');
+    assert.equal(report.humanLatencyMs, 250);
+    assert.deepEqual(report.anomalies, [], `Console Gamepad bot anomalies: ${report.anomalies.join('; ')}`);
+    assert.deepEqual(report.unreactableStrikes, [], `Unreactable strikes under 250ms latency: ${report.unreactableStrikes.join('; ')}`);
+    assert.deepEqual(report.socketViolations, [], `Socket violations: ${report.socketViolations.join('; ')}`);
+    assert.deepEqual(report.prematureCutoffs, [], `Premature clip cutoffs: ${report.prematureCutoffs.join('; ')}`);
+    assert.equal(report.nanMatrices, 0);
+    assert.equal(report.storeTabsVerified.length, 5, 'Gamepad RB/D-Pad must verify all 5 Store tabs');
+    assert.equal(report.slashDirsVerified.length, 8, 'Gamepad Right-Stick must verify all 8 slash octants');
+    for (const tier of ['HUGE', 'MEGA', 'ULTRA']) {
+      assert.ok(report.combosVerified.includes(tier), `Missing Gamepad combo tier: ${tier}`);
+    }
+    assert.ok(report.socketTransitionsVerified.includes('ChestMount->WeaponMountR'));
+    assert.ok(report.socketTransitionsVerified.includes('WeaponMountR->ChestMount'));
+
+    const botHudEl = consoleView.uiRoot.querySelector('#ib-bot-hud');
+    assert.ok(botHudEl, 'Expected live #ib-bot-hud status pill on Console 1920x1080 viewport');
+    assert.ok(
+      botHudEl.textContent.startsWith('[BOT PASS] 22_COMPLETE') && botHudEl.textContent.includes('Err:0'),
+      `Expected [BOT PASS] 22_COMPLETE ... Err:0, got "${botHudEl.textContent}"`
+    );
+
+    const summary = game.playtestBot.getSummary();
+    assert.equal(summary.completed, true);
+    assert.equal(summary.currentStage, '22_COMPLETE');
+    assert.equal(summary.anomaliesCount, 0);
+    assert.equal(summary.impossibleWindupsObserved, 0, `Expected 0 impossible windups on Gamepad 1920x1080, got ${summary.impossibleWindupsObserved}`);
+    assert.ok(summary.windupsAudited > 0);
+    assert.ok(summary.parriesLanded >= 1);
+    assert.ok(summary.ripostesLanded >= 1);
+    assert.ok(summary.dodgesSucceeded >= 1);
+    assert.ok(summary.spellsCast >= 1);
+
+    // Verify dual-rumble haptics & live `GAMEPAD` HUD input mode!
+    assert.equal(game.ui.getInputMode(), 'GAMEPAD');
+    assert.ok(
+      game.gamepad.rumbleHistory.length > 0,
+      `Expected rumbleHistory.length > 0 during Gamepad playthrough, got ${game.gamepad.rumbleHistory.length}`
+    );
+    assert.ok(syntheticPad.actuatorCalls.length > 0, 'Expected vibrationActuator.playEffect("dual-rumble") calls');
+    assert.ok(summary.gamepadRumblesObserved > 0);
+
+    // Audit 1920x1080 Console Gamepad HUD Non-Overlap!
+    game.mpMatch = null;
+    game.survivorSession = null;
+    if (game.slot.currentRun) {
+      game.slot.currentRun.clearedNodes = [];
+    }
+    await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+    assert.equal(game.ui.activeScreen, UI_SCREENS.COMBAT);
+    assertZeroLayoutOverlap(
+      [
+        ['Player HP Wing', queryVisible(consoleView.uiRoot, '.ib-hp-wing-left')],
+        ['Top Sword Pause Notch', queryVisible(consoleView.uiRoot, '.ib-top-sword-notch')],
+        ['Titan HP Wing', queryVisible(consoleView.uiRoot, '.ib-hp-wing-right')],
+        ['Titan Meta Strip', queryVisible(consoleView.uiRoot, '.ib-titan-meta-strip')],
+        ['Super Orb', queryVisible(consoleView.uiRoot, '[data-super-btn]')],
+        ['Magic Orb', queryVisible(consoleView.uiRoot, '[data-magic-btn]')],
+        ['Dodge Left', queryVisible(consoleView.uiRoot, '[data-dodge-left]')],
+        ['Center Shield Crest', queryVisible(consoleView.uiRoot, '[data-shield-btn]')],
+        ['Dodge Right', queryVisible(consoleView.uiRoot, '[data-dodge-right]')],
+      ],
+      1920,
+      1080,
+      'Console 1920x1080 Gamepad Combat HUD'
+    );
 
     game.destroy();
   } finally {

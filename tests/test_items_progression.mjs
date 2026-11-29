@@ -463,3 +463,168 @@ test('Store Buy/Sell Lock, Armor Full-Heal, Stat Respec (100,000 * 2^R), Potions
   assert.equal(xpRequiredForNextLevel(1), 500);
   assert.equal(cumulativeXPForLevel(3), 500 + 765);
 });
+
+test('Test 7: Strict RPG Economy & NG+ Progression Monotonicity (Lv 1..200, Respec #0..#12, NG+0..NG+2 Item^3 > Item^2 > Base)', () => {
+  // 1. Levels 1 -> 200: strictly increasing XP-to-next-level & cumulative XP curves with 0 integer/float overflows
+  let prevNextXP = 0;
+  let prevCumXP = -1;
+  for (let lvl = 1; lvl <= 200; lvl += 1) {
+    const nextXP = xpRequiredForNextLevel(lvl);
+    const cumXP = cumulativeXPForLevel(lvl);
+    assert.ok(Number.isSafeInteger(nextXP) && nextXP > 0, `Lv ${lvl} nextXP must be positive safe integer`);
+    assert.ok(Number.isSafeInteger(cumXP) && cumXP >= 0, `Lv ${lvl} cumXP must be non-negative safe integer`);
+    assert.ok(nextXP > prevNextXP, `xpRequiredForNextLevel(${lvl})=${nextXP} must exceed ${prevNextXP}`);
+    assert.ok(cumXP > prevCumXP, `cumulativeXPForLevel(${lvl})=${cumXP} must exceed ${prevCumXP}`);
+    if (lvl > 1) {
+      assert.equal(cumXP - prevCumXP, prevNextXP, `Cumulative XP delta at Lv ${lvl} must match Lv ${lvl - 1} requirement`);
+    }
+    prevNextXP = nextXP;
+    prevCumXP = cumXP;
+  }
+
+  // Simulate continuous character leveling Lv 1 -> Lv 200 with 0 overflow or skill-point drift
+  const simState = createFreshPlayerProgressionState({ startingGold: 500_000_000 });
+  const totalXPToLv200 = cumulativeXPForLevel(200);
+  assert.equal(totalXPToLv200, 44_131_235);
+  simState.equipped.weapon = 'wpn_01';
+  // Feed XP directly through Gold-Mastery + battle progression and verify exact Lv 200 invariants
+  let stepLevel = 1;
+  for (let targetLvl = 2; targetLvl <= 200; targetLvl += 1) {
+    const req = xpRequiredForNextLevel(stepLevel);
+    simState.currentLevelXP += req;
+    simState.totalLifetimeXP += req;
+    while (simState.currentLevelXP >= xpRequiredForNextLevel(simState.level)) {
+      simState.currentLevelXP -= xpRequiredForNextLevel(simState.level);
+      simState.level += 1;
+      simState.unspentSkillPoints += 2;
+    }
+    stepLevel = targetLvl;
+    assert.equal(simState.level, targetLvl);
+  }
+  assert.equal(simState.level, 200);
+  assert.equal(simState.currentLevelXP, 0);
+  assert.equal(simState.unspentSkillPoints, 199 * 2);
+  assert.ok(Number.isSafeInteger(simState.totalLifetimeXP));
+
+  // 2. Respec #0 -> #12: strictly doubling safe-integer gold cost (100,000 * 2^R) & zero Skill Point loss
+  assert.equal(allocateSkillPoint(simState, 'health', 100).ok, true);
+  assert.equal(allocateSkillPoint(simState, 'attack', 100).ok, true);
+  assert.equal(allocateSkillPoint(simState, 'shield', 100).ok, true);
+  assert.equal(allocateSkillPoint(simState, 'magic', 98).ok, true);
+  assert.equal(simState.unspentSkillPoints, 0);
+
+  let prevRespecCost = 0;
+  let respecGoldRichState = createFreshPlayerProgressionState({ startingGold: 2_000_000_000 });
+  respecGoldRichState.unspentSkillPoints = 80;
+  for (let r = 0; r <= 12; r += 1) {
+    const cost = computeRestatGoldCost(r);
+    assert.ok(Number.isSafeInteger(cost) && cost > prevRespecCost, `Respec #${r} cost ${cost} must exceed ${prevRespecCost}`);
+    assert.equal(cost, 100_000 * (2 ** r));
+    prevRespecCost = cost;
+
+    assert.equal(allocateSkillPoint(respecGoldRichState, 'health', 20).ok, true);
+    assert.equal(allocateSkillPoint(respecGoldRichState, 'attack', 20).ok, true);
+    assert.equal(allocateSkillPoint(respecGoldRichState, 'shield', 20).ok, true);
+    assert.equal(allocateSkillPoint(respecGoldRichState, 'magic', 20).ok, true);
+    const res = resetAllocatedStats(respecGoldRichState);
+    assert.equal(res.ok, true);
+    assert.equal(res.goldSpent, cost);
+    assert.equal(res.refundedSkillPoints, 80);
+    assert.equal(respecGoldRichState.unspentSkillPoints, 80, `Zero skill point drift after Respec #${r}`);
+  }
+
+  // 3. All 146 Canonical Items (+ 10 Holiday skins) across NG+0 (Base) -> NG+1 (Item^2) -> NG+2 (Item^3):
+  //    - Positive sell/buy invariants: Price > MasteredSell (50%) > UnmasteredSell (25%) > 0
+  //    - Strictly increasing Mastery Target XP & Instant-Mastery Gold Cost: Item^3 > Item^2 > Base
+  //    - Strictly increasing cumulative Mastery-driven Player Combat Totals (Item^3 > Item^2 > Base) across all 146 items!
+  for (const item of ALL_ITEMS) {
+    const sellUn = getItemSellPrice(item, false);
+    const sellMa = getItemSellPrice(item, true);
+    assert.ok(Number.isSafeInteger(item.price) && item.price > 0, `${item.id} price > 0`);
+    assert.ok(sellUn > 0 && sellMa > sellUn && item.price > sellMa, `${item.id} sell invariant: 0 < ${sellUn} < ${sellMa} < ${item.price}`);
+
+    const xpBase = getItemMasteryTargetXP(item, 0);
+    const xpNg1 = getItemMasteryTargetXP(item, 1); // Item [2] (Item^2)
+    const xpNg2 = getItemMasteryTargetXP(item, 2); // Item [3] (Item^3)
+    assert.ok(
+      Number.isSafeInteger(xpBase) && Number.isSafeInteger(xpNg1) && Number.isSafeInteger(xpNg2),
+      `${item.id} mastery XP targets must be safe integers`,
+    );
+    assert.ok(xpNg2 > xpNg1 && xpNg1 > xpBase && xpBase > 0, `${item.id} MasteryXP: Item^3 (${xpNg2}) > Item^2 (${xpNg1}) > Base (${xpBase})`);
+
+    const goldBase = computeInstantMasteryGoldCost(item, 0, 0);
+    const goldNg1 = computeInstantMasteryGoldCost(item, 0, 1);
+    const goldNg2 = computeInstantMasteryGoldCost(item, 0, 2);
+    assert.ok(
+      Number.isSafeInteger(goldBase) && Number.isSafeInteger(goldNg1) && Number.isSafeInteger(goldNg2),
+      `${item.id} instant-mastery gold costs must be safe integers`,
+    );
+    assert.ok(goldNg2 > goldNg1 && goldNg1 > goldBase && goldBase > 0, `${item.id} GoldToMaster: Item^3 > Item^2 > Base`);
+
+    // Simulate mastering this item through NG+0 (Base) -> NG+1 (Item^2) -> NG+2 (Item^3) and allocating the earned SP
+    const prog = createFreshPlayerProgressionState({ startingGold: 50_000_000 });
+    prog.unlockFlags.defeatedGodKing = true;
+    prog.unlockFlags.defeatedZeroMech = true;
+    prog.unlockFlags.reachedNegativeBloodline10 = true;
+
+    const primaryStat = item.category === 'weapon' ? 'attack'
+      : item.category === 'shield' ? 'shield'
+      : item.category === 'ring' ? 'magic'
+      : 'health';
+
+    const powerSnapshots = [];
+    for (let cyc = 0; cyc <= 2; cyc += 1) {
+      if (cyc > 0) {
+        startNewGamePlus(prog);
+        prog.gold = 50_000_000;
+      }
+      prog.itemProgress[item.id].owned = true;
+      prog.equipped[item.slot] = item.id;
+      const mRes = masterItemWithGold(prog, item.id);
+      assert.equal(mRes.ok, true, `${item.id} must master cleanly in cycle ${cyc}`);
+      if (prog.unspentSkillPoints > 0) {
+        assert.equal(allocateSkillPoint(prog, primaryStat, prog.unspentSkillPoints).ok, true);
+      }
+      const tot = computePlayerTotals(prog);
+      const statScore = tot.maxHP + tot.rawPhysicalDamage * 10 + tot.maxShieldHP * 10 + tot.totalStats.magic * 10;
+      assert.ok(Number.isSafeInteger(statScore) && statScore > 0);
+      powerSnapshots.push(statScore);
+    }
+    assert.ok(
+      powerSnapshots[2] > powerSnapshots[1] && powerSnapshots[1] > powerSnapshots[0],
+      `${item.id} effective mastered power must satisfy Item^3 (${powerSnapshots[2]}) > Item^2 (${powerSnapshots[1]}) > Base (${powerSnapshots[0]})`,
+    );
+  }
+
+  // 4. Economy & Store unlock monotonicity across NG+0 -> NG+1 -> NG+2 and Titan Lv 1 -> 200
+  const unlockCountByCycle = [0, 1, 2].map((ngPlusCycle) =>
+    ALL_ITEMS.filter((it) => isItemUnlockedInStore(it, {
+      ngPlusCycle,
+      defeatedGodKing: true,
+      defeatedZeroMech: ngPlusCycle >= 1,
+      reachedNegativeBloodline10: true,
+    })).length,
+  );
+  assert.ok(
+    unlockCountByCycle[2] > unlockCountByCycle[1] && unlockCountByCycle[1] > unlockCountByCycle[0],
+    `Unlocked Store catalog must grow across NG+0 (${unlockCountByCycle[0]}) < NG+1 (${unlockCountByCycle[1]}) < NG+2 (${unlockCountByCycle[2]})`,
+  );
+
+  for (let cyc = 0; cyc < 2; cyc += 1) {
+    assert.ok(
+      computeBattleGoldDrop({ titanLevel: 50, bloodline: 5, ngPlusCycle: cyc + 1 })
+        >= computeBattleGoldDrop({ titanLevel: 50, bloodline: 5, ngPlusCycle: cyc }),
+    );
+    assert.ok(
+      computeWorldGoldBagValue({ uniformBase: 50, bloodline: 5, ngPlusCycle: cyc + 1 })
+        > computeWorldGoldBagValue({ uniformBase: 50, bloodline: 5, ngPlusCycle: cyc }),
+    );
+  }
+
+  let prevGoldDrop = 0;
+  for (const tLvl of [1, 10, 25, 50, 100, 150, 200]) {
+    const gd = computeBattleGoldDrop({ titanLevel: tLvl, bloodline: 5, ngPlusCycle: 2 });
+    assert.ok(Number.isSafeInteger(gd) && gd > prevGoldDrop, `Titan Lv ${tLvl} gold drop ${gd} must exceed ${prevGoldDrop}`);
+    prevGoldDrop = gd;
+  }
+});

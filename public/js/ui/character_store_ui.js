@@ -532,6 +532,7 @@ export class CharacterStoreUI {
     const s = this.state;
     const stage = doc.createElement("div");
     stage.className = "ib-inv-right-stage";
+    stage.setAttribute("data-store-turntable-stage", "true");
 
     // Full-bleed 360° Knight Turntable Drag Rotation on right 58% stage!
     stage.addEventListener("pointerdown", (e) => {
