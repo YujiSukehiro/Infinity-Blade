@@ -211,7 +211,9 @@ function computeElementLayoutRect(el, viewportW, viewportH, safeInsets, dodgeSca
     el.hasAttribute?.('data-restart-bl1') ||
     el.hasAttribute?.('data-tutorial') ||
     el.hasAttribute?.('data-credits') ||
-    el.hasAttribute?.('data-close-opt')
+    el.hasAttribute?.('data-close-opt') ||
+    el.hasAttribute?.('data-controls-guide') ||
+    el.hasAttribute?.('data-open-controls')
   ) {
     const modal = computeElementLayoutRect(
       { id: '', classList: { contains: (c) => c === 'ib-modal-card' }, style: {} },
@@ -869,8 +871,13 @@ test('1. Viewport 1 — iPhone Landscape Emulator (932x430, DPR 3, Touch, humanL
     assert.ok(iphoneOptBtn, 'Expected OPTIONS button in iPhone 932x430 Store');
     iphoneOptBtn.click();
     const optRefCard = iphone.uiRoot.querySelector('[data-controls-ref]');
-    assert.ok(optRefCard, 'Store OPTIONS must render [data-controls-ref] Touch & Mac Controls Reference Card');
-    assert.ok(optRefCard.textContent.includes('iPhone Touch') && optRefCard.textContent.includes('Mac Keyboard'));
+    assert.ok(optRefCard, 'Store OPTIONS must render [data-controls-ref] Touch / Keyboard / Gamepad Controls Guide');
+    assert.equal(optRefCard.getAttribute('data-controls-guide'), 'true');
+    assert.ok(
+      optRefCard.textContent.includes('TOUCH (iPhone / iPad)') &&
+        optRefCard.textContent.includes('Mac Keyboard') &&
+        optRefCard.textContent.includes('GAMEPAD')
+    );
     assertZeroLayoutOverlap(
       [
         ['Options Settings Grid', iphone.uiRoot.querySelector('.ib-settings-grid')],
@@ -1225,8 +1232,9 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     mouseClickEl(optBtn);
     const macStoreRefCard = queryVisible(mac.uiRoot, '[data-controls-ref]');
     assert.ok(macStoreRefCard, 'Expected [data-controls-ref] inside Mac Store OPTIONS');
-    assert.ok(macStoreRefCard.textContent.includes('Two-Finger Scroll'));
-    assert.ok(macStoreRefCard.textContent.includes('Right-Click'));
+    assert.equal(macStoreRefCard.getAttribute('data-controls-guide'), 'true');
+    assert.ok(macStoreRefCard.textContent.includes('KEYBOARD / MOUSE (Mac Keyboard)'));
+    assert.ok(macStoreRefCard.textContent.includes('Shift / Space'));
     assertZeroLayoutOverlap(
       [
         ['Mac Options Settings Grid', queryVisible(mac.uiRoot, '.ib-settings-grid')],
@@ -1593,6 +1601,365 @@ test('3. Viewport 3 — Console / MFi Gamepad Emulator (1920x1080, DPR 2, Gamepa
       1080,
       'Console 1920x1080 Gamepad Combat HUD'
     );
+
+    game.destroy();
+  } finally {
+    globalThis.window = origWin;
+    globalThis.document = origDoc;
+    restoreFetch();
+  }
+});
+
+/* -------------------------------------------------------------------------- */
+/* Test 4: Viewport 4 — Compact iPhone SE Landscape Emulator (667×375, DPR 2) */
+/* -------------------------------------------------------------------------- */
+
+test('4. Viewport 4 — Compact iPhone SE Landscape Emulator (667x375, DPR 2, Touch, humanLatencyMs=250, fresh=1): Full Stage 1->22 Playtest & Zero-Overlap Layout Gate', async () => {
+  const restoreFetch = installDiskFetch();
+  const origWin = globalThis.window;
+  const origDoc = globalThis.document;
+
+  const iphoneSE = createEmulatorViewport({
+    width: 667,
+    height: 375,
+    dpr: 2.0,
+    safeInsets: { top: 0, right: 12, bottom: 8, left: 12 },
+    search: '?bot=human&human_latency=250&fresh=1',
+  });
+  globalThis.window = iphoneSE.win;
+  globalThis.document = iphoneSE.doc;
+
+  try {
+    const storage = makeMemoryStorage();
+    const game = new InfinityBladeGame({
+      canvas: iphoneSE.canvas,
+      uiRoot: iphoneSE.uiRoot,
+      storageBackend: storage,
+      rng: () => 0.38,
+    });
+
+    await game.boot({ searchParams: '?bot=human&human_latency=250&fresh=1' });
+    assert.equal(iphoneSE.win.devicePixelRatio, 2.0);
+    assert.equal(game._viewportWidth(), 667);
+    assert.equal(game._viewportHeight(), 375);
+    assert.equal(game.slot.prologueCompleted, false, '?fresh=1 must start on fresh Bloodline 1 Prologue');
+    assert.ok(game.playtestBot, '?bot=human must instantiate HumanPlaytestBot on 667x375 Compact iPhone SE');
+    assert.equal(game.playtestBot.inputProfile, 'TOUCH');
+    assert.equal(game.playtestBot.humanLatencyMs, 250);
+
+    game.playtestBot.includeBossClimb = true;
+    game.playtestBot.includeArenaModes = true;
+    game.playtestBot.maxCampaignRooms = 14;
+
+    const report = await game.playtestBot.runFullPlaythrough({
+      dt: DT_60HZ,
+      maxFrames: 85_000,
+    });
+
+    assert.equal(
+      report.completed,
+      true,
+      `[Compact iPhone SE 667x375] Bot stopped at ${report.currentStage} (${report.stageIndex + 1}/${PLAYTEST_STAGES.length}): anomalies=${report.anomalies.join('; ')}`
+    );
+    assert.equal(report.currentStage, '22_COMPLETE');
+    assert.equal(report.inputProfile, 'TOUCH');
+    assert.equal(report.humanLatencyMs, 250);
+    assert.deepEqual(report.anomalies, [], `Compact iPhone SE 667x375 bot anomalies: ${report.anomalies.join('; ')}`);
+    assert.deepEqual(report.unreactableStrikes, [], `Unreactable strikes under 250ms latency: ${report.unreactableStrikes.join('; ')}`);
+    assert.deepEqual(report.socketViolations, [], `Socket violations: ${report.socketViolations.join('; ')}`);
+    assert.deepEqual(report.prematureCutoffs, [], `Premature clip cutoffs: ${report.prematureCutoffs.join('; ')}`);
+    assert.equal(report.nanMatrices, 0);
+    assert.equal(report.storeTabsVerified.length, 5, 'Compact iPhone SE 667x375 must verify all 5 Store tabs');
+    assert.equal(report.slashDirsVerified.length, 8, 'Compact iPhone SE 667x375 must verify all 8 slash octants');
+    for (const tier of ['HUGE', 'MEGA', 'ULTRA']) {
+      assert.ok(report.combosVerified.includes(tier), `Missing Compact iPhone SE 667x375 combo tier: ${tier}`);
+    }
+    assert.ok(report.socketTransitionsVerified.includes('ChestMount->WeaponMountR'));
+    assert.ok(report.socketTransitionsVerified.includes('WeaponMountR->ChestMount'));
+
+    const botHudEl = iphoneSE.uiRoot.querySelector('#ib-bot-hud');
+    assert.ok(botHudEl, 'Expected live #ib-bot-hud status pill on Compact iPhone SE 667x375');
+    assert.ok(
+      botHudEl.textContent.startsWith('[BOT PASS] 22_COMPLETE') && botHudEl.textContent.includes('Err:0'),
+      `Expected [BOT PASS] 22_COMPLETE ... Err:0, got "${botHudEl.textContent}"`
+    );
+
+    const summary = game.playtestBot.getSummary();
+    assert.equal(summary.completed, true);
+    assert.equal(summary.currentStage, '22_COMPLETE');
+    assert.equal(summary.anomaliesCount, 0);
+    assert.equal(summary.impossibleWindupsObserved, 0, `Expected 0 impossible windups on 667x375, got ${summary.impossibleWindupsObserved}`);
+    assert.ok(summary.windupsAudited > 0);
+    assert.ok(summary.parriesLanded >= 1);
+    assert.ok(summary.ripostesLanded >= 1);
+    assert.ok(summary.dodgesSucceeded >= 1);
+    assert.ok(summary.spellsCast >= 1);
+    assert.equal(game.ui.getInputMode(), 'TOUCH');
+
+    // Audit 667x375 Compact iPhone SE Store Split View, Store OPTIONS, Combat HUD & Combat PAUSE non-overlap!
+    await game.openCharacterStore();
+    assertZeroLayoutOverlap(
+      [
+        ['SE Store Left Rail', iphoneSE.uiRoot.querySelector('.ib-inv-left-rail')],
+        ['SE Store Bottom-Right Card', iphoneSE.uiRoot.querySelector('.ib-store-detail-card')],
+      ],
+      667,
+      375,
+      'Compact iPhone SE 667x375 Store Split View'
+    );
+
+    const seOptBtn = [...iphoneSE.uiRoot.querySelectorAll('button')].find(
+      (b) => b.textContent.toUpperCase().includes('OPTIONS')
+    );
+    assert.ok(seOptBtn, 'Expected OPTIONS button in Compact iPhone SE 667x375 Store');
+    seOptBtn.click();
+    const seOptRefCard = iphoneSE.uiRoot.querySelector('[data-controls-ref]');
+    assert.ok(seOptRefCard, 'Store OPTIONS must render [data-controls-ref] on 667x375');
+    assert.equal(seOptRefCard.getAttribute('data-controls-guide'), 'true');
+    assert.equal(seOptRefCard.getAttribute('data-active-input-mode'), 'TOUCH');
+    assertZeroLayoutOverlap(
+      [
+        ['SE Options Settings Grid', iphoneSE.uiRoot.querySelector('.ib-settings-grid')],
+        ['SE Options Controls Ref Card', seOptRefCard],
+        ['SE Restart BL1 Button', iphoneSE.uiRoot.querySelector('[data-restart-bl1]')],
+        ['SE Replay Tutorial Button', iphoneSE.uiRoot.querySelector('[data-tutorial]')],
+        ['SE Credits Button', iphoneSE.uiRoot.querySelector('[data-credits]')],
+        ['SE Done Button', iphoneSE.uiRoot.querySelector('[data-close-opt]')],
+      ],
+      667,
+      375,
+      'Compact iPhone SE 667x375 Store OPTIONS Modal'
+    );
+    iphoneSE.uiRoot.querySelector('[data-close-opt]').click();
+
+    game.mpMatch = null;
+    game.survivorSession = null;
+    if (game.slot.currentRun) {
+      game.slot.currentRun.clearedNodes = [];
+    }
+    await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+    assert.equal(game.ui.activeScreen, UI_SCREENS.COMBAT);
+    assertZeroLayoutOverlap(
+      [
+        ['Player HP Wing', queryVisible(iphoneSE.uiRoot, '.ib-hp-wing-left')],
+        ['Top Sword Pause Notch', queryVisible(iphoneSE.uiRoot, '.ib-top-sword-notch')],
+        ['Titan HP Wing', queryVisible(iphoneSE.uiRoot, '.ib-hp-wing-right')],
+        ['Titan Meta Strip', queryVisible(iphoneSE.uiRoot, '.ib-titan-meta-strip')],
+        ['Super Orb', queryVisible(iphoneSE.uiRoot, '[data-super-btn]')],
+        ['Magic Orb', queryVisible(iphoneSE.uiRoot, '[data-magic-btn]')],
+        ['Dodge Left', queryVisible(iphoneSE.uiRoot, '[data-dodge-left]')],
+        ['Center Shield Crest', queryVisible(iphoneSE.uiRoot, '[data-shield-btn]')],
+        ['Dodge Right', queryVisible(iphoneSE.uiRoot, '[data-dodge-right]')],
+      ],
+      667,
+      375,
+      'Compact iPhone SE 667x375 Combat HUD'
+    );
+
+    const sePauseBtn = queryVisible(iphoneSE.uiRoot, '[data-pause-btn]');
+    assert.ok(sePauseBtn, 'Expected visible [data-pause-btn] on 667x375 Combat HUD');
+    sePauseBtn.click();
+    const sePauseRefCard = queryVisible(iphoneSE.uiRoot, '.ib-combat-screen [data-controls-ref]');
+    assert.ok(sePauseRefCard, 'Combat PAUSE modal must render [data-controls-ref] on 667x375');
+    assertZeroLayoutOverlap(
+      [
+        ['SE Pause Settings Grid', queryVisible(iphoneSE.uiRoot, '.ib-combat-screen .ib-settings-grid')],
+        ['SE Pause Controls Ref Card', sePauseRefCard],
+        ['SE Resume Duel Button', queryVisible(iphoneSE.uiRoot, '[data-resume]')],
+        ['SE Exit To Title Button', queryVisible(iphoneSE.uiRoot, '[data-title]')],
+      ],
+      667,
+      375,
+      'Compact iPhone SE 667x375 Combat PAUSE Modal'
+    );
+    queryVisible(iphoneSE.uiRoot, '[data-resume]')?.click();
+
+    game.destroy();
+  } finally {
+    globalThis.window = origWin;
+    globalThis.document = origDoc;
+    restoreFetch();
+  }
+});
+
+/* -------------------------------------------------------------------------- */
+/* Test 5: Viewport 5 — QHD 27" Desktop Emulator (2560×1440, DPR 2, Keyboard) */
+/* -------------------------------------------------------------------------- */
+
+test('5. Viewport 5 — QHD 27" Desktop Emulator (2560x1440, DPR 2, Keyboard + Mouse + Wheel, humanLatencyMs=250, fresh=1): Full Stage 1->22 Playtest & Zero-Overlap Layout Gate', async () => {
+  const restoreFetch = installDiskFetch();
+  const origWin = globalThis.window;
+  const origDoc = globalThis.document;
+
+  const qhd = createEmulatorViewport({
+    width: 2560,
+    height: 1440,
+    dpr: 2.0,
+    safeInsets: { top: 0, right: 24, bottom: 18, left: 24 },
+    search: '?bot=human&input=keyboard&human_latency=250&fresh=1',
+  });
+  globalThis.window = qhd.win;
+  globalThis.document = qhd.doc;
+
+  try {
+    const storage = makeMemoryStorage();
+    const game = new InfinityBladeGame({
+      canvas: qhd.canvas,
+      uiRoot: qhd.uiRoot,
+      storageBackend: storage,
+      rng: () => 0.44,
+    });
+
+    await game.boot({ searchParams: '?bot=human&input=keyboard&human_latency=250&fresh=1' });
+    assert.equal(qhd.win.devicePixelRatio, 2.0);
+    assert.equal(game._viewportWidth(), 2560);
+    assert.equal(game._viewportHeight(), 1440);
+    assert.equal(game.slot.prologueCompleted, false, '?fresh=1 must start on fresh Bloodline 1 Prologue');
+    assert.ok(game.playtestBot, '?bot=human&input=keyboard must instantiate HumanPlaytestBot on 2560x1440 QHD');
+    assert.equal(game.playtestBot.inputProfile, 'KEYBOARD');
+    assert.equal(game.playtestBot.isKeyboardProfile, true);
+    assert.equal(game.playtestBot.humanLatencyMs, 250);
+
+    // Confirm QHD 2560x1440 gesture recognizer requires uiScale=4.50 (dEarly=288px) and our scaled mouse drags clear it!
+    const qhdThresholds = game.combatInput.getSwipeThresholds();
+    assert.equal(qhdThresholds.uiScale, 4.5);
+    assert.equal(qhdThresholds.earlySwipePx, 288);
+
+    game.playtestBot.includeBossClimb = true;
+    game.playtestBot.includeArenaModes = true;
+    game.playtestBot.maxCampaignRooms = 14;
+
+    const report = await game.playtestBot.runFullPlaythrough({
+      dt: DT_60HZ,
+      maxFrames: 85_000,
+    });
+
+    assert.equal(
+      report.completed,
+      true,
+      `[QHD 27" Desktop 2560x1440 Keyboard+Mouse+Wheel] Bot stopped at ${report.currentStage} (${report.stageIndex + 1}/${PLAYTEST_STAGES.length}): anomalies=${report.anomalies.join('; ')}`
+    );
+    assert.equal(report.currentStage, '22_COMPLETE');
+    assert.equal(report.inputProfile, 'KEYBOARD');
+    assert.equal(report.humanLatencyMs, 250);
+    assert.deepEqual(report.anomalies, [], `QHD 2560x1440 Keyboard+Mouse+Wheel bot anomalies: ${report.anomalies.join('; ')}`);
+    assert.deepEqual(report.unreactableStrikes, [], `Unreactable strikes under 250ms latency: ${report.unreactableStrikes.join('; ')}`);
+    assert.deepEqual(report.socketViolations, [], `Socket violations: ${report.socketViolations.join('; ')}`);
+    assert.deepEqual(report.prematureCutoffs, [], `Premature clip cutoffs: ${report.prematureCutoffs.join('; ')}`);
+    assert.equal(report.nanMatrices, 0);
+    assert.equal(report.storeTabsVerified.length, 5, 'QHD 2560x1440 must verify all 5 Store tabs');
+    assert.equal(report.slashDirsVerified.length, 8, 'QHD 2560x1440 scaled mouse drags must verify all 8 slash octants');
+    for (const tier of ['HUGE', 'MEGA', 'ULTRA']) {
+      assert.ok(report.combosVerified.includes(tier), `Missing QHD 2560x1440 combo tier: ${tier}`);
+    }
+    assert.ok(report.socketTransitionsVerified.includes('ChestMount->WeaponMountR'));
+    assert.ok(report.socketTransitionsVerified.includes('WeaponMountR->ChestMount'));
+    assert.ok(
+      report.keyboardEventsDispatched >= 8,
+      `Expected live KeyboardEvent dispatches (Escape/Shift/KeyA/KeyD/KeyE/Space) >= 8, got ${report.keyboardEventsDispatched}`
+    );
+    assert.ok(
+      report.wheelEventsDispatched >= 2,
+      `Expected live WheelEvent dispatches (Store turntable + Exploration pan) >= 2, got ${report.wheelEventsDispatched}`
+    );
+
+    const botHudEl = qhd.uiRoot.querySelector('#ib-bot-hud');
+    assert.ok(botHudEl, 'Expected live #ib-bot-hud status pill on QHD 2560x1440 viewport');
+    assert.ok(
+      botHudEl.textContent.startsWith('[BOT PASS] 22_COMPLETE') && botHudEl.textContent.includes('Err:0'),
+      `Expected [BOT PASS] 22_COMPLETE ... Err:0, got "${botHudEl.textContent}"`
+    );
+
+    const summary = game.playtestBot.getSummary();
+    assert.equal(summary.completed, true);
+    assert.equal(summary.currentStage, '22_COMPLETE');
+    assert.equal(summary.anomaliesCount, 0);
+    assert.equal(summary.impossibleWindupsObserved, 0, `Expected 0 impossible windups on QHD 2560x1440, got ${summary.impossibleWindupsObserved}`);
+    assert.ok(summary.windupsAudited > 0);
+    assert.ok(summary.parriesLanded >= 1);
+    assert.ok(summary.ripostesLanded >= 1);
+    assert.ok(summary.dodgesSucceeded >= 1);
+    assert.ok(summary.spellsCast >= 1);
+    assert.equal(game.ui.getInputMode(), 'KEYBOARD', 'QHD 2560x1440 Keyboard+Mouse+Wheel must drive live KEYBOARD HUD mode');
+
+    // Audit QHD 2560x1440 Store Split View, Store OPTIONS, Combat HUD & Combat PAUSE non-overlap!
+    await game.openCharacterStore();
+    assertZeroLayoutOverlap(
+      [
+        ['QHD Store Left Rail', qhd.uiRoot.querySelector('.ib-inv-left-rail')],
+        ['QHD Store Bottom-Right Card', qhd.uiRoot.querySelector('.ib-store-detail-card')],
+        ['QHD Bot Status Pill', qhd.uiRoot.querySelector('#ib-bot-hud')],
+      ],
+      2560,
+      1440,
+      'QHD 2560x1440 Store Split View'
+    );
+
+    const qhdOptBtn = [...qhd.uiRoot.querySelectorAll('button')].find(
+      (b) => b.textContent.toUpperCase().includes('OPTIONS')
+    );
+    assert.ok(qhdOptBtn, 'Expected OPTIONS button in QHD 2560x1440 Store');
+    qhdOptBtn.click();
+    const qhdOptRefCard = qhd.uiRoot.querySelector('[data-controls-ref]');
+    assert.ok(qhdOptRefCard, 'Store OPTIONS must render [data-controls-ref] on 2560x1440');
+    assert.equal(qhdOptRefCard.getAttribute('data-controls-guide'), 'true');
+    assert.equal(qhdOptRefCard.getAttribute('data-active-input-mode'), 'KEYBOARD');
+    assertZeroLayoutOverlap(
+      [
+        ['QHD Options Settings Grid', qhd.uiRoot.querySelector('.ib-settings-grid')],
+        ['QHD Options Controls Ref Card', qhdOptRefCard],
+        ['QHD Restart BL1 Button', qhd.uiRoot.querySelector('[data-restart-bl1]')],
+        ['QHD Replay Tutorial Button', qhd.uiRoot.querySelector('[data-tutorial]')],
+        ['QHD Credits Button', qhd.uiRoot.querySelector('[data-credits]')],
+        ['QHD Done Button', qhd.uiRoot.querySelector('[data-close-opt]')],
+      ],
+      2560,
+      1440,
+      'QHD 2560x1440 Store OPTIONS Modal'
+    );
+    qhd.uiRoot.querySelector('[data-close-opt]').click();
+
+    game.mpMatch = null;
+    game.survivorSession = null;
+    if (game.slot.currentRun) {
+      game.slot.currentRun.clearedNodes = [];
+    }
+    await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+    assert.equal(game.ui.activeScreen, UI_SCREENS.COMBAT);
+    assertZeroLayoutOverlap(
+      [
+        ['Player HP Wing', queryVisible(qhd.uiRoot, '.ib-hp-wing-left')],
+        ['Top Sword Pause Notch', queryVisible(qhd.uiRoot, '.ib-top-sword-notch')],
+        ['Titan HP Wing', queryVisible(qhd.uiRoot, '.ib-hp-wing-right')],
+        ['Titan Meta Strip', queryVisible(qhd.uiRoot, '.ib-titan-meta-strip')],
+        ['Super Orb', queryVisible(qhd.uiRoot, '[data-super-btn]')],
+        ['Magic Orb', queryVisible(qhd.uiRoot, '[data-magic-btn]')],
+        ['Dodge Left', queryVisible(qhd.uiRoot, '[data-dodge-left]')],
+        ['Center Shield Crest', queryVisible(qhd.uiRoot, '[data-shield-btn]')],
+        ['Dodge Right', queryVisible(qhd.uiRoot, '[data-dodge-right]')],
+      ],
+      2560,
+      1440,
+      'QHD 2560x1440 Combat HUD'
+    );
+
+    const qhdPauseBtn = queryVisible(qhd.uiRoot, '[data-pause-btn]');
+    assert.ok(qhdPauseBtn, 'Expected visible [data-pause-btn] on 2560x1440 Combat HUD');
+    qhdPauseBtn.click();
+    const qhdPauseRefCard = queryVisible(qhd.uiRoot, '.ib-combat-screen [data-controls-ref]');
+    assert.ok(qhdPauseRefCard, 'Combat PAUSE modal must render [data-controls-ref] on 2560x1440');
+    assertZeroLayoutOverlap(
+      [
+        ['QHD Pause Settings Grid', queryVisible(qhd.uiRoot, '.ib-combat-screen .ib-settings-grid')],
+        ['QHD Pause Controls Ref Card', qhdPauseRefCard],
+        ['QHD Resume Duel Button', queryVisible(qhd.uiRoot, '[data-resume]')],
+        ['QHD Exit To Title Button', queryVisible(qhd.uiRoot, '[data-title]')],
+      ],
+      2560,
+      1440,
+      'QHD 2560x1440 Combat PAUSE Modal'
+    );
+    queryVisible(qhd.uiRoot, '[data-resume]')?.click();
 
     game.destroy();
   } finally {

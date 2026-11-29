@@ -825,3 +825,120 @@ test('6. Case-Sensitive Disk Asset-Graph Referential Integrity & Cold-Boot Shell
     `Cold-boot HTML+CSS+JS shell must stay < 2.0 MB uncompressed (got ${(coldBootShellBytes / (1024 * 1024)).toFixed(3)} MB across ${coldBootShellSet.size} files)`,
   );
 });
+
+test('7. 100% Self-Contained Offline $0.00 Zero-CDN, Zero-Debugger & Zero-TODO Production Hygiene Gate', () => {
+  const productionFiles = [
+    'index.html',
+    'manifest.webmanifest',
+    'sw.js',
+    'css/style.css',
+  ];
+
+  function collectJsAndJson(absDir, relPrefix = '') {
+    for (const ent of fs.readdirSync(absDir, { withFileTypes: true })) {
+      if (ent.name === '.DS_Store') continue;
+      const rel = relPrefix ? `${relPrefix}/${ent.name}` : ent.name;
+      const full = path.join(absDir, ent.name);
+      if (ent.isDirectory()) {
+        collectJsAndJson(full, rel);
+      } else if (ent.isFile() && (rel.endsWith('.js') || rel.endsWith('.json'))) {
+        productionFiles.push(rel);
+      }
+    }
+  }
+  collectJsAndJson(path.join(PUBLIC_DIR, 'js'), 'js');
+  collectJsAndJson(path.join(PUBLIC_DIR, 'assets'), 'assets');
+
+  assert.ok(productionFiles.length >= 50, `Expected >= 50 production client files, got ${productionFiles.length}`);
+
+  const ALLOWED_W3C_NAMESPACES = new Set([
+    'http://www.w3.org/2000/svg',
+    'http://www.w3.org/1999/xhtml',
+    'http://www.w3.org/1999/xlink',
+  ]);
+
+  function isPermittedLocalOrNamespaceUrl(url) {
+    if (ALLOWED_W3C_NAMESPACES.has(url)) return true;
+    // Allow strictly local loopback / LAN QR display templates (e.g. http://localhost, http://127.0.0.1, http://192.168.x.x, http://${host})
+    if (/^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.|\$\{)/.test(url)) {
+      return true;
+    }
+    return false;
+  }
+
+  function stripCodeComments(raw, relPath) {
+    if (relPath.endsWith('.html')) {
+      return raw.replace(/<!--[\s\S]*?-->/g, '');
+    }
+    if (relPath.endsWith('.json') || relPath.endsWith('.webmanifest')) {
+      return raw;
+    }
+    if (relPath.endsWith('.css')) {
+      return raw.replace(/\/\*[\s\S]*?\*\//g, '');
+    }
+    // Strip block comments and line comments that aren't preceded by `:` (preserving `http://` inside string literals!)
+    return raw
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+  }
+
+  const markerRe = new RegExp(`\\b(${['TO' + 'DO', 'FIX' + 'ME', 'HA' + 'CK', 'X' + 'XX'].join('|')})\\s*:`, 'g');
+  const urlRe = /https?:\/\/[^\s"'`<>)\]]+/g;
+  const debuggerRe = /\bdebugger\s*;?/g;
+  const forbiddenCdnHostRe = /(?:fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com|jsdelivr\.net|cdnjs\.cloudflare\.com|esm\.sh|skypack\.dev|googletagmanager\.com|google-analytics\.com|sentry\.io)/i;
+
+  // Self-test our detectors so regressions can never slip by silently
+  const sampleStripped = stripCodeComments('const u = "https://cdn.jsdelivr.net/npm/three";\ndebugger;\n', 'test.js');
+  assert.equal([...sampleStripped.matchAll(urlRe)].length, 1, 'URL detector must catch https:// inside JS strings');
+  assert.equal(isPermittedLocalOrNamespaceUrl('https://cdn.jsdelivr.net/npm/three'), false);
+  assert.equal(isPermittedLocalOrNamespaceUrl('http://www.w3.org/2000/svg'), true);
+  assert.equal([...sampleStripped.matchAll(debuggerRe)].length, 1, 'Debugger detector must catch debugger;');
+
+  const externalUrlViolations = [];
+  const debuggerViolations = [];
+  const markerViolations = [];
+
+  for (const rel of productionFiles) {
+    const raw = fs.readFileSync(path.join(PUBLIC_DIR, rel), 'utf8');
+    const stripped = stripCodeComments(raw, rel);
+
+    // 1) Zero external CDN / font / API / telemetry URLs
+    for (const m of stripped.matchAll(urlRe)) {
+      const cleanUrl = m[0].replace(/[.,;]+$/, '');
+      if (!isPermittedLocalOrNamespaceUrl(cleanUrl)) {
+        externalUrlViolations.push(`public/${rel}: ${cleanUrl}`);
+      }
+    }
+    if (forbiddenCdnHostRe.test(stripped)) {
+      externalUrlViolations.push(`public/${rel}: matched forbidden external CDN/analytics hostname`);
+    }
+
+    // 2) Zero `debugger;` statements in production JS / HTML
+    if (rel.endsWith('.js') || rel.endsWith('.html')) {
+      for (const m of stripped.matchAll(debuggerRe)) {
+        debuggerViolations.push(`public/${rel}: ${m[0]}`);
+      }
+    }
+
+    // 3) Zero `TODO:` / `FIXME:` / `HACK:` / `XXX:` markers across all production client files
+    for (const m of raw.matchAll(markerRe)) {
+      markerViolations.push(`public/${rel}: ${m[0]}`);
+    }
+  }
+
+  assert.deepEqual(
+    externalUrlViolations,
+    [],
+    `Found external non-offline URLs in production client files:\n${externalUrlViolations.join('\n')}`,
+  );
+  assert.deepEqual(
+    debuggerViolations,
+    [],
+    `Found leftover debugger statements in production client files:\n${debuggerViolations.join('\n')}`,
+  );
+  assert.deepEqual(
+    markerViolations,
+    [],
+    `Found unfinished hygiene markers in production client files:\n${markerViolations.join('\n')}`,
+  );
+});

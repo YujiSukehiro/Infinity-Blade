@@ -253,6 +253,106 @@ export function mountSaveSlotsModal(
   return backdrop;
 }
 
+/**
+ * Cycle 28: Canonical 3-Device (`TOUCH` / `KEYBOARD` / `GAMEPAD`) Controls & Combat Move-List Quick Reference.
+ */
+export const CONTROLS_QUICK_REFERENCE = Object.freeze({
+  TOUCH: Object.freeze({
+    mode: "TOUCH",
+    title: "TOUCH (iPhone / iPad)",
+    cls: "is-touch",
+    rows: Object.freeze([
+      Object.freeze({ key: "Swipe", action: "8-Way Slash & Opposing Parry" }),
+      Object.freeze({ key: "Tap L/R", action: "Dodge" }),
+      Object.freeze({ key: "Hold Crest", action: "Shield" }),
+      Object.freeze({ key: "Tap Ring", action: "Stab" }),
+      Object.freeze({ key: "Trace Rune", action: "Magic" }),
+    ]),
+  }),
+  KEYBOARD: Object.freeze({
+    mode: "KEYBOARD",
+    title: "KEYBOARD / MOUSE (Mac Keyboard)",
+    cls: "is-mac",
+    rows: Object.freeze([
+      Object.freeze({ key: "Drag / WASD / Arrows", action: "Slash & Parry" }),
+      Object.freeze({ key: "A / D", action: "Dodge" }),
+      Object.freeze({ key: "Shift / Space", action: "Block" }),
+      Object.freeze({ key: "E · Q", action: "E: Magic · Q: Super" }),
+      Object.freeze({ key: "Esc", action: "Pause" }),
+    ]),
+  }),
+  GAMEPAD: Object.freeze({
+    mode: "GAMEPAD",
+    title: "GAMEPAD (Xbox / DualSense / MFi)",
+    cls: "is-gamepad",
+    rows: Object.freeze([
+      Object.freeze({ key: "Right Stick", action: "8-Way Slash & Parry" }),
+      Object.freeze({ key: "D-Pad / LS", action: "Dodge" }),
+      Object.freeze({ key: "LB / L2", action: "Block" }),
+      Object.freeze({ key: "A / ✕", action: "Stab & Clash" }),
+      Object.freeze({ key: "RB / △ · X / □", action: "RB / △: Super · X / □: Magic" }),
+    ]),
+  }),
+});
+
+export function buildControlsGuideInnerHTML({ activeInputMode = "TOUCH", context = "OPTIONS" } = {}) {
+  const norm =
+    String(activeInputMode || "TOUCH").toUpperCase() === "GAMEPAD"
+      ? "GAMEPAD"
+      : String(activeInputMode || "TOUCH").toUpperCase() === "KEYBOARD"
+        ? "KEYBOARD"
+        : "TOUCH";
+  const rightBadge =
+    context === "PAUSE"
+      ? `ESC / START TO RESUME • ACTIVE: ${norm}`
+      : `TRI-INPUT ACTIVE • ${norm}`;
+
+  const colsHtml = ["TOUCH", "KEYBOARD", "GAMEPAD"]
+    .map((mKey) => {
+      const col = CONTROLS_QUICK_REFERENCE[mKey];
+      const isAct = norm === mKey;
+      const pairsHtml = col.rows
+        .map(
+          (r) =>
+            `<div class="ib-control-pair"><span class="ib-kbd">${escapeAttr(r.key)}</span><span class="ib-control-action">${escapeAttr(r.action)}</span></div>`
+        )
+        .join("");
+      return `
+        <div class="ib-controls-col ${col.cls}${isAct ? " is-active-device" : ""}" data-guide-col="${mKey}">
+          <div class="ib-controls-col-title">${escapeAttr(col.title)}</div>
+          ${pairsHtml}
+        </div>
+      `;
+    })
+    .join("");
+
+  return `
+    <div class="ib-controls-ref-header">
+      <span>CONTROLS &amp; COMBAT MOVE-LIST QUICK REFERENCE</span>
+      <span class="ib-controls-active-pill" data-controls-active-badge="${norm}">${escapeAttr(rightBadge)}</span>
+    </div>
+    <div class="ib-controls-ref-cols">
+      ${colsHtml}
+    </div>
+  `;
+}
+
+export function upgradeControlsGuideCard(cardEl, { activeInputMode = "TOUCH", context = "OPTIONS" } = {}) {
+  if (!cardEl) return null;
+  const norm =
+    String(activeInputMode || "TOUCH").toUpperCase() === "GAMEPAD"
+      ? "GAMEPAD"
+      : String(activeInputMode || "TOUCH").toUpperCase() === "KEYBOARD"
+        ? "KEYBOARD"
+        : "TOUCH";
+  cardEl.classList?.add?.("ib-controls-ref-card", "ib-controls-guide-3col");
+  cardEl.setAttribute?.("data-controls-ref", "true");
+  cardEl.setAttribute?.("data-controls-guide", "true");
+  cardEl.setAttribute?.("data-active-input-mode", norm);
+  cardEl.innerHTML = buildControlsGuideInnerHTML({ activeInputMode: norm, context });
+  return cardEl;
+}
+
 export function bindLanPlayControls(containerEl, { onAction = () => {}, audio = null } = {}) {
   if (!containerEl) return;
   const copyBtn = containerEl.querySelector("[data-copy-lan-url]");

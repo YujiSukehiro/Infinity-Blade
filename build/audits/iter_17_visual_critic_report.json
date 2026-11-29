@@ -1,7 +1,7 @@
 {
   "cycle": 23,
-  "generatedAtEpoch": 1795965072.18,
-  "elapsedSec": 2.201,
+  "generatedAtEpoch": 1795966779.48,
+  "elapsedSec": 4.961,
   "vlmStatus": {
     "modelId": "mlx-community/Qwen2.5-VL-7B-Instruct-4bit",
     "cachedLocally": false,
@@ -22,6 +22,3824 @@
     "maxSurfaceHighlightClipPct": 0.762,
     "highlightClipGateMaxPct": 1.2,
     "allCellsPassHighlightClipGate": true
+  },
+  "extendedShowcaseAudit": {
+    "cycle": 28,
+    "sheetsAudited": 11,
+    "coreSheetsAudited": 5,
+    "additionalShowcaseSheetsAudited": 6,
+    "totalCellsAudited": 285,
+    "livePbrCellsAudited": 281,
+    "additionalCellsAudited": 180,
+    "emptyOrBlackOrCorruptCells": 0,
+    "allCellsValidNonEmpty": true,
+    "extendedMeanQualityScore100": 98.02,
+    "additionalSheetsMeanQualityScore100": 98.49,
+    "maxSurfaceHighlightClipPct": 0.762,
+    "allCellsPassHighlightClipGate": true,
+    "all11SheetSummaries": {
+      "gold_vs_live_4plates": {
+        "file": "iter13_gold_reference_vs_live_4plates.png",
+        "resolution": [
+          2270,
+          2610
+        ],
+        "cellCount": 8,
+        "meanQualityScore100": 94.48,
+        "minQualityScore100": 81.55,
+        "maxSurfaceHighlightClipPct": 2.278
+      },
+      "all_18_cutscenes": {
+        "file": "iter16_all_18_cutscenes_sheet.png",
+        "resolution": [
+          3360,
+          1029
+        ],
+        "cellCount": 18,
+        "meanQualityScore100": 98.87,
+        "minQualityScore100": 93.79,
+        "maxSurfaceHighlightClipPct": 0.0
+      },
+      "all_22_arenas": {
+        "file": "iter12_all_22_arenas_grid.png",
+        "resolution": [
+          2688,
+          1108
+        ],
+        "cellCount": 24,
+        "meanQualityScore100": 95.0,
+        "minQualityScore100": 89.24,
+        "maxSurfaceHighlightClipPct": 0.762
+      },
+      "all_28_titans": {
+        "file": "iter06_all_28_titans_roster.png",
+        "resolution": [
+          2688,
+          1536
+        ],
+        "cellCount": 28,
+        "meanQualityScore100": 96.72,
+        "minQualityScore100": 92.32,
+        "maxSurfaceHighlightClipPct": 0.0
+      },
+      "siris_9armors_turntable": {
+        "file": "iter15_siris_9armors_turntable.png",
+        "resolution": [
+          1536,
+          4608
+        ],
+        "cellCount": 27,
+        "meanQualityScore100": 98.48,
+        "minQualityScore100": 94.56,
+        "maxSurfaceHighlightClipPct": 0.013
+      },
+      "all_41_helms_equipped": {
+        "file": "iter19_all_41helms_on_armors_sheet.png",
+        "resolution": [
+          2688,
+          2304
+        ],
+        "cellCount": 42,
+        "meanQualityScore100": 98.75,
+        "minQualityScore100": 90.6,
+        "maxSurfaceHighlightClipPct": 0.0
+      },
+      "all_54_wpns_29_shields_equipped": {
+        "file": "iter20_all_54wpns_29shields_equipped.png",
+        "resolution": [
+          3360,
+          1960
+        ],
+        "cellCount": 84,
+        "meanQualityScore100": 98.54,
+        "minQualityScore100": 86.43,
+        "maxSurfaceHighlightClipPct": 0.0
+      },
+      "all_23_rings_and_8_spells": {
+        "file": "iter21_all_23rings_and_8spells_sheet.png",
+        "resolution": [
+          2880,
+          1440
+        ],
+        "cellCount": 32,
+        "meanQualityScore100": 99.26,
+        "minQualityScore100": 86.39,
+        "maxSurfaceHighlightClipPct": 0.0
+      },
+      "siris_12_signature_actions": {
+        "file": "iter24_siris_12_signature_actions_sheet.png",
+        "resolution": [
+          2048,
+          1536
+        ],
+        "cellCount": 12,
+        "meanQualityScore100": 94.92,
+        "minQualityScore100": 92.13,
+        "maxSurfaceHighlightClipPct": 0.0
+      },
+      "bloodline_4_atmospheres": {
+        "file": "iter26_bloodline_4atmospheres_sheet.png",
+        "resolution": [
+          2048,
+          1240
+        ],
+        "cellCount": 4,
+        "meanQualityScore100": 99.45,
+        "minQualityScore100": 98.17,
+        "maxSurfaceHighlightClipPct": 0.0
+      },
+      "master_6_pillar_showcase": {
+        "file": "iter27_12h_6pillar_master_showcase.png",
+        "resolution": [
+          3840,
+          1620
+        ],
+        "cellCount": 6,
+        "meanQualityScore100": 98.39,
+        "minQualityScore100": 95.77,
+        "maxSurfaceHighlightClipPct": 0.6822
+      }
+    },
+    "sheets": {
+      "all_41_helms_equipped": {
+        "file": "iter19_all_41helms_on_armors_sheet.png",
+        "resolution": [
+          2688,
+          2304
+        ],
+        "cellCount": 42,
+        "meanQualityScore100": 98.75,
+        "minQualityScore100": 90.6,
+        "maxSurfaceHighlightClipPct": 0.0,
+        "cells": [
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_01",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 39.68,
+            "labLStd": 14.68,
+            "labChromaMean": 13.69,
+            "labColorContrast": 19.77,
+            "rawHighlightClipPct": 0.0017,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1855,
+            "p50Lum": 0.3792,
+            "p95Lum": 0.6557,
+            "laplacianSharpness": 32.709,
+            "structuralEdgeDensityPct": 24.01,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_02",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 49.7,
+            "labLStd": 14.2,
+            "labChromaMean": 18.33,
+            "labColorContrast": 24.35,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.3148,
+            "p50Lum": 0.4171,
+            "p95Lum": 0.7492,
+            "laplacianSharpness": 33.09,
+            "structuralEdgeDensityPct": 17.95,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_03",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 37.52,
+            "labLStd": 15.14,
+            "labChromaMean": 12.33,
+            "labColorContrast": 16.19,
+            "rawHighlightClipPct": 0.0227,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1337,
+            "p50Lum": 0.3753,
+            "p95Lum": 0.5735,
+            "laplacianSharpness": 33.224,
+            "structuralEdgeDensityPct": 22.52,
+            "qualityScore100": 95.83
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_04",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 37.88,
+            "labLStd": 15.07,
+            "labChromaMean": 12.33,
+            "labColorContrast": 16.48,
+            "rawHighlightClipPct": 0.0183,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1418,
+            "p50Lum": 0.3753,
+            "p95Lum": 0.5841,
+            "laplacianSharpness": 29.711,
+            "structuralEdgeDensityPct": 21.71,
+            "qualityScore100": 96.29
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_05",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 48.43,
+            "labLStd": 13.61,
+            "labChromaMean": 16.31,
+            "labColorContrast": 21.31,
+            "rawHighlightClipPct": 0.0009,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.3067,
+            "p50Lum": 0.41,
+            "p95Lum": 0.7267,
+            "laplacianSharpness": 20.392,
+            "structuralEdgeDensityPct": 14.75,
+            "qualityScore100": 94.07
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_06",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 40.68,
+            "labLStd": 14.36,
+            "labChromaMean": 16.53,
+            "labColorContrast": 20.54,
+            "rawHighlightClipPct": 0.035,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1999,
+            "p50Lum": 0.3861,
+            "p95Lum": 0.6356,
+            "laplacianSharpness": 31.996,
+            "structuralEdgeDensityPct": 24.04,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_07",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 43.74,
+            "labLStd": 16.08,
+            "labChromaMean": 16.4,
+            "labColorContrast": 24.87,
+            "rawHighlightClipPct": 0.09,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2352,
+            "p50Lum": 0.3983,
+            "p95Lum": 0.7139,
+            "laplacianSharpness": 28.46,
+            "structuralEdgeDensityPct": 23.36,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_08",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 38.87,
+            "labLStd": 15.11,
+            "labChromaMean": 13.2,
+            "labColorContrast": 18.08,
+            "rawHighlightClipPct": 0.0227,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1463,
+            "p50Lum": 0.3796,
+            "p95Lum": 0.6027,
+            "laplacianSharpness": 29.201,
+            "structuralEdgeDensityPct": 21.37,
+            "qualityScore100": 98.91
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_09",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 35.77,
+            "labLStd": 17.1,
+            "labChromaMean": 15.89,
+            "labColorContrast": 25.42,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.0933,
+            "p50Lum": 0.3675,
+            "p95Lum": 0.5789,
+            "laplacianSharpness": 26.292,
+            "structuralEdgeDensityPct": 16.41,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_10",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 44.52,
+            "labLStd": 16.81,
+            "labChromaMean": 16.41,
+            "labColorContrast": 25.56,
+            "rawHighlightClipPct": 0.0935,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2395,
+            "p50Lum": 0.3991,
+            "p95Lum": 0.7569,
+            "laplacianSharpness": 36.556,
+            "structuralEdgeDensityPct": 25.28,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_11",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 32.74,
+            "labLStd": 15.9,
+            "labChromaMean": 14.14,
+            "labColorContrast": 21.79,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.0807,
+            "p50Lum": 0.3605,
+            "p95Lum": 0.4327,
+            "laplacianSharpness": 27.052,
+            "structuralEdgeDensityPct": 19.04,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_12",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 47.41,
+            "labLStd": 13.4,
+            "labChromaMean": 18.34,
+            "labColorContrast": 24.09,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2988,
+            "p50Lum": 0.4061,
+            "p95Lum": 0.7183,
+            "laplacianSharpness": 19.666,
+            "structuralEdgeDensityPct": 14.19,
+            "qualityScore100": 96.49
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_13",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 46.04,
+            "labLStd": 14.31,
+            "labChromaMean": 16.39,
+            "labColorContrast": 21.98,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2723,
+            "p50Lum": 0.3983,
+            "p95Lum": 0.7167,
+            "laplacianSharpness": 20.835,
+            "structuralEdgeDensityPct": 14.67,
+            "qualityScore100": 96.61
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_14",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 32.8,
+            "labLStd": 16.7,
+            "labChromaMean": 13.25,
+            "labColorContrast": 22.57,
+            "rawHighlightClipPct": 0.0017,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.0813,
+            "p50Lum": 0.3602,
+            "p95Lum": 0.5015,
+            "laplacianSharpness": 32.319,
+            "structuralEdgeDensityPct": 21.71,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_15",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 40.39,
+            "labLStd": 14.64,
+            "labChromaMean": 15.06,
+            "labColorContrast": 19.75,
+            "rawHighlightClipPct": 0.0376,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1914,
+            "p50Lum": 0.3831,
+            "p95Lum": 0.6438,
+            "laplacianSharpness": 32.703,
+            "structuralEdgeDensityPct": 24.08,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_16",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 42.73,
+            "labLStd": 14.49,
+            "labChromaMean": 17.74,
+            "labColorContrast": 25.45,
+            "rawHighlightClipPct": 0.0446,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2425,
+            "p50Lum": 0.3865,
+            "p95Lum": 0.7024,
+            "laplacianSharpness": 30.206,
+            "structuralEdgeDensityPct": 22.51,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_17",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 39.92,
+            "labLStd": 14.47,
+            "labChromaMean": 15.74,
+            "labColorContrast": 20.57,
+            "rawHighlightClipPct": 0.035,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.183,
+            "p50Lum": 0.3831,
+            "p95Lum": 0.6147,
+            "laplacianSharpness": 31.333,
+            "structuralEdgeDensityPct": 23.17,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_18",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 40.03,
+            "labLStd": 14.47,
+            "labChromaMean": 15.33,
+            "labColorContrast": 19.73,
+            "rawHighlightClipPct": 0.035,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1876,
+            "p50Lum": 0.3831,
+            "p95Lum": 0.6256,
+            "laplacianSharpness": 32.775,
+            "structuralEdgeDensityPct": 24.46,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_19",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 48.86,
+            "labLStd": 14.16,
+            "labChromaMean": 16.69,
+            "labColorContrast": 22.01,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.3106,
+            "p50Lum": 0.41,
+            "p95Lum": 0.7514,
+            "laplacianSharpness": 17.962,
+            "structuralEdgeDensityPct": 12.97,
+            "qualityScore100": 92.28
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_20",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 47.69,
+            "labLStd": 16.94,
+            "labChromaMean": 12.59,
+            "labColorContrast": 18.82,
+            "rawHighlightClipPct": 0.0157,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2688,
+            "p50Lum": 0.4131,
+            "p95Lum": 0.7554,
+            "laplacianSharpness": 30.99,
+            "structuralEdgeDensityPct": 20.64,
+            "qualityScore100": 99.14
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_21",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 42.92,
+            "labLStd": 14.76,
+            "labChromaMean": 16.89,
+            "labColorContrast": 24.67,
+            "rawHighlightClipPct": 0.0437,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2426,
+            "p50Lum": 0.3871,
+            "p95Lum": 0.7259,
+            "laplacianSharpness": 29.278,
+            "structuralEdgeDensityPct": 21.91,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_22",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 40.38,
+            "labLStd": 14.23,
+            "labChromaMean": 15.97,
+            "labColorContrast": 20.8,
+            "rawHighlightClipPct": 0.0323,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1966,
+            "p50Lum": 0.3837,
+            "p95Lum": 0.6189,
+            "laplacianSharpness": 39.353,
+            "structuralEdgeDensityPct": 25.63,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_23",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 44.31,
+            "labLStd": 16.19,
+            "labChromaMean": 14.71,
+            "labColorContrast": 21.67,
+            "rawHighlightClipPct": 0.0751,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2534,
+            "p50Lum": 0.3952,
+            "p95Lum": 0.7735,
+            "laplacianSharpness": 22.436,
+            "structuralEdgeDensityPct": 19.62,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_24",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 31.26,
+            "labLStd": 17.18,
+            "labChromaMean": 13.36,
+            "labColorContrast": 23.07,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.0765,
+            "p50Lum": 0.3417,
+            "p95Lum": 0.4557,
+            "laplacianSharpness": 25.712,
+            "structuralEdgeDensityPct": 19.63,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_25",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 32.0,
+            "labLStd": 16.36,
+            "labChromaMean": 14.98,
+            "labColorContrast": 24.78,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.079,
+            "p50Lum": 0.3484,
+            "p95Lum": 0.4335,
+            "laplacianSharpness": 38.213,
+            "structuralEdgeDensityPct": 22.6,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_26",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 43.26,
+            "labLStd": 14.97,
+            "labChromaMean": 18.41,
+            "labColorContrast": 27.25,
+            "rawHighlightClipPct": 0.0446,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2455,
+            "p50Lum": 0.3871,
+            "p95Lum": 0.7236,
+            "laplacianSharpness": 30.84,
+            "structuralEdgeDensityPct": 22.22,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_27",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 49.08,
+            "labLStd": 17.23,
+            "labChromaMean": 12.85,
+            "labColorContrast": 19.59,
+            "rawHighlightClipPct": 0.0157,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2837,
+            "p50Lum": 0.4179,
+            "p95Lum": 0.7583,
+            "laplacianSharpness": 26.368,
+            "structuralEdgeDensityPct": 18.48,
+            "qualityScore100": 99.96
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_28",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 38.02,
+            "labLStd": 15.22,
+            "labChromaMean": 12.71,
+            "labColorContrast": 17.31,
+            "rawHighlightClipPct": 0.0183,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1413,
+            "p50Lum": 0.3756,
+            "p95Lum": 0.5982,
+            "laplacianSharpness": 29.786,
+            "structuralEdgeDensityPct": 21.64,
+            "qualityScore100": 97.73
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_29",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 41.11,
+            "labLStd": 14.02,
+            "labChromaMean": 17.46,
+            "labColorContrast": 24.82,
+            "rawHighlightClipPct": 0.0446,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2271,
+            "p50Lum": 0.3792,
+            "p95Lum": 0.6811,
+            "laplacianSharpness": 33.866,
+            "structuralEdgeDensityPct": 23.6,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_30",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 49.38,
+            "labLStd": 18.09,
+            "labChromaMean": 12.48,
+            "labColorContrast": 20.25,
+            "rawHighlightClipPct": 0.0157,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2769,
+            "p50Lum": 0.4171,
+            "p95Lum": 0.8081,
+            "laplacianSharpness": 24.786,
+            "structuralEdgeDensityPct": 18.6,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_31",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 31.24,
+            "labLStd": 16.71,
+            "labChromaMean": 14.0,
+            "labColorContrast": 23.05,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.0779,
+            "p50Lum": 0.3417,
+            "p95Lum": 0.4373,
+            "laplacianSharpness": 27.482,
+            "structuralEdgeDensityPct": 19.38,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_32",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 49.64,
+            "labLStd": 18.24,
+            "labChromaMean": 12.94,
+            "labColorContrast": 19.99,
+            "rawHighlightClipPct": 0.014,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2848,
+            "p50Lum": 0.414,
+            "p95Lum": 0.8219,
+            "laplacianSharpness": 21.44,
+            "structuralEdgeDensityPct": 15.81,
+            "qualityScore100": 96.99
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_33",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 42.9,
+            "labLStd": 14.51,
+            "labChromaMean": 17.8,
+            "labColorContrast": 25.18,
+            "rawHighlightClipPct": 0.0516,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2431,
+            "p50Lum": 0.3871,
+            "p95Lum": 0.6919,
+            "laplacianSharpness": 31.735,
+            "structuralEdgeDensityPct": 21.99,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_34",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 41.78,
+            "labLStd": 14.37,
+            "labChromaMean": 17.16,
+            "labColorContrast": 22.41,
+            "rawHighlightClipPct": 0.0315,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2231,
+            "p50Lum": 0.3871,
+            "p95Lum": 0.6717,
+            "laplacianSharpness": 30.124,
+            "structuralEdgeDensityPct": 21.7,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_35",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 48.56,
+            "labLStd": 14.6,
+            "labChromaMean": 16.84,
+            "labColorContrast": 21.82,
+            "rawHighlightClipPct": 0.014,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.3067,
+            "p50Lum": 0.4061,
+            "p95Lum": 0.7744,
+            "laplacianSharpness": 18.348,
+            "structuralEdgeDensityPct": 14.79,
+            "qualityScore100": 95.14
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_36",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 39.63,
+            "labLStd": 14.52,
+            "labChromaMean": 15.77,
+            "labColorContrast": 22.76,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1859,
+            "p50Lum": 0.3764,
+            "p95Lum": 0.6342,
+            "laplacianSharpness": 30.884,
+            "structuralEdgeDensityPct": 23.69,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_37",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 43.83,
+            "labLStd": 15.13,
+            "labChromaMean": 17.73,
+            "labColorContrast": 26.04,
+            "rawHighlightClipPct": 0.0708,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2537,
+            "p50Lum": 0.3949,
+            "p95Lum": 0.6992,
+            "laplacianSharpness": 30.944,
+            "structuralEdgeDensityPct": 21.49,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_38",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 38.2,
+            "labLStd": 14.97,
+            "labChromaMean": 12.79,
+            "labColorContrast": 17.36,
+            "rawHighlightClipPct": 0.0183,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1418,
+            "p50Lum": 0.3792,
+            "p95Lum": 0.5895,
+            "laplacianSharpness": 25.159,
+            "structuralEdgeDensityPct": 20.36,
+            "qualityScore100": 97.37
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_39",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 35.0,
+            "labLStd": 17.13,
+            "labChromaMean": 17.39,
+            "labColorContrast": 28.72,
+            "rawHighlightClipPct": 0.0009,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.0863,
+            "p50Lum": 0.3683,
+            "p95Lum": 0.5388,
+            "laplacianSharpness": 22.807,
+            "structuralEdgeDensityPct": 17.0,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_40",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 41.98,
+            "labLStd": 13.49,
+            "labChromaMean": 17.7,
+            "labColorContrast": 24.74,
+            "rawHighlightClipPct": 0.035,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2425,
+            "p50Lum": 0.3831,
+            "p95Lum": 0.6938,
+            "laplacianSharpness": 27.455,
+            "structuralEdgeDensityPct": 20.03,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_41",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 35.77,
+            "labLStd": 17.1,
+            "labChromaMean": 15.89,
+            "labColorContrast": 25.42,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.0933,
+            "p50Lum": 0.3675,
+            "p95Lum": 0.5789,
+            "laplacianSharpness": 26.292,
+            "structuralEdgeDensityPct": 16.41,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_41_helms_equipped::Helm_Equipped_42",
+            "roiShape": [
+              368,
+              311
+            ],
+            "labLMean": 44.52,
+            "labLStd": 16.08,
+            "labChromaMean": 14.3,
+            "labColorContrast": 21.51,
+            "rawHighlightClipPct": 0.0428,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2229,
+            "p50Lum": 0.398,
+            "p95Lum": 0.7476,
+            "laplacianSharpness": 24.999,
+            "structuralEdgeDensityPct": 14.88,
+            "qualityScore100": 90.6
+          }
+        ]
+      },
+      "all_54_wpns_29_shields_equipped": {
+        "file": "iter20_all_54wpns_29shields_equipped.png",
+        "resolution": [
+          3360,
+          1960
+        ],
+        "cellCount": 84,
+        "meanQualityScore100": 98.54,
+        "minQualityScore100": 86.43,
+        "maxSurfaceHighlightClipPct": 0.0,
+        "cells": [
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_01",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.65,
+            "labLStd": 11.17,
+            "labChromaMean": 14.75,
+            "labColorContrast": 13.5,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.234,
+            "p50Lum": 0.3644,
+            "p95Lum": 0.442,
+            "laplacianSharpness": 66.431,
+            "structuralEdgeDensityPct": 30.6,
+            "qualityScore100": 95.11
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_02",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 41.38,
+            "labLStd": 12.46,
+            "labChromaMean": 16.14,
+            "labColorContrast": 18.24,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2646,
+            "p50Lum": 0.3792,
+            "p95Lum": 0.6374,
+            "laplacianSharpness": 59.646,
+            "structuralEdgeDensityPct": 26.78,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_03",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.71,
+            "labLStd": 12.19,
+            "labChromaMean": 16.27,
+            "labColorContrast": 19.2,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2234,
+            "p50Lum": 0.3644,
+            "p95Lum": 0.5113,
+            "laplacianSharpness": 64.581,
+            "structuralEdgeDensityPct": 28.84,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_04",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 41.64,
+            "labLStd": 12.51,
+            "labChromaMean": 16.66,
+            "labColorContrast": 19.11,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2657,
+            "p50Lum": 0.3795,
+            "p95Lum": 0.646,
+            "laplacianSharpness": 59.724,
+            "structuralEdgeDensityPct": 28.16,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_05",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 40.33,
+            "labLStd": 13.11,
+            "labChromaMean": 15.79,
+            "labColorContrast": 15.4,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2573,
+            "p50Lum": 0.3683,
+            "p95Lum": 0.6855,
+            "laplacianSharpness": 56.251,
+            "structuralEdgeDensityPct": 28.08,
+            "qualityScore100": 98.25
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_06",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 39.98,
+            "labLStd": 12.12,
+            "labChromaMean": 15.57,
+            "labColorContrast": 16.45,
+            "rawHighlightClipPct": 0.0016,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2576,
+            "p50Lum": 0.3753,
+            "p95Lum": 0.5876,
+            "laplacianSharpness": 69.956,
+            "structuralEdgeDensityPct": 33.16,
+            "qualityScore100": 99.25
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_07",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 35.99,
+            "labLStd": 13.31,
+            "labChromaMean": 15.41,
+            "labColorContrast": 16.64,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1171,
+            "p50Lum": 0.3605,
+            "p95Lum": 0.4356,
+            "laplacianSharpness": 73.694,
+            "structuralEdgeDensityPct": 30.94,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_08",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 42.76,
+            "labLStd": 14.06,
+            "labChromaMean": 15.01,
+            "labColorContrast": 16.43,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2657,
+            "p50Lum": 0.3834,
+            "p95Lum": 0.6913,
+            "laplacianSharpness": 50.124,
+            "structuralEdgeDensityPct": 24.39,
+            "qualityScore100": 98.67
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_09",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 38.3,
+            "labLStd": 10.98,
+            "labChromaMean": 15.3,
+            "labColorContrast": 15.32,
+            "rawHighlightClipPct": 0.0016,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2464,
+            "p50Lum": 0.3675,
+            "p95Lum": 0.473,
+            "laplacianSharpness": 71.27,
+            "structuralEdgeDensityPct": 31.5,
+            "qualityScore100": 98.4
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_10",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.58,
+            "labLStd": 12.03,
+            "labChromaMean": 14.62,
+            "labColorContrast": 13.06,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2234,
+            "p50Lum": 0.3675,
+            "p95Lum": 0.4702,
+            "laplacianSharpness": 84.784,
+            "structuralEdgeDensityPct": 34.04,
+            "qualityScore100": 95.27
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_11",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 41.29,
+            "labLStd": 12.53,
+            "labChromaMean": 16.9,
+            "labColorContrast": 19.64,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2646,
+            "p50Lum": 0.3764,
+            "p95Lum": 0.6382,
+            "laplacianSharpness": 58.175,
+            "structuralEdgeDensityPct": 25.64,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_12",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.0,
+            "labLStd": 11.88,
+            "labChromaMean": 14.78,
+            "labColorContrast": 14.1,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2042,
+            "p50Lum": 0.3635,
+            "p95Lum": 0.4377,
+            "laplacianSharpness": 78.758,
+            "structuralEdgeDensityPct": 32.49,
+            "qualityScore100": 96.24
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_13",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.67,
+            "labLStd": 11.34,
+            "labChromaMean": 15.03,
+            "labColorContrast": 15.66,
+            "rawHighlightClipPct": 0.0049,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2363,
+            "p50Lum": 0.3641,
+            "p95Lum": 0.4592,
+            "laplacianSharpness": 70.436,
+            "structuralEdgeDensityPct": 31.28,
+            "qualityScore100": 98.16
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_14",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 39.2,
+            "labLStd": 11.49,
+            "labChromaMean": 16.0,
+            "labColorContrast": 15.28,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2512,
+            "p50Lum": 0.3683,
+            "p95Lum": 0.5402,
+            "laplacianSharpness": 60.83,
+            "structuralEdgeDensityPct": 29.96,
+            "qualityScore100": 97.98
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_15",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 40.8,
+            "labLStd": 12.59,
+            "labChromaMean": 15.58,
+            "labColorContrast": 16.97,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2615,
+            "p50Lum": 0.3761,
+            "p95Lum": 0.6201,
+            "laplacianSharpness": 63.659,
+            "structuralEdgeDensityPct": 33.0,
+            "qualityScore100": 99.61
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_16",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 35.36,
+            "labLStd": 13.09,
+            "labChromaMean": 15.22,
+            "labColorContrast": 16.55,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1076,
+            "p50Lum": 0.3565,
+            "p95Lum": 0.4327,
+            "laplacianSharpness": 67.808,
+            "structuralEdgeDensityPct": 29.98,
+            "qualityScore100": 99.81
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_17",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 42.92,
+            "labLStd": 14.36,
+            "labChromaMean": 15.03,
+            "labColorContrast": 15.86,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2678,
+            "p50Lum": 0.3834,
+            "p95Lum": 0.7062,
+            "laplacianSharpness": 62.024,
+            "structuralEdgeDensityPct": 26.44,
+            "qualityScore100": 98.24
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_18",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 35.35,
+            "labLStd": 12.86,
+            "labChromaMean": 15.71,
+            "labColorContrast": 17.78,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1107,
+            "p50Lum": 0.3565,
+            "p95Lum": 0.4327,
+            "laplacianSharpness": 62.673,
+            "structuralEdgeDensityPct": 28.22,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_19",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.3,
+            "labLStd": 11.03,
+            "labChromaMean": 14.98,
+            "labColorContrast": 13.51,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2273,
+            "p50Lum": 0.3644,
+            "p95Lum": 0.4327,
+            "laplacianSharpness": 73.462,
+            "structuralEdgeDensityPct": 32.07,
+            "qualityScore100": 95.33
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_20",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 41.46,
+            "labLStd": 12.17,
+            "labChromaMean": 16.36,
+            "labColorContrast": 17.68,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2657,
+            "p50Lum": 0.3795,
+            "p95Lum": 0.6351,
+            "laplacianSharpness": 56.908,
+            "structuralEdgeDensityPct": 26.23,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_21",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.63,
+            "labLStd": 12.33,
+            "labChromaMean": 14.8,
+            "labColorContrast": 13.59,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2203,
+            "p50Lum": 0.3647,
+            "p95Lum": 0.4817,
+            "laplacianSharpness": 78.651,
+            "structuralEdgeDensityPct": 32.49,
+            "qualityScore100": 96.04
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_22",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.73,
+            "labLStd": 10.9,
+            "labChromaMean": 15.05,
+            "labColorContrast": 15.05,
+            "rawHighlightClipPct": 0.0033,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2425,
+            "p50Lum": 0.3644,
+            "p95Lum": 0.4363,
+            "laplacianSharpness": 70.263,
+            "structuralEdgeDensityPct": 31.61,
+            "qualityScore100": 97.3
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_23",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 38.78,
+            "labLStd": 11.12,
+            "labChromaMean": 15.71,
+            "labColorContrast": 14.41,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2495,
+            "p50Lum": 0.3669,
+            "p95Lum": 0.4946,
+            "laplacianSharpness": 56.134,
+            "structuralEdgeDensityPct": 27.91,
+            "qualityScore100": 96.26
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_24",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 40.55,
+            "labLStd": 12.32,
+            "labChromaMean": 15.42,
+            "labColorContrast": 16.43,
+            "rawHighlightClipPct": 0.0033,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2615,
+            "p50Lum": 0.3753,
+            "p95Lum": 0.6124,
+            "laplacianSharpness": 70.851,
+            "structuralEdgeDensityPct": 32.92,
+            "qualityScore100": 98.86
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_25",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 36.22,
+            "labLStd": 13.46,
+            "labChromaMean": 15.5,
+            "labColorContrast": 17.99,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1196,
+            "p50Lum": 0.3605,
+            "p95Lum": 0.4505,
+            "laplacianSharpness": 60.823,
+            "structuralEdgeDensityPct": 29.05,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_26",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 42.86,
+            "labLStd": 14.1,
+            "labChromaMean": 14.65,
+            "labColorContrast": 15.9,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2685,
+            "p50Lum": 0.3834,
+            "p95Lum": 0.6964,
+            "laplacianSharpness": 50.17,
+            "structuralEdgeDensityPct": 26.34,
+            "qualityScore100": 98.02
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_27",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 36.1,
+            "labLStd": 13.12,
+            "labChromaMean": 14.94,
+            "labColorContrast": 15.79,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1244,
+            "p50Lum": 0.3605,
+            "p95Lum": 0.4395,
+            "laplacianSharpness": 79.882,
+            "structuralEdgeDensityPct": 28.2,
+            "qualityScore100": 99.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_28",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 38.09,
+            "labLStd": 12.4,
+            "labChromaMean": 15.31,
+            "labColorContrast": 15.2,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2313,
+            "p50Lum": 0.3635,
+            "p95Lum": 0.4992,
+            "laplacianSharpness": 55.098,
+            "structuralEdgeDensityPct": 27.84,
+            "qualityScore100": 98.53
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_29",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 40.78,
+            "labLStd": 12.41,
+            "labChromaMean": 16.77,
+            "labColorContrast": 19.1,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2597,
+            "p50Lum": 0.3756,
+            "p95Lum": 0.6287,
+            "laplacianSharpness": 63.082,
+            "structuralEdgeDensityPct": 27.94,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_30",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.71,
+            "labLStd": 11.67,
+            "labChromaMean": 16.34,
+            "labColorContrast": 17.24,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2313,
+            "p50Lum": 0.3672,
+            "p95Lum": 0.4445,
+            "laplacianSharpness": 62.219,
+            "structuralEdgeDensityPct": 28.17,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_31",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.75,
+            "labLStd": 10.57,
+            "labChromaMean": 14.75,
+            "labColorContrast": 14.99,
+            "rawHighlightClipPct": 0.0049,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2464,
+            "p50Lum": 0.3635,
+            "p95Lum": 0.4424,
+            "laplacianSharpness": 66.862,
+            "structuralEdgeDensityPct": 27.86,
+            "qualityScore100": 96.45
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_32",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 38.47,
+            "labLStd": 11.3,
+            "labChromaMean": 15.86,
+            "labColorContrast": 14.07,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2464,
+            "p50Lum": 0.3675,
+            "p95Lum": 0.4699,
+            "laplacianSharpness": 71.984,
+            "structuralEdgeDensityPct": 31.69,
+            "qualityScore100": 97.15
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_33",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 41.21,
+            "labLStd": 13.02,
+            "labChromaMean": 15.81,
+            "labColorContrast": 16.79,
+            "rawHighlightClipPct": 0.0016,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2646,
+            "p50Lum": 0.3792,
+            "p95Lum": 0.6425,
+            "laplacianSharpness": 60.162,
+            "structuralEdgeDensityPct": 31.41,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_34",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 36.07,
+            "labLStd": 13.21,
+            "labChromaMean": 15.32,
+            "labColorContrast": 16.22,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1209,
+            "p50Lum": 0.3605,
+            "p95Lum": 0.4364,
+            "laplacianSharpness": 72.296,
+            "structuralEdgeDensityPct": 30.39,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_35",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 43.06,
+            "labLStd": 14.23,
+            "labChromaMean": 14.43,
+            "labColorContrast": 15.77,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2685,
+            "p50Lum": 0.3862,
+            "p95Lum": 0.695,
+            "laplacianSharpness": 50.869,
+            "structuralEdgeDensityPct": 23.72,
+            "qualityScore100": 97.46
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_36",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 34.86,
+            "labLStd": 13.04,
+            "labChromaMean": 15.15,
+            "labColorContrast": 16.22,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1028,
+            "p50Lum": 0.3526,
+            "p95Lum": 0.4288,
+            "laplacianSharpness": 77.623,
+            "structuralEdgeDensityPct": 30.58,
+            "qualityScore100": 98.69
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_37",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.74,
+            "labLStd": 11.18,
+            "labChromaMean": 15.37,
+            "labColorContrast": 15.13,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2343,
+            "p50Lum": 0.3644,
+            "p95Lum": 0.4577,
+            "laplacianSharpness": 65.187,
+            "structuralEdgeDensityPct": 28.76,
+            "qualityScore100": 97.73
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_38",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 40.82,
+            "labLStd": 12.29,
+            "labChromaMean": 15.94,
+            "labColorContrast": 17.62,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2615,
+            "p50Lum": 0.3756,
+            "p95Lum": 0.6304,
+            "laplacianSharpness": 56.077,
+            "structuralEdgeDensityPct": 27.68,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_39",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.48,
+            "labLStd": 12.11,
+            "labChromaMean": 15.09,
+            "labColorContrast": 15.24,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2225,
+            "p50Lum": 0.3644,
+            "p95Lum": 0.477,
+            "laplacianSharpness": 68.566,
+            "structuralEdgeDensityPct": 31.5,
+            "qualityScore100": 98.57
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_40",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 39.12,
+            "labLStd": 12.19,
+            "labChromaMean": 15.39,
+            "labColorContrast": 16.96,
+            "rawHighlightClipPct": 0.0444,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2495,
+            "p50Lum": 0.3683,
+            "p95Lum": 0.5318,
+            "laplacianSharpness": 61.395,
+            "structuralEdgeDensityPct": 29.71,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_41",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 39.79,
+            "labLStd": 11.99,
+            "labChromaMean": 16.0,
+            "labColorContrast": 14.52,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2573,
+            "p50Lum": 0.3714,
+            "p95Lum": 0.5623,
+            "laplacianSharpness": 57.351,
+            "structuralEdgeDensityPct": 28.45,
+            "qualityScore100": 97.22
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_42",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 40.59,
+            "labLStd": 12.15,
+            "labChromaMean": 15.58,
+            "labColorContrast": 16.4,
+            "rawHighlightClipPct": 0.0033,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2618,
+            "p50Lum": 0.3757,
+            "p95Lum": 0.6116,
+            "laplacianSharpness": 66.424,
+            "structuralEdgeDensityPct": 33.03,
+            "qualityScore100": 99.09
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_43",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 40.59,
+            "labLStd": 11.86,
+            "labChromaMean": 15.52,
+            "labColorContrast": 15.63,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2646,
+            "p50Lum": 0.3791,
+            "p95Lum": 0.5995,
+            "laplacianSharpness": 65.448,
+            "structuralEdgeDensityPct": 33.73,
+            "qualityScore100": 98.36
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_44",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 35.7,
+            "labLStd": 12.7,
+            "labChromaMean": 16.24,
+            "labColorContrast": 19.0,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1219,
+            "p50Lum": 0.3593,
+            "p95Lum": 0.4327,
+            "laplacianSharpness": 62.793,
+            "structuralEdgeDensityPct": 29.61,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_45",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 39.33,
+            "labLStd": 11.45,
+            "labChromaMean": 15.98,
+            "labColorContrast": 14.03,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2537,
+            "p50Lum": 0.3706,
+            "p95Lum": 0.5211,
+            "laplacianSharpness": 64.378,
+            "structuralEdgeDensityPct": 29.88,
+            "qualityScore100": 96.91
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_46",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.52,
+            "labLStd": 10.64,
+            "labChromaMean": 15.75,
+            "labColorContrast": 15.86,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2418,
+            "p50Lum": 0.3635,
+            "p95Lum": 0.433,
+            "laplacianSharpness": 63.38,
+            "structuralEdgeDensityPct": 27.0,
+            "qualityScore100": 98.35
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_47",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 40.37,
+            "labLStd": 12.66,
+            "labChromaMean": 16.44,
+            "labColorContrast": 18.62,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2576,
+            "p50Lum": 0.3753,
+            "p95Lum": 0.6224,
+            "laplacianSharpness": 63.889,
+            "structuralEdgeDensityPct": 29.16,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_48",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 38.29,
+            "labLStd": 12.68,
+            "labChromaMean": 15.1,
+            "labColorContrast": 13.82,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2343,
+            "p50Lum": 0.3683,
+            "p95Lum": 0.499,
+            "laplacianSharpness": 73.746,
+            "structuralEdgeDensityPct": 32.14,
+            "qualityScore100": 97.13
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_49",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.73,
+            "labLStd": 11.04,
+            "labChromaMean": 16.0,
+            "labColorContrast": 17.65,
+            "rawHighlightClipPct": 0.0049,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2355,
+            "p50Lum": 0.3635,
+            "p95Lum": 0.4487,
+            "laplacianSharpness": 66.875,
+            "structuralEdgeDensityPct": 30.98,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_50",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 39.7,
+            "labLStd": 11.69,
+            "labChromaMean": 15.86,
+            "labColorContrast": 14.68,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2576,
+            "p50Lum": 0.3714,
+            "p95Lum": 0.5587,
+            "laplacianSharpness": 62.627,
+            "structuralEdgeDensityPct": 31.32,
+            "qualityScore100": 97.94
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_51",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 41.94,
+            "labLStd": 13.74,
+            "labChromaMean": 15.39,
+            "labColorContrast": 15.53,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2615,
+            "p50Lum": 0.3795,
+            "p95Lum": 0.6828,
+            "laplacianSharpness": 54.621,
+            "structuralEdgeDensityPct": 25.76,
+            "qualityScore100": 99.05
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_52",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 43.04,
+            "labLStd": 14.38,
+            "labChromaMean": 15.27,
+            "labColorContrast": 16.06,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2688,
+            "p50Lum": 0.3853,
+            "p95Lum": 0.709,
+            "laplacianSharpness": 49.282,
+            "structuralEdgeDensityPct": 26.18,
+            "qualityScore100": 98.89
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_53",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 42.53,
+            "labLStd": 13.9,
+            "labChromaMean": 15.13,
+            "labColorContrast": 15.67,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2685,
+            "p50Lum": 0.3831,
+            "p95Lum": 0.6947,
+            "laplacianSharpness": 71.77,
+            "structuralEdgeDensityPct": 27.24,
+            "qualityScore100": 98.57
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_54",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 35.67,
+            "labLStd": 12.56,
+            "labChromaMean": 16.51,
+            "labColorContrast": 17.03,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1163,
+            "p50Lum": 0.3605,
+            "p95Lum": 0.4327,
+            "laplacianSharpness": 67.695,
+            "structuralEdgeDensityPct": 27.44,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_55",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 35.1,
+            "labLStd": 12.27,
+            "labChromaMean": 14.26,
+            "labColorContrast": 15.6,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1685,
+            "p50Lum": 0.3417,
+            "p95Lum": 0.4349,
+            "laplacianSharpness": 49.595,
+            "structuralEdgeDensityPct": 23.25,
+            "qualityScore100": 95.44
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_56",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 35.73,
+            "labLStd": 12.34,
+            "labChromaMean": 13.58,
+            "labColorContrast": 13.68,
+            "rawHighlightClipPct": 0.0033,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1704,
+            "p50Lum": 0.3526,
+            "p95Lum": 0.4531,
+            "laplacianSharpness": 64.697,
+            "structuralEdgeDensityPct": 24.94,
+            "qualityScore100": 93.09
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_57",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 34.82,
+            "labLStd": 13.1,
+            "labChromaMean": 13.96,
+            "labColorContrast": 16.22,
+            "rawHighlightClipPct": 0.0049,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1331,
+            "p50Lum": 0.3487,
+            "p95Lum": 0.4354,
+            "laplacianSharpness": 66.515,
+            "structuralEdgeDensityPct": 27.1,
+            "qualityScore100": 96.57
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_58",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 33.95,
+            "labLStd": 14.45,
+            "labChromaMean": 13.62,
+            "labColorContrast": 17.25,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.0919,
+            "p50Lum": 0.3417,
+            "p95Lum": 0.4347,
+            "laplacianSharpness": 57.885,
+            "structuralEdgeDensityPct": 25.38,
+            "qualityScore100": 98.43
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_59",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 35.68,
+            "labLStd": 14.41,
+            "labChromaMean": 14.19,
+            "labColorContrast": 18.91,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1011,
+            "p50Lum": 0.3526,
+            "p95Lum": 0.5184,
+            "laplacianSharpness": 57.334,
+            "structuralEdgeDensityPct": 27.98,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_60",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 39.88,
+            "labLStd": 13.93,
+            "labChromaMean": 16.95,
+            "labColorContrast": 20.47,
+            "rawHighlightClipPct": 0.0099,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2304,
+            "p50Lum": 0.365,
+            "p95Lum": 0.6415,
+            "laplacianSharpness": 73.842,
+            "structuralEdgeDensityPct": 30.67,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_61",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 35.04,
+            "labLStd": 13.11,
+            "labChromaMean": 14.43,
+            "labColorContrast": 17.89,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.123,
+            "p50Lum": 0.3456,
+            "p95Lum": 0.4367,
+            "laplacianSharpness": 66.392,
+            "structuralEdgeDensityPct": 26.03,
+            "qualityScore100": 99.33
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_62",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 41.94,
+            "labLStd": 14.94,
+            "labChromaMean": 14.0,
+            "labColorContrast": 16.52,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2576,
+            "p50Lum": 0.3725,
+            "p95Lum": 0.7087,
+            "laplacianSharpness": 71.196,
+            "structuralEdgeDensityPct": 27.02,
+            "qualityScore100": 97.66
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_63",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 37.06,
+            "labLStd": 14.13,
+            "labChromaMean": 15.65,
+            "labColorContrast": 17.93,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1323,
+            "p50Lum": 0.3605,
+            "p95Lum": 0.5443,
+            "laplacianSharpness": 68.629,
+            "structuralEdgeDensityPct": 26.3,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_64",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 41.05,
+            "labLStd": 13.35,
+            "labChromaMean": 15.05,
+            "labColorContrast": 15.79,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2534,
+            "p50Lum": 0.3722,
+            "p95Lum": 0.6256,
+            "laplacianSharpness": 64.212,
+            "structuralEdgeDensityPct": 25.01,
+            "qualityScore100": 96.53
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_65",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 38.73,
+            "labLStd": 12.24,
+            "labChromaMean": 19.8,
+            "labColorContrast": 25.57,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2028,
+            "p50Lum": 0.3605,
+            "p95Lum": 0.5766,
+            "laplacianSharpness": 55.131,
+            "structuralEdgeDensityPct": 25.12,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_66",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 41.43,
+            "labLStd": 14.55,
+            "labChromaMean": 14.56,
+            "labColorContrast": 18.78,
+            "rawHighlightClipPct": 0.0132,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2499,
+            "p50Lum": 0.3722,
+            "p95Lum": 0.672,
+            "laplacianSharpness": 80.185,
+            "structuralEdgeDensityPct": 32.53,
+            "qualityScore100": 99.6
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_67",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 40.61,
+            "labLStd": 15.05,
+            "labChromaMean": 15.24,
+            "labColorContrast": 18.02,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2343,
+            "p50Lum": 0.3714,
+            "p95Lum": 0.6838,
+            "laplacianSharpness": 52.806,
+            "structuralEdgeDensityPct": 24.46,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_68",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 33.18,
+            "labLStd": 13.26,
+            "labChromaMean": 12.9,
+            "labColorContrast": 15.69,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1317,
+            "p50Lum": 0.3296,
+            "p95Lum": 0.4327,
+            "laplacianSharpness": 58.554,
+            "structuralEdgeDensityPct": 20.35,
+            "qualityScore100": 94.47
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_69",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 40.12,
+            "labLStd": 14.42,
+            "labChromaMean": 14.34,
+            "labColorContrast": 17.8,
+            "rawHighlightClipPct": 0.0132,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2343,
+            "p50Lum": 0.3675,
+            "p95Lum": 0.6508,
+            "laplacianSharpness": 78.815,
+            "structuralEdgeDensityPct": 31.85,
+            "qualityScore100": 99.37
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_70",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 36.7,
+            "labLStd": 13.86,
+            "labChromaMean": 16.9,
+            "labColorContrast": 22.83,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1303,
+            "p50Lum": 0.3565,
+            "p95Lum": 0.5221,
+            "laplacianSharpness": 65.413,
+            "structuralEdgeDensityPct": 26.63,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_71",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 40.51,
+            "labLStd": 15.94,
+            "labChromaMean": 13.78,
+            "labColorContrast": 17.55,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2236,
+            "p50Lum": 0.3683,
+            "p95Lum": 0.707,
+            "laplacianSharpness": 75.604,
+            "structuralEdgeDensityPct": 28.01,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_72",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 35.4,
+            "labLStd": 13.64,
+            "labChromaMean": 17.28,
+            "labColorContrast": 20.92,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.01,
+            "p10Lum": 0.123,
+            "p50Lum": 0.3487,
+            "p95Lum": 0.4972,
+            "laplacianSharpness": 70.444,
+            "structuralEdgeDensityPct": 26.88,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_73",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 35.93,
+            "labLStd": 13.74,
+            "labChromaMean": 15.24,
+            "labColorContrast": 19.51,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1449,
+            "p50Lum": 0.3526,
+            "p95Lum": 0.5332,
+            "laplacianSharpness": 72.474,
+            "structuralEdgeDensityPct": 28.62,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_74",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 36.31,
+            "labLStd": 13.53,
+            "labChromaMean": 15.23,
+            "labColorContrast": 19.0,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1216,
+            "p50Lum": 0.3565,
+            "p95Lum": 0.4965,
+            "laplacianSharpness": 70.19,
+            "structuralEdgeDensityPct": 27.45,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_75",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 36.13,
+            "labLStd": 12.19,
+            "labChromaMean": 16.61,
+            "labColorContrast": 20.75,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1884,
+            "p50Lum": 0.3523,
+            "p95Lum": 0.4702,
+            "laplacianSharpness": 62.601,
+            "structuralEdgeDensityPct": 24.24,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_76",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 35.34,
+            "labLStd": 12.08,
+            "labChromaMean": 15.63,
+            "labColorContrast": 18.61,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1726,
+            "p50Lum": 0.3435,
+            "p95Lum": 0.4327,
+            "laplacianSharpness": 43.046,
+            "structuralEdgeDensityPct": 20.75,
+            "qualityScore100": 98.93
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_77",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 40.98,
+            "labLStd": 13.07,
+            "labChromaMean": 16.24,
+            "labColorContrast": 18.51,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2534,
+            "p50Lum": 0.3753,
+            "p95Lum": 0.6079,
+            "laplacianSharpness": 66.857,
+            "structuralEdgeDensityPct": 25.49,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_78",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 43.7,
+            "labLStd": 16.03,
+            "labChromaMean": 14.91,
+            "labColorContrast": 20.17,
+            "rawHighlightClipPct": 0.0164,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2618,
+            "p50Lum": 0.3795,
+            "p95Lum": 0.7296,
+            "laplacianSharpness": 55.701,
+            "structuralEdgeDensityPct": 27.85,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_79",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 34.22,
+            "labLStd": 14.31,
+            "labChromaMean": 15.02,
+            "labColorContrast": 20.46,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.09,
+            "p50Lum": 0.3448,
+            "p95Lum": 0.4351,
+            "laplacianSharpness": 62.288,
+            "structuralEdgeDensityPct": 28.03,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_80",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 39.71,
+            "labLStd": 15.92,
+            "labChromaMean": 15.46,
+            "labColorContrast": 21.27,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1754,
+            "p50Lum": 0.3644,
+            "p95Lum": 0.6992,
+            "laplacianSharpness": 86.638,
+            "structuralEdgeDensityPct": 28.68,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_81",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 36.73,
+            "labLStd": 13.78,
+            "labChromaMean": 19.0,
+            "labColorContrast": 25.92,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.133,
+            "p50Lum": 0.3596,
+            "p95Lum": 0.509,
+            "laplacianSharpness": 69.143,
+            "structuralEdgeDensityPct": 26.52,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_82",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 43.96,
+            "labLStd": 16.02,
+            "labChromaMean": 15.58,
+            "labColorContrast": 18.24,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2576,
+            "p50Lum": 0.379,
+            "p95Lum": 0.735,
+            "laplacianSharpness": 59.432,
+            "structuralEdgeDensityPct": 25.07,
+            "qualityScore100": 99.74
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_83",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 33.04,
+            "labLStd": 14.21,
+            "labChromaMean": 17.35,
+            "labColorContrast": 21.59,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.0751,
+            "p50Lum": 0.3336,
+            "p95Lum": 0.4327,
+            "laplacianSharpness": 75.699,
+            "structuralEdgeDensityPct": 27.38,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_54_wpns_29_shields_equipped::Equipped_Gear_84",
+            "roiShape": [
+              268,
+              227
+            ],
+            "labLMean": 10.16,
+            "labLStd": 15.37,
+            "labChromaMean": 9.05,
+            "labColorContrast": 17.69,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.0693,
+            "p50Lum": 0.0693,
+            "p95Lum": 0.5222,
+            "laplacianSharpness": 409.325,
+            "structuralEdgeDensityPct": 40.62,
+            "qualityScore100": 86.43
+          }
+        ]
+      },
+      "all_23_rings_and_8_spells": {
+        "file": "iter21_all_23rings_and_8spells_sheet.png",
+        "resolution": [
+          2880,
+          1440
+        ],
+        "cellCount": 32,
+        "meanQualityScore100": 99.26,
+        "minQualityScore100": 86.39,
+        "maxSurfaceHighlightClipPct": 0.0,
+        "cells": [
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_01",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 40.69,
+            "labLStd": 14.74,
+            "labChromaMean": 14.28,
+            "labColorContrast": 16.02,
+            "rawHighlightClipPct": 0.001,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2264,
+            "p50Lum": 0.3722,
+            "p95Lum": 0.6447,
+            "laplacianSharpness": 62.286,
+            "structuralEdgeDensityPct": 24.49,
+            "qualityScore100": 97.43
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_02",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 40.47,
+            "labLStd": 13.76,
+            "labChromaMean": 17.68,
+            "labColorContrast": 23.61,
+            "rawHighlightClipPct": 0.001,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2413,
+            "p50Lum": 0.3714,
+            "p95Lum": 0.6481,
+            "laplacianSharpness": 102.456,
+            "structuralEdgeDensityPct": 33.57,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_03",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 39.91,
+            "labLStd": 14.96,
+            "labChromaMean": 14.98,
+            "labColorContrast": 16.53,
+            "rawHighlightClipPct": 0.001,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2125,
+            "p50Lum": 0.3675,
+            "p95Lum": 0.6556,
+            "laplacianSharpness": 107.423,
+            "structuralEdgeDensityPct": 35.01,
+            "qualityScore100": 98.41
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_04",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 39.98,
+            "labLStd": 15.15,
+            "labChromaMean": 14.22,
+            "labColorContrast": 19.42,
+            "rawHighlightClipPct": 0.001,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2129,
+            "p50Lum": 0.3675,
+            "p95Lum": 0.6726,
+            "laplacianSharpness": 122.56,
+            "structuralEdgeDensityPct": 37.03,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_05",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 43.44,
+            "labLStd": 18.08,
+            "labChromaMean": 14.76,
+            "labColorContrast": 19.72,
+            "rawHighlightClipPct": 0.003,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2315,
+            "p50Lum": 0.3753,
+            "p95Lum": 0.7976,
+            "laplacianSharpness": 72.547,
+            "structuralEdgeDensityPct": 28.88,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_06",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 44.03,
+            "labLStd": 18.75,
+            "labChromaMean": 13.88,
+            "labColorContrast": 20.27,
+            "rawHighlightClipPct": 0.001,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2324,
+            "p50Lum": 0.3756,
+            "p95Lum": 0.8135,
+            "laplacianSharpness": 70.693,
+            "structuralEdgeDensityPct": 28.25,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_07",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 39.1,
+            "labLStd": 16.14,
+            "labChromaMean": 15.14,
+            "labColorContrast": 21.32,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1847,
+            "p50Lum": 0.3607,
+            "p95Lum": 0.6941,
+            "laplacianSharpness": 112.574,
+            "structuralEdgeDensityPct": 33.23,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_08",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 44.12,
+            "labLStd": 17.99,
+            "labChromaMean": 16.34,
+            "labColorContrast": 20.51,
+            "rawHighlightClipPct": 0.0109,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2462,
+            "p50Lum": 0.3792,
+            "p95Lum": 0.7817,
+            "laplacianSharpness": 47.211,
+            "structuralEdgeDensityPct": 18.73,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_09",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 40.43,
+            "labLStd": 15.57,
+            "labChromaMean": 14.39,
+            "labColorContrast": 17.23,
+            "rawHighlightClipPct": 0.001,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2133,
+            "p50Lum": 0.3714,
+            "p95Lum": 0.6509,
+            "laplacianSharpness": 59.917,
+            "structuralEdgeDensityPct": 23.74,
+            "qualityScore100": 98.76
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_10",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 40.51,
+            "labLStd": 16.4,
+            "labChromaMean": 16.68,
+            "labColorContrast": 24.7,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1922,
+            "p50Lum": 0.3675,
+            "p95Lum": 0.714,
+            "laplacianSharpness": 110.471,
+            "structuralEdgeDensityPct": 35.18,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_11",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 43.58,
+            "labLStd": 17.55,
+            "labChromaMean": 18.85,
+            "labColorContrast": 27.44,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2425,
+            "p50Lum": 0.3761,
+            "p95Lum": 0.7665,
+            "laplacianSharpness": 72.417,
+            "structuralEdgeDensityPct": 28.96,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_12",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 41.81,
+            "labLStd": 16.56,
+            "labChromaMean": 17.76,
+            "labColorContrast": 25.43,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2234,
+            "p50Lum": 0.3717,
+            "p95Lum": 0.7147,
+            "laplacianSharpness": 85.861,
+            "structuralEdgeDensityPct": 31.84,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_13",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 43.11,
+            "labLStd": 17.34,
+            "labChromaMean": 15.87,
+            "labColorContrast": 22.41,
+            "rawHighlightClipPct": 0.001,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.218,
+            "p50Lum": 0.3753,
+            "p95Lum": 0.7752,
+            "laplacianSharpness": 75.842,
+            "structuralEdgeDensityPct": 29.78,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_14",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 38.98,
+            "labLStd": 13.12,
+            "labChromaMean": 20.38,
+            "labColorContrast": 25.38,
+            "rawHighlightClipPct": 0.004,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2264,
+            "p50Lum": 0.3644,
+            "p95Lum": 0.5188,
+            "laplacianSharpness": 43.589,
+            "structuralEdgeDensityPct": 16.96,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_15",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 43.86,
+            "labLStd": 18.25,
+            "labChromaMean": 14.43,
+            "labColorContrast": 20.15,
+            "rawHighlightClipPct": 0.003,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2425,
+            "p50Lum": 0.3756,
+            "p95Lum": 0.8032,
+            "laplacianSharpness": 69.366,
+            "structuralEdgeDensityPct": 27.72,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_16",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 34.68,
+            "labLStd": 14.71,
+            "labChromaMean": 16.13,
+            "labColorContrast": 22.45,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.0986,
+            "p50Lum": 0.3526,
+            "p95Lum": 0.4574,
+            "laplacianSharpness": 54.096,
+            "structuralEdgeDensityPct": 22.1,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_17",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 39.7,
+            "labLStd": 14.81,
+            "labChromaMean": 17.29,
+            "labColorContrast": 24.48,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1952,
+            "p50Lum": 0.3683,
+            "p95Lum": 0.667,
+            "laplacianSharpness": 137.617,
+            "structuralEdgeDensityPct": 33.82,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_18",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 44.31,
+            "labLStd": 16.24,
+            "labChromaMean": 18.13,
+            "labColorContrast": 25.86,
+            "rawHighlightClipPct": 0.002,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2685,
+            "p50Lum": 0.3834,
+            "p95Lum": 0.7351,
+            "laplacianSharpness": 75.965,
+            "structuralEdgeDensityPct": 28.88,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_19",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 39.91,
+            "labLStd": 15.45,
+            "labChromaMean": 18.07,
+            "labColorContrast": 25.81,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1796,
+            "p50Lum": 0.3686,
+            "p95Lum": 0.6805,
+            "laplacianSharpness": 102.927,
+            "structuralEdgeDensityPct": 33.84,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_20",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 46.3,
+            "labLStd": 18.34,
+            "labChromaMean": 14.11,
+            "labColorContrast": 21.59,
+            "rawHighlightClipPct": 0.583,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2725,
+            "p50Lum": 0.3831,
+            "p95Lum": 0.8076,
+            "laplacianSharpness": 68.298,
+            "structuralEdgeDensityPct": 27.74,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_21",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 41.63,
+            "labLStd": 14.34,
+            "labChromaMean": 14.6,
+            "labColorContrast": 15.84,
+            "rawHighlightClipPct": 0.9799,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2646,
+            "p50Lum": 0.3722,
+            "p95Lum": 0.6892,
+            "laplacianSharpness": 65.339,
+            "structuralEdgeDensityPct": 24.13,
+            "qualityScore100": 97.51
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_22",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 35.97,
+            "labLStd": 13.37,
+            "labChromaMean": 19.49,
+            "labColorContrast": 22.91,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1311,
+            "p50Lum": 0.3562,
+            "p95Lum": 0.454,
+            "laplacianSharpness": 85.27,
+            "structuralEdgeDensityPct": 28.67,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_23",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 34.59,
+            "labLStd": 14.7,
+            "labChromaMean": 14.01,
+            "labColorContrast": 17.7,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1079,
+            "p50Lum": 0.3456,
+            "p95Lum": 0.5015,
+            "laplacianSharpness": 72.837,
+            "structuralEdgeDensityPct": 25.35,
+            "qualityScore100": 99.06
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_24",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 41.41,
+            "labLStd": 16.46,
+            "labChromaMean": 18.64,
+            "labColorContrast": 27.04,
+            "rawHighlightClipPct": 0.002,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2537,
+            "p50Lum": 0.3714,
+            "p95Lum": 0.8639,
+            "laplacianSharpness": 27.998,
+            "structuralEdgeDensityPct": 20.71,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_25",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 47.59,
+            "labLStd": 18.84,
+            "labChromaMean": 15.54,
+            "labColorContrast": 20.09,
+            "rawHighlightClipPct": 1.5718,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2727,
+            "p50Lum": 0.398,
+            "p95Lum": 0.9484,
+            "laplacianSharpness": 21.629,
+            "structuralEdgeDensityPct": 19.43,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_26",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 42.68,
+            "labLStd": 17.64,
+            "labChromaMean": 16.33,
+            "labColorContrast": 19.46,
+            "rawHighlightClipPct": 0.8314,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2545,
+            "p50Lum": 0.3714,
+            "p95Lum": 0.8492,
+            "laplacianSharpness": 31.509,
+            "structuralEdgeDensityPct": 24.1,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_27",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 46.38,
+            "labLStd": 18.27,
+            "labChromaMean": 23.13,
+            "labColorContrast": 31.09,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2655,
+            "p50Lum": 0.3874,
+            "p95Lum": 0.9263,
+            "laplacianSharpness": 24.326,
+            "structuralEdgeDensityPct": 22.0,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_28",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 49.85,
+            "labLStd": 21.39,
+            "labChromaMean": 15.43,
+            "labColorContrast": 26.34,
+            "rawHighlightClipPct": 3.4494,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2767,
+            "p50Lum": 0.3913,
+            "p95Lum": 0.9739,
+            "laplacianSharpness": 20.054,
+            "structuralEdgeDensityPct": 19.63,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_29",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 38.73,
+            "labLStd": 14.25,
+            "labChromaMean": 20.14,
+            "labColorContrast": 21.39,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2343,
+            "p50Lum": 0.3608,
+            "p95Lum": 0.6166,
+            "laplacianSharpness": 39.207,
+            "structuralEdgeDensityPct": 25.19,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_30",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 46.88,
+            "labLStd": 17.01,
+            "labChromaMean": 17.79,
+            "labColorContrast": 23.36,
+            "rawHighlightClipPct": 0.0455,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2837,
+            "p50Lum": 0.3913,
+            "p95Lum": 0.9047,
+            "laplacianSharpness": 18.773,
+            "structuralEdgeDensityPct": 18.69,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_31",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 46.32,
+            "labLStd": 17.25,
+            "labChromaMean": 16.12,
+            "labColorContrast": 18.84,
+            "rawHighlightClipPct": 0.1752,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2688,
+            "p50Lum": 0.3913,
+            "p95Lum": 0.9249,
+            "laplacianSharpness": 25.259,
+            "structuralEdgeDensityPct": 23.35,
+            "qualityScore100": 98.91
+          },
+          {
+            "cellId": "all_23_rings_and_8_spells::Ring_Or_Spell_32",
+            "roiShape": [
+              346,
+              292
+            ],
+            "labLMean": 9.6,
+            "labLStd": 14.44,
+            "labChromaMean": 5.16,
+            "labColorContrast": 16.32,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.0715,
+            "p50Lum": 0.0715,
+            "p95Lum": 0.3801,
+            "laplacianSharpness": 441.233,
+            "structuralEdgeDensityPct": 41.54,
+            "qualityScore100": 86.39
+          }
+        ]
+      },
+      "siris_12_signature_actions": {
+        "file": "iter24_siris_12_signature_actions_sheet.png",
+        "resolution": [
+          2048,
+          1536
+        ],
+        "cellCount": 12,
+        "meanQualityScore100": 94.92,
+        "minQualityScore100": 92.13,
+        "maxSurfaceHighlightClipPct": 0.0,
+        "cells": [
+          {
+            "cellId": "siris_12_signature_actions::Signature_Action_01",
+            "roiShape": [
+              492,
+              415
+            ],
+            "labLMean": 38.45,
+            "labLStd": 9.03,
+            "labChromaMean": 15.92,
+            "labColorContrast": 10.33,
+            "rawHighlightClipPct": 0.0005,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2618,
+            "p50Lum": 0.3675,
+            "p95Lum": 0.4327,
+            "laplacianSharpness": 47.569,
+            "structuralEdgeDensityPct": 25.52,
+            "qualityScore100": 95.65
+          },
+          {
+            "cellId": "siris_12_signature_actions::Signature_Action_02",
+            "roiShape": [
+              492,
+              415
+            ],
+            "labLMean": 38.04,
+            "labLStd": 8.63,
+            "labChromaMean": 15.96,
+            "labColorContrast": 9.43,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2615,
+            "p50Lum": 0.3675,
+            "p95Lum": 0.4288,
+            "laplacianSharpness": 49.104,
+            "structuralEdgeDensityPct": 25.34,
+            "qualityScore100": 92.13
+          },
+          {
+            "cellId": "siris_12_signature_actions::Signature_Action_03",
+            "roiShape": [
+              492,
+              415
+            ],
+            "labLMean": 39.16,
+            "labLStd": 7.81,
+            "labChromaMean": 16.57,
+            "labColorContrast": 10.29,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2685,
+            "p50Lum": 0.3675,
+            "p95Lum": 0.4325,
+            "laplacianSharpness": 42.927,
+            "structuralEdgeDensityPct": 26.56,
+            "qualityScore100": 95.03
+          },
+          {
+            "cellId": "siris_12_signature_actions::Signature_Action_04",
+            "roiShape": [
+              492,
+              415
+            ],
+            "labLMean": 38.17,
+            "labLStd": 8.51,
+            "labChromaMean": 15.98,
+            "labColorContrast": 9.37,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2646,
+            "p50Lum": 0.3647,
+            "p95Lum": 0.4288,
+            "laplacianSharpness": 59.184,
+            "structuralEdgeDensityPct": 26.98,
+            "qualityScore100": 92.92
+          },
+          {
+            "cellId": "siris_12_signature_actions::Signature_Action_05",
+            "roiShape": [
+              492,
+              415
+            ],
+            "labLMean": 41.19,
+            "labLStd": 9.99,
+            "labChromaMean": 15.94,
+            "labColorContrast": 11.31,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2767,
+            "p50Lum": 0.3722,
+            "p95Lum": 0.5879,
+            "laplacianSharpness": 42.944,
+            "structuralEdgeDensityPct": 23.13,
+            "qualityScore100": 93.9
+          },
+          {
+            "cellId": "siris_12_signature_actions::Signature_Action_06",
+            "roiShape": [
+              492,
+              415
+            ],
+            "labLMean": 40.14,
+            "labLStd": 8.08,
+            "labChromaMean": 16.44,
+            "labColorContrast": 11.63,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2764,
+            "p50Lum": 0.3714,
+            "p95Lum": 0.4662,
+            "laplacianSharpness": 39.562,
+            "structuralEdgeDensityPct": 23.2,
+            "qualityScore100": 94.88
+          },
+          {
+            "cellId": "siris_12_signature_actions::Signature_Action_07",
+            "roiShape": [
+              492,
+              415
+            ],
+            "labLMean": 39.74,
+            "labLStd": 8.13,
+            "labChromaMean": 16.28,
+            "labColorContrast": 11.35,
+            "rawHighlightClipPct": 0.0005,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2727,
+            "p50Lum": 0.3714,
+            "p95Lum": 0.4327,
+            "laplacianSharpness": 44.518,
+            "structuralEdgeDensityPct": 28.75,
+            "qualityScore100": 95.26
+          },
+          {
+            "cellId": "siris_12_signature_actions::Signature_Action_08",
+            "roiShape": [
+              492,
+              415
+            ],
+            "labLMean": 37.61,
+            "labLStd": 9.78,
+            "labChromaMean": 15.77,
+            "labColorContrast": 11.54,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2576,
+            "p50Lum": 0.3635,
+            "p95Lum": 0.4299,
+            "laplacianSharpness": 35.604,
+            "structuralEdgeDensityPct": 23.63,
+            "qualityScore100": 97.75
+          },
+          {
+            "cellId": "siris_12_signature_actions::Signature_Action_09",
+            "roiShape": [
+              492,
+              415
+            ],
+            "labLMean": 38.3,
+            "labLStd": 8.66,
+            "labChromaMean": 16.23,
+            "labColorContrast": 10.63,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2618,
+            "p50Lum": 0.3675,
+            "p95Lum": 0.4288,
+            "laplacianSharpness": 58.324,
+            "structuralEdgeDensityPct": 28.35,
+            "qualityScore100": 96.3
+          },
+          {
+            "cellId": "siris_12_signature_actions::Signature_Action_10",
+            "roiShape": [
+              492,
+              415
+            ],
+            "labLMean": 39.32,
+            "labLStd": 8.08,
+            "labChromaMean": 16.24,
+            "labColorContrast": 10.57,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2688,
+            "p50Lum": 0.3714,
+            "p95Lum": 0.4327,
+            "laplacianSharpness": 55.938,
+            "structuralEdgeDensityPct": 29.4,
+            "qualityScore100": 96.5
+          },
+          {
+            "cellId": "siris_12_signature_actions::Signature_Action_11",
+            "roiShape": [
+              492,
+              415
+            ],
+            "labLMean": 40.1,
+            "labLStd": 8.15,
+            "labChromaMean": 16.28,
+            "labColorContrast": 10.57,
+            "rawHighlightClipPct": 0.0005,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2736,
+            "p50Lum": 0.3753,
+            "p95Lum": 0.4327,
+            "laplacianSharpness": 55.704,
+            "structuralEdgeDensityPct": 29.15,
+            "qualityScore100": 95.55
+          },
+          {
+            "cellId": "siris_12_signature_actions::Signature_Action_12",
+            "roiShape": [
+              492,
+              415
+            ],
+            "labLMean": 41.3,
+            "labLStd": 9.85,
+            "labChromaMean": 16.26,
+            "labColorContrast": 10.97,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.2767,
+            "p50Lum": 0.3753,
+            "p95Lum": 0.5564,
+            "laplacianSharpness": 30.467,
+            "structuralEdgeDensityPct": 17.31,
+            "qualityScore100": 93.15
+          }
+        ]
+      },
+      "bloodline_4_atmospheres": {
+        "file": "iter26_bloodline_4atmospheres_sheet.png",
+        "resolution": [
+          2048,
+          1240
+        ],
+        "cellCount": 4,
+        "meanQualityScore100": 99.45,
+        "minQualityScore100": 98.17,
+        "maxSurfaceHighlightClipPct": 0.0,
+        "cells": [
+          {
+            "cellId": "bloodline_4_atmospheres::BL1_Golden_Storm",
+            "roiShape": [
+              984,
+              466
+            ],
+            "labLMean": 38.22,
+            "labLStd": 20.89,
+            "labChromaMean": 18.76,
+            "labColorContrast": 23.19,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.0,
+            "p10Lum": 0.1425,
+            "p50Lum": 0.313,
+            "p95Lum": 0.7685,
+            "laplacianSharpness": 82.367,
+            "structuralEdgeDensityPct": 30.94,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "bloodline_4_atmospheres::BL2_Crimson_Dusk",
+            "roiShape": [
+              984,
+              466
+            ],
+            "labLMean": 29.51,
+            "labLStd": 19.03,
+            "labChromaMean": 25.01,
+            "labColorContrast": 23.92,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.26,
+            "p10Lum": 0.0804,
+            "p50Lum": 0.2388,
+            "p95Lum": 0.5806,
+            "laplacianSharpness": 76.504,
+            "structuralEdgeDensityPct": 32.09,
+            "qualityScore100": 99.61
+          },
+          {
+            "cellId": "bloodline_4_atmospheres::BL3_Silver_Moonlight",
+            "roiShape": [
+              984,
+              466
+            ],
+            "labLMean": 32.64,
+            "labLStd": 19.35,
+            "labChromaMean": 13.93,
+            "labColorContrast": 22.07,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.07,
+            "p10Lum": 0.113,
+            "p50Lum": 0.2618,
+            "p95Lum": 0.699,
+            "laplacianSharpness": 78.22,
+            "structuralEdgeDensityPct": 28.82,
+            "qualityScore100": 98.17
+          },
+          {
+            "cellId": "bloodline_4_atmospheres::BL_Neg_Blood_Eclipse",
+            "roiShape": [
+              984,
+              466
+            ],
+            "labLMean": 18.85,
+            "labLStd": 17.61,
+            "labChromaMean": 18.34,
+            "labColorContrast": 23.67,
+            "rawHighlightClipPct": 0.0,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 8.24,
+            "p10Lum": 0.0353,
+            "p50Lum": 0.1315,
+            "p95Lum": 0.4932,
+            "laplacianSharpness": 57.174,
+            "structuralEdgeDensityPct": 18.39,
+            "qualityScore100": 100.0
+          }
+        ]
+      },
+      "master_6_pillar_showcase": {
+        "file": "iter27_12h_6pillar_master_showcase.png",
+        "resolution": [
+          3840,
+          1620
+        ],
+        "cellCount": 6,
+        "meanQualityScore100": 98.39,
+        "minQualityScore100": 95.77,
+        "maxSurfaceHighlightClipPct": 0.6822,
+        "cells": [
+          {
+            "cellId": "master_6_pillar_showcase::Master_Pillar_01",
+            "roiShape": [
+              1228,
+              609
+            ],
+            "labLMean": 34.99,
+            "labLStd": 22.11,
+            "labChromaMean": 10.31,
+            "labColorContrast": 26.19,
+            "rawHighlightClipPct": 1.7047,
+            "surfaceHighlightClipPct": 0.6822,
+            "crushedShadowPct": 0.13,
+            "p10Lum": 0.1112,
+            "p50Lum": 0.2865,
+            "p95Lum": 0.873,
+            "laplacianSharpness": 40.569,
+            "structuralEdgeDensityPct": 23.11,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "master_6_pillar_showcase::Master_Pillar_02",
+            "roiShape": [
+              1228,
+              609
+            ],
+            "labLMean": 35.64,
+            "labLStd": 11.44,
+            "labChromaMean": 15.53,
+            "labColorContrast": 13.83,
+            "rawHighlightClipPct": 0.0043,
+            "surfaceHighlightClipPct": 0.0013,
+            "crushedShadowPct": 0.74,
+            "p10Lum": 0.2122,
+            "p50Lum": 0.3487,
+            "p95Lum": 0.4299,
+            "laplacianSharpness": 60.8,
+            "structuralEdgeDensityPct": 31.9,
+            "qualityScore100": 97.12
+          },
+          {
+            "cellId": "master_6_pillar_showcase::Master_Pillar_03",
+            "roiShape": [
+              1228,
+              609
+            ],
+            "labLMean": 35.64,
+            "labLStd": 21.45,
+            "labChromaMean": 18.6,
+            "labColorContrast": 25.44,
+            "rawHighlightClipPct": 0.0822,
+            "surfaceHighlightClipPct": 0.0193,
+            "crushedShadowPct": 0.3,
+            "p10Lum": 0.113,
+            "p50Lum": 0.2909,
+            "p95Lum": 0.7642,
+            "laplacianSharpness": 53.179,
+            "structuralEdgeDensityPct": 23.58,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "master_6_pillar_showcase::Master_Pillar_04",
+            "roiShape": [
+              1228,
+              609
+            ],
+            "labLMean": 21.78,
+            "labLStd": 15.54,
+            "labChromaMean": 10.61,
+            "labColorContrast": 18.24,
+            "rawHighlightClipPct": 0.0662,
+            "surfaceHighlightClipPct": 0.0481,
+            "crushedShadowPct": 0.21,
+            "p10Lum": 0.0807,
+            "p50Lum": 0.164,
+            "p95Lum": 0.4804,
+            "laplacianSharpness": 77.974,
+            "structuralEdgeDensityPct": 27.57,
+            "qualityScore100": 100.0
+          },
+          {
+            "cellId": "master_6_pillar_showcase::Master_Pillar_05",
+            "roiShape": [
+              1228,
+              609
+            ],
+            "labLMean": 31.03,
+            "labLStd": 18.75,
+            "labChromaMean": 13.32,
+            "labColorContrast": 23.26,
+            "rawHighlightClipPct": 0.1896,
+            "surfaceHighlightClipPct": 0.0,
+            "crushedShadowPct": 0.2,
+            "p10Lum": 0.1121,
+            "p50Lum": 0.2688,
+            "p95Lum": 0.6465,
+            "laplacianSharpness": 34.75,
+            "structuralEdgeDensityPct": 18.93,
+            "qualityScore100": 95.77
+          },
+          {
+            "cellId": "master_6_pillar_showcase::Master_Pillar_06",
+            "roiShape": [
+              1228,
+              609
+            ],
+            "labLMean": 30.18,
+            "labLStd": 21.41,
+            "labChromaMean": 8.26,
+            "labColorContrast": 24.48,
+            "rawHighlightClipPct": 0.1746,
+            "surfaceHighlightClipPct": 0.0687,
+            "crushedShadowPct": 0.48,
+            "p10Lum": 0.0608,
+            "p50Lum": 0.244,
+            "p95Lum": 0.6368,
+            "laplacianSharpness": 37.524,
+            "structuralEdgeDensityPct": 18.98,
+            "qualityScore100": 97.48
+          }
+        ]
+      }
+    }
   },
   "goldVsLive4PlatesComparison": [
     {

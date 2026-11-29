@@ -33,6 +33,7 @@ import {
   COLORBLIND_PALETTES,
   VICTORY_RANK_SEALS,
   STORE_QUICK_FILTERS,
+  CONTROLS_QUICK_REFERENCE,
   applyStoreQuickFilter,
   formatVictoryDuelReport,
   formatCareerChronicle,
@@ -2586,6 +2587,106 @@ test("21. Cycle 27 Semantic ARIA Landmarks, Zero Unlabeled Buttons Across All 14
   const all70 = auditAll70ScreenViewportCells(ui, { catalog: ALL_ITEMS });
   assert.equal(all70.length, 70);
   assert.equal(all70.every((c) => c.ok && c.maxPairOverlapPx2 === 0 && c.clippedCount === 0), true);
+
+  ui.destroy();
+});
+
+test("22. Cycle 28 In-Game TOUCH / KEYBOARD / GAMEPAD Controls & Combat Move-List Quick Reference ([data-controls-guide] in Options & Pause, Live Device Highlight & 5-Viewport Zero-Overlap)", () => {
+  assert.deepEqual(Object.keys(CONTROLS_QUICK_REFERENCE), ["TOUCH", "KEYBOARD", "GAMEPAD"]);
+  assert.equal(CONTROLS_QUICK_REFERENCE.TOUCH.rows.length, 5);
+  assert.equal(CONTROLS_QUICK_REFERENCE.KEYBOARD.rows.length, 5);
+  assert.equal(CONTROLS_QUICK_REFERENCE.GAMEPAD.rows.length, 5);
+
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer(), saveSystem: new SaveSystem() });
+  ui.characterStoreUI.update({ catalog: ALL_ITEMS });
+
+  const expectedPhrases = [
+    // TOUCH (iPhone / iPad)
+    "TOUCH (iPhone / iPad)",
+    "8-Way Slash & Opposing Parry",
+    "Tap L/R",
+    "Hold Crest",
+    "Tap Ring",
+    "Trace Rune",
+    // KEYBOARD / MOUSE (Mac)
+    "Drag / WASD / Arrows",
+    "A / D",
+    "Shift / Space",
+    "E: Magic",
+    "Q: Super",
+    // GAMEPAD (Xbox / DualSense / MFi)
+    "GAMEPAD (Xbox / DualSense / MFi)",
+    "Right Stick",
+    "D-Pad / LS",
+    "LB / L2",
+    "A / ✕",
+    "RB / △: Super",
+    "X / □: Magic",
+  ];
+
+  const decodeEntities = (s) =>
+    String(s || "")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">");
+
+  // 1) Store `OPTIONS` mounts `[data-controls-guide]` with all 3 device columns & move-list bindings
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { openOptions: true, autoMusic: false });
+  const optGuide = ui.characterStoreUI.el.querySelector("[data-controls-guide]");
+  assert.ok(optGuide, "Expected [data-controls-guide] card in Store OPTIONS");
+  assert.equal(optGuide.querySelectorAll("[data-guide-col]").length, 3);
+  const optHtml = decodeEntities(optGuide.allHtmlText());
+  for (const phrase of expectedPhrases) {
+    assert.ok(optHtml.includes(phrase), `[Store OPTIONS Controls Guide] Missing '${phrase}'`);
+  }
+
+  // 2) Combat `PAUSE` mounts `[data-controls-guide]` + live `setInputMode` highlights the active device column!
+  ui.showScreen(UI_SCREENS.COMBAT, { autoMusic: false });
+  ui.combatHUD.pauseModalOpen = true;
+  ui.combatHUD.update({});
+  const pauseGuide = ui.combatHUD.nodes.pauseHost.querySelector("[data-controls-guide]");
+  assert.ok(pauseGuide, "Expected [data-controls-guide] card in Combat PAUSE");
+  assert.equal(pauseGuide.querySelectorAll("[data-guide-col]").length, 3);
+  const pauseHtml = decodeEntities(pauseGuide.allHtmlText());
+  for (const phrase of expectedPhrases) {
+    assert.ok(pauseHtml.includes(phrase), `[Combat PAUSE Controls Guide] Missing '${phrase}'`);
+  }
+
+  for (const mode of ["TOUCH", "KEYBOARD", "GAMEPAD"]) {
+    ui.setInputMode(mode);
+    const curGuide = ui.combatHUD.nodes.pauseHost.querySelector("[data-controls-guide]");
+    assert.equal(curGuide.getAttribute("data-active-input-mode"), mode);
+    const activeCol = curGuide.querySelector(`[data-guide-col="${mode}"]`);
+    assert.equal(activeCol.classList.contains("is-active-device"), true);
+    for (const other of ["TOUCH", "KEYBOARD", "GAMEPAD"].filter((m) => m !== mode)) {
+      assert.equal(curGuide.querySelector(`[data-guide-col="${other}"]`).classList.contains("is-active-device"), false);
+    }
+  }
+
+  // 3) Verify scrollable modal containment CSS & `0 px²` overlap across ALL 5 viewports (`667x375` -> `2560x1440`)
+  const cssSource = fs.readFileSync(new URL("../public/css/style.css", import.meta.url), "utf8");
+  assert.match(cssSource, /\.ib-controls-guide-3col\s+\.ib-controls-ref-cols/);
+  assert.match(cssSource, /overflow-y:\s*auto/);
+
+  for (const vp of RESPONSIVE_5_VIEWPORTS) {
+    for (const screenKey of ["05_COMBAT_PAUSE", "09_STORE_OPTIONS"]) {
+      const cell = auditScreenViewportCell(ui, screenKey, vp, { catalog: ALL_ITEMS });
+      assert.equal(
+        cell.maxPairOverlapPx2,
+        0,
+        `[Controls Guide ${screenKey} @ ${vp.id}] Expected 0 px² overlap, got ${cell.maxPairOverlapPx2}`
+      );
+      assert.equal(
+        cell.clippedCount,
+        0,
+        `[Controls Guide ${screenKey} @ ${vp.id}] Expected 0 clipped controls, got ${cell.clippedCount}`
+      );
+      assert.ok(cell.minInteractiveTargetPx >= cell.requiredMinTouchPx);
+      assert.equal(cell.ok, true);
+    }
+  }
 
   ui.destroy();
 });
