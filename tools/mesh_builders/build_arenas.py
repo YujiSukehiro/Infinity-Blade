@@ -3859,22 +3859,33 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         ang = (i / n_arches) * math.pi * 2.0
         ax = math.sin(ang) * 10.2
         az = 1.2 + math.cos(ang) * 10.2
-        b.add("masonry_bricks", brep_part("gothic_arcade_bay", [ax, 0.0, az], scale=[1.32, 0.96, 1.15], rot_y=-ang))
+        b.add("masonry_bricks", brep_part("gothic_arcade_bay", [ax, 0.0, az], scale=[1.32, 0.96, 1.15], rot_y=ang))
+
+        # Cycle 30: Solid ashlar pier pilaster at every bay seam (`pier_ang`, inner face `r = 9.69m`)
+        # so wall-lantern sconces bolt flush onto solid masonry piers instead of open archway voids!
+        pier_ang = ((i + 0.5) / n_arches) * math.pi * 2.0
+        pier_x = math.sin(pier_ang) * 10.05
+        pier_z = 1.2 + math.cos(pier_ang) * 10.05
+        b.add("masonry_bricks", box_part([0.62, 7.25, 0.72], [pier_x, 3.625, pier_z], rot_y=pier_ang))
+        b.add("courtyard_stone", box_part([0.74, 0.44, 0.82], [pier_x, 0.22, pier_z], rot_y=pier_ang))
+        b.add("courtyard_stone", box_part([0.72, 0.28, 0.80], [pier_x, 4.18, pier_z], rot_y=pier_ang))
 
         # Cycle 12: Spiked Parapet Ironwork (`y = 6.95..7.65m` anti-climb gladiator gallery spikes + iron rail bars!)
         px_par = math.sin(ang) * 9.85
         pz_par = 1.2 + math.cos(ang) * 9.85
         perp_x, perp_z = math.cos(ang), -math.sin(ang)
-        b.add("forged_iron", box_part([4.95, 0.08, 0.09], [px_par, 6.96, pz_par], rot_y=-ang))
-        b.add("forged_iron", box_part([4.95, 0.07, 0.09], [px_par, 7.42, pz_par], rot_y=-ang))
+        b.add("forged_iron", box_part([4.95, 0.08, 0.09], [px_par, 6.96, pz_par], rot_y=ang))
+        b.add("forged_iron", box_part([4.95, 0.07, 0.09], [px_par, 7.42, pz_par], rot_y=ang))
         for sp_k in (-1.6, -0.55, 0.55, 1.6):
             spx = px_par + perp_x * sp_k
             spz = pz_par + perp_z * sp_k
-            b.add("forged_iron", box_part([0.065, 0.62, 0.065], [spx, 7.22, spz], rot_y=-ang))
+            b.add("forged_iron", box_part([0.065, 0.62, 0.065], [spx, 7.22, spz], rot_y=ang))
             b.add("forged_iron", cone_part(0.058, 0.34, 4, [spx - math.sin(ang) * 0.06, 7.52, spz - math.cos(ang) * 0.06], rot_x=-0.34 * math.cos(ang), rot_z=0.34 * math.sin(ang)))
 
         if i % 2 == 0:
-            add_iron_wall_sconce(b, ax * 0.92, 2.55, 1.2 + (az - 1.2) * 0.92, yaw=-ang + math.pi, scale=0.92)
+            sconce_x = math.sin(pier_ang) * 9.68
+            sconce_z = 1.2 + math.cos(pier_ang) * 9.68
+            add_iron_wall_sconce(b, sconce_x, 2.55, sconce_z, yaw=pier_ang, scale=0.92)
         if i % 3 == 0:
             add_spiked_iron_brazier_cresset(b, ax * 0.82, 1.65, 1.2 + (az - 1.2) * 0.82, mount="pedestal", scale=1.08)
         elif i == 5:
@@ -3884,7 +3895,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         if i in (1, 3, 9, 11):
             std_x = math.sin(ang) * 8.65
             std_z = 1.2 + math.cos(ang) * 8.65
-            std_yaw = -ang + math.pi
+            std_yaw = ang
             b.add("courtyard_stone", frustum_part(0.68, 0.68, 0.50, 0.50, 0.52, [std_x, 0.0, std_z], rot_y=std_yaw))
             b.add("forged_iron", cyl_part(0.075, 6.85, 8, [std_x, 3.65, std_z]))
             b.add("royal_gold", torus_part(0.14, 0.038, 10, 5, [std_x, 5.95, std_z], axis="y"))

@@ -10,11 +10,11 @@
     576
   ],
   "ssaa": 2,
-  "elapsedSec": 18.87,
+  "elapsedSec": 18.76,
   "summary": {
     "cellsRendered": 4,
     "pairsEvaluated": 6,
-    "minPairwiseLabDistance": 19.406,
+    "minPairwiseLabDistance": 19.666,
     "pairwiseLabGateMin": 14.0,
     "maxSurfaceHighlightClipPct": 0.0,
     "maxRawHighlightClipPct": 0.0,
@@ -27,37 +27,37 @@
       "pair": "BL1_GOLDEN_STORM__vs__BL2_CRIMSON_DUSK",
       "cellA": "BL1_GOLDEN_STORM",
       "cellB": "BL2_CRIMSON_DUSK",
-      "labDistance": 19.406
+      "labDistance": 19.666
     },
     {
       "pair": "BL1_GOLDEN_STORM__vs__BL3_SILVER_MOONLIGHT",
       "cellA": "BL1_GOLDEN_STORM",
       "cellB": "BL3_SILVER_MOONLIGHT",
-      "labDistance": 31.915
+      "labDistance": 32.024
     },
     {
       "pair": "BL1_GOLDEN_STORM__vs__BL_NEG_BLOOD_ECLIPSE",
       "cellA": "BL1_GOLDEN_STORM",
       "cellB": "BL_NEG_BLOOD_ECLIPSE",
-      "labDistance": 33.411
+      "labDistance": 33.598
     },
     {
       "pair": "BL2_CRIMSON_DUSK__vs__BL3_SILVER_MOONLIGHT",
       "cellA": "BL2_CRIMSON_DUSK",
       "cellB": "BL3_SILVER_MOONLIGHT",
-      "labDistance": 35.781
+      "labDistance": 36.084
     },
     {
       "pair": "BL2_CRIMSON_DUSK__vs__BL_NEG_BLOOD_ECLIPSE",
       "cellA": "BL2_CRIMSON_DUSK",
       "cellB": "BL_NEG_BLOOD_ECLIPSE",
-      "labDistance": 23.272
+      "labDistance": 23.432
     },
     {
       "pair": "BL3_SILVER_MOONLIGHT__vs__BL_NEG_BLOOD_ECLIPSE",
       "cellA": "BL3_SILVER_MOONLIGHT",
       "cellB": "BL_NEG_BLOOD_ECLIPSE",
-      "labDistance": 24.511
+      "labDistance": 24.661
     }
   ],
   "cells": [
@@ -68,15 +68,15 @@
       "presetId": "GOLDEN_STORM_BREAK",
       "nodeId": "NODE_05",
       "ambientReadability": 0.348,
-      "meanSrgbLum": 0.3591,
-      "p15SrgbLum": 0.1641,
-      "labLMean": 38.223,
-      "labAMean": 0.503,
-      "labBMean": 18.592,
-      "labChromaMean": 18.764,
+      "meanSrgbLum": 0.3604,
+      "p15SrgbLum": 0.1649,
+      "labLMean": 38.374,
+      "labAMean": 0.512,
+      "labBMean": 18.683,
+      "labChromaMean": 18.852,
       "rawHighlightClipPct": 0.0,
       "surfaceHighlightClipPct": 0.0,
-      "renderSec": 6.13
+      "renderSec": 5.4
     },
     {
       "cellIndex": 2,
@@ -85,15 +85,15 @@
       "presetId": "CRIMSON_DUSK",
       "nodeId": "NODE_02",
       "ambientReadability": 0.326,
-      "meanSrgbLum": 0.2665,
-      "p15SrgbLum": 0.0926,
-      "labLMean": 29.508,
-      "labAMean": 17.77,
-      "labBMean": 17.013,
-      "labChromaMean": 25.009,
+      "meanSrgbLum": 0.2662,
+      "p15SrgbLum": 0.0932,
+      "labLMean": 29.526,
+      "labAMean": 18.01,
+      "labBMean": 17.171,
+      "labChromaMean": 25.266,
       "rawHighlightClipPct": 0.0,
       "surfaceHighlightClipPct": 0.0,
-      "renderSec": 5.16
+      "renderSec": 5.38
     },
     {
       "cellIndex": 3,
@@ -102,15 +102,15 @@
       "presetId": "SILVER_MOONLIGHT_TEMPEST",
       "nodeId": "NODE_05",
       "ambientReadability": 0.336,
-      "meanSrgbLum": 0.3052,
-      "p15SrgbLum": 0.1351,
-      "labLMean": 32.64,
-      "labAMean": -1.854,
-      "labBMean": -12.742,
-      "labChromaMean": 13.933,
+      "meanSrgbLum": 0.307,
+      "p15SrgbLum": 0.1363,
+      "labLMean": 32.832,
+      "labAMean": -1.857,
+      "labBMean": -12.769,
+      "labChromaMean": 13.992,
       "rawHighlightClipPct": 0.0,
       "surfaceHighlightClipPct": 0.0,
-      "renderSec": 2.75
+      "renderSec": 2.88
     },
     {
       "cellIndex": 4,
@@ -119,15 +119,15 @@
       "presetId": "BLOOD_ECLIPSE",
       "nodeId": "NODE_05",
       "ambientReadability": 0.358,
-      "meanSrgbLum": 0.1748,
-      "p15SrgbLum": 0.0523,
-      "labLMean": 18.852,
-      "labAMean": 16.242,
-      "labBMean": -3.619,
-      "labChromaMean": 18.34,
+      "meanSrgbLum": 0.1755,
+      "p15SrgbLum": 0.0534,
+      "labLMean": 18.934,
+      "labAMean": 16.368,
+      "labBMean": -3.666,
+      "labChromaMean": 18.464,
       "rawHighlightClipPct": 0.0,
       "surfaceHighlightClipPct": 0.0,
-      "renderSec": 2.96
+      "renderSec": 3.14
     }
   ]
 }

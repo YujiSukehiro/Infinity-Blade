@@ -9,21 +9,21 @@
     1280,
     752
   ],
-  "elapsedSec": 0.73,
+  "elapsedSec": 0.75,
   "summary": {
     "allPillarsVerified": true,
     "pillarsCount": 6,
-    "overallBlindCriticScore100": 97.18,
+    "overallBlindCriticScore100": 97.16,
     "maxSurfaceHighlightClipPct": 0.762,
     "goldPlatesLiveScores100": {
       "1": 100.0,
       "2": 99.23,
-      "3": 94.41,
-      "4": 95.28
+      "3": 94.84,
+      "4": 95.34
     },
-    "clipsAudited": 2680,
-    "maxArmorStretchRatio": 1.797,
-    "minBloodlinePairwiseLabDistance": 19.406,
+    "clipsAudited": 2795,
+    "maxArmorStretchRatio": 1.779,
+    "minBloodlinePairwiseLabDistance": 19.666,
     "modularPairingsAudited": 1116,
     "shopIconsAudited": 156,
     "cutscenesVerified": 18,
@@ -36,11 +36,11 @@
         1280,
         752
       ],
-      "meanSrgbLum": 0.3179,
-      "stdSrgbLum": 0.2106,
-      "p10Lum": 0.1061,
+      "meanSrgbLum": 0.3193,
+      "stdSrgbLum": 0.2103,
+      "p10Lum": 0.1082,
       "p95Lum": 0.8398,
-      "laplacianSharpness": 35.242
+      "laplacianSharpness": 35.598
     },
     {
       "pillarId": "PILLAR_02_HUMAN_REACTION_FAIRNESS",
@@ -60,11 +60,11 @@
         1280,
         752
       ],
-      "meanSrgbLum": 0.331,
-      "stdSrgbLum": 0.2072,
-      "p10Lum": 0.1044,
-      "p95Lum": 0.7689,
-      "laplacianSharpness": 56.34
+      "meanSrgbLum": 0.3311,
+      "stdSrgbLum": 0.2071,
+      "p10Lum": 0.1047,
+      "p95Lum": 0.7688,
+      "laplacianSharpness": 56.325
     },
     {
       "pillarId": "PILLAR_04_MODULAR_ARMORS_BACK_SCABBARD",
@@ -72,11 +72,11 @@
         1280,
         752
       ],
-      "meanSrgbLum": 0.2051,
-      "stdSrgbLum": 0.1434,
+      "meanSrgbLum": 0.2038,
+      "stdSrgbLum": 0.1444,
       "p10Lum": 0.0737,
-      "p95Lum": 0.4881,
-      "laplacianSharpness": 24.829
+      "p95Lum": 0.4856,
+      "laplacianSharpness": 24.337
     },
     {
       "pillarId": "PILLAR_05_UI_GAMEPAD_ACCESSIBILITY",
@@ -96,11 +96,11 @@
         1280,
         752
       ],
-      "meanSrgbLum": 0.2933,
-      "stdSrgbLum": 0.2063,
-      "p10Lum": 0.06,
-      "p95Lum": 0.6655,
-      "laplacianSharpness": 36.311
+      "meanSrgbLum": 0.2927,
+      "stdSrgbLum": 0.207,
+      "p10Lum": 0.0594,
+      "p95Lum": 0.6659,
+      "laplacianSharpness": 36.101
     }
   ]
 }

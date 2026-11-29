@@ -7,12 +7,12 @@
   "maxGripCentroidOffsetCm": 1.821,
   "maxFingerToHiltCm": 4.317,
   "minBladeForwardUpDot": 1.0,
-  "minBladeBodyClearanceMeters": 0.4925,
-  "minShieldOutwardDot": 0.8871,
-  "minShieldChestClearanceMeters": 0.2312,
+  "minBladeBodyClearanceMeters": 0.4926,
+  "minShieldOutwardDot": 0.978,
+  "minShieldChestClearanceMeters": 0.3445,
   "failures": [],
   "previewPath": "build/previews/iter20_all_54wpns_29shields_equipped.png",
-  "elapsedSec": 30.35,
+  "elapsedSec": 28.63,
   "weapons": [
     {
       "id": "wpn_01",
@@ -399,7 +399,7 @@
       "name": "Wooden Shield",
       "armorId": "arm_01",
       "triangles": 18006,
-      "outwardDot": 0.969,
+      "outwardDot": 0.978,
       "strapZMinM": -0.0443
     },
     {
@@ -407,7 +407,7 @@
       "name": "Iron Guard",
       "armorId": "arm_03",
       "triangles": 12422,
-      "outwardDot": 0.969,
+      "outwardDot": 0.978,
       "strapZMinM": -0.0474
     },
     {
@@ -415,7 +415,7 @@
       "name": "Grummun",
       "armorId": "arm_03",
       "triangles": 12638,
-      "outwardDot": 0.969,
+      "outwardDot": 0.978,
       "strapZMinM": -0.0408
     },
     {
@@ -423,7 +423,7 @@
       "name": "Aegis",
       "armorId": "arm_04",
       "triangles": 12334,
-      "outwardDot": 0.969,
+      "outwardDot": 0.978,
       "strapZMinM": -0.0432
     },
     {
@@ -431,7 +431,7 @@
       "name": "Osseous",
       "armorId": "arm_07",
       "triangles": 16006,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.038
     },
     {
@@ -439,7 +439,7 @@
       "name": "Odin Guard",
       "armorId": "arm_06",
       "triangles": 12718,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0417
     },
     {
@@ -447,7 +447,7 @@
       "name": "Dorn",
       "armorId": "arm_07",
       "triangles": 12342,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0468
     },
     {
@@ -455,7 +455,7 @@
       "name": "Prime",
       "armorId": "arm_08",
       "triangles": 12406,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0427
     },
     {
@@ -463,7 +463,7 @@
       "name": "Supreme Shield",
       "armorId": "arm_09",
       "triangles": 12546,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0438
     },
     {
@@ -471,7 +471,7 @@
       "name": "Silverlight",
       "armorId": "arm_05",
       "triangles": 12418,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0437
     },
     {
@@ -479,7 +479,7 @@
       "name": "Ruby Shield",
       "armorId": "arm_02",
       "triangles": 12434,
-      "outwardDot": 0.969,
+      "outwardDot": 0.978,
       "strapZMinM": -0.0429
     },
     {
@@ -487,7 +487,7 @@
       "name": "Sunstorm",
       "armorId": "arm_06",
       "triangles": 9686,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0371
     },
     {
@@ -495,7 +495,7 @@
       "name": "Hailstone",
       "armorId": "arm_04",
       "triangles": 12526,
-      "outwardDot": 0.969,
+      "outwardDot": 0.978,
       "strapZMinM": -0.0389
     },
     {
@@ -503,7 +503,7 @@
       "name": "The Wall",
       "armorId": "arm_04",
       "triangles": 12390,
-      "outwardDot": 0.969,
+      "outwardDot": 0.978,
       "strapZMinM": -0.0362
     },
     {
@@ -511,7 +511,7 @@
       "name": "Norsal",
       "armorId": "arm_06",
       "triangles": 12646,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0447
     },
     {
@@ -519,7 +519,7 @@
       "name": "Elith",
       "armorId": "arm_07",
       "triangles": 12442,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0407
     },
     {
@@ -527,7 +527,7 @@
       "name": "The Maiden",
       "armorId": "arm_08",
       "triangles": 12934,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0357
     },
     {
@@ -535,7 +535,7 @@
       "name": "The Patriot",
       "armorId": "arm_09",
       "triangles": 12126,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0424
     },
     {
@@ -543,7 +543,7 @@
       "name": "Gnash",
       "armorId": "arm_01",
       "triangles": 12834,
-      "outwardDot": 0.969,
+      "outwardDot": 0.978,
       "strapZMinM": -0.0409
     },
     {
@@ -551,7 +551,7 @@
       "name": "Cloven",
       "armorId": "arm_02",
       "triangles": 11974,
-      "outwardDot": 0.969,
+      "outwardDot": 0.978,
       "strapZMinM": -0.0418
     },
     {
@@ -559,7 +559,7 @@
       "name": "Maximus",
       "armorId": "arm_03",
       "triangles": 12122,
-      "outwardDot": 0.969,
+      "outwardDot": 0.978,
       "strapZMinM": -0.038
     },
     {
@@ -567,7 +567,7 @@
       "name": "Terrapin",
       "armorId": "arm_04",
       "triangles": 11942,
-      "outwardDot": 0.969,
+      "outwardDot": 0.978,
       "strapZMinM": -0.0402
     },
     {
@@ -575,7 +575,7 @@
       "name": "Phoenix Guard",
       "armorId": "arm_05",
       "triangles": 12122,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0386
     },
     {
@@ -583,7 +583,7 @@
       "name": "Hexan",
       "armorId": "arm_06",
       "triangles": 12246,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0408
     },
     {
@@ -591,7 +591,7 @@
       "name": "Dragoor Bone",
       "armorId": "arm_07",
       "triangles": 15550,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0369
     },
     {
@@ -599,7 +599,7 @@
       "name": "Foundry",
       "armorId": "arm_08",
       "triangles": 12086,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0356
     },
     {
@@ -607,7 +607,7 @@
       "name": "Vulcanis",
       "armorId": "arm_09",
       "triangles": 11974,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0405
     },
     {
@@ -615,7 +615,7 @@
       "name": "Tempest",
       "armorId": "arm_08",
       "triangles": 12006,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0398
     },
     {
@@ -623,7 +623,7 @@
       "name": "Dark Tempest",
       "armorId": "arm_09",
       "triangles": 11982,
-      "outwardDot": 0.887,
+      "outwardDot": 0.999,
       "strapZMinM": -0.0398
     }
   ]
