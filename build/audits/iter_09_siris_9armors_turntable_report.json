@@ -1,13 +1,24 @@
 {
   "setsAudited": 9,
   "cellsRendered": 27,
+  "turntableAnglesDeg": [
+    0.0,
+    35.0,
+    180.0
+  ],
+  "neckOccipitalGapCount": 0,
+  "omegaTabardDarkSlitPixels": 0,
+  "minOmegaTabardCenterLum": 130.81,
+  "minTwoToneLumContrast": 0.1891,
+  "minEffPbrSpan": 0.4627,
   "failures": [],
-  "previewPath": "build/previews/iter09_siris_9armors_turntable.png",
-  "elapsedSec": 15.46,
+  "previewPath": "build/previews/iter17_siris_9armors_turntable.png",
+  "legacyPreviewPath": "build/previews/iter09_siris_9armors_turntable.png",
+  "elapsedSec": 20.28,
   "panoplies": [
     {
       "armorId": "arm_01",
-      "setTitle": "Set 01: Leather Starter",
+      "setTitle": "Set 01: Original Gunmetal",
       "loadout": {
         "helmet": "hlm_01",
         "weapon": "wpn_01",
@@ -25,7 +36,10 @@
         "totalEquipped": 67921
       },
       "rearNapeVertexCount": 745,
-      "shieldStrapZMinMeters": -0.0443
+      "helmBaseYLocalMeters": 0.002,
+      "shieldStrapZMinMeters": -0.0443,
+      "twoToneLumContrast": 0.2708,
+      "effPbrSpan": 0.5255
     },
     {
       "armorId": "arm_02",
@@ -47,7 +61,10 @@
         "totalEquipped": 57599
       },
       "rearNapeVertexCount": 745,
-      "shieldStrapZMinMeters": -0.038
+      "helmBaseYLocalMeters": 0.002,
+      "shieldStrapZMinMeters": -0.038,
+      "twoToneLumContrast": 0.3051,
+      "effPbrSpan": 0.4627
     },
     {
       "armorId": "arm_03",
@@ -69,7 +86,10 @@
         "totalEquipped": 65659
       },
       "rearNapeVertexCount": 745,
-      "shieldStrapZMinMeters": -0.0474
+      "helmBaseYLocalMeters": 0.002,
+      "shieldStrapZMinMeters": -0.0474,
+      "twoToneLumContrast": 0.4507,
+      "effPbrSpan": 0.5451
     },
     {
       "armorId": "arm_04",
@@ -91,7 +111,10 @@
         "totalEquipped": 67439
       },
       "rearNapeVertexCount": 745,
-      "shieldStrapZMinMeters": -0.0362
+      "helmBaseYLocalMeters": 0.002,
+      "shieldStrapZMinMeters": -0.0362,
+      "twoToneLumContrast": 0.3024,
+      "effPbrSpan": 0.5333
     },
     {
       "armorId": "arm_05",
@@ -113,7 +136,10 @@
         "totalEquipped": 57711
       },
       "rearNapeVertexCount": 745,
-      "shieldStrapZMinMeters": -0.0437
+      "helmBaseYLocalMeters": 0.002,
+      "shieldStrapZMinMeters": -0.0437,
+      "twoToneLumContrast": 0.4695,
+      "effPbrSpan": 0.8235
     },
     {
       "armorId": "arm_06",
@@ -135,7 +161,10 @@
         "totalEquipped": 68267
       },
       "rearNapeVertexCount": 1245,
-      "shieldStrapZMinMeters": -0.0371
+      "helmBaseYLocalMeters": -0.002,
+      "shieldStrapZMinMeters": -0.0371,
+      "twoToneLumContrast": 0.5766,
+      "effPbrSpan": 0.9216
     },
     {
       "armorId": "arm_07",
@@ -157,7 +186,10 @@
         "totalEquipped": 65677
       },
       "rearNapeVertexCount": 745,
-      "shieldStrapZMinMeters": -0.0369
+      "helmBaseYLocalMeters": 0.002,
+      "shieldStrapZMinMeters": -0.0369,
+      "twoToneLumContrast": 0.2813,
+      "effPbrSpan": 0.8235
     },
     {
       "armorId": "arm_08",
@@ -179,7 +211,10 @@
         "totalEquipped": 69917
       },
       "rearNapeVertexCount": 763,
-      "shieldStrapZMinMeters": -0.0398
+      "helmBaseYLocalMeters": 0.002,
+      "shieldStrapZMinMeters": -0.0398,
+      "twoToneLumContrast": 0.5512,
+      "effPbrSpan": 0.8039
     },
     {
       "armorId": "arm_09",
@@ -201,7 +236,10 @@
         "totalEquipped": 55373
       },
       "rearNapeVertexCount": 763,
-      "shieldStrapZMinMeters": -0.0398
+      "helmBaseYLocalMeters": 0.002,
+      "shieldStrapZMinMeters": -0.0398,
+      "twoToneLumContrast": 0.1891,
+      "effPbrSpan": 0.8118
     }
   ]
 }

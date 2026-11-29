@@ -18,7 +18,7 @@ import {
   normalizeSubtitleSize,
   resolveColorblindPalette,
 } from "./combat_hud.js";
-import { CharacterStoreUI } from "./character_store_ui.js";
+import { CharacterStoreUI, formatCareerChronicle } from "./character_store_ui.js";
 import { VictoryDefeatModals } from "./victory_defeat_modals.js";
 import { ArenaPvPHUD } from "./arena_pvp_hud.js";
 import { resolveIB1MusicTrack } from "../audio/webaudio_mixer.js";
@@ -30,6 +30,7 @@ export {
   REDUCED_MOTION_SCALES,
   COLORBLIND_PALETTES,
   resolveColorblindPalette,
+  formatCareerChronicle,
 };
 
 export const ACCESSIBILITY_STORAGE_KEY = "ib1_2010_accessibility_options";
@@ -942,7 +943,12 @@ function pairOverlapArea(a, b) {
  * Cycle 22: Mounts `screenKey` on `ui` and audits exact responsive CSS bounding boxes,
  * pairwise `0 px²` overlap, viewport containment, touch targets, and Store `>= 42%` 3D stage clearance.
  */
-export function auditScreenViewportCell(ui, screenKey, vpSpec, { catalog = [], victoryOptions = null } = {}) {
+export function auditScreenViewportCell(
+  ui,
+  screenKey,
+  vpSpec,
+  { catalog = [], victoryOptions = null, statsOptions = null } = {}
+) {
   const W = vpSpec.width;
   const H = vpSpec.height;
   const st = vpSpec.safeInsets.top;
@@ -1142,20 +1148,35 @@ export function auditScreenViewportCell(ui, screenKey, vpSpec, { catalog = [], v
     }
 
     case "08_STORE_STATS": {
-      ui.characterStoreUI.update({ catalog, unspentStatPoints: 4, gold: 250000, potions: 2 });
+      ui.characterStoreUI.update({
+        catalog,
+        unspentStatPoints: 4,
+        gold: 250000,
+        potions: 2,
+        ...(statsOptions || {}),
+      });
       ui.showScreen(UI_SCREENS.CHARACTER_STORE, { viewMode: "STATS", openOptions: false, autoMusic: false });
-      mountedNodeCount = ui.characterStoreUI.el.querySelectorAll("[data-alloc-stat]").length;
+      mountedNodeCount =
+        ui.characterStoreUI.el.querySelectorAll("[data-alloc-stat]").length +
+        ui.characterStoreUI.el.querySelectorAll("[data-career-chronicle]").length;
       const railW = isQhd ? Math.min(Math.round(W * 0.32), 480) : isCompact ? Math.min(Math.round(W * 0.37), 252) : Math.min(Math.round(W * 0.40), 460);
       const cardW = isQhd ? 440 : isCompact ? Math.min(308, Math.round(W * 0.48)) : Math.min(390, Math.round(W * 0.50));
       const cardH = isCompact ? 88 : 108;
       const topBarW = W - railW - sr - 16;
       const topBarH = isCompact ? 36 : 40;
+      const filterBarH = isCompact ? 36 : 40;
+      const railHeadH = isCompact ? 34 : 38;
+      const chronH = isCompact ? 82 : 94;
+      const statsBodyAvailH = Math.max(96, H - st - sb - railHeadH - filterBarH - chronH - 12);
       namedBoxes = [
-        ["statsLeftRail", rectBox(0, 0, railW, H)],
+        ["statsRailHeader", rectBox(0, st, railW, railHeadH)],
+        ["statsAllocAndUtilBody", rectBox(0, st + railHeadH + 4, railW, statsBodyAvailH)],
+        ["statsCareerChronicle", rectBox(0, st + railHeadH + 4 + statsBodyAvailH + 4, railW, chronH)],
+        ["statsBottomFilterBar", rectBox(0, H - sb - filterBarH, railW, filterBarH)],
         ["statsRightTopBar", rectBox(railW + 10, st + 6, topBarW, topBarH)],
         ["statsDetailCard", rectBox(W - sr - 8 - cardW, H - sb - 6 - cardH, cardW, cardH)],
       ];
-      interactiveIndices = [1];
+      interactiveIndices = [3, 4];
       const occludedArea = railW * H + topBarW * topBarH + cardW * cardH;
       unobstructedTurntableRatio = Math.max(0, (W * H - occludedArea) / (W * H));
       break;

@@ -5873,6 +5873,297 @@ test('Cycle 24 Post-Duel Combat Craft Telemetry & Rank Evaluator (S+ Flawless / 
   game.destroy();
 });
 
+/* -------------------------------------------------------------------------- */
+/* Test 35: Cycle 25 4-Tier Weapon-Weight Feel & Cumulative CareerStats        */
+/* -------------------------------------------------------------------------- */
+
+test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_CLEAVER + INFINITY_RELIC) & Cumulative CareerStats Persistence', async () => {
+  const {
+    WEAPON_WEIGHT_CLASSES,
+    resolveWeaponWeightClass,
+    resolveWeaponWeightProfile,
+    computeComboEscalationProfile,
+    CombatFSM,
+    DUEL_STATES,
+    FIXED_DT,
+    HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
+  } = await import('../public/js/combat/combat_fsm.js');
+  const { ALL_ITEMS, ITEMS_BY_ID } = await import('../public/js/data/items_db.js');
+  const { DIR } = await import('../public/js/combat/gestures.js');
+  const { InfinityBladeGame, HeadlessSceneRenderer } = await import('../public/js/main.js');
+  const { completePrologueNormal } = await import('../public/js/game/bloodlines.js');
+
+  // 1) All 54 IB1 weapons classify cleanly into the 4 canonical `WEAPON_WEIGHT_CLASSES`
+  assert.deepEqual(WEAPON_WEIGHT_CLASSES, [
+    'LIGHT_AGILE',
+    'BALANCED_SWORD',
+    'HEAVY_CLEAVER',
+    'INFINITY_RELIC',
+  ]);
+  assert.equal(Object.isFrozen(WEAPON_WEIGHT_CLASSES), true);
+
+  const allWeapons = ALL_ITEMS.filter((it) => it.slot === 'weapon');
+  assert.equal(allWeapons.length, 54);
+  const countsByTier = new Map(WEAPON_WEIGHT_CLASSES.map((c) => [c, 0]));
+  for (const wpn of allWeapons) {
+    const clsFromObj = resolveWeaponWeightClass(wpn);
+    const clsFromId = resolveWeaponWeightClass(wpn.id);
+    assert.equal(clsFromObj, clsFromId, `String ID and object must classify ${wpn.id} identically`);
+    assert.equal(WEAPON_WEIGHT_CLASSES.includes(clsFromObj), true);
+    countsByTier.set(clsFromObj, (countsByTier.get(clsFromObj) || 0) + 1);
+  }
+  for (const cls of WEAPON_WEIGHT_CLASSES) {
+    assert.ok((countsByTier.get(cls) || 0) >= 3, `${cls} must cover at least 3 weapons`);
+  }
+
+  // Canonical exemplar checks from `#347` Section 2
+  assert.equal(resolveWeaponWeightClass('wpn_20'), 'LIGHT_AGILE');   // Lady Finger
+  assert.equal(resolveWeaponWeightClass('wpn_02'), 'LIGHT_AGILE');   // Talon
+  assert.equal(resolveWeaponWeightClass('wpn_23'), 'LIGHT_AGILE');   // Ruin
+  assert.equal(resolveWeaponWeightClass('wpn_01'), 'BALANCED_SWORD'); // Steel Sword
+  assert.equal(resolveWeaponWeightClass('wpn_04'), 'BALANCED_SWORD'); // Dawn Blade
+  assert.equal(resolveWeaponWeightClass('wpn_31'), 'HEAVY_CLEAVER'); // Brunt
+  assert.equal(resolveWeaponWeightClass('wpn_28'), 'HEAVY_CLEAVER'); // Kraken
+  assert.equal(resolveWeaponWeightClass('wpn_36'), 'HEAVY_CLEAVER'); // Forge
+  assert.equal(resolveWeaponWeightClass('wpn_43'), 'INFINITY_RELIC'); // The Infinity Blade
+  assert.equal(resolveWeaponWeightClass('wpn_44'), 'INFINITY_RELIC'); // Dragoor Blade
+  assert.equal(resolveWeaponWeightClass('wpn_52'), 'INFINITY_RELIC'); // Shard
+
+  // 2) Strict monotonic `LIGHT_AGILE < BALANCED_SWORD < HEAVY_CLEAVER` hitstop, camera punch, & sparks + `INFINITY_RELIC` flare
+  const lightProf = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_20);    // Lady Finger
+  const balancedProf = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_01); // Steel Sword
+  const heavyProf = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_31);    // Brunt
+  const relicProf = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_43);    // The Infinity Blade
+
+  assert.equal(lightProf.strikeHitstopSec, 0.030);
+  assert.equal(balancedProf.strikeHitstopSec, 0.044);
+  assert.equal(heavyProf.strikeHitstopSec, 0.064);
+  assert.equal(relicProf.strikeHitstopSec, 0.058);
+
+  assert.ok(
+    lightProf.strikeHitstopSec < balancedProf.strikeHitstopSec &&
+      balancedProf.strikeHitstopSec < heavyProf.strikeHitstopSec
+  );
+  assert.ok(
+    lightProf.baseHitstopSec < balancedProf.baseHitstopSec &&
+      balancedProf.baseHitstopSec < heavyProf.baseHitstopSec
+  );
+  assert.ok(
+    lightProf.cameraImpulseScale < balancedProf.cameraImpulseScale &&
+      balancedProf.cameraImpulseScale < heavyProf.cameraImpulseScale
+  );
+  assert.equal(lightProf.cameraImpulseScale, 0.85);
+  assert.equal(balancedProf.cameraImpulseScale, 1.00);
+  assert.equal(relicProf.cameraImpulseScale, 1.18);
+  assert.equal(heavyProf.cameraImpulseScale, 1.22);
+
+  for (const comboSample of [
+    { hitNumber: 1, isFinisher: false },
+    { hitNumber: 3, isFinisher: true, tier: 'HUGE', tierRank: 1 },
+    { hitNumber: 5, isFinisher: true, tier: 'ULTRA', tierRank: 3 },
+  ]) {
+    const eLight = computeComboEscalationProfile(comboSample, lightProf, false);
+    const eBal = computeComboEscalationProfile(comboSample, balancedProf, false);
+    const eHeavy = computeComboEscalationProfile(comboSample, heavyProf, false);
+    const eRelic = computeComboEscalationProfile(comboSample, relicProf, false);
+
+    assert.ok(eLight.hitstopSec < eBal.hitstopSec && eBal.hitstopSec < eHeavy.hitstopSec);
+    assert.ok(
+      eLight.cameraPunchStrength < eBal.cameraPunchStrength &&
+        eBal.cameraPunchStrength < eHeavy.cameraPunchStrength
+    );
+    assert.ok(eLight.sparkCount < eBal.sparkCount && eBal.sparkCount < eHeavy.sparkCount);
+    assert.ok(
+      eRelic.sparkCount > eHeavy.sparkCount,
+      'INFINITY_RELIC must emit extra resonant spark flare above standard heavy blades'
+    );
+  }
+
+  // Verify 100% of enemy Titan windups stay strictly >= 420 / 520 / 620ms across all 4 player weapon tiers!
+  for (const wpn of [ITEMS_BY_ID.wpn_20, ITEMS_BY_ID.wpn_01, ITEMS_BY_ID.wpn_31, ITEMS_BY_ID.wpn_43]) {
+    const fsm = new CombatFSM({
+      autoEngage: true,
+      skipIntro: true,
+      playerSpec: { weapon: wpn },
+      titanSpec: { id: 'titan_07', level: 100, speedScalar: 1.35 },
+    });
+    for (const strike of [
+      { attackCategory: 'WEAPON_LIGHT', trajectory: 'L -> R', windupDurationSec: 0.20, parryable: true },
+      { attackCategory: 'SHIELD_BASH', trajectory: 'Center', windupDurationSec: 0.20, parryable: false },
+      {
+        attackCategory: 'WEAPON_HEAVY',
+        trajectory: 'Up -> Down',
+        windupDurationSec: 0.20,
+        parryable: false,
+        blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+      },
+    ]) {
+      fsm.startTitanChain([strike]);
+      const expectedFloor =
+        strike.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE'
+          ? HUMAN_PLAYABLE_WINDUP_CAPS_SEC.UNBLOCKABLE_HEAVY_MIN_SEC
+          : strike.attackCategory === 'SHIELD_BASH'
+            ? HUMAN_PLAYABLE_WINDUP_CAPS_SEC.SHIELD_BREAK_KICK_MIN_SEC
+            : HUMAN_PLAYABLE_WINDUP_CAPS_SEC.LIGHT_MIN_SEC;
+      assert.ok(fsm.currentSwing.scaledWindupSec >= expectedFloor - 1e-6);
+    }
+  }
+
+  // 3) Live `InfinityBladeGame` cumulative `careerStats` persistence & Character `STATS` UI payload
+  const memStore = new Map();
+  const storage = {
+    getItem: (k) => (memStore.has(k) ? memStore.get(k) : null),
+    setItem: (k, v) => memStore.set(k, String(v)),
+    removeItem: (k) => memStore.delete(k),
+  };
+
+  let lastStoreUpdatePayload = null;
+  const noopProxy = new Proxy({}, { get: () => () => {} });
+  const game = new InfinityBladeGame({
+    renderer: new HeadlessSceneRenderer(960, 540),
+    storageBackend: storage,
+  });
+  game.ui = {
+    combatHUD: noopProxy,
+    explorationHUD: noopProxy,
+    characterStoreUI: {
+      update: (payload) => {
+        lastStoreUpdatePayload = payload;
+      },
+      show() {},
+      hide() {},
+    },
+    showScreen() {},
+    showAchievementToast() {},
+    setDodgeButtonScale() {},
+    setInputMode() {},
+    on: (action, handler) => {
+      game._testUiHandler = handler;
+    },
+  };
+  game._bindUIActions();
+
+  completePrologueNormal(game.slot, {});
+
+  // Duel 1 (`NODE_01`): Flawless Victory with a 3-Hit HUGE Combo (`L -> R -> L`)
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+  game.combatFSM.titan.parriesRequiredToBreak = 1;
+  game.combatFSM.titan.hp = 600;
+  game.combatFSM.startTitanChain([
+    {
+      moveName: 'Career Audit Slash',
+      attackCategory: 'WEAPON_HEAVY',
+      clashChanceOnParry: 0,
+      trajectory: 'L -> R',
+      windupDurationSec: 0.62,
+      parryable: true,
+      isFinalChainPip: true,
+      triggersBreakOnDefense: { parry: true },
+    },
+  ]);
+  while (game.combatFSM.state === DUEL_STATES.TITAN_WINDUP) {
+    game.stepFrame(FIXED_DT);
+  }
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L });
+  assert.equal(game.combatFSM.state, DUEL_STATES.BREAK_STUN_WINDOW);
+  for (const d of [DIR.L, DIR.R, DIR.L]) {
+    while (game.combatFSM.hitstopTimerSec > 0 || !game.combatFSM.slashBuffer.canOffensiveCancel()) {
+      game.stepFrame(FIXED_DT);
+    }
+    game.combatFSM.titan.hp = d === DIR.L && game.combatFSM.comboTracker.history.length === 2 ? 1 : 500;
+    game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: d });
+    game.stepFrame(FIXED_DT);
+  }
+  for (let i = 0; i < 200 && game.phase === 'COMBAT'; i += 1) {
+    game.stepFrame(FIXED_DT);
+  }
+  while (game.phase === 'VICTORY_SHEATHE') {
+    game.stepFrame(FIXED_DT);
+  }
+  await new Promise((r) => setTimeout(r, 10));
+
+  let cs = game.getCareerStats();
+  assert.equal(cs.titansSlain, 1);
+  assert.equal(cs.flawlessVictories, 1);
+  assert.equal(cs.highestComboChain, 3);
+
+  // Trigger Ending A (`THRONE_CHOICE_JOIN`), Ending B (`NODE_11`), and Ending C (`NODE_18` Phase 2)
+  await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
+  game.combatFSM._enterState(DUEL_STATES.RAIDRIAR_THRONE_CHOICE, 8.0);
+  await game._testUiHandler('THRONE_CHOICE_JOIN', {});
+  assert.deepEqual(game.getCareerStats().endingsUnlocked, ['ENDING_A']);
+
+  game.slot.currentNodeId = 'NODE_11';
+  await game.continueAfterVictoryModal();
+  assert.deepEqual(game.getCareerStats().endingsUnlocked, ['ENDING_A', 'ENDING_B']);
+
+  game.slot.currentNodeId = 'NODE_18';
+  game.rebirthPhase = 2;
+  await game.continueAfterVictoryModal();
+  assert.deepEqual(game.getCareerStats().endingsUnlocked, ['ENDING_A', 'ENDING_B', 'ENDING_C']);
+
+  // Survivor Mode Wave 1 Victory -> increments `titansSlain` (`2`) & `survivorBestWave` (`1`)
+  await game.startSurvivorMode();
+  game.combatFSM.titan.parriesRequiredToBreak = 1;
+  game.combatFSM.titan.hp = 5;
+  game.combatFSM.startTitanChain([
+    {
+      moveName: 'Survivor Wave 1 Strike',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.50,
+      parryable: true,
+      isFinalChainPip: true,
+      triggersBreakOnDefense: { parry: true },
+    },
+  ]);
+  while (game.combatFSM.state === DUEL_STATES.TITAN_WINDUP) {
+    game.stepFrame(FIXED_DT);
+  }
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L });
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R });
+  for (let i = 0; i < 200 && game.combatFSM.state !== DUEL_STATES.VICTORY_SUMMARY; i += 1) {
+    game.stepFrame(FIXED_DT);
+  }
+  await new Promise((r) => setTimeout(r, 10));
+
+  cs = game.getCareerStats();
+  assert.equal(cs.titansSlain, 2);
+  assert.equal(cs.flawlessVictories, 2);
+  assert.equal(cs.highestComboChain, 3);
+  assert.equal(cs.survivorBestWave, 1);
+  assert.deepEqual(cs.endingsUnlocked, ['ENDING_A', 'ENDING_B', 'ENDING_C']);
+
+  // Verify `openCharacterStore()` passes `careerStats` into Character `STATS` UI payload!
+  await game.openCharacterStore({ category: 'weapon' });
+  assert.ok(lastStoreUpdatePayload?.careerStats, 'Character Store UI payload must include careerStats');
+  assert.equal(lastStoreUpdatePayload.careerStats.titansSlain, 2);
+  assert.equal(lastStoreUpdatePayload.careerStats.flawlessVictories, 2);
+  assert.equal(lastStoreUpdatePayload.careerStats.highestComboChain, 3);
+  assert.equal(lastStoreUpdatePayload.careerStats.survivorBestWave, 1);
+  assert.equal(lastStoreUpdatePayload.careerStats.totalItems, 146);
+  assert.equal(lastStoreUpdatePayload.careerStats.totalAchievements, 15);
+  assert.deepEqual(lastStoreUpdatePayload.careerStats.endingsUnlocked, [
+    'ENDING_A',
+    'ENDING_B',
+    'ENDING_C',
+  ]);
+  game.destroy();
+
+  // Cold reboot on the same `storageBackend` preserves cumulative `careerStats` 100%!
+  const rebootedGame = new InfinityBladeGame({
+    renderer: new HeadlessSceneRenderer(960, 540),
+    storageBackend: storage,
+  });
+  const rebootCs = rebootedGame.getCareerStats();
+  assert.equal(rebootCs.titansSlain, 2);
+  assert.equal(rebootCs.flawlessVictories, 2);
+  assert.equal(rebootCs.highestComboChain, 3);
+  assert.equal(rebootCs.survivorBestWave, 1);
+  assert.deepEqual(rebootCs.endingsUnlocked, ['ENDING_A', 'ENDING_B', 'ENDING_C']);
+  rebootedGame.destroy();
+});
+
 
 
 

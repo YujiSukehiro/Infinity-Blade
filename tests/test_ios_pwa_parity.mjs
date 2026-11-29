@@ -377,3 +377,289 @@ test('5. Native iPhone / iPad WKWebView Swift Wrapper (ios/InfinityBladeWrapper/
   assert.doesNotMatch(infoPlist, /UIInterfaceOrientationPortrait/, 'iOS Info.plist must lock strictly to Landscape');
   assert.ok(readmeXcode.length > 100);
 });
+
+test('6. Cycle 25 Live Ephemeral-Port serve_https_lan.py HTTP 200 / 206 Partial Content / HEAD / MIME / SIGTERM End-to-End Gate', async () => {
+  const { spawn } = await import('node:child_process');
+  const http = await import('node:http');
+
+  const venvPy = path.join(ROOT_DIR, '.venv', 'bin', 'python');
+  const pythonBin = fs.existsSync(venvPy) ? venvPy : 'python3';
+  const serverScript = path.join(ROOT_DIR, 'scripts', 'serve_https_lan.py');
+
+  // Spawn a real child `serve_https_lan.py` process on 127.0.0.1 with ephemeral OS port `--port 0`
+  const proc = spawn(pythonBin, [serverScript, '--host', '127.0.0.1', '--port', '0', '--stdio-rpc'], {
+    cwd: ROOT_DIR,
+    env: { ...process.env, IB_QUIET_LOGS: '1', PYTHONUNBUFFERED: '1' },
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+
+  let stdoutAcc = '';
+  let stdoutLineBuf = '';
+  let stderrAcc = '';
+  let nextRpcId = 1;
+  let useStdioFallback = false;
+  const pendingRpc = new Map();
+
+  proc.stderr.on('data', (chunk) => {
+    stderrAcc += chunk.toString('utf8');
+  });
+
+  proc.stdout.on('data', (chunk) => {
+    const str = chunk.toString('utf8');
+    stdoutAcc += str;
+    stdoutLineBuf += str;
+    let nlIdx;
+    while ((nlIdx = stdoutLineBuf.indexOf('\n')) >= 0) {
+      const line = stdoutLineBuf.slice(0, nlIdx).trim();
+      stdoutLineBuf = stdoutLineBuf.slice(nlIdx + 1);
+      if (line.startsWith('STDIO_HTTP_RESP:')) {
+        const parsed = JSON.parse(line.slice('STDIO_HTTP_RESP:'.length));
+        const waiter = pendingRpc.get(parsed.id);
+        if (waiter) {
+          pendingRpc.delete(parsed.id);
+          if (parsed.error) waiter.reject(new Error(parsed.error));
+          else waiter.resolve(Buffer.from(parsed.rawRespB64, 'base64'));
+        }
+      }
+    }
+  });
+
+  const waitForBoundPort = () =>
+    new Promise((resolve, reject) => {
+      const mExisting = stdoutAcc.match(/HTTP\s+server listening on http:\/\/localhost:(\d+)/);
+      if (mExisting) {
+        resolve(Number(mExisting[1]));
+        return;
+      }
+      const timer = setTimeout(() => {
+        reject(new Error(`Timed out waiting for serve_https_lan.py banner (stdout=${stdoutAcc}, stderr=${stderrAcc})`));
+      }, 5000);
+
+      proc.on('error', (err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+      proc.on('exit', (code, sig) => {
+        clearTimeout(timer);
+        reject(new Error(`serve_https_lan.py exited prematurely (code=${code}, sig=${sig}, stderr=${stderrAcc})`));
+      });
+      const onData = () => {
+        const m = stdoutAcc.match(/HTTP\s+server listening on http:\/\/localhost:(\d+)/);
+        if (m) {
+          clearTimeout(timer);
+          proc.stdout.off('data', onData);
+          resolve(Number(m[1]));
+        }
+      };
+      proc.stdout.on('data', onData);
+    });
+
+  const parseRawHttp11Response = (rawBuf) => {
+    const sep = Buffer.from('\r\n\r\n');
+    const idx = rawBuf.indexOf(sep);
+    assert.ok(idx >= 0, 'Expected CRLFCRLF header boundary in HTTP/1.1 wire response');
+    const headText = rawBuf.subarray(0, idx).toString('latin1');
+    const body = rawBuf.subarray(idx + 4);
+    const lines = headText.split('\r\n');
+    const statusMatch = lines[0].match(/^HTTP\/1\.\d\s+(\d+)/);
+    assert.ok(statusMatch, `Invalid HTTP status line: ${lines[0]}`);
+    const headers = {};
+    for (let i = 1; i < lines.length; i += 1) {
+      const colon = lines[i].indexOf(':');
+      if (colon > 0) {
+        const k = lines[i].slice(0, colon).trim().toLowerCase();
+        const v = lines[i].slice(colon + 1).trim();
+        headers[k] = v;
+      }
+    }
+    return { status: Number(statusMatch[1]), headers, body };
+  };
+
+  const stdioHttpRequest = (port, method, urlPath, headers = {}) =>
+    new Promise((resolve, reject) => {
+      const id = nextRpcId++;
+      const hdrLines = [`Host: 127.0.0.1:${port}`, 'Connection: close'];
+      for (const [k, v] of Object.entries(headers)) {
+        hdrLines.push(`${k}: ${v}`);
+      }
+      const rawHttp = `${method} ${urlPath} HTTP/1.1\r\n${hdrLines.join('\r\n')}\r\n\r\n`;
+      pendingRpc.set(id, {
+        resolve: (rawRespBuf) => resolve(parseRawHttp11Response(rawRespBuf)),
+        reject,
+      });
+      proc.stdin.write(JSON.stringify({ id, rawHttp }) + '\n');
+    });
+
+  const tcpHttpRequest = (port, method, urlPath, headers = {}) =>
+    new Promise((resolve, reject) => {
+      const req = http.request(
+        {
+          hostname: '127.0.0.1',
+          port,
+          method,
+          path: urlPath,
+          headers: { Connection: 'close', ...headers },
+        },
+        (res) => {
+          const chunks = [];
+          res.on('data', (c) => chunks.push(c));
+          res.on('end', () => {
+            resolve({
+              status: res.statusCode,
+              headers: res.headers,
+              body: Buffer.concat(chunks),
+            });
+          });
+        }
+      );
+      req.on('error', reject);
+      req.end();
+    });
+
+  const rawHttpRequest = async (port, method, urlPath, headers = {}) => {
+    if (!useStdioFallback) {
+      try {
+        return await tcpHttpRequest(port, method, urlPath, headers);
+      } catch (err) {
+        if (err && (err.code === 'EPERM' || err.code === 'EACCES')) {
+          useStdioFallback = true;
+        } else {
+          throw err;
+        }
+      }
+    }
+    return stdioHttpRequest(port, method, urlPath, headers);
+  };
+
+  let exitPromise = null;
+  try {
+    const port = await waitForBoundPort();
+    assert.ok(Number.isInteger(port) && port > 0 && port <= 65535, `Invalid ephemeral port: ${port}`);
+
+    exitPromise = new Promise((resolve) => {
+      proc.once('exit', (code, signal) => resolve({ code, signal }));
+    });
+
+    // 1) Root HTML (`GET /` & `HEAD /index.html`) + Service Worker (`/sw.js`) + Manifest (`/manifest.webmanifest`)
+    const diskHtml = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'));
+    const getHtml = await rawHttpRequest(port, 'GET', '/');
+    assert.equal(getHtml.status, 200);
+    assert.match(String(getHtml.headers['content-type']), /^text\/html/i);
+    assert.equal(getHtml.headers['accept-ranges'], 'bytes');
+    assert.equal(Number(getHtml.headers['content-length']), diskHtml.length);
+    assert.deepEqual(getHtml.body, diskHtml);
+
+    const headHtml = await rawHttpRequest(port, 'HEAD', '/index.html');
+    assert.equal(headHtml.status, 200);
+    assert.match(String(headHtml.headers['content-type']), /^text\/html/i);
+    assert.equal(headHtml.headers['accept-ranges'], 'bytes');
+    assert.equal(Number(headHtml.headers['content-length']), diskHtml.length);
+    assert.equal(headHtml.body.length, 0, 'HEAD request must return 0 body bytes');
+
+    const diskSw = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'));
+    const getSw = await rawHttpRequest(port, 'GET', '/sw.js');
+    assert.equal(getSw.status, 200);
+    assert.match(String(getSw.headers['content-type']), /^text\/javascript/i);
+    assert.equal(getSw.headers['service-worker-allowed'], '/');
+    assert.deepEqual(getSw.body, diskSw);
+
+    const diskManifest = fs.readFileSync(path.join(PUBLIC_DIR, 'manifest.webmanifest'));
+    const getManifest = await rawHttpRequest(port, 'GET', '/manifest.webmanifest');
+    assert.equal(getManifest.status, 200);
+    assert.match(String(getManifest.headers['content-type']), /^application\/manifest\+json/i);
+    assert.deepEqual(getManifest.body, diskManifest);
+
+    // 2) Binary `.glb` (`model/gltf-binary`) & `.webp` (`image/webp`) GET + HEAD parity
+    const diskGlb = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/models/equipment/wpn_43.glb'));
+    const getGlb = await rawHttpRequest(port, 'GET', '/assets/models/equipment/wpn_43.glb');
+    assert.equal(getGlb.status, 200);
+    assert.equal(getGlb.headers['content-type'], 'model/gltf-binary');
+    assert.equal(getGlb.headers['accept-ranges'], 'bytes');
+    assert.equal(Number(getGlb.headers['content-length']), diskGlb.length);
+    assert.deepEqual(getGlb.body, diskGlb);
+
+    const headGlb = await rawHttpRequest(port, 'HEAD', '/assets/models/equipment/wpn_43.glb');
+    assert.equal(headGlb.status, 200);
+    assert.equal(headGlb.headers['content-type'], 'model/gltf-binary');
+    assert.equal(Number(headGlb.headers['content-length']), diskGlb.length);
+    assert.equal(headGlb.body.length, 0);
+
+    const diskWebp = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/ui/icons/wpn_43.webp'));
+    const getWebp = await rawHttpRequest(port, 'GET', '/assets/ui/icons/wpn_43.webp');
+    assert.equal(getWebp.status, 200);
+    assert.equal(getWebp.headers['content-type'], 'image/webp');
+    assert.equal(getWebp.headers['accept-ranges'], 'bytes');
+    assert.deepEqual(getWebp.body, diskWebp);
+
+    // 3) iOS Safari `<audio>` HTTP 200 + HTTP 206 Partial Content Range Slicing (`bytes=0-1023`, mid-range, suffix, HEAD, 416)
+    const diskM4a = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/audio/music/track_01.m4a'));
+    const fullM4a = await rawHttpRequest(port, 'GET', '/assets/audio/music/track_01.m4a');
+    assert.equal(fullM4a.status, 200);
+    assert.equal(fullM4a.headers['content-type'], 'audio/mp4');
+    assert.equal(fullM4a.headers['accept-ranges'], 'bytes');
+    assert.deepEqual(fullM4a.body, diskM4a);
+
+    const range1024 = await rawHttpRequest(port, 'GET', '/assets/audio/music/track_01.m4a', {
+      Range: 'bytes=0-1023',
+    });
+    assert.equal(range1024.status, 206);
+    assert.equal(range1024.headers['content-type'], 'audio/mp4');
+    assert.equal(range1024.headers['accept-ranges'], 'bytes');
+    assert.equal(range1024.headers['content-range'], `bytes 0-1023/${diskM4a.length}`);
+    assert.equal(Number(range1024.headers['content-length']), 1024);
+    assert.deepEqual(range1024.body, diskM4a.subarray(0, 1024));
+
+    const headRange = await rawHttpRequest(port, 'HEAD', '/assets/audio/music/track_01.m4a', {
+      Range: 'bytes=0-1023',
+    });
+    assert.equal(headRange.status, 206);
+    assert.equal(headRange.headers['content-range'], `bytes 0-1023/${diskM4a.length}`);
+    assert.equal(Number(headRange.headers['content-length']), 1024);
+    assert.equal(headRange.body.length, 0);
+
+    const diskVo = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a'));
+    const midVo = await rawHttpRequest(port, 'GET', '/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+      Range: 'bytes=256-767',
+    });
+    assert.equal(midVo.status, 206);
+    assert.equal(midVo.headers['content-range'], `bytes 256-767/${diskVo.length}`);
+    assert.equal(midVo.body.length, 512);
+    assert.deepEqual(midVo.body, diskVo.subarray(256, 768));
+
+    const suffixVo = await rawHttpRequest(port, 'GET', '/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+      Range: 'bytes=-128',
+    });
+    assert.equal(suffixVo.status, 206);
+    assert.equal(
+      suffixVo.headers['content-range'],
+      `bytes ${diskVo.length - 128}-${diskVo.length - 1}/${diskVo.length}`
+    );
+    assert.deepEqual(suffixVo.body, diskVo.subarray(diskVo.length - 128));
+
+    const invalidRange = await rawHttpRequest(port, 'GET', '/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+      Range: `bytes=${diskVo.length + 1000}-${diskVo.length + 2000}`,
+    });
+    assert.equal(invalidRange.status, 416);
+    assert.equal(invalidRange.headers['content-range'], `bytes */${diskVo.length}`);
+
+    // 4) 404 Not Found & Path-Traversal Security Guard
+    const missing = await rawHttpRequest(port, 'GET', '/assets/models/equipment/nonexistent_999.glb');
+    assert.equal(missing.status, 404);
+
+    const traversal = await rawHttpRequest(port, 'GET', '/%2e%2e/scripts/serve_https_lan.py');
+    assert.equal(traversal.status, 404, 'Path traversal outside public/ must strictly return 404');
+
+    // 5) Graceful SIGTERM Shutdown -> Clean Exit Code 0
+    proc.kill('SIGTERM');
+    const exitInfo = await Promise.race([
+      exitPromise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('SIGTERM shutdown timed out')), 3000)),
+    ]);
+    assert.equal(exitInfo.code, 0, `Expected clean exit code 0 on SIGTERM, got code=${exitInfo.code} signal=${exitInfo.signal}`);
+    assert.match(stdoutAcc, /Shutting down\./);
+  } finally {
+    if (proc.exitCode === null && proc.signalCode === null) {
+      proc.kill('SIGKILL');
+    }
+  }
+});

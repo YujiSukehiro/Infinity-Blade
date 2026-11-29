@@ -103,6 +103,170 @@ export function computeStorePotionPrice(ngPlusCycle = 0, potionType = "full") {
   return Math.round(base * Math.pow(1.25, Math.max(0, Math.trunc(Number(ngPlusCycle) || 0))));
 }
 
+/**
+ * Cycle 25: Normalizes `careerStats` (with clean zero/derived fallbacks when omitted)
+ * into a 6-cell Lifetime Bloodline Career Chronicle with WCAG AA Okabe-Ito colorblind safety.
+ */
+export function formatCareerChronicle(careerStats = null, opts = {}) {
+  const cs = careerStats && typeof careerStats === "object" ? careerStats : {};
+  const cbMode = normalizeColorblindMode(opts.colorblindMode ?? cs.colorblindMode ?? "NONE");
+  const cbPal = resolveColorblindPalette(cbMode);
+
+  const titansSlain = Math.max(
+    0,
+    Math.trunc(Number(cs.titansSlain ?? cs.enemiesDefeated ?? opts.titansSlain ?? 0) || 0)
+  );
+  const flawlessDuels = Math.max(
+    0,
+    Math.trunc(Number(cs.flawlessVictories ?? cs.flawlessDuels ?? opts.flawlessVictories ?? 0) || 0)
+  );
+  const highestComboChain = Math.max(
+    0,
+    Math.trunc(Number(cs.highestComboChain ?? cs.maxComboChain ?? opts.highestComboChain ?? 0) || 0)
+  );
+
+  const totalItems = Math.max(1, Math.trunc(Number(cs.totalItems ?? opts.totalItems ?? 146) || 146));
+  let itemsMastered = null;
+  if (
+    cs.itemsMastered !== undefined ||
+    cs.itemsMasteredCount !== undefined ||
+    cs.masteredCount !== undefined
+  ) {
+    itemsMastered = Math.trunc(
+      Number(cs.itemsMastered ?? cs.itemsMasteredCount ?? cs.masteredCount) || 0
+    );
+  } else if (opts.masteryById && typeof opts.masteryById === "object") {
+    let cnt = 0;
+    for (const rec of Object.values(opts.masteryById)) {
+      if (!rec || typeof rec !== "object") continue;
+      const tXp = Number(rec.targetXp ?? 0);
+      if ((Number(rec.masteredLevel) || 0) >= 1 || (tXp > 0 && Number(rec.xp || 0) >= tXp)) {
+        cnt += 1;
+      }
+    }
+    itemsMastered = cnt;
+  } else {
+    itemsMastered = 0;
+  }
+  itemsMastered = Math.max(0, Math.min(totalItems, itemsMastered));
+
+  // Normalize endingsUnlocked (Array / Set / Object / booleans)
+  const rawEndings = cs.endingsUnlocked ?? opts.endingsUnlocked ?? [];
+  const endingTokens = new Set();
+  if (Array.isArray(rawEndings) || rawEndings instanceof Set) {
+    for (const tok of rawEndings) {
+      const up = String(tok || "").trim().toUpperCase();
+      if (up === "A" || up === "ENDING_A") endingTokens.add("A");
+      if (up === "B" || up === "ENDING_B") endingTokens.add("B");
+      if (up === "C" || up === "ENDING_C") endingTokens.add("C");
+    }
+  } else if (rawEndings && typeof rawEndings === "object") {
+    for (const [k, v] of Object.entries(rawEndings)) {
+      if (!v) continue;
+      const up = String(k || "").trim().toUpperCase();
+      if (up === "A" || up === "ENDING_A") endingTokens.add("A");
+      if (up === "B" || up === "ENDING_B") endingTokens.add("B");
+      if (up === "C" || up === "ENDING_C") endingTokens.add("C");
+    }
+  }
+  const hasEndA = endingTokens.has("A");
+  const hasEndB = endingTokens.has("B");
+  const hasEndC = endingTokens.has("C");
+  const endingsCount = (hasEndA ? 1 : 0) + (hasEndB ? 1 : 0) + (hasEndC ? 1 : 0);
+  const endingsDisplay = `${hasEndA ? "A" : "—"} / ${hasEndB ? "B" : "—"} / ${hasEndC ? "C" : "—"}`;
+
+  const survivorBestWave = Math.max(
+    0,
+    Math.trunc(Number(cs.survivorBestWave ?? cs.bestSurvivorWave ?? opts.survivorBestWave ?? 0) || 0)
+  );
+
+  const totalAchievements = Math.max(
+    1,
+    Math.trunc(Number(cs.totalAchievements ?? opts.totalAchievements ?? 15) || 15)
+  );
+  let achievementsUnlocked = 0;
+  const rawAch =
+    cs.achievementsUnlocked ??
+    cs.achievementsUnlockedCount ??
+    cs.unlockedAchievements ??
+    opts.unlockedAchievements ??
+    0;
+  if (Array.isArray(rawAch)) achievementsUnlocked = rawAch.length;
+  else if (rawAch instanceof Set) achievementsUnlocked = rawAch.size;
+  else if (rawAch && typeof rawAch === "object") {
+    achievementsUnlocked = Object.values(rawAch).filter(Boolean).length;
+  } else {
+    achievementsUnlocked = Math.trunc(Number(rawAch) || 0);
+  }
+  achievementsUnlocked = Math.max(0, Math.min(totalAchievements, achievementsUnlocked));
+
+  const goldAccent = cbMode === "NONE" ? "#FFE28C" : (cbMode === "TRITANOPIA" ? "#FFE8F0" : "#F0E442");
+  const cyanAccent = cbMode === "NONE" ? "#8CE4FF" : cbPal.playerHp;
+  const completeAccent = cbMode === "NONE" ? "#8EFFBE" : cbPal.playerHp;
+  const amberAccent = cbMode === "NONE" ? "#F4CB6E" : "#E69F00";
+
+  const cells = [
+    {
+      key: "titans-slain",
+      kicker: "TITANS SLAIN",
+      value: titansSlain.toLocaleString("en-US"),
+      summaryText: `TITANS SLAIN ${titansSlain.toLocaleString("en-US")}`,
+      color: goldAccent,
+    },
+    {
+      key: "flawless-duels",
+      kicker: "FLAWLESS DUELS",
+      value: flawlessDuels.toLocaleString("en-US"),
+      summaryText: `FLAWLESS DUELS ${flawlessDuels.toLocaleString("en-US")}`,
+      color: flawlessDuels > 0 ? goldAccent : cyanAccent,
+    },
+    {
+      key: "items-mastered",
+      kicker: "ITEMS MASTERED",
+      value: `${itemsMastered} / ${totalItems}`,
+      summaryText: `ITEMS MASTERED (${itemsMastered} / ${totalItems})`,
+      color: itemsMastered >= totalItems ? completeAccent : cyanAccent,
+    },
+    {
+      key: "endings",
+      kicker: "ENDINGS (A / B / C)",
+      value: endingsDisplay,
+      summaryText: `ENDINGS (${endingsDisplay})`,
+      color: endingsCount === 3 ? completeAccent : amberAccent,
+    },
+    {
+      key: "survivor-best",
+      kicker: "SURVIVOR BEST",
+      value: `WAVE ${survivorBestWave}`,
+      summaryText: `SURVIVOR BEST (WAVE ${survivorBestWave})`,
+      color: cyanAccent,
+    },
+    {
+      key: "achievements",
+      kicker: "ACHIEVEMENTS",
+      value: `${achievementsUnlocked} / ${totalAchievements}`,
+      summaryText: `ACHIEVEMENTS (${achievementsUnlocked} / ${totalAchievements})`,
+      color: achievementsUnlocked >= totalAchievements ? completeAccent : goldAccent,
+    },
+  ];
+
+  return {
+    colorblindMode: cbMode,
+    titansSlain,
+    flawlessDuels,
+    highestComboChain,
+    itemsMastered,
+    totalItems,
+    endingsUnlocked: [...endingTokens],
+    endingsCount,
+    endingsDisplay,
+    survivorBestWave,
+    achievementsUnlocked,
+    totalAchievements,
+    cells,
+  };
+}
+
 export class CharacterStoreUI {
   constructor({ onAction = () => {}, audio = null } = {}) {
     this.onAction = onAction;
@@ -147,6 +311,8 @@ export class CharacterStoreUI {
       colorblindMode: "NONE",
       reducedMotionScale: 1.0,
       subtitleSize: "STANDARD",
+      careerStats: null,
+      unlockedAchievements: null,
       storeZoomMode: "HERO",
       turntablePassthrough: true,
     };
@@ -554,6 +720,56 @@ export class CharacterStoreUI {
     potionRow.append(buyPotBtn, potBtn);
     potionSection.append(potionRow, respecBtn);
     wrap.appendChild(potionSection);
+
+    // Cycle 25: Lifetime Bloodline Career Chronicle & Records Strip (`[data-career-chronicle]`)
+    const chronicle = formatCareerChronicle(s.careerStats, {
+      colorblindMode: s.colorblindMode || "NONE",
+      masteryById: s.masteryById,
+      unlockedAchievements: s.unlockedAchievements ?? s.achievements,
+      totalItems: s.catalog?.length === 146 ? 146 : 146,
+      totalAchievements: 15,
+    });
+    const chronCard = doc.createElement("div");
+    chronCard.className = "ib-career-chronicle-card";
+    chronCard.setAttribute("data-career-chronicle", "true");
+    chronCard.setAttribute("data-colorblind-mode", chronicle.colorblindMode);
+
+    const chronHeader = doc.createElement("div");
+    chronHeader.className = "ib-career-chronicle-header";
+    const chronTitle = doc.createElement("span");
+    chronTitle.className = "ib-career-chronicle-title";
+    chronTitle.textContent = "BLOODLINE CAREER CHRONICLE";
+    const chronCombo = doc.createElement("span");
+    chronCombo.className = "ib-career-chronicle-sub";
+    chronCombo.setAttribute("data-chronicle-combo", String(chronicle.highestComboChain));
+    chronCombo.textContent =
+      chronicle.highestComboChain > 0 ? `BEST COMBO ${chronicle.highestComboChain}x` : "LINEAGE RECORDS";
+    chronHeader.append(chronTitle, chronCombo);
+
+    const chronGrid = doc.createElement("div");
+    chronGrid.className = "ib-career-chronicle-grid";
+    for (const c of chronicle.cells) {
+      const cellEl = doc.createElement("div");
+      cellEl.className = "ib-career-chronicle-cell";
+      cellEl.setAttribute("data-chronicle-metric", c.key);
+      cellEl.setAttribute("data-accent-color", c.color);
+
+      const kickerEl = doc.createElement("span");
+      kickerEl.className = "ib-career-chronicle-kicker";
+      kickerEl.textContent = c.kicker;
+
+      const valEl = doc.createElement("span");
+      valEl.className = "ib-career-chronicle-val";
+      valEl.setAttribute("data-chronicle-val", c.key);
+      valEl.style.color = c.color;
+      valEl.textContent = c.value;
+
+      cellEl.append(kickerEl, valEl);
+      chronGrid.appendChild(cellEl);
+    }
+
+    chronCard.append(chronHeader, chronGrid);
+    wrap.appendChild(chronCard);
     return wrap;
   }
 

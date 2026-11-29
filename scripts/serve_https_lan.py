@@ -16,9 +16,13 @@ Features:
 from __future__ import annotations
 
 import argparse
+import base64
+import io
+import json
 import os
 import posixpath
 import re
+import signal
 import socket
 import ssl
 import subprocess
@@ -284,23 +288,28 @@ class InfinityBladeRangeHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlsplit(self.path)
         clean_path = posixpath.normpath(urllib.parse.unquote(parsed.path))
         rel = clean_path.lstrip("/")
-        if not rel or clean_path == "/":
+        if not rel or clean_path in ("/", "."):
             rel = "index.html"
-        target = (PUBLIC_DIR / rel).resolve()
-        if not str(target).startswith(str(PUBLIC_DIR.resolve())):
+        pub_root = PUBLIC_DIR.resolve()
+        target = (pub_root / rel).resolve()
+        if not target.is_relative_to(pub_root):
             return None
         if target.is_dir():
-            target = target / "index.html"
+            target = (target / "index.html").resolve()
+            if not target.is_relative_to(pub_root):
+                return None
         return target if target.is_file() else None
 
     def _guess_mime(self, path: Path) -> str:
         return MIME_TYPES.get(path.suffix.lower(), "application/octet-stream")
 
-    def _send_common_headers(self, mime: str) -> None:
+    def _send_common_headers(self, mime: str, target: Path | None = None) -> None:
         self.send_header("Content-Type", mime)
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Cache-Control", "no-cache")
+        if target is not None and target.name == "sw.js":
+            self.send_header("Service-Worker-Allowed", "/")
 
     def do_HEAD(self) -> None:
         self._serve(send_body=False)
@@ -329,8 +338,18 @@ class InfinityBladeRangeHandler(BaseHTTPRequestHandler):
             s_str, e_str = m.group(1), m.group(2)
             if s_str == "" and e_str != "":
                 suffix = int(e_str)
+                if suffix <= 0:
+                    self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                    self.send_header("Content-Range", f"bytes */{total}")
+                    self.end_headers()
+                    return
                 start = max(0, total - suffix)
                 end = total - 1
+            elif s_str == "" and e_str == "":
+                self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                self.send_header("Content-Range", f"bytes */{total}")
+                self.end_headers()
+                return
             else:
                 start = int(s_str) if s_str else 0
                 end = int(e_str) if e_str else total - 1
@@ -345,35 +364,41 @@ class InfinityBladeRangeHandler(BaseHTTPRequestHandler):
             length = end - start + 1
 
             self.send_response(HTTPStatus.PARTIAL_CONTENT)
-            self._send_common_headers(mime)
+            self._send_common_headers(mime, target)
             self.send_header("Content-Range", f"bytes {start}-{end}/{total}")
             self.send_header("Content-Length", str(length))
             self.end_headers()
 
             if send_body:
-                with target.open("rb") as f:
-                    f.seek(start)
-                    remaining = length
-                    while remaining > 0:
-                        chunk = f.read(min(65536, remaining))
-                        if not chunk:
-                            break
-                        self.wfile.write(chunk)
-                        remaining -= len(chunk)
+                try:
+                    with target.open("rb") as f:
+                        f.seek(start)
+                        remaining = length
+                        while remaining > 0:
+                            chunk = f.read(min(65536, remaining))
+                            if not chunk:
+                                break
+                            self.wfile.write(chunk)
+                            remaining -= len(chunk)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
             return
 
         self.send_response(HTTPStatus.OK)
-        self._send_common_headers(mime)
+        self._send_common_headers(mime, target)
         self.send_header("Content-Length", str(total))
         self.end_headers()
 
         if send_body:
-            with target.open("rb") as f:
-                while True:
-                    chunk = f.read(65536)
-                    if not chunk:
-                        break
-                    self.wfile.write(chunk)
+            try:
+                with target.open("rb") as f:
+                    while True:
+                        chunk = f.read(65536)
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
 
 
 def ensure_self_signed_cert(lan_ip: str) -> tuple[Path, Path]:
@@ -415,6 +440,25 @@ def ensure_self_signed_cert(lan_ip: str) -> tuple[Path, Path]:
     return cert_file, key_file
 
 
+def execute_raw_http_bytes(raw_req: bytes) -> bytes:
+    """Executes raw HTTP/1.1 request bytes directly through InfinityBladeRangeHandler."""
+
+    class _MemSock:
+        def __init__(self, req_bytes: bytes) -> None:
+            self._r = io.BytesIO(req_bytes)
+            self.out = io.BytesIO()
+
+        def makefile(self, mode: str, *args, **kwargs):
+            return self._r if "r" in mode else self.out
+
+        def sendall(self, data: bytes) -> None:
+            self.out.write(data)
+
+    sock = _MemSock(raw_req)
+    InfinityBladeRangeHandler(sock, ("127.0.0.1", 0), None)
+    return sock.out.getvalue()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Infinity Blade HTTP/HTTPS Range-enabled PWA Server")
     parser.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0)")
@@ -422,6 +466,11 @@ def main() -> None:
     parser.add_argument("--https", action="store_true", help="Also start self-signed HTTPS server on --https-port")
     parser.add_argument("--https-port", type=int, default=8443, help="HTTPS port (default 8443)")
     parser.add_argument("--print-qr", default=None, help="Print UTF-8 QR code for given URL and exit")
+    parser.add_argument(
+        "--stdio-rpc",
+        action="store_true",
+        help="Also accept JSON-framed raw HTTP/1.1 requests on stdin for no-network sandbox tests",
+    )
     args = parser.parse_args()
 
     if args.print_qr:
@@ -430,24 +479,94 @@ def main() -> None:
 
     lan_ip = detect_lan_ip()
     ThreadingHTTPServer.allow_reuse_address = True
+    ThreadingHTTPServer.daemon_threads = True
     http_srv = ThreadingHTTPServer((args.host, args.port), InfinityBladeRangeHandler)
+    bound_http_port = int(http_srv.server_address[1])
+    https_srv: ThreadingHTTPServer | None = None
 
     if args.https:
         cert_file, key_file = ensure_self_signed_cert(lan_ip)
         https_srv = ThreadingHTTPServer((args.host, args.https_port), InfinityBladeRangeHandler)
+        bound_https_port = int(https_srv.server_address[1])
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.load_cert_chain(certfile=str(cert_file), keyfile=str(key_file))
         https_srv.socket = ctx.wrap_socket(https_srv.socket, server_side=True)
         t = threading.Thread(target=https_srv.serve_forever, daemon=True)
         t.start()
-        print(f"[serve_https_lan] HTTPS server listening on https://{lan_ip}:{args.https_port} (cert: {cert_file})")
+        print(
+            f"[serve_https_lan] HTTPS server listening on https://{lan_ip}:{bound_https_port} (cert: {cert_file})",
+            flush=True,
+        )
 
-    print(f"[serve_https_lan] HTTP  server listening on http://localhost:{args.port} & http://{lan_ip}:{args.port}")
+    shutting_down = threading.Event()
+
+    def _request_shutdown(signum: int, _frame) -> None:
+        if shutting_down.is_set():
+            return
+        shutting_down.set()
+
+        def _stop_servers() -> None:
+            if https_srv is not None:
+                try:
+                    https_srv.shutdown()
+                except Exception:
+                    pass
+            try:
+                http_srv.shutdown()
+            except Exception:
+                pass
+
+        threading.Thread(target=_stop_servers, daemon=True).start()
+
+    signal.signal(signal.SIGTERM, _request_shutdown)
+    signal.signal(signal.SIGINT, _request_shutdown)
+
+    if args.stdio_rpc:
+        stdout_lock = threading.Lock()
+
+        def _stdio_worker() -> None:
+            for raw_line in sys.stdin:
+                line = raw_line.strip()
+                if not line:
+                    continue
+                try:
+                    msg = json.loads(line)
+                    req_id = msg.get("id")
+                    raw_http = str(msg.get("rawHttp", "")).encode("latin1")
+                    resp_bytes = execute_raw_http_bytes(raw_http)
+                    out_line = "STDIO_HTTP_RESP:" + json.dumps(
+                        {"id": req_id, "rawRespB64": base64.b64encode(resp_bytes).decode("ascii")}
+                    )
+                    with stdout_lock:
+                        print(out_line, flush=True)
+                except Exception as exc:
+                    with stdout_lock:
+                        print(
+                            "STDIO_HTTP_RESP:" + json.dumps({"id": msg.get("id") if "msg" in locals() else None, "error": str(exc)}),
+                            flush=True,
+                        )
+
+        threading.Thread(target=_stdio_worker, daemon=True).start()
+
+    print(
+        f"[serve_https_lan] HTTP  server listening on http://localhost:{bound_http_port} & http://{lan_ip}:{bound_http_port}",
+        flush=True,
+    )
     try:
-        http_srv.serve_forever()
+        http_srv.serve_forever(poll_interval=0.10)
     except KeyboardInterrupt:
-        print("\n[serve_https_lan] Shutting down.")
-        http_srv.server_close()
+        pass
+    finally:
+        print("[serve_https_lan] Shutting down.", flush=True)
+        if https_srv is not None:
+            try:
+                https_srv.server_close()
+            except Exception:
+                pass
+        try:
+            http_srv.server_close()
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":

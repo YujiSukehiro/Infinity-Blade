@@ -17,6 +17,7 @@ Outputs:
 """
 from __future__ import annotations
 
+import io
 import json
 import math
 import sys
@@ -24,6 +25,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import pygltflib
 from PIL import Image, ImageDraw
 
 WORKSPACE = Path(__file__).resolve().parents[2]
@@ -34,11 +36,12 @@ import render_glb_preview as rprev
 EQUIP_DIR = WORKSPACE / "public" / "assets" / "models" / "equipment"
 PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter09_siris_9armors_turntable.png"
 PREVIEW_ITER15_OUT = WORKSPACE / "build" / "previews" / "iter15_siris_9armors_turntable.png"
+PREVIEW_ITER17_OUT = WORKSPACE / "build" / "previews" / "iter17_siris_9armors_turntable.png"
 REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_09_siris_9armors_turntable_report.json"
 
 # Canonical 9-Panoply IB1 Progression Sets (Armor, Set Title, Helm, Weapon, Shield, Ring)
 CANONICAL_PANOPLIES = [
-    ("arm_01", "Set 01: Leather Starter",     "hlm_01", "wpn_01", "shd_01", "rng_01"),
+    ("arm_01", "Set 01: Original Gunmetal",   "hlm_01", "wpn_01", "shd_01", "rng_01"),
     ("arm_02", "Set 02: Classical Bronze",    "hlm_12", "wpn_04", "shd_21", "rng_02"),
     ("arm_03", "Set 03: Forged Iron",         "hlm_08", "wpn_10", "shd_02", "rng_06"),
     ("arm_04", "Set 04: Royal Crusader",      "hlm_26", "wpn_09", "shd_14", "rng_12"),
@@ -134,18 +137,40 @@ def main() -> None:
     panoply_reports: list[dict] = []
     failures: list[str] = []
 
-    # Physical turntable rotations so ALL 3 views (`Front 0`, `3/4 Hero -24`, `Rear 180`) receive crisp studio key lighting!
+    # Physical turntable rotations so ALL 3 views (`Front 0`, `3/4 Hero 35`, `Rear 180`) receive crisp studio key lighting!
     turntable_views = [
-        (0.0,   7.0, 1.24, "Front (0 deg)",         "Visor, Gorget, Breastplate & Etched Runes"),
-        (-24.0, 7.0, 1.25, "3/4 Hero (-24 deg)",    "gold_03 Panoply + Finger & Inset Magic Ring"),
+        (0.0,   7.0, 1.24, "Front (0 deg)",         "Visor, Gorget, Breastplate & Two-Tone Trim"),
+        (-35.0, 7.0, 1.25, "3/4 Hero (35 deg)",     "gold_03 Panoply + Finger & Inset Magic Ring"),
         (180.0, 8.0, 1.25, "Rear Backplate (180)",  "Helm Nape Guard, Backplate & -Z Shield Straps"),
     ]
 
+    omega_tabard_dark_slit_px = 0
+    min_omega_tabard_center_lum = 255.0
+    neck_occipital_gap_count = 0
+
     for arm_id, set_title, hid, wid, sid, rid in CANONICAL_PANOPLIES:
-        asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"siris_{arm_id}.glb")
+        arm_glb_path = EQUIP_DIR / f"siris_{arm_id}.glb"
+        asc = rprev.load_scene_from_path_or_bytes(arm_glb_path)
         wmats = asc.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
         arm_dcs, _, _ = asc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
         arm_tris = int(sum(len(dc["faces"]) for dc in arm_dcs))
+
+        # Audit two-tone albedo contrast & PBR roughness/metallic dynamic range directly on embedded WebP maps!
+        g_m = pygltflib.GLTF2().load(str(arm_glb_path))
+        blob_m = g_m.binary_blob()
+        bv_alb = g_m.bufferViews[g_m.images[1].bufferView]
+        bv_mr = g_m.bufferViews[g_m.images[2].bufferView]
+        alb_im = np.asarray(Image.open(io.BytesIO(blob_m[bv_alb.byteOffset:bv_alb.byteOffset + bv_alb.byteLength])).convert("RGB"), dtype=np.float32) / 255.0
+        mr_im = np.asarray(Image.open(io.BytesIO(blob_m[bv_mr.byteOffset:bv_mr.byteOffset + bv_mr.byteLength])).convert("RGB"), dtype=np.float32) / 255.0
+        lum_a = 0.2126 * alb_im[:, :, 0] + 0.7152 * alb_im[:, :, 1] + 0.0722 * alb_im[:, :, 2]
+        two_tone_lum_contrast = round(float(np.percentile(lum_a, 99.0) - np.percentile(lum_a, 15.0)), 4)
+        r_span = float(mr_im[:, :, 1].max() - mr_im[:, :, 1].min())
+        m_span = float(mr_im[:, :, 2].max() - mr_im[:, :, 2].min())
+        eff_pbr_span = round(max(r_span, m_span), 4)
+        if two_tone_lum_contrast < 0.14:
+            failures.append(f"siris_{arm_id}: twoToneLumContrast={two_tone_lum_contrast:.4f} < 0.14")
+        if eff_pbr_span < 0.30:
+            failures.append(f"siris_{arm_id}: effPbrSpan={eff_pbr_span:.4f} < 0.30")
 
         m_head = wmats[find_node_index(asc, "HeadMount")]
         m_wpn = wmats[find_node_index(asc, "WeaponMountR")]
@@ -158,11 +183,13 @@ def main() -> None:
         rdcs, rbmin, rbmax, rtris = equip_cache[rid]
 
         # Quantitative Rear/Nape & Interior Rig Sanity Checks:
-        # 1) Helmet rear nape must reach down near `y <= +0.045m` in `-Z` (`z < -0.05m`) so no bald back-of-neck gap appears!
+        # 1) Helmet base seating (`yMin <= +0.0055m`) & rear nape coverage (`z < -0.055, y < 0.055`) -> 0 neck/occipital gaps!
         h_verts = np.vstack([dc["v_world"] for dc in hdcs])
+        helm_base_y = round(float(hbmin[1]), 4)
         rear_nape_pts = h_verts[(h_verts[:, 2] < -0.055) & (h_verts[:, 1] < 0.055)]
-        if len(rear_nape_pts) == 0:
-            failures.append(f"{hid}: missing rear nape coverage in -Z (`z < -0.055, y < 0.055`)")
+        if len(rear_nape_pts) == 0 or helm_base_y > 0.0055:
+            neck_occipital_gap_count += 1
+            failures.append(f"{hid}: neck/occipital gap risk (rear_nape={len(rear_nape_pts)}, helmBaseY={helm_base_y:.4f}m)")
 
         # 2) Shield `-Z` interior straps must protrude behind `z = -0.025m` so 180-deg Rear view shows physical leather straps!
         if float(sbmin[2]) > -0.025:
@@ -215,6 +242,24 @@ def main() -> None:
         crop_min = np.array([-x_ext, 0.68, -z_ext], dtype=np.float32)
         crop_max = np.array([+x_ext, max(1.94, float(u_max[1]) + 0.05), +z_ext], dtype=np.float32)
 
+        # On `arm_08` (*Omega Armor*), also render a close-up Front tabard/groin check (`y=0.62..1.02m`) to prove 0 dark slit pixels!
+        if arm_id == "arm_08":
+            tab_rgba = rprev.render_single_view(
+                arm_dcs,
+                np.array([-0.22, 0.65, -0.22], dtype=np.float32),
+                np.array([+0.22, 0.98, +0.24], dtype=np.float32),
+                256, 256, yaw_deg=0.0, pitch_deg=4.0, zoom=1.20, ssaa=2,
+            )
+            tab_lum = (
+                0.2126 * tab_rgba[96:176, 118:138, 0].astype(np.float32)
+                + 0.7152 * tab_rgba[96:176, 118:138, 1].astype(np.float32)
+                + 0.0722 * tab_rgba[96:176, 118:138, 2].astype(np.float32)
+            )
+            min_omega_tabard_center_lum = round(float(tab_lum.min()), 2)
+            omega_tabard_dark_slit_px = int(np.sum(tab_lum < 65.0))
+            if omega_tabard_dark_slit_px > 0:
+                failures.append(f"siris_arm_08: {omega_tabard_dark_slit_px} dark groin-tabard slit pixels (min_lum={min_omega_tabard_center_lum})")
+
         row_cells: list[np.ndarray] = []
         for col_idx, (tt_deg, pitch_deg, zm, view_tag, view_desc) in enumerate(turntable_views):
             rot_dcs = transform_dcs(panoply_dcs, make_y_rot_mat4(tt_deg))
@@ -247,19 +292,31 @@ def main() -> None:
                 "totalEquipped": arm_tris + htris + wtris + stris + rtris,
             },
             "rearNapeVertexCount": int(len(rear_nape_pts)),
+            "helmBaseYLocalMeters": helm_base_y,
             "shieldStrapZMinMeters": round(float(sbmin[2]), 4),
+            "twoToneLumContrast": two_tone_lum_contrast,
+            "effPbrSpan": eff_pbr_span,
         })
 
     sheet = np.concatenate(rows_img, axis=0)
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(sheet).save(PREVIEW_OUT, format="PNG")
-    Image.fromarray(sheet).save(PREVIEW_ITER15_OUT, format="PNG")
+    pil_sheet = Image.fromarray(sheet)
+    pil_sheet.save(PREVIEW_OUT, format="PNG")
+    pil_sheet.save(PREVIEW_ITER15_OUT, format="PNG")
+    pil_sheet.save(PREVIEW_ITER17_OUT, format="PNG")
 
     report = {
         "setsAudited": len(panoply_reports),
         "cellsRendered": len(panoply_reports) * 3,
+        "turntableAnglesDeg": [0.0, 35.0, 180.0],
+        "neckOccipitalGapCount": neck_occipital_gap_count,
+        "omegaTabardDarkSlitPixels": omega_tabard_dark_slit_px,
+        "minOmegaTabardCenterLum": min_omega_tabard_center_lum,
+        "minTwoToneLumContrast": round(min(p["twoToneLumContrast"] for p in panoply_reports), 4),
+        "minEffPbrSpan": round(min(p["effPbrSpan"] for p in panoply_reports), 4),
         "failures": failures,
-        "previewPath": str(PREVIEW_OUT.relative_to(WORKSPACE)),
+        "previewPath": str(PREVIEW_ITER17_OUT.relative_to(WORKSPACE)),
+        "legacyPreviewPath": str(PREVIEW_OUT.relative_to(WORKSPACE)),
         "elapsedSec": round(time.perf_counter() - t0, 2),
         "panoplies": panoply_reports,
     }

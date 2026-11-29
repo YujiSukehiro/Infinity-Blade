@@ -2853,3 +2853,127 @@ test("Cycle 24: Diegetic 3D Back Scabbard Throat/Baldric Bracket on ChestMount a
   assert.equal(resCleared.activeArenaMeshes, 0, "clearScene() must leave 0 activeArenaMeshes");
   assert.equal(resCleared.clonedMaterials, 0, "clearScene() must leave 0 clonedMaterials");
 });
+
+test("Cycle 25: Organic Castle Torch/Brazier Micro-Flicker (±6% intensity, ±1.2cm sway, 0.0 motionless lock) & AdaptiveQualityGovernor hysteresis", async () => {
+  const {
+    InfinityBladeRenderer,
+    ADAPTIVE_DPR_TIERS,
+    AdaptiveQualityGovernor,
+    evaluateTorchBrazierFlicker,
+  } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify exported ADAPTIVE_DPR_TIERS
+  assert.deepEqual(Array.from(ADAPTIVE_DPR_TIERS), [1.0, 1.25, 1.5, 2.0]);
+  assert.ok(typeof AdaptiveQualityGovernor === "function" && typeof evaluateTorchBrazierFlicker === "function");
+
+  // 2. Verify organic multi-harmonic torch/brazier micro-warmth (±6% intensity & <=1.2cm sway) across ZONE_A / ZONE_B / ZONE_C / ZONE_D
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  renderer.camera.setState("NEUTRAL_STANDOFF", { snap: true });
+
+  const sampleZoneTorches = (nodeId, motionScale) => {
+    renderer.setZoneByNode(nodeId);
+    renderer.setReducedMotionScale(motionScale);
+    const baseLight0 = renderer.activeZone.pointLights[0];
+    const baseLight1 = renderer.activeZone.pointLights[1];
+    let minRatio = Infinity;
+    let maxRatio = -Infinity;
+    let maxSwayM = 0.0;
+    let sawDesyncBetweenSconces = false;
+
+    for (let f = 0; f < 120; f++) {
+      renderer.renderFrame(1 / 60);
+      const dx0 = renderer._pointPosFlat[0] - Math.fround(baseLight0.pos[0]);
+      const dy0 = renderer._pointPosFlat[1] - Math.fround(baseLight0.pos[1]);
+      const dz0 = renderer._pointPosFlat[2] - Math.fround(baseLight0.pos[2]);
+      const sway0 = Math.hypot(dx0, dy0, dz0);
+      maxSwayM = Math.max(maxSwayM, sway0);
+
+      const ratio0 = renderer._pointColFlat[0] / Math.fround(baseLight0.color[0]);
+      minRatio = Math.min(minRatio, ratio0);
+      maxRatio = Math.max(maxRatio, ratio0);
+
+      if (baseLight1) {
+        const ratio1 = renderer._pointColFlat[3] / Math.fround(baseLight1.color[0]);
+        if (Math.abs(ratio0 - ratio1) > 0.005) sawDesyncBetweenSconces = true;
+      }
+    }
+    return { minRatio, maxRatio, spanRatio: maxRatio - minRatio, maxSwayM, sawDesyncBetweenSconces };
+  };
+
+  for (const nodeId of ["NODE_01", "NODE_06", "NODE_11", "NODE_13"]) {
+    const full = sampleZoneTorches(nodeId, 1.0);
+    assert.ok(full.minRatio >= 0.9399 && full.maxRatio <= 1.0601, `${nodeId} intensity must stay within ±6%: [${full.minRatio}, ${full.maxRatio}]`);
+    assert.ok(full.spanRatio > 0.04, `${nodeId} torch must exhibit organic multi-harmonic intensity modulation (>4% span), got ${full.spanRatio}`);
+    assert.ok(full.maxSwayM > 0.004 && full.maxSwayM <= 0.01201, `${nodeId} torch position sway must stay within (0.4cm, 1.2cm], got ${full.maxSwayM}m`);
+    assert.equal(full.sawDesyncBetweenSconces, true, `${nodeId} paired sconces must flicker out-of-phase organically`);
+
+    const half = sampleZoneTorches(nodeId, 0.5);
+    assert.ok(half.minRatio >= 0.9699 && half.maxRatio <= 1.0301, `${nodeId} 0.5 motion scale intensity must stay within ±3%`);
+    assert.ok(half.maxSwayM > 0.002 && half.maxSwayM <= 0.00601, `${nodeId} 0.5 motion scale sway must stay <= 0.6cm, got ${half.maxSwayM}m`);
+
+    const zero = sampleZoneTorches(nodeId, 0.0);
+    assert.equal(zero.maxSwayM, 0.0, `${nodeId} reducedMotionScale=0.0 must lock torch position 100% motionless`);
+    assert.ok(Math.abs(zero.minRatio - 1.0) < 1e-6 && Math.abs(zero.maxRatio - 1.0) < 1e-6, `${nodeId} reducedMotionScale=0.0 must lock torch intensity 100% steady`);
+  }
+
+  // 3. Verify AdaptiveQualityGovernor step-down (>=45 heavy >22ms), step-up (>=90 fast <13ms), <=18ms hold & 0 oscillation thrashing
+  const initQ = renderer.getAdaptiveQualityTelemetry();
+  assert.equal(initQ.currentDpr, 2.0);
+  assert.equal(initQ.tierIndex, 3);
+
+  // Holds crisp 2.0 DPR when frameMs <= 18ms (>= 55 fps)
+  for (let i = 0; i < 180; i++) renderer.stepAdaptiveQuality(16.4);
+  assert.equal(renderer.getAdaptiveQualityTelemetry().currentDpr, 2.0);
+  assert.equal(renderer.getAdaptiveQualityTelemetry().stepDownCount, 0);
+
+  // 44 heavy frames (>22ms) interrupted by 1 steady frame (16.0ms) + 44 heavy frames -> MUST NOT step down prematurely!
+  for (let i = 0; i < 44; i++) renderer.stepAdaptiveQuality(25.5);
+  assert.equal(renderer.getAdaptiveQualityTelemetry().currentDpr, 2.0);
+  renderer.stepAdaptiveQuality(16.0);
+  assert.equal(renderer.getAdaptiveQualityTelemetry().consecutiveHeavyFrames, 0);
+  for (let i = 0; i < 44; i++) renderer.stepAdaptiveQuality(25.5);
+  assert.equal(renderer.getAdaptiveQualityTelemetry().currentDpr, 2.0, "Must not step down before 45 consecutive heavy frames");
+
+  // 45th consecutive heavy frame -> steps down ONE tier (2.0 -> 1.5)
+  const down1 = renderer.stepAdaptiveQuality(25.5);
+  assert.equal(down1.currentDpr, 1.5);
+  assert.equal(down1.stepDownCount, 1);
+  assert.equal(down1.consecutiveHeavyFrames, 0);
+
+  // Step down remaining tiers (1.5 -> 1.25 -> 1.0) and verify hard 1.0 floor
+  for (let i = 0; i < 45; i++) renderer.stepAdaptiveQuality(26.0);
+  assert.equal(renderer.getAdaptiveQualityTelemetry().currentDpr, 1.25);
+  for (let i = 0; i < 45; i++) renderer.stepAdaptiveQuality(26.0);
+  assert.equal(renderer.getAdaptiveQualityTelemetry().currentDpr, 1.0);
+  for (let i = 0; i < 90; i++) renderer.stepAdaptiveQuality(30.0);
+  assert.equal(renderer.getAdaptiveQualityTelemetry().currentDpr, 1.0);
+  assert.equal(renderer.getAdaptiveQualityTelemetry().stepDownCount, 3);
+
+  // Jittery / deadband frames (11ms, 15.5ms, 24ms, 12ms...) -> 0 oscillation thrashing!
+  const beforeJitter = renderer.getAdaptiveQualityTelemetry();
+  for (let i = 0; i < 240; i++) {
+    const ms = i % 4 === 0 ? 11.2 : i % 4 === 1 ? 15.8 : i % 4 === 2 ? 24.5 : 12.1;
+    renderer.stepAdaptiveQuality(ms);
+  }
+  const afterJitter = renderer.getAdaptiveQualityTelemetry();
+  assert.equal(afterJitter.currentDpr, 1.0);
+  assert.equal(afterJitter.stepDownCount, beforeJitter.stepDownCount);
+  assert.equal(afterJitter.stepUpCount, beforeJitter.stepUpCount);
+
+  // Reset fast counter with 1 nominal frame, then verify 89 fast frames (<13ms) hold 1.0, and 90th steps up 1.0 -> 1.25!
+  renderer.stepAdaptiveQuality(15.0);
+  for (let i = 0; i < 89; i++) renderer.stepAdaptiveQuality(11.4);
+  assert.equal(renderer.getAdaptiveQualityTelemetry().currentDpr, 1.0, "Must not step up before 90 consecutive fast frames");
+  const up1 = renderer.stepAdaptiveQuality(11.4);
+  assert.equal(up1.currentDpr, 1.25);
+  assert.equal(up1.stepUpCount, 1);
+
+  // Step smoothly back up to 1.5 (+90) and 2.0 (+90), capping cleanly at maxDpr (2.0)
+  for (let i = 0; i < 90; i++) renderer.stepAdaptiveQuality(10.8);
+  assert.equal(renderer.getAdaptiveQualityTelemetry().currentDpr, 1.5);
+  for (let i = 0; i < 90; i++) renderer.stepAdaptiveQuality(10.8);
+  assert.equal(renderer.getAdaptiveQualityTelemetry().currentDpr, 2.0);
+  for (let i = 0; i < 120; i++) renderer.stepAdaptiveQuality(9.5);
+  assert.equal(renderer.getAdaptiveQualityTelemetry().currentDpr, 2.0);
+  assert.equal(renderer.getAdaptiveQualityTelemetry().stepUpCount, 3);
+});
