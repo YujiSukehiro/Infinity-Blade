@@ -58,7 +58,7 @@
     "armor": {
       "count": 9,
       "minEffRSpan": 0.2902,
-      "maxEffRSpan": 0.702,
+      "maxEffRSpan": 0.6784,
       "dyRangeMeters": [
         1.5831,
         1.584
@@ -67,7 +67,7 @@
     }
   },
   "previewPath": "build/previews/iter13_midtier_gear_audit_sheet.png",
-  "elapsedSec": 27.37,
+  "elapsedSec": 27.53,
   "items": [
     {
       "id": "hlm_01",
@@ -1693,8 +1693,8 @@
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.5686,
-      "effMSpan": 0.898,
+      "effRSpan": 0.3608,
+      "effMSpan": 0.5451,
       "dimsMeters": [
         1.2154,
         1.584,
@@ -1727,8 +1727,8 @@
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.702,
-      "effMSpan": 0.9294,
+      "effRSpan": 0.5686,
+      "effMSpan": 0.8235,
       "dimsMeters": [
         1.1609,
         1.5831,

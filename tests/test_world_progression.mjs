@@ -2181,3 +2181,317 @@ test('15. Cycle 11 50-Bloodline Generational Endurance, NewGame+ (Item^2 / Item^
   assert.equal(saveSys.loadSlot(0).itemProgress.wpn_01.masteryCount, 3);
 });
 
+test('16. Cycle 15 Castle Exploration Pickups, Wooden vs Ornate Skeleton-Key Chests, renderer.animatePropOpen & Branch Route Descriptors (NODE_00..18)', async () => {
+  const {
+    BRANCH_ICON_CATEGORIES,
+    ExplorationController,
+    LOCKED_ORNATE_CHEST_FEEDBACK,
+    addSkeletonKeys,
+    auditCastleExplorationGraph,
+    classifyBranchIconCategory,
+    collectExplorationPickup,
+    getBranchRouteDescriptors,
+    getNodeInteractivePickups,
+    getSkeletonKeyCount,
+    openExplorationChest,
+    setSkeletonKeyCount,
+  } = await import('../public/js/world/exploration_controller.js');
+
+  const castleNodesJson = JSON.parse(
+    fs.readFileSync(path.join(ROOT_DIR, 'public/assets/data/castle_nodes.json'), 'utf8')
+  );
+
+  // 1) Full 22-Node Graph & `castle_nodes.json` Exploration Audit
+  const audit = auditCastleExplorationGraph(castleNodesJson);
+  assert.equal(audit.totalNodes, 22, 'Must audit all 22 Castle/Dungeon/Coliseum nodes');
+  assert.equal(audit.campaignNodes, 21, 'Must audit all 21 campaign nodes (NODE_00..NODE_18)');
+  assert.equal(audit.woodenChestCount, 4, 'Expected 4 canonical free wooden chests (chest_01, 03, 04, 07)');
+  assert.equal(audit.ornateChestCount, 6, 'Expected 6 canonical ornate Deathless reliquary chests (chest_02, 05, 06, 08, 09, 10)');
+  assert.equal(audit.totalChests, 10);
+  assert.equal(audit.totalPickupAnchors, 31, 'Expected all 31 world pickup anchors (anchor_01..anchor_31)');
+  assert.equal(audit.obeliskCount, 1, 'Expected NODE_14A Ancient Obelisk');
+  assert.equal(audit.totalOutgoingLinks, 28, 'Expected all 28 canonical outgoing exploration links');
+
+  // 2) Test EVERY Fixed Chest Across `NODE_01..18` (`4` Wooden Free Chests + `6` Ornate Skeleton-Key Reliquaries)
+  const slot = createFreshSaveSlot(0);
+  completePrologueNormal(slot);
+  setSkeletonKeyCount(slot, 0);
+
+  const animatedProps = [];
+  const lootFountains = [];
+  const feedbackLog = [];
+  const mockRenderer = {
+    animatePropOpen(propId, chestType) {
+      animatedProps.push({ propId, chestType });
+    },
+    vfx: {
+      spawnLootFountain(pos, kind) {
+        lootFountains.push({ pos, kind });
+      },
+    },
+  };
+
+  const woodenNodes = ['NODE_02', 'NODE_04', 'NODE_06', 'NODE_13'];
+  const ornateNodes = ['NODE_03B', 'NODE_08', 'NODE_09', 'NODE_15', 'NODE_16', 'NODE_17'];
+
+  // Deterministically cover `item`, `potion`, and `gold` drops across the 4 free wooden chests (`keyCount === 0`!)
+  const woodenRollScripts = [
+    [0.02, 0.0], // `item` roll (< 0.08)
+    [0.14, 0.0], // `potion` roll (0.08..0.28)
+    [0.65, 0.5], // `gold` roll
+    [0.82, 0.9], // `gold` roll
+  ];
+  const seenWoodenRewardTypes = new Set();
+
+  woodenNodes.forEach((nodeId, idx) => {
+    const seq = woodenRollScripts[idx];
+    let cursor = 0;
+    const scriptedRng = () => seq[Math.min(cursor++, seq.length - 1)];
+    const expectedChestId = CASTLE_NODES[nodeId].chest.id;
+
+    const pickupsBefore = getNodeInteractivePickups(nodeId, slot);
+    const chestTarget = pickupsBefore.find((p) => p.kind === 'chest');
+    assert.ok(chestTarget, `${nodeId} must expose interactive wooden chest before opening`);
+    assert.equal(chestTarget.chestCategory, 'wooden');
+    assert.equal(chestTarget.requiresSkeletonKey, false);
+    assert.equal(chestTarget.canOpenNow, true);
+    assert.equal(chestTarget.lockHint, null);
+
+    const res = openExplorationChest(slot, nodeId, {
+      renderer: mockRenderer,
+      unownedCandidateItemIds: ['wpn_05', 'shd_04'],
+      onFeedback: (msg) => feedbackLog.push(msg),
+      rng: scriptedRng,
+    });
+    assert.equal(res.opened, true, `Wooden chest ${expectedChestId} at ${nodeId} must open freely with 0 keys`);
+    assert.equal(res.chestId, expectedChestId);
+    assert.equal(res.chestCategory, 'wooden');
+    assert.equal(res.keyConsumed, 0);
+    assert.equal(res.remainingKeys, 0);
+    assert.ok(res.reward && ['gold', 'potion', 'item'].includes(res.reward.rewardType));
+    seenWoodenRewardTypes.add(res.reward.rewardType);
+
+    // Duplicate open must reject cleanly
+    const dup = openExplorationChest(slot, nodeId, { renderer: mockRenderer });
+    assert.equal(dup.opened, false);
+    assert.equal(dup.reason, 'ALREADY_OPENED');
+  });
+
+  assert.deepEqual(
+    [...seenWoodenRewardTypes].sort(),
+    ['gold', 'item', 'potion'],
+    'Wooden chests must exercise gold, potion, and item reward drops'
+  );
+  assert.equal(animatedProps.length, 4, 'All 4 wooden chests must invoke renderer.animatePropOpen');
+  for (const call of animatedProps) {
+    assert.equal(call.chestType, 'wooden');
+  }
+
+  // Test all 6 Ornate Deathless Reliquary Chests:
+  // (a) With `keyCount === 0` -> `'REQUIRES SKELETON KEY'` WITHOUT consuming the chest or animating open!
+  // (b) Grant `1` Skeleton Key -> consumes `1` key, awards high-tier `gold` or `item`, and calls `renderer.animatePropOpen(id, 'ornate')`!
+  const seenOrnateRewardTypes = new Set();
+  ornateNodes.forEach((nodeId, idx) => {
+    const expectedChestId = CASTLE_NODES[nodeId].chest.id;
+    assert.equal(getSkeletonKeyCount(slot), 0);
+
+    const lockedPickups = getNodeInteractivePickups(nodeId, slot);
+    const lockedTarget = lockedPickups.find((p) => p.kind === 'chest');
+    assert.ok(lockedTarget, `${nodeId} must list ornate chest when unopened`);
+    assert.equal(lockedTarget.chestCategory, 'ornate');
+    assert.equal(lockedTarget.requiresSkeletonKey, true);
+    assert.equal(lockedTarget.canOpenNow, false);
+    assert.equal(lockedTarget.lockHint, LOCKED_ORNATE_CHEST_FEEDBACK);
+
+    const animCountBeforeDeny = animatedProps.length;
+    const denied = openExplorationChest(slot, nodeId, {
+      renderer: mockRenderer,
+      onFeedback: (msg) => feedbackLog.push(msg),
+    });
+    assert.equal(denied.opened, false, `${expectedChestId} must refuse to open when keyCount === 0`);
+    assert.equal(denied.reason, 'REQUIRES_SKELETON_KEY');
+    assert.equal(denied.feedback, 'REQUIRES SKELETON KEY');
+    assert.equal(denied.keyConsumed, 0);
+    assert.ok(
+      !slot.currentRun.openedChests.includes(expectedChestId),
+      `Denied ornate chest ${expectedChestId} must NOT be consumed`
+    );
+    assert.equal(animatedProps.length, animCountBeforeDeny, 'Locked ornate chest must NOT animate open');
+
+    // Grant 1 Skeleton Key and unlock!
+    assert.equal(addSkeletonKeys(slot, 1), 1);
+    const seq = idx % 2 === 0 ? [0.10, 0.0] : [0.75, 0.6]; // Alternate `item` and high-tier `gold`
+    let c = 0;
+    const goldBefore = slot.gold;
+    const unlocked = openExplorationChest(slot, nodeId, {
+      renderer: mockRenderer,
+      unownedCandidateItemIds: [`rng_0${(idx % 6) + 2}`],
+      onFeedback: (msg) => feedbackLog.push(msg),
+      rng: () => seq[Math.min(c++, seq.length - 1)],
+    });
+    assert.equal(unlocked.opened, true, `${expectedChestId} must unlock when keyCount >= 1`);
+    assert.equal(unlocked.chestCategory, 'ornate');
+    assert.equal(unlocked.keyConsumed, 1, 'Unlocking ornate chest must consume exact 1 Skeleton Key');
+    assert.equal(unlocked.remainingKeys, 0);
+    assert.equal(getSkeletonKeyCount(slot), 0);
+    assert.ok(['gold', 'item'].includes(unlocked.reward.rewardType));
+    if (unlocked.reward.rewardType === 'gold') {
+      assert.ok(unlocked.reward.goldAmount >= 250, 'Ornate chest gold drop must be high-tier (>= 250)');
+      assert.equal(slot.gold, goldBefore + unlocked.reward.goldAmount);
+    } else {
+      assert.ok(slot.ownedItems.includes(unlocked.reward.itemId), 'Ornate chest item drop must grant ownership');
+    }
+    seenOrnateRewardTypes.add(unlocked.reward.rewardType);
+    assert.deepEqual(animatedProps[animatedProps.length - 1], {
+      propId: expectedChestId,
+      chestType: 'ornate',
+    });
+  });
+
+  assert.deepEqual([...seenOrnateRewardTypes].sort(), ['gold', 'item']);
+  assert.equal(animatedProps.length, 10, 'All 10 canonical chests across NODE_01..18 must animate open once unlocked');
+  assert.ok(feedbackLog.filter((m) => m === 'REQUIRES SKELETON KEY').length === 6);
+
+  // 3) Test EVERY World Pickup Anchor (`anchor_01..anchor_31` across `NODE_01..14B`: Gold Bags, Potions & Key Pickup)
+  let collectedAnchorCount = 0;
+  for (const nodeId of CANONICAL_NODE_IDS) {
+    const node = CASTLE_NODES[nodeId];
+    if (!node.pickupAnchors.length) continue;
+    slot.currentRun.spawnedPickupsByNode[nodeId] = node.pickupAnchors.map((a, idx) => {
+      if (idx % 3 === 1) {
+        return {
+          anchorId: a.id,
+          nodeId,
+          kind: 'potion',
+          healFraction: 1.0,
+          position: [...a.position],
+          panHint: a.panHint,
+          collected: false,
+        };
+      }
+      if (a.id === 'anchor_30') {
+        return {
+          anchorId: a.id,
+          nodeId,
+          kind: 'skeleton_key',
+          keyAmount: 1,
+          position: [...a.position],
+          panHint: a.panHint,
+          collected: false,
+        };
+      }
+      return {
+        anchorId: a.id,
+        nodeId,
+        kind: 'gold_bag',
+        goldAmount: 125,
+        position: [...a.position],
+        panHint: a.panHint,
+        collected: false,
+      };
+    });
+
+    for (const a of node.pickupAnchors) {
+      const goldBefore = slot.gold;
+      const potBefore = slot.potions.full;
+      const keysBefore = getSkeletonKeyCount(slot);
+      const cRes = collectExplorationPickup(slot, nodeId, a.id, { renderer: mockRenderer });
+      assert.equal(cRes.collected, true, `Anchor ${a.id} in ${nodeId} must collect cleanly`);
+      if (cRes.kind === 'gold_bag') assert.equal(slot.gold, goldBefore + 125);
+      else if (cRes.kind === 'potion') assert.equal(slot.potions.full, Math.min(99, potBefore + 1));
+      else if (cRes.kind === 'skeleton_key') assert.equal(getSkeletonKeyCount(slot), keysBefore + 1);
+      collectedAnchorCount += 1;
+
+      const secondTap = collectExplorationPickup(slot, nodeId, a.id, { renderer: mockRenderer });
+      assert.equal(secondTap.collected, false, `Anchor ${a.id} must not double-collect`);
+    }
+  }
+  assert.equal(collectedAnchorCount, 31, 'Must collect all 31/31 canonical pickup anchors across NODE_01..14B');
+  assert.equal(getSkeletonKeyCount(slot), 1, 'Collecting anchor_30 skeleton_key must increment keyCount to 1');
+
+  // 4) Test `getBranchRouteDescriptors(nodeId, saveSlot)` & Lock Gates across ALL Nodes (`NODE_00..18` + `ARENA_COLISEUM`)
+  assert.equal(classifyBranchIconCategory('NODE_11'), BRANCH_ICON_CATEGORIES.BOSS);
+  for (const bossId of ['NODE_15', 'NODE_16', 'NODE_17', 'NODE_18']) {
+    assert.equal(classifyBranchIconCategory(bossId), BRANCH_ICON_CATEGORIES.BOSS);
+  }
+  assert.equal(classifyBranchIconCategory('NODE_14A'), BRANCH_ICON_CATEGORIES.OBELISK);
+  assert.equal(classifyBranchIconCategory('NODE_09'), BRANCH_ICON_CATEGORIES.ELEVATOR);
+  assert.equal(classifyBranchIconCategory('NODE_04'), BRANCH_ICON_CATEGORIES.PATH);
+
+  const bl1Slot = createFreshSaveSlot(1);
+  completePrologueNormal(bl1Slot);
+
+  // Verify every node's descriptors have valid room titles, categories, emblems, and coordinates
+  let verifiedLinks = 0;
+  for (const nodeId of CANONICAL_NODE_IDS) {
+    const branches = getBranchRouteDescriptors(nodeId, bl1Slot);
+    assert.equal(branches.length, CASTLE_NODES[nodeId].outgoingLinks.length);
+    for (const b of branches) {
+      assert.equal(b.destinationTitle, CASTLE_NODES[b.targetNodeId].name);
+      assert.ok(['BOSS', 'OBELISK', 'ELEVATOR', 'PATH'].includes(b.iconCategory));
+      assert.ok(b.emblemGlyph.length >= 1);
+      assert.equal(b.worldAnchor.length, 3);
+      verifiedLinks += 1;
+    }
+  }
+  assert.equal(verifiedLinks, 28);
+
+  // Fork A (`NODE_02`): Stone Well (`NODE_12`) is locked on Bloodline 1, then unlocks on Bloodline 2!
+  const forkABL1 = getBranchRouteDescriptors('NODE_02', bl1Slot);
+  const wellLinkBL1 = forkABL1.find((b) => b.targetNodeId === 'NODE_12');
+  assert.equal(wellLinkBL1.isUnlocked, false);
+  assert.match(wellLinkBL1.lockHint || '', /Bloodline 2/i);
+  bl1Slot.bloodline = 2;
+  const wellLinkBL2 = getBranchRouteDescriptors('NODE_02', bl1Slot).find((b) => b.targetNodeId === 'NODE_12');
+  assert.equal(wellLinkBL2.isUnlocked, true);
+  assert.equal(wellLinkBL2.lockHint, null);
+
+  // Elevator (`NODE_06 -> NODE_09`, `NODE_08 -> NODE_09`, `NODE_14B -> NODE_09`) & Throne Boss (`NODE_10 -> NODE_11`)
+  assert.equal(getBranchRouteDescriptors('NODE_06', bl1Slot).find((b) => b.targetNodeId === 'NODE_09').iconCategory, 'ELEVATOR');
+  assert.equal(getBranchRouteDescriptors('NODE_08', bl1Slot).find((b) => b.targetNodeId === 'NODE_09').iconCategory, 'ELEVATOR');
+  assert.equal(getBranchRouteDescriptors('NODE_14B', bl1Slot).find((b) => b.targetNodeId === 'NODE_09').iconCategory, 'ELEVATOR');
+  const throneBranch = getBranchRouteDescriptors('NODE_10', bl1Slot).find((b) => b.targetNodeId === 'NODE_11');
+  assert.equal(throneBranch.iconCategory, 'BOSS');
+  assert.equal(throneBranch.destinationTitle, "The God King's Throne Room");
+
+  // Obelisk (`NODE_09 -> NODE_14A` & `NODE_14A -> NODE_15..18`): verify Infinity Blade seal hint -> unlock -> Rebirth Chamber unlock!
+  const toObeliskLocked = getBranchRouteDescriptors('NODE_09', bl1Slot).find((b) => b.targetNodeId === 'NODE_14A');
+  assert.equal(toObeliskLocked.iconCategory, 'OBELISK');
+  assert.equal(toObeliskLocked.requiresInfinityBlade, true);
+  assert.match(toObeliskLocked.lockHint || '', /Infinity Blade/i);
+
+  const obeliskBranchesSealed = getBranchRouteDescriptors('NODE_14A', bl1Slot);
+  for (const cellId of ['NODE_15', 'NODE_16', 'NODE_17', 'NODE_18']) {
+    const cb = obeliskBranchesSealed.find((b) => b.targetNodeId === cellId);
+    assert.equal(cb.iconCategory, 'BOSS');
+    assert.equal(cb.isUnlocked, false);
+    assert.match(cb.lockHint || '', /Infinity Blade/i);
+  }
+
+  // Equip/own `wpn_43` (*The Infinity Blade*) and unseal Obelisk via `ExplorationController`!
+  bl1Slot.ownedItems.push('wpn_43');
+  bl1Slot.itemProgress.wpn_43.owned = true;
+  const ctrl = new ExplorationController({ slot: bl1Slot, renderer: mockRenderer });
+  const obRes = ctrl.activateObelisk();
+  assert.equal(obRes.unlocked, true);
+
+  const obeliskBranchesUnsealed = ctrl.getBranches('NODE_14A');
+  for (const cellId of ['NODE_15', 'NODE_16', 'NODE_17']) {
+    const cb = obeliskBranchesUnsealed.find((b) => b.targetNodeId === cellId);
+    assert.equal(cb.isUnlocked, true, `${cellId} must unlock once Obelisk is unsealed`);
+    assert.equal(cb.lockHint, null);
+  }
+  const rebirthStillLocked = obeliskBranchesUnsealed.find((b) => b.targetNodeId === 'NODE_18');
+  assert.equal(rebirthStillLocked.isUnlocked, false);
+  assert.match(rebirthStillLocked.lockHint || '', /Kuero.*Gortoel.*Ealoseum/i);
+
+  // Clear all 3 Soul Cells -> `NODE_18` (*The Rebirth Chamber*) unlocks cleanly!
+  bl1Slot.soulCellsCleared = { kuero: true, gortoel: true, ealoseum: true };
+  const rebirthUnlocked = ctrl.getBranches('NODE_14A').find((b) => b.targetNodeId === 'NODE_18');
+  assert.equal(rebirthUnlocked.iconCategory, 'BOSS');
+  assert.equal(rebirthUnlocked.destinationTitle, 'The Rebirth Chamber');
+  assert.equal(rebirthUnlocked.isUnlocked, true);
+  assert.equal(rebirthUnlocked.lockHint, null);
+});
+
+

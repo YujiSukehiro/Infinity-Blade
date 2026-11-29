@@ -62,6 +62,9 @@ import {
   ANIMATION_MANIFEST,
   CLASH_STRAIN_CLIP_CANDIDATES,
   PARRY_COUNTER_SLASH_CANDIDATES,
+  TITAN_SHIELD_BASH_KICK_CANDIDATES,
+  TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,
+  resolveTitanBigMoveCandidates,
   RIG_DEATH_COLLAPSE_BY_RIG,
   resolveRigDeathCollapseCandidates,
   resolveRigDeathShockwaveSchedule,
@@ -247,6 +250,8 @@ export function createProceduralFallbackParsedGLB(label = 'fallback') {
     Intro_Taunt_Gortoel: 1.50,
     Intro_Taunt_Kuero: 1.46,
     Intro_Taunt_Ealoseum: 1.50,
+    Titan_Shield_Bash_Kick: 1.38,
+    Titan_Unblockable_Sky_Cleave: 1.62,
   };
   const clipNames = [
     'Idle_Combat', 'Idle_Exploration', 'Idle_Store_Portrait',
@@ -262,6 +267,7 @@ export function createProceduralFallbackParsedGLB(label = 'fallback') {
     'Parry_Counter_Slash', 'Super_Strike', 'Stab_Thrust', 'Dodge_Left', 'Dodge_Right',
     'Block_Idle', 'Block_Impact', 'Block_Impact_Light', 'Shield_Break_Stagger',
     'Parry_Deflect', 'Parry_Left', 'Parry_Right', 'Stepback_Retreat',
+    'Titan_Shield_Bash_Kick', 'Titan_Unblockable_Sky_Cleave',
     'Attack_Shield_Bash', 'Attack_Kick_Roundhouse', 'Attack_Punch_Backhand',
     'Giant_Foot_Stomp', 'Giant_Pillar_Sweep', 'Giant_Overhead_Smash',
     'Dual_Cross_Scissor', 'GodKing_Infinity_Flurry',
@@ -763,15 +769,16 @@ export function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
     return { candidates: ['Slash_L2R', 'Intro_Taunt'], speed: 1.0 };
   }
   const cat = String(swing.attackCategory || 'WEAPON_LIGHT').toUpperCase();
-  const rig = dbTitan?.rigClass || 'RIG_A_KNIGHT';
+  const rig = dbTitan?.rigClass || dbTitan?.rig || 'RIG_A_KNIGHT';
   const candidates = [];
 
-  if (cat === 'SHIELD_BASH') {
-    candidates.push('Attack_Shield_Bash', 'Block_Impact', 'Slash_L2R');
+  const bigMoveCandidates = resolveTitanBigMoveCandidates(swing, dbTitan);
+  if (bigMoveCandidates) {
+    candidates.push(...bigMoveCandidates);
+  } else if (cat === 'SHIELD_BASH') {
+    candidates.push('Attack_Shield_Bash', 'Titan_Shield_Bash_Kick', 'Block_Impact', 'Slash_L2R');
   } else if (cat === 'FOOT_STOMP') {
-    candidates.push('Giant_Foot_Stomp', 'Attack_Kick_Roundhouse', 'Slash_U2D');
-  } else if (cat === 'BODY_KICK' || cat === 'BODY_KICK_STOMP') {
-    candidates.push('Attack_Kick_Roundhouse', 'Giant_Foot_Stomp', 'Slash_R2L');
+    candidates.push('Giant_Foot_Stomp', 'Titan_Shield_Bash_Kick', 'Attack_Kick_Roundhouse', 'Slash_U2D');
   } else if (cat === 'BODY_PUNCH' || cat === 'BODY_PUNCH_SWEEP' || cat === 'GRAB_BITE') {
     candidates.push('Attack_Punch_Backhand', 'Combo_Finish_Heavy', 'Slash_R2L');
   } else {
@@ -2703,12 +2710,21 @@ export class InfinityBladeGame {
               });
             }
           }
-          const { candidates, speed } = resolveTitanSwingAnimAndSpeed(
+          const { candidates, speed, matchedClipName } = resolveTitanSwingAnimAndSpeed(
             sw,
             dbTitan,
             titan
           );
           playBestClip(titan, candidates, { loop: false, speed, restart: true });
+          this._lastTitanSwingRouting = {
+            swingName: sw.moveName || sw.name || 'Strike',
+            attackCategory: sw.attackCategory || 'WEAPON_LIGHT',
+            blockBehavior: sw.blockBehavior || 'BLOCKABLE',
+            candidates: [...candidates],
+            matchedClipName,
+            playedClip: titan?.activeAnim?.name || null,
+            speed,
+          };
           this.audio.playSFX(
             sw.attackCategory === 'WEAPON_HEAVY'
               ? 'titan_whoosh_heavy'
@@ -2908,6 +2924,12 @@ export class InfinityBladeGame {
 
       case 'CLASH_TUG_TAP': {
         this.audio?.playSFX?.('clash_lock_tick');
+        break;
+      }
+
+      case 'SHIELD_UNAVAILABLE_CLICK': {
+        this._lastShieldUnavailableClick = { battleTimeSec: evt.battleTimeSec ?? 0 };
+        this.ui?.combatHUD?.showCallout?.('SHIELD BROKEN!', 'crimson', { subAlert: true });
         break;
       }
 

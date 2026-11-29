@@ -24,6 +24,7 @@ import {
   ELEMENTAL_HIT_BADGE_SPECS,
   resolveElementalHitBadgeSpec,
 } from "../public/js/ui/combat_hud.js";
+import { EXPLORATION_ROUTE_THEMES, resolveExplorationRouteMeta } from "../public/js/ui/exploration_hud.js";
 import { StoreInventoryModal, computeItemStatDeltas } from "../public/js/ui/store_inventory_modal.js";
 import { buildSaveBackupRowHTML } from "../public/js/ui/title_options_ui.js";
 import { SaveSystem } from "../public/js/world/save_system.js";
@@ -907,6 +908,105 @@ test("8. Cycle 14 Watermarked Magic Rune Tracing Guide (All 8 Spells, opacity 0.
       );
     }
   }
+
+  ui.destroy();
+});
+
+test("9. Cycle 15 Diegetic IB1 Diamond Exploration Route Medallions (BOSS/OBELISK/ELEVATOR/PATH), 15%..85% Safe Zone & Locked-Chest Key Toast", () => {
+  assert.equal(resolveExplorationRouteMeta({ id: "NODE_11" }).category, "BOSS");
+  assert.equal(resolveExplorationRouteMeta({ id: "NODE_11" }).icon, "⚔️");
+  assert.equal(resolveExplorationRouteMeta({ id: "NODE_15" }).category, "BOSS");
+  assert.equal(resolveExplorationRouteMeta({ id: "NODE_18" }).category, "BOSS");
+  assert.equal(resolveExplorationRouteMeta({ id: "NODE_14A" }).category, "OBELISK");
+  assert.equal(resolveExplorationRouteMeta({ id: "NODE_14A" }).icon, "⛩️");
+  assert.equal(resolveExplorationRouteMeta({ id: "NODE_09" }).category, "ELEVATOR");
+  assert.equal(resolveExplorationRouteMeta({ id: "NODE_09" }).icon, "🛗");
+  assert.equal(resolveExplorationRouteMeta({ id: "NODE_04" }).category, "PATH");
+  assert.ok(EXPLORATION_ROUTE_THEMES.BOSS && EXPLORATION_ROUTE_THEMES.OBELISK && EXPLORATION_ROUTE_THEMES.ELEVATOR);
+
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer() });
+  const events = [];
+  ui.on("*", (action, payload) => events.push({ action, payload }));
+
+  // Extreme edge coordinates (0.01, 0.99) must clamp strictly inside the safe 15%..85% viewport zone!
+  ui.explorationHUD.update({
+    nodeId: "NODE_14",
+    nodeName: "Dungeon Approach",
+    gold: 88000,
+    level: 17,
+    skeletonKeys: 0,
+    pathTargets: [
+      { id: "NODE_11", label: "THRONE OF THE GOD KING", screenX: 0.02, screenY: 0.03 },
+      { id: "NODE_14A", label: "OBELISK ROTUNDA", lockHint: "Requires Infinity Blade", screenX: 0.50, screenY: 0.42 },
+      { id: "NODE_09", label: "ATRIUM & ELEVATOR", screenX: 0.98, screenY: 0.50 },
+    ],
+    lootTargets: [
+      { id: "chest_ornate_1", kind: "chest", chestType: "ornate", requiresKey: true, label: "ORNATE RELIQUARY", screenX: 0.97, screenY: 0.96 },
+      { id: "chest_wood_1", kind: "chest", chestType: "wooden", label: "WOODEN CHEST", screenX: 0.32, screenY: 0.72 },
+    ],
+  });
+  ui.showScreen(UI_SCREENS.EXPLORATION);
+
+  const expRoot = ui.explorationHUD.el;
+  const bossNode = expRoot.querySelector('[data-nav-target="NODE_11"]');
+  const obeliskNode = expRoot.querySelector('[data-nav-target="NODE_14A"]');
+  const elevatorNode = expRoot.querySelector('[data-nav-target="NODE_09"]');
+  assert.ok(bossNode && obeliskNode && elevatorNode, "Expected all 3 [data-nav-target] route medallions");
+  assert.equal(bossNode.getAttribute("data-route-category"), "BOSS");
+  assert.equal(obeliskNode.getAttribute("data-route-category"), "OBELISK");
+  assert.equal(elevatorNode.getAttribute("data-route-category"), "ELEVATOR");
+
+  // Bot compatibility: every route medallion keeps .ib-world-node + .ib-blue-path-ring
+  for (const n of [bossNode, obeliskNode, elevatorNode]) {
+    assert.ok(n.classList.contains("ib-world-node"));
+    assert.ok(n.querySelector(".ib-blue-path-ring"));
+    assert.ok(n.querySelector(".ib-diamond-medallion"));
+    const xPct = parseFloat(n.style.left);
+    const yPct = parseFloat(n.style.top);
+    assert.ok(xPct >= 15 && xPct <= 85, `Expected xPct in [15, 85], got ${xPct}`);
+    assert.ok(yPct >= 15 && yPct <= 85, `Expected yPct in [15, 85], got ${yPct}`);
+  }
+  assert.match(bossNode.allHtmlText(), /⚔️/);
+  assert.match(obeliskNode.allHtmlText(), /⛩️/);
+  assert.match(obeliskNode.allHtmlText(), /Requires Infinity Blade/);
+  assert.match(elevatorNode.allHtmlText(), /🛗/);
+
+  // Exact 0 px² overlap between clamped hotspots and fixed Exploration HUD chrome on 932x430 & 1440x900
+  const viewports = [
+    { name: "iPhone 932x430", w: 932, h: 430, safe: { top: 0, right: 44, bottom: 21, left: 44 } },
+    { name: "MacBook 1440x900", w: 1440, h: 900, safe: { top: 0, right: 16, bottom: 14, left: 16 } },
+  ];
+  for (const vp of viewports) {
+    const notch = { left: vp.w * 0.5 - 28, top: vp.safe.top, right: vp.w * 0.5 + 28, bottom: vp.safe.top + 36 };
+    const hub = { left: vp.w - vp.safe.right - 170, top: vp.safe.top, right: vp.w - vp.safe.right, bottom: vp.safe.top + 34 };
+    const insp = { left: vp.w - vp.safe.right - 56, top: vp.h - vp.safe.bottom - 56, right: vp.w - vp.safe.right, bottom: vp.h - vp.safe.bottom };
+    for (const hotspot of expRoot.querySelectorAll(".ib-world-node")) {
+      const cx = (parseFloat(hotspot.style.left) / 100) * vp.w;
+      const cy = (parseFloat(hotspot.style.top) / 100) * vp.h;
+      const hRect = { left: cx - 58, top: cy - 28, right: cx + 58, bottom: cy + 28 };
+      for (const [cName, cRect] of [["topNotch", notch], ["goldHub", hub], ["inspectBtn", insp]]) {
+        const ox = Math.max(0, Math.min(hRect.right, cRect.right) - Math.max(hRect.left, cRect.left));
+        const oy = Math.max(0, Math.min(hRect.bottom, cRect.bottom) - Math.max(hRect.top, cRect.top));
+        assert.equal(ox * oy, 0, `[${vp.name}] Expected 0 px² overlap between hotspot and ${cName}`);
+      }
+    }
+  }
+
+  // Locked Ornate Reliquary Chest (`skeletonKeys === 0`) -> gilded 🗝️ badge + REQUIRES SKELETON KEY prompt toast!
+  const lockedChestNode = expRoot.querySelector('[data-loot-id="chest_ornate_1"]');
+  assert.ok(lockedChestNode, "Expected [data-loot-id=chest_ornate_1]");
+  assert.match(lockedChestNode.allHtmlText(), /🗝️/);
+  lockedChestNode.dispatch("click");
+  assert.equal(ui.toastEl.classList.contains("is-key-prompt"), true);
+  assert.match(ui.toastEl.allHtmlText(), /🗝️/);
+  assert.match(ui.toastEl.allHtmlText(), /REQUIRES SKELETON KEY/);
+  assert.ok(events.some((e) => e.action === "LOCKED_CHEST_PROMPT"));
+
+  // Clicking a route medallion dispatches SELECT_PATH_NODE with category
+  bossNode.dispatch("click");
+  assert.ok(events.some((e) => e.action === "SELECT_PATH_NODE" && e.payload.targetNodeId === "NODE_11" && e.payload.category === "BOSS"));
 
   ui.destroy();
 });

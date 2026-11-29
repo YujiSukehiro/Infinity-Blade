@@ -2003,3 +2003,73 @@ test("Cycle 14: Distant Citadel spire skylines & misty mountains, NODE_03B 5-bay
     }
   }
 });
+
+test("Cycle 15: Open Gothic bridge parapet balustrades (NODE_01 & NODE_05 <45k tris) & renderer.animatePropOpen(propId, propType)", async () => {
+  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const { parseGLB } = await import("../public/js/engine/gltf_loader.js");
+
+  // 1. Verify NODE_01 & NODE_05 include waist-high open Gothic bridge balustrades + distant spire & misty mountain materials (<45k tris)
+  const castleData = JSON.parse(fs.readFileSync(path.join(WORKSPACE, "public/assets/data/castle_nodes.json"), "utf-8"));
+  for (const nodeId of ["NODE_01", "NODE_05"]) {
+    const spec = castleData.nodes[nodeId];
+    const buf = fs.readFileSync(path.join(WORKSPACE, "public", spec.modelPath));
+    const parsed = parseGLB(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+    let tris = 0;
+    for (const m of parsed.meshes || []) {
+      for (const p of m.primitives || []) {
+        tris += p.indices ? p.indices.length / 3 : p.vertexCount / 3;
+      }
+    }
+    assert.ok(tris >= 25000 && tris < 45000, `${nodeId} tris out of [25k, 45k) ceiling: ${tris}`);
+    const mats = new Set((parsed.materials || []).map((m) => m.name));
+    for (const req of ["bridge_stone", "courtyard_stone", "misty_distant_mountain", "distant_citadel_stone", "roof_slate"]) {
+      assert.ok(mats.has(req), `${nodeId} open bridge vista must include '${req}'`);
+    }
+  }
+
+  // 2. Verify renderer.animatePropOpen(propInstanceId, propType) on both 'wooden' & 'ornate' 3D chests (instance + string ID)
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const loadPropAsset = async (relPath) => {
+    const buf = fs.readFileSync(path.join(WORKSPACE, "public", relPath));
+    return renderer.loadGLBFromArrayBuffer(relPath, buf);
+  };
+  const [woodenChestAsset, ornateChestAsset] = await Promise.all([
+    loadPropAsset("assets/models/props/prop_chest_wooden.glb"),
+    loadPropAsset("assets/models/props/prop_chest_ornate.glb"),
+  ]);
+
+  const woodenInst = renderer.spawnInstance(woodenChestAsset);
+  woodenInst.propId = "chest_01";
+  woodenInst.setTransform([-4.6, 0.0, -1.8]);
+
+  const resWood = renderer.animatePropOpen("chest_01", "wooden");
+  assert.equal(resWood.animated, true);
+  assert.equal(resWood.propType, "wooden");
+  assert.equal(resWood.isOrnate, false);
+  assert.equal(resWood.instanceMatched, true);
+  assert.ok(resWood.lootParticlesSpawned >= 12, `Expected >= 12 chest loot particles on wooden chest open, got ${resWood.lootParticlesSpawned}`);
+
+  // Step 36 frames (`0.60s`) and verify smooth hinge tilt & lift progression
+  for (let f = 0; f < 36; f++) {
+    renderer.renderFrame(1 / 60);
+  }
+  assert.equal(woodenInst.propOpenState.open, true);
+  assert.equal(woodenInst.propOpenState.progress, 1.0);
+  assert.ok(woodenInst.propOpenState.lidTiltRad < -0.20, `Expected settled open tilt < -0.20 rad, got ${woodenInst.propOpenState.lidTiltRad}`);
+  assert.ok(woodenInst.position[1] > 0.015, `Expected settled reliquary lift > 0.015m, got ${woodenInst.position[1]}`);
+
+  const ornateInst = renderer.spawnInstance(ornateChestAsset);
+  ornateInst.propId = "chest_02";
+  ornateInst.setTransform([-2.2, 0.054, -5.4]);
+  const constructsBefore = renderer.vfx.spellConstructs.length;
+  const resOrnate = renderer.animatePropOpen(ornateInst, "guarded_ornate");
+  assert.equal(resOrnate.animated, true);
+  assert.equal(resOrnate.propType, "ornate");
+  assert.equal(resOrnate.isOrnate, true);
+  assert.equal(resOrnate.instanceMatched, true);
+  assert.ok(resOrnate.lootParticlesSpawned >= 12);
+  assert.equal(renderer.vfx.spellConstructs.length, constructsBefore + 1, "Ornate reliquary chest must emit solar_pillar reliquary beam construct");
+
+  renderer.clearScene();
+  assert.equal(renderer.getResourceTelemetry().clonedMaterials, 0);
+});

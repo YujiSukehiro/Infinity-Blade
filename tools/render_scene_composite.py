@@ -1038,22 +1038,22 @@ def main() -> None:
     out_dir = WORKSPACE / "build" / "previews"
     ref_dir = WORKSPACE / "docs" / "reference_standards"
 
-    # 1. Master Live Plate 01 (`gold_01`: Combat Finisher Lunge on `NODE_05` Long Stone Bridge w/ Cross-Parapet Citadel Spires & Misty Mountains!)
+    # 1. Master Live Plate 01 (`gold_01`: Combat Finisher Lunge on `NODE_05` Long Stone Bridge w/ Waist-High Open Gothic Balustrade & Spire Horizon!)
     z_gold01 = {
         **ZONE_LIGHTING["ZONE_A"],
-        "sun_dir": np.array([0.52, 0.54, 0.66], dtype=np.float32),
-        "sun_col": np.array([2.78, 2.50, 2.04], dtype=np.float32),
-        "sky_col": np.array([0.22, 0.28, 0.36], dtype=np.float32),
+        "sun_dir": np.array([0.56, 0.50, 0.66], dtype=np.float32),
+        "sun_col": np.array([2.85, 2.52, 2.02], dtype=np.float32),
+        "sky_col": np.array([0.23, 0.29, 0.37], dtype=np.float32),
         "rim_col": np.array([0.82, 0.90, 1.02], dtype=np.float32),
-        "sky_exposure": 1.14,
+        "sky_exposure": 1.18,
     }
     live_01, m01 = render_master_live_plate(
         out_path=out_dir / "iter13_live_01_combat_finisher.png",
         arena_rel="assets/models/arenas/node_05_long_bridge.glb",
         zone_lighting=z_gold01,
-        cam_pos=np.array([0.46, 0.98, 2.72], dtype=np.float32),
-        look_target=np.array([-0.10, 1.38, -1.15], dtype=np.float32),
-        fov_deg=52.0,
+        cam_pos=np.array([0.48, 0.94, 2.74], dtype=np.float32),
+        look_target=np.array([-0.08, 1.44, -1.15], dtype=np.float32),
+        fov_deg=53.0,
         siris_spec={
             "body": "assets/models/equipment/siris_arm_01.glb",
             "helm": "assets/models/equipment/hlm_01.glb",
@@ -1072,7 +1072,7 @@ def main() -> None:
             "time": 0.18,
         },
         finisher_vfx=True,
-        sky_yaw=0.25,
+        sky_yaw=0.18,
     )
 
     # 2. Master Live Plate 02 (`gold_02`: Citadel Exterior Sky, 5-Bay Open Gothic Colonnade, Cathedral Spire, Misty Mountains & Wet Puddles!)
@@ -1203,8 +1203,8 @@ def main() -> None:
         draw.text((ox_r + 16, oy + 10), lbl_r, fill=(162, 255, 204))
 
     footer = (
-        "CYCLE 14 MASTER 4x2 GOLD REFERENCE VS LIVE 1920x1080 (2x SSAA) 3D PBR COMPARISON | "
-        "Cathedral Spire Vistas, Open 5-Bay Colonnade, 42-Deg Store Pose, #C89B54 Bronze Trim, <=0.11 Rim & Raidriar Skyward Blade"
+        "CYCLE 15 MASTER 4x2 GOLD REFERENCE VS LIVE 1920x1080 (2x SSAA) 3D PBR COMPARISON | "
+        "Open Gothic Bridge Parapet Vistas, 5-Bay Colonnade & Cathedral Spire, 42-Deg Store Pose, <=0.11 Rim & Raidriar Skyward Blade"
     )
     draw.text((16, ch * 4 + pad * 5 + 10), footer, fill=(168, 232, 255))
 

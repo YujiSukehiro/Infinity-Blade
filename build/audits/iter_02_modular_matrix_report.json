@@ -7,7 +7,7 @@
   "metrics": {
     "maxHelmBaseYLocalMeters": 0.002,
     "minPauldronClearanceMeters": 0.012,
-    "minBladeArmClearanceMeters": 0.2972,
+    "minBladeArmClearanceMeters": 0.2799,
     "maxShieldStrapZMinMeters": -0.0356,
     "idleStorePortraitShieldCamDot": {
       "arm_01": 0.661,
@@ -29,5 +29,5 @@
     "samples": []
   },
   "showcasePath": "build/previews/iter02_modular_armor_helm_matrix.png",
-  "elapsedSec": 24.04
+  "elapsedSec": 25.34
 }

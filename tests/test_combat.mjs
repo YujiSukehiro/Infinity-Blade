@@ -3120,6 +3120,332 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
   game.destroy();
 });
 
+test('Cycle 15 Titan_Shield_Bash_Kick & Titan_Unblockable_Sky_Cleave Routing (Graceful Fallbacks + BL 1..50 Floors) & SHIELD_BROKEN Zero-Lockout Survival Audit', async () => {
+  const { InfinityBladeGame, resolveTitanSwingAnimAndSpeed } = await import('../public/js/main.js');
+  const {
+    ANIMATION_MANIFEST,
+    TITAN_SHIELD_BASH_KICK_CANDIDATES,
+    TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,
+    resolveTitanBigMoveCandidates,
+  } = await import('../public/js/game/animation_manifest.js');
+  const {
+    HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
+    STRIKE_CLIP_APEX_SPECS,
+  } = await import('../public/js/combat/combat_fsm.js');
+  const { getTitanById } = await import('../public/js/data/enemies_db.js');
+
+  // 1) Manifest & Apex Spec Registration Check
+  assert.equal(ANIMATION_MANIFEST.Titan_Shield_Bash_Kick?.durationSec, 1.38);
+  assert.equal(ANIMATION_MANIFEST.Titan_Unblockable_Sky_Cleave?.durationSec, 1.62);
+  assert.equal(TITAN_SHIELD_BASH_KICK_CANDIDATES[0], 'Titan_Shield_Bash_Kick');
+  assert.equal(TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES[0], 'Titan_Unblockable_Sky_Cleave');
+  assert.equal(STRIKE_CLIP_APEX_SPECS.Titan_Shield_Bash_Kick?.apexFrac, 0.580);
+  assert.equal(STRIKE_CLIP_APEX_SPECS.Titan_Unblockable_Sky_Cleave?.apexFrac, 0.642);
+
+  // 2) Routing & Apex Frame Sync across all 5 Rig Families (with clips present AND graceful fallback when absent!)
+  const mockWithBigMoves = {
+    animations: [
+      { name: 'Titan_Shield_Bash_Kick', duration: 1.38 },
+      { name: 'Titan_Unblockable_Sky_Cleave', duration: 1.62 },
+      { name: 'Attack_Shield_Bash', duration: 1.05 },
+      { name: 'Attack_Kick_Roundhouse', duration: 1.00 },
+      { name: 'Giant_Overhead_Smash', duration: 1.36 },
+      { name: 'Dual_Cross_Scissor', duration: 1.18 },
+      { name: 'ZeroMech_Hydraulic_Slam', duration: 1.40 },
+      { name: 'Combo_Finish_Heavy', duration: 1.12 },
+    ],
+  };
+  const mockFallbackOnly = {
+    animations: mockWithBigMoves.animations.filter(
+      (a) => a.name !== 'Titan_Shield_Bash_Kick' && a.name !== 'Titan_Unblockable_Sky_Cleave'
+    ),
+  };
+
+  // (a) `SHIELD_BASH` and `BODY_KICK` / `BODY_KICK_STOMP` -> `Titan_Shield_Bash_Kick` -> graceful fallback
+  for (const [cat, expectedFallback] of [
+    ['SHIELD_BASH', 'Attack_Shield_Bash'],
+    ['BODY_KICK', 'Attack_Kick_Roundhouse'],
+    ['BODY_KICK_STOMP', 'Attack_Kick_Roundhouse'],
+  ]) {
+    const sw = {
+      moveName: `Test ${cat}`,
+      attackCategory: cat,
+      trajectory: 'Center',
+      parryable: false,
+      scaledWindupSec: 0.68,
+      activeWindowSec: 0.12,
+    };
+    const cands = resolveTitanBigMoveCandidates(sw, getTitanById('titan_09'));
+    assert.equal(cands?.[0], 'Titan_Shield_Bash_Kick');
+    const primaryRes = resolveTitanSwingAnimAndSpeed(sw, getTitanById('titan_09'), mockWithBigMoves);
+    assert.equal(primaryRes.matchedClipName, 'Titan_Shield_Bash_Kick');
+    assert.equal(primaryRes.apexFrac, 0.580);
+    const fbRes = resolveTitanSwingAnimAndSpeed(sw, getTitanById('titan_09'), mockFallbackOnly);
+    assert.equal(fbRes.matchedClipName, expectedFallback);
+  }
+
+  // (b) Climactic `GUARD_CRUSH_UNBLOCKABLE` Overhead Heavies across all 5 Rig families -> `Titan_Unblockable_Sky_Cleave` + rig fallback!
+  for (const [titanId, expectedRigFallback] of [
+    ['titan_01', 'Combo_Finish_Heavy'],   // RIG_A_KNIGHT
+    ['titan_09', 'Combo_Finish_Heavy'],   // RIG_B_BRUTE
+    ['titan_21', 'Dual_Cross_Scissor'],   // RIG_C_DUAL
+    ['titan_22', 'Giant_Overhead_Smash'], // RIG_D_GIANT
+    ['titan_26', 'ZeroMech_Hydraulic_Slam'], // RIG_E_MECH (Iron Golem)
+  ]) {
+    const sw = {
+      moveName: 'Climactic Unblockable Sky Cleave',
+      attackCategory: 'WEAPON_HEAVY',
+      blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+      isChop: true,
+      isFinalChainPip: true,
+      trajectory: 'Up -> Down',
+      scaledWindupSec: 0.85,
+      activeWindowSec: 0.14,
+    };
+    const dbT = getTitanById(titanId);
+    const primaryRes = resolveTitanSwingAnimAndSpeed(sw, dbT, mockWithBigMoves);
+    assert.equal(
+      primaryRes.matchedClipName,
+      'Titan_Unblockable_Sky_Cleave',
+      `${titanId} (${dbT.rigClass}) unblockable overhead finisher must route to Titan_Unblockable_Sky_Cleave`
+    );
+    assert.equal(primaryRes.apexFrac, 0.642);
+    const fbRes = resolveTitanSwingAnimAndSpeed(sw, dbT, mockFallbackOnly);
+    assert.equal(
+      fbRes.matchedClipName,
+      expectedRigFallback,
+      `${titanId} (${dbT.rigClass}) must fall back gracefully to ${expectedRigFallback} when Sky_Cleave clip is absent`
+    );
+  }
+
+  // 3) Physiological Human Windup Floors (`>= 520ms` kick/bash, `>= 620ms` unblockable heavy) across `BL 1`, `BL 25`, `BL 50` & `Wave 25`!
+  for (const [bl, wave] of [[1, 0], [25, 0], [50, 0], [1, 25]]) {
+    const floorFsm = new CombatFSM({
+      bloodlineIndex: bl,
+      survivorWave: wave,
+      titanSpec: { id: 'titan_21', name: 'Kuero', rig: 'RIG_C_DUAL', level: 200, maxHP: 9000, speedScalar: 1.55 },
+    });
+    floorFsm.engageCombat(true);
+    floorFsm.titan.hp = Math.floor(floorFsm.titan.maxHP * 0.25); // <35% rage speed-up active!
+
+    floorFsm.startTitanChain([
+      {
+        moveName: 'Fast Kick',
+        attackCategory: 'BODY_KICK_STOMP',
+        parryable: false,
+        trajectory: 'L -> R',
+        windupDurationSec: 0.25, // intentionally sub-human raw input to test hard floor clamp!
+      },
+      {
+        moveName: 'Fast Unblockable Sky Cleave',
+        attackCategory: 'WEAPON_HEAVY',
+        blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+        isChop: true,
+        isFinalChainPip: true,
+        trajectory: 'Up -> Down',
+        windupDurationSec: 0.30, // intentionally sub-human raw input to test hard floor clamp!
+      },
+    ]);
+    assert.ok(
+      floorFsm.currentSwing.scaledWindupSec >= HUMAN_PLAYABLE_WINDUP_CAPS_SEC.SHIELD_BREAK_KICK_MIN_SEC - 1e-6,
+      `BL ${bl} Wave ${wave} kick windup must respect >=520ms physiological floor, got ${floorFsm.currentSwing.scaledWindupSec}`
+    );
+    floorFsm._advanceChainOrNeutral();
+    assert.ok(
+      floorFsm.currentSwing.scaledWindupSec >= HUMAN_PLAYABLE_WINDUP_CAPS_SEC.UNBLOCKABLE_HEAVY_MIN_SEC - 1e-6,
+      `BL ${bl} Wave ${wave} unblockable heavy windup must respect >=620ms physiological floor, got ${floorFsm.currentSwing.scaledWindupSec}`
+    );
+  }
+
+  // 4) Live `InfinityBladeGame` `SHIELD_BROKEN` (`shieldHP === 0`) Forced-Dodge, Chain-Dodge, Mid-Combo Cancel & Parry Zero-Lockout Audit!
+  const subAlerts = [];
+  const game = new InfinityBladeGame({ rng: () => 0.99 }); // suppress random Clash so Parry Break is deterministic
+  await game.boot({ searchParams: '?autostart=combat&fresh=1' });
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+  game.ui = {
+    destroy() {},
+    showScreen() {},
+    showAchievementToast() {},
+    combatHUD: {
+      update() {},
+      flashShieldImpact() {},
+      showDamageNumber() {},
+      showCallout(text, tone, opts) {
+        if (opts?.subAlert) subAlerts.push({ text, tone });
+      },
+    },
+  };
+
+  const fsm = game.combatFSM;
+  fsm.player.maxHP = 10000;
+  fsm.player.hp = 10000;
+  fsm.player.maxShieldHP = 2;
+  fsm.player.shieldHP = 2;
+  fsm.player.shieldBroken = false;
+  fsm.titan.maxHP = 50000;
+  fsm.titan.hp = 50000;
+  fsm.titan.parriesRequiredToBreak = 1;
+
+  // Step A: Block Hit 1 -> Shatters shield (`shieldHP === 0`, `shieldBroken === true`, `PLAYER_HIT_STAGGER` 0.35s)
+  //         Buffer `DODGE_LEFT` DURING `PLAYER_HIT_STAGGER` -> must evade Hit 2 (`Titan_Shield_Bash_Kick`) with ZERO lockout!
+  fsm.handleIntent({ type: 'BLOCK_START' });
+  game.advanceTime(0.06);
+  fsm.startTitanChain([
+    {
+      moveName: 'Shield-Shatter Opener',
+      attackCategory: 'WEAPON_HEAVY',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.58,
+      shieldDrainPoints: 4,
+      blockBehavior: 'BLOCKABLE',
+      triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+    },
+    {
+      moveName: 'Followup Spartan Shield-Bash Kick',
+      attackCategory: 'SHIELD_BASH',
+      parryable: false,
+      trajectory: 'L -> R',
+      validDodges: ['LEFT'],
+      windupDurationSec: 0.56,
+      triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+    },
+    {
+      moveName: 'Opposite Sweep',
+      attackCategory: 'BODY_KICK',
+      parryable: false,
+      trajectory: 'R -> L',
+      validDodges: ['RIGHT'],
+      windupDurationSec: 0.56,
+      triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+    },
+    {
+      moveName: 'Parryable Blade Followup',
+      attackCategory: 'WEAPON_LIGHT',
+      parryable: true,
+      trajectory: 'L -> R',
+      windupDurationSec: 0.52,
+      triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+      isFinalChainPip: true,
+    },
+  ]);
+
+  while (fsm.state !== DUEL_STATES.PLAYER_HIT_STAGGER) {
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(fsm.player.shieldHP, 0);
+  assert.equal(fsm.player.shieldBroken, true);
+  assert.equal(fsm.block.held, false, 'Shattered shield must release block.held cleanly');
+
+  // Press & hold `DODGE_LEFT` mid-stagger (`0.18s` before stagger ends)!
+  game.advanceTime(0.15);
+  assert.equal(fsm.state, DUEL_STATES.PLAYER_HIT_STAGGER);
+  fsm.handleIntent({ type: 'DODGE_LEFT' });
+
+  // Step out of `PLAYER_HIT_STAGGER` into Hit 2 (`SHIELD_BASH` -> `Titan_Shield_Bash_Kick`)
+  while (fsm.state === DUEL_STATES.PLAYER_HIT_STAGGER) {
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(fsm.state, DUEL_STATES.TITAN_WINDUP);
+  assert.equal(
+    game._lastTitanSwingRouting?.playedClip,
+    'Titan_Shield_Bash_Kick',
+    'Hit 2 SHIELD_BASH must play Titan_Shield_Bash_Kick'
+  );
+  assert.notEqual(
+    fsm.dodge.phase,
+    'NONE',
+    'DODGE_LEFT buffered during Shield-Break stagger must fire immediately on frame 1 of Hit 2 windup'
+  );
+  assert.equal(fsm.dodge.side, 'LEFT');
+
+  const hpAfterShatter = fsm.player.hp;
+  const dodgesBeforeHit2 = fsm.metrics.dodges;
+  while (fsm.chainIndex === 1) {
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(fsm.metrics.dodges, dodgesBeforeHit2 + 1, 'Buffered DODGE_LEFT must cleanly evade Hit 2');
+  assert.equal(fsm.player.hp, hpAfterShatter, 'Siris must take 0 damage when evading Hit 2 with broken shield');
+
+  // Step B: On Hit 3 (`BODY_KICK` `R -> L`, requires `RIGHT`), tap `BLOCK_START` (must emit `SHIELD BROKEN!` sub-alert
+  //         with 0ms lockout) and immediately switch/chain into `DODGE_RIGHT`!
+  subAlerts.length = 0;
+  fsm.handleIntent({ type: 'BLOCK_START' });
+  assert.equal(
+    subAlerts.some((a) => a.text === 'SHIELD BROKEN!'),
+    true,
+    'Pressing Block with shattered shield must emit SHIELD BROKEN! sub-alert without locking controls'
+  );
+  fsm.handleIntent({ type: 'DODGE_RIGHT' });
+  assert.equal(fsm.dodge.side, 'RIGHT', 'Siris must immediately switch/chain into DODGE_RIGHT with zero lockout');
+  assert.equal(
+    game._lastTitanSwingRouting?.playedClip,
+    'Titan_Shield_Bash_Kick',
+    'Hit 3 BODY_KICK must also play Titan_Shield_Bash_Kick'
+  );
+  while (fsm.chainIndex === 2) {
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(fsm.metrics.dodges, dodgesBeforeHit2 + 2, 'Chained DODGE_RIGHT must evade Hit 3');
+  assert.equal(fsm.player.hp, hpAfterShatter);
+
+  // Step C: On Hit 4 (`WEAPON_LIGHT` `L -> R`), release Dodge and execute a sword `PARRY` (`DIR.L`) while `shieldBroken === true`!
+  fsm.handleIntent({ type: 'DODGE_END', side: 'RIGHT' });
+  while (fsm.state === DUEL_STATES.TITAN_WINDUP) {
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(fsm.state, DUEL_STATES.TITAN_ACTIVE_SWING);
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(
+    fsm.state,
+    DUEL_STATES.BREAK_STUN_WINDOW,
+    'Sword PARRY must remain 100% responsive even when Siris shield is shattered (shieldHP === 0)'
+  );
+  assert.equal(fsm.parryCounterWindow.active, true);
+
+  // Step D: Mid-Combo Defensive Cancel (`>= 0.200s` into slash) -> `DODGE_LEFT` against `Titan_Unblockable_Sky_Cleave`!
+  fsm.hitstopTimerSec = 0;
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  assert.equal(fsm.slashBuffer.isSwinging(), true);
+  game.advanceTime(0.21); // Reach 0.200s DEFENSIVE_CANCEL_TIME_SEC window!
+  fsm.handleIntent({ type: 'DODGE_LEFT' });
+  assert.equal(fsm.slashBuffer.isSwinging(), false, 'Mid-combo Dodge at >=0.200s must cancel active slash cleanly');
+  assert.equal(fsm.dodge.side, 'LEFT');
+  fsm.handleIntent({ type: 'DODGE_END', side: 'LEFT' });
+  game.advanceTime(0.60);
+
+  // Launch `Titan_Unblockable_Sky_Cleave` while `shieldBroken === true` and evade via `DODGE_RIGHT` -> `DODGE_BREAK`!
+  fsm._enterNeutralStandoff(0.1);
+  fsm.startTitanChain([
+    {
+      moveName: 'Execution Sky Cleave',
+      attackCategory: 'WEAPON_HEAVY',
+      blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+      isChop: true,
+      isFinalChainPip: true,
+      trajectory: 'Up -> Down',
+      windupDurationSec: 0.72,
+      triggersBreakOnDefense: { parry: false, dodge: true, block: false },
+    },
+  ]);
+  assert.equal(
+    game._lastTitanSwingRouting?.playedClip,
+    'Titan_Unblockable_Sky_Cleave',
+    'Climactic GUARD_CRUSH_UNBLOCKABLE chop must play Titan_Unblockable_Sky_Cleave'
+  );
+  while (fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING) {
+    game.stepFrame(FIXED_DT);
+  }
+  fsm.stateTimerSec = 0.08;
+  fsm.handleIntent({ type: 'DODGE_RIGHT' });
+  while (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) {
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW, 'Evading Titan_Unblockable_Sky_Cleave must open DODGE_BREAK');
+  assert.equal(fsm.player.hp, hpAfterShatter, 'Siris must survive entire shattered-shield gauntlet with 0 damage taken');
+
+  game.destroy();
+});
+
 
 
 

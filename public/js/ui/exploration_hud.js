@@ -7,6 +7,42 @@
  * - Projected 3D->2D Blue Path/Fork circles, Free Chests / Gold Bags / Potions / Obelisk, & Engage Reticle
  */
 
+import { CASTLE_NODES } from "../data/castle_graph.js";
+
+export const EXPLORATION_ROUTE_THEMES = Object.freeze({
+  BOSS: Object.freeze({ category: "BOSS", icon: "⚔️", kicker: "BOSS", cls: "is-route-boss" }),
+  OBELISK: Object.freeze({ category: "OBELISK", icon: "⛩️", kicker: "OBELISK", cls: "is-route-obelisk" }),
+  ELEVATOR: Object.freeze({ category: "ELEVATOR", icon: "🛗", kicker: "ELEVATOR", cls: "is-route-elevator" }),
+  PATH: Object.freeze({ category: "PATH", icon: "◈", kicker: "ROUTE", cls: "is-route-path" }),
+});
+
+const BOSS_DESTINATION_NODES = new Set(["NODE_00", "NODE_11", "NODE_15", "NODE_16", "NODE_17", "NODE_18"]);
+
+export function resolveExplorationRouteMeta(pathItem = {}) {
+  const targetId = String(pathItem.targetNodeId || pathItem.id || "").toUpperCase();
+  const explicitCat = String(pathItem.category || pathItem.iconCategory || "").toUpperCase();
+  let catKey = "PATH";
+  if (explicitCat && EXPLORATION_ROUTE_THEMES[explicitCat]) {
+    catKey = explicitCat;
+  } else if (BOSS_DESTINATION_NODES.has(targetId)) {
+    catKey = "BOSS";
+  } else if (targetId === "NODE_14A") {
+    catKey = "OBELISK";
+  } else if (targetId === "NODE_09") {
+    catKey = "ELEVATOR";
+  }
+  const theme = EXPLORATION_ROUTE_THEMES[catKey];
+  const nodeDef = CASTLE_NODES?.[targetId] || null;
+  const destinationTitle = pathItem.destinationTitle || pathItem.roomTitle || nodeDef?.name || "";
+  const lockHint = pathItem.lockHint || "";
+  return {
+    ...theme,
+    targetId,
+    destinationTitle,
+    lockHint,
+  };
+}
+
 export class ExplorationHUD {
   constructor({ onAction = () => {}, audio = null } = {}) {
     this.onAction = onAction;
@@ -22,6 +58,7 @@ export class ExplorationHUD {
       level: 1,
       unspentStatPoints: 0,
       potions: 1,
+      skeletonKeys: 0,
       ownsInfinityBlade: false,
       pathTargets: [],
       lootTargets: [],
@@ -103,44 +140,87 @@ export class ExplorationHUD {
     });
     this.el.appendChild(hubBtn);
 
-    // 4. Blue Navigation Path / Fork Selection Circles
+    // 4. Diegetic IB1 Diamond Route Medallions (`⚔️ BOSS`, `⛩️ OBELISK`, `🛗 ELEVATOR`, `◈ ROUTE`)
+    // Keeps `.ib-world-node`, `.ib-blue-path-ring`, `[data-nav-target]`, and `[data-hotspot-kind="path"]`
+    // 100% compatible with `HumanPlaytestBot`, clamped strictly inside the safe `15%..85%` viewport zone!
     for (const path of this.state.pathTargets || []) {
+      const routeMeta = resolveExplorationRouteMeta(path);
+      const targetId = path.targetNodeId || path.id || "";
+      const px = clampSafeX(path.screenX ?? 0.5);
+      const py = clampSafeY(path.screenY ?? 0.52);
+
       const node = doc.createElement("div");
-      node.className = "ib-world-node";
-      node.style.left = `${clampPct(path.screenX ?? 0.5)}%`;
-      node.style.top = `${clampPct(path.screenY ?? 0.52)}%`;
+      node.className = `ib-world-node ${routeMeta.cls}`;
+      node.setAttribute("data-nav-target", targetId);
+      node.setAttribute("data-route-category", routeMeta.category);
+      node.setAttribute("data-hotspot-kind", "path");
+      node.style.left = `${px}%`;
+      node.style.top = `${py}%`;
       node.style.zIndex = "4";
+
+      const displayLabel = path.label || routeMeta.destinationTitle || "ADVANCE";
+      const lockHintHtml = routeMeta.lockHint
+        ? `<div class="ib-route-lock-hint">${escapeHtml(routeMeta.lockHint)}</div>`
+        : "";
+
       node.innerHTML = `
-        <div class="ib-blue-path-ring">
-          <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="#eefaff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="9,18 16,10 23,18" />
-            <polyline points="11,24 16,18 21,24" opacity="0.72" />
-          </svg>
+        <div class="ib-blue-path-ring ib-diamond-medallion ${routeMeta.cls}">
+          <span class="ib-diamond-medallion-inner" aria-hidden="true">${routeMeta.icon}</span>
         </div>
-        <div class="ib-path-plate">
-          ${escapeHtml(path.label || "ADVANCE")}
+        <div class="ib-path-plate ib-route-plate ${routeMeta.cls}">
+          <div class="ib-route-kicker">${routeMeta.icon} ${escapeHtml(routeMeta.kicker)}</div>
+          <div class="ib-route-title">${escapeHtml(displayLabel)}</div>
+          ${lockHintHtml}
         </div>
       `;
       node.addEventListener("click", () => {
         this.audio?.unlockAudio?.();
         this.audio?.playSFX?.("ui_tap", { pan: ((path.screenX ?? 0.5) - 0.5) * 1.4 });
-        this.onAction("SELECT_PATH_NODE", { targetNodeId: path.id });
+        this.onAction("SELECT_PATH_NODE", { targetNodeId: targetId, category: routeMeta.category });
       });
       this.el.appendChild(node);
     }
 
-    // 5. World Pickups: Gold Bags, Potion Vials, Free-Opening Chests & NODE_14A Obelisk
+    // 5. World Pickups: Gold Bags, Potion Vials, Wooden/Ornate Chests (`🗝️` Key Badge) & NODE_14A Obelisk
     for (const loot of this.state.lootTargets || []) {
+      const lx = clampSafeX(loot.screenX ?? 0.3);
+      const ly = clampSafeY(loot.screenY ?? 0.72);
       const itemEl = doc.createElement("div");
       itemEl.className = "ib-world-node";
-      itemEl.style.left = `${clampPct(loot.screenX ?? 0.3)}%`;
-      itemEl.style.top = `${clampPct(loot.screenY ?? 0.72)}%`;
+      itemEl.setAttribute("data-hotspot-kind", String(loot.kind || "loot"));
+      itemEl.setAttribute("data-loot-id", String(loot.id || ""));
+      itemEl.style.left = `${lx}%`;
+      itemEl.style.top = `${ly}%`;
       itemEl.style.zIndex = "4";
+
+      const isOrnateChest =
+        loot.kind === "chest" &&
+        Boolean(
+          loot.chestType === "ornate" ||
+            loot.chestType === "guarded_ornate" ||
+            loot.requiresKey ||
+            /ORNATE|RELIQUARY|LOCKED/i.test(String(loot.label || ""))
+        );
+      const isKeyLocked = Boolean(
+        loot.locked ||
+          (loot.requiresKey && Number(this.state.skeletonKeys ?? 0) <= 0)
+      );
 
       const badge = doc.createElement("div");
       badge.className = "ib-loot-target";
       if (loot.kind === "chest") {
-        badge.textContent = `✦ ${loot.label || "OPEN CHEST"}`;
+        if (isOrnateChest) {
+          badge.classList.add("is-ornate-chest");
+          if (isKeyLocked) badge.classList.add("is-locked-chest");
+          badge.textContent = isKeyLocked
+            ? `🗝️ ${loot.label || "LOCKED ORNATE CHEST"}`
+            : `🗝️ ${loot.label || "ORNATE CHEST"}`;
+        } else {
+          badge.textContent = `✦ ${loot.label || "OPEN CHEST"}`;
+        }
+      } else if (loot.kind === "key") {
+        badge.classList.add("is-ornate-chest");
+        badge.textContent = `🗝️ ${loot.label || "SKELETON KEY"}`;
       } else if (loot.kind === "potion") {
         badge.style.borderColor = "#ff7a8a";
         badge.style.color = "#ffb8c2";
@@ -149,8 +229,8 @@ export class ExplorationHUD {
         badge.style.borderColor = "var(--ib-shield-cyan)";
         badge.style.color = "var(--ib-shield-soft)";
         badge.textContent = this.state.ownsInfinityBlade
-          ? "✦ INSERT THE INFINITY BLADE"
-          : "✦ ANCIENT OBELISK SLOT";
+          ? "⛩️ INSERT THE INFINITY BLADE"
+          : "⛩️ ANCIENT OBELISK SLOT";
       } else {
         badge.textContent = `✦ ${loot.label || "GOLD BAG"}`;
       }
@@ -159,7 +239,16 @@ export class ExplorationHUD {
       itemEl.addEventListener("click", () => {
         this.audio?.unlockAudio?.();
         const pan = ((loot.screenX ?? 0.5) - 0.5) * 1.5;
-        const sfxMap = { gold: "loot_gold", chest: "loot_chest", potion: "loot_potion", obelisk: "ui_equip" };
+        if (loot.kind === "chest" && isKeyLocked) {
+          this.audio?.playSFX?.("magic_fizzle", { pan });
+          this.onAction("LOCKED_CHEST_PROMPT", {
+            lootId: loot.id,
+            message: loot.lockMessage || "REQUIRES SKELETON KEY",
+          });
+          this.onAction("COLLECT_WORLD_LOOT", { lootId: loot.id, kind: loot.kind });
+          return;
+        }
+        const sfxMap = { gold: "loot_gold", chest: "loot_chest", key: "ui_mastered", potion: "loot_potion", obelisk: "ui_equip" };
         this.audio?.playSFX?.(sfxMap[loot.kind] || "loot_gold", { pan });
         this.onAction("COLLECT_WORLD_LOOT", { lootId: loot.id, kind: loot.kind });
       });
@@ -169,11 +258,12 @@ export class ExplorationHUD {
     // 6. Waiting Titan Engage Reticle + Bottom-Right Glossy Blue Spherical `!` Info Button (step_356_shot_2!)
     if (this.state.titanPreview) {
       const tp = this.state.titanPreview;
-      const tx = clampPct(tp.screenX ?? 0.52);
-      const ty = clampPct(tp.screenY ?? 0.48);
+      const tx = clampSafeX(tp.screenX ?? 0.52);
+      const ty = clampSafeY(tp.screenY ?? 0.48);
 
       const engageNode = doc.createElement("div");
       engageNode.className = "ib-world-node";
+      engageNode.setAttribute("data-hotspot-kind", "engage");
       engageNode.style.left = `${tx}%`;
       engageNode.style.top = `${ty}%`;
       engageNode.style.zIndex = "4";
@@ -270,8 +360,12 @@ export class ExplorationHUD {
   }
 }
 
-function clampPct(norm) {
-  return Math.max(6, Math.min(94, Number(norm) * 100));
+function clampSafeX(norm) {
+  return Math.max(16, Math.min(82, Number(norm) * 100));
+}
+
+function clampSafeY(norm) {
+  return Math.max(18, Math.min(80, Number(norm) * 100));
 }
 
 function escapeHtml(str) {

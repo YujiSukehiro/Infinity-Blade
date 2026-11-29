@@ -1,10 +1,10 @@
 {
-  "sharedClipCount": 167,
+  "sharedClipCount": 169,
   "characterGlbCount": 37,
-  "totalAnimationsAudited": 2579,
+  "totalAnimationsAudited": 2637,
   "sharedSummary": {
     "file": "forge_shared_clips.glb",
-    "clipCount": 167,
+    "clipCount": 169,
     "worstFootY": -0.0065,
     "worstLoopSeamQ": 0.0,
     "worstLoopSeamT": 0.0,
@@ -1124,6 +1124,20 @@
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": 105.42
+    },
+    "Titan_Shield_Bash_Kick": {
+      "duration": 1.38,
+      "maxOmegaRadS": 17.569,
+      "minFootY": -0.0048,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": 92.45
+    },
+    "Titan_Unblockable_Sky_Cleave": {
+      "duration": 1.62,
+      "maxOmegaRadS": 24.999,
+      "minFootY": -0.005,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": 99.15
     },
     "Intro_Taunt_Raidriar": {
       "duration": 1.88,

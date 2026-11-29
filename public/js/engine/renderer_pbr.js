@@ -2335,6 +2335,7 @@ export class InfinityBladeRenderer {
   removeInstance(inst) {
     this.instances.delete(inst);
     if (this.dizzyTargetInstance === inst) this.dizzyTargetInstance = null;
+    if (this._activePropOpenAnims) this._activePropOpenAnims.delete(inst);
     this._disposeInstanceResources(inst);
   }
 
@@ -2358,8 +2359,183 @@ export class InfinityBladeRenderer {
     if (this.vfx.spellConstructs) this.vfx.spellConstructs.length = 0;
     this.vfx.setDizzyStars(null, false);
     this._shieldDamageState.clear();
+    if (this._activePropOpenAnims) this._activePropOpenAnims.clear();
     this.dizzyTargetInstance = null;
     this.hologramMode = null;
+  }
+
+  /**
+   * Cycle 15: Smoothly animates a 3D Wooden or Ornate Reliquary Chest opening (`0.58s` hinged unlatch
+   * tilt + pop lift) while firing `vfx.spawnLootFountain`, Aegis/Solar reliquary burst, and contact flash!
+   * Accepts a `GLTFInstance`, a `{ instance, position, id }` wrapper, or a string `propInstanceId` (`"chest_02"`).
+   */
+  animatePropOpen(propInstanceId, propType = "wooden") {
+    if (!this._activePropOpenAnims) this._activePropOpenAnims = new Map();
+
+    let targetInst = null;
+    let fallbackPos = null;
+    let resolvedId = null;
+
+    if (propInstanceId && typeof propInstanceId === "object") {
+      if (propInstanceId.instance && typeof propInstanceId.instance === "object") {
+        targetInst = propInstanceId.instance;
+        fallbackPos = propInstanceId.position || null;
+        resolvedId = propInstanceId.id || propInstanceId.propId || null;
+      } else if (propInstanceId.position && propInstanceId.parsed) {
+        targetInst = propInstanceId;
+        resolvedId = propInstanceId.propId || propInstanceId.id || null;
+      } else if (Array.isArray(propInstanceId.position)) {
+        fallbackPos = propInstanceId.position;
+        resolvedId = propInstanceId.id || null;
+      }
+    } else if (propInstanceId != null) {
+      resolvedId = String(propInstanceId);
+      const idLower = resolvedId.toLowerCase();
+      for (const inst of this.instances) {
+        if (!inst || inst.parsed?.skins?.length > 0) continue;
+        const instId = String(inst.propId || inst.id || inst.name || "").toLowerCase();
+        if (instId && instId === idLower) {
+          targetInst = inst;
+          break;
+        }
+      }
+      if (!targetInst) {
+        for (const inst of this.instances) {
+          if (!inst || inst.parsed?.skins?.length > 0) continue;
+          const urlHint = String(inst._assetRef?.url || "").toLowerCase();
+          if (urlHint.includes("prop_chest")) {
+            targetInst = inst;
+            break;
+          }
+        }
+      }
+    }
+
+    const urlStr = String(targetInst?._assetRef?.url || "").toLowerCase();
+    const rawType = String(propType || "").toLowerCase();
+    const isOrnate = rawType.includes("ornate") || urlStr.includes("ornate");
+    const normType = isOrnate ? "ornate" : "wooden";
+
+    const worldPos = targetInst?.position
+      ? [targetInst.position[0], targetInst.position[1], targetInst.position[2]]
+      : Array.isArray(fallbackPos)
+        ? [fallbackPos[0] ?? 0, fallbackPos[1] ?? 0, fallbackPos[2] ?? -2.0]
+        : [0, 0.05, -2.2];
+
+    const durationSec = 0.58;
+    const state = {
+      open: true,
+      propId: resolvedId || targetInst?.propId || `chest_${normType}`,
+      propType: normType,
+      isOrnate,
+      elapsed: 0.0,
+      duration: durationSec,
+      progress: 0.0,
+      lidTiltRad: 0.0,
+      liftY: 0.0,
+      basePosition: targetInst?.position ? [...targetInst.position] : [...worldPos],
+      baseRotation: targetInst?.rotation ? [...targetInst.rotation] : [0, 0, 0, 1],
+      baseScale: targetInst?.scale ? [...targetInst.scale] : [1, 1, 1],
+    };
+
+    if (targetInst) {
+      targetInst.propOpenState = state;
+      this._activePropOpenAnims.set(targetInst, state);
+    }
+
+    const particlesBefore = this.vfx ? this.vfx.particles.length : 0;
+    const burstOrigin = [worldPos[0], worldPos[1] + 0.22, worldPos[2]];
+    this.vfx?.spawnLootFountain?.(burstOrigin, isOrnate ? "chest_ornate" : "chest_wooden", {
+      groundY: worldPos[1],
+    });
+    if (isOrnate) {
+      if (this.vfx?.spellConstructs) {
+        if (this.vfx.spellConstructs.length >= 10) this.vfx.spellConstructs.shift();
+        this.vfx.spellConstructs.push({
+          kind: "solar_pillar",
+          spellId: "chest_ornate_reliquary",
+          pos: [worldPos[0], worldPos[1], worldPos[2]],
+          r: 1.65,
+          g: 2.95,
+          b: 3.55,
+          age: 0,
+          maxLife: 0.54,
+        });
+      }
+      this.vfx?.spawnGroundShockwave?.([worldPos[0], worldPos[1], worldPos[2]], {
+        radius: 1.38,
+        color: "#00E5FF",
+        count: 16,
+        groundY: worldPos[1],
+        duration: 0.44,
+      });
+      this.triggerContactFlash([worldPos[0], worldPos[1] + 0.42, worldPos[2]], 1.8, 3.6, 4.4);
+    } else {
+      this.triggerContactFlash([worldPos[0], worldPos[1] + 0.38, worldPos[2]], 4.0, 2.9, 1.15);
+    }
+    const lootParticlesSpawned = this.vfx ? Math.max(0, this.vfx.particles.length - particlesBefore) : 0;
+
+    return {
+      animated: true,
+      propId: state.propId,
+      propType: normType,
+      isOrnate,
+      worldPos,
+      durationSec,
+      lootParticlesSpawned,
+      instanceMatched: Boolean(targetInst),
+    };
+  }
+
+  _stepActivePropOpenAnimations(dt) {
+    if (!this._activePropOpenAnims || this._activePropOpenAnims.size === 0 || !(dt > 0)) return;
+    for (const [inst, st] of this._activePropOpenAnims.entries()) {
+      if (!inst || !this.instances.has(inst)) {
+        this._activePropOpenAnims.delete(inst);
+        continue;
+      }
+      st.elapsed = Math.min(st.duration, st.elapsed + dt);
+      const u = clamp(st.elapsed / st.duration, 0.0, 1.0);
+      st.progress = u;
+      // Smooth elastic unlatch hop + backward hinge open tilt (`-0.36 rad` peak -> `-0.24 rad` settled open pose)
+      const easeOut = 1.0 - Math.pow(1.0 - u, 3);
+      const popBounce = Math.sin(u * Math.PI) * (1.0 - u * 0.45);
+      st.liftY = 0.095 * popBounce + 0.025 * easeOut;
+      st.lidTiltRad = -(0.24 * easeOut + 0.14 * popBounce);
+
+      // Compose X-axis hinge back-tilt onto baseRotation quaternion
+      const halfTilt = st.lidTiltRad * 0.5;
+      const sx = Math.sin(halfTilt);
+      const cx = Math.cos(halfTilt);
+      const [bx, by, bz, bw] = st.baseRotation;
+      // q_new = q_base * q_tiltX
+      inst.rotation[0] = bw * sx + bx * cx;
+      inst.rotation[1] = by * cx + bz * sx;
+      inst.rotation[2] = bz * cx - by * sx;
+      inst.rotation[3] = bw * cx - bx * sx;
+      inst.position[0] = st.basePosition[0];
+      inst.position[1] = st.basePosition[1] + st.liftY;
+      inst.position[2] = st.basePosition[2];
+      const swell = 1.0 + 0.065 * popBounce;
+      inst.scale[0] = st.baseScale[0] * swell;
+      inst.scale[1] = st.baseScale[1] * (1.0 + 0.09 * popBounce);
+      inst.scale[2] = st.baseScale[2] * swell;
+      Mat4.fromTRS(inst.modelMatrix, inst.position, inst.rotation, inst.scale);
+
+      // If chest has a dedicated lid child node, tilt it wide open (`-52 deg`) as well!
+      if (inst._threeRoot && typeof inst._threeRoot.traverse === "function") {
+        inst._threeRoot.traverse((child) => {
+          const nm = String(child?.name || "").toLowerCase();
+          if (nm.includes("lid") || nm.includes("cover") || nm.includes("top")) {
+            child.rotation.x = -0.92 * easeOut;
+          }
+        });
+      }
+
+      if (u >= 1.0) {
+        this._activePropOpenAnims.delete(inst);
+      }
+    }
   }
 
   _resolveActorForShieldDamage(actorId) {
@@ -3492,6 +3668,9 @@ export class InfinityBladeRenderer {
     const effectiveZone = this._updatePointLightsAndContacts();
     this._stepStormLightning(rawDt, effectiveZone.id);
     this._updateShieldBattleDamageVisuals();
+    if (!camStep.hitstopActive && scaledDt > 0) {
+      this._stepActivePropOpenAnimations(scaledDt);
+    }
 
     if (!camStep.hitstopActive) {
       if (effectiveZone.id !== "ZONE_STORE_STORM" && scaledDt > 0) {

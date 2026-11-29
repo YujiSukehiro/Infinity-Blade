@@ -3,7 +3,7 @@
   "cellsRendered": 27,
   "failures": [],
   "previewPath": "build/previews/iter09_siris_9armors_turntable.png",
-  "elapsedSec": 15.67,
+  "elapsedSec": 16.36,
   "panoplies": [
     {
       "armorId": "arm_01",
@@ -14,16 +14,18 @@
         "shield": "shd_01",
         "ring": "rng_01"
       },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3339,
       "triangles": {
         "armor": 22869,
-        "helmet": 11630,
-        "weapon": 6560,
-        "shield": 13598,
-        "ring": 7280,
-        "totalEquipped": 61937
+        "helmet": 11750,
+        "weapon": 7024,
+        "shield": 18006,
+        "ring": 8272,
+        "totalEquipped": 67921
       },
       "rearNapeVertexCount": 745,
-      "shieldStrapZMinMeters": -0.0415
+      "shieldStrapZMinMeters": -0.0443
     },
     {
       "armorId": "arm_02",
@@ -34,16 +36,18 @@
         "shield": "shd_21",
         "ring": "rng_02"
       },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3339,
       "triangles": {
         "armor": 22869,
-        "helmet": 7416,
-        "weapon": 6536,
-        "shield": 7682,
-        "ring": 7008,
-        "totalEquipped": 51511
+        "helmet": 7536,
+        "weapon": 7008,
+        "shield": 12122,
+        "ring": 8064,
+        "totalEquipped": 57599
       },
       "rearNapeVertexCount": 745,
-      "shieldStrapZMinMeters": -0.0356
+      "shieldStrapZMinMeters": -0.038
     },
     {
       "armorId": "arm_03",
@@ -54,16 +58,18 @@
         "shield": "shd_02",
         "ring": "rng_06"
       },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3339,
       "triangles": {
         "armor": 22869,
-        "helmet": 14464,
-        "weapon": 6560,
-        "shield": 8014,
-        "ring": 7768,
-        "totalEquipped": 59675
+        "helmet": 14584,
+        "weapon": 7024,
+        "shield": 12422,
+        "ring": 8760,
+        "totalEquipped": 65659
       },
       "rearNapeVertexCount": 745,
-      "shieldStrapZMinMeters": -0.0444
+      "shieldStrapZMinMeters": -0.0474
     },
     {
       "armorId": "arm_04",
@@ -74,16 +80,18 @@
         "shield": "shd_14",
         "ring": "rng_12"
       },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3339,
       "triangles": {
         "armor": 22869,
-        "helmet": 14740,
-        "weapon": 6560,
-        "shield": 7982,
-        "ring": 7768,
-        "totalEquipped": 59919
+        "helmet": 14860,
+        "weapon": 7024,
+        "shield": 12390,
+        "ring": 10296,
+        "totalEquipped": 67439
       },
       "rearNapeVertexCount": 745,
-      "shieldStrapZMinMeters": -0.0339
+      "shieldStrapZMinMeters": -0.0362
     },
     {
       "armorId": "arm_05",
@@ -94,16 +102,18 @@
         "shield": "shd_10",
         "ring": "rng_14"
       },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.378,
       "triangles": {
         "armor": 22057,
-        "helmet": 7266,
-        "weapon": 7450,
-        "shield": 7986,
-        "ring": 7280,
-        "totalEquipped": 52039
+        "helmet": 7386,
+        "weapon": 7578,
+        "shield": 12418,
+        "ring": 8272,
+        "totalEquipped": 57711
       },
       "rearNapeVertexCount": 745,
-      "shieldStrapZMinMeters": -0.0409
+      "shieldStrapZMinMeters": -0.0437
     },
     {
       "armorId": "arm_06",
@@ -114,16 +124,18 @@
         "shield": "shd_12",
         "ring": "rng_20"
       },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.378,
       "triangles": {
         "armor": 22057,
         "helmet": 5194,
         "weapon": 24074,
-        "shield": 2472,
-        "ring": 6264,
-        "totalEquipped": 60061
+        "shield": 9686,
+        "ring": 7256,
+        "totalEquipped": 68267
       },
       "rearNapeVertexCount": 1245,
-      "shieldStrapZMinMeters": -0.0347
+      "shieldStrapZMinMeters": -0.0371
     },
     {
       "armorId": "arm_07",
@@ -134,16 +146,18 @@
         "shield": "shd_25",
         "ring": "rng_17"
       },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.378,
       "triangles": {
         "armor": 22057,
-        "helmet": 12802,
+        "helmet": 12922,
         "weapon": 6860,
-        "shield": 11142,
-        "ring": 7224,
-        "totalEquipped": 60085
+        "shield": 15550,
+        "ring": 8288,
+        "totalEquipped": 65677
       },
       "rearNapeVertexCount": 745,
-      "shieldStrapZMinMeters": -0.0346
+      "shieldStrapZMinMeters": -0.0369
     },
     {
       "armorId": "arm_08",
@@ -154,16 +168,18 @@
         "shield": "shd_28",
         "ring": "rng_21"
       },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.378,
       "triangles": {
         "armor": 22057,
         "helmet": 7904,
-        "weapon": 6864,
-        "shield": 7574,
+        "weapon": 6054,
+        "shield": 12006,
         "ring": 21896,
-        "totalEquipped": 66295
+        "totalEquipped": 69917
       },
       "rearNapeVertexCount": 763,
-      "shieldStrapZMinMeters": -0.0373
+      "shieldStrapZMinMeters": -0.0398
     },
     {
       "armorId": "arm_09",
@@ -174,16 +190,18 @@
         "shield": "shd_29",
         "ring": "rng_23"
       },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.378,
       "triangles": {
         "armor": 22057,
         "helmet": 7904,
-        "weapon": 6864,
-        "shield": 7574,
+        "weapon": 6054,
+        "shield": 11982,
         "ring": 7376,
-        "totalEquipped": 51775
+        "totalEquipped": 55373
       },
       "rearNapeVertexCount": 763,
-      "shieldStrapZMinMeters": -0.0373
+      "shieldStrapZMinMeters": -0.0398
     }
   ]
 }

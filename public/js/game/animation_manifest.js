@@ -105,6 +105,30 @@ export const ANIMATION_MANIFEST = Object.freeze({
     fallbacks: Object.freeze(['Parry_Counter_Slash', 'Slash_UL2DR', 'Slash_L2R']),
   }),
 
+  // Titan Shield-Break & Climactic Unblockable Heavy Big-Move Signatures (Cycle 15)
+  Titan_Shield_Bash_Kick: Object.freeze({
+    name: 'Titan_Shield_Bash_Kick',
+    durationSec: 1.38,
+    loop: false,
+    fallbacks: Object.freeze([
+      'Titan_Shield_Bash_Kick',
+      'Attack_Shield_Bash',
+      'Attack_Kick_Roundhouse',
+      'Block_Impact',
+      'Slash_L2R',
+    ]),
+  }),
+  Titan_Unblockable_Sky_Cleave: Object.freeze({
+    name: 'Titan_Unblockable_Sky_Cleave',
+    durationSec: 1.62,
+    loop: false,
+    fallbacks: Object.freeze([
+      'Titan_Unblockable_Sky_Cleave',
+      'Combo_Finish_Heavy',
+      'Slash_U2D',
+    ]),
+  }),
+
   // 5 Rig-Family `Death_Collapse` Cinematics + Canonical Fallback (Cycle 12)
   Death_Collapse: Object.freeze({
     name: 'Death_Collapse',
@@ -157,6 +181,115 @@ export const ANIMATION_MANIFEST = Object.freeze({
 
 export const CLASH_STRAIN_CLIP_CANDIDATES = ANIMATION_MANIFEST.Clash_Strain_Loop.fallbacks;
 export const PARRY_COUNTER_SLASH_CANDIDATES = ANIMATION_MANIFEST.Parry_Counter_Slash.fallbacks;
+export const TITAN_SHIELD_BASH_KICK_CANDIDATES = ANIMATION_MANIFEST.Titan_Shield_Bash_Kick.fallbacks;
+export const TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES =
+  ANIMATION_MANIFEST.Titan_Unblockable_Sky_Cleave.fallbacks;
+
+/**
+ * Resolves ordered clip candidates for Cycle 15 Titan Big Moves (`Titan_Shield_Bash_Kick` for
+ * shield-break bashes/kicks, and `Titan_Unblockable_Sky_Cleave` for climactic combo-ending
+ * `GUARD_CRUSH_UNBLOCKABLE` overhead heavies) with rig-aware graceful fallbacks, or `null`
+ * when standard directional/signature routing applies.
+ */
+export function resolveTitanBigMoveCandidates(swing = {}, dbTitan = {}) {
+  if (!swing) return null;
+  const cat = String(swing.attackCategory || 'WEAPON_LIGHT').toUpperCase();
+  const rig = String(dbTitan?.rigClass || dbTitan?.rig || 'RIG_A_KNIGHT').trim();
+  const titanId = String(dbTitan?.id || '').trim();
+
+  if (cat === 'BODY_KICK' || cat === 'BODY_KICK_STOMP') {
+    return ['Titan_Shield_Bash_Kick', 'Attack_Kick_Roundhouse', 'Giant_Foot_Stomp', 'Slash_R2L'];
+  }
+  if (
+    cat === 'SHIELD_BASH' &&
+    (!swing.blockBehavior ||
+      swing.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE' ||
+      swing.blockBehavior === 'BLOCKABLE')
+  ) {
+    return ['Titan_Shield_Bash_Kick', 'Attack_Shield_Bash', 'Block_Impact', 'Slash_L2R'];
+  }
+
+  const isUnblockable = swing.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
+  const trajUpper = String(swing.trajectory || swing.incomingDir || swing.swingTravelDir || '')
+    .replace(/\s+/g, '')
+    .toUpperCase();
+  const isOverheadOrCenter =
+    trajUpper === 'D' ||
+    trajUpper === 'DOWN' ||
+    trajUpper.endsWith('->D') ||
+    trajUpper.endsWith('->DOWN') ||
+    trajUpper.includes('CENTER') ||
+    Boolean(swing.isChop) ||
+    Boolean(swing.isHeavySlam);
+  const isClimacticFinisher = Boolean(
+    swing.isFinalChainPip ||
+      swing.triggersBlockBreakOnFinal ||
+      swing.triggersBreakOnDefense?.parry ||
+      swing.triggersBreakOnDefense?.dodge ||
+      swing.isHeavyOvercommit ||
+      swing.isChop ||
+      swing.isHeavySlam ||
+      (swing.damageMultiplier ?? 1) >= 1.35
+  );
+
+  if (isUnblockable && cat === 'WEAPON_HEAVY' && isOverheadOrCenter && isClimacticFinisher) {
+    // Preserve bespoke primary signatures on the 3 unique story bosses while chaining Sky_Cleave fallback
+    if (titanId === 'titan_07') {
+      return [
+        'Raidriar_Helio_Tempest',
+        'Titan_Unblockable_Sky_Cleave',
+        'GodKing_Infinity_Flurry',
+        'Combo_Finish_Heavy',
+        'Slash_U2D',
+      ];
+    }
+    if (titanId === 'titan_28') {
+      return [
+        'ZeroMech_Hydraulic_Slam',
+        'Titan_Unblockable_Sky_Cleave',
+        'Combo_Finish_Heavy',
+        'Slash_U2D',
+      ];
+    }
+    if (titanId === 'titan_08') {
+      return [
+        'Archarin_Mirror_Fury',
+        'Titan_Unblockable_Sky_Cleave',
+        'Combo_Finish_Ultra',
+        'Combo_Finish_Heavy',
+        'Slash_U2D',
+      ];
+    }
+    if (rig === 'RIG_D_GIANT') {
+      return [
+        'Titan_Unblockable_Sky_Cleave',
+        'Giant_Overhead_Smash',
+        'Giant_Pillar_Sweep',
+        'Combo_Finish_Heavy',
+        'Slash_U2D',
+      ];
+    }
+    if (rig === 'RIG_C_DUAL') {
+      return [
+        'Titan_Unblockable_Sky_Cleave',
+        'Dual_Cross_Scissor',
+        'Combo_Finish_Heavy',
+        'Slash_U2D',
+      ];
+    }
+    if (rig === 'RIG_E_MECH') {
+      return [
+        'Titan_Unblockable_Sky_Cleave',
+        'ZeroMech_Hydraulic_Slam',
+        'Combo_Finish_Heavy',
+        'Slash_U2D',
+      ];
+    }
+    return ['Titan_Unblockable_Sky_Cleave', 'Combo_Finish_Heavy', 'Slash_U2D'];
+  }
+
+  return null;
+}
 
 export const RIG_DEATH_COLLAPSE_BY_RIG = Object.freeze({
   RIG_A_KNIGHT: 'Death_Collapse_Knight',

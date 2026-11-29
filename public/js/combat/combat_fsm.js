@@ -31,6 +31,9 @@ import {
   BOSS_INTRO_TAUNT_BY_TITAN_ID,
   resolveBossIntroTauntCandidates,
   PARRY_COUNTER_SLASH_CANDIDATES,
+  TITAN_SHIELD_BASH_KICK_CANDIDATES,
+  TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,
+  resolveTitanBigMoveCandidates,
   RIG_DEATH_COLLAPSE_BY_RIG,
   resolveRigDeathCollapseCandidates,
   resolveRigDeathShockwaveSchedule,
@@ -40,6 +43,9 @@ export {
   BOSS_INTRO_TAUNT_BY_TITAN_ID,
   resolveBossIntroTauntCandidates,
   PARRY_COUNTER_SLASH_CANDIDATES,
+  TITAN_SHIELD_BASH_KICK_CANDIDATES,
+  TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,
+  resolveTitanBigMoveCandidates,
   RIG_DEATH_COLLAPSE_BY_RIG,
   resolveRigDeathCollapseCandidates,
   resolveRigDeathShockwaveSchedule,
@@ -407,6 +413,8 @@ export const STRIKE_CLIP_APEX_SPECS = Object.freeze({
   Magic_Cast_Rune: Object.freeze({ apexFrac: 0.320, leadFrac: 0.140, hitstopScale: 0.0 }),
 
   // Deathless Boss Signature Finisher Clips & Titan Attacks (`titan_01..28.glb`)
+  Titan_Shield_Bash_Kick: Object.freeze({ apexFrac: 0.580, leadFrac: 0.406, hitstopScale: 0.95 }),
+  Titan_Unblockable_Sky_Cleave: Object.freeze({ apexFrac: 0.642, leadFrac: 0.420, hitstopScale: 1.35 }),
   Raidriar_Helio_Tempest: Object.freeze({ apexFrac: 0.655, leadFrac: 0.480, hitstopScale: 1.25 }),
   ZeroMech_Hydraulic_Slam: Object.freeze({ apexFrac: 0.605, leadFrac: 0.440, hitstopScale: 1.35 }),
   Archarin_Mirror_Fury: Object.freeze({ apexFrac: 0.680, leadFrac: 0.500, hitstopScale: 1.20 }),
@@ -1156,6 +1164,7 @@ export class CombatFSM {
       held: false,
       timerSec: 0,
     };
+    this.queuedDodge = null;
     this.block = {
       held: false,
       startupTimerSec: 0,
@@ -1293,6 +1302,14 @@ export class CombatFSM {
       }
     }
 
+    if (
+      nextState === DUEL_STATES.TITAN_WINDUP ||
+      nextState === DUEL_STATES.PLAYER_HIT_STAGGER
+    ) {
+      // Ensure no lingering combo slash lockout ever blocks defensive Dodge/Parry on incoming strikes!
+      this.slashBuffer.reset();
+    }
+
     this.state = nextState;
     this.stateTimerSec = safeDur;
 
@@ -1324,6 +1341,7 @@ export class CombatFSM {
     this.chainIndex = 0;
     this.currentSwing = null;
     this.parriesLandedInChain = 0;
+    this.slashBuffer.reset();
     this._enterState(DUEL_STATES.NEUTRAL_STANDOFF, decisionDelaySec ?? defaultDelay);
   }
 
@@ -1955,6 +1973,10 @@ export class CombatFSM {
         this.player.shieldHP = Math.max(0, this.player.shieldHP - 2);
         if (this.player.shieldHP === 0) {
           this.player.shieldBroken = true;
+          if (this.block.held) {
+            this.block.held = false;
+            this._emit('PLAYER_BLOCK_END', { reason: 'SHIELD_BROKEN' });
+          }
           this._emit('BANNER_CALLOUT', { banner: 'Shield Broken!' });
         }
         this._applyTitanHitToPlayer(rawPhys, rawElem, elemType, 'UNBLOCKABLE_GUARD_CRUSH');
@@ -2101,6 +2123,9 @@ export class CombatFSM {
         break;
       case 'DODGE_END': {
         const endSide = String(intent.side || intent.direction || '').toUpperCase();
+        if (this.queuedDodge && (!endSide || this.queuedDodge.side === endSide)) {
+          this.queuedDodge.held = false;
+        }
         if (!endSide || this.dodge.side === endSide) {
           this.dodge.held = false;
           if (this.dodge.phase === 'ACTIVE' && this.dodge.timerSec > 0.42) {
@@ -2191,12 +2216,21 @@ export class CombatFSM {
   }
 
   _onDodgeStart(side) {
+    const normSide = String(side || '').toUpperCase() === 'LEFT' ? 'LEFT' : 'RIGHT';
+    if (this.state === DUEL_STATES.PLAYER_HIT_STAGGER) {
+      // Buffer forced-dodge pressed during hit/shield-break stagger so Siris evades on frame 1 of recovery!
+      this.queuedDodge = {
+        side: normSide,
+        held: true,
+        tapBuffered: this.stateTimerSec <= 0.28,
+      };
+      return;
+    }
     if (
       this.state === DUEL_STATES.SWORD_CLASH_QTE ||
       this.state === DUEL_STATES.MAGIC_RUNE_CANVAS ||
       this.state === DUEL_STATES.MAGIC_CAST_EFFECT ||
       this.state === DUEL_STATES.SUPER_SEQUENCE ||
-      this.state === DUEL_STATES.PLAYER_HIT_STAGGER ||
       this.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE ||
       this.state === DUEL_STATES.FINISHING_BONUS_PHASE
     ) {
@@ -2206,13 +2240,22 @@ export class CombatFSM {
       return;
     }
     if (this.dodge.phase !== 'NONE') {
-      return;
+      // Allow zero-lockout chain-dodging out of RECOVERY or switching sides (`LEFT <-> RIGHT`) mid-chain!
+      const canChainFromRecovery = this.dodge.phase === 'RECOVERY';
+      const canSwitchActiveSide =
+        this.dodge.phase === 'ACTIVE' &&
+        this.dodge.side !== normSide &&
+        this.dodge.timerSec >= 0.10;
+      if (!canChainFromRecovery && !canSwitchActiveSide) {
+        return;
+      }
+      this._clearDodge('CHAIN_DODGE');
     }
     if (this.block.held) {
       this.block.held = false;
       this._emit('PLAYER_BLOCK_END', { reason: 'DODGE_CANCEL' });
     }
-    const normSide = String(side || '').toUpperCase() === 'LEFT' ? 'LEFT' : 'RIGHT';
+    this.queuedDodge = null;
     this.dodge.side = normSide;
     this.dodge.held = true;
     this.dodge.phase = 'STARTUP';
@@ -3270,6 +3313,16 @@ export class CombatFSM {
         this.stateTimerSec -= dtWorld;
         if (this.stateTimerSec <= 0) {
           this._advanceChainOrNeutral();
+          if (this.queuedDodge && (this.queuedDodge.held || this.queuedDodge.tapBuffered)) {
+            const q = this.queuedDodge;
+            this.queuedDodge = null;
+            this._onDodgeStart(q.side);
+            if (this.dodge.phase !== 'NONE') {
+              this.dodge.held = Boolean(q.held);
+            }
+          } else {
+            this.queuedDodge = null;
+          }
         }
         break;
       }

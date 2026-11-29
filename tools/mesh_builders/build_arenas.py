@@ -2686,6 +2686,61 @@ def add_crenellated_parapet(b: MultiMaterialSceneBuilder, stone_mat: str, x_pos:
         b.add(stone_mat, box_part([0.68, 0.22, 0.26], [x_pos, wall_h - 0.16, zm]))
 
 
+def add_open_gothic_bridge_balustrade(
+    b: MultiMaterialSceneBuilder,
+    stone_mat: str,
+    trim_mat: str,
+    x_pos: float,
+    z_start: float,
+    z_end: float,
+    rail_h: float = 1.14,
+    buttress_zs: tuple[float, ...] = (-5.5, 0.0, 5.5, 10.5),
+) -> None:
+    """
+    Cycle 15 Waist-High Carved Open-Arch Gothic Stone Bridge Parapet Balustrade (`gold_01_combat_finisher_flourish.jpg`):
+      - Continuous chiseled plinth curb (`y = 0.00..0.24m`) + beveled overhang handrail coping (`y = rail_h - 0.14..rail_h`)
+      - Pierced pointed-Gothic arched stone balusters (`y = 0.24..rail_h - 0.14`) letting golden storm light & canyon mist shine through!
+      - Spaced deep gorge buttress piers (`buttress_zs`) rising from `y = -5.2m` to `y = rail_h + 0.22m` newel caps with under-deck arch struts!
+    """
+    z0, z1 = min(z_start, z_end), max(z_start, z_end)
+    length = z1 - z0
+    zc = 0.5 * (z0 + z1)
+    sgn = 1.0 if x_pos >= 0.0 else -1.0
+
+    curb_and_rail: list[trimesh.Trimesh] = [
+        # Base weathered plinth curb + deep outer bridge spandrel fascia beam (`y = -0.78..0.24m`)
+        box_part([0.60, 1.02, length], [x_pos, -0.27, zc]),
+        # Molded waist-high Gothic stone handrail coping (`y ~ 1.14m` — completely open sky above!)
+        frustum_part(0.70, length + 0.16, 0.62, length + 0.12, 0.15, [x_pos, rail_h - 0.15, zc]),
+    ]
+    tracery: list[trimesh.Trimesh] = []
+    n_bays = max(6, int(round(length / 1.55)))
+    bay_dz = length / n_bays
+    open_h = max(0.45, rail_h - 0.39)
+
+    for i in range(n_bays + 1):
+        zb = z0 + i * bay_dz
+        # Carved octagonal/chamfered stone baluster mullion post
+        tracery.append(frustum_part(0.38, 0.24, 0.32, 0.20, open_h + 0.04, [x_pos, 0.22, zb]))
+        if i < n_bays:
+            z_mid = zb + 0.5 * bay_dz
+            # Pointed Gothic intrados arch spandrel leaves leaving the lower arched window (`0.24..0.88m`) pierced open!
+            tracery.append(box_part([0.34, 0.13, bay_dz * 0.48], [x_pos, rail_h - 0.24, z_mid - bay_dz * 0.22], rot_x=0.34))
+            tracery.append(box_part([0.34, 0.13, bay_dz * 0.48], [x_pos, rail_h - 0.24, z_mid + bay_dz * 0.22], rot_x=-0.34))
+
+    piers: list[trimesh.Trimesh] = []
+    for bz in buttress_zs:
+        if bz < z0 - 0.5 or bz > z1 + 0.5:
+            continue
+        # Deep canyon buttress pier + stepped newel cap (`y_top = rail_h + 0.22m`) + under-deck flying arch brace
+        piers.append(frustum_part(1.08, 1.12, 0.78, 0.84, 6.5, [x_pos + sgn * 0.32, -5.2, bz]))
+        tracery.append(frustum_part(0.86, 0.90, 0.72, 0.76, 0.24, [x_pos + sgn * 0.14, rail_h - 0.02, bz]))
+        piers.append(box_part([1.65, 0.44, 0.64], [x_pos + sgn * 0.92, -1.35, bz], rot_z=sgn * 0.52))
+
+    b.add(stone_mat, curb_and_rail + piers)
+    b.add(trim_mat, tracery)
+
+
 def add_ashlar_pilaster_wall(
     b: MultiMaterialSceneBuilder,
     stone_mat: str,
@@ -2954,38 +3009,48 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return build_throne_room_stage("node_11_throne_room", prologue_variant=False, node_spec=node_spec)
 
     if node_id == "NODE_01":
-        # River & Cobblestone Bridge (`gold_02` Parapet Spiked Braziers, Cantilevered Zone-A Cressets, Weathered Curbs & Rubble!)
+        # Cycle 15 River & Cobblestone Bridge: Waist-High Open-Arch Gothic Stone Balustrades, River Gorge Buttresses & Cathedral Spire Horizon!
         add_duel_floor_dais(b, "bridge_stone", "courtyard_stone", 6.8, 22.0, seed=101, nx_stones=10, nz_stones=20)
         b.add("water_stream", box_part([34.0, 0.25, 22.0], [0.0, -3.2, 3.0]))
         for az in (-2.8, 5.2):
             b.add("bridge_stone", cyl_part(3.2, 7.0, 20, [0.0, -2.8, az], axis="x"))
-        add_crenellated_parapet(b, "masonry_bricks", -3.3, -8.5, 10.8, 1.12)
-        add_crenellated_parapet(b, "masonry_bricks", 3.3, -8.5, 10.8, 1.12)
+        add_open_gothic_bridge_balustrade(b, "masonry_bricks", "courtyard_stone", -3.35, -8.5, 11.2, rail_h=1.12, buttress_zs=(-5.2, 0.0, 5.2, 10.2))
+        add_open_gothic_bridge_balustrade(b, "masonry_bricks", "courtyard_stone", 3.35, -8.5, 11.2, rail_h=1.12, buttress_zs=(-5.2, 0.0, 5.2, 10.2))
         add_zone_pointlight_braziers(b, node_id)
         for sx in (-1.0, 1.0):
-            add_tattered_deathless_banner(b, sx * 3.15, 4.9, 10.9, width=0.92, height=3.5, seed=101 + int(sx * 7))
-        add_scattered_stone_rubble(b, "bridge_stone", [(-2.7, -6.8, 0.65), (2.7, -6.2, 0.65), (-2.7, 8.2, 0.60)], seed=101)
+            add_tattered_deathless_banner(b, sx * 3.15, 4.9, 12.6, width=0.92, height=3.5, seed=101 + int(sx * 7))
+        add_scattered_stone_rubble(b, "bridge_stone", [(-2.7, -6.8, 0.65), (2.7, -6.2, 0.65), (-2.7, 8.2, 0.60)], seed=101, node_spec=node_spec)
         for ci, r_c in enumerate((0.68, 0.50, 0.34)):
             b.add("bridge_stone", cyl_part(r_c, 0.28, 12, [-2.1, 0.14 + ci * 0.26, -5.2]))
-        add_bull_relief_gate_portal(b, 0.0, 0.0, 11.8, scale=0.96, with_wall=True)
-        b.add("masonry_bricks", frustum_part(8.2, 5.6, 7.2, 4.8, 15.8, [0.0, 0.0, 16.6]))
-        b.add("courtyard_stone", box_part([8.0, 0.34, 5.4], [0.0, 9.4, 16.5]))
-        b.add("courtyard_stone", box_part([7.8, 0.65, 5.4], [0.0, 16.0, 16.6]))
+        add_bull_relief_gate_portal(b, 0.0, 0.0, 13.6, scale=0.94, with_wall=True)
+        b.add("masonry_bricks", frustum_part(8.2, 5.6, 7.2, 4.8, 15.8, [0.0, 0.0, 18.2]))
+        b.add("courtyard_stone", box_part([8.0, 0.34, 5.4], [0.0, 9.4, 18.1]))
+        b.add("courtyard_stone", box_part([7.8, 0.65, 5.4], [0.0, 16.0, 18.2]))
         for mx_k in np.linspace(-3.4, 3.4, 5):
-            b.add("courtyard_stone", frustum_part(0.85, 0.55, 0.76, 0.46, 0.72, [float(mx_k), 16.32, 14.2]))
+            b.add("courtyard_stone", frustum_part(0.85, 0.55, 0.76, 0.46, 0.72, [float(mx_k), 16.32, 15.8]))
         for sx in (-1.0, 1.0):
             # Flying buttress flyers + corner spirelet pinnacles (`gold_02` central keep!)
-            b.add("courtyard_stone", box_part([3.2, 0.42, 0.58], [sx * 4.8, 11.8, 14.6], rot_z=-sx * 0.48))
-            b.add("courtyard_stone", box_part([3.0, 0.38, 0.52], [sx * 4.6, 14.2, 14.6], rot_z=-sx * 0.44))
-            b.add("courtyard_stone", cone_part(0.55, 2.4, 6, [sx * 3.5, 16.3, 14.3]))
-        b.add("roof_slate", cone_part(5.2, 4.8, 4, [0.0, 16.3, 16.6]))
+            b.add("courtyard_stone", box_part([3.2, 0.42, 0.58], [sx * 4.8, 11.8, 16.2], rot_z=-sx * 0.48))
+            b.add("courtyard_stone", box_part([3.0, 0.38, 0.52], [sx * 4.6, 14.2, 16.2], rot_z=-sx * 0.44))
+            b.add("courtyard_stone", cone_part(0.55, 2.4, 6, [sx * 3.5, 16.3, 15.9]))
+        b.add("roof_slate", cone_part(5.2, 4.8, 4, [0.0, 16.3, 18.2]))
         for kx in (-1.85, 1.85):
-            add_gothic_lancet_window(b, kx, 9.8, 14.08, width=0.88, height=3.6, yaw=0.0)
-            add_gothic_lancet_window(b, kx, 13.8, 14.12, width=0.66, height=1.85, yaw=0.0)
-        add_gothic_lancet_window(b, 0.0, 11.2, 14.05, width=1.05, height=4.0, yaw=0.0)
-        add_citadel_castle_keep_tower(b, -6.4, -1.2, 13.0, radius=2.3, height=13.8, octagonal=True)
-        add_citadel_castle_keep_tower(b, 6.4, -1.2, 13.0, radius=2.3, height=14.4, octagonal=True)
-        add_exterior_citadel_horizon(b, inner_r=13.5, outer_r=22.5, z_center=2.5, seed=101, with_spire_skyline=True, spire_x=-5.2, spire_z=22.0)
+            add_gothic_lancet_window(b, kx, 9.8, 15.68, width=0.88, height=3.6, yaw=0.0)
+            add_gothic_lancet_window(b, kx, 13.8, 15.72, width=0.66, height=1.85, yaw=0.0)
+        add_gothic_lancet_window(b, 0.0, 11.2, 15.65, width=1.05, height=4.0, yaw=0.0)
+        add_citadel_castle_keep_tower(b, -6.4, -1.2, 14.6, radius=2.3, height=13.8, octagonal=True)
+        add_citadel_castle_keep_tower(b, 6.4, -1.2, 14.6, radius=2.3, height=14.4, octagonal=True)
+        add_exterior_citadel_horizon(
+            b,
+            inner_r=14.5,
+            outer_r=23.5,
+            z_center=2.5,
+            seed=101,
+            with_spire_skyline=True,
+            open_vista_archway=True,
+            spire_x=-6.8,
+            spire_z=22.5,
+        )
         ensure_stage_tri_density(b, 27500, seed=1011)
         return b
 
@@ -3161,25 +3226,49 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return b
 
     if node_id == "NODE_05":
-        # The Long Bridge (Flying Buttresses, Tattered Crimson War Banners, Molded Arch Ribs, Parapet Braziers & Rubble!)
-        add_duel_floor_dais(b, "bridge_stone", "courtyard_stone", 7.6, 25.0, seed=501, nx_stones=10, nz_stones=22)
-        add_crenellated_parapet(b, "bridge_stone", -3.6, -10.0, 12.5, 1.18)
-        add_crenellated_parapet(b, "bridge_stone", 3.6, -10.0, 12.5, 1.18)
+        # Cycle 15 `gold_01_combat_finisher_flourish.jpg` Direct Twin — The Long Bridge:
+        #   - Waist-high (`y ~ 1.14m`) carved Gothic open-arch stone parapet balustrades (`x = ±3.62`) + spaced gorge buttresses
+        #   - Wide-open golden storm sky above the bridge (zero solid side walls or low bridge-blocking curtain slabs!)
+        #   - Soaring Left-Center Citadel Spire Keep Complex + Right Canyon Bastion Keep + Sunlit Misty Mountain Ridges!
+        add_duel_floor_dais(b, "bridge_stone", "courtyard_stone", 7.6, 26.0, seed=501, nx_stones=10, nz_stones=22)
+        add_open_gothic_bridge_balustrade(b, "bridge_stone", "courtyard_stone", -3.62, -10.5, 14.5, rail_h=1.14, buttress_zs=(-6.2, -0.8, 4.6, 10.0))
+        add_open_gothic_bridge_balustrade(b, "bridge_stone", "courtyard_stone", 3.62, -10.5, 14.5, rail_h=1.14, buttress_zs=(-6.2, -0.8, 4.6, 10.0))
         add_zone_pointlight_braziers(b, node_id)
-        for bz in (-5.5, 0.0, 5.5, 10.5):
-            if bz in (0.0, 10.5):
-                add_molded_transverse_arch_rib(b, "masonry_bricks", span_w=7.1, jamb_h=4.3, arch_rise=2.1, z_pos=bz)
-            for sx in (-1.0, 1.0):
-                b.add("masonry_bricks", box_part([2.8, 0.55, 0.72], [sx * 4.9, 3.8, bz], rot_z=-sx * 0.50))
-                b.add("masonry_bricks", frustum_part(1.25, 1.35, 0.85, 0.95, 8.2, [sx * 6.1, -2.0, bz]))
-                add_tattered_deathless_banner(b, sx * 3.45, 5.5, bz, width=0.88, height=3.5, yaw=(-sx * math.pi * 0.5), seed=501 + int(bz * 3 + sx))
-                add_iron_wall_sconce(b, sx * 3.35, 2.25, bz, yaw=(-sx * math.pi * 0.5), scale=0.85)
-        add_hanging_iron_chains(b, [], catenary_spans=[([-3.5, 4.1, -5.5], [-3.5, 4.1, 0.0], 0.55), ([3.5, 4.1, -5.5], [3.5, 4.1, 0.0], 0.55)])
-        add_scattered_stone_rubble(b, "bridge_stone", [(-3.0, -7.8, 0.65), (3.0, -3.5, 0.65), (2.9, 8.4, 0.65)], seed=501)
-        add_bull_relief_gate_portal(b, 0.0, 0.0, 13.4, scale=1.05, with_wall=True)
-        for sx in (-3.55, 3.55):
-            b.add_forge_prop("stone_gargoyle_statue", pos=[sx, 1.82, 5.5], scale=0.68, rot_y=(-math.pi * 0.5 if sx > 0 else math.pi * 0.5))
-        add_exterior_citadel_horizon(b, inner_r=14.5, outer_r=23.0, z_center=2.5, seed=501, with_spire_skyline=True, spire_x=-8.2, spire_z=16.5)
+
+        # Weathered gargoyle sentinels perched on mid-bridge buttress newels (`y = 1.38m`)
+        for sx in (-3.72, 3.72):
+            b.add_forge_prop("stone_gargoyle_statue", pos=[sx, 1.38, 10.0], scale=0.66, rot_y=(-math.pi * 0.5 if sx > 0 else math.pi * 0.5))
+        add_scattered_stone_rubble(b, "bridge_stone", [(-3.0, -7.8, 0.65), (3.0, -3.5, 0.65), (2.9, 8.8, 0.65)], seed=501, node_spec=node_spec)
+
+        # Far viaduct approach extension (`z = 14.5..19.5`) leading into the Citadel Keep on the left cliffside (`gold_01`!)
+        b.add("bridge_stone", box_part([6.8, 1.2, 6.2], [-1.2, -0.58, 17.2], rot_y=-0.18))
+        for arch_z in (-3.5, 3.2, 9.8):
+            b.add("bridge_stone", cyl_part(3.4, 7.4, 16, [0.0, -3.6, arch_z], axis="x"))
+        add_bull_relief_gate_portal(b, -3.8, 0.0, 17.8, yaw=0.18, scale=0.90, with_wall=True)
+        add_tattered_deathless_banner(b, -5.2, 6.8, 14.2, width=0.94, height=3.8, seed=507)
+
+        # Distant Right-Side Canyon Bastion Keep (`gold_01` right horizon under Siris's blade tip!)
+        b.add("distant_citadel_stone", frustum_part(5.6, 4.8, 4.8, 4.2, 9.6, [8.2, -4.8, 18.8], rot_y=-0.24))
+        for mx_r in (-1.6, -0.5, 0.6, 1.7):
+            b.add("courtyard_stone", frustum_part(0.68, 0.52, 0.60, 0.46, 0.62, [8.2 + mx_r, 4.8, 16.9]))
+
+        add_exterior_citadel_horizon(
+            b,
+            inner_r=15.2,
+            outer_r=24.0,
+            z_center=3.0,
+            seed=501,
+            tower_coords=[
+                (-5.6, 0.2, 13.8, 2.25, 13.8),
+                (-9.8, -1.2, 11.2, 2.05, 12.6),
+                (12.4, -3.8, 15.6, 2.15, 10.4),
+                (-14.2, -3.0, 1.5, 2.05, 11.0),
+            ],
+            with_spire_skyline=True,
+            open_vista_archway=True,
+            spire_x=-3.8,
+            spire_z=20.4,
+        )
         ensure_stage_tri_density(b, 27500, seed=5011)
         return b
 
