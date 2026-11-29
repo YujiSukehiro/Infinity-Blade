@@ -127,14 +127,40 @@ export class HumanPlaytestBot {
     this.includeArenaModes = Boolean(includeArenaModes);
     this.humanLatencyMs = Math.max(0, Number(humanLatencyMs) || 0);
     this.humanLatencySec = this.humanLatencyMs / 1000;
+    const explicitProfile = String(inputProfile || '').trim().toUpperCase();
+    const rawSearch = String(
+      this.game?.uiRoot?.ownerDocument?.defaultView?.location?.search ||
+        globalThis.window?.location?.search ||
+        globalThis.location?.search ||
+        ''
+    );
+    let urlInputParam = '';
+    if (rawSearch) {
+      try {
+        const sp = new URLSearchParams(rawSearch);
+        urlInputParam = String(sp.get('input') || sp.get('bot_input') || '').trim().toUpperCase();
+      } catch {
+        // Ignore malformed URL query strings
+      }
+    }
     this.inputProfile =
-      String(inputProfile || 'TOUCH').trim().toUpperCase() === 'GAMEPAD' ? 'GAMEPAD' : 'TOUCH';
+      explicitProfile === 'GAMEPAD' || explicitProfile === 'KEYBOARD'
+        ? explicitProfile
+        : urlInputParam === 'GAMEPAD'
+          ? 'GAMEPAD'
+          : urlInputParam === 'KEYBOARD' || urlInputParam === 'MOUSE' || urlInputParam === 'DESKTOP'
+            ? 'KEYBOARD'
+            : 'TOUCH';
     this.isGamepadProfile = this.inputProfile === 'GAMEPAD';
+    this.isKeyboardProfile = this.inputProfile === 'KEYBOARD';
     this._padState = gamepadState || null;
     this._pendingPadTapButtons = new Set();
     this._pendingPadStickReset = false;
     this._activePadHold = null; // { kind: 'BUTTON' | 'RS_X', btnIndex, remainSec }
+    this._activeKeyHold = null; // { code, key, remainSec }
     this.gamepadRumblesObserved = 0;
+    this.keyboardEventsDispatched = 0;
+    this.wheelEventsDispatched = 0;
     this._lastRumbleRef = null;
 
     this.running = false;
@@ -263,6 +289,7 @@ export class HumanPlaytestBot {
 
   stop() {
     this._releaseActiveHold();
+    this._releaseActiveKeyHold();
     this._releaseActiveGamepadHold();
     this._flushPendingGamepadPulses();
     this.running = false;
@@ -351,6 +378,8 @@ export class HumanPlaytestBot {
       inputProfile: this.inputProfile,
       humanLatencyMs: this.humanLatencyMs,
       gamepadRumblesObserved: this.gamepadRumblesObserved,
+      keyboardEventsDispatched: this.keyboardEventsDispatched,
+      wheelEventsDispatched: this.wheelEventsDispatched,
       roomsCleared: this._roomsCleared,
       ripostesLanded: this.ripostesLanded,
       dodgeCountersLanded: this.dodgeCountersLanded,
@@ -383,6 +412,8 @@ export class HumanPlaytestBot {
       totalSimulatedSec: +this.totalSimulatedSec.toFixed(2),
       inputProfile: this.inputProfile,
       gamepadRumblesObserved: this.gamepadRumblesObserved,
+      keyboardEventsDispatched: this.keyboardEventsDispatched,
+      wheelEventsDispatched: this.wheelEventsDispatched,
       minFps: Number.isFinite(this.minFps) ? +this.minFps.toFixed(1) : 60.0,
       avgFps,
       roomsCleared: this._roomsCleared,
@@ -453,10 +484,19 @@ export class HumanPlaytestBot {
     };
   }
 
+  _defaultPointerType() {
+    return this.isKeyboardProfile ? 'mouse' : 'touch';
+  }
+
   _makePointerEvent(type, init = {}) {
     const win = this._win();
     const tsMs = init.timeStamp ?? Math.max(1, (this.totalSimulatedSec + 0.01) * 1000);
-    const buttonsVal = type === 'pointerup' || type === 'pointercancel' ? 0 : 1;
+    const btnVal = init.button ?? 0;
+    const buttonsVal =
+      init.buttons ?? (type === 'pointerup' || type === 'pointercancel' ? 0 : btnVal === 2 ? 2 : 1);
+    const defaultClientX = Math.round((this.game?._viewportWidth?.() || 932) * 0.5);
+    const defaultClientY = Math.round((this.game?._viewportHeight?.() || 430) * 0.5);
+    const ptrType = init.pointerType || this._defaultPointerType();
     const PointerEventCtor = win?.PointerEvent || globalThis.PointerEvent || null;
     if (typeof PointerEventCtor === 'function') {
       try {
@@ -464,11 +504,11 @@ export class HumanPlaytestBot {
           bubbles: true,
           cancelable: true,
           pointerId: init.pointerId ?? 1,
-          pointerType: init.pointerType || 'touch',
+          pointerType: ptrType,
           isPrimary: true,
-          clientX: init.clientX ?? 466,
-          clientY: init.clientY ?? 215,
-          button: 0,
+          clientX: init.clientX ?? defaultClientX,
+          clientY: init.clientY ?? defaultClientY,
+          button: btnVal,
           buttons: buttonsVal,
         });
         try {
@@ -485,11 +525,11 @@ export class HumanPlaytestBot {
       const ev = new EventCtor(type, { bubbles: true, cancelable: true });
       Object.assign(ev, {
         pointerId: init.pointerId ?? 1,
-        pointerType: init.pointerType || 'touch',
+        pointerType: ptrType,
         isPrimary: true,
-        clientX: init.clientX ?? 466,
-        clientY: init.clientY ?? 215,
-        button: 0,
+        clientX: init.clientX ?? defaultClientX,
+        clientY: init.clientY ?? defaultClientY,
+        button: btnVal,
         buttons: buttonsVal,
       });
       try {
@@ -503,15 +543,123 @@ export class HumanPlaytestBot {
       bubbles: true,
       cancelable: true,
       pointerId: init.pointerId ?? 1,
-      pointerType: init.pointerType || 'touch',
-      clientX: init.clientX ?? 466,
-      clientY: init.clientY ?? 215,
+      pointerType: ptrType,
+      clientX: init.clientX ?? defaultClientX,
+      clientY: init.clientY ?? defaultClientY,
       timeStamp: tsMs,
-      button: 0,
+      button: btnVal,
       buttons: buttonsVal,
       preventDefault() {},
       stopPropagation() {},
     };
+  }
+
+  _makeKeyboardEvent(type, { code = '', key = '', shiftKey = false } = {}) {
+    const win = this._win();
+    const KeyEventCtor = win?.KeyboardEvent || globalThis.KeyboardEvent || null;
+    if (typeof KeyEventCtor === 'function') {
+      try {
+        return new KeyEventCtor(type, {
+          bubbles: true,
+          cancelable: true,
+          code,
+          key,
+          shiftKey: Boolean(shiftKey),
+          repeat: false,
+        });
+      } catch (_) {
+        // Fall through to standard Event constructor
+      }
+    }
+    const EventCtor = win?.Event || globalThis.Event || null;
+    if (typeof EventCtor === 'function') {
+      const ev = new EventCtor(type, { bubbles: true, cancelable: true });
+      Object.assign(ev, { code, key, shiftKey: Boolean(shiftKey), repeat: false });
+      return ev;
+    }
+    return {
+      type,
+      code,
+      key,
+      shiftKey: Boolean(shiftKey),
+      repeat: false,
+      bubbles: true,
+      cancelable: true,
+      preventDefault() {},
+      stopPropagation() {},
+    };
+  }
+
+  tapKey(code, key = '', verifyKey = null) {
+    const win = this._win();
+    if (!win || typeof win.dispatchEvent !== 'function') return false;
+    this._intentionalInterruptGraceSec = 0.18;
+    const shiftKey = code === 'ShiftLeft' || code === 'ShiftRight' || code === 'Shift';
+    win.dispatchEvent(this._makeKeyboardEvent('keydown', { code, key, shiftKey }));
+    win.dispatchEvent(this._makeKeyboardEvent('keyup', { code, key, shiftKey }));
+    this.keyboardEventsDispatched += 2;
+    if (verifyKey) this.buttonsVerified.add(verifyKey);
+    return true;
+  }
+
+  beginHoldKey(code, key = '', durationSec = 0.28, verifyKey = null) {
+    const win = this._win();
+    if (!win || typeof win.dispatchEvent !== 'function') return false;
+    this._releaseActiveKeyHold();
+    this._intentionalInterruptGraceSec = 0.18;
+    const shiftKey = code === 'ShiftLeft' || code === 'ShiftRight' || code === 'Shift';
+    win.dispatchEvent(this._makeKeyboardEvent('keydown', { code, key, shiftKey }));
+    this.keyboardEventsDispatched += 1;
+    this._activeKeyHold = { code, key, shiftKey, remainSec: durationSec };
+    if (verifyKey) this.buttonsVerified.add(verifyKey);
+    return true;
+  }
+
+  _releaseActiveKeyHold() {
+    if (!this._activeKeyHold) return;
+    const { code, key, shiftKey } = this._activeKeyHold;
+    this._activeKeyHold = null;
+    this._intentionalInterruptGraceSec = 0.18;
+    const win = this._win();
+    if (win && typeof win.dispatchEvent === 'function') {
+      win.dispatchEvent(this._makeKeyboardEvent('keyup', { code, key, shiftKey }));
+      this.keyboardEventsDispatched += 1;
+    }
+  }
+
+  wheelCanvas({ deltaX = 160, deltaY = 0 } = {}, verifyKey = null) {
+    const canvas = this.game.canvas;
+    if (!canvas || typeof canvas.dispatchEvent !== 'function') return false;
+    const win = this._win();
+    const W = this.game._viewportWidth();
+    const H = this.game._viewportHeight();
+    const clientX = Math.round(W * 0.65);
+    const clientY = Math.round(H * 0.50);
+    let ev = null;
+    const WheelEventCtor = win?.WheelEvent || globalThis.WheelEvent || null;
+    if (typeof WheelEventCtor === 'function') {
+      try {
+        ev = new WheelEventCtor('wheel', {
+          bubbles: true,
+          cancelable: true,
+          deltaX,
+          deltaY,
+          deltaMode: 0,
+          clientX,
+          clientY,
+        });
+      } catch (_) {
+        ev = null;
+      }
+    }
+    if (!ev) {
+      ev = this._makeDOMEvent('wheel', { bubbles: true, cancelable: true, clientX, clientY });
+      Object.assign(ev, { deltaX, deltaY, deltaMode: 0 });
+    }
+    canvas.dispatchEvent(ev);
+    this.wheelEventsDispatched += 1;
+    if (verifyKey) this.buttonsVerified.add(verifyKey);
+    return true;
   }
 
   _elementCenter(el) {
@@ -684,7 +832,7 @@ export class HumanPlaytestBot {
     return true;
   }
 
-  swipeCanvasDir(dirEnum, { lengthPx = 135 } = {}) {
+  swipeCanvasDir(dirEnum, { lengthPx } = {}) {
     if (this.isGamepadProfile) {
       return this.flickGamepadRightStickDir(dirEnum);
     }
@@ -693,13 +841,18 @@ export class HumanPlaytestBot {
     this._intentionalInterruptGraceSec = 0.18;
     const W = this.game._viewportWidth();
     const H = this.game._viewportHeight();
+    const uiScale = Math.max(0.75, Math.min(W / 480, H / 320));
+    const effectiveLengthPx =
+      lengthPx !== undefined
+        ? lengthPx
+        : Math.max(104, Math.min(Math.round(H * 0.34), Math.round(96 * uiScale)));
     const rect = canvas.getBoundingClientRect?.() || { left: 0, top: 0, width: W, height: H };
     const vec = DIR_VECTORS[dirEnum & 7] || DIR_VECTORS[DIR.R];
     // `DIR_VECTORS` has `+Y` upward, while DOM `clientY` is downward (`dy = -vec.y`)!
-    const startX = rect.left + W * 0.50 - vec.x * (lengthPx * 0.35);
-    const startY = rect.top + H * 0.45 + vec.y * (lengthPx * 0.35);
-    const endX = startX + vec.x * lengthPx;
-    const endY = startY - vec.y * lengthPx;
+    const startX = rect.left + W * 0.50 - vec.x * (effectiveLengthPx * 0.35);
+    const startY = rect.top + H * 0.45 + vec.y * (effectiveLengthPx * 0.35);
+    const endX = startX + vec.x * effectiveLengthPx;
+    const endY = startY - vec.y * effectiveLengthPx;
 
     const baseMs = Math.max(1, (this.totalSimulatedSec + 0.01) * 1000);
     canvas.dispatchEvent?.(
@@ -741,19 +894,21 @@ export class HumanPlaytestBot {
 
   dragElementHorizontal(el, deltaXPx = 90, verifyKey = null) {
     if (!el) return false;
+    const W = this.game?._viewportWidth?.() || 932;
+    const scaledDeltaX = Math.round(deltaXPx * Math.max(0.72, Math.min(2.2, W / 932)));
     const { x, y } = this._elementCenter(el);
     el.dispatchEvent?.(this._makePointerEvent('pointerdown', { clientX: x, clientY: y, pointerId: 9 }));
     for (let i = 1; i <= 4; i += 1) {
       el.dispatchEvent?.(
         this._makePointerEvent('pointermove', {
-          clientX: x + (deltaXPx * i) / 4,
+          clientX: x + (scaledDeltaX * i) / 4,
           clientY: y,
           pointerId: 9,
         })
       );
     }
     el.dispatchEvent?.(
-      this._makePointerEvent('pointerup', { clientX: x + deltaXPx, clientY: y, pointerId: 9 })
+      this._makePointerEvent('pointerup', { clientX: x + scaledDeltaX, clientY: y, pointerId: 9 })
     );
     if (verifyKey) this.buttonsVerified.add(verifyKey);
     return true;
@@ -1191,6 +1346,8 @@ export class HumanPlaytestBot {
     if (this._pauseDrillPendingResume && this.game.combatPaused) {
       if (this.isGamepadProfile) {
         this.tapGamepadButton(GAMEPAD_BUTTONS.START_OPTIONS, 'resume_combat_btn');
+      } else if (this.isKeyboardProfile) {
+        this.tapKey('Escape', 'Escape', 'resume_combat_btn');
       } else {
         const resumeBtn = this._q('[data-resume]');
         if (resumeBtn) this.clickElement(resumeBtn, 'resume_combat_btn');
@@ -1243,6 +1400,11 @@ export class HumanPlaytestBot {
         this.cooldownSec = 0.195;
         return;
       }
+      if (this.isKeyboardProfile) {
+        this.tapKey('Space', ' ', 'sword_clash_tap');
+        this.cooldownSec = 0.195;
+        return;
+      }
       const clashEl = this._q('.ib-clash-widget');
       if (clashEl) {
         this.clickElement(clashEl, 'sword_clash_tap');
@@ -1263,6 +1425,11 @@ export class HumanPlaytestBot {
       }
       if (this.isGamepadProfile) {
         this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'stab_reticle_tap');
+        this.cooldownSec = 0.16;
+        return;
+      }
+      if (this.isKeyboardProfile) {
+        this.tapKey('Space', ' ', 'stab_reticle_tap');
         this.cooldownSec = 0.16;
         return;
       }
@@ -1325,6 +1492,12 @@ export class HumanPlaytestBot {
           this.cooldownSec = 0.08;
           return;
         }
+        if (this.isKeyboardProfile && !this.game.combatPaused) {
+          this.tapKey('Escape', 'Escape', 'pause_combat_btn');
+          this._pauseDrillPendingResume = true;
+          this.cooldownSec = 0.08;
+          return;
+        }
         const pauseBtn = this._q('[data-pause-btn]');
         if (pauseBtn && !this.game.combatPaused) {
           this.clickElement(pauseBtn, 'pause_combat_btn');
@@ -1348,6 +1521,11 @@ export class HumanPlaytestBot {
           this.cooldownSec = 0.14;
           return;
         }
+        if (this.isKeyboardProfile) {
+          this.tapKey('KeyE', 'e', 'magic_btn');
+          this.cooldownSec = 0.12;
+          return;
+        }
         const magicBtn = this._q('[data-magic-btn]');
         if (magicBtn && magicBtn.style.display !== 'none') {
           this.clickElement(magicBtn, 'magic_btn');
@@ -1359,6 +1537,12 @@ export class HumanPlaytestBot {
       if (fsm.superMeter >= 100) {
         if (this.isGamepadProfile) {
           this.tapGamepadButton(GAMEPAD_BUTTONS.RB_R1, 'super_btn_tap');
+          this._testedSuperMove = true;
+          this.cooldownSec = 0.25;
+          return;
+        }
+        if (this.isKeyboardProfile) {
+          this.tapKey('Space', ' ', 'super_btn_tap');
           this._testedSuperMove = true;
           this.cooldownSec = 0.25;
           return;
@@ -1427,6 +1611,16 @@ export class HumanPlaytestBot {
           this.cooldownSec = 0.40;
           return;
         }
+        if (this.isKeyboardProfile) {
+          this.beginHoldKey(
+            side === 'LEFT' ? 'KeyA' : 'KeyD',
+            side === 'LEFT' ? 'a' : 'd',
+            0.38,
+            side === 'LEFT' ? 'dodge_left_hold' : 'dodge_right_hold'
+          );
+          this.cooldownSec = 0.40;
+          return;
+        }
         const dodgeEl = side === 'LEFT' ? this._q('[data-dodge-left]') : this._q('[data-dodge-right]');
         if (dodgeEl) {
           this.beginHoldElement(
@@ -1467,6 +1661,16 @@ export class HumanPlaytestBot {
           this.cooldownSec = 0.40;
           return;
         }
+        if (this.isKeyboardProfile) {
+          this.beginHoldKey(
+            side === 'LEFT' ? 'KeyA' : 'KeyD',
+            side === 'LEFT' ? 'a' : 'd',
+            0.38,
+            side === 'LEFT' ? 'dodge_left_hold' : 'dodge_right_hold'
+          );
+          this.cooldownSec = 0.40;
+          return;
+        }
         const dodgeEl = side === 'LEFT' ? this._q('[data-dodge-left]') : this._q('[data-dodge-right]');
         if (dodgeEl) {
           this.beginHoldElement(
@@ -1487,6 +1691,11 @@ export class HumanPlaytestBot {
       ) {
         if (this.isGamepadProfile) {
           this.beginHoldGamepadButton(GAMEPAD_BUTTONS.LB_L1, 0.40, 'shield_block_hold');
+          this.cooldownSec = 0.42;
+          return;
+        }
+        if (this.isKeyboardProfile) {
+          this.beginHoldKey('ShiftLeft', 'Shift', 0.40, 'shield_block_hold');
           this.cooldownSec = 0.42;
           return;
         }
@@ -1530,11 +1739,17 @@ export class HumanPlaytestBot {
     this.totalSimulatedSec += dt;
     this.stageElapsedSec += dt;
 
-    // Tick active button hold (`[data-shield-btn]`, `[data-dodge-left]`, `[data-dodge-right]`)
+    // Tick active button hold (`[data-shield-btn]`, `[data-dodge-left]`, `[data-dodge-right]`) or Keyboard hold
     if (this._activeHold) {
       this._activeHold.remainSec -= dt;
       if (this._activeHold.remainSec <= 0) {
         this._releaseActiveHold();
+      }
+    }
+    if (this._activeKeyHold) {
+      this._activeKeyHold.remainSec -= dt;
+      if (this._activeKeyHold.remainSec <= 0) {
+        this._releaseActiveKeyHold();
       }
     }
 
@@ -1573,6 +1788,8 @@ export class HumanPlaytestBot {
           }
           if (this.isGamepadProfile) {
             this.tapGamepadButton(GAMEPAD_BUTTONS.B_CIRCLE, 'achievements_close');
+          } else if (this.isKeyboardProfile) {
+            this.tapKey('Escape', 'Escape', 'achievements_close');
           } else {
             const closeBtn = achModal.querySelector('[data-ach-close]');
             this.clickElement(closeBtn, 'achievements_close');
@@ -1883,6 +2100,16 @@ export class HumanPlaytestBot {
             }
             break;
           }
+          if (this.isKeyboardProfile) {
+            const yawBeforeWheel = this.game.storePortraitYawDeg;
+            this.wheelCanvas({ deltaX: 160, deltaY: 0 }, 'store_turntable_drag');
+            if (Math.abs(this.game.storePortraitYawDeg - yawBeforeWheel) < 1.0) {
+              this._recordAnomaly('TURNTABLE_DRAG', 'Store wheel scroll did not rotate Siris yaw');
+            }
+            this._storeStep += 1;
+            this.cooldownSec = 0.15;
+            break;
+          }
           const rightStage = this._q('.ib-inv-right-stage');
           const yawBefore = this.game.storePortraitYawDeg;
           this.dragElementHorizontal(rightStage, 85, 'store_turntable_drag');
@@ -1897,6 +2124,12 @@ export class HumanPlaytestBot {
         // Return to `NODE_01` Exploration (re-syncing Siris's actual equipped starter gear on `ChestMount`)!
         if (this.isGamepadProfile) {
           this.tapGamepadButton(GAMEPAD_BUTTONS.B_CIRCLE, 'store_return');
+          this.cooldownSec = 0.22;
+          this._advanceStage('07_ENGAGE_UNSHEATHE_TRANSFER');
+          break;
+        }
+        if (this.isKeyboardProfile) {
+          this.tapKey('Escape', 'Escape', 'store_return');
           this.cooldownSec = 0.22;
           this._advanceStage('07_ENGAGE_UNSHEATHE_TRANSFER');
           break;
@@ -1956,6 +2189,12 @@ export class HumanPlaytestBot {
               this.cooldownSec = 0.60;
               break;
             }
+            if (this.isKeyboardProfile && !this._activeKeyHold) {
+              this.beginHoldKey('ShiftLeft', 'Shift', 0.58, 'shield_block_hold');
+              this._combatDrillStep = 2;
+              this.cooldownSec = 0.60;
+              break;
+            }
             // Hold Shield Block right into a real Titan strike to verify `Block_Idle` + `Block_Impact`!
             const shdBtn = this._q('[data-shield-btn]');
             if (shdBtn && !this._activeHold) {
@@ -1984,9 +2223,13 @@ export class HumanPlaytestBot {
           this._combatDrillStep = 1;
           this.cooldownSec = 0.22;
         } else if (this._combatDrillStep === 1) {
-          // Drill 1: Hold `LB` or `[data-shield-btn]` in neutral to verify `Block_Idle` loop!
+          // Drill 1: Hold `LB` / `ShiftLeft` / `[data-shield-btn]` in neutral to verify `Block_Idle` loop!
           if (this.isGamepadProfile) {
             this.beginHoldGamepadButton(GAMEPAD_BUTTONS.LB_L1, 0.28, 'shield_block_hold');
+            this._combatDrillStep = 2;
+            this.cooldownSec = 0.34;
+          } else if (this.isKeyboardProfile) {
+            this.beginHoldKey('ShiftLeft', 'Shift', 0.28, 'shield_block_hold');
             this._combatDrillStep = 2;
             this.cooldownSec = 0.34;
           } else {
@@ -1998,9 +2241,13 @@ export class HumanPlaytestBot {
             }
           }
         } else if (this._combatDrillStep === 2) {
-          // Drill 2: Hold `D-Pad Left` or `[data-dodge-left]` -> `Dodge_Left`
+          // Drill 2: Hold `D-Pad Left` / `KeyA` / `[data-dodge-left]` -> `Dodge_Left`
           if (this.isGamepadProfile) {
             this.beginHoldGamepadButton(GAMEPAD_BUTTONS.DPAD_LEFT, 0.25, 'dodge_left_hold');
+            this._combatDrillStep = 3;
+            this.cooldownSec = 0.58;
+          } else if (this.isKeyboardProfile) {
+            this.beginHoldKey('KeyA', 'a', 0.25, 'dodge_left_hold');
             this._combatDrillStep = 3;
             this.cooldownSec = 0.58;
           } else {
@@ -2012,9 +2259,13 @@ export class HumanPlaytestBot {
             }
           }
         } else if (this._combatDrillStep === 3) {
-          // Drill 3: Hold `D-Pad Right` or `[data-dodge-right]` -> `Dodge_Right`
+          // Drill 3: Hold `D-Pad Right` / `KeyD` / `[data-dodge-right]` -> `Dodge_Right`
           if (this.isGamepadProfile) {
             this.beginHoldGamepadButton(GAMEPAD_BUTTONS.DPAD_RIGHT, 0.25, 'dodge_right_hold');
+            this._combatDrillStep = 4;
+            this.cooldownSec = 0.58;
+          } else if (this.isKeyboardProfile) {
+            this.beginHoldKey('KeyD', 'd', 0.25, 'dodge_right_hold');
             this._combatDrillStep = 4;
             this.cooldownSec = 0.58;
           } else {
@@ -2109,6 +2360,11 @@ export class HumanPlaytestBot {
             if (this.isGamepadProfile) {
               this.beginHoldGamepadRightStickX(0.85, 0.24, 'node02_pan');
               this.cooldownSec = 0.28;
+              break;
+            }
+            if (this.isKeyboardProfile) {
+              this.wheelCanvas({ deltaX: 180, deltaY: -30 }, 'node02_pan');
+              this.cooldownSec = 0.15;
               break;
             }
             const panLayer = this._q('.ib-interactive');
@@ -2266,6 +2522,12 @@ export class HumanPlaytestBot {
 
         if (this.isGamepadProfile) {
           this.tapGamepadButton(GAMEPAD_BUTTONS.B_CIRCLE, 'store_return_2');
+          this.cooldownSec = 0.22;
+          this._advanceStage('13_COMBAT_MAGIC_RUNE_DRAW');
+          break;
+        }
+        if (this.isKeyboardProfile) {
+          this.tapKey('Escape', 'Escape', 'store_return_2');
           this.cooldownSec = 0.22;
           this._advanceStage('13_COMBAT_MAGIC_RUNE_DRAW');
           break;
@@ -2842,6 +3104,7 @@ export class HumanPlaytestBot {
 
       case '21_FINAL_TELEMETRY_AUDIT': {
         this._releaseActiveHold();
+        this._releaseActiveKeyHold();
         this._releaseActiveGamepadHold();
         this._flushPendingGamepadPulses();
         const requiredAnims = [

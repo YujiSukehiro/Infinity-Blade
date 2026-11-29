@@ -451,6 +451,150 @@ def main() -> None:
         },
     ]
 
+    # Cycle 28: Audit 6 additional Cycle 19-27 showcase sheets (`180` cells -> `285` total audited PBR cells across `11` sheets!)
+    extended_specs = [
+        {
+            "key": "all_41_helms_equipped",
+            "file": "iter19_all_41helms_on_armors_sheet.png",
+            "cols": 7,
+            "rows": 6,
+            "pad": 0,
+            "header_h": 0,
+            "footer_h": 0,
+            "vfx_cells": set(range(42)),
+            "labels": [f"Helm_Equipped_{i + 1:02d}" for i in range(42)],
+        },
+        {
+            "key": "all_54_wpns_29_shields_equipped",
+            "file": "iter20_all_54wpns_29shields_equipped.png",
+            "cols": 12,
+            "rows": 7,
+            "pad": 0,
+            "header_h": 0,
+            "footer_h": 0,
+            "vfx_cells": set(range(84)),
+            "labels": [f"Equipped_Gear_{i + 1:02d}" for i in range(84)],
+        },
+        {
+            "key": "all_23_rings_and_8_spells",
+            "file": "iter21_all_23rings_and_8spells_sheet.png",
+            "cols": 8,
+            "rows": 4,
+            "pad": 0,
+            "header_h": 0,
+            "footer_h": 0,
+            "vfx_cells": set(range(32)),
+            "labels": [f"Ring_Or_Spell_{i + 1:02d}" for i in range(32)],
+        },
+        {
+            "key": "siris_12_signature_actions",
+            "file": "iter24_siris_12_signature_actions_sheet.png",
+            "cols": 4,
+            "rows": 3,
+            "pad": 0,
+            "header_h": 0,
+            "footer_h": 0,
+            "vfx_cells": set(range(12)),
+            "labels": [f"Signature_Action_{i + 1:02d}" for i in range(12)],
+        },
+        {
+            "key": "bloodline_4_atmospheres",
+            "file": "iter26_bloodline_4atmospheres_sheet.png",
+            "cols": 2,
+            "rows": 2,
+            "pad": 0,
+            "header_h": 52,
+            "footer_h": 36,
+            "vfx_cells": {3},
+            "labels": ["BL1_Golden_Storm", "BL2_Crimson_Dusk", "BL3_Silver_Moonlight", "BL_Neg_Blood_Eclipse"],
+        },
+        {
+            "key": "master_6_pillar_showcase",
+            "file": "iter27_12h_6pillar_master_showcase.png",
+            "cols": 3,
+            "rows": 2,
+            "pad": 0,
+            "header_h": 72,
+            "footer_h": 44,
+            "vfx_cells": {0, 4, 5},
+            "labels": [f"Master_Pillar_{i + 1:02d}" for i in range(6)],
+        },
+    ]
+
+    extended_sheets_report: dict[str, dict] = {}
+    additional_cells: list[dict] = []
+    for espec in extended_specs:
+        epath = PREVIEWS_DIR / espec["file"]
+        assert epath.exists(), f"Missing extended showcase sheet: {epath}"
+        eimg = np.asarray(Image.open(epath).convert("RGB"), dtype=np.uint8)
+        ecells_rgb = slice_grid_cells(
+            eimg,
+            cols=espec["cols"],
+            rows=espec["rows"],
+            pad=espec["pad"],
+            header_h=espec["header_h"],
+            footer_h=espec["footer_h"],
+        )
+        ecell_metrics = []
+        for idx, c_rgb in enumerate(ecells_rgb):
+            lbl = espec["labels"][idx]
+            m = compute_cell_perceptual_metrics(
+                c_rgb,
+                cell_id=f"{espec['key']}::{lbl}",
+                allow_emissive_vfx_core=(idx in espec["vfx_cells"]),
+            )
+            assert m["surfaceHighlightClipPct"] < 1.2, (
+                f"Extended sheet surface highlight clipping exceeded 1.2% on {m['cellId']}: {m['surfaceHighlightClipPct']:.3f}%"
+            )
+            ecell_metrics.append(m)
+            additional_cells.append(m)
+
+        escores = [c["qualityScore100"] for c in ecell_metrics]
+        eclips = [c["surfaceHighlightClipPct"] for c in ecell_metrics]
+        extended_sheets_report[espec["key"]] = {
+            "file": epath.name,
+            "resolution": [int(eimg.shape[1]), int(eimg.shape[0])],
+            "cellCount": len(ecell_metrics),
+            "meanQualityScore100": round(float(np.mean(escores)), 2),
+            "minQualityScore100": round(float(np.min(escores)), 2),
+            "maxSurfaceHighlightClipPct": round(float(np.max(eclips)), 4),
+            "cells": ecell_metrics,
+        }
+
+    all_11_cells: list[dict] = []
+    for s_rep in sheets_report.values():
+        all_11_cells.extend(s_rep["cells"])
+    for s_rep in extended_sheets_report.values():
+        all_11_cells.extend(s_rep["cells"])
+    all_281_live_cells = all_live_cells + additional_cells
+
+    def _is_corrupt_or_empty(c: dict) -> bool:
+        return (
+            c["roiShape"][0] < 64
+            or c["roiShape"][1] < 64
+            or not math.isfinite(c["qualityScore100"])
+            or c["labLMean"] <= 4.0
+            or c["labLStd"] <= 1.0
+            or c["p95Lum"] <= 0.06
+        )
+
+    corrupt_cells = [c["cellId"] for c in all_11_cells if _is_corrupt_or_empty(c)]
+    assert len(corrupt_cells) == 0, f"Found empty/black/corrupt cells: {corrupt_cells}"
+
+    all_11_summaries = {}
+    for k, v in {**sheets_report, **extended_sheets_report}.items():
+        all_11_summaries[k] = {
+            "file": v["file"],
+            "resolution": v["resolution"],
+            "cellCount": v["cellCount"],
+            "meanQualityScore100": v["meanQualityScore100"],
+            "minQualityScore100": v["minQualityScore100"],
+            "maxSurfaceHighlightClipPct": v["maxSurfaceHighlightClipPct"],
+        }
+
+    extended_mean_score = round(float(np.mean([c["qualityScore100"] for c in all_281_live_cells])), 2)
+    assert extended_mean_score >= 94.0, f"Expected extendedMeanQualityScore100 >= 94.0, got {extended_mean_score}"
+
     elapsed = round(time.perf_counter() - t0, 3)
     report = {
         "cycle": 23,
@@ -466,6 +610,23 @@ def main() -> None:
             "highlightClipGateMaxPct": 1.2,
             "allCellsPassHighlightClipGate": all(c["surfaceHighlightClipPct"] < 1.2 for c in all_live_cells),
         },
+        "extendedShowcaseAudit": {
+            "cycle": 28,
+            "sheetsAudited": len(sheets_report) + len(extended_sheets_report),
+            "coreSheetsAudited": len(sheets_report),
+            "additionalShowcaseSheetsAudited": len(extended_sheets_report),
+            "totalCellsAudited": len(all_11_cells),
+            "livePbrCellsAudited": len(all_281_live_cells),
+            "additionalCellsAudited": len(additional_cells),
+            "emptyOrBlackOrCorruptCells": len(corrupt_cells),
+            "allCellsValidNonEmpty": len(corrupt_cells) == 0,
+            "extendedMeanQualityScore100": extended_mean_score,
+            "additionalSheetsMeanQualityScore100": round(float(np.mean([c["qualityScore100"] for c in additional_cells])), 2),
+            "maxSurfaceHighlightClipPct": round(float(max(c["surfaceHighlightClipPct"] for c in all_281_live_cells)), 4),
+            "allCellsPassHighlightClipGate": all(c["surfaceHighlightClipPct"] < 1.2 for c in all_281_live_cells),
+            "all11SheetSummaries": all_11_summaries,
+            "sheets": extended_sheets_report,
+        },
         "goldVsLive4PlatesComparison": gold_vs_live_pairs,
         "lowestScoringLiveCells": lowest_live,
         "topActionablePolishCandidatesCycles18To20": actionable_candidates,
@@ -475,10 +636,12 @@ def main() -> None:
     OUT_REPORT.parent.mkdir(parents=True, exist_ok=True)
     OUT_REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(
-        f"[vlm_blind_quality_critic] Audited {report['summary']['totalCellsAudited']} cells across "
-        f"{report['summary']['sheetsAudited']} master sheets in {elapsed:.2f}s | "
-        f"meanScore={report['summary']['overallMeanQualityScore100']}/100 | "
-        f"maxSurfaceClip={report['summary']['maxSurfaceHighlightClipPct']:.4f}% (<1.2% PASS) -> {OUT_REPORT}"
+        f"[vlm_blind_quality_critic] Audited {report['extendedShowcaseAudit']['totalCellsAudited']} total cells "
+        f"({report['summary']['totalCellsAudited']} core + {len(additional_cells)} extended) across "
+        f"{report['extendedShowcaseAudit']['sheetsAudited']} sheets in {elapsed:.2f}s | "
+        f"coreMean={report['summary']['overallMeanQualityScore100']}/100 | "
+        f"extendedMean={extended_mean_score}/100 | "
+        f"maxSurfaceClip={report['extendedShowcaseAudit']['maxSurfaceHighlightClipPct']:.4f}% (<1.2% PASS) -> {OUT_REPORT}"
     )
 
 

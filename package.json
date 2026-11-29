@@ -1,0 +1,16 @@
+{
+  "name": "infinity-blade-ib1-recreation",
+  "version": "1.4.0",
+  "private": true,
+  "description": "Complete 1:1 WebGL2 & iOS Fullscreen PWA / WKWebView recreation of Infinity Blade (2010, v1.0-v1.4)",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "python3 scripts/serve_https_lan.py --host 0.0.0.0 --port 8090",
+    "serve": "python3 scripts/serve_https_lan.py --host 0.0.0.0 --port 8090 --https --https-port 8443",
+    "test": "node --test tests/test_*.mjs",
+    "audit:critic": ".venv/bin/python tools/qa/vlm_blind_quality_critic.py"
+  }
+}

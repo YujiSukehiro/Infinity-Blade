@@ -24,7 +24,12 @@ import {
   applyStoreQuickFilter,
   formatCareerChronicle,
 } from "./character_store_ui.js";
-import { mountSaveSlotsModal } from "./title_options_ui.js";
+import {
+  mountSaveSlotsModal,
+  CONTROLS_QUICK_REFERENCE,
+  buildControlsGuideInnerHTML,
+  upgradeControlsGuideCard,
+} from "./title_options_ui.js";
 import { VictoryDefeatModals } from "./victory_defeat_modals.js";
 import { ArenaPvPHUD } from "./arena_pvp_hud.js";
 import { resolveIB1MusicTrack } from "../audio/webaudio_mixer.js";
@@ -39,6 +44,9 @@ export {
   formatCareerChronicle,
   STORE_QUICK_FILTERS,
   applyStoreQuickFilter,
+  CONTROLS_QUICK_REFERENCE,
+  buildControlsGuideInnerHTML,
+  upgradeControlsGuideCard,
 };
 
 export const ACCESSIBILITY_STORAGE_KEY = "ib1_2010_accessibility_options";
@@ -599,6 +607,7 @@ export class UIManager {
     this.inputMode = norm;
     this.root?.setAttribute?.("data-input-mode", norm);
     this.combatHUD?.setInputMode?.(norm);
+    this._syncControlsGuideCards();
     this.emit("INPUT_MODE_CHANGED", { mode: norm });
     return norm;
   }
@@ -851,6 +860,7 @@ export class UIManager {
    */
   syncAccessibleSemantics() {
     if (!this.root) return;
+    this._syncControlsGuideCards();
 
     // 1. Modal dialog landmarks (`Pause`, `Options`, `Save Slots`, `Achievements`, `Victory`, `Defeat`)
     const pauseBackdrop = this.combatHUD?.nodes?.pauseHost?.querySelector?.(".ib-modal-backdrop");
@@ -957,6 +967,18 @@ export class UIManager {
       } else {
         btn.setAttribute("aria-label", "Action Button");
       }
+    }
+  }
+
+  _syncControlsGuideCards() {
+    const mode = this.inputMode || "TOUCH";
+    const storeRef = this.characterStoreUI?.el?.querySelector?.("[data-controls-ref]");
+    if (storeRef) {
+      upgradeControlsGuideCard(storeRef, { activeInputMode: mode, context: "OPTIONS" });
+    }
+    const pauseRef = this.combatHUD?.nodes?.pauseHost?.querySelector?.("[data-controls-ref]");
+    if (pauseRef) {
+      upgradeControlsGuideCard(pauseRef, { activeInputMode: mode, context: "PAUSE" });
     }
   }
 

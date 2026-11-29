@@ -663,3 +663,141 @@ test('6. Cycle 25 Live Ephemeral-Port serve_https_lan.py HTTP 200 / 206 Partial 
     }
   }
 });
+
+test('7. Cycle 28 Turnkey package.json Scripts, Mac + iPhone README Guide Accuracy & Xcode Wrapper Source Completeness', () => {
+  // 1) Verify package.json exists, preserves ESM ("type": "module"), has $0 zero runtime npm dependencies, and defines turnkey scripts
+  const pkgPath = path.join(ROOT_DIR, 'package.json');
+  assert.ok(fs.existsSync(pkgPath), 'Root package.json must exist');
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+
+  assert.equal(pkg.type, 'module', 'package.json must preserve "type": "module"');
+  assert.equal(
+    Object.keys(pkg.dependencies || {}).length,
+    0,
+    'package.json must maintain zero external runtime npm dependencies'
+  );
+  assert.ok(pkg.scripts && typeof pkg.scripts === 'object', 'package.json must define scripts');
+
+  for (const reqScript of ['start', 'serve', 'test', 'audit:critic']) {
+    assert.ok(
+      typeof pkg.scripts[reqScript] === 'string' && pkg.scripts[reqScript].trim().length > 0,
+      `package.json missing required script "${reqScript}"`
+    );
+  }
+
+  assert.equal(
+    pkg.scripts.start,
+    'python3 scripts/serve_https_lan.py --host 0.0.0.0 --port 8090',
+    'npm start must launch serve_https_lan.py on 0.0.0.0:8090'
+  );
+  assert.match(pkg.scripts.serve, /scripts\/serve_https_lan\.py.*--port\s+8090/);
+  assert.match(pkg.scripts.test, /^node\s+--test\s+tests\//);
+  assert.match(pkg.scripts['audit:critic'], /tools\/qa\/vlm_blind_quality_critic\.py/);
+
+  // Verify every script target referenced in package.json physically exists on disk
+  assert.ok(fs.existsSync(path.join(ROOT_DIR, 'scripts', 'serve_https_lan.py')));
+  assert.ok(fs.existsSync(path.join(ROOT_DIR, 'tools', 'qa', 'vlm_blind_quality_critic.py')));
+  const testSuiteFiles = walkFiles(path.join(ROOT_DIR, 'tests'), (n) => /^test_.*\.mjs$/.test(n));
+  assert.ok(testSuiteFiles.length >= 13, `Expected >= 13 test_*.mjs suites in tests/, got ${testSuiteFiles.length}`);
+
+  // 2) Verify README.md turnkey Mac + iPhone/iPad PWA + Xcode + Controls + Accessibility + Story Routes + QA accuracy
+  const readmePath = path.join(ROOT_DIR, 'README.md');
+  assert.ok(fs.existsSync(readmePath), 'Root README.md must exist');
+  const readme = fs.readFileSync(readmePath, 'utf8');
+
+  // Turnkey CLI commands & local URLs
+  assert.match(readme, /\bnpm start\b/);
+  assert.match(readme, /python3 scripts\/serve_https_lan\.py --host 0\.0\.0\.0 --port 8090/);
+  assert.match(readme, /http:\/\/localhost:8090/);
+  assert.match(readme, /\bnpm run serve\b/);
+  assert.match(readme, /\bnpm test\b/);
+  assert.match(readme, /\bnpm run audit:critic\b/);
+
+  // Wireless iPhone / iPad PWA & offline 21x21 QR workflow
+  assert.match(readme, /21×21|21x21/);
+  assert.match(readme, /Play on iPhone \/ iPad/);
+  assert.match(readme, /Add to Home Screen/);
+  assert.match(readme, /public\/sw\.js/);
+
+  // Native Xcode $0.00 Personal Team wrapper
+  assert.match(readme, /ios\/InfinityBladeWrapper\//);
+  assert.match(readme, /\$0\.00/);
+  assert.match(readme, /Personal Team/);
+  assert.match(readme, /WKWebView/);
+
+  // All 3 input modalities + Accessibility + Canonical Story Routes & Arena Modes
+  for (const requiredTopic of [
+    'Touch',
+    'Keyboard',
+    'Gamepad',
+    'DualSense',
+    'MFi',
+    'Okabe-Ito',
+    'Reduced Motion',
+    'Large Subtitles',
+    'Ending A',
+    'Ending B',
+    'Ending C',
+    'Negative Bloodlines',
+    'Kuero',
+    'Gortoel',
+    'Ealoseum',
+    'Archarin',
+    'NewGame+',
+    'Survivor',
+    'Multiplayer',
+  ]) {
+    assert.ok(
+      readme.includes(requiredTopic),
+      `README.md must document canonical feature/topic "${requiredTopic}"`
+    );
+  }
+
+  // Every repository path mentioned in README.md must resolve on disk
+  for (const relRepoPath of [
+    'scripts/serve_https_lan.py',
+    'scripts/play_on_mac_and_iphone.sh',
+    'scripts/build_all_assets.sh',
+    'public/sw.js',
+    'ios/InfinityBladeWrapper',
+    'ios/InfinityBladeWrapper/README_XCODE.md',
+  ]) {
+    assert.ok(
+      readme.includes(relRepoPath) && fs.existsSync(path.join(ROOT_DIR, relRepoPath)),
+      `README.md referenced path missing or undocumented: ${relRepoPath}`
+    );
+  }
+
+  // 3) Verify ios/InfinityBladeWrapper/ source completeness & structural integrity
+  const requiredIosFiles = [
+    'InfinityBladeApp.swift',
+    'GameWebView.swift',
+    'Info.plist',
+    'README_XCODE.md',
+  ];
+  for (const fname of requiredIosFiles) {
+    const fpath = path.join(IOS_DIR, fname);
+    assert.ok(fs.existsSync(fpath), `Missing Xcode wrapper file: ios/InfinityBladeWrapper/${fname}`);
+    const content = fs.readFileSync(fpath, 'utf8');
+    assert.ok(content.trim().length > 100, `ios/InfinityBladeWrapper/${fname} must be non-trivial`);
+
+    if (fname.endsWith('.swift')) {
+      const opens = (content.match(/\{/g) || []).length;
+      const closes = (content.match(/\}/g) || []).length;
+      assert.ok(opens >= 2 && opens === closes, `${fname} must have balanced Swift braces (${opens} vs ${closes})`);
+    }
+  }
+
+  const appSwift = fs.readFileSync(path.join(IOS_DIR, 'InfinityBladeApp.swift'), 'utf8');
+  const webSwift = fs.readFileSync(path.join(IOS_DIR, 'GameWebView.swift'), 'utf8');
+  const plistXml = fs.readFileSync(path.join(IOS_DIR, 'Info.plist'), 'utf8');
+
+  assert.match(appSwift, /@main\s+struct\s+InfinityBladeApp:\s*App/);
+  assert.match(appSwift, /GameWebViewContainer\(\)/);
+  assert.match(webSwift, /final\s+class\s+BundledGameSchemeHandler:\s*NSObject,\s*WKURLSchemeHandler/);
+  assert.match(webSwift, /struct\s+GameWebViewContainer:\s*UIViewControllerRepresentable/);
+  assert.match(webSwift, /ibapp:\/\/local\/index\.html/);
+  assert.match(plistXml, /<\?xml\s+version="1\.0"/);
+  assert.match(plistXml, /<plist\s+version="1\.0">/);
+  assert.match(plistXml, /<\/plist>/);
+});

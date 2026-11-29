@@ -3066,3 +3066,49 @@ test("Cycle 27: Master 3x2 (3840x1620 UHD) 6-Pillar 12-Hour Quality Benchmark Sh
     assert.ok(p.laplacianSharpness > 8.0, `Pillar ${p.pillarId} laplacianSharpness too soft: ${p.laplacianSharpness}`);
   }
 });
+
+test("Cycle 28: Expanded 11-Sheet / 285-Cell Blind Perceptual Quality Critic Audit (0 corrupt cells, extendedMean >= 94.0, <= 1.2% clip)", async () => {
+  const critic = JSON.parse(fs.readFileSync(path.join(WORKSPACE, "build/audits/iter_17_visual_critic_report.json"), "utf-8"));
+
+  // Preserve 100% backwards-compatibility on core 5-sheet summary
+  assert.equal(critic.summary.sheetsAudited, 5);
+  assert.equal(critic.summary.totalCellsAudited, 105);
+  assert.ok(critic.summary.overallMeanQualityScore100 >= 97.1);
+
+  // Verify Cycle 28 extendedShowcaseAudit across all 11 master sheets (285 total cells)
+  const ext = critic.extendedShowcaseAudit;
+  assert.ok(ext && typeof ext === "object", "Missing extendedShowcaseAudit in iter_17_visual_critic_report.json");
+  assert.equal(ext.cycle, 28);
+  assert.equal(ext.sheetsAudited, 11);
+  assert.equal(ext.coreSheetsAudited, 5);
+  assert.equal(ext.additionalShowcaseSheetsAudited, 6);
+  assert.equal(ext.totalCellsAudited, 285);
+  assert.equal(ext.livePbrCellsAudited, 281);
+  assert.equal(ext.additionalCellsAudited, 180);
+  assert.equal(ext.emptyOrBlackOrCorruptCells, 0);
+  assert.equal(ext.allCellsValidNonEmpty, true);
+  assert.equal(ext.allCellsPassHighlightClipGate, true);
+  assert.ok(ext.maxSurfaceHighlightClipPct <= 1.2, `Expected maxSurfaceHighlightClipPct <= 1.2%, got ${ext.maxSurfaceHighlightClipPct}%`);
+  assert.ok(ext.extendedMeanQualityScore100 >= 94.0, `Expected extendedMeanQualityScore100 >= 94.0, got ${ext.extendedMeanQualityScore100}`);
+
+  const expectedCounts = {
+    gold_vs_live_4plates: 8,
+    all_18_cutscenes: 18,
+    all_22_arenas: 24,
+    all_28_titans: 28,
+    siris_9armors_turntable: 27,
+    all_41_helms_equipped: 42,
+    all_54_wpns_29_shields_equipped: 84,
+    all_23_rings_and_8_spells: 32,
+    siris_12_signature_actions: 12,
+    bloodline_4_atmospheres: 4,
+    master_6_pillar_showcase: 6,
+  };
+  assert.equal(Object.keys(ext.all11SheetSummaries).length, 11);
+  for (const [key, count] of Object.entries(expectedCounts)) {
+    const s = ext.all11SheetSummaries[key];
+    assert.ok(s, `Missing sheet summary for ${key}`);
+    assert.equal(s.cellCount, count, `Expected ${count} cells in ${key}, got ${s.cellCount}`);
+    assert.ok(fs.existsSync(path.join(WORKSPACE, "build/previews", s.file)), `Missing preview PNG ${s.file}`);
+  }
+});

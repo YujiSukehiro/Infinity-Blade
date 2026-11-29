@@ -36,6 +36,11 @@ import {
   computeHumanFairWindupSec,
   isParryAngleValid,
 } from '../public/js/combat/enemy_ai.js';
+import {
+  BONE_NAME_ALIASES,
+  GLTFInstance,
+  parseGLB,
+} from '../public/js/engine/gltf_loader.js';
 import { resolveTitanSwingAnimAndSpeed } from '../public/js/main.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -1323,6 +1328,270 @@ test('16. Cycle 27 Exhaustive >2,000-Strike (28 Titans x 16 Chains x BL 1..50 x 
     }
   }
   assert.equal(statProfilesVerified, 28 * 6 * 6); // 1,008 stat & reward profiles
+});
+
+test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCKETS Joint Parity & Deterministic Zero-Boss-Leak Spawn Audit', () => {
+  const ALL_CASTLE_NODES = [
+    'NODE_00', 'NODE_01', 'NODE_02', 'NODE_03A', 'NODE_03B',
+    'NODE_04', 'NODE_05', 'NODE_06', 'NODE_07', 'NODE_08',
+    'NODE_09', 'NODE_10', 'NODE_11', 'NODE_12', 'NODE_13',
+    'NODE_14A', 'NODE_14B', 'NODE_15', 'NODE_16', 'NODE_17', 'NODE_18',
+  ];
+  const REGULAR_COMBAT_NODES = [
+    'NODE_01', 'NODE_02', 'NODE_03B', 'NODE_04', 'NODE_05',
+    'NODE_06', 'NODE_07', 'NODE_08', 'NODE_09', 'NODE_12',
+    'NODE_13', 'NODE_14B',
+  ];
+  const HUB_NON_COMBAT_NODES = ['NODE_03A', 'NODE_14A'];
+  const BOSS_DEDICATED_NODES = {
+    NODE_00: ['titan_17'],
+    NODE_10: ['titan_17'],
+    NODE_11: ['titan_07'],
+    NODE_15: ['titan_21'],
+    NODE_16: ['titan_25'],
+    NODE_17: ['titan_18'],
+    NODE_18: ['titan_28', 'titan_08'],
+  };
+
+  // Part A: Prove 28/28 Bestiary Reachability (0 dead/unreachable Titans) + Zero Boss Leaks into Regular Courtyard Nodes
+  const campaignReachedIds = new Set();
+  const negBloodlineReachedIds = new Set();
+  const survivorReachedIds = new Set();
+  const pvpPlayableIds = new Set(ARENA_MULTIPLAYER_TITANS.map((entry) => entry.titanId));
+
+  // Verify hub nodes never spawn enemies across any Bloodline / NG+
+  for (const hubNode of HUB_NON_COMBAT_NODES) {
+    for (const bl of [1, 3, 10, -1, -10]) {
+      assert.deepEqual(
+        getSpawnPoolForNode(hubNode, { bloodline: bl, ngPlusCycle: 0 }),
+        [],
+        `Hub node ${hubNode} must never spawn Titans`
+      );
+    }
+  }
+
+  // Verify dedicated boss rooms spawn their exact canonical bosses
+  for (const [bossNode, expectedIds] of Object.entries(BOSS_DEDICATED_NODES)) {
+    for (const bl of [1, 5, -5]) {
+      const pool = getSpawnPoolForNode(bossNode, { bloodline: bl, ngPlusCycle: 0 });
+      assert.deepEqual(
+        pool.map((t) => t.id),
+        expectedIds,
+        `${bossNode} @ BL=${bl} must spawn exact boss sequence ${expectedIds.join(' -> ')}`
+      );
+      pool.forEach((t) => {
+        campaignReachedIds.add(t.id);
+        if (bl < 0) negBloodlineReachedIds.add(t.id);
+      });
+    }
+  }
+
+  // Verify regular courtyard/bridge/tower/dungeon-hall nodes: non-empty, 100% deterministic, and ZERO boss leaks!
+  for (const regNode of REGULAR_COMBAT_NODES) {
+    for (const ng of [0, 1, 3]) {
+      for (const bl of [1, 2, 5, 15, -1, -10]) {
+        const poolA = getSpawnPoolForNode(regNode, { bloodline: bl, ngPlusCycle: ng });
+        const poolB = getSpawnPoolForNode(regNode, { bloodline: bl, ngPlusCycle: ng });
+        assert.ok(poolA.length >= 1, `Regular combat node ${regNode} [BL=${bl},NG+${ng}] must have >=1 Titan`);
+        assert.deepEqual(
+          poolA.map((t) => t.id),
+          poolB.map((t) => t.id),
+          `getSpawnPoolForNode(${regNode}) must be 100% deterministic`
+        );
+
+        for (const t of poolA) {
+          assert.equal(
+            t.isBoss,
+            false,
+            `BOSS LEAK: Story/Dungeon Boss ${t.id} (${t.name}) leaked into regular node ${regNode} [BL=${bl},NG+${ng}]!`
+          );
+          if (!(regNode === 'NODE_01' && bl === 1 && ng === 0)) {
+            assert.ok(
+              t.spawnNodes.includes(regNode),
+              `${t.id} spawned in ${regNode} without listing ${regNode} in spawnNodes`
+            );
+          }
+          campaignReachedIds.add(t.id);
+          if (bl < 0) negBloodlineReachedIds.add(t.id);
+        }
+
+        // BL1 NG+0 Bridge Fight #1 lock + level progression determinism
+        if (regNode === 'NODE_01' && bl === 1 && ng === 0) {
+          assert.deepEqual(poolA.map((t) => t.id), ['titan_09']);
+        }
+        if (bl === 1 && ng === 0) {
+          const fullPool = getSpawnPoolForNode(regNode, { bloodline: 2, ngPlusCycle: 0 });
+          if (fullPool.some((x) => x.patch === 'v1.0')) {
+            for (const t of poolA) {
+              assert.equal(t.patch, 'v1.0', `BL1 NG+0 node ${regNode} must prefer v1.0 base Titans, got ${t.id} (${t.patch})`);
+            }
+          }
+        }
+      }
+    }
+
+    // Verify deterministic level progression across Bloodlines & NG+ on seeded node spawns
+    const poolBl2 = getSpawnPoolForNode(regNode, { bloodline: 2, ngPlusCycle: 0 });
+    const sampleTitan = poolBl2[0];
+    const s1 = computeEnemyStats(sampleTitan.id, { bloodline: 1, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
+    const s1Repeat = computeEnemyStats(sampleTitan.id, { bloodline: 1, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
+    const s2 = computeEnemyStats(sampleTitan.id, { bloodline: 2, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
+    const s5 = computeEnemyStats(sampleTitan.id, { bloodline: 5, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
+    const sNeg = computeEnemyStats(sampleTitan.id, { bloodline: -1, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
+    const sNg1 = computeEnemyStats(sampleTitan.id, { bloodline: 2, encounterIndex: 2, ngPlusCycle: 1, seed: 42 });
+    assert.deepEqual(s1, s1Repeat, `Seeded computeEnemyStats must be 100% deterministic on ${sampleTitan.id}`);
+    assert.ok(s1.level <= s2.level && s2.level < s5.level && s5.level < sNeg.level, `${regNode} level progression violated`);
+    assert.ok(s2.level < sNg1.level, `${regNode} NG+1 level must exceed NG+0`);
+  }
+
+  // Sweep Arena Survivor Waves 1..50 across seeds to record Survivor reachability
+  for (let seed = 1; seed <= 12; seed += 1) {
+    for (let wave = 1; wave <= 30; wave += 1) {
+      const ws = computeSurvivalWaveEnemy(wave, 25, seed);
+      survivorReachedIds.add(ws.enemy.titanId);
+    }
+  }
+
+  const allReachedUnion = new Set([
+    ...campaignReachedIds,
+    ...negBloodlineReachedIds,
+    ...survivorReachedIds,
+    ...pvpPlayableIds,
+  ]);
+  assert.equal(campaignReachedIds.size, 28, `All 28/28 Titans must be reachable via Campaign Castle Nodes, got ${campaignReachedIds.size}`);
+  assert.equal(allReachedUnion.size, 28, 'Union of Campaign, Negative BL, Survivor & PvP must cover all 28/28 Titans');
+  assert.equal(pvpPlayableIds.size, 6, 'All 6 Arena PvP Play-as-Titan archetypes must map to distinct canonical Titans');
+  for (const t of TITANS_DB) {
+    assert.ok(campaignReachedIds.has(t.id), `Unreachable/dead bestiary entry: ${t.id} (${t.name})`);
+  }
+
+  // Part B: Verify Every STAB_SOCKETS Target Joint & ATTACK_CHAINS.spawnsStabSocket Exists & Resolves Across All 28 Binary .glb Files
+  const stabSocketEntries = Object.entries(STAB_SOCKETS);
+  assert.equal(stabSocketEntries.length, 6);
+
+  // Every spawnsStabSocket in all 16 ATTACK_CHAINS must reference a valid STAB_SOCKETS key
+  const chainReferencedSockets = new Set();
+  for (const chain of Object.values(ATTACK_CHAINS)) {
+    for (const strike of chain.strikes) {
+      if (strike.spawnsStabSocket != null) {
+        assert.ok(
+          STAB_SOCKETS[strike.spawnsStabSocket],
+          `Chain ${chain.id} strike "${strike.name}" references unknown stab socket "${strike.spawnsStabSocket}"`
+        );
+        chainReferencedSockets.add(strike.spawnsStabSocket);
+      }
+    }
+  }
+  assert.equal(chainReferencedSockets.size, 6, 'All 6 STAB_SOCKETS must be actively spawned across the 16 ATTACK_CHAINS');
+
+  const REQUIRED_EQUIP_MOUNTS = ['WeaponMountR', 'OffhandMountL', 'ShieldMountL', 'HeadMount', 'ChestMount'];
+  let totalStabPairingsVerified = 0;
+
+  for (const titan of TITANS_DB) {
+    const glbPath = path.join(WORKSPACE_ROOT, 'public', titan.modelPath);
+    assert.ok(fs.existsSync(glbPath), `Missing Titan GLB: ${glbPath}`);
+    const fileBuf = fs.readFileSync(glbPath);
+    assert.equal(fileBuf.readUInt32LE(0), 0x46546c67, `${titan.id}.glb invalid glTF magic`);
+
+    // 1. Raw binary .glb JSON node-name parity check
+    const jsonChunkLen = fileBuf.readUInt32LE(12);
+    const rawGltf = JSON.parse(fileBuf.subarray(20, 20 + jsonChunkLen).toString('utf8'));
+    const rawNodeNames = new Set((rawGltf.nodes || []).map((n) => n.name).filter(Boolean));
+
+    for (const mountName of REQUIRED_EQUIP_MOUNTS) {
+      assert.ok(rawNodeNames.has(mountName), `${titan.id}.glb (${titan.rigClass}) missing mount node ${mountName}`);
+    }
+
+    // 2. Live GLTFInstance bone-resolution & 3D anatomical world-position ordering check across all 5 rig classes
+    const ab = fileBuf.buffer.slice(fileBuf.byteOffset, fileBuf.byteOffset + fileBuf.byteLength);
+    const parsed = parseGLB(ab, titan.modelPath);
+    const bindInst = new GLTFInstance(parsed);
+    bindInst.update(0);
+    const bindPos = {};
+    for (const [socketKey] of stabSocketEntries) {
+      bindPos[socketKey] = Array.from(bindInst.getSocketWorldPosition(socketKey));
+    }
+    const headChestDist3D = Math.hypot(
+      bindPos.head[0] - bindPos.chest[0],
+      bindPos.head[1] - bindPos.chest[1],
+      bindPos.head[2] - bindPos.chest[2]
+    );
+    // Bind-pose anatomical hierarchy across all 5 rig classes (accommodating hunchbacked Minotaur/Golem dorsal crests where head juts +Z forward of high spine_03 hump):
+    assert.ok(
+      bindPos.head[1] > bindPos.stomach[1] &&
+        bindPos.chest[1] > bindPos.stomach[1] &&
+        bindPos.stomach[1] > bindPos.left_knee[1] &&
+        headChestDist3D > 0.08,
+      `${titan.id} (${titan.rigClass}) bind-pose joint hierarchy violated: ${JSON.stringify(bindPos)}`
+    );
+
+    const inst = new GLTFInstance(parsed);
+    inst.playAnimation('Idle_Combat', { loop: true, crossFade: 0 });
+    inst.update(0.25);
+
+    const worldBySocket = {};
+    for (const [socketKey, spec] of stabSocketEntries) {
+      const aliasCandidates = BONE_NAME_ALIASES[socketKey] || [spec.boneName];
+      const matchedNamedNode = aliasCandidates.find((cand) => rawNodeNames.has(cand));
+      assert.ok(
+        matchedNamedNode,
+        `${titan.id}.glb (${titan.rigClass}) missing named bone for STAB_SOCKETS.${socketKey} (aliases: ${aliasCandidates.join(', ')})`
+      );
+
+      const resolvedNodeIdx = inst.resolveBoneNode(socketKey, spec.boneIndex);
+      const resolvedNodeName = parsed.nodes[resolvedNodeIdx]?.name;
+      assert.ok(
+        resolvedNodeIdx >= 0 &&
+          resolvedNodeIdx < parsed.nodes.length &&
+          resolvedNodeName &&
+          resolvedNodeName !== 'root' &&
+          resolvedNodeName !== 'Root' &&
+          resolvedNodeName !== 'Armature',
+        `${titan.id}::${socketKey} failed to resolve non-root joint node (got ${resolvedNodeIdx}:${resolvedNodeName})`
+      );
+
+      const posByKey = Array.from(inst.getSocketWorldPosition(socketKey, spec.localOffset));
+      const posByIdx = Array.from(inst.getSocketWorldPosition(spec.boneIndex, spec.localOffset));
+      for (const c of [...posByKey, ...posByIdx]) {
+        assert.ok(Number.isFinite(c), `${titan.id}::${socketKey} returned non-finite 3D world coordinate`);
+      }
+      const keyIdxDist = Math.hypot(
+        posByKey[0] - posByIdx[0],
+        posByKey[1] - posByIdx[1],
+        posByKey[2] - posByIdx[2]
+      );
+      assert.ok(
+        keyIdxDist < 1e-5,
+        `${titan.id}::${socketKey} mismatch between socketKey and boneIndex (${spec.boneIndex}) lookup: dist=${keyIdxDist}`
+      );
+      assert.ok(
+        posByKey[1] > 0.15,
+        `${titan.id}::${socketKey} stab reticle world Y=${posByKey[1].toFixed(3)}m must sit above floor (> 0.15m)`
+      );
+
+      worldBySocket[socketKey] = posByKey;
+      totalStabPairingsVerified += 1;
+    }
+
+    // Animated Idle_Combat torso/limb separation invariant across all 5 rig classes:
+    assert.ok(
+      worldBySocket.head[1] > worldBySocket.left_knee[1] &&
+        worldBySocket.chest[1] > worldBySocket.left_knee[1] &&
+        worldBySocket.stomach[1] > worldBySocket.left_knee[1],
+      `${titan.id} (${titan.rigClass}): upper-body stab sockets must stay above left_knee in Idle_Combat`
+    );
+    assert.ok(
+      Math.hypot(
+        worldBySocket.left_shoulder[0] - worldBySocket.right_rib[0],
+        worldBySocket.left_shoulder[1] - worldBySocket.right_rib[1],
+        worldBySocket.left_shoulder[2] - worldBySocket.right_rib[2]
+      ) > 0.12,
+      `${titan.id} (${titan.rigClass}): left_shoulder and right_rib sockets collapsed onto same point`
+    );
+  }
+
+  assert.equal(totalStabPairingsVerified, 28 * 6); // 168 Titan x StabSocket 3D joint pairings
+  assert.equal(ALL_CASTLE_NODES.length, 21);
 });
 
 
