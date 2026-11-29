@@ -96,9 +96,129 @@ export const ANIMATION_MANIFEST = Object.freeze({
     loop: false,
     fallbacks: Object.freeze(['Intro_Taunt_Ealoseum', 'Intro_Taunt', 'Idle_Combat']),
   }),
+
+  // Signature Perfect-Parry Counter-Slash Riposte Flourish (Cycle 12)
+  Parry_Counter_Slash: Object.freeze({
+    name: 'Parry_Counter_Slash',
+    durationSec: 0.96,
+    loop: false,
+    fallbacks: Object.freeze(['Parry_Counter_Slash', 'Slash_UL2DR', 'Slash_L2R']),
+  }),
+
+  // 5 Rig-Family `Death_Collapse` Cinematics + Canonical Fallback (Cycle 12)
+  Death_Collapse: Object.freeze({
+    name: 'Death_Collapse',
+    durationSec: 1.25,
+    loop: false,
+    shockwaveBeatsSec: Object.freeze([]),
+    fallbacks: Object.freeze(['Death_Collapse']),
+  }),
+  Death_Collapse_Knight: Object.freeze({
+    name: 'Death_Collapse_Knight',
+    rigClass: 'RIG_A_KNIGHT',
+    durationSec: 1.26,
+    loop: false,
+    shockwaveBeatsSec: Object.freeze([]),
+    fallbacks: Object.freeze(['Death_Collapse_Knight', 'Death_Collapse']),
+  }),
+  Death_Collapse_Brute: Object.freeze({
+    name: 'Death_Collapse_Brute',
+    rigClass: 'RIG_B_BRUTE',
+    durationSec: 1.32,
+    loop: false,
+    shockwaveBeatsSec: Object.freeze([]),
+    fallbacks: Object.freeze(['Death_Collapse_Brute', 'Death_Collapse']),
+  }),
+  Death_Collapse_Dual: Object.freeze({
+    name: 'Death_Collapse_Dual',
+    rigClass: 'RIG_C_DUAL',
+    durationSec: 1.24,
+    loop: false,
+    shockwaveBeatsSec: Object.freeze([]),
+    fallbacks: Object.freeze(['Death_Collapse_Dual', 'Death_Collapse']),
+  }),
+  Death_Collapse_Giant: Object.freeze({
+    name: 'Death_Collapse_Giant',
+    rigClass: 'RIG_D_GIANT',
+    durationSec: 1.48,
+    loop: false,
+    shockwaveBeatsSec: Object.freeze([0.58, 1.18]),
+    fallbacks: Object.freeze(['Death_Collapse_Giant', 'Death_Collapse']),
+  }),
+  Death_Collapse_Mech: Object.freeze({
+    name: 'Death_Collapse_Mech',
+    rigClass: 'RIG_E_MECH',
+    durationSec: 1.42,
+    loop: false,
+    shockwaveBeatsSec: Object.freeze([1.12]),
+    fallbacks: Object.freeze(['Death_Collapse_Mech', 'Death_Collapse']),
+  }),
 });
 
 export const CLASH_STRAIN_CLIP_CANDIDATES = ANIMATION_MANIFEST.Clash_Strain_Loop.fallbacks;
+export const PARRY_COUNTER_SLASH_CANDIDATES = ANIMATION_MANIFEST.Parry_Counter_Slash.fallbacks;
+
+export const RIG_DEATH_COLLAPSE_BY_RIG = Object.freeze({
+  RIG_A_KNIGHT: 'Death_Collapse_Knight',
+  RIG_B_BRUTE: 'Death_Collapse_Brute',
+  RIG_C_DUAL: 'Death_Collapse_Dual',
+  RIG_D_GIANT: 'Death_Collapse_Giant',
+  RIG_E_MECH: 'Death_Collapse_Mech',
+});
+
+export function resolveRigDeathCollapseCandidates(rigOrTitan) {
+  const rigKey = String(
+    typeof rigOrTitan === 'string'
+      ? rigOrTitan
+      : rigOrTitan?.rigClass || rigOrTitan?.rig || ''
+  ).trim();
+  const clipName = RIG_DEATH_COLLAPSE_BY_RIG[rigKey];
+  if (clipName && ANIMATION_MANIFEST[clipName]) {
+    return ANIMATION_MANIFEST[clipName].fallbacks;
+  }
+  return ANIMATION_MANIFEST.Death_Collapse.fallbacks;
+}
+
+export function resolveRigDeathShockwaveSchedule(rigOrTitan) {
+  const rigKey = String(
+    typeof rigOrTitan === 'string'
+      ? rigOrTitan
+      : rigOrTitan?.rigClass || rigOrTitan?.rig || ''
+  ).trim();
+  if (rigKey === 'RIG_D_GIANT') {
+    return [
+      {
+        delaySec: 0.58,
+        kind: 'GIANT_KNEE_DROP',
+        rigClass: 'RIG_D_GIANT',
+        radiusM: 1.65,
+        punchStrength: 0.62,
+        color: [0.95, 0.76, 0.42],
+      },
+      {
+        delaySec: 1.18,
+        kind: 'GIANT_FINAL_CRASH',
+        rigClass: 'RIG_D_GIANT',
+        radiusM: 2.50,
+        punchStrength: 1.10,
+        color: [1.0, 0.52, 0.24],
+      },
+    ];
+  }
+  if (rigKey === 'RIG_E_MECH') {
+    return [
+      {
+        delaySec: 1.12,
+        kind: 'MECH_REACTOR_CRASH',
+        rigClass: 'RIG_E_MECH',
+        radiusM: 2.35,
+        punchStrength: 1.02,
+        color: [0.35, 0.88, 1.0],
+      },
+    ];
+  }
+  return [];
+}
 
 export const BOSS_INTRO_TAUNT_BY_TITAN_ID = Object.freeze({
   titan_07: 'Intro_Taunt_Raidriar',

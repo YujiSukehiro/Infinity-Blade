@@ -1,0 +1,211 @@
+{
+  "ringsAudited": 23,
+  "propsAudited": 6,
+  "minRingRSpan": 0.6,
+  "maxPropAbsYMin": 0.0,
+  "failures": [],
+  "previewPath": "build/previews/iter12_rings_and_props_macro_sheet.png",
+  "elapsedSec": 6.92,
+  "rings": [
+    {
+      "id": "rng_01",
+      "name": "Shattered Circle",
+      "triangles": 8272,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_02",
+      "name": "Ring of Flames",
+      "triangles": 8064,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_03",
+      "name": "Lightning Round",
+      "triangles": 7944,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_04",
+      "name": "Rusty Ring",
+      "triangles": 8272,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_05",
+      "name": "Ring of Elements",
+      "triangles": 8264,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_06",
+      "name": "Shield Halo",
+      "triangles": 8760,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_07",
+      "name": "Venom Ring",
+      "triangles": 10784,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_08",
+      "name": "Frozen Band",
+      "triangles": 8512,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_09",
+      "name": "Gridiron",
+      "triangles": 8392,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_10",
+      "name": "The Conduit",
+      "triangles": 8264,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_11",
+      "name": "Zeus Loop",
+      "triangles": 8216,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_12",
+      "name": "Circle of Life",
+      "triangles": 10296,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_13",
+      "name": "Ring of Ice and Fire",
+      "triangles": 8216,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_14",
+      "name": "Jade Band",
+      "triangles": 8272,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_15",
+      "name": "Cryo Loop",
+      "triangles": 8296,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_16",
+      "name": "Soulless Circle",
+      "triangles": 8432,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_17",
+      "name": "Dragoor Scale",
+      "triangles": 8288,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_18",
+      "name": "Kward",
+      "triangles": 7944,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_19",
+      "name": "Fire Circle",
+      "triangles": 8496,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_20",
+      "name": "Illuminatus",
+      "triangles": 7256,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_21",
+      "name": "The Cog",
+      "triangles": 21896,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_22",
+      "name": "Thorne",
+      "triangles": 8532,
+      "rSpan": 0.6
+    },
+    {
+      "id": "rng_23",
+      "name": "Dark Halo",
+      "triangles": 7376,
+      "rSpan": 0.6
+    }
+  ],
+  "props": [
+    {
+      "id": "prop_potion_vial",
+      "triangles": 3324,
+      "yMin": -0.0,
+      "bmax": [
+        0.196,
+        0.62,
+        0.196
+      ]
+    },
+    {
+      "id": "prop_gold_bag",
+      "triangles": 17088,
+      "yMin": 0.0,
+      "bmax": [
+        0.3485,
+        0.5831,
+        0.3278
+      ]
+    },
+    {
+      "id": "prop_chest_wooden",
+      "triangles": 7948,
+      "yMin": 0.0,
+      "bmax": [
+        0.4932,
+        0.8707,
+        0.3966
+      ]
+    },
+    {
+      "id": "prop_chest_ornate",
+      "triangles": 8924,
+      "yMin": 0.0,
+      "bmax": [
+        0.5154,
+        0.9247,
+        0.4095
+      ]
+    },
+    {
+      "id": "prop_key_skeleton",
+      "triangles": 3496,
+      "yMin": 0.0,
+      "bmax": [
+        0.1397,
+        0.2434,
+        0.3604
+      ]
+    },
+    {
+      "id": "prop_obelisk",
+      "triangles": 3438,
+      "yMin": -0.0,
+      "bmax": [
+        0.88,
+        1.58,
+        0.88
+      ]
+    }
+  ]
+}

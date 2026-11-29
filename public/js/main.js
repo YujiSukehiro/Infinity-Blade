@@ -61,6 +61,10 @@ import {
 import {
   ANIMATION_MANIFEST,
   CLASH_STRAIN_CLIP_CANDIDATES,
+  PARRY_COUNTER_SLASH_CANDIDATES,
+  RIG_DEATH_COLLAPSE_BY_RIG,
+  resolveRigDeathCollapseCandidates,
+  resolveRigDeathShockwaveSchedule,
   BOSS_INTRO_TAUNT_BY_TITAN_ID,
   resolveBossIntroTauntCandidates,
   resolveDirectionalHitReactCandidates,
@@ -105,11 +109,17 @@ import {
   HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
   classifyTitanStrikeFloorTier,
   computeHumanPlayableWindupFloorSec,
+  PERFECT_PARRY_RIPOSTE_SPEC,
 } from './combat/combat_fsm.js';
 
 export {
   BOSS_INTRO_TAUNT_BY_TITAN_ID,
   resolveBossIntroTauntCandidates,
+  PARRY_COUNTER_SLASH_CANDIDATES,
+  RIG_DEATH_COLLAPSE_BY_RIG,
+  resolveRigDeathCollapseCandidates,
+  resolveRigDeathShockwaveSchedule,
+  PERFECT_PARRY_RIPOSTE_SPEC,
   HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
   classifyTitanStrikeFloorTier,
   computeHumanPlayableWindupFloorSec,
@@ -225,6 +235,7 @@ export function createProceduralFallbackParsedGLB(label = 'fallback') {
     Hit_React_Heavy: 0.84,
     Hit_React_Light: 0.54,
     Clash_Strain_Loop: 0.90,
+    Parry_Counter_Slash: 0.96,
     Intro_Taunt_Raidriar: 1.52,
     Intro_Taunt_ZeroMech: 1.56,
     Intro_Taunt_Gortoel: 1.50,
@@ -242,7 +253,7 @@ export function createProceduralFallbackParsedGLB(label = 'fallback') {
     'Slash_L2R', 'Slash_R2L', 'Slash_U2D', 'Slash_D2U',
     'Slash_UL2DR', 'Slash_UR2DL', 'Slash_DL2UR', 'Slash_DR2UL',
     'Combo_Finish_Heavy', 'Combo_Finish_Huge', 'Combo_Finish_Mega', 'Combo_Finish_Ultra',
-    'Super_Strike', 'Stab_Thrust', 'Dodge_Left', 'Dodge_Right',
+    'Parry_Counter_Slash', 'Super_Strike', 'Stab_Thrust', 'Dodge_Left', 'Dodge_Right',
     'Block_Idle', 'Block_Impact', 'Block_Impact_Light', 'Shield_Break_Stagger',
     'Parry_Deflect', 'Parry_Left', 'Parry_Right', 'Stepback_Retreat',
     'Attack_Shield_Bash', 'Attack_Kick_Roundhouse', 'Attack_Punch_Backhand',
@@ -629,7 +640,7 @@ function isActorPlayingOneShot(inst) {
     !inst.animLoop &&
     inst.activeAnim &&
     inst.animTime < inst.activeAnim.duration * 0.90 &&
-    inst.activeAnim.name !== 'Death_Collapse'
+    !inst.activeAnim.name.startsWith('Death_Collapse')
   );
 }
 
@@ -1036,6 +1047,10 @@ export class InfinityBladeGame {
     this._lastClashTugTelemetry = null;
     this._lastBloodlineAtmosphere = null;
     this._lastBossIntroTaunt = null;
+    this._lastParryRiposte = null;
+    this._lastTitanDeathCollapse = null;
+    this._pendingDeathShockwaves = [];
+    this._deathShockwavesFired = [];
     this._exploreFootstepAccumSec = 0;
     this._exploreFootstepIndex = 0;
     this._lastExplorationFootstep = null;
@@ -3134,15 +3149,23 @@ export class InfinityBladeGame {
         const wpnSpecHit = ITEMS_BY_ID[wpnId];
         const wpnWeight = evt.weightProfile || resolveWeaponWeightProfile(wpnSpecHit);
         const isFinisher = Boolean(evt.combo?.isFinisher);
+        const isRiposte = Boolean(evt.isRiposte);
         const tierRank = finSpec?.tierRank || evt.combo?.tierRank || 1;
-        const lungeTargetM = finSpec ? finSpec.lungeTargetM : (evt.inSuperFlurry ? 0.38 : 0.32);
-        const lungeHoldSec = finSpec ? finSpec.lungeHoldSec : 0.26;
+        const lungeTargetM = finSpec
+          ? finSpec.lungeTargetM
+          : isRiposte
+            ? 0.42
+            : (evt.inSuperFlurry ? 0.38 : 0.32);
+        const lungeHoldSec = finSpec ? finSpec.lungeHoldSec : isRiposte ? 0.32 : 0.26;
         const baseHs = wpnWeight.baseHitstopSec ?? 0.058;
-        const visualHitstopSec = finSpec && !evt.inSuperFlurry
+        const rawVisualHitstopSec = finSpec && !evt.inSuperFlurry
           ? finSpec.hitstopSec
           : evt.inSuperFlurry
             ? +(baseHs * 0.72).toFixed(3)
             : +(baseHs * 0.48).toFixed(3);
+        const visualHitstopSec = isRiposte
+          ? Math.max(rawVisualHitstopSec, evt.riposteHitstopSec || PERFECT_PARRY_RIPOSTE_SPEC.hitstopSec)
+          : rawVisualHitstopSec;
 
         const slashDirX = DIR_VECTORS[evt.dir]?.x || 0;
         const pan = slashDirX * 0.65;
@@ -3163,14 +3186,18 @@ export class InfinityBladeGame {
 
         const sirisClips = evt.inSuperFlurry
           ? ['Super_Strike', evt.animClip, 'Combo_Finish_Heavy']
-          : isFinisher
-            ? [finSpec?.finisherClip, 'Combo_Finish_Heavy', evt.animClip].filter(Boolean)
-            : [evt.animClip];
+          : isRiposte
+            ? (evt.riposteCandidates || ['Parry_Counter_Slash', evt.animClip, 'Slash_UL2DR', 'Slash_L2R'])
+            : isFinisher
+              ? [finSpec?.finisherClip, 'Combo_Finish_Heavy', evt.animClip].filter(Boolean)
+              : [evt.animClip];
         const baseClipSpd = evt.inSuperFlurry
           ? 1.30
-          : isFinisher
-            ? (tierRank >= 3 ? 1.02 : tierRank === 2 ? 1.12 : 1.20)
-            : 1.25;
+          : isRiposte
+            ? 1.15
+            : isFinisher
+              ? (tierRank >= 3 ? 1.02 : tierRank === 2 ? 1.12 : 1.20)
+              : 1.25;
         const sirisClipSpeed =
           baseClipSpd * (wpnWeight.clipSpeedScale ?? 1.0) * (crescendo.animSpeedMult ?? 1.0);
         this._lastComboCrescendo = {
@@ -3195,6 +3222,36 @@ export class InfinityBladeGame {
           dbTitan,
           useAltApex: Boolean(evt.inSuperFlurry && (evt.combo?.hitNumber ?? 1) % 2 === 0),
         });
+
+        if (isRiposte) {
+          this.ui?.combatHUD?.showCallout?.(
+            PERFECT_PARRY_RIPOSTE_SPEC.subAlertText,
+            'riposte',
+            { subAlert: true }
+          );
+          this.audio.playSFX('parry_break_chord', {
+            pitchScale: 1.08 * (wpnWeight.sfxPitchScale ?? 1.0),
+            weaponId: wpnId,
+          });
+          this.renderer.vfx.spawnParrySparks(apexContactPos, [pan, 0.45, 0.85], 48);
+          this.renderer.triggerContactFlash(apexContactPos);
+          const riposteStrength = 0.72 * (wpnWeight.cameraImpulseScale ?? 1.0);
+          this.renderer?.camera?.triggerImpactPunch?.({
+            kind: 'PARRY_RIPOSTE',
+            slashVector: [slashDirX, DIR_VECTORS[evt.dir]?.y || 0],
+            dirX: slashDirX,
+            strength: riposteStrength,
+            intensity: riposteStrength,
+          });
+          this._lastParryRiposte = {
+            dir: evt.dir,
+            playedClip: siris?.activeAnim?.name || null,
+            riposteMultiplier: evt.riposteMultiplier || PERFECT_PARRY_RIPOSTE_SPEC.damageMultiplier,
+            hitstopSec: visualHitstopSec,
+            totalDamage: evt.damage.totalHitDmg,
+            subAlertText: PERFECT_PARRY_RIPOSTE_SPEC.subAlertText,
+          };
+        }
 
         const slashVecForRecoil = DIR_VECTORS[evt.dir] || { x: 0, y: 0 };
         const isHeavyTitanRecoil = Boolean(
@@ -3492,9 +3549,40 @@ export class InfinityBladeGame {
         break;
       }
 
+      case 'TITAN_DEFEATED': {
+        const rigClass = evt.rigClass || dbTitan?.rigClass || this.combatFSM?.titan?.rig || 'RIG_A_KNIGHT';
+        const deathCandidates = evt.deathClipCandidates || resolveRigDeathCollapseCandidates(rigClass);
+        const schedule = evt.shockwaveSchedule || resolveRigDeathShockwaveSchedule(rigClass);
+        // Restore 1.0x camera time scale from 0.35x FINISHING_BONUS so Death_Collapse & shockwaves align in real time
+        this.renderer?.camera?.setState?.(CAMERA_STATES.NEUTRAL_STANDOFF);
+        playBestClip(titan, deathCandidates, { loop: false, speed: 1.0, restart: true });
+
+        const anchorPos = titan?.position ? [...titan.position] : [...this.combatTitanAnchor];
+        this._pendingDeathShockwaves = schedule.map((beat) => ({
+          ...beat,
+          remainSec: beat.delaySec,
+          anchorPos,
+          titanId: evt.titanId || dbTitan?.id || this.combatFSM?.titan?.id || null,
+          arenaRef: this.sceneActors.arena,
+        }));
+        this._lastTitanDeathCollapse = {
+          titanId: evt.titanId || dbTitan?.id || null,
+          rigClass,
+          candidates: [...deathCandidates],
+          playedClip: titan?.activeAnim?.name || null,
+          scheduledBeats: schedule.map((b) => ({ delaySec: b.delaySec, kind: b.kind })),
+        };
+        break;
+      }
+
       case 'BATTLE_VICTORY': {
         this._flushPendingGearTransfer({ immediate: true });
-        playBestClip(titan, ['Death_Collapse'], { loop: false, restart: true });
+        if (!this._lastTitanDeathCollapse || this._lastTitanDeathCollapse.titanId !== (dbTitan?.id || this.combatFSM?.titan?.id || null)) {
+          const rigClass = dbTitan?.rigClass || this.combatFSM?.titan?.rig || 'RIG_A_KNIGHT';
+          const deathCandidates = evt.deathClipCandidates || resolveRigDeathCollapseCandidates(rigClass);
+          this.renderer?.camera?.setState?.(CAMERA_STATES.NEUTRAL_STANDOFF);
+          playBestClip(titan, deathCandidates, { loop: false, speed: 1.0, restart: true });
+        }
         const isCampaignExplorationVictory =
           !this.mpMatch &&
           !this.survivorSession &&
@@ -5271,6 +5359,66 @@ export class InfinityBladeGame {
       this._pendingGearTransfer.remainSec -= dt;
       if (this._pendingGearTransfer.remainSec <= 0) {
         this._flushPendingGearTransfer({ immediate: false });
+      }
+    }
+
+    // Cycle 12 Rig-Timed Titan Death Shockwaves (`RIG_D_GIANT` 0.58s knee-drop + 1.18s crash; `RIG_E_MECH` 1.12s reactor crash)
+    if (this._pendingDeathShockwaves.length > 0) {
+      if (this.phase === 'CUTSCENE' || this.phase === 'TITLE') {
+        this._pendingDeathShockwaves.length = 0;
+      } else {
+        for (let i = 0; i < this._pendingDeathShockwaves.length; i += 1) {
+          const beat = this._pendingDeathShockwaves[i];
+          if (beat.arenaRef && this.sceneActors.arena !== beat.arenaRef) {
+            beat._done = true;
+            continue;
+          }
+          beat.remainSec -= dt;
+          if (beat.remainSec <= 1e-6 && !beat._done) {
+            beat._done = true;
+            const livePos = this.sceneActors.titan?.position || beat.anchorPos || [0, 0, -1.375];
+            const groundPos = [livePos[0], (livePos[1] ?? 0) + 0.03, livePos[2]];
+            this._groundShockwavesTriggered += 1;
+            this.renderer?.vfx?.spawnGroundShockwave?.(groundPos, {
+              radius: beat.radiusM,
+              color: beat.color || [1.0, 0.58, 0.28],
+              count: beat.punchStrength >= 0.95 ? 52 : 32,
+              duration: beat.punchStrength >= 0.95 ? 0.50 : 0.40,
+            });
+            if (beat.kind === 'MECH_REACTOR_CRASH') {
+              this.renderer?.vfx?.spawnParrySparks?.(
+                [livePos[0], (livePos[1] ?? 0) + 0.85, livePos[2]],
+                [0, 0.85, 0.5],
+                44
+              );
+              this.renderer?.triggerContactFlash?.(groundPos);
+              this.audio?.playSFX?.('shield_shatter', { pitchScale: 0.74 });
+            } else if (beat.kind === 'GIANT_FINAL_CRASH') {
+              this.renderer?.triggerContactFlash?.(groundPos);
+              this.audio?.playSFX?.('titan_whoosh_heavy', { pitchScale: 0.68 });
+            } else {
+              this.audio?.playSFX?.('shield_block_thud', { pitchScale: 0.76 });
+            }
+            this.renderer?.camera?.triggerImpactPunch?.({
+              kind: beat.kind,
+              dirX: 0,
+              slashVector: [0, -1],
+              strength: beat.punchStrength,
+              intensity: beat.punchStrength,
+            });
+            this._deathShockwavesFired.push({
+              kind: beat.kind,
+              rigClass: beat.rigClass,
+              titanId: beat.titanId,
+              delaySec: beat.delaySec,
+              radiusM: beat.radiusM,
+              punchStrength: beat.punchStrength,
+              groundPos,
+              elapsedTime: this.renderer?.elapsedTime ?? 0,
+            });
+          }
+        }
+        this._pendingDeathShockwaves = this._pendingDeathShockwaves.filter((b) => !b._done);
       }
     }
 

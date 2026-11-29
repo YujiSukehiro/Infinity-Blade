@@ -1,18 +1,28 @@
 /**
- * Infinity Blade (2010) — Offline-First iOS Safari Progressive Web App Service Worker (`sw.js`)
+ * Infinity Blade (2010, v1.0–v1.4) — Offline-Capable iOS Safari Progressive Web App Service Worker (`sw.js`)
+ *
  * Features:
- *  1. Pre-caches core HTML/CSS/Engine/Combat/Data/UI modules on install for instant offline boot.
- *  2. Dynamically caches all binary `.glb` 3D models, `.webp`/`.png` PBR textures & shop icons,
- *     and `.m4a` AAC music/SFX/Pangean VO assets on demand (or via background `PRECACHE_URLS` message).
- *  3. Full HTTP `206 Partial Content` `Range: bytes=start-end` slicing from cached ArrayBuffers,
- *     required by iOS Safari WebKit audio/media decoders for `.m4a` playback when offline!
+ *  1. Pre-caches 100% of core HTML, CSS, Manifests, Vendored Three.js, Data JSONs, and all ES2024 Game/UI/Audio
+ *     modules on `install` for instant offline boot on iPhone & iPad Home-Screen PWAs.
+ *  2. Network-first strategy for HTML/JS/CSS/JSON when online (ensuring live updates take effect immediately)
+ *     paired with dynamic runtime caching + background `PRECACHE_URLS` / `GET_CACHE_TELEMETRY` support across
+ *     all `156` `.webp` shop icons, `22` arena `.glb`s, `28` titan `.glb`s, `9` `siris_arm_*.glb`s, `73` PBR `.webp`
+ *     textures, and `81` `.m4a` VO/SFX/Music tracks.
+ *  3. Spec-compliant HTTP `206 Partial Content` (`Range: bytes=start-end` & suffix `bytes=-N`) slicing from
+ *     cached ArrayBuffers — mandatory for iOS Safari / WebKit `.m4a` audio decoding when offline!
  */
 
-const CACHE_NAME = "infinity-blade-ib1-pwa-v3";
+const CACHE_NAME = "infinity-blade-ib1-pwa-v12";
+const LEGACY_CACHE_NAMES = [
+  "infinity-blade-ib1-pwa-v1",
+  "infinity-blade-ib1-pwa-v2",
+  "infinity-blade-ib1-pwa-v3",
+];
 
 const CORE_SHELL_ASSETS = [
   "./",
   "./index.html",
+  "./manifest.json",
   "./manifest.webmanifest",
   "./css/style.css",
   "./vendor/three/build/three.core.js",
@@ -38,36 +48,44 @@ const CORE_SHELL_ASSETS = [
   "./vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
   "./vendor/three/examples/jsm/utils/SkeletonUtils.js",
   "./js/main.js",
-  "./js/engine/math.js",
-  "./js/engine/gltf_loader.js",
-  "./js/engine/pbr_shaders.js",
-  "./js/engine/post_fx.js",
-  "./js/engine/vfx_trails.js",
-  "./js/engine/camera_rails.js",
-  "./js/engine/renderer_pbr.js",
-  "./js/combat/gestures.js",
-  "./js/combat/combo_tracker.js",
-  "./js/combat/magic_runes.js",
+  "./js/audio/sound_engine.js",
+  "./js/audio/webaudio_mixer.js",
   "./js/combat/combat_fsm.js",
+  "./js/combat/combo_tracker.js",
   "./js/combat/enemy_ai.js",
-  "./js/data/items_db.js",
-  "./js/data/spells_db.js",
-  "./js/data/enemies_db.js",
+  "./js/combat/gestures.js",
+  "./js/combat/magic_runes.js",
   "./js/data/castle_graph.js",
   "./js/data/dialogue_pangean.js",
-  "./js/game/progression_xp.js",
-  "./js/game/bloodlines.js",
-  "./js/game/save_system.js",
+  "./js/data/enemies_db.js",
+  "./js/data/items_db.js",
+  "./js/data/spells_db.js",
+  "./js/engine/camera_rails.js",
+  "./js/engine/gltf_loader.js",
+  "./js/engine/math.js",
+  "./js/engine/pbr_shaders.js",
+  "./js/engine/post_fx.js",
+  "./js/engine/renderer_pbr.js",
+  "./js/engine/vfx_trails.js",
   "./js/game/achievements.js",
-  "./js/audio/webaudio_mixer.js",
-  "./js/ui/ui_manager.js",
-  "./js/ui/title_screen.js",
+  "./js/game/animation_manifest.js",
+  "./js/game/bloodlines.js",
+  "./js/game/combat_state_machine.js",
+  "./js/game/cutscene_director.js",
+  "./js/game/progression_xp.js",
+  "./js/game/save_system.js",
+  "./js/qa/human_playtest_bot.js",
+  "./js/ui/arena_pvp_hud.js",
+  "./js/ui/character_store_ui.js",
+  "./js/ui/combat_hud.js",
   "./js/ui/cutscene_player.js",
   "./js/ui/exploration_hud.js",
-  "./js/ui/combat_hud.js",
-  "./js/ui/character_store_ui.js",
+  "./js/ui/store_inventory_modal.js",
+  "./js/ui/title_options_ui.js",
+  "./js/ui/title_screen.js",
+  "./js/ui/ui_manager.js",
   "./js/ui/victory_defeat_modals.js",
-  "./js/ui/arena_pvp_hud.js",
+  "./js/world/save_system.js",
   "./assets/ui/app_icon_180.png",
   "./assets/ui/app_icon_512.png",
   "./assets/ui/title_logo.png",
@@ -82,6 +100,8 @@ const CORE_SHELL_ASSETS = [
   "./assets/data/voice_lines.json",
 ];
 
+const IMMUTABLE_BINARY_EXT_RE = /\.(glb|webp|png|jpg|jpeg|m4a|wav)$/i;
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
@@ -89,7 +109,7 @@ self.addEventListener("install", (event) => {
       await Promise.allSettled(
         CORE_SHELL_ASSETS.map(async (url) => {
           const resp = await fetch(url, { cache: "no-cache" });
-          if (resp.ok && resp.status === 200) {
+          if (resp && resp.ok && resp.status === 200) {
             await cache.put(url, resp);
           }
         })
@@ -133,12 +153,11 @@ async function buildRangeResponse(request, fullResponse) {
   let start = match[1] ? parseInt(match[1], 10) : 0;
   let end = match[2] ? parseInt(match[2], 10) : total - 1;
   if (!match[1] && match[2]) {
-    // Suffix byte-range-spec: bytes=-500
     const suffixLen = parseInt(match[2], 10);
     start = Math.max(0, total - suffixLen);
     end = total - 1;
   }
-  if (Number.isNaN(start) || Number.isNaN(end) || start >= total || start > end) {
+  if (Number.isNaN(start) || Number.isNaN(end) || start < 0 || start >= total || start > end) {
     return new Response(null, {
       status: 416,
       statusText: "Range Not Satisfiable",
@@ -183,9 +202,12 @@ self.addEventListener("fetch", (event) => {
     (async () => {
       const cache = await caches.open(CACHE_NAME);
 
+      // 1. iOS WebKit Audio/Media HTTP 206 Range Requests (.m4a VO, SFX, Music)
       if (isRange) {
-        // Look up full un-ranged asset by URL; fetch full 200 if not yet cached
-        let fullResp = await cache.match(url.pathname) || await cache.match(req.url);
+        let fullResp =
+          (await cache.match(req.url)) ||
+          (await cache.match(url.pathname)) ||
+          (await cache.match(`.${url.pathname}`));
         if (!fullResp) {
           try {
             fullResp = await fetchFullAndCache(cache, req.url);
@@ -199,10 +221,30 @@ self.addEventListener("fetch", (event) => {
         return fetch(req);
       }
 
-      // Network-first for ALL HTML / JS / CSS / JSON / GLB / WebP / PNG / M4A with instant offline cache fallback
-      // so updated V3 models, textures, and scripts take effect immediately whenever online!
+      // 2. Network-first for HTML / ES Modules / CSS / JSON (instant dev/release freshness + offline fallback),
+      //    and Stale-While-Revalidate / Network-with-Offline-Fallback for binary .glb / .webp / .png / .m4a assets!
+      const isBinaryAsset = IMMUTABLE_BINARY_EXT_RE.test(url.pathname);
+      if (isBinaryAsset) {
+        const cachedBin =
+          (await cache.match(req)) ||
+          (await cache.match(url.pathname)) ||
+          (await cache.match(`.${url.pathname}`));
+        if (cachedBin) {
+          // Refresh silently in background if online
+          event.waitUntil(
+            fetch(req)
+              .then((net) => {
+                if (net && net.ok && net.status === 200) return cache.put(req, net.clone());
+                return undefined;
+              })
+              .catch(() => {})
+          );
+          return cachedBin;
+        }
+      }
+
       try {
-        const net = await fetch(req, { cache: "no-cache" });
+        const net = await fetch(req, isBinaryAsset ? undefined : { cache: "no-cache" });
         if (net && net.ok && net.status === 200) {
           await cache.put(req, net.clone());
           return net;
@@ -211,10 +253,14 @@ self.addEventListener("fetch", (event) => {
         // Offline fallback below
       }
 
-      const cached = await cache.match(req) || await cache.match(url.pathname);
+      const cached =
+        (await cache.match(req)) ||
+        (await cache.match(url.pathname)) ||
+        (await cache.match(`.${url.pathname}`));
       if (cached) return cached;
+
       if (req.mode === "navigate") {
-        const cachedIndex = await cache.match("./index.html") || await cache.match("./");
+        const cachedIndex = (await cache.match("./index.html")) || (await cache.match("./"));
         if (cachedIndex) return cachedIndex;
       }
       return new Response("Offline", { status: 503 });
@@ -231,17 +277,38 @@ self.addEventListener("message", (event) => {
     event.waitUntil(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
+        let cachedCount = 0;
         for (const u of data.urls) {
           const existing = await cache.match(u);
           if (!existing) {
             try {
-              await fetchFullAndCache(cache, u);
+              const r = await fetchFullAndCache(cache, u);
+              if (r && r.ok) cachedCount += 1;
             } catch {
               // Ignore individual offline misses
             }
+          } else {
+            cachedCount += 1;
           }
         }
-        event.source?.postMessage?.({ type: "PRECACHE_COMPLETE", count: data.urls.length });
+        event.source?.postMessage?.({
+          type: "PRECACHE_COMPLETE",
+          cacheName: CACHE_NAME,
+          count: cachedCount,
+        });
+      })()
+    );
+  } else if (data.type === "GET_CACHE_TELEMETRY") {
+    event.waitUntil(
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const keys = await cache.keys();
+        event.source?.postMessage?.({
+          type: "CACHE_TELEMETRY",
+          cacheName: CACHE_NAME,
+          coreShellCount: CORE_SHELL_ASSETS.length,
+          cachedEntryCount: keys.length,
+        });
       })()
     );
   }

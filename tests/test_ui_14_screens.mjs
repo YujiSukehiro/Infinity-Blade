@@ -20,6 +20,8 @@ import {
 } from "../public/js/audio/sound_engine.js";
 import { UIManager, UI_SCREENS } from "../public/js/ui/ui_manager.js";
 import { StoreInventoryModal, computeItemStatDeltas } from "../public/js/ui/store_inventory_modal.js";
+import { buildSaveBackupRowHTML } from "../public/js/ui/title_options_ui.js";
+import { SaveSystem } from "../public/js/world/save_system.js";
 import { ALL_ITEMS, ITEMS_BY_ID } from "../public/js/data/items_db.js";
 
 class MockElement {
@@ -614,6 +616,77 @@ test("5. Cycle 11 Store / Inventory Live Stat-Delta Comparison Pills (+ATK/-SHD/
   ui.characterStoreUI.selectedItemId = "rng_02";
   ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "ring", viewMode: "INVENTORY" });
   assert.match(ui.characterStoreUI.el.allHtmlText(), /\+3 MAG/);
+
+  ui.destroy();
+});
+
+test("6. Cycle 12 5-Slot Save Export/Import Backup Controls & Gold-Cyan RIPOSTE! (1.35x) Sub-Alert", () => {
+  assert.match(buildSaveBackupRowHTML(), /data-export-save/);
+  assert.match(buildSaveBackupRowHTML(), /data-import-save/);
+
+  // Isolated in-memory SaveSystem
+  const mem = new Map();
+  const storage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(String(k), String(v)),
+    removeItem: (k) => mem.delete(k),
+    clear: () => mem.clear(),
+  };
+  const saveSys = new SaveSystem(storage);
+  const slot0 = saveSys.saveSlot(0, { mode: "CAMPAIGN", gold: 77700, level: 19, bloodline: 6 });
+
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer(), saveSystem: saveSys });
+  const events = [];
+  ui.on("*", (action, payload) => events.push({ action, payload }));
+
+  // Verify [data-export-save] & [data-import-save] exist on both Title Screen AND Store OPTIONS
+  ui.showScreen(UI_SCREENS.TITLE, { skipSplash: true });
+  assert.ok(ui.titleScreen.el.querySelector("[data-export-save]"));
+  assert.ok(ui.titleScreen.el.querySelector("[data-import-save]"));
+
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { openOptions: true });
+  const expBtn = ui.characterStoreUI.el.querySelector("[data-export-save]");
+  const impBtn = ui.characterStoreUI.el.querySelector("[data-import-save]");
+  assert.ok(expBtn && impBtn, "Expected [data-export-save] and [data-import-save] in Store OPTIONS");
+
+  // 1) Export 5-slot backup via button click
+  expBtn.dispatch("click");
+  assert.ok(typeof ui.lastExportedBackupJSON === "string" && ui.lastExportedBackupJSON.includes("77700"));
+  assert.equal(ui.toastEl.classList.contains("is-emerald"), true);
+  assert.match(ui.toastEl.allHtmlText(), /BACKUP EXPORTED/);
+
+  // Mutate slot 0 so we can test non-destructive invalid import AND full valid restore
+  slot0.gold = 120;
+  saveSys.saveSlot(0, slot0);
+  assert.equal(saveSys.loadSlot(0).gold, 120);
+
+  // 2) Malformed JSON import -> rejected with crimson INVALID BACKUP JSON toast, existing slot 100% untouched!
+  impBtn.setAttribute("data-import-json", "{corrupt_json!!");
+  impBtn.dispatch("click");
+  assert.equal(ui.toastEl.classList.contains("is-crimson"), true);
+  assert.match(ui.toastEl.allHtmlText(), /INVALID BACKUP JSON/);
+  assert.equal(saveSys.loadSlot(0).gold, 120);
+
+  // 3) Valid 5-slot bundle import -> restores gold=77700, level=19 & shows emerald BACKUP RESTORED toast!
+  impBtn.setAttribute("data-import-json", ui.lastExportedBackupJSON);
+  impBtn.dispatch("click");
+  assert.equal(ui.toastEl.classList.contains("is-emerald"), true);
+  assert.match(ui.toastEl.allHtmlText(), /BACKUP RESTORED/);
+  assert.equal(saveSys.loadSlot(0).gold, 77700);
+  assert.equal(saveSys.loadSlot(0).level, 19);
+  assert.ok(events.some((e) => e.action === "SAVE_BACKUP_RESTORED"));
+
+  // 4) Gold-Cyan RIPOSTE! (1.35x) Sub-Alert coexists cleanly below PARRY! primary callout
+  ui.showScreen(UI_SCREENS.COMBAT);
+  ui.combatHUD.showCallout("PARRY!", "cyan");
+  ui.combatHUD.showCallout("RIPOSTE! (1.35x)", "gold");
+  const fxHtml = ui.combatHUD.nodes.fxLayer.allHtmlText();
+  assert.match(fxHtml, /ib-combat-callout/);
+  assert.match(fxHtml, /PARRY!/);
+  assert.match(fxHtml, /ib-combat-sub-alert is-riposte/);
+  assert.match(fxHtml, /RIPOSTE! \(1\.35x\)/);
 
   ui.destroy();
 });

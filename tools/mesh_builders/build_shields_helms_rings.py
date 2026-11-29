@@ -3128,38 +3128,111 @@ def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
         if emi_int > 0.25:
             glyph_angles = (-2.35, -1.65, -1.05, 1.05, 1.65, 2.35, math.pi) if gem_count > 0 else np.linspace(0, 2 * math.pi, 8, endpoint=False)
             for idx_ga, r_ang in enumerate(glyph_angles):
-                rx = -(r_major + 0.0172) * math.sin(float(r_ang))
-                ry = (r_major + 0.0172) * math.cos(float(r_ang))
+                r_gl = r_major + 0.0152
+                rx = -r_gl * math.sin(float(r_ang))
+                ry = r_gl * math.cos(float(r_ang))
                 if "pyramid" in profile:
-                    pyr = trimesh.creation.cone(radius=0.012, height=0.011, sections=4)
+                    pyr = trimesh.creation.cone(radius=0.011, height=0.011, sections=4)
                     pyr.apply_transform(trimesh.transformations.rotation_matrix(-math.pi * 0.5, [1, 0, 0]))
-                    pyr.apply_transform(trimesh.transformations.rotation_matrix(-float(r_ang), [0, 0, 1]))
+                    pyr.apply_transform(trimesh.transformations.rotation_matrix(float(r_ang), [0, 0, 1]))
                     pyr.apply_translation([rx, ry, 0.0])
                     b.add_mesh(pyr, mat_sec if idx_ga % 2 == 0 else mat_gem, crease_deg=22.0)
                 else:
-                    # Angular Pangean chevron rune + circular conduit eyelet seated inside the recessed arcane channel!
-                    rune_ring = trimesh.creation.annulus(r_min=0.0065, r_max=0.0108, height=0.004, sections=16)
+                    # Angular Pangean chevron rune + circular conduit eyelet seated flush inside the recessed arcane channel!
+                    rune_ring = trimesh.creation.annulus(r_min=0.0052, r_max=0.0086, height=0.0036, sections=16)
                     rune_ring.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
-                    rune_ring.apply_transform(trimesh.transformations.rotation_matrix(-float(r_ang), [0, 0, 1]))
+                    rune_ring.apply_transform(trimesh.transformations.rotation_matrix(float(r_ang), [0, 0, 1]))
                     rune_ring.apply_translation([rx, ry, 0.0])
                     b.add_mesh(rune_ring, mat_gem)
                     for sgn_ch in (-1.0, 1.0):
-                        tick_r = trimesh.creation.box(extents=[0.0032, 0.013, 0.004])
+                        tick_r = trimesh.creation.box(extents=[0.0030, 0.011, 0.0036])
                         tick_r.apply_transform(trimesh.transformations.rotation_matrix(sgn_ch * 0.55, [0, 1, 0]))
                         tick_r.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
-                        tick_r.apply_transform(trimesh.transformations.rotation_matrix(-float(r_ang), [0, 0, 1]))
-                        tick_r.apply_translation([rx, ry, sgn_ch * 0.014])
+                        tick_r.apply_transform(trimesh.transformations.rotation_matrix(float(r_ang), [0, 0, 1]))
+                        tick_r.apply_translation([rx, ry, sgn_ch * 0.013])
                         b.add_mesh(tick_r, mat_sec, crease_deg=26.0)
 
-    # Spikes on Thorne (`rng_22`)
+    # Spikes on Thorne (`rng_22`) & Bespoke Band-Profile Jewelry Filigree (`rng_01..23` Cycle 12 Macro Craft!)
     if profile == "razor_spiked_iron":
         for si in range(10):
             ang = si * 2.0 * math.pi / 10.0
-            sp = trimesh.creation.cone(radius=0.013, height=0.040, sections=5)
+            sp = trimesh.creation.cone(radius=0.013, height=0.038, sections=5)
             sp.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
-            sp.apply_transform(trimesh.transformations.rotation_matrix(-ang, [0, 0, 1]))
+            sp.apply_transform(trimesh.transformations.rotation_matrix(ang, [0, 0, 1]))
             sp.apply_translation([-(r_major + 0.015) * math.sin(ang), (r_major + 0.015) * math.cos(ang), 0.0])
             b.add_mesh(sp, mat_sec, crease_deg=25.0)
+    elif profile in ("coiled_serpent", "vine_filigree_gold"):
+        # Braided Twin-Serpent / Sylvan Vine Helix Coils wrapping around the ring band!
+        for strand_p in (0.0, math.pi):
+            sv_r, sf_r = [], []
+            th_sr = np.linspace(0, 2 * math.pi, 8, endpoint=False)
+            for iv_r in range(49):
+                av_r = (iv_r / 48.0) * 2.0 * math.pi
+                rad_w = r_major + 0.0185 + 0.0036 * math.cos(6.0 * av_r + strand_p)
+                zw_r = 0.020 * math.sin(6.0 * av_r + strand_p)
+                cx_w, cy_w = rad_w * math.cos(av_r), rad_w * math.sin(av_r)
+                for ar_s in th_sr:
+                    sv_r.append([cx_w + 0.0046 * math.cos(av_r) * math.cos(ar_s), cy_w + 0.0046 * math.sin(av_r) * math.cos(ar_s), zw_r + 0.0046 * math.sin(ar_s)])
+            for iv_r in range(48):
+                a_r, c_r = iv_r * 8, (iv_r + 1) * 8
+                for jr in range(8):
+                    jrn = (jr + 1) % 8
+                    sf_r.extend([[a_r + jr, c_r + jr, c_r + jrn], [a_r + jr, c_r + jrn, a_r + jrn]])
+            b.add_mesh(trimesh.Trimesh(vertices=sv_r, faces=sf_r, process=False), mat_sec, crease_deg=45.0)
+    elif profile in ("flame_sculpted_gold", "halo_of_flames"):
+        # 8 Swept Solar Flame-Tongue Spurs licking tangentially around the golden band!
+        for fi_r in range(8):
+            fa_r = (fi_r + 0.5) * 2.0 * math.pi / 8.0
+            fl_sp = trimesh.creation.cone(radius=0.009, height=0.034, sections=4)
+            fl_sp.apply_transform(trimesh.transformations.rotation_matrix(-math.pi * 0.5, [1, 0, 0]))
+            fl_sp.apply_transform(trimesh.transformations.rotation_matrix(0.68, [0, 0, 1]))
+            fl_sp.apply_transform(trimesh.transformations.rotation_matrix(fa_r, [0, 0, 1]))
+            fl_sp.apply_translation([-(r_major + 0.017) * math.sin(fa_r), (r_major + 0.017) * math.cos(fa_r), 0.0])
+            b.add_mesh(fl_sp, mat_sec if fi_r % 2 == 0 else mat_gem, crease_deg=22.0)
+    elif profile in ("carved_glacier_crystal", "cryo_vent_chrome"):
+        # 8 Faceted Glacial Frost Shards radiating cleanly around the ice band!
+        for gi_r in range(8):
+            ga_r = (gi_r + 0.5) * 2.0 * math.pi / 8.0
+            ic_sp = trimesh.creation.cone(radius=0.0085, height=0.026, sections=5)
+            ic_sp.apply_transform(trimesh.transformations.rotation_matrix(-math.pi * 0.5, [1, 0, 0]))
+            ic_sp.apply_transform(trimesh.transformations.rotation_matrix(ga_r, [0, 0, 1]))
+            ic_sp.apply_translation([-(r_major + 0.016) * math.sin(ga_r), (r_major + 0.016) * math.cos(ga_r), (0.011 if gi_r % 2 == 0 else -0.011)])
+            b.add_mesh(ic_sp, mat_gem, crease_deg=20.0)
+    elif profile == "armored_dragon_scale":
+        # 10 Overlapping Beveled Draconic Scale Scutes along the Dragoor ring shoulders!
+        for dsi in range(10):
+            dsa = (dsi / 10.0) * 2.0 * math.pi
+            if abs(math.sin(dsa)) < 0.35 and math.cos(dsa) > 0.0:
+                continue
+            scute = make_octahedron(radius=0.015)
+            scute.apply_scale([0.95, 0.38, 1.40])
+            scute.apply_transform(trimesh.transformations.rotation_matrix(dsa, [0, 0, 1]))
+            scute.apply_translation([-(r_major + 0.0185) * math.sin(dsa), (r_major + 0.0185) * math.cos(dsa), 0.0])
+            b.add_mesh(scute, mat_sec, crease_deg=24.0)
+    elif profile == "lattice_cage":
+        # Criss-crossing Open Diamond Structural Struts across the Gridiron cage ring!
+        for li_r in range(12):
+            la_r = (li_r / 12.0) * 2.0 * math.pi
+            for sgn_l in (-1.0, 1.0):
+                strut_l = trimesh.creation.box(extents=[0.0045, 0.006, 0.066])
+                strut_l.apply_transform(trimesh.transformations.rotation_matrix(sgn_l * 0.52, [0, 1, 0]))
+                strut_l.apply_transform(trimesh.transformations.rotation_matrix(la_r, [0, 0, 1]))
+                strut_l.apply_translation([-(r_major + 0.0175) * math.sin(la_r), (r_major + 0.0175) * math.cos(la_r), 0.0])
+                b.add_mesh(strut_l, mat_sec, crease_deg=26.0)
+
+    # Cathedral Shoulder Buttress Arches & Millegrain Pearl Beading flanking all Gemstone Signet Crowns!
+    if gem_count > 0 and profile != "industrial_gear_teeth":
+        for sh_sgn in (-1.0, 1.0):
+            sh_ang = sh_sgn * (0.46 if gem_count == 1 else 0.66)
+            buttress = trimesh.creation.torus(major_radius=0.016, minor_radius=0.0038, major_sections=16, minor_sections=8)
+            buttress.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [1, 0, 0]))
+            buttress.apply_transform(trimesh.transformations.rotation_matrix(sh_ang, [0, 0, 1]))
+            buttress.apply_translation([-(r_major + 0.020) * math.sin(sh_ang), (r_major + 0.020) * math.cos(sh_ang), 0.0])
+            b.add_mesh(buttress, mat_sec, crease_deg=42.0)
+            for z_pearl in (-0.018, 0.0, +0.018):
+                pearl_r = trimesh.creation.icosphere(subdivisions=1, radius=0.0044)
+                pearl_r.apply_translation([-(r_major + 0.024) * math.sin(sh_ang * 0.78), (r_major + 0.024) * math.cos(sh_ang * 0.78), z_pearl])
+                b.add_mesh(pearl_r, mat_sec, crease_deg=48.0)
 
     # Sculpted Multi-Prong Bezel Gem Collets & Faceted Cabochon / Octagonal Emerald / Brilliant Spell Crystals!
     if gem_count > 0:
@@ -3178,7 +3251,7 @@ def build_parametric_ring(item: dict) -> MultiMatGLBBuilder:
             r_seat = r_major + (0.028 if profile == "industrial_gear_teeth" else 0.036)
             gx = -r_seat * math.sin(ga)
             gy = r_seat * math.cos(ga)
-            rot_ga = trimesh.transformations.rotation_matrix(-ga, [0, 0, 1])
+            rot_ga = trimesh.transformations.rotation_matrix(ga, [0, 0, 1])
 
             # Stepped Signet Gallery Basket + 6 (or 4) Sculpted Mirror-Burnished Claws/Prongs gripping the crystal girdle!
             cup = trimesh.creation.annulus(r_min=bezel_r * 0.64, r_max=bezel_r * 1.10, height=0.015, sections=8 if use_emerald else 12)

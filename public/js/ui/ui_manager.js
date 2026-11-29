@@ -12,6 +12,7 @@ import { CharacterStoreUI } from "./character_store_ui.js";
 import { VictoryDefeatModals } from "./victory_defeat_modals.js";
 import { ArenaPvPHUD } from "./arena_pvp_hud.js";
 import { resolveIB1MusicTrack } from "../audio/webaudio_mixer.js";
+import { SaveSystem } from "../world/save_system.js";
 
 export const UI_SCREENS = Object.freeze({
   TITLE: "TITLE",
@@ -29,9 +30,11 @@ export const UI_SCREENS = Object.freeze({
 });
 
 export class UIManager {
-  constructor({ root = null, audio = null } = {}) {
+  constructor({ root = null, audio = null, saveSystem = null } = {}) {
     this.root = root;
     this.audio = audio;
+    this.saveSystem = saveSystem || new SaveSystem();
+    this.lastExportedBackupJSON = null;
     this.activeScreen = null;
     this.listeners = new Map();
     this._toastTimer = null;
@@ -85,7 +88,75 @@ export class UIManager {
     this.on("OPEN_MAGIC_CANVAS", () => this.audio?.setSlowMoDucking?.(true));
     this.on("SUBMIT_MAGIC_RUNE_STROKES", () => this.audio?.setSlowMoDucking?.(false));
 
+    // Cycle 12: 5-Slot Save Backup Export & Import handlers
+    this.on("EXPORT_SAVE_BACKUP", () => this.exportSaveBackup());
+    this.on("IMPORT_SAVE_BACKUP", (payload) => {
+      if (payload && Object.prototype.hasOwnProperty.call(payload, "json")) {
+        this.importSaveBackup(payload.json);
+      }
+    });
+
     return this;
+  }
+
+  setSaveSystem(saveSystem) {
+    if (saveSystem) this.saveSystem = saveSystem;
+    return this;
+  }
+
+  exportSaveBackup() {
+    if (!this.saveSystem?.exportAllSlotsBundleJSON) return null;
+    const json = this.saveSystem.exportAllSlotsBundleJSON();
+    this.lastExportedBackupJSON = json;
+
+    // Best-effort clipboard copy + browser `.json` file download
+    try {
+      globalThis.navigator?.clipboard?.writeText?.(json)?.catch?.(() => {});
+    } catch {}
+    try {
+      if (typeof Blob === "function" && typeof URL?.createObjectURL === "function" && this.root?.ownerDocument) {
+        const doc = this.root.ownerDocument;
+        const a = doc.createElement("a");
+        if (typeof a.click === "function") {
+          const blob = new Blob([json], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          a.href = url;
+          a.download = "infinity_blade_5slot_backup.json";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL?.(url), 500);
+        }
+      }
+    } catch {}
+
+    this.showValidationToast("BACKUP EXPORTED • 5 SLOTS SAVED", "emerald", "SAVE BACKUP");
+    this.emit("SAVE_BACKUP_EXPORTED", { json });
+    return json;
+  }
+
+  importSaveBackup(rawJson) {
+    if (!this.saveSystem?.importAllSlotsBundleJSON) {
+      return { ok: false, error: "NO_SAVE_SYSTEM", importedCount: 0 };
+    }
+    const res = this.saveSystem.importAllSlotsBundleJSON(rawJson);
+    if (res.ok) {
+      this.audio?.playSFX?.("ui_mastered");
+      if (typeof this.saveSystem.listSlots === "function") {
+        const summaries = this.saveSystem.listSlots().map((sl) => ({
+          slot: sl.slotIndex + 1,
+          label: sl.exists
+            ? `Slot ${sl.slotIndex + 1} — BL ${sl.bloodline} • LVL ${sl.level}`
+            : `Slot ${sl.slotIndex + 1} — Empty`,
+        }));
+        this.characterStoreUI?.update?.({ saveSlotsSummary: summaries });
+      }
+      this.showValidationToast(`BACKUP RESTORED • ${res.importedCount} SLOTS`, "emerald", "5-SLOT BACKUP");
+      this.emit("SAVE_BACKUP_RESTORED", res);
+    } else {
+      this.audio?.playSFX?.("magic_fizzle");
+      this.showValidationToast("INVALID BACKUP JSON", "crimson", "IMPORT REJECTED");
+      this.emit("SAVE_BACKUP_INVALID", res);
+    }
+    return res;
   }
 
   on(action, handler) {
@@ -169,6 +240,7 @@ export class UIManager {
     if (!this.toastEl || !title) return;
     const doc = this.toastEl.ownerDocument;
     this.toastEl.innerHTML = "";
+    this.toastEl.classList.remove("is-emerald", "is-crimson");
 
     const orb = doc.createElement("span");
     orb.className = "ib-ach-trophy-orb";
@@ -197,8 +269,47 @@ export class UIManager {
       this.toastEl.innerHTML = "";
       this.toastEl.textContent = "";
       this.toastEl.style.display = "none";
+      this.toastEl.classList.remove("is-emerald", "is-crimson");
       this.toastEl.classList.add("is-hidden");
     }, 3400);
+  }
+
+  showValidationToast(headlineText, tone = "emerald", kickerText = "5-SLOT BACKUP") {
+    if (!this.toastEl || !headlineText) return;
+    const doc = this.toastEl.ownerDocument;
+    this.toastEl.innerHTML = "";
+    this.toastEl.classList.remove("is-emerald", "is-crimson");
+    this.toastEl.classList.add(tone === "crimson" ? "is-crimson" : "is-emerald");
+
+    const orb = doc.createElement("span");
+    orb.className = "ib-ach-trophy-orb";
+    orb.setAttribute("aria-hidden", "true");
+    orb.textContent = tone === "crimson" ? "!" : "✓";
+
+    const copy = doc.createElement("span");
+    copy.className = "ib-ach-copy";
+
+    const kicker = doc.createElement("span");
+    kicker.className = "ib-ach-kicker";
+    kicker.textContent = String(kickerText).toUpperCase();
+
+    const headline = doc.createElement("span");
+    headline.className = "ib-ach-headline";
+    headline.textContent = String(headlineText).toUpperCase();
+
+    copy.append(kicker, headline);
+    this.toastEl.append(orb, copy);
+    this.toastEl.style.display = "flex";
+    this.toastEl.classList.remove("is-hidden");
+    if (this._toastTimer) clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => {
+      if (!this.toastEl) return;
+      this.toastEl.innerHTML = "";
+      this.toastEl.textContent = "";
+      this.toastEl.style.display = "none";
+      this.toastEl.classList.remove("is-emerald", "is-crimson");
+      this.toastEl.classList.add("is-hidden");
+    }, 3200);
   }
 
   setDodgeButtonScale(scale) {

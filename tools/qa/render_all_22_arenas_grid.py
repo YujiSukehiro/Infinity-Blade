@@ -543,34 +543,34 @@ def main() -> None:
         bot_lbl = f"{glb_path.name} | {scene.total_tris:,} tris (<45k) | {zone_key.replace('ZONE_', 'Z-')}"
         cells.append((rgb, top_lbl, bot_lbl))
 
-    # Cells 23 & 24 in the 6x4 sheet: Close-up architectural landmark hero shots (NODE_14A Obelisk & NODE_09 Atrium Dome)
+    # Cells 23 & 24 in the 6x4 sheet: Close-up architectural landmark hero shots (NODE_14A Obelisk Conduits & NODE_18 QIP Cryo-Stasis Pods)
     dcs_14a, tris_14a = scene_cache["NODE_14A"]
     rgb_23 = render_arena_cell(
         dcs_14a,
         "ZONE_D_DUNGEON_SCIFI",
-        np.array([2.2, 2.05, 2.4], dtype=np.float32),
-        np.array([0.0, 2.35, -5.2], dtype=np.float32),
-        56.0,
+        np.array([2.6, 2.75, 2.8], dtype=np.float32),
+        np.array([0.0, 1.35, -4.8], dtype=np.float32),
+        58.0,
         pano_cache,
         cell_w=cell_w,
         cell_h=cell_h,
         ssaa=2,
     )
-    cells.append((rgb_23, "23. DETAIL - NODE_14A Obelisk & Blast Vault", f"360deg Ribbed Rotunda | {tris_14a:,} tris"))
+    cells.append((rgb_23, "23. DETAIL - NODE_14A Pangean Runes & Soul Conduits", f"Inlaid Rune Rings & 3 Conduits | {tris_14a:,} tris"))
 
-    dcs_09, tris_09 = scene_cache["NODE_09"]
+    dcs_18, tris_18 = scene_cache["NODE_18"]
     rgb_24 = render_arena_cell(
-        dcs_09,
-        "ZONE_B_GREAT_HALL",
-        np.array([2.4, 2.2, 3.8], dtype=np.float32),
-        np.array([0.0, 6.4, -2.5], dtype=np.float32),
-        62.0,
+        dcs_18,
+        "ZONE_D_DUNGEON_SCIFI",
+        np.array([2.15, 2.25, 3.8], dtype=np.float32),
+        np.array([-5.2, 1.85, -2.8], dtype=np.float32),
+        58.0,
         pano_cache,
         cell_w=cell_w,
         cell_h=cell_h,
         ssaa=2,
     )
-    cells.append((rgb_24, "24. DETAIL - NODE_09 Ribbed Dome & Lift Gantry", f"Upper Cogwheels & Oculus | {tris_09:,} tris"))
+    cells.append((rgb_24, "24. DETAIL - NODE_18 QIP Cryo-Stasis Pods & Conduits", f"Titanium Collars & Bio-Fluid Cores | {tris_18:,} tris"))
 
     sheet = Image.new("RGB", (cols * cell_w, rows * cell_h + 36), (8, 12, 18))
     draw = ImageDraw.Draw(sheet)
@@ -589,13 +589,13 @@ def main() -> None:
     min_t = min(t for _, t in scene_cache.values())
     max_t = max(t for _, t in scene_cache.values())
     footer = (
-        f"CYCLE 06 MASTER 22-ARENA CONTACT SHEET (6x4) | All 22 Canonical Citadel & Dungeon .GLB Stages Verified | "
+        f"CYCLE 12 MASTER 22-ARENA CONTACT SHEET (6x4) | Honed Marble, Chiseled Ashlar, QIP Cryo-Stasis Pods, Soul Conduits & Coliseum Standards | "
         f"Tri Range: {min_t:,} to {max_t:,} tris (100% < 45,000 Budget)"
     )
     fy = rows * cell_h + 10
     draw.text((16, fy), footer, fill=(165, 228, 255))
 
-    out_path = WORKSPACE / "build" / "previews" / "iter06_all_22_arenas_grid.png"
+    out_path = WORKSPACE / "build" / "previews" / "iter12_all_22_arenas_grid.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out_path, format="PNG")
     dt = time.perf_counter() - t0

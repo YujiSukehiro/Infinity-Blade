@@ -1,9 +1,12 @@
+import AVFoundation
 import SwiftUI
+import UIKit
 import WebKit
 
 /// Custom `WKURLSchemeHandler` (`ibapp://local/...`) that serves the bundled `public/`
-/// directory offline inside a native iOS `WKWebView` with full `.glb`, `.webp`, `.m4a`
-/// MIME types and HTTP `206 Partial Content` byte-range slicing for WebKit audio.
+/// directory offline inside a native iPhone / iPad `WKWebView` with full `.glb`, `.webp`,
+/// `.m4a` MIME types, path-traversal protection, and spec-compliant HTTP `206 Partial Content`
+/// byte-range slicing (including suffix ranges `bytes=-N`) for WebKit audio decoders.
 final class BundledGameSchemeHandler: NSObject, WKURLSchemeHandler {
     private static let mimeMap: [String: String] = [
         "html": "text/html; charset=utf-8",
@@ -16,6 +19,7 @@ final class BundledGameSchemeHandler: NSObject, WKURLSchemeHandler {
         "webp": "image/webp",
         "png": "image/png",
         "jpg": "image/jpeg",
+        "svg": "image/svg+xml",
         "m4a": "audio/mp4",
         "wav": "audio/wav"
     ]
@@ -50,8 +54,19 @@ final class BundledGameSchemeHandler: NSObject, WKURLSchemeHandler {
         if let rangeHeader = urlSchemeTask.request.value(forHTTPHeaderField: "Range"),
            rangeHeader.lowercased().hasPrefix("bytes=") {
             let parts = rangeHeader.dropFirst(6).split(separator: "-", omittingEmptySubsequences: false)
-            let start = Int(parts.first ?? "") ?? 0
-            let end = (parts.count > 1 && !parts[1].isEmpty) ? min(total - 1, Int(parts[1]) ?? (total - 1)) : (total - 1)
+            let startStr = parts.first.map(String.init) ?? ""
+            let endStr = parts.count > 1 ? String(parts[1]) : ""
+
+            var start = 0
+            var end = max(0, total - 1)
+            if startStr.isEmpty && !endStr.isEmpty, let suffixLen = Int(endStr) {
+                start = max(0, total - suffixLen)
+                end = max(0, total - 1)
+            } else {
+                start = Int(startStr) ?? 0
+                end = !endStr.isEmpty ? min(total - 1, Int(endStr) ?? (total - 1)) : (total - 1)
+            }
+
             if start >= 0 && start <= end && start < total {
                 let slice = data.subdata(in: start..<(end + 1))
                 let headers: [String: String] = [
@@ -88,25 +103,58 @@ final class BundledGameSchemeHandler: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {}
 }
 
-struct GameWebViewContainer: UIViewRepresentable {
-    func makeUIView(context: Context) -> WKWebView {
+/// Hosting `UIViewController` that defers iOS top/bottom/side system gestures (Home Indicator &
+/// Control Center pulls) so rapid upward/downward/lateral sword slashes never minimize the game.
+final class FullscreenGameHostViewController: UIViewController {
+    private var webView: WKWebView!
+
+    override var prefersStatusBarHidden: Bool { true }
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .black
+        configureAudioSession()
+
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(BundledGameSchemeHandler(), forURLScheme: "ibapp")
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
+        config.defaultWebpagePreferences.allowsContentJavaScript = true
 
-        let webView = WKWebView(frame: .zero, configuration: config)
+        webView = WKWebView(frame: view.bounds, configuration: config)
+        webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         webView.isOpaque = false
         webView.backgroundColor = .black
+        webView.allowsBackForwardNavigationGestures = false
+        webView.allowsLinkPreview = false
         webView.scrollView.isScrollEnabled = false
         webView.scrollView.bounces = false
         webView.scrollView.contentInsetAdjustmentBehavior = .never
 
+        view.addSubview(webView)
+
         if let url = URL(string: "ibapp://local/index.html?nosw=1") {
             webView.load(URLRequest(url: url))
         }
-        return webView
     }
 
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+    private func configureAudioSession() {
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try session.setActive(true)
+        } catch {
+            // Non-fatal fallback if audio hardware is busy
+        }
+    }
+}
+
+struct GameWebViewContainer: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> FullscreenGameHostViewController {
+        FullscreenGameHostViewController()
+    }
+
+    func updateUIViewController(_ uiViewController: FullscreenGameHostViewController, context: Context) {}
 }

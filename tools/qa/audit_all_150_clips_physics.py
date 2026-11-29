@@ -64,6 +64,7 @@ HEAVY_STRIKE_NAMES = {
     "ZeroMech_Hydraulic_Slam",
     "Archarin_Mirror_Fury",
     "GodKing_Infinity_Flurry",
+    "Parry_Counter_Slash",
 }
 
 
@@ -157,10 +158,10 @@ def audit_single_glb(glb_path: Path, sample_steps: int = 17) -> Dict:
             if max_sq >= 1e-3 or max_st >= 1e-3:
                 failures.append(f"{glb_path.name}::{nm} loop seam q_err={max_sq:.5f}, t_err={max_st:.5f} (>= 1e-3)")
 
-        # Evaluate world-space foot clearance & heavy-strike hip/spine rotation excursion
+        # Evaluate world-space foot clearance (across ALL clips including Death_Collapse*!) & heavy-strike torque
         samps = [sc.evaluate_world_nodes(nm, float(u * max(1e-4, dur))) for u in np.linspace(0.0, 1.0, sample_steps)]
         min_fy = 0.0
-        if has_feet and not _is_death_clip(nm):
+        if has_feet:
             min_fy = 999.0
             for wm in samps:
                 fy = min(
@@ -198,7 +199,7 @@ def audit_single_glb(glb_path: Path, sample_steps: int = 17) -> Dict:
         clip_metrics[nm] = dict(
             duration=round(dur, 4),
             maxOmegaRadS=round(max_om, 3),
-            minFootY=round(min_fy, 4) if not _is_death_clip(nm) else None,
+            minFootY=round(min_fy, 4),
             loopSeamQ=round(max_sq, 6) if nm in LOOP_CLIP_NAMES else None,
             heavySpineTorqueDeg=torque_deg,
         )
@@ -274,6 +275,8 @@ def main() -> None:
         render_iter10_final4_and_super_sheet()
     if "--render-iter11-sheet" in sys.argv:
         render_iter11_boss_intros_and_stab_sheet()
+    if "--render-iter12-sheet" in sys.argv:
+        render_iter12_parry_riposte_and_5rig_deaths_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -645,6 +648,198 @@ def render_iter11_boss_intros_and_stab_sheet() -> None:
     out_png.parent.mkdir(parents=True, exist_ok=True)
     pil.save(out_png, format="PNG")
     print(f"[render_iter11_boss_intros_and_stab_sheet] Saved {out_png} (pronation={pronation_deg:.1f}°) in {time.perf_counter() - t0:.2f}s")
+
+
+def render_iter12_parry_riposte_and_5rig_deaths_sheet() -> None:
+    from PIL import Image, ImageDraw
+
+    t0 = time.perf_counter()
+    catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
+    by_id = {t["id"]: t for t in catalog.get("titans", [])}
+    eq_cache: Dict[str, List[Dict]] = {}
+    fallbacks = {"prop_skeleton_pillar": "wpn_giant_pillar", "prop_stone_pillar": "wpn_giant_pillar", "prop_tree_trunk": "wpn_giant_club"}
+
+    def get_eq(item_id: str | None):
+        if not item_id:
+            return None
+        mid = fallbacks.get(item_id, item_id)
+        if not (mid.startswith("wpn_") or mid.startswith("shd_") or mid.startswith("hlm_")):
+            return None
+        if mid not in eq_cache:
+            gp = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{mid}.glb"
+            if not gp.exists():
+                return None
+            sc_e = rgp.load_scene_from_path_or_bytes(gp)
+            dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+            eq_cache[mid] = dcs_e
+        return eq_cache[mid]
+
+    def _pt_seg_dist(p: np.ndarray, a: np.ndarray, b: np.ndarray) -> float:
+        ab = b - a
+        lsq = float(np.dot(ab, ab))
+        u = max(0.0, min(1.0, float(np.dot(p - a, ab)) / lsq)) if lsq > 1e-10 else 0.0
+        return float(np.linalg.norm(p - (a + u * ab)))
+
+    # 1. Quantitatively verify `Parry_Counter_Slash` (`0.96s`, `>= 36°` hip-shoulder torque, `~210°` reverse-whip arc, `>0.14m` clearance)
+    sc_s = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
+    n2i_s = {nd.name: i for i, nd in enumerate(sc_s.gltf.nodes or []) if nd.name}
+    pc_anim = next((a for a in (sc_s.gltf.animations or []) if a.name == "Parry_Counter_Slash"), None)
+    assert pc_anim is not None, "Missing Parry_Counter_Slash on siris_arm_06.glb!"
+
+    max_hs_torque = 0.0
+    blade_dirs = []
+    min_arm_clr = 999.0
+    for u_t in np.linspace(0.0, 0.96, 25):
+        wm = sc_s.evaluate_world_nodes("Parry_Counter_Slash", float(u_t))
+        r_rel = wm[n2i_s["pelvis"]][:3, :3].T @ wm[n2i_s["spine_03"]][:3, :3]
+        sep_deg = math.degrees(math.acos(float(np.clip((np.trace(r_rel) - 1.0) * 0.5, -1.0, 1.0))))
+        max_hs_torque = max(max_hs_torque, sep_deg)
+        yb = wm[n2i_s["WeaponMountR"]][:3, 1].copy()
+        yb /= max(1e-8, float(np.linalg.norm(yb)))
+        blade_dirs.append((float(u_t), yb))
+        p_sh, p_el, p_wr = wm[n2i_s["upperarm_r"]][:3, 3], wm[n2i_s["lowerarm_r"]][:3, 3], wm[n2i_s["hand_r"]][:3, 3]
+        for by_l in (0.18, 0.35, 0.55, 0.75, 0.95):
+            pb = (wm[n2i_s["WeaponMountR"]] @ np.array([0.0, by_l, 0.0, 1.0]))[:3]
+            min_arm_clr = min(min_arm_clr, _pt_seg_dist(pb, p_el, p_wr), _pt_seg_dist(pb, p_sh, p_el))
+
+    riposte_samples = [
+        sc_s.evaluate_world_nodes("Parry_Counter_Slash", float(t_s))[n2i_s["WeaponMountR"]][:3, 1].copy()
+        for t_s in np.linspace(0.18, 0.68, 21)
+    ]
+    for rv in riposte_samples:
+        rv /= max(1e-8, float(np.linalg.norm(rv)))
+    riposte_arc_deg = sum(
+        math.degrees(math.acos(float(np.clip(np.dot(riposte_samples[i], riposte_samples[i + 1]), -1.0, 1.0))))
+        for i in range(len(riposte_samples) - 1)
+    )
+    assert max_hs_torque >= 36.0, f"Parry_Counter_Slash hip-shoulder torque {max_hs_torque:.1f}° < 36.0°!"
+    assert riposte_arc_deg >= 198.0, f"Parry_Counter_Slash reverse-whip arc {riposte_arc_deg:.1f}° < 198.0°!"
+    assert min_arm_clr > 0.14, f"Parry_Counter_Slash blade-to-arm clearance {min_arm_clr:.3f}m <= 0.14m!"
+
+    # 2. Quantitatively verify all 5 Rig-Family `Death_Collapse_*` cinematics & exact Giant (`0.58s`/`1.18s`) + Mech (`1.12s`) beats!
+    rig_checks = [
+        ("titan_07", "Death_Collapse_Knight", 1.95),
+        ("titan_18", "Death_Collapse_Brute", 2.00),
+        ("titan_21", "Death_Collapse_Dual", 1.88),
+        ("titan_25", "Death_Collapse_Giant", 2.15),
+        ("titan_28", "Death_Collapse_Mech", 2.05),
+    ]
+    for tid, dname, t_end in rig_checks:
+        sc_t = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / by_id[tid]["modelPath"])
+        anim_names = {a.name for a in (sc_t.gltf.animations or [])}
+        assert "Death_Collapse" in anim_names and dname in anim_names, f"{tid} missing {dname} or Death_Collapse!"
+        n2i_t = {nd.name: i for i, nd in enumerate(sc_t.gltf.nodes or []) if nd.name}
+        wm0 = sc_t.evaluate_world_nodes("Death_Collapse", 0.0)
+        wmf = sc_t.evaluate_world_nodes("Death_Collapse", t_end)
+        sp3_drop = float(wmf[n2i_t["spine_03"]][1, 3]) / max(0.5, float(wm0[n2i_t["spine_03"]][1, 3]))
+        max_sp3_ratio = 0.45 if dname == "Death_Collapse_Knight" else 0.34
+        assert sp3_drop < max_sp3_ratio, f"{tid}::{dname} did not collapse cleanly onto stone floor (sp3_y_ratio={sp3_drop:.3f})!"
+        if tid == "titan_25":
+            wmk = sc_t.evaluate_world_nodes("Death_Collapse_Giant", 0.58)
+            wmc = sc_t.evaluate_world_nodes("Death_Collapse_Giant", 1.18)
+            knee_y_058 = min(float(wmk[n2i_t["calf_l"]][1, 3]), float(wmk[n2i_t["calf_r"]][1, 3]))
+            sp3_y_118 = float(wmc[n2i_t["spine_03"]][1, 3])
+            assert knee_y_058 < 0.36 * float(wm0[n2i_t["pelvis"]][1, 3]), f"Giant 0.58s knee-buckle too high: {knee_y_058:.3f}m"
+            assert sp3_y_118 < 0.34 * float(wm0[n2i_t["spine_03"]][1, 3]), f"Giant 1.18s crash too high: {sp3_y_118:.3f}m"
+        if tid == "titan_28":
+            wmm = sc_t.evaluate_world_nodes("Death_Collapse_Mech", 1.12)
+            sp3_y_112 = float(wmm[n2i_t["spine_03"]][1, 3])
+            assert sp3_y_112 < 0.35 * float(wm0[n2i_t["spine_03"]][1, 3]), f"Mech 1.12s reactor crash too high: {sp3_y_112:.3f}m"
+
+    def render_siris_cell(anim: str, t_sec: float, yaw: float = 18.0) -> np.ndarray:
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
+        wm = sc.evaluate_world_nodes(anim, t_sec)
+        all_dcs = list(body_dcs)
+        for gid, sock in (("hlm_23", "HeadMount"), ("wpn_43", "WeaponMountR"), ("shd_26", "ShieldMountL")):
+            ed = get_eq(gid)
+            if ed is not None and sock in n2i:
+                all_dcs.extend(_transform_equip_dcs(ed, wm[n2i[sock]]))
+        fmin = np.array([-0.92, -0.02, -0.80], dtype=np.float32)
+        fmax = np.array([0.92, 2.20, 0.90], dtype=np.float32)
+        return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=8.0, zoom=1.12, ssaa=2)
+
+    def render_titan_half(tid: str, anim: str, t_sec: float, yaw: float = 28.0, pitch: float = 14.0, zoom: float = 1.08) -> np.ndarray:
+        titan = by_id[tid]
+        eq = titan.get("equipment", {}) or {}
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
+        wm = sc.evaluate_world_nodes(anim, t_sec)
+        all_dcs = list(body_dcs)
+        for key, sock in (("weaponId", "WeaponMountR"), ("offhandWeaponId", "OffhandMountL"), ("shieldId", "ShieldMountL")):
+            ed = get_eq(eq.get(key))
+            if ed is not None and sock in n2i:
+                all_dcs.extend(_transform_equip_dcs(ed, wm[n2i[sock]]))
+        vs = np.concatenate([dc["v_world"] for dc in all_dcs], axis=0)
+        bmin = vs.min(axis=0).astype(np.float32)
+        bmax = vs.max(axis=0).astype(np.float32)
+        pad = np.maximum(0.14, 0.08 * (bmax - bmin))
+        fmin = np.array([bmin[0] - pad[0], min(-0.02, float(bmin[1])) - 0.04, bmin[2] - pad[2]], dtype=np.float32)
+        fmax = np.array([bmax[0] + pad[0], bmax[1] + pad[1], bmax[2] + pad[2]], dtype=np.float32)
+        return rgp.render_single_view(all_dcs, fmin, fmax, 256, 512, yaw_deg=yaw, pitch_deg=pitch, zoom=zoom, ssaa=2)
+
+    cell_knight = np.concatenate([
+        render_titan_half("titan_07", "Death_Collapse_Knight", 0.74, yaw=22.0, pitch=12.0, zoom=1.10),
+        render_titan_half("titan_07", "Death_Collapse_Knight", 1.55, yaw=18.0, pitch=24.0, zoom=1.06),
+    ], axis=1)
+    cell_brute = np.concatenate([
+        render_titan_half("titan_18", "Death_Collapse_Brute", 0.36, yaw=20.0, pitch=10.0, zoom=1.10),
+        render_titan_half("titan_18", "Death_Collapse_Brute", 1.35, yaw=52.0, pitch=24.0, zoom=1.06),
+    ], axis=1)
+    cell_dual = np.concatenate([
+        render_titan_half("titan_21", "Death_Collapse_Dual", 0.38, yaw=24.0, pitch=12.0, zoom=1.10),
+        render_titan_half("titan_21", "Death_Collapse_Dual", 1.35, yaw=36.0, pitch=26.0, zoom=1.06),
+    ], axis=1)
+    cell_giant = np.concatenate([
+        render_titan_half("titan_25", "Death_Collapse_Giant", 0.58, yaw=24.0, pitch=12.0, zoom=1.10),
+        render_titan_half("titan_25", "Death_Collapse_Giant", 1.18, yaw=54.0, pitch=24.0, zoom=1.06),
+    ], axis=1)
+    cell_mech = np.concatenate([
+        render_titan_half("titan_28", "Death_Collapse_Mech", 0.40, yaw=18.0, pitch=10.0, zoom=1.10),
+        render_titan_half("titan_28", "Death_Collapse_Mech", 1.12, yaw=56.0, pitch=24.0, zoom=1.06),
+    ], axis=1)
+
+    top_row = [
+        render_siris_cell("Parry_Counter_Slash", 0.18, yaw=14.0),
+        render_siris_cell("Parry_Counter_Slash", 0.34, yaw=20.0),
+        render_siris_cell("Parry_Counter_Slash", 0.60, yaw=28.0),
+        cell_knight,
+    ]
+    bot_row = [cell_brute, cell_dual, cell_giant, cell_mech]
+    labels = [
+        "1. Parry_Counter_Slash @0.18s — Crisp Cross-Blade Deflection Snap",
+        f"2. Parry_Counter_Slash @0.34s — Reverse-Whip Coil (+{max_hs_torque:.1f}° Torque)",
+        f"3. Parry_Counter_Slash @0.60s — {riposte_arc_deg:.0f}° Diagonal Riposte Cleave!",
+        "4. Death_Collapse_Knight (#07) — 0.74s Knee Slump | 1.55s Side Fall",
+        "5. Death_Collapse_Brute (#18) — 0.36s Chest-Clutch | 1.35s Back Crash",
+        "6. Death_Collapse_Dual (#21) — 0.38s Spin Drop | 1.35s Twist Collapse",
+        "7. Death_Collapse_Giant (#25) — 0.58s Knee-Buckle | 1.18s Timber Crash",
+        "8. Death_Collapse_Mech (#28) — 0.40s Lock-Up | 1.12s Reactor Crash",
+    ]
+    grid = np.concatenate([np.concatenate(top_row, axis=1), np.concatenate(bot_row, axis=1)], axis=0)
+    pil = Image.fromarray(grid)
+    draw = ImageDraw.Draw(pil)
+    for c in range(1, 4):
+        draw.line([(c * 512, 0), (c * 512, 1024)], fill=(62, 88, 116), width=2)
+    draw.line([(1536 + 256, 0), (1536 + 256, 512)], fill=(62, 88, 116), width=1)
+    for c in range(4):
+        draw.line([(c * 512 + 256, 512), (c * 512 + 256, 1024)], fill=(62, 88, 116), width=1)
+    draw.line([(0, 512), (2048, 512)], fill=(62, 88, 116), width=2)
+    for idx, lbl in enumerate(labels):
+        r, c = divmod(idx, 4)
+        x0, y0 = c * 512 + 10, r * 512 + 8
+        draw.rectangle([x0 - 4, y0 - 2, x0 + 492, y0 + 18], fill=(8, 13, 20))
+        draw.text((x0, y0), lbl, fill=(255, 214, 102) if idx < 3 else (188, 234, 255))
+
+    out_png = WORKSPACE / "build" / "previews" / "iter12_parry_riposte_and_5rig_deaths.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil.save(out_png, format="PNG")
+    print(
+        f"[render_iter12_parry_riposte_and_5rig_deaths_sheet] Saved {out_png} "
+        f"(riposte_arc={riposte_arc_deg:.1f}°, hs_torque={max_hs_torque:.1f}°, min_arm_clr={min_arm_clr:.3f}m) in {time.perf_counter() - t0:.2f}s"
+    )
 
 
 if __name__ == "__main__":

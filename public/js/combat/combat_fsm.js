@@ -30,9 +30,27 @@ import {
 import {
   BOSS_INTRO_TAUNT_BY_TITAN_ID,
   resolveBossIntroTauntCandidates,
+  PARRY_COUNTER_SLASH_CANDIDATES,
+  RIG_DEATH_COLLAPSE_BY_RIG,
+  resolveRigDeathCollapseCandidates,
+  resolveRigDeathShockwaveSchedule,
 } from '../game/animation_manifest.js';
 
-export { BOSS_INTRO_TAUNT_BY_TITAN_ID, resolveBossIntroTauntCandidates };
+export {
+  BOSS_INTRO_TAUNT_BY_TITAN_ID,
+  resolveBossIntroTauntCandidates,
+  PARRY_COUNTER_SLASH_CANDIDATES,
+  RIG_DEATH_COLLAPSE_BY_RIG,
+  resolveRigDeathCollapseCandidates,
+  resolveRigDeathShockwaveSchedule,
+};
+
+export const PERFECT_PARRY_RIPOSTE_SPEC = Object.freeze({
+  damageMultiplier: 1.35,
+  hitstopSec: 0.10,
+  counterWindowSec: 0.65,
+  subAlertText: 'RIPOSTE! (1.35x)',
+});
 
 export const FIXED_DT = 1 / 60;
 const COS_45_DEG = Math.SQRT1_2; // 0.7071067811865476
@@ -357,6 +375,7 @@ export const STRIKE_CLIP_APEX_SPECS = Object.freeze({
   Combo_Finish_Mega: Object.freeze({ apexFrac: 0.550, leadFrac: 0.380, hitstopScale: 1.55 }),
   Combo_Finish_Ultra: Object.freeze({ apexFrac: 0.792, leadFrac: 0.600, hitstopScale: 2.32 }),
   Combo_Finish_Heavy: Object.freeze({ apexFrac: 0.580, leadFrac: 0.400, hitstopScale: 1.00 }),
+  Parry_Counter_Slash: Object.freeze({ apexFrac: 0.520, leadFrac: 0.340, hitstopScale: 1.72 }),
   Stab_Thrust: Object.freeze({ apexFrac: 0.450, leadFrac: 0.280, hitstopScale: 1.12 }),
   Super_Strike: Object.freeze({ apexFrac: 0.167, altApexFrac: 0.850, leadFrac: 0.055, hitstopScale: 0.72 }),
   Magic_Cast_Rune: Object.freeze({ apexFrac: 0.320, leadFrac: 0.140, hitstopScale: 0.0 }),
@@ -1132,6 +1151,12 @@ export class CombatFSM {
     this.lastUltraFinisherTimeSec = -999;
     this.superCarryoverActive = false;
     this.superPhase = 'NONE';
+    this.parryCounterWindow = {
+      active: false,
+      remainingSec: 0,
+      parryDir: null,
+      windowPhase: null,
+    };
 
     this.clash = {
       meter: 0.50,
@@ -1222,6 +1247,12 @@ export class CombatFSM {
     }
     if (prev === DUEL_STATES.SUPER_SEQUENCE && nextState !== DUEL_STATES.SUPER_SEQUENCE) {
       this.superPhase = 'NONE';
+    }
+    if (prev === DUEL_STATES.BREAK_STUN_WINDOW && nextState !== DUEL_STATES.BREAK_STUN_WINDOW) {
+      if (this.parryCounterWindow) {
+        this.parryCounterWindow.active = false;
+        this.parryCounterWindow.remainingSec = 0;
+      }
     }
 
     this.state = nextState;
@@ -1607,7 +1638,28 @@ export class CombatFSM {
     return true;
   }
 
-  _enterBreakWindow(breakKey, customDurationSec = null, customMaxHits = null) {
+  armPerfectParryWindow(
+    durationSec = PERFECT_PARRY_RIPOSTE_SPEC.counterWindowSec,
+    parryDir = 0,
+    windowPhase = 'ACTIVE_SWING'
+  ) {
+    const safeDur = Math.max(0.05, Number(durationSec) || PERFECT_PARRY_RIPOSTE_SPEC.counterWindowSec);
+    this.parryCounterWindow = {
+      active: true,
+      remainingSec: safeDur,
+      parryDir: parryDir & 7,
+      windowPhase,
+    };
+    this._emit('PERFECT_PARRY', {
+      dir: parryDir & 7,
+      windowPhase,
+      counterWindowSec: safeDur,
+      riposteMultiplier: PERFECT_PARRY_RIPOSTE_SPEC.damageMultiplier,
+    });
+    return this.parryCounterWindow;
+  }
+
+  _enterBreakWindow(breakKey, customDurationSec = null, customMaxHits = null, opts = {}) {
     const spec = BREAK_SPECS[breakKey] || BREAK_SPECS.PARRY_BREAK;
     const dur = customDurationSec ?? spec.durationSec;
     const maxHits = customMaxHits ?? spec.maxHits;
@@ -1616,6 +1668,17 @@ export class CombatFSM {
     this.comboTracker.resetChain();
     this.breakMaxHits = maxHits;
     this.breakHitsLanded = 0;
+
+    if (breakKey === 'PARRY_BREAK' && opts?.armPerfectParryRiposte) {
+      this.armPerfectParryWindow(
+        Math.min(dur, PERFECT_PARRY_RIPOSTE_SPEC.counterWindowSec),
+        opts.parryDir ?? 0,
+        opts.windowPhase ?? 'ACTIVE_SWING'
+      );
+    } else if (this.parryCounterWindow) {
+      this.parryCounterWindow.active = false;
+      this.parryCounterWindow.remainingSec = 0;
+    }
 
     if (spec.banner) {
       this._emit('BANNER_CALLOUT', { banner: spec.banner, breakKey });
@@ -1672,7 +1735,19 @@ export class CombatFSM {
       goldPlusBonus: this.player.goldPlusBonus,
       equippedItems: this.player.equippedItems,
     });
-    this._emit('BATTLE_VICTORY', { rewards: this.victoryRewards });
+    const deathClipCandidates = resolveRigDeathCollapseCandidates(this.titan.rig);
+    const shockwaveSchedule = resolveRigDeathShockwaveSchedule(this.titan.rig);
+    this._emit('TITAN_DEFEATED', {
+      titanId: this.titan.id,
+      rigClass: this.titan.rig,
+      deathClipCandidates,
+      shockwaveSchedule,
+    });
+    this._emit('BATTLE_VICTORY', {
+      rewards: this.victoryRewards,
+      deathClipCandidates,
+      shockwaveSchedule,
+    });
     this._enterState(DUEL_STATES.VICTORY_SUMMARY, 0);
   }
 
@@ -2401,7 +2476,7 @@ export class CombatFSM {
     // 2. Active Enemy Swing -> PARRY CHECK!
     if (this.state === DUEL_STATES.TITAN_ACTIVE_SWING && this.currentSwing) {
       if (isValidParryVector(swipeVec, this.currentSwing, this.strictOpposingParryOnly)) {
-        this._handleValidParry(dir);
+        this._handleValidParry(dir, 'ACTIVE_SWING');
         return;
       }
       if (isSwingParryable(this.currentSwing)) {
@@ -2455,7 +2530,7 @@ export class CombatFSM {
       const lateParryLead = this.currentSwing.lateWindupParryLeadSec ?? 0.38;
       if (remainingToImpact <= lateParryLead) {
         if (isValidParryVector(swipeVec, this.currentSwing, this.strictOpposingParryOnly)) {
-          this._handleValidParry(dir);
+          this._handleValidParry(dir, 'LATE_WINDUP');
           return;
         }
         if (isSwingParryable(this.currentSwing)) {
@@ -2557,7 +2632,7 @@ export class CombatFSM {
     }
   }
 
-  _handleValidParry(dir) {
+  _handleValidParry(dir, windowPhase = 'ACTIVE_SWING') {
     const swing = this.currentSwing;
     this.metrics.parries += 1;
     this.parriesLandedInChain += 1;
@@ -2596,6 +2671,7 @@ export class CombatFSM {
 
     if (explicitInterrupt || (isFinalInChain && metParryQuota) || (metParryQuota && isFinalInChain)) {
       this.hitstopTimerSec = 0.090; // 90ms dramatic Parry Break hitstop
+      const isPerfectParry = windowPhase === 'ACTIVE_SWING';
       const isHeavyOvercommit = Boolean(
         swing.isHeavyOvercommit ||
         swing.attackCategory === 'WEAPON_HEAVY' ||
@@ -2607,6 +2683,8 @@ export class CombatFSM {
         swipeX,
         parryClip,
         isBreak: true,
+        isPerfectParry,
+        windowPhase,
       });
 
       // In Campaign/Survival, 35% chance to expose a Blue Stab Reticle (`1.50s` human window) on Parry Break
@@ -2627,20 +2705,28 @@ export class CombatFSM {
           : BREAK_SPECS.PARRY_BREAK.durationSec,
         isHeavyOvercommit
           ? BREAK_SPECS.PARRY_BREAK.heavyMaxHits
-          : BREAK_SPECS.PARRY_BREAK.maxHits
+          : BREAK_SPECS.PARRY_BREAK.maxHits,
+        { armPerfectParryRiposte: isPerfectParry, parryDir: dir, windowPhase }
       );
       return;
     }
 
     if (metParryQuota && this.activeChain.length === 1) {
       this.hitstopTimerSec = 0.090;
+      const isPerfectParry = windowPhase === 'ACTIVE_SWING';
       this._emit('PLAYER_PARRY_SUCCESS', {
         dir,
         swipeX,
         parryClip,
         isBreak: true,
+        isPerfectParry,
+        windowPhase,
       });
-      this._enterBreakWindow('PARRY_BREAK');
+      this._enterBreakWindow('PARRY_BREAK', null, null, {
+        armPerfectParryRiposte: isPerfectParry,
+        parryDir: dir,
+        windowPhase,
+      });
       return;
     }
 
@@ -2666,6 +2752,19 @@ export class CombatFSM {
   _executeOpenComboHit(dir, inSuperFlurry = false) {
     const comboRes = this.comboTracker.registerHit(dir);
     let physMult = comboRes.physMultiplier;
+
+    const isRiposte = Boolean(
+      !inSuperFlurry &&
+        this.state === DUEL_STATES.BREAK_STUN_WINDOW &&
+        this.breakHitsLanded === 0 &&
+        this.parryCounterWindow?.active &&
+        this.parryCounterWindow.remainingSec > 0
+    );
+    if (isRiposte) {
+      this.parryCounterWindow.active = false;
+      this.parryCounterWindow.remainingSec = 0;
+      physMult = +(physMult * PERFECT_PARRY_RIPOSTE_SPEC.damageMultiplier).toFixed(6);
+    }
 
     // Super Carryover bonus on 1st hit of Super Flurry if activated right on Ultra Finisher!
     if (inSuperFlurry && this.superCarryoverActive) {
@@ -2737,12 +2836,39 @@ export class CombatFSM {
       }
     }
 
+    if (isRiposte) {
+      this.hitstopTimerSec = Math.max(
+        this.hitstopTimerSec,
+        PERFECT_PARRY_RIPOSTE_SPEC.hitstopSec
+      );
+    }
+
     const dmg = this._calculatePlayerSlashDamage(physMult, comboRes.elemMultiplier);
+    const riposteCandidates = isRiposte
+      ? ['Parry_Counter_Slash', DIR_ANIM_CLIPS[dir], 'Slash_UL2DR', 'Slash_L2R']
+      : null;
     const primaryClipName = inSuperFlurry
       ? 'Super_Strike'
-      : finisherSpec?.finisherClip || DIR_ANIM_CLIPS[dir];
+      : isRiposte
+        ? 'Parry_Counter_Slash'
+        : finisherSpec?.finisherClip || DIR_ANIM_CLIPS[dir];
     const apexSpec = resolveStrikeApexSpec(primaryClipName);
     const crescendo = computeComboCrescendoProfile(comboRes, inSuperFlurry);
+
+    if (isRiposte) {
+      this._emit('PARRY_RIPOSTE_HIT', {
+        dir,
+        dirName: DIR_NAMES[dir],
+        primaryClipName: 'Parry_Counter_Slash',
+        candidates: riposteCandidates,
+        fallbackClip: DIR_ANIM_CLIPS[dir],
+        riposteMultiplier: PERFECT_PARRY_RIPOSTE_SPEC.damageMultiplier,
+        hitstopSec: PERFECT_PARRY_RIPOSTE_SPEC.hitstopSec,
+        subAlertText: PERFECT_PARRY_RIPOSTE_SPEC.subAlertText,
+        damage: dmg,
+      });
+    }
+
     this._emit('PLAYER_SLASH_HIT', {
       dir,
       dirName: DIR_NAMES[dir],
@@ -2751,6 +2877,10 @@ export class CombatFSM {
       apexSpec,
       crescendo,
       inSuperFlurry,
+      isRiposte,
+      riposteMultiplier: isRiposte ? PERFECT_PARRY_RIPOSTE_SPEC.damageMultiplier : 1.0,
+      riposteHitstopSec: isRiposte ? PERFECT_PARRY_RIPOSTE_SPEC.hitstopSec : 0,
+      riposteCandidates,
       finisherSpec,
       weightProfile,
       combo: comboRes,
@@ -2797,12 +2927,24 @@ export class CombatFSM {
       return this.getSnapshot();
     }
 
-    // Hitstop freeze (`50ms` Parry / `90ms` Parry Break / `55/90/135ms` HUGE/MEGA/ULTRA finishers)
+    const rawInputDt = dtRealSec;
+
+    // Hitstop freeze (`50ms` Parry / `90ms` Parry Break / `100ms` Riposte / `55/90/135ms` HUGE/MEGA/ULTRA finishers)
+    // Note: advance `slashBuffer` on real-time input clock so hitstop never drops follow-up combo swipes!
     if (this.hitstopTimerSec > 0) {
       const consumed = Math.min(dtRealSec, this.hitstopTimerSec);
       this.hitstopTimerSec = Math.max(0, this.hitstopTimerSec - consumed);
       dtRealSec -= consumed;
       if (dtRealSec <= 1e-6) {
+        const hsBufEvents = this.slashBuffer.update(rawInputDt);
+        if (
+          hsBufEvents.readyBufferedSwipe &&
+          this.state === DUEL_STATES.BREAK_STUN_WINDOW &&
+          this.hitstopTimerSec <= 1e-6
+        ) {
+          this.slashBuffer.startSlash(hsBufEvents.readyBufferedSwipe);
+          this._executeOpenComboHit(hsBufEvents.readyBufferedSwipe.dir, false);
+        }
         return this.getSnapshot();
       }
     }
@@ -2883,8 +3025,8 @@ export class CombatFSM {
       this.block.releaseTimerSec = Math.max(0, this.block.releaseTimerSec - dtRealSec);
     }
 
-    // Tick 1-Slot Slash Buffer & Combo inter-hit timeout
-    const bufEvents = this.slashBuffer.update(dtRealSec);
+    // Tick 1-Slot Slash Buffer & Combo inter-hit timeout (using real-time input clock `rawInputDt`)
+    const bufEvents = this.slashBuffer.update(rawInputDt);
     if (
       bufEvents.readyBufferedSwipe &&
       this.state === DUEL_STATES.BREAK_STUN_WINDOW
@@ -3031,6 +3173,15 @@ export class CombatFSM {
       case DUEL_STATES.BREAK_STUN_WINDOW: {
         // Use real-time seconds so finisher micro-slow-mo doesn't artificially alter hit budget
         this.stateTimerSec -= dtRealSec;
+        if (this.parryCounterWindow?.active) {
+          this.parryCounterWindow.remainingSec = Math.max(
+            0,
+            this.parryCounterWindow.remainingSec - dtRealSec
+          );
+          if (this.parryCounterWindow.remainingSec <= 0) {
+            this.parryCounterWindow.active = false;
+          }
+        }
         if (this.stateTimerSec <= 0) {
           this.slashBuffer.reset();
           this.comboTracker.resetChain();
@@ -3138,6 +3289,10 @@ export class CombatFSM {
       stabReticle: this.stabManager.getVisualState(),
       clashMeter: this.state === DUEL_STATES.SWORD_CLASH_QTE ? this.clash.meter : null,
       clashBalance: this.state === DUEL_STATES.SWORD_CLASH_QTE ? this.clash.meter : null,
+      parryCounterActive: Boolean(
+        this.parryCounterWindow?.active && this.parryCounterWindow.remainingSec > 0
+      ),
+      parryCounterRemainingSec: this.parryCounterWindow?.remainingSec ?? 0,
       metrics: { ...this.metrics },
       victoryRewards: this.victoryRewards,
       endingTriggered: this.endingTriggered,
