@@ -330,17 +330,26 @@ export function resolveValidDodgesForSwing(swingSpec = {}) {
  * - Authentic IB1 Plane Intersection ("Freak" / Colinear Parry): `abs(dot) >= cos(45°)`
  * - Special Center Impale Thrust (`Chain B2 Hit 5`, `GK-2 Hit 5`): `DIR.L` or `DIR.R` side-swat deflects!
  */
-export function isValidParryVector(playerSwipeVec, swingSpec = {}, strictOpposingOnly = false) {
-  if (swingSpec.parryable === false) return false;
+export function isSwingParryable(swingSpec = {}) {
+  if (!swingSpec || swingSpec.parryable === false) return false;
   const cat = String(swingSpec.attackCategory || 'WEAPON_LIGHT').toUpperCase();
   if (
     cat === 'SHIELD_BASH' ||
     cat === 'BODY_KICK_STOMP' ||
     cat === 'BODY_PUNCH_SWEEP' ||
-    cat === 'GRAB_BITE'
+    cat === 'GRAB_BITE' ||
+    cat === 'FOOT_STOMP' ||
+    cat === 'BODY_KICK' ||
+    cat === 'BODY_PUNCH'
   ) {
     return false;
   }
+  const parsed = parseEnemyTrajectory(swingSpec.trajectory ?? swingSpec.swingTravelDir ?? DIR.D);
+  return Boolean(parsed.isCenterThrust || parsed.travelDir !== null);
+}
+
+export function isValidParryVector(playerSwipeVec, swingSpec = {}, strictOpposingOnly = false) {
+  if (!isSwingParryable(swingSpec)) return false;
 
   const parsed = parseEnemyTrajectory(swingSpec.trajectory ?? swingSpec.swingTravelDir ?? DIR.D);
   if (parsed.isCenterThrust) {
@@ -1614,6 +1623,24 @@ export class CombatFSM {
         swing.triggersBreakOnDefense?.block ??
         (isFinalInChain && Boolean(swing.triggersBlockBreakOnFinal));
 
+      const isHeavyBlock = Boolean(
+        swing.isChop ||
+          swing.isHeavySlam ||
+          swing.isHeavyOvercommit ||
+          swing.attackCategory === 'WEAPON_HEAVY' ||
+          (swing.shieldDrainPoints ?? 1) >= 2
+      );
+      const knockbackSkidM = isHeavyBlock ? -0.28 : -0.14;
+      this._emit('SHIELD_BLOCKED', {
+        isHeavy: isHeavyBlock,
+        knockbackSkidM,
+        shieldDrain,
+        shieldHP: this.player.shieldHP,
+        maxShieldHP: this.player.maxShieldHP,
+        elemBleed,
+        triggersBlockBreak,
+      });
+
       if (triggersBlockBreak) {
         this._enterBreakWindow(
           'BLOCK_BREAK',
@@ -1625,7 +1652,11 @@ export class CombatFSM {
         return;
       }
 
-      this._emit('BANNER_CALLOUT', { banner: 'Blocked!', shieldHP: this.player.shieldHP });
+      this._emit('BANNER_CALLOUT', {
+        banner: 'Blocked!',
+        shieldHP: this.player.shieldHP,
+        fromShieldBlocked: true,
+      });
       this._advanceChainOrNeutral();
       return;
     }
@@ -2051,6 +2082,14 @@ export class CombatFSM {
         this._handleValidParry(dir);
         return;
       }
+      if (isSwingParryable(this.currentSwing)) {
+        this._emit('PARRY_MISSED_ANGLE', {
+          dir,
+          animClip: DIR_ANIM_CLIPS[dir],
+          trajectory: this.currentSwing.trajectory ?? this.currentSwing.swingTravelDir ?? null,
+          windowPhase: 'ACTIVE_SWING',
+        });
+      }
       // Wrong parry angle or unparryable body strike -> Siris swings & blow lands!
       this._emit('PLAYER_WHIFF_SLASH', {
         dir,
@@ -2092,12 +2131,19 @@ export class CombatFSM {
       // Authentic IB1 proportional late-windup parry lead window (`max(0.38s, min(0.48s, 0.52 * windup))`):
       // swiping along a valid opposing/colinear parry vector parries cleanly instead of taking damage!
       const lateParryLead = this.currentSwing.lateWindupParryLeadSec ?? 0.38;
-      if (
-        remainingToImpact <= lateParryLead &&
-        isValidParryVector(swipeVec, this.currentSwing, this.strictOpposingParryOnly)
-      ) {
-        this._handleValidParry(dir);
-        return;
+      if (remainingToImpact <= lateParryLead) {
+        if (isValidParryVector(swipeVec, this.currentSwing, this.strictOpposingParryOnly)) {
+          this._handleValidParry(dir);
+          return;
+        }
+        if (isSwingParryable(this.currentSwing)) {
+          this._emit('PARRY_MISSED_ANGLE', {
+            dir,
+            animClip: DIR_ANIM_CLIPS[dir],
+            trajectory: this.currentSwing.trajectory ?? this.currentSwing.swingTravelDir ?? null,
+            windowPhase: 'LATE_WINDUP',
+          });
+        }
       }
 
       // Wrong-direction or unparryable swipe in the final `0.28s` leaves Siris open when the blow lands!

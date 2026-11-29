@@ -1366,6 +1366,162 @@ test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox 
   game.destroy();
 });
 
+test('Cycle 06 Physical Shield Block-Skid Knockback (-0.14m/-0.28m + 0.68m Boot-Dust Ring) & Wrong-Angle Parry Sub-Alert Coaching', async () => {
+  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { DIR, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
+
+  const game = new InfinityBladeGame({ rng: () => 0.5 });
+  await game.boot({ searchParams: '?autostart=combat' });
+  const fsm = game.combatFSM;
+  fsm.player.maxShieldHP = 40;
+  fsm.player.shieldHP = 40;
+  fsm.player.maxHP = 5000;
+  fsm.player.hp = 5000;
+
+  const shockwaves = [];
+  game.renderer.vfx.spawnGroundShockwave = (pos, opts = {}) => {
+    shockwaves.push({ pos: [...pos], opts });
+  };
+  const hudCallouts = [];
+  game.ui = {
+    destroy() {},
+    combatHUD: {
+      flashShieldImpact() {},
+      showDamageNumber() {},
+      showCallout(text, tone, opts = {}) {
+        hudCallouts.push({ text, tone, opts });
+      },
+      update() {},
+    },
+  };
+
+  const baseAnchorZ = game.combatPlayerAnchor[2];
+
+  // 1) Light Titan blow blocked -> `SHIELD_BLOCKED` (`-0.14m` backward skid + `radius: 0.68` boot-dust shockwave!)
+  fsm.handleIntent({ type: 'BLOCK_START' });
+  game.advanceTime(0.06); // Complete 2-frame shield raise
+  fsm.startTitanChain([
+    {
+      moveName: 'Light Slash',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.48,
+      shieldDrainPoints: 1,
+      blockBehavior: 'BLOCKABLE',
+    },
+  ]);
+  game.advanceTime(0.65);
+  assert.ok(game._lastShieldBlockSkid, 'Blocking an intact Titan strike must record _lastShieldBlockSkid');
+  assert.equal(game._lastShieldBlockSkid.isHeavy, false);
+  assert.equal(game._lastShieldBlockSkid.knockbackSkidM, -0.14);
+  assert.equal(game.playerLungeSpring.target, -0.14, 'Light block must set playerLungeSpring target to -0.14m');
+  assert.ok(
+    game.sceneActors.siris.position[2] > baseAnchorZ + 0.05,
+    `Light block skid must push Siris backward (+Z away from Titan), got ${game.sceneActors.siris.position[2]} vs ${baseAnchorZ}`
+  );
+  assert.equal(
+    shockwaves.some((s) => Math.abs((s.opts.radius ?? 0) - 0.68) < 1e-6),
+    true,
+    'Shield block must emit subtle 0.68m boot-dust shockwave at Siris feet'
+  );
+
+  // 2) Heavy Titan chop blocked -> `SHIELD_BLOCKED` (`-0.28m` heavy backward skid + `radius: 0.68` boot-dust shockwave!)
+  shockwaves.length = 0;
+  game.advanceTime(0.30); // Let previous skid settle
+  fsm.handleIntent({ type: 'BLOCK_START' });
+  game.advanceTime(0.06);
+  fsm.startTitanChain([
+    {
+      moveName: 'Heavy Overhead Cleave',
+      attackCategory: 'WEAPON_HEAVY',
+      isChop: true,
+      trajectory: 'Up -> Down',
+      windupDurationSec: 0.85,
+      shieldDrainPoints: 3,
+      blockBehavior: 'BLOCKABLE',
+    },
+  ]);
+  game.advanceTime(1.02);
+  assert.equal(game._lastShieldBlockSkid.isHeavy, true);
+  assert.equal(game._lastShieldBlockSkid.knockbackSkidM, -0.28);
+  assert.equal(game.playerLungeSpring.target, -0.28, 'Heavy block must set playerLungeSpring target to -0.28m');
+  assert.equal(
+    shockwaves.some((s) => Math.abs((s.opts.radius ?? 0) - 0.68) < 1e-6),
+    true,
+    'Heavy shield block must also emit 0.68m boot-dust shockwave at Siris feet'
+  );
+
+  // 3) Wrong-Angle Parry Swipe (`DIR.U` vertical swipe against `L -> R` horizontal parryable swing) ->
+  //    emits `PARRY_MISSED_ANGLE` & routes `"WRONG PARRY ANGLE!"` to `.ib-combat-sub-alert` (`opts.subAlert === true`)!
+  hudCallouts.length = 0;
+  fsm.handleIntent({ type: 'BLOCK_END' });
+  fsm.startTitanChain([
+    {
+      moveName: 'Horizontal Slash',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.50,
+      parryable: true,
+    },
+  ]);
+  // Advance into late-windup parryable window (`remainingToImpact <= 0.38s`) and swipe vertically (`DIR.U`)!
+  game.advanceTime(0.18);
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.U, vector: DIR_VECTORS[DIR.U] });
+  const subAlertHit = hudCallouts.find((c) => c.text === 'WRONG PARRY ANGLE!' && c.opts?.subAlert === true);
+  assert.ok(subAlertHit, 'Wrong-angle swipe in parryable window must show "WRONG PARRY ANGLE!" in non-colliding sub-alert lane');
+  assert.ok(
+    game._lastParryMissedAngle?.windowPhase === 'LATE_WINDUP' ||
+      game._lastParryMissedAngle?.windowPhase === 'ACTIVE_SWING'
+  );
+
+  // Also test `ACTIVE_SWING` wrong-angle parry explicitly!
+  hudCallouts.length = 0;
+  game.advanceTime(0.45);
+  fsm.startTitanChain([
+    {
+      moveName: 'Horizontal Slash 2',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'R -> L',
+      windupDurationSec: 0.50,
+      parryable: true,
+    },
+  ]);
+  while (fsm.state === DUEL_STATES.TITAN_WINDUP) {
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(fsm.state, DUEL_STATES.TITAN_ACTIVE_SWING);
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.D, vector: DIR_VECTORS[DIR.D] });
+  assert.equal(game._lastParryMissedAngle?.windowPhase, 'ACTIVE_SWING');
+  assert.equal(
+    hudCallouts.some((c) => c.text === 'WRONG PARRY ANGLE!' && c.opts?.subAlert === true),
+    true,
+    'Wrong-angle swipe during TITAN_ACTIVE_SWING must also show "WRONG PARRY ANGLE!" sub-alert'
+  );
+
+  // Verify unparryable `SHIELD_BASH` does NOT falsely emit `WRONG PARRY ANGLE!`
+  hudCallouts.length = 0;
+  game.advanceTime(0.45);
+  fsm.startTitanChain([
+    {
+      moveName: 'Shield Bash',
+      attackCategory: 'SHIELD_BASH',
+      trajectory: 'Center',
+      windupDurationSec: 0.68,
+      parryable: false,
+    },
+  ]);
+  game.advanceTime(0.50);
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.U, vector: DIR_VECTORS[DIR.U] });
+  assert.equal(
+    hudCallouts.some((c) => c.text === 'WRONG PARRY ANGLE!'),
+    false,
+    'Unparryable Shield Bash must NOT emit WRONG PARRY ANGLE! coaching alert'
+  );
+
+  game.destroy();
+});
+
+
 
 
 

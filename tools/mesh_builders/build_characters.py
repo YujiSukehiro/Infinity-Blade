@@ -31,7 +31,7 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 import pygltflib
 from PIL import Image, ImageDraw
-from scipy.ndimage import binary_erosion, distance_transform_edt
+from scipy.ndimage import binary_dilation, binary_erosion, distance_transform_edt
 from scipy.spatial.transform import Rotation as R, Slerp
 
 WORKSPACE = Path(__file__).resolve().parents[2]
@@ -992,6 +992,358 @@ def build_mech_exo_armor_kit(
 
 
 # ==============================================================================
+# Cycle 06 `#191` Item 2.2: Full 28-Titan Roster Bespoke Boss & Automaton Kits
+# (`titan_08` Archarin, `titan_17` Dark Knight, `titan_18` Ealoseum, `titan_21` Kuero,
+#  `titan_23` Executioner, `titan_25` Gortoel, `titan_26` Iron Golem, `titan_27` Plated Golem)
+# ==============================================================================
+
+BOSS_KIT_SWATCHES: Dict[str, Dict] = {
+    "titan_08": dict(plate=[0.54, 0.60, 0.70], plate_mr=[0.98, 0.25, 0.86], metal=[0.12, 0.14, 0.18], metal_mr=[0.90, 0.34, 0.80], glow=[0.68, 0.34, 1.00], emi_hex="#A259FF"),
+    "titan_17": dict(plate=[0.055, 0.060, 0.080], plate_mr=[0.96, 0.28, 0.82], metal=[0.035, 0.038, 0.050], metal_mr=[0.88, 0.40, 0.80], glow=[1.00, 0.10, 0.22], emi_hex="#FF1744"),
+    "titan_18": dict(plate=[0.64, 0.48, 0.20], plate_mr=[0.98, 0.24, 0.88], metal=[0.18, 0.13, 0.09], metal_mr=[0.90, 0.36, 0.78], glow=[1.00, 0.36, 0.08], emi_hex="#FF5722"),
+    "titan_21": dict(plate=[0.66, 0.54, 0.24], plate_mr=[0.98, 0.24, 0.88], metal=[0.08, 0.06, 0.11], metal_mr=[0.92, 0.32, 0.72], glow=[0.06, 0.88, 1.00], emi_hex="#00E5FF"),
+    "titan_23": dict(plate=[0.18, 0.19, 0.23], plate_mr=[0.94, 0.34, 0.84], metal=[0.07, 0.075, 0.09], metal_mr=[0.88, 0.42, 0.80], glow=[1.00, 0.28, 0.05], emi_hex="#FF3D00"),
+    "titan_25": dict(plate=[0.58, 0.52, 0.42], plate_mr=[0.94, 0.44, 0.20], metal=[0.18, 0.14, 0.11], metal_mr=[0.88, 0.46, 0.62], glow=[0.46, 1.00, 0.08], emi_hex="#76FF03"),
+    "titan_26": dict(plate=[0.18, 0.20, 0.24], plate_mr=[0.94, 0.32, 0.84], metal=[0.08, 0.09, 0.11], metal_mr=[0.88, 0.40, 0.82], glow=[0.05, 0.82, 1.00], emi_hex="#00C8FF"),
+    "titan_27": dict(plate=[0.62, 0.50, 0.24], plate_mr=[0.96, 0.26, 0.88], metal=[0.16, 0.13, 0.09], metal_mr=[0.90, 0.36, 0.80], glow=[0.06, 0.90, 1.00], emi_hex="#00E5FF"),
+}
+
+
+def find_empty_uv_swatch_block(uv_inside: np.ndarray) -> Tuple[int, int, List[float], List[float], List[float]]:
+    """Finds a 100% empty 4px-dilated-safe `28x100` UV block so sculpted kits never overlap body UVs!"""
+    occ = binary_dilation(uv_inside, iterations=4)
+    r0, c0 = 992, 256
+    found = False
+    for r in range(992, -1, -32):
+        for c in range(0, 920, 32):
+            if not occ[r:r + 28, c:c + 100].any():
+                r0, c0 = r, c
+                found = True
+                break
+        if found:
+            break
+    v_mid = (r0 + 14.0) / 1023.0
+    uv_plate = [(c0 + 16.0) / 1023.0, v_mid]
+    uv_metal = [(c0 + 50.0) / 1023.0, v_mid]
+    uv_glow = [(c0 + 84.0) / 1023.0, v_mid]
+    return r0, c0, uv_plate, uv_metal, uv_glow
+
+
+def build_boss_silhouette_kit(
+    titan_id: str,
+    V: np.ndarray,
+    J: np.ndarray,
+    W: np.ndarray,
+    sk_joints: List[int],
+    dst_bind: Dict,
+    uv_plate: List[float],
+    uv_metal: List[float],
+    uv_glow: List[float],
+) -> Dict:
+    """
+    Sculpts bespoke 3D helmets, crowns, horns, winged crests, pauldrons, and furnace/dynamo cores
+    across the named Deathless Kings, Final Bosses, and Automaton Golems (`#191` Item 2.2).
+    """
+    n2i = dst_bind["name_to_idx"]
+    wbm = dst_bind["world_bind_m"]
+
+    def get_slot(bname: str, fb: int = 0) -> int:
+        return sk_joints.index(n2i[bname]) if (bname in n2i and n2i[bname] in sk_joints) else fb
+
+    hd_slot = get_slot("head", 0)
+    nk_slot = get_slot("neck_01", hd_slot)
+    sp2_slot = get_slot("spine_02", get_slot("spine_01", 0))
+
+    full_h = float(V[:, 1].max() - V[:, 1].min())
+    hs = full_h / 1.85  # Relative to 1.85m knight height
+
+    w_hd = np.sum(W * (J == hd_slot), axis=1)
+    hd_mask = w_hd > 0.25
+    if np.any(hd_mask):
+        vh = V[hd_mask].astype(np.float64)
+        hx = float(np.median(vh[:, 0]))
+        hz = float(0.5 * (np.percentile(vh[:, 2], 15) + np.percentile(vh[:, 2], 85)))
+        hy0 = float(max(vh[:, 1].min(), vh[:, 1].max() - 0.32 * hs))
+        hy1 = float(vh[:, 1].max())
+        rx_h = float(np.clip(0.5 * (np.percentile(vh[:, 0], 85) - np.percentile(vh[:, 0], 15)) * 1.08, 0.095 * hs, 0.145 * hs))
+        rz_h = float(np.clip(0.5 * (np.percentile(vh[:, 2], 88) - np.percentile(vh[:, 2], 12)) * 1.08, 0.105 * hs, 0.155 * hs))
+    else:
+        p_hd = wbm[n2i["head"], :3, 3]
+        hx, hy0, hy1, hz = float(p_hd[0]), float(p_hd[1] - 0.06 * hs), float(p_hd[1] + 0.24 * hs), float(p_hd[2])
+        rx_h, rz_h = 0.112 * hs, 0.125 * hs
+
+    # Tuck bare bald heads (`titan_18`, `titan_23`), raw small horns (`titan_08`), or rock noses (`titan_26/27`)
+    if titan_id in ("titan_08", "titan_18", "titan_21", "titan_23", "titan_26", "titan_27") and np.any(hd_mask):
+        V[hd_mask, 0] = np.clip(hx + (V[hd_mask, 0] - hx) * 0.68, hx - rx_h * 0.80, hx + rx_h * 0.80)
+        V[hd_mask, 2] = np.clip(hz + (V[hd_mask, 2] - hz) * 0.70, hz - rz_h * 0.80, hz + rz_h * 0.80)
+        V[hd_mask, 1] = np.minimum(V[hd_mask, 1], hy1 - 0.03 * hs)
+
+    verts: List[List[float]] = []
+    uvs: List[List[float]] = []
+    j_arr: List[List[int]] = []
+    w_arr: List[List[float]] = []
+    faces: List[List[int]] = []
+
+    j_hd = [hd_slot, nk_slot, 0, 0]
+    w_hd1 = [1.0, 0.0, 0.0, 0.0]
+    hh = max(0.22 * hs, hy1 - hy0)
+    oct12 = [(math.cos(2.0 * math.pi * k / 12), -math.sin(2.0 * math.pi * k / 12)) for k in range(12)]
+    diamond_2d = [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)]
+
+    def add_armored_helm_shell(shell_uv: List[float], keel: float = 0.020) -> Tuple[float, float]:
+        prof = [
+            (-0.08, 0.68, 0.78, 0.92),
+            ( 0.18, 0.94, 0.94, 1.08),
+            ( 0.52, 1.05, 1.00, 1.12),
+            ( 0.84, 0.98, 0.96, 1.02),
+            ( 1.04, 0.70, 0.74, 0.76),
+        ]
+        rings = []
+        rws = []
+        for idx_r, (yf, sx_m, sz_b, sz_f) in enumerate(prof):
+            yv = hy0 + yf * hh
+            pts = []
+            for ct, st in oct12:
+                px = hx + ct * rx_h * sx_m
+                pz = hz + (st * rz_h * sz_f + keel * hs * (st ** 3.0) if st >= 0.0 else st * rz_h * sz_b)
+                pts.append([px, yv, pz])
+            rings.append(np.array(pts, dtype=np.float64))
+            rws.append((j_hd, [0.78, 0.22, 0.0, 0.0] if idx_r == 0 else w_hd1))
+        _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, rings, shell_uv, j_hd, w_hd1, ring_weights=rws)
+        return hy0 + 0.54 * hh, hz + rz_h * 1.14 + keel * hs
+
+    def add_t_or_v_visor(y_vis: float, z_vis: float, t_vertical: bool = True) -> None:
+        _append_lofted_rings(
+            verts, uvs, j_arr, w_arr, faces,
+            _make_oriented_box_rings(
+                np.array([hx, y_vis + 0.012 * hs, z_vis - 0.025 * hs]),
+                np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
+                h_len=0.032 * hs, rx0=rx_h * 0.92, rz0=0.038 * hs, rx1=rx_h * 0.96, rz1=0.042 * hs, chamfer=0.28,
+            ),
+            uv_metal, j_hd, w_hd1,
+        )
+        _append_lofted_rings(
+            verts, uvs, j_arr, w_arr, faces,
+            _make_oriented_box_rings(
+                np.array([hx, y_vis - 0.004 * hs, z_vis + 0.004 * hs]),
+                np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]),
+                h_len=rx_h * 1.38, rx0=0.009 * hs, rz0=0.012 * hs, rx1=0.009 * hs, rz1=0.012 * hs, chamfer=0.18,
+            ),
+            uv_glow, j_hd, w_hd1,
+        )
+        if t_vertical:
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    np.array([hx, y_vis - 0.055 * hs, z_vis + 0.005 * hs]),
+                    np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
+                    h_len=0.10 * hs, rx0=0.010 * hs, rz0=0.010 * hs, rx1=0.012 * hs, rz1=0.010 * hs, chamfer=0.18,
+                ),
+                uv_glow, j_hd, w_hd1,
+            )
+
+    def add_curved_horn(p_base: np.ndarray, dirs: List[List[float]], lens: List[float], r0: float, horn_uv: List[float]) -> None:
+        h_rings = []
+        cur_p = p_base.copy()
+        for st_i, (dv, dl) in enumerate(zip(dirs, lens)):
+            u_h = np.array(dv, dtype=np.float64)
+            u_h /= np.linalg.norm(u_h)
+            r_h = _orth_unit(np.array([0.0, 0.0, 1.0]) if abs(u_h[2]) < 0.85 else np.array([1.0, 0.0, 0.0]), u_h)
+            f_h = np.cross(u_h, r_h)
+            f_h /= np.linalg.norm(f_h)
+            rad_s = r0 * max(0.05, 1.0 - (st_i / max(1, len(dirs) - 1)) * 0.94)
+            h_rings.append(np.array([cur_p + (dx * rad_s * r_h + dz * rad_s * 0.78 * f_h) for dx, dz in diamond_2d], dtype=np.float64))
+            cur_p = cur_p + u_h * dl
+        _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, h_rings, horn_uv, j_hd, w_hd1)
+
+    def add_shoulder_pauldrons(pauldron_uv: List[float], spike_uv: Optional[List[float]] = None) -> None:
+        for side, sx in (("l", 1.0), ("r", -1.0)):
+            ua_nm = f"upperarm_{side}"
+            if ua_nm not in n2i:
+                continue
+            ua_s = get_slot(ua_nm, sp2_slot)
+            p_ua = wbm[n2i[ua_nm], :3, 3]
+            j_ua, w_ua1 = [ua_s, 0, 0, 0], [1.0, 0.0, 0.0, 0.0]
+            u_sh = np.array([sx * 0.55, 0.84, 0.0], dtype=np.float64)
+            u_sh /= np.linalg.norm(u_sh)
+            r_sh = _orth_unit(np.array([-sx * 0.84, 0.55, 0.0], dtype=np.float64), u_sh)
+            f_sh = np.cross(u_sh, r_sh)
+            p_c = p_ua + np.array([sx * 0.07 * hs, 0.03 * hs, 0.0])
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(p_c, u_sh, r_sh, f_sh, h_len=0.14 * hs, rx0=0.13 * hs, rz0=0.13 * hs, rx1=0.09 * hs, rz1=0.10 * hs, chamfer=0.30),
+                pauldron_uv, j_ua, w_ua1,
+            )
+            if spike_uv is not None:
+                u_sp = np.array([sx * 0.62, 0.78, 0.05], dtype=np.float64)
+                u_sp /= np.linalg.norm(u_sp)
+                r_sp = _orth_unit(np.array([0.0, 0.0, 1.0]), u_sp)
+                f_sp = np.cross(u_sp, r_sp)
+                _append_lofted_rings(
+                    verts, uvs, j_arr, w_arr, faces,
+                    _make_oriented_box_rings(p_c + u_sp * (0.12 * hs), u_sp, r_sp, f_sp, h_len=0.16 * hs, rx0=0.028 * hs, rz0=0.024 * hs, rx1=0.004 * hs, rz1=0.004 * hs, chamfer=0.18),
+                    spike_uv, j_ua, w_ua1,
+                )
+
+    def add_chest_core(armor_uv: List[float], bezel_uv: List[float]) -> None:
+        if "spine_02" not in n2i:
+            return
+        p_sp2 = wbm[n2i["spine_02"], :3, 3]
+        w_sp = np.sum(W * (J == sp2_slot), axis=1)
+        z_ch = float(np.percentile(V[w_sp > 0.20, 2], 95)) + 0.015 * hs if np.any(w_sp > 0.20) else float(p_sp2[2] + 0.16 * hs)
+        j_sp, w_sp1 = [sp2_slot, 0, 0, 0], [1.0, 0.0, 0.0, 0.0]
+        ch_c = np.array([float(p_sp2[0]), float(p_sp2[1] + 0.05 * hs), z_ch - 0.02 * hs], dtype=np.float64)
+        _append_lofted_rings(
+            verts, uvs, j_arr, w_arr, faces,
+            _make_oriented_box_rings(ch_c, np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.22 * hs, rx0=0.14 * hs, rz0=0.045 * hs, rx1=0.18 * hs, rz1=0.050 * hs, chamfer=0.32),
+            armor_uv, j_sp, w_sp1,
+        )
+        _append_lofted_rings(
+            verts, uvs, j_arr, w_arr, faces,
+            _make_oriented_box_rings(ch_c + np.array([0.0, 0.0, 0.022 * hs]), np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.11 * hs, rx0=0.062 * hs, rz0=0.022 * hs, rx1=0.062 * hs, rz1=0.022 * hs, chamfer=0.30),
+            bezel_uv, j_sp, w_sp1,
+        )
+        _append_lofted_rings(
+            verts, uvs, j_arr, w_arr, faces,
+            _make_oriented_box_rings(ch_c + np.array([0.0, 0.0, 0.032 * hs]), np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.08 * hs, rx0=0.044 * hs, rz0=0.018 * hs, rx1=0.044 * hs, rz1=0.018 * hs, chamfer=0.30),
+            uv_glow, j_sp, w_sp1,
+        )
+
+    if titan_id == "titan_08":
+        # Archarin: Siris's Ancestral Silver-Cobalt Knight Visor + Swept 5-Blade Royal Sagittal Plume Crest!
+        y_v, z_v = add_armored_helm_shell(uv_plate, keel=0.026)
+        add_t_or_v_visor(y_v, z_v, t_vertical=True)
+        for idx_c, (zf_c, h_c, tilt_z) in enumerate(((0.55, 0.16, 0.25), (0.25, 0.21, 0.05), (-0.08, 0.24, -0.18), (-0.42, 0.20, -0.38), (-0.72, 0.14, -0.55))):
+            u_cr = np.array([0.0, 1.0, tilt_z], dtype=np.float64)
+            u_cr /= np.linalg.norm(u_cr)
+            r_cr = np.array([1.0, 0.0, 0.0], dtype=np.float64)
+            f_cr = np.cross(u_cr, r_cr)
+            p_cr = np.array([hx, hy0 + 0.94 * hh, hz + zf_c * rz_h * 0.85], dtype=np.float64)
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(p_cr + u_cr * (0.5 * h_c * hs), u_cr, r_cr, f_cr, h_len=h_c * hs, rx0=0.014 * hs, rz0=0.032 * hs, rx1=0.005 * hs, rz1=0.014 * hs, chamfer=0.22),
+                uv_plate if idx_c % 2 == 0 else uv_metal, j_hd, w_hd1,
+            )
+
+    elif titan_id == "titan_17":
+        # The Dark Knight: Jet-Obsidian Dread-Helm + Spiked Brow + Twin Swept Great-Horns!
+        y_v, z_v = add_armored_helm_shell(uv_plate, keel=0.024)
+        add_t_or_v_visor(y_v, z_v, t_vertical=False)
+        for sx in (-1.0, 1.0):
+            p_hb = np.array([hx + sx * rx_h * 0.88, hy0 + 0.72 * hh, hz + 0.01 * hs], dtype=np.float64)
+            add_curved_horn(
+                p_hb,
+                dirs=[[sx * 0.78, 0.52, 0.34], [sx * 0.54, 0.76, 0.36], [sx * 0.24, 0.92, 0.30], [-sx * 0.08, 0.96, 0.25]],
+                lens=[0.09 * hs, 0.10 * hs, 0.10 * hs, 0.06 * hs],
+                r0=0.036 * hs,
+                horn_uv=uv_plate,
+            )
+
+    elif titan_id == "titan_18":
+        # Ealoseum: Gilded Deathless Conqueror Winged-Crown Helm + Pauldrons + Molten Magma Cuirass!
+        y_v, z_v = add_armored_helm_shell(uv_plate, keel=0.022)
+        add_t_or_v_visor(y_v, z_v, t_vertical=True)
+        for sx in (-1.0, 1.0):
+            for wi, (ang_y, w_len) in enumerate(((0.18, 0.28), (-0.06, 0.23), (-0.28, 0.18))):
+                u_w = np.array([sx * (0.44 + 0.08 * wi), 0.88, ang_y - 0.18], dtype=np.float64)
+                u_w /= np.linalg.norm(u_w)
+                r_w = _orth_unit(np.array([0.0, 0.0, 1.0]), u_w)
+                f_w = np.cross(u_w, r_w)
+                p_w = np.array([hx + sx * rx_h * 0.92, hy0 + (0.74 - 0.08 * wi) * hh, hz - 0.02 * hs * wi], dtype=np.float64)
+                _append_lofted_rings(
+                    verts, uvs, j_arr, w_arr, faces,
+                    _make_oriented_box_rings(p_w + u_w * (0.5 * w_len * hs), u_w, r_w, f_w, h_len=w_len * hs, rx0=0.030 * hs, rz0=0.010 * hs, rx1=0.008 * hs, rz1=0.004 * hs, chamfer=0.20),
+                    uv_plate, j_hd, w_hd1,
+                )
+        add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
+        add_chest_core(uv_plate, uv_metal)
+
+    elif titan_id == "titan_21":
+        # Kuero: Dark Shadow-Kabuto + Towering Golden V-Kuwagata Samurai Horns + Bladed Spaulders!
+        y_v, z_v = add_armored_helm_shell(uv_metal, keel=0.020)
+        add_t_or_v_visor(y_v, z_v, t_vertical=False)
+        for sx in (-1.0, 1.0):
+            u_kw = np.array([sx * 0.48, 0.86, 0.16], dtype=np.float64)
+            u_kw /= np.linalg.norm(u_kw)
+            r_kw = _orth_unit(np.array([math.cos(0.4), 0.0, math.sin(0.4)]), u_kw)
+            f_kw = np.cross(u_kw, r_kw)
+            p_kw = np.array([hx + sx * 0.032 * hs, hy0 + 0.76 * hh, z_v - 0.015 * hs], dtype=np.float64)
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(p_kw + u_kw * (0.13 * hs), u_kw, r_kw, f_kw, h_len=0.26 * hs, rx0=0.028 * hs, rz0=0.008 * hs, rx1=0.006 * hs, rz1=0.003 * hs, chamfer=0.18),
+                uv_plate, j_hd, w_hd1,
+            )
+        add_shoulder_pauldrons(uv_metal, spike_uv=uv_plate)
+
+    elif titan_id == "titan_23":
+        # Executioner: Brutal Spiked Dark-Iron Executioner Cowl/Mask (`Raulum`) + Spiked Iron Pauldrons!
+        y_v, z_v = add_armored_helm_shell(uv_plate, keel=0.012)
+        add_t_or_v_visor(y_v, z_v, t_vertical=False)
+        for deg_s in (-36.0, -18.0, 0.0, 18.0, 36.0):
+            rad_s = math.radians(deg_s)
+            u_sp = np.array([math.sin(rad_s) * 0.65, math.cos(rad_s), 0.10], dtype=np.float64)
+            u_sp /= np.linalg.norm(u_sp)
+            r_sp = _orth_unit(np.array([1.0, 0.0, 0.0]), u_sp)
+            f_sp = np.cross(u_sp, r_sp)
+            p_sp = np.array([hx + math.sin(rad_s) * rx_h * 0.72, hy0 + 0.90 * hh, hz + 0.02 * hs], dtype=np.float64)
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(p_sp + u_sp * (0.07 * hs), u_sp, r_sp, f_sp, h_len=0.15 * hs, rx0=0.018 * hs, rz0=0.018 * hs, rx1=0.003 * hs, rz1=0.003 * hs, chamfer=0.20),
+                uv_metal, j_hd, w_hd1,
+            )
+        add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
+
+    elif titan_id == "titan_25":
+        # Gortoel: Colossal 5-Spire Ossuary Skull-Crown + Curved Mammoth Jaw-Tusks + Necrotic Soul-Furnace Core!
+        for deg_g, len_g in ((-38.0, 0.16), (-19.0, 0.21), (0.0, 0.26), (19.0, 0.21), (38.0, 0.16)):
+            rad_g = math.radians(deg_g)
+            u_g = np.array([math.sin(rad_g) * 0.72, math.cos(rad_g), 0.14], dtype=np.float64)
+            u_g /= np.linalg.norm(u_g)
+            r_g = _orth_unit(np.array([1.0, 0.0, 0.0]), u_g)
+            f_g = np.cross(u_g, r_g)
+            p_g = np.array([hx + math.sin(rad_g) * rx_h * 0.78, hy0 + 0.86 * hh, hz + 0.03 * hs], dtype=np.float64)
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(p_g + u_g * (0.5 * len_g * hs), u_g, r_g, f_g, h_len=len_g * hs, rx0=0.026 * hs, rz0=0.022 * hs, rx1=0.004 * hs, rz1=0.004 * hs, chamfer=0.20),
+                uv_plate, j_hd, w_hd1,
+            )
+        for sx in (-1.0, 1.0):
+            p_tk = np.array([hx + sx * rx_h * 0.76, hy0 + 0.18 * hh, hz + rz_h * 0.72], dtype=np.float64)
+            add_curved_horn(
+                p_tk,
+                dirs=[[sx * 0.42, -0.15, 0.90], [sx * 0.25, 0.48, 0.84], [sx * 0.05, 0.92, 0.38]],
+                lens=[0.07 * hs, 0.08 * hs, 0.06 * hs],
+                r0=0.026 * hs,
+                horn_uv=uv_plate,
+            )
+        add_shoulder_pauldrons(uv_plate, spike_uv=uv_plate)
+        add_chest_core(uv_plate, uv_metal)
+
+    elif titan_id in ("titan_26", "titan_27"):
+        # Iron Golem (`titan_26`) & Plated Golem (`titan_27`): Automaton Visor Exo-Helm + Dynamo Core!
+        y_v, z_v = add_armored_helm_shell(uv_plate, keel=0.016)
+        add_t_or_v_visor(y_v, z_v, t_vertical=(titan_id == "titan_27"))
+        # Sagittal automaton dorsal fin
+        _append_lofted_rings(
+            verts, uvs, j_arr, w_arr, faces,
+            _make_oriented_box_rings(
+                np.array([hx, hy0 + 1.05 * hh, hz]),
+                np.array([0.0, 1.0, -0.15]), np.array([1.0, 0.0, 0.0]), np.array([0.0, -0.15, -1.0]),
+                h_len=0.14 * hs, rx0=0.024 * hs, rz0=rz_h * 0.82, rx1=0.012 * hs, rz1=rz_h * 0.55, chamfer=0.25,
+            ),
+            uv_metal, j_hd, w_hd1,
+        )
+        add_shoulder_pauldrons(uv_plate, spike_uv=None)
+        add_chest_core(uv_plate, uv_metal)
+
+    Vt = np.array(verts, dtype=np.float32)
+    UVt = np.array(uvs, dtype=np.float32)
+    Ft = np.array(faces, dtype=np.uint32).reshape(-1)
+    Nt, Tt = compute_welded_smooth_normals_and_tangents(Vt, UVt, Ft)
+    return dict(V=Vt, N=Nt, T=Tt, UV=UVt, J=np.array(j_arr, dtype=np.uint8), W=np.array(w_arr, dtype=np.float32), F=Ft)
+
+
+# ==============================================================================
 # Skeleton Hierarchy, Bind Matrices & World-Space Delta Retargeter
 # ==============================================================================
 
@@ -1679,22 +2031,22 @@ def get_clip_mapping_for_rig(
     titan_id: Optional[str] = None,
 ) -> Dict[str, Tuple[str, str]]:
     if rig_class == "RIG_B_BRUTE":
-        carry = "gs_carry"
+        carry = "v5_idle_combat"
         s_l2r, s_r2l, s_u2d, s_d2u = "gs_light_1", "gs_light_2", "clv_light_3", "riposte_strike"
         s_ul2dr, s_ur2dl, s_dl2ur, s_dr2ul = "gs_jump_slam", "clv_roll_attack", "clv_light_4", "sab_roll_attack"
         hvy, roll = "v5_combo_finish_huge", "gs_roll_attack"
     elif rig_class == "RIG_C_DUAL":
-        carry = "sab_carry"
+        carry = "v5_dual_idle_combat"
         s_l2r, s_r2l, s_u2d, s_d2u = "v5_dual_flurry_l2r", "v5_dual_flurry_r2l", "v5_dual_cross_scissor", "riposte_strike"
         s_ul2dr, s_ur2dl, s_dl2ur, s_dr2ul = "v5_dual_flurry_l2r", "v5_dual_flurry_r2l", "sab_light_4", "v5_dual_whirlwind"
         hvy, roll = "v5_dual_cross_scissor", "v5_dual_whirlwind"
     elif rig_class == "RIG_D_GIANT":
-        carry = "wh_carry"
+        carry = "v5_giant_idle_combat"
         s_l2r, s_r2l, s_u2d, s_d2u = "v5_giant_pillar_sweep", "wh_light_2", "v5_giant_overhead_smash", "riposte_strike"
         s_ul2dr, s_ur2dl, s_dl2ur, s_dr2ul = "v5_giant_overhead_smash", "clv_heavy", "clv_light_4", "sab_roll_attack"
         hvy, roll = "v5_giant_overhead_smash", "wh_roll_attack"
     elif rig_class == "RIG_E_MECH":
-        carry = "hlb_carry"
+        carry = "v5_mech_idle_combat"
         s_l2r, s_r2l, s_u2d, s_d2u = "hlb_light_1", "hlb_light_2", "hlb_light_3", "riposte_strike"
         s_ul2dr, s_ur2dl, s_dl2ur, s_dr2ul = "gs_jump_slam", "clv_roll_attack", "clv_light_4", "sab_roll_attack"
         hvy, roll = "hlb_heavy", "hlb_roll_attack"
@@ -2568,6 +2920,7 @@ def grade_and_compress_textures(
     stamp_zeromech_swatches: bool = False,
     stamp_darkmech_swatches: bool = False,
     stamp_raidriar_swatches: bool = False,
+    custom_boss_swatch: Optional[Tuple[int, int, Dict]] = None,
     stamp_dark_maille_swatch: bool = False,
 ) -> Tuple[bytes, bytes, bytes, Optional[bytes], List[float]]:
     alb_arr = alb_dil.astype(np.float32) / 255.0
@@ -2684,8 +3037,20 @@ def grade_and_compress_textures(
         ], axis=2).astype(np.uint8)
 
     # Stamp dedicated boss armor swatches into bottom-left UV gutter (`v ∈ [0.965..0.995]`, rows 988..1020)
-    has_boss_swatch = stamp_zeromech_swatches or stamp_darkmech_swatches or stamp_raidriar_swatches
-    if stamp_zeromech_swatches:
+    has_boss_swatch = stamp_zeromech_swatches or stamp_darkmech_swatches or stamp_raidriar_swatches or (custom_boss_swatch is not None)
+    if custom_boss_swatch is not None:
+        br0, bc0, b_cfg = custom_boss_swatch
+        br1 = min(1024, br0 + 28)
+        alb_arr[br0:br1, bc0 + 2:bc0 + 30] = np.array(b_cfg["plate"], dtype=np.float32)
+        mr_arr[br0:br1, bc0 + 2:bc0 + 30] = np.array(b_cfg["plate_mr"], dtype=np.float32)
+        nrm_out[br0:br1, bc0 + 2:bc0 + 30] = np.array([128, 128, 255], dtype=np.uint8)
+        alb_arr[br0:br1, bc0 + 36:bc0 + 64] = np.array(b_cfg["metal"], dtype=np.float32)
+        mr_arr[br0:br1, bc0 + 36:bc0 + 64] = np.array(b_cfg["metal_mr"], dtype=np.float32)
+        nrm_out[br0:br1, bc0 + 36:bc0 + 64] = np.array([128, 128, 255], dtype=np.uint8)
+        alb_arr[br0:br1, bc0 + 70:bc0 + 98] = np.array(b_cfg["glow"], dtype=np.float32)
+        mr_arr[br0:br1, bc0 + 70:bc0 + 98] = np.array([1.00, 0.18, 0.10], dtype=np.float32)
+        nrm_out[br0:br1, bc0 + 70:bc0 + 98] = np.array([128, 128, 255], dtype=np.uint8)
+    elif stamp_zeromech_swatches:
         r0, r1 = 988, 1020
         # 1) Silver-white ceramic exo-plate `[u ≈ 0.02, v ≈ 0.98]` -> cols 8..34
         alb_arr[r0:r1, 8:34] = np.array([0.65, 0.65, 0.62], dtype=np.float32)
@@ -2742,7 +3107,10 @@ def grade_and_compress_textures(
         curv = np.linalg.norm(nrm_f[:, :, :2] - 0.5, axis=2)
         seam_mask = np.clip((curv - 0.31) * 2.6, 0.0, 1.0) * np.clip(0.85 - lum * 1.8, 0.0, 1.0) * uv_inside
         emi_arr = seam_mask[:, :, None] * e_rgb[None, None, :]
-        if stamp_raidriar_swatches:
+        if custom_boss_swatch is not None:
+            br0, bc0, b_cfg = custom_boss_swatch
+            emi_arr[br0:min(1024, br0 + 28), bc0 + 70:bc0 + 98] = np.array(b_cfg["glow"], dtype=np.float32)
+        elif stamp_raidriar_swatches:
             emi_arr[992:1023, 354:382] = np.array([0.08, 0.92, 1.0], dtype=np.float32)
         elif has_boss_swatch:
             emi_arr[988:1020, 68:96] = np.array([1.0, 0.10, 0.22] if stamp_darkmech_swatches else [0.05, 0.92, 1.0], dtype=np.float32)
@@ -3118,11 +3486,27 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
     p_ank_l_floor = np.array([p_ank_l_exp[0], p_ank_l_exp[1], 0.0], dtype=np.float64)
     p_ank_r_floor = np.array([p_ank_r_exp[0], p_ank_r_exp[1], 0.0], dtype=np.float64)
 
-    # Plant `dR_cmb0, dp_cmb0` in an athletic grounded split guard (`foot_l` +0.18m forward, `foot_r` -0.16m back on y=0)!
+    # Plant `dR_cmb0, dp_cmb0` in an athletic grounded split guard (`foot_l` +0.18m forward, `foot_r` -0.16m back on y=0),
+    # AND per `#191` Item 2.1 place `WeaponMountR` `+22cm` outward beside the right pauldron (`[-0.36, +0.04, +0.26]`,
+    # blade angled heroically upward-and-left `[+0.34, +0.87, +0.35]` like `spec_05` / `gold_04`) + forward-outward
+    # `+Z` shield so 100% of Raidriar's golden Helio Sun-Crown & every Knight/Brute visor is completely unobstructed!
     dp_cmb0 = dp_exp0 + np.array([0.0, -0.055, 0.0], dtype=np.float64) * inv_sf
     dR_cmb0 = {k: v.copy() for k, v in dR_cmb_raw.items()}
     solve_leg_ik_into_pose(dR_cmb0, dp_cmb0, "l", p_ank_l_floor + np.array([0.02, 0.0, 0.18]) * inv_sf, np.array([0.18, 0.15, 1.0]))
     solve_leg_ik_into_pose(dR_cmb0, dp_cmb0, "r", p_ank_r_floor + np.array([-0.02, 0.0, -0.16]) * inv_sf, np.array([-0.18, 0.15, 1.0]))
+    fk_cmb0_init = eval_fk_positions(dR_cmb0, dp_cmb0)
+    p_wr_cmb0, r_wr_cmb0 = build_sword_hand_target(
+        fk_cmb0_init[n2i["spine_03"]] + np.array([-0.36, 0.04, 0.26]) * inv_sf,
+        np.array([0.34, 0.87, 0.35]),
+        np.array([0.48, -0.44, 0.76]),
+    )
+    solve_arm_ik_into_pose(dR_cmb0, dp_cmb0, "r", p_wr_cmb0, np.array([-0.88, -0.34, 0.16]), r_hand_world=r_wr_cmb0)
+    solve_left_shield_arm_ik(
+        dR_cmb0, dp_cmb0,
+        fk_cmb0_init[n2i["spine_03"]] + np.array([0.35, 0.00, 0.26]) * inv_sf,
+        np.array([0.86, -0.34, -0.18]),
+        np.array([0.44, 0.08, 0.894]),
+    )
 
     out_clips: Dict[str, Dict] = {}
 
@@ -3884,14 +4268,62 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         solve_arm_ik_into_pose(dR_p, dp_p, "l", p_wr_l_t, np.array(pole_l, dtype=np.float64), r_hand_world=r_wr_l_t)
         return dR_p, dp_p
 
-    # Dual Guard base pose (crouched assassin ready stance, twin blades poised wide)
+    # Dual Guard base pose (crouched assassin ready stance, twin blades poised wide in unobstructed V-halo!)
     dR_du_0, dp_du_0 = make_dual_blade_pose(
         dp_offset_185=[0.0, -0.10, 0.0],
         ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.20],
-        yaw_deg=-8.0, pitch_deg=12.0,
-        wpn_r_185=[-0.32, 0.08, 0.28], y_blade_r=[-0.28, 0.78, 0.56], x_edge_r=[0.20, -0.52, 0.83],
-        wpn_l_185=[0.32, 0.06, 0.28], y_blade_l=[0.28, 0.76, 0.58], x_edge_l=[-0.20, -0.52, 0.83],
+        yaw_deg=-6.0, pitch_deg=10.0,
+        wpn_r_185=[-0.38, 0.04, 0.26], y_blade_r=[-0.38, 0.84, 0.38], x_edge_r=[0.20, -0.44, 0.88],
+        wpn_l_185=[0.38, 0.06, 0.26], y_blade_l=[0.38, 0.84, 0.38], x_edge_l=[-0.20, -0.44, 0.88],
     )
+    dR_du_inh, dp_du_inh = make_dual_blade_pose(
+        dp_offset_185=[0.01, -0.12, 0.014],
+        ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.20],
+        yaw_deg=-3.0, pitch_deg=12.0,
+        wpn_r_185=[-0.39, 0.06, 0.27], y_blade_r=[-0.36, 0.85, 0.38], x_edge_r=[0.20, -0.44, 0.88],
+        wpn_l_185=[0.39, 0.08, 0.27], y_blade_l=[0.36, 0.85, 0.38], x_edge_l=[-0.20, -0.44, 0.88],
+    )
+    out_clips["v5_dual_idle_combat"] = bake_keyframed_clip(2.40, [
+        (0.00, dR_du_0, dp_du_0),
+        (1.20, dR_du_inh, dp_du_inh),
+        (2.40, dR_du_0, dp_du_0),
+    ], preserve_pelvis_xz=True)
+
+    # Giant & Mech Open Sentinel Guard Loops (`RIG_D_GIANT` & `RIG_E_MECH` — 100% unobstructed head/torso & proud weapon!)
+    dR_gi_0, dp_gi_0 = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.11, 0.0],
+        ank_l_off_185=[0.06, 0.0, 0.22], ank_r_off_185=[-0.06, 0.0, -0.20],
+        yaw_deg=-8.0, pitch_deg=6.0, pelvis_yaw_deg=-4.0,
+        wpn_rel_sp3_185=[-0.44, 0.06, 0.22], y_blade=[-0.22, 0.92, 0.32], x_edge=[0.22, -0.32, 0.92],
+        pole_r=[-0.88, -0.30, 0.16], shd_rel_sp3_185=[0.40, -0.02, 0.22], pole_l=[0.88, -0.30, -0.18],
+    )
+    fk_gi0 = eval_fk_positions(dR_gi_0, dp_gi_0)
+    solve_left_shield_arm_ik(
+        dR_gi_0, dp_gi_0,
+        fk_gi0[n2i["spine_03"]] + np.array([0.40, -0.02, 0.22]) * inv_sf,
+        np.array([0.88, -0.30, -0.18]),
+        np.array([0.68, 0.08, 0.728]),
+    )
+    dR_gi_inh, dp_gi_inh = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.09, 0.01],
+        ank_l_off_185=[0.06, 0.0, 0.22], ank_r_off_185=[-0.06, 0.0, -0.20],
+        yaw_deg=-5.0, pitch_deg=4.0, pelvis_yaw_deg=-3.0, head_yaw_deg=3.0,
+        wpn_rel_sp3_185=[-0.45, 0.08, 0.23], y_blade=[-0.20, 0.93, 0.31], x_edge=[0.22, -0.32, 0.92],
+        pole_r=[-0.88, -0.30, 0.16], shd_rel_sp3_185=[0.41, 0.00, 0.23], pole_l=[0.88, -0.30, -0.18],
+    )
+    fk_gi1 = eval_fk_positions(dR_gi_inh, dp_gi_inh)
+    solve_left_shield_arm_ik(
+        dR_gi_inh, dp_gi_inh,
+        fk_gi1[n2i["spine_03"]] + np.array([0.41, 0.00, 0.23]) * inv_sf,
+        np.array([0.88, -0.30, -0.18]),
+        np.array([0.68, 0.08, 0.728]),
+    )
+    out_clips["v5_giant_idle_combat"] = bake_keyframed_clip(2.80, [
+        (0.00, dR_gi_0, dp_gi_0),
+        (1.40, dR_gi_inh, dp_gi_inh),
+        (2.80, dR_gi_0, dp_gi_0),
+    ], preserve_pelvis_xz=True)
+    out_clips["v5_mech_idle_combat"] = out_clips["v5_giant_idle_combat"]
 
     # 18A. `Dual_Cross_Scissor` (`1.32s` — Overhead X-Cross Coil -> Opposing Twin X-Scissor Shear!)
     dR_dx_coil, dp_dx_coil = make_dual_blade_pose(
@@ -4604,6 +5036,7 @@ def build_single_forge_character_glb(
     is_raidriar = (titan_id == "titan_07" and "head" in dst_bind["name_to_idx"])
     is_zeromech = (titan_id == "titan_28" and "spine_01" in dst_bind["name_to_idx"])
     is_darkmech = (titan_id == "titan_09" and "head" in dst_bind["name_to_idx"])
+    custom_boss_swatch: Optional[Tuple[int, int, Dict]] = None
 
     extra_kits: List[Dict] = []
     if is_raidriar:
@@ -4615,6 +5048,13 @@ def build_single_forge_character_glb(
         extra_kits.append(build_mech_exo_armor_kit(V, J, W, sk_joints, dst_bind, is_dark_mech=False))
     elif is_darkmech:
         extra_kits.append(build_mech_exo_armor_kit(V, J, W, sk_joints, dst_bind, is_dark_mech=True))
+    elif titan_id in BOSS_KIT_SWATCHES and "head" in dst_bind["name_to_idx"]:
+        b_cfg = BOSS_KIT_SWATCHES[titan_id]
+        br0, bc0, uvp, uvm, uvg = find_empty_uv_swatch_block(uv_inside)
+        custom_boss_swatch = (br0, bc0, b_cfg)
+        emi_hex = b_cfg["emi_hex"]
+        emi_int = max(emi_int, 1.45)
+        extra_kits.append(build_boss_silhouette_kit(titan_id, V, J, W, sk_joints, dst_bind, uvp, uvm, uvg))
 
     if extra_kits:
         # Recompute smooth normals on tucked base `V` first, then concatenate sculpted B-Rep armor kits!
@@ -4666,6 +5106,7 @@ def build_single_forge_character_glb(
         stamp_zeromech_swatches=is_zeromech,
         stamp_darkmech_swatches=is_darkmech,
         stamp_raidriar_swatches=is_raidriar,
+        custom_boss_swatch=custom_boss_swatch,
         stamp_dark_maille_swatch=(is_siris_armor or is_paladin_slug),
     )
 
