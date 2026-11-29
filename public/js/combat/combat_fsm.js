@@ -216,6 +216,7 @@ export const BREAK_SPECS = Object.freeze({
   STAB_BREAK: Object.freeze({ banner: 'Stab!', durationSec: 2.40, maxHits: 5 }),
   CLASH_BREAK: Object.freeze({ banner: null, durationSec: 2.65, maxHits: 6 }),
   SUPER_DIZZY: Object.freeze({ banner: null, durationSec: 2.50, maxHits: 5 }),
+  MAGIC_STUN: Object.freeze({ banner: 'Shock Stun!', durationSec: 2.20, maxHits: 5 }),
 });
 
 export const ARENA_TITAN_TIERS = Object.freeze([
@@ -1199,6 +1200,8 @@ export class CombatFSM {
 
     this.activeDots = []; // { spellId, element, dmgPerTick, ticksRemaining, tickTimerSec }
     this.chillRemainingSec = 0;
+    this._pendingMagicStun = null;
+    this.activeBreakKey = null;
 
     // Battle XP & Telemetry counters
     this.metrics = {
@@ -1279,6 +1282,7 @@ export class CombatFSM {
       this.superPhase = 'NONE';
     }
     if (prev === DUEL_STATES.BREAK_STUN_WINDOW && nextState !== DUEL_STATES.BREAK_STUN_WINDOW) {
+      this.activeBreakKey = null;
       if (this.parryCounterWindow) {
         this.parryCounterWindow.active = false;
         this.parryCounterWindow.remainingSec = 0;
@@ -1714,6 +1718,7 @@ export class CombatFSM {
     this.comboTracker.resetChain();
     this.breakMaxHits = maxHits;
     this.breakHitsLanded = 0;
+    this.activeBreakKey = breakKey;
 
     if (breakKey === 'PARRY_BREAK' && opts?.armPerfectParryRiposte) {
       this.armPerfectParryWindow(
@@ -2332,15 +2337,20 @@ export class CombatFSM {
     this.currentSwing = null;
     this.activeChain = [];
     this.slashBuffer.reset();
+    this._pendingMagicStun = null;
 
     if (res.spellId === 'heal') {
+      const prevHP = this.player.hp;
       this.player.hp = Math.min(this.player.maxHP, this.player.hp + res.scaledMagnitude);
+      const actualHealedHP = Math.max(0, this.player.hp - prevHP);
       const healPayload = {
         spellId: 'heal',
         element: def.element || 'heal',
         tier: res.tier,
         healedHP: res.scaledMagnitude,
+        actualHealedHP,
         playerHP: this.player.hp,
+        maxPlayerHP: this.player.maxHP,
         emittedSuccessCompanion: true,
       };
       this._emit('MAGIC_CAST', healPayload);
@@ -2350,6 +2360,8 @@ export class CombatFSM {
     }
 
     if (res.spellId === 'shield') {
+      const prevShieldHP = this.player.shieldHP;
+      const wasBroken = Boolean(this.player.shieldBroken);
       this.player.shieldHP = Math.min(
         this.player.maxShieldHP,
         this.player.shieldHP + res.scaledMagnitude
@@ -2362,7 +2374,10 @@ export class CombatFSM {
         element: def.element || 'shield',
         tier: res.tier,
         restoredShield: res.scaledMagnitude,
+        actualRestoredShield: Math.max(0, this.player.shieldHP - prevShieldHP),
+        repairedFromBroken: wasBroken && !this.player.shieldBroken,
         shieldHP: this.player.shieldHP,
+        maxShieldHP: this.player.maxShieldHP,
         emittedSuccessCompanion: true,
       };
       this._emit('MAGIC_CAST', shieldPayload);
@@ -2372,15 +2387,20 @@ export class CombatFSM {
     }
 
     // Offensive Elemental Spell (`fire`, `ice`, `shock`, `poison`, `light`, `dark`)
-    const mElem = computeTitanElementMultiplier(def.element, this.titan);
+    const spellElement = def.element || res.spellId;
+    const mElem = computeTitanElementMultiplier(spellElement, this.titan);
     if (mElem === 0) {
-      this._emit('BANNER_CALLOUT', { banner: 'IMMUNE!', source: 'MAGIC' });
+      this._emit('BANNER_CALLOUT', { banner: 'IMMUNE!', source: 'MAGIC', spellId: res.spellId });
       const immunePayload = {
         spellId: res.spellId,
-        element: def.element,
+        element: spellElement,
         tier: res.tier,
         upfrontDamage: 0,
+        elementMultiplier: 0,
         wasImmune: true,
+        shockStunTriggered: false,
+        chillAppliedSec: 0,
+        dotTicksQueued: 0,
         emittedSuccessCompanion: true,
       };
       this._emit('MAGIC_CAST', immunePayload);
@@ -2390,36 +2410,61 @@ export class CombatFSM {
     }
 
     const totalBaseScaled = res.baseMagnitude * res.potencyMultiplier * mElem;
-    const upfrontDmg = Math.floor(totalBaseScaled * (def.upfrontRatio ?? 1.0));
+    const upfrontRatio = Number(def.upfrontRatio ?? 1.0);
+    const upfrontDmg = Math.floor(totalBaseScaled * upfrontRatio + 1e-9);
+    const chillDurSec = Number(def.chillDurationSec ?? def.slowDurationSec ?? 0);
+    const dotTicks = Number(def.dotTicks ?? 0);
+    const dotRatioPerTick = Number(def.dotRatioPerTick ?? def.dotTickRatio ?? 0);
+    const stunDurationSec = Number(
+      def.stunDurationSec ?? (res.spellId === 'shock' ? BREAK_SPECS.MAGIC_STUN.durationSec : 0)
+    );
+    const stunMaxHits = Number(
+      def.stunMaxHits ?? BREAK_SPECS.MAGIC_STUN.maxHits
+    );
 
-    if (def.chillDurationSec > 0) {
-      this.chillRemainingSec = Math.max(this.chillRemainingSec, def.chillDurationSec);
+    if (chillDurSec > 0) {
+      this.chillRemainingSec = Math.max(this.chillRemainingSec, chillDurSec);
     }
 
-    if (def.dotTicks > 0 && def.dotRatioPerTick > 0) {
-      const dmgPerTick = Math.max(1, Math.floor(totalBaseScaled * def.dotRatioPerTick));
+    if (dotTicks > 0 && dotRatioPerTick > 0) {
+      const dmgPerTick = Math.max(1, Math.floor(totalBaseScaled * dotRatioPerTick + 1e-9));
       this.activeDots.push({
         spellId: res.spellId,
-        element: def.element,
+        element: spellElement,
         dmgPerTick,
-        ticksRemaining: def.dotTicks,
+        ticksRemaining: dotTicks,
         tickTimerSec: 1.0,
       });
     }
 
+    if (stunDurationSec > 0) {
+      this._pendingMagicStun = {
+        durationSec: stunDurationSec,
+        maxHits: stunMaxHits,
+        spellId: res.spellId,
+      };
+    }
+
     const castPayload = {
       spellId: res.spellId,
-      element: def.element,
+      element: spellElement,
       tier: res.tier,
       upfrontDamage: upfrontDmg,
       elementMultiplier: mElem,
+      wasImmune: false,
+      chillAppliedSec: chillDurSec,
+      dotTicksQueued: dotTicks > 0 && dotRatioPerTick > 0 ? dotTicks : 0,
+      shockStunTriggered: stunDurationSec > 0,
+      stunDurationSec,
       emittedSuccessCompanion: true,
     };
     this._emit('MAGIC_CAST', castPayload);
     this._emit('MAGIC_CAST_SUCCESS', castPayload);
 
     const killCheck = this._applyDamageToTitan(upfrontDmg, { source: 'MAGIC' });
-    if (!killCheck.killed && !killCheck.raidriarChoice) {
+    if (killCheck.killed || killCheck.raidriarChoice) {
+      this._pendingMagicStun = null;
+    } else {
       this._enterState(DUEL_STATES.MAGIC_CAST_EFFECT, RUNE_CONSTANTS.CAST_ANIMATION_SEC);
     }
   }
@@ -3326,7 +3371,17 @@ export class CombatFSM {
       case DUEL_STATES.MAGIC_CAST_EFFECT: {
         this.stateTimerSec -= dtRealSec;
         if (this.stateTimerSec <= 0) {
-          this._enterNeutralStandoff(0.40);
+          if (this._pendingMagicStun && this.titan.hp > 0) {
+            const pendingStun = this._pendingMagicStun;
+            this._pendingMagicStun = null;
+            this._enterBreakWindow(
+              'MAGIC_STUN',
+              pendingStun.durationSec,
+              pendingStun.maxHits
+            );
+          } else {
+            this._enterNeutralStandoff(0.40);
+          }
         }
         break;
       }
@@ -3393,6 +3448,11 @@ export class CombatFSM {
       titanName: this.titan.name,
       titanLevel: this.titan.level,
       titanChilled: this.chillRemainingSec > 0,
+      titanShockStunned: Boolean(
+        this._pendingMagicStun ||
+          (this.state === DUEL_STATES.BREAK_STUN_WINDOW && this.activeBreakKey === 'MAGIC_STUN')
+      ),
+      activeBreakKey: this.activeBreakKey,
       dodge: { ...this.dodge },
       blocking: this.block.held && !this.player.shieldBroken,
       stabReticle: this.stabManager.getVisualState(),

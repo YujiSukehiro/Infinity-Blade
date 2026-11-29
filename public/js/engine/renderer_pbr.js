@@ -844,28 +844,32 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
     };
     phys.userData.ibGroundMossAO = true;
   } else if (!nameLower.includes("arenas/") && (isForgedBladeOrSteel || isDeathlessOrScifi)) {
-    // Cycle 13: Crisp grazing Fresnel silhouette rim polish (`gold_01` / `gold_03` / `gold_04` dark-steel & royal-gold separation)
-    phys.sheen = Math.max(phys.sheen || 0.0, 0.32);
-    phys.sheenRoughness = 0.28;
-    phys.sheenColor = new THREE.Color(0.26, 0.34, 0.46);
-    phys.customProgramCacheKey = () => "ib_actor_fresnel_rim_v1";
+    // Cycle 14: Clamped grazing Fresnel silhouette rim polish (`<= 0.11` linear, modulated by `1.0 - roughness` — zero clipped white sheen!)
+    phys.sheen = Math.min(0.18, Math.max(phys.sheen || 0.0, 0.14));
+    phys.sheenRoughness = 0.36;
+    phys.sheenColor = new THREE.Color(0.14, 0.18, 0.24);
+    phys.customProgramCacheKey = () => "ib_actor_fresnel_rim_v2";
     phys.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <lights_fragment_end>",
         `#include <lights_fragment_end>
         {
           vec3 ibViewDir = normalize( vViewPosition );
-          float ibRim = pow( 1.0 - clamp( abs( dot( normalize( normal ), ibViewDir ) ), 0.0, 1.0 ), 3.4 );
-          reflectedLight.indirectSpecular += vec3( 0.11, 0.145, 0.20 ) * ibRim;
+          float ibSmooth = clamp( 1.0 - roughnessFactor, 0.0, 1.0 );
+          float ibRim = pow( 1.0 - clamp( abs( dot( normalize( normal ), ibViewDir ) ), 0.0, 1.0 ), 3.8 ) * ( 0.25 + 0.75 * ibSmooth );
+          reflectedLight.indirectSpecular += min( vec3( 0.11 ), vec3( 0.068, 0.088, 0.11 ) * ibRim );
         }`
       );
     };
     phys.userData.ibFresnelRimPolish = true;
+    phys.userData.ibMaxFresnelRimLinear = 0.11;
   }
 
   phys.userData.ibUpgraded = true;
   return phys;
 }
+
+export const MAX_FRESNEL_RIM_LINEAR = 0.11;
 
 /**
  * Parses a binary `.glb` ArrayBuffer via `Three.js` `GLTFLoader` and upgrades all mesh primitives

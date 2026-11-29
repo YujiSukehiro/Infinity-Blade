@@ -13,7 +13,7 @@
         1.168,
         1.513
       ],
-      "totalTriangles": 410212
+      "totalTriangles": 410676
     },
     "giant_weapon": {
       "count": 3,
@@ -33,7 +33,7 @@
         0.5,
         0.6745
       ],
-      "totalTriangles": 367370
+      "totalTriangles": 367858
     },
     "helmet": {
       "count": 41,
@@ -58,7 +58,7 @@
     "armor": {
       "count": 9,
       "minEffRSpan": 0.2902,
-      "maxEffRSpan": 0.6706,
+      "maxEffRSpan": 0.702,
       "dyRangeMeters": [
         1.5831,
         1.584
@@ -67,7 +67,7 @@
     }
   },
   "previewPath": "build/previews/iter13_midtier_gear_audit_sheet.png",
-  "elapsedSec": 25.57,
+  "elapsedSec": 27.37,
   "items": [
     {
       "id": "hlm_01",
@@ -1263,8 +1263,8 @@
       "id": "shd_07",
       "name": "Dorn",
       "class": "shield",
-      "vertices": 37002,
-      "triangles": 12334,
+      "vertices": 37026,
+      "triangles": 12342,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1273,7 +1273,7 @@
       "dimsMeters": [
         0.5138,
         0.6236,
-        0.1458
+        0.1553
       ]
     },
     {
@@ -1297,8 +1297,8 @@
       "id": "shd_09",
       "name": "Supreme Shield",
       "class": "shield",
-      "vertices": 37566,
-      "triangles": 12522,
+      "vertices": 37638,
+      "triangles": 12546,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1307,15 +1307,15 @@
       "dimsMeters": [
         0.4974,
         0.56,
-        0.1426
+        0.1459
       ]
     },
     {
       "id": "shd_10",
       "name": "Silverlight",
       "class": "shield",
-      "vertices": 37182,
-      "triangles": 12394,
+      "vertices": 37254,
+      "triangles": 12418,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1331,8 +1331,8 @@
       "id": "shd_11",
       "name": "Ruby Shield",
       "class": "shield",
-      "vertices": 37230,
-      "triangles": 12410,
+      "vertices": 37302,
+      "triangles": 12434,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1399,8 +1399,8 @@
       "id": "shd_15",
       "name": "Norsal",
       "class": "shield",
-      "vertices": 37866,
-      "triangles": 12622,
+      "vertices": 37938,
+      "triangles": 12646,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1409,15 +1409,15 @@
       "dimsMeters": [
         0.515,
         0.6236,
-        0.1421
+        0.1498
       ]
     },
     {
       "id": "shd_16",
       "name": "Elith",
       "class": "shield",
-      "vertices": 37278,
-      "triangles": 12426,
+      "vertices": 37326,
+      "triangles": 12442,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1426,15 +1426,15 @@
       "dimsMeters": [
         0.4735,
         0.6472,
-        0.1325
+        0.1356
       ]
     },
     {
       "id": "shd_17",
       "name": "The Maiden",
       "class": "shield",
-      "vertices": 38730,
-      "triangles": 12910,
+      "vertices": 38802,
+      "triangles": 12934,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1450,8 +1450,8 @@
       "id": "shd_18",
       "name": "The Patriot",
       "class": "shield",
-      "vertices": 36282,
-      "triangles": 12094,
+      "vertices": 36378,
+      "triangles": 12126,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1460,15 +1460,15 @@
       "dimsMeters": [
         0.53,
         0.53,
-        0.1533
+        0.1628
       ]
     },
     {
       "id": "shd_19",
       "name": "Gnash",
       "class": "shield",
-      "vertices": 37950,
-      "triangles": 12650,
+      "vertices": 38502,
+      "triangles": 12834,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1484,8 +1484,8 @@
       "id": "shd_20",
       "name": "Cloven",
       "class": "shield",
-      "vertices": 35850,
-      "triangles": 11950,
+      "vertices": 35922,
+      "triangles": 11974,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1494,15 +1494,15 @@
       "dimsMeters": [
         0.4411,
         0.6423,
-        0.137
+        0.1402
       ]
     },
     {
       "id": "shd_21",
       "name": "Maximus",
       "class": "shield",
-      "vertices": 36270,
-      "triangles": 12090,
+      "vertices": 36366,
+      "triangles": 12122,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1511,7 +1511,7 @@
       "dimsMeters": [
         0.4886,
         0.6611,
-        0.1036
+        0.1282
       ]
     },
     {
@@ -1535,8 +1535,8 @@
       "id": "shd_23",
       "name": "Phoenix Guard",
       "class": "shield",
-      "vertices": 36294,
-      "triangles": 12098,
+      "vertices": 36366,
+      "triangles": 12122,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1545,7 +1545,7 @@
       "dimsMeters": [
         0.494,
         0.6576,
-        0.127
+        0.1299
       ]
     },
     {
@@ -1562,7 +1562,7 @@
       "dimsMeters": [
         0.51,
         0.522,
-        0.1343
+        0.1374
       ]
     },
     {
@@ -1603,8 +1603,8 @@
       "id": "shd_27",
       "name": "Vulcanis",
       "class": "shield",
-      "vertices": 35850,
-      "triangles": 11950,
+      "vertices": 35922,
+      "triangles": 11974,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1613,15 +1613,15 @@
       "dimsMeters": [
         0.5056,
         0.6483,
-        0.1331
+        0.1362
       ]
     },
     {
       "id": "shd_28",
       "name": "Tempest",
       "class": "shield",
-      "vertices": 35946,
-      "triangles": 11982,
+      "vertices": 36018,
+      "triangles": 12006,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1630,7 +1630,7 @@
       "dimsMeters": [
         0.5123,
         0.6515,
-        0.1314
+        0.1344
       ]
     },
     {
@@ -1647,7 +1647,7 @@
       "dimsMeters": [
         0.5123,
         0.6515,
-        0.1314
+        0.1344
       ]
     },
     {
@@ -1659,8 +1659,8 @@
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.349,
-      "effMSpan": 0.498,
+      "effRSpan": 0.3373,
+      "effMSpan": 0.5255,
       "dimsMeters": [
         1.2154,
         1.584,
@@ -1693,7 +1693,7 @@
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.5059,
+      "effRSpan": 0.5686,
       "effMSpan": 0.898,
       "dimsMeters": [
         1.2154,
@@ -1710,8 +1710,8 @@
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.4039,
-      "effMSpan": 0.8941,
+      "effRSpan": 0.3922,
+      "effMSpan": 0.5333,
       "dimsMeters": [
         1.2154,
         1.584,
@@ -1727,8 +1727,8 @@
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.6706,
-      "effMSpan": 0.9333,
+      "effRSpan": 0.702,
+      "effMSpan": 0.9294,
       "dimsMeters": [
         1.1609,
         1.5831,
@@ -1744,8 +1744,8 @@
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.6078,
-      "effMSpan": 0.9412,
+      "effRSpan": 0.6784,
+      "effMSpan": 0.9216,
       "dimsMeters": [
         1.1609,
         1.5831,
@@ -1761,8 +1761,8 @@
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.6039,
-      "effMSpan": 0.9333,
+      "effRSpan": 0.6784,
+      "effMSpan": 0.9216,
       "dimsMeters": [
         1.1609,
         1.5831,
@@ -1795,8 +1795,8 @@
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.6078,
-      "effMSpan": 0.9412,
+      "effRSpan": 0.6784,
+      "effMSpan": 0.9216,
       "dimsMeters": [
         1.1609,
         1.5831,
@@ -1858,8 +1858,8 @@
       "id": "wpn_04",
       "name": "Dawn Blade",
       "class": "weapon",
-      "vertices": 21000,
-      "triangles": 7000,
+      "vertices": 21024,
+      "triangles": 7008,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1909,8 +1909,8 @@
       "id": "wpn_07",
       "name": "Sword of Storms",
       "class": "weapon",
-      "vertices": 21000,
-      "triangles": 7000,
+      "vertices": 21144,
+      "triangles": 7048,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1926,8 +1926,8 @@
       "id": "wpn_08",
       "name": "Slither",
       "class": "weapon",
-      "vertices": 17028,
-      "triangles": 5676,
+      "vertices": 17052,
+      "triangles": 5684,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1977,8 +1977,8 @@
       "id": "wpn_11",
       "name": "Saw Tooth",
       "class": "weapon",
-      "vertices": 22926,
-      "triangles": 7642,
+      "vertices": 22950,
+      "triangles": 7650,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -1994,8 +1994,8 @@
       "id": "wpn_12",
       "name": "FireBrand",
       "class": "weapon",
-      "vertices": 21330,
-      "triangles": 7110,
+      "vertices": 21354,
+      "triangles": 7118,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2062,8 +2062,8 @@
       "id": "wpn_16",
       "name": "Riptide",
       "class": "weapon",
-      "vertices": 21690,
-      "triangles": 7230,
+      "vertices": 21714,
+      "triangles": 7238,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2079,8 +2079,8 @@
       "id": "wpn_17",
       "name": "Incubus",
       "class": "weapon",
-      "vertices": 21000,
-      "triangles": 7000,
+      "vertices": 21060,
+      "triangles": 7020,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2096,8 +2096,8 @@
       "id": "wpn_18",
       "name": "Fang",
       "class": "weapon",
-      "vertices": 17028,
-      "triangles": 5676,
+      "vertices": 17052,
+      "triangles": 5684,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2113,8 +2113,8 @@
       "id": "wpn_19",
       "name": "Thorneblade",
       "class": "weapon",
-      "vertices": 21360,
-      "triangles": 7120,
+      "vertices": 21384,
+      "triangles": 7128,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2130,8 +2130,8 @@
       "id": "wpn_20",
       "name": "Lady Finger",
       "class": "weapon",
-      "vertices": 26508,
-      "triangles": 8836,
+      "vertices": 26532,
+      "triangles": 8844,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2147,8 +2147,8 @@
       "id": "wpn_21",
       "name": "Bolt",
       "class": "weapon",
-      "vertices": 21360,
-      "triangles": 7120,
+      "vertices": 21504,
+      "triangles": 7168,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2215,8 +2215,8 @@
       "id": "wpn_25",
       "name": "Glimmer",
       "class": "weapon",
-      "vertices": 21360,
-      "triangles": 7120,
+      "vertices": 21384,
+      "triangles": 7128,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2283,8 +2283,8 @@
       "id": "wpn_29",
       "name": "Ember",
       "class": "weapon",
-      "vertices": 21360,
-      "triangles": 7120,
+      "vertices": 21384,
+      "triangles": 7128,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2300,17 +2300,17 @@
       "id": "wpn_30",
       "name": "Balloon of War",
       "class": "weapon",
-      "vertices": 28272,
-      "triangles": 9424,
+      "vertices": 28320,
+      "triangles": 9440,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.5016,
-      "effMSpan": 0.0391,
+      "effRSpan": 0.5216,
+      "effMSpan": 0.0791,
       "dimsMeters": [
         0.3041,
         1.278,
-        0.0918
+        0.1074
       ]
     },
     {
@@ -2351,8 +2351,8 @@
       "id": "wpn_33",
       "name": "Frostbite",
       "class": "weapon",
-      "vertices": 20508,
-      "triangles": 6836,
+      "vertices": 20568,
+      "triangles": 6856,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2368,8 +2368,8 @@
       "id": "wpn_34",
       "name": "Nerrix",
       "class": "weapon",
-      "vertices": 16272,
-      "triangles": 5424,
+      "vertices": 16416,
+      "triangles": 5472,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2419,8 +2419,8 @@
       "id": "wpn_37",
       "name": "Khill",
       "class": "weapon",
-      "vertices": 21360,
-      "triangles": 7120,
+      "vertices": 21384,
+      "triangles": 7128,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2441,7 +2441,7 @@
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.4969,
+      "effRSpan": 0.5016,
       "effMSpan": 0.1974,
       "dimsMeters": [
         0.275,
@@ -2458,7 +2458,7 @@
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.4969,
+      "effRSpan": 0.5016,
       "effMSpan": 0.2893,
       "dimsMeters": [
         0.2849,
@@ -2470,8 +2470,8 @@
       "id": "wpn_40",
       "name": "Bobi",
       "class": "weapon",
-      "vertices": 21360,
-      "triangles": 7120,
+      "vertices": 21456,
+      "triangles": 7152,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2487,8 +2487,8 @@
       "id": "wpn_41",
       "name": "Shiver",
       "class": "weapon",
-      "vertices": 20844,
-      "triangles": 6948,
+      "vertices": 20904,
+      "triangles": 6968,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2555,8 +2555,8 @@
       "id": "wpn_45",
       "name": "Silver",
       "class": "weapon",
-      "vertices": 22710,
-      "triangles": 7570,
+      "vertices": 22734,
+      "triangles": 7578,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2606,8 +2606,8 @@
       "id": "wpn_48",
       "name": "Randor",
       "class": "weapon",
-      "vertices": 20508,
-      "triangles": 6836,
+      "vertices": 20568,
+      "triangles": 6856,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2628,7 +2628,7 @@
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.4969,
+      "effRSpan": 0.5016,
       "effMSpan": 0.1904,
       "dimsMeters": [
         0.3149,
@@ -2657,8 +2657,8 @@
       "id": "wpn_51",
       "name": "Obsidian",
       "class": "weapon",
-      "vertices": 17028,
-      "triangles": 5676,
+      "vertices": 17172,
+      "triangles": 5724,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
@@ -2674,8 +2674,8 @@
       "id": "wpn_52",
       "name": "Shard",
       "class": "weapon",
-      "vertices": 16368,
-      "triangles": 5456,
+      "vertices": 16512,
+      "triangles": 5504,
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,

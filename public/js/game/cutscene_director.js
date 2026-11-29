@@ -59,9 +59,76 @@ export function smoothstep01(t) {
 const SIRIS_SPEAKER_PROFILES = new Set(['SIRIS_DESCENDANT', 'PROLOGUE_ANCESTOR']);
 export const TOTAL_CANONICAL_CUTSCENE_BEATS = 57;
 
+export const RAIDRIAR_BLADE_SKYWARD_FALLBACKS = Object.freeze([
+  'Raidriar_Blade_Skyward',
+  'Intro_Taunt_Raidriar',
+  'Magic_Cast_Rune',
+]);
+
+export const CUTSCENE_LIGHTING_MOODS = Object.freeze({
+  STORM_TEMPEST_CLIMAX: Object.freeze({
+    id: 'STORM_TEMPEST_CLIMAX',
+    keyTintRGB: Object.freeze([0.84, 0.91, 1.0]),
+    baseAmbientBoost: 0.14,
+    peakFlashSpike: 0.86,
+  }),
+  THRONE_COBALT_STORM: Object.freeze({
+    id: 'THRONE_COBALT_STORM',
+    keyTintRGB: Object.freeze([0.66, 0.78, 0.96]),
+    baseAmbientBoost: 0.06,
+    peakFlashSpike: 0.0,
+  }),
+  BEACON_CRIMSON_GOLD: Object.freeze({
+    id: 'BEACON_CRIMSON_GOLD',
+    keyTintRGB: Object.freeze([1.0, 0.68, 0.34]),
+    baseAmbientBoost: 0.18,
+    peakFlashSpike: 0.0,
+  }),
+  OBELISK_CYAN_SEAL: Object.freeze({
+    id: 'OBELISK_CYAN_SEAL',
+    keyTintRGB: Object.freeze([0.22, 0.92, 1.0]),
+    baseAmbientBoost: 0.20,
+    peakFlashSpike: 0.0,
+  }),
+  SOUL_CELL_EMERALD_CYAN: Object.freeze({
+    id: 'SOUL_CELL_EMERALD_CYAN',
+    keyTintRGB: Object.freeze([0.16, 0.96, 0.78]),
+    baseAmbientBoost: 0.16,
+    peakFlashSpike: 0.0,
+  }),
+  REBIRTH_STEEL_CRYO: Object.freeze({
+    id: 'REBIRTH_STEEL_CRYO',
+    keyTintRGB: Object.freeze([0.54, 0.82, 1.0]),
+    baseAmbientBoost: 0.10,
+    peakFlashSpike: 0.0,
+  }),
+  HOLOGRAPHIC_DAWN_SWELL: Object.freeze({
+    id: 'HOLOGRAPHIC_DAWN_SWELL',
+    keyTintRGB: Object.freeze([0.76, 0.92, 0.68]),
+    dawnCyanRGB: Object.freeze([0.24, 0.90, 1.0]),
+    dawnGoldRGB: Object.freeze([1.0, 0.86, 0.44]),
+    baseAmbientBoost: 0.12,
+    peakFlashSpike: 0.0,
+  }),
+});
+
+/**
+ * Evaluates a normalized `[0..1]` double-flicker distant storm-cloud lightning envelope (`durationSec ~ 0.46s`):
+ * primary bolt leader peak (`u ~ 0.16`) + inter-stroke dip (`u ~ 0.34`) + secondary sheet-lightning pulse (`u ~ 0.54`).
+ */
+export function evaluateCutsceneStormFlashEnvelope(ageSec, durationSec = 0.46) {
+  if (!(ageSec > 0) || !(durationSec > 0) || ageSec >= durationSec) return 0.0;
+  const u = ageSec / durationSec;
+  const edgeTaper = Math.sin(Math.PI * u);
+  const stroke1 = Math.exp(-Math.pow((u - 0.16) / 0.085, 2.0));
+  const stroke2 = 0.86 * Math.exp(-Math.pow((u - 0.54) / 0.135, 2.0));
+  return Math.max(0.0, Math.min(1.0, (stroke1 + stroke2) * Math.min(1.0, edgeTaper * 2.4)));
+}
+
 /**
  * Compiles all beats of `sceneIdOrSpec` into a continuous real-time camera dolly, lateral drift,
- * `±2.2°` FOV breathing, and speaker/listener beat-acting timeline (`57` total beats across `SCENE_01..08C`).
+ * `±2.2°` FOV breathing, speaker/listener beat-acting, `Raidriar_Blade_Skyward` challenge staging,
+ * and `beatLightingMood` / `stormFlashTrigger` timeline (`57` total beats across `SCENE_01..08C`).
  */
 export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
   const canonicalId = resolveCanonicalCutsceneId(sceneIdOrSpec);
@@ -128,9 +195,29 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
 
     let sirisClip = beat.sirisAnim || 'idle_marshal_stand';
     let titanClip = beat.titanAnim || 'idle_marshal_stand';
+    let useRaidriarSkywardChallenge = false;
 
-    // Enrich iconic dramatic beats & boss entrances with expressive speaker gestures + attentive listener idles
-    if (beat.voiceLineId === 'vo_14_raidriar_join_me_offer') {
+    // Cycle 14: Route Raidriar's iconic Throne challenge beats + expressive boss/story beats
+    if (canonicalId === 'SCENE_01_PROLOGUE_INTRO' && (beatIndex === 0 || beatIndex === 2)) {
+      speakerActor = 'titan';
+      titanClip = 'Raidriar_Blade_Skyward';
+      useRaidriarSkywardChallenge = true;
+    } else if (canonicalId === 'SCENE_01_PROLOGUE_INTRO' && beatIndex === 1) {
+      speakerActor = 'siris';
+      titanClip = 'Raidriar_Blade_Skyward';
+      useRaidriarSkywardChallenge = true;
+    } else if (
+      canonicalId === 'SCENE_04A_THRONE_CONFRONTATION_FIRST' &&
+      (beat.voiceLineId === 'vo_08_raidriar_cycle' || beat.voiceLineId === 'vo_10_raidriar_kill_a_god')
+    ) {
+      speakerActor = 'titan';
+      titanClip = 'Raidriar_Blade_Skyward';
+      useRaidriarSkywardChallenge = true;
+    } else if (canonicalId === 'SCENE_04B_THRONE_CONFRONTATION_REBORN' && beat.voiceLineId === 'vo_12_raidriar_death_cannot_hold') {
+      speakerActor = 'titan';
+      titanClip = 'Raidriar_Blade_Skyward';
+      useRaidriarSkywardChallenge = true;
+    } else if (beat.voiceLineId === 'vo_14_raidriar_join_me_offer') {
       speakerActor = 'titan';
       titanClip = 'talk_explain';
       sirisClip = 'Dizzy_Stun_Open';
@@ -138,6 +225,12 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       speakerActor = 'siris';
       sirisClip = 'Equip_Weapon_Flourish';
       titanClip = 'Idle_Combat';
+    } else if (beat.voiceLineId === 'vo_17_raidriar_then_die') {
+      // "Then die like all the rest!" (`SCENE_05B_REFUSE_JOIN_PHASE_2` Beat 2)
+      speakerActor = 'titan';
+      titanClip = 'Raidriar_Blade_Skyward';
+      sirisClip = 'Idle_Combat';
+      useRaidriarSkywardChallenge = true;
     } else if (canonicalId === 'SCENE_07B_KUERO_INTRO' && beatIndex === 1) {
       speakerActor = 'titan';
       titanClip = 'Intro_Taunt_Kuero';
@@ -160,8 +253,9 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       titanClip = 'Death_Collapse';
     } else if (beat.kind === 'diegetic_3d_choice') {
       speakerActor = 'titan';
-      titanClip = 'idle_marshal_stand';
+      titanClip = 'Raidriar_Blade_Skyward';
       sirisClip = 'Dizzy_Stun_Open';
+      useRaidriarSkywardChallenge = true;
     } else if (beat.kind === 'fade_black') {
       sirisClip = 'Death_Collapse';
       titanClip = 'idle_marshal_stand';
@@ -170,8 +264,67 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       titanClip = canonicalId === 'SCENE_05A_ENDING_A_COMPLIANCE' ? 'idle_marshal_stand' : 'Death_Collapse';
     }
 
+    const sirisClipFallbacks = Object.freeze(
+      sirisClip === 'Idle_Combat' ? ['Idle_Combat'] : [sirisClip, 'Idle_Combat']
+    );
+    const titanClipFallbacks = useRaidriarSkywardChallenge
+      ? RAIDRIAR_BLADE_SKYWARD_FALLBACKS
+      : String(titanClip).startsWith('Intro_Taunt_')
+        ? Object.freeze([titanClip, 'Intro_Taunt', 'Idle_Combat'])
+        : Object.freeze(titanClip === 'Idle_Combat' ? ['Idle_Combat'] : [titanClip, 'Idle_Combat']);
+
     const speakerGestureClip = speakerActor === 'siris' ? sirisClip : titanClip;
     const listenerIdleClip = speakerActor === 'siris' ? titanClip : sirisClip;
+    const speakerClipFallbacks = speakerActor === 'siris' ? sirisClipFallbacks : titanClipFallbacks;
+
+    // Cycle 14: Beat-Synced Cutscene Lighting Moods & Storm Lightning Flash Triggers!
+    let beatLightingMood = 'THRONE_COBALT_STORM';
+    let stormFlashTrigger = false;
+    let thematicCue = null;
+
+    if (
+      canonicalId === 'SCENE_07B_KUERO_INTRO' ||
+      canonicalId === 'SCENE_07C_GORTOEL_INTRO' ||
+      canonicalId === 'SCENE_07D_EALOSEUM'
+    ) {
+      beatLightingMood = 'SOUL_CELL_EMERALD_CYAN';
+    } else if (canonicalId === 'SCENE_08C_EARTH_MOON_HOLOGRAM') {
+      beatLightingMood = 'HOLOGRAPHIC_DAWN_SWELL';
+      if (beatIndex === cs.beats.length - 1) thematicCue = 'LOOK_AT_WHAT_HE_GUARDS';
+    } else if (canonicalId === 'SCENE_06_ENDING_B_USURPER') {
+      beatLightingMood = 'BEACON_CRIMSON_GOLD';
+    } else if (canonicalId === 'SCENE_07A_OBELISK_ACTIVATE') {
+      beatLightingMood = 'OBELISK_CYAN_SEAL';
+    } else if (canonicalId === 'SCENE_08A_ZEROMECH_INTRO' || canonicalId === 'SCENE_08B_ARCHARIN_REVEAL') {
+      beatLightingMood = 'REBIRTH_STEEL_CRYO';
+    } else if (beat.voiceLineId === 'vo_03_cliff_avenge_vow') {
+      // "Father, I will avenge you."
+      beatLightingMood = 'STORM_TEMPEST_CLIMAX';
+      stormFlashTrigger = true;
+      thematicCue = 'FATHER_I_WILL_AVENGE_YOU';
+    } else if (canonicalId === 'SCENE_04A_THRONE_CONFRONTATION_FIRST' && beat.voiceLineId === 'vo_08_raidriar_cycle') {
+      // `gold_04` Throne Confrontation ("Your bloodline ends here" / "So, the cycle continues...")
+      beatLightingMood = 'STORM_TEMPEST_CLIMAX';
+      stormFlashTrigger = true;
+      thematicCue = 'YOUR_BLOODLINE_ENDS_HERE';
+    } else if (canonicalId === 'SCENE_04A_THRONE_CONFRONTATION_FIRST' && beat.voiceLineId === 'vo_10_raidriar_kill_a_god') {
+      beatLightingMood = 'STORM_TEMPEST_CLIMAX';
+      stormFlashTrigger = true;
+      thematicCue = 'KILL_A_GOD_CHALLENGE';
+    } else if (canonicalId === 'SCENE_04B_THRONE_CONFRONTATION_REBORN' && beat.voiceLineId === 'vo_12_raidriar_death_cannot_hold') {
+      beatLightingMood = 'STORM_TEMPEST_CLIMAX';
+      stormFlashTrigger = true;
+      thematicCue = 'DEATH_CANNOT_HOLD_ME';
+    } else if (beat.voiceLineId === 'vo_17_raidriar_then_die') {
+      // "Then die like all the rest!"
+      beatLightingMood = 'STORM_TEMPEST_CLIMAX';
+      stormFlashTrigger = true;
+      thematicCue = 'THEN_DIE_LIKE_ALL_THE_REST';
+    } else if (canonicalId === 'SCENE_01_PROLOGUE_INTRO' && beatIndex === 0) {
+      beatLightingMood = 'STORM_TEMPEST_CLIMAX';
+      stormFlashTrigger = true;
+      thematicCue = 'PROLOGUE_THRONE_CHALLENGE';
+    }
 
     const startSec = cursorSec;
     const endSec = Number((cursorSec + durationSec).toFixed(4));
@@ -182,6 +335,7 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       beatIndex,
       kind: beat.kind,
       voiceLineId: beat.voiceLineId || null,
+      thematicCue,
       subtitle:
         canonicalId === 'SCENE_08C_EARTH_MOON_HOLOGRAM' && beatIndex === cs.beats.length - 1
           ? 'Look at what he guards...'
@@ -202,8 +356,14 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       listenerActor: speakerActor === 'siris' ? 'titan' : 'siris',
       speakerGestureClip,
       listenerIdleClip,
+      speakerClipFallbacks,
       sirisClip,
       titanClip,
+      sirisClipFallbacks,
+      titanClipFallbacks,
+      beatLightingMood,
+      stormFlashTrigger,
+      stormFlashDurationSec: stormFlashTrigger ? 0.46 : 0.0,
       choices: beat.choices ? Object.freeze(beat.choices.map((c) => Object.freeze({ ...c }))) : null,
     });
   });
@@ -709,7 +869,10 @@ const PREFIX_ALIASES = Object.freeze({
   SCENE_02: 'SCENE_02_BLOODLINE_VOW',
   SCENE_03: 'SCENE_03_PLAYER_DEATH_MIDCASTLE',
   SCENE_04: 'SCENE_04A_THRONE_CONFRONTATION_FIRST',
+  SCENE_04_THRONE_CONFRONTATION: 'SCENE_04A_THRONE_CONFRONTATION_FIRST',
   SCENE_05: 'SCENE_05_JOIN_ME_DISARM_PROMPT',
+  SCENE_05_JOIN_ME_CHOICE: 'SCENE_05_JOIN_ME_DISARM_PROMPT',
+  SCENE_05B_REFUSE_JOIN: 'SCENE_05B_REFUSE_JOIN_PHASE_2',
   SCENE_06: 'SCENE_06_ENDING_B_USURPER',
   SCENE_07A: 'SCENE_07A_OBELISK_ACTIVATE',
   SCENE_07B: 'SCENE_07B_KUERO_INTRO',
@@ -1103,6 +1266,7 @@ export class CutsceneDirector {
     threeLib = null,
     actors = null,
     onBeatActing = null,
+    onLightingUpdate = null,
   } = {}) {
     this.renderer = renderer;
     this.assetLoader = assetLoader;
@@ -1110,6 +1274,7 @@ export class CutsceneDirector {
     this.threeLib = threeLib;
     this.actors = actors || { siris: null, titan: null };
     this.onBeatActing = onBeatActing;
+    this.onLightingUpdate = onLightingUpdate;
 
     this.activeSceneId = null;
     this.elapsedSec = 0;
@@ -1117,6 +1282,13 @@ export class CutsceneDirector {
     this.activeBeatIndex = -1;
     this.activeCameraShot = null;
     this.activeActingState = null;
+    this.beatLightingMood = null;
+    this.stormFlashTrigger = false;
+    this.activeLightingState = null;
+    this._stormFlashAgeSec = -1;
+    this._stormFlashDurationSec = 0.46;
+    this.stormFlashCount = 0;
+    this.stormFlashLog = [];
     this.beatTransitionLog = [];
     this.selectedChoiceOutcome = null;
     this.activeProps = [];
@@ -1133,41 +1305,161 @@ export class CutsceneDirector {
     return getCutsceneStageProps(sceneIdOrSpec);
   }
 
-  _triggerActorClip(actorInst, primaryClip, fallbackClip = 'Idle_Combat') {
+  _triggerActorClip(actorInst, primaryClip, fallbackChainOrClip = 'Idle_Combat') {
     if (!actorInst) return;
+    const rawFallbacks = Array.isArray(fallbackChainOrClip)
+      ? fallbackChainOrClip
+      : fallbackChainOrClip
+        ? [fallbackChainOrClip]
+        : [];
+    const candidates = [];
+    for (const c of [primaryClip, ...rawFallbacks, 'Idle_Combat']) {
+      if (c && !candidates.includes(c)) candidates.push(c);
+    }
+
+    let resolvedClip = primaryClip;
     if (typeof actorInst.playAnimation === 'function') {
-      const ok = actorInst.playAnimation(primaryClip, { loop: true, crossFade: 0.12 });
-      if (!ok && fallbackClip && fallbackClip !== primaryClip) {
-        actorInst.playAnimation(fallbackClip, { loop: true, crossFade: 0.12 });
+      for (const candidate of candidates) {
+        const ok = actorInst.playAnimation(candidate, { loop: true, crossFade: 0.12 });
+        if (ok) {
+          resolvedClip = candidate;
+          break;
+        }
       }
     }
     actorInst.lastDirectedClip = primaryClip;
+    actorInst.lastResolvedClip = resolvedClip;
+    actorInst.lastFallbackChain = candidates;
   }
 
   _enterBeat(beatSpec) {
     if (!beatSpec || this.activeBeatIndex === beatSpec.beatIndex) return;
     this.activeBeatIndex = beatSpec.beatIndex;
+    this.beatLightingMood = beatSpec.beatLightingMood || 'THRONE_COBALT_STORM';
+    this.stormFlashTrigger = Boolean(beatSpec.stormFlashTrigger);
+
+    if (this.stormFlashTrigger) {
+      this._stormFlashDurationSec = beatSpec.stormFlashDurationSec || 0.46;
+      this._stormFlashAgeSec = 0.001;
+      this.stormFlashCount += 1;
+      const flashEvt = {
+        sceneId: this.activeSceneId,
+        beatIndex: beatSpec.beatIndex,
+        voiceLineId: beatSpec.voiceLineId,
+        thematicCue: beatSpec.thematicCue || null,
+        subtitle: beatSpec.subtitle,
+        triggeredAtSec: Number(this.elapsedSec.toFixed(4)),
+        durationSec: this._stormFlashDurationSec,
+      };
+      this.stormFlashLog.push(flashEvt);
+      this.renderer?.triggerStormLightning?.(this._stormFlashDurationSec);
+    }
+
     const evt = {
       sceneId: this.activeSceneId,
       beatIndex: beatSpec.beatIndex,
       kind: beatSpec.kind,
       voiceLineId: beatSpec.voiceLineId,
+      thematicCue: beatSpec.thematicCue || null,
       subtitle: beatSpec.subtitle,
       speakerActor: beatSpec.speakerActor,
       listenerActor: beatSpec.listenerActor,
       speakerGestureClip: beatSpec.speakerGestureClip,
       listenerIdleClip: beatSpec.listenerIdleClip,
+      speakerClipFallbacks: beatSpec.speakerClipFallbacks,
       sirisClip: beatSpec.sirisClip,
       titanClip: beatSpec.titanClip,
+      sirisClipFallbacks: beatSpec.sirisClipFallbacks,
+      titanClipFallbacks: beatSpec.titanClipFallbacks,
+      beatLightingMood: this.beatLightingMood,
+      stormFlashTrigger: this.stormFlashTrigger,
       timestampSec: Number(this.elapsedSec.toFixed(4)),
     };
     this.activeActingState = evt;
     this.beatTransitionLog.push(evt);
 
-    this._triggerActorClip(this.actors?.siris, beatSpec.sirisClip, 'Idle_Combat');
-    this._triggerActorClip(this.actors?.titan, beatSpec.titanClip, 'Idle_Combat');
+    this._triggerActorClip(this.actors?.siris, beatSpec.sirisClip, beatSpec.sirisClipFallbacks);
+    this._triggerActorClip(this.actors?.titan, beatSpec.titanClip, beatSpec.titanClipFallbacks);
     if (typeof this.onBeatActing === 'function') {
       this.onBeatActing(evt);
+    }
+  }
+
+  _evaluateBeatLighting(beatSpec, localBeatProgress01, stepSec = 0) {
+    const moodId = beatSpec?.beatLightingMood || 'THRONE_COBALT_STORM';
+    const moodSpec = CUTSCENE_LIGHTING_MOODS[moodId] || CUTSCENE_LIGHTING_MOODS.THRONE_COBALT_STORM;
+
+    if (this._stormFlashAgeSec >= 0) {
+      this._stormFlashAgeSec += stepSec;
+      if (this._stormFlashAgeSec >= this._stormFlashDurationSec) {
+        this._stormFlashAgeSec = -1;
+      }
+    }
+
+    const stormFlashIntensity =
+      this._stormFlashAgeSec >= 0
+        ? evaluateCutsceneStormFlashEnvelope(this._stormFlashAgeSec, this._stormFlashDurationSec)
+        : 0.0;
+    const illuminationSpikeMultiplier = Number((1.0 + stormFlashIntensity * 0.86).toFixed(4));
+
+    let soulCellGlowPulse = 0.0;
+    let dawnSwellProgress01 = 0.0;
+    let keyTintRGB = [...moodSpec.keyTintRGB];
+    let ambientBoost = moodSpec.baseAmbientBoost + stormFlashIntensity * 0.54;
+
+    if (moodId === 'SOUL_CELL_EMERALD_CYAN') {
+      // Eerie emerald-cyan QIP Soul-Cell containment breath + unseal roar surge (`SCENE_07B..07D`)
+      const osc = 0.5 + 0.5 * Math.sin(this.elapsedSec * 4.8 + beatSpec.beatIndex * 1.15);
+      const roarSurge = beatSpec.beatIndex >= 1 ? 0.16 * Math.sin(Math.PI * smoothstep01(localBeatProgress01)) : 0.0;
+      soulCellGlowPulse = Math.max(0.0, Math.min(1.0, 0.32 + 0.56 * osc + roarSurge));
+      keyTintRGB = [
+        Number((0.12 + 0.08 * soulCellGlowPulse).toFixed(4)),
+        Number((0.88 + 0.12 * soulCellGlowPulse).toFixed(4)),
+        Number((0.72 + 0.18 * soulCellGlowPulse).toFixed(4)),
+      ];
+      ambientBoost = Number((moodSpec.baseAmbientBoost + 0.22 * soulCellGlowPulse).toFixed(4));
+    } else if (moodId === 'HOLOGRAPHIC_DAWN_SWELL') {
+      // Rising golden-cyan holographic dawn swell across `SCENE_08C` ("Look at what he guards...")
+      const totalDur = Math.max(0.001, this.activeTimeline?.totalDurationSec || 1.0);
+      dawnSwellProgress01 = smoothstep01(this.elapsedSec / totalDur);
+      const c0 = moodSpec.dawnCyanRGB;
+      const c1 = moodSpec.dawnGoldRGB;
+      keyTintRGB = [
+        Number((c0[0] + (c1[0] - c0[0]) * dawnSwellProgress01).toFixed(4)),
+        Number((c0[1] + (c1[1] - c0[1]) * dawnSwellProgress01).toFixed(4)),
+        Number((c0[2] + (c1[2] - c0[2]) * dawnSwellProgress01).toFixed(4)),
+      ];
+      ambientBoost = Number((moodSpec.baseAmbientBoost + 0.36 * dawnSwellProgress01).toFixed(4));
+    } else if (stormFlashIntensity > 0) {
+      keyTintRGB = [
+        Number(Math.min(1.0, moodSpec.keyTintRGB[0] + stormFlashIntensity * 0.16).toFixed(4)),
+        Number(Math.min(1.0, moodSpec.keyTintRGB[1] + stormFlashIntensity * 0.09).toFixed(4)),
+        1.0,
+      ];
+      ambientBoost = Number(ambientBoost.toFixed(4));
+    } else {
+      ambientBoost = Number(ambientBoost.toFixed(4));
+    }
+
+    this.beatLightingMood = moodId;
+    this.stormFlashTrigger = Boolean(beatSpec?.stormFlashTrigger);
+    this.activeLightingState = {
+      beatIndex: beatSpec ? beatSpec.beatIndex : -1,
+      beatLightingMood: moodId,
+      stormFlashTrigger: this.stormFlashTrigger,
+      stormFlashIntensity: Number(stormFlashIntensity.toFixed(4)),
+      illuminationSpikeMultiplier,
+      soulCellGlowPulse: Number(soulCellGlowPulse.toFixed(4)),
+      dawnSwellProgress01: Number(dawnSwellProgress01.toFixed(4)),
+      keyTintRGB,
+      ambientBoost,
+    };
+
+    if (this.renderer) {
+      this.renderer.cutsceneLightingState = this.activeLightingState;
+    }
+    if (typeof this.onLightingUpdate === 'function') {
+      this.onLightingUpdate(this.activeLightingState);
     }
   }
 
@@ -1248,6 +1540,12 @@ export class CutsceneDirector {
     this.elapsedSec = 0;
     this.activeTimeline = compileCutsceneBeatTimeline(canonicalId);
     this.activeBeatIndex = -1;
+    this.beatLightingMood = null;
+    this.stormFlashTrigger = false;
+    this.activeLightingState = null;
+    this._stormFlashAgeSec = -1;
+    this.stormFlashCount = 0;
+    this.stormFlashLog = [];
     this.selectedChoiceOutcome = null;
     this.beatTransitionLog = [];
     this.activeProps = descriptors.map((d) => ({
@@ -1261,6 +1559,7 @@ export class CutsceneDirector {
       const b0 = this.activeTimeline.beats[0];
       this._enterBeat(b0);
       this._evaluateBeatCamera(b0, 0.0);
+      this._evaluateBeatLighting(b0, 0.0, 0.0);
     }
 
     for (const prop of this.activeProps) {
@@ -1416,6 +1715,7 @@ export class CutsceneDirector {
         Math.min(1.0, (this.elapsedSec - targetBeat.startSec) / Math.max(0.001, targetBeat.durationSec))
       );
       this._evaluateBeatCamera(targetBeat, localProgress01);
+      this._evaluateBeatLighting(targetBeat, localProgress01, step);
     }
 
     if (this.activeHologramState) {
@@ -1519,12 +1819,20 @@ export class CutsceneDirector {
       this.totalDisposedCount += 1;
     }
 
+    if (this.renderer && 'cutsceneLightingState' in this.renderer) {
+      this.renderer.cutsceneLightingState = null;
+    }
+
     this.activeSceneId = null;
     this.elapsedSec = 0;
     this.activeTimeline = null;
     this.activeBeatIndex = -1;
     this.activeCameraShot = null;
     this.activeActingState = null;
+    this.beatLightingMood = null;
+    this.stormFlashTrigger = false;
+    this.activeLightingState = null;
+    this._stormFlashAgeSec = -1;
     this.selectedChoiceOutcome = null;
     this.activeProps = [];
     this.activeHologramState = null;
@@ -1539,6 +1847,15 @@ export class CutsceneDirector {
       beatCount: this.activeTimeline ? this.activeTimeline.beatCount : 0,
       totalDurationSec: this.activeTimeline ? this.activeTimeline.totalDurationSec : 0,
       isTimelineComplete: this.activeTimeline ? this.elapsedSec >= this.activeTimeline.totalDurationSec : false,
+      beatLightingMood: this.beatLightingMood,
+      stormFlashTrigger: this.stormFlashTrigger,
+      stormFlashCount: this.stormFlashCount,
+      lighting: this.activeLightingState
+        ? {
+            ...this.activeLightingState,
+            keyTintRGB: [...this.activeLightingState.keyTintRGB],
+          }
+        : null,
       camera: this.activeCameraShot
         ? {
             ...this.activeCameraShot,

@@ -4,7 +4,7 @@
     0.7578,
     0.8281
   ],
-  "fillRatioMedian": 0.7989,
+  "fillRatioMedian": 0.8008,
   "clippedIconsCount": 0,
   "failuresCount": 0,
   "failures": [],
@@ -53,5 +53,5 @@
     }
   },
   "masterCatalogSheet": "build/previews/iter05_all_shop_icons_catalog.png",
-  "elapsedSec": 0.54
+  "elapsedSec": 0.53
 }

@@ -12,14 +12,86 @@
 import { ALL_ITEMS, ITEMS_BY_ID } from "../data/items_db.js";
 
 export const SPELL_GLYPH_LABELS = Object.freeze({
-  fire: { symbol: "O", name: "FIRE", svgPath: "M 34 10 A 24 24 0 1 0 38 10.4" },
-  ice: { symbol: "┐", name: "ICE", svgPath: "M 18 14 L 46 14 L 46 58" },
-  shock: { symbol: "⚡", name: "SHOCK", svgPath: "M 44 10 L 18 32 L 46 36 L 20 58" },
-  poison: { symbol: "X", name: "POISON", svgPath: "M 16 14 L 52 54 M 52 14 L 16 54" },
-  light: { symbol: "∧", name: "LIGHT", svgPath: "M 14 56 L 34 12 L 54 56" },
-  dark: { symbol: "∨", name: "DARK", svgPath: "M 14 14 L 34 56 L 54 14" },
-  heal: { symbol: "⊔", name: "HEAL", svgPath: "M 16 14 L 16 54 L 52 54 L 52 14" },
-  shield: { symbol: "||", name: "SHIELD", svgPath: "M 22 14 L 22 56 M 46 14 L 46 56" },
+  fire: Object.freeze({
+    symbol: "O",
+    name: "FIRE",
+    spellTitle: "FIREBALL",
+    traceHint: "Circle (O)",
+    svgPath: "M 34 10 A 24 24 0 1 0 38 10.4",
+    watermarkPath: "M 100 28 A 72 72 0 1 1 94 28.3",
+    startPt: Object.freeze([100, 28]),
+    arrowPath: "M 156 54 L 168 72 L 148 68",
+  }),
+  ice: Object.freeze({
+    symbol: "┐",
+    name: "ICE",
+    spellTitle: "ICE LANCE",
+    traceHint: "Corner (┐)",
+    svgPath: "M 18 14 L 46 14 L 46 58",
+    watermarkPath: "M 48 40 L 144 40 L 144 172",
+    startPt: Object.freeze([48, 40]),
+    arrowPath: "M 134 152 L 144 172 L 154 152",
+  }),
+  shock: Object.freeze({
+    symbol: "⚡",
+    name: "SHOCK",
+    spellTitle: "SHOCK BOLT",
+    traceHint: "Bolt (⚡)",
+    svgPath: "M 44 10 L 18 32 L 46 36 L 20 58",
+    watermarkPath: "M 136 26 L 60 100 L 140 100 L 66 174",
+    startPt: Object.freeze([136, 26]),
+    arrowPath: "M 68 152 L 66 174 L 88 170",
+  }),
+  poison: Object.freeze({
+    symbol: "X",
+    name: "POISON",
+    spellTitle: "POISON CLOUD",
+    traceHint: "Cross (X)",
+    svgPath: "M 16 14 L 52 54 M 52 14 L 16 54",
+    watermarkPath: "M 44 34 L 156 166 M 156 34 L 44 166",
+    startPt: Object.freeze([44, 34]),
+    arrowPath: "M 138 158 L 156 166 L 152 146 M 62 158 L 44 166 L 48 146",
+  }),
+  light: Object.freeze({
+    symbol: "∧",
+    name: "LIGHT",
+    spellTitle: "SOLAR LIGHT",
+    traceHint: "Peak (∧)",
+    svgPath: "M 14 56 L 34 12 L 54 56",
+    watermarkPath: "M 38 166 L 100 32 L 162 166",
+    startPt: Object.freeze([38, 166]),
+    arrowPath: "M 148 152 L 162 166 L 164 145",
+  }),
+  dark: Object.freeze({
+    symbol: "∨",
+    name: "DARK",
+    spellTitle: "DARK VOID",
+    traceHint: "Valley (∨)",
+    svgPath: "M 14 14 L 34 56 L 54 14",
+    watermarkPath: "M 38 34 L 100 168 L 162 34",
+    startPt: Object.freeze([38, 34]),
+    arrowPath: "M 148 48 L 162 34 L 164 55",
+  }),
+  heal: Object.freeze({
+    symbol: "⊔",
+    name: "HEAL",
+    spellTitle: "HEAL",
+    traceHint: "Cup (⊔)",
+    svgPath: "M 16 14 L 16 54 L 52 54 L 52 14",
+    watermarkPath: "M 46 38 L 46 162 L 154 162 L 154 38",
+    startPt: Object.freeze([46, 38]),
+    arrowPath: "M 144 58 L 154 38 L 164 58",
+  }),
+  shield: Object.freeze({
+    symbol: "||",
+    name: "SHIELD",
+    spellTitle: "SHIELD WARD",
+    traceHint: "Bars (||)",
+    svgPath: "M 22 14 L 22 56 M 46 14 L 46 56",
+    watermarkPath: "M 64 34 L 64 166 M 136 34 L 136 166",
+    startPt: Object.freeze([64, 34]),
+    arrowPath: "M 54 148 L 64 166 L 74 148 M 126 148 L 136 166 L 146 148",
+  }),
 });
 
 /**
@@ -368,13 +440,18 @@ export class CombatHUD {
       </button>
 
       <button type="button" class="ib-radial-btn ib-radial-magic" data-magic-btn title="Cast Magic (E)">
-        <svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#e4f6ff" stroke-width="2.4" stroke-linecap="round" style="position:relative;z-index:2;">
+        <svg class="ib-magic-cooldown-ring" data-magic-cooldown-ring viewBox="0 0 56 56" fill="none" aria-hidden="true">
+          <circle class="ib-magic-cd-track" cx="28" cy="28" r="24" stroke-width="3" />
+          <circle class="ib-magic-cd-arc" data-magic-cd-arc cx="28" cy="28" r="24" stroke-width="3.2" stroke-dasharray="150.8" stroke-dashoffset="0" />
+        </svg>
+        <svg class="ib-magic-glyph-icon" viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="#e4f6ff" stroke-width="2.4" stroke-linecap="round" style="position:relative;z-index:2;margin-bottom:4px;">
           <circle cx="18" cy="18" r="5.5" />
           <line x1="18" y1="5" x2="18" y2="10" /><line x1="18" y1="26" x2="18" y2="31" />
           <line x1="5" y1="18" x2="10" y2="18" /><line x1="26" y1="18" x2="31" y2="18" />
           <line x1="9" y1="9" x2="12.5" y2="12.5" /><line x1="23.5" y1="23.5" x2="27" y2="27" />
           <line x1="27" y1="9" x2="23.5" y2="12.5" /><line x1="12.5" y1="23.5" x2="9" y2="27" />
         </svg>
+        <span class="ib-magic-cooldown-sec" data-magic-cooldown-sec>READY</span>
       </button>
 
       <div class="ib-dodge-btn ib-dodge-left" data-dodge-left title="Dodge Left (A)">
@@ -418,6 +495,8 @@ export class CombatHUD {
       pauseBtn: q("[data-pause-btn]"),
       superBtn: q("[data-super-btn]"),
       magicBtn: q("[data-magic-btn]"),
+      magicCdArc: q("[data-magic-cd-arc]"),
+      magicCdSec: q("[data-magic-cooldown-sec]"),
       dodgeLeft: q("[data-dodge-left]"),
       dodgeRight: q("[data-dodge-right]"),
       shieldBtn: q("[data-shield-btn]"),
@@ -626,9 +705,33 @@ export class CombatHUD {
     this.nodes.superBtn.style.background = `linear-gradient(0deg, #1b6eff ${supPct}%, #081224 ${supPct}%)`;
 
     this.nodes.magicBtn.style.display = s.hasMagicRing ? "grid" : "none";
-    const magPct = Math.max(0, Math.min(100, s.magicPct));
-    this.nodes.magicBtn.classList.toggle("is-ready", s.hasMagicRing && magPct >= 99.5);
-    this.nodes.magicBtn.style.background = `linear-gradient(0deg, #2478ff ${magPct}%, #081224 ${magPct}%)`;
+    const magPct = Math.max(0, Math.min(100, Number(s.magicPct ?? 100)));
+    const isMagReady = Boolean(s.hasMagicRing && magPct >= 99.5);
+    this.nodes.magicBtn.classList.toggle("is-ready", isMagReady);
+    this.nodes.magicBtn.classList.toggle("is-cooling", Boolean(s.hasMagicRing && !isMagReady));
+    const sweepDeg = Math.round((magPct / 100) * 360);
+    this.nodes.magicBtn.style.background = isMagReady
+      ? "radial-gradient(circle at 35% 28%, #68c8ff 0%, #1c6eff 58%, #0a2d78 100%)"
+      : `conic-gradient(from 0deg, #2478ff 0deg ${sweepDeg}deg, #081224 ${sweepDeg}deg 360deg)`;
+    if (this.nodes.magicCdArc) {
+      const dashOffset = isMagReady ? "0" : ((1 - magPct / 100) * 150.8).toFixed(1);
+      this.nodes.magicCdArc.setAttribute("stroke-dashoffset", dashOffset);
+    }
+    if (this.nodes.magicCdSec) {
+      const ringItem = s.equippedRingId
+        ? (ITEMS_BY_ID?.get?.(s.equippedRingId) || ITEMS_BY_ID?.[s.equippedRingId] || null)
+        : null;
+      const totalCdSec = Number(s.magicCooldownTotalSec || ringItem?.cooldownSec || ringItem?.cooldown || 12.0);
+      const remSec =
+        s.magicCooldownRemainingSec !== undefined && s.magicCooldownRemainingSec !== null
+          ? Math.max(0, Number(s.magicCooldownRemainingSec))
+          : Math.max(0, (1 - magPct / 100) * totalCdSec);
+      this.nodes.magicCdSec.textContent = isMagReady
+        ? "READY"
+        : remSec >= 10
+          ? `${Math.ceil(remSec)}s`
+          : `${Math.max(0.1, remSec).toFixed(1)}s`;
+    }
 
     const shieldVal = Math.max(0, Number(s.shieldHP) || 0);
     const maxShieldVal = Math.max(1, Number(s.maxShieldHP) || 1);
@@ -765,6 +868,43 @@ export class CombatHUD {
     `;
     this._runeTimerFillEl = timerWrap.querySelector("[data-rune-timer-fill]");
 
+    // Cycle 14: Subtle Golden-Cyan Watermarked Rune Tracing Guide (`opacity: 0.28`) behind `.ib-rune-draw-canvas`
+    const resolvedSpells = this._resolveEquippedRingSpells();
+    const primarySp = resolvedSpells[0] || { spellId: "fire", tier: 1 };
+    const primaryKey = String(primarySp.spellId || primarySp.spell || primarySp.id || "fire").toLowerCase();
+    const primaryGlyph = SPELL_GLYPH_LABELS[primaryKey] || SPELL_GLYPH_LABELS.fire;
+    const [sx, sy] = primaryGlyph.startPt || [100, 28];
+
+    const watermark = doc.createElement("div");
+    watermark.className = "ib-rune-watermark-guide";
+    watermark.setAttribute("data-rune-watermark", primaryKey);
+    watermark.style.opacity = "0.28";
+
+    const altSpellsText =
+      resolvedSpells.length > 1
+        ? resolvedSpells
+            .slice(1)
+            .map((sp) => {
+              const k = String(sp.spellId || sp.spell || sp.id || "fire").toLowerCase();
+              const gl = SPELL_GLYPH_LABELS[k];
+              return gl ? `${gl.name} (${gl.symbol})` : k.toUpperCase();
+            })
+            .join(" • ")
+        : "";
+
+    watermark.innerHTML = `
+      <svg class="ib-rune-watermark-svg" data-rune-watermark-svg viewBox="0 0 200 200" fill="none" aria-hidden="true">
+        <path d="${primaryGlyph.watermarkPath}" stroke="#eec462" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" />
+        <path d="${primaryGlyph.watermarkPath}" stroke="#9eeeff" stroke-width="5.5" stroke-dasharray="10 8" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="${sx}" cy="${sy}" r="7.5" fill="#ffe484" stroke="#6be4ff" stroke-width="2.5" />
+        <path d="${primaryGlyph.arrowPath}" stroke="#ffe484" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <div class="ib-rune-watermark-label" data-rune-watermark-label>TRACE RUNE: ${escapeHtml(primaryGlyph.spellTitle)}</div>
+      <div class="ib-rune-watermark-sub">${escapeHtml(primaryGlyph.traceHint)}${
+        altSpellsText ? ` • ALT: ${escapeHtml(altSpellsText)}` : ""
+      }</div>
+    `;
+
     const canvas = doc.createElement("canvas");
     canvas.className = "ib-rune-draw-canvas";
     canvas.width = 960;
@@ -773,7 +913,6 @@ export class CombatHUD {
     // Bottom-row glowing neon-blue Ring Spell Rune Guides (`U HEAL 2`, `O FIRE 2`, `X POISON 2` — step_246_shot_2!)
     const guides = doc.createElement("div");
     guides.className = "ib-rune-guides-bottom";
-    const resolvedSpells = this._resolveEquippedRingSpells();
     guides.innerHTML = resolvedSpells
       .map((sp) => {
         const key = String(sp.spellId || sp.spell || sp.id || "fire").toLowerCase();
@@ -792,7 +931,7 @@ export class CombatHUD {
       })
       .join("");
 
-    overlay.append(timerWrap, canvas, guides);
+    overlay.append(timerWrap, watermark, canvas, guides);
     this.nodes.runeHost.appendChild(overlay);
     this._bindRuneCanvasInput(canvas);
   }
@@ -953,8 +1092,11 @@ export class CombatHUD {
 
   _resolveEquippedRingSpells() {
     const s = this.state;
-    if (s.equippedRingId && ITEMS_BY_ID?.get?.(s.equippedRingId)?.spells?.length) {
-      return ITEMS_BY_ID.get(s.equippedRingId).spells;
+    const eqRing = s.equippedRingId
+      ? (ITEMS_BY_ID?.get?.(s.equippedRingId) || ITEMS_BY_ID?.[s.equippedRingId] || null)
+      : null;
+    if (eqRing?.spells?.length) {
+      return eqRing.spells;
     }
     const raw = s.equippedRingSpells?.length ? s.equippedRingSpells : ["fire"];
     if (typeof raw[0] === "object" && raw[0] !== null) return raw;

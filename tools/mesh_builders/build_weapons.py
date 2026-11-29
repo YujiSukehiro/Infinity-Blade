@@ -1553,6 +1553,21 @@ def build_balloon_of_war(item: dict) -> MultiMatGLBBuilder:
     nozzle.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
     nozzle.apply_translation([0.0, -0.162, 0.0])
     b.add_mesh(nozzle, mat_knot_matte, crease_deg=65.0)
+
+    # Glowing Crimson-Magenta Drain Signet Core tucked between the pinched guard spheres (`wpn_30` `drain: 40`!)
+    mat_drain_core = MatSpec(
+        name="BalloonDrainCore",
+        base_color=[1.0, 0.14, 0.44, 1.0],
+        metallic=0.08,
+        roughness=0.06,
+        emissive=[0.92, 0.08, 0.34],
+        tex_set=None,
+    )
+    for zs_d in (-0.046, +0.046):
+        d_gem = make_octahedron(radius=0.014)
+        d_gem.apply_scale([1.0, 1.25, 0.55])
+        d_gem.apply_translation([0.0, 0.106, zs_d])
+        b.add_mesh(d_gem, mat_drain_core, crease_deg=24.0)
     return b
 
 
@@ -1932,13 +1947,32 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
         tex_set="mat_aged_leather_mail",
     )
 
+    CANONICAL_ELEM_COLORS = {
+        "fire":   ("#FF4D12", [1.04, 0.26, 0.03]),
+        "ice":    ("#5CEBFF", [0.16, 0.88, 1.12]),
+        "shock":  ("#4F8BFF", [0.24, 0.62, 1.16]),
+        "poison": ("#4CFF6E", [0.22, 1.04, 0.14]),
+        "light":  ("#FFF08A", [1.12, 0.98, 0.44]),
+        "dark":   ("#BA38FF", [0.78, 0.12, 1.14]),
+        "drain":  ("#FF1755", [0.96, 0.08, 0.34]),
+    }
+    el_info = item.get("element") or {}
+    el_type = str(el_info.get("type", "")).lower() if isinstance(el_info, dict) else ""
     emi_intensity = float(rec.get("emissiveIntensity", 0.0))
-    emi_rgb = hex_to_rgb(rec.get("emissiveHex", "#000000"), scale=min(1.05, emi_intensity * 0.44)) if emi_intensity > 0.05 else [0.0, 0.0, 0.0]
+    if el_type in CANONICAL_ELEM_COLORS:
+        emi_hex_eff, canonical_rgb = CANONICAL_ELEM_COLORS[el_type]
+        emi_intensity = max(emi_intensity, 1.35)
+        boost = min(1.12, max(0.76, emi_intensity * 0.44))
+        emi_rgb = [round(c * boost, 4) for c in canonical_rgb]
+    else:
+        emi_hex_eff = rec.get("emissiveHex", "#FFFFFF")
+        emi_rgb = hex_to_rgb(rec.get("emissiveHex", "#000000"), scale=min(1.05, emi_intensity * 0.44)) if emi_intensity > 0.05 else [0.0, 0.0, 0.0]
+
     mat_emissive = MatSpec(
         name=f"{wid}_ElementalInlay",
-        base_color=hex_to_rgba(rec.get("emissiveHex", "#FFFFFF")),
-        metallic=0.12,
-        roughness=0.10,
+        base_color=hex_to_rgba(emi_hex_eff),
+        metallic=0.10,
+        roughness=0.08,
         emissive=emi_rgb,
         tex_set=None,
     )
@@ -2344,6 +2378,36 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
         if emi_intensity > 0.05:
             for rg in build_etched_pangean_rune_glyphs(ys, x_curve, half_ws, half_ts, length, n_glyphs=12):
                 b.add_mesh(rg, mat_emissive, crease_deg=32.0)
+            # Element-specific 3D Ricasso Emitter / Crystal / Starburst Silhouette Geometry (`Cycle 14` 6-Element Craft!)
+            ht_r0 = float(np.interp(0.155, ys, half_ts))
+            if el_type == "ice":
+                for sgn_i in (-1.0, 1.0):
+                    ic_shard = trimesh.creation.cone(radius=0.012, height=0.115, sections=5)
+                    ic_shard.apply_transform(trimesh.transformations.rotation_matrix(-math.pi * 0.5, [1, 0, 0]))
+                    ic_shard.apply_transform(trimesh.transformations.rotation_matrix(-sgn_i * 0.28, [0, 0, 1]))
+                    ic_shard.apply_translation([sgn_i * width * 0.38, 0.125, 0.0])
+                    b.add_mesh(ic_shard, mat_emissive, crease_deg=20.0)
+            elif el_type == "shock":
+                for ai_s in range(4):
+                    sgn_s = 1.0 if ai_s % 2 == 0 else -1.0
+                    arc_b = trimesh.creation.box(extents=[width * 0.42, 0.008, ht_r0 * 1.95])
+                    arc_b.apply_transform(trimesh.transformations.rotation_matrix(sgn_s * 0.58, [0, 0, 1]))
+                    arc_b.apply_translation([sgn_s * width * 0.14, 0.140 + 0.032 * ai_s, 0.0])
+                    b.add_mesh(arc_b, mat_emissive, crease_deg=24.0)
+            elif el_type == "light":
+                # 4-Ray Radiant Pangean Solar Starburst Escutcheon (`wpn_40` Bobi)!
+                for ra_l in (0.0, math.pi * 0.5, math.pi, math.pi * 1.5):
+                    s_ray = trimesh.creation.cone(radius=0.012, height=0.064 if abs(math.cos(ra_l)) < 0.5 else 0.046, sections=4)
+                    s_ray.apply_transform(trimesh.transformations.rotation_matrix(-math.pi * 0.5, [1, 0, 0]))
+                    s_ray.apply_transform(trimesh.transformations.rotation_matrix(ra_l, [0, 0, 1]))
+                    s_ray.apply_scale([1.0, 1.0, max(0.45, ht_r0 * 75.0)])
+                    s_ray.apply_translation([0.0, 0.175, 0.0])
+                    b.add_mesh(s_ray, mat_emissive, crease_deg=22.0)
+            elif el_type in ("dark", "fire", "poison", "drain"):
+                sig_gem = make_octahedron(radius=min(0.018, width * 0.28))
+                sig_gem.apply_scale([1.0, 1.45, max(0.42, (ht_r0 * 2.1) / 0.030)])
+                sig_gem.apply_translation([0.0, 0.148, 0.0])
+                b.add_mesh(sig_gem, mat_emissive, crease_deg=22.0)
         elif float(pal["metallic"]) > 0.62 and length >= 0.82:
             # Starter & mid-tier forged knightly blades (`wpn_01` Steel Sword, `wpn_09` Oathborn, `wpn_10` Claymourn, `wpn_42` Ricochet)
             # get subtle non-emissive damascene/trim-metal etched Pangean maker's runes inside the deep fuller!

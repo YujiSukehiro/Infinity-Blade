@@ -1925,7 +1925,7 @@ test("Cycle 13: 6-Element vfx.spawnElementalHitBurst (+ isResisted steel puff), 
     "assets/models/equipment/siris_arm_04.glb"
   );
   assert.equal(knightArmorMat.userData.ibFresnelRimPolish, true);
-  assert.ok(knightArmorMat.sheen >= 0.30, "Character steel armor must enable grazing Fresnel sheen");
+  assert.ok(knightArmorMat.sheen >= 0.12 && knightArmorMat.sheen <= 0.20, `Character steel armor sheen must stay moderated in [0.12, 0.20], got ${knightArmorMat.sheen}`);
 
   // 3. Verify `vfx.spawnElementalHitBurst(worldPos, elementType, isResisted)` across all 6 canonical elements + resisted puff!
   const vfx = new SlashTrailAndParticleSystem(null);
@@ -1960,4 +1960,46 @@ test("Cycle 13: 6-Element vfx.spawnElementalHitBurst (+ isResisted steel puff), 
   assert.equal(vfx.spellConstructs.length, 0, "Resisted elemental strike must NOT emit 3D lightning construct");
   assert.equal(vfx.shockwaves.length, 0, "Resisted elemental strike must NOT emit shockwave");
   assert.ok(vfx.particles.length >= 12 && vfx.particles.every((p) => p.isResistedPuff === true && p.r < 1.1 && p.g < 1.1 && p.b < 1.1));
+});
+
+test("Cycle 14: Distant Citadel spire skylines & misty mountains, NODE_03B 5-bay open Gothic colonnade (<45k tris) & <=0.11 clamped Fresnel rim", async () => {
+  const { upgradeToPhysicalMaterial, MAX_FRESNEL_RIM_LINEAR } = await import("../public/js/engine/renderer_pbr.js");
+  const { parseGLB } = await import("../public/js/engine/gltf_loader.js");
+
+  // 1. Verify MAX_FRESNEL_RIM_LINEAR <= 0.11 & roughness-modulated shader clamp (`1.0 - roughnessFactor`, `min( vec3( 0.11 )`)
+  assert.ok(MAX_FRESNEL_RIM_LINEAR <= 0.11, `Expected MAX_FRESNEL_RIM_LINEAR <= 0.11, got ${MAX_FRESNEL_RIM_LINEAR}`);
+  const steelMat = upgradeToPhysicalMaterial(
+    new THREE.MeshStandardMaterial({ name: "mat_forged_steel", metalness: 0.88, roughness: 0.28 }),
+    "assets/models/equipment/siris_arm_04.glb"
+  );
+  assert.equal(steelMat.userData.ibMaxFresnelRimLinear, 0.11);
+  const mockShader = { fragmentShader: "void main() {\n#include <lights_fragment_end>\n}" };
+  steelMat.onBeforeCompile(mockShader);
+  assert.ok(mockShader.fragmentShader.includes("1.0 - roughnessFactor"), "Fresnel rim shader must modulate by (1.0 - roughnessFactor)");
+  assert.ok(mockShader.fragmentShader.includes("min( vec3( 0.11 )"), "Fresnel rim shader must clamp additive contribution <= 0.11 linear");
+
+  // 2. Verify all 7 exterior Citadel arenas include distant Cathedral spire & misty mountain materials within < 45k tris!
+  const castleData = JSON.parse(fs.readFileSync(path.join(WORKSPACE, "public/assets/data/castle_nodes.json"), "utf-8"));
+  const spireNodes = ["NODE_01", "NODE_02", "NODE_03A", "NODE_03B", "NODE_04", "NODE_05", "NODE_08"];
+  for (const nodeId of spireNodes) {
+    const spec = castleData.nodes[nodeId];
+    const buf = fs.readFileSync(path.join(WORKSPACE, "public", spec.modelPath));
+    const parsed = parseGLB(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+    let tris = 0;
+    for (const m of parsed.meshes || []) {
+      for (const p of m.primitives || []) {
+        tris += p.indices ? p.indices.length / 3 : p.vertexCount / 3;
+      }
+    }
+    assert.ok(tris >= 25000 && tris < 45000, `${nodeId} tris out of [25k, 45k) budget: ${tris}`);
+    const mats = new Set((parsed.materials || []).map((m) => m.name));
+    for (const req of ["misty_distant_mountain", "distant_citadel_stone", "roof_slate"]) {
+      assert.ok(mats.has(req), `${nodeId} must include distant Citadel spire & misty mountain material '${req}'`);
+    }
+    if (nodeId === "NODE_03B") {
+      for (const req03b of ["vault_marble", "courtyard_stone", "brazier_ember"]) {
+        assert.ok(mats.has(req03b), `NODE_03B open Gothic colonnade must include '${req03b}'`);
+      }
+    }
+  }
 });

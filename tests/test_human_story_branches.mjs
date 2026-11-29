@@ -39,16 +39,20 @@ import { grantFreeItemDrop, equipItem } from '../public/js/game/progression_xp.j
 import {
   ALL_18_CUTSCENE_IDS,
   CITADEL_BEACON_PINS,
+  CUTSCENE_LIGHTING_MOODS,
   CUTSCENE_OTS_CINEMATOGRAPHY,
   CUTSCENE_STAGE_PROPS,
   CUTSCENE_STORYBOARD_SPECS,
   CutsceneDirector,
   HOLOGRAM_CONTINENT_REGIONS,
+  RAIDRIAR_BLADE_SKYWARD_FALLBACKS,
   TOTAL_CANONICAL_CUTSCENE_BEATS,
   compileCutsceneBeatTimeline,
+  evaluateCutsceneStormFlashEnvelope,
   evaluateSightlineAndProjection,
   getCutsceneStageProps,
   isHologramContinentLatLon,
+  resolveCanonicalCutsceneId,
 } from '../public/js/game/cutscene_director.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -1316,4 +1320,174 @@ test('Cycle 13 Full 18-Cutscene / 57-Beat Continuous 60 Hz Stepping: Smoothstep 
   assert.equal(earthHoloEvt?.speakerGestureClip, 'talk_explain');
 
   game.destroy();
+});
+
+/* -------------------------------------------------------------------------- */
+/* 7. Cycle 14 Raidriar_Blade_Skyward Staging & Beat-Synced Storm/Dawn Moods  */
+/* -------------------------------------------------------------------------- */
+
+test('Cycle 14 Raidriar_Blade_Skyward Challenge Staging, Climactic Storm Lightning Spikes, Emerald-Cyan Soul-Cell Pulses & SCENE_08C Dawn Swell', async () => {
+  // 1) Verify exact `RAIDRIAR_BLADE_SKYWARD_FALLBACKS` chain & shorthand cutscene aliases
+  assert.deepEqual(
+    RAIDRIAR_BLADE_SKYWARD_FALLBACKS,
+    ['Raidriar_Blade_Skyward', 'Intro_Taunt_Raidriar', 'Magic_Cast_Rune'],
+    'Raidriar_Blade_Skyward must expose exact 3-clip fallback chain'
+  );
+  assert.equal(resolveCanonicalCutsceneId('SCENE_04_THRONE_CONFRONTATION'), 'SCENE_04A_THRONE_CONFRONTATION_FIRST');
+  assert.equal(resolveCanonicalCutsceneId('SCENE_05_JOIN_ME_CHOICE'), 'SCENE_05_JOIN_ME_DISARM_PROMPT');
+  assert.ok(CUTSCENE_LIGHTING_MOODS.STORM_TEMPEST_CLIMAX);
+  assert.ok(CUTSCENE_LIGHTING_MOODS.SOUL_CELL_EMERALD_CYAN);
+  assert.ok(CUTSCENE_LIGHTING_MOODS.HOLOGRAPHIC_DAWN_SWELL);
+
+  // Double-flicker storm lightning envelope shape check (`u ~ 0.16` primary bolt, `u ~ 0.54` secondary sheet)
+  assert.equal(evaluateCutsceneStormFlashEnvelope(0.0, 0.46), 0.0);
+  assert.ok(evaluateCutsceneStormFlashEnvelope(0.074, 0.46) > 0.85, 'Primary bolt stroke must peak > 0.85');
+  assert.ok(evaluateCutsceneStormFlashEnvelope(0.248, 0.46) > 0.70, 'Secondary sheet-lightning stroke must peak > 0.70');
+  assert.equal(evaluateCutsceneStormFlashEnvelope(0.46, 0.46), 0.0);
+
+  // 2) Verify Raidriar Throne Challenge beats route to `Raidriar_Blade_Skyward` + fallback chain
+  const tlPrologue = compileCutsceneBeatTimeline('SCENE_01_PROLOGUE_INTRO');
+  assert.equal(tlPrologue.beats[0].titanClip, 'Raidriar_Blade_Skyward');
+  assert.deepEqual(tlPrologue.beats[0].titanClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
+  assert.equal(tlPrologue.beats[2].titanClip, 'Raidriar_Blade_Skyward');
+  assert.deepEqual(tlPrologue.beats[2].titanClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
+
+  const tlThrone = compileCutsceneBeatTimeline('SCENE_04_THRONE_CONFRONTATION');
+  assert.equal(tlThrone.beats[0].titanClip, 'Raidriar_Blade_Skyward');
+  assert.equal(tlThrone.beats[0].thematicCue, 'YOUR_BLOODLINE_ENDS_HERE');
+  assert.deepEqual(tlThrone.beats[0].titanClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
+  assert.equal(tlThrone.beats[2].titanClip, 'Raidriar_Blade_Skyward');
+
+  const tlReborn = compileCutsceneBeatTimeline('SCENE_04B_THRONE_CONFRONTATION_REBORN');
+  assert.equal(tlReborn.beats[1].titanClip, 'Raidriar_Blade_Skyward');
+  assert.deepEqual(tlReborn.beats[1].titanClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
+
+  const tlJoinPrompt = compileCutsceneBeatTimeline('SCENE_05_JOIN_ME_CHOICE');
+  assert.equal(tlJoinPrompt.beats[2].titanClip, 'Raidriar_Blade_Skyward');
+  assert.deepEqual(tlJoinPrompt.beats[2].titanClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
+
+  const tlRefuse = compileCutsceneBeatTimeline('SCENE_05B_REFUSE_JOIN_PHASE_2');
+  assert.equal(tlRefuse.beats[2].voiceLineId, 'vo_17_raidriar_then_die');
+  assert.match(tlRefuse.beats[2].subtitle, /Then die like all the rest/i);
+  assert.equal(tlRefuse.beats[2].titanClip, 'Raidriar_Blade_Skyward');
+  assert.deepEqual(tlRefuse.beats[2].titanClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
+
+  // 3) Verify live fallback chain resolution (`Raidriar_Blade_Skyward` -> `Intro_Taunt_Raidriar` -> `Magic_Cast_Rune`)
+  for (const [supportedSet, expectedResolved] of [
+    [new Set(['Raidriar_Blade_Skyward', 'Intro_Taunt_Raidriar', 'Magic_Cast_Rune']), 'Raidriar_Blade_Skyward'],
+    [new Set(['Intro_Taunt_Raidriar', 'Magic_Cast_Rune']), 'Intro_Taunt_Raidriar'],
+    [new Set(['Magic_Cast_Rune']), 'Magic_Cast_Rune'],
+  ]) {
+    const titanActor = {
+      playAnimation(clip) {
+        return supportedSet.has(clip);
+      },
+    };
+    const fallbackDirector = new CutsceneDirector({ actors: { siris: null, titan: titanActor } });
+    await fallbackDirector.mountScene('SCENE_04A_THRONE_CONFRONTATION_FIRST');
+    assert.equal(titanActor.lastDirectedClip, 'Raidriar_Blade_Skyward');
+    assert.equal(titanActor.lastResolvedClip, expectedResolved);
+    fallbackDirector.disposeScene();
+  }
+
+  // 4) Verify Climactic Storm Lightning Spikes across 60 Hz stepping on:
+  //    - `SCENE_02_BLOODLINE_VOW` ("Father, I will avenge you.")
+  //    - `SCENE_04A_THRONE_CONFRONTATION_FIRST` ("Your bloodline ends here" / Throne Confrontation)
+  //    - `SCENE_05B_REFUSE_JOIN_PHASE_2` ("Then die like all the rest!")
+  const dt = 1 / 60;
+  let rendererStormTriggers = 0;
+  const mockRenderer = {
+    triggerStormLightning(dur) {
+      assert.ok(dur >= 0.4, 'Storm lightning duration must be >= 0.40s');
+      rendererStormTriggers += 1;
+    },
+  };
+  const lightingDirector = new CutsceneDirector({ renderer: mockRenderer });
+
+  for (const [sceneId, expectedCue] of [
+    ['SCENE_02_BLOODLINE_VOW', 'FATHER_I_WILL_AVENGE_YOU'],
+    ['SCENE_04A_THRONE_CONFRONTATION_FIRST', 'YOUR_BLOODLINE_ENDS_HERE'],
+    ['SCENE_05B_REFUSE_JOIN_PHASE_2', 'THEN_DIE_LIKE_ALL_THE_REST'],
+  ]) {
+    const beforeTriggers = rendererStormTriggers;
+    let snap = await lightingDirector.mountScene(sceneId);
+    let peakFlashIntensity = snap.lighting?.stormFlashIntensity || 0;
+    let peakSpikeMult = snap.lighting?.illuminationSpikeMultiplier || 1;
+    let sawStormMood = snap.beatLightingMood === 'STORM_TEMPEST_CLIMAX' && snap.stormFlashTrigger === true;
+
+    while (!snap.isTimelineComplete) {
+      snap = lightingDirector.update(dt);
+      if (snap.beatLightingMood === 'STORM_TEMPEST_CLIMAX' && snap.stormFlashTrigger) {
+        sawStormMood = true;
+      }
+      peakFlashIntensity = Math.max(peakFlashIntensity, snap.lighting.stormFlashIntensity);
+      peakSpikeMult = Math.max(peakSpikeMult, snap.lighting.illuminationSpikeMultiplier);
+    }
+
+    assert.equal(sawStormMood, true, `${sceneId} must activate STORM_TEMPEST_CLIMAX & stormFlashTrigger`);
+    assert.ok(
+      lightingDirector.stormFlashLog.some((f) => f.thematicCue === expectedCue),
+      `${sceneId} must log storm flash for ${expectedCue}`
+    );
+    assert.ok(rendererStormTriggers > beforeTriggers, `${sceneId} must invoke renderer.triggerStormLightning`);
+    assert.ok(
+      peakFlashIntensity > 0.85 && peakSpikeMult > 1.70,
+      `${sceneId} storm lightning must spike illumination (peakFlash=${peakFlashIntensity}, mult=${peakSpikeMult})`
+    );
+    assert.equal(snap.lighting.stormFlashIntensity, 0, `${sceneId} storm flash must decay cleanly back to 0`);
+    lightingDirector.disposeScene();
+  }
+
+  // 5) Verify Eerie Emerald-Cyan Soul-Cell Glow Pulses across `SCENE_07B..07D` (`Kuero`, `Gortoel`, `Ealoseum`)
+  for (const soulSceneId of ['SCENE_07B_KUERO_INTRO', 'SCENE_07C_GORTOEL_INTRO', 'SCENE_07D_EALOSEUM']) {
+    let snap = await lightingDirector.mountScene(soulSceneId);
+    let minPulse = snap.lighting.soulCellGlowPulse;
+    let maxPulse = snap.lighting.soulCellGlowPulse;
+
+    while (!snap.isTimelineComplete) {
+      snap = lightingDirector.update(dt);
+      assert.equal(snap.beatLightingMood, 'SOUL_CELL_EMERALD_CYAN');
+      assert.equal(snap.stormFlashTrigger, false);
+      const [r, g, b] = snap.lighting.keyTintRGB;
+      assert.ok(g > 0.85 && b > 0.70 && r < 0.30, `${soulSceneId} must maintain emerald-cyan tint (got ${r},${g},${b})`);
+      minPulse = Math.min(minPulse, snap.lighting.soulCellGlowPulse);
+      maxPulse = Math.max(maxPulse, snap.lighting.soulCellGlowPulse);
+    }
+    assert.ok(
+      maxPulse - minPulse >= 0.35,
+      `${soulSceneId} emerald-cyan Soul-Cell glow must pulse dynamically (span=${(maxPulse - minPulse).toFixed(3)})`
+    );
+    lightingDirector.disposeScene();
+  }
+
+  // 6) Verify Rising Golden-Cyan Holographic Dawn Swell on `SCENE_08C_EARTH_MOON_HOLOGRAM`
+  let snap08C = await lightingDirector.mountScene('SCENE_08C_EARTH_MOON_HOLOGRAM');
+  assert.equal(snap08C.beatLightingMood, 'HOLOGRAPHIC_DAWN_SWELL');
+  const startDawn = snap08C.lighting.dawnSwellProgress01;
+  const startRedWarmth = snap08C.lighting.keyTintRGB[0];
+  const startAmbientBoost = snap08C.lighting.ambientBoost;
+  let prevDawn = startDawn;
+
+  while (!snap08C.isTimelineComplete) {
+    snap08C = lightingDirector.update(dt);
+    assert.equal(snap08C.beatLightingMood, 'HOLOGRAPHIC_DAWN_SWELL');
+    assert.ok(
+      snap08C.lighting.dawnSwellProgress01 + 1e-6 >= prevDawn,
+      'SCENE_08C dawnSwellProgress01 must rise monotonically'
+    );
+    prevDawn = snap08C.lighting.dawnSwellProgress01;
+  }
+
+  assert.equal(startDawn, 0, 'SCENE_08C dawn swell must start at 0.0');
+  assert.ok(snap08C.lighting.dawnSwellProgress01 >= 0.99, 'SCENE_08C dawn swell must reach >= 0.99 at culmination');
+  assert.ok(
+    startRedWarmth < 0.30 && snap08C.lighting.keyTintRGB[0] > 0.95,
+    'SCENE_08C keyTintRGB must swell from deep cyan into warm golden-cyan dawn'
+  );
+  assert.ok(
+    snap08C.lighting.ambientBoost > startAmbientBoost + 0.30,
+    'SCENE_08C ambientBoost must rise across the Earth & Shattered Moon reveal'
+  );
+  lightingDirector.disposeScene();
+  assert.equal(mockRenderer.cutsceneLightingState, null, 'disposeScene() must clear renderer.cutsceneLightingState');
 });

@@ -148,6 +148,20 @@ MATERIAL_PRESETS = {
         "roughnessFactor": 0.91,
         "uv_scale": 0.38,
     },
+    "misty_distant_mountain": {
+        "tex_set": "env_ruin_ground",
+        "baseColorFactor": [0.45, 0.50, 0.58, 1.0],
+        "metallicFactor": 0.02,
+        "roughnessFactor": 0.96,
+        "uv_scale": 0.22,
+    },
+    "distant_citadel_stone": {
+        "tex_set": "env_bricks",
+        "baseColorFactor": [0.58, 0.56, 0.54, 1.0],
+        "metallicFactor": 0.04,
+        "roughnessFactor": 0.88,
+        "uv_scale": 0.42,
+    },
     "coliseum_arena_sand": {
         "tex_set": "env_ruin_ground",
         "baseColorFactor": [0.85, 0.72, 0.48, 1.0],
@@ -1756,6 +1770,76 @@ def add_citadel_castle_keep_tower(b: "MultiMaterialSceneBuilder", x: float, y: f
     b.add("roof_slate", cone_part(radius * 1.24, radius * 1.85, secs, [x, y + height + 1.05, z]))
 
 
+def add_distant_citadel_spire_skyline(
+    b: "MultiMaterialSceneBuilder",
+    x_focus: float = -0.8,
+    y_base: float = -2.2,
+    z_focus: float = 19.5,
+    seed: int = 505,
+    with_outer_mountains: bool = True,
+) -> None:
+    """
+    Cycle 14 Distant Grand Citadel Cathedral Spire Complex & Layered Misty Mountain Ridges (`gold_02` & `gold_04`, `< 820` tris):
+      - Outer atmospheric misty mountain ridge ring (`r = 21..35m`, cool aerial-perspective slate-blue rock)
+      - Soaring octagonal/square Gothic Cathedral Belfry & Conical Slate Spire (`y_peak ~ +23.5m`)
+      - Pointed Gothic portal arch, vertical lancet window slits, 4 corner pinnacle spirelets & 4 flying buttress flyers
+      - Flanking octagonal Citadel spire turrets (`L/R`) creating a multi-tiered Gothic castle skyline!
+    """
+    if with_outer_mountains:
+        b.add(
+            "misty_distant_mountain",
+            build_displaced_cliff_ring(
+                inner_r=20.8,
+                outer_r=34.8,
+                z_center=z_focus * 0.22,
+                y_base=-5.8,
+                peak_h=14.2,
+                n_theta=32,
+                n_rad=5,
+                seed=seed + 77,
+            ),
+        )
+
+    stone: list[trimesh.Trimesh] = [
+        # Main lower cathedral keep shaft + upper octagonal clerestory belfry
+        frustum_part(6.2, 5.6, 5.4, 5.0, 12.6, [x_focus, y_base, z_focus]),
+        box_part([6.0, 0.34, 5.4], [x_focus, y_base + 12.6, z_focus]),
+        cyl_part(2.25, 6.2, 8, [x_focus, y_base + 15.7, z_focus]),
+        cyl_part(2.48, 0.42, 8, [x_focus, y_base + 18.8, z_focus]),
+    ]
+    trim: list[trimesh.Trimesh] = []
+    slits: list[trimesh.Trimesh] = [
+        # Grand recessed pointed Gothic portal & tall clerestory lancet window slits facing camera (`-Z` pre-flip)
+        box_part([1.85, 4.2, 0.28], [x_focus, y_base + 3.4, z_focus - 2.68]),
+        cone_part(0.95, 1.55, 5, [x_focus, y_base + 5.5, z_focus - 2.68]),
+        box_part([0.62, 4.4, 0.24], [x_focus, y_base + 9.4, z_focus - 2.52]),
+    ]
+    for sx in (-1.0, 1.0):
+        slits.append(box_part([0.48, 3.8, 0.24], [x_focus + sx * 1.65, y_base + 9.1, z_focus - 2.52]))
+        slits.append(box_part([0.42, 3.2, 0.22], [x_focus + sx * 1.15, y_base + 15.6, z_focus - 2.12]))
+        # Double-tier Gothic flying buttress flyers + outer buttress piers + corner spirelet pinnacles!
+        stone.append(frustum_part(1.15, 1.25, 0.82, 0.92, 11.8, [x_focus + sx * 4.65, y_base, z_focus - 0.35]))
+        trim.append(box_part([2.45, 0.38, 0.52], [x_focus + sx * 3.55, y_base + 8.6, z_focus - 0.35], rot_z=-sx * 0.48))
+        trim.append(box_part([2.35, 0.34, 0.46], [x_focus + sx * 3.35, y_base + 11.6, z_focus - 0.35], rot_z=-sx * 0.44))
+        trim.append(cone_part(0.48, 2.5, 5, [x_focus + sx * 4.65, y_base + 11.8, z_focus - 0.35]))
+        trim.append(cone_part(0.46, 2.4, 5, [x_focus + sx * 2.45, y_base + 12.8, z_focus - 2.25]))
+
+    slates: list[trimesh.Trimesh] = [
+        cone_part(2.68, 7.6, 8, [x_focus, y_base + 19.0, z_focus]),
+    ]
+    # Flanking secondary Gothic Citadel spire turrets (`gold_02` cluster silhouette!)
+    for fx, fz, fh, fr in ((x_focus - 5.8, z_focus - 1.8, 14.8, 1.65), (x_focus + 5.6, z_focus + 1.4, 13.6, 1.55)):
+        stone.append(cyl_part(fr, fh, 8, [fx, y_base + fh * 0.5, fz]))
+        trim.append(cyl_part(fr * 1.14, 0.44, 8, [fx, y_base + fh, fz]))
+        slits.append(box_part([0.38, 2.6, 0.22], [fx, y_base + fh * 0.68, fz - fr * 0.96]))
+        slates.append(cone_part(fr * 1.25, fr * 2.65, 8, [fx, y_base + fh + 0.22, fz]))
+
+    b.add("distant_citadel_stone", stone)
+    b.add("courtyard_stone", trim)
+    b.add("obsidian_matte", slits)
+    b.add("roof_slate", slates)
+
+
 def add_exterior_citadel_horizon(
     b: "MultiMaterialSceneBuilder",
     inner_r: float = 12.8,
@@ -1763,12 +1847,29 @@ def add_exterior_citadel_horizon(
     z_center: float = 1.5,
     seed: int = 505,
     tower_coords: list[tuple[float, float, float, float, float]] | None = None,
+    with_spire_skyline: bool = False,
+    open_vista_archway: bool = False,
+    spire_x: float = -0.8,
+    spire_z: float = 19.8,
 ) -> None:
     """
     Surrounds exterior/courtyard/bridge/balcony stages with craggy 3D cliff mountains,
-    lancet-pierced & crenellated Citadel curtain walls, and multi-story stone castle keeps (`gold_02`!).
+    lancet-pierced & crenellated Citadel curtain walls, multi-story stone castle keeps,
+    and (`Cycle 14`) distant Cathedral Spire skylines & layered misty mountain ridges (`gold_02`!).
     """
-    b.add("mossy_cliff_rock", build_displaced_cliff_ring(inner_r, outer_r, z_center, y_base=-4.5, peak_h=8.2, n_theta=48, n_rad=8, seed=seed))
+    b.add(
+        "mossy_cliff_rock",
+        build_displaced_cliff_ring(
+            inner_r,
+            outer_r,
+            z_center,
+            y_base=-5.2 if open_vista_archway else -4.5,
+            peak_h=6.8 if open_vista_archway else 8.2,
+            n_theta=44,
+            n_rad=7,
+            seed=seed,
+        ),
+    )
     if tower_coords is None:
         tower_coords = [
             (-11.8, -2.5, 11.5, 2.35, 13.5),
@@ -1778,19 +1879,24 @@ def add_exterior_citadel_horizon(
         ]
     for idx, (tx, ty, tz, tr, th) in enumerate(tower_coords):
         add_citadel_castle_keep_tower(b, tx, ty - 2.5, tz, radius=tr, height=th + 2.5, octagonal=(idx % 2 == 1))
-    # Connecting distant curtain wall ramparts anchored deep into cliff bedrock + corbel cornice, merlons & lancet slits!
-    b.add("masonry_bricks", box_part([28.0, 12.2, 1.35], [0.0, -1.7, 13.8]))
-    b.add("courtyard_stone", box_part([28.4, 0.28, 1.68], [0.0, 4.35, 13.75]))
-    for mx in np.linspace(-12.5, 12.5, 12):
-        b.add("courtyard_stone", frustum_part(1.05, 0.65, 0.92, 0.56, 0.78, [float(mx), 4.48, 13.45]))
-    for lx in (-9.2, -6.2, 6.2, 9.2):
-        add_gothic_lancet_window(b, lx, 1.65, 13.10, width=0.72, height=2.15, yaw=0.0)
-    for bx in (-10.0, -5.0, 0.0, 5.0, 10.0):
-        b.add("masonry_bricks", frustum_part(1.45, 1.65, 1.05, 1.20, 9.2, [bx, -6.8, 13.4]))
-    b.add("masonry_bricks", box_part([1.25, 8.8, 15.6], [-13.6, -4.2, 4.0]))
-    b.add("masonry_bricks", box_part([1.25, 8.8, 15.6], [13.6, -4.2, 4.0]))
-    add_crenellated_parapet(b, "masonry_bricks", -13.6, -3.5, 11.5, wall_h=3.6)
-    add_crenellated_parapet(b, "masonry_bricks", 13.6, -3.5, 11.5, wall_h=3.6)
+
+    if not open_vista_archway:
+        # Low valley retaining ramparts (`y_top ~ +1.45m` so distant spires & misty mountain peaks soar cleanly above!)
+        b.add("masonry_bricks", box_part([28.0, 8.6, 1.35], [0.0, -2.9, 14.6]))
+        b.add("courtyard_stone", box_part([28.4, 0.28, 1.68], [0.0, 1.45, 14.55]))
+        for mx in np.linspace(-12.5, 12.5, 10):
+            b.add("courtyard_stone", frustum_part(1.05, 0.65, 0.92, 0.56, 0.68, [float(mx), 1.58, 14.25]))
+        for lx in (-9.2, -6.2, 6.2, 9.2):
+            add_gothic_lancet_window(b, lx, -0.85, 13.90, width=0.72, height=1.95, yaw=0.0)
+        for bx in (-10.0, -5.0, 0.0, 5.0, 10.0):
+            b.add("masonry_bricks", frustum_part(1.45, 1.65, 1.05, 1.20, 7.6, [bx, -6.8, 14.2]))
+        b.add("masonry_bricks", box_part([1.25, 6.8, 15.6], [-13.6, -4.8, 4.0]))
+        b.add("masonry_bricks", box_part([1.25, 6.8, 15.6], [13.6, -4.8, 4.0]))
+        add_crenellated_parapet(b, "masonry_bricks", -13.6, -3.5, 11.5, wall_h=1.4)
+        add_crenellated_parapet(b, "masonry_bricks", 13.6, -3.5, 11.5, wall_h=1.4)
+
+    if with_spire_skyline:
+        add_distant_citadel_spire_skyline(b, x_focus=spire_x, y_base=-2.4, z_focus=spire_z, seed=seed, with_outer_mountains=True)
 
 
 def build_subterranean_cave_shell(
@@ -2743,7 +2849,8 @@ def build_throne_room_stage(name: str, prologue_variant: bool = False, node_spec
     col_h = 8.8
     ring_r = radius - 0.85
     for i in range(n_cols):
-        ang = (i / n_cols) * math.pi * 2.0
+        # Half-bay angular offset (`i + 0.5`) frames a wide 7.2m open central sanctuary arch directly behind the Throne (`gold_04`!)
+        ang = ((i + 0.5) / n_cols) * math.pi * 2.0
         cx = math.sin(ang) * ring_r
         cz = 1.2 + math.cos(ang) * ring_r
         st, gd = column_cluster_parts(cx, cz, col_h, radius=0.46)
@@ -2754,13 +2861,15 @@ def build_throne_room_stage(name: str, prologue_variant: bool = False, node_spec
             inward_yaw = math.atan2(-cx, -(cz - 1.2))
             add_iron_wall_sconce(b, cx * 0.90, 2.45, 1.2 + (cz - 1.2) * 0.90, yaw=inward_yaw + math.pi, scale=0.95)
 
-        ang_next = ((i + 1) / n_cols) * math.pi * 2.0
+        ang_next = ((i + 1.5) / n_cols) * math.pi * 2.0
         nx = math.sin(ang_next) * ring_r
         nz = 1.2 + math.cos(ang_next) * ring_r
         mx, mz = 0.5 * (cx + nx), 0.5 * (cz + nz)
         bay_span = math.hypot(nx - cx, nz - cz)
         bay_yaw = math.atan2(nx - cx, nz - cz) + math.pi * 0.5
-        b.add("courtyard_stone", brep_part("gothic_arcade_bay", [mx, 0.0, mz], scale=[bay_span / 4.0, (col_h + 1.2) / 7.6, 0.80], rot_y=bay_yaw))
+        # Leave the central rear bay (`i == n_cols - 1`, behind Raidriar's Throne) OPEN to the stormy sky & distant Citadel spires (`gold_04`!)
+        if i != n_cols - 1:
+            b.add("courtyard_stone", brep_part("gothic_arcade_bay", [mx, 0.0, mz], scale=[bay_span / 4.0, (col_h + 1.2) / 7.6, 0.80], rot_y=bay_yaw))
 
         rib_pts = np.array([
             [cx * 0.96, col_h + 0.4, 1.2 + (cz - 1.2) * 0.96],
@@ -2769,22 +2878,27 @@ def build_throne_room_stage(name: str, prologue_variant: bool = False, node_spec
         ])
         b.add("courtyard_stone", sweep_tube_along_curve(rib_pts, np.array([0.28, 0.22, 0.14]), sides=6))
 
-    b.add("courtyard_stone", torus_part(ring_r, 0.42, 36, 8, [0.0, col_h + 1.45, 1.2], axis="y"))
+    b.add("courtyard_stone", torus_part(ring_r, 0.42, 28, 6, [0.0, col_h + 1.45, 1.2], axis="y"))
 
     # Carved Stone Perimeter Balustrade Railing around outer colonnade (`gold_04`)
     bal_r = radius - 0.55
-    b.add("courtyard_stone", torus_part(bal_r, 0.16, 36, 8, [0.0, 0.14, 1.2], axis="y"))
-    b.add("courtyard_stone", torus_part(bal_r, 0.14, 36, 8, [0.0, 0.96, 1.2], axis="y"))
-    for bi_bal in range(32):
-        ba_b = (bi_bal / 32.0) * math.pi * 2.0
+    b.add("courtyard_stone", torus_part(bal_r, 0.16, 28, 6, [0.0, 0.14, 1.2], axis="y"))
+    b.add("courtyard_stone", torus_part(bal_r, 0.14, 28, 6, [0.0, 0.96, 1.2], axis="y"))
+    for bi_bal in range(28):
+        ba_b = (bi_bal / 28.0) * math.pi * 2.0
         bx_b, bz_b = math.sin(ba_b) * bal_r, 1.2 + math.cos(ba_b) * bal_r
-        b.add("vault_marble", cyl_part(0.088, 0.78, 8, [bx_b, 0.54, bz_b]))
+        b.add("vault_marble", cyl_part(0.088, 0.78, 6, [bx_b, 0.54, bz_b]))
 
-    # B-Rep Pierced Gothic Rose Window + Carved Circular Astronomical Ring Arch (`gold_04`) behind Throne
-    b.add("royal_gold", brep_part("rose_window_tracery", [0.0, 7.85, 11.45], scale=1.02))
-    b.add("courtyard_stone", torus_part(3.15, 0.24, 32, 8, [0.0, 7.85, 11.45], axis="z"))
-    b.add("courtyard_stone", torus_part(3.48, 0.30, 36, 10, [0.0, 4.35, 9.85], axis="z"))
-    b.add("royal_gold", torus_part(3.18, 0.085, 36, 8, [0.0, 4.35, 9.82], axis="z"))
+    # Grand Open Storm-Sky Sanctuary Ocular Arch (`gold_04`!) + High Clerestory Rose Medallion + Distant Ruined Citadel Battlements
+    b.add("courtyard_stone", torus_part(4.55, 0.42, 28, 8, [0.0, 5.05, 10.65], axis="z"))
+    b.add("royal_gold", torus_part(4.15, 0.095, 28, 6, [0.0, 5.05, 10.62], axis="z"))
+    b.add("royal_gold", brep_part("rose_window_tracery", [0.0, 10.85, 11.45], scale=0.72))
+    b.add("courtyard_stone", torus_part(2.25, 0.18, 20, 6, [0.0, 10.85, 11.45], axis="z"))
+    # Distant jagged Citadel ruins & storm-banner standards silhouetted above right balustrade (`gold_04` background — leaving open storm sky directly behind Raidriar's raised blade!)
+    add_distant_citadel_spire_skyline(b, x_focus=8.8, y_base=-11.5, z_focus=25.5, seed=711, with_outer_mountains=False)
+    for b_sx, b_z, b_ang in ((-2.85, 10.8, -0.22), (2.85, 10.8, 0.22)):
+        b.add("forged_iron", cyl_part(0.045, 3.8, 6, [b_sx, 2.4, b_z], rot_z=b_ang))
+        add_tattered_deathless_banner(b, b_sx, 3.85, b_z, width=0.68, height=2.25, seed=715 + int(b_sx * 3))
 
     # Stepped Marble Throne Dais + Sculpted Dark-Obsidian & Royal-Gold Beveled Deathless Throne (`gold_04`)
     for step_i in range(4):
@@ -2818,12 +2932,12 @@ def build_throne_room_stage(name: str, prologue_variant: bool = False, node_spec
     add_fluted_broken_column_ruin(b, x=-7.2, z=5.2, radius=0.45, standing_h=1.92, fallen_dx=1.10, fallen_dz=-0.48, fallen_yaw=0.45)
     add_scattered_stone_rubble(b, "vault_marble", [(-7.0, 4.8, 1.0), (7.2, -1.6, 1.0), (-8.4, -2.5, 0.9)], seed=711, node_spec=node_spec)
 
-    b.add("masonry_bricks", cyl_part(radius + 0.30, 8.8, 20, [0.0, -4.5, 1.2]))
+    b.add("masonry_bricks", cyl_part(radius + 0.30, 8.8, 16, [0.0, -4.5, 1.2]))
     for bi in range(12):
         ba = (bi / 12.0) * 2.0 * math.pi
         bx, bz = math.sin(ba) * (radius + 0.65), 1.2 + math.cos(ba) * (radius + 0.65)
         b.add("masonry_bricks", frustum_part(1.45, 1.45, 0.95, 0.95, 8.8, [bx, -8.8, bz], rot_y=-ba))
-    b.add("mossy_cliff_rock", build_displaced_cliff_ring(12.2, 22.8, 1.2, y_base=-8.8, peak_h=6.8, n_theta=40, n_rad=7, seed=711, front_dip_neg_z=False))
+    b.add("mossy_cliff_rock", build_displaced_cliff_ring(12.2, 22.8, 1.2, y_base=-8.8, peak_h=6.8, n_theta=32, n_rad=5, seed=711, front_dip_neg_z=False))
     ensure_stage_tri_density(b, 27000, seed=712)
     return b
 
@@ -2871,7 +2985,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         add_gothic_lancet_window(b, 0.0, 11.2, 14.05, width=1.05, height=4.0, yaw=0.0)
         add_citadel_castle_keep_tower(b, -6.4, -1.2, 13.0, radius=2.3, height=13.8, octagonal=True)
         add_citadel_castle_keep_tower(b, 6.4, -1.2, 13.0, radius=2.3, height=14.4, octagonal=True)
-        add_exterior_citadel_horizon(b, inner_r=13.5, outer_r=22.5, z_center=2.5, seed=101)
+        add_exterior_citadel_horizon(b, inner_r=13.5, outer_r=22.5, z_center=2.5, seed=101, with_spire_skyline=True, spire_x=-5.2, spire_z=22.0)
         ensure_stage_tri_density(b, 27500, seed=1011)
         return b
 
@@ -2922,6 +3036,9 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
                 (-13.8, -2.0, 2.5, 2.1, 11.2),
                 (13.8, -2.0, 2.0, 2.2, 11.8),
             ],
+            with_spire_skyline=True,
+            spire_x=0.0,
+            spire_z=21.5,
         )
         ensure_stage_tri_density(b, 27500, seed=2022)
         return b
@@ -2940,28 +3057,67 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         add_hanging_iron_chains(b, [(-3.8, 6.9, 4.1, -0.6), (3.8, 6.9, 4.2, 3.8)])
         add_scattered_stone_rubble(b, "courtyard_stone", [(-4.1, -3.6, 0.75), (4.1, 6.8, 0.75)], seed=301)
         add_bull_relief_gate_portal(b, 0.0, 0.0, 8.8, scale=0.88, with_wall=True)
-        add_exterior_citadel_horizon(b, inner_r=13.5, outer_r=21.5, z_center=1.5, seed=301)
+        add_exterior_citadel_horizon(b, inner_r=13.5, outer_r=21.5, z_center=1.5, seed=301, with_spire_skyline=True, spire_x=2.4, spire_z=19.5)
         ensure_stage_tri_density(b, 27000, seed=3011)
         return b
 
     if node_id == "NODE_03B":
-        # Sunlit Courtyard Balcony 1 Loggia (`gold_02` Direct Match: Sculpted Column Capitals, Parapet Braziers, Wet Stone & Rubble!)
-        add_duel_floor_dais(b, "courtyard_stone", "vault_marble", 9.4, 15.0, seed=302, nx_stones=11, nz_stones=15)
-        add_crenellated_parapet(b, "courtyard_stone", -4.4, -5.0, 8.5, 1.12)
+        # Cycle 14 `gold_02_citadel_sky_architecture.jpg` Direct Twin:
+        #   - Wet Rainwater Limestone Flagstones (`courtyard_stone`, 100% flat across `chest_02` [-2.2,+5.4], `anchor_07` [2.2,+5.4], `anchor_08` [1.35,+3.8])
+        #   - Right-Side (`+X`) Sweeping 5-Bay OPEN-AIR Pointed Gothic Colonnade Arcade (`x = +3.95`, stepped stone risers + rooftop braziers)
+        #   - Left-Side (`-X`) Towering 2-Story Gothic Lancet Ashlar Keep Wing (`x = -4.65`, clear of entrySpline `[-3.5,-6.5]`) + Inset Bull Portal
+        #   - Soaring Grand Citadel Cathedral Spire Complex & Sunlit Misty Mountain Ridges visible through every colonnade arch!
+        add_duel_floor_dais(b, "courtyard_stone", "vault_marble", 10.6, 22.0, seed=302, nx_stones=12, nz_stones=20)
         add_zone_pointlight_braziers(b, node_id)
-        for pz_b in (-2.6, 2.2, 6.8):
-            add_spiked_iron_brazier_cresset(b, -4.4, 1.62, pz_b, mount="parapet", scale=0.84)
-        for cz_mid in (-3.0, 1.0, 5.0):
-            b.add("courtyard_stone", brep_part("gothic_arcade_bay", [4.3, 0.0, cz_mid], rot_y=-math.pi * 0.5))
-            st, gd = column_cluster_parts(3.9, cz_mid - 2.0, 6.4, 0.38)
+
+        # 1. Stepped stone colonnade risers (`x = +3.35..+4.35`, >1.1m clear of `anchor_07` [2.2, 5.4] & `anchor_08` [1.35, 3.8]!)
+        for st_i, (sx_step, sw_step, sy_h) in enumerate(((3.88, 1.35, 0.13), (4.05, 1.05, 0.25), (4.20, 0.80, 0.37))):
+            b.add("courtyard_stone", box_part([sw_step, sy_h, 21.2], [sx_step, sy_h * 0.5, 5.4]))
+
+        # 2. 5-Bay Open-Air Vaulted Pointed Gothic Colonnade Arcade (`x = +3.98`, `z = -2.2..+13.8`) + Rooftop Spiked Braziers (`gold_02`!)
+        for cz_mid in (-2.2, 1.8, 5.8, 9.8, 13.8):
+            b.add("courtyard_stone", brep_part("gothic_arcade_bay", [3.98, 0.36, cz_mid], rot_y=-math.pi * 0.5))
+        for zp in (-4.2, -0.2, 3.8, 7.8, 11.8, 15.8):
+            st, gd = column_cluster_parts(3.64, zp, 6.45, 0.36)
             b.add("vault_marble", st)
             b.add("royal_gold", gd)
-        add_bull_relief_gate_portal(b, 0.0, 0.0, 8.8, scale=0.82, with_wall=True)
-        add_tattered_deathless_banner(b, 3.7, 5.8, 6.8, width=0.88, height=3.3, yaw=-math.pi * 0.5, seed=302)
-        b.add_forge_prop("broken_marble_pillar", pos=[-3.5, 0.0, 4.2], scale=0.85, rot_y=0.9)
-        add_scattered_stone_rubble(b, "courtyard_stone", [(-3.6, 3.2, 0.75), (-3.8, -1.2, 0.70), (3.5, -4.2, 0.65)], seed=302)
-        b.add("moss_grass", box_part([1.3, 0.14, 11.0], [-3.8, 0.03, 1.5]))
-        add_exterior_citadel_horizon(b, inner_r=12.8, outer_r=21.5, z_center=1.5, seed=302)
+        b.add("courtyard_stone", box_part([1.28, 0.28, 20.6], [3.98, 7.98, 5.8]))
+        for rz_b in (-0.2, 5.8, 11.8):
+            add_spiked_iron_brazier_cresset(b, 3.96, 8.42, rz_b, mount="parapet", scale=0.92)
+
+        # 3. Left Foreground 2-Story Gothic Ashlar Keep Facade (`x = -4.75`, `z = -1.6..+8.4`) + Inset Return Gate Portal (`link_03B_to_04`)
+        b.add("masonry_bricks", box_part([1.35, 11.2, 10.4], [-5.15, 5.4, 3.4]))
+        b.add("courtyard_stone", box_part([1.62, 0.32, 10.6], [-5.05, 5.65, 3.4]))
+        b.add("courtyard_stone", box_part([1.72, 0.38, 10.8], [-5.02, 10.95, 3.4]))
+        for bp_z in (-1.4, 1.8, 5.0, 8.2):
+            b.add("courtyard_stone", frustum_part(0.72, 0.68, 0.52, 0.50, 10.9, [-4.38, 0.0, bp_z]))
+        for lw_z in (0.2, 3.4, 6.6):
+            add_gothic_lancet_window(b, -4.42, 6.25, lw_z, width=0.78, height=2.95, yaw=-math.pi * 0.5)
+            if lw_z != 6.6:
+                add_gothic_lancet_window(b, -4.42, 1.55, lw_z, width=0.74, height=2.65, yaw=-math.pi * 0.5)
+        add_bull_relief_gate_portal(b, -4.46, 0.0, 6.4, yaw=math.pi * 0.5, scale=0.72, with_wall=False)
+        add_crenellated_parapet(b, "courtyard_stone", -4.45, -7.8, -1.6, 1.12)
+        add_tattered_deathless_banner(b, -4.18, 6.4, 4.8, width=0.88, height=3.3, yaw=math.pi * 0.5, seed=302)
+
+        # 4. Weathered rubble & moss along left keep base (clear of all anchors!) + Open Horizon Cathedral Spire & Misty Mountains!
+        add_scattered_stone_rubble(b, "courtyard_stone", [(-3.8, 2.2, 0.70), (-3.9, -2.4, 0.68), (3.1, -4.4, 0.62)], seed=302, node_spec=node_spec)
+        b.add("moss_grass", box_part([0.95, 0.08, 9.6], [-4.05, 0.02, 3.2]))
+        add_exterior_citadel_horizon(
+            b,
+            inner_r=15.5,
+            outer_r=23.5,
+            z_center=3.5,
+            seed=302,
+            tower_coords=[
+                (-7.6, -1.2, 15.2, 2.25, 13.8),
+                (-12.8, -2.8, 9.5, 2.10, 12.0),
+                (-13.8, -3.2, 1.5, 2.10, 11.5),
+            ],
+            with_spire_skyline=True,
+            open_vista_archway=True,
+            spire_x=-1.15,
+            spire_z=20.2,
+        )
         ensure_stage_tri_density(b, 27000, seed=3022)
         return b
 
@@ -3000,7 +3156,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         b.add("courtyard_stone", box_part([13.6, 0.26, 0.96], [0.0, 8.52, 10.15]))
         for mx_c in np.linspace(-5.6, 5.6, 8):
             b.add("courtyard_stone", frustum_part(0.88, 0.58, 0.78, 0.50, 0.68, [float(mx_c), 8.65, 10.05]))
-        add_exterior_citadel_horizon(b, inner_r=14.2, outer_r=22.5, z_center=2.0, seed=401)
+        add_exterior_citadel_horizon(b, inner_r=14.2, outer_r=22.5, z_center=2.0, seed=401, with_spire_skyline=True, spire_x=-1.5, spire_z=21.0)
         ensure_stage_tri_density(b, 27500, seed=4011)
         return b
 
@@ -3023,7 +3179,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         add_bull_relief_gate_portal(b, 0.0, 0.0, 13.4, scale=1.05, with_wall=True)
         for sx in (-3.55, 3.55):
             b.add_forge_prop("stone_gargoyle_statue", pos=[sx, 1.82, 5.5], scale=0.68, rot_y=(-math.pi * 0.5 if sx > 0 else math.pi * 0.5))
-        add_exterior_citadel_horizon(b, inner_r=14.5, outer_r=23.0, z_center=2.5, seed=501)
+        add_exterior_citadel_horizon(b, inner_r=14.5, outer_r=23.0, z_center=2.5, seed=501, with_spire_skyline=True, spire_x=-8.2, spire_z=16.5)
         ensure_stage_tri_density(b, 27500, seed=5011)
         return b
 
@@ -3104,7 +3260,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
             add_tattered_deathless_banner(b, sx * 3.85, 6.0, 7.4, width=0.92, height=3.6, seed=801 + int(sx * 5))
         add_fluted_broken_column_ruin(b, x=-4.35, z=1.55, radius=0.39, standing_h=1.82, fallen_dx=0.82, fallen_dz=0.42, fallen_yaw=0.58)
         add_scattered_stone_rubble(b, "courtyard_stone", [(-4.1, 0.6, 0.80), (4.4, 2.2, 0.80), (-4.2, 5.8, 0.75)], seed=801, node_spec=node_spec)
-        add_exterior_citadel_horizon(b, inner_r=13.2, outer_r=22.0, z_center=1.2, seed=801)
+        add_exterior_citadel_horizon(b, inner_r=13.2, outer_r=22.0, z_center=1.2, seed=801, with_spire_skyline=True, spire_x=3.5, spire_z=19.8)
         ensure_stage_tri_density(b, 27000, seed=8011)
         return b
 
