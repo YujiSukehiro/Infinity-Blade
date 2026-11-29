@@ -26,6 +26,9 @@ import {
   SPELL_GLYPH_LABELS,
   ELEMENTAL_HIT_BADGE_SPECS,
   TUTORIAL_COACHING_PROMPTS,
+  TUTORIAL_COACHING_PROMPTS_BY_MODE,
+  HUD_INPUT_BADGES,
+  INPUT_MODES,
   COACHING_RETIRE_DEMO_COUNT,
   resolveElementalHitBadgeSpec,
 } from "../public/js/ui/combat_hud.js";
@@ -1588,6 +1591,104 @@ test("14. Cycle 20 Bloodline-1 Tutorial Coaching Prompts (0 px² Overlap, >=2 De
   assert.equal(stressMixer.getActiveMusicNodeCount(), 0);
   assert.equal(liveBufferSources, 0);
   assert.equal(stressMixer.musicTelemetry.nodesCreated, stressMixer.musicTelemetry.nodesDisposed);
+
+  ui.destroy();
+});
+
+test("15. Cycle 21 Dynamic TOUCH / KEYBOARD / GAMEPAD HUD Keycap Badges, Coaching Adaptation, Controller Toast & 0 px² Overlap", () => {
+  assert.deepEqual(INPUT_MODES, { TOUCH: "TOUCH", KEYBOARD: "KEYBOARD", GAMEPAD: "GAMEPAD" });
+  assert.ok(HUD_INPUT_BADGES.TOUCH && HUD_INPUT_BADGES.KEYBOARD && HUD_INPUT_BADGES.GAMEPAD);
+
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer() });
+  const events = [];
+  ui.on("*", (action, payload) => events.push({ action, payload }));
+
+  ui.showScreen(UI_SCREENS.COMBAT);
+  ui.combatHUD.update({ hasMagicRing: true, superPct: 100, magicPct: 100, bloodline: 1 });
+
+  // 1) Default TOUCH mode -> verify micro-glyphs & BL1 coaching prompt
+  assert.equal(ui.getInputMode(), "TOUCH");
+  assert.equal(ui.combatHUD.nodes.badgeDodgeLeft.textContent, "TAP");
+  assert.equal(ui.combatHUD.nodes.badgeShield.textContent, "HOLD");
+  assert.equal(ui.combatHUD.nodes.badgeSuper.textContent, "TAP");
+  assert.equal(ui.combatHUD.nodes.badgeMagic.textContent, "TAP");
+  ui.combatHUD.showCoachingPrompt("PARRY");
+  assert.equal(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]").textContent, "SWIPE OPPOSITE TO PARRY");
+
+  // 2) Switch to KEYBOARD -> dynamic keycap badges (`A`, `D`, `SHIFT`, `SPACE`, `E`) & Mac coaching prompts
+  assert.equal(ui.setInputMode("KEYBOARD"), "KEYBOARD");
+  assert.equal(ui.getInputMode(), "KEYBOARD");
+  assert.equal(root.getAttribute("data-input-mode"), "KEYBOARD");
+  assert.equal(ui.combatHUD.nodes.badgeDodgeLeft.textContent, "A");
+  assert.equal(ui.combatHUD.nodes.badgeDodgeRight.textContent, "D");
+  assert.equal(ui.combatHUD.nodes.badgeShield.textContent, "SHIFT");
+  assert.equal(ui.combatHUD.nodes.badgeSuper.textContent, "SPACE");
+  assert.equal(ui.combatHUD.nodes.badgeMagic.textContent, "E");
+  assert.equal(
+    ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]").textContent,
+    "DRAG / IJKL OPPOSITE TO PARRY"
+  );
+
+  // 3) Switch to GAMEPAD -> `◀ / X`, `▶ / B`, `LB / L2`, `RB / △`, `RT / ○` & Gamepad BL1 Coaching Prompts
+  assert.equal(ui.setInputMode("GAMEPAD"), "GAMEPAD");
+  assert.equal(ui.getInputMode(), "GAMEPAD");
+  assert.equal(ui.combatHUD.nodes.badgeDodgeLeft.textContent, "◀ / X");
+  assert.equal(ui.combatHUD.nodes.badgeDodgeRight.textContent, "▶ / B");
+  assert.equal(ui.combatHUD.nodes.badgeShield.textContent, "LB / L2");
+  assert.equal(ui.combatHUD.nodes.badgeSuper.textContent, "RB / △");
+  assert.equal(ui.combatHUD.nodes.badgeMagic.textContent, "RT / ○");
+
+  ui.combatHUD.showCoachingPrompt("PARRY");
+  assert.equal(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]").textContent, "RS FLICK OPPOSITE TO PARRY");
+  ui.combatHUD.showCoachingPrompt("BLOCK");
+  assert.equal(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]").textContent, "HOLD LB / L2 TO BLOCK");
+  ui.combatHUD.showCoachingPrompt("SUPER");
+  assert.equal(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]").textContent, "PRESS RB / △ FOR SUPER");
+
+  // 4) Verify 0 px² HUD button/bar overlap across all 3 input modes (`TOUCH`, `KEYBOARD`, `GAMEPAD`) on 932x430 & 1440x900
+  for (const mode of ["TOUCH", "KEYBOARD", "GAMEPAD"]) {
+    ui.setInputMode(mode);
+    for (const vp of [
+      { name: "iPhone 932x430", w: 932, h: 430, safe: { top: 0, right: 44, bottom: 21, left: 44 } },
+      { name: "MacBook 1440x900", w: 1440, h: 900, safe: { top: 0, right: 16, bottom: 14, left: 16 } },
+    ]) {
+      const boxes = [
+        ["playerWing", { left: vp.safe.left, top: vp.safe.top + 4, right: vp.w * 0.5 - 34, bottom: vp.safe.top + 22 }],
+        ["pauseNotch", { left: vp.w * 0.5 - 28, top: vp.safe.top, right: vp.w * 0.5 + 28, bottom: vp.safe.top + 36 }],
+        ["titanWing", { left: vp.w * 0.5 + 34, top: vp.safe.top + 4, right: vp.w - vp.safe.right, bottom: vp.safe.top + 22 }],
+        ["superBtn+Badge", { left: vp.safe.left, top: vp.safe.top + 28, right: vp.safe.left + 56, bottom: vp.safe.top + 84 }],
+        ["magicBtn+Badge", { left: vp.w - vp.safe.right - 56, top: vp.safe.top + 28, right: vp.w - vp.safe.right, bottom: vp.safe.top + 84 }],
+        ["coachingPill", { left: vp.w * 0.5 - 148, top: vp.safe.top + 116, right: vp.w * 0.5 + 148, bottom: vp.safe.top + 142 }],
+        ["dodgeLeft+Badge", { left: vp.safe.left, top: vp.h - vp.safe.bottom - 70, right: vp.safe.left + 70, bottom: vp.h - vp.safe.bottom }],
+        ["shieldBtn+Badge", { left: vp.w * 0.5 - 39, top: vp.h - vp.safe.bottom - 74, right: vp.w * 0.5 + 39, bottom: vp.h - vp.safe.bottom }],
+        ["dodgeRight+Badge", { left: vp.w - vp.safe.right - 70, top: vp.h - vp.safe.bottom - 70, right: vp.w - vp.safe.right, bottom: vp.h - vp.safe.bottom }],
+      ];
+      for (let i = 0; i < boxes.length; i += 1) {
+        for (let j = i + 1; j < boxes.length; j += 1) {
+          const ox = Math.max(0, Math.min(boxes[i][1].right, boxes[j][1].right) - Math.max(boxes[i][1].left, boxes[j][1].left));
+          const oy = Math.max(0, Math.min(boxes[i][1].bottom, boxes[j][1].bottom) - Math.max(boxes[i][1].top, boxes[j][1].top));
+          assert.equal(ox * oy, 0, `[${mode} @ ${vp.name}] Expected 0 px² overlap between ${boxes[i][0]} and ${boxes[j][0]}`);
+        }
+      }
+    }
+  }
+
+  // 5) Window `gamepadconnected` / `gamepaddisconnected` events -> CONTROLLER CONNECTED / DISCONNECTED toast + mode restoration!
+  ui.setInputMode("KEYBOARD");
+  doc.defaultView.dispatch("gamepadconnected", { gamepad: { id: "DualSense Wireless Controller" } });
+  assert.equal(ui.getInputMode(), "GAMEPAD");
+  assert.equal(ui.toastEl.classList.contains("is-controller-toast"), true);
+  assert.match(ui.toastEl.allHtmlText(), /CONTROLLER CONNECTED/);
+  assert.match(ui.toastEl.allHtmlText(), /DUALSENSE WIRELESS CONTROLLER/);
+  assert.ok(events.some((e) => e.action === "CONTROLLER_CONNECTED"));
+
+  doc.defaultView.dispatch("gamepaddisconnected", { gamepad: { id: "DualSense Wireless Controller" } });
+  assert.equal(ui.getInputMode(), "KEYBOARD", "Disconnecting gamepad must restore previous non-gamepad input mode");
+  assert.equal(ui.toastEl.classList.contains("is-controller-toast"), true);
+  assert.match(ui.toastEl.allHtmlText(), /CONTROLLER DISCONNECTED/);
+  assert.ok(events.some((e) => e.action === "CONTROLLER_DISCONNECTED"));
 
   ui.destroy();
 });

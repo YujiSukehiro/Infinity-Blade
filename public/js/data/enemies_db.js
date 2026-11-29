@@ -1646,7 +1646,7 @@ export const TITANS_DB = Object.freeze([
       normalChains: ['E1', 'E2'],
       furyChains: ['E2'],
       speedScalar: 1.20,
-      lowHpRageThreshold: 0.35,
+      lowHpRageThreshold: 0.50,
       parriesRequiredBase: 4,
       disarmable: false,
       baseBossLevel: 200,

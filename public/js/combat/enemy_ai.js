@@ -911,7 +911,7 @@ export const ATTACK_CHAINS = Object.freeze({
         telegraph: 'Full 360° waist-turret rotation slashing L->R without footwork',
         attackCategory: 'WEAPON_HEAVY',
         trajectory: 'L->R',
-        windupMs: 600,
+        windupMs: 620,
         validDodges: ['LEFT'],
         baseSwingShieldDrain: 2,
         parryable: true,
@@ -934,7 +934,7 @@ export const ATTACK_CHAINS = Object.freeze({
         telegraph: 'Rapid follow-up horizontal cut R->L',
         attackCategory: 'WEAPON_HEAVY',
         trajectory: 'R->L',
-        windupMs: 600,
+        windupMs: 620,
         validDodges: ['RIGHT'],
         baseSwingShieldDrain: 2,
         parryable: true,
@@ -1296,6 +1296,10 @@ export class EnemyAIController {
     return this.titan.combatProfile.lowHpRageThreshold ?? 0.35;
   }
 
+  get isMechOverdrive() {
+    return Boolean(this.rig?.id === 'RIG_E_MECH' && this.isEnraged);
+  }
+
   /**
    * Computes current playback speed scalar incorporating Bloodline, Low-HP Rage, Raidriar Phase 2, and Ice Slow.
    */
@@ -1384,7 +1388,7 @@ export class EnemyAIController {
    */
   selectNextChain() {
     let furyProb = 0.20;
-    if (this.raidriarPhase === 2) {
+    if (this.raidriarPhase === 2 || (this.titan.id === 'titan_28' && this.isEnraged)) {
       furyProb = 0.75;
     } else if (this.isEnraged) {
       furyProb = 0.60;

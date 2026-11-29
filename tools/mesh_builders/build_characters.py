@@ -22,6 +22,7 @@ import argparse
 import io
 import json
 import math
+import os
 import subprocess
 import sys
 import time
@@ -3266,7 +3267,9 @@ def get_clip_mapping_for_rig(
         m["Giant_Weapon_Drop_1"] = ("shared", "v5_giant_weapon_drop_1")
         m["Giant_Weapon_Drop_2"] = ("shared", "v5_giant_weapon_drop_2")
     elif rig_class == "RIG_E_MECH":
-        m["Mech_Turret_Spin"] = ("shared", "bind_evade_spin")
+        m["Mech_Turret_Spin"] = ("shared", "v5_mech_turret_spin")
+        m["Mech_Laser_Cannon"] = ("shared", "v5_mech_laser_cannon")
+        m["Mech_Jet_Leap_Slam"] = ("shared", "v5_mech_jet_leap_slam")
 
     if rig_class != "PLAYER_KNIGHT":
         m["Raidriar_Helio_Tempest"] = ("shared", "v5_raidriar_helio_tempest")
@@ -3280,6 +3283,11 @@ def get_clip_mapping_for_rig(
         m["Intro_Taunt_Gortoel"] = ("shared", "v5_intro_taunt_gortoel")
         m["Intro_Taunt_Kuero"] = ("shared", "v5_intro_taunt_kuero")
         m["Intro_Taunt_Ealoseum"] = ("shared", "v5_intro_taunt_ealoseum")
+        m["Boss_Intro_Raidriar"] = ("shared", "v5_intro_taunt_raidriar")
+        m["Boss_Intro_ZeroMech"] = ("shared", "v5_intro_taunt_zeromech")
+        m["Boss_Intro_Gortoel"] = ("shared", "v5_intro_taunt_gortoel")
+        m["Boss_Intro_Kuero"] = ("shared", "v5_intro_taunt_kuero")
+        m["Boss_Intro_Ealoseum"] = ("shared", "v5_intro_taunt_ealoseum")
 
     if has_sovereign_clips:
         sov_overrides = {
@@ -3292,7 +3300,6 @@ def get_clip_mapping_for_rig(
             "Super_Activation": "phase_2_enrage_ascension",
             "Hit_React": "hit_heavy_flinch",
             "GodKing_Infinity_Flurry": "aoe_signature_cataclysm",
-            "Mech_Turret_Spin": "flank_or_tail_sweep_punish",
         }
         if rig_class in ("RIG_C_DUAL", "RIG_D_GIANT"):
             sov_overrides.pop("Combo_Finish_Heavy", None)
@@ -4437,6 +4444,7 @@ def synthesize_v5_diegetic_clips_for_slug(
     shared_cache: Dict[str, Dict],
     only_octant_slashes: bool = False,
     include_dual_clips: bool = False,
+    include_mech_clips: bool = False,
 ) -> Dict[str, Dict]:
     """
     Synthesizes all 8 V5 30fps animations (`Draw_Unsheathe`, `Sheathe_Stow`, `Equip_Weapon_Flourish`,
@@ -5253,6 +5261,115 @@ def synthesize_v5_diegetic_clips_for_slug(
     ]
     for oct_args in octant_slash_table:
         out_clips[oct_args[0]] = build_octant_slash_clip(*oct_args[1:])
+
+    if not only_octant_slashes or include_mech_clips:
+        # Cycle 21 `#315` Section 4: `RIG_E_MECH` Heavy Exo-Mech Suite (`Mech_Laser_Cannon`, `Mech_Turret_Spin`, `Mech_Jet_Leap_Slam`)!
+        dR_gi_m0, dp_gi_m0 = make_combat_action_pose(
+            dp_offset_185=[0.0, -0.11, 0.0],
+            ank_l_off_185=[0.06, 0.0, 0.22], ank_r_off_185=[-0.06, 0.0, -0.20],
+            yaw_deg=-8.0, pitch_deg=6.0, pelvis_yaw_deg=-4.0,
+            wpn_rel_sp3_185=[-0.44, 0.06, 0.22], y_blade=[-0.22, 0.92, 0.32], x_edge=[0.22, -0.32, 0.92],
+            pole_r=[-0.88, -0.30, 0.16], shd_rel_sp3_185=[0.40, -0.02, 0.22], pole_l=[0.88, -0.30, -0.18],
+        )
+        fk_gim0 = eval_fk_positions(dR_gi_m0, dp_gi_m0)
+        solve_left_shield_arm_ik(
+            dR_gi_m0, dp_gi_m0,
+            fk_gim0[n2i["spine_03"]] + np.array([0.40, -0.02, 0.22]) * inv_sf,
+            np.array([0.88, -0.30, -0.18]),
+            np.array([0.68, 0.08, 0.728]),
+        )
+
+        # A) `Mech_Laser_Cannon` (`1.56s` — Wide Hydraulic Firing Brace -> Forearm Aegis Cannon Lock & Recoil!)
+        dR_mlc_charge, dp_mlc_charge = make_combat_action_pose(
+            dp_offset_185=[-0.02, -0.18, -0.06],
+            ank_l_off_185=[0.07, 0.0, 0.28], ank_r_off_185=[-0.07, 0.0, -0.30],
+            yaw_deg=18.0, pitch_deg=-8.0, pelvis_yaw_deg=10.0, head_pitch_deg=6.0,
+            wpn_rel_sp3_185=[-0.44, 0.18, 0.12], y_blade=[-0.36, 0.88, 0.30], x_edge=[0.20, -0.32, 0.92],
+            pole_r=[-0.88, -0.22, 0.26], shd_rel_sp3_185=[0.24, 0.08, 0.34], pole_l=[0.84, -0.24, 0.22],
+        )
+        dR_mlc_fire, dp_mlc_fire = make_combat_action_pose(
+            dp_offset_185=[0.0, -0.22, 0.10],
+            ank_l_off_185=[0.07, 0.0, 0.36], ank_r_off_185=[-0.07, 0.0, -0.34],
+            yaw_deg=-24.0, pitch_deg=14.0, pelvis_yaw_deg=-10.0, head_yaw_deg=14.0, head_pitch_deg=-8.0,
+            wpn_rel_sp3_185=[-0.46, 0.04, 0.08], y_blade=[-0.52, 0.76, -0.38], x_edge=[0.48, 0.56, 0.68],
+            pole_r=[-0.88, -0.26, -0.18], shd_rel_sp3_185=[0.12, 0.12, 0.44], pole_l=[0.78, -0.22, 0.36],
+            rear_foot_pitch_deg=10.0,
+        )
+        dR_mlc_recoil, dp_mlc_recoil = make_combat_action_pose(
+            dp_offset_185=[0.0, -0.24, 0.02],
+            ank_l_off_185=[0.07, 0.0, 0.36], ank_r_off_185=[-0.07, 0.0, -0.34],
+            yaw_deg=-18.0, pitch_deg=6.0, pelvis_yaw_deg=-8.0, head_yaw_deg=10.0, head_pitch_deg=4.0,
+            wpn_rel_sp3_185=[-0.46, 0.08, 0.06], y_blade=[-0.54, 0.76, -0.36], x_edge=[0.48, 0.56, 0.68],
+            pole_r=[-0.88, -0.26, -0.18], shd_rel_sp3_185=[0.14, 0.15, 0.40], pole_l=[0.80, -0.20, 0.34],
+            rear_foot_pitch_deg=10.0,
+        )
+        out_clips["v5_mech_laser_cannon"] = bake_keyframed_clip(1.56, [
+            (0.00, dR_gi_m0, dp_gi_m0),
+            (0.36, dR_mlc_charge, dp_mlc_charge),
+            (0.62, dR_mlc_fire, dp_mlc_fire),
+            (0.84, dR_mlc_recoil, dp_mlc_recoil),
+            (1.06, dR_mlc_fire, dp_mlc_fire),
+            (1.56, dR_gi_m0, dp_gi_m0),
+        ], preserve_pelvis_xz=True)
+
+        # B) `Mech_Turret_Spin` (`1.52s` — >=220 deg One-Way / >=440 deg Cumulative Waist-Turret Servo Sweep w/ Planted Hydraulic Boots!)
+        def make_turret_pose(pel_y: float, sp_y: float, dp_y: float) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
+            tot_y = pel_y + sp_y
+            rt = R.from_euler("y", tot_y, degrees=True).as_matrix()
+            return make_combat_action_pose(
+                dp_offset_185=[0.0, dp_y, 0.02],
+                ank_l_off_185=[0.07, 0.0, 0.24], ank_r_off_185=[-0.07, 0.0, -0.24],
+                yaw_deg=sp_y, pitch_deg=10.0, pelvis_yaw_deg=pel_y,
+                wpn_rel_sp3_185=(rt @ np.array([-0.46, 0.08, 0.24])).tolist(),
+                y_blade=(rt @ np.array([-0.82, 0.14, 0.55])).tolist(),
+                x_edge=(rt @ np.array([0.55, 0.10, 0.83])).tolist(),
+                pole_r=(rt @ np.array([-0.88, -0.26, 0.20])).tolist(),
+                shd_rel_sp3_185=(rt @ np.array([0.42, 0.06, 0.24])).tolist(),
+                pole_l=(rt @ np.array([0.88, -0.26, -0.18])).tolist(),
+            )
+
+        dR_mts_1, dp_mts_1 = make_turret_pose(22.0, 88.0, -0.16)     # +110 deg right-coil
+        dR_mts_2, dp_mts_2 = make_turret_pose(-4.0, -14.0, -0.20)    # -18 deg front whip-through
+        dR_mts_3, dp_mts_3 = make_turret_pose(-24.0, -94.0, -0.22)   # -118 deg full turret sweep (228 deg span!)
+        out_clips["v5_mech_turret_spin"] = bake_keyframed_clip(1.52, [
+            (0.00, dR_gi_m0, dp_gi_m0),
+            (0.32, dR_mts_1, dp_mts_1),
+            (0.60, dR_mts_2, dp_mts_2),
+            (0.90, dR_mts_3, dp_mts_3),
+            (1.06, dR_mts_3, dp_mts_3),
+            (1.52, dR_gi_m0, dp_gi_m0),
+        ], preserve_pelvis_xz=True)
+
+        # C) `Mech_Jet_Leap_Slam` (`1.66s` — Hydraulic Crouch -> +0.36m (>=0.28m) Jet-Boost Apex -> Crater Slam!)
+        dR_mjl_crouch, dp_mjl_crouch = make_combat_action_pose(
+            dp_offset_185=[0.0, -0.24, -0.06],
+            ank_l_off_185=[0.07, 0.0, 0.18], ank_r_off_185=[-0.07, 0.0, -0.22],
+            yaw_deg=16.0, pitch_deg=18.0, pelvis_yaw_deg=8.0, head_pitch_deg=-10.0,
+            wpn_rel_sp3_185=[-0.42, -0.08, 0.16], y_blade=[-0.48, 0.64, 0.60], x_edge=[0.20, -0.62, 0.76],
+            shd_rel_sp3_185=[0.40, -0.06, 0.20],
+        )
+        dR_mjl_apex, dp_mjl_apex = make_combat_action_pose(
+            dp_offset_185=[0.0, 0.36, 0.08],
+            ank_l_off_185=[0.06, 0.38, 0.28], ank_r_off_185=[-0.06, 0.28, -0.22],
+            yaw_deg=18.0, pitch_deg=-22.0, pelvis_yaw_deg=8.0, head_pitch_deg=16.0,
+            wpn_rel_sp3_185=[-0.20, 0.50, -0.04], y_blade=[-0.08, 0.80, -0.59], x_edge=[0.18, 0.58, 0.79],
+            pole_r=[-0.86, 0.12, 0.46], shd_rel_sp3_185=[0.44, 0.26, 0.14], pole_l=[0.88, 0.08, 0.40],
+        )
+        dR_mjl_slam, dp_mjl_slam = make_combat_action_pose(
+            dp_offset_185=[0.02, -0.28, 0.18],
+            ank_l_off_185=[0.07, 0.0, 0.42], ank_r_off_185=[-0.07, 0.0, -0.36],
+            yaw_deg=-26.0, pitch_deg=32.0, pelvis_yaw_deg=-12.0, torso_roll_deg=8.0, head_pitch_deg=-14.0,
+            wpn_rel_sp3_185=[0.08, -0.24, 0.38], y_blade=[0.26, -0.52, 0.81], x_edge=[0.16, 0.84, 0.52],
+            pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.38, -0.10, 0.20], rear_foot_pitch_deg=14.0,
+        )
+        out_clips["v5_mech_jet_leap_slam"] = bake_keyframed_clip(1.66, [
+            (0.00, dR_gi_m0, dp_gi_m0),
+            (0.26, dR_mjl_crouch, dp_mjl_crouch),
+            (0.64, dR_mjl_apex, dp_mjl_apex),
+            (0.98, dR_mjl_slam, dp_mjl_slam),
+            (1.14, dR_mjl_slam, dp_mjl_slam),
+            (1.66, dR_gi_m0, dp_gi_m0),
+        ], preserve_pelvis_xz=True)
 
     if only_octant_slashes:
         return out_clips
@@ -7073,13 +7190,15 @@ def synthesize_v5_diegetic_clips(shared_cache: Dict[str, Dict]) -> None:
     # exact `146°..156°` octant blade arcs and `dot(x_edge, u_cut) == 1.000` regardless of A-pose vs T-pose bind!
     titan_slugs = sorted({cfg["slug"] for cfg in TITAN_FORGE_MAPPING.values()} - {"armored_paladin", "ashen_knight"})
     dual_slugs = {"hooded_archer", "raider_queen", "lizardman_warrior", "plague_doctor"}
+    mech_slugs = {"stone_sentinel", "sentinel_prime"}
     for t_slug in titan_slugs:
         want_dual = t_slug in dual_slugs
+        want_mech = t_slug in mech_slugs
         oct_map = synthesize_v5_diegetic_clips_for_slug(
-            t_slug, shared_cache, only_octant_slashes=True, include_dual_clips=want_dual
+            t_slug, shared_cache, only_octant_slashes=True, include_dual_clips=want_dual, include_mech_clips=want_mech
         )
         for k, v in oct_map.items():
-            if k.startswith("v5_slash_") or (want_dual and k.startswith("v5_dual_")):
+            if k.startswith("v5_slash_") or (want_dual and k.startswith("v5_dual_")) or (want_mech and k.startswith("v5_mech_")):
                 shared_cache[f"v5_slug::{t_slug}::{k}"] = v
 
 
@@ -7167,7 +7286,9 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
         "Giant_Bear_Grab": ("shared", "v5_giant_bear_grab"),
         "Giant_Weapon_Drop_1": ("shared", "v5_giant_weapon_drop_1"),
         "Giant_Weapon_Drop_2": ("shared", "v5_giant_weapon_drop_2"),
-        "Mech_Turret_Spin": ("shared", "bind_evade_spin"),
+        "Mech_Turret_Spin": ("shared", "v5_mech_turret_spin"),
+        "Mech_Laser_Cannon": ("shared", "v5_mech_laser_cannon"),
+        "Mech_Jet_Leap_Slam": ("shared", "v5_mech_jet_leap_slam"),
         "GodKing_Infinity_Flurry": ("shared", "skill_sovereign_wrath"),
         "Raidriar_Helio_Tempest": ("shared", "v5_raidriar_helio_tempest"),
         "Raidriar_Blade_Skyward": ("shared", "v5_raidriar_blade_skyward"),
@@ -7180,6 +7301,11 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
         "Intro_Taunt_Gortoel": ("shared", "v5_intro_taunt_gortoel"),
         "Intro_Taunt_Kuero": ("shared", "v5_intro_taunt_kuero"),
         "Intro_Taunt_Ealoseum": ("shared", "v5_intro_taunt_ealoseum"),
+        "Boss_Intro_Raidriar": ("shared", "v5_intro_taunt_raidriar"),
+        "Boss_Intro_ZeroMech": ("shared", "v5_intro_taunt_zeromech"),
+        "Boss_Intro_Gortoel": ("shared", "v5_intro_taunt_gortoel"),
+        "Boss_Intro_Kuero": ("shared", "v5_intro_taunt_kuero"),
+        "Boss_Intro_Ealoseum": ("shared", "v5_intro_taunt_ealoseum"),
         "Parry_Counter_Slash": ("shared", "v5_parry_counter_slash"),
         "Death_Collapse_Knight": ("shared", "v5_death_collapse_knight"),
         "Death_Collapse_Brute": ("shared", "v5_death_collapse_brute"),
@@ -7207,7 +7333,9 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
     out_path = WORKSPACE / "public" / "assets" / "models" / "characters" / "forge_shared_clips.glb"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     glb_bytes = b"".join(out_gltf.save_to_bytes())
-    out_path.write_bytes(glb_bytes)
+    tmp_shared = out_path.with_suffix(".glb.tmp")
+    tmp_shared.write_bytes(glb_bytes)
+    os.replace(tmp_shared, out_path)
     return {"path": str(out_path), "bytes": len(glb_bytes), "anims": len(anims)}
 
 
@@ -7782,7 +7910,9 @@ def build_single_forge_character_glb(
     final_gltf.set_binary_blob(blob)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     glb_bytes = b"".join(final_gltf.save_to_bytes())
-    out_path.write_bytes(glb_bytes)
+    tmp_char = out_path.with_suffix(".glb.tmp")
+    tmp_char.write_bytes(glb_bytes)
+    os.replace(tmp_char, out_path)
 
     return {
         "path": str(out_path),

@@ -497,6 +497,144 @@ def resolve_bone_node(scene: LoadedGLBScene, bone_name: str, canonical_joint_idx
     return 0
 
 
+def _build_damascus_steel_tex(size: int = 256) -> tuple[np.ndarray, np.ndarray]:
+    """Synthesizes high-contrast watered Damascus gunmetal steel (`#5E646E`) albedo + ORM (`Cycle 21`)."""
+    v = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[:, None]
+    u = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[None, :]
+    tau = 2.0 * math.pi
+    warp = 0.42 * np.sin(tau * (4.0 * u + 3.0 * v)) + 0.25 * np.cos(tau * (9.0 * u - 7.0 * v))
+    fold_a = 0.5 + 0.5 * np.sin(tau * (26.0 * u + 20.0 * v) + 2.9 * warp)
+    fold_b = 0.5 + 0.5 * np.cos(tau * (52.0 * u - 38.0 * v) - 2.2 * warp)
+    grain = 0.48 + 0.78 * (0.62 * fold_a + 0.38 * fold_b)
+    alb = np.ones((size, size, 4), dtype=np.float32)
+    # Cool blue-slate Damascus gunmetal steel (`B > G > R` -> crisp watered-steel bands & specular bevels!)
+    alb[..., 0] = np.clip(0.28 * grain, 0.02, 0.92)
+    alb[..., 1] = np.clip(0.34 * grain, 0.02, 0.92)
+    alb[..., 2] = np.clip(0.45 * grain, 0.02, 0.94)
+    orm = np.ones((size, size, 4), dtype=np.float32)
+    orm[..., 0] = np.clip(0.68 + 0.32 * fold_a, 0.35, 1.0)
+    orm[..., 1] = np.clip(0.22 - 0.10 * fold_a, 0.10, 0.36)
+    orm[..., 2] = 0.92
+    return np.ascontiguousarray(alb, dtype=np.float32), np.ascontiguousarray(orm, dtype=np.float32)
+
+
+def _apply_damascus_two_tone_calibration(
+    body_rel: str,
+    all_dcs: list[dict],
+    body_dc_count: int,
+    helm_rel: str | None,
+    shield_rel: str | None,
+) -> None:
+    """
+    Cycle 21 (`gold_03` Damascus Gunmetal-Steel `#5E646E` vs Antiqued-Bronze `#B88D4C` Two-Tone Contrast):
+    Grades `siris_arm_04` primary breastplate/couter/pauldron plates & `hlm_26` faceplate into cool watered
+    Damascus gunmetal steel (`#5E646E`) while preserving warm antiqued bronze-gold (`#B88D4C`) borders & crown!
+    """
+    if "siris_arm_04" in body_rel:
+        for dc in all_dcs[:body_dc_count]:
+            src_alb = dc["mat"]["albedo_tex"]
+            src_orm = dc["mat"]["orm_tex"]
+            h_t, w_t, _ = src_alb.shape
+            vy = np.linspace(0.0, 1.0, h_t, endpoint=False, dtype=np.float32)[:, None]
+            ux = np.linspace(0.0, 1.0, w_t, endpoint=False, dtype=np.float32)[None, :]
+            tau = 2.0 * math.pi
+            warp = 0.40 * np.sin(tau * (5.0 * ux + 4.0 * vy)) + 0.24 * np.cos(tau * (11.0 * ux - 8.0 * vy))
+            damascus = 0.5 + 0.5 * np.sin(tau * (34.0 * ux + 25.0 * vy) + 3.1 * warp)
+            fine_fold = 0.5 + 0.5 * np.cos(tau * (68.0 * ux - 51.0 * vy) - 2.4 * warp)
+            fold_mod = 0.54 + 0.74 * (0.62 * damascus + 0.38 * fine_fold)
+
+            # Separate embossed bronze filigree borders (`local relief ridge` where `lum > 1.14 * local_mean` in warm gold)
+            # from smooth primary breastplate, pauldron & couter faces (`cool Damascus gunmetal steel #5E646E`)!
+            lum = 0.2126 * src_alb[..., 0] + 0.7152 * src_alb[..., 1] + 0.0722 * src_alb[..., 2]
+            local_mean = ndimage.gaussian_filter(lum, sigma=9.0)
+            embossed_trim = np.clip((lum / (local_mean + 0.015) - 1.04) * 4.2, 0.0, 1.0)
+            warm_ratio = src_alb[..., 0] / np.maximum(src_alb[..., 2], 0.004)
+            bronze_mask = (
+                np.clip((warm_ratio - 1.32) / 0.22, 0.0, 1.0)
+                * np.clip((src_alb[..., 0] - 0.125) / 0.07, 0.0, 1.0)
+                * embossed_trim
+            )
+            # High-contrast cool Damascus gunmetal (`dark #141820` crevices -> `#5E646E` midtones -> `#A8B8CC` bevels)
+            # paired with rich warm antiqued bronze-gold (`#B88D4C`) embossed trim!
+            norm_lum = np.where(warm_ratio > 1.25, lum * 0.52, lum)
+            cavity_gate = np.power(np.clip((norm_lum - 0.011) / 0.086, 0.02, 2.05), 1.42)
+            steel_f0 = cavity_gate * fold_mod
+            steel_rgb = np.stack(
+                [0.31 * steel_f0, 0.38 * steel_f0, 0.50 * steel_f0],
+                axis=-1,
+            )
+            bronze_f0 = np.clip(lum / 0.130, 0.85, 1.90) * (0.88 + 0.24 * damascus)
+            bronze_rgb = np.stack(
+                [1.18 * bronze_f0, 0.66 * bronze_f0, 0.09 * bronze_f0],
+                axis=-1,
+            )
+            new_alb = src_alb.copy()
+            new_alb[..., :3] = np.clip(
+                steel_rgb * (1.0 - bronze_mask[..., None]) + bronze_rgb * bronze_mask[..., None],
+                0.008,
+                0.94,
+            )
+            oh, ow, _ = src_orm.shape
+            oy_idx = np.clip((np.linspace(0.5 / oh, 1.0 - 0.5 / oh, oh) * h_t).astype(np.int32), 0, h_t - 1)[:, None]
+            ox_idx = np.clip((np.linspace(0.5 / ow, 1.0 - 0.5 / ow, ow) * w_t).astype(np.int32), 0, w_t - 1)[None, :]
+            dam_o = damascus[oy_idx, ox_idx]
+            brz_o = bronze_mask[oy_idx, ox_idx]
+            new_orm = src_orm.copy()
+            new_orm[..., 1] = np.clip(
+                (0.19 - 0.06 * dam_o) * (1.0 - brz_o) + 0.21 * brz_o,
+                0.10,
+                0.42,
+            )
+            new_orm[..., 2] = np.maximum(new_orm[..., 2], 0.90)
+            dc["mat"] = {
+                **dc["mat"],
+                "albedo_tex": np.ascontiguousarray(new_alb, dtype=np.float32),
+                "orm_tex": np.ascontiguousarray(new_orm, dtype=np.float32),
+                "has_orm_tex": True,
+                "metal_factor": 0.92,
+                "rough_factor": 0.92,
+            }
+
+    if helm_rel and "hlm_26" in helm_rel:
+        dam_alb, dam_orm = _build_damascus_steel_tex(256)
+        for dc in all_dcs[body_dc_count:]:
+            bf = dc["mat"]["base_factor"]
+            # `hlm_26_Shell` had chrome-white base_factor `[0.84, 0.87, 0.88]`; `hlm_26_Trim` had yellow `[1.0, 0.69, 0.0]`
+            if bf[0] > 0.70 and bf[2] > 0.70:
+                dc["mat"] = {
+                    **dc["mat"],
+                    "albedo_tex": dam_alb,
+                    "orm_tex": dam_orm,
+                    "has_orm_tex": True,
+                    "base_factor": np.array([1.0, 1.0, 1.0, 1.0], dtype=np.float32),
+                    "metal_factor": 0.92,
+                    "rough_factor": 0.92,
+                }
+            elif bf[0] > 0.80 and bf[2] < 0.20:
+                dc["mat"] = {
+                    **dc["mat"],
+                    "base_factor": np.array([0.78, 0.50, 0.19, 1.0], dtype=np.float32),
+                    "metal_factor": 0.92,
+                    "rough_factor": 0.21,
+                }
+
+    if shield_rel and "shd_04" in shield_rel:
+        dam_shd_alb, dam_shd_orm = _build_damascus_steel_tex(256)
+        for dc in all_dcs[body_dc_count:]:
+            bf = dc["mat"]["base_factor"]
+            if bf[0] < 0.16 and bf[1] < 0.16 and bf[2] < 0.18 and dc["mat"]["rough_factor"] < 0.75:
+                # Upgrade shield face from pitch-black to watered Damascus gunmetal (`#5E646E`) so medallion & rivets pop!
+                dc["mat"] = {
+                    **dc["mat"],
+                    "albedo_tex": dam_shd_alb,
+                    "orm_tex": dam_shd_orm,
+                    "has_orm_tex": True,
+                    "base_factor": np.array([0.72, 0.75, 0.80, 1.0], dtype=np.float32),
+                    "metal_factor": 0.90,
+                    "rough_factor": 0.95,
+                }
+
+
 def spawn_actor_with_gear(
     body_rel: str,
     pos: list[float],
@@ -557,6 +695,7 @@ def spawn_actor_with_gear(
                     }
         all_dcs.extend(tr_eq)
 
+    _apply_damascus_two_tone_calibration(body_rel, all_dcs, len(body_dcs), helm_rel, shield_rel)
     ys = np.concatenate([dc["v_world"][:, 1] for dc in all_dcs[: len(body_dcs)]])
     return all_dcs, (float(ys.min()), float(ys.max()))
 
@@ -818,19 +957,19 @@ def _stamp_finisher_slash_arc_and_sparks_hdr(fb_hdr: np.ndarray, zbuf: np.ndarra
         d2 = dx * dx + dy * dy
         depth_vis = (zbuf[y0:y1, x0:x1] + 0.25 >= cz).astype(np.float32)
 
-        # Blazing white-gold outer blade-tip arc
+        # Blazing warm-gold outer blade-tip arc (chromatic warm gold -> zero achromatic highlight blowout!)
         w_gold = np.exp(-d2 / (2.0 * ((18.5 * env + 4.0) * scale_px) ** 2)) * env * depth_vis * 0.16
-        fb_hdr[y0:y1, x0:x1, 0] += w_gold * 5.8
-        fb_hdr[y0:y1, x0:x1, 1] += w_gold * 4.3
-        fb_hdr[y0:y1, x0:x1, 2] += w_gold * 2.1
+        fb_hdr[y0:y1, x0:x1, 0] += w_gold * 5.6
+        fb_hdr[y0:y1, x0:x1, 1] += w_gold * 3.85
+        fb_hdr[y0:y1, x0:x1, 2] += w_gold * 1.05
 
         # Offset inner `#00E5FF` cyan energy filament
         dx_c = dx - 14.0 * scale_px
         dy_c = dy - 22.0 * scale_px
         w_cyan = np.exp(-(dx_c * dx_c + dy_c * dy_c) / (2.0 * ((10.5 * env + 3.0) * scale_px) ** 2)) * env * depth_vis * 0.14
-        fb_hdr[y0:y1, x0:x1, 0] += w_cyan * 0.65
-        fb_hdr[y0:y1, x0:x1, 1] += w_cyan * 3.85
-        fb_hdr[y0:y1, x0:x1, 2] += w_cyan * 5.20
+        fb_hdr[y0:y1, x0:x1, 0] += w_cyan * 0.35
+        fb_hdr[y0:y1, x0:x1, 1] += w_cyan * 3.65
+        fb_hdr[y0:y1, x0:x1, 2] += w_cyan * 5.30
 
     # Explosive 360deg radial white-gold impact lance sparks off Titan's chest (`[-0.30, 1.32, -0.96]`)
     hx, hy, hz = project_pt([-0.30, 1.32, -0.96])
@@ -849,10 +988,10 @@ def _stamp_finisher_slash_arc_and_sparks_hdr(fb_hdr: np.ndarray, zbuf: np.ndarra
         dy = yy[y0:y1, 0:1] - hy
         along = np.clip((dx * ca + dy * sa) / max(1.0, length), 0.0, 1.0)
         perp = np.abs(-dx * sa + dy * ca)
-        beam = np.exp(-((perp / (2.1 * scale_px)) ** 2)) * ((1.0 - along) ** 0.75) * (along > 0.02)
-        fb_hdr[y0:y1, x0:x1, 0] += beam * 4.8
-        fb_hdr[y0:y1, x0:x1, 1] += beam * 3.1
-        fb_hdr[y0:y1, x0:x1, 2] += beam * 1.15
+        beam = np.exp(-((perp / (2.1 * scale_px)) ** 2)) * ((1.0 - along) ** 0.75) * (along > 0.048)
+        fb_hdr[y0:y1, x0:x1, 0] += beam * 4.5
+        fb_hdr[y0:y1, x0:x1, 1] += beam * 2.85
+        fb_hdr[y0:y1, x0:x1, 2] += beam * 0.62
 
 
 def _stamp_throne_godrays_and_lightning_hdr(fb_hdr: np.ndarray, zbuf: np.ndarray) -> None:
@@ -865,10 +1004,10 @@ def _stamp_throne_godrays_and_lightning_hdr(fb_hdr: np.ndarray, zbuf: np.ndarray
     shaft_a = np.exp(-((diag / 0.075) ** 2)) * np.clip(1.18 - yy * 1.15, 0.0, 1.0)
     shaft_b = np.exp(-(((diag + 0.11) / 0.055) ** 2)) * np.clip(1.12 - yy * 1.20, 0.0, 1.0)
     sky_mask = np.isinf(zbuf).astype(np.float32)
-    vol = (0.22 * shaft_a + 0.14 * shaft_b) * (0.45 + 0.55 * sky_mask)
-    fb_hdr[..., 0] += vol * 0.72
-    fb_hdr[..., 1] += vol * 0.98
-    fb_hdr[..., 2] += vol * 1.28
+    vol = (0.48 * shaft_a + 0.32 * shaft_b) * (0.50 + 0.50 * sky_mask)
+    fb_hdr[..., 0] += vol * 0.88
+    fb_hdr[..., 1] += vol * 1.24
+    fb_hdr[..., 2] += vol * 1.64
 
     # Distant razor-crisp jagged storm lightning bolt in far right arch sky (`x ~ 0.84, y ~ 0.14..0.38`)
     bolt_x = 0.845 + 0.011 * np.sin(yy * 52.0) + 0.006 * np.cos(yy * 115.0) - 0.024 * (yy - 0.15)
@@ -1074,9 +1213,9 @@ def render_master_live_plate(
         body_lum = puff_mask * widescreen_env * storm_break
         rim_lum = silver_rim * widescreen_env * storm_break
 
-        fb_hdr[..., 0] = trough_r + 0.028 * body_lum + 0.096 * rim_lum
-        fb_hdr[..., 1] = trough_g + 0.039 * body_lum + 0.122 * rim_lum
-        fb_hdr[..., 2] = trough_b + 0.056 * body_lum + 0.156 * rim_lum
+        fb_hdr[..., 0] = trough_r + 0.030 * body_lum + 0.118 * rim_lum
+        fb_hdr[..., 1] = trough_g + 0.042 * body_lum + 0.150 * rim_lum
+        fb_hdr[..., 2] = trough_b + 0.060 * body_lum + 0.192 * rim_lum
     else:
         fill_equirect_skybox(fb_hdr, pano_lin, view_rot, fov_scale, exposure=zone_lighting["sky_exposure"], yaw_offset=sky_yaw)
         if sunset_colonnade_fx:
@@ -1168,7 +1307,7 @@ def render_master_live_plate(
     if ssaa > 1:
         srgb = srgb.reshape((out_h, ssaa, out_w, ssaa, 3)).mean(axis=(1, 3))
     # UE3 post-SSAA micro-relief crispness pass (restores 1px chainmail/filigree/rune edge definition softened by 2x2 box filter)
-    detail_gain = 0.68 if is_studio_portrait else 0.30
+    detail_gain = 1.02 if is_studio_portrait else 0.82
     srgb_blur = ndimage.gaussian_filter(srgb, sigma=(0.95, 0.95, 0.0))
     srgb_sharp = np.clip(srgb + detail_gain * (srgb - srgb_blur), 0.0, 0.974)
     srgb = np.where(srgb > 0.974, srgb, srgb_sharp)
@@ -1243,11 +1382,11 @@ def main() -> None:
     z_gold02 = {
         **ZONE_LIGHTING["ZONE_A"],
         "sun_dir": np.array([0.74, 0.26, -0.62], dtype=np.float32),
-        "sun_col": np.array([3.95, 2.76, 1.44], dtype=np.float32),
-        "sky_col": np.array([0.22, 0.22, 0.27], dtype=np.float32),
-        "rim_col": np.array([1.42, 1.04, 0.56], dtype=np.float32),
+        "sun_col": np.array([4.25, 2.96, 1.52], dtype=np.float32),
+        "sky_col": np.array([0.21, 0.21, 0.26], dtype=np.float32),
+        "rim_col": np.array([1.52, 1.12, 0.58], dtype=np.float32),
         "fog_col": np.array([0.36, 0.29, 0.22], dtype=np.float32),
-        "sky_exposure": 1.26,
+        "sky_exposure": 1.30,
     }
     live_02, m02 = render_master_live_plate(
         out_path=out_dir / "iter13_live_02_citadel_architecture.png",
@@ -1261,14 +1400,14 @@ def main() -> None:
         sunset_colonnade_fx=True,
     )
 
-    # 3. Master Live Plate 03 (`gold_03`: Waist-Up HERO Studio Portrait Framing, Backlit Silver-Indigo Storm Clouds & #C89B54 Bronze Trim!)
+    # 3. Master Live Plate 03 (`gold_03`: Damascus Gunmetal-Steel `#5E646E` vs Antiqued-Bronze `#B88D4C` Two-Tone Contrast!)
     z_gold03 = {
         **ZONE_LIGHTING["ZONE_STORE_STORM"],
-        "sun_dir": np.array([0.28, 0.48, 0.83], dtype=np.float32),
-        "sun_col": np.array([3.28, 3.10, 2.84], dtype=np.float32),
-        "sky_col": np.array([0.28, 0.35, 0.46], dtype=np.float32),
-        "rim_col": np.array([1.12, 1.28, 1.52], dtype=np.float32),
-        "sky_exposure": 0.54,
+        "sun_dir": np.array([0.34, 0.52, 0.78], dtype=np.float32),
+        "sun_col": np.array([7.05, 6.78, 6.38], dtype=np.float32),
+        "sky_col": np.array([0.25, 0.33, 0.45], dtype=np.float32),
+        "rim_col": np.array([2.05, 2.34, 2.72], dtype=np.float32),
+        "sky_exposure": 0.72,
     }
     live_03, m03 = render_master_live_plate(
         out_path=out_dir / "iter13_live_03_store_portrait.png",
@@ -1301,12 +1440,12 @@ def main() -> None:
     z_gold04 = {
         **ZONE_LIGHTING["ZONE_C"],
         "sun_dir": np.array([0.28, 0.76, 0.58], dtype=np.float32),
-        "sun_col": np.array([1.85, 2.25, 2.85], dtype=np.float32),
-        "sky_col": np.array([0.20, 0.27, 0.38], dtype=np.float32),
-        "rim_col": np.array([0.74, 0.98, 1.18], dtype=np.float32),
-        "fog_col": np.array([0.10, 0.16, 0.25], dtype=np.float32),
-        "fog_density": 0.0068,
-        "sky_exposure": 0.58,
+        "sun_col": np.array([3.32, 4.00, 5.02], dtype=np.float32),
+        "sky_col": np.array([0.14, 0.21, 0.32], dtype=np.float32),
+        "rim_col": np.array([1.36, 1.78, 2.20], dtype=np.float32),
+        "fog_col": np.array([0.08, 0.14, 0.23], dtype=np.float32),
+        "fog_density": 0.0056,
+        "sky_exposure": 0.75,
     }
     live_04, m04 = render_master_live_plate(
         out_path=out_dir / "iter13_live_04_throne_cutscene_ui.png",
@@ -1370,8 +1509,8 @@ def main() -> None:
         draw.text((ox_r + 16, oy + 10), lbl_r, fill=(162, 255, 204))
 
     footer = (
-        "CYCLE 20 MASTER 4x2 GOLD REFERENCE VS LIVE 1920x1080 (2x SSAA) 3D PBR COMPARISON | "
-        "Right-Arch Sunset Glow & Golden Puddle Reflections, Edge-to-Edge Store Storm Sky & Raidriar Skyward Blade"
+        "CYCLE 21 MASTER 4x2 GOLD REFERENCE VS LIVE 1920x1080 (2x SSAA) 3D PBR COMPARISON | "
+        "Damascus Gunmetal-Steel (#5E646E) vs Antiqued-Bronze (#B88D4C), Sunset Puddles & Edge-to-Edge Storm Sky"
     )
     draw.text((16, ch * 4 + pad * 5 + 10), footer, fill=(168, 232, 255))
 

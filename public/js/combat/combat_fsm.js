@@ -1610,6 +1610,9 @@ export class CombatFSM {
   _emit(type, detail = {}) {
     const evt = { type, state: this.state, battleTimeSec: this.battleTimeSec, ...detail };
     this.eventLog.push(evt);
+    if (this.eventLog.length > 512) {
+      this.eventLog.shift();
+    }
     if (typeof this.onEvent === 'function') {
       this.onEvent(evt);
     }
@@ -3020,6 +3023,31 @@ export class CombatFSM {
     }
   }
 
+  activateSuper() {
+    return this._tryActivateSuper();
+  }
+
+  /**
+   * Cycle 21: Casts the equipped Ring's primary (or specified slot) spell in one press
+   * (used by Gamepad `X` / Square `buttons[2]` and `RT` `buttons[7]`).
+   */
+  castPrimaryMagicSpell(slotIndex = 0) {
+    const idx = Math.max(0, Math.trunc(Number(slotIndex) || 0));
+    if (this.state === DUEL_STATES.MAGIC_RUNE_CANVAS) {
+      const res = this.magicController.quickCastSlot(idx);
+      if (res) this._resolveMagicCanvasResult(res);
+      return res;
+    }
+    if (!this._tryOpenMagicCanvas()) {
+      return null;
+    }
+    const res = this.magicController.quickCastSlot(idx);
+    if (res) {
+      this._resolveMagicCanvasResult(res);
+    }
+    return res;
+  }
+
   _tryActivateSuper() {
     if (this.superMeter < 100.0 || this.player.hp <= 0) return false;
     if (
@@ -4111,7 +4139,11 @@ export class CombatFSM {
           this.stabManager.reset();
           this._enterNeutralStandoff(0.35);
         } else if (this.stabManager.activeReticle) {
-          this.stateTimerSec = Math.max(0, this.stabManager.activeReticle.remainingSec);
+          const r = this.stabManager.activeReticle;
+          const rem = Number.isFinite(r.remainingSec)
+            ? r.remainingSec
+            : (r.lifetimeSec ?? 1.50) - (r.elapsedSec ?? 0);
+          this.stateTimerSec = Math.max(0, Number.isFinite(rem) ? rem : 0);
         }
         break;
       }

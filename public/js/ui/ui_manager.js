@@ -36,8 +36,11 @@ export class UIManager {
     this.saveSystem = saveSystem || new SaveSystem();
     this.lastExportedBackupJSON = null;
     this.activeScreen = null;
+    this.inputMode = "TOUCH";
+    this._lastNonGamepadMode = "TOUCH";
     this.listeners = new Map();
     this._toastTimer = null;
+    this._gamepadCleanup = null;
 
     const dispatch = (action, payload) => this.emit(action, payload);
 
@@ -108,7 +111,103 @@ export class UIManager {
       this.characterStoreUI?.update?.({ coachingHintsEnabled: enabled });
     });
 
+    // Cycle 21: Bind window `gamepadconnected` / `gamepaddisconnected` events for live HUD adaptation & toast
+    this._bindGamepadEvents(doc?.defaultView || (typeof window !== "undefined" ? window : null));
+    this.root.setAttribute?.("data-input-mode", this.inputMode);
+
     return this;
+  }
+
+  setInputMode(mode = "TOUCH") {
+    const raw = String(mode || "TOUCH").trim().toUpperCase();
+    let norm = "TOUCH";
+    if (raw === "GAMEPAD" || raw === "CONTROLLER") norm = "GAMEPAD";
+    else if (raw === "KEYBOARD" || raw === "MOUSE" || raw === "DESKTOP") norm = "KEYBOARD";
+    if (norm !== "GAMEPAD") {
+      this._lastNonGamepadMode = norm;
+    }
+    this.inputMode = norm;
+    this.root?.setAttribute?.("data-input-mode", norm);
+    this.combatHUD?.setInputMode?.(norm);
+    this.emit("INPUT_MODE_CHANGED", { mode: norm });
+    return norm;
+  }
+
+  getInputMode() {
+    return this.inputMode;
+  }
+
+  _bindGamepadEvents(win) {
+    if (this._gamepadCleanup) {
+      this._gamepadCleanup();
+      this._gamepadCleanup = null;
+    }
+    if (!win?.addEventListener) return;
+    const onConnected = (e) => {
+      const id = e?.gamepad?.id || "";
+      this.audio?.playSFX?.("ui_equip");
+      this.setInputMode("GAMEPAD");
+      this.showControllerToast(true, id);
+      this.emit("CONTROLLER_CONNECTED", { id });
+    };
+    const onDisconnected = (e) => {
+      const id = e?.gamepad?.id || "";
+      this.audio?.playSFX?.("ui_tap");
+      this.setInputMode(this._lastNonGamepadMode || "TOUCH");
+      this.showControllerToast(false, id);
+      this.emit("CONTROLLER_DISCONNECTED", { id });
+    };
+    win.addEventListener("gamepadconnected", onConnected);
+    win.addEventListener("gamepaddisconnected", onDisconnected);
+    this._gamepadCleanup = () => {
+      win.removeEventListener?.("gamepadconnected", onConnected);
+      win.removeEventListener?.("gamepaddisconnected", onDisconnected);
+    };
+  }
+
+  showControllerToast(connected = true, controllerId = "") {
+    if (!this.toastEl) return;
+    const doc = this.toastEl.ownerDocument;
+    this.toastEl.innerHTML = "";
+    this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt", "is-controller-toast");
+    this.toastEl.classList.add("is-controller-toast");
+
+    const orb = doc.createElement("span");
+    orb.className = "ib-ach-trophy-orb";
+    orb.setAttribute("aria-hidden", "true");
+    orb.textContent = "🎮";
+
+    const copy = doc.createElement("span");
+    copy.className = "ib-ach-copy";
+
+    const kicker = doc.createElement("span");
+    kicker.className = "ib-ach-kicker";
+    const cleanModel = String(controllerId || "").trim().slice(0, 36);
+    kicker.textContent = cleanModel
+      ? cleanModel.toUpperCase()
+      : connected
+        ? "GAMEPAD INPUT ACTIVE"
+        : "GAMEPAD INPUT ENDED";
+
+    const headline = doc.createElement("span");
+    headline.className = "ib-ach-headline";
+    headline.textContent = connected ? "CONTROLLER CONNECTED" : "CONTROLLER DISCONNECTED";
+
+    copy.append(kicker, headline);
+    this.toastEl.append(orb, copy);
+    this.toastEl.style.display = "flex";
+    this.toastEl.classList.remove("is-hidden");
+    if (this._toastTimer) clearTimeout(this._toastTimer);
+    const timer = setTimeout(() => {
+      if (!this.toastEl) return;
+      this.toastEl.innerHTML = "";
+      this.toastEl.textContent = "";
+      this.toastEl.style.display = "none";
+      this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt", "is-controller-toast");
+      this.toastEl.classList.add("is-hidden");
+    }, 3000);
+    timer?.unref?.();
+    this._toastTimer = timer;
   }
 
   setSaveSystem(saveSystem) {
@@ -262,7 +361,7 @@ export class UIManager {
     if (!this.toastEl || !title) return;
     const doc = this.toastEl.ownerDocument;
     this.toastEl.innerHTML = "";
-    this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt");
+    this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt", "is-controller-toast");
 
     const orb = doc.createElement("span");
     orb.className = "ib-ach-trophy-orb";
@@ -291,7 +390,7 @@ export class UIManager {
       this.toastEl.innerHTML = "";
       this.toastEl.textContent = "";
       this.toastEl.style.display = "none";
-      this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt");
+      this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt", "is-controller-toast");
       this.toastEl.classList.add("is-hidden");
     }, 3400);
   }
@@ -300,7 +399,7 @@ export class UIManager {
     if (!this.toastEl || !headlineText) return;
     const doc = this.toastEl.ownerDocument;
     this.toastEl.innerHTML = "";
-    this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt");
+    this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt", "is-controller-toast");
     this.toastEl.classList.add(tone === "crimson" ? "is-crimson" : "is-emerald");
 
     const orb = doc.createElement("span");
@@ -329,7 +428,7 @@ export class UIManager {
       this.toastEl.innerHTML = "";
       this.toastEl.textContent = "";
       this.toastEl.style.display = "none";
-      this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt");
+      this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt", "is-controller-toast");
       this.toastEl.classList.add("is-hidden");
     }, 3200);
   }
@@ -338,7 +437,7 @@ export class UIManager {
     if (!this.toastEl) return;
     const doc = this.toastEl.ownerDocument;
     this.toastEl.innerHTML = "";
-    this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt");
+    this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt", "is-controller-toast");
     this.toastEl.classList.add("is-key-prompt");
 
     const orb = doc.createElement("span");
@@ -367,7 +466,7 @@ export class UIManager {
       this.toastEl.innerHTML = "";
       this.toastEl.textContent = "";
       this.toastEl.style.display = "none";
-      this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt");
+      this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt", "is-controller-toast");
       this.toastEl.classList.add("is-hidden");
     }, 3000);
   }
@@ -392,6 +491,10 @@ export class UIManager {
 
   destroy() {
     if (this._toastTimer) clearTimeout(this._toastTimer);
+    if (this._gamepadCleanup) {
+      this._gamepadCleanup();
+      this._gamepadCleanup = null;
+    }
     this.titleScreen.destroy();
     this.cutscenePlayer.destroy();
     this.explorationHUD.destroy();

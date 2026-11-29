@@ -2310,7 +2310,7 @@
           "E2"
         ],
         "speedScalar": 1.2,
-        "lowHpRageThreshold": 0.35,
+        "lowHpRageThreshold": 0.5,
         "parriesRequiredBase": 4,
         "disarmable": false,
         "baseBossLevel": 200,

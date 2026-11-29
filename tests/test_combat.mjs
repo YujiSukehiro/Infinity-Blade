@@ -4739,6 +4739,369 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
   game.destroy();
 });
 
+test('Cycle 21 Full HTML5 Standard Gamepad Duel (8-Way Right-Stick Slashes, Opposing PERFECT_PARRY, LB Block, D-Pad/LS Dodge, A Stab/Clash, RB/Y Super, X/RT Magic, Start Store/Pause & Dual-Rumble Haptics)', async () => {
+  const {
+    InfinityBladeGame,
+    GAMEPAD_STICK_THRESHOLDS,
+    GAMEPAD_BUTTONS,
+    HAPTIC_RUMBLE_PRESETS,
+  } = await import('../public/js/main.js');
+
+  assert.equal(GAMEPAD_STICK_THRESHOLDS.FLICK_MAG_MIN, 0.62);
+  assert.equal(GAMEPAD_STICK_THRESHOLDS.FLICK_RESET_MAX, 0.32);
+  assert.equal(GAMEPAD_BUTTONS.A_CROSS, 0);
+  assert.equal(GAMEPAD_BUTTONS.X_SQUARE, 2);
+  assert.equal(GAMEPAD_BUTTONS.Y_TRIANGLE, 3);
+  assert.equal(GAMEPAD_BUTTONS.LB_L1, 4);
+  assert.equal(GAMEPAD_BUTTONS.RB_R1, 5);
+  assert.equal(GAMEPAD_BUTTONS.LT_L2, 6);
+  assert.equal(GAMEPAD_BUTTONS.RT_R2, 7);
+  assert.equal(GAMEPAD_BUTTONS.START_OPTIONS, 9);
+  assert.equal(GAMEPAD_BUTTONS.DPAD_LEFT, 14);
+  assert.equal(GAMEPAD_BUTTONS.DPAD_RIGHT, 15);
+  assert.deepEqual(
+    Object.keys(HAPTIC_RUMBLE_PRESETS).sort(),
+    ['COMBO_FINISHER', 'PERFECT_PARRY', 'SHIELD_BLOCK', 'SHIELD_SHATTERED', 'SUPER_STRIKE', 'SWORD_CLASH']
+  );
+
+  // Build synthetic W3C `"standard"` Gamepad with live `vibrationActuator.playEffect('dual-rumble', ...)` spy!
+  const actuatorCalls = [];
+  const padState = {
+    index: 0,
+    id: 'DualSense Wireless Controller (STANDARD GAMEPAD)',
+    connected: true,
+    mapping: 'standard',
+    axes: [0, 0, 0, 0],
+    buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })),
+    vibrationActuator: {
+      playEffect(type, params) {
+        actuatorCalls.push({ type, ...params });
+        return Promise.resolve('complete');
+      },
+    },
+  };
+  const setButton = (idx, pressed, value = pressed ? 1 : 0) => {
+    padState.buttons[idx] = { pressed, value };
+  };
+  const resetPadNeutral = () => {
+    padState.axes = [0, 0, 0, 0];
+    for (let i = 0; i < padState.buttons.length; i += 1) {
+      padState.buttons[i] = { pressed: false, value: 0 };
+    }
+  };
+
+  const inputModesObserved = [];
+  const game = new InfinityBladeGame({
+    gamepadProvider: () => [padState],
+    rng: () => 0.99,
+  });
+  await game.boot({ searchParams: '?autostart=combat&fresh=1' });
+  game.ui = {
+    destroy() {},
+    emit(action, payload) {
+      if (action === 'CLOSE_CHARACTER_HUB') {
+        game.enterNode(game.slot.currentNodeId || 'NODE_01', { skipWalk: true });
+      }
+      if (action === 'CUTSCENE_COMPLETE') {
+        const cb = game.postCutsceneCallback;
+        game.postCutsceneCallback = null;
+        cb?.();
+      }
+      void payload;
+    },
+    showScreen() {},
+    showAchievementToast() {},
+    setInputMode(mode) {
+      inputModesObserved.push(mode);
+    },
+    combatHUD: {
+      pauseModalOpen: false,
+      update() {},
+      _syncDOM() {},
+      flashShieldImpact() {},
+      showDamageNumber() {},
+      showCallout() {},
+    },
+    characterStoreUI: {
+      state: {},
+      update() {},
+    },
+  };
+
+  const fsm = game.combatFSM;
+  fsm.titan.maxHP = 500000;
+  fsm.titan.hp = 500000;
+  fsm.titan.parriesRequiredToBreak = 1;
+  fsm.player.maxHP = 5000;
+  fsm.player.hp = 5000;
+
+  // 1) All 8 Right-Stick (`axes[2], axes[3]`) Directional Slashes (`mag >= 0.62` -> hysteresis `< 0.32`)
+  //    + `COMBO_FINISHER` dual-rumble haptic pulse!
+  //    Remember W3C Gamepad `axes[3]` is `-1 = Up`, `+1 = Down`!
+  const eightStickDirs = [
+    { rsX: 0.90, rsY: 0.00, expectedDir: DIR.R },   // Right (`Slash_L2R`)
+    { rsX: 0.72, rsY: -0.72, expectedDir: DIR.UR }, // Up-Right (`Slash_DL2UR`)
+    { rsX: 0.00, rsY: -0.90, expectedDir: DIR.U },  // Up (`Slash_D2U`)
+    { rsX: -0.72, rsY: -0.72, expectedDir: DIR.UL },// Up-Left (`Slash_DR2UL`)
+    { rsX: -0.90, rsY: 0.00, expectedDir: DIR.L },  // Left (`Slash_R2L`)
+    { rsX: -0.72, rsY: 0.72, expectedDir: DIR.DL }, // Down-Left (`Slash_UR2DL`)
+    { rsX: 0.00, rsY: 0.90, expectedDir: DIR.D },   // Down (`Slash_U2D`)
+    { rsX: 0.72, rsY: 0.72, expectedDir: DIR.DR },  // Down-Right (`Slash_UL2DR`)
+  ];
+
+  for (const spec of eightStickDirs) {
+    fsm._enterBreakWindow('PARRY_BREAK', 4.0, 8);
+    fsm.comboTracker.resetChain();
+    fsm.slashBuffer.reset();
+    fsm.hitstopTimerSec = 0;
+
+    // Sub-threshold tilt (`0.45 < 0.62`) must NOT fire a slash
+    padState.axes[2] = spec.rsX * 0.45;
+    padState.axes[3] = spec.rsY * 0.45;
+    game.stepFrame(FIXED_DT);
+    assert.equal(fsm.breakHitsLanded, 0, 'Right-stick magnitude < 0.62 must not misfire slash');
+
+    // Flick `>= 0.62` fires exact octant slash & switches UI to `'GAMEPAD'`!
+    padState.axes[2] = spec.rsX;
+    padState.axes[3] = spec.rsY;
+    game.stepFrame(FIXED_DT);
+    assert.equal(fsm.breakHitsLanded, 1, `Right-stick flick (${spec.rsX}, ${spec.rsY}) must land slash`);
+    assert.equal(fsm.comboTracker.history[0], spec.expectedDir);
+    assert.equal(inputModesObserved.includes('GAMEPAD'), true);
+
+    // Holding stick at `0.85` (`>= 0.32`) must NOT double-fire before returning inside hysteresis `< 0.32`!
+    fsm.slashBuffer.reset();
+    fsm.hitstopTimerSec = 0;
+    game.stepFrame(FIXED_DT);
+    assert.equal(fsm.breakHitsLanded, 1, 'Right-stick hysteresis (< 0.32) must block held-stick repeat spam');
+
+    // Return inside `< 0.32` to re-arm
+    padState.axes[2] = 0.10;
+    padState.axes[3] = 0.10;
+    game.stepFrame(FIXED_DT);
+  }
+  resetPadNeutral();
+
+  // Execute a 3-Hit `HUGE` Finisher (`L -> R -> L`) via Right Stick -> triggers `COMBO_FINISHER` dual-rumble!
+  actuatorCalls.length = 0;
+  fsm._enterBreakWindow('PARRY_BREAK', 5.0, 8);
+  for (const rsX of [-0.92, 0.92, -0.92]) {
+    fsm.slashBuffer.reset();
+    fsm.hitstopTimerSec = 0;
+    padState.axes[2] = rsX;
+    padState.axes[3] = 0;
+    game.stepFrame(FIXED_DT);
+    padState.axes[2] = 0;
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(
+    game.gamepad.rumbleHistory.some((r) => r.preset === 'COMBO_FINISHER'),
+    true,
+    'Right-stick combo finisher must trigger COMBO_FINISHER dual-rumble'
+  );
+  assert.equal(actuatorCalls.some((c) => c.type === 'dual-rumble'), true);
+
+  // 2) Opposing Right-Stick `PERFECT_PARRY` -> `PERFECT_PARRY` dual-rumble!
+  actuatorCalls.length = 0;
+  game.gamepad.rumbleHistory.length = 0;
+  fsm.startTitanChain([
+    {
+      moveName: 'Titan L->R Slash',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.56,
+      parryable: true,
+      isFinalChainPip: true,
+    },
+  ]);
+  while (fsm.state === DUEL_STATES.TITAN_WINDUP) {
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(fsm.state, DUEL_STATES.TITAN_ACTIVE_SWING);
+  padState.axes[2] = -0.95; // Opposing Left flick!
+  padState.axes[3] = 0;
+  game.stepFrame(FIXED_DT);
+  resetPadNeutral();
+  game.stepFrame(FIXED_DT);
+
+  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW);
+  assert.equal(fsm.parryCounterWindow.active, true);
+  assert.equal(
+    game.gamepad.rumbleHistory.some((r) => r.preset === 'PERFECT_PARRY'),
+    true,
+    'Opposing right-stick Perfect Parry must trigger PERFECT_PARRY dual-rumble'
+  );
+
+  // 3) `LB` (`buttons[4]`) Shield Block (`SHIELD_BLOCK` rumble) & Shield Shatter (`SHIELD_SHATTERED` rumble)!
+  game.gamepad.rumbleHistory.length = 0;
+  fsm.player.shieldBroken = false;
+  fsm.player.maxShieldHP = 10;
+  fsm.player.shieldHP = 10;
+  setButton(GAMEPAD_BUTTONS.LB_L1, true);
+  game.stepFrame(FIXED_DT);
+  game.advanceTime(0.06);
+  assert.equal(fsm.block.held, true);
+
+  fsm.startTitanChain([
+    {
+      moveName: 'Blockable Cleave',
+      attackCategory: 'WEAPON_HEAVY',
+      trajectory: 'Up -> Down',
+      windupDurationSec: 0.62,
+      shieldDrainPoints: 2,
+      blockBehavior: 'BLOCKABLE',
+    },
+  ]);
+  while (fsm.state === DUEL_STATES.TITAN_WINDUP || fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) {
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(
+    game.gamepad.rumbleHistory.some((r) => r.preset === 'SHIELD_BLOCK'),
+    true,
+    'LB block impact must trigger SHIELD_BLOCK dual-rumble'
+  );
+
+  // Drain remaining shield on next heavy block -> `SHIELD_SHATTERED` rumble!
+  fsm.player.shieldHP = 1;
+  fsm.startTitanChain([
+    {
+      moveName: 'Shield Breaker Cleave',
+      attackCategory: 'WEAPON_HEAVY',
+      trajectory: 'Up -> Down',
+      windupDurationSec: 0.62,
+      shieldDrainPoints: 4,
+      blockBehavior: 'BLOCKABLE',
+    },
+  ]);
+  while (fsm.state === DUEL_STATES.TITAN_WINDUP || fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) {
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(fsm.player.shieldBroken, true);
+  assert.equal(
+    game.gamepad.rumbleHistory.some((r) => r.preset === 'SHIELD_SHATTERED'),
+    true,
+    'Shield break must trigger SHIELD_SHATTERED dual-rumble'
+  );
+  resetPadNeutral();
+  game.advanceTime(0.40);
+
+  // 4) D-Pad Left (`buttons[14]`) & Left-Stick Right (`axes[0] = +0.85`) Dodges!
+  const dodgesBefore = fsm.metrics.dodges;
+  fsm.startTitanChain([
+    {
+      moveName: 'Horizontal Sweep L->R',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.56,
+      validDodges: ['LEFT'],
+      parryable: true,
+    },
+  ]);
+  game.advanceTime(0.30);
+  setButton(GAMEPAD_BUTTONS.DPAD_LEFT, true);
+  game.stepFrame(FIXED_DT);
+  while (fsm.state === DUEL_STATES.TITAN_WINDUP || fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) {
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(fsm.metrics.dodges, dodgesBefore + 1, 'D-Pad Left must evade L->R swing');
+  resetPadNeutral();
+  game.advanceTime(0.25);
+
+  fsm.startTitanChain([
+    {
+      moveName: 'Horizontal Sweep R->L',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'R -> L',
+      windupDurationSec: 0.56,
+      validDodges: ['RIGHT'],
+      parryable: true,
+    },
+  ]);
+  game.advanceTime(0.30);
+  padState.axes[0] = 0.85; // Left Stick Right!
+  game.stepFrame(FIXED_DT);
+  while (fsm.state === DUEL_STATES.TITAN_WINDUP || fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) {
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(fsm.metrics.dodges, dodgesBefore + 2, 'Left-Stick X (+0.85) must evade R->L swing');
+  resetPadNeutral();
+  game.advanceTime(0.25);
+
+  // 5) `A` / Cross (`buttons[0]`) Stab QTE & Sword Clash QTE (`SWORD_CLASH` rumble)!
+  const stabsBefore = fsm.metrics.stabs;
+  fsm.stabManager.spawnSequence([{ socket: 'chest' }], 1.0);
+  fsm._enterState(DUEL_STATES.STAB_OPPORTUNITY, 1.50);
+  setButton(GAMEPAD_BUTTONS.A_CROSS, true);
+  game.stepFrame(FIXED_DT);
+  resetPadNeutral();
+  game.stepFrame(FIXED_DT);
+  assert.equal(fsm.metrics.stabs, stabsBefore + 1, 'Gamepad A/Cross button must land active Stab reticle');
+
+  game.gamepad.rumbleHistory.length = 0;
+  fsm.clash.meter = 0.50;
+  fsm.clash.balance = 0.50;
+  fsm.clash.pushDecayRate = 0.10;
+  fsm._enterState(DUEL_STATES.SWORD_CLASH_QTE, 3.60);
+  for (let tap = 0; tap < 6 && fsm.state === DUEL_STATES.SWORD_CLASH_QTE; tap += 1) {
+    setButton(GAMEPAD_BUTTONS.A_CROSS, true);
+    game.stepFrame(FIXED_DT);
+    setButton(GAMEPAD_BUTTONS.A_CROSS, false);
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW, 'Rapid Gamepad A/Cross taps must win Sword Clash QTE');
+  assert.equal(
+    game.gamepad.rumbleHistory.some((r) => r.preset === 'SWORD_CLASH'),
+    true,
+    'Sword Clash QTE must trigger SWORD_CLASH dual-rumble'
+  );
+
+  // 6) `X` / Square (`buttons[2]`) Primary Magic Spell Cast & `RB` (`buttons[5]`) Super Activation (`SUPER_STRIKE` rumble)!
+  const magicsBefore = fsm.metrics.magicsUsed;
+  fsm.magicController.cooldownRemainingSec = 0;
+  fsm._enterNeutralStandoff(1.0);
+  setButton(GAMEPAD_BUTTONS.X_SQUARE, true);
+  game.stepFrame(FIXED_DT);
+  resetPadNeutral();
+  game.advanceTime(0.60);
+  assert.equal(fsm.metrics.magicsUsed, magicsBefore + 1, 'Gamepad X/Square must cast equipped Ring primary spell');
+
+  game.gamepad.rumbleHistory.length = 0;
+  fsm._enterNeutralStandoff(1.0);
+  fsm.superMeter = 100.0;
+  setButton(GAMEPAD_BUTTONS.RB_R1, true);
+  game.stepFrame(FIXED_DT);
+  resetPadNeutral();
+  game.stepFrame(FIXED_DT);
+  assert.equal(fsm.state, DUEL_STATES.SUPER_SEQUENCE, 'Gamepad RB must activate Super when superMeter === 100');
+  assert.equal(
+    game.gamepad.rumbleHistory.some((r) => r.preset === 'SUPER_STRIKE'),
+    true,
+    'Super activation must trigger SUPER_STRIKE dual-rumble'
+  );
+
+  // 7) `Start` / Options (`buttons[9]`): Toggles Pause in `COMBAT` AND opens/closes Store in `EXPLORATION`!
+  assert.equal(game.combatPaused, false);
+  setButton(GAMEPAD_BUTTONS.START_OPTIONS, true);
+  game.stepFrame(FIXED_DT);
+  resetPadNeutral();
+  game.stepFrame(FIXED_DT);
+  assert.equal(game.combatPaused, true, 'Start button in COMBAT must pause game');
+
+  setButton(GAMEPAD_BUTTONS.START_OPTIONS, true);
+  game.stepFrame(FIXED_DT);
+  resetPadNeutral();
+  game.stepFrame(FIXED_DT);
+  assert.equal(game.combatPaused, false, 'Second Start press in COMBAT must unpause game');
+
+  // Verify safe no-op fallback when `vibrationActuator` is absent!
+  padState.vibrationActuator = null;
+  const fallbackRumble = game.gamepad.triggerRumble('PERFECT_PARRY');
+  assert.equal(fallbackRumble.preset, 'PERFECT_PARRY');
+  assert.equal(fallbackRumble.actuatorInvoked, false);
+
+  game.destroy();
+});
+
 
 
 

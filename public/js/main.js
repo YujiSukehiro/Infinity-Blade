@@ -98,6 +98,12 @@ import {
   DIR_ANIM_CLIPS,
   CombatInputController,
 } from './combat/gestures.js';
+import {
+  GamepadController,
+  GAMEPAD_STICK_THRESHOLDS,
+  GAMEPAD_BUTTONS,
+  HAPTIC_RUMBLE_PRESETS,
+} from './input/gamepad_controller.js';
 import { MagicRuneRecognizer } from './combat/magic_runes.js';
 import {
   FIXED_DT,
@@ -162,6 +168,10 @@ export {
   buildDualWieldTwinCombo,
   classifyTitanStrikeFloorTier,
   computeHumanPlayableWindupFloorSec,
+  GamepadController,
+  GAMEPAD_STICK_THRESHOLDS,
+  GAMEPAD_BUTTONS,
+  HAPTIC_RUMBLE_PRESETS,
   COMBO_ESCALATION_SPARK_COUNTS,
   computeComboEscalationProfile,
   BOSS_ENRAGE_AURA_PALETTES,
@@ -1032,6 +1042,7 @@ export class InfinityBladeGame {
     storageBackend = null,
     renderer = null,
     audio = null,
+    gamepadProvider = null,
     rng = Math.random,
   } = {}) {
     this.canvas = canvas;
@@ -1073,6 +1084,11 @@ export class InfinityBladeGame {
       viewportWidth: this._viewportWidth(),
       viewportHeight: this._viewportHeight(),
       dodgeSizeScale: this.settings.dodgeButtonScale,
+    });
+    this.activeInputMode = 'TOUCH';
+    this.gamepad = new GamepadController({
+      gamepadProvider,
+      onAction: (act) => this._handleGamepadAction(act),
     });
 
     // Active 3D scene handles
@@ -3027,11 +3043,26 @@ export class InfinityBladeGame {
           shieldDrain: evt.shieldDrain ?? 1,
           shieldBroken: false,
         });
+        this.gamepad?.triggerRumble?.('SHIELD_BLOCK', isHeavy ? 1.15 : 1.0);
+        break;
+      }
+
+      case 'STATE_CHANGED': {
+        if (evt.to === DUEL_STATES.SWORD_CLASH_QTE) {
+          this.gamepad?.triggerRumble?.('SWORD_CLASH', 1.0);
+        }
+        break;
+      }
+
+      case 'PERFECT_PARRY': {
+        this._perfectParryRumbleBattleTime = evt.battleTimeSec ?? -1;
+        this.gamepad?.triggerRumble?.('PERFECT_PARRY', 1.0);
         break;
       }
 
       case 'CLASH_TUG_TAP': {
         this.audio?.playSFX?.('clash_lock_tick');
+        this.gamepad?.triggerRumble?.('SWORD_CLASH', 0.85);
         break;
       }
 
@@ -3058,6 +3089,13 @@ export class InfinityBladeGame {
       case 'PLAYER_PARRY_SUCCESS': {
         this.renderer?.vfx?.clearTrail?.('player_sword');
         this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.20);
+        if (
+          evt.isPerfectParry &&
+          this._perfectParryRumbleBattleTime !== (evt.battleTimeSec ?? -2)
+        ) {
+          this._perfectParryRumbleBattleTime = evt.battleTimeSec ?? -1;
+          this.gamepad?.triggerRumble?.('PERFECT_PARRY', 1.0);
+        }
         playBestClip(siris, resolveParryClipCandidates(evt), {
           loop: false,
           speed: 1.20,
@@ -3224,6 +3262,7 @@ export class InfinityBladeGame {
           playBestClip(siris, ['Shield_Break_Stagger'], { loop: false, restart: true });
           this.renderer.vfx.spawnShieldShatter(breakContact);
           this.renderer.camera.setState(CAMERA_STATES.BLOCK_IMPACT, { shieldBroken: true });
+          this.gamepad?.triggerRumble?.('SHIELD_SHATTERED', 1.0);
         } else if (b === 'Scratch!') {
           tone = 'silver';
           this.renderer?.vfx?.clearTrail?.('player_sword');
@@ -3502,6 +3541,10 @@ export class InfinityBladeGame {
         }
 
         if (finSpec) {
+          this.gamepad?.triggerRumble?.(
+            'COMBO_FINISHER',
+            tierRank >= 3 ? 1.15 : tierRank === 2 ? 1.0 : 0.85
+          );
           // Progressive finisher spark burst (`38 / 54 / 70` lances) + contact flare
           this.renderer.vfx.spawnParrySparks(
             apexContactPos,
@@ -3522,6 +3565,7 @@ export class InfinityBladeGame {
             });
           }
         } else if (evt.inSuperFlurry) {
+          this.gamepad?.triggerRumble?.('SUPER_STRIKE', 1.0);
           this.renderer.vfx.spawnParrySparks(apexContactPos, [pan, 0.35, 0.85], 36);
           this.renderer.triggerContactFlash(apexContactPos);
           const superGround = [apexContactPos[0], (titan?.position?.[1] ?? 0) + 0.03, apexContactPos[2]];
@@ -3672,6 +3716,7 @@ export class InfinityBladeGame {
           count: 48,
         });
         this.renderer.camera.setState(CAMERA_STATES.SUPER_SEQUENCE);
+        this.gamepad?.triggerRumble?.('SUPER_STRIKE', 1.0);
         break;
       }
 
@@ -5579,11 +5624,27 @@ export class InfinityBladeGame {
     const doc = canvas.ownerDocument || globalThis.document;
     const win = doc?.defaultView || globalThis.window;
 
-    this._unbindCanvasInput = this.combatInput.attachDOMListeners(canvas, win);
+    const rawUnbindCanvasInput = this.combatInput.attachDOMListeners(canvas, win);
+    const onLiveKeyDown = (e) => {
+      if (e?.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      this._setLiveInputMode('KEYBOARD');
+    };
+    if (win && typeof win.addEventListener === 'function') {
+      win.addEventListener('keydown', onLiveKeyDown);
+    }
+    this._unbindCanvasInput = () => {
+      rawUnbindCanvasInput?.();
+      if (win && typeof win.removeEventListener === 'function') {
+        win.removeEventListener('keydown', onLiveKeyDown);
+      }
+    };
 
     // Forward Mac keyboard & canvas intents (`Escape` Pause/Resume, `Q`/`E` Magic, Play-as-Titan PvP)
     this.combatInput.onIntent = (intent) => {
       if (!intent) return;
+      if (intent.fromKeyboard || intent.fromKey || intent.fromRightMouse) {
+        this._setLiveInputMode('KEYBOARD');
+      }
 
       if (intent.type === 'PAUSE_TAP') {
         if (this.uiRoot?.querySelector?.('[data-achievements-modal]')) {
@@ -5672,6 +5733,11 @@ export class InfinityBladeGame {
     let storeDragX = null;
     canvas.addEventListener('pointerdown', (e) => {
       this.audio.unlockAudio();
+      if (e?.pointerType === 'touch') {
+        this._setLiveInputMode('TOUCH');
+      } else if (e?.pointerType === 'mouse') {
+        this._setLiveInputMode('KEYBOARD');
+      }
       if (this.phase === 'EXPLORATION') {
         const rect = canvas.getBoundingClientRect();
         this.tryPickWorldProp3D(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
@@ -5798,8 +5864,138 @@ export class InfinityBladeGame {
     return lastCam;
   }
 
+  _setLiveInputMode(mode) {
+    const norm =
+      mode === 'GAMEPAD'
+        ? 'GAMEPAD'
+        : mode === 'KEYBOARD'
+          ? 'KEYBOARD'
+          : 'TOUCH';
+    if (this.activeInputMode === norm && this.ui?.getInputMode?.() === norm) {
+      return norm;
+    }
+    this.activeInputMode = norm;
+    this.ui?.setInputMode?.(norm);
+    return norm;
+  }
+
+  _handleGamepadAction(act) {
+    if (!act) return;
+    this.audio?.unlockAudio?.();
+    this._setLiveInputMode('GAMEPAD');
+
+    switch (act.type) {
+      case 'SLASH_SWIPE': {
+        if (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan' && this.arenaTitanCtrl) {
+          if (this.combatFSM?.state === DUEL_STATES.NEUTRAL_STANDOFF) {
+            const sw = this.arenaTitanCtrl.commandSwipeAttack(act.dir);
+            if (sw) this.combatFSM.startTitanChain([sw]);
+          }
+          return;
+        }
+        if ((this.phase === 'COMBAT' || this.phase === 'ARENA_PVP') && this.combatFSM && !this.combatPaused) {
+          this.combatFSM.handleIntent(act);
+        }
+        break;
+      }
+
+      case 'BLOCK_START':
+      case 'BLOCK_END':
+      case 'DODGE_START':
+      case 'DODGE_END': {
+        if ((this.phase === 'COMBAT' || this.phase === 'ARENA_PVP') && this.combatFSM && !this.combatPaused) {
+          this.combatFSM.handleIntent(act);
+        }
+        break;
+      }
+
+      case 'PRIMARY_CONFIRM': {
+        if ((this.phase === 'COMBAT' || this.phase === 'ARENA_PVP') && this.combatFSM && !this.combatPaused) {
+          if (this.combatFSM.state === DUEL_STATES.SWORD_CLASH_QTE) {
+            this.combatFSM.handleIntent({ type: 'CLASH_TAP' });
+            this._syncCombatHUD();
+            return;
+          }
+          if (this.combatFSM.state === DUEL_STATES.STAB_OPPORTUNITY) {
+            this.combatFSM.handleIntent({ type: 'STAB_KEY_TAP' });
+            this._syncCombatHUD();
+            return;
+          }
+        }
+        if (this.phase === 'CUTSCENE') {
+          this.ui?.emit?.('CUTSCENE_COMPLETE', {});
+        } else if (this.phase === 'TITLE') {
+          this.ui?.emit?.('START_CAMPAIGN', {});
+        } else if (this.phase === 'MODAL' && this.ui?.activeScreen === UI_SCREENS.VICTORY) {
+          this.ui?.emit?.('VICTORY_CONTINUE', {});
+        } else if (this.phase === 'EXPLORATION') {
+          if (this.currentEncounterSpec) {
+            this.engageCurrentEncounter();
+          } else {
+            const links = getAvailableOutgoingLinks(this.slot.currentNodeId, {
+              obeliskUnlocked: Boolean(this.slot.obeliskUnlocked),
+              ownsInfinityBlade: Boolean(this.slot.itemProgress?.wpn_43?.owned),
+            });
+            if (links[0]?.targetNodeId) {
+              this.enterNode(links[0].targetNodeId);
+            }
+          }
+        }
+        break;
+      }
+
+      case 'ACTIVATE_SUPER': {
+        if (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan') {
+          this.triggerPlayableTitanFurySpecial({ source: act.source || 'GAMEPAD_SUPER' });
+          return;
+        }
+        if ((this.phase === 'COMBAT' || this.phase === 'ARENA_PVP') && this.combatFSM && !this.combatPaused) {
+          if (this.combatFSM.activateSuper()) {
+            this._syncCombatHUD();
+          }
+        }
+        break;
+      }
+
+      case 'CAST_PRIMARY_MAGIC': {
+        if ((this.phase === 'COMBAT' || this.phase === 'ARENA_PVP') && this.combatFSM && !this.combatPaused) {
+          if (this.combatFSM.castPrimaryMagicSpell(0)) {
+            this._syncCombatHUD();
+          }
+        }
+        break;
+      }
+
+      case 'TOGGLE_PAUSE_OR_STORE': {
+        if (this.phase === 'STORE') {
+          if (this.ui) {
+            this.ui.emit('CLOSE_CHARACTER_HUB', {});
+          } else {
+            this.enterNode(this.slot.currentNodeId || 'NODE_01', { skipWalk: true });
+          }
+        } else if (this.phase === 'EXPLORATION') {
+          this.openCharacterStore({ returnScreen: UI_SCREENS.EXPLORATION });
+        } else if ((this.phase === 'COMBAT' || this.phase === 'ARENA_PVP') && this.combatFSM) {
+          this.combatPaused = !this.combatPaused;
+          this.audio?.playSFX?.('ui_tap');
+          if (this.ui?.combatHUD) {
+            this.ui.combatHUD.pauseModalOpen = this.combatPaused;
+            this.ui.combatHUD._syncDOM?.();
+          }
+        }
+        break;
+      }
+
+      default:
+        break;
+    }
+  }
+
   stepFrame(rawDt = FIXED_DT) {
     const dt = Math.min(0.05, Math.max(0.0, rawDt));
+
+    // Cycle 21: Poll W3C Standard Gamepad (`Xbox` / `DualSense` / `MFi`) at 60 Hz!
+    this.gamepad?.poll(dt);
 
     // V5 Diegetic Unsheathe (`0.34s`) / Sheathe (`0.55s`) world-space socket transfer timer
     if (this._pendingGearTransfer) {
@@ -6396,6 +6592,7 @@ export class InfinityBladeGame {
   destroy() {
     this.stopLoop();
     if (this._unbindCanvasInput) this._unbindCanvasInput();
+    this.gamepad?.destroy?.();
     this.ui?.destroy?.();
     this.audio?.stopMusic(0.05);
   }
