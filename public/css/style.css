@@ -4154,3 +4154,75 @@ body {
     font-size: 0.56rem;
   }
 }
+
+/* ============================================================================
+ * CYCLE 27: SEMANTIC ARIA DIALOGS, SAVE SLOTS OVERLAY & CRISP GOLD `:focus-visible`
+ * KEYBOARD FOCUS OUTLINES (0 px Layout Shift Across All 70 Screen-Viewport Cells)
+ * ============================================================================ */
+button:focus-visible,
+.ib-btn:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[role="button"]:focus-visible,
+.ib-world-node:focus-visible,
+.ib-carousel-card:focus-visible {
+  outline: 2px solid #ffe484;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(238, 196, 98, 0.34), 0 0 14px rgba(255, 228, 132, 0.65);
+}
+
+.ib-ui-root[data-colorblind-mode="DEUTERANOPIA"] button:focus-visible,
+.ib-ui-root[data-colorblind-mode="PROTANOPIA"] button:focus-visible,
+.ib-ui-root[data-colorblind-mode="TRITANOPIA"] button:focus-visible,
+.ib-ui-root[data-colorblind-mode="DEUTERANOPIA"] .ib-btn:focus-visible,
+.ib-ui-root[data-colorblind-mode="PROTANOPIA"] .ib-btn:focus-visible,
+.ib-ui-root[data-colorblind-mode="TRITANOPIA"] .ib-btn:focus-visible,
+.ib-ui-root[data-colorblind-mode="DEUTERANOPIA"] [role="button"]:focus-visible,
+.ib-ui-root[data-colorblind-mode="PROTANOPIA"] [role="button"]:focus-visible,
+.ib-ui-root[data-colorblind-mode="TRITANOPIA"] [role="button"]:focus-visible {
+  outline-color: #56B4E9;
+  box-shadow: 0 0 0 4px rgba(86, 180, 233, 0.38), 0 0 14px rgba(240, 228, 66, 0.55);
+}
+
+.ib-dialog-title {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 1.04rem;
+  letter-spacing: 0.08em;
+  color: var(--ib-gold-bright);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.ib-save-slots-list,
+.ib-achievements-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: min(210px, 48dvh);
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.ib-save-slot-pill {
+  width: 100%;
+  min-height: 36px;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 6px 12px;
+  font-size: 0.74rem;
+}
+
+.ib-ach-modal-row {
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: rgba(8, 13, 22, 0.88);
+  border: 1px solid rgba(120, 150, 182, 0.32);
+  font-size: 0.72rem;
+  color: var(--ib-text-silver);
+}
+
+.ib-ach-modal-row.is-unlocked {
+  border-color: rgba(238, 196, 98, 0.68);
+  color: var(--ib-gold-bright);
+}

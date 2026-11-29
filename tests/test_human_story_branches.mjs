@@ -29,7 +29,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { InfinityBladeGame, syncSaveSlotState } from '../public/js/main.js';
+import { InfinityBladeGame, compileCutsceneForUI, syncSaveSlotState } from '../public/js/main.js';
 import { HumanPlaytestBot } from '../public/js/qa/human_playtest_bot.js';
 import { DIR, DIR_VECTORS } from '../public/js/combat/gestures.js';
 import { DUEL_STATES, FIXED_DT } from '../public/js/combat/combat_fsm.js';
@@ -38,8 +38,17 @@ import {
   CUTSCENES,
   TITAN_TAUNT_VOICE_IDS,
   VOICE_LINES,
+  VOICE_PROFILES,
   formatGenerationalCard,
 } from '../public/js/data/dialogue_pangean.js';
+import { MAX_LOOT_UPPER_ROUTE } from '../public/js/data/castle_graph.js';
+import {
+  ACHIEVEMENTS_DB,
+  ALL_ACHIEVEMENT_IDS,
+  TOTAL_ACHIEVEMENT_POINTS,
+  checkWasteNotWantNotRun,
+  evaluateAndUnlockAchievements,
+} from '../public/js/game/achievements.js';
 import { grantFreeItemDrop, equipItem } from '../public/js/game/progression_xp.js';
 import {
   ALL_18_CUTSCENE_IDS,
@@ -2170,6 +2179,592 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
     [...expectedPropScenes].sort(),
     'Every cutscene declaring 3D stage props/holograms/beams must be verified live'
   );
+
+  game.destroy();
+});
+
+test('11. Cycle 27 Complete 33-VO Pangean Lexicon Consistency, Zero-Overlapping-Cue Windows & Canonical 15-Achievement Game-Center Audit', async () => {
+  /* ========================================================================
+   * SECTION A: 33-VO Pangean Lexicon, Speaker Attribution & Zero-Placeholder Audit
+   * ======================================================================== */
+  const voiceLinesJsonPath = path.join(ROOT_DIR, 'public', 'assets', 'data', 'voice_lines.json');
+  assert.ok(fs.existsSync(voiceLinesJsonPath), 'public/assets/data/voice_lines.json must exist on disk');
+  const voiceLinesJson = JSON.parse(fs.readFileSync(voiceLinesJsonPath, 'utf8'));
+
+  assert.deepEqual(
+    voiceLinesJson.canonicalOath,
+    {
+      pangean: 'Padre, vego vonzé.',
+      english: 'Father, I will avenge you.',
+      voiceLineId: 'vo_03_cliff_avenge_vow',
+    },
+    'Canonical Pangean cliffside oath metadata must match verbatim'
+  );
+
+  const profileIds = Object.keys(VOICE_PROFILES);
+  assert.equal(profileIds.length, 9, 'Expected all 9 canonical speaker profiles in VOICE_PROFILES');
+  assert.deepEqual(
+    Object.keys(voiceLinesJson.voiceProfiles || {}).sort(),
+    [...profileIds].sort(),
+    'voice_lines.json voiceProfiles must match VOICE_PROFILES 1:1'
+  );
+
+  for (const pid of profileIds) {
+    const prof = VOICE_PROFILES[pid];
+    const jsonProf = voiceLinesJson.voiceProfiles[pid];
+    assert.equal(prof.id, pid);
+    assert.ok(typeof prof.characterName === 'string' && prof.characterName.trim().length >= 5);
+    assert.equal(prof.characterName, jsonProf.characterName);
+    assert.ok(
+      Array.isArray(prof.f0RangeHz) &&
+        prof.f0RangeHz.length === 2 &&
+        prof.f0RangeHz[0] > 30 &&
+        prof.f0RangeHz[0] <= prof.f0BaseHz &&
+        prof.f0BaseHz <= prof.f0RangeHz[1],
+      `Speaker profile ${pid} must keep f0BaseHz (${prof.f0BaseHz}) inside f0RangeHz [${prof.f0RangeHz}]`
+    );
+    assert.ok(prof.speechRate > 0.5 && prof.speechRate < 1.5);
+    assert.ok(prof.helmResonanceHz >= 400 && prof.helmResonanceHz <= 2500);
+    assert.ok(typeof prof.reverbPreset === 'string' && prof.reverbPreset.length > 0);
+  }
+
+  const voIds = Object.keys(VOICE_LINES);
+  const jsonVoIds = Object.keys(voiceLinesJson.voiceLines || {});
+  assert.equal(voIds.length, 33, 'Expected exact 33 Pangean VO lines in VOICE_LINES');
+  assert.equal(jsonVoIds.length, 33, 'Expected exact 33 Pangean VO lines in voice_lines.json');
+  assert.deepEqual([...jsonVoIds].sort(), [...voIds].sort(), 'voice_lines.json keys must match VOICE_LINES 1:1');
+
+  const catalogAudit = auditAll33VoiceLinesCatalog(voiceLinesJson);
+  assert.equal(catalogAudit.totalVoiceLines, 33);
+  assert.equal(catalogAudit.unmappedCount, 0);
+  const displaySubtitleById = new Map(catalogAudit.entries.map((e) => [e.id, e.displaySubtitle]));
+
+  const PLACEHOLDER_REGEX =
+    /\b(?:TODO|FIXME|TBD|XXX|HACK|lorem|ipsum|undefined|null)\b|\{\{|\}\}|\[placeholder\]|<placeholder>/i;
+  const CANONICAL_ATMOSPHERIC_UNSUBTITLED_IDS = [
+    'vo_01_prologue_challenge',
+    'vo_02_prologue_sacrifice_whisper',
+    'vo_19_kuero_warcry',
+    'vo_20_gortoel_roar',
+    'vo_24_zeromech_engage',
+  ];
+
+  const speakerUsageCounts = new Map(profileIds.map((pid) => [pid, 0]));
+  const observedUnsubtitledIds = [];
+  let conversationalCount = 0;
+
+  for (const voId of voIds) {
+    const vl = VOICE_LINES[voId];
+    const jvl = voiceLinesJson.voiceLines[voId];
+    assert.equal(vl.id, voId);
+    assert.equal(jvl.id, voId);
+
+    // Valid speaker attribution & 1:1 JSON sync
+    const prof = VOICE_PROFILES[vl.speakerProfileId];
+    assert.ok(prof, `${voId} must reference a valid VOICE_PROFILES entry (${vl.speakerProfileId})`);
+    assert.equal(vl.speakerProfileId, jvl.speakerProfileId, `${voId} speakerProfileId must match voice_lines.json`);
+    assert.equal(vl.speakerName, prof.characterName, `${voId} speakerName must match profile characterName`);
+    assert.equal(vl.speakerName, jvl.speakerName, `${voId} speakerName must match voice_lines.json`);
+    speakerUsageCounts.set(vl.speakerProfileId, speakerUsageCounts.get(vl.speakerProfileId) + 1);
+
+    // Non-empty Pangean + Display text & exact 28 conversational + 5 atmospheric split
+    assert.equal(vl.pangeanText, jvl.pangeanText, `${voId} pangeanText must match voice_lines.json`);
+    assert.equal(vl.englishSubtitle, jvl.englishSubtitle, `${voId} englishSubtitle must match voice_lines.json`);
+    assert.equal(vl.durationSec, jvl.durationSec, `${voId} durationSec must match voice_lines.json`);
+    assert.ok(typeof vl.pangeanText === 'string' && vl.pangeanText.trim().length >= 10, `${voId} pangeanText too short`);
+
+    const dispSub = displaySubtitleById.get(voId) || '';
+    assert.ok(dispSub.trim().length > 0, `${voId} must resolve a non-empty displaySubtitle`);
+    if (vl.englishSubtitle.trim().length > 0) {
+      conversationalCount += 1;
+      assert.equal(dispSub, vl.englishSubtitle);
+    } else {
+      observedUnsubtitledIds.push(voId);
+      assert.equal(dispSub, vl.pangeanText);
+    }
+
+    // Zero stray placeholder markup across all string fields
+    for (const [fieldName, fieldVal] of [
+      ['id', vl.id],
+      ['speakerName', vl.speakerName],
+      ['pangeanText', vl.pangeanText],
+      ['englishSubtitle', vl.englishSubtitle],
+      ['displaySubtitle', dispSub],
+    ]) {
+      assert.ok(
+        !PLACEHOLDER_REGEX.test(String(fieldVal)),
+        `Stray placeholder token detected in ${voId}.${fieldName}: "${fieldVal}"`
+      );
+    }
+
+    // On-disk AAC (.m4a) container & header verification
+    const diskAudioPath = path.join(ROOT_DIR, 'public', vl.audioPath);
+    assert.ok(fs.existsSync(diskAudioPath), `Missing VO audio file on disk for ${voId}: ${diskAudioPath}`);
+    const stat = fs.statSync(diskAudioPath);
+    assert.ok(stat.size >= 1500, `VO audio file ${voId} is unexpectedly small (${stat.size} bytes)`);
+    const headerBuf = Buffer.alloc(12);
+    const fd = fs.openSync(diskAudioPath, 'r');
+    try {
+      fs.readSync(fd, headerBuf, 0, 12, 0);
+    } finally {
+      fs.closeSync(fd);
+    }
+    assert.equal(headerBuf.toString('ascii', 4, 8), 'ftyp', `${voId} .m4a must begin with a valid ISO-BMFF ftyp atom`);
+  }
+
+  assert.equal(conversationalCount, 28, 'Expected 28 conversational English-subtitled Pangean VO lines');
+  assert.deepEqual(
+    observedUnsubtitledIds.sort(),
+    [...CANONICAL_ATMOSPHERIC_UNSUBTITLED_IDS].sort(),
+    'Only the 5 canonical IB1 atmospheric/roar/servo VO cues may omit conversational English subtitles'
+  );
+  for (const [pid, count] of speakerUsageCounts.entries()) {
+    assert.ok(count >= 1, `Speaker profile ${pid} must be actively used by >= 1 VO line (got ${count})`);
+  }
+
+  // Cross-speaker Pangean conlang lexicon root consistency audit across recurring lore concepts
+  const LEXICON_MORPHEME_RULES = [
+    {
+      concept: 'God King (Dei Rex)',
+      regex: /\bdei\s+rex\b/i,
+      expectedIds: ['vo_01_prologue_challenge', 'vo_09_siris_reign_ends', 'vo_30_siris_god_king_dead'],
+      minDistinctSpeakers: 2,
+    },
+    {
+      concept: 'Father / Ancestors (Padre / patre / patres)',
+      regex: /\b(?:padre|patre|patres)\b/i,
+      expectedIds: ['vo_03_cliff_avenge_vow', 'vo_13_raidriar_ancestors_end', 'vo_16_siris_refuse_join'],
+      minDistinctSpeakers: 2,
+    },
+    {
+      concept: 'Deathless / Immortality (Inmortis / Inmortes / inmortalitatem)',
+      regex: /\binmort(?:is|es|alitatem)\b/i,
+      expectedIds: [
+        'vo_12_raidriar_death_cannot_hold',
+        'vo_27_archarin_our_kin_served',
+        'vo_29_archarin_chose_to_serve',
+      ],
+      minDistinctSpeakers: 2,
+    },
+    {
+      concept: 'Mortal (mortalis / mor-talis)',
+      regex: /\bmor-?talis\b/i,
+      expectedIds: [
+        'vo_06_titan_taunt_mortal',
+        'vo_08_raidriar_cycle',
+        'vo_12_raidriar_death_cannot_hold',
+        'vo_15_raidriar_ending_a_champion',
+        'vo_20_gortoel_roar',
+      ],
+      minDistinctSpeakers: 3,
+    },
+    {
+      concept: 'Blood / Bloodline (sanguis / sanguinem)',
+      regex: /\bsangui(?:s|nem)\b/i,
+      expectedIds: [
+        'vo_05_titan_taunt_stones',
+        'vo_08_raidriar_cycle',
+        'vo_19_kuero_warcry',
+        'vo_25_archarin_bloodline_strong',
+      ],
+      minDistinctSpeakers: 4,
+    },
+    {
+      concept: 'Master / Lord (Dominus / Domino)',
+      regex: /\bdomin(?:us|o)\b/i,
+      expectedIds: [
+        'vo_04_titan_taunt_lamb',
+        'vo_27_archarin_our_kin_served',
+        'vo_29_archarin_chose_to_serve',
+        'vo_32_archarin_master_avenge',
+      ],
+      minDistinctSpeakers: 2,
+    },
+    {
+      concept: 'Blade / Sword (Gladia / Gladiam / gladiae)',
+      regex: /\bgladi(?:a|am|ae)\b/i,
+      expectedIds: [
+        'vo_12_raidriar_death_cannot_hold',
+        'vo_23_ealoseum_puppet_truly_die',
+        'vo_27_archarin_our_kin_served',
+        'vo_29_archarin_chose_to_serve',
+        'vo_30_siris_god_king_dead',
+      ],
+      minDistinctSpeakers: 4,
+    },
+    {
+      concept: 'Die / Dead (morire / mortuus)',
+      regex: /\b(?:morire|mortuus)\b/i,
+      expectedIds: [
+        'vo_07_titan_taunt_die',
+        'vo_17_raidriar_then_die',
+        'vo_23_ealoseum_puppet_truly_die',
+        'vo_30_siris_god_king_dead',
+      ],
+      minDistinctSpeakers: 4,
+    },
+    {
+      concept: 'Interrogative Identity ("Quis es tu")',
+      regex: /\bquis\s+es\s+tu\b/i,
+      expectedIds: ['vo_22_siris_who_imprisoned', 'vo_26_siris_wha_who', 'vo_28_siris_who_are_you_shout'],
+      minDistinctSpeakers: 1,
+    },
+  ];
+
+  for (const rule of LEXICON_MORPHEME_RULES) {
+    const matchedIds = voIds.filter((id) => rule.regex.test(VOICE_LINES[id].pangeanText));
+    assert.deepEqual(
+      matchedIds.sort(),
+      [...rule.expectedIds].sort(),
+      `Pangean lexicon drift on "${rule.concept}"`
+    );
+    const distinctSpeakers = new Set(matchedIds.map((id) => VOICE_LINES[id].speakerProfileId));
+    assert.ok(
+      distinctSpeakers.size >= rule.minDistinctSpeakers,
+      `Expected "${rule.concept}" across >= ${rule.minDistinctSpeakers} speakers, got ${distinctSpeakers.size}`
+    );
+  }
+
+  /* ========================================================================
+   * SECTION B: Strictly Non-Overlapping Sequential Cue Windows (<= +0.02s)
+   * ======================================================================== */
+  const CUE_TOLERANCE_SEC = 0.02;
+  let totalAuditedBeats = 0;
+  let totalAuditedUiLines = 0;
+  let totalMultiLineCutscenes = 0;
+  let maxObservedBeatBoundaryDeltaSec = -Infinity;
+
+  assert.equal(ALL_18_CUTSCENE_IDS.length, 18, 'Must audit all 18 canonical cutscenes');
+
+  for (const sceneId of ALL_18_CUTSCENE_IDS) {
+    const timeline = compileCutsceneBeatTimeline(sceneId);
+    assert.ok(timeline && timeline.beats.length >= 1, `${sceneId} must compile >= 1 beat`);
+    totalAuditedBeats += timeline.beats.length;
+    if (timeline.beats.length >= 2) {
+      totalMultiLineCutscenes += 1;
+    }
+
+    for (let i = 0; i < timeline.beats.length; i += 1) {
+      const b = timeline.beats[i];
+      assert.ok(
+        Number.isFinite(b.startSec) && Number.isFinite(b.endSec) && b.endSec > b.startSec,
+        `${sceneId} beat[${i}] must have finite startSec < endSec`
+      );
+      const activeVoEndSec = b.voiceLineId
+        ? b.startSec + (b.cueOffsetSec ?? 0) + VOICE_LINES[b.voiceLineId].durationSec
+        : b.endSec;
+      assert.ok(
+        activeVoEndSec <= b.endSec + CUE_TOLERANCE_SEC,
+        `${sceneId} beat[${i}] (${b.voiceLineId}) VO cue overruns its own beat window: ${activeVoEndSec} > ${b.endSec}`
+      );
+
+      if (i + 1 < timeline.beats.length) {
+        const nextBeat = timeline.beats[i + 1];
+        const beatBoundaryDelta = b.endSec - nextBeat.startSec;
+        const voBoundaryDelta = activeVoEndSec - nextBeat.startSec;
+        maxObservedBeatBoundaryDeltaSec = Math.max(maxObservedBeatBoundaryDeltaSec, beatBoundaryDelta, voBoundaryDelta);
+
+        assert.ok(
+          b.endSec <= nextBeat.startSec + CUE_TOLERANCE_SEC,
+          `Overlapping beat window in ${sceneId}: beat[${i}].endSec (${b.endSec}) > beat[${i + 1}].startSec (${nextBeat.startSec}) + 0.02s`
+        );
+        assert.ok(
+          activeVoEndSec <= nextBeat.startSec + CUE_TOLERANCE_SEC,
+          `Overlapping VO cue in ${sceneId}: voEnd[${i}] (${activeVoEndSec}) > beat[${i + 1}].startSec (${nextBeat.startSec}) + 0.02s`
+        );
+      } else {
+        assert.ok(
+          Math.abs(b.endSec - timeline.totalDurationSec) <= 1e-3,
+          `${sceneId} final beat endSec (${b.endSec}) must match totalDurationSec (${timeline.totalDurationSec})`
+        );
+      }
+    }
+
+    // Also audit sequential UI subtitle cue windows compiled via compileCutsceneForUI
+    const spec = CUTSCENES[sceneId];
+    assert.ok(spec, `CUTSCENES[${sceneId}] must exist`);
+    const uiCompiled = compileCutsceneForUI(spec, { bloodline: 2, yearsLater: 20 });
+    assert.ok(uiCompiled && Array.isArray(uiCompiled.lines) && uiCompiled.lines.length >= 1);
+
+    let uiCursorSec = 0;
+    const uiCueWindows = uiCompiled.lines.map((line, idx) => {
+      assert.ok(
+        Number.isFinite(line.durationSec) && line.durationSec > 0,
+        `${sceneId} UI line[${idx}] must have positive durationSec`
+      );
+      if (line.voiceId) {
+        const vl = VOICE_LINES[line.voiceId];
+        assert.ok(
+          vl.durationSec <= line.durationSec + CUE_TOLERANCE_SEC,
+          `${sceneId} UI line[${idx}] (${line.voiceId}) VO duration (${vl.durationSec}s) exceeds UI window (${line.durationSec}s)`
+        );
+      }
+      const cueStart = Number(uiCursorSec.toFixed(4));
+      const cueEnd = Number((uiCursorSec + line.durationSec).toFixed(4));
+      uiCursorSec = cueEnd;
+      return { cueStart, cueEnd, voiceId: line.voiceId };
+    });
+    totalAuditedUiLines += uiCueWindows.length;
+
+    for (let i = 0; i + 1 < uiCueWindows.length; i += 1) {
+      assert.ok(
+        uiCueWindows[i].cueEnd <= uiCueWindows[i + 1].cueStart + CUE_TOLERANCE_SEC,
+        `Overlapping UI subtitle window in ${sceneId}: cueEnd[${i}] (${uiCueWindows[i].cueEnd}) > cueStart[${i + 1}] (${uiCueWindows[i + 1].cueStart}) + 0.02s`
+      );
+    }
+  }
+
+  assert.equal(totalAuditedBeats, TOTAL_CANONICAL_CUTSCENE_BEATS, 'Must audit all 57 canonical cutscene beats');
+  assert.ok(totalMultiLineCutscenes >= 14, `Expected >= 14 multi-beat cutscenes, got ${totalMultiLineCutscenes}`);
+  assert.ok(maxObservedBeatBoundaryDeltaSec <= CUE_TOLERANCE_SEC);
+
+  // Intra-line Klatt phoneme/pause sequential window check across all 33 VO lines
+  let totalKlattCuesAudited = 0;
+  for (const voId of voIds) {
+    const cues = VOICE_LINES[voId].klattCues;
+    const jsonCues = voiceLinesJson.voiceLines[voId].klattCues;
+    assert.ok(Array.isArray(cues) && cues.length >= 3, `${voId} must carry >= 3 Klatt syllable cues`);
+    assert.equal(cues.length, jsonCues.length, `${voId} klattCues length must match voice_lines.json`);
+    let cueCursorSec = 0;
+    const windows = cues.map((c) => {
+      assert.ok(Number.isFinite(c.durationMs) && c.durationMs > 0);
+      const cueStart = cueCursorSec;
+      const cueEnd = cueCursorSec + c.durationMs / 1000;
+      cueCursorSec = cueEnd;
+      return { cueStart, cueEnd };
+    });
+    for (let k = 0; k + 1 < windows.length; k += 1) {
+      assert.ok(
+        windows[k].cueEnd <= windows[k + 1].cueStart + CUE_TOLERANCE_SEC,
+        `Overlapping Klatt phoneme cue in ${voId}[${k}]`
+      );
+    }
+    totalKlattCuesAudited += cues.length;
+  }
+  assert.ok(totalKlattCuesAudited >= 400, `Expected >= 400 Klatt syllable windows audited, got ${totalKlattCuesAudited}`);
+
+  /* ========================================================================
+   * SECTION C: Canonical 15 / 15 IB1 v1.0-v1.4 Game-Center Achievements Audit
+   * ======================================================================== */
+  assert.equal(ALL_ACHIEVEMENT_IDS.length, 15, 'Expected exact 15 canonical IB1 Game Center achievements');
+  assert.equal(new Set(ALL_ACHIEVEMENT_IDS).size, 15, 'Zero duplicate achievement IDs allowed');
+  assert.equal(TOTAL_ACHIEVEMENT_POINTS, 460, 'Canonical IB1 15-achievement total must equal 460 Game Center points');
+
+  const seenTitles = new Set();
+  const seenDescriptions = new Set();
+  const patchCounts = { 'v1.0': 0, 'v1.2': 0, 'v1.3': 0 };
+  let secretCount = 0;
+
+  for (const achId of ALL_ACHIEVEMENT_IDS) {
+    const ach = ACHIEVEMENTS_DB[achId];
+    assert.ok(ach, `ACHIEVEMENTS_DB[${achId}] must exist`);
+    assert.equal(ach.id, achId);
+    assert.ok(typeof ach.title === 'string' && ach.title.trim().length >= 5);
+    assert.ok(typeof ach.description === 'string' && ach.description.trim().length >= 20);
+    assert.ok(!PLACEHOLDER_REGEX.test(ach.title), `Placeholder token in achievement title: ${ach.title}`);
+    assert.ok(
+      !PLACEHOLDER_REGEX.test(ach.description),
+      `Placeholder token in achievement description: ${ach.description}`
+    );
+    assert.ok(!seenTitles.has(ach.title), `Duplicate achievement title: ${ach.title}`);
+    assert.ok(!seenDescriptions.has(ach.description), `Duplicate achievement description: ${ach.description}`);
+    seenTitles.add(ach.title);
+    seenDescriptions.add(ach.description);
+
+    assert.ok(Number.isInteger(ach.points) && ach.points >= 10 && ach.points <= 100 && ach.points > 0);
+    assert.ok(Object.hasOwn(patchCounts, ach.patch), `Unexpected achievement patch tag on ${achId}: ${ach.patch}`);
+    patchCounts[ach.patch] += 1;
+    assert.equal(typeof ach.secret, 'boolean');
+    if (ach.secret) secretCount += 1;
+  }
+
+  assert.deepEqual(patchCounts, { 'v1.0': 9, 'v1.2': 4, 'v1.3': 2 }, 'Canonical patch distribution v1.0(9)+v1.2(4)+v1.3(2)=15');
+  assert.equal(secretCount, 4, 'Expected exact 4 secret achievements');
+
+  // Verify Waste Not, Want Not boundary conditions (Well shortcut & uncollected pickup rejection)
+  const fullUpperRun = {
+    visitedNodes: [...MAX_LOOT_UPPER_ROUTE],
+    openedChests: ['chest_01', 'chest_02', 'chest_03', 'chest_04', 'chest_05', 'chest_06'],
+    spawnedPickupsByNode: Object.fromEntries(
+      MAX_LOOT_UPPER_ROUTE.map((nid) => [nid, [{ id: `pk_${nid}`, collected: true }]])
+    ),
+  };
+  assert.equal(checkWasteNotWantNotRun({ currentRun: fullUpperRun }), true);
+  assert.equal(
+    checkWasteNotWantNotRun({
+      currentRun: { ...fullUpperRun, visitedNodes: [...MAX_LOOT_UPPER_ROUTE, 'NODE_12'] },
+    }),
+    false,
+    'Taking the NODE_12 Well shortcut must disqualify Waste Not, Want Not'
+  );
+  assert.equal(
+    checkWasteNotWantNotRun({
+      currentRun: {
+        ...fullUpperRun,
+        spawnedPickupsByNode: {
+          ...fullUpperRun.spawnedPickupsByNode,
+          NODE_06: [{ id: 'pk_missed', collected: false }],
+        },
+      },
+    }),
+    false,
+    'Missing a single spawned world pickup must disqualify Waste Not, Want Not'
+  );
+
+  // Verify negative boundary guards on King Slayer & Survivor before threshold
+  assert.equal(
+    evaluateAndUnlockAchievements({
+      bloodline: 1,
+      soulCellsCleared: { kuero: true, gortoel: true, ealoseum: false },
+      bestSurvivorWave: 9,
+    }).length,
+    0,
+    '2/3 Soul Cells or Wave 9 Survivor must not prematurely unlock achievements'
+  );
+
+  // Verify 15/15 unique evaluation triggers unlock every single achievement cleanly
+  const ISOLATED_TRIGGER_PROBES = [
+    {
+      targetId: 'ach_training_day',
+      slot: { bloodline: 1 },
+      event: { type: 'PROLOGUE_COMPLETED' },
+    },
+    {
+      targetId: 'ach_circle_of_life',
+      slot: { bloodline: 2 },
+      event: {},
+    },
+    {
+      targetId: 'ach_royal_bloodline',
+      slot: { bloodline: 5, unlockedAchievements: { ach_circle_of_life: { unlockedAt: 't0', points: 10 } } },
+      event: {},
+    },
+    {
+      targetId: 'ach_howd_you_do_that',
+      slot: { bloodline: -1 },
+      event: {},
+    },
+    {
+      targetId: 'ach_delved_too_deeply',
+      slot: { bloodline: -10, unlockedAchievements: { ach_howd_you_do_that: { unlockedAt: 't0', points: 15 } } },
+      event: {},
+    },
+    {
+      targetId: 'ach_not_in_kansas',
+      slot: { bloodline: 1 },
+      event: { type: 'ENDING_A_JOIN_RAIDRIAR' },
+    },
+    {
+      targetId: 'ach_now_stay_down',
+      slot: { bloodline: 1, godKingKillsTotal: 1 },
+      event: {},
+    },
+    {
+      targetId: 'ach_usurper',
+      slot: {
+        bloodline: 1,
+        godKingKillsTotal: 5,
+        unlockedAchievements: { ach_now_stay_down: { unlockedAt: 't0', points: 50 } },
+      },
+      event: {},
+    },
+    {
+      targetId: 'ach_waste_not_want_not',
+      slot: {
+        bloodline: 1,
+        currentRun: fullUpperRun,
+        unlockedAchievements: { ach_now_stay_down: { unlockedAt: 't0', points: 50 } },
+      },
+      event: { type: 'ENDING_B_GOD_KING_SLAIN' },
+    },
+    {
+      targetId: 'ach_prison_break',
+      slot: { bloodline: 1 },
+      event: { type: 'OBELISK_ACTIVATED' },
+    },
+    {
+      targetId: 'ach_king_slayer',
+      slot: { bloodline: 1, soulCellsCleared: { kuero: true, gortoel: true, ealoseum: true } },
+      event: {},
+    },
+    {
+      targetId: 'ach_all_good_things',
+      slot: { bloodline: 1, ngPlusCycle: 0 },
+      event: { type: 'ENDING_C_ARCHARIN_SLAIN' },
+    },
+    {
+      targetId: 'ach_new_mastery',
+      slot: { bloodline: 1, ngPlusCycle: 1, ngPlusBloodlinesCompleted: 1 },
+      event: { type: 'NG_PLUS_BLOODLINE_COMPLETED' },
+    },
+    {
+      targetId: 'ach_survivor',
+      slot: { bloodline: 1, bestSurvivorWave: 10 },
+      event: {},
+    },
+    {
+      targetId: 'ach_titan_master',
+      slot: { bloodline: 1, multiplayerMatchesWon: 1 },
+      event: { type: 'ARENA_PVP_MATCH_WON' },
+    },
+  ];
+
+  assert.equal(ISOLATED_TRIGGER_PROBES.length, 15);
+  const isolatedUnlockedSet = new Set();
+  for (const probe of ISOLATED_TRIGGER_PROBES) {
+    const unlocked = evaluateAndUnlockAchievements(probe.slot, probe.event, '2026-11-29T08:00:00Z');
+    assert.deepEqual(
+      unlocked.map((a) => a.id),
+      [probe.targetId],
+      `Probe for ${probe.targetId} must isolate and unlock exact achievement [${probe.targetId}]`
+    );
+    // Idempotency: re-running same event unlocks 0 duplicate entries
+    const secondPass = evaluateAndUnlockAchievements(probe.slot, probe.event, '2026-11-29T08:00:01Z');
+    assert.equal(secondPass.length, 0, `${probe.targetId} must not unlock twice on duplicate evaluation`);
+    isolatedUnlockedSet.add(probe.targetId);
+  }
+  assert.deepEqual([...isolatedUnlockedSet].sort(), [...ALL_ACHIEVEMENT_IDS].sort());
+
+  // Live UI modal parity: OPEN_ACHIEVEMENTS renders all 15 [data-ach-id] cards & 460/460 pts
+  const { canvas, uiRoot } = createMockDOM();
+  const game = new InfinityBladeGame({
+    canvas,
+    uiRoot,
+    storageBackend: makeMemoryStorage(),
+    rng: () => 0.5,
+  });
+  await game.boot();
+  game.ui.emit('OPEN_ACHIEVEMENTS', {});
+  const initialCards = uiRoot.querySelectorAll('[data-ach-id]');
+  assert.equal(initialCards.length, 15, 'Achievements modal must render all 15 [data-ach-id] cards');
+  assert.deepEqual(
+    initialCards.map((el) => el.getAttribute('data-ach-id')).sort(),
+    [...ALL_ACHIEVEMENT_IDS].sort()
+  );
+
+  // Unlock all 15 on active save slot and verify 15 / 15 & 460 / 460 pts in modal
+  for (const achId of ALL_ACHIEVEMENT_IDS) {
+    game.slot.unlockedAchievements[achId] = {
+      unlockedAt: '2026-11-29T08:00:00Z',
+      points: ACHIEVEMENTS_DB[achId].points,
+    };
+  }
+  game.ui.emit('OPEN_ACHIEVEMENTS', {});
+  const unlockedCards = uiRoot.querySelectorAll('[data-ach-id]');
+  assert.equal(unlockedCards.length, 15);
+  const collectSubtreeMarkup = (el) => {
+    let acc = `${el.textContent || ''} ${el.innerHTML || ''}`;
+    for (const ch of el.children || []) {
+      acc += ` ${collectSubtreeMarkup(ch)}`;
+    }
+    return acc;
+  };
+  const modalHtml = collectSubtreeMarkup(uiRoot);
+  for (const achId of ALL_ACHIEVEMENT_IDS) {
+    const ach = ACHIEVEMENTS_DB[achId];
+    assert.ok(modalHtml.includes(ach.title), `Unlocked Achievements modal must display title "${ach.title}"`);
+  }
+  assert.ok(modalHtml.includes('460'), 'Unlocked Achievements modal must display 460 Game Center points total');
 
   game.destroy();
 });

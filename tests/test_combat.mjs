@@ -6403,6 +6403,549 @@ test('Cycle 26 Update 1.3 Play-as-Titan 6-Titan 1v1 Arena PvP Deep Balance, T1 <
   game.destroy();
 });
 
+/* -------------------------------------------------------------------------- */
+/* Test 37: Cycle 27 1,000-Step Multi-Device Adversarial Boundary Chaos Fuzz   */
+/* -------------------------------------------------------------------------- */
+
+test('Cycle 27 1,000-Step Seeded Multi-Device Adversarial / Boundary-Frame Chaos Fuzz Gate (Touch + Keyboard + Gamepad + Store/Slot/Respec/Potion + dt=0.0001s Interrupts)', async () => {
+  const { InfinityBladeGame, HeadlessSceneRenderer } = await import('../public/js/main.js');
+  const { DUEL_STATES, FIXED_DT, GIANT_DISARM_EVENTS } = await import(
+    '../public/js/combat/combat_fsm.js'
+  );
+  const { DIR, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
+  const { completePrologueNormal } = await import('../public/js/game/bloodlines.js');
+  const { grantFreeItemDrop, equipItem } = await import('../public/js/game/progression_xp.js');
+
+  const validDuelStates = new Set(Object.values(DUEL_STATES));
+  const validGamePhases = new Set([
+    'TITLE',
+    'CUTSCENE',
+    'EXPLORATION',
+    'COMBAT',
+    'VICTORY_SHEATHE',
+    'STORE',
+    'MODAL',
+    'ARENA_PVP',
+  ]);
+
+  // Deterministic LCG PRNG (`0` external randomness)
+  let seed = 0x27adbeef;
+  const rand = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const randInt = (n) => Math.floor(rand() * n);
+
+  // Mock DOM `<canvas>` + `window` event bus for genuine Touch pointer + Keyboard + Wheel fuzzing
+  const canvasListeners = new Map();
+  const winListeners = new Map();
+  const addListener = (map, type, fn) => {
+    if (!map.has(type)) map.set(type, new Set());
+    map.get(type).add(fn);
+  };
+  const removeListener = (map, type, fn) => map.get(type)?.delete(fn);
+  const fireListeners = (map, type, evt) => {
+    for (const fn of map.get(type) || []) {
+      fn(evt);
+    }
+  };
+
+  const mockWin = {
+    addEventListener: (t, fn) => addListener(winListeners, t, fn),
+    removeEventListener: (t, fn) => removeListener(winListeners, t, fn),
+  };
+  const mockCanvas = {
+    clientWidth: 960,
+    clientHeight: 540,
+    width: 960,
+    height: 540,
+    ownerDocument: { defaultView: mockWin },
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 960, height: 540 }),
+    getContext: () => null,
+    setPointerCapture() {},
+    releasePointerCapture() {},
+    addEventListener: (t, fn) => addListener(canvasListeners, t, fn),
+    removeEventListener: (t, fn) => removeListener(canvasListeners, t, fn),
+  };
+
+  // Synthetic W3C Standard Gamepad state
+  const padState = {
+    id: 'Adversarial Fuzz Controller (STANDARD GAMEPAD)',
+    index: 0,
+    connected: true,
+    mapping: 'standard',
+    axes: [0, 0, 0, 0],
+    buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })),
+    vibrationActuator: {
+      type: 'dual-rumble',
+      playEffect: () => Promise.resolve('complete'),
+    },
+  };
+  const resetPad = () => {
+    padState.axes = [0, 0, 0, 0];
+    for (let i = 0; i < padState.buttons.length; i += 1) {
+      padState.buttons[i] = { pressed: false, value: 0 };
+    }
+  };
+
+  const memStore = new Map();
+  const storage = {
+    getItem: (k) => (memStore.has(k) ? memStore.get(k) : null),
+    setItem: (k, v) => memStore.set(k, String(v)),
+    removeItem: (k) => memStore.delete(k),
+  };
+
+  const observedInputModes = new Set();
+  const observedBoundaryGates = new Set();
+  let uiWildcardHandler = null;
+  const noopProxy = new Proxy({}, { get: () => () => {} });
+
+  const game = new InfinityBladeGame({
+    canvas: mockCanvas,
+    renderer: new HeadlessSceneRenderer(960, 540),
+    storageBackend: storage,
+    gamepadProvider: () => [padState],
+    rng: rand,
+  });
+  game.ui = {
+    activeScreen: 'COMBAT',
+    titleScreen: noopProxy,
+    cutscenePlayer: noopProxy,
+    explorationHUD: noopProxy,
+    combatHUD: {
+      pauseModalOpen: false,
+      update() {},
+      _syncDOM() {},
+      flashShieldImpact() {},
+      showDamageNumber() {},
+      showCallout() {},
+      hide() {},
+    },
+    characterStoreUI: {
+      state: {},
+      viewMode: 'STORE',
+      activeCategory: 'weapon',
+      selectedItemId: 'wpn_02',
+      update() {},
+      show() {},
+      hide() {},
+    },
+    modals: noopProxy,
+    arenaHUD: noopProxy,
+    on: (evtName, fn) => {
+      if (evtName === '*') uiWildcardHandler = fn;
+    },
+    emit: (action, payload = {}) => uiWildcardHandler?.(action, payload),
+    showScreen(scr) {
+      this.activeScreen = scr;
+    },
+    showAchievementToast() {},
+    setDodgeButtonScale() {},
+    setInputMode(m) {
+      observedInputModes.add(m);
+    },
+    destroy() {},
+  };
+  game._bindUIActions();
+
+  // Seed all 5 save slots with valid post-prologue gear + ring + gold + potions + skill points
+  for (let sIdx = 0; sIdx < 5; sIdx += 1) {
+    const slot = game.saveSystem.getOrCreateSlot(sIdx);
+    completePrologueNormal(slot, {});
+    grantFreeItemDrop(slot, 'rng_05');
+    grantFreeItemDrop(slot, 'wpn_02');
+    grantFreeItemDrop(slot, 'wpn_43');
+    equipItem(slot, 'rng_05');
+    slot.gold = 250_000;
+    slot.unspentSkillPoints = 8;
+    slot.potions = { small: 2, full: 3 };
+    slot.isFirstRaidriarKillRun = true;
+    game.saveSystem.saveSlot(sIdx, slot);
+  }
+  game.activeSlotIndex = 0;
+  game.slot = game.saveSystem.getOrCreateSlot(0);
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+
+  const assertFiniteNonNegativeInvariants = (stepIdx) => {
+    assert.equal(
+      validGamePhases.has(game.phase),
+      true,
+      `Step ${stepIdx}: invalid game.phase="${game.phase}"`
+    );
+    const s = game.slot;
+    assert.ok(s && typeof s === 'object', `Step ${stepIdx}: missing game.slot`);
+    assert.ok(Number.isFinite(s.gold) && s.gold >= 0, `Step ${stepIdx}: invalid gold=${s.gold}`);
+    assert.ok(
+      Number.isFinite(s.level) && s.level >= 1,
+      `Step ${stepIdx}: invalid level=${s.level}`
+    );
+    assert.ok(
+      Number.isFinite(s.currentHP) && s.currentHP >= 0 && Number.isFinite(s.maxHP) && s.maxHP > 0,
+      `Step ${stepIdx}: invalid slot HP=${s.currentHP}/${s.maxHP}`
+    );
+    assert.ok(
+      Number.isFinite(s.unspentSkillPoints) && s.unspentSkillPoints >= 0,
+      `Step ${stepIdx}: invalid skillPoints=${s.unspentSkillPoints}`
+    );
+    const pSmall = Number(s.potions?.small ?? 0);
+    const pFull = Number(s.potions?.full ?? 0);
+    assert.ok(
+      Number.isFinite(pSmall) && pSmall >= 0 && Number.isFinite(pFull) && pFull >= 0,
+      `Step ${stepIdx}: negative or NaN potions small=${pSmall}, full=${pFull}`
+    );
+    for (const k of ['health', 'attack', 'shield', 'magic']) {
+      const v = Number(s.allocatedStats?.[k] ?? 0);
+      assert.ok(Number.isFinite(v) && v >= 0, `Step ${stepIdx}: invalid allocatedStats.${k}=${v}`);
+    }
+
+    if (game.combatFSM) {
+      const snap = game.combatFSM.getSnapshot();
+      assert.equal(
+        validDuelStates.has(snap.state),
+        true,
+        `Step ${stepIdx}: invalid CombatFSM state="${snap.state}"`
+      );
+      assert.ok(
+        Number.isFinite(snap.stateTimerSec) && snap.stateTimerSec >= -1e-6,
+        `Step ${stepIdx}: invalid stateTimerSec=${snap.stateTimerSec} in state ${snap.state}`
+      );
+      assert.ok(
+        Number.isFinite(snap.battleTimeSec) && snap.battleTimeSec >= 0,
+        `Step ${stepIdx}: invalid battleTimeSec=${snap.battleTimeSec}`
+      );
+      assert.ok(
+        Number.isFinite(snap.hitstopTimerSec) && snap.hitstopTimerSec >= 0,
+        `Step ${stepIdx}: invalid hitstopTimerSec=${snap.hitstopTimerSec}`
+      );
+      assert.ok(
+        Number.isFinite(snap.playerHP) && snap.playerHP >= 0 && snap.playerHP <= snap.maxPlayerHP,
+        `Step ${stepIdx}: invalid playerHP=${snap.playerHP}/${snap.maxPlayerHP}`
+      );
+      assert.ok(
+        Number.isFinite(snap.titanHP) && snap.titanHP >= 0 && snap.titanHP <= snap.maxTitanHP,
+        `Step ${stepIdx}: invalid titanHP=${snap.titanHP}/${snap.maxTitanHP}`
+      );
+      assert.ok(
+        Number.isFinite(snap.shieldHP) && snap.shieldHP >= 0 && snap.shieldHP <= snap.maxShieldHP,
+        `Step ${stepIdx}: invalid shieldHP=${snap.shieldHP}/${snap.maxShieldHP}`
+      );
+      assert.ok(
+        Number.isFinite(snap.superMeter) && snap.superMeter >= 0 && snap.superMeter <= 100.0001,
+        `Step ${stepIdx}: invalid superMeter=${snap.superMeter}`
+      );
+    }
+  };
+
+  let pointerSeq = 1;
+  const fireTouchSwipeBurst = () => {
+    const pid = pointerSeq++;
+    const x0 = 260 + rand() * 440;
+    const y0 = 140 + rand() * 240;
+    const ang = rand() * Math.PI * 2;
+    const dist = 70 + rand() * 140;
+    const x1 = x0 + Math.cos(ang) * dist;
+    const y1 = y0 + Math.sin(ang) * dist;
+    const baseTime = 1000 + pid * 30;
+    fireListeners(canvasListeners, 'pointerdown', {
+      pointerId: pid,
+      pointerType: 'touch',
+      button: 0,
+      clientX: x0,
+      clientY: y0,
+      timeStamp: baseTime,
+      preventDefault() {},
+    });
+    fireListeners(canvasListeners, 'pointermove', {
+      pointerId: pid,
+      pointerType: 'touch',
+      clientX: (x0 + x1) * 0.5,
+      clientY: (y0 + y1) * 0.5,
+      timeStamp: baseTime + 8,
+      preventDefault() {},
+    });
+    fireListeners(canvasListeners, 'pointerup', {
+      pointerId: pid,
+      pointerType: 'touch',
+      button: 0,
+      clientX: x1,
+      clientY: y1,
+      timeStamp: baseTime + 18,
+      preventDefault() {},
+    });
+  };
+
+  const keyPool = [
+    { code: 'ArrowLeft', key: 'ArrowLeft' },
+    { code: 'ArrowRight', key: 'ArrowRight' },
+    { code: 'ArrowUp', key: 'ArrowUp' },
+    { code: 'ArrowDown', key: 'ArrowDown' },
+    { code: 'KeyA', key: 'a' },
+    { code: 'KeyD', key: 'd' },
+    { code: 'KeyS', key: 's' },
+    { code: 'Space', key: ' ' },
+    { code: 'KeyQ', key: 'q' },
+    { code: 'KeyE', key: 'e' },
+    { code: 'Escape', key: 'Escape' },
+  ];
+  const fireKeyboardBurst = () => {
+    const k = keyPool[randInt(keyPool.length)];
+    fireListeners(winListeners, 'keydown', {
+      ...k,
+      repeat: false,
+      target: { tagName: 'BODY' },
+      preventDefault() {},
+    });
+    if (rand() < 0.75) {
+      fireListeners(winListeners, 'keyup', {
+        ...k,
+        target: { tagName: 'BODY' },
+        preventDefault() {},
+      });
+    }
+  };
+
+  const fireGamepadBurst = () => {
+    resetPad();
+    const gpRoll = randInt(8);
+    if (gpRoll <= 2) {
+      const ang = (randInt(8) * Math.PI) / 4;
+      padState.axes[2] = Math.cos(ang) * 0.92;
+      padState.axes[3] = Math.sin(ang) * 0.92;
+    } else if (gpRoll === 3) {
+      padState.buttons[4] = { pressed: true, value: 1 }; // LB Block
+    } else if (gpRoll === 4) {
+      padState.buttons[14 + randInt(2)] = { pressed: true, value: 1 }; // D-Pad Left/Right Dodge
+    } else if (gpRoll === 5) {
+      padState.buttons[0] = { pressed: true, value: 1 }; // A Stab/Clash/Confirm
+    } else if (gpRoll === 6) {
+      padState.buttons[5] = { pressed: true, value: 1 }; // RB Super
+    } else {
+      padState.buttons[2] = { pressed: true, value: 1 }; // X Magic
+    }
+  };
+
+  const fireAdversarialUiToggle = async () => {
+    if (!uiWildcardHandler) return;
+    const roll = randInt(12);
+    switch (roll) {
+      case 0:
+        await uiWildcardHandler('PAUSE_COMBAT', {});
+        break;
+      case 1:
+        await uiWildcardHandler('RESUME_COMBAT', {});
+        break;
+      case 2:
+        await uiWildcardHandler('ALLOCATE_STAT_POINT', {
+          stat: ['health', 'attack', 'shield', 'magic'][randInt(4)],
+        });
+        break;
+      case 3:
+        game.slot.gold = Math.max(game.slot.gold, 300_000);
+        await uiWildcardHandler('RESPEC_STATS', {});
+        break;
+      case 4:
+        await uiWildcardHandler('BUY_POTION', {});
+        break;
+      case 5:
+        await uiWildcardHandler('USE_POTION_OUT_OF_COMBAT', {});
+        break;
+      case 6:
+        await uiWildcardHandler('TRIGGER_SUPER', {});
+        break;
+      case 7:
+        await uiWildcardHandler('OPEN_MAGIC_CANVAS', {});
+        break;
+      case 8:
+        await uiWildcardHandler('SUBMIT_MAGIC_RUNE_STROKES', {
+          strokes: [
+            [
+              { x: 400, y: 420 },
+              { x: 480, y: 200 },
+              { x: 560, y: 420 },
+            ],
+          ],
+        });
+        break;
+      case 9:
+        await uiWildcardHandler('OPEN_CHARACTER_HUB', {});
+        break;
+      case 10:
+        await uiWildcardHandler('CLOSE_CHARACTER_HUB', {});
+        break;
+      default:
+        await uiWildcardHandler('SWITCH_SAVE_SLOT', { slot: 1 + randInt(5) });
+        break;
+    }
+  };
+
+  // Run 1,000 seeded multi-device adversarial chaos & dt=0.0001s boundary-frame steps!
+  for (let stepIdx = 0; stepIdx < 1000; stepIdx += 1) {
+    // Re-enter active combat periodically when a fight ended or slot switch parked at Title/Store
+    if (
+      stepIdx % 25 === 0 ||
+      ((game.phase === 'TITLE' || game.phase === 'MODAL' || !game.combatFSM) && rand() < 0.55)
+    ) {
+      game.combatPaused = false;
+      if (!game.slot.prologueCompleted) {
+        completePrologueNormal(game.slot, {});
+      }
+      game.slot.currentHP = Math.max(100, game.slot.maxHP);
+      game.slot.gold = Math.max(game.slot.gold, 150_000);
+      game.slot.currentRun.clearedEncounterNodes = [];
+      const targetNodes = ['NODE_01', 'NODE_05', 'NODE_11', 'NODE_16', 'NODE_18'];
+      const pickNode = targetNodes[stepIdx % targetNodes.length];
+      await game.enterNode(pickNode, { autoEngage: true, skipIntro: true });
+    }
+
+    // Force deterministic `dt = 0.0001s` boundary-frame interrupts on all 5 critical state transitions!
+    let stepDt = rand() < 0.22 ? 0.0001 : FIXED_DT;
+
+    if (stepIdx === 120 || stepIdx === 520) {
+      // Boundary Gate 1: `STAB_OPPORTUNITY` at `remaining = 0.00005s` with `dt = 0.0001s`
+      await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+      game.combatFSM.stabManager.spawnSequence([{ socket: 'chest' }, { socket: 'head' }], 1.0);
+      game.combatFSM._enterState(DUEL_STATES.STAB_OPPORTUNITY, 0.00005);
+      if (game.combatFSM.stabManager.activeReticle) {
+        game.combatFSM.stabManager.activeReticle.elapsedSec =
+          game.combatFSM.stabManager.activeReticle.lifetimeSec - 0.00005;
+      }
+      stepDt = 0.0001;
+      observedBoundaryGates.add('STAB_OPPORTUNITY');
+    } else if (stepIdx === 240 || stepIdx === 640) {
+      // Boundary Gate 2: `SWORD_CLASH_QTE` right at `3.59995s / 3.60s` timeout boundary (`dt = 0.0001s`)
+      await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+      game.combatFSM.clash.meter = stepIdx === 240 ? 0.52 : 0.00001;
+      game.combatFSM.clash.balance = game.combatFSM.clash.meter;
+      game.combatFSM.clash.timerSec = 3.59995;
+      game.combatFSM.clash.pushDecayRate = 0.30;
+      game.combatFSM._enterState(DUEL_STATES.SWORD_CLASH_QTE, 0.00005);
+      stepDt = 0.0001;
+      observedBoundaryGates.add('SWORD_CLASH_QTE');
+    } else if (stepIdx === 360 || stepIdx === 380) {
+      // Boundary Gate 3: `GIANT_DISARM_STAGE_1` (`<= 66%` HP) & `GIANT_DISARM_STAGE_2` (`<= 33%` HP) + `dt = 0.0001s`
+      await game.enterNode('NODE_05', { autoEngage: true, skipIntro: true });
+      game.combatFSM.titan.rig = 'RIG_D_GIANT';
+      game.combatFSM.titan.id = 'titan_24';
+      game.combatFSM.titan.undisarmable = false;
+      game.combatFSM.titan.disarmStage = stepIdx === 360 ? 0 : 1;
+      game.combatFSM.titan.maxHP = 1000;
+      game.combatFSM.titan.hp = stepIdx === 360 ? 661 : 331;
+      game.combatFSM.onEvent = ((orig) => (evt) => {
+        if (evt.type === GIANT_DISARM_EVENTS.STAGE_1) observedBoundaryGates.add('GIANT_DISARM_STAGE_1');
+        if (evt.type === GIANT_DISARM_EVENTS.STAGE_2) observedBoundaryGates.add('GIANT_DISARM_STAGE_2');
+        return orig?.(evt);
+      })(game.combatFSM.onEvent);
+      game.combatFSM._enterBreakWindow('PARRY_BREAK', 0.00005, 4);
+      game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+      stepDt = 0.0001;
+    } else if (stepIdx === 480 || stepIdx === 780) {
+      // Boundary Gate 4: `MID_FIGHT_DISARM_CHOICE` (`RAIDRIAR_THRONE_CHOICE` on `NODE_11` at `0.00005s` boundary)
+      await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
+      game.combatFSM.titan.isRaidriar = true;
+      game.combatFSM.titan.isFirstRaidriarKillRun = true;
+      game.combatFSM.titan.raidriarChoiceTriggered = false;
+      game.combatFSM.titan.maxHP = 1000;
+      game.combatFSM.titan.hp = 335;
+      game.combatFSM._enterBreakWindow('PARRY_BREAK', 1.5, 4);
+      game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+      if (game.combatFSM.state === DUEL_STATES.RAIDRIAR_THRONE_CHOICE) {
+        observedBoundaryGates.add('MID_FIGHT_DISARM_CHOICE');
+        game.combatFSM.stateTimerSec = 0.00005;
+      }
+      stepDt = 0.0001;
+    } else if (stepIdx === 600 || stepIdx === 900) {
+      // Boundary Gate 5: `BATTLE_VICTORY` (`FINISHING_BONUS_PHASE` `0.00005s` -> `_finalizeVictory()` on `dt = 0.0001s`)
+      await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+      game.combatFSM.titan.hp = 1;
+      game.combatFSM._enterBreakWindow('PARRY_BREAK', 1.5, 4);
+      game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.U, vector: DIR_VECTORS[DIR.U] });
+      if (game.combatFSM.state === DUEL_STATES.FINISHING_BONUS_PHASE) {
+        game.combatFSM.stateTimerSec = 0.00005;
+        observedBoundaryGates.add('BATTLE_VICTORY');
+      }
+      stepDt = 0.0001;
+    }
+
+    // Simultaneous multi-device adversarial burst BEFORE `stepFrame`!
+    fireTouchSwipeBurst();
+    fireKeyboardBurst();
+    fireGamepadBurst();
+
+    if (game.combatFSM && rand() < 0.65) {
+      const extraIntents = 1 + randInt(3);
+      for (let b = 0; b < extraIntents; b += 1) {
+        if (!game.combatFSM) break;
+        const d = randInt(8);
+        const intentPool = [
+          { type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] },
+          { type: 'DODGE_START', side: rand() < 0.5 ? 'LEFT' : 'RIGHT' },
+          { type: 'DODGE_END', side: rand() < 0.5 ? 'LEFT' : 'RIGHT' },
+          { type: 'BLOCK_START' },
+          { type: 'BLOCK_END' },
+          { type: 'SUPER_TAP' },
+          { type: 'MAGIC_TAP' },
+          { type: 'STAB_KEY_TAP' },
+          { type: 'CLASH_TAP' },
+        ];
+        if (rand() < 0.25) game.combatFSM.superMeter = 100;
+        if (rand() < 0.25 && game.combatFSM.magicController) {
+          game.combatFSM.magicController.cooldownRemainingSec = 0;
+        }
+        game.combatFSM.handleIntent(intentPool[randInt(intentPool.length)]);
+      }
+    }
+
+    if (rand() < 0.22) {
+      await fireAdversarialUiToggle();
+    }
+
+    game.stepFrame(stepDt);
+    resetPad();
+
+    // Post-frame adversarial late interrupt on boundary steps
+    if (stepDt === 0.0001 && game.combatFSM) {
+      const d = randInt(8);
+      game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+      game.stepFrame(0.0001);
+    }
+
+    assertFiniteNonNegativeInvariants(stepIdx);
+  }
+
+  // Verify all 3 device classes & all 6 critical boundary-frame interrupt gates executed!
+  assert.equal(observedInputModes.has('TOUCH'), true, 'Touch bursts must register live TOUCH input mode');
+  assert.equal(observedInputModes.has('KEYBOARD'), true, 'Keyboard bursts must register live KEYBOARD input mode');
+  assert.equal(observedInputModes.has('GAMEPAD'), true, 'Gamepad bursts must register live GAMEPAD input mode');
+  for (const gate of [
+    'STAB_OPPORTUNITY',
+    'SWORD_CLASH_QTE',
+    'GIANT_DISARM_STAGE_1',
+    'GIANT_DISARM_STAGE_2',
+    'MID_FIGHT_DISARM_CHOICE',
+    'BATTLE_VICTORY',
+  ]) {
+    assert.equal(observedBoundaryGates.has(gate), true, `Must exercise boundary-frame interrupt gate ${gate}`);
+  }
+
+  // Cleanly recover at step 1,000 into an active valid playable game phase & verify live responsiveness!
+  game.combatPaused = false;
+  resetPad();
+  if (!game.slot.prologueCompleted) {
+    completePrologueNormal(game.slot, {});
+  }
+  game.slot.currentHP = game.slot.maxHP;
+  game.slot.currentRun.clearedEncounterNodes = [];
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+  for (let f = 0; f < 10; f += 1) {
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(game.phase, 'COMBAT');
+  assert.ok(game.combatFSM);
+  assertFiniteNonNegativeInvariants(1000);
+
+  game.destroy();
+});
+
 
 
 

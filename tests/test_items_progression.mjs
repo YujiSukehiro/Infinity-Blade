@@ -52,6 +52,7 @@ import {
   distributeBattleXPToLoadout,
   computeInstantMasteryGoldCost,
   masterItemWithGold,
+  equipItem,
   buyStoreItem,
   sellInventoryItem,
   grantFreeItemDrop,
@@ -991,4 +992,245 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
   assert.equal(filterStoreCatalogItems(ARMORS, 'UNKNOWN_FILTER', allArmorsMasteredUiState).length, 9, 'Unknown mode falls back safely to ALL');
   assert.deepEqual(filterStoreCatalogItems(null, 'ALL', freshSlot), []);
   assert.deepEqual(filterStoreCatalogItems([], 'ELEMENTAL', null), []);
+});
+
+test('Test 11: 500-Transaction Seeded Store/Inventory Fuzz Gate (Anti-Arbitrage, Last-Item Sell-Lock, Zero Double-Mastery SP & Exact Stat Parity)', () => {
+  const fixedDate = new Date(2026, 6, 15); // Deterministic calendar skin resolution for hlm_09
+
+  // Pure reference evaluator recomputing Siris's combat stats directly from raw slot state & canonical DB
+  function computePurePlayerCombatStats(slot) {
+    const gear = { health: 0, attack: 0, shield: 0, magic: 0 };
+    let occupied = 0;
+    for (const eqSlot of ['weapon', 'shield', 'helmet', 'armor', 'ring']) {
+      const id = slot.equipped[eqSlot];
+      if (!id) continue;
+      occupied += 1;
+      const spec = getEffectiveItemSpec(id, fixedDate);
+      gear.health += spec.stats.health;
+      gear.attack += spec.stats.attack;
+      gear.shield += spec.stats.shield;
+      gear.magic += spec.stats.magic;
+    }
+    const totalStats = {
+      health: 2 + slot.allocatedStats.health + gear.health,
+      attack: 10 + slot.allocatedStats.attack + gear.attack,
+      shield: 10 + slot.allocatedStats.shield + gear.shield,
+      magic: 10 + slot.allocatedStats.magic + gear.magic,
+    };
+    const ringSpec = slot.equipped.ring ? getEffectiveItemSpec(slot.equipped.ring, fixedDate) : null;
+    return {
+      occupiedSlotCount: occupied,
+      gearStats: gear,
+      totalStats,
+      maxHP: totalStats.health * HP_PER_HEALTH_POINT,
+      maxShieldHP: totalStats.shield,
+      rawPhysicalDamage: totalStats.attack,
+      spellMultiplier: computeSpellMultiplier(totalStats.magic),
+      ringEffectiveCooldownSec: computeRingCooldownSec(ringSpec?.baseCooldownSec ?? null, totalMagicOrTen(totalStats.magic)),
+    };
+  }
+  function totalMagicOrTen(m) {
+    return m;
+  }
+
+  // 1. Exhaustive Static Anti-Arbitrage Proof across all 146 items & NG+0..5
+  for (const item of ALL_ITEMS) {
+    const sellUn = getItemSellPrice(item, false);
+    const sellMa = getItemSellPrice(item, true);
+    assert.ok(sellUn < item.price && sellMa < item.price, `${item.id} sellPrice must strictly undercut buyPrice`);
+    for (let cyc = 0; cyc <= 5; cyc += 1) {
+      const goldToMaster = computeInstantMasteryGoldCost(item, 0, cyc);
+      const netBuyMasterSell = sellMa - item.price - goldToMaster;
+      assert.ok(netBuyMasterSell < 0, `${item.id} buy+master+sell must yield negative net gold (${netBuyMasterSell})`);
+    }
+  }
+
+  // 2. Explicit Buy->Master->Sell->Rebuy->Remaster Same-Cycle Anti-Farming Proof
+  const antiFarmState = createFreshPlayerProgressionState({ startingGold: 5_000_000, date: fixedDate });
+  assert.equal(buyStoreItem(antiFarmState, 'wpn_02', { date: fixedDate }).ok, true);
+  const firstMaster = masterItemWithGold(antiFarmState, 'wpn_02', fixedDate);
+  assert.equal(firstMaster.ok, true);
+  const spAfterFirstMaster = antiFarmState.unspentSkillPoints;
+  assert.equal(masterItemWithGold(antiFarmState, 'wpn_02', fixedDate).reason, 'already_mastered');
+  assert.equal(antiFarmState.unspentSkillPoints, spAfterFirstMaster, '0 duplicate SP on repeated masterItemWithGold');
+
+  // Equip wpn_01 so wpn_02 can be sold, then rebuy wpn_02 in same NG+ cycle and verify remaster is STILL blocked!
+  assert.equal(equipItem(antiFarmState, 'wpn_01', { date: fixedDate }).ok, true);
+  assert.equal(sellInventoryItem(antiFarmState, 'wpn_02', fixedDate).ok, true);
+  assert.equal(buyStoreItem(antiFarmState, 'wpn_02', { date: fixedDate }).ok, true);
+  const secondMasterAttempt = masterItemWithGold(antiFarmState, 'wpn_02', fixedDate);
+  assert.equal(secondMasterAttempt.ok, false);
+  assert.equal(secondMasterAttempt.reason, 'already_mastered');
+  assert.equal(antiFarmState.unspentSkillPoints, spAfterFirstMaster, '0 SP exploit via buy->master->sell->rebuy->remaster');
+
+  // 3. Seeded Mulberry32 PRNG for 500 Randomized Store & Inventory Transactions
+  let seed = 0x1B12010;
+  const rand = () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+
+  const state = createFreshPlayerProgressionState({ startingGold: 25_000_000, date: fixedDate });
+  state.unlockFlags.defeatedGodKing = true;
+  state.unlockFlags.defeatedZeroMech = true;
+  state.unlockFlags.reachedNegativeBloodline10 = true;
+
+  const opCounts = {
+    buy: 0,
+    sell: 0,
+    equip: 0,
+    masterWithGold: 0,
+    buyPotion: 0,
+    allocateStat: 0,
+    respecStats: 0,
+    advanceNGPlus: 0,
+  };
+  const STAT_KEYS = ['health', 'attack', 'shield', 'magic'];
+  const MANDATORY_SLOTS = ['weapon', 'shield', 'helmet', 'armor'];
+
+  for (let step = 0; step < 500; step += 1) {
+    // Periodically top up legitimate battle gold & simulate combat HP/Shield wear so armor-heal & respec are exercised
+    if (step % 25 === 0) {
+      state.gold += 10_000_000;
+      state.currentHP = Math.max(1, Math.floor(state.currentHP * 0.45));
+      state.currentShieldHP = Math.floor(state.currentShieldHP * 0.35);
+    }
+
+    const r = rand();
+    if (step === 165 || step === 340 || (r < 0.02 && state.ngPlusCycle < 4)) {
+      // Operation 8: Advance NewGame+
+      opCounts.advanceNGPlus += 1;
+      startNewGamePlus(state, fixedDate);
+      state.gold += 15_000_000;
+    } else if (r < 0.26) {
+      // Operation 1: Buy Store Item (also verifying armor purchase full-HP + between-duel shield restore)
+      opCounts.buy += 1;
+      const item = pick(ALL_ITEMS);
+      const prevArmor = state.equipped.armor;
+      const goldBefore = state.gold;
+      const buyRes = buyStoreItem(state, item.id, { autoEquip: true, date: fixedDate });
+      if (buyRes.ok) {
+        assert.equal(state.gold, goldBefore - item.price);
+        // Anti-arbitrage invariant: immediate sellback value is strictly less than purchase price
+        assert.ok(getItemSellPrice(item, state.itemProgress[item.id].everMastered) < item.price);
+        if (item.slot === 'armor' && prevArmor !== item.id) {
+          const expectedMaxHP = computePlayerTotals(state, fixedDate).maxHP;
+          assert.equal(state.currentHP, expectedMaxHP, `Armor purchase (${item.id}) must full-heal Siris`);
+          restoreShieldBetweenBattles(state, fixedDate);
+          assert.equal(state.currentShieldHP, computePlayerTotals(state, fixedDate).maxShieldHP);
+        }
+      }
+    } else if (r < 0.46) {
+      // Operation 2: Sell Inventory Item (testing both equipped-lock rejection and valid unequipped sales)
+      opCounts.sell += 1;
+      const ownedList = ALL_ITEMS.filter((it) => state.itemProgress[it.id].owned);
+      const target = pick(ownedList);
+      const wasEquippedMandatory = MANDATORY_SLOTS.includes(target.slot) && state.equipped[target.slot] === target.id;
+      const goldBefore = state.gold;
+      const sellRes = sellInventoryItem(state, target.id, fixedDate);
+      if (wasEquippedMandatory) {
+        assert.equal(sellRes.ok, false);
+        assert.equal(sellRes.reason, 'cannot_sell_equipped_item');
+        assert.equal(state.gold, goldBefore);
+      } else if (sellRes.ok) {
+        assert.ok(sellRes.goldEarned > 0 && sellRes.goldEarned < target.price);
+        assert.equal(state.gold, goldBefore + sellRes.goldEarned);
+      }
+    } else if (r < 0.62) {
+      // Operation 3: Equip Owned Item (with armor full-heal & shield restore check)
+      opCounts.equip += 1;
+      const ownedList = ALL_ITEMS.filter((it) => state.itemProgress[it.id].owned);
+      const target = pick(ownedList);
+      const prevId = state.equipped[target.slot];
+      const useArmorHeal = target.slot === 'armor';
+      const eqRes = equipItem(state, target.id, { fullHealOnArmorChange: useArmorHeal, date: fixedDate });
+      assert.equal(eqRes.ok, true);
+      if (useArmorHeal && prevId !== target.id) {
+        assert.equal(state.currentHP, computePlayerTotals(state, fixedDate).maxHP);
+        restoreShieldBetweenBattles(state, fixedDate);
+        assert.equal(state.currentShieldHP, computePlayerTotals(state, fixedDate).maxShieldHP);
+      }
+    } else if (r < 0.78) {
+      // Operation 4: Master Item With Gold (verifying +1 SP once and 0 double-mastery SP on repeat)
+      opCounts.masterWithGold += 1;
+      const ownedList = ALL_ITEMS.filter((it) => state.itemProgress[it.id].owned);
+      const target = pick(ownedList);
+      const wasAlreadyMastered = state.itemProgress[target.id].masteredCycle === state.ngPlusCycle;
+      const spBefore = state.unspentSkillPoints;
+      const lvlBefore = state.level;
+      const mRes = masterItemWithGold(state, target.id, fixedDate);
+      if (wasAlreadyMastered) {
+        assert.equal(mRes.ok, false);
+        assert.equal(mRes.reason, 'already_mastered');
+        assert.equal(state.unspentSkillPoints, spBefore, '0 double gold-mastery SP');
+      } else if (mRes.ok) {
+        const expectedSpGain = 1 + 2 * (state.level - lvlBefore);
+        assert.equal(state.unspentSkillPoints - spBefore, expectedSpGain);
+        // Immediate duplicate call in same step must fail with 0 SP granted
+        const dupRes = masterItemWithGold(state, target.id, fixedDate);
+        assert.equal(dupRes.ok, false);
+        assert.equal(dupRes.reason, 'already_mastered');
+      }
+    } else if (r < 0.86) {
+      // Operation 5: Buy Store Potion
+      opCounts.buyPotion += 1;
+      const pType = rand() < 0.5 ? 'small' : 'full';
+      buyStorePotion(state, pType);
+    } else if (r < 0.96) {
+      // Operation 6: Allocate Skill Points
+      opCounts.allocateStat += 1;
+      const stat = pick(STAT_KEYS);
+      const pts = Math.max(1, Math.min(5, state.unspentSkillPoints));
+      allocateSkillPoint(state, stat, pts, fixedDate);
+    } else {
+      // Operation 7: Respec Allocated Stats (`100,000 * 2^R`)
+      opCounts.respecStats += 1;
+      resetAllocatedStats(state, fixedDate);
+    }
+
+    // --- Post-Transaction Global Invariants (Checked on ALL 500 / 500 steps!) ---
+    // A) Last-Item Category Sell-Lock: never 0 owned or unequipped in weapon, shield, helmet, or armor
+    for (const mSlot of MANDATORY_SLOTS) {
+      const eqId = state.equipped[mSlot];
+      assert.ok(typeof eqId === 'string' && state.itemProgress[eqId]?.owned, `Step ${step}: mandatory slot "${mSlot}" must stay equipped & owned`);
+      const ownedInCat = ALL_ITEMS.filter((it) => it.slot === mSlot && state.itemProgress[it.id].owned).length;
+      assert.ok(ownedInCat >= 1, `Step ${step}: must own >= 1 item in "${mSlot}"`);
+    }
+
+    // B) Exact Algebraic Skill-Point Conservation (0 SP duplication or loss)
+    const allocatedSum = STAT_KEYS.reduce((a, k) => a + state.allocatedStats[k], 0);
+    const totalMasteriesEarned = ALL_ITEMS.reduce((a, it) => a + state.itemProgress[it.id].masteryCount, 0);
+    assert.equal(
+      state.unspentSkillPoints + allocatedSum,
+      2 * (state.level - 1) + totalMasteriesEarned,
+      `Step ${step}: exact SP conservation failed`,
+    );
+
+    // C) 100% Exact Parity with Pure `computePurePlayerCombatStats(state)`
+    const liveTotals = computePlayerTotals(state, fixedDate);
+    const pureRef = computePurePlayerCombatStats(state);
+    assert.equal(liveTotals.occupiedSlotCount, pureRef.occupiedSlotCount);
+    assert.deepEqual(liveTotals.gearStats, pureRef.gearStats);
+    assert.deepEqual(liveTotals.totalStats, pureRef.totalStats);
+    assert.equal(liveTotals.maxHP, pureRef.maxHP);
+    assert.equal(liveTotals.maxShieldHP, pureRef.maxShieldHP);
+    assert.equal(liveTotals.rawPhysicalDamage, pureRef.rawPhysicalDamage);
+    assert.equal(liveTotals.spellMultiplier, pureRef.spellMultiplier);
+    assert.equal(liveTotals.ringEffectiveCooldownSec, pureRef.ringEffectiveCooldownSec);
+
+    // D) Finite, non-negative resource bounds
+    assert.ok(Number.isSafeInteger(state.gold) && state.gold >= 0);
+    assert.ok(state.currentHP >= 1 && state.currentHP <= liveTotals.maxHP);
+    assert.ok(state.currentShieldHP >= 0 && state.currentShieldHP <= liveTotals.maxShieldHP);
+    assert.ok(state.potions.small >= 0 && state.potions.full >= 0);
+    assert.ok(state.potions.small + state.potions.full <= state.potions.carryCap);
+  }
+
+  // Verify every single one of the 8 operation classes executed during the 500-step fuzz run
+  for (const [opName, count] of Object.entries(opCounts)) {
+    assert.ok(count >= 2, `Expected fuzz op "${opName}" to execute >= 2 times, got ${count}`);
+  }
 });

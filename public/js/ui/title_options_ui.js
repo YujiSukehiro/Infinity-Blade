@@ -11,9 +11,9 @@ export function buildSaveBackupRowHTML({ compact = false } = {}) {
   if (compact) {
     return `
       <div class="ib-backup-btn-pair">
-        <button type="button" class="ib-btn ib-backup-btn" data-export-save title="Export 5-Slot Save Backup JSON">EXPORT SAVE</button>
-        <button type="button" class="ib-btn ib-btn-cyan ib-backup-btn" data-import-save title="Import 5-Slot Save Backup JSON">IMPORT SAVE</button>
-        <input type="file" accept=".json,application/json" data-import-save-file style="display:none;" />
+        <button type="button" class="ib-btn ib-backup-btn" data-export-save aria-label="Export 5-Slot Save Backup JSON" title="Export 5-Slot Save Backup JSON">EXPORT SAVE</button>
+        <button type="button" class="ib-btn ib-btn-cyan ib-backup-btn" data-import-save aria-label="Import 5-Slot Save Backup JSON" title="Import 5-Slot Save Backup JSON">IMPORT SAVE</button>
+        <input type="file" accept=".json,application/json" data-import-save-file aria-label="Select Save Backup JSON File" style="display:none;" />
       </div>
     `;
   }
@@ -21,9 +21,9 @@ export function buildSaveBackupRowHTML({ compact = false } = {}) {
     <div class="ib-settings-row" style="grid-column: 1 / -1;">
       <span>5-SLOT SAVE BACKUP (JSON)</span>
       <div class="ib-backup-btn-pair">
-        <button type="button" class="ib-btn ib-btn-gold ib-backup-btn" data-export-save>EXPORT BACKUP</button>
-        <button type="button" class="ib-btn ib-btn-cyan ib-backup-btn" data-import-save>IMPORT BACKUP</button>
-        <input type="file" accept=".json,application/json" data-import-save-file style="display:none;" />
+        <button type="button" class="ib-btn ib-btn-gold ib-backup-btn" data-export-save aria-label="Export 5-Slot Save Backup JSON">EXPORT BACKUP</button>
+        <button type="button" class="ib-btn ib-btn-cyan ib-backup-btn" data-import-save aria-label="Import 5-Slot Save Backup JSON">IMPORT BACKUP</button>
+        <input type="file" accept=".json,application/json" data-import-save-file aria-label="Select Save Backup JSON File" style="display:none;" />
       </div>
     </div>
   `;
@@ -168,9 +168,89 @@ export function buildLanPlayCardHTML({ url = null, win = null } = {}) {
           <div class="ib-lan-pwa-tip" data-lan-tip>Safari -&gt; Share -&gt; Add to Home Screen</div>
         </div>
       </div>
-      <button type="button" class="ib-btn ib-btn-gold ib-backup-btn" data-copy-lan-url data-lan-url-value="${resolvedUrl}">COPY IPHONE URL</button>
+      <button type="button" class="ib-btn ib-btn-gold ib-backup-btn" data-copy-lan-url aria-label="Copy iPhone LAN URL" data-lan-url-value="${resolvedUrl}">COPY IPHONE URL</button>
     </div>
   `;
+}
+
+/**
+ * Cycle 27: Accessible 5-Slot Save Lineage Selector Modal (`role="dialog"`, `aria-modal="true"`,
+ * `aria-pressed` slot pills, 5-slot JSON backup controls & `Escape` / `CLOSE` dismissal).
+ */
+export function mountSaveSlotsModal(
+  doc,
+  {
+    slots = [],
+    activeSlot = 1,
+    onSelectSlot = () => {},
+    onClose = () => {},
+    onAction = () => {},
+    audio = null,
+  } = {}
+) {
+  const backdrop = doc.createElement("div");
+  backdrop.className = "ib-modal-backdrop ib-interactive";
+  backdrop.setAttribute("data-save-slots-modal", "1");
+  backdrop.setAttribute("role", "dialog");
+  backdrop.setAttribute("aria-modal", "true");
+  backdrop.setAttribute("aria-label", "5-Slot Bloodline Save Selector");
+
+  const card = doc.createElement("div");
+  card.className = "ib-panel ib-panel-gold ib-modal-card";
+  card.style.maxWidth = "560px";
+
+  const title = doc.createElement("div");
+  title.className = "ib-dialog-title";
+  title.textContent = "SELECT BLOODLINE SAVE SLOT (1–5)";
+
+  const list = doc.createElement("div");
+  list.className = "ib-save-slots-list";
+  const normalizedSlots =
+    Array.isArray(slots) && slots.length > 0
+      ? slots
+      : [1, 2, 3, 4, 5].map((n) => ({
+          slot: n,
+          label: n === activeSlot ? `Slot ${n} — Active Lineage` : `Slot ${n} — Empty`,
+        }));
+
+  for (const sl of normalizedSlots) {
+    const slotNum = Number(sl.slot ?? (Number(sl.slotIndex ?? 0) + 1)) || 1;
+    const isSelected = slotNum === Number(activeSlot || 1);
+    const btn = doc.createElement("button");
+    btn.type = "button";
+    btn.className = `ib-btn ib-save-slot-pill${isSelected ? " ib-btn-gold is-active" : ""}`;
+    btn.setAttribute("data-select-save-slot", String(slotNum));
+    btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+    btn.setAttribute("aria-label", sl.label || `Save Slot ${slotNum}`);
+    btn.textContent = sl.label || `Slot ${slotNum}`;
+    btn.addEventListener("click", () => {
+      audio?.playSFX?.("ui_equip");
+      onSelectSlot(slotNum);
+    });
+    list.appendChild(btn);
+  }
+
+  const backupRow = doc.createElement("div");
+  backupRow.innerHTML = buildSaveBackupRowHTML({ compact: true });
+  bindSaveBackupControls(backupRow, { onAction, audio });
+
+  const footer = doc.createElement("div");
+  footer.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;";
+  const closeBtn = doc.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "ib-btn ib-btn-cyan";
+  closeBtn.setAttribute("data-close-save-slots", "true");
+  closeBtn.setAttribute("aria-label", "Close Save Slots Dialog");
+  closeBtn.textContent = "CLOSE";
+  closeBtn.addEventListener("click", () => {
+    audio?.playSFX?.("ui_tap");
+    onClose();
+  });
+  footer.append(backupRow, closeBtn);
+
+  card.append(title, list, footer);
+  backdrop.appendChild(card);
+  return backdrop;
 }
 
 export function bindLanPlayControls(containerEl, { onAction = () => {}, audio = null } = {}) {

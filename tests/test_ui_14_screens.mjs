@@ -5,6 +5,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 
 import {
   WebAudioMixer,
@@ -116,11 +117,14 @@ class MockElement {
     const re = /<([a-z0-9]+)\b([^>]*)>/gi;
     let m;
     while ((m = re.exec(this._innerHTML)) !== null) {
+      const tagLower = m[1].toLowerCase();
       const attrs = m[2] || "";
       const clsMatch = attrs.match(/\bclass="([^"]*)"/i);
       const styleMatch = attrs.match(/\bstyle="([^"]*)"/i);
-      const dataMatches = [...attrs.matchAll(/\b(data-[a-z0-9-]+)(?:="([^"]*)")?/gi)];
-      if (clsMatch || styleMatch || dataMatches.length > 0) {
+      const attrMatches = [
+        ...attrs.matchAll(/\b((?:data|aria)-[a-z0-9-]+|role|title|tabindex)(?:="([^"]*)")?/gi),
+      ];
+      if (tagLower === "button" || clsMatch || styleMatch || attrMatches.length > 0) {
         const child = new MockElement(m[1], this.ownerDocument);
         if (clsMatch) child.className = clsMatch[1];
         if (styleMatch) {
@@ -132,8 +136,26 @@ class MockElement {
             }
           }
         }
-        for (const dm of dataMatches) {
-          child.attributes.set(dm[1], dm[2] ?? "");
+        for (const am of attrMatches) {
+          const k = am[1].toLowerCase();
+          const v = am[2] ?? "";
+          child.attributes.set(k, v);
+          if (k === "title") child.title = v;
+        }
+        if (tagLower === "button" && !attrs.trim().endsWith("/")) {
+          const afterOpen = m.index + m[0].length;
+          const closeIdx = this._innerHTML.toLowerCase().indexOf("</button>", afterOpen);
+          if (closeIdx >= afterOpen) {
+            const rawInner = this._innerHTML.slice(afterOpen, closeIdx);
+            child.textContent = rawInner
+              .replace(/<svg[\s\S]*?<\/svg>/gi, " ")
+              .replace(/<[^>]+>/g, " ")
+              .replace(/&gt;/gi, ">")
+              .replace(/&lt;/gi, "<")
+              .replace(/&amp;/gi, "&")
+              .replace(/\s+/g, " ")
+              .trim();
+          }
         }
         child.parentNode = this;
         this.children.push(child);
@@ -2346,6 +2368,224 @@ test("20. Cycle 26 1-Tap Store Inventory Quick-Filter Pills (ALL / OWNED / UNMAS
       assert.equal(cell.ok, true);
     }
   }
+
+  ui.destroy();
+});
+
+test("21. Cycle 27 Semantic ARIA Landmarks, Zero Unlabeled Buttons Across All 14 Screens, aria-pressed Sync, Gold :focus-visible Outlines & Escape Modal Dismissal", () => {
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer(), saveSystem: new SaveSystem() });
+  ui.characterStoreUI.update({ catalog: ALL_ITEMS });
+
+  const assertAllMountedButtonsLabeled = (screenLabel) => {
+    const buttons = root.querySelectorAll("button");
+    assert.ok(buttons.length > 0, `[${screenLabel}] Expected >= 1 <button>`);
+    for (const btn of buttons) {
+      const txt = String(btn.textContent || "").trim();
+      const aria = String(btn.getAttribute("aria-label") || "").trim();
+      assert.ok(
+        txt.length > 0 || aria.length > 0,
+        `[${screenLabel}] Found unlabeled <button class="${btn.className}">`
+      );
+    }
+  };
+
+  // 1) Audit all 14 IB1 UI Screens (+ Exploration & Active Combat) for zero unlabeled <button> elements & dialog landmarks
+  const fourteenScreens = [
+    {
+      name: "01_Title",
+      mount: () => {
+        ui.titleScreen.modeSelectExpanded = true;
+        ui.showScreen(UI_SCREENS.TITLE, { skipSplash: true, autoMusic: false });
+      },
+    },
+    {
+      name: "02_Store",
+      mount: () => ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "weapon", viewMode: "STORE", openOptions: false, autoMusic: false }),
+    },
+    {
+      name: "03_Inventory",
+      mount: () => ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "weapon", viewMode: "INVENTORY", openOptions: false, autoMusic: false }),
+    },
+    {
+      name: "04_Stats",
+      mount: () => ui.showScreen(UI_SCREENS.CHARACTER_STORE, { viewMode: "STATS", openOptions: false, autoMusic: false }),
+    },
+    {
+      name: "05_Options",
+      expectDialog: true,
+      mount: () => ui.showScreen(UI_SCREENS.CHARACTER_STORE, { openOptions: true, autoMusic: false }),
+    },
+    {
+      name: "06_Pause",
+      expectDialog: true,
+      mount: () => {
+        ui.showScreen(UI_SCREENS.COMBAT, { autoMusic: false });
+        ui.combatHUD.pauseModalOpen = true;
+        ui.combatHUD.update({});
+      },
+    },
+    {
+      name: "07_Save_Slots",
+      expectDialog: true,
+      mount: () => {
+        ui.showScreen(UI_SCREENS.TITLE, { skipSplash: true, autoMusic: false });
+        ui.openSaveSlotsModal({ activeSlot: 2 });
+      },
+    },
+    {
+      name: "08_Achievements",
+      expectDialog: true,
+      mount: () => {
+        ui.closeSaveSlotsModal();
+        ui.showScreen(UI_SCREENS.TITLE, { skipSplash: true, autoMusic: false });
+        ui.openAchievementsModal({});
+      },
+    },
+    {
+      name: "09_Throne_Choice",
+      mount: () => {
+        ui.closeAchievementsModal();
+        ui.showScreen(UI_SCREENS.THRONE_CHOICE, { autoMusic: false });
+      },
+    },
+    {
+      name: "10_Victory",
+      expectDialog: true,
+      mount: () =>
+        ui.showScreen(UI_SCREENS.VICTORY, {
+          autoMusic: false,
+          totalXp: 1200,
+          goldEarned: 1500,
+          leveledUp: true,
+          unspentStatPoints: 2,
+          slotResults: [{ itemName: "Infinity Blade", justMastered: true, xpGained: 300, pct: 100 }],
+        }),
+    },
+    {
+      name: "11_Defeat",
+      expectDialog: true,
+      mount: () => ui.showScreen(UI_SCREENS.DEFEAT, { isMidCastle: true, autoMusic: false }),
+    },
+    {
+      name: "12_Arena_Select",
+      mount: () => ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "MP_LOBBY", autoMusic: false }),
+    },
+    {
+      name: "13_Cutscene",
+      mount: () =>
+        ui.showScreen(UI_SCREENS.CUTSCENE, {
+          autoMusic: false,
+          scene: {
+            id: "SCENE_02_BLOODLINE_VOW",
+            lines: [{ voiceId: "vow_01", pangean: "Padre, vego vonzé!", english: "Father, I will avenge you!", durationSec: 5 }],
+          },
+        }),
+    },
+    {
+      name: "14_Credits",
+      mount: () => ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_C", autoMusic: false }),
+    },
+  ];
+
+  assert.equal(fourteenScreens.length, 14);
+  for (const scr of fourteenScreens) {
+    scr.mount();
+    assertAllMountedButtonsLabeled(scr.name);
+    if (scr.expectDialog) {
+      const dialogs = root.querySelectorAll('[role="dialog"]');
+      assert.ok(dialogs.length >= 1, `[${scr.name}] Expected role="dialog" modal landmark`);
+      assert.equal(dialogs[dialogs.length - 1].getAttribute("aria-modal"), "true");
+      assert.ok((dialogs[dialogs.length - 1].getAttribute("aria-label") || "").length > 0);
+    }
+  }
+
+  // Also check Exploration HUD icon-only crossed-swords notch button gets accessible `aria-label`
+  ui.showScreen(UI_SCREENS.EXPLORATION, { autoMusic: false });
+  assertAllMountedButtonsLabeled("Exploration_HUD");
+  const expNotch = ui.explorationHUD.el.querySelector(".ib-top-sword-notch");
+  assert.ok((expNotch.getAttribute("aria-label") || "").includes("Inventory"));
+
+  // 2) Verify `aria-pressed="true"|"false"` live sync across Store tabs, quick-filters, zoom toggle, Save Slots, Arena Titan cards & Credits 2x FF
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "weapon", viewMode: "STORE", storeFilter: "ALL", autoMusic: false });
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-store-view-tab="STORE"]').getAttribute("aria-pressed"), "true");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-store-view-tab="INVENTORY"]').getAttribute("aria-pressed"), "false");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-store-cat-tab="weapon"]').getAttribute("aria-pressed"), "true");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-store-cat-tab="shield"]').getAttribute("aria-pressed"), "false");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-store-filter="ALL"]').getAttribute("aria-pressed"), "true");
+  ui.characterStoreUI.el.querySelector('[data-store-filter="OWNED"]').dispatch("click");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-store-filter="OWNED"]').getAttribute("aria-pressed"), "true");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-store-filter="ALL"]').getAttribute("aria-pressed"), "false");
+
+  const zoomBtn = ui.characterStoreUI.el.querySelector("[data-store-zoom-toggle]");
+  assert.equal(zoomBtn.getAttribute("aria-pressed"), "false");
+  zoomBtn.dispatch("click");
+  assert.equal(zoomBtn.getAttribute("aria-pressed"), "true");
+
+  ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "MP_LOBBY", selectedTitanId: "titan_01", autoMusic: false });
+  assert.equal(ui.arenaHUD.el.querySelector('[data-pick-titan="titan_01"]').getAttribute("aria-pressed"), "true");
+  assert.equal(ui.arenaHUD.el.querySelector('[data-pick-titan="titan_14"]').getAttribute("aria-pressed"), "false");
+  ui.arenaHUD.el.querySelector('[data-pick-titan="titan_14"]').dispatch("click");
+  assert.equal(ui.arenaHUD.el.querySelector('[data-pick-titan="titan_14"]').getAttribute("aria-pressed"), "true");
+  assert.equal(ui.arenaHUD.el.querySelector('[data-pick-titan="titan_01"]').getAttribute("aria-pressed"), "false");
+
+  ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_B", autoMusic: false });
+  const ffBtn = ui.cutscenePlayer.el.querySelector("[data-credits-ff]");
+  assert.equal(ffBtn.getAttribute("aria-pressed"), "false");
+  ffBtn.dispatch("click");
+  assert.equal(ffBtn.getAttribute("aria-pressed"), "true");
+
+  // 3) Verify crisp gold `:focus-visible` keyboard focus ring rules in `public/css/style.css`
+  const cssSource = fs.readFileSync(new URL("../public/css/style.css", import.meta.url), "utf8");
+  assert.match(cssSource, /\.ib-btn:focus-visible/);
+  assert.match(cssSource, /outline:\s*2px\s+solid\s+#ffe484/i);
+
+  // 4) Verify clean `Escape` key dismissal across `Achievements`, `Save Slots`, `Options -> Store`, `Store -> Exploration`, and `Combat <-> Pause`
+  const pressEscape = () =>
+    doc.defaultView.dispatch("keydown", {
+      key: "Escape",
+      code: "Escape",
+      preventDefault() {},
+      stopImmediatePropagation() {},
+    });
+
+  // Achievements -> dismissed
+  ui.showScreen(UI_SCREENS.TITLE, { skipSplash: true, autoMusic: false });
+  ui.openAchievementsModal({});
+  assert.ok(root.querySelector("[data-achievements-modal]"));
+  pressEscape();
+  assert.equal(root.querySelector("[data-achievements-modal]"), null);
+
+  // Save Slots -> dismissed
+  ui.openSaveSlotsModal({ activeSlot: 3 });
+  assert.equal(root.querySelector('[data-select-save-slot="3"]').getAttribute("aria-pressed"), "true");
+  assert.equal(root.querySelector('[data-select-save-slot="1"]').getAttribute("aria-pressed"), "false");
+  pressEscape();
+  assert.equal(root.querySelector("[data-save-slots-modal]"), null);
+
+  // Store Options -> closes Options back to Store -> second Escape exits Store to Exploration!
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { openOptions: true, autoMusic: false });
+  assert.equal(ui.characterStoreUI.optionsOpen, true);
+  pressEscape();
+  assert.equal(ui.characterStoreUI.optionsOpen, false);
+  assert.equal(ui.activeScreen, UI_SCREENS.CHARACTER_STORE);
+  pressEscape();
+  assert.equal(ui.activeScreen, UI_SCREENS.EXPLORATION);
+
+  // Combat -> Escape opens Pause dialog -> second Escape resumes Combat!
+  ui.showScreen(UI_SCREENS.COMBAT, { autoMusic: false });
+  assert.equal(ui.combatHUD.pauseModalOpen, false);
+  pressEscape();
+  assert.equal(ui.combatHUD.pauseModalOpen, true);
+  assert.equal(ui.combatHUD.nodes.pauseHost.querySelector('[role="dialog"]').getAttribute("aria-modal"), "true");
+  pressEscape();
+  assert.equal(ui.combatHUD.pauseModalOpen, false);
+
+  // 5) Re-confirm all `70 / 70` screen-viewport cells maintain `0 px²` overlap
+  const all70 = auditAll70ScreenViewportCells(ui, { catalog: ALL_ITEMS });
+  assert.equal(all70.length, 70);
+  assert.equal(all70.every((c) => c.ok && c.maxPairOverlapPx2 === 0 && c.clippedCount === 0), true);
 
   ui.destroy();
 });

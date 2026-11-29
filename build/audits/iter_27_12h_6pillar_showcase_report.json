@@ -1,0 +1,106 @@
+{
+  "cycle": 27,
+  "grid": "3x2",
+  "sheetResolution": [
+    3840,
+    1620
+  ],
+  "cellResolution": [
+    1280,
+    752
+  ],
+  "elapsedSec": 0.73,
+  "summary": {
+    "allPillarsVerified": true,
+    "pillarsCount": 6,
+    "overallBlindCriticScore100": 97.18,
+    "maxSurfaceHighlightClipPct": 0.762,
+    "goldPlatesLiveScores100": {
+      "1": 100.0,
+      "2": 99.23,
+      "3": 94.41,
+      "4": 95.28
+    },
+    "clipsAudited": 2680,
+    "maxArmorStretchRatio": 1.797,
+    "minBloodlinePairwiseLabDistance": 19.406,
+    "modularPairingsAudited": 1116,
+    "shopIconsAudited": 156,
+    "cutscenesVerified": 18,
+    "voiceLinesVerified": 33
+  },
+  "pillars": [
+    {
+      "pillarId": "PILLAR_01_BIOMECHANICAL_COMBAT_PHYSICS",
+      "cellSize": [
+        1280,
+        752
+      ],
+      "meanSrgbLum": 0.3179,
+      "stdSrgbLum": 0.2106,
+      "p10Lum": 0.1061,
+      "p95Lum": 0.8398,
+      "laplacianSharpness": 35.242
+    },
+    {
+      "pillarId": "PILLAR_02_HUMAN_REACTION_FAIRNESS",
+      "cellSize": [
+        1280,
+        752
+      ],
+      "meanSrgbLum": 0.3322,
+      "stdSrgbLum": 0.1017,
+      "p10Lum": 0.2153,
+      "p95Lum": 0.4299,
+      "laplacianSharpness": 13.061
+    },
+    {
+      "pillarId": "PILLAR_03_EXTERIOR_SKY_SUNSET_PUDDLES",
+      "cellSize": [
+        1280,
+        752
+      ],
+      "meanSrgbLum": 0.331,
+      "stdSrgbLum": 0.2072,
+      "p10Lum": 0.1044,
+      "p95Lum": 0.7689,
+      "laplacianSharpness": 56.34
+    },
+    {
+      "pillarId": "PILLAR_04_MODULAR_ARMORS_BACK_SCABBARD",
+      "cellSize": [
+        1280,
+        752
+      ],
+      "meanSrgbLum": 0.2051,
+      "stdSrgbLum": 0.1434,
+      "p10Lum": 0.0737,
+      "p95Lum": 0.4881,
+      "laplacianSharpness": 24.829
+    },
+    {
+      "pillarId": "PILLAR_05_UI_GAMEPAD_ACCESSIBILITY",
+      "cellSize": [
+        1280,
+        752
+      ],
+      "meanSrgbLum": 0.2884,
+      "stdSrgbLum": 0.1797,
+      "p10Lum": 0.1079,
+      "p95Lum": 0.6544,
+      "laplacianSharpness": 36.678
+    },
+    {
+      "pillarId": "PILLAR_06_STORY_CUTSCENES_PANGEAN_VO",
+      "cellSize": [
+        1280,
+        752
+      ],
+      "meanSrgbLum": 0.2933,
+      "stdSrgbLum": 0.2063,
+      "p10Lum": 0.06,
+      "p95Lum": 0.6655,
+      "laplacianSharpness": 36.311
+    }
+  ]
+}
