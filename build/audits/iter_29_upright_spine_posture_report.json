@@ -1,0 +1,833 @@
+{
+  "charactersAudited": 37,
+  "monotonicBindPassCount": 37,
+  "sheetCellsRendered": 12,
+  "sheetResolution": [
+    2048,
+    1536
+  ],
+  "lateralYawDeg": -90.0,
+  "minNeckStepRatio": 0.1466,
+  "minHeadStepRatio": 0.0769,
+  "maxBindBowRatio": 0.0,
+  "maxExploreWalkBowRatio": 0.00939,
+  "maxCombatBlockBowRatio": 0.00942,
+  "failureCount": 0,
+  "failures": [],
+  "perCharacter": [
+    {
+      "id": "siris_arm_01",
+      "hScale": 1.0731,
+      "bindSpineYMeters": [
+        0.9872,
+        1.0939,
+        1.2029,
+        1.3212,
+        1.535,
+        1.634
+      ],
+      "neckStepRatio": 0.1992,
+      "headStepRatio": 0.0923,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.004,
+        "Idle_Store_Portrait": 0.00453,
+        "Walk_Exploration": 0.0057,
+        "Idle_Combat": 0.00255,
+        "Block_Idle": 0.0007
+      }
+    },
+    {
+      "id": "siris_arm_02",
+      "hScale": 1.0731,
+      "bindSpineYMeters": [
+        0.9872,
+        1.0939,
+        1.2029,
+        1.3212,
+        1.535,
+        1.634
+      ],
+      "neckStepRatio": 0.1992,
+      "headStepRatio": 0.0923,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.004,
+        "Idle_Store_Portrait": 0.00453,
+        "Walk_Exploration": 0.0057,
+        "Idle_Combat": 0.00255,
+        "Block_Idle": 0.0007
+      }
+    },
+    {
+      "id": "siris_arm_03",
+      "hScale": 1.0731,
+      "bindSpineYMeters": [
+        0.9872,
+        1.0939,
+        1.2029,
+        1.3212,
+        1.535,
+        1.634
+      ],
+      "neckStepRatio": 0.1992,
+      "headStepRatio": 0.0923,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.004,
+        "Idle_Store_Portrait": 0.00453,
+        "Walk_Exploration": 0.0057,
+        "Idle_Combat": 0.00255,
+        "Block_Idle": 0.0007
+      }
+    },
+    {
+      "id": "siris_arm_04",
+      "hScale": 1.0731,
+      "bindSpineYMeters": [
+        0.9872,
+        1.0939,
+        1.2029,
+        1.3212,
+        1.535,
+        1.634
+      ],
+      "neckStepRatio": 0.1992,
+      "headStepRatio": 0.0923,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.004,
+        "Idle_Store_Portrait": 0.00453,
+        "Walk_Exploration": 0.0057,
+        "Idle_Combat": 0.00255,
+        "Block_Idle": 0.0007
+      }
+    },
+    {
+      "id": "siris_arm_05",
+      "hScale": 1.0037,
+      "bindSpineYMeters": [
+        0.9234,
+        1.0374,
+        1.1604,
+        1.3026,
+        1.5341,
+        1.6362
+      ],
+      "neckStepRatio": 0.2307,
+      "headStepRatio": 0.1017,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00437,
+        "Idle_Store_Portrait": 0.00502,
+        "Walk_Exploration": 0.00599,
+        "Idle_Combat": 0.00309,
+        "Block_Idle": 0.00108
+      }
+    },
+    {
+      "id": "siris_arm_06",
+      "hScale": 1.0037,
+      "bindSpineYMeters": [
+        0.9234,
+        1.0374,
+        1.1604,
+        1.3026,
+        1.5341,
+        1.6362
+      ],
+      "neckStepRatio": 0.2307,
+      "headStepRatio": 0.1017,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00437,
+        "Idle_Store_Portrait": 0.00502,
+        "Walk_Exploration": 0.00599,
+        "Idle_Combat": 0.00309,
+        "Block_Idle": 0.00108
+      }
+    },
+    {
+      "id": "siris_arm_07",
+      "hScale": 1.0037,
+      "bindSpineYMeters": [
+        0.9234,
+        1.0374,
+        1.1604,
+        1.3026,
+        1.5341,
+        1.6362
+      ],
+      "neckStepRatio": 0.2307,
+      "headStepRatio": 0.1017,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00437,
+        "Idle_Store_Portrait": 0.00502,
+        "Walk_Exploration": 0.00599,
+        "Idle_Combat": 0.00309,
+        "Block_Idle": 0.00108
+      }
+    },
+    {
+      "id": "siris_arm_08",
+      "hScale": 1.0037,
+      "bindSpineYMeters": [
+        0.9234,
+        1.0374,
+        1.1604,
+        1.3026,
+        1.5341,
+        1.6362
+      ],
+      "neckStepRatio": 0.2307,
+      "headStepRatio": 0.1017,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00437,
+        "Idle_Store_Portrait": 0.00502,
+        "Walk_Exploration": 0.00599,
+        "Idle_Combat": 0.00309,
+        "Block_Idle": 0.00108
+      }
+    },
+    {
+      "id": "siris_arm_09",
+      "hScale": 1.0037,
+      "bindSpineYMeters": [
+        0.9234,
+        1.0374,
+        1.1604,
+        1.3026,
+        1.5341,
+        1.6362
+      ],
+      "neckStepRatio": 0.2307,
+      "headStepRatio": 0.1017,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00437,
+        "Idle_Store_Portrait": 0.00502,
+        "Walk_Exploration": 0.00599,
+        "Idle_Combat": 0.00309,
+        "Block_Idle": 0.00108
+      }
+    },
+    {
+      "id": "titan_01",
+      "hScale": 1.0266,
+      "bindSpineYMeters": [
+        0.9445,
+        1.0533,
+        1.1566,
+        1.2799,
+        1.544,
+        1.6531
+      ],
+      "neckStepRatio": 0.2573,
+      "headStepRatio": 0.1063,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00421,
+        "Idle_Store_Portrait": 0.00421,
+        "Walk_Exploration": 0.00587,
+        "Idle_Combat": 0.00281,
+        "Block_Idle": 0.00083
+      }
+    },
+    {
+      "id": "titan_02",
+      "hScale": 1.077,
+      "bindSpineYMeters": [
+        0.9908,
+        1.1,
+        1.2223,
+        1.37,
+        1.5436,
+        1.6293
+      ],
+      "neckStepRatio": 0.1612,
+      "headStepRatio": 0.0796,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00393,
+        "Idle_Store_Portrait": 0.00393,
+        "Walk_Exploration": 0.00579,
+        "Idle_Combat": 0.00258,
+        "Block_Idle": 0.00076
+      }
+    },
+    {
+      "id": "titan_03",
+      "hScale": 1.116,
+      "bindSpineYMeters": [
+        1.0267,
+        1.1375,
+        1.2578,
+        1.4004,
+        1.5864,
+        1.6772
+      ],
+      "neckStepRatio": 0.1666,
+      "headStepRatio": 0.0814,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00401,
+        "Idle_Store_Portrait": 0.00401,
+        "Walk_Exploration": 0.00593,
+        "Idle_Combat": 0.00253,
+        "Block_Idle": 0.00069
+      }
+    },
+    {
+      "id": "titan_04",
+      "hScale": 1.116,
+      "bindSpineYMeters": [
+        1.0267,
+        1.1376,
+        1.251,
+        1.374,
+        1.5964,
+        1.6993
+      ],
+      "neckStepRatio": 0.1992,
+      "headStepRatio": 0.0923,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00416,
+        "Idle_Store_Portrait": 0.00416,
+        "Walk_Exploration": 0.00593,
+        "Idle_Combat": 0.00265,
+        "Block_Idle": 0.00073
+      }
+    },
+    {
+      "id": "titan_05",
+      "hScale": 1.0544,
+      "bindSpineYMeters": [
+        0.97,
+        1.0943,
+        1.2215,
+        1.3622,
+        1.6058,
+        1.7548
+      ],
+      "neckStepRatio": 0.231,
+      "headStepRatio": 0.1413,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00488,
+        "Idle_Store_Portrait": 0.00488,
+        "Walk_Exploration": 0.00656,
+        "Idle_Combat": 0.00317,
+        "Block_Idle": 0.00086
+      }
+    },
+    {
+      "id": "titan_06",
+      "hScale": 1.061,
+      "bindSpineYMeters": [
+        0.9761,
+        1.0904,
+        1.206,
+        1.329,
+        1.5195,
+        1.6087
+      ],
+      "neckStepRatio": 0.1795,
+      "headStepRatio": 0.0841,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00406,
+        "Idle_Store_Portrait": 0.00406,
+        "Walk_Exploration": 0.00592,
+        "Idle_Combat": 0.00279,
+        "Block_Idle": 0.00089
+      }
+    },
+    {
+      "id": "titan_07",
+      "hScale": 1.1291,
+      "bindSpineYMeters": [
+        1.0388,
+        1.1688,
+        1.3061,
+        1.4579,
+        1.6241,
+        1.7614
+      ],
+      "neckStepRatio": 0.1472,
+      "headStepRatio": 0.1216,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00469,
+        "Idle_Store_Portrait": 0.00469,
+        "Walk_Exploration": 0.00634,
+        "Idle_Combat": 0.00337,
+        "Block_Idle": 0.00101
+      }
+    },
+    {
+      "id": "titan_08",
+      "hScale": 0.9167,
+      "bindSpineYMeters": [
+        0.8433,
+        0.9548,
+        1.0688,
+        1.1953,
+        1.44,
+        1.5748
+      ],
+      "neckStepRatio": 0.2669,
+      "headStepRatio": 0.147,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00443,
+        "Idle_Store_Portrait": 0.00443,
+        "Walk_Exploration": 0.00683,
+        "Idle_Combat": 0.00301,
+        "Block_Idle": 0.00087
+      }
+    },
+    {
+      "id": "titan_09",
+      "hScale": 1.2285,
+      "bindSpineYMeters": [
+        1.1302,
+        1.2914,
+        1.4615,
+        1.6495,
+        1.8555,
+        2.0256
+      ],
+      "neckStepRatio": 0.1676,
+      "headStepRatio": 0.1385,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00587,
+        "Idle_Store_Portrait": 0.00587,
+        "Walk_Exploration": 0.0083,
+        "Idle_Combat": 0.00385,
+        "Block_Idle": 0.00107
+      }
+    },
+    {
+      "id": "titan_10",
+      "hScale": 1.3249,
+      "bindSpineYMeters": [
+        1.2189,
+        1.3694,
+        1.5317,
+        1.7195,
+        2.0251,
+        2.1598
+      ],
+      "neckStepRatio": 0.2307,
+      "headStepRatio": 0.1017,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00576,
+        "Idle_Store_Portrait": 0.00576,
+        "Walk_Exploration": 0.00791,
+        "Idle_Combat": 0.00407,
+        "Block_Idle": 0.00143
+      }
+    },
+    {
+      "id": "titan_11",
+      "hScale": 1.3249,
+      "bindSpineYMeters": [
+        1.2189,
+        1.3694,
+        1.5317,
+        1.7195,
+        2.0251,
+        2.1598
+      ],
+      "neckStepRatio": 0.2307,
+      "headStepRatio": 0.1017,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00576,
+        "Idle_Store_Portrait": 0.00576,
+        "Walk_Exploration": 0.00791,
+        "Idle_Combat": 0.00407,
+        "Block_Idle": 0.00143
+      }
+    },
+    {
+      "id": "titan_12",
+      "hScale": 1.3249,
+      "bindSpineYMeters": [
+        1.2189,
+        1.3694,
+        1.5317,
+        1.7195,
+        2.0251,
+        2.1598
+      ],
+      "neckStepRatio": 0.2307,
+      "headStepRatio": 0.1017,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00576,
+        "Idle_Store_Portrait": 0.00576,
+        "Walk_Exploration": 0.00791,
+        "Idle_Combat": 0.00407,
+        "Block_Idle": 0.00143
+      }
+    },
+    {
+      "id": "titan_13",
+      "hScale": 1.3249,
+      "bindSpineYMeters": [
+        1.2189,
+        1.3694,
+        1.5317,
+        1.7195,
+        2.0251,
+        2.1598
+      ],
+      "neckStepRatio": 0.2307,
+      "headStepRatio": 0.1017,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00576,
+        "Idle_Store_Portrait": 0.00576,
+        "Walk_Exploration": 0.00791,
+        "Idle_Combat": 0.00407,
+        "Block_Idle": 0.00143
+      }
+    },
+    {
+      "id": "titan_14",
+      "hScale": 1.342,
+      "bindSpineYMeters": [
+        1.2346,
+        1.4001,
+        1.5748,
+        1.7678,
+        1.9792,
+        2.1539
+      ],
+      "neckStepRatio": 0.1575,
+      "headStepRatio": 0.1302,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00604,
+        "Idle_Store_Portrait": 0.00604,
+        "Walk_Exploration": 0.00833,
+        "Idle_Combat": 0.00415,
+        "Block_Idle": 0.00122
+      }
+    },
+    {
+      "id": "titan_15",
+      "hScale": 1.2549,
+      "bindSpineYMeters": [
+        1.1545,
+        1.3145,
+        1.4634,
+        1.6321,
+        1.9397,
+        2.0751
+      ],
+      "neckStepRatio": 0.2452,
+      "headStepRatio": 0.1079,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.0058,
+        "Idle_Store_Portrait": 0.0058,
+        "Walk_Exploration": 0.00549,
+        "Idle_Combat": 0.00394,
+        "Block_Idle": 0.00123
+      }
+    },
+    {
+      "id": "titan_16",
+      "hScale": 1.527,
+      "bindSpineYMeters": [
+        1.4049,
+        1.5337,
+        1.6629,
+        1.8206,
+        2.0755,
+        2.2229
+      ],
+      "neckStepRatio": 0.1669,
+      "headStepRatio": 0.0965,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00495,
+        "Idle_Store_Portrait": 0.00495,
+        "Walk_Exploration": 0.00705,
+        "Idle_Combat": 0.00348,
+        "Block_Idle": 0.00106
+      }
+    },
+    {
+      "id": "titan_17",
+      "hScale": 1.265,
+      "bindSpineYMeters": [
+        1.1638,
+        1.3176,
+        1.475,
+        1.6495,
+        1.9872,
+        2.1732
+      ],
+      "neckStepRatio": 0.2669,
+      "headStepRatio": 0.147,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00612,
+        "Idle_Store_Portrait": 0.00612,
+        "Walk_Exploration": 0.00943,
+        "Idle_Combat": 0.00415,
+        "Block_Idle": 0.0012
+      }
+    },
+    {
+      "id": "titan_18",
+      "hScale": 1.4334,
+      "bindSpineYMeters": [
+        1.3187,
+        1.4968,
+        1.6698,
+        1.8722,
+        2.198,
+        2.3448
+      ],
+      "neckStepRatio": 0.2273,
+      "headStepRatio": 0.1024,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00642,
+        "Idle_Store_Portrait": 0.00642,
+        "Walk_Exploration": 0.0038,
+        "Idle_Combat": 0.00427,
+        "Block_Idle": 0.00125
+      }
+    },
+    {
+      "id": "titan_19",
+      "hScale": 1.346,
+      "bindSpineYMeters": [
+        1.2383,
+        1.3619,
+        1.4956,
+        1.6565,
+        1.8538,
+        1.9736
+      ],
+      "neckStepRatio": 0.1466,
+      "headStepRatio": 0.089,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.0046,
+        "Idle_Store_Portrait": 0.0046,
+        "Walk_Exploration": 0.00145,
+        "Idle_Combat": 0.00995,
+        "Block_Idle": 0.00091
+      }
+    },
+    {
+      "id": "titan_20",
+      "hScale": 1.4417,
+      "bindSpineYMeters": [
+        1.3263,
+        1.474,
+        1.6261,
+        1.7896,
+        2.0254,
+        2.1363
+      ],
+      "neckStepRatio": 0.1636,
+      "headStepRatio": 0.0769,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00549,
+        "Idle_Store_Portrait": 0.00549,
+        "Walk_Exploration": 0.00749,
+        "Idle_Combat": 0.01253,
+        "Block_Idle": 0.00309
+      }
+    },
+    {
+      "id": "titan_21",
+      "hScale": 1.179,
+      "bindSpineYMeters": [
+        1.0847,
+        1.2301,
+        1.3835,
+        1.5531,
+        1.7389,
+        1.8924
+      ],
+      "neckStepRatio": 0.1576,
+      "headStepRatio": 0.1302,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00527,
+        "Idle_Store_Portrait": 0.00527,
+        "Walk_Exploration": 0.00768,
+        "Idle_Combat": 0.01111,
+        "Block_Idle": 0.00101
+      }
+    },
+    {
+      "id": "titan_22",
+      "hScale": 1.9456,
+      "bindSpineYMeters": [
+        1.79,
+        2.0458,
+        2.255,
+        2.4587,
+        3.1029,
+        3.3892
+      ],
+      "neckStepRatio": 0.3311,
+      "headStepRatio": 0.1471,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00993,
+        "Idle_Store_Portrait": 0.00993,
+        "Walk_Exploration": 0.01358,
+        "Idle_Combat": 0.01171,
+        "Block_Idle": 0.00217
+      }
+    },
+    {
+      "id": "titan_23",
+      "hScale": 2.0477,
+      "bindSpineYMeters": [
+        1.8839,
+        2.1383,
+        2.3854,
+        2.6746,
+        3.1401,
+        3.3497
+      ],
+      "neckStepRatio": 0.2273,
+      "headStepRatio": 0.1024,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00917,
+        "Idle_Store_Portrait": 0.00917,
+        "Walk_Exploration": 0.00543,
+        "Idle_Combat": 0.01144,
+        "Block_Idle": 0.00179
+      }
+    },
+    {
+      "id": "titan_24",
+      "hScale": 2.4098,
+      "bindSpineYMeters": [
+        2.217,
+        2.4589,
+        2.6851,
+        2.9569,
+        3.4216,
+        3.6433
+      ],
+      "neckStepRatio": 0.1929,
+      "headStepRatio": 0.092,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00897,
+        "Idle_Store_Portrait": 0.00897,
+        "Walk_Exploration": 0.0126,
+        "Idle_Combat": 0.01088,
+        "Block_Idle": 0.00236
+      }
+    },
+    {
+      "id": "titan_25",
+      "hScale": 2.0602,
+      "bindSpineYMeters": [
+        1.8954,
+        2.1582,
+        2.4026,
+        2.6795,
+        3.1846,
+        3.4069
+      ],
+      "neckStepRatio": 0.2452,
+      "headStepRatio": 0.1079,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00953,
+        "Idle_Store_Portrait": 0.00953,
+        "Walk_Exploration": 0.00902,
+        "Idle_Combat": 0.0118,
+        "Block_Idle": 0.00203
+      }
+    },
+    {
+      "id": "titan_26",
+      "hScale": 1.9169,
+      "bindSpineYMeters": [
+        1.7636,
+        2.0078,
+        2.2656,
+        2.5506,
+        2.8627,
+        3.1205
+      ],
+      "neckStepRatio": 0.1628,
+      "headStepRatio": 0.1345,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00889,
+        "Idle_Store_Portrait": 0.00889,
+        "Walk_Exploration": 0.01247,
+        "Idle_Combat": 0.01063,
+        "Block_Idle": 0.00157
+      }
+    },
+    {
+      "id": "titan_27",
+      "hScale": 1.9674,
+      "bindSpineYMeters": [
+        1.81,
+        2.0607,
+        2.3253,
+        2.6177,
+        2.938,
+        3.2026
+      ],
+      "neckStepRatio": 0.1628,
+      "headStepRatio": 0.1345,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.00912,
+        "Idle_Store_Portrait": 0.00912,
+        "Walk_Exploration": 0.0128,
+        "Idle_Combat": 0.01091,
+        "Block_Idle": 0.00162
+      }
+    },
+    {
+      "id": "titan_28",
+      "hScale": 2.1319,
+      "bindSpineYMeters": [
+        1.9613,
+        2.2457,
+        2.5459,
+        2.8777,
+        3.241,
+        3.5412
+      ],
+      "neckStepRatio": 0.1704,
+      "headStepRatio": 0.1408,
+      "bindBowMeters": 0.0,
+      "clipSagittalBowMeters": {
+        "Idle_Exploration": 0.01038,
+        "Idle_Store_Portrait": 0.01038,
+        "Walk_Exploration": 0.02001,
+        "Idle_Combat": 0.00549,
+        "Block_Idle": 0.00213
+      }
+    }
+  ]
+}

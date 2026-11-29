@@ -111,6 +111,9 @@ def main() -> None:
     armor_cache: dict[str, tuple[rprev.LoadedGLBScene, np.ndarray, list[dict], np.ndarray]] = {}
     failures: list[str] = []
     cranium_residual_counts: dict[str, int] = {}
+    upright_posture_by_armor: dict[str, dict] = {}
+    max_kyphosis_bow_m = 0.0
+    max_turtle_neck_z_m = -999.0
 
     for i in range(1, 10):
         aid = f"arm_{i:02d}"
@@ -120,6 +123,47 @@ def main() -> None:
         averts = np.vstack([dc["v_world"] for dc in adcs])
         m_head = wmats[find_node_index(asc, "HeadMount")]
         h_orig = m_head[:3, 3]
+
+        # Upright Spine & Proud Cervical Posture Gate (`pelvis < spine_01 < spine_02 < spine_03 < neck_01 < head`, 0 hunchback / turtle-neck)
+        p_pel = wmats[find_node_index(asc, "pelvis")][:3, 3]
+        p_sp1 = wmats[find_node_index(asc, "spine_01")][:3, 3]
+        p_sp2 = wmats[find_node_index(asc, "spine_02")][:3, 3]
+        p_sp3 = wmats[find_node_index(asc, "spine_03")][:3, 3]
+        p_nck = wmats[find_node_index(asc, "neck_01")][:3, 3]
+        p_hd = wmats[find_node_index(asc, "head")][:3, 3]
+
+        ys_chain = [float(p[1]) for p in (p_pel, p_sp1, p_sp2, p_sp3, p_nck, p_hd)]
+        strict_y_mono = all(ys_chain[k] < ys_chain[k + 1] for k in range(len(ys_chain) - 1))
+        neck_above_sp3 = float(p_nck[1] - p_sp3[1])
+        head_above_neck = float(p_hd[1] - p_nck[1])
+
+        # Sagittal kyphosis bow: maximum perpendicular distance of spine_01/02/03/neck_01 from pelvis->head chord in YZ plane
+        chord_yz = np.array([float(p_hd[1] - p_pel[1]), float(p_hd[2] - p_pel[2])], dtype=np.float64)
+        chord_len = float(np.linalg.norm(chord_yz)) + 1e-9
+        kyph_bow = 0.0
+        for p_mid in (p_sp1, p_sp2, p_sp3, p_nck):
+            rel_yz = np.array([float(p_mid[1] - p_pel[1]), float(p_mid[2] - p_pel[2])], dtype=np.float64)
+            perp = abs(rel_yz[0] * chord_yz[1] - rel_yz[1] * chord_yz[0]) / chord_len
+            kyph_bow = max(kyph_bow, float(perp))
+        turtle_z = float(p_hd[2] - p_sp3[2])
+
+        max_kyphosis_bow_m = max(max_kyphosis_bow_m, kyph_bow)
+        max_turtle_neck_z_m = max(max_turtle_neck_z_m, turtle_z)
+        upright_posture_by_armor[aid] = {
+            "strictVerticalMonotonic": strict_y_mono,
+            "neckAboveSpine03Meters": round(neck_above_sp3, 4),
+            "headAboveNeck01Meters": round(head_above_neck, 4),
+            "sagittalKyphosisBowMeters": round(kyph_bow, 4),
+            "headForwardOfSpine03ZMeters": round(turtle_z, 4),
+        }
+        if not strict_y_mono or neck_above_sp3 < 0.045 or head_above_neck < 0.055:
+            failures.append(
+                f"siris_{aid}.glb: sunken/inverted cervical column (mono={strict_y_mono}, neck-sp3={neck_above_sp3:.3f}m, hd-neck={head_above_neck:.3f}m)"
+            )
+        if kyph_bow > 0.038 or turtle_z > 0.050:
+            failures.append(
+                f"siris_{aid}.glb: hunchback/turtle-neck posture (kyphBow={kyph_bow:.4f}m, headForwardZ={turtle_z:.4f}m)"
+            )
 
         # Gate 1: Verify Siris armor is 100% cleanly headless above gorget (`r_xz < 0.082m, y > HeadMount.y + 0.060m`)
         # so NO built-in inner head/helmet ever double-renders or pokes through open visors!
@@ -250,6 +294,9 @@ def main() -> None:
         "craniumResidualVerticesByArmor": cranium_residual_counts,
         "maxHelmetYMinLocalMeters": round(max_y_min_local, 5),
         "minPauldronClearanceMeters": round(min_pauldron_clear_m, 4) if min_pauldron_clear_m < 900.0 else None,
+        "maxSagittalKyphosisBowMeters": round(max_kyphosis_bow_m, 4),
+        "maxHeadForwardOfSpine03ZMeters": round(max_turtle_neck_z_m, 4),
+        "uprightPostureByArmor": upright_posture_by_armor,
         "failures": failures,
         "previewPath": str(PREVIEW_OUT.relative_to(WORKSPACE)),
         "elapsedSec": round(time.perf_counter() - t0, 2),

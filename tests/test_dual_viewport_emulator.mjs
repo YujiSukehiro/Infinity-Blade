@@ -1968,3 +1968,208 @@ test('5. Viewport 5 — QHD 27" Desktop Emulator (2560x1440, DPR 2, Keyboard + M
     restoreFetch();
   }
 });
+
+/* -------------------------------------------------------------------------- */
+/* Test 6: Cycle 29 MOSS-Zeta 1.0x Wall-Clock Real-Time Harness (`?bot=zeta`) */
+/* -------------------------------------------------------------------------- */
+
+test('6. Cycle 29 MOSS-Zeta 1.0x Real-Time Harness (?bot=zeta, 200ms Action Windows, >=250ms Causal Delay & Async 1Hz Brain): Genuine Wall-Clock Exploration + Duel Gate', async () => {
+  const restoreFetch = installDiskFetch();
+  const origWin = globalThis.window;
+  const origDoc = globalThis.document;
+  const origRaf = globalThis.requestAnimationFrame;
+  const origCaf = globalThis.cancelAnimationFrame;
+
+  const zetaView = createEmulatorViewport({
+    width: 1280,
+    height: 720,
+    dpr: 2.0,
+    safeInsets: { top: 0, right: 16, bottom: 12, left: 16 },
+    search: '?bot=zeta&fresh=1',
+  });
+  globalThis.window = zetaView.win;
+  globalThis.document = zetaView.doc;
+
+  // Genuine wall-clock `setTimeout` 60 Hz `requestAnimationFrame` pump (NEVER synthetic fast-forwarding!)
+  const activeTimers = new Set();
+  globalThis.requestAnimationFrame = (cb) => {
+    const id = setTimeout(() => {
+      activeTimers.delete(id);
+      cb(performance.now());
+    }, 16);
+    activeTimers.add(id);
+    return id;
+  };
+  globalThis.cancelAnimationFrame = (id) => {
+    activeTimers.delete(id);
+    clearTimeout(id);
+  };
+
+  try {
+    const storage = makeMemoryStorage();
+    const overlayUpdates = [];
+    const game = new InfinityBladeGame({
+      canvas: zetaView.canvas,
+      uiRoot: zetaView.uiRoot,
+      storageBackend: storage,
+      rng: () => 0.36,
+    });
+
+    // Spy on UI Zeta overlay telemetry (`ui.updateZetaRealtimeOverlay` / `ui.updateZetaOverlay`) while preserving real UI method
+    const origUpdateRealtime = game.ui?.updateZetaRealtimeOverlay?.bind(game.ui) || null;
+    if (game.ui) {
+      game.ui.updateZetaRealtimeOverlay = (payload) => {
+        overlayUpdates.push(payload);
+        return origUpdateRealtime?.(payload);
+      };
+    }
+
+    const wallBootMs = performance.now();
+    await game.boot({ searchParams: '?bot=zeta&fresh=1' });
+
+    assert.ok(game.zetaHarness, '?bot=zeta must instantiate MossZetaRealtimeHarness on game.zetaHarness');
+    assert.equal(game.playtestBot ?? null, null, '?bot=zeta must not simultaneously run fast-forward HumanPlaytestBot');
+    assert.equal(game.zetaHarness.running, true);
+    assert.equal(game.zetaHarness.actionWindowMs, 200);
+    assert.equal(game.zetaHarness.policyIntervalMs, 20);
+    assert.equal(game.zetaHarness.perceptualDelayMs, 250);
+    assert.equal(game.zetaHarness.brainIntervalMs, 1000);
+
+    // 1) Causal `250ms` Perceptual Barrier Gate (`t ~ 120ms` wall-clock):
+    // Visual frames are captured into the ring buffer, yet ZERO actions execute before `250ms` delay!
+    await new Promise((r) => setTimeout(r, 120));
+    assert.ok(game.zetaHarness.ringBuffer.size >= 2, 'Expected 50 Hz visual samples in ring buffer during first 120ms');
+    assert.equal(
+      game.zetaHarness.causalObservationsRead,
+      0,
+      'Zero causal observations may be read before 250ms perceptual delay has elapsed (0 future peeking!)'
+    );
+    assert.equal(game.zetaHarness.scheduler.executedWindows, 0);
+
+    // 2) Place Siris in `NODE_01` Courtyard Exploration (standing ready after spline walk) and run real `1.0x` wall-clock (`~620ms`):
+    // Verify MOSS-Zeta collects/pans/engages into live `COMBAT` via `200ms` windows + `1 Hz` Strategic Brain!
+    await game.enterNode('NODE_01', { autoEngage: false, skipWalk: true });
+    assert.equal(game.phase, 'EXPLORATION');
+
+    // Also test MOSS-Zeta's 3 Absolute Control Window invariants (Early Hold, Late Original-End Trim, Expired Jitter Drop):
+    const nowRef = performance.now();
+    // (a) Expired window (`tEndMs <= nowRef`) -> must be dropped immediately on next frame without executing!
+    game.zetaHarness.scheduler.scheduleWindow({
+      kind: 'CANVAS_SWIPE',
+      category: 'COMBAT',
+      label: 'STALE_JITTER_SWIPE',
+      tStartMs: nowRef - 240,
+      tEndMs: nowRef - 40,
+      payload: { dir: DIR.R },
+    });
+    // (b) Late window (`tStartMs < nowRef < tEndMs`) -> must start immediately while keeping original `tEndMs`!
+    game.zetaHarness.scheduler.scheduleWindow({
+      kind: 'WAIT',
+      category: 'EXPLORE',
+      label: 'LATE_ARRIVAL_SLICE',
+      tStartMs: nowRef - 30,
+      tEndMs: nowRef + 90,
+      payload: {},
+    });
+    // (c) Early window (`tStartMs > nowRef`) -> must be held until `nowMs >= tStartMs`!
+    game.zetaHarness.scheduler.scheduleWindow({
+      kind: 'PAN_EXPLORE',
+      category: 'EXPLORE',
+      label: 'EARLY_SCHEDULED_PAN',
+      tStartMs: nowRef + 115,
+      tEndMs: nowRef + 315,
+      payload: { deltaXPx: 80 },
+    });
+
+    await new Promise((r) => setTimeout(r, 640));
+
+    assert.ok(
+      game.zetaHarness.scheduler.expiredWindowsDropped >= 1,
+      `Expected expired jitter window dropped >= 1, got ${game.zetaHarness.scheduler.expiredWindowsDropped}`
+    );
+    assert.ok(
+      game.zetaHarness.scheduler.droppedWindows.some((w) => w.label === 'STALE_JITTER_SWIPE'),
+      'Expected STALE_JITTER_SWIPE recorded in droppedWindows without executing'
+    );
+    assert.ok(
+      game.zetaHarness.scheduler.lateWindowsTrimmed >= 1,
+      `Expected lateWindowsTrimmed >= 1, got ${game.zetaHarness.scheduler.lateWindowsTrimmed}`
+    );
+    assert.ok(
+      game.zetaHarness.scheduler.earlyWindowsHeld >= 1,
+      `Expected earlyWindowsHeld >= 1, got ${game.zetaHarness.scheduler.earlyWindowsHeld}`
+    );
+    assert.ok(
+      game.zetaHarness.executedExploreWindows >= 1,
+      `Expected >= 1 real-time Exploration 200ms window executed, got ${game.zetaHarness.executedExploreWindows}`
+    );
+
+    // 3) Ensure live `COMBAT` duel is active and run genuine `1.0x` wall-clock (`~760ms`) across `1 Hz` Brain tick + Titan swing!
+    if (game.phase !== 'COMBAT') {
+      await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+    }
+    if (game.combatFSM && game.combatFSM.state === DUEL_STATES.ENGAGE_INTRO) {
+      game.combatFSM.state = DUEL_STATES.NEUTRAL_STANDOFF;
+      game.combatFSM.stateTimerSec = 0.05;
+    }
+
+    await new Promise((r) => setTimeout(r, 780));
+
+    const wallTotalSec = (performance.now() - wallBootMs) / 1000;
+    const report = game.zetaHarness.getReport();
+
+    // Verify genuine `1.0x` real-time pacing (`~1.5s` wall-clock), `>= 250ms` causal lag, `1 Hz` Brain & Combat execution!
+    assert.ok(
+      wallTotalSec >= 1.40 && wallTotalSec <= 3.50,
+      `Expected genuine ~1.5s wall-clock real-time run, got ${wallTotalSec.toFixed(3)}s`
+    );
+    assert.ok(
+      Math.abs(report.wallElapsedSec - wallTotalSec) < 0.25,
+      `Harness wallElapsedSec (${report.wallElapsedSec}s) must track real 1.0x wall-clock (${wallTotalSec.toFixed(3)}s)`
+    );
+    assert.ok(
+      report.causalObservationsRead >= 15,
+      `Expected >= 15 causal 50Hz observations read, got ${report.causalObservationsRead}`
+    );
+    assert.ok(
+      report.minObservedCausalLagMs !== null && report.minObservedCausalLagMs >= 250 - 1e-3,
+      `Every policy observation must enforce >= 250ms causal lag (minObservedCausalLagMs=${report.minObservedCausalLagMs}ms)`
+    );
+    assert.ok(
+      report.brainTicks >= 2,
+      `Expected >= 2 asynchronous 1 Hz System-2 Brain ticks over ~1.54s wall-clock, got ${report.brainTicks}`
+    );
+    assert.ok(
+      report.scheduledWindows >= 4 && report.executedWindows >= 3 && report.completedWindows >= 2,
+      `Expected active 200ms window throughput, got scheduled=${report.scheduledWindows}, executed=${report.executedWindows}, completed=${report.completedWindows}`
+    );
+    assert.ok(
+      report.executedCombatWindows >= 1,
+      `Expected >= 1 real-time 200ms Combat window executed, got ${report.executedCombatWindows}`
+    );
+    assert.ok(
+      overlayUpdates.some((u) => u && u.active === true && u.actionWindowMs === 200 && Boolean(u.goal)),
+      'Expected live ui.updateZetaRealtimeOverlay(telemetry) updates during ?bot=zeta run'
+    );
+    assert.ok(
+      zetaView.win.__IB_ZETA_REPORT__ && zetaView.win.__IB_ZETA_REPORT__.actionWindowMs === 200,
+      'Expected window.__IB_ZETA_REPORT__ published live'
+    );
+
+    game.destroy();
+    assert.equal(game.zetaHarness.running, false, 'game.destroy() must stop MossZetaRealtimeHarness timers cleanly');
+    assert.equal(
+      overlayUpdates[overlayUpdates.length - 1],
+      null,
+      'Stopping MossZetaRealtimeHarness must clear Zeta HUD overlay via updateZetaRealtimeOverlay(null)'
+    );
+  } finally {
+    for (const id of activeTimers) clearTimeout(id);
+    activeTimers.clear();
+    globalThis.requestAnimationFrame = origRaf;
+    globalThis.cancelAnimationFrame = origCaf;
+    globalThis.window = origWin;
+    globalThis.document = origDoc;
+    restoreFetch();
+  }
+});

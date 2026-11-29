@@ -6,44 +6,44 @@
     "armorByShield": 261
   },
   "scabbardTransfer": {
-    "maxDrawTransferCm": 0.701,
-    "maxStowTransferCm": 0.827,
+    "maxDrawTransferCm": 0.702,
+    "maxStowTransferCm": 0.828,
     "byArmor": {
       "arm_01": {
-        "drawTransferCm": 0.701,
-        "stowTransferCm": 0.714
+        "drawTransferCm": 0.702,
+        "stowTransferCm": 0.719
       },
       "arm_02": {
-        "drawTransferCm": 0.701,
-        "stowTransferCm": 0.714
+        "drawTransferCm": 0.702,
+        "stowTransferCm": 0.719
       },
       "arm_03": {
-        "drawTransferCm": 0.701,
-        "stowTransferCm": 0.714
+        "drawTransferCm": 0.702,
+        "stowTransferCm": 0.719
       },
       "arm_04": {
-        "drawTransferCm": 0.701,
-        "stowTransferCm": 0.714
+        "drawTransferCm": 0.702,
+        "stowTransferCm": 0.719
       },
       "arm_05": {
-        "drawTransferCm": 0.701,
-        "stowTransferCm": 0.827
+        "drawTransferCm": 0.702,
+        "stowTransferCm": 0.828
       },
       "arm_06": {
-        "drawTransferCm": 0.701,
-        "stowTransferCm": 0.827
+        "drawTransferCm": 0.702,
+        "stowTransferCm": 0.828
       },
       "arm_07": {
-        "drawTransferCm": 0.701,
-        "stowTransferCm": 0.827
+        "drawTransferCm": 0.702,
+        "stowTransferCm": 0.828
       },
       "arm_08": {
-        "drawTransferCm": 0.701,
-        "stowTransferCm": 0.827
+        "drawTransferCm": 0.702,
+        "stowTransferCm": 0.828
       },
       "arm_09": {
-        "drawTransferCm": 0.701,
-        "stowTransferCm": 0.827
+        "drawTransferCm": 0.702,
+        "stowTransferCm": 0.828
       }
     }
   },
@@ -129,19 +129,19 @@
   },
   "metrics": {
     "maxHelmBaseYLocalMeters": 0.002,
-    "minPauldronClearanceMeters": 0.012,
-    "minBladeArmClearanceMeters": 0.2799,
+    "minPauldronClearanceMeters": 999.0,
+    "minBladeArmClearanceMeters": 0.278,
     "maxShieldStrapZMinMeters": -0.0356,
     "idleStorePortraitShieldCamDot": {
-      "arm_01": 0.661,
-      "arm_02": 0.661,
-      "arm_03": 0.661,
-      "arm_04": 0.661,
-      "arm_05": 0.466,
-      "arm_06": 0.466,
-      "arm_07": 0.466,
-      "arm_08": 0.466,
-      "arm_09": 0.466
+      "arm_01": 0.669,
+      "arm_02": 0.669,
+      "arm_03": 0.669,
+      "arm_04": 0.669,
+      "arm_05": 0.502,
+      "arm_06": 0.502,
+      "arm_07": 0.502,
+      "arm_08": 0.502,
+      "arm_09": 0.502
     }
   },
   "failures": {
@@ -154,5 +154,5 @@
     "samples": []
   },
   "showcasePath": "build/previews/iter02_modular_armor_helm_matrix.png",
-  "elapsedSec": 28.42
+  "elapsedSec": 31.95
 }

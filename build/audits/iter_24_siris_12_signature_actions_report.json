@@ -15,95 +15,95 @@
   ],
   "armorsAudited": 9,
   "totalPairsAudited": 108,
-  "maxDrawTransferErrCm": 0.0111,
-  "maxStowTransferErrCm": 0.9061,
-  "minStabSplitMeters": 0.8052,
-  "minRiposteSweepDeg": 466.83,
+  "maxDrawTransferErrCm": 0.0151,
+  "maxStowTransferErrCm": 0.3694,
+  "minStabSplitMeters": 0.8293,
+  "minRiposteSweepDeg": 468.26,
   "minUltraApexLiftMeters": 0.41,
-  "minSuperSpinSweepDeg": 929.21,
-  "minFootYMeters": 0.1128,
+  "minSuperSpinSweepDeg": 921.98,
+  "minFootYMeters": 0.1127,
   "failureCount": 0,
   "perArmor": [
     {
       "armorId": "siris_arm_01",
-      "drawTransferErrCm": 0.0111,
-      "stowTransferErrCm": 0.0571,
+      "drawTransferErrCm": 0.0151,
+      "stowTransferErrCm": 0.0618,
       "stabSplitMeters": 0.8398,
-      "riposteSweepDeg": 469.54,
+      "riposteSweepDeg": 469.03,
       "ultraApexLiftMeters": 0.41,
-      "superSpinSweepDeg": 929.21
+      "superSpinSweepDeg": 921.98
     },
     {
       "armorId": "siris_arm_02",
-      "drawTransferErrCm": 0.0111,
-      "stowTransferErrCm": 0.0571,
+      "drawTransferErrCm": 0.0151,
+      "stowTransferErrCm": 0.0618,
       "stabSplitMeters": 0.8398,
-      "riposteSweepDeg": 469.54,
+      "riposteSweepDeg": 469.03,
       "ultraApexLiftMeters": 0.41,
-      "superSpinSweepDeg": 929.21
+      "superSpinSweepDeg": 921.98
     },
     {
       "armorId": "siris_arm_03",
-      "drawTransferErrCm": 0.0111,
-      "stowTransferErrCm": 0.0571,
+      "drawTransferErrCm": 0.0151,
+      "stowTransferErrCm": 0.0618,
       "stabSplitMeters": 0.8398,
-      "riposteSweepDeg": 469.54,
+      "riposteSweepDeg": 469.03,
       "ultraApexLiftMeters": 0.41,
-      "superSpinSweepDeg": 929.21
+      "superSpinSweepDeg": 921.98
     },
     {
       "armorId": "siris_arm_04",
-      "drawTransferErrCm": 0.0111,
-      "stowTransferErrCm": 0.0571,
+      "drawTransferErrCm": 0.0151,
+      "stowTransferErrCm": 0.0618,
       "stabSplitMeters": 0.8398,
-      "riposteSweepDeg": 469.54,
+      "riposteSweepDeg": 469.03,
       "ultraApexLiftMeters": 0.41,
-      "superSpinSweepDeg": 929.21
+      "superSpinSweepDeg": 921.98
     },
     {
       "armorId": "siris_arm_05",
-      "drawTransferErrCm": 0.0103,
-      "stowTransferErrCm": 0.9061,
-      "stabSplitMeters": 0.8052,
-      "riposteSweepDeg": 466.83,
+      "drawTransferErrCm": 0.0131,
+      "stowTransferErrCm": 0.3694,
+      "stabSplitMeters": 0.8293,
+      "riposteSweepDeg": 468.26,
       "ultraApexLiftMeters": 0.41,
-      "superSpinSweepDeg": 961.53
+      "superSpinSweepDeg": 932.87
     },
     {
       "armorId": "siris_arm_06",
-      "drawTransferErrCm": 0.0103,
-      "stowTransferErrCm": 0.9061,
-      "stabSplitMeters": 0.8052,
-      "riposteSweepDeg": 466.83,
+      "drawTransferErrCm": 0.0131,
+      "stowTransferErrCm": 0.3694,
+      "stabSplitMeters": 0.8293,
+      "riposteSweepDeg": 468.26,
       "ultraApexLiftMeters": 0.41,
-      "superSpinSweepDeg": 961.53
+      "superSpinSweepDeg": 932.87
     },
     {
       "armorId": "siris_arm_07",
-      "drawTransferErrCm": 0.0103,
-      "stowTransferErrCm": 0.9061,
-      "stabSplitMeters": 0.8052,
-      "riposteSweepDeg": 466.83,
+      "drawTransferErrCm": 0.0131,
+      "stowTransferErrCm": 0.3694,
+      "stabSplitMeters": 0.8293,
+      "riposteSweepDeg": 468.26,
       "ultraApexLiftMeters": 0.41,
-      "superSpinSweepDeg": 961.53
+      "superSpinSweepDeg": 932.87
     },
     {
       "armorId": "siris_arm_08",
-      "drawTransferErrCm": 0.0103,
-      "stowTransferErrCm": 0.9061,
-      "stabSplitMeters": 0.8052,
-      "riposteSweepDeg": 466.83,
+      "drawTransferErrCm": 0.0131,
+      "stowTransferErrCm": 0.3694,
+      "stabSplitMeters": 0.8293,
+      "riposteSweepDeg": 468.26,
       "ultraApexLiftMeters": 0.41,
-      "superSpinSweepDeg": 961.53
+      "superSpinSweepDeg": 932.87
     },
     {
       "armorId": "siris_arm_09",
-      "drawTransferErrCm": 0.0103,
-      "stowTransferErrCm": 0.9061,
-      "stabSplitMeters": 0.8052,
-      "riposteSweepDeg": 466.83,
+      "drawTransferErrCm": 0.0131,
+      "stowTransferErrCm": 0.3694,
+      "stabSplitMeters": 0.8293,
+      "riposteSweepDeg": 468.26,
       "ultraApexLiftMeters": 0.41,
-      "superSpinSweepDeg": 961.53
+      "superSpinSweepDeg": 932.87
     }
   ]
 }

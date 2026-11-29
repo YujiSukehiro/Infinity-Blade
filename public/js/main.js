@@ -1713,7 +1713,7 @@ export class InfinityBladeGame {
     this._pendingGearTransfer = null;
     const siris = this.sceneActors.siris;
     if (!siris) return;
-    const transferSec = immediate ? 0 : 0.12;
+    const transferSec = immediate ? 0 : 0.16;
     if (mode === 'UNSHEATHE') {
       this._setKnightGearStowedOnBack(siris, false, { smoothTransferSec: transferSec });
       this.renderer?.vfx?.clearTrail?.('player_sword');
@@ -2078,11 +2078,22 @@ export class InfinityBladeGame {
       rawHumanLatency !== null && rawHumanLatency !== ''
         ? Math.max(0, Number(rawHumanLatency) || 0)
         : 0;
+    const botParam = (params.get('bot') || '').toLowerCase();
+    const zetaMode =
+      botParam === 'zeta' || botParam === 'moss-zeta' || params.get('zeta') === '1';
     const botMode =
-      (params.get('bot') || '').toLowerCase() === 'human' ||
-      params.get('playtest_bot') === '1' ||
-      rawHumanLatency !== null;
-    if (botMode) {
+      !zetaMode &&
+      (botParam === 'human' ||
+        params.get('playtest_bot') === '1' ||
+        rawHumanLatency !== null);
+    if (zetaMode) {
+      const { MossZetaRealtimeHarness } = await import('./qa/moss_zeta_realtime_harness.js');
+      this.zetaHarness = new MossZetaRealtimeHarness(this, {
+        actionWindowMs: 200,
+        perceptualDelayMs: rawHumanLatency !== null ? Math.max(250, parsedHumanLatencyMs) : 250,
+      });
+      this.zetaHarness.start();
+    } else if (botMode) {
       const rawInputParam = String(
         params.get('input') || params.get('bot_input') || ''
       ).toUpperCase();
@@ -2094,6 +2105,9 @@ export class InfinityBladeGame {
         inputProfile,
       });
       this.playtestBot.start();
+    } else {
+      this.ui?.updateZetaRealtimeOverlay?.(null);
+      this.ui?.updateZetaOverlay?.(null);
     }
 
     this.startLoop();
@@ -7418,6 +7432,7 @@ export class InfinityBladeGame {
       if (!this.combatFSM) {
         const camStep = this.renderer.renderFrame(dt);
         this.playtestBot?.onFrame?.(dt, camStep);
+        this.zetaHarness?.onRealtimeFrame?.(dt, camStep);
         return camStep;
       }
 
@@ -7626,6 +7641,7 @@ export class InfinityBladeGame {
 
     const camStep = this.renderer.renderFrame(dt);
     this.playtestBot?.onFrame?.(dt, camStep);
+    this.zetaHarness?.onRealtimeFrame?.(dt, camStep);
     return camStep;
   }
 
@@ -7865,6 +7881,8 @@ export class InfinityBladeGame {
 
   destroy() {
     this.stopLoop();
+    this.playtestBot?.destroy?.();
+    this.zetaHarness?.destroy?.();
     if (this._unbindCanvasInput) this._unbindCanvasInput();
     this._syncWeaponTrailElement(null);
     this.gamepad?.destroy?.();

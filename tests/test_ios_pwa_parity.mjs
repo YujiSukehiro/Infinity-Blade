@@ -705,10 +705,16 @@ test('7. Cycle 28 Turnkey package.json Scripts, Mac + iPhone README Guide Accura
   assert.ok(fs.existsSync(readmePath), 'Root README.md must exist');
   const readme = fs.readFileSync(readmePath, 'utf8');
 
-  // Turnkey CLI commands & local URLs
+  // Turnkey CLI commands, autonomous playtest URLs (?bot=zeta & ?bot=human) & local URLs
   assert.match(readme, /\bnpm start\b/);
   assert.match(readme, /python3 scripts\/serve_https_lan\.py --host 0\.0\.0\.0 --port 8090/);
   assert.match(readme, /http:\/\/localhost:8090/);
+  assert.match(readme, /http:\/\/localhost:8090\/\?bot=zeta/);
+  assert.match(readme, /http:\/\/localhost:8090\/\?bot=human/);
+  assert.match(readme, /MOSS-Zeta/i);
+  assert.match(readme, /1\.0x/);
+  assert.match(readme, /200ms/);
+  assert.match(readme, /250ms/);
   assert.match(readme, /\bnpm run serve\b/);
   assert.match(readme, /\bnpm test\b/);
   assert.match(readme, /\bnpm run audit:critic\b/);
@@ -753,12 +759,14 @@ test('7. Cycle 28 Turnkey package.json Scripts, Mac + iPhone README Guide Accura
     );
   }
 
-  // Every repository path mentioned in README.md must resolve on disk
+  // Every repository path mentioned in README.md must resolve on disk (including ?bot=zeta & ?bot=human harnesses)
   for (const relRepoPath of [
     'scripts/serve_https_lan.py',
     'scripts/play_on_mac_and_iphone.sh',
     'scripts/build_all_assets.sh',
     'public/sw.js',
+    'public/js/qa/moss_zeta_realtime_harness.js',
+    'public/js/qa/human_playtest_bot.js',
     'ios/InfinityBladeWrapper',
     'ios/InfinityBladeWrapper/README_XCODE.md',
   ]) {
@@ -767,6 +775,14 @@ test('7. Cycle 28 Turnkey package.json Scripts, Mac + iPhone README Guide Accura
       `README.md referenced path missing or undocumented: ${relRepoPath}`
     );
   }
+
+  // Explicitly verify sw.js CORE_SHELL_ASSETS pre-caches moss_zeta_realtime_harness.js for 100% offline ?bot=zeta
+  const swText = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
+  assert.match(
+    swText,
+    /['"]\.\/js\/qa\/moss_zeta_realtime_harness\.js['"]/,
+    'public/sw.js CORE_SHELL_ASSETS must pre-cache ./js/qa/moss_zeta_realtime_harness.js'
+  );
 
   // 3) Verify ios/InfinityBladeWrapper/ source completeness & structural integrity
   const requiredIosFiles = [

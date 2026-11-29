@@ -1021,7 +1021,7 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
       const tSec = f * DT_60HZ;
       if (!unsheatheTransferred && tSec >= 0.34) {
         unsheatheTransferred = true;
-        setGearStowed(sirisInst, wpnInst, shdInst, false, 0.12);
+        setGearStowed(sirisInst, wpnInst, shdInst, false, 0.16);
         // Zero-pop check right at socket reparent (`dt = 0` before next frame tick): must be < 1mm!
         const afterReparentWpn = getWpnWorldPos();
         const afterReparentShd = getShdWorldPos();
@@ -1076,7 +1076,7 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
       const tSec = f * DT_60HZ;
       if (!sheatheTransferred && tSec >= 0.55) {
         sheatheTransferred = true;
-        setGearStowed(sirisInst, wpnInst, shdInst, true, 0.12);
+        setGearStowed(sirisInst, wpnInst, shdInst, true, 0.16);
         const afterReparentWpn = getWpnWorldPos();
         const afterReparentShd = getShdWorldPos();
         const popWpn = Math.hypot(

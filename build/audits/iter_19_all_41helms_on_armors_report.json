@@ -15,9 +15,76 @@
   },
   "maxHelmetYMinLocalMeters": 0.002,
   "minPauldronClearanceMeters": null,
+  "maxSagittalKyphosisBowMeters": 0.004,
+  "maxHeadForwardOfSpine03ZMeters": -0.0187,
+  "uprightPostureByArmor": {
+    "arm_01": {
+      "strictVerticalMonotonic": true,
+      "neckAboveSpine03Meters": 0.2133,
+      "headAboveNeck01Meters": 0.0987,
+      "sagittalKyphosisBowMeters": 0.0036,
+      "headForwardOfSpine03ZMeters": -0.0222
+    },
+    "arm_02": {
+      "strictVerticalMonotonic": true,
+      "neckAboveSpine03Meters": 0.2133,
+      "headAboveNeck01Meters": 0.0987,
+      "sagittalKyphosisBowMeters": 0.0036,
+      "headForwardOfSpine03ZMeters": -0.0222
+    },
+    "arm_03": {
+      "strictVerticalMonotonic": true,
+      "neckAboveSpine03Meters": 0.2133,
+      "headAboveNeck01Meters": 0.0987,
+      "sagittalKyphosisBowMeters": 0.0036,
+      "headForwardOfSpine03ZMeters": -0.0222
+    },
+    "arm_04": {
+      "strictVerticalMonotonic": true,
+      "neckAboveSpine03Meters": 0.2133,
+      "headAboveNeck01Meters": 0.0987,
+      "sagittalKyphosisBowMeters": 0.0036,
+      "headForwardOfSpine03ZMeters": -0.0222
+    },
+    "arm_05": {
+      "strictVerticalMonotonic": true,
+      "neckAboveSpine03Meters": 0.2312,
+      "headAboveNeck01Meters": 0.1019,
+      "sagittalKyphosisBowMeters": 0.004,
+      "headForwardOfSpine03ZMeters": -0.0187
+    },
+    "arm_06": {
+      "strictVerticalMonotonic": true,
+      "neckAboveSpine03Meters": 0.2312,
+      "headAboveNeck01Meters": 0.1019,
+      "sagittalKyphosisBowMeters": 0.004,
+      "headForwardOfSpine03ZMeters": -0.0187
+    },
+    "arm_07": {
+      "strictVerticalMonotonic": true,
+      "neckAboveSpine03Meters": 0.2312,
+      "headAboveNeck01Meters": 0.1019,
+      "sagittalKyphosisBowMeters": 0.004,
+      "headForwardOfSpine03ZMeters": -0.0187
+    },
+    "arm_08": {
+      "strictVerticalMonotonic": true,
+      "neckAboveSpine03Meters": 0.2312,
+      "headAboveNeck01Meters": 0.1019,
+      "sagittalKyphosisBowMeters": 0.004,
+      "headForwardOfSpine03ZMeters": -0.0187
+    },
+    "arm_09": {
+      "strictVerticalMonotonic": true,
+      "neckAboveSpine03Meters": 0.2312,
+      "headAboveNeck01Meters": 0.1019,
+      "sagittalKyphosisBowMeters": 0.004,
+      "headForwardOfSpine03ZMeters": -0.0187
+    }
+  },
   "failures": [],
   "previewPath": "build/previews/iter19_all_41helms_on_armors_sheet.png",
-  "elapsedSec": 13.24,
+  "elapsedSec": 14.65,
   "cells": [
     {
       "cellIndex": 1,

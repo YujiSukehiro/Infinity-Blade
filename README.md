@@ -98,15 +98,31 @@ Configured anytime under **Options** (persisted automatically across sessions & 
 
 ---
 
-## 7. Automated QA Verification & Offline Asset Pipeline
+## 7. Live Autonomous Playtesting (`?bot=zeta` & `?bot=human`) & Automated QA
 
-Run the full `180+`-test ES2024 Node verification suite (covering 60 Hz combat physics, `1,000`-step multi-device chaos fuzzing, `5,414`-strike `250ms` human-latency fairness proofs, `146` items, `28` Titans, `18` cutscenes, `33` Pangean VOs, `14` ARIA-accessible UI screens across `5` device viewports, and live HTTP `206` / PWA parity) with a single command:
+### Watch Live Autonomous Playtesters in Your Browser (`$0.00`, `0 GB` Local JS)
+
+With `npm start` running, open either autonomous playtester directly in Safari or Chrome:
+
+- **Real-Time `1.0x` `MOSS-Zeta` Dual-Loop Playtester (`?bot=zeta`)**:
+  - Open **[http://localhost:8090/?bot=zeta](http://localhost:8090/?bot=zeta)**
+  - Implements OpenMOSS `MOSS-Zeta`'s real-time dual-loop architecture natively in `$0.00` zero-weight JavaScript (`public/js/qa/moss_zeta_realtime_harness.js`):
+    1. **Shared `200ms` Action-Window Scheduler**: Streams timestamped `[tStartMs, tEndMs]` controller/touch action slices driven strictly by **real `1.0x` wall-clock `requestAnimationFrame` / `performance.now()`** (cleanly dropping expired slices on frame jitter — zero synthetic `dt` fast-forwarding).
+    2. **Causal `50 Hz` (`20ms`) Perceptual Policy (`250ms` Delay Ring-Buffer)**: Acts strictly on delayed (`t - 250ms`) visual luminance/flash & enemy silhouette observations (`0` future oracle peeking).
+    3. **Asynchronous `1 Hz` Strategic Brain + Live HUD Pill**: Plans castle routing, Store purchases, Skill Point allocation, potion usage, and boss phases while displaying the translucent `MOSS-ZETA 1.0x` telemetry pill.
+- **22-Stage Physiological Human-Latency Verifier (`?bot=human`)**:
+  - Open **[http://localhost:8090/?bot=human](http://localhost:8090/?bot=human)** (optional device profiles: `&input=touch`, `&input=keyboard`, `&input=gamepad`, `&fresh=1`)
+  - Runs `HumanPlaytestBot` (`public/js/qa/human_playtest_bot.js`) under a `250ms` physiological perceptual delay across all `22` campaign, Store, Magic, Parry, Stab, Clash, and UI verification stages.
+
+### Command-Line QA Suite & Offline Asset Pipeline
+
+Run the full `190+`-test ES2024 Node verification suite (covering 60 Hz combat physics, upright heroic spine posture, `1,000`-step multi-device chaos fuzzing, `5,414`-strike `250ms` human-latency fairness proofs, `146` items, `28` Titans, `18` cutscenes, `33` Pangean VOs, `14` ARIA-accessible UI screens across `5` device viewports, `MOSS-Zeta` `1.0x` real-time scheduling, and live HTTP `206` / PWA parity) with a single command:
 
 ```bash
 # Run all automated Node.js unit, integration, soak, and emulator playtest suites:
 npm test
 
-# Run the offline perceptual visual quality critic across rendered PBR showcase sheets:
+# Run the offline perceptual visual quality critic across all 11 rendered PBR showcase sheets (285 cells):
 npm run audit:critic
 
 # Rebuild all procedural PBR .webp textures, 3D .glb meshes, 156 icons, and 81 .m4a tracks offline:

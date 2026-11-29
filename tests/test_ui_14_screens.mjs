@@ -34,6 +34,8 @@ import {
   VICTORY_RANK_SEALS,
   STORE_QUICK_FILTERS,
   CONTROLS_QUICK_REFERENCE,
+  formatZetaOverlayText,
+  computeZetaOverlayBox,
   applyStoreQuickFilter,
   formatVictoryDuelReport,
   formatCareerChronicle,
@@ -2687,6 +2689,75 @@ test("22. Cycle 28 In-Game TOUCH / KEYBOARD / GAMEPAD Controls & Combat Move-Lis
       assert.equal(cell.ok, true);
     }
   }
+
+  ui.destroy();
+});
+
+test("23. Cycle 29 Live [MOSS-ZETA 1.0x REALTIME] HUD Overlay Pill ([data-zeta-hud-pill], Hidden in Human Play, Non-Interactive & 0 px² Overlap Across All 5 Viewports / 70 Cells)", () => {
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer(), saveSystem: new SaveSystem() });
+
+  // 1) Hidden & empty by default during normal human play
+  const pill = root.querySelector("[data-zeta-hud-pill]");
+  assert.ok(pill, "Expected [data-zeta-hud-pill] host mounted on UI root");
+  assert.equal(pill.classList.contains("is-hidden"), true);
+  assert.equal(pill.style.display, "none");
+  assert.equal(pill.getAttribute("data-zeta-active"), "false");
+  assert.equal(ui.getZetaRealtimeTelemetry(), null);
+
+  // 2) Live update via `updateZetaRealtimeOverlay` & `updateZetaOverlay` alias (`MOSS-ZETA 1.0x · 200ms WIN · GOAL · ACTION`)
+  const tel1 = ui.updateZetaRealtimeOverlay({
+    realtimeScale: 1.0,
+    windowMs: 200,
+    goal: "THRONE_CLIMB",
+    action: "PARRY_SLASH",
+  });
+  assert.equal(tel1.text, "MOSS-ZETA 1.0x · 200ms WIN · THRONE_CLIMB · PARRY_SLASH");
+  assert.equal(pill.classList.contains("is-hidden"), false);
+  assert.equal(pill.style.display, "inline-flex");
+  assert.equal(pill.getAttribute("data-zeta-active"), "true");
+  assert.equal(pill.getAttribute("data-zeta-window-ms"), "200");
+  assert.equal(pill.getAttribute("data-zeta-goal"), "THRONE_CLIMB");
+  assert.equal(pill.getAttribute("data-zeta-action"), "PARRY_SLASH");
+  assert.equal(pill.textContent, "MOSS-ZETA 1.0x · 200ms WIN · THRONE_CLIMB · PARRY_SLASH");
+
+  // Alias `updateZetaOverlay` works identically
+  ui.updateZetaOverlay({
+    actionWindowMs: 200,
+    strategicGoal: "BOSS_DUEL",
+    currentAction: "DODGE_LEFT",
+  });
+  assert.equal(pill.textContent, "MOSS-ZETA 1.0x · 200ms WIN · BOSS_DUEL · DODGE_LEFT");
+
+  // 3) Verify CSS enforces `pointer-events: none` and `0 px²` overlap across ALL 5 viewports × ALL 14 screens (`70 / 70` cells) while active!
+  const cssSource = fs.readFileSync(new URL("../public/css/style.css", import.meta.url), "utf8");
+  assert.match(cssSource, /\.ib-zeta-hud-pill[\s\S]*?pointer-events:\s*none\s*!important/);
+
+  const all70WithZeta = auditAll70ScreenViewportCells(ui, { catalog: ALL_ITEMS });
+  assert.equal(all70WithZeta.length, 70);
+  for (const cell of all70WithZeta) {
+    assert.equal(
+      cell.maxPairOverlapPx2,
+      0,
+      `[MOSS-ZETA Active @ ${cell.viewportId} :: ${cell.screenKey}] Expected 0 px² overlap, got ${cell.maxPairOverlapPx2}`
+    );
+    assert.equal(
+      cell.clippedCount,
+      0,
+      `[MOSS-ZETA Active @ ${cell.viewportId} :: ${cell.screenKey}] Expected 0 clipped boxes, got ${cell.clippedCount}`
+    );
+    assert.equal(cell.ok, true);
+  }
+
+  // 4) Passing `null` or `{ active: false }` cleanly hides the overlay again
+  ui.updateZetaRealtimeOverlay(null);
+  assert.equal(pill.classList.contains("is-hidden"), true);
+  assert.equal(pill.style.display, "none");
+  assert.equal(pill.textContent, "");
+  assert.equal(ui.getZetaRealtimeTelemetry(), null);
+  assert.equal(formatZetaOverlayText(null), "");
+  assert.ok(computeZetaOverlayBox(RESPONSIVE_5_VIEWPORTS[0], "04_COMBAT_HUD").width > 0);
 
   ui.destroy();
 });

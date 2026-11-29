@@ -245,6 +245,9 @@ def main() -> None:
     if "--only-iter24-sheet" in sys.argv:
         render_iter24_siris_12_signature_actions_sheet()
         return
+    if "--only-iter29-sheet" in sys.argv:
+        render_iter29_upright_spine_side_profile_sheet()
+        return
     t0 = time.perf_counter()
     shared_path = WORKSPACE / "public" / "assets" / "models" / "characters" / "forge_shared_clips.glb"
     arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
@@ -326,6 +329,8 @@ def main() -> None:
         render_iter22_28titans_active_apex_reach_sheet()
     if "--render-iter24-sheet" in sys.argv:
         render_iter24_siris_12_signature_actions_sheet()
+    if "--render-iter29-sheet" in sys.argv:
+        render_iter29_upright_spine_side_profile_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -3106,6 +3111,281 @@ def render_iter24_siris_12_signature_actions_sheet() -> None:
         f"(12 clips x 9 armors = 108 pairs, max_draw_err={max_draw_err_cm:.2f}cm, max_stow_err={max_stow_err_cm:.2f}cm, "
         f"stab_split={min_stab_split_m:.2f}m, riposte_sweep={min_riposte_sweep_deg:.1f}deg, "
         f"ultra_lift=+{min_ultra_apex_dy_m:.2f}m, super_spin={min_super_spin_deg:.1f}deg, min_foot_y={min_sig_foot_y_m:.4f}m) "
+        f"in {time.perf_counter() - t0:.2f}s"
+    )
+
+
+def render_iter29_upright_spine_side_profile_sheet() -> None:
+    """
+    Cycle 29 (`#378` Section 1): Exhaustive 37-Character Spine Monotonicity & Sagittal De-Kyphosis Audit
+    + `90 deg` Lateral Side-Profile Plumb-Line Proof Sheet (`build/previews/iter29_upright_spine_side_profile_sheet.png`).
+    """
+    from PIL import Image, ImageDraw
+    from scipy.spatial.transform import Rotation as R
+
+    t0 = time.perf_counter()
+    arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
+    titan_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "characters").glob("titan_*.glb"))
+    all_char_paths = arm_paths + titan_paths
+    assert len(arm_paths) == 9 and len(titan_paths) == 28, f"Expected 9+28=37 character GLBs, got {len(all_char_paths)}"
+
+    chain_names = ("pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head")
+    upright_clips = ("Idle_Exploration", "Idle_Store_Portrait", "Walk_Exploration")
+    combat_clips = ("Idle_Combat", "Block_Idle")
+
+    def sagittal_bow_m(wm_nodes: Dict[int, np.ndarray], idxs: List[int]) -> float:
+        p0 = np.array([float(wm_nodes[idxs[0]][1, 3]), float(wm_nodes[idxs[0]][2, 3])], dtype=np.float64)
+        p1 = np.array([float(wm_nodes[idxs[-1]][1, 3]), float(wm_nodes[idxs[-1]][2, 3])], dtype=np.float64)
+        chord = p1 - p0
+        clen = float(np.linalg.norm(chord))
+        if clen < 1e-6:
+            return 0.0
+        u_ch = chord / clen
+        mx = 0.0
+        for mid_i in idxs[1:-1]:
+            pm = np.array([float(wm_nodes[mid_i][1, 3]), float(wm_nodes[mid_i][2, 3])], dtype=np.float64)
+            v = pm - p0
+            perp = v - float(np.dot(v, u_ch)) * u_ch
+            mx = max(mx, float(np.linalg.norm(perp)))
+        return mx
+
+    per_char: List[Dict] = []
+    failures: List[str] = []
+    max_bind_bow_ratio = 0.0
+    max_upright_bow_ratio = 0.0
+    max_combat_bow_ratio = 0.0
+    min_neck_step_ratio = 999.0
+    min_head_step_ratio = 999.0
+
+    scene_cache: Dict[str, rgp.GLTFScene] = {}
+
+    for cp in all_char_paths:
+        sc = rgp.load_scene_from_path_or_bytes(cp)
+        scene_cache[cp.stem] = sc
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        for bn in chain_names:
+            assert bn in n2i, f"{cp.name} missing spine chain bone {bn}"
+        c_idxs = [n2i[bn] for bn in chain_names]
+
+        wm_bind = sc.evaluate_world_nodes(None, 0.0)
+        ys_b = [float(wm_bind[idx][1, 3]) for idx in c_idxs]
+        hs = max(0.5, ys_b[0] / 0.92)
+        dy_steps = [ys_b[k + 1] - ys_b[k] for k in range(5)]
+        neck_ratio = dy_steps[3] / hs
+        head_ratio = dy_steps[4] / hs
+        min_neck_step_ratio = min(min_neck_step_ratio, neck_ratio)
+        min_head_step_ratio = min(min_head_step_ratio, head_ratio)
+
+        if not all(dy > 0.0 for dy in dy_steps):
+            failures.append(f"{cp.name}: non-monotonic bind spine Y {[round(y, 4) for y in ys_b]}")
+        if neck_ratio < 0.050 - 1e-6:
+            failures.append(f"{cp.name}: neck_01 - spine_03 step {dy_steps[3]:.4f}m < {0.050*hs:.4f}m")
+        if head_ratio < 0.060 - 1e-6:
+            failures.append(f"{cp.name}: head - neck_01 step {dy_steps[4]:.4f}m < {0.060*hs:.4f}m")
+
+        bind_bow = sagittal_bow_m(wm_bind, c_idxs)
+        max_bind_bow_ratio = max(max_bind_bow_ratio, bind_bow / hs)
+
+        anim_durs: Dict[str, float] = {}
+        for anim in (sc.gltf.animations or []):
+            dur_a = 0.0
+            for s in anim.samplers:
+                t_a = _read_accessor(sc.gltf, sc.blob, s.input)
+                if len(t_a):
+                    dur_a = max(dur_a, float(t_a[-1]))
+            anim_durs[anim.name] = dur_a
+
+        clip_bows: Dict[str, float] = {}
+        for cname in upright_clips + combat_clips:
+            if cname not in anim_durs:
+                failures.append(f"{cp.name} missing posture clip {cname}")
+                continue
+            dur_c = max(0.01, anim_durs[cname])
+            mx_b = max(sagittal_bow_m(sc.evaluate_world_nodes(cname, float(ts)), c_idxs) for ts in np.linspace(0.0, dur_c, 9))
+            clip_bows[cname] = round(mx_b, 5)
+            ratio_b = mx_b / hs
+            if cname in upright_clips:
+                max_upright_bow_ratio = max(max_upright_bow_ratio, ratio_b)
+                if ratio_b > 0.030 + 1e-6:
+                    failures.append(f"{cp.name}::{cname} sagittal bow {mx_b:.4f}m ({ratio_b:.4f}*hs) > 0.030*hs")
+            else:
+                max_combat_bow_ratio = max(max_combat_bow_ratio, ratio_b)
+                if ratio_b > 0.038 + 1e-6:
+                    failures.append(f"{cp.name}::{cname} sagittal bow {mx_b:.4f}m ({ratio_b:.4f}*hs) > 0.038*hs")
+
+        per_char.append(dict(
+            id=cp.stem,
+            hScale=round(hs, 4),
+            bindSpineYMeters=[round(y, 4) for y in ys_b],
+            neckStepRatio=round(neck_ratio, 4),
+            headStepRatio=round(head_ratio, 4),
+            bindBowMeters=round(bind_bow, 5),
+            clipSagittalBowMeters=clip_bows,
+        ))
+
+    assert not failures, "Cycle 29 spine posture failures:\n  " + "\n  ".join(failures[:25])
+
+    # ------------------------------------------------------------------
+    # Render 4 x 3 = 12-Cell `90 deg` Lateral Side-Profile Plumb-Line Sheet (`2048 x 1536` @ `2x SSAA`)
+    # ------------------------------------------------------------------
+    eq_cache: Dict[str, List[Dict]] = {}
+
+    def get_eq(item_id: str) -> List[Dict]:
+        if item_id not in eq_cache:
+            for sub in ("equipment", "props"):
+                gp = WORKSPACE / "public" / "assets" / "models" / sub / f"{item_id}.glb"
+                if gp.exists():
+                    sc_e = rgp.load_scene_from_path_or_bytes(gp)
+                    dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+                    eq_cache[item_id] = dcs_e
+                    break
+            assert item_id in eq_cache, f"Missing equipment/prop GLB for {item_id}"
+        return eq_cache[item_id]
+
+    stow_wpn_loc = np.eye(4, dtype=np.float32)
+    stow_wpn_loc[:3, :3] = R.from_euler("z", -2.52, degrees=False).as_matrix().astype(np.float32)
+    stow_wpn_loc[:3, 3] = np.array([-0.14, 0.28, -0.225], dtype=np.float32)
+    stow_shd_loc = np.eye(4, dtype=np.float32)
+    stow_shd_loc[:3, :3] = (R.from_euler("y", 180.0, degrees=True) * R.from_euler("x", -0.10, degrees=False)).as_matrix().astype(np.float32)
+    stow_shd_loc[:3, 3] = np.array([0.02, 0.12, -0.265], dtype=np.float32)
+
+    def project_world_pt(pt_w: np.ndarray, bmin: np.ndarray, bmax: np.ndarray, out_w: int, out_h: int, yaw_deg: float, pitch_deg: float, zoom: float) -> Tuple[float, float]:
+        center = 0.5 * (bmin.astype(np.float64) + bmax.astype(np.float64))
+        radius = max(0.05, float(np.linalg.norm(bmax - bmin)) * 0.5)
+        fov_scale = 1.0 / math.tan(math.radians(20.0))
+        dist = (radius / math.sin(math.radians(20.0))) * 1.12 / max(0.25, zoom)
+        yaw, pitch = math.radians(yaw_deg), math.radians(pitch_deg)
+        cam_pos = center + np.array([
+            dist * math.cos(pitch) * math.sin(yaw),
+            dist * math.sin(pitch),
+            dist * math.cos(pitch) * math.cos(yaw),
+        ], dtype=np.float64)
+        fwd = center - cam_pos
+        fwd /= np.linalg.norm(fwd) + 1e-8
+        right = np.cross(fwd, np.array([0.0, 1.0, 0.0], dtype=np.float64))
+        right = right / np.linalg.norm(right) if np.linalg.norm(right) >= 1e-5 else np.array([1.0, 0.0, 0.0], dtype=np.float64)
+        up = np.cross(right, fwd)
+        view_rot = np.stack([right, up, -fwd], axis=0)
+        vc = view_rot @ (pt_w.astype(np.float64) - cam_pos)
+        iz = 1.0 / max(0.04, float(-vc[2]))
+        aspect = float(out_w) / float(out_h)
+        px = (((float(vc[0]) * iz) * (fov_scale / aspect)) * 0.5 + 0.5) * out_w
+        py = (0.5 - ((float(vc[1]) * iz) * fov_scale) * 0.5) * out_h
+        return px, py
+
+    side_specs = [
+        # Row 1-2: Siris across 6 signature Exploration / Store / Guard / Block / Slash poses
+        ("siris_arm_01", "Idle_Exploration",    0.00, "hlm_01", "wpn_01", "shd_01", None, True,  "1. Siris | Idle_Exploration (90 deg Side)"),
+        ("siris_arm_03", "Walk_Exploration",    0.25, "hlm_08", "wpn_16", "shd_17", None, True,  "2. Siris | Walk_Exploration (90 deg Side)"),
+        ("siris_arm_04", "Idle_Store_Portrait", 0.00, "hlm_26", "wpn_43", "shd_04", None, False, "3. Siris | Idle_Store_Portrait (90 deg Side)"),
+        ("siris_arm_06", "Idle_Combat",         0.00, "hlm_23", "wpn_43", "shd_23", None, False, "4. Siris | Idle_Combat (90 deg Side)"),
+        ("siris_arm_08", "Block_Idle",          0.00, "hlm_30", "wpn_53", "shd_28", None, False, "5. Siris | Block_Idle (90 deg Side)"),
+        ("siris_arm_09", "Slash_L2R",           0.32, "hlm_31", "wpn_54", "shd_29", None, False, "6. Siris | Slash_L2R @0.32s (90 deg Side)"),
+        # Row 2-3: 6 formerly hunched / inverted-neck Titans across all rig classes
+        ("titan_07",     "Idle_Combat",         0.00, None,     "wpn_43", "shd_26", None, False, "7. #07 Raidriar | Idle_Combat (90 deg Side)"),
+        ("titan_09",     "Idle_Combat",         0.00, None,     "wpn_21", "shd_14", None, False, "8. #09 Horned Guard | Idle_Combat (90 deg Side)"),
+        ("titan_14",     "Idle_Combat",         0.00, None,     "wpn_18", "shd_10", None, False, "9. #14 Brute | Idle_Combat (90 deg Side)"),
+        ("titan_21",     "Idle_Combat",         0.00, None,     "wpn_05", None, "wpn_45", False, "10. #21 Kuero | Idle_Combat (90 deg Side)"),
+        ("titan_24",     "Idle_Combat",         0.00, None,     "wpn_giant_pillar", None, None, False, "11. #24 Warden | Idle_Combat (90 deg Side)"),
+        ("titan_26",     "Idle_Combat",         0.00, None,     "wpn_32", "shd_21", None, False, "12. #26 Iron Golem | Idle_Combat (90 deg Side)"),
+    ]
+
+    rendered_cells: List[Image.Image] = []
+    for char_id, cname, ts, hlm_id, wpn_id, shd_id, off_id, is_stowed, title in side_specs:
+        sc = scene_cache[char_id]
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        c_idxs = [n2i[bn] for bn in chain_names]
+        body_dcs, bmin_b, bmax_b = sc.collect_posed_drawcalls(cname, ts)
+        wm = sc.evaluate_world_nodes(cname, ts)
+        dcs = list(body_dcs)
+        if hlm_id:
+            dcs.extend(_transform_equip_dcs(get_eq(hlm_id), wm[n2i["HeadMount"]]))
+        if is_stowed:
+            if wpn_id:
+                dcs.extend(_transform_equip_dcs(get_eq(wpn_id), wm[n2i["ChestMount"]] @ stow_wpn_loc))
+            if shd_id:
+                dcs.extend(_transform_equip_dcs(get_eq(shd_id), wm[n2i["ChestMount"]] @ stow_shd_loc))
+        else:
+            if wpn_id:
+                dcs.extend(_transform_equip_dcs(get_eq(wpn_id), wm[n2i["WeaponMountR"]]))
+            if shd_id:
+                dcs.extend(_transform_equip_dcs(get_eq(shd_id), wm[n2i["ShieldMountL"]]))
+            if off_id:
+                dcs.extend(_transform_equip_dcs(get_eq(off_id), wm[n2i["OffhandMountL"]]))
+
+        h_body = max(1.75, float(bmax_b[1] - min(0.0, float(bmin_b[1]))))
+        span = h_body * 0.56
+        fmin = np.array([-span, -0.04 * (h_body / 1.85), -span], dtype=np.float32)
+        fmax = np.array([span, h_body * 1.07, span], dtype=np.float32)
+        yaw_side, pitch_side, zoom_side = -90.0, 0.0, 1.16
+        rgb = rgp.render_single_view(dcs, fmin, fmax, 512, 512, yaw_deg=yaw_side, pitch_deg=pitch_side, zoom=zoom_side, ssaa=2)
+
+        pil_c = Image.fromarray(rgb)
+        dr = ImageDraw.Draw(pil_c)
+
+        pts_3d = [wm[idx][:3, 3] for idx in c_idxs]
+        pts_2d = [project_world_pt(pt, fmin, fmax, 512, 512, yaw_side, pitch_side, zoom_side) for pt in pts_3d]
+
+        # Vertical gravity plumb line through `pelvis` (`#54D2FF` dashed guide)
+        px_pel = pts_2d[0][0]
+        _, py_bot = project_world_pt(np.array([pts_3d[0][0], 0.0, pts_3d[0][2]]), fmin, fmax, 512, 512, yaw_side, pitch_side, zoom_side)
+        _, py_top = project_world_pt(np.array([pts_3d[0][0], h_body * 1.02, pts_3d[0][2]]), fmin, fmax, 512, 512, yaw_side, pitch_side, zoom_side)
+        y_lo, y_hi = int(min(py_top, py_bot)), int(max(py_top, py_bot))
+        for yy in range(max(28, y_lo), min(504, y_hi), 12):
+            dr.line([(px_pel, yy), (px_pel, min(504, yy + 6))], fill=(84, 210, 255), width=2)
+
+        # Reference `pelvis -> head` straight chord + bright `#00FF88` spine joint chain (`pelvis..head`)
+        dr.line([pts_2d[0], pts_2d[-1]], fill=(255, 214, 102), width=1)
+        dr.line(pts_2d, fill=(8, 28, 18), width=6)
+        dr.line(pts_2d, fill=(0, 255, 136), width=3)
+        for jx, jy in pts_2d:
+            dr.ellipse([jx - 4.5, jy - 4.5, jx + 4.5, jy + 4.5], fill=(0, 255, 136), outline=(8, 24, 16), width=1)
+
+        bow_mm = sagittal_bow_m(wm, c_idxs) * 1000.0
+        dr.rectangle([6, 6, 506, 40], fill=(8, 13, 20))
+        dr.text((10, 8), title, fill=(255, 214, 102))
+        dr.text((10, 23), f"Plumb + Spine Chain (pelvis..head) | Sagittal Bow = {bow_mm:.1f}mm", fill=(144, 255, 196))
+        rendered_cells.append(np.asarray(pil_c))
+
+    grid = np.concatenate([
+        np.concatenate(rendered_cells[0:4], axis=1),
+        np.concatenate(rendered_cells[4:8], axis=1),
+        np.concatenate(rendered_cells[8:12], axis=1),
+    ], axis=0)
+    pil_sheet = Image.fromarray(grid)
+    draw_s = ImageDraw.Draw(pil_sheet)
+    for c in range(1, 4):
+        draw_s.line([(c * 512, 0), (c * 512, 1536)], fill=(62, 88, 116), width=2)
+    for r in range(1, 3):
+        draw_s.line([(0, r * 512), (2048, r * 512)], fill=(62, 88, 116), width=2)
+
+    out_png = WORKSPACE / "build" / "previews" / "iter29_upright_spine_side_profile_sheet.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil_sheet.save(out_png, format="PNG")
+
+    rep_29 = dict(
+        charactersAudited=len(per_char),
+        monotonicBindPassCount=len(per_char),
+        sheetCellsRendered=len(side_specs),
+        sheetResolution=[2048, 1536],
+        lateralYawDeg=-90.0,
+        minNeckStepRatio=round(min_neck_step_ratio, 4),
+        minHeadStepRatio=round(min_head_step_ratio, 4),
+        maxBindBowRatio=round(max_bind_bow_ratio, 5),
+        maxExploreWalkBowRatio=round(max_upright_bow_ratio, 5),
+        maxCombatBlockBowRatio=round(max_combat_bow_ratio, 5),
+        failureCount=len(failures),
+        failures=failures,
+        perCharacter=per_char,
+    )
+    out_rep = WORKSPACE / "build" / "audits" / "iter_29_upright_spine_posture_report.json"
+    out_rep.parent.mkdir(parents=True, exist_ok=True)
+    out_rep.write_text(json.dumps(rep_29, indent=2), encoding="utf-8")
+
+    print(
+        f"[render_iter29_upright_spine_side_profile_sheet] Saved {out_png} "
+        f"(37/37 upright, min_neck_step={min_neck_step_ratio:.3f}*hs, min_head_step={min_head_step_ratio:.3f}*hs, "
+        f"max_upright_bow={max_upright_bow_ratio*1000:.1f}mm/hs, max_combat_bow={max_combat_bow_ratio*1000:.1f}mm/hs) "
         f"in {time.perf_counter() - t0:.2f}s"
     )
 
