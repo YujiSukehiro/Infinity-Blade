@@ -43,6 +43,7 @@ import {
   resolveRigDeathCollapseCandidates,
   resolveRigDeathShockwaveSchedule,
 } from '../game/animation_manifest.js';
+import { ITEMS_BY_ID } from '../data/items_db.js';
 
 export {
   BOSS_INTRO_TAUNT_BY_TITAN_ID,
@@ -388,11 +389,42 @@ export function resolveWeaponTrailAndFoley(weapon = {}) {
 }
 
 /**
- * Cycle 03 Weapon-Weight Feel Differentiation (`42ms` fast katana/rapier/saber vs `58ms` sword vs `78ms` heavy axe/cleaver):
- * Scales hitstop freeze, 3D slash ribbon span, camera punch impulse, clip tempo, and SFX pitch by weapon geometry & class,
- * plus bespoke hero/novelty signatures for `wpn_43` (*The Infinity Blade*), `wpn_30` (*Balloon of War*), and `wpn_35` (*Touch of Death*).
+ * Cycle 03 + Cycle 25 4-Tier Weapon-Weight Feel Differentiation across all 54 IB1 Weapons:
+ *   - `'LIGHT_AGILE'`    : nimble daggers/rapiers/sabers/katanas (`Lady Finger`, `Talon`, `Ruin`, `Shiver`, `Silver`)
+ *                          -> `30ms` (`0.030s`) strike hitstop (`42ms` finisher base), `0.85x` camera punch, `0.85x` sparks
+ *   - `'BALANCED_SWORD'` : canonical arming/broadswords/longswords (`Steel Sword`, `Dawn Blade`, `Oathborn`)
+ *                          -> `44ms` (`0.044s`) strike hitstop (`58ms` finisher base), `1.00x` camera punch, `1.00x` sparks
+ *   - `'HEAVY_CLEAVER'`  : maces/axes/clubs/scythes/greatswords (`Brunt`, `Kraken`, `Forge`, `Bronze Axe`, `Claymourn`)
+ *                          -> `64ms` (`0.064s`) strike hitstop (`78ms` finisher base), `1.22x` camera punch, `1.18x + 6` sparks
+ *   - `'INFINITY_RELIC'` : mythic Deathless relics (`wpn_43` *The Infinity Blade*, `wpn_44` *Dragoor Blade*, `wpn_52` *Shard*)
+ *                          -> `58ms` (`0.058s`) resonant strike & finisher hitstop, `1.18x` camera punch, `1.25x + 10` spark flare
  */
-export function resolveWeaponWeightProfile(weapon = {}) {
+export const WEAPON_WEIGHT_CLASSES = Object.freeze([
+  'LIGHT_AGILE',
+  'BALANCED_SWORD',
+  'HEAVY_CLEAVER',
+  'INFINITY_RELIC',
+]);
+
+const INFINITY_RELIC_IDS = new Set(['wpn_43', 'wpn_44', 'wpn_52']);
+
+function resolveWeaponObject(weaponOrId) {
+  if (!weaponOrId) return {};
+  if (typeof weaponOrId === 'string') {
+    const cleanId = weaponOrId.trim();
+    return ITEMS_BY_ID[cleanId] || ITEMS_BY_ID[cleanId.toLowerCase()] || { id: cleanId };
+  }
+  if (typeof weaponOrId === 'object') {
+    if (weaponOrId.id && !weaponOrId.visualRecipe && ITEMS_BY_ID[weaponOrId.id]) {
+      return { ...ITEMS_BY_ID[weaponOrId.id], ...weaponOrId };
+    }
+    return weaponOrId;
+  }
+  return {};
+}
+
+export function resolveWeaponWeightClass(weaponOrId) {
+  const weapon = resolveWeaponObject(weaponOrId);
   const id = String(weapon.id || '').toLowerCase();
   const name = String(weapon.name || '').toLowerCase();
   const rec = weapon.visualRecipe || {};
@@ -402,40 +434,22 @@ export function resolveWeaponWeightProfile(weapon = {}) {
   const bladeLen = Number(rec.length ?? weapon.length ?? 0.98);
   const bladeWidth = Number(rec.width ?? weapon.width ?? 0.068);
 
-  if (id === 'wpn_43' || name === 'the infinity blade' || aud === 'infinity_blade') {
-    return Object.freeze({
-      weightClass: 'MEDIUM',
-      baseHitstopSec: 0.058,
-      ribbonSpanScale: 1.24,
-      cameraImpulseScale: 1.20,
-      sfxPitchScale: 1.04,
-      clipSpeedScale: 1.02,
-      specialFeedback: 'INFINITY_AEGIS',
-    });
+  if (
+    INFINITY_RELIC_IDS.has(id) ||
+    name === 'the infinity blade' ||
+    name === 'dragoor blade' ||
+    name === 'shard' ||
+    aud === 'infinity_blade'
+  ) {
+    return 'INFINITY_RELIC';
   }
 
   if (id === 'wpn_30' || name === 'balloon of war' || aud === 'novelty_balloon') {
-    return Object.freeze({
-      weightClass: 'LIGHT',
-      baseHitstopSec: 0.042,
-      ribbonSpanScale: 0.92,
-      cameraImpulseScale: 0.78,
-      sfxPitchScale: 1.26,
-      clipSpeedScale: 1.12,
-      specialFeedback: 'BALLOON_BOUNCE',
-    });
+    return 'LIGHT_AGILE';
   }
 
   if (id === 'wpn_35' || name === 'touch of death' || aud === 'novelty_slap') {
-    return Object.freeze({
-      weightClass: 'HEAVY',
-      baseHitstopSec: 0.078,
-      ribbonSpanScale: 1.18,
-      cameraImpulseScale: 1.28,
-      sfxPitchScale: 0.88,
-      clipSpeedScale: 0.94,
-      specialFeedback: 'FINGER_POKE',
-    });
+    return 'HEAVY_CLEAVER';
   }
 
   const isHeavyClass =
@@ -451,33 +465,117 @@ export function resolveWeaponWeightProfile(weapon = {}) {
     bladeWidth >= 0.11;
 
   if (isHeavyClass) {
+    return 'HEAVY_CLEAVER';
+  }
+
+  const isLightAgile =
+    id === 'wpn_20' ||
+    id === 'wpn_23' ||
+    profile.includes('katana') ||
+    profile.includes('rapier') ||
+    profile.includes('estoc') ||
+    profile.includes('needle') ||
+    profile.includes('saber') ||
+    profile.includes('scimitar') ||
+    profile.includes('cutlass') ||
+    profile.includes('serpentine') ||
+    profile.includes('curved') ||
+    profile.includes('hawkbill') ||
+    profile.includes('wakizashi') ||
+    profile.includes('broken') ||
+    (bladeLen <= 0.91 && bladeWidth <= 0.075) ||
+    bladeWidth <= 0.056;
+
+  if (isLightAgile) {
+    return 'LIGHT_AGILE';
+  }
+
+  return 'BALANCED_SWORD';
+}
+
+export function resolveWeaponWeightProfile(weaponOrId = {}) {
+  const weapon = resolveWeaponObject(weaponOrId);
+  const id = String(weapon.id || '').toLowerCase();
+  const name = String(weapon.name || '').toLowerCase();
+  const aud = String(weapon.audioProfile || '').toLowerCase();
+  const weightTier = resolveWeaponWeightClass(weapon);
+
+  if (weightTier === 'INFINITY_RELIC') {
+    const isInfinityBlade =
+      id === 'wpn_43' || name === 'the infinity blade' || aud === 'infinity_blade';
+    return Object.freeze({
+      weightClass: 'MEDIUM',
+      weightTier: 'INFINITY_RELIC',
+      baseHitstopSec: 0.058,
+      strikeHitstopSec: 0.058,
+      ribbonSpanScale: 1.24,
+      cameraImpulseScale: 1.18,
+      sparkScale: 1.25,
+      sparkFlareBonus: 10,
+      sfxPitchScale: 1.04,
+      clipSpeedScale: 1.02,
+      specialFeedback: isInfinityBlade ? 'INFINITY_AEGIS' : 'RELIC_RESONANCE',
+    });
+  }
+
+  if (id === 'wpn_30' || name === 'balloon of war' || aud === 'novelty_balloon') {
+    return Object.freeze({
+      weightClass: 'LIGHT',
+      weightTier: 'LIGHT_AGILE',
+      baseHitstopSec: 0.042,
+      strikeHitstopSec: 0.030,
+      ribbonSpanScale: 0.92,
+      cameraImpulseScale: 0.78,
+      sparkScale: 0.85,
+      sparkFlareBonus: 0,
+      sfxPitchScale: 1.26,
+      clipSpeedScale: 1.12,
+      specialFeedback: 'BALLOON_BOUNCE',
+    });
+  }
+
+  if (id === 'wpn_35' || name === 'touch of death' || aud === 'novelty_slap') {
     return Object.freeze({
       weightClass: 'HEAVY',
+      weightTier: 'HEAVY_CLEAVER',
       baseHitstopSec: 0.078,
+      strikeHitstopSec: 0.064,
+      ribbonSpanScale: 1.18,
+      cameraImpulseScale: 1.28,
+      sparkScale: 1.18,
+      sparkFlareBonus: 6,
+      sfxPitchScale: 0.88,
+      clipSpeedScale: 0.94,
+      specialFeedback: 'FINGER_POKE',
+    });
+  }
+
+  if (weightTier === 'HEAVY_CLEAVER') {
+    return Object.freeze({
+      weightClass: 'HEAVY',
+      weightTier: 'HEAVY_CLEAVER',
+      baseHitstopSec: 0.078,
+      strikeHitstopSec: 0.064,
       ribbonSpanScale: 1.28,
-      cameraImpulseScale: 1.30,
+      cameraImpulseScale: 1.22,
+      sparkScale: 1.18,
+      sparkFlareBonus: 6,
       sfxPitchScale: 0.84,
       clipSpeedScale: 0.92,
       specialFeedback: null,
     });
   }
 
-  const isLightAgile =
-    id === 'wpn_20' ||
-    profile.includes('katana') ||
-    profile.includes('rapier') ||
-    profile.includes('saber') ||
-    profile.includes('curved') ||
-    profile.includes('hawkbill') ||
-    profile.includes('wakizashi') ||
-    (bladeLen <= 0.91 && bladeWidth <= 0.075);
-
-  if (isLightAgile) {
+  if (weightTier === 'LIGHT_AGILE') {
     return Object.freeze({
       weightClass: 'LIGHT',
+      weightTier: 'LIGHT_AGILE',
       baseHitstopSec: 0.042,
+      strikeHitstopSec: 0.030,
       ribbonSpanScale: 0.84,
-      cameraImpulseScale: 0.82,
+      cameraImpulseScale: 0.85,
+      sparkScale: 0.85,
+      sparkFlareBonus: 0,
       sfxPitchScale: 1.14,
       clipSpeedScale: 1.08,
       specialFeedback: id === 'wpn_20' ? 'LADY_FINGER' : null,
@@ -486,9 +584,13 @@ export function resolveWeaponWeightProfile(weapon = {}) {
 
   return Object.freeze({
     weightClass: 'MEDIUM',
+    weightTier: 'BALANCED_SWORD',
     baseHitstopSec: 0.058,
+    strikeHitstopSec: 0.044,
     ribbonSpanScale: 1.05,
     cameraImpulseScale: 1.00,
+    sparkScale: 1.00,
+    sparkFlareBonus: 0,
     sfxPitchScale: 1.00,
     clipSpeedScale: 1.00,
     specialFeedback: null,
@@ -596,9 +698,12 @@ export function computeComboEscalationProfile(
       )
     : 0;
   const baseHs = Number(weightProfile?.baseHitstopSec ?? 0.058);
+  const strikeHs = Number(weightProfile?.strikeHitstopSec ?? +(baseHs * 0.76).toFixed(3));
   const camScale = Number(weightProfile?.cameraImpulseScale ?? 1.0);
+  const sparkScale = Number(weightProfile?.sparkScale ?? 1.0);
+  const sparkFlareBonus = Number(weightProfile?.sparkFlareBonus ?? 0);
 
-  let sparkCount;
+  let baseSparkCount;
   let hitstopSec;
   let basePunch;
   let tierLabel;
@@ -606,27 +711,27 @@ export function computeComboEscalationProfile(
   let subCalloutTone = null;
 
   if (inSuperFlurry) {
-    sparkCount = 36;
+    baseSparkCount = 36;
     hitstopSec = +(baseHs * 0.72).toFixed(3);
     basePunch = 0.24;
     tierLabel = 'SUPER';
   } else if (isFinisher) {
     if (rank >= 3) {
-      sparkCount = COMBO_ESCALATION_SPARK_COUNTS[3]; // 70
+      baseSparkCount = COMBO_ESCALATION_SPARK_COUNTS[3]; // 70
       hitstopSec = +(baseHs * 2.32).toFixed(3);
       basePunch = 0.34 + 0.18 * 3; // 0.88
       tierLabel = 'ULTRA';
       subCalloutText = '5-HIT ULTRA COMBO! (3.0x)';
       subCalloutTone = 'gold';
     } else if (rank === 2) {
-      sparkCount = COMBO_ESCALATION_SPARK_COUNTS[2]; // 54
+      baseSparkCount = COMBO_ESCALATION_SPARK_COUNTS[2]; // 54
       hitstopSec = +(baseHs * 1.55).toFixed(3);
       basePunch = 0.34 + 0.18 * 2; // 0.70
       tierLabel = 'MEGA';
       subCalloutText = '4-HIT MEGA COMBO! (2.5x)';
       subCalloutTone = 'cyan';
     } else {
-      sparkCount = COMBO_ESCALATION_SPARK_COUNTS[1]; // 38
+      baseSparkCount = COMBO_ESCALATION_SPARK_COUNTS[1]; // 38
       hitstopSec = +baseHs.toFixed(3);
       basePunch = 0.34 + 0.18 * 1; // 0.52
       tierLabel = 'BIG';
@@ -634,39 +739,47 @@ export function computeComboEscalationProfile(
       subCalloutTone = 'gold';
     }
   } else if (hitNum >= 4) {
-    sparkCount = COMBO_ESCALATION_SPARK_COUNTS[2]; // 54
-    hitstopSec = +(baseHs * 0.82).toFixed(3);
+    baseSparkCount = COMBO_ESCALATION_SPARK_COUNTS[2]; // 54
+    hitstopSec = +(strikeHs * 1.36).toFixed(3);
     basePunch = 0.34;
     tierLabel = 'HUGE_BUILDUP';
     subCalloutText = '4-HIT HUGE COMBO!';
     subCalloutTone = 'cyan';
   } else if (hitNum === 3) {
-    sparkCount = COMBO_ESCALATION_SPARK_COUNTS[1]; // 38
-    hitstopSec = +(baseHs * 0.68).toFixed(3);
+    baseSparkCount = COMBO_ESCALATION_SPARK_COUNTS[1]; // 38
+    hitstopSec = +(strikeHs * 1.23).toFixed(3);
     basePunch = 0.27;
     tierLabel = 'BIG_BUILDUP';
     subCalloutText = '3-HIT BIG COMBO!';
     subCalloutTone = 'gold';
   } else if (hitNum === 2) {
-    sparkCount = COMBO_ESCALATION_SPARK_COUNTS[0]; // 24
-    hitstopSec = +(baseHs * 0.56).toFixed(3);
+    baseSparkCount = COMBO_ESCALATION_SPARK_COUNTS[0]; // 24
+    hitstopSec = +(strikeHs * 1.11).toFixed(3);
     basePunch = 0.21;
     tierLabel = 'CHAIN_2';
     subCalloutText = '2-HIT COMBO';
     subCalloutTone = 'silver';
   } else {
-    sparkCount = COMBO_ESCALATION_SPARK_COUNTS[0]; // 24
-    hitstopSec = +(baseHs * 0.48).toFixed(3);
+    baseSparkCount = COMBO_ESCALATION_SPARK_COUNTS[0]; // 24
+    hitstopSec = +strikeHs.toFixed(3);
     basePunch = 0.16;
     tierLabel = 'SINGLE';
   }
+
+  const sparkCount = Math.max(
+    12,
+    Math.round(baseSparkCount * sparkScale) + sparkFlareBonus
+  );
 
   return Object.freeze({
     hitNumber: hitNum,
     isFinisher,
     tierRank: rank,
     tierLabel,
+    weightTier: weightProfile?.weightTier || 'BALANCED_SWORD',
     sparkCount,
+    sparkScale,
+    sparkFlareBonus,
     hitstopSec,
     cameraPunchStrength: +(basePunch * camScale).toFixed(4),
     subCalloutText,
@@ -3925,6 +4038,7 @@ export class CombatFSM {
     const weightProfile =
       this.player.weightProfile || resolveWeaponWeightProfile(this.player.weapon);
     const baseHs = weightProfile.baseHitstopSec ?? 0.058;
+    const escalation = computeComboEscalationProfile(comboRes, weightProfile, inSuperFlurry);
 
     let finisherSpec = null;
     if (comboRes.isFinisher) {
@@ -3939,7 +4053,7 @@ export class CombatFSM {
                 slowMoScale: 0.20,
                 lungeTargetM: 0.52,
                 lungeHoldSec: 0.42,
-                sparkCount: COMBO_ESCALATION_SPARK_COUNTS[3], // 70
+                sparkCount: escalation.sparkCount,
                 finisherClip: 'Combo_Finish_Ultra',
               }
             : rank === 2
@@ -3951,7 +4065,7 @@ export class CombatFSM {
                   slowMoScale: 0.32,
                   lungeTargetM: 0.43,
                   lungeHoldSec: 0.34,
-                  sparkCount: COMBO_ESCALATION_SPARK_COUNTS[2], // 54
+                  sparkCount: escalation.sparkCount,
                   finisherClip: 'Combo_Finish_Mega',
                 }
               : {
@@ -3962,7 +4076,7 @@ export class CombatFSM {
                   slowMoScale: 0.45,
                   lungeTargetM: 0.36,
                   lungeHoldSec: 0.28,
-                  sparkCount: COMBO_ESCALATION_SPARK_COUNTS[1], // 38
+                  sparkCount: escalation.sparkCount,
                   finisherClip: 'Combo_Finish_Huge',
                 };
 
@@ -4000,7 +4114,6 @@ export class CombatFSM {
         : finisherSpec?.finisherClip || DIR_ANIM_CLIPS[dir];
     const apexSpec = resolveStrikeApexSpec(primaryClipName);
     const crescendo = computeComboCrescendoProfile(comboRes, inSuperFlurry);
-    const escalation = computeComboEscalationProfile(comboRes, weightProfile, inSuperFlurry);
 
     if (isRiposte) {
       this._emit('PARRY_RIPOSTE_HIT', {

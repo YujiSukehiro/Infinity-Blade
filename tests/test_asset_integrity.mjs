@@ -624,3 +624,204 @@ test('5. V4 37-GLB THREE.GLTFLoader + SkeletonUtils.clone Zero-Fallback Socket A
     }
   }
 });
+
+test('6. Case-Sensitive Disk Asset-Graph Referential Integrity & Cold-Boot Shell Footprint (< 2.0 MB)', () => {
+  // 1. Walk `public/` via `fs.readdirSync` to record exact case-sensitive disk filenames & verify 0 zero-byte files
+  const exactDiskFiles = new Map(); // relPosixPath -> byteSize
+  const exactDiskDirs = new Set(['']);
+
+  function walkCaseExact(absDir, relPrefix = '') {
+    const entries = fs.readdirSync(absDir, { withFileTypes: true });
+    for (const ent of entries) {
+      if (ent.name === '.DS_Store') continue;
+      const rel = relPrefix ? `${relPrefix}/${ent.name}` : ent.name;
+      const full = path.join(absDir, ent.name);
+      if (ent.isDirectory()) {
+        exactDiskDirs.add(rel);
+        walkCaseExact(full, rel);
+      } else if (ent.isFile()) {
+        const st = fs.statSync(full);
+        assert.ok(st.size > 0, `Zero-byte file detected in public/: ${rel}`);
+        exactDiskFiles.set(rel, st.size);
+      }
+    }
+  }
+  walkCaseExact(PUBLIC_DIR);
+
+  // Guard: verify case-mismatch detection catches wrong casing even on case-insensitive macOS APFS
+  assert.equal(exactDiskFiles.has('js/main.js'), true);
+  assert.equal(exactDiskFiles.has('JS/Main.js'), false, 'Case-sensitive map must reject wrong-case JS/Main.js');
+  assert.equal(exactDiskFiles.has('assets/models/equipment/WPN_43.glb'), false);
+
+  // Verify complete disk asset inventory counts across extensions
+  const countExt = (ext, prefix = '') =>
+    [...exactDiskFiles.keys()].filter((p) => p.startsWith(prefix) && p.endsWith(ext)).length;
+
+  assert.ok(countExt('.glb', 'assets/models/') >= 215, 'Expected >= 215 binary .glb models with exact casing');
+  assert.equal(countExt('.webp', 'assets/ui/icons/'), 156, 'Expected 156 .webp shop icons');
+  assert.equal(countExt('.webp', 'assets/textures/'), 73, 'Expected 73 .webp PBR & sky panorama textures');
+  assert.equal(countExt('.m4a', 'assets/audio/'), 81, 'Expected 81 .m4a AAC audio files');
+  assert.equal(countExt('.png', 'assets/ui/'), 6, 'Expected 6 retina UI .png assets');
+  assert.ok(countExt('.json', 'assets/') >= 6, 'Expected >= 6 .json asset/data manifests');
+  assert.ok(countExt('.css', 'css/') >= 1, 'Expected >= 1 .css stylesheet');
+  assert.ok(countExt('.js') >= 60 && countExt('.js', 'js/') >= 30, 'Expected >= 60 total .js files (>= 30 app ES modules in public/js/)');
+
+  function normalizePublicRel(rawRef) {
+    const noQuery = String(rawRef || '').split(/[?#]/)[0].trim();
+    if (!noQuery || noQuery === './' || noQuery === '/') return 'index.html';
+    return path.posix.normalize(noQuery.replace(/^\.\//, '').replace(/^\//, ''));
+  }
+
+  function assertCaseExactRef(rawRef, sourceFile) {
+    const cleanRel = normalizePublicRel(rawRef);
+    assert.ok(
+      exactDiskFiles.has(cleanRel),
+      `Broken or case-mismatched reference "${rawRef}" (normalized: "${cleanRel}") in ${sourceFile}`,
+    );
+    return cleanRel;
+  }
+
+  let totalRefsVerified = 0;
+
+  // 2. Scan `public/index.html` (`href`, `src`, and `<script type="importmap">`)
+  const indexHtml = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+  for (const m of indexHtml.matchAll(/(?:href|src)\s*=\s*["']([^"']+)["']/g)) {
+    const ref = m[1];
+    if (ref.startsWith('data:') || ref.startsWith('http://') || ref.startsWith('https://')) continue;
+    assertCaseExactRef(ref, 'public/index.html');
+    totalRefsVerified += 1;
+  }
+
+  const importMapMatch = indexHtml.match(/<script\s+type=["']importmap["']>([\s\S]*?)<\/script>/);
+  assert.ok(importMapMatch, 'Missing <script type="importmap"> in public/index.html');
+  const importMap = JSON.parse(importMapMatch[1]).imports || {};
+  for (const [alias, target] of Object.entries(importMap)) {
+    if (target.endsWith('/')) {
+      const cleanDir = normalizePublicRel(target).replace(/\/$/, '');
+      assert.ok(exactDiskDirs.has(cleanDir), `Importmap directory "${alias}" -> "${target}" missing with exact case`);
+    } else {
+      assertCaseExactRef(target, 'public/index.html [importmap]');
+    }
+    totalRefsVerified += 1;
+  }
+
+  // 3. Scan `public/manifest.webmanifest`
+  const manifestObj = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, 'manifest.webmanifest'), 'utf8'));
+  if (manifestObj.start_url) {
+    assertCaseExactRef(manifestObj.start_url, 'public/manifest.webmanifest');
+    totalRefsVerified += 1;
+  }
+  for (const ic of manifestObj.icons || []) {
+    assertCaseExactRef(ic.src, 'public/manifest.webmanifest');
+    totalRefsVerified += 1;
+  }
+
+  // 4. Scan `public/sw.js` (`CORE_SHELL_ASSETS`)
+  const swSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
+  const swArrMatch = swSrc.match(/const\s+CORE_SHELL_ASSETS\s*=\s*\[([\s\S]*?)\];/);
+  assert.ok(swArrMatch, 'CORE_SHELL_ASSETS array missing in public/sw.js');
+  for (const m of swArrMatch[1].matchAll(/["']([^"']+)["']/g)) {
+    assertCaseExactRef(m[1], 'public/sw.js');
+    totalRefsVerified += 1;
+  }
+
+  // 5. Scan `public/css/style.css` (`url(...)` references)
+  const cssSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'css/style.css'), 'utf8');
+  for (const m of cssSrc.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) {
+    const u = m[1].trim();
+    if (u.startsWith('data:') || u.startsWith('http://') || u.startsWith('https://') || u.startsWith('#')) continue;
+    const resolvedCssAsset = path.posix.normalize(path.posix.join('css', u));
+    assertCaseExactRef(resolvedCssAsset, 'public/css/style.css');
+    totalRefsVerified += 1;
+  }
+
+  // Helper to resolve ES module specifiers from any `public/js/**` module
+  function resolveModuleSpec(spec, importerRel) {
+    if (spec.startsWith('.')) {
+      return path.posix.normalize(path.posix.join(path.posix.dirname(importerRel), spec));
+    }
+    if (Object.hasOwn(importMap, spec)) {
+      return normalizePublicRel(importMap[spec]);
+    }
+    const prefixKey = Object.keys(importMap).find((k) => k.endsWith('/') && spec.startsWith(k));
+    if (prefixKey) {
+      return normalizePublicRel(importMap[prefixKey] + spec.slice(prefixKey.length));
+    }
+    assert.fail(`Unmapped bare module specifier "${spec}" in public/${importerRel}`);
+  }
+
+  // 6. Scan ALL `public/js/**/*.js` modules (static + dynamic ES imports & string-literal asset paths)
+  //    while simultaneously tracing the transitive static cold-boot module closure from `js/main.js`!
+  const staticImportsByModule = new Map();
+  for (const rel of exactDiskFiles.keys()) {
+    if (!rel.startsWith('js/') || !rel.endsWith('.js')) continue;
+    const rawJs = fs.readFileSync(path.join(PUBLIC_DIR, rel), 'utf8');
+    const strippedJs = rawJs.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+
+    const staticDeps = [];
+    // Static `import ... from '...'` and `export ... from '...'`
+    for (const m of strippedJs.matchAll(/(?:import|export)\s+(?:[\s\S]*?\s+from\s+)?["']([^"']+)["']/g)) {
+      const targetRel = resolveModuleSpec(m[1], rel);
+      assertCaseExactRef(targetRel, `public/${rel}`);
+      staticDeps.push(targetRel);
+      totalRefsVerified += 1;
+    }
+    // Dynamic `import('...')`
+    for (const m of strippedJs.matchAll(/import\(\s*["']([^"']+)["']\s*\)/g)) {
+      const targetRel = resolveModuleSpec(m[1], rel);
+      assertCaseExactRef(targetRel, `public/${rel} [dynamic import]`);
+      totalRefsVerified += 1;
+    }
+    // String-literal asset paths (`assets/.../*.{glb,webp,png,m4a,json}`)
+    for (const m of strippedJs.matchAll(/["'](\.?\/?assets\/[A-Za-z0-9_./-]+\.(?:glb|webp|png|m4a|json))["']/g)) {
+      assertCaseExactRef(m[1], `public/${rel}`);
+      totalRefsVerified += 1;
+    }
+    staticImportsByModule.set(rel, staticDeps);
+  }
+
+  // 7. Scan ALL `public/assets/**/*.json` manifests (`items_catalog.json`, `voice_lines.json`, `textures_manifest.json`, `sky_panoramas.json`)
+  for (const rel of exactDiskFiles.keys()) {
+    if (!rel.startsWith('assets/') || !rel.endsWith('.json')) continue;
+    const rawJson = fs.readFileSync(path.join(PUBLIC_DIR, rel), 'utf8');
+    const parsedJson = JSON.parse(rawJson);
+    assert.ok(parsedJson && typeof parsedJson === 'object', `Invalid JSON object in public/${rel}`);
+    for (const m of rawJson.matchAll(/"(\.?\/?assets\/[A-Za-z0-9_./-]+\.(?:glb|webp|png|m4a|json))"/g)) {
+      assertCaseExactRef(m[1], `public/${rel}`);
+      totalRefsVerified += 1;
+    }
+    // In `textures_manifest.json` & `sky_panoramas.json`, also verify relative `textures/*.webp` paths
+    if (rel.startsWith('assets/textures/')) {
+      for (const m of rawJson.matchAll(/"([A-Za-z0-9_.-]+\.webp)"/g)) {
+        assertCaseExactRef(`assets/textures/${m[1]}`, `public/${rel}`);
+        totalRefsVerified += 1;
+      }
+    }
+  }
+
+  assert.ok(totalRefsVerified >= 550, `Expected >= 550 cross-checked asset/module references, got ${totalRefsVerified}`);
+
+  // 8. Cold-Boot App Shell Uncompressed Footprint Gate (< 2.0 MB for HTML + Manifest + SW + CSS + Static App JS Closure)
+  const coldBootShellSet = new Set(['index.html', 'manifest.webmanifest', 'sw.js', 'css/style.css']);
+  const queue = ['js/main.js'];
+  while (queue.length > 0) {
+    const cur = queue.pop();
+    if (coldBootShellSet.has(cur) || cur.startsWith('vendor/')) continue;
+    coldBootShellSet.add(cur);
+    for (const dep of staticImportsByModule.get(cur) || []) {
+      if (!coldBootShellSet.has(dep) && !dep.startsWith('vendor/')) {
+        queue.push(dep);
+      }
+    }
+  }
+
+  let coldBootShellBytes = 0;
+  for (const rel of coldBootShellSet) {
+    coldBootShellBytes += exactDiskFiles.get(rel) || 0;
+  }
+  const maxColdBootBytes = 2 * 1024 * 1024; // 2.0 MiB
+  assert.ok(
+    coldBootShellBytes > 500_000 && coldBootShellBytes < maxColdBootBytes,
+    `Cold-boot HTML+CSS+JS shell must stay < 2.0 MB uncompressed (got ${(coldBootShellBytes / (1024 * 1024)).toFixed(3)} MB across ${coldBootShellSet.size} files)`,
+  );
+});

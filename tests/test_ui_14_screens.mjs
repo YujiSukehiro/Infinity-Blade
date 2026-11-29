@@ -32,6 +32,7 @@ import {
   COLORBLIND_PALETTES,
   VICTORY_RANK_SEALS,
   formatVictoryDuelReport,
+  formatCareerChronicle,
   auditScreenViewportCell,
   auditAll70ScreenViewportCells,
 } from "../public/js/ui/ui_manager.js";
@@ -2118,6 +2119,101 @@ test("18. Cycle 24 Ceremonial Post-Duel Rank Seal (S+ FLAWLESS / S / A / B / C),
       `[Victory S+ Flawless @ ${vp.id}] Expected 0 off-screen clipped elements, got ${cell.clippedCount}`
     );
     assert.ok(cell.minInteractiveTargetPx >= cell.requiredMinTouchPx);
+    assert.equal(cell.ok, true);
+  }
+
+  ui.destroy();
+});
+
+test("19. Cycle 25 Lifetime Bloodline Career Chronicle & Records Strip on Character STATS Screen (Live Metrics, Okabe-Ito Colorblind Safety & 5-Viewport Zero-Overlap + >=42% Turntable)", () => {
+  // 1) Graceful default fallback when `careerStats` is omitted / null
+  const emptyChron = formatCareerChronicle(null);
+  assert.equal(emptyChron.titansSlain, 0);
+  assert.equal(emptyChron.flawlessDuels, 0);
+  assert.equal(emptyChron.itemsMastered, 0);
+  assert.equal(emptyChron.totalItems, 146);
+  assert.equal(emptyChron.endingsDisplay, "— / — / —");
+  assert.equal(emptyChron.survivorBestWave, 0);
+  assert.equal(emptyChron.achievementsUnlocked, 0);
+  assert.equal(emptyChron.totalAchievements, 15);
+  assert.equal(emptyChron.cells.length, 6);
+
+  // 2) Live populated `careerStats` rendering on Character `STATS` screen
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer(), saveSystem: new SaveSystem() });
+
+  // Verify default fallback renders cleanly on STATS screen when `careerStats` is omitted
+  ui.characterStoreUI.update({ catalog: ALL_ITEMS });
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { viewMode: "STATS", openOptions: false, autoMusic: false });
+  const defaultStrip = ui.characterStoreUI.el.querySelector("[data-career-chronicle]");
+  assert.ok(defaultStrip, "Expected [data-career-chronicle] strip on STATS view even when careerStats omitted");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-chronicle-val="titans-slain"]').textContent, "0");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-chronicle-val="items-mastered"]').textContent, "0 / 146");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-chronicle-val="endings"]').textContent, "— / — / —");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-chronicle-val="survivor-best"]').textContent, "WAVE 0");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-chronicle-val="achievements"]').textContent, "0 / 15");
+
+  // Update with rich career records (`TITANS SLAIN`, `FLAWLESS DUELS`, `ITEMS MASTERED (X / 146)`, `ENDINGS (A / B / C)`, `SURVIVOR BEST (WAVE W)`, `ACHIEVEMENTS (X / 15)`)
+  const richCareerStats = {
+    titansSlain: 84,
+    flawlessVictories: 27,
+    highestComboChain: 5,
+    itemsMasteredCount: 146,
+    endingsUnlocked: ["ENDING_A", "ENDING_B", "ENDING_C"],
+    survivorBestWave: 19,
+    achievementsUnlocked: 15,
+  };
+  ui.characterStoreUI.update({ careerStats: richCareerStats });
+
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-chronicle-val="titans-slain"]').textContent, "84");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-chronicle-val="flawless-duels"]').textContent, "27");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-chronicle-val="items-mastered"]').textContent, "146 / 146");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-chronicle-val="endings"]').textContent, "A / B / C");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-chronicle-val="survivor-best"]').textContent, "WAVE 19");
+  assert.equal(ui.characterStoreUI.el.querySelector('[data-chronicle-val="achievements"]').textContent, "15 / 15");
+  assert.equal(ui.characterStoreUI.el.querySelector("[data-chronicle-combo]").textContent, "BEST COMBO 5x");
+
+  // 3) Verify WCAG AA Okabe-Ito colorblind safety across all 4 modes
+  for (const cbMode of COLORBLIND_MODES) {
+    ui.setAccessibilityOptions({ colorblindMode: cbMode });
+    const chronEl = ui.characterStoreUI.el.querySelector("[data-career-chronicle]");
+    assert.equal(chronEl.getAttribute("data-colorblind-mode"), cbMode);
+    const cellNodes = ui.characterStoreUI.el.querySelectorAll("[data-chronicle-metric]");
+    assert.equal(cellNodes.length, 6);
+    if (cbMode !== "NONE") {
+      for (const cellNode of cellNodes) {
+        assert.notEqual(
+          cellNode.getAttribute("data-accent-color").toUpperCase(),
+          "#8EFFBE",
+          `[${cbMode}] Must remap raw green #8EFFBE to Okabe-Ito palette`
+        );
+      }
+    }
+  }
+
+  // 4) Verify `0 px²` overlap, `0` clipped controls & `>= 42%` unobstructed 3D Siris turntable stage across ALL 5 viewports (`667x375` -> `2560x1440`)
+  for (const vp of RESPONSIVE_5_VIEWPORTS) {
+    const cell = auditScreenViewportCell(ui, "08_STORE_STATS", vp, {
+      catalog: ALL_ITEMS,
+      statsOptions: { careerStats: richCareerStats },
+    });
+    assert.ok(ui.characterStoreUI.el.querySelector("[data-career-chronicle]"));
+    assert.equal(
+      cell.maxPairOverlapPx2,
+      0,
+      `[STATS Career Chronicle @ ${vp.id}] Expected 0 px² overlap, got ${cell.maxPairOverlapPx2}`
+    );
+    assert.equal(
+      cell.clippedCount,
+      0,
+      `[STATS Career Chronicle @ ${vp.id}] Expected 0 off-screen clipped controls, got ${cell.clippedCount}`
+    );
+    assert.ok(cell.minInteractiveTargetPx >= cell.requiredMinTouchPx);
+    assert.ok(
+      cell.unobstructedTurntableRatio >= 0.42,
+      `[STATS Career Chronicle @ ${vp.id}] Expected >= 42% unobstructed 3D turntable, got ${(cell.unobstructedTurntableRatio * 100).toFixed(1)}%`
+    );
     assert.equal(cell.ok, true);
   }
 

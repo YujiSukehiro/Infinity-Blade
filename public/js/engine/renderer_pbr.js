@@ -964,6 +964,155 @@ export const TITAN_WEAPON_STAGES = {
 export const CAMERA_MOTION_SCALES = Object.freeze([1.0, 0.5, 0.0]);
 export const BACK_SCABBARD_STOW_OFFSET = Object.freeze([-0.14, 0.28, -0.225]);
 export const BACK_SCABBARD_STOW_ANGLE_RAD = -2.52;
+export const ADAPTIVE_DPR_TIERS = Object.freeze([1.0, 1.25, 1.5, 2.0]);
+
+/**
+ * Cycle 25: Evaluates organic multi-harmonic castle torch/brazier micro-warmth (`±6%` intensity)
+ * and position micro-sway (`<= 1.2cm` radius), scaled by `motionScale` (`0.0` = 100% motionless).
+ */
+export function evaluateTorchBrazierFlicker(timeSec = 0, lightIndex = 0, motionScale = 1.0) {
+  const ms = clamp(Number.isFinite(motionScale) ? motionScale : 1.0, 0.0, 1.0);
+  if (ms <= 1e-4) {
+    return {
+      rScale: 1.0,
+      gScale: 1.0,
+      bScale: 1.0,
+      intensityScale: 1.0,
+      dx: 0.0,
+      dy: 0.0,
+      dz: 0.0,
+    };
+  }
+  const phase = lightIndex * 2.3999632;
+  const w1 = Math.sin(timeSec * 6.7 + phase);
+  const w2 = Math.sin(timeSec * 13.9 - phase * 1.37);
+  const w3 = Math.cos(timeSec * 23.3 + phase * 0.73);
+  const wave = clamp(0.52 * w1 + 0.31 * w2 + 0.17 * w3, -1.0, 1.0);
+  const deltaInt = 0.06 * wave * ms;
+
+  const rawSx = Math.sin(timeSec * 5.3 + phase) * 0.65 + Math.cos(timeSec * 11.7 - phase) * 0.35;
+  const rawSy = Math.sin(timeSec * 8.9 + phase * 1.3) * 0.70 + Math.sin(timeSec * 16.1 + phase) * 0.30;
+  const rawSz = Math.cos(timeSec * 6.1 - phase * 0.8) * 0.65 + Math.sin(timeSec * 12.9 + phase) * 0.35;
+  const vx = rawSx * 0.66;
+  const vy = rawSy * 0.50;
+  const vz = rawSz * 0.50;
+  const vLen = Math.hypot(vx, vy, vz);
+  const norm = vLen > 1.0 ? 1.0 / vLen : 1.0;
+  const maxSwayMeters = 0.012 * ms;
+
+  return {
+    rScale: 1.0 + deltaInt,
+    gScale: 1.0 + deltaInt * 0.88,
+    bScale: 1.0 + deltaInt * 0.66,
+    intensityScale: 1.0 + deltaInt,
+    dx: vx * norm * maxSwayMeters,
+    dy: vy * norm * maxSwayMeters,
+    dz: vz * norm * maxSwayMeters,
+  };
+}
+
+/**
+ * Cycle 25: Asymmetric hysteresis DPR governor holding crisp `60+ fps` thermal stability
+ * across `ADAPTIVE_DPR_TIERS = [1.0, 1.25, 1.5, 2.0]` (`>= 45` heavy frames `> 22ms` to step down,
+ * `>= 90` fast frames `< 13ms` to step up, `[13ms..22ms]` deadband -> `0` oscillation thrashing).
+ */
+export class AdaptiveQualityGovernor {
+  constructor(maxDpr = 2.0) {
+    this.tiers = ADAPTIVE_DPR_TIERS;
+    this.maxDpr = Math.max(ADAPTIVE_DPR_TIERS[0], Number.isFinite(maxDpr) ? maxDpr : 2.0);
+    let maxIdx = 0;
+    for (let i = 0; i < ADAPTIVE_DPR_TIERS.length; i++) {
+      if (ADAPTIVE_DPR_TIERS[i] <= this.maxDpr + 1e-6) maxIdx = i;
+    }
+    this.maxTierIndex = maxIdx;
+    this.tierIndex = maxIdx;
+    this.consecutiveHeavyFrames = 0;
+    this.consecutiveFastFrames = 0;
+    this.stepDownCount = 0;
+    this.stepUpCount = 0;
+    this.totalFramesSampled = 0;
+    this.lastFrameMs = 16.67;
+    this.emaFrameMs = null;
+  }
+
+  get currentDpr() {
+    return ADAPTIVE_DPR_TIERS[this.tierIndex];
+  }
+
+  reset() {
+    this.tierIndex = this.maxTierIndex;
+    this.consecutiveHeavyFrames = 0;
+    this.consecutiveFastFrames = 0;
+    this.stepDownCount = 0;
+    this.stepUpCount = 0;
+    this.totalFramesSampled = 0;
+    this.lastFrameMs = 16.67;
+    this.emaFrameMs = null;
+    return this.getTelemetry();
+  }
+
+  step(frameMs) {
+    const ms = Number(frameMs);
+    if (!Number.isFinite(ms) || ms <= 0) {
+      return { changed: false, direction: "NONE", ...this.getTelemetry() };
+    }
+    this.totalFramesSampled += 1;
+    this.lastFrameMs = ms;
+    this.emaFrameMs = this.emaFrameMs == null ? ms : this.emaFrameMs * 0.9 + ms * 0.1;
+
+    let changed = false;
+    let direction = "NONE";
+
+    if (ms > 22.0) {
+      this.consecutiveHeavyFrames += 1;
+      this.consecutiveFastFrames = 0;
+      if (this.consecutiveHeavyFrames >= 45 && this.tierIndex > 0) {
+        this.tierIndex -= 1;
+        this.stepDownCount += 1;
+        this.consecutiveHeavyFrames = 0;
+        changed = true;
+        direction = "DOWN";
+      }
+    } else if (ms < 13.0) {
+      this.consecutiveFastFrames += 1;
+      this.consecutiveHeavyFrames = 0;
+      if (this.consecutiveFastFrames >= 90 && this.tierIndex < this.maxTierIndex) {
+        this.tierIndex += 1;
+        this.stepUpCount += 1;
+        this.consecutiveFastFrames = 0;
+        changed = true;
+        direction = "UP";
+      }
+    } else {
+      // Steady / nominal 55-76 fps deadband (`13ms <= frameMs <= 22ms`, including `<= 18ms`): lock tier with 0 thrash!
+      this.consecutiveHeavyFrames = 0;
+      this.consecutiveFastFrames = 0;
+    }
+
+    return { changed, direction, ...this.getTelemetry() };
+  }
+
+  getTelemetry(devicePixelRatio = null) {
+    const curDpr = this.currentDpr;
+    const rawDeviceDpr = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : this.maxDpr;
+    const ema = this.emaFrameMs ?? this.lastFrameMs;
+    return {
+      currentDpr: curDpr,
+      effectiveDpr: Math.min(rawDeviceDpr, this.maxDpr, curDpr),
+      tierIndex: this.tierIndex,
+      maxTierIndex: this.maxTierIndex,
+      tiers: [...ADAPTIVE_DPR_TIERS],
+      consecutiveHeavyFrames: this.consecutiveHeavyFrames,
+      consecutiveFastFrames: this.consecutiveFastFrames,
+      stepDownCount: this.stepDownCount,
+      stepUpCount: this.stepUpCount,
+      totalFramesSampled: this.totalFramesSampled,
+      lastFrameMs: this.lastFrameMs,
+      emaFrameMs: Number(ema.toFixed(3)),
+      estimatedFps: Number((1000.0 / Math.max(1.0, ema)).toFixed(2)),
+    };
+  }
+}
 
 let _sharedBackScabbardTemplates = null;
 function getSharedBackScabbardTemplates() {
@@ -1505,6 +1654,7 @@ export class InfinityBladeRenderer {
   constructor(canvas, options = {}) {
     this.canvas = canvas;
     this.maxDpr = options.maxDpr || 2.0;
+    this._adaptiveQualityGovernor = new AdaptiveQualityGovernor(this.maxDpr);
     this.camera = new CameraChoreographer(16 / 9);
     this._reducedMotionExplicit = false;
     this._reducedMotionScale = resolveSystemReducedMotionScale();
@@ -2182,7 +2332,8 @@ export class InfinityBladeRenderer {
   /* ------------------------------------------------------------------------ */
 
   resizeToDisplaySize() {
-    const dpr = Math.min(globalThis.window?.devicePixelRatio || 1, this.maxDpr);
+    const adaptiveCap = this._adaptiveQualityGovernor ? this._adaptiveQualityGovernor.currentDpr : this.maxDpr;
+    const dpr = Math.min(globalThis.window?.devicePixelRatio || 1, this.maxDpr, adaptiveCap);
     const rect = typeof this.canvas.getBoundingClientRect === "function" ? this.canvas.getBoundingClientRect() : null;
     const cssW = (rect && rect.width > 0 ? rect.width : 0) || this.canvas.clientWidth || this.canvas.width || 960;
     const cssH = (rect && rect.height > 0 ? rect.height : 0) || this.canvas.clientHeight || this.canvas.height || 540;
@@ -3718,6 +3869,29 @@ export class InfinityBladeRenderer {
     return this._weaponTrailElement || "DEFAULT";
   }
 
+  /**
+   * Cycle 25: Advances the `AdaptiveQualityGovernor` (`60+ fps` Thermal DPR Guard) with measured
+   * wall-clock `frameMs` and resizes display render targets cleanly when stepping down or up a DPR tier.
+   */
+  stepAdaptiveQuality(frameMs) {
+    if (!this._adaptiveQualityGovernor) {
+      this._adaptiveQualityGovernor = new AdaptiveQualityGovernor(this.maxDpr || 2.0);
+    }
+    const res = this._adaptiveQualityGovernor.step(frameMs);
+    if (res.changed && this.canvas) {
+      this.resizeToDisplaySize();
+    }
+    return this.getAdaptiveQualityTelemetry();
+  }
+
+  getAdaptiveQualityTelemetry() {
+    if (!this._adaptiveQualityGovernor) {
+      this._adaptiveQualityGovernor = new AdaptiveQualityGovernor(this.maxDpr || 2.0);
+    }
+    const devDpr = globalThis.window?.devicePixelRatio || this.maxDpr || 2.0;
+    return this._adaptiveQualityGovernor.getTelemetry(devDpr);
+  }
+
   /* ------------------------------------------------------------------------ */
   /* Shared Per-Frame Lighting, Contact Shadow & Dizzy Star State             */
   /* ------------------------------------------------------------------------ */
@@ -3733,17 +3907,26 @@ export class InfinityBladeRenderer {
     this._pointPosFlat.fill(0);
     this._pointColFlat.fill(0);
     const pls = effectiveZone.pointLights || [];
+    const motionScale =
+      typeof this.getReducedMotionScale === "function" ? this.getReducedMotionScale() : (this._reducedMotionScale ?? 1.0);
     for (let i = 0; i < Math.min(pls.length, MAX_POINT_LIGHTS); i++) {
       const pl = pls[i];
-      const flk = pl.flicker
-        ? 0.88 + 0.12 * Math.sin(this.elapsedTime * 11.5 + i * 2.1) * Math.cos(this.elapsedTime * 17.3)
-        : 1.0;
-      this._pointPosFlat[i * 3] = pl.pos[0];
-      this._pointPosFlat[i * 3 + 1] = pl.pos[1];
-      this._pointPosFlat[i * 3 + 2] = pl.pos[2];
-      this._pointColFlat[i * 3] = pl.color[0] * flk;
-      this._pointColFlat[i * 3 + 1] = pl.color[1] * flk;
-      this._pointColFlat[i * 3 + 2] = pl.color[2] * flk;
+      if (pl.flicker) {
+        const flk = evaluateTorchBrazierFlicker(this.elapsedTime, i, motionScale);
+        this._pointPosFlat[i * 3] = pl.pos[0] + flk.dx;
+        this._pointPosFlat[i * 3 + 1] = pl.pos[1] + flk.dy;
+        this._pointPosFlat[i * 3 + 2] = pl.pos[2] + flk.dz;
+        this._pointColFlat[i * 3] = pl.color[0] * flk.rScale;
+        this._pointColFlat[i * 3 + 1] = pl.color[1] * flk.gScale;
+        this._pointColFlat[i * 3 + 2] = pl.color[2] * flk.bScale;
+      } else {
+        this._pointPosFlat[i * 3] = pl.pos[0];
+        this._pointPosFlat[i * 3 + 1] = pl.pos[1];
+        this._pointPosFlat[i * 3 + 2] = pl.pos[2];
+        this._pointColFlat[i * 3] = pl.color[0];
+        this._pointColFlat[i * 3 + 1] = pl.color[1];
+        this._pointColFlat[i * 3 + 2] = pl.color[2];
+      }
     }
 
     this._footPosFlat[1] = -999;

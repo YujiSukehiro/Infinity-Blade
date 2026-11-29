@@ -942,4 +942,45 @@ test('13. Cycle 24 Siris 12-Signature-Actions Across All 9 Armors (`siris_arm_01
   assert.ok(fs.statSync(sheet24Path).size > 200000, 'Cycle 24 4x3 sheet PNG must be non-trivial');
 });
 
+test('14. Cycle 25 Remastered 9x3=27 Two-Tone Siris Armor Panoply Turntable (`0 / 35 / 180 deg`) Verification Lock', () => {
+  const repPath = path.join(WORKSPACE_ROOT, 'build/audits/iter_09_siris_9armors_turntable_report.json');
+  assert.ok(fs.existsSync(repPath), `Missing turntable report: ${repPath}`);
+  const rep = JSON.parse(fs.readFileSync(repPath, 'utf8'));
+
+  assert.equal(rep.setsAudited, 9);
+  assert.equal(rep.cellsRendered, 27);
+  assert.deepEqual(rep.turntableAnglesDeg, [0, 35, 180]);
+  assert.equal(rep.neckOccipitalGapCount, 0, 'Must have 0 neck/occipital gaps across all 9 panoply sets');
+  assert.equal(rep.omegaTabardDarkSlitPixels, 0, 'siris_arm_08 Omega Armor must have 0 dark groin-tabard slit pixels');
+  assert.ok(
+    rep.minOmegaTabardCenterLum >= 85.0,
+    `siris_arm_08 center tabard luminance ${rep.minOmegaTabardCenterLum} < 85.0`
+  );
+  assert.ok(rep.minTwoToneLumContrast >= 0.14, `minTwoToneLumContrast ${rep.minTwoToneLumContrast} < 0.14`);
+  assert.ok(rep.minEffPbrSpan >= 0.30, `minEffPbrSpan ${rep.minEffPbrSpan} < 0.30`);
+  assert.deepEqual(rep.failures, []);
+  assert.equal(rep.panoplies.length, 9);
+
+  rep.panoplies.forEach((p, idx) => {
+    const expectedArmId = `arm_${String(idx + 1).padStart(2, '0')}`;
+    assert.equal(p.armorId, expectedArmId);
+    assert.ok(p.rearNapeVertexCount > 0, `${p.armorId} (${p.loadout.helmet}) missing rear occipital nape coverage`);
+    assert.ok(p.helmBaseYLocalMeters <= 0.0055, `${p.armorId} helm base yMin ${p.helmBaseYLocalMeters}m > 0.0055m`);
+    assert.ok(p.shieldStrapZMinMeters <= -0.025, `${p.armorId} (${p.loadout.shield}) missing -Z straps`);
+    assert.ok(p.bladeElevationDeg >= 35.0 && p.bladeElevationDeg <= 50.0, `${p.armorId} invalid blade elevation`);
+    assert.ok(p.bladeHeadClearanceMeters >= 0.22, `${p.armorId} blade-head clearance < 0.22m`);
+    assert.ok(p.twoToneLumContrast >= 0.14, `${p.armorId} two-tone contrast ${p.twoToneLumContrast} < 0.14`);
+    assert.ok(p.effPbrSpan >= 0.30, `${p.armorId} PBR dynamic range ${p.effPbrSpan} < 0.30`);
+  });
+
+  for (const relPng of [
+    'build/previews/iter17_siris_9armors_turntable.png',
+    'build/previews/iter09_siris_9armors_turntable.png',
+  ]) {
+    const absPng = path.join(WORKSPACE_ROOT, relPng);
+    assert.ok(fs.existsSync(absPng), `Missing turntable PNG: ${absPng}`);
+    assert.ok(fs.statSync(absPng).size > 300000, `Turntable PNG ${relPng} must be non-trivial`);
+  }
+});
+
 

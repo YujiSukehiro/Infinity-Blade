@@ -111,6 +111,8 @@ import {
   DUEL_STATES,
   CombatFSM,
   ArenaTitanController,
+  WEAPON_WEIGHT_CLASSES,
+  resolveWeaponWeightClass,
   resolveWeaponWeightProfile,
   STRIKE_CLIP_APEX_SPECS,
   resolveStrikeApexSpec,
@@ -165,6 +167,9 @@ export {
   normalizeCombatElementType,
   COMBAT_GRADE_TIERS,
   computeDuelPerformanceReport,
+  WEAPON_WEIGHT_CLASSES,
+  resolveWeaponWeightClass,
+  resolveWeaponWeightProfile,
   HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
   GIANT_WEAPON_STAGES,
   GIANT_DISARM_EVENTS,
@@ -628,6 +633,88 @@ export function compileCutsceneForUI(cutsceneSpec, templateVars = {}) {
     title: rawTitle || cutsceneSpec.id,
     musicTrack: cutsceneSpec.musicTrack || null,
     lines,
+  };
+}
+
+export const CAREER_STATS_STORAGE_PREFIX = 'ib1_2010_career_stats_';
+
+export function normalizeCareerStats(raw = null, slot = null) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const toNonNegInt = (v, fb = 0) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(0, Math.trunc(n)) : fb;
+  };
+
+  const titansSlain = toNonNegInt(src.titansSlain ?? src.enemiesDefeated, 0);
+  const flawlessVictories = Math.max(
+    toNonNegInt(src.flawlessVictories, 0),
+    toNonNegInt(src.flawlessDuels, 0)
+  );
+  const highestComboChain = toNonNegInt(src.highestComboChain ?? src.maxComboChain, 0);
+  const survivorBestWave = Math.max(
+    toNonNegInt(src.survivorBestWave ?? src.bestSurvivorWave, 0),
+    toNonNegInt(slot?.bestSurvivorWave, 0)
+  );
+
+  const endingSet = new Set();
+  const rawEndings = src.endingsUnlocked ?? [];
+  if (Array.isArray(rawEndings) || rawEndings instanceof Set) {
+    for (const entry of rawEndings) {
+      const up = String(entry || '').trim().toUpperCase();
+      if (up === 'A' || up === 'ENDING_A') endingSet.add('ENDING_A');
+      else if (up === 'B' || up === 'ENDING_B') endingSet.add('ENDING_B');
+      else if (up === 'C' || up === 'ENDING_C') endingSet.add('ENDING_C');
+    }
+  }
+  if (slot?.joinedGodKing) endingSet.add('ENDING_A');
+  if (slot?.defeatedGodKing || (slot?.godKingKillsTotal ?? 0) > 0) endingSet.add('ENDING_B');
+  if (
+    slot?.defeatedZeroMech ||
+    slot?.newGamePlusEligible ||
+    (slot?.ngPlusCycle ?? 0) > 0
+  ) {
+    endingSet.add('ENDING_C');
+  }
+  const endingsUnlocked = ['ENDING_A', 'ENDING_B', 'ENDING_C'].filter((e) => endingSet.has(e));
+
+  let itemsMastered = toNonNegInt(src.itemsMastered, 0);
+  if (slot?.itemProgress && typeof slot.itemProgress === 'object') {
+    let masteredCnt = 0;
+    for (const item of ALL_ITEMS) {
+      const rec = slot.itemProgress[item.id];
+      if (
+        rec &&
+        (rec.everMastered ||
+          (rec.masteryCount ?? 0) > 0 ||
+          (rec.masteredCycle ?? -1) >= 0)
+      ) {
+        masteredCnt += 1;
+      }
+    }
+    itemsMastered = Math.max(itemsMastered, masteredCnt);
+  }
+  const totalItems = ALL_ITEMS.length;
+  itemsMastered = Math.min(totalItems, itemsMastered);
+
+  let achievementsUnlocked = toNonNegInt(src.achievementsUnlocked, 0);
+  if (slot?.unlockedAchievements && typeof slot.unlockedAchievements === 'object') {
+    const achCnt = ALL_ACHIEVEMENT_IDS.filter((id) => Boolean(slot.unlockedAchievements[id])).length;
+    achievementsUnlocked = Math.max(achievementsUnlocked, achCnt);
+  }
+  const totalAchievements = ALL_ACHIEVEMENT_IDS.length;
+  achievementsUnlocked = Math.min(totalAchievements, achievementsUnlocked);
+
+  return {
+    titansSlain,
+    flawlessVictories,
+    flawlessDuels: flawlessVictories,
+    highestComboChain,
+    endingsUnlocked,
+    survivorBestWave,
+    itemsMastered,
+    totalItems,
+    achievementsUnlocked,
+    totalAchievements,
   };
 }
 
@@ -1125,6 +1212,7 @@ export class InfinityBladeGame {
     this.activeSlotIndex = this.settings.activeSlotIndex ?? 0;
     this.slot = this.saveSystem.getOrCreateSlot(this.activeSlotIndex);
     syncSaveSlotState(this.slot);
+    this._loadCareerStatsForSlot(this.activeSlotIndex, this.slot);
 
     this.audio = audio || new WebAudioMixer({
       musicVolume: this.settings.musicVolume,
@@ -1313,8 +1401,113 @@ export class InfinityBladeGame {
     return this.canvas?.clientHeight || this.canvas?.height || this.renderer.height || 540;
   }
 
+  _careerStorageKey(slotIndex = this.activeSlotIndex) {
+    return `${CAREER_STATS_STORAGE_PREFIX}${slotIndex}`;
+  }
+
+  _loadCareerStatsForSlot(slotIndex = this.activeSlotIndex, slot = this.slot) {
+    let persisted = null;
+    try {
+      const key = this._careerStorageKey(slotIndex);
+      const raw =
+        typeof this.saveSystem?._safeGetItem === 'function'
+          ? this.saveSystem._safeGetItem(key, `CAREER_${slotIndex}`)
+          : this.saveSystem?.storage?.getItem?.(key);
+      if (raw) {
+        persisted = JSON.parse(raw);
+      }
+    } catch {}
+    const cur = slot?.careerStats && typeof slot.careerStats === 'object' ? slot.careerStats : {};
+    const mergedRaw = {
+      titansSlain: Math.max(Number(persisted?.titansSlain || 0), Number(cur.titansSlain || 0)),
+      flawlessVictories: Math.max(
+        Number(persisted?.flawlessVictories ?? persisted?.flawlessDuels ?? 0),
+        Number(cur.flawlessVictories ?? cur.flawlessDuels ?? 0)
+      ),
+      highestComboChain: Math.max(
+        Number(persisted?.highestComboChain || 0),
+        Number(cur.highestComboChain || 0)
+      ),
+      survivorBestWave: Math.max(
+        Number(persisted?.survivorBestWave || 0),
+        Number(cur.survivorBestWave || 0),
+        Number(slot?.bestSurvivorWave || 0)
+      ),
+      endingsUnlocked: [
+        ...(Array.isArray(persisted?.endingsUnlocked) ? persisted.endingsUnlocked : []),
+        ...(Array.isArray(cur.endingsUnlocked) ? cur.endingsUnlocked : []),
+      ],
+    };
+    const normalized = normalizeCareerStats(mergedRaw, slot);
+    if (slot && typeof slot === 'object') {
+      slot.careerStats = normalized;
+    }
+    return normalized;
+  }
+
+  _saveCareerStatsForSlot(slotIndex = this.activeSlotIndex, slot = this.slot) {
+    const normalized = normalizeCareerStats(slot?.careerStats, slot);
+    if (slot && typeof slot === 'object') {
+      slot.careerStats = normalized;
+    }
+    try {
+      const key = this._careerStorageKey(slotIndex);
+      const serialized = JSON.stringify(normalized);
+      if (typeof this.saveSystem?._safeSetItem === 'function') {
+        this.saveSystem._safeSetItem(key, serialized, `CAREER_${slotIndex}`);
+      } else {
+        this.saveSystem?.storage?.setItem?.(key, serialized);
+      }
+    } catch {}
+    return normalized;
+  }
+
+  getCareerStats() {
+    return this._loadCareerStatsForSlot(this.activeSlotIndex, this.slot);
+  }
+
+  _recordDuelCareerVictory(duelReport = null) {
+    const cs = this._loadCareerStatsForSlot(this.activeSlotIndex, this.slot);
+    cs.titansSlain += 1;
+    if (duelReport?.flawlessVictory) {
+      cs.flawlessVictories += 1;
+      cs.flawlessDuels = cs.flawlessVictories;
+    }
+    const maxChain = Math.max(
+      Number(duelReport?.maxComboChain || 0),
+      Number(this.combatFSM?.metrics?.maxComboChain || 0)
+    );
+    if (maxChain > cs.highestComboChain) {
+      cs.highestComboChain = maxChain;
+    }
+    if ((this.slot?.bestSurvivorWave ?? 0) > cs.survivorBestWave) {
+      cs.survivorBestWave = this.slot.bestSurvivorWave;
+    }
+    this.slot.careerStats = normalizeCareerStats(cs, this.slot);
+    return this.slot.careerStats;
+  }
+
+  _recordEndingUnlocked(endingCode) {
+    const cs = this._loadCareerStatsForSlot(this.activeSlotIndex, this.slot);
+    const up = String(endingCode || '').trim().toUpperCase();
+    const normCode =
+      up === 'A' || up === 'ENDING_A'
+        ? 'ENDING_A'
+        : up === 'B' || up === 'ENDING_B'
+          ? 'ENDING_B'
+          : up === 'C' || up === 'ENDING_C'
+            ? 'ENDING_C'
+            : null;
+    if (normCode && !cs.endingsUnlocked.includes(normCode)) {
+      cs.endingsUnlocked = [...cs.endingsUnlocked, normCode];
+    }
+    this.slot.careerStats = normalizeCareerStats(cs, this.slot);
+    return this.slot.careerStats;
+  }
+
   _persist() {
     syncSaveSlotState(this.slot);
+    this._saveCareerStatsForSlot(this.activeSlotIndex, this.slot);
     this.saveSystem.saveSlot(this.activeSlotIndex, this.slot);
   }
 
@@ -1811,12 +2004,16 @@ export class InfinityBladeGame {
     const skipSplash = params.get('skip_splash') === '1' || Boolean(autostart);
     if (params.get('fresh') === '1') {
       this.slot = this.saveSystem.saveSlot(this.activeSlotIndex, this._freshPrologueSlot());
+      this.slot.careerStats = normalizeCareerStats({}, this.slot);
+      this._saveCareerStatsForSlot(this.activeSlotIndex, this.slot);
     }
 
     if (!autostart) {
       await this.enterTitleScreen({ skipSplash });
     } else if (autostart === 'prologue') {
       this.slot = this.saveSystem.saveSlot(this.activeSlotIndex, this._freshPrologueSlot());
+      this.slot.careerStats = normalizeCareerStats({}, this.slot);
+      this._saveCareerStatsForSlot(this.activeSlotIndex, this.slot);
       await this.enterNode('NODE_00', { autoEngage: true, skipIntro: true });
     } else if (autostart === 'combat') {
       if (!this.slot.prologueCompleted) {
@@ -1890,8 +2087,17 @@ export class InfinityBladeGame {
 
   _freshPrologueSlot() {
     this.saveSystem.deleteSlot(this.activeSlotIndex);
+    if (typeof this.saveSystem?._safeRemoveItem === 'function') {
+      this.saveSystem._safeRemoveItem(
+        this._careerStorageKey(this.activeSlotIndex),
+        `CAREER_${this.activeSlotIndex}`
+      );
+    } else {
+      this.saveSystem?.storage?.removeItem?.(this._careerStorageKey(this.activeSlotIndex));
+    }
     const s = this.saveSystem.getOrCreateSlot(this.activeSlotIndex);
     syncSaveSlotState(s);
+    s.careerStats = normalizeCareerStats({}, s);
     return s;
   }
 
@@ -4350,6 +4556,13 @@ export class InfinityBladeGame {
       if (dist.levelUpSummary.fullHealTriggered) {
         this.survivorSession.persistentHP = dist.levelUpSummary.maxHP;
       }
+      const survCs = this._recordDuelCareerVictory(this._lastDuelPerformanceReport);
+      survCs.survivorBestWave = Math.max(
+        survCs.survivorBestWave,
+        waveRes.clearedWave ?? 0,
+        this.slot.bestSurvivorWave ?? 0
+      );
+      this.slot.careerStats = normalizeCareerStats(survCs, this.slot);
       this._notifyAchievements(waveRes.unlockedAchievements);
       this._persist();
 
@@ -4374,6 +4587,7 @@ export class InfinityBladeGame {
       distributeBattleXPToLoadout(this.slot, fsmRewards.totalXP);
       this.slot.gold += fsmRewards.battleGoldDrop + (zeroDuelReport?.flawlessBonusGold ?? 0);
       this.slot.currentHP = postZeroHP;
+      this._recordDuelCareerVictory(zeroDuelReport);
       this._persist();
 
       this.rebirthPhase = 2;
@@ -4429,6 +4643,7 @@ export class InfinityBladeGame {
     if (nodeVictoryInfo.droppedItemId) {
       grantFreeItemDrop(this.slot, nodeVictoryInfo.droppedItemId);
     }
+    this._recordDuelCareerVictory(duelReport);
     this._notifyAchievements(nodeVictoryInfo.unlockedAchievements);
     this._persist();
 
@@ -4523,6 +4738,7 @@ export class InfinityBladeGame {
     // Ending B: Raidriar Slain (`NODE_11`) -> `BEACONS` Hologram + Store Unlock `wpn_43`!
     if (nodeId === 'NODE_11') {
       const endB = completeGodKingVictory(this.slot, this._getWorldEnchantmentTiers());
+      this._recordEndingUnlocked('ENDING_B');
       this._notifyAchievements(endB.unlockedAchievements);
       this._persist();
       this.renderer.hologramMode = 'BEACONS';
@@ -4539,6 +4755,7 @@ export class InfinityBladeGame {
     // Ending C: Zero Mech + Archarin Slain (`NODE_18`) -> `EARTH_MOON` Hologram + NG+ Choice!
     if (nodeId === 'NODE_18' && this.rebirthPhase === 2) {
       const endC = completeRebirthChamberVictory(this.slot);
+      this._recordEndingUnlocked('ENDING_C');
       this._notifyAchievements(endC.unlockedAchievements);
       this._persist();
       this.renderer.hologramMode = 'EARTH_MOON';
@@ -4946,6 +5163,8 @@ export class InfinityBladeGame {
         : `Slot ${s.slotIndex + 1} — Empty`,
     }));
 
+    const careerStats = this.getCareerStats();
+
     this.ui.characterStoreUI.update({
       bloodline: this.slot.bloodline || 1,
       ngPlusCycle: this.slot.ngPlusCycle || 0,
@@ -4964,6 +5183,7 @@ export class InfinityBladeGame {
       ownedIds: [...this.slot.ownedItems],
       masteryById,
       catalog,
+      careerStats,
       activeSlot: this.activeSlotIndex + 1,
       saveSlotsSummary: slotsSummary,
       musicVolume: this.settings.musicVolume,
@@ -5734,6 +5954,7 @@ export class InfinityBladeGame {
             'CHOICE_JOIN_RAIDRIAR',
             this._getWorldEnchantmentTiers()
           );
+          this._recordEndingUnlocked('ENDING_A');
           this._notifyAchievements(joinRes.unlockedAchievements);
           this._persist();
           this.playCutscene(joinRes.cutscene, () => {
@@ -5884,6 +6105,7 @@ export class InfinityBladeGame {
           this.settings = this.saveSystem.saveGlobalSettings({ activeSlotIndex: newIdx });
           this.slot = this.saveSystem.getOrCreateSlot(newIdx);
           syncSaveSlotState(this.slot);
+          this._loadCareerStatsForSlot(newIdx, this.slot);
           await this.enterTitleScreen({ skipSplash: true });
           break;
         }
