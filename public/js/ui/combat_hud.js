@@ -11,6 +11,152 @@
 
 import { ALL_ITEMS, ITEMS_BY_ID } from "../data/items_db.js";
 
+export const COLORBLIND_MODES = Object.freeze(["NONE", "DEUTERANOPIA", "PROTANOPIA", "TRITANOPIA"]);
+export const SUBTITLE_SIZES = Object.freeze(["STANDARD", "LARGE"]);
+export const REDUCED_MOTION_SCALES = Object.freeze([1.0, 0.5, 0.0]);
+
+/**
+ * Cycle 23: WCAG AA Okabe-Ito High-Contrast Colorblind Palettes across all 4 modes.
+ * Remaps Player HP vs Enemy HP, Store `+ATK / -SHD` stat-delta pills (`▲` / `▼`),
+ * Stab reticle, and 6-element callout/damage tints (`Cyan #56B4E9` vs `Vermilion #D55E00` / `Amber #E69F00`).
+ */
+export const COLORBLIND_PALETTES = Object.freeze({
+  NONE: Object.freeze({
+    id: "NONE",
+    label: "Off (Default)",
+    playerHp: "#185EFF",
+    playerHpHi: "#63A4FF",
+    playerHpLo: "#0C3596",
+    enemyHp: "#CC2016",
+    enemyHpHi: "#FF5844",
+    enemyHpLo: "#7D110A",
+    posDelta: "#9EFFC2",
+    posBorder: "#62EC94",
+    posSymbol: "",
+    negDelta: "#FF9CA6",
+    negBorder: "#FF6C6C",
+    negSymbol: "",
+    stabRing: "#74DCFF",
+    stabCore: "#FFE484",
+    elements: Object.freeze({
+      FIRE: "#ff7a33",
+      ICE: "#6ee8ff",
+      SHOCK: "#b394ff",
+      POISON: "#5eff8a",
+      LIGHT: "#fff099",
+      DARK: "#d870ff",
+    }),
+  }),
+  DEUTERANOPIA: Object.freeze({
+    id: "DEUTERANOPIA",
+    label: "Deuteranopia (Cyan / Vermilion)",
+    playerHp: "#56B4E9",
+    playerHpHi: "#9EE0FF",
+    playerHpLo: "#0072B2",
+    enemyHp: "#D55E00",
+    enemyHpHi: "#FF9848",
+    enemyHpLo: "#7F3600",
+    posDelta: "#56B4E9",
+    posBorder: "#56B4E9",
+    posSymbol: "▲",
+    negDelta: "#D55E00",
+    negBorder: "#E69F00",
+    negSymbol: "▼",
+    stabRing: "#F0E442",
+    stabCore: "#56B4E9",
+    elements: Object.freeze({
+      FIRE: "#D55E00",
+      ICE: "#56B4E9",
+      SHOCK: "#CC79A7",
+      POISON: "#E69F00",
+      LIGHT: "#F0E442",
+      DARK: "#8CA6FF",
+    }),
+  }),
+  PROTANOPIA: Object.freeze({
+    id: "PROTANOPIA",
+    label: "Protanopia (Cyan / Amber)",
+    playerHp: "#56B4E9",
+    playerHpHi: "#A8E6FF",
+    playerHpLo: "#0072B2",
+    enemyHp: "#E69F00",
+    enemyHpHi: "#FFD466",
+    enemyHpLo: "#8C5E00",
+    posDelta: "#56B4E9",
+    posBorder: "#56B4E9",
+    posSymbol: "▲",
+    negDelta: "#E69F00",
+    negBorder: "#E69F00",
+    negSymbol: "▼",
+    stabRing: "#F0E442",
+    stabCore: "#FFFFFF",
+    elements: Object.freeze({
+      FIRE: "#E69F00",
+      ICE: "#56B4E9",
+      SHOCK: "#CC79A7",
+      POISON: "#F0E442",
+      LIGHT: "#FFFFFF",
+      DARK: "#9FA8DA",
+    }),
+  }),
+  TRITANOPIA: Object.freeze({
+    id: "TRITANOPIA",
+    label: "Tritanopia (Cyan / Vermilion / Magenta)",
+    playerHp: "#56B4E9",
+    playerHpHi: "#B2EBF2",
+    playerHpLo: "#009E73",
+    enemyHp: "#D55E00",
+    enemyHpHi: "#FF8A65",
+    enemyHpLo: "#7F2F00",
+    posDelta: "#56B4E9",
+    posBorder: "#56B4E9",
+    posSymbol: "▲",
+    negDelta: "#D55E00",
+    negBorder: "#D55E00",
+    negSymbol: "▼",
+    stabRing: "#CC79A7",
+    stabCore: "#FFFFFF",
+    elements: Object.freeze({
+      FIRE: "#D55E00",
+      ICE: "#56B4E9",
+      SHOCK: "#CC79A7",
+      POISON: "#009E73",
+      LIGHT: "#FFE8F0",
+      DARK: "#CE93D8",
+    }),
+  }),
+});
+
+export function normalizeColorblindMode(mode) {
+  const raw = String(mode || "NONE").trim().toUpperCase();
+  return COLORBLIND_MODES.includes(raw) ? raw : "NONE";
+}
+
+export function normalizeSubtitleSize(size) {
+  const raw = String(size || "STANDARD").trim().toUpperCase();
+  return SUBTITLE_SIZES.includes(raw) ? raw : "STANDARD";
+}
+
+export function normalizeReducedMotionScale(scale, fallback = 1.0) {
+  if (scale === undefined || scale === null || scale === "") return fallback;
+  if (typeof scale === "string") {
+    const up = scale.trim().toUpperCase();
+    if (up === "OFF" || up === "NONE") return 0.0;
+    if (up === "HALF" || up === "REDUCED") return 0.5;
+    if (up === "FULL" || up === "ON") return 1.0;
+  }
+  const n = Number(scale);
+  if (!Number.isFinite(n)) return fallback;
+  if (n <= 0.25) return 0.0;
+  if (n <= 0.75) return 0.5;
+  return 1.0;
+}
+
+export function resolveColorblindPalette(mode = "NONE") {
+  const norm = normalizeColorblindMode(mode);
+  return COLORBLIND_PALETTES[norm] || COLORBLIND_PALETTES.NONE;
+}
+
 export const SPELL_GLYPH_LABELS = Object.freeze({
   fire: Object.freeze({
     symbol: "O",
@@ -252,6 +398,9 @@ export class CombatHUD {
       coachingHintsEnabled: true,
       activeCoachingSkill: null,
       coachingDemonstrations: { PARRY: 0, DODGE: 0, BLOCK: 0, STAB: 0, MAGIC: 0, SUPER: 0 },
+      colorblindMode: "NONE",
+      reducedMotionScale: 1.0,
+      subtitleSize: "STANDARD",
     };
   }
 
@@ -360,6 +509,8 @@ export class CombatHUD {
       this._activeMainCallout.remove();
       this._activeMainCallout = null;
     }
+    const cbMode = normalizeColorblindMode(this.state.colorblindMode);
+    const cbPal = resolveColorblindPalette(cbMode);
     const banner = doc.createElement("div");
     banner.className = "ib-callout-banner ib-combat-callout";
     if (tone === "ultra" || upper.includes("ULTRA")) {
@@ -367,14 +518,25 @@ export class CombatHUD {
     } else if (tone === "mega" || upper.includes("MEGA")) {
       banner.classList.add("is-mega");
     } else {
-      const palette = {
-        silver: "#e8f2ff",
-        blue: "#6cd8ff",
-        cyan: "#74dcff",
-        gold: "#ffe28c",
-        crimson: "#ff4848",
-      };
-      banner.style.color = palette[tone] || palette.cyan;
+      const palette =
+        cbMode === "NONE"
+          ? {
+              silver: "#e8f2ff",
+              blue: "#6cd8ff",
+              cyan: "#74dcff",
+              gold: "#ffe28c",
+              crimson: "#ff4848",
+            }
+          : {
+              silver: "#e8f2ff",
+              blue: cbPal.playerHp,
+              cyan: cbPal.playerHp,
+              gold: cbPal.stabRing,
+              crimson: cbPal.enemyHp,
+            };
+      const resolvedCol = palette[tone] || palette.cyan;
+      banner.style.color = resolvedCol;
+      banner.setAttribute("data-callout-color", resolvedCol);
     }
     banner.textContent = text;
     this._activeMainCallout = banner;
@@ -407,8 +569,12 @@ export class CombatHUD {
       : Number(amount);
     const totalNum = Math.abs(Math.round(Number.isFinite(rawNumeric) ? rawNumeric : 0));
 
+    const cbMode = normalizeColorblindMode(this.state.colorblindMode);
+    const cbPal = resolveColorblindPalette(cbMode);
     if (normElem === "heal") {
-      numEl.style.color = "#4ed16e";
+      const healColor = cbMode === "NONE" ? "#4ed16e" : cbPal.playerHp;
+      numEl.style.color = healColor;
+      numEl.setAttribute("data-elem-color", healColor);
       numEl.textContent = `+${totalNum}`;
       this.nodes.fxLayer.appendChild(numEl);
       setTimeout(() => numEl.remove(), 680);
@@ -416,6 +582,9 @@ export class CombatHUD {
     }
 
     const elemSpec = resolveElementalHitBadgeSpec(rawElem);
+    const activeElemColor = elemSpec
+      ? (cbMode === "NONE" ? elemSpec.color : (cbPal.elements[elemSpec.key] || elemSpec.color))
+      : null;
     const rawElemDmg =
       opts.elementalDamage ??
       opts.elemHitDmg ??
@@ -452,16 +621,17 @@ export class CombatHUD {
         pillSpan.setAttribute("data-elem-resisted", "true");
         pillSpan.textContent = "RESISTED";
       } else {
+        const resolvedColor = activeElemColor || elemSpec.color;
         pillSpan.className = `ib-elem-hit-pill is-elem-${elemSpec.key.toLowerCase()}`;
         pillSpan.setAttribute("data-elem-type", elemSpec.key);
-        pillSpan.setAttribute("data-elem-color", elemSpec.color);
-        pillSpan.style.color = elemSpec.color;
-        pillSpan.style.setProperty?.("--elem-color", elemSpec.color);
+        pillSpan.setAttribute("data-elem-color", resolvedColor);
+        pillSpan.style.color = resolvedColor;
+        pillSpan.style.setProperty?.("--elem-color", resolvedColor);
         pillSpan.textContent = `+${elemDmg} ${elemSpec.icon}`;
       }
       numEl.appendChild(pillSpan);
     } else {
-      numEl.style.color = elemSpec ? elemSpec.color : "#ffffff";
+      numEl.style.color = activeElemColor || "#ffffff";
       numEl.textContent = `-${totalNum}`;
     }
 
@@ -750,12 +920,22 @@ export class CombatHUD {
   _syncDOM() {
     if (!this.nodes) return;
     const s = this.state;
+    const cbMode = normalizeColorblindMode(s.colorblindMode);
+    const cbPal = resolveColorblindPalette(cbMode);
+    const motionScale = normalizeReducedMotionScale(s.reducedMotionScale, 1.0);
+    this.el?.setAttribute?.("data-colorblind-mode", cbMode);
+    this.el?.setAttribute?.("data-reduced-motion-scale", motionScale.toFixed(1));
 
     const pPct = Math.max(0, Math.min(100, (s.playerHP / Math.max(1, s.playerMaxHP)) * 100));
     const tPct = Math.max(0, Math.min(100, (s.titanHP / Math.max(1, s.titanMaxHP)) * 100));
 
     // Preserve orange damage-drain trail for 130ms when HP drops, then CSS transitions smoothly!
     this.nodes.playerFill.style.width = `${pPct.toFixed(1)}%`;
+    this.nodes.playerFill.setAttribute("data-hp-color", cbPal.playerHp);
+    this.nodes.playerFill.style.background =
+      cbMode === "NONE"
+        ? ""
+        : `linear-gradient(180deg, ${cbPal.playerHpHi} 0%, ${cbPal.playerHp} 52%, ${cbPal.playerHpLo} 100%)`;
     this.nodes.playerNum.textContent = `${Math.max(0, Math.ceil(s.playerHP))}`;
     if (pPct >= this._ghostPlayerPct) {
       this._ghostPlayerPct = pPct;
@@ -769,6 +949,11 @@ export class CombatHUD {
     }
 
     this.nodes.titanFill.style.width = `${tPct.toFixed(1)}%`;
+    this.nodes.titanFill.setAttribute("data-hp-color", cbPal.enemyHp);
+    this.nodes.titanFill.style.background =
+      cbMode === "NONE"
+        ? ""
+        : `linear-gradient(180deg, ${cbPal.enemyHpHi} 0%, ${cbPal.enemyHp} 52%, ${cbPal.enemyHpLo} 100%)`;
     this.nodes.titanNum.textContent = `${Math.max(0, Math.ceil(s.titanHP))}`;
     const titanRatio = s.titanMaxHP > 0 ? s.titanHP / s.titanMaxHP : 1.0;
     const isBossEnraged = Boolean(s.bossEnraged || (s.titanHP > 0 && titanRatio < 0.35));
@@ -964,8 +1149,11 @@ export class CombatHUD {
 
     if (this.state.stabReticle) {
       const sr = this.state.stabReticle;
+      const cbPal = resolveColorblindPalette(this.state.colorblindMode);
       const stab = doc.createElement("div");
       stab.className = "ib-stab-reticle";
+      stab.setAttribute("data-stab-ring-color", cbPal.stabRing);
+      stab.style.setProperty?.("--ib-stab-ring-color", cbPal.stabRing);
       stab.style.left = `${Math.round((sr.screenX ?? 0.54) * 100)}%`;
       stab.style.top = `${Math.round((sr.screenY ?? 0.48) * 100)}%`;
       const scale = 0.55 + 0.55 * Math.max(0, Math.min(1, sr.remainingPct ?? 1));
@@ -1202,6 +1390,10 @@ export class CombatHUD {
     this.nodes.pauseHost.innerHTML = "";
     if (!this.pauseModalOpen) return;
 
+    const cbMode = normalizeColorblindMode(this.state.colorblindMode);
+    const motionStr = normalizeReducedMotionScale(this.state.reducedMotionScale, 1.0).toFixed(1);
+    const subSize = normalizeSubtitleSize(this.state.subtitleSize);
+
     const modal = doc.createElement("div");
     modal.className = "ib-modal-backdrop";
     modal.style.zIndex = "40";
@@ -1231,6 +1423,30 @@ export class CombatHUD {
           <label class="ib-settings-row">
             <span>COACHING HINTS (BL1)</span>
             <input type="checkbox" ${this.state.coachingHintsEnabled ? "checked" : ""} data-opt-coaching />
+          </label>
+          <label class="ib-settings-row">
+            <span>COLORBLIND HUD</span>
+            <select data-opt-colorblind class="ib-opt-select">
+              <option value="NONE" ${cbMode === "NONE" ? "selected" : ""}>Off (Default)</option>
+              <option value="DEUTERANOPIA" ${cbMode === "DEUTERANOPIA" ? "selected" : ""}>Deuteranopia</option>
+              <option value="PROTANOPIA" ${cbMode === "PROTANOPIA" ? "selected" : ""}>Protanopia</option>
+              <option value="TRITANOPIA" ${cbMode === "TRITANOPIA" ? "selected" : ""}>Tritanopia</option>
+            </select>
+          </label>
+          <label class="ib-settings-row">
+            <span>CAMERA MOTION</span>
+            <select data-opt-reduced-motion class="ib-opt-select">
+              <option value="1.0" ${motionStr === "1.0" ? "selected" : ""}>100% (Full)</option>
+              <option value="0.5" ${motionStr === "0.5" ? "selected" : ""}>50% (Reduced)</option>
+              <option value="0.0" ${motionStr === "0.0" ? "selected" : ""}>0% (Off)</option>
+            </select>
+          </label>
+          <label class="ib-settings-row" style="grid-column: 1 / -1;">
+            <span>SUBTITLE SIZE</span>
+            <select data-opt-subtitle-size class="ib-opt-select">
+              <option value="STANDARD" ${subSize === "STANDARD" ? "selected" : ""}>Standard (100%)</option>
+              <option value="LARGE" ${subSize === "LARGE" ? "selected" : ""}>Large (125%)</option>
+            </select>
           </label>
         </div>
         <div class="ib-controls-ref-card" data-controls-ref>
@@ -1285,6 +1501,24 @@ export class CombatHUD {
       const enabled = e?.target?.checked !== undefined ? Boolean(e.target.checked) : !this.state.coachingHintsEnabled;
       this.update({ coachingHintsEnabled: enabled });
       this.onAction("SET_COACHING_HINTS", { enabled });
+    });
+    modal.querySelector("[data-opt-colorblind]")?.addEventListener("change", (e) => {
+      const colorblindMode = normalizeColorblindMode(e?.target?.value);
+      this.audio?.playSFX?.("ui_tap");
+      this.update({ colorblindMode });
+      this.onAction("SET_ACCESSIBILITY_OPTIONS", { colorblindMode });
+    });
+    modal.querySelector("[data-opt-reduced-motion]")?.addEventListener("change", (e) => {
+      const reducedMotionScale = normalizeReducedMotionScale(e?.target?.value, 1.0);
+      this.audio?.playSFX?.("ui_tap");
+      this.update({ reducedMotionScale });
+      this.onAction("SET_ACCESSIBILITY_OPTIONS", { reducedMotionScale });
+    });
+    modal.querySelector("[data-opt-subtitle-size]")?.addEventListener("change", (e) => {
+      const subtitleSize = normalizeSubtitleSize(e?.target?.value);
+      this.audio?.playSFX?.("ui_tap");
+      this.update({ subtitleSize });
+      this.onAction("SET_ACCESSIBILITY_OPTIONS", { subtitleSize });
     });
     modal.querySelector("[data-resume]")?.addEventListener("click", () => {
       this.pauseModalOpen = false;

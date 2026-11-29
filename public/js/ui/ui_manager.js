@@ -7,12 +7,32 @@
 import { TitleScreen } from "./title_screen.js";
 import { CutscenePlayer } from "./cutscene_player.js";
 import { ExplorationHUD } from "./exploration_hud.js";
-import { CombatHUD } from "./combat_hud.js";
+import {
+  CombatHUD,
+  COLORBLIND_MODES,
+  SUBTITLE_SIZES,
+  REDUCED_MOTION_SCALES,
+  COLORBLIND_PALETTES,
+  normalizeColorblindMode,
+  normalizeReducedMotionScale,
+  normalizeSubtitleSize,
+  resolveColorblindPalette,
+} from "./combat_hud.js";
 import { CharacterStoreUI } from "./character_store_ui.js";
 import { VictoryDefeatModals } from "./victory_defeat_modals.js";
 import { ArenaPvPHUD } from "./arena_pvp_hud.js";
 import { resolveIB1MusicTrack } from "../audio/webaudio_mixer.js";
 import { SaveSystem } from "../world/save_system.js";
+
+export {
+  COLORBLIND_MODES,
+  SUBTITLE_SIZES,
+  REDUCED_MOTION_SCALES,
+  COLORBLIND_PALETTES,
+  resolveColorblindPalette,
+};
+
+export const ACCESSIBILITY_STORAGE_KEY = "ib1_2010_accessibility_options";
 
 export const UI_SCREENS = Object.freeze({
   TITLE: "TITLE",
@@ -117,6 +137,8 @@ export class UIManager {
     this.listeners = new Map();
     this._toastTimer = null;
     this._gamepadCleanup = null;
+    this._applyingAccessibility = false;
+    this.accessibilityOptions = this._loadPersistedAccessibilityOptions(root);
 
     const dispatch = (action, payload) => this.emit(action, payload);
 
@@ -187,11 +209,159 @@ export class UIManager {
       this.characterStoreUI?.update?.({ coachingHintsEnabled: enabled });
     });
 
+    // Cycle 23: Sync AAA Accessibility & Player Comfort options across Store OPTIONS, Combat PAUSE & Cutscenes
+    this.on("SET_ACCESSIBILITY_OPTIONS", (payload) => {
+      if (this._applyingAccessibility) return;
+      this.setAccessibilityOptions(payload || {}, { fromSubScreenEvent: true });
+    });
+
     // Cycle 21: Bind window `gamepadconnected` / `gamepaddisconnected` events for live HUD adaptation & toast
     this._bindGamepadEvents(doc?.defaultView || (typeof window !== "undefined" ? window : null));
     this.root.setAttribute?.("data-input-mode", this.inputMode);
+    this._syncAccessibilityAttributes();
+    this.combatHUD?.update?.({
+      colorblindMode: this.accessibilityOptions.colorblindMode,
+      reducedMotionScale: this.accessibilityOptions.reducedMotionScale,
+      subtitleSize: this.accessibilityOptions.subtitleSize,
+    });
+    this.characterStoreUI?.update?.({
+      colorblindMode: this.accessibilityOptions.colorblindMode,
+      reducedMotionScale: this.accessibilityOptions.reducedMotionScale,
+      subtitleSize: this.accessibilityOptions.subtitleSize,
+    });
 
     return this;
+  }
+
+  _loadPersistedAccessibilityOptions(rootHint = null) {
+    const win =
+      rootHint?.ownerDocument?.defaultView ||
+      this.root?.ownerDocument?.defaultView ||
+      (typeof window !== "undefined" ? window : null);
+    let prefersReduced = false;
+    try {
+      prefersReduced = Boolean(win?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+    } catch {}
+    const defaults = {
+      colorblindMode: "NONE",
+      reducedMotionScale: prefersReduced ? 0.0 : 1.0,
+      subtitleSize: "STANDARD",
+    };
+    try {
+      const backend =
+        this.saveSystem?.storageBackend ||
+        this.saveSystem?.storage ||
+        (typeof localStorage !== "undefined" ? localStorage : null);
+      const raw = backend?.getItem?.(ACCESSIBILITY_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          return {
+            colorblindMode: normalizeColorblindMode(parsed.colorblindMode ?? defaults.colorblindMode),
+            reducedMotionScale: normalizeReducedMotionScale(
+              parsed.reducedMotionScale,
+              defaults.reducedMotionScale
+            ),
+            subtitleSize: normalizeSubtitleSize(parsed.subtitleSize ?? defaults.subtitleSize),
+          };
+        }
+      }
+    } catch {}
+    return defaults;
+  }
+
+  _syncAccessibilityAttributes() {
+    const opts = this.accessibilityOptions || {
+      colorblindMode: "NONE",
+      reducedMotionScale: 1.0,
+      subtitleSize: "STANDARD",
+    };
+    const pal = resolveColorblindPalette(opts.colorblindMode);
+    const motionStr = opts.reducedMotionScale.toFixed(1);
+    const subScaleStr = opts.subtitleSize === "LARGE" ? "1.25" : "1";
+
+    for (const target of [
+      this.root,
+      this.combatHUD?.el,
+      this.characterStoreUI?.el,
+      this.cutscenePlayer?.el,
+    ]) {
+      if (!target) continue;
+      target.setAttribute?.("data-colorblind-mode", opts.colorblindMode);
+      target.setAttribute?.("data-reduced-motion-scale", motionStr);
+      target.setAttribute?.("data-subtitle-size", opts.subtitleSize);
+    }
+
+    for (const styleHost of [this.root?.style, this.root?.ownerDocument?.documentElement?.style]) {
+      if (!styleHost?.setProperty) continue;
+      styleHost.setProperty("--ib-cb-player-hp", pal.playerHp);
+      styleHost.setProperty("--ib-cb-enemy-hp", pal.enemyHp);
+      styleHost.setProperty("--ib-cb-pos-delta", pal.posDelta);
+      styleHost.setProperty("--ib-cb-neg-delta", pal.negDelta);
+      styleHost.setProperty("--ib-cb-stab-ring", pal.stabRing);
+      styleHost.setProperty("--ib-subtitle-scale", subScaleStr);
+      styleHost.setProperty("--ib-motion-scale", motionStr);
+    }
+  }
+
+  setAccessibilityOptions(patch = {}, { fromSubScreenEvent = false } = {}) {
+    const prev = this.accessibilityOptions || {
+      colorblindMode: "NONE",
+      reducedMotionScale: 1.0,
+      subtitleSize: "STANDARD",
+    };
+    const next = {
+      colorblindMode:
+        patch?.colorblindMode !== undefined
+          ? normalizeColorblindMode(patch.colorblindMode)
+          : prev.colorblindMode,
+      reducedMotionScale:
+        patch?.reducedMotionScale !== undefined
+          ? normalizeReducedMotionScale(patch.reducedMotionScale, prev.reducedMotionScale)
+          : prev.reducedMotionScale,
+      subtitleSize:
+        patch?.subtitleSize !== undefined
+          ? normalizeSubtitleSize(patch.subtitleSize)
+          : prev.subtitleSize,
+    };
+    this.accessibilityOptions = next;
+
+    try {
+      const backend =
+        this.saveSystem?.storageBackend ||
+        this.saveSystem?.storage ||
+        (typeof localStorage !== "undefined" ? localStorage : null);
+      backend?.setItem?.(ACCESSIBILITY_STORAGE_KEY, JSON.stringify(next));
+    } catch {}
+
+    this._syncAccessibilityAttributes();
+    this.combatHUD?.update?.({
+      colorblindMode: next.colorblindMode,
+      reducedMotionScale: next.reducedMotionScale,
+      subtitleSize: next.subtitleSize,
+    });
+    this.characterStoreUI?.update?.({
+      colorblindMode: next.colorblindMode,
+      reducedMotionScale: next.reducedMotionScale,
+      subtitleSize: next.subtitleSize,
+    });
+
+    const eventPayload = {
+      ...(patch && typeof patch === "object" ? patch : {}),
+      ...next,
+    };
+    this._applyingAccessibility = true;
+    try {
+      this.emit("ACCESSIBILITY_CHANGED", eventPayload);
+      this.emit("ACCESSIBILITY_OPTIONS_CHANGED", eventPayload);
+    } finally {
+      this._applyingAccessibility = false;
+    }
+    return this.getAccessibilityOptions();
+  }
+
+  getAccessibilityOptions() {
+    return { ...this.accessibilityOptions };
   }
 
   setInputMode(mode = "TOUCH") {
@@ -646,10 +816,13 @@ export function auditScreenViewportCell(ui, screenKey, vpSpec, { catalog = [] } 
         },
       });
       mountedNodeCount = ui.cutscenePlayer.el.querySelectorAll("button").length;
+      const isLargeSub = ui.getAccessibilityOptions?.()?.subtitleSize === "LARGE";
       const chapW = isCompact ? Math.min(268, W * 0.40) : Math.min(372, W * 0.38);
       const hudW = isCompact ? Math.min(268, W * 0.40) : Math.min(368, W * 0.38);
-      const subW = isQhd ? Math.min(820, W * 0.56) : isCompact ? Math.min(520, W * 0.76) : Math.min(660, W * 0.70);
-      const subH = isCompact ? 62 : 76;
+      const subW = isLargeSub
+        ? (isQhd ? Math.min(980, W * 0.64) : isCompact ? Math.min(580, W * 0.84) : Math.min(780, W * 0.78))
+        : (isQhd ? Math.min(820, W * 0.56) : isCompact ? Math.min(520, W * 0.76) : Math.min(660, W * 0.70));
+      const subH = isLargeSub ? Math.round((isCompact ? 62 : 76) * 1.25) : (isCompact ? 62 : 76);
       const hudH = isCompact ? 36 : 40;
       namedBoxes = [
         ["chapterPlate", rectBox(sl, st + 10, chapW, isCompact ? 48 : 56)],

@@ -38,7 +38,8 @@ sys.path.insert(0, str(WORKSPACE / "tools"))
 import render_glb_preview as rprev
 
 EQUIP_DIR = WORKSPACE / "public" / "assets" / "models" / "equipment"
-PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter08_9armors_6poses_deformation.png"
+PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter08_9armors_extreme_poses.png"
+PREVIEW_LEGACY_OUT = WORKSPACE / "build" / "previews" / "iter08_9armors_6poses_deformation.png"
 PREVIEW_ITER16_OUT = WORKSPACE / "build" / "previews" / "iter16_9armors_6poses_deformation.png"
 REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_08_9armors_extreme_poses_report.json"
 
@@ -137,6 +138,19 @@ def main() -> None:
     global_max_macro_stretch = 0.0
     global_max_p99_stretch = 0.0
     global_min_blade_torso_m = 999.0
+    octant_slash_checks = 0
+    max_octant_macro_stretch = 0.0
+    min_octant_blade_torso_m = 999.0
+    octant_clips = (
+        "Slash_L2R",
+        "Slash_DL2UR",
+        "Slash_D2U",
+        "Slash_DR2UL",
+        "Slash_R2L",
+        "Slash_UR2DL",
+        "Slash_U2D",
+        "Slash_UL2DR",
+    )
 
     for arm_id, arm_name, hid, wid, sid in ARMOR_LOADOUTS:
         asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"siris_{arm_id}.glb")
@@ -214,7 +228,7 @@ def main() -> None:
 
             global_max_macro_stretch = max(global_max_macro_stretch, cell_max_macro_stretch)
             global_max_p99_stretch = max(global_max_p99_stretch, cell_p99_stretch)
-            if cell_spike_tris > 0 or cell_max_macro_stretch > 2.8 or cell_p99_stretch > 2.8:
+            if cell_spike_tris > 0 or cell_max_macro_stretch > 1.85 or cell_p99_stretch > 1.85:
                 spike_failures.append(
                     f"{arm_id}@{req_pose}: spikes={cell_spike_tris} maxMacroStretch={cell_max_macro_stretch:.3f}x P99={cell_p99_stretch:.3f}x maxEdge={cell_max_abs_edge_m:.3f}m"
                 )
@@ -282,21 +296,54 @@ def main() -> None:
                 "minBladeTorsoDistMeters": round(min_bt_dist, 4),
             })
 
+        # Also verify Cycle 19-22 8-Octant `Slash_*` mid-cut apex (`t=0.45s`) deformation & clearance across all 9 armors!
+        for oc_name in octant_clips:
+            octant_slash_checks += 1
+            wm_oc = asc.evaluate_world_nodes(oc_name, 0.45)
+            dcs_oc, _, _ = asc.collect_posed_drawcalls(oc_name, 0.45)
+            for (pairs, rl), pdc in zip(rest_edges, dcs_oc):
+                pv = pdc["v_world"]
+                pl = np.linalg.norm(pv[pairs[:, 0]] - pv[pairs[:, 1]], axis=-1)
+                valid = rl > 0.004
+                ratios = np.where(valid, pl / np.maximum(rl, 1e-5), 1.0)
+                p99_oc = float(np.percentile(ratios[valid], 99.0))
+                macro_m = valid & (pl > 0.160)
+                m_str_oc = float(ratios[macro_m].max()) if np.any(macro_m) else p99_oc
+                max_octant_macro_stretch = max(max_octant_macro_stretch, m_str_oc)
+                if m_str_oc > 1.85:
+                    spike_failures.append(f"{arm_id}@{oc_name}: maxMacroStretch={m_str_oc:.3f}x > 1.85x")
+            t_segs_oc = [
+                (wm_oc[pel_idx][:3, 3], wm_oc[sp1_idx][:3, 3]),
+                (wm_oc[sp1_idx][:3, 3], wm_oc[sp2_idx][:3, 3]),
+                (wm_oc[sp2_idx][:3, 3], wm_oc[sp3_idx][:3, 3]),
+            ]
+            for by in np.linspace(0.20, 1.02, 12):
+                pb = (wm_oc[wpn_idx] @ np.array([0.0, float(by), 0.0, 1.0], dtype=np.float32))[:3]
+                d_oc = min(point_to_segment_dist(pb, sa, sb) for sa, sb in t_segs_oc)
+                min_octant_blade_torso_m = min(min_octant_blade_torso_m, d_oc)
+                if d_oc <= 0.160:
+                    blade_torso_failures.append(f"{arm_id}@{oc_name}: minBladeTorso={d_oc:.3f}m <= 0.160m")
+
         rows_img.append(np.concatenate(row_cells, axis=1))
 
     sheet = np.concatenate(rows_img, axis=0)
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(sheet).save(PREVIEW_OUT, format="PNG")
-    Image.fromarray(sheet).save(PREVIEW_ITER16_OUT, format="PNG")
+    pil_sheet = Image.fromarray(sheet)
+    pil_sheet.save(PREVIEW_OUT, format="PNG")
+    pil_sheet.save(PREVIEW_LEGACY_OUT, format="PNG")
+    pil_sheet.save(PREVIEW_ITER16_OUT, format="PNG")
 
     report = {
         "cellsAudited": len(cell_reports),
         "armorsAudited": len(ARMOR_LOADOUTS),
         "posesAudited": [p[0] for p in EXTREME_POSES],
+        "octantSlashChecks": octant_slash_checks,
         "summaryMetrics": {
             "maxMacroEdgeStretchRatio": round(global_max_macro_stretch, 4),
             "maxP99AllEdgeStretchRatio": round(global_max_p99_stretch, 4),
             "minBladeTorsoDistMeters": round(global_min_blade_torso_m, 4),
+            "maxOctantSlashMacroStretchRatio": round(max_octant_macro_stretch, 4),
+            "minOctantSlashBladeTorsoMeters": round(min_octant_blade_torso_m, 4),
             "nanMatrixCount": len(nan_failures),
             "spikeFailureCount": len(spike_failures),
             "bladeTorsoFailureCount": len(blade_torso_failures),
@@ -314,9 +361,9 @@ def main() -> None:
     REPORT_OUT.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     print(
-        f"[audit_9armors_extreme_poses] Audited {len(cell_reports)}/54 cells (9 armors x 6 extreme poses) in {report['elapsedSec']}s | "
-        f"maxMacroStretch={global_max_macro_stretch:.3f}x (<=2.8x) | maxP99={global_max_p99_stretch:.3f}x | "
-        f"minBladeTorso={global_min_blade_torso_m:.3f}m (>0.16m)"
+        f"[audit_9armors_extreme_poses] Audited {len(cell_reports)}/54 cells + {octant_slash_checks}/72 octant slashes in {report['elapsedSec']}s | "
+        f"maxMacroStretch={global_max_macro_stretch:.3f}x (<=1.85x) | maxP99={global_max_p99_stretch:.3f}x | "
+        f"minBladeTorso={global_min_blade_torso_m:.3f}m (>0.16m) | octantMaxStretch={max_octant_macro_stretch:.3f}x"
     )
     print(
         f"[audit_9armors_extreme_poses] Failures: NaN={len(nan_failures)}, Spikes={len(spike_failures)}, BladeTorso={len(blade_torso_failures)}"

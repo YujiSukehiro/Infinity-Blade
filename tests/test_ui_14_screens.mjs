@@ -26,6 +26,11 @@ import {
   UI_SCREENS,
   RESPONSIVE_5_VIEWPORTS,
   ALL_14_SCREEN_LAYOUT_IDS,
+  COLORBLIND_MODES,
+  SUBTITLE_SIZES,
+  REDUCED_MOTION_SCALES,
+  COLORBLIND_PALETTES,
+  auditScreenViewportCell,
   auditAll70ScreenViewportCells,
 } from "../public/js/ui/ui_manager.js";
 import {
@@ -1745,5 +1750,203 @@ test("16. Cycle 22 Exhaustive 5-Viewport × 14-Screen (70/70 Cells) Responsive Z
   }
 
   assert.equal(storeCells.length, 10, "Expected 2 Store views × 5 viewports = 10 Store stage clearance audits");
+  ui.destroy();
+});
+
+test("17. Cycle 23 AAA Accessibility & Player Comfort Suite (Okabe-Ito Colorblind HUD Palettes, Reduced Motion 1.0/0.5/0.0, Large 125% Subtitles 5-Viewport Zero-Overlap & Options/Pause Sync)", () => {
+  // 1) Canonical exports & WCAG AA Okabe-Ito palette definitions
+  assert.deepEqual(COLORBLIND_MODES, ["NONE", "DEUTERANOPIA", "PROTANOPIA", "TRITANOPIA"]);
+  assert.deepEqual(SUBTITLE_SIZES, ["STANDARD", "LARGE"]);
+  assert.deepEqual(REDUCED_MOTION_SCALES, [1.0, 0.5, 0.0]);
+  assert.equal(COLORBLIND_PALETTES.DEUTERANOPIA.playerHp, "#56B4E9");
+  assert.equal(COLORBLIND_PALETTES.DEUTERANOPIA.enemyHp, "#D55E00");
+  assert.equal(COLORBLIND_PALETTES.PROTANOPIA.playerHp, "#56B4E9");
+  assert.equal(COLORBLIND_PALETTES.PROTANOPIA.enemyHp, "#E69F00");
+  assert.equal(COLORBLIND_PALETTES.TRITANOPIA.playerHp, "#56B4E9");
+  assert.equal(COLORBLIND_PALETTES.TRITANOPIA.enemyHp, "#D55E00");
+
+  const saveSys = new SaveSystem();
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer(), saveSystem: saveSys });
+  const events = [];
+  ui.on("SET_ACCESSIBILITY_OPTIONS", (p) => events.push({ ev: "SET", ...p }));
+  ui.on("ACCESSIBILITY_CHANGED", (p) => events.push({ ev: "ACC_CHANGED", ...p }));
+  ui.on("ACCESSIBILITY_OPTIONS_CHANGED", (p) => events.push({ ev: "CHANGED", ...p }));
+
+  // Default accessibility options
+  assert.deepEqual(ui.getAccessibilityOptions(), {
+    colorblindMode: "NONE",
+    reducedMotionScale: 1.0,
+    subtitleSize: "STANDARD",
+  });
+  assert.equal(root.getAttribute("data-colorblind-mode"), "NONE");
+  assert.equal(root.getAttribute("data-reduced-motion-scale"), "1.0");
+  assert.equal(root.getAttribute("data-subtitle-size"), "STANDARD");
+
+  // 2) Verify all 4 Colorblind palettes remap Player HP, Enemy HP, Store `+ATK/-SHD` ▲/▼ deltas, Stab reticle & Elemental tints
+  const wpnHi = ALL_ITEMS.find((it) => it.id === "wpn_10") || { id: "wpn_hi", category: "weapon", name: "Claymourn", stats: { attack: 18 } };
+  const shdLo = { id: "shd_weak", category: "shield", name: "Cracked Buckler", price: 100, stats: { shield: 4 } };
+  const shdEq = ALL_ITEMS.find((it) => it.id === "shd_01") || { id: "shd_01", category: "shield", name: "Wooden Shield", stats: { shield: 9 } };
+  const testCatalog = [ALL_ITEMS[0], wpnHi, shdEq, shdLo];
+
+  for (const mode of COLORBLIND_MODES) {
+    ui.setAccessibilityOptions({ colorblindMode: mode });
+    assert.equal(ui.getAccessibilityOptions().colorblindMode, mode);
+    assert.equal(root.getAttribute("data-colorblind-mode"), mode);
+
+    const pal = COLORBLIND_PALETTES[mode];
+    ui.showScreen(UI_SCREENS.COMBAT, { autoMusic: false });
+    ui.combatHUD.update({
+      playerHP: 540,
+      playerMaxHP: 600,
+      titanHP: 420,
+      titanMaxHP: 500,
+      stabReticle: { id: "cb_stab", screenX: 0.52, screenY: 0.50, remainingPct: 0.85 },
+    });
+    assert.equal(ui.combatHUD.nodes.playerFill.getAttribute("data-hp-color"), pal.playerHp);
+    assert.equal(ui.combatHUD.nodes.titanFill.getAttribute("data-hp-color"), pal.enemyHp);
+
+    const stabEl = ui.combatHUD.nodes.contextualLayer.querySelector(".ib-stab-reticle");
+    assert.ok(stabEl, `Expected stab reticle in ${mode}`);
+    assert.equal(stabEl.getAttribute("data-stab-ring-color"), pal.stabRing);
+
+    ui.combatHUD.showCallout("BLOCK BREAK!", "crimson");
+    const calloutEl = ui.combatHUD.nodes.fxLayer.querySelector(".ib-combat-callout");
+    assert.equal(
+      calloutEl.getAttribute("data-callout-color"),
+      mode === "NONE" ? "#ff4848" : pal.enemyHp
+    );
+
+    ui.combatHUD.showDamageNumber(120, { physicalDamage: 90, elementalDamage: 30, elementType: "FIRE" });
+    const elemPills = ui.combatHUD.nodes.fxLayer.querySelectorAll(".ib-elem-hit-pill");
+    const latestPill = elemPills[elemPills.length - 1];
+    assert.equal(latestPill.getAttribute("data-elem-color"), pal.elements.FIRE);
+
+    // Positive (`▲ +ATK`) & Negative (`▼ -SHD`) Store stat-delta pills
+    const posDeltas = computeItemStatDeltas(wpnHi, ALL_ITEMS[0], { colorblindMode: mode });
+    const negDeltas = computeItemStatDeltas(shdLo, shdEq, { colorblindMode: mode });
+    if (mode === "NONE") {
+      assert.equal(posDeltas[0].symbol, undefined);
+      assert.equal(negDeltas[0].symbol, undefined);
+      assert.equal(negDeltas[0].text.startsWith("▼"), false);
+    } else {
+      assert.equal(posDeltas[0].symbol, "▲");
+      assert.equal(posDeltas[0].color, "#56B4E9");
+      assert.ok(posDeltas[0].text.startsWith("▲ +"), `Expected ▲ prefix in ${mode}, got ${posDeltas[0].text}`);
+      assert.equal(negDeltas[0].symbol, "▼");
+      assert.ok(["#D55E00", "#E69F00"].includes(negDeltas[0].color));
+      assert.ok(negDeltas[0].text.startsWith("▼ -"), `Expected ▼ prefix in ${mode}, got ${negDeltas[0].text}`);
+    }
+
+    ui.characterStoreUI.update({
+      catalog: testCatalog,
+      equipped: { weapon: ALL_ITEMS[0].id, shield: shdEq.id, helmet: "hlm_01", armor: "arm_01", ring: null },
+      ownedIds: [ALL_ITEMS[0].id, shdEq.id],
+    });
+    ui.characterStoreUI.selectedItemId = shdLo.id;
+    ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "shield", viewMode: "STORE", openOptions: false, autoMusic: false });
+    const negPillEl = ui.characterStoreUI.el.querySelector(".ib-stat-delta-pill.is-neg");
+    assert.ok(negPillEl, `Expected .is-neg stat-delta pill in ${mode}`);
+    assert.equal(negPillEl.getAttribute("data-delta-symbol"), mode === "NONE" ? "" : "▼");
+  }
+
+  // 3) Verify Reduced Motion scales (`1.0`, `0.5`, `0.0`) + `prefers-reduced-motion: reduce` default
+  for (const scale of REDUCED_MOTION_SCALES) {
+    ui.setAccessibilityOptions({ reducedMotionScale: scale });
+    assert.equal(ui.getAccessibilityOptions().reducedMotionScale, scale);
+    assert.equal(root.getAttribute("data-reduced-motion-scale"), scale.toFixed(1));
+  }
+  const reducedDoc = createMockDoc();
+  reducedDoc.defaultView.matchMedia = (q) => ({ matches: q.includes("prefers-reduced-motion") });
+  const reducedRoot = reducedDoc.createElement("div");
+  const reducedUi = new UIManager({ root: reducedRoot, audio: new WebAudioMixer(), saveSystem: new SaveSystem() });
+  assert.equal(reducedUi.getAccessibilityOptions().reducedMotionScale, 0.0);
+  reducedUi.destroy();
+
+  // 4) Verify Large `125%` Subtitles (`[data-subtitle-size="LARGE"]`) + `0 px²` overlap across ALL 5 viewports (`667x375` -> `2560x1440`) & all 70 cells
+  ui.setAccessibilityOptions({
+    colorblindMode: "DEUTERANOPIA",
+    reducedMotionScale: 0.5,
+    subtitleSize: "LARGE",
+  });
+  assert.equal(root.getAttribute("data-subtitle-size"), "LARGE");
+  assert.equal(root.style["--ib-subtitle-scale"], "1.25");
+
+  for (const vp of RESPONSIVE_5_VIEWPORTS) {
+    const cutCell = auditScreenViewportCell(ui, "02_CUTSCENE", vp, { catalog: ALL_ITEMS });
+    assert.equal(
+      cutCell.maxPairOverlapPx2,
+      0,
+      `[LARGE 125% Subtitles @ ${vp.id}] Expected 0 px² overlap, got ${cutCell.maxPairOverlapPx2}`
+    );
+    assert.equal(
+      cutCell.clippedCount,
+      0,
+      `[LARGE 125% Subtitles @ ${vp.id}] Expected 0 clipped boxes, got ${cutCell.clippedCount}`
+    );
+    assert.equal(cutCell.ok, true);
+  }
+  const all70LargeCells = auditAll70ScreenViewportCells(ui, { catalog: ALL_ITEMS });
+  assert.equal(all70LargeCells.every((c) => c.ok && c.maxPairOverlapPx2 === 0 && c.clippedCount === 0), true);
+
+  // 5) Verify bidirectional Store OPTIONS <-> Combat PAUSE UI control sync & SaveSystem persistence
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { openOptions: true, autoMusic: false });
+  const storeCbSelect = ui.characterStoreUI.el.querySelector("[data-opt-colorblind]");
+  const storeMotionSelect = ui.characterStoreUI.el.querySelector("[data-opt-reduced-motion]");
+  const storeSubSelect = ui.characterStoreUI.el.querySelector("[data-opt-subtitle-size]");
+  assert.ok(storeCbSelect && storeMotionSelect && storeSubSelect, "Expected all 3 accessibility selects in Store OPTIONS");
+
+  storeCbSelect.value = "PROTANOPIA";
+  storeCbSelect.dispatch("change", { target: { value: "PROTANOPIA" } });
+  storeMotionSelect.value = "0.0";
+  storeMotionSelect.dispatch("change", { target: { value: "0.0" } });
+  storeSubSelect.value = "LARGE";
+  storeSubSelect.dispatch("change", { target: { value: "LARGE" } });
+
+  assert.deepEqual(ui.getAccessibilityOptions(), {
+    colorblindMode: "PROTANOPIA",
+    reducedMotionScale: 0.0,
+    subtitleSize: "LARGE",
+  });
+
+  // Open Combat PAUSE and verify Protanopia / 0.0 / LARGE are pre-selected & changing Pause updates Store!
+  ui.showScreen(UI_SCREENS.COMBAT, { autoMusic: false });
+  ui.combatHUD.pauseModalOpen = true;
+  ui.combatHUD.update({});
+  const pauseHtml = ui.combatHUD.nodes.pauseHost.allHtmlText();
+  assert.match(pauseHtml, /COLORBLIND HUD/);
+  assert.match(pauseHtml, /CAMERA MOTION/);
+  assert.match(pauseHtml, /SUBTITLE SIZE/);
+
+  const pauseCbSelect = ui.combatHUD.nodes.pauseHost.querySelector("[data-opt-colorblind]");
+  const pauseMotionSelect = ui.combatHUD.nodes.pauseHost.querySelector("[data-opt-reduced-motion]");
+  const pauseSubSelect = ui.combatHUD.nodes.pauseHost.querySelector("[data-opt-subtitle-size]");
+  assert.ok(pauseCbSelect && pauseMotionSelect && pauseSubSelect, "Expected all 3 accessibility selects in Combat PAUSE");
+
+  pauseCbSelect.dispatch("change", { target: { value: "TRITANOPIA" } });
+  pauseMotionSelect.dispatch("change", { target: { value: "0.5" } });
+  pauseSubSelect.dispatch("change", { target: { value: "STANDARD" } });
+
+  assert.deepEqual(ui.getAccessibilityOptions(), {
+    colorblindMode: "TRITANOPIA",
+    reducedMotionScale: 0.5,
+    subtitleSize: "STANDARD",
+  });
+  assert.equal(ui.characterStoreUI.state.colorblindMode, "TRITANOPIA");
+  assert.equal(ui.characterStoreUI.state.reducedMotionScale, 0.5);
+  assert.equal(ui.characterStoreUI.state.subtitleSize, "STANDARD");
+  assert.ok(events.length >= 6, "Expected accessibility change events emitted");
+
+  // Verify persistence across fresh UIManager mount sharing `saveSys`
+  const root2 = doc.createElement("div");
+  const ui2 = new UIManager({ root: root2, audio: new WebAudioMixer(), saveSystem: saveSys });
+  assert.deepEqual(ui2.getAccessibilityOptions(), {
+    colorblindMode: "TRITANOPIA",
+    reducedMotionScale: 0.5,
+    subtitleSize: "STANDARD",
+  });
+
+  ui2.destroy();
   ui.destroy();
 });

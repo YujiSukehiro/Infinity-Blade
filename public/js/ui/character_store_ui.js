@@ -15,7 +15,13 @@ import {
   buildLanPlayCardHTML,
   bindLanPlayControls,
 } from "./title_options_ui.js";
-import { SPELL_GLYPH_LABELS } from "./combat_hud.js";
+import {
+  SPELL_GLYPH_LABELS,
+  normalizeColorblindMode,
+  normalizeReducedMotionScale,
+  normalizeSubtitleSize,
+  resolveColorblindPalette,
+} from "./combat_hud.js";
 
 export const ELEMENT_BADGE_META = Object.freeze({
   fire: { icon: "🔥", label: "FIRE", cls: "is-elem-fire" },
@@ -42,8 +48,10 @@ export const STORE_CATEGORIES = Object.freeze([
  * Cycle 11: Computes live per-stat comparison deltas (`+ATK`, `+HP`, `+SHD`, `+MAG`)
  * between `candidateItem` and `equippedItem` in the same slot.
  */
-export function computeItemStatDeltas(candidateItem, equippedItem = null) {
+export function computeItemStatDeltas(candidateItem, equippedItem = null, { colorblindMode = "NONE" } = {}) {
   if (!candidateItem) return [];
+  const cbMode = normalizeColorblindMode(colorblindMode);
+  const cbPal = resolveColorblindPalette(cbMode);
   const cStats = candidateItem.stats || candidateItem;
   const eStats = equippedItem ? (equippedItem.stats || equippedItem) : {};
   const defs = [
@@ -59,11 +67,29 @@ export function computeItemStatDeltas(candidateItem, equippedItem = null) {
     if (cv === 0 && ev === 0) continue;
     const diff = cv - ev;
     const cls = diff > 0 ? "is-pos" : diff < 0 ? "is-neg" : "is-even";
-    const text = diff > 0 ? `+${diff} ${label}` : diff < 0 ? `${diff} ${label}` : `=0 ${label}`;
-    out.push({ key, label, diff, cls, text });
+    const baseText = diff > 0 ? `+${diff} ${label}` : diff < 0 ? `${diff} ${label}` : `=0 ${label}`;
+    if (cbMode === "NONE") {
+      out.push({ key, label, diff, cls, text: baseText });
+    } else {
+      const symbol = diff > 0 ? cbPal.posSymbol || "▲" : diff < 0 ? cbPal.negSymbol || "▼" : "◆";
+      const color = diff > 0 ? cbPal.posDelta : diff < 0 ? cbPal.negDelta : "#cbd5e1";
+      out.push({ key, label, diff, cls, symbol, color, text: `${symbol} ${baseText}` });
+    }
   }
   if (out.length === 0) {
-    out.push({ key: "stats", label: "STATS", diff: 0, cls: "is-even", text: "=0 STATS" });
+    if (cbMode === "NONE") {
+      out.push({ key: "stats", label: "STATS", diff: 0, cls: "is-even", text: "=0 STATS" });
+    } else {
+      out.push({
+        key: "stats",
+        label: "STATS",
+        diff: 0,
+        cls: "is-even",
+        symbol: "◆",
+        color: "#cbd5e1",
+        text: "◆ =0 STATS",
+      });
+    }
   }
   return out;
 }
@@ -118,6 +144,9 @@ export class CharacterStoreUI {
       sfxVolume: 0.90,
       dodgeScale: 1.00,
       coachingHintsEnabled: true,
+      colorblindMode: "NONE",
+      reducedMotionScale: 1.0,
+      subtitleSize: "STANDARD",
       storeZoomMode: "HERO",
       turntablePassthrough: true,
     };
@@ -650,10 +679,15 @@ export class CharacterStoreUI {
 
     const eqIdInCat = s.equipped?.[cat] || null;
     const equippedInCat = eqIdInCat ? (s.catalog || []).find((it) => it.id === eqIdInCat) || null : null;
-    const deltaPills = !isEquipped ? computeItemStatDeltas(item, equippedInCat) : [];
+    const deltaPills = !isEquipped
+      ? computeItemStatDeltas(item, equippedInCat, { colorblindMode: s.colorblindMode || "NONE" })
+      : [];
     const deltaStripHtml = !isEquipped
       ? `<div class="ib-stat-delta-strip"><span class="ib-stat-delta-kicker">VS EQUIPPED:</span>${deltaPills
-          .map((d) => `<span class="ib-stat-delta-pill ${d.cls}">${escapeHtml(d.text)}</span>`)
+          .map(
+            (d) =>
+              `<span class="ib-stat-delta-pill ${d.cls}" data-delta-symbol="${escapeHtml(d.symbol || "")}" data-delta-color="${escapeHtml(d.color || "")}">${escapeHtml(d.text)}</span>`
+          )
           .join("")}</div>`
       : `<div class="ib-stat-delta-strip"><span class="ib-stat-delta-pill is-even">EQUIPPED IN SLOT</span></div>`;
 
@@ -865,6 +899,10 @@ export class CharacterStoreUI {
     backdrop.className = "ib-modal-backdrop";
     backdrop.style.zIndex = "50";
 
+    const cbMode = normalizeColorblindMode(s.colorblindMode);
+    const motionStr = normalizeReducedMotionScale(s.reducedMotionScale, 1.0).toFixed(1);
+    const subSize = normalizeSubtitleSize(s.subtitleSize);
+
     const slotOptions = (s.saveSlotsSummary || [])
       .map((sl) => `<option value="${sl.slot}" ${sl.slot === s.activeSlot ? "selected" : ""}>${escapeHtml(sl.label)}</option>`)
       .join("");
@@ -889,13 +927,37 @@ export class CharacterStoreUI {
           </label>
           <label class="ib-settings-row">
             <span>SAVE SLOT (v1.2)</span>
-            <select data-opt-slot style="background:#101824;color:#fff;border:1px solid var(--ib-bevel-gold);padding:2px 6px;border-radius:5px;font-size:0.7rem;max-width:155px;">
+            <select data-opt-slot class="ib-opt-select">
               ${slotOptions}
             </select>
           </label>
-          <label class="ib-settings-row" style="grid-column: 1 / -1;">
-            <span>COACHING HINTS (BLOODLINE 1)</span>
+          <label class="ib-settings-row">
+            <span>COACHING HINTS (BL1)</span>
             <input type="checkbox" ${s.coachingHintsEnabled !== false ? "checked" : ""} data-opt-coaching />
+          </label>
+          <label class="ib-settings-row">
+            <span>COLORBLIND HUD</span>
+            <select data-opt-colorblind class="ib-opt-select">
+              <option value="NONE" ${cbMode === "NONE" ? "selected" : ""}>Off (Default)</option>
+              <option value="DEUTERANOPIA" ${cbMode === "DEUTERANOPIA" ? "selected" : ""}>Deuteranopia</option>
+              <option value="PROTANOPIA" ${cbMode === "PROTANOPIA" ? "selected" : ""}>Protanopia</option>
+              <option value="TRITANOPIA" ${cbMode === "TRITANOPIA" ? "selected" : ""}>Tritanopia</option>
+            </select>
+          </label>
+          <label class="ib-settings-row">
+            <span>CAMERA MOTION</span>
+            <select data-opt-reduced-motion class="ib-opt-select">
+              <option value="1.0" ${motionStr === "1.0" ? "selected" : ""}>100% (Full)</option>
+              <option value="0.5" ${motionStr === "0.5" ? "selected" : ""}>50% (Reduced)</option>
+              <option value="0.0" ${motionStr === "0.0" ? "selected" : ""}>0% (Off)</option>
+            </select>
+          </label>
+          <label class="ib-settings-row">
+            <span>SUBTITLE SIZE</span>
+            <select data-opt-subtitle-size class="ib-opt-select">
+              <option value="STANDARD" ${subSize === "STANDARD" ? "selected" : ""}>Standard (100%)</option>
+              <option value="LARGE" ${subSize === "LARGE" ? "selected" : ""}>Large (125%)</option>
+            </select>
           </label>
           ${buildSaveBackupRowHTML({ compact: false })}
           ${buildLanPlayCardHTML({ win: doc?.defaultView || null })}
@@ -962,6 +1024,27 @@ export class CharacterStoreUI {
       const enabled = e?.target?.checked !== undefined ? Boolean(e.target.checked) : !s.coachingHintsEnabled;
       s.coachingHintsEnabled = enabled;
       this.onAction("SET_COACHING_HINTS", { enabled });
+    });
+    backdrop.querySelector("[data-opt-colorblind]")?.addEventListener("change", (e) => {
+      const colorblindMode = normalizeColorblindMode(e?.target?.value);
+      this.audio?.playSFX?.("ui_tap");
+      s.colorblindMode = colorblindMode;
+      this._render();
+      this.onAction("SET_ACCESSIBILITY_OPTIONS", { colorblindMode });
+    });
+    backdrop.querySelector("[data-opt-reduced-motion]")?.addEventListener("change", (e) => {
+      const reducedMotionScale = normalizeReducedMotionScale(e?.target?.value, 1.0);
+      this.audio?.playSFX?.("ui_tap");
+      s.reducedMotionScale = reducedMotionScale;
+      this._render();
+      this.onAction("SET_ACCESSIBILITY_OPTIONS", { reducedMotionScale });
+    });
+    backdrop.querySelector("[data-opt-subtitle-size]")?.addEventListener("change", (e) => {
+      const subtitleSize = normalizeSubtitleSize(e?.target?.value);
+      this.audio?.playSFX?.("ui_tap");
+      s.subtitleSize = subtitleSize;
+      this._render();
+      this.onAction("SET_ACCESSIBILITY_OPTIONS", { subtitleSize });
     });
     backdrop.querySelector("[data-restart-bl1]")?.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_equip");

@@ -19,6 +19,11 @@ export const GAMEPAD_STICK_THRESHOLDS = Object.freeze({
   LEFT_DODGE_X_RESET: 0.25,
   TRIGGER_PRESS_MIN: 0.50,
   TRIGGER_RELEASE_MAX: 0.30,
+  STICK_DEADZONE_MIN: 0.05,
+  STICK_DEADZONE_MAX: 0.45,
+  STICK_DEADZONE_DEFAULT: 0.20,
+  FLICK_THRESHOLD_MIN: 0.38,
+  FLICK_THRESHOLD_MAX: 0.92,
 });
 
 export const GAMEPAD_BUTTONS = Object.freeze({
@@ -111,6 +116,9 @@ export class GamepadController {
     onAction = null,
     onConnectionChange = null,
     invertRightStickY = true,
+    stickDeadzone = GAMEPAD_STICK_THRESHOLDS.STICK_DEADZONE_DEFAULT,
+    flickThreshold = GAMEPAD_STICK_THRESHOLDS.FLICK_MAG_MIN,
+    rumbleEnabled = true,
     win = typeof globalThis.window !== 'undefined' ? globalThis.window : null,
   } = {}) {
     this.gamepadProvider = gamepadProvider;
@@ -118,6 +126,14 @@ export class GamepadController {
     this.onConnectionChange = onConnectionChange;
     this.invertRightStickY = Boolean(invertRightStickY);
     this.win = win;
+
+    this.stickDeadzone = GAMEPAD_STICK_THRESHOLDS.STICK_DEADZONE_DEFAULT;
+    this.flickThreshold = GAMEPAD_STICK_THRESHOLDS.FLICK_MAG_MIN;
+    this.flickResetThreshold = GAMEPAD_STICK_THRESHOLDS.FLICK_RESET_MAX;
+    this.leftDodgeThreshold = GAMEPAD_STICK_THRESHOLDS.LEFT_DODGE_X_MIN;
+    this.leftDodgeResetThreshold = GAMEPAD_STICK_THRESHOLDS.LEFT_DODGE_X_RESET;
+    this.rumbleEnabled = true;
+    this.setDeadzone({ stickDeadzone, flickThreshold, rumbleEnabled });
 
     this.activeGamepadIndex = null;
     this.connected = false;
@@ -157,6 +173,72 @@ export class GamepadController {
   setGamepadProvider(provider) {
     this.gamepadProvider = provider;
     return this;
+  }
+
+  /**
+   * Cycle 23: Runtime-configurable Gamepad stick deadzone, right-stick slash flick threshold,
+   * and dual-motor haptic rumble toggle (`setDeadzone({ stickDeadzone, flickThreshold, rumbleEnabled })`).
+   */
+  setDeadzone(config = {}) {
+    const opts =
+      typeof config === 'number'
+        ? { stickDeadzone: config }
+        : config && typeof config === 'object'
+          ? config
+          : {};
+
+    if (opts.stickDeadzone !== undefined && Number.isFinite(Number(opts.stickDeadzone))) {
+      const clampedDz = Math.max(
+        GAMEPAD_STICK_THRESHOLDS.STICK_DEADZONE_MIN,
+        Math.min(GAMEPAD_STICK_THRESHOLDS.STICK_DEADZONE_MAX, Number(opts.stickDeadzone))
+      );
+      this.stickDeadzone = +clampedDz.toFixed(4);
+    }
+
+    if (opts.flickThreshold !== undefined && Number.isFinite(Number(opts.flickThreshold))) {
+      const rawFlick = Number(opts.flickThreshold);
+      const clampedFlick = Math.max(
+        GAMEPAD_STICK_THRESHOLDS.FLICK_THRESHOLD_MIN,
+        Math.min(GAMEPAD_STICK_THRESHOLDS.FLICK_THRESHOLD_MAX, rawFlick)
+      );
+      this.flickThreshold = +clampedFlick.toFixed(4);
+    }
+
+    // Guarantee clean separation (`>= 0.08`) between flick activation and stick deadzone / hysteresis reset
+    if (this.flickThreshold < this.stickDeadzone + 0.08) {
+      this.flickThreshold = +Math.min(
+        GAMEPAD_STICK_THRESHOLDS.FLICK_THRESHOLD_MAX,
+        this.stickDeadzone + 0.08
+      ).toFixed(4);
+    }
+    const baseReset = Math.max(GAMEPAD_STICK_THRESHOLDS.FLICK_RESET_MAX, this.stickDeadzone + 0.04);
+    this.flickResetThreshold = +Math.min(this.flickThreshold - 0.06, baseReset).toFixed(4);
+
+    const isDefaultDeadzone =
+      Math.abs(this.stickDeadzone - GAMEPAD_STICK_THRESHOLDS.STICK_DEADZONE_DEFAULT) < 1e-4;
+    this.leftDodgeThreshold = isDefaultDeadzone
+      ? GAMEPAD_STICK_THRESHOLDS.LEFT_DODGE_X_MIN
+      : +Math.min(0.88, Math.max(GAMEPAD_STICK_THRESHOLDS.LEFT_DODGE_X_MIN, this.stickDeadzone + 0.22)).toFixed(4);
+    this.leftDodgeResetThreshold = isDefaultDeadzone
+      ? GAMEPAD_STICK_THRESHOLDS.LEFT_DODGE_X_RESET
+      : +Math.min(this.leftDodgeThreshold - 0.08, Math.max(0.12, this.stickDeadzone)).toFixed(4);
+
+    if (opts.rumbleEnabled !== undefined) {
+      this.rumbleEnabled = Boolean(opts.rumbleEnabled);
+    }
+
+    return this.getDeadzoneConfig();
+  }
+
+  getDeadzoneConfig() {
+    return {
+      stickDeadzone: this.stickDeadzone,
+      flickThreshold: this.flickThreshold,
+      flickResetThreshold: this.flickResetThreshold,
+      leftDodgeThreshold: this.leftDodgeThreshold,
+      leftDodgeResetThreshold: this.leftDodgeResetThreshold,
+      rumbleEnabled: this.rumbleEnabled,
+    };
   }
 
   _readGamepads() {
@@ -255,28 +337,30 @@ export class GamepadController {
     const buttons = pad.buttons || [];
 
     // 1. Right Stick (`axes[2], axes[3]`) 8-Octant Sword Slash & Opposing Parry Flick
-    //    Fires on `mag >= 0.62`, disarms until returned inside hysteresis `< 0.32`!
+    //    Applies radial `this.stickDeadzone`, fires on `mag >= this.flickThreshold`,
+    //    and disarms until returned inside hysteresis `< this.flickResetThreshold`!
     const rsX = Number.isFinite(axes[2]) ? axes[2] : 0;
     const rawRsY = Number.isFinite(axes[3]) ? axes[3] : 0;
     const rsYUp = this.invertRightStickY ? -rawRsY : rawRsY;
-    const rsMag = Math.hypot(rsX, rsYUp);
+    const rawRsMag = Math.hypot(rsX, rsYUp);
+    const rsMag = rawRsMag <= this.stickDeadzone ? 0 : rawRsMag;
 
     if (!this._rsArmed) {
-      if (rsMag < GAMEPAD_STICK_THRESHOLDS.FLICK_RESET_MAX) {
+      if (rawRsMag < this.flickResetThreshold) {
         this._rsArmed = true;
       }
-    } else if (rsMag >= GAMEPAD_STICK_THRESHOLDS.FLICK_MAG_MIN) {
+    } else if (rsMag >= this.flickThreshold) {
       this._rsArmed = false;
       const dir = quantizeAngleToDir8(rsX, rsYUp);
-      const nx = rsX / rsMag;
-      const ny = rsYUp / rsMag;
+      const nx = rsX / rawRsMag;
+      const ny = rsYUp / rawRsMag;
       pushAct({
         type: 'SLASH_SWIPE',
         dir,
         dirName: DIR_NAMES[dir],
         vector: { x: nx, y: ny },
         snappedVector: unitVectorForDir(dir),
-        magnitude: +rsMag.toFixed(4),
+        magnitude: +rawRsMag.toFixed(4),
         source: 'GAMEPAD_RIGHT_STICK',
       });
     }
@@ -297,7 +381,8 @@ export class GamepadController {
     }
 
     // 3. Left Stick X (`axes[0]`) or D-Pad Left/Right (`buttons[14]` / `buttons[15]`) -> Dodge Left / Right
-    const lsX = Number.isFinite(axes[0]) ? axes[0] : 0;
+    const rawLsX = Number.isFinite(axes[0]) ? axes[0] : 0;
+    const lsX = Math.abs(rawLsX) <= this.stickDeadzone ? 0 : rawLsX;
     const dpadLeft = isDigitalPressed(buttons, GAMEPAD_BUTTONS.DPAD_LEFT);
     const dpadRight = isDigitalPressed(buttons, GAMEPAD_BUTTONS.DPAD_RIGHT);
 
@@ -307,20 +392,20 @@ export class GamepadController {
     } else if (dpadRight && !dpadLeft) {
       desiredDodge = 'RIGHT';
     } else if (this._activeDodgeSide === 'LEFT') {
-      if (lsX <= -GAMEPAD_STICK_THRESHOLDS.LEFT_DODGE_X_RESET) {
+      if (rawLsX <= -this.leftDodgeResetThreshold) {
         desiredDodge = 'LEFT';
-      } else if (lsX >= GAMEPAD_STICK_THRESHOLDS.LEFT_DODGE_X_MIN) {
+      } else if (lsX >= this.leftDodgeThreshold) {
         desiredDodge = 'RIGHT';
       }
     } else if (this._activeDodgeSide === 'RIGHT') {
-      if (lsX >= GAMEPAD_STICK_THRESHOLDS.LEFT_DODGE_X_RESET) {
+      if (rawLsX >= this.leftDodgeResetThreshold) {
         desiredDodge = 'RIGHT';
-      } else if (lsX <= -GAMEPAD_STICK_THRESHOLDS.LEFT_DODGE_X_MIN) {
+      } else if (lsX <= -this.leftDodgeThreshold) {
         desiredDodge = 'LEFT';
       }
-    } else if (lsX <= -GAMEPAD_STICK_THRESHOLDS.LEFT_DODGE_X_MIN) {
+    } else if (lsX <= -this.leftDodgeThreshold) {
       desiredDodge = 'LEFT';
-    } else if (lsX >= GAMEPAD_STICK_THRESHOLDS.LEFT_DODGE_X_MIN) {
+    } else if (lsX >= this.leftDodgeThreshold) {
       desiredDodge = 'RIGHT';
     }
 
@@ -387,11 +472,25 @@ export class GamepadController {
   }
 
   /**
-   * Triggers calibrated W3C `dual-rumble` haptics with safe no-op fallback when unsupported.
+   * Triggers calibrated W3C `dual-rumble` haptics with safe no-op fallback when unsupported
+   * or muted via `setDeadzone({ rumbleEnabled: false })`.
    */
   triggerRumble(presetKey = 'PERFECT_PARRY', intensityScale = 1.0) {
     const key = String(presetKey || 'PERFECT_PARRY').trim().toUpperCase();
     const spec = HAPTIC_RUMBLE_PRESETS[key] || HAPTIC_RUMBLE_PRESETS.PERFECT_PARRY;
+    if (!this.rumbleEnabled) {
+      const mutedRec = {
+        preset: spec.preset,
+        startDelay: 0,
+        duration: 0,
+        strongMagnitude: 0,
+        weakMagnitude: 0,
+        actuatorInvoked: false,
+        muted: true,
+      };
+      this.lastRumble = mutedRec;
+      return mutedRec;
+    }
     const scale = Math.max(0.1, Math.min(1.5, Number(intensityScale) || 1.0));
     const effectParams = {
       startDelay: 0,

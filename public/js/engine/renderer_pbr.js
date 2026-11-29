@@ -961,6 +961,19 @@ export const TITAN_WEAPON_STAGES = {
   UNARMED: "UNARMED",
 };
 
+export const CAMERA_MOTION_SCALES = Object.freeze([1.0, 0.5, 0.0]);
+
+export function resolveSystemReducedMotionScale() {
+  try {
+    if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+      return 0.0;
+    }
+  } catch {
+    // Ignore matchMedia errors in headless environments
+  }
+  return 1.0;
+}
+
 const _BASE_WEAPON_TRAIL_PALETTES = {
   DEFAULT: {
     id: "DEFAULT",
@@ -1438,6 +1451,9 @@ export class InfinityBladeRenderer {
     this.canvas = canvas;
     this.maxDpr = options.maxDpr || 2.0;
     this.camera = new CameraChoreographer(16 / 9);
+    this._reducedMotionExplicit = false;
+    this._reducedMotionScale = resolveSystemReducedMotionScale();
+    this._bindCameraReducedMotionHooks();
 
     this.headlessThree = Boolean(options.headlessThree);
     const gl = this.headlessThree
@@ -3243,8 +3259,109 @@ export class InfinityBladeRenderer {
   }
 
   triggerContactFlash(worldPos, r = 4.5, g = 3.2, b = 1.4) {
+    const ms = typeof this.getReducedMotionScale === "function" ? this.getReducedMotionScale() : (this._reducedMotionScale ?? 1.0);
     Vec3.copy(this.flashPos, worldPos);
-    Vec3.set(this.flashColor, r, g, b);
+    if (ms <= 1e-4) {
+      Vec3.set(this.flashColor, 0, 0, 0);
+      return;
+    }
+    Vec3.set(this.flashColor, r * ms, g * ms, b * ms);
+  }
+
+  _bindCameraReducedMotionHooks() {
+    if (!this.camera || this.camera._ibReducedMotionBound) return;
+    this.camera._ibReducedMotionBound = true;
+    const cam = this.camera;
+    const origTriggerImpactPunch = cam.triggerImpactPunch.bind(cam);
+    const origAddTrauma = cam.addTrauma.bind(cam);
+    let inImpactPunch = false;
+
+    cam.addTrauma = (amount) => {
+      if (inImpactPunch) {
+        origAddTrauma(amount);
+        return;
+      }
+      const ms = this.getReducedMotionScale();
+      if (ms <= 1e-4) {
+        cam.trauma = 0;
+        return;
+      }
+      origAddTrauma(amount * ms);
+    };
+
+    cam.triggerImpactPunch = (opts = {}) => {
+      const ms = this.getReducedMotionScale();
+      if (ms <= 1e-4) {
+        if (opts?.slashVector) {
+          cam.slashVector[0] = opts.slashVector[0] ?? 0;
+          cam.slashVector[1] = opts.slashVector[1] ?? 0;
+        }
+        if (opts?.finisherTier) cam.finisherTier = opts.finisherTier;
+        cam.trauma = 0;
+        return;
+      }
+      const prevFovVel = cam.fovSpring.velocity;
+      const prevRollVel = cam.rollSpring.velocity;
+      const prevLookVelX = cam.lookSpring.x.velocity;
+      const prevLookVelY = cam.lookSpring.y.velocity;
+      const prevLookVelZ = cam.lookSpring.z.velocity;
+      const prevTrauma = cam.trauma;
+      inImpactPunch = true;
+      try {
+        origTriggerImpactPunch(opts);
+      } finally {
+        inImpactPunch = false;
+      }
+      if (ms < 0.9999) {
+        cam.fovSpring.velocity = prevFovVel + (cam.fovSpring.velocity - prevFovVel) * ms;
+        cam.rollSpring.velocity = prevRollVel + (cam.rollSpring.velocity - prevRollVel) * ms;
+        cam.lookSpring.x.velocity = prevLookVelX + (cam.lookSpring.x.velocity - prevLookVelX) * ms;
+        cam.lookSpring.y.velocity = prevLookVelY + (cam.lookSpring.y.velocity - prevLookVelY) * ms;
+        cam.lookSpring.z.velocity = prevLookVelZ + (cam.lookSpring.z.velocity - prevLookVelZ) * ms;
+        cam.trauma = clamp(prevTrauma + (cam.trauma - prevTrauma) * ms, 0, 1);
+      }
+    };
+  }
+
+  /**
+   * Cycle 23: Sets the Camera-Shake & Flash Reduced-Motion Accessibility scale (`1.0`, `0.5`, `0.0`).
+   * Passing `null` or `undefined` restores automatic OS `prefers-reduced-motion: reduce` detection.
+   */
+  setReducedMotionScale(scale = null) {
+    const prevScale = this.getReducedMotionScale();
+    if (scale === null || scale === undefined || scale === "auto") {
+      this._reducedMotionExplicit = false;
+      this._reducedMotionScale = resolveSystemReducedMotionScale();
+    } else {
+      const num = Number(scale);
+      if (Number.isFinite(num)) {
+        this._reducedMotionExplicit = true;
+        this._reducedMotionScale = clamp(num, 0.0, 1.0);
+      } else {
+        this._reducedMotionExplicit = false;
+        this._reducedMotionScale = resolveSystemReducedMotionScale();
+      }
+    }
+    const nextScale = this._reducedMotionScale;
+    if (nextScale <= 1e-4) {
+      if (this.camera) this.camera.trauma = 0;
+      this._lightningAge = -1.0;
+      this.stormLightningPulse = 0.0;
+      Vec3.set(this.flashColor, 0, 0, 0);
+    } else if (prevScale > 1e-4 && nextScale < prevScale) {
+      const ratio = nextScale / prevScale;
+      if (this.camera) this.camera.trauma *= ratio;
+      this.stormLightningPulse = (this.stormLightningPulse || 0.0) * ratio;
+      Vec3.scale(this.flashColor, this.flashColor, ratio);
+    }
+    return nextScale;
+  }
+
+  getReducedMotionScale() {
+    if (!this._reducedMotionExplicit) {
+      this._reducedMotionScale = resolveSystemReducedMotionScale();
+    }
+    return this._reducedMotionScale;
   }
 
   /**
@@ -3378,6 +3495,12 @@ export class InfinityBladeRenderer {
    * Returns normalized `[0..1]` double-flicker intensity (scaled by `+0.35` in `_syncThreeSceneAndRender`).
    */
   _stepStormLightning(rawDt, zoneId) {
+    const motionScale = typeof this.getReducedMotionScale === "function" ? this.getReducedMotionScale() : (this._reducedMotionScale ?? 1.0);
+    if (motionScale <= 1e-4) {
+      this._lightningAge = -1.0;
+      this.stormLightningPulse = 0.0;
+      return 0.0;
+    }
     const atmo = this.bloodlineAtmosphere;
     const allowStorm =
       zoneId === "ZONE_A" ||
@@ -3398,7 +3521,7 @@ export class InfinityBladeRenderer {
         this.stormLightningPulse = 0.0;
         this._lightningCooldown = minCd + Math.random() * Math.max(0.5, maxCd - minCd);
       } else {
-        this.stormLightningPulse = evaluateLightningDoubleFlicker(this._lightningAge, this._lightningDuration);
+        this.stormLightningPulse = evaluateLightningDoubleFlicker(this._lightningAge, this._lightningDuration) * motionScale;
       }
       return this.stormLightningPulse;
     }
@@ -3407,7 +3530,7 @@ export class InfinityBladeRenderer {
     if (this._lightningCooldown <= 0.0) {
       this._lightningDuration = 0.40 + Math.random() * 0.10;
       this._lightningAge = Math.min(0.016, Math.max(0.002, -this._lightningCooldown));
-      this.stormLightningPulse = evaluateLightningDoubleFlicker(this._lightningAge, this._lightningDuration);
+      this.stormLightningPulse = evaluateLightningDoubleFlicker(this._lightningAge, this._lightningDuration) * motionScale;
     } else {
       this.stormLightningPulse = 0.0;
     }
@@ -3415,9 +3538,15 @@ export class InfinityBladeRenderer {
   }
 
   triggerStormLightning(durationSec = 0.44) {
+    const motionScale = typeof this.getReducedMotionScale === "function" ? this.getReducedMotionScale() : (this._reducedMotionScale ?? 1.0);
+    if (motionScale <= 1e-4) {
+      this._lightningAge = -1.0;
+      this.stormLightningPulse = 0.0;
+      return 0.0;
+    }
     this._lightningDuration = Math.max(0.18, durationSec);
     this._lightningAge = 0.001;
-    this.stormLightningPulse = evaluateLightningDoubleFlicker(this._lightningAge, this._lightningDuration);
+    this.stormLightningPulse = evaluateLightningDoubleFlicker(this._lightningAge, this._lightningDuration) * motionScale;
     return this.stormLightningPulse;
   }
 
@@ -4291,7 +4420,18 @@ export class InfinityBladeRenderer {
   /* ------------------------------------------------------------------------ */
 
   renderFrame(rawDt) {
+    const motionScale = typeof this.getReducedMotionScale === "function" ? this.getReducedMotionScale() : (this._reducedMotionScale ?? 1.0);
+    if (motionScale <= 1e-4) {
+      this.camera.trauma = 0;
+    }
     const camStep = this.camera.update(rawDt);
+    if (this.camera.state === CAMERA_STATES.SWORD_CLASH_QTE && motionScale < 0.9999) {
+      const clashAmp = 0.008 * (0.6 + this.camera.clashIntensity);
+      const cancel = 1.0 - motionScale;
+      this.camera.eye[0] -= Math.sin(this.camera.shakeTime * Math.PI * 2 * 28.0) * clashAmp * cancel;
+      this.camera.eye[1] -= Math.cos(this.camera.shakeTime * Math.PI * 2 * 31.0) * clashAmp * cancel;
+      this.camera._rebuildMatrices();
+    }
     const scaledDt = rawDt * camStep.worldTimeScale;
     this.elapsedTime += scaledDt;
 

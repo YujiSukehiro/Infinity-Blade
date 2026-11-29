@@ -59,18 +59,18 @@ ZONE_PROFILES = {
     },
     "ZONE_B_GREAT_HALL": {
         "sun_dir": np.array([-0.32, 0.72, 0.61], dtype=np.float32),
-        "sun_col": np.array([1.65, 1.42, 1.12], dtype=np.float32),
-        "sky_col": np.array([0.14, 0.20, 0.28], dtype=np.float32),
-        "rim_col": np.array([0.64, 0.84, 1.00], dtype=np.float32),
+        "sun_col": np.array([1.70, 1.48, 1.18], dtype=np.float32),
+        "sky_col": np.array([0.155, 0.218, 0.302], dtype=np.float32),
+        "rim_col": np.array([0.66, 0.86, 1.02], dtype=np.float32),
         "fog_col": np.array([0.13, 0.18, 0.24], dtype=np.float32),
         "fog_density": 0.0110,
         "panorama": "assets/textures/sky_storm_cliffs.webp",
-        "sky_exposure": 0.78,
+        "sky_exposure": 0.82,
         "point_lights": np.array(
             [
-                [-3.2, 2.6, -2.5, 4.2, 2.35, 0.92],
-                [3.2, 2.6, -2.5, 4.2, 2.35, 0.92],
-                [0.0, 3.6, -7.8, 3.4, 2.10, 1.05],
+                [-3.2, 2.6, -2.5, 4.3, 2.42, 0.96],
+                [3.2, 2.6, -2.5, 4.3, 2.42, 0.96],
+                [0.0, 3.6, -7.8, 3.5, 2.18, 1.10],
             ],
             dtype=np.float32,
         ),
@@ -94,18 +94,18 @@ ZONE_PROFILES = {
     },
     "ZONE_D_DUNGEON_SCIFI": {
         "sun_dir": np.array([0.14, 0.88, 0.45], dtype=np.float32),
-        "sun_col": np.array([1.46, 1.78, 2.08], dtype=np.float32),
-        "sky_col": np.array([0.105, 0.175, 0.255], dtype=np.float32),
-        "rim_col": np.array([0.48, 0.96, 1.22], dtype=np.float32),
-        "fog_col": np.array([0.055, 0.108, 0.168], dtype=np.float32),
-        "fog_density": 0.0115,
+        "sun_col": np.array([1.54, 1.86, 2.16], dtype=np.float32),
+        "sky_col": np.array([0.120, 0.196, 0.282], dtype=np.float32),
+        "rim_col": np.array([0.52, 0.98, 1.24], dtype=np.float32),
+        "fog_col": np.array([0.060, 0.116, 0.178], dtype=np.float32),
+        "fog_density": 0.0110,
         "panorama": "assets/textures/sky_rebirth_cavern.webp",
-        "sky_exposure": 0.92,
+        "sky_exposure": 0.96,
         "point_lights": np.array(
             [
-                [-2.8, 2.6, -2.4, 4.05, 2.32, 0.98],
-                [2.8, 2.6, -2.4, 4.05, 2.32, 0.98],
-                [0.0, 3.2, -6.2, 1.65, 4.05, 4.72],
+                [-2.8, 2.6, -2.4, 4.35, 2.50, 1.08],
+                [2.8, 2.6, -2.4, 4.35, 2.50, 1.08],
+                [0.0, 3.2, -6.2, 1.82, 4.35, 5.02],
             ],
             dtype=np.float32,
         ),
@@ -145,6 +145,8 @@ def rasterize_arena_drawcall_ptlights(
     fog_col: np.ndarray,
     fog_density: float,
     point_lights: np.ndarray,
+    enable_rain_puddles: bool,
+    sunset_warm_refl: float,
 ) -> None:
     height, width, _ = fb_hdr.shape
     aspect = float(width) / float(height)
@@ -273,7 +275,8 @@ def rasterize_arena_drawcall_ptlights(
                 else:
                     rough = min(0.98, max(0.05, rough))
 
-                # Cycle 07 (`gold_02` Ground-Contact Dampness / Moss AO & Vertical Weathering on Vertical Stone):
+                # Cycle 07 + Cycle 20 (`gold_02` Ground-Contact Dampness / Moss AO & Exterior Mirror Rainwater Puddles):
+                puddle_mask = 0.0
                 if metal < 0.35 and (emissive_factor[0] + emissive_factor[1] + emissive_factor[2]) < 0.01:
                     abs_ny = abs(ny)
                     if abs_ny < 0.72 and -0.35 <= wpy <= 1.65:
@@ -291,6 +294,17 @@ def rasterize_arena_drawcall_ptlights(
                         albedo_g *= 1.0 - k_d + k_d * mt_g
                         albedo_b *= 1.0 - k_d + k_d * mt_b
                         rough = max(0.18, rough * (1.0 - 0.22 * damp))
+                    if enable_rain_puddles and ny > 0.84 and -0.15 <= wpy <= 0.36:
+                        pw1 = math.sin(wpx * 1.75 + wpz * 1.15) * math.cos(wpx * 1.28 - wpz * 1.62)
+                        pw2 = 0.52 * math.sin(wpx * 3.40 - wpz * 2.75 + 0.8)
+                        raw_p = 0.50 + 0.42 * (pw1 + pw2)
+                        if raw_p > 0.22:
+                            pt_u = min(1.0, (raw_p - 0.22) / 0.46)
+                            puddle_mask = pt_u * pt_u * (3.0 - 2.0 * pt_u)
+                            albedo_r *= 1.0 - 0.40 * puddle_mask
+                            albedo_g *= 1.0 - 0.40 * puddle_mask
+                            albedo_b *= 1.0 - 0.40 * puddle_mask
+                            rough = rough * (1.0 - 0.88 * puddle_mask) + 0.055 * (0.88 * puddle_mask)
 
                 vx_v = cam_pos[0] - wpx
                 vy_v = cam_pos[1] - wpy
@@ -393,6 +407,14 @@ def rasterize_arena_drawcall_ptlights(
                 hg = albedo_g * kd * diff_g + spec_g + pt_spec_g + env_g * f0_g + rim_col[1] * rim_mask + em_g
                 hb = albedo_b * kd * diff_b + spec_b + pt_spec_b + env_b * f0_b + rim_col[2] * rim_mask + em_b
 
+                if puddle_mask > 0.001:
+                    p_fres = (1.0 - ndotv) ** 2.6
+                    p_refl = (0.28 + 0.72 * p_fres) * puddle_mask
+                    sky_mix = 0.26 + 0.28 * sunset_warm_refl
+                    hr += min(0.32, (pano_tex[pv, pu, 0] * sky_mix + (0.115 + 0.14 * sunset_warm_refl)) * p_refl)
+                    hg += min(0.26, (pano_tex[pv, pu, 1] * sky_mix + (0.082 + 0.095 * sunset_warm_refl)) * p_refl)
+                    hb += min(0.22, (pano_tex[pv, pu, 2] * sky_mix + (0.045 + 0.032 * sunset_warm_refl)) * p_refl)
+
                 fog_f = min(0.80, max(0.0, 1.0 - math.exp(-((cam_dist * fog_density) ** 1.5))))
                 fb_hdr[y, x, 0] = hr * (1.0 - fog_f) + fog_col[0] * fog_f
                 fb_hdr[y, x, 1] = hg * (1.0 - fog_f) + fog_col[1] * fog_f
@@ -450,8 +472,14 @@ def render_arena_cell(
     cell_w: int = 448,
     cell_h: int = 268,
     ssaa: int = 2,
+    node_id: str = "",
 ) -> np.ndarray:
     zp = ZONE_PROFILES[zone_key]
+    is_colonnade_sunset = node_id == "NODE_03B"
+    enable_rain_puddles = zone_key == "ZONE_A_EXTERIOR" and node_id != "ARENA_COLISEUM"
+    sun_dir = np.array([0.72, 0.28, 0.58], dtype=np.float32) if is_colonnade_sunset else zp["sun_dir"]
+    sun_col = np.array([2.85, 2.26, 1.54], dtype=np.float32) if is_colonnade_sunset else zp["sun_col"]
+    sunset_warm_refl = 1.0 if is_colonnade_sunset else 0.0
     pano_rel = zp["panorama"]
     if pano_rel not in pano_cache:
         pano_cache[pano_rel] = load_equirect_panorama_linear(pano_rel)
@@ -468,7 +496,14 @@ def render_arena_cell(
     view_rot = np.stack([cam_right, cam_up, -cam_fwd], axis=0).astype(np.float32)
 
     fb_hdr = np.zeros((H, W, 3), dtype=np.float32)
-    fill_equirect_skybox(fb_hdr, pano_lin, view_rot, fov_scale, exposure=zp["sky_exposure"])
+    fill_equirect_skybox(
+        fb_hdr,
+        pano_lin,
+        view_rot,
+        fov_scale,
+        exposure=zp["sky_exposure"],
+        yaw_offset=0.52 if is_colonnade_sunset else 0.0,
+    )
     zbuf = np.full((H, W), np.inf, dtype=np.float32)
     solid_zero = make_solid_tex((0.0, 0.0, 0.0, 1.0))
 
@@ -501,14 +536,26 @@ def render_arena_cell(
             cam_pos,
             fov_scale,
             0.35,
-            zp["sun_dir"],
-            zp["sun_col"],
+            sun_dir,
+            sun_col,
             zp["sky_col"],
             zp["rim_col"],
             zp["fog_col"],
             zp["fog_density"],
             zp["point_lights"],
+            enable_rain_puddles,
+            sunset_warm_refl,
         )
+
+    if is_colonnade_sunset:
+        # Cycle 20 NODE_03B right-arch golden-hour sunset glow & warm colonnade atmospheric bounce
+        yy = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None]
+        xx = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :]
+        sky_mask = np.isinf(zbuf).astype(np.float32)
+        sun_lobe = np.exp(-(((xx - 0.78) / 0.20) ** 2) - (((yy - 0.40) / 0.22) ** 2))
+        fb_hdr[..., 0] += sun_lobe * (0.68 * sky_mask + 0.08)
+        fb_hdr[..., 1] += sun_lobe * (0.40 * sky_mask + 0.05)
+        fb_hdr[..., 2] += sun_lobe * (0.14 * sky_mask + 0.015)
 
     lum = 0.2126 * fb_hdr[..., 0] + 0.7152 * fb_hdr[..., 1] + 0.0722 * fb_hdr[..., 2]
     bright = np.where(lum[..., None] > 0.82, fb_hdr - 0.82, 0.0)
@@ -549,7 +596,9 @@ def main() -> None:
 
         zone_key = node_spec.get("zone", "ZONE_A_EXTERIOR")
         cam_pos, look_target, fov_deg = resolve_canonical_arena_camera(node_id, node_spec)
-        rgb = render_arena_cell(dcs, zone_key, cam_pos, look_target, fov_deg, pano_cache, cell_w=cell_w, cell_h=cell_h, ssaa=2)
+        rgb = render_arena_cell(
+            dcs, zone_key, cam_pos, look_target, fov_deg, pano_cache, cell_w=cell_w, cell_h=cell_h, ssaa=2, node_id=node_id
+        )
 
         short_name = node_spec["name"].split("(")[0].strip()[:26]
         top_lbl = f"{idx + 1:02d}. {node_id} - {short_name}"
@@ -602,7 +651,7 @@ def main() -> None:
     min_t = min(t for _, t in scene_cache.values())
     max_t = max(t for _, t in scene_cache.values())
     footer = (
-        f"CYCLE 16 PHASE 2 CAPSTONE MASTER 22-ARENA CONTACT SHEET (6x4) | Cathedral Spires, Open 5-Bay Colonnade, Open Bridge Balustrades, QIP Pods & Coliseum | "
+        f"CYCLE 23 REMASTERED MASTER 22-ARENA CONTACT SHEET (6x4) | Golden-Hour NODE_03B Sunset & Rainwater Puddles, Open Bridge Balustrades, Vault Fill & QIP Pods | "
         f"Tri Range: {min_t:,} to {max_t:,} tris (100% < 45,000 Budget)"
     )
     fy = rows * cell_h + 10

@@ -94,7 +94,19 @@ export const GESTURE_CONSTANTS = Object.freeze({
 
   DODGE_SCALE_MIN: 0.75,
   DODGE_SCALE_MAX: 1.50,
+  SWIPE_SENSITIVITY_MIN: 0.75,
+  SWIPE_SENSITIVITY_MAX: 1.50,
+  SWIPE_SENSITIVITY_DEFAULT: 1.00,
 });
+
+export function clampSwipeSensitivity(multiplier = 1.0) {
+  const num = Number(multiplier);
+  if (!Number.isFinite(num)) return GESTURE_CONSTANTS.SWIPE_SENSITIVITY_DEFAULT;
+  return +Math.min(
+    GESTURE_CONSTANTS.SWIPE_SENSITIVITY_MAX,
+    Math.max(GESTURE_CONSTANTS.SWIPE_SENSITIVITY_MIN, num)
+  ).toFixed(4);
+}
 
 export function oppositeDir(dir) {
   return (dir + 4) & 7;
@@ -587,6 +599,7 @@ export class CombatInputController {
     this.viewportWidth = options.viewportWidth ?? 480;
     this.viewportHeight = options.viewportHeight ?? 320;
     this.dodgeSizeScale = options.dodgeSizeScale ?? 1.0;
+    this.swipeSensitivity = clampSwipeSensitivity(options.swipeSensitivity ?? 1.0);
     this.safeInsets = options.safeInsets ?? { top: 0, right: 0, bottom: 0, left: 0 };
     this.magicEquipped = options.magicEquipped ?? true;
     this.superReady = Boolean(options.superReady);
@@ -625,6 +638,32 @@ export class CombatInputController {
       Math.max(GESTURE_CONSTANTS.DODGE_SCALE_MIN, scale)
     );
     this._recomputeHud();
+  }
+
+  /**
+   * Cycle 23: Sets runtime touch/mouse swipe sensitivity multiplier (`0.75x .. 1.50x`).
+   * Higher sensitivity (`1.50x`) lowers minimum swipe pixel/velocity thresholds so shorter
+   * flicks register cleanly; lower sensitivity (`0.75x`) raises thresholds against palm twitches.
+   */
+  setSwipeSensitivity(multiplier = 1.0) {
+    this.swipeSensitivity = clampSwipeSensitivity(multiplier);
+    return this.swipeSensitivity;
+  }
+
+  getSwipeSensitivity() {
+    return this.swipeSensitivity;
+  }
+
+  getSwipeThresholds() {
+    const scale = this.hud?.uiScale ?? 1.0;
+    const sens = this.swipeSensitivity || 1.0;
+    return {
+      swipeSensitivity: sens,
+      uiScale: scale,
+      minSwipePx: +((GESTURE_CONSTANTS.D_MIN_PT * scale) / sens).toFixed(4),
+      earlySwipePx: +((GESTURE_CONSTANTS.D_EARLY_PT * scale) / sens).toFixed(4),
+      minVelocityPxPerSec: +((GESTURE_CONSTANTS.V_MIN_PT_PER_SEC * scale) / sens).toFixed(4),
+    };
   }
 
   setMode(mode) {
@@ -768,9 +807,10 @@ export class CombatInputController {
     state.pathLength += segLen;
 
     const scale = this.hud.uiScale;
-    const dMin = GESTURE_CONSTANTS.D_MIN_PT * scale;
-    const dEarly = GESTURE_CONSTANTS.D_EARLY_PT * scale;
-    const vMin = GESTURE_CONSTANTS.V_MIN_PT_PER_SEC * scale;
+    const sens = this.swipeSensitivity || 1.0;
+    const dMin = (GESTURE_CONSTANTS.D_MIN_PT * scale) / sens;
+    const dEarly = (GESTURE_CONSTANTS.D_EARLY_PT * scale) / sens;
+    const vMin = (GESTURE_CONSTANTS.V_MIN_PT_PER_SEC * scale) / sens;
 
     let dx = x - state.originX;
     let dy = yUp - state.originY;
@@ -844,8 +884,9 @@ export class CombatInputController {
     }
 
     const scale = this.hud.uiScale;
-    const dMin = GESTURE_CONSTANTS.D_MIN_PT * scale;
-    const vMin = GESTURE_CONSTANTS.V_MIN_PT_PER_SEC * scale;
+    const sens = this.swipeSensitivity || 1.0;
+    const dMin = (GESTURE_CONSTANTS.D_MIN_PT * scale) / sens;
+    const vMin = (GESTURE_CONSTANTS.V_MIN_PT_PER_SEC * scale) / sens;
 
     const totalDisp = Math.hypot(x - state.downX, yUp - state.downY);
     const totalDur = Math.max(0.001, timeSec - state.downTimeSec);

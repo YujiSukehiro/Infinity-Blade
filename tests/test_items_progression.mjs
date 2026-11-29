@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseGLB } from '../public/js/engine/gltf_loader.js';
 
 import {
   WEAPONS,
@@ -627,4 +628,77 @@ test('Test 7: Strict RPG Economy & NG+ Progression Monotonicity (Lv 1..200, Resp
     assert.ok(Number.isSafeInteger(gd) && gd > prevGoldDrop, `Titan Lv ${tLvl} gold drop ${gd} must exceed ${prevGoldDrop}`);
     prevGoldDrop = gd;
   }
+});
+
+test('Test 8: 1,116-Pairing Modular Socket Matrix, Scabbard Transfer & 6/6 Grounded 3D World Props Gate', () => {
+  const matrixReportPath = path.resolve(__dirname, '../build/audits/iter_02_modular_matrix_report.json');
+  assert.ok(fs.existsSync(matrixReportPath), 'Missing iter_02_modular_matrix_report.json');
+  const report = JSON.parse(fs.readFileSync(matrixReportPath, 'utf8'));
+
+  // 1. Lock all 1,116 modular socket pairings (9 armors x [41 helms + 54 weapons + 29 shields]) with 0 failures
+  assert.equal(report.pairingsAudited.armorByHelmet, 369, '9 armors x 41 helmets = 369 pairings');
+  assert.equal(report.pairingsAudited.armorByWeapon, 486, '9 armors x 54 weapons = 486 pairings');
+  assert.equal(report.pairingsAudited.armorByShield, 261, '9 armors x 29 shields = 261 pairings');
+  assert.equal(report.totalPairingsAudited, 1116, '369 + 486 + 261 = 1,116 total modular pairings');
+
+  assert.equal(report.failures.neckGapCount, 0);
+  assert.equal(report.failures.pauldronCollisionCount, 0);
+  assert.equal(report.failures.gripOrBladeClearanceCount, 0);
+  assert.equal(report.failures.strapOrShoulderClearanceCount, 0);
+  assert.equal(report.failures.scabbardTransferFailureCount, 0);
+  assert.equal(report.failures.worldPropFailureCount, 0);
+  assert.equal(report.failures.samples.length, 0);
+
+  assert.ok(report.metrics.maxHelmBaseYLocalMeters <= 0.0055, 'Zero helmet neck daylight gap');
+  assert.ok(report.metrics.minBladeArmClearanceMeters > 0.14, 'Clean sword-to-arm clearance across 486 pairings');
+  assert.ok(report.metrics.maxShieldStrapZMinMeters <= -0.025, 'All 29 shields carry -Z forearm harness');
+  assert.ok(report.scabbardTransfer.maxDrawTransferCm <= 1.20, 'Sub-1.2cm Draw_Unsheathe scabbard handoff');
+  assert.ok(report.scabbardTransfer.maxStowTransferCm <= 1.20, 'Sub-1.2cm Sheathe_Stow scabbard handoff');
+
+  // 2. Directly binary-parse & lock all 6/6 Interactive 3D World Props (yMin = 0.000m ± 2mm, valid PBR textures, clean tris)
+  const propsDir = path.resolve(__dirname, '../public/assets/models/props');
+  const canonicalProps = [
+    'prop_chest_wooden',
+    'prop_chest_ornate',
+    'prop_potion_vial',
+    'prop_gold_bag',
+    'prop_key_skeleton',
+    'prop_obelisk',
+  ];
+  assert.equal(report.worldPropsSummary.propsAudited, 6);
+  assert.equal(report.worldPropsSummary.allHaveORM, true);
+  assert.ok(report.worldPropsSummary.maxAbsYMinMeters <= 0.002);
+  assert.ok(report.worldPropsSummary.meanTrianglesPerProp < 8000);
+
+  let totalTrisAcrossProps = 0;
+  for (const pid of canonicalProps) {
+    const glbPath = path.join(propsDir, `${pid}.glb`);
+    assert.ok(fs.existsSync(glbPath), `Missing world prop GLB: ${pid}.glb`);
+    const buf = fs.readFileSync(glbPath);
+    const parsed = parseGLB(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+    assert.ok(parsed.meshes.length > 0, `${pid}.glb must contain >= 1 mesh`);
+    assert.ok(parsed.materials.length >= 3, `${pid}.glb must carry multi-material PBR shading`);
+    assert.ok(
+      Math.abs(parsed.boundsMin[1]) <= 0.002,
+      `${pid}.glb must sit grounded at yMin = 0.000m ± 2mm (got ${parsed.boundsMin[1].toFixed(5)}m)`,
+    );
+    assert.ok(parsed.boundsMax[1] > 0.08, `${pid}.glb must have positive vertical height`);
+
+    for (const img of parsed.images || []) {
+      if (img.uri && !img.uri.startsWith('data:')) {
+        const texFullPath = path.resolve(propsDir, img.uri);
+        assert.ok(fs.existsSync(texFullPath), `${pid}.glb broken PBR texture URI: ${img.uri}`);
+      }
+    }
+
+    let propTris = 0;
+    for (const mesh of parsed.meshes) {
+      for (const prim of mesh.primitives || []) {
+        propTris += prim.indices ? Math.floor(prim.indices.length / 3) : Math.floor((prim.positions?.length || 0) / 9);
+      }
+    }
+    assert.ok(propTris >= 1000 && propTris <= 20000, `${pid}.glb triangle count (${propTris}) out of bounds`);
+    totalTrisAcrossProps += propTris;
+  }
+  assert.ok(totalTrisAcrossProps / canonicalProps.length < 8000, 'Mean triangle count across 6 world props < 8,000');
 });
