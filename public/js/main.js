@@ -108,6 +108,10 @@ import {
   STRIKE_CLIP_APEX_SPECS,
   resolveStrikeApexSpec,
   computeComboCrescendoProfile,
+  COMBO_ESCALATION_SPARK_COUNTS,
+  computeComboEscalationProfile,
+  BOSS_ENRAGE_AURA_PALETTES,
+  resolveBossEnrageAuraState,
   classifyShieldMaterial,
   HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
   classifyTitanStrikeFloorTier,
@@ -132,6 +136,10 @@ export {
   HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
   classifyTitanStrikeFloorTier,
   computeHumanPlayableWindupFloorSec,
+  COMBO_ESCALATION_SPARK_COUNTS,
+  computeComboEscalationProfile,
+  BOSS_ENRAGE_AURA_PALETTES,
+  resolveBossEnrageAuraState,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -1760,6 +1768,7 @@ export class InfinityBladeGame {
     syncSaveSlotState(this.slot);
 
     this.renderer.clearScene();
+    this._applyBossEnrageAura(0.0, null);
     this.renderer.setZoneByNode(node.id);
     this._syncBloodlineAtmosphere(node.id);
     this._exploreFootstepAccumSec = 0;
@@ -2639,6 +2648,29 @@ export class InfinityBladeGame {
     return this._compute3DContactPoint('titan_to_player', dbTitan);
   }
 
+  _applyBossEnrageAura(intensity = 0.0, palette = null) {
+    const safeIntensity = Number.isFinite(intensity) && intensity > 0 ? +intensity.toFixed(4) : 0.0;
+    const safePalette = safeIntensity > 0 ? palette : null;
+    this._lastBossEnrageAura = {
+      actorId: 'titan',
+      intensity: safeIntensity,
+      palette: safePalette,
+    };
+    this.renderer?.setBossEnrageAura?.('titan', safeIntensity, safePalette);
+  }
+
+  _syncBossEnrageAura() {
+    if (!this.combatFSM || !this.sceneActors?.titan) {
+      this._applyBossEnrageAura(0.0, null);
+      return;
+    }
+    const { intensity, palette } = resolveBossEnrageAuraState(
+      this.combatFSM.titan,
+      this.combatFSM.state
+    );
+    this._applyBossEnrageAura(intensity, palette);
+  }
+
   _onCombatEvent(evt, dbTitan) {
     const siris = this.sceneActors.siris;
     const titan = this.sceneActors.titan;
@@ -3197,12 +3229,12 @@ export class InfinityBladeGame {
               ? 0.38
               : (evt.inSuperFlurry ? 0.38 : 0.32);
         const lungeHoldSec = finSpec ? finSpec.lungeHoldSec : isRiposte ? 0.32 : 0.26;
-        const baseHs = wpnWeight.baseHitstopSec ?? 0.058;
+        const escalation =
+          evt.escalation ||
+          computeComboEscalationProfile(evt.combo, wpnWeight, evt.inSuperFlurry);
         const rawVisualHitstopSec = finSpec && !evt.inSuperFlurry
           ? finSpec.hitstopSec
-          : evt.inSuperFlurry
-            ? +(baseHs * 0.72).toFixed(3)
-            : +(baseHs * 0.48).toFixed(3);
+          : escalation.hitstopSec;
         const visualHitstopSec = isRiposte
           ? Math.max(rawVisualHitstopSec, evt.riposteHitstopSec || PERFECT_PARRY_RIPOSTE_SPEC.hitstopSec)
           : rawVisualHitstopSec;
@@ -3390,8 +3422,12 @@ export class InfinityBladeGame {
         }
 
         if (finSpec) {
-          // `gold_01_combat_finisher_flourish.jpg`: radial steel impact burst (`42 / 64 / 88` lances) + contact flare
-          this.renderer.vfx.spawnParrySparks(apexContactPos, [pan, 0.35, 0.85], finSpec.sparkCount);
+          // Progressive finisher spark burst (`38 / 54 / 70` lances) + contact flare
+          this.renderer.vfx.spawnParrySparks(
+            apexContactPos,
+            [pan, 0.35, 0.85],
+            finSpec.sparkCount ?? escalation.sparkCount
+          );
           this.renderer.triggerContactFlash(apexContactPos);
           if (tierRank >= 3) {
             this.renderer.vfx.spawnElementalBurst(apexContactPos, evt.damage.weaponElement || 'infinity');
@@ -3415,11 +3451,37 @@ export class InfinityBladeGame {
             color: [0.35, 0.92, 1.0],
             count: 32,
           });
+        } else if (!isRiposte && !isDodgeCounter) {
+          // Progressive build-up combo spark burst (`24 -> 38 -> 54` across Hits 1..4)
+          this.renderer.vfx.spawnParrySparks(
+            apexContactPos,
+            [pan, 0.35, 0.85],
+            escalation.sparkCount
+          );
+        }
+
+        // Clean progressive `COMBO` sub-callout (`2-HIT COMBO` -> `3-HIT BIG COMBO!` -> `4-HIT HUGE/MEGA` -> `5-HIT ULTRA`)
+        if (
+          escalation.subCalloutText &&
+          !isRiposte &&
+          !isDodgeCounter &&
+          !hitElementResisted &&
+          !evt.inSuperFlurry
+        ) {
+          this.ui?.combatHUD?.showCallout?.(
+            escalation.subCalloutText,
+            escalation.subCalloutTone || 'gold',
+            { subAlert: true }
+          );
         }
 
         const slashVec = DIR_VECTORS[evt.dir] || { x: 0, y: 0 };
-        const punchStrength =
-          (isFinisher ? 0.34 + 0.18 * tierRank : 0.16) * (wpnWeight.cameraImpulseScale ?? 1.0);
+        const punchStrength = escalation.cameraPunchStrength;
+        this._lastComboEscalation = {
+          ...escalation,
+          visualHitstopSec,
+          punchStrength,
+        };
         this.renderer.camera.setState(CAMERA_STATES.COMBO_EXECUTION, {
           comboHit: evt.combo?.hitNumber || 1,
           isFinisher,
@@ -3697,7 +3759,14 @@ export class InfinityBladeGame {
         break;
       }
 
+      case 'RAIDRIAR_PHASE_2_ENRAGE':
+      case 'RAIDRIAR_SWORD_RECLAIMED': {
+        this._syncBossEnrageAura();
+        break;
+      }
+
       case 'TITAN_DEFEATED': {
+        this._applyBossEnrageAura(0.0, null);
         const rigClass = evt.rigClass || dbTitan?.rigClass || this.combatFSM?.titan?.rig || 'RIG_A_KNIGHT';
         const deathCandidates = evt.deathClipCandidates || resolveRigDeathCollapseCandidates(rigClass);
         const schedule = evt.shockwaveSchedule || resolveRigDeathShockwaveSchedule(rigClass);
@@ -3724,6 +3793,7 @@ export class InfinityBladeGame {
       }
 
       case 'BATTLE_VICTORY': {
+        this._applyBossEnrageAura(0.0, null);
         this._flushPendingGearTransfer({ immediate: true });
         if (!this._lastTitanDeathCollapse || this._lastTitanDeathCollapse.titanId !== (dbTitan?.id || this.combatFSM?.titan?.id || null)) {
           const rigClass = dbTitan?.rigClass || this.combatFSM?.titan?.rig || 'RIG_A_KNIGHT';
@@ -3750,6 +3820,7 @@ export class InfinityBladeGame {
       }
 
       case 'BATTLE_DEFEAT': {
+        this._applyBossEnrageAura(0.0, null);
         playBestClip(siris, ['Death_Collapse'], { loop: false });
         this._handleBattleDefeat(evt);
         break;
@@ -5599,6 +5670,14 @@ export class InfinityBladeGame {
       }
     }
 
+    if (
+      this.phase !== 'COMBAT' &&
+      this.phase !== 'ARENA_PVP' &&
+      (this._lastBossEnrageAura?.intensity ?? 0) > 0
+    ) {
+      this._applyBossEnrageAura(0.0, null);
+    }
+
     if (this.phase === 'TITLE') {
       this.renderer.camera.turntableYawDeg += dt * 10.0;
     } else if (this.phase === 'CUTSCENE') {
@@ -5776,13 +5855,14 @@ export class InfinityBladeGame {
         this.sceneActors.titan.setTransform(tpWorld, Quat.setAxisAngle(Quat.create(), [0, 1, 0], tYaw), 1.0);
       }
 
-      // Live 3D Progressive Shield Battle-Damage Ratio (`0.0 .. 1.0`) & Grinding Sword-Clash Sparks!
+      // Live 3D Progressive Shield Battle-Damage Ratio (`0.0 .. 1.0`) & Boss Enrage Aura (`0.0 .. 1.0`)!
       const liveShieldRatio =
         this.combatFSM.player.shieldBroken || this.combatFSM.player.maxShieldHP <= 0
           ? 0.0
           : clamp(this.combatFSM.player.shieldHP / this.combatFSM.player.maxShieldHP, 0.0, 1.0);
       this._lastShieldDamageRatio = liveShieldRatio;
       this.renderer?.setShieldDamageRatio?.('siris', liveShieldRatio);
+      this._syncBossEnrageAura();
 
       if (isClashQte) {
         const sRef = spWorld || this.combatPlayerAnchor;

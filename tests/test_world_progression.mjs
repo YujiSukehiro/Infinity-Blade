@@ -2494,4 +2494,164 @@ test('16. Cycle 15 Castle Exploration Pickups, Wooden vs Ornate Skeleton-Key Che
   assert.equal(rebirthUnlocked.lockHint, null);
 });
 
+test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan Progression Matrix (Starter, Store, Chests, Raidriar wpn_43, Soul-Cell Dragoor, BL -10 Dark Mech, NG+ & NG+^2 Shard)', async () => {
+  const { ALL_ITEMS, DARK_MECH_LOADOUT_IDS, isItemUnlockedInStore } = await import(
+    '../public/js/data/items_db.js'
+  );
+  const { buyStoreItem } = await import('../public/js/game/progression_xp.js');
+  const {
+    ExplorationController,
+    addSkeletonKeys,
+    auditAll146ItemObtainabilityMatrix,
+    claimSoulCellBossDrop,
+    openExplorationChest,
+    resolveChestLootCandidateItemIds,
+    resolveItemObtainabilityDescriptor,
+    syncSlotOwnedItemTables,
+  } = await import('../public/js/world/exploration_controller.js');
+
+  // 1) Exhaustive Static Obtainability & Zero-Orphan Matrix Audit across all 146 items + 10 Holiday Helm skins
+  const matrix = auditAll146ItemObtainabilityMatrix();
+  assert.equal(matrix.totalItems, 146, 'Must account for all 146 canonical equippable items in items_db.js');
+  assert.equal(matrix.orphanCount, 0, `Expected 0 unreachable orphan items, found: ${matrix.orphanIds.join(', ')}`);
+  assert.deepEqual(matrix.countsByTier, {
+    default_starter: 4,
+    store: 125,
+    boss_kill_store: 1,
+    boss_drop_free: 3,
+    negative_bloodline_10: 5,
+    ng_plus: 7,
+    ng_plus_2: 1,
+  });
+  assert.equal(
+    Object.values(matrix.countsByTier).reduce((a, b) => a + b, 0),
+    146
+  );
+  assert.equal(matrix.holidayHelmVariantCount, 10);
+  assert.equal(matrix.reachableHolidayVariantCount, 10, 'All 10 calendar Holiday Helm variants must resolve cleanly');
+
+  // 2) Pre-Unlock Gate Verification on Fresh Bloodline 1 SaveSlotState
+  const freshBL1 = createFreshSaveSlot(0);
+  completePrologueNormal(freshBL1);
+  freshBL1.gold = 50_000_000;
+
+  const lockedOnBL1 = ALL_ITEMS.filter((it) => !isItemUnlockedInStore(it, freshBL1)).map((it) => it.id);
+  assert.equal(lockedOnBL1.length, 17, 'Exactly 17 endgame/secret items must be gated out of the Bloodline 1 Store');
+  for (const gatedId of [
+    'wpn_43', // Raidriar kill Store unlock
+    'rng_17', 'shd_25', 'wpn_44', // Soul-Cell free boss drops (never purchasable in Store!)
+    'wpn_54', 'shd_29', 'hlm_31', 'arm_09', 'rng_23', // Negative Bloodline -10 Dark Mech panoply
+    'wpn_51', 'wpn_53', 'shd_28', 'hlm_30', 'arm_08', 'rng_21', 'rng_22', // NewGame+ Cycle 1
+    'wpn_52', // NewGame++ Cycle 2 (Shard)
+  ]) {
+    assert.ok(lockedOnBL1.includes(gatedId), `${gatedId} must NOT be unlocked in Store on fresh Bloodline 1`);
+    assert.equal(buyStoreItem(freshBL1, gatedId, { autoEquip: false }).ok, false, `buyStoreItem must block locked ${gatedId}`);
+  }
+
+  // Verify Chest candidate pools never leak any of the 17 gated items prematurely
+  const woodenPoolBL1 = resolveChestLootCandidateItemIds(freshBL1, 'wooden');
+  const ornatePoolBL1 = resolveChestLootCandidateItemIds(freshBL1, 'ornate');
+  assert.ok(woodenPoolBL1.length >= 25 && ornatePoolBL1.length >= 60);
+  for (const gatedId of lockedOnBL1) {
+    assert.ok(!woodenPoolBL1.includes(gatedId), `Wooden chest pool must not leak gated ${gatedId}`);
+    assert.ok(!ornatePoolBL1.includes(gatedId), `Ornate chest pool must not leak gated ${gatedId}`);
+  }
+
+  // 3) Live Multi-Era Progression Walkthrough Acquiring 100% (`146 / 146`) of Canonical Items Legitimately!
+  const slot = createFreshSaveSlot(1);
+
+  // Stage A: Prologue Death (`0` counter-hits) -> Negative Bloodline `-1` (Dark Mech loanout) -> Bloodline `-10` permanent unlock!
+  triggerNegativeBloodlineFromPrologue(slot, { counterHitsLanded: 0 });
+  assert.equal(slot.bloodline, -1);
+  assert.equal(slot.equipped.armor, DARK_MECH_LOADOUT_IDS.armor); // `arm_09` (`siris_arm_09.glb`)
+  assert.equal(slot.equipped.helmet, DARK_MECH_LOADOUT_IDS.helmet); // `hlm_31`
+  assert.equal(slot.equipped.weapon, DARK_MECH_LOADOUT_IDS.weapon); // `wpn_54`
+  assert.equal(slot.equipped.shield, DARK_MECH_LOADOUT_IDS.shield); // `shd_29`
+  assert.equal(slot.equipped.ring, DARK_MECH_LOADOUT_IDS.ring); // `rng_23`
+
+  while (slot.bloodline > -10) {
+    handlePlayerDeath(slot);
+  }
+  assert.equal(slot.bloodline, -10);
+  assert.equal(slot.reachedNegativeBloodline10, true);
+  for (const dmId of Object.values(DARK_MECH_LOADOUT_IDS)) {
+    assert.equal(isItemUnlockedInStore(dmId, slot), true, `Dark Mech item ${dmId} must unlock permanently at BL -10`);
+  }
+
+  // Restart Bloodline 1 -> return cleanly to Bloodline 1 while keeping `reachedNegativeBloodline10 === true`!
+  restartBloodlineOne(slot);
+  assert.equal(slot.bloodline, 1);
+  assert.equal(slot.reachedNegativeBloodline10, true, 'Permanent BL -10 Dark Mech Store unlock must persist');
+
+  // Stage B: Defeat Raidriar (`wpn_43` Store unlock) -> Ending C -> Enter NG+^1 -> Ending C -> Enter NG+^2 (`wpn_52` Shard unlock)!
+  completeGodKingVictory(slot);
+  assert.equal(isItemUnlockedInStore('wpn_43', slot), true, 'Defeating Raidriar must unlock wpn_43 in Store');
+
+  completeRebirthChamberVictory(slot);
+  startNewGamePlus(slot);
+  assert.equal(slot.ngPlusCycle, 1);
+  // Verify NG+^1 unlocks the 7 Omega / X-SC2 / Cog / Thorne items while keeping NG+^2 `wpn_52` Shard locked!
+  for (const ng1Id of ['wpn_51', 'wpn_53', 'shd_28', 'hlm_30', 'arm_08', 'rng_21', 'rng_22']) {
+    assert.equal(isItemUnlockedInStore(ng1Id, slot), true, `${ng1Id} must unlock in NG+ Cycle 1`);
+  }
+  assert.equal(isItemUnlockedInStore('wpn_52', slot), false, 'wpn_52 (Shard) must remain locked until NG+ Cycle 2');
+
+  // Complete Ending C in NG+^1 and advance into NG+^2 (`ngPlusCycle === 2`)!
+  completeRebirthChamberVictory(slot);
+  startNewGamePlus(slot);
+  assert.equal(slot.ngPlusCycle, 2);
+  assert.equal(isItemUnlockedInStore('wpn_52', slot), true, 'wpn_52 (Shard) must unlock in NG+ Cycle 2');
+
+  // Stage C: In NG+^2, acquire items via Wooden Chest, Ornate Skeleton-Key Chest, Store Purchase, AND all 3 Soul-Cell Boss Drops!
+  const dropWooden = openExplorationChest(slot, 'NODE_02', {
+    rng: (() => { const s = [0.01, 0.0]; let i = 0; return () => s[Math.min(i++, 1)]; })(),
+  });
+  assert.equal(dropWooden.opened, true);
+  assert.equal(dropWooden.reward.rewardType, 'item');
+
+  addSkeletonKeys(slot, 1);
+  const dropOrnate = openExplorationChest(slot, 'NODE_08', {
+    rng: (() => { const s = [0.05, 0.25]; let i = 0; return () => s[Math.min(i++, 1)]; })(),
+  });
+  assert.equal(dropOrnate.opened, true);
+  assert.equal(dropOrnate.reward.rewardType, 'item');
+
+  // Purchase every unowned Store-purchasable item (`143` total across starter + store + wpn_43 + BL-10 Dark Mech + NG+^1 + NG+^2)!
+  slot.gold = 250_000_000;
+  for (const it of ALL_ITEMS) {
+    if (!it.unlockRule.purchasableInStore) continue;
+    syncSlotOwnedItemTables(slot);
+    if (slot.itemProgress[it.id].owned) continue;
+    const purchase = buyStoreItem(slot, it.id, { autoEquip: false });
+    assert.equal(purchase.ok, true, `Failed to buy unlocked Store item ${it.id} (${it.name}): ${purchase.reason}`);
+  }
+  syncSlotOwnedItemTables(slot);
+
+  // Verify the ONLY 3 remaining unowned items out of 146 are the 3 Soul-Cell *Dragoor* Boss Drops!
+  const remainingBeforeSoulCells = ALL_ITEMS.filter((it) => !slot.itemProgress[it.id].owned).map((it) => it.id);
+  assert.deepEqual(
+    remainingBeforeSoulCells.sort(),
+    ['rng_17', 'shd_25', 'wpn_44'],
+    'Only the 3 Soul-Cell Dragoor items may remain before clearing NODE_15..17'
+  );
+
+  // Unseal `NODE_14A` Obelisk using purchased `wpn_43` (*The Infinity Blade*) and slay Kuero, Gortoel & Ealoseum!
+  const ctrl = new ExplorationController({ slot });
+  const obUnlock = ctrl.activateObelisk();
+  assert.equal(obUnlock.unlocked, true, 'Owning wpn_43 must unseal NODE_14A Obelisk');
+
+  assert.equal(claimSoulCellBossDrop(slot, 'NODE_15').itemId, 'rng_17'); // Kuero -> Dragoor Scale
+  assert.equal(claimSoulCellBossDrop(slot, 'NODE_16').itemId, 'shd_25'); // Gortoel -> Dragoor Bone
+  assert.equal(claimSoulCellBossDrop(slot, 'NODE_17').itemId, 'wpn_44'); // Ealoseum -> Dragoor Blade
+
+  // Final Gate: Verify 146 / 146 (100.0%) Canonical Items Simultaneously Owned with 0 Orphans!
+  syncSlotOwnedItemTables(slot);
+  const ownedFinal = ALL_ITEMS.filter((it) => {
+    const desc = resolveItemObtainabilityDescriptor(it, slot);
+    return desc.isOwned && slot.itemProgress[it.id].owned && slot.ownedItems.includes(it.id);
+  });
+  assert.equal(ownedFinal.length, 146, `Expected 146/146 canonical items owned simultaneously, got ${ownedFinal.length}`);
+});
+
+
 

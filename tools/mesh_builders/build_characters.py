@@ -4109,11 +4109,32 @@ def grade_and_compress_textures(
 
     if ceramic_shell:
         plate_mask = np.clip((np.maximum(lum * 2.55, mr_arr[:, :, 2]) - 0.11) / 0.24, 0.0, 1.0)[:, :, None]
-        ivory = np.array([0.65, 0.63, 0.60], dtype=np.float32)[None, None, :] * (0.64 + 0.48 * np.sqrt(np.clip(lum, 0.02, 1.0))[:, :, None])
+        ivory = np.array([0.66, 0.65, 0.63], dtype=np.float32)[None, None, :] * (0.64 + 0.48 * np.sqrt(np.clip(lum, 0.02, 1.0))[:, :, None])
         dark_joint = np.array([0.10, 0.11, 0.13], dtype=np.float32)[None, None, :]
-        alb_arr = dark_joint * (1.0 - plate_mask) + ivory * plate_mask
-        mr_arr[:, :, 1] = 0.36 * plate_mask[:, :, 0] + 0.65 * (1.0 - plate_mask[:, :, 0])
-        mr_arr[:, :, 2] = 0.26 * plate_mask[:, :, 0] + 0.45 * (1.0 - plate_mask[:, :, 0])
+        if two_tone_spec is not None:
+            # Cycle 17 `#285` Section 2: `siris_arm_08` (*Omega Armor*) — brushed titanium-silver chamfer borders
+            # (`#9ABED4`) framing its solid porcelain-platinum cuirass & cyan conduits (`0` center tabard slit px!)
+            nrm_f0 = nrm_out.astype(np.float32) / 255.0
+            curv_edge = np.clip((np.linalg.norm(nrm_f0[:, :, :2] - 0.5, axis=2) - 0.18) * 3.0, 0.0, 1.0)
+            bevel_b = np.clip(1.0 - np.abs(lum * 2.0 - 0.42) * 3.2, 0.0, 1.0) * curv_edge
+            uv_trim = mesh_bronze_trim_uv_mask if mesh_bronze_trim_uv_mask is not None else np.zeros_like(lum)
+            trim_m2d = np.clip(np.maximum(uv_trim * 0.96, 0.36 * bevel_b * (uv_trim > 0.02)), 0.0, 1.0)
+            # Explicitly zero trim inside the `[0.515, 0.720]` solid porcelain groin-tabard swatch (`0` slit pixels!)
+            trim_m2d[690:785, 485:550] = 0.0
+            trim_w = trim_m2d[:, :, None]
+            trim_c = np.array(two_tone_spec["trim_rgb"], dtype=np.float32)[None, None, :]
+            ti_rgb = trim_c * (0.68 + 0.44 * np.sqrt(np.clip(lum, 0.04, 1.0))[:, :, None])
+            plate_rgb = ivory * (1.0 - trim_w) + ti_rgb * trim_w
+            alb_arr = dark_joint * (1.0 - plate_mask) + plate_rgb * plate_mask
+            r_floor = float(two_tone_spec.get("rough_floor", 0.25))
+            p_rough = float(two_tone_spec.get("field_rough", 0.40)) * (1.0 - trim_m2d) + float(two_tone_spec.get("trim_rough", 0.25)) * trim_m2d
+            p_metal = float(two_tone_spec.get("field_metal", 0.22)) * (1.0 - trim_m2d) + float(two_tone_spec.get("trim_metal", 0.88)) * trim_m2d
+            mr_arr[:, :, 1] = np.clip(p_rough * plate_mask[:, :, 0] + 0.72 * (1.0 - plate_mask[:, :, 0]), r_floor, 0.76)
+            mr_arr[:, :, 2] = np.clip(p_metal * plate_mask[:, :, 0] + 0.42 * (1.0 - plate_mask[:, :, 0]), 0.16, 0.90)
+        else:
+            alb_arr = dark_joint * (1.0 - plate_mask) + ivory * plate_mask
+            mr_arr[:, :, 1] = 0.36 * plate_mask[:, :, 0] + 0.65 * (1.0 - plate_mask[:, :, 0])
+            mr_arr[:, :, 2] = 0.26 * plate_mask[:, :, 0] + 0.45 * (1.0 - plate_mask[:, :, 0])
     elif two_tone_spec is not None:
         # Cycle 15 `#269` Item 2.1: Bespoke 1024x1024 Two-Tone Edge Trim on `siris_arm_03` (*Iron*: `#C6D0DC`
         # burnished silver-steel rims over dark charcoal-iron plate) & `siris_arm_05` (*Silver/Adamant*:
@@ -7033,8 +7054,24 @@ SIRIS_FORGE_MAPPING: Dict[str, Dict] = {
         ),
         bright=0.96, contrast=1.08, metal=0.78, rough=0.40, emi="#00E5FF", emi_i=0.95,
     ),
-    "arm_08": dict(slug="armored_paladin",  tint="#E4ECF4", strength=0.85, desat=1.00, ceramic=True,  bright=0.96, contrast=1.05, metal=0.22, rough=1.00, emi="#00E5FF", emi_i=1.05),
-    "arm_09": dict(slug="armored_paladin",  tint="#22222A", strength=0.90, desat=0.92, ceramic=False, bright=0.66, contrast=1.18, metal=0.42, rough=0.86, emi="#FF1744", emi_i=1.20),
+    "arm_08": dict(
+        slug="armored_paladin", tint="#9ABED4", strength=0.85, desat=1.00, ceramic=True,
+        two_tone_spec=dict(
+            base_rgb=[0.66, 0.65, 0.63], crown_rgb=[0.74, 0.74, 0.73], trim_rgb=[0.32, 0.49, 0.62],
+            maille_rgb=[0.10, 0.11, 0.13], field_rough=0.40, trim_rough=0.25, rough_floor=0.25,
+            field_metal=0.22, trim_metal=0.88, warm_buckle_w=0.0, include_cuisse_rim=True,
+        ),
+        bright=0.98, contrast=1.05, metal=0.22, rough=1.00, emi="#00E5FF", emi_i=1.05,
+    ),
+    "arm_09": dict(
+        slug="armored_paladin", tint="#A82842", strength=0.90, desat=0.85, ceramic=False,
+        two_tone_spec=dict(
+            base_rgb=[0.045, 0.048, 0.060], crown_rgb=[0.110, 0.116, 0.138], trim_rgb=[0.58, 0.12, 0.22],
+            maille_rgb=[0.030, 0.032, 0.040], field_rough=0.42, trim_rough=0.26, rough_floor=0.26,
+            field_metal=0.72, trim_metal=0.88, warm_buckle_w=0.0, include_cuisse_rim=True,
+        ),
+        bright=0.98, contrast=1.08, metal=0.74, rough=0.40, emi="#FF1744", emi_i=1.25,
+    ),
 }
 
 TITAN_FORGE_MAPPING: Dict[str, Dict] = {
@@ -7314,6 +7351,18 @@ def build_single_forge_character_glb(
         trim_v[is_chs] = chs_rim[is_chs]
         vam_rim = np.clip((vy_v - 1.12) / 0.03, 0.0, 1.0) + np.clip((0.92 - vy_v) / 0.03, 0.0, 1.0)
         trim_v[is_vam] = np.clip(vam_rim[is_vam] * 0.80, 0.0, 1.0)
+        tt_cfg = grade_cfg.get("two_tone_spec") or {}
+        if bool(tt_cfg.get("include_cuisse_rim", False)):
+            is_thg = np.array([b in ("thigh_l", "thigh_r") for b in dom_bn])
+            if np.any(is_thg):
+                tx_max = float(vx_a[is_thg].max())
+                ty_min = float(vy_v[is_thg].min())
+                # Strictly outer lateral cuisse chamfer & knee cuff (`vx_a > 0.145`) so center groin tabard is 100% untouched!
+                thg_rim = np.maximum(
+                    np.clip((vx_a - (tx_max - 0.045)) / 0.020, 0.0, 1.0),
+                    np.clip(((ty_min + 0.048) - vy_v) / 0.020, 0.0, 1.0) * (vx_a > 0.135),
+                ) * (vx_a > 0.125)
+                trim_v[is_thg] = np.clip(thg_rim[is_thg] * 0.85, 0.0, 1.0)
 
         tris = F.reshape(-1, 3)
         tri_max = np.max(trim_v[tris], axis=1)

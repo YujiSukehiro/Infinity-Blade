@@ -3566,6 +3566,210 @@ test('Cycle 16 HumanPlaytestBot Rich Tactical Telemetry (`getSummary()` Mastery 
   game.destroy();
 });
 
+test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura`) & 5-Hit Combo Escalation (`24 -> 38 -> 54 -> 70` Sparks, Hitstop/Punch & Sub-Callouts)', async () => {
+  const {
+    InfinityBladeGame,
+    COMBO_ESCALATION_SPARK_COUNTS,
+    computeComboEscalationProfile,
+    BOSS_ENRAGE_AURA_PALETTES,
+    resolveBossEnrageAuraState,
+  } = await import('../public/js/main.js');
+
+  // 1) Pure mathematical verification of `resolveBossEnrageAuraState` & `COMBO_ESCALATION_SPARK_COUNTS`
+  assert.deepEqual(COMBO_ESCALATION_SPARK_COUNTS, [24, 38, 54, 70]);
+  assert.deepEqual(
+    resolveBossEnrageAuraState({ id: 'titan_09', hp: 400, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF),
+    { intensity: 0.0, palette: null }
+  );
+  assert.equal(
+    resolveBossEnrageAuraState({ id: 'titan_09', hp: 300, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
+    BOSS_ENRAGE_AURA_PALETTES.RAGE_CRIMSON
+  );
+  assert.equal(
+    resolveBossEnrageAuraState({ id: 'titan_07', isRaidriar: true, raidriarPhase2: true, hp: 320, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
+    BOSS_ENRAGE_AURA_PALETTES.HELIO_AEGIS
+  );
+  assert.equal(
+    resolveBossEnrageAuraState({ id: 'titan_28', hp: 450, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
+    BOSS_ENRAGE_AURA_PALETTES.MECH_ARC
+  );
+  assert.equal(
+    resolveBossEnrageAuraState({ id: 'titan_08', isArcharin: true, hp: 450, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
+    BOSS_ENRAGE_AURA_PALETTES.VOID_VIOLET
+  );
+  assert.equal(
+    resolveBossEnrageAuraState({ id: 'titan_07', isRaidriar: true, raidriarPhase2: true, hp: 300, maxHP: 1000 }, DUEL_STATES.FINISHING_BONUS_PHASE).intensity,
+    0.0
+  );
+
+  // 2) Live `InfinityBladeGame` wiring of `renderer.setBossEnrageAura('titan', intensity, auraPalette)` + clean resets!
+  const auraCalls = [];
+  const sparkCounts = [];
+  const punchStrengths = [];
+  const hitstops = [];
+  const subAlerts = [];
+
+  const game = new InfinityBladeGame({ rng: () => 0.99 });
+  await game.boot({ searchParams: '?autostart=combat&fresh=1' });
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+
+  game.renderer.setBossEnrageAura = (actorId, intensity, palette) => {
+    auraCalls.push({ actorId, intensity, palette });
+  };
+  const origSpawnSparks = game.renderer.vfx.spawnParrySparks.bind(game.renderer.vfx);
+  game.renderer.vfx.spawnParrySparks = (pos, dir, count) => {
+    sparkCounts.push(count);
+    return origSpawnSparks(pos, dir, count);
+  };
+  const origPunch = game.renderer.camera.triggerImpactPunch.bind(game.renderer.camera);
+  game.renderer.camera.triggerImpactPunch = (opts = {}) => {
+    punchStrengths.push(opts.strength ?? opts.intensity ?? 0);
+    return origPunch(opts);
+  };
+  game.ui = {
+    destroy() {},
+    showScreen() {},
+    showAchievementToast() {},
+    combatHUD: {
+      update() {},
+      flashShieldImpact() {},
+      showDamageNumber() {},
+      showCallout(text, tone, opts) {
+        if (opts?.subAlert) subAlerts.push({ text, tone });
+      },
+    },
+  };
+
+  const fsm = game.combatFSM;
+  fsm.titan.maxHP = 1000;
+
+  // (a) Standard Titan >= 35% HP -> `0.0` -> drops `< 35%` HP -> `'RAGE_CRIMSON'`!
+  fsm.titan.id = 'titan_09';
+  fsm.titan.isRaidriar = false;
+  fsm.titan.hp = 500;
+  game.stepFrame(FIXED_DT);
+  assert.equal(auraCalls.at(-1)?.intensity, 0.0);
+  fsm.titan.hp = 250; // 25% < 35%
+  game.stepFrame(FIXED_DT);
+  assert.equal(auraCalls.at(-1)?.actorId, 'titan');
+  assert.equal(auraCalls.at(-1)?.palette, 'RAGE_CRIMSON');
+  assert.ok((auraCalls.at(-1)?.intensity ?? 0) > 0.62);
+
+  // (b) `titan_28` Zero Mech `< 50%` HP -> `'MECH_ARC'`!
+  fsm.titan.id = 'titan_28';
+  fsm.titan.hp = 420; // 42% < 50%
+  game.stepFrame(FIXED_DT);
+  assert.equal(auraCalls.at(-1)?.palette, 'MECH_ARC');
+  assert.ok((auraCalls.at(-1)?.intensity ?? 0) > 0.68);
+
+  // (c) `titan_08` Archarin `< 50%` HP -> `'VOID_VIOLET'`!
+  fsm.titan.id = 'titan_08';
+  fsm.titan.hp = 400; // 40% < 50%
+  game.stepFrame(FIXED_DT);
+  assert.equal(auraCalls.at(-1)?.palette, 'VOID_VIOLET');
+  assert.ok((auraCalls.at(-1)?.intensity ?? 0) > 0.68);
+
+  // (d) `titan_07` Raidriar Phase 2 -> `'HELIO_AEGIS'`!
+  fsm.titan.id = 'titan_07';
+  fsm.titan.isRaidriar = true;
+  fsm.titan.raidriarPhase2 = true;
+  fsm.titan.hp = 300;
+  game.stepFrame(FIXED_DT);
+  assert.equal(auraCalls.at(-1)?.palette, 'HELIO_AEGIS');
+  assert.ok((auraCalls.at(-1)?.intensity ?? 0) >= 0.78);
+
+  // (e) Clean reset to `0.0` on room transition (`enterNode`), defeat (`BATTLE_DEFEAT`), and victory (`TITAN_DEFEATED` / `BATTLE_VICTORY`)!
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+  assert.equal(game._lastBossEnrageAura?.intensity, 0.0, 'Room transition must reset boss enrage aura to 0.0');
+
+  game.combatFSM.titan.maxHP = 1000;
+  game.combatFSM.titan.hp = 200; // Enraged (`RAGE_CRIMSON`)
+  game.stepFrame(FIXED_DT);
+  assert.equal(auraCalls.at(-1)?.palette, 'RAGE_CRIMSON');
+  game.combatFSM._emit('BATTLE_DEFEAT', { counterHitsLanded: 0 });
+  assert.equal(auraCalls.at(-1)?.intensity, 0.0, 'Player defeat must reset boss enrage aura to 0.0');
+  assert.equal(auraCalls.at(-1)?.palette, null);
+
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+  game.combatFSM.titan.maxHP = 1000;
+  game.combatFSM.titan.hp = 200;
+  game.stepFrame(FIXED_DT);
+  assert.equal(auraCalls.at(-1)?.palette, 'RAGE_CRIMSON');
+  game.combatFSM._emit('TITAN_DEFEATED', { titanId: 'titan_09', rigClass: 'RIG_B_BRUTE' });
+  assert.equal(auraCalls.at(-1)?.intensity, 0.0, 'Titan defeat / victory must reset boss enrage aura to 0.0');
+
+  // 3) 5-Hit `ULTRA` Combo Escalation (`L -> R -> U -> D -> L`) & 3-Hit `BIG`/`HUGE` + 4-Hit `MEGA` Escalation!
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+  // Re-install UI spy after enterNode
+  game.ui.combatHUD.showCallout = (text, tone, opts) => {
+    if (opts?.subAlert) subAlerts.push({ text, tone });
+  };
+  const cFsm = game.combatFSM;
+  cFsm.titan.maxHP = 100000;
+  cFsm.titan.hp = 100000;
+  cFsm.player.weapon = { id: 'wpn_01', name: 'Steel Sword', element: null, elementBonus: 0 };
+
+  // Test 5-hit `ULTRA` chain (`L, R, U, D, L`): Hits `[1, 3, 4, 5]` must escalate sparks `24 -> 38 -> 54 -> 70`,
+  // and `visualHitstopSec` + `punchStrength` must strictly escalate across all 5 hits `1 < 2 < 3 < 4 < 5`!
+  cFsm._enterBreakWindow('PARRY_BREAK', 5.0, 8);
+  sparkCounts.length = 0;
+  punchStrengths.length = 0;
+  hitstops.length = 0;
+  subAlerts.length = 0;
+  for (const d of [DIR.L, DIR.R, DIR.U, DIR.D, DIR.L]) {
+    cFsm.hitstopTimerSec = 0;
+    cFsm.slashBuffer.reset();
+    cFsm.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+    hitstops.push(game._lastComboEscalation?.visualHitstopSec ?? 0);
+  }
+  assert.deepEqual(
+    [sparkCounts[0], sparkCounts[2], sparkCounts[3], sparkCounts[4]],
+    [24, 38, 54, 70],
+    `Expected progressive spark bursts 24 -> 38 -> 54 -> 70 across Hits [1, 3, 4, 5], got ${JSON.stringify(sparkCounts)}`
+  );
+  for (let i = 1; i < 5; i += 1) {
+    assert.ok(
+      hitstops[i] > hitstops[i - 1],
+      `Hit ${i + 1} hitstop (${hitstops[i]}) must exceed Hit ${i} (${hitstops[i - 1]})`
+    );
+    assert.ok(
+      punchStrengths[i] > punchStrengths[i - 1],
+      `Hit ${i + 1} camera punch (${punchStrengths[i]}) must exceed Hit ${i} (${punchStrengths[i - 1]})`
+    );
+  }
+  assert.deepEqual(
+    subAlerts.map((s) => s.text),
+    ['2-HIT COMBO', '3-HIT BIG COMBO!', '4-HIT HUGE COMBO!', '5-HIT ULTRA COMBO! (3.0x)']
+  );
+
+  // Also verify 3-Hit `BIG` (`HUGE_01`: `L, R, L` -> `38` sparks, `'3-HIT BIG COMBO! (2.0x)'`) and
+  // 4-Hit `MEGA` (`MEGA_01`: `L, L, R, R` -> `54` sparks, `'4-HIT MEGA COMBO! (2.5x)'`)!
+  sparkCounts.length = 0;
+  subAlerts.length = 0;
+  cFsm._enterBreakWindow('PARRY_BREAK', 5.0, 8);
+  for (const d of [DIR.L, DIR.R, DIR.L]) {
+    cFsm.hitstopTimerSec = 0;
+    cFsm.slashBuffer.reset();
+    cFsm.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+  }
+  assert.equal(sparkCounts.at(-1), 38);
+  assert.equal(subAlerts.at(-1)?.text, '3-HIT BIG COMBO! (2.0x)');
+
+  sparkCounts.length = 0;
+  subAlerts.length = 0;
+  cFsm._enterBreakWindow('PARRY_BREAK', 5.0, 8);
+  for (const d of [DIR.L, DIR.L, DIR.R, DIR.R]) {
+    cFsm.hitstopTimerSec = 0;
+    cFsm.slashBuffer.reset();
+    cFsm.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+  }
+  assert.equal(sparkCounts.at(-1), 54);
+  assert.equal(subAlerts.at(-1)?.text, '4-HIT MEGA COMBO! (2.5x)');
+  assert.equal(computeComboEscalationProfile({ hitNumber: 5, isFinisher: true, tier: 'ULTRA', tierRank: 3 }).sparkCount, 70);
+
+  game.destroy();
+});
+
 
 
 

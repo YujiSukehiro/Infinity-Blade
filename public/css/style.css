@@ -3285,3 +3285,101 @@ body {
   font-size: 0.7rem;
   white-space: nowrap;
 }
+
+/* ============================================================================
+ * CYCLE 17: OFFLINE SVG IPHONE / IPAD LAN PLAY CARD & BOSS ENRAGE HP BAR PULSE
+ * ============================================================================ */
+.ib-lan-play-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(8, 18, 34, 0.92) 0%, rgba(16, 28, 48, 0.88) 100%);
+  border: 1px solid rgba(107, 228, 255, 0.45);
+}
+
+.ib-lan-card-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ib-lan-qr-frame {
+  width: 42px;
+  height: 42px;
+  padding: 2px;
+  border-radius: 4px;
+  background: #07111f;
+  border: 1px solid rgba(238, 196, 98, 0.72);
+  box-shadow: 0 0 10px rgba(84, 214, 255, 0.28);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ib-lan-qr-svg {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+
+.ib-lan-copy-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ib-lan-url-line {
+  font-family: var(--ib-font-num);
+  font-weight: 800;
+  font-size: 0.68rem;
+  color: var(--ib-gold-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ib-lan-pwa-tip {
+  font-family: var(--ib-font-ui);
+  font-weight: 700;
+  font-size: 0.58rem;
+  color: #9edcff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Boss Enrage (<35% HP) Crimson-Gold Pulse on Titan HP Bar (0 px² layout shift) */
+.ib-hp-track.is-boss-enraged {
+  border-color: #ffd06b;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.88),
+    0 0 14px rgba(255, 64, 48, 0.85),
+    inset 0 0 6px rgba(255, 208, 107, 0.52);
+  animation: ibBossEnragePulse 0.88s ease-in-out infinite;
+}
+
+.ib-hp-fill-titan.is-boss-enraged {
+  background: linear-gradient(90deg, #ff3b2f 0%, #ff8c38 55%, #ffe06e 100%);
+  box-shadow: 0 0 12px rgba(255, 92, 56, 0.92);
+}
+
+.ib-hp-wing-right.is-boss-enraged .ib-hp-num-right {
+  color: #ffe28c;
+  text-shadow: 0 1px 4px #000, 0 0 10px rgba(255, 76, 52, 0.88);
+}
+
+@keyframes ibBossEnragePulse {
+  0%, 100% {
+    border-color: #ff6e54;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.88), 0 0 10px rgba(255, 56, 44, 0.68);
+  }
+  50% {
+    border-color: #ffe284;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.88), 0 0 18px rgba(255, 168, 56, 0.96);
+  }
+}
