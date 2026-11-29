@@ -3351,6 +3351,337 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
   assert.equal(hostileSaveSys.loadGlobalSettings().dodgeButtonScale, 1.50);
 });
 
+test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart Bloodline 1 vs Rebirth vs Endings A/B/C Carryover & Zero-Duplication Matrix', async () => {
+  const { ALL_ITEMS } = await import('../public/js/data/items_db.js');
+  const { buyStoreItem, allocateSkillPoint } = await import('../public/js/game/progression_xp.js');
+
+  const totalSkillPointBudget = (s) =>
+    (s.unspentSkillPoints ?? 0) +
+    (s.allocatedStats?.health ?? 0) +
+    (s.allocatedStats?.attack ?? 0) +
+    (s.allocatedStats?.shield ?? 0) +
+    (s.allocatedStats?.magic ?? 0);
+
+  /* ========================================================================
+   * PART A: Side-by-Side Carryover Matrix Across All 6 Generational Transitions
+   * ======================================================================== */
+  const buildMidCareerBaselineSlot = () => {
+    const s = createFreshSaveSlot(0, 'Carryover Matrix Baseline');
+    completePrologueNormal(s);
+    s.bloodline = 6;
+    s.level = 24;
+    s.currentLevelXP = 1_450;
+    s.totalLifetimeXP = 189_400;
+    s.characterXP = 1_450;
+    s.unspentSkillPoints = 7;
+    s.allocatedStats = { health: 12, attack: 18, shield: 6, magic: 4 };
+    s.gold = 642_500;
+    for (const id of ['wpn_14', 'shd_12', 'arm_04', 'rng_06']) {
+      if (!s.ownedItems.includes(id)) s.ownedItems.push(id);
+      s.itemProgress[id].owned = true;
+    }
+    s.equipped = {
+      weapon: 'wpn_14',
+      shield: 'shd_12',
+      helmet: 'hlm_01',
+      armor: 'arm_04',
+      ring: 'rng_06',
+    };
+    // Master wpn_01 in NG+0 and give wpn_14 partial 650 XP
+    s.itemProgress.wpn_01.xp = getItemMasteryTargetXP('wpn_01', 0);
+    s.itemProgress.wpn_01.masteredCycle = 0;
+    s.itemProgress.wpn_01.everMastered = true;
+    s.itemProgress.wpn_01.masteryCount = 1;
+    s.itemMastery.wpn_01 = { xp: s.itemProgress.wpn_01.xp, masteredTier: 1 };
+    s.itemProgress.wpn_14.xp = 650;
+    s.itemMastery.wpn_14 = { xp: 650, masteredTier: 0 };
+
+    s.currentNodeId = 'NODE_04';
+    s.currentRun.visitedNodes = ['NODE_01', 'NODE_02', 'NODE_03A', 'NODE_04'];
+    s.currentRun.openedChests = ['chest_01', 'chest_03'];
+    s.obeliskUnlocked = true;
+    s.soulCellsCleared = { kuero: true, gortoel: true, ealoseum: false };
+    s.dragoorDropsClaimed = { kuero: true, gortoel: true, ealoseum: false };
+    const tot = computePlayerTotals(s);
+    s.maxHP = tot.maxHP;
+    s.currentHP = tot.maxHP;
+    return s;
+  };
+
+  const baseSnap = buildMidCareerBaselineSlot();
+  const baseSPBudget = totalSkillPointBudget(baseSnap);
+  const baseOwnedSorted = [...baseSnap.ownedItems].sort();
+
+  // 1) Mid-Castle Death Rebirth (`handlePlayerDeath`)
+  const sDeath = structuredClone(baseSnap);
+  handlePlayerDeath(sDeath);
+  assert.equal(sDeath.bloodline, 7);
+  assert.equal(sDeath.level, 24);
+  assert.equal(sDeath.currentLevelXP, 1_450);
+  assert.equal(totalSkillPointBudget(sDeath), baseSPBudget);
+  assert.deepEqual(sDeath.allocatedStats, baseSnap.allocatedStats);
+  assert.equal(sDeath.gold, 642_500);
+  assert.deepEqual([...sDeath.ownedItems].sort(), baseOwnedSorted);
+  assert.deepEqual(sDeath.equipped, baseSnap.equipped);
+  assert.equal(sDeath.itemProgress.wpn_01.masteryCount, 1);
+  assert.equal(sDeath.itemProgress.wpn_14.xp, 650);
+  assert.deepEqual(sDeath.currentRun.openedChests, [], 'Rebirth must reset currentRun.openedChests for new run');
+  assert.equal(sDeath.obeliskUnlocked, true, 'Obelisk unlock persists across Bloodlines within same NG+ cycle');
+  assert.deepEqual(sDeath.soulCellsCleared, { kuero: true, gortoel: true, ealoseum: false });
+
+  // 2) Ending A Kneel (`resolveGodKingMidFightChoice('CHOICE_JOIN_RAIDRIAR')`)
+  const sEndA = structuredClone(baseSnap);
+  sEndA.currentNodeId = 'NODE_11';
+  const resA = resolveGodKingMidFightChoice(sEndA, 'CHOICE_JOIN_RAIDRIAR');
+  assert.equal(resA.endingCode, 'ENDING_A');
+  assert.equal(sEndA.bloodline, 7);
+  assert.equal(sEndA.godKingKills, 0, 'Ending A Kneel must NOT increment godKingKills');
+  assert.ok(sEndA.unlockedAchievements.ach_not_in_kansas);
+  assert.equal(sEndA.level, 24);
+  assert.equal(totalSkillPointBudget(sEndA), baseSPBudget);
+  assert.equal(sEndA.gold, 642_500);
+  assert.deepEqual([...sEndA.ownedItems].sort(), baseOwnedSorted);
+  assert.equal(sEndA.itemProgress.wpn_14.xp, 650);
+  assert.deepEqual(sEndA.currentRun.openedChests, []);
+
+  // 3) Ending B Usurper (`completeGodKingVictory`)
+  const sEndB = structuredClone(baseSnap);
+  sEndB.currentNodeId = 'NODE_11';
+  const resB = completeGodKingVictory(sEndB);
+  assert.equal(resB.endingCode, 'ENDING_B');
+  assert.equal(sEndB.bloodline, 7);
+  assert.equal(sEndB.godKingKills, 1);
+  assert.equal(sEndB.infinityBladeStoreUnlocked, true);
+  assert.equal(sEndB.ownedItems.includes('wpn_43'), false, 'Ending B unlocks wpn_43 in Store, never grants free');
+  assert.equal(isItemUnlockedInStore('wpn_43', sEndB), true);
+  assert.equal(sEndB.level, 24);
+  assert.equal(totalSkillPointBudget(sEndB), baseSPBudget);
+  assert.equal(sEndB.gold, 642_500);
+  assert.deepEqual([...sEndB.ownedItems].sort(), baseOwnedSorted);
+  assert.deepEqual(sEndB.currentRun.openedChests, []);
+
+  // 4a) Ending C True Awakening -> Continue Current Cycle (`continueCurrentCycleAfterArcharin`)
+  const sEndCCont = structuredClone(baseSnap);
+  sEndCCont.currentNodeId = 'NODE_18';
+  completeRebirthChamberVictory(sEndCCont);
+  continueCurrentCycleAfterArcharin(sEndCCont);
+  assert.equal(sEndCCont.bloodline, 7);
+  assert.equal(sEndCCont.ngPlusCycle, 0);
+  assert.equal(sEndCCont.newGamePlusEligible, true);
+  assert.equal(sEndCCont.level, 24);
+  assert.equal(totalSkillPointBudget(sEndCCont), baseSPBudget);
+  assert.equal(sEndCCont.gold, 642_500, 'Continuing current cycle after Archarin preserves all gold');
+  assert.deepEqual([...sEndCCont.ownedItems].sort(), baseOwnedSorted, 'Continuing current cycle preserves all gear');
+  assert.deepEqual(sEndCCont.soulCellsCleared, { kuero: true, gortoel: true, ealoseum: false });
+  assert.deepEqual(sEndCCont.currentRun.openedChests, []);
+
+  // 4b) Ending C True Awakening -> Start NewGame+ (`startNewGamePlus`)
+  const sEndCNG = structuredClone(baseSnap);
+  sEndCNG.currentNodeId = 'NODE_18';
+  completeRebirthChamberVictory(sEndCNG);
+  startNewGamePlus(sEndCNG);
+  assert.equal(sEndCNG.ngPlusCycle, 1);
+  assert.equal(sEndCNG.bloodline, 1);
+  assert.equal(sEndCNG.level, 24, 'NewGame+ preserves exact Character Level');
+  assert.equal(totalSkillPointBudget(sEndCNG), baseSPBudget, 'NewGame+ preserves exact allocated + unspent Skill Points');
+  assert.deepEqual(sEndCNG.allocatedStats, baseSnap.allocatedStats);
+  assert.equal(sEndCNG.gold, 0, 'NewGame+ wipes Gold to 0');
+  assert.deepEqual([...sEndCNG.ownedItems].sort(), [...STARTER_OWNED_ITEMS].sort(), 'NewGame+ resets inventory to 4-piece starter kit');
+  assert.deepEqual(sEndCNG.equipped, STARTER_LOADOUT);
+  assert.equal(sEndCNG.itemProgress.wpn_01.everMastered, true, 'Historical everMastered persists into NG+');
+  assert.equal(sEndCNG.itemProgress.wpn_01.masteryCount, 1);
+  assert.equal(sEndCNG.itemProgress.wpn_01.xp, 0, 'Active item XP resets to 0 for Item^2 re-mastery');
+  assert.equal(isItemMasteredInCycle(sEndCNG, 'wpn_01'), false);
+  assert.equal(sEndCNG.obeliskUnlocked, false, 'NewGame+ re-seals Dungeon Obelisk');
+  assert.deepEqual(sEndCNG.soulCellsCleared, { kuero: false, gortoel: false, ealoseum: false });
+  assert.deepEqual(sEndCNG.dragoorDropsClaimed, { kuero: false, gortoel: false, ealoseum: false });
+  assert.deepEqual(sEndCNG.currentRun.openedChests, []);
+
+  // 5) Negative Bloodlines `-1..-10` -> `Restart Bloodline 1` (Early-Exit Smuggle Guard vs BL -10 Permanent Unlock)
+  const negSlot = createFreshSaveSlot(1, 'Negative Carryover');
+  triggerNegativeBloodlineFromPrologue(negSlot, {
+    landedCounterHitsInTutorial: 0,
+    selectedRestartCastle: true,
+  });
+  assert.equal(negSlot.bloodline, -1);
+  assert.equal(negSlot.darkMechLoanActive, true);
+  assert.equal(negSlot.equipped.weapon, 'wpn_54');
+
+  // Descend only to BL -5 (< 10 depth) & call `restartBloodlineOne` -> must strip loaned Dark Mech without unlocking in Store!
+  while (negSlot.bloodline > -5) {
+    handlePlayerDeath(negSlot);
+  }
+  assert.equal(negSlot.bloodline, -5);
+  assert.equal(negSlot.darkMechUnlocked, false);
+  const earlyExitCopy = structuredClone(negSlot);
+  restartBloodlineOne(earlyExitCopy);
+  assert.equal(earlyExitCopy.bloodline, 1);
+  assert.equal(earlyExitCopy.darkMechLoanActive, false);
+  assert.deepEqual(earlyExitCopy.equipped, STARTER_LOADOUT, 'Leaving Negative BL before -10 must strip loaned Dark Mech gear');
+  assert.equal(isItemUnlockedInStore('wpn_54', earlyExitCopy), false);
+
+  // Now finish descending -5 -> -10 -> unlocks Dark Mech permanently in Store -> `restartBloodlineOne` keeps unlock!
+  while (negSlot.bloodline > -10) {
+    handlePlayerDeath(negSlot);
+  }
+  assert.equal(negSlot.bloodline, -10);
+  assert.equal(negSlot.darkMechUnlocked, true);
+  restartBloodlineOne(negSlot);
+  assert.equal(negSlot.bloodline, 1);
+  assert.equal(negSlot.darkMechUnlocked, true);
+  for (const dmId of DARK_MECH_ITEM_IDS) {
+    assert.equal(isItemUnlockedInStore(dmId, negSlot), true, `${dmId} must remain unlocked in Store after BL -10 -> BL 1`);
+  }
+
+  // Repeated `restartBloodlineOne` spam (10x) on positive slot must yield 0 Gold / XP / Skill-Point duplication!
+  const spamSlot = buildMidCareerBaselineSlot();
+  for (let r = 0; r < 10; r += 1) {
+    restartBloodlineOne(spamSlot);
+  }
+  assert.equal(spamSlot.bloodline, 1);
+  assert.equal(spamSlot.gold, 642_500, 'Restart Bloodline 1 spam must NOT duplicate or alter Gold');
+  assert.equal(spamSlot.level, 24, 'Restart Bloodline 1 spam must NOT duplicate Level');
+  assert.equal(spamSlot.currentLevelXP, 1_450, 'Restart Bloodline 1 spam must NOT duplicate XP');
+  assert.equal(totalSkillPointBudget(spamSlot), baseSPBudget, 'Restart Bloodline 1 spam must NOT duplicate Skill Points');
+
+  /* ========================================================================
+   * PART B: Continuous NG+0 -> NG+5 Escalation, Store Unlocks & Anti-Exploit Gate
+   * ======================================================================== */
+  const saveSys = new SaveSystem();
+  let dynSlot = createFreshSaveSlot(0, 'Six-Cycle Dynasty');
+  completePrologueNormal(dynSlot);
+  // Unlock Raidriar Store + BL -10 Dark Mech in NG+0 so Store tier deltas isolate NG+1 vs NG+2+ unlocks cleanly
+  completeGodKingVictory(dynSlot);
+  dynSlot.darkMechUnlocked = true;
+  dynSlot.reachedNegativeBloodline10 = true;
+  dynSlot.unlockFlags.reachedNegativeBloodline10 = true;
+
+  const baseWpn01Target = getItemMasteryTargetXP('wpn_01', 0);
+  const storeCountByCycle = [];
+
+  for (let cycle = 0; cycle <= 5; cycle += 1) {
+    assert.equal(dynSlot.ngPlusCycle, cycle);
+
+    // 1) Store Tier Unlock Matrix across NG+0 -> NG+1 (Item^2) -> NG+2..NG+5 (Item^3+ Shard)
+    const unlockedIds = ALL_ITEMS.filter((it) => isItemUnlockedInStore(it.id, dynSlot)).map((it) => it.id);
+    storeCountByCycle.push(unlockedIds.length);
+    if (cycle === 0) {
+      assert.equal(isItemUnlockedInStore('wpn_51', dynSlot), false, 'NG+1 gear locked in NG+0');
+      assert.equal(isItemUnlockedInStore('wpn_52', dynSlot), false, 'Shard (wpn_52) locked in NG+0');
+    } else if (cycle === 1) {
+      assert.equal(isItemUnlockedInStore('wpn_51', dynSlot), true, 'NG+1 gear unlocked in NG+1');
+      assert.equal(isItemUnlockedInStore('arm_08', dynSlot), true, 'Omega XOS-7 unlocked in NG+1');
+      assert.equal(isItemUnlockedInStore('wpn_52', dynSlot), false, 'Shard (wpn_52) still locked in NG+1');
+      assert.ok(storeCountByCycle[1] > storeCountByCycle[0], 'NG+1 must strictly expand Store catalog');
+    } else {
+      assert.equal(isItemUnlockedInStore('wpn_52', dynSlot), true, `Shard (wpn_52) must be unlocked in NG+${cycle}`);
+      if (cycle === 2) {
+        assert.equal(storeCountByCycle[2], storeCountByCycle[1] + 1, 'NG+2 unlocks Shard (+1 final Store item)');
+      } else {
+        assert.equal(storeCountByCycle[cycle], storeCountByCycle[2], `NG+${cycle} preserves complete Store unlock ceiling`);
+      }
+    }
+
+    // 2) Chest & Soul-Cell Anti-Duplication within Cycle `cycle`
+    dynSlot.currentNodeId = 'NODE_01';
+    advanceToCastleNode(dynSlot, 'NODE_02');
+    const goldBeforeChest = dynSlot.gold;
+    const chest1 = openCastleChest(dynSlot, 'NODE_02');
+    assert.equal(chest1.opened, true);
+    const goldAfterFirstChest = dynSlot.gold;
+    const ownedCountAfterFirstChest = dynSlot.ownedItems.length;
+    const chest2Dup = openCastleChest(dynSlot, 'NODE_02');
+    assert.equal(chest2Dup.opened, false, 'Tapping an opened chest in the same run must reject duplicate loot');
+    assert.equal(dynSlot.gold, goldAfterFirstChest, 'Duplicate chest tap must award 0 extra Gold');
+    assert.equal(dynSlot.ownedItems.length, ownedCountAfterFirstChest, 'Duplicate chest tap must award 0 extra items');
+    assert.ok(dynSlot.gold >= goldBeforeChest);
+
+    // Soul Cell Kuero (`NODE_15`) Dragoor drop (`rng_17`) once per NG+ cycle, 0 on repeat kill in same cycle!
+    dynSlot.gold += 600_000;
+    if (!dynSlot.ownedItems.includes('wpn_43')) {
+      assert.equal(buyStoreItem(dynSlot, 'wpn_43', { autoEquip: true }).ok, true);
+    } else {
+      dynSlot.equipped.weapon = 'wpn_43';
+    }
+    dynSlot.currentNodeId = 'NODE_14A';
+    activateObeliskInDungeon(dynSlot);
+    const kueroKill1 = recordNodeVictory(dynSlot, 'NODE_15');
+    assert.equal(kueroKill1.droppedItemId, 'rng_17', `NG+${cycle} first Kuero kill must drop rng_17`);
+    const kueroKill2Dup = recordNodeVictory(dynSlot, 'NODE_15');
+    assert.equal(kueroKill2Dup.droppedItemId, null, `NG+${cycle} repeat Kuero kill in same cycle must NOT duplicate Dragoor drop`);
+    recordNodeVictory(dynSlot, 'NODE_16');
+    recordNodeVictory(dynSlot, 'NODE_17');
+
+    // 3) Item^(cycle+1) Re-Mastery Escalation & Same-Cycle Mastery Anti-Duplication Gate
+    dynSlot.equipped.weapon = 'wpn_01';
+    assert.equal(isItemMasteredInCycle(dynSlot, 'wpn_01'), false, `wpn_01 must start unmastered in NG+${cycle}`);
+    assert.equal(
+      getItemMasteryTargetXP('wpn_01', cycle),
+      baseWpn01Target * (cycle + 1),
+      `NG+${cycle} mastery target XP must scale linearly by ${cycle + 1}x`
+    );
+
+    const spBudgetBeforeMaster = totalSkillPointBudget(dynSlot);
+    const lvlBeforeMaster = dynSlot.level;
+    dynSlot.gold += 900_000;
+    const masterRes = masterItemWithGold(dynSlot, 'wpn_01');
+    assert.equal(masterRes.ok, true, `Instant Gold Mastery must succeed on unmastered wpn_01 in NG+${cycle}`);
+    assert.equal(isItemMasteredInCycle(dynSlot, 'wpn_01'), true);
+    assert.equal(dynSlot.itemProgress.wpn_01.masteryCount, cycle + 1, `wpn_01 must reach Item^${cycle + 1}`);
+    const levelUpsFromMasteryXP = dynSlot.level - lvlBeforeMaster;
+    assert.equal(
+      totalSkillPointBudget(dynSlot),
+      spBudgetBeforeMaster + 1 + levelUpsFromMasteryXP * 2,
+      `NG+${cycle} mastery must award exact +1 Mastery SP (+ 2*levelsGained) with 0 extra SP drift`
+    );
+
+    // Spend 1 SP into attack so allocatedStats grow across NG+0..NG+5
+    assert.equal(allocateSkillPoint(dynSlot, 'attack', 1).ok, true);
+
+    // Attempt duplicate `masterItemWithGold` & `distributeBattleXPToLoadout` on already-mastered Loadout -> 0 extra Mastery SP!
+    const goldBeforeDupMaster = dynSlot.gold;
+    const spBeforeDupMaster = totalSkillPointBudget(dynSlot);
+    const dupMaster = masterItemWithGold(dynSlot, 'wpn_01');
+    assert.equal(dupMaster.ok, false, 'Re-mastering an already-mastered item in the SAME cycle must fail cleanly');
+    assert.equal(dynSlot.gold, goldBeforeDupMaster, 'Rejected duplicate mastery must deduct 0 Gold');
+    assert.equal(totalSkillPointBudget(dynSlot), spBeforeDupMaster, 'Rejected duplicate mastery must grant 0 SP');
+
+    // Equip ONLY mastered wpn_01 (or check wpn_01 slot breakdown) during battle XP distribution
+    const distDup = distributeBattleXPToLoadout(dynSlot, 4_000);
+    const wpn01Break = distDup.slotBreakdown.find((b) => b.itemId === 'wpn_01');
+    assert.equal(wpn01Break.status, 'discarded_mastered');
+    assert.equal(wpn01Break.absorbedXP, 0, 'Already-mastered item must absorb 0 battle XP');
+    assert.equal(wpn01Break.newlyMastered, false, 'Already-mastered item must NOT re-fire newlyMastered SP');
+
+    // 4) SaveSystem JSON Round-Trip + Advance to NG+(cycle+1) if cycle < 5
+    saveSys.saveSlot(0, dynSlot);
+    dynSlot = saveSys.loadSlot(0);
+    assert.equal(dynSlot.ngPlusCycle, cycle);
+    assert.equal(dynSlot.itemProgress.wpn_01.masteryCount, cycle + 1);
+
+    if (cycle < 5) {
+      const lvlSnapshot = dynSlot.level;
+      const spSnapshot = totalSkillPointBudget(dynSlot);
+      const allocSnapshot = { ...dynSlot.allocatedStats };
+      dynSlot.currentNodeId = 'NODE_18';
+      completeRebirthChamberVictory(dynSlot);
+      const ngStep = startNewGamePlus(dynSlot);
+      assert.equal(ngStep.ngPlusCycle, cycle + 1);
+      assert.equal(dynSlot.ngPlusCycle, cycle + 1);
+      assert.equal(ngStep.masteryTargetMultiplier, cycle + 2);
+      assert.equal(dynSlot.bloodline, 1);
+      assert.equal(dynSlot.gold, 0);
+      assert.equal(dynSlot.level, lvlSnapshot, `NG+${cycle} -> NG+${cycle + 1} must conserve Level`);
+      assert.equal(totalSkillPointBudget(dynSlot), spSnapshot, `NG+${cycle} -> NG+${cycle + 1} must conserve total SP`);
+      assert.deepEqual(dynSlot.allocatedStats, allocSnapshot, `NG+${cycle} -> NG+${cycle + 1} must conserve allocatedStats`);
+    }
+  }
+
+  assert.equal(dynSlot.ngPlusCycle, 5, 'Lineage must complete full NG+0 -> NG+5 climb');
+  assert.equal(dynSlot.itemProgress.wpn_01.masteryCount, 6, 'wpn_01 must reach Item^6 masteryCount === 6 in NG+5');
+  assert.ok(dynSlot.allocatedStats.attack >= 6, 'Cumulative allocated attack stats must persist across all 6 cycles');
+});
+
 
 
 

@@ -6164,6 +6164,245 @@ test('Cycle 25 4-Tier Weapon-Weight Feel (LIGHT_AGILE < BALANCED_SWORD < HEAVY_C
   rebootedGame.destroy();
 });
 
+/* -------------------------------------------------------------------------- */
+/* Test 36: Cycle 26 6-Titan 1v1 Arena PvP Deep Balance, T1<T2<T3 & Comeback   */
+/* -------------------------------------------------------------------------- */
+
+test('Cycle 26 Update 1.3 Play-as-Titan 6-Titan 1v1 Arena PvP Deep Balance, T1 < T2 < T3 Fury Escalation, Guard/Evade, AI Knight Parry/Dodge/Magic & Comeback Stipend Gold', async () => {
+  const {
+    InfinityBladeGame,
+    HeadlessSceneRenderer,
+    ARENA_MULTIPLAYER_TITANS,
+    MP_PLAYABLE_TITANS,
+  } = await import('../public/js/main.js');
+  const { DUEL_STATES, FIXED_DT } = await import('../public/js/combat/combat_fsm.js');
+  const { DIR } = await import('../public/js/combat/gestures.js');
+
+  assert.equal(ARENA_MULTIPLAYER_TITANS, MP_PLAYABLE_TITANS);
+  assert.equal(ARENA_MULTIPLAYER_TITANS.length, 6);
+
+  // Deterministic RNG sequence exercising AI Siris Parry (<0.38), Dodge (<0.72), Block (>=0.72), & Magic (<0.35)
+  const rngPool = [0.18, 0.55, 0.85, 0.22, 0.48, 0.12, 0.62, 0.90];
+  let rngIdx = 0;
+  const detRng = () => {
+    const val = rngPool[rngIdx % rngPool.length];
+    rngIdx += 1;
+    return val;
+  };
+
+  const memStore = new Map();
+  const storage = {
+    getItem: (k) => (memStore.has(k) ? memStore.get(k) : null),
+    setItem: (k, v) => memStore.set(k, String(v)),
+    removeItem: (k) => memStore.delete(k),
+  };
+
+  const game = new InfinityBladeGame({
+    renderer: new HeadlessSceneRenderer(960, 540),
+    storageBackend: storage,
+    rng: detRng,
+  });
+  const noopProxy = new Proxy({}, { get: () => () => {} });
+  game.ui = {
+    titleScreen: noopProxy,
+    combatHUD: noopProxy,
+    explorationHUD: noopProxy,
+    arenaHUD: noopProxy,
+    characterStoreUI: noopProxy,
+    showScreen() {},
+    showAchievementToast() {},
+    setDodgeButtonScale() {},
+    setInputMode() {},
+  };
+
+  await game.startMultiplayerMode();
+  game.mpMatch.titanGold = 50_000;
+
+  let cumulativeAiParries = 0;
+  let cumulativeAiDodges = 0;
+  let cumulativeAiBlocks = 0;
+  let cumulativeAiMagicCasts = 0;
+  let cumulativeGuardDeflects = 0;
+
+  // 1) Live 1v1 Play-as-Titan duel across ALL 6 / 6 playable Arena Titans!
+  for (let idx = 0; idx < ARENA_MULTIPLAYER_TITANS.length; idx += 1) {
+    const titanSpec = ARENA_MULTIPLAYER_TITANS[idx];
+    // Reset match wins mid-loop if needed so we can test all 6 Titans live in active rounds
+    if (game.mpMatch.matchWinner) {
+      await game.startMultiplayerMode();
+      game.mpMatch.titanGold = 50_000;
+    }
+
+    const sel = game.mpMatch.selectPlayableTitan(titanSpec.titanId);
+    assert.equal(sel.unlocked, true, `Must unlock playable Titan ${titanSpec.titanId}`);
+    await game._launchMultiplayerRound();
+
+    assert.equal(game.phase, 'ARENA_PVP');
+    assert.equal(game.combatFSM.mode, 'ARENA_PVP');
+    assert.equal(game.combatFSM.titan.id, titanSpec.titanId);
+    assert.equal(game.arenaTitanCtrl.maxPips, titanSpec.maxChainDots);
+    assert.equal(
+      game.combatFSM.magicController.hasCastableSpells(),
+      true,
+      'Opposing AI Siris Knight must carry a castable Magic Ring in 1v1 PvP'
+    );
+
+    // (a) Playable Titan Guard Brace (`TITAN_GUARD_DEFLECT`) -> AI Siris probe deflects for 0 damage!
+    const titanHpBeforeGuard = game.combatFSM.titan.hp;
+    const guardAct = game.commandPlayableTitanDefense('GUARD');
+    assert.equal(guardAct?.kind, 'GUARD');
+    assert.equal(game.combatFSM.state, DUEL_STATES.TITAN_GUARD_DEFLECT);
+    game.aiKnightCooldownSec = 0;
+    game.stepFrame(FIXED_DT);
+    assert.equal(game.combatFSM.titan.hp, titanHpBeforeGuard, 'Playable Titan Guard must deflect AI probe with 0 damage');
+    while (game.combatFSM.state === DUEL_STATES.TITAN_GUARD_DEFLECT) {
+      game.stepFrame(FIXED_DT);
+    }
+
+    // (b) Playable Titan Stepback Evade (`TITAN_STEPBACK`) -> steps back -0.42m & restores full chain pips!
+    const evadeAct = game.commandPlayableTitanDefense('EVADE', 'LEFT');
+    assert.equal(evadeAct?.kind, 'EVADE');
+    assert.equal(game.combatFSM.state, DUEL_STATES.TITAN_STEPBACK);
+    while (game.combatFSM.state === DUEL_STATES.TITAN_STEPBACK) {
+      game.stepFrame(FIXED_DT);
+    }
+    assert.equal(game.combatFSM.state, DUEL_STATES.NEUTRAL_STANDOFF);
+    assert.equal(game.arenaTitanCtrl.remainingPips, titanSpec.maxChainDots);
+
+    // (c) Opposing AI Siris Magic Cast in `NEUTRAL_STANDOFF` when ready!
+    game.aiKnightMagicCooldownSec = 0;
+    game.aiKnightCooldownSec = 0;
+    rngIdx = 3; // 0.22 < 0.35 -> casts primary spell!
+    game.stepFrame(FIXED_DT);
+    while (
+      game.combatFSM &&
+      (game.combatFSM.state === DUEL_STATES.MAGIC_CAST_EFFECT ||
+        game.combatFSM.state === DUEL_STATES.BREAK_STUN_WINDOW)
+    ) {
+      game.stepFrame(FIXED_DT);
+    }
+
+    // (d) Player-Controlled Titan Light Slash (`slider = 0.15`) vs Heavy Chop (`slider = 0.85`)
+    game.arenaTitanCtrl.resetRound();
+    game.arenaTitanCtrl.setSlider(0.15);
+    const lightSw = game.commandPlayableTitanSlash(DIR.R);
+    assert.equal(lightSw?.attackCategory, 'WEAPON_LIGHT');
+    assert.equal(lightSw?.isChop, false);
+    while (game.combatFSM && game.combatFSM.state !== DUEL_STATES.NEUTRAL_STANDOFF) {
+      game.stepFrame(FIXED_DT);
+    }
+
+    game.arenaTitanCtrl.resetRound();
+    game.arenaTitanCtrl.setSlider(0.85);
+    const heavySw = game.commandPlayableTitanSlash(DIR.D);
+    assert.equal(heavySw?.attackCategory, 'WEAPON_HEAVY');
+    assert.equal(heavySw?.isChop, true);
+    assert.ok(
+      heavySw.damageMultiplier > lightSw.damageMultiplier,
+      `${titanSpec.titanId} heavy chop multiplier must exceed light slash multiplier`
+    );
+    while (game.combatFSM && game.combatFSM.state !== DUEL_STATES.NEUTRAL_STANDOFF) {
+      game.stepFrame(FIXED_DT);
+    }
+
+    // (e) Escalating `T1 < T2 < T3` Fury Tier Specials: verify both raw potential AND live Siris HP damage escalation!
+    const furySummaries = [];
+    const liveFuryDamages = [];
+    for (const tier of [1, 2, 3]) {
+      game.combatFSM._enterState(DUEL_STATES.NEUTRAL_STANDOFF, 4.0);
+      game.combatFSM.player.maxHP = 50_000;
+      game.combatFSM.player.hp = 50_000;
+      game.combatFSM.player.shieldHP = 0;
+      game.combatFSM.player.shieldBroken = true;
+
+      game.arenaTitanCtrl.furyPoints = tier * 3;
+      game.arenaTitanCtrl.furyTier = tier;
+      const specSummary = game.triggerPlayableTitanFurySpecial({ source: `AUDIT_T${tier}` });
+      assert.equal(specSummary?.tier, tier);
+      furySummaries.push(specSummary);
+
+      // Hold AI Siris still so all swings of T1 / T2 / T3 connect cleanly for exact damage measurement
+      const hpBeforeFury = game.combatFSM.player.hp;
+      while (
+        game.combatFSM &&
+        (game.combatFSM.state === DUEL_STATES.TITAN_WINDUP ||
+          game.combatFSM.state === DUEL_STATES.TITAN_ACTIVE_SWING ||
+          game.combatFSM.state === DUEL_STATES.PLAYER_HIT_STAGGER)
+      ) {
+        game.aiKnightCooldownSec = 99;
+        game.stepFrame(FIXED_DT);
+      }
+      const dealt = hpBeforeFury - game.combatFSM.player.hp;
+      assert.ok(dealt > 0, `${titanSpec.titanId} T${tier} Fury Special must deal positive live damage`);
+      liveFuryDamages.push(dealt);
+    }
+
+    assert.ok(
+      furySummaries[0].estimatedRawDamage < furySummaries[1].estimatedRawDamage &&
+        furySummaries[1].estimatedRawDamage < furySummaries[2].estimatedRawDamage,
+      `${titanSpec.titanId} estimated Fury damage must escalate strictly T1 < T2 < T3 (${furySummaries.map((s) => s.estimatedRawDamage).join(' < ')})`
+    );
+    assert.ok(
+      liveFuryDamages[0] < liveFuryDamages[1] && liveFuryDamages[1] < liveFuryDamages[2],
+      `${titanSpec.titanId} live Fury damage dealt must escalate strictly T1 < T2 < T3 (${liveFuryDamages.join(' < ')})`
+    );
+
+    const aiTel = game.getArenaAiTelemetry();
+    cumulativeAiParries += aiTel.parriesAttempted;
+    cumulativeAiDodges += aiTel.dodgesAttempted;
+    cumulativeAiBlocks += aiTel.blocksAttempted;
+    cumulativeAiMagicCasts += aiTel.magicCasts;
+    cumulativeGuardDeflects += aiTel.guardProbesDeflected;
+
+    // Finish round cleanly: Round 0 = Defeat (Comeback Gold check!), Rounds 1..5 = Titan Victory!
+    const slotGoldBeforeRound = game.slot.gold;
+    const titanArenaGoldBefore = game.mpMatch.titanGold;
+    const knightArenaGoldBefore = game.mpMatch.knightGold;
+    if (idx === 0) {
+      // Simulate Titan defeat -> verify BOTH intra-match Comeback Gold AND campaign Comeback Stipend Gold!
+      game.combatFSM.titan.hp = 1;
+      game.combatFSM._applyDamageToTitan(999, { source: 'SLASH' });
+      while (game.combatFSM && game.combatFSM.state === DUEL_STATES.FINISHING_BONUS_PHASE) {
+        game.stepFrame(FIXED_DT);
+      }
+      await new Promise((r) => setTimeout(r, 10));
+      const roundOut = game.getLastArenaPvpRoundResult();
+      assert.equal(roundOut.winnerRole, 'knight');
+      assert.equal(roundOut.playerWonRound, false);
+      assert.equal(roundOut.comebackGoldApplied, true);
+      assert.ok(
+        game.mpMatch.titanGold - titanArenaGoldBefore >
+          (game.mpMatch.knightGold - knightArenaGoldBefore) * 1.24,
+        'Defeated Titan must receive ~25% higher intra-match Comeback Gold'
+      );
+      assert.ok(
+        game.slot.gold - slotGoldBeforeRound >= 120,
+        'Defeated Titan must still earn positive campaign Comeback Stipend Gold'
+      );
+    } else {
+      // Simulate Titan victory!
+      game.aiKnightCooldownSec = 99;
+      game.combatFSM._applyTitanHitToPlayer(999_999, 0, null, 'PVP_TITAN_FINISHER');
+      await new Promise((r) => setTimeout(r, 10));
+      const roundOut = game.getLastArenaPvpRoundResult();
+      assert.equal(roundOut.winnerRole, 'titan');
+      assert.equal(roundOut.playerWonRound, true);
+      assert.ok(game.slot.gold > slotGoldBeforeRound);
+    }
+  }
+
+  // Verify AI Siris actively exercised Parry, Dodge/Block, Guard-Probe, and Magic across the 6-Titan gauntlet
+  assert.ok(cumulativeAiParries + cumulativeAiDodges + cumulativeAiBlocks >= 4);
+  assert.ok(cumulativeAiMagicCasts >= 4, 'AI Siris must cast Magic spells during neutral PvP openings');
+  assert.ok(cumulativeGuardDeflects >= 6, 'All 6 Titans must verify 0-damage Guard Deflect');
+
+  // Verify 4 Titan round wins unlocked `ach_titan_master`!
+  assert.ok(game.slot.unlockedAchievements.ach_titan_master);
+  assert.ok(game.slot.multiplayerMatchesWon >= 1);
+
+  game.destroy();
+});
+
 
 
 

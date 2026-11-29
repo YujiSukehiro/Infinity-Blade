@@ -1,0 +1,133 @@
+{
+  "cycle": 26,
+  "grid": "2x2",
+  "sheetResolution": [
+    2048,
+    1240
+  ],
+  "cellResolution": [
+    1024,
+    576
+  ],
+  "ssaa": 2,
+  "elapsedSec": 18.87,
+  "summary": {
+    "cellsRendered": 4,
+    "pairsEvaluated": 6,
+    "minPairwiseLabDistance": 19.406,
+    "pairwiseLabGateMin": 14.0,
+    "maxSurfaceHighlightClipPct": 0.0,
+    "maxRawHighlightClipPct": 0.0,
+    "highlightClipGateMaxPct": 1.2,
+    "minAmbientReadability": 0.326,
+    "allGatesPassed": true
+  },
+  "pairwiseLabDistances": [
+    {
+      "pair": "BL1_GOLDEN_STORM__vs__BL2_CRIMSON_DUSK",
+      "cellA": "BL1_GOLDEN_STORM",
+      "cellB": "BL2_CRIMSON_DUSK",
+      "labDistance": 19.406
+    },
+    {
+      "pair": "BL1_GOLDEN_STORM__vs__BL3_SILVER_MOONLIGHT",
+      "cellA": "BL1_GOLDEN_STORM",
+      "cellB": "BL3_SILVER_MOONLIGHT",
+      "labDistance": 31.915
+    },
+    {
+      "pair": "BL1_GOLDEN_STORM__vs__BL_NEG_BLOOD_ECLIPSE",
+      "cellA": "BL1_GOLDEN_STORM",
+      "cellB": "BL_NEG_BLOOD_ECLIPSE",
+      "labDistance": 33.411
+    },
+    {
+      "pair": "BL2_CRIMSON_DUSK__vs__BL3_SILVER_MOONLIGHT",
+      "cellA": "BL2_CRIMSON_DUSK",
+      "cellB": "BL3_SILVER_MOONLIGHT",
+      "labDistance": 35.781
+    },
+    {
+      "pair": "BL2_CRIMSON_DUSK__vs__BL_NEG_BLOOD_ECLIPSE",
+      "cellA": "BL2_CRIMSON_DUSK",
+      "cellB": "BL_NEG_BLOOD_ECLIPSE",
+      "labDistance": 23.272
+    },
+    {
+      "pair": "BL3_SILVER_MOONLIGHT__vs__BL_NEG_BLOOD_ECLIPSE",
+      "cellA": "BL3_SILVER_MOONLIGHT",
+      "cellB": "BL_NEG_BLOOD_ECLIPSE",
+      "labDistance": 24.511
+    }
+  ],
+  "cells": [
+    {
+      "cellIndex": 1,
+      "id": "BL1_GOLDEN_STORM",
+      "bloodline": 1,
+      "presetId": "GOLDEN_STORM_BREAK",
+      "nodeId": "NODE_05",
+      "ambientReadability": 0.348,
+      "meanSrgbLum": 0.3591,
+      "p15SrgbLum": 0.1641,
+      "labLMean": 38.223,
+      "labAMean": 0.503,
+      "labBMean": 18.592,
+      "labChromaMean": 18.764,
+      "rawHighlightClipPct": 0.0,
+      "surfaceHighlightClipPct": 0.0,
+      "renderSec": 6.13
+    },
+    {
+      "cellIndex": 2,
+      "id": "BL2_CRIMSON_DUSK",
+      "bloodline": 2,
+      "presetId": "CRIMSON_DUSK",
+      "nodeId": "NODE_02",
+      "ambientReadability": 0.326,
+      "meanSrgbLum": 0.2665,
+      "p15SrgbLum": 0.0926,
+      "labLMean": 29.508,
+      "labAMean": 17.77,
+      "labBMean": 17.013,
+      "labChromaMean": 25.009,
+      "rawHighlightClipPct": 0.0,
+      "surfaceHighlightClipPct": 0.0,
+      "renderSec": 5.16
+    },
+    {
+      "cellIndex": 3,
+      "id": "BL3_SILVER_MOONLIGHT",
+      "bloodline": 3,
+      "presetId": "SILVER_MOONLIGHT_TEMPEST",
+      "nodeId": "NODE_05",
+      "ambientReadability": 0.336,
+      "meanSrgbLum": 0.3052,
+      "p15SrgbLum": 0.1351,
+      "labLMean": 32.64,
+      "labAMean": -1.854,
+      "labBMean": -12.742,
+      "labChromaMean": 13.933,
+      "rawHighlightClipPct": 0.0,
+      "surfaceHighlightClipPct": 0.0,
+      "renderSec": 2.75
+    },
+    {
+      "cellIndex": 4,
+      "id": "BL_NEG_BLOOD_ECLIPSE",
+      "bloodline": -1,
+      "presetId": "BLOOD_ECLIPSE",
+      "nodeId": "NODE_05",
+      "ambientReadability": 0.358,
+      "meanSrgbLum": 0.1748,
+      "p15SrgbLum": 0.0523,
+      "labLMean": 18.852,
+      "labAMean": 16.242,
+      "labBMean": -3.619,
+      "labChromaMean": 18.34,
+      "rawHighlightClipPct": 0.0,
+      "surfaceHighlightClipPct": 0.0,
+      "renderSec": 2.96
+    }
+  ]
+}

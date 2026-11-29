@@ -170,6 +170,8 @@ export {
   WEAPON_WEIGHT_CLASSES,
   resolveWeaponWeightClass,
   resolveWeaponWeightProfile,
+  MP_PLAYABLE_TITANS,
+  MultiplayerArenaMatch,
   HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
   GIANT_WEAPON_STAGES,
   GIANT_DISARM_EVENTS,
@@ -635,6 +637,8 @@ export function compileCutsceneForUI(cutsceneSpec, templateVars = {}) {
     lines,
   };
 }
+
+export const ARENA_MULTIPLAYER_TITANS = MP_PLAYABLE_TITANS;
 
 export const CAREER_STATS_STORAGE_PREFIX = 'ib1_2010_career_stats_';
 
@@ -1339,6 +1343,17 @@ export class InfinityBladeGame {
     this.mpLobbyCountdownSec = 0;
     this.arenaTitanCtrl = null;
     this.aiKnightCooldownSec = 0.65;
+    this.aiKnightMagicCooldownSec = 1.25;
+    this._arenaAiTelemetry = {
+      parriesAttempted: 0,
+      dodgesAttempted: 0,
+      blocksAttempted: 0,
+      magicCasts: 0,
+      comboHitsAttempted: 0,
+      guardProbesDeflected: 0,
+    };
+    this._lastPlayableTitanAction = null;
+    this._lastArenaPvpRoundResult = null;
 
     // V4 Combat Range, Lateral Dodge (±0.46m) & Tiered Step-In Strike Lunge (+0.32m..+0.52m) Springs
     this.combatPlayerAnchor = Vec3.create(0, 0, 1.025);
@@ -2730,7 +2745,9 @@ export class InfinityBladeGame {
 
     const wpnSpec = totals.resolvedGear.weapon || ITEMS_BY_ID.wpn_01;
     this._syncWeaponTrailElement(equippedMap?.weapon ? wpnSpec : null);
-    const ringSpec = totals.resolvedGear.ring;
+    const ringSpec =
+      totals.resolvedGear.ring ||
+      (this.mpMatch && this.mpMatch.playerRole === 'titan' ? ITEMS_BY_ID.rng_05 : null);
     const normalizedRingSpells = Array.isArray(ringSpec?.spells)
       ? ringSpec.spells
           .map((s) => {
@@ -4531,13 +4548,11 @@ export class InfinityBladeGame {
     const nodeId = this.slot.currentNodeId;
     this.slot.superMeter = this.combatFSM?.superMeter ?? 0;
 
-    // 1. Multiplayer 1v1 Round Completion
+    // 1. Multiplayer 1v1 Round Completion (Titan HP reached 0 -> Knight won round!)
     if (this.mpMatch) {
       this._lastDuelPerformanceReport =
         this.combatFSM?.getDuelPerformanceReport?.({ baseGold: 0 }) ?? null;
-      const roundRes = this.mpMatch.recordRoundResult('knight');
-      this._notifyAchievements(roundRes.unlockedAchievements);
-      this._persist();
+      const roundRes = this._resolveMultiplayerRoundOutcome('knight');
       await this._enterMultiplayerLobbyAfterRound(roundRes);
       return;
     }
@@ -4694,9 +4709,7 @@ export class InfinityBladeGame {
 
     // 1. Multiplayer 1v1: Knight defeated -> Titan wins round!
     if (this.mpMatch) {
-      const roundRes = this.mpMatch.recordRoundResult('titan');
-      this._notifyAchievements(roundRes.unlockedAchievements);
-      this._persist();
+      const roundRes = this._resolveMultiplayerRoundOutcome('titan');
       this._enterMultiplayerLobbyAfterRound(roundRes);
       return;
     }
@@ -5302,8 +5315,147 @@ export class InfinityBladeGame {
     });
   }
 
+  _resolveMultiplayerRoundOutcome(winnerRole) {
+    if (!this.mpMatch) return null;
+    const playerRole = this.mpMatch.playerRole === 'knight' ? 'knight' : 'titan';
+    const roundRes = this.mpMatch.recordRoundResult(winnerRole);
+    const R = Math.max(1, Number(roundRes.roundResolved || this.mpMatch.round || 1));
+    const playerWonRound = roundRes.winnerRole === playerRole;
+    const playerArenaGoldEarned = playerWonRound
+      ? Number(roundRes.winnerPayout || 0)
+      : Number(roundRes.loserPayout || 0);
+
+    // Canonical Update 1.3 Comeback Stipend Gold: awards persistent campaign gold on BOTH win & defeat
+    // (plus intra-match ~25% higher `loserPayout` so trailing Titans unlock stronger tiers!)
+    const roundStipend = playerWonRound ? 120 + 40 * R : 90 + 30 * R;
+    const matchBonus = roundRes.matchOver
+      ? roundRes.matchWinner === playerRole
+        ? 400
+        : 200
+      : 0;
+    const campaignStipendGold = roundStipend + matchBonus;
+    this.slot.gold = Math.max(0, (this.slot.gold ?? 0) + campaignStipendGold);
+
+    const enriched = Object.freeze({
+      ...roundRes,
+      playerRole,
+      playerWonRound,
+      playerArenaGoldEarned,
+      comebackGoldApplied: !playerWonRound,
+      campaignStipendGold,
+    });
+    this._lastArenaPvpRoundResult = enriched;
+    this._notifyAchievements(roundRes.unlockedAchievements || []);
+    this._persist();
+    return enriched;
+  }
+
+  getLastArenaPvpRoundResult() {
+    return this._lastArenaPvpRoundResult;
+  }
+
+  getArenaAiTelemetry() {
+    return { ...this._arenaAiTelemetry };
+  }
+
+  commandPlayableTitanSlash(dir8) {
+    if (
+      this.phase !== 'ARENA_PVP' ||
+      this.mpMatch?.playerRole !== 'titan' ||
+      !this.arenaTitanCtrl ||
+      !this.combatFSM
+    ) {
+      return null;
+    }
+    if (
+      this.combatFSM.state !== DUEL_STATES.NEUTRAL_STANDOFF &&
+      this.combatFSM.state !== DUEL_STATES.TITAN_GUARD_DEFLECT
+    ) {
+      return null;
+    }
+    const sw = this.arenaTitanCtrl.commandSwipeAttack(dir8);
+    if (!sw) return null;
+    this.combatFSM.startTitanChain([sw]);
+    this._lastPlayableTitanAction = {
+      kind: sw.isChop ? 'HEAVY_CHOP' : 'LIGHT_SLASH',
+      dir: dir8 & 7,
+      speedPowerSlider: this.arenaTitanCtrl.speedPowerSlider,
+      damageMultiplier: sw.damageMultiplier,
+      blockBehavior: sw.blockBehavior,
+      swing: sw,
+    };
+    this._syncArenaTitanHUD();
+    return sw;
+  }
+
+  commandPlayableTitanDefense(kind = 'GUARD', side = 'BACK') {
+    if (
+      this.phase !== 'ARENA_PVP' ||
+      this.mpMatch?.playerRole !== 'titan' ||
+      !this.arenaTitanCtrl ||
+      !this.combatFSM
+    ) {
+      return null;
+    }
+    if (
+      this.combatFSM.state !== DUEL_STATES.NEUTRAL_STANDOFF &&
+      this.combatFSM.state !== DUEL_STATES.TITAN_GUARD_DEFLECT
+    ) {
+      return null;
+    }
+    const normKind = String(kind || 'GUARD').trim().toUpperCase();
+    // Voluntary guard brace or stepback evade resets attack chain pips & refreshes idle timer!
+    this.arenaTitanCtrl.remainingPips = this.arenaTitanCtrl.maxPips;
+    this.arenaTitanCtrl.timeSinceLastSwingSec = 0;
+    this.arenaTitanCtrl.idleExhaustionRemainingSec = 4.0;
+
+    if (normKind === 'EVADE' || normKind === 'DODGE' || normKind === 'STEPBACK') {
+      const durationSec = 0.42;
+      this.combatFSM.activeChain = [];
+      this.combatFSM.chainIndex = 0;
+      this.combatFSM.currentSwing = null;
+      this.combatFSM._enterState(DUEL_STATES.TITAN_STEPBACK, durationSec);
+      if (this.sceneActors.titan) {
+        playBestClip(this.sceneActors.titan, ['Dodge_Stepback', 'Stepback', 'Idle_Combat'], {
+          loop: false,
+          speed: 1.05,
+          restart: true,
+        });
+      }
+      const action = {
+        kind: 'EVADE',
+        side: String(side || 'BACK').toUpperCase(),
+        durationSec,
+      };
+      this._lastPlayableTitanAction = action;
+      this._syncArenaTitanHUD();
+      return action;
+    }
+
+    const durationSec = 0.55;
+    this.combatFSM.activeChain = [];
+    this.combatFSM.chainIndex = 0;
+    this.combatFSM.currentSwing = null;
+    this.combatFSM._enterState(DUEL_STATES.TITAN_GUARD_DEFLECT, durationSec);
+    if (this.sceneActors.titan) {
+      playBestClip(this.sceneActors.titan, ['Block_Idle', 'Parry_Deflect', 'Idle_Combat'], {
+        loop: false,
+        speed: 1.0,
+        restart: true,
+      });
+    }
+    const action = {
+      kind: 'GUARD',
+      side: 'CENTER',
+      durationSec,
+    };
+    this._lastPlayableTitanAction = action;
+    this._syncArenaTitanHUD();
+    return action;
+  }
+
   /**
-   * Cycle 08 Escalating Playable-Titan Fury Tier Specials (`T1` / `T2` / `T3`):
+   * Cycle 08 + Cycle 26 Escalating Playable-Titan Fury Tier Specials (`T1` / `T2` / `T3`):
    *   - `T1`: Unblockable Guard-Crush Bash + `1.65m` Amber Shockwave
    *   - `T2`: Blazing Fury Flurry (`1.30x` animation & windup speed) + `1.85m` Fiery Shockwave
    *   - `T3`: Deathless Cataclysm Slam (`2.2m` Crimson Shockwave + Heavy `1.18` Camera Punch)!
@@ -5515,12 +5667,24 @@ export class InfinityBladeGame {
       titanActor.animSpeed = Math.max(titanActor.animSpeed || 1.0, 1.30);
     }
 
+    const baseSlashDmg = Number(this.combatFSM.titan?.slashDamage || 65);
+    const totalDamageMultiplier = +swings
+      .reduce((acc, sw) => acc + Number(sw.damageMultiplier || 1.0), 0)
+      .toFixed(4);
+    const totalElemBonus = swings.reduce(
+      (acc, sw) => acc + Number(sw.bonusElementDamage || 0),
+      0
+    );
+    const estimatedRawDamage = Math.round(baseSlashDmg * totalDamageMultiplier + totalElemBonus);
+
     const summary = {
       tier,
       source,
       specialName,
       titanId: tierSpec.id || this.combatFSM.titan?.id || null,
       swingCount: swings.length,
+      totalDamageMultiplier,
+      estimatedRawDamage,
       shockwaveRadius,
       speedMultiplier,
       punchStrength,
@@ -5576,6 +5740,16 @@ export class InfinityBladeGame {
         magicAndElementalImmune: false,
       };
       this.aiKnightCooldownSec = 0.55;
+      this.aiKnightMagicCooldownSec = 1.15;
+      this._arenaAiTelemetry = {
+        parriesAttempted: 0,
+        dodgesAttempted: 0,
+        blocksAttempted: 0,
+        magicCasts: 0,
+        comboHitsAttempted: 0,
+        guardProbesDeflected: 0,
+      };
+      this._lastPlayableTitanAction = null;
       await this.engageCurrentEncounter({ skipIntro: true });
     } finally {
       this._transitionLock = false;
@@ -5890,27 +6064,55 @@ export class InfinityBladeGame {
           break;
         }
 
-        // Active Combat HUD bindings -> `CombatFSM` (animations & camera states fire via `_onCombatEvent`!)
+        // Active Combat HUD bindings -> `CombatFSM` (or Playable Titan in 1v1 `ARENA_PVP`!)
         case 'DODGE_LEFT_DOWN':
-          this.combatFSM?.handleIntent({ type: 'DODGE_START', side: 'LEFT' });
+          if (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan') {
+            this.commandPlayableTitanDefense('EVADE', 'LEFT');
+          } else {
+            this.combatFSM?.handleIntent({ type: 'DODGE_START', side: 'LEFT' });
+          }
           break;
         case 'DODGE_LEFT_UP':
-          this.combatFSM?.handleIntent({ type: 'DODGE_END', side: 'LEFT' });
+          if (!(this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan')) {
+            this.combatFSM?.handleIntent({ type: 'DODGE_END', side: 'LEFT' });
+          }
           break;
         case 'DODGE_RIGHT_DOWN':
-          this.combatFSM?.handleIntent({ type: 'DODGE_START', side: 'RIGHT' });
+          if (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan') {
+            this.commandPlayableTitanDefense('EVADE', 'RIGHT');
+          } else {
+            this.combatFSM?.handleIntent({ type: 'DODGE_START', side: 'RIGHT' });
+          }
           break;
         case 'DODGE_RIGHT_UP':
-          this.combatFSM?.handleIntent({ type: 'DODGE_END', side: 'RIGHT' });
+          if (!(this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan')) {
+            this.combatFSM?.handleIntent({ type: 'DODGE_END', side: 'RIGHT' });
+          }
           break;
         case 'BLOCK_DOWN':
-          this.combatFSM?.handleIntent({ type: 'BLOCK_START' });
+          if (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan') {
+            this.commandPlayableTitanDefense('GUARD', 'CENTER');
+          } else {
+            this.combatFSM?.handleIntent({ type: 'BLOCK_START' });
+          }
           break;
         case 'BLOCK_UP':
-          this.combatFSM?.handleIntent({ type: 'BLOCK_END' });
+          if (!(this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan')) {
+            this.combatFSM?.handleIntent({ type: 'BLOCK_END' });
+          }
           break;
         case 'TRIGGER_SUPER':
-          this.combatFSM?.handleIntent({ type: 'SUPER_TAP' });
+          if (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan') {
+            this.triggerPlayableTitanFurySpecial({ source: 'HUD_SUPER_BTN' });
+          } else {
+            this.combatFSM?.handleIntent({ type: 'SUPER_TAP' });
+          }
+          break;
+        case 'TITAN_GUARD':
+          this.commandPlayableTitanDefense('GUARD', 'CENTER');
+          break;
+        case 'TITAN_EVADE':
+          this.commandPlayableTitanDefense('EVADE', payload?.side || 'BACK');
           break;
         case 'OPEN_MAGIC_CANVAS':
           this.combatFSM?.handleIntent({ type: 'MAGIC_TAP' });
@@ -6257,10 +6459,18 @@ export class InfinityBladeGame {
           return;
         }
         if (intent.type === 'SLASH_SWIPE') {
-          if (this.combatFSM?.state === DUEL_STATES.NEUTRAL_STANDOFF) {
-            const sw = this.arenaTitanCtrl.commandSwipeAttack(intent.dir);
-            if (sw) this.combatFSM.startTitanChain([sw]);
-          }
+          this.commandPlayableTitanSlash(intent.dir);
+          return;
+        }
+        if (intent.type === 'BLOCK_START') {
+          this.commandPlayableTitanDefense('GUARD', 'CENTER');
+          return;
+        }
+        if (intent.type === 'DODGE_START') {
+          this.commandPlayableTitanDefense('EVADE', intent.side || 'BACK');
+          return;
+        }
+        if (intent.type === 'BLOCK_END' || intent.type === 'DODGE_END') {
           return;
         }
       }
@@ -6702,10 +6912,7 @@ export class InfinityBladeGame {
     switch (act.type) {
       case 'SLASH_SWIPE': {
         if (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan' && this.arenaTitanCtrl) {
-          if (this.combatFSM?.state === DUEL_STATES.NEUTRAL_STANDOFF) {
-            const sw = this.arenaTitanCtrl.commandSwipeAttack(act.dir);
-            if (sw) this.combatFSM.startTitanChain([sw]);
-          }
+          this.commandPlayableTitanSlash(act.dir);
           return;
         }
         if ((this.phase === 'COMBAT' || this.phase === 'ARENA_PVP') && this.combatFSM && !this.combatPaused) {
@@ -6719,6 +6926,10 @@ export class InfinityBladeGame {
           this._cycleStoreTabByDelta(-1);
           return;
         }
+        if (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan' && this.arenaTitanCtrl) {
+          this.commandPlayableTitanDefense('GUARD', 'CENTER');
+          return;
+        }
         if ((this.phase === 'COMBAT' || this.phase === 'ARENA_PVP') && this.combatFSM && !this.combatPaused) {
           this.combatFSM.handleIntent(act);
         }
@@ -6728,6 +6939,12 @@ export class InfinityBladeGame {
       case 'BLOCK_END':
       case 'DODGE_START':
       case 'DODGE_END': {
+        if (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan' && this.arenaTitanCtrl) {
+          if (act.type === 'DODGE_START') {
+            this.commandPlayableTitanDefense('EVADE', act.side || 'BACK');
+          }
+          return;
+        }
         if ((this.phase === 'COMBAT' || this.phase === 'ARENA_PVP') && this.combatFSM && !this.combatPaused) {
           this.combatFSM.handleIntent(act);
         }
@@ -7415,11 +7632,14 @@ export class InfinityBladeGame {
   _stepArenaAIKnight(dt) {
     if (!this.combatFSM) return;
     this.aiKnightCooldownSec -= dt;
+    this.aiKnightMagicCooldownSec = Math.max(0, (this.aiKnightMagicCooldownSec ?? 0) - dt);
     if (this.aiKnightCooldownSec > 0) return;
 
-    if (this.combatFSM.state === DUEL_STATES.TITAN_ACTIVE_SWING && this.combatFSM.currentSwing) {
+    const fsm = this.combatFSM;
+
+    if (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING && fsm.currentSwing) {
       this.aiKnightCooldownSec = 0.28;
-      const sw = this.combatFSM.currentSwing;
+      const sw = fsm.currentSwing;
       const roll = this.rng();
       if (sw.parryable && roll < 0.38) {
         const parsedSw = resolveEnemySwingTrajectory(sw);
@@ -7427,22 +7647,70 @@ export class InfinityBladeGame {
           parsedSw?.travelDir !== null && parsedSw?.travelDir !== undefined
             ? ((parsedSw.travelDir + 4) & 7)
             : DIR.L;
-        this.combatFSM.handleIntent({
+        this._arenaAiTelemetry.parriesAttempted += 1;
+        fsm.handleIntent({
           type: 'SLASH_SWIPE',
           dir: aiParryDir,
           vector: DIR_VECTORS[aiParryDir],
         });
       } else if (sw.validDodges.length > 0 && roll < 0.72) {
-        this.combatFSM.handleIntent({ type: 'DODGE_START', side: sw.validDodges[0] });
-      } else if (sw.blockBehavior === 'BLOCKABLE') {
-        this.combatFSM.handleIntent({ type: 'BLOCK_START' });
+        this._arenaAiTelemetry.dodgesAttempted += 1;
+        fsm.handleIntent({ type: 'DODGE_START', side: sw.validDodges[0] });
+      } else if (sw.blockBehavior === 'BLOCKABLE' && !fsm.player.shieldBroken && fsm.player.shieldHP > 0) {
+        this._arenaAiTelemetry.blocksAttempted += 1;
+        fsm.handleIntent({ type: 'BLOCK_START' });
       }
-    } else if (this.combatFSM.state === DUEL_STATES.BREAK_STUN_WINDOW) {
-      this.aiKnightCooldownSec = 0.26;
+      return;
+    }
+
+    // Release any lingering AI shield/dodge holds once out of active Titan swing!
+    if (fsm.block?.held) {
+      fsm.handleIntent({ type: 'BLOCK_END' });
+    }
+    if (fsm.dodge?.held) {
+      fsm.handleIntent({ type: 'DODGE_END', side: fsm.dodge.side || 'LEFT' });
+    }
+
+    if (fsm.state === DUEL_STATES.SWORD_CLASH_QTE) {
+      this.aiKnightCooldownSec = 0.24;
+      fsm.handleIntent({ type: 'CLASH_TAP' });
+      return;
+    }
+
+    if (fsm.state === DUEL_STATES.BREAK_STUN_WINDOW) {
+      if (fsm.hitstopTimerSec > 0 || !fsm.slashBuffer.canOffensiveCancel()) {
+        this.aiKnightCooldownSec = 0.04;
+        return;
+      }
+      this.aiKnightCooldownSec = 0.25;
       const dirs = [DIR.L, DIR.R, DIR.U, DIR.D, DIR.L];
-      const pick = dirs[this.combatFSM.breakHitsLanded % dirs.length];
-      this.combatFSM.slashBuffer.reset();
-      this.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: pick, vector: DIR_VECTORS[pick] });
+      const pick = dirs[fsm.breakHitsLanded % dirs.length];
+      this._arenaAiTelemetry.comboHitsAttempted += 1;
+      fsm.handleIntent({ type: 'SLASH_SWIPE', dir: pick, vector: DIR_VECTORS[pick] });
+      return;
+    }
+
+    if (fsm.state === DUEL_STATES.TITAN_GUARD_DEFLECT) {
+      // Probe-slash into Playable Titan's raised guard -> cleanly deflected for 0 damage!
+      this.aiKnightCooldownSec = 0.42;
+      this._arenaAiTelemetry.guardProbesDeflected += 1;
+      fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+      return;
+    }
+
+    if (fsm.state === DUEL_STATES.NEUTRAL_STANDOFF) {
+      if (
+        this.aiKnightMagicCooldownSec <= 0 &&
+        fsm.magicController?.isReady?.() &&
+        this.rng() < 0.35
+      ) {
+        const castRes = fsm.castPrimaryMagicSpell(0);
+        if (castRes?.outcome === 'CAST_SUCCESS') {
+          this._arenaAiTelemetry.magicCasts += 1;
+          this.aiKnightMagicCooldownSec = 6.5;
+          this.aiKnightCooldownSec = 0.55;
+        }
+      }
     }
   }
 

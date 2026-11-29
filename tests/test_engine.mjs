@@ -2977,3 +2977,55 @@ test("Cycle 25: Organic Castle Torch/Brazier Micro-Flicker (±6% intensity, ±1.
   assert.equal(renderer.getAdaptiveQualityTelemetry().currentDpr, 2.0);
   assert.equal(renderer.getAdaptiveQualityTelemetry().stepUpCount, 3);
 });
+
+test("Cycle 26: Generational Bloodline 4-Atmospheres 2x2 Showcase Sheet (pairwiseLabDistance >= 14.0, <= 1.2% clip) & setBloodlineAtmosphere parity", async () => {
+  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify live renderer.setBloodlineAtmosphere across BL 1 (Golden Storm), BL 2 (Crimson Dusk), BL 3+ (Silver Moonlight) & BL -1..-10 (Blood-Eclipse)
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const p1 = renderer.setBloodlineAtmosphere(1, "ZONE_A");
+  const p2 = renderer.setBloodlineAtmosphere(2, "ZONE_A");
+  const p3 = renderer.setBloodlineAtmosphere(3, "ZONE_A");
+  const pNeg1 = renderer.setBloodlineAtmosphere(-1, "ZONE_A");
+  const pNeg10 = renderer.setBloodlineAtmosphere(-10, "ZONE_A");
+
+  assert.equal(p1.presetId, "GOLDEN_STORM_BREAK");
+  assert.equal(p2.presetId, "CRIMSON_DUSK");
+  assert.equal(p3.presetId, "SILVER_MOONLIGHT_TEMPEST");
+  assert.equal(pNeg1.presetId, "BLOOD_ECLIPSE");
+  assert.equal(pNeg10.presetId, "BLOOD_ECLIPSE");
+  assert.equal(pNeg1.heightenedEclipseLightning, true);
+  assert.equal(pNeg10.heightenedEclipseLightning, true);
+  for (const prof of [p1, p2, p3, pNeg1, pNeg10]) {
+    assert.ok(prof.ambientReadability >= 0.28, `Expected ambientReadability >= 0.28 on ${prof.presetId}, got ${prof.ambientReadability}`);
+  }
+  // Verify distinct sun chromaticity across Golden, Crimson, Silver & Blood-Eclipse presets
+  assert.ok(p2.sunColorRGB[0] / p2.sunColorRGB[2] > p1.sunColorRGB[0] / p1.sunColorRGB[2] * 1.4, "Crimson Dusk must shift sun warmer/redder than Golden Storm");
+  assert.ok(p3.sunColorRGB[2] > p3.sunColorRGB[0] * 1.25, "Silver Moonlight must shift key light cobalt-silver (B > R)");
+  assert.ok(pNeg1.rimColorRGB[0] > pNeg1.rimColorRGB[1] * 2.0, "Blood-Eclipse must project crimson corona rim light");
+
+  // 2. Verify Cycle 26 2x2 PBR Showcase Sheet report (`iter_26_bloodline_4atmospheres_report.json` & `iter26_bloodline_4atmospheres_sheet.png`)
+  const reportPath = path.join(WORKSPACE, "build/audits/iter_26_bloodline_4atmospheres_report.json");
+  const previewPath = path.join(WORKSPACE, "build/previews/iter26_bloodline_4atmospheres_sheet.png");
+  assert.ok(fs.existsSync(reportPath), "Missing iter_26_bloodline_4atmospheres_report.json");
+  assert.ok(fs.existsSync(previewPath) && fs.statSync(previewPath).size > 400_000, "iter26_bloodline_4atmospheres_sheet.png must exist and be >400KB");
+
+  const rep = JSON.parse(fs.readFileSync(reportPath, "utf-8"));
+  assert.equal(rep.cycle, 26);
+  assert.equal(rep.grid, "2x2");
+  assert.equal(rep.summary.cellsRendered, 4);
+  assert.equal(rep.summary.pairsEvaluated, 6);
+  assert.equal(rep.summary.allGatesPassed, true);
+  assert.ok(
+    rep.summary.minPairwiseLabDistance >= 14.0,
+    `Expected all 6 pairwise CIELAB distances >= 14.0, got min=${rep.summary.minPairwiseLabDistance}`
+  );
+  for (const pair of rep.pairwiseLabDistances) {
+    assert.ok(pair.labDistance >= 14.0, `Pair ${pair.pair} CIELAB distance (${pair.labDistance}) fell below 14.0`);
+  }
+  assert.ok(
+    rep.summary.maxSurfaceHighlightClipPct <= 1.2,
+    `Expected maxSurfaceHighlightClipPct <= 1.2%, got ${rep.summary.maxSurfaceHighlightClipPct}%`
+  );
+  assert.ok(rep.summary.minAmbientReadability >= 0.28);
+});

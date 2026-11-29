@@ -1,0 +1,585 @@
+{
+  "cycle": 26,
+  "titansRendered": 28,
+  "gridCols": 7,
+  "gridRows": 4,
+  "cellSize": [
+    384,
+    384
+  ],
+  "sheetResolution": [
+    2688,
+    1536
+  ],
+  "ssaa": 2,
+  "minFootYMeters": 0.0038,
+  "minPbrTextureCount": 3,
+  "dualWieldEquippedCount": 3,
+  "shieldEquippedCount": 19,
+  "weaponEquippedCount": 28,
+  "failures": [],
+  "previewPath": "build/previews/iter06_all_28_titans_roster.png",
+  "elapsedSec": 29.48,
+  "titans": [
+    {
+      "id": "titan_01",
+      "name": "Hedge Knight",
+      "rigClass": "RIG_A_KNIGHT",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "weaponId": "wpn_09",
+      "offhandWeaponId": null,
+      "shieldId": "shd_10",
+      "pbrTextureCount": 3,
+      "heightMeters": 1.7959,
+      "minFootYMeters": 0.0373,
+      "triangles": {
+        "body": 24942,
+        "weapon": 7024,
+        "offhand": 0,
+        "shield": 12418,
+        "totalEquipped": 44384
+      }
+    },
+    {
+      "id": "titan_02",
+      "name": "Assassin",
+      "rigClass": "RIG_A_KNIGHT",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "weaponId": "wpn_08",
+      "offhandWeaponId": null,
+      "shieldId": "shd_09",
+      "pbrTextureCount": 3,
+      "heightMeters": 1.7684,
+      "minFootYMeters": 0.0039,
+      "triangles": {
+        "body": 26654,
+        "weapon": 5684,
+        "offhand": 0,
+        "shield": 12546,
+        "totalEquipped": 44884
+      }
+    },
+    {
+      "id": "titan_03",
+      "name": "Cavalier",
+      "rigClass": "RIG_A_KNIGHT",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "weaponId": "wpn_05",
+      "offhandWeaponId": null,
+      "shieldId": "shd_16",
+      "pbrTextureCount": 3,
+      "heightMeters": 1.9628,
+      "minFootYMeters": 0.0311,
+      "triangles": {
+        "body": 25328,
+        "weapon": 8058,
+        "offhand": 0,
+        "shield": 12442,
+        "totalEquipped": 45828
+      }
+    },
+    {
+      "id": "titan_04",
+      "name": "Iron Guard",
+      "rigClass": "RIG_A_KNIGHT",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "weaponId": "wpn_52",
+      "offhandWeaponId": null,
+      "shieldId": "shd_23",
+      "pbrTextureCount": 4,
+      "heightMeters": 1.8445,
+      "minFootYMeters": 0.0294,
+      "triangles": {
+        "body": 25000,
+        "weapon": 5504,
+        "offhand": 0,
+        "shield": 12122,
+        "totalEquipped": 42626
+      }
+    },
+    {
+      "id": "titan_05",
+      "name": "Knight Templar",
+      "rigClass": "RIG_A_KNIGHT",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "weaponId": "wpn_21",
+      "offhandWeaponId": null,
+      "shieldId": "shd_15",
+      "pbrTextureCount": 3,
+      "heightMeters": 1.8219,
+      "minFootYMeters": 0.054,
+      "triangles": {
+        "body": 25248,
+        "weapon": 7168,
+        "offhand": 0,
+        "shield": 12646,
+        "totalEquipped": 45062
+      }
+    },
+    {
+      "id": "titan_06",
+      "name": "Rogue Knight",
+      "rigClass": "RIG_A_KNIGHT",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "weaponId": "wpn_24",
+      "offhandWeaponId": null,
+      "shieldId": "shd_07",
+      "pbrTextureCount": 3,
+      "heightMeters": 1.7916,
+      "minFootYMeters": 0.0038,
+      "triangles": {
+        "body": 25304,
+        "weapon": 7350,
+        "offhand": 0,
+        "shield": 12342,
+        "totalEquipped": 44996
+      }
+    },
+    {
+      "id": "titan_07",
+      "name": "Raidriar, The God King",
+      "rigClass": "RIG_A_KNIGHT",
+      "isBoss": true,
+      "isMiniBoss": false,
+      "weaponId": "wpn_43",
+      "offhandWeaponId": null,
+      "shieldId": "shd_12",
+      "pbrTextureCount": 4,
+      "heightMeters": 2.1812,
+      "minFootYMeters": 0.0165,
+      "triangles": {
+        "body": 25782,
+        "weapon": 24074,
+        "offhand": 0,
+        "shield": 9686,
+        "totalEquipped": 59542
+      }
+    },
+    {
+      "id": "titan_08",
+      "name": "Archarin",
+      "rigClass": "RIG_A_KNIGHT",
+      "isBoss": true,
+      "isMiniBoss": false,
+      "weaponId": "wpn_10",
+      "offhandWeaponId": null,
+      "shieldId": "shd_28",
+      "pbrTextureCount": 4,
+      "heightMeters": 1.9935,
+      "minFootYMeters": 0.0502,
+      "triangles": {
+        "body": 25376,
+        "weapon": 7024,
+        "offhand": 0,
+        "shield": 12006,
+        "totalEquipped": 44406
+      }
+    },
+    {
+      "id": "titan_09",
+      "name": "Horned Guardian",
+      "rigClass": "RIG_B_BRUTE",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "weaponId": "wpn_22",
+      "offhandWeaponId": null,
+      "shieldId": "shd_03",
+      "pbrTextureCount": 3,
+      "heightMeters": 2.4072,
+      "minFootYMeters": 0.0717,
+      "triangles": {
+        "body": 26126,
+        "weapon": 7258,
+        "offhand": 0,
+        "shield": 12638,
+        "totalEquipped": 46022
+      }
+    },
+    {
+      "id": "titan_10",
+      "name": "Storm Paladin",
+      "rigClass": "RIG_B_BRUTE",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "weaponId": "wpn_07",
+      "offhandWeaponId": null,
+      "shieldId": "shd_06",
+      "pbrTextureCount": 4,
+      "heightMeters": 2.3413,
+      "minFootYMeters": 0.0713,
+      "triangles": {
+        "body": 24214,
+        "weapon": 7048,
+        "offhand": 0,
+        "shield": 12718,
+        "totalEquipped": 43980
+      }
+    },
+    {
+      "id": "titan_11",
+      "name": "Inferno Paladin",
+      "rigClass": "RIG_B_BRUTE",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "weaponId": "wpn_18",
+      "offhandWeaponId": null,
+      "shieldId": "shd_06",
+      "pbrTextureCount": 4,
+      "heightMeters": 2.3413,
+      "minFootYMeters": 0.0713,
+      "triangles": {
+        "body": 24214,
+        "weapon": 5684,
+        "offhand": 0,
+        "shield": 12718,
+        "totalEquipped": 42616
+      }
+    },
+    {
+      "id": "titan_12",
+      "name": "Frozen Paladin",
+      "rigClass": "RIG_B_BRUTE",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "weaponId": "wpn_17",
+      "offhandWeaponId": null,
+      "shieldId": "shd_06",
+      "pbrTextureCount": 4,
+      "heightMeters": 2.3413,
+      "minFootYMeters": 0.0713,
+      "triangles": {
+        "body": 24214,
+        "weapon": 7020,
+        "offhand": 0,
+        "shield": 12718,
+        "totalEquipped": 43952
+      }
+    },
+    {
+      "id": "titan_13",
+      "name": "Venom Paladin",
+      "rigClass": "RIG_B_BRUTE",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "weaponId": "wpn_25",
+      "offhandWeaponId": null,
+      "shieldId": "shd_06",
+      "pbrTextureCount": 4,
+      "heightMeters": 2.3413,
+      "minFootYMeters": 0.0713,
+      "triangles": {
+        "body": 24214,
+        "weapon": 7128,
+        "offhand": 0,
+        "shield": 12718,
+        "totalEquipped": 44060
+      }
+    },
+    {
+      "id": "titan_14",
+      "name": "Brute",
+      "rigClass": "RIG_B_BRUTE",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "weaponId": "wpn_11",
+      "offhandWeaponId": null,
+      "shieldId": "shd_02",
+      "pbrTextureCount": 3,
+      "heightMeters": 2.4282,
+      "minFootYMeters": 0.0338,
+      "triangles": {
+        "body": 28296,
+        "weapon": 7650,
+        "offhand": 0,
+        "shield": 12422,
+        "totalEquipped": 48368
+      }
+    },
+    {
+      "id": "titan_15",
+      "name": "Marrow Fiend",
+      "rigClass": "RIG_B_BRUTE",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "weaponId": "wpn_15",
+      "offhandWeaponId": null,
+      "shieldId": "shd_05",
+      "pbrTextureCount": 3,
+      "heightMeters": 2.3972,
+      "minFootYMeters": 0.0574,
+      "triangles": {
+        "body": 25512,
+        "weapon": 5340,
+        "offhand": 0,
+        "shield": 16006,
+        "totalEquipped": 46858
+      }
+    },
+    {
+      "id": "titan_16",
+      "name": "Rookbane",
+      "rigClass": "RIG_B_BRUTE",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "weaponId": "wpn_37",
+      "offhandWeaponId": null,
+      "shieldId": "shd_19",
+      "pbrTextureCount": 4,
+      "heightMeters": 2.6086,
+      "minFootYMeters": 0.0919,
+      "triangles": {
+        "body": 25646,
+        "weapon": 7128,
+        "offhand": 0,
+        "shield": 12834,
+        "totalEquipped": 45608
+      }
+    },
+    {
+      "id": "titan_17",
+      "name": "The Dark Knight",
+      "rigClass": "RIG_B_BRUTE",
+      "isBoss": true,
+      "isMiniBoss": true,
+      "weaponId": "wpn_32",
+      "offhandWeaponId": null,
+      "shieldId": "shd_04",
+      "pbrTextureCount": 4,
+      "heightMeters": 2.6477,
+      "minFootYMeters": 0.0693,
+      "triangles": {
+        "body": 25248,
+        "weapon": 7620,
+        "offhand": 0,
+        "shield": 12334,
+        "totalEquipped": 45202
+      }
+    },
+    {
+      "id": "titan_18",
+      "name": "Ealoseum",
+      "rigClass": "RIG_B_BRUTE",
+      "isBoss": true,
+      "isMiniBoss": false,
+      "weaponId": "wpn_47",
+      "offhandWeaponId": null,
+      "shieldId": "shd_27",
+      "pbrTextureCount": 4,
+      "heightMeters": 2.7616,
+      "minFootYMeters": 0.0901,
+      "triangles": {
+        "body": 25632,
+        "weapon": 7008,
+        "offhand": 0,
+        "shield": 11974,
+        "totalEquipped": 44614
+      }
+    },
+    {
+      "id": "titan_19",
+      "name": "Wood Jester",
+      "rigClass": "RIG_C_DUAL",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "weaponId": "wpn_26",
+      "offhandWeaponId": "wpn_26",
+      "shieldId": null,
+      "pbrTextureCount": 3,
+      "heightMeters": 2.3013,
+      "minFootYMeters": 0.0621,
+      "triangles": {
+        "body": 25760,
+        "weapon": 7032,
+        "offhand": 7032,
+        "shield": 0,
+        "totalEquipped": 39824
+      }
+    },
+    {
+      "id": "titan_20",
+      "name": "Plated Sorok",
+      "rigClass": "RIG_C_DUAL",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "weaponId": "wpn_46",
+      "offhandWeaponId": "wpn_46",
+      "shieldId": null,
+      "pbrTextureCount": 3,
+      "heightMeters": 2.4147,
+      "minFootYMeters": 0.2234,
+      "triangles": {
+        "body": 25512,
+        "weapon": 8098,
+        "offhand": 8098,
+        "shield": 0,
+        "totalEquipped": 41708
+      }
+    },
+    {
+      "id": "titan_21",
+      "name": "Kuero",
+      "rigClass": "RIG_C_DUAL",
+      "isBoss": true,
+      "isMiniBoss": false,
+      "weaponId": "wpn_05",
+      "offhandWeaponId": "wpn_45",
+      "shieldId": null,
+      "pbrTextureCount": 4,
+      "heightMeters": 2.1382,
+      "minFootYMeters": 0.0464,
+      "triangles": {
+        "body": 24804,
+        "weapon": 8058,
+        "offhand": 7578,
+        "shield": 0,
+        "totalEquipped": 40440
+      }
+    },
+    {
+      "id": "titan_22",
+      "name": "Feral Troll",
+      "rigClass": "RIG_D_GIANT",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "weaponId": "wpn_31",
+      "offhandWeaponId": null,
+      "shieldId": null,
+      "pbrTextureCount": 3,
+      "heightMeters": 3.5368,
+      "minFootYMeters": 0.2066,
+      "triangles": {
+        "body": 24522,
+        "weapon": 9238,
+        "offhand": 0,
+        "shield": 0,
+        "totalEquipped": 33760
+      }
+    },
+    {
+      "id": "titan_23",
+      "name": "Executioner",
+      "rigClass": "RIG_D_GIANT",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "weaponId": "wpn_05",
+      "offhandWeaponId": null,
+      "shieldId": null,
+      "pbrTextureCount": 4,
+      "heightMeters": 3.6694,
+      "minFootYMeters": 0.1358,
+      "triangles": {
+        "body": 25472,
+        "weapon": 8058,
+        "offhand": 0,
+        "shield": 0,
+        "totalEquipped": 33530
+      }
+    },
+    {
+      "id": "titan_24",
+      "name": "Warden",
+      "rigClass": "RIG_D_GIANT",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "weaponId": "wpn_36",
+      "offhandWeaponId": null,
+      "shieldId": null,
+      "pbrTextureCount": 4,
+      "heightMeters": 3.8333,
+      "minFootYMeters": 0.0957,
+      "triangles": {
+        "body": 25848,
+        "weapon": 8384,
+        "offhand": 0,
+        "shield": 0,
+        "totalEquipped": 34232
+      }
+    },
+    {
+      "id": "titan_25",
+      "name": "Gortoel",
+      "rigClass": "RIG_D_GIANT",
+      "isBoss": true,
+      "isMiniBoss": false,
+      "weaponId": "prop_skeleton_pillar",
+      "offhandWeaponId": null,
+      "shieldId": null,
+      "pbrTextureCount": 4,
+      "heightMeters": 4.2694,
+      "minFootYMeters": 0.0974,
+      "triangles": {
+        "body": 25944,
+        "weapon": 3632,
+        "offhand": 0,
+        "shield": 0,
+        "totalEquipped": 29576
+      }
+    },
+    {
+      "id": "titan_26",
+      "name": "Iron Golem",
+      "rigClass": "RIG_E_MECH",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "weaponId": "wpn_28",
+      "offhandWeaponId": null,
+      "shieldId": null,
+      "pbrTextureCount": 4,
+      "heightMeters": 3.3663,
+      "minFootYMeters": 0.2712,
+      "triangles": {
+        "body": 26320,
+        "weapon": 8888,
+        "offhand": 0,
+        "shield": 0,
+        "totalEquipped": 35208
+      }
+    },
+    {
+      "id": "titan_27",
+      "name": "Plated Golem",
+      "rigClass": "RIG_E_MECH",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "weaponId": "wpn_14",
+      "offhandWeaponId": null,
+      "shieldId": null,
+      "pbrTextureCount": 4,
+      "heightMeters": 3.4549,
+      "minFootYMeters": 0.2783,
+      "triangles": {
+        "body": 26320,
+        "weapon": 7896,
+        "offhand": 0,
+        "shield": 0,
+        "totalEquipped": 34216
+      }
+    },
+    {
+      "id": "titan_28",
+      "name": "Zero Mech",
+      "rigClass": "RIG_E_MECH",
+      "isBoss": true,
+      "isMiniBoss": false,
+      "weaponId": "wpn_53",
+      "offhandWeaponId": null,
+      "shieldId": "shd_28",
+      "pbrTextureCount": 4,
+      "heightMeters": 4.2113,
+      "minFootYMeters": 0.1253,
+      "triangles": {
+        "body": 27126,
+        "weapon": 6054,
+        "offhand": 0,
+        "shield": 12006,
+        "totalEquipped": 45186
+      }
+    }
+  ]
+}

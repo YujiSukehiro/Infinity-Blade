@@ -21,6 +21,8 @@ import {
   resolveHolidayHelm,
   getEffectiveItemSpec,
   isItemUnlockedInStore,
+  STORE_FILTER_MODES,
+  filterStoreCatalogItems,
   createItemsCatalogObject,
 } from '../public/js/data/items_db.js';
 
@@ -873,4 +875,120 @@ test('Test 9: Master 156-Icon Contact Sheet Lock & 6x6x23 Elemental Offense / Sh
   }
 
   assert.equal(spellsCoveredByRings.size, 8, 'All 8 canonical IB1 spells must be represented across the 23 Magic Rings (0 orphan spells)');
+});
+
+test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEMENTAL) across 5 Categories & NG+0/1/2 Tiers', () => {
+  assert.deepEqual(STORE_FILTER_MODES, ['ALL', 'OWNED', 'UNMASTERED', 'ELEMENTAL']);
+
+  // 1. Fresh Bloodline 1 SaveSlotState (`ownedItems` + `itemMastery`) across all 5 equipment categories
+  const freshSlot = {
+    ngPlusCycle: 0,
+    ownedItems: ['wpn_01', 'shd_01', 'hlm_01', 'arm_01'],
+    itemMastery: {
+      wpn_01: { xp: 640, masteredTier: 1 }, // Steel Sword mastered at NG+0!
+      shd_01: { xp: 120, masteredTier: 0 }, // Wooden Shield partially progressed
+      hlm_01: { xp: 180, masteredTier: 1 }, // Steel Helm mastered at NG+0!
+      arm_01: { xp: 0, masteredTier: 0 },
+    },
+    unlockFlags: {
+      defeatedGodKing: false,
+      defeatedZeroMech: false,
+      reachedNegativeBloodline10: false,
+    },
+  };
+
+  // Category 1: Weapons (`wpn_43` Infinity Blade, `wpn_44` Dragoor drop, `wpn_51..53` NG+, `wpn_54` BL-10 are locked at fresh BL1)
+  const wpnAll = filterStoreCatalogItems(WEAPONS, 'ALL', freshSlot);
+  assert.equal(wpnAll.length, 48, 'Fresh BL1 Store unlocks 48 standard weapons (excluding IB, Dragoor, 3 NG+, 1 Dark Mech)');
+  assert.equal(wpnAll.some((w) => w.id === 'wpn_43'), false, 'Infinity Blade locked before defeating Raidriar');
+
+  const wpnOwned = filterStoreCatalogItems(WEAPONS, 'OWNED', freshSlot);
+  assert.deepEqual(wpnOwned.map((w) => w.id), ['wpn_01']);
+
+  const wpnUnmastered = filterStoreCatalogItems(WEAPONS, 'UNMASTERED', freshSlot);
+  assert.equal(wpnUnmastered.length, wpnAll.length - 1, 'Excludes mastered wpn_01 while keeping all 47 unmastered unlocked weapons');
+  assert.equal(wpnUnmastered.some((w) => w.id === 'wpn_01'), false);
+
+  const wpnElemental = filterStoreCatalogItems(WEAPONS, 'ELEMENTAL', freshSlot);
+  assert.ok(wpnElemental.length >= 30 && wpnElemental.length < wpnAll.length);
+  assert.ok(wpnElemental.every((w) => Boolean(w.element?.type)), 'Every ELEMENTAL weapon carries a non-null element');
+  assert.equal(wpnElemental.some((w) => w.id === 'wpn_01'), false, 'Physical-only Steel Sword excluded from ELEMENTAL');
+
+  // Category 2: Shields
+  const shdAll = filterStoreCatalogItems(SHIELDS, 'ALL', freshSlot);
+  const shdOwned = filterStoreCatalogItems(SHIELDS, 'OWNED', freshSlot);
+  const shdUnmastered = filterStoreCatalogItems(SHIELDS, 'UNMASTERED', freshSlot);
+  const shdElemental = filterStoreCatalogItems(SHIELDS, 'ELEMENTAL', freshSlot);
+  assert.deepEqual(shdOwned.map((s) => s.id), ['shd_01']);
+  assert.equal(shdUnmastered.length, shdAll.length, 'Wooden Shield is only partially progressed (120/400 XP), so still UNMASTERED');
+  assert.ok(shdElemental.length >= 18 && shdElemental.every((s) => s.resistances.length > 0));
+  assert.equal(shdElemental.some((s) => s.id === 'shd_01'), false, 'Non-resistant Wooden Shield excluded from ELEMENTAL');
+
+  // Category 3 & 4: Helmets & Armors (pure stat/enchantment gear -> 0 ELEMENTAL items, exercising empty-filter state!)
+  const hlmAll = filterStoreCatalogItems(HELMETS, 'ALL', freshSlot);
+  const hlmUnmastered = filterStoreCatalogItems(HELMETS, 'UNMASTERED', freshSlot);
+  assert.equal(hlmUnmastered.length, hlmAll.length - 1, 'Mastered hlm_01 excluded');
+  assert.equal(filterStoreCatalogItems(HELMETS, 'ELEMENTAL', freshSlot).length, 0);
+  assert.equal(filterStoreCatalogItems(ARMORS, 'ELEMENTAL', freshSlot).length, 0);
+  assert.deepEqual(filterStoreCatalogItems(ARMORS, 'OWNED', freshSlot).map((a) => a.id), ['arm_01']);
+
+  // Category 5: Magic Rings (at NG+1 + Negative Bloodline -10 unlock where The Cog, Thorne & spell-less Dark Halo `rng_23` are unlocked)
+  const endgameSlot = {
+    ngPlusCycle: 1,
+    ownedItems: ['rng_02', 'rng_23'],
+    masteryById: {
+      rng_02: { xp: 1800, targetXp: 1800, masteredLevel: 2 },
+    },
+    unlockFlags: {
+      defeatedGodKing: true,
+      defeatedZeroMech: true,
+      reachedNegativeBloodline10: true,
+    },
+  };
+  const rngAll = filterStoreCatalogItems(RINGS, 'ALL', endgameSlot);
+  assert.equal(rngAll.length, 22, '22 Store-purchasable rings unlocked (rng_17 Dragoor Scale is boss-drop-only unless owned)');
+  const rngElem = filterStoreCatalogItems(RINGS, 'ELEMENTAL', endgameSlot);
+  assert.equal(rngElem.length, 21, 'Excludes spell-less rng_23 Dark Halo from ELEMENTAL while keeping all 21 unlocked spell rings');
+  assert.equal(rngElem.some((r) => r.id === 'rng_23'), false);
+
+  // Owned boss-drop item (`wpn_44` Dragoor Blade, `purchasableInStore: false`) still appears in ALL, OWNED, and ELEMENTAL once looted!
+  const withBossDrop = {
+    ...endgameSlot,
+    ownedItems: ['wpn_44'],
+  };
+  assert.equal(filterStoreCatalogItems(WEAPONS, 'OWNED', withBossDrop).some((w) => w.id === 'wpn_44'), true);
+  assert.equal(filterStoreCatalogItems(WEAPONS, 'ALL', withBossDrop).some((w) => w.id === 'wpn_44'), true);
+  assert.equal(filterStoreCatalogItems(WEAPONS, 'ELEMENTAL', withBossDrop).some((w) => w.id === 'wpn_44'), true);
+
+  // 2. NG+0 -> NG+1 (Item^2) -> NG+2 (Item^3) Mastery Re-Opening Verification (`PlayerProgressionState` & `CharacterStoreUI` schemas)
+  const progState = createFreshPlayerProgressionState({ startingGold: 5_000_000 });
+  assert.equal(masterItemWithGold(progState, 'wpn_01').ok, true); // Mastered in NG+0 (`masteredCycle = 0`)
+  assert.equal(filterStoreCatalogItems(WEAPONS, 'UNMASTERED', progState).some((w) => w.id === 'wpn_01'), false);
+
+  // Advance to NG+1 (`ngPlusCycle = 1`, `Item [2]` requires `1,280 XP`): `wpn_01` becomes UNMASTERED again!
+  startNewGamePlus(progState);
+  assert.equal(progState.ngPlusCycle, 1);
+  assert.equal(filterStoreCatalogItems(WEAPONS, 'UNMASTERED', progState).some((w) => w.id === 'wpn_01'), true);
+
+  // Master `wpn_01` at NG+1 (`Item^2`), verify excluded from UNMASTERED at NG+1, then re-opened at NG+2 (`Item^3`)!
+  progState.gold = 5_000_000;
+  assert.equal(masterItemWithGold(progState, 'wpn_01').ok, true);
+  assert.equal(filterStoreCatalogItems(WEAPONS, 'UNMASTERED', progState).some((w) => w.id === 'wpn_01'), false);
+
+  startNewGamePlus(progState);
+  assert.equal(progState.ngPlusCycle, 2);
+  assert.equal(filterStoreCatalogItems(WEAPONS, 'UNMASTERED', progState).some((w) => w.id === 'wpn_01'), true);
+  assert.equal(filterStoreCatalogItems(WEAPONS, 'ALL', progState).some((w) => w.id === 'wpn_52'), true, 'Shard unlocked at NG+2');
+
+  // 3. Edge cases: ALL items mastered -> UNMASTERED returns [], case-insensitive / unknown mode fallback, null/empty inputs
+  const allArmorsMasteredUiState = {
+    ngPlusCycle: 1,
+    ownedIds: ARMORS.map((a) => a.id),
+    masteryById: Object.fromEntries(ARMORS.map((a) => [a.id, { xp: a.baseMasteryXP * 2, targetXp: a.baseMasteryXP * 2, masteredLevel: 2 }])),
+  };
+  assert.equal(filterStoreCatalogItems(ARMORS, 'UNMASTERED', allArmorsMasteredUiState).length, 0);
+  assert.equal(filterStoreCatalogItems(ARMORS, 'owned', allArmorsMasteredUiState).length, 9, 'Case-insensitive mode normalization');
+  assert.equal(filterStoreCatalogItems(ARMORS, 'UNKNOWN_FILTER', allArmorsMasteredUiState).length, 9, 'Unknown mode falls back safely to ALL');
+  assert.deepEqual(filterStoreCatalogItems(null, 'ALL', freshSlot), []);
+  assert.deepEqual(filterStoreCatalogItems([], 'ELEMENTAL', null), []);
 });

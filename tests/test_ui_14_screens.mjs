@@ -31,6 +31,8 @@ import {
   REDUCED_MOTION_SCALES,
   COLORBLIND_PALETTES,
   VICTORY_RANK_SEALS,
+  STORE_QUICK_FILTERS,
+  applyStoreQuickFilter,
   formatVictoryDuelReport,
   formatCareerChronicle,
   auditScreenViewportCell,
@@ -2215,6 +2217,134 @@ test("19. Cycle 25 Lifetime Bloodline Career Chronicle & Records Strip on Charac
       `[STATS Career Chronicle @ ${vp.id}] Expected >= 42% unobstructed 3D turntable, got ${(cell.unobstructedTurntableRatio * 100).toFixed(1)}%`
     );
     assert.equal(cell.ok, true);
+  }
+
+  ui.destroy();
+});
+
+test("20. Cycle 26 1-Tap Store Inventory Quick-Filter Pills (ALL / OWNED / UNMASTERED / ELEMENTAL), Empty-Filter SHOW ALL Recovery & 5-Viewport Zero-Overlap", () => {
+  assert.deepEqual(STORE_QUICK_FILTERS, ["ALL", "OWNED", "UNMASTERED", "ELEMENTAL"]);
+
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer(), saveSystem: new SaveSystem() });
+  const filterEvents = [];
+  ui.on("SET_STORE_FILTER", (p) => filterEvents.push(p));
+
+  const weapons = ALL_ITEMS.filter((it) => (it.category || it.type || it.slot) === "weapon");
+  assert.ok(weapons.length >= 50, `Expected >= 50 weapons in catalog, got ${weapons.length}`);
+
+  const ownedWeaponIds = [weapons[0].id, weapons[1].id, weapons[2].id];
+  const masteryMap = {
+    [weapons[0].id]: { xp: 99999, targetXp: 1000, masteredLevel: 1 },
+  };
+
+  ui.characterStoreUI.update({
+    catalog: ALL_ITEMS,
+    ownedIds: ownedWeaponIds,
+    masteryById: masteryMap,
+    ngPlusCycle: 0,
+  });
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "weapon", viewMode: "STORE", autoMusic: false });
+
+  // 1) Verify `[data-store-filter-bar]` and all 4 `[data-store-filter]` pills mount
+  const filterBar = ui.characterStoreUI.el.querySelector("[data-store-filter-bar]");
+  assert.ok(filterBar, "Expected [data-store-filter-bar] inside Character Store left rail");
+  for (const mode of STORE_QUICK_FILTERS) {
+    const pill = ui.characterStoreUI.el.querySelector(`[data-store-filter="${mode}"]`);
+    assert.ok(pill, `Expected [data-store-filter="${mode}"] pill`);
+    assert.equal(pill.textContent, mode);
+  }
+  assert.equal(ui.getStoreFilter(), "ALL");
+  assert.equal(ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card").length, weapons.length);
+
+  // 2) Tap `OWNED` -> strictly filters to owned weapons (`3` cards)
+  ui.characterStoreUI.el.querySelector('[data-store-filter="OWNED"]').dispatch("click");
+  assert.equal(ui.getStoreFilter(), "OWNED");
+  assert.equal(ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card").length, ownedWeaponIds.length);
+
+  // 3) Tap `UNMASTERED` -> excludes mastered `weapons[0]` (`weapons.length - 1` cards)
+  ui.characterStoreUI.el.querySelector('[data-store-filter="UNMASTERED"]').dispatch("click");
+  assert.equal(ui.getStoreFilter(), "UNMASTERED");
+  assert.equal(ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card").length, weapons.length - 1);
+
+  // 4) Tap `ELEMENTAL` -> strictly filters to elemental weapons (and verify shields resistances & rings spells too!)
+  ui.characterStoreUI.el.querySelector('[data-store-filter="ELEMENTAL"]').dispatch("click");
+  assert.equal(ui.getStoreFilter(), "ELEMENTAL");
+  const elemCards = ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card");
+  const expectedElemWeapons = applyStoreQuickFilter(weapons, "ELEMENTAL");
+  assert.ok(expectedElemWeapons.length >= 10, "Expected elemental weapons in catalog");
+  assert.equal(elemCards.length, expectedElemWeapons.length);
+
+  // Verify `ELEMENTAL` on Rings includes spell-casting rings (`rng_01..22`) and excludes `0`-spell passive `rng_23`
+  const rings = ALL_ITEMS.filter((it) => (it.category || it.type || it.slot) === "ring");
+  const elemRings = applyStoreQuickFilter(rings, "ELEMENTAL");
+  assert.equal(elemRings.length, 22);
+
+  // 5) Empty-Filter Friendly State (`NO MATCHING GEAR IN THIS TAB` + 1-tap `SHOW ALL` recovery)
+  // Switch to `helmet` category where player owns `0` helmets in `ownedWeaponIds`, and select `OWNED` (and also test `UNMASTERED` when 100% mastered!)
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, {
+    category: "helmet",
+    viewMode: "STORE",
+    storeFilter: "OWNED",
+    autoMusic: false,
+  });
+  assert.equal(ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card").length, 0);
+  const emptyCard = ui.characterStoreUI.el.querySelector("[data-store-empty-state]");
+  assert.ok(emptyCard, "Expected [data-store-empty-state] friendly card when filter matches 0 items");
+  assert.match(emptyCard.querySelector(".ib-store-empty-title").textContent, /NO MATCHING GEAR IN THIS TAB/);
+
+  const showAllBtn = emptyCard.querySelector("[data-store-filter-reset]");
+  assert.ok(showAllBtn && showAllBtn.textContent === "SHOW ALL");
+  showAllBtn.dispatch("click");
+  assert.equal(ui.getStoreFilter(), "ALL", "Clicking SHOW ALL must reset Store quick filter to ALL");
+  assert.equal(ui.characterStoreUI.el.querySelector("[data-store-empty-state]"), null);
+  assert.ok(ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card").length >= 30);
+  assert.ok(filterEvents.some((e) => e.filter === "ALL" && e.reset === true));
+
+  // Also test `UNMASTERED` empty state when all items in tab are 100% mastered
+  const armors = ALL_ITEMS.filter((it) => (it.category || it.type || it.slot) === "armor");
+  const allMasteredArmors = {};
+  for (const a of armors) {
+    allMasteredArmors[a.id] = { xp: 999999, targetXp: 1000, masteredLevel: 1 };
+  }
+  ui.characterStoreUI.update({ masteryById: allMasteredArmors });
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, {
+    category: "armor",
+    viewMode: "STORE",
+    storeFilter: "UNMASTERED",
+    autoMusic: false,
+  });
+  assert.ok(ui.characterStoreUI.el.querySelector("[data-store-empty-state]"));
+  ui.characterStoreUI.el.querySelector("[data-store-filter-reset]").dispatch("click");
+  assert.equal(ui.getStoreFilter(), "ALL");
+  assert.equal(ui.characterStoreUI.el.querySelectorAll(".ib-carousel-card").length, armors.length);
+
+  // 6) Verify `0 px²` overlap, `0` viewport clipping & `>= 42%` unobstructed 3D Siris turntable stage across ALL 5 viewports (`667x375` -> `2560x1440`)
+  for (const vp of RESPONSIVE_5_VIEWPORTS) {
+    for (const fMode of ["ALL", "ELEMENTAL", "OWNED"]) {
+      const cell = auditScreenViewportCell(ui, "07_CHARACTER_STORE", vp, {
+        catalog: ALL_ITEMS,
+        storeOptions: { category: "weapon", storeFilter: fMode, ownedIds: ownedWeaponIds },
+      });
+      assert.ok(ui.characterStoreUI.el.querySelector("[data-store-filter-bar]"));
+      assert.equal(
+        cell.maxPairOverlapPx2,
+        0,
+        `[STORE ${fMode} @ ${vp.id}] Expected 0 px² overlap, got ${cell.maxPairOverlapPx2}`
+      );
+      assert.equal(
+        cell.clippedCount,
+        0,
+        `[STORE ${fMode} @ ${vp.id}] Expected 0 off-screen clipped controls, got ${cell.clippedCount}`
+      );
+      assert.ok(cell.minInteractiveTargetPx >= cell.requiredMinTouchPx);
+      assert.ok(
+        cell.unobstructedTurntableRatio >= 0.42,
+        `[STORE ${fMode} @ ${vp.id}] Expected >= 42% unobstructed 3D turntable, got ${(cell.unobstructedTurntableRatio * 100).toFixed(1)}%`
+      );
+      assert.equal(cell.ok, true);
+    }
   }
 
   ui.destroy();
