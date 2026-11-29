@@ -182,6 +182,7 @@ export class SlashTrailAndParticleSystem {
     this.maxParticles = 640;
     this.maxRibbonSegments = 36;
     this._emberSpawnAccum = 0;
+    this._moteSpawnAccum = 0;
 
     // 3D Orbiting Golden Dizzy Stars state (step_361_shot_4)
     this.dizzyStars = {
@@ -1230,6 +1231,103 @@ export class SlashTrailAndParticleSystem {
         });
         activeEmbers++;
       }
+    }
+  }
+
+  /**
+   * Emits subtle drifting atmospheric particles capped strictly at `<= 28` active motes (`Cycle 08`):
+   *   - `ZONE_C*` (Throne Sanctuary): lazy golden sunbeam pollen motes
+   *   - `ZONE_B*` (Vaulted Great Hall): cool silver-blue clerestory dust motes
+   *   - `ZONE_D*` (Subterranean Dungeon / Rebirth): drifting slate & ember ash flecks
+   */
+  updateAtmosphericMotes(dt, zoneId) {
+    if (!(dt > 0) || !zoneId) return;
+    const zUpper = String(zoneId).toUpperCase();
+    if (zUpper.includes("STORE")) return;
+
+    let moteProfile = null;
+    if (zUpper.includes("ZONE_C")) {
+      moteProfile = "sunbeam_pollen";
+    } else if (zUpper.includes("ZONE_B")) {
+      moteProfile = "hall_dust";
+    } else if (zUpper.includes("ZONE_D")) {
+      moteProfile = "dungeon_ash";
+    } else {
+      return;
+    }
+
+    const MAX_ATMOSPHERIC_MOTES = 28;
+    let activeMotes = 0;
+    for (let i = 0; i < this.particles.length; i++) {
+      if (this.particles[i].isAtmosphericMote) activeMotes++;
+    }
+    if (activeMotes >= MAX_ATMOSPHERIC_MOTES) return;
+
+    this._moteSpawnAccum += dt;
+    const interval = 0.11;
+    while (this._moteSpawnAccum >= interval && activeMotes < MAX_ATMOSPHERIC_MOTES) {
+      this._moteSpawnAccum -= interval;
+
+      const mx = (Math.random() - 0.5) * 7.6;
+      const my = 0.65 + Math.random() * 3.25;
+      const mz = -4.2 + Math.random() * 6.6;
+
+      let r = 2.35, g = 1.92, b = 0.96;
+      let vx = 0.06 + (Math.random() - 0.5) * 0.08;
+      let vy = -0.05 + Math.random() * 0.09;
+      let vz = (Math.random() - 0.5) * 0.08;
+      let swirlFreq = 0.85 + Math.random() * 0.55;
+      let swirlAmp = 0.14 + Math.random() * 0.10;
+      let alpha = 0.48;
+      let size = 0.022 + Math.random() * 0.016;
+      let maxLife = 2.8 + Math.random() * 1.6;
+
+      if (moteProfile === "hall_dust") {
+        r = 1.32 + Math.random() * 0.20;
+        g = 1.60 + Math.random() * 0.22;
+        b = 2.05 + Math.random() * 0.25;
+        vx = (Math.random() - 0.5) * 0.07;
+        vy = -0.04 + Math.random() * 0.08;
+        swirlFreq = 0.72 + Math.random() * 0.48;
+        swirlAmp = 0.11 + Math.random() * 0.08;
+        alpha = 0.42;
+        size = 0.020 + Math.random() * 0.014;
+        maxLife = 3.0 + Math.random() * 1.6;
+      } else if (moteProfile === "dungeon_ash") {
+        const warmFleck = activeMotes % 4 === 0;
+        r = warmFleck ? 1.85 : 1.16;
+        g = warmFleck ? 1.18 : 1.24;
+        b = warmFleck ? 0.72 : 1.34;
+        vx = (Math.random() - 0.5) * 0.12;
+        vy = 0.06 + Math.random() * 0.14;
+        vz = (Math.random() - 0.5) * 0.12;
+        swirlFreq = 1.15 + Math.random() * 0.65;
+        swirlAmp = 0.18 + Math.random() * 0.12;
+        alpha = 0.46;
+        size = 0.020 + Math.random() * 0.015;
+        maxLife = 2.6 + Math.random() * 1.4;
+      }
+
+      this._emitParticle({
+        x: mx, y: my, z: mz,
+        px: mx, py: my, pz: mz,
+        vx, vy, vz,
+        gravity: 0.0,
+        drag: 0.18,
+        swirlPhase: Math.random() * Math.PI * 2,
+        swirlFreq,
+        swirlAmp,
+        r, g, b,
+        alpha,
+        size,
+        bellFade: true,
+        isAtmosphericMote: true,
+        moteKind: moteProfile,
+        mode: 4,
+        age: 0,
+        maxLife,
+      });
+      activeMotes++;
     }
   }
 

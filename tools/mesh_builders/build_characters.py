@@ -345,12 +345,20 @@ def _append_lofted_rings(
     n_pts = rings[0].shape[0]
     m_rings = len(rings)
     base_i = len(verts)
+    # Cycle 08 `#207` Item 1.1: Spread ring & slice UVs across the safe interior `±9.5px` window of each
+    # `28x28` hammered-metal swatch (`4.5px` margin inside border) so every triangle has non-degenerate
+    # tangent space (`dUV != 0`) and samples genuine multi-octave forged patina, scratches & normal relief!
+    du_sw = 9.5 / 1023.0
+    dv_sw = 9.5 / 1023.0
+    uc, vc = float(uv_pt[0]), float(uv_pt[1])
     for r_idx, ring in enumerate(rings):
         rj, rw = ring_weights[r_idx] if ring_weights is not None else (j_slots, w_vals)
+        v_frac = (r_idx / max(1, m_rings - 1)) * 2.0 - 1.0
         for p_idx in range(n_pts):
             pt = ring[p_idx]
+            u_fold = abs(2.0 * p_idx / max(1, n_pts) - 1.0) * 2.0 - 1.0
             verts.append([float(pt[0]), float(pt[1]), float(pt[2])])
-            uvs.append(uv_pt)
+            uvs.append([uc + u_fold * du_sw, vc + v_frac * dv_sw])
             j_arr.append(list(rj))
             w_arr.append(list(rw))
 
@@ -368,7 +376,7 @@ def _append_lofted_rings(
         rj0, rw0 = ring_weights[0] if ring_weights is not None else (j_slots, w_vals)
         cb_i = len(verts)
         verts.append([float(c_bot[0]), float(c_bot[1]), float(c_bot[2])])
-        uvs.append(uv_pt)
+        uvs.append([uc, vc])
         j_arr.append(list(rj0))
         w_arr.append(list(rw0))
         for k in range(n_pts):
@@ -380,7 +388,7 @@ def _append_lofted_rings(
         rjt, rwt = ring_weights[-1] if ring_weights is not None else (j_slots, w_vals)
         ct_i = len(verts)
         verts.append([float(c_top[0]), float(c_top[1]), float(c_top[2])])
-        uvs.append(uv_pt)
+        uvs.append([uc, vc])
         j_arr.append(list(rjt))
         w_arr.append(list(rwt))
         top_off = base_i + (m_rings - 1) * n_pts
@@ -1272,7 +1280,10 @@ def build_boss_silhouette_kit(
                 )
 
     def add_medieval_war_sabatons(plate_uv: List[float], trim_uv: List[float]) -> None:
-        """Forged medieval laminated war-sabatons, shin greaves & riveted knee poleyns (`0` sci-fi glow!)."""
+        """
+        Cycle 08 `#207` Item 1.1: Contoured medieval articulated iron sabatons (*sollerets*), shin greaves &
+        riveted knee poleyns (`0` wide rectangular hover-plate soles — reserved strictly for sci-fi `titan_28`!).
+        """
         for side in ("l", "r"):
             ft_nm, bl_nm, cf_nm = f"foot_{side}", f"ball_{side}", f"calf_{side}"
             if ft_nm not in n2i:
@@ -1294,58 +1305,54 @@ def build_boss_silhouette_kit(
             fy_max = float(vf_pts[:, 1].max())
             fx_c = 0.5 * (fx_min + fx_max)
             fz_c = 0.5 * (fz_min + fz_max)
-            rx_ft = 0.5 * (fx_max - fx_min) * 1.06 + 0.022 * hs
-            rz_ft = 0.5 * (fz_max - fz_min) * 1.06 + 0.030 * hs
+            # Sleek anatomical medieval sabaton proportions (trimming sprawling bare goblin/stone toes!)
+            rx_ft = float(np.clip(0.5 * (fx_max - fx_min) * 0.74, 0.068 * hs, 0.118 * hs))
+            rz_ft = float(np.clip(0.5 * (fz_max - fz_min) * 0.86, 0.115 * hs, 0.175 * hs))
 
-            # Tuck bare goblin/stone toes cleanly inside the medieval iron sabatons!
-            V[fb_mask, 0] = fx_c + (V[fb_mask, 0] - fx_c) * 0.72
-            V[fb_mask, 2] = fz_c + (V[fb_mask, 2] - fz_c) * 0.74
-            V[fb_mask, 1] = np.maximum(V[fb_mask, 1] * 0.82 + 0.022 * hs, 0.020 * hs)
+            # Tuck bare goblin/stone toes tightly inside the tapered medieval iron sabaton shell!
+            V[fb_mask, 0] = np.clip(fx_c + (V[fb_mask, 0] - fx_c) * 0.50, fx_c - rx_ft * 0.72, fx_c + rx_ft * 0.72)
+            V[fb_mask, 2] = np.clip(fz_c + (V[fb_mask, 2] - fz_c) * 0.60, fz_c - rz_ft * 0.72, fz_c + rz_ft * 0.72)
+            V[fb_mask, 1] = np.maximum(V[fb_mask, 1] * 0.80 + 0.022 * hs, 0.018 * hs)
 
             j_ft = [ft_slot, bl_slot, cf_slot, 0]
-            w_sole = [0.80, 0.20, 0.0, 0.0]
+            w_sole = [0.78, 0.22, 0.0, 0.0]
             w_instep = [0.85, 0.15, 0.0, 0.0]
             w_ankle = [0.55, 0.0, 0.45, 0.0]
 
-            h_sole = max(0.065 * hs, fy_max * 0.17)
-            _append_lofted_rings(
-                verts, uvs, j_arr, w_arr, faces,
-                _make_oriented_box_rings(
-                    np.array([fx_c, 0.5 * h_sole + 0.002, fz_c + 0.012 * hs]),
-                    np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
-                    h_len=h_sole, rx0=rx_ft * 1.02, rz0=rz_ft * 1.02, rx1=rx_ft * 0.99, rz1=rz_ft * 1.00, chamfer=0.28,
-                ),
-                trim_uv, j_ft, w_sole,
-            )
-
+            # Contoured almond/teardrop-toe 5-ring Gothic/Maximilian medieval sabaton (tucked sole, 0 protruding slab!)
             sab_prof = [
-                (h_sole * 0.84, 0.98, 0.95, 1.02, 0.014 * hs, w_sole),
-                (fy_max * 0.52, 0.92, 0.89, 0.91, 0.000,      w_instep),
-                (fy_max * 0.88, 0.77, 0.77, 0.68, -0.07 * hs, w_instep),
-                (fy_max * 1.12, 0.68, 0.68, 0.56, -0.12 * hs, w_ankle),
+                (0.006 * hs,     0.84, 0.84, 0.94, 0.012 * hs, w_sole),
+                (fy_max * 0.24,  0.98, 0.94, 1.04, 0.018 * hs, w_sole),
+                (fy_max * 0.54,  0.94, 0.90, 0.92, 0.000,      w_instep),
+                (fy_max * 0.88,  0.80, 0.80, 0.70, -0.05 * hs, w_instep),
+                (fy_max * 1.12,  0.72, 0.72, 0.60, -0.09 * hs, w_ankle),
             ]
             sab_rings: List[np.ndarray] = []
             sab_w: List[Tuple[List[int], List[float]]] = []
             for yv, sx_s, sz_b, sz_f, zo_s, wv in sab_prof:
                 pts = []
                 for ct, st in oct12:
-                    px = fx_c + ct * rx_ft * sx_s
-                    pz = fz_c + zo_s + (st * rz_ft * sz_f if st >= 0.0 else st * rz_ft * sz_b)
+                    # Taper lateral width toward the forward toe point (`st > 0`) for authentic medieval solleret contour!
+                    toe_taper = (1.0 - 0.38 * (st * st)) if st > 0.0 else 1.0
+                    toe_keel = (0.022 * hs * (st ** 3.0)) if st > 0.0 else 0.0
+                    px = fx_c + ct * rx_ft * sx_s * toe_taper
+                    pz = fz_c + zo_s + (st * rz_ft * sz_f + toe_keel if st >= 0.0 else st * rz_ft * sz_b)
                     pts.append([px, yv, pz])
                 sab_rings.append(np.array(pts, dtype=np.float64))
                 sab_w.append((j_ft, wv))
             _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, sab_rings, plate_uv, j_ft, w_instep, ring_weights=sab_w)
 
-            # Riveted brass/iron instep lame band (non-emissive!)
-            _append_lofted_rings(
-                verts, uvs, j_arr, w_arr, faces,
-                _make_oriented_box_rings(
-                    np.array([fx_c, fy_max * 0.46, fz_c + rz_ft * 0.48]),
-                    np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]),
-                    h_len=rx_ft * 1.62, rx0=0.022 * hs, rz0=0.055 * hs, rx1=0.022 * hs, rz1=0.055 * hs, chamfer=0.26,
-                ),
-                trim_uv, j_ft, w_instep,
-            )
+            # Two contoured overlapping dorsal instep armor lames (`rx <= 0.82 * rx_ft` so zero side overhang!)
+            for yf_l, zf_l, w_lm in ((0.38, 0.56, 0.76), (0.60, 0.28, 0.72)):
+                _append_lofted_rings(
+                    verts, uvs, j_arr, w_arr, faces,
+                    _make_oriented_box_rings(
+                        np.array([fx_c, fy_max * yf_l, fz_c + rz_ft * zf_l]),
+                        np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.88, -0.47]), np.array([0.0, 0.47, 0.88]),
+                        h_len=rx_ft * 1.48 * w_lm, rx0=0.016 * hs, rz0=0.036 * hs, rx1=0.016 * hs, rz1=0.036 * hs, chamfer=0.30,
+                    ),
+                    trim_uv, j_ft, w_instep,
+                )
 
             # Forged Shin War-Greave + Riveted Poleyn Knee-Cop (`calf` + `foot`)
             p_ankle = wbm[n2i[ft_nm], :3, 3]
@@ -1909,8 +1916,27 @@ def load_raw_clip_tracks(clip_path: Path, fps: float = 24.0) -> Dict:
 
     # Preserve 100% of windup + strike + follow-through; trim only genuine `<1.5 deg/s` dead tail stillness on one-shots!
     stem_low = clip_path.stem.lower()
-    is_loop_clip = any(k in stem_low for k in ("idle", "carry", "loop", "walk", "strain"))
-    if (not is_loop_clip) and len(sample_times) > 6:
+    is_loop_clip = any(k in stem_low for k in ("idle", "carry", "loop", "walk", "run", "strain", "kneel"))
+    if is_loop_clip and len(sample_times) >= 6:
+        # Cycle 08 `#207` Item 1.2: Quintic loop-seam closure across the final 18% so `q(T) == q(0)` & `p(T) == p(0)` (`< 1e-6`)!
+        n_lp = len(sample_times)
+        u_lp = np.linspace(0.0, 1.0, n_lp, dtype=np.float64)
+        w_lp = np.clip((u_lp - 0.82) / 0.18, 0.0, 1.0)
+        w_lp = w_lp * w_lp * w_lp * (10.0 + w_lp * (-15.0 + 6.0 * w_lp))
+        w_lp[-1] = 1.0
+        pelvis_delta_world = pelvis_delta_world * (1.0 - w_lp[:, None]) + pelvis_delta_world[0:1, :] * w_lp[:, None]
+        pelvis_delta_world[-1] = pelvis_delta_world[0].copy()
+        for bname, dR_arr in list(delta_world_r.items()):
+            if np.max(np.abs(dR_arr - dR_arr[0:1])) < 1e-6:
+                dR_arr[-1] = dR_arr[0].copy()
+                continue
+            for k in range(n_lp):
+                wk = float(w_lp[k])
+                if wk >= 0.999999:
+                    dR_arr[k] = dR_arr[0].copy()
+                elif wk > 1e-5:
+                    dR_arr[k] = Slerp([0.0, 1.0], R.from_matrix(np.stack([dR_arr[k], dR_arr[0]], axis=0)))([wk]).as_matrix()[0]
+    elif (not is_loop_clip) and len(sample_times) > 6:
         dt_step = max(1e-6, float(sample_times[1] - sample_times[0]))
         max_deg_s = np.zeros(len(sample_times) - 1, dtype=np.float64)
         for bname, dR in delta_world_r.items():
@@ -2153,6 +2179,53 @@ def _solve_planted_two_bone_legs_world(
     return pel_clamped
 
 
+def _smooth_cap_quat_omega(quats: np.ndarray, times: np.ndarray, max_omega: float = 29.8) -> np.ndarray:
+    """
+    Cycle 08 `#207` Item 1.2: Endpoint-preserving geodesic `S³` angular-velocity damper (`max_omega <= 32 rad/s`).
+    Leaves `quats[0]` and `quats[-1]` 100% bit-exact (preserving loop closure & idle pose transitions) and is a
+    strict zero-op whenever `max_omega` is already `<= 29.8 rad/s`.
+    """
+    K = quats.shape[0]
+    if K < 3:
+        return quats
+    q = quats.astype(np.float64).copy()
+    q /= np.maximum(1e-12, np.linalg.norm(q, axis=1, keepdims=True))
+    for k in range(1, K):
+        if float(np.dot(q[k - 1], q[k])) < 0.0:
+            q[k] = -q[k]
+    dts = np.maximum(1e-5, times[1:].astype(np.float64) - times[:-1].astype(np.float64))
+    dots = np.clip(np.sum(q[:-1] * q[1:], axis=1), -1.0, 1.0)
+    om = 2.0 * np.arccos(np.abs(dots)) / dts
+    if float(np.max(om)) <= max_omega:
+        return quats
+
+    q0_fix = q[0].copy()
+    qend_fix = q[-1].copy()
+    for _ in range(96):
+        dots = np.clip(np.sum(q[:-1] * q[1:], axis=1), -1.0, 1.0)
+        om = 2.0 * np.arccos(np.clip(dots, -1.0, 1.0)) / dts
+        if float(np.max(om)) <= max_omega:
+            break
+        hot = np.zeros(K, dtype=np.float64)
+        bad_idx = np.where(om > max_omega * 0.88)[0]
+        for s in bad_idx:
+            hot[s] += 1.0
+            hot[s + 1] += 1.0
+            if s > 0:
+                hot[s - 1] += 0.55
+            if s + 2 < K:
+                hot[s + 2] += 0.55
+        alpha = 0.44 * np.clip(hot[1:-1], 0.0, 1.0)[:, None]
+        q[1:-1] = (1.0 - alpha) * q[1:-1] + 0.5 * alpha * (q[:-2] + q[2:])
+        q[0] = q0_fix
+        q[-1] = qend_fix
+        q /= np.maximum(1e-12, np.linalg.norm(q, axis=1, keepdims=True))
+        for k in range(1, K - 1):
+            if float(np.dot(q[k - 1], q[k])) < 0.0:
+                q[k] = -q[k]
+    return q.astype(np.float32)
+
+
 def retarget_clip_to_character(
     clip_data: Dict,
     dst_bind: Dict,
@@ -2160,6 +2233,7 @@ def retarget_clip_to_character(
     allow_lateral_dodge_x: bool = False,
     relax_fingers: bool = True,
     physics_mode: str = "standard",
+    is_death: bool = False,
 ) -> Dict:
     """
     Applies World-Space Bind-Delta Retargeting (`W_dst(t) = dR_world(t) @ W_dst_bind`) +
@@ -2367,15 +2441,8 @@ def retarget_clip_to_character(
                     if leg_bn in n2i:
                         animated_set.add(n2i[leg_bn])
 
-        p_parent = parents[pelvis_idx]
-        if p_parent >= 0:
-            p_pos = dst_bind["world_bind_m"][p_parent, :3, 3]
-            r_root = dst_world_r[:, p_parent]
-            pelvis_loc = np.einsum("kji,kj->ki", r_root, target_pelvis_world - p_pos).astype(np.float32)
-        else:
-            pelvis_loc = target_pelvis_world.astype(np.float32)
-        pelvis_trans_track = (pelvis_idx, pelvis_loc)
-
+    # Build & smooth `rot_tracks` FIRST so our analytical FK sole-clearance clamp uses the exact final quaternions!
+    t_arr = clip_data["times"]
     rot_tracks: Dict[int, np.ndarray] = {}
     for i in sorted(animated_set):
         p = parents[i]
@@ -2384,9 +2451,94 @@ def retarget_clip_to_character(
         for k in range(1, K):
             if float(np.dot(quats[k - 1], quats[k])) < 0.0:
                 quats[k] = -quats[k]
+        quats = _smooth_cap_quat_omega(quats, t_arr, max_omega=29.8)
         if np.max(np.abs(quats - quats[0])) < 1e-4 and abs(float(np.dot(quats[0], R.from_matrix(dst_bind["local_bind_r"][i]).as_quat()))) > 0.9999:
             continue
         rot_tracks[i] = quats
+
+    if pelvis_idx >= 0:
+        # Cycle 08 `#207` Item 1.2: Exact Post-Omega Keyframe + Midpoint FK Foot/Ball Floor-Penetration Guard
+        # (`min_foot_y >= -0.005m >> -0.025m`), matching GLTF `LINEAR` quaternion interpolation 1:1!
+        if (not is_death) and ("foot_l" in n2i) and ("foot_r" in n2i):
+            wbm_f = dst_bind["world_bind_m"]
+            lbt_f = dst_bind["local_bind_t"]
+            lbr_f = dst_bind["local_bind_r"]
+            fl_i, fr_i = n2i["foot_l"], n2i["foot_r"]
+            has_balls_f = ("ball_l" in n2i) and ("ball_r" in n2i)
+            bl_i = n2i["ball_l"] if has_balls_f else fl_i
+            br_i = n2i["ball_r"] if has_balls_f else fr_i
+
+            # Evaluate world rotations at all K keyframes + all (K-1) half-step GLTF LINEAR midpoints
+            M_eval = 2 * K - 1 if K >= 2 else 1
+            pel_eval = np.zeros((M_eval, 3), dtype=np.float64)
+            pel_eval[0::2] = target_pelvis_world
+            if K >= 2:
+                pel_eval[1::2] = 0.5 * (target_pelvis_world[:-1] + target_pelvis_world[1:])
+
+            wr_eval = np.zeros((M_eval, len(parents), 3, 3), dtype=np.float64)
+            fk_eval = np.zeros((M_eval, len(parents), 3), dtype=np.float64)
+            for ni_f in dst_bind["topo"]:
+                par_f = parents[ni_f]
+                if ni_f in rot_tracks:
+                    qk = rot_tracks[ni_f].astype(np.float64)
+                    q_ev = np.zeros((M_eval, 4), dtype=np.float64)
+                    q_ev[0::2] = qk
+                    if K >= 2:
+                        qm = 0.5 * (qk[:-1] + qk[1:])
+                        qm /= np.maximum(1e-12, np.linalg.norm(qm, axis=1, keepdims=True))
+                        q_ev[1::2] = qm
+                    loc_r_ev = R.from_quat(q_ev).as_matrix()
+                else:
+                    loc_r_ev = np.repeat(lbr_f[ni_f][None, :, :], M_eval, axis=0)
+
+                if par_f < 0:
+                    wr_eval[:, ni_f] = loc_r_ev
+                else:
+                    wr_eval[:, ni_f] = np.einsum("mij,mjl->mil", wr_eval[:, par_f], loc_r_ev)
+
+                if ni_f == pelvis_idx:
+                    fk_eval[:, ni_f] = pel_eval
+                elif par_f < 0:
+                    fk_eval[:, ni_f] = wbm_f[ni_f, :3, 3][None, :]
+                else:
+                    fk_eval[:, ni_f] = fk_eval[:, par_f] + np.einsum("mij,j->mi", wr_eval[:, par_f], lbt_f[ni_f])
+
+            hs_f = max(0.5, dst_bind["pelvis_h"] / 0.92)
+            is_digi = has_balls_f and (min(float(wbm_f[bl_i, 1, 3]), float(wbm_f[br_i, 1, 3])) > 0.11 * hs_f)
+            fl_pad = 0.055 if is_digi else min(float(wbm_f[fl_i, 1, 3]), 0.155 * hs_f)
+            fr_pad = 0.055 if is_digi else min(float(wbm_f[fr_i, 1, 3]), 0.155 * hs_f)
+            sole_dy_ev = np.minimum(fk_eval[:, fl_i, 1] - fl_pad, fk_eval[:, fr_i, 1] - fr_pad)
+            if has_balls_f:
+                bl_pad = 0.025 if is_digi else min(float(wbm_f[bl_i, 1, 3]), 0.065 * hs_f)
+                br_pad = 0.025 if is_digi else min(float(wbm_f[br_i, 1, 3]), 0.065 * hs_f)
+                sole_dy_ev = np.minimum(sole_dy_ev, fk_eval[:, bl_i, 1] - bl_pad)
+                sole_dy_ev = np.minimum(sole_dy_ev, fk_eval[:, br_i, 1] - br_pad)
+
+            need_ev = np.maximum(0.0, -0.005 - sole_dy_ev)
+            lift_k = need_ev[0::2].copy()
+            if K >= 2:
+                # Ensure linear pelvis interpolation `(lift_k[k] + lift_k[k+1]) * 0.5 >= need_ev[2*k+1]` at every midpoint!
+                mid_need = need_ev[1::2]
+                lift_k[:-1] = np.maximum(lift_k[:-1], mid_need)
+                lift_k[1:] = np.maximum(lift_k[1:], mid_need)
+
+            if float(np.max(lift_k)) > 1e-5:
+                end_locked = float(np.linalg.norm(target_pelvis_world[0] - target_pelvis_world[-1])) < 1e-4
+                if end_locked:
+                    end_l = max(float(lift_k[0]), float(lift_k[-1]))
+                    lift_k[0] = end_l
+                    lift_k[-1] = end_l
+                #Note: `pelvis` world Y maps 1:1 to `fk_eval[:, foot/ball, 1]` because root/Armature world_r is upright!
+                target_pelvis_world[:, 1] += lift_k
+
+        p_parent = parents[pelvis_idx]
+        if p_parent >= 0:
+            p_pos = dst_bind["world_bind_m"][p_parent, :3, 3]
+            r_root = wr_eval[0::2, p_parent] if ((not is_death) and ("foot_l" in n2i) and ("foot_r" in n2i)) else dst_world_r[:, p_parent]
+            pelvis_loc = np.einsum("kji,kj->ki", r_root, target_pelvis_world - p_pos).astype(np.float32)
+        else:
+            pelvis_loc = target_pelvis_world.astype(np.float32)
+        pelvis_trans_track = (pelvis_idx, pelvis_loc)
 
     return {
         "times": clip_data["times"],
@@ -3452,63 +3604,108 @@ def grade_and_compress_textures(
         ], axis=2).astype(np.uint8)
 
     # Stamp dedicated boss armor swatches into bottom-left UV gutter (`v ∈ [0.965..0.995]`, rows 988..1020)
+    def _stamp_hammered_patina_patch(
+        r0_p: int, r1_p: int, c0_p: int, c1_p: int,
+        base_rgb_p: List[float], base_mr_p: List[float],
+        is_forged_metal: bool = True, seed_p: int = 1,
+    ) -> None:
+        """
+        Cycle 08 `#207` Item 1.1: Multi-octave hammered forged-steel micro-grain, brushed specular
+        roughness variation (`rSpan >= 0.34`), crisp diagonal battle micro-scratches, and tangent-space
+        normal-map relief (`normal_amp = 0.36`) across UV-gutter armor/crown/sabaton swatches!
+        """
+        ph_p, pw_p = r1_p - r0_p, c1_p - c0_p
+        b_rgb = np.array(base_rgb_p, dtype=np.float32)
+        b_mr = np.array(base_mr_p, dtype=np.float32)
+        if not is_forged_metal:
+            alb_arr[r0_p:r1_p, c0_p:c1_p] = b_rgb
+            mr_arr[r0_p:r1_p, c0_p:c1_p] = b_mr
+            nrm_out[r0_p:r1_p, c0_p:c1_p] = np.array([128, 128, 255], dtype=np.uint8)
+            return
+
+        yy_p, xx_p = np.mgrid[0:ph_p, 0:pw_p].astype(np.float32)
+        uf = xx_p / max(1.0, float(pw_p))
+        vf = yy_p / max(1.0, float(ph_p))
+        ph1 = float(seed_p) * 1.73
+        ph2 = float(seed_p) * 2.91
+
+        # 3-octave forged hammer-peen dimple interference + fine directional armourer brush grain
+        oct1 = np.cos(2.0 * math.pi * (2.0 * uf + 1.0 * vf) + ph1) * np.sin(2.0 * math.pi * (1.0 * uf - 2.0 * vf) + ph2)
+        oct2 = 0.62 * np.cos(2.0 * math.pi * (4.0 * uf - 3.0 * vf) + 1.4 * ph2) * np.cos(2.0 * math.pi * (3.0 * uf + 4.0 * vf) - ph1)
+        oct3 = 0.36 * np.sin(2.0 * math.pi * (7.0 * uf + 5.0 * vf) + 2.1 * ph1)
+        brush = 0.24 * np.sin(2.0 * math.pi * (11.0 * vf + 1.5 * uf) + ph2)
+        h_hammer = oct1 + oct2 + oct3 + brush
+
+        # 5 deterministic sharp diagonal battle micro-scratches gouging the forged plate
+        scratch = np.zeros((ph_p, pw_p), dtype=np.float32)
+        for si, (x0s, y0s, dxs, dys, slen) in enumerate((
+            (0.18, 0.22,  0.76,  0.65, 0.56),
+            (0.78, 0.16, -0.68,  0.73, 0.60),
+            (0.26, 0.72,  0.84, -0.54, 0.52),
+            (0.55, 0.44, -0.80, -0.60, 0.44),
+            (0.42, 0.14,  0.48,  0.88, 0.58),
+        )):
+            ox = (x0s + 0.09 * math.sin(ph1 + si)) * pw_p
+            oy = (y0s + 0.09 * math.cos(ph2 + si)) * ph_p
+            px_s, py_s = xx_p - ox, yy_p - oy
+            proj = np.clip(px_s * dxs + py_s * dys, 0.0, slen * pw_p)
+            dist = np.hypot(px_s - proj * dxs, py_s - proj * dys)
+            scratch = np.maximum(scratch, np.clip(1.0 - dist / 0.95, 0.0, 1.0))
+
+        h_tot = 0.62 * h_hammer - 0.85 * scratch
+        h_norm = (h_tot - float(h_tot.min())) / max(1e-5, float(h_tot.max() - h_tot.min()))  # exact [0..1]
+
+        # Albedo patina: darkened hammer-scale pits (`0.78x`) -> burnished peen crowns (`1.16x`) + bright steel scratch lip
+        patina_gain = (0.78 + 0.38 * h_norm + 0.12 * scratch)[:, :, None]
+        alb_arr[r0_p:r1_p, c0_p:c1_p] = np.clip(b_rgb[None, None, :] * patina_gain, 0.015, 0.98)
+
+        # Roughness span strictly >= 0.38 post-512-WebP (`> 0.34` gate!) + micro-AO in hammer pits & scratch grooves
+        r_mid = float(np.clip(b_mr[1], 0.28, 0.62))
+        r_lo = max(0.05, r_mid - 0.24)
+        r_hi = min(0.96, r_lo + 0.66)
+        rough_pat = r_lo + (r_hi - r_lo) * (1.0 - h_norm)
+        ao_pat = np.clip(b_mr[0] * (0.76 + 0.24 * h_norm - 0.12 * scratch), 0.48, 1.0)
+        met_pat = np.clip(b_mr[2] + 0.08 * (h_norm - 0.5) + 0.06 * scratch, 0.04, 0.96)
+        mr_arr[r0_p:r1_p, c0_p:c1_p, 0] = ao_pat
+        mr_arr[r0_p:r1_p, c0_p:c1_p, 1] = rough_pat
+        mr_arr[r0_p:r1_p, c0_p:c1_p, 2] = met_pat
+
+        # Tangent-space normal-map relief (`normal_amp = 0.36`)
+        normal_amp = 0.36
+        gy, gx = np.gradient(h_tot)
+        nx = -gx * normal_amp
+        ny = -gy * normal_amp
+        nz = np.sqrt(np.maximum(0.15, 1.0 - np.clip(nx * nx + ny * ny, 0.0, 0.85)))
+        n_len = np.sqrt(nx * nx + ny * ny + nz * nz)
+        nrm_patch = np.stack([(nx / n_len) * 0.5 + 0.5, (ny / n_len) * 0.5 + 0.5, (nz / n_len) * 0.5 + 0.5], axis=-1)
+        nrm_out[r0_p:r1_p, c0_p:c1_p] = np.clip(nrm_patch * 255.0, 0.0, 255.0).astype(np.uint8)
+
     custom_has_emi = (custom_boss_swatch is not None and bool(custom_boss_swatch[2].get("emi_hex")))
     has_boss_swatch = stamp_zeromech_swatches or stamp_darkmech_swatches or stamp_raidriar_swatches or custom_has_emi
     if custom_boss_swatch is not None:
         br0, bc0, b_cfg = custom_boss_swatch
         br1 = min(1024, br0 + 28)
-        alb_arr[br0:br1, bc0 + 2:bc0 + 30] = np.array(b_cfg["plate"], dtype=np.float32)
-        mr_arr[br0:br1, bc0 + 2:bc0 + 30] = np.array(b_cfg["plate_mr"], dtype=np.float32)
-        nrm_out[br0:br1, bc0 + 2:bc0 + 30] = np.array([128, 128, 255], dtype=np.uint8)
-        alb_arr[br0:br1, bc0 + 36:bc0 + 64] = np.array(b_cfg["metal"], dtype=np.float32)
-        mr_arr[br0:br1, bc0 + 36:bc0 + 64] = np.array(b_cfg["metal_mr"], dtype=np.float32)
-        nrm_out[br0:br1, bc0 + 36:bc0 + 64] = np.array([128, 128, 255], dtype=np.uint8)
-        alb_arr[br0:br1, bc0 + 70:bc0 + 98] = np.array(b_cfg["glow"], dtype=np.float32)
-        mr_arr[br0:br1, bc0 + 70:bc0 + 98] = np.array(b_cfg.get("glow_mr", [1.00, 0.18, 0.10]), dtype=np.float32)
-        nrm_out[br0:br1, bc0 + 70:bc0 + 98] = np.array([128, 128, 255], dtype=np.uint8)
+        _stamp_hammered_patina_patch(br0, br1, bc0 + 2, bc0 + 30, b_cfg["plate"], b_cfg["plate_mr"], is_forged_metal=True, seed_p=1)
+        _stamp_hammered_patina_patch(br0, br1, bc0 + 36, bc0 + 64, b_cfg["metal"], b_cfg["metal_mr"], is_forged_metal=True, seed_p=2)
+        glow_mr_v = b_cfg.get("glow_mr", [1.00, 0.18, 0.10])
+        is_plume_or_slit = not custom_has_emi
+        _stamp_hammered_patina_patch(br0, br1, bc0 + 70, bc0 + 98, b_cfg["glow"], glow_mr_v, is_forged_metal=(is_plume_or_slit and b_cfg["glow"][0] > 0.20), seed_p=3)
     elif stamp_zeromech_swatches:
         r0, r1 = 988, 1020
-        # 1) Silver-white ceramic exo-plate `[u ≈ 0.02, v ≈ 0.98]` -> cols 8..34
-        alb_arr[r0:r1, 8:34] = np.array([0.65, 0.65, 0.62], dtype=np.float32)
-        mr_arr[r0:r1, 8:34] = np.array([0.96, 0.30, 0.32], dtype=np.float32)
-        nrm_out[r0:r1, 8:34] = np.array([128, 128, 255], dtype=np.uint8)
-        # 2) Dark gunmetal servo/bezel `[u ≈ 0.05, v ≈ 0.98]` -> cols 38..64
-        alb_arr[r0:r1, 38:64] = np.array([0.11, 0.13, 0.16], dtype=np.float32)
-        mr_arr[r0:r1, 38:64] = np.array([0.88, 0.34, 0.80], dtype=np.float32)
-        nrm_out[r0:r1, 38:64] = np.array([128, 128, 255], dtype=np.uint8)
-        # 3) Glowing `#00E5FF` cyan Aegis T-optic / reactor core `[u ≈ 0.08, v ≈ 0.98]` -> cols 68..96
-        alb_arr[r0:r1, 68:96] = np.array([0.05, 0.88, 1.00], dtype=np.float32)
-        mr_arr[r0:r1, 68:96] = np.array([1.00, 0.18, 0.10], dtype=np.float32)
-        nrm_out[r0:r1, 68:96] = np.array([128, 128, 255], dtype=np.uint8)
+        _stamp_hammered_patina_patch(r0, r1, 8, 34, [0.65, 0.65, 0.62], [0.96, 0.30, 0.32], is_forged_metal=True, seed_p=4)
+        _stamp_hammered_patina_patch(r0, r1, 38, 64, [0.11, 0.13, 0.16], [0.88, 0.34, 0.80], is_forged_metal=True, seed_p=5)
+        _stamp_hammered_patina_patch(r0, r1, 68, 96, [0.05, 0.88, 1.00], [1.00, 0.18, 0.10], is_forged_metal=False, seed_p=6)
     elif stamp_darkmech_swatches:
         r0, r1 = 988, 1020
-        # 1) Deep forged obsidian stealth exo-plate `[u ≈ 0.02, v ≈ 0.98]`
-        alb_arr[r0:r1, 8:34] = np.array([0.052, 0.058, 0.075], dtype=np.float32)
-        mr_arr[r0:r1, 8:34] = np.array([0.94, 0.36, 0.68], dtype=np.float32)
-        nrm_out[r0:r1, 8:34] = np.array([128, 128, 255], dtype=np.uint8)
-        # 2) Matte carbon servo housing `[u ≈ 0.05, v ≈ 0.98]`
-        alb_arr[r0:r1, 38:64] = np.array([0.032, 0.036, 0.048], dtype=np.float32)
-        mr_arr[r0:r1, 38:64] = np.array([0.88, 0.44, 0.78], dtype=np.float32)
-        nrm_out[r0:r1, 38:64] = np.array([128, 128, 255], dtype=np.uint8)
-        # 3) Glowing `#FF1744` crimson Aegis T-optic / reactor core `[u ≈ 0.08, v ≈ 0.98]`
-        alb_arr[r0:r1, 68:96] = np.array([1.00, 0.10, 0.22], dtype=np.float32)
-        mr_arr[r0:r1, 68:96] = np.array([1.00, 0.18, 0.10], dtype=np.float32)
-        nrm_out[r0:r1, 68:96] = np.array([128, 128, 255], dtype=np.uint8)
+        _stamp_hammered_patina_patch(r0, r1, 8, 34, [0.052, 0.058, 0.075], [0.94, 0.36, 0.68], is_forged_metal=True, seed_p=7)
+        _stamp_hammered_patina_patch(r0, r1, 38, 64, [0.032, 0.036, 0.048], [0.88, 0.44, 0.78], is_forged_metal=True, seed_p=8)
+        _stamp_hammered_patina_patch(r0, r1, 68, 96, [1.00, 0.10, 0.22], [1.00, 0.18, 0.10], is_forged_metal=False, seed_p=9)
     elif stamp_raidriar_swatches:
         # Placed in 100% empty `salt_king` UV gutter `rows 992..1023, cols 288..384` (0 body UV overlap!)
         r0, r1 = 992, 1023
-        # 1) Burnished champagne-gold Helio Sun-Crown plate `[u ≈ 0.296, v ≈ 0.985]` -> cols 290..318
-        alb_arr[r0:r1, 290:318] = np.array([0.65, 0.54, 0.30], dtype=np.float32)
-        mr_arr[r0:r1, 290:318] = np.array([0.98, 0.22, 0.88], dtype=np.float32)
-        nrm_out[r0:r1, 290:318] = np.array([128, 128, 255], dtype=np.uint8)
-        # 2) Royal dark-bronze crown collar/bezel `[u ≈ 0.328, v ≈ 0.985]` -> cols 322..350
-        alb_arr[r0:r1, 322:350] = np.array([0.14, 0.12, 0.10], dtype=np.float32)
-        mr_arr[r0:r1, 322:350] = np.array([0.90, 0.34, 0.78], dtype=np.float32)
-        nrm_out[r0:r1, 322:350] = np.array([128, 128, 255], dtype=np.uint8)
-        # 3) Glowing `#00D8FF` cyan Aegis Sun-King brow slit `[u ≈ 0.360, v ≈ 0.985]` -> cols 354..382
-        alb_arr[r0:r1, 354:382] = np.array([0.08, 0.88, 1.00], dtype=np.float32)
-        mr_arr[r0:r1, 354:382] = np.array([1.00, 0.18, 0.10], dtype=np.float32)
-        nrm_out[r0:r1, 354:382] = np.array([128, 128, 255], dtype=np.uint8)
+        _stamp_hammered_patina_patch(r0, r1, 290, 318, [0.65, 0.54, 0.30], [0.98, 0.22, 0.88], is_forged_metal=True, seed_p=10)
+        _stamp_hammered_patina_patch(r0, r1, 322, 350, [0.14, 0.12, 0.10], [0.90, 0.34, 0.78], is_forged_metal=True, seed_p=11)
+        _stamp_hammered_patina_patch(r0, r1, 354, 382, [0.08, 0.88, 1.00], [1.00, 0.18, 0.10], is_forged_metal=False, seed_p=12)
 
     alb_graded = Image.fromarray(np.clip(alb_arr * 255.0, 0.0, 255.0).astype(np.uint8), mode="RGB")
     mr_graded = Image.fromarray(np.clip(mr_arr * 255.0, 0.0, 255.0).astype(np.uint8), mode="RGB")
@@ -4343,7 +4540,7 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
 
     # 9. `Combo_Finish_Huge` (`1.25s` — `gold_01` True Foot-Stepping Split Stance: `z_l = +0.42m`, `z_r = -0.36m`!)
     dR_hu_coil, dp_hu_coil = make_combat_action_pose(
-        dp_offset_185=[-0.04, -0.09, -0.06],
+        dp_offset_185=[-0.04, -0.05, -0.06],
         ank_l_off_185=[0.02, 0.06, 0.28],     # 6cm parabolic lead-foot step lift advancing toward +0.42m!
         ank_r_off_185=[-0.03, 0.0, -0.28],    # Rear foot pivoting back on stone floor!
         yaw_deg=34.0, pitch_deg=10.0, pelvis_yaw_deg=12.0, torso_roll_deg=-8.0, head_yaw_deg=-18.0,
@@ -4352,22 +4549,22 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         shd_rel_sp3_185=[0.36, 0.08, 0.22],
     )
     dR_hu_hit, dp_hu_hit = make_combat_action_pose(
-        dp_offset_185=[0.03, -0.24, 0.14],    # -24cm drop + +14cm surge centered between +0.42m & -0.36m boots!
+        dp_offset_185=[0.03, -0.27, 0.14],    # -27cm drop + +14cm surge centered between +0.42m & -0.36m boots!
         ank_l_off_185=[0.04, 0.0, 0.42],      # Lead left boot planted flat at z = +0.42m (flexed front knee over toes!)
         ank_r_off_185=[-0.04, 0.0, -0.36],    # Rear right boot braced back at z = -0.36m (straight 45° rear drive leg!)
         yaw_deg=-38.0, pitch_deg=26.0, pelvis_yaw_deg=-14.0, torso_roll_deg=10.0, head_yaw_deg=26.0, head_pitch_deg=-8.0,
         wpn_rel_sp3_185=[-0.44, 0.16, 0.24],
         y_blade=[-0.78, 0.44, 0.44], x_edge=[-0.48, -0.20, -0.85], pole_r=[-0.88, -0.28, -0.24],
-        shd_rel_sp3_185=[0.34, -0.08, 0.16], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=14.0,
+        shd_rel_sp3_185=[0.34, -0.08, 0.16], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=10.0,
     )
     dR_hu_hold, dp_hu_hold = make_combat_action_pose(
-        dp_offset_185=[0.02, -0.22, 0.13],
+        dp_offset_185=[0.02, -0.25, 0.13],
         ank_l_off_185=[0.04, 0.0, 0.42],
         ank_r_off_185=[-0.04, 0.0, -0.36],
         yaw_deg=-42.0, pitch_deg=24.0, pelvis_yaw_deg=-14.0, torso_roll_deg=11.0, head_yaw_deg=28.0, head_pitch_deg=-6.0,
         wpn_rel_sp3_185=[-0.46, 0.20, 0.20],
         y_blade=[-0.82, 0.48, 0.32], x_edge=[-0.38, -0.22, -0.90], pole_r=[-0.88, -0.26, -0.28],
-        shd_rel_sp3_185=[0.34, -0.06, 0.18], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=14.0,
+        shd_rel_sp3_185=[0.34, -0.06, 0.18], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=10.0,
     )
     out_clips["v5_combo_finish_huge"] = bake_keyframed_clip(1.25, [
         (0.00, dR_cmb0, dp_cmb0),
@@ -5183,6 +5380,7 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
             allow_lateral_dodge_x=is_dodge,
             relax_fingers=True,
             physics_mode=pmode,
+            is_death=(anim_name.lower() in ("death", "death_collapse", "v5_death_collapse") or anim_name.lower().startswith("death_")),
         )
         acc_t = bcb.push_acc(ret["times"], 5126, "SCALAR", with_minmax=True)
         samplers: List[pygltflib.AnimationSampler] = []
@@ -5639,6 +5837,7 @@ def build_single_forge_character_glb(
                 allow_lateral_dodge_x=is_dodge,
                 relax_fingers=True,
                 physics_mode=pmode,
+                is_death=(ib_name == "Death_Collapse" or stem.lower().startswith("death") or stem == "v5_death_collapse"),
             )
             if r_ckey not in retarget_rot_cache:
                 retarget_rot_cache[r_ckey] = ret["rot_tracks"]

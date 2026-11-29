@@ -56,6 +56,7 @@ import {
   SurvivorArenaSession,
   MultiplayerArenaMatch,
   ARENA_PLAYABLE_TITANS,
+  MP_PLAYABLE_TITANS,
 } from './game/bloodlines.js';
 import {
   EQUIP_SLOTS,
@@ -981,6 +982,7 @@ export class InfinityBladeGame {
     this._lastParryMissedAngle = null;
     this._lastComboCrescendo = null;
     this._lastGiantDisarmSpectacle = null;
+    this._lastTitanFurySpecial = null;
     this._groundShockwavesTriggered = 0;
     this._pvpTitanTrailRemainSec = 0;
     this.titanLungeSpring = new SpringDamper1D(0, 0.80, 16.0);
@@ -2251,7 +2253,23 @@ export class InfinityBladeGame {
 
     if (this.mpMatch && this.mpMatch.playerRole === 'titan') {
       this.phase = 'ARENA_PVP';
-      this.arenaTitanCtrl = new ArenaTitanController(this.mpMatch.selectedTitanTier, this.rng);
+      const activePvpSpec = this.mpMatch.getActivePlayableTitanSpec();
+      this.arenaTitanCtrl = new ArenaTitanController(activePvpSpec?.tier || this.mpMatch.selectedTitanTier, this.rng);
+      if (activePvpSpec) {
+        this.arenaTitanCtrl.tierSpec = Object.freeze({
+          tier: activePvpSpec.tier ?? 1,
+          id: activePvpSpec.titanId || encSpec.titanId,
+          name: activePvpSpec.name || dbTitan?.name || 'Titan',
+          rig: dbTitan?.rigClass || activePvpSpec.rig || 'RIG_A_KNIGHT',
+          attackBonus: activePvpSpec.attackBonus ?? 25,
+          chopElement: activePvpSpec.chopElement || null,
+          chopElemBonus: activePvpSpec.chopElemBonus || 0,
+          unblockableFinisher: Boolean(activePvpSpec.unblockableFinisher),
+          maxPips: activePvpSpec.maxChainDots || 3,
+          speedScalar: activePvpSpec.speedScalar || 1.0,
+        });
+        this.arenaTitanCtrl.resetRound();
+      }
       this.combatFSM.mode = 'ARENA_PVP';
       this.combatFSM.arenaTitanController = this.arenaTitanCtrl;
       this.ui?.showScreen(UI_SCREENS.ARENA_PVP, {
@@ -4049,13 +4067,250 @@ export class InfinityBladeGame {
       titanWins: this.mpMatch.titanWins,
       lobbyCountdownSec: Math.max(0, Math.ceil(this.mpLobbyCountdownSec || 15)),
       arenaGold,
-      playableTitans: ARENA_PLAYABLE_TITANS.map((t) => ({
-        id: t.titanId,
-        name: `${t.name} (Tier ${t.tier})`,
-        cost: this.mpUnlockedTiers.has(t.tier) ? 0 : t.unlockGold,
-      })),
+      playableTitans: MP_PLAYABLE_TITANS.map((t) => {
+        const isUnlocked = this.mpMatch.unlockedTitanIds.has(t.titanId) || t.unlockGold === 0;
+        return {
+          id: t.titanId,
+          titanId: t.titanId,
+          tier: t.tier,
+          rig: t.rig,
+          archetype: t.archetype,
+          shortName: t.name,
+          name: `${t.name} (Tier ${t.tier})`,
+          cost: isUnlocked ? 0 : t.unlockGold,
+          unlocked: isUnlocked,
+        };
+      }),
       selectedTitanId: activeSpec.titanId,
     });
+  }
+
+  /**
+   * Cycle 08 Escalating Playable-Titan Fury Tier Specials (`T1` / `T2` / `T3`):
+   *   - `T1`: Unblockable Guard-Crush Bash + `1.65m` Amber Shockwave
+   *   - `T2`: Blazing Fury Flurry (`1.30x` animation & windup speed) + `1.85m` Fiery Shockwave
+   *   - `T3`: Deathless Cataclysm Slam (`2.2m` Crimson Shockwave + Heavy `1.18` Camera Punch)!
+   */
+  triggerPlayableTitanFurySpecial({ source = 'BUTTON' } = {}) {
+    if (!this.arenaTitanCtrl || !this.combatFSM) return null;
+    const tier = Math.max(0, Math.min(3, this.arenaTitanCtrl.furyTier ?? 0));
+    if (tier < 1) return null;
+
+    // Guarantee at least 1 pip when spending earned Fury Skulls so activating Fury never silently fizzles
+    if (this.arenaTitanCtrl.remainingPips <= 0) {
+      this.arenaTitanCtrl.remainingPips = 1;
+    }
+    const baseSwings = this.arenaTitanCtrl.activateFuryChain();
+    if (!baseSwings || baseSwings.length === 0) return null;
+    this.combatInput.superReady = false;
+
+    const tierSpec = this.arenaTitanCtrl.tierSpec || {};
+    const speedScalar = tierSpec.speedScalar || 1.0;
+    const elem = tierSpec.chopElement || null;
+    const elemBonus = tierSpec.chopElemBonus || 0;
+    const titanActor = this.sceneActors.titan;
+    const tPos = titanActor?.position || this.combatTitanAnchor || [0, 0, -1.2];
+    const tGround = [tPos[0], (tPos[1] ?? 0) + 0.03, tPos[2]];
+    const tSparkPos = [tPos[0], (tPos[1] ?? 0) + 1.35, tPos[2] + 0.35];
+
+    let specialName = 'Fury Guard-Crush Bash';
+    let shockwaveRadius = 1.65;
+    let shockwaveColor = [1.0, 0.68, 0.18]; // Amber
+    let shockwaveCount = 34;
+    let speedMultiplier = 1.0;
+    let punchStrength = 0.65;
+    let swings = baseSwings;
+
+    if (tier === 1) {
+      // T1: Unblockable Guard-Crush Bash + Amber Shockwave!
+      specialName = 'Unblockable Guard-Crush Bash';
+      shockwaveRadius = 1.65;
+      shockwaveColor = [1.0, 0.68, 0.18];
+      shockwaveCount = 34;
+      speedMultiplier = 1.05;
+      punchStrength = 0.66;
+      swings = [
+        {
+          moveName: 'Fury T1 Unblockable Guard-Crush Bash',
+          attackCategory: 'SHIELD_BASH',
+          trajectory: 'Center',
+          windupDurationSec: 0.68 / speedScalar,
+          scratchable: false,
+          parryable: false,
+          blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+          shieldDrainPoints: 3,
+          validDodges: ['LEFT', 'RIGHT'],
+          damageMultiplier: 1.35,
+          bonusElement: elem,
+          bonusElementDamage: elemBonus,
+          triggersBreakOnDefense: { parry: false, dodge: true, block: false },
+          isFinalChainPip: true,
+        },
+      ];
+    } else if (tier === 2) {
+      // T2: Blazing Fury Flurry (`1.30x` speed)!
+      specialName = 'Blazing Fury Flurry';
+      shockwaveRadius = 1.85;
+      shockwaveColor = [1.0, 0.48, 0.16];
+      shockwaveCount = 42;
+      speedMultiplier = 1.30;
+      punchStrength = 0.86;
+      swings = [
+        {
+          moveName: 'Blazing Fury Slash 1',
+          attackCategory: 'WEAPON_LIGHT',
+          trajectory: 'L -> R',
+          windupDurationSec: 0.56 / (speedScalar * 1.30),
+          furySpeedMult: 1.30,
+          scratchable: false,
+          parryable: false,
+          blockBehavior: 'BLOCKABLE',
+          shieldDrainPoints: 2,
+          validDodges: ['LEFT'],
+          damageMultiplier: 1.20,
+          bonusElement: elem,
+          bonusElementDamage: elemBonus,
+          triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+          isFinalChainPip: false,
+        },
+        {
+          moveName: 'Blazing Fury Slash 2',
+          attackCategory: 'WEAPON_LIGHT',
+          trajectory: 'R -> L',
+          windupDurationSec: 0.54 / (speedScalar * 1.30),
+          furySpeedMult: 1.30,
+          scratchable: false,
+          parryable: false,
+          blockBehavior: 'BLOCKABLE',
+          shieldDrainPoints: 2,
+          validDodges: ['RIGHT'],
+          damageMultiplier: 1.30,
+          bonusElement: elem,
+          bonusElementDamage: elemBonus,
+          triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+          isFinalChainPip: false,
+        },
+        {
+          moveName: 'Blazing Fury Finisher',
+          attackCategory: 'WEAPON_HEAVY',
+          isChop: true,
+          trajectory: 'UL -> DR',
+          windupDurationSec: 0.68 / (speedScalar * 1.30),
+          furySpeedMult: 1.30,
+          scratchable: false,
+          parryable: false,
+          blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+          shieldDrainPoints: 3,
+          validDodges: ['LEFT'],
+          damageMultiplier: 1.55,
+          bonusElement: elem,
+          bonusElementDamage: elemBonus,
+          triggersBreakOnDefense: { parry: false, dodge: true, block: false },
+          isFinalChainPip: true,
+        },
+      ];
+    } else {
+      // T3: Deathless Cataclysm Slam (`2.2m` Crimson Shockwave + Heavy Camera Punch)!
+      specialName = 'Deathless Cataclysm Slam';
+      shockwaveRadius = 2.2;
+      shockwaveColor = [1.0, 0.14, 0.22];
+      shockwaveCount = 54;
+      speedMultiplier = 1.22;
+      punchStrength = 1.18;
+      swings = [
+        {
+          moveName: 'Deathless Cataclysm Cleave 1',
+          attackCategory: 'WEAPON_HEAVY',
+          trajectory: 'R -> L',
+          windupDurationSec: 0.54 / speedScalar,
+          scratchable: false,
+          parryable: false,
+          blockBehavior: 'BLOCKABLE',
+          shieldDrainPoints: 3,
+          validDodges: ['RIGHT'],
+          damageMultiplier: 1.35,
+          bonusElement: elem || 'drain',
+          bonusElementDamage: Math.max(15, elemBonus),
+          triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+          isFinalChainPip: false,
+        },
+        {
+          moveName: 'Deathless Cataclysm Bash 2',
+          attackCategory: 'SHIELD_BASH',
+          trajectory: 'Center',
+          windupDurationSec: 0.64 / speedScalar,
+          scratchable: false,
+          parryable: false,
+          blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+          shieldDrainPoints: 3,
+          validDodges: ['LEFT', 'RIGHT'],
+          damageMultiplier: 1.45,
+          bonusElement: elem || 'drain',
+          bonusElementDamage: Math.max(15, elemBonus),
+          triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+          isFinalChainPip: false,
+        },
+        {
+          moveName: 'Deathless Cataclysm Overhead Slam',
+          attackCategory: 'WEAPON_HEAVY',
+          isChop: true,
+          isHeavyOvercommit: true,
+          trajectory: 'Up -> Down',
+          windupDurationSec: 0.82 / speedScalar,
+          scratchable: false,
+          parryable: false,
+          blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+          shieldDrainPoints: 4,
+          validDodges: ['LEFT', 'RIGHT'],
+          damageMultiplier: 1.85,
+          bonusElement: elem || 'drain',
+          bonusElementDamage: Math.max(22, elemBonus),
+          triggersBreakOnDefense: { parry: false, dodge: true, block: false },
+          isFinalChainPip: true,
+        },
+      ];
+    }
+
+    this._pvpTitanTrailRemainSec = Math.max(this._pvpTitanTrailRemainSec, 1.45);
+    this._groundShockwavesTriggered += 1;
+    this.renderer?.vfx?.spawnGroundShockwave?.(tGround, {
+      radius: shockwaveRadius,
+      color: shockwaveColor,
+      count: shockwaveCount,
+      duration: tier >= 3 ? 0.52 : 0.40,
+    });
+    this.renderer?.vfx?.spawnParrySparks?.(tSparkPos, [0, 0.65, 0.75], tier * 20);
+    if (tier >= 3) {
+      this.renderer?.vfx?.spawnElementalBurst?.(tSparkPos, 'drain');
+      this.renderer?.triggerContactFlash?.(tSparkPos, 4.8, 1.1, 1.4);
+    }
+    this.audio?.playSFX?.('super_burst');
+    this.renderer?.camera?.triggerImpactPunch?.({
+      kind: `TITAN_FURY_T${tier}`,
+      dirX: 0,
+      slashVector: [0, -1],
+      strength: punchStrength,
+      intensity: punchStrength,
+    });
+
+    this.combatFSM.startTitanChain(swings);
+    if (tier === 2 && titanActor) {
+      titanActor.animSpeed = Math.max(titanActor.animSpeed || 1.0, 1.30);
+    }
+
+    const summary = {
+      tier,
+      source,
+      specialName,
+      titanId: tierSpec.id || this.combatFSM.titan?.id || null,
+      swingCount: swings.length,
+      shockwaveRadius,
+      speedMultiplier,
+      punchStrength,
+    };
+    this._lastTitanFurySpecial = summary;
+    this._syncArenaTitanHUD();
+    return summary;
   }
 
   async _launchMultiplayerRound() {
@@ -4075,14 +4330,16 @@ export class InfinityBladeGame {
 
       const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.ARENA_COLISEUM.modelPath);
       this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
-      await this.spawnEquippedKnight([0, 0, 1.8], null, [0, 0, -2.2]);
-      await this.spawnTitanActor(titanTierSpec.titanId, [0, 0, -2.2], 0, [0, 0, 1.8]);
+      const titanSpec = getTitanById(titanTierSpec.titanId) || getTitanById('titan_01');
+      const rigClass = titanSpec?.rigClass || titanTierSpec.rig || 'RIG_A_KNIGHT';
+      const standoff = resolveCombatStandoffPositions('ARENA_COLISEUM', rigClass);
+      await this.spawnEquippedKnight(standoff.playerPos, null, standoff.titanPos);
+      await this.spawnTitanActor(titanTierSpec.titanId, standoff.titanPos, 0, standoff.playerPos);
 
-      const titanSpec = getTitanById(titanTierSpec.titanId) || getTitanById('titan_09');
       const isTitanRole = this.mpMatch.playerRole === 'titan';
-      this.renderer.camera.setCombatAnchors([0, 0, 1.8], [0, 0, -2.2], {
-        rigClass: titanSpec?.rigClass || 'RIG_A_KNIGHT',
-        titanScale: titanSpec?.scale || 1.35,
+      this.renderer.camera.setCombatAnchors(standoff.playerPos, standoff.titanPos, {
+        rigClass,
+        titanScale: titanSpec?.scale || 1.0,
         isTitanPvp: isTitanRole,
       });
 
@@ -4092,6 +4349,8 @@ export class InfinityBladeGame {
         level: 12 + this.mpMatch.round * 6,
         maxHP: 1400 + titanTierSpec.tier * 350,
         slashDamage: 45 + titanTierSpec.attackBonus,
+        elementalType: titanTierSpec.chopElement || null,
+        elementalDamage: titanTierSpec.chopElemBonus || 0,
         shieldDrain: 2,
         animRate: titanTierSpec.speedScalar,
         isBoss: true,
@@ -4579,16 +4838,15 @@ export class InfinityBladeGame {
           break;
         case 'ARENA_SELECT_TITAN': {
           if (this.mpMatch) {
-            const found = ARENA_PLAYABLE_TITANS.find((t) => t.titanId === payload.titanId);
-            if (found) {
-              if (this.mpUnlockedTiers.has(found.tier)) {
-                this.mpMatch.selectedTitanTier = found.tier;
-              } else {
-                const unlockRes = this.mpMatch.unlockTitanTier(found.tier);
-                if (unlockRes.unlocked) this.mpUnlockedTiers.add(found.tier);
+            const selRes = this.mpMatch.selectPlayableTitan(payload.titanId);
+            if (selRes.unlocked && selRes.titanSpec) {
+              this.mpUnlockedTiers.add(selRes.titanSpec.tier);
+              const legacySpec = ARENA_PLAYABLE_TITANS.find((t) => t.titanId === payload.titanId);
+              if (legacySpec) {
+                this.mpUnlockedTiers.add(legacySpec.tier);
               }
-              this._syncMultiplayerLobbyHUD();
             }
+            this._syncMultiplayerLobbyHUD();
           }
           break;
         }
@@ -4605,11 +4863,10 @@ export class InfinityBladeGame {
         case 'TITAN_SET_SPEED_POWER':
           this.arenaTitanCtrl?.setSlider(payload.value);
           break;
+        case 'TITAN_SPECIAL':
+        case 'TITAN_ACTIVATE_SPECIAL':
         case 'TITAN_TRIGGER_FURY_COMBO': {
-          const swings = this.arenaTitanCtrl?.activateFuryChain();
-          if (swings && this.combatFSM?.state === DUEL_STATES.NEUTRAL_STANDOFF) {
-            this.combatFSM.startTitanChain(swings);
-          }
+          this.triggerPlayableTitanFurySpecial({ source: action });
           break;
         }
         case 'TITAN_TAP_FURY_SKULL': {
@@ -4617,6 +4874,7 @@ export class InfinityBladeGame {
             const sk = this.arenaTitanCtrl.activeSkulls.find((s) => s.id === payload.skullId);
             if (sk) {
               const pop = this.arenaTitanCtrl.tapSkull(sk.x, sk.yUp);
+              this.combatInput.superReady = (this.arenaTitanCtrl.furyTier ?? 0) >= 1;
               if (pop.popped && this.combatFSM.state === DUEL_STATES.BREAK_STUN_WINDOW) {
                 this.combatFSM.stateTimerSec = Math.max(0.1, this.combatFSM.stateTimerSec - pop.stunReductionSec);
               }
@@ -4680,10 +4938,20 @@ export class InfinityBladeGame {
         intent.type = 'MAGIC_TAP';
       }
 
-      if (this.phase === 'ARENA_PVP' && this.arenaTitanCtrl && intent.type === 'SLASH_SWIPE') {
-        if (this.combatFSM?.state === DUEL_STATES.NEUTRAL_STANDOFF) {
-          const sw = this.arenaTitanCtrl.commandSwipeAttack(intent.dir);
-          if (sw) this.combatFSM.startTitanChain([sw]);
+      if (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan' && this.arenaTitanCtrl) {
+        if (
+          intent.type === 'SUPER_TAP' ||
+          (intent.type === 'BLOCK_START' && this.combatInput.heldKeys?.has?.('Space'))
+        ) {
+          this.triggerPlayableTitanFurySpecial({ source: 'SPACE_KEY' });
+          return;
+        }
+        if (intent.type === 'SLASH_SWIPE') {
+          if (this.combatFSM?.state === DUEL_STATES.NEUTRAL_STANDOFF) {
+            const sw = this.arenaTitanCtrl.commandSwipeAttack(intent.dir);
+            if (sw) this.combatFSM.startTitanChain([sw]);
+          }
+          return;
         }
       }
     };
@@ -4750,6 +5018,10 @@ export class InfinityBladeGame {
       let downPt = null;
       this.uiRoot.addEventListener('pointerdown', (e) => {
         this.audio.unlockAudio();
+        if (this.phase === 'ARENA_PVP' && e.target?.closest?.('[data-titan-special]')) {
+          this.triggerPlayableTitanFurySpecial({ source: 'DOM_SPECIAL_BTN' });
+          return;
+        }
         if (this.phase === 'EXPLORATION') {
           downPt = { x: e.clientX, y: e.clientY, target: e.target };
         } else {
@@ -4769,6 +5041,10 @@ export class InfinityBladeGame {
         }
       });
       this.uiRoot.addEventListener('click', (e) => {
+        if (this.phase === 'ARENA_PVP' && e.target?.closest?.('[data-titan-special]')) {
+          this.triggerPlayableTitanFurySpecial({ source: 'DOM_SPECIAL_CLICK' });
+          return;
+        }
         if (this.phase !== 'COMBAT' || !this.combatFSM) return;
         const magicTarget = e.target?.closest?.('[data-magic-btn], .ib-radial-magic');
         if (magicTarget && this.combatFSM.magicController.isReady()) {
@@ -4907,8 +5183,11 @@ export class InfinityBladeGame {
         this._stepArenaAIKnight(dt);
       }
 
-      // Sync contextual Mac keyboard state (`Space` Super / Stab, `Q`/`E` Magic) onto `combatInput`
-      this.combatInput.superReady = this.combatFSM.superMeter >= 100;
+      // Sync contextual Mac keyboard state (`Space` Super / Stab / Titan Fury, `Q`/`E` Magic) onto `combatInput`
+      const isTitanPvpRole = this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan';
+      this.combatInput.superReady = isTitanPvpRole
+        ? (this.arenaTitanCtrl?.furyTier ?? 0) >= 1
+        : this.combatFSM.superMeter >= 100;
       this.combatInput.stabActive = this.combatFSM.state === DUEL_STATES.STAB_OPPORTUNITY;
       this.combatInput.magicEquipped = Boolean(
         this.combatFSM.magicController?.hasCastableSpells?.()

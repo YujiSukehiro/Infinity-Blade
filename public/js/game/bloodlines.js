@@ -37,6 +37,99 @@ export const ARENA_PLAYABLE_TITANS = Object.freeze([
 ]);
 
 /**
+ * Cycle 08 6-Titan Playable 1v1 Multiplayer Lobby Roster (`MP_PLAYABLE_TITANS`):
+ * Keeps `titan_01` (*Hedge Knight*) first (`unlockGold: 0`) for 100% `[data-pick-titan="titan_01"]`
+ * `HumanPlaytestBot` compatibility, followed by *Horned Guardian*, *Inferno Paladin*, *Brute*,
+ * *The Dark Knight*, and *Iron Golem* — each spawning its authentic `.glb` + canonical `TITANS_DB` gear!
+ */
+export const MP_PLAYABLE_TITANS = Object.freeze([
+  Object.freeze({
+    tier: 1,
+    titanId: 'titan_01',
+    name: 'Hedge Knight',
+    rig: 'RIG_A_KNIGHT',
+    archetype: 'Knight',
+    unlockGold: 0,
+    attackBonus: 22,
+    maxChainDots: 3,
+    speedScalar: 1.00,
+    chopElement: null,
+    chopElemBonus: 0,
+    unblockableFinisher: false,
+  }),
+  Object.freeze({
+    tier: 2,
+    titanId: 'titan_09',
+    name: 'Horned Guardian',
+    rig: 'RIG_B_BRUTE',
+    archetype: 'Brute',
+    unlockGold: 350,
+    attackBonus: 28,
+    maxChainDots: 3,
+    speedScalar: 0.98,
+    chopElement: null,
+    chopElemBonus: 0,
+    unblockableFinisher: true,
+  }),
+  Object.freeze({
+    tier: 3,
+    titanId: 'titan_11',
+    name: 'Inferno Paladin',
+    rig: 'RIG_B_BRUTE',
+    archetype: 'Paladin',
+    unlockGold: 750,
+    attackBonus: 36,
+    maxChainDots: 4,
+    speedScalar: 1.04,
+    chopElement: 'fire',
+    chopElemBonus: 12,
+    unblockableFinisher: false,
+  }),
+  Object.freeze({
+    tier: 4,
+    titanId: 'titan_14',
+    name: 'Brute',
+    rig: 'RIG_B_BRUTE',
+    archetype: 'Berserker',
+    unlockGold: 1250,
+    attackBonus: 44,
+    maxChainDots: 4,
+    speedScalar: 1.02,
+    chopElement: null,
+    chopElemBonus: 0,
+    unblockableFinisher: true,
+  }),
+  Object.freeze({
+    tier: 5,
+    titanId: 'titan_17',
+    name: 'The Dark Knight',
+    rig: 'RIG_A_KNIGHT',
+    archetype: 'Deathless',
+    unlockGold: 1850,
+    attackBonus: 54,
+    maxChainDots: 5,
+    speedScalar: 1.24,
+    chopElement: 'drain',
+    chopElemBonus: 15,
+    unblockableFinisher: false,
+  }),
+  Object.freeze({
+    tier: 6,
+    titanId: 'titan_26',
+    name: 'Iron Golem',
+    rig: 'RIG_E_MECH',
+    archetype: 'Construct',
+    unlockGold: 2600,
+    attackBonus: 62,
+    maxChainDots: 6,
+    speedScalar: 1.10,
+    chopElement: 'shock',
+    chopElemBonus: 18,
+    unblockableFinisher: true,
+  }),
+]);
+
+/**
  * Initializes a fresh Castle Traversal Run at NODE_01 for the given Bloodline.
  */
 export function beginCastleRun(slot, {
@@ -786,13 +879,50 @@ export class MultiplayerArenaMatch {
     this.knightGold = 500;
     this.titanGold = 500;
     this.selectedTitanTier = 1;
+    this.selectedTitanId = MP_PLAYABLE_TITANS[0].titanId; // 'titan_01' (Hedge Knight)
+    this.unlockedTitanIds = new Set([MP_PLAYABLE_TITANS[0].titanId]);
+    this._activeTitanSpec = MP_PLAYABLE_TITANS[0];
     this.shopDurationSec = 15;
     this.stabCirclesEnabled = false; // Disabled in IB1 Multiplayer for fairness
     this.matchWinner = null;
   }
 
+  getPlayableTitans() {
+    return MP_PLAYABLE_TITANS;
+  }
+
   getActivePlayableTitanSpec() {
-    return ARENA_PLAYABLE_TITANS.find((t) => t.tier === this.selectedTitanTier) || ARENA_PLAYABLE_TITANS[0];
+    return (
+      this._activeTitanSpec ||
+      MP_PLAYABLE_TITANS.find((t) => t.titanId === this.selectedTitanId) ||
+      ARENA_PLAYABLE_TITANS.find((t) => t.tier === this.selectedTitanTier) ||
+      MP_PLAYABLE_TITANS[0]
+    );
+  }
+
+  selectPlayableTitan(titanId) {
+    const target =
+      MP_PLAYABLE_TITANS.find((t) => t.titanId === titanId) ||
+      ARENA_PLAYABLE_TITANS.find((t) => t.titanId === titanId);
+    if (!target) {
+      return { unlocked: false, selected: false, reason: 'UNKNOWN_TITAN' };
+    }
+    if (this.unlockedTitanIds.has(target.titanId) || target.unlockGold === 0) {
+      this.unlockedTitanIds.add(target.titanId);
+      this.selectedTitanId = target.titanId;
+      this.selectedTitanTier = target.tier;
+      this._activeTitanSpec = target;
+      return { unlocked: true, selected: true, titanSpec: target, remainingTitanGold: this.titanGold };
+    }
+    if (this.titanGold < target.unlockGold) {
+      return { unlocked: false, selected: false, reason: 'INSUFFICIENT_GOLD' };
+    }
+    this.titanGold -= target.unlockGold;
+    this.unlockedTitanIds.add(target.titanId);
+    this.selectedTitanId = target.titanId;
+    this.selectedTitanTier = target.tier;
+    this._activeTitanSpec = target;
+    return { unlocked: true, selected: true, titanSpec: target, remainingTitanGold: this.titanGold };
   }
 
   unlockTitanTier(tierNumber) {
@@ -803,6 +933,9 @@ export class MultiplayerArenaMatch {
     }
     this.titanGold -= target.unlockGold;
     this.selectedTitanTier = tierNumber;
+    this.selectedTitanId = target.titanId;
+    this.unlockedTitanIds.add(target.titanId);
+    this._activeTitanSpec = target;
     return { unlocked: true, titanSpec: target, remainingTitanGold: this.titanGold };
   }
 

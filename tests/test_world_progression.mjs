@@ -51,6 +51,7 @@ import {
 
 import {
   ARENA_PLAYABLE_TITANS,
+  MP_PLAYABLE_TITANS,
   MultiplayerArenaMatch,
   SurvivorArenaSession,
   activateObeliskInDungeon,
@@ -71,7 +72,7 @@ import {
   triggerNegativeBloodlineFromPrologue
 } from '../public/js/game/bloodlines.js';
 
-import { computePlayerTotals } from '../public/js/game/progression_xp.js';
+import { computePlayerTotals, xpRequiredForNextLevel } from '../public/js/game/progression_xp.js';
 import { isItemUnlockedInStore } from '../public/js/data/items_db.js';
 import { parseGLB } from '../public/js/engine/gltf_loader.js';
 import { CameraChoreographer } from '../public/js/engine/camera_rails.js';
@@ -529,9 +530,9 @@ test('8. Update 1.3 Arena Modes (Survivor zero-auto-heal & 1v1 Multiplayer Comeb
   assert.ok(r1.loserPayout > r1.winnerPayout);
   assert.equal(mp.titanGold, 500 + r1.loserPayout);
 
-  const tierUnlock = mp.unlockTitanTier(2); // Unlock Feral Troll
+  const tierUnlock = mp.unlockTitanTier(2);
   assert.equal(tierUnlock.unlocked, true);
-  assert.equal(mp.getActivePlayableTitanSpec().titanId, 'titan_22');
+  assert.equal(mp.getActivePlayableTitanSpec().titanId, ARENA_PLAYABLE_TITANS[1].titanId);
 
   mp.recordRoundResult('titan');
   mp.recordRoundResult('titan');
@@ -1284,5 +1285,563 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   assert.match(achModal.innerHTML, /Unlocked 15 \/ 15/);
   assert.doesNotMatch(achModal.innerHTML, />LOCKED<|>SECRET</);
   game.destroy();
+});
+
+test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor Heal, Scaling, ach_survivor) & 6-Titan 1v1 Multiplayer Lifecycle', async () => {
+  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { DIR, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
+  const { DUEL_STATES } = await import('../public/js/combat/combat_fsm.js');
+
+  const createHeadlessGameHarness = async (seed = 2026) => {
+    const makeEl = (tag, doc) => {
+      const el = {
+        tagName: String(tag).toUpperCase(),
+        ownerDocument: doc,
+        className: '',
+        id: '',
+        textContent: '',
+        style: { setProperty(k, v) { this[k] = v; } },
+        dataset: {},
+        attributes: new Map(),
+        children: [],
+        parentNode: null,
+        listeners: new Map(),
+        clientWidth: 1440,
+        clientHeight: 900,
+        width: 1440,
+        height: 900,
+        classList: {
+          _s: new Set(),
+          add(...t) { t.forEach((x) => this._s.add(x)); el.className = [...this._s].join(' '); },
+          remove(...t) { t.forEach((x) => this._s.delete(x)); el.className = [...this._s].join(' '); },
+          contains(t) { return this._s.has(t); },
+          toggle(t, f) {
+            const on = f !== undefined ? Boolean(f) : !this._s.has(t);
+            if (on) this._s.add(t); else this._s.delete(t);
+            el.className = [...this._s].join(' ');
+            return on;
+          }
+        },
+        setAttribute(k, v) {
+          this.attributes.set(k, String(v));
+          if (k.startsWith('data-')) {
+            const camel = k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+            this.dataset[camel] = String(v);
+          }
+        },
+        getAttribute(k) { return this.attributes.get(k) ?? null; },
+        appendChild(ch) {
+          if (!ch) return ch;
+          ch.parentNode = this;
+          if (!this.children.includes(ch)) this.children.push(ch);
+          return ch;
+        },
+        append(...nodes) { nodes.forEach((n) => { if (n && typeof n === 'object') this.appendChild(n); }); },
+        remove() {
+          if (this.parentNode) {
+            this.parentNode.children = this.parentNode.children.filter((c) => c !== this);
+            this.parentNode = null;
+          }
+        },
+        addEventListener(ev, fn) {
+          if (!this.listeners.has(ev)) this.listeners.set(ev, []);
+          this.listeners.get(ev).push(fn);
+        },
+        removeEventListener() {},
+        dispatchEvent(evt) {
+          for (const fn of this.listeners.get(evt.type) || []) fn({ target: this, preventDefault() {}, stopPropagation() {}, ...evt });
+        },
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 1440, height: 900, right: 1440, bottom: 900 }),
+        getContext: (kind) => (kind === '2d' ? {
+          clearRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, arc() {}, fill() {}, save() {}, restore() {}, fillRect() {}
+        } : null),
+        querySelectorAll(sel) {
+          const out = [];
+          const match = (node) => {
+            if (sel.startsWith('[') && sel.endsWith(']')) {
+              const inner = sel.slice(1, -1);
+              const eqIdx = inner.indexOf('=');
+              if (eqIdx < 0) return node.attributes.has(inner);
+              const attr = inner.slice(0, eqIdx);
+              const val = inner.slice(eqIdx + 1).replace(/^['"]|['"]$/g, '');
+              return node.attributes.get(attr) === val;
+            }
+            if (sel.startsWith('.')) return node.classList.contains(sel.slice(1));
+            if (sel.startsWith('#')) return node.id === sel.slice(1);
+            return node.tagName === sel.toUpperCase();
+          };
+          const walk = (n) => {
+            for (const c of n.children) {
+              if (match(c)) out.push(c);
+              walk(c);
+            }
+          };
+          walk(this);
+          return out;
+        },
+        querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+      };
+      let _html = '';
+      Object.defineProperty(el, 'innerHTML', {
+        get: () => _html,
+        set(v) {
+          _html = String(v || '');
+          el.children = [];
+          const tagRegex = /<([a-zA-Z0-9-]+)([^>]*)>/g;
+          let m;
+          while ((m = tagRegex.exec(_html)) !== null) {
+            const tagN = m[1];
+            const attrs = m[2] || '';
+            if (tagN.startsWith('/')) continue;
+            const ch = makeEl(tagN, doc);
+            const idM = attrs.match(/\bid="([^"]+)"/);
+            if (idM) ch.id = idM[1];
+            const clsM = attrs.match(/\bclass="([^"]+)"/);
+            if (clsM) ch.classList.add(...clsM[1].split(/\s+/).filter(Boolean));
+            const dataRegex = /\b(data-[a-zA-Z0-9-]+)(?:="([^"]*)")?/g;
+            let dm;
+            while ((dm = dataRegex.exec(attrs)) !== null) {
+              ch.setAttribute(dm[1], dm[2] ?? '');
+            }
+            el.appendChild(ch);
+          }
+        }
+      });
+      return el;
+    };
+
+    const doc = {
+      readyState: 'complete',
+      documentElement: null,
+      body: null,
+      defaultView: {
+        innerWidth: 1440,
+        innerHeight: 900,
+        devicePixelRatio: 1,
+        addEventListener() {},
+        removeEventListener() {},
+        dispatchEvent() {},
+        requestAnimationFrame: () => 1,
+        cancelAnimationFrame() {}
+      },
+      createElement: (tag) => makeEl(tag, doc),
+      createElementNS: (_ns, tag) => makeEl(tag, doc),
+      getElementById: (id) => doc.body?.querySelector(`#${id}`) || null,
+      querySelector: (sel) => doc.body?.querySelector(sel) || null,
+      querySelectorAll: (sel) => doc.body?.querySelectorAll(sel) || [],
+      addEventListener() {},
+      removeEventListener() {}
+    };
+    doc.documentElement = makeEl('html', doc);
+    doc.body = makeEl('body', doc);
+    doc.documentElement.appendChild(doc.body);
+    const canvas = makeEl('canvas', doc);
+    const uiRoot = makeEl('div', doc);
+    doc.body.append(canvas, uiRoot);
+
+    const mem = new Map();
+    const storageBackend = {
+      getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+      setItem: (k, v) => mem.set(k, String(v)),
+      removeItem: (k) => mem.delete(k)
+    };
+
+    const game = new InfinityBladeGame({ canvas, uiRoot, storageBackend, rng: createSeededRng(seed) });
+    await game.boot({ searchParams: '?skip_splash=1' });
+
+    const toasts = [];
+    const origToast = game.ui.showAchievementToast.bind(game.ui);
+    game.ui.showAchievementToast = (title, points) => {
+      toasts.push({ title, points });
+      return origToast(title, points);
+    };
+
+    return { game, uiRoot, toasts };
+  };
+
+  const slayActiveWaveTitan = (game) => {
+    game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.5, 4);
+    game.combatFSM.titan.hp = 1;
+    game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+    game.advanceTime(2.85);
+  };
+
+  /* ========================================================================
+   * PART A: 15-Wave Single-Player Survivor Escalation (Wave 1 -> Wave 15)
+   * ======================================================================== */
+  const { game, uiRoot, toasts } = await createHeadlessGameHarness(1515);
+  completePrologueNormal(game.slot);
+
+  // Start with all 4 starter items mastered so Battle XP does NOT trigger Level-Up on Waves 1..5,
+  // isolating the strict IB1 Survivor zero-auto-heal invariant!
+  game.slot.level = 10;
+  game.slot.currentLevelXP = 0;
+  game.slot.masteredItems = [...STARTER_OWNED_ITEMS];
+  for (const starterId of STARTER_OWNED_ITEMS) {
+    if (game.slot.itemProgress?.[starterId]) {
+      game.slot.itemProgress[starterId].owned = true;
+      game.slot.itemProgress[starterId].masteredCycle = game.slot.ngPlusCycle;
+    }
+  }
+
+  await game.startSurvivorMode();
+  assert.ok(game.survivorSession, 'startSurvivorMode() must initialize SurvivorArenaSession');
+  assert.equal(game.slot.currentNodeId, 'ARENA_COLISEUM');
+  assert.equal(game.combatFSM.mode, 'SURVIVAL');
+  assert.equal(game.survivorSession.persistentHP, 600);
+  assert.equal(game.combatFSM.player.hp, 600);
+  assert.equal(game.combatFSM.player.shieldHP, 19);
+
+  const waveTelemetry = [];
+  let cumulativeExpectedGold = 0;
+
+  for (let w = 1; w <= 15; w++) {
+    if (w > 1) {
+      await game._launchNextSurvivorWave();
+    }
+
+    const expectedWaveSpec = {
+      wave: w,
+      level: game.currentEncounterSpec.level,
+      maxHP: game.currentEncounterSpec.maxHP,
+      slashDamage: game.currentEncounterSpec.slashDamage,
+      isBoss: game.currentEncounterSpec.isBoss
+    };
+    const isMilestone = w % 5 === 0;
+    assert.equal(expectedWaveSpec.isBoss, isMilestone, `Wave ${w} milestone boss flag must match w % 5 === 0`);
+
+    // Verify shield always enters every Survivor wave 100% refilled!
+    assert.equal(
+      game.combatFSM.player.shieldHP,
+      game.combatFSM.player.maxShieldHP,
+      `Wave ${w} must begin with 100% refilled Shield (${game.combatFSM.player.maxShieldHP})`
+    );
+
+    if (w >= 1 && w <= 5) {
+      // Waves 1..5: Progressive chip damage & shield drain with ZERO Level-Up -> exact HP carry (zero auto-heal!)
+      const preWaveExpectedHP = w === 1 ? 600 : 600 - (w - 1) * 55;
+      assert.equal(
+        game.combatFSM.player.hp,
+        preWaveExpectedHP,
+        `Wave ${w} must enter combat with exact persistent HP (${preWaveExpectedHP}) and zero auto-heal`
+      );
+      const postFightHP = 600 - w * 55;
+      game.combatFSM.player.hp = postFightHP;
+      game.combatFSM.player.shieldHP = 3; // Drain shield to 3 before victory; must refill to 100% after wave!
+      if (w === 1) {
+        game.combatFSM.superMeter = 0.64; // Super Meter must also carry across waves
+      } else if (w === 2) {
+        assert.ok(game.combatFSM.superMeter >= 0.64, 'Super Meter must carry forward across Survivor waves');
+      }
+      const goldBefore = game.slot.gold;
+      slayActiveWaveTitan(game);
+      await new Promise((r) => setTimeout(r, 5));
+
+      const expectedWaveGold = Math.round((45 + 26 * expectedWaveSpec.level) * (isMilestone ? 1.5 : 1.0));
+      cumulativeExpectedGold += expectedWaveGold;
+      assert.equal(game.slot.gold - goldBefore, expectedWaveGold, `Wave ${w} gold payout formula mismatch`);
+      assert.equal(game.survivorSession.persistentHP, postFightHP, `Wave ${w} must NOT auto-heal missing HP`);
+      assert.equal(game.survivorSession.shieldHP, game.combatFSM.player.maxShieldHP, `Wave ${w} must refill Shield 100%`);
+      assert.equal(game.phase, 'ARENA_PVP', `After Wave ${w}, game must enter ARENA_PVP Survivor Banner`);
+    } else if (w === 6) {
+      // Wave 6: Equip unmastered ring right below Level-Up threshold -> Level-Up triggers 100% Full HP Heal!
+      assert.equal(game.combatFSM.player.hp, 325, 'Wave 6 enters at Wave 5 damaged HP (325)');
+      game.slot.ownedItems.push('rng_05');
+      if (game.slot.itemProgress?.rng_05) {
+        game.slot.itemProgress.rng_05.owned = true;
+        game.slot.itemProgress.rng_05.xp = 0;
+        game.slot.itemProgress.rng_05.masteredCycle = -1;
+      }
+      game.slot.equipped.ring = 'rng_05';
+      game.slot.currentLevelXP = xpRequiredForNextLevel(game.slot.level) - 1;
+      game.combatFSM.player.hp = 210;
+      const lvlBefore = game.slot.level;
+      const goldBefore = game.slot.gold;
+
+      slayActiveWaveTitan(game);
+      await new Promise((r) => setTimeout(r, 5));
+
+      const expectedWaveGold = Math.round(45 + 26 * expectedWaveSpec.level);
+      cumulativeExpectedGold += expectedWaveGold;
+      assert.equal(game.slot.gold - goldBefore, expectedWaveGold);
+      assert.ok(game.slot.level > lvlBefore, 'Wave 6 must trigger Siris Level-Up');
+      assert.equal(
+        game.survivorSession.persistentHP,
+        computePlayerTotals(game.slot).maxHP,
+        'Level-Up during Survivor Mode MUST restore persistentHP to 100% MaxHP!'
+      );
+      // Lock ring mastery so Waves 7..15 do not unexpectedly level up again
+      game.slot.masteredItems.push('rng_05');
+      if (game.slot.itemProgress?.rng_05) {
+        game.slot.itemProgress.rng_05.masteredCycle = game.slot.ngPlusCycle;
+      }
+    } else if (w === 7) {
+      // Wave 7: Take damage -> verify inter-wave Store weapon buy does NOT heal, while Armor buy DOES 100% heal!
+      game.combatFSM.player.hp = 290;
+      const goldBefore = game.slot.gold;
+      slayActiveWaveTitan(game);
+      await new Promise((r) => setTimeout(r, 5));
+
+      const expectedWaveGold = Math.round(45 + 26 * expectedWaveSpec.level);
+      cumulativeExpectedGold += expectedWaveGold;
+      assert.equal(game.slot.gold - goldBefore, expectedWaveGold);
+      assert.equal(game.survivorSession.persistentHP, 290, 'Wave 7 must preserve 290 HP before Store');
+
+      // Open Store between Wave 7 and Wave 8
+      game.ui.emit('SURVIVOR_OPEN_STORE', {});
+      await new Promise((r) => setTimeout(r, 15));
+      assert.equal(game.phase, 'STORE');
+
+      game.slot.gold += 50000;
+      cumulativeExpectedGold += 50000;
+      // 1) Buying a Weapon (`wpn_02`) must NOT heal missing HP!
+      game.ui.emit('BUY_ITEM', { itemId: 'wpn_02' });
+      await new Promise((r) => setTimeout(r, 10));
+      game.slot.masteredItems.push('wpn_02');
+      if (game.slot.itemProgress?.wpn_02) {
+        game.slot.itemProgress.wpn_02.masteredCycle = game.slot.ngPlusCycle;
+      }
+      assert.equal(game.survivorSession.persistentHP, 290, 'Buying a Weapon between Survivor waves must NOT heal HP');
+
+      // 2) Buying & auto-equipping new Armor (`arm_02`) MUST restore 100% of upgraded MaxHP!
+      game.ui.emit('BUY_ITEM', { itemId: 'arm_02' });
+      await new Promise((r) => setTimeout(r, 10));
+      game.slot.masteredItems.push('arm_02');
+      if (game.slot.itemProgress?.arm_02) {
+        game.slot.itemProgress.arm_02.masteredCycle = game.slot.ngPlusCycle;
+      }
+      const upgradedMaxHP = computePlayerTotals(game.slot).maxHP;
+      assert.ok(upgradedMaxHP > 600, 'Equipping arm_02 must increase MaxHP');
+      assert.equal(
+        game.survivorSession.persistentHP,
+        upgradedMaxHP,
+        'Buying & equipping new Armor between Survivor waves MUST restore 100% MaxHP!'
+      );
+
+      game.ui.emit('CLOSE_CHARACTER_HUB', {});
+      await new Promise((r) => setTimeout(r, 10));
+      assert.equal(game.phase, 'ARENA_PVP');
+    } else {
+      // Waves 8..15: Continuous endurance descent through Milestone Boss Waves 10 & 15!
+      const expectedStartHP = game.survivorSession.persistentHP;
+      assert.equal(game.combatFSM.player.hp, expectedStartHP, `Wave ${w} must carry exact persistentHP`);
+      const nextHP = Math.max(120, expectedStartHP - 35);
+      game.combatFSM.player.hp = nextHP;
+      game.combatFSM.player.shieldHP = 2;
+
+      if (w === 9) {
+        assert.ok(!game.slot.unlockedAchievements.ach_survivor, 'ach_survivor must remain locked before Wave 10');
+      }
+
+      const goldBefore = game.slot.gold;
+      slayActiveWaveTitan(game);
+      await new Promise((r) => setTimeout(r, 5));
+
+      const expectedWaveGold = Math.round((45 + 26 * expectedWaveSpec.level) * (isMilestone ? 1.5 : 1.0));
+      cumulativeExpectedGold += expectedWaveGold;
+      assert.equal(game.slot.gold - goldBefore, expectedWaveGold, `Wave ${w} gold scaling mismatch`);
+      assert.equal(game.survivorSession.persistentHP, nextHP, `Wave ${w} must persist ${nextHP} HP without auto-heal`);
+      assert.equal(game.survivorSession.shieldHP, game.combatFSM.player.maxShieldHP, `Wave ${w} must refill 100% Shield`);
+
+      if (w === 9) {
+        assert.ok(!game.slot.unlockedAchievements.ach_survivor, 'ach_survivor must NOT unlock on Wave 9');
+      }
+      if (w === 10) {
+        assert.ok(game.slot.unlockedAchievements.ach_survivor, 'ach_survivor MUST unlock upon clearing Wave 10');
+        assert.ok(toasts.some((t) => t.title === 'Survivor'), 'Clearing Wave 10 must fire live Survivor achievement toast');
+      }
+    }
+
+    waveTelemetry.push({
+      wave: w,
+      level: expectedWaveSpec.level,
+      maxHP: expectedWaveSpec.maxHP,
+      slashDamage: expectedWaveSpec.slashDamage,
+      isMilestone
+    });
+  }
+
+  // Verify strict Wave 1 -> Wave 15 monotonic scaling & Milestone Boss (Waves 5, 10, 15) spikes
+  assert.equal(waveTelemetry.length, 15);
+  for (let i = 1; i < waveTelemetry.length; i++) {
+    const prev = waveTelemetry[i - 1];
+    const curr = waveTelemetry[i];
+    assert.ok(
+      curr.level > prev.level,
+      `Survivor Wave ${curr.wave} level (${curr.level}) must strictly exceed Wave ${prev.wave} (${prev.level})`
+    );
+    assert.ok(
+      curr.slashDamage > prev.slashDamage,
+      `Survivor Wave ${curr.wave} slashDamage (${curr.slashDamage}) must strictly exceed Wave ${prev.wave} (${prev.slashDamage})`
+    );
+    if (!prev.isMilestone) {
+      assert.ok(
+        curr.maxHP > prev.maxHP,
+        `Survivor Wave ${curr.wave} maxHP (${curr.maxHP}) must exceed non-milestone Wave ${prev.wave} (${prev.maxHP})`
+      );
+    }
+  }
+  assert.deepEqual(
+    waveTelemetry.filter((x) => x.isMilestone).map((x) => x.wave),
+    [5, 10, 15],
+    'Exactly Waves 5, 10, and 15 must be Milestone Boss waves in a 15-wave escalation'
+  );
+  assert.equal(game.slot.bestSurvivorWave, 15, 'bestSurvivorWave must record all 15 cleared waves');
+  assert.equal(game.slot.bestSurvivorGold, game.survivorSession.arenaGoldEarned);
+  assert.ok(game.survivorSession.arenaGoldEarned > 5000, '15-wave Survivor run must accumulate substantial Arena Gold');
+  game.destroy();
+
+  /* ========================================================================
+   * PART B: 6-Titan 1v1 Multiplayer Round Lifecycle, Fury Skulls & Comeback Gold
+   * ======================================================================== */
+  const { game: mpGame, uiRoot: mpUiRoot, toasts: mpToasts } = await createHeadlessGameHarness(2028);
+  completePrologueNormal(mpGame.slot);
+
+  // 1) Verify canonical Cycle 08 6-Titan playable roster integrity (`MP_PLAYABLE_TITANS`)
+  assert.equal(MP_PLAYABLE_TITANS.length, 6, '1v1 Multiplayer must expose all 6 iconic playable Titans');
+  assert.deepEqual(
+    MP_PLAYABLE_TITANS.map((t) => t.titanId),
+    ['titan_01', 'titan_09', 'titan_11', 'titan_14', 'titan_17', 'titan_26'],
+    'MP_PLAYABLE_TITANS must expose Hedge Knight, Horned Guardian, Inferno Paladin, Brute, The Dark Knight, and Iron Golem'
+  );
+  assert.deepEqual(MP_PLAYABLE_TITANS.map((t) => t.tier), [1, 2, 3, 4, 5, 6], 'Playable Titan tiers must be 1..6');
+  assert.equal(MP_PLAYABLE_TITANS[0].unlockGold, 0, 'Tier 1 Hedge Knight (titan_01) must be unlocked free (0 Gold)');
+
+  // 2) Boot Multiplayer Lobby & test selecting + spawning ALL 6 Playable Titans!
+  await mpGame.startMultiplayerMode();
+  assert.equal(mpGame.phase, 'ARENA_PVP');
+  assert.equal(mpGame.mpMatch.stabCirclesEnabled, false, 'Stab circles must be disabled in 1v1 Multiplayer');
+
+  const lobbyButtons = mpUiRoot.querySelectorAll('[data-pick-titan]');
+  assert.equal(lobbyButtons.length, 6, 'MP_LOBBY must render all 6 [data-pick-titan] cards');
+  assert.deepEqual(
+    lobbyButtons.map((b) => b.getAttribute('data-pick-titan')),
+    ['titan_01', 'titan_09', 'titan_11', 'titan_14', 'titan_17', 'titan_26']
+  );
+
+  mpGame.mpMatch.titanGold = 50000;
+  for (const titanSpec of MP_PLAYABLE_TITANS) {
+    mpGame.ui.emit('ARENA_SELECT_TITAN', { titanId: titanSpec.titanId });
+    assert.equal(
+      mpGame.mpMatch.getActivePlayableTitanSpec().titanId,
+      titanSpec.titanId,
+      `ARENA_SELECT_TITAN must select ${titanSpec.titanId} (Tier ${titanSpec.tier})`
+    );
+    assert.ok(
+      mpGame.mpMatch.unlockedTitanIds.has(titanSpec.titanId),
+      `${titanSpec.titanId} must be recorded in mpMatch.unlockedTitanIds`
+    );
+    assert.ok(mpGame.mpUnlockedTiers.has(titanSpec.tier), `Tier ${titanSpec.tier} must be recorded in mpUnlockedTiers`);
+
+    mpGame.ui.emit('ARENA_START_ROUND', { role: 'TITAN', titanId: titanSpec.titanId });
+    await new Promise((r) => setTimeout(r, 15));
+
+    assert.equal(mpGame.slot.currentNodeId, 'ARENA_COLISEUM');
+    assert.equal(mpGame.phase, 'ARENA_PVP');
+    assert.equal(mpGame.combatFSM.mode, 'ARENA_PVP');
+    assert.equal(
+      mpGame.combatFSM.titan.id,
+      titanSpec.titanId,
+      `Round spawn must instantiate authentic ${titanSpec.titanId} (${titanSpec.name})`
+    );
+    assert.ok(mpGame.sceneActors.titan, `3D GLB actor must be spawned for ${titanSpec.titanId}`);
+    assert.ok(mpGame.arenaTitanCtrl, `ArenaTitanController must be active for ${titanSpec.titanId}`);
+  }
+
+  // 3) Verify Fury Skull accrual, stun-window shaving (-0.12s/skull), and escalating T1 / T2 / T3 Fury Specials!
+  for (const targetTier of [1, 2, 3]) {
+    mpGame.arenaTitanCtrl.resetRound();
+    mpGame.combatFSM._enterState(DUEL_STATES.BREAK_STUN_WINDOW, 3.0);
+    const initialStun = mpGame.combatFSM.stateTimerSec;
+    const skullsNeeded = targetTier * 3;
+
+    for (let s = 0; s < skullsNeeded; s++) {
+      const sk = mpGame.arenaTitanCtrl.spawnDamageSkull(1440, 900);
+      mpGame.ui.emit('TITAN_TAP_FURY_SKULL', { skullId: sk.id });
+    }
+
+    assert.equal(mpGame.arenaTitanCtrl.furyPoints, skullsNeeded, `Popping ${skullsNeeded} skulls must accrue ${skullsNeeded} furyPoints`);
+    assert.equal(mpGame.arenaTitanCtrl.furyTier, targetTier, `${skullsNeeded} furyPoints must reach Fury Tier T${targetTier}`);
+    assert.ok(
+      mpGame.combatFSM.stateTimerSec < initialStun - (skullsNeeded * 0.12 - 0.02),
+      `Popping ${skullsNeeded} Fury Skulls must shave Titan stun duration`
+    );
+
+    // Return to NEUTRAL_STANDOFF and unleash Fury Tier Special (`T1` / `T2` / `T3`)!
+    mpGame.combatFSM._enterState(DUEL_STATES.NEUTRAL_STANDOFF, 0);
+    mpGame.ui.emit('TITAN_TRIGGER_FURY_COMBO', { tier: targetTier });
+    assert.equal(mpGame.arenaTitanCtrl.furyTier, 0, `Triggering T${targetTier} Fury Special must consume Fury charge`);
+    assert.equal(
+      mpGame.combatFSM.state,
+      DUEL_STATES.TITAN_WINDUP,
+      `Triggering T${targetTier} Fury Special must launch active Titan attack chain`
+    );
+    assert.ok(
+      mpGame.combatFSM.activeChain.length >= targetTier + 1 || mpGame.combatFSM.activeChain.length >= 1,
+      `T${targetTier} Fury Special must populate non-empty unparryable swing chain`
+    );
+    assert.equal(mpGame.combatFSM.currentSwing.parryable, false, `T${targetTier} Fury Special opener must be unparryable`);
+  }
+
+  // 4) Full Best-of-7 (First-to-4) Competitive Match Lifecycle, Comeback Gold & `ach_titan_master`!
+  await mpGame.startMultiplayerMode();
+  assert.equal(mpGame.mpMatch.round, 1);
+  assert.equal(mpGame.mpMatch.knightWins, 0);
+  assert.equal(mpGame.mpMatch.titanWins, 0);
+  assert.equal(mpGame.mpMatch.knightGold, 500);
+  assert.equal(mpGame.mpMatch.titanGold, 500);
+
+  // Rounds 1 & 2: Knight wins -> Titan (loser) receives ~25% HIGHER Comeback Gold (`500 + 440*R > 400 + 350*R`)!
+  for (let r = 1; r <= 2; r++) {
+    const kGoldBefore = mpGame.mpMatch.knightGold;
+    const tGoldBefore = mpGame.mpMatch.titanGold;
+    await mpGame._launchMultiplayerRound();
+    slayActiveWaveTitan(mpGame);
+    await new Promise((res) => setTimeout(res, 15));
+
+    const kEarned = mpGame.mpMatch.knightGold - kGoldBefore;
+    const tEarned = mpGame.mpMatch.titanGold - tGoldBefore;
+    assert.equal(kEarned, 400 + 350 * r, `Round ${r} Knight winner payout mismatch`);
+    assert.equal(tEarned, 500 + 440 * r, `Round ${r} Titan Comeback Gold loser payout mismatch`);
+    assert.ok(tEarned > kEarned * 1.24, `Round ${r} Comeback Gold (${tEarned}) must exceed Winner Gold (${kEarned}) by ~25%`);
+    assert.equal(mpGame.mpMatch.knightWins, r);
+    assert.equal(mpGame.mpMatch.titanWins, 0);
+    assert.equal(mpGame.phase, 'ARENA_PVP', `After Round ${r}, match must return to inter-round MP_LOBBY`);
+  }
+
+  // Spend Comeback Gold in Lobby before Round 3 to unlock Tier 2 & Tier 4 playable Titans from `MP_PLAYABLE_TITANS`!
+  assert.ok(mpGame.mpMatch.titanGold > mpGame.mpMatch.knightGold, 'Trailing Titan must hold more total Arena Gold than leading Knight');
+  const comebackSpec = MP_PLAYABLE_TITANS[3]; // Tier 4 Brute (1250 Gold — affordable via Comeback Gold!)
+  mpGame.ui.emit('ARENA_SELECT_TITAN', { titanId: comebackSpec.titanId });
+  assert.equal(mpGame.mpMatch.getActivePlayableTitanSpec().titanId, comebackSpec.titanId);
+
+  // Rounds 3, 4, 5, 6: Titan stages a 4-round reverse-sweep comeback (`0-2 -> 4-2`) -> unlocks `ach_titan_master`!
+  for (let r = 3; r <= 6; r++) {
+    const kGoldBefore = mpGame.mpMatch.knightGold;
+    const tGoldBefore = mpGame.mpMatch.titanGold;
+    await mpGame._launchMultiplayerRound();
+    assert.equal(mpGame.combatFSM.titan.id, comebackSpec.titanId);
+
+    if (r < 6) {
+      assert.ok(!mpGame.slot.unlockedAchievements.ach_titan_master, `ach_titan_master must not unlock before 4th Titan round win (R${r})`);
+    }
+
+    mpGame.combatFSM._applyTitanHitToPlayer(99999, 0, null, `TITAN_COMEBACK_R${r}`);
+    await new Promise((res) => setTimeout(res, 15));
+
+    const tEarned = mpGame.mpMatch.titanGold - tGoldBefore;
+    const kEarned = mpGame.mpMatch.knightGold - kGoldBefore;
+    assert.equal(tEarned, 400 + 350 * r, `Round ${r} Titan winner payout mismatch`);
+    assert.equal(kEarned, 500 + 440 * r, `Round ${r} Knight Comeback Gold loser payout mismatch`);
+    assert.ok(kEarned > tEarned * 1.24, `Round ${r} Knight Comeback Gold (${kEarned}) must exceed Titan Winner Gold (${tEarned})`);
+  }
+
+  assert.equal(mpGame.mpMatch.knightWins, 2);
+  assert.equal(mpGame.mpMatch.titanWins, 4, 'First-to-4 wins ends the Best-of-7 match at 4-2');
+  assert.equal(mpGame.mpMatch.matchWinner, 'titan');
+  assert.equal(mpGame.slot.multiplayerMatchesWon, 1);
+  assert.ok(mpGame.slot.unlockedAchievements.ach_titan_master, 'Winning 4 rounds as Titan MUST unlock ach_titan_master');
+  assert.ok(mpToasts.some((t) => t.title === 'Titan Master'), 'Winning 1v1 match must fire live Titan Master toast');
+  mpGame.destroy();
 });
 

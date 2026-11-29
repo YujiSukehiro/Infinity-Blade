@@ -1972,6 +1972,221 @@ body {
   box-shadow: 0 0 18px rgba(255, 56, 56, 0.95);
 }
 
+/* ============================================================================
+ * CYCLE 08: 6-TITAN ARENA 1V1 LOBBY CARDS, FURY TIERS & SURVIVOR STREAK BANNER
+ * ============================================================================ */
+.ib-pvp-lobby-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 5px 10px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(8, 16, 28, 0.88) 0%, rgba(14, 26, 44, 0.78) 50%, rgba(8, 16, 28, 0.88) 100%);
+  border: 1px solid rgba(120, 168, 212, 0.35);
+  font-size: 0.76rem;
+}
+
+.ib-pvp-titan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.ib-pvp-titan-card {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(14, 22, 36, 0.92) 0%, rgba(7, 12, 20, 0.96) 100%);
+  border: 1.5px solid rgba(132, 160, 192, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 10px rgba(0, 0, 0, 0.65);
+  color: #e8f1fb;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  min-width: 0;
+  transition: transform 0.08s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.ib-pvp-titan-card > * {
+  pointer-events: none;
+}
+
+.ib-pvp-titan-card:hover {
+  border-color: rgba(168, 214, 255, 0.75);
+}
+
+.ib-pvp-titan-card.is-selected {
+  background: linear-gradient(180deg, rgba(46, 34, 12, 0.94) 0%, rgba(20, 14, 6, 0.97) 100%);
+  border-color: var(--ib-gold-bright);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 242, 198, 0.36),
+    0 0 16px rgba(238, 196, 98, 0.44),
+    0 4px 12px rgba(0, 0, 0, 0.8);
+}
+
+.ib-pvp-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.ib-pvp-crest-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ib-pvp-crest-orb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(92, 168, 245, 0.35), rgba(10, 18, 30, 0.95));
+  border: 1px solid rgba(156, 206, 255, 0.58);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #bce4ff;
+}
+
+.ib-pvp-titan-card.is-selected .ib-pvp-crest-orb {
+  background: radial-gradient(circle at 35% 30%, rgba(255, 222, 122, 0.42), rgba(28, 18, 6, 0.95));
+  border-color: var(--ib-gold-bright);
+  color: #ffe89e;
+}
+
+.ib-pvp-tier-tag {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  color: #9ec8ef;
+  text-transform: uppercase;
+}
+
+.ib-pvp-cost-pill {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 0.6rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(38, 28, 8, 0.9);
+  border: 1px solid rgba(238, 196, 98, 0.68);
+  color: #ffe28c;
+  white-space: nowrap;
+}
+
+.ib-pvp-cost-pill.is-free {
+  background: rgba(12, 42, 24, 0.9);
+  border-color: rgba(94, 224, 142, 0.72);
+  color: #a4ffc4;
+}
+
+.ib-pvp-card-name {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 0.76rem;
+  line-height: 1.15;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ib-pvp-card-archetype {
+  font-family: var(--ib-font-ui);
+  font-weight: 700;
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  color: var(--ib-text-silver);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Escalating Fury Tier Special Button (`[data-titan-special]`: T1 Bash -> T2 Flurry -> T3 Cataclysm) */
+.ib-titan-fury-btn {
+  left: calc(var(--safe-left) + 60px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 60px;
+  height: 60px;
+  border-color: #8a4248;
+  background: radial-gradient(circle, #4a1218 0%, #1c0609 100%);
+  opacity: 0.82;
+}
+
+.ib-titan-fury-btn.is-ready {
+  opacity: 1.0;
+}
+
+.ib-titan-fury-btn.is-tier-1 {
+  border-color: #ffbe5c;
+  background: radial-gradient(circle, #944412 0%, #2e1005 100%);
+  box-shadow: 0 0 20px rgba(255, 168, 48, 0.88), inset 0 0 12px rgba(255, 222, 138, 0.55);
+}
+
+.ib-titan-fury-btn.is-tier-2 {
+  border-color: #ff6e5c;
+  background: radial-gradient(circle, #a81c24 0%, #34070c 100%);
+  box-shadow: 0 0 24px rgba(255, 76, 60, 0.92), inset 0 0 14px rgba(255, 198, 148, 0.62);
+}
+
+.ib-titan-fury-btn.is-tier-3 {
+  border-color: #f49eff;
+  background: radial-gradient(circle, #8e1468 0%, #2a0526 100%);
+  box-shadow: 0 0 28px rgba(236, 72, 255, 0.96), inset 0 0 16px rgba(255, 224, 178, 0.72);
+}
+
+/* Gilded Survivor Wave Streak & Gold-Multiplier Telemetry Banner */
+.ib-survivor-streak-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.ib-survivor-stat-box {
+  padding: 7px 8px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(22, 18, 10, 0.92) 0%, rgba(10, 12, 20, 0.96) 100%);
+  border: 1px solid rgba(238, 196, 98, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 195, 0.2), 0 3px 10px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ib-survivor-stat-kicker {
+  font-family: var(--ib-font-display);
+  font-weight: 800;
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  color: #9edcff;
+  text-transform: uppercase;
+}
+
+.ib-survivor-stat-val {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 0.86rem;
+  color: var(--ib-gold-bright);
+  white-space: nowrap;
+}
+
 /* Gilded Dark-Obsidian Game-Center / Xbox Style Achievement Trophy Banner (Cycle 07) */
 .ib-achievement-toast {
   position: fixed;

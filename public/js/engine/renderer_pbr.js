@@ -271,6 +271,56 @@ export function buildCoinGemTexture(size = 64) {
   return tex;
 }
 
+let _sharedWovenLinenNormalTex = null;
+
+/**
+ * Builds a seamless `128x128` interlaced warp/weft woven linen tangent-space normal `THREE.DataTexture`
+ * (`RepeatWrapping`) for tattered crimson war banners & cloth draperies (`Cycle 08`).
+ */
+export function buildWovenLinenNormalTexture(size = 128) {
+  const data = new Uint8Array(size * size * 4);
+  const threads = 16; // 16 warp x 16 weft threads per tile -> crisp over/under weave
+  const freq = (threads * Math.PI * 2.0) / size;
+  const hAt = (px, py) => {
+    const x = ((px % size) + size) % size;
+    const y = ((py % size) + size) % size;
+    const uSin = Math.sin(x * freq);
+    const vSin = Math.sin(y * freq);
+    const warp = Math.abs(Math.cos(x * freq * 0.5));
+    const weft = Math.abs(Math.cos(y * freq * 0.5));
+    const overUnder = uSin * vSin >= 0 ? 1.0 : -1.0;
+    const warpCrown = (0.62 + 0.22 * overUnder) * Math.pow(Math.max(0, Math.cos((x * threads * Math.PI) / size)), 0.7);
+    const weftCrown = (0.62 - 0.22 * overUnder) * Math.pow(Math.max(0, Math.cos((y * threads * Math.PI) / size)), 0.7);
+    const slub = 0.12 * Math.sin(x * 0.21 + y * 0.07) + 0.10 * Math.cos(y * 0.27 - x * 0.05);
+    return Math.max(warpCrown, weftCrown) + 0.08 * (warp + weft) + slub;
+  };
+  const strength = 2.65;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = (hAt(x + 1, y) - hAt(x - 1, y)) * strength;
+      const dy = (hAt(x, y + 1) - hAt(x, y - 1)) * strength;
+      const nx = -dx;
+      const ny = dy;
+      const nz = 1.0;
+      const inv = 1.0 / Math.hypot(nx, ny, nz);
+      const idx = (y * size + x) * 4;
+      data[idx] = Math.round((nx * inv * 0.5 + 0.5) * 255);
+      data[idx + 1] = Math.round((ny * inv * 0.5 + 0.5) * 255);
+      data[idx + 2] = Math.round((nz * inv * 0.5 + 0.5) * 255);
+      data[idx + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 6);
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 /**
  * Evaluates a normalized `[0..1]` double-flicker storm-cloud lightning envelope (`durationSec ~ 0.44s`):
  * primary bolt leader peak (`u ~ 0.16`) + inter-stroke dip (`u ~ 0.34`) + secondary sheet-lightning pulse (`u ~ 0.54`).
@@ -392,6 +442,14 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
       nameLower.includes("wood") ||
       nameLower.includes("bark"));
 
+  const isWetTimberPlank =
+    metal < 0.38 &&
+    (nameLower.includes("planks_wood") || nameLower.includes("env_planks") || nameLower.includes("drawbridge"));
+
+  const isWovenBanner =
+    metal < 0.28 &&
+    (nameLower.includes("banner") || nameLower.includes("burlap"));
+
   const isWetStoneOrMarbleFloor =
     metal < 0.35 &&
     (nameLower.includes("courtyard_stone") ||
@@ -426,13 +484,19 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
 
   // Bind glTF ORM Red channel as `aoMap` even when the .glb only declared `metallicRoughnessTexture`!
   const ormMap = srcMat.aoMap || srcMat.metalnessMap || srcMat.roughnessMap || null;
-  const stoneNormalScale = isArchitecturalStone ? 1.35 : 1.22;
+  if (isWovenBanner && !srcMat.userData?.ibEmbeddedWeaveNormal) {
+    if (!_sharedWovenLinenNormalTex) {
+      _sharedWovenLinenNormalTex = buildWovenLinenNormalTexture(128);
+    }
+  }
+  const effectiveNormalMap = isWovenBanner && _sharedWovenLinenNormalTex ? _sharedWovenLinenNormalTex : (srcMat.normalMap || null);
+  const stoneNormalScale = isWovenBanner ? 1.55 : isArchitecturalStone ? 1.35 : 1.22;
 
   const phys = new THREE.MeshPhysicalMaterial({
     name: srcMat.name || "ib_physical",
     color: srcMat.color ? srcMat.color.clone() : new THREE.Color(1, 1, 1),
     map: srcMat.map || null,
-    normalMap: srcMat.normalMap || null,
+    normalMap: effectiveNormalMap,
     normalScale: new THREE.Vector2(stoneNormalScale, stoneNormalScale),
     roughnessMap: srcMat.roughnessMap || null,
     metalnessMap: srcMat.metalnessMap || null,
@@ -447,14 +511,14 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
     transparent: Boolean(srcMat.transparent),
     opacity: srcMat.opacity ?? 1.0,
     alphaTest: srcMat.alphaTest || 0.0,
-    envMapIntensity: isWetStoneOrMarbleFloor ? 0.84 : isDeathlessOrScifi ? 0.82 : isForgedBladeOrSteel ? 0.75 : 0.62,
+    envMapIntensity: isWetStoneOrMarbleFloor ? 0.84 : isWetTimberPlank ? 0.78 : isDeathlessOrScifi ? 0.82 : isForgedBladeOrSteel ? 0.75 : 0.62,
     anisotropy: isForgedBladeOrSteel ? 0.65 : isDeathlessOrScifi ? 0.38 : 0.0,
     anisotropyRotation: 0.35,
-    clearcoat: isDeathlessOrScifi ? 0.62 : isWetStoneOrMarbleFloor ? 0.26 : isForgedBladeOrSteel ? 0.18 : 0.0,
-    clearcoatRoughness: isWetStoneOrMarbleFloor ? 0.14 : isDeathlessOrScifi ? 0.16 : 0.28,
-    sheen: isClothOrLeather ? 0.48 : 0.0,
-    sheenRoughness: isClothOrLeather ? 0.68 : 1.0,
-    sheenColor: isClothOrLeather ? new THREE.Color(0.32, 0.25, 0.19) : new THREE.Color(0, 0, 0),
+    clearcoat: isDeathlessOrScifi ? 0.62 : isWetStoneOrMarbleFloor ? 0.26 : isWetTimberPlank ? 0.24 : isForgedBladeOrSteel ? 0.18 : 0.0,
+    clearcoatRoughness: isWetStoneOrMarbleFloor ? 0.14 : isWetTimberPlank ? 0.16 : isDeathlessOrScifi ? 0.16 : 0.28,
+    sheen: isWovenBanner ? 0.65 : isClothOrLeather ? 0.48 : 0.0,
+    sheenRoughness: isWovenBanner ? 0.58 : isClothOrLeather ? 0.68 : 1.0,
+    sheenColor: isWovenBanner ? new THREE.Color(0.45, 0.18, 0.18) : isClothOrLeather ? new THREE.Color(0.32, 0.25, 0.19) : new THREE.Color(0, 0, 0),
   });
 
   for (const tex of [phys.map, phys.normalMap, phys.roughnessMap, phys.metalnessMap, phys.aoMap, phys.emissiveMap]) {
@@ -2555,6 +2619,7 @@ export class InfinityBladeRenderer {
     if (!camStep.hitstopActive) {
       if (effectiveZone.id !== "ZONE_STORE_STORM" && scaledDt > 0) {
         this.vfx.updateAmbientEmbers(scaledDt, effectiveZone.pointLights);
+        this.vfx.updateAtmosphericMotes(scaledDt, effectiveZone.id);
       }
       this.vfx.update(scaledDt, this.elapsedTime);
     }

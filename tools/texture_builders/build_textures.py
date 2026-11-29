@@ -597,6 +597,7 @@ def process_ambientcg_scans(manifest: dict) -> None:
 
         rough = load_resized_gray(rough_path, size, 195).astype(np.float32) / 255.0
         rough = np.clip(rough * rough_scale, 0.12, 0.98)
+        metal = np.zeros((size, size), dtype=np.float32)
         if out_prefix == "env_bridge_stone":
             # Carve rainwater puddle pockets in bridge stone depressions (`gold_02`)
             puddle_b = np.clip((0.72 - ao_f) * 2.2 * np.clip((grime_macro - 0.45) * 3.0, 0.0, 1.0), 0.0, 1.0)
@@ -605,10 +606,49 @@ def process_ambientcg_scans(manifest: dict) -> None:
             flat_nrm = np.array([128.0, 128.0, 255.0], dtype=np.float32)
             normal = np.clip(normal.astype(np.float32) * (1.0 - 0.88 * puddle_b[..., None]) + flat_nrm * (0.88 * puddle_b[..., None]), 0, 255).astype(np.uint8)
             albedo = np.clip(albedo.astype(np.float32) * (1.0 - 0.22 * puddle_b[..., None]), 0, 255).astype(np.uint8)
+        elif out_prefix == "env_planks":
+            # Cycle 08: Wet Weathered Oak Drawbridge Planks w/ Specular Rain-Grooves & Forged-Iron Bolt-Heads!
+            seam_groove = np.clip((0.76 - ao_f) * 2.8, 0.0, 1.0)
+            rain_band = np.clip((ndimage.gaussian_filter(grime_macro, sigma=(3.0, 14.0), mode="wrap") - 0.44) * 2.8, 0.0, 1.0)
+            wet_plank = np.clip(0.65 * seam_groove + 0.55 * rain_band, 0.0, 1.0)
+            rough = np.clip(rough * (1.0 - 0.58 * wet_plank) * 0.86, 0.075, 0.86)
+            albedo_f = albedo.astype(np.float32) * (1.0 - 0.24 * wet_plank[..., None])
+
+            # Staggered forged-iron drawbridge bolt-heads / square-washer studs along plank ends
+            bolt_h = np.zeros((size, size), dtype=np.float32)
+            bolt_mask = np.zeros((size, size), dtype=np.float32)
+            yy_g, xx_g = np.ogrid[:size, :size]
+            for row_idx, by in enumerate((112, 368, 624, 880)):
+                x_shift = 0 if (row_idx % 2 == 0) else 512
+                for bx_raw in (76, 948, 460, 564):
+                    bx = (bx_raw + x_shift) % size
+                    dx = np.minimum(np.abs(xx_g - bx), size - np.abs(xx_g - bx)).astype(np.float32)
+                    dy = np.minimum(np.abs(yy_g - by), size - np.abs(yy_g - by)).astype(np.float32)
+                    r_px = np.sqrt(dx * dx + dy * dy)
+                    washer = np.clip((13.5 - np.maximum(dx, dy)) * 0.65, 0.0, 1.0)
+                    dome = np.clip(1.0 - (r_px / 9.0) ** 2, 0.0, 1.0)
+                    bolt_h = np.maximum(bolt_h, 0.45 * washer + 0.85 * dome)
+                    bolt_mask = np.maximum(bolt_mask, np.clip((13.8 - r_px) * 0.55, 0.0, 1.0))
+
+            bolt_halo = np.clip(ndimage.gaussian_filter(bolt_mask, sigma=3.5, mode="wrap") * 1.4 - bolt_mask, 0.0, 1.0)
+            iron_col = np.array([54.0, 58.0, 65.0], dtype=np.float32) + 28.0 * bolt_h[..., None]
+            albedo = np.clip(albedo_f * (1.0 - 0.35 * bolt_halo[..., None]) * (1.0 - bolt_mask[..., None]) + iron_col * bolt_mask[..., None], 0, 255).astype(np.uint8)
+            ao_deep = np.clip(ao_deep * (1.0 - 0.52 * bolt_halo), 0.10, 1.0)
+            rough = np.where(bolt_mask > 0.35, 0.26 - 0.08 * bolt_h, rough).astype(np.float32)
+            metal = np.clip(bolt_mask * 0.90, 0.0, 0.92).astype(np.float32)
+
+            bolt_nrm = scharr_height_to_normal(bolt_h, fine_strength=4.2, bevel_strength=6.8, wrap=True).astype(np.float32)
+            nrm_base = normal.astype(np.float32)
+            nrm_mix = nrm_base * (1.0 - bolt_mask[..., None]) + bolt_nrm * bolt_mask[..., None]
+            normal = np.clip(nrm_mix, 0, 255).astype(np.uint8)
+        elif out_prefix == "env_heavy_wood":
+            # Wet weathered structural oak beams & rain-darkened grain channels
+            wet_beam = np.clip((0.74 - ao_f) * 2.0 + (grime_macro - 0.48) * 1.4, 0.0, 1.0)
+            rough = np.clip(rough * (1.0 - 0.42 * wet_beam), 0.16, 0.88)
+            albedo = np.clip(albedo.astype(np.float32) * (1.0 - 0.18 * wet_beam[..., None]), 0, 255).astype(np.uint8)
         elif out_prefix == "env_vault_plaster":
             # Polished marble vein specular variation (`NODE_10` / `NODE_11` Throne Room dais)
             rough = np.clip(0.24 + 0.46 * (1.0 - grime_macro) * rough, 0.14, 0.78)
-        metal = np.zeros((size, size), dtype=np.float32)
         export_pbr_set(
             manifest,
             out_prefix,
@@ -820,22 +860,25 @@ def build_remaining_hero_materials(manifest: dict) -> None:
         nrm_strength=5.0,
     )
 
-    # 7. `mat_weathered_bronze` — Tarnished Medieval Bronze w/ Verdigris Crevices
+    # 7. `mat_weathered_bronze` — Tarnished Antique Bronze w/ Oxidized Teal Verdigris Crevice Patina (`NODE_04` Statue & Bull Reliefs)
     fbm_br = tileable_fbm(S, 980, octaves=6, base_freq=6)
-    scr_br = add_scratches(S, 981, count=110)
+    fbm_br_hi = tileable_fbm(S, 982, octaves=5, base_freq=18)
+    scr_br = add_scratches(S, 981, count=125)
     p_hb, ew_b, cao_b = build_embossed_plate_relief(S)
-    verd = np.clip((1.0 - cao_b) * 1.4 * np.clip((fbm_br - 0.55) * 2.5, 0.0, 1.0), 0.0, 0.55)
-    br_col = (128.0 + 48.0 * fbm_br + 44.0 * ew_b)[..., None] * np.array([1.12, 0.88, 0.54])
-    verd_col = np.array([62.0, 108.0, 88.0], dtype=np.float32)
+    micro_ao = extract_cavity_ao(0.65 * fbm_br + 0.35 * fbm_br_hi, sigma=16.0, power=1.65, min_ao=0.18)
+    crevice_mask = np.clip((1.0 - cao_b) * 1.6 + (1.0 - micro_ao) * 1.75 + (0.56 - fbm_br) * 1.15, 0.0, 1.0)
+    verd = np.clip(crevice_mask * (0.45 + 0.75 * fbm_br_hi), 0.0, 0.78)
+    br_col = (76.0 + 42.0 * fbm_br + 44.0 * ew_b)[..., None] * np.array([1.06, 0.86, 0.58])
+    verd_col = np.array([58.0, 134.0, 110.0], dtype=np.float32) + 24.0 * (fbm_br_hi - 0.5)[..., None]
     alb_br = br_col * (1.0 - verd[..., None]) + verd_col * verd[..., None]
     export_proc(
         "mat_weathered_bronze",
         albedo=alb_br,
-        height=p_hb + 0.20 * fbm_br - 0.28 * scr_br,
-        ao=np.clip(cao_b * (0.78 + 0.22 * fbm_br), 0.22, 1.0),
-        rough=np.clip(0.30 + 0.35 * verd - 0.12 * ew_b, 0.15, 0.72),
-        metal=np.clip(0.90 - 0.45 * verd, 0.35, 0.94),
-        nrm_strength=5.4,
+        height=p_hb + 0.24 * fbm_br + 0.14 * fbm_br_hi - 0.28 * scr_br,
+        ao=np.clip(cao_b * micro_ao * (1.0 - 0.18 * verd), 0.16, 1.0),
+        rough=np.clip(0.28 + 0.50 * verd - 0.12 * ew_b, 0.16, 0.84),
+        metal=np.clip(0.86 - 0.64 * verd, 0.18, 0.90),
+        nrm_strength=6.0,
     )
 
 
