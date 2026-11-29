@@ -8301,6 +8301,8 @@
       "id": "SCENE_01_PROLOGUE_INTRO",
       "nodeId": "NODE_00",
       "titleCard": "THE DARK CITADEL",
+      "chapterTitle": "PROLOGUE • THE SACRIFICE",
+      "chapterSubtitle": "TWENTY YEARS EARLIER — SANCTUARY OF THE GOD KING",
       "musicTrack": "track_01",
       "usesPlayerEquippedGear": false,
       "skippable": true,
@@ -8352,18 +8354,18 @@
           "voiceLineId": "vo_01_prologue_challenge",
           "anim": "Ancestor_PointSwordChallenge",
           "eyeFrom": [
-            0.82,
+            0.86,
             1.54,
-            0.25
+            -0.35
           ],
           "eyeTo": [
-            0.62,
-            1.48,
-            0.72
+            0.68,
+            1.5,
+            0.15
           ],
           "lookAt": [
             -0.25,
-            1.46,
+            1.48,
             1.8
           ],
           "fov": 36,
@@ -8386,14 +8388,14 @@
           "anim": "Raidriar_TwoFingerBeckon",
           "durationSec": 1.4,
           "eyeFrom": [
-            -0.52,
-            1.18,
-            0.55
+            -0.62,
+            1.24,
+            -0.15
           ],
           "eyeTo": [
-            -0.3,
-            1.26,
-            -0.25
+            -0.42,
+            1.3,
+            -0.55
           ],
           "lookAt": [
             0,
@@ -8420,6 +8422,8 @@
       "id": "SCENE_01_EXECUTION",
       "nodeId": "NODE_00",
       "titleCard": null,
+      "chapterTitle": "THE FALL OF AUSAR",
+      "chapterSubtitle": "TEMPERING OF THE INFINITY BLADE",
       "musicTrack": "track_01",
       "usesPlayerEquippedGear": false,
       "skippable": true,
@@ -8431,12 +8435,12 @@
           "eyeFrom": [
             -1.45,
             1.28,
-            1.85
+            1.65
           ],
           "eyeTo": [
             -1.05,
-            1.14,
-            1.18
+            1.18,
+            1.05
           ],
           "lookAt": [
             0,
@@ -8454,18 +8458,18 @@
           "durationSec": 2.2,
           "eyeFrom": [
             1.18,
-            1.16,
+            1.22,
             0.65
           ],
           "eyeTo": [
             0.82,
-            1.24,
+            1.28,
             0.35
           ],
           "lookAt": [
             0,
-            1.22,
-            -0.15
+            1.28,
+            -0.35
           ],
           "fov": 36,
           "sirisAnim": "Dizzy_Stun_Open",
@@ -8476,21 +8480,21 @@
           "voiceLineId": "vo_02_prologue_sacrifice_whisper",
           "anim": "Raidriar_WhisperAndRelease",
           "eyeFrom": [
-            0.64,
-            1.34,
-            0.88
+            0.68,
+            1.38,
+            0.75
           ],
           "eyeTo": [
-            0.44,
-            1.38,
-            0.52
+            0.48,
+            1.42,
+            0.35
           ],
           "lookAt": [
             0,
-            1.32,
-            -0.45
+            1.46,
+            -1.2
           ],
-          "fov": 33,
+          "fov": 34,
           "sirisAnim": "Death_Collapse",
           "titanAnim": "talk_explain"
         },
@@ -8504,6 +8508,8 @@
       "id": "SCENE_02_BLOODLINE_VOW",
       "nodeId": "NODE_01",
       "titleCardTemplate": "{YEARS} YEARS LATER\nBLOODLINE {BLOODLINE}",
+      "chapterTitle": "THE BLOODLINE AWAKENS",
+      "chapterSubtitle": "OUTER APPROACH — TEMPLE OF LANTIMOR",
       "musicTrack": "track_01",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -8512,31 +8518,36 @@
           "kind": "camera_orbit",
           "durationSec": 2.2,
           "from": [
-            -2.4,
-            1.4,
-            15.8
+            -1.85,
+            1.38,
+            -0.45
           ],
           "to": [
-            -0.8,
-            1.65,
-            14.2
+            -1.15,
+            1.48,
+            0.15
           ],
           "eyeFrom": [
-            -2.4,
-            1.4,
-            15.8
+            -1.85,
+            1.38,
+            -0.45
           ],
           "eyeTo": [
-            -0.8,
-            1.65,
-            14.2
+            -1.15,
+            1.48,
+            0.15
           ],
           "lookAt": [
             0,
-            1.6,
-            13
+            1.48,
+            1.8
           ],
           "fov": 42,
+          "sirisPos": [
+            0,
+            0,
+            1.8
+          ],
           "sirisAnim": "Idle_Exploration",
           "titanAnim": null
         },
@@ -8545,21 +8556,26 @@
           "anim": "Siris_DonEquippedHelmetAndDrawSword",
           "durationSec": 1.8,
           "eyeFrom": [
-            0.78,
+            0.82,
             1.52,
-            3.35
+            -0.25
           ],
           "eyeTo": [
-            0.58,
+            0.62,
             1.48,
-            2.95
+            0.22
           ],
           "lookAt": [
             0,
-            1.48,
+            1.5,
             1.8
           ],
           "fov": 36,
+          "sirisPos": [
+            0,
+            0,
+            1.8
+          ],
           "sirisAnim": "Equip_Helm_Check",
           "titanAnim": null
         },
@@ -8568,21 +8584,26 @@
           "voiceLineId": "vo_03_cliff_avenge_vow",
           "anim": "Siris_RaiseSwordToCitadel",
           "eyeFrom": [
-            -0.95,
-            1.12,
-            3.65
+            -0.88,
+            1.18,
+            -0.35
           ],
           "eyeTo": [
-            -0.68,
-            1.18,
-            3.15
+            -0.62,
+            1.24,
+            0.15
           ],
           "lookAt": [
             0,
-            1.85,
-            -4.5
+            1.54,
+            1.8
           ],
-          "fov": 43,
+          "fov": 40,
+          "sirisPos": [
+            0,
+            0,
+            1.8
+          ],
           "sirisAnim": "skill_sovereign_wrath",
           "titanAnim": null
         }
@@ -8592,6 +8613,8 @@
       "id": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
       "nodeId": null,
       "titleCard": null,
+      "chapterTitle": "A BLOODLINE BROKEN",
+      "chapterSubtitle": "THE DARK CITADEL CLAIMS ANOTHER",
       "musicTrack": "track_02",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -8602,18 +8625,18 @@
           "durationSec": 2.6,
           "eyeFrom": [
             1.38,
-            0.96,
-            2.45
+            1.06,
+            -0.45
           ],
           "eyeTo": [
-            1.85,
-            1.16,
-            1.42
+            1.65,
+            1.18,
+            0.15
           ],
           "lookAt": [
             0,
-            0.88,
-            1.15
+            0.96,
+            0.65
           ],
           "fov": 38,
           "sirisAnim": "Death_Collapse",
@@ -8629,6 +8652,8 @@
       "id": "SCENE_04A_THRONE_CONFRONTATION_FIRST",
       "nodeId": "NODE_11",
       "titleCard": null,
+      "chapterTitle": "THE THRONE OF THE GOD KING",
+      "chapterSubtitle": "APEX SANCTUARY — RAIDRIAR, LORD OF LANTIMOR",
       "musicTrack": "track_11",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -8650,7 +8675,7 @@
           "lookAt": [
             0,
             1.82,
-            -2.85
+            -4.6
           ],
           "fov": 42,
           "sirisPos": [
@@ -8671,18 +8696,18 @@
           "voiceLineId": "vo_09_siris_reign_ends",
           "anim": "Siris_GuardReady",
           "eyeFrom": [
-            0.78,
+            0.82,
             1.52,
-            -0.35
+            -0.45
           ],
           "eyeTo": [
-            0.6,
+            0.62,
             1.48,
-            0.22
+            0.05
           ],
           "lookAt": [
             -0.15,
-            1.45,
+            1.48,
             1.8
           ],
           "fov": 36,
@@ -8704,30 +8729,30 @@
           "voiceLineId": "vo_10_raidriar_kill_a_god",
           "anim": "Raidriar_DescendStepsReadyBlade",
           "eyeFrom": [
-            -0.56,
-            1.16,
-            0.48
+            -0.62,
+            1.22,
+            0.65
           ],
           "eyeTo": [
-            -0.32,
-            1.24,
-            -0.32
+            -0.42,
+            1.28,
+            0.25
           ],
           "lookAt": [
             0,
-            1.56,
-            -2.2
+            1.52,
+            -1.2
           ],
           "fov": 35,
           "sirisPos": [
             0,
             0,
-            1.8
+            0.85
           ],
           "titanPos": [
             0,
             0,
-            -2.2
+            -1.2
           ],
           "sirisAnim": "Idle_Combat",
           "titanAnim": "Equip_Weapon_Flourish"
@@ -8738,6 +8763,8 @@
       "id": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
       "nodeId": "NODE_11",
       "titleCard": null,
+      "chapterTitle": "THE DEATHLESS SOVEREIGN",
+      "chapterSubtitle": "APEX SANCTUARY — RAIDRIAR REBORN",
       "musicTrack": "track_11",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -8747,19 +8774,19 @@
           "voiceLineId": "vo_11_siris_how_killed_you",
           "anim": "Siris_RecoilShocked",
           "eyeFrom": [
-            0.68,
-            1.54,
-            0.32
+            0.76,
+            1.52,
+            -0.95
           ],
           "eyeTo": [
-            0.44,
-            1.49,
-            0.85
+            0.56,
+            1.48,
+            -0.55
           ],
           "lookAt": [
             0,
-            1.46,
-            1.8
+            1.48,
+            0.85
           ],
           "fov": 35,
           "sirisAnim": "Stepback_Retreat",
@@ -8771,18 +8798,18 @@
           "anim": "Raidriar_ColdLaughReadyBlade",
           "eyeFrom": [
             -0.68,
-            1.12,
-            0.28
+            1.18,
+            0.65
           ],
           "eyeTo": [
-            -0.36,
-            1.22,
-            -0.44
+            -0.44,
+            1.26,
+            0.2
           ],
           "lookAt": [
             0,
-            1.58,
-            -2.2
+            1.54,
+            -1.2
           ],
           "fov": 36,
           "sirisAnim": "Idle_Combat",
@@ -8794,6 +8821,8 @@
       "id": "SCENE_04C_THRONE_PLAYER_DEFEAT",
       "nodeId": "NODE_11",
       "titleCard": null,
+      "chapterTitle": "THE CYCLE ENDURES",
+      "chapterSubtitle": "JUDGMENT OF THE GOD KING",
       "musicTrack": "track_02",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -8803,19 +8832,19 @@
           "anim": "Raidriar_ImpaleSirisWithInfinityBlade",
           "durationSec": 2.3,
           "eyeFrom": [
-            1.62,
+            1.55,
             1.26,
-            0.25
+            0.35
           ],
           "eyeTo": [
-            1.14,
+            1.1,
             1.18,
             0.55
           ],
           "lookAt": [
             0,
-            1.15,
-            0.35
+            1.18,
+            0.15
           ],
           "fov": 38,
           "sirisAnim": "Shield_Break_Stagger",
@@ -8826,21 +8855,21 @@
           "voiceLineId": "vo_13_raidriar_ancestors_end",
           "anim": "Raidriar_StandOverFallenSiris",
           "eyeFrom": [
-            -0.58,
-            0.98,
-            1.15
+            -0.62,
+            1.12,
+            0.75
           ],
           "eyeTo": [
-            -0.38,
-            1.06,
-            0.82
+            -0.42,
+            1.18,
+            0.35
           ],
           "lookAt": [
             0,
-            1.35,
-            -1.4
+            1.48,
+            -1.2
           ],
-          "fov": 34,
+          "fov": 35,
           "sirisAnim": "Death_Collapse",
           "titanAnim": "talk_explain"
         },
@@ -8854,6 +8883,8 @@
       "id": "SCENE_05_JOIN_ME_DISARM_PROMPT",
       "nodeId": "NODE_11",
       "titleCard": null,
+      "chapterTitle": "THE SOVEREIGN'S GAMBIT",
+      "chapterSubtitle": "A CHOICE OF KNEELING OR VENGEANCE",
       "musicTrack": "track_11",
       "usesPlayerEquippedGear": true,
       "skippable": false,
@@ -8870,12 +8901,12 @@
           "eyeTo": [
             1.08,
             1.26,
-            1.12
+            1.05
           ],
           "lookAt": [
             0,
             1.22,
-            0
+            -0.15
           ],
           "fov": 40,
           "sirisAnim": "Shield_Break_Stagger",
@@ -8886,21 +8917,21 @@
           "voiceLineId": "vo_14_raidriar_join_me_offer",
           "anim": "Raidriar_ExtendLeftHand",
           "eyeFrom": [
-            -0.88,
-            1.42,
-            2.58
+            -0.82,
+            1.38,
+            1.65
           ],
           "eyeTo": [
-            -0.66,
-            1.36,
-            2.15
+            -0.62,
+            1.34,
+            1.15
           ],
           "lookAt": [
             0,
-            1.25,
-            -1.65
+            1.42,
+            -1.2
           ],
-          "fov": 41,
+          "fov": 40,
           "sirisAnim": "Dizzy_Stun_Open",
           "titanAnim": "talk_explain"
         },
@@ -8935,6 +8966,8 @@
       "id": "SCENE_05A_ENDING_A_COMPLIANCE",
       "nodeId": "NODE_11",
       "titleCard": null,
+      "chapterTitle": "ENDING A • CHAMPION OF THE THRONE",
+      "chapterSubtitle": "SERVANT OF THE DEATHLESS",
       "musicTrack": "track_11",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -8945,19 +8978,19 @@
           "anim": "Siris_WalkToThroneAndKneel",
           "durationSec": 2.8,
           "eyeFrom": [
-            0.96,
-            1.32,
-            2.25
+            0.88,
+            1.36,
+            -0.65
           ],
           "eyeTo": [
             0.66,
-            1.16,
-            1.58
+            1.28,
+            -0.25
           ],
           "lookAt": [
             0,
-            1.28,
-            -0.4
+            1.32,
+            0.85
           ],
           "fov": 39,
           "sirisAnim": "Sheathe_Stow",
@@ -8968,21 +9001,21 @@
           "voiceLineId": "vo_15_raidriar_ending_a_champion",
           "anim": "Raidriar_ShoulderClaspAndHologram",
           "eyeFrom": [
-            0,
-            1.46,
-            2.75
+            -0.65,
+            1.42,
+            1.85
           ],
           "eyeTo": [
-            0,
-            2.65,
-            5.65
+            -0.35,
+            2.05,
+            3.45
           ],
           "lookAt": [
             0,
             1.48,
-            -1.5
+            -1.2
           ],
-          "fov": 44,
+          "fov": 43,
           "sirisAnim": "talk_nod_listen",
           "titanAnim": "talk_explain"
         },
@@ -8996,6 +9029,8 @@
       "id": "SCENE_05B_REFUSE_JOIN_PHASE_2",
       "nodeId": "NODE_11",
       "titleCard": null,
+      "chapterTitle": "DEFIANCE OF THE SACRIFICE",
+      "chapterSubtitle": "WRATH OF THE GOD KING",
       "musicTrack": "track_11",
       "usesPlayerEquippedGear": true,
       "skippable": false,
@@ -9005,18 +9040,18 @@
           "anim": "Siris_DiveRollAndSnatchSword",
           "durationSec": 1.3,
           "eyeFrom": [
-            -1.12,
-            0.86,
-            2.25
+            -1.05,
+            0.96,
+            -0.65
           ],
           "eyeTo": [
-            -0.52,
-            1.28,
-            1.25
+            -0.65,
+            1.26,
+            -0.25
           ],
           "lookAt": [
-            0.25,
-            0.95,
+            0,
+            1.18,
             0.85
           ],
           "fov": 40,
@@ -9028,19 +9063,19 @@
           "voiceLineId": "vo_16_siris_refuse_join",
           "anim": "Siris_SnapShieldGuard",
           "eyeFrom": [
-            0.68,
+            0.74,
             1.48,
-            0.25
+            -0.88
           ],
           "eyeTo": [
-            0.46,
+            0.54,
             1.44,
-            0.72
+            -0.48
           ],
           "lookAt": [
             0,
-            1.44,
-            1.8
+            1.46,
+            0.85
           ],
           "fov": 36,
           "sirisAnim": "Equip_Weapon_Flourish",
@@ -9051,19 +9086,19 @@
           "voiceLineId": "vo_17_raidriar_then_die",
           "anim": "Raidriar_FuryEnrageRoar",
           "eyeFrom": [
-            -0.42,
+            -0.58,
             1.2,
-            -0.18
+            0.62
           ],
           "eyeTo": [
-            -0.22,
+            -0.38,
             1.28,
-            -0.72
+            0.18
           ],
           "lookAt": [
             0,
-            1.58,
-            -2.2
+            1.54,
+            -1.2
           ],
           "fov": 34,
           "sirisAnim": "Idle_Combat",
@@ -9075,6 +9110,8 @@
       "id": "SCENE_06_ENDING_B_USURPER",
       "nodeId": "NODE_11",
       "titleCard": null,
+      "chapterTitle": "ENDING B • THE USURPER",
+      "chapterSubtitle": "GLOBAL CITADEL BEACONS AWAKENED",
       "musicTrack": "track_11",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -9089,17 +9126,17 @@
           "eyeFrom": [
             1.35,
             1.28,
-            -0.35
+            0.35
           ],
           "eyeTo": [
-            0.78,
+            0.85,
             1.34,
-            -0.95
+            0.05
           ],
           "lookAt": [
             0,
             1.26,
-            -1.65
+            -0.85
           ],
           "fov": 38,
           "sirisAnim": "Stab_Thrust",
@@ -9110,21 +9147,21 @@
           "voiceLineId": "vo_18_raidriar_victor_spoils",
           "anim": "Raidriar_CollapseOnDais",
           "eyeFrom": [
-            -0.48,
-            1.22,
-            -0.85
+            -0.64,
+            1.18,
+            0.58
           ],
           "eyeTo": [
-            -0.28,
-            1.16,
-            -1.28
+            -0.44,
+            1.12,
+            0.18
           ],
           "lookAt": [
             0,
-            1.08,
-            -2.2
+            1.18,
+            -1.2
           ],
-          "fov": 34,
+          "fov": 35,
           "sirisAnim": "idle_marshal_stand",
           "titanAnim": "Death_Collapse"
         },
@@ -9135,17 +9172,17 @@
           "eyeFrom": [
             0,
             1.78,
-            1.65
+            2.25
           ],
           "eyeTo": [
             0,
             3.05,
-            4.45
+            4.65
           ],
           "lookAt": [
             0,
             1.85,
-            -2.4
+            -2
           ],
           "fov": 46,
           "sirisAnim": "skill_sovereign_wrath",
@@ -9161,6 +9198,8 @@
       "id": "SCENE_07A_OBELISK_ACTIVATE",
       "nodeId": "NODE_14A",
       "titleCard": null,
+      "chapterTitle": "THE SUBTERRANEAN SEAL",
+      "chapterSubtitle": "DUNGEON OF LANTIMOR — THE DEATHLESS KINGS",
       "musicTrack": "track_07",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -9173,13 +9212,13 @@
           "durationSec": 2.8,
           "eyeFrom": [
             1.25,
-            1.16,
-            2.25
+            1.28,
+            -0.35
           ],
           "eyeTo": [
             0.85,
-            1.32,
-            1.45
+            1.36,
+            0.15
           ],
           "lookAt": [
             0,
@@ -9219,6 +9258,8 @@
       "id": "SCENE_07B_KUERO_INTRO",
       "nodeId": "NODE_15",
       "titleCard": null,
+      "chapterTitle": "SOUL CELL I • KUERO",
+      "chapterSubtitle": "SILENT BLADE OF LANTIMOR",
       "musicTrack": "track_08",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -9228,19 +9269,19 @@
           "anim": "Kuero_QipSealShatter",
           "durationSec": 1.4,
           "eyeFrom": [
-            -1.15,
+            -1.05,
             1.32,
-            2.65
+            1.85
           ],
           "eyeTo": [
-            -0.65,
+            -0.68,
             1.4,
-            1.45
+            1.05
           ],
           "lookAt": [
             0,
-            1.55,
-            -2.2
+            1.48,
+            -1.2
           ],
           "fov": 40,
           "sirisAnim": "Draw_Unsheathe",
@@ -9251,19 +9292,19 @@
           "voiceLineId": "vo_19_kuero_warcry",
           "anim": "Kuero_TwinBladeHiss",
           "eyeFrom": [
-            0.55,
+            0.62,
             1.42,
-            0.25
+            0.68
           ],
           "eyeTo": [
-            0.32,
-            1.48,
-            -0.55
+            0.42,
+            1.46,
+            0.22
           ],
           "lookAt": [
             0,
-            1.58,
-            -2.2
+            1.52,
+            -1.2
           ],
           "fov": 35,
           "sirisAnim": "Idle_Combat",
@@ -9275,6 +9316,8 @@
       "id": "SCENE_07C_GORTOEL_INTRO",
       "nodeId": "NODE_16",
       "titleCard": null,
+      "chapterTitle": "SOUL CELL II • GORTOEL",
+      "chapterSubtitle": "THE FERAL DEATHLESS COLOSSUS",
       "musicTrack": "track_08",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -9285,18 +9328,18 @@
           "durationSec": 1.5,
           "eyeFrom": [
             1.05,
-            0.78,
-            2.55
+            0.84,
+            2.25
           ],
           "eyeTo": [
             0.75,
-            0.92,
-            1.55
+            0.96,
+            1.35
           ],
           "lookAt": [
             0,
-            2.15,
-            -2.2
+            2.05,
+            -1.65
           ],
           "fov": 45,
           "sirisAnim": "Block_Idle",
@@ -9307,19 +9350,19 @@
           "voiceLineId": "vo_20_gortoel_roar",
           "anim": "Gortoel_FeralColossusRoar",
           "eyeFrom": [
-            -0.72,
-            0.88,
-            1.15
+            -0.78,
+            0.92,
+            0.95
           ],
           "eyeTo": [
-            -0.48,
-            1.02,
-            0.45
+            -0.52,
+            1.04,
+            0.42
           ],
           "lookAt": [
             0,
-            2.45,
-            -2.2
+            2.15,
+            -1.65
           ],
           "fov": 44,
           "sirisAnim": "Equip_Shield_Brace",
@@ -9331,6 +9374,8 @@
       "id": "SCENE_07D_EALOSEUM",
       "nodeId": "NODE_17",
       "titleCard": null,
+      "chapterTitle": "SOUL CELL III • EALOSEUM",
+      "chapterSubtitle": "ANCIENT MONARCH OF THE QIP PRISON",
       "musicTrack": "track_08",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -9340,21 +9385,21 @@
           "voiceLineId": "vo_21_ealoseum_found_a_way",
           "anim": "Ealoseum_InspectInfinityBlade",
           "eyeFrom": [
-            -1.05,
-            1.24,
-            2.65
+            -0.92,
+            1.28,
+            1.45
           ],
           "eyeTo": [
-            -0.72,
-            1.32,
-            1.85
+            -0.66,
+            1.34,
+            0.85
           ],
           "lookAt": [
             0,
-            1.62,
-            -2.2
+            1.56,
+            -1.37
           ],
-          "fov": 41,
+          "fov": 39,
           "sirisAnim": "idle_marshal_stand",
           "titanAnim": "talk_explain"
         },
@@ -9363,19 +9408,19 @@
           "voiceLineId": "vo_22_siris_who_imprisoned",
           "anim": "Siris_GuardReady",
           "eyeFrom": [
-            0.74,
+            0.76,
             1.5,
-            -0.25
+            -0.85
           ],
           "eyeTo": [
-            0.54,
+            0.56,
             1.46,
-            0.35
+            -0.42
           ],
           "lookAt": [
             0,
-            1.46,
-            1.8
+            1.48,
+            0.98
           ],
           "fov": 36,
           "sirisAnim": "talk_emphatic",
@@ -9386,19 +9431,19 @@
           "voiceLineId": "vo_23_ealoseum_puppet_truly_die",
           "anim": "Ealoseum_DrawEnslaverAndVulcanis",
           "eyeFrom": [
-            -0.54,
-            1.18,
-            0.42
+            -0.62,
+            1.22,
+            0.68
           ],
           "eyeTo": [
-            -0.28,
-            1.28,
-            -0.45
+            -0.4,
+            1.3,
+            0.15
           ],
           "lookAt": [
             0,
-            1.6,
-            -2.2
+            1.58,
+            -1.37
           ],
           "fov": 35,
           "sirisAnim": "Draw_Unsheathe",
@@ -9410,6 +9455,8 @@
       "id": "SCENE_08A_ZEROMECH_INTRO",
       "nodeId": "NODE_18",
       "titleCard": null,
+      "chapterTitle": "THE REBIRTH CHAMBER",
+      "chapterSubtitle": "GUARDIAN CHASSIS — SYSTEMA ZERO",
       "musicTrack": "track_08",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -9419,19 +9466,19 @@
           "anim": "ZeroMech_HydraulicChassisBoot",
           "durationSec": 1.5,
           "eyeFrom": [
-            -1.45,
-            0.95,
-            2.85
+            -1.35,
+            0.96,
+            2.45
           ],
           "eyeTo": [
             -0.82,
-            1.28,
-            1.45
+            1.26,
+            1.35
           ],
           "lookAt": [
             0,
-            2.15,
-            -2.2
+            2.1,
+            -1.65
           ],
           "fov": 44,
           "sirisAnim": "Draw_Unsheathe",
@@ -9442,21 +9489,21 @@
           "voiceLineId": "vo_24_zeromech_engage",
           "anim": "ZeroMech_TargetLockWeaponsHot",
           "eyeFrom": [
-            0.68,
+            0.74,
             1.18,
-            0.85
+            0.95
           ],
           "eyeTo": [
-            0.42,
+            0.48,
             1.32,
-            0.15
+            0.35
           ],
           "lookAt": [
             0,
-            2.25,
-            -2.2
+            2.15,
+            -1.65
           ],
-          "fov": 39,
+          "fov": 40,
           "sirisAnim": "Idle_Combat",
           "titanAnim": "Intro_Taunt"
         }
@@ -9466,6 +9513,8 @@
       "id": "SCENE_08B_ARCHARIN_REVEAL",
       "nodeId": "NODE_18",
       "titleCard": null,
+      "chapterTitle": "BLOOD OF THE ANCESTOR",
+      "chapterSubtitle": "ARCHARIN — THE CHOSEN SACRIFICE",
       "musicTrack": "track_11",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -9475,19 +9524,19 @@
           "anim": "ZeroMech_CollapseCockpitOpen_ArcharinSlowClap",
           "durationSec": 2.8,
           "eyeFrom": [
-            -1.35,
-            1.22,
-            2.45
+            -1.22,
+            1.24,
+            1.85
           ],
           "eyeTo": [
-            -0.85,
+            -0.82,
             1.34,
-            1.55
+            1.05
           ],
           "lookAt": [
             0,
-            1.52,
-            -2.2
+            1.5,
+            -1.65
           ],
           "fov": 41,
           "sirisAnim": "idle_marshal_stand",
@@ -9498,19 +9547,19 @@
           "voiceLineId": "vo_25_archarin_bloodline_strong",
           "anim": "Archarin_StepFromWreckage",
           "eyeFrom": [
-            -0.58,
+            -0.66,
             1.38,
-            0.35
+            0.45
           ],
           "eyeTo": [
-            -0.36,
+            -0.44,
             1.44,
-            -0.35
+            -0.05
           ],
           "lookAt": [
             0,
-            1.52,
-            -2.2
+            1.5,
+            -1.65
           ],
           "fov": 35,
           "sirisAnim": "idle_marshal_stand",
@@ -9521,19 +9570,19 @@
           "voiceLineId": "vo_26_siris_wha_who",
           "anim": "Siris_StepBackShocked",
           "eyeFrom": [
-            0.68,
+            0.76,
             1.52,
-            0.28
+            -0.75
           ],
           "eyeTo": [
-            0.46,
+            0.56,
             1.48,
-            0.78
+            -0.32
           ],
           "lookAt": [
             0,
-            1.46,
-            1.8
+            1.48,
+            1.1
           ],
           "fov": 35,
           "sirisAnim": "Stepback_Retreat",
@@ -9544,21 +9593,21 @@
           "voiceLineId": "vo_27_archarin_our_kin_served",
           "anim": "Archarin_GestureToClonePods",
           "eyeFrom": [
-            -2.15,
-            1.88,
-            1.65
+            -1.65,
+            1.72,
+            1.35
           ],
           "eyeTo": [
-            2.15,
-            1.88,
-            1.65
+            1.65,
+            1.72,
+            1.35
           ],
           "lookAt": [
             0,
-            1.55,
-            -2.2
+            1.52,
+            -1.65
           ],
-          "fov": 45,
+          "fov": 44,
           "sirisAnim": "talk_nod_listen",
           "titanAnim": "talk_explain"
         },
@@ -9567,19 +9616,19 @@
           "voiceLineId": "vo_28_siris_who_are_you_shout",
           "anim": "Siris_GripBladeFurious",
           "eyeFrom": [
-            0.48,
-            1.52,
-            0.65
+            0.54,
+            1.5,
+            -0.45
           ],
           "eyeTo": [
-            0.28,
+            0.36,
             1.48,
-            1.05
+            -0.08
           ],
           "lookAt": [
             0,
-            1.48,
-            1.8
+            1.5,
+            1.1
           ],
           "fov": 33,
           "sirisAnim": "talk_emphatic",
@@ -9590,19 +9639,19 @@
           "voiceLineId": "vo_29_archarin_chose_to_serve",
           "anim": "Archarin_DrawClaymournAndTempest",
           "eyeFrom": [
-            -0.62,
-            1.24,
-            0.45
+            -0.68,
+            1.28,
+            0.55
           ],
           "eyeTo": [
-            -0.34,
-            1.32,
-            -0.35
+            -0.42,
+            1.34,
+            0.05
           ],
           "lookAt": [
             0,
-            1.52,
-            -2.2
+            1.5,
+            -1.65
           ],
           "fov": 36,
           "sirisAnim": "Idle_Combat",
@@ -9613,19 +9662,19 @@
           "voiceLineId": "vo_30_siris_god_king_dead",
           "anim": "Siris_PointInfinityBlade",
           "eyeFrom": [
-            0.66,
+            -0.72,
             1.48,
-            0.15
+            -0.78
           ],
           "eyeTo": [
-            0.42,
+            -0.5,
             1.46,
-            0.68
+            -0.32
           ],
           "lookAt": [
             0,
-            1.46,
-            1.8
+            1.48,
+            1.1
           ],
           "fov": 35,
           "sirisAnim": "Equip_Weapon_Flourish",
@@ -9636,19 +9685,19 @@
           "voiceLineId": "vo_31_archarin_blind_fool",
           "anim": "Archarin_ReadyDarkGuard",
           "eyeFrom": [
-            -0.46,
-            1.22,
-            -0.15
+            0.58,
+            1.26,
+            0.35
           ],
           "eyeTo": [
-            -0.24,
-            1.28,
-            -0.68
+            0.38,
+            1.32,
+            -0.12
           ],
           "lookAt": [
             0,
             1.52,
-            -2.2
+            -1.65
           ],
           "fov": 34,
           "sirisAnim": "Idle_Combat",
@@ -9660,6 +9709,8 @@
       "id": "SCENE_08C_EARTH_MOON_HOLOGRAM",
       "nodeId": "NODE_18",
       "titleCard": null,
+      "chapterTitle": "ENDING C • AWAKENING",
+      "chapterSubtitle": "PLANET EARTH & THE SHATTERED MOON",
       "musicTrack": "track_11",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -9674,17 +9725,17 @@
           "eyeFrom": [
             1.32,
             1.28,
-            -0.25
+            0.25
           ],
           "eyeTo": [
-            0.76,
+            0.82,
             1.34,
-            -0.88
+            -0.15
           ],
           "lookAt": [
             0,
             1.25,
-            -1.65
+            -1.15
           ],
           "fov": 38,
           "sirisAnim": "Stab_Thrust",
@@ -9695,21 +9746,21 @@
           "voiceLineId": "vo_32_archarin_master_avenge",
           "anim": "Archarin_CollapseCoughing",
           "eyeFrom": [
-            -0.52,
-            1.12,
-            -0.78
+            -0.58,
+            1.14,
+            0.35
           ],
           "eyeTo": [
-            -0.32,
-            1.04,
-            -1.22
+            -0.4,
+            1.06,
+            -0.05
           ],
           "lookAt": [
             0,
-            1.02,
-            -2.2
+            1.08,
+            -1.3
           ],
-          "fov": 34,
+          "fov": 35,
           "sirisAnim": "idle_marshal_stand",
           "titanAnim": "Death_Collapse"
         },
@@ -9718,19 +9769,19 @@
           "voiceLineId": "vo_33_siris_ill_be_waiting",
           "anim": "Siris_WithdrawAwakenedBlade",
           "eyeFrom": [
-            0.58,
-            1.46,
-            0.35
+            0.66,
+            1.48,
+            -0.88
           ],
           "eyeTo": [
-            0.38,
-            1.44,
-            0.85
+            0.46,
+            1.46,
+            -0.48
           ],
           "lookAt": [
             0,
             1.48,
-            1.8
+            0.78
           ],
           "fov": 35,
           "sirisAnim": "Sheathe_Stow",

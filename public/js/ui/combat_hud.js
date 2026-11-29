@@ -35,6 +35,8 @@ export class CombatHUD {
     this._lastSuperFireMs = 0;
     this._ghostPlayerPct = 100;
     this._ghostTitanPct = 100;
+    this._activeMainCallout = null;
+    this._activeSubAlert = null;
 
     this.state = {
       playerHP: 600,
@@ -80,6 +82,8 @@ export class CombatHUD {
     this.pauseModalOpen = false;
     this._ghostPlayerPct = 100;
     this._ghostTitanPct = 100;
+    this._activeMainCallout = null;
+    this._activeSubAlert = null;
     this.el.classList.remove("is-hidden");
     this._syncDOM();
   }
@@ -88,6 +92,14 @@ export class CombatHUD {
     this.pauseModalOpen = false;
     this._releaseAllHolds?.();
     if (this._multiStrokeTimer) clearTimeout(this._multiStrokeTimer);
+    if (this._activeMainCallout) {
+      this._activeMainCallout.remove();
+      this._activeMainCallout = null;
+    }
+    if (this._activeSubAlert) {
+      this._activeSubAlert.remove();
+      this._activeSubAlert = null;
+    }
     if (this.el) this.el.classList.add("is-hidden");
   }
 
@@ -101,12 +113,45 @@ export class CombatHUD {
     }
   }
 
-  showCallout(text, tone = "cyan") {
-    if (!this.el) return;
+  showCallout(text, tone = "cyan", opts = {}) {
+    if (!this.el || !this.nodes?.fxLayer) return;
     const doc = this.el.ownerDocument;
-    const banner = doc.createElement("div");
-    banner.className = "ib-callout-banner";
     const upper = String(text ?? "").toUpperCase();
+    const isSubAlert =
+      Boolean(opts?.subAlert) ||
+      tone === "sub" ||
+      /SUPER READY|MAGIC READY|SHIELD BROK|SHIELD BREAK|IMMUNE|FIZZLE/i.test(upper);
+
+    if (isSubAlert) {
+      if (this._activeSubAlert) {
+        this._activeSubAlert.remove();
+        this._activeSubAlert = null;
+      }
+      const sub = doc.createElement("div");
+      sub.className = "ib-combat-sub-alert";
+      if (tone === "crimson" || /SHIELD BROK|SHIELD BREAK|IMMUNE/.test(upper)) {
+        sub.classList.add("is-crimson");
+      } else if (tone === "gold" || /MAGIC READY/.test(upper)) {
+        sub.classList.add("is-gold");
+      } else if (tone === "silver" || /FIZZLE/.test(upper)) {
+        sub.classList.add("is-silver");
+      }
+      sub.textContent = text;
+      this._activeSubAlert = sub;
+      this.nodes.fxLayer.appendChild(sub);
+      setTimeout(() => {
+        sub.remove();
+        if (this._activeSubAlert === sub) this._activeSubAlert = null;
+      }, 940);
+      return;
+    }
+
+    if (this._activeMainCallout) {
+      this._activeMainCallout.remove();
+      this._activeMainCallout = null;
+    }
+    const banner = doc.createElement("div");
+    banner.className = "ib-callout-banner ib-combat-callout";
     if (tone === "ultra" || upper.includes("ULTRA")) {
       banner.classList.add("is-ultra");
     } else if (tone === "mega" || upper.includes("MEGA")) {
@@ -122,8 +167,12 @@ export class CombatHUD {
       banner.style.color = palette[tone] || palette.cyan;
     }
     banner.textContent = text;
+    this._activeMainCallout = banner;
     this.nodes.fxLayer.appendChild(banner);
-    setTimeout(() => banner.remove(), 860);
+    setTimeout(() => {
+      banner.remove();
+      if (this._activeMainCallout === banner) this._activeMainCallout = null;
+    }, 860);
   }
 
   showDamageNumber(amount, { nx = 0.54, ny = 0.44, element = null } = {}) {

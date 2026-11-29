@@ -45,10 +45,12 @@ import {
   THREE,
   SkeletonUtils,
   ZONE_SKY_PANORAMAS,
+  buildCoinGemTexture,
   buildRadialGlowTexture,
   buildShockwaveRingTexture,
   buildStreakLanceTexture,
   buildThreeAssetFromGLBBuffer,
+  evaluateLightningDoubleFlicker,
   parsedClipToThreeAnimationClip,
   resolveThreeMountObject,
   upgradeToPhysicalMaterial,
@@ -1129,4 +1131,152 @@ test("Cycle 02: 3-point Store studio lighting, buoyant brazier embers & y=0.03m 
   assert.ok(studioFillLight.position.x < cam.playerRoot[0] - 2.0, "studioFillLight must illuminate from front-left (-X)");
   assert.ok(rimDirLight.intensity >= 1.15, `Expected crisp Store rimDirLight >= 1.15, got ${rimDirLight.intensity}`);
   assert.ok(sunLight.intensity <= 1.70, "Store sunLight key must stay balanced <= 1.70 so gold/silver armors never clip");
+});
+
+test("Cycle 04: Storm-cloud double-flicker lightning (9-15s, +0.35 boost), spawnLootFountain & 1.35 stone normalScale", async () => {
+  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify architectural stone normalScale = 1.35 across masonry bricks, dungeon rock, marble & courtyard stone
+  for (const [matName, hint] of [
+    ["courtyard_stone", "assets/models/arenas/node_02_drawbridge_tree.glb"],
+    ["masonry_bricks", "assets/models/arenas/node_05_long_bridge.glb"],
+    ["dark_dungeon_bricks", "assets/models/arenas/node_12_prison_well.glb"],
+    ["vault_marble", "assets/models/arenas/node_11_throne_room.glb"],
+  ]) {
+    const upMat = upgradeToPhysicalMaterial(
+      new THREE.MeshStandardMaterial({ name: matName, metalness: 0.05, roughness: 0.88 }),
+      hint
+    );
+    assert.ok(
+      Math.abs(upMat.normalScale.x - 1.35) < 1e-4 && Math.abs(upMat.normalScale.y - 1.35) < 1e-4,
+      `Expected stone normalScale=(1.35, 1.35) on ${matName}, got (${upMat.normalScale.x}, ${upMat.normalScale.y})`
+    );
+  }
+
+  // 2. Verify buildCoinGemTexture(64) zero border alpha + bright faceted center
+  const coinTex = buildCoinGemTexture(64);
+  const cd = coinTex.image.data;
+  for (let i = 0; i < 64; i++) {
+    assert.equal(cd[(0 * 64 + i) * 4 + 3], 0);
+    assert.equal(cd[(63 * 64 + i) * 4 + 3], 0);
+    assert.equal(cd[(i * 64 + 0) * 4 + 3], 0);
+    assert.equal(cd[(i * 64 + 63) * 4 + 3], 0);
+  }
+  assert.ok(cd[(32 * 64 + 32) * 4 + 3] > 220, "Coin/Gem texture center alpha must be opaque");
+
+  // 3. Verify distant storm-cloud double-flicker lightning envelope (two distinct peaks + dip, <= +0.35 rim/sky boost, 9-15s cooldown)
+  assert.equal(evaluateLightningDoubleFlicker(0, 0.44), 0);
+  assert.equal(evaluateLightningDoubleFlicker(0.44, 0.44), 0);
+  const pPeak1 = evaluateLightningDoubleFlicker(0.44 * 0.16, 0.44);
+  const pDip = evaluateLightningDoubleFlicker(0.44 * 0.34, 0.44);
+  const pPeak2 = evaluateLightningDoubleFlicker(0.44 * 0.54, 0.44);
+  assert.ok(pPeak1 > 0.70 && pPeak2 > 0.60 && pDip < Math.min(pPeak1, pPeak2) * 0.65, `Expected double-flicker peaks (${pPeak1}, ${pPeak2}) with inter-stroke dip (${pDip})`);
+
+  const stormState = {
+    _lightningCooldown: 0.05,
+    _lightningAge: -1.0,
+    _lightningDuration: 0.44,
+    stormLightningPulse: 0.0,
+  };
+  assert.equal(InfinityBladeRenderer.prototype._stepStormLightning.call(stormState, 0.06, "ZONE_A") > 0, true);
+  // Advance past strike completion -> cooldown must reset into [9.0, 15.0]s!
+  InfinityBladeRenderer.prototype._stepStormLightning.call(stormState, 0.60, "ZONE_A");
+  assert.equal(stormState.stormLightningPulse, 0.0);
+  assert.ok(
+    stormState._lightningCooldown >= 9.0 && stormState._lightningCooldown <= 15.0,
+    `Expected storm lightning cooldown in [9..15]s, got ${stormState._lightningCooldown}`
+  );
+  // Non-storm zones (ZONE_D_DUNGEON / ZONE_C) must suppress storm lightning immediately
+  InfinityBladeRenderer.prototype.triggerStormLightning.call(stormState, 0.44);
+  assert.equal(InfinityBladeRenderer.prototype._stepStormLightning.call(stormState, 0.016, "ZONE_D_DUNGEON"), 0.0);
+
+  // Verify peak stormLightningPulse=1.0 boosts rimDirLight by exact +0.35 without exceeding bloom whiteout
+  const cam = new CameraChoreographer(932 / 430);
+  cam.setCombatAnchors([0, 0, 1.15], [0, 0, -1.10]);
+  cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
+  cam.update(1 / 60);
+  const threeCamera = new THREE.PerspectiveCamera(47, 932 / 430, 0.1, 100);
+  const rimDirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+  const studioFillLight = new THREE.DirectionalLight(0xffffff, 0.22);
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0x000000, 0.85);
+  const mockStormRenderer = {
+    camera: cam,
+    threeCamera,
+    threeScene: Object.assign(new THREE.Scene(), { fog: new THREE.FogExp2(0x10141c, 0.008) }),
+    skyPanoramaCache: new Map(),
+    fallbackEnvMap: null,
+    _shadowHalfExtent: 4.8,
+    shadowsEnabled: true,
+    sunLight: new THREE.DirectionalLight(0xffffff, 1.75),
+    rimDirLight,
+    studioFillLight,
+    hemiLight,
+    threePointLights: Array.from({ length: 4 }, () => new THREE.PointLight()),
+    _pointPosFlat: new Float32Array(12),
+    _pointColFlat: new Float32Array(12),
+    flashColor: Vec3.create(),
+    flashPos: Vec3.create(),
+    flashPointLight: new THREE.PointLight(),
+    instances: new Set(),
+    _footPosFlat: new Float32Array([0, -999, 0, 0, -999, 0]),
+    contactShadowBlobs: [new THREE.Mesh(), new THREE.Mesh()],
+    vfx: new SlashTrailAndParticleSystem(null),
+    dizzyGroup: new THREE.Group(),
+    dizzyStarMeshes: [],
+    _syncThreeSlashRibbonsAndParticles() {},
+    godRayGroup: new THREE.Group(),
+    hologramMode: null,
+    holoGroup: new THREE.Group(),
+    bloomPass: { threshold: 1.48, strength: 0.14 },
+    composer: { render() {} },
+    stormLightningPulse: 0.0,
+  };
+  InfinityBladeRenderer.prototype._syncThreeSceneAndRender.call(mockStormRenderer, ZONE_PALETTES.ZONE_A, 1 / 60, false);
+  const baseRim = rimDirLight.intensity;
+  const baseEnv = mockStormRenderer.threeScene.environmentIntensity;
+  mockStormRenderer.stormLightningPulse = 1.0;
+  InfinityBladeRenderer.prototype._syncThreeSceneAndRender.call(mockStormRenderer, ZONE_PALETTES.ZONE_A, 1 / 60, false);
+  assert.ok(Math.abs(rimDirLight.intensity - (baseRim + 0.35)) < 1e-5, `Expected exact +0.35 rim boost (${baseRim} -> ${rimDirLight.intensity})`);
+  assert.ok(mockStormRenderer.threeScene.environmentIntensity > baseEnv + 0.20, "Wet flagstone/steel IBL must reflect storm flash");
+
+  // 4. Verify vfx.spawnLootFountain(pos, kind) across 'gold', 'chest', 'potion', 'key' & spinning coin bounce physics
+  const vfx = new SlashTrailAndParticleSystem(null);
+  for (const kind of ["gold", "chest", "potion", "key"]) {
+    vfx.particles.length = 0;
+    vfx.shockwaves.length = 0;
+    vfx.spawnLootFountain([-2.2, 0.05, -4.8], kind);
+    assert.ok(vfx.particles.length >= 20, `Expected >= 20 particles for spawnLootFountain(${kind}), got ${vfx.particles.length}`);
+    assert.equal(vfx.shockwaves.length, 1, `Expected shimmer shockwave ring on spawnLootFountain(${kind})`);
+    if (kind === "potion") {
+      const greenMotes = vfx.particles.filter((p) => p.lootKind === "potion" && p.g > p.r * 2.0);
+      assert.ok(greenMotes.length >= 18, "Potion fountain must spawn emerald healing motes");
+    } else {
+      const coins = vfx.particles.filter((p) => p.mode === 5 && p.gravity === -9.8 && p.bounce > 0);
+      assert.ok(coins.length >= 14, `Expected -9.8g bouncing coins/gems for ${kind}, got ${coins.length}`);
+    }
+  }
+
+  // Step chest fountain through ballistic arc & verify Three.js mode===5 spinning coin sync!
+  vfx.particles.length = 0;
+  vfx.spawnLootFountain([0, 0, -2.0], "chest");
+  vfx.update(0.12, 0.12);
+  const sparkGeom = new THREE.PlaneGeometry(1, 1);
+  const sparkPool = Array.from({ length: 64 }, () =>
+    new THREE.Mesh(sparkGeom, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }))
+  );
+  InfinityBladeRenderer.prototype._syncThreeSlashRibbonsAndParticles.call({
+    vfx,
+    threeCamera,
+    vfxGroup: new THREE.Group(),
+    _ribbonMeshes: new Map(),
+    _radialGlowTex: buildRadialGlowTexture(64),
+    _streakLanceTex: buildStreakLanceTexture(64),
+    _ribbonFeatherTex: buildRadialGlowTexture(64),
+    _coinGemTex: coinTex,
+    _sparkPool: sparkPool,
+  });
+  const coinMeshIdx = vfx.particles.findIndex((p) => p.mode === 5);
+  assert.ok(coinMeshIdx >= 0);
+  assert.equal(sparkPool[coinMeshIdx].visible, true);
+  assert.equal(sparkPool[coinMeshIdx].material.map, coinTex);
 });

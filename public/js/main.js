@@ -685,7 +685,7 @@ function extractSwingTravelKey(swing) {
   return 'D';
 }
 
-function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
+export function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
   if (!swing) {
     return { candidates: ['Slash_L2R', 'Intro_Taunt'], speed: 1.0 };
   }
@@ -697,7 +697,7 @@ function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
     candidates.push('Attack_Shield_Bash', 'Block_Impact', 'Slash_L2R');
   } else if (cat === 'FOOT_STOMP') {
     candidates.push('Giant_Foot_Stomp', 'Attack_Kick_Roundhouse', 'Slash_U2D');
-  } else if (cat === 'BODY_KICK') {
+  } else if (cat === 'BODY_KICK' || cat === 'BODY_KICK_STOMP') {
     candidates.push('Attack_Kick_Roundhouse', 'Giant_Foot_Stomp', 'Slash_R2L');
   } else if (cat === 'BODY_PUNCH' || cat === 'BODY_PUNCH_SWEEP' || cat === 'GRAB_BITE') {
     candidates.push('Attack_Punch_Backhand', 'Combo_Finish_Heavy', 'Slash_R2L');
@@ -706,14 +706,24 @@ function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
     const isFinisher = Boolean(
       swing.isFinalChainPip ||
       swing.triggersBlockBreakOnFinal ||
+      swing.triggersBreakOnDefense?.parry ||
       swing.isHeavyOvercommit ||
-      swing.isChop
+      (cat === 'WEAPON_HEAVY' && (travel === 'D' || travel === 'CENTER'))
     );
     if (isFinisher) {
-      if (dbTitan?.id === 'titan_07') candidates.push('GodKing_Infinity_Flurry', 'Combo_Finish_Heavy');
-      else if (rig === 'RIG_D_GIANT') candidates.push('Giant_Pillar_Sweep', 'Combo_Finish_Heavy');
-      else if (rig === 'RIG_C_DUAL') candidates.push('Dual_Cross_Scissor', 'Combo_Finish_Heavy');
-      else if (travel === 'D' || travel === 'CENTER') candidates.push('Combo_Finish_Heavy');
+      if (dbTitan?.id === 'titan_07') {
+        candidates.push('Raidriar_Helio_Tempest', 'GodKing_Infinity_Flurry', 'Combo_Finish_Heavy');
+      } else if (dbTitan?.id === 'titan_28' || rig === 'RIG_E_MECH') {
+        candidates.push('ZeroMech_Hydraulic_Slam', 'Combo_Finish_Heavy', 'Slash_U2D');
+      } else if (dbTitan?.id === 'titan_08') {
+        candidates.push('Archarin_Mirror_Fury', 'Combo_Finish_Ultra', 'Combo_Finish_Heavy');
+      } else if (rig === 'RIG_D_GIANT') {
+        candidates.push('Giant_Overhead_Smash', 'Giant_Pillar_Sweep', 'Combo_Finish_Heavy');
+      } else if (rig === 'RIG_C_DUAL') {
+        candidates.push('Dual_Cross_Scissor', 'Combo_Finish_Heavy');
+      } else if (travel === 'D' || travel === 'CENTER') {
+        candidates.push('Combo_Finish_Heavy');
+      }
     }
 
     switch (travel) {
@@ -1783,6 +1793,8 @@ export class InfinityBladeGame {
   handleCollectWorldLoot(lootId, kind) {
     const nodeId = this.slot.currentNodeId;
     const ench = this._getWorldEnchantmentTiers();
+    const propObj = this.sceneActors.worldProps.find((p) => p.id === lootId);
+    const propPos = propObj?.position ? [...propObj.position] : [0, 0.25, -2.0];
 
     if (kind === 'chest') {
       const unownedCandidates = ALL_ITEMS
@@ -1795,6 +1807,7 @@ export class InfinityBladeGame {
         rng: this.rng,
       });
       if (res.opened) {
+        this.renderer?.vfx?.spawnLootFountain?.(propPos, 'chest');
         this._removeWorldProp(lootId);
         this._persist();
         this._syncExplorationHUD();
@@ -1805,6 +1818,7 @@ export class InfinityBladeGame {
     if (kind === 'obelisk') {
       const res = activateObeliskInDungeon(this.slot);
       if (res.unlocked) {
+        this.renderer?.vfx?.spawnLootFountain?.([propPos[0], propPos[1] + 0.85, propPos[2]], 'key');
         this._removeWorldProp(lootId);
         this._notifyAchievements(res.unlockedAchievements);
         this._persist();
@@ -1822,9 +1836,12 @@ export class InfinityBladeGame {
       return res;
     }
 
-    // Gold bag or Health potion anchor
+    // Gold bag, Health potion, or Skeleton Key anchor
     const res = collectWorldPickup(this.slot, nodeId, lootId);
     if (res.collected) {
+      const fountainKind =
+        kind === 'potion' ? 'potion' : kind === 'key' ? 'key' : 'gold';
+      this.renderer?.vfx?.spawnLootFountain?.(propPos, fountainKind);
       this._removeWorldProp(lootId);
       this._persist();
       this._syncExplorationHUD();
@@ -4188,8 +4205,47 @@ export class InfinityBladeGame {
 
     this._unbindCanvasInput = this.combatInput.attachDOMListeners(canvas, win);
 
-    // Forward canvas/swipe intents when in Human-Controlled Titan PvP
+    // Forward Mac keyboard & canvas intents (`Escape` Pause/Resume, `Q`/`E` Magic, Play-as-Titan PvP)
     this.combatInput.onIntent = (intent) => {
+      if (!intent) return;
+
+      if (intent.type === 'PAUSE_TAP') {
+        if (this.uiRoot?.querySelector?.('[data-achievements-modal]')) {
+          this._closeAchievementsModal();
+          return;
+        }
+        if (this.phase === 'STORE') {
+          this.ui?.emit?.('CLOSE_CHARACTER_HUB', {});
+          return;
+        }
+        if ((this.phase === 'COMBAT' || this.phase === 'ARENA_PVP') && this.combatFSM) {
+          if (this.combatFSM.state === DUEL_STATES.MAGIC_RUNE_CANVAS && !this.combatPaused) {
+            this.combatFSM._resolveMagicCanvasResult({ outcome: 'FIZZLE' });
+            this._syncCombatHUD();
+            return;
+          }
+          this.combatPaused = !this.combatPaused;
+          this.audio?.playSFX?.('ui_tap');
+          if (this.ui?.combatHUD) {
+            this.ui.combatHUD.pauseModalOpen = this.combatPaused;
+            this.ui.combatHUD._syncDOM?.();
+          }
+        }
+        return;
+      }
+
+      // Ergonomic Mac `Q` key: triggers Super when `superMeter >= 100`, otherwise opens Magic Rune Canvas!
+      if (
+        intent.type === 'SUPER_TAP' &&
+        intent.fallbackMagicTap &&
+        this.phase === 'COMBAT' &&
+        this.combatFSM &&
+        this.combatFSM.superMeter < 100 &&
+        this.combatFSM.magicController?.isReady?.()
+      ) {
+        intent.type = 'MAGIC_TAP';
+      }
+
       if (this.phase === 'ARENA_PVP' && this.arenaTitanCtrl && intent.type === 'SLASH_SWIPE') {
         if (this.combatFSM?.state === DUEL_STATES.NEUTRAL_STANDOFF) {
           const sw = this.arenaTitanCtrl.commandSwipeAttack(intent.dir);
@@ -4197,6 +4253,35 @@ export class InfinityBladeGame {
         }
       }
     };
+
+    // Mac Two-Finger Trackpad Scroll / Mouse Wheel: smooth Exploration pan & Store 3D turntable rotation!
+    const onWheel = (e) => {
+      if (this.phase === 'EXPLORATION') {
+        if (e.cancelable) e.preventDefault();
+        this.panExplorationCamera(-(e.deltaX || 0) * 0.14, -(e.deltaY || 0) * 0.10);
+      } else if (this.phase === 'STORE') {
+        if (e.target?.closest?.('.ib-inv-carousel, .ib-modal-card')) return;
+        const dx = Math.abs(e.deltaX || 0) > Math.abs(e.deltaY || 0) ? e.deltaX : e.deltaY;
+        if (Math.abs(dx) > 0.2) {
+          if (e.cancelable) e.preventDefault();
+          this.storePortraitYawDeg += dx * 0.25;
+          this.renderer.camera.turntableYawDeg += dx * 0.25;
+          if (this.sceneActors.siris) {
+            const pos = this.sceneActors.siris.position;
+            const rot = Quat.setAxisAngle(
+              Quat.create(),
+              [0, 1, 0],
+              (this.storePortraitYawDeg * Math.PI) / 180
+            );
+            this.sceneActors.siris.setTransform(pos, rot, 1.0);
+          }
+        }
+      }
+    };
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+    if (this.uiRoot && typeof this.uiRoot.addEventListener === 'function') {
+      this.uiRoot.addEventListener('wheel', onWheel, { passive: false });
+    }
 
     let storeDragX = null;
     canvas.addEventListener('pointerdown', (e) => {
@@ -4387,6 +4472,13 @@ export class InfinityBladeGame {
         this.combatInput.drainIntents();
         this._stepArenaAIKnight(dt);
       }
+
+      // Sync contextual Mac keyboard state (`Space` Super / Stab, `Q`/`E` Magic) onto `combatInput`
+      this.combatInput.superReady = this.combatFSM.superMeter >= 100;
+      this.combatInput.stabActive = this.combatFSM.state === DUEL_STATES.STAB_OPPORTUNITY;
+      this.combatInput.magicEquipped = Boolean(
+        this.combatFSM.magicController?.hasCastableSpells?.()
+      );
 
       this.combatFSM.step(dt);
       if (!this.combatFSM) {

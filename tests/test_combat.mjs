@@ -1046,6 +1046,138 @@ test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitc
   pvpGame.destroy();
 });
 
+test('Cycle 04 First-Class Mac Keyboard + Right-Mouse Controls, spawnLootFountain & Deathless Boss Signature Clips', async () => {
+  const { InfinityBladeGame, resolveTitanSwingAnimAndSpeed } = await import('../public/js/main.js');
+  const { getTitanById } = await import('../public/js/data/enemies_db.js');
+
+  // 1) Mac Keyboard Bindings: A/Left Dodge, D/Right Dodge, S/Down/Shift Hold Block (with seamless Shift->A Dodge!),
+  //    Space contextual Clash/Stab/Super/Block, Q/E Magic Rune Canvas, Escape Pause/Resume, and Right-Mouse Hold Block!
+  const macInput = new CombatInputController({ viewportWidth: 960, viewportHeight: 540 });
+  macInput.keyDown('ShiftLeft', 0.10);
+  macInput.keyDown('KeyA', 0.15, true); // Pressing A while Shift is still held must Dodge Left (NEVER accidental slash!)
+  macInput.keyUp('ShiftLeft', 0.20);
+  macInput.keyUp('KeyA', 0.30);
+  let seq = macInput.drainIntents().map((i) => `${i.type}${i.side ? ':' + i.side : ''}`);
+  assert.deepEqual(seq, ['BLOCK_START', 'DODGE_START:LEFT', 'BLOCK_END', 'DODGE_END:LEFT']);
+
+  // Contextual Spacebar: Super when `superReady`, Clash Tap in `CLASH_QTE`, Stab Tap when `stabActive`!
+  macInput.superReady = true;
+  macInput.keyDown('Space', 1.0);
+  assert.equal(macInput.drainIntents()[0].type, 'SUPER_TAP');
+  macInput.superReady = false;
+  macInput.stabActive = true;
+  macInput.keyDown('Space', 1.2);
+  assert.equal(macInput.drainIntents()[0].type, 'STAB_KEY_TAP');
+  macInput.stabActive = false;
+  macInput.setMode('CLASH_QTE');
+  macInput.keyDown('Space', 1.4);
+  assert.equal(macInput.drainIntents()[0].type, 'CLASH_TAP');
+  macInput.setMode('COMBAT');
+
+  // Live Mac `Escape` Pause/Resume, `Q` Magic Rune fallback, & Right-Mouse (`button: 2`) Hold Block in `InfinityBladeGame`!
+  const listeners = new Map();
+  const winListeners = new Map();
+  const mockCanvas = {
+    clientWidth: 960,
+    clientHeight: 540,
+    width: 960,
+    height: 540,
+    ownerDocument: {
+      defaultView: {
+        addEventListener(t, fn) {
+          if (!winListeners.has(t)) winListeners.set(t, new Set());
+          winListeners.get(t).add(fn);
+        },
+        removeEventListener(t, fn) {
+          winListeners.get(t)?.delete(fn);
+        },
+      },
+    },
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 960, height: 540 }),
+    getContext: () => null,
+    addEventListener(t, fn) {
+      if (!listeners.has(t)) listeners.set(t, new Set());
+      listeners.get(t).add(fn);
+    },
+    removeEventListener(t, fn) {
+      listeners.get(t)?.delete(fn);
+    },
+  };
+  const emitWinKey = (type, code, key = '') => {
+    for (const fn of winListeners.get(type) || []) {
+      fn({ code, key, repeat: false, target: { tagName: 'BODY' }, preventDefault() {} });
+    }
+  };
+  const emitCanvasPtr = (type, init) => {
+    for (const fn of listeners.get(type) || []) {
+      fn({ clientX: 480, clientY: 270, cancelable: true, preventDefault() {}, ...init });
+    }
+  };
+
+  const game = new InfinityBladeGame({ canvas: mockCanvas, rng: () => 0.5 });
+  await game.boot({ searchParams: '?autostart=combat' });
+
+  // Escape toggles `combatPaused` ON and OFF cleanly!
+  assert.equal(game.combatPaused, false);
+  emitWinKey('keydown', 'Escape', 'Escape');
+  assert.equal(game.combatPaused, true, 'Escape must pause active combat');
+  emitWinKey('keydown', 'Escape', 'Escape');
+  assert.equal(game.combatPaused, false, 'Pressing Escape again must resume combat');
+
+  // Right-Mouse (`button: 2`) holds Shield Block & releases cleanly!
+  emitCanvasPtr('pointerdown', { button: 2, pointerId: 99 });
+  game.stepFrame(FIXED_DT);
+  assert.equal(game.combatFSM.block.held, true, 'Right-click hold on Mac mouse must raise Shield Block');
+  emitCanvasPtr('pointerup', { button: 2, pointerId: 99 });
+  game.stepFrame(FIXED_DT);
+  assert.equal(game.combatFSM.block.held, false, 'Releasing right-click must lower Shield Block');
+
+  // Pressing `Q` when Super < 100 opens `MAGIC_RUNE_CANVAS` (and `Escape` cancels it non-punitively!)
+  assert.ok(game.combatFSM.superMeter < 100);
+  emitWinKey('keydown', 'KeyQ', 'q');
+  game.stepFrame(FIXED_DT);
+  assert.equal(game.combatFSM.state, DUEL_STATES.MAGIC_RUNE_CANVAS, 'Mac Q key must open Magic Rune Canvas when Super < 100');
+  emitWinKey('keydown', 'Escape', 'Escape');
+  assert.notEqual(game.combatFSM.state, DUEL_STATES.MAGIC_RUNE_CANVAS, 'Escape inside Magic Rune Canvas must cancel cleanly');
+
+  // 2) `spawnLootFountain(pos, kind)` fires on Exploration Chest, Gold/Potion Pickup, & Obelisk!
+  const fountains = [];
+  game.renderer.vfx.spawnLootFountain = (pos, kind) => {
+    fountains.push({ pos: [...pos], kind });
+  };
+  await game.enterNode('NODE_02', { skipWalk: true });
+  game.handleCollectWorldLoot('chest_01', 'chest');
+  assert.equal(fountains.some((f) => f.kind === 'chest'), true, 'Opening chest must trigger spawnLootFountain(..., "chest")');
+  const firstPickup = game.slot.currentRun.spawnedPickupsByNode.NODE_02?.[0];
+  if (firstPickup) {
+    game.handleCollectWorldLoot(firstPickup.anchorId, firstPickup.kind === 'potion' ? 'potion' : 'gold');
+    assert.ok(fountains.length >= 2, 'Collecting world pickup must trigger spawnLootFountain');
+  }
+  game.destroy();
+
+  // 3) Deathless Boss Signature Clip Priority Mapping (`Raidriar_Helio_Tempest`, `ZeroMech_Hydraulic_Slam`, `Archarin_Mirror_Fury`)
+  const heavyFinisher = {
+    attackCategory: 'WEAPON_HEAVY',
+    trajectory: 'Up -> Down',
+    windupDurationSec: 0.92,
+    isFinalChainPip: true,
+    triggersBlockBreakOnFinal: true,
+  };
+  assert.equal(
+    resolveTitanSwingAnimAndSpeed(heavyFinisher, getTitanById('titan_07'), null).candidates[0],
+    'Raidriar_Helio_Tempest'
+  );
+  assert.equal(
+    resolveTitanSwingAnimAndSpeed(heavyFinisher, getTitanById('titan_28'), null).candidates[0],
+    'ZeroMech_Hydraulic_Slam'
+  );
+  assert.equal(
+    resolveTitanSwingAnimAndSpeed(heavyFinisher, getTitanById('titan_08'), null).candidates[0],
+    'Archarin_Mirror_Fury'
+  );
+});
+
+
 
 
 

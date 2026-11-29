@@ -1,14 +1,93 @@
 /**
  * Infinity Blade (2010, v1.0-v1.4) — Screen 02 & Credits: Cutscene Player & Pangean Subtitles
  * Plays real-time cutscene subtitle timelines (Scenes 1-8 from 03_world_story_and_progression.md),
- * triggers Pangean VO via WebAudioMixer, handles tap-to-reveal SKIP >>, and renders End Credits.
+ * renders fading top-left gold-filigree Chapter Title Plates, triggers Pangean VO via WebAudioMixer,
+ * handles tap-to-reveal SKIP >>, and renders End Credits.
  */
+
+import { CUTSCENES } from "../data/dialogue_pangean.js";
+
+export const CANONICAL_CHAPTER_PLATES = Object.freeze({
+  SCENE_01_PROLOGUE_INTRO: {
+    chapterTitle: "PROLOGUE • THE SACRIFICE",
+    chapterSubtitle: "THE DARK CITADEL — 20 YEARS EARLIER",
+  },
+  SCENE_01_EXECUTION: {
+    chapterTitle: "THE PRICE OF DEFIANCE",
+    chapterSubtitle: "THRONE OF RAIDRIAR",
+  },
+  SCENE_02_BLOODLINE_VOW: {
+    chapterTitle: "THE BLOODLINE AWAKENS",
+    chapterSubtitle: "OUTER APPROACH OF LANTIMOR",
+  },
+  SCENE_03_PLAYER_DEATH_MIDCASTLE: {
+    chapterTitle: "A FALLEN SCION",
+    chapterSubtitle: "CITADEL RAMPARTS",
+  },
+  SCENE_04A_THRONE_CONFRONTATION_FIRST: {
+    chapterTitle: "THE THRONE OF THE GOD KING",
+    chapterSubtitle: "HIGH SANCTUARY OF RAIDRIAR",
+  },
+  SCENE_04B_THRONE_CONFRONTATION_REBORN: {
+    chapterTitle: "THE THRONE OF THE GOD KING",
+    chapterSubtitle: "THE DEATHLESS REBORN",
+  },
+  SCENE_04C_THRONE_PLAYER_DEFEAT: {
+    chapterTitle: "THE CYCLE CLAIMS ANOTHER",
+    chapterSubtitle: "SANCTUARY OF RAIDRIAR",
+  },
+  SCENE_05_JOIN_ME_DISARM_PROMPT: {
+    chapterTitle: "THE SOVEREIGN'S GAMBIT",
+    chapterSubtitle: "THE CHOICE OF THE SACRIFICE",
+  },
+  SCENE_05A_ENDING_A_COMPLIANCE: {
+    chapterTitle: "ENDING A • THE NEW CHAMPION",
+    chapterSubtitle: "DOMINION OF THE GOD KING",
+  },
+  SCENE_05B_REFUSE_JOIN_PHASE_2: {
+    chapterTitle: "DEFIANCE OF THE BLOODLINE",
+    chapterSubtitle: "FINAL DUEL ON THE DAIS",
+  },
+  SCENE_06_ENDING_B_USURPER: {
+    chapterTitle: "THE USURPER ASCENDS",
+    chapterSubtitle: "CITADEL BEACONS AWAKENED",
+  },
+  SCENE_07A_OBELISK_ACTIVATE: {
+    chapterTitle: "THE DUNGEON OF SOULS",
+    chapterSubtitle: "SEAL OF THE ANCIENT DEATHLESS",
+  },
+  SCENE_07B_KUERO_INTRO: {
+    chapterTitle: "FIRST SEAL • KUERO",
+    chapterSubtitle: "SILENT BLADE OF LANTIMOR",
+  },
+  SCENE_07C_GORTOEL_INTRO: {
+    chapterTitle: "SECOND SEAL • GORTOEL",
+    chapterSubtitle: "THE FERAL COLOSSUS",
+  },
+  SCENE_07D_EALOSEUM: {
+    chapterTitle: "THIRD SEAL • EALOSEUM",
+    chapterSubtitle: "THE IMPRISONED DEATHLESS KING",
+  },
+  SCENE_08A_ZEROMECH_INTRO: {
+    chapterTitle: "THE REBIRTH CHAMBER",
+    chapterSubtitle: "ZERO MECH TACTICAL GUARDIAN",
+  },
+  SCENE_08B_ARCHARIN_REVEAL: {
+    chapterTitle: "THE REBIRTH CHAMBER",
+    chapterSubtitle: "SECRETS OF THE CLONING VAULT",
+  },
+  SCENE_08C_EARTH_MOON_HOLOGRAM: {
+    chapterTitle: "TRUE AWAKENING",
+    chapterSubtitle: "SHATTERED ORBIT • BEYOND THE CYCLE",
+  },
+});
 
 export class CutscenePlayer {
   constructor({ onAction = () => {}, audio = null } = {}) {
     this.onAction = onAction;
     this.audio = audio;
     this.el = null;
+    this._ffBtn = null;
     this.activeScene = null;
     this.lineIndex = 0;
     this.skipVisible = false;
@@ -108,6 +187,23 @@ export class CutscenePlayer {
     }, durMs);
   }
 
+  _resolveChapterPlate() {
+    const sc = this.activeScene;
+    if (!sc || sc.chapterTitle === null) return null;
+    const catScene = sc.id && CUTSCENES ? CUTSCENES[sc.id] : null;
+    const fallback = sc.id ? CANONICAL_CHAPTER_PLATES[sc.id] : null;
+    const chapterTitle =
+      sc.chapterTitle !== undefined
+        ? sc.chapterTitle
+        : (catScene?.chapterTitle ?? fallback?.chapterTitle ?? "");
+    const chapterSubtitle =
+      sc.chapterSubtitle !== undefined
+        ? sc.chapterSubtitle
+        : (catScene?.chapterSubtitle ?? fallback?.chapterSubtitle ?? "");
+    if (!chapterTitle && !chapterSubtitle) return null;
+    return { chapterTitle, chapterSubtitle };
+  }
+
   _renderCutsceneLine() {
     if (!this.el) return;
     const doc = this.el.ownerDocument;
@@ -125,6 +221,36 @@ export class CutscenePlayer {
     topNotchWrap.className = "ib-exp-top-center";
     topNotchWrap.style.zIndex = "26";
     topNotchWrap.innerHTML = `<div class="ib-top-sword-notch" aria-hidden="true"><svg viewBox="0 0 28 24" width="22" height="19" fill="none" stroke="#f2f8ff" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="19" x2="22" y2="4"/><line x1="7" y1="14" x2="11" y2="18"/><line x1="22" y1="19" x2="6" y2="4"/><line x1="21" y1="14" x2="17" y2="18"/></svg></div>`;
+
+    // Optional top-left fading gold-filigree Chapter Title Plate on cutscene intro beat (Cycle 04)
+    let chapterPlate = null;
+    if (this.lineIndex === 0) {
+      const plateMeta = this._resolveChapterPlate();
+      if (plateMeta) {
+        chapterPlate = doc.createElement("div");
+        chapterPlate.className = "ib-chapter-plate";
+        chapterPlate.setAttribute("aria-hidden", "true");
+
+        if (plateMeta.chapterTitle) {
+          const titleEl = doc.createElement("div");
+          titleEl.className = "ib-chapter-title";
+          titleEl.textContent = plateMeta.chapterTitle;
+          chapterPlate.appendChild(titleEl);
+        }
+
+        const ruleEl = doc.createElement("div");
+        ruleEl.className = "ib-chapter-rule";
+        ruleEl.innerHTML = `<svg class="ib-chapter-rule-diamond" viewBox="0 0 16 10" fill="none"><path d="M1 5 L8 1 L15 5 L8 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.34)"/></svg><span class="ib-chapter-rule-line"></span>`;
+        chapterPlate.appendChild(ruleEl);
+
+        if (plateMeta.chapterSubtitle) {
+          const subEl = doc.createElement("div");
+          subEl.className = "ib-chapter-subtitle";
+          subEl.textContent = plateMeta.chapterSubtitle;
+          chapterPlate.appendChild(subEl);
+        }
+      }
+    }
 
     const makeFiligreeRule = () => {
       const rule = doc.createElement("div");
@@ -176,18 +302,31 @@ export class CutscenePlayer {
       this.audio?.playSFX?.("ui_tap");
       this._finishScene(true);
     });
+    this._ffBtn = ffBtn;
 
-    this.el.append(catcher, topNotchWrap, botBar, ffBtn);
+    if (chapterPlate) {
+      this.el.append(catcher, topNotchWrap, chapterPlate, botBar, ffBtn);
+    } else {
+      this.el.append(catcher, topNotchWrap, botBar, ffBtn);
+    }
   }
 
   _revealSkipPill() {
     this.skipVisible = true;
-    this._renderCutsceneLine();
+    if (this._ffBtn) {
+      this._ffBtn.className = "ib-cutscene-ff-btn is-revealed";
+      this._ffBtn.textContent = "SKIP >>";
+    } else {
+      this._renderCutsceneLine();
+    }
     if (this._skipHideTimer) clearTimeout(this._skipHideTimer);
     this._skipHideTimer = setTimeout(() => {
       this.skipVisible = false;
       if (this.mode === "CUTSCENE" && this.el && !this.el.classList.contains("is-hidden")) {
-        this._renderCutsceneLine();
+        if (this._ffBtn) {
+          this._ffBtn.className = "ib-cutscene-ff-btn";
+          this._ffBtn.textContent = ">>";
+        }
       }
     }, 2500);
   }
