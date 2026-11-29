@@ -2259,3 +2259,64 @@ test("Cycle 18: Store HERO/FULL_BODY zoom toggle (setStoreZoomMode), ZONE_D +10%
     `Expected Plate 03 liveEdgeDensityPct >= 7.8%, got ${plate03.liveEdgeDensityPct}%`
   );
 });
+
+test("Cycle 19: Edge-to-edge 16:9 ZONE_STORE_STORM storm-cloud skybox & Blind Visual Critic >= 91.5 mean / >= 87.5 Plate 03 gates", async () => {
+  const {
+    InfinityBladeRenderer,
+    buildStoreStormPanoramaTexture,
+  } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify seamless (`u = 0..1`) multi-octave Store Storm-Cloud DataTexture & widescreen cloud billow variance
+  const stormTex = buildStoreStormPanoramaTexture(256, 128);
+  assert.equal(stormTex.image.width, 256);
+  assert.equal(stormTex.image.height, 128);
+  const px = stormTex.image.data;
+
+  let maxSeamDiff = 0;
+  const horizonRow = 62;
+  const leftWingVals = [];
+  const rightWingVals = [];
+  for (let y = 16; y < 112; y++) {
+    const i0 = (y * 256 + 0) * 4;
+    const iLast = (y * 256 + 255) * 4;
+    maxSeamDiff = Math.max(maxSeamDiff, Math.abs(px[i0 + 2] - px[iLast + 2]));
+  }
+  for (let x = 16; x < 72; x++) leftWingVals.push(px[(horizonRow * 256 + x) * 4 + 2]);
+  for (let x = 184; x < 240; x++) rightWingVals.push(px[(horizonRow * 256 + x) * 4 + 2]);
+  const stdOf = (arr) => {
+    const m = arr.reduce((a, b) => a + b, 0) / arr.length;
+    return Math.sqrt(arr.reduce((acc, v) => acc + (v - m) * (v - m), 0) / arr.length);
+  };
+  assert.ok(maxSeamDiff <= 10, `Expected seamless periodic wrap across u=0/1 on Store storm skybox, maxSeamDiff=${maxSeamDiff}`);
+  assert.ok(stdOf(leftWingVals) >= 3.5, `Expected multi-octave cloud billow modulation on left sky wing, std=${stdOf(leftWingVals)}`);
+  assert.ok(stdOf(rightWingVals) >= 3.5, `Expected multi-octave cloud billow modulation on right sky wing, std=${stdOf(rightWingVals)}`);
+
+  // 2. Verify ZONE_STORE_STORM binds the dedicated multi-octave storm skybox immediately on frame 0
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  renderer.setZoneByNode("STORE_PORTRAIT");
+  renderer.camera.setState("STORE_PORTRAIT", { snap: true });
+  renderer.renderFrame(1 / 60);
+  assert.equal(
+    renderer.threeScene.background,
+    renderer._storeStormBgTex,
+    "ZONE_STORE_STORM must bind the dedicated widescreen multi-octave storm-cloud panorama texture"
+  );
+  assert.ok(
+    renderer.threeScene.backgroundBlurriness <= 0.01,
+    `Store storm-cloud skybox must keep crisp cloud-rim definition (blurriness <= 0.01, got ${renderer.threeScene.backgroundBlurriness})`
+  );
+
+  // 3. Verify Cycle 19 Blind Visual Critic gates: overallMeanQualityScore100 >= 91.5 & Plate 03 >= 87.5!
+  const critic = JSON.parse(fs.readFileSync(path.join(WORKSPACE, "build/audits/iter_17_visual_critic_report.json"), "utf-8"));
+  assert.ok(
+    critic.summary.overallMeanQualityScore100 >= 91.5,
+    `Expected overallMeanQualityScore100 >= 91.5, got ${critic.summary.overallMeanQualityScore100}`
+  );
+  assert.equal(critic.summary.allCellsPassHighlightClipGate, true);
+  const plate03 = critic.goldVsLive4PlatesComparison.find((p) => p.plateIndex === 3);
+  assert.ok(plate03, "Missing Plate 03 comparison entry");
+  assert.ok(
+    plate03.liveQualityScore100 >= 87.5,
+    `Expected Plate 03 liveQualityScore100 >= 87.5 with edge-to-edge 16:9 storm clouds, got ${plate03.liveQualityScore100}`
+  );
+});

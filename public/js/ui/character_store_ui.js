@@ -68,6 +68,15 @@ export function computeItemStatDeltas(candidateItem, equippedItem = null) {
   return out;
 }
 
+export function computeRespecGoldCost(respecCount = 0) {
+  return 100000 * Math.pow(2, Math.max(0, Math.trunc(Number(respecCount) || 0)));
+}
+
+export function computeStorePotionPrice(ngPlusCycle = 0, potionType = "full") {
+  const base = potionType === "small" ? 150 : 500;
+  return Math.round(base * Math.pow(1.25, Math.max(0, Math.trunc(Number(ngPlusCycle) || 0))));
+}
+
 export class CharacterStoreUI {
   constructor({ onAction = () => {}, audio = null } = {}) {
     this.onAction = onAction;
@@ -359,49 +368,70 @@ export class CharacterStoreUI {
   _buildStatsBody(doc) {
     const s = this.state;
     const wrap = doc.createElement("div");
-    wrap.style.cssText = "flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:10px 2px;touch-action:pan-y;";
+    wrap.style.cssText = "flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px 2px;touch-action:pan-y;";
+
+    const unspentPts = Math.max(0, Number(s.unspentSkillPoints ?? s.unspentStatPoints ?? 0));
+    const allocMap = s.allocatedStats || s.stats || { health: 0, attack: 0, shield: 0, magic: 0 };
+    const allocatedTotal =
+      Math.max(0, Number(allocMap.health || 0)) +
+      Math.max(0, Number(allocMap.attack || 0)) +
+      Math.max(0, Number(allocMap.shield || 0)) +
+      Math.max(0, Number(allocMap.magic || 0));
 
     const ngStr = s.ngPlusCycle > 0 ? ` • NG+${s.ngPlusCycle}` : "";
     const info = doc.createElement("div");
-    info.style.cssText = "padding:8px 10px;background:rgba(8,14,22,0.82);border:1px solid rgba(120,165,205,0.35);border-radius:6px;font-size:0.76rem;";
+    info.style.cssText = "padding:7px 10px;background:rgba(8,14,22,0.82);border:1px solid rgba(120,165,205,0.35);border-radius:6px;font-size:0.74rem;";
     info.innerHTML = `
       <div style="font-family:var(--ib-font-display);font-weight:800;color:var(--ib-gold-bright);">
         BLOODLINE ${s.bloodline}${ngStr} • LEVEL ${s.level}
       </div>
-      <div style="color:var(--ib-shield-soft);margin-top:3px;">
-        HP: ${Math.ceil(s.playerHP)} / ${Math.ceil(s.playerMaxHP)} • XP: ${Number(s.xpCurrent).toLocaleString()} / ${Number(s.xpNextLevel).toLocaleString()}
+      <div style="color:var(--ib-shield-soft);margin-top:2px;">
+        HP: ${Math.ceil(s.playerHP)} / ${Math.ceil(s.playerMaxHP)} • XP: ${Number(s.xpCurrent).toLocaleString("en-US")} / ${Number(s.xpNextLevel).toLocaleString("en-US")}
       </div>
-      <div style="color:var(--ib-mastery-green);font-weight:800;margin-top:3px;">
-        UNSPENT SKILL POINTS: ${s.unspentStatPoints}
+      <div style="color:${unspentPts > 0 ? "var(--ib-mastery-green)" : "var(--ib-text-silver)"};font-weight:800;margin-top:2px;">
+        UNSPENT SKILL POINTS: ${unspentPts}
       </div>
     `;
     wrap.appendChild(info);
 
-    const totalHP = (s.totalStats?.health ?? 10) * 60;
-    const magicMult = (1.0 + 0.01 * Math.max(0, (s.totalStats?.magic ?? 10) - 10)).toFixed(2);
+    const hStat = Number(s.totalStats?.health ?? 10);
+    const aStat = Number(s.totalStats?.attack ?? 14);
+    const shStat = Number(s.totalStats?.shield ?? 19);
+    const mStat = Number(s.totalStats?.magic ?? 10);
+    const totalHP = hStat * 60;
+    const magicMult = (1.0 + 0.01 * Math.max(0, mStat - 10)).toFixed(2);
+
     const statDefs = [
-      { key: "health", label: "HEALTH", val: `${s.totalStats?.health ?? 10} (${totalHP} HP)`, sub: "+60 HP / pt", col: "#ff6e6e" },
-      { key: "attack", label: "ATTACK", val: `${s.totalStats?.attack ?? 14}`, sub: "+1 Phys DMG / pt", col: "#e4eef8" },
-      { key: "shield", label: "SHIELD", val: `${s.totalStats?.shield ?? 19}`, sub: "+1 Shield HP / pt", col: "#5fe1ff" },
-      { key: "magic", label: "MAGIC", val: `${s.totalStats?.magic ?? 10} (${magicMult}x)`, sub: "+1% >10 & CD", col: "#bce4ff" },
+      { key: "health", label: "HEALTH", val: `${hStat} (${totalHP} HP)`, perPt: "+60 HP/pt", nextPreview: `-> ${totalHP + 60} HP`, col: "#ff6e6e" },
+      { key: "attack", label: "ATTACK", val: `${aStat}`, perPt: "+1 ATK/pt", nextPreview: `-> ${aStat + 1} ATK`, col: "#e4eef8" },
+      { key: "shield", label: "SHIELD", val: `${shStat}`, perPt: "+2 SHD/pt", nextPreview: `-> ${shStat + 2} SHD`, col: "#5fe1ff" },
+      { key: "magic", label: "MAGIC", val: `${mStat} (${magicMult}x)`, perPt: "+1 MAG/pt", nextPreview: `-> ${mStat + 1} MAG`, col: "#bce4ff" },
     ];
 
     for (const st of statDefs) {
       const row = doc.createElement("div");
-      row.style.cssText = "display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:6px 10px;background:rgba(8,14,22,0.85);border:1px solid rgba(120,150,180,0.4);border-radius:6px;";
+      row.className = `ib-stat-alloc-row${unspentPts <= 0 ? " is-locked" : ""}`;
+      row.setAttribute("data-stat-row", st.key);
       row.innerHTML = `
-        <div>
-          <div style="font-family:var(--ib-font-display);font-weight:800;font-size:0.8rem;color:${st.col};">${st.label}</div>
-          <div style="font-size:0.65rem;color:var(--ib-text-silver);">${st.sub}</div>
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-family:var(--ib-font-display);font-weight:800;font-size:0.78rem;color:${st.col};">${st.label}</span>
+            <span class="ib-stat-per-pt-pill" data-stat-per-pt="${st.key}">${st.perPt}</span>
+          </div>
+          <div style="font-size:0.62rem;color:var(--ib-text-silver);margin-top:1px;">
+            ${unspentPts > 0 ? `Next pt ${st.nextPreview}` : "0 Skill Points available"}
+          </div>
         </div>
-        <div style="font-family:var(--ib-font-num);font-weight:800;font-size:0.84rem;">${st.val}</div>
+        <div style="font-family:var(--ib-font-num);font-weight:800;font-size:0.82rem;white-space:nowrap;">${st.val}</div>
       `;
       const addBtn = doc.createElement("button");
-      addBtn.className = "ib-btn";
-      addBtn.style.cssText = "padding:4px 10px;font-size:0.78rem;border-color:var(--ib-mastery-green);background:#1b5230;";
-      addBtn.disabled = s.unspentStatPoints <= 0;
+      addBtn.type = "button";
+      addBtn.className = `ib-btn ib-stat-plus-btn${unspentPts <= 0 ? " is-disabled" : ""}`;
+      addBtn.setAttribute("data-alloc-stat", st.key);
+      addBtn.disabled = unspentPts <= 0;
       addBtn.textContent = "+";
       addBtn.addEventListener("click", () => {
+        if (addBtn.disabled) return;
         this.audio?.playSFX?.("ui_equip");
         this.onAction("ALLOCATE_STAT_POINT", { stat: st.key });
       });
@@ -409,32 +439,91 @@ export class CharacterStoreUI {
       wrap.appendChild(row);
     }
 
-    const utilRow = doc.createElement("div");
-    utilRow.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;";
+    const potionCap = Math.max(1, Number(s.maxPotions ?? s.potionCap ?? 5));
+    const carriedPotions = Math.max(0, Number(s.potions ?? 0));
+    const isPotionFull = carriedPotions >= potionCap;
+    const potionPrice = Number(s.potionPrice ?? computeStorePotionPrice(s.ngPlusCycle || 0, "full"));
+    const canBuyPotion = !isPotionFull && Number(s.gold || 0) >= potionPrice;
+
+    const potionSection = doc.createElement("div");
+    potionSection.className = "ib-stats-util-stack";
+
+    const buyPotBtn = doc.createElement("button");
+    buyPotBtn.type = "button";
+    buyPotBtn.className = `ib-btn ib-potion-buy-btn${!isPotionFull && Number(s.gold || 0) < potionPrice ? " is-unaffordable" : ""}`;
+    buyPotBtn.setAttribute("data-buy-potion", "true");
+    buyPotBtn.disabled = !canBuyPotion;
+    if (isPotionFull) {
+      buyPotBtn.innerHTML = `<span>POTIONS ${carriedPotions} / ${potionCap}</span> <span class="ib-potion-full-badge" data-potion-full-badge>FULL (${carriedPotions}/${potionCap})</span>`;
+    } else {
+      buyPotBtn.innerHTML = `<span>POTIONS ${carriedPotions} / ${potionCap}</span> <span class="ib-potion-price-tag">+1 (${potionPrice.toLocaleString("en-US")} GOLD)</span>`;
+    }
+    buyPotBtn.addEventListener("click", () => {
+      if (buyPotBtn.disabled) return;
+      this.audio?.playSFX?.("loot_potion");
+      this.onAction("BUY_POTION", { potionType: "full", price: potionPrice });
+    });
 
     const potBtn = doc.createElement("button");
+    potBtn.type = "button";
     potBtn.className = "ib-btn ib-btn-crimson";
-    potBtn.style.cssText = "flex:1;padding:6px 8px;font-size:0.7rem;";
-    potBtn.disabled = !(s.potions > 0 && s.playerHP < s.playerMaxHP);
-    potBtn.textContent = `USE POTION (x${s.potions})`;
+    potBtn.setAttribute("data-use-potion", "true");
+    potBtn.style.cssText = "padding:5px 8px;font-size:0.68rem;";
+    potBtn.disabled = !(carriedPotions > 0 && s.playerHP < s.playerMaxHP);
+    potBtn.textContent = `USE POTION (x${carriedPotions})`;
     potBtn.addEventListener("click", () => {
+      if (potBtn.disabled) return;
       this.audio?.playSFX?.("loot_potion");
       this.onAction("USE_POTION_OUT_OF_COMBAT", {});
     });
 
-    const restatCost = 100000 * Math.pow(2, s.restatCount || 0);
+    const respecCount = Math.max(0, Number(s.respecCount ?? s.restatCount ?? 0));
+    const restatCost = computeRespecGoldCost(respecCount);
+    const isRespecDisabled = Number(s.gold || 0) < restatCost || allocatedTotal <= 0;
     const respecBtn = doc.createElement("button");
-    respecBtn.className = "ib-btn";
-    respecBtn.style.cssText = "padding:6px 8px;font-size:0.7rem;";
-    respecBtn.disabled = s.gold < restatCost;
-    respecBtn.textContent = `RESET (${(restatCost / 1000).toFixed(0)}k)`;
+    respecBtn.type = "button";
+    respecBtn.className = `ib-btn ib-respec-btn${isRespecDisabled ? " is-unaffordable" : ""}`;
+    respecBtn.setAttribute("data-respec-stats", "true");
+    respecBtn.disabled = isRespecDisabled;
+    respecBtn.textContent = `RESET STATS — ${restatCost.toLocaleString("en-US")} GOLD`;
     respecBtn.addEventListener("click", () => {
-      this.audio?.playSFX?.("ui_equip");
-      this.onAction("RESPEC_STATS", { cost: restatCost });
+      if (respecBtn.disabled) return;
+      this.audio?.playSFX?.("ui_mastered");
+
+      // Show emerald "SKILL POINTS REFUNDED" toast in root `.ib-achievement-toast` if mounted
+      let root = this.el;
+      while (root?.parentNode) root = root.parentNode;
+      const toastEl = root?.querySelector?.(".ib-achievement-toast") || null;
+      if (toastEl) {
+        toastEl.innerHTML = "";
+        toastEl.classList.remove("is-hidden", "is-crimson", "is-key-prompt");
+        toastEl.classList.add("is-emerald");
+        const orb = doc.createElement("span");
+        orb.className = "ib-ach-trophy-orb";
+        orb.setAttribute("aria-hidden", "true");
+        orb.textContent = "✓";
+        const copy = doc.createElement("span");
+        copy.className = "ib-ach-copy";
+        const kicker = doc.createElement("span");
+        kicker.className = "ib-ach-kicker";
+        kicker.textContent = "LINEAGE STAT RESPEC";
+        const headline = doc.createElement("span");
+        headline.className = "ib-ach-headline";
+        headline.textContent = "SKILL POINTS REFUNDED";
+        copy.append(kicker, headline);
+        toastEl.append(orb, copy);
+        toastEl.style.display = "flex";
+      }
+
+      this.onAction("RESPEC_STATS", { cost: restatCost, refundedPoints: allocatedTotal });
     });
 
-    utilRow.append(potBtn, respecBtn);
-    wrap.appendChild(utilRow);
+    const potionRow = doc.createElement("div");
+    potionRow.style.cssText = "display:flex;gap:6px;align-items:stretch;";
+    buyPotBtn.style.flex = "1";
+    potionRow.append(buyPotBtn, potBtn);
+    potionSection.append(potionRow, respecBtn);
+    wrap.appendChild(potionSection);
     return wrap;
   }
 

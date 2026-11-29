@@ -2653,5 +2653,273 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   assert.equal(ownedFinal.length, 146, `Expected 146/146 canonical items owned simultaneously, got ${ownedFinal.length}`);
 });
 
+test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue -> BL -10 -> Endings A/B/C -> NG+ Item^2 -> 15-Wave Survivor -> 6-Titan PvP: 15/15 Achievements & 18/18 Cutscenes)', async () => {
+  const { ALL_18_CUTSCENE_IDS, CutsceneDirector } = await import('../public/js/game/cutscene_director.js');
+  const { buyStoreItem } = await import('../public/js/game/progression_xp.js');
+  const {
+    ExplorationController,
+    claimSoulCellBossDrop,
+    summarizeCareerSaveSlot,
+    syncSlotOwnedItemTables,
+  } = await import('../public/js/world/exploration_controller.js');
+
+  // Dedicated persistent storage backing ONE single career slot (`slotIndex = 0`) across 6 JSON round-trip checkpoints!
+  const backingMap = new Map();
+  const storage = {
+    getItem: (k) => (backingMap.has(k) ? backingMap.get(k) : null),
+    setItem: (k, v) => backingMap.set(String(k), String(v)),
+    removeItem: (k) => backingMap.delete(k),
+    clear: () => backingMap.clear(),
+  };
+  const saveSys = new SaveSystem(storage);
+  const director = new CutsceneDirector({});
+  const experiencedCutsceneIds = new Set();
+
+  const playAndVerifyCutscene = async (sceneOrId) => {
+    const snap0 = await director.mountScene(sceneOrId);
+    assert.ok(snap0.activeSceneId && ALL_18_CUTSCENE_IDS.includes(snap0.activeSceneId));
+    const snapMid = director.update(0.35);
+    assert.ok(Number.isFinite(snapMid.camera.fovDeg) && Number.isFinite(snapMid.lighting.ambientBoost));
+    experiencedCutsceneIds.add(snap0.activeSceneId);
+    director.disposeScene();
+  };
+
+  let roundTripCount = 0;
+  const checkpointSaveRoundTrip = (activeSlot, label) => {
+    syncSlotOwnedItemTables(activeSlot);
+    saveSys.saveSlot(0, activeSlot);
+    const jsonPayload = saveSys.exportSlotJSON(0);
+    assert.ok(typeof jsonPayload === 'string' && jsonPayload.length > 200, `${label} export JSON must be valid`);
+    const reimported = saveSys.importSlotJSON(0, jsonPayload);
+    assert.equal(reimported.ok, true, `${label} importSlotJSON must succeed cleanly`);
+    const reloaded = saveSys.loadSlot(0);
+    const health = summarizeCareerSaveSlot(reloaded, [...experiencedCutsceneIds]);
+    assert.equal(health.valid, true, `${label} career health invalid: ${health.nonFiniteFields.join(', ')}`);
+    roundTripCount += 1;
+    return reloaded;
+  };
+
+  let slot = saveSys.loadSlot(0) || createFreshSaveSlot(0);
+  saveSys.saveSlot(0, slot);
+
+  /* ========================================================================
+   * PHASE 1: Prologue Sacrifice -> Negative Bloodline -1..-10 -> Restart BL 1
+   * ======================================================================== */
+  await playAndVerifyCutscene('SCENE_01_PROLOGUE_INTRO');
+  triggerNegativeBloodlineFromPrologue(slot, { counterHitsLanded: 0 });
+  assert.equal(slot.bloodline, -1);
+  assert.ok(slot.unlockedAchievements.ach_howd_you_do_that, '1/15 Howd You Do That?');
+  assert.equal(slot.darkMechLoanActive, true);
+
+  // Fall across Negative Bloodlines -1 -> -10, experiencing both Mid-Castle Death (SCENE_03) & Throne Death (SCENE_04C)!
+  while (slot.bloodline > -10) {
+    if (slot.bloodline === -5) {
+      slot.currentNodeId = 'NODE_11';
+    }
+    const dRes = handlePlayerDeath(slot);
+    await playAndVerifyCutscene(dRes.deathCutscene);
+  }
+  assert.equal(slot.bloodline, -10);
+  assert.equal(slot.darkMechUnlocked, true);
+  assert.ok(slot.unlockedAchievements.ach_delved_too_deeply, '2/15 Delved Too Deeply');
+  slot = checkpointSaveRoundTrip(slot, 'Checkpoint 1: Post-Bloodline -10');
+
+  // Complete Prologue Execution & Tutorial -> Restart Bloodline 1!
+  await playAndVerifyCutscene('SCENE_01_EXECUTION');
+  restartBloodlineOne(slot);
+  completePrologueNormal(slot, { seed: 77 });
+  await playAndVerifyCutscene('SCENE_02_BLOODLINE_VOW');
+  assert.equal(slot.bloodline, 1);
+  assert.equal(slot.darkMechUnlocked, true, 'Dark Mech permanent Store unlock must survive Restart BL 1');
+  assert.ok(slot.unlockedAchievements.ach_training_day, '3/15 Training Day');
+
+  /* ========================================================================
+   * PHASE 2: Bloodline 1 Climb -> Ending A -> Scion Climb -> Ending B (wpn_43)
+   * ======================================================================== */
+  const walkUpperCastle = (collectEverything = false) => {
+    for (let idx = 0; idx < MAX_LOOT_UPPER_ROUTE.length; idx += 1) {
+      const nid = MAX_LOOT_UPPER_ROUTE[idx];
+      if (idx > 0) advanceToCastleNode(slot, nid);
+      if (collectEverything) {
+        const pickups = slot.currentRun.spawnedPickupsByNode[nid] || [];
+        for (const p of pickups) {
+          assert.equal(collectWorldPickup(slot, nid, p.anchorId).collected, true);
+        }
+        if (CASTLE_NODES[nid].chest?.type === 'free_wooden') {
+          assert.equal(openCastleChest(slot, nid, { rng: () => 0.85 }).opened, true);
+        }
+      }
+      if (nid !== 'NODE_11' && CASTLE_NODES[nid].encounter) {
+        recordNodeVictory(slot, nid);
+        if (collectEverything && CASTLE_NODES[nid].chest?.type === 'guarded_ornate' && !CASTLE_NODES[nid].chest.autoOpenOnVictory) {
+          assert.equal(openCastleChest(slot, nid, { rng: () => 0.85 }).opened, true);
+        }
+      }
+    }
+  };
+
+  // Bloodline 1: Reach Raidriar (`SCENE_04A`) -> `<=33% HP` (`SCENE_05`) -> Join God King (`SCENE_05A`, Ending A)!
+  walkUpperCastle(false);
+  assert.equal(slot.currentNodeId, 'NODE_11');
+  await playAndVerifyCutscene(selectThroneConfrontationCutscene({
+    godKingKills: slot.godKingKillsTotal,
+    equippedWeaponId: slot.equipped.weapon,
+  }));
+  await playAndVerifyCutscene('SCENE_05_JOIN_ME_DISARM_PROMPT');
+  const endARes = resolveGodKingMidFightChoice(slot, 'CHOICE_JOIN_RAIDRIAR');
+  await playAndVerifyCutscene(endARes.cutscene);
+  assert.equal(endARes.endingCode, 'ENDING_A');
+  assert.equal(slot.bloodline, 2);
+  assert.ok(slot.unlockedAchievements.ach_not_in_kansas, '4/15 Not In Kansas');
+  assert.ok(slot.unlockedAchievements.ach_circle_of_life, '5/15 Circle of Life');
+  slot = checkpointSaveRoundTrip(slot, 'Checkpoint 2: Post-Ending A');
+
+  // Bloodline 2 Scion: 100% Upper-Castle Loot Sweep (`ach_waste_not_want_not`) -> Refuse Raidriar (`SCENE_05B`) -> Ending B (`SCENE_06`)!
+  walkUpperCastle(true);
+  await playAndVerifyCutscene('SCENE_05_JOIN_ME_DISARM_PROMPT');
+  const refuseRes = resolveGodKingMidFightChoice(slot, 'CHOICE_RECLAIM_SWORD');
+  await playAndVerifyCutscene(refuseRes.cutscene);
+  assert.equal(refuseRes.resumesCombatPhase2, true);
+  const endBRes = completeGodKingVictory(slot);
+  await playAndVerifyCutscene(endBRes.cutscene);
+  assert.equal(slot.bloodline, 3);
+  assert.equal(slot.defeatedGodKing, true);
+  assert.ok(slot.unlockedAchievements.ach_waste_not_want_not, '6/15 Waste Not, Want Not');
+  assert.ok(slot.unlockedAchievements.ach_now_stay_down, '7/15 Now Stay Down!');
+  slot = checkpointSaveRoundTrip(slot, 'Checkpoint 3: Post-Ending B');
+
+  /* ========================================================================
+   * PHASE 3: Reborn Raidriar (5 Kills) -> Obelisk -> 3 Soul Cells -> Ending C -> NG+ (Item^2)
+   * ======================================================================== */
+  // Slay Reborn Raidriar (`SCENE_04B`) 4 more times (`godKingKillsTotal === 5`, `bloodline === 7 >= 5`)!
+  while ((slot.godKingKillsTotal ?? 0) < 5) {
+    walkUpperCastle(false);
+    const rebornScene = selectThroneConfrontationCutscene({
+      godKingKills: slot.godKingKillsTotal,
+      equippedWeaponId: slot.equipped.weapon,
+    });
+    assert.equal(rebornScene.id, 'SCENE_04B_THRONE_CONFRONTATION_REBORN');
+    await playAndVerifyCutscene(rebornScene);
+    completeGodKingVictory(slot);
+  }
+  assert.ok(slot.unlockedAchievements.ach_royal_bloodline, '8/15 Royal Bloodline');
+  assert.ok(slot.unlockedAchievements.ach_usurper, '9/15 Usurper');
+
+  // Purchase & equip `wpn_43` (*The Infinity Blade*) from Store, descend Stone Well (`NODE_02 -> 12 -> 13 -> 14A`), and unseal Obelisk!
+  slot.gold += 1_500_000;
+  const buyIB = buyStoreItem(slot, 'wpn_43', { autoEquip: true });
+  assert.equal(buyIB.ok, true, 'The Infinity Blade (wpn_43) must purchase cleanly after Ending B');
+  syncSlotOwnedItemTables(slot);
+
+  recordNodeVictory(slot, 'NODE_01');
+  advanceToCastleNode(slot, 'NODE_02');
+  recordNodeVictory(slot, 'NODE_02');
+  advanceToCastleNode(slot, 'NODE_12'); // Stone Well Dungeon Descent!
+  recordNodeVictory(slot, 'NODE_12');
+  advanceToCastleNode(slot, 'NODE_13');
+  recordNodeVictory(slot, 'NODE_13');
+  advanceToCastleNode(slot, 'NODE_14A');
+
+  const ctrl = new ExplorationController({ slot });
+  const obRes = ctrl.activateObelisk();
+  assert.equal(obRes.unlocked, true);
+  await playAndVerifyCutscene(obRes.cutscene);
+  assert.ok(slot.unlockedAchievements.ach_prison_break, '10/15 Prison Break');
+
+  // Slay Kuero (`NODE_15`), Gortoel (`NODE_16`), and Ealoseum (`NODE_17`), claiming all 3 Dragoor relics!
+  for (const [cellNode, introScene, expectedDrop] of [
+    ['NODE_15', 'SCENE_07B_KUERO_INTRO', 'rng_17'],
+    ['NODE_16', 'SCENE_07C_GORTOEL_INTRO', 'shd_25'],
+    ['NODE_17', 'SCENE_07D_EALOSEUM', 'wpn_44'],
+  ]) {
+    ctrl.navigateTo(cellNode);
+    await playAndVerifyCutscene(introScene);
+    const dropRes = claimSoulCellBossDrop(slot, cellNode);
+    assert.equal(dropRes.itemId, expectedDrop);
+    ctrl.navigateTo('NODE_14A');
+  }
+  assert.ok(slot.unlockedAchievements.ach_king_slayer, '11/15 King Slayer');
+
+  // Enter `NODE_18` Rebirth Chamber: Zero Mech (`SCENE_08A`) -> Zero-Heal Archarin (`SCENE_08B`) -> True Awakening (`SCENE_08C`)!
+  ctrl.navigateTo('NODE_18');
+  await playAndVerifyCutscene('SCENE_08A_ZEROMECH_INTRO');
+  const bruisedPostZeroMechHP = Math.floor(slot.maxHP * 0.74);
+  slot.currentHP = bruisedPostZeroMechHP;
+  await playAndVerifyCutscene('SCENE_08B_ARCHARIN_REVEAL');
+  assert.equal(slot.currentHP, bruisedPostZeroMechHP, 'Zero Mech -> Archarin transition must enforce zero auto-heal');
+
+  const endCRes = completeRebirthChamberVictory(slot);
+  await playAndVerifyCutscene(endCRes.cutscene);
+  assert.ok(slot.unlockedAchievements.ach_all_good_things, '12/15 All Good Things...');
+  slot = checkpointSaveRoundTrip(slot, 'Checkpoint 4: Post-Ending C');
+
+  // Enter `NewGame+` (`ngPlusCycle === 1`), achieve `Item^2` re-mastery on `wpn_01`, and complete an NG+ Bloodline (`ach_new_mastery`)!
+  // First master `wpn_01` in Cycle 0 if not yet mastered, or master directly inside NG+ Cycle 1 (`Item^2`)!
+  startNewGamePlus(slot);
+  assert.equal(slot.ngPlusCycle, 1);
+  slot.gold += 500_000;
+  slot.itemProgress.wpn_01.masteryCount = 1; // Mastered in Original Cycle
+  slot.itemProgress.wpn_01.masteredCycle = 0;
+  const remasterRes = masterItemWithGold(slot, 'wpn_01');
+  assert.equal(remasterRes.ok, true);
+  assert.equal(slot.itemProgress.wpn_01.masteryCount, 2, 'NewGame+ must support Item^2 re-mastery');
+  handlePlayerDeath(slot); // Completes NG+ Bloodline 1 -> NG+ Bloodline 2 (`ach_new_mastery`)!
+  assert.ok(slot.unlockedAchievements.ach_new_mastery, '13/15 New Mastery');
+  slot = checkpointSaveRoundTrip(slot, 'Checkpoint 5: Post-NewGame+ Item^2');
+
+  /* ========================================================================
+   * PHASE 4: 15-Wave Arena Survivor (`ach_survivor`) & 6-Titan 1v1 PvP (`ach_titan_master`)
+   * ======================================================================== */
+  const survivor = new SurvivorArenaSession(slot, { seed: 1919 });
+  let runningHP = survivor.persistentHP;
+  for (let w = 1; w <= 15; w += 1) {
+    const wSpec = survivor.getCurrentWaveSpec();
+    assert.equal(wSpec.wave, w);
+    assert.equal(wSpec.isMilestoneBoss, w % 5 === 0);
+    runningHP = Math.max(120, runningHP - 12);
+    const wRes = survivor.completeWave({ remainingPlayerHP: runningHP, maxShieldHP: 25 });
+    assert.equal(wRes.survived, true);
+    assert.equal(wRes.persistentHP, runningHP, 'Survivor must preserve exact non-regenerated HP');
+    assert.equal(wRes.shieldHP, 25, 'Survivor must refill Shield 100% between waves');
+  }
+  assert.equal(slot.bestSurvivorWave, 15);
+  assert.ok(slot.unlockedAchievements.ach_survivor, '14/15 Survivor');
+
+  // 1v1 Multiplayer Match exercising all 6 Playable Titans (`MP_PLAYABLE_TITANS`) & winning 4-2 (`ach_titan_master`)!
+  const mpMatch = new MultiplayerArenaMatch(slot, { playerRole: 'knight' });
+  assert.equal(mpMatch.getPlayableTitans().length, 6);
+  mpMatch.titanGold = 25_000;
+  for (const pt of MP_PLAYABLE_TITANS) {
+    const sel = mpMatch.selectPlayableTitan(pt.titanId);
+    assert.equal(sel.unlocked && sel.selected, true, `Playable Titan ${pt.titanId} must unlock & select in PvP`);
+  }
+  for (const roundWinner of ['knight', 'titan', 'knight', 'titan', 'knight', 'knight']) {
+    mpMatch.recordRoundResult(roundWinner);
+  }
+  assert.equal(mpMatch.matchWinner, 'knight');
+  assert.equal(slot.multiplayerMatchesWon, 1);
+  assert.ok(slot.unlockedAchievements.ach_titan_master, '15/15 Titan Master');
+
+  /* ========================================================================
+   * FINAL GATE: Full-Bundle JSON Round-Trip + 15/15 Achievements + 18/18 Cutscenes
+   * ======================================================================== */
+  saveSys.saveSlot(0, slot);
+  const fullBundle = saveSys.exportAllSlotsBundleJSON();
+  storage.clear();
+  assert.equal(saveSys.importAllSlotsBundleJSON(fullBundle).ok, true);
+  const finalSlot = checkpointSaveRoundTrip(saveSys.loadSlot(0), 'Checkpoint 6: Final Career Bundle');
+
+  const finalSummary = summarizeCareerSaveSlot(finalSlot, [...experiencedCutsceneIds]);
+  assert.equal(roundTripCount, 6, 'Must verify 6 SaveSystem JSON persistence round-trips across career');
+  assert.equal(finalSummary.valid, true);
+  assert.deepEqual(finalSummary.nonFiniteFields, []);
+  assert.equal(finalSummary.achievementsUnlocked, 15, `Missing achievements: ${finalSummary.missingAchievementIds.join(', ')}`);
+  assert.equal(finalSummary.achievementPointsEarned, TOTAL_ACHIEVEMENT_POINTS);
+  assert.equal(finalSummary.cutscenesExperienced, 18, `Missing cutscenes: ${finalSummary.missingCutsceneIds.join(', ')}`);
+  assert.equal(finalSummary.bestSurvivorWave, 15);
+  assert.equal(finalSummary.multiplayerMatchesWon, 1);
+});
+
+
 
 

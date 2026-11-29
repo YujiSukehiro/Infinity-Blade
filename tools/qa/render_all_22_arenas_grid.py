@@ -519,6 +519,11 @@ def render_arena_cell(
     srgb = np.power(np.clip(mapped, 0.0, 1.0), 1.0 / 2.2)
     if ssaa > 1:
         srgb = srgb.reshape((cell_h, ssaa, cell_w, ssaa, 3)).mean(axis=(1, 3))
+    # Cycle 19: Shadow-preserving UE3 midtone contrast & post-SSAA masonry micro-relief pass (0 crushed shadows, <= 0.972 -> 0 blowout)
+    srgb_lift = np.clip(np.power(np.clip(srgb, 0.0, 1.0), 0.93) * 1.06, 0.0, 0.972)
+    srgb_blur = ndimage.gaussian_filter(srgb_lift, sigma=(0.95, 0.95, 0.0))
+    srgb_sharp = np.clip(srgb_lift + 0.34 * (srgb_lift - srgb_blur), 0.0, 0.972)
+    srgb = np.where(srgb > 0.972, srgb, srgb_sharp)
     return np.clip(srgb * 255.0, 0, 255).astype(np.uint8)
 
 

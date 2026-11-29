@@ -121,6 +121,11 @@ import {
   STORE_ZOOM_MODES,
   SUB_BASS_IMPACT_TIERS,
   resolveSubBassImpactTier,
+  CANONICAL_EIGHT_OCTANTS,
+  PARRY_ANGLE_TOLERANCE_SPEC,
+  classifySwipeVectorToOctant,
+  resolveEnemySwingTrajectory,
+  evaluateParryAngle,
   CANONICAL_SIX_ELEMENTS,
   normalizeCombatElementType,
 } from './combat/combat_fsm.js';
@@ -137,6 +142,11 @@ export {
   STORE_ZOOM_MODES,
   SUB_BASS_IMPACT_TIERS,
   resolveSubBassImpactTier,
+  CANONICAL_EIGHT_OCTANTS,
+  PARRY_ANGLE_TOLERANCE_SPEC,
+  classifySwipeVectorToOctant,
+  resolveEnemySwingTrajectory,
+  evaluateParryAngle,
   CANONICAL_SIX_ELEMENTS,
   normalizeCombatElementType,
   HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
@@ -771,6 +781,10 @@ function extractSwingTravelKey(swing) {
   if (typeof swing.incomingDir === 'string') return swing.incomingDir.toUpperCase();
   if (typeof swing.swingTravelDir === 'number') {
     return DIR_NUM_TO_TRAVEL_KEY[swing.swingTravelDir & 7] || 'L';
+  }
+  const parsed = resolveEnemySwingTrajectory(swing);
+  if (parsed?.travelDir !== null && parsed?.travelDir !== undefined) {
+    return DIR_NUM_TO_TRAVEL_KEY[parsed.travelDir & 7] || 'D';
   }
   if (typeof swing.swingTravelDir === 'string') {
     return swing.swingTravelDir.toUpperCase();
@@ -2270,7 +2284,7 @@ export class InfinityBladeGame {
     const prevFSM = this.combatFSM;
     this.combatFSM = new CombatFSM({
       rng: this.rng,
-      strictOpposingParryOnly: Boolean(this.settings.strictOpposingParryOnly),
+      strictOpposingParryOnly: this.settings.allowColinearParry === true ? false : true,
       mode: this.survivorSession ? 'SURVIVAL' : (this.mpMatch ? 'ARENA_PVP' : 'CAMPAIGN'),
       bloodlineIndex: this.slot.bloodline || 1,
       survivorWave: this.survivorSession?.wave ?? 0,
@@ -2988,6 +3002,10 @@ export class InfinityBladeGame {
           dir: evt.dir,
           trajectory: evt.trajectory ?? null,
           windowPhase: evt.windowPhase ?? null,
+          dot: evt.dot ?? null,
+          deviationFromOpposingDeg: evt.deviationFromOpposingDeg ?? null,
+          idealOpposingDir: evt.idealOpposingDir ?? null,
+          reason: evt.reason ?? null,
         };
         this.ui?.combatHUD?.showCallout?.('WRONG PARRY ANGLE!', 'gold', { subAlert: true });
         break;
@@ -6144,7 +6162,16 @@ export class InfinityBladeGame {
       const sw = this.combatFSM.currentSwing;
       const roll = this.rng();
       if (sw.parryable && roll < 0.38) {
-        this.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+        const parsedSw = resolveEnemySwingTrajectory(sw);
+        const aiParryDir =
+          parsedSw?.travelDir !== null && parsedSw?.travelDir !== undefined
+            ? ((parsedSw.travelDir + 4) & 7)
+            : DIR.L;
+        this.combatFSM.handleIntent({
+          type: 'SLASH_SWIPE',
+          dir: aiParryDir,
+          vector: DIR_VECTORS[aiParryDir],
+        });
       } else if (sw.validDodges.length > 0 && roll < 0.72) {
         this.combatFSM.handleIntent({ type: 'DODGE_START', side: sw.validDodges[0] });
       } else if (sw.blockBehavior === 'BLOCKABLE') {

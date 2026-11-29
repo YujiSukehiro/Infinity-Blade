@@ -1,0 +1,392 @@
+{
+  "helmetsRendered": 41,
+  "totalGridCells": 42,
+  "pairingsAudited": 369,
+  "craniumResidualVerticesByArmor": {
+    "arm_01": 0,
+    "arm_02": 0,
+    "arm_03": 0,
+    "arm_04": 0,
+    "arm_05": 0,
+    "arm_06": 0,
+    "arm_07": 0,
+    "arm_08": 0,
+    "arm_09": 0
+  },
+  "maxHelmetYMinLocalMeters": 0.002,
+  "minPauldronClearanceMeters": null,
+  "failures": [],
+  "previewPath": "build/previews/iter19_all_41helms_on_armors_sheet.png",
+  "elapsedSec": 13.24,
+  "cells": [
+    {
+      "cellIndex": 1,
+      "helmetId": "hlm_01",
+      "name": "Steel Helm",
+      "armorId": "arm_01",
+      "isHolidayVariant": false,
+      "triangles": 11750,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 2,
+      "helmetId": "hlm_02",
+      "name": "Gold Fury",
+      "armorId": "arm_02",
+      "isHolidayVariant": false,
+      "triangles": 7554,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 3,
+      "helmetId": "hlm_03",
+      "name": "Plated Crown",
+      "armorId": "arm_03",
+      "isHolidayVariant": false,
+      "triangles": 14584,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 4,
+      "helmetId": "hlm_04",
+      "name": "Raulum",
+      "armorId": "arm_03",
+      "isHolidayVariant": false,
+      "triangles": 7260,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 5,
+      "helmetId": "hlm_05",
+      "name": "Titanium Horn",
+      "armorId": "arm_02",
+      "isHolidayVariant": false,
+      "triangles": 11186,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 6,
+      "helmetId": "hlm_06",
+      "name": "Blue Steel",
+      "armorId": "arm_05",
+      "isHolidayVariant": false,
+      "triangles": 9810,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 7,
+      "helmetId": "hlm_07",
+      "name": "Phoenix Helm",
+      "armorId": "arm_06",
+      "isHolidayVariant": false,
+      "triangles": 10480,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 8,
+      "helmetId": "hlm_08",
+      "name": "Mighty Helm",
+      "armorId": "arm_03",
+      "isHolidayVariant": false,
+      "triangles": 14584,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 9,
+      "helmetId": "hlm_09",
+      "name": "Holiday Helm",
+      "armorId": "arm_09",
+      "isHolidayVariant": false,
+      "triangles": 21208,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 10,
+      "helmetId": "hlm_10",
+      "name": "Midas Helm",
+      "armorId": "arm_06",
+      "isHolidayVariant": false,
+      "triangles": 11822,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 11,
+      "helmetId": "hlm_11",
+      "name": "Dark Helm",
+      "armorId": "arm_07",
+      "isHolidayVariant": false,
+      "triangles": 12922,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 12,
+      "helmetId": "hlm_12",
+      "name": "Gladius",
+      "armorId": "arm_02",
+      "isHolidayVariant": false,
+      "triangles": 7536,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 13,
+      "helmetId": "hlm_13",
+      "name": "Legion",
+      "armorId": "arm_02",
+      "isHolidayVariant": false,
+      "triangles": 11930,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 14,
+      "helmetId": "hlm_14",
+      "name": "Iron Skull",
+      "armorId": "arm_07",
+      "isHolidayVariant": false,
+      "triangles": 10038,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 15,
+      "helmetId": "hlm_15",
+      "name": "Odin's Wisdom",
+      "armorId": "arm_05",
+      "isHolidayVariant": false,
+      "triangles": 10480,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 16,
+      "helmetId": "hlm_16",
+      "name": "Mana Crown",
+      "armorId": "arm_04",
+      "isHolidayVariant": false,
+      "triangles": 13104,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 17,
+      "helmetId": "hlm_17",
+      "name": "The Snake",
+      "armorId": "arm_05",
+      "isHolidayVariant": false,
+      "triangles": 10306,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 18,
+      "helmetId": "hlm_18",
+      "name": "Adamantine",
+      "armorId": "arm_05",
+      "isHolidayVariant": false,
+      "triangles": 7386,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 19,
+      "helmetId": "hlm_19",
+      "name": "Trajan",
+      "armorId": "arm_02",
+      "isHolidayVariant": false,
+      "triangles": 12086,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 20,
+      "helmetId": "hlm_20",
+      "name": "Kaldan",
+      "armorId": "arm_08",
+      "isHolidayVariant": false,
+      "triangles": 8090,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 21,
+      "helmetId": "hlm_21",
+      "name": "Libertine",
+      "armorId": "arm_04",
+      "isHolidayVariant": false,
+      "triangles": 7212,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 22,
+      "helmetId": "hlm_22",
+      "name": "Oroku",
+      "armorId": "arm_05",
+      "isHolidayVariant": false,
+      "triangles": 13142,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 23,
+      "helmetId": "hlm_23",
+      "name": "Helio Helm",
+      "armorId": "arm_06",
+      "isHolidayVariant": false,
+      "triangles": 5194,
+      "yMinLocalMeters": -0.002
+    },
+    {
+      "cellIndex": 24,
+      "helmetId": "hlm_24",
+      "name": "Shadow",
+      "armorId": "arm_07",
+      "isHolidayVariant": false,
+      "triangles": 8502,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 25,
+      "helmetId": "hlm_25",
+      "name": "Devil's Crown",
+      "armorId": "arm_07",
+      "isHolidayVariant": false,
+      "triangles": 10502,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 26,
+      "helmetId": "hlm_26",
+      "name": "Royal Helm",
+      "armorId": "arm_04",
+      "isHolidayVariant": false,
+      "triangles": 14860,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 27,
+      "helmetId": "hlm_27",
+      "name": "Vim",
+      "armorId": "arm_08",
+      "isHolidayVariant": false,
+      "triangles": 7922,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 28,
+      "helmetId": "hlm_28",
+      "name": "Colossal Helm",
+      "armorId": "arm_03",
+      "isHolidayVariant": false,
+      "triangles": 8034,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 29,
+      "helmetId": "hlm_29",
+      "name": "Conqueror",
+      "armorId": "arm_04",
+      "isHolidayVariant": false,
+      "triangles": 11966,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 30,
+      "helmetId": "hlm_30",
+      "name": "Fusion Helmet",
+      "armorId": "arm_08",
+      "isHolidayVariant": false,
+      "triangles": 7904,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 31,
+      "helmetId": "hlm_31",
+      "name": "Dark Fusion",
+      "armorId": "arm_09",
+      "isHolidayVariant": false,
+      "triangles": 7904,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 32,
+      "helmetId": "hlm_09_a",
+      "name": "Frosted",
+      "armorId": "arm_08",
+      "isHolidayVariant": true,
+      "triangles": 12314,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 33,
+      "helmetId": "hlm_09_b",
+      "name": "LoveBaby",
+      "armorId": "arm_04",
+      "isHolidayVariant": true,
+      "triangles": 14422,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 34,
+      "helmetId": "hlm_09_c",
+      "name": "Kaun",
+      "armorId": "arm_05",
+      "isHolidayVariant": true,
+      "triangles": 13562,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 35,
+      "helmetId": "hlm_09_d",
+      "name": "EggHead",
+      "armorId": "arm_02",
+      "isHolidayVariant": true,
+      "triangles": 13718,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 36,
+      "helmetId": "hlm_09_e",
+      "name": "Sprung",
+      "armorId": "arm_01",
+      "isHolidayVariant": true,
+      "triangles": 14710,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 37,
+      "helmetId": "hlm_09_f",
+      "name": "Sunspike",
+      "armorId": "arm_06",
+      "isHolidayVariant": true,
+      "triangles": 12504,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 38,
+      "helmetId": "hlm_09_g",
+      "name": "Leatherhead",
+      "armorId": "arm_03",
+      "isHolidayVariant": true,
+      "triangles": 11950,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 39,
+      "helmetId": "hlm_09_h",
+      "name": "Hallow",
+      "armorId": "arm_07",
+      "isHolidayVariant": true,
+      "triangles": 3468,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 40,
+      "helmetId": "hlm_09_i",
+      "name": "Gobble",
+      "armorId": "arm_04",
+      "isHolidayVariant": true,
+      "triangles": 12734,
+      "yMinLocalMeters": 0.002
+    },
+    {
+      "cellIndex": 41,
+      "helmetId": "hlm_09_j",
+      "name": "Clauz",
+      "armorId": "arm_09",
+      "isHolidayVariant": true,
+      "triangles": 21208,
+      "yMinLocalMeters": 0.002
+    }
+  ]
+}

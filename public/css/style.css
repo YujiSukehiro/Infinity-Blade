@@ -3401,3 +3401,103 @@ body {
   background: linear-gradient(180deg, rgba(44, 30, 10, 0.92) 0%, rgba(18, 12, 5, 0.96) 100%);
   color: #ffe89a;
 }
+
+/* ============================================================================
+ * CYCLE 19: CHARACTER SHEET PER-POINT BONUS LABELS, `100,000 * 2^R` RESPEC
+ * & POTION `X / 5` QUICK-BUY POLISH
+ * ============================================================================ */
+.ib-stat-alloc-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  background: rgba(8, 14, 22, 0.86);
+  border: 1px solid rgba(120, 150, 180, 0.42);
+  border-radius: 6px;
+}
+
+.ib-stat-alloc-row.is-locked {
+  border-color: rgba(100, 120, 144, 0.28);
+}
+
+.ib-stat-per-pt-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(20, 38, 56, 0.88);
+  border: 1px solid rgba(116, 214, 255, 0.52);
+  color: #a8ecff;
+  font-family: var(--ib-font-num);
+  font-weight: 800;
+  font-size: 0.58rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.ib-stat-plus-btn {
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  border-color: var(--ib-mastery-green);
+  background: #1b5230;
+}
+
+.ib-stat-plus-btn.is-disabled,
+.ib-stat-plus-btn:disabled {
+  opacity: 0.42;
+  border-color: rgba(120, 140, 160, 0.4);
+  background: rgba(24, 32, 42, 0.72);
+  cursor: not-allowed;
+}
+
+.ib-stats-util-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.ib-potion-buy-btn {
+  padding: 5px 8px;
+  font-size: 0.66rem;
+  border-color: rgba(238, 196, 98, 0.72);
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ib-potion-price-tag {
+  color: var(--ib-gold-bright);
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.ib-potion-full-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(28, 72, 44, 0.92);
+  border: 1px solid #6bf09a;
+  color: #caffdc;
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.ib-respec-btn {
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  border-color: rgba(238, 196, 98, 0.78);
+  color: var(--ib-gold-bright);
+}
+
+.ib-respec-btn.is-unaffordable,
+.ib-potion-buy-btn.is-unaffordable {
+  opacity: 0.48;
+  border-color: rgba(168, 110, 116, 0.52);
+  color: #b89ea4;
+  cursor: not-allowed;
+}

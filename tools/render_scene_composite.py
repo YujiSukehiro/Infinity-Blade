@@ -969,23 +969,73 @@ def render_master_live_plate(
     fb_hdr = np.zeros((H, W, 3), dtype=np.float32)
     is_studio_portrait = arena_rel is None and siris_spec is not None
     if is_studio_portrait:
-        # Cycle 18 Candidate #1: Exact `gold_03` Symmetric Dark Silver-Indigo Storm Studio Backdrop
-        # Tight backlit multi-octave wispy storm-cloud halo behind Siris (`rx=0.18, ry=0.28`) so
-        # outer background wings remain dark obsidian-slate while billowing wisps frame Siris's silhouette!
+        # Cycle 19 Candidate #1: Edge-to-Edge `16:9` (`u = 0..1`) Multi-Octave Churning Cumulus Storm-Cloud Sky (`gold_03`)!
+        # Domain-warped 7-octave FBM + directional top-left backlit silver cumulus rims & dark slate-indigo storm troughs
+        # spanning seamlessly across the ENTIRE widescreen viewport with natural corner vignette falloff!
+        rng_cloud = np.random.default_rng(1903)
         uy = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None]
         ux = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :]
-        c1 = np.sin(ux * 14.0 + uy * 9.5 + 0.6) * np.cos(ux * 11.2 - uy * 12.5)
-        c2 = 0.55 * np.sin(ux * 31.0 - uy * 23.0 + 1.4) * np.cos(ux * 24.0 + uy * 27.0)
-        c3 = 0.34 * np.sin(ux * 67.0 + uy * 53.0 + 0.9) * np.cos(ux * 59.0 - uy * 47.0)
-        c4 = 0.20 * np.sin(ux * 131.0 - uy * 107.0 + 2.1) * np.cos(ux * 113.0 + uy * 97.0)
-        wisp = np.clip(0.50 + 0.38 * (c1 + c2 + c3 + c4), 0.0, 1.0)
-        ridge = 1.0 - np.abs(2.0 * wisp - 1.0)
-        halo = np.exp(-(((ux - 0.50) / 0.185) ** 4 + ((uy - 0.52) / 0.29) ** 4))
-        ambient_band = np.exp(-(((uy - 0.52) / 0.42) ** 2))
-        cloud_lum = halo * (0.34 + 0.86 * (0.55 * np.power(wisp, 1.25) + 0.45 * np.power(ridge, 2.0))) + 0.045 * ambient_band
-        fb_hdr[..., 0] = 0.010 + 0.088 * cloud_lum
-        fb_hdr[..., 1] = 0.015 + 0.120 * cloud_lum
-        fb_hdr[..., 2] = 0.024 + 0.168 * cloud_lum
+
+        def _widescreen_fbm(seed_offset: int, octaves: int = 7, base_w: int = 7, base_h: int = 4) -> np.ndarray:
+            r_local = np.random.default_rng(1903 + seed_offset)
+            acc = np.zeros((H, W), dtype=np.float32)
+            amp = 1.0
+            norm = 0.0
+            for o in range(octaves):
+                gw = min(W // 2, base_w * (2 ** o))
+                gh = min(H // 2, base_h * (2 ** o))
+                if gw < 2 or gh < 2:
+                    break
+                g = r_local.random((gh, gw), dtype=np.float32)
+                up = np.asarray(
+                    Image.fromarray((g * 255.0).astype(np.uint8)).resize((W, H), Image.Resampling.BICUBIC),
+                    dtype=np.float32,
+                ) / 255.0
+                acc += up * amp
+                norm += amp
+                amp *= 0.56
+            acc /= max(norm, 1e-6)
+            return np.clip((acc - acc.min()) / (acc.max() - acc.min() + 1e-6), 0.0, 1.0)
+
+        warp_x = (_widescreen_fbm(11, octaves=5, base_w=5, base_h=3) - 0.5) * 0.14 * W
+        warp_y = (_widescreen_fbm(29, octaves=5, base_w=5, base_h=3) - 0.5) * 0.14 * H
+        base_fbm = _widescreen_fbm(47, octaves=7, base_w=6, base_h=4)
+        mid_fbm = _widescreen_fbm(83, octaves=7, base_w=13, base_h=8)
+        fine_fbm = _widescreen_fbm(131, octaves=6, base_w=28, base_h=16)
+
+        yy_idx, xx_idx = np.meshgrid(np.arange(H, dtype=np.float32), np.arange(W, dtype=np.float32), indexing="ij")
+        coords = np.array([np.clip(yy_idx + warp_y, 0, H - 1), np.clip(xx_idx + warp_x, 0, W - 1)])
+        warped_macro = ndimage.map_coordinates(base_fbm, coords, order=1, mode="nearest")
+        warped_mid = ndimage.map_coordinates(mid_fbm, coords, order=1, mode="nearest")
+        warped_fine = ndimage.map_coordinates(fine_fbm, coords, order=1, mode="nearest")
+
+        # Pure volumetric cumulus FBM billows (no spidery `1 - |2f - 1|` crease veins — authentic soft UE3 storm clouds!)
+        cloud_density = np.clip(
+            0.56 * warped_macro + 0.30 * warped_mid + 0.14 * warped_fine,
+            0.0,
+            1.0,
+        )
+
+        # Directional storm-break self-shadowing & backlit silver cumulus cloud-top sheen (light from upper-left)
+        shift_y = max(4, int(round(0.018 * H)))
+        shift_x = max(4, int(round(0.012 * W)))
+        shifted = np.pad(cloud_density, ((shift_y, 0), (shift_x, 0)), mode="edge")[:-shift_y, :-shift_x]
+        lit_slope = np.clip((cloud_density - shifted) * 5.2 + 0.36, 0.0, 1.0)
+        puff_mask = np.power(np.clip((cloud_density - 0.28) / 0.64, 0.0, 1.0), 1.30)
+        silver_rim = np.power(lit_slope, 1.85) * np.power(puff_mask, 0.90)
+
+        # Full `16:9` widescreen presence (`u = 0..1`) with natural corner vignette (`Gold_03` L* ~ 21!)
+        corner_r2 = ((ux - 0.50) / 0.68) ** 2 + ((uy - 0.50) / 0.66) ** 2
+        widescreen_env = np.clip(1.04 - 0.58 * corner_r2, 0.24, 1.0)
+        storm_break = 0.85 + 0.50 * np.exp(-(((ux - 0.46) / 0.38) ** 2 + ((uy - 0.42) / 0.40) ** 2))
+
+        trough_r, trough_g, trough_b = 0.005, 0.008, 0.014
+        body_lum = puff_mask * widescreen_env * storm_break
+        rim_lum = silver_rim * widescreen_env * storm_break
+
+        fb_hdr[..., 0] = trough_r + 0.028 * body_lum + 0.096 * rim_lum
+        fb_hdr[..., 1] = trough_g + 0.039 * body_lum + 0.122 * rim_lum
+        fb_hdr[..., 2] = trough_b + 0.056 * body_lum + 0.156 * rim_lum
     else:
         fill_equirect_skybox(fb_hdr, pano_lin, view_rot, fov_scale, exposure=zone_lighting["sky_exposure"], yaw_offset=sky_yaw)
     zbuf = np.full((H, W), np.inf, dtype=np.float32)
@@ -1053,7 +1103,7 @@ def render_master_live_plate(
     if ssaa > 1:
         srgb = srgb.reshape((out_h, ssaa, out_w, ssaa, 3)).mean(axis=(1, 3))
     # UE3 post-SSAA micro-relief crispness pass (restores 1px chainmail/filigree/rune edge definition softened by 2x2 box filter)
-    detail_gain = 0.54 if is_studio_portrait else 0.16
+    detail_gain = 0.68 if is_studio_portrait else 0.30
     srgb_blur = ndimage.gaussian_filter(srgb, sigma=(0.95, 0.95, 0.0))
     srgb_sharp = np.clip(srgb + detail_gain * (srgb - srgb_blur), 0.0, 0.974)
     srgb = np.where(srgb > 0.974, srgb, srgb_sharp)
@@ -1158,9 +1208,9 @@ def main() -> None:
         out_path=out_dir / "iter13_live_03_store_portrait.png",
         arena_rel=None,
         zone_lighting=z_gold03,
-        cam_pos=np.array([0.15, 9.35, 1.98], dtype=np.float32),
-        look_target=np.array([0.11, 9.44, 0.0], dtype=np.float32),
-        fov_deg=39.5,
+        cam_pos=np.array([0.17, 9.47, 1.92], dtype=np.float32),
+        look_target=np.array([0.13, 9.55, 0.0], dtype=np.float32),
+        fov_deg=38.5,
         siris_spec={
             "body": "assets/models/equipment/siris_arm_04.glb",
             "helm": "assets/models/equipment/hlm_26.glb",

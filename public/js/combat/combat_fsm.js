@@ -13,9 +13,14 @@
 import {
   DIR,
   DIR_NAMES,
+  DIR_CODES,
+  DIR_VECTORS,
   DIR_ANIM_CLIPS,
+  oppositeDir,
   unitVectorForDir,
+  normalize2D,
   dot2D,
+  quantizeAngleToDir8,
   parseEnemyTrajectory,
   SlashInputBuffer,
   StabReticleManager,
@@ -715,7 +720,9 @@ export function resolveValidDodgesForSwing(swingSpec = {}) {
   if (Array.isArray(swingSpec.validDodges)) {
     return swingSpec.validDodges;
   }
-  const parsed = parseEnemyTrajectory(swingSpec.trajectory ?? swingSpec.swingTravelDir ?? 'Up -> Down');
+  const parsed = resolveEnemySwingTrajectory(
+    swingSpec.trajectory ?? swingSpec.swingTravelDir ?? 'Up -> Down'
+  );
   if (parsed.isTrackingAllSides) {
     return [];
   }
@@ -745,9 +752,200 @@ export function resolveValidDodgesForSwing(swingSpec = {}) {
 }
 
 /**
- * Exact IB1 Parry Vector Check (`01` Sec 4.3):
- * - Canonical Opposing Parry: `dot(U_player, U_enemy) <= -cos(45°)`
- * - Authentic IB1 Plane Intersection ("Freak" / Colinear Parry): `abs(dot) >= cos(45°)`
+ * Cycle 19 Canonical 8-Octant Directional Sword-Slash & Opposing Parry Matrix (`0°..315°` in `45°` steps).
+ */
+export const CANONICAL_EIGHT_OCTANTS = Object.freeze([
+  Object.freeze({
+    dir: DIR.R,
+    dirCode: 'R',
+    slashCode: 'L2R',
+    trajectory: 'L -> R',
+    animClip: DIR_ANIM_CLIPS[DIR.R],
+    resolvedGlbClip: 'Slash_L2R',
+    centerAngleDeg: 0,
+    unitVector: DIR_VECTORS[DIR.R],
+    opposingDir: DIR.L,
+    opposingSlashCode: 'R2L',
+  }),
+  Object.freeze({
+    dir: DIR.UR,
+    dirCode: 'UR',
+    slashCode: 'DL2UR',
+    trajectory: 'DL -> UR',
+    animClip: DIR_ANIM_CLIPS[DIR.UR],
+    resolvedGlbClip: 'Slash_DL2UR',
+    centerAngleDeg: 45,
+    unitVector: DIR_VECTORS[DIR.UR],
+    opposingDir: DIR.DL,
+    opposingSlashCode: 'UR2DL',
+  }),
+  Object.freeze({
+    dir: DIR.U,
+    dirCode: 'U',
+    slashCode: 'D2U',
+    trajectory: 'Down -> Up',
+    animClip: DIR_ANIM_CLIPS[DIR.U],
+    resolvedGlbClip: 'Slash_D2U',
+    centerAngleDeg: 90,
+    unitVector: DIR_VECTORS[DIR.U],
+    opposingDir: DIR.D,
+    opposingSlashCode: 'U2D',
+  }),
+  Object.freeze({
+    dir: DIR.UL,
+    dirCode: 'UL',
+    slashCode: 'DR2UL',
+    trajectory: 'DR -> UL',
+    animClip: DIR_ANIM_CLIPS[DIR.UL],
+    resolvedGlbClip: 'Slash_DR2UL',
+    centerAngleDeg: 135,
+    unitVector: DIR_VECTORS[DIR.UL],
+    opposingDir: DIR.DR,
+    opposingSlashCode: 'UL2DR',
+  }),
+  Object.freeze({
+    dir: DIR.L,
+    dirCode: 'L',
+    slashCode: 'R2L',
+    trajectory: 'R -> L',
+    animClip: DIR_ANIM_CLIPS[DIR.L],
+    resolvedGlbClip: 'Slash_R2L',
+    centerAngleDeg: 180,
+    unitVector: DIR_VECTORS[DIR.L],
+    opposingDir: DIR.R,
+    opposingSlashCode: 'L2R',
+  }),
+  Object.freeze({
+    dir: DIR.DL,
+    dirCode: 'DL',
+    slashCode: 'UR2DL',
+    trajectory: 'UR -> DL',
+    animClip: DIR_ANIM_CLIPS[DIR.DL],
+    resolvedGlbClip: 'Slash_UR2DL',
+    centerAngleDeg: -135,
+    unitVector: DIR_VECTORS[DIR.DL],
+    opposingDir: DIR.UR,
+    opposingSlashCode: 'DL2UR',
+  }),
+  Object.freeze({
+    dir: DIR.D,
+    dirCode: 'D',
+    slashCode: 'U2D',
+    trajectory: 'Up -> Down',
+    animClip: DIR_ANIM_CLIPS[DIR.D],
+    resolvedGlbClip: 'Slash_U2D',
+    centerAngleDeg: -90,
+    unitVector: DIR_VECTORS[DIR.D],
+    opposingDir: DIR.U,
+    opposingSlashCode: 'D2U',
+  }),
+  Object.freeze({
+    dir: DIR.DR,
+    dirCode: 'DR',
+    slashCode: 'UL2DR',
+    trajectory: 'UL -> DR',
+    animClip: DIR_ANIM_CLIPS[DIR.DR],
+    resolvedGlbClip: 'Slash_UL2DR',
+    centerAngleDeg: -45,
+    unitVector: DIR_VECTORS[DIR.DR],
+    opposingDir: DIR.UL,
+    opposingSlashCode: 'DR2UL',
+  }),
+]);
+
+export const PARRY_ANGLE_TOLERANCE_SPEC = Object.freeze({
+  humanThumbVarianceDeg: 22.0,
+  octantHalfSectorDeg: 22.5,
+  opposingConeHalfAngleDeg: 45.0,
+  minOpposingDot: -COS_45_DEG,
+});
+
+const COMPACT_SLASH_CODE_TO_DIR = Object.freeze({
+  L2R: DIR.R,
+  DL2UR: DIR.UR,
+  D2U: DIR.U,
+  DR2UL: DIR.UL,
+  R2L: DIR.L,
+  UR2DL: DIR.DL,
+  U2D: DIR.D,
+  UL2DR: DIR.DR,
+});
+
+/**
+ * Classifies any continuous 2D logical swipe `(dx, dyUp)` (`+X` Right, `+Y` Up) into one of
+ * the 8 canonical octants (`±22.5°` half-sectors cleanly covering `±22°` human thumb variance).
+ */
+export function classifySwipeVectorToOctant(dx, dyUp) {
+  const norm = normalize2D(dx, dyUp);
+  if (norm.length < 1e-8) {
+    return {
+      valid: false,
+      dir: null,
+      dirCode: null,
+      dirName: null,
+      slashCode: null,
+      animClip: null,
+      resolvedGlbClip: null,
+      vector: { x: 0, y: 0 },
+      snappedVector: null,
+      angleDeg: 0,
+    };
+  }
+  const dir = quantizeAngleToDir8(norm.x, norm.y);
+  const spec = CANONICAL_EIGHT_OCTANTS[dir];
+  const angleDeg = +((Math.atan2(norm.y, norm.x) * 180) / Math.PI).toFixed(4);
+  return {
+    valid: true,
+    dir,
+    dirCode: DIR_CODES[dir],
+    dirName: DIR_NAMES[dir],
+    slashCode: spec.slashCode,
+    animClip: spec.animClip,
+    resolvedGlbClip: spec.resolvedGlbClip,
+    vector: { x: norm.x, y: norm.y },
+    snappedVector: spec.unitVector,
+    angleDeg,
+  };
+}
+
+/**
+ * Resolves enemy swing trajectory from arrow strings (`'L -> R'`, `'UL -> DR'`), compact slash
+ * codes (`'L2R'`, `'UL2DR'`, `'Slash_Diag_UL2DR'`), numeric `DIR` (`0..7`), or swing objects.
+ */
+export function resolveEnemySwingTrajectory(swingOrTrajectory) {
+  const rawInput =
+    swingOrTrajectory && typeof swingOrTrajectory === 'object'
+      ? (swingOrTrajectory.trajectory ?? swingOrTrajectory.swingTravelDir ?? DIR.D)
+      : swingOrTrajectory;
+
+  if (typeof rawInput === 'string') {
+    const cleaned = rawInput
+      .trim()
+      .toUpperCase()
+      .replace(/^SLASH_DIAG_/, '')
+      .replace(/^SLASH_/, '')
+      .replace(/\s+/g, '');
+    if (cleaned in COMPACT_SLASH_CODE_TO_DIR) {
+      const travelDir = COMPACT_SLASH_CODE_TO_DIR[cleaned];
+      return {
+        travelDir,
+        originDir: oppositeDir(travelDir),
+        vector: unitVectorForDir(travelDir),
+        isCentered: travelDir === DIR.U || travelDir === DIR.D,
+        isTrackingAllSides: false,
+      };
+    }
+  }
+  return parseEnemyTrajectory(rawInput);
+}
+
+/**
+ * Exact IB1 Parry Vector & Human-Angle (`±22°` inside `±45°` cone) Evaluator (`01` Sec 4.3):
+ * - Canonical Opposing Parry (`strictOpposingOnly = true` default):
+ *     `dot(norm(U_player), norm(U_enemy)) <= -cos(45°)` (`<= 45°` off exact opposing counter-vector).
+ *     Guarantees `100%` success across all `±22°` human thumb-angle variance on all 8 octants while
+ *     cleanly rejecting BOTH perpendicular (`90°`) AND same-direction (`180°` wrong-way) swipes!
+ * - Optional Legacy Colinear Mode (`strictOpposingOnly = false`): `abs(dot) >= cos(45°)`.
  * - Special Center Impale Thrust (`Chain B2 Hit 5`, `GK-2 Hit 5`): `DIR.L` or `DIR.R` side-swat deflects!
  */
 export function isSwingParryable(swingSpec = {}) {
@@ -764,28 +962,130 @@ export function isSwingParryable(swingSpec = {}) {
   ) {
     return false;
   }
-  const parsed = parseEnemyTrajectory(swingSpec.trajectory ?? swingSpec.swingTravelDir ?? DIR.D);
+  const parsed = resolveEnemySwingTrajectory(swingSpec);
   return Boolean(parsed.isCenterThrust || parsed.travelDir !== null);
 }
 
-export function isValidParryVector(playerSwipeVec, swingSpec = {}, strictOpposingOnly = false) {
-  if (!isSwingParryable(swingSpec)) return false;
+export function evaluateParryAngle(
+  playerSwipeVec,
+  swingSpec = {},
+  { strictOpposingOnly = true } = {}
+) {
+  const parryable = isSwingParryable(swingSpec);
+  if (
+    !playerSwipeVec ||
+    !Number.isFinite(playerSwipeVec.x) ||
+    !Number.isFinite(playerSwipeVec.y)
+  ) {
+    return {
+      valid: false,
+      parryable,
+      dot: 0,
+      deviationFromOpposingDeg: 180,
+      enemyTravelDir: null,
+      idealOpposingDir: null,
+      reason: 'ZERO_VECTOR',
+    };
+  }
 
-  const parsed = parseEnemyTrajectory(swingSpec.trajectory ?? swingSpec.swingTravelDir ?? DIR.D);
+  const normP = normalize2D(playerSwipeVec.x, playerSwipeVec.y);
+  if (normP.length < 1e-8) {
+    return {
+      valid: false,
+      parryable,
+      dot: 0,
+      deviationFromOpposingDeg: 180,
+      enemyTravelDir: null,
+      idealOpposingDir: null,
+      reason: 'ZERO_VECTOR',
+    };
+  }
+
+  if (!parryable) {
+    return {
+      valid: false,
+      parryable: false,
+      dot: 0,
+      deviationFromOpposingDeg: 180,
+      enemyTravelDir: null,
+      idealOpposingDir: null,
+      reason: 'UNPARRYABLE_SWING',
+    };
+  }
+
+  const parsed = resolveEnemySwingTrajectory(swingSpec);
   if (parsed.isCenterThrust) {
-    // Horizontal side-deflection (`Left` or `Right`) parries straight center thrusts!
-    return Math.abs(playerSwipeVec.x) >= COS_45_DEG;
-  }
-  if (parsed.travelDir === null) {
-    return false;
+    const absX = Math.abs(normP.x);
+    const valid = absX >= COS_45_DEG - 1e-6;
+    const devDeg = +((Math.acos(Math.max(-1, Math.min(1, absX))) * 180) / Math.PI).toFixed(4);
+    return {
+      valid,
+      parryable: true,
+      dot: -absX,
+      deviationFromOpposingDeg: devDeg,
+      enemyTravelDir: null,
+      idealOpposingDir: normP.x >= 0 ? DIR.R : DIR.L,
+      reason: valid ? 'VALID_CENTER_SIDE_PARRY' : 'PERPENDICULAR_OR_OUTSIDE_CONE',
+    };
   }
 
-  const enemyVec = parsed.vector;
-  const d = dot2D(playerSwipeVec, enemyVec);
-  if (strictOpposingOnly) {
-    return d <= -COS_45_DEG + 1e-6;
+  if (parsed.travelDir === null) {
+    return {
+      valid: false,
+      parryable: false,
+      dot: 0,
+      deviationFromOpposingDeg: 180,
+      enemyTravelDir: null,
+      idealOpposingDir: null,
+      reason: 'UNPARRYABLE_SWING',
+    };
   }
-  return Math.abs(d) >= COS_45_DEG - 1e-6;
+
+  const normE = normalize2D(parsed.vector.x, parsed.vector.y);
+  const d = Math.max(-1, Math.min(1, dot2D(normP, normE)));
+  const deviationFromOpposingDeg = +(
+    (Math.acos(Math.max(-1, Math.min(1, -d))) * 180) /
+    Math.PI
+  ).toFixed(4);
+  const idealOpposingDir = oppositeDir(parsed.travelDir);
+
+  if (d <= -COS_45_DEG + 1e-6) {
+    return {
+      valid: true,
+      parryable: true,
+      dot: +d.toFixed(6),
+      deviationFromOpposingDeg,
+      enemyTravelDir: parsed.travelDir,
+      idealOpposingDir,
+      reason: 'VALID_OPPOSING_PARRY',
+    };
+  }
+
+  if (!strictOpposingOnly && d >= COS_45_DEG - 1e-6) {
+    return {
+      valid: true,
+      parryable: true,
+      dot: +d.toFixed(6),
+      deviationFromOpposingDeg,
+      enemyTravelDir: parsed.travelDir,
+      idealOpposingDir,
+      reason: 'VALID_COLINEAR_PARRY',
+    };
+  }
+
+  return {
+    valid: false,
+    parryable: true,
+    dot: +d.toFixed(6),
+    deviationFromOpposingDeg,
+    enemyTravelDir: parsed.travelDir,
+    idealOpposingDir,
+    reason: d >= COS_45_DEG - 1e-6 ? 'SAME_DIRECTION_WRONG_WAY' : 'PERPENDICULAR_OR_OUTSIDE_CONE',
+  };
+}
+
+export function isValidParryVector(playerSwipeVec, swingSpec = {}, strictOpposingOnly = true) {
+  return evaluateParryAngle(playerSwipeVec, swingSpec, { strictOpposingOnly }).valid;
 }
 
 /**
@@ -1193,7 +1493,10 @@ export class ArenaTitanController {
 export class CombatFSM {
   constructor(options = {}) {
     this.rng = options.rng ?? Math.random;
-    this.strictOpposingParryOnly = options.strictOpposingParryOnly ?? false;
+    this.strictOpposingParryOnly =
+      options.allowColinearParry === true
+        ? false
+        : (options.strictOpposingParryOnly ?? true);
     this.mode = options.mode ?? 'CAMPAIGN'; // 'CAMPAIGN' | 'SURVIVAL' | 'ARENA_PVP'
     this.bloodlineIndex = options.bloodlineIndex ?? 1;
     this.survivorWave = Math.max(0, Number(options.survivorWave) || 0);
@@ -2055,7 +2358,7 @@ export class CombatFSM {
     let incomingDirX = 0;
     let incomingDirY = -1;
     if (sw) {
-      const parsed = parseEnemyTrajectory(sw.trajectory ?? sw.swingTravelDir ?? DIR.D);
+      const parsed = resolveEnemySwingTrajectory(sw);
       if (parsed?.vector) {
         incomingDirX = parsed.vector.x ?? 0;
         incomingDirY = parsed.vector.y ?? -1;
@@ -2807,18 +3110,25 @@ export class CombatFSM {
       return;
     }
 
-    // 2. Active Enemy Swing -> PARRY CHECK!
+    // 2. Active Enemy Swing -> PARRY CHECK (`PERFECT_PARRY` window)!
     if (this.state === DUEL_STATES.TITAN_ACTIVE_SWING && this.currentSwing) {
-      if (isValidParryVector(swipeVec, this.currentSwing, this.strictOpposingParryOnly)) {
-        this._handleValidParry(dir, 'ACTIVE_SWING');
+      const parryEval = evaluateParryAngle(swipeVec, this.currentSwing, {
+        strictOpposingOnly: this.strictOpposingParryOnly,
+      });
+      if (parryEval.valid) {
+        this._handleValidParry(dir, 'ACTIVE_SWING', swipeVec);
         return;
       }
-      if (isSwingParryable(this.currentSwing)) {
+      if (parryEval.parryable) {
         this._emit('PARRY_MISSED_ANGLE', {
           dir,
           animClip: DIR_ANIM_CLIPS[dir],
           trajectory: this.currentSwing.trajectory ?? this.currentSwing.swingTravelDir ?? null,
           windowPhase: 'ACTIVE_SWING',
+          dot: parryEval.dot,
+          deviationFromOpposingDeg: parryEval.deviationFromOpposingDeg,
+          idealOpposingDir: parryEval.idealOpposingDir,
+          reason: parryEval.reason,
         });
       }
       // Wrong parry angle or unparryable body strike -> Siris swings & blow lands!
@@ -2831,7 +3141,7 @@ export class CombatFSM {
       return;
     }
 
-    // 3. Titan Wind-Up -> `Scratch!` chip, Generous Late-Windup Parry Lead Window, or Whiff!
+    // 3. Titan Wind-Up -> `Scratch!` chip, Generous Late-Windup Parry Lead Window (`NORMAL_PARRY`), or Whiff!
     if (this.state === DUEL_STATES.TITAN_WINDUP && this.currentSwing) {
       const totalWindup = this.currentSwing.scaledWindupSec;
       const elapsedInSwing = this.swingElapsedSec;
@@ -2860,19 +3170,26 @@ export class CombatFSM {
       }
 
       // Authentic IB1 proportional late-windup parry lead window (`max(0.38s, min(0.48s, 0.52 * windup))`):
-      // swiping along a valid opposing/colinear parry vector parries cleanly instead of taking damage!
+      // swiping within the opposing parry cone parries cleanly (`NORMAL_PARRY`) instead of taking damage!
       const lateParryLead = this.currentSwing.lateWindupParryLeadSec ?? 0.38;
       if (remainingToImpact <= lateParryLead) {
-        if (isValidParryVector(swipeVec, this.currentSwing, this.strictOpposingParryOnly)) {
-          this._handleValidParry(dir, 'LATE_WINDUP');
+        const parryEval = evaluateParryAngle(swipeVec, this.currentSwing, {
+          strictOpposingOnly: this.strictOpposingParryOnly,
+        });
+        if (parryEval.valid) {
+          this._handleValidParry(dir, 'LATE_WINDUP', swipeVec);
           return;
         }
-        if (isSwingParryable(this.currentSwing)) {
+        if (parryEval.parryable) {
           this._emit('PARRY_MISSED_ANGLE', {
             dir,
             animClip: DIR_ANIM_CLIPS[dir],
             trajectory: this.currentSwing.trajectory ?? this.currentSwing.swingTravelDir ?? null,
             windowPhase: 'LATE_WINDUP',
+            dot: parryEval.dot,
+            deviationFromOpposingDeg: parryEval.deviationFromOpposingDeg,
+            idealOpposingDir: parryEval.idealOpposingDir,
+            reason: parryEval.reason,
           });
         }
       }
@@ -2966,17 +3283,22 @@ export class CombatFSM {
     }
   }
 
-  _handleValidParry(dir, windowPhase = 'ACTIVE_SWING') {
+  _handleValidParry(dir, windowPhase = 'ACTIVE_SWING', rawSwipeVec = null) {
     const swing = this.currentSwing;
     this.metrics.parries += 1;
     this.parriesLandedInChain += 1;
     this.slashBuffer.reset();
     this._clearDodge('PARRY_CANCEL');
 
-    const swipeVec = unitVectorForDir(dir);
+    const swipeVec =
+      rawSwipeVec && Number.isFinite(rawSwipeVec.x) && Number.isFinite(rawSwipeVec.y)
+        ? normalize2D(rawSwipeVec.x, rawSwipeVec.y)
+        : unitVectorForDir(dir);
     const swipeX = swipeVec.x ?? 0;
     const parryClip =
       swipeX < -0.25 ? 'Parry_Left' : swipeX > 0.25 ? 'Parry_Right' : 'Parry_Deflect';
+    const isPerfectParry = windowPhase === 'ACTIVE_SWING';
+    const parryQuality = isPerfectParry ? 'PERFECT_PARRY' : 'NORMAL_PARRY';
 
     // Check Sword Clash QTE trigger (`WEAPON_HEAVY` + `clashCooldown == 0`)
     const clashProb = swing.clashChanceOnParry ?? (swing.attackCategory === 'WEAPON_HEAVY' ? 0.25 : 0);
@@ -3005,7 +3327,6 @@ export class CombatFSM {
 
     if (explicitInterrupt || (isFinalInChain && metParryQuota) || (metParryQuota && isFinalInChain)) {
       this.hitstopTimerSec = 0.090; // 90ms dramatic Parry Break hitstop
-      const isPerfectParry = windowPhase === 'ACTIVE_SWING';
       const isHeavyOvercommit = Boolean(
         swing.isHeavyOvercommit ||
         swing.attackCategory === 'WEAPON_HEAVY' ||
@@ -3018,6 +3339,7 @@ export class CombatFSM {
         parryClip,
         isBreak: true,
         isPerfectParry,
+        parryQuality,
         windowPhase,
       });
 
@@ -3047,13 +3369,13 @@ export class CombatFSM {
 
     if (metParryQuota && this.activeChain.length === 1) {
       this.hitstopTimerSec = 0.090;
-      const isPerfectParry = windowPhase === 'ACTIVE_SWING';
       this._emit('PLAYER_PARRY_SUCCESS', {
         dir,
         swipeX,
         parryClip,
         isBreak: true,
         isPerfectParry,
+        parryQuality,
         windowPhase,
       });
       this._enterBreakWindow('PARRY_BREAK', null, null, {
@@ -3071,6 +3393,9 @@ export class CombatFSM {
       swipeX,
       parryClip,
       isBreak: false,
+      isPerfectParry,
+      parryQuality,
+      windowPhase,
     });
     this._emit('BANNER_CALLOUT', {
       banner: 'Parry!',

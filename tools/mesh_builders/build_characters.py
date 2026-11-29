@@ -3165,37 +3165,31 @@ def get_clip_mapping_for_rig(
     local_clip_names: set,
     titan_id: Optional[str] = None,
 ) -> Dict[str, Tuple[str, str]]:
+    # Cycle 19 `#301` Section 2: Precision 8-Octant Directional Sword-Slash Suite (`0°, 45°, 90°, 135°, 180°, 225°, 270°, 315°`)
+    # shared uniformly across Siris (`siris_arm_01..09.glb`), `forge_shared_clips.glb`, and all 28 Titans (`titan_01..28.glb`)
+    # while preserving each rig's dedicated signature clips (`Dual_*`, `Giant_*`, `Combo_Finish_Heavy`)!
+    s_l2r = "v5_slash_l2r"
+    s_r2l = "v5_slash_r2l"
+    s_u2d = "v5_slash_u2d"
+    s_d2u = "v5_slash_d2u"
+    s_ul2dr = "v5_slash_ul2dr"
+    s_ur2dl = "v5_slash_ur2dl"
+    s_dl2ur = "v5_slash_dl2ur"
+    s_dr2ul = "v5_slash_dr2ul"
     if rig_class == "RIG_B_BRUTE":
         carry = "v5_idle_combat"
-        s_l2r, s_r2l, s_u2d, s_d2u = "gs_light_1", "gs_light_2", "clv_light_3", "riposte_strike"
-        s_ul2dr, s_ur2dl, s_dl2ur, s_dr2ul = "gs_jump_slam", "clv_roll_attack", "clv_light_4", "sab_roll_attack"
         hvy, roll = "v5_combo_finish_huge", "gs_roll_attack"
     elif rig_class == "RIG_C_DUAL":
         carry = "v5_dual_idle_combat"
-        s_l2r, s_r2l, s_u2d, s_d2u = "v5_dual_flurry_l2r", "v5_dual_flurry_r2l", "v5_dual_cross_scissor", "riposte_strike"
-        s_ul2dr, s_ur2dl, s_dl2ur, s_dr2ul = "v5_dual_flurry_l2r", "v5_dual_flurry_r2l", "sab_light_4", "v5_dual_whirlwind"
         hvy, roll = "v5_dual_cross_scissor", "v5_dual_whirlwind"
     elif rig_class == "RIG_D_GIANT":
         carry = "v5_giant_idle_combat"
-        s_l2r, s_r2l, s_u2d, s_d2u = "v5_giant_pillar_sweep", "wh_light_2", "v5_giant_overhead_smash", "riposte_strike"
-        s_ul2dr, s_ur2dl, s_dl2ur, s_dr2ul = "v5_giant_overhead_smash", "clv_heavy", "clv_light_4", "sab_roll_attack"
         hvy, roll = "v5_giant_overhead_smash", "wh_roll_attack"
     elif rig_class == "RIG_E_MECH":
         carry = "v5_mech_idle_combat"
-        s_l2r, s_r2l, s_u2d, s_d2u = "hlb_light_1", "hlb_light_2", "hlb_light_3", "riposte_strike"
-        s_ul2dr, s_ur2dl, s_dl2ur, s_dr2ul = "gs_jump_slam", "clv_roll_attack", "clv_light_4", "sab_roll_attack"
         hvy, roll = "hlb_heavy", "hlb_roll_attack"
     else:
-        # Knight / Standard (`PLAYER_KNIGHT` & `RIG_A_KNIGHT`) — Cycle 02 grounded guard + full-torque 8-direction + Big-Move clips!
         carry = "v5_idle_combat"
-        s_l2r = "gs_light_1"         # Clean Left->Right (-X) cleave
-        s_r2l = "attack_swing"       # Whip-warped Right->Left (+X) cleave
-        s_u2d = "wh_light_3"         # Whip-warped overhead chop
-        s_d2u = "riposte_strike"     # Whip-warped rising uppercut
-        s_ul2dr = "gs_jump_slam"
-        s_ur2dl = "clv_roll_attack"  # Replaces static 1.2cm `sns_heavy` with 20.3cm grounded diagonal cleave!
-        s_dl2ur = "clv_light_4"
-        s_dr2ul = "sab_roll_attack"  # Replaces arm-only 0.2cm `clv_light_2` with 52.7° spinning torque cleave!
         hvy, roll = "v5_combo_finish_huge", "sns_roll_attack"
 
     m: Dict[str, Tuple[str, str]] = {
@@ -3291,8 +3285,6 @@ def get_clip_mapping_for_rig(
         sov_overrides = {
             "Intro_Taunt": "intro_roar_unveil",
             "Walk_Exploration": "walk_stalk",
-            "Slash_L2R": "combo_chain_1",
-            "Slash_R2L": "combo_chain_2",
             "Combo_Finish_Heavy": "combo_chain_finisher",
             "Attack_Shield_Bash": "heavy_unblockable_crush",
             "Dizzy_Stun_Open": "posture_broken_kneel",
@@ -3302,23 +3294,14 @@ def get_clip_mapping_for_rig(
             "GodKing_Infinity_Flurry": "aoe_signature_cataclysm",
             "Mech_Turret_Spin": "flank_or_tail_sweep_punish",
         }
-        # Preserve Cycle 03 Twin-Blade & Seismic Buried-in-Stone overrides on `RIG_C_DUAL` & `RIG_D_GIANT`!
         if rig_class in ("RIG_C_DUAL", "RIG_D_GIANT"):
-            for keep_k in ("Slash_L2R", "Slash_R2L", "Combo_Finish_Heavy"):
-                sov_overrides.pop(keep_k, None)
+            sov_overrides.pop("Combo_Finish_Heavy", None)
         if titan_id == "titan_28" and "idle_menace" in local_clip_names:
             sov_overrides["Idle_Combat"] = "idle_menace"
 
         for ib_name, sov_stem in sov_overrides.items():
             if sov_stem in local_clip_names and (ib_name in m or ib_name == "GodKing_Infinity_Flurry"):
                 m[ib_name] = ("local", sov_stem)
-        if rig_class not in ("RIG_C_DUAL", "RIG_D_GIANT"):
-            if "combo_chain_1" in local_clip_names:
-                m["Slash_UL2DR"] = ("local", "combo_chain_1")
-                m["Slash_Diag_UL2DR"] = ("local", "combo_chain_1")
-            if "combo_chain_2" in local_clip_names:
-                m["Slash_UR2DL"] = ("local", "combo_chain_2")
-                m["Slash_Diag_UR2DL"] = ("local", "combo_chain_2")
 
     # Cycle 12 `#243` Item 2.1: Bind each rig's canonical `Death_Collapse` AND named `Death_Collapse_<Rig>`!
     rig_death_map = {
@@ -4449,7 +4432,11 @@ def _quintic(u: float) -> float:
     return x * x * x * (10.0 + x * (-15.0 + 6.0 * x))
 
 
-def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dict]) -> Dict[str, Dict]:
+def synthesize_v5_diegetic_clips_for_slug(
+    slug: str,
+    shared_cache: Dict[str, Dict],
+    only_octant_slashes: bool = False,
+) -> Dict[str, Dict]:
     """
     Synthesizes all 8 V5 30fps animations (`Draw_Unsheathe`, `Sheathe_Stow`, `Equip_Weapon_Flourish`,
     `Equip_Shield_Brace`, `Equip_Armor_Flex`, `Equip_Helm_Check`, `Equip_Ring_Check`, `Use_Potion_Drink`)
@@ -4465,21 +4452,22 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
     n2i = ref_bind["name_to_idx"]
     wbm = ref_bind["world_bind_m"]
     all_bnames = list(n2i.keys())
+    inv_sf_b = 1.0 / sf_siris
 
-    # Exact `WeaponMountR` local matrix in 1.0-scale `slug` coordinates (scaled by 1/sf_siris from 1.85m space)
+    # Exact `WeaponMountR` local matrix in 1.0-scale `slug` coordinates (matching `inject_calibrated_sockets`!)
     p_wr_r = wbm[n2i["hand_r"], :3, 3]
-    p_el_r = wbm[n2i["lowerarm_r"], :3, 3]
-    p_idx_r = wbm[n2i["index_01_r"], :3, 3]
-    p_pnk_r = wbm[n2i["pinky_01_r"], :3, 3]
-    p_mid_r = wbm[n2i["middle_01_r"], :3, 3]
+    p_el_r = wbm[n2i["lowerarm_r"], :3, 3] if "lowerarm_r" in n2i else (p_wr_r + np.array([0.0, 0.24, 0.0]) * inv_sf_b)
+    p_idx_r = wbm[n2i["index_01_r"], :3, 3] if "index_01_r" in n2i else (p_wr_r + np.array([-0.04, -0.08, 0.06]) * inv_sf_b)
+    p_pnk_r = wbm[n2i["pinky_01_r"], :3, 3] if "pinky_01_r" in n2i else (p_wr_r + np.array([-0.04, -0.08, -0.03]) * inv_sf_b)
+    p_mid_r = wbm[n2i["middle_01_r"], :3, 3] if "middle_01_r" in n2i else (0.5 * (p_idx_r + p_pnk_r))
     p_pel_b = wbm[n2i["pelvis"], :3, 3]
     fa_r_b = (p_wr_r - p_el_r) / max(1e-8, float(np.linalg.norm(p_wr_r - p_el_r)))
-    y_wpn_b = (p_idx_r - p_pnk_r) / np.linalg.norm(p_idx_r - p_pnk_r)
+    y_wpn_b = (p_idx_r - p_pnk_r) / max(1e-8, float(np.linalg.norm(p_idx_r - p_pnk_r)))
     if float(np.dot(y_wpn_b, fa_r_b)) <= -0.25:
         y_wpn_b = -y_wpn_b
     x_wpn_b = _orth_unit(p_mid_r - p_wr_r, y_wpn_b)
     z_wpn_b = np.cross(x_wpn_b, y_wpn_b)
-    z_wpn_b /= np.linalg.norm(z_wpn_b)
+    z_wpn_b /= max(1e-8, float(np.linalg.norm(z_wpn_b)))
     palm_in_b = -z_wpn_b if float(np.dot(-z_wpn_b, p_pel_b - p_wr_r)) >= 0.0 else z_wpn_b
     orig_wpn_b = 0.35 * p_wr_r + 0.65 * (0.5 * (p_idx_r + p_pnk_r)) + palm_in_b * 0.025 + y_wpn_b * (0.092 / sf_siris)
     wm_wpn_b = np.eye(4, dtype=np.float64)
@@ -4488,12 +4476,12 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
 
     # Exact `OffhandMountL` local matrix on `hand_l` for Cycle 03 `RIG_C_DUAL` Twin-Blade IK!
     p_wr_l_b = wbm[n2i["hand_l"], :3, 3]
-    p_el_l_b = wbm[n2i["lowerarm_l"], :3, 3]
-    p_idx_l_b = wbm[n2i["index_01_l"], :3, 3]
-    p_pnk_l_b = wbm[n2i["pinky_01_l"], :3, 3]
-    p_mid_l_b = wbm[n2i["middle_01_l"], :3, 3]
+    p_el_l_b = wbm[n2i["lowerarm_l"], :3, 3] if "lowerarm_l" in n2i else (p_wr_l_b + np.array([0.0, 0.24, 0.0]) * inv_sf_b)
+    p_idx_l_b = wbm[n2i["index_01_l"], :3, 3] if "index_01_l" in n2i else (p_wr_l_b + np.array([0.04, -0.08, 0.06]) * inv_sf_b)
+    p_pnk_l_b = wbm[n2i["pinky_01_l"], :3, 3] if "pinky_01_l" in n2i else (p_wr_l_b + np.array([0.04, -0.08, -0.03]) * inv_sf_b)
+    p_mid_l_b = wbm[n2i["middle_01_l"], :3, 3] if "middle_01_l" in n2i else (0.5 * (p_idx_l_b + p_pnk_l_b))
     fa_l_b = (p_wr_l_b - p_el_l_b) / max(1e-8, float(np.linalg.norm(p_wr_l_b - p_el_l_b)))
-    y_off_b = (p_idx_l_b - p_pnk_l_b) / np.linalg.norm(p_idx_l_b - p_pnk_l_b)
+    y_off_b = (p_idx_l_b - p_pnk_l_b) / max(1e-8, float(np.linalg.norm(p_idx_l_b - p_pnk_l_b)))
     if float(np.dot(y_off_b, fa_l_b)) <= -0.25:
         y_off_b = -y_off_b
     x_off_b = _orth_unit(p_mid_l_b - p_wr_l_b, y_off_b)
@@ -4719,11 +4707,12 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
 
     # Exact `ShieldMountL` local dorsal `+Z` axis on `lowerarm_l` for analytic forearm pronation/supination roll!
     ll_i_b, hl_i_b = n2i["lowerarm_l"], n2i["hand_l"]
-    p_sp3_shd = wbm[n2i["spine_03"], :3, 3]
+    sp3_key = "spine_03" if "spine_03" in n2i else ("spine_02" if "spine_02" in n2i else "pelvis")
+    p_sp3_shd = wbm[n2i[sp3_key], :3, 3]
     p_el_l = wbm[ll_i_b, :3, 3]
     p_wr_l = wbm[hl_i_b, :3, 3]
-    p_i1_l = wbm[n2i["index_01_l"], :3, 3]
-    p_p1_l = wbm[n2i["pinky_01_l"], :3, 3]
+    p_i1_l = wbm[n2i["index_01_l"], :3, 3] if "index_01_l" in n2i else (p_wr_l + np.array([0.04, -0.08, 0.06]) * inv_sf_b)
+    p_p1_l = wbm[n2i["pinky_01_l"], :3, 3] if "pinky_01_l" in n2i else (p_wr_l + np.array([0.04, -0.08, -0.03]) * inv_sf_b)
     fa_l_axis = (p_wr_l - p_el_l) / max(1e-6, float(np.linalg.norm(p_wr_l - p_el_l)))
     thumb_l_dir = (p_i1_l - p_p1_l) / max(1e-8, float(np.linalg.norm(p_i1_l - p_p1_l)))
     z_shd_b = np.cross(fa_l_axis, thumb_l_dir)
@@ -6905,6 +6894,140 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (0.96, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
+    # ==========================================================================
+    # Cycle 19 `#301` Section 2: 8-Way Core Directional Sword-Slash Kinetics (`1.02s` @ `30fps`)
+    #   - Exact 8 octant planes (`0° L2R`, `45° DL2UR`, `90° D2U`, `135° DR2UL`, `180° R2L`,
+    #     `225° UR2DL`, `270° U2D`, `315° UL2DR`) in screen coordinates (`+X_scr = -X_glb`, `+Y_scr = +Y_glb`).
+    #   - Genuine martial-arts hip-before-shoulder kinetic lead (`t=0.33s` hips snap ahead while shoulders/blade lag),
+    #     grounded `0.60m` split-stance brace, `146°..156°` (`>= 140°`) planar blade arc, crisp `x_edge == u_cut`
+    #     cutting-edge alignment through mid-cut apex (`t=0.45s`), and cushioned follow-through & exhale settle!
+    # ==========================================================================
+    fwd_z = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    pole_r_oct = [-0.78, -0.58, -0.22]
+    pole_l_oct = [0.86, -0.32, -0.18]
+
+    def build_octant_slash_clip(
+        theta_scr_deg: float,
+        alpha_coil_deg: float,
+        alpha_over_deg: float,
+        pel_yaw_coil: float,
+        yaw_coil: float,
+        pel_yaw_hit: float,
+        yaw_hit: float,
+        pitch_coil: float,
+        pitch_hit: float,
+        dp_y_coil: float,
+        dp_y_hit: float,
+        dp_y_over: float,
+    ) -> Dict:
+        th_r = math.radians(theta_scr_deg)
+        # Screen (+cos, +sin) -> Character GLB (-cos, +sin, 0) since OTS camera looks +Z with Right = -X_glb!
+        u_cut = np.array([-math.cos(th_r), math.sin(th_r), 0.0], dtype=np.float64)
+        u_cut /= np.linalg.norm(u_cut)
+
+        def blade_axes(alpha_deg: float) -> Tuple[List[float], List[float]]:
+            ar = math.radians(alpha_deg)
+            ca, sa = math.cos(ar), math.sin(ar)
+            yb = ca * fwd_z + sa * u_cut
+            xb = -sa * fwd_z + ca * u_cut
+            return [float(yb[0]), float(yb[1]), float(yb[2])], [float(xb[0]), float(xb[1]), float(xb[2])]
+
+        yb_coil, xb_coil = blade_axes(alpha_coil_deg)
+        yb_hip, xb_hip = blade_axes(alpha_coil_deg * 0.62)
+        yb_mid, xb_mid = blade_axes(0.0)
+        yb_over, xb_over = blade_axes(alpha_over_deg)
+
+        w_base = np.array([-0.14, 0.07, 0.33], dtype=np.float64)
+        wpn_coil = (w_base - 0.18 * u_cut).tolist()
+        wpn_hip = (w_base - 0.12 * u_cut + np.array([0.0, 0.0, 0.02])).tolist()
+        wpn_mid = (w_base + 0.02 * u_cut + np.array([0.0, 0.0, 0.05])).tolist()
+        wpn_over = (w_base + 0.19 * u_cut + np.array([0.0, -0.02, 0.00])).tolist()
+        # Keep hilt elevated on downward chops (`U2D 270°`) and low chambers (`D2U 90°`) so sword tip stays >= +0.16m above floor!
+        if u_cut[1] < -0.5:
+            wpn_over[1] = max(wpn_over[1], -0.02)
+        if u_cut[1] > 0.5:
+            wpn_coil[1] = max(wpn_coil[1], -0.02)
+
+        roll_s = 7.0 if pel_yaw_hit < 0.0 else -7.0
+
+        # t=0.22s: Coiled Chamber + Lead-Foot Advance Lift
+        dR_sc, dp_sc = make_combat_action_pose(
+            dp_offset_185=[-0.02 * np.sign(pel_yaw_hit), dp_y_coil, -0.04],
+            ank_l_off_185=[0.03, 0.035, 0.25], ank_r_off_185=[-0.03, 0.0, -0.24],
+            yaw_deg=yaw_coil, pitch_deg=pitch_coil, pelvis_yaw_deg=pel_yaw_coil,
+            torso_roll_deg=-roll_s * 0.7, head_yaw_deg=-yaw_coil * 0.45,
+            wpn_rel_sp3_185=wpn_coil, y_blade=yb_coil, x_edge=xb_coil, pole_r=pole_r_oct,
+            shd_rel_sp3_185=[0.33, 0.00, 0.25], pole_l=pole_l_oct,
+        )
+
+        # t=0.33s: Hip-Before-Shoulder Kinetic Lead! Hips snap to 75% of hit yaw & plant 0.60m split brace
+        # while upper spine (`pel_yaw + yaw_deg`) remains coiled back (`0.38 * sp_coil`) in elastic X-factor torsion!
+        pel_hip = pel_yaw_hit * 0.75
+        sp_coil_world = pel_yaw_coil + yaw_coil
+        yaw_rel_hip = (0.38 * sp_coil_world) - pel_hip
+        dR_sh, dp_sh = make_combat_action_pose(
+            dp_offset_185=[0.01 * np.sign(pel_yaw_hit), 0.5 * (dp_y_coil + dp_y_hit), 0.06],
+            ank_l_off_185=[0.04, 0.0, 0.34], ank_r_off_185=[-0.04, 0.0, -0.26],
+            yaw_deg=yaw_rel_hip, pitch_deg=0.6 * pitch_coil + 0.4 * pitch_hit, pelvis_yaw_deg=pel_hip,
+            torso_roll_deg=-roll_s * 0.3, head_yaw_deg=-yaw_rel_hip * 0.35,
+            wpn_rel_sp3_185=wpn_hip, y_blade=yb_hip, x_edge=xb_hip, pole_r=pole_r_oct,
+            shd_rel_sp3_185=[0.33, -0.02, 0.26], pole_l=pole_l_oct, rear_foot_pitch_deg=8.0,
+        )
+
+        # t=0.45s: High-Velocity Octant Mid-Cut Apex (`y_blade = +Z`, `x_edge == u_cut` 100% aligned!)
+        dR_sm, dp_sm = make_combat_action_pose(
+            dp_offset_185=[0.02 * np.sign(pel_yaw_hit), dp_y_hit, 0.11],
+            ank_l_off_185=[0.04, 0.0, 0.34], ank_r_off_185=[-0.04, 0.0, -0.26],
+            yaw_deg=yaw_hit * 0.72, pitch_deg=pitch_hit * 0.85, pelvis_yaw_deg=pel_yaw_hit * 0.95,
+            torso_roll_deg=roll_s * 0.7, head_yaw_deg=-yaw_hit * 0.40,
+            wpn_rel_sp3_185=wpn_mid, y_blade=yb_mid, x_edge=xb_mid, pole_r=pole_r_oct,
+            shd_rel_sp3_185=[0.34, -0.04, 0.22], pole_l=pole_l_oct, rear_foot_pitch_deg=10.0,
+        )
+
+        # t=0.58s: Full >=146° Blade Arc Completion + Momentum Overshoot & Knee-Flex Shock Absorption!
+        dR_so, dp_so = make_combat_action_pose(
+            dp_offset_185=[0.025 * np.sign(pel_yaw_hit), dp_y_over, 0.12],
+            ank_l_off_185=[0.04, 0.0, 0.34], ank_r_off_185=[-0.04, 0.008, -0.26],
+            yaw_deg=yaw_hit, pitch_deg=pitch_hit, pelvis_yaw_deg=pel_yaw_hit,
+            torso_roll_deg=roll_s, head_yaw_deg=-yaw_hit * 0.50,
+            wpn_rel_sp3_185=wpn_over, y_blade=yb_over, x_edge=xb_over, pole_r=pole_r_oct,
+            shd_rel_sp3_185=[0.34, -0.05, 0.20], pole_l=pole_l_oct, rear_foot_pitch_deg=10.0,
+        )
+
+        # t=0.78s: Grounded Push-Off Recovery Rise -> t=0.90s Cushioned Exhale -> t=1.02s Idle_Combat!
+        dR_sr, dp_sr = make_combat_action_pose(
+            dp_offset_185=[0.006 * np.sign(pel_yaw_hit), -0.040, 0.025],
+            ank_l_off_185=[0.03, 0.018, 0.23], ank_r_off_185=[-0.03, 0.0, -0.21],
+            yaw_deg=yaw_hit * 0.22, pitch_deg=4.0, pelvis_yaw_deg=pel_yaw_hit * 0.20,
+            torso_roll_deg=roll_s * 0.2, head_yaw_deg=-yaw_hit * 0.15,
+            wpn_rel_sp3_185=[-0.32, 0.09, 0.29], y_blade=[-0.28, 0.84, 0.46], x_edge=[0.24, -0.44, 0.86],
+            pole_r=pole_r_oct, shd_rel_sp3_185=[0.31, 0.03, 0.27], pole_l=pole_l_oct,
+        )
+
+        return bake_keyframed_clip(1.02, [
+            (0.00, dR_cmb0, dp_cmb0),
+            (0.22, dR_sc, dp_sc),
+            (0.33, dR_sh, dp_sh),
+            (0.45, dR_sm, dp_sm),
+            (0.58, dR_so, dp_so),
+            (0.78, dR_sr, dp_sr),
+            (0.90, dR_fin_exhale, dp_fin_exhale),
+            (1.02, dR_cmb0, dp_cmb0),
+        ], preserve_pelvis_xz=True)
+
+    octant_slash_table = [
+        ("v5_slash_l2r",   0.0,   -78.0, +78.0, +14.0, +26.0, -16.0, -28.0,  +8.0, +18.0, -0.10, -0.20, -0.235),
+        ("v5_slash_dl2ur", 45.0,  -72.0, +82.0, +14.0, +24.0, -15.0, -26.0, +18.0,  +4.0, -0.19, -0.13, -0.160),
+        ("v5_slash_d2u",   90.0,  -58.0, +88.0, +12.0, +22.0, -14.0, -24.0, +22.0,  -6.0, -0.21, -0.11, -0.140),
+        ("v5_slash_dr2ul", 135.0, -72.0, +82.0, -14.0, -24.0, +15.0, +26.0, +18.0,  +4.0, -0.19, -0.13, -0.160),
+        ("v5_slash_r2l",   180.0, -78.0, +78.0, -14.0, -26.0, +16.0, +28.0,  +8.0, +18.0, -0.10, -0.20, -0.235),
+        ("v5_slash_ur2dl", 225.0, -82.0, +72.0, -14.0, -24.0, +15.0, +26.0,  -6.0, +21.0, -0.07, -0.21, -0.245),
+        ("v5_slash_u2d",   270.0, -88.0, +58.0, -12.0, -22.0, +14.0, +24.0, -12.0, +24.0, -0.06, -0.22, -0.255),
+        ("v5_slash_ul2dr", 315.0, -82.0, +72.0, +14.0, +24.0, -15.0, -26.0,  -6.0, +21.0, -0.07, -0.21, -0.245),
+    ]
+    for oct_args in octant_slash_table:
+        out_clips[oct_args[0]] = build_octant_slash_clip(*oct_args[1:])
+
     return out_clips
 
 
@@ -6915,6 +7038,15 @@ def synthesize_v5_diegetic_clips(shared_cache: Dict[str, Dict]) -> None:
         sc_map = pal_clips if siris_slug == "armored_paladin" else synthesize_v5_diegetic_clips_for_slug(siris_slug, shared_cache)
         for k, v in sc_map.items():
             shared_cache[f"v5_slug::{siris_slug}::{k}"] = v
+    # Cycle 19 `#301` Section 2: Synthesize exact per-slug `WeaponMountR` 8-octant directional slashes across all Titan rigs
+    # (including T-pose `salt_king` Raidriar, `stone_sentinel`, `sentinel_prime` Zero Mech, etc.) so every Titan achieves
+    # exact `146°..156°` octant blade arcs and `dot(x_edge, u_cut) == 1.000` regardless of A-pose vs T-pose bind!
+    titan_slugs = sorted({cfg["slug"] for cfg in TITAN_FORGE_MAPPING.values()} - {"armored_paladin", "ashen_knight"})
+    for t_slug in titan_slugs:
+        oct_map = synthesize_v5_diegetic_clips_for_slug(t_slug, shared_cache, only_octant_slashes=True)
+        for k, v in oct_map.items():
+            if k.startswith("v5_slash_"):
+                shared_cache[f"v5_slug::{t_slug}::{k}"] = v
 
 
 # ==============================================================================

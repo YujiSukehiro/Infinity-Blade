@@ -35,10 +35,18 @@ import {
   resolveHolidayHelm,
 } from '../data/items_db.js';
 import {
+  ACHIEVEMENTS_DB,
+  ALL_ACHIEVEMENT_IDS,
+  TOTAL_ACHIEVEMENT_POINTS,
+  getAchievementProgressSummary,
+} from '../game/achievements.js';
+import {
   activateObeliskInDungeon,
   advanceToCastleNode,
   recordNodeVictory,
 } from '../game/bloodlines.js';
+import { ALL_18_CUTSCENE_IDS } from '../game/cutscene_director.js';
+import { computePlayerTotals } from '../game/progression_xp.js';
 
 export const BRANCH_ICON_CATEGORIES = Object.freeze({
   BOSS: 'BOSS',
@@ -817,6 +825,66 @@ export function claimSoulCellBossDrop(slot, nodeId) {
     nodeId,
     itemId: victoryRes.droppedItemId,
     unlockedAchievements: victoryRes.unlockedAchievements,
+  };
+}
+
+/**
+ * Audits full-career consistency, numeric finiteness (`0` NaN/Infinity), achievement completion (`15/15`),
+ * and cutscene coverage (`18/18`) on a single player `SaveSlotState`.
+ */
+export function summarizeCareerSaveSlot(slot, experiencedCutsceneIds = []) {
+  if (!slot || typeof slot !== 'object') {
+    throw new Error('summarizeCareerSaveSlot requires a valid SaveSlotState object');
+  }
+  syncSlotOwnedItemTables(slot);
+  const totals = computePlayerTotals(slot);
+  const achSummary = getAchievementProgressSummary(slot);
+
+  const nonFiniteFields = [];
+  const checkScalar = (label, val, minVal = -Infinity) => {
+    if (typeof val !== 'number' || !Number.isFinite(val) || val < minVal) {
+      nonFiniteFields.push(`${label}=${String(val)}`);
+    }
+  };
+  checkScalar('gold', slot.gold, 0);
+  checkScalar('level', slot.level, 1);
+  checkScalar('bloodline', slot.bloodline, -10);
+  checkScalar('ngPlusCycle', slot.ngPlusCycle, 0);
+  checkScalar('currentHP', slot.currentHP, 1);
+  checkScalar('maxHP', totals.maxHP, 600);
+  checkScalar('rawPhysicalDamage', totals.rawPhysicalDamage, 14);
+  checkScalar('maxShieldHP', totals.maxShieldHP, 10);
+  checkScalar('bestSurvivorWave', slot.bestSurvivorWave ?? 0, 0);
+  checkScalar('multiplayerMatchesWon', slot.multiplayerMatchesWon ?? 0, 0);
+
+  for (const statKey of ['health', 'attack', 'shield', 'magic']) {
+    checkScalar(`allocatedStats.${statKey}`, slot.allocatedStats?.[statKey] ?? 0, 0);
+  }
+
+  const seenSet = new Set(experiencedCutsceneIds);
+  const missingCutsceneIds = ALL_18_CUTSCENE_IDS.filter((id) => !seenSet.has(id));
+  const missingAchievementIds = ALL_ACHIEVEMENT_IDS.filter((id) => !slot.unlockedAchievements?.[id]);
+
+  return {
+    valid: nonFiniteFields.length === 0 && Boolean(CASTLE_NODES[slot.currentNodeId]),
+    nonFiniteFields,
+    bloodline: slot.bloodline,
+    ngPlusCycle: slot.ngPlusCycle,
+    level: slot.level,
+    gold: slot.gold,
+    ownedItemCount: slot.ownedItems.length,
+    achievementsUnlocked: achSummary.unlockedCount,
+    achievementsTotal: ALL_ACHIEVEMENT_IDS.length,
+    achievementPointsEarned: achSummary.earnedPoints,
+    achievementPointsTotal: TOTAL_ACHIEVEMENT_POINTS,
+    missingAchievementIds,
+    cutscenesExperienced: ALL_18_CUTSCENE_IDS.length - missingCutsceneIds.length,
+    cutscenesTotal: ALL_18_CUTSCENE_IDS.length,
+    missingCutsceneIds,
+    bestSurvivorWave: slot.bestSurvivorWave ?? 0,
+    multiplayerMatchesWon: slot.multiplayerMatchesWon ?? 0,
+    playerTotals: totals,
+    achievementsDbCount: Object.keys(ACHIEVEMENTS_DB).length,
   };
 }
 

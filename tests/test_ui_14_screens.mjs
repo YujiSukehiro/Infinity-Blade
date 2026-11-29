@@ -30,6 +30,7 @@ import {
 import { EXPLORATION_ROUTE_THEMES, resolveExplorationRouteMeta } from "../public/js/ui/exploration_hud.js";
 import { toRomanNumeral } from "../public/js/ui/victory_defeat_modals.js";
 import { StoreInventoryModal, computeItemStatDeltas } from "../public/js/ui/store_inventory_modal.js";
+import { computeRespecGoldCost, computeStorePotionPrice } from "../public/js/ui/character_store_ui.js";
 import {
   buildSaveBackupRowHTML,
   buildFinderMatrix21SVG,
@@ -1301,6 +1302,97 @@ test("12. Cycle 18 -8.0 dB Sidechain VO Auto-Ducking (55ms Attack / 280ms Releas
   assert.equal(zoomBtn.getAttribute("data-zoom-mode"), "HERO");
   assert.equal(zoomBtn.textContent, "🔍 WAIST-UP");
   assert.ok(events.some((e) => e.action === "TOGGLE_STORE_ZOOM" && e.payload.mode === "HERO"));
+
+  ui.destroy();
+});
+
+test("13. Cycle 19 Character Stat-Allocation Per-Point Labels (+60 HP/+1 ATK/+2 SHD/+1 MAG), 100,000*2^R Respec & Potion X/5 Quick-Buy", () => {
+  assert.equal(computeRespecGoldCost(0), 100000);
+  assert.equal(computeRespecGoldCost(1), 200000);
+  assert.equal(computeRespecGoldCost(2), 400000);
+  assert.equal(computeStorePotionPrice(0, "full"), 500);
+  assert.equal(computeStorePotionPrice(1, "full"), 625);
+
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer() });
+  const events = [];
+  ui.on("*", (action, payload) => events.push({ action, payload }));
+
+  // 1) UnspentSkillPoints === 0, gold < 100,000, potions === 2/5 -> per-point labels visible, + buttons disabled, respec .is-unaffordable
+  ui.characterStoreUI.update({
+    catalog: ALL_ITEMS,
+    gold: 45000,
+    potions: 2,
+    maxPotions: 5,
+    ngPlusCycle: 0,
+    unspentStatPoints: 0,
+    restatCount: 0,
+    stats: { health: 4, attack: 2, shield: 2, magic: 0 },
+    totalStats: { health: 14, attack: 16, shield: 21, magic: 10 },
+  });
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { viewMode: "STATS" });
+
+  const statsHtml = ui.characterStoreUI.el.allHtmlText();
+  assert.match(statsHtml, /\+60 HP\/pt/);
+  assert.match(statsHtml, /\+1 ATK\/pt/);
+  assert.match(statsHtml, /\+2 SHD\/pt/);
+  assert.match(statsHtml, /\+1 MAG\/pt/);
+
+  for (const key of ["health", "attack", "shield", "magic"]) {
+    const plusBtn = ui.characterStoreUI.el.querySelector(`[data-alloc-stat="${key}"]`);
+    assert.ok(plusBtn, `Expected [data-alloc-stat="${key}"]`);
+    assert.equal(plusBtn.disabled, true, `Expected + button disabled when unspentStatPoints === 0`);
+  }
+
+  const respecUnafford = ui.characterStoreUI.el.querySelector("[data-respec-stats]");
+  assert.ok(respecUnafford);
+  assert.equal(respecUnafford.textContent, "RESET STATS — 100,000 GOLD");
+  assert.equal(respecUnafford.disabled, true);
+  assert.equal(respecUnafford.classList.contains("is-unaffordable"), true);
+
+  // Potion Quick-Buy at 2 / 5 with 45,000 gold -> enabled, shows POTIONS 2 / 5 & 500 GOLD
+  const buyPotBtn = ui.characterStoreUI.el.querySelector("[data-buy-potion]");
+  assert.ok(buyPotBtn);
+  assert.equal(buyPotBtn.disabled, false);
+  assert.match(buyPotBtn.allHtmlText(), /POTIONS 2 \/ 5/);
+  assert.match(buyPotBtn.allHtmlText(), /500 GOLD/);
+  buyPotBtn.dispatch("click");
+  assert.ok(events.some((e) => e.action === "BUY_POTION" && e.payload.price === 500));
+
+  // 2) Potions === 5 / 5 & respecCount === 2 (400,000 GOLD) & allocatedTotal === 0 -> FULL (5/5) badge & disabled respec
+  ui.characterStoreUI.update({
+    gold: 600000,
+    potions: 5,
+    maxPotions: 5,
+    restatCount: 2,
+    unspentStatPoints: 3,
+    stats: { health: 0, attack: 0, shield: 0, magic: 0 },
+  });
+  const buyPotFull = ui.characterStoreUI.el.querySelector("[data-buy-potion]");
+  assert.equal(buyPotFull.disabled, true);
+  assert.ok(ui.characterStoreUI.el.querySelector("[data-potion-full-badge]"));
+  assert.match(buyPotFull.allHtmlText(), /FULL \(5\/5\)/);
+
+  const respecZeroAlloc = ui.characterStoreUI.el.querySelector("[data-respec-stats]");
+  assert.equal(respecZeroAlloc.textContent, "RESET STATS — 400,000 GOLD");
+  assert.equal(respecZeroAlloc.disabled, true, "Respec must be disabled when allocatedTotal === 0");
+  assert.equal(respecZeroAlloc.classList.contains("is-unaffordable"), true);
+
+  // 3) Affordable Respec with allocated stats -> dispatches RESPEC_STATS & shows emerald SKILL POINTS REFUNDED toast
+  ui.characterStoreUI.update({
+    gold: 250000,
+    restatCount: 1,
+    stats: { health: 3, attack: 5, shield: 2, magic: 0 },
+  });
+  const respecReady = ui.characterStoreUI.el.querySelector("[data-respec-stats]");
+  assert.equal(respecReady.textContent, "RESET STATS — 200,000 GOLD");
+  assert.equal(respecReady.disabled, false);
+  assert.equal(respecReady.classList.contains("is-unaffordable"), false);
+  respecReady.dispatch("click");
+  assert.equal(ui.toastEl.classList.contains("is-emerald"), true);
+  assert.match(ui.toastEl.allHtmlText(), /SKILL POINTS REFUNDED/);
+  assert.ok(events.some((e) => e.action === "RESPEC_STATS" && e.payload.cost === 200000 && e.payload.refundedPoints === 10));
 
   ui.destroy();
 });

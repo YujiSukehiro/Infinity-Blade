@@ -4150,6 +4150,287 @@ test('Cycle 18 Store Zoom Toggle ([data-store-zoom-toggle] + Turntable Double-Cl
   game.destroy();
 });
 
+test('Cycle 19 8-Octant Swipe Classification & Human-Angle (±22°) Opposing Parry Cone Matrix (PERFECT_PARRY + NORMAL_PARRY + 90°/180° WRONG PARRY ANGLE! Rejection)', async () => {
+  const {
+    InfinityBladeGame,
+    CANONICAL_EIGHT_OCTANTS,
+    PARRY_ANGLE_TOLERANCE_SPEC,
+    classifySwipeVectorToOctant,
+    resolveEnemySwingTrajectory,
+    evaluateParryAngle,
+  } = await import('../public/js/main.js');
+
+  assert.equal(CANONICAL_EIGHT_OCTANTS.length, 8);
+  assert.equal(PARRY_ANGLE_TOLERANCE_SPEC.humanThumbVarianceDeg, 22.0);
+  assert.equal(PARRY_ANGLE_TOLERANCE_SPEC.octantHalfSectorDeg, 22.5);
+  assert.equal(PARRY_ANGLE_TOLERANCE_SPEC.opposingConeHalfAngleDeg, 45.0);
+
+  const degToVec = (deg) => {
+    const rad = (deg * Math.PI) / 180;
+    return { x: Math.cos(rad), y: Math.sin(rad) };
+  };
+
+  // 1) Exhaustive 8-Octant Swipe Classification (`L2R`, `R2L`, `U2D`, `D2U`, `UL2DR`, `UR2DL`, `DL2UR`, `DR2UL`)
+  //    across 11 human thumb-angle offsets per octant (`[-22.4°, -22°, -18°, -12°, -6°, 0°, +6°, +12°, +18°, +22°, +22.4°]`):
+  //    Both pure `classifySwipeVectorToOctant` AND live `CombatInputController` touch drags (`pointerDown -> pointerMove`)
+  //    AND 3D `.glb` clip selection on Siris must succeed `88 / 88 (100%)`!
+  const humanOffsetsDeg = [-22.4, -22, -18, -12, -6, 0, 6, 12, 18, 22, 22.4];
+  const touchInput = new CombatInputController({ viewportWidth: 960, viewportHeight: 540 });
+
+  const game = new InfinityBladeGame({ rng: () => 0.99 }); // suppress random Clash QTE so every parry resolves deterministically
+  await game.boot({ searchParams: '?autostart=combat&fresh=1' });
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+
+  const subAlerts = [];
+  const callouts = [];
+  game.ui = {
+    destroy() {},
+    showScreen() {},
+    showAchievementToast() {},
+    combatHUD: {
+      update() {},
+      flashShieldImpact() {},
+      showDamageNumber() {},
+      showCallout(text, tone, opts) {
+        callouts.push({ text, tone, opts });
+        if (opts?.subAlert) subAlerts.push({ text, tone, opts });
+      },
+    },
+  };
+
+  let octantTrials = 0;
+  for (const oct of CANONICAL_EIGHT_OCTANTS) {
+    // Verify compact slashCode (`L2R..DR2UL`) & arrow trajectory (`L -> R..UL -> DR`) parse identically!
+    const parsedArrow = resolveEnemySwingTrajectory(oct.trajectory);
+    const parsedCompact = resolveEnemySwingTrajectory(oct.slashCode);
+    const parsedClip = resolveEnemySwingTrajectory(oct.animClip);
+    assert.equal(parsedArrow.travelDir, oct.dir);
+    assert.equal(parsedCompact.travelDir, oct.dir);
+    assert.equal(parsedClip.travelDir, oct.dir);
+
+    for (const deltaDeg of humanOffsetsDeg) {
+      const testDeg = oct.centerAngleDeg + deltaDeg;
+      const v = degToVec(testDeg);
+
+      // (a) Direct classifier check (including scaled non-unit displacement `90pt * v`)
+      const classified = classifySwipeVectorToOctant(v.x * 90, v.y * 90);
+      assert.equal(classified.valid, true);
+      assert.equal(
+        classified.dir,
+        oct.dir,
+        `Swipe at ${oct.slashCode} (${oct.centerAngleDeg}° + ${deltaDeg}°) must quantize to ${oct.slashCode}`
+      );
+      assert.equal(classified.slashCode, oct.slashCode);
+      assert.equal(classified.animClip, oct.animClip);
+      assert.equal(classified.resolvedGlbClip, oct.resolvedGlbClip);
+
+      // (b) Live `CombatInputController` touch gesture (`pointerDown` at center `(480, 270)` -> `pointerMove` `130px` along `v`)
+      touchInput.drainIntents();
+      const pid = 100 + octantTrials;
+      touchInput.pointerDown(pid, 480, 270, 1.0);
+      touchInput.pointerMove(pid, 480 + v.x * 130, 270 + v.y * 130, 1.04);
+      touchInput.pointerUp(pid, 480 + v.x * 130, 270 + v.y * 130, 1.05);
+      const intents = touchInput.drainIntents();
+      assert.equal(intents.length, 1);
+      assert.equal(intents[0].type, 'SLASH_SWIPE');
+      assert.equal(intents[0].dir, oct.dir);
+
+      // (c) Verify Siris plays the exact corresponding 8-way directional `.glb` slash clip in open stun window!
+      const fsm = game.combatFSM;
+      fsm.titan.maxHP = 500000;
+      fsm.titan.hp = 500000;
+      fsm._enterBreakWindow('PARRY_BREAK', 4.0, 8);
+      fsm.comboTracker.resetChain();
+      fsm.slashBuffer.reset();
+      fsm.hitstopTimerSec = 0;
+      fsm.handleIntent(intents[0]);
+      assert.equal(
+        game.sceneActors.siris.activeAnim?.name,
+        oct.resolvedGlbClip,
+        `Siris must play ${oct.resolvedGlbClip} for ${oct.slashCode} (${deltaDeg}° offset)`
+      );
+
+      octantTrials += 1;
+    }
+  }
+  assert.equal(octantTrials, 88);
+
+  // 2) Exhaustive 8-Octant × Multi-Angle Parry Matrix (`PERFECT_PARRY` in `ACTIVE_SWING` + `NORMAL_PARRY` in `LATE_WINDUP`):
+  //    - Human opposing angles `[-22°, -15°, -8°, 0°, +8°, +15°, +22°]` MUST succeed `100%` (`0` false `'WRONG PARRY ANGLE!'` alerts)!
+  //    - Perpendicular (`-90°`, `+90°`) & Same-Direction (`180°`, `+158°`, `-158°`) MUST reject `100%` with `'WRONG PARRY ANGLE!'`!
+  const validParryOffsetsDeg = [-22, -15, -8, 0, 8, 15, 22];
+  const rejectedParryOffsetsDeg = [
+    { deltaDeg: -90, expectedReason: 'PERPENDICULAR_OR_OUTSIDE_CONE' },
+    { deltaDeg: 90, expectedReason: 'PERPENDICULAR_OR_OUTSIDE_CONE' },
+    { deltaDeg: 180, expectedReason: 'SAME_DIRECTION_WRONG_WAY' },
+    { deltaDeg: 158, expectedReason: 'SAME_DIRECTION_WRONG_WAY' }, // 180° - 22°
+    { deltaDeg: -158, expectedReason: 'SAME_DIRECTION_WRONG_WAY' }, // -180° + 22°
+  ];
+
+  const fsm = game.combatFSM;
+  fsm.titan.parriesRequiredToBreak = 1;
+  fsm.player.maxHP = 999999;
+  fsm.player.hp = 999999;
+
+  let perfectParryCount = 0;
+  let normalParryCount = 0;
+  let rejectedParryCount = 0;
+
+  for (const enemyOct of CANONICAL_EIGHT_OCTANTS) {
+    const oppOct = CANONICAL_EIGHT_OCTANTS[enemyOct.opposingDir];
+    const oppCenterDeg = oppOct.centerAngleDeg;
+
+    // Test both canonical trajectory formats (`'UL -> DR'` on even, `'UL2DR'` on odd trials)
+    for (const deltaDeg of validParryOffsetsDeg) {
+      const pVec = degToVec(oppCenterDeg + deltaDeg);
+      const pDir = classifySwipeVectorToOctant(pVec.x, pVec.y).dir;
+      assert.equal(pDir, oppOct.dir, `±22° around opposing ${oppOct.slashCode} must stay in ${oppOct.slashCode}`);
+
+      // Pure math check (even with unnormalized vector `{ x: pVec.x * 64, y: pVec.y * 64 }`)
+      const pureEval = evaluateParryAngle(
+        { x: pVec.x * 64, y: pVec.y * 64 },
+        { attackCategory: 'WEAPON_LIGHT', trajectory: enemyOct.slashCode, parryable: true }
+      );
+      assert.equal(pureEval.valid, true);
+      assert.equal(pureEval.reason, 'VALID_OPPOSING_PARRY');
+      assert.ok(Math.abs(pureEval.deviationFromOpposingDeg - Math.abs(deltaDeg)) < 0.05);
+
+      // (a) `TITAN_ACTIVE_SWING` -> `PERFECT_PARRY` (`100%` success, `0` `'WRONG PARRY ANGLE!'`)
+      subAlerts.length = 0;
+      fsm.eventLog.length = 0;
+      fsm.hitstopTimerSec = 0;
+      fsm.slashBuffer.reset();
+      fsm.startTitanChain([
+        {
+          moveName: `Enemy ${enemyOct.slashCode} Active`,
+          attackCategory: 'WEAPON_LIGHT',
+          trajectory: deltaDeg % 2 === 0 ? enemyOct.trajectory : enemyOct.slashCode,
+          windupDurationSec: 0.56,
+          parryable: true,
+          isFinalChainPip: true,
+        },
+      ]);
+      while (fsm.state === DUEL_STATES.TITAN_WINDUP) {
+        game.stepFrame(FIXED_DT);
+      }
+      assert.equal(fsm.state, DUEL_STATES.TITAN_ACTIVE_SWING);
+      fsm.handleIntent({ type: 'SLASH_SWIPE', dir: pDir, vector: pVec });
+
+      assert.equal(
+        fsm.state,
+        DUEL_STATES.BREAK_STUN_WINDOW,
+        `PERFECT_PARRY must succeed for enemy ${enemyOct.slashCode} with player ${oppOct.slashCode} (${deltaDeg}°)`
+      );
+      assert.equal(fsm.parryCounterWindow.active, true, 'PERFECT_PARRY must arm 1.35x RIPOSTE window');
+      const perfEvt = fsm.eventLog.find((e) => e.type === 'PLAYER_PARRY_SUCCESS');
+      assert.equal(perfEvt?.isPerfectParry, true);
+      assert.equal(perfEvt?.parryQuality, 'PERFECT_PARRY');
+      assert.equal(
+        subAlerts.some((a) => a.text === 'WRONG PARRY ANGLE!'),
+        false,
+        `Zero false 'WRONG PARRY ANGLE!' alerts allowed within ±22° (${enemyOct.slashCode}, ${deltaDeg}°)`
+      );
+      perfectParryCount += 1;
+
+      // (b) `TITAN_WINDUP` (`LATE_WINDUP`) -> `NORMAL_PARRY` (`100%` success, `0` `'WRONG PARRY ANGLE!'`)
+      subAlerts.length = 0;
+      fsm.eventLog.length = 0;
+      fsm.hitstopTimerSec = 0;
+      fsm.slashBuffer.reset();
+      fsm.startTitanChain([
+        {
+          moveName: `Enemy ${enemyOct.slashCode} LateWindup`,
+          attackCategory: 'WEAPON_LIGHT',
+          trajectory: enemyOct.trajectory,
+          windupDurationSec: 0.60,
+          scratchable: false,
+          parryable: true,
+          isFinalChainPip: true,
+        },
+      ]);
+      // Step to `0.30s` (`remainingToImpact = 0.30s <= 0.38s` late-windup parry window, still in `TITAN_WINDUP`!)
+      game.advanceTime(0.30);
+      assert.equal(fsm.state, DUEL_STATES.TITAN_WINDUP);
+      fsm.handleIntent({ type: 'SLASH_SWIPE', dir: pDir, vector: pVec });
+
+      assert.equal(
+        fsm.state,
+        DUEL_STATES.BREAK_STUN_WINDOW,
+        `NORMAL_PARRY in LATE_WINDUP must succeed for enemy ${enemyOct.slashCode} (${deltaDeg}°)`
+      );
+      assert.equal(fsm.parryCounterWindow.active, false, 'NORMAL_PARRY in LATE_WINDUP must not arm Perfect-Parry Riposte');
+      const normEvt = fsm.eventLog.find((e) => e.type === 'PLAYER_PARRY_SUCCESS');
+      assert.equal(normEvt?.isPerfectParry, false);
+      assert.equal(normEvt?.parryQuality, 'NORMAL_PARRY');
+      assert.equal(subAlerts.some((a) => a.text === 'WRONG PARRY ANGLE!'), false);
+      normalParryCount += 1;
+    }
+
+    // (c) Perpendicular (`±90°`) & Same-Direction (`180°` / `±158°` wrong way) MUST cleanly reject with `'WRONG PARRY ANGLE!'`
+    //     in BOTH `ACTIVE_SWING` and `LATE_WINDUP`!
+    for (const rej of rejectedParryOffsetsDeg) {
+      const badVec = degToVec(oppCenterDeg + rej.deltaDeg);
+      const badDir = classifySwipeVectorToOctant(badVec.x, badVec.y).dir;
+
+      for (const phaseMode of ['ACTIVE_SWING', 'LATE_WINDUP']) {
+        subAlerts.length = 0;
+        fsm.eventLog.length = 0;
+        fsm.hitstopTimerSec = 0;
+        fsm.slashBuffer.reset();
+        const parriesBefore = fsm.metrics.parries;
+        const hpBefore = fsm.player.hp;
+
+        fsm.startTitanChain([
+          {
+            moveName: `Enemy ${enemyOct.slashCode} Reject ${phaseMode}`,
+            attackCategory: 'WEAPON_LIGHT',
+            trajectory: enemyOct.trajectory,
+            windupDurationSec: 0.56,
+            scratchable: false,
+            parryable: true,
+            isFinalChainPip: true,
+          },
+        ]);
+
+        if (phaseMode === 'ACTIVE_SWING') {
+          while (fsm.state === DUEL_STATES.TITAN_WINDUP) {
+            game.stepFrame(FIXED_DT);
+          }
+          assert.equal(fsm.state, DUEL_STATES.TITAN_ACTIVE_SWING);
+        } else {
+          // `0.30s` into `0.56s` windup (`windupPhaseSec = 0.32s`, `remainingToImpact = 0.26s <= 0.28s` late-windup window)
+          game.advanceTime(0.30);
+          assert.equal(fsm.state, DUEL_STATES.TITAN_WINDUP);
+        }
+
+        fsm.handleIntent({ type: 'SLASH_SWIPE', dir: badDir, vector: badVec });
+
+        assert.equal(
+          fsm.metrics.parries,
+          parriesBefore,
+          `Wrong angle (${rej.deltaDeg}° off opposing on ${enemyOct.slashCode} in ${phaseMode}) must NOT parry`
+        );
+        assert.ok(fsm.player.hp < hpBefore, 'Failed parry must allow enemy strike to connect');
+        assert.equal(
+          subAlerts.some((a) => a.text === 'WRONG PARRY ANGLE!'),
+          true,
+          `${rej.expectedReason} (${rej.deltaDeg}° on ${enemyOct.slashCode} in ${phaseMode}) must emit 'WRONG PARRY ANGLE!'`
+        );
+        assert.equal(game._lastParryMissedAngle?.windowPhase, phaseMode);
+        assert.equal(game._lastParryMissedAngle?.reason, rej.expectedReason);
+        assert.equal(game._lastParryMissedAngle?.idealOpposingDir, oppOct.dir);
+        rejectedParryCount += 1;
+      }
+    }
+  }
+
+  assert.equal(perfectParryCount, 56, 'All 8 octants × 7 human angles (±22°) must succeed as PERFECT_PARRY');
+  assert.equal(normalParryCount, 56, 'All 8 octants × 7 human angles (±22°) must succeed as NORMAL_PARRY');
+  assert.equal(rejectedParryCount, 80, 'All 8 octants × 5 perpendicular/wrong-way angles × 2 phases must reject cleanly');
+
+  game.destroy();
+});
+
 
 
 
