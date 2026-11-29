@@ -1537,17 +1537,101 @@ body {
 
 .ib-dark-stat-pill {
   min-width: 0;
-  padding: 3px 8px;
-  background: rgba(6, 10, 16, 0.86);
+  padding: 3px 7px;
+  background: rgba(6, 10, 16, 0.88);
   border: 1px solid rgba(120, 140, 165, 0.52);
-  border-radius: 3px;
+  border-radius: 4px;
   font-family: var(--ib-font-display);
   font-weight: 800;
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   line-height: 1.15;
   color: #ffffff;
   white-space: nowrap;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Color-Coded Elemental Attack, Elemental Defense & Passive Enchantment Badges (Cycle 07) */
+.ib-dark-stat-pill.is-elem-fire {
+  background: linear-gradient(180deg, rgba(58, 18, 8, 0.92) 0%, rgba(28, 8, 4, 0.95) 100%);
+  border-color: rgba(255, 118, 48, 0.85);
+  color: #ffb07a;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 10px rgba(255, 90, 24, 0.35);
+}
+
+.ib-dark-stat-pill.is-elem-ice {
+  background: linear-gradient(180deg, rgba(8, 34, 52, 0.92) 0%, rgba(4, 18, 30, 0.95) 100%);
+  border-color: rgba(110, 232, 255, 0.85);
+  color: #a8f2ff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 10px rgba(64, 210, 255, 0.35);
+}
+
+.ib-dark-stat-pill.is-elem-shock {
+  background: linear-gradient(180deg, rgba(10, 26, 58, 0.92) 0%, rgba(6, 14, 34, 0.95) 100%);
+  border-color: rgba(92, 184, 255, 0.88);
+  color: #9ed8ff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 10px rgba(46, 156, 255, 0.38);
+}
+
+.ib-dark-stat-pill.is-elem-poison {
+  background: linear-gradient(180deg, rgba(14, 42, 16, 0.92) 0%, rgba(6, 22, 8, 0.95) 100%);
+  border-color: rgba(126, 238, 88, 0.82);
+  color: #b4ff8c;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 10px rgba(96, 224, 60, 0.32);
+}
+
+.ib-dark-stat-pill.is-elem-light {
+  background: linear-gradient(180deg, rgba(52, 42, 12, 0.92) 0%, rgba(26, 20, 6, 0.95) 100%);
+  border-color: rgba(255, 234, 138, 0.88);
+  color: #fff5b8;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 10px rgba(255, 220, 100, 0.36);
+}
+
+.ib-dark-stat-pill.is-elem-dark {
+  background: linear-gradient(180deg, rgba(36, 12, 54, 0.92) 0%, rgba(18, 6, 28, 0.95) 100%);
+  border-color: rgba(198, 118, 255, 0.85);
+  color: #e4b5ff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 10px rgba(172, 76, 255, 0.36);
+}
+
+.ib-dark-stat-pill.is-elem-drain {
+  background: linear-gradient(180deg, rgba(54, 10, 28, 0.92) 0%, rgba(26, 5, 14, 0.95) 100%);
+  border-color: rgba(255, 92, 142, 0.85);
+  color: #ffa6c2;
+}
+
+.ib-dark-stat-pill.is-elem-heal,
+.ib-dark-stat-pill.is-perk-life {
+  background: linear-gradient(180deg, rgba(12, 44, 26, 0.92) 0%, rgba(6, 22, 12, 0.95) 100%);
+  border-color: rgba(94, 224, 142, 0.82);
+  color: #a6ffc6;
+}
+
+.ib-dark-stat-pill.is-elem-shield,
+.ib-dark-stat-pill.is-elem-def {
+  background: linear-gradient(180deg, rgba(12, 30, 52, 0.92) 0%, rgba(6, 15, 28, 0.95) 100%);
+  border-color: rgba(120, 212, 255, 0.82);
+  color: #bceeff;
+}
+
+.ib-dark-stat-pill.is-perk-xp {
+  background: linear-gradient(180deg, rgba(10, 34, 58, 0.92) 0%, rgba(6, 18, 32, 0.95) 100%);
+  border-color: rgba(98, 214, 255, 0.85);
+  color: #9ce8ff;
+}
+
+.ib-dark-stat-pill.is-perk-gold {
+  background: linear-gradient(180deg, rgba(48, 36, 10, 0.92) 0%, rgba(24, 17, 4, 0.95) 100%);
+  border-color: rgba(242, 200, 92, 0.88);
+  color: #ffe699;
+}
+
+.ib-dark-stat-pill.is-perk-item {
+  background: linear-gradient(180deg, rgba(34, 20, 54, 0.92) 0%, rgba(16, 10, 28, 0.95) 100%);
+  border-color: rgba(196, 156, 255, 0.82);
+  color: #e0c6ff;
 }
 
 /* ============================================================================
@@ -1888,23 +1972,76 @@ body {
   box-shadow: 0 0 18px rgba(255, 56, 56, 0.95);
 }
 
-/* Toast Banner — strictly hidden when empty or .is-hidden, placed cleanly below top HUD! */
+/* Gilded Dark-Obsidian Game-Center / Xbox Style Achievement Trophy Banner (Cycle 07) */
 .ib-achievement-toast {
   position: fixed;
-  top: calc(var(--safe-top) + 52px);
+  top: calc(var(--safe-top) + 38px);
   left: 50%;
   transform: translateX(-50%);
-  z-index: 90;
-  padding: 7px 18px;
+  z-index: 92;
+  max-width: min(400px, 54vw);
+  padding: 6px 16px 6px 10px;
   border-radius: 999px;
-  background: rgba(12, 22, 34, 0.94);
-  border: 1.5px solid var(--ib-gold-bright);
+  background: linear-gradient(180deg, rgba(16, 24, 38, 0.96) 0%, rgba(6, 10, 18, 0.98) 100%);
+  border: 1.5px solid rgba(238, 196, 98, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 204, 0.35),
+    0 8px 22px rgba(0, 0, 0, 0.88),
+    0 0 18px rgba(238, 196, 98, 0.36);
   color: var(--ib-gold-bright);
   font-family: var(--ib-font-display);
   font-weight: 800;
-  font-size: 0.82rem;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
-  pointer-events: none;
+  font-size: 0.78rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none !important;
+  animation: ibToastPop 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ibToastPop {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.94); }
+  11% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.0); }
+  86% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-6px) scale(0.97); }
+}
+
+.ib-ach-trophy-orb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff3b8 0%, #d9a438 58%, #6e4b0c 100%);
+  border: 1.5px solid #fff0b8;
+  box-shadow: 0 0 10px rgba(246, 204, 92, 0.75);
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.ib-ach-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.ib-ach-kicker {
+  font-size: 0.56rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: #9edcff;
+  text-transform: uppercase;
+}
+
+.ib-ach-headline {
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #ffe89e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ib-achievement-toast:empty {

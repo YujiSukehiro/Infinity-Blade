@@ -221,18 +221,36 @@ def process_ai_surface_and_trim_textures(manifest: dict) -> None:
 
     # -------------------------------------------------------------------------
     # A. `gothic_ashlar_masonry.jpg` -> `env_bricks` (and alias `env_gothic_ashlar`)
+    #    Upgraded in Cycle 07 with deep mortar crevice AO, vertical rain-streak
+    #    weathering & lichen accents matching `gold_02_citadel_sky_architecture.jpg`!
     # -------------------------------------------------------------------------
     ash_path = AI_TEX_DIR / "gothic_ashlar_masonry.jpg"
     if ash_path.exists():
         ash = np.asarray(Image.open(ash_path).convert("RGB").resize((S, S), Image.Resampling.LANCZOS), dtype=np.float32)
         lum = (0.299 * ash[..., 0] + 0.587 * ash[..., 1] + 0.114 * ash[..., 2]) / 255.0
         moss_mask = np.clip((ash[..., 1] - 0.55 * (ash[..., 0] + ash[..., 2])) / 38.0, 0.0, 1.0)
-        ao = extract_cavity_ao(lum, sigma=18.0, power=1.55, min_ao=0.14)
-        rough = np.clip(0.76 + 0.18 * (1.0 - lum) + 0.10 * moss_mask, 0.52, 0.96)
+        ao = extract_cavity_ao(lum, sigma=18.0, power=1.72, min_ao=0.10)
+
+        # Vertical coastal rainwater streak staining + subtle block-course tonal patina
+        streak_seed = tileable_fbm(S, 707, octaves=5, base_freq=16)
+        v_streaks = ndimage.gaussian_filter(streak_seed, sigma=(24.0, 2.0), mode="wrap")
+        v_streaks = np.clip((v_streaks - v_streaks.mean()) * 3.4, -0.5, 0.5)
+        macro_patina = tileable_fbm(S, 709, octaves=4, base_freq=4)
+
+        mortar_darken = 0.58 + 0.42 * ao
+        streak_mul = np.clip(1.0 - 0.20 * np.maximum(0.0, v_streaks) + 0.08 * (macro_patina - 0.5), 0.68, 1.12)
+        ash_weathered = ash * mortar_darken[..., None] * streak_mul[..., None]
+
+        # Subtle olive-moss patina in deep recessed mortar pockets
+        crevice_moss = np.clip((1.0 - ao) * 1.65 * np.clip((macro_patina - 0.48) * 2.8, 0.0, 1.0), 0.0, 0.42)
+        moss_col = np.array([52.0, 66.0, 40.0], dtype=np.float32)
+        ash_weathered = ash_weathered * (1.0 - crevice_moss[..., None]) + moss_col * crevice_moss[..., None]
+
+        rough = np.clip(0.74 + 0.20 * (1.0 - lum) + 0.10 * moss_mask - 0.10 * np.maximum(0.0, v_streaks), 0.48, 0.96)
         metal = np.full((S, S), 0.02, dtype=np.float32)
-        nrm = scharr_height_to_normal(lum, fine_strength=3.6, bevel_strength=5.4, wrap=True)
-        alb_u8 = np.clip(ash, 0, 255).astype(np.uint8)
-        export_pbr_set(manifest, "env_bricks", "ai_photoreal_pbr", "ai/gothic_ashlar_masonry", alb_u8, nrm, ao, rough, metal)
+        nrm = scharr_height_to_normal(lum * (0.85 + 0.15 * ao), fine_strength=3.8, bevel_strength=6.4, wrap=True)
+        alb_u8 = np.clip(ash_weathered, 0, 255).astype(np.uint8)
+        export_pbr_set(manifest, "env_bricks", "ai_photoreal_pbr", "ai/gothic_ashlar_masonry_weathered_v2", alb_u8, nrm, ao, rough, metal)
 
     # -------------------------------------------------------------------------
     # B. `courtyard_flagstone_paving.jpg` -> `env_courtyard_stone` (w/ Specular Puddles!)

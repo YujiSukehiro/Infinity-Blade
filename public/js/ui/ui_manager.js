@@ -167,13 +167,34 @@ export class UIManager {
 
   showAchievementToast(title, points = 10) {
     if (!this.toastEl || !title) return;
-    this.toastEl.textContent = `🏆 ACHIEVEMENT UNLOCKED: ${title} (${points}G)`;
-    this.toastEl.style.display = "block";
+    const doc = this.toastEl.ownerDocument;
+    this.toastEl.innerHTML = "";
+
+    const orb = doc.createElement("span");
+    orb.className = "ib-ach-trophy-orb";
+    orb.setAttribute("aria-hidden", "true");
+    orb.textContent = "🏆";
+
+    const copy = doc.createElement("span");
+    copy.className = "ib-ach-copy";
+
+    const kicker = doc.createElement("span");
+    kicker.className = "ib-ach-kicker";
+    kicker.textContent = "ACHIEVEMENT UNLOCKED";
+
+    const headline = doc.createElement("span");
+    headline.className = "ib-ach-headline";
+    headline.textContent = `${String(title).toUpperCase()} • ${points}G`;
+
+    copy.append(kicker, headline);
+    this.toastEl.append(orb, copy);
+    this.toastEl.style.display = "flex";
     this.toastEl.classList.remove("is-hidden");
     this.audio?.playSFX?.("ui_mastered");
     if (this._toastTimer) clearTimeout(this._toastTimer);
     this._toastTimer = setTimeout(() => {
       if (!this.toastEl) return;
+      this.toastEl.innerHTML = "";
       this.toastEl.textContent = "";
       this.toastEl.style.display = "none";
       this.toastEl.classList.add("is-hidden");

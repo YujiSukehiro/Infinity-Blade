@@ -992,20 +992,28 @@ def build_mech_exo_armor_kit(
 
 
 # ==============================================================================
-# Cycle 06 `#191` Item 2.2: Full 28-Titan Roster Bespoke Boss & Automaton Kits
-# (`titan_08` Archarin, `titan_17` Dark Knight, `titan_18` Ealoseum, `titan_21` Kuero,
-#  `titan_23` Executioner, `titan_25` Gortoel, `titan_26` Iron Golem, `titan_27` Plated Golem)
+# Cycle 06 & Cycle 07 (`#191` / `#199`): Full 28-Titan Roster Bespoke Helms,
+# Medieval Minotaur Horned Guardian, Knight Visors & Ancient Castle Constructs
 # ==============================================================================
 
 BOSS_KIT_SWATCHES: Dict[str, Dict] = {
+    # Cycle 07 `#199`: Four Medieval Regular Knights (`emi_hex=None` -> 0 sci-fi glow!)
+    "titan_01": dict(plate=[0.30, 0.31, 0.35], plate_mr=[0.94, 0.36, 0.84], metal=[0.46, 0.35, 0.19], metal_mr=[0.90, 0.40, 0.80], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
+    "titan_03": dict(plate=[0.62, 0.48, 0.22], plate_mr=[0.96, 0.24, 0.88], metal=[0.07, 0.08, 0.10], metal_mr=[0.92, 0.36, 0.82], glow=[0.58, 0.09, 0.11], glow_mr=[0.88, 0.80, 0.04], emi_hex=None),
+    "titan_05": dict(plate=[0.38, 0.40, 0.44], plate_mr=[0.96, 0.30, 0.86], metal=[0.64, 0.50, 0.20], metal_mr=[0.94, 0.26, 0.88], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
+    "titan_06": dict(plate=[0.15, 0.16, 0.20], plate_mr=[0.92, 0.38, 0.82], metal=[0.24, 0.17, 0.12], metal_mr=[0.86, 0.78, 0.08], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
+    # Cycle 07 `#199` Critical Lore Fix: `titan_09` = Level 1 Medieval Minotaur-Horned Guardian (`emi_hex=None` -> 0 sci-fi glow!)
+    "titan_09": dict(plate=[0.24, 0.23, 0.22], plate_mr=[0.94, 0.42, 0.84], metal=[0.48, 0.38, 0.22], metal_mr=[0.90, 0.44, 0.52], glow=[0.025, 0.028, 0.036], glow_mr=[0.50, 0.72, 0.10], emi_hex=None),
+    # Named Deathless Kings & Story Bosses
     "titan_08": dict(plate=[0.54, 0.60, 0.70], plate_mr=[0.98, 0.25, 0.86], metal=[0.12, 0.14, 0.18], metal_mr=[0.90, 0.34, 0.80], glow=[0.68, 0.34, 1.00], emi_hex="#A259FF"),
     "titan_17": dict(plate=[0.055, 0.060, 0.080], plate_mr=[0.96, 0.28, 0.82], metal=[0.035, 0.038, 0.050], metal_mr=[0.88, 0.40, 0.80], glow=[1.00, 0.10, 0.22], emi_hex="#FF1744"),
     "titan_18": dict(plate=[0.64, 0.48, 0.20], plate_mr=[0.98, 0.24, 0.88], metal=[0.18, 0.13, 0.09], metal_mr=[0.90, 0.36, 0.78], glow=[1.00, 0.36, 0.08], emi_hex="#FF5722"),
     "titan_21": dict(plate=[0.66, 0.54, 0.24], plate_mr=[0.98, 0.24, 0.88], metal=[0.08, 0.06, 0.11], metal_mr=[0.92, 0.32, 0.72], glow=[0.06, 0.88, 1.00], emi_hex="#00E5FF"),
     "titan_23": dict(plate=[0.18, 0.19, 0.23], plate_mr=[0.94, 0.34, 0.84], metal=[0.07, 0.075, 0.09], metal_mr=[0.88, 0.42, 0.80], glow=[1.00, 0.28, 0.05], emi_hex="#FF3D00"),
     "titan_25": dict(plate=[0.58, 0.52, 0.42], plate_mr=[0.94, 0.44, 0.20], metal=[0.18, 0.14, 0.11], metal_mr=[0.88, 0.46, 0.62], glow=[0.46, 1.00, 0.08], emi_hex="#76FF03"),
-    "titan_26": dict(plate=[0.18, 0.20, 0.24], plate_mr=[0.94, 0.32, 0.84], metal=[0.08, 0.09, 0.11], metal_mr=[0.88, 0.40, 0.82], glow=[0.05, 0.82, 1.00], emi_hex="#00C8FF"),
-    "titan_27": dict(plate=[0.62, 0.50, 0.24], plate_mr=[0.96, 0.26, 0.88], metal=[0.16, 0.13, 0.09], metal_mr=[0.90, 0.36, 0.80], glow=[0.06, 0.90, 1.00], emi_hex="#00E5FF"),
+    # Cycle 07 `#199`: Ancient Rune-Forged Castle Constructs (distinct from sci-fi `titan_28` Zero Mech!)
+    "titan_26": dict(plate=[0.18, 0.19, 0.22], plate_mr=[0.94, 0.38, 0.86], metal=[0.38, 0.27, 0.15], metal_mr=[0.90, 0.40, 0.82], glow=[1.00, 0.42, 0.06], glow_mr=[1.00, 0.22, 0.10], emi_hex="#FF6D00"),
+    "titan_27": dict(plate=[0.58, 0.46, 0.22], plate_mr=[0.96, 0.28, 0.88], metal=[0.20, 0.18, 0.16], metal_mr=[0.90, 0.40, 0.84], glow=[0.12, 0.84, 1.00], glow_mr=[1.00, 0.22, 0.10], emi_hex="#00C8FF"),
 }
 
 
@@ -1041,8 +1049,8 @@ def build_boss_silhouette_kit(
     uv_glow: List[float],
 ) -> Dict:
     """
-    Sculpts bespoke 3D helmets, crowns, horns, winged crests, pauldrons, and furnace/dynamo cores
-    across the named Deathless Kings, Final Bosses, and Automaton Golems (`#191` Item 2.2).
+    Sculpts bespoke 3D helmets, crowns, Minotaur horns, knight visors, pauldrons, war-greaves,
+    and ancient furnace-grate constructs across the 28-Titan IB1 roster (`#191` & `#199`).
     """
     n2i = dst_bind["name_to_idx"]
     wbm = dst_bind["world_bind_m"]
@@ -1058,25 +1066,44 @@ def build_boss_silhouette_kit(
     hs = full_h / 1.85  # Relative to 1.85m knight height
 
     w_hd = np.sum(W * (J == hd_slot), axis=1)
-    hd_mask = w_hd > 0.25
-    if np.any(hd_mask):
-        vh = V[hd_mask].astype(np.float64)
-        hx = float(np.median(vh[:, 0]))
-        hz = float(0.5 * (np.percentile(vh[:, 2], 15) + np.percentile(vh[:, 2], 85)))
-        hy0 = float(max(vh[:, 1].min(), vh[:, 1].max() - 0.32 * hs))
-        hy1 = float(vh[:, 1].max())
-        rx_h = float(np.clip(0.5 * (np.percentile(vh[:, 0], 85) - np.percentile(vh[:, 0], 15)) * 1.08, 0.095 * hs, 0.145 * hs))
-        rz_h = float(np.clip(0.5 * (np.percentile(vh[:, 2], 88) - np.percentile(vh[:, 2], 12)) * 1.08, 0.105 * hs, 0.155 * hs))
-    else:
-        p_hd = wbm[n2i["head"], :3, 3]
-        hx, hy0, hy1, hz = float(p_hd[0]), float(p_hd[1] - 0.06 * hs), float(p_hd[1] + 0.24 * hs), float(p_hd[2])
-        rx_h, rz_h = 0.112 * hs, 0.125 * hs
+    w_nk = np.sum(W * (J == nk_slot), axis=1) if nk_slot != hd_slot else np.zeros_like(w_hd)
 
-    # Tuck bare bald heads (`titan_18`, `titan_23`), raw small horns (`titan_08`), or rock noses (`titan_26/27`)
-    if titan_id in ("titan_08", "titan_18", "titan_21", "titan_23", "titan_26", "titan_27") and np.any(hd_mask):
-        V[hd_mask, 0] = np.clip(hx + (V[hd_mask, 0] - hx) * 0.68, hx - rx_h * 0.80, hx + rx_h * 0.80)
-        V[hd_mask, 2] = np.clip(hz + (V[hd_mask, 2] - hz) * 0.70, hz - rz_h * 0.80, hz + rz_h * 0.80)
-        V[hd_mask, 1] = np.minimum(V[hd_mask, 1], hy1 - 0.03 * hs)
+    if titan_id == "titan_09":
+        # `goblin_warrior` has wide goblin ears (`±0.389m`) & beard vertices weighted to `head`;
+        # isolate the actual skull sphere above the collar (`y > 0.72 * full_h`) and tuck ears/nose cleanly!
+        skull_mask = ((w_hd + 0.65 * w_nk) > 0.25) & (V[:, 1] > full_h * 0.72)
+        vh = V[skull_mask].astype(np.float64)
+        hx = float(np.median(vh[:, 0]))
+        hz = float(0.5 * (np.percentile(vh[:, 2], 18) + np.percentile(vh[:, 2], 84)))
+        hy0 = float(full_h * 0.755)
+        hy1 = float(full_h * 0.968)
+        rx_h = 0.152 * hs
+        rz_h = 0.164 * hs
+        V[skull_mask, 0] = np.clip(hx + (V[skull_mask, 0] - hx) * 0.44, hx - rx_h * 0.76, hx + rx_h * 0.76)
+        V[skull_mask, 2] = np.clip(hz + (V[skull_mask, 2] - hz) * 0.62, hz - rz_h * 0.76, hz + rz_h * 0.76)
+        V[skull_mask, 1] = np.minimum(V[skull_mask, 1], hy1 - 0.03 * hs)
+    else:
+        hd_mask = ((w_hd + 0.65 * w_nk) > 0.26) & (V[:, 1] > full_h * 0.81) if titan_id in ("titan_01", "titan_03", "titan_05", "titan_06") else (w_hd > 0.25)
+        if np.any(hd_mask):
+            vh = V[hd_mask].astype(np.float64)
+            hx = float(np.median(vh[:, 0]))
+            hz = float(0.5 * (np.percentile(vh[:, 2], 15) + np.percentile(vh[:, 2], 85)))
+            hy1 = float(vh[:, 1].max())
+            hy0 = float(max(vh[:, 1].min(), hy1 - 0.32 * hs))
+            if titan_id in ("titan_01", "titan_03", "titan_05", "titan_06"):
+                hy0 = float(min(hy0, hy1 - 0.285 * hs))
+            rx_h = float(np.clip(0.5 * (np.percentile(vh[:, 0], 85) - np.percentile(vh[:, 0], 15)) * 1.08, 0.102 * hs, 0.145 * hs))
+            rz_h = float(np.clip(0.5 * (np.percentile(vh[:, 2], 88) - np.percentile(vh[:, 2], 12)) * 1.08, 0.112 * hs, 0.155 * hs))
+        else:
+            p_hd = wbm[n2i["head"], :3, 3]
+            hx, hy0, hy1, hz = float(p_hd[0]), float(p_hd[1] - 0.06 * hs), float(p_hd[1] + 0.24 * hs), float(p_hd[2])
+            rx_h, rz_h = 0.112 * hs, 0.125 * hs
+
+        # Tuck bare faces/heads (`titan_01,03,05,06,18,23`), raw small horns (`titan_08`), or rock noses (`titan_26/27`)
+        if titan_id in ("titan_01", "titan_03", "titan_05", "titan_06", "titan_08", "titan_18", "titan_21", "titan_23", "titan_26", "titan_27") and np.any(hd_mask):
+            V[hd_mask, 0] = np.clip(hx + (V[hd_mask, 0] - hx) * 0.66, hx - rx_h * 0.78, hx + rx_h * 0.78)
+            V[hd_mask, 2] = np.clip(hz + (V[hd_mask, 2] - hz) * 0.68, hz - rz_h * 0.78, hz + rz_h * 0.78)
+            V[hd_mask, 1] = np.minimum(V[hd_mask, 1], hy1 - 0.03 * hs)
 
     verts: List[List[float]] = []
     uvs: List[List[float]] = []
@@ -1111,6 +1138,29 @@ def build_boss_silhouette_kit(
             rws.append((j_hd, [0.78, 0.22, 0.0, 0.0] if idx_r == 0 else w_hd1))
         _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, rings, shell_uv, j_hd, w_hd1, ring_weights=rws)
         return hy0 + 0.54 * hh, hz + rz_h * 1.14 + keel * hs
+
+    def add_flat_greathelm_shell(shell_uv: List[float], keel: float = 0.018, flare_top: float = 1.02) -> Tuple[float, float]:
+        """Cylindrical / flat-topped medieval Crusader, Minotaur, or Castle-Boiler Greathelm shell."""
+        prof = [
+            (-0.08, 0.86, 0.86, 0.98),
+            ( 0.22, 0.98, 0.96, 1.08),
+            ( 0.58, 1.02, 1.00, 1.10),
+            ( 0.96, flare_top, 0.98, 1.06),
+            ( 1.04, flare_top * 0.86, 0.86, 0.90),
+        ]
+        rings = []
+        rws = []
+        for idx_r, (yf, sx_m, sz_b, sz_f) in enumerate(prof):
+            yv = hy0 + yf * hh
+            pts = []
+            for ct, st in oct12:
+                px = hx + ct * rx_h * sx_m
+                pz = hz + (st * rz_h * sz_f + keel * hs * (st ** 3.0) if st >= 0.0 else st * rz_h * sz_b)
+                pts.append([px, yv, pz])
+            rings.append(np.array(pts, dtype=np.float64))
+            rws.append((j_hd, [0.76, 0.24, 0.0, 0.0] if idx_r == 0 else w_hd1))
+        _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, rings, shell_uv, j_hd, w_hd1, ring_weights=rws)
+        return hy0 + 0.56 * hh, hz + rz_h * 1.11 + keel * hs
 
     def add_t_or_v_visor(y_vis: float, z_vis: float, t_vertical: bool = True) -> None:
         _append_lofted_rings(
@@ -1185,7 +1235,7 @@ def build_boss_silhouette_kit(
                     spike_uv, j_ua, w_ua1,
                 )
 
-    def add_chest_core(armor_uv: List[float], bezel_uv: List[float]) -> None:
+    def add_chest_core(armor_uv: List[float], bezel_uv: List[float], grate_bars: int = 0) -> None:
         if "spine_02" not in n2i:
             return
         p_sp2 = wbm[n2i["spine_02"], :3, 3]
@@ -1200,16 +1250,344 @@ def build_boss_silhouette_kit(
         )
         _append_lofted_rings(
             verts, uvs, j_arr, w_arr, faces,
-            _make_oriented_box_rings(ch_c + np.array([0.0, 0.0, 0.022 * hs]), np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.11 * hs, rx0=0.062 * hs, rz0=0.022 * hs, rx1=0.062 * hs, rz1=0.022 * hs, chamfer=0.30),
+            _make_oriented_box_rings(ch_c + np.array([0.0, 0.0, 0.022 * hs]), np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.12 * hs, rx0=0.070 * hs, rz0=0.022 * hs, rx1=0.070 * hs, rz1=0.022 * hs, chamfer=0.30),
             bezel_uv, j_sp, w_sp1,
         )
         _append_lofted_rings(
             verts, uvs, j_arr, w_arr, faces,
-            _make_oriented_box_rings(ch_c + np.array([0.0, 0.0, 0.032 * hs]), np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.08 * hs, rx0=0.044 * hs, rz0=0.018 * hs, rx1=0.044 * hs, rz1=0.018 * hs, chamfer=0.30),
+            _make_oriented_box_rings(ch_c + np.array([0.0, 0.0, 0.030 * hs]), np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.095 * hs, rx0=0.054 * hs, rz0=0.016 * hs, rx1=0.054 * hs, rz1=0.016 * hs, chamfer=0.25),
             uv_glow, j_sp, w_sp1,
         )
+        if grate_bars > 0:
+            for bi in range(grate_bars):
+                xf = -0.038 + (0.076 * bi / max(1, grate_bars - 1)) if grate_bars > 1 else 0.0
+                _append_lofted_rings(
+                    verts, uvs, j_arr, w_arr, faces,
+                    _make_oriented_box_rings(
+                        ch_c + np.array([xf * hs, 0.0, 0.042 * hs]),
+                        np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
+                        h_len=0.115 * hs, rx0=0.008 * hs, rz0=0.010 * hs, rx1=0.008 * hs, rz1=0.010 * hs, chamfer=0.22,
+                    ),
+                    bezel_uv, j_sp, w_sp1,
+                )
 
-    if titan_id == "titan_08":
+    def add_medieval_war_sabatons(plate_uv: List[float], trim_uv: List[float]) -> None:
+        """Forged medieval laminated war-sabatons, shin greaves & riveted knee poleyns (`0` sci-fi glow!)."""
+        for side in ("l", "r"):
+            ft_nm, bl_nm, cf_nm = f"foot_{side}", f"ball_{side}", f"calf_{side}"
+            if ft_nm not in n2i:
+                continue
+            ft_slot = get_slot(ft_nm, 0)
+            bl_slot = get_slot(bl_nm, ft_slot)
+            cf_slot = get_slot(cf_nm, ft_slot)
+
+            w_ft = np.sum(W * (J == ft_slot), axis=1)
+            w_bl = np.sum(W * (J == bl_slot), axis=1) if bl_slot != ft_slot else np.zeros_like(w_ft)
+            w_cf = np.sum(W * (J == cf_slot), axis=1)
+            fb_mask = (w_ft + w_bl) > 0.22
+            if not np.any(fb_mask):
+                continue
+
+            vf_pts = V[fb_mask].astype(np.float64)
+            fx_min, fx_max = float(vf_pts[:, 0].min()), float(vf_pts[:, 0].max())
+            fz_min, fz_max = float(vf_pts[:, 2].min()), float(vf_pts[:, 2].max())
+            fy_max = float(vf_pts[:, 1].max())
+            fx_c = 0.5 * (fx_min + fx_max)
+            fz_c = 0.5 * (fz_min + fz_max)
+            rx_ft = 0.5 * (fx_max - fx_min) * 1.06 + 0.022 * hs
+            rz_ft = 0.5 * (fz_max - fz_min) * 1.06 + 0.030 * hs
+
+            # Tuck bare goblin/stone toes cleanly inside the medieval iron sabatons!
+            V[fb_mask, 0] = fx_c + (V[fb_mask, 0] - fx_c) * 0.72
+            V[fb_mask, 2] = fz_c + (V[fb_mask, 2] - fz_c) * 0.74
+            V[fb_mask, 1] = np.maximum(V[fb_mask, 1] * 0.82 + 0.022 * hs, 0.020 * hs)
+
+            j_ft = [ft_slot, bl_slot, cf_slot, 0]
+            w_sole = [0.80, 0.20, 0.0, 0.0]
+            w_instep = [0.85, 0.15, 0.0, 0.0]
+            w_ankle = [0.55, 0.0, 0.45, 0.0]
+
+            h_sole = max(0.065 * hs, fy_max * 0.17)
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    np.array([fx_c, 0.5 * h_sole + 0.002, fz_c + 0.012 * hs]),
+                    np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
+                    h_len=h_sole, rx0=rx_ft * 1.02, rz0=rz_ft * 1.02, rx1=rx_ft * 0.99, rz1=rz_ft * 1.00, chamfer=0.28,
+                ),
+                trim_uv, j_ft, w_sole,
+            )
+
+            sab_prof = [
+                (h_sole * 0.84, 0.98, 0.95, 1.02, 0.014 * hs, w_sole),
+                (fy_max * 0.52, 0.92, 0.89, 0.91, 0.000,      w_instep),
+                (fy_max * 0.88, 0.77, 0.77, 0.68, -0.07 * hs, w_instep),
+                (fy_max * 1.12, 0.68, 0.68, 0.56, -0.12 * hs, w_ankle),
+            ]
+            sab_rings: List[np.ndarray] = []
+            sab_w: List[Tuple[List[int], List[float]]] = []
+            for yv, sx_s, sz_b, sz_f, zo_s, wv in sab_prof:
+                pts = []
+                for ct, st in oct12:
+                    px = fx_c + ct * rx_ft * sx_s
+                    pz = fz_c + zo_s + (st * rz_ft * sz_f if st >= 0.0 else st * rz_ft * sz_b)
+                    pts.append([px, yv, pz])
+                sab_rings.append(np.array(pts, dtype=np.float64))
+                sab_w.append((j_ft, wv))
+            _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, sab_rings, plate_uv, j_ft, w_instep, ring_weights=sab_w)
+
+            # Riveted brass/iron instep lame band (non-emissive!)
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    np.array([fx_c, fy_max * 0.46, fz_c + rz_ft * 0.48]),
+                    np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]),
+                    h_len=rx_ft * 1.62, rx0=0.022 * hs, rz0=0.055 * hs, rx1=0.022 * hs, rz1=0.055 * hs, chamfer=0.26,
+                ),
+                trim_uv, j_ft, w_instep,
+            )
+
+            # Forged Shin War-Greave + Riveted Poleyn Knee-Cop (`calf` + `foot`)
+            p_ankle = wbm[n2i[ft_nm], :3, 3]
+            p_knee = wbm[n2i[cf_nm], :3, 3] if cf_nm in n2i else (p_ankle + np.array([0.0, 0.62 * hs, 0.0]))
+            u_shin = p_knee - p_ankle
+            shin_len = max(0.24 * hs, float(np.linalg.norm(u_shin)))
+            u_shin /= shin_len
+            r_shin = _orth_unit(np.array([1.0, 0.0, 0.0]), u_shin)
+            f_shin = np.cross(u_shin, r_shin)
+            f_shin /= np.linalg.norm(f_shin)
+
+            if np.any(w_cf > 0.25):
+                vc = V[w_cf > 0.25].astype(np.float64)
+                rx_cf = float(np.clip(0.5 * (vc[:, 0].max() - vc[:, 0].min()) * 1.05, 0.12 * hs, 0.32 * hs))
+                rz_cf = float(np.clip(0.5 * (vc[:, 2].max() - vc[:, 2].min()) * 1.04, 0.13 * hs, 0.34 * hs))
+            else:
+                rx_cf, rz_cf = rx_ft * 0.70, rz_ft * 0.64
+
+            j_cf = [cf_slot, ft_slot, 0, 0]
+            w_cf_bot = [0.65, 0.35, 0.0, 0.0]
+            w_cf_top = [0.94, 0.06, 0.0, 0.0]
+            greave_c = p_ankle + u_shin * (0.40 * shin_len) - f_shin * (0.03 * hs)
+            g_rings = _make_oriented_box_rings(
+                greave_c, u_shin, r_shin, f_shin,
+                h_len=0.62 * shin_len, rx0=rx_cf * 0.92, rz0=rz_cf * 0.86, rx1=rx_cf * 1.04, rz1=rz_cf * 0.95, chamfer=0.32,
+            )
+            _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, g_rings, plate_uv, j_cf, w_cf_top, ring_weights=[(j_cf, w_cf_bot), (j_cf, w_cf_top)])
+
+            # Riveted Poleyn Knee-Cop Shield at top front of shin (`-f_shin` = `+Z` forward)
+            poleyn_c = p_ankle + u_shin * (0.76 * shin_len) - f_shin * (rz_cf * 0.88)
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    poleyn_c, u_shin, r_shin, f_shin,
+                    h_len=0.22 * shin_len, rx0=rx_cf * 0.78, rz0=0.045 * hs, rx1=rx_cf * 0.56, rz1=0.035 * hs, chamfer=0.28,
+                ),
+                trim_uv, j_cf, w_cf_top,
+            )
+
+    if titan_id == "titan_01":
+        # Hedge Knight: Weathered Steel Kettle-Sallet / Barbute Helm w/ Sloped Kettle Brim & Brass Nasal Cross!
+        y_v, z_v = add_armored_helm_shell(uv_plate, keel=0.018)
+        add_t_or_v_visor(y_v, z_v, t_vertical=True)
+        # Wide sloped medieval Kettle-Sallet brim ring around brow & nape
+        brim_prof = [
+            (hy0 + 0.56 * hh, 1.34, 1.32, 1.28),
+            (hy0 + 0.65 * hh, 1.04, 1.04, 1.08),
+        ]
+        b_rings = []
+        for yv_b, sx_b, sz_bk, sz_fr in brim_prof:
+            pts_b = [[hx + ct * rx_h * sx_b, yv_b, hz + (st * rz_h * sz_fr if st >= 0.0 else st * rz_h * sz_bk)] for ct, st in oct12]
+            b_rings.append(np.array(pts_b, dtype=np.float64))
+        _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, b_rings, uv_plate, j_hd, w_hd1)
+
+    elif titan_id == "titan_03":
+        # Cavalier: Sleek Gilded Bronze-Gold Morion-Bascinet w/ Upturned Boat-Brim, Pointed Keel Visor & Sweeping Crimson Plume!
+        y_v, z_v = add_armored_helm_shell(uv_plate, keel=0.038)
+        # Upturned boat-curved gilded Cavalier Morion brim (sweeps up at front peak & rear tail, dips gracefully at sides)
+        morion_rings = []
+        for yf_m, rad_m in ((0.58, 1.34), (0.64, 1.03)):
+            pts_m = []
+            for ct, st in oct12:
+                boat_lift = (0.038 * (st * st) - 0.012 * (ct * ct)) * hs
+                px_m = hx + ct * rx_h * (rad_m * 0.94)
+                pz_m = hz + (st * rz_h * (rad_m * 1.06) + 0.024 * hs * max(0.0, st) ** 2 if st >= 0.0 else st * rz_h * (rad_m * 1.04))
+                pts_m.append([px_m, hy0 + yf_m * hh + boat_lift, pz_m])
+            morion_rings.append(np.array(pts_m, dtype=np.float64))
+        _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, morion_rings, uv_plate, j_hd, w_hd1)
+        # Sleek dark-steel brow guard & recessed ocular/breathing slits (`uv_metal` = deep blackened steel)
+        _append_lofted_rings(
+            verts, uvs, j_arr, w_arr, faces,
+            _make_oriented_box_rings(
+                np.array([hx, y_v - 0.018 * hs, z_v - 0.018 * hs]),
+                np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]),
+                h_len=rx_h * 1.34, rx0=0.011 * hs, rz0=0.018 * hs, rx1=0.011 * hs, rz1=0.018 * hs, chamfer=0.20,
+            ),
+            uv_metal, j_hd, w_hd1,
+        )
+        for dy_vent in (-0.052, -0.078):
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    np.array([hx, y_v + dy_vent * hs, z_v - 0.022 * hs]),
+                    np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]),
+                    h_len=rx_h * 0.92, rx0=0.006 * hs, rz0=0.014 * hs, rx1=0.006 * hs, rz1=0.014 * hs, chamfer=0.18,
+                ),
+                uv_metal, j_hd, w_hd1,
+            )
+        # Gilded sagittal Morion comb + sweeping rear-arching Royal Crimson horsehair Cavalier crest (`uv_glow`)
+        _append_lofted_rings(
+            verts, uvs, j_arr, w_arr, faces,
+            _make_oriented_box_rings(
+                np.array([hx, hy0 + 1.02 * hh, hz - 0.01 * hs]),
+                np.array([0.0, 1.0, -0.12]), np.array([1.0, 0.0, 0.0]), np.array([0.0, -0.12, -1.0]),
+                h_len=0.09 * hs, rx0=0.018 * hs, rz0=rz_h * 0.78, rx1=0.012 * hs, rz1=rz_h * 0.62, chamfer=0.25,
+            ),
+            uv_plate, j_hd, w_hd1,
+        )
+        add_curved_horn(
+            np.array([hx, hy0 + 1.04 * hh, hz + rz_h * 0.35], dtype=np.float64),
+            dirs=[[0.0, 0.82, -0.58], [0.0, 0.32, -0.95], [0.0, -0.38, -0.92], [0.0, -0.82, -0.57]],
+            lens=[0.09 * hs, 0.11 * hs, 0.11 * hs, 0.09 * hs],
+            r0=0.046 * hs,
+            horn_uv=uv_glow,
+        )
+
+    elif titan_id == "titan_05":
+        # Knight Templar: Flat-Topped Cylindrical Crusader Greathelm + Full-Height Gilded Brass Templar Cross!
+        y_v, z_v = add_flat_greathelm_shell(uv_plate, keel=0.020, flare_top=1.01)
+        # Full-height vertical gilded-brass Crusader cross stem
+        _append_lofted_rings(
+            verts, uvs, j_arr, w_arr, faces,
+            _make_oriented_box_rings(
+                np.array([hx, hy0 + 0.46 * hh, z_v - 0.006 * hs]),
+                np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
+                h_len=0.88 * hh, rx0=0.018 * hs, rz0=0.016 * hs, rx1=0.022 * hs, rz1=0.016 * hs, chamfer=0.22,
+            ),
+            uv_metal, j_hd, w_hd1,
+        )
+        # Horizontal gilded-brass Crusader cross brow beam + crown rim band
+        _append_lofted_rings(
+            verts, uvs, j_arr, w_arr, faces,
+            _make_oriented_box_rings(
+                np.array([hx, y_v + 0.006 * hs, z_v - 0.014 * hs]),
+                np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]),
+                h_len=rx_h * 1.72, rx0=0.022 * hs, rz0=0.024 * hs, rx1=0.022 * hs, rz1=0.024 * hs, chamfer=0.22,
+            ),
+            uv_metal, j_hd, w_hd1,
+        )
+        # Dark recessed horizontal ocular slits flanking the brass cross
+        for sx in (-1.0, 1.0):
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    np.array([hx + sx * rx_h * 0.44, y_v + 0.006 * hs, z_v + 0.006 * hs]),
+                    np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]),
+                    h_len=rx_h * 0.56, rx0=0.009 * hs, rz0=0.012 * hs, rx1=0.009 * hs, rz1=0.012 * hs, chamfer=0.18,
+                ),
+                uv_glow, j_hd, w_hd1,
+            )
+
+    elif titan_id == "titan_06":
+        # Rogue Knight: Sleek Blackened-Steel Brigandine Visor Mask inside a Peaked Dark-Leather Assassin Hood & Shoulder Cowl!
+        y_v, z_v = add_armored_helm_shell(uv_plate, keel=0.038)
+        add_t_or_v_visor(y_v, z_v, t_vertical=False)
+        # Peaked dark-leather Rogue hood & flared collar mantle (`sz_f < 1.0` across face so blackened-steel visor gleams inside!)
+        cowl_prof = [
+            (-0.16, 1.46, 1.40, 1.04, 0.00,  [0.42, 0.58, 0.0, 0.0]),
+            ( 0.14, 1.16, 1.16, 0.82, -0.02, [0.84, 0.16, 0.0, 0.0]),
+            ( 0.54, 1.14, 1.14, 0.80, -0.02, w_hd1),
+            ( 0.80, 1.04, 1.10, 1.16, 0.02,  w_hd1),
+            ( 1.02, 0.38, 0.72, 0.45, -0.06, w_hd1),
+        ]
+        c_rings = []
+        c_rws = []
+        for yf_c, sx_c, sz_bc, sz_fc, z_sh_c, wv_c in cowl_prof:
+            yv_c = hy0 + yf_c * hh
+            pts_c = []
+            for ct, st in oct12:
+                brow_beak = (0.032 * hs * (st ** 3.0)) if (yf_c > 0.70 and st > 0.0) else 0.0
+                px_c = hx + ct * rx_h * sx_c
+                pz_c = hz + z_sh_c * hs + (st * rz_h * sz_fc + brow_beak if st >= 0.0 else st * rz_h * sz_bc)
+                pts_c.append([px_c, yv_c, pz_c])
+            c_rings.append(np.array(pts_c, dtype=np.float64))
+            c_rws.append((j_hd, wv_c))
+        _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, c_rings, uv_metal, j_hd, w_hd1, ring_weights=c_rws)
+
+    elif titan_id == "titan_09":
+        # Cycle 07 `#199` Critical Lore Fix: `Horned Guardian [MINI]` (Level 1 Drawbridge Medieval Minotaur Boss!)
+        # Forged Dark-Iron Flat-Topped Minotaur Greathelm + Wide Swept Bull Great-Horns + Spiked Iron Pauldrons + War-Greaves!
+        y_v, z_v = add_flat_greathelm_shell(uv_plate, keel=0.022, flare_top=1.04)
+        # Riveted antique-brass brow band & nasal cross-guard + pitch-dark recessed ocular & mouth slits (`0` neon glow!)
+        _append_lofted_rings(
+            verts, uvs, j_arr, w_arr, faces,
+            _make_oriented_box_rings(
+                np.array([hx, y_v + 0.014 * hs, z_v - 0.022 * hs]),
+                np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]),
+                h_len=rx_h * 1.84, rx0=0.024 * hs, rz0=0.032 * hs, rx1=0.024 * hs, rz1=0.032 * hs, chamfer=0.24,
+            ),
+            uv_metal, j_hd, w_hd1,
+        )
+        _append_lofted_rings(
+            verts, uvs, j_arr, w_arr, faces,
+            _make_oriented_box_rings(
+                np.array([hx, hy0 + 0.44 * hh, z_v - 0.006 * hs]),
+                np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
+                h_len=0.78 * hh, rx0=0.018 * hs, rz0=0.018 * hs, rx1=0.022 * hs, rz1=0.018 * hs, chamfer=0.22,
+            ),
+            uv_metal, j_hd, w_hd1,
+        )
+        for sx in (-1.0, 1.0):
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    np.array([hx + sx * rx_h * 0.46, y_v - 0.008 * hs, z_v + 0.006 * hs]),
+                    np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]),
+                    h_len=rx_h * 0.58, rx0=0.011 * hs, rz0=0.012 * hs, rx1=0.011 * hs, rz1=0.012 * hs, chamfer=0.18,
+                ),
+                uv_glow, j_hd, w_hd1,
+            )
+        # 4 dark vertical mouth-breathing slits across lower forged-iron faceplate
+        for xf_m in (-0.42, -0.18, 0.18, 0.42):
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    np.array([hx + xf_m * rx_h, hy0 + 0.24 * hh, z_v + 0.002 * hs]),
+                    np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
+                    h_len=0.18 * hh, rx0=0.008 * hs, rz0=0.010 * hs, rx1=0.008 * hs, rz1=0.010 * hs, chamfer=0.18,
+                ),
+                uv_glow, j_hd, w_hd1,
+            )
+        # Massive Outward-and-Forward Swept Minotaur Bull Great-Horns (`~95cm` tip-to-tip span!)
+        for sx in (-1.0, 1.0):
+            p_socket = np.array([hx + sx * rx_h * 0.94, hy0 + 0.72 * hh, hz + 0.02 * hs], dtype=np.float64)
+            # Forged-iron temple horn ferrule collar
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    p_socket,
+                    np.array([sx, 0.15, 0.10]) / math.hypot(1.0, 0.18),
+                    np.array([0.0, 1.0, 0.0]),
+                    np.array([-0.10 * sx, 0.0, 1.0]) / math.hypot(0.10, 1.0),
+                    h_len=0.06 * hs, rx0=0.056 * hs, rz0=0.056 * hs, rx1=0.050 * hs, rz1=0.050 * hs, chamfer=0.30,
+                ),
+                uv_plate, j_hd, w_hd1,
+            )
+            add_curved_horn(
+                p_socket,
+                dirs=[
+                    [sx * 0.94, 0.08, 0.32],
+                    [sx * 0.72, 0.42, 0.55],
+                    [sx * 0.36, 0.78, 0.52],
+                    [-sx * 0.06, 0.94, 0.34],
+                ],
+                lens=[0.14 * hs, 0.15 * hs, 0.14 * hs, 0.09 * hs],
+                r0=0.052 * hs,
+                horn_uv=uv_metal,
+            )
+        add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
+        add_medieval_war_sabatons(uv_plate, uv_metal)
+
+    elif titan_id == "titan_08":
         # Archarin: Siris's Ancestral Silver-Cobalt Knight Visor + Swept 5-Blade Royal Sagittal Plume Crest!
         y_v, z_v = add_armored_helm_shell(uv_plate, keel=0.026)
         add_t_or_v_visor(y_v, z_v, t_vertical=True)
@@ -1320,21 +1698,58 @@ def build_boss_silhouette_kit(
         add_chest_core(uv_plate, uv_metal)
 
     elif titan_id in ("titan_26", "titan_27"):
-        # Iron Golem (`titan_26`) & Plated Golem (`titan_27`): Automaton Visor Exo-Helm + Dynamo Core!
-        y_v, z_v = add_armored_helm_shell(uv_plate, keel=0.016)
-        add_t_or_v_visor(y_v, z_v, t_vertical=(titan_id == "titan_27"))
-        # Sagittal automaton dorsal fin
+        # Cycle 07 `#199`: Iron Golem (`titan_26`) & Plated Golem (`titan_27`):
+        # Ancient Rune-Forged Castle-Boiler Greathelm + 5-Bar Vertical Furnace-Grate Visor + Crenellated Crown + Forged War-Sabatons!
+        y_v, z_v = add_flat_greathelm_shell(uv_plate, keel=0.016, flare_top=1.05)
+        # Recessed coal/rune furnace aperture behind 5 vertical forged-metal portcullis grate bars
         _append_lofted_rings(
             verts, uvs, j_arr, w_arr, faces,
             _make_oriented_box_rings(
-                np.array([hx, hy0 + 1.05 * hh, hz]),
-                np.array([0.0, 1.0, -0.15]), np.array([1.0, 0.0, 0.0]), np.array([0.0, -0.15, -1.0]),
-                h_len=0.14 * hs, rx0=0.024 * hs, rz0=rz_h * 0.82, rx1=0.012 * hs, rz1=rz_h * 0.55, chamfer=0.25,
+                np.array([hx, hy0 + 0.50 * hh, z_v - 0.018 * hs]),
+                np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]),
+                h_len=rx_h * 1.32, rx0=0.14 * hh, rz0=0.018 * hs, rx1=0.14 * hh, rz1=0.018 * hs, chamfer=0.20,
             ),
-            uv_metal, j_hd, w_hd1,
+            uv_glow, j_hd, w_hd1,
         )
+        # Heavy upper & lower riveted grate frame beams + 5 vertical forged-iron furnace bars
+        for dy_b in (-0.15 * hh, 0.15 * hh):
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    np.array([hx, hy0 + 0.50 * hh + dy_b, z_v - 0.002 * hs]),
+                    np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]),
+                    h_len=rx_h * 1.56, rx0=0.018 * hs, rz0=0.024 * hs, rx1=0.018 * hs, rz1=0.024 * hs, chamfer=0.24,
+                ),
+                uv_metal, j_hd, w_hd1,
+            )
+        for xf_bar in (-0.56, -0.28, 0.0, 0.28, 0.56):
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    np.array([hx + xf_bar * rx_h, hy0 + 0.50 * hh, z_v + 0.008 * hs]),
+                    np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
+                    h_len=0.30 * hh, rx0=0.011 * hs, rz0=0.016 * hs, rx1=0.011 * hs, rz1=0.016 * hs, chamfer=0.22,
+                ),
+                uv_metal, j_hd, w_hd1,
+            )
+        # 6 Crenellated Castle-Tower Crown Battlement Merlons around top rim (distinct from sci-fi dorsal fin!)
+        for k_m in range(6):
+            ang_m = math.radians(30.0 + 60.0 * k_m)
+            ct_m, st_m = math.cos(ang_m), math.sin(ang_m)
+            r_mer = np.array([ct_m, 0.0, st_m], dtype=np.float64)
+            f_mer = np.array([-st_m, 0.0, ct_m], dtype=np.float64)
+            _append_lofted_rings(
+                verts, uvs, j_arr, w_arr, faces,
+                _make_oriented_box_rings(
+                    np.array([hx + ct_m * rx_h * 0.92, hy0 + 1.05 * hh, hz + st_m * rz_h * 0.92]),
+                    np.array([0.0, 1.0, 0.0]), f_mer, -r_mer,
+                    h_len=0.14 * hh, rx0=0.032 * hs, rz0=0.024 * hs, rx1=0.028 * hs, rz1=0.020 * hs, chamfer=0.22,
+                ),
+                uv_metal if titan_id == "titan_26" else uv_plate, j_hd, w_hd1,
+            )
         add_shoulder_pauldrons(uv_plate, spike_uv=None)
-        add_chest_core(uv_plate, uv_metal)
+        add_chest_core(uv_plate, uv_metal, grate_bars=3)
+        add_medieval_war_sabatons(uv_plate, uv_metal)
 
     Vt = np.array(verts, dtype=np.float32)
     UVt = np.array(uvs, dtype=np.float32)
@@ -3037,7 +3452,8 @@ def grade_and_compress_textures(
         ], axis=2).astype(np.uint8)
 
     # Stamp dedicated boss armor swatches into bottom-left UV gutter (`v ∈ [0.965..0.995]`, rows 988..1020)
-    has_boss_swatch = stamp_zeromech_swatches or stamp_darkmech_swatches or stamp_raidriar_swatches or (custom_boss_swatch is not None)
+    custom_has_emi = (custom_boss_swatch is not None and bool(custom_boss_swatch[2].get("emi_hex")))
+    has_boss_swatch = stamp_zeromech_swatches or stamp_darkmech_swatches or stamp_raidriar_swatches or custom_has_emi
     if custom_boss_swatch is not None:
         br0, bc0, b_cfg = custom_boss_swatch
         br1 = min(1024, br0 + 28)
@@ -3048,7 +3464,7 @@ def grade_and_compress_textures(
         mr_arr[br0:br1, bc0 + 36:bc0 + 64] = np.array(b_cfg["metal_mr"], dtype=np.float32)
         nrm_out[br0:br1, bc0 + 36:bc0 + 64] = np.array([128, 128, 255], dtype=np.uint8)
         alb_arr[br0:br1, bc0 + 70:bc0 + 98] = np.array(b_cfg["glow"], dtype=np.float32)
-        mr_arr[br0:br1, bc0 + 70:bc0 + 98] = np.array([1.00, 0.18, 0.10], dtype=np.float32)
+        mr_arr[br0:br1, bc0 + 70:bc0 + 98] = np.array(b_cfg.get("glow_mr", [1.00, 0.18, 0.10]), dtype=np.float32)
         nrm_out[br0:br1, bc0 + 70:bc0 + 98] = np.array([128, 128, 255], dtype=np.uint8)
     elif stamp_zeromech_swatches:
         r0, r1 = 988, 1020
@@ -3107,7 +3523,7 @@ def grade_and_compress_textures(
         curv = np.linalg.norm(nrm_f[:, :, :2] - 0.5, axis=2)
         seam_mask = np.clip((curv - 0.31) * 2.6, 0.0, 1.0) * np.clip(0.85 - lum * 1.8, 0.0, 1.0) * uv_inside
         emi_arr = seam_mask[:, :, None] * e_rgb[None, None, :]
-        if custom_boss_swatch is not None:
+        if custom_has_emi:
             br0, bc0, b_cfg = custom_boss_swatch
             emi_arr[br0:min(1024, br0 + 28), bc0 + 70:bc0 + 98] = np.array(b_cfg["glow"], dtype=np.float32)
         elif stamp_raidriar_swatches:
@@ -4870,7 +5286,7 @@ TITAN_FORGE_MAPPING: Dict[str, Dict] = {
     "titan_06": dict(slug="bandit_scout",         tint="#785E42", strength=0.52, desat=0.3, ceramic=False, bright=0.98, contrast=1.08, metal=0.25, rough=0.86),
     "titan_07": dict(slug="salt_king",            tint="#DFCCA0", strength=0.85, desat=0.8, ceramic=False, bright=0.98, contrast=1.08, metal=0.45, rough=0.78),
     "titan_08": dict(slug="hollow_warden",        tint="#7C92B0", strength=0.76, desat=0.7, ceramic=False, bright=0.96, contrast=1.10, metal=0.45, rough=0.78),
-    "titan_09": dict(slug="goblin_warrior",       tint="#1B1E26", strength=0.88, desat=0.92, ceramic=False, bright=0.68, contrast=1.16, metal=0.58, rough=0.62),
+    "titan_09": dict(slug="goblin_warrior",       tint="#6B5846", strength=0.68, desat=0.62, ceramic=False, bright=0.88, contrast=1.12, metal=0.44, rough=0.72),
     "titan_10": dict(slug="armored_paladin",      tint="#3468B8", strength=0.84, desat=0.8, ceramic=False, bright=0.92, contrast=1.10, metal=0.38, rough=0.92),
     "titan_11": dict(slug="armored_paladin",      tint="#A43022", strength=0.84, desat=0.8, ceramic=False, bright=0.90, contrast=1.12, metal=0.38, rough=0.92),
     "titan_12": dict(slug="armored_paladin",      tint="#9ED4EA", strength=0.84, desat=0.8, ceramic=False, bright=0.98, contrast=1.06, metal=0.36, rough=0.88),
@@ -5035,7 +5451,7 @@ def build_single_forge_character_glb(
     #     Cybernetic Exo-Visor Helm, Twin Shoulder Capacitor/Vent Pods & Segmented Hydraulic Sabaton Boots!
     is_raidriar = (titan_id == "titan_07" and "head" in dst_bind["name_to_idx"])
     is_zeromech = (titan_id == "titan_28" and "spine_01" in dst_bind["name_to_idx"])
-    is_darkmech = (titan_id == "titan_09" and "head" in dst_bind["name_to_idx"])
+    is_darkmech = False
     custom_boss_swatch: Optional[Tuple[int, int, Dict]] = None
 
     extra_kits: List[Dict] = []
@@ -5046,14 +5462,16 @@ def build_single_forge_character_glb(
         sp1_slot = sk_joints.index(sp1_node) if sp1_node in sk_joints else 2
         extra_kits.append(build_zeromech_chest_plastron(sf, y_shift, sp1_slot))
         extra_kits.append(build_mech_exo_armor_kit(V, J, W, sk_joints, dst_bind, is_dark_mech=False))
-    elif is_darkmech:
-        extra_kits.append(build_mech_exo_armor_kit(V, J, W, sk_joints, dst_bind, is_dark_mech=True))
     elif titan_id in BOSS_KIT_SWATCHES and "head" in dst_bind["name_to_idx"]:
         b_cfg = BOSS_KIT_SWATCHES[titan_id]
         br0, bc0, uvp, uvm, uvg = find_empty_uv_swatch_block(uv_inside)
         custom_boss_swatch = (br0, bc0, b_cfg)
-        emi_hex = b_cfg["emi_hex"]
-        emi_int = max(emi_int, 1.45)
+        if b_cfg.get("emi_hex"):
+            emi_hex = b_cfg["emi_hex"]
+            emi_int = max(emi_int, 1.40)
+        else:
+            emi_hex = None
+            emi_int = 0.0
         extra_kits.append(build_boss_silhouette_kit(titan_id, V, J, W, sk_joints, dst_bind, uvp, uvm, uvg))
 
     if extra_kits:
@@ -5933,8 +6351,6 @@ def main() -> None:
         vr = titan.get("visualRecipe", {})
         if tid == "titan_28":
             emi_hex = "#00E5FF"
-        elif tid == "titan_09":
-            emi_hex = "#FF1744"
         else:
             emi_hex = vr.get("emissiveHex", "#000000")
         emi_int = 1.45 if (emi_hex and emi_hex != "#000000") else 0.0

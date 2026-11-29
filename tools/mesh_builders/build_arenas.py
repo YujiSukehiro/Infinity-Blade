@@ -1512,26 +1512,95 @@ def add_iron_wall_sconce(b: "MultiMaterialSceneBuilder", x: float, y: float, z: 
     b.add("sconce_lantern_glow", glow_core)
 
 
+def add_gothic_lancet_window(
+    b: "MultiMaterialSceneBuilder",
+    x: float,
+    y: float,
+    z: float,
+    width: float = 0.64,
+    height: float = 1.95,
+    yaw: float = 0.0,
+    stone_mat: str = "courtyard_stone",
+) -> None:
+    """
+    Sculpts a recessed dark-slate Gothic pointed lancet window niche (`gold_02_citadel_sky_architecture.jpg`)
+    with chamfered limestone jambs, pointed Gothic hood-mold arch, weathered sill & central stone mullion (`~36` tris).
+    """
+    hw = width * 0.5
+    shaft_h = height * 0.68
+    arch_h = height * 0.32
+    dark = [
+        box_part([width * 0.86, shaft_h, 0.14], [0.0, shaft_h * 0.5, 0.0]),
+        cone_part(hw * 0.88, arch_h * 1.15, 6, [0.0, shaft_h, 0.0]),
+    ]
+    stone = [
+        # Projecting weathered stone sill + chamfered side jambs + central Gothic mullion
+        frustum_part(width * 1.32, 0.28, width * 1.18, 0.22, 0.14, [0.0, -0.10, -0.04]),
+        box_part([0.13, shaft_h + 0.06, 0.22], [-hw - 0.04, shaft_h * 0.5, -0.03]),
+        box_part([0.13, shaft_h + 0.06, 0.22], [hw + 0.04, shaft_h * 0.5, -0.03]),
+        box_part([0.075, shaft_h + arch_h * 0.65, 0.18], [0.0, (shaft_h + arch_h * 0.65) * 0.5, -0.02]),
+        # Pointed Gothic hood-mold gable ribs meeting at an apex finial
+        box_part([0.13, arch_h * 1.24, 0.24], [-hw * 0.54, shaft_h + arch_h * 0.48, -0.04], rot_z=-0.46),
+        box_part([0.13, arch_h * 1.24, 0.24], [hw * 0.54, shaft_h + arch_h * 0.48, -0.04], rot_z=0.46),
+    ]
+    rot = rot_matrix((0, 1, 0), yaw)
+    for lst in (dark, stone):
+        for m in lst:
+            if yaw != 0.0:
+                m.apply_transform(rot)
+            m.apply_translation([x, y, z])
+    b.add("obsidian_matte", dark)
+    b.add(stone_mat, stone)
+
+
 def add_bull_relief_gate_portal(b: "MultiMaterialSceneBuilder", x: float, y: float, z: float, yaw: float = 0.0, scale: float = 1.0, with_wall: bool = True) -> None:
     """
-    Assembles the iconic 2010 UE3 Citadel Gatehouse Portal (`step_356_shot_1`, `step_356_shot_2`, `step_177_shot_1`):
+    Assembles the iconic 2010 UE3 Citadel Gatehouse Portal (`gold_02_citadel_sky_architecture.jpg`):
       - OpenCASCADE B-Rep 3-stepped pointed Gothic archivolt wall + blind flanking arcades + corbel cornice
+      - Flanking recessed dark-slate Gothic lancet windows + corbelled machicolation gallery & crenellated battlements!
       - OpenCASCADE B-Rep recessed dark-iron pointed double doors with sweeping Gothic strapwork ribs
       - OpenCASCADE B-Rep lofted 3D Horned Minotaur / Bull Skull Relief Medallion
-      - Twin wrought-iron tapered cage wall sconces on stone jambs + creeping masonry ivy clusters!
+      - Twin wrought-iron tapered cage wall sconces on stone jambs + creeping masonry ivy & base moss!
     """
+    rot = rot_matrix((0, 1, 0), yaw)[:3, :3]
     if with_wall:
         b.add("masonry_bricks", brep_part("gothic_gatehouse_wall", [x, y, z], scale=scale, rot_y=yaw))
+        # Flanking pointed Gothic lancet slit windows in upper gatehouse spandrels (`gold_02`!)
+        for sx in (-3.35 * scale, 3.35 * scale):
+            w_off = rot @ np.array([sx, 4.15 * scale, -0.82 * scale])
+            add_gothic_lancet_window(
+                b,
+                x + float(w_off[0]),
+                y + float(w_off[1]),
+                z + float(w_off[2]),
+                width=0.68 * scale,
+                height=2.05 * scale,
+                yaw=yaw,
+            )
+        # Corbelled machicolation string-course + crenellated battlements crowning the gatehouse wall (`y ~ 7.4m`)!
+        corb_parts = []
+        y_corn = 7.35 * scale
+        corb_parts.append(box_part([9.8 * scale, 0.24 * scale, 1.45 * scale], [0.0, y_corn, -0.15 * scale]))
+        for cx_i in np.linspace(-4.4 * scale, 4.4 * scale, 9):
+            corb_parts.append(frustum_part(0.28 * scale, 0.24 * scale, 0.36 * scale, 0.42 * scale, 0.42 * scale, [float(cx_i), y_corn - 0.42 * scale, -0.68 * scale]))
+        for mx_i in np.linspace(-4.1 * scale, 4.1 * scale, 6):
+            corb_parts.append(frustum_part(0.92 * scale, 0.56 * scale, 0.84 * scale, 0.48 * scale, 0.68 * scale, [float(mx_i), y_corn + 0.12 * scale, -0.52 * scale]))
+        rot4 = rot_matrix((0, 1, 0), yaw)
+        for cm in corb_parts:
+            if yaw != 0.0:
+                cm.apply_transform(rot4)
+            cm.apply_translation([x, y, z])
+        b.add("courtyard_stone", corb_parts)
+
     b.add("bull_gate_relief", brep_part("bull_iron_doors", [x, y, z], scale=scale, rot_y=yaw))
     b.add("bronze_weathered", brep_part("bull_skull_relief", [x, y + 0.64 * scale, z + 0.08 * scale], scale=scale * 0.78, rot_y=yaw))
 
     # Flanking wrought-iron cage wall sconces on stone jambs (`step_356_shot_1`!)
-    rot = rot_matrix((0, 1, 0), yaw)[:3, :3]
     for sx in (-2.42 * scale, 2.42 * scale):
         off = rot @ np.array([sx, 2.75 * scale, -0.92 * scale])
         add_iron_wall_sconce(b, x + float(off[0]), y + float(off[1]), z + float(off[2]), yaw=yaw, scale=0.92 * scale)
 
-    # Creeping ivy & moss clusters climbing right stone jamb (`step_356_shot_1` & `step_177_shot_1`)
+    # Creeping ivy & base ground-contact moss clusters climbing stone jambs (`gold_02`)
     ivy_parts = []
     rng = np.random.default_rng(356)
     for iv_i in range(18):
@@ -1631,30 +1700,37 @@ def build_displaced_cliff_ring(
 
 
 def add_citadel_castle_keep_tower(b: "MultiMaterialSceneBuilder", x: float, y: float, z: float, radius: float = 2.4, height: float = 12.5, octagonal: bool = False) -> None:
-    """Sculpts a multi-story UE3 Lantimor Citadel stone keep tower with corbelled battlements, lancet slits & slate spire (`step_356_shot_2`!)."""
-    secs = 8 if octagonal else 20
+    """Sculpts a multi-story UE3 Lantimor Citadel stone keep tower with 2-tier Gothic lancet windows, corbelled machicolations & slate spire (`gold_02`!)."""
+    secs = 8 if octagonal else 18
     stone = [
-        cyl_part(radius * 1.14, 1.8, secs, [x, y + 0.9, z]),
+        cyl_part(radius * 1.16, 2.0, secs, [x, y + 1.0, z]),
         cyl_part(radius, height, secs, [x, y + height * 0.5, z]),
-        torus_part(radius * 1.06, 0.14, secs, 8, [x, y + height * 0.55, z], axis="y"),
-        cyl_part(radius * 1.16, 1.15, secs, [x, y + height + 0.45, z]),
+        torus_part(radius * 1.07, 0.14, secs, 6, [x, y + height * 0.44, z], axis="y"),
+        torus_part(radius * 1.08, 0.15, secs, 6, [x, y + height * 0.72, z], axis="y"),
+        cyl_part(radius * 1.18, 1.18, secs, [x, y + height + 0.46, z]),
     ]
-    # Corbel brackets & crenellated merlons around turret crown
-    n_corb = 12 if not octagonal else 8
+    trim = []
+    # Corbel machicolation brackets & crenellated merlons around turret crown
+    n_corb = 10 if not octagonal else 8
     for i in range(n_corb):
         ang = i * (2.0 * math.pi / n_corb)
-        cx, cz = x + math.sin(ang) * (radius * 1.08), z + math.cos(ang) * (radius * 1.08)
-        stone.append(box_part([0.28, 0.55, 0.34], [cx, y + height - 0.18, cz], rot_y=ang))
-        stone.append(box_part([0.52, 0.58, 0.36], [cx * 1.01 - x * 0.01, y + height + 1.25, cz * 1.01 - z * 0.01], rot_y=ang))
-    # Dark recessed lancet arrow-slits
+        cx, cz = x + math.sin(ang) * (radius * 1.10), z + math.cos(ang) * (radius * 1.10)
+        trim.append(box_part([0.30, 0.62, 0.38], [cx, y + height - 0.18, cz], rot_y=-ang))
+        trim.append(box_part([0.54, 0.64, 0.38], [cx * 1.01 - x * 0.01, y + height + 1.28, cz * 1.01 - z * 0.01], rot_y=-ang))
+    # Two stacked tiers of recessed dark-slate pointed Gothic lancet windows + limestone hood arches!
     slits = []
-    for i in range(6):
-        ang = i * (math.pi / 3.0) + 0.25
-        sx, sz = x + math.sin(ang) * (radius * 0.99), z + math.cos(ang) * (radius * 0.99)
-        slits.append(box_part([0.24, 1.45, 0.18], [sx, y + height * 0.72, sz], rot_y=ang))
+    for tier_y, n_w, ph_off in ((0.48, 5, 0.0), (0.76, 6, 0.32)):
+        wy = y + height * tier_y
+        for i in range(n_w):
+            ang = i * (2.0 * math.pi / n_w) + ph_off
+            sx, sz = x + math.sin(ang) * (radius * 0.99), z + math.cos(ang) * (radius * 0.99)
+            slits.append(box_part([0.34, 1.55, 0.20], [sx, wy, sz], rot_y=-ang))
+            trim.append(box_part([0.48, 0.14, 0.24], [sx * 1.01 - x * 0.01, wy - 0.80, sz * 1.01 - z * 0.01], rot_y=-ang))
+            trim.append(cone_part(0.26, 0.42, 5, [sx * 1.01 - x * 0.01, wy + 0.76, sz * 1.01 - z * 0.01]))
     b.add("masonry_bricks", stone)
+    b.add("courtyard_stone", trim)
     b.add("obsidian_matte", slits)
-    b.add("roof_slate", cone_part(radius * 1.22, radius * 1.75, secs, [x, y + height + 1.02, z]))
+    b.add("roof_slate", cone_part(radius * 1.24, radius * 1.85, secs, [x, y + height + 1.05, z]))
 
 
 def add_exterior_citadel_horizon(
@@ -1667,7 +1743,7 @@ def add_exterior_citadel_horizon(
 ) -> None:
     """
     Surrounds exterior/courtyard/bridge/balcony stages with craggy 3D cliff mountains,
-    crenellated Citadel curtain walls, and multi-story stone castle keeps (`0` empty sky void!).
+    lancet-pierced & crenellated Citadel curtain walls, and multi-story stone castle keeps (`gold_02`!).
     """
     b.add("mossy_cliff_rock", build_displaced_cliff_ring(inner_r, outer_r, z_center, y_base=-4.5, peak_h=8.2, n_theta=48, n_rad=8, seed=seed))
     if tower_coords is None:
@@ -1679,8 +1755,13 @@ def add_exterior_citadel_horizon(
         ]
     for idx, (tx, ty, tz, tr, th) in enumerate(tower_coords):
         add_citadel_castle_keep_tower(b, tx, ty - 2.5, tz, radius=tr, height=th + 2.5, octagonal=(idx % 2 == 1))
-    # Connecting distant curtain wall ramparts anchored deep into cliff bedrock (`y = -7.4m`, zero corner gaps!)
+    # Connecting distant curtain wall ramparts anchored deep into cliff bedrock + corbel cornice, merlons & lancet slits!
     b.add("masonry_bricks", box_part([28.0, 12.2, 1.35], [0.0, -1.7, 13.8]))
+    b.add("courtyard_stone", box_part([28.4, 0.28, 1.68], [0.0, 4.35, 13.75]))
+    for mx in np.linspace(-12.5, 12.5, 12):
+        b.add("courtyard_stone", frustum_part(1.05, 0.65, 0.92, 0.56, 0.78, [float(mx), 4.48, 13.45]))
+    for lx in (-9.2, -6.2, 6.2, 9.2):
+        add_gothic_lancet_window(b, lx, 1.65, 13.10, width=0.72, height=2.15, yaw=0.0)
     for bx in (-10.0, -5.0, 0.0, 5.0, 10.0):
         b.add("masonry_bricks", frustum_part(1.45, 1.65, 1.05, 1.20, 9.2, [bx, -6.8, 13.4]))
     b.add("masonry_bricks", box_part([1.25, 8.8, 15.6], [-13.6, -4.2, 4.0]))
@@ -2691,10 +2772,20 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
             b.add("bridge_stone", cyl_part(r_c, 0.28, 12, [-2.1, 0.14 + ci * 0.26, -5.2]))
         add_bull_relief_gate_portal(b, 0.0, 0.0, 11.8, scale=0.96, with_wall=True)
         b.add("masonry_bricks", frustum_part(8.2, 5.6, 7.2, 4.8, 15.8, [0.0, 0.0, 16.6]))
-        b.add("masonry_bricks", box_part([7.8, 0.65, 5.4], [0.0, 16.0, 16.6]))
+        b.add("courtyard_stone", box_part([8.0, 0.34, 5.4], [0.0, 9.4, 16.5]))
+        b.add("courtyard_stone", box_part([7.8, 0.65, 5.4], [0.0, 16.0, 16.6]))
+        for mx_k in np.linspace(-3.4, 3.4, 5):
+            b.add("courtyard_stone", frustum_part(0.85, 0.55, 0.76, 0.46, 0.72, [float(mx_k), 16.32, 14.2]))
+        for sx in (-1.0, 1.0):
+            # Flying buttress flyers + corner spirelet pinnacles (`gold_02` central keep!)
+            b.add("courtyard_stone", box_part([3.2, 0.42, 0.58], [sx * 4.8, 11.8, 14.6], rot_z=-sx * 0.48))
+            b.add("courtyard_stone", box_part([3.0, 0.38, 0.52], [sx * 4.6, 14.2, 14.6], rot_z=-sx * 0.44))
+            b.add("courtyard_stone", cone_part(0.55, 2.4, 6, [sx * 3.5, 16.3, 14.3]))
         b.add("roof_slate", cone_part(5.2, 4.8, 4, [0.0, 16.3, 16.6]))
-        for kx in (-1.8, 1.8):
-            b.add("obsidian_matte", box_part([0.65, 3.2, 5.05], [kx, 12.2, 16.6]))
+        for kx in (-1.85, 1.85):
+            add_gothic_lancet_window(b, kx, 9.8, 14.08, width=0.88, height=3.6, yaw=0.0)
+            add_gothic_lancet_window(b, kx, 13.8, 14.12, width=0.66, height=1.85, yaw=0.0)
+        add_gothic_lancet_window(b, 0.0, 11.2, 14.05, width=1.05, height=4.0, yaw=0.0)
         add_citadel_castle_keep_tower(b, -6.4, -1.2, 13.0, radius=2.3, height=13.8, octagonal=True)
         add_citadel_castle_keep_tower(b, 6.4, -1.2, 13.0, radius=2.3, height=14.4, octagonal=True)
         add_exterior_citadel_horizon(b, inner_r=13.5, outer_r=22.5, z_center=2.5, seed=101)
@@ -2818,7 +2909,14 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         add_fluted_broken_column_ruin(b, x=-5.1, z=-2.6, radius=0.42, standing_h=1.88, fallen_dx=0.95, fallen_dz=0.48, fallen_yaw=0.50)
         add_hanging_iron_chains(b, [(-5.8, 6.6, 3.9, 5.8), (5.8, 6.6, 4.0, 5.8)])
         add_scattered_stone_rubble(b, "courtyard_stone", [(-5.0, -1.8, 0.95), (5.2, 2.2, 0.95), (-4.8, 8.2, 0.85)], seed=401)
-        add_gnarled_hanging_tree(b, tx=-8.2, ty=-0.2, tz=6.5, with_gibbet=False)
+        # Crown `NODE_04` cloister arcades with `gold_02` corbelled machicolations & crenellated battlements!
+        for side in (-1.0, 1.0):
+            b.add("courtyard_stone", box_part([0.92, 0.24, 16.4], [side * 6.55, 7.62, 1.8]))
+            for mz in np.linspace(-5.4, 9.0, 9):
+                b.add("courtyard_stone", frustum_part(0.58, 0.92, 0.50, 0.82, 0.65, [side * 6.48, 7.74, float(mz)]))
+        b.add("courtyard_stone", box_part([13.6, 0.26, 0.96], [0.0, 8.52, 10.15]))
+        for mx_c in np.linspace(-5.6, 5.6, 8):
+            b.add("courtyard_stone", frustum_part(0.88, 0.58, 0.78, 0.50, 0.68, [float(mx_c), 8.65, 10.05]))
         add_exterior_citadel_horizon(b, inner_r=14.2, outer_r=22.5, z_center=2.0, seed=401)
         ensure_stage_tri_density(b, 27500, seed=4011)
         return b

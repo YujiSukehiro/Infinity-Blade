@@ -1,7 +1,7 @@
 {
   "env_bricks": {
     "category": "ai_photoreal_pbr",
-    "source": "ai/gothic_ashlar_masonry",
+    "source": "ai/gothic_ashlar_masonry_weathered_v2",
     "resolution": [
       1024,
       1024

@@ -903,3 +903,386 @@ test('12. Automated 81-File Audio Mastering (33 VO + 37 SFX + 11 Music) & 18-Cut
   }
 });
 
+test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across Full Game Loop (0 Dead Triggers)', async () => {
+  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { DIR, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
+  const { DUEL_STATES } = await import('../public/js/combat/combat_fsm.js');
+
+  // Lightweight mock DOM so UIManager mounts all 14 screens & fires live achievement toasts
+  const makeEl = (tag, doc) => {
+    const el = {
+      tagName: String(tag).toUpperCase(),
+      ownerDocument: doc,
+      className: '',
+      id: '',
+      textContent: '',
+      style: { setProperty(k, v) { this[k] = v; } },
+      dataset: {},
+      attributes: new Map(),
+      children: [],
+      parentNode: null,
+      listeners: new Map(),
+      clientWidth: 1440,
+      clientHeight: 900,
+      width: 1440,
+      height: 900,
+      classList: {
+        _s: new Set(),
+        add(...t) { t.forEach((x) => this._s.add(x)); el.className = [...this._s].join(' '); },
+        remove(...t) { t.forEach((x) => this._s.delete(x)); el.className = [...this._s].join(' '); },
+        contains(t) { return this._s.has(t); },
+        toggle(t, f) {
+          const on = f !== undefined ? Boolean(f) : !this._s.has(t);
+          if (on) this._s.add(t); else this._s.delete(t);
+          el.className = [...this._s].join(' ');
+          return on;
+        }
+      },
+      setAttribute(k, v) {
+        this.attributes.set(k, String(v));
+        if (k.startsWith('data-')) {
+          const camel = k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+          this.dataset[camel] = String(v);
+        }
+      },
+      getAttribute(k) { return this.attributes.get(k) ?? null; },
+      appendChild(ch) {
+        if (!ch) return ch;
+        ch.parentNode = this;
+        if (!this.children.includes(ch)) this.children.push(ch);
+        return ch;
+      },
+      append(...nodes) { nodes.forEach((n) => { if (n && typeof n === 'object') this.appendChild(n); }); },
+      remove() {
+        if (this.parentNode) {
+          this.parentNode.children = this.parentNode.children.filter((c) => c !== this);
+          this.parentNode = null;
+        }
+      },
+      addEventListener(ev, fn) {
+        if (!this.listeners.has(ev)) this.listeners.set(ev, []);
+        this.listeners.get(ev).push(fn);
+      },
+      removeEventListener() {},
+      dispatchEvent(evt) {
+        for (const fn of this.listeners.get(evt.type) || []) fn({ target: this, preventDefault() {}, stopPropagation() {}, ...evt });
+      },
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 1440, height: 900, right: 1440, bottom: 900 }),
+      getContext: (kind) => (kind === '2d' ? {
+        clearRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, arc() {}, fill() {}, save() {}, restore() {}, fillRect() {}
+      } : null),
+      querySelectorAll(sel) {
+        const out = [];
+        const match = (node) => {
+          if (sel.startsWith('[') && sel.endsWith(']')) {
+            const inner = sel.slice(1, -1);
+            const eqIdx = inner.indexOf('=');
+            if (eqIdx < 0) return node.attributes.has(inner);
+            const attr = inner.slice(0, eqIdx);
+            const val = inner.slice(eqIdx + 1).replace(/^['"]|['"]$/g, '');
+            return node.attributes.get(attr) === val;
+          }
+          if (sel.startsWith('.')) return node.classList.contains(sel.slice(1));
+          if (sel.startsWith('#')) return node.id === sel.slice(1);
+          return node.tagName === sel.toUpperCase();
+        };
+        const walk = (n) => {
+          for (const c of n.children) {
+            if (match(c)) out.push(c);
+            walk(c);
+          }
+        };
+        walk(this);
+        return out;
+      },
+      querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+    };
+    let _html = '';
+    Object.defineProperty(el, 'innerHTML', {
+      get: () => _html,
+      set(v) {
+        _html = String(v || '');
+        el.children = [];
+        const tagRegex = /<([a-zA-Z0-9-]+)([^>]*)>/g;
+        let m;
+        while ((m = tagRegex.exec(_html)) !== null) {
+          const tagN = m[1];
+          const attrs = m[2] || '';
+          if (tagN.startsWith('/')) continue;
+          const ch = makeEl(tagN, doc);
+          const idM = attrs.match(/\bid="([^"]+)"/);
+          if (idM) ch.id = idM[1];
+          const clsM = attrs.match(/\bclass="([^"]+)"/);
+          if (clsM) ch.classList.add(...clsM[1].split(/\s+/).filter(Boolean));
+          const dataRegex = /\b(data-[a-zA-Z0-9-]+)(?:="([^"]*)")?/g;
+          let dm;
+          while ((dm = dataRegex.exec(attrs)) !== null) {
+            ch.setAttribute(dm[1], dm[2] ?? '');
+          }
+          el.appendChild(ch);
+        }
+      }
+    });
+    return el;
+  };
+
+  const doc = {
+    readyState: 'complete',
+    documentElement: null,
+    body: null,
+    defaultView: {
+      innerWidth: 1440,
+      innerHeight: 900,
+      devicePixelRatio: 1,
+      addEventListener() {},
+      removeEventListener() {},
+      dispatchEvent() {},
+      requestAnimationFrame: () => 1,
+      cancelAnimationFrame() {}
+    },
+    createElement: (tag) => makeEl(tag, doc),
+    createElementNS: (_ns, tag) => makeEl(tag, doc),
+    getElementById: (id) => doc.body?.querySelector(`#${id}`) || null,
+    querySelector: (sel) => doc.body?.querySelector(sel) || null,
+    querySelectorAll: (sel) => doc.body?.querySelectorAll(sel) || [],
+    addEventListener() {},
+    removeEventListener() {}
+  };
+  doc.documentElement = makeEl('html', doc);
+  doc.body = makeEl('body', doc);
+  doc.documentElement.appendChild(doc.body);
+  const canvas = makeEl('canvas', doc);
+  const uiRoot = makeEl('div', doc);
+  doc.body.append(canvas, uiRoot);
+
+  const mem = new Map();
+  const storageBackend = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k)
+  };
+
+  const game = new InfinityBladeGame({ canvas, uiRoot, storageBackend, rng: createSeededRng(2010) });
+  await game.boot({ searchParams: '?skip_splash=1' });
+
+  // Spy on live UI toast dispatcher so we verify 15/15 live runtime notifications (0 silent, 0 duplicates!)
+  const toastedTitles = [];
+  const origToast = game.ui.showAchievementToast.bind(game.ui);
+  game.ui.showAchievementToast = (title, points) => {
+    toastedTitles.push({ title, points });
+    return origToast(title, points);
+  };
+
+  const slayActiveTitanWithComboStabAndMagic = async ({ useCombo = false, useStab = false, useMagic = false } = {}) => {
+    if (useMagic && game.combatFSM?.magicController?.isReady?.()) {
+      game.combatFSM.handleIntent({ type: 'MAGIC_TAP' });
+      const res = game.combatFSM.magicController._finalizeEvaluation({
+        recognized: true,
+        spellId: 'fire',
+        confidence: 0.96
+      });
+      game.combatFSM._resolveMagicCanvasResult(res);
+    }
+    if (useStab && game.combatFSM) {
+      game.combatFSM.stabManager.spawnSequence([{ socket: 'chest' }], 1.5);
+      game.combatFSM._enterState(DUEL_STATES.STAB_OPPORTUNITY, 1.4);
+      game.combatFSM.handleIntent({ type: 'STAB_KEY_TAP' });
+    }
+    game.combatFSM._enterBreakWindow('PARRY_BREAK', 4.5, 6);
+    if (useCombo) {
+      // Execute 5-hit ULTRA combo chain before lethal blow
+      game.combatFSM.titan.hp = 999999;
+      for (const d of [DIR.L, DIR.R, DIR.U, DIR.D]) {
+        game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+        game.advanceTime(0.28);
+      }
+      game.combatFSM.titan.hp = 1;
+      game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+    } else {
+      game.combatFSM.titan.hp = 1;
+      game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+    }
+    game.advanceTime(2.85); // Complete 1.75s Finishing Bonus + 0.95s Victory Sheathe
+  };
+
+  // 1) Secret Negative Bloodline -1 (`ach_howd_you_do_that`) -> -10 (`ach_delved_too_deeply`)
+  await game.enterNode('NODE_00', { autoEngage: true, skipIntro: true });
+  game.combatFSM._applyTitanHitToPlayer(9999, 0, null, 'PROLOGUE_FAIL');
+  game.ui.emit('PROLOGUE_ENTER_NEGATIVE_BLOODLINE', {});
+  await new Promise((r) => setTimeout(r, 15));
+  assert.ok(game.slot.unlockedAchievements.ach_howd_you_do_that, '1/15 Howd You Do That?');
+
+  for (let i = 0; i < 9; i++) {
+    game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
+    await new Promise((r) => setTimeout(r, 5));
+    game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+  }
+  assert.equal(game.slot.bloodline, -10);
+  assert.ok(game.slot.unlockedAchievements.ach_delved_too_deeply, '2/15 Delved Too Deeply');
+
+  // 2) Replay Prologue Tutorial & land 2 counter-hits -> `ach_training_day` (resets cleanly to Bloodline 1!)
+  game.ui.emit('REPLAY_TUTORIAL', {});
+  await new Promise((r) => setTimeout(r, 20));
+  if (game.phase === 'CUTSCENE') {
+    game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  game.combatFSM._enterBreakWindow('PARRY_BREAK', 4.0, 5);
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  game.advanceTime(0.25);
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.ok(game.slot.unlockedAchievements.ach_training_day, '3/15 Training Day');
+  game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+  await new Promise((r) => setTimeout(r, 20));
+  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  await new Promise((r) => setTimeout(r, 20));
+  if (game.phase === 'CUTSCENE') {
+    game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+    await new Promise((r) => setTimeout(r, 20));
+  }
+
+  // Equip a Magic Ring (`rng_05`) so we also exercise real Magic Rune casting + Item Mastery XP!
+  game.slot.gold = 50000;
+  game.ui.emit('BUY_ITEM', { itemId: 'rng_05' });
+  await new Promise((r) => setTimeout(r, 15));
+
+  // 3) Traverse 100% of MAX_LOOT_UPPER_ROUTE collecting every chest & pickup + slaying Raidriar ->
+  //    unlocks `ach_now_stay_down`, `ach_waste_not_want_not`, and `ach_circle_of_life`!
+  for (let idx = 0; idx < MAX_LOOT_UPPER_ROUTE.length; idx++) {
+    const nid = MAX_LOOT_UPPER_ROUTE[idx];
+    if (idx > 0) {
+      advanceToCastleNode(game.slot, nid);
+    }
+    await game.enterNode(nid, { skipWalk: true });
+
+    // Collect all spawned world pickups (gold bags & potions) + any free wooden chest before combat
+    for (const p of [...game.sceneActors.worldProps]) {
+      if (p.kind === 'gold' || p.kind === 'potion') {
+        game.handleCollectWorldLoot(p.id, p.kind);
+      } else if (p.kind === 'chest' && CASTLE_NODES[nid].chest?.type === 'free_wooden') {
+        game.handleCollectWorldLoot(p.id, 'chest');
+      }
+    }
+
+    if (CASTLE_NODES[nid].encounter) {
+      await game.engageCurrentEncounter({ skipIntro: true });
+      await slayActiveTitanWithComboStabAndMagic({
+        useCombo: nid === 'NODE_01',
+        useStab: nid === 'NODE_02',
+        useMagic: nid === 'NODE_04'
+      });
+      await game.continueAfterVictoryModal();
+      // Open non-auto guarded ornate chest (`chest_06` on `NODE_09`) once guard is slain!
+      if (nid === 'NODE_09') {
+        game.handleCollectWorldLoot('chest_06', 'chest');
+      }
+    }
+  }
+  assert.ok(game.slot.unlockedAchievements.ach_now_stay_down, '4/15 Now Stay Down!');
+  assert.ok(game.slot.unlockedAchievements.ach_waste_not_want_not, '5/15 Waste Not, Want Not');
+  assert.ok(game.slot.unlockedAchievements.ach_circle_of_life, '6/15 Circle of Life');
+  game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+
+  // 4) Ending A (`ach_not_in_kansas`) & Bloodline 5 (`ach_royal_bloodline`)
+  await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
+  game._showDiegeticThroneChoice();
+  game.ui.emit('THRONE_CHOICE_JOIN', {});
+  await new Promise((r) => setTimeout(r, 15));
+  assert.ok(game.slot.unlockedAchievements.ach_not_in_kansas, '7/15 Not In Kansas');
+  game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+
+  while (game.slot.bloodline < 5) {
+    game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
+    await new Promise((r) => setTimeout(r, 5));
+    game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+  }
+  assert.ok(game.slot.unlockedAchievements.ach_royal_bloodline, '8/15 Royal Bloodline');
+
+  // 5) 5x God King Kills (`ach_usurper`)
+  while ((game.slot.godKingKillsTotal ?? 0) < 5) {
+    await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
+    await slayActiveTitanWithComboStabAndMagic();
+    await game.continueAfterVictoryModal();
+    game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+  }
+  assert.ok(game.slot.unlockedAchievements.ach_usurper, '9/15 Usurper');
+
+  // 6) Buy The Infinity Blade (`wpn_43`) -> Activate Obelisk (`ach_prison_break`) -> Slay 3 Deathless Kings (`ach_king_slayer`) -> Slay Zero Mech & Archarin (`ach_all_good_things`)
+  game.slot.gold = 900000;
+  game.ui.emit('BUY_ITEM', { itemId: 'wpn_43' });
+  await new Promise((r) => setTimeout(r, 15));
+
+  await game.enterNode('NODE_14A', { skipWalk: true });
+  game.handleCollectWorldLoot('obelisk_14a', 'obelisk');
+  assert.ok(game.slot.unlockedAchievements.ach_prison_break, '10/15 Prison Break');
+  game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+
+  for (const cellNode of ['NODE_15', 'NODE_16', 'NODE_17']) {
+    await game.enterNode(cellNode, { autoEngage: true, skipIntro: true });
+    await slayActiveTitanWithComboStabAndMagic();
+    await game.continueAfterVictoryModal();
+  }
+  assert.ok(game.slot.unlockedAchievements.ach_king_slayer, '11/15 King Slayer');
+
+  await game.enterNode('NODE_18', { autoEngage: true, skipIntro: true });
+  await slayActiveTitanWithComboStabAndMagic(); // Phase 1 Zero Mech -> Phase 2 Archarin cutscene
+  await new Promise((r) => setTimeout(r, 20));
+  if (game.phase === 'CUTSCENE') {
+    game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  await slayActiveTitanWithComboStabAndMagic(); // Phase 2 Archarin
+  await game.continueAfterVictoryModal();
+  assert.ok(game.slot.unlockedAchievements.ach_all_good_things, '12/15 All Good Things...');
+  game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+
+  // 7) Start New Game+ (`Item^2` Re-Mastery + Bloodline Completion -> `ach_new_mastery`)
+  game.ui.emit('START_NEW_GAME_PLUS', {});
+  await new Promise((r) => setTimeout(r, 15));
+  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  await new Promise((r) => setTimeout(r, 15));
+  game.slot.gold = 50000;
+  game.ui.emit('INSTANT_MASTER_ITEM', { itemId: 'wpn_01' }); // Exercise NG+ Item^2 Mastery!
+  await new Promise((r) => setTimeout(r, 10));
+  game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
+  await new Promise((r) => setTimeout(r, 10));
+  game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
+  assert.ok(game.slot.unlockedAchievements.ach_new_mastery, '13/15 New Mastery');
+
+  // 8) Single-Player Survivor Arena Wave 10 (`ach_survivor`)
+  await game.startSurvivorMode();
+  for (let w = 1; w <= 10; w++) {
+    if (w > 1) {
+      await game._launchNextSurvivorWave();
+    }
+    await slayActiveTitanWithComboStabAndMagic();
+  }
+  assert.ok(game.slot.unlockedAchievements.ach_survivor, '14/15 Survivor');
+
+  // 9) 1v1 Multiplayer 4-Round Match Win (`ach_titan_master`)
+  await game.startMultiplayerMode({ autoStartRoundAsTitan: true });
+  for (let r = 1; r <= 4; r++) {
+    if (r > 1) {
+      await game._launchMultiplayerRound();
+    }
+    game.combatFSM._applyTitanHitToPlayer(99999, 0, null, 'TITAN_WIN_ROUND');
+    await new Promise((res) => setTimeout(res, 10));
+  }
+  assert.ok(game.slot.unlockedAchievements.ach_titan_master, '15/15 Titan Master');
+
+  // 10) Final 15/15 Completeness, Toast Uniqueness & Achievements Modal Verification
+  const summary = getAchievementProgressSummary(game.slot);
+  assert.equal(summary.unlockedCount, 15, 'All 15 canonical achievements must unlock via live game actions');
+  assert.equal(summary.totalCount, 15);
+  assert.equal(summary.earnedPoints, TOTAL_ACHIEVEMENT_POINTS);
+  assert.equal(toastedTitles.length, 15, `Expected exactly 15 unique live achievement toasts, got ${toastedTitles.length}`);
+
+  game.ui.emit('OPEN_ACHIEVEMENTS', {});
+  const achModal = uiRoot.querySelector('[data-achievements-modal]');
+  assert.ok(achModal);
+  assert.match(achModal.innerHTML, /Unlocked 15 \/ 15/);
+  assert.doesNotMatch(achModal.innerHTML, />LOCKED<|>SECRET</);
+  game.destroy();
+});
+

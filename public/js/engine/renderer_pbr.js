@@ -462,6 +462,56 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
       tex.anisotropy = 8;
     }
   }
+
+  // Cycle 07 (`gold_02` Ground-Contact Dampness / Moss AO & Vertical Rain-Streak Weathering):
+  // Applies world-space ground-contact moisture darkening & mossy patina near `y = 0..1.45m` on vertical
+  // castle masonry/stone walls (skipped on sterile Rebirth Chamber lab surfaces & emissive trims).
+  if (isArchitecturalStone && nameLower.includes("arenas/") && !isRebirthStage && !hasEmissive) {
+    phys.customProgramCacheKey = () => "ib_arena_stone_ground_moss_ao_v1";
+    phys.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          "#include <common>",
+          "#include <common>\nvarying vec3 vIbWorldPos;\nvarying vec3 vIbWorldNormal;"
+        )
+        .replace(
+          "#include <worldpos_vertex>",
+          "#include <worldpos_vertex>\nvIbWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvIbWorldNormal = normalize(mat3(modelMatrix) * objectNormal);"
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          "#include <common>",
+          "#include <common>\nvarying vec3 vIbWorldPos;\nvarying vec3 vIbWorldNormal;"
+        )
+        .replace(
+          "#include <map_fragment>",
+          `#include <map_fragment>
+          {
+            float ibWallMask = 1.0 - smoothstep(0.38, 0.72, abs(vIbWorldNormal.y));
+            if (ibWallMask > 0.001 && vIbWorldPos.y >= -0.35 && vIbWorldPos.y <= 1.65) {
+              float ibStreak = 0.5 + 0.5 * sin(vIbWorldPos.x * 3.7 + vIbWorldPos.z * 3.1) * cos(vIbWorldPos.x * 7.3 - vIbWorldPos.z * 5.9);
+              float ibTopH = 1.18 + 0.34 * ibStreak;
+              float ibDamp = (1.0 - smoothstep(0.0, ibTopH, max(0.0, vIbWorldPos.y))) * ibWallMask;
+              vec3 ibMossTint = mix(vec3(0.46, 0.53, 0.40), vec3(0.62, 0.60, 0.54), ibStreak);
+              diffuseColor.rgb *= mix(vec3(1.0), ibMossTint, ibDamp * 0.62);
+            }
+          }`
+        )
+        .replace(
+          "#include <roughnessmap_fragment>",
+          `#include <roughnessmap_fragment>
+          {
+            float ibWallMaskR = 1.0 - smoothstep(0.38, 0.72, abs(vIbWorldNormal.y));
+            if (ibWallMaskR > 0.001 && vIbWorldPos.y >= -0.35 && vIbWorldPos.y <= 1.45) {
+              float ibWetBase = (1.0 - smoothstep(0.0, 1.25, max(0.0, vIbWorldPos.y))) * ibWallMaskR;
+              roughnessFactor = max(0.18, roughnessFactor * (1.0 - 0.24 * ibWetBase));
+            }
+          }`
+        );
+    };
+    phys.userData.ibGroundMossAO = true;
+  }
+
   phys.userData.ibUpgraded = true;
   return phys;
 }

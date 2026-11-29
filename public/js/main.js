@@ -92,6 +92,7 @@ import {
   resolveWeaponWeightProfile,
   STRIKE_CLIP_APEX_SPECS,
   resolveStrikeApexSpec,
+  computeComboCrescendoProfile,
 } from './combat/combat_fsm.js';
 
 /* -------------------------------------------------------------------------- */
@@ -978,6 +979,8 @@ export class InfinityBladeGame {
     this._lastSpellCastVfx = null;
     this._lastShieldBlockSkid = null;
     this._lastParryMissedAngle = null;
+    this._lastComboCrescendo = null;
+    this._lastGiantDisarmSpectacle = null;
     this._groundShockwavesTriggered = 0;
     this._pvpTitanTrailRemainSec = 0;
     this.titanLungeSpring = new SpringDamper1D(0, 0.80, 16.0);
@@ -2985,15 +2988,19 @@ export class InfinityBladeGame {
 
         const slashDirX = DIR_VECTORS[evt.dir]?.x || 0;
         const pan = slashDirX * 0.65;
+        const crescendo = evt.crescendo || computeComboCrescendoProfile(evt.combo, evt.inSuperFlurry);
+        const effectivePitchScale = +(
+          (wpnWeight.sfxPitchScale ?? 1.0) * (crescendo.pitchMult ?? 1.0)
+        ).toFixed(4);
         this.audio.playSFX('slash_whoosh', {
           pan,
           weaponId: wpnId,
-          pitchScale: wpnWeight.sfxPitchScale,
+          pitchScale: effectivePitchScale,
         });
         this.audio.playSFX('hit_flesh_armor', {
           pan,
           weaponId: wpnId,
-          pitchScale: wpnWeight.sfxPitchScale,
+          pitchScale: effectivePitchScale,
         });
 
         const sirisClips = evt.inSuperFlurry
@@ -3006,7 +3013,16 @@ export class InfinityBladeGame {
           : isFinisher
             ? (tierRank >= 3 ? 1.02 : tierRank === 2 ? 1.12 : 1.20)
             : 1.25;
-        const sirisClipSpeed = baseClipSpd * (wpnWeight.clipSpeedScale ?? 1.0);
+        const sirisClipSpeed =
+          baseClipSpd * (wpnWeight.clipSpeedScale ?? 1.0) * (crescendo.animSpeedMult ?? 1.0);
+        this._lastComboCrescendo = {
+          hitNumber: crescendo.hitNumber,
+          animSpeedMult: crescendo.animSpeedMult,
+          pitchMult: crescendo.pitchMult,
+          effectiveClipSpeed: sirisClipSpeed,
+          effectivePitchScale,
+          isFinisher,
+        };
 
         // Pose Siris at exact 3D blade-extension apex, pre-seed Catmull-Rom ribbon arc, sync hitstop,
         // and compute 3D hurtbox contact point directly from the extended blade!
@@ -3236,12 +3252,55 @@ export class InfinityBladeGame {
         break;
       }
 
+      case 'GIANT_DISARM_STAGE':
       case 'GIANT_WEAPON_DISARMED': {
-        this.ui?.combatHUD.showCallout(
-          evt.newDisarmStage === 1 ? 'WEAPON DISARMED!' : 'BARE-HANDED RAGE!',
-          'gold'
-        );
-        this._syncTitanWeaponAttachment(this.sceneActors.titan, dbTitan, evt.newDisarmStage);
+        if (evt.type === 'GIANT_WEAPON_DISARMED' && evt.emittedStageCompanion) {
+          break;
+        }
+        const stage = evt.newDisarmStage ?? 1;
+        const resolvedTitanId = dbTitan?.id || evt.titanId || this.combatFSM?.titan?.id || '';
+        const isPillarGiant = resolvedTitanId === 'titan_24' || evt.backupWeaponKind === 'UPROOTED_PILLAR';
+        const disarmSubText =
+          stage === 1
+            ? (isPillarGiant ? 'WEAPON DISARMED! • UPROOTED PILLAR!' : 'WEAPON DISARMED!')
+            : 'WEAPON DISARMED! • BARE-HANDED RAGE!';
+
+        // 1) Non-colliding `.ib-combat-sub-alert` pill (`Parry Break!!` stays untouched in main callout lane!)
+        this.ui?.combatHUD?.showCallout?.(disarmSubText, 'gold', { subAlert: true });
+
+        // 2) Seismic `2.1m` Ground Shockwave + Steel/Splinter Spark Burst + Contact Flash + Camera Punch!
+        const gPos = titan?.position || this.combatTitanAnchor || [0, 0, -1.375];
+        const disarmGround = [gPos[0], (gPos[1] ?? 0) + 0.03, gPos[2]];
+        const sparkOrigin = [gPos[0], (gPos[1] ?? 0) + 1.45, gPos[2] + 0.35];
+        this._groundShockwavesTriggered += 1;
+        this.renderer?.vfx?.spawnGroundShockwave?.(disarmGround, {
+          radius: 2.1,
+          color: stage === 1 ? [1.0, 0.78, 0.36] : [1.0, 0.44, 0.22],
+          count: 46,
+          duration: 0.48,
+        });
+        this.renderer?.vfx?.spawnParrySparks?.(sparkOrigin, [0, 0.75, 0.65], stage === 1 ? 52 : 64);
+        this.renderer?.vfx?.spawnShieldShatter?.(sparkOrigin);
+        this.renderer?.triggerContactFlash?.(sparkOrigin, 4.8, 3.4, 1.5);
+        this.audio.playSFX('shield_shatter');
+        const punchStrength = stage === 1 ? 0.92 : 1.08;
+        this.renderer?.camera?.triggerImpactPunch?.({
+          kind: 'GIANT_DISARM',
+          dirX: stage === 1 ? -0.6 : 0.6,
+          slashVector: [stage === 1 ? -0.6 : 0.6, 0.35],
+          strength: punchStrength,
+          intensity: punchStrength,
+        });
+
+        this._lastGiantDisarmSpectacle = {
+          titanId: resolvedTitanId,
+          stage,
+          subAlertText: disarmSubText,
+          shockwaveRadius: 2.1,
+          punchStrength,
+        };
+
+        this._syncTitanWeaponAttachment(this.sceneActors.titan, dbTitan, stage);
         break;
       }
 
