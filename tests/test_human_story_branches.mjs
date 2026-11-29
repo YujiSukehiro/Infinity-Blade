@@ -38,10 +38,15 @@ import { CUTSCENES, formatGenerationalCard } from '../public/js/data/dialogue_pa
 import { grantFreeItemDrop, equipItem } from '../public/js/game/progression_xp.js';
 import {
   ALL_18_CUTSCENE_IDS,
+  CITADEL_BEACON_PINS,
+  CUTSCENE_OTS_CINEMATOGRAPHY,
   CUTSCENE_STAGE_PROPS,
   CUTSCENE_STORYBOARD_SPECS,
   CutsceneDirector,
+  HOLOGRAM_CONTINENT_REGIONS,
+  evaluateSightlineAndProjection,
   getCutsceneStageProps,
+  isHologramContinentLatLon,
 } from '../public/js/game/cutscene_director.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -934,8 +939,80 @@ test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07
   const holoSpec = awakeningProps.find((p) => p.kind === 'PLANETARY_EARTH_MOON_HOLOGRAM');
   assert.ok(holoSpec, 'SCENE_08C must spawn PLANETARY_EARTH_MOON_HOLOGRAM');
   assert.equal(holoSpec.hologramMode, 'EARTH_MOON');
+  assert.equal(holoSpec.oceanShellOpacity, 0.24, 'Translucent sapphire ocean shell must use opacity 0.24');
+  assert.equal(holoSpec.continentColorHex, '#40F4FF', 'Raised 3D continent landmasses must use bright #40F4FF');
+  assert.ok(HOLOGRAM_CONTINENT_REGIONS.length >= 10, 'Planet Earth hologram must define Americas, Eurasia, Africa, and Australia');
+  assert.equal(isHologramContinentLatLon(42, -48), true, 'North America continental silhouette must evaluate true');
+  assert.equal(isHologramContinentLatLon(49, 14), true, 'Europe continental silhouette must evaluate true');
+  assert.equal(isHologramContinentLatLon(16, 18), true, 'Africa continental silhouette must evaluate true');
+  assert.equal(isHologramContinentLatLon(0, -135), false, 'Mid-Pacific Ocean must evaluate false (translucent ocean)');
+  assert.ok(holoSpec.latitudeRingCount >= 5 && holoSpec.longitudeMeridianCount >= 6, 'Must include latitude & meridian wireframe rings');
+  assert.ok(holoSpec.moonCrescentCraterScar, 'Crescent Shattered Moon must define gouged dark crater scar');
   assert.match(holoSpec.narrativeBeatCaption, /Look at what he guards/i);
-  assert.ok(holoSpec.shatteredMoonShardCount >= 8, 'SCENE_08C hologram must include shattered Moon fragments');
+  assert.equal(holoSpec.shatteredMoonShardCount, 9, 'SCENE_08C hologram must include 9 orbiting shattered Moon shards');
+
+  const beaconProps = getCutsceneStageProps('SCENE_06');
+  const beaconHolo = beaconProps.find((p) => p.kind === 'CITADEL_BEACONS_HOLOGRAM');
+  assert.ok(beaconHolo, 'SCENE_06 Ending B must spawn CITADEL_BEACONS_HOLOGRAM');
+  assert.equal(beaconHolo.oceanShellOpacity, 0.24);
+  assert.equal(beaconHolo.continentColorHex, '#40F4FF');
+  assert.equal(beaconHolo.beaconCount, 8);
+  assert.equal(CITADEL_BEACON_PINS.length, 8, 'SCENE_06 must anchor 8 Crimson-Gold Deathless Citadel Beacon Pins');
+
+  // 2b) Verify Cycle 10 Rule-of-Thirds OTS Cinematography & Unobstructed Sightlines across Throne/Prologue/Ending scenes!
+  for (const otsId of [
+    'SCENE_01_PROLOGUE_INTRO',
+    'SCENE_04A_THRONE_CONFRONTATION_FIRST',
+    'SCENE_04B_THRONE_CONFRONTATION_REBORN',
+    'SCENE_04C_THRONE_PLAYER_DEFEAT',
+    'SCENE_05_JOIN_ME_DISARM_PROMPT',
+    'SCENE_05A_ENDING_A_COMPLIANCE',
+    'SCENE_05B_REFUSE_JOIN_PHASE_2',
+    'SCENE_06_ENDING_B_USURPER',
+  ]) {
+    const ots = CUTSCENE_OTS_CINEMATOGRAPHY[otsId];
+    assert.ok(ots, `Missing OTS cinematography spec for ${otsId}`);
+    const sirisProj = evaluateSightlineAndProjection({
+      eye: ots.eye,
+      lookAt: ots.lookAt,
+      fovDeg: ots.fov,
+      worldPoint: [ots.sirisPos[0], ots.sirisPos[1] + 1.25, ots.sirisPos[2]],
+    });
+    const titanProj = evaluateSightlineAndProjection({
+      eye: ots.eye,
+      lookAt: ots.lookAt,
+      fovDeg: ots.fov,
+      worldPoint: [ots.titanPos[0], ots.titanPos[1] + 1.35, ots.titanPos[2]],
+      sirisPos: ots.sirisPos,
+    });
+    assert.ok(
+      sirisProj.screenX <= 0.34 || sirisProj.screenX >= 0.66,
+      `${otsId} must anchor Siris in left/right rule-of-thirds band (got screenX=${sirisProj.screenX.toFixed(3)})`
+    );
+    assert.ok(
+      Math.abs(sirisProj.screenX - titanProj.screenX) >= 0.25,
+      `${otsId} must separate Siris and Raidriar horizontally by >= 25% viewport width`
+    );
+    assert.ok(
+      titanProj.rayClearanceFromSirisM >= 0.42,
+      `${otsId} eye->Raidriar sightline must clear Siris's torso by >= 0.42m (got ${titanProj.rayClearanceFromSirisM.toFixed(3)}m)`
+    );
+
+    const bladeProp = getCutsceneStageProps(otsId).find((p) => p.modelPath?.endsWith('wpn_43.glb'));
+    if (bladeProp) {
+      const propProj = evaluateSightlineAndProjection({
+        eye: ots.eye,
+        lookAt: ots.lookAt,
+        fovDeg: ots.fov,
+        worldPoint: bladeProp.position,
+        sirisPos: ots.sirisPos,
+      });
+      assert.ok(
+        propProj.rayClearanceFromSirisM >= 0.40,
+        `${otsId} eye->wpn_43 sightline must clear Siris's torso by >= 0.40m (got ${propProj.rayClearanceFromSirisM.toFixed(3)}m)`
+      );
+    }
+  }
 
   // 3) Verify Three.js helper hooks (`threeScene` + `threeLib`) mount, animate, and cleanly dispose geometries/materials!
   let disposedGeoms = 0;
@@ -1028,13 +1105,20 @@ test('Cycle 09 CutsceneDirector 3D Stage Props (wpn_43 Pedestal/Fallen, SCENE_07
   assert.equal(director.activeNativeInstances.length, 0);
   game.destroy();
 
-  // 5) Verify rendered `6 x 3` All-18-Cutscenes Storyboard Sheet & Audit Report exist on disk!
+  // 5) Verify rendered `6 x 3` All-18-Cutscenes Storyboard Sheet, `2 x 2` Close-Up Sheet & Audit Report!
   const sheetPath = path.join(ROOT_DIR, 'build/previews/iter09_all_18_cutscenes_sheet.png');
+  const closeupPath = path.join(ROOT_DIR, 'build/previews/iter10_hologram_and_ots_closeup.png');
   const reportPath = path.join(ROOT_DIR, 'build/audits/iter_09_cutscenes_storyboard_report.json');
   assert.ok(fs.existsSync(sheetPath), 'Expected build/previews/iter09_all_18_cutscenes_sheet.png to exist');
+  assert.ok(fs.existsSync(closeupPath), 'Expected build/previews/iter10_hologram_and_ots_closeup.png to exist');
   assert.ok(fs.statSync(sheetPath).size > 200_000, 'Storyboard PNG must be non-trivial high-res image');
+  assert.ok(fs.statSync(closeupPath).size > 200_000, 'Close-up PNG must be non-trivial high-res image');
   const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
   assert.equal(report.grid, '6x3');
   assert.equal(report.totalCutscenesRendered, 18);
   assert.equal(report.scenes.length, 18);
+  for (const row of report.scenes) {
+    assert.equal(row.chapterPlateTruncatedChars, 0, `${row.sceneId} must have 0 truncated Chapter Title Plate chars`);
+    assert.equal(row.chapterPlateClearOfBadge, true, `${row.sceneId} Chapter Plate must not overlap Prop Badge`);
+  }
 });

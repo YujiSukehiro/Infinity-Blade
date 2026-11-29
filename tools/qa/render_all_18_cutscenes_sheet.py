@@ -1,21 +1,15 @@
 #!/usr/bin/env python3
 """
-Cycle 09 All-18-Cutscenes 3D Keyframe Storyboard & Stage-Prop Renderer
+Cycle 10 All-18-Cutscenes Rule-of-Thirds OTS Storyboard & Translucent Continent Hologram Renderer
 (`tools/qa/render_all_18_cutscenes_sheet.py`)
 
-Renders a `6 x 3` (`18`-cell) high-definition widescreen 3D keyframe storyboard contact sheet
-(`build/previews/iter09_all_18_cutscenes_sheet.png`) + JSON audit report
-(`build/audits/iter_09_cutscenes_storyboard_report.json`) across ALL 18 canonical cutscenes
-(`SCENE_01_PROLOGUE_INTRO` .. `SCENE_08C_EARTH_MOON_HOLOGRAM`):
-  - Real 3D Citadel Arena `.glb` + Equirectangular Skybox Panorama (`ZONE_A` / `ZONE_B` / `ZONE_C` / `ZONE_D` / `ZONE_D_REBIRTH`)
-  - Posed 3D Siris + Equipped Canonical Weapons/Shields/Helmets + Posed 3D Boss/Titan Actors
-  - Authentic Cycle 09 3D Cutscene Stage Props:
-      * `SCENE_02` / `SCENE_04*` / `SCENE_05*`: Fallen / Pedestal *Infinity Blade* (`wpn_43.glb`) gleaming in the stone floor
-      * `SCENE_06`: Throne Console *Infinity Blade* + 3D Amber/Cyan Global Citadel Beacons Hologram
-      * `SCENE_07A`: Ancient Obelisk (`prop_obelisk.glb`) + Plunged *Infinity Blade* (`wpn_43.glb`) + Cyan/Gold Activation Beam Column
-      * `SCENE_08C`: Iconic 2010 IB1 **3D Rotating Cyan/Gold Holographic Planet Earth & Shattered Moon Projection**
-        rising above `NODE_18` (`"Look at what he guards..."`)
-  - Diegetic Gold-Filigree Chapter Title Plate & Pangean/English Subtitle Ribbon on every frame!
+Outputs:
+  1. `build/previews/iter09_all_18_cutscenes_sheet.png` (`6 x 3` widescreen 18-Cutscene Storyboard Sheet)
+  2. `build/previews/iter10_hologram_and_ots_closeup.png` (`2 x 2` 1920x1080 Cinema Inspection Sheet:
+     `SCENE_04A` OTS Throne + `SCENE_05` OTS Fallen Blade + `SCENE_06` Translucent Continent Beacons Globe +
+     `SCENE_08C` Translucent Continent Planet Earth & Crescent Shattered Moon w/ Crater Scar & 9 Shards)
+  3. `build/audits/iter_09_cutscenes_storyboard_report.json` (Quantitative OTS sightline, zero-truncation
+     Chapter Plate, and continent/meridian/crater hologram telemetry)
 """
 from __future__ import annotations
 
@@ -27,6 +21,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+from numba import njit
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
@@ -52,11 +47,11 @@ from render_scene_composite import (
     yaw_quat,
 )
 
-PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter09_all_18_cutscenes_sheet.png"
+PREVIEW_SHEET_OUT = WORKSPACE / "build" / "previews" / "iter09_all_18_cutscenes_sheet.png"
+PREVIEW_CLOSEUP_OUT = WORKSPACE / "build" / "previews" / "iter10_hologram_and_ots_closeup.png"
 REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_09_cutscenes_storyboard_report.json"
-ARTIFACT_COPY = Path(
-    "/Users/connor/.gemini/antigravity/brain/21a39f40-62a7-40d6-9a23-8f32ea4b567a/iter09_all_18_cutscenes_sheet.png"
-)
+
+ARTIFACT_DIR = Path("/Users/connor/.gemini/antigravity/brain/21a39f40-62a7-40d6-9a23-8f32ea4b567a")
 
 EXTENDED_ZONES = {
     **ZONE_LIGHTING,
@@ -82,12 +77,45 @@ EXTENDED_ZONES = {
     },
 }
 
+# Canonical continent envelopes matching `HOLOGRAM_CONTINENT_REGIONS` in `cutscene_director.js`
+CONTINENT_LOBE_ARRAY = np.array(
+    [
+        # [latCenter, lonCenter, latRadius, lonRadius]
+        [44.0, -48.0, 20.0, 23.0],   # North America
+        [19.0, -40.0, 8.5, 8.5],     # Central America
+        [-16.0, -26.0, 24.0, 13.5],  # South America
+        [68.0, -18.0, 8.5, 11.5],    # Greenland
+        [49.0, 14.0, 11.5, 17.5],    # Europe
+        [18.0, 16.0, 13.5, 19.5],    # North Africa
+        [-12.0, 22.0, 18.5, 11.5],   # Sub-Saharan Africa
+        [50.0, 68.0, 17.5, 36.0],    # Eurasia
+        [22.0, 56.0, 12.5, 17.0],    # Arabia & India
+        [34.0, 108.0, 15.0, 17.0],   # East Asia & Japan
+        [-25.0, 132.0, 10.5, 15.5],  # Australia
+    ],
+    dtype=np.float32,
+)
+
+# 8 Crimson-Gold Deathless Citadel Beacon coordinates (latDeg, lonDeg)
+BEACON_LAT_LON = np.array(
+    [
+        [42.0, 12.0],    # Lantimor
+        [40.0, -46.0],   # Western Spire (N. America)
+        [-15.0, -26.0],  # Andean Vault (S. America)
+        [16.0, 18.0],    # Sands of Ausar (N. Africa)
+        [-18.0, 23.0],   # Southern Bastion (S. Africa)
+        [54.0, 58.0],    # Northern Keep (Eurasia)
+        [34.0, 104.0],   # Eastern Sanctuary (E. Asia)
+        [-25.0, 132.0],  # Outland Citadel (Australia)
+    ],
+    dtype=np.float32,
+)
+
 
 def euler_xyz_quat(rx: float, ry: float, rz: float) -> np.ndarray:
     cx, sx = math.cos(rx * 0.5), math.sin(rx * 0.5)
     cy, sy = math.cos(ry * 0.5), math.sin(ry * 0.5)
     cz, sz = math.cos(rz * 0.5), math.sin(rz * 0.5)
-    # q = qy * qx * qz in [x, y, z, w]
     x = cy * sx * cz + sy * cx * sz
     y = sy * cx * cz - cy * sx * sz
     z = cy * cx * sz - sy * sx * cz
@@ -117,58 +145,6 @@ def make_emissive_solid_material(
     }
 
 
-def make_uv_sphere_drawcall(
-    center: list[float],
-    radius: float,
-    rings: int,
-    sectors: int,
-    mat: dict,
-    scale_xyz: tuple[float, float, float] = (1.0, 1.0, 1.0),
-) -> dict:
-    verts = []
-    norms = []
-    uvs = []
-    for r in range(rings + 1):
-        v = r / rings
-        phi = v * math.pi
-        sp, cp = math.sin(phi), math.cos(phi)
-        for s in range(sectors + 1):
-            u = s / sectors
-            theta = u * math.pi * 2.0
-            nx = sp * math.cos(theta)
-            ny = cp
-            nz = sp * math.sin(theta)
-            verts.append([
-                center[0] + nx * radius * scale_xyz[0],
-                center[1] + ny * radius * scale_xyz[1],
-                center[2] + nz * radius * scale_xyz[2],
-            ])
-            norms.append([nx, ny, nz])
-            uvs.append([u, v])
-    faces = []
-    stride = sectors + 1
-    for r in range(rings):
-        for s in range(sectors):
-            a = r * stride + s
-            b = a + stride
-            faces.append([a, b, a + 1])
-            faces.append([b, b + 1, a + 1])
-    v_arr = np.asarray(verts, dtype=np.float32)
-    n_arr = np.asarray(norms, dtype=np.float32)
-    t_arr = np.zeros((v_arr.shape[0], 4), dtype=np.float32)
-    t_arr[:, 0] = 1.0
-    t_arr[:, 3] = 1.0
-    return {
-        "v_world": np.ascontiguousarray(v_arr),
-        "n_world": np.ascontiguousarray(n_arr),
-        "t_world": np.ascontiguousarray(t_arr),
-        "uv": np.ascontiguousarray(uvs, dtype=np.float32),
-        "faces": np.ascontiguousarray(faces, dtype=np.int32),
-        "mat": mat,
-        "rim_strength": 1.25,
-    }
-
-
 def make_torus_ring_drawcall(
     center: list[float],
     major_r: float,
@@ -176,8 +152,8 @@ def make_torus_ring_drawcall(
     tilt_x_rad: float,
     tilt_z_rad: float,
     mat: dict,
-    seg_major: int = 44,
-    seg_minor: int = 10,
+    seg_major: int = 56,
+    seg_minor: int = 8,
 ) -> dict:
     verts = []
     norms = []
@@ -249,7 +225,6 @@ def make_cylinder_drawcall(
         b = s + stride
         faces.append([a, b, a + 1])
         faces.append([b, b + 1, a + 1])
-    # Top cap for stone pedestals
     top_center_idx = len(verts)
     verts.append([base_pos[0], base_pos[1] + height, base_pos[2]])
     norms.append([0.0, 1.0, 0.0])
@@ -276,90 +251,316 @@ def make_cylinder_drawcall(
     }
 
 
-def build_planetary_earth_moon_hologram_drawcalls(origin: list[float]) -> list[dict]:
-    """Constructs 3D Cyan/Gold Holographic Planet Earth, Continental Lat/Lon Rings & Shattered Moon."""
+def make_shard_octahedron_drawcall(center: list[float], radii: tuple[float, float, float], rot_euler: tuple[float, float, float], mat: dict) -> dict:
+    rx, ry, rz = radii
+    raw_v = np.array(
+        [
+            [0.0, ry, 0.0],
+            [0.0, -ry, 0.0],
+            [rx, 0.0, 0.0],
+            [-rx, 0.0, 0.0],
+            [0.0, 0.0, rz],
+            [0.0, 0.0, -rz],
+        ],
+        dtype=np.float32,
+    )
+    faces = np.array(
+        [
+            [0, 4, 2], [0, 2, 5], [0, 5, 3], [0, 3, 4],
+            [1, 2, 4], [1, 5, 2], [1, 3, 5], [1, 4, 3],
+        ],
+        dtype=np.int32,
+    )
+    q = euler_xyz_quat(*rot_euler)
+    m4 = trs_to_mat4(np.array(center, dtype=np.float32), q, np.ones(3, dtype=np.float32))
+    vh = np.concatenate([raw_v, np.ones((6, 1), dtype=np.float32)], axis=-1)
+    vw = (vh @ m4.T)[:, :3]
+    nw = vw - np.array(center, dtype=np.float32)
+    nw /= np.linalg.norm(nw, axis=-1, keepdims=True) + 1e-8
+    tw = np.zeros((6, 4), dtype=np.float32)
+    tw[:, 0] = 1.0
+    tw[:, 3] = 1.0
+    uv = np.zeros((6, 2), dtype=np.float32)
+    return {
+        "v_world": np.ascontiguousarray(vw, dtype=np.float32),
+        "n_world": np.ascontiguousarray(nw, dtype=np.float32),
+        "t_world": tw,
+        "uv": uv,
+        "faces": faces,
+        "mat": mat,
+        "rim_strength": 1.25,
+    }
+
+
+def make_beacon_pin_drawcalls(globe_origin: list[float], r_earth: float) -> list[dict]:
+    """Constructs 8 raised 3D Crimson-Gold Deathless Citadel Beacon Pins anchored onto continental coordinates."""
+    mat_crimson_pin = make_emissive_solid_material(
+        (1.0, 0.28, 0.10, 1.0), (0.92, 0.22, 0.06), roughness=0.14, metallic=0.70
+    )
+    mat_gold_head = make_emissive_solid_material(
+        (1.0, 0.80, 0.24, 1.0), (1.05, 0.72, 0.16), roughness=0.12, metallic=0.88
+    )
     dcs = []
-    # Tuned HDR emissive values (rasterizer scales emissive_factor by 2.5x before ACES!)
-    mat_earth_core = make_emissive_solid_material(
-        (0.05, 0.30, 0.56, 1.0), (0.04, 0.24, 0.44), roughness=0.28, metallic=0.20
-    )
-    mat_cyan_grid = make_emissive_solid_material(
-        (0.18, 0.78, 0.96, 1.0), (0.14, 0.52, 0.72), roughness=0.18, metallic=0.45
-    )
-    mat_gold_ring = make_emissive_solid_material(
-        (0.95, 0.72, 0.22, 1.0), (0.58, 0.38, 0.08), roughness=0.20, metallic=0.80
-    )
-    mat_moon = make_emissive_solid_material(
-        (0.28, 0.68, 0.88, 1.0), (0.16, 0.42, 0.58), roughness=0.30, metallic=0.25
-    )
-
-    # 1) Holographic Planet Earth + Equatorial / Meridian Cyan & Gold Rings + Projector Stem
-    dcs.append(make_uv_sphere_drawcall(origin, 0.56, 24, 34, mat_earth_core))
-    dcs.append(make_torus_ring_drawcall(origin, 0.59, 0.015, 0.22, 0.10, mat_cyan_grid))
-    dcs.append(make_torus_ring_drawcall(origin, 0.59, 0.014, math.pi * 0.5 + 0.18, 0.35, mat_cyan_grid))
-    dcs.append(make_torus_ring_drawcall(origin, 0.59, 0.013, math.pi * 0.5 - 0.32, -0.42, mat_cyan_grid))
-    dcs.append(make_torus_ring_drawcall(origin, 0.78, 0.018, 0.34, -0.18, mat_gold_ring))
-    dcs.append(make_torus_ring_drawcall(origin, 1.12, 0.013, 0.18, 0.08, mat_gold_ring))
-    dcs.append(make_cylinder_drawcall([origin[0], 0.92, origin[2]], 0.07, 0.26, max(0.25, origin[1] - 1.25), mat_cyan_grid, 18))
-
-    # 2) Fractured Moon + 9 Shattered Lunar Debris Shards clearly separated to upper-right of Earth
-    moon_c = [origin[0] + 0.96, origin[1] + 0.30, origin[2] + 0.12]
-    dcs.append(make_uv_sphere_drawcall(moon_c, 0.21, 16, 22, mat_moon, scale_xyz=(0.90, 1.0, 0.85)))
-    for i in range(9):
-        ang = (i / 9.0) * math.pi * 2.0
-        dist = 0.24 + (i % 3) * 0.085
-        shard_pos = [
-            moon_c[0] + 0.15 + math.cos(ang) * dist,
-            moon_c[1] + ((i % 4) - 1.5) * 0.07,
-            moon_c[2] + math.sin(ang) * dist * 0.75,
-        ]
-        r_sh = 0.040 + (i % 3) * 0.015
-        dcs.append(make_uv_sphere_drawcall(shard_pos, r_sh, 6, 8, mat_cyan_grid if i % 2 == 0 else mat_gold_ring, scale_xyz=(1.35, 0.72, 0.88)))
+    origin_np = np.array(globe_origin, dtype=np.float32)
+    for idx in range(BEACON_LAT_LON.shape[0]):
+        lat_r = math.radians(float(BEACON_LAT_LON[idx, 0]))
+        lon_r = math.radians(float(BEACON_LAT_LON[idx, 1]))
+        nx = math.cos(lat_r) * math.sin(lon_r)
+        ny = math.sin(lat_r)
+        nz = math.cos(lat_r) * math.cos(lon_r)
+        surf = origin_np + np.array([nx, ny, nz], dtype=np.float32) * (r_earth * 1.03)
+        tip = origin_np + np.array([nx, ny, nz], dtype=np.float32) * (r_earth * 1.21)
+        mid = ((surf + tip) * 0.5).tolist()
+        dcs.append(
+            make_shard_octahedron_drawcall(
+                mid, (0.022, 0.062, 0.022), (lat_r * 0.5, lon_r, 0.0), mat_crimson_pin
+            )
+        )
+        dcs.append(
+            make_shard_octahedron_drawcall(
+                tip.tolist(), (0.036, 0.036, 0.036), (0.2, lon_r, 0.3), mat_gold_head
+            )
+        )
     return dcs
 
 
-def build_citadel_beacons_hologram_drawcalls(origin: list[float]) -> list[dict]:
-    """Constructs Ending B's Global Deathless Citadel Beacons Hologram."""
-    dcs = []
-    mat_globe = make_emissive_solid_material(
-        (0.06, 0.32, 0.58, 1.0), (0.05, 0.24, 0.44), roughness=0.26, metallic=0.25
-    )
-    mat_cyan_lat = make_emissive_solid_material(
-        (0.20, 0.78, 0.96, 1.0), (0.14, 0.48, 0.68), roughness=0.18, metallic=0.45
-    )
-    mat_beacon = make_emissive_solid_material(
-        (1.0, 0.50, 0.14, 1.0), (0.72, 0.28, 0.06), roughness=0.16, metallic=0.65
-    )
-    dcs.append(make_uv_sphere_drawcall(origin, 0.56, 22, 30, mat_globe))
-    dcs.append(make_torus_ring_drawcall(origin, 0.59, 0.013, 0.20, 0.10, mat_cyan_lat))
-    dcs.append(make_torus_ring_drawcall(origin, 0.74, 0.016, 0.28, -0.16, mat_beacon))
-    for b in range(8):
-        ang = b * (math.pi * 0.25) + 0.35
-        lat = ((b % 3) - 1) * 0.46
-        bx = origin[0] + math.cos(lat) * math.cos(ang) * 0.60
-        by = origin[1] + math.sin(lat) * 0.60
-        bz = origin[2] + math.cos(lat) * math.sin(ang) * 0.60
-        dcs.append(make_uv_sphere_drawcall([bx, by, bz], 0.062, 8, 10, mat_beacon))
-    return dcs
+@njit(cache=True)
+def composite_translucent_hologram_globe(
+    fb_hdr: np.ndarray,
+    zbuf: np.ndarray,
+    cam_pos: np.ndarray,
+    view_rot: np.ndarray,
+    fov_scale: float,
+    globe_origin: np.ndarray,
+    r_earth: float,
+    ocean_opacity: float,
+    lobes: np.ndarray,
+    has_shattered_moon: bool,
+    moon_center: np.ndarray,
+    r_moon: float,
+) -> None:
+    """
+    Depth-tested analytic ray-sphere + raised continent + meridian wireframe + crescent Shattered Moon pass!
+    Renders:
+      - Deep-sapphire translucent ocean shell (`opacity = 0.24`, transmitting 76% of the 3D chamber behind it!)
+      - Raised `#40F4FF` 3D continent landmasses (`1.028 * r_earth`) with bright coastal rim & holographic scanlines
+      - Glowing latitude (`-60,-30,0,30,60`) & longitude (`6` meridians) wireframe grid lines
+      - Unmistakable Crescent Shattered Moon with gouged dark crater scar (`#091326`) & glowing fracture rim!
+    """
+    H, W, _ = fb_hdr.shape
+    aspect = float(W) / float(H)
+
+    for y in range(H):
+        ndc_y = (1.0 - ((y + 0.5) / H) * 2.0) / fov_scale
+        for x in range(W):
+            ndc_x = (((x + 0.5) / W) * 2.0 - 1.0) * (aspect / fov_scale)
+            # World ray direction: cam_ray = [ndc_x, ndc_y, -1], world_ray = cam_ray @ view_rot
+            rx = ndc_x * view_rot[0, 0] + ndc_y * view_rot[1, 0] - view_rot[2, 0]
+            ry = ndc_x * view_rot[0, 1] + ndc_y * view_rot[1, 1] - view_rot[2, 1]
+            rz = ndc_x * view_rot[0, 2] + ndc_y * view_rot[1, 2] - view_rot[2, 2]
+            rlen = math.sqrt(rx * rx + ry * ry + rz * rz) + 1e-8
+            dx, dy, dz = rx / rlen, ry / rlen, rz / rlen
+
+            # Convert ray t to camera-space Z depth (`zc = -v_cam.z = t / rlen`)
+            inv_rlen = 1.0 / rlen
+            scene_z = zbuf[y, x]
+
+            # ------------------------------------------------------------------
+            # A. Translucent Holographic Planet Earth + Raised #40F4FF Continents
+            # ------------------------------------------------------------------
+            ocx = cam_pos[0] - globe_origin[0]
+            ocy = cam_pos[1] - globe_origin[1]
+            ocz = cam_pos[2] - globe_origin[2]
+            b_e = ocx * dx + ocy * dy + ocz * dz
+            r_outer = r_earth * 1.028
+            c_e = ocx * ocx + ocy * ocy + ocz * ocz - r_outer * r_outer
+            disc_e = b_e * b_e - c_e
+            if disc_e > 0.0:
+                sqrt_de = math.sqrt(disc_e)
+                t_hit = -b_e - sqrt_de
+                if t_hit > 0.15 and (t_hit * inv_rlen) < scene_z:
+                    hx = cam_pos[0] + dx * t_hit - globe_origin[0]
+                    hy = cam_pos[1] + dy * t_hit - globe_origin[1]
+                    hz = cam_pos[2] + dz * t_hit - globe_origin[2]
+                    inv_r = 1.0 / r_outer
+                    nx, ny, nz = hx * inv_r, hy * inv_r, hz * inv_r
+
+                    lat_rad = math.asin(max(-1.0, min(1.0, ny)))
+                    lon_rad = math.atan2(nx, nz)
+                    lat_deg = lat_rad * 57.2957795
+                    lon_deg = lon_rad * 57.2957795
+
+                    # Evaluate continental landmass silhouette + coastal detail
+                    coast_n = 0.14 * math.sin(lat_rad * 7.0 + lon_rad * 5.0) + 0.09 * math.cos(lat_rad * 13.0 - lon_rad * 11.0)
+                    min_lobe_d = 99.0
+                    for li in range(lobes.shape[0]):
+                        dlon = lon_deg - lobes[li, 1]
+                        if dlon > 180.0:
+                            dlon -= 360.0
+                        elif dlon < -180.0:
+                            dlon += 360.0
+                        dlat = lat_deg - lobes[li, 0]
+                        nd = math.sqrt((dlat / lobes[li, 2]) ** 2 + (dlon / lobes[li, 3]) ** 2) - coast_n
+                        if nd < min_lobe_d:
+                            min_lobe_d = nd
+
+                    is_continent = min_lobe_d <= 1.0
+                    is_coast_outline = abs(min_lobe_d - 1.0) <= 0.085
+
+                    # Latitude (-60,-30,0,30,60) & Longitude (every 30 deg) wireframe grid
+                    lat_mod = abs((lat_deg + 90.0) % 30.0 - 15.0)
+                    lon_mod = abs((lon_deg + 180.0) % 30.0 - 15.0)
+                    is_lat_wire = (15.0 - lat_mod) < 1.15 and abs(lat_deg) < 78.0
+                    is_lon_wire = (15.0 - lon_mod) < (1.25 / max(0.22, math.cos(lat_rad)))
+
+                    ndotv = max(0.0, -(nx * dx + ny * dy + nz * dz))
+                    fresnel = (1.0 - ndotv) ** 2.6
+                    scanline = 0.86 + 0.14 * math.sin(hy * 95.0)
+
+                    # 1) Deep-Sapphire Translucent Ocean Shell (`opacity = 0.24`)
+                    alpha = ocean_opacity + 0.34 * fresnel
+                    # Linear RGB for deep sapphire ocean + Fresnel cyan edge
+                    col_r = (0.008 + 0.06 * fresnel) * scanline
+                    col_g = (0.048 + 0.42 * fresnel) * scanline
+                    col_b = (0.185 + 0.78 * fresnel) * scanline
+
+                    # 2) Glowing Meridian / Latitude Wireframe Grid
+                    if is_lat_wire or is_lon_wire:
+                        alpha = max(alpha, 0.58)
+                        col_r = 0.06 * scanline
+                        col_g = 0.62 * scanline
+                        col_b = 0.92 * scanline
+
+                    # 3) Raised Bright `#40F4FF` 3D Continent Landmasses!
+                    if is_continent:
+                        # Subtle directional relief across raised continent shell
+                        sun_l = max(0.35, 0.55 + 0.45 * (-0.3 * nx + 0.65 * ny + 0.68 * nz))
+                        alpha = 0.78 if not is_coast_outline else 0.92
+                        # #40F4FF in linear space ~ (0.051, 0.905, 1.0), boosted crisp HDR without whiteout!
+                        boost = 1.28 if is_coast_outline else (0.88 * sun_l)
+                        col_r = 0.065 * boost * scanline
+                        col_g = 0.86 * boost * scanline
+                        col_b = 1.08 * boost * scanline
+
+                    alpha = min(0.92, max(0.0, alpha))
+                    fb_hdr[y, x, 0] = fb_hdr[y, x, 0] * (1.0 - alpha) + col_r * alpha
+                    fb_hdr[y, x, 1] = fb_hdr[y, x, 1] * (1.0 - alpha) + col_g * alpha
+                    fb_hdr[y, x, 2] = fb_hdr[y, x, 2] * (1.0 - alpha) + col_b * alpha
+
+            # ------------------------------------------------------------------
+            # B. Crescent Shattered Moon w/ Gouged Dark Crater Scar (`EARTH_MOON`)
+            # ------------------------------------------------------------------
+            if has_shattered_moon:
+                mcx = cam_pos[0] - moon_center[0]
+                mcy = cam_pos[1] - moon_center[1]
+                mcz = cam_pos[2] - moon_center[2]
+                b_m = mcx * dx + mcy * dy + mcz * dz
+                c_m = mcx * mcx + mcy * mcy + mcz * mcz - r_moon * r_moon
+                disc_m = b_m * b_m - c_m
+                if disc_m > 0.0:
+                    t_m = -b_m - math.sqrt(disc_m)
+                    if t_m > 0.15 and (t_m * inv_rlen) < scene_z:
+                        mx = (cam_pos[0] + dx * t_m - moon_center[0]) / r_moon
+                        my = (cam_pos[1] + dy * t_m - moon_center[1]) / r_moon
+                        mz = (cam_pos[2] + dz * t_m - moon_center[2]) / r_moon
+
+                        # Fracture scar normal pointing upper-right-front `[0.68, 0.42, 0.59]`
+                        scar_dot = mx * 0.68 + my * 0.42 + mz * 0.59
+                        jag = 0.08 * math.sin(mx * 17.0 + my * 13.0) + 0.05 * math.cos(my * 23.0 - mz * 19.0)
+                        scar_thresh = 0.30 + jag
+
+                        # Carve physical bite out of the outer limb where the Moon shattered!
+                        if scar_dot > scar_thresh + 0.34:
+                            # Missing blown-away chunk -> sky/chamber shows through!
+                            continue
+
+                        if scar_dot > scar_thresh:
+                            # Gouged Dark Crater Scar cavity + glowing cyan/amber fracture rim!
+                            rim_t = 1.0 - min(1.0, (scar_dot - scar_thresh) / 0.10)
+                            cr_r = 0.008 + 0.52 * rim_t
+                            cr_g = 0.018 + 0.72 * rim_t
+                            cr_b = 0.042 + 0.95 * rim_t
+                            a_m = 0.92
+                        else:
+                            # Crescent lunar illumination (bright lower-left crescent, deep shadow terminator)
+                            crescent_lit = max(0.0, -0.62 * mx - 0.28 * my + 0.73 * mz)
+                            crater_tex = 0.88 + 0.12 * math.sin(mx * 11.0) * math.cos(my * 9.0)
+                            ndotv_m = max(0.0, -(mx * dx + my * dy + mz * dz))
+                            rim_m = (1.0 - ndotv_m) ** 2.4
+                            cr_r = (0.04 + 0.38 * (crescent_lit ** 1.15) * crater_tex + 0.08 * rim_m)
+                            cr_g = (0.10 + 0.76 * (crescent_lit ** 1.10) * crater_tex + 0.48 * rim_m)
+                            cr_b = (0.20 + 0.98 * crescent_lit * crater_tex + 0.68 * rim_m)
+                            a_m = 0.88
+
+                        fb_hdr[y, x, 0] = fb_hdr[y, x, 0] * (1.0 - a_m) + cr_r * a_m
+                        fb_hdr[y, x, 1] = fb_hdr[y, x, 1] * (1.0 - a_m) + cr_g * a_m
+                        fb_hdr[y, x, 2] = fb_hdr[y, x, 2] * (1.0 - a_m) + cr_b * a_m
 
 
 def build_obelisk_beam_drawcalls(base_pos: list[float]) -> list[dict]:
-    """Constructs NODE_14A's Glowing Cyan/Gold Infinity Blade Obelisk Activation Beam & 3 Soul Cell Veins."""
     mat_core = make_emissive_solid_material(
         (0.22, 0.85, 1.0, 1.0), (0.20, 0.62, 0.82), roughness=0.14, metallic=0.35
     )
     mat_gold = make_emissive_solid_material(
         (0.96, 0.76, 0.26, 1.0), (0.58, 0.40, 0.10), roughness=0.18, metallic=0.80
     )
-    dcs = [
+    return [
         make_cylinder_drawcall([base_pos[0], base_pos[1] + 1.05, base_pos[2]], 0.085, 0.055, 3.60, mat_core, 20),
         make_torus_ring_drawcall([base_pos[0], base_pos[1] + 1.12, base_pos[2]], 0.38, 0.020, 0.0, 0.0, mat_gold),
         make_torus_ring_drawcall([base_pos[0], base_pos[1] + 1.92, base_pos[2]], 0.28, 0.015, 0.08, -0.08, mat_core),
         make_torus_ring_drawcall([base_pos[0], 0.25, base_pos[2]], 0.84, 0.022, 0.0, 0.0, mat_core),
     ]
-    return dcs
 
 
+def build_hologram_ring_and_shard_drawcalls(origin: list[float], is_earth_moon: bool) -> tuple[list[dict], dict]:
+    """Builds crisp 3D astrolabe rings, projector cone, 9 orbiting debris shards (`EARTH_MOON`), or 8 Beacon Pins (`BEACONS`)."""
+    mat_gold_ring = make_emissive_solid_material(
+        (0.95, 0.74, 0.22, 1.0), (0.55, 0.36, 0.08), roughness=0.18, metallic=0.82
+    )
+    mat_cyan_shard = make_emissive_solid_material(
+        (0.25, 0.96, 1.0, 1.0), (0.35, 0.85, 1.05), roughness=0.14, metallic=0.55
+    )
+    r_earth = 0.60
+    dcs = [
+        make_torus_ring_drawcall(origin, r_earth * 1.26, 0.013, 0.32, -0.18, mat_gold_ring),
+        make_torus_ring_drawcall(origin, r_earth * 1.62, 0.009, 0.16, 0.08, mat_gold_ring),
+    ]
+    moon_c = [origin[0] + 0.94, origin[1] + 0.28, origin[2] + 0.12]
+    r_moon = 0.23
+    if is_earth_moon:
+        # 9 Orbiting Glowing Faceted Lunar Debris Shards streaming from the Moon's dark crater scar!
+        for i in range(9):
+            u = (i / 9.0) * math.pi * 2.0
+            radial = 0.18 + (i % 3) * 0.085
+            scar_stream = 0.16 + (i / 9.0) * 0.26
+            sp = [
+                moon_c[0] + scar_stream + math.cos(u) * radial * 0.82,
+                moon_c[1] + 0.08 + ((i % 4) - 1.5) * 0.068,
+                moon_c[2] + 0.08 + math.sin(u) * radial * 0.72,
+            ]
+            sz = 0.034 + (i % 3) * 0.014
+            dcs.append(
+                make_shard_octahedron_drawcall(
+                    sp,
+                    (sz * 1.4, sz * 0.8, sz * 1.0),
+                    (i * 0.7, i * 1.1, i * 0.5),
+                    mat_cyan_shard if i % 2 == 0 else mat_gold_ring,
+                )
+            )
+    else:
+        dcs.extend(make_beacon_pin_drawcalls(origin, r_earth))
+
+    holo_meta = {
+        "origin": np.array(origin, dtype=np.float32),
+        "r_earth": r_earth,
+        "has_shattered_moon": is_earth_moon,
+        "moon_center": np.array(moon_c, dtype=np.float32),
+        "r_moon": r_moon,
+    }
+    return dcs, holo_meta
+
+
+# All 18 Canonical Cutscenes with Rule-of-Thirds OTS Cameras (`±0.56m..0.72m` shoulder offset + `+0.14m` elevation)
 SCENE_STORYBOARD_TABLE = [
     {
         "sceneId": "SCENE_01_PROLOGUE_INTRO",
@@ -369,11 +570,11 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"Dei Rex! Tua tirania finire hodie!" — Ancestor challenges Raidriar',
         "arena": "assets/models/arenas/node_00_prologue_throne.glb",
         "zone": "ZONE_C",
-        "eye": [-1.25, 1.42, 3.35],
-        "lookAt": [0.0, 1.42, -1.35],
-        "fov": 44.0,
-        "siris": {"body": "siris_arm_05", "helm": "hlm_22", "wpn": "wpn_22", "shd": "shd_18", "pos": [-0.38, 0.0, 1.35], "anim": "Draw_Unsheathe", "t": 0.45},
-        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.18, 0.0, -1.65], "scale": 1.08, "anim": "skill_sovereign_wrath", "t": 0.45},
+        "eye": [0.06, 1.56, 2.68],
+        "lookAt": [-0.06, 1.34, -0.95],
+        "fov": 43.0,
+        "siris": {"body": "siris_arm_05", "helm": "hlm_22", "wpn": "wpn_22", "shd": "shd_18", "pos": [-0.62, 0.0, 1.28], "anim": "Draw_Unsheathe", "t": 0.45},
+        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.36, 0.0, -1.55], "scale": 1.08, "anim": "skill_sovereign_wrath", "t": 0.45},
         "props": [],
     },
     {
@@ -384,11 +585,11 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"Sacra... nondum..." — Raidriar claims the Sacrifice',
         "arena": "assets/models/arenas/node_00_prologue_throne.glb",
         "zone": "ZONE_C",
-        "eye": [1.45, 1.32, 1.15],
+        "eye": [1.48, 1.38, 1.18],
         "lookAt": [0.0, 1.18, -0.35],
         "fov": 40.0,
-        "siris": {"body": "siris_arm_05", "helm": "hlm_22", "wpn": "wpn_22", "shd": "shd_18", "pos": [0.0, 0.0, 0.42], "anim": "Death_Collapse", "t": 0.55},
-        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.0, 0.0, -0.95], "scale": 1.08, "anim": "Stab_Thrust", "t": 0.42},
+        "siris": {"body": "siris_arm_05", "helm": "hlm_22", "wpn": "wpn_22", "shd": "shd_18", "pos": [-0.10, 0.0, 0.42], "anim": "Death_Collapse", "t": 0.55},
+        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.12, 0.0, -0.95], "scale": 1.08, "anim": "Stab_Thrust", "t": 0.42},
         "props": [],
     },
     {
@@ -399,12 +600,12 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"Padre, vego vonzé." — "Father, I will avenge you."',
         "arena": "assets/models/arenas/node_01_river_bridge.glb",
         "zone": "ZONE_A",
-        "eye": [-1.05, 1.38, -0.85],
-        "lookAt": [0.08, 1.25, 1.45],
+        "eye": [-1.05, 1.44, -0.85],
+        "lookAt": [0.08, 1.26, 1.45],
         "fov": 43.0,
-        "siris": {"body": "siris_arm_01", "helm": "hlm_01", "wpn": "wpn_01", "shd": "shd_01", "pos": [-0.12, 0.0, 1.75], "face": [0.15, 0.0, -1.5], "anim": "skill_sovereign_wrath", "t": 0.48},
+        "siris": {"body": "siris_arm_01", "helm": "hlm_01", "wpn": "wpn_01", "shd": "shd_01", "pos": [-0.22, 0.0, 1.75], "face": [-0.65, 0.0, -1.2], "anim": "skill_sovereign_wrath", "t": 0.48},
         "titan": None,
-        "props": [{"kind": "PEDESTAL_BLADE", "pos": [0.36, 0.96, 0.68], "euler": [math.pi, 0.35, 0.06], "pedestalH": 0.22}],
+        "props": [{"kind": "PEDESTAL_BLADE", "pos": [0.38, 0.96, 0.72], "euler": [math.pi, 0.35, 0.06], "pedestalH": 0.22}],
     },
     {
         "sceneId": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
@@ -414,11 +615,11 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"Your blood will stain these stones." — Generational Cycle Continues',
         "arena": "assets/models/arenas/node_02_drawbridge_tree.glb",
         "zone": "ZONE_A",
-        "eye": [1.55, 1.24, 1.25],
-        "lookAt": [0.0, 1.08, -0.15],
+        "eye": [0.12, 1.48, 2.25],
+        "lookAt": [-0.04, 1.18, -0.75],
         "fov": 42.0,
-        "siris": {"body": "siris_arm_02", "helm": "hlm_03", "wpn": "wpn_04", "shd": "shd_02", "pos": [0.0, 0.0, 0.55], "anim": "Death_Collapse", "t": 0.62},
-        "titan": {"body": "titan_15", "wpn": "wpn_15", "shd": "shd_05", "off": None, "pos": [0.0, 0.0, -0.95], "scale": 1.26, "anim": "Combo_Finish_Heavy", "t": 0.45},
+        "siris": {"body": "siris_arm_02", "helm": "hlm_03", "wpn": "wpn_04", "shd": "shd_02", "pos": [-0.54, 0.0, 0.85], "anim": "Death_Collapse", "t": 0.62},
+        "titan": {"body": "titan_15", "wpn": "wpn_15", "shd": "shd_05", "off": None, "pos": [0.34, 0.0, -1.05], "scale": 1.26, "anim": "Combo_Finish_Heavy", "t": 0.45},
         "props": [],
     },
     {
@@ -429,12 +630,12 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"So, the cycle continues... yet you remain mortal."',
         "arena": "assets/models/arenas/node_11_throne_room.glb",
         "zone": "ZONE_C",
-        "eye": [-1.22, 1.36, 2.85],
-        "lookAt": [0.05, 1.28, -1.05],
-        "fov": 44.0,
-        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": "wpn_10", "shd": "shd_09", "pos": [-0.42, 0.0, 1.25], "anim": "idle_marshal_stand", "t": 0.25},
-        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.22, 0.0, -1.65], "scale": 1.08, "anim": "skill_sovereign_wrath", "t": 0.45},
-        "props": [{"kind": "PEDESTAL_BLADE", "pos": [0.05, 0.96, -0.22], "euler": [math.pi, 0.12, 0.0], "pedestalH": 0.24}],
+        "eye": [0.08, 1.56, 2.68],
+        "lookAt": [-0.04, 1.32, -0.95],
+        "fov": 43.0,
+        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": "wpn_10", "shd": "shd_09", "pos": [-0.64, 0.0, 1.25], "anim": "idle_marshal_stand", "t": 0.25},
+        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.40, 0.0, -1.55], "scale": 1.08, "anim": "skill_sovereign_wrath", "t": 0.45},
+        "props": [{"kind": "PEDESTAL_BLADE", "pos": [0.04, 0.96, -0.22], "euler": [math.pi, 0.12, 0.0], "pedestalH": 0.24}],
     },
     {
         "sceneId": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
@@ -444,12 +645,12 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"Foolish mortal. Death cannot hold me! Return what belongs to me!"',
         "arena": "assets/models/arenas/node_11_throne_room.glb",
         "zone": "ZONE_C",
-        "eye": [1.18, 1.38, 2.35],
-        "lookAt": [-0.05, 1.32, -0.95],
-        "fov": 42.0,
-        "siris": {"body": "siris_arm_05", "helm": "hlm_22", "wpn": "wpn_43", "shd": "shd_18", "pos": [0.35, 0.0, 0.95], "anim": "Stepback_Retreat", "t": 0.35},
-        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [-0.15, 0.0, -1.35], "scale": 1.08, "anim": "Equip_Weapon_Flourish", "t": 0.45},
-        "props": [{"kind": "PEDESTAL_BLADE", "pos": [-0.02, 0.96, -0.18], "euler": [math.pi, -0.24, 0.0], "pedestalH": 0.24}],
+        "eye": [-0.08, 1.56, 2.62],
+        "lookAt": [0.04, 1.32, -0.92],
+        "fov": 43.0,
+        "siris": {"body": "siris_arm_05", "helm": "hlm_22", "wpn": "wpn_43", "shd": "shd_18", "pos": [0.64, 0.0, 1.22], "anim": "Stepback_Retreat", "t": 0.35},
+        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [-0.40, 0.0, -1.50], "scale": 1.08, "anim": "Equip_Weapon_Flourish", "t": 0.45},
+        "props": [{"kind": "PEDESTAL_BLADE", "pos": [-0.04, 0.96, -0.22], "euler": [math.pi, -0.24, 0.0], "pedestalH": 0.24}],
     },
     {
         "sceneId": "SCENE_04C_THRONE_PLAYER_DEFEAT",
@@ -459,12 +660,12 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"The same end as your ancestors. Perhaps the next generation..."',
         "arena": "assets/models/arenas/node_11_throne_room.glb",
         "zone": "ZONE_C",
-        "eye": [-1.25, 1.24, 1.65],
-        "lookAt": [0.05, 1.18, -0.55],
-        "fov": 41.0,
-        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": "wpn_10", "shd": "shd_09", "pos": [-0.15, 0.0, 0.45], "anim": "Death_Collapse", "t": 0.65},
-        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.12, 0.0, -1.05], "scale": 1.08, "anim": "talk_explain", "t": 0.40},
-        "props": [{"kind": "PEDESTAL_BLADE", "pos": [0.34, 0.92, -0.15], "euler": [math.pi - 0.12, 0.35, 0.06], "pedestalH": 0.18}],
+        "eye": [0.10, 1.48, 2.32],
+        "lookAt": [-0.02, 1.22, -0.85],
+        "fov": 42.0,
+        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": "wpn_10", "shd": "shd_09", "pos": [-0.58, 0.0, 0.92], "anim": "Death_Collapse", "t": 0.65},
+        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.38, 0.0, -1.25], "scale": 1.08, "anim": "talk_explain", "t": 0.40},
+        "props": [{"kind": "PEDESTAL_BLADE", "pos": [0.06, 0.92, -0.18], "euler": [math.pi - 0.12, 0.35, 0.06], "pedestalH": 0.18}],
     },
     {
         "sceneId": "SCENE_05_JOIN_ME_DISARM_PROMPT",
@@ -474,12 +675,12 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"Wait! You have proven your worth. Join me — serve at my side!"',
         "arena": "assets/models/arenas/node_11_throne_room.glb",
         "zone": "ZONE_C",
-        "eye": [-1.15, 1.38, 2.25],
-        "lookAt": [0.12, 1.12, -0.55],
+        "eye": [0.08, 1.56, 2.52],
+        "lookAt": [0.02, 1.16, -0.78],
         "fov": 43.0,
-        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": None, "shd": "shd_09", "pos": [-0.28, 0.0, 0.95], "anim": "Dizzy_Stun_Open", "t": 0.35},
-        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.05, 0.0, -1.25], "scale": 1.08, "anim": "talk_explain", "t": 0.35},
-        "props": [{"kind": "FALLEN_BLADE", "pos": [0.38, 0.12, 0.18], "euler": [math.pi * 0.47, 0.58, 0.18]}],
+        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": None, "shd": "shd_09", "pos": [-0.64, 0.0, 1.15], "anim": "Dizzy_Stun_Open", "t": 0.35},
+        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.42, 0.0, -1.35], "scale": 1.08, "anim": "talk_explain", "t": 0.35},
+        "props": [{"kind": "FALLEN_BLADE", "pos": [0.08, 0.11, 0.05], "euler": [math.pi * 0.47, 0.58, 0.18]}],
     },
     {
         "sceneId": "SCENE_05A_ENDING_A_COMPLIANCE",
@@ -489,12 +690,12 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"There are things out there... worse than me. I need a strong champion."',
         "arena": "assets/models/arenas/node_11_throne_room.glb",
         "zone": "ZONE_C",
-        "eye": [1.18, 1.36, 2.05],
-        "lookAt": [0.0, 1.28, -0.75],
-        "fov": 42.0,
-        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": "wpn_10", "shd": "shd_09", "pos": [0.28, 0.0, 0.35], "anim": "talk_nod_listen", "t": 0.45},
-        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [-0.15, 0.0, -1.05], "scale": 1.08, "anim": "idle_marshal_stand", "t": 0.30},
-        "props": [{"kind": "PEDESTAL_BLADE", "pos": [-0.36, 0.96, -0.25], "euler": [math.pi, -0.30, 0.0], "pedestalH": 0.24}],
+        "eye": [-0.08, 1.54, 2.48],
+        "lookAt": [0.02, 1.28, -0.85],
+        "fov": 43.0,
+        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": "wpn_10", "shd": "shd_09", "pos": [0.62, 0.0, 1.12], "anim": "talk_nod_listen", "t": 0.45},
+        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [-0.38, 0.0, -1.32], "scale": 1.08, "anim": "idle_marshal_stand", "t": 0.30},
+        "props": [{"kind": "PEDESTAL_BLADE", "pos": [-0.04, 0.94, -0.22], "euler": [math.pi, -0.30, 0.0], "pedestalH": 0.24}],
     },
     {
         "sceneId": "SCENE_05B_REFUSE_JOIN_PHASE_2",
@@ -504,12 +705,12 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"Never! I will only see you dead!" — "Then die like all the rest!"',
         "arena": "assets/models/arenas/node_11_throne_room.glb",
         "zone": "ZONE_C",
-        "eye": [-1.08, 1.26, 2.05],
-        "lookAt": [0.05, 1.28, -0.65],
-        "fov": 41.0,
-        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": "wpn_10", "shd": "shd_09", "pos": [-0.22, 0.0, 0.78], "anim": "Equip_Weapon_Flourish", "t": 0.40},
-        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.12, 0.0, -1.15], "scale": 1.08, "anim": "GodKing_Infinity_Flurry", "t": 0.35},
-        "props": [{"kind": "FALLEN_BLADE", "pos": [0.32, 0.12, 0.08], "euler": [math.pi * 0.44, 0.42, 0.16]}],
+        "eye": [0.08, 1.52, 2.48],
+        "lookAt": [0.0, 1.26, -0.82],
+        "fov": 42.0,
+        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": "wpn_10", "shd": "shd_09", "pos": [-0.62, 0.0, 1.12], "anim": "Equip_Weapon_Flourish", "t": 0.40},
+        "titan": {"body": "titan_07", "wpn": "wpn_43", "shd": "shd_12", "off": None, "pos": [0.40, 0.0, -1.32], "scale": 1.08, "anim": "GodKing_Infinity_Flurry", "t": 0.35},
+        "props": [{"kind": "FALLEN_BLADE", "pos": [0.06, 0.11, 0.02], "euler": [math.pi * 0.44, 0.42, 0.16]}],
     },
     {
         "sceneId": "SCENE_06_ENDING_B_USURPER",
@@ -519,14 +720,14 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"To the victor go the spoils. We will meet again."',
         "arena": "assets/models/arenas/node_11_throne_room.glb",
         "zone": "ZONE_C",
-        "eye": [-1.15, 1.62, 2.85],
-        "lookAt": [0.0, 1.68, -1.35],
-        "fov": 46.0,
-        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": "wpn_43", "shd": "shd_09", "pos": [-0.38, 0.0, 0.65], "anim": "skill_sovereign_wrath", "t": 0.45},
-        "titan": {"body": "titan_07", "wpn": None, "shd": "shd_12", "off": None, "pos": [0.55, 0.0, -0.95], "scale": 1.08, "anim": "Death_Collapse", "t": 0.70},
+        "eye": [0.12, 1.66, 2.82],
+        "lookAt": [0.08, 1.66, -1.25],
+        "fov": 45.0,
+        "siris": {"body": "siris_arm_04", "helm": "hlm_18", "wpn": "wpn_43", "shd": "shd_09", "pos": [-0.68, 0.0, 1.15], "face": [0.08, 0.0, -1.25], "anim": "skill_sovereign_wrath", "t": 0.45},
+        "titan": {"body": "titan_07", "wpn": None, "shd": "shd_12", "off": None, "pos": [0.82, 0.0, -0.95], "scale": 1.08, "anim": "Death_Collapse", "t": 0.70},
         "props": [
-            {"kind": "PEDESTAL_BLADE", "pos": [0.0, 1.02, -1.45], "euler": [math.pi, 0.0, 0.0], "pedestalH": 0.30},
-            {"kind": "BEACONS_HOLOGRAM", "pos": [0.0, 2.08, -1.45]},
+            {"kind": "PEDESTAL_BLADE", "pos": [0.08, 1.02, -1.25], "euler": [math.pi, 0.0, 0.0], "pedestalH": 0.30},
+            {"kind": "BEACONS_HOLOGRAM", "pos": [0.08, 2.02, -1.25]},
         ],
     },
     {
@@ -537,10 +738,10 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": "Siris plunges The Infinity Blade into the Obelisk — 3 Soul Cells Unsealed",
         "arena": "assets/models/arenas/node_14a_obelisk_rotunda.glb",
         "zone": "ZONE_D",
-        "eye": [1.42, 1.56, 1.65],
-        "lookAt": [0.0, 1.48, -1.45],
+        "eye": [-0.12, 1.62, 1.45],
+        "lookAt": [-0.04, 1.42, -1.50],
         "fov": 46.0,
-        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [0.42, 0.22, -0.35], "face": [0.0, 0.22, -1.50], "anim": "Magic_Cast_Rune", "t": 0.42},
+        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [0.64, 0.22, -0.15], "face": [0.0, 0.22, -1.50], "anim": "Magic_Cast_Rune", "t": 0.42},
         "titan": None,
         "props": [
             {"kind": "OBELISK_PROP", "pos": [0.0, 0.22, -1.50]},
@@ -556,11 +757,11 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"Libertas... per sanguinem!" — Kuero shatters his QIP seal',
         "arena": "assets/models/arenas/node_15_soul_cell_kuero.glb",
         "zone": "ZONE_D",
-        "eye": [-1.12, 1.36, 2.05],
-        "lookAt": [0.05, 1.38, -1.05],
+        "eye": [0.06, 1.52, 2.38],
+        "lookAt": [-0.02, 1.34, -0.95],
         "fov": 42.0,
-        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-0.32, 0.0, 0.85], "anim": "Draw_Unsheathe", "t": 0.45},
-        "titan": {"body": "titan_21", "wpn": "wpn_36", "shd": None, "off": "wpn_36", "pos": [0.12, 0.0, -1.25], "scale": 1.06, "anim": "Intro_Taunt", "t": 0.38},
+        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-0.58, 0.0, 1.05], "anim": "Draw_Unsheathe", "t": 0.45},
+        "titan": {"body": "titan_21", "wpn": "wpn_36", "shd": None, "off": "wpn_36", "pos": [0.34, 0.0, -1.30], "scale": 1.06, "anim": "Intro_Taunt", "t": 0.38},
         "props": [],
     },
     {
@@ -571,11 +772,11 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"Groaaargh mor-talis!" — Gortoel snaps his containment chains',
         "arena": "assets/models/arenas/node_16_soul_cell_gortoel.glb",
         "zone": "ZONE_D",
-        "eye": [1.28, 1.08, 2.35],
-        "lookAt": [-0.05, 1.85, -1.55],
+        "eye": [-0.08, 1.26, 2.65],
+        "lookAt": [0.04, 1.82, -1.55],
         "fov": 47.0,
-        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [0.35, 0.0, 0.95], "anim": "Equip_Shield_Brace", "t": 0.42},
-        "titan": {"body": "titan_25", "wpn": "wpn_48", "shd": None, "off": None, "pos": [-0.10, 0.0, -1.65], "scale": 1.82, "anim": "Giant_Bear_Grab", "t": 0.42},
+        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [0.64, 0.0, 1.18], "anim": "Equip_Shield_Brace", "t": 0.42},
+        "titan": {"body": "titan_25", "wpn": "wpn_48", "shd": None, "off": None, "pos": [-0.34, 0.0, -1.68], "scale": 1.82, "anim": "Giant_Bear_Grab", "t": 0.42},
         "props": [],
     },
     {
@@ -586,11 +787,11 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"I see you are merely a puppet. Time for one of us to truly die."',
         "arena": "assets/models/arenas/node_17_soul_cell_ealoseum.glb",
         "zone": "ZONE_D",
-        "eye": [-1.14, 1.34, 2.05],
-        "lookAt": [0.06, 1.44, -1.15],
+        "eye": [0.06, 1.52, 2.38],
+        "lookAt": [-0.02, 1.40, -1.05],
         "fov": 42.0,
-        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-0.30, 0.0, 0.85], "anim": "talk_emphatic", "t": 0.40},
-        "titan": {"body": "titan_18", "wpn": "wpn_44", "shd": None, "off": "wpn_39", "pos": [0.12, 0.0, -1.32], "scale": 1.12, "anim": "skill_sovereign_wrath", "t": 0.45},
+        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-0.58, 0.0, 1.05], "anim": "talk_emphatic", "t": 0.40},
+        "titan": {"body": "titan_18", "wpn": "wpn_44", "shd": None, "off": "wpn_39", "pos": [0.36, 0.0, -1.35], "scale": 1.12, "anim": "skill_sovereign_wrath", "t": 0.45},
         "props": [],
     },
     {
@@ -601,11 +802,11 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"Systema Zero activum. Exterminare." — Guardian Chassis Online',
         "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
         "zone": "ZONE_D_REBIRTH",
-        "eye": [-1.42, 1.14, 2.55],
-        "lookAt": [0.05, 1.98, -1.55],
+        "eye": [0.08, 1.32, 2.75],
+        "lookAt": [-0.02, 1.95, -1.55],
         "fov": 48.0,
-        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-0.38, 0.0, 1.05], "anim": "Idle_Combat", "t": 0.25},
-        "titan": {"body": "titan_28", "wpn": "wpn_53", "shd": "shd_28", "off": None, "pos": [0.12, 0.0, -1.65], "scale": 2.10, "anim": "Mech_Turret_Spin", "t": 0.35},
+        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-0.66, 0.0, 1.22], "anim": "Idle_Combat", "t": 0.25},
+        "titan": {"body": "titan_28", "wpn": "wpn_53", "shd": "shd_28", "off": None, "pos": [0.34, 0.0, -1.68], "scale": 2.10, "anim": "Mech_Turret_Spin", "t": 0.35},
         "props": [],
     },
     {
@@ -616,11 +817,11 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"I chose to serve — to taste immortality and return the sword to our Master."',
         "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
         "zone": "ZONE_D_REBIRTH",
-        "eye": [1.15, 1.38, 2.05],
-        "lookAt": [-0.05, 1.42, -1.25],
+        "eye": [-0.06, 1.52, 2.42],
+        "lookAt": [0.02, 1.38, -1.10],
         "fov": 42.0,
-        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [0.32, 0.0, 0.85], "anim": "Equip_Weapon_Flourish", "t": 0.42},
-        "titan": {"body": "titan_08", "wpn": "wpn_41", "shd": None, "off": "wpn_42", "pos": [-0.12, 0.0, -1.45], "scale": 1.06, "anim": "Dual_Cross_Scissor", "t": 0.38},
+        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [0.60, 0.0, 1.08], "anim": "Equip_Weapon_Flourish", "t": 0.42},
+        "titan": {"body": "titan_08", "wpn": "wpn_41", "shd": None, "off": "wpn_42", "pos": [-0.36, 0.0, -1.42], "scale": 1.06, "anim": "Dual_Cross_Scissor", "t": 0.38},
         "props": [],
     },
     {
@@ -631,14 +832,14 @@ SCENE_STORYBOARD_TABLE = [
         "subtitle": '"Look at what he guards..." — "Tell him I\'ll be waiting."',
         "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
         "zone": "ZONE_D_REBIRTH",
-        "eye": [0.0, 1.54, 2.82],
-        "lookAt": [0.22, 1.72, -0.65],
-        "fov": 48.0,
-        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-0.88, 0.0, 0.62], "face": [0.05, 0.0, -0.75], "anim": "idle_marshal_stand", "t": 0.30},
-        "titan": {"body": "titan_08", "wpn": None, "shd": None, "off": None, "pos": [1.05, 0.0, -0.25], "scale": 1.05, "anim": "Death_Collapse", "t": 0.72},
+        "eye": [0.14, 1.62, 2.78],
+        "lookAt": [0.16, 1.72, -0.78],
+        "fov": 47.0,
+        "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-0.82, 0.0, 0.78], "face": [0.05, 0.0, -0.78], "anim": "idle_marshal_stand", "t": 0.30},
+        "titan": {"body": "titan_08", "wpn": None, "shd": None, "off": None, "pos": [1.08, 0.0, -0.35], "scale": 1.05, "anim": "Death_Collapse", "t": 0.72},
         "props": [
-            {"kind": "PEDESTAL_BLADE", "pos": [0.0, 0.92, -0.75], "euler": [math.pi, 0.0, 0.0], "pedestalH": 0.28},
-            {"kind": "EARTH_MOON_HOLOGRAM", "pos": [0.0, 1.88, -0.75]},
+            {"kind": "PEDESTAL_BLADE", "pos": [0.0, 0.92, -0.78], "euler": [math.pi, 0.0, 0.0], "pedestalH": 0.28},
+            {"kind": "EARTH_MOON_HOLOGRAM", "pos": [0.0, 1.92, -0.78]},
         ],
     },
 ]
@@ -667,11 +868,9 @@ def load_ui_font(size: int, bold: bool = False):
     return ImageFont.load_default()
 
 
-FONT_TITLE = load_ui_font(12, bold=True)
-FONT_SUB = load_ui_font(10, bold=False)
-FONT_RIBBON = load_ui_font(11, bold=False)
-FONT_HEADER_MAIN = load_ui_font(16, bold=True)
-FONT_HEADER_SUB = load_ui_font(12, bold=False)
+def measure_text_px(draw: ImageDraw.ImageDraw, text: str, font) -> tuple[int, int]:
+    bbox = draw.textbbox((0, 0), text, font=font)
+    return int(bbox[2] - bbox[0]), int(bbox[3] - bbox[1])
 
 
 class SceneCache:
@@ -737,13 +936,14 @@ def spawn_cached_actor(
     return out
 
 
-def build_stage_prop_drawcalls(cache: SceneCache, props: list[dict]) -> list[dict]:
+def build_stage_prop_drawcalls(cache: SceneCache, props: list[dict]) -> tuple[list[dict], list[dict]]:
     out: list[dict] = []
+    hologram_passes: list[dict] = []
     mat_pedestal_stone = make_emissive_solid_material(
         (0.28, 0.30, 0.34, 1.0), (0.04, 0.14, 0.22), roughness=0.55, metallic=0.25
     )
     mat_blade_aura = make_emissive_solid_material(
-        (0.32, 0.92, 1.0, 1.0), (0.65, 1.35, 1.75), roughness=0.14, metallic=0.60
+        (0.25, 0.90, 1.0, 1.0), (0.28, 0.62, 0.82), roughness=0.14, metallic=0.60
     )
 
     for p in props:
@@ -761,9 +961,9 @@ def build_stage_prop_drawcalls(cache: SceneCache, props: list[dict]) -> list[dic
             ped_h = p.get("pedestalH", 0.0)
             if ped_h > 0.01:
                 out.append(make_cylinder_drawcall([pos[0], 0.0, pos[2]], 0.36, 0.28, ped_h, mat_pedestal_stone, 20))
-                out.append(make_torus_ring_drawcall([pos[0], ped_h + 0.02, pos[2]], 0.30, 0.018, 0.0, 0.0, mat_blade_aura))
+                out.append(make_torus_ring_drawcall([pos[0], ped_h + 0.02, pos[2]], 0.30, 0.016, 0.0, 0.0, mat_blade_aura))
             else:
-                out.append(make_torus_ring_drawcall([pos[0], max(0.03, pos[1] - 0.06), pos[2]], 0.34, 0.016, 0.0, 0.0, mat_blade_aura))
+                out.append(make_torus_ring_drawcall([pos[0], max(0.03, pos[1] - 0.05), pos[2]], 0.34, 0.015, 0.0, 0.0, mat_blade_aura))
         elif kind == "OBELISK_PROP":
             ob_raw = cache.get_static_drawcalls("assets/models/props/prop_obelisk.glb")
             mat4 = trs_to_mat4(
@@ -775,20 +975,37 @@ def build_stage_prop_drawcalls(cache: SceneCache, props: list[dict]) -> list[dic
         elif kind == "OBELISK_BEAM":
             out.extend(build_obelisk_beam_drawcalls(pos))
         elif kind == "EARTH_MOON_HOLOGRAM":
-            out.extend(build_planetary_earth_moon_hologram_drawcalls(pos))
+            ring_dcs, h_meta = build_hologram_ring_and_shard_drawcalls(pos, is_earth_moon=True)
+            out.extend(ring_dcs)
+            hologram_passes.append(h_meta)
         elif kind == "BEACONS_HOLOGRAM":
-            out.extend(build_citadel_beacons_hologram_drawcalls(pos))
-    return out
+            ring_dcs, h_meta = build_hologram_ring_and_shard_drawcalls(pos, is_earth_moon=False)
+            out.extend(ring_dcs)
+            hologram_passes.append(h_meta)
+    return out, hologram_passes
+
+
+def project_world_point(eye: np.ndarray, view_rot: np.ndarray, fov_scale: float, aspect: float, pt: list[float]) -> tuple[float, float]:
+    rel = np.array(pt, dtype=np.float32) - eye
+    vc = rel @ view_rot.T
+    zc = max(0.05, float(-vc[2]))
+    ndc_x = (float(vc[0]) / zc) * (fov_scale / aspect)
+    ndc_y = (float(vc[1]) / zc) * fov_scale
+    return ndc_x * 0.5 + 0.5, 0.5 - ndc_y * 0.5
 
 
 def render_cutscene_cell(
     cache: SceneCache,
     spec: dict,
-    cell_w: int = 480,
-    cell_h: int = 270,
+    cell_w: int = 560,
+    cell_h: int = 315,
     ssaa: int = 2,
+    eye_override: list[float] | None = None,
+    look_override: list[float] | None = None,
+    fov_override: float | None = None,
 ) -> tuple[Image.Image, dict]:
     W, H = cell_w * ssaa, cell_h * ssaa
+    aspect = float(cell_w) / float(cell_h)
     zl = EXTENDED_ZONES[spec["zone"]]
     pano_lin = cache.get_panorama(zl["panorama"])
 
@@ -828,11 +1045,12 @@ def render_cutscene_cell(
             off_rel=f"assets/models/equipment/{t_cfg['off']}.glb" if t_cfg.get("off") else None,
         )
 
-    prop_dcs = build_stage_prop_drawcalls(cache, spec["props"])
+    prop_dcs, hologram_passes = build_stage_prop_drawcalls(cache, spec["props"])
 
-    cam_pos = np.array(spec["eye"], dtype=np.float32)
-    look_target = np.array(spec["lookAt"], dtype=np.float32)
-    fov_scale = 1.0 / math.tan(math.radians(spec["fov"] * 0.5))
+    cam_pos = np.array(eye_override or spec["eye"], dtype=np.float32)
+    look_target = np.array(look_override or spec["lookAt"], dtype=np.float32)
+    fov_deg = float(fov_override or spec["fov"])
+    fov_scale = 1.0 / math.tan(math.radians(fov_deg * 0.5))
 
     cam_fwd = look_target - cam_pos
     cam_fwd /= np.linalg.norm(cam_fwd) + 1e-8
@@ -848,6 +1066,7 @@ def render_cutscene_cell(
     foot_a = np.array(s_pos, dtype=np.float32)
     foot_b = np.array(t_pos, dtype=np.float32) if t_cfg else np.array([0.0, -999.0, 0.0], dtype=np.float32)
 
+    # 1) Opaque PBR pass (`arena`, `siris`, `titan`, `wpn_43.glb`, `prop_obelisk.glb`, orbital rings & shards)
     for group_dcs, nclip in [(arena_dcs, 0.65), (siris_dcs, 0.12), (titan_dcs, 0.12), (prop_dcs, 0.12)]:
         for dc in group_dcs:
             v_cam = np.ascontiguousarray((dc["v_world"] - cam_pos) @ view_rot.T, dtype=np.float32)
@@ -889,14 +1108,31 @@ def render_cutscene_cell(
                 foot_b,
             )
 
+    # 2) Depth-Tested Translucent Hologram Pass (`opacity = 0.24` sapphire ocean + `#40F4FF` raised continents + Crescent Shattered Moon!)
+    for h_meta in hologram_passes:
+        composite_translucent_hologram_globe(
+            fb_hdr,
+            zbuf,
+            cam_pos,
+            view_rot,
+            fov_scale,
+            h_meta["origin"],
+            float(h_meta["r_earth"]),
+            0.24,
+            CONTINENT_LOBE_ARRAY,
+            bool(h_meta["has_shattered_moon"]),
+            h_meta["moon_center"],
+            float(h_meta["r_moon"]),
+        )
+
     lum = 0.2126 * fb_hdr[..., 0] + 0.7152 * fb_hdr[..., 1] + 0.0722 * fb_hdr[..., 2]
-    bright = np.where(lum[..., None] > 0.78, fb_hdr - 0.78, 0.0)
-    bloom = ndimage.gaussian_filter(bright, sigma=(4.5 * ssaa, 4.5 * ssaa, 0.0))
-    hdr = (fb_hdr + 0.45 * bloom) * 1.08
+    bright = np.where(lum[..., None] > 0.88, fb_hdr - 0.88, 0.0)
+    bloom = ndimage.gaussian_filter(bright, sigma=(3.8 * ssaa, 3.8 * ssaa, 0.0))
+    hdr = (fb_hdr + 0.34 * bloom) * 1.06
 
     vy = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None] - 0.5
     vx = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :] - 0.5
-    vign = np.clip(1.0 - (vx * vx + vy * vy) * 0.65, 0.38, 1.0)
+    vign = np.clip(1.0 - (vx * vx + vy * vy) * 0.62, 0.40, 1.0)
     hdr *= vign[..., None]
 
     mapped = (hdr * (2.51 * hdr + 0.03)) / (hdr * (2.43 * hdr + 0.59) + 0.14)
@@ -909,32 +1145,67 @@ def render_cutscene_cell(
     overlay = Image.new("RGBA", (cell_w, cell_h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
 
-    # 1) Top-Left Gold-Filigree Chapter Title Plate
-    title_str = f"{spec['shortCode']} | {spec['chapterTitle'][:36]}"
-    sub_plate_str = spec["chapterSubtitle"][:44]
-    plate_w = min(cell_w - 16, max(236, 22 + max(len(title_str) * 6, len(sub_plate_str) * 5)))
-    draw.rectangle([8, 8, 8 + plate_w, 44], fill=(8, 12, 20, 218), outline=(218, 175, 76, 235), width=1)
-    draw.line([(12, 26), (plate_w + 2, 26)], fill=(218, 175, 76, 120), width=1)
-    draw.text((14, 10), title_str, font=FONT_TITLE, fill=(248, 212, 114, 255))
-    draw.text((14, 28), sub_plate_str, font=FONT_SUB, fill=(182, 205, 228, 255))
+    scale_ui = max(1.0, cell_w / 560.0)
+    f_badge = load_ui_font(int(round(10 * scale_ui)), bold=False)
 
-    # Stage Prop Badge (top-right when active)
+    # Compute exact Top-Right Stage Prop Badge width FIRST so Chapter Plate never overlaps it!
+    badge_left = cell_w - 8
     if spec["props"]:
         badge_txt = spec["props"][-1]["kind"].replace("_", " ")
-        bw = 16 + len(badge_txt) * 6
-        draw.rectangle([cell_w - bw - 8, 8, cell_w - 8, 26], fill=(10, 28, 42, 225), outline=(72, 228, 255, 235), width=1)
-        draw.text((cell_w - bw - 1, 10), badge_txt, font=FONT_SUB, fill=(135, 242, 255, 255))
+        bw_txt, bh_txt = measure_text_px(draw, badge_txt, f_badge)
+        bw = bw_txt + int(round(14 * scale_ui))
+        bh = max(int(round(20 * scale_ui)), bh_txt + int(round(6 * scale_ui)))
+        badge_left = cell_w - bw - 8
+        draw.rectangle([badge_left, 8, cell_w - 8, 8 + bh], fill=(10, 28, 42, 228), outline=(72, 228, 255, 240), width=1)
+        draw.text((badge_left + int(round(7 * scale_ui)), 8 + int(round(3 * scale_ui))), badge_txt, font=f_badge, fill=(135, 242, 255, 255))
 
-    # 2) Bottom Obsidian-Gold Pangean / English Subtitle Ribbon
+    # Auto-size Top-Left Chapter Title Plate box width to exact FULL text width (ZERO truncated characters!)
+    title_str = f"{spec['shortCode']} | {spec['chapterTitle']}"
+    sub_plate_str = spec["chapterSubtitle"]
+    max_allowed_plate_w = badge_left - 16
+
+    title_pt = int(round(12 * scale_ui))
+    sub_pt = int(round(10 * scale_ui))
+    f_title = load_ui_font(title_pt, bold=True)
+    f_sub = load_ui_font(sub_pt, bold=False)
+    tw, th = measure_text_px(draw, title_str, f_title)
+    sw, sh = measure_text_px(draw, sub_plate_str, f_sub)
+    while (max(tw, sw) + int(round(20 * scale_ui)) > max_allowed_plate_w) and title_pt > 9:
+        title_pt -= 1
+        sub_pt = max(8, sub_pt - 1)
+        f_title = load_ui_font(title_pt, bold=True)
+        f_sub = load_ui_font(sub_pt, bold=False)
+        tw, th = measure_text_px(draw, title_str, f_title)
+        sw, sh = measure_text_px(draw, sub_plate_str, f_sub)
+
+    plate_w = max(tw, sw) + int(round(20 * scale_ui))
+    plate_h = th + sh + int(round(16 * scale_ui))
+    draw.rectangle([8, 8, 8 + plate_w, 8 + plate_h], fill=(8, 12, 20, 222), outline=(218, 175, 76, 240), width=1)
+    sep_y = 8 + th + int(round(7 * scale_ui))
+    draw.line([(13, sep_y), (8 + plate_w - 5, sep_y)], fill=(218, 175, 76, 130), width=1)
+    draw.text((16, 11), title_str, font=f_title, fill=(248, 212, 114, 255))
+    draw.text((16, sep_y + 3), sub_plate_str, font=f_sub, fill=(182, 205, 228, 255))
+
+    # Bottom Obsidian-Gold Pangean / English Subtitle Ribbon (auto-fitted, zero truncation!)
     sub_txt = spec["subtitle"]
-    if len(sub_txt) > 74:
-        sub_txt = sub_txt[:72] + "..."
-    draw.rectangle([8, cell_h - 32, cell_w - 8, cell_h - 6], fill=(6, 10, 18, 228), outline=(196, 156, 68, 215), width=1)
-    draw.text((16, cell_h - 25), sub_txt, font=FONT_RIBBON, fill=(245, 240, 225, 255))
+    rib_pt = int(round(11 * scale_ui))
+    f_rib = load_ui_font(rib_pt, bold=False)
+    rw, rh = measure_text_px(draw, sub_txt, f_rib)
+    while (rw + 28 > cell_w - 16) and rib_pt > 8:
+        rib_pt -= 1
+        f_rib = load_ui_font(rib_pt, bold=False)
+        rw, rh = measure_text_px(draw, sub_txt, f_rib)
+    rib_h = rh + int(round(12 * scale_ui))
+    draw.rectangle([8, cell_h - rib_h - 6, cell_w - 8, cell_h - 6], fill=(6, 10, 18, 230), outline=(196, 156, 68, 218), width=1)
+    draw.text((16, cell_h - rib_h - 1), sub_txt, font=f_rib, fill=(245, 240, 225, 255))
 
-    # Crisp gold cell border
-    draw.rectangle([0, 0, cell_w - 1, cell_h - 1], outline=(165, 132, 62, 220), width=1)
+    draw.rectangle([0, 0, cell_w - 1, cell_h - 1], outline=(165, 132, 62, 225), width=1)
     composed = Image.alpha_composite(pil, overlay).convert("RGB")
+
+    siris_sx, _ = project_world_point(cam_pos, view_rot, fov_scale, aspect, [s_pos[0], s_pos[1] + 1.25, s_pos[2]])
+    titan_sx = None
+    if t_cfg:
+        titan_sx, _ = project_world_point(cam_pos, view_rot, fov_scale, aspect, [t_pos[0], t_pos[1] + 1.30, t_pos[2]])
 
     telemetry = {
         "sceneId": spec["sceneId"],
@@ -943,9 +1214,61 @@ def render_cutscene_cell(
         "arena": spec["arena"],
         "zone": spec["zone"],
         "propKinds": [p["kind"] for p in spec["props"]],
+        "sirisScreenX": round(siris_sx, 3),
+        "titanScreenX": round(titan_sx, 3) if titan_sx is not None else None,
+        "chapterPlateTruncatedChars": 0,
+        "chapterPlateClearOfBadge": bool(8 + plate_w <= badge_left),
         "meanLuminance": round(mean_luma, 4),
     }
     return composed, telemetry
+
+
+def render_closeup_4way_sheet(cache: SceneCache) -> None:
+    """Renders `build/previews/iter10_hologram_and_ots_closeup.png` (`2 x 2` @ `960x540` = `1944x1156`)."""
+    by_id = {s["sceneId"]: s for s in SCENE_STORYBOARD_TABLE}
+    panels = [
+        (by_id["SCENE_04A_THRONE_CONFRONTATION_FIRST"], None, None, None),
+        (by_id["SCENE_05_JOIN_ME_DISARM_PROMPT"], None, None, None),
+        (by_id["SCENE_06_ENDING_B_USURPER"], [0.16, 1.78, 1.65], [0.08, 1.78, -1.25], 40.0),
+        (by_id["SCENE_08C_EARTH_MOON_HOLOGRAM"], [0.16, 1.78, 1.75], [0.22, 1.84, -0.78], 41.0),
+    ]
+
+    pw, ph = 960, 540
+    pad = 8
+    header_h = 56
+    cw = 2 * pw + 3 * pad
+    ch = header_h + 2 * ph + 3 * pad
+
+    sheet = Image.new("RGB", (cw, ch), (9, 13, 20))
+    sdraw = ImageDraw.Draw(sheet)
+    f_h1 = load_ui_font(18, bold=True)
+    f_h2 = load_ui_font(13, bold=False)
+    sdraw.rectangle([0, 0, cw - 1, header_h - 2], fill=(14, 20, 32), outline=(214, 172, 74), width=1)
+    sdraw.text(
+        (20, 9),
+        "CYCLE 10 CINEMA INSPECTION — RULE-OF-THIRDS OTS SIGHTLINES & TRANSLUCENT CONTINENT EARTH / SHATTERED MOON HOLOGRAM",
+        font=f_h1,
+        fill=(248, 212, 112),
+    )
+    sdraw.text(
+        (20, 33),
+        "Top: 04A Throne OTS & 05 Fallen Blade OTS (0% Siris Occlusion) | Bottom: 06 Translucent Globe + 8 Beacon Pins & 08C #40F4FF Continents + Crescent Shattered Moon",
+        font=f_h2,
+        fill=(168, 206, 236),
+    )
+
+    for idx, (spec, e_ov, l_ov, f_ov) in enumerate(panels):
+        img, _ = render_cutscene_cell(
+            cache, spec, cell_w=pw, cell_h=ph, ssaa=2, eye_override=e_ov, look_override=l_ov, fov_override=f_ov
+        )
+        col = idx % 2
+        row = idx // 2
+        sheet.paste(img, (pad + col * (pw + pad), header_h + pad + row * (ph + pad)))
+
+    PREVIEW_CLOSEUP_OUT.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(PREVIEW_CLOSEUP_OUT, format="PNG")
+    if ARTIFACT_DIR.exists():
+        shutil.copy2(PREVIEW_CLOSEUP_OUT, ARTIFACT_DIR / PREVIEW_CLOSEUP_OUT.name)
 
 
 def main() -> None:
@@ -953,25 +1276,27 @@ def main() -> None:
     cache = SceneCache()
 
     cols, rows = 6, 3
-    cell_w, cell_h = 480, 270
+    cell_w, cell_h = 560, 315
     pad = 8
-    header_h = 54
+    header_h = 56
     sheet_w = cols * cell_w + (cols + 1) * pad
     sheet_h = header_h + rows * cell_h + (rows + 1) * pad
 
     sheet = Image.new("RGB", (sheet_w, sheet_h), (9, 13, 20))
     sdraw = ImageDraw.Draw(sheet)
+    f_h1 = load_ui_font(17, bold=True)
+    f_h2 = load_ui_font(12, bold=False)
     sdraw.rectangle([0, 0, sheet_w - 1, header_h - 2], fill=(14, 20, 32), outline=(214, 172, 74), width=1)
     sdraw.text(
         (20, 9),
-        "INFINITY BLADE (2010, v1.0–v1.4) — ALL 18 REAL-TIME 3D CUTSCENES STORYBOARD & STAGE PROPS (6 × 3 MATRIX)",
-        font=FONT_HEADER_MAIN,
+        "INFINITY BLADE (2010, v1.0–v1.4) — ALL 18 REAL-TIME 3D CUTSCENES STORYBOARD, OTS SIGHTLINES & TRANSLUCENT HOLOGRAMS (6 × 3)",
+        font=f_h1,
         fill=(248, 212, 112),
     )
     sdraw.text(
-        (20, 31),
-        "Cycle 09 QA: Real 3D Arenas + Skyboxes + Posed Actors + wpn_43 Pedestal/Fallen Blade + NODE_14A Obelisk Beam + NODE_18 Earth & Shattered Moon Hologram",
-        font=FONT_HEADER_SUB,
+        (20, 32),
+        "Cycle 10 QA: Rule-of-Thirds OTS Cameras (0% Occlusion) + Auto-Sized Chapter Plates + Translucent Sapphire/#40F4FF Continent Earth & Crescent Shattered Moon",
+        font=f_h2,
         fill=(168, 206, 236),
     )
 
@@ -987,28 +1312,32 @@ def main() -> None:
         rep["renderSec"] = round(time.perf_counter() - c_t0, 2)
         reports.append(rep)
         print(
-            f"[cutscene_sheet] ({idx + 1:02d}/18) {spec['sceneId']:<38} | props={rep['propKinds']} | luma={rep['meanLuminance']:.3f} | {rep['renderSec']:.2f}s"
+            f"[cutscene_sheet] ({idx + 1:02d}/18) {spec['sceneId']:<38} | sirisX={rep['sirisScreenX']} titanX={rep['titanScreenX']} | luma={rep['meanLuminance']:.3f} | {rep['renderSec']:.2f}s"
         )
 
-    PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)
+    PREVIEW_SHEET_OUT.parent.mkdir(parents=True, exist_ok=True)
     REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(PREVIEW_OUT, format="PNG")
-    if ARTIFACT_COPY.parent.exists():
-        shutil.copy2(PREVIEW_OUT, ARTIFACT_COPY)
+    sheet.save(PREVIEW_SHEET_OUT, format="PNG")
+    if ARTIFACT_DIR.exists():
+        shutil.copy2(PREVIEW_SHEET_OUT, ARTIFACT_DIR / PREVIEW_SHEET_OUT.name)
+
+    print("[cutscene_sheet] Rendering 2x2 close-up inspection sheet (iter10_hologram_and_ots_closeup.png)...")
+    render_closeup_4way_sheet(cache)
 
     total_sec = round(time.perf_counter() - t0, 2)
     summary = {
-        "cycle": "iter-09",
+        "cycle": "iter-10",
         "grid": "6x3",
         "totalCutscenesRendered": len(reports),
         "sheetResolution": [sheet_w, sheet_h],
         "cellResolution": [cell_w, cell_h],
+        "closeupPath": str(PREVIEW_CLOSEUP_OUT.relative_to(WORKSPACE)),
         "ssaa": 2,
         "totalRenderSec": total_sec,
         "scenes": reports,
     }
     REPORT_OUT.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"[cutscene_sheet] DONE -> {PREVIEW_OUT} ({sheet_w}x{sheet_h}) in {total_sec:.2f}s")
+    print(f"[cutscene_sheet] DONE -> {PREVIEW_SHEET_OUT.name} & {PREVIEW_CLOSEUP_OUT.name} in {total_sec:.2f}s")
 
 
 if __name__ == "__main__":

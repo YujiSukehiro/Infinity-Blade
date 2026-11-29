@@ -543,8 +543,47 @@ def build_sculpted_hilt(
         knot.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
         knot.apply_translation([0.0, y_pom - 0.01, 0.0])
         grip_parts.append(knot)
-    elif any(k in pommel_style for k in ("plummet", "teardrop", "faceted", "skull", "spire", "claw")):
-        # Sculpted 8-flute Gothic plummet / pear pommel (`gold_03_modular_armor_socket_craft.jpg`!)
+    elif is_katana_wrap or guard_style == "circular_tsuba":
+        # Authentic Japanese Katana Kashira End-Cap + Shitodome Cord Eyelets + Golden Menuki Grip Ornaments (`wpn_45` *Silver*)!
+        kashira = trimesh.creation.cylinder(radius=grip_rx * 1.14, height=0.028, sections=24)
+        kashira.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        kashira.apply_scale([1.0, 1.0, grip_rz / grip_rx])
+        kashira.apply_translation([0.0, y_pom + 0.012, 0.0])
+        guard_parts.append(kashira)
+        k_cap = trimesh.creation.icosphere(subdivisions=2, radius=grip_rx * 1.12)
+        k_cap.apply_scale([1.0, 0.48, grip_rz / grip_rx])
+        k_cap.apply_translation([0.0, y_pom - 0.002, 0.0])
+        trim_parts.append(k_cap)
+        for zs_k in (-1.0, 1.0):
+            eyelet = trimesh.creation.torus(major_radius=0.0065, minor_radius=0.0020, major_sections=14, minor_sections=8)
+            eyelet.apply_translation([0.0, y_pom + 0.012, zs_k * (grip_rz * 1.12)])
+            trim_parts.append(eyelet)
+            menuki = make_octahedron(radius=0.009)
+            menuki.apply_scale([1.45, 0.75, 0.42])
+            menuki.apply_translation([0.004 * zs_k, -0.018 + 0.016 * zs_k, zs_k * (grip_rz * 1.06)])
+            trim_parts.append(menuki)
+    elif guard_style in ("angular_mech_handguard", "architectural_hex", "minimal_emitter_collar", "forked_energy_prongs", "counterweight_angled"):
+        # Deathless Rebirth Tech Hexagonal Reactor-Ring Pommel (`wpn_52` *Shard*, `wpn_53` *X-SC2*, `wpn_54` *Dark X-SC2*)!
+        hex_pom = trimesh.creation.annulus(r_min=0.016, r_max=0.038, height=0.024, sections=6)
+        hex_pom.apply_translation([0.0, y_pom, 0.0])
+        guard_parts.append(hex_pom)
+        hex_core = trimesh.creation.annulus(r_min=0.012, r_max=0.018, height=0.018, sections=6)
+        hex_core.apply_translation([0.0, y_pom, 0.0])
+        trim_parts.append(hex_core)
+    elif guard_style in ("vertebra_horns", "split_fang_jaw", "coiled_fangs", "gold_horn_crown", "jagged_obsidian_hooks"):
+        # Twin Curved Bone-Claw / Predator Skull Pommel (`wpn_15` *Marrow*, `wpn_18` *Fang*, `wpn_47` *Enslaver*)!
+        skull_p = make_octahedron(radius=0.028)
+        skull_p.apply_scale([1.05, 1.22, 0.76])
+        skull_p.apply_translation([0.0, y_pom + 0.004, 0.0])
+        guard_parts.append(skull_p)
+        for sgn_c in (-1.0, 1.0):
+            claw_p = trimesh.creation.cone(radius=0.011, height=0.044, sections=6)
+            claw_p.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [1, 0, 0]))
+            claw_p.apply_transform(trimesh.transformations.rotation_matrix(-sgn_c * 0.42, [0, 0, 1]))
+            claw_p.apply_translation([sgn_c * 0.020, y_pom - 0.006, 0.0])
+            trim_parts.append(claw_p)
+    elif guard_style in ("swept_basket_filigree", "swept_finger_loop") or any(k in pommel_style for k in ("plummet", "teardrop", "faceted", "skull", "spire", "claw")):
+        # Sculpted 8-flute Gothic / Renaissance Pear Plummet Pommel (`wpn_20` *Lady Finger*, `wpn_26` *Ellorium*, `wpn_44` *Dragoor*)!
         n_py, n_pa = 16, 24
         pys = np.linspace(y_pom - 0.042, y_pom + 0.030, n_py)
         pas = np.linspace(0.0, 2.0 * math.pi, n_pa, endpoint=False)
@@ -567,7 +606,7 @@ def build_sculpted_hilt(
         peen.apply_translation([0.0, y_pom - 0.045, 0.0])
         trim_parts.append(peen)
     else:
-        # Flared pommel neck + outer chamfered wheel ring + 8 radial fuller flutes + recessed coin medallion + peen block!
+        # Medieval Knightly Chamfered Wheel Pommel + Sunken Coin Recess + Embossed Crusader Cross + Turk's-Head Wire Rings!
         p_neck = trimesh.creation.cone(radius=0.026, height=0.026, sections=20)
         p_neck.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
         p_neck.apply_scale([1.0, 1.0, 0.78])
@@ -578,15 +617,24 @@ def build_sculpted_hilt(
         outer_rim.apply_translation([0.0, y_pom, 0.0])
         guard_parts.append(outer_rim)
 
-        inner_coin = trimesh.creation.cylinder(radius=0.022, height=0.016, sections=24)
+        inner_coin = trimesh.creation.cylinder(radius=0.022, height=0.015, sections=24)
         inner_coin.apply_translation([0.0, y_pom, 0.0])
         trim_parts.append(inner_coin)
 
         for zs in (-1.0, 1.0):
-            stud = trimesh.creation.icosphere(subdivisions=2, radius=0.009)
-            stud.apply_scale([1.0, 1.0, 0.55])
-            stud.apply_translation([0.0, y_pom, zs * 0.009])
-            guard_parts.append(stud)
+            cr_v = trimesh.creation.box(extents=[0.006, 0.028, 0.005])
+            cr_v.apply_translation([0.0, y_pom, zs * 0.0095])
+            guard_parts.append(cr_v)
+            cr_h = trimesh.creation.box(extents=[0.028, 0.006, 0.005])
+            cr_h.apply_translation([0.0, y_pom, zs * 0.0095])
+            guard_parts.append(cr_h)
+
+        for wy_k in (-grip_len + 0.064, -0.026, 0.064):
+            wire_r = trimesh.creation.torus(major_radius=grip_rx * 1.12, minor_radius=0.0034, major_sections=22, minor_sections=8)
+            wire_r.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+            wire_r.apply_scale([1.0, 1.0, grip_rz / grip_rx])
+            wire_r.apply_translation([0.0, wy_k, 0.0])
+            guard_parts.append(wire_r)
 
         peen = trimesh.creation.box(extents=[0.022, 0.014, 0.018])
         peen.apply_translation([0.0, y_pom - 0.040, 0.0])
@@ -594,29 +642,30 @@ def build_sculpted_hilt(
 
     # 3. Sculpted UE3 Crossguard + Iconic Pointed Triangular Ecusson / Blade Langet (`step_315_shot_2`!)
     half_gw = guard_width * 0.5
-    # Octagonal sculpted center cross-block (`ecusson` body)
-    ec_v = np.array([
-        [-0.042, 0.076, +0.018], [+0.042, 0.076, +0.018], [+0.046, 0.112, +0.016], [-0.046, 0.112, +0.016],
-        [-0.042, 0.076, -0.018], [+0.042, 0.076, -0.018], [+0.046, 0.112, -0.016], [-0.046, 0.112, -0.016],
-    ], dtype=np.float32)
-    ec_f = np.array([
-        [0, 1, 2], [0, 2, 3], [5, 4, 7], [5, 7, 6],
-        [4, 0, 3], [4, 3, 7], [1, 5, 6], [1, 6, 2],
-        [3, 2, 6], [3, 6, 7], [4, 5, 1], [4, 1, 0],
-    ], dtype=np.int64)
-    guard_parts.append(trimesh.Trimesh(vertices=ec_v, faces=ec_f, process=False))
+    if guard_style != "circular_tsuba":
+        # Octagonal sculpted center cross-block (`ecusson` body)
+        ec_v = np.array([
+            [-0.042, 0.076, +0.018], [+0.042, 0.076, +0.018], [+0.046, 0.112, +0.016], [-0.046, 0.112, +0.016],
+            [-0.042, 0.076, -0.018], [+0.042, 0.076, -0.018], [+0.046, 0.112, -0.016], [-0.046, 0.112, -0.016],
+        ], dtype=np.float32)
+        ec_f = np.array([
+            [0, 1, 2], [0, 2, 3], [5, 4, 7], [5, 7, 6],
+            [4, 0, 3], [4, 3, 7], [1, 5, 6], [1, 6, 2],
+            [3, 2, 6], [3, 6, 7], [4, 5, 1], [4, 1, 0],
+        ], dtype=np.int64)
+        guard_parts.append(trimesh.Trimesh(vertices=ec_v, faces=ec_f, process=False))
 
-    # Sharp Pointed Triangular Blade Langet (`step_315_shot_2` signature triangular cusp pointing up the fuller!)
-    lang_v = np.array([
-        [-0.032, 0.106, +0.017], [+0.032, 0.106, +0.017], [0.0, 0.182, +0.011],
-        [-0.032, 0.106, -0.017], [+0.032, 0.106, -0.017], [0.0, 0.182, -0.011],
-        [0.0, 0.106, +0.023], [0.0, 0.106, -0.023],
-    ], dtype=np.float32)
-    lang_f = np.array([
-        [0, 6, 2], [6, 1, 2], [3, 2, 7], [7, 2, 4],
-        [0, 2, 3], [1, 4, 2], [0, 1, 6], [4, 3, 7],
-    ], dtype=np.int64)
-    trim_parts.append(trimesh.Trimesh(vertices=lang_v, faces=lang_f, process=False))
+        # Sharp Pointed Triangular Blade Langet (`step_315_shot_2` signature triangular cusp pointing up the fuller!)
+        lang_v = np.array([
+            [-0.032, 0.106, +0.017], [+0.032, 0.106, +0.017], [0.0, 0.182, +0.011],
+            [-0.032, 0.106, -0.017], [+0.032, 0.106, -0.017], [0.0, 0.182, -0.011],
+            [0.0, 0.106, +0.023], [0.0, 0.106, -0.023],
+        ], dtype=np.float32)
+        lang_f = np.array([
+            [0, 6, 2], [6, 1, 2], [3, 2, 7], [7, 2, 4],
+            [0, 2, 3], [1, 4, 2], [0, 1, 6], [4, 3, 7],
+        ], dtype=np.int64)
+        trim_parts.append(trimesh.Trimesh(vertices=lang_v, faces=lang_f, process=False))
 
     if guard_style in ("swept_flame_wings", "bat_wing_frost", "dragon_wings", "sunray_swept", "forked_storm_crest"):
         half_gw_wing = half_gw * 1.26
@@ -650,12 +699,26 @@ def build_sculpted_hilt(
             spur.apply_translation([sign * 0.045, 0.082, 0.0])
             trim_parts.append(spur)
     elif guard_style in ("circular_tsuba",):
-        tsuba = trimesh.creation.annulus(r_min=0.018, r_max=0.072, height=0.014, sections=32)
-        tsuba.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-        tsuba.apply_translation([0.0, 0.094, 0.0])
-        guard_parts.append(tsuba)
-        rim_t = trimesh.creation.torus(major_radius=0.072, minor_radius=0.006, major_sections=32, minor_sections=12)
+        # Authentic Pierced 4-Spoke Musashi Sukashi Katana Tsuba + Seppa Washer + Fuchi Collar (`wpn_45` *Silver*)!
+        outer_tsuba = trimesh.creation.annulus(r_min=0.056, r_max=0.074, height=0.012, sections=36)
+        outer_tsuba.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        outer_tsuba.apply_scale([1.0, 1.0, 0.88])
+        outer_tsuba.apply_translation([0.0, 0.094, 0.0])
+        guard_parts.append(outer_tsuba)
+        inner_seppa = trimesh.creation.cylinder(radius=0.028, height=0.020, sections=24)
+        inner_seppa.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        inner_seppa.apply_scale([1.0, 1.0, 0.76])
+        inner_seppa.apply_translation([0.0, 0.094, 0.0])
+        trim_parts.append(inner_seppa)
+        for sp_a in (0.0, math.pi * 0.25, math.pi * 0.5, math.pi * 0.75):
+            spoke_t = trimesh.creation.box(extents=[0.128, 0.011, 0.011])
+            spoke_t.apply_transform(trimesh.transformations.rotation_matrix(sp_a, [0, 1, 0]))
+            spoke_t.apply_scale([1.0, 1.0, 0.88])
+            spoke_t.apply_translation([0.0, 0.094, 0.0])
+            guard_parts.append(spoke_t)
+        rim_t = trimesh.creation.torus(major_radius=0.074, minor_radius=0.0055, major_sections=36, minor_sections=12)
         rim_t.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        rim_t.apply_scale([1.0, 1.0, 0.88])
         rim_t.apply_translation([0.0, 0.094, 0.0])
         trim_parts.append(rim_t)
     elif guard_style in ("stepped_twin_forks",):
@@ -667,24 +730,64 @@ def build_sculpted_hilt(
             prong.apply_translation([sign * (half_gw * 0.84), 0.140, 0.0])
             guard_parts.append(prong)
     elif guard_style in ("angular_mech_handguard", "architectural_hex"):
-        # Deathless Rebirth Tech Handguard (`X-SC2`, `Dark X-SC2`, `Nexus`): Canted emitter block + D-bow knuckle shield!
-        emitter = trimesh.creation.box(extents=[guard_width * 0.76, 0.036, 0.034])
-        emitter.apply_translation([0.0, 0.098, 0.0])
-        guard_parts.append(emitter)
+        # Deathless Rebirth Tech Chamfered Emitter Shroud + Louvered Aerodynamic D-Bow (`wpn_53` *X-SC2*, `wpn_54` *Dark X-SC2*)!
+        em_shroud = trimesh.creation.cylinder(radius=0.044, height=guard_width * 0.82, sections=6)
+        em_shroud.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [0, 1, 0]))
+        em_shroud.apply_scale([1.0, 0.54, 0.48])
+        em_shroud.apply_translation([0.0, 0.100, 0.0])
+        guard_parts.append(em_shroud)
         for sign in (-1.0, 1.0):
-            fin_m = trimesh.creation.box(extents=[0.072, 0.020, 0.028])
-            fin_m.apply_transform(trimesh.transformations.rotation_matrix(sign * 0.36, [0, 0, 1]))
-            fin_m.apply_translation([sign * (half_gw * 0.68), 0.114, 0.0])
+            fin_m = trimesh.creation.cone(radius=0.022, height=0.088, sections=4)
+            fin_m.apply_scale([1.0, 0.58, 1.0])
+            fin_m.apply_transform(trimesh.transformations.rotation_matrix(sign * math.pi * 0.5, [0, 1, 0]))
+            fin_m.apply_transform(trimesh.transformations.rotation_matrix(sign * 0.34, [0, 0, 1]))
+            fin_m.apply_translation([sign * (half_gw * 0.58), 0.106, 0.0])
             trim_parts.append(fin_m)
-        # Armored knuckle D-bow protecting the right hand (+X cutting side)
-        knuckle_bow = trimesh.creation.box(extents=[0.014, 0.185, 0.022])
-        knuckle_bow.apply_translation([half_gw * 0.56, 0.002, 0.0])
-        guard_parts.append(knuckle_bow)
-        bow_bot = trimesh.creation.box(extents=[half_gw * 0.58, 0.016, 0.022])
-        bow_bot.apply_transform(trimesh.transformations.rotation_matrix(0.24, [0, 0, 1]))
-        bow_bot.apply_translation([half_gw * 0.28, -0.088, 0.0])
-        guard_parts.append(bow_bot)
-    elif guard_style in ("swept_basket_filigree", "swept_finger_loop"):
+        # Contoured 12-segment beveled knuckle D-bow + 4 cooling louver fins!
+        bv_k, bf_k = [], []
+        th_bk = np.linspace(0, 2 * math.pi, 6, endpoint=False)
+        for ik_b in range(14):
+            tk_b = ik_b / 13.0
+            ang_kb = -0.35 + tk_b * (math.pi + 0.55)
+            kx_c = 0.022 + (half_gw * 0.58) * max(0.0, math.sin(ang_kb))
+            ky_c = -0.008 + 0.108 * math.cos(ang_kb)
+            for abk in th_bk:
+                bv_k.append([kx_c + 0.009 * math.cos(abk), ky_c + 0.006 * math.sin(abk), 0.012 * math.sin(abk)])
+        for ik_b in range(13):
+            a_k, c_k = ik_b * 6, (ik_b + 1) * 6
+            for jk in range(6):
+                jkn = (jk + 1) % 6
+                bf_k.extend([[a_k + jk, c_k + jk, c_k + jkn], [a_k + jk, c_k + jkn, a_k + jk]])
+        guard_parts.append(trimesh.Trimesh(vertices=bv_k, faces=bf_k, process=False))
+        for ly_v in (-0.045, -0.015, +0.015, +0.045):
+            louver = trimesh.creation.box(extents=[0.022, 0.006, 0.026])
+            louver.apply_translation([half_gw * 0.60, ly_v, 0.0])
+            trim_parts.append(louver)
+    elif guard_style == "swept_finger_loop":
+        # Elven Asymmetric S-Scroll Finger-Ring Hilt (`wpn_26` *Ellorium*): graceful forward pas-d'ane loop + lotus scroll!
+        f_loop = trimesh.creation.torus(major_radius=0.032, minor_radius=0.0065, major_sections=24, minor_sections=10)
+        f_loop.apply_scale([1.15, 1.35, 0.85])
+        f_loop.apply_translation([0.046, 0.132, 0.0])
+        guard_parts.append(f_loop)
+        r_loop = trimesh.creation.torus(major_radius=0.026, minor_radius=0.0055, major_sections=22, minor_sections=10)
+        r_loop.apply_translation([-0.042, 0.072, 0.0])
+        trim_parts.append(r_loop)
+        s_angs = np.linspace(-1.0, +1.0, 20)
+        sv_e, sf_e = [], []
+        th_se = np.linspace(0, 2 * math.pi, 8, endpoint=False)
+        for u_se in s_angs:
+            sx_c = u_se * half_gw * 1.12
+            sy_c = 0.098 + 0.042 * math.sin(u_se * math.pi * 0.85)
+            sr_c = 0.011 * (1.0 - 0.48 * abs(u_se))
+            for ase in th_se:
+                sv_e.append([sx_c, sy_c + sr_c * math.cos(ase), sr_c * 0.85 * math.sin(ase)])
+        for ke_s in range(len(s_angs) - 1):
+            a_e, c_e = ke_s * 8, (ke_s + 1) * 8
+            for je in range(8):
+                jen = (je + 1) % 8
+                sf_e.extend([[a_e + je, c_e + je, c_e + jen], [a_e + je, c_e + jen, a_e + je]])
+        guard_parts.append(trimesh.Trimesh(vertices=sv_e, faces=sf_e, process=False))
+    elif guard_style == "swept_basket_filigree":
         # Aristocratic Renaissance Swept Cup-and-Basket Hilt (`wpn_20` *Lady Finger* & rapier duelists)!
         # 1) Scalloped hemispherical bell-cup bowl at the blade base (`y = 0.066..0.116`)
         cup_ys = np.linspace(0.066, 0.116, 10)
@@ -1987,7 +2090,15 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
         core = trimesh.creation.cylinder(radius=head_r * 0.64, height=head_h * 0.94, sections=16)
         core.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
         core.apply_translation([0.0, head_y0 + head_h * 0.5, 0.0])
-        b.add_mesh(core, mat_secondary if emi_intensity < 0.2 else mat_emissive, crease_deg=32.0)
+        b.add_mesh(core, mat_secondary, crease_deg=32.0)
+
+        if emi_intensity > 0.15:
+            # 3 Discrete Recessed Glowing Arcane Rune Rings encircling the dark forged mace core!
+            for rf_y in (0.24, 0.50, 0.76):
+                r_band = trimesh.creation.torus(major_radius=head_r * 0.645, minor_radius=0.0065, major_sections=20, minor_sections=8)
+                r_band.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [1, 0, 0]))
+                r_band.apply_translation([0.0, head_y0 + head_h * rf_y, 0.0])
+                b.add_mesh(r_band, mat_emissive, crease_deg=40.0)
 
         # Sculpted Double-Bevel Gothic Cusp Flanges (replaces flat rectangular slabs!)
         n_flanges = max(6, serr if serr > 0 else 8)

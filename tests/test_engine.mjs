@@ -1597,3 +1597,72 @@ test("Cycle 09: Progressive 3D shield battle-damage (setShieldDamageRatio), 14+ 
   assert.ok(energyShards.length >= 14, `Expected >= 14 spinning Aegis energy shards for shd_28, got ${energyShards.length}`);
   assert.ok(energyShards[0].b > energyShards[0].r * 2.5, "Energy shield shards must glow bright Aegis cyan");
 });
+
+test("Cycle 10: Generational Bloodline Atmospheres (setBloodlineAtmosphere, >=0.28 shadow readability & Blood-Eclipse lightning)", async () => {
+  const { InfinityBladeRenderer, computeBloodlineAtmosphereProfile } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify all 5 generational profiles & `(bl - 1) % 4` cycling + `>= 0.28` shadow/ambient readability floor!
+  const pPrologue = computeBloodlineAtmosphereProfile(0, "ZONE_C_THRONE_PEAK");
+  const pBL1 = computeBloodlineAtmosphereProfile(1, "ZONE_A_EXTERIOR");
+  const pBL2 = computeBloodlineAtmosphereProfile(2, "ZONE_A_EXTERIOR");
+  const pBL3 = computeBloodlineAtmosphereProfile(3, "ZONE_C_THRONE_PEAK");
+  const pBL4 = computeBloodlineAtmosphereProfile(4, "ZONE_A_EXTERIOR");
+  const pBL5 = computeBloodlineAtmosphereProfile(5, "ZONE_A_EXTERIOR");
+  const pNeg1 = computeBloodlineAtmosphereProfile(-1, "ZONE_C_THRONE_PEAK");
+  const pNeg10Dungeon = computeBloodlineAtmosphereProfile(-10, "ZONE_D_DUNGEON_SCIFI");
+
+  assert.equal(pPrologue.presetId, "GOLDEN_STORM_BREAK");
+  assert.equal(pBL1.presetId, "GOLDEN_STORM_BREAK");
+  assert.equal(pBL2.presetId, "CRIMSON_DUSK");
+  assert.equal(pBL2.sunHex, 0xffa860, "Bloodline 2 must use 0xffa860 Amber-Crimson Dusk key light");
+  assert.ok(pBL2.sunColorRGB[0] > pBL2.sunColorRGB[2] * 2.0, "Bloodline 2 sun must be warm golden-crimson");
+
+  assert.equal(pBL3.presetId, "SILVER_MOONLIGHT_TEMPEST");
+  assert.ok(pBL3.sunColorRGB[2] > pBL3.sunColorRGB[0] * 1.4, "Bloodline 3 moonlight must be silver-blue");
+
+  assert.equal(pBL4.presetId, "HIGH_GOLD_ZENITH");
+  assert.equal(pBL5.presetId, "GOLDEN_STORM_BREAK", "Bloodline 5 must cycle `(5-1)%4 === 0` back to Golden Storm-Break");
+
+  assert.equal(pNeg1.presetId, "BLOOD_ECLIPSE");
+  assert.equal(pNeg1.heightenedEclipseLightning, true);
+  assert.ok(pNeg1.lightningCooldownRange[1] < 8.0, "Blood-Eclipse must tighten distant lightning cadence");
+  assert.ok(pNeg1.rimColorRGB[0] > pNeg1.rimColorRGB[1] * 2.5, "Blood-Eclipse must cast crimson eclipse rim light");
+
+  for (const prof of [pPrologue, pBL1, pBL2, pBL3, pBL4, pBL5, pNeg1, pNeg10Dungeon]) {
+    assert.ok(
+      prof.ambientReadability >= 0.28,
+      `Preset ${prof.presetId} (${prof.zoneId}) violated >=0.28 readability floor: ${prof.ambientReadability}`
+    );
+  }
+
+  // 2. Verify `renderer.setBloodlineAtmosphere(bloodlineNum, zoneId)` updates Three.js lights, fog & heightened ZONE_C lightning!
+  const proto = InfinityBladeRenderer.prototype;
+  const mockRenderer = {
+    useThreePipeline: true,
+    activeZone: ZONE_PALETTES.ZONE_A,
+    postFX: { bloomThreshold: 0.8, bloomIntensity: 0.4 },
+    _bloodlineNum: 1,
+    bloodlineAtmosphere: pBL1,
+    _lightningCooldown: 14.0,
+    _lightningAge: -1.0,
+    _lightningDuration: 0.44,
+    stormLightningPulse: 0.0,
+    sunLight: new THREE.DirectionalLight(0xffffff, 1.0),
+    hemiLight: new THREE.HemisphereLight(0xffffff, 0x000000, 1.0),
+    rimDirLight: new THREE.DirectionalLight(0xffffff, 1.0),
+    threeScene: { fog: new THREE.FogExp2(0x000000, 0.01) },
+    setBloodlineAtmosphere: proto.setBloodlineAtmosphere,
+    _stepStormLightning: proto._stepStormLightning,
+  };
+
+  const appliedEclipse = mockRenderer.setBloodlineAtmosphere(-3, "ZONE_C_THRONE_PEAK");
+  assert.equal(appliedEclipse.presetId, "BLOOD_ECLIPSE");
+  assert.equal(mockRenderer.activeZone.id, "ZONE_C");
+  assert.ok(mockRenderer._lightningCooldown <= 7.6, "Blood-Eclipse must clamp lightning cooldown into heightened [4.2..7.6s] band");
+  assert.ok(mockRenderer.sunLight.color.r > mockRenderer.sunLight.color.b * 2.0, "Three.js sunLight must shift to crimson eclipse");
+
+  // Verify ZONE_C fires storm lightning during Blood-Eclipse!
+  mockRenderer._lightningCooldown = 0.05;
+  const pulse = mockRenderer._stepStormLightning(0.06, "ZONE_C");
+  assert.ok(pulse > 0.0, "ZONE_C Throne Peak must trigger distant eclipse lightning when bloodline < 0");
+});

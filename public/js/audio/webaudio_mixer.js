@@ -94,6 +94,81 @@ export function resolveIB1MusicTrack({ screen = "EXPLORATION", nodeId = "NODE_01
  */
 export const AMBIENCE_BASE_GAIN = 0.0631;
 
+/**
+ * -20 dB linear amplitude scalar (10^(-20/20) = 0.1000) for tasteful exploration rail footsteps.
+ */
+export const FOOTSTEP_BASE_GAIN = 0.10;
+
+export const SHIELD_FOLEY_PROFILES = Object.freeze({
+  WOOD: Object.freeze({
+    id: "WOOD",
+    primaryCue: "shield_block_thud",
+    secondaryCue: null,
+    bodyHz: 142,
+    formantHz: 285,
+    rattleFreqs: [1420, 2190],
+    description: "Deep oak plank thud + riveted iron-rim rattle",
+  }),
+  BONE: Object.freeze({
+    id: "BONE",
+    primaryCue: "lady_finger_clack",
+    secondaryCue: "shield_block_thud",
+    cavityFreqs: [515, 895],
+    crunchHz: 2450,
+    description: "Hollow ossified cranium/rib resonance + calcified crunch",
+  }),
+  STEEL: Object.freeze({
+    id: "STEEL",
+    primaryCue: "shield_block_thud",
+    secondaryCue: "parry_clang",
+    platePartials: [620, 1185, 1890, 2940],
+    description: "Forged anvil ring + metallic heater-plate transient",
+  }),
+  ENERGY: Object.freeze({
+    id: "ENERGY",
+    primaryCue: "magic_cast_shield",
+    secondaryCue: "shield_block_thud",
+    plasmaFreqs: [220.0, 330.4],
+    sweepStartHz: 3400,
+    sweepEndHz: 380,
+    description: "Harmonic Aegis plasma hum + electromagnetic dispersion sweep",
+  }),
+});
+
+export const FOOTSTEP_SURFACE_PROFILES = Object.freeze({
+  STONE: Object.freeze({
+    id: "STONE",
+    heelStartHz: 148,
+    heelEndHz: 68,
+    gritBandHz: 920,
+    sabatonChinkFreqs: [2680, 3920],
+    echoTapsMs: [],
+    description: "Citadel flagstone heel strike + subtle articulated sabaton chink",
+  }),
+  WOOD: Object.freeze({
+    id: "WOOD",
+    heelStartHz: 118,
+    heelEndHz: 56,
+    gritBandHz: 460,
+    creakStartHz: 342,
+    creakEndHz: 288,
+    echoTapsMs: [],
+    description: "Wet drawbridge oak-plank thud + strained timber creak",
+  }),
+  DUNGEON: Object.freeze({
+    id: "DUNGEON",
+    heelStartHz: 132,
+    heelEndHz: 54,
+    gritBandHz: 1340,
+    sabatonChinkFreqs: [2420, 3580],
+    echoTapsMs: [
+      [68, 0.38],
+      [142, 0.19],
+    ],
+    description: "Cavernous damp subterranean stone strike + vault slapback echo",
+  }),
+});
+
 export const IB1_AMBIENCE_ZONES = Object.freeze({
   citadel_wind: {
     id: "citadel_wind",
@@ -145,6 +220,9 @@ export class WebAudioMixer {
     this.musicState = null;
     this.ambienceState = null;
     this._proceduralAmbBuffers = new Map();
+    this._foleyNoiseBuf = null;
+    this.lastShieldFoley = null;
+    this.lastFootstep = null;
 
     this._initContextIfBrowser();
   }
@@ -385,6 +463,93 @@ export class WebAudioMixer {
     // Immediate zero-latency procedural modal synthesis fallback
     this._synthesizeSFX(spec.kind, outNode.entry, rate);
     return { cueId: resolvedCue, pan, rate, synthesized: true };
+  }
+
+  /**
+   * Cycle 10: Material-Aware Shield Block Impact Foley (`WOOD` | `BONE` | `STEEL` | `ENERGY`).
+   * Layers physical-modeled WebAudio modal/plasma/timber resonance with canonical `.m4a` impact samples.
+   */
+  async playMaterialShieldBlock(materialClass = "STEEL", isHeavy = false, opts = {}) {
+    const rawKey = String(materialClass || "STEEL").trim().toUpperCase();
+    const resolvedMat = SHIELD_FOLEY_PROFILES[rawKey] ? rawKey : "STEEL";
+    const profile = SHIELD_FOLEY_PROFILES[resolvedMat];
+    const heavy = Boolean(isHeavy);
+    const pan = Math.max(-0.85, Math.min(0.85, Number(opts.pan ?? 0)));
+    const baseVol = clamp01((opts.volume ?? 1.0) * (heavy ? 1.0 : 0.86));
+    const heavyPitch = heavy ? 0.86 : 1.0;
+
+    const layers = [profile.primaryCue];
+    if (profile.secondaryCue) layers.push(profile.secondaryCue);
+
+    // Fire canonical .m4a sample layers (non-blocking)
+    const samplePromise = this.playSFX(profile.primaryCue, {
+      pan,
+      volume: baseVol * (resolvedMat === "ENERGY" ? 0.72 : 0.88),
+      pitchScale: (resolvedMat === "BONE" ? 0.86 : resolvedMat === "ENERGY" ? 1.18 : 0.96) * heavyPitch,
+    });
+    if (profile.secondaryCue) {
+      this.playSFX(profile.secondaryCue, {
+        pan,
+        volume: baseVol * (heavy ? 0.58 : 0.42),
+        pitchScale: (resolvedMat === "STEEL" ? 0.88 : 1.06) * heavyPitch,
+      });
+    }
+
+    // Layer procedural material-specific transient & resonance in live WebAudio
+    if (this.ctx && this.sfxGain) {
+      this._synthesizeMaterialShieldLayer(resolvedMat, heavy, pan, baseVol);
+    }
+
+    await samplePromise;
+    const summary = {
+      materialClass: resolvedMat,
+      isHeavy: heavy,
+      primaryCue: profile.primaryCue,
+      secondaryCue: profile.secondaryCue,
+      layers,
+      pan,
+      volume: baseVol,
+    };
+    this.lastShieldFoley = summary;
+    return summary;
+  }
+
+  /**
+   * Alias for `playMaterialShieldBlock` (`#226` Section 4).
+   */
+  async playShieldImpact(materialClass = "STEEL", isHeavy = false, opts = {}) {
+    return this.playMaterialShieldBlock(materialClass, isHeavy, opts);
+  }
+
+  /**
+   * Cycle 10: Exploration Camera-Rail Footstep Synthesizer (`STONE` | `WOOD` | `DUNGEON`)
+   * Calibrated to a tasteful `-20.0 dBFS` (`FOOTSTEP_BASE_GAIN = 0.10`) mix level with left/right gait alternation.
+   */
+  playExplorationFootstep(surfaceType = "STONE", stepIndex = 0, opts = {}) {
+    const rawSurf = String(surfaceType || "STONE").trim().toUpperCase();
+    const resolvedSurface = FOOTSTEP_SURFACE_PROFILES[rawSurf] ? rawSurf : "STONE";
+    const profile = FOOTSTEP_SURFACE_PROFILES[resolvedSurface];
+    const idx = Math.max(0, Math.trunc(Number(stepIndex) || 0));
+    const isRightFoot = idx % 2 === 1;
+    const pan = Math.max(-0.85, Math.min(0.85, Number(opts.pan ?? (isRightFoot ? 0.14 : -0.14))));
+    const pitchScale = Math.max(0.7, Math.min(1.4, (isRightFoot ? 0.97 : 1.03) * Number(opts.pitchScale ?? 1.0)));
+    const gainLinear = FOOTSTEP_BASE_GAIN * clamp01(opts.volume ?? 1.0);
+
+    if (this.ctx && this.sfxGain) {
+      this._synthesizeExplorationFootstep(resolvedSurface, profile, pan, pitchScale, gainLinear);
+    }
+
+    const summary = {
+      surfaceType: resolvedSurface,
+      stepIndex: idx,
+      foot: isRightFoot ? "R" : "L",
+      pan,
+      pitchScale,
+      gainLinear,
+      gainDbfs: 20 * Math.log10(Math.max(gainLinear, 1e-6)),
+    };
+    this.lastFootstep = summary;
+    return summary;
   }
 
   /**
@@ -679,6 +844,233 @@ export class WebAudioMixer {
     eg.connect(dest);
     osc.start(now);
     osc.stop(now + dur + 0.02);
+  }
+
+  _getOrBuildFoleyNoiseBuffer() {
+    if (!this.ctx || typeof this.ctx.createBuffer !== "function") return null;
+    if (this._foleyNoiseBuf) return this._foleyNoiseBuf;
+    const sr = this.ctx.sampleRate || 44100;
+    const len = Math.floor(sr * 0.35);
+    const buf = this.ctx.createBuffer(1, len, sr);
+    const ch = buf.getChannelData(0);
+    let seed = 9187;
+    for (let i = 0; i < len; i++) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      ch[i] = (seed / 0xffffffff) * 2.0 - 1.0;
+    }
+    this._foleyNoiseBuf = buf;
+    return buf;
+  }
+
+  _synthesizeMaterialShieldLayer(materialClass, isHeavy, pan, baseVol) {
+    const now = this.ctx.currentTime;
+    const prof = SHIELD_FOLEY_PROFILES[materialClass] || SHIELD_FOLEY_PROFILES.STEEL;
+    const out = this._makePanAndGain(pan, baseVol * (isHeavy ? 0.52 : 0.38), this.sfxGain);
+    const hScale = isHeavy ? 0.86 : 1.0;
+
+    if (materialClass === "WOOD") {
+      // Deep oak plank resonance + double iron-rim rattle
+      const body = this.ctx.createOscillator();
+      const bodyFilter = this.ctx.createBiquadFilter();
+      const bodyGain = this.ctx.createGain();
+      body.type = "triangle";
+      body.frequency.setValueAtTime(prof.bodyHz * hScale, now);
+      body.frequency.exponentialRampToValueAtTime(58 * hScale, now + 0.16);
+      bodyFilter.type = "bandpass";
+      bodyFilter.frequency.value = prof.formantHz;
+      bodyFilter.Q.value = 2.6;
+      bodyGain.gain.setValueAtTime(0.48, now);
+      bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      body.connect(bodyFilter);
+      bodyFilter.connect(bodyGain);
+      bodyGain.connect(out.entry);
+      body.start(now);
+      body.stop(now + 0.20);
+
+      prof.rattleFreqs.forEach((hz, i) => {
+        const t0 = now + i * 0.022;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = hz * hScale;
+        g.gain.setValueAtTime(0.16, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.065);
+        osc.connect(g);
+        g.connect(out.entry);
+        osc.start(t0);
+        osc.stop(t0 + 0.075);
+      });
+      return;
+    }
+
+    if (materialClass === "BONE") {
+      // Hollow ossified skull/rib cavity resonance + dry calcified crunch
+      for (const hz of prof.cavityFreqs) {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(hz * hScale, now);
+        osc.frequency.exponentialRampToValueAtTime(hz * 0.88 * hScale, now + 0.18);
+        g.gain.setValueAtTime(0.24, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+        osc.connect(g);
+        g.connect(out.entry);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      }
+      const nBuf = this._getOrBuildFoleyNoiseBuffer();
+      if (nBuf) {
+        const ns = this.ctx.createBufferSource();
+        const bp = this.ctx.createBiquadFilter();
+        const ng = this.ctx.createGain();
+        ns.buffer = nBuf;
+        bp.type = "bandpass";
+        bp.frequency.value = prof.crunchHz;
+        bp.Q.value = 3.2;
+        ng.gain.setValueAtTime(0.32, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        ns.connect(bp);
+        bp.connect(ng);
+        ng.connect(out.entry);
+        ns.start(now);
+        ns.stop(now + 0.065);
+      }
+      return;
+    }
+
+    if (materialClass === "ENERGY") {
+      // Harmonic Aegis plasma hum + downward electromagnetic dispersion sweep
+      for (const hz of prof.plasmaFreqs) {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(hz * 1.18, now);
+        osc.frequency.exponentialRampToValueAtTime(hz * hScale, now + 0.24);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(g);
+        g.connect(out.entry);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      }
+      const sweep = this.ctx.createOscillator();
+      const sf = this.ctx.createBiquadFilter();
+      const sg = this.ctx.createGain();
+      sweep.type = "triangle";
+      sweep.frequency.setValueAtTime(prof.sweepStartHz, now);
+      sweep.frequency.exponentialRampToValueAtTime(prof.sweepEndHz, now + 0.22);
+      sf.type = "bandpass";
+      sf.frequency.setValueAtTime(prof.sweepStartHz, now);
+      sf.frequency.exponentialRampToValueAtTime(prof.sweepEndHz, now + 0.22);
+      sf.Q.value = 4.5;
+      sg.gain.setValueAtTime(0.28, now);
+      sg.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+      sweep.connect(sf);
+      sf.connect(sg);
+      sg.connect(out.entry);
+      sweep.start(now);
+      sweep.stop(now + 0.25);
+      return;
+    }
+
+    // STEEL default: 4-mode forged Chladni plate ring
+    const dur = isHeavy ? 0.34 : 0.24;
+    prof.platePartials.forEach((hz, idx) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = idx === 0 ? "triangle" : "sine";
+      osc.frequency.value = hz * hScale;
+      g.gain.setValueAtTime(0.20 / (1 + idx * 0.45), now);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(g);
+      g.connect(out.entry);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    });
+  }
+
+  _synthesizeExplorationFootstep(surfaceType, prof, pan, pitchScale, gainLinear) {
+    const now = this.ctx.currentTime;
+    const out = this._makePanAndGain(pan, gainLinear, this.sfxGain);
+    const nBuf = this._getOrBuildFoleyNoiseBuffer();
+
+    const triggerStepTap = (t0, amp) => {
+      // 1. Low heel/sole weight impact
+      const heel = this.ctx.createOscillator();
+      const hg = this.ctx.createGain();
+      heel.type = "sine";
+      heel.frequency.setValueAtTime(prof.heelStartHz * pitchScale, t0);
+      heel.frequency.exponentialRampToValueAtTime(prof.heelEndHz * pitchScale, t0 + 0.075);
+      hg.gain.setValueAtTime(0.68 * amp, t0);
+      hg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.085);
+      heel.connect(hg);
+      hg.connect(out.entry);
+      heel.start(t0);
+      heel.stop(t0 + 0.095);
+
+      // 2. Surface grit / wet-oak sole scrape
+      if (nBuf) {
+        const ns = this.ctx.createBufferSource();
+        const bp = this.ctx.createBiquadFilter();
+        const ng = this.ctx.createGain();
+        ns.buffer = nBuf;
+        bp.type = "bandpass";
+        bp.frequency.value = prof.gritBandHz * pitchScale;
+        bp.Q.value = surfaceType === "WOOD" ? 2.2 : 1.8;
+        ng.gain.setValueAtTime(0.42 * amp, t0);
+        ng.gain.exponentialRampToValueAtTime(0.001, t0 + 0.05);
+        ns.connect(bp);
+        bp.connect(ng);
+        ng.connect(out.entry);
+        ns.start(t0);
+        ns.stop(t0 + 0.06);
+      }
+    };
+
+    triggerStepTap(now, 1.0);
+
+    // Optional wet drawbridge timber creak (`WOOD`)
+    if (surfaceType === "WOOD" && prof.creakStartHz) {
+      const crk = this.ctx.createOscillator();
+      const cf = this.ctx.createBiquadFilter();
+      const cg = this.ctx.createGain();
+      crk.type = "sawtooth";
+      crk.frequency.setValueAtTime(prof.creakStartHz * pitchScale, now + 0.015);
+      crk.frequency.linearRampToValueAtTime(prof.creakEndHz * pitchScale, now + 0.11);
+      cf.type = "bandpass";
+      cf.frequency.value = 320 * pitchScale;
+      cf.Q.value = 6.5;
+      cg.gain.setValueAtTime(0.001, now + 0.012);
+      cg.gain.linearRampToValueAtTime(0.24, now + 0.035);
+      cg.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      crk.connect(cf);
+      cf.connect(cg);
+      cg.connect(out.entry);
+      crk.start(now + 0.012);
+      crk.stop(now + 0.13);
+    }
+
+    // Subtle knight sabaton plate chink (`STONE` & `DUNGEON`)
+    if (prof.sabatonChinkFreqs?.length) {
+      prof.sabatonChinkFreqs.forEach((hz, i) => {
+        const tChink = now + 0.018 + i * 0.009;
+        const chink = this.ctx.createOscillator();
+        const cg = this.ctx.createGain();
+        chink.type = "sine";
+        chink.frequency.value = hz * pitchScale;
+        cg.gain.setValueAtTime(0.11, tChink);
+        cg.gain.exponentialRampToValueAtTime(0.0008, tChink + 0.048);
+        chink.connect(cg);
+        cg.connect(out.entry);
+        chink.start(tChink);
+        chink.stop(tChink + 0.055);
+      });
+    }
+
+    // Subterranean vault slapback reflections (`DUNGEON`)
+    for (const [delayMs, echoAmp] of prof.echoTapsMs || []) {
+      triggerStepTap(now + delayMs / 1000.0, echoAmp);
+    }
   }
 }
 

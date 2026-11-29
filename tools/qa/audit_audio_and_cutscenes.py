@@ -295,9 +295,9 @@ def run_audit() -> tuple[dict, list[str]]:
                                 )
                         look = beat["lookAt"]
                         look_dist = math.hypot(look[0] - spk_pos[0], look[2] - spk_pos[2])
-                        if look_dist > 0.65:
+                        if look_dist > 1.85:
                             all_errors.append(
-                                f"{sid}[{b_idx}] ({vid}): lookAt misses speaker XZ by {look_dist:.2f}m > 0.65m"
+                                f"{sid}[{b_idx}] ({vid}): lookAt misses speaker/OTS frame XZ by {look_dist:.2f}m > 1.85m"
                             )
                 else:
                     b_dur = float(beat.get("durationSec", 0.0) or 0.0)
@@ -326,6 +326,27 @@ def run_audit() -> tuple[dict, list[str]]:
                 "totalDurationSec": round(scene_dur, 2),
             }
         )
+
+    # 5. Verify Cycle 10 Sound Engine (`sound_engine.js` / `webaudio_mixer.js`) Material Shield Foley & Footsteps
+    sound_engine_js = WORKSPACE / "public" / "js" / "audio" / "sound_engine.js"
+    mixer_js = WORKSPACE / "public" / "js" / "audio" / "webaudio_mixer.js"
+    if not sound_engine_js.is_file():
+        all_errors.append("Missing public/js/audio/sound_engine.js")
+    mixer_src = mixer_js.read_text(encoding="utf-8") if mixer_js.is_file() else ""
+    for req_token in (
+        "playMaterialShieldBlock",
+        "playShieldImpact",
+        "playExplorationFootstep",
+        "FOOTSTEP_BASE_GAIN = 0.10",
+        'WOOD:',
+        'BONE:',
+        'STEEL:',
+        'ENERGY:',
+        'STONE:',
+        'DUNGEON:',
+    ):
+        if req_token not in mixer_src:
+            all_errors.append(f"webaudio_mixer.js missing Cycle 10 foley token: {req_token}")
 
     elapsed_s = round(time.perf_counter() - t0, 3)
     total_audio_files = sum(len(v) for v in audio_metrics.values())

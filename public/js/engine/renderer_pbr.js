@@ -445,6 +445,227 @@ export const ZONE_SKY_PANORAMAS = {
   ZONE_D_REBIRTH: "assets/textures/sky_rebirth_cavern.webp",
 };
 
+const BLOODLINE_ATMOSPHERE_PRESETS = {
+  GOLDEN_STORM_BREAK: {
+    presetId: "GOLDEN_STORM_BREAK",
+    label: "Golden Storm-Break",
+    sunHex: 0xfff0d4,
+    sunScale: [1.0, 1.0, 1.0],
+    sunIntensity: 1.75,
+    azimuthShiftRad: 0.0,
+    elevScale: 1.0,
+    hemiSkyScale: [1.0, 1.0, 1.0],
+    hemiSkyMin: [0.24, 0.28, 0.34],
+    hemiGroundRGB: [0.09, 0.09, 0.11],
+    studioFillRGB: [0.74, 0.84, 0.98],
+    studioFillIntensity: 0.26,
+    rimScale: [1.0, 1.0, 1.0],
+    rimIntensity: 0.68,
+    fogScale: [1.0, 1.0, 1.0],
+    fogDensityScale: 1.0,
+    envIntensityScale: 1.0,
+    bgIntensityScale: 1.0,
+    lightningCooldownRange: [9.0, 15.0],
+    heightenedEclipseLightning: false,
+  },
+  CRIMSON_DUSK: {
+    presetId: "CRIMSON_DUSK",
+    label: "Amber-Crimson Dusk",
+    sunHex: 0xffa860,
+    sunScale: [1.18, 0.68, 0.40],
+    sunIntensity: 1.82,
+    azimuthShiftRad: 0.52,
+    elevScale: 0.64,
+    hemiSkyScale: [0.96, 0.76, 1.20],
+    hemiSkyMin: [0.25, 0.22, 0.36],
+    hemiGroundRGB: [0.12, 0.09, 0.11],
+    studioFillRGB: [0.86, 0.74, 0.94],
+    studioFillIntensity: 0.28,
+    rimScale: [1.25, 0.76, 0.58],
+    rimIntensity: 0.80,
+    fogScale: [1.16, 0.78, 0.74],
+    fogDensityScale: 1.06,
+    envIntensityScale: 0.96,
+    bgIntensityScale: 0.92,
+    lightningCooldownRange: [9.0, 15.0],
+    heightenedEclipseLightning: false,
+  },
+  SILVER_MOONLIGHT_TEMPEST: {
+    presetId: "SILVER_MOONLIGHT_TEMPEST",
+    label: "Silver-Blue Moonlight Tempest",
+    sunHex: 0xb8d8ff,
+    sunScale: [0.72, 0.88, 1.25],
+    sunIntensity: 1.64,
+    azimuthShiftRad: -0.46,
+    elevScale: 0.92,
+    hemiSkyScale: [0.86, 1.02, 1.34],
+    hemiSkyMin: [0.22, 0.29, 0.40],
+    hemiGroundRGB: [0.08, 0.10, 0.14],
+    studioFillRGB: [0.70, 0.86, 1.0],
+    studioFillIntensity: 0.30,
+    rimScale: [0.80, 1.08, 1.34],
+    rimIntensity: 0.90,
+    fogScale: [0.78, 0.92, 1.18],
+    fogDensityScale: 1.04,
+    envIntensityScale: 0.95,
+    bgIntensityScale: 0.85,
+    lightningCooldownRange: [7.0, 12.0],
+    heightenedEclipseLightning: false,
+  },
+  HIGH_GOLD_ZENITH: {
+    presetId: "HIGH_GOLD_ZENITH",
+    label: "High-Gold Zenith Break",
+    sunHex: 0xfff6dc,
+    sunScale: [1.10, 1.04, 0.85],
+    sunIntensity: 1.88,
+    azimuthShiftRad: 0.24,
+    elevScale: 1.26,
+    hemiSkyScale: [1.08, 1.06, 0.96],
+    hemiSkyMin: [0.28, 0.29, 0.30],
+    hemiGroundRGB: [0.11, 0.10, 0.09],
+    studioFillRGB: [0.90, 0.90, 0.96],
+    studioFillIntensity: 0.28,
+    rimScale: [1.10, 1.04, 0.88],
+    rimIntensity: 0.74,
+    fogScale: [1.06, 1.02, 0.90],
+    fogDensityScale: 0.92,
+    envIntensityScale: 1.06,
+    bgIntensityScale: 1.05,
+    lightningCooldownRange: [10.0, 16.0],
+    heightenedEclipseLightning: false,
+  },
+  BLOOD_ECLIPSE: {
+    presetId: "BLOOD_ECLIPSE",
+    label: "Dark Deathless Blood-Eclipse",
+    sunHex: 0xff4838,
+    sunScale: [1.32, 0.48, 0.42],
+    sunIntensity: 1.62,
+    azimuthShiftRad: -0.38,
+    elevScale: 0.76,
+    hemiSkyScale: [0.78, 0.80, 1.12],
+    hemiSkyMin: [0.27, 0.29, 0.42],
+    hemiGroundRGB: [0.12, 0.09, 0.13],
+    studioFillRGB: [0.70, 0.76, 0.96],
+    studioFillIntensity: 0.38,
+    rimScale: [1.44, 0.42, 0.48],
+    rimIntensity: 0.98,
+    fogScale: [0.86, 0.48, 0.56],
+    fogDensityScale: 1.10,
+    envIntensityScale: 0.94,
+    bgIntensityScale: 0.78,
+    lightningCooldownRange: [4.2, 7.6],
+    heightenedEclipseLightning: true,
+  },
+};
+
+function _resolveCanonicalZoneObject(zoneIdOrObj, fallbackZone = ZONE_PALETTES.ZONE_A) {
+  if (zoneIdOrObj && typeof zoneIdOrObj === "object" && zoneIdOrObj.sunDir) {
+    return zoneIdOrObj;
+  }
+  const raw = String(zoneIdOrObj || "").toUpperCase();
+  if (ZONE_PALETTES[raw]) return ZONE_PALETTES[raw];
+  if (raw.includes("STORE")) return ZONE_PALETTES.ZONE_STORE_STORM;
+  if (raw.includes("REBIRTH")) return ZONE_PALETTES.ZONE_D_REBIRTH;
+  if (raw.includes("ZONE_D") || raw.includes("DUNGEON")) return ZONE_PALETTES.ZONE_D_DUNGEON;
+  if (raw.includes("ZONE_C") || raw.includes("THRONE")) return ZONE_PALETTES.ZONE_C;
+  if (raw.includes("ZONE_B") || raw.includes("HALL")) return ZONE_PALETTES.ZONE_B;
+  if (raw.includes("ZONE_A") || raw.includes("EXTERIOR")) return ZONE_PALETTES.ZONE_A;
+  return fallbackZone || ZONE_PALETTES.ZONE_A;
+}
+
+/**
+ * Computes the generational Bloodline lighting/atmosphere profile (`Cycle 10`) for `bloodlineNum` and `zoneId`,
+ * guaranteeing `ambientReadability >= 0.28` (`0` crushed black silhouettes across all Bloodlines incl. `-1..-10`!).
+ */
+export function computeBloodlineAtmosphereProfile(bloodlineNum = 1, zoneId = "ZONE_A") {
+  const bl = Number.isFinite(Number(bloodlineNum)) ? Math.trunc(Number(bloodlineNum)) : 1;
+  const baseZone = _resolveCanonicalZoneObject(zoneId, ZONE_PALETTES.ZONE_A);
+
+  let preset;
+  if (bl < 0) {
+    preset = BLOODLINE_ATMOSPHERE_PRESETS.BLOOD_ECLIPSE;
+  } else if (bl <= 1) {
+    preset = BLOODLINE_ATMOSPHERE_PRESETS.GOLDEN_STORM_BREAK;
+  } else {
+    const cycleIdx = ((bl - 1) % 4 + 4) % 4;
+    preset =
+      cycleIdx === 0
+        ? BLOODLINE_ATMOSPHERE_PRESETS.GOLDEN_STORM_BREAK
+        : cycleIdx === 1
+          ? BLOODLINE_ATMOSPHERE_PRESETS.CRIMSON_DUSK
+          : cycleIdx === 2
+            ? BLOODLINE_ATMOSPHERE_PRESETS.SILVER_MOONLIGHT_TEMPEST
+            : BLOODLINE_ATMOSPHERE_PRESETS.HIGH_GOLD_ZENITH;
+  }
+
+  // Rotate sun azimuth by `azimuthShiftRad` & scale elevation while keeping sun above horizon (`y >= 0.24`)
+  const rawSd = Vec3.normalize(Vec3.create(), baseZone.sunDir);
+  const ca = Math.cos(preset.azimuthShiftRad);
+  const sa = Math.sin(preset.azimuthShiftRad);
+  const rx = rawSd[0] * ca - rawSd[2] * sa;
+  const rz = rawSd[0] * sa + rawSd[2] * ca;
+  const ry = clamp(rawSd[1] * preset.elevScale, 0.24, 0.96);
+  const sunDir = Vec3.normalize(Vec3.create(), [rx, ry, rz]);
+
+  const sunColorRGB = [
+    clamp((baseZone.sunColor[0] / 2.5) * preset.sunScale[0], 0.08, 1.25),
+    clamp((baseZone.sunColor[1] / 2.5) * preset.sunScale[1], 0.08, 1.25),
+    clamp((baseZone.sunColor[2] / 2.5) * preset.sunScale[2], 0.08, 1.25),
+  ];
+
+  let hemiSkyRGB = [
+    Math.max(preset.hemiSkyMin[0], baseZone.shadowSkyColor[0] * 1.20 * preset.hemiSkyScale[0]),
+    Math.max(preset.hemiSkyMin[1], baseZone.shadowSkyColor[1] * 1.20 * preset.hemiSkyScale[1]),
+    Math.max(preset.hemiSkyMin[2], baseZone.shadowSkyColor[2] * 1.20 * preset.hemiSkyScale[2]),
+  ];
+
+  // Enforce strict minimum shadow/ambient readability >= 0.28 (zero crushed black silhouettes!)
+  const calcReadability = (sky, fillInt) =>
+    0.2126 * sky[0] + 0.7152 * sky[1] + 0.0722 * sky[2] + fillInt * 0.42;
+  let ambientReadability = calcReadability(hemiSkyRGB, preset.studioFillIntensity);
+  if (ambientReadability < 0.30) {
+    const lift = (0.30 - ambientReadability) + 0.015;
+    hemiSkyRGB = [hemiSkyRGB[0] + lift, hemiSkyRGB[1] + lift, hemiSkyRGB[2] + lift];
+    ambientReadability = calcReadability(hemiSkyRGB, preset.studioFillIntensity);
+  }
+
+  const rimColorRGB = [
+    clamp(baseZone.rimColor[0] * preset.rimScale[0], 0.05, 1.25),
+    clamp(baseZone.rimColor[1] * preset.rimScale[1], 0.05, 1.25),
+    clamp(baseZone.rimColor[2] * preset.rimScale[2], 0.05, 1.25),
+  ];
+
+  const fogColorRGB = [
+    clamp(baseZone.fogColor[0] * preset.fogScale[0], 0.02, 0.95),
+    clamp(baseZone.fogColor[1] * preset.fogScale[1], 0.02, 0.95),
+    clamp(baseZone.fogColor[2] * preset.fogScale[2], 0.02, 0.95),
+  ];
+
+  return {
+    bloodlineNum: bl,
+    zoneId: baseZone.id,
+    presetId: preset.presetId,
+    label: preset.label,
+    sunHex: preset.sunHex,
+    sunDir: [sunDir[0], sunDir[1], sunDir[2]],
+    sunColorRGB,
+    sunIntensity: preset.sunIntensity,
+    hemiSkyRGB,
+    hemiGroundRGB: [...preset.hemiGroundRGB],
+    studioFillRGB: [...preset.studioFillRGB],
+    studioFillIntensity: preset.studioFillIntensity,
+    rimColorRGB,
+    rimIntensity: preset.rimIntensity,
+    fogColorRGB,
+    fogDensity: baseZone.fogDensity * 0.85 * preset.fogDensityScale,
+    envIntensityScale: preset.envIntensityScale,
+    bgIntensityScale: preset.bgIntensityScale,
+    lightningCooldownRange: [...preset.lightningCooldownRange],
+    heightenedEclipseLightning: preset.heightenedEclipseLightning,
+    ambientReadability,
+  };
+}
+
 /**
  * Upgrades a `GLTFLoader` material (`MeshStandardMaterial`) to `THREE.MeshPhysicalMaterial`
  * with anisotropic forged steel highlights, Deathless/Zero-Mech clearcoat, leather/cloth sheen,
@@ -915,6 +1136,8 @@ export class InfinityBladeRenderer {
     this._scratchHead = Vec3.create();
     this._scratchShieldPos = Vec3.create();
     this._shieldDamageState = new Map();
+    this._bloodlineNum = 1;
+    this.bloodlineAtmosphere = computeBloodlineAtmosphereProfile(1, this.activeZone);
     this.elapsedTime = 0;
 
     // Distant Storm-Cloud Lightning Flash Controller (`ZONE_A` & `ZONE_STORE_STORM`, 9–15s interval, <= +0.35 rim/sky boost)
@@ -1448,6 +1671,7 @@ export class InfinityBladeRenderer {
     this.activeZone = paletteForNodeId(nodeId);
     this.postFX.bloomThreshold = this.activeZone.bloomThreshold;
     this.postFX.bloomIntensity = this.activeZone.bloomIntensity;
+    this.bloodlineAtmosphere = computeBloodlineAtmosphereProfile(this._bloodlineNum, this.activeZone);
   }
 
   setZonePalette(paletteKey) {
@@ -1455,7 +1679,45 @@ export class InfinityBladeRenderer {
       this.activeZone = ZONE_PALETTES[paletteKey];
       this.postFX.bloomThreshold = this.activeZone.bloomThreshold;
       this.postFX.bloomIntensity = this.activeZone.bloomIntensity;
+      this.bloodlineAtmosphere = computeBloodlineAtmosphereProfile(this._bloodlineNum, this.activeZone);
     }
+  }
+
+  /**
+   * Dynamically configures generational Bloodline Time-of-Day / Blood-Eclipse lighting (`Cycle 10`):
+   *   - `1` (or `0` Prologue): Classic IB1 Golden Storm-Break (`gold_02`)
+   *   - `2`: Amber-Crimson Dusk Sunset (`0xffa860`)
+   *   - `>= 3`: Cycles `(bl - 1) % 4` (`Golden Storm -> Crimson Dusk -> Silver Moonlight Tempest -> High-Gold Zenith`)
+   *   - `< 0` (`-1..-10`): Dark Deathless Blood-Eclipse (`>= 0.28` shadow readability + heightened lightning cadence!)
+   */
+  setBloodlineAtmosphere(bloodlineNum = 1, zoneId = null) {
+    this._bloodlineNum = Number.isFinite(Number(bloodlineNum)) ? Math.trunc(Number(bloodlineNum)) : 1;
+    if (zoneId) {
+      this.activeZone = _resolveCanonicalZoneObject(zoneId, this.activeZone);
+      if (this.postFX) {
+        this.postFX.bloomThreshold = this.activeZone.bloomThreshold;
+        this.postFX.bloomIntensity = this.activeZone.bloomIntensity;
+      }
+    }
+    const profile = computeBloodlineAtmosphereProfile(this._bloodlineNum, this.activeZone);
+    this.bloodlineAtmosphere = profile;
+
+    const [minCd, maxCd] = profile.lightningCooldownRange;
+    if (this._lightningCooldown > maxCd) {
+      this._lightningCooldown = minCd + Math.random() * (maxCd - minCd);
+    }
+
+    if (this.useThreePipeline && this.sunLight && this.hemiLight && this.rimDirLight && this.threeScene?.fog) {
+      this.sunLight.color.setRGB(profile.sunColorRGB[0], profile.sunColorRGB[1], profile.sunColorRGB[2]);
+      this.sunLight.intensity = profile.sunIntensity;
+      this.hemiLight.color.setRGB(profile.hemiSkyRGB[0], profile.hemiSkyRGB[1], profile.hemiSkyRGB[2]);
+      this.hemiLight.groundColor.setRGB(profile.hemiGroundRGB[0], profile.hemiGroundRGB[1], profile.hemiGroundRGB[2]);
+      this.rimDirLight.color.setRGB(profile.rimColorRGB[0], profile.rimColorRGB[1], profile.rimColorRGB[2]);
+      this.rimDirLight.intensity = profile.rimIntensity;
+      this.threeScene.fog.color.setRGB(profile.fogColorRGB[0], profile.fogColorRGB[1], profile.fogColorRGB[2]);
+      this.threeScene.fog.density = profile.fogDensity;
+    }
+    return profile;
   }
 
   setDizzyStarsTarget(instOrNull) {
@@ -2065,19 +2327,25 @@ export class InfinityBladeRenderer {
    * Returns normalized `[0..1]` double-flicker intensity (scaled by `+0.35` in `_syncThreeSceneAndRender`).
    */
   _stepStormLightning(rawDt, zoneId) {
-    if (zoneId !== "ZONE_A" && zoneId !== "ZONE_STORE_STORM") {
+    const atmo = this.bloodlineAtmosphere;
+    const allowStorm =
+      zoneId === "ZONE_A" ||
+      zoneId === "ZONE_STORE_STORM" ||
+      (Boolean(atmo?.heightenedEclipseLightning) && zoneId === "ZONE_C");
+    if (!allowStorm) {
       this._lightningAge = -1.0;
       this.stormLightningPulse = 0.0;
       return 0.0;
     }
     if (!(rawDt > 0)) return this.stormLightningPulse || 0.0;
 
+    const [minCd, maxCd] = atmo?.lightningCooldownRange || [9.0, 15.0];
     if (this._lightningAge >= 0.0) {
       this._lightningAge += rawDt;
       if (this._lightningAge >= this._lightningDuration) {
         this._lightningAge = -1.0;
         this.stormLightningPulse = 0.0;
-        this._lightningCooldown = 9.0 + Math.random() * 6.0;
+        this._lightningCooldown = minCd + Math.random() * Math.max(0.5, maxCd - minCd);
       } else {
         this.stormLightningPulse = evaluateLightningDoubleFlicker(this._lightningAge, this._lightningDuration);
       }
@@ -2104,7 +2372,14 @@ export class InfinityBladeRenderer {
 
   _syncThreeSceneAndRender(effectiveZone, scaledDt, hitstopActive) {
     const isStorePortrait = effectiveZone.id === "ZONE_STORE_STORM";
-    const isStormZone = effectiveZone.id === "ZONE_A" || isStorePortrait;
+    const atmo =
+      !isStorePortrait && this.bloodlineAtmosphere?.zoneId === effectiveZone.id
+        ? this.bloodlineAtmosphere
+        : computeBloodlineAtmosphereProfile(this._bloodlineNum ?? 1, effectiveZone);
+    const isStormZone =
+      effectiveZone.id === "ZONE_A" ||
+      isStorePortrait ||
+      (Boolean(atmo.heightenedEclipseLightning) && effectiveZone.id === "ZONE_C");
     const stormBoost = isStormZone ? clamp(this.stormLightningPulse || 0.0, 0.0, 1.0) * 0.35 : 0.0;
 
     // 1. Sync CameraChoreographer -> THREE.PerspectiveCamera
@@ -2116,35 +2391,37 @@ export class InfinityBladeRenderer {
     this.threeCamera.updateProjectionMatrix();
     this.threeCamera.updateMatrixWorld();
 
-    // 2. Sync Equirectangular AI Panorama Skybox + PMREM Environment IBL (+ distant storm-horizon sheet lightning reflection!)
+    // 2. Sync Equirectangular AI Panorama Skybox + PMREM Environment IBL (+ generational Bloodline exposure & lightning!)
     const panoUri = ZONE_SKY_PANORAMAS[effectiveZone.id] || ZONE_SKY_PANORAMAS.ZONE_A;
     const panoEntry = this.skyPanoramaCache.get(panoUri);
+    const bgScale = isStorePortrait ? 1.0 : atmo.bgIntensityScale;
+    const envScale = isStorePortrait ? 1.0 : atmo.envIntensityScale;
     if (panoEntry) {
       this.threeScene.background = panoEntry.bgTex;
       this.threeScene.environment = panoEntry.envTex;
       this.threeScene.backgroundBlurriness = isStorePortrait ? 0.035 : 0.008;
-      this.threeScene.backgroundIntensity = (effectiveZone.id.startsWith("ZONE_D") ? 0.65 : 0.92) + stormBoost * 0.62;
-      this.threeScene.environmentIntensity = (isStorePortrait ? 0.92 : 0.68) + stormBoost * 0.72;
+      this.threeScene.backgroundIntensity = (effectiveZone.id.startsWith("ZONE_D") ? 0.65 : 0.92) * bgScale + stormBoost * 0.62;
+      this.threeScene.environmentIntensity = (isStorePortrait ? 0.92 : 0.68) * envScale + stormBoost * 0.72;
     } else {
       this.threeScene.background = new THREE.Color(
-        effectiveZone.skyHorizon[0] * 0.65 + stormBoost * 0.32,
-        effectiveZone.skyHorizon[1] * 0.65 + stormBoost * 0.38,
-        effectiveZone.skyHorizon[2] * 0.65 + stormBoost * 0.48
+        atmo.fogColorRGB[0] * 0.78 + stormBoost * 0.32,
+        atmo.fogColorRGB[1] * 0.78 + stormBoost * 0.38,
+        atmo.fogColorRGB[2] * 0.78 + stormBoost * 0.48
       );
       this.threeScene.environment = this.fallbackEnvMap;
-      this.threeScene.environmentIntensity = (isStorePortrait ? 0.92 : 0.68) + stormBoost * 0.72;
+      this.threeScene.environmentIntensity = (isStorePortrait ? 0.92 : 0.68) * envScale + stormBoost * 0.72;
     }
 
     this.threeScene.fog.color.setRGB(
-      effectiveZone.fogColor[0] + stormBoost * 0.16,
-      effectiveZone.fogColor[1] + stormBoost * 0.20,
-      effectiveZone.fogColor[2] + stormBoost * 0.26
+      (isStorePortrait ? effectiveZone.fogColor[0] : atmo.fogColorRGB[0]) + stormBoost * 0.16,
+      (isStorePortrait ? effectiveZone.fogColor[1] : atmo.fogColorRGB[1]) + stormBoost * 0.20,
+      (isStorePortrait ? effectiveZone.fogColor[2] : atmo.fogColorRGB[2]) + stormBoost * 0.26
     );
-    this.threeScene.fog.density = isStorePortrait ? 0.0015 : effectiveZone.fogDensity * 0.85;
+    this.threeScene.fog.density = isStorePortrait ? 0.0015 : atmo.fogDensity;
 
     // 3. Sync Sun Shadow Light (dynamic ±4.8m tight duel ortho frustum = 4.7mm texel density), Studio Fill, Hemisphere & Rim
     const center = Vec3.lerp(Vec3.create(), this.camera.playerRoot, this.camera.titanRoot, 0.5);
-    const sd = Vec3.normalize(Vec3.create(), effectiveZone.sunDir);
+    const sd = Vec3.normalize(Vec3.create(), isStorePortrait ? effectiveZone.sunDir : atmo.sunDir);
     const desiredHalfExtent = this.camera.state === CAMERA_STATES.EXPLORATION_RAIL ? 8.5 : 4.8;
     if (this._shadowHalfExtent !== desiredHalfExtent) {
       this._shadowHalfExtent = desiredHalfExtent;
@@ -2184,37 +2461,33 @@ export class InfinityBladeRenderer {
       this.sunLight.position.set(center[0] + sd[0] * 14, center[1] + sd[1] * 14, center[2] + sd[2] * 14);
       this.sunLight.target.position.set(center[0], center[1] + 0.8, center[2]);
       this.sunLight.target.updateMatrixWorld();
-      this.sunLight.color.setRGB(
-        clamp(effectiveZone.sunColor[0] / 2.5, 0, 1),
-        clamp(effectiveZone.sunColor[1] / 2.5, 0, 1),
-        clamp(effectiveZone.sunColor[2] / 2.5, 0, 1)
-      );
-      this.sunLight.intensity = 1.75;
+      this.sunLight.color.setRGB(atmo.sunColorRGB[0], atmo.sunColorRGB[1], atmo.sunColorRGB[2]);
+      this.sunLight.intensity = atmo.sunIntensity;
       this.sunLight.castShadow = this.shadowsEnabled;
 
       this.studioFillLight.position.set(center[0] - sd[0] * 6.0, center[1] + 1.5, center[2] + 4.2);
       this.studioFillLight.target.position.set(center[0], center[1] + 1.0, center[2]);
       this.studioFillLight.target.updateMatrixWorld();
-      this.studioFillLight.color.setRGB(0.74, 0.84, 0.98);
-      this.studioFillLight.intensity = 0.22 + stormBoost * 0.50;
+      this.studioFillLight.color.setRGB(atmo.studioFillRGB[0], atmo.studioFillRGB[1], atmo.studioFillRGB[2]);
+      this.studioFillLight.intensity = atmo.studioFillIntensity + stormBoost * 0.50;
 
       this.hemiLight.color.setRGB(
-        effectiveZone.shadowSkyColor[0] * 1.20 + stormBoost * 0.42,
-        effectiveZone.shadowSkyColor[1] * 1.20 + stormBoost * 0.48,
-        effectiveZone.shadowSkyColor[2] * 1.20 + stormBoost * 0.58
+        atmo.hemiSkyRGB[0] + stormBoost * 0.42,
+        atmo.hemiSkyRGB[1] + stormBoost * 0.48,
+        atmo.hemiSkyRGB[2] + stormBoost * 0.58
       );
-      this.hemiLight.groundColor.setRGB(0.06, 0.06, 0.08);
+      this.hemiLight.groundColor.setRGB(atmo.hemiGroundRGB[0], atmo.hemiGroundRGB[1], atmo.hemiGroundRGB[2]);
 
       // Rim light positioned opposite camera/sun behind actors for crisp silhouette highlight (+0.35 storm lightning boost!)
       this.rimDirLight.position.set(center[0] - sd[0] * 9, center[1] + 2.8, center[2] - sd[2] * 9);
       this.rimDirLight.target.position.set(center[0], center[1] + 1.2, center[2]);
       this.rimDirLight.target.updateMatrixWorld();
       this.rimDirLight.color.setRGB(
-        clamp(effectiveZone.rimColor[0] + stormBoost * 0.15, 0, 1.1),
-        clamp(effectiveZone.rimColor[1] + stormBoost * 0.18, 0, 1.1),
-        clamp(effectiveZone.rimColor[2] + stormBoost * 0.22, 0, 1.1)
+        clamp(atmo.rimColorRGB[0] + stormBoost * 0.15, 0, 1.35),
+        clamp(atmo.rimColorRGB[1] + stormBoost * 0.18, 0, 1.35),
+        clamp(atmo.rimColorRGB[2] + stormBoost * 0.22, 0, 1.35)
       );
-      this.rimDirLight.intensity = 0.65 + stormBoost;
+      this.rimDirLight.intensity = atmo.rimIntensity + stormBoost;
     }
 
     for (let i = 0; i < MAX_POINT_LIGHTS; i++) {

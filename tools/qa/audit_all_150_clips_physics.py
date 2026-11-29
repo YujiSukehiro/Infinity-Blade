@@ -270,6 +270,8 @@ def main() -> None:
 
     if "--render-iter09-sheet" in sys.argv:
         render_iter09_monsters_and_recoil_sheet()
+    if "--render-iter10-sheet" in sys.argv:
+        render_iter10_final4_and_super_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -408,6 +410,120 @@ def render_iter09_monsters_and_recoil_sheet() -> None:
     out_png.parent.mkdir(parents=True, exist_ok=True)
     pil.save(out_png, format="PNG")
     print(f"[render_iter09_monsters_and_recoil_sheet] Saved {out_png} in {time.perf_counter() - t0:.2f}s")
+
+
+def render_iter10_final4_and_super_sheet() -> None:
+    from PIL import Image, ImageDraw
+
+    t0 = time.perf_counter()
+    catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
+    by_id = {t["id"]: t for t in catalog.get("titans", [])}
+    eq_cache: Dict[str, List[Dict]] = {}
+    fallbacks = {"prop_skeleton_pillar": "wpn_giant_pillar", "prop_stone_pillar": "wpn_giant_pillar", "prop_tree_trunk": "wpn_giant_club"}
+
+    def get_eq(item_id: str | None):
+        if not item_id:
+            return None
+        mid = fallbacks.get(item_id, item_id)
+        if not (mid.startswith("wpn_") or mid.startswith("shd_") or mid.startswith("hlm_")):
+            return None
+        if mid not in eq_cache:
+            gp = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{mid}.glb"
+            if not gp.exists():
+                return None
+            sc_e = rgp.load_scene_from_path_or_bytes(gp)
+            dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+            eq_cache[mid] = dcs_e
+        return eq_cache[mid]
+
+    def render_titan_cell(tid: str, anim: str = "Idle_Combat", t_sec: float = 0.25, yaw: float = 16.0, zoom: float = 1.18) -> np.ndarray:
+        titan = by_id[tid]
+        eq = titan.get("equipment", {}) or {}
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
+        wm = sc.evaluate_world_nodes(anim, t_sec)
+        all_dcs = list(body_dcs)
+        for key, sock in (("weaponId", "WeaponMountR"), ("offhandWeaponId", "OffhandMountL"), ("shieldId", "ShieldMountL")):
+            ed = get_eq(eq.get(key))
+            if ed is not None and sock in n2i:
+                all_dcs.extend(_transform_equip_dcs(ed, wm[n2i[sock]]))
+        bys = np.concatenate([dc["v_world"][:, 1] for dc in body_dcs])
+        bxs = np.concatenate([dc["v_world"][:, 0] for dc in body_dcs])
+        bzs = np.concatenate([dc["v_world"][:, 2] for dc in body_dcs])
+        y0, y1 = min(-0.02, float(bys.min())), float(bys.max()) * 1.07
+        h_sp = max(1.6, y1 - y0)
+        rxz = max(0.46 * h_sp, float(max(abs(bxs.min()), abs(bxs.max()))) * 1.24)
+        fmin = np.array([-rxz, y0, float(bzs.min()) - 0.22 * h_sp], dtype=np.float32)
+        fmax = np.array([rxz, y1, float(bzs.max()) + 0.26 * h_sp], dtype=np.float32)
+        return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=7.0, zoom=zoom, ssaa=2)
+
+    def render_siris_cell(anim: str, t_sec: float, yaw: float = 20.0) -> np.ndarray:
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
+        wm = sc.evaluate_world_nodes(anim, t_sec)
+        all_dcs = list(body_dcs)
+        for gid, sock in (("hlm_23", "HeadMount"), ("wpn_43", "WeaponMountR"), ("shd_26", "ShieldMountL")):
+            ed = get_eq(gid)
+            if ed is not None and sock in n2i:
+                all_dcs.extend(_transform_equip_dcs(ed, wm[n2i[sock]]))
+        fmin = np.array([-0.92, -0.04, -0.80], dtype=np.float32)
+        fmax = np.array([0.92, 2.48, 0.85], dtype=np.float32)
+        return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=9.0, zoom=1.10, ssaa=2)
+
+    # Assert >= 38° hip-to-shoulder axial separation torque on `Super_Strike` & skyward blade channel on `Magic_Cast_Rune`!
+    sc_s = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_06.glb")
+    n2i_s = {nd.name: i for i, nd in enumerate(sc_s.gltf.nodes or []) if nd.name}
+    max_hs_sep = 0.0
+    for u_s in np.linspace(0.0, 2.10, 25):
+        wm_s = sc_s.evaluate_world_nodes("Super_Strike", float(u_s))
+        r_rel = wm_s[n2i_s["pelvis"]][:3, :3].T @ wm_s[n2i_s["spine_03"]][:3, :3]
+        sep_deg = math.degrees(math.acos(float(np.clip((np.trace(r_rel) - 1.0) * 0.5, -1.0, 1.0))))
+        max_hs_sep = max(max_hs_sep, sep_deg)
+    assert max_hs_sep >= 38.0, f"Super_Strike hip-to-shoulder torque {max_hs_sep:.2f}° < 38.0°!"
+    wm_mc = sc_s.evaluate_world_nodes("Magic_Cast_Rune", 0.50)
+    wpn_up_y = float(wm_mc[n2i_s["WeaponMountR"]][1, 1])
+    assert wpn_up_y >= 0.78, f"Magic_Cast_Rune sword skyward channel y-axis={wpn_up_y:.3f} < 0.78!"
+
+    top_row = [
+        render_titan_cell("titan_02", yaw=16.0, zoom=1.20),
+        render_titan_cell("titan_15", yaw=16.0, zoom=1.18),
+        render_titan_cell("titan_20", yaw=26.0, zoom=1.18),
+        render_titan_cell("titan_25", yaw=16.0, zoom=1.15),
+    ]
+    bot_row = [
+        render_siris_cell("Super_Strike", 0.90, yaw=24.0),
+        render_siris_cell("Super_Strike", 1.38, yaw=28.0),
+        render_siris_cell("Magic_Cast_Rune", 0.52, yaw=18.0),
+        render_siris_cell("Magic_Cast_Rune", 0.86, yaw=22.0),
+    ]
+    labels = [
+        "1. #02 Assassin — Shadow Mask, 3-Dagger Bandolier & Bladed Bracers",
+        "2. #15 Marrow Fiend [MINI] — Wyvern-Skull Pauldron & Rib-Plate Harness",
+        "3. #20 Plated Sorok — Bronze-Scale Dorsal Crest & Spiked Forearms",
+        "4. #25 Gortoel [BOSS] — Shattered QIP Shackle Cuffs & Cyan Rune Seals",
+        f"5. Super_Strike @0.90s — 360° Tornado Spin-Step ({max_hs_sep:.1f}° Hip-Torso Torque)",
+        "6. Super_Strike @1.38s — Airborne Skybreaker -> Meteor Execution Cleave",
+        "7. Magic_Cast_Rune @0.52s — Sword Skyward Channel & Levitation Sweep",
+        "8. Magic_Cast_Rune @0.86s — Grounded Forward Left-Palm Rune Projection",
+    ]
+    grid = np.concatenate([np.concatenate(top_row, axis=1), np.concatenate(bot_row, axis=1)], axis=0)
+    pil = Image.fromarray(grid)
+    draw = ImageDraw.Draw(pil)
+    for c in range(1, 4):
+        draw.line([(c * 512, 0), (c * 512, 1024)], fill=(62, 88, 116), width=2)
+    draw.line([(0, 512), (2048, 512)], fill=(62, 88, 116), width=2)
+    for idx, lbl in enumerate(labels):
+        r, c = divmod(idx, 4)
+        x0, y0 = c * 512 + 10, r * 512 + 8
+        draw.rectangle([x0 - 4, y0 - 2, x0 + 492, y0 + 18], fill=(8, 13, 20))
+        draw.text((x0, y0), lbl, fill=(255, 214, 102) if idx < 4 else (188, 234, 255))
+
+    out_png = WORKSPACE / "build" / "previews" / "iter10_final4_titans_and_super_flourish.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil.save(out_png, format="PNG")
+    print(f"[render_iter10_final4_and_super_sheet] Saved {out_png} (max_hs_torque={max_hs_sep:.1f}°) in {time.perf_counter() - t0:.2f}s")
 
 
 if __name__ == "__main__":

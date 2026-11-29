@@ -8,12 +8,16 @@ import assert from "node:assert/strict";
 
 import {
   WebAudioMixer,
+  SoundEngine,
   IB1_MUSIC_TRACKS,
   IB1_SFX_MANIFEST,
   AMBIENCE_BASE_GAIN,
+  FOOTSTEP_BASE_GAIN,
+  SHIELD_FOLEY_PROFILES,
+  FOOTSTEP_SURFACE_PROFILES,
   resolveIB1MusicTrack,
   resolveIB1AmbienceZone,
-} from "../public/js/audio/webaudio_mixer.js";
+} from "../public/js/audio/sound_engine.js";
 import { UIManager, UI_SCREENS } from "../public/js/ui/ui_manager.js";
 import { ALL_ITEMS } from "../public/js/data/items_db.js";
 
@@ -444,4 +448,103 @@ test("3. Cycle 09 Dual-Blade SWORD_CLASH_QTE Tug-of-War Meter & Critical Shield 
   assert.equal(ui.combatHUD.nodes.contextualLayer.querySelector(".ib-clash-widget"), null);
 
   ui.destroy();
+});
+
+test("4. Cycle 10 Material-Aware Shield Impact Foley (WOOD/BONE/STEEL/ENERGY) & -20 dBFS Exploration Footsteps", async () => {
+  assert.equal(SoundEngine, WebAudioMixer);
+  assert.deepEqual(Object.keys(SHIELD_FOLEY_PROFILES), ["WOOD", "BONE", "STEEL", "ENERGY"]);
+  assert.deepEqual(Object.keys(FOOTSTEP_SURFACE_PROFILES), ["STONE", "WOOD", "DUNGEON"]);
+  assert.ok(Math.abs(20 * Math.log10(FOOTSTEP_BASE_GAIN) - -20.0) < 0.01, "Expected exact -20.0 dBFS footstep base gain");
+
+  // Exercise both headless fallback AND live WebAudio node graph synthesis via a mock AudioContext!
+  const createdNodes = { osc: 0, gain: 0, filter: 0, bufferSrc: 0 };
+  const makeAudioParam = (init = 0) => ({
+    value: init,
+    setValueAtTime(v) { this.value = v; },
+    linearRampToValueAtTime(v) { this.value = v; },
+    exponentialRampToValueAtTime(v) { this.value = v; },
+    setTargetAtTime(v) { this.value = v; },
+    cancelScheduledValues() {},
+  });
+  class FakeAudioContext {
+    constructor() {
+      this.currentTime = 1.0;
+      this.sampleRate = 44100;
+      this.state = "running";
+      this.destination = {};
+    }
+    createGain() {
+      createdNodes.gain += 1;
+      return { gain: makeAudioParam(1), connect() {}, disconnect() {} };
+    }
+    createBiquadFilter() {
+      createdNodes.filter += 1;
+      return { type: "lowpass", frequency: makeAudioParam(1000), Q: makeAudioParam(1), connect() {}, disconnect() {} };
+    }
+    createStereoPanner() {
+      return { pan: makeAudioParam(0), connect() {}, disconnect() {} };
+    }
+    createOscillator() {
+      createdNodes.osc += 1;
+      return { type: "sine", frequency: makeAudioParam(440), connect() {}, disconnect() {}, start() {}, stop() {} };
+    }
+    createBuffer(_ch, len, sr) {
+      const arr = new Float32Array(len);
+      return { duration: len / sr, getChannelData: () => arr };
+    }
+    createBufferSource() {
+      createdNodes.bufferSrc += 1;
+      return { buffer: null, loop: false, playbackRate: makeAudioParam(1), connect() {}, disconnect() {}, start() {}, stop() {} };
+    }
+  }
+
+  const prevCtx = globalThis.AudioContext;
+  globalThis.AudioContext = FakeAudioContext;
+  try {
+    const engine = new SoundEngine();
+
+    const woodLight = await engine.playMaterialShieldBlock("WOOD", false, { pan: -0.2 });
+    assert.equal(woodLight.materialClass, "WOOD");
+    assert.equal(woodLight.isHeavy, false);
+    assert.equal(woodLight.primaryCue, "shield_block_thud");
+
+    const boneHeavy = await engine.playMaterialShieldBlock("BONE", true, { pan: 0.1 });
+    assert.equal(boneHeavy.materialClass, "BONE");
+    assert.equal(boneHeavy.isHeavy, true);
+    assert.equal(boneHeavy.primaryCue, "lady_finger_clack");
+    assert.ok(boneHeavy.layers.includes("shield_block_thud"));
+
+    const steelBlock = await engine.playShieldImpact("STEEL", true);
+    assert.equal(steelBlock.materialClass, "STEEL");
+    assert.ok(steelBlock.layers.includes("parry_clang"));
+
+    const energyBlock = await engine.playMaterialShieldBlock("ENERGY", false);
+    assert.equal(energyBlock.materialClass, "ENERGY");
+    assert.equal(energyBlock.primaryCue, "magic_cast_shield");
+
+    // Unknown material falls back cleanly to STEEL
+    const fallbackBlock = await engine.playMaterialShieldBlock("MYTHRIL", false);
+    assert.equal(fallbackBlock.materialClass, "STEEL");
+
+    // Exploration footsteps alternate L/R pan & pitch across stepIndex at -20 dBFS
+    const step0 = engine.playExplorationFootstep("STONE", 0);
+    const step1 = engine.playExplorationFootstep("STONE", 1);
+    assert.equal(step0.surfaceType, "STONE");
+    assert.equal(step0.foot, "L");
+    assert.equal(step1.foot, "R");
+    assert.ok(step0.pan < 0 && step1.pan > 0);
+    assert.notEqual(step0.pitchScale, step1.pitchScale);
+    assert.ok(Math.abs(step0.gainDbfs - -20.0) < 0.05);
+
+    const woodStep = engine.playExplorationFootstep("WOOD", 2);
+    assert.equal(woodStep.surfaceType, "WOOD");
+
+    const dungeonStep = engine.playExplorationFootstep("DUNGEON", 3);
+    assert.equal(dungeonStep.surfaceType, "DUNGEON");
+
+    assert.ok(createdNodes.osc >= 20, "Expected procedural modal/creak/chink oscillators to fire on WebAudio graph");
+    assert.ok(createdNodes.filter >= 6, "Expected procedural resonator filters to fire on WebAudio graph");
+  } finally {
+    globalThis.AudioContext = prevCtx;
+  }
 });

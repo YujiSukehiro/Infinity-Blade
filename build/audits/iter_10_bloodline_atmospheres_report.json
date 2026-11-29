@@ -1,0 +1,29 @@
+{
+  "panels": [
+    {
+      "id": "BL1_GOLDEN_STORM",
+      "meanSrgbLum": 0.2619,
+      "p15SrgbLum": 0.1354,
+      "ambientReadability": 0.342
+    },
+    {
+      "id": "BL2_CRIMSON_DUSK",
+      "meanSrgbLum": 0.2387,
+      "p15SrgbLum": 0.1185,
+      "ambientReadability": 0.324
+    },
+    {
+      "id": "BL3_SILVER_TEMPEST",
+      "meanSrgbLum": 0.2992,
+      "p15SrgbLum": 0.1093,
+      "ambientReadability": 0.334
+    },
+    {
+      "id": "BL_NEG1_BLOOD_ECLIPSE",
+      "meanSrgbLum": 0.2806,
+      "p15SrgbLum": 0.0854,
+      "ambientReadability": 0.365
+    }
+  ],
+  "allPassed": true
+}

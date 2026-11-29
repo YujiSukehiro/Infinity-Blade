@@ -1867,6 +1867,118 @@ test('Cycle 09 Directional Hit-React Routing (`Hit_React_Left`/`Right`/`Heavy`),
   game.destroy();
 });
 
+test('Cycle 10 Bloodline Atmospheres (`setBloodlineAtmosphere`), Material-Aware Shield Foley (`classifyShieldMaterial` -> `WOOD`/`BONE`/`STEEL`/`ENERGY`) & `0.52s` Exploration Rail Footsteps', async () => {
+  const { InfinityBladeGame, classifyShieldMaterial, resolveExplorationSurfaceType } = await import(
+    '../public/js/main.js'
+  );
+  const { ITEMS_BY_ID } = await import('../public/js/data/items_db.js');
+  const { grantFreeItemDrop, equipItem } = await import('../public/js/game/progression_xp.js');
+
+  // 1) `classifyShieldMaterial` across all 4 canonical IB1 shield material families (`WOOD` / `BONE` / `STEEL` / `ENERGY`)
+  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_01), 'WOOD');   // Wooden Shield
+  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_05), 'BONE');   // Osseous
+  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_25), 'BONE');   // Dragoor Bone
+  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_02), 'STEEL');  // Iron Guard
+  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_14), 'STEEL');  // The Wall
+  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_28), 'ENERGY'); // Tempest
+  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_29), 'ENERGY'); // Dark Tempest
+  assert.equal(classifyShieldMaterial(ITEMS_BY_ID.shd_24), 'ENERGY'); // Hexan
+
+  // Surface classifier (`WOOD` on NODE_02 Drawbridge, `DUNGEON` in ZONE_D*, `STONE` elsewhere)
+  assert.equal(resolveExplorationSurfaceType('NODE_02'), 'WOOD');
+  assert.equal(resolveExplorationSurfaceType('NODE_14A'), 'DUNGEON');
+  assert.equal(resolveExplorationSurfaceType('NODE_01'), 'STONE');
+  assert.equal(resolveExplorationSurfaceType('NODE_11'), 'STONE');
+
+  // 2) Live `renderer.setBloodlineAtmosphere(bloodline, zone)` across Prologue (`0`), `BL 1`, `BL 2`, and `BL -1`!
+  const game = new InfinityBladeGame({ rng: () => 0.5 });
+  const atmoCalls = [];
+  game.renderer.setBloodlineAtmosphere = (bl, zone) => {
+    atmoCalls.push({ bloodline: bl, zone });
+  };
+  const footsteps = [];
+  game.audio.playExplorationFootstep = (surfaceType, stepIdx) => {
+    footsteps.push({ surfaceType, stepIdx });
+  };
+  const shieldFoleyCalls = [];
+  game.audio.playMaterialShieldBlock = (matClass, isHeavy) => {
+    shieldFoleyCalls.push({ matClass, isHeavy });
+  };
+
+  await game.boot({ searchParams: '?autostart=prologue' });
+  assert.equal(atmoCalls.at(-1)?.bloodline, 0, 'Prologue NODE_00 must request Bloodline 0 atmosphere');
+  assert.equal(atmoCalls.at(-1)?.zone, 'ZONE_C_THRONE_PEAK');
+
+  game.slot.prologueCompleted = true;
+  game.slot.bloodline = 1;
+  await game.enterNode('NODE_01', { skipWalk: false });
+  assert.deepEqual(atmoCalls.at(-1), { bloodline: 1, zone: 'ZONE_A_EXTERIOR' });
+
+  // 3) Advance `2.15s` along `NODE_01` (`STONE`), `NODE_02` (`WOOD`), and `NODE_13` (`DUNGEON`) Exploration rails ->
+  //    verify rhythmic `0.52s` footstep cadence (`floor(2.15 / 0.52) === 4` steps: `0, 1, 2, 3`)!
+  footsteps.length = 0;
+  game.advanceTime(2.15);
+  assert.equal(footsteps.length, 4, `Expected 4 footsteps at ~0.52s cadence over 2.15s, got ${footsteps.length}`);
+  assert.deepEqual(
+    footsteps.map((f) => `${f.surfaceType}:${f.stepIdx}`),
+    ['STONE:0', 'STONE:1', 'STONE:2', 'STONE:3']
+  );
+
+  footsteps.length = 0;
+  game.slot.bloodline = 2;
+  await game.enterNode('NODE_02', { skipWalk: false });
+  assert.deepEqual(atmoCalls.at(-1), { bloodline: 2, zone: 'ZONE_A_EXTERIOR' });
+  game.advanceTime(1.10);
+  assert.equal(footsteps[0]?.surfaceType, 'WOOD', 'NODE_02 Drawbridge must play WOOD footsteps');
+  assert.equal(footsteps.length, 2);
+
+  footsteps.length = 0;
+  game.slot.bloodline = -3; // Negative Bloodline Blood-Eclipse!
+  await game.enterNode('NODE_13', { skipWalk: false });
+  assert.deepEqual(atmoCalls.at(-1), { bloodline: -3, zone: 'ZONE_D_DUNGEON_SCIFI' });
+  game.advanceTime(1.10);
+  assert.equal(footsteps[0]?.surfaceType, 'DUNGEON', 'ZONE_D Dungeon must play DUNGEON footsteps');
+
+  // 4) Verify `SHIELD_BLOCKED` routes equipped shields (`shd_01` WOOD -> `shd_25` BONE -> `shd_28` ENERGY -> `shd_14` STEEL)
+  //    directly to `audio.playMaterialShieldBlock(matClass, isHeavy)`!
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+  game.combatFSM.player.maxShieldHP = 80;
+  game.combatFSM.player.shieldHP = 80;
+
+  for (const [shdId, expectedClass, isHeavy] of [
+    ['shd_01', 'WOOD', false],
+    ['shd_25', 'BONE', true],
+    ['shd_28', 'ENERGY', false],
+    ['shd_14', 'STEEL', true],
+  ]) {
+    grantFreeItemDrop(game.slot, shdId);
+    equipItem(game.slot, shdId);
+    shieldFoleyCalls.length = 0;
+    game.combatFSM.handleIntent({ type: 'BLOCK_START' });
+    game.advanceTime(0.06);
+    game.combatFSM.startTitanChain([
+      {
+        moveName: isHeavy ? 'Heavy Test Blow' : 'Light Test Blow',
+        attackCategory: isHeavy ? 'WEAPON_HEAVY' : 'WEAPON_LIGHT',
+        isChop: isHeavy,
+        trajectory: 'Up -> Down',
+        windupDurationSec: isHeavy ? 0.82 : 0.48,
+        shieldDrainPoints: isHeavy ? 3 : 1,
+        blockBehavior: 'BLOCKABLE',
+      },
+    ]);
+    game.advanceTime(isHeavy ? 1.00 : 0.65);
+    assert.deepEqual(
+      shieldFoleyCalls.at(-1),
+      { matClass: expectedClass, isHeavy },
+      `${shdId} block must invoke playMaterialShieldBlock("${expectedClass}", ${isHeavy})`
+    );
+  }
+
+  game.destroy();
+});
+
+
 
 
 
