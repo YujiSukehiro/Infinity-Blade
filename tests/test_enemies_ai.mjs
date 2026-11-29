@@ -33,6 +33,7 @@ import {
   EnemyAIController,
   PARRY_COS_THRESHOLD,
   RebirthChamberSequenceController,
+  computeHumanFairWindupSec,
   isParryAngleValid,
 } from '../public/js/combat/enemy_ai.js';
 
@@ -585,6 +586,99 @@ test('9. Cycle 20 RIG_C_DUAL Twin-Hit Timing & RIG_D_GIANT 3-Stage (CLUB -> PILL
   assert.equal(gortoel.currentWeaponId, 'prop_skeleton_pillar');
   assert.deepEqual(gortoel.normalChains, ['D2']);
   assert.equal(gortoel.activatePlayerSuper().giantDisarm, null);
+});
+
+test('10. Cycle 21 RIG_E_MECH (E1/E2 Chains, >=620ms Heavy Laser/Leap Floors, <50% HP Overdrive & Elemental Matrix)', () => {
+  // 1. RIG_E_MECH Bestiary & Rig Contract (`titan_26` Iron Golem, `titan_27` Plated Golem, `titan_28` Zero Mech)
+  const mechTitans = getTitansByRig('RIG_E_MECH');
+  assert.deepEqual(mechTitans.map((t) => t.id), ['titan_26', 'titan_27', 'titan_28']);
+  assert.equal(RIG_CLASSES.RIG_E_MECH.disarmable, false);
+  assert.equal(RIG_CLASSES.RIG_E_MECH.maxDisarms, 0);
+  assert.ok(RIG_CLASSES.RIG_E_MECH.specialRigFlags.includes('SPINE_360_TURRET_YAW'));
+  assert.ok(RIG_CLASSES.RIG_E_MECH.specialRigFlags.includes('INTEGRATED_FOREARM_SHIELD'));
+
+  // 2. E1 (`Dynamo Overload Sequence`, 4 strikes) & E2 (`Zero-Mech Servo Overdrive`, 5 strikes) >= 620ms Windup Floors
+  const e1 = ATTACK_CHAINS.E1;
+  const e2 = ATTACK_CHAINS.E2;
+  assert.equal(e1.rigClass, 'RIG_E_MECH');
+  assert.equal(e1.strikes.length, 4);
+  assert.equal(e1.strikes[1].blockBehavior, 'GUARD_CRUSH_UNBLOCKABLE'); // Integrated Forearm Plate Ram
+  assert.equal(e1.strikes[3].blockBehavior, 'GUARD_CRUSH_UNBLOCKABLE'); // Tesla Ground-Discharge Slam
+  assert.equal(e1.strikes[3].spawnsStabSocket, 'chest');
+
+  assert.equal(e2.rigClass, 'RIG_E_MECH');
+  assert.equal(e2.isFuryStepback, true);
+  assert.equal(e2.stepbackMs, 400);
+  assert.equal(e2.turretSpinYawDeg, 360);
+  assert.equal(e2.strikes.length, 5);
+  assert.equal(e2.strikes[2].blockBehavior, 'GUARD_CRUSH_UNBLOCKABLE'); // X-Shield Inertial Slam
+  assert.equal(e2.strikes[4].triggersBlockBreakOnFinal, true); // Reactor Overhead Execution
+  assert.equal(e2.strikes[4].spawnsStabSocket, 'head');
+
+  for (const mch of [e1, e2]) {
+    mch.strikes.forEach((s, idx) => {
+      assert.ok(s.windupMs >= 620, `${mch.id}#${s.hitIndex} raw windup ${s.windupMs}ms < 620ms`);
+      // Even at Bloodline 50 + Overdrive (1.55x cap), heavy/unblockable laser & leap slams retain >= 620ms (0.68s..0.82s)
+      if (s.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE' || s.windupMs >= 640) {
+        const fairSec = computeHumanFairWindupSec(s, 1.55, idx === 0);
+        assert.ok(fairSec >= 0.62, `${mch.id}#${s.hitIndex} compressed windup ${fairSec.toFixed(3)}s < 0.620s`);
+      }
+    });
+  }
+
+  // 3. Zero Mech (`titan_28`) `<50%` HP (`lowHpRageThreshold === 0.50`) Servo Overdrive Transition
+  const zeroMech = new EnemyAIController('titan_28', { ngPlusCycle: 0, bloodline: 5, seed: 21 });
+  assert.equal(zeroMech.lowHpRageThreshold, 0.50);
+  assert.equal(zeroMech.isEnraged, false);
+  assert.equal(zeroMech.isMechOverdrive, false);
+  const baseSpeed = zeroMech.getEffectiveSpeedScalar();
+
+  // At 51% HP (26,520 / 52,000), Zero Mech is NOT yet in Servo Overdrive
+  zeroMech.activatePlayerSuper();
+  zeroMech.applyPlayerAttack({ rawPhysDmg: Math.floor(zeroMech.maxHp * 0.49), isSuperSlash: true });
+  assert.equal(zeroMech.isEnraged, false);
+  assert.equal(zeroMech.isMechOverdrive, false);
+
+  // Dropping below 50% HP (< 26,000) activates `<50%` HP Servo Overdrive (`1.15x` speed + 75% `E2` overdrive chain selection)
+  zeroMech.applyPlayerAttack({ rawPhysDmg: 1200, isSuperSlash: true });
+  assert.ok(zeroMech.hp / zeroMech.maxHp <= 0.50);
+  assert.equal(zeroMech.isEnraged, true);
+  assert.equal(zeroMech.isMechOverdrive, true);
+  assert.ok(zeroMech.getEffectiveSpeedScalar() > baseSpeed);
+  assert.equal(zeroMech.activatePlayerSuper().giantDisarm, null, 'Zero Mech must never disarm');
+
+  let e2Selected = 0;
+  for (let i = 0; i < 40; i += 1) {
+    if (zeroMech.selectNextChain().id === 'E2') e2Selected += 1;
+  }
+  assert.ok(e2Selected >= 24, `Overdrive Zero Mech must favor E2 (>=60% observed, got ${e2Selected}/40)`);
+
+  // 4. Elemental Weaknesses & Immunities across Zero Mech (`titan_28`) & Golems (`titan_26`, `titan_27`)
+  // Zero Mech: Immune to Poison, Ice, Shock; 0.5x Resistant to Fire; 2.0x Vulnerable to Light & Dark!
+  for (const immElem of ['Poison', 'Ice', 'Shock']) {
+    const mRes = zeroMech.applyPlayerMagic({ spellElement: immElem, spellDamage: 500 });
+    assert.equal(mRes.outcome, 'MAGIC_IMMUNE', `Zero Mech must be immune to ${immElem} magic`);
+    const wRes = zeroMech.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: immElem, weaponElemDmg: 200, isSuperSlash: true });
+    assert.equal(wRes.elementalDamage, 0, `Zero Mech must take 0 ${immElem} weapon damage`);
+  }
+  const fireRes = zeroMech.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: 'Fire', weaponElemDmg: 200, isSuperSlash: true });
+  assert.equal(fireRes.elementalDamage, 100, 'Zero Mech must resist Fire by 0.5x');
+
+  for (const vulnElem of ['Light', 'Dark']) {
+    const vAtk = zeroMech.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: vulnElem, weaponElemDmg: 200, isSuperSlash: true });
+    assert.equal(vAtk.elementalDamage, 400, `Zero Mech must take 2.0x ${vulnElem} weapon damage`);
+  }
+
+  // Iron Golem (`titan_26`) & Plated Golem (`titan_27`): Immune to Poison & Drain; Shock innate resistance
+  for (const golemId of ['titan_26', 'titan_27']) {
+    const golem = new EnemyAIController(golemId, { level: 30, seed: 21 });
+    assert.equal(golem.applyPlayerMagic({ spellElement: 'Poison', spellDamage: 300 }).outcome, 'MAGIC_IMMUNE');
+    const drainAtk = golem.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: 'Drain', weaponElemDmg: 150 });
+    assert.equal(drainAtk.elementalDamage, 0);
+    assert.equal(drainAtk.playerDrainHealed, 0);
+    const shockAtk = golem.applyPlayerAttack({ rawPhysDmg: 100, weaponElement: 'Shock', weaponElemDmg: 200 });
+    assert.equal(shockAtk.elementalDamage, 100, `${golemId} must halve Shock damage (0.5x resistance)`);
+  }
 });
 
 

@@ -151,6 +151,59 @@ export const TUTORIAL_COACHING_PROMPTS = Object.freeze({
 
 export const COACHING_RETIRE_DEMO_COUNT = 2;
 
+export const INPUT_MODES = Object.freeze({
+  TOUCH: "TOUCH",
+  KEYBOARD: "KEYBOARD",
+  GAMEPAD: "GAMEPAD",
+});
+
+export const HUD_INPUT_BADGES = Object.freeze({
+  TOUCH: Object.freeze({
+    dodgeLeft: "TAP",
+    dodgeRight: "TAP",
+    shield: "HOLD",
+    super: "TAP",
+    magic: "TAP",
+  }),
+  KEYBOARD: Object.freeze({
+    dodgeLeft: "A",
+    dodgeRight: "D",
+    shield: "SHIFT",
+    super: "SPACE",
+    magic: "E",
+  }),
+  GAMEPAD: Object.freeze({
+    dodgeLeft: "◀ / X",
+    dodgeRight: "▶ / B",
+    shield: "LB / L2",
+    super: "RB / △",
+    magic: "RT / ○",
+  }),
+});
+
+export const TUTORIAL_COACHING_PROMPTS_BY_MODE = Object.freeze({
+  TOUCH: Object.freeze({
+    ...TUTORIAL_COACHING_PROMPTS,
+    SUPER: "TAP SUPER ORB",
+  }),
+  KEYBOARD: Object.freeze({
+    PARRY: "DRAG / IJKL OPPOSITE TO PARRY",
+    DODGE: "PRESS A / D TO DODGE",
+    BLOCK: "HOLD SHIFT / RIGHT-CLICK TO BLOCK",
+    STAB: "PRESS SPACE / CLICK RING TO STAB",
+    MAGIC: "PRESS E & DRAG RUNE FOR MAGIC",
+    SUPER: "PRESS Q / SPACE FOR SUPER",
+  }),
+  GAMEPAD: Object.freeze({
+    PARRY: "RS FLICK OPPOSITE TO PARRY",
+    DODGE: "PRESS ◀ / ▶ OR A TO DODGE",
+    BLOCK: "HOLD LB / L2 TO BLOCK",
+    STAB: "PRESS A / ✕ TO STAB",
+    MAGIC: "HOLD RT & TRACE RUNE FOR MAGIC",
+    SUPER: "PRESS RB / △ FOR SUPER",
+  }),
+});
+
 export class CombatHUD {
   constructor({ onAction = () => {}, audio = null } = {}) {
     this.onAction = onAction;
@@ -195,9 +248,10 @@ export class CombatHUD {
       runeCanvasActive: false,
       runeRemainingPct: 1.0,
       bloodline: 1,
+      inputMode: "TOUCH",
       coachingHintsEnabled: true,
       activeCoachingSkill: null,
-      coachingDemonstrations: { PARRY: 0, DODGE: 0, BLOCK: 0, STAB: 0, MAGIC: 0 },
+      coachingDemonstrations: { PARRY: 0, DODGE: 0, BLOCK: 0, STAB: 0, MAGIC: 0, SUPER: 0 },
     };
   }
 
@@ -410,8 +464,17 @@ export class CombatHUD {
       numEl.textContent = `-${totalNum}`;
     }
 
+    // Cap concurrent `.ib-damage-float` nodes at <= 6 so 10,000-frame synchronous loops stay O(1) bounded!
+    const activeFloats = this.nodes.fxLayer.querySelectorAll(".ib-damage-float");
+    if (activeFloats.length >= 6) {
+      for (let i = 0; i <= activeFloats.length - 6; i += 1) {
+        activeFloats[i]?.remove?.();
+      }
+    }
+
     this.nodes.fxLayer.appendChild(numEl);
-    setTimeout(() => numEl.remove(), 740);
+    const rmTimer = setTimeout(() => numEl.remove(), 740);
+    rmTimer?.unref?.();
   }
 
   flashShieldImpact() {
@@ -450,6 +513,7 @@ export class CombatHUD {
       <div class="ib-titan-meta-strip" data-titan-meta></div>
 
       <button type="button" class="ib-radial-btn ib-radial-super" data-super-btn title="Super Attack (Q)">
+        <span class="ib-hud-keycap-badge" data-hud-badge="super">TAP</span>
         <svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#e4f6ff" stroke-width="2.8" stroke-linecap="round" style="position:relative;z-index:2;">
           <line x1="9" y1="26" x2="17" y2="10" />
           <line x1="15" y1="26" x2="23" y2="10" />
@@ -458,6 +522,7 @@ export class CombatHUD {
       </button>
 
       <button type="button" class="ib-radial-btn ib-radial-magic" data-magic-btn title="Cast Magic (E)">
+        <span class="ib-hud-keycap-badge" data-hud-badge="magic">TAP</span>
         <svg class="ib-magic-cooldown-ring" data-magic-cooldown-ring viewBox="0 0 56 56" fill="none" aria-hidden="true">
           <circle class="ib-magic-cd-track" cx="28" cy="28" r="24" stroke-width="3" />
           <circle class="ib-magic-cd-arc" data-magic-cd-arc cx="28" cy="28" r="24" stroke-width="3.2" stroke-dasharray="150.8" stroke-dashoffset="0" />
@@ -473,6 +538,7 @@ export class CombatHUD {
       </button>
 
       <div class="ib-dodge-btn ib-dodge-left" data-dodge-left title="Dodge Left (A)">
+        <span class="ib-hud-keycap-badge" data-hud-badge="dodgeLeft">TAP</span>
         <svg viewBox="0 0 48 64" width="42" height="54" fill="none" stroke="currentColor" stroke-width="3.2">
           <polyline points="30,8 12,32 30,56" />
           <polyline points="40,12 24,32 40,52" opacity="0.7" />
@@ -480,6 +546,7 @@ export class CombatHUD {
       </div>
 
       <div class="ib-shield-btn" data-shield-btn title="Hold Shield Block (Space)">
+        <span class="ib-hud-keycap-badge" data-hud-badge="shield">HOLD</span>
         <svg class="ib-shield-fracture-glint" viewBox="0 0 64 64" fill="none" aria-hidden="true">
           <path d="M18 10 L28 24 L21 34 L33 49 L29 58" stroke="#ff9a3c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M47 13 L36 27 L44 37 L33 49" stroke="#ff5252" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -489,6 +556,7 @@ export class CombatHUD {
       </div>
 
       <div class="ib-dodge-btn ib-dodge-right" data-dodge-right title="Dodge Right (D)">
+        <span class="ib-hud-keycap-badge" data-hud-badge="dodgeRight">TAP</span>
         <svg viewBox="0 0 48 64" width="42" height="54" fill="none" stroke="currentColor" stroke-width="3.2">
           <polyline points="18,8 36,32 18,56" />
           <polyline points="8,12 24,32 8,52" opacity="0.7" />
@@ -521,6 +589,11 @@ export class CombatHUD {
       dodgeRight: q("[data-dodge-right]"),
       shieldBtn: q("[data-shield-btn]"),
       shieldNum: q("[data-shield-num]"),
+      badgeSuper: q('[data-hud-badge="super"]'),
+      badgeMagic: q('[data-hud-badge="magic"]'),
+      badgeDodgeLeft: q('[data-hud-badge="dodgeLeft"]'),
+      badgeDodgeRight: q('[data-hud-badge="dodgeRight"]'),
+      badgeShield: q('[data-hud-badge="shield"]'),
       contextualLayer: q("[data-contextual-layer]"),
       fxLayer: q("[data-fx-layer]"),
       runeHost: q("[data-rune-host]"),
@@ -776,26 +849,57 @@ export class CombatHUD {
       ctrl.style.pointerEvents = isCasting ? "none" : "";
     }
 
+    this._syncInputModeBadges();
     this._renderContextualWidgets();
     this._renderCoachingPrompt();
     this._renderRuneCanvas();
     this._renderPauseModal();
   }
 
+  setInputMode(mode = "TOUCH") {
+    const raw = String(mode || "TOUCH").trim().toUpperCase();
+    const norm = raw === "GAMEPAD" ? "GAMEPAD" : raw === "KEYBOARD" ? "KEYBOARD" : "TOUCH";
+    this.state.inputMode = norm;
+    if (this.el) {
+      this.el.setAttribute("data-input-mode", norm);
+      this._syncInputModeBadges();
+      if (!this.el.classList.contains("is-hidden")) {
+        this._renderCoachingPrompt();
+      }
+    }
+    return norm;
+  }
+
+  getInputMode() {
+    return this.state.inputMode || "TOUCH";
+  }
+
+  _syncInputModeBadges() {
+    if (!this.nodes) return;
+    const mode = HUD_INPUT_BADGES[this.state.inputMode] ? this.state.inputMode : "TOUCH";
+    const map = HUD_INPUT_BADGES[mode];
+    this.el?.setAttribute?.("data-input-mode", mode);
+    if (this.nodes.badgeDodgeLeft) this.nodes.badgeDodgeLeft.textContent = map.dodgeLeft;
+    if (this.nodes.badgeDodgeRight) this.nodes.badgeDodgeRight.textContent = map.dodgeRight;
+    if (this.nodes.badgeShield) this.nodes.badgeShield.textContent = map.shield;
+    if (this.nodes.badgeSuper) this.nodes.badgeSuper.textContent = map.super;
+    if (this.nodes.badgeMagic) this.nodes.badgeMagic.textContent = map.magic;
+  }
+
   isCoachingSkillEligible(skillKey) {
     if (!this.state.coachingHintsEnabled) return false;
     if (Number(this.state.bloodline ?? 1) !== 1) return false;
     const norm = String(skillKey || "").trim().toUpperCase();
-    if (!TUTORIAL_COACHING_PROMPTS[norm]) return false;
+    if (!TUTORIAL_COACHING_PROMPTS_BY_MODE.TOUCH[norm]) return false;
     const demos = Number(this.state.coachingDemonstrations?.[norm] || 0);
     return demos < COACHING_RETIRE_DEMO_COUNT;
   }
 
   recordCoachingDemonstration(skillKey, delta = 1) {
     const norm = String(skillKey || "").trim().toUpperCase();
-    if (!TUTORIAL_COACHING_PROMPTS[norm]) return 0;
+    if (!TUTORIAL_COACHING_PROMPTS_BY_MODE.TOUCH[norm]) return 0;
     if (!this.state.coachingDemonstrations) {
-      this.state.coachingDemonstrations = { PARRY: 0, DODGE: 0, BLOCK: 0, STAB: 0, MAGIC: 0 };
+      this.state.coachingDemonstrations = { PARRY: 0, DODGE: 0, BLOCK: 0, STAB: 0, MAGIC: 0, SUPER: 0 };
     }
     const nextCount = Math.max(0, Number(this.state.coachingDemonstrations[norm] || 0) + Math.max(0, Number(delta) || 0));
     this.state.coachingDemonstrations[norm] = nextCount;
@@ -807,7 +911,7 @@ export class CombatHUD {
 
   showCoachingPrompt(skillKey = null) {
     const norm = skillKey ? String(skillKey).trim().toUpperCase() : null;
-    this.state.activeCoachingSkill = norm && TUTORIAL_COACHING_PROMPTS[norm] ? norm : null;
+    this.state.activeCoachingSkill = norm && TUTORIAL_COACHING_PROMPTS_BY_MODE.TOUCH[norm] ? norm : null;
     if (this.el && !this.el.classList.contains("is-hidden")) {
       this._renderCoachingPrompt();
     }
@@ -838,11 +942,18 @@ export class CombatHUD {
     const skillKey = this._resolveCurrentCoachingSkill();
     if (!skillKey) return;
 
+    const mode = TUTORIAL_COACHING_PROMPTS_BY_MODE[this.state.inputMode] ? this.state.inputMode : "TOUCH";
+    const promptText =
+      TUTORIAL_COACHING_PROMPTS_BY_MODE[mode]?.[skillKey] ||
+      TUTORIAL_COACHING_PROMPTS[skillKey] ||
+      "";
+
     const doc = this.el.ownerDocument;
     const pill = doc.createElement("div");
     pill.className = "ib-coaching-prompt-pill";
     pill.setAttribute("data-coaching-prompt", skillKey);
-    pill.textContent = TUTORIAL_COACHING_PROMPTS[skillKey];
+    pill.setAttribute("data-coaching-mode", mode);
+    pill.textContent = promptText;
     this.nodes.fxLayer.appendChild(pill);
   }
 

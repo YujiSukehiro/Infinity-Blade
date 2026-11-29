@@ -1027,3 +1027,581 @@ test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear An
   humanGame.destroy();
 });
 
+test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s @ 60 Hz, 0 Leaks, O(1) Latency < 3.5s)', async () => {
+  const testStartMs = performance.now();
+  const { IB1_MUSIC_TRACKS } = await import('../public/js/audio/webaudio_mixer.js');
+  const { advanceToCastleNode } = await import('../public/js/game/bloodlines.js');
+
+  const countDomNodes = (el) => {
+    if (!el) return 0;
+    let total = 1;
+    const kids = el.children || [];
+    for (let i = 0; i < kids.length; i += 1) {
+      total += countDomNodes(kids[i]);
+    }
+    return total;
+  };
+
+  let rngSeed = 0x51a7c0de;
+  const deterministicRng = () => {
+    rngSeed = (Math.imul(rngSeed, 1664525) + 1013904223) >>> 0;
+    return rngSeed / 0x100000000;
+  };
+
+  const { doc, canvas, uiRoot } = createMockDOM();
+  const game = new InfinityBladeGame({
+    canvas,
+    uiRoot,
+    storageBackend: makeMemoryStorage(),
+    rng: deterministicRng,
+  });
+
+  await game.boot({ searchParams: '' });
+
+  // Attach live mock WebAudio context + pre-cached track buffers so music crossfades allocate & retire real source nodes
+  let liveMusicSources = 0;
+  const mockTrackBuffer = { duration: 60.0 };
+  for (const spec of Object.values(IB1_MUSIC_TRACKS)) {
+    game.audio.bufferCache.set(spec.url, mockTrackBuffer);
+  }
+  game.audio.ctx = {
+    currentTime: 0,
+    sampleRate: 44100,
+    state: 'running',
+    createGain() {
+      return {
+        gain: {
+          value: 1,
+          cancelScheduledValues() {},
+          setValueAtTime(v) { this.value = v; },
+          linearRampToValueAtTime(v) { this.value = v; },
+          exponentialRampToValueAtTime(v) { this.value = v; },
+          setTargetAtTime(v) { this.value = v; },
+        },
+        connect() {},
+        disconnect() {},
+      };
+    },
+    createBufferSource() {
+      let stopped = false;
+      return {
+        buffer: null,
+        loop: false,
+        playbackRate: { value: 1.0 },
+        onended: null,
+        connect() {},
+        start() { liveMusicSources += 1; },
+        stop() {
+          if (!stopped) {
+            stopped = true;
+            liveMusicSources = Math.max(0, liveMusicSources - 1);
+          }
+        },
+        disconnect() {},
+      };
+    },
+    createBiquadFilter() {
+      return {
+        type: 'lowpass',
+        frequency: {
+          value: 20000,
+          cancelScheduledValues() {},
+          setValueAtTime(v) { this.value = v; },
+          linearRampToValueAtTime(v) { this.value = v; },
+          exponentialRampToValueAtTime(v) { this.value = v; },
+          setTargetAtTime(v) { this.value = v; },
+        },
+        Q: { value: 1 },
+        connect() {},
+        disconnect() {},
+      };
+    },
+    createOscillator() {
+      return {
+        type: 'sine',
+        frequency: {
+          value: 110,
+          setValueAtTime(v) { this.value = v; },
+          linearRampToValueAtTime(v) { this.value = v; },
+          exponentialRampToValueAtTime(v) { this.value = v; },
+        },
+        connect() {},
+        start() {},
+        stop() {},
+        disconnect() {},
+      };
+    },
+    createStereoPanner() {
+      return { pan: { value: 0 }, connect() {}, disconnect() {} };
+    },
+    createBuffer(_ch, len, sr) {
+      const arr = new Float32Array(Math.min(len, 512));
+      return { duration: len / sr, getChannelData: () => arr };
+    },
+  };
+  game.audio.musicFilter = game.audio.ctx.createBiquadFilter();
+  game.audio.musicGain = game.audio.ctx.createGain();
+  game.audio.sfxGain = game.audio.ctx.createGain();
+  game.audio.voGain = game.audio.ctx.createGain();
+  game.audio.ambienceGain = null;
+
+  // Seed slot for rich full-loop combat, magic, store, rebirth & survivor coverage
+  game.slot.prologueCompleted = true;
+  game.slot.bloodline = 1;
+  game.slot.gold = 350_000;
+  game.slot.unspentSkillPoints = 4;
+  game.slot.potions = { small: 4, full: 4 };
+  game.slot.skeletonKeys = 2;
+  if (game.slot.itemProgress.rng_13) {
+    game.slot.itemProgress.rng_13.owned = true;
+    game.slot.equipped.ring = 'rng_13'; // Heal + Fire + Ice ring
+  }
+  syncSaveSlotState(game.slot);
+
+  await game.enterNode('NODE_01', { skipWalk: false });
+  await game.audio.transitionMusicForState({ screen: 'EXPLORATION', nodeId: 'NODE_01', fadeSec: 0.02 });
+
+  // Telemetry & counters across all 10,000 frames
+  const TOTAL_FRAMES = 10_000;
+  const bucketStepMs = new Float64Array(10);
+  let domNodesAt1000 = 0;
+  let domNodesAt10000 = 0;
+  let peakDomNodes = 0;
+  let maxActiveMusicNodes = 0;
+  let minObservedMusicNodes = Infinity;
+
+  const combatCoverage = {
+    slashes: 0,
+    parries: 0,
+    blocks: 0,
+    dodgesLeft: 0,
+    dodgesRight: 0,
+    stabs: 0,
+    clashWins: 0,
+    magics: 0,
+    supers: 0,
+    storeToggles: 0,
+    cutscenesPlayed: 0,
+    rebirthCompleted: false,
+    survivorWavesCleared: 0,
+    roomsVisited: new Set(['NODE_01']),
+  };
+
+  const fireCircleStroke2D = Array.from({ length: 25 }, (_, i) => {
+    const th = (i / 24) * Math.PI * 2;
+    return { x: 480 + 110 * Math.cos(th), y: 320 + 110 * Math.sin(th) };
+  });
+
+  const assertFiniteFrameState = (f, camStep) => {
+    const s = game.slot;
+    assert.ok(
+      Number.isFinite(s.gold) &&
+        Number.isFinite(s.currentLevelXP ?? 0) &&
+        Number.isFinite(s.level) &&
+        Number.isFinite(s.currentHP) &&
+        Number.isFinite(s.maxHP) &&
+        Number.isFinite(s.bloodline) &&
+        s.maxHP > 0,
+      `Frame ${f}: non-finite slot stat (${JSON.stringify({ gold: s.gold, xp: s.currentLevelXP, level: s.level, hp: s.currentHP, maxHP: s.maxHP })})`
+    );
+    const cam = game.renderer.camera;
+    const eye = camStep?.eye || cam.eye;
+    const look = camStep?.target || camStep?.lookAt || cam.lookAt || cam.target || [0, 1, 0];
+    const fov = camStep?.fov ?? cam.fov ?? cam.fovDeg ?? 45;
+    assert.ok(
+      Number.isFinite(game.renderer.elapsedTime) &&
+        Number.isFinite(fov) &&
+        Number.isFinite(eye[0]) &&
+        Number.isFinite(eye[1]) &&
+        Number.isFinite(eye[2]) &&
+        Number.isFinite(look[0]) &&
+        Number.isFinite(look[1]) &&
+        Number.isFinite(look[2]),
+      `Frame ${f}: non-finite renderer/camera state (elapsed=${game.renderer.elapsedTime}, fov=${fov}, eye=${JSON.stringify(eye)}, look=${JSON.stringify(look)})`
+    );
+    const fsm = game.combatFSM;
+    if (fsm) {
+      assert.ok(
+        Number.isFinite(fsm.battleTimeSec) &&
+          Number.isFinite(fsm.stateTimerSec) &&
+          Number.isFinite(fsm.worldTimeScale) &&
+          Number.isFinite(fsm.superMeter) &&
+          Number.isFinite(fsm.player.hp) &&
+          Number.isFinite(fsm.player.maxHP) &&
+          Number.isFinite(fsm.player.shieldHP) &&
+          Number.isFinite(fsm.titan.hp) &&
+          Number.isFinite(fsm.titan.maxHP),
+        `Frame ${f}: non-finite CombatFSM stat/timer`
+      );
+    }
+    if (game.survivorSession) {
+      assert.ok(
+        Number.isFinite(game.survivorSession.persistentHP) &&
+          Number.isFinite(game.survivorSession.maxHP) &&
+          Number.isFinite(game.survivorSession.wave),
+        `Frame ${f}: non-finite SurvivorSession state`
+      );
+    }
+  };
+
+  for (let frame = 1; frame <= TOTAL_FRAMES; frame += 1) {
+    game.audio.ctx.currentTime = frame * FIXED_DT;
+
+    /* ---------------------------------------------------------------------- */
+    /* Scheduled Multi-Phase Gameplay Transitions Across 10,000 Frames        */
+    /* ---------------------------------------------------------------------- */
+
+    // Band 1 (1..1000): Initial Duel + Cutscene + Multi-room Exploration + Store Hydration -> Settle in NODE_04 at frame 1000
+    if (frame === 20) {
+      await game.engageCurrentEncounter({ skipIntro: true });
+      game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+      game.combatFSM.titan.hp = 10;
+      game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+      combatCoverage.slashes += 1;
+    } else if (frame === 210) {
+      await game.continueAfterVictoryModal();
+      game.panExplorationCamera(32, -6);
+    } else if (frame === 240) {
+      combatCoverage.cutscenesPlayed += 1;
+      game.playCutscene(CUTSCENES.SCENE_02_BLOODLINE_VOW, () => {});
+      await game.audio.transitionMusicForState({ screen: 'PROLOGUE_VOW', nodeId: 'NODE_01', fadeSec: 0.02 });
+    } else if (frame === 500) {
+      game.ui.emit('CUTSCENE_COMPLETE', {});
+      advanceToCastleNode(game.slot, 'NODE_02');
+      await game.enterNode('NODE_02', { skipWalk: false });
+      combatCoverage.roomsVisited.add('NODE_02');
+      await game.audio.transitionMusicForState({ screen: 'EXPLORATION', nodeId: 'NODE_02', fadeSec: 0.02 });
+    } else if (frame === 760) {
+      const chestProp = game.sceneActors.worldProps.find((p) => p.kind === 'chest');
+      if (chestProp) {
+        game.handleCollectWorldLoot(chestProp.id, 'chest');
+      }
+      advanceToCastleNode(game.slot, 'NODE_03A');
+      combatCoverage.roomsVisited.add('NODE_03A');
+      advanceToCastleNode(game.slot, 'NODE_04');
+      await game.enterNode('NODE_04', { skipWalk: true });
+      combatCoverage.roomsVisited.add('NODE_04');
+      await game.audio.transitionMusicForState({ screen: 'EXPLORATION', nodeId: 'NODE_04', fadeSec: 0.02 });
+    } else if (frame === 830) {
+      // First Store/Inventory round-trip before frame 1000 so screen containers are hydrated at baseline
+      combatCoverage.storeToggles += 1;
+      await game.openCharacterStore({ returnScreen: UI_SCREENS.EXPLORATION });
+      await game.audio.transitionMusicForState({ screen: 'CHARACTER_STORE', nodeId: 'NODE_04', fadeSec: 0.02 });
+      game.ui.emit('ROTATE_KNIGHT_TURNTABLE', { deltaRad: 0.35 });
+    } else if (frame === 910) {
+      await game.enterNode('NODE_04', { skipWalk: true });
+      await game.audio.transitionMusicForState({ screen: 'EXPLORATION', nodeId: 'NODE_04', fadeSec: 0.02 });
+    }
+
+    // Band 2 (1001..4100): Store/Inventory Toggle + Full Combat Duel (Block, Dodge, Parry, Slash, Stab, Clash, Magic, Super, Sheathe)
+    else if (frame === 1020) {
+      combatCoverage.storeToggles += 1;
+      await game.openCharacterStore({ returnScreen: UI_SCREENS.EXPLORATION });
+      await game.audio.transitionMusicForState({ screen: 'CHARACTER_STORE', nodeId: 'NODE_04', fadeSec: 0.02 });
+      game.ui.emit('BUY_ITEM', { itemId: 'wpn_02' });
+      game.ui.emit('ALLOCATE_STAT_POINT', { stat: 'health' });
+      game.ui.emit('ROTATE_KNIGHT_TURNTABLE', { deltaRad: 0.45 });
+    } else if (frame === 1160) {
+      await game.enterNode('NODE_04', { skipWalk: true });
+      await game.engageCurrentEncounter({ skipIntro: false });
+      game.combatFSM.titan.maxHP = 50_000;
+      game.combatFSM.titan.hp = 50_000;
+      game.combatFSM.stateTimerSec = 20.0;
+      await game.audio.transitionMusicForState({
+        screen: 'COMBAT',
+        nodeId: 'NODE_04',
+        titanId: game.combatFSM.titan.id,
+        fadeSec: 0.02,
+      });
+    } else if (frame === 1260) {
+      // 1) Shield Block vs Titan weapon strike
+      game.combatFSM.handleIntent({ type: 'BLOCK_START' });
+      game.combatFSM.startTitanChain([
+        {
+          moveName: 'Soak Guard Strike',
+          attackCategory: 'WEAPON_LIGHT',
+          trajectory: 'L -> R',
+          windupDurationSec: 0.42,
+          parryable: true,
+          blockBehavior: 'BLOCKABLE',
+          shieldDrainPoints: 1,
+          triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+        },
+      ]);
+    } else if (frame === 1340) {
+      game.combatFSM.handleIntent({ type: 'BLOCK_END' });
+      combatCoverage.blocks = game.combatFSM.metrics.blocks;
+      // 2) Left & Right Dodges -> DODGE_BREAK + 4-hit directional slash chain
+      game.combatFSM.startTitanChain([
+        {
+          moveName: 'Soak Shield Bash',
+          attackCategory: 'SHIELD_BASH',
+          trajectory: 'Center',
+          windupDurationSec: 0.45,
+          parryable: false,
+          blockBehavior: 'UNBLOCKABLE',
+          triggersBreakOnDefense: { parry: false, dodge: true, block: false },
+        },
+      ]);
+    } else if (frame === 1352) {
+      game.combatFSM.handleIntent({ type: 'DODGE_START', side: 'LEFT' });
+      combatCoverage.dodgesLeft += 1;
+    } else if (frame === 1390) {
+      game.combatFSM.handleIntent({ type: 'DODGE_END', side: 'LEFT' });
+      // Also exercise RIGHT dodge cleanly
+      game.combatFSM.handleIntent({ type: 'DODGE_START', side: 'RIGHT' });
+      combatCoverage.dodgesRight += 1;
+    } else if (frame === 1415) {
+      game.combatFSM.handleIntent({ type: 'DODGE_END', side: 'RIGHT' });
+      game.combatFSM._enterBreakWindow('DODGE_BREAK', 3.5, 6);
+    } else if (frame === 1425 || frame === 1455 || frame === 1485 || frame === 1515) {
+      const dirs = [DIR.L, DIR.R, DIR.U, DIR.D];
+      const d = dirs[((frame - 1425) / 30) | 0];
+      game.combatFSM.slashBuffer.reset();
+      game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+      combatCoverage.slashes += 1;
+    } else if (frame === 1560) {
+      // 3) Real Directional Parry -> PARRY_BREAK -> 5-Hit ULTRA Combo
+      game.combatFSM.clashCooldownSec = 10.0; // Hold clash for dedicated step 5
+      game.combatFSM.startTitanChain([
+        {
+          moveName: 'Soak Overhead Cleave',
+          attackCategory: 'WEAPON_HEAVY',
+          trajectory: 'Up -> Down',
+          windupDurationSec: 0.50,
+          parryable: true,
+          blockBehavior: 'BLOCKABLE',
+          triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+        },
+      ]);
+    } else if (frame === 1584) {
+      // Opposing Upward parry (`DIR.U`) against `'Up -> Down'`!
+      game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.U, vector: DIR_VECTORS[DIR.U] });
+      combatCoverage.parries = game.combatFSM.metrics.parries;
+    } else if (frame === 1605) {
+      if (game.combatFSM.state !== DUEL_STATES.BREAK_STUN_WINDOW) {
+        game.combatFSM._enterBreakWindow('PARRY_BREAK', 4.0, 6);
+      }
+    } else if (frame === 1615 || frame === 1645 || frame === 1675 || frame === 1705 || frame === 1735) {
+      // 5-Hit ULTRA alternating diagonal combo (`UL, DR, UR, DL, L`)
+      const ultraDirs = [DIR.UL, DIR.DR, DIR.UR, DIR.DL, DIR.L];
+      const d = ultraDirs[((frame - 1615) / 30) | 0];
+      game.combatFSM.slashBuffer.reset();
+      game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+      combatCoverage.slashes += 1;
+    } else if (frame === 1820) {
+      // 4) Stab Opportunity Reticle -> Piercing Stab!
+      game.combatFSM.stabManager.spawnSequence([{ socket: 'chest' }], 1.0);
+      game.combatFSM._enterState(DUEL_STATES.STAB_OPPORTUNITY, 0.90);
+    } else if (frame === 1830) {
+      game.ui.emit('TAP_STAB_RETICLE', {});
+      combatCoverage.stabs = game.combatFSM.metrics.stabs;
+    } else if (frame === 1900) {
+      // 5) Sword Clash QTE (`clashChanceOnParry: 1.0`) -> Rapid `TAP_SWORD_CLASH` Win!
+      game.combatFSM._enterNeutralStandoff(5.0);
+      game.combatFSM.clashCooldownSec = 0;
+      game.combatFSM.startTitanChain([
+        {
+          moveName: 'Soak Clash Heavy',
+          attackCategory: 'WEAPON_HEAVY',
+          trajectory: 'Up -> Down',
+          windupDurationSec: 0.50,
+          clashChanceOnParry: 1.0,
+          parryable: true,
+          blockBehavior: 'BLOCKABLE',
+          triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+        },
+      ]);
+    } else if (frame === 1924) {
+      game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.U, vector: DIR_VECTORS[DIR.U] });
+      combatCoverage.parries = game.combatFSM.metrics.parries;
+    } else if (frame >= 1930 && frame <= 2010 && frame % 8 === 0) {
+      if (game.combatFSM?.state === DUEL_STATES.SWORD_CLASH_QTE) {
+        game.ui.emit('TAP_SWORD_CLASH', {});
+        if (game.combatFSM.state !== DUEL_STATES.SWORD_CLASH_QTE) {
+          combatCoverage.clashWins += 1;
+        }
+      }
+    } else if (frame === 2100) {
+      // 6) Magic Rune Canvas (`0.12x` slow-mo) -> Cast Fire (`O`) Rune!
+      game.combatFSM._enterNeutralStandoff(5.0);
+      game.combatFSM.magicController.cooldownRemainingSec = 0;
+      game.ui.emit('OPEN_MAGIC_CANVAS', {});
+    } else if (frame === 2120) {
+      game.ui.emit('SUBMIT_MAGIC_RUNE_STROKES', { strokes: [fireCircleStroke2D] });
+      combatCoverage.magics = game.combatFSM.metrics.magicsUsed;
+    } else if (frame === 2240) {
+      // 7) Super Activation (`superMeter = 100` -> `TRIGGER_SUPER` -> Slow-Mo Slashes)!
+      game.combatFSM._enterNeutralStandoff(5.0);
+      game.combatFSM.superMeter = 100;
+      game.ui.emit('TRIGGER_SUPER', {});
+      combatCoverage.supers = game.combatFSM.metrics.supersUsed;
+    } else if (frame >= 2275 && frame <= 2365 && frame % 18 === 0) {
+      if (game.combatFSM?.state === DUEL_STATES.SUPER_SEQUENCE || game.combatFSM?.state === DUEL_STATES.BREAK_STUN_WINDOW) {
+        const d = ((frame / 18) | 0) % 2 === 0 ? DIR.L : DIR.R;
+        game.combatFSM.slashBuffer.reset();
+        game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+        combatCoverage.slashes += 1;
+      }
+    } else if (frame === 2480) {
+      // 8) Finish NODE_04 Titan -> 1.75s Finishing Bonus + 0.95s Victory Sheathe -> Victory Modal!
+      game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+      game.combatFSM.titan.hp = 10;
+      game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+    } else if (frame === 2700) {
+      await game.continueAfterVictoryModal();
+      await game.audio.transitionMusicForState({ screen: 'EXPLORATION', nodeId: 'NODE_04', fadeSec: 0.02 });
+    } else if (frame === 3200) {
+      // Second Store/Inventory round-trip
+      combatCoverage.storeToggles += 1;
+      await game.openCharacterStore({ returnScreen: UI_SCREENS.EXPLORATION });
+      await game.audio.transitionMusicForState({ screen: 'CHARACTER_STORE', nodeId: 'NODE_04', fadeSec: 0.02 });
+      game.ui.emit('ALLOCATE_STAT_POINT', { stat: 'attack' });
+    } else if (frame === 3500) {
+      await game.enterNode('NODE_04', { skipWalk: true });
+    }
+
+    // Band 3 (4100..5500): Player Defeat -> Rebirth Bloodline Transition (BL 1 -> BL 2)
+    else if (frame === 4100) {
+      await game.enterNode('NODE_03B', { autoEngage: true, skipIntro: true });
+      combatCoverage.roomsVisited.add('NODE_03B');
+      game.combatFSM._applyTitanHitToPlayer(999_999, 0, null, 'SOAK_REBIRTH');
+    } else if (frame === 4160) {
+      combatCoverage.cutscenesPlayed += 1;
+      game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
+    } else if (frame === 4460) {
+      game.ui.emit('CUTSCENE_COMPLETE', {});
+    } else if (frame === 4560) {
+      game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+    } else if (frame === 4860) {
+      if (game.phase === 'CUTSCENE') {
+        combatCoverage.cutscenesPlayed += 1;
+        game.ui.emit('CUTSCENE_COMPLETE', {});
+      }
+      combatCoverage.rebirthCompleted = game.slot.bloodline >= 2;
+      combatCoverage.roomsVisited.add(game.slot.currentNodeId);
+    }
+
+    // Band 4 (5600..9000): Survivor Arena Waves 1 -> 3 + Between-Wave Store Toggle
+    else if (frame === 5600) {
+      await game.startSurvivorMode();
+      combatCoverage.roomsVisited.add('ARENA_COLISEUM');
+      await game.audio.transitionMusicForState({
+        screen: 'COMBAT',
+        nodeId: 'ARENA_COLISEUM',
+        titanId: game.combatFSM.titan.id,
+        fadeSec: 0.02,
+      });
+    } else if (frame === 5950 || frame === 7050 || frame === 8150) {
+      // Slay current Survivor wave Titan -> Finishing Bonus -> Wave Banner
+      if (game.combatFSM) {
+        game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+        game.combatFSM.titan.hp = 10;
+        game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+        combatCoverage.slashes += 1;
+        combatCoverage.survivorWavesCleared += 1;
+      }
+    } else if (frame === 6200) {
+      await game._launchNextSurvivorWave();
+    } else if (frame === 7300) {
+      // Between-wave Store toggle inside Survivor Mode!
+      combatCoverage.storeToggles += 1;
+      await game.openCharacterStore({ returnScreen: UI_SCREENS.ARENA_PVP });
+    } else if (frame === 7420) {
+      game.ui.emit('CLOSE_CHARACTER_HUB', {});
+      await game._launchNextSurvivorWave();
+    }
+
+    // Band 5 (8900..10000): Bloodline-2 Campaign Duel Victory + Store Check -> Clean Return to NODE_04 Exploration Matching Frame 1000 State
+    else if (frame === 8900) {
+      game.survivorSession = null;
+      game.mpMatch = null;
+      await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+      game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+      game.combatFSM.titan.hp = 10;
+      game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+      combatCoverage.slashes += 1;
+    } else if (frame === 9120) {
+      await game.continueAfterVictoryModal();
+      advanceToCastleNode(game.slot, 'NODE_02');
+      advanceToCastleNode(game.slot, 'NODE_03A');
+      advanceToCastleNode(game.slot, 'NODE_04');
+      await game.openCharacterStore({ returnScreen: UI_SCREENS.EXPLORATION });
+      combatCoverage.storeToggles += 1;
+    } else if (frame === 9200) {
+      await game.enterNode('NODE_04', { skipWalk: true });
+      await game.audio.transitionMusicForState({ screen: 'EXPLORATION', nodeId: 'NODE_04', fadeSec: 0.02 });
+    } else if (frame === 9500) {
+      game.panExplorationCamera(-24, 5);
+    }
+
+    /* ---------------------------------------------------------------------- */
+    /* Timed 60 Hz Step + Per-Frame Finite & Music Node Bounds                */
+    /* ---------------------------------------------------------------------- */
+
+    const bucketIdx = Math.min(9, ((frame - 1) / 1000) | 0);
+    const t0 = performance.now();
+    const camStep = game.stepFrame(FIXED_DT);
+    bucketStepMs[bucketIdx] += performance.now() - t0;
+
+    assertFiniteFrameState(frame, camStep);
+
+    const activeMusicNodes = game.audio.getActiveMusicNodeCount();
+    if (activeMusicNodes > maxActiveMusicNodes) maxActiveMusicNodes = activeMusicNodes;
+    if (activeMusicNodes < minObservedMusicNodes) minObservedMusicNodes = activeMusicNodes;
+    assert.ok(
+      activeMusicNodes <= 2 && liveMusicSources <= 2,
+      `Frame ${frame}: active music nodes exceeded cap <= 2 (activeMusicNodes=${activeMusicNodes}, liveMusicSources=${liveMusicSources})`
+    );
+
+    if (frame % 250 === 0 || frame === 1000 || frame === TOTAL_FRAMES) {
+      const domCount = countDomNodes(doc.body);
+      if (domCount > peakDomNodes) peakDomNodes = domCount;
+      if (frame === 1000) domNodesAt1000 = domCount;
+      if (frame === TOTAL_FRAMES) domNodesAt10000 = domCount;
+    }
+  }
+
+  const totalElapsedMs = performance.now() - testStartMs;
+  const totalStepMs = bucketStepMs.reduce((a, b) => a + b, 0);
+  const domDelta = Math.abs(domNodesAt10000 - domNodesAt1000);
+
+  // 1) Verify all gameplay subsystems were genuinely exercised during the 10,000-frame soak
+  assert.ok(combatCoverage.roomsVisited.size >= 4, `Expected >= 4 rooms visited, got ${combatCoverage.roomsVisited.size}`);
+  assert.ok(combatCoverage.cutscenesPlayed >= 2, `Expected >= 2 cutscenes played, got ${combatCoverage.cutscenesPlayed}`);
+  assert.ok(combatCoverage.slashes >= 10, `Expected >= 10 slashes landed, got ${combatCoverage.slashes}`);
+  assert.ok(combatCoverage.parries >= 2, `Expected >= 2 parries landed, got ${combatCoverage.parries}`);
+  assert.ok(combatCoverage.blocks >= 1, `Expected >= 1 shield block, got ${combatCoverage.blocks}`);
+  assert.ok(combatCoverage.dodgesLeft >= 1 && combatCoverage.dodgesRight >= 1, 'Expected both LEFT and RIGHT dodges');
+  assert.ok(combatCoverage.stabs >= 1, `Expected >= 1 stab landed, got ${combatCoverage.stabs}`);
+  assert.ok(combatCoverage.clashWins >= 1, `Expected >= 1 Sword Clash QTE win, got ${combatCoverage.clashWins}`);
+  assert.ok(combatCoverage.magics >= 1, `Expected >= 1 magic rune spell cast, got ${combatCoverage.magics}`);
+  assert.ok(combatCoverage.supers >= 1, `Expected >= 1 Super activation, got ${combatCoverage.supers}`);
+  assert.ok(combatCoverage.storeToggles >= 3, `Expected >= 3 Store/Inventory toggles, got ${combatCoverage.storeToggles}`);
+  assert.equal(combatCoverage.rebirthCompleted, true, 'Expected Rebirth Bloodline transition (BL 1 -> BL 2)');
+  assert.equal(combatCoverage.survivorWavesCleared, 3, 'Expected 3 Survivor waves cleared');
+
+  // 2) Bounded DOM node count: |domNodes(frame 10000) - domNodes(frame 1000)| <= 20
+  assert.ok(
+    domDelta <= 20,
+    `DOM node drift exceeded <= 20 budget: frame1000=${domNodesAt1000}, frame10000=${domNodesAt10000}, |delta|=${domDelta}, peak=${peakDomNodes}`
+  );
+
+  // 3) Bounded active music nodes (<= 2) with verified live source creation
+  assert.ok(maxActiveMusicNodes >= 1 && maxActiveMusicNodes <= 2, `Expected 1..2 active music nodes, got ${maxActiveMusicNodes}`);
+
+  // 4) Steady O(1) step latency (no quadratic GC/array cliff) & total test runtime < 3.5s
+  const earlyMedianMs = [bucketStepMs[0], bucketStepMs[1], bucketStepMs[2]].sort((a, b) => a - b)[1];
+  const finalBucketMs = bucketStepMs[9];
+  assert.ok(
+    finalBucketMs <= Math.max(earlyMedianMs * 3.0, 250),
+    `Step latency degraded across 10,000 frames: earlyMedian=${earlyMedianMs.toFixed(2)}ms vs bucket10=${finalBucketMs.toFixed(2)}ms`
+  );
+  assert.ok(
+    totalElapsedMs < 3500,
+    `10,000-frame soak exceeded < 3500ms wall-clock budget (took ${totalElapsedMs.toFixed(1)}ms; pure stepFrame=${totalStepMs.toFixed(1)}ms)`
+  );
+
+  game.destroy();
+});
+

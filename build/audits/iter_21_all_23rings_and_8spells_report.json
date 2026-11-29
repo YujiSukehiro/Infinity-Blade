@@ -1,0 +1,319 @@
+{
+  "trilogySummary": {
+    "armorsVerified": 9,
+    "helmetsVerified": 41,
+    "weaponsVerified": 54,
+    "shieldsVerified": 29,
+    "ringsVerified": 23,
+    "totalEquipmentModelsVerified": 156,
+    "spellsVerified": 8
+  },
+  "ringsRendered": 23,
+  "spellsRendered": 8,
+  "totalGridCells": 32,
+  "ringArmorPairingsAudited": 207,
+  "minRingEffRSpan": 0.5963,
+  "minInnerBoreRadiusWornMm": 8.77,
+  "minAdjacentFingerCenterDistMm": 30.0,
+  "failures": [],
+  "previewPath": "build/previews/iter21_all_23rings_and_8spells_sheet.png",
+  "elapsedSec": 13.86,
+  "rings": [
+    {
+      "id": "rng_01",
+      "name": "Shattered Circle",
+      "spells": "Ice1",
+      "triangles": 8272,
+      "effRSpan": 0.5963,
+      "maxEmissive": 0.462,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_01"
+    },
+    {
+      "id": "rng_02",
+      "name": "Ring of Flames",
+      "spells": "Fire1",
+      "triangles": 8064,
+      "effRSpan": 0.6008,
+      "maxEmissive": 0.504,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_02"
+    },
+    {
+      "id": "rng_03",
+      "name": "Lightning Round",
+      "spells": "Shock1",
+      "triangles": 7944,
+      "effRSpan": 0.6008,
+      "maxEmissive": 0.504,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_03"
+    },
+    {
+      "id": "rng_04",
+      "name": "Rusty Ring",
+      "spells": "Heal1",
+      "triangles": 8272,
+      "effRSpan": 0.5963,
+      "maxEmissive": 0.486,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_04"
+    },
+    {
+      "id": "rng_05",
+      "name": "Ring of Elements",
+      "spells": "Fire1+Ice1+Shock1",
+      "triangles": 8264,
+      "effRSpan": 0.6008,
+      "maxEmissive": 0.504,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_05"
+    },
+    {
+      "id": "rng_06",
+      "name": "Shield Halo",
+      "spells": "Heal2+Shield1",
+      "triangles": 8760,
+      "effRSpan": 0.6008,
+      "maxEmissive": 0.504,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_06"
+    },
+    {
+      "id": "rng_07",
+      "name": "Venom Ring",
+      "spells": "Poison2+Fire1+Shield1",
+      "triangles": 10784,
+      "effRSpan": 0.6008,
+      "maxEmissive": 0.504,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_07"
+    },
+    {
+      "id": "rng_08",
+      "name": "Frozen Band",
+      "spells": "Ice2+Heal1+Shield1",
+      "triangles": 8512,
+      "effRSpan": 0.5963,
+      "maxEmissive": 0.504,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_08"
+    },
+    {
+      "id": "rng_09",
+      "name": "Gridiron",
+      "spells": "Light2+Shield2",
+      "triangles": 8392,
+      "effRSpan": 0.5963,
+      "maxEmissive": 0.504,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_09"
+    },
+    {
+      "id": "rng_10",
+      "name": "The Conduit",
+      "spells": "Heal2+Fire2+Poison2",
+      "triangles": 8264,
+      "effRSpan": 0.6008,
+      "maxEmissive": 0.504,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_01"
+    },
+    {
+      "id": "rng_11",
+      "name": "Zeus Loop",
+      "spells": "Shock3+Shield2",
+      "triangles": 8216,
+      "effRSpan": 0.6008,
+      "maxEmissive": 0.504,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_02"
+    },
+    {
+      "id": "rng_12",
+      "name": "Circle of Life",
+      "spells": "Heal3+Shield2",
+      "triangles": 10296,
+      "effRSpan": 0.6008,
+      "maxEmissive": 0.474,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_03"
+    },
+    {
+      "id": "rng_13",
+      "name": "Ring of Ice and Fire",
+      "spells": "Heal3+Fire3+Ice3",
+      "triangles": 8216,
+      "effRSpan": 0.6008,
+      "maxEmissive": 0.78,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_04"
+    },
+    {
+      "id": "rng_14",
+      "name": "Jade Band",
+      "spells": "Poison4",
+      "triangles": 8272,
+      "effRSpan": 0.5963,
+      "maxEmissive": 0.504,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_05"
+    },
+    {
+      "id": "rng_15",
+      "name": "Cryo Loop",
+      "spells": "Ice4+Heal3",
+      "triangles": 8296,
+      "effRSpan": 0.6008,
+      "maxEmissive": 0.504,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_06"
+    },
+    {
+      "id": "rng_16",
+      "name": "Soulless Circle",
+      "spells": "Dark4+Poison4+Fire4",
+      "triangles": 8432,
+      "effRSpan": 0.5963,
+      "maxEmissive": 0.504,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_07"
+    },
+    {
+      "id": "rng_17",
+      "name": "Dragoor Scale",
+      "spells": "Heal4+Fire4",
+      "triangles": 8288,
+      "effRSpan": 0.6008,
+      "maxEmissive": 0.504,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_08"
+    },
+    {
+      "id": "rng_18",
+      "name": "Kward",
+      "spells": "Heal5",
+      "triangles": 7944,
+      "effRSpan": 0.6008,
+      "maxEmissive": 0.474,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_09"
+    },
+    {
+      "id": "rng_19",
+      "name": "Fire Circle",
+      "spells": "Fire6+Poison6+Heal4",
+      "triangles": 8496,
+      "effRSpan": 0.6008,
+      "maxEmissive": 0.792,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_01"
+    },
+    {
+      "id": "rng_20",
+      "name": "Illuminatus",
+      "spells": "Fire5+Ice5+Shield5",
+      "triangles": 7256,
+      "effRSpan": 0.6008,
+      "maxEmissive": 0.706,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_02"
+    },
+    {
+      "id": "rng_21",
+      "name": "The Cog",
+      "spells": "Light5",
+      "triangles": 21896,
+      "effRSpan": 0.5963,
+      "maxEmissive": 0.828,
+      "innerBoreRadiusWornMm": 8.77,
+      "insetArmorId": "arm_03"
+    },
+    {
+      "id": "rng_22",
+      "name": "Thorne",
+      "spells": "Heal5+Shock6+Dark6",
+      "triangles": 8532,
+      "effRSpan": 0.5963,
+      "maxEmissive": 0.844,
+      "innerBoreRadiusWornMm": 9.32,
+      "insetArmorId": "arm_04"
+    },
+    {
+      "id": "rng_23",
+      "name": "Dark Halo",
+      "spells": "Signet",
+      "triangles": 7376,
+      "effRSpan": 0.5963,
+      "maxEmissive": 0.684,
+      "innerBoreRadiusWornMm": 10.12,
+      "insetArmorId": "arm_05"
+    }
+  ],
+  "spells": [
+    {
+      "constructId": "vfx_spell_01_fire",
+      "spellId": "fire",
+      "glyph": "O",
+      "armorId": "arm_07",
+      "ringId": "rng_02",
+      "constructTriangles": 7480
+    },
+    {
+      "constructId": "vfx_spell_02_ice",
+      "spellId": "ice",
+      "glyph": "7 / |",
+      "armorId": "arm_08",
+      "ringId": "rng_08",
+      "constructTriangles": 1348
+    },
+    {
+      "constructId": "vfx_spell_03_shock",
+      "spellId": "shock",
+      "glyph": "/_/",
+      "armorId": "arm_03",
+      "ringId": "rng_03",
+      "constructTriangles": 4624
+    },
+    {
+      "constructId": "vfx_spell_04_poison",
+      "spellId": "poison",
+      "glyph": "X",
+      "armorId": "arm_05",
+      "ringId": "rng_07",
+      "constructTriangles": 11120
+    },
+    {
+      "constructId": "vfx_spell_05_light",
+      "spellId": "light",
+      "glyph": "/\\",
+      "armorId": "arm_06",
+      "ringId": "rng_20",
+      "constructTriangles": 2888
+    },
+    {
+      "constructId": "vfx_spell_06_dark",
+      "spellId": "dark",
+      "glyph": "\\/",
+      "armorId": "arm_09",
+      "ringId": "rng_23",
+      "constructTriangles": 3112
+    },
+    {
+      "constructId": "vfx_spell_07_heal",
+      "spellId": "heal",
+      "glyph": "|_|",
+      "armorId": "arm_02",
+      "ringId": "rng_10",
+      "constructTriangles": 8928
+    },
+    {
+      "constructId": "vfx_spell_08_shield",
+      "spellId": "shield",
+      "glyph": "n / ||",
+      "armorId": "arm_04",
+      "ringId": "rng_16",
+      "constructTriangles": 2032
+    }
+  ]
+}

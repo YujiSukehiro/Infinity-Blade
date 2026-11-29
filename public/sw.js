@@ -74,6 +74,7 @@ const CORE_SHELL_ASSETS = [
   "./js/game/cutscene_director.js",
   "./js/game/progression_xp.js",
   "./js/game/save_system.js",
+  "./js/input/gamepad_controller.js",
   "./js/qa/human_playtest_bot.js",
   "./js/ui/arena_pvp_hud.js",
   "./js/ui/character_store_ui.js",

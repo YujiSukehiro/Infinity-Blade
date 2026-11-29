@@ -1,10 +1,10 @@
 {
-  "sharedClipCount": 169,
+  "sharedClipCount": 176,
   "characterGlbCount": 37,
-  "totalAnimationsAudited": 2642,
+  "totalAnimationsAudited": 2680,
   "sharedSummary": {
     "file": "forge_shared_clips.glb",
-    "clipCount": 169,
+    "clipCount": 176,
     "worstFootY": -0.0062,
     "worstLoopSeamQ": 0.0,
     "worstLoopSeamT": 0.0,
@@ -1084,9 +1084,23 @@
       "heavySpineTorqueDeg": null
     },
     "Mech_Turret_Spin": {
-      "duration": 1.3,
-      "maxOmegaRadS": 25.034,
-      "minFootY": -0.0032,
+      "duration": 1.52,
+      "maxOmegaRadS": 15.128,
+      "minFootY": -0.005,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Mech_Laser_Cannon": {
+      "duration": 1.56,
+      "maxOmegaRadS": 19.743,
+      "minFootY": -0.005,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Mech_Jet_Leap_Slam": {
+      "duration": 1.66,
+      "maxOmegaRadS": 21.207,
+      "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
@@ -1168,6 +1182,41 @@
       "heavySpineTorqueDeg": null
     },
     "Intro_Taunt_Ealoseum": {
+      "duration": 1.84,
+      "maxOmegaRadS": 8.83,
+      "minFootY": -0.0047,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Boss_Intro_Raidriar": {
+      "duration": 1.88,
+      "maxOmegaRadS": 7.144,
+      "minFootY": -0.0025,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Boss_Intro_ZeroMech": {
+      "duration": 1.92,
+      "maxOmegaRadS": 9.273,
+      "minFootY": -0.0048,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Boss_Intro_Gortoel": {
+      "duration": 1.96,
+      "maxOmegaRadS": 9.759,
+      "minFootY": -0.0047,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Boss_Intro_Kuero": {
+      "duration": 1.76,
+      "maxOmegaRadS": 11.948,
+      "minFootY": -0.005,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Boss_Intro_Ealoseum": {
       "duration": 1.84,
       "maxOmegaRadS": 8.83,
       "minFootY": -0.0047,

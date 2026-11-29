@@ -236,6 +236,9 @@ def main() -> None:
     if "--only-iter20-sheet" in sys.argv:
         render_iter20_dual_wield_and_giant_disarm_sheet()
         return
+    if "--only-iter21-sheet" in sys.argv:
+        render_iter21_boss_big_moves_and_zeromech_sheet()
+        return
     t0 = time.perf_counter()
     shared_path = WORKSPACE / "public" / "assets" / "models" / "characters" / "forge_shared_clips.glb"
     arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
@@ -311,6 +314,8 @@ def main() -> None:
         render_iter19_8way_directional_slashes_sheet()
     if "--render-iter20-sheet" in sys.argv:
         render_iter20_dual_wield_and_giant_disarm_sheet()
+    if "--render-iter21-sheet" in sys.argv:
+        render_iter21_boss_big_moves_and_zeromech_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -2460,6 +2465,195 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
         f"(min_dual_arc_r={min_dual_arc_r:.1f}deg, min_dual_arc_l={min_dual_arc_l:.1f}deg, "
         f"min_dual_torso_clr={min_dual_torso_clr:.3f}m, min_stomp_hoist={min_stomp_hoist_m:.3f}m, "
         f"max_buried_drift={max_buried_drift_m:.4f}m) in {time.perf_counter() - t0:.2f}s"
+    )
+
+
+def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
+    """
+    Cycle 21 (`#315` Section 4):
+      1. Quantitatively audits *Zero Mech* (`titan_28`) across `Boss_Intro_ZeroMech`, `Mech_Laser_Cannon`,
+         `Mech_Turret_Spin` (`>= 180.0 deg` one-way turret/chest yaw sweep), and `Mech_Jet_Leap_Slam`
+         (`>= 0.28m` normalized jet-boost apex -> grounded crater slam with `min_foot_y >= -0.025m`).
+      2. Quantitatively audits Deathless Sovereigns: *Raidriar* (`titan_07`) `GodKing_Infinity_Flurry`,
+         *Archarin* (`titan_08`) `Combo_Finish_Ultra`, *Kuero* (`titan_21`) `Boss_Intro_Kuero`, and
+         *Gortoel* (`titan_25`) `Boss_Intro_Gortoel`.
+      3. Renders `build/previews/iter21_boss_big_moves_and_zeromech_sheet.png` (`2048 x 1024`, `4 x 2` = 8 PBR cells @ `2x SSAA`).
+    """
+    from PIL import Image, ImageDraw
+
+    t0 = time.perf_counter()
+    catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
+    by_id = {t["id"]: t for t in catalog.get("titans", [])}
+    eq_cache: Dict[str, List[Dict]] = {}
+    fallbacks = {
+        "prop_skeleton_pillar": "wpn_giant_pillar",
+        "prop_stone_pillar": "wpn_giant_pillar",
+        "prop_tree_trunk": "wpn_giant_club",
+    }
+
+    def get_eq(item_id: str | None):
+        if not item_id:
+            return None
+        mid = fallbacks.get(item_id, item_id)
+        if not (mid.startswith("wpn_") or mid.startswith("shd_") or mid.startswith("hlm_")):
+            return None
+        if mid not in eq_cache:
+            gp = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{mid}.glb"
+            if not gp.exists():
+                return None
+            sc_e = rgp.load_scene_from_path_or_bytes(gp)
+            dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+            eq_cache[mid] = dcs_e
+        return eq_cache[mid]
+
+    # ------------------------------------------------------------------
+    # 1. Quantitative Audit: `titan_28` (*Zero Mech*) & `RIG_E_MECH` Suite!
+    # ------------------------------------------------------------------
+    sc_zm = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / by_id["titan_28"]["modelPath"])
+    n2i_zm = {nd.name: i for i, nd in enumerate(sc_zm.gltf.nodes or []) if nd.name}
+    zm_anims = {a.name for a in (sc_zm.gltf.animations or [])}
+    for req_m in ("Boss_Intro_ZeroMech", "Mech_Laser_Cannon", "Mech_Turret_Spin", "Mech_Jet_Leap_Slam"):
+        assert req_m in zm_anims, f"titan_28.glb missing {req_m}!"
+
+    bwm_zm = sc_zm.evaluate_world_nodes(None, 0.0)
+    hs_zm = max(1.0, float(bwm_zm[n2i_zm["head"]][1, 3]) / 1.62)
+
+    # Verify `Mech_Turret_Spin` >= 180 deg turret/chest (`spine_03`) horizontal sweep & grounded feet
+    turret_yaws = []
+    min_turret_foot_y = 999.0
+    for ts in np.linspace(0.0, 1.52, 37):
+        wm = sc_zm.evaluate_world_nodes("Mech_Turret_Spin", float(ts))
+        z_fwd = wm[n2i_zm["spine_03"]][:3, 2].astype(np.float64)
+        turret_yaws.append(math.degrees(math.atan2(float(z_fwd[0]), float(z_fwd[2]))))
+        fy = min(float(wm[n2i_zm["foot_l"]][1, 3]), float(wm[n2i_zm["foot_r"]][1, 3]))
+        min_turret_foot_y = min(min_turret_foot_y, fy)
+    # Unwrap continuous yaw angles to measure true turret sweep!
+    unwrapped = [turret_yaws[0]]
+    for ang in turret_yaws[1:]:
+        d = ((ang - unwrapped[-1] + 180.0) % 360.0) - 180.0
+        unwrapped.append(unwrapped[-1] + d)
+    turret_span_deg = max(unwrapped) - min(unwrapped)
+    assert turret_span_deg >= 180.0, f"Mech_Turret_Spin sweep {turret_span_deg:.1f} deg < 180.0 deg!"
+    assert min_turret_foot_y >= -0.025, f"Mech_Turret_Spin subterranean foot {min_turret_foot_y:.4f}m!"
+
+    # Verify `Mech_Jet_Leap_Slam` >= 0.28m normalized (>= 0.60m world) jet-boost apex -> grounded slam (`min_foot_y >= -0.025m`)
+    wm_j0 = sc_zm.evaluate_world_nodes("Mech_Jet_Leap_Slam", 0.0)
+    wm_ja = sc_zm.evaluate_world_nodes("Mech_Jet_Leap_Slam", 0.64)
+    wm_js = sc_zm.evaluate_world_nodes("Mech_Jet_Leap_Slam", 0.98)
+    jet_apex_world_m = float(wm_ja[n2i_zm["pelvis"]][1, 3] - wm_j0[n2i_zm["pelvis"]][1, 3])
+    jet_apex_norm_m = jet_apex_world_m / hs_zm
+    min_jet_foot_y = min(
+        min(
+            float(sc_zm.evaluate_world_nodes("Mech_Jet_Leap_Slam", float(ts))[n2i_zm["foot_l"]][1, 3]),
+            float(sc_zm.evaluate_world_nodes("Mech_Jet_Leap_Slam", float(ts))[n2i_zm["foot_r"]][1, 3]),
+        )
+        for ts in np.linspace(0.0, 1.66, 25)
+    )
+    slam_drop_norm_m = float(wm_js[n2i_zm["pelvis"]][1, 3] - wm_j0[n2i_zm["pelvis"]][1, 3]) / hs_zm
+    assert jet_apex_norm_m >= 0.28 and jet_apex_world_m >= 0.55, (
+        f"Mech_Jet_Leap_Slam apex {jet_apex_norm_m:.3f}m norm ({jet_apex_world_m:.3f}m world) < 0.28m!"
+    )
+    assert slam_drop_norm_m <= -0.10 and min_jet_foot_y >= -0.025, (
+        f"Mech_Jet_Leap_Slam slam_drop={slam_drop_norm_m:.3f}m, min_foot_y={min_jet_foot_y:.4f}m!"
+    )
+
+    # Verify Sovereign Boss Clips on `titan_07`, `titan_08`, `titan_21`, `titan_25`
+    for b_tid, b_clip in (
+        ("titan_07", "GodKing_Infinity_Flurry"),
+        ("titan_08", "Combo_Finish_Ultra"),
+        ("titan_21", "Boss_Intro_Kuero"),
+        ("titan_25", "Boss_Intro_Gortoel"),
+    ):
+        sc_b = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / by_id[b_tid]["modelPath"])
+        b_anims = {a.name for a in (sc_b.gltf.animations or [])}
+        assert b_clip in b_anims, f"{b_tid}.glb missing {b_clip}!"
+
+    # ------------------------------------------------------------------
+    # 2. Render `2048 x 1024` (`4 x 2` = 8 PBR cells @ `2x SSAA`) Spectacle Sheet!
+    # ------------------------------------------------------------------
+    def render_boss_echo_cell(
+        tid: str,
+        cname: str,
+        t_echo: float | None,
+        t_main: float,
+        yaw: float = 16.0,
+    ) -> np.ndarray:
+        titan = by_id[tid]
+        eq = titan.get("equipment", {}) or {}
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        h = 1.85 * float(titan.get("scale", 1.20))
+        top_pad = 1.46 if cname in ("Mech_Jet_Leap_Slam", "Boss_Intro_Gortoel", "Combo_Finish_Ultra") else 1.26
+        rx = h * (0.72 if tid in ("titan_07", "titan_08", "titan_21") else 0.62)
+        fmin = np.array([-rx, -0.04, -h * 0.52], dtype=np.float32)
+        fmax = np.array([rx, h * top_pad, h * 0.58], dtype=np.float32)
+
+        def snap(ts: float) -> np.ndarray:
+            body_dcs, _, _ = sc.collect_posed_drawcalls(cname, ts)
+            wm = sc.evaluate_world_nodes(cname, ts)
+            dcs = list(body_dcs)
+            for k_eq, sock in (("weaponId", "WeaponMountR"), ("offhandWeaponId", "OffhandMountL"), ("shieldId", "ShieldMountL")):
+                ed = get_eq(eq.get(k_eq))
+                if ed is not None and sock in n2i:
+                    dcs.extend(_transform_equip_dcs(ed, wm[n2i[sock]]))
+            return rgp.render_single_view(dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=7.0, zoom=1.10, ssaa=2)
+
+        im_m = snap(t_main).astype(np.float32)
+        if t_echo is None:
+            return np.clip(im_m, 0.0, 255.0).astype(np.uint8)
+        im_e = snap(t_echo).astype(np.float32)
+        bg = im_m[44, 20]
+        e_fg = np.linalg.norm(im_e - bg[None, None, :], axis=2) > 14.0
+        m_fg = np.linalg.norm(im_m - bg[None, None, :], axis=2) > 14.0
+        ghost = e_fg & (~m_fg)
+        comp = im_m.copy()
+        comp[ghost] = 0.62 * im_m[ghost] + 0.38 * (im_e[ghost] * np.array([0.80, 1.08, 1.26], dtype=np.float32))
+        return np.clip(comp, 0.0, 255.0).astype(np.uint8)
+
+    row1 = [
+        render_boss_echo_cell("titan_28", "Boss_Intro_ZeroMech", 0.44, 1.28, yaw=18.0),
+        render_boss_echo_cell("titan_28", "Mech_Laser_Cannon", 0.36, 0.66, yaw=-22.0),
+        render_boss_echo_cell("titan_28", "Mech_Turret_Spin", 0.32, 0.90, yaw=14.0),
+        render_boss_echo_cell("titan_28", "Mech_Jet_Leap_Slam", 0.64, 0.98, yaw=20.0),
+    ]
+    row2 = [
+        render_boss_echo_cell("titan_07", "GodKing_Infinity_Flurry", 1.15, 2.25, yaw=18.0),
+        render_boss_echo_cell("titan_08", "Combo_Finish_Ultra", 0.46, 0.74, yaw=20.0),
+        render_boss_echo_cell("titan_21", "Boss_Intro_Kuero", 0.42, 0.90, yaw=-12.0),
+        render_boss_echo_cell("titan_25", "Boss_Intro_Gortoel", 0.46, 0.96, yaw=16.0),
+    ]
+
+    grid = np.concatenate([np.concatenate(row1, axis=1), np.concatenate(row2, axis=1)], axis=0)
+    pil = Image.fromarray(grid)
+    draw = ImageDraw.Draw(pil)
+    for c in range(1, 4):
+        draw.line([(c * 512, 0), (c * 512, 1024)], fill=(62, 88, 116), width=2)
+    draw.line([(0, 512), (2048, 512)], fill=(62, 88, 116), width=2)
+
+    labels = [
+        "1. Zero Mech (#28) - Boss_Intro_ZeroMech | Hydraulic Boot->Lock",
+        "2. Zero Mech (#28) - Mech_Laser_Cannon | Aegis Forearm Discharge",
+        f"3. Zero Mech (#28) - Mech_Turret_Spin | {turret_span_deg:.0f} deg Servo Sweep",
+        f"4. Zero Mech (#28) - Mech_Jet_Leap_Slam | +{jet_apex_world_m:.2f}m Jet->Slam",
+        "5. Raidriar (#07) - GodKing_Infinity_Flurry | Sovereign Cataclysm",
+        "6. Archarin (#08) - Combo_Finish_Ultra | Skybreaker->Execution",
+        "7. Kuero (#21) - Boss_Intro_Kuero | Inverted X-Draw->Crouch",
+        "8. Gortoel (#25) - Boss_Intro_Gortoel | QIP Shackle-Snap Roar",
+    ]
+    for idx, lbl in enumerate(labels):
+        r, c = divmod(idx, 4)
+        x0, y0 = c * 512 + 8, r * 512 + 8
+        draw.rectangle([x0 - 4, y0 - 2, x0 + 496, y0 + 18], fill=(8, 13, 20))
+        draw.text((x0, y0), lbl, fill=(255, 214, 102) if r == 0 else (188, 234, 255))
+
+    out_png = WORKSPACE / "build" / "previews" / "iter21_boss_big_moves_and_zeromech_sheet.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil.save(out_png, format="PNG")
+    print(
+        f"[render_iter21_boss_big_moves_and_zeromech_sheet] Saved {out_png} "
+        f"(turret_span={turret_span_deg:.1f}deg, jet_apex_norm={jet_apex_norm_m:.3f}m, "
+        f"jet_apex_world={jet_apex_world_m:.3f}m, min_foot_y={min(min_turret_foot_y, min_jet_foot_y):.4f}m) "
+        f"in {time.perf_counter() - t0:.2f}s"
     )
 
 

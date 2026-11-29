@@ -880,12 +880,50 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
     phys.userData.ibGroundMossAO = true;
     phys.userData.ibWetFlagstonePuddles = true;
   } else if (!nameLower.includes("arenas/") && (isForgedBladeOrSteel || isDeathlessOrScifi)) {
-    // Cycle 14: Clamped grazing Fresnel silhouette rim polish (`<= 0.11` linear, modulated by `1.0 - roughness` — zero clipped white sheen!)
+    // Cycle 14 + Cycle 21: Clamped grazing Fresnel silhouette rim polish (`<= 0.11` linear)
+    // + Damascus Gunmetal-Steel (`#5E646E`) vs Antiqued-Bronze (`#B88D4C`) two-tone craft on `siris_arm_04` & `hlm_26`!
+    const isDamascusBronzeSet =
+      nameLower.includes("ashen_knight") ||
+      nameLower.includes("siris_arm_04") ||
+      nameLower.includes("hlm_26");
+    if (nameLower.includes("hlm_26_shell")) {
+      phys.color.setHex(0x5e646e);
+      phys.roughness = 0.26;
+      phys.metalness = 0.90;
+      phys.anisotropy = 0.72;
+    } else if (nameLower.includes("hlm_26_trim")) {
+      phys.color.setHex(0xb88d4c);
+      phys.roughness = 0.25;
+      phys.metalness = 0.92;
+    }
     phys.sheen = Math.min(0.18, Math.max(phys.sheen || 0.0, 0.14));
     phys.sheenRoughness = 0.36;
     phys.sheenColor = new THREE.Color(0.14, 0.18, 0.24);
-    phys.customProgramCacheKey = () => "ib_actor_fresnel_rim_v2";
+    const applyDamascusShader = isDamascusBronzeSet && !nameLower.includes("hlm_26_trim");
+    phys.customProgramCacheKey = () =>
+      applyDamascusShader ? "ib_actor_damascus_fresnel_v3" : "ib_actor_fresnel_rim_v2";
     phys.onBeforeCompile = (shader) => {
+      if (applyDamascusShader && typeof shader.vertexShader === "string") {
+        shader.vertexShader = shader.vertexShader
+          .replace("#include <common>", "#include <common>\nvarying vec3 vIbDamascusPos;")
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\nvIbDamascusPos = vec3(transformed);");
+        shader.fragmentShader = shader.fragmentShader
+          .replace("#include <common>", "#include <common>\nvarying vec3 vIbDamascusPos;")
+          .replace(
+            "#include <map_fragment>",
+            `#include <map_fragment>
+            {
+              float ibWarmRatio = diffuseColor.r / max(diffuseColor.b, 0.004);
+              float ibEdgeBand = smoothstep(0.11, 0.24, diffuseColor.r) * (1.0 - smoothstep(0.30, 0.42, diffuseColor.r));
+              float ibBronzeMask = smoothstep(1.36, 1.68, ibWarmRatio) * ibEdgeBand;
+              float ibFold = 0.5 + 0.5 * sin(vIbDamascusPos.x * 58.0 + vIbDamascusPos.y * 42.0 + 2.4 * sin(vIbDamascusPos.y * 19.0 - vIbDamascusPos.z * 23.0));
+              float ibLum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+              vec3 ibSteelCol = vec3(0.155, 0.176, 0.214) * (0.38 + 3.60 * clamp(ibLum, 0.015, 0.32)) * (0.86 + 0.28 * ibFold);
+              vec3 ibBronzeCol = vec3(0.510, 0.288, 0.078) * (0.72 + 1.95 * clamp(ibLum, 0.05, 0.42));
+              diffuseColor.rgb = mix(ibSteelCol, ibBronzeCol, ibBronzeMask);
+            }`
+          );
+      }
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <lights_fragment_end>",
         `#include <lights_fragment_end>
@@ -899,6 +937,9 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
     };
     phys.userData.ibFresnelRimPolish = true;
     phys.userData.ibMaxFresnelRimLinear = 0.11;
+    if (isDamascusBronzeSet) {
+      phys.userData.ibDamascusTwoTone = true;
+    }
   }
 
   phys.userData.ibUpgraded = true;
@@ -1448,6 +1489,7 @@ export class InfinityBladeRenderer {
     this._coinGemTex = buildCoinGemTexture(64);
     this._sparkPool = [];
     this._shockwavePool = [];
+    this._rainRipplePool = [];
     this._spellArcPool = [];
     this._spellPillarMesh = null;
     this._spellWardMesh = null;

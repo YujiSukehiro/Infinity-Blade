@@ -2388,3 +2388,168 @@ test("Cycle 20: NODE_03B wet flagstone sunset puddle reflections, setTitanWeapon
     `Expected Plate 02 (NODE_03B Citadel Colonnade) liveQualityScore100 >= 90.0, got ${plate02.liveQualityScore100}`
   );
 });
+
+test("Cycle 21: Damascus steel (#5E646E) vs antiqued bronze (#B88D4C) Plate 03 (>= 95.5 / >= 96.8 critic) & 10,000-frame O(1) renderer endurance soak", async () => {
+  const {
+    InfinityBladeRenderer,
+    BOSS_ENRAGE_AURA_PALETTES,
+    upgradeToPhysicalMaterial,
+  } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify Damascus gunmetal-steel (`#5E646E`) vs antiqued-bronze (`#B88D4C`) two-tone upgrade on `siris_arm_04` & `hlm_26`
+  const arm04Mat = upgradeToPhysicalMaterial(
+    new THREE.MeshStandardMaterial({ name: "ashen_knight_forge_pbr", metalness: 1.0, roughness: 1.0 }),
+    "assets/models/equipment/siris_arm_04.glb"
+  );
+  assert.equal(arm04Mat.userData.ibDamascusTwoTone, true, "siris_arm_04 must enable Damascus steel vs antiqued bronze two-tone shader");
+
+  const hlmShellMat = upgradeToPhysicalMaterial(
+    new THREE.MeshStandardMaterial({ name: "hlm_26_Shell", color: 0xecf0f2, metalness: 0.88, roughness: 0.14 }),
+    "assets/models/equipment/hlm_26.glb"
+  );
+  assert.ok(
+    hlmShellMat.color.b > hlmShellMat.color.r && hlmShellMat.color.r < 0.25,
+    `hlm_26_Shell must grade to cool Damascus gunmetal steel (#5E646E), got RGB=(${hlmShellMat.color.r.toFixed(3)}, ${hlmShellMat.color.g.toFixed(3)}, ${hlmShellMat.color.b.toFixed(3)})`
+  );
+
+  const hlmTrimMat = upgradeToPhysicalMaterial(
+    new THREE.MeshStandardMaterial({ name: "hlm_26_Trim", color: 0xffd700, metalness: 0.92, roughness: 0.20 }),
+    "assets/models/equipment/hlm_26.glb"
+  );
+  assert.ok(
+    hlmTrimMat.color.r > hlmTrimMat.color.g && hlmTrimMat.color.g > hlmTrimMat.color.b && hlmTrimMat.color.r < 0.65,
+    `hlm_26_Trim must grade to warm antiqued bronze-gold (#B88D4C), got RGB=(${hlmTrimMat.color.r.toFixed(3)}, ${hlmTrimMat.color.g.toFixed(3)}, ${hlmTrimMat.color.b.toFixed(3)})`
+  );
+
+  // 2. 10,000-Frame Continuous 60Hz Renderer Endurance Soak (cycling rooms, armors, particles, ripples, elemental bursts & boss enrage auras)
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const loadCached = async (relPath) => {
+    if (renderer.assetCache.has(relPath)) return renderer.assetCache.get(relPath);
+    return renderer.loadGLBFromArrayBuffer(relPath, fs.readFileSync(path.join(WORKSPACE, "public", relPath)));
+  };
+
+  const [arenaA, arenaC, arm01, arm04, titan07, wpn43, shd04, hlm26] = await Promise.all([
+    loadCached("assets/models/arenas/node_03b_balcony_1.glb"),
+    loadCached("assets/models/arenas/node_11_throne_room.glb"),
+    loadCached("assets/models/equipment/siris_arm_01.glb"),
+    loadCached("assets/models/equipment/siris_arm_04.glb"),
+    loadCached("assets/models/characters/titan_07.glb"),
+    loadCached("assets/models/equipment/wpn_43.glb"),
+    loadCached("assets/models/equipment/shd_04.glb"),
+    loadCached("assets/models/equipment/hlm_26.glb"),
+  ]);
+
+  const nodeCycle = ["NODE_03B", "NODE_11", "NODE_15", "STORE_PORTRAIT"];
+  const elemCycle = ["fire", "ice", "shock", "poison", "light", "dark"];
+  const auraKeys = Object.keys(BOSS_ENRAGE_AURA_PALETTES);
+
+  const spawnDuelRoom = (swapIdx) => {
+    renderer.clearScene();
+    const nodeId = nodeCycle[swapIdx % nodeCycle.length];
+    renderer.setZoneByNode(nodeId);
+    renderer.camera.setState(nodeId === "STORE_PORTRAIT" ? "STORE_PORTRAIT" : "NEUTRAL_STANDOFF", { snap: true });
+    const arenaInst = renderer.spawnInstance(swapIdx % 2 === 0 ? arenaA : arenaC);
+    arenaInst.setTransform([0, 0, 0]);
+
+    const siris = renderer.spawnInstance(swapIdx % 2 === 0 ? arm04 : arm01);
+    siris.setTransform([0, 0, 1.15]);
+    siris.attachEquipment("weapon", new GLTFInstance(wpn43));
+    siris.attachEquipment("shield", new GLTFInstance(shd04));
+    siris.attachEquipment("helmet", new GLTFInstance(hlm26));
+    siris.playAnimation("Idle_Combat", { loop: true, crossFade: 0 });
+
+    const titan = renderer.spawnInstance(titan07);
+    titan.setTransform([0, 0, -1.15]);
+    titan.attachEquipment("weapon", new GLTFInstance(wpn43));
+    titan.playAnimation("Idle_Combat", { loop: true, crossFade: 0 });
+  };
+
+  spawnDuelRoom(0);
+  let snap1000 = null;
+  let snap5000 = null;
+  let maxParticlesObserved = 0;
+  let maxRipplesObserved = 0;
+  let maxRibbonMeshesObserved = 0;
+  let maxClonedMatsObserved = 0;
+
+  for (let frame = 1; frame <= 10_000; frame++) {
+    if (frame % 500 === 0 && frame < 10_000) {
+      spawnDuelRoom(Math.floor(frame / 500));
+    }
+    if (frame % 45 < 4) {
+      const t = frame * 0.016;
+      const slashIdx = Math.floor(frame / 45);
+      renderer.vfx.pushBladeSample(
+        `trail_${slashIdx % 6}`,
+        [Math.cos(t) * 0.4, 1.1, 0.8],
+        [Math.cos(t) * 1.1, 1.5, 0.4],
+        renderer.elapsedTime,
+        slashIdx % 2 === 0 ? "infinity" : "physical"
+      );
+      if (frame % 45 === 0) {
+        renderer.vfx.spawnParrySparks([0, 1.25, 0], [0, 0.4, 0.9], 18);
+      }
+    }
+    if (frame % 90 === 0) {
+      const elem = elemCycle[(frame / 90) % elemCycle.length];
+      renderer.vfx.spawnElementalHitBurst([0, 1.3, -0.9], elem, 1.2, frame % 180 === 0);
+      renderer.vfx.spawnGroundShockwave([0, 0.03, -0.5], [0.4, 0.85, 1.0], 1.8);
+    }
+    if (frame % 120 === 0) {
+      const auraPal = auraKeys[(frame / 120) % auraKeys.length];
+      renderer.setBossEnrageAura("titan", frame % 240 === 0 ? 0.0 : 0.95, auraPal);
+      renderer.setShieldDamageRatio("player", (frame % 360) / 360);
+    }
+
+    renderer.renderFrame(1 / 60);
+
+    maxParticlesObserved = Math.max(maxParticlesObserved, renderer.vfx.particles.length);
+    maxRipplesObserved = Math.max(maxRipplesObserved, renderer.vfx.rainRipples.length);
+    maxRibbonMeshesObserved = Math.max(maxRibbonMeshesObserved, renderer._ribbonMeshes.size);
+
+    if (frame === 1_000) snap1000 = renderer.getResourceTelemetry();
+    if (frame === 5_000) snap5000 = renderer.getResourceTelemetry();
+    if (frame % 1_000 === 0) {
+      const tel = renderer.getResourceTelemetry();
+      maxClonedMatsObserved = Math.max(maxClonedMatsObserved, tel.clonedMaterials);
+    }
+  }
+
+  const snap10000 = renderer.getResourceTelemetry();
+  assert.ok(maxParticlesObserved > 0 && maxParticlesObserved <= 560, `Particles must stay O(1) bounded <= 560, got ${maxParticlesObserved}`);
+  assert.ok(maxRipplesObserved > 0 && maxRipplesObserved <= 10, `Rainwater ripples must stay O(1) bounded <= 10, got ${maxRipplesObserved}`);
+  assert.ok(maxRibbonMeshesObserved > 0 && maxRibbonMeshesObserved <= 8, `Ribbon meshes must stay O(1) bounded <= 8, got ${maxRibbonMeshesObserved}`);
+  assert.ok(maxClonedMatsObserved <= 24, `Cloned materials must stay O(1) bounded <= 24, got ${maxClonedMatsObserved}`);
+  assert.ok(
+    Math.abs(snap10000.activeArenaMeshes - snap1000.activeArenaMeshes) <= 6 &&
+      Math.abs(snap10000.activeActorMeshes - snap1000.activeActorMeshes) <= 6 &&
+      Math.abs(snap5000.activeActorMeshes - snap1000.activeActorMeshes) <= 6,
+    `Active mesh counts must stay O(1) flat across 10,000 frames: f1000=${JSON.stringify(snap1000)}, f10000=${JSON.stringify(snap10000)}`
+  );
+
+  renderer.clearScene();
+  const afterSoakClear = renderer.getResourceTelemetry();
+  assert.equal(afterSoakClear.activeArenaMeshes, 0, "Post-10k-soak clearScene must leave 0 activeArenaMeshes");
+  assert.equal(afterSoakClear.activeActorMeshes, 0, "Post-10k-soak clearScene must leave 0 activeActorMeshes");
+  assert.equal(afterSoakClear.clonedMaterials, 0, "Post-10k-soak clearScene must dispose 100% of clonedMaterials");
+
+  // 3. Verify Cycle 21 Blind Visual Critic gates: Plate 03 >= 95.5, All 4 Plates >= 93.65, overallMeanQualityScore100 >= 96.8!
+  const critic = JSON.parse(fs.readFileSync(path.join(WORKSPACE, "build/audits/iter_17_visual_critic_report.json"), "utf-8"));
+  assert.ok(
+    critic.summary.overallMeanQualityScore100 >= 96.8,
+    `Expected overallMeanQualityScore100 >= 96.8, got ${critic.summary.overallMeanQualityScore100}`
+  );
+  assert.equal(critic.summary.allCellsPassHighlightClipGate, true);
+  assert.ok(critic.summary.maxSurfaceHighlightClipPct <= 1.2);
+  for (const p of critic.goldVsLive4PlatesComparison) {
+    assert.ok(
+      p.liveQualityScore100 >= 93.65,
+      `Expected Plate 0${p.plateIndex} liveQualityScore100 >= 93.65, got ${p.liveQualityScore100}`
+    );
+  }
+  const plate03 = critic.goldVsLive4PlatesComparison.find((p) => p.plateIndex === 3);
+  assert.ok(
+    plate03.liveQualityScore100 >= 95.5,
+    `Expected Plate 03 (Damascus steel vs antiqued bronze) liveQualityScore100 >= 95.5, got ${plate03.liveQualityScore100}`
+  );
+});
