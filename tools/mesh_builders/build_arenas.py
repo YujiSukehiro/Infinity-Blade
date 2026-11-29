@@ -178,6 +178,13 @@ MATERIAL_PRESETS = {
         "roughnessFactor": 0.42,
         "uv_scale": 0.75,
     },
+    "statue_verdigris_patina": {
+        "tex_set": "mat_weathered_bronze",
+        "baseColorFactor": [0.68, 0.82, 0.76, 1.0],
+        "metallicFactor": 0.42,
+        "roughnessFactor": 0.54,
+        "uv_scale": 1.35,
+    },
     "bull_gate_relief": {
         "tex_set": "mat_forged_steel",
         "alt_tex_sets": ["mat_iron_bull_gate", "env_bull_gate_relief", "mat_bull_gate_relief"],
@@ -211,11 +218,12 @@ MATERIAL_PRESETS = {
     },
     "crimson_banner": {
         "tex_set": "env_vault_plaster",
-        "baseColorFactor": [0.68, 0.12, 0.13, 1.0],
-        "metallicFactor": 0.05,
-        "roughnessFactor": 0.78,
-        "uv_scale": 0.80,
+        "baseColorFactor": [0.72, 0.13, 0.14, 1.0],
+        "metallicFactor": 0.04,
+        "roughnessFactor": 0.82,
+        "uv_scale": 2.40,
         "doubleSided": True,
+        "embedded_woven_linen": True,
     },
     "dark_obsidian": {
         "tex_set": "mat_dark_obsidian",
@@ -2106,6 +2114,51 @@ def split_crease_normals(mesh: trimesh.Trimesh, crease_deg: float = 42.0) -> tup
     return V_out, N_out, F_out
 
 
+_WOVEN_LINEN_CACHE: tuple[bytes, bytes, bytes] | None = None
+
+
+def get_woven_linen_png_bytes(size: int = 192) -> tuple[bytes, bytes, bytes]:
+    """Synthesizes seamless interlaced warp/weft woven linen Albedo + NormalGL + ORM PNGs for `crimson_banner`."""
+    global _WOVEN_LINEN_CACHE
+    if _WOVEN_LINEN_CACHE is not None:
+        return _WOVEN_LINEN_CACHE
+    import io
+    from PIL import Image
+
+    threads = 24
+    yy, xx = np.mgrid[:size, :size].astype(np.float32)
+    freq = (threads * 2.0 * math.pi) / size
+    u_sin = np.sin(xx * freq)
+    v_sin = np.sin(yy * freq)
+    over_under = np.where(u_sin * v_sin >= 0.0, 1.0, -1.0)
+    warp_crown = (0.62 + 0.24 * over_under) * (np.maximum(0.0, np.cos((xx * threads * math.pi) / size)) ** 0.72)
+    weft_crown = (0.62 - 0.24 * over_under) * (np.maximum(0.0, np.cos((yy * threads * math.pi) / size)) ** 0.72)
+    slub = 0.12 * np.sin(xx * (4.0 * math.pi / size) + 0.6) + 0.10 * np.cos(yy * (6.0 * math.pi / size) - 0.4)
+    h = np.maximum(warp_crown, weft_crown) + slub
+
+    # Periodic central differences -> crisp NormalGL (+X right, +Y up, +Z out)
+    dx = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * 2.65
+    dy = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * 2.65
+    nx, ny, nz = -dx, dy, np.ones_like(h)
+    inv = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz + 1e-8)
+    nrm_u8 = np.clip(np.stack([(nx * inv * 0.5 + 0.5) * 255.0, (ny * inv * 0.5 + 0.5) * 255.0, (nz * inv * 0.5 + 0.5) * 255.0], axis=-1), 0, 255).astype(np.uint8)
+
+    ao = np.clip(0.42 + 0.58 * np.clip(h, 0.0, 1.0), 0.28, 1.0)
+    rough = np.clip(0.92 - 0.18 * np.clip(h, 0.0, 1.0), 0.68, 0.96)
+    orm_u8 = np.stack([np.round(ao * 255.0).astype(np.uint8), np.round(rough * 255.0).astype(np.uint8), np.full((size, size), 8, dtype=np.uint8)], axis=-1)
+
+    lum = np.clip((178.0 + 62.0 * h) * (0.86 + 0.14 * np.sin(yy * (2.0 * math.pi / size))), 95.0, 252.0)
+    alb_u8 = np.stack([lum, lum * 0.96, lum * 0.94], axis=-1).astype(np.uint8)
+
+    def _to_png(arr: np.ndarray) -> bytes:
+        buf = io.BytesIO()
+        Image.fromarray(arr).save(buf, format="PNG", compress_level=6)
+        return buf.getvalue()
+
+    _WOVEN_LINEN_CACHE = (_to_png(alb_u8), _to_png(nrm_u8), _to_png(orm_u8))
+    return _WOVEN_LINEN_CACHE
+
+
 class MultiMaterialSceneBuilder:
     def __init__(self, name: str, node_spec: dict | None = None):
         self.name = name
@@ -2276,6 +2329,14 @@ class MultiMaterialSceneBuilder:
         total_verts = 0
         total_tris = 0
 
+        def push_embedded_png(png_bytes: bytes) -> int:
+            bv_idx = push_bytes(png_bytes, target=None)
+            img_idx = len(images)
+            images.append(pygltflib.Image(bufferView=bv_idx, mimeType="image/png"))
+            tex_idx = len(textures)
+            textures.append(pygltflib.Texture(source=img_idx))
+            return tex_idx
+
         for mat_key, part_list in self.buckets.items():
             if not part_list:
                 continue
@@ -2290,10 +2351,17 @@ class MultiMaterialSceneBuilder:
             tset = tex_manifest[tex_key]
             base_col = preset["baseColorFactor"] if (used_alt or "fallbackBaseColorFactor" not in preset) else preset["fallbackBaseColorFactor"]
 
-            alb_idx = get_tex_index(tset.get("albedo"))
-            orm_idx = get_tex_index(tset.get("orm"))
-            nrm_idx = get_tex_index(tset.get("normal"))
-            emi_idx = get_tex_index(tset.get("emissive"))
+            if preset.get("embedded_woven_linen"):
+                alb_b, nrm_b, orm_b = get_woven_linen_png_bytes()
+                alb_idx = push_embedded_png(alb_b)
+                nrm_idx = push_embedded_png(nrm_b)
+                orm_idx = push_embedded_png(orm_b)
+                emi_idx = None
+            else:
+                alb_idx = get_tex_index(tset.get("albedo"))
+                orm_idx = get_tex_index(tset.get("orm"))
+                nrm_idx = get_tex_index(tset.get("normal"))
+                emi_idx = get_tex_index(tset.get("emissive"))
 
             pbr = pygltflib.PbrMetallicRoughness(
                 baseColorFactor=base_col,
@@ -2899,7 +2967,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         for ax in (-4.0, 0.0, 4.0):
             b.add("masonry_bricks", brep_part("gothic_arcade_bay", [ax, 0.0, 10.2], scale=[1.0, 1.12, 1.0]))
         st_statue, gd_statue = sovereign_statue_parts(0.0, 0.0, 8.3, scale=1.10)
-        b.add("vault_marble", st_statue)
+        b.add("statue_verdigris_patina", st_statue)
         b.add("royal_gold", gd_statue)
         add_zone_pointlight_braziers(b, node_id)
         for sx in (-3.6, 3.6):

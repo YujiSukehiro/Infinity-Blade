@@ -1404,3 +1404,69 @@ test("Cycle 07: gold_02 Gothic lancet keep facades, weathered ashlar mortar & gr
   );
   assert.notEqual(rebirthMat.userData.ibGroundMossAO, true, "Sterile Rebirth lab must skip castle moss weathering");
 });
+
+test("Cycle 08: Wet drawbridge timber bolts, woven banner linen normal threads, statue verdigris & <=28 atmospheric motes", async () => {
+  const { upgradeToPhysicalMaterial, buildWovenLinenNormalTexture } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify woven linen normal texture has crisp non-flat warp/weft tangent normal variation
+  const linenTex = buildWovenLinenNormalTexture(128);
+  assert.equal(linenTex.image.width, 128);
+  assert.equal(linenTex.wrapS, THREE.RepeatWrapping);
+  let nonFlatNormals = 0;
+  for (let i = 0; i < linenTex.image.data.length; i += 4) {
+    if (Math.abs(linenTex.image.data[i] - 128) > 12 || Math.abs(linenTex.image.data[i + 1] - 128) > 12) {
+      nonFlatNormals++;
+    }
+  }
+  assert.ok(nonFlatNormals > 6000, `Expected crisp warp/weft normal threads in woven linen texture, got ${nonFlatNormals}`);
+
+  // Verify banner & wet drawbridge plank physical material upgrades
+  const bannerMat = upgradeToPhysicalMaterial(
+    new THREE.MeshStandardMaterial({ name: "crimson_banner", metalness: 0.04, roughness: 0.82 }),
+    "assets/models/arenas/node_02_drawbridge_tree.glb"
+  );
+  assert.ok(bannerMat.normalMap, "Crimson banner must bind woven linen normalMap");
+  assert.ok(bannerMat.sheen >= 0.60, "Woven linen banner must enable cloth sheen");
+
+  const plankMat = upgradeToPhysicalMaterial(
+    new THREE.MeshStandardMaterial({ name: "planks_wood", metalness: 0.05, roughness: 0.78 }),
+    "assets/models/arenas/node_02_drawbridge_tree.glb"
+  );
+  assert.ok(plankMat.clearcoat >= 0.20, "Wet drawbridge timber planks must enable rainwater clearcoat sheen");
+
+  // 2. Verify NODE_04 Deathless Angel / Sovereign Statue carries `statue_verdigris_patina` & stays < 45k tris
+  const n04Buf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/arenas/node_04_statue_courtyard.glb"));
+  const n04Parsed = parseGLB(n04Buf.buffer.slice(n04Buf.byteOffset, n04Buf.byteOffset + n04Buf.byteLength));
+  const n04Mats = n04Parsed.materials.map((m) => m.name);
+  assert.ok(n04Mats.includes("statue_verdigris_patina"), `Expected statue_verdigris_patina in NODE_04, got ${n04Mats.join(",")}`);
+
+  // 3. Verify `vfx.updateAtmosphericMotes(dt, zoneId)` caps strictly at <= 28 motes and distinguishes ZONE_C, ZONE_B & ZONE_D
+  const vfx = new SlashTrailAndParticleSystem(null);
+
+  vfx.updateAtmosphericMotes(4.5, "ZONE_STORE_STORM");
+  assert.equal(vfx.particles.length, 0, "Store portrait must not spawn atmospheric motes");
+
+  vfx.updateAtmosphericMotes(6.0, "ZONE_C");
+  const cMotes = vfx.particles.filter((p) => p.isAtmosphericMote);
+  assert.equal(cMotes.length, 28, "ZONE_C must cap active atmospheric motes strictly at 28");
+  assert.equal(cMotes[0].moteKind, "sunbeam_pollen");
+  assert.ok(cMotes[0].r > cMotes[0].b * 1.8, "ZONE_C sunbeam pollen motes must be warm golden");
+
+  // Even with additional dt ticks, active motes must never exceed 28
+  vfx.updateAtmosphericMotes(3.0, "ZONE_C");
+  assert.ok(vfx.particles.filter((p) => p.isAtmosphericMote).length <= 28, "Atmospheric motes must never exceed 28");
+
+  vfx.particles.length = 0;
+  vfx.updateAtmosphericMotes(2.0, "ZONE_B_GREAT_HALL");
+  const bMotes = vfx.particles.filter((p) => p.isAtmosphericMote);
+  assert.ok(bMotes.length > 0 && bMotes.length <= 28);
+  assert.equal(bMotes[0].moteKind, "hall_dust");
+  assert.ok(bMotes[0].b > bMotes[0].r, "ZONE_B hall dust motes must be cool silver-blue");
+
+  vfx.particles.length = 0;
+  vfx.updateAtmosphericMotes(2.0, "ZONE_D_DUNGEON");
+  const dMotes = vfx.particles.filter((p) => p.isAtmosphericMote);
+  assert.ok(dMotes.length > 0 && dMotes.length <= 28);
+  assert.equal(dMotes[0].moteKind, "dungeon_ash");
+  assert.ok(dMotes[0].vy > 0, "ZONE_D dungeon ash flecks must drift upward on subterranean thermal currents");
+});

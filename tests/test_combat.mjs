@@ -1633,6 +1633,106 @@ test('Cycle 07 Musical 5-Hit Combo Crescendo Tempo/Pitch & Dramatic Giant Weapon
   game.destroy();
 });
 
+test('Cycle 08 6-Titan Playable 1v1 PvP Roster (`MP_PLAYABLE_TITANS`) & Escalating T1/T2/T3 Fury Tier Specials (`[data-titan-special]` + `Space`)', async () => {
+  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { MP_PLAYABLE_TITANS, MultiplayerArenaMatch } = await import('../public/js/game/bloodlines.js');
+  const { createFreshSaveSlot } = await import('../public/js/game/save_system.js');
+
+  // 1) Verify `MP_PLAYABLE_TITANS` has all 6 iconic Titans with `titan_01` (*Hedge Knight*) first (`unlockGold: 0`)!
+  assert.deepEqual(
+    MP_PLAYABLE_TITANS.map((t) => t.titanId),
+    ['titan_01', 'titan_09', 'titan_11', 'titan_14', 'titan_17', 'titan_26']
+  );
+  assert.equal(MP_PLAYABLE_TITANS[0].unlockGold, 0);
+
+  const slot = createFreshSaveSlot(0);
+  const mp = new MultiplayerArenaMatch(slot, { playerRole: 'titan' });
+  mp.titanGold = 20000;
+  for (const t of MP_PLAYABLE_TITANS) {
+    const res = mp.selectPlayableTitan(t.titanId);
+    assert.equal(res.unlocked, true, `Must unlock & select ${t.titanId} (${t.name})`);
+    assert.equal(mp.getActivePlayableTitanSpec().titanId, t.titanId);
+  }
+
+  // 2) Verify spawning all 6 playable Titans in `InfinityBladeGame` (`ARENA_PVP`) attaches authentic `.glb` gear
+  //    and exercises escalating `T1` (Unblockable Bash + Amber Shockwave), `T2` (`1.30x` Blazing Flurry),
+  //    and `T3` (`2.2m` Crimson Cataclysm Slam + Heavy Camera Punch) via both `Space` key and `[data-titan-special]`!
+  const winListeners = new Map();
+  const mockCanvas = {
+    clientWidth: 960,
+    clientHeight: 540,
+    width: 960,
+    height: 540,
+    ownerDocument: {
+      defaultView: {
+        addEventListener(t, fn) {
+          if (!winListeners.has(t)) winListeners.set(t, new Set());
+          winListeners.get(t).add(fn);
+        },
+        removeEventListener(t, fn) {
+          winListeners.get(t)?.delete(fn);
+        },
+      },
+    },
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 960, height: 540 }),
+    getContext: () => null,
+    addEventListener() {},
+    removeEventListener() {},
+  };
+
+  const game = new InfinityBladeGame({ canvas: mockCanvas, rng: () => 0.5 });
+  await game.boot({ searchParams: '?autostart=pvp' });
+  game.mpMatch.titanGold = 20000;
+
+  for (const t of MP_PLAYABLE_TITANS) {
+    game.mpMatch.selectPlayableTitan(t.titanId);
+    await game._launchMultiplayerRound();
+    assert.equal(game.combatFSM.titan.id, t.titanId);
+    assert.equal(game.arenaTitanCtrl.maxPips, t.maxChainDots);
+    assert.equal(game.sceneActors.titan.attachments.has('weapon'), true, `${t.titanId} must attach canonical weapon`);
+  }
+
+  const shockwaves = [];
+  const punches = [];
+  game.renderer.vfx.spawnGroundShockwave = (pos, opts = {}) => shockwaves.push({ pos: [...pos], opts });
+  game.renderer.camera.triggerImpactPunch = (opts = {}) => punches.push(opts);
+
+  // T1 Special via `triggerPlayableTitanFurySpecial` (`[data-titan-special]` / UI action): Unblockable Bash + 1.65m Amber Shockwave
+  game.arenaTitanCtrl.furyPoints = 3;
+  game.arenaTitanCtrl.furyTier = 1;
+  const t1 = game.triggerPlayableTitanFurySpecial({ source: 'DOM_SPECIAL_BTN' });
+  assert.equal(t1.tier, 1);
+  assert.equal(t1.specialName, 'Unblockable Guard-Crush Bash');
+  assert.equal(game.combatFSM.currentSwing.blockBehavior, 'GUARD_CRUSH_UNBLOCKABLE');
+  assert.equal(shockwaves.some((s) => Math.abs((s.opts.radius ?? 0) - 1.65) < 1e-6), true);
+
+  // T2 Special: Blazing Fury Flurry (`1.30x` speed)
+  shockwaves.length = 0;
+  game.arenaTitanCtrl.furyPoints = 6;
+  game.arenaTitanCtrl.furyTier = 2;
+  const t2 = game.triggerPlayableTitanFurySpecial({ source: 'TITAN_SPECIAL' });
+  assert.equal(t2.tier, 2);
+  assert.equal(t2.speedMultiplier, 1.30);
+  assert.equal(t2.swingCount, 3);
+  assert.ok(game.sceneActors.titan.animSpeed >= 1.30, 'T2 Blazing Fury Flurry must accelerate Titan animSpeed to >=1.30x');
+
+  // T3 Special via Mac `Space` key: Deathless Cataclysm Slam (`2.2m` Crimson Shockwave + `1.18` Heavy Camera Punch)!
+  shockwaves.length = 0;
+  punches.length = 0;
+  game.arenaTitanCtrl.furyPoints = 9;
+  game.arenaTitanCtrl.furyTier = 3;
+  for (const fn of winListeners.get('keydown') || []) {
+    fn({ code: 'Space', key: ' ', repeat: false, target: { tagName: 'BODY' }, preventDefault() {} });
+  }
+  assert.equal(game._lastTitanFurySpecial?.tier, 3);
+  assert.equal(game._lastTitanFurySpecial?.specialName, 'Deathless Cataclysm Slam');
+  assert.equal(shockwaves.some((s) => Math.abs((s.opts.radius ?? 0) - 2.2) < 1e-6), true, 'T3 Cataclysm Slam must emit 2.2m crimson shockwave');
+  assert.ok(punches.some((p) => p.strength >= 1.15), 'T3 Cataclysm Slam must trigger heavy camera punch');
+
+  game.destroy();
+});
+
+
 
 
 
