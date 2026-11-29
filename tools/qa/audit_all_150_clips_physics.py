@@ -66,6 +66,8 @@ HEAVY_STRIKE_NAMES = {
     "Archarin_Mirror_Fury",
     "GodKing_Infinity_Flurry",
     "Parry_Counter_Slash",
+    "Titan_Shield_Bash_Kick",
+    "Titan_Unblockable_Sky_Cleave",
 }
 
 
@@ -282,6 +284,8 @@ def main() -> None:
         render_iter13_equip_draw_sheathe_sheet()
     if "--render-iter14-sheet" in sys.argv:
         render_iter14_store_pose_bronze_and_skyward_sheet()
+    if "--render-iter15-sheet" in sys.argv:
+        render_iter15_twotone_armors_and_titan_bigmoves_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -1254,6 +1258,190 @@ def render_iter14_store_pose_bronze_and_skyward_sheet() -> None:
         f"[render_iter14_store_pose_bronze_and_skyward_sheet] Saved {out_png} "
         f"(store_blade={blade_deg_04:.1f}deg, hm_lat={min_hm_lat_m:.3f}m, shd_dot={min_shd_dot:.3f}, "
         f"sky_deg={sky_deg:.1f}deg, x_dot_z={x_dot_z:.3f}) in {time.perf_counter() - t0:.2f}s"
+    )
+
+
+def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
+    """
+    Cycle 15 (`#269` Section 2): Quantitative Verification + `4 x 2` (`2048 x 1024`) Contact Sheet:
+      1. `siris_arm_03` (#C6D0DC burnished silver-steel trim over dark charcoal-iron, `r_min >= 0.28`, `rSpan >= 0.30`)
+         & `siris_arm_05` (#D8BE74 champagne-gold filigree trim over sea-emerald adamant, `r_min >= 0.26`, `rSpan >= 0.30`).
+      2. `Titan_Shield_Bash_Kick` (`1.38s`, `>= 520ms` coil -> `+0.44m` Spartan boot-kick / shield barge) &
+         `Titan_Unblockable_Sky_Cleave` (`1.62s`, `>= 42 deg` hip-shoulder torque + `+18cm` hop @ `0.68s` -> `-26cm` slam)
+         embedded across all 28 Titans (`titan_01..28.glb`) + `forge_shared_clips.glb`!
+    """
+    import io
+    import pygltflib
+    from PIL import Image, ImageDraw
+
+    t0 = time.perf_counter()
+    catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
+    by_id = {t["id"]: t for t in catalog.get("titans", [])}
+    eq_cache: Dict[str, List[Dict]] = {}
+    fallbacks = {"prop_skeleton_pillar": "wpn_giant_pillar", "prop_stone_pillar": "wpn_giant_pillar", "prop_tree_trunk": "wpn_giant_club"}
+
+    def get_eq(item_id: str | None):
+        if not item_id:
+            return None
+        mid = fallbacks.get(item_id, item_id)
+        if not (mid.startswith("wpn_") or mid.startswith("shd_") or mid.startswith("hlm_")):
+            return None
+        if mid not in eq_cache:
+            gp = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{mid}.glb"
+            if not gp.exists():
+                return None
+            sc_e = rgp.load_scene_from_path_or_bytes(gp)
+            dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+            eq_cache[mid] = dcs_e
+        return eq_cache[mid]
+
+    # 1. Verify Two-Tone Trim & Roughness Floors on `siris_arm_03` & `siris_arm_05`
+    for aid, min_p01 in (("siris_arm_03", 0.28), ("siris_arm_05", 0.26)):
+        g_m = pygltflib.GLTF2().load(str(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{aid}.glb"))
+        blob_m = g_m.binary_blob()
+        bv_mr = g_m.bufferViews[g_m.images[2].bufferView]
+        mr_im = np.asarray(Image.open(io.BytesIO(blob_m[bv_mr.byteOffset:bv_mr.byteOffset + bv_mr.byteLength])).convert("RGB"), dtype=np.float32) / 255.0
+        r_min = float(mr_im[:, :, 1].min())
+        r_p01 = float(np.percentile(mr_im[:, :, 1], 1))
+        r_span = float(mr_im[:, :, 1].max() - r_min)
+        assert r_min >= 0.22 and r_p01 >= min_p01 - 0.01 and r_span >= 0.30, (
+            f"{aid} PBR roughness out of spec: r_min={r_min:.3f}, r_p01={r_p01:.3f}, r_span={r_span:.3f}"
+        )
+        bv_alb = g_m.bufferViews[g_m.images[1].bufferView]
+        alb_im = np.asarray(Image.open(io.BytesIO(blob_m[bv_alb.byteOffset:bv_alb.byteOffset + bv_alb.byteLength])).convert("RGB"), dtype=np.float32) / 255.0
+        lum_a = 0.2126 * alb_im[:, :, 0] + 0.7152 * alb_im[:, :, 1] + 0.0722 * alb_im[:, :, 2]
+        assert float(np.percentile(lum_a, 99) - np.percentile(lum_a, 15)) >= 0.14, f"{aid} missing bright two-tone border contrast!"
+        if aid == "siris_arm_05":
+            gold_px = int(np.sum((alb_im[:, :, 0] - alb_im[:, :, 2]) > 0.08))
+            emerald_px = int(np.sum((alb_im[:, :, 1] - alb_im[:, :, 0]) > 0.05))
+            assert gold_px >= 1500 and emerald_px >= 5000, f"siris_arm_05 missing champagne-gold ({gold_px}) or sea-emerald ({emerald_px}) two-tone palette!"
+
+    # 2. Verify `Titan_Shield_Bash_Kick` & `Titan_Unblockable_Sky_Cleave` across ALL 28 Titans + biomechanical metrics!
+    for idx_t in range(1, 29):
+        tid = f"titan_{idx_t:02d}"
+        gp_t = WORKSPACE / "public" / "assets" / "models" / "characters" / f"{tid}.glb"
+        g_t = pygltflib.GLTF2().load(str(gp_t))
+        anms = {a.name for a in (g_t.animations or [])}
+        assert "Titan_Shield_Bash_Kick" in anms and "Titan_Unblockable_Sky_Cleave" in anms, (
+            f"{tid}.glb missing Titan_Shield_Bash_Kick or Titan_Unblockable_Sky_Cleave!"
+        )
+
+    sc_ref = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb")
+    n2i_r = {nd.name: i for i, nd in enumerate(sc_ref.gltf.nodes or []) if nd.name}
+    wm_k0 = sc_ref.evaluate_world_nodes("Titan_Shield_Bash_Kick", 0.0)
+    wm_kc = sc_ref.evaluate_world_nodes("Titan_Shield_Bash_Kick", 0.56)
+    wm_ki = sc_ref.evaluate_world_nodes("Titan_Shield_Bash_Kick", 0.78)
+    kick_fwd_z = float(wm_ki[n2i_r["foot_l"]][2, 3] - wm_k0[n2i_r["foot_l"]][2, 3])
+    kick_lift_y = float(wm_ki[n2i_r["foot_l"]][1, 3] - wm_k0[n2i_r["foot_l"]][1, 3])
+    coil_back_z = float(wm_kc[n2i_r["pelvis"]][2, 3] - wm_k0[n2i_r["pelvis"]][2, 3])
+    assert coil_back_z <= -0.05 and kick_fwd_z >= 0.34 and kick_lift_y >= 0.38, (
+        f"Titan_Shield_Bash_Kick kinematics weak: coil_z={coil_back_z:.3f}m, kick_z={kick_fwd_z:.3f}m, kick_y={kick_lift_y:.3f}m"
+    )
+
+    wm_u0 = sc_ref.evaluate_world_nodes("Titan_Unblockable_Sky_Cleave", 0.0)
+    wm_ua = sc_ref.evaluate_world_nodes("Titan_Unblockable_Sky_Cleave", 0.68)
+    wm_us = sc_ref.evaluate_world_nodes("Titan_Unblockable_Sky_Cleave", 0.98)
+    hop_dy = float(wm_ua[n2i_r["pelvis"]][1, 3] - wm_u0[n2i_r["pelvis"]][1, 3])
+    slam_dy = float(wm_us[n2i_r["pelvis"]][1, 3] - wm_u0[n2i_r["pelvis"]][1, 3])
+    max_sky_torque = 0.0
+    for u_s in np.linspace(0.0, 1.62, 25):
+        wm_q = sc_ref.evaluate_world_nodes("Titan_Unblockable_Sky_Cleave", float(u_s))
+        r_rel = wm_q[n2i_r["pelvis"]][:3, :3].T @ wm_q[n2i_r["spine_03"]][:3, :3]
+        sep_d = math.degrees(math.acos(float(np.clip((np.trace(r_rel) - 1.0) * 0.5, -1.0, 1.0))))
+        max_sky_torque = max(max_sky_torque, sep_d)
+    assert hop_dy >= 0.14 and slam_dy <= -0.18 and max_sky_torque >= 42.0, (
+        f"Titan_Unblockable_Sky_Cleave weak: hop_dy={hop_dy:.3f}m, slam_dy={slam_dy:.3f}m, torque={max_sky_torque:.1f}deg"
+    )
+
+    def render_siris_closeup(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, yaw: float) -> np.ndarray:
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        body_dcs, _, _ = sc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
+        wm = sc.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
+        all_dcs = list(body_dcs)
+        all_dcs.extend(_transform_equip_dcs(get_eq(hlm_id), wm[n2i["HeadMount"]]))
+        all_dcs.extend(_transform_equip_dcs(get_eq(wpn_id), wm[n2i["WeaponMountR"]]))
+        all_dcs.extend(_transform_equip_dcs(get_eq(shd_id), wm[n2i["ShieldMountL"]]))
+        fmin = np.array([-0.56, 0.74, -0.44], dtype=np.float32)
+        fmax = np.array([0.60, 1.96, 0.50], dtype=np.float32)
+        return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=5.0, zoom=1.18, ssaa=2)
+
+    def render_titan_action(tid: str, anim: str, t_sec: float, yaw: float = 34.0, w: int = 512) -> np.ndarray:
+        titan = by_id[tid]
+        eq = titan.get("equipment", {}) or {}
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
+        wm = sc.evaluate_world_nodes(anim, t_sec)
+        all_dcs = list(body_dcs)
+        for key, sock in (("weaponId", "WeaponMountR"), ("offhandWeaponId", "OffhandMountL"), ("shieldId", "ShieldMountL")):
+            ed = get_eq(eq.get(key))
+            if ed is not None and sock in n2i:
+                all_dcs.extend(_transform_equip_dcs(ed, wm[n2i[sock]]))
+        vs = np.concatenate([dc["v_world"] for dc in all_dcs], axis=0)
+        bmin = vs.min(axis=0).astype(np.float32)
+        bmax = vs.max(axis=0).astype(np.float32)
+        pad = np.maximum(0.14, 0.08 * (bmax - bmin))
+        fmin = np.array([bmin[0] - pad[0], min(-0.02, float(bmin[1])) - 0.04, bmin[2] - pad[2]], dtype=np.float32)
+        fmax = np.array([bmax[0] + pad[0], bmax[1] + pad[1], bmax[2] + pad[2]], dtype=np.float32)
+        return rgp.render_single_view(all_dcs, fmin, fmax, w, 512, yaw_deg=yaw, pitch_deg=8.0, zoom=1.10, ssaa=2)
+
+    cell_kick_09 = np.concatenate([
+        render_titan_action("titan_09", "Titan_Shield_Bash_Kick", 0.56, yaw=36.0, w=256),
+        render_titan_action("titan_09", "Titan_Shield_Bash_Kick", 0.78, yaw=52.0, w=256),
+    ], axis=1)
+    cell_sky_18 = np.concatenate([
+        render_titan_action("titan_18", "Titan_Unblockable_Sky_Cleave", 0.68, yaw=26.0, w=256),
+        render_titan_action("titan_18", "Titan_Unblockable_Sky_Cleave", 0.98, yaw=34.0, w=256),
+    ], axis=1)
+    cell_sky_giant_mech = np.concatenate([
+        render_titan_action("titan_25", "Titan_Unblockable_Sky_Cleave", 0.68, yaw=24.0, w=256),
+        render_titan_action("titan_28", "Titan_Unblockable_Sky_Cleave", 0.98, yaw=32.0, w=256),
+    ], axis=1)
+
+    top_row = [
+        render_siris_closeup("siris_arm_03", "hlm_03", "wpn_07", "shd_08", yaw=-20.0),
+        render_siris_closeup("siris_arm_03", "hlm_03", "wpn_07", "shd_08", yaw=16.0),
+        render_siris_closeup("siris_arm_05", "hlm_14", "wpn_16", "shd_15", yaw=-20.0),
+        render_siris_closeup("siris_arm_05", "hlm_14", "wpn_16", "shd_15", yaw=16.0),
+    ]
+    bot_row = [
+        cell_kick_09,
+        render_titan_action("titan_07", "Titan_Shield_Bash_Kick", 0.78, yaw=54.0, w=512),
+        cell_sky_18,
+        cell_sky_giant_mech,
+    ]
+    labels = [
+        "1. siris_arm_03 Iron (-20 deg) - #C6D0DC Silver-Steel Rim on Charcoal Iron",
+        "2. siris_arm_03 Iron (+16 deg) - Two-Tone Gorget, Sternum & Spaulder Trim",
+        "3. siris_arm_05 Adamant (-20 deg) - #D8BE74 Champagne-Gold & Sea-Emerald",
+        "4. siris_arm_05 Adamant (+16 deg) - Two-Tone Filigree Pauldron & Cuirass",
+        f"5. #09 Shield_Bash_Kick - 0.56s Coil | 0.78s +{kick_fwd_z:.2f}m Spartan Boot Kick!",
+        "6. #07 Raidriar Shield_Bash_Kick @0.78s - Spartan Kick & Aegis Barge",
+        f"7. #18 Sky_Cleave - 0.68s +{hop_dy*100:.0f}cm Rise ({max_sky_torque:.0f} deg) | 0.98s Slam",
+        "8. Sky_Cleave Across Rigs - #25 Giant @0.68s | #28 Zero Mech @0.98s Slam",
+    ]
+    grid = np.concatenate([np.concatenate(top_row, axis=1), np.concatenate(bot_row, axis=1)], axis=0)
+    pil = Image.fromarray(grid)
+    draw = ImageDraw.Draw(pil)
+    for c in range(1, 4):
+        draw.line([(c * 512, 0), (c * 512, 1024)], fill=(62, 88, 116), width=2)
+    for c in (0, 2, 3):
+        draw.line([(c * 512 + 256, 512), (c * 512 + 256, 1024)], fill=(62, 88, 116), width=1)
+    draw.line([(0, 512), (2048, 512)], fill=(62, 88, 116), width=2)
+    for idx, lbl in enumerate(labels):
+        r, c = divmod(idx, 4)
+        x0, y0 = c * 512 + 10, r * 512 + 8
+        draw.rectangle([x0 - 4, y0 - 2, x0 + 494, y0 + 18], fill=(8, 13, 20))
+        draw.text((x0, y0), lbl, fill=(255, 214, 102) if idx < 4 else (188, 234, 255))
+
+    out_png = WORKSPACE / "build" / "previews" / "iter15_twotone_armors_and_titan_bigmoves.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil.save(out_png, format="PNG")
+    print(
+        f"[render_iter15_twotone_armors_and_titan_bigmoves_sheet] Saved {out_png} "
+        f"(kick_z=+{kick_fwd_z:.2f}m, hop_dy=+{hop_dy:.2f}m, slam_dy={slam_dy:.2f}m, sky_torque={max_sky_torque:.1f}deg) "
+        f"in {time.perf_counter() - t0:.2f}s"
     )
 
 

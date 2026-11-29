@@ -33,6 +33,7 @@ import render_glb_preview as rprev
 
 EQUIP_DIR = WORKSPACE / "public" / "assets" / "models" / "equipment"
 PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter09_siris_9armors_turntable.png"
+PREVIEW_ITER15_OUT = WORKSPACE / "build" / "previews" / "iter15_siris_9armors_turntable.png"
 REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_09_siris_9armors_turntable_report.json"
 
 # Canonical 9-Panoply IB1 Progression Sets (Armor, Set Title, Helm, Weapon, Shield, Ring)
@@ -167,15 +168,34 @@ def main() -> None:
         if float(sbmin[2]) > -0.025:
             failures.append(f"{sid}: missing -Z interior forearm straps (`zMin={sbmin[2]:.4f}m`)")
 
+        # 3) Cycle 15 `41.8°` Visor-Clearing Diagonal Blade Angle & `HeadMount` Clearance Gate (`>= 0.22m`):
+        p_hilt = (m_wpn @ np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32))[:3]
+        p_tip = (m_wpn @ np.array([0.0, 1.35, 0.0, 1.0], dtype=np.float32))[:3]
+        b_dir = p_tip - p_hilt
+        b_len = float(np.linalg.norm(b_dir)) + 1e-8
+        b_unit = b_dir / b_len
+        blade_elev_deg = round(math.degrees(math.atan2(float(b_unit[1]), math.hypot(float(b_unit[0]), float(b_unit[2])))), 2)
+        p_head_center = (m_head @ np.array([0.0, 0.11, 0.02, 1.0], dtype=np.float32))[:3]
+        t_proj = max(0.0, min(b_len, float(np.dot(p_head_center - p_hilt, b_unit))))
+        closest_blade_pt = p_hilt + t_proj * b_unit
+        blade_head_clear_m = round(float(np.linalg.norm(p_head_center - closest_blade_pt)), 4)
+        if not (35.0 <= blade_elev_deg <= 50.0):
+            failures.append(f"{arm_id}: bladeElevationDeg={blade_elev_deg:.2f} outside [35.0, 50.0]")
+        if blade_head_clear_m < 0.22:
+            failures.append(f"{arm_id}: bladeHeadClearanceM={blade_head_clear_m:.4f}m < 0.22m")
+
         # Scale studio ring (`~8cm` diameter) by `0.24x` (`~19mm` true finger scale) onto Siris's right ring finger!
         ring_scale_mat = np.diag([0.24, 0.24, 0.24, 1.0]).astype(np.float32)
         m_ring_world = m_ring_finger @ ring_scale_mat
 
+        wpn_world_dcs = transform_dcs(wdcs, m_wpn)
+        shd_world_dcs = transform_dcs(sdcs, m_shd)
+        hlm_world_dcs = transform_dcs(hdcs, m_head)
         panoply_dcs = (
             arm_dcs
-            + transform_dcs(hdcs, m_head)
-            + transform_dcs(wdcs, m_wpn)
-            + transform_dcs(sdcs, m_shd)
+            + hlm_world_dcs
+            + wpn_world_dcs
+            + shd_world_dcs
             + transform_dcs(rdcs, m_ring_world)
         )
 
@@ -184,9 +204,16 @@ def main() -> None:
             rdcs, rbmin, rbmax, 216, 216, yaw_deg=28.0, pitch_deg=24.0, zoom=1.18, ssaa=2, transparent_bg=True
         )
 
-        # Frame waist-to-sword-tip (`y ∈ [0.74, 2.02]`) so pauldrons, visor, nape lames, backplate, and shield straps fill 512x512!
-        crop_min = np.array([-0.58, 0.74, -0.46], dtype=np.float32)
-        crop_max = np.array([+0.58, 2.02, +0.46], dtype=np.float32)
+        # Frame waist-to-crown & full 41.8° diagonal blade span so sword tip, visor, pauldrons & shield never clip!
+        upper_pts = np.vstack(
+            [dc["v_world"][dc["v_world"][:, 1] >= 0.68] for dc in arm_dcs if np.any(dc["v_world"][:, 1] >= 0.68)]
+            + [dc["v_world"] for dc in (hlm_world_dcs + wpn_world_dcs + shd_world_dcs)]
+        )
+        u_min, u_max = upper_pts.min(axis=0), upper_pts.max(axis=0)
+        x_ext = max(abs(float(u_min[0])), abs(float(u_max[0])), 0.58) + 0.04
+        z_ext = max(abs(float(u_min[2])), abs(float(u_max[2])), 0.46) + 0.04
+        crop_min = np.array([-x_ext, 0.68, -z_ext], dtype=np.float32)
+        crop_max = np.array([+x_ext, max(1.94, float(u_max[1]) + 0.05), +z_ext], dtype=np.float32)
 
         row_cells: list[np.ndarray] = []
         for col_idx, (tt_deg, pitch_deg, zm, view_tag, view_desc) in enumerate(turntable_views):
@@ -198,7 +225,7 @@ def main() -> None:
             cell = label_and_Composite_cell(
                 rgba,
                 f"{set_title} | {view_tag}",
-                f"{arm_id}+{hid}+{wid}+{sid}+{rid} | {view_desc}",
+                f"{arm_id}+{hid}+{wid}+{sid} | {blade_elev_deg:.1f}deg clear={blade_head_clear_m:.2f}m",
                 ring_inset_rgba=ring_inset if col_idx == 1 else None,
                 ring_label=f"Ring: {rid}",
             )
@@ -209,6 +236,8 @@ def main() -> None:
             "armorId": arm_id,
             "setTitle": set_title,
             "loadout": {"helmet": hid, "weapon": wid, "shield": sid, "ring": rid},
+            "bladeElevationDeg": blade_elev_deg,
+            "bladeHeadClearanceMeters": blade_head_clear_m,
             "triangles": {
                 "armor": arm_tris,
                 "helmet": htris,
@@ -224,6 +253,7 @@ def main() -> None:
     sheet = np.concatenate(rows_img, axis=0)
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(sheet).save(PREVIEW_OUT, format="PNG")
+    Image.fromarray(sheet).save(PREVIEW_ITER15_OUT, format="PNG")
 
     report = {
         "setsAudited": len(panoply_reports),

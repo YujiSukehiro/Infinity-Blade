@@ -1,0 +1,678 @@
+/**
+ * Infinity Blade (2010, v1.0–v1.4) — Castle Exploration Pickups, Wooden vs Ornate Skeleton-Key
+ * Reliquary Chests & Branching Route Metadata Controller (`public/js/world/exploration_controller.js`)
+ *
+ * Responsibilities:
+ *  1. Audits 100% of interactive pickups (31 Gold Bag / Health Potion / Key anchors + NODE_14A Obelisk),
+ *     10 fixed chests (4 free Wooden + 6 Skeleton-Key Ornate Deathless Reliquaries), and 28 branching
+ *     routes across all 22 Castle, Dungeon & Coliseum nodes (`NODE_00..NODE_18` + `ARENA_COLISEUM`).
+ *  2. Enforces Wooden vs Ornate Chest mechanics:
+ *     - `wooden` (`free_wooden`): opens freely (`0` keys required), awarding `gold`, `potion`, or `item`,
+ *       and invoking `renderer?.animatePropOpen?.(propId, 'wooden')`.
+ *     - `ornate` (`guarded_ornate`): enforces `keyCount >= 1` (`Skeleton Key`), consuming `1` key on unlock
+ *       to award high-tier `gold` or `item` and invoking `renderer?.animatePropOpen?.(propId, 'ornate')`,
+ *       or returning clean `'REQUIRES SKELETON KEY'` feedback when `keyCount === 0` WITHOUT consuming the chest!
+ *  3. Enriches outgoing exploration branches via `getBranchRouteDescriptors(nodeId, saveSlot)` with
+ *     destination room title, icon category (`'BOSS'` for `NODE_11`/`NODE_15..18`, `'OBELISK'` for `NODE_14A`,
+ *     `'ELEVATOR'` for `NODE_09`, `'PATH'` otherwise), emblem glyph, unlock status, and lock hints
+ *     (including *The Infinity Blade* seal requirement for `NODE_14A` / Soul Cells).
+ */
+
+import {
+  CANONICAL_NODE_IDS,
+  CASTLE_NODES,
+  WORLD_ENCHANTMENT_BONUSES,
+  getAvailableOutgoingLinks,
+  rollChestReward,
+} from '../data/castle_graph.js';
+import { activateObeliskInDungeon, advanceToCastleNode } from '../game/bloodlines.js';
+
+export const BRANCH_ICON_CATEGORIES = Object.freeze({
+  BOSS: 'BOSS',
+  OBELISK: 'OBELISK',
+  ELEVATOR: 'ELEVATOR',
+  PATH: 'PATH',
+});
+
+export const BRANCH_CATEGORY_EMBLEMS = Object.freeze({
+  BOSS: '⚔️',
+  OBELISK: '⛩️',
+  ELEVATOR: '🛗',
+  PATH: '◈',
+});
+
+export const LOCKED_ORNATE_CHEST_FEEDBACK = 'REQUIRES SKELETON KEY';
+
+const BOSS_DESTINATION_NODES = new Set([
+  'NODE_11',
+  'NODE_15',
+  'NODE_16',
+  'NODE_17',
+  'NODE_18',
+]);
+
+/**
+ * Classifies an outgoing route's destination node into canonical IB1 exploration medallion categories:
+ * - `'BOSS'`: `NODE_11` (God King Throne) & `NODE_15..18` (Kuero, Gortoel, Ealoseum, Rebirth Chamber)
+ * - `'OBELISK'`: `NODE_14A` (Dungeon Obelisk Chamber)
+ * - `'ELEVATOR'`: `NODE_09` (The Atrium & Elevator Pit)
+ * - `'PATH'`: all other Castle & Dungeon traversal nodes
+ */
+export function classifyBranchIconCategory(targetNodeId) {
+  if (BOSS_DESTINATION_NODES.has(targetNodeId)) return BRANCH_ICON_CATEGORIES.BOSS;
+  if (targetNodeId === 'NODE_14A') return BRANCH_ICON_CATEGORIES.OBELISK;
+  if (targetNodeId === 'NODE_09') return BRANCH_ICON_CATEGORIES.ELEVATOR;
+  return BRANCH_ICON_CATEGORIES.PATH;
+}
+
+/**
+ * Normalizes canonical chest descriptors (`'free_wooden'` / `'wooden'` vs `'guarded_ornate'` / `'ornate'`).
+ */
+export function normalizeChestCategory(rawChestType) {
+  const s = String(rawChestType || '').toLowerCase();
+  if (s.includes('ornate')) return 'ornate';
+  return 'wooden';
+}
+
+/**
+ * Reads the player's current Skeleton Key inventory count (`slot.keyCount` / `slot.skeletonKeys` / `slot.keys`).
+ */
+export function getSkeletonKeyCount(slot) {
+  if (!slot || typeof slot !== 'object') return 0;
+  const raw =
+    slot.keyCount ??
+    slot.skeletonKeys ??
+    (typeof slot.keys === 'number' ? slot.keys : slot.potions?.keys) ??
+    0;
+  const n = Math.trunc(Number(raw));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/**
+ * Updates the player's Skeleton Key inventory count cleanly across canonical aliases.
+ */
+export function setSkeletonKeyCount(slot, nextCount) {
+  if (!slot || typeof slot !== 'object') return 0;
+  const clamped = Math.max(0, Math.min(999, Math.trunc(Number(nextCount) || 0)));
+  slot.keyCount = clamped;
+  if ('skeletonKeys' in slot) slot.skeletonKeys = clamped;
+  if (typeof slot.keys === 'number') slot.keys = clamped;
+  return clamped;
+}
+
+/**
+ * Adds (or subtracts) Skeleton Keys on `slot`, clamping to `[0..999]`.
+ */
+export function addSkeletonKeys(slot, delta = 1) {
+  const cur = getSkeletonKeyCount(slot);
+  return setSkeletonKeyCount(slot, cur + (Math.trunc(Number(delta)) || 0));
+}
+
+function doesPlayerOwnInfinityBlade(slot) {
+  if (!slot || typeof slot !== 'object') return false;
+  if (Array.isArray(slot.ownedItems) && slot.ownedItems.includes('wpn_43')) return true;
+  if (slot.itemProgress?.wpn_43?.owned) return true;
+  if (slot.equipped?.weapon === 'wpn_43') return true;
+  return false;
+}
+
+function ensureCurrentRunState(slot) {
+  if (!slot.currentRun || typeof slot.currentRun !== 'object') {
+    slot.currentRun = {
+      runSeed: 101,
+      visitedNodes: [slot.currentNodeId || 'NODE_01'],
+      clearedEncounterNodes: [],
+      openedChests: [],
+      spawnedPickupsByNode: {},
+    };
+  }
+  if (!Array.isArray(slot.currentRun.openedChests)) slot.currentRun.openedChests = [];
+  if (!Array.isArray(slot.currentRun.visitedNodes)) slot.currentRun.visitedNodes = [];
+  if (!Array.isArray(slot.currentRun.clearedEncounterNodes)) slot.currentRun.clearedEncounterNodes = [];
+  if (!slot.currentRun.spawnedPickupsByNode || typeof slot.currentRun.spawnedPickupsByNode !== 'object') {
+    slot.currentRun.spawnedPickupsByNode = {};
+  }
+  return slot.currentRun;
+}
+
+/**
+ * Collects a spawned world pickup (`gold_bag`, `potion`, or `skeleton_key`) at `(nodeId, anchorId)`.
+ */
+export function collectExplorationPickup(slot, nodeId, anchorId, { renderer = null } = {}) {
+  if (!slot || !CASTLE_NODES[nodeId]) {
+    return { collected: false, reason: 'INVALID_NODE', pickup: null };
+  }
+  const run = ensureCurrentRunState(slot);
+  const list = run.spawnedPickupsByNode[nodeId] || [];
+  const pickup = list.find((p) => p.anchorId === anchorId || p.id === anchorId);
+  if (!pickup) {
+    return { collected: false, reason: 'PICKUP_NOT_FOUND', pickup: null };
+  }
+  if (pickup.collected) {
+    return { collected: false, reason: 'ALREADY_COLLECTED', pickup };
+  }
+
+  pickup.collected = true;
+  let fountainKind = 'gold';
+  if (pickup.kind === 'gold_bag' || pickup.kind === 'gold') {
+    const amt = Math.max(0, Math.round(Number(pickup.goldAmount) || 0));
+    slot.gold = Math.max(0, (Number(slot.gold) || 0) + amt);
+    fountainKind = 'gold';
+  } else if (pickup.kind === 'potion') {
+    if (!slot.potions || typeof slot.potions !== 'object') {
+      slot.potions = { small: 0, full: 0, carryCap: 99 };
+    }
+    const cap = Math.max(5, Number(slot.potions.carryCap) || 99);
+    slot.potions.full = Math.min(cap, (Number(slot.potions.full) || 0) + 1);
+    fountainKind = 'potion';
+  } else if (pickup.kind === 'skeleton_key' || pickup.kind === 'key') {
+    const qty = Math.max(1, Math.trunc(Number(pickup.keyAmount) || 1));
+    addSkeletonKeys(slot, qty);
+    fountainKind = 'key';
+  }
+
+  if (Array.isArray(pickup.position)) {
+    renderer?.vfx?.spawnLootFountain?.([...pickup.position], fountainKind);
+  }
+
+  return {
+    collected: true,
+    reason: null,
+    nodeId,
+    anchorId: pickup.anchorId || anchorId,
+    kind: pickup.kind,
+    pickup,
+  };
+}
+
+function rollOrnateReliquaryReward({
+  bloodline = 1,
+  ngPlusCycle = 0,
+  goldPlusTier = 'none',
+  itemDropTier = 'none',
+  unownedCandidateItemIds = [],
+  rng = Math.random,
+}) {
+  const goldPlusBonus = WORLD_ENCHANTMENT_BONUSES.goldPlus[goldPlusTier] ?? 0;
+  const itemDropBonus = WORLD_ENCHANTMENT_BONUSES.itemDrop[itemDropTier] ?? 0;
+  const absBL = bloodline < 0 ? 7 + Math.abs(bloodline) : Math.max(1, bloodline);
+  const effectiveBL = absBL + 10 * Math.max(0, ngPlusCycle);
+  const baseBag = 55 * (1 + 0.38 * (effectiveBL - 1));
+
+  const itemChance = Math.min(0.75, 0.28 + itemDropBonus);
+  const roll = rng();
+  if (roll < itemChance && unownedCandidateItemIds.length > 0) {
+    const pickIdx = Math.min(
+      unownedCandidateItemIds.length - 1,
+      Math.floor(rng() * unownedCandidateItemIds.length)
+    );
+    return {
+      rewardType: 'item',
+      itemId: unownedCandidateItemIds[pickIdx],
+      goldAmount: 0,
+      potionsAdded: 0,
+    };
+  }
+
+  const goldMult = 5.5 + rng() * 3.5; // 5.5x .. 9.0x high-tier Deathless reliquary gold!
+  const goldAmount = Math.max(250, Math.round((baseBag * goldMult * (1 + goldPlusBonus)) / 5) * 5);
+  return {
+    rewardType: 'gold',
+    itemId: null,
+    goldAmount,
+    potionsAdded: 0,
+  };
+}
+
+function applyChestRewardToSlot(slot, reward) {
+  if (reward.rewardType === 'gold') {
+    slot.gold = Math.max(0, (Number(slot.gold) || 0) + reward.goldAmount);
+  } else if (reward.rewardType === 'potion') {
+    if (!slot.potions || typeof slot.potions !== 'object') {
+      slot.potions = { small: 0, full: 0, carryCap: 99 };
+    }
+    const cap = Math.max(5, Number(slot.potions.carryCap) || 99);
+    slot.potions.full = Math.min(cap, (Number(slot.potions.full) || 0) + reward.potionsAdded);
+  } else if (reward.rewardType === 'item' && reward.itemId) {
+    if (!Array.isArray(slot.ownedItems)) slot.ownedItems = [];
+    if (!slot.ownedItems.includes(reward.itemId)) {
+      slot.ownedItems.push(reward.itemId);
+    }
+    if (!slot.itemMastery || typeof slot.itemMastery !== 'object') slot.itemMastery = {};
+    slot.itemMastery[reward.itemId] = slot.itemMastery[reward.itemId] || { xp: 0, masteredTier: 0 };
+    if (slot.itemProgress && slot.itemProgress[reward.itemId]) {
+      slot.itemProgress[reward.itemId].owned = true;
+    }
+  }
+}
+
+/**
+ * Opens an exploration room chest at `nodeId`, enforcing Wooden (free) vs Ornate (`keyCount >= 1` Skeleton Key) rules
+ * and triggering `renderer?.animatePropOpen?.(propId, chestCategory)` on unlock.
+ */
+export function openExplorationChest(
+  slot,
+  nodeId,
+  {
+    renderer = null,
+    propId = null,
+    goldPlusTier = 'none',
+    itemDropTier = 'none',
+    unownedCandidateItemIds = [],
+    enforceGuardCleared = false,
+    onFeedback = null,
+    rng = Math.random,
+  } = {}
+) {
+  const node = CASTLE_NODES[nodeId];
+  if (!node || !node.chest) {
+    return {
+      opened: false,
+      reason: 'NO_CHEST_AT_NODE',
+      feedback: 'NO CHEST AT NODE',
+      chestId: null,
+      chestCategory: null,
+      keyConsumed: 0,
+      remainingKeys: getSkeletonKeyCount(slot),
+      reward: null,
+    };
+  }
+
+  const run = ensureCurrentRunState(slot);
+  const chest = node.chest;
+  const chestCategory = normalizeChestCategory(chest.type);
+  const targetPropId = propId || chest.id;
+
+  if (run.openedChests.includes(chest.id)) {
+    return {
+      opened: false,
+      reason: 'ALREADY_OPENED',
+      feedback: 'CHEST ALREADY OPENED',
+      chestId: chest.id,
+      chestCategory,
+      keyConsumed: 0,
+      remainingKeys: getSkeletonKeyCount(slot),
+      reward: null,
+    };
+  }
+
+  if (
+    enforceGuardCleared &&
+    chestCategory === 'ornate' &&
+    node.encounter &&
+    !run.clearedEncounterNodes.includes(nodeId)
+  ) {
+    const msg = 'DEFEAT GUARDIAN TITAN FIRST';
+    onFeedback?.(msg, { chestId: chest.id, nodeId, chestCategory, reason: 'GUARD_ALIVE' });
+    return {
+      opened: false,
+      reason: 'GUARD_ALIVE',
+      feedback: msg,
+      chestId: chest.id,
+      chestCategory,
+      keyConsumed: 0,
+      remainingKeys: getSkeletonKeyCount(slot),
+      reward: null,
+    };
+  }
+
+  const keysBefore = getSkeletonKeyCount(slot);
+
+  if (chestCategory === 'ornate') {
+    if (keysBefore < 1) {
+      onFeedback?.(LOCKED_ORNATE_CHEST_FEEDBACK, {
+        chestId: chest.id,
+        nodeId,
+        chestCategory: 'ornate',
+        reason: 'REQUIRES_SKELETON_KEY',
+      });
+      return {
+        opened: false,
+        reason: 'REQUIRES_SKELETON_KEY',
+        feedback: LOCKED_ORNATE_CHEST_FEEDBACK,
+        chestId: chest.id,
+        chestCategory: 'ornate',
+        keyConsumed: 0,
+        remainingKeys: 0,
+        reward: null,
+      };
+    }
+
+    const remainingKeys = setSkeletonKeyCount(slot, keysBefore - 1);
+    const reward = rollOrnateReliquaryReward({
+      bloodline: slot.bloodline ?? 1,
+      ngPlusCycle: slot.ngPlusCycle ?? 0,
+      goldPlusTier,
+      itemDropTier,
+      unownedCandidateItemIds,
+      rng,
+    });
+
+    run.openedChests.push(chest.id);
+    applyChestRewardToSlot(slot, reward);
+    renderer?.animatePropOpen?.(targetPropId, 'ornate');
+    if (Array.isArray(chest.position)) {
+      renderer?.vfx?.spawnLootFountain?.([...chest.position], 'chest');
+    }
+
+    const msg = 'ORNATE RELIQUARY UNLOCKED';
+    onFeedback?.(msg, { chestId: chest.id, nodeId, chestCategory: 'ornate', reward });
+    return {
+      opened: true,
+      reason: null,
+      feedback: msg,
+      chestId: chest.id,
+      chestCategory: 'ornate',
+      keyConsumed: 1,
+      remainingKeys,
+      reward,
+    };
+  }
+
+  // `wooden` (`free_wooden`) chest: opens freely (`0` keys required) with gold / potion / item roll!
+  const reward = rollChestReward({
+    chestType: 'free_wooden',
+    bloodline: slot.bloodline ?? 1,
+    ngPlusCycle: slot.ngPlusCycle ?? 0,
+    goldPlusTier,
+    itemDropTier,
+    unownedCandidateItemIds,
+    rng,
+  });
+
+  run.openedChests.push(chest.id);
+  applyChestRewardToSlot(slot, reward);
+  renderer?.animatePropOpen?.(targetPropId, 'wooden');
+  if (Array.isArray(chest.position)) {
+    renderer?.vfx?.spawnLootFountain?.([...chest.position], 'chest');
+  }
+
+  const msg = 'WOODEN CHEST OPENED';
+  onFeedback?.(msg, { chestId: chest.id, nodeId, chestCategory: 'wooden', reward });
+  return {
+    opened: true,
+    reason: null,
+    feedback: msg,
+    chestId: chest.id,
+    chestCategory: 'wooden',
+    keyConsumed: 0,
+    remainingKeys: keysBefore,
+    reward,
+  };
+}
+
+/**
+ * Returns structured descriptors for every interactive pickup (Chest, Obelisk, and Spawned Gold/Potion/Key) at `nodeId`.
+ */
+export function getNodeInteractivePickups(nodeId, saveSlot = {}) {
+  const node = CASTLE_NODES[nodeId];
+  if (!node) throw new Error(`Unknown castle node: ${nodeId}`);
+
+  const openedChests = new Set(saveSlot?.currentRun?.openedChests || []);
+  const keyCount = getSkeletonKeyCount(saveSlot);
+  const ownsIB = doesPlayerOwnInfinityBlade(saveSlot);
+  const obeliskUnlocked = Boolean(saveSlot?.obeliskUnlocked);
+  const out = [];
+
+  if (node.chest && !openedChests.has(node.chest.id)) {
+    const chestCategory = normalizeChestCategory(node.chest.type);
+    const requiresSkeletonKey = chestCategory === 'ornate';
+    out.push({
+      id: node.chest.id,
+      kind: 'chest',
+      chestCategory,
+      label: requiresSkeletonKey ? 'ORNATE CHEST' : 'WOODEN CHEST',
+      position: [...node.chest.position],
+      panHint: node.chest.panHint || '',
+      requiresSkeletonKey,
+      canOpenNow: !requiresSkeletonKey || keyCount >= 1,
+      lockHint: requiresSkeletonKey && keyCount < 1 ? LOCKED_ORNATE_CHEST_FEEDBACK : null,
+    });
+  }
+
+  if (node.obelisk && !obeliskUnlocked) {
+    out.push({
+      id: node.obelisk.id || 'obelisk_14a',
+      kind: 'obelisk',
+      chestCategory: null,
+      label: ownsIB ? 'INSERT THE INFINITY BLADE' : 'ANCIENT OBELISK SLOT',
+      position: [...node.obelisk.position],
+      panHint: 'Center of Dungeon Obelisk Chamber',
+      requiresSkeletonKey: false,
+      requiresInfinityBlade: true,
+      canOpenNow: ownsIB,
+      lockHint: ownsIB ? null : 'Requires The Infinity Blade (wpn_43) to unseal the Ancient Obelisk',
+    });
+  }
+
+  const spawned = saveSlot?.currentRun?.spawnedPickupsByNode?.[nodeId] || [];
+  for (const p of spawned) {
+    if (p.collected) continue;
+    out.push({
+      id: p.anchorId || p.id,
+      kind: p.kind,
+      chestCategory: null,
+      label:
+        p.kind === 'potion'
+          ? 'HEALTH VIAL'
+          : p.kind === 'skeleton_key' || p.kind === 'key'
+            ? 'SKELETON KEY'
+            : 'GOLD BAG',
+      position: [...p.position],
+      panHint: p.panHint || '',
+      goldAmount: p.goldAmount ?? 0,
+      requiresSkeletonKey: false,
+      canOpenNow: true,
+      lockHint: null,
+    });
+  }
+
+  return out;
+}
+
+/**
+ * Enriches each outgoing exploration branch of `nodeId` with:
+ * - `destinationTitle` (`roomTitle`)
+ * - `iconCategory`: `'BOSS'` (`NODE_11`/`NODE_15..18`), `'OBELISK'` (`NODE_14A`), `'ELEVATOR'` (`NODE_09`), `'PATH'` otherwise
+ * - `emblemGlyph`: `'⚔️'` | `'⛩️'` | `'🛗'` | `'◈'`
+ * - `isUnlocked` & `lockHint` (e.g., *The Infinity Blade* required for Obelisk seal, Bloodline 2+ for Stone Well, 3 Soul Cells for Rebirth Chamber)
+ */
+export function getBranchRouteDescriptors(nodeId, saveSlot = {}, { onlyUnlocked = false } = {}) {
+  const node = CASTLE_NODES[nodeId];
+  if (!node) throw new Error(`Unknown castle node: ${nodeId}`);
+
+  const runState = {
+    bloodline: saveSlot?.bloodline ?? 1,
+    ngPlusCycle: saveSlot?.ngPlusCycle ?? 0,
+    visitedNodes: saveSlot?.currentRun?.visitedNodes ?? saveSlot?.visitedNodes ?? [],
+    obeliskUnlocked: Boolean(saveSlot?.obeliskUnlocked),
+    soulCellsCleared: saveSlot?.soulCellsCleared ?? { kuero: false, gortoel: false, ealoseum: false },
+  };
+  const unlockedSet = new Set(
+    getAvailableOutgoingLinks(nodeId, runState).map((l) => l.id)
+  );
+  const clearedEncounters = new Set(saveSlot?.currentRun?.clearedEncounterNodes || []);
+  const visitedSet = new Set(runState.visitedNodes);
+  const ownsIB = doesPlayerOwnInfinityBlade(saveSlot);
+  const cells = runState.soulCellsCleared;
+
+  const descriptors = node.outgoingLinks.map((link) => {
+    const targetNode = CASTLE_NODES[link.targetNodeId];
+    const iconCategory = classifyBranchIconCategory(link.targetNodeId);
+    const emblemGlyph = BRANCH_CATEGORY_EMBLEMS[iconCategory] || BRANCH_CATEGORY_EMBLEMS.PATH;
+    const isUnlocked = unlockedSet.has(link.id);
+
+    let isCleared = clearedEncounters.has(link.targetNodeId);
+    if (link.targetNodeId === 'NODE_15' && cells.kuero) isCleared = true;
+    if (link.targetNodeId === 'NODE_16' && cells.gortoel) isCleared = true;
+    if (link.targetNodeId === 'NODE_17' && cells.ealoseum) isCleared = true;
+
+    let lockHint = null;
+    let requiresInfinityBlade = false;
+
+    if (link.targetNodeId === 'NODE_14A') {
+      if (!runState.obeliskUnlocked) {
+        requiresInfinityBlade = true;
+        lockHint = ownsIB
+          ? 'Insert The Infinity Blade at the Obelisk Pedestal to unseal Soul Cells'
+          : 'Infinity Blade required to unseal the Obelisk seal';
+      }
+    } else if (
+      link.condition === 'obelisk_unlocked_and_kuero_alive' ||
+      link.condition === 'obelisk_unlocked_and_gortoel_alive' ||
+      link.condition === 'obelisk_unlocked_and_ealoseum_alive'
+    ) {
+      if (!runState.obeliskUnlocked) {
+        requiresInfinityBlade = true;
+        lockHint = 'Locked — Infinity Blade required for Obelisk seal';
+      } else if (isCleared) {
+        lockHint = 'Soul Cell Deathless King already slain';
+      }
+    } else if (link.condition === 'all_soul_cells_cleared') {
+      if (!runState.obeliskUnlocked) {
+        requiresInfinityBlade = true;
+        lockHint = 'Locked — Infinity Blade required for Obelisk seal & all 3 Soul Cells';
+      } else if (!(cells.kuero && cells.gortoel && cells.ealoseum)) {
+        lockHint = 'Locked — Defeat Kuero, Gortoel, and Ealoseum in the 3 Soul Cells';
+      }
+    } else if (link.condition === 'bloodline_gte_2' && !isUnlocked) {
+      lockHint = 'Locked on Bloodline 1 — Unlocks on Bloodline 2+ (Stone Well Dungeon route)';
+    } else if (link.condition === 'balcony1_not_visited_this_run' && visitedSet.has('NODE_03B')) {
+      lockHint = 'Courtyard Balcony 1 already visited this Bloodline';
+    }
+
+    return Object.freeze({
+      linkId: link.id,
+      sourceNodeId: node.id,
+      targetNodeId: link.targetNodeId,
+      label: link.label,
+      destinationTitle: targetNode ? targetNode.name : link.targetNodeId,
+      roomTitle: targetNode ? targetNode.name : link.targetNodeId,
+      destinationZone: targetNode ? targetNode.zone : null,
+      iconCategory,
+      emblemGlyph,
+      forkId: link.forkId || null,
+      condition: link.condition,
+      worldAnchor: Object.freeze([...(link.worldAnchor || [0, 1.4, -6.0])]),
+      isUnlocked,
+      isCleared,
+      requiresInfinityBlade,
+      lockHint,
+    });
+  });
+
+  return onlyUnlocked ? descriptors.filter((d) => d.isUnlocked) : descriptors;
+}
+
+/**
+ * Programmatic 22-node structural audit verifying `CASTLE_NODES` (+ optional `castle_nodes.json` payload)
+ * across every chest, pickup anchor, Obelisk, and outgoing route descriptor.
+ */
+export function auditCastleExplorationGraph(castleNodesJson = null) {
+  const nodeIds = Object.keys(CASTLE_NODES);
+  const woodenChestIds = [];
+  const ornateChestIds = [];
+  const pickupAnchorIds = [];
+  const branchSummary = [];
+  let obeliskCount = 0;
+
+  for (const id of nodeIds) {
+    const n = CASTLE_NODES[id];
+    if (castleNodesJson?.nodes?.[id]) {
+      const jn = castleNodesJson.nodes[id];
+      if (jn.name !== n.name) {
+        throw new Error(`Node name mismatch on ${id}: ${jn.name} !== ${n.name}`);
+      }
+    }
+    if (n.chest) {
+      const cat = normalizeChestCategory(n.chest.type);
+      if (cat === 'ornate') ornateChestIds.push(n.chest.id);
+      else woodenChestIds.push(n.chest.id);
+    }
+    if (n.obelisk) obeliskCount += 1;
+    for (const a of n.pickupAnchors || []) {
+      pickupAnchorIds.push(a.id);
+    }
+    const branches = getBranchRouteDescriptors(id, { bloodline: 1, obeliskUnlocked: false });
+    for (const b of branches) {
+      branchSummary.push({
+        sourceNodeId: id,
+        targetNodeId: b.targetNodeId,
+        iconCategory: b.iconCategory,
+        destinationTitle: b.destinationTitle,
+      });
+    }
+  }
+
+  return {
+    totalNodes: nodeIds.length,
+    campaignNodes: CANONICAL_NODE_IDS.filter((id) => id !== 'ARENA_COLISEUM').length,
+    woodenChestCount: woodenChestIds.length,
+    ornateChestCount: ornateChestIds.length,
+    totalChests: woodenChestIds.length + ornateChestIds.length,
+    woodenChestIds,
+    ornateChestIds,
+    totalPickupAnchors: pickupAnchorIds.length,
+    pickupAnchorIds,
+    obeliskCount,
+    totalOutgoingLinks: branchSummary.length,
+    branches: branchSummary,
+  };
+}
+
+/**
+ * Stateful Exploration Controller binding a `SaveSlotState` and optional 3D `renderer` / UI feedback hook.
+ */
+export class ExplorationController {
+  constructor({ slot, renderer = null, onFeedback = null, rng = Math.random } = {}) {
+    this.slot = slot;
+    this.renderer = renderer;
+    this.onFeedback = onFeedback;
+    this.rng = rng;
+    this.lastFeedback = null;
+  }
+
+  _emitFeedback(msg, meta = {}) {
+    this.lastFeedback = { message: msg, ...meta };
+    this.onFeedback?.(msg, meta);
+  }
+
+  getBranches(nodeId = this.slot?.currentNodeId, options = {}) {
+    return getBranchRouteDescriptors(nodeId, this.slot, options);
+  }
+
+  getPickups(nodeId = this.slot?.currentNodeId) {
+    return getNodeInteractivePickups(nodeId, this.slot);
+  }
+
+  openChest(nodeId = this.slot?.currentNodeId, opts = {}) {
+    return openExplorationChest(this.slot, nodeId, {
+      renderer: this.renderer,
+      rng: this.rng,
+      ...opts,
+      onFeedback: (msg, meta) => {
+        this._emitFeedback(msg, meta);
+        opts.onFeedback?.(msg, meta);
+      },
+    });
+  }
+
+  collectPickup(anchorId, nodeId = this.slot?.currentNodeId) {
+    return collectExplorationPickup(this.slot, nodeId, anchorId, { renderer: this.renderer });
+  }
+
+  activateObelisk() {
+    const res = activateObeliskInDungeon(this.slot);
+    if (res.unlocked) {
+      this.renderer?.animatePropOpen?.('obelisk_14a', 'obelisk');
+      this._emitFeedback('ANCIENT OBELISK UNSEALED', { unlockedNodeIds: res.unlockedNodeIds });
+    } else {
+      this._emitFeedback(res.message, { reason: 'REQUIRES_INFINITY_BLADE' });
+    }
+    return res;
+  }
+
+  navigateTo(targetNodeId) {
+    return advanceToCastleNode(this.slot, targetNodeId);
+  }
+}

@@ -96,6 +96,11 @@ export class UIManager {
       }
     });
 
+    // Cycle 15: Locked Ornate Reliquary Chest Skeleton-Key Prompt Toast
+    this.on("LOCKED_CHEST_PROMPT", (payload) => {
+      this.showLockedChestToast(payload?.message || "REQUIRES SKELETON KEY");
+    });
+
     return this;
   }
 
@@ -240,7 +245,7 @@ export class UIManager {
     if (!this.toastEl || !title) return;
     const doc = this.toastEl.ownerDocument;
     this.toastEl.innerHTML = "";
-    this.toastEl.classList.remove("is-emerald", "is-crimson");
+    this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt");
 
     const orb = doc.createElement("span");
     orb.className = "ib-ach-trophy-orb";
@@ -269,7 +274,7 @@ export class UIManager {
       this.toastEl.innerHTML = "";
       this.toastEl.textContent = "";
       this.toastEl.style.display = "none";
-      this.toastEl.classList.remove("is-emerald", "is-crimson");
+      this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt");
       this.toastEl.classList.add("is-hidden");
     }, 3400);
   }
@@ -278,7 +283,7 @@ export class UIManager {
     if (!this.toastEl || !headlineText) return;
     const doc = this.toastEl.ownerDocument;
     this.toastEl.innerHTML = "";
-    this.toastEl.classList.remove("is-emerald", "is-crimson");
+    this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt");
     this.toastEl.classList.add(tone === "crimson" ? "is-crimson" : "is-emerald");
 
     const orb = doc.createElement("span");
@@ -307,9 +312,47 @@ export class UIManager {
       this.toastEl.innerHTML = "";
       this.toastEl.textContent = "";
       this.toastEl.style.display = "none";
-      this.toastEl.classList.remove("is-emerald", "is-crimson");
+      this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt");
       this.toastEl.classList.add("is-hidden");
     }, 3200);
+  }
+
+  showLockedChestToast(message = "REQUIRES SKELETON KEY") {
+    if (!this.toastEl) return;
+    const doc = this.toastEl.ownerDocument;
+    this.toastEl.innerHTML = "";
+    this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt");
+    this.toastEl.classList.add("is-key-prompt");
+
+    const orb = doc.createElement("span");
+    orb.className = "ib-ach-trophy-orb";
+    orb.setAttribute("aria-hidden", "true");
+    orb.textContent = "🗝️";
+
+    const copy = doc.createElement("span");
+    copy.className = "ib-ach-copy";
+
+    const kicker = doc.createElement("span");
+    kicker.className = "ib-ach-kicker";
+    kicker.textContent = "DEATHLESS RELIQUARY LOCKED";
+
+    const headline = doc.createElement("span");
+    headline.className = "ib-ach-headline";
+    headline.textContent = String(message || "REQUIRES SKELETON KEY").toUpperCase();
+
+    copy.append(kicker, headline);
+    this.toastEl.append(orb, copy);
+    this.toastEl.style.display = "flex";
+    this.toastEl.classList.remove("is-hidden");
+    if (this._toastTimer) clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => {
+      if (!this.toastEl) return;
+      this.toastEl.innerHTML = "";
+      this.toastEl.textContent = "";
+      this.toastEl.style.display = "none";
+      this.toastEl.classList.remove("is-emerald", "is-crimson", "is-key-prompt");
+      this.toastEl.classList.add("is-hidden");
+    }, 3000);
   }
 
   setDodgeButtonScale(scale) {
