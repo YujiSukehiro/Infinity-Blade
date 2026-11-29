@@ -140,7 +140,7 @@ def main() -> None:
         boss_tag = " [BOSS]" if titan.get("isBoss") else (" [MINI]" if titan.get("isMiniBoss") else "")
         labels.append(f"{tid.replace('titan_', '#')}: {tname}{boss_tag}")
         gear_parts = [x for x in (wpn_id, off_id, shd_id if (shd_id and shd_id.startswith("shd_")) else None) if x]
-        sublabels.append(f"{rig.replace('RIG_', '')} • {'+'.join(gear_parts) if gear_parts else 'unarmed'} • H={float(body_ys.max()):.2f}m")
+        sublabels.append(f"{rig.replace('RIG_', '')} | {'+'.join(gear_parts) if gear_parts else 'unarmed'} | H={float(body_ys.max()):.2f}m")
 
     row_imgs = []
     for r in range(rows):

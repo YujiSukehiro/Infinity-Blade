@@ -2123,3 +2123,81 @@ test("Cycle 16: Exterior rainwater puddle drop-ripples (vfx.updateRainwaterRippl
   renderer.clearScene();
   assert.equal(renderer.getResourceTelemetry().clonedMaterials, 0);
 });
+
+test("Cycle 17: 3D Boss Enrage Auras across all 4 palettes (RAGE_CRIMSON, HELIO_AEGIS, MECH_ARC, VOID_VIOLET), zero-leak reset & visual critic report", async () => {
+  const { InfinityBladeRenderer, BOSS_ENRAGE_AURA_PALETTES } = await import("../public/js/engine/renderer_pbr.js");
+
+  assert.deepEqual(
+    Object.keys(BOSS_ENRAGE_AURA_PALETTES).sort(),
+    ["HELIO_AEGIS", "MECH_ARC", "RAGE_CRIMSON", "VOID_VIOLET"]
+  );
+
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const loadAsset = async (relPath) => {
+    const buf = fs.readFileSync(path.join(WORKSPACE, "public", relPath));
+    return renderer.loadGLBFromArrayBuffer(relPath, buf);
+  };
+  const [sirisAsset, titanAsset] = await Promise.all([
+    loadAsset("assets/models/equipment/siris_arm_01.glb"),
+    loadAsset("assets/models/characters/titan_28.glb"),
+  ]);
+
+  const siris = renderer.spawnInstance(sirisAsset);
+  siris.actorId = "siris";
+  siris.setTransform([0, 0, 1.15]);
+
+  const titan = renderer.spawnInstance(titanAsset);
+  titan.actorId = "titan";
+  titan.setTransform([0, 0, -1.35]);
+
+  // 1. Exercise all 4 canonical Boss Enrage Aura palettes on 'titan'
+  for (const palette of ["RAGE_CRIMSON", "HELIO_AEGIS", "MECH_ARC", "VOID_VIOLET"]) {
+    renderer.vfx.particles.length = 0;
+    renderer.vfx.spellConstructs.length = 0;
+    const res = renderer.setBossEnrageAura("titan", 0.92, palette);
+    assert.equal(res.active, true);
+    assert.equal(res.palette, palette);
+    assert.equal(res.actorMatched, true);
+
+    for (let f = 0; f < 18; f++) {
+      renderer.renderFrame(1 / 60);
+    }
+    const auraWisps = renderer.vfx.particles.filter((p) => p.isEnrageAura && p.auraPalette === palette);
+    assert.ok(auraWisps.length >= 4 && auraWisps.length <= 24, `Expected 4..24 ${palette} enrage wisps, got ${auraWisps.length}`);
+    assert.equal(titan.enrageAuraState.active, true);
+    assert.equal(titan.enrageAuraState.palette, palette);
+
+    if (palette === "MECH_ARC") {
+      assert.ok(
+        renderer.vfx.spellConstructs.some((c) => c.kind === "lightning_arc" && c.spellId === "mech_enrage_arc"),
+        "MECH_ARC enrage aura must emit 3D chassis lightning_arc constructs"
+      );
+    }
+  }
+
+  // 2. Verify intensity === 0 cleanly resets enrage state & purges active aura wisps
+  const offRes = renderer.setBossEnrageAura("titan", 0.0, "RAGE_CRIMSON");
+  assert.equal(offRes.active, false);
+  assert.equal(offRes.intensity, 0.0);
+  assert.equal(titan.enrageAuraState.active, false);
+  assert.equal(renderer.vfx.particles.filter((p) => p.isEnrageAura).length, 0);
+
+  // 3. Re-enable enrage, then clearScene() -> must dispose 100% of cloned enrage materials (`0` GPU leaks!)
+  renderer.setBossEnrageAura("titan", 1.0, "HELIO_AEGIS");
+  renderer.renderFrame(1 / 60);
+  assert.ok(renderer.getResourceTelemetry().clonedMaterials >= 1, "Active enrage pulse must clone per-actor materials without mutating shared templates");
+  renderer.clearScene();
+  const afterClear = renderer.getResourceTelemetry();
+  assert.equal(afterClear.clonedMaterials, 0, "clearScene() must dispose all cloned enrage materials");
+  assert.equal(afterClear.activeActorMeshes, 0);
+
+  // 4. Verify `build/audits/iter_17_visual_critic_report.json` schema & `< 1.2%` highlight-clipping gate
+  const criticPath = path.join(WORKSPACE, "build/audits/iter_17_visual_critic_report.json");
+  assert.ok(fs.existsSync(criticPath), "Expected iter_17_visual_critic_report.json to exist");
+  const critic = JSON.parse(fs.readFileSync(criticPath, "utf-8"));
+  assert.equal(critic.summary.sheetsAudited, 5);
+  assert.equal(critic.summary.totalCellsAudited, 105);
+  assert.equal(critic.summary.allCellsPassHighlightClipGate, true);
+  assert.ok(critic.summary.maxSurfaceHighlightClipPct < 1.2);
+  assert.ok(critic.topActionablePolishCandidatesCycles18To20.length >= 3);
+});

@@ -27,7 +27,12 @@ import {
 import { EXPLORATION_ROUTE_THEMES, resolveExplorationRouteMeta } from "../public/js/ui/exploration_hud.js";
 import { toRomanNumeral } from "../public/js/ui/victory_defeat_modals.js";
 import { StoreInventoryModal, computeItemStatDeltas } from "../public/js/ui/store_inventory_modal.js";
-import { buildSaveBackupRowHTML } from "../public/js/ui/title_options_ui.js";
+import {
+  buildSaveBackupRowHTML,
+  buildFinderMatrix21SVG,
+  buildLanPlayCardHTML,
+  resolveLanPlayUrl,
+} from "../public/js/ui/title_options_ui.js";
 import { SaveSystem } from "../public/js/world/save_system.js";
 import { ALL_ITEMS, ITEMS_BY_ID } from "../public/js/data/items_db.js";
 
@@ -1110,6 +1115,87 @@ test("10. Cycle 16 Ceremonial Victory Tally (+1,250 XP / +850 GOLD / ★ ITEM MA
   titleBtn.dispatch("click");
   assert.ok(events.some((e) => e.action === "CREDITS_RETURN_TO_TITLE" && e.payload.endingId === "ENDING_C"));
   assert.ok(events.some((e) => e.action === "RETURN_TO_TITLE" && e.payload.from === "CREDITS"));
+
+  ui.destroy();
+});
+
+test("11. Cycle 17 Offline 21x21 SVG iPhone/iPad LAN Play Card (Copy URL Toast) & <35% Boss Enrage HP Bar Pulse", () => {
+  // 1) Procedural 21x21 Finder-Pattern SVG Matrix & LAN URL resolver ($0.00, 0 network calls)
+  assert.equal(resolveLanPlayUrl({ location: { origin: "http://192.168.1.42:8080" } }), "http://192.168.1.42:8080");
+  assert.equal(resolveLanPlayUrl({ location: { origin: "null" } }), "http://localhost:8080");
+
+  const svgA = buildFinderMatrix21SVG("http://192.168.1.42:8080");
+  const svgB = buildFinderMatrix21SVG("http://10.0.0.18:8080");
+  assert.match(svgA, /viewBox="0 0 21 21"/);
+  assert.match(svgA, /data-lan-finder-svg="21x21"/);
+  assert.notEqual(svgA, svgB, "Different LAN URLs should generate distinct 21x21 data cells");
+  // Verify top-left (0,0), top-right (14,0), and bottom-left (0,14) 7x7 finder corners exist in path
+  assert.match(svgA, /M0,0h1v1h-1z/);
+  assert.match(svgA, /M14,0h1v1h-1z/);
+  assert.match(svgA, /M0,14h1v1h-1z/);
+
+  const cardHtml = buildLanPlayCardHTML({ url: "http://192.168.1.42:8080" });
+  assert.match(cardHtml, /data-lan-play-card/);
+  assert.match(cardHtml, /data-copy-lan-url/);
+  assert.match(cardHtml, /Safari -&gt; Share -&gt; Add to Home Screen/);
+
+  // 2) Store OPTIONS integration: Copy URL button writes clipboard & shows emerald IPHONE URL COPIED toast
+  const doc = createMockDoc();
+  doc.defaultView.location = { origin: "http://192.168.1.42:8080" };
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer() });
+  const events = [];
+  ui.on("*", (action, payload) => events.push({ action, payload }));
+
+  let copiedClipboardText = null;
+  const origNav = globalThis.navigator;
+  Object.defineProperty(globalThis, "navigator", {
+    value: {
+      clipboard: {
+        writeText: async (txt) => {
+          copiedClipboardText = txt;
+        },
+      },
+    },
+    configurable: true,
+  });
+
+  try {
+    ui.showScreen(UI_SCREENS.CHARACTER_STORE, { openOptions: true });
+    const storeHtml = ui.characterStoreUI.el.allHtmlText();
+    assert.match(storeHtml, /http:\/\/192\.168\.1\.42:8080/);
+    assert.match(storeHtml, /Safari -&gt; Share -&gt; Add to Home Screen|Safari -> Share -> Add to Home Screen/);
+
+    const lanCard = ui.characterStoreUI.el.querySelector("[data-lan-play-card]");
+    const copyBtn = ui.characterStoreUI.el.querySelector("[data-copy-lan-url]");
+    assert.ok(lanCard && copyBtn, "Expected [data-lan-play-card] and [data-copy-lan-url] in Store OPTIONS");
+    assert.ok(
+      ui.characterStoreUI.el.querySelector('[data-lan-finder-svg="21x21"]'),
+      "Expected 21x21 SVG matrix inside LAN card"
+    );
+
+    copyBtn.dispatch("click");
+    assert.equal(copiedClipboardText, "http://192.168.1.42:8080");
+    assert.equal(ui.toastEl.classList.contains("is-emerald"), true);
+    assert.match(ui.toastEl.allHtmlText(), /IPHONE URL COPIED/);
+    assert.ok(events.some((e) => e.action === "COPY_LAN_URL" && e.payload.url === "http://192.168.1.42:8080"));
+  } finally {
+    Object.defineProperty(globalThis, "navigator", { value: origNav, configurable: true });
+  }
+
+  // 3) Boss Enrage (<35% HP) Crimson-Gold Pulse on Titan HP Bar in CombatHUD
+  ui.showScreen(UI_SCREENS.COMBAT);
+  ui.combatHUD.update({ titanHP: 180, titanMaxHP: 500 }); // 36.0% >= 35% -> NOT enraged
+  assert.equal(ui.combatHUD.nodes.titanTrack.classList.contains("is-boss-enraged"), false);
+  assert.equal(ui.combatHUD.nodes.titanFill.classList.contains("is-boss-enraged"), false);
+
+  ui.combatHUD.update({ titanHP: 170, titanMaxHP: 500 }); // 34.0% < 35% -> ENRAGED!
+  assert.equal(ui.combatHUD.nodes.titanTrack.classList.contains("is-boss-enraged"), true);
+  assert.equal(ui.combatHUD.nodes.titanFill.classList.contains("is-boss-enraged"), true);
+  assert.equal(ui.combatHUD.nodes.titanWing.classList.contains("is-boss-enraged"), true);
+
+  ui.combatHUD.update({ titanHP: 0, titanMaxHP: 500 }); // 0% (defeated) -> resets cleanly
+  assert.equal(ui.combatHUD.nodes.titanTrack.classList.contains("is-boss-enraged"), false);
 
   ui.destroy();
 });

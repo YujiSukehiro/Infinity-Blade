@@ -25,7 +25,20 @@ import {
   getAvailableOutgoingLinks,
   rollChestReward,
 } from '../data/castle_graph.js';
-import { activateObeliskInDungeon, advanceToCastleNode } from '../game/bloodlines.js';
+import {
+  ALL_ITEMS,
+  DARK_MECH_LOADOUT_IDS,
+  HOLIDAY_HELM_VARIANTS,
+  ITEMS_BY_ID,
+  STARTER_LOADOUT_IDS,
+  isItemUnlockedInStore,
+  resolveHolidayHelm,
+} from '../data/items_db.js';
+import {
+  activateObeliskInDungeon,
+  advanceToCastleNode,
+  recordNodeVictory,
+} from '../game/bloodlines.js';
 
 export const BRANCH_ICON_CATEGORIES = Object.freeze({
   BOSS: 'BOSS',
@@ -247,6 +260,46 @@ function applyChestRewardToSlot(slot, reward) {
 }
 
 /**
+ * Synchronizes bidirectional ownership between `slot.ownedItems[]` and `slot.itemProgress[id].owned`.
+ */
+export function syncSlotOwnedItemTables(slot) {
+  if (!slot || typeof slot !== 'object') return [];
+  if (!Array.isArray(slot.ownedItems)) slot.ownedItems = [];
+  const union = new Set(slot.ownedItems.filter((id) => Boolean(ITEMS_BY_ID[id])));
+  if (slot.itemProgress && typeof slot.itemProgress === 'object') {
+    for (const [id, rec] of Object.entries(slot.itemProgress)) {
+      if (rec?.owned && ITEMS_BY_ID[id]) union.add(id);
+    }
+    for (const id of union) {
+      if (slot.itemProgress[id]) slot.itemProgress[id].owned = true;
+    }
+  }
+  slot.ownedItems = [...union];
+  return slot.ownedItems;
+}
+
+/**
+ * Computes the legitimate unowned Chest item drop candidate pool for `wooden` (`<= 85k` scaled) vs `ornate` (`<= 350k` scaled),
+ * strictly gated by `isItemUnlockedInStore(item, slot)` so boss-exclusive Dragoor items, locked `wpn_43`,
+ * locked Negative Bloodline `-10` Dark Mech items, and locked `NG+` / `NG+^2` items never leak prematurely.
+ */
+export function resolveChestLootCandidateItemIds(slot, chestCategory = 'wooden') {
+  const ownedSet = new Set(syncSlotOwnedItemTables(slot));
+  const ngPlus = Math.max(0, Number(slot?.ngPlusCycle) || 0);
+  const priceCap =
+    chestCategory === 'ornate'
+      ? Math.round(350_000 * (1 + ngPlus))
+      : Math.round(85_000 * (1 + 0.5 * ngPlus));
+
+  return ALL_ITEMS.filter((it) => {
+    if (ownedSet.has(it.id)) return false;
+    if (it.unlockRule?.type !== 'store' && it.unlockRule?.type !== 'default_starter') return false;
+    if (!isItemUnlockedInStore(it, slot)) return false;
+    return it.price > 0 && it.price <= priceCap;
+  }).map((it) => it.id);
+}
+
+/**
  * Opens an exploration room chest at `nodeId`, enforcing Wooden (free) vs Ornate (`keyCount >= 1` Skeleton Key) rules
  * and triggering `renderer?.animatePropOpen?.(propId, chestCategory)` on unlock.
  */
@@ -258,7 +311,7 @@ export function openExplorationChest(
     propId = null,
     goldPlusTier = 'none',
     itemDropTier = 'none',
-    unownedCandidateItemIds = [],
+    unownedCandidateItemIds = null,
     enforceGuardCleared = false,
     onFeedback = null,
     rng = Math.random,
@@ -282,6 +335,9 @@ export function openExplorationChest(
   const chest = node.chest;
   const chestCategory = normalizeChestCategory(chest.type);
   const targetPropId = propId || chest.id;
+  const resolvedCandidates = Array.isArray(unownedCandidateItemIds)
+    ? unownedCandidateItemIds
+    : resolveChestLootCandidateItemIds(slot, chestCategory);
 
   if (run.openedChests.includes(chest.id)) {
     return {
@@ -344,7 +400,7 @@ export function openExplorationChest(
       ngPlusCycle: slot.ngPlusCycle ?? 0,
       goldPlusTier,
       itemDropTier,
-      unownedCandidateItemIds,
+      unownedCandidateItemIds: resolvedCandidates,
       rng,
     });
 
@@ -376,7 +432,7 @@ export function openExplorationChest(
     ngPlusCycle: slot.ngPlusCycle ?? 0,
     goldPlusTier,
     itemDropTier,
-    unownedCandidateItemIds,
+    unownedCandidateItemIds: resolvedCandidates,
     rng,
   });
 
@@ -620,6 +676,150 @@ export function auditCastleExplorationGraph(castleNodesJson = null) {
   };
 }
 
+const SOUL_CELL_DROP_BY_BOSS_ID = Object.freeze({
+  titan_21: Object.freeze({ nodeId: 'NODE_15', soulCellKey: 'kuero', itemId: 'rng_17', bossName: 'Kuero' }),
+  titan_25: Object.freeze({ nodeId: 'NODE_16', soulCellKey: 'gortoel', itemId: 'shd_25', bossName: 'Gortoel' }),
+  titan_18: Object.freeze({ nodeId: 'NODE_17', soulCellKey: 'ealoseum', itemId: 'wpn_44', bossName: 'Ealoseum' }),
+});
+
+/**
+ * Resolves the canonical obtainability path(s) and live unlock status for any of the 146 canonical items in `ALL_ITEMS`.
+ */
+export function resolveItemObtainabilityDescriptor(itemOrId, slot = null) {
+  const item = typeof itemOrId === 'string' ? ITEMS_BY_ID[itemOrId] : itemOrId;
+  if (!item) return null;
+  const rule = item.unlockRule || {};
+  const type = rule.type || 'UNKNOWN';
+
+  let primaryPath = null;
+  let secondaryPaths = [];
+  let sourceNodeId = null;
+  let requiredMilestone = null;
+
+  if (type === 'default_starter') {
+    primaryPath = 'STARTER_LOADOUT';
+    secondaryPaths = ['STORE_PURCHASE', 'WOODEN_CHEST_DROP', 'ORNATE_CHEST_DROP'];
+    sourceNodeId = 'NODE_01';
+    requiredMilestone = 'Bloodline 1 Start (equipped automatically; re-purchasable in Store)';
+  } else if (type === 'store') {
+    primaryPath = 'STORE_PURCHASE';
+    secondaryPaths = [];
+    if (item.price <= 85_000) secondaryPaths.push('WOODEN_CHEST_DROP');
+    if (item.price <= 350_000) secondaryPaths.push('ORNATE_CHEST_DROP');
+    requiredMilestone = 'Bloodline 1+ Standard Store';
+  } else if (type === 'boss_kill_store') {
+    primaryPath = 'GOD_KING_BOSS_STORE_UNLOCK';
+    sourceNodeId = 'NODE_11';
+    requiredMilestone = 'Defeat God King Raidriar (titan_07) in NODE_11 -> Store (514,900 Gold)';
+  } else if (type === 'boss_drop_free') {
+    const cellMeta = SOUL_CELL_DROP_BY_BOSS_ID[rule.bossId] || null;
+    primaryPath = 'SOUL_CELL_BOSS_FREE_DROP';
+    sourceNodeId = cellMeta?.nodeId || null;
+    requiredMilestone = cellMeta
+      ? `Unseal NODE_14A Obelisk with wpn_43 -> Defeat ${cellMeta.bossName} (${rule.bossId}) in ${cellMeta.nodeId}`
+      : 'Soul Cell Boss Drop';
+  } else if (type === 'negative_bloodline_10') {
+    primaryPath = 'NEGATIVE_BLOODLINE_10_STORE_UNLOCK';
+    secondaryPaths = ['NEGATIVE_BLOODLINE_LOANOUT'];
+    sourceNodeId = 'NODE_00';
+    requiredMilestone = 'Prologue Death -> Negative Bloodlines -1..-10 (loaned -1..-10; permanently in Store at BL -10)';
+  } else if (type === 'ng_plus') {
+    primaryPath = 'NEW_GAME_PLUS_1_STORE_UNLOCK';
+    sourceNodeId = 'NODE_18';
+    requiredMilestone = 'Defeat Zero Mech & Archarin in NODE_18 (Ending C) -> Enter NewGame+ (ngPlusCycle >= 1)';
+  } else if (type === 'ng_plus_2') {
+    primaryPath = 'NEW_GAME_PLUS_2_STORE_UNLOCK';
+    sourceNodeId = 'NODE_18';
+    requiredMilestone = 'Complete NewGame+ Ending C -> Enter NewGame++ (ngPlusCycle >= 2)';
+  }
+
+  const isOrphan = !primaryPath;
+  const isOwned = slot
+    ? Boolean(slot.itemProgress?.[item.id]?.owned || (slot.ownedItems || []).includes(item.id))
+    : false;
+  const isStoreUnlocked = slot ? isItemUnlockedInStore(item, slot) : Boolean(rule.purchasableInStore && type === 'store');
+
+  return Object.freeze({
+    itemId: item.id,
+    name: item.name,
+    category: item.category,
+    price: item.price,
+    unlockRuleType: type,
+    purchasableInStore: Boolean(rule.purchasableInStore),
+    primaryPath,
+    secondaryPaths: Object.freeze(secondaryPaths),
+    sourceNodeId,
+    bossId: rule.bossId || null,
+    minNgPlus: rule.minNgPlus ?? 0,
+    requiresNegativeBloodline10: Boolean(rule.requiresNegativeBloodline10),
+    requiredMilestone,
+    isOrphan,
+    isOwned,
+    isStoreUnlocked,
+  });
+}
+
+/**
+ * Exhaustive 146/146 Canonical Item Obtainability & Zero-Orphan Auditor (+ 10 Holiday Helm Variants).
+ */
+export function auditAll146ItemObtainabilityMatrix() {
+  const descriptors = ALL_ITEMS.map((it) => resolveItemObtainabilityDescriptor(it));
+  const orphans = descriptors.filter((d) => d.isOrphan);
+
+  const countsByTier = {
+    default_starter: 0,
+    store: 0,
+    boss_kill_store: 0,
+    boss_drop_free: 0,
+    negative_bloodline_10: 0,
+    ng_plus: 0,
+    ng_plus_2: 0,
+  };
+  for (const d of descriptors) {
+    countsByTier[d.unlockRuleType] = (countsByTier[d.unlockRuleType] || 0) + 1;
+  }
+
+  // Verify all 10 calendar Holiday Helm variants (`hlm_09_v01..v10`) resolve deterministically across the calendar year
+  const resolvedHolidaySkinIds = new Set();
+  for (const variant of HOLIDAY_HELM_VARIANTS) {
+    const probeDate = new Date(2026, variant.startMonth - 1, variant.startDay, 12, 0, 0);
+    const resolved = resolveHolidayHelm(probeDate);
+    if (resolved?.id) resolvedHolidaySkinIds.add(resolved.id);
+  }
+
+  const darkMechSetIds = Object.values(DARK_MECH_LOADOUT_IDS);
+  const starterSetIds = Object.values(STARTER_LOADOUT_IDS).filter(Boolean);
+
+  return {
+    totalItems: descriptors.length,
+    orphanCount: orphans.length,
+    orphanIds: orphans.map((o) => o.itemId),
+    countsByTier,
+    starterSetIds,
+    darkMechSetIds,
+    holidayHelmVariantCount: HOLIDAY_HELM_VARIANTS.length,
+    reachableHolidayVariantCount: resolvedHolidaySkinIds.size,
+    descriptors,
+  };
+}
+
+/**
+ * Claims the guaranteed Soul-Cell *Dragoor* drop (`rng_17`, `shd_25`, or `wpn_44`) upon defeating Kuero, Gortoel, or Ealoseum.
+ */
+export function claimSoulCellBossDrop(slot, nodeId) {
+  if (!['NODE_15', 'NODE_16', 'NODE_17'].includes(nodeId)) {
+    return { claimed: false, reason: 'NOT_A_SOUL_CELL_NODE', itemId: null };
+  }
+  const victoryRes = recordNodeVictory(slot, nodeId);
+  syncSlotOwnedItemTables(slot);
+  return {
+    claimed: Boolean(victoryRes.droppedItemId),
+    nodeId,
+    itemId: victoryRes.droppedItemId,
+    unlockedAchievements: victoryRes.unlockedAchievements,
+  };
+}
+
 /**
  * Stateful Exploration Controller binding a `SaveSlotState` and optional 3D `renderer` / UI feedback hook.
  */
@@ -662,6 +862,7 @@ export class ExplorationController {
   }
 
   activateObelisk() {
+    syncSlotOwnedItemTables(this.slot);
     const res = activateObeliskInDungeon(this.slot);
     if (res.unlocked) {
       this.renderer?.animatePropOpen?.('obelisk_14a', 'obelisk');

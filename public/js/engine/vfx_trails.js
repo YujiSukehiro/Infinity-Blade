@@ -173,6 +173,53 @@ function hsvToRgb(h, s, v) {
 }
 
 export const MAX_RAINWATER_RIPPLES = 10;
+export const MAX_BOSS_ENRAGE_WISPS = 24;
+
+export const BOSS_ENRAGE_AURA_PALETTES = {
+  RAGE_CRIMSON: {
+    id: "RAGE_CRIMSON",
+    wispRGB: [3.35, 0.68, 0.22],
+    sparkRGB: [3.65, 1.58, 0.30],
+    rimEmissiveRGB: [0.86, 0.15, 0.05],
+    emitArcs: false,
+  },
+  HELIO_AEGIS: {
+    id: "HELIO_AEGIS",
+    wispRGB: [0.52, 2.85, 3.55],
+    sparkRGB: [3.48, 2.88, 1.12],
+    rimEmissiveRGB: [0.18, 0.72, 0.94],
+    emitArcs: false,
+  },
+  MECH_ARC: {
+    id: "MECH_ARC",
+    wispRGB: [0.68, 2.18, 3.82],
+    sparkRGB: [1.95, 2.88, 3.95],
+    rimEmissiveRGB: [0.14, 0.50, 0.98],
+    emitArcs: true,
+  },
+  VOID_VIOLET: {
+    id: "VOID_VIOLET",
+    wispRGB: [2.48, 0.46, 3.58],
+    sparkRGB: [3.08, 0.96, 3.86],
+    rimEmissiveRGB: [0.60, 0.12, 0.88],
+    emitArcs: false,
+  },
+};
+
+export function resolveBossEnrageAuraPalette(paletteType = "RAGE_CRIMSON") {
+  const raw = String(paletteType || "RAGE_CRIMSON").trim().toUpperCase();
+  if (BOSS_ENRAGE_AURA_PALETTES[raw]) return BOSS_ENRAGE_AURA_PALETTES[raw];
+  if (raw.includes("HELIO") || raw.includes("AEGIS") || raw.includes("SOLAR") || raw.includes("RAIDRIAR")) {
+    return BOSS_ENRAGE_AURA_PALETTES.HELIO_AEGIS;
+  }
+  if (raw.includes("MECH") || raw.includes("ARC") || raw.includes("SHOCK") || raw.includes("ZERO")) {
+    return BOSS_ENRAGE_AURA_PALETTES.MECH_ARC;
+  }
+  if (raw.includes("VOID") || raw.includes("VIOLET") || raw.includes("DARK") || raw.includes("ARCHARIN")) {
+    return BOSS_ENRAGE_AURA_PALETTES.VOID_VIOLET;
+  }
+  return BOSS_ENRAGE_AURA_PALETTES.RAGE_CRIMSON;
+}
 
 export class SlashTrailAndParticleSystem {
   constructor(gl = null) {
@@ -187,6 +234,8 @@ export class SlashTrailAndParticleSystem {
     this._emberSpawnAccum = 0;
     this._moteSpawnAccum = 0;
     this._rainRippleSpawnAccum = 0;
+    this._enrageSpawnAccum = 0;
+    this._enrageArcAccum = 0;
     this._clashSparkAccum = 0;
 
     // 3D Orbiting Golden Dizzy Stars state (step_361_shot_4)
@@ -1942,6 +1991,103 @@ export class SlashTrailAndParticleSystem {
       spawned++;
     }
     return spawned;
+  }
+
+  /**
+   * Cycle 17: Spawns rising 3D Deathless Boss Enrage Aura wisps, secondary sparks & optional Mech overdrive
+   * electric arcs (`RAGE_CRIMSON` | `HELIO_AEGIS` | `MECH_ARC` | `VOID_VIOLET`), capped at `<= 24` active aura wisps.
+   */
+  updateBossEnrageAura(dt, worldPos = [0, 0, -1.2], intensity = 0.0, paletteType = "RAGE_CRIMSON", actorScale = 1.0) {
+    const clampedInt = Math.max(0.0, Math.min(1.5, Number.isFinite(intensity) ? intensity : 0.0));
+    if (!(dt > 0) || clampedInt <= 0.001) {
+      this._enrageSpawnAccum = 0;
+      this._enrageArcAccum = 0;
+      return { spawned: 0, palette: resolveBossEnrageAuraPalette(paletteType).id };
+    }
+
+    const pal = resolveBossEnrageAuraPalette(paletteType);
+    const px = Array.isArray(worldPos) ? (worldPos[0] ?? 0) : (worldPos?.x ?? 0);
+    const py = Array.isArray(worldPos) ? (worldPos[1] ?? 0) : (worldPos?.y ?? 0);
+    const pz = Array.isArray(worldPos) ? (worldPos[2] ?? -1.2) : (worldPos?.z ?? -1.2);
+    const sc = Math.max(0.75, Math.min(2.2, Number(actorScale) || 1.0));
+
+    let activeAuraCount = 0;
+    for (let i = 0; i < this.particles.length; i++) {
+      if (this.particles[i].isEnrageAura) activeAuraCount++;
+    }
+
+    const rate = (18.0 + 18.0 * clampedInt);
+    this._enrageSpawnAccum = Math.min(6.0, (this._enrageSpawnAccum || 0) + dt * rate);
+    let spawned = 0;
+
+    while (this._enrageSpawnAccum >= 1.0) {
+      this._enrageSpawnAccum -= 1.0;
+      if (activeAuraCount >= MAX_BOSS_ENRAGE_WISPS) break;
+
+      const ang = Math.random() * Math.PI * 2;
+      const rad = (0.30 + Math.random() * 0.28) * sc;
+      const yOff = (0.18 + Math.random() * 1.38) * sc;
+      const isAccentSpark = (activeAuraCount + spawned) % 3 === 0;
+      const col = isAccentSpark ? pal.sparkRGB : pal.wispRGB;
+
+      this._emitParticle({
+        x: px + Math.cos(ang) * rad,
+        y: py + yOff,
+        z: pz + Math.sin(ang) * rad,
+        px: px + Math.cos(ang) * rad,
+        py: py + yOff,
+        pz: pz + Math.sin(ang) * rad,
+        vx: -Math.sin(ang) * 0.35 + (Math.random() - 0.5) * 0.25,
+        vy: (1.15 + Math.random() * 1.25) * (0.75 + 0.35 * clampedInt),
+        vz: Math.cos(ang) * 0.35 + (Math.random() - 0.5) * 0.25,
+        gravity: 0.45,
+        drag: 0.95,
+        swirlPhase: ang,
+        swirlFreq: 4.2 + Math.random() * 2.2,
+        swirlAmp: 0.34 * sc,
+        spinPhase: ang,
+        spinSpeed: (spawned % 2 === 0 ? 1 : -1) * 9.5,
+        r: col[0] * (0.82 + 0.28 * clampedInt),
+        g: col[1] * (0.82 + 0.28 * clampedInt),
+        b: col[2] * (0.82 + 0.28 * clampedInt),
+        alpha: Math.min(0.95, 0.58 + 0.34 * clampedInt),
+        size: (isAccentSpark ? 0.046 : 0.068 + Math.random() * 0.032) * Math.sqrt(sc),
+        bellFade: true,
+        isEnrageAura: true,
+        auraPalette: pal.id,
+        mode: isAccentSpark ? 5 : 4,
+        age: 0.0,
+        maxLife: 0.46 + Math.random() * 0.28,
+      });
+      activeAuraCount++;
+      spawned++;
+    }
+
+    if (pal.emitArcs) {
+      this._enrageArcAccum = (this._enrageArcAccum || 0) + dt * (3.2 + 2.4 * clampedInt);
+      if (this._enrageArcAccum >= 1.0) {
+        this._enrageArcAccum = 0.0;
+        if (this.spellConstructs.length >= 10) this.spellConstructs.shift();
+        const a0 = Math.random() * Math.PI * 2;
+        const a1 = a0 + 1.6 + Math.random() * 1.4;
+        const rArc = 0.46 * sc;
+        this.spellConstructs.push({
+          kind: "lightning_arc",
+          spellId: "mech_enrage_arc",
+          from: [px + Math.cos(a0) * rArc, py + (0.65 + Math.random() * 0.85) * sc, pz + Math.sin(a0) * rArc],
+          to: [px + Math.cos(a1) * rArc, py + (0.85 + Math.random() * 0.85) * sc, pz + Math.sin(a1) * rArc],
+          seed: Math.random() * 6.28,
+          jitterAmp: 0.18 * sc,
+          r: pal.sparkRGB[0],
+          g: pal.sparkRGB[1],
+          b: pal.sparkRGB[2],
+          age: 0.0,
+          maxLife: 0.18,
+        });
+      }
+    }
+
+    return { spawned, palette: pal.id };
   }
 
   update(dt, nowSec) {

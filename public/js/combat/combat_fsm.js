@@ -461,6 +461,172 @@ export function computeComboCrescendoProfile(comboRes = {}, inSuperFlurry = fals
 }
 
 /**
+ * Cycle 17 Progressive Combo Escalation (`24 -> 38 -> 54 -> 70` Sparks, Progressive Hitstop / Camera Punch & Sub-Callouts):
+ * Escalates steel impact spark count, visual hitstop freeze, camera punch impulse, and HUD sub-callouts across both
+ * combo build-up hits (`Hit 1 -> Hit 2 -> 3-Hit BIG -> 4-Hit HUGE`) and finisher tiers (`3-Hit BIG/HUGE -> 4-Hit MEGA -> 5-Hit ULTRA`).
+ */
+export const COMBO_ESCALATION_SPARK_COUNTS = Object.freeze([24, 38, 54, 70]);
+
+export function computeComboEscalationProfile(
+  comboRes = {},
+  weightProfile = {},
+  inSuperFlurry = false
+) {
+  const hitNum = Math.max(1, Number(comboRes?.hitNumber) || 1);
+  const isFinisher = Boolean(comboRes?.isFinisher);
+  const rank = isFinisher
+    ? Number(
+        comboRes?.tierRank ||
+          (comboRes?.tier === 'ULTRA' ? 3 : comboRes?.tier === 'MEGA' ? 2 : 1)
+      )
+    : 0;
+  const baseHs = Number(weightProfile?.baseHitstopSec ?? 0.058);
+  const camScale = Number(weightProfile?.cameraImpulseScale ?? 1.0);
+
+  let sparkCount;
+  let hitstopSec;
+  let basePunch;
+  let tierLabel;
+  let subCalloutText = null;
+  let subCalloutTone = null;
+
+  if (inSuperFlurry) {
+    sparkCount = 36;
+    hitstopSec = +(baseHs * 0.72).toFixed(3);
+    basePunch = 0.24;
+    tierLabel = 'SUPER';
+  } else if (isFinisher) {
+    if (rank >= 3) {
+      sparkCount = COMBO_ESCALATION_SPARK_COUNTS[3]; // 70
+      hitstopSec = +(baseHs * 2.32).toFixed(3);
+      basePunch = 0.34 + 0.18 * 3; // 0.88
+      tierLabel = 'ULTRA';
+      subCalloutText = '5-HIT ULTRA COMBO! (3.0x)';
+      subCalloutTone = 'gold';
+    } else if (rank === 2) {
+      sparkCount = COMBO_ESCALATION_SPARK_COUNTS[2]; // 54
+      hitstopSec = +(baseHs * 1.55).toFixed(3);
+      basePunch = 0.34 + 0.18 * 2; // 0.70
+      tierLabel = 'MEGA';
+      subCalloutText = '4-HIT MEGA COMBO! (2.5x)';
+      subCalloutTone = 'cyan';
+    } else {
+      sparkCount = COMBO_ESCALATION_SPARK_COUNTS[1]; // 38
+      hitstopSec = +baseHs.toFixed(3);
+      basePunch = 0.34 + 0.18 * 1; // 0.52
+      tierLabel = 'BIG';
+      subCalloutText = '3-HIT BIG COMBO! (2.0x)';
+      subCalloutTone = 'gold';
+    }
+  } else if (hitNum >= 4) {
+    sparkCount = COMBO_ESCALATION_SPARK_COUNTS[2]; // 54
+    hitstopSec = +(baseHs * 0.82).toFixed(3);
+    basePunch = 0.34;
+    tierLabel = 'HUGE_BUILDUP';
+    subCalloutText = '4-HIT HUGE COMBO!';
+    subCalloutTone = 'cyan';
+  } else if (hitNum === 3) {
+    sparkCount = COMBO_ESCALATION_SPARK_COUNTS[1]; // 38
+    hitstopSec = +(baseHs * 0.68).toFixed(3);
+    basePunch = 0.27;
+    tierLabel = 'BIG_BUILDUP';
+    subCalloutText = '3-HIT BIG COMBO!';
+    subCalloutTone = 'gold';
+  } else if (hitNum === 2) {
+    sparkCount = COMBO_ESCALATION_SPARK_COUNTS[0]; // 24
+    hitstopSec = +(baseHs * 0.56).toFixed(3);
+    basePunch = 0.21;
+    tierLabel = 'CHAIN_2';
+    subCalloutText = '2-HIT COMBO';
+    subCalloutTone = 'silver';
+  } else {
+    sparkCount = COMBO_ESCALATION_SPARK_COUNTS[0]; // 24
+    hitstopSec = +(baseHs * 0.48).toFixed(3);
+    basePunch = 0.16;
+    tierLabel = 'SINGLE';
+  }
+
+  return Object.freeze({
+    hitNumber: hitNum,
+    isFinisher,
+    tierRank: rank,
+    tierLabel,
+    sparkCount,
+    hitstopSec,
+    cameraPunchStrength: +(basePunch * camScale).toFixed(4),
+    subCalloutText,
+    subCalloutTone,
+  });
+}
+
+/**
+ * Cycle 17 3D Boss `<35%` Rage / Phase-2 Deathless Enrage Aura Resolver (`setBossEnrageAura`):
+ *   - `titan_07` Phase 2 -> `'HELIO_AEGIS'`
+ *   - `titan_28` `<50%` HP -> `'MECH_ARC'`
+ *   - `titan_08` `<50%` HP -> `'VOID_VIOLET'`
+ *   - Any Titan `<35%` HP -> `'RAGE_CRIMSON'`
+ *   - Otherwise (or defeated / post-KO / victory / defeat) -> `{ intensity: 0.0, palette: null }`
+ */
+export const BOSS_ENRAGE_AURA_PALETTES = Object.freeze({
+  HELIO_AEGIS: 'HELIO_AEGIS',
+  MECH_ARC: 'MECH_ARC',
+  VOID_VIOLET: 'VOID_VIOLET',
+  RAGE_CRIMSON: 'RAGE_CRIMSON',
+});
+
+export function resolveBossEnrageAuraState(titan = {}, fsmState = null) {
+  if (
+    !titan ||
+    !Number.isFinite(titan.hp) ||
+    !Number.isFinite(titan.maxHP) ||
+    titan.hp <= 0 ||
+    titan.maxHP <= 0 ||
+    fsmState === DUEL_STATES.FINISHING_BONUS_PHASE ||
+    fsmState === DUEL_STATES.VICTORY_SUMMARY ||
+    fsmState === DUEL_STATES.PLAYER_DEFEAT
+  ) {
+    return Object.freeze({ intensity: 0.0, palette: null });
+  }
+
+  const hpRatio = Math.max(0, Math.min(1, titan.hp / titan.maxHP));
+  const titanId = String(titan.id || '').trim();
+
+  if ((titanId === 'titan_07' || titan.isRaidriar) && titan.raidriarPhase2) {
+    const t = 1.0 - Math.min(1.0, hpRatio / 0.35);
+    return Object.freeze({
+      intensity: +Math.min(1.0, Math.max(0.78, 0.78 + 0.22 * t)).toFixed(4),
+      palette: BOSS_ENRAGE_AURA_PALETTES.HELIO_AEGIS,
+    });
+  }
+
+  if (titanId === 'titan_28' && hpRatio < 0.50) {
+    const t = (0.50 - hpRatio) / 0.50;
+    return Object.freeze({
+      intensity: +Math.min(1.0, Math.max(0.68, 0.68 + 0.32 * t)).toFixed(4),
+      palette: BOSS_ENRAGE_AURA_PALETTES.MECH_ARC,
+    });
+  }
+
+  if ((titanId === 'titan_08' || titan.isArcharin) && hpRatio < 0.50) {
+    const t = (0.50 - hpRatio) / 0.50;
+    return Object.freeze({
+      intensity: +Math.min(1.0, Math.max(0.68, 0.68 + 0.32 * t)).toFixed(4),
+      palette: BOSS_ENRAGE_AURA_PALETTES.VOID_VIOLET,
+    });
+  }
+
+  if (hpRatio < 0.35) {
+    const t = (0.35 - hpRatio) / 0.35;
+    return Object.freeze({
+      intensity: +Math.min(1.0, Math.max(0.62, 0.62 + 0.38 * t)).toFixed(4),
+      palette: BOSS_ENRAGE_AURA_PALETTES.RAGE_CRIMSON,
+    });
+  }
+
+  return Object.freeze({ intensity: 0.0, palette: null });
+}
+
+/**
  * Cycle 10 Material-Aware Shield Impact Foley Classifier (`'WOOD' | 'BONE' | 'STEEL' | 'ENERGY'`):
  * Infers acoustic material class across all 29 canonical IB1 shields (`shd_01..shd_29`) from ID,
  * name, tags, and `visualRecipe` (`reliefMotif` / `shieldShape` / `emissiveIntensity`).
@@ -2945,40 +3111,40 @@ export class CombatFSM {
       const rank = comboRes.tierRank || (comboRes.tier === 'ULTRA' ? 3 : comboRes.tier === 'MEGA' ? 2 : 1);
       finisherSpec =
         rank >= 3
-          ? {
-              tier: comboRes.tier || 'ULTRA',
-              tierRank: 3,
-              hitstopSec: +(baseHs * 2.32).toFixed(3),
-              slowMoSec: 0.34,
-              slowMoScale: 0.20,
-              lungeTargetM: 0.52,
-              lungeHoldSec: 0.42,
-              sparkCount: 88,
-              finisherClip: 'Combo_Finish_Ultra',
-            }
-          : rank === 2
             ? {
-                tier: 'MEGA',
-                tierRank: 2,
-                hitstopSec: +(baseHs * 1.55).toFixed(3),
-                slowMoSec: 0.24,
-                slowMoScale: 0.32,
-                lungeTargetM: 0.43,
-                lungeHoldSec: 0.34,
-                sparkCount: 64,
-                finisherClip: 'Combo_Finish_Mega',
+                tier: comboRes.tier || 'ULTRA',
+                tierRank: 3,
+                hitstopSec: +(baseHs * 2.32).toFixed(3),
+                slowMoSec: 0.34,
+                slowMoScale: 0.20,
+                lungeTargetM: 0.52,
+                lungeHoldSec: 0.42,
+                sparkCount: COMBO_ESCALATION_SPARK_COUNTS[3], // 70
+                finisherClip: 'Combo_Finish_Ultra',
               }
-            : {
-                tier: 'HUGE',
-                tierRank: 1,
-                hitstopSec: baseHs, // 0.042s (light katana) | 0.058s (sword) | 0.078s (heavy axe/cleaver)
-                slowMoSec: 0.15,
-                slowMoScale: 0.45,
-                lungeTargetM: 0.36,
-                lungeHoldSec: 0.28,
-                sparkCount: 42,
-                finisherClip: 'Combo_Finish_Huge',
-              };
+            : rank === 2
+              ? {
+                  tier: 'MEGA',
+                  tierRank: 2,
+                  hitstopSec: +(baseHs * 1.55).toFixed(3),
+                  slowMoSec: 0.24,
+                  slowMoScale: 0.32,
+                  lungeTargetM: 0.43,
+                  lungeHoldSec: 0.34,
+                  sparkCount: COMBO_ESCALATION_SPARK_COUNTS[2], // 54
+                  finisherClip: 'Combo_Finish_Mega',
+                }
+              : {
+                  tier: 'HUGE',
+                  tierRank: 1,
+                  hitstopSec: baseHs, // 0.042s (light katana) | 0.058s (sword) | 0.078s (heavy axe/cleaver)
+                  slowMoSec: 0.15,
+                  slowMoScale: 0.45,
+                  lungeTargetM: 0.36,
+                  lungeHoldSec: 0.28,
+                  sparkCount: COMBO_ESCALATION_SPARK_COUNTS[1], // 38
+                  finisherClip: 'Combo_Finish_Huge',
+                };
 
       this._emit('BANNER_CALLOUT', {
         banner: comboRes.banner,
@@ -3014,6 +3180,7 @@ export class CombatFSM {
         : finisherSpec?.finisherClip || DIR_ANIM_CLIPS[dir];
     const apexSpec = resolveStrikeApexSpec(primaryClipName);
     const crescendo = computeComboCrescendoProfile(comboRes, inSuperFlurry);
+    const escalation = computeComboEscalationProfile(comboRes, weightProfile, inSuperFlurry);
 
     if (isRiposte) {
       this._emit('PARRY_RIPOSTE_HIT', {
@@ -3057,6 +3224,7 @@ export class CombatFSM {
       primaryClipName,
       apexSpec,
       crescendo,
+      escalation,
       inSuperFlurry,
       isRiposte,
       riposteMultiplier: isRiposte ? PERFECT_PARRY_RIPOSTE_SPEC.damageMultiplier : 1.0,
@@ -3506,6 +3674,7 @@ export class CombatFSM {
           (this.state === DUEL_STATES.BREAK_STUN_WINDOW && this.activeBreakKey === 'MAGIC_STUN')
       ),
       activeBreakKey: this.activeBreakKey,
+      bossEnrageAura: resolveBossEnrageAuraState(this.titan, this.state),
       dodge: { ...this.dodge },
       blocking: this.block.held && !this.player.shieldBroken,
       stabReticle: this.stabManager.getVisualState(),

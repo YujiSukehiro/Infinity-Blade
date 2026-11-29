@@ -57,7 +57,12 @@ import {
   paletteForNodeId,
 } from "./pbr_shaders.js";
 import { PostFXPipeline } from "./post_fx.js";
-import { SlashTrailAndParticleSystem, TRAIL_PALETTES } from "./vfx_trails.js";
+import {
+  SlashTrailAndParticleSystem,
+  TRAIL_PALETTES,
+  BOSS_ENRAGE_AURA_PALETTES,
+  resolveBossEnrageAuraPalette,
+} from "./vfx_trails.js";
 import { CAMERA_STATES, CameraChoreographer } from "./camera_rails.js";
 
 export { THREE, GLTFLoader, SkeletonUtils };
@@ -869,6 +874,7 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
   return phys;
 }
 
+export { BOSS_ENRAGE_AURA_PALETTES, resolveBossEnrageAuraPalette };
 export const MAX_FRESNEL_RIM_LINEAR = 0.11;
 
 /**
@@ -2401,6 +2407,12 @@ export class InfinityBladeRenderer {
     this.instances.delete(inst);
     if (this.dizzyTargetInstance === inst) this.dizzyTargetInstance = null;
     if (this._activePropOpenAnims) this._activePropOpenAnims.delete(inst);
+    if (this._bossEnrageAuras) {
+      this._bossEnrageAuras.delete(inst);
+      for (const [k, entry] of this._bossEnrageAuras.entries()) {
+        if (entry.actorInst === inst) this._bossEnrageAuras.delete(k);
+      }
+    }
     this._disposeInstanceResources(inst);
   }
 
@@ -2428,6 +2440,7 @@ export class InfinityBladeRenderer {
     if (this.vfx.spellConstructs) this.vfx.spellConstructs.length = 0;
     this.vfx.setDizzyStars(null, false);
     this._shieldDamageState.clear();
+    if (this._bossEnrageAuras) this._bossEnrageAuras.clear();
     if (this._activePropOpenAnims) this._activePropOpenAnims.clear();
     this.dizzyTargetInstance = null;
     this.hologramMode = null;
@@ -2816,6 +2829,166 @@ export class InfinityBladeRenderer {
         if (actorInst) {
           this._applyShieldMaterialDamage(actorInst, entry.ratio, this.elapsedTime);
         }
+      }
+    }
+  }
+
+  _applyActorEnrageMaterialPulse(actorInst, intensity, pal, pulseTimeSec = 0) {
+    if (!actorInst) return;
+    const active = intensity > 0.001;
+    const pulseWave = active ? (0.62 + 0.38 * Math.sin(pulseTimeSec * 7.8)) : 0.0;
+    const effInt = active ? clamp(intensity, 0.0, 1.5) * pulseWave : 0.0;
+
+    actorInst.enrageAuraState = {
+      active,
+      intensity: active ? clamp(intensity, 0.0, 1.5) : 0.0,
+      palette: pal.id,
+      pulseWave,
+    };
+
+    if (actorInst.statusTint) {
+      if (active) {
+        actorInst.statusTint[0] = 1.0 + pal.rimEmissiveRGB[0] * 0.42 * effInt;
+        actorInst.statusTint[1] = 1.0 + pal.rimEmissiveRGB[1] * 0.42 * effInt;
+        actorInst.statusTint[2] = 1.0 + pal.rimEmissiveRGB[2] * 0.42 * effInt;
+        actorInst.statusTint[3] = 1.0;
+      } else {
+        actorInst.statusTint[0] = 1.0;
+        actorInst.statusTint[1] = 1.0;
+        actorInst.statusTint[2] = 1.0;
+        actorInst.statusTint[3] = 1.0;
+      }
+    }
+
+    const bodyRoot = actorInst._threeRoot;
+    if (!bodyRoot || typeof bodyRoot.traverse !== "function") return;
+    const shieldSubRoot = actorInst._slotThreeRoots?.get?.("shield") || null;
+
+    const isInsideShield = (node) => {
+      let cur = node;
+      while (cur) {
+        if (cur === shieldSubRoot) return true;
+        cur = cur.parent;
+      }
+      return false;
+    };
+
+    bodyRoot.traverse((obj) => {
+      if (!obj.isMesh || !obj.material || (shieldSubRoot && isInsideShield(obj))) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      if (!active && mats.every((m) => !m?.userData?.ibEnrageMatCloned)) return;
+
+      const nextMats = mats.map((m) => {
+        if (active && !m.userData?.ibEnrageMatCloned && !m.userData?.ibShieldMatCloned && typeof m.clone === "function") {
+          const c = m.clone();
+          c.userData = {
+            ...m.userData,
+            ibSharedTemplate: false,
+            _ibDisposed: false,
+            ibEnrageMatCloned: true,
+            ibBaseEmissive: m.emissive ? m.emissive.clone() : new THREE.Color(0, 0, 0),
+            ibBaseEmissiveIntensity: m.emissiveIntensity ?? 1.0,
+          };
+          this._clonedMaterials?.add(c);
+          return c;
+        }
+        if (m.userData && m.userData.ibBaseEmissive === undefined) {
+          m.userData.ibBaseEmissive = m.emissive ? m.emissive.clone() : new THREE.Color(0, 0, 0);
+          m.userData.ibBaseEmissiveIntensity = m.emissiveIntensity ?? 1.0;
+        }
+        return m;
+      });
+      obj.material = Array.isArray(obj.material) ? nextMats : nextMats[0];
+
+      for (const mat of nextMats) {
+        const baseEm = mat.userData?.ibBaseEmissive || new THREE.Color(0, 0, 0);
+        const baseEmInt = mat.userData?.ibBaseEmissiveIntensity ?? 1.0;
+        if (!active) {
+          if (mat.emissive) mat.emissive.copy(baseEm);
+          mat.emissiveIntensity = baseEmInt;
+        } else {
+          if (mat.emissive) {
+            mat.emissive.setRGB(
+              baseEm.r + pal.rimEmissiveRGB[0] * 0.45 * effInt,
+              baseEm.g + pal.rimEmissiveRGB[1] * 0.45 * effInt,
+              baseEm.b + pal.rimEmissiveRGB[2] * 0.45 * effInt
+            );
+          }
+          mat.emissiveIntensity = Math.max(baseEmInt, 0.72 + 0.55 * effInt);
+        }
+      }
+    });
+  }
+
+  /**
+   * Cycle 17: Activates or clears a 3D Boss `<35%` Rage / Phase-2 Deathless Enrage Aura around `actorId`
+   * (`'titan'` by default) across 4 canonical palettes: `'RAGE_CRIMSON'`, `'HELIO_AEGIS'`, `'MECH_ARC'`, `'VOID_VIOLET'`.
+   * Cleanly restores materials and stops particle emission when `intensity <= 0` (`0` GPU leaks).
+   */
+  setBossEnrageAura(actorId = "titan", intensity = 0.0, paletteType = "RAGE_CRIMSON") {
+    if (!this._bossEnrageAuras) this._bossEnrageAuras = new Map();
+    const clampedInt = clamp(Number.isFinite(intensity) ? intensity : 0.0, 0.0, 1.5);
+    const pal = resolveBossEnrageAuraPalette(paletteType);
+    const stateKey = typeof actorId === "object" && actorId !== null ? actorId : String(actorId || "titan").toLowerCase();
+    const prevEntry = this._bossEnrageAuras.get(stateKey) || null;
+    const actorInst = this._resolveActorForShieldDamage(actorId) || prevEntry?.actorInst || null;
+
+    if (clampedInt <= 0.001) {
+      if (actorInst) {
+        this._applyActorEnrageMaterialPulse(actorInst, 0.0, pal, this.elapsedTime);
+      }
+      if (this.vfx?.particles) {
+        for (let i = this.vfx.particles.length - 1; i >= 0; i--) {
+          if (this.vfx.particles[i].isEnrageAura) {
+            this.vfx.particles.splice(i, 1);
+          }
+        }
+      }
+      this._bossEnrageAuras.delete(stateKey);
+      return { active: false, intensity: 0.0, palette: pal.id, actorMatched: Boolean(actorInst) };
+    }
+
+    if (actorInst) {
+      this._applyActorEnrageMaterialPulse(actorInst, clampedInt, pal, this.elapsedTime);
+      const worldPos = actorInst.position || [0, 0, -1.2];
+      const uHint = String(actorInst._assetRef?.url || "");
+      const isGiant = /titan_(18|19|23|24|25|26|28)/.test(uHint);
+      const actorScale = (isGiant ? 1.38 : 1.0) * (actorInst.scale?.[0] || 1.0);
+      this.vfx?.updateBossEnrageAura?.(1 / 60, worldPos, clampedInt, pal.id, actorScale);
+    } else {
+      this.vfx?.updateBossEnrageAura?.(1 / 60, [0, 0, -1.2], clampedInt, pal.id, 1.0);
+    }
+
+    this._bossEnrageAuras.set(stateKey, {
+      actorId,
+      actorInst,
+      intensity: clampedInt,
+      palette: pal.id,
+    });
+    return { active: true, intensity: clampedInt, palette: pal.id, actorMatched: Boolean(actorInst) };
+  }
+
+  _updateBossEnrageAuraVisuals(dt) {
+    if (!this._bossEnrageAuras || this._bossEnrageAuras.size === 0) return;
+    for (const [key, entry] of this._bossEnrageAuras.entries()) {
+      if (entry.intensity <= 0.001) {
+        this._bossEnrageAuras.delete(key);
+        continue;
+      }
+      const actorInst = this._resolveActorForShieldDamage(entry.actorId) || entry.actorInst || null;
+      entry.actorInst = actorInst;
+      const pal = resolveBossEnrageAuraPalette(entry.palette);
+      if (actorInst) {
+        if (!actorInst.visible || !this.instances.has(actorInst)) continue;
+        this._applyActorEnrageMaterialPulse(actorInst, entry.intensity, pal, this.elapsedTime);
+        if (dt > 0) {
+          const uHint = String(actorInst._assetRef?.url || "");
+          const isGiant = /titan_(18|19|23|24|25|26|28)/.test(uHint);
+          const actorScale = (isGiant ? 1.38 : 1.0) * (actorInst.scale?.[0] || 1.0);
+          this.vfx?.updateBossEnrageAura?.(dt, actorInst.position || [0, 0, -1.2], entry.intensity, pal.id, actorScale);
+        }
+      } else if (dt > 0) {
+        this.vfx?.updateBossEnrageAura?.(dt, [0, 0, -1.2], entry.intensity, pal.id, 1.0);
       }
     }
   }
@@ -3761,6 +3934,9 @@ export class InfinityBladeRenderer {
     this._updateShieldBattleDamageVisuals();
     if (!camStep.hitstopActive && scaledDt > 0) {
       this._stepActivePropOpenAnimations(scaledDt);
+      this._updateBossEnrageAuraVisuals(scaledDt);
+    } else {
+      this._updateBossEnrageAuraVisuals(0);
     }
 
     if (!camStep.hitstopActive) {

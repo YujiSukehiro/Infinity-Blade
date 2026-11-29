@@ -953,6 +953,7 @@ export function getEffectiveItemSpec(itemOrId, date = new Date()) {
 
 /**
  * Checks whether an item is currently available for purchase in the Store.
+ * Accepts both flat `unlockState` objects and full `SaveSlotState` / `PlayerProgressionState` objects (`unlockFlags`).
  */
 export function isItemUnlockedInStore(itemOrId, unlockState = {}) {
   const item = typeof itemOrId === 'string' ? ITEMS_BY_ID[itemOrId] : itemOrId;
@@ -960,16 +961,28 @@ export function isItemUnlockedInStore(itemOrId, unlockState = {}) {
   const rule = item.unlockRule;
   if (!rule.purchasableInStore) return false;
 
-  const ngPlus = unlockState.ngPlusCycle ?? 0;
+  const uf = unlockState?.unlockFlags || {};
+  const ngPlus = unlockState?.ngPlusCycle ?? 0;
   if (ngPlus < (rule.minNgPlus ?? 0)) return false;
 
   if (rule.type === 'boss_kill_store' && rule.bossId === 'titan_07') {
-    return Boolean(unlockState.defeatedGodKing);
+    return Boolean(
+      unlockState?.defeatedGodKing ||
+        uf.defeatedGodKing ||
+        unlockState?.infinityBladeStoreUnlocked ||
+        (unlockState?.godKingKillsTotal ?? 0) > 0 ||
+        (unlockState?.godKingKills ?? 0) > 0
+    );
   }
   if (rule.requiresNegativeBloodline10) {
-    return Boolean(unlockState.reachedNegativeBloodline10);
+    return Boolean(
+      unlockState?.reachedNegativeBloodline10 ||
+        uf.reachedNegativeBloodline10 ||
+        unlockState?.darkMechUnlocked ||
+        (typeof unlockState?.bloodline === 'number' && unlockState.bloodline <= -10)
+    );
   }
-  if (rule.bossId === 'titan_28' && !unlockState.defeatedZeroMech && ngPlus < 1) {
+  if (rule.bossId === 'titan_28' && !unlockState?.defeatedZeroMech && !uf.defeatedZeroMech && ngPlus < 1) {
     return false;
   }
   return true;

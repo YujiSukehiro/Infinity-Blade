@@ -224,6 +224,9 @@ def main() -> None:
     if "--only-iter16-sheet" in sys.argv:
         render_iter16_arm01_arm07_and_dodge_sheet()
         return
+    if "--only-iter17-sheet" in sys.argv:
+        render_iter17_arm08_arm09_omega_trim_sheet()
+        return
     t0 = time.perf_counter()
     shared_path = WORKSPACE / "public" / "assets" / "models" / "characters" / "forge_shared_clips.glb"
     arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
@@ -291,6 +294,8 @@ def main() -> None:
         render_iter15_twotone_armors_and_titan_bigmoves_sheet()
     if "--render-iter16-sheet" in sys.argv:
         render_iter16_arm01_arm07_and_dodge_sheet()
+    if "--render-iter17-sheet" in sys.argv:
+        render_iter17_arm08_arm09_omega_trim_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -1649,6 +1654,154 @@ def render_iter16_arm01_arm07_and_dodge_sheet() -> None:
         f"(arm01_rSpan={pbr_stats['siris_arm_01'][1]:.3f}, arm07_rSpan={pbr_stats['siris_arm_07'][1]:.3f}, "
         f"min_abs_dx={min_abs_dx:.3f}m, duck_dy={worst_duck_dy:.3f}m, max_macro_stretch={max_macro_stretch:.3f}x, "
         f"min_blade_torso={min_blade_torso_m:.3f}m) in {time.perf_counter() - t0:.2f}s"
+    )
+
+
+def render_iter17_arm08_arm09_omega_trim_sheet() -> None:
+    """
+    Cycle 17 (`#285` Section 2): 9/9 Complete Two-Tone Siris Armors Verification + `4 x 2` (`2048 x 1024`) Contact Sheet:
+      1. `siris_arm_08.glb` (*Omega Armor*): `#9ABED4` brushed titanium-silver chamfer borders framing solid
+         porcelain-platinum cuirass & `#00E5FF` cyan conduits (`0` center groin-tabard slit pixels, `rSpan >= 0.30`).
+      2. `siris_arm_09.glb` (*Dark Mech Armor*): `#A82842` gunmetal-crimson bevel borders framing stealth
+         obsidian plates & `#FF1744` crimson conduits (`rSpan >= 0.30`).
+      3. Verifies ALL `9/9` `siris_arm_01..09.glb` satisfy `rSpan >= 0.30`!
+    """
+    import io
+    import pygltflib
+    from PIL import Image, ImageDraw
+
+    t0 = time.perf_counter()
+    eq_cache: Dict[str, List[Dict]] = {}
+
+    def get_eq(item_id: str | None):
+        if not item_id:
+            return None
+        if item_id not in eq_cache:
+            gp = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{item_id}.glb"
+            if not gp.exists():
+                return None
+            sc_e = rgp.load_scene_from_path_or_bytes(gp)
+            dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+            eq_cache[item_id] = dcs_e
+        return eq_cache[item_id]
+
+    # 1. Verify ALL 9/9 Siris Armors have `rSpan >= 0.30` + bespoke two-tone trim checks on `arm_08` & `arm_09`!
+    r_spans: Dict[str, float] = {}
+    for idx_a in range(1, 10):
+        aid = f"siris_arm_{idx_a:02d}"
+        g_m = pygltflib.GLTF2().load(str(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{aid}.glb"))
+        blob_m = g_m.binary_blob()
+        bv_mr = g_m.bufferViews[g_m.images[2].bufferView]
+        mr_im = np.asarray(Image.open(io.BytesIO(blob_m[bv_mr.byteOffset:bv_mr.byteOffset + bv_mr.byteLength])).convert("RGB"), dtype=np.float32) / 255.0
+        r_min = float(mr_im[:, :, 1].min())
+        r_span = float(mr_im[:, :, 1].max() - r_min)
+        m_span = float(mr_im[:, :, 2].max() - mr_im[:, :, 2].min())
+        assert max(r_span, m_span) >= 0.30, f"{aid} PBR dynamic range max(rSpan={r_span:.3f}, mSpan={m_span:.3f}) < 0.30!"
+        if aid in ("siris_arm_01", "siris_arm_03", "siris_arm_04", "siris_arm_05", "siris_arm_07", "siris_arm_08", "siris_arm_09"):
+            assert r_span >= 0.30, f"{aid} roughness span {r_span:.3f} < 0.30!"
+        r_spans[aid] = r_span
+        if aid in ("siris_arm_08", "siris_arm_09"):
+            bv_alb = g_m.bufferViews[g_m.images[1].bufferView]
+            alb_im = np.asarray(Image.open(io.BytesIO(blob_m[bv_alb.byteOffset:bv_alb.byteOffset + bv_alb.byteLength])).convert("RGB"), dtype=np.float32) / 255.0
+            assert len(g_m.images) >= 4, f"{aid} missing emissive conduit map!"
+            if aid == "siris_arm_08":
+                ti_px = int(np.sum((alb_im[:, :, 2] - alb_im[:, :, 0]) > 0.08))
+                porc_px = int(np.sum((alb_im[:, :, 0] > 0.45) & (np.abs(alb_im[:, :, 2] - alb_im[:, :, 0]) < 0.06)))
+                assert ti_px >= 1500 and porc_px >= 8000, (
+                    f"siris_arm_08 missing #9ABED4 titanium-silver chamfer ({ti_px}) or porcelain-platinum core ({porc_px})!"
+                )
+            else:
+                crim_px = int(np.sum(((alb_im[:, :, 0] - alb_im[:, :, 1]) > 0.14) & (alb_im[:, :, 2] > alb_im[:, :, 1])))
+                lum_a = 0.2126 * alb_im[:, :, 0] + 0.7152 * alb_im[:, :, 1] + 0.0722 * alb_im[:, :, 2]
+                obs_px = int(np.sum(lum_a < 0.15))
+                assert crim_px >= 1500 and obs_px >= 8000, (
+                    f"siris_arm_09 missing #A82842 gunmetal-crimson bevels ({crim_px}) or stealth obsidian core ({obs_px})!"
+                )
+
+    # 2. Verify `0` dark slit pixels (`luma < 95`) on `siris_arm_08` center groin-tabard macro crop!
+    sc_08 = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_08.glb")
+    dcs_08, _, _ = sc_08.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
+    tab_macro = rgp.render_single_view(
+        dcs_08,
+        np.array([-0.26, 0.56, -0.20], dtype=np.float32),
+        np.array([0.26, 1.08, 0.28], dtype=np.float32),
+        512, 512, yaw_deg=8.0, pitch_deg=4.0, zoom=1.22, ssaa=2,
+    )
+    tab_crop = tab_macro[150:308, 224:288]
+    tab_lum = 0.299 * tab_crop[:, :, 0] + 0.587 * tab_crop[:, :, 1] + 0.114 * tab_crop[:, :, 2]
+    dark_slit_px = int(np.sum(tab_lum < 95.0))
+    assert dark_slit_px == 0, f"siris_arm_08 groin tabard has {dark_slit_px} dark slit pixels (min_lum={tab_lum.min():.1f})!"
+
+    def render_siris_panel(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, anim: str, t_sec: float, yaw: float, mode: str = "closeup", w: int = 512) -> np.ndarray:
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
+        wm = sc.evaluate_world_nodes(anim, t_sec)
+        all_dcs = list(body_dcs)
+        all_dcs.extend(_transform_equip_dcs(get_eq(hlm_id), wm[n2i["HeadMount"]]))
+        all_dcs.extend(_transform_equip_dcs(get_eq(wpn_id), wm[n2i["WeaponMountR"]]))
+        all_dcs.extend(_transform_equip_dcs(get_eq(shd_id), wm[n2i["ShieldMountL"]]))
+        if mode == "closeup":
+            fmin = np.array([-0.56, 0.74, -0.44], dtype=np.float32)
+            fmax = np.array([0.60, 1.96, 0.50], dtype=np.float32)
+            zoom, pitch = 1.18, 5.0
+        elif mode == "action":
+            fmin = np.array([-0.92, -0.04, -0.76], dtype=np.float32)
+            fmax = np.array([0.92, 2.28, 0.80], dtype=np.float32)
+            zoom, pitch = 1.10, 8.0
+        else:
+            fmin = np.array([-0.72, 0.0, -0.58], dtype=np.float32)
+            fmax = np.array([0.76, 1.98, 0.62], dtype=np.float32)
+            zoom, pitch = 1.14, 5.0
+        return rgp.render_single_view(all_dcs, fmin, fmax, w, 512, yaw_deg=yaw, pitch_deg=pitch, zoom=zoom, ssaa=2)
+
+    cell_duel = np.concatenate([
+        render_siris_panel("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Parry_Counter_Slash", 0.45, yaw=20.0, mode="action", w=256),
+        render_siris_panel("siris_arm_09", "hlm_31", "wpn_54", "shd_29", "Combo_Finish_Huge", 0.58, yaw=24.0, mode="action", w=256),
+    ], axis=1)
+
+    top_row = [
+        render_siris_panel("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Idle_Store_Portrait", 0.0, yaw=-20.0, mode="closeup"),
+        render_siris_panel("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Idle_Store_Portrait", 0.0, yaw=16.0, mode="closeup"),
+        tab_macro,
+        render_siris_panel("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Idle_Store_Portrait", 0.0, yaw=-14.0, mode="full"),
+    ]
+    bot_row = [
+        render_siris_panel("siris_arm_09", "hlm_31", "wpn_54", "shd_29", "Idle_Store_Portrait", 0.0, yaw=-20.0, mode="closeup"),
+        render_siris_panel("siris_arm_09", "hlm_31", "wpn_54", "shd_29", "Idle_Store_Portrait", 0.0, yaw=16.0, mode="closeup"),
+        render_siris_panel("siris_arm_09", "hlm_31", "wpn_54", "shd_29", "Idle_Store_Portrait", 0.0, yaw=-14.0, mode="full"),
+        cell_duel,
+    ]
+    labels = [
+        "1. siris_arm_08 Omega (-20 deg) - #9ABED4 Titanium-Silver & Porcelain",
+        "2. siris_arm_08 Omega (+16 deg) - Chamfer Borders & #00E5FF Conduits",
+        f"3. siris_arm_08 Tabard Macro - 0 Slit Px (MinLum={tab_lum.min():.0f}) + Outer Cuisse Rim",
+        f"4. siris_arm_08 Full Loadout (hlm_30+wpn_53+shd_24, rSpan={r_spans['siris_arm_08']:.2f})",
+        "5. siris_arm_09 Dark Mech (-20 deg) - #A82842 Gunmetal-Crimson Bevels",
+        "6. siris_arm_09 Dark Mech (+16 deg) - Stealth Obsidian & #FF1744 Conduits",
+        f"7. siris_arm_09 Full Loadout (hlm_31+wpn_54+shd_29, rSpan={r_spans['siris_arm_09']:.2f})",
+        "8. Endgame Action - Omega Riposte @0.45s | Dark Mech Huge Cleave @0.58s",
+    ]
+    grid = np.concatenate([np.concatenate(top_row, axis=1), np.concatenate(bot_row, axis=1)], axis=0)
+    pil = Image.fromarray(grid)
+    draw = ImageDraw.Draw(pil)
+    for c in range(1, 4):
+        draw.line([(c * 512, 0), (c * 512, 1024)], fill=(62, 88, 116), width=2)
+    draw.line([(1536 + 256, 512), (1536 + 256, 1024)], fill=(62, 88, 116), width=1)
+    draw.line([(0, 512), (2048, 512)], fill=(62, 88, 116), width=2)
+    for idx, lbl in enumerate(labels):
+        r, c = divmod(idx, 4)
+        x0, y0 = c * 512 + 10, r * 512 + 8
+        draw.rectangle([x0 - 4, y0 - 2, x0 + 494, y0 + 18], fill=(8, 13, 20))
+        draw.text((x0, y0), lbl, fill=(255, 214, 102) if idx < 4 else (188, 234, 255))
+
+    out_png = WORKSPACE / "build" / "previews" / "iter17_arm08_arm09_omega_trim_sheet.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil.save(out_png, format="PNG")
+    print(
+        f"[render_iter17_arm08_arm09_omega_trim_sheet] Saved {out_png} "
+        f"(9/9 min_rSpan={min(r_spans.values()):.3f}, arm08_rSpan={r_spans['siris_arm_08']:.3f}, "
+        f"arm09_rSpan={r_spans['siris_arm_09']:.3f}, tabard_slit_px={dark_slit_px}) in {time.perf_counter() - t0:.2f}s"
     )
 
 

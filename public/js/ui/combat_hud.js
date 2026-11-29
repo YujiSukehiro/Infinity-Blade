@@ -420,7 +420,7 @@ export class CombatHUD {
           </svg>
         </button>
 
-        <div class="ib-hp-wing-right">
+        <div class="ib-hp-wing-right" data-titan-wing>
           <div class="ib-hp-num-right" data-titan-num>500</div>
           <div class="ib-hp-track" data-titan-track>
             <div class="ib-hp-ghost" data-titan-ghost style="right:0;width:100%;"></div>
@@ -488,6 +488,8 @@ export class CombatHUD {
       playerGhost: q("[data-player-ghost]"),
       playerFill: q("[data-player-fill]"),
       playerNum: q("[data-player-num]"),
+      titanWing: q("[data-titan-wing]"),
+      titanTrack: q("[data-titan-track]"),
       titanGhost: q("[data-titan-ghost]"),
       titanFill: q("[data-titan-fill]"),
       titanNum: q("[data-titan-num]"),
@@ -676,6 +678,11 @@ export class CombatHUD {
 
     this.nodes.titanFill.style.width = `${tPct.toFixed(1)}%`;
     this.nodes.titanNum.textContent = `${Math.max(0, Math.ceil(s.titanHP))}`;
+    const titanRatio = s.titanMaxHP > 0 ? s.titanHP / s.titanMaxHP : 1.0;
+    const isBossEnraged = Boolean(s.bossEnraged || (s.titanHP > 0 && titanRatio < 0.35));
+    this.nodes.titanTrack?.classList.toggle("is-boss-enraged", isBossEnraged);
+    this.nodes.titanFill?.classList.toggle("is-boss-enraged", isBossEnraged);
+    this.nodes.titanWing?.classList.toggle("is-boss-enraged", isBossEnraged);
     if (tPct >= this._ghostTitanPct) {
       this._ghostTitanPct = tPct;
       this.nodes.titanGhost.style.width = `${tPct.toFixed(1)}%`;
