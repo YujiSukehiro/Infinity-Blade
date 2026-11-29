@@ -100,14 +100,15 @@ export class VictoryDefeatModals {
           statusHtml = `<span style="color:var(--ib-shield-soft);">+${Number(sl.xpGained || 0).toLocaleString()} XP (${pct}%)</span>`;
         }
 
+        const fillMod = sl.wasAlreadyMastered ? " is-wasted" : (sl.justMastered ? " is-mastered" : "");
         return `
           <div style="display:grid;gap:2px;">
-            <div style="display:flex;justify-content:space-between;font-size:0.74rem;line-height:1.15;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;line-height:1.15;">
               <strong>${escapeHtml(sl.itemName)}</strong>
               ${statusHtml}
             </div>
-            <div style="height:6px;background:#09101a;border-radius:3px;overflow:hidden;border:1px solid rgba(115,130,145,0.4);">
-              <div style="height:100%;width:${pct}%;background:${sl.wasAlreadyMastered ? "#6e2228" : (sl.justMastered ? "var(--ib-mastery-green)" : "var(--ib-shield-cyan)")};"></div>
+            <div class="ib-victory-xp-track">
+              <div class="ib-victory-xp-fill${fillMod}" style="width:${pct}%;"></div>
             </div>
           </div>
         `;
@@ -118,8 +119,15 @@ export class VictoryDefeatModals {
     backdrop.className = "ib-modal-backdrop";
     backdrop.innerHTML = `
       <div class="ib-panel ib-panel-gold ib-modal-card" style="padding:12px 18px;">
-        <div style="font-family:var(--ib-font-display);font-size:1.32rem;line-height:1.1;color:var(--ib-gold-bright);text-align:center;letter-spacing:0.12em;">
+        <div style="font-family:var(--ib-font-display);font-size:1.32rem;line-height:1.1;color:var(--ib-gold-bright);text-align:center;letter-spacing:0.14em;">
           VICTORY!
+        </div>
+        <div class="ib-filigree-rule" style="width:72%;margin:3px auto 5px;" aria-hidden="true">
+          <span class="ib-filigree-line"></span>
+          <svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none">
+            <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/>
+          </svg>
+          <span class="ib-filigree-line is-right"></span>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:7px 0;padding:6px 10px;background:rgba(8,12,20,0.78);border-radius:6px;font-size:0.75rem;">
           <div>BASE BATTLE XP: <strong>+${Number(d.baseXp ?? 110).toLocaleString()}</strong></div>
@@ -273,8 +281,12 @@ export class VictoryDefeatModals {
     joinNode.style.left = `${Math.round(d.raidriarScreenX * 100)}%`;
     joinNode.style.top = `${Math.round(d.raidriarScreenY * 100)}%`;
     joinNode.innerHTML = `
-      <div class="ib-blue-path-ring" style="border-color:var(--ib-gold-bright);"><span style="color:var(--ib-gold-bright);font-weight:900;">👑</span></div>
-      <div style="margin-top:6px;padding:3px 10px;border-radius:4px;background:rgba(16,12,6,0.9);border:1px solid var(--ib-gold-bright);color:var(--ib-gold-bright);font-family:var(--ib-font-display);font-size:0.76rem;">
+      <div class="ib-blue-path-ring" style="border-color:var(--ib-gold-bright);">
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="#ffe28c" stroke-width="2.1" stroke-linejoin="round">
+          <path d="M4 20 L6 9 L11 14 L14 7 L17 14 L22 9 L24 20 Z" />
+        </svg>
+      </div>
+      <div style="margin-top:6px;padding:3px 11px;border-radius:4px;background:rgba(16,12,6,0.92);border:1px solid var(--ib-gold-bright);color:var(--ib-gold-bright);font-family:var(--ib-font-display);font-weight:800;font-size:0.76rem;">
         JOIN THE GOD KING
       </div>
     `;
@@ -289,8 +301,13 @@ export class VictoryDefeatModals {
     swordNode.style.left = `${Math.round(d.swordScreenX * 100)}%`;
     swordNode.style.top = `${Math.round(d.swordScreenY * 100)}%`;
     swordNode.innerHTML = `
-      <div class="ib-blue-path-ring"><span style="color:#fff;font-weight:900;">⚔</span></div>
-      <div style="margin-top:6px;padding:3px 10px;border-radius:4px;background:rgba(6,14,24,0.92);border:1px solid var(--ib-shield-cyan);color:#fff;font-family:var(--ib-font-display);font-size:0.76rem;">
+      <div class="ib-blue-path-ring">
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="#eefaff" stroke-width="2.3" stroke-linecap="round">
+          <line x1="6" y1="22" x2="22" y2="6" /><line x1="7" y1="16" x2="12" y2="21" />
+          <line x1="22" y1="22" x2="6" y2="6" /><line x1="21" y1="16" x2="16" y2="21" />
+        </svg>
+      </div>
+      <div style="margin-top:6px;padding:3px 11px;border-radius:4px;background:rgba(6,14,24,0.94);border:1px solid var(--ib-shield-cyan);color:#fff;font-family:var(--ib-font-display);font-weight:800;font-size:0.76rem;">
         RECLAIM SWORD &amp; FIGHT!
       </div>
     `;
@@ -308,18 +325,37 @@ export class VictoryDefeatModals {
     const { endingId, canStartNgPlus, consoleScreenX, consoleScreenY } = this.data;
     this.el.innerHTML = "";
 
-    const holoTitle = endingId === "ENDING_C"
-      ? "EARTH & SHATTERED MOON TELEMETRY ACTIVE"
+    const isEarthMoon = endingId === "ENDING_C";
+    const holoTitle = isEarthMoon
+      ? "EARTH &amp; SHATTERED MOON TELEMETRY ACTIVE"
       : "GLOBAL CITADEL BEACONS HOLOGRAM ACTIVE";
+    const holoSvg = isEarthMoon
+      ? `<svg viewBox="0 0 48 48" width="42" height="42" fill="none">
+           <circle cx="21" cy="26" r="12" stroke="#6be4ff" stroke-width="2" />
+           <ellipse cx="21" cy="26" rx="12" ry="4.5" stroke="rgba(107,228,255,0.55)" stroke-width="1.2" />
+           <circle cx="35" cy="13" r="4.2" stroke="#ffe28c" stroke-width="1.8" stroke-dasharray="4 2" />
+           <circle cx="41" cy="17" r="1.4" fill="#ffe28c" />
+           <circle cx="38" cy="8" r="1.1" fill="#ffe28c" />
+         </svg>`
+      : `<svg viewBox="0 0 48 48" width="42" height="42" fill="none">
+           <circle cx="24" cy="24" r="14" stroke="#6be4ff" stroke-width="2" />
+           <ellipse cx="24" cy="24" rx="14" ry="5.5" stroke="rgba(107,228,255,0.55)" stroke-width="1.2" />
+           <ellipse cx="24" cy="24" rx="5.5" ry="14" stroke="rgba(107,228,255,0.55)" stroke-width="1.2" />
+           <circle cx="19" cy="18" r="2" fill="#ffe28c" />
+           <circle cx="29" cy="22" r="2" fill="#ffe28c" />
+           <circle cx="23" cy="30" r="2" fill="#ffe28c" />
+         </svg>`;
 
     const node = doc.createElement("div");
     node.className = "ib-world-node";
     node.style.left = `${Math.round(consoleScreenX * 100)}%`;
     node.style.top = `${Math.round(consoleScreenY * 100)}%`;
     node.innerHTML = `
-      <div class="ib-blue-path-ring"><span style="color:var(--ib-shield-cyan);font-size:1.3rem;">◉</span></div>
-      <div style="margin-top:8px;padding:6px 14px;border-radius:6px;background:rgba(6,16,28,0.92);border:1.5px solid var(--ib-shield-cyan);color:var(--ib-shield-soft);font-family:var(--ib-font-display);font-size:0.8rem;text-align:center;">
-        ${holoTitle}<br/><span style="color:#fff;font-size:0.72rem;">TAP CONSOLE TO CONTINUE</span>
+      <div class="ib-holo-reticle">${holoSvg}</div>
+      <div class="ib-holo-console-plate">
+        <div style="color:var(--ib-gold-bright);font-size:0.68rem;letter-spacing:0.14em;margin-bottom:2px;">AEGIS ORBITAL PROJECTION</div>
+        <div style="font-weight:900;">${holoTitle}</div>
+        <div style="color:#ffffff;font-size:0.72rem;margin-top:3px;">TAP CONSOLE TO CONTINUE &gt;</div>
       </div>
     `;
     node.addEventListener("click", () => {
@@ -340,12 +376,19 @@ export class VictoryDefeatModals {
     const backdrop = doc.createElement("div");
     backdrop.className = "ib-modal-backdrop";
     backdrop.innerHTML = `
-      <div class="ib-panel ib-panel-gold ib-modal-card" style="max-width:500px;text-align:center;">
-        <div style="font-family:var(--ib-font-display);font-size:1.35rem;color:var(--ib-gold-bright);margin-bottom:8px;">
+      <div class="ib-panel ib-panel-gold ib-modal-card" style="max-width:520px;text-align:center;">
+        <div style="font-family:var(--ib-font-display);font-size:1.35rem;color:var(--ib-gold-bright);letter-spacing:0.12em;">
           ALL GOOD THINGS...
         </div>
-        <div style="font-size:0.84rem;color:var(--ib-text-silver);margin-bottom:16px;">
-          Archarin has fallen. Continue your current Bloodline with all gear, or begin <strong>NewGame+</strong> to unlock uncapped Item Re-Mastery (Item^2) and higher-tier rewards!
+        <div class="ib-filigree-rule" style="width:76%;margin:4px auto 10px;" aria-hidden="true">
+          <span class="ib-filigree-line"></span>
+          <svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none">
+            <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/>
+          </svg>
+          <span class="ib-filigree-line is-right"></span>
+        </div>
+        <div style="font-size:0.84rem;color:var(--ib-text-silver);margin-bottom:14px;line-height:1.45;">
+          Archarin has fallen. Continue your current Bloodline with all gear, or begin <strong style="color:var(--ib-gold-bright);">NewGame+</strong> to unlock uncapped Item Re-Mastery (<strong style="color:var(--ib-shield-soft);">Item²</strong>) and higher-tier rewards!
         </div>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
           <button class="ib-btn ib-btn-cyan" data-cont-bl>CONTINUE NEXT BLOODLINE</button>

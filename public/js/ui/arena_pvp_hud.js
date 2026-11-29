@@ -255,14 +255,15 @@ export class ArenaPvPHUD {
     });
 
     // Fury Attack Skull Button (Tier 1-3 Unparryable Combo) beside Left Slider
+    const skullSvg = `<svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="#ffd6d6" stroke-width="2" stroke-linejoin="round" style="pointer-events:none;"><path d="M14 4 C8.5 4 5 8 5 13 C5 16.5 6.8 18.8 9 20 V23 H19 V20 C21.2 18.8 23 16.5 23 13 C23 8 19.5 4 14 4 Z"/><circle cx="10.5" cy="13" r="1.8" fill="#ffd6d6"/><circle cx="17.5" cy="13" r="1.8" fill="#ffd6d6"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="16" y1="20" x2="16" y2="23"/></svg>`;
     const furyBtn = doc.createElement("button");
     furyBtn.className = "ib-radial-btn";
-    furyBtn.style.cssText = "left:calc(var(--safe-left) + 60px);top:50%;transform:translateY(-50%);border-color:#ff5c5c;";
+    furyBtn.style.cssText = "left:calc(var(--safe-left) + 60px);top:50%;transform:translateY(-50%);border-color:#ff5c5c;background:radial-gradient(circle,#7a1820 0%,#26070b 100%);";
     if (s.furyTier >= 1) furyBtn.classList.add("is-ready");
     furyBtn.innerHTML = `
-      <div style="text-align:center;line-height:1.05;">
-        <div style="font-size:1.1rem;">💀</div>
-        <div style="font-size:0.62rem;font-weight:800;color:#ffb8b8;">T${s.furyTier}</div>
+      <div style="text-align:center;line-height:1.0;display:flex;flex-direction:column;align-items:center;pointer-events:none;">
+        ${skullSvg}
+        <div style="font-size:0.60rem;font-weight:900;color:#ffb8b8;">T${s.furyTier}</div>
       </div>
     `;
     furyBtn.addEventListener("pointerdown", (e) => {
@@ -281,7 +282,7 @@ export class ArenaPvPHUD {
       skEl.className = "ib-fury-skull-pop";
       skEl.style.left = `${Math.round((sk.screenX ?? 0.5) * 100)}%`;
       skEl.style.top = `${Math.round((sk.screenY ?? 0.5) * 100)}%`;
-      skEl.textContent = "💀";
+      skEl.innerHTML = skullSvg;
       skEl.addEventListener("pointerdown", (e) => {
         e.stopPropagation();
         this.audio?.playSFX?.("ui_equip");

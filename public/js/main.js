@@ -89,6 +89,7 @@ import {
   DUEL_STATES,
   CombatFSM,
   ArenaTitanController,
+  resolveWeaponWeightProfile,
 } from './combat/combat_fsm.js';
 
 /* -------------------------------------------------------------------------- */
@@ -790,6 +791,46 @@ function resolveTrailPaletteKey(weaponSpec) {
 }
 
 /**
+ * Scales the inner-to-outer `[base, tip]` ribbon width by `spanScale` (`0.84x` sleek katana ->
+ * `1.28x` heavy cleaver / `1.24x` Infinity Blade) while keeping `outTip` locked 1:1 to the physical 3D blade tip.
+ */
+function computeScaledRibbonSegment(base, tip, spanScale = 1.0) {
+  const s = clamp(spanScale, 0.72, 1.36);
+  const outBase = Vec3.create(
+    tip[0] + (base[0] - tip[0]) * s,
+    tip[1] + (base[1] - tip[1]) * s,
+    tip[2] + (base[2] - tip[2]) * s
+  );
+  return [outBase, tip];
+}
+
+/**
+ * Computes `[offBaseWorld, offTipWorld]` along `+Y` of `OffhandMountL` (`offhand` attachment)
+ * for 120 Hz dual-wield slash ribbons (`titan_offhand` on `RIG_C_DUAL` Titans).
+ */
+function getActorOffhandBladeSegmentWorld(actor, bladeLength = 1.05) {
+  const outBase = Vec3.create();
+  const outTip = Vec3.create();
+  const offAtt = actor?.attachments?.get?.('offhand');
+  if (offAtt && offAtt.hasWorldPose && offAtt.worldMatrix) {
+    Vec3.transformMat4(outBase, [0, 0.04, 0], offAtt.worldMatrix);
+    Vec3.transformMat4(outTip, [0, 0.04 + bladeLength, 0], offAtt.worldMatrix);
+    return [outBase, outTip];
+  }
+  if (typeof actor?.resolveBoneNode === 'function' && typeof actor?._resolveLiveNodeWorldMatrix === 'function') {
+    const offNode = actor.resolveBoneNode('OffhandMountL', 10);
+    const mat = actor._resolveLiveNodeWorldMatrix(offNode, actor._scratchMat);
+    Vec3.transformMat4(outBase, [0, 0.04, 0], mat);
+    Vec3.transformMat4(outTip, [0, 0.04 + bladeLength, 0], mat);
+    return [outBase, outTip];
+  }
+  const p = actor?.position || [0, 0, 0];
+  Vec3.set(outBase, p[0] - 0.35, p[1] + 1.15, p[2] + 0.25);
+  Vec3.set(outTip, p[0] - 0.35, p[1] + 1.15 + bladeLength, p[2] + 0.25);
+  return [outBase, outTip];
+}
+
+/**
  * Computes Y-axis yaw (radians) so a `.glb` authored facing `+Z` in local space
  * turns to face `faceTarget` on the XZ plane (`yaw = atan2(dx, dz)`).
  */
@@ -894,6 +935,7 @@ export class InfinityBladeGame {
     this.hitstopTimerSec = 0;
     this._lastTelegraphGlint = null;
     this._groundShockwavesTriggered = 0;
+    this._pvpTitanTrailRemainSec = 0;
     this.titanLungeSpring = new SpringDamper1D(0, 0.80, 16.0);
 
     // V5 Diegetic Unsheathe/Sheathe Transfers, Store Flourish Trails & Playtest Bot
@@ -2056,6 +2098,8 @@ export class InfinityBladeGame {
           name: wpnSpec.name,
           element: wpnSpec.element?.type || null,
           elementBonus: wpnSpec.element?.amount || 0,
+          audioProfile: wpnSpec.audioProfile,
+          visualRecipe: wpnSpec.visualRecipe,
         },
         totalShieldStat: totals.maxShieldHP,
         shieldResistances: totals.shieldResistances,
@@ -2257,7 +2301,25 @@ export class InfinityBladeGame {
       case 'STATE_CHANGED': {
         if (evt.to === DUEL_STATES.TITAN_WINDUP && this.combatFSM?.currentSwing) {
           this.renderer?.vfx?.clearTrail?.('titan_sword');
+          this.renderer?.vfx?.clearTrail?.('titan_offhand');
           const sw = this.combatFSM.currentSwing;
+          if (sw.isArenaPvpSwipe || (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan')) {
+            this._pvpTitanTrailRemainSec = Math.max(
+              this._pvpTitanTrailRemainSec,
+              (sw.scaledWindupSec || 0.50) + 0.28
+            );
+            const sliderVal = sw.speedPowerSlider ?? this.arenaTitanCtrl?.speedPowerSlider ?? 0;
+            if (sliderVal >= 0.65) {
+              const tAnchor = titan?.position || this.combatTitanAnchor || [0, 0, -1.5];
+              const pvpSlamGround = [tAnchor[0], (tAnchor[1] ?? 0) + 0.03, tAnchor[2] + 0.65];
+              this._groundShockwavesTriggered += 1;
+              this.renderer?.vfx?.spawnGroundShockwave?.(pvpSlamGround, {
+                radius: 1.95,
+                color: [1.0, 0.56, 0.22],
+                count: 36,
+              });
+            }
+          }
           const { candidates, speed } = resolveTitanSwingAnimAndSpeed(
             sw,
             dbTitan,
@@ -2400,10 +2462,12 @@ export class InfinityBladeGame {
       case 'TITAN_GUARD_DEFLECTED': {
         this.renderer?.vfx?.clearTrail?.('player_sword');
         this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.24);
+        const wpnSpecDef = ITEMS_BY_ID[wpnId];
+        const wpnWeightDef = resolveWeaponWeightProfile(wpnSpecDef);
         const deflectClip = evt.animClip || DIR_ANIM_CLIPS[evt.dir & 7] || 'Slash_L2R';
         playBestClip(siris, [deflectClip, 'Slash_L2R'], {
           loop: false,
-          speed: 1.35,
+          speed: 1.35 * wpnWeightDef.clipSpeedScale,
           restart: true,
         });
         playBestClip(titan, ['Block_Impact_Light', 'Block_Impact', 'Parry_Deflect'], {
@@ -2411,8 +2475,11 @@ export class InfinityBladeGame {
           speed: 1.15,
           restart: true,
         });
-        this.audio.playSFX('parry_clang');
+        this.audio.playSFX('parry_clang', { pitchScale: wpnWeightDef.sfxPitchScale, weaponId: wpnId });
         this.renderer.vfx.spawnParrySparks(contactPos, [0, 1, 0], 26);
+        if (wpnWeightDef.specialFeedback === 'INFINITY_AEGIS') {
+          this.renderer.vfx.spawnElementalBurst(contactPos, 'infinity');
+        }
         this.renderer.triggerContactFlash(contactPos);
         this.ui?.combatHUD.showCallout('Deflected!', 'silver');
         break;
@@ -2421,12 +2488,17 @@ export class InfinityBladeGame {
       case 'PLAYER_WHIFF_SLASH': {
         this.renderer?.vfx?.clearTrail?.('player_sword');
         this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.20);
+        const wpnWeightWhiff = resolveWeaponWeightProfile(ITEMS_BY_ID[wpnId]);
         const pan = (DIR_VECTORS[(evt.dir ?? 0) & 7]?.x || 0) * 0.55;
         const whiffClip = evt.animClip || DIR_ANIM_CLIPS[(evt.dir ?? 0) & 7] || 'Slash_L2R';
-        this.audio.playSFX('slash_whoosh', { pan, weaponId: wpnId });
+        this.audio.playSFX('slash_whoosh', {
+          pan,
+          weaponId: wpnId,
+          pitchScale: wpnWeightWhiff.sfxPitchScale,
+        });
         playBestClip(siris, [whiffClip, 'Slash_L2R'], {
           loop: false,
-          speed: 1.32,
+          speed: 1.32 * wpnWeightWhiff.clipSpeedScale,
           restart: true,
         });
         break;
@@ -2458,33 +2530,54 @@ export class InfinityBladeGame {
 
       case 'BANNER_CALLOUT': {
         const b = evt.banner || '';
+        const wpnWeightBanner = resolveWeaponWeightProfile(ITEMS_BY_ID[wpnId]);
         let tone = 'gold';
         if (b.includes('Parry!')) {
-          tone = 'silver';
-          this.audio.playSFX('parry_clang');
+          tone = wpnWeightBanner.specialFeedback === 'INFINITY_AEGIS' ? 'cyan' : 'silver';
+          this.audio.playSFX('parry_clang', {
+            pitchScale: wpnWeightBanner.sfxPitchScale,
+            weaponId: wpnId,
+          });
           playBestClip(siris, resolveParryClipCandidates(evt), { loop: false, speed: 1.20, restart: true });
-          this.renderer.vfx.spawnParrySparks(contactPos, [0, 1, 0], 36);
+          this.renderer.vfx.spawnParrySparks(
+            contactPos,
+            [0, 1, 0],
+            wpnWeightBanner.specialFeedback === 'INFINITY_AEGIS' ? 46 : 36
+          );
+          if (wpnWeightBanner.specialFeedback === 'INFINITY_AEGIS') {
+            this.renderer.vfx.spawnElementalBurst(contactPos, 'infinity');
+          }
           this.renderer.triggerContactFlash(contactPos);
           this.renderer.camera.setState(CAMERA_STATES.PARRY_SUCCESS);
           this.renderer?.camera?.triggerImpactPunch?.({
             kind: 'PARRY_SUCCESS',
             slashVector: [evt.swipeX || 0, 0],
             dirX: evt.swipeX || 0,
-            strength: 0.45,
-            intensity: 0.45,
+            strength: 0.45 * wpnWeightBanner.cameraImpulseScale,
+            intensity: 0.45 * wpnWeightBanner.cameraImpulseScale,
           });
         } else if (b.includes('Parry Break')) {
           tone = 'gold';
-          this.audio.playSFX('parry_break_chord');
-          this.renderer.vfx.spawnParrySparks(contactPos, [0, 1, 0], 45);
+          this.audio.playSFX('parry_break_chord', {
+            pitchScale: wpnWeightBanner.sfxPitchScale,
+            weaponId: wpnId,
+          });
+          this.renderer.vfx.spawnParrySparks(
+            contactPos,
+            [0, 1, 0],
+            wpnWeightBanner.specialFeedback === 'INFINITY_AEGIS' ? 58 : 45
+          );
+          if (wpnWeightBanner.specialFeedback === 'INFINITY_AEGIS') {
+            this.renderer.vfx.spawnElementalBurst(contactPos, 'infinity');
+          }
           this.renderer.triggerContactFlash(contactPos);
           this.renderer.camera.setState(CAMERA_STATES.PARRY_BREAK);
           this.renderer?.camera?.triggerImpactPunch?.({
             kind: 'PARRY_BREAK',
             slashVector: [evt.swipeX || 0, 0],
             dirX: evt.swipeX || 0,
-            strength: 0.85,
-            intensity: 0.85,
+            strength: 0.85 * wpnWeightBanner.cameraImpulseScale,
+            intensity: 0.85 * wpnWeightBanner.cameraImpulseScale,
           });
         } else if (b.includes('Dodge')) {
           tone = 'cyan';
@@ -2558,6 +2651,7 @@ export class InfinityBladeGame {
       case 'PLAYER_SLASH_HIT': {
         this.renderer?.vfx?.clearTrail?.('player_sword');
         const finSpec = evt.finisherSpec || null;
+        const wpnWeight = evt.weightProfile || resolveWeaponWeightProfile(ITEMS_BY_ID[wpnId]);
         const isFinisher = Boolean(evt.combo?.isFinisher);
         const tierRank = finSpec?.tierRank || evt.combo?.tierRank || 1;
         this.playerLungeHoldSec = Math.max(
@@ -2571,19 +2665,28 @@ export class InfinityBladeGame {
 
         const slashDirX = DIR_VECTORS[evt.dir]?.x || 0;
         const pan = slashDirX * 0.65;
-        this.audio.playSFX('slash_whoosh', { pan, weaponId: wpnId });
-        this.audio.playSFX('hit_flesh_armor', { pan, weaponId: wpnId });
+        this.audio.playSFX('slash_whoosh', {
+          pan,
+          weaponId: wpnId,
+          pitchScale: wpnWeight.sfxPitchScale,
+        });
+        this.audio.playSFX('hit_flesh_armor', {
+          pan,
+          weaponId: wpnId,
+          pitchScale: wpnWeight.sfxPitchScale,
+        });
 
         const sirisClips = evt.inSuperFlurry
           ? ['Super_Strike', evt.animClip, 'Combo_Finish_Heavy']
           : isFinisher
             ? [finSpec?.finisherClip, 'Combo_Finish_Heavy', evt.animClip].filter(Boolean)
             : [evt.animClip];
-        const sirisClipSpeed = evt.inSuperFlurry
+        const baseClipSpd = evt.inSuperFlurry
           ? 1.30
           : isFinisher
             ? (tierRank >= 3 ? 1.02 : tierRank === 2 ? 1.12 : 1.20)
             : 1.25;
+        const sirisClipSpeed = baseClipSpd * (wpnWeight.clipSpeedScale ?? 1.0);
         playBestClip(siris, sirisClips, { loop: false, speed: sirisClipSpeed, restart: true });
 
         if (isFinisher && tierRank >= 2) {
@@ -2593,13 +2696,32 @@ export class InfinityBladeGame {
             restart: true,
           });
           if (this.titanLungeSpring) {
-            this.titanLungeSpring.vel -= tierRank >= 3 ? 2.4 : 1.4;
+            this.titanLungeSpring.vel -= (tierRank >= 3 ? 2.4 : 1.4) * wpnWeight.cameraImpulseScale;
           }
         } else {
           playBestClip(titan, ['Hit_React', 'Hit_React_Light'], { loop: false, speed: 1.0, restart: true });
         }
 
         this.renderer.vfx.spawnBloodAndArmorHit(contactPos, [pan, 0.2, -1], tierRank);
+
+        // Bespoke Hero & Novelty Weapon Impact Signatures (`wpn_43`, `wpn_30`, `wpn_35`)
+        if (wpnWeight.specialFeedback === 'INFINITY_AEGIS') {
+          this.renderer.vfx.spawnElementalBurst(contactPos, 'infinity');
+        } else if (wpnWeight.specialFeedback === 'BALLOON_BOUNCE') {
+          this.renderer.vfx.spawnElementalBurst(contactPos, 'rainbow');
+          if (this.titanLungeSpring) this.titanLungeSpring.vel -= 0.85;
+          if (isFinisher) this.ui?.combatHUD.showCallout('SQUEAK!', 'cyan');
+        } else if (wpnWeight.specialFeedback === 'FINGER_POKE') {
+          this.renderer.vfx.spawnElementalBurst(contactPos, 'drain');
+          const pokeGround = [contactPos[0], (titan?.position?.[1] ?? 0) + 0.03, contactPos[2]];
+          this._groundShockwavesTriggered += 1;
+          this.renderer?.vfx?.spawnGroundShockwave?.(pokeGround, {
+            radius: isFinisher ? 1.80 : 1.15,
+            color: [1.0, 0.55, 0.35],
+            count: isFinisher ? 34 : 18,
+          });
+        }
+
         if (finSpec) {
           // `gold_01_combat_finisher_flourish.jpg`: radial steel impact burst (`42 / 64 / 88` lances) + contact flare
           this.renderer.vfx.spawnParrySparks(contactPos, [pan, 0.35, 0.85], finSpec.sparkCount);
@@ -2627,6 +2749,8 @@ export class InfinityBladeGame {
         }
 
         const slashVec = DIR_VECTORS[evt.dir] || { x: 0, y: 0 };
+        const punchStrength =
+          (isFinisher ? 0.34 + 0.18 * tierRank : 0.16) * (wpnWeight.cameraImpulseScale ?? 1.0);
         this.renderer.camera.setState(CAMERA_STATES.COMBO_EXECUTION, {
           comboHit: evt.combo?.hitNumber || 1,
           isFinisher,
@@ -2642,8 +2766,8 @@ export class InfinityBladeGame {
           tierRank,
           slashVector: [slashVec.x || 0, slashVec.y || 0],
           dirX: slashDirX,
-          strength: isFinisher ? 0.34 + 0.18 * tierRank : 0.16,
-          intensity: isFinisher ? 0.34 + 0.18 * tierRank : 0.16,
+          strength: punchStrength,
+          intensity: punchStrength,
         });
         this.ui?.combatHUD.showDamageNumber(evt.damage.totalHitDmg, {
           element: evt.damage.weaponElement,
@@ -4349,21 +4473,37 @@ export class InfinityBladeGame {
             sirisAnimName === 'Super_Activation'));
       if (this.sceneActors.siris && sirisSwingingVisual) {
         const wpnSpec = ITEMS_BY_ID[this.slot.equipped?.weapon || 'wpn_01'];
+        const wpnWeight = resolveWeaponWeightProfile(wpnSpec);
         const bladeLen = wpnSpec?.visualRecipe?.length ?? 1.15;
-        const [base, tip] = this.sceneActors.siris.getWeaponBladeSegmentWorld(bladeLen);
+        const [rawBase, rawTip] = this.sceneActors.siris.getWeaponBladeSegmentWorld(bladeLen);
+        const [scaledBase, scaledTip] = computeScaledRibbonSegment(
+          rawBase,
+          rawTip,
+          wpnWeight.ribbonSpanScale
+        );
         this.renderer.vfx.pushBladeSample(
           'player_sword',
-          base,
-          tip,
+          scaledBase,
+          scaledTip,
           this.renderer.elapsedTime,
           resolveTrailPaletteKey(wpnSpec)
         );
       }
 
+      if (this._pvpTitanTrailRemainSec > 0) {
+        this._pvpTitanTrailRemainSec = Math.max(0, this._pvpTitanTrailRemainSec - dt);
+      }
+      const isTitanPvpSwinging =
+        this.phase === 'ARENA_PVP' &&
+        this.mpMatch?.playerRole === 'titan' &&
+        (fsmState === DUEL_STATES.TITAN_WINDUP ||
+          fsmState === DUEL_STATES.TITAN_ACTIVE_SWING ||
+          this._pvpTitanTrailRemainSec > 0);
       const titanSwingingVisual =
         this.sceneActors.titan &&
         this.sceneActors.titan.attachments.has('weapon') &&
-        (fsmState === DUEL_STATES.TITAN_ACTIVE_SWING ||
+        (isTitanPvpSwinging ||
+          fsmState === DUEL_STATES.TITAN_ACTIVE_SWING ||
           (fsmState === DUEL_STATES.TITAN_WINDUP &&
             this.combatFSM.currentSwing &&
             this.combatFSM.swingElapsedSec >= 0.35 * (this.combatFSM.currentSwing.scaledWindupSec || 0.55)));
@@ -4383,6 +4523,23 @@ export class InfinityBladeGame {
           this.renderer.elapsedTime,
           titanPalette
         );
+
+        // Dual-Wield Offhand Ribbon (`titan_offhand` from `OffhandMountL` on `RIG_C_DUAL` Titans)!
+        if (this.sceneActors.titan.attachments.has('offhand')) {
+          const dbTitanActive = getTitanById(this.combatFSM.titan.id);
+          const offWpnId = dbTitanActive?.equipment?.offhandWeaponId || dbTitanActive?.equipment?.weaponId;
+          const offWpnSpec = offWpnId ? ITEMS_BY_ID[offWpnId] : null;
+          const offLen = offWpnSpec?.visualRecipe?.length ?? 1.05;
+          const offPalette = offWpnSpec ? resolveTrailPaletteKey(offWpnSpec) : titanPalette;
+          const [offBase, offTip] = getActorOffhandBladeSegmentWorld(this.sceneActors.titan, offLen);
+          this.renderer.vfx.pushBladeSample(
+            'titan_offhand',
+            offBase,
+            offTip,
+            this.renderer.elapsedTime,
+            offPalette
+          );
+        }
       }
 
       this._projectActiveStabReticle();

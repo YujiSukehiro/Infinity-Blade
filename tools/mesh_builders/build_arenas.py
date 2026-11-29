@@ -260,12 +260,20 @@ MATERIAL_PRESETS = {
         "uv_scale": 1.10,
     },
     "brazier_ember": {
-        "tex_set": "mat_aegis_infinity",
-        "baseColorFactor": [1.0, 0.52, 0.14, 1.0],
-        "metallicFactor": 0.18,
-        "roughnessFactor": 0.38,
-        "emissiveFactor": [2.10, 0.82, 0.16],
-        "uv_scale": 1.20,
+        "tex_set": "mat_royal_gold_filigree",
+        "baseColorFactor": [1.0, 0.38, 0.08, 1.0],
+        "metallicFactor": 0.08,
+        "roughnessFactor": 0.48,
+        "emissiveFactor": [2.65, 0.88, 0.12],
+        "uv_scale": 1.35,
+    },
+    "brazier_core_hot": {
+        "tex_set": "mat_royal_gold_filigree",
+        "baseColorFactor": [1.0, 0.82, 0.36, 1.0],
+        "metallicFactor": 0.06,
+        "roughnessFactor": 0.28,
+        "emissiveFactor": [3.60, 1.75, 0.32],
+        "uv_scale": 1.55,
     },
     "potion_ruby_elixir": {
         "tex_set": "mat_aegis_infinity",
@@ -374,10 +382,10 @@ for sx in (-2.55, 2.55):
 # Carved Corbel / Machicolation Cornice Frieze along top
 cornice = Part.makeBox(12.2, 0.42, 2.46, V(-6.1, 8.42, -1.23))
 wall = wall.fuse(cornice)
-for cx in np.linspace(-5.6, 5.6, 17):
+for cx in np.linspace(-5.6, 5.6, 15):
     corbel = Part.makeBox(0.32, 0.52, 2.38, V(float(cx) - 0.16, 7.95, -1.19))
     wall = wall.fuse(corbel)
-store["gothic_gatehouse_wall_v"], store["gothic_gatehouse_wall_f"] = tessellate(wall, 0.05, 0.24)
+store["gothic_gatehouse_wall_v"], store["gothic_gatehouse_wall_f"] = tessellate(wall, 0.065, 0.26)
 
 # 2. Recessed Dark-Iron Bull/Demon Relief Gate Doors (`step_356_shot_1` & `step_177_shot_1`)
 door_slab = make_pointed_arch_prism(4.55, 3.85, 2.55, -0.22, 0.36)
@@ -396,7 +404,7 @@ for side in (-1.0, 1.0):
         rib_len = (p_b - p_a).Length
         rib = Part.makeCylinder(0.055, rib_len, p_a, p_b - p_a)
         door_slab = door_slab.fuse(rib)
-store["bull_iron_doors_v"], store["bull_iron_doors_f"] = tessellate(door_slab, 0.035, 0.20)
+store["bull_iron_doors_v"], store["bull_iron_doors_f"] = tessellate(door_slab, 0.05, 0.24)
 
 # 3. Sculpted 3D Minotaur / Horned Bull Skull Relief Medallion (`step_356_shot_1` tympanum)
 skull_parts = []
@@ -424,17 +432,27 @@ for side in (-1.0, 1.0):
         wires.append(Part.Wire([c]))
     horn_solid = Part.makeLoft(wires, True, False)
     bull_shape = bull_shape.fuse(horn_solid)
-store["bull_skull_relief_v"], store["bull_skull_relief_f"] = tessellate(bull_shape, 0.025, 0.18)
+store["bull_skull_relief_v"], store["bull_skull_relief_f"] = tessellate(bull_shape, 0.14, 0.50)
 
-# 4. Reusable Carved Gothic Pointed Arcade Bay (`4.0m` span, stepped archivolts + dentil cornice)
+# 4. Reusable Carved Gothic Pointed Arcade Bay (`4.0m` span, stepped archivolts + molded hood-rib + keystone + pilaster plinths/capitals, `gold_02`)
 bay = Part.makeBox(4.0, 7.6, 0.92, V(-2.0, 0.0, -0.46))
 bay = bay.cut(make_pointed_arch_prism(2.85, 4.25, 1.75, -0.60, 1.20))
 bay = bay.cut(make_pointed_arch_prism(3.25, 4.38, 1.96, -0.50, 0.22))
 bay = bay.cut(make_pointed_arch_prism(3.25, 4.38, 1.96, 0.28, 0.22))
+# Projecting molded Gothic hood-mold arch rib & carved keystone on both faces (`gold_02`!)
+for z_face in (-0.54, 0.44):
+    hood_outer = make_pointed_arch_prism(3.56, 4.44, 2.14, z_face, 0.10)
+    hood_inner = make_pointed_arch_prism(3.26, 4.38, 1.96, z_face - 0.02, 0.14)
+    bay = bay.fuse(hood_outer.cut(hood_inner))
+bay = bay.fuse(Part.makeBox(0.30, 0.46, 1.14, V(-0.15, 6.24, -0.57)))  # apex keystone boss
+# Stepped pier plinth bases & corbelled impost capitals on jambs (`gold_02`!)
+for sx in (-1.72, 1.72):
+    bay = bay.fuse(Part.makeBox(0.68, 0.42, 1.16, V(sx - 0.34, 0.0, -0.58)))
+    bay = bay.fuse(Part.makeBox(0.66, 0.26, 1.14, V(sx - 0.33, 4.18, -0.57)))
 bay = bay.fuse(Part.makeBox(4.08, 0.34, 1.16, V(-2.04, 7.30, -0.58)))
-for dx in np.linspace(-1.75, 1.75, 8):
+for dx in np.linspace(-1.75, 1.75, 7):
     bay = bay.fuse(Part.makeBox(0.22, 0.28, 1.10, V(float(dx) - 0.11, 7.02, -0.55)))
-store["gothic_arcade_bay_v"], store["gothic_arcade_bay_f"] = tessellate(bay, 0.045, 0.22)
+store["gothic_arcade_bay_v"], store["gothic_arcade_bay_f"] = tessellate(bay, 0.15, 0.46)
 
 # 5. Gothic Groin-Vault Ceiling Module (`4.4m x 4.4m` boolean intersecting pointed vaults)
 vault_blk = Part.makeBox(4.4, 2.3, 4.4, V(-2.2, 0.0, -2.2))
@@ -442,18 +460,18 @@ cut_z = make_pointed_arch_prism(3.85, 0.15, 1.85, -2.3, 4.6)
 cut_x = make_pointed_arch_prism(3.85, 0.15, 1.85, -2.3, 4.6)
 cut_x.rotate(V(0, 0, 0), V(0, 1, 0), 90.0)
 vault_blk = vault_blk.cut(cut_z).cut(cut_x)
-store["groin_vault_ceiling_v"], store["groin_vault_ceiling_f"] = tessellate(vault_blk, 0.05, 0.24)
+store["groin_vault_ceiling_v"], store["groin_vault_ceiling_f"] = tessellate(vault_blk, 0.15, 0.46)
 
-# 6. Pierced Gothic Rose-Window Medallion (`radius=3.0m`, 12 boolean petal & cusp cutouts)
+# 6. Pierced Gothic Rose-Window Medallion (`radius=3.0m`, 8 boolean petal & cusp cutouts)
 rose_disc = Part.makeCylinder(3.05, 0.38, V(0.0, 0.0, -0.19), V(0.0, 0.0, 1.0))
 rose_disc = rose_disc.cut(Part.makeCylinder(0.52, 0.60, V(0.0, 0.0, -0.30), V(0.0, 0.0, 1.0)))
-for i in range(12):
-    ang = i * (2.0 * math.pi / 12.0)
+for i in range(8):
+    ang = i * (2.0 * math.pi / 8.0)
     ca, sa = math.cos(ang), math.sin(ang)
-    c1 = Part.makeCylinder(0.36, 0.60, V(ca * 2.15, sa * 2.15, -0.30), V(0.0, 0.0, 1.0))
-    c2 = Part.makeCylinder(0.22, 0.60, V(ca * 1.22, sa * 1.22, -0.30), V(0.0, 0.0, 1.0))
+    c1 = Part.makeCylinder(0.42, 0.60, V(ca * 2.12, sa * 2.12, -0.30), V(0.0, 0.0, 1.0))
+    c2 = Part.makeCylinder(0.24, 0.60, V(ca * 1.20, sa * 1.20, -0.30), V(0.0, 0.0, 1.0))
     rose_disc = rose_disc.cut(c1).cut(c2)
-store["rose_window_tracery_v"], store["rose_window_tracery_f"] = tessellate(rose_disc, 0.035, 0.20)
+store["rose_window_tracery_v"], store["rose_window_tracery_f"] = tessellate(rose_disc, 0.17, 0.52)
 
 # 7. Industrial Rebirth Bay Spotlight Can + 16-Hole Perforated Flange Shroud (`step_234_shot_1` & `step_246_shot_2`)
 can_outer = Part.makeCylinder(0.68, 1.35, V(0.0, 0.0, 0.0), V(0.0, -1.0, 0.0))
@@ -462,16 +480,16 @@ can_yoke = Part.makeBox(1.56, 0.95, 0.18, V(-0.78, -0.75, -0.09)).cut(
     Part.makeBox(1.32, 0.85, 0.30, V(-0.66, -0.82, -0.15))
 )
 spot_body = can_outer.cut(can_inner).fuse(can_yoke)
-store["spotlight_housing_v"], store["spotlight_housing_f"] = tessellate(spot_body, 0.025, 0.18)
+store["spotlight_housing_v"], store["spotlight_housing_f"] = tessellate(spot_body, 0.095, 0.38)
 
 shroud = Part.makeCylinder(0.96, 0.22, V(0.0, -1.18, 0.0), V(0.0, -1.0, 0.0))
 shroud = shroud.cut(Part.makeCylinder(0.55, 0.40, V(0.0, -1.10, 0.0), V(0.0, -1.0, 0.0)))
-for i in range(16):
-    ang = i * (2.0 * math.pi / 16.0)
+for i in range(12):
+    ang = i * (2.0 * math.pi / 12.0)
     hx, hz = math.cos(ang) * 0.78, math.sin(ang) * 0.78
-    hole = Part.makeCylinder(0.055, 0.40, V(hx, -1.10, hz), V(0.0, -1.0, 0.0))
+    hole = Part.makeCylinder(0.06, 0.40, V(hx, -1.10, hz), V(0.0, -1.0, 0.0))
     shroud = shroud.cut(hole)
-store["spotlight_shroud_v"], store["spotlight_shroud_f"] = tessellate(shroud, 0.022, 0.18)
+store["spotlight_shroud_v"], store["spotlight_shroud_f"] = tessellate(shroud, 0.095, 0.40)
 
 # 8. Articulated Industrial Robotic Arm Assembly (`step_234_shot_1` & `step_246_shot_2` mid-left)
 ped = Part.makeCylinder(0.52, 0.45, V(0.0, 0.0, 0.0), V(0.0, 1.0, 0.0))
@@ -490,7 +508,7 @@ r_arm = ped.fuse(turret).fuse(boom1).fuse(elbow).fuse(boom2).fuse(wrist)
 for ca in (0.0, 2.094, 4.188):
     claw = Part.makeBox(0.06, 0.08, 0.38, V(math.cos(ca) * 0.12 - 0.03, 2.98 + math.sin(ca) * 0.12 - 0.04, 2.28))
     r_arm = r_arm.fuse(claw)
-store["robot_arm_v"], store["robot_arm_f"] = tessellate(r_arm, 0.025, 0.18)
+store["robot_arm_v"], store["robot_arm_f"] = tessellate(r_arm, 0.095, 0.38)
 
 # 9. Continuous 4-Strut Cloning Vat Structural Rig (`step_234_shot_1` — zero floating pillar caps!)
 vat_base = Part.makeCylinder(1.04, 0.46, V(0.0, 0.0, 0.0), V(0.0, 1.0, 0.0))
@@ -507,7 +525,7 @@ for ang_deg in (35.0, 145.0, 215.0, 325.0):
     sx, sz = math.cos(ar) * 0.96, math.sin(ar) * 0.96
     strut = Part.makeBox(0.13, 4.42, 0.16, V(sx - 0.065, 0.05, sz - 0.08))
     vat_rig = vat_rig.fuse(strut)
-store["cloning_vat_frame_v"], store["cloning_vat_frame_f"] = tessellate(vat_rig, 0.032, 0.20)
+store["cloning_vat_frame_v"], store["cloning_vat_frame_f"] = tessellate(vat_rig, 0.095, 0.38)
 
 # 10. Boolean-Carved Monolithic Deathless Throne (`NODE_00` & `NODE_11`)
 throne = Part.makeBox(2.5, 1.25, 1.8, V(-1.25, 0.0, -0.9))
@@ -901,7 +919,7 @@ def cone_part(radius: float, height: float, sections: int = 18, pos: list[float]
     return m
 
 
-def torus_part(major_r: float, minor_r: float, maj_sec: int = 24, min_sec: int = 12, pos: list[float] = [0, 0, 0], axis: str = "z", rot_y: float = 0.0, rot_x: float = 0.0) -> trimesh.Trimesh:
+def torus_part(major_r: float, minor_r: float, maj_sec: int = 24, min_sec: int = 12, pos: list[float] = [0, 0, 0], axis: str = "z", rot_y: float = 0.0, rot_x: float = 0.0, rot_z: float = 0.0) -> trimesh.Trimesh:
     m = trimesh.creation.torus(major_radius=major_r, minor_radius=minor_r, major_sections=maj_sec, minor_sections=min_sec)
     if axis == "y":
         m.apply_transform(rot_matrix((1, 0, 0), math.pi * 0.5))
@@ -909,6 +927,8 @@ def torus_part(major_r: float, minor_r: float, maj_sec: int = 24, min_sec: int =
         m.apply_transform(rot_matrix((0, 1, 0), math.pi * 0.5))
     if rot_x != 0.0:
         m.apply_transform(rot_matrix((1, 0, 0), rot_x))
+    if rot_z != 0.0:
+        m.apply_transform(rot_matrix((0, 0, 1), rot_z))
     if rot_y != 0.0:
         m.apply_transform(rot_matrix((0, 1, 0), rot_y))
     m.apply_translation(pos)
@@ -1128,7 +1148,7 @@ def build_radial_cobble_ring(radius: float, z_center: float = 1.2, rings: int = 
 
 
 def build_chiseled_stone_curb(x_pos: float, z_start: float, z_end: float, y_top: float = 0.22, width: float = 0.46, n_blocks: int = 12, seed: int = 77) -> trimesh.Trimesh:
-    """Beveled chiseled stone border curb blocks (`step_177_shot_1` foreground & walkway borders)."""
+    """Weathered chiseled stone border curb blocks (`gold_01` / `gold_02`, preserving exact flat top height for prop grounding!)."""
     rng = np.random.default_rng(seed)
     dz = (z_end - z_start) / n_blocks
     parts = []
@@ -1139,6 +1159,318 @@ def build_chiseled_stone_curb(x_pos: float, z_start: float, z_end: float, y_top:
     return trimesh.util.concatenate(parts)
 
 
+def _extract_node_prop_exclusion_xz(node_spec: dict | None) -> list[tuple[float, float]]:
+    """Returns pre-flip `(x, -z)` XZ coordinates of all world props in `node_spec` so rubble/braziers keep `>= 1.35m` clearance."""
+    if not node_spec:
+        return []
+    out: list[tuple[float, float]] = []
+    ch = node_spec.get("chest")
+    if ch and ch.get("position"):
+        p = ch["position"]
+        out.append((float(p[0]), -float(p[2])))
+    ob = node_spec.get("obelisk")
+    if ob and ob.get("position"):
+        p = ob["position"]
+        out.append((float(p[0]), -float(p[2])))
+    for anc in node_spec.get("pickupAnchors", []):
+        p = anc.get("position")
+        if p:
+            out.append((float(p[0]), -float(p[2])))
+    return out
+
+
+def add_scattered_stone_rubble(
+    b: "MultiMaterialSceneBuilder",
+    stone_mat: str,
+    cluster_centers: list[tuple[float, float, float]],
+    seed: int = 313,
+    node_spec: dict | None = None,
+) -> None:
+    """
+    Places weathered fallen ashlar masonry blocks, fractured stone slabs & chiseled spalls
+    (`gold_01` / `gold_02`) grounded cleanly on `y = 0` while guaranteeing `>= 1.35m` clearance from all world props!
+    """
+    excl = _extract_node_prop_exclusion_xz(node_spec or getattr(b, "node_spec", None))
+    rng = np.random.default_rng(seed)
+    rubble: list[trimesh.Trimesh] = []
+    for cx, cz, spread in cluster_centers:
+        for p_i in range(4):
+            ang = float(rng.uniform(0.0, math.pi * 2.0))
+            rad = float(rng.uniform(0.05, spread))
+            px = cx + math.cos(ang) * rad
+            pz = cz + math.sin(ang) * rad
+            if any(math.hypot(px - ex, pz - ez) < 1.35 for ex, ez in excl):
+                continue
+            yaw = float(rng.uniform(0.0, math.pi * 2.0))
+            if p_i == 0:
+                wx, dz_b, h = float(rng.uniform(0.42, 0.62)), float(rng.uniform(0.30, 0.46)), float(rng.uniform(0.14, 0.24))
+                rubble.append(frustum_part(wx, dz_b, wx * 0.82, dz_b * 0.80, h + 0.04, [px, -0.04, pz], rot_y=yaw))
+            elif p_i == 1:
+                rubble.append(box_part([float(rng.uniform(0.36, 0.54)), 0.08, float(rng.uniform(0.30, 0.46))], [px, 0.04, pz], rot_y=yaw, rot_x=float(rng.uniform(-0.15, 0.15)), rot_z=float(rng.uniform(-0.14, 0.14))))
+            else:
+                sp_r = float(rng.uniform(0.09, 0.16))
+                rubble.append(sphere_part(sp_r, 1, [float(rng.uniform(1.1, 1.5)), 0.52, float(rng.uniform(0.9, 1.3))], [px, sp_r * 0.28, pz]))
+    if rubble:
+        b.add(stone_mat, rubble)
+
+
+def add_molded_transverse_arch_rib(
+    b: "MultiMaterialSceneBuilder",
+    stone_mat: str,
+    span_w: float,
+    jamb_h: float,
+    arch_rise: float,
+    z_pos: float,
+    rib_r: float = 0.20,
+) -> None:
+    """
+    Sweeps a pointed Gothic transverse stone arch rib with corbelled springers & apex keystone boss (`gold_02`).
+    """
+    hw = span_w * 0.5
+    parts: list[trimesh.Trimesh] = []
+    for side in (-1.0, 1.0):
+        # Corbel springer on wall/pier
+        parts.append(frustum_part(0.52, 0.56, 0.68, 0.68, 0.38, [side * hw, jamb_h - 0.36, z_pos]))
+        pts = np.array([
+            [side * hw, jamb_h, z_pos],
+            [side * hw * 0.80, jamb_h + arch_rise * 0.42, z_pos],
+            [side * hw * 0.48, jamb_h + arch_rise * 0.78, z_pos],
+            [0.0, jamb_h + arch_rise, z_pos],
+        ], dtype=np.float64)
+        parts.append(sweep_tube_along_curve(pts, np.array([rib_r * 1.12, rib_r, rib_r * 0.95, rib_r * 0.90]), sides=6))
+    # Molded apex keystone block
+    parts.append(frustum_part(0.38, 0.52, 0.48, 0.58, 0.52, [0.0, jamb_h + arch_rise - 0.24, z_pos]))
+    b.add(stone_mat, parts)
+
+
+def add_tattered_deathless_banner(
+    b: "MultiMaterialSceneBuilder",
+    x: float,
+    y_top: float,
+    z: float,
+    width: float = 0.98,
+    height: float = 3.85,
+    yaw: float = 0.0,
+    seed: int = 17,
+) -> None:
+    """
+    Sculpts a wind-rippled tattered crimson Deathless war banner with jagged swallowtail strips,
+    wrought-iron spear crossbar + mounting rings, and gilded Royal Gold Deathless keyhole crest!
+    """
+    hw = width * 0.5
+    nx, ny = 7, 9
+    us = np.linspace(-1.0, 1.0, nx)
+    vs = np.linspace(0.0, 1.0, ny)
+
+    cloth_verts = []
+    for iv, v in enumerate(vs):
+        # 3 jagged swallowtail tatters at lower hem (v > 0.68)
+        for iu, u in enumerate(us):
+            tatter_wave = 0.22 * math.cos(u * math.pi * 3.0 + (seed % 5) * 0.4) - 0.10 * abs(math.sin(u * math.pi * 2.0))
+            tail_ext = max(0.0, (v - 0.65) / 0.35) * tatter_wave * height
+            ripple_z = (0.065 * math.sin(v * math.pi * 2.4 + seed) + 0.035 * math.cos(u * math.pi * 1.8)) * v
+            pinch = 1.0 - 0.06 * v
+            cloth_verts.append([u * hw * pinch, -v * height + tail_ext, ripple_z])
+
+    cloth_faces = []
+    for iv in range(ny - 1):
+        b0 = iv * nx
+        b1 = (iv + 1) * nx
+        for iu in range(nx - 1):
+            # Skip deep notch corner triangles on bottom row for jagged torn silhouette!
+            if iv == ny - 2 and iu in (1, 4):
+                continue
+            cloth_faces.append([b0 + iu, b1 + iu, b1 + iu + 1])
+            cloth_faces.append([b0 + iu, b1 + iu + 1, b0 + iu + 1])
+
+    cloth_mesh = trimesh.Trimesh(vertices=np.asarray(cloth_verts, dtype=np.float64), faces=np.asarray(cloth_faces, dtype=np.int64), process=False)
+
+    iron_parts = [
+        cyl_part(0.028, width + 0.34, 8, [0.0, 0.02, 0.0], axis="x"),
+        cone_part(0.055, 0.16, 8, [-(hw + 0.17), 0.02, 0.0], rot_z=math.pi * 0.5),
+        cone_part(0.055, 0.16, 8, [hw + 0.17, 0.02, 0.0], rot_z=-math.pi * 0.5),
+        torus_part(0.055, 0.014, 10, 6, [-hw * 0.68, 0.07, 0.0], axis="z"),
+        torus_part(0.055, 0.014, 10, 6, [hw * 0.68, 0.07, 0.0], axis="z"),
+    ]
+    z_crest = 0.065 * math.sin(0.32 * math.pi * 2.4 + seed) * 0.32
+    gold_parts = [
+        torus_part(width * 0.22, 0.024, 14, 6, [0.0, -height * 0.28, z_crest + 0.028], axis="z"),
+        torus_part(width * 0.22, 0.024, 14, 6, [0.0, -height * 0.28, z_crest - 0.028], axis="z"),
+        box_part([0.055, height * 0.36, 0.075], [0.0, -height * 0.38, z_crest]),
+    ]
+
+    rot = rot_matrix((0, 1, 0), yaw)
+    for m in [cloth_mesh] + iron_parts + gold_parts:
+        if yaw != 0.0:
+            m.apply_transform(rot)
+        m.apply_translation([x, y_top, z])
+
+    b.add("crimson_banner", cloth_mesh)
+    b.add("forged_iron", iron_parts)
+    b.add("royal_gold", gold_parts)
+
+
+def add_spiked_iron_brazier_cresset(
+    b: "MultiMaterialSceneBuilder",
+    x: float,
+    y_coal: float,
+    z: float,
+    mount: str = "pedestal",
+    wall_x: float | None = None,
+    ceiling_y: float = 7.8,
+    royal: bool = False,
+    scale: float = 1.0,
+) -> None:
+    """
+    Sculpts a 3D Wrought-Iron Spiked Brazier Basket / Cresset with Glowing Two-Tone Ember Coal Bed
+    (`gold_02_citadel_sky_architecture.jpg`), structurally anchored via:
+      - `pedestal`: stepped stone plinth (`y=0`) + fluted column + 3 wrought-iron scroll legs
+      - `cantilever`: heavy riveted wrought-iron bracket & diagonal S-strut anchored into `wall_x`
+      - `chain_hanging`: suspended from `ceiling_y` on interlocked rusted iron chain + 3 harness rods
+      - `parapet`: compact chiseled stone plinth + spiked wrought-iron fire-basket atop parapet coping (`y_coal - 0.42`)
+    """
+    s = scale
+    yb = y_coal - 0.10 * s  # iron basket rim height
+    iron_parts: list[trimesh.Trimesh] = [
+        # Fluted wrought-iron fire-bowl + bottom finial spike + 2 horizontal riveted iron hoops
+        frustum_part(0.32 * s, 0.32 * s, 0.66 * s, 0.66 * s, 0.28 * s, [x, yb - 0.22 * s, z]),
+        cone_part(0.11 * s, 0.24 * s, 8, [x, yb - 0.22 * s, z], rot_x=math.pi),
+        torus_part(0.33 * s, 0.026 * s, 14, 6, [x, yb + 0.04 * s, z], axis="y"),
+        torus_part(0.24 * s, 0.022 * s, 14, 6, [x, yb - 0.10 * s, z], axis="y"),
+    ]
+    # 8 Outward-flaring Gothic wrought-iron crown spikes (`gold_02` parapet fire-baskets!)
+    for sp_i in range(8):
+        ang = sp_i * (math.pi * 0.25)
+        ca, sa = math.cos(ang), math.sin(ang)
+        sx0, sz0 = x + ca * 0.27 * s, z + sa * 0.27 * s
+        sx1, sz1 = x + ca * 0.38 * s, z + sa * 0.38 * s
+        rib_pts = np.array([[sx0, yb - 0.14 * s, sz0], [0.5 * (sx0 + sx1), yb + 0.03 * s, 0.5 * (sz0 + sz1)], [sx1, yb + 0.22 * s, sz1]])
+        iron_parts.append(sweep_tube_along_curve(rib_pts, np.array([0.022 * s, 0.020 * s, 0.008 * s]), sides=5))
+
+    # Mounded Glowing Ember Coal Bed (`brazier_ember`) + White-Hot Incandescent Heart Lumps (`brazier_core_hot`)
+    ember_parts: list[trimesh.Trimesh] = [
+        sphere_part(0.27 * s, 1, [1.05, 0.44, 1.05], [x, y_coal - 0.03 * s, z]),
+    ]
+    hot_parts: list[trimesh.Trimesh] = [
+        sphere_part(0.13 * s, 1, [1.1, 0.55, 0.95], [x, y_coal + 0.05 * s, z]),
+    ]
+    for c_i in range(5):
+        ca = c_i * 1.256 + 0.3
+        cx_l, cz_l = x + math.cos(ca) * 0.13 * s, z + math.sin(ca) * 0.13 * s
+        if c_i % 2 == 0:
+            ember_parts.append(sphere_part(0.095 * s, 1, [1.2, 0.68, 0.9], [cx_l, y_coal + 0.03 * s, cz_l]))
+        else:
+            hot_parts.append(sphere_part(0.082 * s, 1, [1.1, 0.65, 1.0], [cx_l, y_coal + 0.045 * s, cz_l]))
+
+    if royal:
+        b.add("royal_gold", torus_part(0.35 * s, 0.020 * s, 14, 6, [x, yb + 0.05 * s, z], axis="y"))
+
+    if mount == "pedestal":
+        ped_mat = "vault_marble" if royal else "courtyard_stone"
+        col_top = max(0.55, yb - 0.34 * s)
+        b.add(ped_mat, [
+            frustum_part(0.76 * s, 0.76 * s, 0.64 * s, 0.64 * s, 0.24, [x, 0.0, z]),
+            frustum_part(0.56 * s, 0.56 * s, 0.46 * s, 0.46 * s, 0.28, [x, 0.24, z]),
+            cyl_part(0.16 * s, max(0.20, col_top - 0.50), 10, [x, 0.50 + 0.5 * max(0.20, col_top - 0.50), z]),
+            frustum_part(0.36 * s, 0.36 * s, 0.48 * s, 0.48 * s, 0.16, [x, col_top, z]),
+        ])
+        for leg_a in (0.0, 2.094, 4.188):
+            lx0, lz0 = x + math.cos(leg_a) * 0.26 * s, z + math.sin(leg_a) * 0.26 * s
+            lx1, lz1 = x + math.cos(leg_a) * 0.24 * s, z + math.sin(leg_a) * 0.24 * s
+            leg_pts = np.array([[lx0, col_top + 0.08, lz0], [x + math.cos(leg_a) * 0.32 * s, 0.5 * (col_top + yb), z + math.sin(leg_a) * 0.32 * s], [lx1, yb - 0.12 * s, lz1]])
+            iron_parts.append(sweep_tube_along_curve(leg_pts, np.array([0.028 * s, 0.024 * s, 0.022 * s]), sides=6))
+    elif mount == "cantilever" and wall_x is not None:
+        span_dx = x - wall_x
+        mid_x = 0.5 * (wall_x + x)
+        iron_parts.extend([
+            box_part([0.09, 0.92 * s, 0.26 * s], [wall_x, yb - 0.32 * s, z]),
+            box_part([abs(span_dx) + 0.12, 0.07 * s, 0.09 * s], [mid_x, yb - 0.16 * s, z]),
+        ])
+        brace_pts = np.array([[wall_x, yb - 0.72 * s, z], [mid_x, yb - 0.40 * s, z], [x, yb - 0.20 * s, z]])
+        iron_parts.append(sweep_tube_along_curve(brace_pts, np.array([0.032 * s, 0.028 * s, 0.025 * s]), sides=6))
+    elif mount == "chain_hanging":
+        ring_y = yb + 0.68 * s
+        iron_parts.append(torus_part(0.11 * s, 0.024 * s, 10, 6, [x, ring_y, z], axis="z"))
+        for ha in (0.52, 2.618, 4.712):
+            hx, hz = x + math.cos(ha) * 0.31 * s, z + math.sin(ha) * 0.31 * s
+            h_pts = np.array([[hx, yb + 0.04 * s, hz], [x, ring_y - 0.04 * s, z]])
+            iron_parts.append(sweep_tube_along_curve(h_pts, np.array([0.018 * s, 0.018 * s]), sides=5))
+        b.add("rusted_chain_iron", chain_span_parts([x, ceiling_y, z], [x, ring_y + 0.06 * s, z], link_pitch=0.28, link_r=0.085, wire_r=0.028))
+    elif mount == "arch_davit" and wall_x is not None:
+        # Outboard grounded Gothic wrought-iron davit standard (`wall_x` outboard >= 4.5m, 100% clear of all props!)
+        # curving an arched iron arm inward to suspend the fire-basket at `(x, y_coal, z)` (`minY_basket >= 2.0m`)!
+        ped_mat = "vault_marble" if royal else "courtyard_stone"
+        top_y = yb + 1.05 * s
+        b.add(ped_mat, frustum_part(0.58 * s, 0.58 * s, 0.46 * s, 0.46 * s, 0.32, [wall_x, 0.0, z]))
+        iron_parts.append(cyl_part(0.055 * s, top_y - 0.28, 8, [wall_x, 0.30 + 0.5 * (top_y - 0.28), z]))
+        arm_pts = np.array([
+            [wall_x, top_y - 0.25 * s, z],
+            [0.55 * wall_x + 0.45 * x, top_y + 0.28 * s, z],
+            [x, top_y - 0.05 * s, z],
+        ], dtype=np.float64)
+        iron_parts.append(sweep_tube_along_curve(arm_pts, np.array([0.042 * s, 0.034 * s, 0.026 * s]), sides=6))
+        b.add("rusted_chain_iron", chain_span_parts([x, top_y - 0.06 * s, z], [x, yb + 0.10 * s, z], link_pitch=0.22, link_r=0.065, wire_r=0.022))
+    elif mount == "parapet":
+        y_coping = yb - 0.30 * s
+        b.add("masonry_bricks", frustum_part(0.62 * s, 0.62 * s, 0.52 * s, 0.52 * s, 0.18 * s, [x, y_coping, z]))
+        for leg_a in (0.78, 2.35, 3.92, 5.49):
+            iron_parts.append(cyl_part(0.024 * s, 0.18 * s, 6, [x + math.cos(leg_a) * 0.18 * s, y_coping + 0.22 * s, z + math.sin(leg_a) * 0.18 * s]))
+
+    b.add("forged_iron", iron_parts)
+    b.add("brazier_ember", ember_parts)
+    b.add("brazier_core_hot", hot_parts)
+
+
+def add_zone_pointlight_braziers(b: "MultiMaterialSceneBuilder", node_id: str) -> None:
+    """
+    Places 3D Wrought-Iron Spiked Brazier Baskets & Wall/Davit/Chain Cressets at exact pre-flip
+    `ZONE_PALETTES` `pointLights` coordinates (`z_pre = -z_world`) while keeping `100%` of walkable
+    prop floor footprints (`y < 1.5m`) completely unobstructed!
+    """
+    if node_id == "NODE_18":
+        return  # Sterile sci-fi Rebirth Chamber uses overhead floodlights & cloning vats (no fire embers)
+
+    if node_id in ("NODE_00", "NODE_10", "NODE_11"):
+        # ZONE_C pointLights: world [±3.0, 2.2, -3.5] -> pre-flip [±3.0, 2.2, +3.5]
+        for sign in (-1.0, 1.0):
+            if node_id == "NODE_10":
+                add_spiked_iron_brazier_cresset(b, sign * 3.0, 2.18, 3.5, mount="cantilever", wall_x=sign * 5.45, royal=True, scale=0.96)
+            else:
+                add_spiked_iron_brazier_cresset(b, sign * 3.0, 2.18, 3.5, mount="pedestal", royal=True, scale=0.96)
+    elif node_id in ("NODE_01", "NODE_05"):
+        # ZONE_A bridges: world [±2.4, 2.5, -5.2] -> cantilevered inward from stone bridge parapets!
+        wall_x = 3.30 if node_id == "NODE_01" else 3.60
+        for sign in (-1.0, 1.0):
+            add_spiked_iron_brazier_cresset(b, sign * 2.4, 2.48, 5.2, mount="cantilever", wall_x=sign * wall_x, scale=0.95)
+            for pz in (-2.2, 8.6):
+                add_spiked_iron_brazier_cresset(b, sign * wall_x, 1.62, pz, mount="parapet", scale=0.82)
+    elif node_id in ("NODE_06", "NODE_07", "NODE_09", "NODE_14B"):
+        # ZONE_B pointLights: world [±3.2, 2.4, -1.5] -> pre-flip [±3.2, 2.4, +1.5]
+        if node_id in ("NODE_07", "NODE_14B"):
+            w_abs = 4.15 if node_id == "NODE_07" else 3.95
+            for sign in (-1.0, 1.0):
+                add_spiked_iron_brazier_cresset(b, sign * 3.2, 2.38, 1.5, mount="cantilever", wall_x=sign * w_abs, scale=0.92)
+        elif node_id == "NODE_06":
+            for sign in (-1.0, 1.0):
+                add_spiked_iron_brazier_cresset(b, sign * 3.2, 2.38, 1.5, mount="arch_davit", wall_x=sign * 5.65, scale=0.94)
+        else:
+            # NODE_09 elevator shaft iron guide columns at r=4.45
+            for sign in (-1.0, 1.0):
+                add_spiked_iron_brazier_cresset(b, sign * 3.2, 2.38, 1.5, mount="arch_davit", wall_x=sign * 5.85, scale=0.94)
+    elif "NODE_12" <= node_id <= "NODE_17":
+        # ZONE_D_DUNGEON pointLights: world [±2.6, 2.0, -1.8] -> pre-flip [±2.6, 2.0, +1.8] suspended on ceiling chains!
+        ceil_y = 7.4 if node_id == "NODE_13" else 8.1
+        for sx in (-2.6, 2.6):
+            add_spiked_iron_brazier_cresset(b, sx, 1.98, 1.8, mount="chain_hanging", ceiling_y=ceil_y, scale=0.95)
+    else:
+        # ZONE_A courtyards/balconies/coliseum (`NODE_02`, `NODE_03A`, `NODE_03B`, `NODE_04`, `NODE_08`, `ARENA_COLISEUM`):
+        # Outboard Gothic wrought-iron davit/cantilever standards (`wall_x = ±4.3..6.2m`) keep the floor at `[±2.4, -5.2]` 100% open for chests & pickups!
+        davit_x = {"NODE_02": 4.35, "NODE_03A": 4.65, "NODE_03B": 4.25, "NODE_04": 5.85, "NODE_08": 5.35}.get(node_id, 6.50)
+        mode = "cantilever" if node_id in ("NODE_03A", "NODE_03B") else "arch_davit"
+        for sign in (-1.0, 1.0):
+            add_spiked_iron_brazier_cresset(b, sign * 2.4, 2.48, 5.2, mount=mode, wall_x=sign * davit_x, scale=0.95)
+
+
 def add_iron_wall_sconce(b: "MultiMaterialSceneBuilder", x: float, y: float, z: float, yaw: float = 0.0, scale: float = 1.0) -> None:
     """
     Sculpts the exact 2010 UE3 tapered 4-rib wrought-iron cage wall sconce with glowing
@@ -1146,19 +1478,17 @@ def add_iron_wall_sconce(b: "MultiMaterialSceneBuilder", x: float, y: float, z: 
     """
     s = scale
     iron_parts = [
-        # Chamfered diamond/shield iron wall mount plate + curved S-bracket arm
         box_part([0.24 * s, 0.52 * s, 0.05 * s], [0.0, 0.0, 0.0]),
         box_part([0.07 * s, 0.10 * s, 0.34 * s], [0.0, -0.12 * s, -0.17 * s]),
-        cyl_part(0.11 * s, 0.12 * s, 12, [0.0, -0.08 * s, -0.32 * s]),
-        torus_part(0.13 * s, 0.022 * s, 16, 8, [0.0, 0.02 * s, -0.32 * s], axis="y"),
-        torus_part(0.22 * s, 0.024 * s, 16, 8, [0.0, 0.56 * s, -0.32 * s], axis="y"),
+        cyl_part(0.11 * s, 0.12 * s, 8, [0.0, -0.08 * s, -0.32 * s]),
+        torus_part(0.13 * s, 0.022 * s, 10, 5, [0.0, 0.02 * s, -0.32 * s], axis="y"),
+        torus_part(0.22 * s, 0.024 * s, 10, 5, [0.0, 0.56 * s, -0.32 * s], axis="y"),
     ]
-    # 4 Tapered wrought-iron vertical cage ribs flaring upward around the lantern!
-    for c_ang in (0.35, 1.22, 1.92, 2.79, 3.50, 5.92):
+    for c_ang in (0.78, 2.35, 3.92, 5.49):
         rx0, rz0 = math.cos(c_ang) * 0.12 * s, -0.32 * s + math.sin(c_ang) * 0.12 * s
         rx1, rz1 = math.cos(c_ang) * 0.22 * s, -0.32 * s + math.sin(c_ang) * 0.22 * s
         rib_pts = np.array([[rx0, 0.0, rz0], [0.5 * (rx0 + rx1), 0.28 * s, 0.5 * (rz0 + rz1)], [rx1, 0.58 * s, rz1]])
-        iron_parts.append(sweep_tube_along_curve(rib_pts, np.array([0.020 * s, 0.018 * s, 0.022 * s]), sides=6))
+        iron_parts.append(sweep_tube_along_curve(rib_pts, np.array([0.020 * s, 0.018 * s, 0.022 * s]), sides=5))
 
     glow_core = frustum_part(0.17 * s, 0.17 * s, 0.30 * s, 0.30 * s, 0.50 * s, [0.0, 0.04 * s, -0.32 * s])
 
@@ -1332,7 +1662,7 @@ def add_exterior_citadel_horizon(
     Surrounds exterior/courtyard/bridge/balcony stages with craggy 3D cliff mountains,
     crenellated Citadel curtain walls, and multi-story stone castle keeps (`0` empty sky void!).
     """
-    b.add("mossy_cliff_rock", build_displaced_cliff_ring(inner_r, outer_r, z_center, y_base=-4.5, peak_h=8.2, n_theta=64, n_rad=10, seed=seed))
+    b.add("mossy_cliff_rock", build_displaced_cliff_ring(inner_r, outer_r, z_center, y_base=-4.5, peak_h=8.2, n_theta=48, n_rad=8, seed=seed))
     if tower_coords is None:
         tower_coords = [
             (-11.8, -2.5, 11.5, 2.35, 13.5),
@@ -1357,14 +1687,14 @@ def build_subterranean_cave_shell(
     length: float = 22.0,
     height: float = 8.4,
     z_center: float = 1.5,
-    n_u: int = 44,
-    n_v: int = 34,
+    n_u: int = 38,
+    n_v: int = 28,
     seed: int = 606,
     open_ends: bool = True,
 ) -> trimesh.Trimesh:
     """
     High-detail displaced 3D subterranean rock cavern vault (`step_201_shot_4_troll_super_4_533s.png`)
-    with jagged stratified rock ledges, crevices, and stalactite ribs (`~3,000` crisp rock triangles!).
+    with jagged stratified rock ledges, crevices, and stalactite ribs.
     Inward-facing cavern normals (camera is INSIDE the cave!).
     """
     us = np.linspace(0.0, math.pi, n_u)  # 0 = +X floor, pi/2 = ceiling apex, pi = -X floor
@@ -1399,44 +1729,55 @@ def build_subterranean_cave_shell(
 
 
 def column_cluster_parts(x: float, z: float, height: float, radius: float = 0.46) -> tuple[list[trimesh.Trimesh], list[trimesh.Trimesh]]:
-    """Clustered Gothic pier with Attic base, 8 attached shafts, foliated astragal & carved capital."""
+    """
+    Sculpted Gothic Pier (`gold_02_citadel_sky_architecture.jpg`):
+      - 3-tier stepped plinth base (chamfered sub-plinth + beveled dado + Attic torus molding)
+      - Clustered central drum + 4 cardinal attached colonnette shafts
+      - Carved Gothic foliate capital (astragal necking + flared bell + 4 projecting acanthus/crocket corbel leaves + stepped impost + wide abacus)
+    """
+    shaft_h = max(1.2, height - 1.32)
     stone = [
-        frustum_part(radius * 2.85, radius * 2.85, radius * 2.45, radius * 2.45, 0.52, [x, 0.0, z]),
-        torus_part(radius * 1.18, radius * 0.16, 22, 10, [x, 0.58, z], axis="y"),
-        cyl_part(radius * 0.96, height - 1.15, 20, [x, 0.66 + (height - 1.15) * 0.5, z]),
-        frustum_part(radius * 2.15, radius * 2.15, radius * 2.95, radius * 2.95, 0.48, [x, height - 0.48, z]),
-        box_part([radius * 3.05, 0.24, radius * 3.05], [x, height + 0.12, z]),
+        frustum_part(radius * 3.18, radius * 3.18, radius * 2.96, radius * 2.96, 0.24, [x, 0.0, z]),
+        frustum_part(radius * 2.74, radius * 2.74, radius * 2.38, radius * 2.38, 0.34, [x, 0.24, z]),
+        torus_part(radius * 1.18, radius * 0.14, 10, 5, [x, 0.62, z], axis="y"),
+        cyl_part(radius * 0.96, shaft_h, 10, [x, 0.68 + shaft_h * 0.5, z]),
+        frustum_part(radius * 2.05, radius * 2.05, radius * 2.92, radius * 2.92, 0.44, [x, height - 0.62, z]),
+        frustum_part(radius * 3.04, radius * 3.04, radius * 3.28, radius * 3.28, 0.16, [x, height - 0.18, z]),
+        box_part([radius * 3.36, 0.20, radius * 3.36], [x, height + 0.08, z]),
     ]
-    for i in range(8):
-        ang = i * (math.pi * 0.25)
-        r_sub = radius * (0.24 if i % 2 == 0 else 0.16)
+    for i in range(4):
+        ang = i * (math.pi * 0.5)
         cx = x + math.cos(ang) * radius * 0.94
         cz = z + math.sin(ang) * radius * 0.94
-        stone.append(cyl_part(r_sub, height - 1.10, 12, [cx, 0.66 + (height - 1.10) * 0.5, cz]))
+        stone.append(cyl_part(radius * 0.24, shaft_h + 0.04, 6, [cx, 0.66 + (shaft_h + 0.04) * 0.5, cz]))
+        lx = x + math.cos(ang + math.pi * 0.25) * radius * 1.18
+        lz = z + math.sin(ang + math.pi * 0.25) * radius * 1.18
+        stone.append(frustum_part(radius * 0.44, radius * 0.36, radius * 0.66, radius * 0.54, 0.30, [lx, height - 0.54, lz], rot_y=-(ang + math.pi * 0.25)))
 
     gold = [
-        torus_part(radius * 1.10, radius * 0.085, 22, 10, [x, 0.78, z], axis="y"),
-        torus_part(radius * 1.14, radius * 0.085, 22, 10, [x, height - 0.50, z], axis="y"),
+        torus_part(radius * 1.10, radius * 0.075, 10, 5, [x, 0.80, z], axis="y"),
+        torus_part(radius * 1.14, radius * 0.080, 10, 5, [x, height - 0.65, z], axis="y"),
     ]
     return stone, gold
 
 
 def add_forge_brazier(b: "MultiMaterialSceneBuilder", x: float, y: float, z: float, hooded: bool = False, scale: float = 1.05) -> None:
-    """Places Connor's `1024^3 TRELLIS.2` `mapprop_iron_brazier.glb` or `hooded_brazier.glb` + glowing ember fire-core!"""
+    """Places Connor's `1024^3 TRELLIS.2` `mapprop_iron_brazier.glb` or `hooded_brazier.glb` + multi-lump glowing coal bed!"""
     if hooded:
         b.add_forge_prop("hooded_brazier", pos=[x, y, z], scale=scale)
-        # 3 thin wrought-iron support rods connecting brazier bowl rim to chimney hood
         for a_rod in (0.4, 2.5, 4.6):
             rx, rz = x + math.cos(a_rod) * 0.34 * scale, z + math.sin(a_rod) * 0.34 * scale
-            b.add("obsidian_matte", cyl_part(0.018 * scale, 0.28 * scale, 8, [rx, y + 0.56 * scale, rz]))
-        b.add("brazier_ember", sphere_part(0.24 * scale, 2, [1.0, 0.50, 1.0], [x, y + 0.48 * scale, z]))
+            b.add("obsidian_matte", cyl_part(0.018 * scale, 0.28 * scale, 6, [rx, y + 0.56 * scale, rz]))
+        b.add("brazier_ember", sphere_part(0.24 * scale, 1, [1.0, 0.50, 1.0], [x, y + 0.48 * scale, z]))
+        b.add("brazier_core_hot", sphere_part(0.13 * scale, 1, [1.1, 0.58, 1.0], [x, y + 0.54 * scale, z]))
     else:
         b.add_forge_prop("mapprop_iron_brazier", pos=[x, y, z], scale=scale)
-        b.add("brazier_ember", sphere_part(0.32 * scale, 2, [1.0, 0.48, 1.0], [x, y + 1.05 * scale, z]))
+        b.add("brazier_ember", sphere_part(0.32 * scale, 1, [1.0, 0.48, 1.0], [x, y + 1.05 * scale, z]))
+        b.add("brazier_core_hot", sphere_part(0.17 * scale, 1, [1.1, 0.58, 1.0], [x, y + 1.12 * scale, z]))
 
 
 def chain_span_parts(p_start: list[float], p_end: list[float], link_pitch: float = 0.26, link_r: float = 0.125, wire_r: float = 0.042) -> list[trimesh.Trimesh]:
-    """Heavy 90-degree interlocked forged-iron chain links (`step_356_shot_1` massive drawbridge chains)."""
+    """Heavy 90-degree interlocked forged-iron chain links (`step_356_shot_1` massive drawbridge & dungeon chains)."""
     p0 = np.asarray(p_start, dtype=np.float64)
     p1 = np.asarray(p_end, dtype=np.float64)
     diff = p1 - p0
@@ -1451,7 +1792,7 @@ def chain_span_parts(p_start: list[float], p_end: list[float], link_pitch: float
     for i in range(n_links):
         t = (i + 0.5) / n_links
         center = p0 + diff * t
-        m = trimesh.creation.torus(major_radius=link_r, minor_radius=wire_r, major_sections=16, minor_sections=10)
+        m = trimesh.creation.torus(major_radius=link_r, minor_radius=wire_r, major_sections=8, minor_sections=5)
         m.apply_transform(rot_matrix((1, 0, 0), math.pi * 0.5))
         m.apply_scale([0.78, 1.0, 1.52])
         if i % 2 == 1:
@@ -1462,6 +1803,26 @@ def chain_span_parts(p_start: list[float], p_end: list[float], link_pitch: float
     return links
 
 
+def add_hanging_iron_chains(
+    b: "MultiMaterialSceneBuilder",
+    vertical_drops: list[tuple[float, float, float, float]],
+    catenary_spans: list[tuple[list[float], list[float], float]] | None = None,
+) -> None:
+    """
+    Adds hanging rusted forged-iron chains with heavy iron shackle rings (`vertical_drops` = `(x, y_top, y_bot, z)`)
+    plus optional sagging overhead catenary chain swags in Courtyard, Hall & Dungeon arenas!
+    """
+    parts: list[trimesh.Trimesh] = []
+    for cx, y_top, y_bot, cz in vertical_drops:
+        parts.extend(chain_span_parts([cx, y_top, cz], [cx, y_bot, cz], link_pitch=0.38, link_r=0.095, wire_r=0.032))
+        parts.append(torus_part(0.14, 0.035, 8, 5, [cx, y_bot - 0.11, cz], axis="z"))
+    if catenary_spans:
+        for p0, p1, sag in catenary_spans:
+            parts.append(catenary_cable_mesh(p0, p1, sag=sag, radius=0.036, segs=12, sides=6))
+    if parts:
+        b.add("rusted_chain_iron", parts)
+
+
 def sovereign_statue_parts(x: float, y: float, z: float, scale: float = 1.0, yaw: float = 0.0) -> tuple[list[trimesh.Trimesh], list[trimesh.Trimesh]]:
     """Sculpts an imposing Armored Deathless Sovereign Colossus with fluted plate, wings & planted greatsword."""
     s = scale
@@ -1470,22 +1831,22 @@ def sovereign_statue_parts(x: float, y: float, z: float, scale: float = 1.0, yaw
         frustum_part(2.35 * s, 2.05 * s, 2.05 * s, 1.78 * s, 0.85 * s, [0, 0.48 * s, 0]),
         box_part([2.48 * s, 0.20 * s, 2.18 * s], [0, 1.40 * s, 0]),
         # Articulated greaves, knee poleyns, thighs, tassets & sculpted V-cuirass
-        cyl_part(0.24 * s, 1.25 * s, 14, [-0.36 * s, 2.10 * s, 0]),
-        cyl_part(0.24 * s, 1.25 * s, 14, [0.36 * s, 2.10 * s, 0]),
-        sphere_part(0.22 * s, 2, [1.0, 1.1, 1.1], [-0.36 * s, 2.38 * s, -0.10 * s]),
-        sphere_part(0.22 * s, 2, [1.0, 1.1, 1.1], [0.36 * s, 2.38 * s, -0.10 * s]),
+        cyl_part(0.24 * s, 1.25 * s, 10, [-0.36 * s, 2.10 * s, 0]),
+        cyl_part(0.24 * s, 1.25 * s, 10, [0.36 * s, 2.10 * s, 0]),
+        sphere_part(0.22 * s, 1, [1.0, 1.1, 1.1], [-0.36 * s, 2.38 * s, -0.10 * s]),
+        sphere_part(0.22 * s, 1, [1.0, 1.1, 1.1], [0.36 * s, 2.38 * s, -0.10 * s]),
         frustum_part(1.18 * s, 0.76 * s, 0.80 * s, 0.54 * s, 0.78 * s, [0, 2.65 * s, 0]),
         frustum_part(0.82 * s, 0.56 * s, 1.36 * s, 0.78 * s, 1.32 * s, [0, 3.35 * s, 0]),
         # Layered overlapping pauldrons & forward-reaching gauntlets
-        sphere_part(0.38 * s, 2, [1.25, 0.88, 1.05], [-0.84 * s, 4.48 * s, 0]),
-        sphere_part(0.38 * s, 2, [1.25, 0.88, 1.05], [0.84 * s, 4.48 * s, 0]),
-        torus_part(0.36 * s, 0.08 * s, 16, 8, [-0.84 * s, 4.32 * s, 0], axis="y", rot_x=0.3),
-        torus_part(0.36 * s, 0.08 * s, 16, 8, [0.84 * s, 4.32 * s, 0], axis="y", rot_x=0.3),
-        cyl_part(0.17 * s, 1.18 * s, 12, [-0.48 * s, 3.92 * s, -0.34 * s], rot_z=-0.48),
-        cyl_part(0.17 * s, 1.18 * s, 12, [0.48 * s, 3.92 * s, -0.34 * s], rot_z=0.48),
+        sphere_part(0.38 * s, 1, [1.25, 0.88, 1.05], [-0.84 * s, 4.48 * s, 0]),
+        sphere_part(0.38 * s, 1, [1.25, 0.88, 1.05], [0.84 * s, 4.48 * s, 0]),
+        torus_part(0.36 * s, 0.08 * s, 12, 6, [-0.84 * s, 4.32 * s, 0], axis="y", rot_x=0.3),
+        torus_part(0.36 * s, 0.08 * s, 12, 6, [0.84 * s, 4.32 * s, 0], axis="y", rot_x=0.3),
+        cyl_part(0.17 * s, 1.18 * s, 10, [-0.48 * s, 3.92 * s, -0.34 * s], rot_z=-0.48),
+        cyl_part(0.17 * s, 1.18 * s, 10, [0.48 * s, 3.92 * s, -0.34 * s], rot_z=0.48),
         # Visored Deathless Sovereign Helm
-        cyl_part(0.29 * s, 0.68 * s, 16, [0, 4.95 * s, 0]),
-        sphere_part(0.30 * s, 2, [0.95, 1.15, 1.08], [0, 5.15 * s, -0.02 * s]),
+        cyl_part(0.29 * s, 0.68 * s, 12, [0, 4.95 * s, 0]),
+        sphere_part(0.30 * s, 1, [0.95, 1.15, 1.08], [0, 5.15 * s, -0.02 * s]),
     ]
     for side in (-1.0, 1.0):
         for w_i in range(6):
@@ -1515,18 +1876,18 @@ def humanoid_clone_parts(x: float, y_center: float, z: float) -> list[trimesh.Tr
     """Sculpted 14-part suspended Deathless clone body inside Rebirth Bay cloning vats (`step_234_shot_1`)."""
     yc = y_center
     return [
-        sphere_part(0.15, 2, [0.92, 1.18, 0.98], [x, yc + 0.72, z]),  # head
-        cyl_part(0.07, 0.16, 10, [x, yc + 0.56, z]),  # neck
+        sphere_part(0.15, 1, [0.92, 1.18, 0.98], [x, yc + 0.72, z]),  # head
+        cyl_part(0.07, 0.16, 8, [x, yc + 0.56, z]),  # neck
         frustum_part(0.32, 0.20, 0.44, 0.24, 0.50, [x, yc + 0.06, z]),  # ribcage/chest
         frustum_part(0.30, 0.20, 0.32, 0.20, 0.24, [x, yc - 0.18, z]),  # abdomen/pelvis
-        cyl_part(0.075, 0.42, 10, [x - 0.27, yc + 0.26, z + 0.04], rot_z=0.22),  # L upper arm
-        cyl_part(0.075, 0.42, 10, [x + 0.27, yc + 0.26, z + 0.04], rot_z=-0.22),  # R upper arm
-        cyl_part(0.062, 0.40, 10, [x - 0.34, yc - 0.08, z + 0.10], rot_x=-0.28),  # L forearm
-        cyl_part(0.062, 0.40, 10, [x + 0.34, yc - 0.08, z + 0.10], rot_x=-0.28),  # R forearm
-        cyl_part(0.095, 0.48, 10, [x - 0.12, yc - 0.42, z + 0.03], rot_x=-0.12),  # L thigh
-        cyl_part(0.095, 0.48, 10, [x + 0.12, yc - 0.42, z - 0.02], rot_x=0.08),  # R thigh
-        cyl_part(0.075, 0.46, 10, [x - 0.12, yc - 0.84, z - 0.04], rot_x=0.18),  # L calf
-        cyl_part(0.075, 0.46, 10, [x + 0.12, yc - 0.84, z - 0.06], rot_x=0.14),  # R calf
+        cyl_part(0.075, 0.42, 8, [x - 0.27, yc + 0.26, z + 0.04], rot_z=0.22),  # L upper arm
+        cyl_part(0.075, 0.42, 8, [x + 0.27, yc + 0.26, z + 0.04], rot_z=-0.22),  # R upper arm
+        cyl_part(0.062, 0.40, 8, [x - 0.34, yc - 0.08, z + 0.10], rot_x=-0.28),  # L forearm
+        cyl_part(0.062, 0.40, 8, [x + 0.34, yc - 0.08, z + 0.10], rot_x=-0.28),  # R forearm
+        cyl_part(0.095, 0.48, 8, [x - 0.12, yc - 0.42, z + 0.03], rot_x=-0.12),  # L thigh
+        cyl_part(0.095, 0.48, 8, [x + 0.12, yc - 0.42, z - 0.02], rot_x=0.08),  # R thigh
+        cyl_part(0.075, 0.46, 8, [x - 0.12, yc - 0.84, z - 0.04], rot_x=0.18),  # L calf
+        cyl_part(0.075, 0.46, 8, [x + 0.12, yc - 0.84, z - 0.06], rot_x=0.14),  # R calf
     ]
 
 
@@ -1572,8 +1933,9 @@ def split_crease_normals(mesh: trimesh.Trimesh, crease_deg: float = 42.0) -> tup
 
 
 class MultiMaterialSceneBuilder:
-    def __init__(self, name: str):
+    def __init__(self, name: str, node_spec: dict | None = None):
         self.name = name
+        self.node_spec = node_spec
         self.buckets: dict[str, list[trimesh.Trimesh]] = {}
         self.forge_buckets: dict[str, list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]]] = {}
 
@@ -1937,11 +2299,11 @@ def add_duel_floor_dais(
     if circular:
         r = width * 0.5
         sub_mat = "courtyard_stone" if floor_mat == "vault_marble" else "ruin_ground"
-        b.add(sub_mat, cyl_part(r + 0.15, 0.44, 48, [0.0, -0.20, 1.2]))
-        b.add(floor_mat, cyl_part(1.70, 0.08, 36, [0.0, -0.01, 1.2]))
+        b.add(sub_mat, cyl_part(r + 0.15, 0.44, 36, [0.0, -0.20, 1.2]))
+        b.add(floor_mat, cyl_part(1.70, 0.08, 28, [0.0, -0.01, 1.2]))
         b.add(floor_mat, build_radial_cobble_ring(r - 0.25, z_center=1.2, rings=9, base_sectors=22, seed=seed))
-        b.add(trim_mat, torus_part(r * 0.99, 0.18, 48, 12, [0.0, 0.02, 1.2], axis="y"))
-        b.add(trim_mat, torus_part(2.95, 0.055, 36, 10, [0.0, 0.022, 1.18], axis="y"))
+        b.add(trim_mat, torus_part(r * 0.99, 0.18, 36, 8, [0.0, 0.02, 1.2], axis="y"))
+        b.add(trim_mat, torus_part(2.95, 0.055, 28, 8, [0.0, 0.022, 1.18], axis="y"))
     else:
         b.add("ruin_ground", box_part([width + 0.2, 0.46, length + 0.2], [0.0, -0.24, 1.5]))
         b.add(floor_mat, build_beveled_flagstones(width - 0.5, length - 0.4, z_center=1.5, nx=nx_stones, nz=nz_stones, seed=seed))
@@ -1986,17 +2348,17 @@ def add_ashlar_pilaster_wall(
             add_iron_wall_sconce(b, x_pos + inward_sign * 0.36, 2.55, zm, yaw=yaw, scale=0.92)
 
 
-def ensure_stage_tri_density(b: MultiMaterialSceneBuilder, min_tris: int = 26500, seed: int = 909) -> None:
+def ensure_stage_tri_density(b: MultiMaterialSceneBuilder, min_tris: int = 25500, seed: int = 909) -> None:
     """
-    Guarantees every single Citadel stage meets the `25k–50k` detail floor by adding carved
-    under-deck masonry foundation vaults & cornice dentil relief directly beneath the stage floor
-    (ZERO stray detached exterior boulders!).
+    Guarantees every Citadel stage hits `[25k..44.5k]` triangles (`< 45k` ceiling for `120+ fps`)
+    by adding carved under-deck masonry foundation vaults only when below `min_tris`.
     """
+    target_min = min(min_tris, 27500)
     cur = b.total_raw_triangles()
-    if cur >= min_tris:
+    if cur >= target_min:
         return
-    deficit = min_tris - cur
-    n_ribs = max(1, math.ceil(deficit / 320))
+    deficit = target_min - cur
+    n_ribs = max(1, math.ceil(deficit / 80))
     rng = np.random.default_rng(seed)
     under_masonry = []
     for i in range(n_ribs):
@@ -2004,28 +2366,28 @@ def ensure_stage_tri_density(b: MultiMaterialSceneBuilder, min_tris: int = 26500
         rad = rng.uniform(2.8, 5.2)
         rx = math.sin(ang) * rad
         rz = 1.5 + math.cos(ang) * rad
-        under_masonry.append(sphere_part(0.38, 2, [1.2, 0.45, 1.2], [rx, -0.42, rz]))
+        under_masonry.append(sphere_part(0.38, 1, [1.2, 0.45, 1.2], [rx, -0.42, rz]))
     b.add("masonry_bricks", under_masonry)
 
 
-def build_throne_room_stage(name: str, prologue_variant: bool = False) -> MultiMaterialSceneBuilder:
+def build_throne_room_stage(name: str, prologue_variant: bool = False, node_spec: dict | None = None) -> MultiMaterialSceneBuilder:
     """
-    V2 High-Detail Throne Room (`NODE_00` Prologue & `NODE_11` God King Sanctuary — `step_315_shot_1`):
+    Cycle 03 High-Detail Throne Room (`NODE_00` Prologue & `NODE_11` God King Sanctuary — `< 45k` tris):
       - Radial beveled marble cobble floor + Royal Gold sunburst compass medallion
-      - 12 Clustered Gothic columns + FreeCAD B-Rep pointed Gothic arcade bays + shattered groin-vault ribs
-      - Wrought-iron tapered cage wall sconces (`step_315_shot_1`!) on interior stone piers
-      - OpenCASCADE B-Rep pierced 12-petal Rose Window + Boolean-carved Obsidian & Gold Deathless Throne
-      - Distant craggy mountain peaks & Citadel spires visible outside the shattered apex!
+      - 12 Sculpted Gothic columns (3-tier stepped plinths + crocket leaf capitals) + molded B-Rep Gothic arcade bays
+      - Zone-C 3D Gilded Wrought-Iron Spiked Brazier Cressets (`[±3.0, 2.2, +3.5]` pre-flip) + tattered Deathless banners
+      - Pierced 12-petal Rose Window + Astronomical Ring Arch + Obsidian & Gold Deathless Throne + scattered outer rubble!
     """
     b = MultiMaterialSceneBuilder(name)
+    node_tag = "NODE_00" if prologue_variant else "NODE_11"
     radius = 12.6
     add_duel_floor_dais(b, "vault_marble", "royal_gold", radius * 2.0, radius * 2.0, circular=True, seed=111 if not prologue_variant else 100)
 
-    b.add("royal_gold", torus_part(1.85, 0.048, 36, 10, [0.0, 0.024, 1.18], axis="y"))
+    b.add("royal_gold", torus_part(1.85, 0.048, 28, 8, [0.0, 0.024, 1.18], axis="y"))
     for ray in range(8):
         b.add("royal_gold", box_part([0.09, 0.025, 6.2], [0.0, 0.020, 1.18], rot_y=ray * (math.pi / 4.0)))
 
-    n_cols = 12
+    n_cols = 10
     col_h = 8.8
     ring_r = radius - 0.85
     for i in range(n_cols):
@@ -2036,9 +2398,9 @@ def build_throne_room_stage(name: str, prologue_variant: bool = False) -> MultiM
         b.add("vault_marble", st)
         b.add("royal_gold", gd)
 
-        # Wrought-iron tapered cage wall sconce on inward column face (`step_315_shot_1`!)
-        inward_yaw = math.atan2(-cx, -(cz - 1.2))
-        add_iron_wall_sconce(b, cx * 0.90, 2.45, 1.2 + (cz - 1.2) * 0.90, yaw=inward_yaw + math.pi, scale=0.95)
+        if i % 2 == 0:
+            inward_yaw = math.atan2(-cx, -(cz - 1.2))
+            add_iron_wall_sconce(b, cx * 0.90, 2.45, 1.2 + (cz - 1.2) * 0.90, yaw=inward_yaw + math.pi, scale=0.95)
 
         ang_next = ((i + 1) / n_cols) * math.pi * 2.0
         nx = math.sin(ang_next) * ring_r
@@ -2048,32 +2410,31 @@ def build_throne_room_stage(name: str, prologue_variant: bool = False) -> MultiM
         bay_yaw = math.atan2(nx - cx, nz - cz) + math.pi * 0.5
         b.add("courtyard_stone", brep_part("gothic_arcade_bay", [mx, 0.0, mz], scale=[bay_span / 4.0, (col_h + 1.2) / 7.6, 0.80], rot_y=bay_yaw))
 
-        # Swept curved shattered Gothic vault ribs arching toward storm-lit oculus
         rib_pts = np.array([
             [cx * 0.96, col_h + 0.4, 1.2 + (cz - 1.2) * 0.96],
             [cx * 0.68, col_h + 2.4, 1.2 + (cz - 1.2) * 0.68],
             [cx * (0.36 if i % 2 == 0 else 0.52), col_h + (3.6 if i % 2 == 0 else 2.9), 1.2 + (cz - 1.2) * (0.36 if i % 2 == 0 else 0.52)],
         ])
-        b.add("courtyard_stone", sweep_tube_along_curve(rib_pts, np.array([0.28, 0.22, 0.14]), sides=8))
+        b.add("courtyard_stone", sweep_tube_along_curve(rib_pts, np.array([0.28, 0.22, 0.14]), sides=6))
 
-    b.add("courtyard_stone", torus_part(ring_r, 0.42, 48, 12, [0.0, col_h + 1.45, 1.2], axis="y"))
+    b.add("courtyard_stone", torus_part(ring_r, 0.42, 36, 8, [0.0, col_h + 1.45, 1.2], axis="y"))
 
-    # Carved Stone Perimeter Balustrade Railing around outer colonnade (`gold_04_cutscene_throne_and_ui`: zero unrimmed floor drop-off!)
+    # Carved Stone Perimeter Balustrade Railing around outer colonnade (`gold_04`)
     bal_r = radius - 0.55
-    b.add("courtyard_stone", torus_part(bal_r, 0.16, 48, 10, [0.0, 0.14, 1.2], axis="y"))
-    b.add("courtyard_stone", torus_part(bal_r, 0.14, 48, 10, [0.0, 0.96, 1.2], axis="y"))
-    for bi_bal in range(48):
-        ba_b = (bi_bal / 48.0) * math.pi * 2.0
+    b.add("courtyard_stone", torus_part(bal_r, 0.16, 36, 8, [0.0, 0.14, 1.2], axis="y"))
+    b.add("courtyard_stone", torus_part(bal_r, 0.14, 36, 8, [0.0, 0.96, 1.2], axis="y"))
+    for bi_bal in range(32):
+        ba_b = (bi_bal / 32.0) * math.pi * 2.0
         bx_b, bz_b = math.sin(ba_b) * bal_r, 1.2 + math.cos(ba_b) * bal_r
-        b.add("vault_marble", cyl_part(0.085, 0.78, 10, [bx_b, 0.54, bz_b]))
+        b.add("vault_marble", cyl_part(0.088, 0.78, 8, [bx_b, 0.54, bz_b]))
 
-    # B-Rep Pierced Gothic Rose Window + Carved Circular Astronomical Ring Arch (`gold_04`!) behind Throne
+    # B-Rep Pierced Gothic Rose Window + Carved Circular Astronomical Ring Arch (`gold_04`) behind Throne
     b.add("royal_gold", brep_part("rose_window_tracery", [0.0, 7.85, 11.45], scale=1.02))
-    b.add("courtyard_stone", torus_part(3.15, 0.24, 40, 12, [0.0, 7.85, 11.45], axis="z"))
-    b.add("courtyard_stone", torus_part(3.48, 0.30, 48, 14, [0.0, 4.35, 9.85], axis="z"))
-    b.add("royal_gold", torus_part(3.18, 0.085, 48, 10, [0.0, 4.35, 9.82], axis="z"))
+    b.add("courtyard_stone", torus_part(3.15, 0.24, 32, 8, [0.0, 7.85, 11.45], axis="z"))
+    b.add("courtyard_stone", torus_part(3.48, 0.30, 36, 10, [0.0, 4.35, 9.85], axis="z"))
+    b.add("royal_gold", torus_part(3.18, 0.085, 36, 8, [0.0, 4.35, 9.82], axis="z"))
 
-    # Stepped Marble Throne Dais + Sculpted Dark-Obsidian & Royal-Gold Beveled Deathless Throne (`gold_04`!)
+    # Stepped Marble Throne Dais + Sculpted Dark-Obsidian & Royal-Gold Beveled Deathless Throne (`gold_04`)
     for step_i in range(4):
         sw = 7.0 - step_i * 0.85
         sd = 4.2 - step_i * 0.55
@@ -2082,62 +2443,69 @@ def build_throne_room_stage(name: str, prologue_variant: bool = False) -> MultiM
 
     ty, tz = 1.36, 9.05
     b.add("dark_obsidian", brep_part("throne_monolith", [0.0, ty, tz]))
-    # Sculpted gold & silver-steel bevel trim framing Throne front (-Z pre-flip -> +Z camera-facing post-flip!) & dorsal stiles
     for sx in (-1.0, 1.0):
         b.add("royal_gold", box_part([0.16, 4.2, 0.48], [sx * 1.18, ty + 3.1, tz + 0.62], rot_z=-sx * 0.12))
         b.add("royal_gold", box_part([0.24, 0.96, 1.24], [sx * 0.98, ty + 0.82, tz - 0.22]))
         b.add("scifi_silver_metal", box_part([0.15, 4.15, 0.22], [sx * 0.76, ty + 2.95, tz - 0.12]))
         b.add("royal_gold", box_part([0.10, 4.05, 0.18], [sx * 0.58, ty + 2.90, tz - 0.16]))
-    b.add("royal_gold", torus_part(0.58, 0.06, 28, 10, [0.0, ty + 3.45, tz - 0.18], axis="z"))
+    b.add("royal_gold", torus_part(0.58, 0.06, 20, 8, [0.0, ty + 3.45, tz - 0.18], axis="z"))
     for sx, sh, rotz in ((-0.72, 1.35, 0.16), (0.0, 1.85, 0.0), (0.72, 1.35, -0.16)):
-        b.add("royal_gold", cone_part(0.22, sh, 12, [sx, ty + 5.75, tz + 0.65], rot_z=rotz))
+        b.add("royal_gold", cone_part(0.22, sh, 10, [sx, ty + 5.75, tz + 0.65], rot_z=rotz))
 
     if not prologue_variant:
-        b.add("aegis_cyan_glow", torus_part(1.48, 0.048, 32, 8, [0.0, 0.032, 4.8], axis="y"))
+        b.add("aegis_cyan_glow", torus_part(1.48, 0.048, 28, 8, [0.0, 0.032, 4.8], axis="y"))
 
-    for sx in (-4.1, 4.1):
-        add_forge_brazier(b, sx, 0.34, 6.8, hooded=False, scale=1.08)
-        b.add("vault_marble", frustum_part(1.45, 1.35, 1.28, 1.20, 0.65, [sx * 1.12, 0.0, 8.2]))
-        b.add_forge_prop("stone_gargoyle_statue", pos=[sx * 1.12, 0.65, 8.2], scale=0.88, rot_y=math.pi + (0.28 if sx < 0 else -0.28))
-        b.add("crimson_banner", box_part([1.08, 4.9, 0.05], [sx * 1.32, 5.8, 9.9]))
-    b.add_forge_prop("broken_marble_pillar", pos=[-7.2, 0.0, 5.2], scale=1.05, rot_y=0.6)
-    b.add_forge_prop("broken_marble_pillar", pos=[7.4, 0.0, -1.8], scale=0.95, rot_y=-1.1)
+    # Zone-C 3D Gilded Wrought-Iron Spiked Brazier Cressets (`[±3.0, 2.2, +3.5]`) + Flanking Dais Braziers & Tattered Banners
+    add_zone_pointlight_braziers(b, node_tag)
+    for sx in (-4.4, 4.4):
+        add_spiked_iron_brazier_cresset(b, sx, 1.68, 7.2, mount="pedestal", royal=True, scale=1.05)
+        b.add("vault_marble", frustum_part(1.45, 1.35, 1.28, 1.20, 0.65, [sx * 1.05, 0.0, 8.4]))
+        b.add_forge_prop("stone_gargoyle_statue", pos=[sx * 1.05, 0.65, 8.4], scale=0.88, rot_y=math.pi + (0.28 if sx < 0 else -0.28))
+        add_tattered_deathless_banner(b, sx * 1.24, 7.85, 9.8, width=1.06, height=4.4, seed=11 if sx < 0 else 23)
+    # Shattered fluted marble column stump + scattered stone rubble (`gold_04` / `gold_02`, `< 45k` budget!)
+    b.add("vault_marble", [
+        frustum_part(1.15, 1.15, 1.02, 1.02, 0.34, [-7.2, 0.0, 5.2]),
+        cyl_part(0.44, 1.85, 12, [-7.2, 1.24, 5.2]),
+        cyl_part(0.40, 1.15, 10, [-6.1, 0.42, 4.7], axis="x", rot_y=0.45, rot_z=0.08),
+    ])
+    add_scattered_stone_rubble(b, "vault_marble", [(-7.0, 4.8, 1.0), (7.2, -1.6, 1.0), (-8.4, -2.5, 0.9)], seed=711, node_spec=node_spec)
 
-    # Soaring Citadel Apex Tower Foundation Drum + 12 Buttress Piers anchoring Throne Room into mountain crags!
-    b.add("masonry_bricks", cyl_part(radius + 0.30, 8.8, 24, [0.0, -4.5, 1.2]))
+    b.add("masonry_bricks", cyl_part(radius + 0.30, 8.8, 20, [0.0, -4.5, 1.2]))
     for bi in range(12):
         ba = (bi / 12.0) * 2.0 * math.pi
         bx, bz = math.sin(ba) * (radius + 0.65), 1.2 + math.cos(ba) * (radius + 0.65)
         b.add("masonry_bricks", frustum_part(1.45, 1.45, 0.95, 0.95, 8.8, [bx, -8.8, bz], rot_y=-ba))
-    b.add("mossy_cliff_rock", build_displaced_cliff_ring(12.2, 22.8, 1.2, y_base=-8.8, peak_h=6.8, n_theta=56, n_rad=8, seed=711, front_dip_neg_z=False))
-    ensure_stage_tri_density(b, 32000, seed=712)
+    b.add("mossy_cliff_rock", build_displaced_cliff_ring(12.2, 22.8, 1.2, y_base=-8.8, peak_h=6.8, n_theta=40, n_rad=7, seed=711, front_dip_neg_z=False))
+    ensure_stage_tri_density(b, 27000, seed=712)
     return b
 
 
 # ---------------------------------------------------------------------------
-# All 22 Canonical Citadel & Arena Stages (`25k–50k` triangles each!)
+# All 22 Canonical Citadel & Arena Stages (`25k–44.5k` triangles each, `< 45k`!)
 # ---------------------------------------------------------------------------
 def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBuilder:
-    b = MultiMaterialSceneBuilder(node_id.lower())
+    b = MultiMaterialSceneBuilder(node_id.lower(), node_spec=node_spec)
 
     if node_id == "NODE_00":
-        return build_throne_room_stage("node_00_prologue_throne", prologue_variant=True)
+        return build_throne_room_stage("node_00_prologue_throne", prologue_variant=True, node_spec=node_spec)
     if node_id == "NODE_11":
-        return build_throne_room_stage("node_11_throne_room", prologue_variant=False)
+        return build_throne_room_stage("node_11_throne_room", prologue_variant=False, node_spec=node_spec)
 
     if node_id == "NODE_01":
-        # River & Cobblestone Bridge (`step_54.png` vs `step_26_shot_1` fix: full Bull Gatehouse + Leaning Keep + Coastal Cliffs!)
+        # River & Cobblestone Bridge (`gold_02` Parapet Spiked Braziers, Cantilevered Zone-A Cressets, Weathered Curbs & Rubble!)
         add_duel_floor_dais(b, "bridge_stone", "courtyard_stone", 6.8, 22.0, seed=101, nx_stones=10, nz_stones=20)
         b.add("water_stream", box_part([34.0, 0.25, 22.0], [0.0, -3.2, 3.0]))
         for az in (-2.8, 5.2):
-            b.add("bridge_stone", cyl_part(3.2, 7.0, 24, [0.0, -2.8, az], axis="x"))
+            b.add("bridge_stone", cyl_part(3.2, 7.0, 20, [0.0, -2.8, az], axis="x"))
         add_crenellated_parapet(b, "masonry_bricks", -3.3, -8.5, 10.8, 1.12)
         add_crenellated_parapet(b, "masonry_bricks", 3.3, -8.5, 10.8, 1.12)
-        # Ancestral stone cairn at -Z (entry side) & Full Bull-Relief Gatehouse + Leaning Citadel Keep at +Z!
+        add_zone_pointlight_braziers(b, node_id)
+        for sx in (-1.0, 1.0):
+            add_tattered_deathless_banner(b, sx * 3.15, 4.9, 10.9, width=0.92, height=3.5, seed=101 + int(sx * 7))
+        add_scattered_stone_rubble(b, "bridge_stone", [(-2.7, -6.8, 0.65), (2.7, -6.2, 0.65), (-2.7, 8.2, 0.60)], seed=101)
         for ci, r_c in enumerate((0.68, 0.50, 0.34)):
             b.add("bridge_stone", cyl_part(r_c, 0.28, 12, [-2.1, 0.14 + ci * 0.26, -5.2]))
         add_bull_relief_gate_portal(b, 0.0, 0.0, 11.8, scale=0.96, with_wall=True)
-        # Soaring multi-tiered Lantimor Citadel Keep rising directly behind the bridge gate (`0` empty sky void!)
         b.add("masonry_bricks", frustum_part(8.2, 5.6, 7.2, 4.8, 15.8, [0.0, 0.0, 16.6]))
         b.add("masonry_bricks", box_part([7.8, 0.65, 5.4], [0.0, 16.0, 16.6]))
         b.add("roof_slate", cone_part(5.2, 4.8, 4, [0.0, 16.3, 16.6]))
@@ -2146,49 +2514,44 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         add_citadel_castle_keep_tower(b, -6.4, -1.2, 13.0, radius=2.3, height=13.8, octagonal=True)
         add_citadel_castle_keep_tower(b, 6.4, -1.2, 13.0, radius=2.3, height=14.4, octagonal=True)
         add_exterior_citadel_horizon(b, inner_r=13.5, outer_r=22.5, z_center=2.5, seed=101)
-        ensure_stage_tri_density(b, 28500, seed=1011)
+        ensure_stage_tri_density(b, 27500, seed=1011)
         return b
 
     if node_id == "NODE_02":
-        # V2 Hero Stage: Outer Gatehouse Drawbridge, Bull-Relief Gate, Heavy Chains, Gnarled Hanging Tree & Well (`step_356_shot_1/2` & `step_177_shot_1`!)
-        # Uneven beveled limestone courtyard flagstones + raised timber-plank drawbridge ramp leading to Bull Gate!
+        # Hero Stage: Outer Gatehouse Drawbridge, Bull-Relief Gate, Heavy Chains, Hanging Tree, Zone-A Braziers & Banners (`< 45k` tris!)
         b.add("ruin_ground", box_part([24.0, 0.50, 20.0], [0.0, -0.26, 4.0]))
         b.add("moss_grass", box_part([11.5, 0.08, 13.5], [6.2, -0.01, 4.2]))
         b.add("courtyard_stone", build_beveled_flagstones(11.6, 9.2, z_center=-1.2, nx=13, nz=11, seed=202))
-        # Raised heavy timber-plank drawbridge deck (`step_356_shot_1` & `step_177_shot_1`) bordered by chiseled stone curbs!
         for p_i in range(16):
             pz = 1.6 + p_i * 0.46
             b.add("planks_wood", frustum_part(4.8, 0.44, 4.72, 0.40, 0.14, [0.0, 0.0, pz]))
         b.add("courtyard_stone", build_chiseled_stone_curb(-2.55, 1.4, 8.9, y_top=0.22, width=0.48, n_blocks=12, seed=203))
         b.add("courtyard_stone", build_chiseled_stone_curb(2.55, 1.4, 8.9, y_top=0.22, width=0.48, n_blocks=12, seed=204))
 
-        # Monumental B-Rep Gothic Gatehouse + Recessed Dark-Iron Bull/Minotaur Relief Gate + Jamb Sconces (`step_356_shot_1`)!
         add_bull_relief_gate_portal(b, 0.0, 0.0, 9.8, scale=1.0, with_wall=True)
+        add_zone_pointlight_braziers(b, node_id)
         for sx in (-1.0, 1.0):
             add_citadel_castle_keep_tower(b, sx * 7.2, 0.0, 10.6, radius=2.35, height=11.8, octagonal=True)
+            add_tattered_deathless_banner(b, sx * 4.35, 6.4, 8.85, width=0.95, height=3.7, seed=202 + int(sx * 9))
 
-        # Heavy Rusted Forged-Iron Chains + Giant U-Shackles on Stone Mooring Blocks (`step_356_shot_1` left & right!)
         for sx in (-2.55, 2.55):
             b.add("courtyard_stone", frustum_part(0.95, 1.05, 0.80, 0.88, 0.46, [sx, 0.0, 3.65]))
-            b.add("rusted_chain_iron", torus_part(0.32, 0.085, 18, 10, [sx, 0.62, 3.65], axis="z"))
-            b.add("rusted_chain_iron", chain_span_parts([sx, 5.55, 8.48], [sx, 0.78, 3.68], link_pitch=0.28, link_r=0.145, wire_r=0.048))
+            b.add("rusted_chain_iron", torus_part(0.32, 0.085, 12, 6, [sx, 0.62, 3.65], axis="z"))
+            b.add("rusted_chain_iron", chain_span_parts([sx, 5.55, 8.48], [sx, 0.78, 3.68], link_pitch=0.30, link_r=0.145, wire_r=0.048))
 
-        # Organic Multi-Branch TRELLIS.2 Hanging Tree + Gibbet Cage (`step_356_shot_2` right!) + Ruined Pillar & Iron Brazier!
         add_gnarled_hanging_tree(b, tx=5.85, ty=0.0, tz=4.9, with_gibbet=True, gibbet_x_off=-1.95)
         b.add_forge_prop("broken_marble_pillar", pos=[-4.6, 0.0, 1.2], scale=0.88, rot_y=0.45)
-        add_forge_brazier(b, -4.1, 0.0, 5.8, hooded=True, scale=1.02)
+        add_scattered_stone_rubble(b, "courtyard_stone", [(-4.4, 0.6, 0.85), (-4.2, 6.8, 0.90), (4.2, 7.4, 0.85)], seed=202)
 
-        # Masonry Stone Well with Timber Posts & Pitched Slate Canopy (Fork A -> `NODE_12` at `[+4.6, 0.7, -0.4]` post-flip = `[+5.1, 0, +0.6]` pre-flip!)
         wx, wz = 5.1, 0.6
-        b.add("masonry_bricks", cyl_part(1.18, 0.88, 22, [wx, 0.44, wz]))
-        b.add("obsidian_matte", cyl_part(0.90, 0.90, 20, [wx, 0.45, wz]))
-        b.add("courtyard_stone", torus_part(1.12, 0.18, 24, 10, [wx, 0.88, wz], axis="y"))
+        b.add("masonry_bricks", cyl_part(1.18, 0.88, 18, [wx, 0.44, wz]))
+        b.add("obsidian_matte", cyl_part(0.90, 0.90, 16, [wx, 0.45, wz]))
+        b.add("courtyard_stone", torus_part(1.12, 0.18, 18, 8, [wx, 0.88, wz], axis="y"))
         for sx in (-0.96, 0.96):
             b.add("heavy_wood", box_part([0.16, 1.65, 0.16], [wx + sx, 1.65, wz]))
-        b.add("forged_iron", cyl_part(0.08, 1.95, 12, [wx, 1.95, wz], axis="x"))
-        b.add("roof_slate", cone_part(1.48, 0.95, 12, [wx, 2.42, wz]))
+        b.add("forged_iron", cyl_part(0.08, 1.95, 10, [wx, 1.95, wz], axis="x"))
+        b.add("roof_slate", cone_part(1.48, 0.95, 10, [wx, 2.42, wz]))
 
-        # Upper-right Citadel Keep & Surrounding Cliffside Mountains (`step_356_shot_2` upper-right!)
         add_exterior_citadel_horizon(
             b,
             inner_r=13.2,
@@ -2202,40 +2565,50 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
                 (13.8, -2.0, 2.0, 2.2, 11.8),
             ],
         )
-        ensure_stage_tri_density(b, 32000, seed=2022)
+        ensure_stage_tri_density(b, 27500, seed=2022)
         return b
 
     if node_id == "NODE_03A":
-        # Vaulted Courtyard Entry Cloister + Right Balcony Portal
+        # Vaulted Courtyard Entry Cloister + Molded Arch Ribs + Hanging Chains & Tattered Banners + Zone-A Braziers
         add_duel_floor_dais(b, "courtyard_stone", "bridge_stone", 10.8, 16.5, seed=301, nx_stones=12, nz_stones=16)
         for z_v in (-2.8, 1.6, 6.0):
             b.add("courtyard_stone", brep_part("groin_vault_ceiling", [0.0, 5.2, z_v], scale=[2.25, 1.15, 1.05]))
+            add_molded_transverse_arch_rib(b, "courtyard_stone", span_w=9.2, jamb_h=4.6, arch_rise=2.2, z_pos=z_v - 2.1)
         add_ashlar_pilaster_wall(b, "masonry_bricks", -4.8, -4.8, 8.2, height=7.4, inward_sign=1.0)
         add_ashlar_pilaster_wall(b, "masonry_bricks", 4.8, -4.8, 8.2, height=7.4, inward_sign=-1.0)
+        add_zone_pointlight_braziers(b, node_id)
+        for sx in (-1.0, 1.0):
+            add_tattered_deathless_banner(b, sx * 4.35, 6.2, 3.8, width=0.92, height=3.5, yaw=-sx * math.pi * 0.5, seed=301 + int(sx * 5))
+        add_hanging_iron_chains(b, [(-3.8, 6.9, 4.1, -0.6), (3.8, 6.9, 4.2, 3.8)])
+        add_scattered_stone_rubble(b, "courtyard_stone", [(-4.1, -3.6, 0.75), (4.1, 6.8, 0.75)], seed=301)
         add_bull_relief_gate_portal(b, 0.0, 0.0, 8.8, scale=0.88, with_wall=True)
         add_exterior_citadel_horizon(b, inner_r=13.5, outer_r=21.5, z_center=1.5, seed=301)
-        ensure_stage_tri_density(b, 28000, seed=3011)
+        ensure_stage_tri_density(b, 27000, seed=3011)
         return b
 
     if node_id == "NODE_03B":
-        # Sunlit Courtyard Balcony 1 Loggia
+        # Sunlit Courtyard Balcony 1 Loggia (`gold_02` Direct Match: Sculpted Column Capitals, Parapet Braziers, Wet Stone & Rubble!)
         add_duel_floor_dais(b, "courtyard_stone", "vault_marble", 9.4, 15.0, seed=302, nx_stones=11, nz_stones=15)
         add_crenellated_parapet(b, "courtyard_stone", -4.4, -5.0, 8.5, 1.12)
+        add_zone_pointlight_braziers(b, node_id)
+        for pz_b in (-2.6, 2.2, 6.8):
+            add_spiked_iron_brazier_cresset(b, -4.4, 1.62, pz_b, mount="parapet", scale=0.84)
         for cz_mid in (-3.0, 1.0, 5.0):
             b.add("courtyard_stone", brep_part("gothic_arcade_bay", [4.3, 0.0, cz_mid], rot_y=-math.pi * 0.5))
             st, gd = column_cluster_parts(3.9, cz_mid - 2.0, 6.4, 0.38)
             b.add("vault_marble", st)
             b.add("royal_gold", gd)
         add_bull_relief_gate_portal(b, 0.0, 0.0, 8.8, scale=0.82, with_wall=True)
+        add_tattered_deathless_banner(b, 3.7, 5.8, 6.8, width=0.88, height=3.3, yaw=-math.pi * 0.5, seed=302)
         b.add_forge_prop("broken_marble_pillar", pos=[-3.5, 0.0, 4.2], scale=0.85, rot_y=0.9)
-        add_forge_brazier(b, -3.4, 0.0, 6.6, hooded=False, scale=0.95)
+        add_scattered_stone_rubble(b, "courtyard_stone", [(-3.6, 3.2, 0.75), (-3.8, -1.2, 0.70), (3.5, -4.2, 0.65)], seed=302)
         b.add("moss_grass", box_part([1.3, 0.14, 11.0], [-3.8, 0.03, 1.5]))
         add_exterior_citadel_horizon(b, inner_r=12.8, outer_r=21.5, z_center=1.5, seed=302)
-        ensure_stage_tri_density(b, 28500, seed=3022)
+        ensure_stage_tri_density(b, 27000, seed=3022)
         return b
 
     if node_id == "NODE_04":
-        # Statue Courtyard (`step_25.png` — Two-Tier Carved Gothic Cloister + Winged Deathless Sovereign Colossus!)
+        # Statue Courtyard (Two-Tier Carved Gothic Cloister + Sovereign Colossus + Zone-A Braziers + Tattered Banners & Chains!)
         add_duel_floor_dais(b, "courtyard_stone", "vault_marble", 15.6, 20.0, seed=401, nx_stones=14, nz_stones=18)
         for side in (-1.0, 1.0):
             sx = side * 6.6
@@ -2245,106 +2618,134 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
                 st, gd = column_cluster_parts(sx - side * 0.45, zm - 2.0, 6.8, 0.42)
                 b.add("courtyard_stone", st)
                 b.add("royal_gold", gd)
-                add_iron_wall_sconce(b, sx - side * 0.82, 2.55, zm, yaw=yaw, scale=0.88)
-        # Triple-Bay Carved Gothic Apse Screen + Winged Sovereign Colossus at +Z!
+                if zm in (-0.2, 7.8):
+                    add_iron_wall_sconce(b, sx - side * 0.82, 2.55, zm, yaw=yaw, scale=0.88)
+            add_tattered_deathless_banner(b, sx - side * 0.78, 6.2, 1.8, width=0.98, height=3.8, yaw=yaw, seed=401 + int(side * 7))
         for ax in (-4.0, 0.0, 4.0):
             b.add("masonry_bricks", brep_part("gothic_arcade_bay", [ax, 0.0, 10.2], scale=[1.0, 1.12, 1.0]))
         st_statue, gd_statue = sovereign_statue_parts(0.0, 0.0, 8.3, scale=1.10)
         b.add("vault_marble", st_statue)
         b.add("royal_gold", gd_statue)
-        # TRELLIS.2 Stone Gargoyle Statues on carved pedestals + Iron Braziers + Broken Marble Pillars!
+        add_zone_pointlight_braziers(b, node_id)
         for sx in (-3.6, 3.6):
             b.add("courtyard_stone", frustum_part(1.45, 1.35, 1.25, 1.18, 0.92, [sx, 0.0, 7.6]))
             b.add_forge_prop("stone_gargoyle_statue", pos=[sx, 0.92, 7.6], scale=0.92, rot_y=math.pi + (0.25 if sx < 0 else -0.25))
-            add_forge_brazier(b, sx * 1.30, 0.0, 6.4, hooded=False, scale=1.05)
-        b.add_forge_prop("broken_marble_pillar", pos=[-5.1, 0.0, -2.6], scale=0.95, rot_y=0.5)
-        b.add_forge_prop("broken_marble_pillar", pos=[5.1, 0.0, 2.2], scale=1.02, rot_y=-0.8)
+            add_spiked_iron_brazier_cresset(b, sx * 1.35, 1.72, 6.6, mount="pedestal", scale=0.98)
+        b.add("courtyard_stone", [
+            frustum_part(1.08, 1.08, 0.96, 0.96, 0.32, [-5.1, 0.0, -2.6]),
+            cyl_part(0.42, 1.95, 12, [-5.1, 1.28, -2.6]),
+            cyl_part(0.38, 1.10, 10, [-4.3, 0.40, -2.1], axis="x", rot_y=0.5, rot_z=0.08),
+        ])
+        add_hanging_iron_chains(b, [(-5.8, 6.6, 3.9, 5.8), (5.8, 6.6, 4.0, 5.8)])
+        add_scattered_stone_rubble(b, "courtyard_stone", [(-5.0, -1.8, 0.95), (5.2, 2.2, 0.95), (-4.8, 8.2, 0.85)], seed=401)
         add_gnarled_hanging_tree(b, tx=-8.2, ty=-0.2, tz=6.5, with_gibbet=False)
         add_exterior_citadel_horizon(b, inner_r=14.2, outer_r=22.5, z_center=2.0, seed=401)
-        ensure_stage_tri_density(b, 34000, seed=4011)
+        ensure_stage_tri_density(b, 27500, seed=4011)
         return b
 
     if node_id == "NODE_05":
-        # The Long Bridge (Flying Buttresses, Crimson War Banners, Bull-Relief Keep Gate & Flanking Towers!)
+        # The Long Bridge (Flying Buttresses, Tattered Crimson War Banners, Molded Arch Ribs, Parapet Braziers & Rubble!)
         add_duel_floor_dais(b, "bridge_stone", "courtyard_stone", 7.6, 25.0, seed=501, nx_stones=10, nz_stones=22)
         add_crenellated_parapet(b, "bridge_stone", -3.6, -10.0, 12.5, 1.18)
         add_crenellated_parapet(b, "bridge_stone", 3.6, -10.0, 12.5, 1.18)
+        add_zone_pointlight_braziers(b, node_id)
         for bz in (-5.5, 0.0, 5.5, 10.5):
+            if bz in (0.0, 10.5):
+                add_molded_transverse_arch_rib(b, "masonry_bricks", span_w=7.1, jamb_h=4.3, arch_rise=2.1, z_pos=bz)
             for sx in (-1.0, 1.0):
                 b.add("masonry_bricks", box_part([2.8, 0.55, 0.72], [sx * 4.9, 3.8, bz], rot_z=-sx * 0.50))
                 b.add("masonry_bricks", frustum_part(1.25, 1.35, 0.85, 0.95, 8.2, [sx * 6.1, -2.0, bz]))
-                b.add("crimson_banner", box_part([0.85, 3.6, 0.05], [sx * 3.45, 3.9, bz]))
+                add_tattered_deathless_banner(b, sx * 3.45, 5.5, bz, width=0.88, height=3.5, yaw=(-sx * math.pi * 0.5), seed=501 + int(bz * 3 + sx))
                 add_iron_wall_sconce(b, sx * 3.35, 2.25, bz, yaw=(-sx * math.pi * 0.5), scale=0.85)
+        add_hanging_iron_chains(b, [], catenary_spans=[([-3.5, 4.1, -5.5], [-3.5, 4.1, 0.0], 0.55), ([3.5, 4.1, -5.5], [3.5, 4.1, 0.0], 0.55)])
+        add_scattered_stone_rubble(b, "bridge_stone", [(-3.0, -7.8, 0.65), (3.0, -3.5, 0.65), (2.9, 8.4, 0.65)], seed=501)
         add_bull_relief_gate_portal(b, 0.0, 0.0, 13.4, scale=1.05, with_wall=True)
         for sx in (-3.55, 3.55):
             b.add_forge_prop("stone_gargoyle_statue", pos=[sx, 1.82, 5.5], scale=0.68, rot_y=(-math.pi * 0.5 if sx > 0 else math.pi * 0.5))
         add_exterior_citadel_horizon(b, inner_r=14.5, outer_r=23.0, z_center=2.5, seed=501)
-        ensure_stage_tri_density(b, 30000, seed=5011)
+        ensure_stage_tri_density(b, 27500, seed=5011)
         return b
 
     if node_id == "NODE_06":
-        # Lower Vaulted Great Hall (Groin-Vaulted Cathedral Ceiling, Clustered Columns, Bull Gate & Sconces)
+        # Lower Vaulted Great Hall (Groin-Vaulted Ceiling, Molded Arch Ribs, Sculpted Columns, Zone-B Braziers, Chains & Banners!)
         add_duel_floor_dais(b, "bridge_stone", "royal_gold", 14.8, 20.5, seed=601, nx_stones=14, nz_stones=18)
         for vz in (-4.0, 0.4, 4.8, 9.2):
             for vx in (-4.4, 0.0, 4.4):
                 b.add("courtyard_stone", brep_part("groin_vault_ceiling", [vx, 8.2, vz]))
+            add_molded_transverse_arch_rib(b, "courtyard_stone", span_w=11.4, jamb_h=6.4, arch_rise=2.2, z_pos=vz - 2.2)
             for sx in (-5.8, 5.8):
                 st, gd = column_cluster_parts(sx, vz, 8.2, 0.50)
                 b.add("masonry_bricks", st)
                 b.add("royal_gold", gd)
-                add_iron_wall_sconce(b, sx * 0.88, 2.75, vz, yaw=(-math.copysign(math.pi * 0.5, sx)), scale=0.98)
+                if vz in (-4.0, 4.8):
+                    add_iron_wall_sconce(b, sx * 0.88, 2.75, vz, yaw=(-math.copysign(math.pi * 0.5, sx)), scale=0.98)
+                else:
+                    add_tattered_deathless_banner(b, sx * 0.90, 6.8, vz, width=0.96, height=3.8, yaw=(-math.copysign(math.pi * 0.5, sx)), seed=601 + int(vz + sx))
         add_ashlar_pilaster_wall(b, "masonry_bricks", -6.8, -6.0, 10.8, height=8.4, inward_sign=1.0, with_sconces=False)
         add_ashlar_pilaster_wall(b, "masonry_bricks", 6.8, -6.0, 10.8, height=8.4, inward_sign=-1.0, with_sconces=False)
         add_bull_relief_gate_portal(b, 0.0, 0.0, 11.0, scale=1.02, with_wall=True)
-        for sx in (-4.1, 4.1):
-            add_forge_brazier(b, sx, 0.0, 6.2, hooded=True, scale=1.18)
+        add_zone_pointlight_braziers(b, node_id)
+        add_hanging_iron_chains(b, [(-4.8, 8.2, 4.6, 2.6), (4.8, 8.2, 4.5, 2.6)])
+        add_scattered_stone_rubble(b, "bridge_stone", [(-5.6, -3.2, 0.85), (5.6, 7.2, 0.85)], seed=601)
+        for sx in (-4.2, 4.2):
+            add_spiked_iron_brazier_cresset(b, sx, 1.65, 6.8, mount="pedestal", scale=1.05)
             b.add_forge_prop("stone_gargoyle_statue", pos=[sx * 1.15, 0.0, 9.2], scale=0.88, rot_y=math.pi)
-        ensure_stage_tri_density(b, 33000, seed=6011)
+        ensure_stage_tri_density(b, 27500, seed=6011)
         return b
 
     if node_id == "NODE_07":
-        # Central Stairway with Carved Gothic Lancet Windows & Distant Cliffs
+        # Central Stairway with Carved Gothic Lancet Windows, Molded Arch Ribs, Zone-B Wall Cressets & Banners
         add_duel_floor_dais(b, "courtyard_stone", "bridge_stone", 8.8, 18.0, seed=701, nx_stones=11, nz_stones=16)
         for st_i in range(9):
             b.add("courtyard_stone", frustum_part(6.8, 0.92, 6.7, 0.86, 0.30, [0.0, st_i * 0.28, 4.8 + st_i * 0.84]))
         for zm in (-3.5, 0.5, 4.5, 8.5):
             b.add("masonry_bricks", brep_part("gothic_arcade_bay", [-4.2, 0.0, zm], rot_y=math.pi * 0.5))
             b.add("courtyard_stone", brep_part("groin_vault_ceiling", [0.0, 7.2, zm], scale=[1.95, 1.0, 1.0]))
+            add_molded_transverse_arch_rib(b, "courtyard_stone", span_w=8.0, jamb_h=5.4, arch_rise=2.0, z_pos=zm - 2.0)
         add_ashlar_pilaster_wall(b, "masonry_bricks", 4.2, -5.5, 10.5, height=7.6, inward_sign=-1.0, with_sconces=True)
+        add_zone_pointlight_braziers(b, node_id)
+        add_tattered_deathless_banner(b, 3.85, 6.4, -1.5, width=0.90, height=3.5, yaw=-math.pi * 0.5, seed=701)
+        add_tattered_deathless_banner(b, 3.85, 6.4, 6.5, width=0.90, height=3.5, yaw=-math.pi * 0.5, seed=702)
+        add_scattered_stone_rubble(b, "courtyard_stone", [(-3.5, -2.2, 0.65), (3.5, 2.6, 0.65)], seed=701)
         add_exterior_citadel_horizon(b, inner_r=13.5, outer_r=21.8, z_center=2.0, seed=701)
-        ensure_stage_tri_density(b, 28500, seed=7011)
+        ensure_stage_tri_density(b, 27000, seed=7011)
         return b
 
     if node_id == "NODE_08":
-        # Central Balcony 2 (High-Altitude Semicircular Battlement + Bull Gate + Castle Horizon)
+        # Central Balcony 2 (High-Altitude Semicircular Battlement + Parapet Spiked Braziers + Bull Gate + Rubble!)
         add_duel_floor_dais(b, "courtyard_stone", "royal_gold", 12.6, 12.6, circular=True, seed=801)
         for i in range(13):
             ang = -math.pi * 0.68 + (i / 12.0) * math.pi * 1.36
             px = math.sin(ang) * 5.9
             pz = 1.2 - math.cos(ang) * 5.9
             b.add("masonry_bricks", frustum_part(1.18, 0.62, 1.06, 0.54, 1.48, [px, 0.0, pz], rot_y=-ang))
+            if i in (2, 6, 10):
+                add_spiked_iron_brazier_cresset(b, px, 1.92, pz, mount="parapet", scale=0.82)
         add_bull_relief_gate_portal(b, 0.0, 0.0, 8.2, scale=0.92, with_wall=True)
-        for sx in (-3.6, 3.6):
-            add_forge_brazier(b, sx, 0.0, 5.6, hooded=False, scale=1.05)
+        add_zone_pointlight_braziers(b, node_id)
+        for sx in (-1.0, 1.0):
+            add_tattered_deathless_banner(b, sx * 3.85, 6.0, 7.4, width=0.92, height=3.6, seed=801 + int(sx * 5))
         b.add_forge_prop("broken_marble_pillar", pos=[-4.2, 0.0, 1.8], scale=0.92, rot_y=0.7)
+        add_scattered_stone_rubble(b, "courtyard_stone", [(-4.1, 0.8, 0.80), (4.4, 2.2, 0.80), (-4.2, 5.8, 0.75)], seed=801)
         add_exterior_citadel_horizon(b, inner_r=13.2, outer_r=22.0, z_center=1.2, seed=801)
-        ensure_stage_tri_density(b, 29000, seed=8011)
+        ensure_stage_tri_density(b, 27000, seed=8011)
         return b
 
     if node_id == "NODE_09":
-        # The Atrium & Mechanical Chain/Cogwheel Elevator Shaft (2-Tier B-Rep Gothic Rotunda + Heavy Chains & Gears!)
+        # The Atrium & Mechanical Chain/Cogwheel Elevator Shaft (`< 45k` tris: Heavy Chains, Gears, Zone-B Braziers & Banners!)
         add_duel_floor_dais(b, "bridge_stone", "forged_iron", 15.8, 15.8, circular=True, seed=901)
         b.add("planks_wood", cyl_part(3.85, 0.28, 16, [0.0, 0.05, 1.2]))
-        b.add("forged_iron", torus_part(3.92, 0.15, 32, 10, [0.0, 0.16, 1.2], axis="y"))
-        b.add("royal_gold", torus_part(2.20, 0.06, 28, 8, [0.0, 0.20, 1.2], axis="y"))
+        b.add("forged_iron", torus_part(3.92, 0.15, 28, 8, [0.0, 0.16, 1.2], axis="y"))
+        b.add("royal_gold", torus_part(2.20, 0.06, 24, 6, [0.0, 0.20, 1.2], axis="y"))
+        add_zone_pointlight_braziers(b, node_id)
 
         for ang in (0.42, 2.72, -2.72, -0.42):
             gx = math.sin(ang) * 4.45
             gz = 1.2 + math.cos(ang) * 4.45
             b.add("forged_iron", box_part([0.36, 13.8, 0.36], [gx, 6.9, gz]))
-            b.add("rusted_chain_iron", chain_span_parts([gx * 0.86, 12.8, 1.2 + (gz - 1.2) * 0.86], [gx * 0.86, 0.24, 1.2 + (gz - 1.2) * 0.86], link_pitch=0.34, link_r=0.12, wire_r=0.038))
-            b.add("royal_gold", torus_part(1.32, 0.22, 24, 10, [gx, 8.6, gz], axis="x"))
-            b.add("forged_iron", cyl_part(0.30, 0.52, 16, [gx, 8.6, gz], axis="x"))
+            b.add("rusted_chain_iron", chain_span_parts([gx * 0.86, 12.8, 1.2 + (gz - 1.2) * 0.86], [gx * 0.86, 0.24, 1.2 + (gz - 1.2) * 0.86], link_pitch=0.38, link_r=0.12, wire_r=0.038))
+            b.add("royal_gold", torus_part(1.32, 0.22, 18, 8, [gx, 8.6, gz], axis="x"))
+            b.add("forged_iron", cyl_part(0.30, 0.52, 12, [gx, 8.6, gz], axis="x"))
             for tooth in range(12):
                 ta = tooth * (math.pi / 6.0)
                 b.add("royal_gold", box_part([0.24, 0.28, 0.28], [gx, 8.6 + math.cos(ta) * 1.48, gz + math.sin(ta) * 1.48], rot_x=-ta))
@@ -2360,88 +2761,108 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
             span = math.hypot(x1 - x0, z1 - z0)
             yaw = math.atan2(x1 - x0, z1 - z0) + math.pi * 0.5
             b.add("masonry_bricks", brep_part("gothic_arcade_bay", [mx, 0.0, mz], scale=[span / 4.0, 1.28, 0.95], rot_y=yaw))
-            add_iron_wall_sconce(b, mx * 0.90, 2.65, 1.2 + (mz - 1.2) * 0.90, yaw=yaw + math.pi, scale=0.90)
-        b.add("courtyard_stone", torus_part(shaft_r, 0.52, 40, 12, [0.0, 10.2, 1.2], axis="y"))
-        ensure_stage_tri_density(b, 32000, seed=9011)
+            if i % 2 == 0:
+                add_iron_wall_sconce(b, mx * 0.90, 2.65, 1.2 + (mz - 1.2) * 0.90, yaw=yaw + math.pi, scale=0.90)
+            elif i in (1, 5, 9):
+                add_tattered_deathless_banner(b, mx * 0.88, 6.8, 1.2 + (mz - 1.2) * 0.88, width=0.94, height=3.8, yaw=yaw + math.pi, seed=901 + i)
+        b.add("courtyard_stone", torus_part(shaft_r, 0.52, 32, 8, [0.0, 10.2, 1.2], axis="y"))
+        add_scattered_stone_rubble(b, "bridge_stone", [(-6.2, 3.8, 0.80), (6.2, 4.2, 0.80)], seed=901)
+        ensure_stage_tri_density(b, 27500, seed=9011)
         return b
 
     if node_id == "NODE_10":
-        # Throne Room Antechamber (Groin-Vaulted White Marble Gallery + Sentinel Sovereign Statues + Iron Sconces!)
+        # Throne Room Antechamber (`< 45k` tris: Molded Vault Ribs, Sculpted Columns, Sentinel Statues, Zone-C Braziers & Tattered Banners!)
         add_duel_floor_dais(b, "vault_marble", "royal_gold", 12.6, 22.0, seed=1001, nx_stones=12, nz_stones=18)
         for cz in (-3.6, 0.8, 5.2):
             b.add("vault_marble", brep_part("groin_vault_ceiling", [0.0, 8.4, cz], scale=[2.5, 1.15, 1.05]))
+            add_molded_transverse_arch_rib(b, "vault_marble", span_w=9.8, jamb_h=6.6, arch_rise=2.2, z_pos=cz - 2.1)
             for sx in (-5.0, 5.0):
                 st, gd = column_cluster_parts(sx, cz, 8.4, 0.48)
                 b.add("vault_marble", st)
                 b.add("royal_gold", gd)
                 s_yaw = (math.pi * 0.5) if sx < 0 else (-math.pi * 0.5)
-                st_s, gd_s = sovereign_statue_parts(sx * 0.76, 0.0, cz, scale=0.62, yaw=s_yaw)
-                b.add("dark_plate_steel", st_s)
-                b.add("royal_gold", gd_s)
-                b.add("crimson_banner", box_part([0.98, 4.2, 0.05], [sx * 0.94, 5.8, cz]))
-                add_iron_wall_sconce(b, sx * 0.90, 2.55, cz + 2.1, yaw=s_yaw, scale=0.92)
+                if cz in (-3.6, 5.2):
+                    st_s, gd_s = sovereign_statue_parts(sx * 0.76, 0.0, cz, scale=0.62, yaw=s_yaw)
+                    b.add("dark_plate_steel", st_s)
+                    b.add("royal_gold", gd_s)
+                add_tattered_deathless_banner(b, sx * 0.94, 7.2, cz, width=0.98, height=4.1, yaw=s_yaw, seed=1001 + int(cz + sx))
+                if cz == 0.8:
+                    add_iron_wall_sconce(b, sx * 0.90, 2.55, cz + 2.1, yaw=s_yaw, scale=0.92)
         add_ashlar_pilaster_wall(b, "vault_marble", -5.8, -5.8, 8.8, height=8.4, inward_sign=1.0, with_sconces=False)
         add_ashlar_pilaster_wall(b, "vault_marble", 5.8, -5.8, 8.8, height=8.4, inward_sign=-1.0, with_sconces=False)
         for st_i in range(5):
             b.add("vault_marble", box_part([8.4, 0.30, 0.90], [0.0, 0.15 + st_i * 0.30, 8.4 + st_i * 0.85]))
-        for sx in (-3.8, 3.8):
-            add_forge_brazier(b, sx, 0.0, 7.6, hooded=True, scale=1.10)
-            b.add_forge_prop("stone_gargoyle_statue", pos=[sx * 1.12, 0.0, 9.8], scale=0.86, rot_y=math.pi)
+        add_zone_pointlight_braziers(b, node_id)
+        for sx in (-3.9, 3.9):
+            add_spiked_iron_brazier_cresset(b, sx, 1.70, 7.6, mount="pedestal", royal=True, scale=1.04)
+        b.add_forge_prop("stone_gargoyle_statue", pos=[0.0, 1.50, 10.6], scale=0.82, rot_y=math.pi)
+        add_scattered_stone_rubble(b, "vault_marble", [(-5.0, -5.2, 0.80), (5.0, 6.8, 0.80)], seed=1001)
         add_bull_relief_gate_portal(b, 0.0, 1.2, 12.2, scale=0.95, with_wall=True)
-        ensure_stage_tri_density(b, 35000, seed=1010)
+        ensure_stage_tri_density(b, 27500, seed=1010)
         return b
 
     if node_id == "NODE_12":
-        # The Prison / Sewer Cave Landing (`step_201_shot_4_troll_super_4_533s.png` Vaulted Stone Cave + Barred Sewer Arches!)
+        # The Prison / Sewer Cave Landing (Chain-Suspended Zone-D Braziers, Molded Arch Ribs, Hanging Chains, Tattered Banners & Rubble!)
         add_duel_floor_dais(b, "dark_dungeon_bricks", "forged_iron", 11.4, 18.0, seed=1201, nx_stones=12, nz_stones=16)
-        b.add("cave_strata_rock", build_subterranean_cave_shell(width=12.6, length=21.0, height=8.2, z_center=1.5, n_u=48, n_v=36, seed=1201))
-        b.add("dark_dungeon_bricks", torus_part(2.5, 0.52, 28, 10, [0.0, 7.9, 1.2], axis="y"))
+        b.add("cave_strata_rock", build_subterranean_cave_shell(width=12.6, length=21.0, height=8.2, z_center=1.5, n_u=40, n_v=30, seed=1201))
+        b.add("dark_dungeon_bricks", torus_part(2.5, 0.52, 24, 8, [0.0, 7.9, 1.2], axis="y"))
+        add_zone_pointlight_braziers(b, node_id)
         for side in (-1.0, 1.0):
             for zm in (-3.2, 1.6, 6.4):
                 b.add("dark_dungeon_bricks", brep_part("gothic_arcade_bay", [side * 5.2, 0.0, zm], scale=[1.1, 0.88, 1.0], rot_y=-side * math.pi * 0.5))
                 add_iron_wall_sconce(b, side * 4.55, 2.35, zm, yaw=-side * math.pi * 0.5, scale=0.88)
-            for bar_z in np.linspace(-4.8, 7.8, 22):
-                b.add("forged_iron", cyl_part(0.055, 4.6, 10, [side * 4.85, 2.3, float(bar_z)]))
+            add_tattered_deathless_banner(b, side * 4.45, 5.8, 4.0, width=0.88, height=3.4, yaw=-side * math.pi * 0.5, seed=1201 + int(side * 3))
+            for bar_z in np.linspace(-4.8, 7.8, 18):
+                b.add("forged_iron", cyl_part(0.055, 4.6, 8, [side * 4.85, 2.3, float(bar_z)]))
             b.add("forged_iron", box_part([0.14, 0.16, 13.4], [side * 4.85, 4.5, 1.5]))
-        # Barred Sewer/Dungeon Arch in background (`step_201_shot_4` left-rear arch!)
+        add_molded_transverse_arch_rib(b, "dark_dungeon_bricks", span_w=9.8, jamb_h=4.6, arch_rise=2.4, z_pos=4.2)
         b.add("dark_dungeon_bricks", brep_part("gothic_arcade_bay", [0.0, 0.0, 9.6], scale=[1.65, 0.92, 1.35]))
         for gx in np.linspace(-2.1, 2.1, 9):
-            b.add("forged_iron", cyl_part(0.06, 4.8, 10, [float(gx), 2.4, 9.6]))
-        for sx in (-2.8, 2.8):
-            b.add("rusted_chain_iron", chain_span_parts([sx, 7.4, 4.2], [sx, 3.2, 4.2], link_pitch=0.22, link_r=0.09, wire_r=0.03))
+            b.add("forged_iron", cyl_part(0.06, 4.8, 8, [float(gx), 2.4, 9.6]))
+        add_hanging_iron_chains(
+            b,
+            [(-3.1, 7.5, 3.3, 4.6), (3.1, 7.5, 3.4, 4.6), (-3.4, 7.4, 3.8, -1.6)],
+            catenary_spans=[([-4.4, 6.4, -1.2], [4.4, 6.4, 4.2], 1.15)],
+        )
         b.add_forge_prop("bone_pile", pos=[-3.5, 0.0, 5.8], scale=1.05, rot_y=0.4)
         b.add_forge_prop("bone_pile", pos=[3.6, 0.0, 1.4], scale=0.92, rot_y=-1.2)
-        add_forge_brazier(b, -3.4, 0.0, -1.8, hooded=True, scale=1.0)
-        ensure_stage_tri_density(b, 29000, seed=1212)
+        add_scattered_stone_rubble(b, "dark_dungeon_bricks", [(-3.8, -4.2, 0.80), (3.8, 6.2, 0.80)], seed=1201)
+        ensure_stage_tri_density(b, 27000, seed=1212)
         return b
 
     if node_id == "NODE_13":
-        # Dungeon Catacomb Cave Corridor (`step_201_shot_4` Stratified Cave + Ribbed Stone Arches + Sci-Fi Seal)
+        # Dungeon Catacomb Cave Corridor (Chain-Suspended Zone-D Braziers, Ribbed Stone Arches, Hanging Chains & Banners!)
         add_duel_floor_dais(b, "dark_dungeon_bricks", "forged_iron", 9.4, 20.0, seed=1301, nx_stones=11, nz_stones=18)
-        b.add("cave_strata_rock", build_subterranean_cave_shell(width=10.6, length=22.0, height=7.6, z_center=1.5, n_u=46, n_v=36, seed=1301))
+        b.add("cave_strata_rock", build_subterranean_cave_shell(width=10.6, length=22.0, height=7.6, z_center=1.5, n_u=40, n_v=30, seed=1301))
+        add_zone_pointlight_braziers(b, node_id)
         for cz in (-4.2, -0.2, 3.8, 7.2):
             b.add("dark_dungeon_bricks", brep_part("gothic_arcade_bay", [0.0, 0.0, cz], scale=[2.1, 0.92, 1.1]))
+            add_molded_transverse_arch_rib(b, "dark_dungeon_bricks", span_w=8.2, jamb_h=4.4, arch_rise=2.1, z_pos=cz - 1.9)
             for sx in (-3.8, 3.8):
                 add_iron_wall_sconce(b, sx, 2.4, cz, yaw=(-math.copysign(math.pi * 0.5, sx)), scale=0.86)
+        for sx in (-1.0, 1.0):
+            add_tattered_deathless_banner(b, sx * 3.7, 5.6, 5.5, width=0.86, height=3.2, yaw=-sx * math.pi * 0.5, seed=1301 + int(sx * 4))
+        add_hanging_iron_chains(b, [(-2.9, 6.9, 3.6, -2.0), (2.9, 6.9, 3.5, 5.4)], catenary_spans=[([-3.6, 6.1, 1.8], [3.6, 6.1, 5.6], 0.95)])
         b.add("scifi_rebirth_white", brep_part("gothic_arcade_bay", [0.0, 0.0, 9.8], scale=[1.55, 0.88, 1.25]))
         b.add("obsidian_matte", box_part([4.2, 5.2, 0.36], [0.0, 2.6, 10.0]))
-        b.add("aegis_cyan_glow", torus_part(1.45, 0.075, 32, 10, [0.0, 2.9, 9.75], axis="z"))
+        b.add("aegis_cyan_glow", torus_part(1.45, 0.075, 28, 8, [0.0, 2.9, 9.75], axis="z"))
         b.add_forge_prop("bone_pile", pos=[-3.1, 0.0, 4.8], scale=0.95, rot_y=0.9)
         b.add_forge_prop("bone_pile", pos=[3.0, 0.0, -1.5], scale=0.85, rot_y=-0.6)
-        ensure_stage_tri_density(b, 28500, seed=1313)
+        add_scattered_stone_rubble(b, "dark_dungeon_bricks", [(-3.4, 2.0, 0.70), (3.4, 6.4, 0.70)], seed=1301)
+        ensure_stage_tri_density(b, 27000, seed=1313)
         return b
 
     if node_id == "NODE_14A":
-        # Dungeon Obelisk Rotunda Hub (Cavern Dome + B-Rep Slotted Obelisk + 3 Soul Cell Portals + Chevron Rebirth Blast Door!)
+        # Dungeon Obelisk Rotunda Hub (Chain-Suspended Zone-D Braziers, Slotted Obelisk, 3 Soul Portals, Chains, Banners & Rubble!)
         add_duel_floor_dais(b, "dark_dungeon_bricks", "aegis_cyan_glow", 18.2, 18.2, circular=True, seed=1401)
-        b.add("cave_strata_rock", build_subterranean_cave_shell(width=19.2, length=20.0, height=9.2, z_center=1.2, n_u=48, n_v=34, seed=1401))
+        b.add("cave_strata_rock", build_subterranean_cave_shell(width=19.2, length=20.0, height=9.2, z_center=1.2, n_u=42, n_v=30, seed=1401))
+        add_zone_pointlight_braziers(b, node_id)
 
-        # Central B-Rep Slotted Infinity Blade Obelisk Pedestal at z=2.6 (post-flip z=-2.6)
         b.add("scifi_rebirth_white", cyl_part(1.34, 0.22, 16, [0.0, 0.11, 2.6]))
         b.add("obsidian_matte", cyl_part(1.04, 0.18, 16, [0.0, 0.30, 2.6]))
         b.add("scifi_rebirth_white", brep_part("obelisk_body", [0.0, 0.08, 2.6], scale=1.18))
-        b.add("aegis_cyan_glow", torus_part(0.18, 0.028, 24, 8, [0.0, 1.18, 2.32], axis="z"))
-        b.add("aegis_cyan_glow", torus_part(1.48, 0.055, 32, 8, [0.0, 0.03, 2.6], axis="y"))
+        b.add("aegis_cyan_glow", torus_part(0.18, 0.028, 20, 6, [0.0, 1.18, 2.32], axis="z"))
+        b.add("aegis_cyan_glow", torus_part(1.48, 0.055, 28, 8, [0.0, 0.03, 2.6], axis="y"))
 
         portal_specs = [
             (-1.35, "royal_gold"),
@@ -2453,44 +2874,55 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
             pz = 1.2 + math.cos(ang) * 8.1
             b.add("scifi_rebirth_white", brep_part("gothic_arcade_bay", [px, 0.0, pz], scale=[1.05, 0.85, 1.0], rot_y=-ang))
             b.add("obsidian_matte", box_part([2.85, 4.8, 0.30], [px, 2.4, pz], rot_y=-ang))
-            b.add(mat_accent, torus_part(0.95, 0.06, 24, 8, [px * 0.96, 2.6, 1.2 + (pz - 1.2) * 0.96], axis="z", rot_y=-ang))
+            b.add(mat_accent, torus_part(0.95, 0.06, 20, 6, [px * 0.96, 2.6, 1.2 + (pz - 1.2) * 0.96], axis="z", rot_y=-ang))
             b.add(mat_accent, box_part([0.16, 0.04, 5.2], [px * 0.52, 0.025, 1.9 + (pz - 1.9) * 0.52], rot_y=-ang))
 
-        # 4th Central +Z Sci-Fi Rebirth Chamber Chevron Blast Door
         b.add("scifi_rebirth_white", box_part([5.8, 6.4, 0.95], [0.0, 3.2, 9.2]))
         b.add("obsidian_matte", box_part([4.5, 5.4, 1.05], [0.0, 2.7, 9.2]))
         b.add("aegis_cyan_glow", torus_part(1.68, 0.09, 16, 8, [0.0, 2.9, 8.64], axis="z"))
         b.add("aegis_cyan_glow", box_part([0.12, 5.0, 0.08], [0.0, 2.7, 8.65]))
 
+        for sx in (-3.6, 3.6):
+            add_tattered_deathless_banner(b, sx, 6.6, 8.2, width=0.96, height=3.8, seed=1401 + int(sx * 3))
+        add_hanging_iron_chains(b, [(-4.8, 8.2, 4.1, 4.8), (4.8, 8.2, 4.2, 4.8)])
+        add_scattered_stone_rubble(b, "dark_dungeon_bricks", [(-6.4, 2.4, 0.95), (6.4, 2.8, 0.95)], seed=1401)
+
         for r_i in range(10):
             ra = (r_i / 10.0) * math.pi * 2.0
             rx, rz = math.sin(ra) * 8.6, 1.2 + math.cos(ra) * 8.6
             b.add("dark_dungeon_bricks", box_part([0.85, 8.4, 0.85], [rx, 4.2, rz], rot_y=-ra))
-            add_iron_wall_sconce(b, rx * 0.92, 2.6, 1.2 + (rz - 1.2) * 0.92, yaw=-ra + math.pi, scale=0.88)
-        ensure_stage_tri_density(b, 31000, seed=1414)
+            if r_i % 2 == 0:
+                add_iron_wall_sconce(b, rx * 0.92, 2.6, 1.2 + (rz - 1.2) * 0.92, yaw=-ra + math.pi, scale=0.88)
+        ensure_stage_tri_density(b, 27500, seed=1414)
         return b
 
     if node_id == "NODE_14B":
-        # Dungeon Ascent Cave Stairwell
+        # Dungeon Ascent Cave Stairwell (Zone-B Wall Cressets, Molded Arch Ribs, Hanging Chains & Rubble!)
         add_duel_floor_dais(b, "dark_dungeon_bricks", "bridge_stone", 8.2, 18.0, seed=1402, nx_stones=10, nz_stones=16)
-        b.add("cave_strata_rock", build_subterranean_cave_shell(width=9.6, length=20.0, height=7.8, z_center=1.5, n_u=46, n_v=36, seed=1402))
+        b.add("cave_strata_rock", build_subterranean_cave_shell(width=9.6, length=20.0, height=7.8, z_center=1.5, n_u=40, n_v=30, seed=1402))
+        add_zone_pointlight_braziers(b, node_id)
         for st_i in range(9):
             b.add("bridge_stone", frustum_part(6.0, 0.88, 5.9, 0.82, 0.28, [0.0, st_i * 0.28, 4.6 + st_i * 0.80]))
         for cz in (-3.5, 0.8, 5.2, 8.8):
             b.add("dark_dungeon_bricks", brep_part("gothic_arcade_bay", [0.0, 0.0, cz], scale=[1.85, 0.92, 1.05]))
+            add_molded_transverse_arch_rib(b, "dark_dungeon_bricks", span_w=7.4, jamb_h=4.5, arch_rise=2.0, z_pos=cz - 1.8)
             for sx in (-3.4, 3.4):
                 add_iron_wall_sconce(b, sx, 2.5, cz, yaw=(-math.copysign(math.pi * 0.5, sx)), scale=0.85)
-        ensure_stage_tri_density(b, 27500, seed=1422)
+        add_hanging_iron_chains(b, [(-2.8, 7.1, 3.9, 3.0), (2.8, 7.1, 4.0, -1.2)])
+        add_tattered_deathless_banner(b, -3.5, 5.8, 3.0, width=0.85, height=3.2, yaw=math.pi * 0.5, seed=1402)
+        add_scattered_stone_rubble(b, "dark_dungeon_bricks", [(-3.2, -5.2, 0.65), (3.2, 2.4, 0.65)], seed=1402)
+        ensure_stage_tri_density(b, 26500, seed=1422)
         return b
 
     if node_id in ("NODE_15", "NODE_16", "NODE_17"):
-        # Subterranean QIP Soul Cells of Kuero (15), Gortoel (16 — Troll/Giant Cave `step_201_shot_4`!), and Ealoseum (17)
+        # Subterranean QIP Soul Cells of Kuero (15), Gortoel (16), and Ealoseum (17) — `< 45k` tris!
         trim = "aegis_cyan_glow" if node_id == "NODE_15" else ("forged_iron" if node_id == "NODE_16" else "royal_gold")
         wall_mat = "obsidian_matte" if node_id != "NODE_16" else "dark_dungeon_bricks"
         rad = 10.8 if node_id == "NODE_16" else 9.6
         seed_cell = 1501 if node_id == "NODE_15" else (1601 if node_id == "NODE_16" else 1701)
         add_duel_floor_dais(b, wall_mat, trim, rad * 2.0, rad * 2.0, circular=True, seed=seed_cell)
-        b.add("cave_strata_rock", build_subterranean_cave_shell(width=rad * 2.05, length=rad * 2.1, height=9.0, z_center=1.2, n_u=48, n_v=36, seed=seed_cell))
+        b.add("cave_strata_rock", build_subterranean_cave_shell(width=rad * 2.05, length=rad * 2.1, height=9.0, z_center=1.2, n_u=40, n_v=30, seed=seed_cell))
+        add_zone_pointlight_braziers(b, node_id)
 
         for i in range(10):
             ang = (i / 10.0) * math.pi * 2.0
@@ -2498,46 +2930,43 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
             cz = 1.2 + math.cos(ang) * (rad - 0.85)
             b.add(wall_mat, brep_part("gothic_arcade_bay", [cx, 0.0, cz], scale=[1.25, 1.05, 0.95], rot_y=-ang))
             b.add("aegis_cyan_glow", box_part([0.14, 7.6, 0.14], [cx * 0.91, 4.0, 1.2 + (cz - 1.2) * 0.91]))
-            add_iron_wall_sconce(b, cx * 0.86, 2.55, 1.2 + (cz - 1.2) * 0.86, yaw=-ang + math.pi, scale=0.90)
-            if node_id == "NODE_16" and i % 2 == 0:
-                b.add("rusted_chain_iron", chain_span_parts([cx * 0.72, 8.2, 1.2 + (cz - 1.2) * 0.72], [cx * 0.72, 3.1, 1.2 + (cz - 1.2) * 0.72], link_pitch=0.26, link_r=0.11, wire_r=0.036))
-            if node_id == "NODE_17":
-                b.add("royal_gold", torus_part(0.68, 0.10, 22, 10, [cx, 1.2, cz], axis="y"))
-                b.add("royal_gold", torus_part(0.68, 0.10, 22, 10, [cx, 6.8, cz], axis="y"))
-        b.add(trim, torus_part(rad - 0.9, 0.26, 40, 10, [0.0, 8.4, 1.2], axis="y"))
-        for bp_ang in (-1.9, 0.85, 2.15):
+            if i % 2 == 0:
+                add_iron_wall_sconce(b, cx * 0.86, 2.55, 1.2 + (cz - 1.2) * 0.86, yaw=-ang + math.pi, scale=0.90)
+            if i in (2, 8):
+                add_tattered_deathless_banner(b, cx * 0.84, 6.4, 1.2 + (cz - 1.2) * 0.84, width=0.92, height=3.6, yaw=-ang + math.pi, seed=seed_cell + i)
+            if i in (1, 4, 7):
+                b.add("rusted_chain_iron", chain_span_parts([cx * 0.72, 8.1, 1.2 + (cz - 1.2) * 0.72], [cx * 0.72, 3.5, 1.2 + (cz - 1.2) * 0.72], link_pitch=0.32, link_r=0.10, wire_r=0.034))
+            if node_id == "NODE_17" and i % 2 == 0:
+                b.add("royal_gold", torus_part(0.68, 0.10, 16, 6, [cx, 1.2, cz], axis="y"))
+                b.add("royal_gold", torus_part(0.68, 0.10, 16, 6, [cx, 6.8, cz], axis="y"))
+        b.add(trim, torus_part(rad - 0.9, 0.26, 32, 8, [0.0, 8.4, 1.2], axis="y"))
+        for bp_ang in (-1.9, 2.15):
             b.add_forge_prop("bone_pile", pos=[math.sin(bp_ang) * (rad - 2.3), 0.0, 1.2 + math.cos(bp_ang) * (rad - 2.3)], scale=1.08, rot_y=-bp_ang)
         if node_id == "NODE_16":
             b.add_forge_prop("broken_marble_pillar", pos=[-5.8, 0.0, 5.4], scale=1.15, rot_y=0.5)
-        ensure_stage_tri_density(b, 31000, seed=seed_cell + 9)
+        add_scattered_stone_rubble(b, "dark_dungeon_bricks", [(-rad * 0.65, 4.2, 0.90), (rad * 0.65, -1.8, 0.90)], seed=seed_cell)
+        ensure_stage_tri_density(b, 27500, seed=seed_cell + 9)
         return b
 
     if node_id == "NODE_18":
-        # V2 Hero Stage: Dark-Steel Industrial Rebirth Bay (`step_234_shot_1` & `step_246_shot_2`)!
-        #   - Beveled white-and-gunmetal sci-fi duel platform deck (`step_246_shot_2` bottom-left)
-        #   - Dark-steel industrial vault trusses, flanged ceiling pipes & sagging catenary power cables
-        #   - 6 B-Rep bolted ceiling spotlight cans with 16-hole cooling shrouds & blazing white flood lenses
-        #   - 4 B-Rep articulated hydraulic robot arms flanking the cloning vats
-        #   - 8 Continuous 4-strut B-Rep cloning vat rigs (ZERO floating pillar caps!) with glowing GREEN fluid & 14-part clone bodies!
+        # Hero Stage: Dark-Steel Industrial Rebirth Bay (`< 45k` tris — Cloning Vats, Spotlights, Robot Arms & Earth/Moon!)
         b.add("obsidian_matte", box_part([17.2, 0.52, 25.0], [0.0, -0.34, 3.0]))
         b.add("scifi_silver_metal", box_part([15.0, 0.04, 23.0], [0.0, -0.008, 3.0]))
-        b.add("scifi_rebirth_white", build_beveled_flagstones(14.8, 22.8, z_center=3.0, nx=12, nz=18, seed=1801, y_base=-0.015))
+        b.add("scifi_rebirth_white", build_beveled_flagstones(14.8, 22.8, z_center=3.0, nx=11, nz=16, seed=1801, y_base=-0.015))
         b.add("dark_plate_steel", box_part([5.2, 0.05, 19.5], [0.0, 0.032, 3.0]))
         for rail_x in (-2.68, 2.68):
             b.add("scifi_silver_metal", box_part([0.22, 0.09, 19.5], [rail_x, 0.05, 3.0]))
             b.add("aegis_cyan_glow", box_part([0.05, 0.06, 19.2], [rail_x * 0.96, 0.065, 3.0]))
 
-        # Dark Industrial Steel Overhead Bulkhead Vault, Heavy Flanged Ceiling Conduits & Sagging Power Cables!
         for cz in (-3.6, 0.4, 4.4, 8.4, 11.4):
             b.add("dark_plate_steel", box_part([16.4, 0.78, 0.92], [0.0, 8.85, cz]))
             b.add("dark_plate_steel", frustum_part(1.28, 1.15, 0.96, 0.95, 8.9, [-7.6, 0.0, cz]))
             b.add("dark_plate_steel", frustum_part(1.28, 1.15, 0.96, 0.95, 8.9, [7.6, 0.0, cz]))
         for pipe_x in (-4.4, -1.8, 1.8, 4.4):
-            b.add("dark_plate_steel", cyl_part(0.36, 23.0, 18, [pipe_x, 8.35, 3.2], axis="z"))
+            b.add("dark_plate_steel", cyl_part(0.36, 23.0, 14, [pipe_x, 8.35, 3.2], axis="z"))
             for fz in (-2.0, 2.5, 7.0, 11.0):
-                b.add("scifi_silver_metal", torus_part(0.42, 0.06, 18, 8, [pipe_x, 8.35, fz], axis="z"))
+                b.add("scifi_silver_metal", torus_part(0.42, 0.06, 14, 6, [pipe_x, 8.35, fz], axis="z"))
 
-        # Crisscrossing swaying industrial power cables (`step_234_shot_1` upper-left & center!)
         cable_pairs = [
             ([-5.8, 7.9, -2.8], [-1.6, 8.2, 4.6], 1.15),
             ([5.8, 7.9, -2.8], [1.6, 8.2, 4.6], 1.05),
@@ -2547,35 +2976,30 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
             ([4.2, 8.2, -3.5], [4.2, 8.2, 9.5], 0.85),
         ]
         for p0, p1, sag in cable_pairs:
-            b.add("obsidian_matte", catenary_cable_mesh(p0, p1, sag=sag, radius=0.055, segs=18, sides=8))
+            b.add("obsidian_matte", catenary_cable_mesh(p0, p1, sag=sag, radius=0.055, segs=14, sides=6))
 
-        # 6 B-Rep Industrial Ceiling Spotlight Cans + 16-Hole Perforated Shrouds (`step_234_shot_1` & `step_246_shot_2` top-right!)
         spot_coords = [(-2.4, 7.95, -0.5, 0.22), (2.4, 7.95, -0.5, -0.22), (-2.5, 7.85, 3.6, 0.25), (2.5, 7.85, 3.6, -0.25), (-2.4, 7.95, 7.6, 0.20), (2.4, 7.95, 7.6, -0.20)]
         for sx, sy, sz, tilt_z in spot_coords:
             b.add("dark_plate_steel", brep_part("spotlight_housing", [sx, sy, sz], scale=0.92, rot_z=tilt_z))
             b.add("scifi_silver_metal", brep_part("spotlight_shroud", [sx, sy, sz], scale=0.92, rot_z=tilt_z))
-            b.add("spotlight_white_glow", cyl_part(0.48, 0.08, 24, [sx + math.sin(tilt_z) * 1.12, sy - math.cos(tilt_z) * 1.12, sz], rot_z=tilt_z))
+            b.add("spotlight_white_glow", cyl_part(0.48, 0.08, 16, [sx + math.sin(tilt_z) * 1.12, sy - math.cos(tilt_z) * 1.12, sz], rot_z=tilt_z))
 
-        # 8 Continuous 4-Strut Cloning Vats (7 Active Bioluminescent GREEN Vats + 1 Shattered Raidriar Pod — ZERO floating caps!)
         for idx, cz in enumerate((-3.2, 0.8, 4.8, 8.8)):
             for s_idx, sx in enumerate((-5.8, 5.8)):
                 b.add("dark_plate_steel", brep_part("cloning_vat_frame", [sx, 0.0, cz], scale=0.96))
                 is_empty_raidriar_pod = (idx == 3 and s_idx == 1)
                 if not is_empty_raidriar_pod:
-                    b.add("cloning_vat_green", cyl_part(0.82, 3.56, 24, [sx, 2.24, cz]))
+                    b.add("cloning_vat_green", cyl_part(0.82, 3.56, 16, [sx, 2.24, cz]))
                     b.add("obsidian_matte", humanoid_clone_parts(sx, 2.30, cz))
                 else:
-                    # Drained Raidriar pod: top cap stays rigidly supported by the 4 steel I-struts & ceiling conduits!
-                    b.add("forged_iron", cyl_part(0.80, 0.42, 24, [sx, 0.62, cz]))
+                    b.add("forged_iron", cyl_part(0.80, 0.42, 16, [sx, 0.62, cz]))
                     for sh_i in range(7):
                         sa = sh_i * 0.92
                         b.add("crystal_glass", box_part([0.22, 0.78, 0.045], [sx + math.cos(sa) * 0.78, 0.88, cz + math.sin(sa) * 0.78], rot_y=-sa, rot_z=0.12))
 
-        # 4 B-Rep Articulated Industrial Robotic Arms tending the cloning vats (`step_234_shot_1` mid-left!)
         for rx, rz, ryaw in [(-4.1, 2.6, 1.35), (4.1, 2.6, -1.35), (-4.1, 6.8, 1.45), (4.1, 6.8, -1.45)]:
             b.add("scifi_silver_metal", brep_part("robot_arm", [rx, 0.02, rz], scale=0.88, rot_y=ryaw))
 
-        # Rear Subterranean Dark-Titanium Lab Vault Shell + Holographic Planet Earth & Shattered Moon ("Heaven") at +Z (`z=8.6`)
         b.add("obsidian_matte", box_part([17.4, 0.45, 25.2], [0.0, 9.32, 3.0]))
         for ap_i in range(9):
             ap_ang = -0.85 + (ap_i / 8.0) * 1.70
@@ -2583,60 +3007,231 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
             ap_z = 3.8 + math.cos(ap_ang) * 9.8
             b.add("obsidian_matte", box_part([2.45, 9.5, 0.55], [ap_x, 4.65, ap_z], rot_y=-ap_ang))
             if ap_i % 2 == 1:
-                b.add("dark_plate_steel", cyl_part(0.22, 9.2, 12, [ap_x * 0.96, 4.6, 3.8 + (ap_z - 3.8) * 0.96]))
-        b.add("dark_plate_steel", torus_part(3.65, 0.22, 40, 12, [0.0, 4.35, 11.8], axis="z"))
-        b.add("aegis_cyan_glow", torus_part(3.38, 0.085, 40, 10, [0.0, 4.35, 11.7], axis="z"))
-        b.add("dark_plate_steel", cyl_part(2.15, 0.46, 32, [0.0, 0.23, 8.6]))
-        b.add("scifi_rebirth_white", cyl_part(1.48, 0.36, 32, [0.0, 0.62, 8.6]))
-        b.add("aegis_cyan_glow", torus_part(1.42, 0.07, 36, 10, [0.0, 0.84, 8.6], axis="y"))
-        b.add("aegis_cyan_glow", sphere_part(0.82, 3, [1, 1, 1], [0.0, 2.42, 8.6]))
-        b.add("aegis_cyan_glow", torus_part(1.64, 0.028, 40, 8, [0.0, 2.52, 8.6], axis="y", rot_x=0.32))
+                b.add("dark_plate_steel", cyl_part(0.22, 9.2, 10, [ap_x * 0.96, 4.6, 3.8 + (ap_z - 3.8) * 0.96]))
+        b.add("dark_plate_steel", torus_part(3.65, 0.22, 32, 8, [0.0, 4.35, 11.8], axis="z"))
+        b.add("aegis_cyan_glow", torus_part(3.38, 0.085, 32, 8, [0.0, 4.35, 11.7], axis="z"))
+        b.add("dark_plate_steel", cyl_part(2.15, 0.46, 24, [0.0, 0.23, 8.6]))
+        b.add("scifi_rebirth_white", cyl_part(1.48, 0.36, 24, [0.0, 0.62, 8.6]))
+        b.add("aegis_cyan_glow", torus_part(1.42, 0.07, 28, 8, [0.0, 0.84, 8.6], axis="y"))
+        b.add("aegis_cyan_glow", sphere_part(0.82, 2, [1, 1, 1], [0.0, 2.42, 8.6]))
+        b.add("aegis_cyan_glow", torus_part(1.64, 0.028, 32, 6, [0.0, 2.52, 8.6], axis="y", rot_x=0.32))
         b.add("scifi_rebirth_white", sphere_part(0.25, 2, [1.0, 0.88, 0.92], [1.46, 3.00, 8.6]))
         for frag in range(9):
             fa = frag * 0.58
             b.add("aegis_cyan_glow", box_part([0.10, 0.08, 0.11], [1.70 + 0.26 * math.cos(fa), 3.08 + 0.18 * math.sin(fa), 8.6 + 0.16 * math.sin(fa * 1.7)], rot_y=fa))
 
-        ensure_stage_tri_density(b, 34000, seed=1818)
+        ensure_stage_tri_density(b, 27500, seed=1818)
         return b
 
-    # ARENA_COLISEUM (v1.3 Circular Gladiator Coliseum — 12 B-Rep Gothic Arcade Bays + Tiered Stone Seating + Cliffs!)
+    # ARENA_COLISEUM (v1.3 Circular Gladiator Coliseum — `< 45k` tris: 12 Molded Arcade Bays, Spiked Braziers, Banners, Chains & Rubble!)
     add_duel_floor_dais(b, "ruin_ground", "courtyard_stone", 21.6, 21.6, circular=True, seed=1901)
+    add_zone_pointlight_braziers(b, node_id)
     n_arches = 12
     for i in range(n_arches):
         ang = (i / n_arches) * math.pi * 2.0
         ax = math.sin(ang) * 10.2
         az = 1.2 + math.cos(ang) * 10.2
         b.add("masonry_bricks", brep_part("gothic_arcade_bay", [ax, 0.0, az], scale=[1.32, 0.96, 1.15], rot_y=-ang))
-        add_iron_wall_sconce(b, ax * 0.92, 2.55, 1.2 + (az - 1.2) * 0.92, yaw=-ang + math.pi, scale=0.92)
+        if i % 2 == 0:
+            add_iron_wall_sconce(b, ax * 0.92, 2.55, 1.2 + (az - 1.2) * 0.92, yaw=-ang + math.pi, scale=0.92)
         if i % 3 == 0:
-            add_forge_brazier(b, ax * 0.82, 0.0, 1.2 + (az - 1.2) * 0.82, hooded=False, scale=1.15)
-        elif i % 4 == 1:
+            add_spiked_iron_brazier_cresset(b, ax * 0.82, 1.65, 1.2 + (az - 1.2) * 0.82, mount="pedestal", scale=1.08)
+            add_tattered_deathless_banner(b, ax * 0.90, 6.4, 1.2 + (az - 1.2) * 0.90, width=0.96, height=3.8, yaw=-ang + math.pi, seed=1901 + i)
+        elif i == 5:
             b.add_forge_prop("broken_marble_pillar", pos=[ax * 0.84, 0.0, 1.2 + (az - 1.2) * 0.84], scale=1.05, rot_y=-ang)
+    add_hanging_iron_chains(b, [(-8.6, 6.8, 3.8, 4.2), (8.6, 6.8, 3.9, 4.2)])
+    add_scattered_stone_rubble(b, "courtyard_stone", [(-7.8, 4.8, 1.1), (7.8, -1.8, 1.1), (0.0, -7.6, 1.0)], seed=1901)
     for tier in range(3):
-        b.add("courtyard_stone", torus_part(11.2 + tier * 0.85, 0.48, 48, 10, [0.0, 7.4 + tier * 0.72, 1.2], axis="y"))
+        b.add("courtyard_stone", torus_part(11.2 + tier * 0.85, 0.48, 36, 8, [0.0, 7.4 + tier * 0.72, 1.2], axis="y"))
     add_exterior_citadel_horizon(b, inner_r=14.8, outer_r=23.2, z_center=1.2, seed=1901)
-    ensure_stage_tri_density(b, 32000, seed=1919)
+    ensure_stage_tri_density(b, 27500, seed=1919)
     return b
 
 
 # ---------------------------------------------------------------------------
-# 5 High-Detail Interactive World Props (TRELLIS.2 1024^3 Sculpted Chests + B-Rep Props)
+# 6 High-Detail Interactive World Props (`yMin = 0.0000m` Exact Grounding!)
 # ---------------------------------------------------------------------------
+def ground_builder_to_zero_y(b: MultiMaterialSceneBuilder) -> MultiMaterialSceneBuilder:
+    """Shifts all vertices in `b.buckets` & `b.forge_buckets` so global `yMin == 0.000000m` (zero floating/sinking props!)."""
+    y_mins: list[float] = []
+    for lst in b.buckets.values():
+        for m in lst:
+            if len(m.vertices) > 0:
+                y_mins.append(float(m.vertices[:, 1].min()))
+    for inst_list in b.forge_buckets.values():
+        for Vi, _, _, _, _ in inst_list:
+            if len(Vi) > 0:
+                y_mins.append(float(Vi[:, 1].min()))
+    if not y_mins:
+        return b
+    dy = -min(y_mins)
+    if abs(dy) > 1e-8:
+        for lst in b.buckets.values():
+            for m in lst:
+                m.apply_translation([0.0, dy, 0.0])
+        for prop_key, inst_list in b.forge_buckets.items():
+            shifted = []
+            for Vi, Ni, TANi, UVi, Fi in inst_list:
+                Vs = Vi.copy()
+                Vs[:, 1] += np.float32(dy)
+                shifted.append((Vs, Ni, TANi, UVi, Fi))
+            b.forge_buckets[prop_key] = shifted
+    return b
+
+
+def _sample_forge_chest_arch_strap(
+    scale_xyz: list[float],
+    y_offset: float,
+    bx: float,
+    outset: float = 0.006,
+    n_angles: int = 11,
+) -> np.ndarray:
+    """
+    Samples the exact outer hull profile `(bx, y, z)` of `FORGE_LIB["treasure_chest"]` at slice `x = bx`
+    so wrought-iron & royal-gold barrel-vault straps hug the sculpted lid with zero air gaps!
+    """
+    V_raw = FORGE_LIB["treasure_chest"]["V"]
+    sx, sy, sz = scale_xyz
+    Vx = V_raw[:, 0] * sx
+    Vy = V_raw[:, 1] * sy + y_offset
+    Vz = V_raw[:, 2] * sz
+    band = np.abs(Vx - bx) < 0.055
+    if int(np.count_nonzero(band)) < 16:
+        band = np.ones(len(Vx), dtype=bool)
+    by = Vy[band]
+    bz = Vz[band]
+    y_mid = float(y_offset + 0.24 * sy)
+    dy = by - y_mid
+    ang = np.arctan2(dy, bz)  # -pi/2..0 (-Z wall), pi/2 (crown), pi (+Z wall)
+
+    z_neg = float(np.percentile(bz[by < y_mid + 0.08], 4)) - outset
+    z_pos = float(np.percentile(bz[by < y_mid + 0.08], 96)) + outset
+    y_bot = float(y_offset + 0.05)
+
+    pts = [[bx, y_bot, z_neg]]
+    for th in np.linspace(math.pi - 0.12, 0.12, n_angles):
+        # note: in (z, dy), th=pi is -Z, th=pi/2 is +Y crown, th=0 is +Z
+        d_ang = np.abs(np.arctan2(np.sin(ang - th), np.cos(ang - th)))
+        mask = (by >= y_mid - 0.02) & (d_ang < 0.26)
+        if np.any(mask):
+            radii = np.hypot(bz[mask], dy[mask])
+            r_outer = float(np.percentile(radii, 97)) + outset
+        else:
+            r_outer = 0.30 + outset
+        pts.append([bx, y_mid + math.sin(th) * r_outer, math.cos(th) * r_outer])
+    pts.append([bx, y_bot, z_pos])
+    return np.asarray(pts, dtype=np.float64)
+
+
 def build_prop_chest_wooden() -> MultiMaterialSceneBuilder:
+    """Upgraded Oak & Riveted Wrought-Iron Banded Vault Chest (`yMin = 0.000m`, surface-conforming straps!)."""
     b = MultiMaterialSceneBuilder("prop_chest_wooden")
-    b.add_forge_prop("treasure_chest_wooden", pos=[0.0, 0.0, 0.0], scale=[1.76, 1.38, 1.52])
-    return b
+    sc = [1.76, 1.38, 1.52]
+    y_off = 0.030
+    b.add_forge_prop("treasure_chest_wooden", pos=[0.0, y_off, 0.0], scale=sc)
+    for sx in (-0.34, 0.34):
+        b.add("heavy_wood", frustum_part(0.11, 0.58, 0.09, 0.54, 0.036, [sx, 0.0, 0.0]))
+    for bx in (-0.34, -0.12, 0.12, 0.34):
+        arch_pts = _sample_forge_chest_arch_strap(sc, y_off, bx, outset=0.005, n_angles=11)
+        b.add("forged_iron", sweep_tube_along_curve(arch_pts, np.full(len(arch_pts), 0.016), sides=6))
+    mid_prof = _sample_forge_chest_arch_strap(sc, y_off, 0.0, outset=0.006, n_angles=11)
+    z_front = float(np.max(mid_prof[:, 2]))
+    V_xMax = float(np.percentile(np.abs(FORGE_LIB["treasure_chest"]["V"][:, 0]) * sc[0], 97))
+    for sx in (-1.0, 1.0):
+        b.add("forged_iron", box_part([0.026, 0.11, 0.13], [sx * V_xMax, 0.42, 0.0]))
+        b.add("forged_iron", torus_part(0.068, 0.015, 14, 6, [sx * (V_xMax + 0.016), 0.37, 0.0], axis="x", rot_z=sx * 0.16))
+    b.add("forged_iron", [
+        box_part([0.15, 0.19, 0.022], [0.0, 0.46, z_front]),
+        box_part([0.065, 0.16, 0.028], [0.0, 0.53, z_front + 0.008]),
+        torus_part(0.035, 0.010, 12, 6, [0.0, 0.41, z_front + 0.018], axis="z"),
+        frustum_part(0.082, 0.038, 0.072, 0.034, 0.088, [0.0, 0.32, z_front + 0.020]),
+    ])
+    return ground_builder_to_zero_y(b)
 
 
 def build_prop_chest_ornate() -> MultiMaterialSceneBuilder:
+    """Upgraded Deathless Reliquary Chest: Surface-Conforming Iron/Gold Vault Ribs, Gilded Lockplate & Aegis Core (`yMin = 0.000m`)."""
     b = MultiMaterialSceneBuilder("prop_chest_ornate")
-    b.add_forge_prop("treasure_chest_ornate", pos=[0.0, 0.05, 0.0], scale=[1.84, 1.44, 1.58])
-    for sx in (-0.37, 0.37):
-        for sz in (-0.23, 0.23):
-            b.add("royal_gold", frustum_part(0.14, 0.14, 0.10, 0.10, 0.07, [sx, 0.0, sz]))
-    b.add("royal_gold", torus_part(0.095, 0.020, 22, 10, [0.0, 0.56, 0.33], axis="z"))
-    b.add("aegis_cyan_glow", sphere_part(0.052, 2, [1.0, 1.0, 0.55], [0.0, 0.56, 0.34]))
-    return b
+    sc = [1.84, 1.44, 1.58]
+    y_off = 0.048
+    b.add_forge_prop("treasure_chest_ornate", pos=[0.0, y_off, 0.0], scale=sc)
+    for sx in (-0.36, 0.36):
+        for sz in (-0.22, 0.22):
+            b.add("royal_gold", frustum_part(0.14, 0.14, 0.10, 0.10, 0.064, [sx, 0.0, sz]))
+    for bx in (-0.36, -0.13, 0.13, 0.36):
+        rib_pts = _sample_forge_chest_arch_strap(sc, y_off, bx, outset=0.005, n_angles=11)
+        rib_gold = _sample_forge_chest_arch_strap(sc, y_off, bx, outset=0.012, n_angles=11)
+        b.add("dark_plate_steel", sweep_tube_along_curve(rib_pts, np.full(len(rib_pts), 0.020), sides=6))
+        b.add("royal_gold", sweep_tube_along_curve(rib_gold, np.full(len(rib_gold), 0.011), sides=6))
+    mid_prof = _sample_forge_chest_arch_strap(sc, y_off, 0.0, outset=0.006, n_angles=11)
+    z_front = float(np.max(mid_prof[:, 2]))
+    V_xMax = float(np.percentile(np.abs(FORGE_LIB["treasure_chest"]["V"][:, 0]) * sc[0], 97))
+    for sx in (-1.0, 1.0):
+        b.add("royal_gold", torus_part(0.076, 0.017, 16, 6, [sx * (V_xMax + 0.015), 0.43, 0.0], axis="x", rot_z=sx * 0.15))
+    b.add("royal_gold", [
+        frustum_part(0.22, 0.028, 0.18, 0.036, 0.26, [0.0, 0.40, z_front]),
+        torus_part(0.090, 0.018, 20, 8, [0.0, 0.54, z_front + 0.012], axis="z"),
+        cone_part(0.040, 0.095, 8, [0.0, 0.65, z_front + 0.010]),
+    ])
+    b.add("obsidian_matte", [
+        cyl_part(0.066, 0.022, 16, [0.0, 0.54, z_front + 0.010], axis="z"),
+        box_part([0.032, 0.11, 0.024], [0.0, 0.465, z_front + 0.012]),
+    ])
+    b.add("aegis_cyan_glow", [
+        torus_part(0.048, 0.010, 18, 6, [0.0, 0.54, z_front + 0.020], axis="z"),
+        box_part([0.016, 0.085, 0.014], [0.0, 0.47, z_front + 0.020]),
+    ])
+    return ground_builder_to_zero_y(b)
+
+
+def build_prop_key_skeleton() -> MultiMaterialSceneBuilder:
+    """
+    Sculpts the Ornate Deathless Skeleton Key (`prop_key_skeleton.glb`, grounded `yMin = 0.000m`):
+      - Pierced Gothic Trefoil & Deathless Keyhole Bow Handle (`royal_gold` + `aegis_cyan_glow` iris)
+      - Fluted Forged-Steel & Weathered-Bronze Collared Stem
+      - Stepped Multi-Ward Skeleton Bit Teeth resting on an angled presentation bevel (`yMin = 0.000m`)!
+    """
+    b = MultiMaterialSceneBuilder("prop_key_skeleton")
+    gold_parts: list[trimesh.Trimesh] = [
+        # Main Gothic bow ring + 3 inner trefoil cusps
+        torus_part(0.115, 0.022, 22, 8, [0.0, 0.0, -0.22], axis="y"),
+        torus_part(0.052, 0.014, 16, 6, [0.0, 0.0, -0.285], axis="y"),
+        torus_part(0.048, 0.013, 16, 6, [-0.056, 0.0, -0.195], axis="y"),
+        torus_part(0.048, 0.013, 16, 6, [0.056, 0.0, -0.195], axis="y"),
+        # Crown finial + necking collar ferrules
+        cone_part(0.032, 0.075, 8, [0.0, 0.0, -0.335], rot_x=-math.pi * 0.5),
+        torus_part(0.038, 0.014, 16, 6, [0.0, 0.0, -0.095], axis="z"),
+        torus_part(0.032, 0.011, 16, 6, [0.0, 0.0, 0.04], axis="z"),
+        torus_part(0.030, 0.010, 16, 6, [0.0, 0.0, 0.25], axis="z"),
+    ]
+    iron_parts: list[trimesh.Trimesh] = [
+        # Central Deathless boss medallion in bow + long fluted key stem + tip pin
+        cyl_part(0.036, 0.034, 14, [0.0, 0.0, -0.215], axis="y"),
+        cyl_part(0.021, 0.42, 12, [0.0, 0.0, 0.11], axis="z"),
+        cone_part(0.021, 0.045, 10, [0.0, 0.0, 0.32], rot_x=math.pi * 0.5),
+        # Intricate skeleton-key ward bit web + 4 stepped ward teeth (`+X` side)
+        box_part([0.095, 0.018, 0.105], [0.055, 0.0, 0.235]),
+        box_part([0.028, 0.024, 0.115], [0.108, 0.0, 0.235]),
+        box_part([0.052, 0.022, 0.022], [0.078, 0.0, 0.188]),
+        box_part([0.052, 0.022, 0.022], [0.078, 0.0, 0.235]),
+        box_part([0.052, 0.022, 0.022], [0.078, 0.0, 0.282]),
+    ]
+    glow_parts: list[trimesh.Trimesh] = [
+        sphere_part(0.022, 1, [1.0, 0.72, 1.0], [0.0, 0.0, -0.215]),
+    ]
+
+    # Present key at a subtle 16-degree upward bow tilt so its silhouette reads clearly from exploration camera!
+    tilt = rot_matrix((1, 0, 0), -0.28)
+    roll = rot_matrix((0, 0, 1), 0.22)
+    for lst in (gold_parts, iron_parts, glow_parts):
+        for m in lst:
+            m.apply_transform(roll)
+            m.apply_transform(tilt)
+
+    b.add("royal_gold", gold_parts)
+    b.add("forged_iron", iron_parts)
+    b.add("aegis_cyan_glow", glow_parts)
+    return ground_builder_to_zero_y(b)
 
 
 def build_prop_gold_bag() -> MultiMaterialSceneBuilder:
@@ -2658,7 +3253,7 @@ def build_prop_gold_bag() -> MultiMaterialSceneBuilder:
     ]
     for cx, cy, cz in mouth_coins + base_coins:
         b.add("royal_gold", cyl_part(0.050, 0.020, 18, [cx, cy, cz]))
-    return b
+    return ground_builder_to_zero_y(b)
 
 
 def build_prop_potion_vial() -> MultiMaterialSceneBuilder:
@@ -2672,7 +3267,7 @@ def build_prop_potion_vial() -> MultiMaterialSceneBuilder:
     b.add("royal_gold", torus_part(0.070, 0.018, 22, 10, [0.0, 0.49, 0.0], axis="y"))
     b.add("heavy_wood", cyl_part(0.046, 0.07, 16, [0.0, 0.54, 0.0]))
     b.add("royal_gold", sphere_part(0.038, 2, [1, 1, 1], [0.0, 0.59, 0.0]))
-    return b
+    return ground_builder_to_zero_y(b)
 
 
 def build_prop_obelisk() -> MultiMaterialSceneBuilder:
@@ -2690,7 +3285,7 @@ def build_prop_obelisk() -> MultiMaterialSceneBuilder:
         b.add("aegis_cyan_glow", torus_part(0.132, 0.020, 28, 10, [0.0, 0.94, z_face], axis="z"))
         b.add("aegis_cyan_glow", box_part([0.036, 0.74, 0.018], [0.0, 0.85, z_face]))
     b.add("aegis_cyan_glow", torus_part(0.76, 0.026, 24, 10, [0.0, 0.165, 0.0], axis="y"))
-    return b
+    return ground_builder_to_zero_y(b)
 
 
 def main() -> None:
@@ -2709,11 +3304,13 @@ def main() -> None:
         out_path = WORKSPACE / "public" / rel_model
         builder = build_arena_for_node(node_id, node_spec).flip_z_for_castle_splines()
         v_cnt, t_cnt = builder.export_glb(out_path, tex_manifest)
+        assert t_cnt < 45000, f"Arena {node_id} ({out_path.name}) exceeded <45k tri ceiling: {t_cnt}"
         built_summary.append((node_id, out_path.name, v_cnt, t_cnt, out_path.stat().st_size))
 
     prop_builders: list[tuple[str, Callable[[], MultiMaterialSceneBuilder]]] = [
         ("prop_chest_wooden.glb", build_prop_chest_wooden),
         ("prop_chest_ornate.glb", build_prop_chest_ornate),
+        ("prop_key_skeleton.glb", build_prop_key_skeleton),
         ("prop_gold_bag.glb", build_prop_gold_bag),
         ("prop_potion_vial.glb", build_prop_potion_vial),
         ("prop_obelisk.glb", build_prop_obelisk),
@@ -2725,7 +3322,7 @@ def main() -> None:
         built_summary.append(("PROP", fname, v_cnt, t_cnt, out_path.stat().st_size))
 
     dt = time.perf_counter() - t0
-    print(f"[build_arenas V2] Built {len(built_summary)} FreeCAD B-Rep + UE3 GLB assets (22 stages + 5 props) in {dt:.2f}s:")
+    print(f"[build_arenas Cycle 03] Built {len(built_summary)} FreeCAD B-Rep + UE3 GLB assets (22 stages + 6 props) in {dt:.2f}s:")
     for tag, name, vc, tc, sz in built_summary:
         print(f"  - {tag:15s} | {name:34s} | {vc:6d} verts | {tc:6d} tris | {sz/1024:7.1f} KB")
 

@@ -175,8 +175,8 @@ export const CASTLE_NODES = Object.freeze({
     chest: null,
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_01', position: [-3.4, 0.35, 9.2], baseProb: 0.45, panHint: 'Left creek bank rocks during entry pan' },
-      { id: 'anchor_02', position: [2.6, 0.55, 3.8], baseProb: 0.45, panHint: 'Right cobblestone bridge parapet base' }
+      { id: 'anchor_01', position: [-1.55, 0.054, -3.8], baseProb: 0.45, panHint: 'Left bridge flagstones ahead of Siris' },
+      { id: 'anchor_02', position: [1.55, 0.295, -4.4], baseProb: 0.45, panHint: 'Right arched bridge cobblestones' }
     ],
     outgoingLinks: [
       {
@@ -233,15 +233,15 @@ export const CASTLE_NODES = Object.freeze({
       id: 'chest_01',
       chestNumber: 1,
       type: 'free_wooden',
-      position: [-4.6, 0.0, -1.8],
-      panHint: 'Tucked left of the gatehouse stone pillar',
+      position: [-2.6, 0.235, -4.8],
+      panHint: 'Left gatehouse flagstones before the drawbridge arch',
       autoOpenOnVictory: false
     },
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_03', position: [4.8, 3.6, 1.2], baseProb: 0.30, panHint: 'Hanging iron cage high in tree (pan up-right)' },
-      { id: 'anchor_04', position: [3.9, 0.15, 2.4], baseProb: 0.45, panHint: 'Base of Hanging Tree roots' },
-      { id: 'anchor_05', position: [-2.9, 0.25, 5.1], baseProb: 0.45, panHint: 'Left drawbridge chain winch post' }
+      { id: 'anchor_03', position: [2.4, 0.03, -5.8], baseProb: 0.30, panHint: 'Right courtyard flagstones beneath Hanging Tree' },
+      { id: 'anchor_04', position: [-1.5, 0.14, -6.2], baseProb: 0.45, panHint: 'Left gatehouse approach slab' },
+      { id: 'anchor_05', position: [1.4, 0.14, -4.2], baseProb: 0.45, panHint: 'Right drawbridge landing stone' }
     ],
     outgoingLinks: [
       {
@@ -257,7 +257,7 @@ export const CASTLE_NODES = Object.freeze({
         targetNodeId: 'NODE_12',
         label: 'Jump Down Stone Well',
         forkId: 'FORK_A',
-        worldAnchor: [4.6, 0.7, -0.4],
+        worldAnchor: [2.4, 0.9, -4.6],
         condition: 'bloodline_gte_2'
       }
     ]
@@ -296,7 +296,7 @@ export const CASTLE_NODES = Object.freeze({
     chest: null,
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_06', position: [3.2, 0.1, 1.8], baseProb: 0.45, panHint: 'Right side archway shadow' }
+      { id: 'anchor_06', position: [2.2, 0.051, -5.4], baseProb: 0.45, panHint: 'Right side archway flagstones' }
     ],
     outgoingLinks: [
       {
@@ -304,7 +304,7 @@ export const CASTLE_NODES = Object.freeze({
         targetNodeId: 'NODE_03B',
         label: 'Explore Courtyard Balcony',
         forkId: 'COURTYARD_DETOUR',
-        worldAnchor: [5.4, 1.4, -1.2],
+        worldAnchor: [2.6, 1.5, -5.2],
         condition: 'balcony1_not_visited_this_run'
       },
       {
@@ -361,14 +361,14 @@ export const CASTLE_NODES = Object.freeze({
       id: 'chest_02',
       chestNumber: 2,
       type: 'guarded_ornate',
-      position: [0.0, 0.0, -4.2],
-      panHint: 'Directly behind the Balcony 1 Chest Guard',
+      position: [-2.2, 0.054, -5.4],
+      panHint: 'Left loggia flagstones behind the Balcony 1 Chest Guard',
       autoOpenOnVictory: true
     },
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_07', position: [-3.2, 0.2, 2.6], baseProb: 0.45, panHint: 'Left balustrade corner during entry pan' },
-      { id: 'anchor_08', position: [2.4, 0.15, -3.4], baseProb: 0.30, panHint: 'Behind column right of guarded chest' }
+      { id: 'anchor_07', position: [2.2, 0.061, -5.4], baseProb: 0.45, panHint: 'Right balustrade flagstones' },
+      { id: 'anchor_08', position: [1.35, 0.038, -3.8], baseProb: 0.30, panHint: 'Inner right column flagstones' }
     ],
     outgoingLinks: [
       {
@@ -376,7 +376,7 @@ export const CASTLE_NODES = Object.freeze({
         targetNodeId: 'NODE_04',
         label: 'Return to Statue Courtyard',
         forkId: null,
-        worldAnchor: [-3.5, 1.5, 5.0],
+        worldAnchor: [-1.8, 1.5, -5.2],
         condition: 'auto_after_victory'
       }
     ]
@@ -425,15 +425,15 @@ export const CASTLE_NODES = Object.freeze({
       id: 'chest_03',
       chestNumber: 3,
       type: 'free_wooden',
-      position: [7.4, 0.0, -0.5],
-      panHint: 'Hidden behind colonnade pillar — pan camera all the way far right after battle',
+      position: [2.3, 0.038, -4.8],
+      panHint: 'Right colonnade flagstones beside the courtyard statue',
       autoOpenOnVictory: false
     },
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_09', position: [-1.4, 0.3, -4.2], baseProb: 0.45, panHint: 'Base of central sovereign statue pedestal' },
-      { id: 'anchor_10', position: [-6.8, 3.8, -1.0], baseProb: 0.30, panHint: 'High window ledge along left arcade' },
-      { id: 'anchor_11', position: [-3.6, 0.15, -6.8], baseProb: 0.45, panHint: 'Bushes left of stone bridge exit archway' }
+      { id: 'anchor_09', position: [-2.3, 0.041, -5.2], baseProb: 0.45, panHint: 'Left flagstones beside central sovereign statue' },
+      { id: 'anchor_10', position: [1.5, 0.039, -6.2], baseProb: 0.30, panHint: 'Rear right cloister flagstones' },
+      { id: 'anchor_11', position: [-1.35, -0.01, -4.0], baseProb: 0.45, panHint: 'Foreground left courtyard paving' }
     ],
     outgoingLinks: [
       {
@@ -489,9 +489,9 @@ export const CASTLE_NODES = Object.freeze({
     chest: null,
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_12', position: [-3.1, 0.9, 8.2], baseProb: 0.30, panHint: 'Mid-span left gargoyle plinth during walk' },
-      { id: 'anchor_13', position: [3.2, 0.35, 1.5], baseProb: 0.45, panHint: 'Right broken crenelation gap' },
-      { id: 'anchor_14', position: [-2.8, 1.8, -5.8], baseProb: 0.30, panHint: 'Left torch sconce at bridge end' }
+      { id: 'anchor_12', position: [-1.55, 0.029, -4.2], baseProb: 0.30, panHint: 'Left viaduct bridge flagstones' },
+      { id: 'anchor_13', position: [1.35, -0.01, -6.4], baseProb: 0.45, panHint: 'Far right bridge paving before gate' },
+      { id: 'anchor_14', position: [1.65, 0.04, -4.4], baseProb: 0.30, panHint: 'Mid-right viaduct bridge slab' }
     ],
     outgoingLinks: [
       {
@@ -557,14 +557,14 @@ export const CASTLE_NODES = Object.freeze({
       id: 'chest_04',
       chestNumber: 4,
       type: 'free_wooden',
-      position: [-6.8, 0.0, -1.2],
-      panHint: 'Far-left shadowed alcove after defeating the Hall Giant (pan full left)',
+      position: [-2.6, 0.047, -5.8],
+      panHint: 'Left rib-vault hall flagstones beyond the Hall Giant',
       autoOpenOnVictory: false
     },
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_15', position: [5.2, 0.2, 1.8], baseProb: 0.45, panHint: 'Right stone rubble pile' },
-      { id: 'anchor_16', position: [-3.4, 0.15, -5.6], baseProb: 0.45, panHint: 'Base of rear torch column' }
+      { id: 'anchor_15', position: [2.6, 0.039, -6.0], baseProb: 0.45, panHint: 'Right vaulted aisle flagstones' },
+      { id: 'anchor_16', position: [-1.35, 0.062, -6.4], baseProb: 0.45, panHint: 'Rear left torch-lit stone slab' }
     ],
     outgoingLinks: [
       {
@@ -628,8 +628,8 @@ export const CASTLE_NODES = Object.freeze({
     chest: null,
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_17', position: [2.9, 0.6, 5.4], baseProb: 0.45, panHint: 'Half-landing balustrade during upward climb' },
-      { id: 'anchor_18', position: [-3.2, 3.1, -3.5], baseProb: 0.30, panHint: 'Top-left lancet window sill (pan up)' }
+      { id: 'anchor_17', position: [1.8, 0.86, -6.4], baseProb: 0.45, panHint: 'Upper right stair landing flagstones' },
+      { id: 'anchor_18', position: [-1.8, 0.86, -6.4], baseProb: 0.30, panHint: 'Upper left stair landing flagstones' }
     ],
     outgoingLinks: [
       {
@@ -637,7 +637,7 @@ export const CASTLE_NODES = Object.freeze({
         targetNodeId: 'NODE_08',
         label: 'Step onto Upper Balcony',
         forkId: null,
-        worldAnchor: [3.2, 2.5, -6.8],
+        worldAnchor: [2.2, 2.2, -6.8],
         condition: 'always'
       }
     ]
@@ -686,14 +686,14 @@ export const CASTLE_NODES = Object.freeze({
       id: 'chest_05',
       chestNumber: 5,
       type: 'guarded_ornate',
-      position: [-3.4, 0.0, -3.6],
-      panHint: 'Beside high battlement parapet, guarded by Enemy 8',
+      position: [-2.3, 0.02, -5.0],
+      panHint: 'Left battlement terrace flagstones guarded by Enemy 8',
       autoOpenOnVictory: true
     },
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_19', position: [-4.5, 0.2, 1.4], baseProb: 0.45, panHint: 'Near left cliffside parapet ledge' },
-      { id: 'anchor_20', position: [3.6, 0.15, -4.8], baseProb: 0.45, panHint: 'Right of massive upper keep portal frame' }
+      { id: 'anchor_19', position: [2.3, 0.02, -5.0], baseProb: 0.45, panHint: 'Right battlement terrace flagstones' },
+      { id: 'anchor_20', position: [-1.3, 0.039, -6.0], baseProb: 0.45, panHint: 'Left of upper keep portal threshold' }
     ],
     outgoingLinks: [
       {
@@ -750,14 +750,14 @@ export const CASTLE_NODES = Object.freeze({
       id: 'chest_06',
       chestNumber: 6,
       type: 'guarded_ornate',
-      position: [5.2, 0.0, -2.4],
-      panHint: 'Against stonework right of the Elevator Pit after defeating Enemy 9',
+      position: [2.7, 0.02, -6.0],
+      panHint: 'Right atrium stone ring beyond the Elevator Pit',
       autoOpenOnVictory: false
     },
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_21', position: [-5.0, 0.2, 0.8], baseProb: 0.45, panHint: 'Left counterweight gear-pillar base' },
-      { id: 'anchor_22', position: [-2.8, -0.4, -6.6], baseProb: 0.30, panHint: 'Shadows beside downward dungeon stairwell mouth' }
+      { id: 'anchor_21', position: [-2.7, 0.02, -6.0], baseProb: 0.45, panHint: 'Left counterweight stone ring' },
+      { id: 'anchor_22', position: [1.5, 0.034, -6.8], baseProb: 0.30, panHint: 'Rear atrium flagstones' }
     ],
     outgoingLinks: [
       {
@@ -765,7 +765,7 @@ export const CASTLE_NODES = Object.freeze({
         targetNodeId: 'NODE_10',
         label: 'Ride Elevator to Throne Room',
         forkId: 'FORK_D',
-        worldAnchor: [0.0, 0.8, -1.5],
+        worldAnchor: [0.0, 1.1, -3.2],
         condition: 'always'
       },
       {
@@ -773,7 +773,7 @@ export const CASTLE_NODES = Object.freeze({
         targetNodeId: 'NODE_14A',
         label: 'Descend Stairwell to Dungeon',
         forkId: 'FORK_D',
-        worldAnchor: [-3.4, 0.4, -7.8],
+        worldAnchor: [-2.8, 1.1, -7.2],
         condition: 'always'
       }
     ]
@@ -821,8 +821,8 @@ export const CASTLE_NODES = Object.freeze({
     chest: null,
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_23', position: [-4.2, 0.2, 6.8], baseProb: 0.30, panHint: 'Base of second left knight statue on elevator arrival' },
-      { id: 'anchor_24', position: [4.2, 0.2, -3.8], baseProb: 0.45, panHint: 'Right marble column base before grand dais steps' }
+      { id: 'anchor_23', position: [-2.0, -0.01, -6.6], baseProb: 0.30, panHint: 'Left processional marble flagstones before dais' },
+      { id: 'anchor_24', position: [1.8, -0.01, -6.6], baseProb: 0.45, panHint: 'Right processional marble flagstones before dais' }
     ],
     outgoingLinks: [
       {
@@ -889,7 +889,7 @@ export const CASTLE_NODES = Object.freeze({
     chest: null,
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_25', position: [3.4, 0.65, -7.8], baseProb: 0.30, panHint: 'Tucked right beside the steps of the God King Throne' }
+      { id: 'anchor_25', position: [2.3, 0.038, -5.0], baseProb: 0.30, panHint: 'Right sanctuary flagstones before the God King Throne steps' }
     ],
     outgoingLinks: []
   },
@@ -936,8 +936,8 @@ export const CASTLE_NODES = Object.freeze({
     chest: null,
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_26', position: [-4.4, 0.15, 3.2], baseProb: 0.45, panHint: 'Inside left iron-barred prison cell' },
-      { id: 'anchor_27', position: [4.4, 0.15, 1.4], baseProb: 0.45, panHint: 'Inside right iron-barred prison cell' }
+      { id: 'anchor_26', position: [-1.9, -0.01, -6.4], baseProb: 0.45, panHint: 'Left wet cistern flagstones' },
+      { id: 'anchor_27', position: [1.8, -0.01, -6.4], baseProb: 0.45, panHint: 'Right wet cistern flagstones' }
     ],
     outgoingLinks: [
       {
@@ -994,14 +994,14 @@ export const CASTLE_NODES = Object.freeze({
       id: 'chest_07',
       chestNumber: 7,
       type: 'free_wooden',
-      position: [3.5, 0.0, 2.8],
-      panHint: 'Dark right-hand alcove BEFORE engaging Enemy 13 (pan right)',
+      position: [2.1, 0.053, -5.6],
+      panHint: 'Right catacomb corridor flagstones',
       autoOpenOnVictory: false
     },
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_28', position: [-2.4, 0.05, 4.5], baseProb: 0.45, panHint: 'Foreground left iron floor grate' },
-      { id: 'anchor_29', position: [-2.9, 1.7, -5.2], baseProb: 0.30, panHint: 'Torch bracket left of ancient Deathless door' }
+      { id: 'anchor_28', position: [-2.1, 0.044, -5.6], baseProb: 0.45, panHint: 'Left catacomb corridor flagstones' },
+      { id: 'anchor_29', position: [1.35, 0.054, -4.2], baseProb: 0.30, panHint: 'Mid-right iron grate flagstones' }
     ],
     outgoingLinks: [
       {
@@ -1057,13 +1057,13 @@ export const CASTLE_NODES = Object.freeze({
     obelisk: {
       id: 'obelisk_infinity_blade',
       requiredItemId: 'wpn_43', // The Infinity Blade (514,900g Store weapon)
-      position: [0.0, 0.0, -1.5],
+      position: [0.0, 0.22, -1.5],
       lockedInspectionText: 'An ancient stone pedestal carved with a recess shaped like The Infinity Blade.',
       unlockCutsceneId: 'SCENE_07A_OBELISK_ACTIVATE',
       unlocksNodes: ['NODE_15', 'NODE_16', 'NODE_17']
     },
     pickupAnchors: [
-      { id: 'anchor_30', position: [4.8, 0.15, -7.2], baseProb: 0.30, panHint: 'Behind right pillar flanking the rear blast door' }
+      { id: 'anchor_30', position: [2.0, 0.02, -3.6], baseProb: 0.30, panHint: 'Right rotunda conduit floor slab' }
     ],
     outgoingLinks: [
       {
@@ -1071,7 +1071,7 @@ export const CASTLE_NODES = Object.freeze({
         targetNodeId: 'NODE_14B',
         label: 'Climb Stairs to Atrium Elevator',
         forkId: 'DUNGEON_HUB',
-        worldAnchor: [-6.5, 2.0, 2.5],
+        worldAnchor: [-3.2, 1.8, -5.8],
         condition: 'always'
       },
       {
@@ -1087,7 +1087,7 @@ export const CASTLE_NODES = Object.freeze({
         targetNodeId: 'NODE_16',
         label: "Enter Gortoel's Soul Cell (Right)",
         forkId: 'DUNGEON_HUB',
-        worldAnchor: [7.5, 1.8, -5.5],
+        worldAnchor: [3.4, 1.8, -6.5],
         condition: 'obelisk_unlocked_and_gortoel_alive'
       },
       {
@@ -1095,7 +1095,7 @@ export const CASTLE_NODES = Object.freeze({
         targetNodeId: 'NODE_17',
         label: "Enter Ealoseum's Soul Cell (Left)",
         forkId: 'DUNGEON_HUB',
-        worldAnchor: [-7.5, 1.8, -5.5],
+        worldAnchor: [-1.8, 1.8, -7.5],
         condition: 'obelisk_unlocked_and_ealoseum_alive'
       },
       {
@@ -1151,7 +1151,7 @@ export const CASTLE_NODES = Object.freeze({
     chest: null,
     obelisk: null,
     pickupAnchors: [
-      { id: 'anchor_31', position: [2.4, 1.3, 3.6], baseProb: 0.45, panHint: 'Mid-stair wall torch niche' }
+      { id: 'anchor_31', position: [1.6, 0.84, -6.2], baseProb: 0.45, panHint: 'Upper stairwell landing stone' }
     ],
     outgoingLinks: [
       {
@@ -1211,7 +1211,7 @@ export const CASTLE_NODES = Object.freeze({
       id: 'chest_08',
       chestNumber: 8,
       type: 'guarded_ornate',
-      position: [2.8, 0.0, -4.5],
+      position: [2.3, 0.041, -4.8],
       panHint: 'Soul Cell reward chest unlocked upon defeating Kuero',
       autoOpenOnVictory: false
     },
@@ -1223,7 +1223,7 @@ export const CASTLE_NODES = Object.freeze({
         targetNodeId: 'NODE_14A',
         label: 'Return to Obelisk Chamber',
         forkId: null,
-        worldAnchor: [0, 1.5, 7.5],
+        worldAnchor: [0, 1.5, -6.5],
         condition: 'always'
       }
     ]
@@ -1247,7 +1247,7 @@ export const CASTLE_NODES = Object.freeze({
       bobFreqHz: 1.9,
       bobAmpY: 0.024,
       controlPoints: [[0, 1.72, 9.8], [0, 1.72, 5.8], [0, 1.72, 2.3]],
-      lookAtPoints: [[0, 3.0, -2.5], [0, 2.7, -2.8], [0, 2.5, -2.9]]
+      lookAtPoints: [[0, 3.0, -2.5], [0, 2.5, -2.8], [0, 2.05, -2.9]]
     },
     panLimits: {
       walkYawDeg: 22,
@@ -1275,7 +1275,7 @@ export const CASTLE_NODES = Object.freeze({
       id: 'chest_09',
       chestNumber: 9,
       type: 'guarded_ornate',
-      position: [-3.4, 0.0, -5.2],
+      position: [-2.6, 0.02, -6.0],
       panHint: 'Soul Cell reward chest unlocked upon defeating Gortoel',
       autoOpenOnVictory: false
     },
@@ -1287,7 +1287,7 @@ export const CASTLE_NODES = Object.freeze({
         targetNodeId: 'NODE_14A',
         label: 'Return to Obelisk Chamber',
         forkId: null,
-        worldAnchor: [0, 1.5, 8.5],
+        worldAnchor: [0, 1.6, -6.8],
         condition: 'always'
       }
     ]
@@ -1339,7 +1339,7 @@ export const CASTLE_NODES = Object.freeze({
       id: 'chest_10',
       chestNumber: 10,
       type: 'guarded_ornate',
-      position: [3.2, 0.0, -4.8],
+      position: [2.2, 0.03, -5.4],
       panHint: 'Soul Cell reward chest unlocked upon defeating Ealoseum',
       autoOpenOnVictory: false
     },
@@ -1351,7 +1351,7 @@ export const CASTLE_NODES = Object.freeze({
         targetNodeId: 'NODE_14A',
         label: 'Return to Obelisk Chamber',
         forkId: null,
-        worldAnchor: [0, 1.5, 8.0],
+        worldAnchor: [0, 1.5, -6.5],
         condition: 'always'
       }
     ]

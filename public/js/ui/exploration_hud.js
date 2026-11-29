@@ -111,8 +111,13 @@ export class ExplorationHUD {
       node.style.top = `${clampPct(path.screenY ?? 0.52)}%`;
       node.style.zIndex = "4";
       node.innerHTML = `
-        <div class="ib-blue-path-ring"><span style="color:#fff;font-size:1.3rem;font-weight:900;">▲</span></div>
-        <div style="margin-top:5px;padding:2px 8px;border-radius:4px;background:rgba(6,10,18,0.86);color:var(--ib-shield-soft);font-family:var(--ib-font-display);font-size:0.72rem;font-weight:800;white-space:nowrap;">
+        <div class="ib-blue-path-ring">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="#eefaff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9,18 16,10 23,18" />
+            <polyline points="11,24 16,18 21,24" opacity="0.72" />
+          </svg>
+        </div>
+        <div class="ib-path-plate">
           ${escapeHtml(path.label || "ADVANCE")}
         </div>
       `;
@@ -173,8 +178,16 @@ export class ExplorationHUD {
       engageNode.style.top = `${ty}%`;
       engageNode.style.zIndex = "4";
       engageNode.innerHTML = `
-        <div class="ib-engage-reticle" title="Engage Titan">⚔</div>
-        <div style="margin-top:5px;padding:2px 9px;border-radius:4px;background:rgba(16,8,10,0.88);border:1px solid #ff6b6b;color:#fff;font-family:var(--ib-font-display);font-weight:800;font-size:0.74rem;white-space:nowrap;">
+        <div class="ib-engage-reticle" title="Engage Titan">
+          <svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke-linecap="round">
+            <circle cx="20" cy="20" r="16" stroke="rgba(255,214,132,0.55)" stroke-width="1.2" stroke-dasharray="5 4" />
+            <line x1="10" y1="30" x2="30" y2="10" stroke="#fff6ec" stroke-width="2.8" />
+            <line x1="11" y1="23" x2="17" y2="29" stroke="#ffd27d" stroke-width="2.4" />
+            <line x1="30" y1="30" x2="10" y2="10" stroke="#fff6ec" stroke-width="2.8" />
+            <line x1="29" y1="23" x2="23" y2="29" stroke="#ffd27d" stroke-width="2.4" />
+          </svg>
+        </div>
+        <div class="ib-engage-plate">
           ${escapeHtml(tp.name)} • LVL ${tp.level}
         </div>
       `;

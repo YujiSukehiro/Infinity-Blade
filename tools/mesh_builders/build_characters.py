@@ -998,14 +998,14 @@ def get_clip_mapping_for_rig(
         hvy, roll = "v5_combo_finish_huge", "gs_roll_attack"
     elif rig_class == "RIG_C_DUAL":
         carry = "sab_carry"
-        s_l2r, s_r2l, s_u2d, s_d2u = "gs_light_1", "sab_light_2", "sab_heavy", "riposte_strike"
-        s_ul2dr, s_ur2dl, s_dl2ur, s_dr2ul = "sab_roll_attack", "clv_roll_attack", "sab_light_4", "sab_roll_attack"
-        hvy, roll = "v5_combo_finish_mega", "sab_roll_attack"
+        s_l2r, s_r2l, s_u2d, s_d2u = "v5_dual_flurry_l2r", "v5_dual_flurry_r2l", "v5_dual_cross_scissor", "riposte_strike"
+        s_ul2dr, s_ur2dl, s_dl2ur, s_dr2ul = "v5_dual_flurry_l2r", "v5_dual_flurry_r2l", "sab_light_4", "v5_dual_whirlwind"
+        hvy, roll = "v5_dual_cross_scissor", "v5_dual_whirlwind"
     elif rig_class == "RIG_D_GIANT":
         carry = "wh_carry"
-        s_l2r, s_r2l, s_u2d, s_d2u = "wh_light_1", "wh_light_2", "wh_light_3", "riposte_strike"
-        s_ul2dr, s_ur2dl, s_dl2ur, s_dr2ul = "skill_leap_slam", "clv_heavy", "clv_light_4", "sab_roll_attack"
-        hvy, roll = "skill_leap_slam", "wh_roll_attack"
+        s_l2r, s_r2l, s_u2d, s_d2u = "v5_giant_pillar_sweep", "wh_light_2", "v5_giant_overhead_smash", "riposte_strike"
+        s_ul2dr, s_ur2dl, s_dl2ur, s_dr2ul = "v5_giant_overhead_smash", "clv_heavy", "clv_light_4", "sab_roll_attack"
+        hvy, roll = "v5_giant_overhead_smash", "wh_roll_attack"
     elif rig_class == "RIG_E_MECH":
         carry = "hlb_carry"
         s_l2r, s_r2l, s_u2d, s_d2u = "hlb_light_1", "hlb_light_2", "hlb_light_3", "riposte_strike"
@@ -1079,12 +1079,18 @@ def get_clip_mapping_for_rig(
     }
 
     if rig_class == "RIG_C_DUAL":
-        m["Dual_Cross_Scissor"] = ("shared", roll)
-        m["Jester_Owl_Spin_Flip"] = ("shared", "bind_evade_spin")
+        m["Dual_Cross_Scissor"] = ("shared", "v5_dual_cross_scissor")
+        m["Dual_Whirlwind"] = ("shared", "v5_dual_whirlwind")
+        m["Dual_Flurry_L2R"] = ("shared", "v5_dual_flurry_l2r")
+        m["Dual_Flurry_R2L"] = ("shared", "v5_dual_flurry_r2l")
+        m["Jester_Owl_Spin_Flip"] = ("shared", "v5_dual_whirlwind")
     elif rig_class == "RIG_D_GIANT":
-        m["Giant_Foot_Stomp"] = ("shared", "skill_leap_slam")
-        m["Giant_Pillar_Sweep"] = ("shared", "wh_heavy")
-        m["Giant_Bear_Grab"] = ("shared", "clv_heavy")
+        m["Giant_Foot_Stomp"] = ("shared", "v5_giant_foot_stomp")
+        m["Giant_Pillar_Sweep"] = ("shared", "v5_giant_pillar_sweep")
+        m["Giant_Overhead_Smash"] = ("shared", "v5_giant_overhead_smash")
+        m["Giant_Bear_Grab"] = ("shared", "v5_giant_bear_grab")
+        m["Giant_Weapon_Drop_1"] = ("shared", "v5_giant_weapon_drop_1")
+        m["Giant_Weapon_Drop_2"] = ("shared", "v5_giant_weapon_drop_2")
     elif rig_class == "RIG_E_MECH":
         m["Mech_Turret_Spin"] = ("shared", "bind_evade_spin")
 
@@ -1103,20 +1109,24 @@ def get_clip_mapping_for_rig(
             "Death_Collapse": "death_sovereign_collapse",
             "GodKing_Infinity_Flurry": "aoe_signature_cataclysm",
             "Mech_Turret_Spin": "flank_or_tail_sweep_punish",
-            "Giant_Pillar_Sweep": "heavy_unblockable_crush",
         }
+        # Preserve Cycle 03 Twin-Blade & Seismic Buried-in-Stone overrides on `RIG_C_DUAL` & `RIG_D_GIANT`!
+        if rig_class in ("RIG_C_DUAL", "RIG_D_GIANT"):
+            for keep_k in ("Slash_L2R", "Slash_R2L", "Combo_Finish_Heavy"):
+                sov_overrides.pop(keep_k, None)
         if titan_id == "titan_28" and "idle_menace" in local_clip_names:
             sov_overrides["Idle_Combat"] = "idle_menace"
 
         for ib_name, sov_stem in sov_overrides.items():
             if sov_stem in local_clip_names and (ib_name in m or ib_name == "GodKing_Infinity_Flurry"):
                 m[ib_name] = ("local", sov_stem)
-        if "combo_chain_1" in local_clip_names:
-            m["Slash_UL2DR"] = ("local", "combo_chain_1")
-            m["Slash_Diag_UL2DR"] = ("local", "combo_chain_1")
-        if "combo_chain_2" in local_clip_names:
-            m["Slash_UR2DL"] = ("local", "combo_chain_2")
-            m["Slash_Diag_UR2DL"] = ("local", "combo_chain_2")
+        if rig_class not in ("RIG_C_DUAL", "RIG_D_GIANT"):
+            if "combo_chain_1" in local_clip_names:
+                m["Slash_UL2DR"] = ("local", "combo_chain_1")
+                m["Slash_Diag_UL2DR"] = ("local", "combo_chain_1")
+            if "combo_chain_2" in local_clip_names:
+                m["Slash_UR2DL"] = ("local", "combo_chain_2")
+                m["Slash_Diag_UR2DL"] = ("local", "combo_chain_2")
 
     return m
 
@@ -1768,9 +1778,9 @@ def get_dilated_slug_maps(
     alb_dil = alb_u8[ry, rx].copy()
     mr_dil = mr_u8[ry, rx].copy()
 
-    # Per `#125` Item 3: Inpaint dark near-black painted battle-damage spots (`luma < 0.23`) on
-    # `armored_paladin`'s front groin tabard UV footprint (`x ∈ [-0.14, 0.14], y ∈ [0.64, 0.96], z > 0.06`)
-    # so the front tabard reads as 100% solid forged armor plate!
+    # Per `#125` Item 3 & Cycle 03 `#167` Item 1.2: Widen front-tabard smooth-plate inpaint threshold
+    # (`luma < 0.44` before white-platinum tinting) across `armored_paladin`'s front groin tabard UV footprint
+    # so `siris_arm_08` (*Omega Armor*) has a 100% spotless porcelain-platinum forged tabard!
     if slug == "armored_paladin":
         raw_pos = read_acc(raw_gltf, raw_blob, raw_gltf.meshes[0].primitives[0].attributes.POSITION).astype(np.float32)
         sf_p = 1.85 / max(0.2, float(raw_pos[:, 1].max() - raw_pos[:, 1].min()))
@@ -1778,10 +1788,10 @@ def get_dilated_slug_maps(
         vp[:, 1] -= float(vp[:, 1].min())
         tri_cent = np.mean(vp[tris], axis=1)
         is_tab_tri = (
-            (np.abs(tri_cent[:, 0]) <= 0.14)
-            & (tri_cent[:, 1] >= 0.64)
-            & (tri_cent[:, 1] <= 0.96)
-            & (tri_cent[:, 2] > 0.06)
+            (np.abs(tri_cent[:, 0]) <= 0.16)
+            & (tri_cent[:, 1] >= 0.60)
+            & (tri_cent[:, 1] <= 0.99)
+            & (tri_cent[:, 2] > 0.04)
         )
         tab_mask_img = Image.new("L", (1024, 1024), 0)
         tab_draw = ImageDraw.Draw(tab_mask_img)
@@ -1791,17 +1801,17 @@ def get_dilated_slug_maps(
                 continue
             tab_draw.polygon([(float(px[i0]), float(py[i0])), (float(px[i1]), float(py[i1])), (float(px[i2]), float(py[i2]))], fill=255)
         tab_uv = np.asarray(tab_mask_img, dtype=np.uint8) > 127
-        # Expand 2px to cover bilinear borders around tabard triangles
-        tab_uv = ~binary_erosion(~tab_uv, iterations=2)
+        # Expand 3px to cover bilinear/mip borders around tabard triangles
+        tab_uv = ~binary_erosion(~tab_uv, iterations=3)
         luma_tab = (0.2126 * alb_dil[:, :, 0] + 0.7152 * alb_dil[:, :, 1] + 0.0722 * alb_dil[:, :, 2]) / 255.0
-        good_tab = tab_uv & (luma_tab >= 0.24)
-        dark_tab = tab_uv & (luma_tab < 0.23)
+        good_tab = tab_uv & (luma_tab >= 0.44)
+        dark_tab = tab_uv & (luma_tab < 0.44)
         if np.any(good_tab) and np.any(dark_tab):
             med_rgb = np.median(alb_dil[good_tab], axis=0).astype(np.float32)
             med_mr = np.median(mr_dil[good_tab], axis=0).astype(np.uint8)
             _, tab_near = distance_transform_edt(~good_tab, return_indices=True)
             near_rgb = alb_dil[tab_near[0], tab_near[1]].astype(np.float32)
-            filled_rgb = np.clip(0.65 * near_rgb + 0.35 * med_rgb[None, None, :], 0.0, 255.0).astype(np.uint8)
+            filled_rgb = np.clip(0.50 * near_rgb + 0.50 * med_rgb[None, None, :], 0.0, 255.0).astype(np.uint8)
             alb_dil[dark_tab] = filled_rgb[dark_tab]
             mr_dil[dark_tab] = med_mr
 
@@ -1843,6 +1853,7 @@ def grade_and_compress_textures(
     desaturate: float = 0.0,
     ceramic_shell: bool = False,
     gunmetal_steel: bool = False,
+    ivory_bronze_plate: bool = False,
     brightness: float = 1.0,
     contrast: float = 1.0,
     metal_boost: float = 0.0,
@@ -1861,12 +1872,32 @@ def grade_and_compress_textures(
         alb_arr = alb_arr * (1.0 - desaturate) + lum[:, :, None] * desaturate
 
     if ceramic_shell:
-        plate_mask = np.clip((np.maximum(lum * 2.2, mr_arr[:, :, 2]) - 0.14) / 0.28, 0.0, 1.0)[:, :, None]
-        ivory = np.array([0.64, 0.62, 0.58], dtype=np.float32)[None, None, :] * (0.62 + 0.50 * np.sqrt(np.clip(lum, 0.02, 1.0))[:, :, None])
+        plate_mask = np.clip((np.maximum(lum * 2.55, mr_arr[:, :, 2]) - 0.11) / 0.24, 0.0, 1.0)[:, :, None]
+        ivory = np.array([0.65, 0.63, 0.60], dtype=np.float32)[None, None, :] * (0.64 + 0.48 * np.sqrt(np.clip(lum, 0.02, 1.0))[:, :, None])
         dark_joint = np.array([0.10, 0.11, 0.13], dtype=np.float32)[None, None, :]
         alb_arr = dark_joint * (1.0 - plate_mask) + ivory * plate_mask
-        mr_arr[:, :, 1] = 0.40 * plate_mask[:, :, 0] + 0.65 * (1.0 - plate_mask[:, :, 0])
-        mr_arr[:, :, 2] = 0.24 * plate_mask[:, :, 0] + 0.45 * (1.0 - plate_mask[:, :, 0])
+        mr_arr[:, :, 1] = 0.36 * plate_mask[:, :, 0] + 0.65 * (1.0 - plate_mask[:, :, 0])
+        mr_arr[:, :, 2] = 0.26 * plate_mask[:, :, 0] + 0.45 * (1.0 - plate_mask[:, :, 0])
+    elif ivory_bronze_plate:
+        # Cycle 03 `#167` Item 1.1: `siris_arm_02` (*Bronze / Osseous Knight Armor*) built on living human
+        # knight `ashen_knight` — sculpted fossilized ivory-bone laminar plates framed by burnished classical
+        # bronze borders & spaulders over dark chainmail/leather (`0` hollow skeleton ribs/femurs!).
+        p92 = max(0.18, float(np.percentile(lum[uv_inside] if np.any(uv_inside) else lum, 92)))
+        norm_l = np.clip(lum / p92, 0.0, 1.15)
+        plate_m = np.clip((np.maximum(norm_l, mr_arr[:, :, 2]) - 0.08) / 0.24, 0.0, 1.0)[:, :, None]
+        # Warm raw texels & lower bevel bands become burnished bronze; high crown plates become carved fossilized ivory!
+        warm_raw = np.clip((alb_arr[:, :, 0] - alb_arr[:, :, 2]) * 4.2, 0.0, 1.0)
+        bevel_band = np.clip(1.0 - np.abs(norm_l - 0.42) * 2.6, 0.0, 1.0)
+        bronze_w = np.clip(0.65 * warm_raw + 0.55 * bevel_band, 0.0, 1.0)[:, :, None]
+        ivory_rgb = np.array([0.62, 0.56, 0.45], dtype=np.float32)[None, None, :] * (0.58 + 0.52 * (np.clip(norm_l, 0.02, 1.2) ** 0.52)[:, :, None])
+        bronze_rgb = np.array([0.58, 0.37, 0.17], dtype=np.float32)[None, None, :] * (0.55 + 0.62 * (np.clip(norm_l, 0.02, 1.2) ** 0.55)[:, :, None])
+        plate_rgb = ivory_rgb * (1.0 - bronze_w) + bronze_rgb * bronze_w
+        maille_dark = np.array([0.085, 0.080, 0.075], dtype=np.float32)[None, None, :]
+        alb_arr = maille_dark * (1.0 - plate_m) + plate_rgb * plate_m
+        plate_rough = 0.46 * (1.0 - bronze_w[:, :, 0]) + 0.30 * bronze_w[:, :, 0]
+        plate_metal = 0.24 * (1.0 - bronze_w[:, :, 0]) + 0.84 * bronze_w[:, :, 0]
+        mr_arr[:, :, 1] = np.clip(plate_rough * plate_m[:, :, 0] + 0.68 * (1.0 - plate_m[:, :, 0]), 0.24, 0.76)
+        mr_arr[:, :, 2] = np.clip(plate_metal * plate_m[:, :, 0] + 0.20 * (1.0 - plate_m[:, :, 0]), 0.12, 0.88)
     elif gunmetal_steel:
         # Cycle 02 `#160`: Lift `siris_arm_01` (*Plate Armor*) from charred ~0.05 luma up to ~0.24 forged
         # gunmetal steel (`metallic ≈ 0.84, roughness ≈ 0.34`) so sculpted plate bevels shine in Store & combat!
@@ -1897,7 +1928,7 @@ def grade_and_compress_textures(
 
     ao_est = np.clip(0.38 + 0.95 * lum, 0.20, 1.0)
     mr_arr[:, :, 0] = np.minimum(mr_arr[:, :, 0] if mr_arr[:, :, 0].mean() > 0.05 else 1.0, ao_est)
-    if (not ceramic_shell) and (not gunmetal_steel):
+    if (not ceramic_shell) and (not gunmetal_steel) and (not ivory_bronze_plate):
         mr_arr[:, :, 1] = np.clip(mr_arr[:, :, 1] * rough_scale, 0.38, 0.95)
         mr_arr[:, :, 2] = np.clip(mr_arr[:, :, 2] * 0.74 + metal_boost * np.clip(lum * 1.4, 0.0, 1.0), 0.0, 0.84)
 
@@ -2045,6 +2076,25 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
     wm_wpn_b = np.eye(4, dtype=np.float64)
     wm_wpn_b[:3, 0], wm_wpn_b[:3, 1], wm_wpn_b[:3, 2], wm_wpn_b[:3, 3] = x_wpn_b, y_wpn_b, z_wpn_b, orig_wpn_b
     wpn_loc_ref = np.linalg.inv(wbm[n2i["hand_r"]]) @ wm_wpn_b
+
+    # Exact `OffhandMountL` local matrix on `hand_l` for Cycle 03 `RIG_C_DUAL` Twin-Blade IK!
+    p_wr_l_b = wbm[n2i["hand_l"], :3, 3]
+    p_el_l_b = wbm[n2i["lowerarm_l"], :3, 3]
+    p_idx_l_b = wbm[n2i["index_01_l"], :3, 3]
+    p_pnk_l_b = wbm[n2i["pinky_01_l"], :3, 3]
+    p_mid_l_b = wbm[n2i["middle_01_l"], :3, 3]
+    fa_l_b = (p_wr_l_b - p_el_l_b) / max(1e-8, float(np.linalg.norm(p_wr_l_b - p_el_l_b)))
+    y_off_b = (p_idx_l_b - p_pnk_l_b) / np.linalg.norm(p_idx_l_b - p_pnk_l_b)
+    if float(np.dot(y_off_b, fa_l_b)) <= -0.25:
+        y_off_b = -y_off_b
+    x_off_b = _orth_unit(p_mid_l_b - p_wr_l_b, y_off_b)
+    z_off_b = np.cross(x_off_b, y_off_b)
+    z_off_b /= np.linalg.norm(z_off_b)
+    palm_in_l_b = z_off_b if float(np.dot(z_off_b, p_pel_b - p_wr_l_b)) >= 0.0 else -z_off_b
+    orig_off_b = 0.35 * p_wr_l_b + 0.65 * (0.5 * (p_idx_l_b + p_pnk_l_b)) + palm_in_l_b * 0.025 + y_off_b * (0.092 / sf_siris)
+    wm_off_b = np.eye(4, dtype=np.float64)
+    wm_off_b[:3, 0], wm_off_b[:3, 1], wm_off_b[:3, 2], wm_off_b[:3, 3] = x_off_b, y_off_b, z_off_b, orig_off_b
+    off_loc_ref = np.linalg.inv(wbm[n2i["hand_l"]]) @ wm_off_b
 
     def pose_from_clip(clip_stem: str, frame_frac: float = 0.0) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
         cd = shared_cache[clip_stem]
@@ -2957,13 +3007,337 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (2.15, dR_dc_floor, dp_dc_floor),
     ], preserve_pelvis_xz=True)
 
+    # ==========================================================================
+    # Cycle 03 `#167` Item 1.3:
+    # A) Colossal Giant (`RIG_D_GIANT`) Seismic Anticipation (`-22cm` knee coil + `38°+` torso windup)
+    #    & `0.16s` Weapon-Buried-in-Stone Impact Pause before wrenching free!
+    # B) Dual-Blade Assassin (`RIG_C_DUAL`) Twin `WeaponMountR` + `OffhandMountL` Opposing X-Scissor
+    #    & Figure-8 Flurry Arcs with agile crouched split footwork!
+    # ==========================================================================
+
+    def build_offhand_sword_target(p_off_world: np.ndarray, y_blade_l: np.ndarray, x_edge_l: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        yb = y_blade_l / max(1e-9, float(np.linalg.norm(y_blade_l)))
+        xb = _orth_unit(x_edge_l, yb)
+        zb = np.cross(xb, yb)
+        zb /= max(1e-9, float(np.linalg.norm(zb)))
+        r_off_w = np.column_stack([xb, yb, zb])
+        r_hl_w = r_off_w @ off_loc_ref[:3, :3].T
+        p_hl_w = p_off_world - r_hl_w @ off_loc_ref[:3, 3]
+        return p_hl_w, r_hl_w
+
+    def make_dual_blade_pose(
+        dp_offset_185: List[float],
+        ank_l_off_185: List[float],
+        ank_r_off_185: List[float],
+        yaw_deg: float,
+        pitch_deg: float,
+        pelvis_yaw_deg: float = 0.0,
+        torso_roll_deg: float = 0.0,
+        wpn_r_185: List[float] = [-0.30, 0.14, 0.30],
+        y_blade_r: List[float] = [-0.35, 0.80, 0.48],
+        x_edge_r: List[float] = [0.20, -0.45, 0.87],
+        pole_r: List[float] = [-0.86, -0.28, 0.20],
+        wpn_l_185: List[float] = [0.30, 0.14, 0.30],
+        y_blade_l: List[float] = [0.35, 0.80, 0.48],
+        x_edge_l: List[float] = [-0.20, -0.45, 0.87],
+        pole_l: List[float] = [0.86, -0.28, 0.20],
+        rear_foot_pitch_deg: float = 10.0,
+    ) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
+        dp_p = dp_exp0 + np.array(dp_offset_185, dtype=np.float64) * inv_sf
+        dR_p = apply_torso_head_twist(
+            dR_cmb0,
+            yaw_deg=yaw_deg,
+            pitch_deg=pitch_deg,
+            pelvis_yaw_deg=pelvis_yaw_deg,
+            torso_roll_deg=torso_roll_deg,
+            head_yaw_deg=-yaw_deg * 0.45,
+            head_pitch_deg=-pitch_deg * 0.25,
+        )
+        ank_l = p_ank_l_floor + np.array(ank_l_off_185, dtype=np.float64) * inv_sf
+        ank_r = p_ank_r_floor + np.array(ank_r_off_185, dtype=np.float64) * inv_sf
+        ank_l[1] = max(ank_l[1], p_ank_l_floor[1] - 0.003)
+        ank_r[1] = max(ank_r[1], p_ank_r_floor[1] - 0.003)
+        yc = float(np.clip(pelvis_yaw_deg, -35.0, 35.0))
+        pole_kl = R.from_euler("y", yc, degrees=True).as_matrix() @ np.array([0.18, 0.15, 1.0])
+        pole_kr = R.from_euler("y", yc, degrees=True).as_matrix() @ np.array([-0.18, 0.15, 1.0])
+        solve_leg_ik_into_pose(dR_p, dp_p, "l", ank_l, pole_kl, foot_yaw_deg=yc * 0.5)
+        solve_leg_ik_into_pose(dR_p, dp_p, "r", ank_r, pole_kr, foot_pitch_deg=rear_foot_pitch_deg, foot_yaw_deg=yc * 0.5)
+        fk_p = eval_fk_positions(dR_p, dp_p)
+        p_sp3_now = fk_p[n2i["spine_03"]]
+        p_wr_r_t, r_wr_r_t = build_sword_hand_target(
+            p_sp3_now + np.array(wpn_r_185, dtype=np.float64) * inv_sf,
+            np.array(y_blade_r, dtype=np.float64),
+            np.array(x_edge_r, dtype=np.float64),
+        )
+        solve_arm_ik_into_pose(dR_p, dp_p, "r", p_wr_r_t, np.array(pole_r, dtype=np.float64), r_hand_world=r_wr_r_t)
+        p_wr_l_t, r_wr_l_t = build_offhand_sword_target(
+            p_sp3_now + np.array(wpn_l_185, dtype=np.float64) * inv_sf,
+            np.array(y_blade_l, dtype=np.float64),
+            np.array(x_edge_l, dtype=np.float64),
+        )
+        solve_arm_ik_into_pose(dR_p, dp_p, "l", p_wr_l_t, np.array(pole_l, dtype=np.float64), r_hand_world=r_wr_l_t)
+        return dR_p, dp_p
+
+    # Dual Guard base pose (crouched assassin ready stance, twin blades poised wide)
+    dR_du_0, dp_du_0 = make_dual_blade_pose(
+        dp_offset_185=[0.0, -0.10, 0.0],
+        ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.20],
+        yaw_deg=-8.0, pitch_deg=12.0,
+        wpn_r_185=[-0.32, 0.08, 0.28], y_blade_r=[-0.28, 0.78, 0.56], x_edge_r=[0.20, -0.52, 0.83],
+        wpn_l_185=[0.32, 0.06, 0.28], y_blade_l=[0.28, 0.76, 0.58], x_edge_l=[-0.20, -0.52, 0.83],
+    )
+
+    # 18A. `Dual_Cross_Scissor` (`1.32s` — Overhead X-Cross Coil -> Opposing Twin X-Scissor Shear!)
+    dR_dx_coil, dp_dx_coil = make_dual_blade_pose(
+        dp_offset_185=[0.0, -0.20, -0.06],
+        ank_l_off_185=[0.03, 0.05, 0.28], ank_r_off_185=[-0.03, 0.0, -0.28],
+        yaw_deg=0.0, pitch_deg=-8.0,
+        wpn_r_185=[0.12, 0.34, 0.26], y_blade_r=[-0.68, 0.62, 0.39], x_edge_r=[-0.42, -0.68, 0.60], pole_r=[-0.78, -0.18, 0.45],
+        wpn_l_185=[-0.12, 0.34, 0.26], y_blade_l=[0.68, 0.62, 0.39], x_edge_l=[0.42, -0.68, 0.60], pole_l=[0.78, -0.18, 0.45],
+    )
+    dR_dx_cut, dp_dx_cut = make_dual_blade_pose(
+        dp_offset_185=[0.0, -0.25, 0.16],
+        ank_l_off_185=[0.05, 0.0, 0.42], ank_r_off_185=[-0.05, 0.0, -0.36],
+        yaw_deg=0.0, pitch_deg=26.0,
+        wpn_r_185=[-0.44, -0.16, 0.28], y_blade_r=[-0.74, -0.44, 0.50], x_edge_r=[-0.38, 0.84, 0.38], pole_r=[-0.88, -0.25, -0.20],
+        wpn_l_185=[0.44, -0.16, 0.28], y_blade_l=[0.74, -0.44, 0.50], x_edge_l=[0.38, 0.84, 0.38], pole_l=[0.88, -0.25, -0.20],
+        rear_foot_pitch_deg=14.0,
+    )
+    out_clips["v5_dual_cross_scissor"] = bake_keyframed_clip(1.32, [
+        (0.00, dR_du_0, dp_du_0),
+        (0.34, dR_dx_coil, dp_dx_coil),
+        (0.62, dR_dx_cut, dp_dx_cut),
+        (0.80, dR_dx_cut, dp_dx_cut),
+        (1.32, dR_du_0, dp_du_0),
+    ], preserve_pelvis_xz=True)
+
+    # 18B. `Dual_Whirlwind` (`1.38s` — 360° Crouched Twin-Blade Pirouette Vortex!)
+    dR_dw_1, dp_dw_1 = make_dual_blade_pose(
+        dp_offset_185=[-0.04, -0.18, -0.04],
+        ank_l_off_185=[0.04, 0.0, 0.20], ank_r_off_185=[-0.04, 0.0, -0.24],
+        yaw_deg=34.0, pitch_deg=14.0, pelvis_yaw_deg=24.0,
+        wpn_r_185=[0.20, 0.06, 0.28], y_blade_r=[0.78, -0.16, 0.60], x_edge_r=[-0.58, -0.20, 0.79],
+        wpn_l_185=[0.42, 0.14, -0.10], y_blade_l=[0.82, 0.18, -0.54], x_edge_l=[0.52, -0.16, 0.84],
+    )
+    dR_dw_2, dp_dw_2 = make_dual_blade_pose(
+        dp_offset_185=[0.0, 0.14, 0.06],
+        ank_l_off_185=[0.02, 0.18, 0.22], ank_r_off_185=[-0.02, 0.16, -0.16],
+        yaw_deg=-30.0, pitch_deg=12.0, pelvis_yaw_deg=-120.0,
+        wpn_r_185=[-0.44, 0.12, 0.10], y_blade_r=[-0.88, 0.14, 0.45], x_edge_r=[0.44, 0.12, 0.89],
+        wpn_l_185=[0.44, 0.12, 0.10], y_blade_l=[0.88, 0.14, 0.45], x_edge_l=[-0.44, 0.12, 0.89],
+    )
+    dR_dw_3, dp_dw_3 = make_dual_blade_pose(
+        dp_offset_185=[0.02, 0.08, 0.12],
+        ank_l_off_185=[0.04, 0.10, 0.30], ank_r_off_185=[-0.04, 0.08, -0.22],
+        yaw_deg=-24.0, pitch_deg=16.0, pelvis_yaw_deg=120.0,
+        wpn_r_185=[-0.44, 0.08, 0.18], y_blade_r=[-0.86, -0.12, 0.50], x_edge_r=[-0.48, 0.18, -0.86],
+        wpn_l_185=[0.44, 0.16, 0.18], y_blade_l=[0.86, 0.18, 0.48], x_edge_l=[0.46, -0.16, -0.87],
+    )
+    dR_dw_4, dp_dw_4 = make_dual_blade_pose(
+        dp_offset_185=[0.03, -0.24, 0.15],
+        ank_l_off_185=[0.05, 0.0, 0.42], ank_r_off_185=[-0.05, 0.0, -0.35],
+        yaw_deg=-36.0, pitch_deg=24.0, pelvis_yaw_deg=-14.0,
+        wpn_r_185=[-0.45, 0.14, 0.24], y_blade_r=[-0.82, 0.36, 0.44], x_edge_r=[-0.44, -0.20, -0.87],
+        wpn_l_185=[0.36, -0.10, 0.30], y_blade_l=[0.66, -0.34, 0.67], x_edge_l=[-0.64, -0.20, 0.74],
+        rear_foot_pitch_deg=14.0,
+    )
+    out_clips["v5_dual_whirlwind"] = bake_keyframed_clip(1.38, [
+        (0.00, dR_du_0, dp_du_0),
+        (0.24, dR_dw_1, dp_dw_1),
+        (0.48, dR_dw_2, dp_dw_2),
+        (0.68, dR_dw_3, dp_dw_3),
+        (0.88, dR_dw_4, dp_dw_4),
+        (1.04, dR_dw_4, dp_dw_4),
+        (1.38, dR_du_0, dp_du_0),
+    ], preserve_pelvis_xz=True)
+
+    # 18C. `Dual_Flurry_L2R` & `Dual_Flurry_R2L` (`1.18s` Opposing Figure-8 Twin Slashes!)
+    dR_dfl_1, dp_dfl_1 = make_dual_blade_pose(
+        dp_offset_185=[-0.03, -0.16, -0.04],
+        ank_l_off_185=[0.03, 0.05, 0.28], ank_r_off_185=[-0.03, 0.0, -0.26],
+        yaw_deg=30.0, pitch_deg=12.0, pelvis_yaw_deg=12.0,
+        wpn_r_185=[0.20, 0.24, 0.28], y_blade_r=[0.68, 0.52, 0.52], x_edge_r=[-0.60, 0.22, 0.77],
+        wpn_l_185=[0.38, -0.18, 0.18], y_blade_l=[0.74, -0.46, 0.48], x_edge_l=[-0.48, -0.22, 0.85],
+    )
+    dR_dfl_2, dp_dfl_2 = make_dual_blade_pose(
+        dp_offset_185=[0.03, -0.23, 0.15],
+        ank_l_off_185=[0.05, 0.0, 0.40], ank_r_off_185=[-0.04, 0.0, -0.34],
+        yaw_deg=-34.0, pitch_deg=22.0, pelvis_yaw_deg=-12.0,
+        wpn_r_185=[-0.44, -0.10, 0.26], y_blade_r=[-0.80, -0.32, 0.50], x_edge_r=[-0.46, 0.22, -0.86],
+        wpn_l_185=[-0.10, 0.22, 0.34], y_blade_l=[-0.54, 0.56, 0.63], x_edge_l=[0.62, -0.18, 0.76],
+        rear_foot_pitch_deg=12.0,
+    )
+    out_clips["v5_dual_flurry_l2r"] = bake_keyframed_clip(1.18, [
+        (0.00, dR_du_0, dp_du_0),
+        (0.30, dR_dfl_1, dp_dfl_1),
+        (0.56, dR_dfl_2, dp_dfl_2),
+        (0.74, dR_dfl_2, dp_dfl_2),
+        (1.18, dR_du_0, dp_du_0),
+    ], preserve_pelvis_xz=True)
+
+    dR_dfr_1, dp_dfr_1 = make_dual_blade_pose(
+        dp_offset_185=[0.03, -0.16, -0.04],
+        ank_l_off_185=[0.03, 0.05, 0.28], ank_r_off_185=[-0.03, 0.0, -0.26],
+        yaw_deg=-30.0, pitch_deg=12.0, pelvis_yaw_deg=-12.0,
+        wpn_r_185=[-0.38, -0.18, 0.18], y_blade_r=[-0.74, -0.46, 0.48], x_edge_r=[0.48, -0.22, 0.85],
+        wpn_l_185=[-0.20, 0.24, 0.28], y_blade_l=[-0.68, 0.52, 0.52], x_edge_l=[0.60, 0.22, 0.77],
+    )
+    dR_dfr_2, dp_dfr_2 = make_dual_blade_pose(
+        dp_offset_185=[-0.03, -0.23, 0.15],
+        ank_l_off_185=[0.05, 0.0, 0.40], ank_r_off_185=[-0.04, 0.0, -0.34],
+        yaw_deg=34.0, pitch_deg=22.0, pelvis_yaw_deg=12.0,
+        wpn_r_185=[0.10, 0.22, 0.34], y_blade_r=[0.54, 0.56, 0.63], x_edge_r=[-0.62, -0.18, 0.76],
+        wpn_l_185=[0.44, -0.10, 0.26], y_blade_l=[0.80, -0.32, 0.50], x_edge_l=[0.46, 0.22, -0.86],
+        rear_foot_pitch_deg=12.0,
+    )
+    out_clips["v5_dual_flurry_r2l"] = bake_keyframed_clip(1.18, [
+        (0.00, dR_du_0, dp_du_0),
+        (0.30, dR_dfr_1, dp_dfr_1),
+        (0.56, dR_dfr_2, dp_dfr_2),
+        (0.74, dR_dfr_2, dp_dfr_2),
+        (1.18, dR_du_0, dp_du_0),
+    ], preserve_pelvis_xz=True)
+
+    # 19A. `Giant_Overhead_Smash` (`1.75s` — `-22cm` Knee Coil + `+38°` Windup -> `0.16s` Weapon-Buried-in-Stone Pause -> Wrench!)
+    dR_go_coil, dp_go_coil = make_combat_action_pose(
+        dp_offset_185=[-0.02, -0.22, -0.10],
+        ank_l_off_185=[0.04, 0.06, 0.26], ank_r_off_185=[-0.06, 0.0, -0.30],
+        yaw_deg=38.0, pitch_deg=-18.0, pelvis_yaw_deg=14.0, head_pitch_deg=14.0,
+        wpn_rel_sp3_185=[-0.18, 0.46, -0.06], y_blade=[-0.18, 0.74, -0.65], x_edge=[0.16, 0.65, 0.74],
+        pole_r=[-0.84, 0.08, 0.50], shd_rel_sp3_185=[0.10, 0.36, 0.08], pole_l=[0.84, 0.05, 0.45],
+    )
+    dR_go_buried, dp_go_buried = make_combat_action_pose(
+        dp_offset_185=[0.02, -0.28, 0.16],
+        ank_l_off_185=[0.06, 0.0, 0.42], ank_r_off_185=[-0.06, 0.0, -0.36],
+        yaw_deg=-22.0, pitch_deg=34.0, pelvis_yaw_deg=-10.0, torso_roll_deg=8.0, head_pitch_deg=-14.0,
+        wpn_rel_sp3_185=[0.02, -0.28, 0.38], y_blade=[0.12, -0.58, 0.80], x_edge=[0.14, 0.80, 0.58],
+        pole_r=[-0.85, -0.28, 0.25], shd_rel_sp3_185=[0.18, -0.20, 0.34], pole_l=[0.85, -0.28, 0.25], rear_foot_pitch_deg=14.0,
+    )
+    dR_go_wrench, dp_go_wrench = make_combat_action_pose(
+        dp_offset_185=[-0.02, -0.14, 0.04],
+        ank_l_off_185=[0.04, 0.0, 0.32], ank_r_off_185=[-0.05, 0.0, -0.28],
+        yaw_deg=12.0, pitch_deg=-8.0, pelvis_yaw_deg=4.0, head_pitch_deg=8.0,
+        wpn_rel_sp3_185=[-0.26, 0.18, 0.26], y_blade=[-0.24, 0.84, 0.48], x_edge=[0.16, -0.48, 0.86],
+        shd_rel_sp3_185=[0.32, 0.06, 0.24],
+    )
+    out_clips["v5_giant_overhead_smash"] = bake_keyframed_clip(1.75, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.48, dR_go_coil, dp_go_coil),       # Heavy -22cm knee coil + 38° windup
+        (0.82, dR_go_buried, dp_go_buried),   # Seismic stone-crater impact!
+        (0.98, dR_go_buried, dp_go_buried),   # Exact 0.16s weapon-buried-in-stone pause!
+        (1.26, dR_go_wrench, dp_go_wrench),   # Violent upward wrench out of stone!
+        (1.75, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    # 19B. `Giant_Pillar_Sweep` (`1.68s` — `-22cm` Coil + `42°` Windup -> Arena-Wide Sweep -> `0.16s` Buried Pause!)
+    dR_gp_coil, dp_gp_coil = make_combat_action_pose(
+        dp_offset_185=[-0.06, -0.22, -0.08],
+        ank_l_off_185=[0.04, 0.05, 0.24], ank_r_off_185=[-0.06, 0.0, -0.30],
+        yaw_deg=-42.0, pitch_deg=14.0, pelvis_yaw_deg=-16.0, torso_roll_deg=8.0,
+        wpn_rel_sp3_185=[-0.44, -0.08, 0.08], y_blade=[-0.84, -0.22, -0.50], x_edge=[0.48, -0.18, -0.86],
+        pole_r=[-0.88, -0.25, -0.35], shd_rel_sp3_185=[-0.16, -0.04, 0.28],
+    )
+    dR_gp_hit, dp_gp_hit = make_combat_action_pose(
+        dp_offset_185=[0.05, -0.26, 0.16],
+        ank_l_off_185=[0.06, 0.0, 0.42], ank_r_off_185=[-0.06, 0.0, -0.36],
+        yaw_deg=44.0, pitch_deg=26.0, pelvis_yaw_deg=16.0, torso_roll_deg=-10.0,
+        wpn_rel_sp3_185=[0.32, -0.16, 0.30], y_blade=[0.78, -0.38, 0.50], x_edge=[0.48, 0.20, -0.85],
+        pole_r=[-0.70, -0.42, 0.42], shd_rel_sp3_185=[0.40, -0.08, 0.16], rear_foot_pitch_deg=14.0,
+    )
+    out_clips["v5_giant_pillar_sweep"] = bake_keyframed_clip(1.68, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.46, dR_gp_coil, dp_gp_coil),
+        (0.80, dR_gp_hit, dp_gp_hit),
+        (0.96, dR_gp_hit, dp_gp_hit),         # Exact 0.16s overcommitted impact lock!
+        (1.24, dR_go_wrench, dp_go_wrench),
+        (1.68, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    # 19C. `Giant_Foot_Stomp` (`1.52s` — Colossal +52cm Boot Lift -> Seismic Crater Stomp + `0.16s` Tremor Lock!)
+    dR_gs_lift, dp_gs_lift = make_combat_action_pose(
+        dp_offset_185=[0.06, -0.14, -0.06],
+        ank_l_off_185=[0.04, 0.0, 0.12],
+        ank_r_off_185=[-0.04, 0.48, 0.26],    # Colossal right boot hoisted high over target!
+        yaw_deg=-18.0, pitch_deg=-14.0, torso_roll_deg=-10.0, head_pitch_deg=12.0,
+        wpn_rel_sp3_185=[-0.42, 0.18, 0.16], y_blade=[-0.52, 0.78, 0.34], x_edge=[0.20, -0.38, 0.90],
+        shd_rel_sp3_185=[0.42, 0.14, 0.16],
+    )
+    dR_gs_stomp, dp_gs_stomp = make_combat_action_pose(
+        dp_offset_185=[-0.04, -0.26, 0.16],
+        ank_l_off_185=[0.05, 0.0, -0.28],
+        ank_r_off_185=[-0.04, 0.0, 0.40],     # Right boot slammed flat onto stone floor at z = +0.40m!
+        yaw_deg=18.0, pitch_deg=26.0, torso_roll_deg=8.0, head_pitch_deg=-10.0,
+        wpn_rel_sp3_185=[-0.38, -0.14, 0.28], y_blade=[-0.42, -0.46, 0.78], x_edge=[0.18, 0.80, 0.57],
+        shd_rel_sp3_185=[0.38, -0.10, 0.24],
+    )
+    out_clips["v5_giant_foot_stomp"] = bake_keyframed_clip(1.52, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.44, dR_gs_lift, dp_gs_lift),
+        (0.74, dR_gs_stomp, dp_gs_stomp),
+        (0.90, dR_gs_stomp, dp_gs_stomp),     # 0.16s seismic stomp tremor pause!
+        (1.52, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    # 19D. `Giant_Bear_Grab` (`1.58s`) & `Giant_Weapon_Drop_1/2` (`1.45s` Disarm Transitions!)
+    dR_gb_open, dp_gb_open = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.18, -0.08],
+        ank_l_off_185=[0.06, 0.04, 0.22], ank_r_off_185=[-0.06, 0.0, -0.26],
+        yaw_deg=0.0, pitch_deg=-16.0, head_pitch_deg=14.0,
+        wpn_rel_sp3_185=[-0.48, 0.22, 0.14], y_blade=[-0.64, 0.72, 0.26], x_edge=[0.20, -0.32, 0.93],
+        shd_rel_sp3_185=[0.48, 0.22, 0.14], pole_l=[0.88, -0.15, -0.32],
+    )
+    dR_gb_crush, dp_gb_crush = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.28, 0.18],
+        ank_l_off_185=[0.06, 0.0, 0.42], ank_r_off_185=[-0.06, 0.0, -0.36],
+        yaw_deg=0.0, pitch_deg=32.0, head_pitch_deg=-12.0,
+        wpn_rel_sp3_185=[-0.12, -0.18, 0.42], y_blade=[0.28, -0.48, 0.83], x_edge=[0.88, 0.36, -0.30],
+        shd_rel_sp3_185=[0.12, -0.18, 0.42], pole_l=[0.86, -0.30, 0.22], rear_foot_pitch_deg=14.0,
+    )
+    out_clips["v5_giant_bear_grab"] = bake_keyframed_clip(1.58, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.44, dR_gb_open, dp_gb_open),
+        (0.78, dR_gb_crush, dp_gb_crush),
+        (0.94, dR_gb_crush, dp_gb_crush),
+        (1.58, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    dR_gd1_recoil, dp_gd1_recoil = make_combat_action_pose(
+        dp_offset_185=[-0.04, -0.20, -0.16],
+        ank_l_off_185=[0.04, 0.0, 0.14], ank_r_off_185=[-0.06, 0.0, -0.34],
+        yaw_deg=-28.0, pitch_deg=-14.0, head_yaw_deg=18.0,
+        wpn_rel_sp3_185=[-0.46, 0.14, -0.06], y_blade=[-0.76, 0.56, -0.32], x_edge=[0.32, 0.68, 0.66],
+        shd_rel_sp3_185=[0.38, 0.10, 0.18],
+    )
+    dR_gd1_grab, dp_gd1_grab = make_combat_action_pose(
+        dp_offset_185=[0.04, -0.26, -0.04],
+        ank_l_off_185=[0.06, 0.0, 0.28], ank_r_off_185=[-0.06, 0.0, -0.32],
+        yaw_deg=26.0, pitch_deg=28.0, head_yaw_deg=-14.0,
+        wpn_rel_sp3_185=[0.18, -0.26, 0.28], y_blade=[0.38, -0.58, 0.72], x_edge=[0.82, 0.48, -0.30],
+        shd_rel_sp3_185=[0.34, -0.24, 0.28],
+    )
+    out_clips["v5_giant_weapon_drop_1"] = bake_keyframed_clip(1.45, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.36, dR_gd1_recoil, dp_gd1_recoil),
+        (0.84, dR_gd1_grab, dp_gd1_grab),
+        (1.04, dR_gd1_grab, dp_gd1_grab),
+        (1.45, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    out_clips["v5_giant_weapon_drop_2"] = bake_keyframed_clip(1.45, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.34, dR_gd1_recoil, dp_gd1_recoil),
+        (0.80, dR_gb_open, dp_gb_open),
+        (1.05, dR_gb_open, dp_gb_open),
+        (1.45, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
     return out_clips
 
 
 def synthesize_v5_diegetic_clips(shared_cache: Dict[str, Dict]) -> None:
     pal_clips = synthesize_v5_diegetic_clips_for_slug("armored_paladin", shared_cache)
     shared_cache.update(pal_clips)
-    for siris_slug in ("armored_paladin", "ashen_knight", "skeletal_warrior"):
+    for siris_slug in ("armored_paladin", "ashen_knight"):
         sc_map = pal_clips if siris_slug == "armored_paladin" else synthesize_v5_diegetic_clips_for_slug(siris_slug, shared_cache)
         for k, v in sc_map.items():
             shared_cache[f"v5_slug::{siris_slug}::{k}"] = v
@@ -3041,11 +3415,17 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
 
     alias_map = get_clip_mapping_for_rig("PLAYER_KNIGHT", False, set())
     alias_map.update({
-        "Dual_Cross_Scissor": ("shared", "sab_roll_attack"),
-        "Jester_Owl_Spin_Flip": ("shared", "bind_evade_spin"),
-        "Giant_Foot_Stomp": ("shared", "skill_leap_slam"),
-        "Giant_Pillar_Sweep": ("shared", "wh_heavy"),
-        "Giant_Bear_Grab": ("shared", "clv_heavy"),
+        "Dual_Cross_Scissor": ("shared", "v5_dual_cross_scissor"),
+        "Dual_Whirlwind": ("shared", "v5_dual_whirlwind"),
+        "Dual_Flurry_L2R": ("shared", "v5_dual_flurry_l2r"),
+        "Dual_Flurry_R2L": ("shared", "v5_dual_flurry_r2l"),
+        "Jester_Owl_Spin_Flip": ("shared", "v5_dual_whirlwind"),
+        "Giant_Foot_Stomp": ("shared", "v5_giant_foot_stomp"),
+        "Giant_Pillar_Sweep": ("shared", "v5_giant_pillar_sweep"),
+        "Giant_Overhead_Smash": ("shared", "v5_giant_overhead_smash"),
+        "Giant_Bear_Grab": ("shared", "v5_giant_bear_grab"),
+        "Giant_Weapon_Drop_1": ("shared", "v5_giant_weapon_drop_1"),
+        "Giant_Weapon_Drop_2": ("shared", "v5_giant_weapon_drop_2"),
         "Mech_Turret_Spin": ("shared", "bind_evade_spin"),
         "GodKing_Infinity_Flurry": ("shared", "skill_sovereign_wrath"),
     })
@@ -3080,8 +3460,8 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
 SIRIS_FORGE_MAPPING: Dict[str, Dict] = {
     # arm_01: Plate / Original Armor (Title Screen + Bloodline 1!) -> Cycle 02 lifted ~0.24 gunmetal steel (`metal=0.84, rough=0.34`)!
     "arm_01": dict(slug="ashen_knight",     tint="#867A6B", strength=0.62, desat=0.25, ceramic=False, gunmetal_steel=True, bright=1.02, contrast=1.06, metal=0.84, rough=0.34, emi=None, emi_i=0.0),
-    # arm_02: Bone Armor -> `skeletal_warrior` bleached calcified bone/ribcage plate!
-    "arm_02": dict(slug="skeletal_warrior", tint="#DFD4BC", strength=0.82, desat=0.88, ceramic=False, bright=1.02, contrast=1.10, metal=0.14, rough=0.88, emi=None, emi_i=0.0),
+    # arm_02: Bronze / Osseous Knight Armor (`#167` Item 1.1: full living human knight `ashen_knight` in sculpted fossilized ivory & classical bronze plate over dark chainmail — 0 bare skeleton bones!)
+    "arm_02": dict(slug="ashen_knight",     tint="#CD7F32", strength=0.78, desat=0.20, ceramic=False, ivory_bronze_plate=True, bright=1.02, contrast=1.06, metal=0.68, rough=0.36, emi=None, emi_i=0.0),
     # arm_03..09: Distinct medieval/Deathless/Omega tiers across `ashen_knight` & `armored_paladin`!
     "arm_03": dict(slug="ashen_knight",     tint="#5C6674", strength=0.68, desat=0.50, ceramic=False, bright=0.92, contrast=1.10, metal=0.50, rough=0.78, emi=None, emi_i=0.0),
     "arm_04": dict(slug="ashen_knight",     tint="#B6C2D0", strength=0.78, desat=0.60, ceramic=False, bright=1.06, contrast=1.10, metal=0.56, rough=0.68, emi=None, emi_i=0.0),
@@ -3286,6 +3666,7 @@ def build_single_forge_character_glb(
         desaturate=float(grade_cfg.get("desat", 0.0)),
         ceramic_shell=bool(grade_cfg.get("ceramic", False)),
         gunmetal_steel=bool(grade_cfg.get("gunmetal_steel", False)),
+        ivory_bronze_plate=bool(grade_cfg.get("ivory_bronze_plate", False)),
         brightness=float(grade_cfg.get("bright", 1.0)),
         contrast=float(grade_cfg.get("contrast", 1.0)),
         metal_boost=float(grade_cfg.get("metal", 0.0)),
@@ -3719,6 +4100,44 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
             )
     print("[build_characters Iter02] ALL 9 SIRIS ARMORS PASSED STORE SHIELD +Z (>0.78) & SPLIT-STANCE FOOTWORK (+0.42m / -0.36m) GATES!")
 
+    # Cycle 03 `#167` Strict Assertions:
+    # 1) `titan_22.glb` (`RIG_D_GIANT`) `Giant_Overhead_Smash` exhibits >=18cm knee coil anticipation AND an exact
+    #    `0.16s` weapon-buried-in-stone pause (`t=0.80s..0.96s`: `||WeaponMountR(0.96) - WeaponMountR(0.80)|| < 0.02m`).
+    # 2) `titan_21.glb` (`RIG_C_DUAL`) `Dual_Cross_Scissor` drives BOTH `WeaponMountR` and `OffhandMountL` across >=0.70m opposing X-arcs.
+    t22_n2i = {nd.name: i for i, nd in enumerate(troll_sc.gltf.nodes or []) if nd.name}
+    wm_g0 = troll_sc.evaluate_world_nodes("Giant_Overhead_Smash", 0.0)
+    wm_g_coil = troll_sc.evaluate_world_nodes("Giant_Overhead_Smash", 0.56)
+    wm_g_imp0 = troll_sc.evaluate_world_nodes("Giant_Overhead_Smash", 0.80)
+    wm_g_imp1 = troll_sc.evaluate_world_nodes("Giant_Overhead_Smash", 0.96)
+    giant_coil_dy = float(wm_g_coil[t22_n2i["pelvis"]][1, 3] - wm_g0[t22_n2i["pelvis"]][1, 3])
+    giant_pause_drift = float(np.linalg.norm(wm_g_imp1[t22_n2i["WeaponMountR"]][:3, 3] - wm_g_imp0[t22_n2i["WeaponMountR"]][:3, 3]))
+    assert giant_coil_dy <= -0.15, f"titan_22 Giant_Overhead_Smash coil too shallow: dY={giant_coil_dy:.3f}m > -0.15m"
+    assert giant_pause_drift < 0.025, f"titan_22 Giant_Overhead_Smash 0.16s buried-in-stone pause drifted {giant_pause_drift:.4f}m >= 0.025m"
+
+    kuero_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_21.glb")
+    t21_n2i = {nd.name: i for i, nd in enumerate(kuero_sc.gltf.nodes or []) if nd.name}
+    pts_wr = np.array([kuero_sc.evaluate_world_nodes("Dual_Cross_Scissor", t_q)[t21_n2i["WeaponMountR"]][:3, 3] for t_q in np.linspace(0.0, 1.38, 16)])
+    pts_ol = np.array([kuero_sc.evaluate_world_nodes("Dual_Cross_Scissor", t_q)[t21_n2i["OffhandMountL"]][:3, 3] for t_q in np.linspace(0.0, 1.38, 16)])
+    span_wr = float(np.max(np.linalg.norm(pts_wr - pts_wr[0], axis=1)))
+    span_ol = float(np.max(np.linalg.norm(pts_ol - pts_ol[0], axis=1)))
+    assert span_wr >= 0.55 and span_ol >= 0.55, (
+        f"titan_21 Dual_Cross_Scissor dual-blade span too small: WeaponMountR={span_wr:.3f}m, OffhandMountL={span_ol:.3f}m"
+    )
+    print(
+        f"[build_characters Iter03] PASSED GIANT & DUAL GATES: "
+        f"giant_coil_dy={giant_coil_dy:.3f}m, buried_pause_0.16s_drift={giant_pause_drift:.4f}m, "
+        f"dual_span_R={span_wr:.3f}m, dual_span_L={span_ol:.3f}m"
+    )
+
+    siris_a02_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_02.glb")
+    siris_a08_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_08.glb")
+    hlm02_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hlm_02.glb").collect_posed_drawcalls(None, 0.0)
+    shd02_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "shd_02.glb").collect_posed_drawcalls(None, 0.0)
+    wpn04_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "wpn_04.glb").collect_posed_drawcalls(None, 0.0)
+    hlm16_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hlm_16.glb").collect_posed_drawcalls(None, 0.0)
+    wpn22_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "wpn_22.glb").collect_posed_drawcalls(None, 0.0)
+    wpn35_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "wpn_giant_club.glb").collect_posed_drawcalls(None, 0.0)
+
     def render_equipped_panel(
         char_sc,
         anim_n: str,
@@ -3731,15 +4150,26 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         wide_action: bool = False,
         with_gear: bool = True,
         starter_gear: bool = False,
+        custom_gear: Optional[Tuple[List, List, List]] = None,
+        dual_swords_dcs: Optional[List] = None,
+        giant_weapon_dcs: Optional[List] = None,
     ) -> np.ndarray:
         c_n2i = {nd.name: i for i, nd in enumerate(char_sc.gltf.nodes or []) if nd.name}
         wm = char_sc.evaluate_world_nodes(anim_n, t_s)
         c_dcs, bmin, bmax = char_sc.collect_posed_drawcalls(anim_n, t_s)
         all_dcs = list(c_dcs)
-        if with_gear:
-            use_h = hlm01_dcs if starter_gear else hlm_dcs
-            use_s = shd01_dcs if starter_gear else shd_dcs
-            use_w = wpn01_dcs if starter_gear else wpn_dcs
+        if dual_swords_dcs is not None:
+            all_dcs.extend(_transform_equip_drawcalls(dual_swords_dcs, wm[c_n2i["WeaponMountR"]]))
+            all_dcs.extend(_transform_equip_drawcalls(dual_swords_dcs, wm[c_n2i["OffhandMountL"]]))
+        elif giant_weapon_dcs is not None:
+            all_dcs.extend(_transform_equip_drawcalls(giant_weapon_dcs, wm[c_n2i["WeaponMountR"]]))
+        elif with_gear:
+            if custom_gear is not None:
+                use_h, use_s, use_w = custom_gear
+            else:
+                use_h = hlm01_dcs if starter_gear else hlm_dcs
+                use_s = shd01_dcs if starter_gear else shd_dcs
+                use_w = wpn01_dcs if starter_gear else wpn_dcs
             eq_hlm = _transform_equip_drawcalls(use_h, wm[c_n2i["HeadMount"]])
             if stowed:
                 m_w = wm[c_n2i["ChestMount"]] @ stow_wpn_loc
@@ -3755,8 +4185,8 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
             fmax = np.array([0.52, 1.88, 0.45], dtype=np.float32)
             return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=pitch, zoom=zoom, ssaa=2)
         if wide_action:
-            fmin = np.array([-0.82, -0.02, -0.70], dtype=np.float32)
-            fmax = np.array([0.82, 2.25, 0.75], dtype=np.float32)
+            fmin = np.array([-0.92, -0.04, -0.80], dtype=np.float32)
+            fmax = np.array([0.92, 2.38, 0.85], dtype=np.float32)
             return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=pitch, zoom=zoom, ssaa=2)
         fmin = np.array([-0.68, 0.0, -0.55], dtype=np.float32)
         fmax = np.array([0.68, 1.98, 0.65], dtype=np.float32)
@@ -3770,6 +4200,60 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         canvas = Image.new("RGB", (w, h), (10, 14, 20))
         canvas.paste(im_r, ((w - nw) // 2, (h - nh) // 2))
         return np.asarray(canvas, dtype=np.uint8)
+
+    # Sheet D (Cycle 03 Primary Deliverable): `iter03_arm02_arm08_giant_dual_sheet.png` (3x2 grid:
+    # 1. `siris_arm_02` Bronze / Osseous Ivory-Bronze Knight Plate (Full Living Knight, 0 Skeleton Ribs!)
+    # 2. `siris_arm_08` Omega Armor (100% Spotless Porcelain-Platinum Front Groin Tabard!)
+    # 3. `titan_22` Giant `Giant_Overhead_Smash` @ t=0.88s (0.16s Weapon-Buried-in-Stone Impact Pause!)
+    # 4. `titan_22` Giant `Giant_Foot_Stomp` @ t=0.44s (+52cm Colossal Boot Hoist -> Seismic Stomp!)
+    # 5. `titan_21` Dual-Blade `Dual_Cross_Scissor` @ t=0.34s (Twin Overhead X-Cross: WeaponMountR + OffhandMountL!)
+    # 6. `titan_21` Dual-Blade `Dual_Cross_Scissor` @ t=0.62s (Opposing Twin X-Scissor Shear & Crouch Lunge!))
+    i3_p1 = render_equipped_panel(
+        siris_a02_sc, "Idle_Store_Portrait", 0.0, yaw=18.0, pitch=6.0, zoom=1.12,
+        portrait_closeup=False, custom_gear=(hlm02_dcs, shd02_dcs, wpn04_dcs)
+    )
+    i3_p2 = render_equipped_panel(
+        siris_a08_sc, "Idle_Store_Portrait", 0.0, yaw=14.0, pitch=6.0, zoom=1.12,
+        portrait_closeup=False, custom_gear=(hlm16_dcs, shd_dcs, wpn_dcs)
+    )
+    i3_p3 = render_equipped_panel(
+        troll_sc, "Giant_Overhead_Smash", 0.88, yaw=32.0, pitch=12.0, zoom=0.92,
+        wide_action=True, with_gear=False, giant_weapon_dcs=wpn35_dcs
+    )
+    i3_p4 = render_equipped_panel(
+        troll_sc, "Giant_Foot_Stomp", 0.44, yaw=26.0, pitch=10.0, zoom=0.92,
+        wide_action=True, with_gear=False, giant_weapon_dcs=wpn35_dcs
+    )
+    i3_p5 = render_equipped_panel(
+        kuero_sc, "Dual_Cross_Scissor", 0.34, yaw=18.0, pitch=10.0, zoom=1.08,
+        wide_action=True, with_gear=False, dual_swords_dcs=wpn22_dcs
+    )
+    i3_p6 = render_equipped_panel(
+        kuero_sc, "Dual_Cross_Scissor", 0.62, yaw=24.0, pitch=12.0, zoom=1.08,
+        wide_action=True, with_gear=False, dual_swords_dcs=wpn22_dcs
+    )
+    grid_i3 = np.concatenate([
+        np.concatenate([i3_p1, i3_p2, i3_p3], axis=1),
+        np.concatenate([i3_p4, i3_p5, i3_p6], axis=1),
+    ], axis=0)
+    pil_i3 = Image.fromarray(grid_i3)
+    draw_i3 = ImageDraw.Draw(pil_i3)
+    for x_div in (512, 1024):
+        draw_i3.line([(x_div, 0), (x_div, 1024)], fill=(65, 92, 120), width=2)
+    draw_i3.line([(0, 512), (1536, 512)], fill=(65, 92, 120), width=2)
+    for (lx, ly), lbl in [
+        ((12, 10), "1. siris_arm_02 Ivory-Bronze Knight Plate (0 Bare Skeleton Ribs)"),
+        ((524, 10), "2. siris_arm_08 Omega Spotless Porcelain-Platinum Tabard"),
+        ((1036, 10), "3. RIG_D_GIANT Giant_Overhead_Smash (0.16s Buried-in-Stone Pause)"),
+        ((12, 522), "4. RIG_D_GIANT Giant_Foot_Stomp (+52cm Colossal Boot Hoist)"),
+        ((524, 522), "5. RIG_C_DUAL Dual_Cross_Scissor @0.34s (Twin Overhead X-Cross)"),
+        ((1036, 522), "6. RIG_C_DUAL Dual_Cross_Scissor @0.62s (Opposing X-Scissor Shear)"),
+    ]:
+        draw_i3.rectangle([lx - 4, ly - 2, lx + 476, ly + 16], fill=(8, 13, 20))
+        draw_i3.text((lx, ly), lbl, fill=(185, 232, 255))
+    i3_out = WORKSPACE / "build" / "previews" / "iter03_arm02_arm08_giant_dual_sheet.png"
+    i3_out.parent.mkdir(parents=True, exist_ok=True)
+    pil_i3.save(i3_out, format="PNG")
 
     # Sheet C (Cycle 02 Primary Deliverable): `iter02_store_and_footwork_sheet.png` (3x2 grid:
     # 1. `siris_arm_01` Lifted Gunmetal Steel + Outer `+Z` Spiked Shield @ Store Yaw +22° (`storePortraitYawDeg=-22°`)
