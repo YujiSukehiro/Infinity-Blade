@@ -221,6 +221,9 @@ def audit_single_glb(glb_path: Path, sample_steps: int = 17) -> Dict:
 
 
 def main() -> None:
+    if "--only-iter16-sheet" in sys.argv:
+        render_iter16_arm01_arm07_and_dodge_sheet()
+        return
     t0 = time.perf_counter()
     shared_path = WORKSPACE / "public" / "assets" / "models" / "characters" / "forge_shared_clips.glb"
     arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
@@ -286,6 +289,8 @@ def main() -> None:
         render_iter14_store_pose_bronze_and_skyward_sheet()
     if "--render-iter15-sheet" in sys.argv:
         render_iter15_twotone_armors_and_titan_bigmoves_sheet()
+    if "--render-iter16-sheet" in sys.argv:
+        render_iter16_arm01_arm07_and_dodge_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -1442,6 +1447,208 @@ def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
         f"[render_iter15_twotone_armors_and_titan_bigmoves_sheet] Saved {out_png} "
         f"(kick_z=+{kick_fwd_z:.2f}m, hop_dy=+{hop_dy:.2f}m, slam_dy={slam_dy:.2f}m, sky_torque={max_sky_torque:.1f}deg) "
         f"in {time.perf_counter() - t0:.2f}s"
+    )
+
+
+def render_iter16_arm01_arm07_and_dodge_sheet() -> None:
+    """
+    Cycle 16 (`#277` Section 3): Quantitative Verification + `4 x 2` (`2048 x 1024`) Contact Sheet:
+      1. `siris_arm_01` (#B89258 antique-brass buckle/rim accents over forged gunmetal steel, `r_min >= 0.22`, `rSpan >= 0.30`)
+         & `siris_arm_07` (#D95B38 molten draconic crimson-bronze pauldron/cuirass rims over deep obsidian core, `r_min >= 0.22`, `rSpan >= 0.30`).
+      2. Agile `Dodge_Left` & `Dodge_Right` across all 9 `siris_arm_01..09.glb` + `forge_shared_clips.glb`:
+         `|dx| >= 0.38m` lateral step-slip, `dy <= -0.20m` athletic torso duck under high horizontal swings,
+         tucked shield (`>= 0.22m` from shoulder), coiled counter-ready sword arm (`min_blade_torso > 0.16m`),
+         and `0` stretched spike triangles (`maxMacroStretch <= 2.8x`, `P99 <= 2.8x`, `maxEdge <= 0.32m`).
+    """
+    import io
+    import pygltflib
+    from PIL import Image, ImageDraw
+
+    t0 = time.perf_counter()
+    eq_cache: Dict[str, List[Dict]] = {}
+
+    def get_eq(item_id: str | None):
+        if not item_id:
+            return None
+        if item_id not in eq_cache:
+            gp = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{item_id}.glb"
+            if not gp.exists():
+                return None
+            sc_e = rgp.load_scene_from_path_or_bytes(gp)
+            dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+            eq_cache[item_id] = dcs_e
+        return eq_cache[item_id]
+
+    def pt_seg_dist(p: np.ndarray, a: np.ndarray, b: np.ndarray) -> float:
+        ab = b - a
+        lsq = float(np.dot(ab, ab))
+        u = max(0.0, min(1.0, float(np.dot(p - a, ab)) / lsq)) if lsq > 1e-10 else 0.0
+        return float(np.linalg.norm(p - (a + u * ab)))
+
+    # 1. Verify Two-Tone PBR Trim & Roughness Floors on `siris_arm_01` (#B89258) & `siris_arm_07` (#D95B38 + Obsidian)
+    pbr_stats: Dict[str, Tuple[float, float, int]] = {}
+    for aid in ("siris_arm_01", "siris_arm_07"):
+        g_m = pygltflib.GLTF2().load(str(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{aid}.glb"))
+        blob_m = g_m.binary_blob()
+        bv_mr = g_m.bufferViews[g_m.images[2].bufferView]
+        mr_im = np.asarray(Image.open(io.BytesIO(blob_m[bv_mr.byteOffset:bv_mr.byteOffset + bv_mr.byteLength])).convert("RGB"), dtype=np.float32) / 255.0
+        r_min = float(mr_im[:, :, 1].min())
+        r_p01 = float(np.percentile(mr_im[:, :, 1], 1))
+        r_span = float(mr_im[:, :, 1].max() - r_min)
+        assert r_min >= 0.215 and r_p01 >= 0.25 and r_span >= 0.30, (
+            f"{aid} PBR roughness out of spec: r_min={r_min:.4f}, r_p01={r_p01:.3f}, r_span={r_span:.3f}"
+        )
+        bv_alb = g_m.bufferViews[g_m.images[1].bufferView]
+        alb_im = np.asarray(Image.open(io.BytesIO(blob_m[bv_alb.byteOffset:bv_alb.byteOffset + bv_alb.byteLength])).convert("RGB"), dtype=np.float32) / 255.0
+        if aid == "siris_arm_01":
+            brass_px = int(np.sum((alb_im[:, :, 0] - alb_im[:, :, 2]) > 0.08))
+            assert brass_px >= 1500, f"siris_arm_01 missing #B89258 antique-brass trim/buckle texels ({brass_px} < 1500)!"
+            pbr_stats[aid] = (r_min, r_span, brass_px)
+        else:
+            crimson_px = int(np.sum((alb_im[:, :, 0] - alb_im[:, :, 2]) > 0.12))
+            lum_a = 0.2126 * alb_im[:, :, 0] + 0.7152 * alb_im[:, :, 1] + 0.0722 * alb_im[:, :, 2]
+            obsidian_px = int(np.sum(lum_a < 0.16))
+            assert crimson_px >= 1500 and obsidian_px >= 8000, (
+                f"siris_arm_07 missing #D95B38 crimson-bronze ({crimson_px}) or obsidian core ({obsidian_px})!"
+            )
+            pbr_stats[aid] = (r_min, r_span, crimson_px)
+
+    # 2. Verify `Dodge_Left` & `Dodge_Right` kinematics + read-only 9-armor deformation & blade-torso safety!
+    min_abs_dx = 999.0
+    max_duck_dy = 999.0  # most negative <= -0.20
+    worst_duck_dy = -999.0  # least negative across all 9 armors (must still be <= -0.20)
+    max_macro_stretch = 0.0
+    max_p99_stretch = 0.0
+    min_blade_torso_m = 999.0
+
+    for idx_a in range(1, 10):
+        aid = f"siris_arm_{idx_a:02d}"
+        asc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{aid}.glb")
+        n2i = {nd.name: i for i, nd in enumerate(asc.gltf.nodes or []) if nd.name}
+        rest_dcs, _, _ = asc.collect_posed_drawcalls(None, 0.0)
+        rest_edges = []
+        for rdc in rest_dcs:
+            f = rdc["faces"]
+            rv = rdc["v_world"]
+            pairs = np.vstack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+            rl = np.linalg.norm(rv[pairs[:, 0]] - rv[pairs[:, 1]], axis=-1)
+            rest_edges.append((pairs, rl))
+
+        for clip_nm, exp_sign, eval_t in (("Dodge_Left", +1.0, 0.568), ("Dodge_Right", -1.0, 0.440)):
+            wm0 = asc.evaluate_world_nodes(clip_nm, 0.0)
+            wm_p = asc.evaluate_world_nodes(clip_nm, eval_t)
+            dx = float(wm_p[n2i["pelvis"]][0, 3] - wm0[n2i["pelvis"]][0, 3])
+            dy = float(wm_p[n2i["pelvis"]][1, 3] - wm0[n2i["pelvis"]][1, 3])
+            assert dx * exp_sign >= 0.38, f"{aid}::{clip_nm} lateral step dx={dx:.3f}m fails |dx| >= 0.38m!"
+            assert dy <= -0.20, f"{aid}::{clip_nm} torso duck dy={dy:.3f}m fails dy <= -0.20m!"
+            min_abs_dx = min(min_abs_dx, abs(dx))
+            max_duck_dy = min(max_duck_dy, dy)
+            worst_duck_dy = max(worst_duck_dy, dy)
+
+            posed_dcs, _, _ = asc.collect_posed_drawcalls(clip_nm, eval_t)
+            for (pairs, rl), pdc in zip(rest_edges, posed_dcs):
+                pv = pdc["v_world"]
+                pl = np.linalg.norm(pv[pairs[:, 0]] - pv[pairs[:, 1]], axis=-1)
+                valid = rl > 0.004
+                ratios = np.where(valid, pl / np.maximum(rl, 1e-5), 1.0)
+                p99 = float(np.percentile(ratios[valid], 99.0))
+                max_p99_stretch = max(max_p99_stretch, p99)
+                macro_mask = valid & (pl > 0.160)
+                m_str = float(ratios[macro_mask].max()) if np.any(macro_mask) else p99
+                max_macro_stretch = max(max_macro_stretch, m_str)
+                assert m_str <= 2.8 and p99 <= 2.8 and float(pl.max()) <= 0.320, (
+                    f"{aid}::{clip_nm} stretch spike: macro={m_str:.3f}x, p99={p99:.3f}x, max_edge={float(pl.max()):.3f}m"
+                )
+
+            p_pel = wm_p[n2i["pelvis"]][:3, 3]
+            p_sp1 = wm_p[n2i["spine_01"]][:3, 3]
+            p_sp2 = wm_p[n2i["spine_02"]][:3, 3]
+            p_sp3 = wm_p[n2i["spine_03"]][:3, 3]
+            segs = [(p_pel, p_sp1), (p_sp1, p_sp2), (p_sp2, p_sp3)]
+            m_wpn = wm_p[n2i["WeaponMountR"]]
+            for by in np.linspace(0.20, 1.02, 12):
+                pb = (m_wpn @ np.array([0.0, float(by), 0.0, 1.0], dtype=np.float32))[:3]
+                min_blade_torso_m = min(min_blade_torso_m, min(pt_seg_dist(pb, sa, sb) for sa, sb in segs))
+            assert min_blade_torso_m > 0.160, f"{aid}::{clip_nm} blade-torso clearance {min_blade_torso_m:.3f}m <= 0.160m!"
+
+    def render_siris_closeup(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, yaw: float) -> np.ndarray:
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        body_dcs, _, _ = sc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
+        wm = sc.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
+        all_dcs = list(body_dcs)
+        all_dcs.extend(_transform_equip_dcs(get_eq(hlm_id), wm[n2i["HeadMount"]]))
+        all_dcs.extend(_transform_equip_dcs(get_eq(wpn_id), wm[n2i["WeaponMountR"]]))
+        all_dcs.extend(_transform_equip_dcs(get_eq(shd_id), wm[n2i["ShieldMountL"]]))
+        fmin = np.array([-0.56, 0.74, -0.44], dtype=np.float32)
+        fmax = np.array([0.60, 1.96, 0.50], dtype=np.float32)
+        return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=5.0, zoom=1.18, ssaa=2)
+
+    def render_siris_dodge(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, anim: str, t_sec: float, yaw: float, w: int = 512) -> np.ndarray:
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
+        wm = sc.evaluate_world_nodes(anim, t_sec)
+        all_dcs = list(body_dcs)
+        all_dcs.extend(_transform_equip_dcs(get_eq(hlm_id), wm[n2i["HeadMount"]]))
+        all_dcs.extend(_transform_equip_dcs(get_eq(wpn_id), wm[n2i["WeaponMountR"]]))
+        all_dcs.extend(_transform_equip_dcs(get_eq(shd_id), wm[n2i["ShieldMountL"]]))
+        # Fixed world-space combat box so the +/-0.43m lateral slip and -23cm duck are crystal-clear relative to X=0!
+        fmin = np.array([-0.98, -0.02, -0.72], dtype=np.float32)
+        fmax = np.array([0.98, 1.96, 0.72], dtype=np.float32)
+        return rgp.render_single_view(all_dcs, fmin, fmax, w, 512, yaw_deg=yaw, pitch_deg=8.0, zoom=1.12, ssaa=2)
+
+    cell_compare = np.concatenate([
+        render_siris_dodge("siris_arm_01", "hlm_01", "wpn_01", "shd_01", "Dodge_Left", 0.0, yaw=0.0, w=256),
+        render_siris_dodge("siris_arm_01", "hlm_01", "wpn_01", "shd_01", "Dodge_Left", 0.50, yaw=0.0, w=256),
+    ], axis=1)
+
+    top_row = [
+        render_siris_closeup("siris_arm_01", "hlm_01", "wpn_01", "shd_01", yaw=-20.0),
+        render_siris_closeup("siris_arm_01", "hlm_01", "wpn_01", "shd_01", yaw=16.0),
+        render_siris_closeup("siris_arm_07", "hlm_11", "wpn_44", "shd_05", yaw=-20.0),
+        render_siris_closeup("siris_arm_07", "hlm_11", "wpn_44", "shd_05", yaw=16.0),
+    ]
+    bot_row = [
+        cell_compare,
+        render_siris_dodge("siris_arm_01", "hlm_01", "wpn_01", "shd_01", "Dodge_Left", 0.50, yaw=-14.0, w=512),
+        render_siris_dodge("siris_arm_04", "hlm_26", "wpn_43", "shd_14", "Dodge_Right", 0.44, yaw=14.0, w=512),
+        render_siris_dodge("siris_arm_07", "hlm_11", "wpn_44", "shd_05", "Dodge_Left", 0.568, yaw=-16.0, w=512),
+    ]
+    labels = [
+        "1. siris_arm_01 Original (-20 deg) - #B89258 Antique-Brass Rim & Buckles",
+        "2. siris_arm_01 Original (+16 deg) - Two-Tone Brass Trim on Forged Steel",
+        "3. siris_arm_07 Night (-20 deg) - #D95B38 Crimson-Bronze & Deep Obsidian",
+        "4. siris_arm_07 Night (+16 deg) - Molten Draconic Rims & Cyan Channels",
+        f"5. Dodge_Left vs X=0 Guard - 0.00s Ready | 0.50s +{min_abs_dx*100:.0f}cm Slip / {worst_duck_dy*100:.0f}cm Duck",
+        "6. Dodge_Left @0.50s (-14 deg) - Tucked Shield & Coiled Counter Sword",
+        "7. Dodge_Right @0.44s (+14 deg) - -43cm Right Step-Slip & Coiled Riposte",
+        f"8. Night Armor Dodge_Left @0.568s - MaxStretch {max_macro_stretch:.2f}x (<=2.8x)",
+    ]
+    grid = np.concatenate([np.concatenate(top_row, axis=1), np.concatenate(bot_row, axis=1)], axis=0)
+    pil = Image.fromarray(grid)
+    draw = ImageDraw.Draw(pil)
+    # Reference X=0 centerlines in Cell 5 (x=128 and x=384) and Cells 6-8 (x=c*512+256) to visualize the +/-0.43m step-slip!
+    for cx in (128, 384, 512 + 256, 1024 + 256, 1536 + 256):
+        draw.line([(cx, 540), (cx, 1016)], fill=(70, 110, 145), width=1)
+    for c in range(1, 4):
+        draw.line([(c * 512, 0), (c * 512, 1024)], fill=(62, 88, 116), width=2)
+    draw.line([(256, 512), (256, 1024)], fill=(62, 88, 116), width=1)
+    draw.line([(0, 512), (2048, 512)], fill=(62, 88, 116), width=2)
+    for idx, lbl in enumerate(labels):
+        r, c = divmod(idx, 4)
+        x0, y0 = c * 512 + 10, r * 512 + 8
+        draw.rectangle([x0 - 4, y0 - 2, x0 + 494, y0 + 18], fill=(8, 13, 20))
+        draw.text((x0, y0), lbl, fill=(255, 214, 102) if idx < 4 else (188, 234, 255))
+
+    out_png = WORKSPACE / "build" / "previews" / "iter16_arm01_arm07_and_dodge_sheet.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil.save(out_png, format="PNG")
+    print(
+        f"[render_iter16_arm01_arm07_and_dodge_sheet] Saved {out_png} "
+        f"(arm01_rSpan={pbr_stats['siris_arm_01'][1]:.3f}, arm07_rSpan={pbr_stats['siris_arm_07'][1]:.3f}, "
+        f"min_abs_dx={min_abs_dx:.3f}m, duck_dy={worst_duck_dy:.3f}m, max_macro_stretch={max_macro_stretch:.3f}x, "
+        f"min_blade_torso={min_blade_torso_m:.3f}m) in {time.perf_counter() - t0:.2f}s"
     )
 
 

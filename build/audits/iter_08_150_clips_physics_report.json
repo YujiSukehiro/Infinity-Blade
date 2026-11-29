@@ -5,7 +5,7 @@
   "sharedSummary": {
     "file": "forge_shared_clips.glb",
     "clipCount": 169,
-    "worstFootY": -0.0065,
+    "worstFootY": -0.0062,
     "worstLoopSeamQ": 0.0,
     "worstLoopSeamT": 0.0,
     "worstOmegaRadS": 29.763,
@@ -776,16 +776,16 @@
       "heavySpineTorqueDeg": null
     },
     "Dodge_Left": {
-      "duration": 1.0333,
-      "maxOmegaRadS": 11.46,
+      "duration": 0.96,
+      "maxOmegaRadS": 16.709,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Dodge_Right": {
-      "duration": 0.8,
-      "maxOmegaRadS": 13.898,
-      "minFootY": -0.0065,
+      "duration": 0.96,
+      "maxOmegaRadS": 12.336,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },

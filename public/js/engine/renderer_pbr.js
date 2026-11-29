@@ -872,6 +872,50 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
 export const MAX_FRESNEL_RIM_LINEAR = 0.11;
 
 /**
+ * Cycle 16: Builds a zero-border double-concentric capillary ring `THREE.DataTexture`
+ * for subtle exterior rainwater puddle drop-ripples (`y = 0.015m`).
+ */
+export function buildRainwaterRippleTexture(size = 64) {
+  const data = new Uint8Array(size * size * 4);
+  const half = (size - 1) * 0.5;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const idx = (y * size + x) * 4;
+      if (x === 0 || y === 0 || x === size - 1 || y === size - 1) {
+        data[idx] = 0;
+        data[idx + 1] = 0;
+        data[idx + 2] = 0;
+        data[idx + 3] = 0;
+        continue;
+      }
+      const dx = (x - half) / half;
+      const dy = (y - half) / half;
+      const r = Math.hypot(dx, dy);
+      if (r >= 0.96) {
+        data[idx + 3] = 0;
+        continue;
+      }
+      const outerRing = Math.exp(-Math.pow((r - 0.80) / 0.065, 2));
+      const innerRing = 0.62 * Math.exp(-Math.pow((r - 0.48) / 0.055, 2));
+      const edgeMask = r > 0.86 ? Math.max(0.0, 1.0 - (r - 0.86) / 0.10) : 1.0;
+      const v = clamp((outerRing + innerRing) * edgeMask, 0.0, 1.0);
+      data[idx] = Math.round(205 + 50 * outerRing);
+      data[idx + 1] = Math.round(236 + 19 * outerRing);
+      data[idx + 2] = 255;
+      data[idx + 3] = Math.round(v * 255);
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
  * Parses a binary `.glb` ArrayBuffer via `Three.js` `GLTFLoader` and upgrades all mesh primitives
  * to `THREE.MeshPhysicalMaterial` + shadow casters/receivers. Safe in Browser and Node (with polyfill).
  */
@@ -1486,6 +1530,27 @@ export class InfinityBladeRenderer {
       rm.renderOrder = 19;
       this.vfxGroup.add(rm);
       return rm;
+    });
+
+    // Cycle 16: Fixed 10-mesh pool for subtle concentric exterior rainwater puddle ripples (`y = 0.015m`, `0` dynamic allocations!)
+    this._rainRippleTex = buildRainwaterRippleTexture(64);
+    this._rainRipplePool = Array.from({ length: 10 }, () => {
+      const rpMesh = new THREE.Mesh(
+        shockGeom,
+        new THREE.MeshBasicMaterial({
+          color: 0xc2ecff,
+          map: this._rainRippleTex,
+          transparent: true,
+          opacity: 0,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        })
+      );
+      rpMesh.visible = false;
+      rpMesh.renderOrder = 18;
+      this.vfxGroup.add(rpMesh);
+      return rpMesh;
     });
 
     // 3D Spell Cast Construct Pools (`shock` arc-lightning, `light` solar pillar, `shield` hex Aegis ward, `dark`/`fire` spheres)
@@ -2356,6 +2421,10 @@ export class InfinityBladeRenderer {
     this.vfx.trails.clear();
     this.vfx.particles.length = 0;
     this.vfx.shockwaves.length = 0;
+    if (this.vfx.rainRipples) this.vfx.rainRipples.length = 0;
+    if (this._rainRipplePool) {
+      for (const rpm of this._rainRipplePool) rpm.visible = false;
+    }
     if (this.vfx.spellConstructs) this.vfx.spellConstructs.length = 0;
     this.vfx.setDizzyStars(null, false);
     this._shieldDamageState.clear();
@@ -3247,6 +3316,28 @@ export class InfinityBladeRenderer {
       }
     }
 
+    // Cycle 16: Sync Exterior Rainwater Puddle Drop-Ripples (`y = 0.015m`, capped `<= 10`)
+    if (this._rainRipplePool) {
+      const ripples = this.vfx.rainRipples || [];
+      for (let i = 0; i < this._rainRipplePool.length; i++) {
+        const rpm = this._rainRipplePool[i];
+        if (i >= ripples.length) {
+          rpm.visible = false;
+          continue;
+        }
+        const rp = ripples[i];
+        const u = clamp(rp.age / Math.max(1e-4, rp.maxLife), 0, 1);
+        const curR = rp.maxRadius * (0.14 + 0.86 * (1.0 - Math.pow(1.0 - u, 2.0)));
+        rpm.visible = true;
+        rpm.position.set(rp.x, rp.y, rp.z);
+        rpm.scale.set(curR, curR, 1);
+        const cMax = Math.max(1.0, rp.r, rp.g, rp.b);
+        rpm.material.color.setRGB(rp.r / cMax, rp.g / cMax, rp.b / cMax);
+        const fade = Math.sin(Math.PI * Math.min(1.0, Math.pow(u, 0.55))) * (1.0 - u * 0.45);
+        rpm.material.opacity = clamp((rp.opacity || 0.36) * fade, 0, 0.42);
+      }
+    }
+
     // Update 3D Spell Cast Constructs (`shock` zig-zag arc-lightning, `light` solar pillar, `shield` hex ward, `dark`/`fire` spheres)
     if (this._spellArcPool) {
       for (const ln of this._spellArcPool) ln.visible = false;
@@ -3676,6 +3767,7 @@ export class InfinityBladeRenderer {
       if (effectiveZone.id !== "ZONE_STORE_STORM" && scaledDt > 0) {
         this.vfx.updateAmbientEmbers(scaledDt, effectiveZone.pointLights);
         this.vfx.updateAtmosphericMotes(scaledDt, effectiveZone.id);
+        this.vfx.updateRainwaterRipples(scaledDt, effectiveZone.id);
       }
       this.vfx.update(scaledDt, this.elapsedTime);
     }

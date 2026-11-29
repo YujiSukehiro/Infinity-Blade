@@ -39,6 +39,7 @@ import render_glb_preview as rprev
 
 EQUIP_DIR = WORKSPACE / "public" / "assets" / "models" / "equipment"
 PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter08_9armors_6poses_deformation.png"
+PREVIEW_ITER16_OUT = WORKSPACE / "build" / "previews" / "iter16_9armors_6poses_deformation.png"
 REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_08_9armors_extreme_poses_report.json"
 
 ARMOR_LOADOUTS = [
@@ -159,10 +160,25 @@ def main() -> None:
             rest_edges.append((pairs, rl))
 
         row_cells: list[np.ndarray] = []
+        rest_wmats = asc.evaluate_world_nodes(None, 0.0)
+        rest_pel_pos = rest_wmats[pel_idx][:3, 3]
         for req_pose, cands, t_sec, short_lbl, yaw_deg, pitch_deg in EXTREME_POSES:
             clip_used = resolve_clip_name(asc, cands)
-            wmats = asc.evaluate_world_nodes(clip_used, t_sec)
-            posed_dcs, _, _ = asc.collect_posed_drawcalls(clip_used, t_sec)
+            eval_t = t_sec
+            if req_pose in ("Dodge_Left", "Dodge_Right"):
+                # Automatically lock onto exact peak lateral step-slip + athletic torso duck apex!
+                best_score, best_t = -1e9, t_sec
+                for ts in np.linspace(0.16, 0.68, 18):
+                    wm_s = asc.evaluate_world_nodes(clip_used, float(ts))
+                    pp_s = wm_s[pel_idx][:3, 3]
+                    lat_slip = abs(float(pp_s[0] - rest_pel_pos[0]))
+                    duck_drop = max(0.0, float(rest_pel_pos[1] - pp_s[1]))
+                    sc_val = lat_slip + 0.85 * duck_drop
+                    if sc_val > best_score:
+                        best_score, best_t = sc_val, round(float(ts), 3)
+                eval_t = best_t
+            wmats = asc.evaluate_world_nodes(clip_used, eval_t)
+            posed_dcs, _, _ = asc.collect_posed_drawcalls(clip_used, eval_t)
 
             # 1) NaN / Inf matrix & vertex check
             has_nan = any(not np.all(np.isfinite(m)) for m in wmats) or any(
@@ -257,7 +273,7 @@ def main() -> None:
                 "armorId": arm_id,
                 "pose": req_pose,
                 "clipResolved": clip_used,
-                "timeSec": t_sec,
+                "timeSec": eval_t,
                 "hasNaN": has_nan,
                 "spikeTriangles": cell_spike_tris,
                 "maxMacroEdgeStretchRatio": round(cell_max_macro_stretch, 4),
@@ -271,6 +287,7 @@ def main() -> None:
     sheet = np.concatenate(rows_img, axis=0)
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(sheet).save(PREVIEW_OUT, format="PNG")
+    Image.fromarray(sheet).save(PREVIEW_ITER16_OUT, format="PNG")
 
     report = {
         "cellsAudited": len(cell_reports),

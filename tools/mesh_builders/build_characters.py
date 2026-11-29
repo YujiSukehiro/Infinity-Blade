@@ -3223,8 +3223,8 @@ def get_clip_mapping_for_rig(
         "Super_Strike": ("shared", "v5_super_strike"),
         "Stab_Thrust": ("shared", "v5_stab_thrust"),
         "Attack_Stab": ("shared", "v5_stab_thrust"),
-        "Dodge_Left": ("shared", "strafe_left"),
-        "Dodge_Right": ("shared", "strafe_right"),
+        "Dodge_Left": ("shared", "v5_dodge_left"),
+        "Dodge_Right": ("shared", "v5_dodge_right"),
         "Block_Idle": ("shared", "guard_loop"),
         "Block_Impact": ("shared", "guard_hit_heavy"),
         "Block_Impact_Light": ("shared", "guard_hit_light"),
@@ -4124,8 +4124,9 @@ def grade_and_compress_textures(
         nrm_f0 = nrm_out.astype(np.float32) / 255.0
         curv_edge = np.clip((np.linalg.norm(nrm_f0[:, :, :2] - 0.5, axis=2) - 0.17) * 3.0, 0.0, 1.0)
         bevel_b = np.clip(1.0 - np.abs(norm_l - 0.40) * 3.4, 0.0, 1.0) * curv_edge
+        warm_bkl = float(two_tone_spec.get("warm_buckle_w", 0.0)) * np.clip((raw_alb_orig[:, :, 0] - raw_alb_orig[:, :, 2]) * 4.2, 0.0, 1.0)
         uv_trim = mesh_bronze_trim_uv_mask if mesh_bronze_trim_uv_mask is not None else np.zeros_like(lum)
-        trim_w = np.clip(np.maximum(uv_trim * 0.94, 0.44 * bevel_b), 0.0, 1.0)[:, :, None]
+        trim_w = np.clip(np.maximum(uv_trim * 0.94, warm_bkl + 0.44 * bevel_b), 0.0, 1.0)[:, :, None]
 
         base_c = np.array(two_tone_spec["base_rgb"], dtype=np.float32)[None, None, :]
         crown_c = np.array(two_tone_spec["crown_rgb"], dtype=np.float32)[None, None, :]
@@ -6766,6 +6767,87 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (1.62, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
+    # ==========================================================================
+    # Cycle 16 `#277` Section 3: Agile Duck-and-Spring `Dodge_Left` & `Dodge_Right` (`0.96s` each)
+    #   - Crisp `>= 0.38m` (`0.43m`) lateral step-slip (`+X` on Dodge_Left, `-X` on Dodge_Right)
+    #   - Athletic `-23cm` torso duck (`+24°` forward lean) cleanly slipping under horizontal high swings
+    #   - Compact tucked shield (`ShieldMountL` >= 0.28m from shoulder) + coiled spring-loaded sword arm
+    #     poised to rip into `DODGE COUNTER! (1.20x)` (`0` foot floor penetration, `maxMacroStretch << 2.8x`)!
+    # ==========================================================================
+    dR_dl_step, dp_dl_step = make_combat_action_pose(
+        dp_offset_185=[0.24, -0.18, -0.02],
+        ank_l_off_185=[0.26, 0.04, 0.18], ank_r_off_185=[0.14, 0.0, -0.15],
+        yaw_deg=18.0, pitch_deg=18.0, pelvis_yaw_deg=8.0, torso_roll_deg=-12.0, head_yaw_deg=-14.0, head_pitch_deg=-10.0,
+        wpn_rel_sp3_185=[-0.40, -0.02, 0.22], y_blade=[-0.64, 0.60, 0.48], x_edge=[0.56, 0.20, 0.80],
+        pole_r=[-0.88, -0.30, 0.20], shd_rel_sp3_185=[0.30, -0.06, 0.30], pole_l=[0.86, -0.32, -0.16],
+    )
+    dR_dl_duck, dp_dl_duck = make_combat_action_pose(
+        dp_offset_185=[0.43, -0.285, -0.04],
+        ank_l_off_185=[0.43, 0.0, 0.20], ank_r_off_185=[0.35, 0.0, -0.16],
+        yaw_deg=26.0, pitch_deg=24.0, pelvis_yaw_deg=10.0, torso_roll_deg=-16.0, head_yaw_deg=-20.0, head_pitch_deg=-14.0,
+        wpn_rel_sp3_185=[-0.42, -0.04, 0.20], y_blade=[-0.68, 0.56, 0.47], x_edge=[0.58, 0.22, 0.78],
+        pole_r=[-0.88, -0.28, 0.22], shd_rel_sp3_185=[0.30, -0.06, 0.30], pole_l=[0.86, -0.32, -0.16],
+    )
+    dR_dl_coil, dp_dl_coil = make_combat_action_pose(
+        dp_offset_185=[0.42, -0.280, -0.03],
+        ank_l_off_185=[0.43, 0.0, 0.20], ank_r_off_185=[0.35, 0.0, -0.16],
+        yaw_deg=28.0, pitch_deg=23.0, pelvis_yaw_deg=11.0, torso_roll_deg=-15.0, head_yaw_deg=-22.0, head_pitch_deg=-13.0,
+        wpn_rel_sp3_185=[-0.43, -0.03, 0.20], y_blade=[-0.69, 0.55, 0.47], x_edge=[0.58, 0.22, 0.78],
+        pole_r=[-0.88, -0.28, 0.22], shd_rel_sp3_185=[0.30, -0.06, 0.30], pole_l=[0.86, -0.32, -0.16],
+    )
+    dR_dl_ret, dp_dl_ret = make_combat_action_pose(
+        dp_offset_185=[0.16, -0.14, -0.01],
+        ank_l_off_185=[0.18, 0.03, 0.19], ank_r_off_185=[0.12, 0.0, -0.16],
+        yaw_deg=10.0, pitch_deg=10.0, pelvis_yaw_deg=4.0, torso_roll_deg=-6.0, head_yaw_deg=-8.0,
+        wpn_rel_sp3_185=[-0.38, 0.01, 0.24], y_blade=[-0.32, 0.80, 0.50], x_edge=[0.42, -0.38, 0.82],
+        pole_r=[-0.88, -0.32, 0.18], shd_rel_sp3_185=[0.33, -0.02, 0.28], pole_l=[0.86, -0.34, -0.18],
+    )
+    out_clips["v5_dodge_left"] = bake_keyframed_clip(0.96, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.18, dR_dl_step, dp_dl_step),
+        (0.38, dR_dl_duck, dp_dl_duck),
+        (0.60, dR_dl_coil, dp_dl_coil),
+        (0.78, dR_dl_ret, dp_dl_ret),
+        (0.96, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    dR_dr_step, dp_dr_step = make_combat_action_pose(
+        dp_offset_185=[-0.24, -0.18, -0.02],
+        ank_l_off_185=[-0.14, 0.0, 0.18], ank_r_off_185=[-0.26, 0.04, -0.15],
+        yaw_deg=-18.0, pitch_deg=18.0, pelvis_yaw_deg=-8.0, torso_roll_deg=12.0, head_yaw_deg=14.0, head_pitch_deg=-10.0,
+        wpn_rel_sp3_185=[-0.42, 0.08, 0.20], y_blade=[-0.62, 0.64, 0.45], x_edge=[0.54, 0.18, 0.82],
+        pole_r=[-0.88, -0.28, 0.22], shd_rel_sp3_185=[0.30, -0.06, 0.30], pole_l=[0.86, -0.32, -0.16],
+    )
+    dR_dr_duck, dp_dr_duck = make_combat_action_pose(
+        dp_offset_185=[-0.43, -0.285, -0.04],
+        ank_l_off_185=[-0.35, 0.0, 0.20], ank_r_off_185=[-0.43, 0.0, -0.16],
+        yaw_deg=-26.0, pitch_deg=24.0, pelvis_yaw_deg=-10.0, torso_roll_deg=16.0, head_yaw_deg=20.0, head_pitch_deg=-14.0,
+        wpn_rel_sp3_185=[-0.44, 0.12, 0.18], y_blade=[-0.64, 0.64, 0.42], x_edge=[0.56, 0.18, 0.81],
+        pole_r=[-0.88, -0.26, 0.24], shd_rel_sp3_185=[0.30, -0.06, 0.30], pole_l=[0.86, -0.32, -0.16],
+    )
+    dR_dr_coil, dp_dr_coil = make_combat_action_pose(
+        dp_offset_185=[-0.42, -0.280, -0.03],
+        ank_l_off_185=[-0.35, 0.0, 0.20], ank_r_off_185=[-0.43, 0.0, -0.16],
+        yaw_deg=-28.0, pitch_deg=23.0, pelvis_yaw_deg=-11.0, torso_roll_deg=15.0, head_yaw_deg=22.0, head_pitch_deg=-13.0,
+        wpn_rel_sp3_185=[-0.45, 0.13, 0.18], y_blade=[-0.65, 0.63, 0.42], x_edge=[0.56, 0.18, 0.81],
+        pole_r=[-0.88, -0.26, 0.24], shd_rel_sp3_185=[0.30, -0.06, 0.30], pole_l=[0.86, -0.32, -0.16],
+    )
+    dR_dr_ret, dp_dr_ret = make_combat_action_pose(
+        dp_offset_185=[-0.16, -0.14, -0.01],
+        ank_l_off_185=[-0.12, 0.0, 0.19], ank_r_off_185=[-0.18, 0.03, -0.16],
+        yaw_deg=-10.0, pitch_deg=10.0, pelvis_yaw_deg=-4.0, torso_roll_deg=6.0, head_yaw_deg=8.0,
+        wpn_rel_sp3_185=[-0.38, 0.06, 0.24], y_blade=[-0.32, 0.84, 0.44], x_edge=[0.42, -0.38, 0.82],
+        pole_r=[-0.88, -0.32, 0.18], shd_rel_sp3_185=[0.33, -0.02, 0.28], pole_l=[0.86, -0.34, -0.18],
+    )
+    out_clips["v5_dodge_right"] = bake_keyframed_clip(0.96, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.18, dR_dr_step, dp_dr_step),
+        (0.38, dR_dr_duck, dp_dr_duck),
+        (0.60, dR_dr_coil, dp_dr_coil),
+        (0.78, dR_dr_ret, dp_dr_ret),
+        (0.96, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
     return out_clips
 
 
@@ -6911,8 +6993,16 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
 # ==============================================================================
 
 SIRIS_FORGE_MAPPING: Dict[str, Dict] = {
-    # arm_01: Plate / Original Armor (Title Screen + Bloodline 1!) -> Cycle 02 lifted ~0.24 gunmetal steel (`metal=0.84, rough=0.34`)!
-    "arm_01": dict(slug="ashen_knight",     tint="#867A6B", strength=0.62, desat=0.25, ceramic=False, gunmetal_steel=True, bright=1.02, contrast=1.06, metal=0.84, rough=0.34, emi=None, emi_i=0.0),
+    # arm_01: Original Armor (Title Screen + Bloodline 1!) -> Cycle 16 forged gunmetal steel w/ weathered #B89258 antique-brass buckle/rim accents!
+    "arm_01": dict(
+        slug="ashen_knight", tint="#B89258", strength=0.62, desat=0.20, ceramic=False,
+        two_tone_spec=dict(
+            base_rgb=[0.205, 0.218, 0.240], crown_rgb=[0.33, 0.35, 0.38], trim_rgb=[0.54, 0.42, 0.24],
+            maille_rgb=[0.082, 0.078, 0.075], field_rough=0.35, trim_rough=0.28, rough_floor=0.26,
+            field_metal=0.84, trim_metal=0.88, warm_buckle_w=0.72,
+        ),
+        bright=1.00, contrast=1.06, metal=0.84, rough=0.34, emi=None, emi_i=0.0,
+    ),
     # arm_02: Bronze / Osseous Knight Armor (`#167` Item 1.1: full living human knight `ashen_knight` in sculpted fossilized ivory & classical bronze plate over dark chainmail — 0 bare skeleton bones!)
     "arm_02": dict(slug="ashen_knight",     tint="#CD7F32", strength=0.78, desat=0.20, ceramic=False, ivory_bronze_plate=True, bright=1.02, contrast=1.06, metal=0.68, rough=0.36, emi=None, emi_i=0.0),
     # arm_03..09: Distinct medieval/Deathless/Omega tiers across `ashen_knight` & `armored_paladin`!
@@ -6934,7 +7024,15 @@ SIRIS_FORGE_MAPPING: Dict[str, Dict] = {
         bright=0.98, contrast=1.06, metal=0.78, rough=0.34, emi=None, emi_i=0.0,
     ),
     "arm_06": dict(slug="armored_paladin",  tint="#DFC896", strength=0.88, desat=0.85, ceramic=False, bright=0.96, contrast=1.06, metal=0.42, rough=0.86, emi="#00E5FF", emi_i=0.75),
-    "arm_07": dict(slug="armored_paladin",  tint="#1E2430", strength=0.88, desat=0.90, ceramic=False, bright=0.68, contrast=1.16, metal=0.40, rough=0.86, emi="#00E5FF", emi_i=0.95),
+    "arm_07": dict(
+        slug="armored_paladin", tint="#D95B38", strength=0.88, desat=0.60, ceramic=False,
+        two_tone_spec=dict(
+            base_rgb=[0.055, 0.062, 0.082], crown_rgb=[0.130, 0.145, 0.180], trim_rgb=[0.66, 0.25, 0.14],
+            maille_rgb=[0.035, 0.038, 0.048], field_rough=0.40, trim_rough=0.26, rough_floor=0.26,
+            field_metal=0.78, trim_metal=0.88, warm_buckle_w=0.0,
+        ),
+        bright=0.96, contrast=1.08, metal=0.78, rough=0.40, emi="#00E5FF", emi_i=0.95,
+    ),
     "arm_08": dict(slug="armored_paladin",  tint="#E4ECF4", strength=0.85, desat=1.00, ceramic=True,  bright=0.96, contrast=1.05, metal=0.22, rough=1.00, emi="#00E5FF", emi_i=1.05),
     "arm_09": dict(slug="armored_paladin",  tint="#22222A", strength=0.90, desat=0.92, ceramic=False, bright=0.66, contrast=1.18, metal=0.42, rough=0.86, emi="#FF1744", emi_i=1.20),
 }

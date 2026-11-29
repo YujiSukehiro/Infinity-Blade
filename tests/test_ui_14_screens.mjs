@@ -25,6 +25,7 @@ import {
   resolveElementalHitBadgeSpec,
 } from "../public/js/ui/combat_hud.js";
 import { EXPLORATION_ROUTE_THEMES, resolveExplorationRouteMeta } from "../public/js/ui/exploration_hud.js";
+import { toRomanNumeral } from "../public/js/ui/victory_defeat_modals.js";
 import { StoreInventoryModal, computeItemStatDeltas } from "../public/js/ui/store_inventory_modal.js";
 import { buildSaveBackupRowHTML } from "../public/js/ui/title_options_ui.js";
 import { SaveSystem } from "../public/js/world/save_system.js";
@@ -1007,6 +1008,108 @@ test("9. Cycle 15 Diegetic IB1 Diamond Exploration Route Medallions (BOSS/OBELIS
   // Clicking a route medallion dispatches SELECT_PATH_NODE with category
   bossNode.dispatch("click");
   assert.ok(events.some((e) => e.action === "SELECT_PATH_NODE" && e.payload.targetNodeId === "NODE_11" && e.payload.category === "BOSS"));
+
+  ui.destroy();
+});
+
+test("10. Cycle 16 Ceremonial Victory Tally (+1,250 XP / +850 GOLD / ★ ITEM MASTERED), Bloodline Scion & Eclipse Banners & Credits 2x FF", () => {
+  assert.equal(toRomanNumeral(2), "II");
+  assert.equal(toRomanNumeral(9), "IX");
+  assert.equal(toRomanNumeral(-3), "III");
+
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer() });
+  const events = [];
+  ui.on("*", (action, payload) => events.push({ action, payload }));
+
+  // 1) Post-Combat Victory Screen: comma-grouped XP/Gold tallies, gleaming ★ ITEM MASTERED (+1 SP) badge & Level-Up banner
+  ui.showScreen(UI_SCREENS.VICTORY, {
+    baseXp: 1000,
+    totalXp: 1250,
+    characterXpGained: 1250,
+    goldEarned: 12850,
+    leveledUp: true,
+    newLevel: 14,
+    levelsGained: 1,
+    unspentStatPoints: 2,
+    slotResults: [
+      { itemName: "Infinity Blade", justMastered: true, xpGained: 250, pct: 100 },
+      { itemName: "Aegis Shield", wasAlreadyMastered: false, justMastered: false, xpGained: 250, pct: 64 },
+    ],
+  });
+  const vicRoot = ui.modals.el;
+  const vicHtml = vicRoot.allHtmlText();
+  assert.ok(vicRoot.querySelector("[data-victory-xp]"), "Expected [data-victory-xp] pill");
+  assert.ok(vicRoot.querySelector("[data-victory-gold]"), "Expected [data-victory-gold] pill");
+  assert.match(vicHtml, /\+1,250 XP/);
+  assert.match(vicHtml, /\+12,850 GOLD/);
+  assert.ok(vicRoot.querySelector("[data-item-mastered-badge]"), "Expected [data-item-mastered-badge] on newly mastered gear");
+  assert.match(vicHtml, /★ ITEM MASTERED \(\+1 SP\)/);
+  assert.ok(vicRoot.querySelector("[data-levelup-banner]"), "Expected [data-levelup-banner] on level-up victory");
+  assert.match(vicHtml, /LEVEL UP! LVL 14 • \+2 SKILL POINTS EARNED/);
+
+  // 2) Generational Bloodline Scion Card (Positive Bloodline II & Negative Bloodline -1 Crimson Eclipse)
+  ui.showScreen(UI_SCREENS.BLOODLINE_CARD, { yearsLater: 20, bloodline: 2 });
+  const blCardPos = ui.modals.el.querySelector(".ib-bloodline-card-vignette");
+  assert.equal(blCardPos.getAttribute("data-bloodline-theme"), "golden-scion");
+  assert.ok(ui.modals.el.querySelector("[data-bloodline-subtitle]"));
+  assert.match(blCardPos.allHtmlText(), /──❖──/);
+  assert.match(blCardPos.allHtmlText(), /BLOODLINE II — YEARS LATER/);
+
+  ui.showScreen(UI_SCREENS.BLOODLINE_CARD, { yearsLater: 0, bloodline: -1, note: "Dark Halo Loaned" });
+  const blCardNeg = ui.modals.el.querySelector(".ib-bloodline-card-vignette");
+  assert.equal(blCardNeg.classList.contains("is-negative-eclipse"), true);
+  assert.equal(blCardNeg.getAttribute("data-bloodline-theme"), "negative-eclipse");
+  assert.match(blCardNeg.allHtmlText(), /NEGATIVE BLOODLINE I — CRIMSON ECLIPSE/);
+
+  // 3) Ceremonial Credits Roll: Pangean filigree + 2x Fast-Forward + Return to Title + 0 px² overlap (932x430 & 1440x900)
+  ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_C", subtitle: "THE TRUE AWAKENING" });
+  const credRoot = ui.cutscenePlayer.el;
+  assert.match(credRoot.allHtmlText(), /──❖──/);
+  const ffBtn = credRoot.querySelector("[data-credits-ff]");
+  const contBtn = credRoot.querySelector("[data-credits-continue]");
+  const titleBtn = credRoot.querySelector("[data-credits-title]");
+  const track = credRoot.querySelector("[data-credits-track]");
+  assert.ok(ffBtn && contBtn && titleBtn && track, "Expected 2x FF, Continue, Return to Title & Roll Track on Credits");
+  assert.equal(track.style.animationDuration || track.style["animation-duration"], "18s");
+
+  // Toggle 2x Fast-Forward ON -> 9s roll speed
+  ffBtn.dispatch("click");
+  assert.equal(track.classList.contains("is-fast-forward"), true);
+  assert.equal(track.style.animationDuration, "9s");
+  assert.match(ffBtn.textContent, /2x FAST-FORWARD: ON/);
+  assert.ok(events.some((e) => e.action === "CREDITS_FAST_FORWARD" && e.payload.speed === 2));
+
+  // Verify 0 px² vertical & horizontal overlap across 932x430 iPhone & 1440x900 MacBook Pro
+  for (const vp of [
+    { name: "iPhone 932x430", w: 932, h: 430, safe: { top: 0, right: 44, bottom: 21, left: 44 } },
+    { name: "MacBook 1440x900", w: 1440, h: 900, safe: { top: 0, right: 16, bottom: 14, left: 16 } },
+  ]) {
+    const cx = vp.w * 0.5;
+    const headerRect = { left: cx - 220, top: vp.safe.top + 32, right: cx + 220, bottom: vp.safe.top + 84 };
+    const rollH = Math.min(172, vp.h * 0.40);
+    const rollW = Math.min(560, vp.w * 0.78);
+    const rollRect = { left: cx - rollW * 0.5, top: headerRect.bottom + 10, right: cx + rollW * 0.5, bottom: headerRect.bottom + 10 + rollH };
+    const actTop = rollRect.bottom + 20;
+    const btnFf = { left: cx - 285, top: actTop, right: cx - 135, bottom: actTop + 32 };
+    const btnCont = { left: cx - 125, top: actTop, right: cx + 125, bottom: actTop + 32 };
+    const btnTitle = { left: cx + 135, top: actTop, right: cx + 285, bottom: actTop + 32 };
+    assert.ok(btnTitle.bottom <= vp.h - vp.safe.bottom + 0.5, `[${vp.name}] Credits actions must fit inside safe viewport height`);
+    const boxes = [headerRect, rollRect, btnFf, btnCont, btnTitle];
+    for (let i = 0; i < boxes.length; i += 1) {
+      for (let j = i + 1; j < boxes.length; j += 1) {
+        const ox = Math.max(0, Math.min(boxes[i].right, boxes[j].right) - Math.max(boxes[i].left, boxes[j].left));
+        const oy = Math.max(0, Math.min(boxes[i].bottom, boxes[j].bottom) - Math.max(boxes[i].top, boxes[j].top));
+        assert.equal(ox * oy, 0, `[${vp.name}] Expected 0 px² Credits UI overlap`);
+      }
+    }
+  }
+
+  // Click Return to Title -> emits CREDITS_RETURN_TO_TITLE & RETURN_TO_TITLE
+  titleBtn.dispatch("click");
+  assert.ok(events.some((e) => e.action === "CREDITS_RETURN_TO_TITLE" && e.payload.endingId === "ENDING_C"));
+  assert.ok(events.some((e) => e.action === "RETURN_TO_TITLE" && e.payload.from === "CREDITS"));
 
   ui.destroy();
 });

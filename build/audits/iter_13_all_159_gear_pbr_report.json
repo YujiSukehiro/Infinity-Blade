@@ -67,7 +67,7 @@
     }
   },
   "previewPath": "build/previews/iter13_midtier_gear_audit_sheet.png",
-  "elapsedSec": 27.53,
+  "elapsedSec": 26.95,
   "items": [
     {
       "id": "hlm_01",
@@ -1659,7 +1659,7 @@
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.3373,
+      "effRSpan": 0.3686,
       "effMSpan": 0.5255,
       "dimsMeters": [
         1.2154,
@@ -1761,8 +1761,8 @@
       "nanVertices": 0,
       "degenerateNormals": 0,
       "hasORM": true,
-      "effRSpan": 0.6784,
-      "effMSpan": 0.9216,
+      "effRSpan": 0.5804,
+      "effMSpan": 0.8235,
       "dimsMeters": [
         1.1609,
         1.5831,

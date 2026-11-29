@@ -3043,3 +3043,245 @@ body {
 .ib-achievement-toast.is-key-prompt .ib-ach-headline {
   color: #fff2c2;
 }
+
+/* ============================================================================
+ * CYCLE 16: CEREMONIAL POST-BATTLE VICTORY TALLY, GENERATIONAL BLOODLINE SCION
+ * BANNER (GOLD & NEGATIVE CRIMSON ECLIPSE) & CREDITS 2X FAST-FORWARD CONTROLS
+ * ============================================================================ */
+.ib-victory-card {
+  max-height: min(404px, calc(100dvh - 20px));
+  overflow-y: auto;
+}
+
+.ib-victory-tally-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 4px 0 5px;
+}
+
+.ib-victory-tally-pill {
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: clamp(0.84rem, 1.65vw, 1.02rem);
+  letter-spacing: 0.08em;
+  text-align: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 10px rgba(0, 0, 0, 0.78);
+}
+
+.ib-victory-tally-pill.is-xp {
+  background: linear-gradient(180deg, rgba(12, 34, 62, 0.94) 0%, rgba(6, 16, 32, 0.98) 100%);
+  border: 1.5px solid #6be4ff;
+  color: #b8f2ff;
+  text-shadow: 0 1px 4px #000, 0 0 10px rgba(84, 214, 255, 0.55);
+}
+
+.ib-victory-tally-pill.is-gold {
+  background: linear-gradient(180deg, rgba(44, 30, 10, 0.94) 0%, rgba(18, 12, 5, 0.98) 100%);
+  border: 1.5px solid #eec462;
+  color: #ffe898;
+  text-shadow: 0 1px 4px #000, 0 0 10px rgba(238, 196, 98, 0.55);
+}
+
+.ib-victory-levelup-banner {
+  margin: 3px 0 4px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(16, 48, 30, 0.94) 0%, rgba(36, 72, 22, 0.94) 50%, rgba(16, 48, 30, 0.94) 100%);
+  border: 1.5px solid #72f29c;
+  color: #dcffe8;
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-align: center;
+  box-shadow: 0 0 14px rgba(78, 224, 132, 0.48);
+}
+
+.ib-victory-mastered-banner {
+  margin: 2px 0 4px;
+  padding: 3px 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, rgba(46, 32, 8, 0.92) 0%, rgba(74, 52, 12, 0.96) 50%, rgba(46, 32, 8, 0.92) 100%);
+  border: 1px solid #ffe07d;
+  color: #fff2b2;
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+.ib-victory-slot-row {
+  display: grid;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.ib-victory-slot-row.is-just-mastered {
+  background: linear-gradient(90deg, rgba(56, 40, 10, 0.56) 0%, rgba(24, 48, 28, 0.52) 100%);
+  border: 1px solid rgba(255, 224, 125, 0.62);
+}
+
+.ib-victory-mastered-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe999 0%, #d49a2a 100%);
+  color: #1c1102;
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  box-shadow: 0 0 10px rgba(255, 218, 104, 0.72);
+}
+
+/* Generational Bloodline Scion Card & Crimson Eclipse Negative Bloodline Theme */
+.ib-pangean-filigree-glyph {
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  color: #eec462;
+  opacity: 0.92;
+}
+
+.ib-filigree-rule.is-crimson-eclipse .ib-pangean-filigree-glyph {
+  color: #ff6e7a;
+}
+
+.ib-filigree-rule.is-crimson-eclipse .ib-filigree-line {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 84, 96, 0.45) 30%, rgba(255, 168, 120, 0.88) 100%);
+}
+
+.ib-filigree-rule.is-crimson-eclipse .ib-filigree-line.is-right {
+  background: linear-gradient(90deg, rgba(255, 168, 120, 0.88) 0%, rgba(255, 84, 96, 0.45) 70%, transparent 100%);
+}
+
+.ib-bloodline-card-vignette.is-negative-eclipse {
+  background:
+    radial-gradient(circle at 50% 44%, rgba(92, 12, 22, 0.58) 0%, rgba(24, 4, 10, 0.88) 58%, rgba(4, 2, 6, 0.97) 100%);
+}
+
+.ib-bloodline-kicker {
+  font-family: var(--ib-font-display);
+  font-weight: 800;
+  font-size: clamp(0.84rem, 1.7vw, 1.05rem);
+  color: var(--ib-text-silver);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.ib-bloodline-card-vignette.is-negative-eclipse .ib-bloodline-kicker {
+  color: #ff9ca6;
+}
+
+.ib-bloodline-main-title {
+  font-family: var(--ib-font-serif);
+  font-weight: 700;
+  font-size: clamp(1.85rem, 4.6vw, 3.1rem);
+  line-height: 1.08;
+  color: var(--ib-gold-bright);
+  letter-spacing: 0.14em;
+}
+
+.ib-bloodline-card-vignette.is-negative-eclipse .ib-bloodline-main-title {
+  color: #ff5868;
+  text-shadow: 0 0 24px rgba(255, 52, 72, 0.78), 0 3px 12px #000;
+}
+
+.ib-bloodline-scion-sub {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: clamp(0.74rem, 1.45vw, 0.9rem);
+  letter-spacing: 0.16em;
+  color: #ffe298;
+  text-transform: uppercase;
+}
+
+.ib-bloodline-card-vignette.is-negative-eclipse .ib-bloodline-scion-sub {
+  color: #ffc2ca;
+  padding: 2px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 96, 112, 0.72);
+  background: rgba(54, 8, 16, 0.75);
+}
+
+/* Ceremonial Credits Roll & Interactive 2x Fast-Forward / Return to Title Bar */
+.ib-credits-screen {
+  padding: calc(var(--safe-top) + 10px) var(--safe-right) calc(var(--safe-bottom) + 10px) var(--safe-left);
+  gap: 8px;
+}
+
+.ib-credits-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ib-credits-logo-title {
+  font-family: var(--ib-font-display);
+  font-weight: 900;
+  font-size: clamp(1.32rem, 3.0vw, 2.2rem);
+  line-height: 1.08;
+  color: var(--ib-gold-bright);
+  letter-spacing: 0.14em;
+}
+
+.ib-credits-subtitle {
+  font-family: var(--ib-font-display);
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--ib-shield-soft);
+}
+
+.ib-credits-roll-viewport {
+  width: min(560px, 78vw);
+  max-height: min(172px, 40dvh);
+  overflow: hidden;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(6, 10, 18, 0.68);
+  border: 1px solid rgba(238, 196, 98, 0.28);
+}
+
+.ib-credits-roll-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  color: var(--ib-text-silver);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  animation: ibCreditsGentleScroll 18s linear infinite;
+}
+
+.ib-credits-roll-track.is-fast-forward {
+  animation-duration: 9s;
+}
+
+@keyframes ibCreditsGentleScroll {
+  0% { transform: translateY(8%); }
+  50% { transform: translateY(-6%); }
+  100% { transform: translateY(8%); }
+}
+
+.ib-credits-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  margin-top: 2px;
+}
+
+.ib-credits-actions .ib-btn {
+  padding: 6px 12px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}

@@ -1491,3 +1491,70 @@ test('Cycle 14 Raidriar_Blade_Skyward Challenge Staging, Climactic Storm Lightni
   lightingDirector.disposeScene();
   assert.equal(mockRenderer.cutsceneLightingState, null, 'disposeScene() must clear renderer.cutsceneLightingState');
 });
+
+/* -------------------------------------------------------------------------- */
+/* 8. Cycle 16 Master 6x3 All-18-Cutscenes Storyboard Capstone Audit          */
+/* -------------------------------------------------------------------------- */
+
+test('Cycle 16 Master 6x3 All-18-Cutscenes Storyboard Audit: Raidriar_Blade_Skyward Ocular Arch, NODE_01 Belfry Spire Balustrade, NODE_14A Floor Runes & NODE_18 QIP Pods', () => {
+  // 1) Verify SCENE_02_BLOODLINE_VOW OTS faces -Z down NODE_01's open Gothic bridge balustrade toward the Belfry Spire
+  const ots02 = CUTSCENE_OTS_CINEMATOGRAPHY.SCENE_02_BLOODLINE_VOW;
+  assert.ok(ots02.lookAt[2] < -4.0, 'SCENE_02 OTS camera must look toward -Z Citadel Cathedral Belfry Spire vista');
+  const siris02Proj = evaluateSightlineAndProjection({
+    eye: ots02.eye,
+    lookAt: ots02.lookAt,
+    fovDeg: ots02.fov,
+    worldPoint: [ots02.sirisPos[0], ots02.sirisPos[1] + 1.25, ots02.sirisPos[2]],
+  });
+  assert.ok(siris02Proj.screenX <= 0.34, `SCENE_02 Siris must anchor in left rule-of-thirds band (got ${siris02Proj.screenX})`);
+  const blade02 = getCutsceneStageProps('SCENE_02_BLOODLINE_VOW')[0];
+  const blade02Proj = evaluateSightlineAndProjection({
+    eye: ots02.eye,
+    lookAt: ots02.lookAt,
+    fovDeg: ots02.fov,
+    worldPoint: blade02.position,
+    sirisPos: ots02.sirisPos,
+  });
+  assert.ok(blade02Proj.rayClearanceFromSirisM >= 0.42, 'SCENE_02 pedestal blade sightline must clear Siris by >= 0.42m');
+
+  // 2) Verify Cycle 16 Master 6x3 Storyboard Sheet & Audit Report telemetry across all 18 scenes
+  const reportPath = path.join(ROOT_DIR, 'build/audits/iter_09_cutscenes_storyboard_report.json');
+  const sheetPath = path.join(ROOT_DIR, 'build/previews/iter09_all_18_cutscenes_sheet.png');
+  assert.ok(fs.existsSync(sheetPath), 'Master 6x3 storyboard PNG must exist on disk');
+  assert.ok(fs.statSync(sheetPath).size > 250_000, 'Master 6x3 storyboard PNG must be high-resolution');
+
+  const rep = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+  assert.equal(rep.cycle, 'iter-16');
+  assert.equal(rep.grid, '6x3');
+  assert.equal(rep.totalCutscenesRendered, 18);
+  const byId = new Map(rep.scenes.map((s) => [s.sceneId, s]));
+
+  // 01A, 04A, 04B, 05B must stage Raidriar_Blade_Skyward + climactic storm lightning glint!
+  for (const skywardId of [
+    'SCENE_01_PROLOGUE_INTRO',
+    'SCENE_04A_THRONE_CONFRONTATION_FIRST',
+    'SCENE_04B_THRONE_CONFRONTATION_REBORN',
+    'SCENE_05B_REFUSE_JOIN_PHASE_2',
+  ]) {
+    const sc = byId.get(skywardId);
+    assert.equal(sc?.titanAnim, 'Raidriar_Blade_Skyward', `${skywardId} storyboard cell must stage Raidriar_Blade_Skyward`);
+    assert.equal(sc?.stormLightning, true, `${skywardId} storyboard cell must enable storm lightning glint`);
+  }
+  assert.equal(byId.get('SCENE_02_BLOODLINE_VOW')?.stormLightning, true);
+
+  // 07B..08A must showcase bespoke Deathless & Zero Mech entrance choreographies!
+  assert.equal(byId.get('SCENE_07B_KUERO_INTRO')?.titanAnim, 'Intro_Taunt_Kuero');
+  assert.equal(byId.get('SCENE_07C_GORTOEL_INTRO')?.titanAnim, 'Intro_Taunt_Gortoel');
+  assert.equal(byId.get('SCENE_07D_EALOSEUM')?.titanAnim, 'Intro_Taunt_Ealoseum');
+  assert.equal(byId.get('SCENE_08A_ZEROMECH_INTRO')?.titanAnim, 'Intro_Taunt_ZeroMech');
+  assert.equal(byId.get('SCENE_08C_EARTH_MOON_HOLOGRAM')?.zone, 'ZONE_D_DAWN');
+
+  for (const sc of rep.scenes) {
+    assert.equal(sc.chapterPlateTruncatedChars, 0);
+    assert.equal(sc.chapterPlateClearOfBadge, true);
+    assert.ok(
+      sc.meanLuminance >= 0.12 && sc.meanLuminance <= 0.55,
+      `${sc.sceneId} storyboard luminance (${sc.meanLuminance}) must be well-exposed [0.12..0.55]`
+    );
+  }
+});

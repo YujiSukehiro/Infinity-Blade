@@ -34,7 +34,7 @@ import { SlashTrailAndParticleSystem } from '../public/js/engine/vfx_trails.js';
 import { UI_SCREENS } from '../public/js/ui/ui_manager.js';
 import { grantFreeItemDrop, equipItem } from '../public/js/game/progression_xp.js';
 import { InfinityBladeGame, syncSaveSlotState } from '../public/js/main.js';
-import { PLAYTEST_STAGES } from '../public/js/qa/human_playtest_bot.js';
+import { HumanPlaytestBot, PLAYTEST_STAGES } from '../public/js/qa/human_playtest_bot.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE_ROOT = path.resolve(__dirname, '..');
@@ -823,6 +823,20 @@ test('1. Viewport 1 — iPhone Landscape Emulator (932x430, DPR 3, Touch, humanL
     assert.ok(report.socketTransitionsVerified.includes('ChestMount->WeaponMountR'));
     assert.ok(report.socketTransitionsVerified.includes('WeaponMountR->ChestMount'));
 
+    // Cycle 16 Rich Tactical Mastery Telemetry & Physiological Windup Floor Audit (`bot.getSummary()`)
+    const iphoneSummary = game.playtestBot.getSummary();
+    assert.equal(iphoneSummary.completed, true);
+    assert.equal(iphoneSummary.currentStage, '22_COMPLETE');
+    assert.equal(iphoneSummary.impossibleWindupsObserved, 0, `Expected 0 impossible windups on iPhone 932x430, got ${iphoneSummary.impossibleWindupsObserved}`);
+    assert.ok(iphoneSummary.windupsAudited > 0, 'Expected live Titan windups audited during iPhone playthrough');
+    assert.ok(iphoneSummary.parriesLanded >= 1, `Expected parriesLanded >= 1, got ${iphoneSummary.parriesLanded}`);
+    assert.ok(iphoneSummary.ripostesLanded >= 1, `Expected ripostesLanded >= 1, got ${iphoneSummary.ripostesLanded}`);
+    assert.ok(iphoneSummary.dodgesSucceeded >= 1, `Expected dodgesSucceeded >= 1, got ${iphoneSummary.dodgesSucceeded}`);
+    assert.ok(iphoneSummary.spellsCast >= 1, `Expected spellsCast >= 1, got ${iphoneSummary.spellsCast}`);
+    assert.ok(Number.isInteger(iphoneSummary.dodgeCountersLanded) && iphoneSummary.dodgeCountersLanded >= 0);
+    assert.ok(Number.isInteger(iphoneSummary.stabsLanded) && iphoneSummary.stabsLanded >= 0);
+    assert.ok(Number.isInteger(iphoneSummary.supersCast) && iphoneSummary.supersCast >= 0);
+
     // Audit 932x430 iPhone Landscape DOM Layout Non-Overlap across Store OPTIONS & Combat HUD + PAUSE!
     await game.openCharacterStore();
     assertZeroLayoutOverlap(
@@ -939,10 +953,12 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
   globalThis.document = mac.doc;
 
   let simClockSec = 1.0;
+  let macPassiveBot = null;
   const step60Hz = (game, frames) => {
     for (let i = 0; i < frames; i += 1) {
       simClockSec += DT_60HZ;
       game.stepFrame(DT_60HZ);
+      if (macPassiveBot) macPassiveBot.auditPassiveFrame(DT_60HZ);
     }
   };
 
@@ -1071,6 +1087,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     });
 
     await game.boot({ searchParams: '?fresh=1' });
+    macPassiveBot = new HumanPlaytestBot(game, { mountHUD: false, humanLatencyMs: 250 });
     assert.equal(mac.win.devicePixelRatio, 2.0);
     assert.equal(game._viewportWidth(), 1440);
     assert.equal(game._viewportHeight(), 900);
@@ -1430,6 +1447,15 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     }
     assert.equal(game.ui.activeScreen, UI_SCREENS.VICTORY);
     assert.equal(game.sceneActors.siris._gearStowedOnBack, true);
+
+    // Cycle 16 Mac 1440x900 Tactical Mastery Telemetry & Physiological Windup Floor Audit
+    const macSummary = macPassiveBot.getSummary();
+    assert.equal(macSummary.impossibleWindupsObserved, 0, `Expected 0 impossible windups on Mac 1440x900, got ${macSummary.impossibleWindupsObserved}`);
+    assert.ok(macSummary.windupsAudited > 0, 'Expected live Titan windups audited on Mac 1440x900');
+    assert.ok(macSummary.parriesLanded >= 1, `Expected Mac parriesLanded >= 1, got ${macSummary.parriesLanded}`);
+    assert.ok(macSummary.stabsLanded >= 1, `Expected Mac stabsLanded >= 1, got ${macSummary.stabsLanded}`);
+    assert.ok(macSummary.supersCast >= 1, `Expected Mac supersCast >= 1, got ${macSummary.supersCast}`);
+    assert.ok(macSummary.spellsCast >= 1, `Expected Mac spellsCast >= 1, got ${macSummary.spellsCast}`);
 
     game.destroy();
   } finally {

@@ -2073,3 +2073,53 @@ test("Cycle 15: Open Gothic bridge parapet balustrades (NODE_01 & NODE_05 <45k t
   renderer.clearScene();
   assert.equal(renderer.getResourceTelemetry().clonedMaterials, 0);
 });
+
+test("Cycle 16: Exterior rainwater puddle drop-ripples (vfx.updateRainwaterRipples <=10 at y=0.015m, ZONE_A only & zero GPU leaks)", async () => {
+  const { InfinityBladeRenderer, buildRainwaterRippleTexture } = await import("../public/js/engine/renderer_pbr.js");
+  const { MAX_RAINWATER_RIPPLES } = await import("../public/js/engine/vfx_trails.js");
+
+  assert.equal(MAX_RAINWATER_RIPPLES, 10);
+
+  // 1. Verify zero-border double-concentric capillary ring texture
+  const rpTex = buildRainwaterRippleTexture(64);
+  const d = rpTex.image.data;
+  for (let i = 0; i < 64; i++) {
+    assert.equal(d[(0 * 64 + i) * 4 + 3], 0, "Rain ripple top border alpha must be 0");
+    assert.equal(d[(63 * 64 + i) * 4 + 3], 0, "Rain ripple bottom border alpha must be 0");
+    assert.equal(d[(i * 64 + 0) * 4 + 3], 0, "Rain ripple left border alpha must be 0");
+    assert.equal(d[(i * 64 + 63) * 4 + 3], 0, "Rain ripple right border alpha must be 0");
+  }
+  const outerCol = Math.round(31.5 + 0.80 * 31.5);
+  assert.ok(d[(32 * 64 + outerCol) * 4 + 3] > 200, "Expected crisp outer capillary ring peak > 200");
+
+  // 2. Verify ZONE_A spawning at y = 0.015m, hard cap <= 10, non-ZONE_A suppression, and clean expiration/teardown
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  const vfx = renderer.vfx;
+
+  // Non-exterior zones (`ZONE_B`, `ZONE_C`, `ZONE_D`, `ZONE_STORE_STORM`) must spawn 0 rainwater ripples
+  for (const indoorZone of ["ZONE_B", "ZONE_C", "ZONE_D_DUNGEON", "ZONE_STORE_STORM"]) {
+    assert.equal(vfx.updateRainwaterRipples(0.5, indoorZone), 0, `${indoorZone} must not spawn rainwater ripples`);
+  }
+  assert.equal(vfx.rainRipples.length, 0);
+
+  // Step heavy dt bursts in ZONE_A (`NODE_02` exterior) -> must spawn ripples at y=0.015m and never exceed 10!
+  renderer.setZoneByNode("NODE_02");
+  for (let step = 0; step < 30; step++) {
+    renderer.renderFrame(0.05);
+    assert.ok(vfx.rainRipples.length <= 10, `Rainwater ripples exceeded <=10 cap: ${vfx.rainRipples.length}`);
+  }
+  assert.ok(vfx.rainRipples.length >= 4 && vfx.rainRipples.length <= 10, `Expected 4..10 active ripples in ZONE_A, got ${vfx.rainRipples.length}`);
+  for (const rp of vfx.rainRipples) {
+    assert.equal(rp.y, 0.015, `Rainwater ripple must lie at y=0.015m, got ${rp.y}`);
+    assert.ok(rp.b > rp.r, "Rainwater ripple must have silver-cyan sky reflection tint");
+  }
+
+  // Switch to indoor Throne Room (`NODE_11` / `ZONE_C`) -> all ripples age out cleanly to 0 with 0 leaked cloned materials!
+  renderer.setZoneByNode("NODE_11");
+  for (let step = 0; step < 30; step++) {
+    renderer.renderFrame(0.05);
+  }
+  assert.equal(vfx.rainRipples.length, 0, "All rainwater ripples must expire cleanly after leaving ZONE_A");
+  renderer.clearScene();
+  assert.equal(renderer.getResourceTelemetry().clonedMaterials, 0);
+});
