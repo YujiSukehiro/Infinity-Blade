@@ -178,6 +178,7 @@ export class SlashTrailAndParticleSystem {
     this.trails = new Map();
     this.particles = [];
     this.shockwaves = [];
+    this.spellConstructs = [];
     this.maxParticles = 640;
     this.maxRibbonSegments = 36;
     this._emberSpawnAccum = 0;
@@ -426,6 +427,460 @@ export class SlashTrailAndParticleSystem {
         maxLife: 0.28 + Math.random() * 0.26,
       });
     }
+  }
+
+  /**
+   * Spawns bespoke 3D choreography for all 8 canonical IB1 Magic Spells:
+   *   - `fire`:   blazing meteor spiral (`casterPos -> targetPos`) + molten cinder explosion
+   *   - `ice`:    360° crystalline frost-shard lance ring + faceted ice diamonds
+   *   - `shock`:  3D zig-zagging arc-lightning bolts (`casterPos -> targetPos`) + ground sparks
+   *   - `poison`: billowing toxic emerald/chartreuse miasma clouds + venom droplets
+   *   - `light`:  vertical solar pillar beam + elevated & ground gold halos
+   *   - `dark`:   purple-obsidian 3D void singularity implosion
+   *   - `heal`:   rising emerald-gold intertwined double-helix around Siris (`casterPos`)
+   *   - `shield`: 3D hexagonal Aegis ward dome flash + orbiting ward prisms around Siris (`casterPos`)
+   */
+  spawnSpellCastEffect(spellId = "fire", casterPos = [0, 1.1, 1.15], targetPos = [0, 1.25, -1.10]) {
+    const raw = String(spellId || "fire").toLowerCase().replace(/^(magic_cast_|spell_|magic_)/, "");
+    const id = ["fire", "ice", "shock", "poison", "light", "dark", "heal", "shield"].includes(raw)
+      ? raw
+      : raw.includes("lightn") || raw.includes("elec")
+        ? "shock"
+        : raw.includes("frost") || raw.includes("water")
+          ? "ice"
+          : raw.includes("holy")
+            ? "light"
+            : raw.includes("void") || raw.includes("drain")
+              ? "dark"
+              : raw.includes("ward")
+                ? "shield"
+                : "fire";
+
+    const cx = casterPos?.[0] ?? 0;
+    const cy = casterPos?.[1] ?? 1.1;
+    const cz = casterPos?.[2] ?? 1.15;
+    const tx = targetPos?.[0] ?? 0;
+    const ty = targetPos?.[1] ?? 1.25;
+    const tz = targetPos?.[2] ?? -1.10;
+    const cFloorY = cy > 0.35 && cy < 4.5 ? 0.0 : cy;
+    const tFloorY = ty > 0.35 && ty < 4.5 ? 0.0 : ty;
+
+    const pushConstruct = (c) => {
+      if (this.spellConstructs.length >= 10) this.spellConstructs.shift();
+      this.spellConstructs.push(c);
+    };
+
+    if (id === "fire") {
+      pushConstruct({
+        kind: "meteor_core",
+        spellId: "fire",
+        from: [cx, cy + 0.45, cz],
+        to: [tx, ty, tz],
+        r: 3.3, g: 1.35, b: 0.22,
+        age: 0,
+        maxLife: 0.38,
+      });
+      // Spiraling meteor trail from caster -> target + explosive cinder burst
+      for (let i = 0; i < 16; i++) {
+        const u = i / 15;
+        const ang = u * Math.PI * 4.5;
+        const rad = (1.0 - u) * 0.38 + 0.06;
+        const sx = cx + (tx - cx) * u + Math.cos(ang) * rad;
+        const sy = cy + 0.4 * (1 - u) + (ty - cy) * u + Math.sin(ang) * rad * 0.7;
+        const sz = cz + (tz - cz) * u;
+        this._emitParticle({
+          x: sx, y: sy, z: sz,
+          px: sx, py: sy, pz: sz,
+          vx: (tx - cx) * 2.2 - Math.sin(ang) * 1.4,
+          vy: (ty - cy) * 1.8 + 0.65,
+          vz: (tz - cz) * 2.2 + Math.cos(ang) * 1.4,
+          gravity: 1.4,
+          drag: 3.2,
+          r: 3.3, g: 1.55 + Math.random() * 0.65, b: 0.25,
+          alpha: 0.95,
+          size: 0.075 + (1 - u) * 0.045,
+          bellFade: true,
+          spellId: "fire",
+          mode: 4,
+          age: 0,
+          maxLife: 0.34 + Math.random() * 0.18,
+        });
+      }
+      for (let i = 0; i < 26; i++) {
+        const ang = (i / 26) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+        const spd = 2.6 + Math.random() * 4.8;
+        this._emitParticle({
+          x: tx, y: ty, z: tz,
+          px: tx, py: ty, pz: tz,
+          vx: Math.cos(ang) * spd,
+          vy: 1.4 + Math.random() * 3.8,
+          vz: Math.sin(ang) * spd,
+          floorY: tFloorY + 0.03,
+          bounce: 0.38,
+          gravity: -7.8,
+          drag: 1.6,
+          r: 3.4, g: 1.35 + Math.random() * 0.9, b: 0.22,
+          alpha: 0.98,
+          size: 0.048 + Math.random() * 0.032,
+          spellId: "fire",
+          mode: i % 3 === 0 ? 5 : 0,
+          spinPhase: i * 0.5,
+          spinSpeed: 11.0,
+          age: 0,
+          maxLife: 0.48 + Math.random() * 0.28,
+        });
+      }
+      this.spawnGroundShockwave([tx, tFloorY, tz], { radius: 1.75, color: "#FF5A1F", count: 16, groundY: tFloorY, duration: 0.42 });
+      return;
+    }
+
+    if (id === "ice") {
+      pushConstruct({
+        kind: "frost_crown",
+        spellId: "ice",
+        pos: [tx, tFloorY + 0.45, tz],
+        r: 0.65, g: 2.40, b: 3.35,
+        age: 0,
+        maxLife: 0.52,
+      });
+      // 18 Crystalline Frost-Shard Lances erupting in a 360deg glacial ring around Titan
+      for (let i = 0; i < 18; i++) {
+        const ang = (i / 18) * Math.PI * 2;
+        const r0 = 0.58 + (i % 2) * 0.18;
+        const ox = tx + Math.cos(ang) * r0;
+        const oy = tFloorY + 0.08;
+        const oz = tz + Math.sin(ang) * r0;
+        const dx = Math.cos(ang) * 0.26;
+        const dy = 0.42 + (i % 3) * 0.12;
+        const dz = Math.sin(ang) * 0.26;
+        this._emitParticle({
+          x: ox + dx, y: oy + dy, z: oz + dz,
+          px: ox, py: oy, pz: oz,
+          vx: dx * 2.8, vy: dy * 2.6, vz: dz * 2.8,
+          keepAnchorOrigin: true,
+          ox, oy, oz,
+          gravity: 0.0,
+          drag: 5.5,
+          r: 0.85, g: 2.55, b: 3.45,
+          alpha: 0.98,
+          size: 0.11 + (i % 2) * 0.03,
+          spellId: "ice",
+          mode: 2,
+          age: 0,
+          maxLife: 0.42 + Math.random() * 0.16,
+        });
+      }
+      for (let i = 0; i < 14; i++) {
+        const ang = (i / 14) * Math.PI * 2 + 0.2;
+        this._emitParticle({
+          x: tx, y: ty, z: tz,
+          px: tx, py: ty, pz: tz,
+          vx: Math.cos(ang) * (1.5 + Math.random() * 1.8),
+          vy: 2.2 + Math.random() * 2.0,
+          vz: Math.sin(ang) * (1.5 + Math.random() * 1.8),
+          floorY: tFloorY + 0.03,
+          bounce: 0.40,
+          gravity: -9.8,
+          drag: 0.9,
+          spinPhase: i,
+          spinSpeed: 12.0,
+          r: 1.15, g: 2.75, b: 3.45,
+          alpha: 0.96,
+          size: 0.055 + Math.random() * 0.022,
+          spellId: "ice",
+          mode: 5,
+          age: 0,
+          maxLife: 0.56 + Math.random() * 0.24,
+        });
+      }
+      this.spawnGroundShockwave([tx, tFloorY, tz], { radius: 1.68, color: "#55DCFF", count: 16, groundY: tFloorY, duration: 0.44 });
+      return;
+    }
+
+    if (id === "shock") {
+      // 3 Zig-Zagging 3D Arc-Lightning Bolts bridging casterPos -> targetPos!
+      for (let b = 0; b < 3; b++) {
+        pushConstruct({
+          kind: "lightning_arc",
+          spellId: "shock",
+          from: [cx, cy + 0.15, cz],
+          to: [tx, ty + (b - 1) * 0.16, tz],
+          seed: b * 2.17 + 0.5,
+          jitterAmp: b === 0 ? 0.24 : 0.34,
+          r: b === 0 ? 2.2 : 0.95,
+          g: 2.75,
+          b: 3.55,
+          age: 0,
+          maxLife: 0.36 + b * 0.04,
+        });
+      }
+      // High-voltage electric lances at impact + ground arc sparks
+      for (let i = 0; i < 18; i++) {
+        const ang = (i / 18) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+        const len = 0.28 + Math.random() * 0.22;
+        const dx = Math.cos(ang) * len;
+        const dy = Math.sin(ang) * len;
+        const dz = (Math.random() - 0.5) * 0.28;
+        this._emitParticle({
+          x: tx + dx, y: ty + dy, z: tz + dz,
+          px: tx, py: ty, pz: tz,
+          vx: dx * 4.5, vy: dy * 4.5, vz: dz * 3.5,
+          keepAnchorOrigin: true,
+          ox: tx, oy: ty, oz: tz,
+          gravity: 0.0,
+          drag: 7.5,
+          r: 1.55, g: 2.85, b: 3.6,
+          alpha: 0.99,
+          size: 0.09 + Math.random() * 0.04,
+          spellId: "shock",
+          mode: 2,
+          age: 0,
+          maxLife: 0.24 + Math.random() * 0.14,
+        });
+      }
+      this.spawnGroundShockwave([tx, tFloorY, tz], { radius: 1.65, color: "#44CCFF", count: 22, groundY: tFloorY, duration: 0.38 });
+      return;
+    }
+
+    if (id === "poison") {
+      // Billowing toxic emerald-chartreuse miasma clouds + venom droplets
+      for (let i = 0; i < 26; i++) {
+        const ang = (i / 26) * Math.PI * 2 + Math.random() * 0.3;
+        const rad = 0.12 + Math.random() * 0.52;
+        const acidTone = i % 2 === 0;
+        this._emitParticle({
+          x: tx + Math.cos(ang) * rad,
+          y: tFloorY + 0.35 + Math.random() * 1.15,
+          z: tz + Math.sin(ang) * rad,
+          px: tx, py: ty, pz: tz,
+          vx: Math.cos(ang) * (0.45 + Math.random() * 0.75),
+          vy: 0.48 + Math.random() * 0.95,
+          vz: Math.sin(ang) * (0.45 + Math.random() * 0.75),
+          gravity: 0.18,
+          drag: 1.35,
+          swirlPhase: ang,
+          swirlFreq: 2.6 + Math.random() * 1.8,
+          swirlAmp: 0.48 + Math.random() * 0.32,
+          r: acidTone ? 1.15 : 0.32,
+          g: acidTone ? 3.15 : 2.65,
+          b: acidTone ? 0.22 : 0.55,
+          alpha: 0.88,
+          size: 0.115 + Math.random() * 0.075,
+          bellFade: true,
+          spellId: "poison",
+          mode: 4,
+          age: 0,
+          maxLife: 0.82 + Math.random() * 0.48,
+        });
+      }
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2;
+        const spd = 1.4 + Math.random() * 1.8;
+        this._emitParticle({
+          x: tx, y: ty, z: tz,
+          px: tx, py: ty, pz: tz,
+          vx: Math.cos(ang) * spd,
+          vy: 2.0 + Math.random() * 1.8,
+          vz: Math.sin(ang) * spd,
+          floorY: tFloorY + 0.03,
+          bounce: 0.32,
+          gravity: -9.8,
+          drag: 1.1,
+          spinPhase: i,
+          spinSpeed: 8.0,
+          r: 0.95, g: 3.10, b: 0.25,
+          alpha: 0.95,
+          size: 0.048 + Math.random() * 0.020,
+          spellId: "poison",
+          mode: 5,
+          age: 0,
+          maxLife: 0.62 + Math.random() * 0.25,
+        });
+      }
+      this.spawnGroundShockwave([tx, tFloorY, tz], { radius: 1.55, color: "#76FF03", count: 14, groundY: tFloorY, duration: 0.46 });
+      return;
+    }
+
+    if (id === "light") {
+      // Vertical 3D Solar Pillar Beam + Elevated Crown Halo + Ascending Golden Motes
+      pushConstruct({
+        kind: "solar_pillar",
+        spellId: "light",
+        pos: [tx, tFloorY, tz],
+        r: 3.25, g: 2.85, b: 1.45,
+        age: 0,
+        maxLife: 0.56,
+      });
+      if (this.shockwaves.length >= 6) this.shockwaves.shift();
+      this.shockwaves.push({
+        x: tx,
+        y: ty + 0.72,
+        z: tz,
+        maxRadius: 1.28,
+        r: 3.15, g: 2.65, b: 1.15,
+        age: 0,
+        maxLife: 0.50,
+      });
+      for (let i = 0; i < 24; i++) {
+        const ang = (i / 24) * Math.PI * 2;
+        const rad = 0.15 + Math.random() * 0.55;
+        this._emitParticle({
+          x: tx + Math.cos(ang) * rad,
+          y: tFloorY + 0.12 + Math.random() * 2.2,
+          z: tz + Math.sin(ang) * rad,
+          px: tx + Math.cos(ang) * rad,
+          py: tFloorY + 0.05,
+          pz: tz + Math.sin(ang) * rad,
+          vx: Math.cos(ang) * 0.35,
+          vy: 2.6 + Math.random() * 2.8,
+          vz: Math.sin(ang) * 0.35,
+          gravity: 2.4,
+          drag: 1.2,
+          r: 3.4, g: 3.05, b: 1.75,
+          alpha: 0.96,
+          size: 0.052 + Math.random() * 0.036,
+          bellFade: true,
+          spellId: "light",
+          mode: i % 2 === 0 ? 0 : 4,
+          age: 0,
+          maxLife: 0.52 + Math.random() * 0.28,
+        });
+      }
+      this.spawnGroundShockwave([tx, tFloorY, tz], { radius: 1.75, color: "#FFE066", count: 18, groundY: tFloorY, duration: 0.46 });
+      return;
+    }
+
+    if (id === "dark") {
+      // Purple-Obsidian 3D Void Singularity Implosion (shell particles suck INWARD into targetPos!)
+      pushConstruct({
+        kind: "void_sphere",
+        spellId: "dark",
+        pos: [tx, ty, tz],
+        r: 2.15, g: 0.42, b: 3.35,
+        age: 0,
+        maxLife: 0.48,
+      });
+      for (let i = 0; i < 28; i++) {
+        const phi = Math.acos(1.0 - (2.0 * (i + 0.5)) / 28);
+        const theta = Math.PI * (1.0 + Math.sqrt(5.0)) * i;
+        const rShell = 1.35 + (i % 3) * 0.18;
+        const dx = Math.sin(phi) * Math.cos(theta);
+        const dy = Math.cos(phi) * 0.82;
+        const dz = Math.sin(phi) * Math.sin(theta);
+        const sx = tx + dx * rShell;
+        const sy = Math.max(tFloorY + 0.08, ty + dy * rShell);
+        const sz = tz + dz * rShell;
+        const inSpd = 3.8 + (i % 4) * 0.45;
+        this._emitParticle({
+          x: sx, y: sy, z: sz,
+          px: sx + dx * 0.18, py: sy + dy * 0.18, pz: sz + dz * 0.18,
+          vx: -dx * inSpd,
+          vy: (ty - sy) * 2.85,
+          vz: -dz * inSpd,
+          gravity: 0.0,
+          drag: 0.35,
+          r: i % 3 === 0 ? 0.55 : 2.35,
+          g: i % 3 === 0 ? 0.18 : 0.45,
+          b: 3.45,
+          alpha: 0.96,
+          size: 0.068 + (i % 2) * 0.032,
+          bellFade: true,
+          spellId: "dark",
+          isImploding: true,
+          mode: i % 2 === 0 ? 0 : 4,
+          age: 0,
+          maxLife: 0.38 + (i % 3) * 0.05,
+        });
+      }
+      this.spawnGroundShockwave([tx, tFloorY, tz], { radius: 1.58, color: "#B042FF", count: 16, groundY: tFloorY, duration: 0.44 });
+      return;
+    }
+
+    if (id === "heal") {
+      // Rising Intertwined Emerald & Champagne-Gold Double-Helix around Siris (casterPos)!
+      for (let i = 0; i < 30; i++) {
+        const strand = i % 2; // 0 = emerald, 1 = gold
+        const hIdx = Math.floor(i / 2);
+        const baseAng = (hIdx / 15) * Math.PI * 2.4 + (strand === 1 ? Math.PI : 0.0);
+        const rad = 0.56;
+        const y0 = cFloorY + 0.08 + (hIdx / 15) * 0.85;
+        const hx = cx + Math.cos(baseAng) * rad;
+        const hz = cz + Math.sin(baseAng) * rad;
+        this._emitParticle({
+          x: hx, y: y0, z: hz,
+          px: hx, py: y0, pz: hz,
+          vx: 0.0,
+          vy: 1.85 + (hIdx / 15) * 0.45,
+          vz: 0.0,
+          gravity: 0.25,
+          drag: 0.25,
+          helixCenterX: cx,
+          helixCenterZ: cz,
+          helixRadius: rad,
+          helixAngle: baseAng,
+          helixOmega: 6.4,
+          r: strand === 0 ? 0.28 : 3.05,
+          g: strand === 0 ? 3.20 : 2.45,
+          b: strand === 0 ? 1.25 : 0.68,
+          alpha: 0.96,
+          size: 0.058 + (strand === 0 ? 0.015 : 0.008),
+          bellFade: true,
+          spellId: "heal",
+          helixStrand: strand,
+          mode: strand === 0 ? 4 : 5,
+          spinPhase: baseAng,
+          spinSpeed: 9.0,
+          age: 0,
+          maxLife: 0.72 + (1 - hIdx / 15) * 0.25,
+        });
+      }
+      this.spawnGroundShockwave([cx, cFloorY, cz], { radius: 1.28, color: "#28F088", count: 12, groundY: cFloorY, duration: 0.44 });
+      return;
+    }
+
+    // `shield`: 3D Hexagonal Aegis Ward Dome Flash + Orbiting Cyan-Silver Ward Prisms around Siris (`casterPos`)!
+    pushConstruct({
+      kind: "hex_ward",
+      spellId: "shield",
+      pos: [cx, cFloorY + 0.92, cz],
+      r: 0.35, g: 2.75, b: 3.45,
+      age: 0,
+      maxLife: 0.62,
+    });
+    for (let i = 0; i < 20; i++) {
+      const ang = (i / 20) * Math.PI * 2;
+      const rad = 0.72;
+      const y0 = cFloorY + 0.28 + (i % 5) * 0.32;
+      const wx = cx + Math.cos(ang) * rad;
+      const wz = cz + Math.sin(ang) * rad;
+      this._emitParticle({
+        x: wx, y: y0, z: wz,
+        px: wx, py: y0, pz: wz,
+        vx: 0.0,
+        vy: 0.45,
+        vz: 0.0,
+        gravity: 0.0,
+        drag: 0.5,
+        helixCenterX: cx,
+        helixCenterZ: cz,
+        helixRadius: rad,
+        helixAngle: ang,
+        helixOmega: 4.8,
+        spinPhase: ang,
+        spinSpeed: 10.5,
+        r: i % 3 === 0 ? 2.6 : 0.38,
+        g: 2.85,
+        b: 3.45,
+        alpha: 0.96,
+        size: 0.056,
+        bellFade: true,
+        spellId: "shield",
+        mode: 5,
+        age: 0,
+        maxLife: 0.60,
+      });
+    }
+    this.spawnGroundShockwave([cx, cFloorY, cz], { radius: 1.38, color: "#00E5FF", count: 14, groundY: cFloorY, duration: 0.44 });
   }
 
   /**
@@ -800,6 +1255,14 @@ export class SlashTrailAndParticleSystem {
       }
     }
 
+    for (let i = this.spellConstructs.length - 1; i >= 0; i--) {
+      const sc = this.spellConstructs[i];
+      sc.age += dt;
+      if (sc.age >= sc.maxLife) {
+        this.spellConstructs.splice(i, 1);
+      }
+    }
+
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.age += dt;
@@ -820,6 +1283,11 @@ export class SlashTrailAndParticleSystem {
         p.swirlPhase += p.swirlFreq * dt;
         p.x += Math.cos(p.swirlPhase) * p.swirlAmp * dt;
         p.z += Math.sin(p.swirlPhase * 0.87) * p.swirlAmp * dt;
+      }
+      if (p.helixRadius) {
+        p.helixAngle = (p.helixAngle || 0) + (p.helixOmega || 5.0) * dt;
+        p.x = p.helixCenterX + Math.cos(p.helixAngle) * p.helixRadius;
+        p.z = p.helixCenterZ + Math.sin(p.helixAngle) * p.helixRadius;
       }
       if (p.spinSpeed) {
         p.spinPhase = (p.spinPhase || 0) + p.spinSpeed * dt;

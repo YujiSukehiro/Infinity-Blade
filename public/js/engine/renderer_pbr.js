@@ -956,6 +956,83 @@ export class InfinityBladeRenderer {
       return rm;
     });
 
+    // 3D Spell Cast Construct Pools (`shock` arc-lightning, `light` solar pillar, `shield` hex Aegis ward, `dark`/`fire` spheres)
+    this._spellArcPool = Array.from({ length: 4 }, () => {
+      const arcGeom = new THREE.BufferGeometry();
+      arcGeom.setAttribute("position", new THREE.BufferAttribute(new Float32Array(10 * 3), 3));
+      const ln = new THREE.Line(
+        arcGeom,
+        new THREE.LineBasicMaterial({
+          color: 0x9eeeff,
+          transparent: true,
+          opacity: 0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      ln.frustumCulled = false;
+      ln.visible = false;
+      ln.renderOrder = 23;
+      this.vfxGroup.add(ln);
+      return ln;
+    });
+
+    this._spellPillarMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.68, 4.6, 18, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: 0xffe88a,
+        map: this._ribbonFeatherTex,
+        transparent: true,
+        opacity: 0,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    this._spellPillarMesh.visible = false;
+    this._spellPillarMesh.renderOrder = 21;
+    this.vfxGroup.add(this._spellPillarMesh);
+
+    const wardHexGeom = new THREE.CylinderGeometry(0.68, 0.68, 1.68, 6, 2, true);
+    this._spellWardMesh = new THREE.Mesh(
+      wardHexGeom,
+      new THREE.MeshBasicMaterial({
+        color: 0x38e8ff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    this._spellWardInnerMat = new THREE.MeshBasicMaterial({
+      color: 0x1ac8ff,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    this._spellWardMesh.add(new THREE.Mesh(wardHexGeom, this._spellWardInnerMat));
+    this._spellWardMesh.visible = false;
+    this._spellWardMesh.renderOrder = 21;
+    this.vfxGroup.add(this._spellWardMesh);
+
+    this._spellSphereMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.55, 16, 12),
+      new THREE.MeshBasicMaterial({
+        color: 0xb84dff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    this._spellSphereMesh.visible = false;
+    this._spellSphereMesh.renderOrder = 21;
+    this.vfxGroup.add(this._spellSphereMesh);
+
     // Ending B (`BEACONS`) & Ending C (`EARTH_MOON`) 3D Hologram Group
     this._initThreeHologramsAndGodRays();
 
@@ -1534,6 +1611,7 @@ export class InfinityBladeRenderer {
     this.vfx.trails.clear();
     this.vfx.particles.length = 0;
     this.vfx.shockwaves.length = 0;
+    if (this.vfx.spellConstructs) this.vfx.spellConstructs.length = 0;
     this.vfx.setDizzyStars(null, false);
     this.dizzyTargetInstance = null;
     this.hologramMode = null;
@@ -2000,6 +2078,88 @@ export class InfinityBladeRenderer {
         const cMax = Math.max(1.0, sw.r, sw.g, sw.b);
         rm.material.color.setRGB(sw.r / cMax, sw.g / cMax, sw.b / cMax);
         rm.material.opacity = Math.pow(1.0 - u, 1.5) * 0.88;
+      }
+    }
+
+    // Update 3D Spell Cast Constructs (`shock` zig-zag arc-lightning, `light` solar pillar, `shield` hex ward, `dark`/`fire` spheres)
+    if (this._spellArcPool) {
+      for (const ln of this._spellArcPool) ln.visible = false;
+      if (this._spellPillarMesh) this._spellPillarMesh.visible = false;
+      if (this._spellWardMesh) this._spellWardMesh.visible = false;
+      if (this._spellSphereMesh) this._spellSphereMesh.visible = false;
+
+      const constructs = this.vfx.spellConstructs || [];
+      let arcIdx = 0;
+      for (let cIdx = 0; cIdx < constructs.length; cIdx++) {
+        const sc = constructs[cIdx];
+        const u = clamp(sc.age / Math.max(1e-4, sc.maxLife), 0, 1);
+        const fade = Math.sin(Math.PI * Math.pow(u, 0.65));
+
+        if (sc.kind === "lightning_arc" && arcIdx < this._spellArcPool.length) {
+          const ln = this._spellArcPool[arcIdx++];
+          ln.visible = true;
+          const posAttr = ln.geometry.attributes.position;
+          const [x0, y0, z0] = sc.from;
+          const [x1, y1, z1] = sc.to;
+          const amp = (sc.jitterAmp || 0.26) * (1.0 - 0.35 * u);
+          const phase = sc.age * 46.0 + (sc.seed || 0);
+          for (let k = 0; k < 10; k++) {
+            const t = k / 9;
+            const env = Math.sin(Math.PI * t);
+            const jx = env * amp * Math.sin(phase + k * 2.35);
+            const jy = env * amp * 0.85 * Math.cos(phase * 1.17 + k * 3.10);
+            const jz = env * amp * 0.45 * Math.sin(phase * 0.83 - k * 1.95);
+            posAttr.setXYZ(k, x0 + (x1 - x0) * t + jx, y0 + (y1 - y0) * t + jy, z0 + (z1 - z0) * t + jz);
+          }
+          posAttr.needsUpdate = true;
+          const cMax = Math.max(1.0, sc.r, sc.g, sc.b);
+          ln.material.color.setRGB(sc.r / cMax, sc.g / cMax, sc.b / cMax);
+          ln.material.opacity = clamp(fade * 0.96, 0, 1);
+        } else if (sc.kind === "solar_pillar" && this._spellPillarMesh) {
+          const pm = this._spellPillarMesh;
+          pm.visible = true;
+          pm.position.set(sc.pos[0], sc.pos[1] + 2.3, sc.pos[2]);
+          const radScale = 0.55 + 0.65 * Math.sin(Math.PI * Math.min(1.0, u * 1.15));
+          pm.scale.set(radScale, 1.0, radScale);
+          pm.rotation.y = sc.age * 3.2;
+          pm.material.opacity = clamp(fade * 0.78, 0, 1);
+        } else if ((sc.kind === "hex_ward" || sc.kind === "frost_crown") && this._spellWardMesh) {
+          const wm = this._spellWardMesh;
+          wm.visible = true;
+          wm.position.set(sc.pos[0], sc.pos[1], sc.pos[2]);
+          const sExpand = sc.kind === "frost_crown" ? 0.85 + u * 0.85 : 0.92 + 0.14 * Math.sin(u * Math.PI);
+          wm.scale.set(sExpand, sc.kind === "frost_crown" ? 0.52 : 1.0, sExpand);
+          wm.rotation.y = sc.age * (sc.kind === "frost_crown" ? -2.4 : 2.8);
+          const cMax = Math.max(1.0, sc.r, sc.g, sc.b);
+          wm.material.color.setRGB(sc.r / cMax, sc.g / cMax, sc.b / cMax);
+          wm.material.opacity = clamp(fade * 0.88, 0, 1);
+          if (this._spellWardInnerMat) {
+            this._spellWardInnerMat.color.setRGB(sc.r / cMax, sc.g / cMax, sc.b / cMax);
+            this._spellWardInnerMat.opacity = clamp(fade * 0.24, 0, 1);
+          }
+        } else if ((sc.kind === "void_sphere" || sc.kind === "meteor_core") && this._spellSphereMesh) {
+          const sp = this._spellSphereMesh;
+          sp.visible = true;
+          if (sc.kind === "meteor_core") {
+            const um = Math.min(1.0, u * 1.45);
+            sp.position.set(
+              sc.from[0] + (sc.to[0] - sc.from[0]) * um,
+              sc.from[1] + (sc.to[1] - sc.from[1]) * um + Math.sin(Math.PI * um) * 0.45,
+              sc.from[2] + (sc.to[2] - sc.from[2]) * um
+            );
+            const rMet = 0.42 * (1.0 - 0.3 * u);
+            sp.scale.set(rMet, rMet, rMet);
+          } else {
+            sp.position.set(sc.pos[0], sc.pos[1], sc.pos[2]);
+            const rVoid = 2.15 * Math.pow(Math.max(0.08, 1.0 - u), 0.78);
+            sp.scale.set(rVoid, rVoid, rVoid);
+          }
+          sp.rotation.y = sc.age * 5.5;
+          sp.rotation.x = sc.age * 3.4;
+          const cMax = Math.max(1.0, sc.r, sc.g, sc.b);
+          sp.material.color.setRGB(sc.r / cMax, sc.g / cMax, sc.b / cMax);
+          sp.material.opacity = clamp(fade * 0.86, 0, 1);
+        }
       }
     }
 

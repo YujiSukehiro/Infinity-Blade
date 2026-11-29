@@ -56,6 +56,13 @@ MATERIAL_PRESETS = {
         "roughnessFactor": 0.96,
         "uv_scale": 0.42,
     },
+    "fluted_ashlar_stone": {
+        "tex_set": "env_vault_plaster",
+        "baseColorFactor": [0.92, 0.88, 0.80, 1.0],
+        "metallicFactor": 0.04,
+        "roughnessFactor": 0.78,
+        "uv_scale": 1.45,
+    },
     "bridge_stone": {
         "tex_set": "env_bridge_stone",
         "baseColorFactor": [0.76, 0.73, 0.66, 1.0],
@@ -993,7 +1000,7 @@ def sweep_tube_along_curve(
     for i in range(K):
         tw = twist_total * (i / max(1, K - 1))
         ang_i = angles + tw
-        r_mod = radii[i] * (1.0 + flute_amp * np.sin(ang_i * flute_freq))
+        r_mod = radii[i] * (1.0 + flute_amp * np.cos(ang_i * flute_freq))
         ring = (
             pts[i][None, :]
             + (np.cos(ang_i) * r_mod)[:, None] * normals[i][None, :]
@@ -1761,6 +1768,92 @@ def column_cluster_parts(x: float, z: float, height: float, radius: float = 0.46
     return stone, gold
 
 
+def add_fluted_broken_column_ruin(
+    b: "MultiMaterialSceneBuilder",
+    x: float,
+    z: float,
+    radius: float = 0.44,
+    standing_h: float = 1.90,
+    fallen_dx: float = 1.08,
+    fallen_dz: float = -0.48,
+    fallen_yaw: float = 0.46,
+) -> None:
+    """
+    Sculpts a 20-flute carved Gothic limestone shattered column stump + fallen fluted drum
+    with 3-tier stepped plinth, molded astragal rings, jagged weathered fracture caps, and crisp
+    `fluted_ashlar_stone` UV scaling (replaces smooth untextured cylinders in `NODE_11/00/04/10`!).
+    """
+    # 1. Stepped octagonal/square plinth + Attic base molding
+    plinth = [
+        frustum_part(radius * 2.85, radius * 2.85, radius * 2.55, radius * 2.55, 0.20, [x, 0.0, z]),
+        frustum_part(radius * 2.40, radius * 2.40, radius * 2.12, radius * 2.12, 0.22, [x, 0.20, z]),
+        torus_part(radius * 1.14, radius * 0.12, 16, 6, [x, 0.46, z], axis="y"),
+        torus_part(radius * 1.06, radius * 0.065, 16, 6, [x, 0.42 + (standing_h - 0.42) * 0.52, z], axis="y"),
+    ]
+    # 2. 20-flute carved standing limestone column drum (`sides=40` with `np.cos` resolves all 20 crests & 20 troughs crisply!)
+    stump_pts = np.array(
+        [[x, 0.42, z], [x, 0.42 + (standing_h - 0.42) * 0.36, z], [x, 0.42 + (standing_h - 0.42) * 0.72, z], [x, standing_h, z]],
+        dtype=np.float64,
+    )
+    stump_rad = np.array([radius * 1.02, radius, radius * 0.99, radius * 0.97], dtype=np.float64)
+    stump_mesh = sweep_tube_along_curve(stump_pts, stump_rad, sides=40, flute_amp=0.088, flute_freq=20)
+    plinth.append(stump_mesh)
+
+    # Jagged stepped weathered stone fracture cap on broken top of standing stump (zero flat top disc!)
+    for f_i, (ang, r_off, h_w, _tilt) in enumerate([
+        (0.2, 0.22, 0.28, 0.22),
+        (1.7, 0.18, 0.18, -0.18),
+        (3.3, 0.20, 0.34, 0.26),
+        (4.9, 0.16, 0.15, -0.20),
+    ]):
+        wx = x + math.cos(ang) * radius * r_off
+        wz = z + math.sin(ang) * radius * r_off
+        plinth.append(
+            frustum_part(
+                radius * 1.12,
+                radius * 0.92,
+                radius * 0.58,
+                radius * 0.50,
+                h_w,
+                [wx, standing_h - 0.05, wz],
+                rot_y=ang + f_i * 0.4,
+            )
+        )
+
+    # 3. Fallen 20-flute carved column drum + astragal band + jagged broken end-caps resting atop flagstones
+    fx, fz = x + fallen_dx * 1.24, z + fallen_dz * 1.18
+    drum_half = 0.56
+    dir_x, dir_z = math.cos(fallen_yaw), math.sin(fallen_yaw)
+    y_rest = radius * 0.96
+    p0 = np.array([fx - dir_x * drum_half, y_rest - 0.02, fz - dir_z * drum_half], dtype=np.float64)
+    p1 = np.array([fx, y_rest, fz], dtype=np.float64)
+    p2 = np.array([fx + dir_x * drum_half, y_rest + 0.03, fz + dir_z * drum_half], dtype=np.float64)
+    fallen_drum = sweep_tube_along_curve(
+        np.vstack([p0, p1, p2]),
+        np.array([radius * 0.92, radius * 0.92, radius * 0.90], dtype=np.float64),
+        sides=40,
+        flute_amp=0.088,
+        flute_freq=20,
+    )
+    plinth.append(fallen_drum)
+    plinth.append(torus_part(radius * 0.99, radius * 0.062, 16, 6, [fx, y_rest, fz], axis="x", rot_y=-fallen_yaw))
+    for end_pt, sgn in ((p0, -1.0), (p2, 1.0)):
+        plinth.append(
+            cyl_part(
+                radius * 0.74,
+                0.16,
+                9,
+                [float(end_pt[0] + sgn * dir_x * 0.05), float(end_pt[1] + 0.03), float(end_pt[2] + sgn * dir_z * 0.05)],
+                axis="x",
+                rot_y=-fallen_yaw + 0.16 * sgn,
+                rot_z=0.18 * sgn,
+            )
+        )
+
+    b.add("fluted_ashlar_stone", plinth)
+    b.add("royal_gold", torus_part(radius * 1.09, radius * 0.055, 14, 5, [x, 0.58, z], axis="y"))
+
+
 def add_forge_brazier(b: "MultiMaterialSceneBuilder", x: float, y: float, z: float, hooded: bool = False, scale: float = 1.05) -> None:
     """Places Connor's `1024^3 TRELLIS.2` `mapprop_iron_brazier.glb` or `hooded_brazier.glb` + multi-lump glowing coal bed!"""
     if hooded:
@@ -2462,12 +2555,8 @@ def build_throne_room_stage(name: str, prologue_variant: bool = False, node_spec
         b.add("vault_marble", frustum_part(1.45, 1.35, 1.28, 1.20, 0.65, [sx * 1.05, 0.0, 8.4]))
         b.add_forge_prop("stone_gargoyle_statue", pos=[sx * 1.05, 0.65, 8.4], scale=0.88, rot_y=math.pi + (0.28 if sx < 0 else -0.28))
         add_tattered_deathless_banner(b, sx * 1.24, 7.85, 9.8, width=1.06, height=4.4, seed=11 if sx < 0 else 23)
-    # Shattered fluted marble column stump + scattered stone rubble (`gold_04` / `gold_02`, `< 45k` budget!)
-    b.add("vault_marble", [
-        frustum_part(1.15, 1.15, 1.02, 1.02, 0.34, [-7.2, 0.0, 5.2]),
-        cyl_part(0.44, 1.85, 12, [-7.2, 1.24, 5.2]),
-        cyl_part(0.40, 1.15, 10, [-6.1, 0.42, 4.7], axis="x", rot_y=0.45, rot_z=0.08),
-    ])
+    # 20-Flute Carved Gothic Limestone Broken Column Stump + Fallen Drum (`NODE_00` & `NODE_11` left side!)
+    add_fluted_broken_column_ruin(b, x=-7.2, z=5.2, radius=0.45, standing_h=1.92, fallen_dx=1.10, fallen_dz=-0.48, fallen_yaw=0.45)
     add_scattered_stone_rubble(b, "vault_marble", [(-7.0, 4.8, 1.0), (7.2, -1.6, 1.0), (-8.4, -2.5, 0.9)], seed=711, node_spec=node_spec)
 
     b.add("masonry_bricks", cyl_part(radius + 0.30, 8.8, 20, [0.0, -4.5, 1.2]))
@@ -2618,7 +2707,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
                 st, gd = column_cluster_parts(sx - side * 0.45, zm - 2.0, 6.8, 0.42)
                 b.add("courtyard_stone", st)
                 b.add("royal_gold", gd)
-                if zm in (-0.2, 7.8):
+                if zm == 3.8:
                     add_iron_wall_sconce(b, sx - side * 0.82, 2.55, zm, yaw=yaw, scale=0.88)
             add_tattered_deathless_banner(b, sx - side * 0.78, 6.2, 1.8, width=0.98, height=3.8, yaw=yaw, seed=401 + int(side * 7))
         for ax in (-4.0, 0.0, 4.0):
@@ -2631,11 +2720,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
             b.add("courtyard_stone", frustum_part(1.45, 1.35, 1.25, 1.18, 0.92, [sx, 0.0, 7.6]))
             b.add_forge_prop("stone_gargoyle_statue", pos=[sx, 0.92, 7.6], scale=0.92, rot_y=math.pi + (0.25 if sx < 0 else -0.25))
             add_spiked_iron_brazier_cresset(b, sx * 1.35, 1.72, 6.6, mount="pedestal", scale=0.98)
-        b.add("courtyard_stone", [
-            frustum_part(1.08, 1.08, 0.96, 0.96, 0.32, [-5.1, 0.0, -2.6]),
-            cyl_part(0.42, 1.95, 12, [-5.1, 1.28, -2.6]),
-            cyl_part(0.38, 1.10, 10, [-4.3, 0.40, -2.1], axis="x", rot_y=0.5, rot_z=0.08),
-        ])
+        add_fluted_broken_column_ruin(b, x=-5.1, z=-2.6, radius=0.42, standing_h=1.88, fallen_dx=0.95, fallen_dz=0.48, fallen_yaw=0.50)
         add_hanging_iron_chains(b, [(-5.8, 6.6, 3.9, 5.8), (5.8, 6.6, 4.0, 5.8)])
         add_scattered_stone_rubble(b, "courtyard_stone", [(-5.0, -1.8, 0.95), (5.2, 2.2, 0.95), (-4.8, 8.2, 0.85)], seed=401)
         add_gnarled_hanging_tree(b, tx=-8.2, ty=-0.2, tz=6.5, with_gibbet=False)
@@ -2796,6 +2881,7 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         for sx in (-3.9, 3.9):
             add_spiked_iron_brazier_cresset(b, sx, 1.70, 7.6, mount="pedestal", royal=True, scale=1.04)
         b.add_forge_prop("stone_gargoyle_statue", pos=[0.0, 1.50, 10.6], scale=0.82, rot_y=math.pi)
+        add_fluted_broken_column_ruin(b, x=-4.8, z=2.8, radius=0.40, standing_h=1.78, fallen_dx=0.88, fallen_dz=0.42, fallen_yaw=0.38)
         add_scattered_stone_rubble(b, "vault_marble", [(-5.0, -5.2, 0.80), (5.0, 6.8, 0.80)], seed=1001)
         add_bull_relief_gate_portal(b, 0.0, 1.2, 12.2, scale=0.95, with_wall=True)
         ensure_stage_tri_density(b, 27500, seed=1010)

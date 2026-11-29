@@ -1177,6 +1177,196 @@ test('Cycle 04 First-Class Mac Keyboard + Right-Mouse Controls, spawnLootFountai
   );
 });
 
+test('Cycle 05 spawnSpellCastEffect on MAGIC_CAST_SUCCESS & 3D Blade-to-Hurtbox Apex Frame Sync across all 8 Slash_*, Stab_Thrust, Super_Strike & Boss Signatures', async () => {
+  const { InfinityBladeGame, resolveTitanSwingAnimAndSpeed } = await import('../public/js/main.js');
+  const { STRIKE_CLIP_APEX_SPECS, resolveStrikeApexSpec } = await import('../public/js/combat/combat_fsm.js');
+  const { getTitanById } = await import('../public/js/data/enemies_db.js');
+  const { DIR, DIR_ANIM_CLIPS, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
+
+  // 1) Verify canonical forward-kinematics `STRIKE_CLIP_APEX_SPECS` covers all 8 directional `Slash_*` clips,
+  //    3-tier `Combo_Finish_Huge/Mega/Ultra`, `Stab_Thrust`, `Super_Strike`, and all 3 Deathless Boss Signatures!
+  const requiredClips = [
+    ...DIR_ANIM_CLIPS,
+    'Combo_Finish_Huge',
+    'Combo_Finish_Mega',
+    'Combo_Finish_Ultra',
+    'Stab_Thrust',
+    'Super_Strike',
+    'Raidriar_Helio_Tempest',
+    'ZeroMech_Hydraulic_Slam',
+    'Archarin_Mirror_Fury',
+  ];
+  for (const clipName of requiredClips) {
+    const spec = resolveStrikeApexSpec(clipName);
+    assert.ok(STRIKE_CLIP_APEX_SPECS[clipName], `STRIKE_CLIP_APEX_SPECS must explicitly define ${clipName}`);
+    assert.ok(
+      spec.apexFrac > 0.14 && spec.apexFrac < 0.88,
+      `${clipName} apexFrac (${spec.apexFrac}) must lie within active forward-extension arc (<0.90 one-shot threshold)`
+    );
+    assert.ok(
+      spec.leadFrac >= 0 && spec.leadFrac < spec.apexFrac,
+      `${clipName} leadFrac (${spec.leadFrac}) must precede apexFrac (${spec.apexFrac}) for Catmull-Rom ribbon sweep`
+    );
+  }
+
+  // 2) Verify `resolveTitanSwingAnimAndSpeed` tempo-syncs full-duration Deathless Boss Signature clips
+  //    (`Raidriar_Helio_Tempest` 1.68s @ 0.655, `ZeroMech_Hydraulic_Slam` 1.82s @ 0.605, `Archarin_Mirror_Fury` 1.62s @ 0.680)
+  //    so `clipDurationSec * apexFrac` aligns 1:1 with `scaledWindupSec + 0.5 * activeWindowSec`!
+  const bossMockInst = {
+    animations: [
+      { name: 'Raidriar_Helio_Tempest', duration: 1.68 },
+      { name: 'ZeroMech_Hydraulic_Slam', duration: 1.82 },
+      { name: 'Archarin_Mirror_Fury', duration: 1.62 },
+    ],
+  };
+  for (const [titanId, expectedClip, expectedApexFrac] of [
+    ['titan_07', 'Raidriar_Helio_Tempest', 0.655],
+    ['titan_28', 'ZeroMech_Hydraulic_Slam', 0.605],
+    ['titan_08', 'Archarin_Mirror_Fury', 0.680],
+  ]) {
+    const sw = {
+      attackCategory: 'WEAPON_HEAVY',
+      trajectory: 'Up -> Down',
+      scaledWindupSec: 0.90,
+      activeWindowSec: 0.10,
+      isFinalChainPip: true,
+    };
+    const res = resolveTitanSwingAnimAndSpeed(sw, getTitanById(titanId), bossMockInst);
+    assert.equal(res.matchedClipName, expectedClip);
+    assert.equal(res.apexFrac, expectedApexFrac);
+    const clipApexReachedAtSec = (res.clipDurationSec * res.apexFrac) / res.speed;
+    assert.ok(
+      Math.abs(clipApexReachedAtSec - 0.95) < 1e-4,
+      `${expectedClip} must reach 100% blade extension at active impact (0.95s), got ${clipApexReachedAtSec}s`
+    );
+  }
+
+  // 3) Verify live `InfinityBladeGame` 3D Blade-to-Hurtbox Apex Frame Sync across:
+  //    - All 8 player directional `Slash_*` clips,
+  //    - `Combo_Finish_Huge` / `Combo_Finish_Mega` / `Combo_Finish_Ultra`,
+  //    - `Stab_Thrust` weak-point pierce,
+  //    - `Super_Strike` slow-mo cleave,
+  //    AND verify `MAGIC_CAST_SUCCESS` wires `vfx.spawnSpellCastEffect(spellId, sirisCastOrigin, titanChestPos)`
+  //    across offensive & self-ward/heal spells (plus clean fallback to `spawnElementalBurst`)!
+  const game = new InfinityBladeGame({ rng: () => 0.5 });
+  await game.boot({ searchParams: '?autostart=combat' });
+  const fsm = game.combatFSM;
+  fsm.titan.maxHP = 99999;
+  fsm.titan.hp = 99999;
+
+  // Test all 8 directional `Slash_*` clips inside `BREAK_STUN_WINDOW`
+  for (let dir = 0; dir < 8; dir += 1) {
+    fsm._enterBreakWindow('PARRY_BREAK', 3.0, 8);
+    fsm.comboTracker.resetChain();
+    fsm.slashBuffer.reset();
+    fsm.hitstopTimerSec = 0;
+    game.hitstopTimerSec = 0;
+    fsm.handleIntent({ type: 'SLASH_SWIPE', dir, vector: DIR_VECTORS[dir] });
+
+    const expectedClip = DIR_ANIM_CLIPS[dir];
+    const expectedApex = resolveStrikeApexSpec(expectedClip).apexFrac;
+    const siris = game.sceneActors.siris;
+    assert.equal(siris.activeAnim?.name?.replace('_Diag_', '_'), expectedClip.replace('_Diag_', '_'));
+    assert.ok(
+      Math.abs(siris.animTime - siris.activeAnim.duration * expectedApex) < 1e-4,
+      `${expectedClip} must pose Siris directly at blade-extension apex (${expectedApex}) on impact`
+    );
+    assert.ok(game.renderer.camera.hitstopRemaining > 0, `${expectedClip} must arm camera visual hitstop at apex`);
+    assert.ok(
+      (game.renderer.vfx.trails.get('player_sword')?.samples?.length ?? 0) >= 4,
+      `${expectedClip} must pre-seed >=4 Catmull-Rom 3D ribbon sweep samples leading into blade apex`
+    );
+    const titanBox = game._getActorHurtboxAABB(game.sceneActors.titan, game.combatTitanAnchor, 1.0);
+    const cp = game._lastStrikeApexSync.contactPos;
+    assert.ok(
+      cp[0] >= titanBox.min[0] - 1e-4 && cp[0] <= titanBox.max[0] + 1e-4 &&
+      cp[1] >= titanBox.min[1] - 1e-4 && cp[1] <= titanBox.max[1] + 1e-4 &&
+      cp[2] >= titanBox.min[2] - 1e-4 && cp[2] <= titanBox.max[2] + 1e-4,
+      `${expectedClip} apex contactPos must clamp cleanly onto Titan 3D hurtbox AABB`
+    );
+  }
+
+  // Test `Combo_Finish_Ultra` (`L, R, U, D, L` 5-hit chain) apex frame sync!
+  fsm._enterBreakWindow('PARRY_BREAK', 5.0, 8);
+  fsm.comboTracker.resetChain();
+  for (const d of [DIR.L, DIR.R, DIR.U, DIR.D, DIR.L]) {
+    fsm.slashBuffer.reset();
+    fsm.hitstopTimerSec = 0;
+    fsm.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+  }
+  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Combo_Finish_Ultra');
+  assert.ok(
+    Math.abs(
+      game.sceneActors.siris.animTime -
+        game.sceneActors.siris.activeAnim.duration * STRIKE_CLIP_APEX_SPECS.Combo_Finish_Ultra.apexFrac
+    ) < 1e-4,
+    'Combo_Finish_Ultra must freeze at 0.792 maximum cleave apex during hitstop'
+  );
+
+  // Test `Stab_Thrust` apex frame sync (`0.450`)!
+  fsm.stabManager.spawnSequence([{ socket: 'chest' }], 1.0);
+  fsm._enterState(DUEL_STATES.STAB_OPPORTUNITY, 1.50);
+  fsm.handleIntent({ type: 'STAB_KEY_TAP' });
+  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Stab_Thrust');
+  assert.ok(
+    Math.abs(
+      game.sceneActors.siris.animTime -
+        game.sceneActors.siris.activeAnim.duration * STRIKE_CLIP_APEX_SPECS.Stab_Thrust.apexFrac
+    ) < 1e-4,
+    'Stab_Thrust must pose Siris at 0.450 maximum fencing pierce extension on Stab!'
+  );
+
+  // Test `Super_Strike` apex frame sync (`0.167` / `0.850`)!
+  fsm.superMeter = 100;
+  fsm.handleIntent({ type: 'SUPER_TAP' });
+  fsm.superPhase = 'SLOW_MO_SLASHES';
+  fsm.stateTimerSec = 1.80;
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Super_Strike');
+  assert.ok(
+    Math.abs(
+      game.sceneActors.siris.animTime -
+        game.sceneActors.siris.activeAnim.duration * STRIKE_CLIP_APEX_SPECS.Super_Strike.apexFrac
+    ) < 1e-4,
+    'Super_Strike must pose Siris at 0.167 primary cleave apex during Super flurry'
+  );
+
+  // 4) Test `MAGIC_CAST_SUCCESS` -> `vfx.spawnSpellCastEffect(spellId, sirisCastOrigin, titanChestPos)` + fallback!
+  const spellVfxCalls = [];
+  game.renderer.vfx.spawnSpellCastEffect = (spellId, casterPos, targetPos) => {
+    spellVfxCalls.push({ spellId, casterPos: [...casterPos], targetPos: [...targetPos] });
+  };
+  for (const spId of ['fire', 'ice', 'shock', 'poison', 'light', 'dark', 'heal', 'shield']) {
+    fsm._emit('MAGIC_CAST_SUCCESS', {
+      spellId: spId,
+      tier: 2,
+      upfrontDamage: spId === 'heal' || spId === 'shield' ? 0 : 120,
+      healedHP: spId === 'heal' ? 180 : 0,
+    });
+  }
+  assert.equal(spellVfxCalls.length, 8, 'All 8 canonical spells must route MAGIC_CAST_SUCCESS to vfx.spawnSpellCastEffect');
+  assert.deepEqual(
+    spellVfxCalls.map((c) => c.spellId),
+    ['fire', 'ice', 'shock', 'poison', 'light', 'dark', 'heal', 'shield']
+  );
+  assert.ok(
+    spellVfxCalls[0].casterPos[2] > spellVfxCalls[0].targetPos[2],
+    'sirisCastOrigin (+Z) and titanChestPos (-Z) must pass 3D world-space caster -> Titan chest coordinates'
+  );
+
+  // Fallback check when `spawnSpellCastEffect` is absent: falls back cleanly to `spawnElementalBurst`!
+  let burstFallbackCalled = false;
+  delete game.renderer.vfx.spawnSpellCastEffect;
+  game.renderer.vfx.spawnElementalBurst = (pos, elem) => {
+    if (elem === 'shock' && Array.isArray(pos)) burstFallbackCalled = true;
+  };
+  fsm._emit('MAGIC_CAST_SUCCESS', { spellId: 'shock', tier: 1, upfrontDamage: 95 });
+  assert.equal(burstFallbackCalled, true, 'Must fall back cleanly to spawnElementalBurst when spawnSpellCastEffect is absent');
+
+  game.destroy();
+});
+
+
 
 
 
