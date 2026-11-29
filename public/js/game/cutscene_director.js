@@ -51,6 +51,171 @@ function eulerXYZToQuat(rx = 0, ry = 0, rz = 0) {
   return Quat.multiply(Quat.create(), tmp, qz);
 }
 
+export function smoothstep01(t) {
+  const u = Math.max(0, Math.min(1, Number(t) || 0));
+  return u * u * (3.0 - 2.0 * u);
+}
+
+const SIRIS_SPEAKER_PROFILES = new Set(['SIRIS_DESCENDANT', 'PROLOGUE_ANCESTOR']);
+export const TOTAL_CANONICAL_CUTSCENE_BEATS = 57;
+
+/**
+ * Compiles all beats of `sceneIdOrSpec` into a continuous real-time camera dolly, lateral drift,
+ * `±2.2°` FOV breathing, and speaker/listener beat-acting timeline (`57` total beats across `SCENE_01..08C`).
+ */
+export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
+  const canonicalId = resolveCanonicalCutsceneId(sceneIdOrSpec);
+  const cs = CUTSCENES[canonicalId];
+  if (!cs) throw new Error(`Unknown cutscene ID: ${canonicalId}`);
+  const ots = CUTSCENE_OTS_CINEMATOGRAPHY[canonicalId] || {
+    eye: [0.08, 1.52, 2.55],
+    lookAt: [0.0, 1.32, -0.95],
+    fov: 43,
+  };
+
+  let cursorSec = 0;
+  const compiledBeats = cs.beats.map((beat, beatIndex) => {
+    const vl = beat.voiceLineId ? VOICE_LINES[beat.voiceLineId] : null;
+    let durationSec = 2.0;
+    if (beat.kind === 'dialogue' && vl) {
+      durationSec = vl.durationSec;
+    } else if (typeof beat.durationSec === 'number' && Number.isFinite(beat.durationSec) && beat.durationSec > 0) {
+      durationSec = beat.durationSec;
+    } else if (beat.kind === 'diegetic_3d_choice') {
+      durationSec = 1.8;
+    } else if (beat.kind === 'roll_credits') {
+      durationSec = 2.0;
+    } else if (beat.kind === 'fade_black') {
+      durationSec = 1.0;
+    }
+
+    const baseEye = beat.eyeFrom ? [...beat.eyeFrom] : [...ots.eye];
+    const baseLook = beat.lookAt ? [...beat.lookAt] : [...ots.lookAt];
+    const baseFovDeg = Number.isFinite(beat.fov) ? beat.fov : (ots.fov || 43);
+
+    const fwd = Vec3.normalize(Vec3.create(), Vec3.sub(Vec3.create(), baseLook, baseEye));
+    const right = Vec3.normalize(Vec3.create(), Vec3.cross(Vec3.create(), fwd, [0, 1, 0]));
+
+    // Deterministic cinema dolly push-in strictly in [0.18m .. 0.34m] + subtle lateral drift + ±2.2° FOV breath!
+    const beatHash01 = ((beatIndex * 37 + canonicalId.length * 13) % 17) / 16;
+    const dollyPushMeters = Number((0.18 + 0.16 * beatHash01).toFixed(3)); // [0.180m .. 0.340m]
+    const lateralSign = beatIndex % 2 === 0 ? 1 : -1;
+    const lateralDriftMeters = Number((lateralSign * (0.045 + 0.035 * beatHash01)).toFixed(3));
+    const fovBreathAmplitudeDeg = 2.2;
+    const fovBreathSign = beatIndex % 2 === 0 ? -1 : 1; // Breathes -2.2° -> +2.2° (tightening on push-in) or vice versa
+
+    // Synthesize dolly end position guaranteeing genuine `0.18m..0.34m` forward cinema push-in on every beat
+    const eyeEnd = [
+      baseEye[0] + fwd[0] * dollyPushMeters + right[0] * (lateralDriftMeters * 0.5),
+      baseEye[1] + fwd[1] * (dollyPushMeters * 0.35) + 0.02 * lateralSign,
+      baseEye[2] + fwd[2] * dollyPushMeters + right[2] * (lateralDriftMeters * 0.5),
+    ];
+
+    // Resolve Speaker vs Listener acting hooks for every single beat
+    let speakerActor = 'siris';
+    if (vl) {
+      speakerActor = SIRIS_SPEAKER_PROFILES.has(vl.speakerProfileId) ? 'siris' : 'titan';
+    } else if (
+      beat.actor === 'titan_07' ||
+      String(beat.anim || '').startsWith('Raidriar_') ||
+      String(beat.anim || '').startsWith('Kuero_') ||
+      String(beat.anim || '').startsWith('Gortoel_') ||
+      String(beat.anim || '').startsWith('ZeroMech_') ||
+      String(beat.anim || '').startsWith('Archarin_')
+    ) {
+      speakerActor = 'titan';
+    }
+
+    let sirisClip = beat.sirisAnim || 'idle_marshal_stand';
+    let titanClip = beat.titanAnim || 'idle_marshal_stand';
+
+    // Enrich iconic dramatic beats & boss entrances with expressive speaker gestures + attentive listener idles
+    if (beat.voiceLineId === 'vo_14_raidriar_join_me_offer') {
+      speakerActor = 'titan';
+      titanClip = 'talk_explain';
+      sirisClip = 'Dizzy_Stun_Open';
+    } else if (beat.voiceLineId === 'vo_16_siris_refuse_join') {
+      speakerActor = 'siris';
+      sirisClip = 'Equip_Weapon_Flourish';
+      titanClip = 'Idle_Combat';
+    } else if (canonicalId === 'SCENE_07B_KUERO_INTRO' && beatIndex === 1) {
+      speakerActor = 'titan';
+      titanClip = 'Intro_Taunt_Kuero';
+      sirisClip = 'Idle_Combat';
+    } else if (canonicalId === 'SCENE_07C_GORTOEL_INTRO' && beatIndex === 1) {
+      speakerActor = 'titan';
+      titanClip = 'Intro_Taunt_Gortoel';
+      sirisClip = 'Equip_Shield_Brace';
+    } else if (canonicalId === 'SCENE_07D_EALOSEUM' && beatIndex === 2) {
+      speakerActor = 'titan';
+      titanClip = 'Intro_Taunt_Ealoseum';
+      sirisClip = 'Draw_Unsheathe';
+    } else if (canonicalId === 'SCENE_08A_ZEROMECH_INTRO' && beatIndex === 0) {
+      speakerActor = 'titan';
+      titanClip = 'Intro_Taunt_ZeroMech';
+      sirisClip = 'Draw_Unsheathe';
+    } else if (canonicalId === 'SCENE_08C_EARTH_MOON_HOLOGRAM' && beatIndex === cs.beats.length - 1) {
+      speakerActor = 'siris';
+      sirisClip = 'talk_explain'; // Gazing & gesturing toward Planet Earth & Shattered Moon ("Look at what he guards...")
+      titanClip = 'Death_Collapse';
+    } else if (beat.kind === 'diegetic_3d_choice') {
+      speakerActor = 'titan';
+      titanClip = 'idle_marshal_stand';
+      sirisClip = 'Dizzy_Stun_Open';
+    } else if (beat.kind === 'fade_black') {
+      sirisClip = 'Death_Collapse';
+      titanClip = 'idle_marshal_stand';
+    } else if (beat.kind === 'roll_credits') {
+      sirisClip = 'idle_marshal_stand';
+      titanClip = canonicalId === 'SCENE_05A_ENDING_A_COMPLIANCE' ? 'idle_marshal_stand' : 'Death_Collapse';
+    }
+
+    const speakerGestureClip = speakerActor === 'siris' ? sirisClip : titanClip;
+    const listenerIdleClip = speakerActor === 'siris' ? titanClip : sirisClip;
+
+    const startSec = cursorSec;
+    const endSec = Number((cursorSec + durationSec).toFixed(4));
+    cursorSec = endSec;
+
+    return Object.freeze({
+      sceneId: canonicalId,
+      beatIndex,
+      kind: beat.kind,
+      voiceLineId: beat.voiceLineId || null,
+      subtitle:
+        canonicalId === 'SCENE_08C_EARTH_MOON_HOLOGRAM' && beatIndex === cs.beats.length - 1
+          ? 'Look at what he guards...'
+          : (vl?.englishSubtitle || vl?.pangeanText || ''),
+      startSec,
+      endSec,
+      durationSec,
+      eyeStart: Object.freeze(baseEye),
+      eyeEnd: Object.freeze(eyeEnd),
+      lookAt: Object.freeze(baseLook),
+      rightAxis: Object.freeze([right[0], right[1], right[2]]),
+      baseFovDeg,
+      dollyPushMeters,
+      lateralDriftMeters,
+      fovBreathAmplitudeDeg,
+      fovBreathSign,
+      speakerActor,
+      listenerActor: speakerActor === 'siris' ? 'titan' : 'siris',
+      speakerGestureClip,
+      listenerIdleClip,
+      sirisClip,
+      titanClip,
+      choices: beat.choices ? Object.freeze(beat.choices.map((c) => Object.freeze({ ...c }))) : null,
+    });
+  });
+
+  return Object.freeze({
+    sceneId: canonicalId,
+    beatCount: compiledBeats.length,
+    totalDurationSec: cursorSec,
+    beats: Object.freeze(compiledBeats),
+  });
+}
+
 /**
  * Canonical Continental Landmass Envelopes `(latDeg, lonDeg)` for the 3D Holographic Planet Earth
  * (`SCENE_08C` & `SCENE_06`), covering Americas, Greenland, Europe, Africa, Eurasia/India, and Australia.
@@ -931,14 +1096,29 @@ export function buildThreeStagePropObject(threeLib, propSpec) {
 }
 
 export class CutsceneDirector {
-  constructor({ renderer = null, assetLoader = null, threeScene = null, threeLib = null } = {}) {
+  constructor({
+    renderer = null,
+    assetLoader = null,
+    threeScene = null,
+    threeLib = null,
+    actors = null,
+    onBeatActing = null,
+  } = {}) {
     this.renderer = renderer;
     this.assetLoader = assetLoader;
     this.threeScene = threeScene;
     this.threeLib = threeLib;
+    this.actors = actors || { siris: null, titan: null };
+    this.onBeatActing = onBeatActing;
 
     this.activeSceneId = null;
     this.elapsedSec = 0;
+    this.activeTimeline = null;
+    this.activeBeatIndex = -1;
+    this.activeCameraShot = null;
+    this.activeActingState = null;
+    this.beatTransitionLog = [];
+    this.selectedChoiceOutcome = null;
     this.activeProps = [];
     this.activeNativeInstances = [];
     this.activeThreeObjects = [];
@@ -953,6 +1133,107 @@ export class CutsceneDirector {
     return getCutsceneStageProps(sceneIdOrSpec);
   }
 
+  _triggerActorClip(actorInst, primaryClip, fallbackClip = 'Idle_Combat') {
+    if (!actorInst) return;
+    if (typeof actorInst.playAnimation === 'function') {
+      const ok = actorInst.playAnimation(primaryClip, { loop: true, crossFade: 0.12 });
+      if (!ok && fallbackClip && fallbackClip !== primaryClip) {
+        actorInst.playAnimation(fallbackClip, { loop: true, crossFade: 0.12 });
+      }
+    }
+    actorInst.lastDirectedClip = primaryClip;
+  }
+
+  _enterBeat(beatSpec) {
+    if (!beatSpec || this.activeBeatIndex === beatSpec.beatIndex) return;
+    this.activeBeatIndex = beatSpec.beatIndex;
+    const evt = {
+      sceneId: this.activeSceneId,
+      beatIndex: beatSpec.beatIndex,
+      kind: beatSpec.kind,
+      voiceLineId: beatSpec.voiceLineId,
+      subtitle: beatSpec.subtitle,
+      speakerActor: beatSpec.speakerActor,
+      listenerActor: beatSpec.listenerActor,
+      speakerGestureClip: beatSpec.speakerGestureClip,
+      listenerIdleClip: beatSpec.listenerIdleClip,
+      sirisClip: beatSpec.sirisClip,
+      titanClip: beatSpec.titanClip,
+      timestampSec: Number(this.elapsedSec.toFixed(4)),
+    };
+    this.activeActingState = evt;
+    this.beatTransitionLog.push(evt);
+
+    this._triggerActorClip(this.actors?.siris, beatSpec.sirisClip, 'Idle_Combat');
+    this._triggerActorClip(this.actors?.titan, beatSpec.titanClip, 'Idle_Combat');
+    if (typeof this.onBeatActing === 'function') {
+      this.onBeatActing(evt);
+    }
+  }
+
+  _evaluateBeatCamera(beatSpec, localBeatProgress01) {
+    const s = smoothstep01(localBeatProgress01);
+    const arc = Math.sin(s * Math.PI);
+    const eye = [
+      beatSpec.eyeStart[0] + (beatSpec.eyeEnd[0] - beatSpec.eyeStart[0]) * s + beatSpec.rightAxis[0] * (beatSpec.lateralDriftMeters * 0.5 * arc),
+      beatSpec.eyeStart[1] + (beatSpec.eyeEnd[1] - beatSpec.eyeStart[1]) * s + 0.015 * arc,
+      beatSpec.eyeStart[2] + (beatSpec.eyeEnd[2] - beatSpec.eyeStart[2]) * s + beatSpec.rightAxis[2] * (beatSpec.lateralDriftMeters * 0.5 * arc),
+    ];
+    const lookAt = [
+      beatSpec.lookAt[0] + beatSpec.rightAxis[0] * (beatSpec.lateralDriftMeters * 0.2 * arc),
+      beatSpec.lookAt[1] + 0.018 * arc,
+      beatSpec.lookAt[2] + beatSpec.rightAxis[2] * (beatSpec.lateralDriftMeters * 0.2 * arc),
+    ];
+    const fovOffsetDeg = beatSpec.fovBreathSign * beatSpec.fovBreathAmplitudeDeg * (2.0 * s - 1.0);
+    const fovDeg = Math.max(26.0, Math.min(56.0, beatSpec.baseFovDeg + fovOffsetDeg));
+
+    const dollyTraveledMeters = Math.hypot(
+      eye[0] - beatSpec.eyeStart[0],
+      eye[1] - beatSpec.eyeStart[1],
+      eye[2] - beatSpec.eyeStart[2]
+    );
+
+    this.activeCameraShot = {
+      beatIndex: beatSpec.beatIndex,
+      beatProgress01: localBeatProgress01,
+      smoothProgress01: s,
+      eye,
+      lookAt,
+      fovDeg,
+      fovOffsetDeg,
+      dollyPushMeters: beatSpec.dollyPushMeters,
+      dollyTraveledMeters,
+    };
+
+    if (this.renderer?.camera) {
+      if (this.renderer.camera.cutsceneEye) Vec3.copy(this.renderer.camera.cutsceneEye, eye);
+      if (this.renderer.camera.cutsceneTarget) Vec3.copy(this.renderer.camera.cutsceneTarget, lookAt);
+      this.renderer.camera.cutsceneFov = fovDeg;
+    }
+  }
+
+  /**
+   * Resolves an interactive `diegetic_3d_choice` beat (e.g. `SCENE_05` `'CHOICE_JOIN_RAIDRIAR'` or `'CHOICE_RECLAIM_SWORD'`).
+   */
+  resolveChoice(choiceId) {
+    const beat = this.activeTimeline?.beats?.[this.activeBeatIndex] || null;
+    const matched = beat?.choices?.find((c) => c.id === choiceId) || null;
+    if (!matched) {
+      return { ok: false, outcome: null, followUpSceneId: null };
+    }
+    this.selectedChoiceOutcome = matched.outcome;
+    const followUpSceneId =
+      matched.outcome === 'ENDING_A'
+        ? 'SCENE_05A_ENDING_A_COMPLIANCE'
+        : 'SCENE_05B_REFUSE_JOIN_PHASE_2';
+    return {
+      ok: true,
+      choiceId: matched.id,
+      outcome: matched.outcome,
+      followUpSceneId,
+    };
+  }
+
   /**
    * Spawns authentic 3D cutscene stage props for `sceneIdOrSpec`, disposing any prior cutscene's props first.
    */
@@ -965,12 +1246,22 @@ export class CutsceneDirector {
 
     this.activeSceneId = canonicalId;
     this.elapsedSec = 0;
+    this.activeTimeline = compileCutsceneBeatTimeline(canonicalId);
+    this.activeBeatIndex = -1;
+    this.selectedChoiceOutcome = null;
+    this.beatTransitionLog = [];
     this.activeProps = descriptors.map((d) => ({
       ...d,
       position: [...d.position],
       currentPosition: [...d.position],
       pulseIntensity: 1.0,
     }));
+
+    if (this.activeTimeline.beats.length > 0) {
+      const b0 = this.activeTimeline.beats[0];
+      this._enterBeat(b0);
+      this._evaluateBeatCamera(b0, 0.0);
+    }
 
     for (const prop of this.activeProps) {
       // 1) Native WebGL2 / Headless GLTFInstance spawning (`wpn_43.glb`, `prop_obelisk.glb`)
@@ -1101,12 +1392,31 @@ export class CutsceneDirector {
   }
 
   /**
-   * Advances stage prop animations (rising Earth/Shattered Moon hologram, orbital rotation, Obelisk beam pulse).
+   * Advances per-beat smoothstep camera dolly/FOV breathing, speaker/listener beat-acting hooks,
+   * and 3D stage prop animations (rising Earth/Shattered Moon hologram, orbital rotation, Obelisk beam pulse).
    */
   update(dt) {
     const step = Math.max(0, Number(dt) || 0);
     if (!this.activeSceneId || step === 0) return this.getSnapshot();
     this.elapsedSec += step;
+
+    // 1) Advance active beat timeline, speaker/listener acting hooks & smoothstep camera dolly/FOV!
+    if (this.activeTimeline && this.activeTimeline.beats.length > 0) {
+      const beats = this.activeTimeline.beats;
+      let targetBeat = beats[beats.length - 1];
+      for (let i = 0; i < beats.length; i += 1) {
+        if (this.elapsedSec < beats[i].endSec || i === beats.length - 1) {
+          targetBeat = beats[i];
+          break;
+        }
+      }
+      this._enterBeat(targetBeat);
+      const localProgress01 = Math.max(
+        0.0,
+        Math.min(1.0, (this.elapsedSec - targetBeat.startSec) / Math.max(0.001, targetBeat.durationSec))
+      );
+      this._evaluateBeatCamera(targetBeat, localProgress01);
+    }
 
     if (this.activeHologramState) {
       const h = this.activeHologramState;
@@ -1211,6 +1521,11 @@ export class CutsceneDirector {
 
     this.activeSceneId = null;
     this.elapsedSec = 0;
+    this.activeTimeline = null;
+    this.activeBeatIndex = -1;
+    this.activeCameraShot = null;
+    this.activeActingState = null;
+    this.selectedChoiceOutcome = null;
     this.activeProps = [];
     this.activeHologramState = null;
     this.activeBeamState = null;
@@ -1220,6 +1535,20 @@ export class CutsceneDirector {
     return {
       activeSceneId: this.activeSceneId,
       elapsedSec: this.elapsedSec,
+      beatIndex: this.activeBeatIndex,
+      beatCount: this.activeTimeline ? this.activeTimeline.beatCount : 0,
+      totalDurationSec: this.activeTimeline ? this.activeTimeline.totalDurationSec : 0,
+      isTimelineComplete: this.activeTimeline ? this.elapsedSec >= this.activeTimeline.totalDurationSec : false,
+      camera: this.activeCameraShot
+        ? {
+            ...this.activeCameraShot,
+            eye: [...this.activeCameraShot.eye],
+            lookAt: [...this.activeCameraShot.lookAt],
+          }
+        : null,
+      acting: this.activeActingState ? { ...this.activeActingState } : null,
+      beatTransitionCount: this.beatTransitionLog.length,
+      selectedChoiceOutcome: this.selectedChoiceOutcome,
       activePropCount: this.activeProps.length,
       nativeInstanceCount: this.activeNativeInstances.length,
       threeObjectCount: this.activeThreeObjects.length,
@@ -1255,6 +1584,8 @@ export class CutsceneDirector {
       assetLoader: typeof game._safeLoadGLB === 'function' ? (p) => game._safeLoadGLB(p) : null,
       threeScene: opts.threeScene || null,
       threeLib: opts.threeLib || null,
+      actors: game.sceneActors || null,
+      onBeatActing: opts.onBeatActing || null,
     });
     game.cutsceneDirector = director;
 
@@ -1263,6 +1594,7 @@ export class CutsceneDirector {
       const canonicalId = resolveCanonicalCutsceneId(cutsceneSpec);
       const keepHoloAfter =
         canonicalId === 'SCENE_08C_EARTH_MOON_HOLOGRAM' || canonicalId === 'SCENE_06_ENDING_B_USURPER';
+      director.actors = game.sceneActors || director.actors;
       director.mountScene(canonicalId);
       const wrappedComplete = async (...args) => {
         director.disposeScene({ keepEndingHologram: keepHoloAfter });

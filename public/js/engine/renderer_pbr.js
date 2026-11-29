@@ -843,6 +843,24 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
         );
     };
     phys.userData.ibGroundMossAO = true;
+  } else if (!nameLower.includes("arenas/") && (isForgedBladeOrSteel || isDeathlessOrScifi)) {
+    // Cycle 13: Crisp grazing Fresnel silhouette rim polish (`gold_01` / `gold_03` / `gold_04` dark-steel & royal-gold separation)
+    phys.sheen = Math.max(phys.sheen || 0.0, 0.32);
+    phys.sheenRoughness = 0.28;
+    phys.sheenColor = new THREE.Color(0.26, 0.34, 0.46);
+    phys.customProgramCacheKey = () => "ib_actor_fresnel_rim_v1";
+    phys.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <lights_fragment_end>",
+        `#include <lights_fragment_end>
+        {
+          vec3 ibViewDir = normalize( vViewPosition );
+          float ibRim = pow( 1.0 - clamp( abs( dot( normalize( normal ), ibViewDir ) ), 0.0, 1.0 ), 3.4 );
+          reflectedLight.indirectSpecular += vec3( 0.11, 0.145, 0.20 ) * ibRim;
+        }`
+      );
+    };
+    phys.userData.ibFresnelRimPolish = true;
   }
 
   phys.userData.ibUpgraded = true;
@@ -896,23 +914,44 @@ export async function buildThreeAssetFromGLBBuffer(arrayBuffer, baseUrl = "", as
   }
 }
 
-function buildContactShadowTexture() {
-  const size = 64;
+/**
+ * Builds a `128x128` Dual-Boot Grounded Contact Shadow + Stance Penumbra `THREE.DataTexture` (`Cycle 13`):
+ * zero alpha on all 4 borders, two concentrated left/right sabaton-sole contact AO kernels (`±0.30` X),
+ * and a soft elliptical stance penumbra anchoring boots firmly onto wet flagstones & honed marble!
+ */
+export function buildContactShadowTexture(size = 128) {
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
-    const dy = (y + 0.5) / size * 2 - 1;
+    const isBorderY = y === 0 || y === size - 1;
+    const dy = ((y + 0.5) / size) * 2.0 - 1.0;
     for (let x = 0; x < size; x++) {
-      const dx = (x + 0.5) / size * 2 - 1;
-      const r = Math.min(1, Math.hypot(dx, dy));
-      const a = Math.pow(1 - r, 2.1) * 0.68;
       const p = (y * size + x) * 4;
-      data[p] = 4;
-      data[p + 1] = 6;
-      data[p + 2] = 10;
+      if (isBorderY || x === 0 || x === size - 1) {
+        data[p] = 0; data[p + 1] = 0; data[p + 2] = 0; data[p + 3] = 0;
+        continue;
+      }
+      const dx = ((x + 0.5) / size) * 2.0 - 1.0;
+      const r = Math.hypot(dx * 0.94, dy * 1.08);
+      const borderFade = _smoothFalloff(Math.hypot(dx, dy), 0.84, 1.0);
+      const stancePenumbra = Math.pow(Math.max(0.0, 1.0 - Math.min(1.0, r)), 2.2) * 0.52;
+
+      // Planted Left (`-0.30, +0.06`) & Right (`+0.30, -0.06`) Boot-Sole Contact AO Kernels
+      const dLeft = Math.hypot((dx + 0.30) / 0.21, (dy - 0.06) / 0.30);
+      const dRight = Math.hypot((dx - 0.30) / 0.21, (dy + 0.06) / 0.30);
+      const bootAO = 0.78 * (Math.exp(-dLeft * dLeft * 2.35) + Math.exp(-dRight * dRight * 2.35));
+
+      const a = clamp((stancePenumbra + bootAO * (1.0 - 0.35 * stancePenumbra)) * borderFade, 0.0, 0.90);
+      data[p] = 3;
+      data[p + 1] = 5;
+      data[p + 2] = 9;
       data[p + 3] = Math.round(a * 255);
     }
   }
   const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
   return tex;
 }
@@ -2567,6 +2606,8 @@ export class InfinityBladeRenderer {
 
     this._footPosFlat[1] = -999;
     this._footPosFlat[4] = -999;
+    if (!this._footYawFlat) this._footYawFlat = new Float32Array(2);
+    if (!this._footScaleFlat) this._footScaleFlat = new Float32Array([1.0, 1.0]);
     let footSlot = 0;
     let dizzyInst = this.dizzyTargetInstance;
 
@@ -2576,6 +2617,11 @@ export class InfinityBladeRenderer {
         this._footPosFlat[footSlot * 3] = inst.position[0];
         this._footPosFlat[footSlot * 3 + 1] = inst.position[1];
         this._footPosFlat[footSlot * 3 + 2] = inst.position[2];
+        const q = inst.rotation || [0, 0, 0, 1];
+        this._footYawFlat[footSlot] = 2.0 * Math.atan2(q[1] || 0, q[3] ?? 1);
+        const urlHint = String(inst._assetRef?.url || "");
+        const isLargeTitan = /titan_(18|19|23|24|25|26|28)/.test(urlHint);
+        this._footScaleFlat[footSlot] = (isLargeTitan ? 1.48 : 1.08) * (inst.scale?.[0] || 1.0);
         footSlot++;
       }
       if (!dizzyInst && inst.activeAnim) {
@@ -2841,13 +2887,16 @@ export class InfinityBladeRenderer {
       inst._threeWorldSynced = true;
     }
 
-    // 5. Foot Contact Shadow Blobs
+    // 5. Foot Contact Shadow Blobs (yaw-aligned dual-boot AO discs scaled per fighter rig)
     for (let s = 0; s < 2; s++) {
       const fy = this._footPosFlat[s * 3 + 1];
       const blob = this.contactShadowBlobs[s];
       if (fy > -100 && !isStorePortrait) {
         blob.visible = true;
-        blob.position.set(this._footPosFlat[s * 3], fy + 0.014, this._footPosFlat[s * 3 + 2]);
+        blob.position.set(this._footPosFlat[s * 3], fy + 0.012, this._footPosFlat[s * 3 + 2]);
+        blob.rotation.y = this._footYawFlat ? this._footYawFlat[s] : 0.0;
+        const sc = this._footScaleFlat ? this._footScaleFlat[s] : 1.0;
+        blob.scale.set(sc, 1.0, sc);
       } else {
         blob.visible = false;
       }

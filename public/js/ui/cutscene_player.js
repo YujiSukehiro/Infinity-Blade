@@ -88,6 +88,9 @@ export class CutscenePlayer {
     this.audio = audio;
     this.el = null;
     this._ffBtn = null;
+    this._hudBar = null;
+    this._keyCleanup = null;
+    this._holdTimer = null;
     this.activeScene = null;
     this.lineIndex = 0;
     this.skipVisible = false;
@@ -110,6 +113,7 @@ export class CutscenePlayer {
    */
   playScene(scene) {
     this._clearTimers();
+    this._unbindKeyListener();
     this.mode = "CUTSCENE";
     this.activeScene = scene || {
       id: "SCENE_VOW",
@@ -119,8 +123,54 @@ export class CutscenePlayer {
     this.skipVisible = false;
     if (this.el) {
       this.el.classList.remove("is-hidden");
+      this._bindKeyListener();
       this._renderCutsceneLine();
       this._advanceLineSchedule();
+    }
+  }
+
+  advanceBeat() {
+    if (this.mode !== "CUTSCENE" || !this.activeScene) return;
+    if (this._lineTimer) {
+      clearTimeout(this._lineTimer);
+      this._lineTimer = null;
+    }
+    this.audio?.stopVoiceLine?.();
+    const lines = this.activeScene?.lines || [];
+    this.lineIndex += 1;
+    if (this.lineIndex < lines.length) {
+      this._renderCutsceneLine();
+      this._advanceLineSchedule();
+      this.onAction("CUTSCENE_BEAT_ADVANCE", {
+        sceneId: this.activeScene?.id || "SCENE",
+        beatIndex: this.lineIndex,
+        totalBeats: lines.length,
+      });
+    } else {
+      this._finishScene(false);
+    }
+  }
+
+  _bindKeyListener() {
+    this._unbindKeyListener();
+    const win = this.el?.ownerDocument?.defaultView || (typeof window !== "undefined" ? window : null);
+    if (!win?.addEventListener) return;
+    const onKeyDown = (e) => {
+      if (this.mode !== "CUTSCENE" || !this.el || this.el.classList.contains("is-hidden")) return;
+      if (e.code === "Space" || e.key === " ") {
+        e.preventDefault?.();
+        this.audio?.playSFX?.("ui_tap");
+        this.advanceBeat();
+      }
+    };
+    win.addEventListener("keydown", onKeyDown);
+    this._keyCleanup = () => win.removeEventListener("keydown", onKeyDown);
+  }
+
+  _unbindKeyListener() {
+    if (this._keyCleanup) {
+      this._keyCleanup();
+      this._keyCleanup = null;
     }
   }
 
@@ -267,7 +317,8 @@ export class CutscenePlayer {
     };
 
     const botBar = doc.createElement("div");
-    botBar.className = "ib-letterbox-bottom";
+    botBar.className = "ib-letterbox-bottom ib-subtitle-ribbon";
+    botBar.setAttribute("data-subtitle-ribbon", "true");
     const hasSubtitleContent = Boolean(line.pangean || line.english);
     if (hasSubtitleContent) {
       botBar.appendChild(makeFiligreeRule());
@@ -292,30 +343,90 @@ export class CutscenePlayer {
       botBar.appendChild(eEl);
     }
 
-    // Bottom-right brushed-silver `>>` skip chevron (step_356_shot_1_ib1_approach_332s.png!)
+    // Cycle 13: Unified Top-Right Cutscene HUD Bar (`Beat k / N • Tap/Space Next • Skip`)
+    // Placed in the top-right safe zone so it has 0 px² overlap with top-left `.ib-chapter-plate`,
+    // top-center `.ib-top-sword-notch`, and bottom-center `.ib-subtitle-ribbon` on 932x430 & 1440x900!
+    const totalBeats = Math.max(1, (this.activeScene?.lines || []).length);
+    const beatNum = Math.min(totalBeats, this.lineIndex + 1);
+    const hudBar = doc.createElement("div");
+    hudBar.className = `ib-cutscene-hud-bar${this.skipVisible ? " is-revealed" : ""}`;
+    hudBar.setAttribute("data-cutscene-hud-bar", "true");
+
+    const beatBadge = doc.createElement("span");
+    beatBadge.className = "ib-cutscene-beat-pill";
+    beatBadge.setAttribute("data-cutscene-beat", `${beatNum}/${totalBeats}`);
+    beatBadge.textContent = `Beat ${beatNum} / ${totalBeats}`;
+
+    const sep1 = doc.createElement("span");
+    sep1.className = "ib-cutscene-hud-sep";
+    sep1.setAttribute("aria-hidden", "true");
+    sep1.textContent = "•";
+
+    const nextBtn = doc.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "ib-cutscene-next-btn";
+    nextBtn.setAttribute("data-cutscene-next", "true");
+    nextBtn.title = "Advance Beat (Tap / Space)";
+    nextBtn.textContent = "Tap/Space Next";
+    nextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.audio?.playSFX?.("ui_tap");
+      this.advanceBeat();
+    });
+
+    const sep2 = doc.createElement("span");
+    sep2.className = "ib-cutscene-hud-sep";
+    sep2.setAttribute("aria-hidden", "true");
+    sep2.textContent = "•";
+
     const ffBtn = doc.createElement("button");
+    ffBtn.type = "button";
     ffBtn.className = `ib-cutscene-ff-btn${this.skipVisible ? " is-revealed" : ""}`;
+    ffBtn.setAttribute("data-cutscene-skip", "true");
     ffBtn.title = "Skip Cutscene";
-    ffBtn.textContent = this.skipVisible ? "SKIP >>" : ">>";
+    ffBtn.innerHTML = `<span class="ib-skip-hold-fill" data-skip-hold-fill style="width:0%"></span><span class="ib-skip-label">Skip &gt;&gt;</span>`;
+    const holdFill = ffBtn.querySelector("[data-skip-hold-fill]");
+    const clearHold = () => {
+      if (this._holdTimer) {
+        clearTimeout(this._holdTimer);
+        this._holdTimer = null;
+      }
+      if (holdFill) holdFill.style.width = "0%";
+    };
+    ffBtn.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      if (holdFill) holdFill.style.width = "100%";
+      if (this._holdTimer) clearTimeout(this._holdTimer);
+      this._holdTimer = setTimeout(() => {
+        this._holdTimer = null;
+        this.audio?.playSFX?.("ui_tap");
+        this._finishScene(true);
+      }, 420);
+    });
+    ffBtn.addEventListener("pointerup", clearHold);
+    ffBtn.addEventListener("pointercancel", clearHold);
     ffBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      clearHold();
       this.audio?.playSFX?.("ui_tap");
       this._finishScene(true);
     });
     this._ffBtn = ffBtn;
+    this._hudBar = hudBar;
+    hudBar.append(beatBadge, sep1, nextBtn, sep2, ffBtn);
 
     if (chapterPlate) {
-      this.el.append(catcher, topNotchWrap, chapterPlate, botBar, ffBtn);
+      this.el.append(catcher, topNotchWrap, chapterPlate, botBar, hudBar);
     } else {
-      this.el.append(catcher, topNotchWrap, botBar, ffBtn);
+      this.el.append(catcher, topNotchWrap, botBar, hudBar);
     }
   }
 
   _revealSkipPill() {
     this.skipVisible = true;
+    if (this._hudBar) this._hudBar.classList.add("is-revealed");
     if (this._ffBtn) {
-      this._ffBtn.className = "ib-cutscene-ff-btn is-revealed";
-      this._ffBtn.textContent = "SKIP >>";
+      this._ffBtn.classList.add("is-revealed");
     } else {
       this._renderCutsceneLine();
     }
@@ -323,10 +434,8 @@ export class CutscenePlayer {
     this._skipHideTimer = setTimeout(() => {
       this.skipVisible = false;
       if (this.mode === "CUTSCENE" && this.el && !this.el.classList.contains("is-hidden")) {
-        if (this._ffBtn) {
-          this._ffBtn.className = "ib-cutscene-ff-btn";
-          this._ffBtn.textContent = ">>";
-        }
+        this._hudBar?.classList?.remove("is-revealed");
+        this._ffBtn?.classList?.remove("is-revealed");
       }
     }, 2500);
   }
@@ -339,6 +448,7 @@ export class CutscenePlayer {
 
   hide() {
     this._clearTimers();
+    this._unbindKeyListener();
     this.audio?.stopVoiceLine?.();
     if (this.el) this.el.classList.add("is-hidden");
   }
@@ -346,12 +456,15 @@ export class CutscenePlayer {
   _clearTimers() {
     if (this._lineTimer) clearTimeout(this._lineTimer);
     if (this._skipHideTimer) clearTimeout(this._skipHideTimer);
+    if (this._holdTimer) clearTimeout(this._holdTimer);
     this._lineTimer = null;
     this._skipHideTimer = null;
+    this._holdTimer = null;
   }
 
   destroy() {
     this._clearTimers();
+    this._unbindKeyListener();
     this.el?.remove();
     this.el = null;
   }

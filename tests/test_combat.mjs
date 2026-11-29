@@ -2539,6 +2539,165 @@ test('Cycle 12 Perfect-Parry `1.35x` `RIPOSTE!` Counter-Slash (`Parry_Counter_Sl
   game.destroy();
 });
 
+test('Cycle 13 6-Element On-Hit Feedback (`FIRE`/`ICE`/`SHOCK`/`POISON`/`LIGHT`/`DARK`), `RESISTED!` Sub-Alert & `DODGE_BREAK` `1.20x` Agile Flank Opener', async () => {
+  const {
+    InfinityBladeGame,
+    CANONICAL_SIX_ELEMENTS,
+    normalizeCombatElementType,
+    DODGE_COUNTER_FLANK_SPEC,
+  } = await import('../public/js/main.js');
+
+  assert.deepEqual(CANONICAL_SIX_ELEMENTS, ['FIRE', 'ICE', 'SHOCK', 'POISON', 'LIGHT', 'DARK']);
+  assert.equal(normalizeCombatElementType('venom'), 'POISON');
+  assert.equal(normalizeCombatElementType('fire'), 'FIRE');
+
+  const elemBursts = [];
+  const subAlerts = [];
+  const dmgFloatCalls = [];
+
+  const game = new InfinityBladeGame({ rng: () => 0.5 });
+  await game.boot({ searchParams: '?autostart=combat&fresh=1' });
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+  game.ui = {
+    destroy() {},
+    showScreen() {},
+    showAchievementToast() {},
+    combatHUD: {
+      update() {},
+      flashShieldImpact() {},
+      showDamageNumber(amount, opts) {
+        dmgFloatCalls.push({ amount, ...opts });
+      },
+      showCallout(text, tone, opts) {
+        if (opts?.subAlert) subAlerts.push({ text, tone, ...opts });
+      },
+    },
+  };
+  game.renderer.vfx.spawnElementalHitBurst = (worldPos, elementType, isResisted) => {
+    elemBursts.push({ worldPos: [...worldPos], elementType, isResisted: Boolean(isResisted) });
+  };
+
+  const fsm = game.combatFSM;
+  fsm.player.attackStat = 100;
+  fsm.titan.maxHP = 50000;
+  fsm.titan.hp = 50000;
+
+  // 1) Verify all 6 Canonical Elements (`FIRE`, `ICE`, `SHOCK`, `POISON`, `LIGHT`, `DARK`) on Neutral (`1.0x`),
+  //    Weakness (`2.0x`), Resistance (`0.5x` -> `RESISTED!`), and Immunity (`0.0x` -> `RESISTED!`)!
+  for (const elemUpper of CANONICAL_SIX_ELEMENTS) {
+    const elemLower = elemUpper.toLowerCase();
+    fsm.player.weapon = {
+      id: 'wpn_elem_test',
+      name: `${elemUpper} Blade`,
+      element: elemLower,
+      elementBonus: 40,
+    };
+
+    // (a) Neutral (`1.0x`: 100 phys + 40 elem = 140, `elementResisted = false`)
+    fsm.titan.resistances = [];
+    fsm.titan.immunities = [];
+    fsm.titan.weaknesses = [];
+    fsm.titan.innateElement = null;
+    elemBursts.length = 0;
+    subAlerts.length = 0;
+    dmgFloatCalls.length = 0;
+
+    fsm._enterBreakWindow('PARRY_BREAK', 2.5, 5);
+    fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+    assert.equal(elemBursts.length, 1, `${elemUpper} hit must invoke spawnElementalHitBurst`);
+    assert.equal(elemBursts[0].elementType, elemUpper);
+    assert.equal(elemBursts[0].isResisted, false);
+    assert.equal(dmgFloatCalls.at(-1)?.amount, 140);
+    assert.equal(dmgFloatCalls.at(-1)?.elementType, elemUpper);
+    assert.equal(dmgFloatCalls.at(-1)?.elementalDamage, 40);
+    assert.equal(dmgFloatCalls.at(-1)?.elementResisted, false);
+    assert.equal(subAlerts.some((a) => a.text === 'RESISTED!'), false);
+
+    // (b) Resisted (`0.5x`: 100 phys + 20 elem = 120, `elementResisted = true`, emits `'RESISTED!'` sub-alert!)
+    fsm.titan.resistances = [elemLower];
+    elemBursts.length = 0;
+    subAlerts.length = 0;
+    dmgFloatCalls.length = 0;
+
+    fsm._enterBreakWindow('PARRY_BREAK', 2.5, 5);
+    fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+    assert.equal(elemBursts.length, 1);
+    assert.equal(elemBursts[0].elementType, elemUpper);
+    assert.equal(elemBursts[0].isResisted, true, `${elemUpper} resisted hit must pass isResisted=true`);
+    assert.equal(dmgFloatCalls.at(-1)?.amount, 120);
+    assert.equal(dmgFloatCalls.at(-1)?.elementalDamage, 20);
+    assert.equal(dmgFloatCalls.at(-1)?.elementResisted, true);
+    assert.equal(
+      subAlerts.some((a) => a.text === 'RESISTED!'),
+      true,
+      `Resisted ${elemUpper} strike must emit 'RESISTED!' sub-alert`
+    );
+  }
+
+  // (c) Full Immunity (`0.0x`: 100 phys + 0 elem = 100, `elementResisted = true` + `'RESISTED!'` sub-alert)
+  fsm.player.weapon = { id: 'wpn_fire', name: 'Flame', element: 'fire', elementBonus: 50 };
+  fsm.titan.resistances = [];
+  fsm.titan.immunities = ['fire'];
+  elemBursts.length = 0;
+  subAlerts.length = 0;
+  fsm._enterBreakWindow('PARRY_BREAK', 2.5, 5);
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.U, vector: DIR_VECTORS[DIR.U] });
+  assert.equal(elemBursts[0]?.elementType, 'FIRE');
+  assert.equal(elemBursts[0]?.isResisted, true);
+  assert.equal(subAlerts.some((a) => a.text === 'RESISTED!'), true);
+
+  // 2) Clean Final-Swing Dodge -> `DODGE_BREAK` -> `1.20x` Agile Flank Opener (`DODGE COUNTER! (1.20x)`)!
+  fsm.player.weapon = { id: 'wpn_01', name: 'Steel Sword', element: null, elementBonus: 0 };
+  fsm.titan.immunities = [];
+  subAlerts.length = 0;
+
+  fsm.startTitanChain([
+    {
+      moveName: 'Heavy Final Slam',
+      attackCategory: 'WEAPON_HEAVY',
+      trajectory: 'Up -> Down',
+      windupDurationSec: 0.72,
+      validDodges: ['LEFT', 'RIGHT'],
+      triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+      isFinalChainPip: true,
+    },
+  ]);
+  while (fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING) {
+    game.stepFrame(FIXED_DT);
+  }
+  // Hold Dodge Left (`2` frames startup -> `ACTIVE` i-frames) before swing resolves!
+  fsm.stateTimerSec = 0.08;
+  fsm.handleIntent({ type: 'DODGE_START', side: 'LEFT' });
+  while (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) {
+    game.stepFrame(FIXED_DT);
+  }
+  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW, 'Dodging final swing must enter DODGE_BREAK stun window');
+  assert.equal(fsm.dodgeCounterWindow.active, true, 'DODGE_BREAK must arm 1.20x dodgeCounterWindow');
+
+  // Execute 1st punish slash -> deals `1.20x` (`120` dmg) + emits `'DODGE COUNTER! (1.20x)'` sub-alert!
+  const hpBeforeDodgeOpener = fsm.titan.hp;
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(
+    hpBeforeDodgeOpener - fsm.titan.hp,
+    Math.floor(100 * DODGE_COUNTER_FLANK_SPEC.damageMultiplier),
+    'First punish slash inside DODGE_BREAK must deal 1.20x Agile Flank damage (120)'
+  );
+  assert.equal(
+    subAlerts.some((a) => a.text === 'DODGE COUNTER! (1.20x)' && a.tone === 'dodge-counter'),
+    true,
+    'DODGE_BREAK opener must emit DODGE COUNTER! (1.20x) sub-alert in dodge-counter tone'
+  );
+
+  // 2nd slash in same DODGE_BREAK window reverts cleanly to normal `1.0x` (`100` dmg)
+  fsm.slashBuffer.reset();
+  const hpBeforeDodgeHit2 = fsm.titan.hp;
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  assert.equal(hpBeforeDodgeHit2 - fsm.titan.hp, 100, '2nd slash in DODGE_BREAK must deal normal 1.0x damage');
+
+  game.destroy();
+});
+
+
 
 
 

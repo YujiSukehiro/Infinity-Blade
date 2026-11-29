@@ -1899,3 +1899,65 @@ test("Cycle 12: NODE_14A Pangean rune conduits, NODE_18 QIP cryo-stasis pods & A
     }
   }
 });
+
+test("Cycle 13: 6-Element vfx.spawnElementalHitBurst (+ isResisted steel puff), dual-boot contact AO & Fresnel rim polish", async () => {
+  const { upgradeToPhysicalMaterial, buildContactShadowTexture } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify Dual-Boot Grounded Contact Shadow DataTexture (zero border alpha + distinct left/right boot AO kernels)
+  const contactTex = buildContactShadowTexture(128);
+  assert.equal(contactTex.image.width, 128);
+  const cd = contactTex.image.data;
+  for (let i = 0; i < 128; i++) {
+    assert.equal(cd[(0 * 128 + i) * 4 + 3], 0, "Contact shadow top border alpha must be 0");
+    assert.equal(cd[(127 * 128 + i) * 4 + 3], 0, "Contact shadow bottom border alpha must be 0");
+    assert.equal(cd[(i * 128 + 0) * 4 + 3], 0, "Contact shadow left border alpha must be 0");
+    assert.equal(cd[(i * 128 + 127) * 4 + 3], 0, "Contact shadow right border alpha must be 0");
+  }
+  const leftBootAlpha = cd[(68 * 128 + 45) * 4 + 3];   // dx ~ -0.30, dy ~ +0.06
+  const rightBootAlpha = cd[(60 * 128 + 83) * 4 + 3];  // dx ~ +0.30, dy ~ -0.06
+  const midGapAlpha = cd[(64 * 128 + 64) * 4 + 3];     // center between boots
+  assert.ok(leftBootAlpha > 195 && rightBootAlpha > 195, `Expected strong boot-sole AO > 195, got L=${leftBootAlpha}, R=${rightBootAlpha}`);
+  assert.ok(leftBootAlpha > midGapAlpha, `Dual-boot sole kernel (${leftBootAlpha}) must be denser than inter-boot gap (${midGapAlpha})`);
+
+  // 2. Verify grazing Fresnel silhouette rim polish on armored characters (and skipped on arenas)
+  const knightArmorMat = upgradeToPhysicalMaterial(
+    new THREE.MeshStandardMaterial({ name: "mat_forged_steel", metalness: 0.90, roughness: 0.34 }),
+    "assets/models/equipment/siris_arm_04.glb"
+  );
+  assert.equal(knightArmorMat.userData.ibFresnelRimPolish, true);
+  assert.ok(knightArmorMat.sheen >= 0.30, "Character steel armor must enable grazing Fresnel sheen");
+
+  // 3. Verify `vfx.spawnElementalHitBurst(worldPos, elementType, isResisted)` across all 6 canonical elements + resisted puff!
+  const vfx = new SlashTrailAndParticleSystem(null);
+  const expectedElements = ["FIRE", "ICE", "SHOCK", "POISON", "LIGHT", "DARK"];
+  for (const elem of ["fire", "ice", "shock", "venom", "light", "dark"]) {
+    vfx.particles.length = 0;
+    vfx.spellConstructs.length = 0;
+    const res = vfx.spawnElementalHitBurst([0, 1.28, -1.10], elem, false);
+    assert.equal(res.isResisted, false);
+    assert.ok(expectedElements.includes(res.elementType), `Unexpected normalized elementType ${res.elementType}`);
+    assert.ok(res.spawnedCount >= 22, `Expected >= 22 elemental particles for ${elem}, got ${res.spawnedCount}`);
+    assert.equal(vfx.particles.length, res.spawnedCount);
+    assert.ok(vfx.particles.every((p) => p.isElementalHit && p.elementType === res.elementType && p.isResisted === false));
+    if (res.elementType === "SHOCK") {
+      assert.equal(vfx.spellConstructs.length, 1, "SHOCK hit burst must emit mini 3D zig-zag lightning_arc construct");
+    }
+    if (res.elementType === "ICE") {
+      assert.ok(vfx.particles.some((p) => p.mode === 5), "ICE hit burst must emit spinning diamond frost shards");
+    }
+    if (res.elementType === "POISON") {
+      assert.ok(vfx.particles[0].g > vfx.particles[0].r * 2.0, "POISON/VENOM hit burst must glow emerald-chartreuse");
+    }
+  }
+
+  // Verify `isResisted === true` produces muted steel deflection puff (`0` bright elemental bloom or constructs!)
+  vfx.particles.length = 0;
+  vfx.spellConstructs.length = 0;
+  vfx.shockwaves.length = 0;
+  const resBlocked = vfx.spawnElementalHitBurst([0, 1.28, -1.10], "SHOCK", true);
+  assert.equal(resBlocked.elementType, "SHOCK");
+  assert.equal(resBlocked.isResisted, true);
+  assert.equal(vfx.spellConstructs.length, 0, "Resisted elemental strike must NOT emit 3D lightning construct");
+  assert.equal(vfx.shockwaves.length, 0, "Resisted elemental strike must NOT emit shockwave");
+  assert.ok(vfx.particles.length >= 12 && vfx.particles.every((p) => p.isResistedPuff === true && p.r < 1.1 && p.g < 1.1 && p.b < 1.1));
+});

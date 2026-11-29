@@ -592,29 +592,385 @@ export class SlashTrailAndParticleSystem {
   }
 
   spawnElementalBurst(pos, element = "fire") {
-    const pal = TRAIL_PALETTES[resolveTrailPaletteKey(element)] || TRAIL_PALETTES.infinity;
-    for (let i = 0; i < 38; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const el = (Math.random() - 0.3) * Math.PI;
-      const spd = 2.0 + Math.random() * 5.2;
-      this._emitParticle({
-        x: pos[0], y: pos[1], z: pos[2],
-        px: pos[0], py: pos[1], pz: pos[2],
-        vx: Math.cos(a) * Math.cos(el) * spd,
-        vy: Math.sin(el) * spd + 1.2,
-        vz: Math.sin(a) * Math.cos(el) * spd,
-        gravity: element === "fire" || element === "light" ? 2.2 : -4.5,
-        drag: 2.2,
-        r: pal.edge[0] * pal.hdrBoost,
-        g: pal.edge[1] * pal.hdrBoost,
-        b: pal.edge[2] * pal.hdrBoost,
-        alpha: 0.92,
-        size: 0.055 + Math.random() * 0.045,
-        mode: 0,
-        age: 0,
-        maxLife: 0.28 + Math.random() * 0.26,
-      });
+    this.spawnElementalHitBurst(pos, element, false);
+  }
+
+  /**
+   * Spawns 6-element on-hit weapon strike bursts (`Cycle 13` — `FIRE`, `ICE`, `SHOCK`, `POISON`/`VENOM`, `LIGHT`, `DARK`),
+   * or a muted slate-steel deflection puff & dull ricochet sparks when `isResisted === true`!
+   */
+  spawnElementalHitBurst(worldPos = [0, 1.25, 0], elementType = "FIRE", isResisted = false) {
+    const px = Array.isArray(worldPos) ? (worldPos[0] ?? 0) : (worldPos?.x ?? 0);
+    const py = Array.isArray(worldPos) ? (worldPos[1] ?? 1.25) : (worldPos?.y ?? 1.25);
+    const pz = Array.isArray(worldPos) ? (worldPos[2] ?? 0) : (worldPos?.z ?? 0);
+    const baseGroundY = py > 0.35 && py < 4.5 ? 0.0 : Math.max(0.0, py - 1.25);
+    const floorY = baseGroundY + 0.03;
+
+    const raw = String(elementType || "FIRE").trim().toUpperCase();
+    let normElem = "FIRE";
+    if (raw.includes("ICE") || raw.includes("FROST") || raw.includes("CRYO") || raw.includes("COLD") || raw.includes("WATER")) {
+      normElem = "ICE";
+    } else if (raw.includes("SHOCK") || raw.includes("LIGHTN") || raw.includes("ELEC") || raw.includes("VOLT")) {
+      normElem = "SHOCK";
+    } else if (raw.includes("POISON") || raw.includes("VENOM") || raw.includes("ACID") || raw.includes("TOXIC") || raw.includes("BIO")) {
+      normElem = "POISON";
+    } else if (raw.includes("LIGHT") || raw.includes("HOLY") || raw.includes("SOLAR") || raw.includes("SUN") || raw.includes("RADIANT")) {
+      normElem = "LIGHT";
+    } else if (raw.includes("DARK") || raw.includes("VOID") || raw.includes("SHADOW") || raw.includes("SPECTRUM") || raw.includes("DRAIN")) {
+      normElem = "DARK";
     }
+
+    const resisted = Boolean(isResisted);
+    let spawnedCount = 0;
+    const emitTagged = (p) => {
+      p.isElementalHit = true;
+      p.elementType = normElem;
+      p.isResisted = resisted;
+      this._emitParticle(p);
+      spawnedCount++;
+    };
+
+    if (resisted) {
+      // Muted slate-steel deflection puff + short dull ricochet sparks (`0` elemental flare or shockwave!)
+      for (let i = 0; i < 10; i++) {
+        const ang = (i / 10) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+        const spd = 0.65 + Math.random() * 1.15;
+        emitTagged({
+          x: px + (Math.random() - 0.5) * 0.08,
+          y: py + (Math.random() - 0.5) * 0.08,
+          z: pz + (Math.random() - 0.5) * 0.08,
+          px, py, pz,
+          vx: Math.cos(ang) * spd,
+          vy: 0.35 + Math.random() * 0.85,
+          vz: Math.sin(ang) * spd,
+          gravity: 0.45,
+          drag: 3.4,
+          r: 0.52, g: 0.56, b: 0.63,
+          alpha: 0.58,
+          size: 0.068 + Math.random() * 0.036,
+          bellFade: true,
+          isResistedPuff: true,
+          mode: 4,
+          age: 0,
+          maxLife: 0.26 + Math.random() * 0.14,
+        });
+      }
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2 + 0.25;
+        const spd = 1.6 + Math.random() * 1.8;
+        emitTagged({
+          x: px, y: py, z: pz,
+          px, py, pz,
+          vx: Math.cos(ang) * spd,
+          vy: 0.6 + Math.random() * 1.2,
+          vz: Math.sin(ang) * spd,
+          gravity: -7.5,
+          drag: 2.6,
+          r: 0.86, g: 0.91, b: 0.98,
+          alpha: 0.64,
+          size: 0.024 + Math.random() * 0.014,
+          isResistedPuff: true,
+          mode: 0,
+          age: 0,
+          maxLife: 0.16 + Math.random() * 0.10,
+        });
+      }
+      return { elementType: normElem, isResisted: true, spawnedCount };
+    }
+
+    if (normElem === "FIRE") {
+      // Molten embers (`mode: 4` buoyant swirl + `mode: 0` bouncing cinders + `mode: 2` heat lances)
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+        const spd = 2.2 + Math.random() * 3.8;
+        emitTagged({
+          x: px, y: py, z: pz,
+          px, py, pz,
+          vx: Math.cos(ang) * spd,
+          vy: 1.4 + Math.random() * 2.8,
+          vz: Math.sin(ang) * spd,
+          floorY,
+          bounce: 0.38,
+          gravity: -7.6,
+          drag: 1.6,
+          r: 3.45, g: 1.38 + Math.random() * 0.85, b: 0.20,
+          alpha: 0.96,
+          size: 0.040 + Math.random() * 0.026,
+          mode: 0,
+          age: 0,
+          maxLife: 0.34 + Math.random() * 0.22,
+        });
+      }
+      for (let i = 0; i < 12; i++) {
+        emitTagged({
+          x: px + (Math.random() - 0.5) * 0.14,
+          y: py + (Math.random() - 0.3) * 0.12,
+          z: pz + (Math.random() - 0.5) * 0.14,
+          px, py, pz,
+          vx: (Math.random() - 0.5) * 1.2,
+          vy: 1.5 + Math.random() * 1.8,
+          vz: (Math.random() - 0.5) * 1.2,
+          gravity: 1.65,
+          drag: 1.2,
+          swirlPhase: i * 0.6,
+          swirlFreq: 4.8,
+          swirlAmp: 0.32,
+          r: 3.30, g: 1.65 + Math.random() * 0.55, b: 0.26,
+          alpha: 0.92,
+          size: 0.048 + Math.random() * 0.028,
+          bellFade: true,
+          mode: 4,
+          age: 0,
+          maxLife: 0.42 + Math.random() * 0.24,
+        });
+      }
+    } else if (normElem === "ICE") {
+      // Spinning diamond frost shards (`mode: 5`) + radial frost crystal lances (`mode: 2`)
+      for (let i = 0; i < 14; i++) {
+        const ang = (i / 14) * Math.PI * 2 + (Math.random() - 0.5) * 0.24;
+        const spd = 1.8 + Math.random() * 2.8;
+        emitTagged({
+          x: px, y: py, z: pz,
+          px, py, pz,
+          vx: Math.cos(ang) * spd,
+          vy: 1.8 + Math.random() * 2.2,
+          vz: Math.sin(ang) * spd,
+          floorY,
+          bounce: 0.42,
+          gravity: -9.2,
+          drag: 0.85,
+          spinPhase: i * 0.45,
+          spinSpeed: (i % 2 === 0 ? 1 : -1) * 13.5,
+          r: 1.05, g: 2.75, b: 3.55,
+          alpha: 0.97,
+          size: 0.056 + Math.random() * 0.026,
+          mode: 5,
+          age: 0,
+          maxLife: 0.46 + Math.random() * 0.22,
+        });
+      }
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2;
+        const len = 0.22 + Math.random() * 0.16;
+        const dx = Math.cos(ang) * len;
+        const dy = Math.sin(ang) * len * 0.88;
+        emitTagged({
+          x: px + dx, y: py + dy, z: pz,
+          px, py, pz,
+          vx: dx * 4.5, vy: dy * 4.2, vz: (Math.random() - 0.5) * 1.4,
+          keepAnchorOrigin: true,
+          ox: px, oy: py, oz: pz,
+          gravity: 0.0,
+          drag: 6.2,
+          r: 1.25, g: 2.95, b: 3.65,
+          alpha: 0.96,
+          size: 0.082 + Math.random() * 0.028,
+          mode: 2,
+          age: 0,
+          maxLife: 0.22 + Math.random() * 0.12,
+        });
+      }
+    } else if (normElem === "SHOCK") {
+      // Electric arc lances (`mode: 2` + mini 3D zig-zag `lightning_arc` construct)
+      if (this.spellConstructs.length >= 10) this.spellConstructs.shift();
+      this.spellConstructs.push({
+        kind: "lightning_arc",
+        spellId: "shock_hit",
+        from: [px - 0.28, py + 0.26, pz + 0.12],
+        to: [px + 0.28, py - 0.22, pz - 0.10],
+        seed: Math.random() * 6.28,
+        jitterAmp: 0.22,
+        r: 1.95, g: 2.65, b: 3.75,
+        age: 0,
+        maxLife: 0.20,
+      });
+      for (let i = 0; i < 18; i++) {
+        const ang = (i / 18) * Math.PI * 2 + (Math.random() - 0.5) * 0.42;
+        const len = 0.24 + Math.random() * 0.22;
+        const dx = Math.cos(ang) * len;
+        const dy = Math.sin(ang) * len;
+        const dz = (Math.random() - 0.5) * 0.24;
+        emitTagged({
+          x: px + dx, y: py + dy, z: pz + dz,
+          px, py, pz,
+          vx: dx * 8.5, vy: dy * 8.5, vz: dz * 6.0,
+          keepAnchorOrigin: true,
+          ox: px, oy: py, oz: pz,
+          gravity: 0.0,
+          drag: 8.0,
+          r: i % 2 === 0 ? 1.85 : 2.35,
+          g: i % 2 === 0 ? 2.55 : 1.95,
+          b: 3.80,
+          alpha: 0.98,
+          size: 0.076 + Math.random() * 0.034,
+          mode: 2,
+          age: 0,
+          maxLife: 0.14 + Math.random() * 0.10,
+        });
+      }
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2 + 0.35;
+        const spd = 2.6 + Math.random() * 3.2;
+        emitTagged({
+          x: px, y: py, z: pz,
+          px, py, pz,
+          vx: Math.cos(ang) * spd,
+          vy: 1.4 + Math.random() * 2.2,
+          vz: Math.sin(ang) * spd,
+          floorY,
+          bounce: 0.48,
+          gravity: -9.5,
+          drag: 1.5,
+          r: 2.15, g: 2.65, b: 3.85,
+          alpha: 0.96,
+          size: 0.034 + Math.random() * 0.020,
+          mode: 0,
+          age: 0,
+          maxLife: 0.24 + Math.random() * 0.16,
+        });
+      }
+    } else if (normElem === "POISON") {
+      // Emerald acid droplets (`mode: 1` / `mode: 0` heavy splash) + toxic miasma vapor (`mode: 4`)
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+        const spd = 1.6 + Math.random() * 3.1;
+        emitTagged({
+          x: px, y: py, z: pz,
+          px, py, pz,
+          vx: Math.cos(ang) * spd,
+          vy: 1.2 + Math.random() * 2.4,
+          vz: Math.sin(ang) * spd,
+          floorY,
+          bounce: 0.22,
+          gravity: -8.8,
+          drag: 1.8,
+          r: 0.58 + Math.random() * 0.45,
+          g: 3.25,
+          b: 0.52,
+          alpha: 0.94,
+          size: 0.048 + Math.random() * 0.032,
+          mode: i % 2 === 0 ? 1 : 0,
+          age: 0,
+          maxLife: 0.36 + Math.random() * 0.20,
+        });
+      }
+      for (let i = 0; i < 10; i++) {
+        emitTagged({
+          x: px + (Math.random() - 0.5) * 0.16,
+          y: py + (Math.random() - 0.5) * 0.14,
+          z: pz + (Math.random() - 0.5) * 0.16,
+          px, py, pz,
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: 0.65 + Math.random() * 0.95,
+          vz: (Math.random() - 0.5) * 1.1,
+          gravity: 0.55,
+          drag: 2.4,
+          r: 0.65, g: 2.75, b: 0.68,
+          alpha: 0.78,
+          size: 0.095 + Math.random() * 0.048,
+          bellFade: true,
+          mode: 4,
+          age: 0,
+          maxLife: 0.44 + Math.random() * 0.22,
+        });
+      }
+    } else if (normElem === "LIGHT") {
+      // Solar gold flare (`mode: 2` sunbeam corona + ascending golden motes `mode: 4`)
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2;
+        const len = 0.25 + (i % 2) * 0.14;
+        const dx = Math.cos(ang) * len;
+        const dy = Math.sin(ang) * len;
+        emitTagged({
+          x: px + dx, y: py + dy, z: pz,
+          px, py, pz,
+          vx: dx * 4.8, vy: dy * 4.8, vz: (Math.random() - 0.5) * 1.2,
+          keepAnchorOrigin: true,
+          ox: px, oy: py, oz: pz,
+          gravity: 0.0,
+          drag: 6.5,
+          r: 3.65, g: 3.30, b: 1.85,
+          alpha: 0.98,
+          size: 0.088 + (i % 2) * 0.028,
+          mode: 2,
+          age: 0,
+          maxLife: 0.22 + Math.random() * 0.12,
+        });
+      }
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2 + 0.15;
+        emitTagged({
+          x: px + Math.cos(ang) * 0.12,
+          y: py + (Math.random() - 0.4) * 0.12,
+          z: pz + Math.sin(ang) * 0.12,
+          px, py, pz,
+          vx: Math.cos(ang) * 1.4,
+          vy: 1.35 + Math.random() * 1.65,
+          vz: Math.sin(ang) * 1.4,
+          gravity: 1.15,
+          drag: 1.5,
+          r: 3.55, g: 3.15, b: 1.55,
+          alpha: 0.94,
+          size: 0.046 + Math.random() * 0.024,
+          bellFade: true,
+          mode: 4,
+          age: 0,
+          maxLife: 0.38 + Math.random() * 0.20,
+        });
+      }
+    } else {
+      // `DARK`: Violet-void imploding/whirling sparks (`mode: 4` & `mode: 5` amethyst shards)
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2;
+        const r0 = 0.34 + Math.random() * 0.22;
+        const sx = px + Math.cos(ang) * r0;
+        const sy = py + Math.sin(ang) * r0 * 0.85;
+        const sz = pz + (Math.random() - 0.5) * 0.24;
+        emitTagged({
+          x: sx, y: sy, z: sz,
+          px: sx, py: sy, pz: sz,
+          vx: (px - sx) * 4.2 - Math.sin(ang) * 1.6,
+          vy: (py - sy) * 4.2 + Math.cos(ang) * 1.2,
+          vz: (pz - sz) * 3.6,
+          gravity: 0.0,
+          drag: 2.2,
+          r: 2.65, g: 0.72, b: 3.45,
+          alpha: 0.95,
+          size: 0.054 + Math.random() * 0.028,
+          bellFade: true,
+          mode: i % 3 === 0 ? 5 : 4,
+          spinPhase: i * 0.5,
+          spinSpeed: 12.5,
+          age: 0,
+          maxLife: 0.32 + Math.random() * 0.16,
+        });
+      }
+      for (let i = 0; i < 10; i++) {
+        const ang = (i / 10) * Math.PI * 2 + 0.3;
+        const len = 0.22 + Math.random() * 0.16;
+        emitTagged({
+          x: px + Math.cos(ang) * len,
+          y: py + Math.sin(ang) * len,
+          z: pz,
+          px, py, pz,
+          vx: Math.cos(ang) * 3.6,
+          vy: Math.sin(ang) * 3.6,
+          vz: (Math.random() - 0.5) * 1.5,
+          keepAnchorOrigin: true,
+          ox: px, oy: py, oz: pz,
+          gravity: 0.0,
+          drag: 6.4,
+          r: 2.85, g: 0.95, b: 3.65,
+          alpha: 0.96,
+          size: 0.072 + Math.random() * 0.026,
+          mode: 2,
+          age: 0,
+          maxLife: 0.20 + Math.random() * 0.12,
+        });
+      }
+    }
+
+    return { elementType: normElem, isResisted: false, spawnedCount };
   }
 
   /**
