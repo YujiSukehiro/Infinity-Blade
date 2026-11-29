@@ -1,0 +1,630 @@
+{
+  "weaponsRendered": 54,
+  "shieldsRendered": 29,
+  "totalGridCells": 84,
+  "weaponArmorPairingsAudited": 486,
+  "shieldArmorPairingsAudited": 261,
+  "maxGripCentroidOffsetCm": 1.821,
+  "maxFingerToHiltCm": 4.317,
+  "minBladeForwardUpDot": 1.0,
+  "minBladeBodyClearanceMeters": 0.4925,
+  "minShieldOutwardDot": 0.8871,
+  "minShieldChestClearanceMeters": 0.2312,
+  "failures": [],
+  "previewPath": "build/previews/iter20_all_54wpns_29shields_equipped.png",
+  "elapsedSec": 30.35,
+  "weapons": [
+    {
+      "id": "wpn_01",
+      "name": "Steel Sword",
+      "armorId": "arm_01",
+      "triangles": 7024,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_02",
+      "name": "Talon",
+      "armorId": "arm_02",
+      "triangles": 7350,
+      "gripCentroidOffsetCm": 1.56
+    },
+    {
+      "id": "wpn_03",
+      "name": "Bronze Axe",
+      "armorId": "arm_03",
+      "triangles": 8058,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_04",
+      "name": "Dawn Blade",
+      "armorId": "arm_02",
+      "triangles": 7008,
+      "gripCentroidOffsetCm": 1.53
+    },
+    {
+      "id": "wpn_05",
+      "name": "Wormwood",
+      "armorId": "arm_05",
+      "triangles": 8058,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_06",
+      "name": "Gemini",
+      "armorId": "arm_06",
+      "triangles": 7620,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_07",
+      "name": "Sword of Storms",
+      "armorId": "arm_07",
+      "triangles": 7048,
+      "gripCentroidOffsetCm": 1.56
+    },
+    {
+      "id": "wpn_08",
+      "name": "Slither",
+      "armorId": "arm_08",
+      "triangles": 5684,
+      "gripCentroidOffsetCm": 1.61
+    },
+    {
+      "id": "wpn_09",
+      "name": "Oathborn",
+      "armorId": "arm_04",
+      "triangles": 7024,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_10",
+      "name": "Claymourn",
+      "armorId": "arm_03",
+      "triangles": 7024,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_11",
+      "name": "Saw Tooth",
+      "armorId": "arm_02",
+      "triangles": 7650,
+      "gripCentroidOffsetCm": 1.56
+    },
+    {
+      "id": "wpn_12",
+      "name": "FireBrand",
+      "armorId": "arm_03",
+      "triangles": 7118,
+      "gripCentroidOffsetCm": 1.53
+    },
+    {
+      "id": "wpn_13",
+      "name": "Retribution",
+      "armorId": "arm_04",
+      "triangles": 6936,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_14",
+      "name": "Kludd",
+      "armorId": "arm_05",
+      "triangles": 7896,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_15",
+      "name": "Marrow",
+      "armorId": "arm_06",
+      "triangles": 5340,
+      "gripCentroidOffsetCm": 1.61
+    },
+    {
+      "id": "wpn_16",
+      "name": "Riptide",
+      "armorId": "arm_07",
+      "triangles": 7238,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_17",
+      "name": "Incubus",
+      "armorId": "arm_08",
+      "triangles": 7020,
+      "gripCentroidOffsetCm": 1.56
+    },
+    {
+      "id": "wpn_18",
+      "name": "Fang",
+      "armorId": "arm_09",
+      "triangles": 5684,
+      "gripCentroidOffsetCm": 1.61
+    },
+    {
+      "id": "wpn_19",
+      "name": "Thorneblade",
+      "armorId": "arm_01",
+      "triangles": 7128,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_20",
+      "name": "Lady Finger",
+      "armorId": "arm_02",
+      "triangles": 8844,
+      "gripCentroidOffsetCm": 1.48
+    },
+    {
+      "id": "wpn_21",
+      "name": "Bolt",
+      "armorId": "arm_03",
+      "triangles": 7168,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_22",
+      "name": "Iron Claw",
+      "armorId": "arm_04",
+      "triangles": 7258,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_23",
+      "name": "Ruin",
+      "armorId": "arm_05",
+      "triangles": 6668,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_24",
+      "name": "Unfaithful",
+      "armorId": "arm_06",
+      "triangles": 7350,
+      "gripCentroidOffsetCm": 1.56
+    },
+    {
+      "id": "wpn_25",
+      "name": "Glimmer",
+      "armorId": "arm_07",
+      "triangles": 7128,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_26",
+      "name": "Ellorium",
+      "armorId": "arm_08",
+      "triangles": 7032,
+      "gripCentroidOffsetCm": 1.43
+    },
+    {
+      "id": "wpn_27",
+      "name": "Nexus",
+      "armorId": "arm_09",
+      "triangles": 6054,
+      "gripCentroidOffsetCm": 1.65
+    },
+    {
+      "id": "wpn_28",
+      "name": "Kraken",
+      "armorId": "arm_01",
+      "triangles": 8888,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_29",
+      "name": "Ember",
+      "armorId": "arm_02",
+      "triangles": 7128,
+      "gripCentroidOffsetCm": 1.61
+    },
+    {
+      "id": "wpn_30",
+      "name": "Balloon of War",
+      "armorId": "arm_03",
+      "triangles": 9440,
+      "gripCentroidOffsetCm": 1.51
+    },
+    {
+      "id": "wpn_31",
+      "name": "Brunt",
+      "armorId": "arm_04",
+      "triangles": 9238,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_32",
+      "name": "Aeternum",
+      "armorId": "arm_05",
+      "triangles": 7620,
+      "gripCentroidOffsetCm": 1.61
+    },
+    {
+      "id": "wpn_33",
+      "name": "Frostbite",
+      "armorId": "arm_06",
+      "triangles": 6856,
+      "gripCentroidOffsetCm": 1.5
+    },
+    {
+      "id": "wpn_34",
+      "name": "Nerrix",
+      "armorId": "arm_07",
+      "triangles": 5472,
+      "gripCentroidOffsetCm": 1.61
+    },
+    {
+      "id": "wpn_35",
+      "name": "Touch of Death",
+      "armorId": "arm_08",
+      "triangles": 15020,
+      "gripCentroidOffsetCm": 1.5
+    },
+    {
+      "id": "wpn_36",
+      "name": "Forge",
+      "armorId": "arm_09",
+      "triangles": 8384,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_37",
+      "name": "Khill",
+      "armorId": "arm_01",
+      "triangles": 7128,
+      "gripCentroidOffsetCm": 1.61
+    },
+    {
+      "id": "wpn_38",
+      "name": "Echo",
+      "armorId": "arm_02",
+      "triangles": 8140,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_39",
+      "name": "Jawbreaker",
+      "armorId": "arm_03",
+      "triangles": 7980,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_40",
+      "name": "Bobi",
+      "armorId": "arm_04",
+      "triangles": 7152,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_41",
+      "name": "Shiver",
+      "armorId": "arm_05",
+      "triangles": 6968,
+      "gripCentroidOffsetCm": 1.5
+    },
+    {
+      "id": "wpn_42",
+      "name": "Ricochet",
+      "armorId": "arm_06",
+      "triangles": 5328,
+      "gripCentroidOffsetCm": 1.61
+    },
+    {
+      "id": "wpn_43",
+      "name": "The Infinity Blade",
+      "armorId": "arm_06",
+      "triangles": 24074,
+      "gripCentroidOffsetCm": 1.82
+    },
+    {
+      "id": "wpn_44",
+      "name": "Dragoor Blade",
+      "armorId": "arm_07",
+      "triangles": 6860,
+      "gripCentroidOffsetCm": 1.58
+    },
+    {
+      "id": "wpn_45",
+      "name": "Silver",
+      "armorId": "arm_05",
+      "triangles": 7578,
+      "gripCentroidOffsetCm": 1.46
+    },
+    {
+      "id": "wpn_46",
+      "name": "Poison Scythe",
+      "armorId": "arm_01",
+      "triangles": 8098,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_47",
+      "name": "Enslaver",
+      "armorId": "arm_02",
+      "triangles": 7008,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_48",
+      "name": "Randor",
+      "armorId": "arm_03",
+      "triangles": 6856,
+      "gripCentroidOffsetCm": 1.5
+    },
+    {
+      "id": "wpn_49",
+      "name": "Gnarl",
+      "armorId": "arm_04",
+      "triangles": 8018,
+      "gripCentroidOffsetCm": 1.44
+    },
+    {
+      "id": "wpn_50",
+      "name": "Grayson",
+      "armorId": "arm_05",
+      "triangles": 6696,
+      "gripCentroidOffsetCm": 1.61
+    },
+    {
+      "id": "wpn_51",
+      "name": "Obsidian",
+      "armorId": "arm_08",
+      "triangles": 5724,
+      "gripCentroidOffsetCm": 1.61
+    },
+    {
+      "id": "wpn_52",
+      "name": "Shard",
+      "armorId": "arm_08",
+      "triangles": 5504,
+      "gripCentroidOffsetCm": 1.61
+    },
+    {
+      "id": "wpn_53",
+      "name": "X-SC2",
+      "armorId": "arm_08",
+      "triangles": 6054,
+      "gripCentroidOffsetCm": 1.65
+    },
+    {
+      "id": "wpn_54",
+      "name": "Dark X-SC2",
+      "armorId": "arm_09",
+      "triangles": 6054,
+      "gripCentroidOffsetCm": 1.65
+    }
+  ],
+  "shields": [
+    {
+      "id": "shd_01",
+      "name": "Wooden Shield",
+      "armorId": "arm_01",
+      "triangles": 18006,
+      "outwardDot": 0.969,
+      "strapZMinM": -0.0443
+    },
+    {
+      "id": "shd_02",
+      "name": "Iron Guard",
+      "armorId": "arm_03",
+      "triangles": 12422,
+      "outwardDot": 0.969,
+      "strapZMinM": -0.0474
+    },
+    {
+      "id": "shd_03",
+      "name": "Grummun",
+      "armorId": "arm_03",
+      "triangles": 12638,
+      "outwardDot": 0.969,
+      "strapZMinM": -0.0408
+    },
+    {
+      "id": "shd_04",
+      "name": "Aegis",
+      "armorId": "arm_04",
+      "triangles": 12334,
+      "outwardDot": 0.969,
+      "strapZMinM": -0.0432
+    },
+    {
+      "id": "shd_05",
+      "name": "Osseous",
+      "armorId": "arm_07",
+      "triangles": 16006,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.038
+    },
+    {
+      "id": "shd_06",
+      "name": "Odin Guard",
+      "armorId": "arm_06",
+      "triangles": 12718,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0417
+    },
+    {
+      "id": "shd_07",
+      "name": "Dorn",
+      "armorId": "arm_07",
+      "triangles": 12342,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0468
+    },
+    {
+      "id": "shd_08",
+      "name": "Prime",
+      "armorId": "arm_08",
+      "triangles": 12406,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0427
+    },
+    {
+      "id": "shd_09",
+      "name": "Supreme Shield",
+      "armorId": "arm_09",
+      "triangles": 12546,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0438
+    },
+    {
+      "id": "shd_10",
+      "name": "Silverlight",
+      "armorId": "arm_05",
+      "triangles": 12418,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0437
+    },
+    {
+      "id": "shd_11",
+      "name": "Ruby Shield",
+      "armorId": "arm_02",
+      "triangles": 12434,
+      "outwardDot": 0.969,
+      "strapZMinM": -0.0429
+    },
+    {
+      "id": "shd_12",
+      "name": "Sunstorm",
+      "armorId": "arm_06",
+      "triangles": 9686,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0371
+    },
+    {
+      "id": "shd_13",
+      "name": "Hailstone",
+      "armorId": "arm_04",
+      "triangles": 12526,
+      "outwardDot": 0.969,
+      "strapZMinM": -0.0389
+    },
+    {
+      "id": "shd_14",
+      "name": "The Wall",
+      "armorId": "arm_04",
+      "triangles": 12390,
+      "outwardDot": 0.969,
+      "strapZMinM": -0.0362
+    },
+    {
+      "id": "shd_15",
+      "name": "Norsal",
+      "armorId": "arm_06",
+      "triangles": 12646,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0447
+    },
+    {
+      "id": "shd_16",
+      "name": "Elith",
+      "armorId": "arm_07",
+      "triangles": 12442,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0407
+    },
+    {
+      "id": "shd_17",
+      "name": "The Maiden",
+      "armorId": "arm_08",
+      "triangles": 12934,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0357
+    },
+    {
+      "id": "shd_18",
+      "name": "The Patriot",
+      "armorId": "arm_09",
+      "triangles": 12126,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0424
+    },
+    {
+      "id": "shd_19",
+      "name": "Gnash",
+      "armorId": "arm_01",
+      "triangles": 12834,
+      "outwardDot": 0.969,
+      "strapZMinM": -0.0409
+    },
+    {
+      "id": "shd_20",
+      "name": "Cloven",
+      "armorId": "arm_02",
+      "triangles": 11974,
+      "outwardDot": 0.969,
+      "strapZMinM": -0.0418
+    },
+    {
+      "id": "shd_21",
+      "name": "Maximus",
+      "armorId": "arm_03",
+      "triangles": 12122,
+      "outwardDot": 0.969,
+      "strapZMinM": -0.038
+    },
+    {
+      "id": "shd_22",
+      "name": "Terrapin",
+      "armorId": "arm_04",
+      "triangles": 11942,
+      "outwardDot": 0.969,
+      "strapZMinM": -0.0402
+    },
+    {
+      "id": "shd_23",
+      "name": "Phoenix Guard",
+      "armorId": "arm_05",
+      "triangles": 12122,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0386
+    },
+    {
+      "id": "shd_24",
+      "name": "Hexan",
+      "armorId": "arm_06",
+      "triangles": 12246,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0408
+    },
+    {
+      "id": "shd_25",
+      "name": "Dragoor Bone",
+      "armorId": "arm_07",
+      "triangles": 15550,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0369
+    },
+    {
+      "id": "shd_26",
+      "name": "Foundry",
+      "armorId": "arm_08",
+      "triangles": 12086,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0356
+    },
+    {
+      "id": "shd_27",
+      "name": "Vulcanis",
+      "armorId": "arm_09",
+      "triangles": 11974,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0405
+    },
+    {
+      "id": "shd_28",
+      "name": "Tempest",
+      "armorId": "arm_08",
+      "triangles": 12006,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0398
+    },
+    {
+      "id": "shd_29",
+      "name": "Dark Tempest",
+      "armorId": "arm_09",
+      "triangles": 11982,
+      "outwardDot": 0.887,
+      "strapZMinM": -0.0398
+    }
+  ]
+}

@@ -816,7 +816,7 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
   // Applies world-space ground-contact moisture darkening & mossy patina near `y = 0..1.45m` on vertical
   // castle masonry/stone walls (skipped on sterile Rebirth Chamber lab surfaces & emissive trims).
   if (isArchitecturalStone && nameLower.includes("arenas/") && !isRebirthStage && !hasEmissive) {
-    phys.customProgramCacheKey = () => "ib_arena_stone_ground_moss_ao_v1";
+    phys.customProgramCacheKey = () => "ib_arena_stone_ground_moss_puddle_v2";
     phys.onBeforeCompile = (shader) => {
       shader.vertexShader = shader.vertexShader
         .replace(
@@ -835,6 +835,7 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
         .replace(
           "#include <map_fragment>",
           `#include <map_fragment>
+          float ibPuddleMask = 0.0;
           {
             float ibWallMask = 1.0 - smoothstep(0.38, 0.72, abs(vIbWorldNormal.y));
             if (ibWallMask > 0.001 && vIbWorldPos.y >= -0.35 && vIbWorldPos.y <= 1.65) {
@@ -843,6 +844,12 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
               float ibDamp = (1.0 - smoothstep(0.0, ibTopH, max(0.0, vIbWorldPos.y))) * ibWallMask;
               vec3 ibMossTint = mix(vec3(0.46, 0.53, 0.40), vec3(0.62, 0.60, 0.54), ibStreak);
               diffuseColor.rgb *= mix(vec3(1.0), ibMossTint, ibDamp * 0.62);
+            }
+            if (vIbWorldNormal.y > 0.84 && vIbWorldPos.y >= -0.15 && vIbWorldPos.y <= 0.35) {
+              float ibPw1 = sin(vIbWorldPos.x * 1.75 + vIbWorldPos.z * 1.15) * cos(vIbWorldPos.x * 1.28 - vIbWorldPos.z * 1.62);
+              float ibPw2 = 0.52 * sin(vIbWorldPos.x * 3.40 - vIbWorldPos.z * 2.75 + 0.8);
+              ibPuddleMask = smoothstep(0.22, 0.68, 0.50 + 0.42 * (ibPw1 + ibPw2));
+              diffuseColor.rgb *= mix(1.0, 0.60, ibPuddleMask);
             }
           }`
         )
@@ -855,10 +862,23 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "") {
               float ibWetBase = (1.0 - smoothstep(0.0, 1.25, max(0.0, vIbWorldPos.y))) * ibWallMaskR;
               roughnessFactor = max(0.18, roughnessFactor * (1.0 - 0.24 * ibWetBase));
             }
+            if (ibPuddleMask > 0.001) {
+              roughnessFactor = mix(roughnessFactor, 0.055, ibPuddleMask * 0.88);
+            }
+          }`
+        )
+        .replace(
+          "#include <lights_fragment_end>",
+          `#include <lights_fragment_end>
+          if (ibPuddleMask > 0.001) {
+            vec3 ibPuddleView = normalize( vViewPosition );
+            float ibPuddleFres = pow( 1.0 - clamp( abs( dot( normalize( normal ), ibPuddleView ) ), 0.0, 1.0 ), 2.6 );
+            reflectedLight.indirectSpecular += min( vec3( 0.105 ), vec3( 0.105, 0.078, 0.042 ) * ( 0.28 + 0.72 * ibPuddleFres ) * ibPuddleMask );
           }`
         );
     };
     phys.userData.ibGroundMossAO = true;
+    phys.userData.ibWetFlagstonePuddles = true;
   } else if (!nameLower.includes("arenas/") && (isForgedBladeOrSteel || isDeathlessOrScifi)) {
     // Cycle 14: Clamped grazing Fresnel silhouette rim polish (`<= 0.11` linear, modulated by `1.0 - roughness` — zero clipped white sheen!)
     phys.sheen = Math.min(0.18, Math.max(phys.sheen || 0.0, 0.14));
@@ -890,6 +910,11 @@ export const MAX_FRESNEL_RIM_LINEAR = 0.11;
 export const STORE_ZOOM_MODES = {
   HERO: "HERO",
   FULL_BODY: "FULL_BODY",
+};
+export const TITAN_WEAPON_STAGES = {
+  CLUB: "CLUB",
+  PILLAR: "PILLAR",
+  UNARMED: "UNARMED",
 };
 
 /**
@@ -1976,6 +2001,7 @@ export class InfinityBladeRenderer {
   }
 
   setZoneByNode(nodeId) {
+    this._activeNodeId = String(nodeId || "").trim().toUpperCase();
     this.activeZone = paletteForNodeId(nodeId);
     this.postFX.bloomThreshold = this.activeZone.bloomThreshold;
     this.postFX.bloomIntensity = this.activeZone.bloomIntensity;
@@ -3083,6 +3109,47 @@ export class InfinityBladeRenderer {
     Vec3.set(this.flashColor, r, g, b);
   }
 
+  /**
+   * Cycle 20: Updates live 3D `RIG_D_GIANT` weapon stage (`'CLUB' -> 'PILLAR' -> 'UNARMED'`)
+   * during 2-stage weapon disarm breaks (`0` GPU leaks, instant visibility & stone-pillar heft sync).
+   */
+  setTitanWeaponStage(stage = "CLUB", actorId = "titan") {
+    const raw = String(stage || "CLUB").trim().toUpperCase();
+    const normStage =
+      raw === "UNARMED"
+        ? TITAN_WEAPON_STAGES.UNARMED
+        : raw === "PILLAR"
+          ? TITAN_WEAPON_STAGES.PILLAR
+          : TITAN_WEAPON_STAGES.CLUB;
+    this.titanWeaponStage = normStage;
+    const actorInst = this._resolveActorForShieldDamage(actorId);
+    if (actorInst) {
+      const wpnAtt = actorInst.attachments?.get?.("weapon") || null;
+      const wpnSubRoot = actorInst._slotThreeRoots?.get?.("weapon") || wpnAtt?.instance?._threeRoot || null;
+      const showWpn = normStage !== TITAN_WEAPON_STAGES.UNARMED;
+      const heftScale = normStage === TITAN_WEAPON_STAGES.PILLAR ? 1.14 : 1.0;
+      if (wpnAtt?.instance) {
+        wpnAtt.instance.visible = showWpn;
+        if (wpnAtt.instance.scale) {
+          wpnAtt.instance.scale[0] = heftScale;
+          wpnAtt.instance.scale[1] = heftScale;
+          wpnAtt.instance.scale[2] = heftScale;
+        }
+      }
+      if (wpnSubRoot) {
+        wpnSubRoot.visible = showWpn;
+        if (typeof wpnSubRoot.scale?.setScalar === "function") {
+          wpnSubRoot.scale.setScalar(heftScale);
+        }
+      }
+    }
+    return normStage;
+  }
+
+  getTitanWeaponStage() {
+    return this.titanWeaponStage || TITAN_WEAPON_STAGES.CLUB;
+  }
+
   /* ------------------------------------------------------------------------ */
   /* Shared Per-Frame Lighting, Contact Shadow & Dizzy Star State             */
   /* ------------------------------------------------------------------------ */
@@ -3306,7 +3373,13 @@ export class InfinityBladeRenderer {
 
     // 3. Sync Sun Shadow Light (dynamic ±4.8m tight duel ortho frustum = 4.7mm texel density), Studio Fill, Hemisphere & Rim
     const center = Vec3.lerp(Vec3.create(), this.camera.playerRoot, this.camera.titanRoot, 0.5);
-    const sd = Vec3.normalize(Vec3.create(), isStorePortrait ? effectiveZone.sunDir : atmo.sunDir);
+    const isColonnadeSunset = this._activeNodeId === "NODE_03B" && effectiveZone.id === "ZONE_A";
+    const rawSunDir = isStorePortrait
+      ? effectiveZone.sunDir
+      : isColonnadeSunset
+        ? [0.72, 0.26, -0.64]
+        : atmo.sunDir;
+    const sd = Vec3.normalize(Vec3.create(), rawSunDir);
     const desiredHalfExtent = this.camera.state === CAMERA_STATES.EXPLORATION_RAIL ? 8.5 : 4.8;
     if (this._shadowHalfExtent !== desiredHalfExtent) {
       this._shadowHalfExtent = desiredHalfExtent;

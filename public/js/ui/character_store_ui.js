@@ -117,6 +117,7 @@ export class CharacterStoreUI {
       musicVolume: 0.75,
       sfxVolume: 0.90,
       dodgeScale: 1.00,
+      coachingHintsEnabled: true,
       storeZoomMode: "HERO",
       turntablePassthrough: true,
     };
@@ -891,6 +892,10 @@ export class CharacterStoreUI {
               ${slotOptions}
             </select>
           </label>
+          <label class="ib-settings-row" style="grid-column: 1 / -1;">
+            <span>COACHING HINTS (BLOODLINE 1)</span>
+            <input type="checkbox" ${s.coachingHintsEnabled !== false ? "checked" : ""} data-opt-coaching />
+          </label>
           ${buildSaveBackupRowHTML({ compact: false })}
           ${buildLanPlayCardHTML({ win: doc?.defaultView || null })}
         </div>
@@ -952,6 +957,11 @@ export class CharacterStoreUI {
     });
     bindSaveBackupControls(backdrop, { onAction: this.onAction, audio: this.audio });
     bindLanPlayControls(backdrop, { onAction: this.onAction, audio: this.audio });
+    backdrop.querySelector("[data-opt-coaching]")?.addEventListener("change", (e) => {
+      const enabled = e?.target?.checked !== undefined ? Boolean(e.target.checked) : !s.coachingHintsEnabled;
+      s.coachingHintsEnabled = enabled;
+      this.onAction("SET_COACHING_HINTS", { enabled });
+    });
     backdrop.querySelector("[data-restart-bl1]")?.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_equip");
       this.optionsOpen = false;

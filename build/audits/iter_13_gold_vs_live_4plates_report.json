@@ -7,10 +7,10 @@
         1080
       ],
       "ssaa": 2,
-      "meanLum": 0.2945,
-      "p95Lum": 0.8017,
-      "p15Lum": 0.121,
-      "renderSec": 8.55
+      "meanLum": 0.2965,
+      "p95Lum": 0.805,
+      "p15Lum": 0.1218,
+      "renderSec": 8.91
     },
     {
       "file": "iter13_live_02_citadel_architecture.png",
@@ -19,10 +19,10 @@
         1080
       ],
       "ssaa": 2,
-      "meanLum": 0.2361,
-      "p95Lum": 0.5089,
-      "p15Lum": 0.1078,
-      "renderSec": 5.71
+      "meanLum": 0.331,
+      "p95Lum": 0.7731,
+      "p15Lum": 0.1327,
+      "renderSec": 6.54
     },
     {
       "file": "iter13_live_03_store_portrait.png",
@@ -31,10 +31,10 @@
         1080
       ],
       "ssaa": 2,
-      "meanLum": 0.169,
-      "p95Lum": 0.4494,
+      "meanLum": 0.1696,
+      "p95Lum": 0.4647,
       "p15Lum": 0.0877,
-      "renderSec": 3.96
+      "renderSec": 4.39
     },
     {
       "file": "iter13_live_04_throne_cutscene_ui.png",
@@ -43,10 +43,10 @@
         1080
       ],
       "ssaa": 2,
-      "meanLum": 0.2915,
-      "p95Lum": 0.6126,
-      "p15Lum": 0.0945,
-      "renderSec": 7.41
+      "meanLum": 0.29,
+      "p95Lum": 0.6124,
+      "p15Lum": 0.0928,
+      "renderSec": 8.53
     }
   ],
   "sheetSize": [

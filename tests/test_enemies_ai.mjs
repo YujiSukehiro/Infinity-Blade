@@ -463,4 +463,128 @@ test('8. Case-Insensitive Lowercase <-> TitleCase Element Interop (`items_db` / 
   assert.equal(drainHit.playerDrainHealed, 45);
 });
 
+test('9. Cycle 20 RIG_C_DUAL Twin-Hit Timing & RIG_D_GIANT 3-Stage (CLUB -> PILLAR -> UNARMED) AI Attack Tables', () => {
+  // 1. RIG_C_DUAL (`titan_19` Wood Jester, `titan_20` Plated Sorok, `titan_21` Kuero) Twin-Blade & C1/C2 Timing Audit
+  const dualTitans = getTitansByRig('RIG_C_DUAL');
+  assert.deepEqual(dualTitans.map((t) => t.id), ['titan_19', 'titan_20', 'titan_21']);
+  for (const dt of dualTitans) {
+    assert.ok(dt.equipment.weaponId, `${dt.id} must have primary weaponId`);
+    assert.ok(dt.equipment.offhandWeaponId, `${dt.id} must have twin offhandWeaponId`);
+    assert.equal(dt.equipment.shieldId, null, `${dt.id} must not carry a shield`);
+    assert.deepEqual(dt.combatProfile.normalChains, ['C1']);
+    assert.deepEqual(dt.combatProfile.furyChains, ['C2']);
+  }
+
+  // Verify C1 Scissor Flurry (5 strikes: opposing diagonal twin-hit pair + horizontal pair + Twin X-Scissor Chop)
+  const c1 = ATTACK_CHAINS.C1;
+  assert.equal(c1.rigClass, 'RIG_C_DUAL');
+  assert.equal(c1.strikes.length, 5);
+  assert.equal(c1.strikes[0].trajectory, 'UL->DR');
+  assert.equal(c1.strikes[1].trajectory, 'UR->DL');
+  assert.equal(c1.strikes[2].trajectory, 'L->R');
+  assert.equal(c1.strikes[3].trajectory, 'R->L');
+  assert.equal(c1.strikes[4].trajectory, 'Up->Down');
+  assert.equal(c1.strikes[4].isChop, true);
+  assert.equal(c1.strikes[4].spawnsStabSocket, 'chest');
+
+  // Verify C2 Jester's Owl-Spin & Acrobatics (420ms stepback + 180-deg head spin + 6 strikes w/ human-playable windups)
+  const c2 = ATTACK_CHAINS.C2;
+  assert.equal(c2.rigClass, 'RIG_C_DUAL');
+  assert.equal(c2.isFuryStepback, true);
+  assert.ok(c2.stepbackMs >= 400);
+  assert.equal(c2.headSpinYawDeg, 180);
+  assert.equal(c2.strikes.length, 6);
+  assert.equal(c2.strikes[0].trajectory, 'DL->UR');
+  assert.equal(c2.strikes[1].trajectory, 'UR->DL');
+  assert.equal(c2.strikes[2].parryable, false); // Spinning Sweep Kick
+  assert.equal(c2.strikes[4].parryable, false); // Handspring Flip Kick
+  assert.equal(c2.strikes[4].blockBehavior, 'GUARD_CRUSH_UNBLOCKABLE');
+  assert.equal(c2.strikes[5].spawnsStabSocket, 'head');
+
+  // Physiological human-playable windup floors across all 11 C1+C2 strikes (light >= 420ms, kick >= 520ms, heavy >= 620ms)
+  for (const ch of [c1, c2]) {
+    for (const s of ch.strikes) {
+      if (s.attackCategory === 'WEAPON_HEAVY') {
+        assert.ok(s.windupMs >= 620, `${ch.id}#${s.hitIndex} heavy windup ${s.windupMs}ms < 620ms`);
+      } else if (!s.parryable) {
+        assert.ok(s.windupMs >= 520, `${ch.id}#${s.hitIndex} unparryable kick windup ${s.windupMs}ms < 520ms`);
+      } else {
+        assert.ok(s.windupMs >= 420, `${ch.id}#${s.hitIndex} twin-blade light windup ${s.windupMs}ms < 420ms`);
+      }
+    }
+  }
+
+  // Live C1 twin-hit parry sequence on Kuero (`titan_21`, `parriesRequiredBase = 3`)
+  const kueroDual = new EnemyAIController('titan_21', { ngPlusCycle: 0, seed: 20 });
+  kueroDual.activeChain = ATTACK_CHAINS.C1;
+  kueroDual._beginStrikeWindup(0); // Hit 1 UL->DR (opposing parry UL = [-0.707, +0.707])
+  const p1 = kueroDual.resolvePlayerParry(DIR_VECTORS.UL, 0.12, { rng: () => 0.99 });
+  assert.equal(p1.outcome, 'PARRY_CONTINUE');
+  assert.equal(kueroDual.strikeIndex, 1, 'Must advance immediately into Off-Hand Follow Slash Hit 2');
+  const p2 = kueroDual.resolvePlayerParry(DIR_VECTORS.UR, 0.12, { rng: () => 0.99 });
+  assert.equal(p2.outcome, 'PARRY_CONTINUE');
+  assert.equal(kueroDual.strikeIndex, 2);
+  const p3 = kueroDual.resolvePlayerParry(DIR_VECTORS.L, 0.12, { rng: () => 0.99 });
+  assert.equal(p3.outcome, 'PARRY_BREAK');
+  assert.equal(kueroDual.state, AI_STATES.DIZZY_BREAK);
+
+  // 2. RIG_D_GIANT 3-Stage (`Stage 0 CLUB/AXE D1 -> Stage 1 PILLAR/TRUNK D2 -> Stage 2 UNARMED D3`) AI Tables & Disarm
+  assert.equal(RIG_CLASSES.RIG_D_GIANT.disarmable, true);
+  assert.equal(RIG_CLASSES.RIG_D_GIANT.maxDisarms, 2);
+  assert.deepEqual(RIG_CLASSES.RIG_D_GIANT.defaultNormalChains, ['D1']);
+  assert.deepEqual(RIG_CLASSES.RIG_D_GIANT.disarmedStage1Chains, ['D2']);
+  assert.deepEqual(RIG_CLASSES.RIG_D_GIANT.disarmedStage2Chains, ['D3']);
+
+  assert.equal(ATTACK_CHAINS.D1.disarmStage, 0);
+  assert.equal(ATTACK_CHAINS.D2.disarmStage, 1);
+  assert.equal(ATTACK_CHAINS.D3.disarmStage, 2);
+  assert.equal(ATTACK_CHAINS.D1.strikes.length, 4);
+  assert.equal(ATTACK_CHAINS.D2.strikes.length, 4);
+  assert.equal(ATTACK_CHAINS.D3.strikes.length, 3);
+  for (const gch of [ATTACK_CHAINS.D1, ATTACK_CHAINS.D2, ATTACK_CHAINS.D3]) {
+    for (const s of gch.strikes) {
+      assert.ok(s.windupMs >= 620, `${gch.id}#${s.hitIndex} giant strike windup ${s.windupMs}ms < 620ms`);
+    }
+  }
+
+  // Verify full 3-stage progression across all 3 disarmable Giants (`titan_22`, `titan_23`, `titan_24`)
+  const expectedStages = [
+    ['titan_22', 'wpn_31', 'prop_tree_trunk', 'bare_fists'],
+    ['titan_23', 'wpn_05', 'prop_stone_pillar', 'bare_fists'],
+    ['titan_24', 'wpn_36', 'prop_stone_pillar', 'bare_fists'],
+  ];
+  for (const [gid, wStage0, wStage1, wStage2] of expectedStages) {
+    const gai = new EnemyAIController(gid, { level: 25, seed: 20 });
+    assert.equal(gai.disarmCount, 0);
+    assert.equal(gai.currentWeaponId, wStage0);
+    assert.deepEqual(gai.normalChains, ['D1']);
+
+    const d1 = gai.activatePlayerSuper();
+    assert.equal(d1.giantDisarm.disarmStage, 1);
+    assert.equal(gai.disarmCount, 1);
+    assert.equal(gai.currentWeaponId, wStage1);
+    assert.deepEqual(gai.normalChains, ['D2']);
+
+    gai.update(3.2);
+    const d2 = gai.activatePlayerSuper();
+    assert.equal(d2.giantDisarm.disarmStage, 2);
+    assert.equal(gai.disarmCount, 2);
+    assert.equal(gai.currentWeaponId, wStage2);
+    assert.deepEqual(gai.normalChains, ['D3']);
+
+    // Stage 2 bare-fists cannot disarm a 3rd time
+    gai.update(3.2);
+    const d3 = gai.activatePlayerSuper();
+    assert.equal(d3.giantDisarm, null);
+    assert.equal(gai.disarmCount, 2);
+    assert.equal(gai.currentWeaponId, wStage2);
+  }
+
+  // Verify Gortoel (`titan_25`) permanently locks into Stage 1 Skeleton Pillar (`D2`, undisarmable)
+  const gortoel = new EnemyAIController('titan_25', { ngPlusCycle: 0, seed: 20 });
+  assert.equal(gortoel.currentWeaponId, 'prop_skeleton_pillar');
+  assert.deepEqual(gortoel.normalChains, ['D2']);
+  assert.equal(gortoel.activatePlayerSuper().giantDisarm, null);
+});
+
 

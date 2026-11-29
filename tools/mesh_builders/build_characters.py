@@ -3252,12 +3252,12 @@ def get_clip_mapping_for_rig(
         "Use_Potion_Drink": ("shared", "v5_use_potion_drink"),
     }
 
-    if rig_class == "RIG_C_DUAL":
+    if rig_class == "RIG_C_DUAL" or titan_id == "titan_02":
         m["Dual_Cross_Scissor"] = ("shared", "v5_dual_cross_scissor")
         m["Dual_Whirlwind"] = ("shared", "v5_dual_whirlwind")
         m["Dual_Flurry_L2R"] = ("shared", "v5_dual_flurry_l2r")
         m["Dual_Flurry_R2L"] = ("shared", "v5_dual_flurry_r2l")
-        m["Jester_Owl_Spin_Flip"] = ("shared", "v5_dual_whirlwind")
+        m["Jester_Owl_Spin_Flip"] = ("shared", "v5_dual_owl_spin_flip")
     elif rig_class == "RIG_D_GIANT":
         m["Giant_Foot_Stomp"] = ("shared", "v5_giant_foot_stomp")
         m["Giant_Pillar_Sweep"] = ("shared", "v5_giant_pillar_sweep")
@@ -4436,6 +4436,7 @@ def synthesize_v5_diegetic_clips_for_slug(
     slug: str,
     shared_cache: Dict[str, Dict],
     only_octant_slashes: bool = False,
+    include_dual_clips: bool = False,
 ) -> Dict[str, Dict]:
     """
     Synthesizes all 8 V5 30fps animations (`Draw_Unsheathe`, `Sheathe_Stow`, `Equip_Weapon_Flourish`,
@@ -4833,6 +4834,428 @@ def synthesize_v5_diegetic_clips_for_slug(
         solve_left_shield_arm_ik(dR_m, dp_m, p_wr_l_tgt, np.array([0.85, -0.35, 0.15]), np.array([0.40, 0.08, 0.91]))
         return dR_m, dp_m
 
+    dR_fin_exhale, dp_fin_exhale = make_combat_idle_micro_pose(
+        [0.002, 0.004, 0.004], yaw_d=-2.2, pitch_d=-1.2, roll_d=0.8, hyaw_d=2.0, hpitch_d=-1.0,
+        wpn_nudge=[-0.008, 0.008, 0.006], shd_nudge=[0.004, 0.006, 0.004],
+    )
+
+    def make_combat_action_pose(
+        dp_offset_185: List[float],
+        ank_l_off_185: List[float],
+        ank_r_off_185: List[float],
+        yaw_deg: float,
+        pitch_deg: float,
+        pelvis_yaw_deg: float = 0.0,
+        pelvis_pitch_deg: float = 0.0,
+        torso_roll_deg: float = 0.0,
+        head_yaw_deg: float = 0.0,
+        head_pitch_deg: float = 0.0,
+        head_roll_deg: float = 0.0,
+        wpn_rel_sp3_185: List[float] = [-0.28, 0.10, 0.34],
+        y_blade: List[float] = [-0.20, 0.88, 0.42],
+        x_edge: List[float] = [0.10, -0.42, 0.90],
+        pole_r: List[float] = [-0.85, -0.32, 0.25],
+        shd_rel_sp3_185: List[float] = [0.30, 0.04, 0.28],
+        pole_l: List[float] = [0.85, -0.35, 0.15],
+        shd_roll_deg: float = -8.0,
+        rear_foot_pitch_deg: float = 0.0,
+    ) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
+        # Reference pelvis & ankles directly to true standing floor (`dp_exp0`, `p_ank_*_floor`) so `z = +0.42m / -0.36m`
+        # produces authentic `gold_01` front/rear split footwork with zero mid-air backward-curled shins!
+        dp_p = dp_exp0 + np.array(dp_offset_185, dtype=np.float64) * inv_sf
+        dR_p = apply_torso_head_twist(
+            dR_cmb0,
+            yaw_deg=yaw_deg,
+            pitch_deg=pitch_deg,
+            pelvis_yaw_deg=pelvis_yaw_deg,
+            pelvis_pitch_deg=pelvis_pitch_deg,
+            torso_roll_deg=torso_roll_deg,
+            head_yaw_deg=head_yaw_deg,
+            head_pitch_deg=head_pitch_deg,
+            head_roll_deg=head_roll_deg,
+        )
+        ank_l = p_ank_l_floor + np.array(ank_l_off_185, dtype=np.float64) * inv_sf
+        ank_r = p_ank_r_floor + np.array(ank_r_off_185, dtype=np.float64) * inv_sf
+        ank_l[1] = max(ank_l[1], p_ank_l_floor[1] - 0.003)
+        ank_r[1] = max(ank_r[1], p_ank_r_floor[1] - 0.003)
+        yaw_clamp = float(np.clip(pelvis_yaw_deg, -35.0, 35.0))
+        pole_kl = R.from_euler("y", yaw_clamp, degrees=True).as_matrix() @ np.array([0.18, 0.15, 1.0])
+        pole_kr = R.from_euler("y", yaw_clamp, degrees=True).as_matrix() @ np.array([-0.18, 0.15, 1.0])
+        solve_leg_ik_into_pose(dR_p, dp_p, "l", ank_l, pole_kl, foot_yaw_deg=yaw_clamp * 0.5)
+        solve_leg_ik_into_pose(dR_p, dp_p, "r", ank_r, pole_kr, foot_pitch_deg=rear_foot_pitch_deg, foot_yaw_deg=yaw_clamp * 0.5)
+        fk_p = eval_fk_positions(dR_p, dp_p)
+        p_wpn = fk_p[n2i["spine_03"]] + np.array(wpn_rel_sp3_185, dtype=np.float64) * inv_sf
+        p_wr, r_wr = build_sword_hand_target(
+            p_wpn,
+            np.array(y_blade, dtype=np.float64),
+            np.array(x_edge, dtype=np.float64),
+        )
+        solve_arm_ik_into_pose(dR_p, dp_p, "r", p_wr, np.array(pole_r, dtype=np.float64), r_hand_world=r_wr)
+        solve_arm_ik_into_pose(
+            dR_p, dp_p, "l",
+            fk_p[n2i["spine_03"]] + np.array(shd_rel_sp3_185, dtype=np.float64) * inv_sf,
+            np.array(pole_l, dtype=np.float64),
+            wrist_roll_deg=shd_roll_deg,
+        )
+        return dR_p, dp_p
+
+    def build_offhand_sword_target(p_off_world: np.ndarray, y_blade_l: np.ndarray, x_edge_l: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        yb = y_blade_l / max(1e-9, float(np.linalg.norm(y_blade_l)))
+        xb = _orth_unit(x_edge_l, yb)
+        zb = np.cross(xb, yb)
+        zb /= max(1e-9, float(np.linalg.norm(zb)))
+        r_off_w = np.column_stack([xb, yb, zb])
+        r_hl_w = r_off_w @ off_loc_ref[:3, :3].T
+        p_hl_w = p_off_world - r_hl_w @ off_loc_ref[:3, 3]
+        return p_hl_w, r_hl_w
+
+    def make_dual_blade_pose(
+        dp_offset_185: List[float],
+        ank_l_off_185: List[float],
+        ank_r_off_185: List[float],
+        yaw_deg: float,
+        pitch_deg: float,
+        pelvis_yaw_deg: float = 0.0,
+        torso_roll_deg: float = 0.0,
+        wpn_r_185: List[float] = [-0.30, 0.14, 0.30],
+        y_blade_r: List[float] = [-0.35, 0.80, 0.48],
+        x_edge_r: List[float] = [0.20, -0.45, 0.87],
+        pole_r: List[float] = [-0.86, -0.28, 0.20],
+        wpn_l_185: List[float] = [0.30, 0.14, 0.30],
+        y_blade_l: List[float] = [0.35, 0.80, 0.48],
+        x_edge_l: List[float] = [-0.20, -0.45, 0.87],
+        pole_l: List[float] = [0.86, -0.28, 0.20],
+        rear_foot_pitch_deg: float = 10.0,
+    ) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
+        dp_p = dp_exp0 + np.array(dp_offset_185, dtype=np.float64) * inv_sf
+        dR_p = apply_torso_head_twist(
+            dR_cmb0,
+            yaw_deg=yaw_deg,
+            pitch_deg=pitch_deg,
+            pelvis_yaw_deg=pelvis_yaw_deg,
+            torso_roll_deg=torso_roll_deg,
+            head_yaw_deg=-yaw_deg * 0.45,
+            head_pitch_deg=-pitch_deg * 0.25,
+        )
+        ank_l = p_ank_l_floor + np.array(ank_l_off_185, dtype=np.float64) * inv_sf
+        ank_r = p_ank_r_floor + np.array(ank_r_off_185, dtype=np.float64) * inv_sf
+        ank_l[1] = max(ank_l[1], p_ank_l_floor[1] - 0.003)
+        ank_r[1] = max(ank_r[1], p_ank_r_floor[1] - 0.003)
+        yc = float(np.clip(pelvis_yaw_deg, -35.0, 35.0))
+        pole_kl = R.from_euler("y", yc, degrees=True).as_matrix() @ np.array([0.18, 0.15, 1.0])
+        pole_kr = R.from_euler("y", yc, degrees=True).as_matrix() @ np.array([-0.18, 0.15, 1.0])
+        solve_leg_ik_into_pose(dR_p, dp_p, "l", ank_l, pole_kl, foot_yaw_deg=yc * 0.5)
+        solve_leg_ik_into_pose(dR_p, dp_p, "r", ank_r, pole_kr, foot_pitch_deg=rear_foot_pitch_deg, foot_yaw_deg=yc * 0.5)
+        fk_p = eval_fk_positions(dR_p, dp_p)
+        p_sp3_now = fk_p[n2i["spine_03"]]
+        p_wr_r_t, r_wr_r_t = build_sword_hand_target(
+            p_sp3_now + np.array(wpn_r_185, dtype=np.float64) * inv_sf,
+            np.array(y_blade_r, dtype=np.float64),
+            np.array(x_edge_r, dtype=np.float64),
+        )
+        solve_arm_ik_into_pose(dR_p, dp_p, "r", p_wr_r_t, np.array(pole_r, dtype=np.float64), r_hand_world=r_wr_r_t)
+        p_wr_l_t, r_wr_l_t = build_offhand_sword_target(
+            p_sp3_now + np.array(wpn_l_185, dtype=np.float64) * inv_sf,
+            np.array(y_blade_l, dtype=np.float64),
+            np.array(x_edge_l, dtype=np.float64),
+        )
+        solve_left_shield_arm_ik(
+            dR_p, dp_p, p_wr_l_t, np.array(pole_l, dtype=np.float64), np.array([0.55, 0.08, 0.831], dtype=np.float64)
+        )
+        dR_p["hand_l"] = r_wr_l_t @ wbm[n2i["hand_l"], :3, :3].T
+        return dR_p, dp_p
+
+    if not only_octant_slashes or include_dual_clips:
+        # Dual Guard base pose (crouched assassin ready stance, twin blades poised wide in unobstructed V-halo!)
+        dR_du_0, dp_du_0 = make_dual_blade_pose(
+            dp_offset_185=[0.0, -0.10, 0.0],
+            ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.20],
+            yaw_deg=-6.0, pitch_deg=10.0,
+            wpn_r_185=[-0.38, 0.04, 0.26], y_blade_r=[-0.38, 0.84, 0.38], x_edge_r=[0.20, -0.44, 0.88],
+            wpn_l_185=[0.38, 0.06, 0.26], y_blade_l=[0.38, 0.84, 0.38], x_edge_l=[-0.20, -0.44, 0.88],
+        )
+        dR_du_inh, dp_du_inh = make_dual_blade_pose(
+            dp_offset_185=[0.01, -0.12, 0.014],
+            ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.20],
+            yaw_deg=-3.0, pitch_deg=12.0,
+            wpn_r_185=[-0.39, 0.06, 0.27], y_blade_r=[-0.36, 0.85, 0.38], x_edge_r=[0.20, -0.44, 0.88],
+            wpn_l_185=[0.39, 0.08, 0.27], y_blade_l=[0.36, 0.85, 0.38], x_edge_l=[-0.20, -0.44, 0.88],
+        )
+        out_clips["v5_dual_idle_combat"] = bake_keyframed_clip(2.40, [
+            (0.00, dR_du_0, dp_du_0),
+            (1.20, dR_du_inh, dp_du_inh),
+            (2.40, dR_du_0, dp_du_0),
+        ], preserve_pelvis_xz=True)
+
+        # 18A. `Dual_Cross_Scissor` (`1.32s` — Overhead X-Cross Coil -> >=138° Opposing Twin X-Scissor Shear w/ 0 Torso Clip!)
+        dR_dx_coil, dp_dx_coil = make_dual_blade_pose(
+            dp_offset_185=[0.0, -0.18, -0.06],
+            ank_l_off_185=[0.03, 0.05, 0.28], ank_r_off_185=[-0.03, 0.0, -0.28],
+            yaw_deg=0.0, pitch_deg=-8.0,
+            wpn_r_185=[0.14, 0.34, 0.30], y_blade_r=[0.68, 0.66, 0.32], x_edge_r=[-0.62, 0.52, 0.58], pole_r=[-0.78, -0.22, 0.42],
+            wpn_l_185=[-0.14, 0.34, 0.30], y_blade_l=[-0.68, 0.66, 0.32], x_edge_l=[0.62, 0.52, 0.58], pole_l=[0.78, -0.22, 0.42],
+        )
+        dR_dx_mid, dp_dx_mid = make_dual_blade_pose(
+            dp_offset_185=[0.0, -0.21, 0.08],
+            ank_l_off_185=[0.04, 0.0, 0.38], ank_r_off_185=[-0.04, 0.0, -0.32],
+            yaw_deg=0.0, pitch_deg=12.0,
+            wpn_r_185=[-0.18, 0.10, 0.38], y_blade_r=[0.00, 0.12, 0.99], x_edge_r=[-0.72, -0.68, 0.08], pole_r=[-0.84, -0.26, 0.12],
+            wpn_l_185=[0.18, 0.10, 0.38], y_blade_l=[0.00, 0.12, 0.99], x_edge_l=[0.72, -0.68, 0.08], pole_l=[0.84, -0.26, 0.12],
+            rear_foot_pitch_deg=10.0,
+        )
+        dR_dx_cut, dp_dx_cut = make_dual_blade_pose(
+            dp_offset_185=[0.0, -0.25, 0.16],
+            ank_l_off_185=[0.05, 0.0, 0.42], ank_r_off_185=[-0.05, 0.0, -0.36],
+            yaw_deg=0.0, pitch_deg=26.0,
+            wpn_r_185=[-0.46, -0.16, 0.28], y_blade_r=[-0.76, -0.54, 0.36], x_edge_r=[-0.42, 0.80, 0.42], pole_r=[-0.88, -0.25, -0.20],
+            wpn_l_185=[0.46, -0.16, 0.28], y_blade_l=[0.76, -0.54, 0.36], x_edge_l=[0.42, 0.80, 0.42], pole_l=[0.88, -0.25, -0.20],
+            rear_foot_pitch_deg=14.0,
+        )
+        out_clips["v5_dual_cross_scissor"] = bake_keyframed_clip(1.32, [
+            (0.00, dR_du_0, dp_du_0),
+            (0.34, dR_dx_coil, dp_dx_coil),
+            (0.48, dR_dx_mid, dp_dx_mid),
+            (0.62, dR_dx_cut, dp_dx_cut),
+            (0.80, dR_dx_cut, dp_dx_cut),
+            (1.32, dR_du_0, dp_du_0),
+        ], preserve_pelvis_xz=True)
+
+        # 18B. `Dual_Whirlwind` (`1.38s` — 360° Crouched Twin-Blade Pirouette Vortex w/ >=132° Synchronized Twin Arcs!)
+        dR_dw_1, dp_dw_1 = make_dual_blade_pose(
+            dp_offset_185=[-0.04, -0.18, -0.04],
+            ank_l_off_185=[0.04, 0.0, 0.20], ank_r_off_185=[-0.04, 0.0, -0.24],
+            yaw_deg=34.0, pitch_deg=14.0, pelvis_yaw_deg=24.0,
+            wpn_r_185=[0.20, 0.12, 0.30], y_blade_r=[0.86, 0.28, 0.42], x_edge_r=[-0.48, 0.12, 0.87], pole_r=[-0.78, -0.35, 0.28],
+            wpn_l_185=[0.40, 0.16, 0.22], y_blade_l=[-0.78, 0.42, 0.46], x_edge_l=[0.54, 0.22, 0.81], pole_l=[0.86, -0.28, 0.20],
+        )
+        dR_dw_2, dp_dw_2 = make_dual_blade_pose(
+            dp_offset_185=[0.0, 0.14, 0.06],
+            ank_l_off_185=[0.02, 0.18, 0.22], ank_r_off_185=[-0.02, 0.16, -0.16],
+            yaw_deg=-30.0, pitch_deg=12.0, pelvis_yaw_deg=-120.0,
+            wpn_r_185=[-0.44, 0.12, 0.22], y_blade_r=[-0.86, 0.16, 0.48], x_edge_r=[0.46, 0.12, 0.88], pole_r=[-0.86, -0.25, -0.18],
+            wpn_l_185=[0.44, 0.12, 0.22], y_blade_l=[0.86, 0.16, 0.48], x_edge_l=[-0.46, 0.12, 0.88], pole_l=[0.86, -0.25, -0.18],
+        )
+        dR_dw_3, dp_dw_3 = make_dual_blade_pose(
+            dp_offset_185=[0.02, 0.08, 0.12],
+            ank_l_off_185=[0.04, 0.10, 0.30], ank_r_off_185=[-0.04, 0.08, -0.22],
+            yaw_deg=-24.0, pitch_deg=16.0, pelvis_yaw_deg=120.0,
+            wpn_r_185=[-0.44, 0.08, 0.24], y_blade_r=[-0.84, -0.18, 0.51], x_edge_r=[-0.48, 0.18, -0.86], pole_r=[-0.86, -0.25, -0.18],
+            wpn_l_185=[0.44, 0.14, 0.24], y_blade_l=[0.84, -0.18, 0.51], x_edge_l=[0.48, 0.18, -0.86], pole_l=[0.86, -0.25, -0.18],
+        )
+        dR_dw_4, dp_dw_4 = make_dual_blade_pose(
+            dp_offset_185=[0.03, -0.24, 0.15],
+            ank_l_off_185=[0.05, 0.0, 0.42], ank_r_off_185=[-0.05, 0.0, -0.35],
+            yaw_deg=-36.0, pitch_deg=24.0, pelvis_yaw_deg=-14.0,
+            wpn_r_185=[-0.45, -0.06, 0.28], y_blade_r=[-0.84, -0.36, 0.40], x_edge_r=[-0.42, 0.78, 0.46], pole_r=[-0.88, -0.25, -0.20],
+            wpn_l_185=[0.42, -0.10, 0.30], y_blade_l=[0.80, -0.42, 0.43], x_edge_l=[0.46, 0.76, 0.46], pole_l=[0.88, -0.25, -0.20],
+            rear_foot_pitch_deg=14.0,
+        )
+        out_clips["v5_dual_whirlwind"] = bake_keyframed_clip(1.38, [
+            (0.00, dR_du_0, dp_du_0),
+            (0.24, dR_dw_1, dp_dw_1),
+            (0.48, dR_dw_2, dp_dw_2),
+            (0.68, dR_dw_3, dp_dw_3),
+            (0.88, dR_dw_4, dp_dw_4),
+            (1.04, dR_dw_4, dp_dw_4),
+            (1.38, dR_du_0, dp_du_0),
+        ], preserve_pelvis_xz=True)
+
+        # 18C. `Dual_Flurry_L2R` & `Dual_Flurry_R2L` (`1.18s` Opposing Figure-8 Twin Slashes!)
+        dR_dfl_1, dp_dfl_1 = make_dual_blade_pose(
+            dp_offset_185=[-0.03, -0.16, -0.04],
+            ank_l_off_185=[0.03, 0.05, 0.28], ank_r_off_185=[-0.03, 0.0, -0.26],
+            yaw_deg=30.0, pitch_deg=12.0, pelvis_yaw_deg=12.0,
+            wpn_r_185=[0.20, 0.24, 0.28], y_blade_r=[0.68, 0.52, 0.52], x_edge_r=[-0.60, 0.22, 0.77],
+            wpn_l_185=[0.38, -0.18, 0.18], y_blade_l=[0.74, -0.46, 0.48], x_edge_l=[-0.48, -0.22, 0.85],
+        )
+        dR_dfl_2, dp_dfl_2 = make_dual_blade_pose(
+            dp_offset_185=[0.03, -0.23, 0.15],
+            ank_l_off_185=[0.05, 0.0, 0.40], ank_r_off_185=[-0.04, 0.0, -0.34],
+            yaw_deg=-34.0, pitch_deg=22.0, pelvis_yaw_deg=-12.0,
+            wpn_r_185=[-0.44, -0.10, 0.26], y_blade_r=[-0.80, -0.32, 0.50], x_edge_r=[-0.46, 0.22, -0.86],
+            wpn_l_185=[-0.10, 0.22, 0.34], y_blade_l=[-0.54, 0.56, 0.63], x_edge_l=[0.62, -0.18, 0.76],
+            rear_foot_pitch_deg=12.0,
+        )
+        out_clips["v5_dual_flurry_l2r"] = bake_keyframed_clip(1.18, [
+            (0.00, dR_du_0, dp_du_0),
+            (0.30, dR_dfl_1, dp_dfl_1),
+            (0.56, dR_dfl_2, dp_dfl_2),
+            (0.74, dR_dfl_2, dp_dfl_2),
+            (1.18, dR_du_0, dp_du_0),
+        ], preserve_pelvis_xz=True)
+
+        dR_dfr_1, dp_dfr_1 = make_dual_blade_pose(
+            dp_offset_185=[0.03, -0.16, -0.04],
+            ank_l_off_185=[0.03, 0.05, 0.28], ank_r_off_185=[-0.03, 0.0, -0.26],
+            yaw_deg=-30.0, pitch_deg=12.0, pelvis_yaw_deg=-12.0,
+            wpn_r_185=[-0.38, -0.18, 0.18], y_blade_r=[-0.74, -0.46, 0.48], x_edge_r=[0.48, -0.22, 0.85],
+            wpn_l_185=[-0.20, 0.24, 0.28], y_blade_l=[-0.68, 0.52, 0.52], x_edge_l=[0.60, 0.22, 0.77],
+        )
+        dR_dfr_2, dp_dfr_2 = make_dual_blade_pose(
+            dp_offset_185=[-0.03, -0.23, 0.15],
+            ank_l_off_185=[0.05, 0.0, 0.40], ank_r_off_185=[-0.04, 0.0, -0.34],
+            yaw_deg=34.0, pitch_deg=22.0, pelvis_yaw_deg=12.0,
+            wpn_r_185=[0.10, 0.22, 0.34], y_blade_r=[0.54, 0.56, 0.63], x_edge_r=[-0.62, -0.18, 0.76],
+            wpn_l_185=[0.44, -0.10, 0.26], y_blade_l=[0.80, -0.32, 0.50], x_edge_l=[0.46, 0.22, -0.86],
+            rear_foot_pitch_deg=12.0,
+        )
+        out_clips["v5_dual_flurry_r2l"] = bake_keyframed_clip(1.18, [
+            (0.00, dR_du_0, dp_du_0),
+            (0.30, dR_dfr_1, dp_dfr_1),
+            (0.56, dR_dfr_2, dp_dfr_2),
+            (0.74, dR_dfr_2, dp_dfr_2),
+            (1.18, dR_du_0, dp_du_0),
+        ], preserve_pelvis_xz=True)
+
+        # 18D. `Jester_Owl_Spin_Flip` (`1.44s` — Acrobatic Owl-Wing Leap + >=136° Synchronized Twin-Talon Diving Cleave!)
+        dR_jo_crouch, dp_jo_crouch = make_dual_blade_pose(
+            dp_offset_185=[0.0, -0.22, -0.06],
+            ank_l_off_185=[0.04, 0.0, 0.20], ank_r_off_185=[-0.04, 0.0, -0.24],
+            yaw_deg=14.0, pitch_deg=16.0, pelvis_yaw_deg=8.0,
+            wpn_r_185=[-0.44, 0.28, -0.04], y_blade_r=[-0.52, 0.78, -0.35], x_edge_r=[0.24, 0.48, 0.84], pole_r=[-0.86, 0.05, 0.38],
+            wpn_l_185=[0.44, 0.28, -0.04], y_blade_l=[0.52, 0.78, -0.35], x_edge_l=[-0.24, 0.48, 0.84], pole_l=[0.86, 0.05, 0.38],
+        )
+        dR_jo_apex, dp_jo_apex = make_dual_blade_pose(
+            dp_offset_185=[0.0, 0.30, 0.08],
+            ank_l_off_185=[0.04, 0.34, 0.26], ank_r_off_185=[-0.04, 0.26, -0.20],
+            yaw_deg=-10.0, pitch_deg=-16.0, pelvis_yaw_deg=-6.0,
+            wpn_r_185=[-0.48, 0.36, 0.12], y_blade_r=[-0.82, 0.54, 0.18], x_edge_r=[0.46, 0.44, 0.77], pole_r=[-0.88, 0.12, 0.36],
+            wpn_l_185=[0.48, 0.36, 0.12], y_blade_l=[0.82, 0.54, 0.18], x_edge_l=[-0.46, 0.44, 0.77], pole_l=[0.88, 0.12, 0.36],
+        )
+        dR_jo_dive, dp_jo_dive = make_dual_blade_pose(
+            dp_offset_185=[0.0, -0.26, 0.18],
+            ank_l_off_185=[0.05, 0.0, 0.42], ank_r_off_185=[-0.05, 0.0, -0.36],
+            yaw_deg=-18.0, pitch_deg=26.0, pelvis_yaw_deg=-8.0,
+            wpn_r_185=[-0.38, -0.16, 0.34], y_blade_r=[-0.18, -0.78, 0.60], x_edge_r=[0.26, -0.62, -0.74], pole_r=[-0.88, -0.28, -0.16],
+            wpn_l_185=[0.38, -0.16, 0.34], y_blade_l=[0.18, -0.78, 0.60], x_edge_l=[-0.26, -0.62, -0.74], pole_l=[0.88, -0.28, -0.16],
+            rear_foot_pitch_deg=14.0,
+        )
+        out_clips["v5_dual_owl_spin_flip"] = bake_keyframed_clip(1.44, [
+            (0.00, dR_du_0, dp_du_0),
+            (0.26, dR_jo_crouch, dp_jo_crouch),
+            (0.50, dR_jo_apex, dp_jo_apex),
+            (0.78, dR_jo_dive, dp_jo_dive),
+            (0.94, dR_jo_dive, dp_jo_dive),
+            (1.44, dR_du_0, dp_du_0),
+        ], preserve_pelvis_xz=True)
+
+    # ==========================================================================
+    # Cycle 19 `#301` Section 2: 8-Way Core Directional Sword-Slash Kinetics (`1.02s` @ `30fps`)
+    # ==========================================================================
+    fwd_z = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    pole_r_oct = [-0.78, -0.58, -0.22]
+    pole_l_oct = [0.86, -0.32, -0.18]
+
+    def build_octant_slash_clip(
+        theta_scr_deg: float,
+        alpha_coil_deg: float,
+        alpha_over_deg: float,
+        pel_yaw_coil: float,
+        yaw_coil: float,
+        pel_yaw_hit: float,
+        yaw_hit: float,
+        pitch_coil: float,
+        pitch_hit: float,
+        dp_y_coil: float,
+        dp_y_hit: float,
+        dp_y_over: float,
+    ) -> Dict:
+        th_r = math.radians(theta_scr_deg)
+        u_cut = np.array([-math.cos(th_r), math.sin(th_r), 0.0], dtype=np.float64)
+        u_cut /= np.linalg.norm(u_cut)
+
+        def blade_axes(alpha_deg: float) -> Tuple[List[float], List[float]]:
+            ar = math.radians(alpha_deg)
+            ca, sa = math.cos(ar), math.sin(ar)
+            yb = ca * fwd_z + sa * u_cut
+            xb = -sa * fwd_z + ca * u_cut
+            return yb.tolist(), xb.tolist()
+
+        yb_coil, xb_coil = blade_axes(alpha_coil_deg)
+        yb_hip, xb_hip = blade_axes(alpha_coil_deg * 0.62)
+        yb_mid, xb_mid = blade_axes(0.0)
+        yb_over, xb_over = blade_axes(alpha_over_deg)
+
+        w_base = np.array([-0.14, 0.07, 0.33], dtype=np.float64)
+        wpn_coil = (w_base - 0.18 * u_cut).tolist()
+        wpn_hip = (w_base - 0.12 * u_cut + np.array([0.0, 0.0, 0.02])).tolist()
+        wpn_mid = (w_base + 0.02 * u_cut + np.array([0.0, 0.0, 0.05])).tolist()
+        wpn_over = (w_base + 0.19 * u_cut + np.array([0.0, -0.02, 0.00])).tolist()
+        if u_cut[1] < -0.5:
+            wpn_over[1] = max(wpn_over[1], -0.02)
+        if u_cut[1] > 0.5:
+            wpn_coil[1] = max(wpn_coil[1], -0.02)
+
+        roll_s = 7.0 if pel_yaw_hit < 0.0 else -7.0
+        dR_sc, dp_sc = make_combat_action_pose(
+            dp_offset_185=[-0.02 * np.sign(pel_yaw_hit), dp_y_coil, -0.04],
+            ank_l_off_185=[0.03, 0.035, 0.25], ank_r_off_185=[-0.03, 0.0, -0.24],
+            yaw_deg=yaw_coil, pitch_deg=pitch_coil, pelvis_yaw_deg=pel_yaw_coil,
+            torso_roll_deg=-roll_s * 0.7, head_yaw_deg=-yaw_coil * 0.45,
+            wpn_rel_sp3_185=wpn_coil, y_blade=yb_coil, x_edge=xb_coil, pole_r=pole_r_oct,
+            shd_rel_sp3_185=[0.33, 0.00, 0.25], pole_l=pole_l_oct,
+        )
+        pel_hip = pel_yaw_hit * 0.75
+        sp_coil_world = pel_yaw_coil + yaw_coil
+        yaw_rel_hip = (0.38 * sp_coil_world) - pel_hip
+        dR_sh, dp_sh = make_combat_action_pose(
+            dp_offset_185=[0.01 * np.sign(pel_yaw_hit), 0.5 * (dp_y_coil + dp_y_hit), 0.06],
+            ank_l_off_185=[0.04, 0.0, 0.34], ank_r_off_185=[-0.04, 0.0, -0.26],
+            yaw_deg=yaw_rel_hip, pitch_deg=0.6 * pitch_coil + 0.4 * pitch_hit, pelvis_yaw_deg=pel_hip,
+            torso_roll_deg=-roll_s * 0.3, head_yaw_deg=-yaw_rel_hip * 0.35,
+            wpn_rel_sp3_185=wpn_hip, y_blade=yb_hip, x_edge=xb_hip, pole_r=pole_r_oct,
+            shd_rel_sp3_185=[0.33, -0.02, 0.26], pole_l=pole_l_oct, rear_foot_pitch_deg=8.0,
+        )
+        dR_sm, dp_sm = make_combat_action_pose(
+            dp_offset_185=[0.02 * np.sign(pel_yaw_hit), dp_y_hit, 0.11],
+            ank_l_off_185=[0.04, 0.0, 0.34], ank_r_off_185=[-0.04, 0.0, -0.26],
+            yaw_deg=yaw_hit * 0.72, pitch_deg=pitch_hit * 0.85, pelvis_yaw_deg=pel_yaw_hit * 0.95,
+            torso_roll_deg=roll_s * 0.7, head_yaw_deg=-yaw_hit * 0.40,
+            wpn_rel_sp3_185=wpn_mid, y_blade=yb_mid, x_edge=xb_mid, pole_r=pole_r_oct,
+            shd_rel_sp3_185=[0.34, -0.04, 0.22], pole_l=pole_l_oct, rear_foot_pitch_deg=10.0,
+        )
+        dR_so, dp_so = make_combat_action_pose(
+            dp_offset_185=[0.025 * np.sign(pel_yaw_hit), dp_y_over, 0.12],
+            ank_l_off_185=[0.04, 0.0, 0.34], ank_r_off_185=[-0.04, 0.008, -0.26],
+            yaw_deg=yaw_hit, pitch_deg=pitch_hit, pelvis_yaw_deg=pel_yaw_hit,
+            torso_roll_deg=roll_s, head_yaw_deg=-yaw_hit * 0.50,
+            wpn_rel_sp3_185=wpn_over, y_blade=yb_over, x_edge=xb_over, pole_r=pole_r_oct,
+            shd_rel_sp3_185=[0.34, -0.05, 0.20], pole_l=pole_l_oct, rear_foot_pitch_deg=10.0,
+        )
+        dR_sr, dp_sr = make_combat_action_pose(
+            dp_offset_185=[0.006 * np.sign(pel_yaw_hit), -0.040, 0.025],
+            ank_l_off_185=[0.03, 0.018, 0.23], ank_r_off_185=[-0.03, 0.0, -0.21],
+            yaw_deg=yaw_hit * 0.22, pitch_deg=4.0, pelvis_yaw_deg=pel_yaw_hit * 0.20,
+            torso_roll_deg=roll_s * 0.2, head_yaw_deg=-yaw_hit * 0.15,
+            wpn_rel_sp3_185=[-0.32, 0.09, 0.29], y_blade=[-0.28, 0.84, 0.46], x_edge=[0.24, -0.44, 0.86],
+            pole_r=pole_r_oct, shd_rel_sp3_185=[0.31, 0.03, 0.27], pole_l=pole_l_oct,
+        )
+        return bake_keyframed_clip(1.02, [
+            (0.00, dR_cmb0, dp_cmb0),
+            (0.22, dR_sc, dp_sc),
+            (0.33, dR_sh, dp_sh),
+            (0.45, dR_sm, dp_sm),
+            (0.58, dR_so, dp_so),
+            (0.78, dR_sr, dp_sr),
+            (0.90, dR_fin_exhale, dp_fin_exhale),
+            (1.02, dR_cmb0, dp_cmb0),
+        ], preserve_pelvis_xz=True)
+
+    octant_slash_table = [
+        ("v5_slash_l2r",   0.0,   -78.0, +78.0, +14.0, +26.0, -16.0, -28.0,  +8.0, +18.0, -0.10, -0.20, -0.235),
+        ("v5_slash_dl2ur", 45.0,  -72.0, +82.0, +14.0, +24.0, -15.0, -26.0, +18.0,  +4.0, -0.19, -0.13, -0.160),
+        ("v5_slash_d2u",   90.0,  -58.0, +88.0, +12.0, +22.0, -14.0, -24.0, +22.0,  -6.0, -0.21, -0.11, -0.140),
+        ("v5_slash_dr2ul", 135.0, -72.0, +82.0, -14.0, -24.0, +15.0, +26.0, +18.0,  +4.0, -0.19, -0.13, -0.160),
+        ("v5_slash_r2l",   180.0, -78.0, +78.0, -14.0, -26.0, +16.0, +28.0,  +8.0, +18.0, -0.10, -0.20, -0.235),
+        ("v5_slash_ur2dl", 225.0, -82.0, +72.0, -14.0, -24.0, +15.0, +26.0,  -6.0, +21.0, -0.07, -0.21, -0.245),
+        ("v5_slash_u2d",   270.0, -88.0, +58.0, -12.0, -22.0, +14.0, +24.0, -12.0, +24.0, -0.06, -0.22, -0.255),
+        ("v5_slash_ul2dr", 315.0, -82.0, +72.0, +14.0, +24.0, -15.0, -26.0,  -6.0, +21.0, -0.07, -0.21, -0.245),
+    ]
+    for oct_args in octant_slash_table:
+        out_clips[oct_args[0]] = build_octant_slash_clip(*oct_args[1:])
+
+    if only_octant_slashes:
+        return out_clips
     dR_cmb_b1, dp_cmb_b1 = make_combat_idle_micro_pose(
         [0.008, -0.012, 0.014], yaw_d=-3.2, pitch_d=-1.8, roll_d=1.6, hyaw_d=3.6, hpitch_d=-1.8,
         wpn_nudge=[-0.012, 0.018, 0.014], shd_nudge=[0.008, 0.014, 0.012],
@@ -5155,71 +5578,7 @@ def synthesize_v5_diegetic_clips_for_slug(
     # `Intro_Taunt`, and Exhausted Knee-Slump `Dizzy_Stun_Open`)
     # ==========================================================================
 
-    def make_combat_action_pose(
-        dp_offset_185: List[float],
-        ank_l_off_185: List[float],
-        ank_r_off_185: List[float],
-        yaw_deg: float,
-        pitch_deg: float,
-        pelvis_yaw_deg: float = 0.0,
-        pelvis_pitch_deg: float = 0.0,
-        torso_roll_deg: float = 0.0,
-        head_yaw_deg: float = 0.0,
-        head_pitch_deg: float = 0.0,
-        head_roll_deg: float = 0.0,
-        wpn_rel_sp3_185: List[float] = [-0.28, 0.10, 0.34],
-        y_blade: List[float] = [-0.20, 0.88, 0.42],
-        x_edge: List[float] = [0.10, -0.42, 0.90],
-        pole_r: List[float] = [-0.85, -0.32, 0.25],
-        shd_rel_sp3_185: List[float] = [0.30, 0.04, 0.28],
-        pole_l: List[float] = [0.85, -0.35, 0.15],
-        shd_roll_deg: float = -8.0,
-        rear_foot_pitch_deg: float = 0.0,
-    ) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
-        # Reference pelvis & ankles directly to true standing floor (`dp_exp0`, `p_ank_*_floor`) so `z = +0.42m / -0.36m`
-        # produces authentic `gold_01` front/rear split footwork with zero mid-air backward-curled shins!
-        dp_p = dp_exp0 + np.array(dp_offset_185, dtype=np.float64) * inv_sf
-        dR_p = apply_torso_head_twist(
-            dR_cmb0,
-            yaw_deg=yaw_deg,
-            pitch_deg=pitch_deg,
-            pelvis_yaw_deg=pelvis_yaw_deg,
-            pelvis_pitch_deg=pelvis_pitch_deg,
-            torso_roll_deg=torso_roll_deg,
-            head_yaw_deg=head_yaw_deg,
-            head_pitch_deg=head_pitch_deg,
-            head_roll_deg=head_roll_deg,
-        )
-        ank_l = p_ank_l_floor + np.array(ank_l_off_185, dtype=np.float64) * inv_sf
-        ank_r = p_ank_r_floor + np.array(ank_r_off_185, dtype=np.float64) * inv_sf
-        ank_l[1] = max(ank_l[1], p_ank_l_floor[1] - 0.003)
-        ank_r[1] = max(ank_r[1], p_ank_r_floor[1] - 0.003)
-        yaw_clamp = float(np.clip(pelvis_yaw_deg, -35.0, 35.0))
-        pole_kl = R.from_euler("y", yaw_clamp, degrees=True).as_matrix() @ np.array([0.18, 0.15, 1.0])
-        pole_kr = R.from_euler("y", yaw_clamp, degrees=True).as_matrix() @ np.array([-0.18, 0.15, 1.0])
-        solve_leg_ik_into_pose(dR_p, dp_p, "l", ank_l, pole_kl, foot_yaw_deg=yaw_clamp * 0.5)
-        solve_leg_ik_into_pose(dR_p, dp_p, "r", ank_r, pole_kr, foot_pitch_deg=rear_foot_pitch_deg, foot_yaw_deg=yaw_clamp * 0.5)
-        fk_p = eval_fk_positions(dR_p, dp_p)
-        p_wpn = fk_p[n2i["spine_03"]] + np.array(wpn_rel_sp3_185, dtype=np.float64) * inv_sf
-        p_wr, r_wr = build_sword_hand_target(
-            p_wpn,
-            np.array(y_blade, dtype=np.float64),
-            np.array(x_edge, dtype=np.float64),
-        )
-        solve_arm_ik_into_pose(dR_p, dp_p, "r", p_wr, np.array(pole_r, dtype=np.float64), r_hand_world=r_wr)
-        solve_arm_ik_into_pose(
-            dR_p, dp_p, "l",
-            fk_p[n2i["spine_03"]] + np.array(shd_rel_sp3_185, dtype=np.float64) * inv_sf,
-            np.array(pole_l, dtype=np.float64),
-            wrist_roll_deg=shd_roll_deg,
-        )
-        return dR_p, dp_p
-
     # 9. `Combo_Finish_Huge` (`1.30s` — `gold_01` True Foot-Stepping Split Stance + Cycle 18 Weighted Follow-Through!)
-    dR_fin_exhale, dp_fin_exhale = make_combat_idle_micro_pose(
-        [0.002, 0.004, 0.004], yaw_d=-2.2, pitch_d=-1.2, roll_d=0.8, hyaw_d=2.0, hpitch_d=-1.0,
-        wpn_nudge=[-0.008, 0.008, 0.006], shd_nudge=[0.004, 0.006, 0.004],
-    )
     dR_hu_coil, dp_hu_coil = make_combat_action_pose(
         dp_offset_185=[-0.04, -0.05, -0.06],
         ank_l_off_185=[0.02, 0.06, 0.28],     # 6cm parabolic lead-foot step lift advancing toward +0.42m!
@@ -5557,90 +5916,6 @@ def synthesize_v5_diegetic_clips_for_slug(
     #    & Figure-8 Flurry Arcs with agile crouched split footwork!
     # ==========================================================================
 
-    def build_offhand_sword_target(p_off_world: np.ndarray, y_blade_l: np.ndarray, x_edge_l: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-        yb = y_blade_l / max(1e-9, float(np.linalg.norm(y_blade_l)))
-        xb = _orth_unit(x_edge_l, yb)
-        zb = np.cross(xb, yb)
-        zb /= max(1e-9, float(np.linalg.norm(zb)))
-        r_off_w = np.column_stack([xb, yb, zb])
-        r_hl_w = r_off_w @ off_loc_ref[:3, :3].T
-        p_hl_w = p_off_world - r_hl_w @ off_loc_ref[:3, 3]
-        return p_hl_w, r_hl_w
-
-    def make_dual_blade_pose(
-        dp_offset_185: List[float],
-        ank_l_off_185: List[float],
-        ank_r_off_185: List[float],
-        yaw_deg: float,
-        pitch_deg: float,
-        pelvis_yaw_deg: float = 0.0,
-        torso_roll_deg: float = 0.0,
-        wpn_r_185: List[float] = [-0.30, 0.14, 0.30],
-        y_blade_r: List[float] = [-0.35, 0.80, 0.48],
-        x_edge_r: List[float] = [0.20, -0.45, 0.87],
-        pole_r: List[float] = [-0.86, -0.28, 0.20],
-        wpn_l_185: List[float] = [0.30, 0.14, 0.30],
-        y_blade_l: List[float] = [0.35, 0.80, 0.48],
-        x_edge_l: List[float] = [-0.20, -0.45, 0.87],
-        pole_l: List[float] = [0.86, -0.28, 0.20],
-        rear_foot_pitch_deg: float = 10.0,
-    ) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
-        dp_p = dp_exp0 + np.array(dp_offset_185, dtype=np.float64) * inv_sf
-        dR_p = apply_torso_head_twist(
-            dR_cmb0,
-            yaw_deg=yaw_deg,
-            pitch_deg=pitch_deg,
-            pelvis_yaw_deg=pelvis_yaw_deg,
-            torso_roll_deg=torso_roll_deg,
-            head_yaw_deg=-yaw_deg * 0.45,
-            head_pitch_deg=-pitch_deg * 0.25,
-        )
-        ank_l = p_ank_l_floor + np.array(ank_l_off_185, dtype=np.float64) * inv_sf
-        ank_r = p_ank_r_floor + np.array(ank_r_off_185, dtype=np.float64) * inv_sf
-        ank_l[1] = max(ank_l[1], p_ank_l_floor[1] - 0.003)
-        ank_r[1] = max(ank_r[1], p_ank_r_floor[1] - 0.003)
-        yc = float(np.clip(pelvis_yaw_deg, -35.0, 35.0))
-        pole_kl = R.from_euler("y", yc, degrees=True).as_matrix() @ np.array([0.18, 0.15, 1.0])
-        pole_kr = R.from_euler("y", yc, degrees=True).as_matrix() @ np.array([-0.18, 0.15, 1.0])
-        solve_leg_ik_into_pose(dR_p, dp_p, "l", ank_l, pole_kl, foot_yaw_deg=yc * 0.5)
-        solve_leg_ik_into_pose(dR_p, dp_p, "r", ank_r, pole_kr, foot_pitch_deg=rear_foot_pitch_deg, foot_yaw_deg=yc * 0.5)
-        fk_p = eval_fk_positions(dR_p, dp_p)
-        p_sp3_now = fk_p[n2i["spine_03"]]
-        p_wr_r_t, r_wr_r_t = build_sword_hand_target(
-            p_sp3_now + np.array(wpn_r_185, dtype=np.float64) * inv_sf,
-            np.array(y_blade_r, dtype=np.float64),
-            np.array(x_edge_r, dtype=np.float64),
-        )
-        solve_arm_ik_into_pose(dR_p, dp_p, "r", p_wr_r_t, np.array(pole_r, dtype=np.float64), r_hand_world=r_wr_r_t)
-        p_wr_l_t, r_wr_l_t = build_offhand_sword_target(
-            p_sp3_now + np.array(wpn_l_185, dtype=np.float64) * inv_sf,
-            np.array(y_blade_l, dtype=np.float64),
-            np.array(x_edge_l, dtype=np.float64),
-        )
-        solve_arm_ik_into_pose(dR_p, dp_p, "l", p_wr_l_t, np.array(pole_l, dtype=np.float64), r_hand_world=r_wr_l_t)
-        return dR_p, dp_p
-
-    # Dual Guard base pose (crouched assassin ready stance, twin blades poised wide in unobstructed V-halo!)
-    dR_du_0, dp_du_0 = make_dual_blade_pose(
-        dp_offset_185=[0.0, -0.10, 0.0],
-        ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.20],
-        yaw_deg=-6.0, pitch_deg=10.0,
-        wpn_r_185=[-0.38, 0.04, 0.26], y_blade_r=[-0.38, 0.84, 0.38], x_edge_r=[0.20, -0.44, 0.88],
-        wpn_l_185=[0.38, 0.06, 0.26], y_blade_l=[0.38, 0.84, 0.38], x_edge_l=[-0.20, -0.44, 0.88],
-    )
-    dR_du_inh, dp_du_inh = make_dual_blade_pose(
-        dp_offset_185=[0.01, -0.12, 0.014],
-        ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.04, 0.0, -0.20],
-        yaw_deg=-3.0, pitch_deg=12.0,
-        wpn_r_185=[-0.39, 0.06, 0.27], y_blade_r=[-0.36, 0.85, 0.38], x_edge_r=[0.20, -0.44, 0.88],
-        wpn_l_185=[0.39, 0.08, 0.27], y_blade_l=[0.36, 0.85, 0.38], x_edge_l=[-0.20, -0.44, 0.88],
-    )
-    out_clips["v5_dual_idle_combat"] = bake_keyframed_clip(2.40, [
-        (0.00, dR_du_0, dp_du_0),
-        (1.20, dR_du_inh, dp_du_inh),
-        (2.40, dR_du_0, dp_du_0),
-    ], preserve_pelvis_xz=True)
-
     # Giant & Mech Open Sentinel Guard Loops (`RIG_D_GIANT` & `RIG_E_MECH` — 100% unobstructed head/torso & proud weapon!)
     dR_gi_0, dp_gi_0 = make_combat_action_pose(
         dp_offset_185=[0.0, -0.11, 0.0],
@@ -5676,117 +5951,6 @@ def synthesize_v5_diegetic_clips_for_slug(
         (2.80, dR_gi_0, dp_gi_0),
     ], preserve_pelvis_xz=True)
     out_clips["v5_mech_idle_combat"] = out_clips["v5_giant_idle_combat"]
-
-    # 18A. `Dual_Cross_Scissor` (`1.32s` — Overhead X-Cross Coil -> Opposing Twin X-Scissor Shear!)
-    dR_dx_coil, dp_dx_coil = make_dual_blade_pose(
-        dp_offset_185=[0.0, -0.20, -0.06],
-        ank_l_off_185=[0.03, 0.05, 0.28], ank_r_off_185=[-0.03, 0.0, -0.28],
-        yaw_deg=0.0, pitch_deg=-8.0,
-        wpn_r_185=[0.12, 0.34, 0.26], y_blade_r=[-0.68, 0.62, 0.39], x_edge_r=[-0.42, -0.68, 0.60], pole_r=[-0.78, -0.18, 0.45],
-        wpn_l_185=[-0.12, 0.34, 0.26], y_blade_l=[0.68, 0.62, 0.39], x_edge_l=[0.42, -0.68, 0.60], pole_l=[0.78, -0.18, 0.45],
-    )
-    dR_dx_cut, dp_dx_cut = make_dual_blade_pose(
-        dp_offset_185=[0.0, -0.25, 0.16],
-        ank_l_off_185=[0.05, 0.0, 0.42], ank_r_off_185=[-0.05, 0.0, -0.36],
-        yaw_deg=0.0, pitch_deg=26.0,
-        wpn_r_185=[-0.44, -0.16, 0.28], y_blade_r=[-0.74, -0.44, 0.50], x_edge_r=[-0.38, 0.84, 0.38], pole_r=[-0.88, -0.25, -0.20],
-        wpn_l_185=[0.44, -0.16, 0.28], y_blade_l=[0.74, -0.44, 0.50], x_edge_l=[0.38, 0.84, 0.38], pole_l=[0.88, -0.25, -0.20],
-        rear_foot_pitch_deg=14.0,
-    )
-    out_clips["v5_dual_cross_scissor"] = bake_keyframed_clip(1.32, [
-        (0.00, dR_du_0, dp_du_0),
-        (0.34, dR_dx_coil, dp_dx_coil),
-        (0.62, dR_dx_cut, dp_dx_cut),
-        (0.80, dR_dx_cut, dp_dx_cut),
-        (1.32, dR_du_0, dp_du_0),
-    ], preserve_pelvis_xz=True)
-
-    # 18B. `Dual_Whirlwind` (`1.38s` — 360° Crouched Twin-Blade Pirouette Vortex!)
-    dR_dw_1, dp_dw_1 = make_dual_blade_pose(
-        dp_offset_185=[-0.04, -0.18, -0.04],
-        ank_l_off_185=[0.04, 0.0, 0.20], ank_r_off_185=[-0.04, 0.0, -0.24],
-        yaw_deg=34.0, pitch_deg=14.0, pelvis_yaw_deg=24.0,
-        wpn_r_185=[0.20, 0.06, 0.28], y_blade_r=[0.78, -0.16, 0.60], x_edge_r=[-0.58, -0.20, 0.79],
-        wpn_l_185=[0.42, 0.14, -0.10], y_blade_l=[0.82, 0.18, -0.54], x_edge_l=[0.52, -0.16, 0.84],
-    )
-    dR_dw_2, dp_dw_2 = make_dual_blade_pose(
-        dp_offset_185=[0.0, 0.14, 0.06],
-        ank_l_off_185=[0.02, 0.18, 0.22], ank_r_off_185=[-0.02, 0.16, -0.16],
-        yaw_deg=-30.0, pitch_deg=12.0, pelvis_yaw_deg=-120.0,
-        wpn_r_185=[-0.44, 0.12, 0.10], y_blade_r=[-0.88, 0.14, 0.45], x_edge_r=[0.44, 0.12, 0.89],
-        wpn_l_185=[0.44, 0.12, 0.10], y_blade_l=[0.88, 0.14, 0.45], x_edge_l=[-0.44, 0.12, 0.89],
-    )
-    dR_dw_3, dp_dw_3 = make_dual_blade_pose(
-        dp_offset_185=[0.02, 0.08, 0.12],
-        ank_l_off_185=[0.04, 0.10, 0.30], ank_r_off_185=[-0.04, 0.08, -0.22],
-        yaw_deg=-24.0, pitch_deg=16.0, pelvis_yaw_deg=120.0,
-        wpn_r_185=[-0.44, 0.08, 0.18], y_blade_r=[-0.86, -0.12, 0.50], x_edge_r=[-0.48, 0.18, -0.86],
-        wpn_l_185=[0.44, 0.16, 0.18], y_blade_l=[0.86, 0.18, 0.48], x_edge_l=[0.46, -0.16, -0.87],
-    )
-    dR_dw_4, dp_dw_4 = make_dual_blade_pose(
-        dp_offset_185=[0.03, -0.24, 0.15],
-        ank_l_off_185=[0.05, 0.0, 0.42], ank_r_off_185=[-0.05, 0.0, -0.35],
-        yaw_deg=-36.0, pitch_deg=24.0, pelvis_yaw_deg=-14.0,
-        wpn_r_185=[-0.45, 0.14, 0.24], y_blade_r=[-0.82, 0.36, 0.44], x_edge_r=[-0.44, -0.20, -0.87],
-        wpn_l_185=[0.36, -0.10, 0.30], y_blade_l=[0.66, -0.34, 0.67], x_edge_l=[-0.64, -0.20, 0.74],
-        rear_foot_pitch_deg=14.0,
-    )
-    out_clips["v5_dual_whirlwind"] = bake_keyframed_clip(1.38, [
-        (0.00, dR_du_0, dp_du_0),
-        (0.24, dR_dw_1, dp_dw_1),
-        (0.48, dR_dw_2, dp_dw_2),
-        (0.68, dR_dw_3, dp_dw_3),
-        (0.88, dR_dw_4, dp_dw_4),
-        (1.04, dR_dw_4, dp_dw_4),
-        (1.38, dR_du_0, dp_du_0),
-    ], preserve_pelvis_xz=True)
-
-    # 18C. `Dual_Flurry_L2R` & `Dual_Flurry_R2L` (`1.18s` Opposing Figure-8 Twin Slashes!)
-    dR_dfl_1, dp_dfl_1 = make_dual_blade_pose(
-        dp_offset_185=[-0.03, -0.16, -0.04],
-        ank_l_off_185=[0.03, 0.05, 0.28], ank_r_off_185=[-0.03, 0.0, -0.26],
-        yaw_deg=30.0, pitch_deg=12.0, pelvis_yaw_deg=12.0,
-        wpn_r_185=[0.20, 0.24, 0.28], y_blade_r=[0.68, 0.52, 0.52], x_edge_r=[-0.60, 0.22, 0.77],
-        wpn_l_185=[0.38, -0.18, 0.18], y_blade_l=[0.74, -0.46, 0.48], x_edge_l=[-0.48, -0.22, 0.85],
-    )
-    dR_dfl_2, dp_dfl_2 = make_dual_blade_pose(
-        dp_offset_185=[0.03, -0.23, 0.15],
-        ank_l_off_185=[0.05, 0.0, 0.40], ank_r_off_185=[-0.04, 0.0, -0.34],
-        yaw_deg=-34.0, pitch_deg=22.0, pelvis_yaw_deg=-12.0,
-        wpn_r_185=[-0.44, -0.10, 0.26], y_blade_r=[-0.80, -0.32, 0.50], x_edge_r=[-0.46, 0.22, -0.86],
-        wpn_l_185=[-0.10, 0.22, 0.34], y_blade_l=[-0.54, 0.56, 0.63], x_edge_l=[0.62, -0.18, 0.76],
-        rear_foot_pitch_deg=12.0,
-    )
-    out_clips["v5_dual_flurry_l2r"] = bake_keyframed_clip(1.18, [
-        (0.00, dR_du_0, dp_du_0),
-        (0.30, dR_dfl_1, dp_dfl_1),
-        (0.56, dR_dfl_2, dp_dfl_2),
-        (0.74, dR_dfl_2, dp_dfl_2),
-        (1.18, dR_du_0, dp_du_0),
-    ], preserve_pelvis_xz=True)
-
-    dR_dfr_1, dp_dfr_1 = make_dual_blade_pose(
-        dp_offset_185=[0.03, -0.16, -0.04],
-        ank_l_off_185=[0.03, 0.05, 0.28], ank_r_off_185=[-0.03, 0.0, -0.26],
-        yaw_deg=-30.0, pitch_deg=12.0, pelvis_yaw_deg=-12.0,
-        wpn_r_185=[-0.38, -0.18, 0.18], y_blade_r=[-0.74, -0.46, 0.48], x_edge_r=[0.48, -0.22, 0.85],
-        wpn_l_185=[-0.20, 0.24, 0.28], y_blade_l=[-0.68, 0.52, 0.52], x_edge_l=[0.60, 0.22, 0.77],
-    )
-    dR_dfr_2, dp_dfr_2 = make_dual_blade_pose(
-        dp_offset_185=[-0.03, -0.23, 0.15],
-        ank_l_off_185=[0.05, 0.0, 0.40], ank_r_off_185=[-0.04, 0.0, -0.34],
-        yaw_deg=34.0, pitch_deg=22.0, pelvis_yaw_deg=12.0,
-        wpn_r_185=[0.10, 0.22, 0.34], y_blade_r=[0.54, 0.56, 0.63], x_edge_r=[-0.62, -0.18, 0.76],
-        wpn_l_185=[0.44, -0.10, 0.26], y_blade_l=[0.80, -0.32, 0.50], x_edge_l=[0.46, 0.22, -0.86],
-        rear_foot_pitch_deg=12.0,
-    )
-    out_clips["v5_dual_flurry_r2l"] = bake_keyframed_clip(1.18, [
-        (0.00, dR_du_0, dp_du_0),
-        (0.30, dR_dfr_1, dp_dfr_1),
-        (0.56, dR_dfr_2, dp_dfr_2),
-        (0.74, dR_dfr_2, dp_dfr_2),
-        (1.18, dR_du_0, dp_du_0),
-    ], preserve_pelvis_xz=True)
 
     # 19A. `Giant_Overhead_Smash` (`1.75s` — `-22cm` Knee Coil + `+38°` Windup -> `0.16s` Weapon-Buried-in-Stone Pause -> Wrench!)
     dR_go_coil, dp_go_coil = make_combat_action_pose(
@@ -6894,140 +7058,6 @@ def synthesize_v5_diegetic_clips_for_slug(
         (0.96, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # ==========================================================================
-    # Cycle 19 `#301` Section 2: 8-Way Core Directional Sword-Slash Kinetics (`1.02s` @ `30fps`)
-    #   - Exact 8 octant planes (`0° L2R`, `45° DL2UR`, `90° D2U`, `135° DR2UL`, `180° R2L`,
-    #     `225° UR2DL`, `270° U2D`, `315° UL2DR`) in screen coordinates (`+X_scr = -X_glb`, `+Y_scr = +Y_glb`).
-    #   - Genuine martial-arts hip-before-shoulder kinetic lead (`t=0.33s` hips snap ahead while shoulders/blade lag),
-    #     grounded `0.60m` split-stance brace, `146°..156°` (`>= 140°`) planar blade arc, crisp `x_edge == u_cut`
-    #     cutting-edge alignment through mid-cut apex (`t=0.45s`), and cushioned follow-through & exhale settle!
-    # ==========================================================================
-    fwd_z = np.array([0.0, 0.0, 1.0], dtype=np.float64)
-    pole_r_oct = [-0.78, -0.58, -0.22]
-    pole_l_oct = [0.86, -0.32, -0.18]
-
-    def build_octant_slash_clip(
-        theta_scr_deg: float,
-        alpha_coil_deg: float,
-        alpha_over_deg: float,
-        pel_yaw_coil: float,
-        yaw_coil: float,
-        pel_yaw_hit: float,
-        yaw_hit: float,
-        pitch_coil: float,
-        pitch_hit: float,
-        dp_y_coil: float,
-        dp_y_hit: float,
-        dp_y_over: float,
-    ) -> Dict:
-        th_r = math.radians(theta_scr_deg)
-        # Screen (+cos, +sin) -> Character GLB (-cos, +sin, 0) since OTS camera looks +Z with Right = -X_glb!
-        u_cut = np.array([-math.cos(th_r), math.sin(th_r), 0.0], dtype=np.float64)
-        u_cut /= np.linalg.norm(u_cut)
-
-        def blade_axes(alpha_deg: float) -> Tuple[List[float], List[float]]:
-            ar = math.radians(alpha_deg)
-            ca, sa = math.cos(ar), math.sin(ar)
-            yb = ca * fwd_z + sa * u_cut
-            xb = -sa * fwd_z + ca * u_cut
-            return [float(yb[0]), float(yb[1]), float(yb[2])], [float(xb[0]), float(xb[1]), float(xb[2])]
-
-        yb_coil, xb_coil = blade_axes(alpha_coil_deg)
-        yb_hip, xb_hip = blade_axes(alpha_coil_deg * 0.62)
-        yb_mid, xb_mid = blade_axes(0.0)
-        yb_over, xb_over = blade_axes(alpha_over_deg)
-
-        w_base = np.array([-0.14, 0.07, 0.33], dtype=np.float64)
-        wpn_coil = (w_base - 0.18 * u_cut).tolist()
-        wpn_hip = (w_base - 0.12 * u_cut + np.array([0.0, 0.0, 0.02])).tolist()
-        wpn_mid = (w_base + 0.02 * u_cut + np.array([0.0, 0.0, 0.05])).tolist()
-        wpn_over = (w_base + 0.19 * u_cut + np.array([0.0, -0.02, 0.00])).tolist()
-        # Keep hilt elevated on downward chops (`U2D 270°`) and low chambers (`D2U 90°`) so sword tip stays >= +0.16m above floor!
-        if u_cut[1] < -0.5:
-            wpn_over[1] = max(wpn_over[1], -0.02)
-        if u_cut[1] > 0.5:
-            wpn_coil[1] = max(wpn_coil[1], -0.02)
-
-        roll_s = 7.0 if pel_yaw_hit < 0.0 else -7.0
-
-        # t=0.22s: Coiled Chamber + Lead-Foot Advance Lift
-        dR_sc, dp_sc = make_combat_action_pose(
-            dp_offset_185=[-0.02 * np.sign(pel_yaw_hit), dp_y_coil, -0.04],
-            ank_l_off_185=[0.03, 0.035, 0.25], ank_r_off_185=[-0.03, 0.0, -0.24],
-            yaw_deg=yaw_coil, pitch_deg=pitch_coil, pelvis_yaw_deg=pel_yaw_coil,
-            torso_roll_deg=-roll_s * 0.7, head_yaw_deg=-yaw_coil * 0.45,
-            wpn_rel_sp3_185=wpn_coil, y_blade=yb_coil, x_edge=xb_coil, pole_r=pole_r_oct,
-            shd_rel_sp3_185=[0.33, 0.00, 0.25], pole_l=pole_l_oct,
-        )
-
-        # t=0.33s: Hip-Before-Shoulder Kinetic Lead! Hips snap to 75% of hit yaw & plant 0.60m split brace
-        # while upper spine (`pel_yaw + yaw_deg`) remains coiled back (`0.38 * sp_coil`) in elastic X-factor torsion!
-        pel_hip = pel_yaw_hit * 0.75
-        sp_coil_world = pel_yaw_coil + yaw_coil
-        yaw_rel_hip = (0.38 * sp_coil_world) - pel_hip
-        dR_sh, dp_sh = make_combat_action_pose(
-            dp_offset_185=[0.01 * np.sign(pel_yaw_hit), 0.5 * (dp_y_coil + dp_y_hit), 0.06],
-            ank_l_off_185=[0.04, 0.0, 0.34], ank_r_off_185=[-0.04, 0.0, -0.26],
-            yaw_deg=yaw_rel_hip, pitch_deg=0.6 * pitch_coil + 0.4 * pitch_hit, pelvis_yaw_deg=pel_hip,
-            torso_roll_deg=-roll_s * 0.3, head_yaw_deg=-yaw_rel_hip * 0.35,
-            wpn_rel_sp3_185=wpn_hip, y_blade=yb_hip, x_edge=xb_hip, pole_r=pole_r_oct,
-            shd_rel_sp3_185=[0.33, -0.02, 0.26], pole_l=pole_l_oct, rear_foot_pitch_deg=8.0,
-        )
-
-        # t=0.45s: High-Velocity Octant Mid-Cut Apex (`y_blade = +Z`, `x_edge == u_cut` 100% aligned!)
-        dR_sm, dp_sm = make_combat_action_pose(
-            dp_offset_185=[0.02 * np.sign(pel_yaw_hit), dp_y_hit, 0.11],
-            ank_l_off_185=[0.04, 0.0, 0.34], ank_r_off_185=[-0.04, 0.0, -0.26],
-            yaw_deg=yaw_hit * 0.72, pitch_deg=pitch_hit * 0.85, pelvis_yaw_deg=pel_yaw_hit * 0.95,
-            torso_roll_deg=roll_s * 0.7, head_yaw_deg=-yaw_hit * 0.40,
-            wpn_rel_sp3_185=wpn_mid, y_blade=yb_mid, x_edge=xb_mid, pole_r=pole_r_oct,
-            shd_rel_sp3_185=[0.34, -0.04, 0.22], pole_l=pole_l_oct, rear_foot_pitch_deg=10.0,
-        )
-
-        # t=0.58s: Full >=146° Blade Arc Completion + Momentum Overshoot & Knee-Flex Shock Absorption!
-        dR_so, dp_so = make_combat_action_pose(
-            dp_offset_185=[0.025 * np.sign(pel_yaw_hit), dp_y_over, 0.12],
-            ank_l_off_185=[0.04, 0.0, 0.34], ank_r_off_185=[-0.04, 0.008, -0.26],
-            yaw_deg=yaw_hit, pitch_deg=pitch_hit, pelvis_yaw_deg=pel_yaw_hit,
-            torso_roll_deg=roll_s, head_yaw_deg=-yaw_hit * 0.50,
-            wpn_rel_sp3_185=wpn_over, y_blade=yb_over, x_edge=xb_over, pole_r=pole_r_oct,
-            shd_rel_sp3_185=[0.34, -0.05, 0.20], pole_l=pole_l_oct, rear_foot_pitch_deg=10.0,
-        )
-
-        # t=0.78s: Grounded Push-Off Recovery Rise -> t=0.90s Cushioned Exhale -> t=1.02s Idle_Combat!
-        dR_sr, dp_sr = make_combat_action_pose(
-            dp_offset_185=[0.006 * np.sign(pel_yaw_hit), -0.040, 0.025],
-            ank_l_off_185=[0.03, 0.018, 0.23], ank_r_off_185=[-0.03, 0.0, -0.21],
-            yaw_deg=yaw_hit * 0.22, pitch_deg=4.0, pelvis_yaw_deg=pel_yaw_hit * 0.20,
-            torso_roll_deg=roll_s * 0.2, head_yaw_deg=-yaw_hit * 0.15,
-            wpn_rel_sp3_185=[-0.32, 0.09, 0.29], y_blade=[-0.28, 0.84, 0.46], x_edge=[0.24, -0.44, 0.86],
-            pole_r=pole_r_oct, shd_rel_sp3_185=[0.31, 0.03, 0.27], pole_l=pole_l_oct,
-        )
-
-        return bake_keyframed_clip(1.02, [
-            (0.00, dR_cmb0, dp_cmb0),
-            (0.22, dR_sc, dp_sc),
-            (0.33, dR_sh, dp_sh),
-            (0.45, dR_sm, dp_sm),
-            (0.58, dR_so, dp_so),
-            (0.78, dR_sr, dp_sr),
-            (0.90, dR_fin_exhale, dp_fin_exhale),
-            (1.02, dR_cmb0, dp_cmb0),
-        ], preserve_pelvis_xz=True)
-
-    octant_slash_table = [
-        ("v5_slash_l2r",   0.0,   -78.0, +78.0, +14.0, +26.0, -16.0, -28.0,  +8.0, +18.0, -0.10, -0.20, -0.235),
-        ("v5_slash_dl2ur", 45.0,  -72.0, +82.0, +14.0, +24.0, -15.0, -26.0, +18.0,  +4.0, -0.19, -0.13, -0.160),
-        ("v5_slash_d2u",   90.0,  -58.0, +88.0, +12.0, +22.0, -14.0, -24.0, +22.0,  -6.0, -0.21, -0.11, -0.140),
-        ("v5_slash_dr2ul", 135.0, -72.0, +82.0, -14.0, -24.0, +15.0, +26.0, +18.0,  +4.0, -0.19, -0.13, -0.160),
-        ("v5_slash_r2l",   180.0, -78.0, +78.0, -14.0, -26.0, +16.0, +28.0,  +8.0, +18.0, -0.10, -0.20, -0.235),
-        ("v5_slash_ur2dl", 225.0, -82.0, +72.0, -14.0, -24.0, +15.0, +26.0,  -6.0, +21.0, -0.07, -0.21, -0.245),
-        ("v5_slash_u2d",   270.0, -88.0, +58.0, -12.0, -22.0, +14.0, +24.0, -12.0, +24.0, -0.06, -0.22, -0.255),
-        ("v5_slash_ul2dr", 315.0, -82.0, +72.0, +14.0, +24.0, -15.0, -26.0,  -6.0, +21.0, -0.07, -0.21, -0.245),
-    ]
-    for oct_args in octant_slash_table:
-        out_clips[oct_args[0]] = build_octant_slash_clip(*oct_args[1:])
-
     return out_clips
 
 
@@ -7042,10 +7072,14 @@ def synthesize_v5_diegetic_clips(shared_cache: Dict[str, Dict]) -> None:
     # (including T-pose `salt_king` Raidriar, `stone_sentinel`, `sentinel_prime` Zero Mech, etc.) so every Titan achieves
     # exact `146°..156°` octant blade arcs and `dot(x_edge, u_cut) == 1.000` regardless of A-pose vs T-pose bind!
     titan_slugs = sorted({cfg["slug"] for cfg in TITAN_FORGE_MAPPING.values()} - {"armored_paladin", "ashen_knight"})
+    dual_slugs = {"hooded_archer", "raider_queen", "lizardman_warrior", "plague_doctor"}
     for t_slug in titan_slugs:
-        oct_map = synthesize_v5_diegetic_clips_for_slug(t_slug, shared_cache, only_octant_slashes=True)
+        want_dual = t_slug in dual_slugs
+        oct_map = synthesize_v5_diegetic_clips_for_slug(
+            t_slug, shared_cache, only_octant_slashes=True, include_dual_clips=want_dual
+        )
         for k, v in oct_map.items():
-            if k.startswith("v5_slash_"):
+            if k.startswith("v5_slash_") or (want_dual and k.startswith("v5_dual_")):
                 shared_cache[f"v5_slug::{t_slug}::{k}"] = v
 
 
@@ -7126,7 +7160,7 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
         "Dual_Whirlwind": ("shared", "v5_dual_whirlwind"),
         "Dual_Flurry_L2R": ("shared", "v5_dual_flurry_l2r"),
         "Dual_Flurry_R2L": ("shared", "v5_dual_flurry_r2l"),
-        "Jester_Owl_Spin_Flip": ("shared", "v5_dual_whirlwind"),
+        "Jester_Owl_Spin_Flip": ("shared", "v5_dual_owl_spin_flip"),
         "Giant_Foot_Stomp": ("shared", "v5_giant_foot_stomp"),
         "Giant_Pillar_Sweep": ("shared", "v5_giant_pillar_sweep"),
         "Giant_Overhead_Smash": ("shared", "v5_giant_overhead_smash"),

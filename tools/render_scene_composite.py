@@ -342,26 +342,46 @@ def rasterize_scene_drawcall(
                 ru = (math.atan2(rx, -rz) / (2.0 * math.pi) + 0.5) % 1.0
                 rv = math.acos(min(1.0, max(-1.0, ry))) / math.pi
                 pr, pg, pb, _ = sample_tex_bilinear(pano_tex, ru, 1.0 - rv)
-                is_wet_puddle = ny > 0.85 and rough < 0.34
+
+                # Cycle 20 (`gold_02`): Distinct Specular Rainwater Puddle Basins on Wet Exterior Walkway Flagstones!
+                puddle_amt = 0.0
+                if ny > 0.85 and metal < 0.25:
+                    if rough < 0.34:
+                        puddle_amt = max(puddle_amt, min(1.0, (0.34 - rough) / 0.24))
+                    if wpy < 0.16 and sun_dir[2] < -0.45:
+                        pw1 = math.sin(wpx * 1.78 + wpz * 1.16) * math.cos(wpx * 1.26 - wpz * 1.58)
+                        pw2 = 0.52 * math.sin(wpx * 3.45 - wpz * 2.70 + 0.7)
+                        basin_raw = 0.50 + 0.44 * (pw1 + pw2)
+                        if basin_raw > 0.54:
+                            puddle_amt = max(puddle_amt, min(1.0, (basin_raw - 0.54) / 0.20))
+
+                is_wet_puddle = puddle_amt > 0.01
                 if is_wet_puddle:
-                    env_s = (1.56 - rough * 0.85) * ao
-                    puddle_f = min(0.88, 0.22 + 0.72 * ((1.0 - ndotv) ** 2.4)) * max(0.0, (0.34 - rough) / 0.34)
+                    albedo_r *= 1.0 - 0.44 * puddle_amt
+                    albedo_g *= 1.0 - 0.44 * puddle_amt
+                    albedo_b *= 1.0 - 0.42 * puddle_amt
+                    rough = min(rough, 0.048 + 0.14 * (1.0 - puddle_amt))
+                    env_s = (1.72 - rough * 0.75) * (0.45 + 0.55 * ao)
+                    puddle_f = min(0.90, (0.28 + 0.70 * ((1.0 - ndotv) ** 2.1)) * puddle_amt)
                     f0_r = max(f0_r, puddle_f)
                     f0_g = max(f0_g, puddle_f * 0.96)
-                    f0_b = max(f0_b, puddle_f * 0.88)
+                    f0_b = max(f0_b, puddle_f * 0.86)
                 else:
                     env_s = ((max(0.0, 1.0 - rough * 0.82)) ** 1.45) * 0.72 * ao
-                env_r = (pr * 0.88 + sky_col[0] * 0.35) * env_s
-                env_g = (pg * 0.88 + sky_col[1] * 0.35) * env_s
-                env_b = (pb * 0.88 + sky_col[2] * 0.35) * env_s
+                env_r = (pr * 0.94 + sky_col[0] * 0.32) * env_s
+                env_g = (pg * 0.94 + sky_col[1] * 0.32) * env_s
+                env_b = (pb * 0.94 + sky_col[2] * 0.32) * env_s
 
-                # Cycle 14: Clamped Grazing Fresnel Rim Polish (`<= 0.11` linear, modulated by `1.0 - rough`) + Dual-Boot Contact Shadow AO!
+                # Cycle 14/20: Clamped Grazing Fresnel Rim Polish + Golden-Hour Colonnade Arch Intrados Rim Bounce!
                 rim_smooth = max(0.0, 1.0 - rough)
                 rim_mask = ((1.0 - ndotv) ** 3.8) * min(1.0, max(0.0, 0.35 + 0.65 * (1.0 - ndotl))) * (0.25 + 0.75 * rim_smooth)
                 rim_s = rim_strength * (0.42 + 0.58 * metal)
-                add_rim_r = min(0.11, rim_col[0] * rim_mask * rim_s)
-                add_rim_g = min(0.11, rim_col[1] * rim_mask * rim_s)
-                add_rim_b = min(0.11, rim_col[2] * rim_mask * rim_s)
+                arch_sunset_rim = 0.0
+                if sun_dir[2] < -0.45 and wpx > 0.45 and wpy > 0.30:
+                    arch_sunset_rim = min(0.22, ((1.0 - ndotv) ** 2.4) * max(0.0, nx * -0.65 + nz * 0.55 + 0.35) * 0.24)
+                add_rim_r = min(0.26, rim_col[0] * (rim_mask * rim_s + arch_sunset_rim))
+                add_rim_g = min(0.20, rim_col[1] * (rim_mask * rim_s + arch_sunset_rim * 0.82))
+                add_rim_b = min(0.12, rim_col[2] * (rim_mask * rim_s + arch_sunset_rim * 0.52))
 
                 ground_ao = 1.0
                 if foot_a[1] > -100.0 and abs(wpy - foot_a[1]) < 0.24:
@@ -908,6 +928,7 @@ def render_master_live_plate(
     sky_tint: np.ndarray | None = None,
     finisher_vfx: bool = False,
     throne_cinema_fx: str | None = None,
+    sunset_colonnade_fx: bool = False,
 ) -> tuple[np.ndarray, dict]:
     t0 = time.perf_counter()
     arena_dcs = []
@@ -958,6 +979,26 @@ def render_master_live_plate(
     pano_lin = load_equirect_panorama_linear(zone_lighting["panorama"]).copy()
     if sky_tint is not None:
         pano_lin[..., :3] *= sky_tint[None, None, :]
+    if sunset_colonnade_fx:
+        # Cycle 20 (`gold_02`): Bake warm golden-amber sunset solar aureole & horizon scatter into `pano_lin`
+        # so wet flagstone rainwater puddles reflect blazing golden-hour sky through the right colonnade bays!
+        ph, pw, _ = pano_lin.shape
+        pu = np.linspace(0.5 / pw, 1.0 - 0.5 / pw, pw, dtype=np.float32)[None, :]
+        pv = np.linspace(0.5 / ph, 1.0 - 0.5 / ph, ph, dtype=np.float32)[:, None]
+        theta_p = (pu - 0.5) * (2.0 * math.pi)
+        phi_p = (1.0 - pv) * math.pi
+        prx = np.sin(phi_p) * np.sin(theta_p)
+        pry = np.cos(phi_p)
+        prz = -np.sin(phi_p) * np.cos(theta_p)
+        sd_n = zone_lighting["sun_dir"] / (np.linalg.norm(zone_lighting["sun_dir"]) + 1e-8)
+        cos_sun = np.clip(prx * sd_n[0] + pry * sd_n[1] + prz * sd_n[2], -1.0, 1.0)
+        ang_sun = np.arccos(cos_sun)
+        sun_core = np.exp(-((ang_sun / 0.14) ** 2))
+        sun_halo = np.exp(-((ang_sun / 0.42) ** 2))
+        horiz_band = np.exp(-(((pry - 0.14) / 0.22) ** 2)) * np.clip(0.35 + 0.65 * np.maximum(0.0, cos_sun), 0.0, 1.0)
+        pano_lin[..., 0] += 3.20 * sun_core + 1.35 * sun_halo + 0.65 * horiz_band
+        pano_lin[..., 1] += 1.95 * sun_core + 0.78 * sun_halo + 0.36 * horiz_band
+        pano_lin[..., 2] += 0.62 * sun_core + 0.24 * sun_halo + 0.12 * horiz_band
 
     cam_fwd = look_target - cam_pos
     cam_fwd /= np.linalg.norm(cam_fwd) + 1e-8
@@ -1038,6 +1079,15 @@ def render_master_live_plate(
         fb_hdr[..., 2] = trough_b + 0.056 * body_lum + 0.156 * rim_lum
     else:
         fill_equirect_skybox(fb_hdr, pano_lin, view_rot, fov_scale, exposure=zone_lighting["sky_exposure"], yaw_offset=sky_yaw)
+        if sunset_colonnade_fx:
+            # Stamp warm golden-amber sunset sun glow directly in the right colonnade arch sky (`x ~ 0.68..0.94` before 3D arch occlusion!)
+            uy_s = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None]
+            ux_s = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :]
+            sun_disc = np.exp(-(((ux_s - 0.83) / 0.085) ** 2 + ((uy_s - 0.48) / 0.115) ** 2))
+            sun_glow = np.exp(-(((ux_s - 0.79) / 0.24) ** 2 + ((uy_s - 0.46) / 0.26) ** 2))
+            fb_hdr[..., 0] += 2.35 * sun_disc + 0.92 * sun_glow
+            fb_hdr[..., 1] += 1.48 * sun_disc + 0.56 * sun_glow
+            fb_hdr[..., 2] += 0.48 * sun_disc + 0.18 * sun_glow
     zbuf = np.full((H, W), np.inf, dtype=np.float32)
     solid_zero = make_solid_tex((0.0, 0.0, 0.0, 1.0))
 
@@ -1086,6 +1136,21 @@ def render_master_live_plate(
         _stamp_finisher_slash_arc_and_sparks_hdr(fb_hdr, zbuf, cam_pos, view_rot, fov_scale)
     if throne_cinema_fx:
         _stamp_throne_godrays_and_lightning_hdr(fb_hdr, zbuf)
+    if sunset_colonnade_fx:
+        # Volumetric golden-amber crepuscular sunbeams slanting from the right colonnade arches (`zbuf > 3.2m`)
+        uy_r = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None]
+        ux_r = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :]
+        depth_gate = np.clip((zbuf - 3.0) / 5.5, 0.0, 1.0)
+        slant = (ux_r - 0.84) + (uy_r - 0.46) * 0.58
+        shaft_env = np.exp(-(((ux_r - 0.74) / 0.28) ** 2 + ((uy_r - 0.52) / 0.34) ** 2))
+        shafts = (
+            0.55 * np.exp(-((slant / 0.075) ** 2))
+            + 0.45 * np.exp(-(((slant + 0.13) / 0.065) ** 2))
+            + 0.35 * np.exp(-(((slant - 0.11) / 0.055) ** 2))
+        ) * shaft_env * depth_gate
+        fb_hdr[..., 0] += shafts * 0.42
+        fb_hdr[..., 1] += shafts * 0.26
+        fb_hdr[..., 2] += shafts * 0.09
 
     lum = 0.2126 * fb_hdr[..., 0] + 0.7152 * fb_hdr[..., 1] + 0.0722 * fb_hdr[..., 2]
     bright = np.where(lum[..., None] > 0.82, fb_hdr - 0.82, 0.0)
@@ -1140,10 +1205,10 @@ def main() -> None:
     z_gold01 = {
         **ZONE_LIGHTING["ZONE_A"],
         "sun_dir": np.array([0.58, 0.46, 0.67], dtype=np.float32),
-        "sun_col": np.array([3.05, 2.62, 1.98], dtype=np.float32),
-        "sky_col": np.array([0.24, 0.29, 0.36], dtype=np.float32),
-        "rim_col": np.array([0.84, 0.92, 1.04], dtype=np.float32),
-        "sky_exposure": 1.20,
+        "sun_col": np.array([3.16, 2.68, 1.98], dtype=np.float32),
+        "sky_col": np.array([0.23, 0.28, 0.35], dtype=np.float32),
+        "rim_col": np.array([0.86, 0.94, 1.06], dtype=np.float32),
+        "sky_exposure": 1.22,
     }
     live_01, m01 = render_master_live_plate(
         out_path=out_dir / "iter13_live_01_combat_finisher.png",
@@ -1177,12 +1242,12 @@ def main() -> None:
     # 2. Master Live Plate 02 (`gold_02`: Citadel Exterior Golden-Hour Sunset Chroma, 5-Bay Open Colonnade & Specular Rainwater Puddles!)
     z_gold02 = {
         **ZONE_LIGHTING["ZONE_A"],
-        "sun_dir": np.array([0.68, 0.34, -0.65], dtype=np.float32),
-        "sun_col": np.array([3.52, 2.62, 1.52], dtype=np.float32),
-        "sky_col": np.array([0.28, 0.27, 0.31], dtype=np.float32),
-        "rim_col": np.array([1.08, 0.88, 0.62], dtype=np.float32),
-        "fog_col": np.array([0.34, 0.29, 0.24], dtype=np.float32),
-        "sky_exposure": 1.28,
+        "sun_dir": np.array([0.74, 0.26, -0.62], dtype=np.float32),
+        "sun_col": np.array([3.95, 2.76, 1.44], dtype=np.float32),
+        "sky_col": np.array([0.22, 0.22, 0.27], dtype=np.float32),
+        "rim_col": np.array([1.42, 1.04, 0.56], dtype=np.float32),
+        "fog_col": np.array([0.36, 0.29, 0.22], dtype=np.float32),
+        "sky_exposure": 1.26,
     }
     live_02, m02 = render_master_live_plate(
         out_path=out_dir / "iter13_live_02_citadel_architecture.png",
@@ -1192,7 +1257,8 @@ def main() -> None:
         look_target=np.array([0.62, 4.18, -12.4], dtype=np.float32),
         fov_deg=57.0,
         sky_yaw=-0.22,
-        sky_tint=np.array([1.34, 1.04, 0.72], dtype=np.float32),
+        sky_tint=np.array([1.36, 1.02, 0.68], dtype=np.float32),
+        sunset_colonnade_fx=True,
     )
 
     # 3. Master Live Plate 03 (`gold_03`: Waist-Up HERO Studio Portrait Framing, Backlit Silver-Indigo Storm Clouds & #C89B54 Bronze Trim!)
@@ -1304,8 +1370,8 @@ def main() -> None:
         draw.text((ox_r + 16, oy + 10), lbl_r, fill=(162, 255, 204))
 
     footer = (
-        "CYCLE 18 MASTER 4x2 GOLD REFERENCE VS LIVE 1920x1080 (2x SSAA) 3D PBR COMPARISON | "
-        "Baluster Shadow Striations, Sunset Puddle Chroma, Waist-Up HERO Store Framing & Raidriar Skyward Blade"
+        "CYCLE 20 MASTER 4x2 GOLD REFERENCE VS LIVE 1920x1080 (2x SSAA) 3D PBR COMPARISON | "
+        "Right-Arch Sunset Glow & Golden Puddle Reflections, Edge-to-Edge Store Storm Sky & Raidriar Skyward Blade"
     )
     draw.text((16, ch * 4 + pad * 5 + 10), footer, fill=(168, 232, 255))
 

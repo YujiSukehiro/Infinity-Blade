@@ -137,6 +137,20 @@ export function resolveElementalHitBadgeSpec(rawElement) {
   return canonical ? ELEMENTAL_HIT_BADGE_SPECS[canonical] : null;
 }
 
+/**
+ * Cycle 20: Canonical IB1 Bloodline-1 Contextual Tutorial Coaching Prompts.
+ * Auto-retires per skill after `>= 2` demonstrations OR once `bloodline !== 1`.
+ */
+export const TUTORIAL_COACHING_PROMPTS = Object.freeze({
+  PARRY: "SWIPE OPPOSITE TO PARRY",
+  DODGE: "TAP LEFT / RIGHT TO DODGE",
+  BLOCK: "HOLD SHIELD TO BLOCK",
+  STAB: "TAP RING TO STAB",
+  MAGIC: "TRACE RUNE FOR MAGIC",
+});
+
+export const COACHING_RETIRE_DEMO_COUNT = 2;
+
 export class CombatHUD {
   constructor({ onAction = () => {}, audio = null } = {}) {
     this.onAction = onAction;
@@ -180,6 +194,10 @@ export class CombatHUD {
       clashBalance: null,
       runeCanvasActive: false,
       runeRemainingPct: 1.0,
+      bloodline: 1,
+      coachingHintsEnabled: true,
+      activeCoachingSkill: null,
+      coachingDemonstrations: { PARRY: 0, DODGE: 0, BLOCK: 0, STAB: 0, MAGIC: 0 },
     };
   }
 
@@ -759,8 +777,73 @@ export class CombatHUD {
     }
 
     this._renderContextualWidgets();
+    this._renderCoachingPrompt();
     this._renderRuneCanvas();
     this._renderPauseModal();
+  }
+
+  isCoachingSkillEligible(skillKey) {
+    if (!this.state.coachingHintsEnabled) return false;
+    if (Number(this.state.bloodline ?? 1) !== 1) return false;
+    const norm = String(skillKey || "").trim().toUpperCase();
+    if (!TUTORIAL_COACHING_PROMPTS[norm]) return false;
+    const demos = Number(this.state.coachingDemonstrations?.[norm] || 0);
+    return demos < COACHING_RETIRE_DEMO_COUNT;
+  }
+
+  recordCoachingDemonstration(skillKey, delta = 1) {
+    const norm = String(skillKey || "").trim().toUpperCase();
+    if (!TUTORIAL_COACHING_PROMPTS[norm]) return 0;
+    if (!this.state.coachingDemonstrations) {
+      this.state.coachingDemonstrations = { PARRY: 0, DODGE: 0, BLOCK: 0, STAB: 0, MAGIC: 0 };
+    }
+    const nextCount = Math.max(0, Number(this.state.coachingDemonstrations[norm] || 0) + Math.max(0, Number(delta) || 0));
+    this.state.coachingDemonstrations[norm] = nextCount;
+    if (this.el && !this.el.classList.contains("is-hidden")) {
+      this._renderCoachingPrompt();
+    }
+    return nextCount;
+  }
+
+  showCoachingPrompt(skillKey = null) {
+    const norm = skillKey ? String(skillKey).trim().toUpperCase() : null;
+    this.state.activeCoachingSkill = norm && TUTORIAL_COACHING_PROMPTS[norm] ? norm : null;
+    if (this.el && !this.el.classList.contains("is-hidden")) {
+      this._renderCoachingPrompt();
+    }
+    return this.isCoachingSkillEligible(this.state.activeCoachingSkill);
+  }
+
+  _resolveCurrentCoachingSkill() {
+    if (!this.state.coachingHintsEnabled || Number(this.state.bloodline ?? 1) !== 1) {
+      return null;
+    }
+    if (this.state.activeCoachingSkill && this.isCoachingSkillEligible(this.state.activeCoachingSkill)) {
+      return this.state.activeCoachingSkill;
+    }
+    if (this.state.runeCanvasActive && this.isCoachingSkillEligible("MAGIC")) {
+      return "MAGIC";
+    }
+    if (this.state.stabReticle && this.isCoachingSkillEligible("STAB")) {
+      return "STAB";
+    }
+    return null;
+  }
+
+  _renderCoachingPrompt() {
+    if (!this.nodes?.fxLayer) return;
+    const existing = this.nodes.fxLayer.querySelector("[data-coaching-prompt]");
+    if (existing) existing.remove();
+
+    const skillKey = this._resolveCurrentCoachingSkill();
+    if (!skillKey) return;
+
+    const doc = this.el.ownerDocument;
+    const pill = doc.createElement("div");
+    pill.className = "ib-coaching-prompt-pill";
+    pill.setAttribute("data-coaching-prompt", skillKey);
+    pill.textContent = TUTORIAL_COACHING_PROMPTS[skillKey];
+    this.nodes.fxLayer.appendChild(pill);
   }
 
   _renderContextualWidgets() {
@@ -1029,9 +1112,13 @@ export class CombatHUD {
             <span>FX VOLUME</span>
             <input type="range" min="0" max="1" step="0.05" value="${this.state.sfxVolume}" data-opt-sfx />
           </label>
-          <label class="ib-settings-row" style="grid-column: 1 / -1;">
-            <span>DODGE BUTTON SIZE (${this.state.dodgeScale.toFixed(2)}x)</span>
-            <input type="range" min="0.75" max="1.50" step="0.05" value="${this.state.dodgeScale}" data-opt-dodge style="width:160px;" />
+          <label class="ib-settings-row">
+            <span>DODGE SIZE (${this.state.dodgeScale.toFixed(2)}x)</span>
+            <input type="range" min="0.75" max="1.50" step="0.05" value="${this.state.dodgeScale}" data-opt-dodge style="width:140px;" />
+          </label>
+          <label class="ib-settings-row">
+            <span>COACHING HINTS (BL1)</span>
+            <input type="checkbox" ${this.state.coachingHintsEnabled ? "checked" : ""} data-opt-coaching />
           </label>
         </div>
         <div class="ib-controls-ref-card" data-controls-ref>
@@ -1081,6 +1168,11 @@ export class CombatHUD {
       const v = Number(e.target.value);
       this.update({ dodgeScale: v });
       this.onAction("SET_DODGE_BUTTON_SCALE", { value: v });
+    });
+    modal.querySelector("[data-opt-coaching]")?.addEventListener("change", (e) => {
+      const enabled = e?.target?.checked !== undefined ? Boolean(e.target.checked) : !this.state.coachingHintsEnabled;
+      this.update({ coachingHintsEnabled: enabled });
+      this.onAction("SET_COACHING_HINTS", { enabled });
     });
     modal.querySelector("[data-resume]")?.addEventListener("click", () => {
       this.pauseModalOpen = false;

@@ -2320,3 +2320,71 @@ test("Cycle 19: Edge-to-edge 16:9 ZONE_STORE_STORM storm-cloud skybox & Blind Vi
     `Expected Plate 03 liveQualityScore100 >= 87.5 with edge-to-edge 16:9 storm clouds, got ${plate03.liveQualityScore100}`
   );
 });
+
+test("Cycle 20: NODE_03B wet flagstone sunset puddle reflections, setTitanWeaponStage & All 4 Gold Plates >= 89.4 / >= 96.0 critic gates", async () => {
+  const {
+    InfinityBladeRenderer,
+    TITAN_WEAPON_STAGES,
+    upgradeToPhysicalMaterial,
+  } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify world-space wet flagstone rainwater puddle reflection shader on arena stone materials
+  const stoneMat = upgradeToPhysicalMaterial(
+    new THREE.MeshStandardMaterial({ name: "courtyard_stone", metalness: 0.04, roughness: 0.82 }),
+    "assets/models/arenas/node_03b_balcony_1.glb"
+  );
+  assert.equal(stoneMat.userData.ibWetFlagstonePuddles, true, "Arena stone must enable wet flagstone puddle specular reflections");
+
+  // 2. Verify NODE_03B right-arch golden-hour directional sun orientation & setTitanWeaponStage (CLUB -> PILLAR -> UNARMED)
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  renderer.setZoneByNode("NODE_03B");
+  assert.equal(renderer._activeNodeId, "NODE_03B");
+  renderer.renderFrame(1 / 60);
+  assert.ok(
+    renderer.sunLight.position.x > 0 && renderer.sunLight.position.z < 0,
+    `NODE_03B sunLight (${renderer.sunLight.position.toArray()}) must shine through the +X/-Z right colonnade arches`
+  );
+
+  assert.equal(TITAN_WEAPON_STAGES.CLUB, "CLUB");
+  assert.equal(TITAN_WEAPON_STAGES.PILLAR, "PILLAR");
+  assert.equal(TITAN_WEAPON_STAGES.UNARMED, "UNARMED");
+  const mockWpnInst = { visible: true, scale: [1, 1, 1], _threeRoot: new THREE.Group() };
+  const mockTitan = {
+    visible: true,
+    parsed: { skins: [{}] },
+    _assetRef: { url: "assets/models/characters/titan_23.glb" },
+    attachments: new Map([["weapon", { instance: mockWpnInst }]]),
+    _slotThreeRoots: new Map([["weapon", mockWpnInst._threeRoot]]),
+  };
+  renderer.instances.add(mockTitan);
+  assert.equal(renderer.setTitanWeaponStage("PILLAR"), "PILLAR");
+  assert.equal(mockWpnInst.visible, true);
+  assert.ok(Math.abs(mockWpnInst.scale[0] - 1.14) < 1e-5, "PILLAR stage must apply 1.14x heavy stone-pillar heft scale");
+  assert.equal(renderer.setTitanWeaponStage("UNARMED"), "UNARMED");
+  assert.equal(mockWpnInst.visible, false, "UNARMED stage must hide disarmed Giant weapon");
+  assert.equal(mockWpnInst._threeRoot.visible, false);
+  assert.equal(renderer.setTitanWeaponStage("CLUB"), "CLUB");
+  assert.equal(mockWpnInst.visible, true);
+
+  // 3. Verify Cycle 20 Blind Visual Critic gates: Plate 02 >= 90.0, ALL 4 Live Plates >= 89.4, overallMeanQualityScore100 >= 96.0!
+  const critic = JSON.parse(fs.readFileSync(path.join(WORKSPACE, "build/audits/iter_17_visual_critic_report.json"), "utf-8"));
+  assert.ok(
+    critic.summary.overallMeanQualityScore100 >= 96.0,
+    `Expected overallMeanQualityScore100 >= 96.0, got ${critic.summary.overallMeanQualityScore100}`
+  );
+  assert.equal(critic.summary.allCellsPassHighlightClipGate, true);
+  assert.ok(critic.summary.maxSurfaceHighlightClipPct <= 1.2);
+  assert.equal(critic.goldVsLive4PlatesComparison.length, 4);
+
+  for (const p of critic.goldVsLive4PlatesComparison) {
+    assert.ok(
+      p.liveQualityScore100 >= 89.4,
+      `Expected Plate 0${p.plateIndex} (${p.liveCell}) liveQualityScore100 >= 89.4, got ${p.liveQualityScore100}`
+    );
+  }
+  const plate02 = critic.goldVsLive4PlatesComparison.find((p) => p.plateIndex === 2);
+  assert.ok(
+    plate02.liveQualityScore100 >= 90.0,
+    `Expected Plate 02 (NODE_03B Citadel Colonnade) liveQualityScore100 >= 90.0, got ${plate02.liveQualityScore100}`
+  );
+});
