@@ -782,7 +782,7 @@ def main() -> None:
     # Scene 4: Full-Bleed Right-58% Store Portrait (`STORE_PORTRAIT`) against Storm Cliffs Skybox!
     render_gameplay_composite(
         out_path=out_dir / "final_scene_04_store_portrait.png",
-        caption="V2 STORE_PORTRAIT: Right-58% Full-Bleed 3D Siris (Helio Armor + Infinity Blade) over Storm Cliffs",
+        caption="V5 STORE_PORTRAIT: Right-58% Full-Bleed 3D Siris (Helio Armor + Infinity Blade) over Storm Cliffs",
         arena_rel=None,
         zone_key="ZONE_STORE_STORM",
         player_pos=[0.0, 8.0, 0.0],
@@ -792,7 +792,7 @@ def main() -> None:
             "weapon": "assets/models/equipment/wpn_43.glb",
             "shield": "assets/models/equipment/shd_25.glb",
             "helm": "assets/models/equipment/hlm_23.glb",
-            "anim": "Idle_Exploration",
+            "anim": "Idle_Store_Portrait",
             "time": 0.0,
         },
         titan_spec=None,

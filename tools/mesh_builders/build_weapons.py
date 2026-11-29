@@ -2199,6 +2199,61 @@ def build_giant_backup_weapons() -> list[tuple[str, MultiMatGLBBuilder]]:
     return out
 
 
+def auto_frame_studio_icon(rgba_hi: np.ndarray, out_size: int = 256, target_fill: float = 0.81) -> np.ndarray:
+    """
+    Crops the tight foreground RGBA silhouette from a supersampled unclipped studio render,
+    resamples with premultiplied-alpha LANCZOS to exact `target_fill * out_size`, centers
+    dead-on `(out_size/2, out_size/2)` with zero border clipping, and lifts ultra-dark
+    obsidian midtones so dark items read crisply on dark Store cards!
+    """
+    arr = rgba_hi.astype(np.float32) / 255.0
+    alpha = arr[..., 3]
+    ys, xs = np.where(alpha > 0.035)
+    if len(xs) == 0:
+        return np.zeros((out_size, out_size, 4), dtype=np.uint8)
+
+    pad = 2
+    x0, x1 = max(0, int(xs.min()) - pad), min(arr.shape[1] - 1, int(xs.max()) + pad)
+    y0, y1 = max(0, int(ys.min()) - pad), min(arr.shape[0] - 1, int(ys.max()) + pad)
+    crop = arr[y0 : y1 + 1, x0 : x1 + 1].copy()
+
+    # Subtle studio fill-curve lift for ultra-dark obsidian items (`mean_lum < 0.19`)
+    fg_mask = crop[..., 3] > 0.15
+    if np.any(fg_mask):
+        fg_rgb = crop[fg_mask, :3]
+        lum = 0.2126 * fg_rgb[:, 0] + 0.7152 * fg_rgb[:, 1] + 0.0722 * fg_rgb[:, 2]
+        mean_lum = float(lum.mean())
+        p95_lum = float(np.percentile(lum, 95))
+        if mean_lum < 0.19:
+            gamma_lift = 0.76 if mean_lum < 0.15 else 0.84
+            crop[..., :3] = np.clip(np.power(np.clip(crop[..., :3], 0.0, 1.0), gamma_lift) * 1.06, 0.0, 1.0)
+        elif p95_lum - float(np.percentile(lum, 5)) < 0.18:
+            crop[..., :3] = np.clip((crop[..., :3] - mean_lum) * 1.28 + mean_lum, 0.0, 1.0)
+
+    ch, cw = crop.shape[:2]
+    target_px = max(32, min(out_size - 28, int(round(out_size * target_fill))))
+    scale = target_px / max(cw, ch)
+    nw = max(1, int(round(cw * scale)))
+    nh = max(1, int(round(ch * scale)))
+
+    # Premultiply RGB by alpha before LANCZOS resize to prevent dark edge halos!
+    pre = np.empty_like(crop)
+    pre[..., :3] = crop[..., :3] * crop[..., 3:4]
+    pre[..., 3] = crop[..., 3]
+    pre_u8 = (np.clip(pre, 0.0, 1.0) * 255.0).astype(np.uint8)
+    resized_pre = np.asarray(Image.fromarray(pre_u8, mode="RGBA").resize((nw, nh), Image.Resampling.LANCZOS), dtype=np.float32) / 255.0
+
+    a_out = resized_pre[..., 3:4]
+    rgb_out = np.where(a_out > 1e-3, np.clip(resized_pre[..., :3] / np.maximum(a_out, 1e-3), 0.0, 1.0), 0.0)
+    patch = np.concatenate([rgb_out, a_out], axis=-1)
+
+    canvas = np.zeros((out_size, out_size, 4), dtype=np.float32)
+    ox = (out_size - nw) // 2
+    oy = (out_size - nh) // 2
+    canvas[oy : oy + nh, ox : ox + nw] = patch
+    return (np.clip(canvas, 0.0, 1.0) * 255.0).astype(np.uint8)
+
+
 def render_weapon_icons_and_sheets(render_icons: bool, preview_tag: str | None) -> None:
     import render_glb_preview as rprev
 
@@ -2248,10 +2303,11 @@ def render_weapon_icons_and_sheets(render_icons: bool, preview_tag: str | None) 
                 bmin = np.minimum(bmin, vp.min(axis=0))
                 bmax = np.maximum(bmax, vp.max(axis=0))
                 diag_dcs.append({**dc, "v_world": vp, "n_world": vn, "t_world": vt})
-            rgba = rprev.render_single_view(
-                diag_dcs, bmin, bmax, 256, 256,
-                yaw_deg=18.0, pitch_deg=10.0, zoom=1.32, ssaa=2, transparent_bg=True,
+            rgba_hi = rprev.render_single_view(
+                diag_dcs, bmin, bmax, 384, 384,
+                yaw_deg=18.0, pitch_deg=10.0, zoom=1.08, ssaa=2, transparent_bg=True,
             )
+            rgba = auto_frame_studio_icon(rgba_hi, out_size=256, target_fill=0.835)
             Image.fromarray(rgba).save(ICONS_OUT_DIR / f"{wid}.webp", format="WEBP", quality=92)
         print(f"[build_weapons] Rendered all 54 weapon .webp icons in {time.perf_counter() - t0:.2f}s")
 

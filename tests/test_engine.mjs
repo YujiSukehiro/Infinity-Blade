@@ -1280,3 +1280,103 @@ test("Cycle 04: Storm-cloud double-flicker lightning (9-15s, +0.35 boost), spawn
   assert.equal(sparkPool[coinMeshIdx].visible, true);
   assert.equal(sparkPool[coinMeshIdx].material.map, coinTex);
 });
+
+test("Cycle 05: 8-Element 3D spawnSpellCastEffect choreography & 20-flute broken column limestone drums (<45k tris)", async () => {
+  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+  const vfx = new SlashTrailAndParticleSystem(null);
+  const sirisPos = [0, 0, 1.15];
+  const titanPos = [0, 1.25, -1.10];
+
+  // 1. Verify all 8 canonical IB1 spells produce distinct 3D constructs, particles & shockwaves
+  const allSpells = ["fire", "ice", "shock", "poison", "light", "dark", "heal", "shield"];
+  for (const sp of allSpells) {
+    vfx.particles.length = 0;
+    vfx.shockwaves.length = 0;
+    vfx.spellConstructs.length = 0;
+    vfx.spawnSpellCastEffect(sp, sirisPos, titanPos);
+
+    assert.ok(vfx.particles.length >= 20, `Expected >= 20 particles for spell "${sp}", got ${vfx.particles.length}`);
+    assert.ok(vfx.shockwaves.length >= 1, `Expected >= 1 shockwave/halo ring for spell "${sp}"`);
+
+    if (sp === "shock") {
+      const arcs = vfx.spellConstructs.filter((c) => c.kind === "lightning_arc");
+      assert.equal(arcs.length, 3, "Shock spell must spawn 3 zig-zagging 3D arc-lightning bolts");
+    } else if (sp === "light") {
+      assert.ok(vfx.spellConstructs.some((c) => c.kind === "solar_pillar"), "Light spell must spawn vertical 3D solar pillar");
+      assert.equal(vfx.shockwaves.length, 2, "Light spell must spawn both ground ring and elevated gold halo");
+    } else if (sp === "dark") {
+      assert.ok(vfx.spellConstructs.some((c) => c.kind === "void_sphere"), "Dark spell must spawn 3D void implosion sphere");
+      const darkVoid0 = vfx.particles.filter((p) => p.spellId === "dark");
+      const meanR0 = darkVoid0.reduce((s, p) => s + Math.hypot(p.x - titanPos[0], p.y - titanPos[1], p.z - titanPos[2]), 0) / darkVoid0.length;
+      vfx.update(0.15, 0.15);
+      const darkVoid1 = vfx.particles.filter((p) => p.spellId === "dark");
+      const meanR1 = darkVoid1.reduce((s, p) => s + Math.hypot(p.x - titanPos[0], p.y - titanPos[1], p.z - titanPos[2]), 0) / darkVoid1.length;
+      assert.ok(meanR1 < meanR0 - 0.35, `Dark void particles must implode inward toward target (${meanR0} -> ${meanR1})`);
+    } else if (sp === "heal") {
+      const s0 = vfx.particles.filter((p) => p.helixStrand === 0);
+      const s1 = vfx.particles.filter((p) => p.helixStrand === 1);
+      assert.ok(s0.length >= 12 && s1.length >= 12, "Heal spell must spawn intertwined emerald & gold double-helix strands");
+      const yBefore = s0[0].y;
+      const aBefore = s0[0].helixAngle;
+      vfx.update(0.16, 0.16);
+      assert.ok(s0[0].y > yBefore + 0.20 && s0[0].helixAngle > aBefore + 0.8, "Heal double-helix must spiral upward around Siris");
+    } else if (sp === "shield") {
+      assert.ok(vfx.spellConstructs.some((c) => c.kind === "hex_ward"), "Shield spell must spawn 3D hexagonal Aegis ward construct");
+    } else if (sp === "ice") {
+      const lances = vfx.particles.filter((p) => p.mode === 2);
+      assert.ok(lances.length >= 16, "Ice spell must spawn >= 16 crystalline frost-shard lances");
+    } else if (sp === "poison") {
+      const miasma = vfx.particles.filter((p) => p.mode === 4 && p.size >= 0.11);
+      assert.ok(miasma.length >= 20, "Poison spell must spawn billowing toxic emerald miasma clouds");
+    }
+  }
+
+  // 2. Verify Three.js _syncThreeSlashRibbonsAndParticles updates 3D lightning_arc, solar_pillar & hex_ward meshes cleanly
+  const threeCamera = new THREE.PerspectiveCamera(47, 932 / 430, 0.1, 100);
+  threeCamera.position.set(0.8, 1.4, 2.8);
+  threeCamera.lookAt(0, 1.2, -1.1);
+  threeCamera.updateMatrixWorld();
+
+  const arcGeom = new THREE.BufferGeometry();
+  arcGeom.setAttribute("position", new THREE.BufferAttribute(new Float32Array(10 * 3), 3));
+  const arcLine = new THREE.Line(arcGeom, new THREE.LineBasicMaterial({ transparent: true }));
+  const pillarMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 4.6, 12, 1, true), new THREE.MeshBasicMaterial({ transparent: true }));
+  const wardMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 1.68, 6, 1, true), new THREE.MeshBasicMaterial({ wireframe: true, transparent: true }));
+  const sphereMesh = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), new THREE.MeshBasicMaterial({ wireframe: true, transparent: true }));
+
+  vfx.particles.length = 0;
+  vfx.spellConstructs.length = 0;
+  vfx.spawnSpellCastEffect("shock", [0, 1.1, 1.15], [0, 1.25, -1.10]);
+  vfx.spawnSpellCastEffect("light", [0, 1.1, 1.15], [0, 1.25, -1.10]);
+  vfx.spawnSpellCastEffect("shield", [0, 0, 1.15], [0, 1.25, -1.10]);
+  vfx.update(0.08, 0.08);
+
+  InfinityBladeRenderer.prototype._syncThreeSlashRibbonsAndParticles.call({
+    vfx,
+    threeCamera,
+    vfxGroup: new THREE.Group(),
+    _ribbonMeshes: new Map(),
+    _radialGlowTex: buildRadialGlowTexture(64),
+    _streakLanceTex: buildStreakLanceTexture(64),
+    _ribbonFeatherTex: buildRadialGlowTexture(64),
+    _sparkPool: [],
+    _spellArcPool: [arcLine],
+    _spellPillarMesh: pillarMesh,
+    _spellWardMesh: wardMesh,
+    _spellSphereMesh: sphereMesh,
+  });
+  assert.equal(arcLine.visible, true, "3D Shock zig-zag lightning bolt Line must be visible");
+  assert.equal(pillarMesh.visible, true, "3D Light solar pillar beam Mesh must be visible");
+  assert.equal(wardMesh.visible, true, "3D Shield hexagonal Aegis ward Mesh must be visible");
+
+  // 3. Verify NODE_11 Throne Room includes `fluted_ashlar_stone` 20-flute broken column drum and stays < 45k tris
+  const n11Buf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/arenas/node_11_throne_room.glb"));
+  const n11Parsed = parseGLB(n11Buf.buffer.slice(n11Buf.byteOffset, n11Buf.byteOffset + n11Buf.byteLength));
+  const matNames = n11Parsed.materials.map((m) => m.name);
+  assert.ok(matNames.includes("fluted_ashlar_stone"), `Expected fluted_ashlar_stone in NODE_11, got ${matNames.join(",")}`);
+  let n11Tris = 0;
+  for (const m of n11Parsed.meshes) {
+    for (const pr of m.primitives) n11Tris += pr.indices.length / 3;
+  }
+  assert.ok(n11Tris < 45000, `Expected NODE_11 < 45,000 tris, got ${n11Tris}`);
+});

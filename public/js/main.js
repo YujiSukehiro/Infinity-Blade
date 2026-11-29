@@ -90,6 +90,8 @@ import {
   CombatFSM,
   ArenaTitanController,
   resolveWeaponWeightProfile,
+  STRIKE_CLIP_APEX_SPECS,
+  resolveStrikeApexSpec,
 } from './combat/combat_fsm.js';
 
 /* -------------------------------------------------------------------------- */
@@ -189,6 +191,14 @@ export function createProceduralFallbackParsedGLB(label = 'fallback') {
     Equip_Helm_Check: 0.90,
     Equip_Ring_Check: 0.95,
     Use_Potion_Drink: 1.30,
+    Combo_Finish_Huge: 1.25,
+    Combo_Finish_Mega: 1.38,
+    Combo_Finish_Ultra: 1.55,
+    Super_Strike: 1.85,
+    Raidriar_Helio_Tempest: 1.68,
+    ZeroMech_Hydraulic_Slam: 1.82,
+    Archarin_Mirror_Fury: 1.62,
+    Giant_Overhead_Smash: 1.58,
   };
   const clipNames = [
     'Idle_Combat', 'Idle_Exploration', 'Idle_Store_Portrait',
@@ -198,11 +208,14 @@ export function createProceduralFallbackParsedGLB(label = 'fallback') {
     'Equip_Helm_Check', 'Equip_Ring_Check', 'Use_Potion_Drink',
     'Slash_L2R', 'Slash_R2L', 'Slash_U2D', 'Slash_D2U',
     'Slash_UL2DR', 'Slash_UR2DL', 'Slash_DL2UR', 'Slash_DR2UL',
-    'Combo_Finish_Heavy', 'Stab_Thrust', 'Dodge_Left', 'Dodge_Right',
+    'Combo_Finish_Heavy', 'Combo_Finish_Huge', 'Combo_Finish_Mega', 'Combo_Finish_Ultra',
+    'Super_Strike', 'Stab_Thrust', 'Dodge_Left', 'Dodge_Right',
     'Block_Idle', 'Block_Impact', 'Block_Impact_Light', 'Shield_Break_Stagger',
     'Parry_Deflect', 'Parry_Left', 'Parry_Right', 'Stepback_Retreat',
     'Attack_Shield_Bash', 'Attack_Kick_Roundhouse', 'Attack_Punch_Backhand',
-    'Giant_Foot_Stomp', 'Giant_Pillar_Sweep', 'Dual_Cross_Scissor', 'GodKing_Infinity_Flurry',
+    'Giant_Foot_Stomp', 'Giant_Pillar_Sweep', 'Giant_Overhead_Smash',
+    'Dual_Cross_Scissor', 'GodKing_Infinity_Flurry',
+    'Raidriar_Helio_Tempest', 'ZeroMech_Hydraulic_Slam', 'Archarin_Mirror_Fury',
     'Dizzy_Stun_Open', 'Blade_Clash_Loop', 'Super_Activation',
     'Magic_Cast_Rune', 'Hit_React', 'Death_Collapse',
   ];
@@ -291,7 +304,10 @@ export class HeadlessSceneRenderer {
       trails: new Map(),
       particles: [],
       pushBladeSample: (key, base, tip, t, paletteKey) => {
-        this.vfx.trails.set(key, { base: [...base], tip: [...tip], t, paletteKey });
+        const prev = this.vfx.trails.get(key);
+        const samples = prev?.samples ? prev.samples : [];
+        samples.push({ base: [...base], tip: [...tip], time: t });
+        this.vfx.trails.set(key, { base: [...base], tip: [...tip], t, paletteKey, samples });
       },
       clearTrail: (key) => {
         if (key) this.vfx.trails.delete(key);
@@ -301,6 +317,9 @@ export class HeadlessSceneRenderer {
       spawnBloodAndArmorHit: () => {},
       spawnShieldShatter: () => {},
       spawnElementalBurst: () => {},
+      spawnSpellCastEffect: () => {},
+      spawnGroundShockwave: () => {},
+      spawnLootFountain: () => {},
     };
   }
 
@@ -760,20 +779,29 @@ export function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
   candidates.push('Slash_L2R', 'Intro_Taunt');
 
   let clipDur = 0.95;
-  if (titanInst?.parsed?.animations) {
+  let matchedClipName = candidates[0] || 'Slash_L2R';
+  const animPool = titanInst?.animations || titanInst?.parsed?.animations || null;
+  if (Array.isArray(animPool)) {
     for (const cName of candidates) {
-      const found = titanInst.parsed.animations.find(
+      const found = animPool.find(
         (a) => a.name === cName || a.name === cName.replace('_Diag_', '_')
       );
       if (found && found.duration > 0.1) {
         clipDur = found.duration;
+        matchedClipName = found.name;
         break;
       }
     }
   }
+  const apexSpec = resolveStrikeApexSpec(matchedClipName);
+  // Use exact forward-kinematics `apexFrac` on full `.glb` clips (`> 0.80s`) so the Titan's 3D blade
+  // reaches 100% forward extension right at hurtbox impact (`0.60` on uniform `0.60s` headless fallback clips).
+  const apexFrac = clipDur > 0.80 ? apexSpec.apexFrac : 0.60;
   const windupSec = Math.max(0.22, swing.scaledWindupSec ?? swing.windupDurationSec ?? 0.55);
-  const speed = clamp((clipDur * 0.60) / windupSec, 0.35, 2.15);
-  return { candidates, speed };
+  const activeHalfLeadSec = clipDur > 0.80 ? Math.min(0.05, (swing.activeWindowSec ?? 0.0) * 0.5) : 0.0;
+  const impactTargetSec = windupSec + activeHalfLeadSec;
+  const speed = clamp((clipDur * apexFrac) / impactTargetSec, 0.35, 2.25);
+  return { candidates, speed, matchedClipName, apexFrac, clipDurationSec: clipDur };
 }
 
 function resolveParryClipCandidates(evt) {
@@ -944,6 +972,8 @@ export class InfinityBladeGame {
     this.playerLungePeakM = 0.32;
     this.hitstopTimerSec = 0;
     this._lastTelegraphGlint = null;
+    this._lastStrikeApexSync = null;
+    this._lastSpellCastVfx = null;
     this._groundShockwavesTriggered = 0;
     this._pvpTitanTrailRemainSec = 0;
     this.titanLungeSpring = new SpringDamper1D(0, 0.80, 16.0);
@@ -2282,6 +2312,176 @@ export class InfinityBladeGame {
     return mid;
   }
 
+  /**
+   * Deterministic CPU + Three.js `AnimationMixer` clip time seeker so 3D weapon bones,
+   * hurtboxes, and attached equipment world matrices match exact keyframe timestamps!
+   */
+  _seekActorClipTime(inst, targetTimeSec) {
+    if (!inst || !inst.activeAnim) return 0;
+    const dur = Math.max(0.05, inst.activeAnim.duration || 0.60);
+    const t = clamp(targetTimeSec, 0.0, Math.max(0.0, dur - 0.02));
+    inst.animTime = t;
+    inst._blendDuration = 0;
+    inst._blendFromTranslations = null;
+    inst._blendFromRotations = null;
+    inst._oneShotCompletedPendingIdle = false;
+    inst._sampleAnimation?.(inst.activeAnim, t);
+    inst.updateMatrices?.();
+
+    if (inst._threeActiveAction) {
+      inst._threeActiveAction.time = t;
+      inst._threeMixer?.update?.(0);
+      if (inst._threeRoot) {
+        inst._threeRoot.position.set(inst.position[0], inst.position[1], inst.position[2]);
+        inst._threeRoot.quaternion.set(inst.rotation[0], inst.rotation[1], inst.rotation[2], inst.rotation[3]);
+        inst._threeRoot.scale.set(inst.scale[0], inst.scale[1], inst.scale[2]);
+        inst._threeRoot.updateMatrixWorld?.(true);
+        if (typeof this.renderer?._syncThreeAttachmentForInstance === 'function') {
+          for (const att of inst.attachments.values()) {
+            this.renderer._syncThreeAttachmentForInstance(inst, inst._threeRoot, att);
+          }
+        }
+      }
+    }
+    return t;
+  }
+
+  /**
+   * Cycle 05 3D Blade-to-Hurtbox Apex Frame Sync (`Slash_*`, `Combo_Finish_*`, `Stab_Thrust`, `Super_Strike`):
+   *   1. Steps Siris forward into strike lunge (`targetLungeM`) immediately,
+   *   2. Starts the strike clip & pre-seeds 4 Catmull-Rom 3D slash-ribbon arc samples across `[leadFrac..apexFrac]`,
+   *   3. Leaves Siris posed right at maximum 3D blade extension (`apexFrac`) during hitstop freeze,
+   *   4. Computes exact 3D blade-to-hurtbox contact coordinates from the live apex-extended 3D sword!
+   */
+  _syncPlayerStrikeApexAndContact({
+    clips,
+    speed = 1.20,
+    lungeTargetM = 0.32,
+    lungeHoldSec = 0.26,
+    visualHitstopSec = 0.028,
+    wpnSpec = null,
+    wpnWeight = null,
+    dbTitan = null,
+    useAltApex = false,
+  } = {}) {
+    const siris = this.sceneActors.siris;
+    this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, lungeHoldSec);
+    this.playerLungePeakM = lungeTargetM;
+    this.playerLungeSpring.target = lungeTargetM;
+    this.playerLungeSpring.value = Math.max(this.playerLungeSpring.value, lungeTargetM * 0.88);
+
+    const cam = this.renderer?.camera;
+    if (siris && cam) {
+      const pFwd = cam.playerForward || [0, 0, -1];
+      const pRight = cam.playerRight || [1, 0, 0];
+      const latOffset = this.playerLateralSpring?.value || 0;
+      const pLunge = this.playerLungeSpring.value;
+      const sp = [
+        this.combatPlayerAnchor[0] + pRight[0] * latOffset + pFwd[0] * pLunge,
+        this.combatPlayerAnchor[1],
+        this.combatPlayerAnchor[2] + pRight[2] * latOffset + pFwd[2] * pLunge,
+      ];
+      const sYaw = computeYawFacing(this.combatPlayerAnchor, this.combatTitanAnchor);
+      siris.setTransform(sp, Quat.setAxisAngle(Quat.create(), [0, 1, 0], sYaw), 1.0);
+    }
+
+    playBestClip(siris, clips, { loop: false, speed, restart: true, crossFade: 0.04 });
+
+    let apexFrac = 0.40;
+    let animTimeSec = 0;
+    let bladeTipWorld = null;
+    if (siris?.activeAnim) {
+      const spec = resolveStrikeApexSpec(siris.activeAnim.name);
+      apexFrac = useAltApex && spec.altApexFrac ? spec.altApexFrac : spec.apexFrac;
+      const leadFrac = clamp(
+        useAltApex && spec.altApexFrac ? spec.altApexFrac - 0.14 : spec.leadFrac,
+        0.0,
+        Math.max(0.0, apexFrac - 0.04)
+      );
+      const dur = Math.max(0.10, siris.activeAnim.duration || 0.60);
+      const bladeLen = wpnSpec?.visualRecipe?.length ?? 1.15;
+      const spanScale = wpnWeight?.ribbonSpanScale ?? 1.05;
+      const paletteKey = resolveTrailPaletteKey(wpnSpec);
+      const nowSec = this.renderer?.elapsedTime ?? 0;
+
+      // Pre-seed 4 Catmull-Rom 3D sword ribbon samples from `leadFrac -> apexFrac` so the full
+      // sweeping slash ribbon arc leading into the blade edge renders on Frame 0 of impact & hitstop!
+      const sweepSamples = 4;
+      for (let s = 0; s <= sweepSamples; s += 1) {
+        const u = s / sweepSamples;
+        const frac = leadFrac + (apexFrac - leadFrac) * u;
+        animTimeSec = this._seekActorClipTime(siris, dur * frac);
+        const [rawBase, rawTip] = siris.getWeaponBladeSegmentWorld(bladeLen);
+        if (s === sweepSamples) {
+          bladeTipWorld = [rawTip[0], rawTip[1], rawTip[2]];
+        }
+        if (this.renderer?.vfx?.pushBladeSample) {
+          const [scaledBase, scaledTip] = computeScaledRibbonSegment(rawBase, rawTip, spanScale);
+          const sampleTime = nowSec - (1.0 - u) * 0.075;
+          this.renderer.vfx.pushBladeSample('player_sword', scaledBase, scaledTip, sampleTime, paletteKey);
+        }
+      }
+    }
+
+    if (visualHitstopSec > 0) {
+      this.hitstopTimerSec = Math.max(this.hitstopTimerSec, visualHitstopSec);
+      if (this.renderer?.camera) {
+        this.renderer.camera.hitstopRemaining = Math.max(
+          this.renderer.camera.hitstopRemaining || 0,
+          visualHitstopSec
+        );
+      }
+    }
+
+    const apexContactPos = this._compute3DContactPoint('player_to_titan', dbTitan);
+    this._lastStrikeApexSync = {
+      actor: 'siris',
+      clipName: siris?.activeAnim?.name || null,
+      apexFrac,
+      animTimeSec,
+      lungeM: this.playerLungeSpring.value,
+      bladeTipWorld,
+      contactPos: [apexContactPos[0], apexContactPos[1], apexContactPos[2]],
+      hitstopSec: visualHitstopSec,
+    };
+    return apexContactPos;
+  }
+
+  /**
+   * Syncs a Titan's active attack clip (`Raidriar_Helio_Tempest`, `ZeroMech_Hydraulic_Slam`,
+   * `Archarin_Mirror_Fury`, `Slash_*`, etc.) to its forward 3D blade apex on hurtbox/shield impact!
+   */
+  _syncTitanStrikeApexAndContact(dbTitan = null, visualHitstopSec = 0) {
+    const titan = this.sceneActors.titan;
+    const cam = this.renderer?.camera;
+    if (titan && cam) {
+      this.titanLungeSpring.target = Math.max(this.titanLungeSpring.target, 0.30);
+      this.titanLungeSpring.value = Math.max(this.titanLungeSpring.value, 0.28);
+      const pFwd = cam.playerForward || [0, 0, -1];
+      const tp = [
+        this.combatTitanAnchor[0] - pFwd[0] * this.titanLungeSpring.value,
+        this.combatTitanAnchor[1],
+        this.combatTitanAnchor[2] - pFwd[2] * this.titanLungeSpring.value,
+      ];
+      const tYaw = computeYawFacing(this.combatTitanAnchor, this.combatPlayerAnchor);
+      titan.setTransform(tp, Quat.setAxisAngle(Quat.create(), [0, 1, 0], tYaw), 1.0);
+    }
+    if (titan?.activeAnim && !titan.animLoop) {
+      const spec = resolveStrikeApexSpec(titan.activeAnim.name);
+      const dur = Math.max(0.10, titan.activeAnim.duration || 0.60);
+      const apexFrac = dur > 0.80 ? spec.apexFrac : 0.60;
+      this._seekActorClipTime(titan, dur * apexFrac);
+    }
+    if (visualHitstopSec > 0 && this.renderer?.camera) {
+      this.hitstopTimerSec = Math.max(this.hitstopTimerSec, visualHitstopSec);
+      this.renderer.camera.hitstopRemaining = Math.max(
+        this.renderer.camera.hitstopRemaining || 0,
+        visualHitstopSec
+      );
+    }
+    return this._compute3DContactPoint('titan_to_player', dbTitan);
+  }
+
   _onCombatEvent(evt, dbTitan) {
     const siris = this.sceneActors.siris;
     const titan = this.sceneActors.titan;
@@ -2617,24 +2817,37 @@ export class InfinityBladeGame {
           }
         } else if (b.includes('Blocked')) {
           tone = 'silver';
+          const blockContact = this._syncTitanStrikeApexAndContact(dbTitan, 0.036);
           this.audio.playSFX('shield_block_thud');
           this.ui?.combatHUD.flashShieldImpact();
           playBestClip(siris, ['Block_Impact'], { loop: false, restart: true });
+          this.renderer.vfx.spawnParrySparks(blockContact, [0, 0.5, 0.85], 20);
           this.renderer.camera.setState(CAMERA_STATES.BLOCK_IMPACT, { shieldDrain: 1, shieldBroken: false });
         } else if (b.includes('Shield Broken')) {
           tone = 'crimson';
+          const breakContact = this._syncTitanStrikeApexAndContact(dbTitan, 0.075);
           this.audio.playSFX('shield_shatter');
           playBestClip(siris, ['Shield_Break_Stagger'], { loop: false, restart: true });
-          this.renderer.vfx.spawnShieldShatter(contactPos);
+          this.renderer.vfx.spawnShieldShatter(breakContact);
           this.renderer.camera.setState(CAMERA_STATES.BLOCK_IMPACT, { shieldBroken: true });
         } else if (b === 'Scratch!') {
           tone = 'silver';
-          this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.22);
+          this.renderer?.vfx?.clearTrail?.('player_sword');
           const scrClip = evt.animClip || DIR_ANIM_CLIPS[(evt.dir ?? 0) & 7] || 'Slash_L2R';
+          const scrSpec = ITEMS_BY_ID[wpnId];
+          const scrContact = this._syncPlayerStrikeApexAndContact({
+            clips: [scrClip, 'Slash_L2R'],
+            speed: 1.35 * wpnWeightBanner.clipSpeedScale,
+            lungeTargetM: 0.28,
+            lungeHoldSec: 0.22,
+            visualHitstopSec: 0.022,
+            wpnSpec: scrSpec,
+            wpnWeight: wpnWeightBanner,
+            dbTitan,
+          });
           this.audio.playSFX('slash_whoosh', { weaponId: wpnId });
           this.audio.playSFX('hit_flesh_armor', { weaponId: wpnId });
-          playBestClip(siris, [scrClip, 'Slash_L2R'], { loop: false, speed: 1.35, restart: true });
-          this.renderer.vfx.spawnParrySparks(contactPos, [0, 1, 0], 18);
+          this.renderer.vfx.spawnParrySparks(scrContact, [0, 1, 0], 18);
           if (evt.damage) {
             this.ui?.combatHUD.showDamageNumber(evt.damage, { element: evt.weaponElement });
           }
@@ -2652,9 +2865,23 @@ export class InfinityBladeGame {
           this.audio.playSFX('hit_ultra');
         } else if (b === 'Stab!') {
           tone = 'cyan';
-          this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.28);
+          this.renderer?.vfx?.clearTrail?.('player_sword');
+          const stabWpnSpec = ITEMS_BY_ID[wpnId];
+          const stabHitstop = +((wpnWeightBanner.baseHitstopSec ?? 0.058) * 1.12).toFixed(3);
+          const stabContact = this._syncPlayerStrikeApexAndContact({
+            clips: ['Stab_Thrust'],
+            speed: 1.15 * wpnWeightBanner.clipSpeedScale,
+            lungeTargetM: 0.38,
+            lungeHoldSec: 0.30,
+            visualHitstopSec: stabHitstop,
+            wpnSpec: stabWpnSpec,
+            wpnWeight: wpnWeightBanner,
+            dbTitan,
+          });
           this.audio.playSFX('stab_pierce');
-          playBestClip(siris, ['Stab_Thrust'], { loop: false, speed: 1.15, restart: true });
+          this.renderer.vfx.spawnParrySparks(stabContact, [0, 0.35, 0.92], 34);
+          this.renderer.vfx.spawnBloodAndArmorHit(stabContact, [0, 0.2, -1], 2);
+          this.renderer.triggerContactFlash(stabContact);
         } else if (b === 'SUPER READY!') {
           tone = 'cyan';
           this.audio.playSFX('super_ready');
@@ -2668,17 +2895,18 @@ export class InfinityBladeGame {
       case 'PLAYER_SLASH_HIT': {
         this.renderer?.vfx?.clearTrail?.('player_sword');
         const finSpec = evt.finisherSpec || null;
-        const wpnWeight = evt.weightProfile || resolveWeaponWeightProfile(ITEMS_BY_ID[wpnId]);
+        const wpnSpecHit = ITEMS_BY_ID[wpnId];
+        const wpnWeight = evt.weightProfile || resolveWeaponWeightProfile(wpnSpecHit);
         const isFinisher = Boolean(evt.combo?.isFinisher);
         const tierRank = finSpec?.tierRank || evt.combo?.tierRank || 1;
-        this.playerLungeHoldSec = Math.max(
-          this.playerLungeHoldSec,
-          finSpec ? finSpec.lungeHoldSec : 0.26
-        );
-        this.playerLungePeakM = finSpec ? finSpec.lungeTargetM : 0.32;
-        if (finSpec && !evt.inSuperFlurry) {
-          this.hitstopTimerSec = Math.max(this.hitstopTimerSec, finSpec.hitstopSec);
-        }
+        const lungeTargetM = finSpec ? finSpec.lungeTargetM : (evt.inSuperFlurry ? 0.38 : 0.32);
+        const lungeHoldSec = finSpec ? finSpec.lungeHoldSec : 0.26;
+        const baseHs = wpnWeight.baseHitstopSec ?? 0.058;
+        const visualHitstopSec = finSpec && !evt.inSuperFlurry
+          ? finSpec.hitstopSec
+          : evt.inSuperFlurry
+            ? +(baseHs * 0.72).toFixed(3)
+            : +(baseHs * 0.48).toFixed(3);
 
         const slashDirX = DIR_VECTORS[evt.dir]?.x || 0;
         const pan = slashDirX * 0.65;
@@ -2704,7 +2932,20 @@ export class InfinityBladeGame {
             ? (tierRank >= 3 ? 1.02 : tierRank === 2 ? 1.12 : 1.20)
             : 1.25;
         const sirisClipSpeed = baseClipSpd * (wpnWeight.clipSpeedScale ?? 1.0);
-        playBestClip(siris, sirisClips, { loop: false, speed: sirisClipSpeed, restart: true });
+
+        // Pose Siris at exact 3D blade-extension apex, pre-seed Catmull-Rom ribbon arc, sync hitstop,
+        // and compute 3D hurtbox contact point directly from the extended blade!
+        const apexContactPos = this._syncPlayerStrikeApexAndContact({
+          clips: sirisClips,
+          speed: sirisClipSpeed,
+          lungeTargetM,
+          lungeHoldSec,
+          visualHitstopSec,
+          wpnSpec: wpnSpecHit,
+          wpnWeight,
+          dbTitan,
+          useAltApex: Boolean(evt.inSuperFlurry && (evt.combo?.hitNumber ?? 1) % 2 === 0),
+        });
 
         if (isFinisher && tierRank >= 2) {
           playBestClip(titan, ['Hit_React_Heavy', 'Hit_React', 'Hit_React_Light'], {
@@ -2719,18 +2960,18 @@ export class InfinityBladeGame {
           playBestClip(titan, ['Hit_React', 'Hit_React_Light'], { loop: false, speed: 1.0, restart: true });
         }
 
-        this.renderer.vfx.spawnBloodAndArmorHit(contactPos, [pan, 0.2, -1], tierRank);
+        this.renderer.vfx.spawnBloodAndArmorHit(apexContactPos, [pan, 0.2, -1], tierRank);
 
         // Bespoke Hero & Novelty Weapon Impact Signatures (`wpn_43`, `wpn_30`, `wpn_35`)
         if (wpnWeight.specialFeedback === 'INFINITY_AEGIS') {
-          this.renderer.vfx.spawnElementalBurst(contactPos, 'infinity');
+          this.renderer.vfx.spawnElementalBurst(apexContactPos, 'infinity');
         } else if (wpnWeight.specialFeedback === 'BALLOON_BOUNCE') {
-          this.renderer.vfx.spawnElementalBurst(contactPos, 'rainbow');
+          this.renderer.vfx.spawnElementalBurst(apexContactPos, 'rainbow');
           if (this.titanLungeSpring) this.titanLungeSpring.vel -= 0.85;
           if (isFinisher) this.ui?.combatHUD.showCallout('SQUEAK!', 'cyan');
         } else if (wpnWeight.specialFeedback === 'FINGER_POKE') {
-          this.renderer.vfx.spawnElementalBurst(contactPos, 'drain');
-          const pokeGround = [contactPos[0], (titan?.position?.[1] ?? 0) + 0.03, contactPos[2]];
+          this.renderer.vfx.spawnElementalBurst(apexContactPos, 'drain');
+          const pokeGround = [apexContactPos[0], (titan?.position?.[1] ?? 0) + 0.03, apexContactPos[2]];
           this._groundShockwavesTriggered += 1;
           this.renderer?.vfx?.spawnGroundShockwave?.(pokeGround, {
             radius: isFinisher ? 1.80 : 1.15,
@@ -2741,13 +2982,13 @@ export class InfinityBladeGame {
 
         if (finSpec) {
           // `gold_01_combat_finisher_flourish.jpg`: radial steel impact burst (`42 / 64 / 88` lances) + contact flare
-          this.renderer.vfx.spawnParrySparks(contactPos, [pan, 0.35, 0.85], finSpec.sparkCount);
-          this.renderer.triggerContactFlash(contactPos);
+          this.renderer.vfx.spawnParrySparks(apexContactPos, [pan, 0.35, 0.85], finSpec.sparkCount);
+          this.renderer.triggerContactFlash(apexContactPos);
           if (tierRank >= 3) {
-            this.renderer.vfx.spawnElementalBurst(contactPos, evt.damage.weaponElement || 'infinity');
+            this.renderer.vfx.spawnElementalBurst(apexContactPos, evt.damage.weaponElement || 'infinity');
           }
           if (tierRank >= 2) {
-            const groundPos = [contactPos[0], (titan?.position?.[1] ?? 0) + 0.03, contactPos[2]];
+            const groundPos = [apexContactPos[0], (titan?.position?.[1] ?? 0) + 0.03, apexContactPos[2]];
             this._groundShockwavesTriggered += 1;
             this.renderer?.vfx?.spawnGroundShockwave?.(groundPos, {
               radius: tierRank >= 3 ? 2.15 : 1.45,
@@ -2756,7 +2997,9 @@ export class InfinityBladeGame {
             });
           }
         } else if (evt.inSuperFlurry) {
-          const superGround = [contactPos[0], (titan?.position?.[1] ?? 0) + 0.03, contactPos[2]];
+          this.renderer.vfx.spawnParrySparks(apexContactPos, [pan, 0.35, 0.85], 36);
+          this.renderer.triggerContactFlash(apexContactPos);
+          const superGround = [apexContactPos[0], (titan?.position?.[1] ?? 0) + 0.03, apexContactPos[2]];
           this._groundShockwavesTriggered += 1;
           this.renderer?.vfx?.spawnGroundShockwave?.(superGround, {
             radius: 1.65,
@@ -2803,16 +3046,23 @@ export class InfinityBladeGame {
 
       case 'PLAYER_HIT': {
         this.audio.playSFX('hit_flesh_armor');
-        playBestClip(siris, ['Hit_React', 'Hit_React_Heavy'], { loop: false });
         const hitSw = this.combatFSM?.currentSwing;
-        if (
+        const isHeavyTitanImpact = Boolean(
           hitSw &&
-          (hitSw.isChop ||
-            hitSw.attackCategory === 'WEAPON_HEAVY' ||
-            hitSw.attackCategory === 'GRAB_BITE' ||
-            hitSw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE')
-        ) {
-          const slamGround = [contactPos[0], (siris?.position?.[1] ?? 0) + 0.03, contactPos[2]];
+            (hitSw.isChop ||
+              hitSw.attackCategory === 'WEAPON_HEAVY' ||
+              hitSw.attackCategory === 'GRAB_BITE' ||
+              hitSw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE')
+        );
+        const titanHitContact = this._syncTitanStrikeApexAndContact(
+          dbTitan,
+          isHeavyTitanImpact ? 0.058 : 0.032
+        );
+        playBestClip(siris, [isHeavyTitanImpact ? 'Hit_React_Heavy' : 'Hit_React', 'Hit_React'], { loop: false });
+        this.renderer.vfx.spawnBloodAndArmorHit(titanHitContact, [0, 0.2, 1], isHeavyTitanImpact ? 2 : 1);
+        if (isHeavyTitanImpact) {
+          this.renderer.triggerContactFlash(titanHitContact);
+          const slamGround = [titanHitContact[0], (siris?.position?.[1] ?? 0) + 0.03, titanHitContact[2]];
           this._groundShockwavesTriggered += 1;
           this.renderer?.vfx?.spawnGroundShockwave?.(slamGround, {
             radius: 1.90,
@@ -2842,15 +3092,65 @@ export class InfinityBladeGame {
         break;
       }
 
+      case 'MAGIC_CAST_SUCCESS':
       case 'MAGIC_CAST': {
-        const cue = `magic_cast_${evt.spellId}`;
+        if (evt.type === 'MAGIC_CAST' && evt.emittedSuccessCompanion) {
+          break;
+        }
+        const spellId = String(evt.spellId || 'fire').toLowerCase();
+        const isSelfSpell = spellId === 'heal' || spellId === 'shield';
+        const cue = `magic_cast_${spellId}`;
         this.audio.playSFX(cue);
-        playBestClip(siris, ['Magic_Cast_Rune'], { loop: false });
-        this.renderer.vfx.spawnElementalBurst(contactPos, evt.spellId);
-        if (evt.spellId === 'heal' && evt.healedHP) {
+        playBestClip(siris, ['Magic_Cast_Rune'], { loop: false, restart: true });
+        if (siris?.activeAnim) {
+          const castApex = resolveStrikeApexSpec('Magic_Cast_Rune');
+          this._seekActorClipTime(siris, (siris.activeAnim.duration || 0.95) * castApex.apexFrac);
+        }
+
+        const pFwd = this.renderer?.camera?.playerForward || [0, 0, -1];
+        const sPos = siris?.position || this.combatPlayerAnchor || [0, 0, 1.025];
+        const sirisCastOrigin = [
+          sPos[0] + pFwd[0] * (isSelfSpell ? 0.0 : 0.24),
+          (sPos[1] ?? 0) + 1.15,
+          sPos[2] + pFwd[2] * (isSelfSpell ? 0.0 : 0.24),
+        ];
+
+        const tid = dbTitan?.id || this.combatFSM?.titan?.id || this.currentEncounterSpec?.titanId || null;
+        const tScale = dbTitan?.scale ?? (tid ? getTitanById(tid)?.scale : 1.0) ?? 1.0;
+        const tPos = titan?.position || this.combatTitanAnchor || [0, 0, -1.025];
+        let titanChestPos = [tPos[0], (tPos[1] ?? 0) + 1.28 * tScale, tPos[2]];
+        if (typeof titan?.getSocketWorldPosition === 'function') {
+          const chestPt = titan.getSocketWorldPosition(
+            'chest',
+            STAB_SOCKETS.chest?.localOffset || [0, 0.05, 0.16]
+          );
+          if (chestPt) {
+            titanChestPos = [chestPt[0], chestPt[1], chestPt[2]];
+          }
+        }
+
+        if (typeof this.renderer?.vfx?.spawnSpellCastEffect === 'function') {
+          this.renderer.vfx.spawnSpellCastEffect(spellId, sirisCastOrigin, titanChestPos);
+        } else {
+          this.renderer?.vfx?.spawnElementalBurst?.(
+            isSelfSpell ? sirisCastOrigin : titanChestPos,
+            spellId
+          );
+        }
+        this.renderer?.triggerContactFlash?.(isSelfSpell ? sirisCastOrigin : titanChestPos);
+        this._lastSpellCastVfx = {
+          spellId,
+          sirisCastOrigin,
+          titanChestPos,
+        };
+
+        if (!isSelfSpell && !evt.wasImmune && titan) {
+          playBestClip(titan, ['Hit_React', 'Hit_React_Light'], { loop: false, restart: true });
+        }
+        if (spellId === 'heal' && evt.healedHP) {
           this.ui?.combatHUD.showDamageNumber(evt.healedHP, { nx: 0.22, ny: 0.24, element: 'heal' });
         } else if (evt.upfrontDamage) {
-          this.ui?.combatHUD.showDamageNumber(evt.upfrontDamage, { element: evt.spellId });
+          this.ui?.combatHUD.showDamageNumber(evt.upfrontDamage, { element: spellId });
         }
         break;
       }

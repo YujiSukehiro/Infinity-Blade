@@ -1,0 +1,57 @@
+{
+  "totalIconsAudited": 156,
+  "fillRatioRange": [
+    0.7578,
+    0.8281
+  ],
+  "fillRatioMedian": 0.8008,
+  "clippedIconsCount": 0,
+  "failuresCount": 0,
+  "failures": [],
+  "byCategory": {
+    "weapon": {
+      "count": 54,
+      "fillMin": 0.8203,
+      "fillMax": 0.8281,
+      "minMarginPx": 22,
+      "clippedCount": 0
+    },
+    "shield": {
+      "count": 29,
+      "fillMin": 0.7969,
+      "fillMax": 0.8008,
+      "minMarginPx": 25,
+      "clippedCount": 0
+    },
+    "helmet": {
+      "count": 31,
+      "fillMin": 0.7812,
+      "fillMax": 0.7891,
+      "minMarginPx": 27,
+      "clippedCount": 0
+    },
+    "holiday": {
+      "count": 10,
+      "fillMin": 0.7852,
+      "fillMax": 0.7891,
+      "minMarginPx": 27,
+      "clippedCount": 0
+    },
+    "armor": {
+      "count": 9,
+      "fillMin": 0.8086,
+      "fillMax": 0.8242,
+      "minMarginPx": 21,
+      "clippedCount": 0
+    },
+    "ring": {
+      "count": 23,
+      "fillMin": 0.7578,
+      "fillMax": 0.7656,
+      "minMarginPx": 30,
+      "clippedCount": 0
+    }
+  },
+  "masterCatalogSheet": "build/previews/iter05_all_shop_icons_catalog.png",
+  "elapsedSec": 0.49
+}

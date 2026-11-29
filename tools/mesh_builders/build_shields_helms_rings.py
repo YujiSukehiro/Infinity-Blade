@@ -32,6 +32,7 @@ from build_weapons import (
     PREVIEWS_DIR,
     MatSpec,
     MultiMatGLBBuilder,
+    auto_frame_studio_icon,
     hex_to_rgb,
     hex_to_rgba,
     make_octahedron,
@@ -2619,18 +2620,19 @@ def render_shr_icons_and_sheets(
         t0 = time.perf_counter()
         ICONS_OUT_DIR.mkdir(parents=True, exist_ok=True)
         all_icon_targets = (
-            [(s["id"], 24.0, 12.0) for s in shields]
-            + [(h["id"], 28.0, 14.0) for h in helmets]
-            + [(hv["id"], 28.0, 14.0) for hv in holiday_variants]
-            + [(r["id"], 32.0, 24.0) for r in rings]
+            [(s["id"], 24.0, 12.0, 0.810) for s in shields]
+            + [(h["id"], 28.0, 14.0, 0.795) for h in helmets]
+            + [(hv["id"], 28.0, 14.0, 0.795) for hv in holiday_variants]
+            + [(r["id"], 32.0, 24.0, 0.775) for r in rings]
         )
-        for item_id, yaw, pitch in all_icon_targets:
+        for item_id, yaw, pitch, tgt_fill in all_icon_targets:
             scene = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / f"{item_id}.glb")
             dcs, bmin, bmax = scene.collect_posed_drawcalls(None, 0.0)
-            rgba = rprev.render_single_view(
-                dcs, bmin, bmax, 256, 256,
-                yaw_deg=yaw, pitch_deg=pitch, zoom=1.12, ssaa=2, transparent_bg=True,
+            rgba_hi = rprev.render_single_view(
+                dcs, bmin, bmax, 384, 384,
+                yaw_deg=yaw, pitch_deg=pitch, zoom=1.06, ssaa=2, transparent_bg=True,
             )
+            rgba = auto_frame_studio_icon(rgba_hi, out_size=256, target_fill=tgt_fill)
             Image.fromarray(rgba).save(ICONS_OUT_DIR / f"{item_id}.webp", format="WEBP", quality=92)
         print(f"[build_shields_helms_rings] Rendered all {len(all_icon_targets)} .webp icons in {time.perf_counter() - t0:.2f}s")
         # Build a 4x6 shop icon montage sheet across Weapons, Shields, Helms, Holiday Skins & Rings for visual sign-off!

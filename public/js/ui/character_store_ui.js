@@ -624,35 +624,59 @@ export class CharacterStoreUI {
       .join("");
 
     backdrop.innerHTML = `
-      <div class="ib-panel ib-panel-gold ib-modal-card" style="max-width:520px;">
-        <div style="font-family:var(--ib-font-display);font-weight:900;font-size:1.25rem;color:var(--ib-gold-bright);text-align:center;margin-bottom:12px;">
+      <div class="ib-panel ib-panel-gold ib-modal-card" style="max-width:670px;">
+        <div style="font-family:var(--ib-font-display);font-weight:900;font-size:1.1rem;color:var(--ib-gold-bright);text-align:center;letter-spacing:0.08em;margin-bottom:8px;">
           OPTIONS &amp; LINEAGE SETTINGS
         </div>
-        <div style="display:grid;gap:10px;font-size:0.84rem;margin-bottom:14px;">
-          <label style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="ib-settings-grid">
+          <label class="ib-settings-row">
             <span>MUSIC VOLUME</span>
             <input type="range" min="0" max="1" step="0.05" value="${s.musicVolume}" data-opt-music />
           </label>
-          <label style="display:flex;justify-content:space-between;align-items:center;">
+          <label class="ib-settings-row">
             <span>SOUND FX VOLUME</span>
             <input type="range" min="0" max="1" step="0.05" value="${s.sfxVolume}" data-opt-sfx />
           </label>
-          <label style="display:flex;justify-content:space-between;align-items:center;">
-            <span>DODGE BUTTON SIZE (${s.dodgeScale.toFixed(2)}x)</span>
+          <label class="ib-settings-row">
+            <span>DODGE SIZE (${s.dodgeScale.toFixed(2)}x)</span>
             <input type="range" min="0.75" max="1.50" step="0.05" value="${s.dodgeScale}" data-opt-dodge />
           </label>
-          <label style="display:flex;justify-content:space-between;align-items:center;">
-            <span>CHARACTER SAVE SLOT (v1.2)</span>
-            <select data-opt-slot style="background:#101824;color:#fff;border:1px solid var(--ib-bevel-gold);padding:4px 8px;border-radius:6px;">
+          <label class="ib-settings-row">
+            <span>SAVE SLOT (v1.2)</span>
+            <select data-opt-slot style="background:#101824;color:#fff;border:1px solid var(--ib-bevel-gold);padding:2px 6px;border-radius:5px;font-size:0.7rem;max-width:155px;">
               ${slotOptions}
             </select>
           </label>
         </div>
+        <div class="ib-controls-ref-card" data-controls-ref>
+          <div class="ib-controls-ref-header">
+            <span>TOUCH &amp; MAC CONTROLS REFERENCE</span>
+            <span style="color:var(--ib-shield-soft);font-size:0.62rem;">DUAL INPUT ACTIVE</span>
+          </div>
+          <div class="ib-controls-ref-cols">
+            <div class="ib-controls-col is-touch">
+              <div class="ib-controls-col-title">iPhone Touch</div>
+              <div class="ib-control-pair"><span class="ib-kbd">8-Way Swipe</span><span class="ib-control-action">Slash &amp; Parry</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd">Hold &lt; / &gt;</span><span class="ib-control-action">Dodge Left / Right</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd">Hold Shield</span><span class="ib-control-action">Center Shield Block</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd">Tap /// • ✶</span><span class="ib-control-action">Super • Draw Rune</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd">Tap Ring • Drag</span><span class="ib-control-action">Stab/Clash • Pan/Turn</span></div>
+            </div>
+            <div class="ib-controls-col is-mac">
+              <div class="ib-controls-col-title">Mac Keyboard &amp; Trackpad</div>
+              <div class="ib-control-pair"><span class="ib-kbd">Left-Drag</span><span class="ib-control-action">8-Way Slash/Parry</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">A</span><span class="ib-kbd">D</span></span><span class="ib-control-action">Dodge Left / Right</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">Shift</span><span class="ib-kbd">Right-Click</span></span><span class="ib-control-action">Hold Block</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">Space</span><span class="ib-kbd">E</span></span><span class="ib-control-action">Super/Stab/Clash • Magic</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd">Two-Finger Scroll</span><span class="ib-control-action">Pan / Turntable</span></div>
+            </div>
+          </div>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-          <button class="ib-btn ib-btn-gold" data-restart-bl1>RESTART BLOODLINE 1</button>
-          <button class="ib-btn" data-tutorial>REPLAY TUTORIAL</button>
-          <button class="ib-btn" data-credits>CREDITS</button>
-          <button class="ib-btn ib-btn-cyan" data-close-opt>DONE</button>
+          <button class="ib-btn ib-btn-gold" style="padding:6px 12px;font-size:0.74rem;" data-restart-bl1>RESTART BLOODLINE 1</button>
+          <button class="ib-btn" style="padding:6px 12px;font-size:0.74rem;" data-tutorial>REPLAY TUTORIAL</button>
+          <button class="ib-btn" style="padding:6px 12px;font-size:0.74rem;" data-credits>CREDITS</button>
+          <button class="ib-btn ib-btn-cyan" style="padding:6px 14px;font-size:0.74rem;" data-close-opt>DONE</button>
         </div>
       </div>
     `;

@@ -226,6 +226,63 @@ export function resolveWeaponWeightProfile(weapon = {}) {
 }
 
 /**
+ * Cycle 05 Forward-Kinematics 3D Blade-to-Hurtbox Apex Frame Sync Table:
+ * Maps every player directional `Slash_*` clip, 3-tier `Combo_Finish_*`, `Stab_Thrust`, `Super_Strike`,
+ * and Deathless Boss signature clip (`Raidriar_Helio_Tempest`, `ZeroMech_Hydraulic_Slam`, `Archarin_Mirror_Fury`)
+ * to its exact measured maximum forward 3D blade-extension fraction (`apexFrac = t_apex / clipDur`)
+ * and pre-apex ribbon sweep lead fraction (`leadFrac`).
+ */
+export const STRIKE_CLIP_APEX_SPECS = Object.freeze({
+  // 8-Way Player Directional Slashes (`siris_arm_01..09.glb`)
+  Slash_L2R: Object.freeze({ apexFrac: 0.175, leadFrac: 0.055, hitstopScale: 0.48 }),
+  Slash_R2L: Object.freeze({ apexFrac: 0.400, leadFrac: 0.285, hitstopScale: 0.48 }),
+  Slash_U2D: Object.freeze({ apexFrac: 0.383, leadFrac: 0.255, hitstopScale: 0.48 }),
+  Slash_D2U: Object.freeze({ apexFrac: 0.350, leadFrac: 0.220, hitstopScale: 0.48 }),
+  Slash_UL2DR: Object.freeze({ apexFrac: 0.475, leadFrac: 0.365, hitstopScale: 0.48 }),
+  Slash_Diag_UL2DR: Object.freeze({ apexFrac: 0.475, leadFrac: 0.365, hitstopScale: 0.48 }),
+  Slash_UR2DL: Object.freeze({ apexFrac: 0.500, leadFrac: 0.390, hitstopScale: 0.48 }),
+  Slash_Diag_UR2DL: Object.freeze({ apexFrac: 0.500, leadFrac: 0.390, hitstopScale: 0.48 }),
+  Slash_DL2UR: Object.freeze({ apexFrac: 0.400, leadFrac: 0.280, hitstopScale: 0.48 }),
+  Slash_Diag_DL2UR: Object.freeze({ apexFrac: 0.400, leadFrac: 0.280, hitstopScale: 0.48 }),
+  Slash_DR2UL: Object.freeze({ apexFrac: 0.350, leadFrac: 0.225, hitstopScale: 0.48 }),
+  Slash_Diag_DR2UL: Object.freeze({ apexFrac: 0.350, leadFrac: 0.225, hitstopScale: 0.48 }),
+
+  // 3-Tier Combo Finishers, Weak-Point Stab & Super Flurry Strike
+  Combo_Finish_Huge: Object.freeze({ apexFrac: 0.350, leadFrac: 0.195, hitstopScale: 1.00 }),
+  Combo_Finish_Mega: Object.freeze({ apexFrac: 0.550, leadFrac: 0.380, hitstopScale: 1.55 }),
+  Combo_Finish_Ultra: Object.freeze({ apexFrac: 0.792, leadFrac: 0.600, hitstopScale: 2.32 }),
+  Combo_Finish_Heavy: Object.freeze({ apexFrac: 0.580, leadFrac: 0.400, hitstopScale: 1.00 }),
+  Stab_Thrust: Object.freeze({ apexFrac: 0.450, leadFrac: 0.280, hitstopScale: 1.12 }),
+  Super_Strike: Object.freeze({ apexFrac: 0.167, altApexFrac: 0.850, leadFrac: 0.055, hitstopScale: 0.72 }),
+  Magic_Cast_Rune: Object.freeze({ apexFrac: 0.320, leadFrac: 0.140, hitstopScale: 0.0 }),
+
+  // Deathless Boss Signature Finisher Clips & Titan Attacks (`titan_01..28.glb`)
+  Raidriar_Helio_Tempest: Object.freeze({ apexFrac: 0.655, leadFrac: 0.480, hitstopScale: 1.25 }),
+  ZeroMech_Hydraulic_Slam: Object.freeze({ apexFrac: 0.605, leadFrac: 0.440, hitstopScale: 1.35 }),
+  Archarin_Mirror_Fury: Object.freeze({ apexFrac: 0.680, leadFrac: 0.500, hitstopScale: 1.20 }),
+  GodKing_Infinity_Flurry: Object.freeze({ apexFrac: 0.720, leadFrac: 0.560, hitstopScale: 1.20 }),
+  Giant_Overhead_Smash: Object.freeze({ apexFrac: 0.580, leadFrac: 0.400, hitstopScale: 1.30 }),
+  Giant_Pillar_Sweep: Object.freeze({ apexFrac: 0.560, leadFrac: 0.380, hitstopScale: 1.20 }),
+  Dual_Cross_Scissor: Object.freeze({ apexFrac: 0.540, leadFrac: 0.360, hitstopScale: 1.05 }),
+  Attack_Shield_Bash: Object.freeze({ apexFrac: 0.600, leadFrac: 0.420, hitstopScale: 0.90 }),
+  Attack_Kick_Roundhouse: Object.freeze({ apexFrac: 0.360, leadFrac: 0.200, hitstopScale: 0.85 }),
+  Attack_Punch_Backhand: Object.freeze({ apexFrac: 0.460, leadFrac: 0.300, hitstopScale: 0.85 }),
+});
+
+const DEFAULT_STRIKE_APEX_SPEC = Object.freeze({
+  apexFrac: 0.420,
+  leadFrac: 0.260,
+  hitstopScale: 0.48,
+});
+
+export function resolveStrikeApexSpec(clipName) {
+  if (!clipName) return DEFAULT_STRIKE_APEX_SPEC;
+  if (STRIKE_CLIP_APEX_SPECS[clipName]) return STRIKE_CLIP_APEX_SPECS[clipName];
+  const normalized = String(clipName).replace('_Diag_', '_');
+  return STRIKE_CLIP_APEX_SPECS[normalized] || DEFAULT_STRIKE_APEX_SPEC;
+}
+
+/**
  * Exact IB1 Directional Dodge Matrix (`01` Sec 4.1 & `04` Sec 4.2).
  * - High-origin swings (`L -> R`, `UL -> DR`): Dodge LEFT (toward high origin)
  * - High-origin swings (`R -> L`, `UR -> DL`): Dodge RIGHT (toward high origin)
@@ -1807,12 +1864,16 @@ export class CombatFSM {
 
     if (res.spellId === 'heal') {
       this.player.hp = Math.min(this.player.maxHP, this.player.hp + res.scaledMagnitude);
-      this._emit('MAGIC_CAST', {
+      const healPayload = {
         spellId: 'heal',
+        element: def.element || 'heal',
         tier: res.tier,
         healedHP: res.scaledMagnitude,
         playerHP: this.player.hp,
-      });
+        emittedSuccessCompanion: true,
+      };
+      this._emit('MAGIC_CAST', healPayload);
+      this._emit('MAGIC_CAST_SUCCESS', healPayload);
       this._enterState(DUEL_STATES.MAGIC_CAST_EFFECT, RUNE_CONSTANTS.CAST_ANIMATION_SEC);
       return;
     }
@@ -1825,12 +1886,16 @@ export class CombatFSM {
       if (this.player.shieldHP > 0) {
         this.player.shieldBroken = false; // Repairs broken 0 shield!
       }
-      this._emit('MAGIC_CAST', {
+      const shieldPayload = {
         spellId: 'shield',
+        element: def.element || 'shield',
         tier: res.tier,
         restoredShield: res.scaledMagnitude,
         shieldHP: this.player.shieldHP,
-      });
+        emittedSuccessCompanion: true,
+      };
+      this._emit('MAGIC_CAST', shieldPayload);
+      this._emit('MAGIC_CAST_SUCCESS', shieldPayload);
       this._enterState(DUEL_STATES.MAGIC_CAST_EFFECT, RUNE_CONSTANTS.CAST_ANIMATION_SEC);
       return;
     }
@@ -1839,12 +1904,16 @@ export class CombatFSM {
     const mElem = computeTitanElementMultiplier(def.element, this.titan);
     if (mElem === 0) {
       this._emit('BANNER_CALLOUT', { banner: 'IMMUNE!', source: 'MAGIC' });
-      this._emit('MAGIC_CAST', {
+      const immunePayload = {
         spellId: res.spellId,
+        element: def.element,
         tier: res.tier,
         upfrontDamage: 0,
         wasImmune: true,
-      });
+        emittedSuccessCompanion: true,
+      };
+      this._emit('MAGIC_CAST', immunePayload);
+      this._emit('MAGIC_CAST_SUCCESS', immunePayload);
       this._enterState(DUEL_STATES.MAGIC_CAST_EFFECT, RUNE_CONSTANTS.CAST_ANIMATION_SEC);
       return;
     }
@@ -1867,12 +1936,16 @@ export class CombatFSM {
       });
     }
 
-    this._emit('MAGIC_CAST', {
+    const castPayload = {
       spellId: res.spellId,
+      element: def.element,
       tier: res.tier,
       upfrontDamage: upfrontDmg,
       elementMultiplier: mElem,
-    });
+      emittedSuccessCompanion: true,
+    };
+    this._emit('MAGIC_CAST', castPayload);
+    this._emit('MAGIC_CAST_SUCCESS', castPayload);
 
     const killCheck = this._applyDamageToTitan(upfrontDmg, { source: 'MAGIC' });
     if (!killCheck.killed && !killCheck.raidriarChoice) {
@@ -2296,10 +2369,16 @@ export class CombatFSM {
     }
 
     const dmg = this._calculatePlayerSlashDamage(physMult, comboRes.elemMultiplier);
+    const primaryClipName = inSuperFlurry
+      ? 'Super_Strike'
+      : finisherSpec?.finisherClip || DIR_ANIM_CLIPS[dir];
+    const apexSpec = resolveStrikeApexSpec(primaryClipName);
     this._emit('PLAYER_SLASH_HIT', {
       dir,
       dirName: DIR_NAMES[dir],
       animClip: DIR_ANIM_CLIPS[dir],
+      primaryClipName,
+      apexSpec,
       inSuperFlurry,
       finisherSpec,
       weightProfile,

@@ -688,30 +688,56 @@ export class CombatHUD {
     modal.className = "ib-modal-backdrop";
     modal.style.zIndex = "40";
     modal.innerHTML = `
-      <div class="ib-panel ib-panel-gold ib-modal-card" style="max-width:440px;">
-        <div style="font-family:var(--ib-font-display);font-weight:900;font-size:1.25rem;color:var(--ib-gold-bright);text-align:center;margin-bottom:6px;">
-          COMBAT PAUSED
+      <div class="ib-panel ib-panel-gold ib-modal-card" style="max-width:650px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <div style="font-family:var(--ib-font-display);font-weight:900;font-size:1.1rem;color:var(--ib-gold-bright);letter-spacing:0.08em;">
+            COMBAT PAUSED
+          </div>
+          <div style="font-size:0.7rem;color:var(--ib-text-silver);">
+            Equipment swapping &amp; Potions are locked during active duels.
+          </div>
         </div>
-        <div style="text-align:center;font-size:0.76rem;color:var(--ib-text-silver);margin-bottom:14px;">
-          Equipment swapping &amp; Potions are locked during active duels.
-        </div>
-        <div style="display:grid;gap:10px;margin-bottom:16px;font-size:0.82rem;">
-          <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div class="ib-settings-grid">
+          <label class="ib-settings-row">
             <span>MUSIC VOLUME</span>
             <input type="range" min="0" max="1" step="0.05" value="${this.state.musicVolume}" data-opt-music />
           </label>
-          <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <label class="ib-settings-row">
             <span>FX VOLUME</span>
             <input type="range" min="0" max="1" step="0.05" value="${this.state.sfxVolume}" data-opt-sfx />
           </label>
-          <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <label class="ib-settings-row" style="grid-column: 1 / -1;">
             <span>DODGE BUTTON SIZE (${this.state.dodgeScale.toFixed(2)}x)</span>
-            <input type="range" min="0.75" max="1.50" step="0.05" value="${this.state.dodgeScale}" data-opt-dodge />
+            <input type="range" min="0.75" max="1.50" step="0.05" value="${this.state.dodgeScale}" data-opt-dodge style="width:160px;" />
           </label>
         </div>
+        <div class="ib-controls-ref-card" data-controls-ref>
+          <div class="ib-controls-ref-header">
+            <span>TOUCH &amp; MAC CONTROLS REFERENCE</span>
+            <span style="color:var(--ib-shield-soft);font-size:0.62rem;">ESC TO RESUME</span>
+          </div>
+          <div class="ib-controls-ref-cols">
+            <div class="ib-controls-col is-touch">
+              <div class="ib-controls-col-title">iPhone Touch</div>
+              <div class="ib-control-pair"><span class="ib-kbd">8-Way Swipe</span><span class="ib-control-action">Slash &amp; Parry</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd">Hold &lt; / &gt;</span><span class="ib-control-action">Dodge Left / Right</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd">Hold Shield</span><span class="ib-control-action">Center Shield Block</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd">Tap /// • ✶</span><span class="ib-control-action">Super • Draw Rune</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd">Tap Ring • Drag</span><span class="ib-control-action">Stab/Clash • Pan/Turn</span></div>
+            </div>
+            <div class="ib-controls-col is-mac">
+              <div class="ib-controls-col-title">Mac Keyboard &amp; Trackpad</div>
+              <div class="ib-control-pair"><span class="ib-kbd">Left-Drag</span><span class="ib-control-action">8-Way Slash/Parry</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">A</span><span class="ib-kbd">D</span></span><span class="ib-control-action">Dodge Left / Right</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">Shift</span><span class="ib-kbd">Right-Click</span></span><span class="ib-control-action">Hold Block</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">Space</span><span class="ib-kbd">E</span></span><span class="ib-control-action">Super/Stab/Clash • Magic</span></div>
+              <div class="ib-control-pair"><span class="ib-kbd">Two-Finger Scroll</span><span class="ib-control-action">Pan / Turntable</span></div>
+            </div>
+          </div>
+        </div>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <button class="ib-btn ib-btn-gold" data-resume>RESUME DUEL</button>
-          <button class="ib-btn" data-title>EXIT TO TITLE</button>
+          <button class="ib-btn ib-btn-gold" style="padding:7px 16px;font-size:0.78rem;" data-resume>RESUME DUEL</button>
+          <button class="ib-btn" style="padding:7px 16px;font-size:0.78rem;" data-title>EXIT TO TITLE</button>
         </div>
       </div>
     `;
