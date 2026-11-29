@@ -12,7 +12,9 @@
     "serve": "python3 scripts/serve_https_lan.py --host 0.0.0.0 --port 8090 --https --https-port 8443",
     "test": "node --test tests/test_*.mjs",
     "audit:critic": ".venv/bin/python tools/qa/vlm_blind_quality_critic.py",
-    "audit:webkit": ".venv/bin/python tools/qa/audit_apple_webkit_iphone.py",
+    "audit:webkit": ".venv/bin/python -u tools/qa/audit_apple_webkit_iphone.py",
+    "audit:wifi": ".venv/bin/python -u tools/qa/audit_iphone_wifi_and_vram_stress.py",
+    "tail:iphone": "touch build/audits/live_iphone_telemetry.jsonl && tail -n 30 -f build/audits/live_iphone_telemetry.jsonl",
     "sim:ios": "bash scripts/run_ios_simulator.sh"
   }
 }

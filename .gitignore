@@ -22,3 +22,4 @@ build/*.npz
 *.key
 *.crt
 *.log
+build/audits/live_iphone_telemetry.jsonl

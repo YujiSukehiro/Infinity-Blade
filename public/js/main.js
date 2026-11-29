@@ -1397,6 +1397,17 @@ export class InfinityBladeGame {
     this._pendingVictoryModal = null; // { remainSec: number, screenData: object }
     this._lastDuelPerformanceReport = null;
     this._transitionLock = false;
+    this._enterNodeSeq = 0;
+    this._loadingIndicatorTimer = null;
+    this._mobileTelemetry = {
+      frameCount: 0,
+      accumSec: 0,
+      frameMsRing: [],
+      emptySceneFrames: 0,
+      lastAssetLoadMs: 0,
+      errors: [],
+      enabled: typeof globalThis.window !== 'undefined' && typeof globalThis.fetch === 'function',
+    };
     this.playtestBot = null;
 
     this._unbindCanvasInput = null;
@@ -2166,38 +2177,131 @@ export class InfinityBladeGame {
     return this._lastBloodlineAtmosphere;
   }
 
+  _collectKnightLoadoutPaths(equippedOverride = null) {
+    const eq = equippedOverride || this.slot?.equipped || STARTER_LOADOUT;
+    const armSpec = getEffectiveItemSpec(eq.armor || 'arm_01');
+    const wpnSpec = eq.weapon ? getEffectiveItemSpec(eq.weapon) : null;
+    const shdSpec = getEffectiveItemSpec(eq.shield || 'shd_01');
+    const hlmSpec = getEffectiveItemSpec(eq.helmet || 'hlm_01');
+    return [
+      armSpec?.modelPath || `assets/models/equipment/siris_${eq.armor || 'arm_01'}.glb`,
+      wpnSpec?.modelPath || `assets/models/equipment/${eq.weapon || 'wpn_01'}.glb`,
+      shdSpec?.modelPath || `assets/models/equipment/${eq.shield || 'shd_01'}.glb`,
+      hlmSpec?.modelPath || `assets/models/equipment/${eq.helmet || 'hlm_01'}.glb`,
+    ];
+  }
+
+  _collectTitanLoadoutPaths(titanId) {
+    if (!titanId) return [];
+    const dbTitan = getTitanById(titanId) || getTitanById('titan_09');
+    const urls = [dbTitan?.modelPath || `assets/models/characters/${titanId}.glb`];
+    const eq = dbTitan?.equipment || {};
+    for (const itemId of [eq.weaponId, eq.offhandWeaponId, eq.shieldId]) {
+      if (!itemId) continue;
+      const spec = getEffectiveItemSpec(itemId) || ITEMS_BY_ID[itemId];
+      if (spec?.modelPath) urls.push(spec.modelPath);
+    }
+    return urls;
+  }
+
+  _setTransitionLoadingPill(visible, label = 'LOADING CITADEL...') {
+    const doc = this.uiRoot?.ownerDocument || globalThis.document;
+    if (!doc || !this.uiRoot || typeof doc.createElement !== 'function') return;
+    let el = this.uiRoot.querySelector?.('[data-ib-loading-pill]');
+    if (!visible) {
+      if (this._loadingIndicatorTimer) {
+        clearTimeout(this._loadingIndicatorTimer);
+        this._loadingIndicatorTimer = null;
+      }
+      if (el) el.style.display = 'none';
+      return;
+    }
+    if (this._loadingIndicatorTimer) clearTimeout(this._loadingIndicatorTimer);
+    this._loadingIndicatorTimer = setTimeout(() => {
+      this._loadingIndicatorTimer = null;
+      if (!this.uiRoot) return;
+      let pill = this.uiRoot.querySelector?.('[data-ib-loading-pill]');
+      if (!pill) {
+        pill = doc.createElement('div');
+        pill.setAttribute('data-ib-loading-pill', 'true');
+        pill.style.cssText =
+          'position:fixed;right:18px;bottom:16px;z-index:9999;pointer-events:none;' +
+          'padding:6px 12px;border-radius:999px;background:rgba(6,10,18,0.86);' +
+          'border:1px solid rgba(234,193,90,0.65);color:#ffe28c;font-weight:800;' +
+          'font-size:11px;letter-spacing:0.08em;box-shadow:0 4px 16px rgba(0,0,0,0.55);';
+        this.uiRoot.appendChild(pill);
+      }
+      pill.textContent = label;
+      pill.style.display = 'block';
+    }, 160);
+    this._loadingIndicatorTimer?.unref?.();
+  }
+
+  async _prefetchUrlsParallel(urls) {
+    const unique = [...new Set((urls || []).filter(Boolean))];
+    if (unique.length === 0) return;
+    const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    this._setTransitionLoadingPill(true);
+    try {
+      await Promise.all(unique.map((u) => this._safeLoadGLB(u)));
+    } finally {
+      const elapsed = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
+      if (this._mobileTelemetry) {
+        this._mobileTelemetry.lastAssetLoadMs = +elapsed.toFixed(1);
+      }
+      this._setTransitionLoadingPill(false);
+    }
+  }
+
   async enterTitleScreen({ skipSplash = false } = {}) {
-    this._closeAchievementsModal();
-    this._gamepadTitleMenuIndex = 0;
-    this.phase = 'TITLE';
-    this.combatFSM = null;
-    this._syncWeaponTrailElement(null);
-    this.renderer.clearScene();
-    this.renderer.setZoneByNode('NODE_01');
-    this._syncBloodlineAtmosphere('NODE_01');
+    const navSeq = ++this._enterNodeSeq;
+    this._transitionLock = true;
+    try {
+      this._closeAchievementsModal();
+      this._gamepadTitleMenuIndex = 0;
 
-    const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.NODE_01.modelPath);
-    this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
-    await this.spawnEquippedKnight([0, 0, 0.8], null, [0, 0, 1.8]);
-    if (this.sceneActors.siris) this.sceneActors.siris.visible = true;
+      // Pre-fetch Title arena + Siris equipment BEFORE clearing the previous scene (`0` black frames on Wi-Fi!)
+      await this._prefetchUrlsParallel([
+        CASTLE_NODES.NODE_01.modelPath,
+        ...this._collectKnightLoadoutPaths(null),
+      ]);
+      if (this._enterNodeSeq !== navSeq) return;
 
-    this.renderer.camera.setCombatAnchors([0, 0, 0.8], [0, 0, -2.5]);
-    this.renderer.camera.turntableYawDeg = 24;
-    this.renderer.camera.setState(CAMERA_STATES.CHARACTER_TURNTABLE, { snap: true });
-    this.renderer.camera.update(0.001);
+      this.phase = 'TITLE';
+      this.combatFSM = null;
+      this._syncWeaponTrailElement(null);
+      this.renderer.clearScene();
+      this.renderer.setZoneByNode('NODE_01');
+      this._syncBloodlineAtmosphere('NODE_01');
 
-    const unlockedCount = Object.keys(this.slot.unlockedAchievements || {}).length;
-    if (this.ui) {
-      this.ui.titleScreen.update({
-        activeSlot: this.activeSlotIndex + 1,
-        bloodline: this.slot.bloodline || 1,
-        level: this.slot.level || 1,
-        ngPlusCycle: this.slot.ngPlusCycle || 0,
-        hasSave: Boolean(this.slot.prologueCompleted),
-        unlockedAchievementCount: unlockedCount,
-        totalAchievements: ALL_ACHIEVEMENT_IDS.length,
-      });
-      this.ui.showScreen(UI_SCREENS.TITLE, { skipSplash });
+      const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.NODE_01.modelPath);
+      this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
+      await this.spawnEquippedKnight([0, 0, 0.8], null, [0, 0, 1.8]);
+      if (this.sceneActors.siris) this.sceneActors.siris.visible = true;
+      this.renderer.evictUnusedAssets?.();
+
+      this.renderer.camera.setCombatAnchors([0, 0, 0.8], [0, 0, -2.5]);
+      this.renderer.camera.turntableYawDeg = 24;
+      this.renderer.camera.setState(CAMERA_STATES.CHARACTER_TURNTABLE, { snap: true });
+      this.renderer.camera.update(0.001);
+
+      const unlockedCount = Object.keys(this.slot.unlockedAchievements || {}).length;
+      if (this.ui) {
+        this.ui.titleScreen.update({
+          activeSlot: this.activeSlotIndex + 1,
+          bloodline: this.slot.bloodline || 1,
+          level: this.slot.level || 1,
+          ngPlusCycle: this.slot.ngPlusCycle || 0,
+          hasSave: Boolean(this.slot.prologueCompleted),
+          unlockedAchievementCount: unlockedCount,
+          totalAchievements: ALL_ACHIEVEMENT_IDS.length,
+        });
+        this.ui.showScreen(UI_SCREENS.TITLE, { skipSplash });
+      }
+    } finally {
+      if (this._enterNodeSeq === navSeq) {
+        this._transitionLock = false;
+      }
     }
   }
 
@@ -2350,71 +2454,113 @@ export class InfinityBladeGame {
   /* ------------------------------------------------------------------------ */
 
   async enterNode(nodeId, { autoEngage = false, skipWalk = false, skipIntro = false, phase = 1 } = {}) {
-    const node = CASTLE_NODES[nodeId] || CASTLE_NODES.NODE_01;
-    this.slot.currentNodeId = node.id;
-    this.rebirthPhase = phase;
-    this._gamepadExplorePathIndex = 0;
-    syncSaveSlotState(this.slot);
+    const navSeq = ++this._enterNodeSeq;
+    this._transitionLock = true;
+    try {
+      const node = CASTLE_NODES[nodeId] || CASTLE_NODES.NODE_01;
+      this.slot.currentNodeId = node.id;
+      this.rebirthPhase = phase;
+      this._gamepadExplorePathIndex = 0;
+      syncSaveSlotState(this.slot);
 
-    this._syncWeaponTrailElement(null);
-    this.renderer.clearScene();
-    this._applyBossEnrageAura(0.0, null);
-    this.renderer.setZoneByNode(node.id);
-    this._syncBloodlineAtmosphere(node.id);
-    this._exploreFootstepAccumSec = 0;
-    this._exploreFootstepIndex = 0;
-    this.sceneActors.worldProps = [];
+      // Compute encounter & prop URLs BEFORE clearing the old scene so Wi-Fi downloads happen in parallel
+      // while the previous room / modal / cutscene remains 100% visible (`0` black-screen frames!)
+      const isCleared = (this.slot.currentRun?.clearedEncounterNodes || []).includes(node.id);
+      const totals = computePlayerTotals(this.slot);
+      const nextEncounterSpec = (!isCleared && node.encounter)
+        ? computeNodeEncounterSpec(node.id, this.slot, {
+            playerMaxHP: totals.maxHP,
+            playerBaseSlashDmg: totals.rawPhysicalDamage,
+            phase,
+          })
+        : null;
 
-    const arenaAsset = await this._safeLoadGLB(node.modelPath);
-    this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
+      const prefetchUrls = [
+        node.modelPath,
+        ...this._collectKnightLoadoutPaths(node.id === 'NODE_00' ? PROLOGUE_LOADOUT : null),
+      ];
+      if (nextEncounterSpec) {
+        prefetchUrls.push(...this._collectTitanLoadoutPaths(nextEncounterSpec.titanId));
+      }
+      if (node.chest && !(this.slot.currentRun?.openedChests || []).includes(node.chest.id)) {
+        prefetchUrls.push(
+          node.chest.type === 'guarded_ornate'
+            ? 'assets/models/props/prop_chest_ornate.glb'
+            : 'assets/models/props/prop_chest_wooden.glb'
+        );
+      }
+      if (node.id === 'NODE_14A' && !this.slot.obeliskUnlocked) {
+        prefetchUrls.push('assets/models/props/prop_obelisk.glb');
+      }
+      const pickups = this.slot.currentRun?.spawnedPickupsByNode?.[node.id] || [];
+      for (const p of pickups) {
+        if (p.collected) continue;
+        prefetchUrls.push(
+          p.kind === 'potion'
+            ? 'assets/models/props/prop_potion_vial.glb'
+            : 'assets/models/props/prop_gold_bag.glb'
+        );
+      }
 
-    const playerPos = node.encounter?.playerCombatPos || [0, 0, 1.8];
-    const titanPos = node.encounter?.titanSpawnPos || [0, 0, -2.2];
-    await this.spawnEquippedKnight(
-      playerPos,
-      node.id === 'NODE_00' ? PROLOGUE_LOADOUT : null,
-      titanPos
-    );
+      await this._prefetchUrlsParallel(prefetchUrls);
+      if (this._enterNodeSeq !== navSeq) return;
 
-    // Determine whether this room still has an active Titan encounter
-    const isCleared = (this.slot.currentRun?.clearedEncounterNodes || []).includes(node.id);
-    const totals = computePlayerTotals(this.slot);
-    this.currentEncounterSpec = (!isCleared && node.encounter)
-      ? computeNodeEncounterSpec(node.id, this.slot, {
-          playerMaxHP: totals.maxHP,
-          playerBaseSlashDmg: totals.rawPhysicalDamage,
-          phase,
-        })
-      : null;
+      // Atomic single-frame scene swap (all assets are now hot in `this.renderer.assetCache`!)
+      this._syncWeaponTrailElement(null);
+      this.renderer.clearScene();
+      this._applyBossEnrageAura(0.0, null);
+      this.renderer.setZoneByNode(node.id);
+      this._syncBloodlineAtmosphere(node.id);
+      this._exploreFootstepAccumSec = 0;
+      this._exploreFootstepIndex = 0;
+      this.sceneActors.worldProps = [];
 
-    if (this.currentEncounterSpec) {
-      await this.spawnTitanActor(this.currentEncounterSpec.titanId, titanPos, 0, playerPos);
-    }
+      const arenaAsset = await this._safeLoadGLB(node.modelPath);
+      this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
 
-    // Spawn 3D interactive world props (Chests, Gold Bags, Potions, NODE_14A Obelisk)
-    await this._spawnNodeWorldProps(node);
+      const playerPos = node.encounter?.playerCombatPos || [0, 0, 1.8];
+      const titanPos = node.encounter?.titanSpawnPos || [0, 0, -2.2];
+      await this.spawnEquippedKnight(
+        playerPos,
+        node.id === 'NODE_00' ? PROLOGUE_LOADOUT : null,
+        titanPos
+      );
 
-    // Configure Exploration Camera Spline
-    const spline = node.entrySpline;
-    if (spline?.controlPoints?.length) {
-      this.renderer.camera.setExplorationSpline(spline.controlPoints, spline.lookAtPoints);
-      this.renderer.camera.railProgress = skipWalk ? 1.0 : 0.0;
-      this.renderer.camera.isWalkingRail = !skipWalk;
-      this.exploreSplineDurationSec = Math.max(0.5, spline.durationSec || 3.5);
-    }
+      this.currentEncounterSpec = nextEncounterSpec;
+      if (this.currentEncounterSpec) {
+        await this.spawnTitanActor(this.currentEncounterSpec.titanId, titanPos, 0, playerPos);
+      }
 
-    if (autoEngage && this.currentEncounterSpec) {
-      await this.engageCurrentEncounter({ skipIntro });
-      return;
-    }
+      // Spawn 3D interactive world props (Chests, Gold Bags, Potions, NODE_14A Obelisk)
+      await this._spawnNodeWorldProps(node);
+      this.renderer.evictUnusedAssets?.();
 
-    // 1:1 3rd-Person Over-the-Shoulder Exploration (`step_356_shot_1/2`):
-    // Keep `siris.visible = true` with Shield & Sword stowed on his `Chest` back mounts!
-    this.phase = 'EXPLORATION';
-    this._updateExplorationKnightPose();
-    this._syncExplorationHUD();
-    if (this.ui) {
-      this.ui.showScreen(UI_SCREENS.EXPLORATION, { nodeId: node.id });
+      // Configure Exploration Camera Spline
+      const spline = node.entrySpline;
+      if (spline?.controlPoints?.length) {
+        this.renderer.camera.setExplorationSpline(spline.controlPoints, spline.lookAtPoints);
+        this.renderer.camera.railProgress = skipWalk ? 1.0 : 0.0;
+        this.renderer.camera.isWalkingRail = !skipWalk;
+        this.exploreSplineDurationSec = Math.max(0.5, spline.durationSec || 3.5);
+      }
+
+      if (autoEngage && this.currentEncounterSpec) {
+        await this.engageCurrentEncounter({ skipIntro });
+        return;
+      }
+
+      // 1:1 3rd-Person Over-the-Shoulder Exploration (`step_356_shot_1/2`):
+      // Keep `siris.visible = true` with Shield & Sword stowed on his `Chest` back mounts!
+      this.phase = 'EXPLORATION';
+      this._updateExplorationKnightPose();
+      this._syncExplorationHUD();
+      if (this.ui) {
+        this.ui.showScreen(UI_SCREENS.EXPLORATION, { nodeId: node.id });
+      }
+    } finally {
+      if (this._enterNodeSeq === navSeq) {
+        this._transitionLock = false;
+      }
     }
   }
 
@@ -4513,12 +4659,8 @@ export class InfinityBladeGame {
 
     this.playCutscene(
       res.executionCutscene,
-      async () => {
+      () => {
         if (this.ui) {
-          // Prepare night-lit Citadel `NODE_01` vista behind the `"20 Years Later"` Bloodline 1 card!
-          this.renderer.clearScene();
-          this.renderer.setZoneByNode('NODE_01');
-          this._syncBloodlineAtmosphere('NODE_01');
           this._pendingBloodlineVow = res.nextBloodlineIntro || CUTSCENES.SCENE_02_BLOODLINE_VOW;
           this.phase = 'MODAL';
           this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD, {
@@ -4526,13 +4668,25 @@ export class InfinityBladeGame {
             bloodline: 1,
             note: 'Padre, vego vonzé — Father, I will avenge you!',
           });
-          const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.NODE_01.modelPath);
-          if (this.phase === 'MODAL') {
-            this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
-            await this.spawnEquippedKnight([0, 0, 1.8], STARTER_LOADOUT, [0, 0, -2.5]);
-          }
+          // Pre-stage `NODE_01` + Starter Loadout in the background while the `"20 Years Later"` card is shown,
+          // sharing one deterministic promise with `BLOODLINE_CARD_COMPLETE` so neither early nor late taps can race!
+          this._bloodlineVowStagePromise = (async () => {
+            await this._prefetchUrlsParallel([
+              CASTLE_NODES.NODE_01.modelPath,
+              ...this._collectKnightLoadoutPaths(STARTER_LOADOUT),
+            ]);
+            if (this.phase === 'MODAL' || this.phase === 'CUTSCENE') {
+              this.renderer.clearScene();
+              this.renderer.setZoneByNode('NODE_01');
+              this._syncBloodlineAtmosphere('NODE_01');
+              const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.NODE_01.modelPath);
+              this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
+              await this.spawnEquippedKnight([0, 0, 1.8], STARTER_LOADOUT, [0, 0, -2.5]);
+              this.renderer.evictUnusedAssets?.();
+            }
+          })();
         } else {
-          await this.enterNode('NODE_01');
+          return this.enterNode('NODE_01');
         }
       },
       {
@@ -5234,17 +5388,28 @@ export class InfinityBladeGame {
 
   async _launchNextSurvivorWave() {
     if (!this.survivorSession) return;
-    const waveSpec = this.survivorSession.getCurrentWaveSpec();
-    this.slot.currentNodeId = 'ARENA_COLISEUM';
-    this._syncWeaponTrailElement(null);
-    this.renderer.clearScene();
-    this.renderer.setZoneByNode('ARENA_COLISEUM');
-    this._syncBloodlineAtmosphere('ARENA_COLISEUM');
+    const navSeq = ++this._enterNodeSeq;
+    this._transitionLock = true;
+    try {
+      const waveSpec = this.survivorSession.getCurrentWaveSpec();
+      await this._prefetchUrlsParallel([
+        CASTLE_NODES.ARENA_COLISEUM.modelPath,
+        ...this._collectKnightLoadoutPaths(null),
+        ...this._collectTitanLoadoutPaths(waveSpec.titanId),
+      ]);
+      if (this._enterNodeSeq !== navSeq || !this.survivorSession) return;
 
-    const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.ARENA_COLISEUM.modelPath);
-    this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
-    await this.spawnEquippedKnight([0, 0, 1.8], null, [0, 0, -2.2]);
-    await this.spawnTitanActor(waveSpec.titanId, [0, 0, -2.2], 0, [0, 0, 1.8]);
+      this.slot.currentNodeId = 'ARENA_COLISEUM';
+      this._syncWeaponTrailElement(null);
+      this.renderer.clearScene();
+      this.renderer.setZoneByNode('ARENA_COLISEUM');
+      this._syncBloodlineAtmosphere('ARENA_COLISEUM');
+
+      const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.ARENA_COLISEUM.modelPath);
+      this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
+      await this.spawnEquippedKnight([0, 0, 1.8], null, [0, 0, -2.2]);
+      await this.spawnTitanActor(waveSpec.titanId, [0, 0, -2.2], 0, [0, 0, 1.8]);
+      this.renderer.evictUnusedAssets?.();
 
     const survivorWaveRate = Math.min(
       1.36,
@@ -5262,7 +5427,12 @@ export class InfinityBladeGame {
       magicAndElementalImmune: false,
     };
 
-    await this.engageCurrentEncounter({ skipIntro: true });
+      await this.engageCurrentEncounter({ skipIntro: true });
+    } finally {
+      if (this._enterNodeSeq === navSeq) {
+        this._transitionLock = false;
+      }
+    }
   }
 
   async startMultiplayerMode({ autoStartRoundAsTitan = false } = {}) {
@@ -5714,6 +5884,12 @@ export class InfinityBladeGame {
     try {
       this.mpLobbyCountdownSec = 0;
       const titanTierSpec = this.mpMatch.getActivePlayableTitanSpec();
+      await this._prefetchUrlsParallel([
+        CASTLE_NODES.ARENA_COLISEUM.modelPath,
+        ...this._collectKnightLoadoutPaths(null),
+        ...this._collectTitanLoadoutPaths(titanTierSpec.titanId),
+      ]);
+
       this.slot.currentNodeId = 'ARENA_COLISEUM';
       this.combatFSM = null;
       this.arenaTitanCtrl = null;
@@ -5732,6 +5908,7 @@ export class InfinityBladeGame {
       const standoff = resolveCombatStandoffPositions('ARENA_COLISEUM', rigClass);
       await this.spawnEquippedKnight(standoff.playerPos, null, standoff.titanPos);
       await this.spawnTitanActor(titanTierSpec.titanId, standoff.titanPos, 0, standoff.playerPos);
+      this.renderer.evictUnusedAssets?.();
 
       const isTitanRole = this.mpMatch.playerRole === 'titan';
       this.renderer.camera.setCombatAnchors(standoff.playerPos, standoff.titanPos, {
@@ -5787,6 +5964,7 @@ export class InfinityBladeGame {
         }
 
         case 'START_CAMPAIGN': {
+          if (this._transitionLock) break;
           this.survivorSession = null;
           this.mpMatch = null;
           if (!this.slot.prologueCompleted) {
@@ -5798,10 +5976,12 @@ export class InfinityBladeGame {
         }
 
         case 'START_SURVIVOR':
+          if (this._transitionLock) break;
           await this.startSurvivorMode();
           break;
 
         case 'START_MULTIPLAYER':
+          if (this._transitionLock) break;
           await this.startMultiplayerMode();
           break;
 
@@ -5813,7 +5993,7 @@ export class InfinityBladeGame {
           this._restorePreCutsceneActorTransforms();
           const cb = this.postCutsceneCallback;
           this.postCutsceneCallback = null;
-          if (cb) cb();
+          if (cb) await cb();
           break;
         }
 
@@ -5878,9 +6058,33 @@ export class InfinityBladeGame {
         }
 
         case 'BLOODLINE_CARD_COMPLETE': {
+          if (this._transitionLock) break;
           if (this._pendingBloodlineVow) {
             const vowScene = this._pendingBloodlineVow;
             this._pendingBloodlineVow = null;
+            this._transitionLock = true;
+            this._setTransitionLoadingPill(true);
+            try {
+              if (this._bloodlineVowStagePromise) {
+                await this._bloodlineVowStagePromise;
+                this._bloodlineVowStagePromise = null;
+              } else if (!this.sceneActors.arena || !this.sceneActors.siris) {
+                await this._prefetchUrlsParallel([
+                  CASTLE_NODES.NODE_01.modelPath,
+                  ...this._collectKnightLoadoutPaths(STARTER_LOADOUT),
+                ]);
+                this.renderer.clearScene();
+                this.renderer.setZoneByNode('NODE_01');
+                this._syncBloodlineAtmosphere('NODE_01');
+                const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.NODE_01.modelPath);
+                this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
+                await this.spawnEquippedKnight([0, 0, 1.8], STARTER_LOADOUT, [0, 0, -2.5]);
+                this.renderer.evictUnusedAssets?.();
+              }
+            } finally {
+              this._transitionLock = false;
+              this._setTransitionLoadingPill(false);
+            }
             this.playCutscene(
               vowScene,
               async () => {
@@ -7660,9 +7864,89 @@ export class InfinityBladeGame {
     }
 
     const camStep = this.renderer.renderFrame(dt);
+    this._stepMobileTelemetry(dt);
     this.playtestBot?.onFrame?.(dt, camStep);
     this.zetaHarness?.onRealtimeFrame?.(dt, camStep);
     return camStep;
+  }
+
+  getMobileDiagnosticsSnapshot() {
+    const mt = this._mobileTelemetry || {};
+    const ring = Array.isArray(mt.frameMsRing) ? mt.frameMsRing : [];
+    const sorted = ring.length > 0 ? [...ring].sort((a, b) => a - b) : [16.6];
+    const meanMs = sorted.reduce((acc, v) => acc + v, 0) / sorted.length;
+    const p95Ms = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+    const maxMs = sorted[sorted.length - 1];
+    const resTel = this.renderer?.getResourceTelemetry?.() || {};
+    return {
+      ts: Date.now(),
+      phase: this.phase,
+      nodeId: this.slot?.currentNodeId || null,
+      bloodline: this.slot?.bloodline || 1,
+      fps: +(1000 / Math.max(1, meanMs)).toFixed(1),
+      p95FrameMs: +p95Ms.toFixed(2),
+      maxFrameMs: +maxMs.toFixed(2),
+      emptySceneFrames: mt.emptySceneFrames || 0,
+      lastAssetLoadMs: mt.lastAssetLoadMs || 0,
+      isMobileFastPath: Boolean(resTel.isMobileFastPath),
+      cachedAssets: resTel.cachedAssets ?? 0,
+      evictedAssetCount: resTel.evictedAssetCount ?? 0,
+      webglTextures: resTel.webglTextures ?? 0,
+      webglGeometries: resTel.webglGeometries ?? 0,
+      contextLostCount: resTel.contextLostCount ?? 0,
+      viewport: {
+        w: this._viewportWidth?.() || 0,
+        h: this._viewportHeight?.() || 0,
+        dpr: globalThis.window?.devicePixelRatio || 1,
+      },
+      userAgent: globalThis.navigator?.userAgent || 'headless',
+      errors: (mt.errors || []).slice(-5),
+    };
+  }
+
+  _stepMobileTelemetry(dt) {
+    const mt = this._mobileTelemetry;
+    if (!mt) return;
+    mt.frameCount = (mt.frameCount || 0) + 1;
+    const frameMs = Math.max(0.1, (Number(dt) || 0.016) * 1000);
+    mt.frameMsRing.push(frameMs);
+    if (mt.frameMsRing.length > 120) mt.frameMsRing.shift();
+
+    // Count any rendered gameplay/cutscene/title frame where 0 3D instances were present in the scene!
+    if (
+      (this.phase === 'TITLE' ||
+        this.phase === 'CUTSCENE' ||
+        this.phase === 'EXPLORATION' ||
+        this.phase === 'COMBAT' ||
+        this.phase === 'ARENA_PVP') &&
+      (this.renderer?.instances?.size || 0) === 0
+    ) {
+      mt.emptySceneFrames = (mt.emptySceneFrames || 0) + 1;
+    }
+
+    if (!mt.enabled || this.playtestBot) return;
+    const proto = String(globalThis.location?.protocol || '');
+    if (proto !== 'http:' && proto !== 'https:') return;
+
+    mt.accumSec = (mt.accumSec || 0) + (Number(dt) || 0.016);
+    if (mt.accumSec < 2.5) return;
+    mt.accumSec = 0;
+
+    try {
+      const payload = JSON.stringify(this.getMobileDiagnosticsSnapshot());
+      if (typeof globalThis.navigator?.sendBeacon === 'function') {
+        globalThis.navigator.sendBeacon('/__ib_telemetry', payload);
+      } else {
+        globalThis.fetch('/__ib_telemetry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true,
+        }).catch(() => {});
+      }
+    } catch {
+      // Never let telemetry disrupt gameplay
+    }
   }
 
   _stepArenaAIKnight(dt) {

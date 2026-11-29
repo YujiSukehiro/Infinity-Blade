@@ -28,6 +28,7 @@ import ssl
 import subprocess
 import sys
 import threading
+import time
 import urllib.parse
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -36,6 +37,11 @@ from pathlib import Path
 WORKSPACE = Path(__file__).resolve().parents[1]
 PUBLIC_DIR = WORKSPACE / "public"
 CERT_DIR = WORKSPACE / "build" / "tls"
+TELEMETRY_LOG_PATH = WORKSPACE / "build" / "audits" / "live_iphone_telemetry.jsonl"
+_TELEMETRY_LOCK = threading.Lock()
+_LAST_TELEMETRY_PACKET: dict | None = None
+_SIM_WIFI_KBPS: float = 0.0
+_SIM_LATENCY_MS: float = 0.0
 
 MIME_TYPES: dict[str, str] = {
     ".html": "text/html; charset=utf-8",
@@ -277,7 +283,8 @@ def render_ascii_qr(url: str, border: int = 2) -> str:
 
 
 class InfinityBladeRangeHandler(BaseHTTPRequestHandler):
-    server_version = "InfinityBladePWA/1.0"
+    server_version = "InfinityBladePWA/1.1"
+    protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt: str, *args) -> None:
         if os.environ.get("IB_QUIET_LOGS") == "1":
@@ -303,21 +310,79 @@ class InfinityBladeRangeHandler(BaseHTTPRequestHandler):
     def _guess_mime(self, path: Path) -> str:
         return MIME_TYPES.get(path.suffix.lower(), "application/octet-stream")
 
-    def _send_common_headers(self, mime: str, target: Path | None = None) -> None:
+    def _compute_etag(self, stat_res) -> str:
+        return f'"{stat_res.st_mtime_ns:x}-{stat_res.st_size:x}"'
+
+    def _send_common_headers(self, mime: str, target: Path | None = None, etag: str | None = None) -> None:
         self.send_header("Content-Type", mime)
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Cache-Control", "no-cache")
+        ext = target.suffix.lower() if target is not None else ""
+        if ext in (".glb", ".webp", ".png", ".jpg", ".jpeg", ".m4a", ".wav"):
+            self.send_header("Cache-Control", "public, max-age=300, must-revalidate")
+        else:
+            self.send_header("Cache-Control", "no-cache")
+        if etag:
+            self.send_header("ETag", etag)
         if target is not None and target.name == "sw.js":
             self.send_header("Service-Worker-Allowed", "/")
+
+    def do_OPTIONS(self) -> None:
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Range, If-None-Match")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_POST(self) -> None:
+        global _LAST_TELEMETRY_PACKET
+        parsed = urllib.parse.urlsplit(self.path)
+        if parsed.path == "/__ib_telemetry":
+            length = min(65536, max(0, int(self.headers.get("Content-Length", "0") or 0)))
+            raw = self.rfile.read(length) if length > 0 else b"{}"
+            try:
+                pkt = json.loads(raw.decode("utf-8", errors="replace"))
+            except Exception:
+                pkt = {"raw": raw.decode("utf-8", errors="replace")}
+            pkt["clientIp"] = self.client_address[0] if self.client_address else "unknown"
+            pkt["serverReceivedIso"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+            with _TELEMETRY_LOCK:
+                _LAST_TELEMETRY_PACKET = pkt
+                TELEMETRY_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+                with TELEMETRY_LOG_PATH.open("a", encoding="utf-8") as tf:
+                    tf.write(json.dumps(pkt) + "\n")
+            body = b'{"ok":true}'
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        self.send_error(HTTPStatus.NOT_FOUND, "Unknown POST endpoint")
 
     def do_HEAD(self) -> None:
         self._serve(send_body=False)
 
     def do_GET(self) -> None:
+        parsed = urllib.parse.urlsplit(self.path)
+        if parsed.path == "/__ib_telemetry/latest":
+            with _TELEMETRY_LOCK:
+                payload = json.dumps(_LAST_TELEMETRY_PACKET or {"status": "waiting_for_phone"}).encode("utf-8")
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
         self._serve(send_body=True)
 
     def _serve(self, send_body: bool) -> None:
+        if _SIM_LATENCY_MS > 0:
+            time.sleep(_SIM_LATENCY_MS * 0.001)
+
         target = self._resolve_file()
         if target is None:
             self.send_error(HTTPStatus.NOT_FOUND, "Asset not found")
@@ -326,13 +391,25 @@ class InfinityBladeRangeHandler(BaseHTTPRequestHandler):
         stat = target.stat()
         total = stat.st_size
         mime = self._guess_mime(target)
+        etag = self._compute_etag(stat)
         range_hdr = self.headers.get("Range")
+        if_none_match = self.headers.get("If-None-Match")
+
+        if not range_hdr and if_none_match and etag in [t.strip() for t in if_none_match.split(",")]:
+            self.send_response(HTTPStatus.NOT_MODIFIED)
+            self._send_common_headers(mime, target, etag=etag)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+
+        bytes_per_sec = (_SIM_WIFI_KBPS * 1024.0 / 8.0) if _SIM_WIFI_KBPS > 0 else 0.0
 
         if range_hdr:
             m = RANGE_RE.match(range_hdr.strip())
             if not m:
                 self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
                 self.send_header("Content-Range", f"bytes */{total}")
+                self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
             s_str, e_str = m.group(1), m.group(2)
@@ -341,6 +418,7 @@ class InfinityBladeRangeHandler(BaseHTTPRequestHandler):
                 if suffix <= 0:
                     self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
                     self.send_header("Content-Range", f"bytes */{total}")
+                    self.send_header("Content-Length", "0")
                     self.end_headers()
                     return
                 start = max(0, total - suffix)
@@ -348,6 +426,7 @@ class InfinityBladeRangeHandler(BaseHTTPRequestHandler):
             elif s_str == "" and e_str == "":
                 self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
                 self.send_header("Content-Range", f"bytes */{total}")
+                self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
             else:
@@ -357,6 +436,7 @@ class InfinityBladeRangeHandler(BaseHTTPRequestHandler):
             if total == 0 or start >= total or start > end:
                 self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
                 self.send_header("Content-Range", f"bytes */{total}")
+                self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
 
@@ -364,7 +444,7 @@ class InfinityBladeRangeHandler(BaseHTTPRequestHandler):
             length = end - start + 1
 
             self.send_response(HTTPStatus.PARTIAL_CONTENT)
-            self._send_common_headers(mime, target)
+            self._send_common_headers(mime, target, etag=etag)
             self.send_header("Content-Range", f"bytes {start}-{end}/{total}")
             self.send_header("Content-Length", str(length))
             self.end_headers()
@@ -380,12 +460,14 @@ class InfinityBladeRangeHandler(BaseHTTPRequestHandler):
                                 break
                             self.wfile.write(chunk)
                             remaining -= len(chunk)
+                            if bytes_per_sec > 0:
+                                time.sleep(len(chunk) / bytes_per_sec)
                 except (BrokenPipeError, ConnectionResetError):
                     pass
             return
 
         self.send_response(HTTPStatus.OK)
-        self._send_common_headers(mime, target)
+        self._send_common_headers(mime, target, etag=etag)
         self.send_header("Content-Length", str(total))
         self.end_headers()
 
@@ -397,6 +479,8 @@ class InfinityBladeRangeHandler(BaseHTTPRequestHandler):
                         if not chunk:
                             break
                         self.wfile.write(chunk)
+                        if bytes_per_sec > 0:
+                            time.sleep(len(chunk) / bytes_per_sec)
             except (BrokenPipeError, ConnectionResetError):
                 pass
 
@@ -460,18 +544,23 @@ def execute_raw_http_bytes(raw_req: bytes) -> bytes:
 
 
 def main() -> None:
+    global _SIM_WIFI_KBPS, _SIM_LATENCY_MS
     parser = argparse.ArgumentParser(description="Infinity Blade HTTP/HTTPS Range-enabled PWA Server")
     parser.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0)")
     parser.add_argument("--port", type=int, default=8080, help="HTTP port (default 8080)")
     parser.add_argument("--https", action="store_true", help="Also start self-signed HTTPS server on --https-port")
     parser.add_argument("--https-port", type=int, default=8443, help="HTTPS port (default 8443)")
     parser.add_argument("--print-qr", default=None, help="Print UTF-8 QR code for given URL and exit")
+    parser.add_argument("--sim-wifi-kbps", type=float, default=0.0, help="Optional simulated Wi-Fi bandwidth cap in Kbps")
+    parser.add_argument("--sim-latency-ms", type=float, default=0.0, help="Optional simulated Wi-Fi RTT latency in ms")
     parser.add_argument(
         "--stdio-rpc",
         action="store_true",
         help="Also accept JSON-framed raw HTTP/1.1 requests on stdin for no-network sandbox tests",
     )
     args = parser.parse_args()
+    _SIM_WIFI_KBPS = float(args.sim_wifi_kbps or 0.0)
+    _SIM_LATENCY_MS = float(args.sim_latency_ms or 0.0)
 
     if args.print_qr:
         print(render_ascii_qr(args.print_qr))

@@ -873,3 +873,119 @@ test('8. Cycle 31 iOS Multi-Touch Shield/Dodge Hold Isolation, WebKit "interrupt
   assert.match(simLauncher, /xcodebuild/);
   assert.match(simLauncher, /CODE_SIGNING_ALLOWED=NO/);
 });
+
+test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetch, VRAM LRU Eviction & Live Wireless Telemetry Gate', async () => {
+  const { detectMobileGPUFastPath, InfinityBladeRenderer } = await import('../public/js/engine/renderer_pbr.js');
+
+  // 1) Verify mobile GPU fast-path detection for iPhone, iPadOS (MacIntel + touch), Android, and Desktop Mac
+  const origNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  try {
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1',
+        platform: 'iPhone',
+        maxTouchPoints: 5,
+      },
+    });
+    assert.equal(detectMobileGPUFastPath(), true, 'iPhone Safari UA must activate mobile GPU fast-path');
+
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15',
+        platform: 'MacIntel',
+        maxTouchPoints: 5,
+      },
+    });
+    assert.equal(detectMobileGPUFastPath(), true, 'iPadOS desktop-class UA (MacIntel + maxTouchPoints > 1) must activate mobile GPU fast-path');
+
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36',
+        platform: 'MacIntel',
+        maxTouchPoints: 0,
+      },
+    });
+    assert.equal(detectMobileGPUFastPath(), false, 'Desktop Mac without touch points must keep full AAA EffectComposer + GTAO path');
+  } finally {
+    if (origNav) Object.defineProperty(globalThis, 'navigator', origNav);
+  }
+
+  // 2) Verify mobile maxDpr clamp (<= 1.5 even when caller passes maxDpr: 2.0) + LRU VRAM eviction protecting in-use assets
+  const mobileRenderer = new InfinityBladeRenderer(null, {
+    headlessThree: true,
+    mobileFastPath: true,
+    maxDpr: 2.0,
+  });
+  assert.equal(mobileRenderer.isMobileFastPath, true);
+  assert.equal(mobileRenderer.maxDpr, 1.5, 'Mobile GPU fast-path must clamp maxDpr <= 1.5 unless forceMaxDpr is set');
+
+  let closedBitmaps = 0;
+  let disposedTextures = 0;
+  let disposedGeoms = 0;
+  const makeMockAsset = (lastUsedAt) => {
+    const tex = {
+      source: { data: { close() { closedBitmaps += 1; } } },
+      dispose() { disposedTextures += 1; },
+    };
+    const mat = { map: tex, dispose() {} };
+    const mesh = {
+      isMesh: true,
+      geometry: { dispose() { disposedGeoms += 1; } },
+      material: mat,
+    };
+    return {
+      _lastUsedAt: lastUsedAt,
+      parsed: { dummy: true },
+      threeTemplate: {
+        scene: {
+          traverse(fn) {
+            fn(mesh);
+          },
+        },
+        animations: [{}],
+      },
+    };
+  };
+
+  const activeArena = makeMockAsset(10);
+  const oldArena1 = makeMockAsset(1);
+  const oldTitan1 = makeMockAsset(2);
+  const activeWeapon = makeMockAsset(11);
+  mobileRenderer.assetCache.set('./assets/models/arenas/node_01_river_bridge.glb', activeArena);
+  mobileRenderer.assetCache.set('./assets/models/arenas/node_00_prologue_throne.glb', oldArena1);
+  mobileRenderer.assetCache.set('./assets/models/characters/titan_07.glb', oldTitan1);
+  mobileRenderer.assetCache.set('./assets/models/equipment/wpn_01.glb', activeWeapon);
+
+  // Mark activeArena & attached activeWeapon as live in-scene instances
+  mobileRenderer.instances.add({
+    _assetRef: activeArena,
+    attachments: new Map([['weapon', { instance: { _assetRef: activeWeapon } }]]),
+  });
+
+  const evictedCount = mobileRenderer.evictUnusedAssets();
+  assert.equal(evictedCount, 2, 'evictUnusedAssets() on mobile must evict unreferenced arena + Titan while keeping active scene & gear');
+  assert.equal(closedBitmaps, 2, 'evictUnusedAssets() must call ImageBitmap.close() on evicted embedded textures');
+  assert.equal(disposedTextures, 2);
+  assert.equal(disposedGeoms, 2);
+  assert.equal(mobileRenderer.assetCache.has('./assets/models/arenas/node_01_river_bridge.glb'), true);
+  assert.equal(mobileRenderer.assetCache.has('./assets/models/equipment/wpn_01.glb'), true);
+  assert.equal(mobileRenderer.assetCache.has('./assets/models/arenas/node_00_prologue_throne.glb'), false);
+  assert.equal(mobileRenderer.assetCache.has('./assets/models/characters/titan_07.glb'), false);
+
+  // 3) Verify main.js atomic Wi-Fi prefetch & transition lock + serve_https_lan.py HTTP/1.1 ETag & /__ib_telemetry
+  const mainSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'js/main.js'), 'utf8');
+  assert.match(mainSrc, /_prefetchUrlsParallel/, 'main.js must prefetch .glb URLs in parallel BEFORE clearScene()');
+  assert.match(mainSrc, /_bloodlineVowStagePromise/, 'main.js must synchronize Bloodline 1 card background staging with BLOODLINE_CARD_COMPLETE');
+  assert.match(mainSrc, /\/__ib_telemetry/, 'main.js must stream mobile diagnostics beacons to /__ib_telemetry');
+
+  const lanServerSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'serve_https_lan.py'), 'utf8');
+  assert.match(lanServerSrc, /protocol_version\s*=\s*"HTTP\/1\.1"/, 'serve_https_lan.py must use HTTP/1.1 Keep-Alive');
+  assert.match(lanServerSrc, /If-None-Match/, 'serve_https_lan.py must support ETag -> 304 Not Modified');
+  assert.match(lanServerSrc, /\/__ib_telemetry\/latest/, 'serve_https_lan.py must expose /__ib_telemetry/latest');
+
+  const swSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
+  assert.match(swSrc, /infinity-blade-ib1-pwa-v32/, 'sw.js must bump cache version to v32 so physical iPhones purge stale caches');
+});
