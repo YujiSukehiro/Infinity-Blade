@@ -19,7 +19,7 @@
  */
 
 import { CASTLE_NODES } from '../data/castle_graph.js';
-import { CUTSCENES, VOICE_LINES } from '../data/dialogue_pangean.js';
+import { CUTSCENES, TITAN_TAUNT_VOICE_IDS, VOICE_LINES } from '../data/dialogue_pangean.js';
 import { Quat, Vec3 } from '../engine/math.js';
 
 export const ALL_18_CUTSCENE_IDS = Object.freeze([
@@ -335,6 +335,10 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       beatIndex,
       kind: beat.kind,
       voiceLineId: beat.voiceLineId || null,
+      audioPath: vl?.audioPath || null,
+      voiceDurationSec: vl?.durationSec ?? null,
+      pangeanText: vl?.pangeanText || '',
+      englishSubtitle: vl?.englishSubtitle || '',
       thematicCue,
       subtitle:
         canonicalId === 'SCENE_08C_EARTH_MOON_HOLOGRAM' && beatIndex === cs.beats.length - 1
@@ -1258,9 +1262,76 @@ export function buildThreeStagePropObject(threeLib, propSpec) {
   return root;
 }
 
+/**
+ * Exhaustive 33/33 Canonical Pangean Voiceover Catalog, Beat Duration Sync & Subtitle Auditor.
+ */
+export function auditAll33VoiceLinesCatalog(voiceLinesJson = null) {
+  const voiceIds = Object.keys(VOICE_LINES);
+  const cutsceneBeatMap = new Map();
+
+  for (const sceneId of ALL_18_CUTSCENE_IDS) {
+    const tl = compileCutsceneBeatTimeline(sceneId);
+    for (const beat of tl.beats) {
+      if (!beat.voiceLineId) continue;
+      const vl = VOICE_LINES[beat.voiceLineId];
+      if (!vl) {
+        throw new Error(`Cutscene ${sceneId} beat ${beat.beatIndex} references unknown voiceLineId ${beat.voiceLineId}`);
+      }
+      if (beat.kind === 'dialogue' && Math.abs(beat.durationSec - vl.durationSec) > 1e-6) {
+        throw new Error(
+          `Duration mismatch on ${sceneId} beat ${beat.beatIndex} (${beat.voiceLineId}): ${beat.durationSec} !== ${vl.durationSec}`
+        );
+      }
+      cutsceneBeatMap.set(beat.voiceLineId, {
+        sceneId,
+        beatIndex: beat.beatIndex,
+        durationSec: beat.durationSec,
+        subtitle: beat.subtitle,
+      });
+    }
+  }
+
+  const tauntSet = new Set(TITAN_TAUNT_VOICE_IDS);
+  const unmappedIds = [];
+  const entries = voiceIds.map((id) => {
+    const vl = VOICE_LINES[id];
+    const jsonEntry = voiceLinesJson?.voiceLines?.[id] || null;
+    if (voiceLinesJson && !jsonEntry) {
+      throw new Error(`voice_lines.json missing canonical voice line ${id}`);
+    }
+    const inCutscene = cutsceneBeatMap.has(id);
+    const isCombatTaunt = tauntSet.has(id);
+    if (!inCutscene && !isCombatTaunt) unmappedIds.push(id);
+
+    const displaySubtitle = vl.englishSubtitle || vl.pangeanText || '';
+    return Object.freeze({
+      id,
+      audioPath: vl.audioPath,
+      speakerProfileId: vl.speakerProfileId,
+      durationSec: vl.durationSec,
+      pangeanText: vl.pangeanText,
+      englishSubtitle: vl.englishSubtitle,
+      displaySubtitle,
+      klattCueCount: Array.isArray(vl.klattCues) ? vl.klattCues.length : 0,
+      usageKind: inCutscene ? 'CUTSCENE_BEAT' : isCombatTaunt ? 'COMBAT_TAUNT' : 'UNMAPPED',
+      cutsceneRef: cutsceneBeatMap.get(id) || null,
+    });
+  });
+
+  return {
+    totalVoiceLines: entries.length,
+    cutsceneVoicedBeats: cutsceneBeatMap.size,
+    combatTauntVoiceLines: tauntSet.size,
+    unmappedCount: unmappedIds.length,
+    unmappedIds,
+    entries,
+  };
+}
+
 export class CutsceneDirector {
   constructor({
     renderer = null,
+    audio = null,
     assetLoader = null,
     threeScene = null,
     threeLib = null,
@@ -1269,6 +1340,7 @@ export class CutsceneDirector {
     onLightingUpdate = null,
   } = {}) {
     this.renderer = renderer;
+    this.audio = audio;
     this.assetLoader = assetLoader;
     this.threeScene = threeScene;
     this.threeLib = threeLib;
@@ -1289,6 +1361,10 @@ export class CutsceneDirector {
     this._stormFlashDurationSec = 0.46;
     this.stormFlashCount = 0;
     this.stormFlashLog = [];
+    this.voiceDuckingActive = false;
+    this.activeVoiceLineId = null;
+    this.voicePlaybackLog = [];
+    this.voiceDuckingTransitions = [];
     this.beatTransitionLog = [];
     this.selectedChoiceOutcome = null;
     this.activeProps = [];
@@ -1299,6 +1375,54 @@ export class CutsceneDirector {
     this.totalMountedCount = 0;
     this.totalDisposedCount = 0;
     this._mountToken = 0;
+  }
+
+  _setVoiceDucking(isActive, reason = 'BEAT', voiceLineId = null) {
+    const next = Boolean(isActive);
+    if (this.voiceDuckingActive === next && reason !== 'FORCE_RELEASE') return;
+    this.voiceDuckingActive = next;
+    this.audio?.setVoiceDuckingActive?.(next);
+    this.voiceDuckingTransitions.push({
+      active: next,
+      reason,
+      voiceLineId,
+      sceneId: this.activeSceneId,
+      beatIndex: this.activeBeatIndex,
+      timestampSec: Number(this.elapsedSec.toFixed(4)),
+    });
+  }
+
+  /**
+   * Plays one of the 4 canonical pre-combat Titan Pangean taunts (`vo_04..vo_07`) with `-8 dB` sidechain ducking,
+   * returning a deterministic release handle (`release()`).
+   */
+  playCombatTauntVoiceLine(voiceLineId) {
+    const vl = VOICE_LINES[voiceLineId];
+    if (!vl) return { ok: false, voiceLineId: null, durationSec: 0, release: () => {} };
+    this.activeVoiceLineId = voiceLineId;
+    this._setVoiceDucking(true, 'COMBAT_TAUNT_START', voiceLineId);
+    this.audio?.playVoiceLine?.(voiceLineId);
+    this.voicePlaybackLog.push({
+      sceneId: 'COMBAT_TAUNT',
+      beatIndex: -1,
+      voiceLineId,
+      durationSec: vl.durationSec,
+      pangeanText: vl.pangeanText,
+      englishSubtitle: vl.englishSubtitle,
+      subtitle: vl.englishSubtitle || vl.pangeanText,
+      startedAtSec: Number(this.elapsedSec.toFixed(4)),
+    });
+    return {
+      ok: true,
+      voiceLineId,
+      durationSec: vl.durationSec,
+      release: () => {
+        if (this.activeVoiceLineId === voiceLineId) {
+          this.activeVoiceLineId = null;
+        }
+        this._setVoiceDucking(false, 'COMBAT_TAUNT_END', voiceLineId);
+      },
+    };
   }
 
   getSceneProps(sceneIdOrSpec) {
@@ -1355,11 +1479,34 @@ export class CutsceneDirector {
       this.renderer?.triggerStormLightning?.(this._stormFlashDurationSec);
     }
 
+    // Cycle 18: Engage `-8 dB` sidechain music/ambience ducking + Pangean VO playback on voiced beats,
+    // and cleanly release ducking when transitioning onto unvoiced beats!
+    if (beatSpec.voiceLineId) {
+      this.activeVoiceLineId = beatSpec.voiceLineId;
+      this._setVoiceDucking(true, 'BEAT_ENTER', beatSpec.voiceLineId);
+      this.audio?.playVoiceLine?.(beatSpec.voiceLineId);
+      this.voicePlaybackLog.push({
+        sceneId: this.activeSceneId,
+        beatIndex: beatSpec.beatIndex,
+        voiceLineId: beatSpec.voiceLineId,
+        durationSec: beatSpec.durationSec,
+        pangeanText: beatSpec.pangeanText || '',
+        englishSubtitle: beatSpec.englishSubtitle || '',
+        subtitle: beatSpec.subtitle,
+        startedAtSec: Number(this.elapsedSec.toFixed(4)),
+      });
+    } else if (this.voiceDuckingActive || this.activeVoiceLineId) {
+      const prevVo = this.activeVoiceLineId;
+      this.activeVoiceLineId = null;
+      this._setVoiceDucking(false, 'BEAT_END_UNVOICED', prevVo);
+    }
+
     const evt = {
       sceneId: this.activeSceneId,
       beatIndex: beatSpec.beatIndex,
       kind: beatSpec.kind,
       voiceLineId: beatSpec.voiceLineId,
+      voiceDuckingActive: this.voiceDuckingActive,
       thematicCue: beatSpec.thematicCue || null,
       subtitle: beatSpec.subtitle,
       speakerActor: beatSpec.speakerActor,
@@ -1716,6 +1863,12 @@ export class CutsceneDirector {
       );
       this._evaluateBeatCamera(targetBeat, localProgress01);
       this._evaluateBeatLighting(targetBeat, localProgress01, step);
+
+      if (this.elapsedSec >= this.activeTimeline.totalDurationSec && (this.voiceDuckingActive || this.activeVoiceLineId)) {
+        const finishedVo = this.activeVoiceLineId;
+        this.activeVoiceLineId = null;
+        this._setVoiceDucking(false, 'TIMELINE_COMPLETE', finishedVo);
+      }
     }
 
     if (this.activeHologramState) {
@@ -1819,6 +1972,13 @@ export class CutsceneDirector {
       this.totalDisposedCount += 1;
     }
 
+    if (this.voiceDuckingActive || this.activeVoiceLineId) {
+      const prevVo = this.activeVoiceLineId;
+      this.activeVoiceLineId = null;
+      this.audio?.stopVoiceLine?.();
+      this._setVoiceDucking(false, 'DISPOSE_SCENE', prevVo);
+    }
+
     if (this.renderer && 'cutsceneLightingState' in this.renderer) {
       this.renderer.cutsceneLightingState = null;
     }
@@ -1850,6 +2010,9 @@ export class CutsceneDirector {
       beatLightingMood: this.beatLightingMood,
       stormFlashTrigger: this.stormFlashTrigger,
       stormFlashCount: this.stormFlashCount,
+      voiceDuckingActive: this.voiceDuckingActive,
+      activeVoiceLineId: this.activeVoiceLineId,
+      voicePlaybackCount: this.voicePlaybackLog.length,
       lighting: this.activeLightingState
         ? {
             ...this.activeLightingState,
@@ -1898,6 +2061,7 @@ export class CutsceneDirector {
 
     const director = new CutsceneDirector({
       renderer: game.renderer,
+      audio: opts.audio !== undefined ? opts.audio : (game.audio || null),
       assetLoader: typeof game._safeLoadGLB === 'function' ? (p) => game._safeLoadGLB(p) : null,
       threeScene: opts.threeScene || null,
       threeLib: opts.threeLib || null,

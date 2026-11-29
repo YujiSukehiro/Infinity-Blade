@@ -3770,6 +3770,386 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
   game.destroy();
 });
 
+test('Cycle 18 Store Zoom Toggle ([data-store-zoom-toggle] + Turntable Double-Click: HERO <-> FULL_BODY) & Sub-Bass Impact Bloom on 5-Hit ULTRA / 1.35x RIPOSTE!', async () => {
+  const {
+    InfinityBladeGame,
+    STORE_ZOOM_MODES,
+    SUB_BASS_IMPACT_TIERS,
+    resolveSubBassImpactTier,
+  } = await import('../public/js/main.js');
+
+  assert.equal(STORE_ZOOM_MODES.HERO, 'HERO');
+  assert.equal(STORE_ZOOM_MODES.FULL_BODY, 'FULL_BODY');
+  assert.equal(SUB_BASS_IMPACT_TIERS.ULTRA, 'ULTRA');
+  assert.equal(SUB_BASS_IMPACT_TIERS.RIPOSTE, 'RIPOSTE');
+  assert.equal(resolveSubBassImpactTier({ isRiposte: true }), 'RIPOSTE');
+  assert.equal(resolveSubBassImpactTier({ isFinisher: true, tierRank: 3 }), 'ULTRA');
+  assert.equal(resolveSubBassImpactTier({ isFinisher: true, tierRank: 2 }), null);
+  assert.equal(resolveSubBassImpactTier({ isFinisher: true, tierRank: 3, inSuperFlurry: true }), null);
+
+  // Minimal EventTarget DOM harness to verify BOTH `[data-store-zoom-toggle]` click (with bubbling to `uiRoot`!)
+  // AND turntable stage / `canvas` double-click (`dblclick`)!
+  function createMockDomEnv() {
+    const makeEl = (tag = 'div', docRef = null) => {
+      const listeners = new Map();
+      const classSet = new Set();
+      const attrs = new Map();
+      let _innerHTML = '';
+      const el = {
+        tagName: String(tag).toUpperCase(),
+        ownerDocument: docRef,
+        parentNode: null,
+        children: [],
+        dataset: {},
+        disabled: false,
+        value: '',
+        style: {
+          setProperty(k, v) {
+            this[k] = v;
+          },
+        },
+        textContent: '',
+        get firstChild() {
+          return el.children[0] || null;
+        },
+        get innerHTML() {
+          return _innerHTML;
+        },
+        set innerHTML(html) {
+          _innerHTML = String(html || '');
+          el.children = [];
+          const re = /<([a-z0-9]+)\b([^>]*)>/gi;
+          let m;
+          while ((m = re.exec(_innerHTML)) !== null) {
+            const rawAttrs = m[2] || '';
+            const clsMatch = rawAttrs.match(/\bclass="([^"]*)"/i);
+            const idMatch = rawAttrs.match(/\bid="([^"]*)"/i);
+            const dataMatches = [...rawAttrs.matchAll(/\b(data-[a-z0-9-]+)(?:="([^"]*)")?/gi)];
+            if (clsMatch || idMatch || dataMatches.length > 0) {
+              const child = makeEl(m[1], docRef);
+              if (clsMatch) child.className = clsMatch[1];
+              if (idMatch) {
+                child.id = idMatch[1];
+                child.setAttribute('id', idMatch[1]);
+              }
+              for (const dm of dataMatches) {
+                child.setAttribute(dm[1], dm[2] ?? '');
+              }
+              el.appendChild(child);
+            }
+          }
+        },
+        className: '',
+        classList: {
+          add: (...c) => {
+            c.forEach((x) => x && classSet.add(x));
+            el.className = [...classSet].join(' ');
+          },
+          remove: (...c) => {
+            c.forEach((x) => classSet.delete(x));
+            el.className = [...classSet].join(' ');
+          },
+          toggle: (c, force) => {
+            const on = force !== undefined ? Boolean(force) : !classSet.has(c);
+            if (on) classSet.add(c);
+            else classSet.delete(c);
+            el.className = [...classSet].join(' ');
+            return on;
+          },
+          contains: (c) =>
+            classSet.has(c) || String(el.className || '').split(/\s+/).includes(c),
+        },
+        setAttribute(k, v) {
+          attrs.set(k, String(v));
+        },
+        getAttribute(k) {
+          return attrs.has(k) ? attrs.get(k) : null;
+        },
+        hasAttribute(k) {
+          return attrs.has(k);
+        },
+        appendChild(child) {
+          if (child) {
+            child.parentNode = el;
+            el.children.push(child);
+          }
+          return child;
+        },
+        append(...kids) {
+          for (const k of kids) el.appendChild(k);
+        },
+        replaceChildren(...kids) {
+          el.children = [];
+          for (const k of kids) el.appendChild(k);
+        },
+        remove() {
+          if (el.parentNode) {
+            const idx = el.parentNode.children.indexOf(el);
+            if (idx >= 0) el.parentNode.children.splice(idx, 1);
+            el.parentNode = null;
+          }
+        },
+        addEventListener(type, fn) {
+          if (!listeners.has(type)) listeners.set(type, []);
+          listeners.get(type).push(fn);
+        },
+        removeEventListener(type, fn) {
+          const arr = listeners.get(type);
+          if (!arr) return;
+          const idx = arr.indexOf(fn);
+          if (idx >= 0) arr.splice(idx, 1);
+        },
+        dispatchBubbling(type, extra = {}) {
+          let stopped = false;
+          const evt = {
+            type,
+            target: el,
+            clientX: 600,
+            clientY: 220,
+            cancelable: true,
+            defaultPrevented: false,
+            preventDefault() {
+              this.defaultPrevented = true;
+            },
+            stopPropagation() {
+              stopped = true;
+            },
+            ...extra,
+          };
+          let cur = el;
+          while (cur && !stopped) {
+            const fns = cur._listeners?.get(type);
+            if (fns) {
+              for (const fn of [...fns]) fn(evt);
+            }
+            cur = cur.parentNode;
+          }
+          return evt;
+        },
+        matchesSelector(sel) {
+          const parts = sel.split(',').map((s) => s.trim()).filter(Boolean);
+          const curClasses = new Set([
+            ...classSet,
+            ...String(el.className || '').split(/\s+/).filter(Boolean),
+          ]);
+          return parts.some((p) => {
+            if (p.startsWith('[') && p.endsWith(']')) {
+              const body = p.slice(1, -1);
+              const eq = body.indexOf('=');
+              if (eq < 0) return attrs.has(body);
+              const k = body.slice(0, eq).trim();
+              const v = body.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+              return attrs.get(k) === v;
+            }
+            if (p.startsWith('.')) return curClasses.has(p.slice(1));
+            return el.tagName === p.toUpperCase();
+          });
+        },
+        closest(sel) {
+          let cur = el;
+          while (cur) {
+            if (cur.matchesSelector?.(sel)) return cur;
+            cur = cur.parentNode;
+          }
+          return null;
+        },
+        querySelector(sel) {
+          for (const child of el.children) {
+            if (child.matchesSelector?.(sel)) return child;
+            const found = child.querySelector?.(sel);
+            if (found) return found;
+          }
+          return null;
+        },
+        querySelectorAll(sel) {
+          const out = [];
+          const visit = (node) => {
+            for (const child of node.children || []) {
+              if (child.matchesSelector?.(sel)) out.push(child);
+              visit(child);
+            }
+          };
+          visit(el);
+          return out;
+        },
+        getBoundingClientRect() {
+          return { left: 0, top: 0, width: 960, height: 540 };
+        },
+        _listeners: listeners,
+      };
+      return el;
+    };
+
+    const doc = {
+      documentElement: { style: { setProperty() {} } },
+      defaultView: {
+        innerWidth: 960,
+        innerHeight: 540,
+        addEventListener() {},
+        removeEventListener() {},
+      },
+      createElement(tag) {
+        return makeEl(tag, doc);
+      },
+    };
+    const canvas = makeEl('canvas', doc);
+    canvas.width = 960;
+    canvas.height = 540;
+    const uiRoot = makeEl('div', doc);
+    return { doc, canvas, uiRoot };
+  }
+
+  const { canvas, uiRoot } = createMockDomEnv();
+  const zoomCalls = [];
+  const subBoomCalls = [];
+  const game = new InfinityBladeGame({ canvas, uiRoot, rng: () => 0.5 });
+  const origSetStoreZoom = game.renderer.setStoreZoomMode.bind(game.renderer);
+  game.renderer.setStoreZoomMode = (mode) => {
+    zoomCalls.push(mode);
+    return origSetStoreZoom(mode);
+  };
+  const origSubBoom = game.audio.playImpactSubBoom.bind(game.audio);
+  game.audio.playImpactSubBoom = (tier, opts) => {
+    const res = origSubBoom(tier, opts);
+    subBoomCalls.push({ tier, res });
+    return res;
+  };
+
+  await game.boot({ searchParams: '?autostart=combat&fresh=1' });
+  assert.equal(game.storeZoomMode, 'HERO', 'Store zoom must default to HERO (waist-up portrait)');
+
+  // 1) Open Character Store -> `renderer.setStoreZoomMode('HERO')` synced & `[data-store-zoom-toggle]` rendered!
+  await game.openCharacterStore();
+  assert.equal(game.phase, 'STORE');
+  assert.equal(zoomCalls.at(-1), 'HERO');
+  const zoomBtn = uiRoot.querySelector('[data-store-zoom-toggle]');
+  assert.ok(zoomBtn, 'CharacterStoreUI must render [data-store-zoom-toggle] inside uiRoot');
+  assert.equal(zoomBtn.getAttribute('data-zoom-mode'), 'HERO');
+
+  // 2) Clicking `[data-store-zoom-toggle]` bubbles through `uiRoot` and toggles strictly ONCE per click!
+  zoomBtn.dispatchBubbling('click');
+  await Promise.resolve();
+  assert.equal(game.storeZoomMode, 'FULL_BODY', 'First click on [data-store-zoom-toggle] must switch HERO -> FULL_BODY (no double-toggle)');
+  assert.equal(game.renderer.storeZoomMode, 'FULL_BODY');
+  assert.equal(zoomBtn.getAttribute('data-zoom-mode'), 'FULL_BODY');
+
+  zoomBtn.dispatchBubbling('click');
+  await Promise.resolve();
+  assert.equal(game.storeZoomMode, 'HERO', 'Second click on [data-store-zoom-toggle] must switch FULL_BODY -> HERO');
+  assert.equal(game.renderer.storeZoomMode, 'HERO');
+  assert.equal(zoomBtn.getAttribute('data-zoom-mode'), 'HERO');
+
+  // 3) Double-clicking (`dblclick`) on the Store 3D Turntable stage (`.ib-inv-right-stage`) and `canvas` toggles `HERO <-> FULL_BODY`!
+  const rightStage = uiRoot.querySelector('.ib-inv-right-stage');
+  assert.ok(rightStage, 'Store right turntable stage must exist');
+  rightStage.dispatchBubbling('dblclick');
+  assert.equal(game.storeZoomMode, 'FULL_BODY', 'Stage dblclick in STORE must toggle HERO -> FULL_BODY');
+  assert.equal(uiRoot.querySelector('[data-store-zoom-toggle]')?.getAttribute('data-zoom-mode'), 'FULL_BODY');
+
+  canvas.dispatchBubbling('dblclick');
+  assert.equal(game.storeZoomMode, 'HERO', 'Canvas dblclick in STORE must toggle FULL_BODY -> HERO');
+
+  // Double-clicking inside `.ib-inv-left-rail` in STORE must NOT toggle zoom
+  const leftRail = uiRoot.querySelector('.ib-inv-left-rail');
+  assert.ok(leftRail);
+  leftRail.dispatchBubbling('dblclick');
+  assert.equal(game.storeZoomMode, 'HERO', 'Double-clicking left inventory carousel must not toggle Store zoom');
+
+  // Double-clicking `canvas` during `COMBAT` must NOT toggle Store zoom
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+  assert.equal(game.phase, 'COMBAT');
+  canvas.dispatchBubbling('dblclick');
+  assert.equal(game.storeZoomMode, 'HERO', 'Canvas dblclick during COMBAT must not mutate Store zoom');
+
+  // 4) Sub-Bass Impact Bloom (`playImpactSubBoom`) on `1.35x RIPOSTE!` & `5-Hit ULTRA` Finishers!
+  const fsm = game.combatFSM;
+  fsm.titan.maxHP = 200000;
+  fsm.titan.hp = 200000;
+  fsm.titan.parriesRequiredToBreak = 1;
+
+  // (a) Perfect Parry (`ACTIVE_SWING`) -> `1.35x RIPOSTE!` triggers `playImpactSubBoom('RIPOSTE')`!
+  subBoomCalls.length = 0;
+  fsm.startTitanChain([
+    {
+      moveName: 'Test Heavy Slash',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.60,
+      parryable: true,
+      validDodges: ['LEFT'],
+      blockBehavior: 'BLOCKABLE',
+      isFinalChainPip: true,
+    },
+  ]);
+  // Step right into `TITAN_ACTIVE_SWING` (`0.60s` windup) and opposing-parry (`DIR.L`)
+  game.advanceTime(0.62);
+  assert.equal(fsm.state, DUEL_STATES.TITAN_ACTIVE_SWING);
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW);
+  assert.equal(fsm.parryCounterWindow.active, true);
+
+  fsm.hitstopTimerSec = 0;
+  fsm.slashBuffer.reset();
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  assert.equal(subBoomCalls.length, 1, '1.35x RIPOSTE! strike must trigger playImpactSubBoom once');
+  assert.equal(subBoomCalls[0].tier, 'RIPOSTE');
+  assert.equal(game._lastImpactSubBoom?.tier, 'RIPOSTE');
+  assert.equal(game._lastImpactSubBoom?.usedFallbackSfx, false);
+
+  // (b) Normal slashes, `3-Hit BIG` (`L, R, L`), and `4-Hit MEGA` (`L, L, R, R`) do NOT trigger sub-boom!
+  subBoomCalls.length = 0;
+  fsm._enterBreakWindow('PARRY_BREAK', 5.0, 8);
+  for (const d of [DIR.L, DIR.R, DIR.L]) {
+    fsm.hitstopTimerSec = 0;
+    fsm.slashBuffer.reset();
+    fsm.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+  }
+  fsm._enterBreakWindow('PARRY_BREAK', 5.0, 8);
+  for (const d of [DIR.L, DIR.L, DIR.R, DIR.R]) {
+    fsm.hitstopTimerSec = 0;
+    fsm.slashBuffer.reset();
+    fsm.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+  }
+  assert.equal(subBoomCalls.length, 0, '3-Hit BIG and 4-Hit MEGA must reserve sub-bass bloom for RIPOSTE & 5-Hit ULTRA');
+
+  // (c) `5-Hit ULTRA` (`L, R, U, D, L`) triggers `playImpactSubBoom('ULTRA')` on the 5th finisher strike!
+  subBoomCalls.length = 0;
+  fsm._enterBreakWindow('PARRY_BREAK', 5.0, 8);
+  for (const d of [DIR.L, DIR.R, DIR.U, DIR.D, DIR.L]) {
+    fsm.hitstopTimerSec = 0;
+    fsm.slashBuffer.reset();
+    fsm.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+  }
+  assert.equal(subBoomCalls.length, 1, '5-Hit ULTRA finisher must trigger playImpactSubBoom once on Hit 5');
+  assert.equal(subBoomCalls[0].tier, 'ULTRA');
+  assert.equal(game._lastImpactSubBoom?.tier, 'ULTRA');
+
+  // (d) Graceful low-end `playSFX` fallback when custom/mock audio object lacks `playImpactSubBoom`!
+  const fallbackSfxCalls = [];
+  game.audio = {
+    unlockAudio() {},
+    stopMusic() {},
+    playSFX(id, opts) {
+      fallbackSfxCalls.push({ id, opts });
+    },
+  };
+  fsm._enterBreakWindow('PARRY_BREAK', 5.0, 8);
+  for (const d of [DIR.L, DIR.R, DIR.U, DIR.D, DIR.L]) {
+    fsm.hitstopTimerSec = 0;
+    fsm.slashBuffer.reset();
+    fsm.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+  }
+  assert.equal(game._lastImpactSubBoom?.tier, 'ULTRA');
+  assert.equal(game._lastImpactSubBoom?.usedFallbackSfx, true);
+  assert.equal(
+    fallbackSfxCalls.some((c) => c.id === 'hit_ultra' && c.opts?.subBoomFallback === true),
+    true,
+    'Missing playImpactSubBoom must gracefully fall back to low-pitched hit_ultra SFX'
+  );
+
+  game.destroy();
+});
+
 
 
 

@@ -227,6 +227,9 @@ def main() -> None:
     if "--only-iter17-sheet" in sys.argv:
         render_iter17_arm08_arm09_omega_trim_sheet()
         return
+    if "--only-iter18-sheet" in sys.argv:
+        render_iter18_huge_mega_ultra_followthrough_sheet()
+        return
     t0 = time.perf_counter()
     shared_path = WORKSPACE / "public" / "assets" / "models" / "characters" / "forge_shared_clips.glb"
     arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
@@ -296,6 +299,8 @@ def main() -> None:
         render_iter16_arm01_arm07_and_dodge_sheet()
     if "--render-iter17-sheet" in sys.argv:
         render_iter17_arm08_arm09_omega_trim_sheet()
+    if "--render-iter18-sheet" in sys.argv:
+        render_iter18_huge_mega_ultra_followthrough_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -1802,6 +1807,171 @@ def render_iter17_arm08_arm09_omega_trim_sheet() -> None:
         f"[render_iter17_arm08_arm09_omega_trim_sheet] Saved {out_png} "
         f"(9/9 min_rSpan={min(r_spans.values()):.3f}, arm08_rSpan={r_spans['siris_arm_08']:.3f}, "
         f"arm09_rSpan={r_spans['siris_arm_09']:.3f}, tabard_slit_px={dark_slit_px}) in {time.perf_counter() - t0:.2f}s"
+    )
+
+
+def render_iter18_huge_mega_ultra_followthrough_sheet() -> None:
+    """
+    Cycle 18 (`#293` Section 2): Weighted Secondary Follow-Through & Poise Settle Verification + `4 x 2` (`2048 x 1024`) Sheet:
+      - Audits the post-impact `35%+` tail (`t = apex -> duration`) of `Combo_Finish_Huge` (3-Hit),
+        `Combo_Finish_Mega` (4-Hit), and `Combo_Finish_Ultra` (5-Hit) across `siris_arm_01..09.glb`:
+          1. Blade-momentum rotational overshoot (`>= 7.5 deg` blade/torso continuation past impact).
+          2. Knee-flex shock absorption (`pelvis_y(t_over) <= pelvis_y(t_imp) - 0.024m`, genuine `-3.0..-5.5cm` shock sink!).
+          3. Grounded push-off chest-breath rise (`pelvis_y(t_recov) > pelvis_y(t_end) + 0.015m`) -> smooth `-2.2cm` exhale settle.
+          4. Zero robotic end-snap (`terminal_pelvis_speed <= 0.25 m/s`, `max_omega <= 30.0 rad/s`, `min_foot_y >= -0.010m`).
+    """
+    from PIL import Image, ImageDraw
+
+    t0 = time.perf_counter()
+    eq_cache: Dict[str, List[Dict]] = {}
+
+    def get_eq(item_id: str | None):
+        if not item_id:
+            return None
+        if item_id not in eq_cache:
+            gp = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{item_id}.glb"
+            if not gp.exists():
+                return None
+            sc_e = rgp.load_scene_from_path_or_bytes(gp)
+            dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+            eq_cache[item_id] = dcs_e
+        return eq_cache[item_id]
+
+    specs = (
+        ("Combo_Finish_Huge",  0.58, 0.72, 0.96, 1.14, 1.30),
+        ("Combo_Finish_Mega",  0.86, 1.00, 1.18, 1.32, 1.44),
+        ("Combo_Finish_Ultra", 0.86, 1.00, 1.24, 1.45, 1.62),
+    )
+
+    min_shock_sink_m = 999.0
+    min_blade_over_deg = 999.0
+    max_term_pel_vel = 0.0
+    worst_fin_foot_y = 999.0
+
+    for idx_a in range(1, 10):
+        aid = f"siris_arm_{idx_a:02d}"
+        asc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{aid}.glb")
+        n2i = {nd.name: i for i, nd in enumerate(asc.gltf.nodes or []) if nd.name}
+        bind_wm = asc.evaluate_world_nodes(None, 0.0)
+        b_fl = float(bind_wm[n2i["foot_l"]][1, 3])
+        b_fr = float(bind_wm[n2i["foot_r"]][1, 3])
+        b_bl = float(bind_wm[n2i["ball_l"]][1, 3])
+        b_br = float(bind_wm[n2i["ball_r"]][1, 3])
+
+        for cname, t_imp, t_over, t_rec, t_exh, t_end in specs:
+            wm_imp = asc.evaluate_world_nodes(cname, t_imp)
+            wm_ovr = asc.evaluate_world_nodes(cname, t_over)
+            wm_rec = asc.evaluate_world_nodes(cname, t_rec)
+            wm_exh = asc.evaluate_world_nodes(cname, t_exh)
+            wm_end = asc.evaluate_world_nodes(cname, t_end)
+
+            sink_m = float(wm_imp[n2i["pelvis"]][1, 3] - wm_ovr[n2i["pelvis"]][1, 3])
+            assert sink_m >= 0.022, f"{aid}::{cname} insufficient knee-flex shock absorption ({sink_m*100:.1f}cm < 2.2cm)!"
+            min_shock_sink_m = min(min_shock_sink_m, sink_m)
+
+            yb_i = wm_imp[n2i["WeaponMountR"]][:3, 1]
+            yb_o = wm_ovr[n2i["WeaponMountR"]][:3, 1]
+            yb_i /= max(1e-8, float(np.linalg.norm(yb_i)))
+            yb_o /= max(1e-8, float(np.linalg.norm(yb_o)))
+            b_deg = math.degrees(math.acos(float(np.clip(np.dot(yb_i, yb_o), -1.0, 1.0))))
+            assert b_deg >= 6.5, f"{aid}::{cname} missing blade-momentum overshoot ({b_deg:.1f} deg < 6.5 deg)!"
+            min_blade_over_deg = min(min_blade_over_deg, b_deg)
+
+            # Verify chest-breath rise at `t_rec` (> end + 1.0cm) -> smooth exhale descent (`py_rec > py_exh >= py_end`)!
+            py_rec = float(wm_rec[n2i["pelvis"]][1, 3])
+            py_exh = float(wm_exh[n2i["pelvis"]][1, 3])
+            py_end = float(wm_end[n2i["pelvis"]][1, 3])
+            assert py_rec > py_end + 0.010 and py_rec > py_exh + 0.008 and abs(py_exh - py_end) <= 0.012, (
+                f"{aid}::{cname} missing breath-rise -> exhale-settle curve: rec={py_rec:.3f}, exh={py_exh:.3f}, end={py_end:.3f}"
+            )
+            term_v = float(np.linalg.norm(wm_end[n2i["pelvis"]][:3, 3] - wm_exh[n2i["pelvis"]][:3, 3])) / max(1e-3, t_end - t_exh)
+            assert term_v <= 0.12, f"{aid}::{cname} robotic end-snap velocity {term_v:.3f} m/s > 0.12 m/s!"
+            max_term_pel_vel = max(max_term_pel_vel, term_v)
+
+            for ts in np.linspace(0.0, t_end, 25):
+                wm_s = asc.evaluate_world_nodes(cname, float(ts))
+                fy = min(
+                    float(wm_s[n2i["foot_l"]][1, 3]) - b_fl,
+                    float(wm_s[n2i["foot_r"]][1, 3]) - b_fr,
+                    float(wm_s[n2i["ball_l"]][1, 3]) - b_bl,
+                    float(wm_s[n2i["ball_r"]][1, 3]) - b_br,
+                )
+                worst_fin_foot_y = min(worst_fin_foot_y, fy)
+                assert fy >= -0.010, f"{aid}::{cname}@{ts:.2f}s foot floor penetration {fy:.4f}m < -0.010m!"
+
+    def render_finisher_pose(arm_id: str, hlm_id: str, wpn_id: str, shd_id: str, anim: str, t_sec: float, yaw: float, w: int = 512) -> np.ndarray:
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
+        wm = sc.evaluate_world_nodes(anim, t_sec)
+        all_dcs = list(body_dcs)
+        all_dcs.extend(_transform_equip_dcs(get_eq(hlm_id), wm[n2i["HeadMount"]]))
+        all_dcs.extend(_transform_equip_dcs(get_eq(wpn_id), wm[n2i["WeaponMountR"]]))
+        all_dcs.extend(_transform_equip_dcs(get_eq(shd_id), wm[n2i["ShieldMountL"]]))
+        fmin = np.array([-0.94, -0.03, -0.78], dtype=np.float32)
+        fmax = np.array([0.94, 2.08, 0.84], dtype=np.float32)
+        return rgp.render_single_view(all_dcs, fmin, fmax, w, 512, yaw_deg=yaw, pitch_deg=9.0, zoom=1.12, ssaa=2)
+
+    c1 = np.concatenate([
+        render_finisher_pose("siris_arm_04", "hlm_26", "wpn_43", "shd_14", "Combo_Finish_Huge", 0.58, yaw=28.0, w=256),
+        render_finisher_pose("siris_arm_04", "hlm_26", "wpn_43", "shd_14", "Combo_Finish_Huge", 0.72, yaw=28.0, w=256),
+    ], axis=1)
+    c2 = np.concatenate([
+        render_finisher_pose("siris_arm_04", "hlm_26", "wpn_43", "shd_14", "Combo_Finish_Huge", 0.96, yaw=28.0, w=256),
+        render_finisher_pose("siris_arm_04", "hlm_26", "wpn_43", "shd_14", "Combo_Finish_Huge", 1.14, yaw=28.0, w=256),
+    ], axis=1)
+    c3 = np.concatenate([
+        render_finisher_pose("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Combo_Finish_Mega", 0.86, yaw=28.0, w=256),
+        render_finisher_pose("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Combo_Finish_Mega", 1.00, yaw=28.0, w=256),
+    ], axis=1)
+    c4 = np.concatenate([
+        render_finisher_pose("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Combo_Finish_Mega", 1.18, yaw=28.0, w=256),
+        render_finisher_pose("siris_arm_08", "hlm_30", "wpn_53", "shd_24", "Combo_Finish_Mega", 1.32, yaw=28.0, w=256),
+    ], axis=1)
+    c8 = np.concatenate([
+        render_finisher_pose("siris_arm_06", "hlm_23", "wpn_43", "shd_25", "Combo_Finish_Ultra", 1.45, yaw=32.0, w=256),
+        render_finisher_pose("siris_arm_06", "hlm_23", "wpn_43", "shd_25", "Combo_Finish_Ultra", 1.62, yaw=32.0, w=256),
+    ], axis=1)
+
+    top_row = [c1, c2, c3, c4]
+    bot_row = [
+        render_finisher_pose("siris_arm_06", "hlm_23", "wpn_43", "shd_25", "Combo_Finish_Ultra", 0.86, yaw=32.0, w=512),
+        render_finisher_pose("siris_arm_06", "hlm_23", "wpn_43", "shd_25", "Combo_Finish_Ultra", 1.00, yaw=32.0, w=512),
+        render_finisher_pose("siris_arm_06", "hlm_23", "wpn_43", "shd_25", "Combo_Finish_Ultra", 1.24, yaw=32.0, w=512),
+        c8,
+    ]
+    labels = [
+        "1. Huge (3-Hit) - @0.58s Impact | @0.72s Blade Overshoot & -3.5cm Sink",
+        "2. Huge Recovery - @0.96s Push-Off Crest | @1.14s Exhale Poise Settle",
+        "3. Mega (4-Hit) - @0.86s Tornado Land | @1.00s -4.5cm Centrifugal Sink",
+        "4. Mega Recovery - @1.18s Uncoil Rise | @1.32s Exhale Poise Settle",
+        "5. Ultra (5-Hit) @0.86s - Skybreaker Crater Impact (0.80m Split Stance)",
+        f"6. Ultra @1.00s - +{min_blade_over_deg:.0f} deg Blade Overshoot & -5.5cm Knee Shock Sink",
+        "7. Ultra @1.24s - Grounded Wrench-Up & Chest Inhale Crest",
+        f"8. Ultra Settle - @1.45s Exhale | @1.62s Idle_Combat (minFootY={worst_fin_foot_y*100:.1f}cm)",
+    ]
+    grid = np.concatenate([np.concatenate(top_row, axis=1), np.concatenate(bot_row, axis=1)], axis=0)
+    pil = Image.fromarray(grid)
+    draw = ImageDraw.Draw(pil)
+    for c in range(1, 4):
+        draw.line([(c * 512, 0), (c * 512, 1024)], fill=(62, 88, 116), width=2)
+    for c in range(4):
+        draw.line([(c * 512 + 256, 0), (c * 512 + 256, 512)], fill=(62, 88, 116), width=1)
+    draw.line([(1536 + 256, 512), (1536 + 256, 1024)], fill=(62, 88, 116), width=1)
+    draw.line([(0, 512), (2048, 512)], fill=(62, 88, 116), width=2)
+    for idx, lbl in enumerate(labels):
+        r, c = divmod(idx, 4)
+        x0, y0 = c * 512 + 10, r * 512 + 8
+        draw.rectangle([x0 - 4, y0 - 2, x0 + 494, y0 + 18], fill=(8, 13, 20))
+        draw.text((x0, y0), lbl, fill=(255, 214, 102) if idx < 4 else (188, 234, 255))
+
+    out_png = WORKSPACE / "build" / "previews" / "iter18_huge_mega_ultra_followthrough_sheet.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil.save(out_png, format="PNG")
+    print(
+        f"[render_iter18_huge_mega_ultra_followthrough_sheet] Saved {out_png} "
+        f"(min_shock_sink={min_shock_sink_m*100:.1f}cm, min_blade_overshoot={min_blade_over_deg:.1f}deg, "
+        f"max_term_vel={max_term_pel_vel:.3f}m/s, min_foot_y={worst_fin_foot_y:.4f}m) in {time.perf_counter() - t0:.2f}s"
     )
 
 

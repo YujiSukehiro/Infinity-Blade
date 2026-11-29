@@ -34,7 +34,12 @@ import { HumanPlaytestBot } from '../public/js/qa/human_playtest_bot.js';
 import { DIR, DIR_VECTORS } from '../public/js/combat/gestures.js';
 import { DUEL_STATES, FIXED_DT } from '../public/js/combat/combat_fsm.js';
 import { UI_SCREENS } from '../public/js/ui/ui_manager.js';
-import { CUTSCENES, formatGenerationalCard } from '../public/js/data/dialogue_pangean.js';
+import {
+  CUTSCENES,
+  TITAN_TAUNT_VOICE_IDS,
+  VOICE_LINES,
+  formatGenerationalCard,
+} from '../public/js/data/dialogue_pangean.js';
 import { grantFreeItemDrop, equipItem } from '../public/js/game/progression_xp.js';
 import {
   ALL_18_CUTSCENE_IDS,
@@ -47,6 +52,7 @@ import {
   HOLOGRAM_CONTINENT_REGIONS,
   RAIDRIAR_BLADE_SKYWARD_FALLBACKS,
   TOTAL_CANONICAL_CUTSCENE_BEATS,
+  auditAll33VoiceLinesCatalog,
   compileCutsceneBeatTimeline,
   evaluateCutsceneStormFlashEnvelope,
   evaluateSightlineAndProjection,
@@ -1557,4 +1563,141 @@ test('Cycle 16 Master 6x3 All-18-Cutscenes Storyboard Audit: Raidriar_Blade_Skyw
       `${sc.sceneId} storyboard luminance (${sc.meanLuminance}) must be well-exposed [0.12..0.55]`
     );
   }
+});
+
+/* -------------------------------------------------------------------------- */
+/* 9. Cycle 18 Complete 33/33 Pangean VO Beat Sync & -8 dB Auto-Ducking Gate  */
+/* -------------------------------------------------------------------------- */
+
+test('Cycle 18 Complete 33/33 Pangean Voiceover Beat Mapping, .m4a Binary Parity, Subtitle Sync & Sidechain Auto-Ducking Engage/Release', async () => {
+  const voiceLinesJson = JSON.parse(
+    fs.readFileSync(path.join(ROOT_DIR, 'public/assets/data/voice_lines.json'), 'utf8')
+  );
+
+  // 1) Audit all 33/33 canonical Pangean voice lines across `VOICE_LINES`, `voice_lines.json`, and `.m4a` disk binaries!
+  const audit = auditAll33VoiceLinesCatalog(voiceLinesJson);
+  assert.equal(audit.totalVoiceLines, 33, 'Expected exact 33 canonical Pangean voiceover lines');
+  assert.equal(audit.cutsceneVoicedBeats, 29, 'Expected 29 voiced cutscene dialogue beats across SCENE_01..08C');
+  assert.equal(audit.combatTauntVoiceLines, 4, 'Expected 4 pre-combat Titan Pangean taunts (vo_04..vo_07)');
+  assert.equal(audit.cutsceneVoicedBeats + audit.combatTauntVoiceLines, 33);
+  assert.equal(audit.unmappedCount, 0, `Expected 0 unmapped voice lines, got: ${audit.unmappedIds.join(', ')}`);
+
+  const jsonIds = Object.keys(voiceLinesJson.voiceLines || {});
+  assert.equal(jsonIds.length, 33, 'voice_lines.json must define all 33 voice lines');
+
+  let conversationalEnglishCount = 0;
+  for (const entry of audit.entries) {
+    const jv = voiceLinesJson.voiceLines[entry.id];
+    assert.ok(jv, `Missing ${entry.id} in voice_lines.json`);
+    assert.equal(jv.pangeanText, entry.pangeanText, `${entry.id} Pangean script mismatch with voice_lines.json`);
+    assert.equal(jv.englishSubtitle, entry.englishSubtitle, `${entry.id} English subtitle mismatch with voice_lines.json`);
+    assert.equal(jv.durationSec, entry.durationSec, `${entry.id} durationSec mismatch with voice_lines.json`);
+
+    assert.ok(entry.pangeanText.trim().length >= 10, `${entry.id} must have non-empty Pangean text`);
+    assert.ok(entry.displaySubtitle.trim().length >= 10, `${entry.id} must have non-empty display subtitle`);
+    if (entry.englishSubtitle.trim().length > 0) conversationalEnglishCount += 1;
+    assert.ok(entry.durationSec > 1.5 && entry.durationSec <= 15.0, `${entry.id} durationSec must be realistic`);
+    assert.ok(entry.klattCueCount >= 3, `${entry.id} must compile >= 3 Klatt formant cues`);
+
+    const absM4a = path.join(ROOT_DIR, 'public', entry.audioPath);
+    assert.ok(fs.existsSync(absM4a), `VO .m4a file missing on disk: ${entry.audioPath}`);
+    const buf = fs.readFileSync(absM4a);
+    assert.ok(buf.length >= 1000, `${entry.audioPath} must be non-empty AAC audio (${buf.length} bytes)`);
+    assert.equal(buf.subarray(4, 8).toString('ascii'), 'ftyp', `${entry.audioPath} must have valid MP4/M4A ftyp atom`);
+  }
+  assert.equal(conversationalEnglishCount, 28, 'All 28 conversational lines must carry verbatim English subtitles');
+
+  // 2) Verify Headless (`audio: null`) Safe Optional Chaining (`0` throws when audio mixer is absent)
+  const silentDirector = new CutsceneDirector({ audio: null });
+  await silentDirector.mountScene('SCENE_04A_THRONE_CONFRONTATION_FIRST');
+  silentDirector.update(1 / 60);
+  silentDirector.disposeScene();
+  assert.equal(silentDirector.voiceDuckingActive, false);
+
+  // 3) Step all 18 Cutscenes + 4 Combat Taunts through `CutsceneDirector` with live `mockAudio` spy (`33/33` played + ducked!)
+  const callOrder = [];
+  const playedVoiceIds = [];
+  let stopCalls = 0;
+  let mockDuckingState = false;
+
+  const mockAudio = {
+    setVoiceDuckingActive(isActive) {
+      mockDuckingState = Boolean(isActive);
+      callOrder.push({ fn: 'setVoiceDuckingActive', isActive: mockDuckingState });
+    },
+    playVoiceLine(voId) {
+      assert.equal(
+        mockDuckingState,
+        true,
+        `setVoiceDuckingActive(true) must engage BEFORE playVoiceLine(${voId})`
+      );
+      playedVoiceIds.push(voId);
+      callOrder.push({ fn: 'playVoiceLine', voId });
+    },
+    stopVoiceLine() {
+      stopCalls += 1;
+      callOrder.push({ fn: 'stopVoiceLine' });
+    },
+  };
+
+  const director = new CutsceneDirector({ audio: mockAudio });
+  const dt = 1 / 60;
+
+  for (const sceneId of ALL_18_CUTSCENE_IDS) {
+    let snap = await director.mountScene(sceneId);
+    const tl = director.activeTimeline;
+    const b0 = tl.beats[0];
+    assert.equal(snap.voiceDuckingActive, Boolean(b0.voiceLineId), `${sceneId} beat 0 ducking mismatch`);
+
+    while (!snap.isTimelineComplete) {
+      snap = director.update(dt);
+      const curBeat = tl.beats[snap.beatIndex];
+      if (!snap.isTimelineComplete) {
+        if (curBeat.voiceLineId) {
+          assert.equal(snap.voiceDuckingActive, true, `${sceneId} voiced beat ${snap.beatIndex} must hold ducking active`);
+          assert.equal(mockDuckingState, true);
+        } else {
+          assert.equal(
+            snap.voiceDuckingActive,
+            false,
+            `${sceneId} unvoiced beat ${snap.beatIndex} (${curBeat.kind}) must release ducking`
+          );
+          assert.equal(mockDuckingState, false);
+        }
+      }
+    }
+
+    // Upon reaching `totalDurationSec`, ducking must ALWAYS release back to `false` even if last beat was voiced!
+    assert.equal(snap.voiceDuckingActive, false, `${sceneId} completion must release voiceDuckingActive -> false`);
+    assert.equal(mockDuckingState, false, `${sceneId} completion must release audio.setVoiceDuckingActive(false)`);
+    director.disposeScene();
+    assert.equal(mockDuckingState, false);
+  }
+
+  // Also trigger all 4 pre-fight Titan taunts (`TITAN_TAUNT_VOICE_IDS`) and verify ducking engage/release!
+  for (const tauntId of TITAN_TAUNT_VOICE_IDS) {
+    const handle = director.playCombatTauntVoiceLine(tauntId);
+    assert.equal(handle.ok, true);
+    assert.equal(mockDuckingState, true, `Combat taunt ${tauntId} must engage -8 dB sidechain ducking`);
+    handle.release();
+    assert.equal(mockDuckingState, false, `Combat taunt ${tauntId} release() must restore 1.0x gain`);
+  }
+
+  assert.equal(new Set(playedVoiceIds).size, 33, 'All 33/33 canonical Pangean VO lines must trigger cleanly');
+  assert.deepEqual([...new Set(playedVoiceIds)].sort(), Object.keys(VOICE_LINES).sort());
+
+  // 4) Mid-Voiced-Beat Skip / `disposeScene()` Interrupt Gate: must immediately stop VO & release ducking!
+  await director.mountScene('SCENE_08B_ARCHARIN_REVEAL');
+  // Advance past Beat 0 (2.8s unvoiced cockpit open) into Beat 1 (`vo_25_archarin_bloodline_strong`, 4.2s voiced!)
+  director.update(3.1);
+  assert.equal(director.getSnapshot().activeVoiceLineId, 'vo_25_archarin_bloodline_strong');
+  assert.equal(director.voiceDuckingActive, true);
+  assert.equal(mockDuckingState, true);
+
+  const stopsBeforeSkip = stopCalls;
+  director.disposeScene(); // Simulates mid-sentence player `SKIP >>`!
+  assert.equal(stopCalls, stopsBeforeSkip + 1, 'Skipping mid-voiced-beat must invoke audio.stopVoiceLine()');
+  assert.equal(director.voiceDuckingActive, false, 'disposeScene() mid-voiced-beat must reset director.voiceDuckingActive');
+  assert.equal(mockDuckingState, false, 'disposeScene() mid-voiced-beat must invoke audio.setVoiceDuckingActive(false)');
+  assert.equal(director.getSnapshot().activeVoiceLineId, null);
 });

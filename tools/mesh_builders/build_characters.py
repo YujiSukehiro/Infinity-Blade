@@ -5226,7 +5226,11 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         )
         return dR_p, dp_p
 
-    # 9. `Combo_Finish_Huge` (`1.25s` — `gold_01` True Foot-Stepping Split Stance: `z_l = +0.42m`, `z_r = -0.36m`!)
+    # 9. `Combo_Finish_Huge` (`1.30s` — `gold_01` True Foot-Stepping Split Stance + Cycle 18 Weighted Follow-Through!)
+    dR_fin_exhale, dp_fin_exhale = make_combat_idle_micro_pose(
+        [0.002, 0.004, 0.004], yaw_d=-2.2, pitch_d=-1.2, roll_d=0.8, hyaw_d=2.0, hpitch_d=-1.0,
+        wpn_nudge=[-0.008, 0.008, 0.006], shd_nudge=[0.004, 0.006, 0.004],
+    )
     dR_hu_coil, dp_hu_coil = make_combat_action_pose(
         dp_offset_185=[-0.04, -0.05, -0.06],
         ank_l_off_185=[0.02, 0.06, 0.28],     # 6cm parabolic lead-foot step lift advancing toward +0.42m!
@@ -5245,24 +5249,37 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         y_blade=[-0.78, 0.44, 0.44], x_edge=[-0.48, -0.20, -0.85], pole_r=[-0.88, -0.28, -0.24],
         shd_rel_sp3_185=[0.34, -0.08, 0.16], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=10.0,
     )
+    # Cycle 18 Beat A: Blade-momentum rotational overshoot (-38 -> -46 deg) + -3.5cm knee-flex shock absorption!
     dR_hu_hold, dp_hu_hold = make_combat_action_pose(
-        dp_offset_185=[0.02, -0.25, 0.13],
+        dp_offset_185=[0.035, -0.305, 0.16],
         ank_l_off_185=[0.04, 0.0, 0.42],
-        ank_r_off_185=[-0.04, 0.0, -0.36],
-        yaw_deg=-42.0, pitch_deg=24.0, pelvis_yaw_deg=-14.0, torso_roll_deg=11.0, head_yaw_deg=28.0, head_pitch_deg=-6.0,
-        wpn_rel_sp3_185=[-0.46, 0.20, 0.20],
-        y_blade=[-0.82, 0.48, 0.32], x_edge=[-0.38, -0.22, -0.90], pole_r=[-0.88, -0.26, -0.28],
-        shd_rel_sp3_185=[0.34, -0.06, 0.18], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=10.0,
+        ank_r_off_185=[-0.04, 0.01, -0.36],
+        yaw_deg=-46.0, pitch_deg=29.0, pelvis_yaw_deg=-18.0, torso_roll_deg=13.0, head_yaw_deg=32.0, head_pitch_deg=-10.0,
+        wpn_rel_sp3_185=[-0.48, 0.12, 0.16],
+        y_blade=[-0.86, 0.34, 0.38], x_edge=[-0.36, -0.24, -0.90], pole_r=[-0.88, -0.26, -0.28],
+        shd_rel_sp3_185=[0.34, -0.08, 0.18], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=12.0,
     )
-    out_clips["v5_combo_finish_huge"] = bake_keyframed_clip(1.25, [
+    # Cycle 18 Beat B: Grounded push-off step-back + chest inhale crest (+1.8cm above guard) before exhale settle!
+    dR_hu_recov, dp_hu_recov = make_combat_action_pose(
+        dp_offset_185=[0.008, -0.036, 0.025],
+        ank_l_off_185=[0.03, 0.020, 0.23],
+        ank_r_off_185=[-0.03, 0.0, -0.21],
+        yaw_deg=-9.0, pitch_deg=3.0, pelvis_yaw_deg=-3.5, torso_roll_deg=2.5, head_yaw_deg=6.5, head_pitch_deg=-3.5,
+        wpn_rel_sp3_185=[-0.36, 0.10, 0.28],
+        y_blade=[-0.38, 0.80, 0.46], x_edge=[0.28, -0.42, 0.86], pole_r=[-0.86, -0.32, 0.20],
+        shd_rel_sp3_185=[0.31, 0.04, 0.27], pole_l=[0.86, -0.34, 0.12],
+    )
+    out_clips["v5_combo_finish_huge"] = bake_keyframed_clip(1.30, [
         (0.00, dR_cmb0, dp_cmb0),
         (0.30, dR_hu_coil, dp_hu_coil),
         (0.58, dR_hu_hit, dp_hu_hit),
-        (0.78, dR_hu_hold, dp_hu_hold),
-        (1.25, dR_cmb0, dp_cmb0),
+        (0.72, dR_hu_hold, dp_hu_hold),
+        (0.96, dR_hu_recov, dp_hu_recov),
+        (1.14, dR_fin_exhale, dp_fin_exhale),
+        (1.30, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # 10. `Combo_Finish_Mega` (`1.38s` 360° Spinning Tornado Slash -> Planted Split Landing!)
+    # 10. `Combo_Finish_Mega` (`1.44s` 360° Spinning Tornado Slash -> Planted Split Landing + Centrifugal Follow-Through!)
     dR_mg_1, dp_mg_1 = make_combat_action_pose(
         dp_offset_185=[-0.05, -0.18, -0.04],
         ank_l_off_185=[0.02, 0.0, 0.16], ank_r_off_185=[-0.02, 0.0, -0.22],
@@ -5288,17 +5305,26 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         wpn_rel_sp3_185=[-0.45, 0.10, 0.26], y_blade=[-0.80, 0.36, 0.48], x_edge=[-0.48, -0.22, -0.85],
         pole_r=[-0.88, -0.28, -0.22], shd_rel_sp3_185=[0.34, -0.06, 0.18], rear_foot_pitch_deg=14.0,
     )
-    out_clips["v5_combo_finish_mega"] = bake_keyframed_clip(1.38, [
+    dR_mg_over, dp_mg_over = make_combat_action_pose(
+        dp_offset_185=[0.050, -0.295, 0.16],
+        ank_l_off_185=[0.04, 0.0, 0.42], ank_r_off_185=[-0.04, 0.01, -0.36],
+        yaw_deg=-50.0, pitch_deg=28.5, pelvis_yaw_deg=-20.0, torso_roll_deg=15.0, head_yaw_deg=34.0, head_pitch_deg=-9.0,
+        wpn_rel_sp3_185=[-0.49, 0.06, 0.16], y_blade=[-0.88, 0.28, 0.38], x_edge=[-0.38, -0.24, -0.89],
+        pole_r=[-0.88, -0.26, -0.26], shd_rel_sp3_185=[0.35, -0.08, 0.18], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=14.0,
+    )
+    out_clips["v5_combo_finish_mega"] = bake_keyframed_clip(1.44, [
         (0.00, dR_cmb0, dp_cmb0),
         (0.26, dR_mg_1, dp_mg_1),
         (0.48, dR_mg_spin1, dp_mg_spin1),
         (0.66, dR_mg_spin2, dp_mg_spin2),
         (0.86, dR_mg_land, dp_mg_land),
-        (1.02, dR_hu_hold, dp_hu_hold),
-        (1.38, dR_cmb0, dp_cmb0),
+        (1.00, dR_mg_over, dp_mg_over),
+        (1.18, dR_hu_recov, dp_hu_recov),
+        (1.32, dR_fin_exhale, dp_fin_exhale),
+        (1.44, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # 11. `Combo_Finish_Ultra` (`1.55s` Airborne Skybreaker -> Planted Wide Split-Stance Crater Slam!)
+    # 11. `Combo_Finish_Ultra` (`1.62s` Airborne Skybreaker -> Crater Slam -> Deep Knee Shock Sink & Wrench-Up Settle!)
     dR_ul_coil, dp_ul_coil = make_combat_action_pose(
         dp_offset_185=[0.0, -0.22, -0.04],
         ank_l_off_185=[0.03, 0.0, 0.22], ank_r_off_185=[-0.03, 0.0, -0.24],
@@ -5322,20 +5348,30 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         wpn_rel_sp3_185=[0.10, -0.20, 0.36], y_blade=[0.42, -0.44, 0.79], x_edge=[0.16, 0.86, 0.48],
         pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.36, -0.04, 0.14], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=14.0,
     )
+    # Cycle 18 Beat A (also reused on Super_Strike Beat 4C!): -5.5cm heavy crater shock sink + blade-tip overshoot!
     dR_ul_hold, dp_ul_hold = make_combat_action_pose(
-        dp_offset_185=[0.02, -0.24, 0.14],
-        ank_l_off_185=[0.04, 0.0, 0.44], ank_r_off_185=[-0.04, 0.0, -0.36],
-        yaw_deg=-32.0, pitch_deg=26.0, pelvis_yaw_deg=-10.0, torso_roll_deg=8.0, head_yaw_deg=18.0, head_pitch_deg=-10.0,
-        wpn_rel_sp3_185=[0.12, -0.22, 0.35], y_blade=[0.44, -0.48, 0.76], x_edge=[0.16, 0.84, 0.52],
-        pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.36, -0.04, 0.14], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=14.0,
+        dp_offset_185=[0.025, -0.315, 0.17],
+        ank_l_off_185=[0.04, 0.0, 0.44], ank_r_off_185=[-0.04, 0.01, -0.36],
+        yaw_deg=-35.0, pitch_deg=33.0, pelvis_yaw_deg=-12.0, torso_roll_deg=10.0, head_yaw_deg=20.0, head_pitch_deg=-15.0,
+        wpn_rel_sp3_185=[0.14, -0.25, 0.38], y_blade=[0.44, -0.56, 0.70], x_edge=[0.16, 0.78, 0.60],
+        pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.36, -0.06, 0.14], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=14.0,
     )
-    out_clips["v5_combo_finish_ultra"] = bake_keyframed_clip(1.55, [
+    dR_ul_recov, dp_ul_recov = make_combat_action_pose(
+        dp_offset_185=[0.006, -0.034, 0.028],
+        ank_l_off_185=[0.03, 0.022, 0.24], ank_r_off_185=[-0.03, 0.0, -0.21],
+        yaw_deg=-8.0, pitch_deg=2.5, pelvis_yaw_deg=-3.0, torso_roll_deg=2.0, head_yaw_deg=5.5, head_pitch_deg=-3.0,
+        wpn_rel_sp3_185=[-0.34, 0.11, 0.28], y_blade=[-0.28, 0.83, 0.48], x_edge=[0.26, -0.44, 0.86],
+        pole_r=[-0.86, -0.32, 0.22], shd_rel_sp3_185=[0.31, 0.04, 0.27], pole_l=[0.86, -0.34, 0.12],
+    )
+    out_clips["v5_combo_finish_ultra"] = bake_keyframed_clip(1.62, [
         (0.00, dR_cmb0, dp_cmb0),
         (0.28, dR_ul_coil, dp_ul_coil),
         (0.60, dR_ul_air, dp_ul_air),
         (0.86, dR_ul_slam, dp_ul_slam),
-        (1.08, dR_ul_hold, dp_ul_hold),
-        (1.55, dR_cmb0, dp_cmb0),
+        (1.00, dR_ul_hold, dp_ul_hold),
+        (1.24, dR_ul_recov, dp_ul_recov),
+        (1.45, dR_fin_exhale, dp_fin_exhale),
+        (1.62, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
     # 12. `Super_Strike` (`2.10s` Multi-Beat IB1 Ultimate Flurry -> `360°` Tornado Spin-Step Coil -> Skybreaker Meteor Cleave!)
@@ -8190,7 +8226,7 @@ def main() -> None:
     synthesize_v5_diegetic_clips(shared_cache)
     print(f"[build_characters Iter01] Loaded 84 Kimodo + 16 synthesized 30fps hero/diegetic clips in {time.perf_counter() - t0:.2f}s")
 
-    if not only_set:
+    if not only_set or "shared" in only_set:
         shared_info = build_forge_shared_clips_glb(shared_cache)
         print(f"[build_characters Iter01] Built forge_shared_clips.glb ({shared_info['anims']} clips, {shared_info['bytes'] / 1024:.1f} KB)")
 

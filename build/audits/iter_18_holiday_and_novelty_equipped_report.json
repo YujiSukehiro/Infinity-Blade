@@ -1,0 +1,181 @@
+{
+  "equippedCellsRendered": 14,
+  "holidayArmorPairingsAudited": 90,
+  "noveltyWeaponPairingsAudited": 36,
+  "minPauldronClearanceMeters": null,
+  "minBladeArmClearanceMeters": 0.2799,
+  "maxFingerTipToHiltMeters": 0.0432,
+  "failures": [],
+  "previewPath": "build/previews/iter18_holiday_and_novelty_equipped_sheet.png",
+  "elapsedSec": 13.2,
+  "cells": [
+    {
+      "featuredId": "hlm_09_a",
+      "kind": "helm",
+      "armorId": "arm_08",
+      "loadout": {
+        "helmet": "hlm_09_a",
+        "weapon": "wpn_41",
+        "shield": "shd_13"
+      },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3836
+    },
+    {
+      "featuredId": "hlm_09_b",
+      "kind": "helm",
+      "armorId": "arm_04",
+      "loadout": {
+        "helmet": "hlm_09_b",
+        "weapon": "wpn_20",
+        "shield": "shd_11"
+      },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3396
+    },
+    {
+      "featuredId": "hlm_09_c",
+      "kind": "helm",
+      "armorId": "arm_05",
+      "loadout": {
+        "helmet": "hlm_09_c",
+        "weapon": "wpn_25",
+        "shield": "shd_19"
+      },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3836
+    },
+    {
+      "featuredId": "hlm_09_d",
+      "kind": "helm",
+      "armorId": "arm_02",
+      "loadout": {
+        "helmet": "hlm_09_d",
+        "weapon": "wpn_26",
+        "shield": "shd_10"
+      },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3396
+    },
+    {
+      "featuredId": "hlm_09_e",
+      "kind": "helm",
+      "armorId": "arm_01",
+      "loadout": {
+        "helmet": "hlm_09_e",
+        "weapon": "wpn_05",
+        "shield": "shd_01"
+      },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3396
+    },
+    {
+      "featuredId": "hlm_09_f",
+      "kind": "helm",
+      "armorId": "arm_06",
+      "loadout": {
+        "helmet": "hlm_09_f",
+        "weapon": "wpn_40",
+        "shield": "shd_12"
+      },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3836
+    },
+    {
+      "featuredId": "hlm_09_g",
+      "kind": "helm",
+      "armorId": "arm_03",
+      "loadout": {
+        "helmet": "hlm_09_g",
+        "weapon": "wpn_28",
+        "shield": "shd_18"
+      },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3396
+    },
+    {
+      "featuredId": "hlm_09_h",
+      "kind": "helm",
+      "armorId": "arm_07",
+      "loadout": {
+        "helmet": "hlm_09_h",
+        "weapon": "wpn_44",
+        "shield": "shd_25"
+      },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3836
+    },
+    {
+      "featuredId": "hlm_09_i",
+      "kind": "helm",
+      "armorId": "arm_04",
+      "loadout": {
+        "helmet": "hlm_09_i",
+        "weapon": "wpn_18",
+        "shield": "shd_16"
+      },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3396
+    },
+    {
+      "featuredId": "hlm_09_j",
+      "kind": "helm",
+      "armorId": "arm_09",
+      "loadout": {
+        "helmet": "hlm_09_j",
+        "weapon": "wpn_48",
+        "shield": "shd_11"
+      },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3836
+    },
+    {
+      "featuredId": "wpn_20",
+      "kind": "weapon",
+      "armorId": "arm_04",
+      "loadout": {
+        "helmet": "hlm_21",
+        "weapon": "wpn_20",
+        "shield": "shd_10"
+      },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3396
+    },
+    {
+      "featuredId": "wpn_30",
+      "kind": "weapon",
+      "armorId": "arm_06",
+      "loadout": {
+        "helmet": "hlm_09_j",
+        "weapon": "wpn_30",
+        "shield": "shd_18"
+      },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3836
+    },
+    {
+      "featuredId": "wpn_31",
+      "kind": "weapon",
+      "armorId": "arm_03",
+      "loadout": {
+        "helmet": "hlm_28",
+        "weapon": "wpn_31",
+        "shield": "shd_03"
+      },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3396
+    },
+    {
+      "featuredId": "wpn_35",
+      "kind": "weapon",
+      "armorId": "arm_07",
+      "loadout": {
+        "helmet": "hlm_09_h",
+        "weapon": "wpn_35",
+        "shield": "shd_05"
+      },
+      "bladeElevationDeg": 41.78,
+      "bladeHeadClearanceMeters": 0.3836
+    }
+  ]
+}

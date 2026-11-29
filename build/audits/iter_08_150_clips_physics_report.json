@@ -727,39 +727,39 @@
       "heavySpineTorqueDeg": null
     },
     "Combo_Finish_Heavy": {
-      "duration": 1.25,
-      "maxOmegaRadS": 20.173,
-      "minFootY": -0.005,
+      "duration": 1.3,
+      "maxOmegaRadS": 20.175,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
-      "heavySpineTorqueDeg": 97.79
+      "heavySpineTorqueDeg": 104.22
     },
     "Combo_Finish_Huge": {
-      "duration": 1.25,
-      "maxOmegaRadS": 20.173,
-      "minFootY": -0.005,
+      "duration": 1.3,
+      "maxOmegaRadS": 20.175,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
-      "heavySpineTorqueDeg": 97.79
+      "heavySpineTorqueDeg": 104.22
     },
     "Combo_Finish_Mega": {
-      "duration": 1.38,
-      "maxOmegaRadS": 29.756,
-      "minFootY": -0.0051,
+      "duration": 1.44,
+      "maxOmegaRadS": 29.514,
+      "minFootY": -0.0048,
       "loopSeamQ": null,
-      "heavySpineTorqueDeg": 178.0
+      "heavySpineTorqueDeg": 179.06
     },
     "Combo_Finish_Ultra": {
-      "duration": 1.55,
-      "maxOmegaRadS": 27.77,
-      "minFootY": -0.005,
+      "duration": 1.62,
+      "maxOmegaRadS": 29.279,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
-      "heavySpineTorqueDeg": 73.84
+      "heavySpineTorqueDeg": 80.82
     },
     "Super_Strike": {
       "duration": 2.1,
       "maxOmegaRadS": 29.763,
-      "minFootY": -0.005,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
-      "heavySpineTorqueDeg": 179.91
+      "heavySpineTorqueDeg": 179.53
     },
     "Stab_Thrust": {
       "duration": 1.38,

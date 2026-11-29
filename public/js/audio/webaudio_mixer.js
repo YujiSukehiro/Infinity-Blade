@@ -99,6 +99,13 @@ export const AMBIENCE_BASE_GAIN = 0.0631;
  */
 export const FOOTSTEP_BASE_GAIN = 0.10;
 
+/**
+ * Cycle 18: -8.0 dB Sidechain Auto-Ducking (`10^(-8/20) = 0.3981`) on Music & Ambience during Pangean VO.
+ */
+export const VOICE_DUCK_GAIN = 0.3981;
+export const VOICE_DUCK_ATTACK_SEC = 0.055;
+export const VOICE_DUCK_RELEASE_SEC = 0.280;
+
 export const SHIELD_FOLEY_PROFILES = Object.freeze({
   WOOD: Object.freeze({
     id: "WOOD",
@@ -211,6 +218,12 @@ export class WebAudioMixer {
     this.ctx = null;
     this.unlocked = false;
     this.slowMoDucked = false;
+    this.voiceDuckingActive = false;
+    this.voiceDuckScalar = 1.0;
+    this.activeVoiceLineId = null;
+    this.lastVoiceDuckEvent = null;
+    this.lastImpactSubBoom = null;
+    this._voiceDuckReleaseTimer = null;
     this.currentTrackId = null;
     this.currentAmbienceZone = null;
 
@@ -283,14 +296,25 @@ export class WebAudioMixer {
     return this.unlocked;
   }
 
+  _computeBusScalars() {
+    const slowScalar = this.slowMoDucked ? 0.50 : 1.0;
+    const voScalar = this.voiceDuckingActive ? VOICE_DUCK_GAIN : 1.0;
+    const combinedDuck = slowScalar * voScalar;
+    const effectiveMusicGain = this.musicVolume * combinedDuck;
+    const effectiveAmbienceGain =
+      this.musicVolume > 0.01
+        ? AMBIENCE_BASE_GAIN * (0.35 + 0.65 * this.musicVolume) * combinedDuck
+        : 0.0;
+    return { slowScalar, voScalar, combinedDuck, effectiveMusicGain, effectiveAmbienceGain };
+  }
+
   setMusicVolume(vol) {
     this.musicVolume = clamp01(vol);
     if (this.ctx && this.musicGain) {
-      const duckScalar = this.slowMoDucked ? 0.50 : 1.0;
-      this.musicGain.gain.setTargetAtTime(this.musicVolume * duckScalar, this.ctx.currentTime, 0.04);
+      const { effectiveMusicGain, effectiveAmbienceGain } = this._computeBusScalars();
+      this.musicGain.gain.setTargetAtTime(effectiveMusicGain, this.ctx.currentTime, 0.04);
       if (this.ambienceGain) {
-        const ambTarget = this.musicVolume > 0.01 ? AMBIENCE_BASE_GAIN * (0.35 + 0.65 * this.musicVolume) * duckScalar : 0.0;
-        this.ambienceGain.gain.setTargetAtTime(ambTarget, this.ctx.currentTime, 0.06);
+        this.ambienceGain.gain.setTargetAtTime(effectiveAmbienceGain, this.ctx.currentTime, 0.06);
       }
     }
   }
@@ -303,6 +327,54 @@ export class WebAudioMixer {
   }
 
   /**
+   * Cycle 18: -8.0 dB (`0.3981x`) Sidechain Auto-Ducking on Music & Zone Ambience buses
+   * during spoken Pangean VO (`55ms` smooth attack, `280ms` smooth release back to `1.0x`).
+   */
+  setVoiceDuckingActive(isActive) {
+    const active = Boolean(isActive);
+    this.voiceDuckingActive = active;
+    this.voiceDuckScalar = active ? VOICE_DUCK_GAIN : 1.0;
+    const rampSec = active ? VOICE_DUCK_ATTACK_SEC : VOICE_DUCK_RELEASE_SEC;
+    const { effectiveMusicGain, effectiveAmbienceGain } = this._computeBusScalars();
+
+    if (this.ctx && this.musicGain) {
+      const now = this.ctx.currentTime;
+      try {
+        this.musicGain.gain.cancelScheduledValues?.(now);
+        this.musicGain.gain.setValueAtTime?.(this.musicGain.gain.value ?? effectiveMusicGain, now);
+        if (typeof this.musicGain.gain.linearRampToValueAtTime === "function") {
+          this.musicGain.gain.linearRampToValueAtTime(effectiveMusicGain, now + rampSec);
+        } else {
+          this.musicGain.gain.setTargetAtTime?.(effectiveMusicGain, now, rampSec * 0.35);
+        }
+      } catch {}
+
+      if (this.ambienceGain) {
+        try {
+          this.ambienceGain.gain.cancelScheduledValues?.(now);
+          this.ambienceGain.gain.setValueAtTime?.(this.ambienceGain.gain.value ?? effectiveAmbienceGain, now);
+          if (typeof this.ambienceGain.gain.linearRampToValueAtTime === "function") {
+            this.ambienceGain.gain.linearRampToValueAtTime(effectiveAmbienceGain, now + rampSec);
+          } else {
+            this.ambienceGain.gain.setTargetAtTime?.(effectiveAmbienceGain, now, rampSec * 0.35);
+          }
+        } catch {}
+      }
+    }
+
+    const evt = {
+      active,
+      targetGainScalar: this.voiceDuckScalar,
+      gainDb: active ? -8.0 : 0.0,
+      rampSec,
+      effectiveMusicGain,
+      effectiveAmbienceGain,
+    };
+    this.lastVoiceDuckEvent = evt;
+    return evt;
+  }
+
+  /**
    * Applies authentic IB1 650 Hz 2nd-order low-pass filter & -6 dB duck during 0.12x Slow-Mo Magic.
    */
   setSlowMoDucking(active, transitionSec = 0.12) {
@@ -310,17 +382,14 @@ export class WebAudioMixer {
     if (!this.ctx || !this.musicFilter || !this.musicGain) return;
     const now = this.ctx.currentTime;
     const targetHz = this.slowMoDucked ? 650 : 20000;
-    const targetGain = this.musicVolume * (this.slowMoDucked ? 0.50 : 1.0);
+    const { effectiveMusicGain, effectiveAmbienceGain } = this._computeBusScalars();
     this.musicFilter.frequency.cancelScheduledValues(now);
     this.musicFilter.frequency.setTargetAtTime(targetHz, now, Math.max(0.02, transitionSec * 0.4));
     this.musicGain.gain.cancelScheduledValues(now);
-    this.musicGain.gain.setTargetAtTime(targetGain, now, Math.max(0.02, transitionSec * 0.4));
+    this.musicGain.gain.setTargetAtTime(effectiveMusicGain, now, Math.max(0.02, transitionSec * 0.4));
     if (this.ambienceGain) {
-      const ambTarget = this.musicVolume > 0.01
-        ? AMBIENCE_BASE_GAIN * (0.35 + 0.65 * this.musicVolume) * (this.slowMoDucked ? 0.50 : 1.0)
-        : 0.0;
       this.ambienceGain.gain.cancelScheduledValues(now);
-      this.ambienceGain.gain.setTargetAtTime(ambTarget, now, Math.max(0.02, transitionSec * 0.4));
+      this.ambienceGain.gain.setTargetAtTime(effectiveAmbienceGain, now, Math.max(0.02, transitionSec * 0.4));
     }
   }
 
@@ -553,30 +622,122 @@ export class WebAudioMixer {
   }
 
   /**
-   * Plays a Pangean spoken voiceover clip (`assets/audio/vo/<lineId>.m4a`) with formant fallback.
+   * Cycle 18: Sub-Bass Impact Bloom (`playImpactSubBoom`) for 5-Hit `ULTRA` Finishers & `1.35x RIPOSTE!` Strikes.
+   */
+  playImpactSubBoom(tier = "ULTRA", opts = {}) {
+    const normTier = String(tier || "ULTRA").trim().toUpperCase();
+    const isRiposte = normTier.includes("RIPOSTE");
+    const isUltra = normTier.includes("ULTRA") || normTier === "3";
+    const startHz = isRiposte ? 76 : isUltra ? 68 : 74;
+    const endHz = isRiposte ? 36 : isUltra ? 31 : 38;
+    const durationSec = isRiposte ? 0.28 : isUltra ? 0.38 : 0.24;
+    const peakGain = (isRiposte ? 0.34 : isUltra ? 0.42 : 0.28) * clamp01(opts.volume ?? 1.0);
+
+    if (this.ctx && this.sfxGain) {
+      try {
+        const now = this.ctx.currentTime;
+        const subOsc = this.ctx.createOscillator();
+        const punchOsc = this.ctx.createOscillator();
+        const lpf = this.ctx.createBiquadFilter();
+        const env = this.ctx.createGain();
+
+        subOsc.type = "sine";
+        subOsc.frequency.setValueAtTime(startHz, now);
+        subOsc.frequency.exponentialRampToValueAtTime(endHz, now + durationSec);
+
+        punchOsc.type = "triangle";
+        punchOsc.frequency.setValueAtTime(startHz * 1.5, now);
+        punchOsc.frequency.exponentialRampToValueAtTime(endHz * 1.25, now + durationSec * 0.7);
+
+        lpf.type = "lowpass";
+        lpf.frequency.value = 145;
+        lpf.Q.value = 0.9;
+
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(peakGain, now + 0.012);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+        subOsc.connect(lpf);
+        punchOsc.connect(lpf);
+        lpf.connect(env);
+        env.connect(this.sfxGain);
+
+        subOsc.start(now);
+        punchOsc.start(now);
+        subOsc.stop(now + durationSec + 0.02);
+        punchOsc.stop(now + durationSec + 0.02);
+      } catch {}
+    }
+
+    const summary = { tier: normTier, startHz, endHz, durationSec, peakGain };
+    this.lastImpactSubBoom = summary;
+    return summary;
+  }
+
+  /**
+   * Plays a Pangean spoken voiceover clip (`assets/audio/vo/<lineId>.m4a`) with `-8.0 dB` sidechain
+   * music/ambience auto-ducking (`55ms` attack, `280ms` release) and formant fallback.
    */
   async playVoiceLine(lineId, { durationHintSec = 1.8, pitchScale = 1.0, onEnded = null } = {}) {
+    if (this._voiceDuckReleaseTimer) {
+      clearTimeout(this._voiceDuckReleaseTimer);
+      this._voiceDuckReleaseTimer = null;
+    }
+    if (this._activeVoiceSrc) {
+      try {
+        this._activeVoiceSrc.onended = null;
+        this._activeVoiceSrc.stop();
+        this._activeVoiceSrc.disconnect();
+      } catch {}
+      this._activeVoiceSrc = null;
+    }
+
+    this.activeVoiceLineId = lineId || null;
+    this.setVoiceDuckingActive(true);
+
+    const scheduleFallbackRelease = (sec) => {
+      if (this._voiceDuckReleaseTimer) clearTimeout(this._voiceDuckReleaseTimer);
+      const ms = Math.max(25, Math.round(Number(sec || 1.8) * 1000));
+      const timer = setTimeout(() => {
+        this._voiceDuckReleaseTimer = null;
+        if (this.activeVoiceLineId === lineId) {
+          this.activeVoiceLineId = null;
+          this.setVoiceDuckingActive(false);
+        }
+        if (onEnded) onEnded();
+      }, ms);
+      timer?.unref?.();
+      this._voiceDuckReleaseTimer = timer;
+    };
+
     if (!this.ctx) {
-      if (onEnded) setTimeout(onEnded, 10);
+      scheduleFallbackRelease(durationHintSec);
       return true;
     }
-    this.stopVoiceLine();
+
     const buf = await this._loadBuffer(`assets/audio/vo/${lineId}.m4a`);
+    if (this.activeVoiceLineId !== lineId) return false;
     const now = this.ctx.currentTime;
     if (buf) {
-      this.stopVoiceLine();
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
       src.playbackRate.value = pitchScale;
       src.connect(this.voGain);
       this._activeVoiceSrc = src;
       src.onended = () => {
-        if (this._activeVoiceSrc === src) this._activeVoiceSrc = null;
+        if (this._activeVoiceSrc === src) {
+          this._activeVoiceSrc = null;
+        }
+        if (this.activeVoiceLineId === lineId) {
+          this.activeVoiceLineId = null;
+          this.setVoiceDuckingActive(false);
+        }
         if (onEnded) onEnded();
       };
       src.start(now);
       return true;
     }
+
     // Subtle low Pangean vocal formant murmur fallback
     const osc = this.ctx.createOscillator();
     const f1 = this.ctx.createBiquadFilter();
@@ -595,11 +756,16 @@ export class WebAudioMixer {
     env.connect(this.voGain);
     osc.start(now);
     osc.stop(now + Math.min(1.25, durationHintSec + 0.05));
-    if (onEnded) setTimeout(onEnded, Math.round(durationHintSec * 1000));
+    scheduleFallbackRelease(durationHintSec);
     return false;
   }
 
   stopVoiceLine() {
+    if (this._voiceDuckReleaseTimer) {
+      clearTimeout(this._voiceDuckReleaseTimer);
+      this._voiceDuckReleaseTimer = null;
+    }
+    this.activeVoiceLineId = null;
     if (this._activeVoiceSrc) {
       try {
         this._activeVoiceSrc.onended = null;
@@ -607,6 +773,9 @@ export class WebAudioMixer {
         this._activeVoiceSrc.disconnect();
       } catch {}
       this._activeVoiceSrc = null;
+    }
+    if (this.voiceDuckingActive) {
+      this.setVoiceDuckingActive(false);
     }
   }
 
