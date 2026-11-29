@@ -12,6 +12,8 @@
  * - Headless Node-safe (graceful mockable state when AudioContext is unavailable)
  */
 
+import { deviceAssetStore } from "../engine/device_asset_store.js";
+
 export const IB1_MUSIC_TRACKS = Object.freeze({
   track_01: { id: "track_01", title: "Father, I Will Avenge You", bpm: 72, loop: false, url: "assets/audio/music/track_01.m4a", baseHz: 73.42 },
   track_02: { id: "track_02", title: "Bloodlines", bpm: 66, loop: true, url: "assets/audio/music/track_02.m4a", baseHz: 73.42 },
@@ -429,15 +431,14 @@ export class WebAudioMixer {
   async _loadBuffer(relUrl) {
     const url = this.basePath ? `${this.basePath.replace(/\/$/, "")}/${relUrl}` : relUrl;
     if (this.bufferCache.has(url)) return this.bufferCache.get(url);
-    if (this.failedUrls.has(url) || !this.ctx || typeof globalThis.fetch !== "function") return null;
+    if (this.failedUrls.has(url) || !this.ctx) return null;
     try {
-      const resp = await fetch(url);
-      if (!resp.ok) {
+      const arr = await deviceAssetStore.fetchArrayBuffer(url);
+      if (!arr || arr.byteLength === 0) {
         this.failedUrls.add(url);
         return null;
       }
-      const arr = await resp.arrayBuffer();
-      const buf = await this.ctx.decodeAudioData(arr);
+      const buf = await this.ctx.decodeAudioData(arr.slice(0));
       this.bufferCache.set(url, buf);
       return buf;
     } catch {

@@ -10,6 +10,7 @@ import { Vec3, Quat, SpringDamper1D, clamp, lerp, intersectRaySphere } from './e
 import { GLTFInstance, uploadParsedGLB } from './engine/gltf_loader.js';
 import { CAMERA_STATES, CameraChoreographer } from './engine/camera_rails.js';
 import { InfinityBladeRenderer } from './engine/renderer_pbr.js';
+import { deviceAssetStore } from './engine/device_asset_store.js';
 
 import { UIManager, UI_SCREENS } from './ui/ui_manager.js';
 import { WebAudioMixer, resolveIB1MusicTrack } from './audio/webaudio_mixer.js';
@@ -2028,6 +2029,30 @@ export class InfinityBladeGame {
 
     const autostart = (params.get('autostart') || '').toLowerCase();
     const skipSplash = params.get('skip_splash') === '1' || Boolean(autostart);
+    const botParamEarly = (params.get('bot') || '').toLowerCase();
+    const isAutomatedRun =
+      Boolean(botParamEarly) ||
+      params.get('zeta') === '1' ||
+      params.get('playtest_bot') === '1' ||
+      params.get('human_latency') !== null ||
+      params.get('skip_install') === '1';
+
+    // Initialize On-Device Persistent Game Asset Store (`IndexedDB` `ib_device_asset_pack_v1`)
+    const packStatus = await deviceAssetStore.init();
+    if (params.get('install') === '1') {
+      await this.installGameOnDevice({ showOverlay: true });
+    } else if (
+      this.renderer?.isMobileFastPath &&
+      packStatus.supported &&
+      !packStatus.isFullyInstalled &&
+      !isAutomatedRun &&
+      !autostart
+    ) {
+      // Automatically download all 382.4 MB onto the iPhone's persistent storage once (with optional
+      // "PLAY WHILE INSTALLING" button so the player can either wait ~6-10s for 100% local install or jump in!)
+      await this.installGameOnDevice({ showOverlay: true, allowContinueInBackground: true });
+    }
+
     if (params.get('fresh') === '1') {
       this.slot = this.saveSystem.saveSlot(this.activeSlotIndex, this._freshPrologueSlot());
       this.slot.careerStats = normalizeCareerStats({}, this.slot);
@@ -2237,6 +2262,129 @@ export class InfinityBladeGame {
     this._loadingIndicatorTimer?.unref?.();
   }
 
+  _finalizeSceneLoadAndWarmGPU() {
+    this.renderer?.evictUnusedAssets?.();
+    this.renderer?.warmSceneGPU?.();
+    // Reset RAF frame clock so loading/compilation time NEVER leaks into gameplay `dt`!
+    this._lastFrameMs = null;
+  }
+
+  /**
+   * Downloads and persists 100% of Infinity Blade's 382.4 MiB asset pack (`538` `.glb`, `.m4a`, `.webp`, `.png` files)
+   * directly into the phone's persistent `IndexedDB` flash storage so the entire game runs locally on-device
+   * with zero runtime Wi-Fi streaming.
+   */
+  async installGameOnDevice({
+    concurrency = 8,
+    showOverlay = true,
+    allowContinueInBackground = false,
+    onProgress = null,
+  } = {}) {
+    const doc = this.uiRoot?.ownerDocument || globalThis.document;
+    let overlay = null;
+    let barFill = null;
+    let pctLabel = null;
+    let subLabel = null;
+    let continueEarlyResolve = null;
+
+    if (showOverlay && doc && this.uiRoot && typeof doc.createElement === 'function') {
+      overlay = doc.createElement('div');
+      overlay.setAttribute('data-ib-device-installer', 'true');
+      overlay.style.cssText =
+        'position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;' +
+        'background:radial-gradient(circle at 50% 38%, rgba(18,28,46,0.96), rgba(4,6,11,0.99));' +
+        'padding:24px;font-family:system-ui,-apple-system,sans-serif;color:#f5ebd2;';
+
+      const card = doc.createElement('div');
+      card.style.cssText =
+        'width:min(520px,92vw);padding:24px 26px;border-radius:16px;' +
+        'background:linear-gradient(180deg, rgba(14,20,34,0.96), rgba(7,10,18,0.98));' +
+        'border:1.5px solid rgba(238,196,98,0.68);box-shadow:0 18px 50px rgba(0,0,0,0.82);text-align:center;';
+
+      const title = doc.createElement('div');
+      title.style.cssText =
+        'font-size:15px;font-weight:900;letter-spacing:0.14em;color:#ffe28c;margin-bottom:8px;';
+      title.textContent = 'INSTALLING INFINITY BLADE TO DEVICE';
+
+      subLabel = doc.createElement('div');
+      subLabel.style.cssText = 'font-size:12px;color:#b9c7dc;margin-bottom:16px;line-height:1.45;';
+      subLabel.textContent =
+        'Downloading full 3D Citadel, Titans, Armors & Pangean VO onto local device storage so gameplay runs 100% on-device with zero Wi-Fi lag...';
+
+      const track = doc.createElement('div');
+      track.style.cssText =
+        'width:100%;height:12px;border-radius:999px;background:rgba(255,255,255,0.09);' +
+        'border:1px solid rgba(238,196,98,0.35);overflow:hidden;margin-bottom:10px;';
+      barFill = doc.createElement('div');
+      barFill.style.cssText =
+        'width:0%;height:100%;border-radius:999px;transition:width 90ms linear;' +
+        'background:linear-gradient(90deg,#d6a442,#ffe28c 55%,#5ee7ff);';
+      track.appendChild(barFill);
+
+      pctLabel = doc.createElement('div');
+      pctLabel.style.cssText = 'font-size:12px;font-weight:800;letter-spacing:0.06em;color:#e8f2ff;';
+      pctLabel.textContent = 'Preparing local storage...';
+
+      card.append(title, subLabel, track, pctLabel);
+
+      if (allowContinueInBackground) {
+        const skipBtn = doc.createElement('button');
+        skipBtn.type = 'button';
+        skipBtn.textContent = 'PLAY WHILE FINISHING IN BACKGROUND';
+        skipBtn.style.cssText =
+          'margin-top:14px;padding:8px 16px;border-radius:999px;cursor:pointer;' +
+          'background:rgba(255,255,255,0.07);border:1px solid rgba(238,196,98,0.45);' +
+          'color:#ffe28c;font-size:11px;font-weight:800;letter-spacing:0.08em;';
+        skipBtn.addEventListener('click', () => {
+          overlay?.remove?.();
+          overlay = null;
+          continueEarlyResolve?.();
+        });
+        card.appendChild(skipBtn);
+      }
+
+      overlay.appendChild(card);
+      this.uiRoot.appendChild(overlay);
+    }
+
+    const installPromise = deviceAssetStore.installFullPack({
+      concurrency,
+      onProgress: (p) => {
+        if (barFill) barFill.style.width = `${p.percent || 0}%`;
+        if (pctLabel) {
+          const curMb = ((p.installedBytes || 0) / (1024 * 1024)).toFixed(1);
+          const totMb = ((p.totalBytes || 0) / (1024 * 1024)).toFixed(1);
+          pctLabel.textContent =
+            p.phase === 'COMPLETE'
+              ? `INSTALLED ON DEVICE ✓ (${totMb} MB • ${p.totalFiles} files)`
+              : `${curMb} / ${totMb} MB • ${p.percent}% (${p.installedFiles} / ${p.totalFiles} files)`;
+        }
+        onProgress?.(p);
+      },
+    });
+
+    try {
+      if (allowContinueInBackground) {
+        const earlyPromise = new Promise((resolve) => {
+          continueEarlyResolve = resolve;
+        });
+        await Promise.race([installPromise, earlyPromise]);
+      } else {
+        await installPromise;
+      }
+    } catch (err) {
+      if (subLabel) {
+        subLabel.textContent = `Continuing with hybrid cache (${String(err?.message || err)})`;
+      }
+    } finally {
+      if (overlay) {
+        overlay.remove?.();
+      }
+    }
+
+    return deviceAssetStore.getStatus();
+  }
+
   async _prefetchUrlsParallel(urls) {
     const unique = [...new Set((urls || []).filter(Boolean))];
     if (unique.length === 0) return;
@@ -2278,12 +2426,12 @@ export class InfinityBladeGame {
       this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
       await this.spawnEquippedKnight([0, 0, 0.8], null, [0, 0, 1.8]);
       if (this.sceneActors.siris) this.sceneActors.siris.visible = true;
-      this.renderer.evictUnusedAssets?.();
 
       this.renderer.camera.setCombatAnchors([0, 0, 0.8], [0, 0, -2.5]);
       this.renderer.camera.turntableYawDeg = 24;
       this.renderer.camera.setState(CAMERA_STATES.CHARACTER_TURNTABLE, { snap: true });
       this.renderer.camera.update(0.001);
+      this._finalizeSceneLoadAndWarmGPU();
 
       const unlockedCount = Object.keys(this.slot.unlockedAchievements || {}).length;
       if (this.ui) {
@@ -2533,7 +2681,6 @@ export class InfinityBladeGame {
 
       // Spawn 3D interactive world props (Chests, Gold Bags, Potions, NODE_14A Obelisk)
       await this._spawnNodeWorldProps(node);
-      this.renderer.evictUnusedAssets?.();
 
       // Configure Exploration Camera Spline
       const spline = node.entrySpline;
@@ -2541,10 +2688,14 @@ export class InfinityBladeGame {
         this.renderer.camera.setExplorationSpline(spline.controlPoints, spline.lookAtPoints);
         this.renderer.camera.railProgress = skipWalk ? 1.0 : 0.0;
         this.renderer.camera.isWalkingRail = !skipWalk;
+        if (skipWalk) {
+          this.renderer.camera.setState(CAMERA_STATES.EXPLORATION_RAIL, { snap: true });
+        }
         this.exploreSplineDurationSec = Math.max(0.5, spline.durationSec || 3.5);
       }
 
       if (autoEngage && this.currentEncounterSpec) {
+        this._finalizeSceneLoadAndWarmGPU();
         await this.engageCurrentEncounter({ skipIntro });
         return;
       }
@@ -2553,6 +2704,7 @@ export class InfinityBladeGame {
       // Keep `siris.visible = true` with Shield & Sword stowed on his `Chest` back mounts!
       this.phase = 'EXPLORATION';
       this._updateExplorationKnightPose();
+      this._finalizeSceneLoadAndWarmGPU();
       this._syncExplorationHUD();
       if (this.ui) {
         this.ui.showScreen(UI_SCREENS.EXPLORATION, { nodeId: node.id });
@@ -4682,7 +4834,7 @@ export class InfinityBladeGame {
               const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.NODE_01.modelPath);
               this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
               await this.spawnEquippedKnight([0, 0, 1.8], STARTER_LOADOUT, [0, 0, -2.5]);
-              this.renderer.evictUnusedAssets?.();
+              this._finalizeSceneLoadAndWarmGPU();
             }
           })();
         } else {
@@ -7893,7 +8045,10 @@ export class InfinityBladeGame {
       evictedAssetCount: resTel.evictedAssetCount ?? 0,
       webglTextures: resTel.webglTextures ?? 0,
       webglGeometries: resTel.webglGeometries ?? 0,
+      webglPrograms: resTel.webglPrograms ?? 0,
+      shaderWarmCount: this.renderer?._shaderWarmCount || 0,
       contextLostCount: resTel.contextLostCount ?? 0,
+      onDevicePack: deviceAssetStore.getStatus(),
       viewport: {
         w: this._viewportWidth?.() || 0,
         h: this._viewportHeight?.() || 0,
@@ -7924,7 +8079,7 @@ export class InfinityBladeGame {
       mt.emptySceneFrames = (mt.emptySceneFrames || 0) + 1;
     }
 
-    if (!mt.enabled || this.playtestBot) return;
+    if (!mt.enabled || this.playtestBot || globalThis.navigator?.onLine === false) return;
     const proto = String(globalThis.location?.protocol || '');
     if (proto !== 'http:' && proto !== 'https:') return;
 
@@ -7934,18 +8089,18 @@ export class InfinityBladeGame {
 
     try {
       const payload = JSON.stringify(this.getMobileDiagnosticsSnapshot());
-      if (typeof globalThis.navigator?.sendBeacon === 'function') {
-        globalThis.navigator.sendBeacon('/__ib_telemetry', payload);
-      } else {
+      if (typeof globalThis.fetch === 'function') {
         globalThis.fetch('/__ib_telemetry', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: payload,
           keepalive: true,
-        }).catch(() => {});
+        }).catch(() => {
+          mt.enabled = false;
+        });
       }
     } catch {
-      // Never let telemetry disrupt gameplay
+      mt.enabled = false;
     }
   }
 

@@ -22,6 +22,7 @@ import {
   normalizeSubtitleSize,
   resolveColorblindPalette,
 } from "./combat_hud.js";
+import { deviceAssetStore } from "../engine/device_asset_store.js";
 
 export const ELEMENT_BADGE_META = Object.freeze({
   fire: { icon: "🔥", label: "FIRE", cls: "is-elem-fire" },
@@ -627,7 +628,7 @@ export class CharacterStoreUI {
 
         const thumb = doc.createElement("img");
         thumb.className = "ib-carousel-thumb";
-        thumb.src = item.iconPath || `assets/ui/icons/${item.id}.webp`;
+        thumb.src = deviceAssetStore.resolveAssetUrlSync(item.iconPath || `assets/ui/icons/${item.id}.webp`);
         thumb.alt = item.name;
         thumb.addEventListener("error", () => { thumb.style.visibility = "hidden"; });
 

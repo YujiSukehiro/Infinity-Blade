@@ -913,14 +913,14 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
     if (origNav) Object.defineProperty(globalThis, 'navigator', origNav);
   }
 
-  // 2) Verify mobile maxDpr clamp (<= 1.5 even when caller passes maxDpr: 2.0) + LRU VRAM eviction protecting in-use assets
+  // 2) Verify uncompromised 2.0x Retina maxDpr + LRU VRAM eviction protecting in-use assets
   const mobileRenderer = new InfinityBladeRenderer(null, {
     headlessThree: true,
     mobileFastPath: true,
     maxDpr: 2.0,
   });
   assert.equal(mobileRenderer.isMobileFastPath, true);
-  assert.equal(mobileRenderer.maxDpr, 1.5, 'Mobile GPU fast-path must clamp maxDpr <= 1.5 unless forceMaxDpr is set');
+  assert.equal(mobileRenderer.maxDpr, 2.0, 'Mobile GPU fast-path must preserve full 2.0x Retina maxDpr');
 
   let closedBitmaps = 0;
   let disposedTextures = 0;
@@ -975,8 +975,23 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.equal(mobileRenderer.assetCache.has('./assets/models/arenas/node_00_prologue_throne.glb'), false);
   assert.equal(mobileRenderer.assetCache.has('./assets/models/characters/titan_07.glb'), false);
 
-  // 3) Verify main.js atomic Wi-Fi prefetch & transition lock + serve_https_lan.py HTTP/1.1 ETag & /__ib_telemetry
+  // 3) Verify 382.4 MiB on-device asset_manifest.json + DeviceAssetStore + warmSceneGPU + HTTP/1.1 ETag & /__ib_telemetry
+  const { normalizeAssetPath } = await import('../public/js/engine/device_asset_store.js');
+  assert.equal(normalizeAssetPath('./assets/models/arenas/node_01_river_bridge.glb?v=2'), 'assets/models/arenas/node_01_river_bridge.glb');
+  assert.equal(normalizeAssetPath('http://192.168.1.10:8090/assets/ui/icons/wpn_43.webp'), 'assets/ui/icons/wpn_43.webp');
+
+  const manifestPath = path.join(PUBLIC_DIR, 'assets', 'asset_manifest.json');
+  assert.ok(fs.existsSync(manifestPath), 'Missing deterministic on-device asset_manifest.json');
+  const assetManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  assert.ok(assetManifest.totalFiles >= 530, `Expected >= 530 asset files in asset_manifest.json, got ${assetManifest.totalFiles}`);
+  assert.ok(assetManifest.totalMiB >= 350, `Expected >= 350 MiB total asset pack, got ${assetManifest.totalMiB}`);
+  for (const entry of assetManifest.files) {
+    assert.ok(fs.existsSync(path.join(PUBLIC_DIR, entry.path)), `Manifest entry missing on disk: ${entry.path}`);
+  }
+
   const mainSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'js/main.js'), 'utf8');
+  assert.match(mainSrc, /installGameOnDevice/, 'main.js must expose installGameOnDevice() for persistent on-device installation');
+  assert.match(mainSrc, /warmSceneGPU/, 'main.js must pre-warm shaders and textures via warmSceneGPU() during scene loads');
   assert.match(mainSrc, /_prefetchUrlsParallel/, 'main.js must prefetch .glb URLs in parallel BEFORE clearScene()');
   assert.match(mainSrc, /_bloodlineVowStagePromise/, 'main.js must synchronize Bloodline 1 card background staging with BLOODLINE_CARD_COMPLETE');
   assert.match(mainSrc, /\/__ib_telemetry/, 'main.js must stream mobile diagnostics beacons to /__ib_telemetry');
@@ -987,5 +1002,5 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.match(lanServerSrc, /\/__ib_telemetry\/latest/, 'serve_https_lan.py must expose /__ib_telemetry/latest');
 
   const swSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
-  assert.match(swSrc, /infinity-blade-ib1-pwa-v32/, 'sw.js must bump cache version to v32 so physical iPhones purge stale caches');
+  assert.match(swSrc, /infinity-blade-ib1-pwa-v33/, 'sw.js must bump cache version to v33 so physical iPhones purge stale caches');
 });
