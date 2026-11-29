@@ -1768,114 +1768,595 @@ def build_base_knight_helm_shell(
 
 
 def build_holiday_skin_helm(skin: dict) -> MultiMatGLBBuilder:
-    """Builds each of the 10 distinct seasonal calendar 3D models (`hlm_09_a` .. `hlm_09_j`)."""
+    """
+    Cycle 07 Bespoke 3D Holiday Helm Sculptor (`hlm_09_a` .. `hlm_09_j`):
+    Builds 10 distinct, unmistakable seasonal IB1 v1.1 Easter-egg helmets with `rSpan >= 0.54`
+    and zero neck-gap / zero pauldron collision across all 9 Siris armor sets!
+    """
     sid = skin["id"]
     crest = skin["helmCrest"]
     b = MultiMatGLBBuilder(f"{sid}_{skin['name']}")
 
-    mat_primary = MatSpec(f"{sid}_Primary", hex_to_rgba(skin["primaryHex"]), 0.55, 0.32, tex_set="mat_forged_steel")
-    mat_sec = MatSpec(f"{sid}_Secondary", hex_to_rgba(skin["secondaryHex"]), 0.30, 0.55, tex_set="mat_bone_chitin")
-    mat_steel = MatSpec(f"{sid}_KnightSteel", [0.76, 0.80, 0.85, 1.0], 0.90, 0.24, tex_set="mat_forged_steel", use_albedo_tex=True)
-    mat_dark = MatSpec(f"{sid}_DarkVisor", [0.06, 0.07, 0.09, 1.0], 0.2, 0.8, tex_set=None)
+    mat_primary = MatSpec(f"{sid}_Primary", hex_to_rgba(skin["primaryHex"]), 0.55, 0.30, tex_set="mat_forged_steel", normal_scale=0.22)
+    mat_sec = MatSpec(f"{sid}_Secondary", hex_to_rgba(skin["secondaryHex"]), 0.25, 0.62, tex_set="mat_bone_chitin", normal_scale=0.22)
+    mat_steel = MatSpec(f"{sid}_KnightSteel", [0.76, 0.80, 0.85, 1.0], 0.92, 0.20, tex_set="mat_forged_steel", normal_scale=0.20)
+    mat_gold = MatSpec(f"{sid}_FestiveGold", [0.92, 0.76, 0.28, 1.0], 0.94, 0.16, tex_set="mat_royal_gold_filigree", normal_scale=0.25)
+    mat_dark = MatSpec(f"{sid}_DarkVisor", [0.05, 0.06, 0.08, 1.0], 0.16, 0.84, tex_set=None)
     emi_hex = skin.get("emissiveHex", "#000000")
-    mat_emi = MatSpec(f"{sid}_Glow", hex_to_rgba(emi_hex), 0.15, 0.15, emissive=hex_to_rgb(emi_hex, 0.85) if emi_hex != "#000000" else [0, 0, 0], tex_set=None)
+    mat_emi = MatSpec(
+        f"{sid}_Glow",
+        hex_to_rgba(emi_hex if emi_hex != "#000000" else "#FFE082"),
+        0.10, 0.10,
+        emissive=hex_to_rgb(emi_hex, 0.85) if emi_hex != "#000000" else [0, 0, 0],
+        tex_set=None,
+    )
 
+    # 1. Hallow (`hlm_09_h` — Halloween): Deeply Carved 12-Rib Jack-o'-Lantern War-Helm + Inner Candle Flame!
     if crest == "pumpkin_stem":
-        # Hallow (`hlm_09_h`): Ribbed Jack-o'-lantern pumpkin war-helm with twisted green stem & jagged grin (`rSpan = 0.58`)!
-        mat_pump = MatSpec(f"{sid}_Pumpkin", hex_to_rgba(skin["primaryHex"]), 0.08, 0.44, tex_set="mat_bone_chitin", normal_scale=0.22)
-        mat_stem = MatSpec(f"{sid}_Stem", hex_to_rgba(skin["secondaryHex"]), 0.08, 0.70, tex_set="env_heavy_wood", normal_scale=0.35)
-        mat_glow = MatSpec(f"{sid}_CandleGlow", hex_to_rgba(emi_hex), 0.10, 0.12, emissive=hex_to_rgb(emi_hex, 0.58), tex_set=None)
-        for rib_i in range(10):
-            ang = rib_i * 2.0 * math.pi / 10.0
-            lobe = trimesh.creation.icosphere(subdivisions=2, radius=0.078)
-            lobe.apply_scale([0.68, 1.38, 0.85])
-            lobe.apply_transform(trimesh.transformations.rotation_matrix(ang, [0, 1, 0]))
-            lobe.apply_translation([0.056 * math.cos(ang), 0.125, 0.056 * math.sin(ang)])
-            b.add_mesh(lobe, mat_pump, crease_deg=52.0)
-        # Curved organic pumpkin stem
-        for st_i in range(7):
-            ts = st_i / 6.0
-            st_seg = trimesh.creation.cylinder(radius=0.026 * (1.0 - 0.58 * ts), height=0.018, sections=7)
-            st_seg.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2 + 0.35 * ts, [1, 0, 0]))
-            st_seg.apply_translation([0.018 * (ts ** 1.5), 0.238 + 0.068 * ts, -0.024 * (ts ** 1.4)])
-            b.add_mesh(st_seg, mat_stem, crease_deg=35.0)
-        for sx in (-0.042, 0.042):
-            eye = trimesh.creation.cylinder(radius=0.022, height=0.014, sections=3)
-            eye.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [0, 0, 1]))
-            eye.apply_translation([sx, 0.148, 0.118])
-            b.add_mesh(eye, mat_glow, crease_deg=20.0)
-        nose = trimesh.creation.cylinder(radius=0.014, height=0.014, sections=3)
-        nose.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [0, 0, 1]))
-        nose.apply_translation([0.0, 0.116, 0.124])
-        b.add_mesh(nose, mat_glow, crease_deg=20.0)
-        # Jagged 7-segment Jack-o'-lantern zig-zag smile!
-        for gi in range(7):
-            uga = (gi / 6.0) * 2.0 - 1.0
-            zag_y = 0.076 + 0.014 * (uga ** 2) + (0.008 if gi % 2 == 0 else -0.006)
-            seg_g = trimesh.creation.box(extents=[0.019, 0.018, 0.014])
-            seg_g.apply_transform(trimesh.transformations.rotation_matrix(0.35 if gi % 2 == 0 else -0.35, [0, 0, 1]))
-            seg_g.apply_translation([0.056 * uga, zag_y, 0.120 - 0.016 * (uga ** 2)])
-            b.add_mesh(seg_g, mat_glow, crease_deg=20.0)
-        # Scalloped dark-iron & twisted vine neck gorget collar reaching `yMin = +0.0020m` (fixes `17.4mm` neck gap!)
-        vine_collar = trimesh.creation.annulus(r_min=0.066, r_max=0.092, height=0.024, sections=20)
+        mat_pump = MatSpec(f"{sid}_PumpkinRind", hex_to_rgba(skin["primaryHex"]), 0.06, 0.42, tex_set="mat_bone_chitin", normal_scale=0.26)
+        mat_flesh = MatSpec(f"{sid}_CarvedCutRim", [0.96, 0.66, 0.18, 1.0], 0.05, 0.56, tex_set=None)
+        mat_stem = MatSpec(f"{sid}_VineStem", hex_to_rgba(skin["secondaryHex"]), 0.08, 0.74, tex_set="env_heavy_wood", normal_scale=0.38)
+        mat_char = MatSpec(f"{sid}_CharredHollow", [0.08, 0.04, 0.02, 1.0], 0.06, 0.88, tex_set=None)
+        mat_candle = MatSpec(f"{sid}_InnerCandleGlow", [1.0, 0.84, 0.16, 1.0], 0.06, 0.08, emissive=[1.25, 0.62, 0.06], tex_set=None)
+
+        # Continuous 12-rib sculpted organic pumpkin shell (`y = 0.012..0.246`) with carved face cutouts!
+        n_py, n_pa = 26, 48
+        pys_p = np.linspace(0.012, 0.246, n_py)
+        pas_p = np.linspace(0.0, 2.0 * math.pi, n_pa, endpoint=False)  # a=0 is +Z face!
+        pv_h, pf_h = [], []
+        for ip, yp in enumerate(pys_p):
+            tp = ip / (n_py - 1)
+            swell = math.sin(min(1.0, tp * 0.94 + 0.06) * math.pi * 0.96) ** 0.56
+            r_base = 0.118 * swell
+            for ap in pas_p:
+                rib = 1.0 + 0.085 * math.cos(12.0 * ap) * math.sin(tp * math.pi)
+                xp = r_base * 0.96 * rib * math.sin(ap)
+                zp = r_base * 1.02 * rib * math.cos(ap) - 0.004
+                pv_h.append([xp, yp - 0.008 * (tp ** 3) * (1.0 - rib), zp])
+
+        def _in_jack_cutout(xc: float, yc: float, zc: float) -> bool:
+            if zc < 0.045:
+                return False
+            ax = abs(xc)
+            # Fierce slanted triangular Jack-o'-lantern eyes (`ax ∈ [0.018..0.068], yc ∈ [0.128..0.172]`)
+            if 0.016 <= ax <= 0.068 and 0.128 <= yc <= 0.174:
+                y_bot = 0.130 + 0.18 * (ax - 0.016)
+                y_top = 0.172 - 0.52 * abs(ax - 0.044)
+                if y_bot <= yc <= y_top:
+                    return True
+            # Carved triangular nose (`ax <= 0.018, yc ∈ [0.100..0.126]`)
+            if ax <= 0.018 * (1.0 - (yc - 0.100) / 0.028) and 0.100 <= yc <= 0.126:
+                return True
+            # Jagged zig-zag 5-tooth Jack-o'-lantern grin (`ax <= 0.076, yc ∈ [0.052..0.094]`)
+            if ax <= 0.076:
+                smile_c = 0.068 + 0.18 * ((ax / 0.076) ** 2) + 0.007 * math.cos(ax * 115.0)
+                if abs(yc - smile_c) <= 0.013 * (1.0 - 0.42 * (ax / 0.076)):
+                    return True
+            return False
+
+        for ip in range(n_py - 1):
+            for jp in range(n_pa):
+                jpn = (jp + 1) % n_pa
+                a0, a1 = ip * n_pa + jp, ip * n_pa + jpn
+                c0, c1 = (ip + 1) * n_pa + jp, (ip + 1) * n_pa + jpn
+                mid = 0.25 * (np.array(pv_h[a0]) + np.array(pv_h[a1]) + np.array(pv_h[c0]) + np.array(pv_h[c1]))
+                if _in_jack_cutout(float(mid[0]), float(mid[1]), float(mid[2])):
+                    continue
+                pf_h.extend([[a0, a1, c1], [a0, c1, c0]])
+        b.add_mesh(trimesh.Trimesh(vertices=pv_h, faces=pf_h, process=False), mat_pump, crease_deg=44.0)
+
+        # Recessed dark charred inner pumpkin wall + blazing inner golden candle core visible ONLY through cutouts!
+        inner_dark = trimesh.creation.icosphere(subdivisions=2, radius=0.096)
+        inner_dark.apply_scale([0.92, 1.08, 0.94])
+        inner_dark.apply_translation([0.0, 0.126, -0.010])
+        b.add_mesh(inner_dark, mat_char, crease_deg=55.0)
+
+        candle_glow = trimesh.creation.icosphere(subdivisions=2, radius=0.088)
+        candle_glow.apply_scale([0.88, 1.02, 0.92])
+        candle_glow.apply_translation([0.0, 0.118, 0.018])
+        b.add_mesh(candle_glow, mat_candle, crease_deg=55.0)
+
+        # Carved orange-flesh rim bevels framing the scowling eyes & nose for crisp 3D rind thickness!
+        for sgn in (-1.0, 1.0):
+            brow_p = trimesh.creation.box(extents=[0.054, 0.008, 0.016])
+            brow_p.apply_transform(trimesh.transformations.rotation_matrix(sgn * 0.36, [0, 0, 1]))
+            brow_p.apply_transform(trimesh.transformations.rotation_matrix(-sgn * 0.28, [0, 1, 0]))
+            brow_p.apply_translation([sgn * 0.042, 0.162, 0.106])
+            b.add_mesh(brow_p, mat_flesh, crease_deg=24.0)
+
+        # Continuous 14-slice twisted 6-ridge woody pumpkin stem + curling tendril vine!
+        sv_st, sf_st = [], []
+        th_st = np.linspace(0, 2 * math.pi, 12, endpoint=False)
+        for ist in range(14):
+            tst = ist / 13.0
+            cx_s = 0.028 * (tst ** 1.65)
+            cy_s = 0.236 + 0.095 * (tst ** 0.88)
+            cz_s = -0.006 - 0.038 * (tst ** 1.45)
+            r_s = 0.030 * ((1.0 - 0.68 * tst) ** 0.85)
+            for ast in th_st:
+                ridge_s = 1.0 + 0.18 * math.cos(6.0 * (ast + 1.4 * tst))
+                sv_st.append([cx_s + r_s * ridge_s * math.cos(ast), cy_s, cz_s + r_s * ridge_s * math.sin(ast)])
+        for ist in range(13):
+            for jst in range(12):
+                jstn = (jst + 1) % 12
+                a0, a1 = ist * 12 + jst, ist * 12 + jstn
+                c0, c1 = (ist + 1) * 12 + jst, (ist + 1) * 12 + jstn
+                sf_st.extend([[a0, c0, c1], [a0, c1, a1]])
+        b.add_mesh(trimesh.Trimesh(vertices=sv_st, faces=sf_st, process=False), mat_stem, crease_deg=38.0)
+
+        # Forged blackened-iron & twisted vine gorget collar reaching `yMin = +0.0020m` (`rSpan = 0.80`)!
+        mat_iron_dark = MatSpec(f"{sid}_BlackenedGorget", [0.16, 0.14, 0.13, 1.0], 0.78, 0.44, tex_set="mat_forged_steel", normal_scale=0.25)
+        vine_collar = trimesh.creation.annulus(r_min=0.064, r_max=0.088, height=0.022, sections=24)
         vine_collar.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-        vine_collar.apply_translation([0.0, 0.014, 0.0])
-        b.add_mesh(vine_collar, mat_stem, crease_deg=38.0)
+        vine_collar.apply_translation([0.0, 0.013, -0.004])
+        b.add_mesh(vine_collar, mat_iron_dark, crease_deg=42.0)
         return b
 
-    # Base knight helm + bespoke holiday topper
-    build_base_knight_helm_shell(b, mat_steel, mat_primary, mat_dark)
+    # 2. EggHead (`hlm_09_d` — Easter): Smooth Pastel Fabergé Easter-Egg Dome + Zig-Zag Filigree + Plush Bunny Ears!
+    if crest == "bunny_ears":
+        mat_egg = MatSpec(f"{sid}_PastelEgg", hex_to_rgba(skin["primaryHex"]), 0.14, 0.22, tex_set=None)
+        mat_aqua = MatSpec(f"{sid}_AquaStripe", hex_to_rgba(skin["secondaryHex"]), 0.18, 0.26, tex_set=None)
+        mat_plush = MatSpec(f"{sid}_BunnyPlush", [0.96, 0.96, 0.98, 1.0], 0.04, 0.84, tex_set="mat_aged_leather_mail", normal_scale=0.18)
+        mat_inner_ear = MatSpec(f"{sid}_InnerEarPink", [0.95, 0.62, 0.74, 1.0], 0.06, 0.72, tex_set=None)
+
+        build_base_knight_helm_shell(b, mat_egg, mat_gold, mat_dark, visor_style="t_bar")
+
+        # Festive Robin's-Egg Aqua & Gold Fabergé zig-zag chevron band + pearl studs around the egg dome!
+        for bi_e in range(16):
+            ba_e = bi_e * 2.0 * math.pi / 16.0
+            zig = trimesh.creation.box(extents=[0.028, 0.010, 0.008])
+            zig.apply_transform(trimesh.transformations.rotation_matrix(0.45 if bi_e % 2 == 0 else -0.45, [0, 0, 1]))
+            zig.apply_transform(trimesh.transformations.rotation_matrix(ba_e, [0, 1, 0]))
+            zig.apply_translation([0.094 * math.sin(ba_e), 0.190 + (0.006 if bi_e % 2 == 0 else -0.006), 0.108 * math.cos(ba_e) - 0.006])
+            b.add_mesh(zig, mat_aqua, crease_deg=26.0)
+            if bi_e % 2 == 0:
+                pearl = trimesh.creation.icosphere(subdivisions=1, radius=0.0065)
+                pearl.apply_translation([0.096 * math.sin(ba_e), 0.212, 0.110 * math.cos(ba_e) - 0.006])
+                b.add_mesh(pearl, mat_gold, crease_deg=45.0)
+
+        # Tall Sculpted Curved Plush White Bunny Ears + Recessed Rose-Pink Inner Hollows (right ear jauntily tipped!)
+        for sgn in (-1.0, 1.0):
+            ev_b, ef_b, iv_b, if_b = [], [], [], []
+            th_eb = np.linspace(0, 2 * math.pi, 16, endpoint=False)
+            for ie in range(16):
+                te = ie / 15.0
+                tip_droop = (0.032 * ((max(0.0, te - 0.62) / 0.38) ** 1.8)) if sgn > 0 else 0.008 * (te ** 2)
+                ex_c = sgn * (0.042 + 0.034 * math.sin(te * math.pi * 0.72))
+                ey_c = 0.236 + 0.195 * te - 0.022 * tip_droop * 8.0
+                ez_c = -0.004 + tip_droop * 1.4
+                swell_e = math.sin(min(1.0, te * 0.92 + 0.08) * math.pi * 0.96) ** 0.62
+                rx_e = 0.028 * swell_e
+                rz_e = 0.011 * swell_e
+                for a_eb in th_eb:
+                    # Flatten front (+Z) face into a spoon-like bunny ear hollow!
+                    hollow = 0.55 if math.sin(a_eb) > 0.15 else 1.0
+                    ev_b.append([ex_c + rx_e * math.cos(a_eb), ey_c, ez_c + rz_e * hollow * math.sin(a_eb)])
+                if 0.12 <= te <= 0.88:
+                    iv_b.extend([
+                        [ex_c - rx_e * 0.58, ey_c, ez_c + rz_e * 0.64],
+                        [ex_c + rx_e * 0.58, ey_c, ez_c + rz_e * 0.64],
+                        [ex_c + rx_e * 0.52, ey_c, ez_c + rz_e * 0.42],
+                        [ex_c - rx_e * 0.52, ey_c, ez_c + rz_e * 0.42],
+                    ])
+            for ie in range(15):
+                for je in range(16):
+                    jen = (je + 1) % 16
+                    a0, a1 = ie * 16 + je, ie * 16 + jen
+                    c0, c1 = (ie + 1) * 16 + je, (ie + 1) * 16 + jen
+                    ef_b.extend([[a0, c0, c1], [a0, c1, a1]])
+            n_iv = len(iv_b) // 4
+            for ki_e in range(n_iv - 1):
+                a_i, c_i = ki_e * 4, (ki_e + 1) * 4
+                for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+                    if_b.extend([[a_i + i0, a_i + i1, c_i + i1], [a_i + i0, c_i + i1, c_i + i0]])
+            b.add_mesh(trimesh.Trimesh(vertices=ev_b, faces=ef_b, process=False), mat_plush, crease_deg=55.0)
+            b.add_mesh(trimesh.Trimesh(vertices=iv_b, faces=if_b, process=False), mat_inner_ear, crease_deg=45.0)
+        return b
+
+    # 3. Leatherhead (`hlm_09_g` — Football Season): Stitched Pigskin Leather Helmet + Tubular Chrome Gridiron Facemask!
+    if crest == "gridiron_stripes":
+        mat_pigskin = MatSpec(f"{sid}_PigskinLeather", hex_to_rgba(skin["primaryHex"]), 0.08, 0.72, tex_set="mat_aged_leather_mail", normal_scale=0.45)
+        mat_pad = MatSpec(f"{sid}_SaddleTanPad", [0.56, 0.38, 0.24, 1.0], 0.08, 0.66, tex_set="mat_aged_leather_mail", normal_scale=0.35)
+        mat_lace = MatSpec(f"{sid}_RawhideLace", [0.92, 0.88, 0.80, 1.0], 0.06, 0.76, tex_set=None)
+        mat_chrome = MatSpec(f"{sid}_GridironCage", [0.82, 0.86, 0.90, 1.0], 0.95, 0.14, tex_set="mat_forged_steel", normal_scale=0.14)
+
+        build_base_knight_helm_shell(b, mat_pigskin, mat_pad, mat_dark, visor_style="visor_spectacle")
+
+        # Vintage stitched leather sagittal crown pad + 7 white rawhide cross-laces over the crown!
+        c_angs = np.linspace(-0.42, +1.48, 16)
+        sv_l, sf_l = [], []
+        for ca_l in c_angs:
+            sp_l, cp_l = math.sin(ca_l), math.cos(ca_l)
+            sv_l.extend([
+                [-0.022, 0.140 + 0.104 * cp_l, -0.118 * sp_l - 0.006],
+                [+0.022, 0.140 + 0.104 * cp_l, -0.118 * sp_l - 0.006],
+                [+0.020, 0.140 + 0.114 * cp_l, -0.128 * sp_l - 0.006],
+                [-0.020, 0.140 + 0.114 * cp_l, -0.128 * sp_l - 0.006],
+            ])
+        for kl in range(len(c_angs) - 1):
+            a_l, c_l = kl * 4, (kl + 1) * 4
+            for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+                sf_l.extend([[a_l + i0, c_l + i0, c_l + i1], [a_l + i0, c_l + i1, a_l + i1]])
+        b.add_mesh(trimesh.Trimesh(vertices=sv_l, faces=sf_l, process=False), mat_pad, crease_deg=32.0)
+
+        for li_c in range(7):
+            la_c = -0.24 + 1.15 * (li_c / 6.0)
+            lace = trimesh.creation.box(extents=[0.032, 0.005, 0.006])
+            lace.apply_transform(trimesh.transformations.rotation_matrix(la_c, [1, 0, 0]))
+            lace.apply_translation([0.0, 0.140 + 0.116 * math.cos(la_c), -0.130 * math.sin(la_c) - 0.006])
+            b.add_mesh(lace, mat_lace, crease_deg=24.0)
+
+        # Padded leather ear-hole rings + Front-Only Curved Tubular Chrome Gridiron Cage Facemask (`ang ∈ [-0.88..+0.88]`)!
+        for sgn in (-1.0, 1.0):
+            ear_pad = trimesh.creation.annulus(r_min=0.014, r_max=0.028, height=0.014, sections=18)
+            ear_pad.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [0, 1, 0]))
+            ear_pad.apply_translation([sgn * 0.094, 0.105, -0.008])
+            b.add_mesh(ear_pad, mat_pad, crease_deg=34.0)
+            clip_m = trimesh.creation.box(extents=[0.014, 0.068, 0.022])
+            clip_m.apply_translation([sgn * 0.088, 0.088, 0.062])
+            b.add_mesh(clip_m, mat_chrome, crease_deg=26.0)
+
+        f_angs = np.linspace(-0.88, +0.88, 22)
+        for gy_bar, gz_push in ((0.052, 0.134), (0.082, 0.140), (0.112, 0.136)):
+            bv_g, bf_g = [], []
+            th_bg = np.linspace(0, 2 * math.pi, 14, endpoint=False)
+            for fa_g in f_angs:
+                bx_c = 0.096 * math.sin(fa_g)
+                bz_c = 0.060 + (gz_push - 0.060) * math.cos(fa_g * 0.95)
+                for abg in th_bg:
+                    bv_g.append([bx_c + 0.0055 * math.sin(fa_g) * math.cos(abg), gy_bar + 0.0055 * math.sin(abg), bz_c + 0.0055 * math.cos(fa_g) * math.cos(abg)])
+            for kg in range(len(f_angs) - 1):
+                a_g, c_g = kg * 14, (kg + 1) * 14
+                for jg in range(14):
+                    jgn = (jg + 1) % 14
+                    bf_g.extend([[a_g + jg, c_g + jg, c_g + jgn], [a_g + jg, c_g + jgn, a_g + jg]])
+            b.add_mesh(trimesh.Trimesh(vertices=bv_g, faces=bf_g, process=False), mat_chrome, crease_deg=72.0)
+
+        for vx_bar, vz_bar in ((-0.042, 0.128), (0.0, 0.139), (+0.042, 0.128)):
+            v_strut = trimesh.creation.cylinder(radius=0.0055, height=0.068, sections=14)
+            v_strut.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [1, 0, 0]))
+            v_strut.apply_translation([vx_bar, 0.082, vz_bar])
+            b.add_mesh(v_strut, mat_chrome, crease_deg=72.0)
+        return b
+
+    # Remaining 7 Holiday Helms share a polished or tinted Knightly Visor Base + Bespoke Seasonal Crown Topper!
+    base_mat = mat_primary if crest in ("cherub_wings_heart", "blooming_vines", "solar_spikes", "icicle_crown") else mat_steel
+    trim_mat = mat_gold if crest in ("cherub_wings_heart", "shamrock_tophat", "solar_spikes", "santa_pom_hat", "turkey_plumage") else mat_sec
+    build_base_knight_helm_shell(b, base_mat, trim_mat, mat_dark, visor_style="crusader_cross" if crest in ("santa_pom_hat", "solar_spikes") else "t_bar")
 
     if crest == "santa_pom_hat":
-        # Clauz (`hlm_09_j`): Fluffy white fur brim + drooping crimson Santa cone + white pom-pom!
-        brim = trimesh.creation.torus(major_radius=0.116, minor_radius=0.026, major_sections=24, minor_sections=14)
-        brim.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-        brim.apply_translation([0.0, 0.195, 0.0])
-        b.add_mesh(brim, mat_sec, crease_deg=55.0)
-        for k in range(8):
-            t = k / 7.0
-            seg = trimesh.creation.icosphere(subdivisions=2, radius=0.095 * (1.0 - 0.78 * t))
-            seg.apply_translation([0.065 * (t ** 1.6), 0.22 + 0.14 * math.sin(t * 1.9), -0.05 * t])
-            b.add_mesh(seg, mat_primary, crease_deg=55.0)
-        pom = trimesh.creation.icosphere(subdivisions=2, radius=0.036)
-        pom.apply_translation([0.075, 0.33, -0.055])
-        b.add_mesh(pom, mat_sec, crease_deg=55.0)
-    elif crest == "bunny_ears":
-        for sx in (-0.052, 0.052):
-            ear = trimesh.creation.capsule(height=0.18, radius=0.026, count=[12, 12])
-            ear.apply_scale([0.85, 1.0, 0.42])
-            ear.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-            ear.apply_transform(trimesh.transformations.rotation_matrix(-sx * 2.2, [0, 0, 1]))
-            ear.apply_translation([sx * 1.2, 0.31, 0.0])
-            b.add_mesh(ear, mat_sec, crease_deg=50.0)
+        # 4. Clauz (`hlm_09_j` & `hlm_09` — Christmas): Tufted Plush White Fur Collar + Smooth Lofted Velvet Santa Cone + Holly!
+        mat_velvet = MatSpec(f"{sid}_CrimsonVelvet", hex_to_rgba(skin["primaryHex"]), 0.05, 0.76, tex_set="mat_aged_leather_mail", normal_scale=0.22)
+        mat_fur = MatSpec(f"{sid}_SnowyFur", [0.97, 0.97, 0.99, 1.0], 0.03, 0.88, tex_set="mat_bone_chitin", normal_scale=0.35)
+        mat_holly = MatSpec(f"{sid}_HollyLeaf", [0.12, 0.48, 0.18, 1.0], 0.12, 0.36, tex_set=None)
+        mat_berry = MatSpec(f"{sid}_HollyBerry", [0.88, 0.08, 0.12, 1.0], 0.15, 0.14, emissive=[0.18, 0.01, 0.02], tex_set=None)
+
+        # 20-tuft plush cloud-textured white fur trim collar (`y = 0.192`)
+        brim_base = trimesh.creation.torus(major_radius=0.106, minor_radius=0.024, major_sections=28, minor_sections=14)
+        brim_base.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        brim_base.apply_scale([1.0, 1.0, 1.12])
+        brim_base.apply_translation([0.0, 0.192, -0.005])
+        b.add_mesh(brim_base, mat_fur, crease_deg=58.0)
+        for fi_c in range(20):
+            fa_c = fi_c * 2.0 * math.pi / 20.0
+            puff = trimesh.creation.icosphere(subdivisions=2, radius=0.026 if fi_c % 2 == 0 else 0.023)
+            puff.apply_translation([0.105 * math.sin(fa_c), 0.193 + (0.003 if fi_c % 2 == 0 else -0.002), 0.117 * math.cos(fa_c) - 0.005])
+            b.add_mesh(puff, mat_fur, crease_deg=60.0)
+
+        # Continuous 24-slice lofted drooping Crimson Velvet Santa Hat sweeping smoothly over the right temple!
+        sv_c, sf_c = [], []
+        th_sc = np.linspace(0, 2 * math.pi, 20, endpoint=False)
+        for isc in range(24):
+            tsc = isc / 23.0
+            cx_sc = 0.118 * (tsc ** 1.75)
+            cy_sc = 0.198 + 0.185 * math.sin(tsc * 2.05) - 0.055 * (max(0.0, tsc - 0.65) ** 1.6)
+            cz_sc = -0.005 - 0.052 * (tsc ** 1.35)
+            fold_sc = 1.0 - 0.06 * math.sin(tsc * 4.0 * math.pi)
+            rx_sc = 0.102 * ((1.0 - 0.86 * tsc) ** 0.86) * fold_sc
+            rz_sc = 0.114 * ((1.0 - 0.86 * tsc) ** 0.86) * fold_sc
+            for asc_v in th_sc:
+                sv_c.append([cx_sc + rx_sc * math.cos(asc_v), cy_sc + 0.015 * tsc * math.sin(asc_v), cz_sc + rz_sc * math.sin(asc_v)])
+        for isc in range(23):
+            for jsc in range(20):
+                jscn = (jsc + 1) % 20
+                a0, a1 = isc * 20 + jsc, isc * 20 + jscn
+                c0, c1 = (isc + 1) * 20 + jsc, (isc + 1) * 20 + jscn
+                sf_c.extend([[a0, c0, c1], [a0, c1, a1]])
+        b.add_mesh(trimesh.Trimesh(vertices=sv_c, faces=sf_c, process=False), mat_velvet, crease_deg=56.0)
+
+        # Fluffy tufted Snowball Pom-Pom at the drooping tip (`(0.120, 0.334, -0.058)`)!
+        pom_core = trimesh.creation.icosphere(subdivisions=2, radius=0.032)
+        pom_core.apply_translation([0.120, 0.334, -0.058])
+        b.add_mesh(pom_core, mat_fur, crease_deg=60.0)
+        for pi_c in range(8):
+            pa_c = pi_c * math.pi / 4.0
+            p_tuft = trimesh.creation.icosphere(subdivisions=1, radius=0.016)
+            p_tuft.apply_translation([0.120 + 0.022 * math.cos(pa_c), 0.334 + 0.016 * math.sin(pa_c * 2.0), -0.058 + 0.022 * math.sin(pa_c)])
+            b.add_mesh(p_tuft, mat_fur, crease_deg=60.0)
+
+        # Festive Holly Leaves & 3 Glossy Red Berries tucked onto the left-front fur brim!
+        for l_sgn in (-1.0, 1.0):
+            h_leaf = make_octahedron(radius=0.022)
+            h_leaf.apply_scale([1.35, 0.55, 0.25])
+            h_leaf.apply_transform(trimesh.transformations.rotation_matrix(l_sgn * 0.52, [0, 0, 1]))
+            h_leaf.apply_transform(trimesh.transformations.rotation_matrix(-0.38, [0, 1, 0]))
+            h_leaf.apply_translation([-0.048 + l_sgn * 0.018, 0.204, 0.118])
+            b.add_mesh(h_leaf, mat_holly, crease_deg=24.0)
+        for bx_h, by_h in ((-0.048, 0.208), (-0.041, 0.200), (-0.055, 0.200)):
+            berry = trimesh.creation.icosphere(subdivisions=1, radius=0.0065)
+            berry.apply_translation([bx_h, by_h, 0.126])
+            b.add_mesh(berry, mat_berry, crease_deg=50.0)
+
+    elif crest == "icicle_crown":
+        # 5. Frosted (`hlm_09_a` — Winter): Jagged Glacial Ice Crown + 11 Prismatic Icicle Spires + Hanging Brow Stalactites!
+        mat_ice = MatSpec(f"{sid}_GlacialCrystal", [0.80, 0.95, 1.0, 1.0], 0.08, 0.06, emissive=[0.14, 0.42, 0.62], tex_set=None)
+        mat_rime = MatSpec(f"{sid}_SnowRime", [0.92, 0.97, 1.0, 1.0], 0.04, 0.80, tex_set="mat_bone_chitin", normal_scale=0.30)
+
+        rime_band = trimesh.creation.torus(major_radius=0.104, minor_radius=0.016, major_sections=24, minor_sections=8)
+        rime_band.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        rime_band.apply_scale([1.0, 1.0, 1.12])
+        rime_band.apply_translation([0.0, 0.188, -0.005])
+        b.add_mesh(rime_band, mat_rime, crease_deg=34.0)
+
+        # 11 Asymmetric Faceted Crystalline Icicle Spires rising around the glacial diadem!
+        icicle_heights = [0.165, 0.115, 0.142, 0.098, 0.128, 0.088, 0.088, 0.128, 0.098, 0.142, 0.115]
+        for ii, ih_len in enumerate(icicle_heights):
+            ia = (ii / len(icicle_heights)) * 2.0 * math.pi
+            ic_cone = trimesh.creation.cone(radius=0.022 if ii == 0 else 0.017, height=ih_len, sections=5)
+            ic_cone.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2 + 0.18, [1, 0, 0]))
+            ic_cone.apply_transform(trimesh.transformations.rotation_matrix(ia, [0, 1, 0]))
+            ic_cone.apply_translation([0.096 * math.sin(ia), 0.190, 0.110 * math.cos(ia) - 0.005])
+            b.add_mesh(ic_cone, mat_ice, crease_deg=20.0)
+
+        # 7 Hanging Frost-Icicle Stalactites dripping downward along the front visor brow!
+        for di in range(7):
+            da = -0.66 + 1.32 * (di / 6.0)
+            dh = 0.036 if di % 2 == 0 else 0.024
+            drip = trimesh.creation.cone(radius=0.0065, height=dh, sections=5)
+            drip.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+            drip.apply_translation([0.094 * math.sin(da), 0.152 - dh * 0.15, 0.124 * math.cos(da * 0.85)])
+            b.add_mesh(drip, mat_ice, crease_deg=20.0)
+
+    elif crest == "cherub_wings_heart":
+        # 6. LoveBaby (`hlm_09_b` — Valentine's Day): Sculpted 3D Golden/Ruby Heart Crest + Multi-Feather Cherub Temple Wings!
+        mat_wing_ivory = MatSpec(f"{sid}_CherubFeather", [0.98, 0.95, 0.92, 1.0], 0.08, 0.58, tex_set="mat_bone_chitin", normal_scale=0.18)
+        mat_heart_ruby = MatSpec(f"{sid}_HeartRuby", [1.0, 0.18, 0.46, 1.0], 0.12, 0.08, emissive=[0.55, 0.06, 0.22], tex_set=None)
+
+        def _make_3d_heart(scale_h: float, thick_h: float) -> trimesh.Trimesh:
+            ts_h = np.linspace(0, 2 * math.pi, 32, endpoint=False)
+            hv_p, hf_p = [[0.0, 0.0, +thick_h], [0.0, 0.0, -thick_h]], []
+            for th_v in ts_h:
+                xh = 16.0 * (math.sin(th_v) ** 3)
+                yh = 13.0 * math.cos(th_v) - 5.0 * math.cos(2 * th_v) - 2.0 * math.cos(3 * th_v) - math.cos(4 * th_v)
+                hv_p.append([xh * (scale_h / 16.0), yh * (scale_h / 16.0), 0.0])
+            for kh in range(32):
+                khn = (kh + 1) % 32
+                hf_p.extend([[0, 2 + kh, 2 + khn], [1, 2 + khn, 2 + kh]])
+            return trimesh.Trimesh(vertices=hv_p, faces=hf_p, process=False)
+
+        # Golden frame heart + glowing ruby-magenta inner heart crowning the Valentine brow!
+        h_frame = _make_3d_heart(0.052, 0.014)
+        h_frame.apply_translation([0.0, 0.225, 0.114])
+        b.add_mesh(h_frame, mat_gold, crease_deg=26.0)
+
+        h_gem = _make_3d_heart(0.036, 0.018)
+        h_gem.apply_translation([0.0, 0.225, 0.116])
+        b.add_mesh(h_gem, mat_heart_ruby, crease_deg=24.0)
+
+        # Twin 6-feather sculpted ivory & gold-tipped Cherub Temple Wings anchored flush into the helmet temples!
+        for sgn in (-1.0, 1.0):
+            w_hub = trimesh.creation.cylinder(radius=0.024, height=0.028, sections=18)
+            w_hub.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [0, 1, 0]))
+            w_hub.apply_translation([sgn * 0.084, 0.168, 0.006])
+            b.add_mesh(w_hub, mat_gold, crease_deg=45.0)
+            for fi_w in range(6):
+                tf_w = fi_w / 5.0
+                feather_m = trimesh.creation.capsule(height=0.145 - 0.016 * fi_w, radius=0.013, count=[10, 10])
+                feather_m.apply_scale([0.52, 1.0, 1.35])
+                feather_m.apply_transform(trimesh.transformations.rotation_matrix(-0.32 - 0.15 * fi_w, [1, 0, 0]))
+                feather_m.apply_transform(trimesh.transformations.rotation_matrix(-sgn * (0.28 + 0.08 * tf_w), [0, 0, 1]))
+                feather_m.apply_translation([sgn * (0.092 + 0.010 * tf_w), 0.198 + 0.016 * (1.0 - tf_w), -0.008 - 0.022 * fi_w])
+                b.add_mesh(feather_m, mat_wing_ivory, crease_deg=55.0)
+
     elif crest == "shamrock_tophat":
-        brim = trimesh.creation.cylinder(radius=0.145, height=0.014, sections=28)
-        brim.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-        brim.apply_translation([0.0, 0.215, 0.0])
-        b.add_mesh(brim, mat_primary)
-        hat = trimesh.creation.cylinder(radius=0.098, height=0.15, sections=24)
-        hat.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-        hat.apply_translation([0.0, 0.29, 0.0])
-        b.add_mesh(hat, mat_primary)
-        buckle = trimesh.creation.box(extents=[0.048, 0.038, 0.016])
-        buckle.apply_translation([0.0, 0.24, 0.098])
-        b.add_mesh(buckle, mat_sec)
-    elif crest == "gridiron_stripes":
-        for gy in (0.06, 0.09, 0.12):
-            bar = trimesh.creation.torus(major_radius=0.115, minor_radius=0.007, major_sections=20, minor_sections=8)
-            bar.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-            bar.apply_translation([0.0, gy, 0.02])
-            b.add_mesh(bar, mat_sec)
-    else:
-        # Icicle / Solar / Turkey / Cherub / Vine radial crown spikes/plumes
-        n_sp = 9
-        for si in range(n_sp):
-            ang = -1.1 + 2.2 * (si / (n_sp - 1))
-            sp = trimesh.creation.cone(radius=0.024, height=0.12, sections=6)
-            sp.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
-            sp.apply_transform(trimesh.transformations.rotation_matrix(-ang * 0.65, [0, 0, 1]))
-            sp.apply_translation([0.09 * math.sin(ang), 0.235, -0.02 * abs(ang)])
-            b.add_mesh(sp, mat_primary if si % 2 == 0 else mat_sec, crease_deg=28.0)
+        # 7. Kaun (`hlm_09_c` — St. Patrick's Day): Flared Emerald Velvet Leprechaun Top-Hat + Hollow Gold Buckle + 3D Shamrock!
+        mat_emerald = MatSpec(f"{sid}_EmeraldVelvet", hex_to_rgba(skin["primaryHex"]), 0.08, 0.68, tex_set="mat_aged_leather_mail", normal_scale=0.24)
+        mat_band = MatSpec(f"{sid}_SatinHatband", [0.06, 0.08, 0.07, 1.0], 0.16, 0.34, tex_set=None)
+        mat_clover = MatSpec(f"{sid}_BrightShamrock", [0.22, 0.86, 0.38, 1.0], 0.12, 0.22, emissive=[0.04, 0.22, 0.08], tex_set=None)
+
+        # Curled aristocratic top-hat brim (`r = 0.095..0.152`, curled side edges!)
+        bv_t, bf_t = [], []
+        th_tb = np.linspace(0, 2 * math.pi, 36, endpoint=False)
+        for ir_t, rt_v in enumerate((0.092, 0.126, 0.152)):
+            curl_y = 0.202 + (0.016 * abs(math.sin(0.0)) if ir_t < 2 else 0.0)
+            for at_v in th_tb:
+                side_curl = 0.018 * (math.sin(at_v) ** 2) if ir_t == 2 else (0.005 * (math.sin(at_v) ** 2) if ir_t == 1 else 0.0)
+                bv_t.extend([
+                    [rt_v * math.sin(at_v), 0.202 + side_curl, rt_v * 1.08 * math.cos(at_v) - 0.005],
+                    [rt_v * math.sin(at_v), 0.193 + side_curl, rt_v * 1.08 * math.cos(at_v) - 0.005],
+                ])
+        for ir_t in range(2):
+            for kt_b in range(36):
+                ktn = (kt_b + 1) % 36
+                a0, a1 = (ir_t * 36 + kt_b) * 2, (ir_t * 36 + ktn) * 2
+                c0, c1 = ((ir_t + 1) * 36 + kt_b) * 2, ((ir_t + 1) * 36 + ktn) * 2
+                bf_t.extend([[a0, c0, c1], [a0, c1, a1], [a0 + 1, a1 + 1, c1 + 1], [a0 + 1, c1 + 1, c0 + 1]])
+        b.add_mesh(trimesh.Trimesh(vertices=bv_t, faces=bf_t, process=False), mat_emerald, crease_deg=38.0)
+
+        # Waisted flared stovepipe velvet crown (`y = 0.200..0.378`) + black satin hatband!
+        hv_t, hf_t = [], []
+        for ih_t in range(14):
+            th_f = ih_t / 13.0
+            waist_t = 1.0 - 0.09 * math.sin(th_f * math.pi * 0.82) + 0.12 * (th_f ** 1.8)
+            ry_t = 0.200 + 0.178 * th_f
+            for at_v in th_tb:
+                hv_t.append([0.098 * waist_t * math.sin(at_v), ry_t, 0.106 * waist_t * math.cos(at_v) - 0.005])
+        top_c_idx = len(hv_t)
+        hv_t.append([0.0, 0.380, -0.005])
+        for ih_t in range(13):
+            for kt_b in range(36):
+                ktn = (kt_b + 1) % 36
+                a0, a1 = ih_t * 36 + kt_b, ih_t * 36 + ktn
+                c0, c1 = (ih_t + 1) * 36 + kt_b, (ih_t + 1) * 36 + ktn
+                hf_t.extend([[a0, a1, c1], [a0, c1, c0]])
+        base_top = 13 * 36
+        for kt_b in range(36):
+            hf_t.append([base_top + kt_b, base_top + ((kt_b + 1) % 36), top_c_idx])
+        b.add_mesh(trimesh.Trimesh(vertices=hv_t, faces=hf_t, process=False), mat_emerald, crease_deg=36.0)
+
+        hatband = trimesh.creation.annulus(r_min=0.092, r_max=0.102, height=0.034, sections=36)
+        hatband.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        hatband.apply_scale([1.0, 1.0, 1.08])
+        hatband.apply_translation([0.0, 0.220, -0.005])
+        b.add_mesh(hatband, mat_band, crease_deg=36.0)
+
+        # Hollow Beveled Golden Belt-Buckle + Center Prong on front of hatband!
+        for bx_o, by_o, bw_o, bh_o in [(0.0, 0.238, 0.056, 0.009), (0.0, 0.204, 0.056, 0.009), (-0.024, 0.221, 0.009, 0.042), (+0.024, 0.221, 0.009, 0.042)]:
+            b_bar = trimesh.creation.box(extents=[bw_o, bh_o, 0.012])
+            b_bar.apply_translation([bx_o, by_o, 0.106])
+            b.add_mesh(b_bar, mat_gold, crease_deg=24.0)
+        b_prong = trimesh.creation.box(extents=[0.024, 0.005, 0.014])
+        b_prong.apply_translation([0.006, 0.221, 0.108])
+        b.add_mesh(b_prong, mat_gold, crease_deg=24.0)
+
+        # Sculpted 3-Leaf Emerald Shamrock tucked jauntily into the left hatband!
+        for c_ang in (0.0, 2.15, -2.15):
+            lobe_s = trimesh.creation.cylinder(radius=0.018, height=0.008, sections=16)
+            lobe_s.apply_transform(trimesh.transformations.rotation_matrix(0.55, [0, 1, 0]))
+            lobe_s.apply_translation([-0.088, 0.268 + 0.020 * math.cos(c_ang), 0.058 + 0.020 * math.sin(c_ang)])
+            b.add_mesh(lobe_s, mat_clover, crease_deg=32.0)
+        stem_s = trimesh.creation.box(extents=[0.006, 0.042, 0.006])
+        stem_s.apply_transform(trimesh.transformations.rotation_matrix(0.25, [1, 0, 0]))
+        stem_s.apply_translation([-0.088, 0.242, 0.052])
+        b.add_mesh(stem_s, mat_clover, crease_deg=24.0)
+
+    elif crest == "blooming_vines":
+        # 8. Sprung (`hlm_09_e` — Spring): Twisted Sylvan Woody Vine Crown + 10 Ribbed Leaves + 5 5-Petal Sakura Blossoms!
+        mat_wood_v = MatSpec(f"{sid}_SylvanVine", [0.34, 0.22, 0.13, 1.0], 0.06, 0.80, tex_set="env_heavy_wood", normal_scale=0.35)
+        mat_leaf = MatSpec(f"{sid}_SpringLeaf", hex_to_rgba(skin["primaryHex"]), 0.08, 0.42, tex_set=None)
+        mat_petal = MatSpec(f"{sid}_SakuraPetal", hex_to_rgba(skin["secondaryHex"]), 0.06, 0.34, tex_set=None)
+
+        # Braided double-helix woody vine wreath encircling the helmet crown (`y ≈ 0.192`)
+        for strand in (0.0, math.pi):
+            vv_s, vf_s = [], []
+            th_vs = np.linspace(0, 2 * math.pi, 8, endpoint=False)
+            for iv_s in range(41):
+                av_s = (iv_s / 40.0) * 2.0 * math.pi
+                vx_c = (0.104 + 0.007 * math.cos(5.0 * av_s + strand)) * math.sin(av_s)
+                vy_c = 0.192 + 0.011 * math.sin(5.0 * av_s + strand)
+                vz_c = (0.120 + 0.007 * math.cos(5.0 * av_s + strand)) * math.cos(av_s) - 0.006
+                for av_r in th_vs:
+                    vv_s.append([vx_c + 0.008 * math.sin(av_s) * math.cos(av_r), vy_c + 0.008 * math.sin(av_r), vz_c + 0.008 * math.cos(av_s) * math.cos(av_r)])
+            for iv_s in range(40):
+                a_v, c_v = iv_s * 8, (iv_s + 1) * 8
+                for jv in range(8):
+                    jvn = (jv + 1) % 8
+                    vf_s.extend([[a_v + jv, c_v + jv, c_v + jvn], [a_v + jv, c_v + jvn, a_v + jv]])
+            b.add_mesh(trimesh.Trimesh(vertices=vv_s, faces=vf_s, process=False), mat_wood_v, crease_deg=45.0)
+
+        # 10 Sprouting Sylvan Leaves + 5 Sculpted 5-Petal Pink Spring Blossoms with Glowing Pollen Centers!
+        for li_s in range(10):
+            la_s = li_s * 2.0 * math.pi / 10.0 + 0.31
+            leaf_m = make_octahedron(radius=0.034)
+            leaf_m.apply_scale([0.55, 1.45, 0.18])
+            leaf_m.apply_transform(trimesh.transformations.rotation_matrix(0.35, [1, 0, 0]))
+            leaf_m.apply_transform(trimesh.transformations.rotation_matrix(la_s, [0, 1, 0]))
+            leaf_m.apply_translation([0.102 * math.sin(la_s), 0.222, 0.116 * math.cos(la_s) - 0.006])
+            b.add_mesh(leaf_m, mat_leaf, crease_deg=24.0)
+
+        for fl_i in range(5):
+            fa_b = (fl_i / 5.0) * 2.0 * math.pi
+            fx_b, fy_b, fz_b = 0.106 * math.sin(fa_b), 0.198, 0.122 * math.cos(fa_b) - 0.006
+            rot_fl = trimesh.transformations.rotation_matrix(fa_b, [0, 1, 0])
+            for pi_b in range(5):
+                pa_b = pi_b * 2.0 * math.pi / 5.0
+                pet = trimesh.creation.cylinder(radius=0.013, height=0.006, sections=12)
+                pet.apply_scale([0.85, 1.25, 1.0])
+                pet.apply_transform(trimesh.transformations.rotation_matrix(pa_b, [0, 0, 1]))
+                pet.apply_translation([0.015 * math.sin(pa_b), 0.015 * math.cos(pa_b), 0.004])
+                pet.apply_transform(rot_fl)
+                pet.apply_translation([fx_b, fy_b, fz_b])
+                b.add_mesh(pet, mat_petal, crease_deg=32.0)
+            stamen = trimesh.creation.icosphere(subdivisions=1, radius=0.0085)
+            stamen.apply_translation([fx_b + 0.008 * math.sin(fa_b), fy_b, fz_b + 0.008 * math.cos(fa_b)])
+            b.add_mesh(stamen, mat_gold, crease_deg=45.0)
+
+    elif crest == "solar_spikes":
+        # 9. Sunspike (`hlm_09_f` — Summer): Radiant 13-Ray Apollo Solar Halo Diadem + Blazing Forehead Sun-Disc!
+        mat_bronze_s = MatSpec(f"{sid}_BlazingBronze", hex_to_rgba(skin["secondaryHex"]), 0.90, 0.26, tex_set="mat_forged_steel", normal_scale=0.20)
+        mat_sun_orb = MatSpec(f"{sid}_SolarCore", [1.0, 0.86, 0.24, 1.0], 0.15, 0.08, emissive=[0.95, 0.62, 0.08], tex_set=None)
+
+        # Arched golden solar halo bridge spanning temple-to-temple over the crown (`ang ∈ [-1.32..+1.32]`)
+        s_angs = np.linspace(-1.32, +1.32, 13)
+        for sri, sa_v in enumerate(s_angs):
+            is_major = (sri % 2 == 0)
+            r_len = 0.138 if is_major else 0.092
+            ray_m = trimesh.creation.cone(radius=0.019 if is_major else 0.014, height=r_len, sections=4)
+            ray_m.apply_scale([0.85, 0.42, 1.0])
+            ray_m.apply_transform(trimesh.transformations.rotation_matrix(-math.pi * 0.5, [1, 0, 0]))
+            ray_m.apply_transform(trimesh.transformations.rotation_matrix(-sa_v, [0, 0, 1]))
+            ray_m.apply_translation([0.098 * math.sin(sa_v), 0.168 + 0.086 * math.cos(sa_v), 0.032])
+            b.add_mesh(ray_m, mat_gold if is_major else mat_bronze_s, crease_deg=20.0)
+
+        # Forehead embossed Golden Sun-Ring + Glowing Solar Cabochon Orb seated flush on the forehead!
+        sun_ring = trimesh.creation.annulus(r_min=0.018, r_max=0.032, height=0.012, sections=24)
+        sun_ring.apply_translation([0.0, 0.190, 0.104])
+        b.add_mesh(sun_ring, mat_gold, crease_deg=32.0)
+        sun_orb = trimesh.creation.icosphere(subdivisions=2, radius=0.019)
+        sun_orb.apply_scale([1.0, 1.0, 0.65])
+        sun_orb.apply_translation([0.0, 0.190, 0.106])
+        b.add_mesh(sun_orb, mat_sun_orb, crease_deg=50.0)
+
+    elif crest == "turkey_plumage":
+        # 10. Gobble (`hlm_09_i` — Thanksgiving): Pilgrim Buckle Hat Brim + Grand 9-Feather Autumn Turkey Tail Fan!
+        mat_pilgrim = MatSpec(f"{sid}_PilgrimFelt", [0.18, 0.13, 0.10, 1.0], 0.06, 0.82, tex_set="mat_aged_leather_mail", normal_scale=0.28)
+        mat_russet = MatSpec(f"{sid}_TurkeyRusset", hex_to_rgba(skin["primaryHex"]), 0.12, 0.62, tex_set="mat_bone_chitin", normal_scale=0.25)
+        mat_crimson_t = MatSpec(f"{sid}_TurkeyWattle", hex_to_rgba(skin["secondaryHex"]), 0.10, 0.48, tex_set=None)
+        mat_amber_tip = MatSpec(f"{sid}_FeatherTipGold", [0.96, 0.72, 0.28, 1.0], 0.22, 0.36, tex_set=None)
+
+        # Pilgrim hat brim + tapered felt crown + front brass Pilgrim buckle!
+        p_brim = trimesh.creation.cylinder(radius=0.142, height=0.010, sections=32)
+        p_brim.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        p_brim.apply_scale([1.0, 1.0, 1.06])
+        p_brim.apply_translation([0.0, 0.196, -0.005])
+        b.add_mesh(p_brim, mat_pilgrim, crease_deg=34.0)
+
+        p_crown = trimesh.creation.cone(radius=0.098, height=0.135, sections=28)
+        p_crown.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+        p_crown.apply_scale([0.96, 1.0, 1.02])
+        p_crown.apply_translation([0.0, 0.196, -0.005])
+        b.add_mesh(p_crown, mat_pilgrim, crease_deg=36.0)
+
+        for bx_p, by_p, bw_p, bh_p in [(0.0, 0.232, 0.048, 0.008), (0.0, 0.204, 0.048, 0.008), (-0.020, 0.218, 0.008, 0.036), (+0.020, 0.218, 0.008, 0.036)]:
+            p_bar = trimesh.creation.box(extents=[bw_p, bh_p, 0.012])
+            p_bar.apply_translation([bx_p, by_p, 0.098])
+            b.add_mesh(p_bar, mat_gold, crease_deg=24.0)
+
+        # Sculpted Golden Turkey Beak & Crimson Wattle Medallion on the brow!
+        beak = trimesh.creation.cone(radius=0.014, height=0.036, sections=6)
+        beak.apply_translation([0.0, 0.162, 0.128])
+        b.add_mesh(beak, mat_gold, crease_deg=26.0)
+        wattle = trimesh.creation.capsule(height=0.026, radius=0.0075, count=[8, 8])
+        wattle.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [1, 0, 0]))
+        wattle.apply_translation([0.009, 0.144, 0.132])
+        b.add_mesh(wattle, mat_crimson_t, crease_deg=50.0)
+
+        # Grand Semicircular Fan of 9 Broad Banded Autumn Turkey Tail-Feathers rising behind the Pilgrim crown!
+        t_angs = np.linspace(-1.24, +1.24, 9)
+        for tfi, ta_v in enumerate(t_angs):
+            f_len = 0.165 - 0.028 * abs(ta_v)
+            f_shaft = trimesh.creation.box(extents=[0.036, f_len, 0.008])
+            f_tip = trimesh.creation.cylinder(radius=0.022, height=0.009, sections=14)
+            f_tip.apply_scale([1.05, 0.72, 1.0])
+            f_tip.apply_translation([0.0, f_len * 0.52, 0.0])
+            rot_tf = trimesh.transformations.rotation_matrix(-ta_v, [0, 0, 1])
+            tilt_tf = trimesh.transformations.rotation_matrix(-0.22, [1, 0, 0])
+            pos_tf = [0.105 * math.sin(ta_v), 0.215 + 0.075 * math.cos(ta_v), -0.048]
+            for m_part, m_mat in ((f_shaft, mat_russet if tfi % 2 == 0 else mat_crimson_t), (f_tip, mat_amber_tip)):
+                m_part.apply_transform(rot_tf)
+                m_part.apply_transform(tilt_tf)
+                m_part.apply_translation(pos_tf)
+                b.add_mesh(m_part, m_mat, crease_deg=28.0)
 
     return b
 

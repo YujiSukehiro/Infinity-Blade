@@ -1380,3 +1380,27 @@ test("Cycle 05: 8-Element 3D spawnSpellCastEffect choreography & 20-flute broken
   }
   assert.ok(n11Tris < 45000, `Expected NODE_11 < 45,000 tris, got ${n11Tris}`);
 });
+
+test("Cycle 07: gold_02 Gothic lancet keep facades, weathered ashlar mortar & ground-contact moss/AO shader", async () => {
+  const { upgradeToPhysicalMaterial } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify arena architectural stone upgrades receive `ibGroundMossAO` world-space ground-contact moss/dampness shader hook
+  const stoneSrc = new THREE.MeshStandardMaterial({ name: "masonry_bricks", metalness: 0.04, roughness: 0.86 });
+  const arenaMat = upgradeToPhysicalMaterial(stoneSrc, "assets/models/arenas/node_01_river_bridge.glb");
+  assert.equal(arenaMat.userData.ibGroundMossAO, true, "Exterior/Citadel arena stone must enable ibGroundMossAO");
+  assert.equal(typeof arenaMat.onBeforeCompile, "function");
+
+  const mockShader = {
+    vertexShader: "#include <common>\nvoid main() {\n#include <worldpos_vertex>\n}",
+    fragmentShader: "#include <common>\nvoid main() {\n#include <map_fragment>\n#include <roughnessmap_fragment>\n}",
+  };
+  arenaMat.onBeforeCompile(mockShader);
+  assert.ok(mockShader.vertexShader.includes("vIbWorldPos") && mockShader.fragmentShader.includes("ibMossTint"), "Ground-contact moss/AO shader injection must populate world pos & moss tint");
+
+  // Sterile Rebirth Chamber (`node_18`) must skip ground moss weathering
+  const rebirthMat = upgradeToPhysicalMaterial(
+    new THREE.MeshStandardMaterial({ name: "scifi_rebirth_white", metalness: 0.1, roughness: 0.35 }),
+    "assets/models/arenas/node_18_rebirth_chamber.glb"
+  );
+  assert.notEqual(rebirthMat.userData.ibGroundMossAO, true, "Sterile Rebirth lab must skip castle moss weathering");
+});

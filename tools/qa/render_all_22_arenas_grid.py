@@ -273,6 +273,25 @@ def rasterize_arena_drawcall_ptlights(
                 else:
                     rough = min(0.98, max(0.05, rough))
 
+                # Cycle 07 (`gold_02` Ground-Contact Dampness / Moss AO & Vertical Weathering on Vertical Stone):
+                if metal < 0.35 and (emissive_factor[0] + emissive_factor[1] + emissive_factor[2]) < 0.01:
+                    abs_ny = abs(ny)
+                    if abs_ny < 0.72 and -0.35 <= wpy <= 1.65:
+                        t_w = min(1.0, max(0.0, (abs_ny - 0.38) / 0.34))
+                        wall_mask = 1.0 - t_w * t_w * (3.0 - 2.0 * t_w)
+                        streak = 0.5 + 0.5 * math.sin(wpx * 3.7 + wpz * 3.1) * math.cos(wpx * 7.3 - wpz * 5.9)
+                        top_h = 1.18 + 0.34 * streak
+                        h_t = min(1.0, max(0.0, max(0.0, wpy) / top_h))
+                        damp = (1.0 - h_t * h_t * (3.0 - 2.0 * h_t)) * wall_mask
+                        mt_r = 0.46 + (0.62 - 0.46) * streak
+                        mt_g = 0.53 + (0.60 - 0.53) * streak
+                        mt_b = 0.40 + (0.54 - 0.40) * streak
+                        k_d = damp * 0.62
+                        albedo_r *= 1.0 - k_d + k_d * mt_r
+                        albedo_g *= 1.0 - k_d + k_d * mt_g
+                        albedo_b *= 1.0 - k_d + k_d * mt_b
+                        rough = max(0.18, rough * (1.0 - 0.22 * damp))
+
                 vx_v = cam_pos[0] - wpx
                 vy_v = cam_pos[1] - wpy
                 vz_v = cam_pos[2] - wpz

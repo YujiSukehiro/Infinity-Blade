@@ -9,6 +9,18 @@
  *   single-line `MASTER NOW`, and brushed bronze `COMPARE` / `CHARACTER` toggle!
  */
 
+export const ELEMENT_BADGE_META = Object.freeze({
+  fire: { icon: "🔥", label: "FIRE", cls: "is-elem-fire" },
+  ice: { icon: "❄️", label: "ICE", cls: "is-elem-ice" },
+  shock: { icon: "⚡", label: "SHOCK", cls: "is-elem-shock" },
+  poison: { icon: "☠️", label: "POISON", cls: "is-elem-poison" },
+  light: { icon: "✨", label: "LIGHT", cls: "is-elem-light" },
+  dark: { icon: "🌑", label: "DARK", cls: "is-elem-dark" },
+  drain: { icon: "🩸", label: "DRAIN", cls: "is-elem-drain" },
+  heal: { icon: "💚", label: "HEAL", cls: "is-elem-heal" },
+  shield: { icon: "🛡️", label: "SHIELD", cls: "is-elem-shield" },
+});
+
 export const STORE_CATEGORIES = Object.freeze([
   { id: "all", label: "All" },
   { id: "weapon", label: "Blades" },
@@ -548,35 +560,76 @@ export class CharacterStoreUI {
     statStack.className = "ib-dark-stat-stack";
     const pills = [];
     const st = item.stats || item;
-    if (st.health) pills.push(`+${st.health} HP (+${st.health * 60})`);
-    if (st.attack) pills.push(`+${st.attack} ATK`);
-    if (st.shield) pills.push(`+${st.shield} SHD`);
-    if (st.magic) pills.push(`+${st.magic} MAG`);
-    if (item.element && typeof item.element === "object" && item.element.type) {
-      pills.push(`+${item.element.amount} ${String(item.element.type).toUpperCase()}`);
-    } else if (item.element && item.elementAmount) {
-      pills.push(`+${item.elementAmount} ${String(item.element).toUpperCase()}`);
+    if (st.health) pills.push({ text: `+${st.health} HP (+${st.health * 60})`, cls: "" });
+    if (st.attack) pills.push({ text: `+${st.attack} ATK`, cls: "" });
+    if (st.shield) pills.push({ text: `+${st.shield} SHD`, cls: "" });
+    if (st.magic) pills.push({ text: `+${st.magic} MAG`, cls: "" });
+
+    // Color-coded Elemental Attack badge (`🔥 +1 FIRE`, `⚡ +4 SHOCK`, etc.)
+    const rawElemType =
+      item.element && typeof item.element === "object" ? item.element.type : item.element;
+    const rawElemAmt =
+      item.element && typeof item.element === "object" ? item.element.amount : item.elementAmount;
+    if (rawElemType && rawElemAmt) {
+      const eKey = String(rawElemType).toLowerCase();
+      const meta = ELEMENT_BADGE_META[eKey] || { icon: "✦", label: eKey.toUpperCase(), cls: "is-elem-def" };
+      pills.push({ text: `${meta.icon} +${rawElemAmt} ${meta.label}`, cls: meta.cls });
     }
+
+    // Color-coded Shield Elemental Defense badges (`🛡️ ELEM DEF` + per-element ward badges)
     if (item.resistances?.length) {
-      pills.push(`RES: ${item.resistances.join("/").toUpperCase()}`);
+      pills.push({ text: "🛡️ ELEM DEF", cls: "is-elem-def" });
+      for (const r of item.resistances) {
+        const rKey = String(r).toLowerCase();
+        const meta = ELEMENT_BADGE_META[rKey] || { icon: "🛡️", label: rKey.toUpperCase(), cls: "is-elem-def" };
+        pills.push({ text: `${meta.icon} ${meta.label}`, cls: meta.cls });
+      }
     }
-    // Fix V1 bug: items_db.js uses `{ spellId, tier }` on Rings!
+
+    // Color-coded Ring Spells (`🔥 FIRE 1`, `❄️ ICE 1`, `💚 HEAL 2`, etc.)
     if (item.spells?.length) {
       for (const sp of item.spells) {
         if (typeof sp === "string") {
-          pills.push(sp.toUpperCase());
+          const sKey = sp.toLowerCase();
+          const meta = ELEMENT_BADGE_META[sKey];
+          pills.push({
+            text: meta ? `${meta.icon} ${meta.label}` : sp.toUpperCase(),
+            cls: meta?.cls || "",
+          });
         } else {
-          const sName = String(sp.spellId || sp.spell || sp.id || "SPELL").toUpperCase();
+          const sId = String(sp.spellId || sp.spell || sp.id || "spell").toLowerCase();
+          const sName = sId.toUpperCase();
           const sTier = sp.tier ?? sp.level ?? "";
-          pills.push(`${sName} ${sTier}`.trim());
+          const meta = ELEMENT_BADGE_META[sId];
+          const baseText = `${sName} ${sTier}`.trim();
+          pills.push({
+            text: meta ? `${meta.icon} ${baseText}` : baseText,
+            cls: meta?.cls || "",
+          });
         }
       }
     }
-    const enchLabel = item.enchantment?.label || item.enchantment || item.perk;
-    if (enchLabel && typeof enchLabel === "string") pills.push(enchLabel);
+
+    // Color-coded Passive Enchantment / Perk badges (`💠 +XP%`, `🪙 +GOLD%`, `❤️ LifeDrop+`, `🎁 ItemDrop+`)
+    const enchObj = item.enchantment && typeof item.enchantment === "object" ? item.enchantment : null;
+    const enchLabel = enchObj?.label || (typeof item.enchantment === "string" ? item.enchantment : item.perk);
+    if (enchLabel && typeof enchLabel === "string") {
+      const eType = String(enchObj?.type || enchLabel).toLowerCase();
+      if (eType.includes("xp")) {
+        pills.push({ text: `💠 +XP% (${enchLabel})`, cls: "is-perk-xp" });
+      } else if (eType.includes("gold")) {
+        pills.push({ text: `🪙 +GOLD% (${enchLabel})`, cls: "is-perk-gold" });
+      } else if (eType.includes("life")) {
+        pills.push({ text: `❤️ ${enchLabel}`, cls: "is-perk-life" });
+      } else if (eType.includes("item")) {
+        pills.push({ text: `🎁 ${enchLabel}`, cls: "is-perk-item" });
+      } else {
+        pills.push({ text: enchLabel, cls: "is-elem-def" });
+      }
+    }
 
     statStack.innerHTML = pills
-      .map((p) => `<div class="ib-dark-stat-pill">${escapeHtml(p)}</div>`)
+      .map((p) => `<div class="ib-dark-stat-pill${p.cls ? ` ${p.cls}` : ""}">${escapeHtml(p.text)}</div>`)
       .join("");
 
     const rightBtns = doc.createElement("div");

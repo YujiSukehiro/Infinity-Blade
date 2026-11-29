@@ -32,7 +32,7 @@
     },
     "holiday": {
       "count": 10,
-      "fillMin": 0.7852,
+      "fillMin": 0.7812,
       "fillMax": 0.7891,
       "minMarginPx": 27,
       "clippedCount": 0
@@ -53,5 +53,5 @@
     }
   },
   "masterCatalogSheet": "build/previews/iter05_all_shop_icons_catalog.png",
-  "elapsedSec": 0.46
+  "elapsedSec": 0.52
 }

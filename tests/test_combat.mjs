@@ -1521,6 +1521,119 @@ test('Cycle 06 Physical Shield Block-Skid Knockback (-0.14m/-0.28m + 0.68m Boot-
   game.destroy();
 });
 
+test('Cycle 07 Musical 5-Hit Combo Crescendo Tempo/Pitch & Dramatic Giant Weapon-Disarm Spectacle (2.1m Shockwave + Sparks + Sub-Alert)', async () => {
+  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { computeComboCrescendoProfile, COMBO_CRESCENDO_SPEED_STEPS } = await import('../public/js/combat/combat_fsm.js');
+  const { DIR, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
+
+  // 1) Pure mathematical check of `computeComboCrescendoProfile`:
+  //    Hits 1..4 in a 5-hit ULTRA chain step `1.00x -> 1.05x -> 1.10x -> 1.16x` and `+4%` pitch per hit (`1.00..1.16`)!
+  assert.deepEqual(COMBO_CRESCENDO_SPEED_STEPS, [1.00, 1.05, 1.10, 1.16]);
+  const c1 = computeComboCrescendoProfile({ hitNumber: 1, isFinisher: false });
+  const c2 = computeComboCrescendoProfile({ hitNumber: 2, isFinisher: false });
+  const c3 = computeComboCrescendoProfile({ hitNumber: 3, isFinisher: false });
+  const c4 = computeComboCrescendoProfile({ hitNumber: 4, isFinisher: false });
+  const c5 = computeComboCrescendoProfile({ hitNumber: 5, isFinisher: true, tier: 'ULTRA' });
+  assert.equal(c1.animSpeedMult, 1.00);
+  assert.equal(c2.animSpeedMult, 1.05);
+  assert.equal(c3.animSpeedMult, 1.10);
+  assert.equal(c4.animSpeedMult, 1.16);
+  assert.equal(c5.animSpeedMult, 1.00);
+  assert.deepEqual([c1.pitchMult, c2.pitchMult, c3.pitchMult, c4.pitchMult, c5.pitchMult], [1.00, 1.04, 1.08, 1.12, 1.16]);
+
+  // 2) Live `InfinityBladeGame` 5-hit ULTRA chain (`L, R, U, D, L`) + Giant 1st & 2nd Weapon Disarm (`titan_24` Pillar -> Bare-Handed)!
+  const game = new InfinityBladeGame({ rng: () => 0.5 });
+  await game.boot({ searchParams: '?autostart=combat' });
+  const fsm = game.combatFSM;
+  fsm.titan.maxHP = 99999;
+  fsm.titan.hp = 99999;
+
+  const whooshPitches = [];
+  const origPlaySfx = game.audio.playSFX.bind(game.audio);
+  game.audio.playSFX = (id, opts = {}) => {
+    if (id === 'slash_whoosh' && typeof opts.pitchScale === 'number') {
+      whooshPitches.push(opts.pitchScale);
+    }
+    return origPlaySfx(id, opts);
+  };
+
+  const recordedSpeeds = [];
+  fsm._enterBreakWindow('PARRY_BREAK', 5.0, 8);
+  fsm.comboTracker.resetChain();
+  for (const d of [DIR.L, DIR.R, DIR.U, DIR.D, DIR.L]) {
+    fsm.slashBuffer.reset();
+    fsm.hitstopTimerSec = 0;
+    fsm.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+    recordedSpeeds.push(game._lastComboCrescendo.effectiveClipSpeed);
+  }
+  assert.ok(
+    recordedSpeeds[0] < recordedSpeeds[1] &&
+      recordedSpeeds[1] < recordedSpeeds[2] &&
+      recordedSpeeds[2] < recordedSpeeds[3],
+    `Consecutive hits 1..4 must accelerate clip speed monotonically: ${recordedSpeeds.slice(0, 4).join(' -> ')}`
+  );
+  assert.equal(whooshPitches.length, 5);
+  for (let i = 1; i < 5; i += 1) {
+    assert.ok(
+      whooshPitches[i] > whooshPitches[i - 1],
+      `slash_whoosh pitchScale must climb +4% per hit in 5-hit chain: ${whooshPitches.join(' -> ')}`
+    );
+  }
+  assert.equal(fsm.worldTimeScale, 0.20, '5th ULTRA finisher must drop into weighty 0.20x slow-mo slam');
+
+  // 3) Giant 1st & 2nd Weapon Disarm Spectacle (`titan_24` Moss Golem -> Stage 1 Uprooted Pillar -> Stage 2 Bare-Handed)!
+  fsm.titan.id = 'titan_24';
+  fsm.titan.rig = 'RIG_D_GIANT';
+  fsm.titan.undisarmable = false;
+  fsm.titan.disarmStage = 0;
+
+  const shockwaves = [];
+  let sparksTriggered = 0;
+  let shatterTriggered = 0;
+  let cameraPunches = 0;
+  const subAlerts = [];
+  game.renderer.vfx.spawnGroundShockwave = (pos, opts = {}) => shockwaves.push({ pos: [...pos], opts });
+  game.renderer.vfx.spawnParrySparks = () => { sparksTriggered += 1; };
+  game.renderer.vfx.spawnShieldShatter = () => { shatterTriggered += 1; };
+  game.renderer.camera.triggerImpactPunch = () => { cameraPunches += 1; };
+  game.ui = {
+    destroy() {},
+    combatHUD: {
+      flashShieldImpact() {},
+      showDamageNumber() {},
+      showCallout(text, tone, opts = {}) {
+        if (opts?.subAlert) subAlerts.push({ text, tone });
+      },
+      update() {},
+    },
+  };
+
+  // Trigger Stage 1 Disarm (`0 -> 1`: Uprooted Pillar!)
+  fsm._enterBreakWindow('PARRY_BREAK', 2.95, 7);
+  assert.equal(fsm.titan.disarmStage, 1);
+  assert.equal(shockwaves.some((s) => Math.abs((s.opts.radius ?? 0) - 2.1) < 1e-6), true, 'Stage 1 Giant disarm must emit 2.1m seismic shockwave');
+  assert.ok(sparksTriggered >= 1 && shatterTriggered >= 1, 'Giant disarm must emit steel/splinter spark & shatter burst');
+  assert.ok(cameraPunches >= 1, 'Giant disarm must trigger camera impact punch');
+  assert.ok(
+    subAlerts.some((a) => a.text.includes('WEAPON DISARMED!') && a.text.includes('UPROOTED PILLAR!')),
+    `Stage 1 titan_24 disarm must emit UPROOTED PILLAR! sub-alert, got: ${JSON.stringify(subAlerts)}`
+  );
+
+  // Trigger Stage 2 Disarm (`1 -> 2`: Bare-Handed Rage!)
+  shockwaves.length = 0;
+  subAlerts.length = 0;
+  fsm._enterBreakWindow('PARRY_BREAK', 2.95, 7);
+  assert.equal(fsm.titan.disarmStage, 2);
+  assert.equal(shockwaves.some((s) => Math.abs((s.opts.radius ?? 0) - 2.1) < 1e-6), true, 'Stage 2 Giant disarm must emit 2.1m seismic shockwave');
+  assert.ok(
+    subAlerts.some((a) => a.text.includes('WEAPON DISARMED!') && a.text.includes('BARE-HANDED RAGE!')),
+    `Stage 2 disarm must emit BARE-HANDED RAGE! sub-alert, got: ${JSON.stringify(subAlerts)}`
+  );
+
+  game.destroy();
+});
+
+
 
 
 

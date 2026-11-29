@@ -685,14 +685,57 @@ def build_sculpted_hilt(
         bow_bot.apply_translation([half_gw * 0.28, -0.088, 0.0])
         guard_parts.append(bow_bot)
     elif guard_style in ("swept_basket_filigree", "swept_finger_loop"):
-        for ang_b in (-0.28, 0.0, 0.28):
-            torus = trimesh.creation.torus(major_radius=0.068, minor_radius=0.007, major_sections=24, minor_sections=12)
-            torus.apply_transform(trimesh.transformations.rotation_matrix(ang_b, [0, 1, 0]))
-            torus.apply_translation([0.036, 0.022, 0.0])
-            guard_parts.append(torus)
-        bar = trimesh.creation.box(extents=[guard_width * 0.92, 0.022, 0.024])
-        bar.apply_translation([0.0, 0.094, 0.0])
-        guard_parts.append(bar)
+        # Aristocratic Renaissance Swept Cup-and-Basket Hilt (`wpn_20` *Lady Finger* & rapier duelists)!
+        # 1) Scalloped hemispherical bell-cup bowl at the blade base (`y = 0.066..0.116`)
+        cup_ys = np.linspace(0.066, 0.116, 10)
+        cup_as = np.linspace(0, 2 * math.pi, 28, endpoint=False)
+        cv_r, cf_r = [], []
+        for ic_r, yc_r in enumerate(cup_ys):
+            tc_r = ic_r / (len(cup_ys) - 1)
+            rc_o = 0.018 + 0.056 * (math.sin(tc_r * math.pi * 0.55) ** 0.62)
+            for ac_r in cup_as:
+                flute_r = 1.0 + 0.06 * math.cos(8.0 * ac_r) * tc_r
+                cv_r.extend([
+                    [rc_o * flute_r * math.cos(ac_r), yc_r, rc_o * 0.86 * flute_r * math.sin(ac_r)],
+                    [(rc_o - 0.005) * flute_r * math.cos(ac_r), yc_r + 0.001, (rc_o - 0.005) * 0.86 * flute_r * math.sin(ac_r)],
+                ])
+        st_cr = 28 * 2
+        for ic_r in range(len(cup_ys) - 1):
+            for jc_r in range(28):
+                jcn = (jc_r + 1) % 28
+                p00, p01 = ic_r * st_cr + jc_r * 2, ic_r * st_cr + jcn * 2
+                p10, p11 = (ic_r + 1) * st_cr + jc_r * 2, (ic_r + 1) * st_cr + jcn * 2
+                cf_r.extend([[p00, p10, p11], [p00, p11, p01], [p00 + 1, p01 + 1, p11 + 1], [p00 + 1, p11 + 1, p10 + 1]])
+        guard_parts.append(trimesh.Trimesh(vertices=cv_r, faces=cf_r, process=False))
+
+        # 2) 4 Graceful S-Curved Swept Knuckle-Basket Ribbons spiraling from cup rim down toward pommel!
+        for b_ang in (-0.52, -0.18, +0.18, +0.52):
+            sv_r, sf_r = [], []
+            th_sr = np.linspace(0, 2 * math.pi, 8, endpoint=False)
+            for is_r in range(18):
+                ts_r = is_r / 17.0
+                ry_s = 0.108 - 0.225 * ts_r
+                r_arc = 0.056 * math.sin(ts_r * math.pi * 0.92) + 0.020 * (1.0 - ts_r)
+                rx_s = 0.022 + r_arc * math.cos(b_ang + 0.45 * ts_r)
+                rz_s = r_arc * math.sin(b_ang + 0.45 * ts_r)
+                for as_r in th_sr:
+                    sv_r.append([rx_s + 0.005 * math.cos(as_r), ry_s, rz_s + 0.005 * math.sin(as_r)])
+            for is_r in range(17):
+                a_s, c_s = is_r * 8, (is_r + 1) * 8
+                for js_r in range(8):
+                    jsn = (js_r + 1) % 8
+                    sf_r.extend([[a_s + js_r, a_s + jsn, c_s + jsn], [a_s + js_r, c_s + jsn, c_s + js_r]])
+            guard_parts.append(trimesh.Trimesh(vertices=sv_r, faces=sf_r, process=False))
+
+        # 3) Swept S-Quillons with curled Volute Scroll Finials!
+        for sgn_q in (-1.0, 1.0):
+            q_bar = trimesh.creation.box(extents=[half_gw * 0.95, 0.012, 0.014])
+            q_bar.apply_transform(trimesh.transformations.rotation_matrix(sgn_q * 0.18, [0, 0, 1]))
+            q_bar.apply_translation([sgn_q * half_gw * 0.48, 0.104 + sgn_q * 0.012, 0.0])
+            guard_parts.append(q_bar)
+            volute = trimesh.creation.torus(major_radius=0.016, minor_radius=0.005, major_sections=16, minor_sections=8)
+            volute.apply_translation([sgn_q * half_gw * 0.96, 0.104 + sgn_q * 0.028, 0.0])
+            trim_parts.append(volute)
     elif guard_style in ("hooked_knuckle", "industrial_knuckle", "offset_duelist"):
         # Forged S-curved Sabre / Duelist Knuckle-Guard Bow (`wpn_02` Talon, `wpn_11` Saw Tooth, `wpn_24` Unfaithful)!
         bar = trimesh.creation.box(extents=[guard_width * 0.90, 0.024, 0.026])
@@ -1324,18 +1367,18 @@ def build_balloon_of_war(item: dict) -> MultiMatGLBBuilder:
         tex_set=None,
     )
 
-    # Pinched balloon blade sausage segments (Y = 0.13 .. 1.08)
-    ys = np.linspace(0.12, 1.08, 64)
-    segs = 24
+    # Pinched 260Q Twist-Balloon Sword Blade (4 glossy latex bubbles + uninflated rubber tip nipple at Y = 1.09!)
+    ys = np.linspace(0.12, 1.08, 76)
+    segs = 26
     th = np.linspace(0, 2 * math.pi, segs, endpoint=False)
     bv, bf = [], []
     for i, y in enumerate(ys):
         t = i / (len(ys) - 1)
-        pinch = 0.35 + 0.65 * abs(math.sin(t * 4.0 * math.pi))
-        taper = math.sin(min(1.0, (1.0 - t) * 4.5) * math.pi * 0.5) if t > 0.78 else 1.0
-        r = 0.042 * (0.65 + 0.35 * pinch) * max(0.04, taper)
+        pinch = 0.28 + 0.72 * (abs(math.sin(t * 4.0 * math.pi)) ** 0.58)
+        taper = math.sin(min(1.0, (1.0 - t) * 4.5) * math.pi * 0.5) if t > 0.80 else 1.0
+        r = 0.044 * (0.58 + 0.42 * pinch) * max(0.06, taper)
         for a in th:
-            bv.append([r * math.cos(a), y, r * 0.88 * math.sin(a)])
+            bv.append([r * math.cos(a), y, r * 0.92 * math.sin(a)])
     for i in range(len(ys) - 1):
         for j in range(segs):
             jn = (j + 1) % segs
@@ -1344,36 +1387,67 @@ def build_balloon_of_war(item: dict) -> MultiMatGLBBuilder:
             bf.extend([[a0, c0, c1], [a0, c1, a1]])
     b.add_mesh(trimesh.Trimesh(vertices=bv, faces=bf, process=False), mat_latex, crease_deg=65.0)
 
-    # Pinched rubber twist creases between balloon chambers
+    # Iconic uninflated 260Q party-balloon rubber tip nipple (`y = 1.078..1.106`)!
+    nipple = trimesh.creation.capsule(height=0.026, radius=0.0085, count=[10, 10])
+    nipple.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+    nipple.apply_translation([0.0, 1.088, 0.0])
+    b.add_mesh(nipple, mat_knot_matte, crease_deg=60.0)
+
+    # Pinched rubber twist-neck creases + central double-pinch "ear-twist" collar!
     for twist_k in (1, 2, 3):
         ty_k = 0.12 + (1.08 - 0.12) * (twist_k / 4.0)
-        crease_r = trimesh.creation.torus(major_radius=0.022, minor_radius=0.0055, major_sections=20, minor_sections=10)
+        crease_r = trimesh.creation.torus(major_radius=0.020, minor_radius=0.006, major_sections=20, minor_sections=10)
         crease_r.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
         crease_r.apply_translation([0.0, ty_k, 0.0])
         b.add_mesh(crease_r, mat_knot_matte, crease_deg=55.0)
 
-    # Twisted twin balloon-loop crossguard ears
-    for sign in (-1.0, 1.0):
-        ear = trimesh.creation.torus(major_radius=0.068, minor_radius=0.026, major_sections=24, minor_sections=16)
-        ear.apply_scale([1.25, 0.72, 0.85])
-        ear.apply_transform(trimesh.transformations.rotation_matrix(sign * 0.28, [0, 0, 1]))
-        ear.apply_translation([sign * 0.075, 0.105, 0.0])
-        b.add_mesh(ear, mat_guard_pink, crease_deg=65.0)
+    for zs_p in (-0.022, +0.022):
+        pinch_ball = trimesh.creation.icosphere(subdivisions=2, radius=0.026)
+        pinch_ball.apply_scale([1.15, 0.85, 0.92])
+        pinch_ball.apply_translation([0.0, 0.106, zs_p])
+        b.add_mesh(pinch_ball, mat_guard_pink, crease_deg=65.0)
 
-    # Plump grip + tied stretched-rubber balloon knot & flared nozzle pommel
-    grip = trimesh.creation.capsule(height=0.19, radius=0.030, count=[16, 16])
+    # Helically Twisted Balloon-Animal Crossguard Loops (`±X` folded sausage-balloon figure-8 ears!)
+    for sign in (-1.0, 1.0):
+        lv_b, lf_b = [], []
+        th_lb = np.linspace(0, 2 * math.pi, 14, endpoint=False)
+        for il_b in range(33):
+            ul_b = (il_b / 32.0) * 2.0 * math.pi
+            lx_c = sign * (0.022 + 0.122 * math.sin(ul_b * 0.5))
+            ly_c = 0.106 + 0.044 * math.sin(ul_b)
+            lz_c = 0.016 * math.sin(2.0 * ul_b)
+            r_lb = 0.023 * (0.45 + 0.55 * math.sin(ul_b * 0.5) ** 0.35)
+            for alb in th_lb:
+                lv_b.append([lx_c + r_lb * 0.35 * math.cos(alb), ly_c + r_lb * math.cos(alb), lz_c + r_lb * math.sin(alb)])
+        for il_b in range(32):
+            a_l, c_l = il_b * 14, (il_b + 1) * 14
+            for jl in range(14):
+                jln = (jl + 1) % 14
+                if sign > 0:
+                    lf_b.extend([[a_l + jl, c_l + jl, c_l + jln], [a_l + jl, c_l + jln, a_l + jl]])
+                else:
+                    lf_b.extend([[a_l + jl, c_l + jln, c_l + jl], [a_l + jl, a_l + jln, c_l + jln]])
+        b.add_mesh(trimesh.Trimesh(vertices=lv_b, faces=lf_b, process=False), mat_guard_pink, crease_deg=65.0)
+
+    # Plump squeaky grip + tied overhand rubber balloon knot & flared rolled nozzle lip!
+    grip = trimesh.creation.capsule(height=0.18, radius=0.031, count=[18, 18])
     grip.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-    grip.apply_translation([0.0, -0.02, 0.0])
+    grip.apply_translation([0.0, -0.018, 0.0])
     b.add_mesh(grip, mat_latex, crease_deg=65.0)
 
-    knot_collar = trimesh.creation.torus(major_radius=0.018, minor_radius=0.0085, major_sections=18, minor_sections=12)
-    knot_collar.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-    knot_collar.apply_translation([0.0, -0.132, 0.0])
-    b.add_mesh(knot_collar, mat_knot_matte, crease_deg=55.0)
+    knot_overhand = trimesh.creation.torus(major_radius=0.019, minor_radius=0.0095, major_sections=20, minor_sections=12)
+    knot_overhand.apply_transform(trimesh.transformations.rotation_matrix(1.15, [1, 0, 1]))
+    knot_overhand.apply_translation([0.0, -0.130, 0.0])
+    b.add_mesh(knot_overhand, mat_knot_matte, crease_deg=55.0)
 
-    nozzle = trimesh.creation.torus(major_radius=0.022, minor_radius=0.008, major_sections=20, minor_sections=12)
+    neck_n = trimesh.creation.cone(radius=0.022, height=0.032, sections=18)
+    neck_n.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+    neck_n.apply_translation([0.0, -0.160, 0.0])
+    b.add_mesh(neck_n, mat_knot_matte, crease_deg=55.0)
+
+    nozzle = trimesh.creation.torus(major_radius=0.023, minor_radius=0.0065, major_sections=22, minor_sections=12)
     nozzle.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-    nozzle.apply_translation([0.0, -0.158, 0.0])
+    nozzle.apply_translation([0.0, -0.162, 0.0])
     b.add_mesh(nozzle, mat_knot_matte, crease_deg=65.0)
     return b
 
@@ -1506,12 +1580,40 @@ def build_touch_of_death(item: dict) -> MultiMatGLBBuilder:
             ff.extend([[a0, c0, c1], [a0, c1, a1]])
     b.add_mesh(trimesh.Trimesh(vertices=fv, faces=ff, process=False), mat_skin, crease_deg=65.0)
 
-    # Sculpted curved fingernail plate near tip (-Z dorsal side)
-    nail = trimesh.creation.cylinder(radius=0.024, height=0.062, sections=16)
+    # Sculpted curved fingernail plate near tip (-Z dorsal side) + Cuticle Fold & Pale Lunula Half-Moon!
+    cuticle = trimesh.creation.torus(major_radius=0.019, minor_radius=0.0038, major_sections=18, minor_sections=8)
+    cuticle.apply_scale([1.0, 1.35, 0.45])
+    cuticle.apply_translation([-0.038, 0.928, -0.022])
+    b.add_mesh(cuticle, mat_skin, crease_deg=55.0)
+
+    nail = trimesh.creation.cylinder(radius=0.023, height=0.064, sections=20)
     nail.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-    nail.apply_scale([0.92, 1.0, 0.35])
-    nail.apply_translation([-0.038, 0.955, -0.022])
+    nail.apply_scale([0.92, 1.0, 0.34])
+    nail.apply_translation([-0.038, 0.960, -0.022])
     b.add_mesh(nail, mat_nail, crease_deg=45.0)
+
+    # Transverse anatomical PIP & DIP dorsal knuckle wrinkle folds (`y = 0.565` & `y = 0.775`) + 4 MCP knuckle domes!
+    for ky_f, kr_f in ((0.560, 0.035), (0.574, 0.034), (0.772, 0.031), (0.784, 0.030)):
+        k_fold = trimesh.creation.torus(major_radius=kr_f, minor_radius=0.0032, major_sections=20, minor_sections=8)
+        k_fold.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        k_fold.apply_scale([1.0, 1.0, 0.95])
+        k_fold.apply_translation([-0.038, ky_f, -0.002])
+        b.add_mesh(k_fold, mat_skin, crease_deg=60.0)
+
+    for mx_k, my_k, mr_k in [(-0.038, 0.388, 0.024), (0.012, 0.384, 0.023), (0.050, 0.370, 0.021), (0.082, 0.350, 0.019)]:
+        mcp_dome = trimesh.creation.icosphere(subdivisions=2, radius=mr_k)
+        mcp_dome.apply_scale([1.0, 0.85, 0.72])
+        mcp_dome.apply_translation([mx_k, my_k, -0.028])
+        b.add_mesh(mcp_dome, mat_skin, crease_deg=60.0)
+
+    # 6 Embossed Pangean Golden Finial Spikes around the gilded Deathless wrist-cuff!
+    for ci_w in range(6):
+        ca_w = ci_w * math.pi / 3.0
+        c_fin = make_octahedron(radius=0.016)
+        c_fin.apply_scale([0.75, 1.45, 0.55])
+        c_fin.apply_transform(trimesh.transformations.rotation_matrix(-ca_w, [0, 1, 0]))
+        c_fin.apply_translation([0.078 * math.sin(ca_w), 0.125, 0.064 * math.cos(ca_w)])
+        b.add_mesh(c_fin, mat_cuff, crease_deg=26.0)
 
     # Ornate Deathless Golden Signet Ring on the giant index finger's proximal phalanx (`y = 0.455`)!
     knuckle_band = trimesh.creation.annulus(r_min=0.033, r_max=0.043, height=0.028, sections=28)
@@ -1773,16 +1875,33 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
         b.add_mesh(sock_box, mat_trim, crease_deg=28.0)
 
         if "cogwheel" in profile:
-            # `wpn_31` (*Brunt*): Notched 10-tooth salvaged industrial cogwheel embedded behind the axe socket!
-            cog_hub = trimesh.creation.annulus(r_min=0.022, r_max=0.078, height=thick * 1.65, sections=20)
-            cog_hub.apply_translation([0.015, y_top - 0.14, 0.0])
+            # `wpn_31` (*Brunt* — Feral Troll Salvaged-Machinery Battle Axe):
+            # Colossal 14-tooth beveled rusted iron cogwheel + riveted boiler-plate patches + exhaust piston fluke + valve pommel!
+            cog_hub = trimesh.creation.annulus(r_min=0.028, r_max=0.118, height=thick * 1.95, sections=28)
+            cog_hub.apply_translation([0.026, y_top - 0.14, 0.0])
             b.add_mesh(cog_hub, mat_secondary, crease_deg=30.0)
-            for cti in range(10):
-                ca_t = cti * 2.0 * math.pi / 10.0
-                ctooth = trimesh.creation.box(extents=[0.018, 0.018, thick * 1.75])
+            for cti in range(14):
+                ca_t = cti * 2.0 * math.pi / 14.0
+                ctooth = trimesh.creation.box(extents=[0.026, 0.022, thick * 2.05])
                 ctooth.apply_transform(trimesh.transformations.rotation_matrix(ca_t, [0, 0, 1]))
-                ctooth.apply_translation([0.015 + 0.082 * math.cos(ca_t), (y_top - 0.14) + 0.082 * math.sin(ca_t), 0.0])
-                b.add_mesh(ctooth, mat_trim, crease_deg=26.0)
+                ctooth.apply_translation([0.026 + 0.128 * math.cos(ca_t), (y_top - 0.14) + 0.128 * math.sin(ca_t), 0.0])
+                b.add_mesh(ctooth, mat_trim, crease_deg=24.0)
+            # Bolted salvaged boiler-iron armor patch plates + 8 hex-bolts on both ±Z faces!
+            for zs_b in (-1.0, 1.0):
+                boiler_p = trimesh.creation.box(extents=[0.115, 0.22, 0.010])
+                boiler_p.apply_transform(trimesh.transformations.rotation_matrix(-0.12, [0, 0, 1]))
+                boiler_p.apply_translation([0.068, y_top - 0.13, zs_b * (thick * 0.98)])
+                b.add_mesh(boiler_p, mat_trim, crease_deg=26.0)
+                for by_r in (-0.08, -0.03, +0.02, +0.07):
+                    for bx_r in (0.032, 0.102):
+                        hex_b = trimesh.creation.cylinder(radius=0.0075, height=0.008, sections=6)
+                        hex_b.apply_translation([bx_r, (y_top - 0.13) + by_r, zs_b * (thick * 0.98 + 0.007)])
+                        b.add_mesh(hex_b, mat_primary, crease_deg=24.0)
+            # Industrial 4-spoke Iron Valve-Wheel Pommel at bottom of Brunt!
+            v_ring = trimesh.creation.torus(major_radius=0.044, minor_radius=0.0075, major_sections=22, minor_sections=10)
+            v_ring.apply_transform(trimesh.transformations.rotation_matrix(math.pi * 0.5, [1, 0, 0]))
+            v_ring.apply_translation([0.0, -0.198, 0.0])
+            b.add_mesh(v_ring, mat_trim, crease_deg=38.0)
 
         # Swept crescent bearded axe or curved mantis reaper scythe blade extending in +X!
         n_u, n_v = 20, 26
@@ -2014,6 +2133,19 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
             habaki = trimesh.creation.box(extents=[width * 0.86, 0.036, thick * 1.28])
             habaki.apply_translation([0.0, 0.120, 0.0])
             b.add_mesh(habaki, mat_trim, crease_deg=28.0)
+        elif "needle" in profile or wid == "wpn_20":
+            # `wpn_20` (*Lady Finger*): Sculpted 3D Rose-Gold & Glowing Ruby-Pink Heart Escutcheon on the Ricasso!
+            ts_lf = np.linspace(0, 2 * math.pi, 28, endpoint=False)
+            for sc_lf, th_lf, m_lf in ((0.030, 0.015, mat_trim), (0.021, 0.018, mat_emissive)):
+                hv_lf, hf_lf = [[0.0, 0.136, +th_lf], [0.0, 0.136, -th_lf]], []
+                for th_v in ts_lf:
+                    xh = 16.0 * (math.sin(th_v) ** 3)
+                    yh = 13.0 * math.cos(th_v) - 5.0 * math.cos(2 * th_v) - 2.0 * math.cos(3 * th_v) - math.cos(4 * th_v)
+                    hv_lf.append([xh * (sc_lf / 16.0), 0.136 + yh * (sc_lf / 16.0), 0.0])
+                for kh in range(28):
+                    khn = (kh + 1) % 28
+                    hf_lf.extend([[0, 2 + kh, 2 + khn], [1, 2 + khn, 2 + kh]])
+                b.add_mesh(trimesh.Trimesh(vertices=hv_lf, faces=hf_lf, process=False), m_lf, crease_deg=26.0)
         elif "spine" in profile:
             # `wpn_15` (*Marrow*): 7 Paired Sculpted Ivory Vertebral Rib-Spurs along the fuller!
             for vi_m in range(7):

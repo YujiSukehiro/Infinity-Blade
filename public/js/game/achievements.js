@@ -212,16 +212,19 @@ export function evaluateAndUnlockAchievements(slotState, event = {}, timestampIs
   if (slotState.bloodline <= -1) {
     grant('ach_howd_you_do_that');
   }
-  if (slotState.bloodline <= -10 || slotState.darkMechUnlocked) {
+  if (slotState.bloodline <= -10 || slotState.darkMechUnlocked || slotState.unlockFlags?.reachedNegativeBloodline10) {
     grant('ach_delved_too_deeply');
   }
-  if (event.type === 'ENDING_A_JOIN_RAIDRIAR') {
+  if (event.type === 'ENDING_A_JOIN_RAIDRIAR' || slotState.joinedGodKing || slotState.unlockFlags?.joinedGodKing) {
+    slotState.joinedGodKing = true;
+    if (slotState.unlockFlags) slotState.unlockFlags.joinedGodKing = true;
     grant('ach_not_in_kansas');
   }
-  if (event.type === 'ENDING_B_GOD_KING_SLAIN' || (slotState.godKingKillsTotal ?? 0) >= 1) {
+  const totalGkKills = Math.max(slotState.godKingKillsTotal ?? 0, slotState.godKingKills ?? 0);
+  if (event.type === 'ENDING_B_GOD_KING_SLAIN' || totalGkKills >= 1 || slotState.defeatedGodKing) {
     grant('ach_now_stay_down');
   }
-  if ((slotState.godKingKillsTotal ?? 0) >= 5) {
+  if (totalGkKills >= 5) {
     grant('ach_usurper');
   }
   if (event.type === 'ENDING_B_GOD_KING_SLAIN' && checkWasteNotWantNotRun(slotState)) {
@@ -231,13 +234,20 @@ export function evaluateAndUnlockAchievements(slotState, event = {}, timestampIs
     grant('ach_prison_break');
   }
   const cells = slotState.soulCellsCleared || {};
-  if (cells.kuero && cells.gortoel && cells.ealoseum) {
+  const flags = slotState.unlockFlags || {};
+  if ((cells.kuero && cells.gortoel && cells.ealoseum) || (flags.slainKuero && flags.slainGortoel && flags.slainEaloseum)) {
     grant('ach_king_slayer');
   }
-  if (event.type === 'ENDING_C_ARCHARIN_SLAIN' || slotState.newGamePlusEligible) {
+  if (event.type === 'ENDING_C_ARCHARIN_SLAIN' || slotState.newGamePlusEligible || slotState.defeatedZeroMech) {
     grant('ach_all_good_things');
   }
-  if (event.type === 'NG_PLUS_BLOODLINE_COMPLETED' || ((slotState.ngPlusCycle ?? 0) >= 1 && (slotState.ngPlusBloodlinesCompleted ?? 0) >= 1)) {
+  if (
+    event.type === 'NG_PLUS_BLOODLINE_COMPLETED' ||
+    ((slotState.ngPlusCycle ?? 0) >= 1 &&
+      ((slotState.ngPlusBloodlinesCompleted ?? 0) >= 1 ||
+        (slotState.bloodline ?? 1) >= 2 ||
+        event.type === 'ENDING_C_ARCHARIN_SLAIN'))
+  ) {
     grant('ach_new_mastery');
   }
   if ((event.survivorWaveCleared ?? 0) >= 10 || (slotState.bestSurvivorWave ?? 0) >= 10) {

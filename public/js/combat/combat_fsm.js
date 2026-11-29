@@ -283,6 +283,26 @@ export function resolveStrikeApexSpec(clipName) {
 }
 
 /**
+ * Cycle 07 Musical 5-Hit Combo Crescendo Tempo & Pitch Profile (`BREAK_STUN_WINDOW`):
+ * Accelerates consecutive combo slashes (`1.00x -> 1.05x -> 1.10x -> 1.16x` before the weighty
+ * `0.20x` slow-mo `ULTRA` slam!) and climbs `slash_whoosh` pitch `+4%` per consecutive hit (`+0%..+16%`).
+ */
+export const COMBO_CRESCENDO_SPEED_STEPS = Object.freeze([1.00, 1.05, 1.10, 1.16]);
+
+export function computeComboCrescendoProfile(comboRes = {}, inSuperFlurry = false) {
+  const hitNum = Math.max(1, Number(comboRes?.hitNumber) || 1);
+  const isFinisher = Boolean(comboRes?.isFinisher);
+  const stepIdx = Math.min(COMBO_CRESCENDO_SPEED_STEPS.length - 1, hitNum - 1);
+  const animSpeedMult = inSuperFlurry || isFinisher ? 1.00 : COMBO_CRESCENDO_SPEED_STEPS[stepIdx];
+  const pitchMult = +(1.00 + 0.04 * Math.min(5, hitNum - 1)).toFixed(4);
+  return Object.freeze({
+    hitNumber: hitNum,
+    animSpeedMult,
+    pitchMult,
+  });
+}
+
+/**
  * Exact IB1 Directional Dodge Matrix (`01` Sec 4.1 & `04` Sec 4.2).
  * - High-origin swings (`L -> R`, `UL -> DR`): Dodge LEFT (toward high origin)
  * - High-origin swings (`R -> L`, `UR -> DL`): Dodge RIGHT (toward high origin)
@@ -1391,11 +1411,22 @@ export class CombatFSM {
       !this.titan.undisarmable &&
       this.titan.disarmStage < 2
     ) {
+      const prevDisarmStage = this.titan.disarmStage;
       this.titan.disarmStage += 1;
-      this._emit('GIANT_WEAPON_DISARMED', {
+      const backupWeaponKind =
+        this.titan.disarmStage === 1
+          ? (this.titan.id === 'titan_24' ? 'UPROOTED_PILLAR' : 'UPROOTED_TRUNK')
+          : 'BARE_HANDS';
+      const disarmPayload = {
         titanId: this.titan.id,
+        prevDisarmStage,
         newDisarmStage: this.titan.disarmStage, // 1 = Tree Trunk/Pillar, 2 = Bare-Handed Brawler
-      });
+        backupWeaponKind,
+        shockwaveRadiusM: 2.1,
+        emittedStageCompanion: true,
+      };
+      this._emit('GIANT_WEAPON_DISARMED', disarmPayload);
+      this._emit('GIANT_DISARM_STAGE', disarmPayload);
     }
 
     this._enterState(DUEL_STATES.BREAK_STUN_WINDOW, dur);
@@ -2419,12 +2450,14 @@ export class CombatFSM {
       ? 'Super_Strike'
       : finisherSpec?.finisherClip || DIR_ANIM_CLIPS[dir];
     const apexSpec = resolveStrikeApexSpec(primaryClipName);
+    const crescendo = computeComboCrescendoProfile(comboRes, inSuperFlurry);
     this._emit('PLAYER_SLASH_HIT', {
       dir,
       dirName: DIR_NAMES[dir],
       animClip: DIR_ANIM_CLIPS[dir],
       primaryClipName,
       apexSpec,
+      crescendo,
       inSuperFlurry,
       finisherSpec,
       weightProfile,
