@@ -2318,6 +2318,228 @@ test('Cycle 11b 300-Step Deterministic Chaos/Monkey Input Fuzz Across Mid-Frame 
   game.destroy();
 });
 
+test('Cycle 12 Perfect-Parry `1.35x` `RIPOSTE!` Counter-Slash (`Parry_Counter_Slash` + `0.10s` Hitstop) & Rig-Timed Giant (`0.58s` + `1.18s`) / Mech (`1.12s`) Death Shockwaves', async () => {
+  const {
+    InfinityBladeGame,
+    PERFECT_PARRY_RIPOSTE_SPEC,
+    RIG_DEATH_COLLAPSE_BY_RIG,
+    resolveRigDeathCollapseCandidates,
+    resolveRigDeathShockwaveSchedule,
+  } = await import('../public/js/main.js');
+  const { ANIMATION_MANIFEST } = await import('../public/js/game/animation_manifest.js');
+
+  // 1) Manifest registration & fallback chains for `Parry_Counter_Slash` + all 5 `Death_Collapse_*` rig cinematics
+  assert.ok(ANIMATION_MANIFEST.Parry_Counter_Slash);
+  assert.equal(Object.keys(RIG_DEATH_COLLAPSE_BY_RIG).length, 5);
+  assert.deepEqual(resolveRigDeathCollapseCandidates('RIG_A_KNIGHT'), ['Death_Collapse_Knight', 'Death_Collapse']);
+  assert.deepEqual(resolveRigDeathCollapseCandidates('RIG_B_BRUTE'), ['Death_Collapse_Brute', 'Death_Collapse']);
+  assert.deepEqual(resolveRigDeathCollapseCandidates('RIG_C_DUAL'), ['Death_Collapse_Dual', 'Death_Collapse']);
+  assert.deepEqual(resolveRigDeathCollapseCandidates('RIG_D_GIANT'), ['Death_Collapse_Giant', 'Death_Collapse']);
+  assert.deepEqual(resolveRigDeathCollapseCandidates('RIG_E_MECH'), ['Death_Collapse_Mech', 'Death_Collapse']);
+  assert.deepEqual(
+    resolveRigDeathShockwaveSchedule('RIG_D_GIANT').map((s) => s.delaySec),
+    [0.58, 1.18]
+  );
+  assert.deepEqual(
+    resolveRigDeathShockwaveSchedule('RIG_E_MECH').map((s) => s.delaySec),
+    [1.12]
+  );
+  assert.deepEqual(resolveRigDeathShockwaveSchedule('RIG_A_KNIGHT'), []);
+
+  // 2) Perfect-Parry `1.35x` `RIPOSTE!` Counter-Slash Beat (`Parry_Counter_Slash` + fallback + `0.10s` hitstop + `RIPOSTE!` sub-alert)
+  const subAlerts = [];
+  const cameraPunches = [];
+  const shockwaves = [];
+  const game = new InfinityBladeGame({ rng: () => 0.99 }); // rng=0.99 skips random Clash/Stab so Parry Break enters cleanly
+  await game.boot({ searchParams: '?autostart=combat' });
+  game.ui = {
+    destroy() {},
+    showScreen() {},
+    showAchievementToast() {},
+    combatHUD: {
+      update() {},
+      flashShieldImpact() {},
+      showDamageNumber() {},
+      showCallout(text, tone, opts) {
+        if (opts?.subAlert) subAlerts.push({ text, tone });
+      },
+    },
+  };
+  const origTriggerPunch = game.renderer.camera.triggerImpactPunch?.bind(game.renderer.camera);
+  game.renderer.camera.triggerImpactPunch = (payload) => {
+    cameraPunches.push(payload);
+    origTriggerPunch?.(payload);
+  };
+  game.renderer.vfx.spawnGroundShockwave = (pos, spec) => {
+    shockwaves.push({ pos: [...pos], ...spec });
+  };
+
+  const fsm = game.combatFSM;
+  fsm.player.attackStat = 100;
+  fsm.player.weapon = { id: 'wpn_01', name: 'Steel Sword', element: null, elementBonus: 0 };
+  fsm.titan.maxHP = 5000;
+  fsm.titan.hp = 5000;
+  fsm.titan.parriesRequiredToBreak = 1;
+
+  // Trigger Perfect Parry in `TITAN_ACTIVE_SWING` -> arms `PARRY_COUNTER_WINDOW`
+  fsm.startTitanChain([
+    {
+      moveName: 'Test Overhead Swing',
+      attackCategory: 'WEAPON_HEAVY',
+      trajectory: 'Up -> Down',
+      windupDurationSec: 0.70,
+      parryable: true,
+      clashChanceOnParry: 0.0,
+      triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+    },
+  ]);
+  while (fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING) {
+    game.stepFrame(FIXED_DT);
+  }
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.U, vector: DIR_VECTORS[DIR.U] });
+  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW);
+  assert.equal(fsm.getSnapshot().parryCounterActive, true, 'Perfect Parry into Break must arm PARRY_COUNTER_WINDOW');
+
+  // Clear initial 90ms Parry Break hitstop (`0.10s`), then fire immediate counter-slash!
+  game.advanceTime(0.10);
+  const hpBeforeRiposte = fsm.titan.hp;
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+
+  const dealtRiposte = hpBeforeRiposte - fsm.titan.hp;
+  assert.equal(
+    dealtRiposte,
+    Math.floor(100 * PERFECT_PARRY_RIPOSTE_SPEC.damageMultiplier),
+    `Riposte counter-slash must deal 1.35x damage (135 vs ${dealtRiposte})`
+  );
+  assert.equal(
+    game.sceneActors.siris.activeAnim?.name,
+    'Parry_Counter_Slash',
+    'Riposte counter-slash must route Siris to Parry_Counter_Slash'
+  );
+  assert.ok(
+    fsm.hitstopTimerSec >= 0.099 && game.renderer.camera.hitstopRemaining >= 0.099,
+    `Riposte must trigger >= 0.10s impact hitstop (fsm=${fsm.hitstopTimerSec}, cam=${game.renderer.camera.hitstopRemaining})`
+  );
+  assert.equal(
+    subAlerts.some((a) => a.text.includes('RIPOSTE!')),
+    true,
+    'Riposte counter-slash must emit RIPOSTE! sub-alert'
+  );
+  assert.equal(
+    cameraPunches.some((p) => p.kind === 'PARRY_RIPOSTE'),
+    true,
+    'Riposte counter-slash must trigger PARRY_RIPOSTE camera punch'
+  );
+
+  // Subsequent 2nd hit in same stun window reverts to standard 1.0x combo damage (not double-riposte)
+  game.advanceTime(0.12);
+  fsm.slashBuffer.reset();
+  const hpBeforeHit2 = fsm.titan.hp;
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  assert.equal(hpBeforeHit2 - fsm.titan.hp, 100, '2nd hit after Riposte must deal normal 1.0x damage');
+
+  // Verify graceful fallback to directional slash clip when `Parry_Counter_Slash` is absent from GLB!
+  game.sceneActors.siris.animMap?.delete('Parry_Counter_Slash');
+  fsm._enterBreakWindow('PARRY_BREAK', 2.35, 5, { armPerfectParryRiposte: true, parryDir: DIR.U });
+  fsm.slashBuffer.reset();
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  assert.equal(
+    game.sceneActors.siris.activeAnim?.name,
+    'Slash_L2R',
+    'Missing Parry_Counter_Slash clip must fall back gracefully to directional slash clip'
+  );
+
+  // 3) Rig-Timed Death Shockwaves + Heavy Camera Thud (`RIG_D_GIANT`: `0.58s` knee-drop + `1.18s` final crash; `RIG_E_MECH`: `1.12s` reactor crash)
+  // 3a) `RIG_D_GIANT` (`titan_22` Feral Troll)
+  await game.spawnTitanActor('titan_22', [0, 0, -1.375], 0, [0, 0, 1.375]);
+  game.currentEncounterSpec = {
+    nodeId: 'NODE_01',
+    titanId: 'titan_22',
+    level: 15,
+    maxHP: 500,
+    slashDamage: 45,
+    shieldDrain: 3,
+    animRate: 1.0,
+    isBoss: false,
+  };
+  await game.engageCurrentEncounter({ skipIntro: true });
+  // Inject `Death_Collapse_Giant` onto headless actor to verify priority selection before fallback
+  game.sceneActors.titan.animations.push({
+    name: 'Death_Collapse_Giant',
+    duration: 1.48,
+    samplers: game.sceneActors.titan.animations[0].samplers,
+    channels: game.sceneActors.titan.animations[0].channels,
+  });
+  game.sceneActors.titan.animMap.set('Death_Collapse_Giant', game.sceneActors.titan.animations.length - 1);
+
+  shockwaves.length = 0;
+  cameraPunches.length = 0;
+  game._deathShockwavesFired.length = 0;
+
+  game.combatFSM._enterBreakWindow('PARRY_BREAK', 2.5, 5);
+  game.combatFSM.titan.hp = 10;
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(game.combatFSM.state, DUEL_STATES.FINISHING_BONUS_PHASE);
+  // Advance exact 1.75s Finishing Bonus to trigger TITAN_DEFEATED / Death_Collapse_Giant (t = 0.00s of death)
+  game.advanceTime(1.76);
+  assert.equal(game.sceneActors.titan.activeAnim?.name, 'Death_Collapse_Giant');
+  assert.equal(game._deathShockwavesFired.length, 0, 'No death shockwave before 0.58s');
+
+  // Advance to t = 0.50s (< 0.58s): still 0 shockwaves
+  game.advanceTime(0.50);
+  assert.equal(game._deathShockwavesFired.length, 0);
+
+  // Cross t = 0.58s (`0.12s` more -> `t = 0.62s`): `GIANT_KNEE_DROP` fires, `GIANT_FINAL_CRASH` still pending!
+  game.advanceTime(0.12);
+  assert.equal(game._deathShockwavesFired.length, 1);
+  assert.equal(game._deathShockwavesFired[0].kind, 'GIANT_KNEE_DROP');
+  assert.equal(game._deathShockwavesFired[0].delaySec, 0.58);
+  assert.equal(cameraPunches.some((p) => p.kind === 'GIANT_KNEE_DROP'), true);
+
+  // Cross t = 1.18s (`0.60s` more -> `t = 1.22s`): `GIANT_FINAL_CRASH` fires with heavy camera thud!
+  game.advanceTime(0.60);
+  assert.equal(game._deathShockwavesFired.length, 2);
+  assert.equal(game._deathShockwavesFired[1].kind, 'GIANT_FINAL_CRASH');
+  assert.equal(game._deathShockwavesFired[1].delaySec, 1.18);
+  assert.ok(game._deathShockwavesFired[1].punchStrength >= 1.0);
+  assert.equal(cameraPunches.some((p) => p.kind === 'GIANT_FINAL_CRASH'), true);
+
+  // 3b) `RIG_E_MECH` (`titan_26` Iron Golem): single reactor shutdown crash at `1.12s`!
+  await game.spawnTitanActor('titan_26', [0, 0, -1.375], 0, [0, 0, 1.375]);
+  game.currentEncounterSpec = {
+    nodeId: 'NODE_01',
+    titanId: 'titan_26',
+    level: 25,
+    maxHP: 500,
+    slashDamage: 60,
+    shieldDrain: 3,
+    animRate: 1.0,
+    isBoss: false,
+  };
+  await game.engageCurrentEncounter({ skipIntro: true });
+  shockwaves.length = 0;
+  cameraPunches.length = 0;
+  game._deathShockwavesFired.length = 0;
+
+  game.combatFSM._enterBreakWindow('PARRY_BREAK', 2.5, 5);
+  game.combatFSM.titan.hp = 10;
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  game.advanceTime(1.76); // Trigger TITAN_DEFEATED (falls back cleanly to `Death_Collapse` on headless instance)
+  assert.equal(game.sceneActors.titan.activeAnim?.name, 'Death_Collapse');
+
+  game.advanceTime(1.05); // < 1.12s
+  assert.equal(game._deathShockwavesFired.length, 0, 'Mech reactor crash must not fire before 1.12s');
+
+  game.advanceTime(0.12); // -> 1.17s (> 1.12s)
+  assert.equal(game._deathShockwavesFired.length, 1);
+  assert.equal(game._deathShockwavesFired[0].kind, 'MECH_REACTOR_CRASH');
+  assert.equal(game._deathShockwavesFired[0].delaySec, 1.12);
+  assert.equal(cameraPunches.some((p) => p.kind === 'MECH_REACTOR_CRASH'), true);
+
+  game.destroy();
+});
+
+
 
 
 

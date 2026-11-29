@@ -148,6 +148,21 @@ MATERIAL_PRESETS = {
         "roughnessFactor": 0.91,
         "uv_scale": 0.38,
     },
+    "coliseum_arena_sand": {
+        "tex_set": "env_ruin_ground",
+        "baseColorFactor": [0.85, 0.72, 0.48, 1.0],
+        "metallicFactor": 0.02,
+        "roughnessFactor": 0.94,
+        "uv_scale": 0.52,
+    },
+    "bio_emerald_cyan_core": {
+        "tex_set": "mat_aegis_infinity",
+        "baseColorFactor": [0.36, 0.98, 0.86, 1.0],
+        "metallicFactor": 0.24,
+        "roughnessFactor": 0.12,
+        "emissiveFactor": [0.22, 1.95, 1.65],
+        "uv_scale": 0.85,
+    },
     "burlap_canvas": {
         "tex_set": "env_vault_plaster",
         "baseColorFactor": [0.76, 0.60, 0.39, 1.0],
@@ -3267,6 +3282,23 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         b.add("aegis_cyan_glow", torus_part(1.52, 0.042, 28, 8, [0.0, 0.025, 2.6], axis="y"))
         b.add("royal_gold", torus_part(2.35, 0.030, 28, 6, [0.0, 0.020, 2.6], axis="y"))
 
+        # Cycle 12: Concentric Inlaid Pangean Floor Rune Rings (`maxY <= 0.028m`, clearing `anchor_30` at `[2.0, 3.6]` `r=2.24m`)!
+        for r_ring, r_mat in [(2.88, "aegis_cyan_glow"), (3.86, "royal_gold"), (4.92, "aegis_cyan_glow"), (6.08, "royal_gold")]:
+            b.add("obsidian_matte", torus_part(r_ring, 0.036, 32, 6, [0.0, 0.006, 2.6], axis="y"))
+            b.add(r_mat, torus_part(r_ring, 0.018, 32, 6, [0.0, 0.016, 2.6], axis="y"))
+        pangean_glyphs_cyan = []
+        pangean_glyphs_gold = []
+        for g_i in range(16):
+            ga = (g_i / 16.0) * math.pi * 2.0
+            # Skip glyph right over `anchor_30` (`[2.0, 3.6]` -> `ang ~ 1.107 rad` at `r=2.24m`, though rings are >= 2.88m)
+            gx1, gz1 = math.sin(ga) * 3.36, 2.6 + math.cos(ga) * 3.36
+            gx2, gz2 = math.sin(ga + 0.19) * 5.48, 2.6 + math.cos(ga + 0.19) * 5.48
+            pangean_glyphs_cyan.append(box_part([0.08, 0.014, 0.56], [gx1, 0.014, gz1], rot_y=-ga))
+            pangean_glyphs_gold.append(box_part([0.16, 0.014, 0.12], [gx1, 0.015, gz1], rot_y=-ga))
+            pangean_glyphs_gold.append(box_part([0.09, 0.014, 0.68], [gx2, 0.014, gz2], rot_y=-(ga + 0.19)))
+        b.add("aegis_cyan_glow", pangean_glyphs_cyan)
+        b.add("royal_gold", pangean_glyphs_gold)
+
         portal_specs = [
             (-1.35, "royal_gold"),
             (-0.55, "brazier_ember"),
@@ -3280,7 +3312,39 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
             add_wrought_iron_portcullis(b, px * 0.95, 0.0, 1.2 + (pz - 1.2) * 0.95, width=2.15, height=3.5, yaw=-ang, raised_gap=0.45)
             b.add("royal_gold", torus_part(1.06, 0.065, 20, 6, [px * 0.94, 2.65, 1.2 + (pz - 1.2) * 0.94], axis="z", rot_y=-ang))
             b.add(mat_accent, torus_part(0.92, 0.055, 20, 6, [px * 0.93, 2.65, 1.2 + (pz - 1.2) * 0.93], axis="z", rot_y=-ang))
-            b.add(mat_accent, box_part([0.14, 0.024, 4.8], [px * 0.54, 0.014, 2.2 + (pz - 2.2) * 0.54], rot_y=-ang))
+
+            # Cycle 12: Recessed 3-Rail Soul-Cell Conduit Channel radiating straight from Obelisk Dais `[0.0, 2.6]` into each Soul Portal!
+            dx_c = px * 0.90 - 0.0
+            dz_c = (1.2 + (pz - 1.2) * 0.90) - 2.6
+            len_c = math.hypot(dx_c, dz_c)
+            ux_c, uz_c = dx_c / len_c, dz_c / len_c
+            yaw_c = -math.atan2(dx_c, dz_c)
+            start_r = 1.48
+            span_c = len_c - start_r
+            mid_x = ux_c * (start_r + span_c * 0.5)
+            mid_z = 2.6 + uz_c * (start_r + span_c * 0.5)
+            perp_x, perp_z = uz_c, -ux_c
+            b.add("obsidian_matte", box_part([0.46, 0.012, span_c], [mid_x, 0.008, mid_z], rot_y=yaw_c))
+            b.add(mat_accent, box_part([0.15, 0.016, span_c], [mid_x, 0.015, mid_z], rot_y=yaw_c))
+            for s_rail in (-0.17, 0.17):
+                b.add("royal_gold", box_part([0.045, 0.018, span_c], [mid_x + perp_x * s_rail, 0.015, mid_z + perp_z * s_rail], rot_y=yaw_c))
+            for n_k in (0.28, 0.56, 0.84):
+                nx_c = ux_c * (start_r + span_c * n_k)
+                nz_c = 2.6 + uz_c * (start_r + span_c * n_k)
+                b.add("dark_plate_steel", box_part([0.56, 0.018, 0.16], [nx_c, 0.014, nz_c], rot_y=yaw_c))
+                b.add(mat_accent, torus_part(0.14, 0.016, 12, 6, [nx_c, 0.018, nz_c], axis="y"))
+            # Vertical Soul-Cell Collector Pylons climbing portal jambs
+            for s_jamb in (-1.18, 1.18):
+                jx = px * 0.91 + perp_x * s_jamb
+                jz = 1.2 + (pz - 1.2) * 0.91 + perp_z * s_jamb
+                b.add(mat_accent, box_part([0.08, 3.4, 0.08], [jx, 1.75, jz], rot_y=-ang))
+                b.add("royal_gold", torus_part(0.14, 0.032, 12, 6, [jx, 2.45, jz], axis="y"))
+
+        # Main Rebirth Vault Trunk Conduit running from Obelisk Dais `[0.0, 4.08]` to Rebirth Blast Vault `[0.0, 8.52]`
+        b.add("obsidian_matte", box_part([0.64, 0.012, 4.44], [0.0, 0.008, 6.30]))
+        b.add("aegis_cyan_glow", box_part([0.20, 0.016, 4.44], [0.0, 0.015, 6.30]))
+        for s_rail in (-0.23, 0.23):
+            b.add("royal_gold", box_part([0.055, 0.018, 4.44], [s_rail, 0.015, 6.30]))
 
         # Sculpted Multi-Segmented Deathless Rebirth Vault Blast Door (`z = 9.0` -> `-9.0` post-flip, zero flat white billboard!)
         b.add("dark_plate_steel", box_part([6.2, 6.8, 0.88], [0.0, 3.4, 9.25]))
@@ -3421,10 +3485,10 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         return b
 
     if node_id == "NODE_18":
-        # Hero Stage: Dark-Steel Industrial Rebirth Bay (`< 45k` tris — Cloning Vats, Spotlights, Robot Arms & Earth/Moon!)
+        # Hero Stage: Dark-Steel Industrial Rebirth Bay (`< 45k` tris — QIP Cryo-Stasis Pods, Titanium Collars, Floor Conduits & Earth/Moon!)
         b.add("obsidian_matte", box_part([17.2, 0.52, 25.0], [0.0, -0.34, 3.0]))
         b.add("scifi_silver_metal", box_part([15.0, 0.04, 23.0], [0.0, -0.008, 3.0]))
-        b.add("scifi_rebirth_white", build_beveled_flagstones(14.8, 22.8, z_center=3.0, nx=11, nz=16, seed=1801, y_base=-0.015))
+        b.add("scifi_rebirth_white", build_beveled_flagstones(14.8, 22.8, z_center=3.0, nx=8, nz=12, seed=1801, y_base=-0.015))
         b.add("dark_plate_steel", box_part([5.2, 0.05, 19.5], [0.0, 0.032, 3.0]))
         for rail_x in (-2.68, 2.68):
             b.add("scifi_silver_metal", box_part([0.22, 0.09, 19.5], [rail_x, 0.05, 3.0]))
@@ -3434,40 +3498,73 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
             b.add("dark_plate_steel", box_part([16.4, 0.78, 0.92], [0.0, 8.85, cz]))
             b.add("dark_plate_steel", frustum_part(1.28, 1.15, 0.96, 0.95, 8.9, [-7.6, 0.0, cz]))
             b.add("dark_plate_steel", frustum_part(1.28, 1.15, 0.96, 0.95, 8.9, [7.6, 0.0, cz]))
-        for pipe_x in (-4.4, -1.8, 1.8, 4.4):
-            b.add("dark_plate_steel", cyl_part(0.36, 23.0, 14, [pipe_x, 8.35, 3.2], axis="z"))
-            for fz in (-2.0, 2.5, 7.0, 11.0):
-                b.add("scifi_silver_metal", torus_part(0.42, 0.06, 14, 6, [pipe_x, 8.35, fz], axis="z"))
+        for pipe_x in (-4.4, 4.4):
+            b.add("dark_plate_steel", cyl_part(0.36, 23.0, 10, [pipe_x, 8.35, 3.2], axis="z"))
+            for fz in (-2.0, 3.2, 8.4):
+                b.add("scifi_silver_metal", torus_part(0.42, 0.06, 10, 5, [pipe_x, 8.35, fz], axis="z"))
 
         cable_pairs = [
             ([-5.8, 7.9, -2.8], [-1.6, 8.2, 4.6], 1.15),
             ([5.8, 7.9, -2.8], [1.6, 8.2, 4.6], 1.05),
             ([-5.6, 7.8, 2.0], [2.2, 8.1, 8.8], 1.25),
             ([5.6, 7.8, 2.0], [-2.2, 8.1, 8.8], 1.20),
-            ([-4.2, 8.2, -3.5], [-4.2, 8.2, 9.5], 0.85),
-            ([4.2, 8.2, -3.5], [4.2, 8.2, 9.5], 0.85),
         ]
         for p0, p1, sag in cable_pairs:
-            b.add("obsidian_matte", catenary_cable_mesh(p0, p1, sag=sag, radius=0.055, segs=14, sides=6))
+            b.add("obsidian_matte", catenary_cable_mesh(p0, p1, sag=sag, radius=0.055, segs=8, sides=5))
 
-        spot_coords = [(-2.4, 7.95, -0.5, 0.22), (2.4, 7.95, -0.5, -0.22), (-2.5, 7.85, 3.6, 0.25), (2.5, 7.85, 3.6, -0.25), (-2.4, 7.95, 7.6, 0.20), (2.4, 7.95, 7.6, -0.20)]
+        spot_coords = [(-2.4, 7.95, 0.2, 0.22), (2.4, 7.95, 0.2, -0.22), (-2.5, 7.85, 5.8, 0.24), (2.5, 7.85, 5.8, -0.24)]
         for sx, sy, sz, tilt_z in spot_coords:
             b.add("dark_plate_steel", brep_part("spotlight_housing", [sx, sy, sz], scale=0.92, rot_z=tilt_z))
             b.add("scifi_silver_metal", brep_part("spotlight_shroud", [sx, sy, sz], scale=0.92, rot_z=tilt_z))
-            b.add("spotlight_white_glow", cyl_part(0.48, 0.08, 16, [sx + math.sin(tilt_z) * 1.12, sy - math.cos(tilt_z) * 1.12, sz], rot_z=tilt_z))
+            b.add("spotlight_white_glow", cyl_part(0.48, 0.08, 12, [sx + math.sin(tilt_z) * 1.12, sy - math.cos(tilt_z) * 1.12, sz], rot_z=tilt_z))
 
+        # Cycle 12: Sculpted Cylindrical QIP Cryo-Stasis Pods (Emerald/Cyan Dual Bio-Fluid Cores, Brushed Titanium Rib Collars & Recessed Floor Power Conduits!)
         for idx, cz in enumerate((-3.2, 0.8, 4.8, 8.8)):
             for s_idx, sx in enumerate((-5.8, 5.8)):
                 b.add("dark_plate_steel", brep_part("cloning_vat_frame", [sx, 0.0, cz], scale=0.96))
+                b.add("dark_plate_steel", cyl_part(1.16, 0.34, 12, [sx, 0.17, cz]))
+                b.add("scifi_silver_metal", cyl_part(0.98, 0.22, 12, [sx, 0.42, cz]))
+                b.add("aegis_cyan_glow", torus_part(1.04, 0.036, 14, 5, [sx, 0.35, cz], axis="y"))
+                b.add("scifi_silver_metal", cyl_part(0.98, 0.28, 12, [sx, 4.14, cz]))
+                # 3 Sculpted Brushed-Titanium Rib Collars + 4 Vertical Clamp Rails
+                for rib_y in (0.92, 2.26, 3.60):
+                    b.add("scifi_silver_metal", torus_part(0.88, 0.056, 12, 5, [sx, rib_y, cz], axis="y"))
+                for st_i in range(4):
+                    st_a = (st_i + 0.5) * (math.pi * 0.5)
+                    b.add("scifi_silver_metal", box_part([0.07, 3.55, 0.09], [sx + math.cos(st_a) * 0.90, 2.26, cz + math.sin(st_a) * 0.90], rot_y=-st_a))
+                umb_pts = np.array([
+                    [sx, 4.30, cz],
+                    [sx * 0.90, 6.25, cz],
+                    [math.copysign(4.4, sx), 8.35, cz],
+                ], dtype=np.float64)
+                b.add("dark_plate_steel", sweep_tube_along_curve(umb_pts, np.array([0.13, 0.11, 0.12]), sides=6))
+
                 is_empty_raidriar_pod = (idx == 3 and s_idx == 1)
                 if not is_empty_raidriar_pod:
-                    b.add("cloning_vat_green", cyl_part(0.82, 3.56, 16, [sx, 2.24, cz]))
+                    pod_bio_mat = "bio_emerald_cyan_core" if (idx + s_idx) % 2 == 1 else "cloning_vat_green"
+                    b.add(pod_bio_mat, cyl_part(0.82, 3.52, 12, [sx, 2.26, cz]))
+                    b.add("aegis_cyan_glow", cyl_part(0.24, 3.44, 8, [sx, 2.26, cz]))
                     b.add("obsidian_matte", humanoid_clone_parts(sx, 2.30, cz))
                 else:
-                    b.add("forged_iron", cyl_part(0.80, 0.42, 16, [sx, 0.62, cz]))
+                    b.add("forged_iron", cyl_part(0.80, 0.42, 12, [sx, 0.62, cz]))
+                    b.add("aegis_cyan_glow", cyl_part(0.16, 1.25, 8, [sx, 1.15, cz]))
                     for sh_i in range(7):
                         sa = sh_i * 0.92
                         b.add("crystal_glass", box_part([0.22, 0.78, 0.045], [sx + math.cos(sa) * 0.78, 0.88, cz + math.sin(sa) * 0.78], rot_y=-sa, rot_z=0.12))
+
+                # Transverse Recessed Floor Power Conduit feeding from Pod (`sx`) straight into Central Duel Catwalk (`±2.68`)!
+                c_mid_x = math.copysign(4.24, sx)
+                b.add("obsidian_matte", box_part([3.12, 0.022, 0.44], [c_mid_x, 0.012, cz]))
+                b.add("aegis_cyan_glow" if (idx % 2 == 0) else "bio_emerald_cyan_core", box_part([3.04, 0.026, 0.12], [c_mid_x, 0.018, cz]))
+                for dz_r in (-0.16, 0.16):
+                    b.add("scifi_silver_metal", box_part([3.10, 0.032, 0.055], [c_mid_x, 0.020, cz + dz_r]))
+
+        # Central Catwalk Recessed Dual Power-Bus Conduits feeding into the Earth/Moon Hologram Dais (`z = -3.4 -> +8.4`)
+        for bus_x in (-1.45, 1.45):
+            b.add("obsidian_matte", box_part([0.30, 0.018, 12.2], [bus_x, 0.052, 2.5]))
+            b.add("bio_emerald_cyan_core", box_part([0.09, 0.022, 12.1], [bus_x, 0.058, 2.5]))
+            for s_lip in (-0.11, 0.11):
+                b.add("scifi_silver_metal", box_part([0.035, 0.024, 12.1], [bus_x + s_lip, 0.059, 2.5]))
 
         for rx, rz, ryaw in [(-4.1, 2.6, 1.35), (4.1, 2.6, -1.35), (-4.1, 6.8, 1.45), (4.1, 6.8, -1.45)]:
             b.add("scifi_silver_metal", brep_part("robot_arm", [rx, 0.02, rz], scale=0.88, rot_y=ryaw))
@@ -3479,15 +3576,15 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
             ap_z = 3.8 + math.cos(ap_ang) * 9.8
             b.add("obsidian_matte", box_part([2.45, 9.5, 0.55], [ap_x, 4.65, ap_z], rot_y=-ap_ang))
             if ap_i % 2 == 1:
-                b.add("dark_plate_steel", cyl_part(0.22, 9.2, 10, [ap_x * 0.96, 4.6, 3.8 + (ap_z - 3.8) * 0.96]))
-        b.add("dark_plate_steel", torus_part(3.65, 0.22, 32, 8, [0.0, 4.35, 11.8], axis="z"))
-        b.add("aegis_cyan_glow", torus_part(3.38, 0.085, 32, 8, [0.0, 4.35, 11.7], axis="z"))
-        b.add("dark_plate_steel", cyl_part(2.15, 0.46, 24, [0.0, 0.23, 8.6]))
-        b.add("scifi_rebirth_white", cyl_part(1.48, 0.36, 24, [0.0, 0.62, 8.6]))
-        b.add("aegis_cyan_glow", torus_part(1.42, 0.07, 28, 8, [0.0, 0.84, 8.6], axis="y"))
+                b.add("dark_plate_steel", cyl_part(0.22, 9.2, 8, [ap_x * 0.96, 4.6, 3.8 + (ap_z - 3.8) * 0.96]))
+        b.add("dark_plate_steel", torus_part(3.65, 0.22, 24, 6, [0.0, 4.35, 11.8], axis="z"))
+        b.add("aegis_cyan_glow", torus_part(3.38, 0.085, 24, 6, [0.0, 4.35, 11.7], axis="z"))
+        b.add("dark_plate_steel", cyl_part(2.15, 0.46, 20, [0.0, 0.23, 8.6]))
+        b.add("scifi_rebirth_white", cyl_part(1.48, 0.36, 20, [0.0, 0.62, 8.6]))
+        b.add("aegis_cyan_glow", torus_part(1.42, 0.07, 22, 6, [0.0, 0.84, 8.6], axis="y"))
         b.add("aegis_cyan_glow", sphere_part(0.82, 2, [1, 1, 1], [0.0, 2.42, 8.6]))
-        b.add("aegis_cyan_glow", torus_part(1.64, 0.028, 32, 6, [0.0, 2.52, 8.6], axis="y", rot_x=0.32))
-        b.add("scifi_rebirth_white", sphere_part(0.25, 2, [1.0, 0.88, 0.92], [1.46, 3.00, 8.6]))
+        b.add("aegis_cyan_glow", torus_part(1.64, 0.028, 24, 5, [0.0, 2.52, 8.6], axis="y", rot_x=0.32))
+        b.add("scifi_rebirth_white", sphere_part(0.25, 1, [1.0, 0.88, 0.92], [1.46, 3.00, 8.6]))
         for frag in range(9):
             fa = frag * 0.58
             b.add("aegis_cyan_glow", box_part([0.10, 0.08, 0.11], [1.70 + 0.26 * math.cos(fa), 3.08 + 0.18 * math.sin(fa), 8.6 + 0.16 * math.sin(fa * 1.7)], rot_y=fa))
@@ -3495,27 +3592,68 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
         ensure_stage_tri_density(b, 27500, seed=1818)
         return b
 
-    # ARENA_COLISEUM (v1.3 Circular Gladiator Coliseum — `< 45k` tris: 12 Molded Arcade Bays, Spiked Braziers, Banners, Chains & Rubble!)
+    # ARENA_COLISEUM (v1.3 Circular Gladiator Coliseum — `< 45k` tris: Gladiator Standards, Spiked Parapet Ironwork & Sand-Swept Stone Ring Trim!)
     add_duel_floor_dais(b, "ruin_ground", "courtyard_stone", 21.6, 21.6, circular=True, seed=1901)
     add_zone_pointlight_braziers(b, node_id)
+
+    # Cycle 12: Sand-Swept Stone Combat Ring Trim (`r = 4.55m` Inner Duel Curb & `r = 7.35m` Outer Gladiator Pit Ring + Golden Arena Sand Drifts!)
+    b.add("coliseum_arena_sand", torus_part(6.05, 1.35, 24, 5, [0.0, -1.31, 1.2], axis="y"))
+    b.add("coliseum_arena_sand", torus_part(8.45, 1.10, 24, 5, [0.0, -1.07, 1.2], axis="y"))
+    b.add("courtyard_stone", torus_part(4.55, 0.055, 28, 5, [0.0, 0.010, 1.2], axis="y"))
+    b.add("forged_iron", torus_part(4.72, 0.026, 28, 5, [0.0, 0.022, 1.2], axis="y"))
+    b.add("courtyard_stone", torus_part(7.35, 0.065, 28, 5, [0.0, 0.012, 1.2], axis="y"))
+    b.add("royal_gold", torus_part(7.18, 0.024, 28, 5, [0.0, 0.024, 1.2], axis="y"))
+    for sec_i in range(8):
+        sa = (sec_i / 8.0) * math.pi * 2.0
+        b.add("forged_iron", box_part([0.22, 0.022, 2.65], [math.sin(sa) * 5.95, 0.014, 1.2 + math.cos(sa) * 5.95], rot_y=-sa))
+        if sec_i % 2 == 0:
+            b.add("royal_gold", cyl_part(0.32, 0.028, 10, [math.sin(sa) * 4.55, 0.018, 1.2 + math.cos(sa) * 4.55]))
+
     n_arches = 12
     for i in range(n_arches):
         ang = (i / n_arches) * math.pi * 2.0
         ax = math.sin(ang) * 10.2
         az = 1.2 + math.cos(ang) * 10.2
         b.add("masonry_bricks", brep_part("gothic_arcade_bay", [ax, 0.0, az], scale=[1.32, 0.96, 1.15], rot_y=-ang))
+
+        # Cycle 12: Spiked Parapet Ironwork (`y = 6.95..7.65m` anti-climb gladiator gallery spikes + iron rail bars!)
+        px_par = math.sin(ang) * 9.85
+        pz_par = 1.2 + math.cos(ang) * 9.85
+        perp_x, perp_z = math.cos(ang), -math.sin(ang)
+        b.add("forged_iron", box_part([4.95, 0.08, 0.09], [px_par, 6.96, pz_par], rot_y=-ang))
+        b.add("forged_iron", box_part([4.95, 0.07, 0.09], [px_par, 7.42, pz_par], rot_y=-ang))
+        for sp_k in (-1.6, -0.55, 0.55, 1.6):
+            spx = px_par + perp_x * sp_k
+            spz = pz_par + perp_z * sp_k
+            b.add("forged_iron", box_part([0.065, 0.62, 0.065], [spx, 7.22, spz], rot_y=-ang))
+            b.add("forged_iron", cone_part(0.058, 0.34, 4, [spx - math.sin(ang) * 0.06, 7.52, spz - math.cos(ang) * 0.06], rot_x=-0.34 * math.cos(ang), rot_z=0.34 * math.sin(ang)))
+
         if i % 2 == 0:
             add_iron_wall_sconce(b, ax * 0.92, 2.55, 1.2 + (az - 1.2) * 0.92, yaw=-ang + math.pi, scale=0.92)
         if i % 3 == 0:
             add_spiked_iron_brazier_cresset(b, ax * 0.82, 1.65, 1.2 + (az - 1.2) * 0.82, mount="pedestal", scale=1.08)
-            add_tattered_deathless_banner(b, ax * 0.90, 6.4, 1.2 + (az - 1.2) * 0.90, width=0.96, height=3.8, yaw=-ang + math.pi, seed=1901 + i)
         elif i == 5:
             add_fluted_broken_column_ruin(b, x=ax * 0.80, z=1.2 + (az - 1.2) * 0.80, radius=0.42, standing_h=1.88, fallen_dx=-0.85, fallen_dz=0.40, fallen_yaw=0.48)
+
+        # Cycle 12: 4 Symmetrical Towering Imperial Deathless Gladiator *Vexillum* Banner Standards (`i in (1, 3, 9, 11)`, `r = 8.65m`)!
+        if i in (1, 3, 9, 11):
+            std_x = math.sin(ang) * 8.65
+            std_z = 1.2 + math.cos(ang) * 8.65
+            std_yaw = -ang + math.pi
+            b.add("courtyard_stone", frustum_part(0.68, 0.68, 0.50, 0.50, 0.52, [std_x, 0.0, std_z], rot_y=std_yaw))
+            b.add("forged_iron", cyl_part(0.075, 6.85, 8, [std_x, 3.65, std_z]))
+            b.add("royal_gold", torus_part(0.14, 0.038, 10, 5, [std_x, 5.95, std_z], axis="y"))
+            b.add("royal_gold", box_part([1.38, 0.085, 0.085], [std_x, 6.02, std_z], rot_y=std_yaw))
+            b.add("royal_gold", torus_part(0.28, 0.042, 12, 5, [std_x, 7.28, std_z], axis="z", rot_y=std_yaw))
+            b.add("aegis_cyan_glow", sphere_part(0.095, 1, [1.0, 1.0, 0.7], [std_x, 7.28, std_z]))
+            for h_s in (-1.0, 1.0):
+                b.add("royal_gold", cone_part(0.055, 0.42, 5, [std_x + perp_x * h_s * 0.24, 7.42, std_z + perp_z * h_s * 0.24], rot_x=-h_s * 0.38 * math.sin(ang), rot_z=-h_s * 0.38 * math.cos(ang)))
+            add_tattered_deathless_banner(b, std_x - math.sin(ang) * 0.06, 5.95, std_z - math.cos(ang) * 0.06, width=1.04, height=4.05, yaw=std_yaw, seed=1901 + i)
+
     add_wrought_iron_portcullis(b, 0.0, 0.0, 11.15, width=2.85, height=4.2, raised_gap=0.72)
     add_hanging_iron_chains(b, [(-8.6, 6.8, 3.8, 4.2), (8.6, 6.8, 3.9, 4.2)])
-    add_scattered_stone_rubble(b, "courtyard_stone", [(-7.8, 4.8, 1.1), (7.8, -1.8, 1.1), (0.0, -7.6, 1.0)], seed=1901)
-    for tier in range(3):
-        b.add("courtyard_stone", torus_part(11.2 + tier * 0.85, 0.48, 36, 8, [0.0, 7.4 + tier * 0.72, 1.2], axis="y"))
+    add_scattered_stone_rubble(b, "courtyard_stone", [(-7.8, 4.8, 0.9), (7.8, -1.8, 0.9)], seed=1901)
+    b.add("courtyard_stone", torus_part(11.4, 0.52, 24, 5, [0.0, 7.75, 1.2], axis="y"))
     add_exterior_citadel_horizon(b, inner_r=14.8, outer_r=23.2, z_center=1.2, seed=1901)
     ensure_stage_tri_density(b, 27500, seed=1919)
     return b
@@ -3780,22 +3918,23 @@ def main() -> None:
         assert t_cnt < 45000, f"Arena {node_id} ({out_path.name}) exceeded <45k tri ceiling: {t_cnt}"
         built_summary.append((node_id, out_path.name, v_cnt, t_cnt, out_path.stat().st_size))
 
-    prop_builders: list[tuple[str, Callable[[], MultiMaterialSceneBuilder]]] = [
-        ("prop_chest_wooden.glb", build_prop_chest_wooden),
-        ("prop_chest_ornate.glb", build_prop_chest_ornate),
-        ("prop_key_skeleton.glb", build_prop_key_skeleton),
-        ("prop_gold_bag.glb", build_prop_gold_bag),
-        ("prop_potion_vial.glb", build_prop_potion_vial),
-        ("prop_obelisk.glb", build_prop_obelisk),
-    ]
-    for fname, fn in prop_builders:
-        out_path = PROPS_OUT_DIR / fname
-        builder = fn()
-        v_cnt, t_cnt = builder.export_glb(out_path, tex_manifest)
-        built_summary.append(("PROP", fname, v_cnt, t_cnt, out_path.stat().st_size))
+    if "--with-props" in os.sys.argv:
+        prop_builders: list[tuple[str, Callable[[], MultiMaterialSceneBuilder]]] = [
+            ("prop_chest_wooden.glb", build_prop_chest_wooden),
+            ("prop_chest_ornate.glb", build_prop_chest_ornate),
+            ("prop_key_skeleton.glb", build_prop_key_skeleton),
+            ("prop_gold_bag.glb", build_prop_gold_bag),
+            ("prop_potion_vial.glb", build_prop_potion_vial),
+            ("prop_obelisk.glb", build_prop_obelisk),
+        ]
+        for fname, fn in prop_builders:
+            out_path = PROPS_OUT_DIR / fname
+            builder = fn()
+            v_cnt, t_cnt = builder.export_glb(out_path, tex_manifest)
+            built_summary.append(("PROP", fname, v_cnt, t_cnt, out_path.stat().st_size))
 
     dt = time.perf_counter() - t0
-    print(f"[build_arenas Cycle 03] Built {len(built_summary)} FreeCAD B-Rep + UE3 GLB assets (22 stages + 6 props) in {dt:.2f}s:")
+    print(f"[build_arenas Cycle 12] Built {len(built_summary)} FreeCAD B-Rep + UE3 GLB assets in {dt:.2f}s:")
     for tag, name, vc, tc, sz in built_summary:
         print(f"  - {tag:15s} | {name:34s} | {vc:6d} verts | {tc:6d} tris | {sz/1024:7.1f} KB")
 

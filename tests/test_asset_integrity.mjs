@@ -377,9 +377,10 @@ test('3. All 81 Mastered AAC .m4a Audio Files (11 OST + 37 SFX + 33 Pangean VO) 
 test('4. PWA Shell (`index.html`, `manifest.webmanifest`, `sw.js` 206 Range) & `serve_https_lan.py` HTTP 200 / 206 Range Handler', async () => {
   // 1) Verify `sw.js` v3 cache bump & every URL in CORE_SHELL_ASSETS resolves cleanly under `public/`
   const swSource = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
+  const cacheVerMatch = swSource.match(/infinity-blade-ib1-pwa-v(\d+)/);
   assert.ok(
-    swSource.includes('infinity-blade-ib1-pwa-v3'),
-    'Expected V3 cache key "infinity-blade-ib1-pwa-v3" in public/sw.js'
+    cacheVerMatch && Number(cacheVerMatch[1]) >= 3,
+    'Expected cache key "infinity-blade-ib1-pwa-v>=3" in public/sw.js'
   );
   const arrayMatch = swSource.match(/const\s+CORE_SHELL_ASSETS\s*=\s*\[([\s\S]*?)\];/);
   assert.ok(arrayMatch, 'CORE_SHELL_ASSETS list not found in public/sw.js');

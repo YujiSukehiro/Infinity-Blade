@@ -19,10 +19,25 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/ui/app_icon_180.png">
   <link rel="icon" type="image/png" sizes="512x512" href="./assets/ui/app_icon_512.png">
   <link rel="icon" type="image/png" sizes="180x180" href="./assets/ui/app_icon_180.png">
-  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="manifest" href="./manifest.json">
 
-  <!-- Retina & 19.5:9 Safe-Area Stylesheet -->
+  <!-- Retina & 19.5:9 Safe-Area Stylesheet + iOS Rubber-Band / Selection Lock -->
   <link rel="stylesheet" href="./css/style.css">
+  <style id="ib-ios-touch-safearea-guard">
+    html, body {
+      overscroll-behavior: none;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      padding: 0;
+      margin: 0;
+    }
+    #game-canvas {
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+  </style>
 </head>
 <body>
   <!-- Primary 60fps/120Hz WebGL2 PBR + 24-Bone Skinned 3D Viewport -->
@@ -38,19 +53,33 @@
   </noscript>
 
   <script>
-    // Prevent iOS Safari multi-touch pinch-zoom & double-tap zoom during rapid Sword Clash QTEs & slashes
+    // Prevent iOS Safari multi-touch pinch-zoom, double-tap zoom & left/right screen-edge back-swipe
+    // during wide horizontal sword slashes & rapid Sword Clash QTEs!
     document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
     document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
     document.addEventListener("gestureend", (e) => e.preventDefault(), { passive: false });
     document.addEventListener("contextmenu", (e) => e.preventDefault());
+    document.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches && e.touches.length === 1) {
+          const x = e.touches[0].clientX;
+          const isInteractiveBtn = e.target && e.target.closest && e.target.closest("button, input, a, [role='button']");
+          if (!isInteractiveBtn && (x < 24 || x > window.innerWidth - 24)) {
+            e.preventDefault();
+          }
+        }
+      },
+      { passive: false }
+    );
 
-    // Localhost / 127.0.0.1 Dev & QA Guard: immediately purge any stale V1/V2 Service Worker & CacheStorage
-    // so live browser sessions on :8080 / :8090 NEVER serve cached old assets!
-    // On LAN HTTPS iPhone Home-Screen PWA origins, register the network-first Range-aware v3 Service Worker.
+    // Localhost / 127.0.0.1 Dev & QA Guard: immediately purge stale Service Workers & CacheStorage in local dev.
+    // On HTTPS iPhone / iPad Home-Screen PWA origins, register the network-first Range-aware v12 Service Worker.
     if ("serviceWorker" in navigator) {
       const isLocalDev =
         location.hostname === "127.0.0.1" ||
         location.hostname === "localhost" ||
+        location.protocol === "ibapp:" ||
         location.search.includes("nosw=1");
       if (isLocalDev) {
         const hadController = Boolean(navigator.serviceWorker.controller);
@@ -61,8 +90,8 @@
             : Promise.resolve(),
         ])
           .then(() => {
-            if (hadController && !sessionStorage.getItem("ib_sw_purged_v3")) {
-              sessionStorage.setItem("ib_sw_purged_v3", "1");
+            if (hadController && !sessionStorage.getItem("ib_sw_purged_v12")) {
+              sessionStorage.setItem("ib_sw_purged_v12", "1");
               location.reload();
             }
           })

@@ -1,10 +1,10 @@
 {
-  "sharedClipCount": 160,
+  "sharedClipCount": 166,
   "characterGlbCount": 37,
-  "totalAnimationsAudited": 2470,
+  "totalAnimationsAudited": 2550,
   "sharedSummary": {
     "file": "forge_shared_clips.glb",
-    "clipCount": 160,
+    "clipCount": 166,
     "worstFootY": -0.0065,
     "worstLoopSeamQ": 0.0,
     "worstLoopSeamT": 0.0,
@@ -106,7 +106,7 @@
     "death_collapse": {
       "duration": 3.0,
       "maxOmegaRadS": 22.389,
-      "minFootY": null,
+      "minFootY": 0.0022,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
@@ -838,6 +838,13 @@
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
+    "Parry_Counter_Slash": {
+      "duration": 0.96,
+      "maxOmegaRadS": 26.889,
+      "minFootY": -0.0051,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": 109.68
+    },
     "Dizzy_Stun_Open": {
       "duration": 2.0,
       "maxOmegaRadS": 1.145,
@@ -902,9 +909,9 @@
       "heavySpineTorqueDeg": null
     },
     "Death_Collapse": {
-      "duration": 2.15,
-      "maxOmegaRadS": 12.063,
-      "minFootY": null,
+      "duration": 1.95,
+      "maxOmegaRadS": 14.474,
+      "minFootY": -0.004,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
@@ -989,6 +996,13 @@
       "duration": 1.3,
       "maxOmegaRadS": 10.476,
       "minFootY": 0.0141,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Death_Collapse_Knight": {
+      "duration": 1.95,
+      "maxOmegaRadS": 14.474,
+      "minFootY": -0.004,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
@@ -1136,6 +1150,34 @@
       "duration": 1.84,
       "maxOmegaRadS": 8.83,
       "minFootY": -0.0047,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Death_Collapse_Brute": {
+      "duration": 2.0,
+      "maxOmegaRadS": 12.895,
+      "minFootY": -0.0037,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Death_Collapse_Dual": {
+      "duration": 1.88,
+      "maxOmegaRadS": 23.324,
+      "minFootY": -0.0038,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Death_Collapse_Giant": {
+      "duration": 2.15,
+      "maxOmegaRadS": 14.979,
+      "minFootY": -0.0048,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Death_Collapse_Mech": {
+      "duration": 2.05,
+      "maxOmegaRadS": 13.407,
+      "minFootY": -0.004,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     }

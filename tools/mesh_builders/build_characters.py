@@ -2903,9 +2903,12 @@ def retarget_clip_to_character(
 
         if preserve_xz:
             dp_base = dp_raw.copy()
-            dp_base[:, 0] = np.clip(dp_base[:, 0], -0.48 * h_ratio, 0.48 * h_ratio)
-            dp_base[:, 1] = np.clip(dp_base[:, 1], -0.88 * h_ratio, 0.55 * h_ratio)
-            dp_base[:, 2] = np.clip(dp_base[:, 2], -0.35 * h_ratio, 0.35 * h_ratio)
+            xz_lim = 1.25 * h_ratio if is_death else 0.48 * h_ratio
+            z_lim = 1.25 * h_ratio if is_death else 0.35 * h_ratio
+            y_lo = -0.98 * h_ratio if is_death else -0.88 * h_ratio
+            dp_base[:, 0] = np.clip(dp_base[:, 0], -xz_lim, xz_lim)
+            dp_base[:, 1] = np.clip(dp_base[:, 1], y_lo, 0.55 * h_ratio)
+            dp_base[:, 2] = np.clip(dp_base[:, 2], -z_lim, z_lim)
             target_pelvis_world = dst_bind["world_bind_m"][pelvis_idx, :3, 3] + dp_base
         else:
             dp_base = dp_raw.copy()
@@ -2981,9 +2984,9 @@ def retarget_clip_to_character(
         rot_tracks[i] = quats
 
     if pelvis_idx >= 0:
-        # Cycle 08 `#207` Item 1.2: Exact Post-Omega Keyframe + Midpoint FK Foot/Ball Floor-Penetration Guard
-        # (`min_foot_y >= -0.005m >> -0.025m`), matching GLTF `LINEAR` quaternion interpolation 1:1!
-        if (not is_death) and ("foot_l" in n2i) and ("foot_r" in n2i):
+        # Cycle 08 `#207` Item 1.2 + Cycle 12 `#243` Item 2.1: Exact Post-Omega Keyframe + Midpoint FK Floor Guard
+        # (`min_foot_y >= -0.005m >> -0.025m` across ALL clips including full-body floor rest on `Death_Collapse*`!)
+        if ("foot_l" in n2i) and ("foot_r" in n2i):
             wbm_f = dst_bind["world_bind_m"]
             lbt_f = dst_bind["local_bind_t"]
             lbr_f = dst_bind["local_bind_r"]
@@ -3038,7 +3041,48 @@ def retarget_clip_to_character(
                 sole_dy_ev = np.minimum(sole_dy_ev, fk_eval[:, bl_i, 1] - bl_pad)
                 sole_dy_ev = np.minimum(sole_dy_ev, fk_eval[:, br_i, 1] - br_pad)
 
-            need_ev = np.maximum(0.0, -0.005 - sole_dy_ev)
+            if is_death:
+                body_dy_ev = sole_dy_ev.copy()
+                death_pads = [
+                    ("calf_l", 0.088 * hs_f),
+                    ("calf_r", 0.088 * hs_f),
+                    ("pelvis", 0.135 * hs_f),
+                    ("spine_01", 0.145 * hs_f),
+                    ("spine_02", 0.155 * hs_f),
+                    ("spine_03", 0.175 * hs_f),
+                    ("upperarm_l", 0.128 * hs_f),
+                    ("upperarm_r", 0.128 * hs_f),
+                    ("lowerarm_l", 0.082 * hs_f),
+                    ("lowerarm_r", 0.082 * hs_f),
+                    ("hand_l", 0.062 * hs_f),
+                    ("hand_r", 0.062 * hs_f),
+                    ("neck_01", 0.130 * hs_f),
+                ]
+                if "head" in n2i and float(wbm_f[n2i["head"], 1, 3]) > 1.35 * dst_bind["pelvis_h"]:
+                    death_pads.append(("head", 0.140 * hs_f))
+                for b_nm, b_pad in death_pads:
+                    if b_nm in n2i:
+                        body_dy_ev = np.minimum(body_dy_ev, fk_eval[:, n2i[b_nm], 1] - b_pad)
+
+                # Settle horizontal floor-rest frames (`torso_up_y < 0.35`, i.e. >69° tilt) flush onto `y = 0` stone!
+                sp3_f = n2i.get("spine_03", n2i.get("spine_02", -1))
+                if sp3_f >= 0:
+                    v_tor_k = fk_eval[0::2, sp3_f] - fk_eval[0::2, pelvis_idx]
+                    tor_len_k = np.maximum(1e-6, np.linalg.norm(v_tor_k, axis=1))
+                    tor_up_k = v_tor_k[:, 1] / tor_len_k
+                    drop_k = np.zeros(K, dtype=np.float64)
+                    horiz_mask = (tor_up_k < 0.35) & (body_dy_ev[0::2] > 0.008)
+                    drop_k[horiz_mask] = -(body_dy_ev[0::2][horiz_mask] - 0.006)
+                    if float(np.min(drop_k)) < -1e-5:
+                        target_pelvis_world[:, 1] += drop_k
+                        body_dy_ev[0::2] += drop_k
+                        if K >= 2:
+                            body_dy_ev[1::2] += 0.5 * (drop_k[:-1] + drop_k[1:])
+
+                need_ev = np.maximum(0.0, -0.004 - body_dy_ev)
+            else:
+                need_ev = np.maximum(0.0, -0.005 - sole_dy_ev)
+
             lift_k = need_ev[0::2].copy()
             if K >= 2:
                 # Ensure linear pelvis interpolation `(lift_k[k] + lift_k[k+1]) * 0.5 >= need_ev[2*k+1]` at every midpoint!
@@ -3047,7 +3091,7 @@ def retarget_clip_to_character(
                 lift_k[1:] = np.maximum(lift_k[1:], mid_need)
 
             if float(np.max(lift_k)) > 1e-5:
-                end_locked = float(np.linalg.norm(target_pelvis_world[0] - target_pelvis_world[-1])) < 1e-4
+                end_locked = (not is_death) and (float(np.linalg.norm(target_pelvis_world[0] - target_pelvis_world[-1])) < 1e-4)
                 if end_locked:
                     end_l = max(float(lift_k[0]), float(lift_k[-1]))
                     lift_k[0] = end_l
@@ -3058,7 +3102,7 @@ def retarget_clip_to_character(
         p_parent = parents[pelvis_idx]
         if p_parent >= 0:
             p_pos = dst_bind["world_bind_m"][p_parent, :3, 3]
-            r_root = wr_eval[0::2, p_parent] if ((not is_death) and ("foot_l" in n2i) and ("foot_r" in n2i)) else dst_world_r[:, p_parent]
+            r_root = wr_eval[0::2, p_parent] if (("foot_l" in n2i) and ("foot_r" in n2i)) else dst_world_r[:, p_parent]
             pelvis_loc = np.einsum("kji,kj->ki", r_root, target_pelvis_world - p_pos).astype(np.float32)
         else:
             pelvis_loc = target_pelvis_world.astype(np.float32)
@@ -3188,6 +3232,7 @@ def get_clip_mapping_for_rig(
         "Parry_Deflect": ("shared", "parry_deflect_high"),
         "Parry_Left": ("shared", "parry_deflect_left"),
         "Parry_Right": ("shared", "parry_deflect_right"),
+        "Parry_Counter_Slash": ("shared", "v5_parry_counter_slash"),
         "Dizzy_Stun_Open": ("shared", "v5_dizzy_stun_open"),
         "Blade_Clash_Loop": ("shared", "bind_lock_loop"),
         "Clash_Strain_Loop": ("shared", "v5_clash_strain_loop"),
@@ -3197,7 +3242,7 @@ def get_clip_mapping_for_rig(
         "Hit_React_Left": ("shared", "v5_hit_react_left"),
         "Hit_React_Right": ("shared", "v5_hit_react_right"),
         "Hit_React_Heavy": ("shared", "v5_hit_react_heavy"),
-        "Death_Collapse": ("shared", "v5_death_collapse"),
+        "Death_Collapse": ("shared", "v5_death_collapse_knight"),
         "Stepback_Retreat": ("shared", "dodge_step_back"),
         "Attack_Shield_Bash": ("shared", "sns_heavy"),
         "Attack_Kick_Roundhouse": ("shared", "skill_gale_rush"),
@@ -3251,7 +3296,6 @@ def get_clip_mapping_for_rig(
             "Blade_Clash_Loop": "bind_clash_strain",
             "Super_Activation": "phase_2_enrage_ascension",
             "Hit_React": "hit_heavy_flinch",
-            "Death_Collapse": "death_sovereign_collapse",
             "GodKing_Infinity_Flurry": "aoe_signature_cataclysm",
             "Mech_Turret_Spin": "flank_or_tail_sweep_punish",
         }
@@ -3272,6 +3316,19 @@ def get_clip_mapping_for_rig(
             if "combo_chain_2" in local_clip_names:
                 m["Slash_UR2DL"] = ("local", "combo_chain_2")
                 m["Slash_Diag_UR2DL"] = ("local", "combo_chain_2")
+
+    # Cycle 12 `#243` Item 2.1: Bind each rig's canonical `Death_Collapse` AND named `Death_Collapse_<Rig>`!
+    rig_death_map = {
+        "PLAYER_KNIGHT": ("Death_Collapse_Knight", "v5_death_collapse_knight"),
+        "RIG_A_KNIGHT": ("Death_Collapse_Knight", "v5_death_collapse_knight"),
+        "RIG_B_BRUTE": ("Death_Collapse_Brute", "v5_death_collapse_brute"),
+        "RIG_C_DUAL": ("Death_Collapse_Dual", "v5_death_collapse_dual"),
+        "RIG_D_GIANT": ("Death_Collapse_Giant", "v5_death_collapse_giant"),
+        "RIG_E_MECH": ("Death_Collapse_Mech", "v5_death_collapse_mech"),
+    }
+    dc_named, dc_stem = rig_death_map.get(rig_class, ("Death_Collapse_Knight", "v5_death_collapse_knight"))
+    m["Death_Collapse"] = ("shared", dc_stem)
+    m[dc_named] = ("shared", dc_stem)
 
     # Cycle 11 `#234` Item 2.1: Bind bespoke `Intro_Taunt_*` directly to `Intro_Taunt` on each of the 5 named bosses too!
     boss_intro_map = {
@@ -6188,6 +6245,321 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (1.84, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
+    # ==========================================================================
+    # Cycle 12 `#243` Item 2.1:
+    #   A) Siris Signature `Parry_Counter_Slash` (`0.96s` — Crisp Cross-Blade Deflection Snap ->
+    #      Explosive `210°` Reverse-Whip Diagonal Riposte Cleave w/ `+36°+` Hip-Shoulder Torque!)
+    #   B) 5 Rig-Family `Death_Collapse` Cinematics (`Knight`, `Brute`, `Dual`, `Giant`, `Mech`)
+    #      with exact `0.58s` / `1.18s` Giant & `1.12s` Mech shockwave beats + clean stone floor rest!
+    # ==========================================================================
+
+    # A) `Parry_Counter_Slash` (`0.96s` — Forward `+Z` / `-X` 216° Reverse-Whip Diagonal Riposte Cleave!)
+    dR_pc_snap, dp_pc_snap = make_combat_action_pose(
+        dp_offset_185=[-0.03, -0.14, -0.05],
+        ank_l_off_185=[0.03, 0.04, 0.24], ank_r_off_185=[-0.04, 0.0, -0.28],
+        yaw_deg=36.0, pitch_deg=-6.0, pelvis_yaw_deg=14.0, torso_roll_deg=-8.0, head_yaw_deg=-22.0,
+        wpn_rel_sp3_185=[0.20, 0.22, 0.32], y_blade=[0.88, 0.36, 0.31], x_edge=[0.32, -0.92, 0.22],
+        pole_r=[-0.84, -0.28, 0.28], shd_rel_sp3_185=[0.34, 0.06, 0.26], pole_l=[0.86, -0.32, -0.18],
+    )
+    dR_pc_whip, dp_pc_whip = make_combat_action_pose(
+        dp_offset_185=[0.00, -0.17, 0.04],
+        ank_l_off_185=[0.04, 0.03, 0.34], ank_r_off_185=[-0.04, 0.0, -0.32],
+        yaw_deg=18.0, pitch_deg=4.0, pelvis_yaw_deg=-16.0, torso_roll_deg=4.0, head_yaw_deg=-6.0,
+        wpn_rel_sp3_185=[-0.24, 0.34, 0.26], y_blade=[-0.18, 0.82, 0.54], x_edge=[-0.68, -0.48, 0.56],
+        pole_r=[-0.86, -0.20, 0.32], shd_rel_sp3_185=[0.36, 0.02, 0.20],
+    )
+    dR_pc_mid, dp_pc_mid = make_combat_action_pose(
+        dp_offset_185=[0.02, -0.22, 0.12],
+        ank_l_off_185=[0.04, 0.0, 0.42], ank_r_off_185=[-0.04, 0.0, -0.35],
+        yaw_deg=-22.0, pitch_deg=16.0, pelvis_yaw_deg=-15.0, torso_roll_deg=8.0, head_yaw_deg=16.0, head_pitch_deg=-4.0,
+        wpn_rel_sp3_185=[-0.40, 0.04, 0.30], y_blade=[-0.72, -0.04, 0.69], x_edge=[-0.52, 0.68, -0.52],
+        pole_r=[-0.88, -0.26, 0.24], shd_rel_sp3_185=[0.36, -0.04, 0.18], rear_foot_pitch_deg=10.0,
+    )
+    dR_pc_cleave, dp_pc_cleave = make_combat_action_pose(
+        dp_offset_185=[0.03, -0.26, 0.16],
+        ank_l_off_185=[0.04, 0.0, 0.44], ank_r_off_185=[-0.04, 0.0, -0.36],
+        yaw_deg=-42.0, pitch_deg=24.0, pelvis_yaw_deg=-14.0, torso_roll_deg=12.0, head_yaw_deg=28.0, head_pitch_deg=-8.0,
+        wpn_rel_sp3_185=[-0.46, -0.20, 0.18], y_blade=[-0.62, -0.68, -0.39], x_edge=[-0.58, 0.68, -0.44],
+        pole_r=[-0.88, -0.24, 0.24], shd_rel_sp3_185=[0.36, -0.06, 0.16], rear_foot_pitch_deg=12.0,
+    )
+    dR_pc_hold, dp_pc_hold = make_combat_action_pose(
+        dp_offset_185=[0.03, -0.24, 0.15],
+        ank_l_off_185=[0.04, 0.0, 0.44], ank_r_off_185=[-0.04, 0.0, -0.36],
+        yaw_deg=-45.0, pitch_deg=22.0, pelvis_yaw_deg=-15.0, torso_roll_deg=12.0, head_yaw_deg=28.0, head_pitch_deg=-6.0,
+        wpn_rel_sp3_185=[-0.47, -0.21, 0.17], y_blade=[-0.56, -0.72, -0.41], x_edge=[-0.60, 0.64, -0.48],
+        pole_r=[-0.88, -0.24, 0.24], shd_rel_sp3_185=[0.36, -0.06, 0.16], rear_foot_pitch_deg=12.0,
+    )
+    dR_pc_rec, dp_pc_rec = make_combat_action_pose(
+        dp_offset_185=[0.01, -0.14, 0.06],
+        ank_l_off_185=[0.03, 0.0, 0.30], ank_r_off_185=[-0.03, 0.0, -0.24],
+        yaw_deg=-16.0, pitch_deg=8.0, pelvis_yaw_deg=-6.0, torso_roll_deg=4.0, head_yaw_deg=10.0,
+        wpn_rel_sp3_185=[-0.38, 0.02, 0.28], y_blade=[-0.42, 0.36, 0.83], x_edge=[0.46, -0.76, 0.46],
+        pole_r=[-0.88, -0.30, 0.20], shd_rel_sp3_185=[0.35, -0.02, 0.22],
+    )
+    out_clips["v5_parry_counter_slash"] = bake_keyframed_clip(0.96, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.18, dR_pc_snap, dp_pc_snap),
+        (0.32, dR_pc_whip, dp_pc_whip),
+        (0.45, dR_pc_mid, dp_pc_mid),
+        (0.60, dR_pc_cleave, dp_pc_cleave),
+        (0.68, dR_pc_hold, dp_pc_hold),
+        (0.82, dR_pc_rec, dp_pc_rec),
+        (0.96, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    # B) Whole-Body Rigid-Pivot Fall Helper & Double-Knee Floor-Kneel Helper for 5 Rig Death Cinematics
+    def apply_whole_body_fall(
+        dR_in: Dict[str, np.ndarray],
+        dp_in: np.ndarray,
+        pivot_185: List[float],
+        yaw_f_deg: float = 0.0,
+        pitch_f_deg: float = 0.0,
+        roll_f_deg: float = 0.0,
+    ) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
+        r_fall = R.from_euler("yxz", [yaw_f_deg, pitch_f_deg, roll_f_deg], degrees=True).as_matrix()
+        pel_b = wbm[n2i["pelvis"], :3, 3]
+        piv_w = np.array([0.0, p_ank_l_floor[1], 0.0], dtype=np.float64) + np.array(pivot_185, dtype=np.float64) * inv_sf
+        p_pel_0 = pel_b + dp_in
+        p_pel_1 = piv_w + r_fall @ (p_pel_0 - piv_w)
+        dR_out = {bn: (m_r.copy() if bn in ("Armature", "body", "root") else (r_fall @ m_r)) for bn, m_r in dR_in.items()}
+        return dR_out, (p_pel_1 - pel_b)
+
+    def make_double_kneel_pose(
+        dp_offset_185: List[float],
+        yaw_deg: float,
+        pitch_deg: float,
+        head_pitch_deg: float,
+        wpn_rel_sp3_185: List[float],
+        y_blade: List[float],
+        x_edge: List[float],
+        shd_rel_sp3_185: List[float],
+        torso_roll_deg: float = 0.0,
+    ) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
+        dp_k = dp_exp0 + np.array(dp_offset_185, dtype=np.float64) * inv_sf
+        dR_k = apply_torso_head_twist(
+            dR_cmb0,
+            yaw_deg=yaw_deg,
+            pitch_deg=pitch_deg,
+            torso_roll_deg=torso_roll_deg,
+            head_pitch_deg=head_pitch_deg,
+        )
+        ank_l_k = p_ank_l_floor + np.array([0.04, 0.01, -0.24], dtype=np.float64) * inv_sf
+        ank_r_k = p_ank_r_floor + np.array([-0.04, 0.01, -0.26], dtype=np.float64) * inv_sf
+        solve_leg_ik_into_pose(dR_k, dp_k, "l", ank_l_k, np.array([0.14, -0.35, 0.92]), foot_pitch_deg=48.0)
+        solve_leg_ik_into_pose(dR_k, dp_k, "r", ank_r_k, np.array([-0.14, -0.35, 0.92]), foot_pitch_deg=50.0)
+        fk_k = eval_fk_positions(dR_k, dp_k)
+        p_wr_k, r_wr_k = build_sword_hand_target(
+            fk_k[n2i["spine_03"]] + np.array(wpn_rel_sp3_185, dtype=np.float64) * inv_sf,
+            np.array(y_blade, dtype=np.float64),
+            np.array(x_edge, dtype=np.float64),
+        )
+        solve_arm_ik_into_pose(dR_k, dp_k, "r", p_wr_k, np.array([-0.86, -0.28, 0.22]), r_hand_world=r_wr_k)
+        solve_arm_ik_into_pose(
+            dR_k, dp_k, "l",
+            fk_k[n2i["spine_03"]] + np.array(shd_rel_sp3_185, dtype=np.float64) * inv_sf,
+            np.array([0.86, -0.28, 0.20]),
+        )
+        return dR_k, dp_k
+
+    # B1) `Death_Collapse_Knight` (`1.95s` — Dramatic Sword-Drop -> Double-Knee Slump -> Armored Side Fall!)
+    dR_dck_drop, dp_dck_drop = make_combat_action_pose(
+        dp_offset_185=[-0.03, -0.14, -0.10],
+        ank_l_off_185=[0.03, 0.0, 0.14], ank_r_off_185=[-0.05, 0.0, -0.26],
+        yaw_deg=16.0, pitch_deg=-14.0, pelvis_yaw_deg=8.0, torso_roll_deg=-6.0, head_pitch_deg=22.0,
+        wpn_rel_sp3_185=[-0.46, -0.28, 0.14], y_blade=[-0.42, -0.80, 0.42], x_edge=[0.20, 0.42, 0.88],
+        shd_rel_sp3_185=[0.38, -0.12, 0.20],
+    )
+    dR_dck_kneel, dp_dck_kneel = make_double_kneel_pose(
+        dp_offset_185=[0.0, -0.41, 0.04],
+        yaw_deg=-8.0, pitch_deg=24.0, head_pitch_deg=-26.0, torso_roll_deg=6.0,
+        wpn_rel_sp3_185=[-0.44, -0.24, 0.18], y_blade=[-0.28, -0.18, 0.94], x_edge=[0.94, -0.14, 0.28],
+        shd_rel_sp3_185=[0.40, -0.24, 0.16],
+    )
+    dR_dck_list, dp_dck_list = apply_whole_body_fall(
+        dR_dck_kneel, dp_dck_kneel, pivot_185=[-0.06, -0.02, 0.06], pitch_f_deg=4.0, roll_f_deg=26.0
+    )
+    dR_dck_base, dp_dck_base = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.08, 0.0],
+        ank_l_off_185=[0.05, 0.04, -0.08], ank_r_off_185=[-0.05, 0.02, -0.14],
+        yaw_deg=-6.0, pitch_deg=12.0, head_pitch_deg=-14.0, head_roll_deg=12.0,
+        wpn_rel_sp3_185=[-0.42, 0.08, 0.22], y_blade=[-0.12, 0.34, 0.93], x_edge=[0.96, 0.18, 0.06],
+        shd_rel_sp3_185=[0.34, 0.06, 0.24],
+    )
+    dR_dck_side, dp_dck_side = apply_whole_body_fall(
+        dR_dck_base, dp_dck_base, pivot_185=[-0.06, 0.02, 0.0], yaw_f_deg=-12.0, pitch_f_deg=10.0, roll_f_deg=83.0
+    )
+    dR_dck_rest, dp_dck_rest = apply_whole_body_fall(
+        dR_dck_base, dp_dck_base, pivot_185=[-0.06, 0.02, 0.0], yaw_f_deg=-12.0, pitch_f_deg=11.0, roll_f_deg=84.5
+    )
+    out_clips["v5_death_collapse_knight"] = bake_keyframed_clip(1.95, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.32, dR_dck_drop, dp_dck_drop),
+        (0.74, dR_dck_kneel, dp_dck_kneel),
+        (0.98, dR_dck_list, dp_dck_list),
+        (1.48, dR_dck_side, dp_dck_side),
+        (1.66, dR_dck_rest, dp_dck_rest),
+        (1.95, dR_dck_rest, dp_dck_rest),
+    ], preserve_pelvis_xz=True)
+    out_clips["v5_death_collapse"] = out_clips["v5_death_collapse_knight"]
+
+    # B2) `Death_Collapse_Brute` (`2.00s` — Chest-Clutch Stagger -> Heavy Supine Backward Crash!)
+    dR_dcb_clutch, dp_dcb_clutch = make_combat_action_pose(
+        dp_offset_185=[0.02, -0.16, -0.18],
+        ank_l_off_185=[0.04, 0.02, 0.08], ank_r_off_185=[-0.06, 0.0, -0.36],
+        yaw_deg=18.0, pitch_deg=-18.0, pelvis_yaw_deg=8.0, torso_roll_deg=-6.0, head_pitch_deg=24.0,
+        wpn_rel_sp3_185=[-0.48, 0.12, 0.06], y_blade=[-0.84, 0.52, 0.14], x_edge=[0.48, 0.82, -0.30],
+        shd_rel_sp3_185=[-0.06, 0.08, 0.26], pole_l=[0.82, -0.28, 0.32],
+    )
+    dR_dcb_teeter, dp_dcb_teeter = apply_whole_body_fall(
+        dR_dcb_clutch, dp_dcb_clutch, pivot_185=[0.0, 0.0, -0.18], pitch_f_deg=-32.0, roll_f_deg=-6.0
+    )
+    dR_dcb_base, dp_dcb_base = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.05, -0.06],
+        ank_l_off_185=[0.08, 0.0, 0.04], ank_r_off_185=[-0.08, 0.0, -0.10],
+        yaw_deg=6.0, pitch_deg=-4.0, head_yaw_deg=-16.0, head_pitch_deg=8.0,
+        wpn_rel_sp3_185=[-0.48, 0.08, 0.04], y_blade=[-0.86, 0.50, 0.04], x_edge=[0.48, 0.86, -0.14],
+        shd_rel_sp3_185=[0.46, 0.06, 0.04], pole_l=[0.88, -0.20, 0.25],
+    )
+    dR_dcb_crash, dp_dcb_crash = apply_whole_body_fall(
+        dR_dcb_base, dp_dcb_base, pivot_185=[0.0, 0.02, -0.08], yaw_f_deg=8.0, pitch_f_deg=-85.0, roll_f_deg=-5.0
+    )
+    dR_dcb_settle, dp_dcb_settle = apply_whole_body_fall(
+        dR_dcb_base, dp_dcb_base, pivot_185=[0.0, 0.02, -0.08], yaw_f_deg=8.0, pitch_f_deg=-86.5, roll_f_deg=-5.0
+    )
+    out_clips["v5_death_collapse_brute"] = bake_keyframed_clip(2.00, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.36, dR_dcb_clutch, dp_dcb_clutch),
+        (0.74, dR_dcb_teeter, dp_dcb_teeter),
+        (1.24, dR_dcb_crash, dp_dcb_crash),
+        (1.44, dR_dcb_settle, dp_dcb_settle),
+        (2.00, dR_dcb_settle, dp_dcb_settle),
+    ], preserve_pelvis_xz=True)
+
+    # B3) `Death_Collapse_Dual` (`1.88s` — Spinning Dual-Blade Drop -> `182°` Corkscrew Twist Collapse!)
+    dR_dcd_spin, dp_dcd_spin = make_dual_blade_pose(
+        dp_offset_185=[0.02, -0.18, -0.04],
+        ank_l_off_185=[0.04, 0.02, 0.14], ank_r_off_185=[-0.04, 0.0, -0.22],
+        yaw_deg=-24.0, pitch_deg=16.0, pelvis_yaw_deg=-88.0, torso_roll_deg=10.0,
+        wpn_r_185=[-0.46, -0.22, 0.14], y_blade_r=[-0.68, -0.68, 0.26], x_edge_r=[0.62, -0.44, 0.65],
+        wpn_l_185=[0.46, -0.20, 0.14], y_blade_l=[0.68, -0.68, 0.26], x_edge_l=[-0.62, -0.44, 0.65],
+    )
+    dR_dcd_mid, dp_dcd_mid = make_dual_blade_pose(
+        dp_offset_185=[0.0, -0.28, -0.02],
+        ank_l_off_185=[0.05, 0.0, 0.12], ank_r_off_185=[-0.05, 0.0, -0.18],
+        yaw_deg=-18.0, pitch_deg=24.0, pelvis_yaw_deg=-148.0, torso_roll_deg=14.0,
+        wpn_r_185=[-0.46, -0.12, 0.14], y_blade_r=[-0.78, 0.56, -0.26], x_edge_r=[0.52, 0.78, 0.34],
+        wpn_l_185=[0.46, -0.10, 0.14], y_blade_l=[0.78, 0.56, -0.26], x_edge_l=[-0.52, 0.78, 0.34],
+    )
+    dR_dcd_cork, dp_dcd_cork = apply_whole_body_fall(
+        dR_dcd_mid, dp_dcd_mid, pivot_185=[0.0, 0.0, 0.0], pitch_f_deg=28.0, roll_f_deg=16.0
+    )
+    dR_dcd_base, dp_dcd_base = make_dual_blade_pose(
+        dp_offset_185=[0.0, -0.05, 0.0],
+        ank_l_off_185=[0.06, 0.0, 0.04], ank_r_off_185=[-0.06, 0.0, -0.08],
+        yaw_deg=-8.0, pitch_deg=6.0, pelvis_yaw_deg=0.0,
+        wpn_r_185=[-0.48, 0.12, 0.04], y_blade_r=[-0.82, 0.56, -0.08], x_edge_r=[0.54, 0.82, 0.18],
+        wpn_l_185=[0.48, 0.14, 0.04], y_blade_l=[0.82, 0.56, -0.08], x_edge_l=[-0.54, 0.82, 0.18],
+    )
+    dR_dcd_floor, dp_dcd_floor = apply_whole_body_fall(
+        dR_dcd_base, dp_dcd_base, pivot_185=[0.0, 0.02, 0.0], yaw_f_deg=-182.0, pitch_f_deg=84.0, roll_f_deg=18.0
+    )
+    dR_dcd_rest, dp_dcd_rest = apply_whole_body_fall(
+        dR_dcd_base, dp_dcd_base, pivot_185=[0.0, 0.02, 0.0], yaw_f_deg=-184.0, pitch_f_deg=85.5, roll_f_deg=19.0
+    )
+    out_clips["v5_death_collapse_dual"] = bake_keyframed_clip(1.88, [
+        (0.00, dR_du_0, dp_du_0),
+        (0.38, dR_dcd_spin, dp_dcd_spin),
+        (0.76, dR_dcd_cork, dp_dcd_cork),
+        (1.24, dR_dcd_floor, dp_dcd_floor),
+        (1.42, dR_dcd_rest, dp_dcd_rest),
+        (1.88, dR_dcd_rest, dp_dcd_rest),
+    ], preserve_pelvis_xz=True)
+
+    # B4) `Death_Collapse_Giant` (`2.15s` — Colossal Slow Knee-Buckle at `0.58s` -> Seismic Forward Timber Crash at `1.18s`!)
+    dR_dcg_groan, dp_dcg_groan = make_combat_action_pose(
+        dp_offset_185=[0.02, -0.18, -0.06],
+        ank_l_off_185=[0.06, 0.0, 0.18], ank_r_off_185=[-0.06, 0.0, -0.24],
+        yaw_deg=14.0, pitch_deg=-14.0, pelvis_yaw_deg=6.0, head_pitch_deg=22.0,
+        wpn_rel_sp3_185=[-0.48, -0.20, 0.16], y_blade=[-0.48, -0.76, 0.44], x_edge=[0.20, 0.44, 0.88],
+        shd_rel_sp3_185=[0.42, -0.12, 0.18],
+    )
+    dR_dcg_kneel, dp_dcg_kneel = make_double_kneel_pose(
+        dp_offset_185=[0.0, -0.41, 0.04],
+        yaw_deg=-6.0, pitch_deg=20.0, head_pitch_deg=-18.0, torso_roll_deg=4.0,
+        wpn_rel_sp3_185=[-0.48, -0.18, 0.16], y_blade=[-0.76, 0.48, 0.44], x_edge=[0.52, 0.80, -0.30],
+        shd_rel_sp3_185=[0.42, -0.20, 0.16],
+    )
+    dR_dcg_teeter, dp_dcg_teeter = apply_whole_body_fall(
+        dR_dcg_kneel, dp_dcg_kneel, pivot_185=[0.0, -0.02, 0.14], pitch_f_deg=24.0
+    )
+    dR_dcg_base, dp_dcg_base = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.04, 0.06],
+        ank_l_off_185=[0.08, 0.0, -0.08], ank_r_off_185=[-0.08, 0.0, -0.12],
+        yaw_deg=-4.0, pitch_deg=4.0, head_yaw_deg=26.0, head_pitch_deg=-8.0,
+        wpn_rel_sp3_185=[-0.50, 0.16, 0.04], y_blade=[-0.74, 0.66, -0.10], x_edge=[0.62, 0.72, 0.30],
+        shd_rel_sp3_185=[0.48, 0.18, 0.04], pole_l=[0.88, -0.20, 0.25],
+    )
+    dR_dcg_crash, dp_dcg_crash = apply_whole_body_fall(
+        dR_dcg_base, dp_dcg_base, pivot_185=[0.0, 0.02, -0.08], yaw_f_deg=-6.0, pitch_f_deg=85.5, roll_f_deg=4.0
+    )
+    dR_dcg_settle, dp_dcg_settle = apply_whole_body_fall(
+        dR_dcg_base, dp_dcg_base, pivot_185=[0.0, 0.02, -0.08], yaw_f_deg=-6.0, pitch_f_deg=87.0, roll_f_deg=4.0
+    )
+    out_clips["v5_death_collapse_giant"] = bake_keyframed_clip(2.15, [
+        (0.00, dR_gi_0, dp_gi_0),
+        (0.28, dR_dcg_groan, dp_dcg_groan),
+        (0.58, dR_dcg_kneel, dp_dcg_kneel),
+        (0.78, dR_dcg_teeter, dp_dcg_teeter),
+        (1.18, dR_dcg_crash, dp_dcg_crash),
+        (1.34, dR_dcg_settle, dp_dcg_settle),
+        (2.15, dR_dcg_settle, dp_dcg_settle),
+    ], preserve_pelvis_xz=True)
+
+    # B5) `Death_Collapse_Mech` (`2.05s` — Sparking Hydraulic Lock-Up Freeze -> Stiff-Jointed Reactor Shutdown Crash at `1.12s`!)
+    dR_dcm_jolt1, dp_dcm_jolt1 = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.05, -0.03],
+        ank_l_off_185=[0.07, 0.0, 0.14], ank_r_off_185=[-0.07, 0.0, -0.14],
+        yaw_deg=18.0, pitch_deg=-15.0, torso_roll_deg=-10.0, head_yaw_deg=-24.0, head_pitch_deg=18.0,
+        wpn_rel_sp3_185=[-0.48, 0.22, 0.14], y_blade=[-0.58, 0.80, -0.12], x_edge=[0.76, 0.56, 0.32],
+        shd_rel_sp3_185=[0.48, 0.22, 0.14],
+    )
+    dR_dcm_jolt2, dp_dcm_jolt2 = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.04, -0.02],
+        ank_l_off_185=[0.07, 0.0, 0.12], ank_r_off_185=[-0.07, 0.0, -0.12],
+        yaw_deg=-16.0, pitch_deg=-10.0, torso_roll_deg=10.0, head_yaw_deg=22.0, head_roll_deg=-14.0,
+        wpn_rel_sp3_185=[-0.48, 0.18, 0.12], y_blade=[-0.64, 0.76, -0.10], x_edge=[0.72, 0.62, 0.30],
+        shd_rel_sp3_185=[0.48, 0.18, 0.12],
+    )
+    dR_dcm_stiff, dp_dcm_stiff = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.02, 0.0],
+        ank_l_off_185=[0.07, 0.0, 0.06], ank_r_off_185=[-0.07, 0.0, -0.06],
+        yaw_deg=0.0, pitch_deg=6.0, head_pitch_deg=-32.0,
+        wpn_rel_sp3_185=[-0.46, 0.14, 0.08], y_blade=[-0.68, 0.72, -0.10], x_edge=[0.70, 0.66, 0.26],
+        shd_rel_sp3_185=[0.46, 0.14, 0.08],
+    )
+    dR_dcm_freeze, dp_dcm_freeze = apply_whole_body_fall(
+        dR_dcm_stiff, dp_dcm_stiff, pivot_185=[0.0, 0.0, 0.0], pitch_f_deg=15.0
+    )
+    dR_dcm_crash, dp_dcm_crash = apply_whole_body_fall(
+        dR_dcm_stiff, dp_dcm_stiff, pivot_185=[0.0, 0.02, 0.0], yaw_f_deg=4.0, pitch_f_deg=85.5, roll_f_deg=-4.0
+    )
+    dR_dcm_clang, dp_dcm_clang = apply_whole_body_fall(
+        dR_dcm_stiff, dp_dcm_stiff, pivot_185=[0.0, 0.02, 0.0], yaw_f_deg=4.0, pitch_f_deg=83.2, roll_f_deg=-4.0
+    )
+    dR_dcm_dead, dp_dcm_dead = apply_whole_body_fall(
+        dR_dcm_stiff, dp_dcm_stiff, pivot_185=[0.0, 0.02, 0.0], yaw_f_deg=4.0, pitch_f_deg=86.2, roll_f_deg=-4.0
+    )
+    out_clips["v5_death_collapse_mech"] = bake_keyframed_clip(2.05, [
+        (0.00, dR_gi_0, dp_gi_0),
+        (0.22, dR_dcm_jolt1, dp_dcm_jolt1),
+        (0.40, dR_dcm_jolt2, dp_dcm_jolt2),
+        (0.62, dR_dcm_freeze, dp_dcm_freeze),
+        (1.12, dR_dcm_crash, dp_dcm_crash),
+        (1.22, dR_dcm_clang, dp_dcm_clang),
+        (1.34, dR_dcm_dead, dp_dcm_dead),
+        (2.05, dR_dcm_dead, dp_dcm_dead),
+    ], preserve_pelvis_xz=True)
+
     return out_clips
 
 
@@ -6294,6 +6666,12 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
         "Intro_Taunt_Gortoel": ("shared", "v5_intro_taunt_gortoel"),
         "Intro_Taunt_Kuero": ("shared", "v5_intro_taunt_kuero"),
         "Intro_Taunt_Ealoseum": ("shared", "v5_intro_taunt_ealoseum"),
+        "Parry_Counter_Slash": ("shared", "v5_parry_counter_slash"),
+        "Death_Collapse_Knight": ("shared", "v5_death_collapse_knight"),
+        "Death_Collapse_Brute": ("shared", "v5_death_collapse_brute"),
+        "Death_Collapse_Dual": ("shared", "v5_death_collapse_dual"),
+        "Death_Collapse_Giant": ("shared", "v5_death_collapse_giant"),
+        "Death_Collapse_Mech": ("shared", "v5_death_collapse_mech"),
     })
     for ib_name, (kind, stem) in alias_map.items():
         if stem in shared_cache:
@@ -6677,7 +7055,8 @@ def build_single_forge_character_glb(
     for ib_name, (kind, stem) in clip_map.items():
         is_dodge = ib_name in ("Dodge_Left", "Dodge_Right")
         pmode = get_physics_mode_for_ib_clip(ib_name, kind, stem)
-        ukey = (kind, stem, pmode)
+        is_dth = ib_name.startswith("Death_Collapse") or stem.lower().startswith("death") or stem.startswith("v5_death_collapse")
+        ukey = (kind, stem, pmode, is_dth)
         if ukey not in unique_clip_outputs:
             if kind == "local":
                 lkey = (slug, stem)
@@ -6700,7 +7079,7 @@ def build_single_forge_character_glb(
                 allow_lateral_dodge_x=is_dodge,
                 relax_fingers=True,
                 physics_mode=pmode,
-                is_death=(ib_name == "Death_Collapse" or stem.lower().startswith("death") or stem == "v5_death_collapse"),
+                is_death=is_dth,
             )
             if r_ckey not in retarget_rot_cache:
                 retarget_rot_cache[r_ckey] = ret["rot_tracks"]

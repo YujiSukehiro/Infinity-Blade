@@ -1122,6 +1122,20 @@ body {
   color: #dceaff;
 }
 
+/* Gold-Cyan Perfect-Parry `RIPOSTE! (1.35x)` Sub-Alert Badge (Cycle 12) */
+.ib-combat-sub-alert.is-riposte {
+  border-color: #ffe898;
+  background: linear-gradient(90deg, rgba(8, 28, 48, 0.94) 0%, rgba(42, 30, 10, 0.96) 50%, rgba(8, 28, 48, 0.94) 100%);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.88),
+    0 0 18px rgba(246, 204, 92, 0.68),
+    0 0 12px rgba(88, 220, 255, 0.52),
+    inset 0 1px 0 rgba(255, 248, 210, 0.45);
+  color: #fff3b8;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 3px #000, 0 0 12px rgba(255, 214, 98, 0.85), 0 0 18px rgba(84, 216, 255, 0.65);
+}
+
 @keyframes ibSubAlertPop {
   0% { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.92); }
   16% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.0); }
@@ -2503,4 +2517,65 @@ body {
 
 .ib-achievement-toast:empty {
   display: none !important;
+}
+
+/* Cycle 12: 5-Slot Save Backup Controls + Emerald/Crimson Validation Toast Variants */
+.ib-backup-btn-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.ib-backup-btn {
+  padding: 3px 9px;
+  font-size: 0.64rem;
+  letter-spacing: 0.05em;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.ib-achievement-toast.is-emerald {
+  border-color: rgba(98, 236, 148, 0.92);
+  background: linear-gradient(180deg, rgba(10, 38, 24, 0.96) 0%, rgba(5, 18, 12, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(204, 255, 224, 0.35),
+    0 8px 22px rgba(0, 0, 0, 0.88),
+    0 0 18px rgba(78, 216, 128, 0.45);
+}
+
+.ib-achievement-toast.is-emerald .ib-ach-trophy-orb {
+  background: radial-gradient(circle at 35% 28%, #c6ffd9 0%, #2ca85a 58%, #0f4d26 100%);
+  border-color: #b8ffd0;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(78, 224, 132, 0.8);
+}
+
+.ib-achievement-toast.is-emerald .ib-ach-headline {
+  color: #b4ffd0;
+}
+
+.ib-achievement-toast.is-crimson {
+  border-color: rgba(255, 108, 108, 0.94);
+  background: linear-gradient(180deg, rgba(46, 12, 16, 0.96) 0%, rgba(20, 6, 8, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 212, 212, 0.3),
+    0 8px 22px rgba(0, 0, 0, 0.88),
+    0 0 18px rgba(242, 68, 68, 0.48);
+}
+
+.ib-achievement-toast.is-crimson .ib-ach-trophy-orb {
+  background: radial-gradient(circle at 35% 28%, #ffc8c8 0%, #d43838 58%, #5e1010 100%);
+  border-color: #ffb8b8;
+  color: #ffffff;
+  font-weight: 900;
+  box-shadow: 0 0 10px rgba(245, 76, 76, 0.82);
+}
+
+.ib-achievement-toast.is-crimson .ib-ach-kicker {
+  color: #ffb2b8;
+}
+
+.ib-achievement-toast.is-crimson .ib-ach-headline {
+  color: #ffd0d4;
 }

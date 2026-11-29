@@ -126,7 +126,8 @@ export class CombatHUD {
     const isSubAlert =
       Boolean(opts?.subAlert) ||
       tone === "sub" ||
-      /SUPER READY|MAGIC READY|SHIELD BROK|SHIELD BREAK|IMMUNE|FIZZLE/i.test(upper);
+      tone === "riposte" ||
+      /SUPER READY|MAGIC READY|SHIELD BROK|SHIELD BREAK|IMMUNE|FIZZLE|RIPOSTE/i.test(upper);
 
     if (isSubAlert) {
       if (this._activeSubAlert) {
@@ -135,7 +136,9 @@ export class CombatHUD {
       }
       const sub = doc.createElement("div");
       sub.className = "ib-combat-sub-alert";
-      if (tone === "crimson" || /SHIELD BROK|SHIELD BREAK|IMMUNE/.test(upper)) {
+      if (tone === "riposte" || /RIPOSTE/.test(upper)) {
+        sub.classList.add("is-riposte");
+      } else if (tone === "crimson" || /SHIELD BROK|SHIELD BREAK|IMMUNE/.test(upper)) {
         sub.classList.add("is-crimson");
       } else if (tone === "gold" || /MAGIC READY/.test(upper)) {
         sub.classList.add("is-gold");

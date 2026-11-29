@@ -4,6 +4,8 @@
  * Tap-to-Start prompt, and Update 1.3 Arena Mode Selector (Solo / Survivor / Multiplayer 1v1).
  */
 
+import { buildSaveBackupRowHTML, bindSaveBackupControls } from "./title_options_ui.js";
+
 export class TitleScreen {
   constructor({ onAction = () => {}, audio = null } = {}) {
     this.onAction = onAction;
@@ -128,7 +130,14 @@ export class TitleScreen {
       this.onAction("CYCLE_SAVE_SLOT", {});
     });
 
-    topbar.append(achBtn, slotBadge);
+    const rightSlotWrap = doc.createElement("div");
+    rightSlotWrap.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;";
+    const backupHolder = doc.createElement("div");
+    backupHolder.innerHTML = buildSaveBackupRowHTML({ compact: true });
+    bindSaveBackupControls(backupHolder, { onAction: this.onAction, audio: this.audio });
+    rightSlotWrap.append(backupHolder, slotBadge);
+
+    topbar.append(achBtn, rightSlotWrap);
 
     // Center Chiseled INFINITY BLADE Logo
     const logo = doc.createElement("img");

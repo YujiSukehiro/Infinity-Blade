@@ -1860,3 +1860,42 @@ test("Cycle 11: Citadel micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor
   assert.ok(checkedTemplateMeshes >= 65, `Expected >= 65 cached template meshes verified intact, got ${checkedTemplateMeshes}`);
   renderer.dispose();
 });
+
+test("Cycle 12: NODE_14A Pangean rune conduits, NODE_18 QIP cryo-stasis pods & ARENA_COLISEUM gladiator standards (<45k tris)", async () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(WORKSPACE, "public/assets/data/castle_nodes.json"), "utf8"));
+  const nodes = catalog.nodes;
+  assert.equal(Object.keys(nodes).length, 22);
+
+  const countParsedTris = (parsed) => {
+    let tris = 0;
+    for (const m of parsed.meshes || []) {
+      for (const p of m.primitives || []) {
+        const cnt = p.indices ? p.indices.length : (p.attributes?.POSITION?.count || 0);
+        tris += Math.floor(cnt / 3);
+      }
+    }
+    return tris;
+  };
+
+  for (const [nodeId, spec] of Object.entries(nodes)) {
+    const buf = fs.readFileSync(path.join(WORKSPACE, "public", spec.modelPath));
+    const parsed = parseGLB(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+    const tris = countParsedTris(parsed);
+    assert.ok(tris >= 25000 && tris < 45000, `${nodeId} (${spec.modelPath}) tris out of [25k, 45k) budget: ${tris}`);
+    const mats = new Set((parsed.materials || []).map((m) => m.name));
+
+    if (nodeId === "NODE_14A") {
+      for (const req of ["aegis_cyan_glow", "brazier_ember", "royal_gold", "obsidian_matte"]) {
+        assert.ok(mats.has(req), `NODE_14A must include Pangean rune & Soul-Cell conduit material '${req}'`);
+      }
+    } else if (nodeId === "NODE_18") {
+      for (const req of ["bio_emerald_cyan_core", "cloning_vat_green", "scifi_silver_metal", "aegis_cyan_glow"]) {
+        assert.ok(mats.has(req), `NODE_18 must include QIP cryo-stasis pod & conduit material '${req}'`);
+      }
+    } else if (nodeId === "ARENA_COLISEUM") {
+      for (const req of ["coliseum_arena_sand", "crimson_banner", "royal_gold", "forged_iron"]) {
+        assert.ok(mats.has(req), `ARENA_COLISEUM must include gladiator standard, spiked parapet & sand ring material '${req}'`);
+      }
+    }
+  }
+});

@@ -9,6 +9,8 @@
  *   single-line `MASTER NOW`, and brushed bronze `COMPARE` / `CHARACTER` toggle!
  */
 
+import { buildSaveBackupRowHTML, bindSaveBackupControls } from "./title_options_ui.js";
+
 export const ELEMENT_BADGE_META = Object.freeze({
   fire: { icon: "🔥", label: "FIRE", cls: "is-elem-fire" },
   ice: { icon: "❄️", label: "ICE", cls: "is-elem-ice" },
@@ -745,6 +747,7 @@ export class CharacterStoreUI {
               ${slotOptions}
             </select>
           </label>
+          ${buildSaveBackupRowHTML({ compact: false })}
         </div>
         <div class="ib-controls-ref-card" data-controls-ref>
           <div class="ib-controls-ref-header">
@@ -802,6 +805,7 @@ export class CharacterStoreUI {
       this.audio?.playSFX?.("ui_tap");
       this.onAction("SWITCH_SAVE_SLOT", { slot });
     });
+    bindSaveBackupControls(backdrop, { onAction: this.onAction, audio: this.audio });
     backdrop.querySelector("[data-restart-bl1]")?.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_equip");
       this.optionsOpen = false;
