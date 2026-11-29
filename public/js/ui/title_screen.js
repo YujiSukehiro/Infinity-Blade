@@ -5,6 +5,7 @@
  */
 
 import { buildSaveBackupRowHTML, bindSaveBackupControls } from "./title_options_ui.js";
+import { deviceAssetStore } from "../engine/device_asset_store.js";
 
 export class TitleScreen {
   constructor({ onAction = () => {}, audio = null } = {}) {
@@ -142,7 +143,7 @@ export class TitleScreen {
     // Center Chiseled INFINITY BLADE Logo
     const logo = doc.createElement("img");
     logo.className = "ib-title-logo-img";
-    logo.src = "assets/ui/title_logo.png";
+    logo.src = deviceAssetStore.resolveAssetUrlSync("assets/ui/title_logo.png");
     logo.alt = "INFINITY BLADE";
 
     // Bottom Tap-to-Start OR Update 1.3 Mode Selector Bar

@@ -15,6 +15,7 @@
 
 import { Mat4, Quat, Vec3, clamp, intersectRayAABB, closestPointSegmentAABB } from "./math.js";
 import { MAX_SKIN_JOINTS } from "./pbr_shaders.js";
+import { deviceAssetStore } from "./device_asset_store.js";
 
 export { intersectRayAABB, closestPointSegmentAABB };
 
@@ -703,13 +704,9 @@ export function retargetSharedClipToParsed(srcAnim, sharedParsed, targetParsed) 
 }
 
 export async function fetchAndParseGLB(url) {
-  const resp = await fetch(url);
-  if (!resp.ok) {
-    throw new Error(`Failed to fetch GLB ${url}: HTTP ${resp.status}`);
-  }
   const slashIdx = url.lastIndexOf("/");
   const baseUrl = slashIdx >= 0 ? url.slice(0, slashIdx + 1) : "";
-  const buf = await resp.arrayBuffer();
+  const buf = await deviceAssetStore.fetchArrayBuffer(url);
   return parseGLB(buf, baseUrl);
 }
 

@@ -6,118 +6,139 @@
   },
   "mobileGpuConfig": {
     "isMobileFastPath": true,
-    "maxDpr": 1.5,
-    "hasComposer": false,
+    "maxDpr": 2,
+    "hasComposer": true,
+    "msaaSamples": 4,
     "hasGtaoPass": false,
-    "hasBloomPass": false,
+    "hasBloomPass": true,
     "hasSmaaPass": false,
-    "shadowMapWidth": 1024,
-    "antialiasContext": true,
-    "drawingBufferW": 1398,
-    "drawingBufferH": 645
+    "shadowMapWidth": 2048,
+    "drawingBufferW": 1864,
+    "drawingBufferH": 860,
+    "shaderWarmCount": 1
   },
-  "storyTransitionCheck": {
-    "telAfterDoubleTap": {
-      "activeArenaMeshes": 17,
-      "activeActorMeshes": 35,
-      "clonedMaterials": 9,
-      "disposedCount": 5,
-      "activeInstances": 3,
-      "cachedAssets": 11,
-      "evictedAssetCount": 1,
-      "activeRibbonMeshes": 0,
-      "isMobileFastPath": true,
-      "contextLostCount": 0,
-      "webglGeometries": 72,
-      "webglTextures": 120,
-      "webglPrograms": 43
-    },
-    "vowCutsceneState": {
-      "phase": "CUTSCENE",
-      "hasArena": true,
-      "hasSiris": true,
-      "instanceCount": 2,
-      "nonBlackPixelRatio": 0.993,
-      "emptySceneFrames": 0
-    }
-  },
-  "vramMarathon8Rooms": [
-    {
-      "node": "NODE_01",
-      "cachedAssets": 13,
-      "evictedAssetCount": 8,
-      "webglTextures": 134,
-      "webglGeometries": 89,
-      "emptySceneFrames": 0,
-      "contextLostCount": 0
-    },
-    {
-      "node": "NODE_02",
-      "cachedAssets": 15,
-      "evictedAssetCount": 12,
-      "webglTextures": 171,
-      "webglGeometries": 104,
-      "emptySceneFrames": 0,
-      "contextLostCount": 0
-    },
-    {
-      "node": "NODE_03A",
-      "cachedAssets": 11,
-      "evictedAssetCount": 17,
-      "webglTextures": 131,
-      "webglGeometries": 82,
-      "emptySceneFrames": 0,
-      "contextLostCount": 0
-    },
-    {
-      "node": "NODE_04",
-      "cachedAssets": 15,
-      "evictedAssetCount": 18,
-      "webglTextures": 159,
-      "webglGeometries": 104,
-      "emptySceneFrames": 0,
-      "contextLostCount": 0
-    },
-    {
-      "node": "NODE_05",
-      "cachedAssets": 15,
-      "evictedAssetCount": 22,
-      "webglTextures": 166,
-      "webglGeometries": 106,
-      "emptySceneFrames": 0,
-      "contextLostCount": 0
-    },
-    {
-      "node": "NODE_06",
-      "cachedAssets": 14,
-      "evictedAssetCount": 26,
-      "webglTextures": 149,
-      "webglGeometries": 93,
-      "emptySceneFrames": 0,
-      "contextLostCount": 0
-    },
-    {
-      "node": "NODE_10",
-      "cachedAssets": 15,
-      "evictedAssetCount": 29,
-      "webglTextures": 161,
-      "webglGeometries": 103,
-      "emptySceneFrames": 0,
-      "contextLostCount": 0
-    },
-    {
-      "node": "NODE_11",
-      "cachedAssets": 15,
-      "evictedAssetCount": 33,
-      "webglTextures": 160,
-      "webglGeometries": 100,
-      "emptySceneFrames": 0,
-      "contextLostCount": 0
-    }
-  ],
   "wirelessTelemetryEndpointVerified": {
-    "nodeId": "NODE_11",
     "isMobileFastPath": true,
     "clientIp": "127.0.0.1"
+  },
+  "onDeviceInstall": {
+    "supported": true,
+    "isNativeBundle": false,
+    "isFullyInstalled": true,
+    "installedFiles": 538,
+    "totalFiles": 538,
+    "installedBytes": 400944474,
+    "totalBytes": 400944474,
+    "percent": 100,
+    "packVersion": "ib1-ondevice-e9aa5c3865f0",
+    "deviceHits": 0,
+    "networkFetches": 8,
+    "installElapsedSec": 0.74
+  },
+  "offlineStoryTransitionCheck": {
+    "phase": "CUTSCENE",
+    "hasArena": true,
+    "hasSiris": true,
+    "nonBlackPixelRatio": 1,
+    "emptySceneFrames": 0,
+    "networkFetchesDelta": 0,
+    "deviceHitsDelta": 132
+  },
+  "offlineMarathonAndStore": {
+    "samples": [
+      {
+        "node": "NODE_01",
+        "loadMs": 578,
+        "cachedAssets": 13,
+        "evictedAssetCount": 8,
+        "webglTextures": 147,
+        "shaderWarmCount": 4,
+        "emptySceneFrames": 0,
+        "contextLostCount": 0
+      },
+      {
+        "node": "NODE_02",
+        "loadMs": 1759,
+        "cachedAssets": 15,
+        "evictedAssetCount": 12,
+        "webglTextures": 181,
+        "shaderWarmCount": 5,
+        "emptySceneFrames": 0,
+        "contextLostCount": 0
+      },
+      {
+        "node": "NODE_03A",
+        "loadMs": 870,
+        "cachedAssets": 11,
+        "evictedAssetCount": 17,
+        "webglTextures": 144,
+        "shaderWarmCount": 6,
+        "emptySceneFrames": 0,
+        "contextLostCount": 0
+      },
+      {
+        "node": "NODE_04",
+        "loadMs": 1154,
+        "cachedAssets": 15,
+        "evictedAssetCount": 18,
+        "webglTextures": 172,
+        "shaderWarmCount": 7,
+        "emptySceneFrames": 0,
+        "contextLostCount": 0
+      },
+      {
+        "node": "NODE_05",
+        "loadMs": 1268,
+        "cachedAssets": 15,
+        "evictedAssetCount": 22,
+        "webglTextures": 179,
+        "shaderWarmCount": 8,
+        "emptySceneFrames": 0,
+        "contextLostCount": 0
+      },
+      {
+        "node": "NODE_06",
+        "loadMs": 931,
+        "cachedAssets": 14,
+        "evictedAssetCount": 26,
+        "webglTextures": 162,
+        "shaderWarmCount": 9,
+        "emptySceneFrames": 0,
+        "contextLostCount": 0
+      },
+      {
+        "node": "NODE_10",
+        "loadMs": 1150,
+        "cachedAssets": 15,
+        "evictedAssetCount": 29,
+        "webglTextures": 174,
+        "shaderWarmCount": 10,
+        "emptySceneFrames": 0,
+        "contextLostCount": 0
+      },
+      {
+        "node": "NODE_11",
+        "loadMs": 1121,
+        "cachedAssets": 15,
+        "evictedAssetCount": 33,
+        "webglTextures": 173,
+        "shaderWarmCount": 11,
+        "emptySceneFrames": 0,
+        "contextLostCount": 0
+      }
+    ],
+    "blobIconCount": 54,
+    "voDecodedSec": 2.74,
+    "musicDecodedSec": 25.87,
+    "networkFetchesDelta": 0,
+    "deviceHitsDelta": 479,
+    "finalSnapshot": {
+      "cachedAssets": 15,
+      "evictedAssetCount": 37,
+      "webglTextures": 163,
+      "shaderWarmCount": 13,
+      "emptySceneFrames": 0,
+      "contextLostCount": 0
+    }
   }
 }
