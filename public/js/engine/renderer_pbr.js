@@ -962,6 +962,61 @@ export const TITAN_WEAPON_STAGES = {
 };
 
 export const CAMERA_MOTION_SCALES = Object.freeze([1.0, 0.5, 0.0]);
+export const BACK_SCABBARD_STOW_OFFSET = Object.freeze([-0.14, 0.28, -0.225]);
+export const BACK_SCABBARD_STOW_ANGLE_RAD = -2.52;
+
+let _sharedBackScabbardTemplates = null;
+function getSharedBackScabbardTemplates() {
+  if (_sharedBackScabbardTemplates) return _sharedBackScabbardTemplates;
+
+  // Hollow dark oiled-leather scabbard sheath (`10` radial segs open-ended = `20` tris)
+  const sleeveGeom = new THREE.CylinderGeometry(0.041, 0.033, 0.28, 10, 1, true);
+  sleeveGeom.userData = { ibSharedTemplate: true, ibScabbardTemplate: true };
+
+  // Antiqued bronze scabbard throat/locket collar (`4 x 8 x 2 = 64` tris)
+  const throatGeom = new THREE.TorusGeometry(0.045, 0.009, 4, 8);
+  throatGeom.rotateX(Math.PI * 0.5);
+  throatGeom.userData = { ibSharedTemplate: true, ibScabbardTemplate: true };
+
+  // Dark oiled-leather cross-baldric torso strap loop (`3 x 10 x 2 = 60` tris; total = `144 <= 180` tris!)
+  const baldricGeom = new THREE.TorusGeometry(0.182, 0.012, 3, 10);
+  baldricGeom.userData = { ibSharedTemplate: true, ibScabbardTemplate: true };
+
+  const countTris = (g) => (g.index ? g.index.count / 3 : g.attributes.position.count / 3);
+  const totalTriangles = countTris(sleeveGeom) + countTris(throatGeom) + countTris(baldricGeom);
+
+  const leatherMat = new THREE.MeshPhysicalMaterial({
+    name: "ib_scabbard_oiled_leather",
+    color: new THREE.Color(0x261d17),
+    roughness: 0.64,
+    metalness: 0.08,
+    sheen: 0.42,
+    sheenRoughness: 0.65,
+    sheenColor: new THREE.Color(0.28, 0.20, 0.15),
+    side: THREE.DoubleSide,
+  });
+  leatherMat.userData = { ibSharedTemplate: true, ibScabbardTemplate: true };
+
+  const bronzeMat = new THREE.MeshPhysicalMaterial({
+    name: "ib_scabbard_antiqued_bronze",
+    color: new THREE.Color(0xb88d4c),
+    roughness: 0.26,
+    metalness: 0.90,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.24,
+  });
+  bronzeMat.userData = { ibSharedTemplate: true, ibScabbardTemplate: true };
+
+  _sharedBackScabbardTemplates = {
+    sleeveGeom,
+    throatGeom,
+    baldricGeom,
+    leatherMat,
+    bronzeMat,
+    totalTriangles,
+  };
+  return _sharedBackScabbardTemplates;
+}
 
 export function resolveSystemReducedMotionScale() {
   try {
@@ -2587,6 +2642,12 @@ export class InfinityBladeRenderer {
           }
         }
       }
+      if (inst._backScabbardGroup) {
+        inst._backScabbardGroup.parent?.remove(inst._backScabbardGroup);
+        this._disposeThreeSubtree(inst._backScabbardGroup);
+        inst._backScabbardGroup = null;
+      }
+      inst._backScabbardMeta = null;
       if (inst._threeRoot) {
         inst._threeRoot.parent?.remove(inst._threeRoot);
         this._disposeThreeSubtree(inst._threeRoot);
@@ -3139,7 +3200,7 @@ export class InfinityBladeRenderer {
     };
 
     bodyRoot.traverse((obj) => {
-      if (!obj.isMesh || !obj.material || (shieldSubRoot && isInsideShield(obj))) return;
+      if (!obj.isMesh || !obj.material || obj.userData?.ibBackScabbardPart || (shieldSubRoot && isInsideShield(obj))) return;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       if (!active && mats.every((m) => !m?.userData?.ibEnrageMatCloned)) return;
 
@@ -3362,6 +3423,243 @@ export class InfinityBladeRenderer {
       this._reducedMotionScale = resolveSystemReducedMotionScale();
     }
     return this._reducedMotionScale;
+  }
+
+  /**
+   * Cycle 24: Mounts a lightweight (`144 <= 180` tris, pooled `ibSharedTemplate: true` geometries/materials)
+   * dark oiled-leather cross-baldric ring + hollow sheath + antiqued bronze scabbard throat/collar onto
+   * Siris's `ChestMount` aligned with the canonical `-2.52 rad` back-scabbard stow axis (`[-0.14, 0.28, -0.225]`).
+   */
+  _ensureBackScabbardBracket(actorEntry = "player") {
+    let inst = null;
+    if (actorEntry && typeof actorEntry === "object") {
+      if (actorEntry.parsed) inst = actorEntry;
+      else if (actorEntry.instance?.parsed) inst = actorEntry.instance;
+    }
+    if (!inst) {
+      inst = this._resolveActorForShieldDamage(actorEntry || "player");
+    }
+    if (!inst || !(inst.parsed?.skins?.length > 0)) return null;
+
+    const chestNodeIdx =
+      inst.nodeNameMap?.get?.("ChestMount") ??
+      inst.nodeNameMap?.get?.("Chest") ??
+      inst.nodeNameMap?.get?.("spine_03") ??
+      inst.nodeNameMap?.get?.("spine_02") ??
+      inst.resolveBoneNode("ChestMount", BONE_INDEX.CHEST);
+    const chestBoneName = inst.parsed.nodes[chestNodeIdx]?.name || "ChestMount";
+    inst._hasBackScabbard = true;
+
+    if (!this.useThreePipeline) {
+      const tpl = getSharedBackScabbardTemplates();
+      inst._backScabbardMeta = {
+        mounted: true,
+        mountBoneName: chestBoneName,
+        chestNodeIndex: chestNodeIdx,
+        triangleCount: tpl.totalTriangles,
+        localOffset: [...BACK_SCABBARD_STOW_OFFSET],
+        stowAngleRad: BACK_SCABBARD_STOW_ANGLE_RAD,
+      };
+      return inst._backScabbardMeta;
+    }
+
+    const rootObj = this._ensureThreeObjectForInstance(inst);
+    if (!rootObj) return null;
+
+    const chestBoneObj =
+      resolveThreeMountObject(inst._threeBoneByName, "chest", chestBoneName) ||
+      inst._threeBoneByName?.get?.("ChestMount") ||
+      inst._threeBoneByName?.get?.("Chest") ||
+      inst._threeBoneByName?.get?.("spine_03") ||
+      rootObj;
+
+    const tpl = getSharedBackScabbardTemplates();
+    if (!inst._backScabbardGroup || inst._backScabbardGroup._ibDisposed) {
+      const group = new THREE.Group();
+      group.name = "BackScabbardBracket";
+      group.userData = { ibBackScabbardRoot: true };
+      group.position.set(
+        BACK_SCABBARD_STOW_OFFSET[0],
+        BACK_SCABBARD_STOW_OFFSET[1],
+        BACK_SCABBARD_STOW_OFFSET[2]
+      );
+      group.rotation.set(0, 0, BACK_SCABBARD_STOW_ANGLE_RAD);
+
+      const sleeveMesh = new THREE.Mesh(tpl.sleeveGeom, tpl.leatherMat);
+      sleeveMesh.name = "ScabbardLeatherSleeve";
+      sleeveMesh.position.set(0, 0.235, 0);
+      sleeveMesh.castShadow = true;
+      sleeveMesh.receiveShadow = true;
+      sleeveMesh.userData = { ibBackScabbardPart: true };
+      group.add(sleeveMesh);
+
+      const throatMesh = new THREE.Mesh(tpl.throatGeom, tpl.bronzeMat);
+      throatMesh.name = "ScabbardBronzeThroatCollar";
+      throatMesh.position.set(0, 0.095, 0);
+      throatMesh.castShadow = true;
+      throatMesh.receiveShadow = true;
+      throatMesh.userData = { ibBackScabbardPart: true };
+      group.add(throatMesh);
+
+      const baldricMesh = new THREE.Mesh(tpl.baldricGeom, tpl.leatherMat);
+      baldricMesh.name = "ScabbardCrossBaldricRing";
+      baldricMesh.position.set(0.06, -0.06, 0.145);
+      baldricMesh.rotation.set(1.18, 0.42, 0.35);
+      baldricMesh.castShadow = true;
+      baldricMesh.receiveShadow = true;
+      baldricMesh.userData = { ibBackScabbardPart: true };
+      group.add(baldricMesh);
+
+      inst._backScabbardGroup = group;
+    }
+
+    if (inst._backScabbardGroup.parent !== chestBoneObj) {
+      chestBoneObj.add(inst._backScabbardGroup);
+    }
+    inst._backScabbardGroup.visible = Boolean(inst.visible);
+    inst._backScabbardMeta = {
+      mounted: true,
+      mountBoneName: chestBoneObj.name || chestBoneName,
+      chestNodeIndex: chestNodeIdx,
+      triangleCount: tpl.totalTriangles,
+      localOffset: [...BACK_SCABBARD_STOW_OFFSET],
+      stowAngleRad: BACK_SCABBARD_STOW_ANGLE_RAD,
+    };
+    return inst._backScabbardGroup;
+  }
+
+  /**
+   * Cycle 24: Returns live telemetry for Siris's diegetic 3D Back Scabbard Bracket on `ChestMount`,
+   * including stowed-in-throat alignment, persistent empty-scabbard combat visibility, and duplicate-weapon checks.
+   */
+  getBackScabbardTelemetry(actorId = "player") {
+    const inst = this._resolveActorForShieldDamage(actorId);
+    if (!inst || !this.instances.has(inst)) {
+      return {
+        actorMatched: false,
+        mounted: false,
+        visible: false,
+        mountBoneName: null,
+        triangleCount: 0,
+        localOffset: [...BACK_SCABBARD_STOW_OFFSET],
+        stowAngleRad: BACK_SCABBARD_STOW_ANGLE_RAD,
+        weaponState: "NONE",
+        isWeaponStowedOnBack: false,
+        isEmptyScabbardOnBack: false,
+        attachedWeaponCount: 0,
+        attachedWeaponMeshCount: 0,
+        duplicateWeaponMeshes: 0,
+        throatWorldPos: null,
+        bladeAlignmentDot: null,
+        throatToBladePassThroughDistMeters: null,
+      };
+    }
+
+    const urlLower = String(inst._assetRef?.url || "").toLowerCase();
+    const roleLower = String(inst.actorId || inst.role || "").toLowerCase();
+    const isKnight =
+      Boolean(inst._hasBackScabbard) ||
+      roleLower === "player" ||
+      roleLower === "siris" ||
+      roleLower === "knight" ||
+      roleLower === "hero" ||
+      urlLower.includes("siris_arm_");
+    if (isKnight && !inst._backScabbardGroup && !inst._backScabbardMeta) {
+      this._ensureBackScabbardBracket(inst);
+    }
+
+    inst.updateMatrices?.();
+    inst._threeRoot?.updateMatrixWorld?.(true);
+
+    const meta = inst._backScabbardMeta || null;
+    const scabbardGroup = inst._backScabbardGroup || null;
+    const mounted = Boolean(meta?.mounted && (!this.useThreePipeline || (scabbardGroup && scabbardGroup.parent && !scabbardGroup._ibDisposed)));
+    const visible = Boolean(mounted && inst.visible && (!scabbardGroup || scabbardGroup.visible));
+
+    const wpnAtt = inst.attachments?.get?.("weapon") || null;
+    const chestNodeIdx = meta?.chestNodeIndex ?? inst.resolveBoneNode("ChestMount", BONE_INDEX.CHEST);
+    const wpnBoneName = wpnAtt ? (inst.parsed.nodes[wpnAtt.boneNodeIndex]?.name || "") : "";
+    const isMountedOnChest =
+      Boolean(wpnAtt?.instance) &&
+      (wpnAtt.boneNodeIndex === chestNodeIdx || /chest|spine/i.test(wpnBoneName));
+    const isTransferring = Boolean(
+      wpnAtt?.transfer && wpnAtt.transfer.duration > 0 && wpnAtt.transfer.elapsed < wpnAtt.transfer.duration
+    );
+    const weaponState = !wpnAtt?.instance
+      ? "UNARMED"
+      : isTransferring
+        ? "TRANSFERRING"
+        : isMountedOnChest
+          ? "STOWED_IN_SCABBARD"
+          : "DRAWN_IN_HAND";
+    const isWeaponStowedOnBack = weaponState === "STOWED_IN_SCABBARD";
+    const isEmptyScabbardOnBack = Boolean(visible && !isMountedOnChest);
+
+    let attachedWeaponCount = wpnAtt?.instance ? 1 : 0;
+    let expectedWpnMeshes = 0;
+    let totalWpnMeshesInActorTree = 0;
+    const wpnRoot = wpnAtt?.instance?._threeRoot || null;
+    if (this.useThreePipeline && inst._threeRoot) {
+      const wpnMeshSet = new Set();
+      if (wpnRoot && typeof wpnRoot.traverse === "function") {
+        wpnRoot.traverse((o) => {
+          if (o.isMesh) {
+            expectedWpnMeshes++;
+            wpnMeshSet.add(o);
+          }
+        });
+      }
+      let wpnRootOccurrences = 0;
+      inst._threeRoot.traverse((o) => {
+        if (wpnRoot && o === wpnRoot) wpnRootOccurrences++;
+        if (o.isMesh && wpnMeshSet.has(o)) totalWpnMeshesInActorTree++;
+      });
+      if (wpnRoot) attachedWeaponCount = wpnRootOccurrences;
+    } else if (wpnAtt?.instance) {
+      expectedWpnMeshes = (wpnAtt.instance.parsed?.nodes || []).filter((n) => n.mesh != null).length;
+      totalWpnMeshesInActorTree = expectedWpnMeshes;
+    }
+    const duplicateWeaponMeshes = Math.max(
+      0,
+      totalWpnMeshesInActorTree - expectedWpnMeshes,
+      attachedWeaponCount > 1 ? attachedWeaponCount - 1 : 0
+    );
+
+    let throatWorldPos = null;
+    let bladeAlignmentDot = null;
+    let throatToBladePassThroughDistMeters = null;
+    if (this.useThreePipeline && scabbardGroup) {
+      scabbardGroup.updateMatrixWorld(true);
+      const throatVec = new THREE.Vector3(0, 0.095, 0).applyMatrix4(scabbardGroup.matrixWorld);
+      throatWorldPos = [throatVec.x, throatVec.y, throatVec.z];
+      const scabAxis = new THREE.Vector3(0, 1, 0).transformDirection(scabbardGroup.matrixWorld).normalize();
+      if (wpnRoot) {
+        wpnRoot.updateMatrixWorld(true);
+        const wpnAxis = new THREE.Vector3(0, 1, 0).transformDirection(wpnRoot.matrixWorld).normalize();
+        bladeAlignmentDot = Math.abs(scabAxis.dot(wpnAxis));
+        const bladeAtThroat = new THREE.Vector3(0, 0.095, 0).applyMatrix4(wpnRoot.matrixWorld);
+        throatToBladePassThroughDistMeters = throatVec.distanceTo(bladeAtThroat);
+      }
+    }
+
+    return {
+      actorMatched: true,
+      mounted,
+      visible,
+      mountBoneName: meta?.mountBoneName || null,
+      triangleCount: meta?.triangleCount || 0,
+      localOffset: meta?.localOffset ? [...meta.localOffset] : [...BACK_SCABBARD_STOW_OFFSET],
+      stowAngleRad: meta?.stowAngleRad ?? BACK_SCABBARD_STOW_ANGLE_RAD,
+      weaponState,
+      isWeaponStowedOnBack,
+      isEmptyScabbardOnBack,
+      attachedWeaponCount,
+      attachedWeaponMeshCount: totalWpnMeshesInActorTree,
+      duplicateWeaponMeshes,
+      throatWorldPos,
+      bladeAlignmentDot,
+      throatToBladePassThroughDistMeters,
+    };
   }
 
   /**
@@ -3774,6 +4072,22 @@ export class InfinityBladeRenderer {
 
       if (inst._threeMixer && !hitstopActive && scaledDt > 0) {
         inst._threeMixer.update(scaledDt);
+      }
+
+      // Cycle 24: Mount Siris's persistent 3D Back Scabbard Throat/Baldric Bracket on `ChestMount`!
+      if (isSkinnedActor) {
+        const roleLower = String(inst.actorId || inst.role || "").toLowerCase();
+        const urlLower = String(inst._assetRef?.url || "").toLowerCase();
+        const shouldMountBackScabbard =
+          Boolean(inst._hasBackScabbard) ||
+          roleLower === "player" ||
+          roleLower === "siris" ||
+          roleLower === "knight" ||
+          roleLower === "hero" ||
+          urlLower.includes("siris_arm_");
+        if (shouldMountBackScabbard && (inst.attachments.has("weapon") || inst._backScabbardGroup)) {
+          this._ensureBackScabbardBracket(inst);
+        }
       }
 
       // Update actor skeleton world matrices BEFORE attachment sync so `targetBoneObj.matrixWorld`

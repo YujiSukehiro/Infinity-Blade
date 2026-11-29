@@ -5410,6 +5410,469 @@ test('Cycle 23 Customizable Input Comfort Controls (Gamepad Deadzone, Rumble Mut
   game.destroy();
 });
 
+/* -------------------------------------------------------------------------- */
+/* Test 34: Cycle 24 Post-Duel Combat Craft Telemetry, S+..C Ranks & +15% Gold */
+/* -------------------------------------------------------------------------- */
+
+test('Cycle 24 Post-Duel Combat Craft Telemetry & Rank Evaluator (S+ Flawless / S / A / B / C + +15% Flawless Bonus Gold & Live Victory Wiring)', async () => {
+  const {
+    COMBAT_GRADE_TIERS,
+    computeDuelPerformanceReport,
+    CombatFSM,
+    DUEL_STATES,
+    FIXED_DT,
+  } = await import('../public/js/combat/combat_fsm.js');
+  const { DIR } = await import('../public/js/combat/gestures.js');
+  const {
+    InfinityBladeGame,
+    HeadlessSceneRenderer,
+  } = await import('../public/js/main.js');
+  const {
+    completePrologueNormal,
+  } = await import('../public/js/game/bloodlines.js');
+  const {
+    computeBattleGoldDrop,
+    computeBattleVictoryXP,
+    computePlayerTotals,
+  } = await import('../public/js/game/progression_xp.js');
+
+  // 1) Canonical Grade Tiers & `computeDuelPerformanceReport` unit matrix (`S+` Flawless, `S+` Mastery, `S`, `A`, `B`, `C`)
+  assert.deepEqual(COMBAT_GRADE_TIERS, ['S+', 'S', 'A', 'B', 'C']);
+  assert.equal(Object.isFrozen(COMBAT_GRADE_TIERS), true);
+
+  const sPlusFlawless = computeDuelPerformanceReport({
+    perfectParries: 3,
+    normalParries: 1,
+    dodgeBreaks: 2,
+    shieldBlocks: 1,
+    stabsLanded: 1,
+    clashWins: 1,
+    magicCasts: 1,
+    maxComboChain: 5,
+    damageTaken: 0,
+    duelDurationSec: 18.456,
+    baseGold: 200,
+  });
+  assert.equal(sPlusFlawless.grade, 'S+');
+  assert.equal(sPlusFlawless.gradeLabel, 'S+ FLAWLESS');
+  assert.equal(sPlusFlawless.flawlessVictory, true);
+  assert.equal(sPlusFlawless.perfectParries, 3);
+  assert.equal(sPlusFlawless.normalParries, 1);
+  assert.equal(sPlusFlawless.parries, 4);
+  assert.equal(sPlusFlawless.dodgeBreaks, 2);
+  assert.equal(sPlusFlawless.shieldBlocks, 1);
+  assert.equal(sPlusFlawless.stabsLanded, 1);
+  assert.equal(sPlusFlawless.clashWins, 1);
+  assert.equal(sPlusFlawless.magicCasts, 1);
+  assert.equal(sPlusFlawless.maxComboChain, 5);
+  assert.equal(sPlusFlawless.damageTaken, 0);
+  assert.equal(sPlusFlawless.duelDurationSec, 18.46);
+  assert.equal(sPlusFlawless.flawlessBonusGold, 30);
+  assert.equal(sPlusFlawless.totalGoldWithBonus, 230);
+
+  // `S+` Mastery (`masteryBreaks >= 3 && hitsTaken <= 1`, non-flawless -> `flawlessBonusGold === 0`)
+  const sPlusMastery = computeDuelPerformanceReport({
+    perfectParries: 2,
+    dodgeBreaks: 1,
+    hitsTaken: 1,
+    damageTaken: 28,
+    maxPlayerHP: 240,
+    duelDurationSec: 22.1,
+    baseGold: 200,
+  });
+  assert.equal(sPlusMastery.grade, 'S+');
+  assert.equal(sPlusMastery.gradeLabel, 'S+ RANK');
+  assert.equal(sPlusMastery.flawlessVictory, false);
+  assert.ok(sPlusMastery.masteryBreaks >= 3);
+  assert.equal(sPlusMastery.flawlessBonusGold, 0);
+
+  // `S` Rank (`hitsTaken <= 2`, strong parries / 4-hit combo, light damage)
+  const sRank = computeDuelPerformanceReport({
+    perfectParries: 1,
+    normalParries: 1,
+    maxComboChain: 4,
+    hitsTaken: 2,
+    damageTaken: 48,
+    maxPlayerHP: 240,
+    duelDurationSec: 25.0,
+    baseGold: 200,
+  });
+  assert.equal(sRank.grade, 'S');
+  assert.equal(sRank.gradeLabel, 'S RANK');
+  assert.equal(sRank.flawlessVictory, false);
+  assert.equal(sRank.flawlessBonusGold, 0);
+
+  // `A` Rank (`hitsTaken <= 3`, solid defensive/combo craft, moderate damage)
+  const aRank = computeDuelPerformanceReport({
+    normalParries: 1,
+    shieldBlocks: 2,
+    maxComboChain: 3,
+    hitsTaken: 3,
+    damageTaken: 96,
+    maxPlayerHP: 240,
+    duelDurationSec: 31.5,
+    baseGold: 200,
+  });
+  assert.equal(aRank.grade, 'A');
+  assert.equal(aRank.gradeLabel, 'A RANK');
+  assert.equal(aRank.flawlessBonusGold, 0);
+
+  // `B` Rank (`hitsTaken <= 5`, survival duel)
+  const bRank = computeDuelPerformanceReport({
+    shieldBlocks: 2,
+    maxComboChain: 2,
+    hitsTaken: 4,
+    damageTaken: 150,
+    maxPlayerHP: 240,
+    duelDurationSec: 38.0,
+    baseGold: 200,
+  });
+  assert.equal(bRank.grade, 'B');
+  assert.equal(bRank.gradeLabel, 'B RANK');
+  assert.equal(bRank.flawlessBonusGold, 0);
+
+  // `C` Rank (attrition win with heavy damage / 6+ hits taken)
+  const cRank = computeDuelPerformanceReport({
+    hitsTaken: 6,
+    damageTaken: 215,
+    maxPlayerHP: 240,
+    duelDurationSec: 46.2,
+    baseGold: 200,
+  });
+  assert.equal(cRank.grade, 'C');
+  assert.equal(cRank.gradeLabel, 'C RANK');
+  assert.equal(cRank.flawlessBonusGold, 0);
+
+  // 2) Live `CombatFSM` per-duel telemetry tracking (Perfect/Normal Parries, Dodge Break, Block, Stab, Clash Win, Magic, 5-Hit Ultra)
+  const fsm = new CombatFSM({
+    autoEngage: true,
+    skipIntro: true,
+    rng: () => 0.99, // deterministic (suppresses random Clash unless forced)
+    playerSpec: {
+      maxHP: 500,
+      currentHP: 500,
+      totalAttackStat: 20,
+      shieldHP: 20,
+      maxShieldHP: 20,
+      totalMagicStat: 5,
+      ring: { id: 'rng_01', spells: [{ spellId: 'fire', tier: 1 }] },
+    },
+    titanSpec: {
+      id: 'titan_01',
+      name: 'Craft Audit Knight',
+      level: 5,
+      maxHP: 900,
+      slashDamage: 30,
+      parriesRequiredToBreak: 1,
+    },
+  });
+
+  // (a) Perfect Parry (`ACTIVE_SWING`) + 5-Hit ULTRA Combo (`L -> R -> U -> D -> L`)
+  fsm.startTitanChain([
+    {
+      moveName: 'Audit Slash 1',
+      attackCategory: 'WEAPON_HEAVY',
+      clashChanceOnParry: 0,
+      trajectory: 'L -> R',
+      windupDurationSec: 0.62,
+      parryable: true,
+      isFinalChainPip: true,
+      triggersBreakOnDefense: { parry: true },
+    },
+  ]);
+  while (fsm.state === DUEL_STATES.TITAN_WINDUP) fsm.step(FIXED_DT);
+  assert.equal(fsm.state, DUEL_STATES.TITAN_ACTIVE_SWING);
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L });
+  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW);
+  assert.equal(fsm.metrics.perfectParries, 1);
+
+  const ultraSeq = [DIR.L, DIR.R, DIR.U, DIR.D, DIR.L];
+  for (const d of ultraSeq) {
+    while (fsm.hitstopTimerSec > 0 || !fsm.slashBuffer.canOffensiveCancel()) {
+      fsm.step(FIXED_DT);
+    }
+    fsm.handleIntent({ type: 'SLASH_SWIPE', dir: d });
+    fsm.step(FIXED_DT);
+  }
+  assert.equal(fsm.metrics.maxComboChain, 5);
+
+  // (b) Normal Parry (`LATE_WINDUP`)
+  while (fsm.state === DUEL_STATES.BREAK_STUN_WINDOW) fsm.step(FIXED_DT);
+  fsm.startTitanChain([
+    {
+      moveName: 'Audit Slash Late Windup',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'R -> L',
+      windupDurationSec: 0.60,
+      parryable: true,
+      isFinalChainPip: true,
+      triggersBreakOnDefense: { parry: true },
+    },
+  ]);
+  // Advance into late-windup parry zone (`stateTimerSec <= 0.08s`) while remaining in `TITAN_WINDUP`
+  while (fsm.state === DUEL_STATES.TITAN_WINDUP && fsm.stateTimerSec > 0.08) {
+    fsm.step(FIXED_DT);
+  }
+  assert.equal(fsm.state, DUEL_STATES.TITAN_WINDUP);
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R });
+  assert.equal(fsm.state, DUEL_STATES.BREAK_STUN_WINDOW);
+  assert.equal(fsm.metrics.normalParries, 1);
+
+  // (c) Dodge Break + Stab Reticle (`spawnsStabOnDodgeWhiff`)
+  while (fsm.state === DUEL_STATES.BREAK_STUN_WINDOW) fsm.step(FIXED_DT);
+  fsm.startTitanChain([
+    {
+      moveName: 'Audit Overhead Slam',
+      attackCategory: 'WEAPON_HEAVY',
+      trajectory: 'Up -> Down',
+      windupDurationSec: 0.62,
+      parryable: false,
+      isFinalChainPip: true,
+      triggersBreakOnDefense: { dodge: true },
+      spawnsStabOnDodgeWhiff: 'chest',
+    },
+  ]);
+  while (fsm.state === DUEL_STATES.TITAN_WINDUP) fsm.step(FIXED_DT);
+  fsm.handleIntent({ type: 'DODGE_START', side: 'LEFT' });
+  while (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) fsm.step(FIXED_DT);
+  assert.equal(fsm.state, DUEL_STATES.STAB_OPPORTUNITY);
+  assert.equal(fsm.metrics.dodgeBreaks, 1);
+  const reticle = fsm.stabManager.activeReticle;
+  fsm.handleIntent({ type: 'STAB_TAP', x: reticle.x, yUp: reticle.yUp });
+  assert.equal(fsm.metrics.stabsLanded, 1);
+  fsm.handleIntent({ type: 'DODGE_END', side: 'LEFT' });
+
+  // (d) Shield Block + Magic Cast + Clash Win
+  while (fsm.state === DUEL_STATES.BREAK_STUN_WINDOW) fsm.step(FIXED_DT);
+  fsm.startTitanChain([
+    {
+      moveName: 'Audit Blockable Strike',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.55,
+      parryable: true,
+      blockBehavior: 'BLOCKABLE',
+      shieldDrainPoints: 1,
+      isFinalChainPip: true,
+    },
+  ]);
+  fsm.handleIntent({ type: 'BLOCK_START' });
+  while (fsm.state === DUEL_STATES.TITAN_WINDUP || fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) {
+    fsm.step(FIXED_DT);
+  }
+  fsm.handleIntent({ type: 'BLOCK_END' });
+  assert.equal(fsm.metrics.shieldBlocks, 1);
+
+  // Magic Cast (`castPrimaryMagicSpell(0)`)
+  const magicRes = fsm.castPrimaryMagicSpell(0);
+  assert.equal(magicRes?.outcome, 'CAST_SUCCESS');
+  assert.equal(fsm.metrics.magicCasts, 1);
+  while (fsm.state === DUEL_STATES.MAGIC_CAST_EFFECT) fsm.step(FIXED_DT);
+
+  // Forced Sword Clash QTE Win (`clashChanceOnParry: 1.0`)
+  fsm.rng = () => 0.0;
+  fsm.clashCooldownSec = 0;
+  fsm.startTitanChain([
+    {
+      moveName: 'Audit Heavy Clash Cleave',
+      attackCategory: 'WEAPON_HEAVY',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.62,
+      parryable: true,
+      clashChanceOnParry: 1.0,
+      isFinalChainPip: true,
+    },
+  ]);
+  while (fsm.state === DUEL_STATES.TITAN_WINDUP) fsm.step(FIXED_DT);
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L });
+  assert.equal(fsm.state, DUEL_STATES.SWORD_CLASH_QTE);
+  for (let t = 0; t < 8 && fsm.state === DUEL_STATES.SWORD_CLASH_QTE; t += 1) {
+    fsm.handleIntent({ type: 'CLASH_TAP' });
+  }
+  assert.equal(fsm.metrics.clashWins, 1);
+
+  const liveFsmReport = fsm.getDuelPerformanceReport({ baseGold: 400 });
+  assert.equal(liveFsmReport.grade, 'S+');
+  assert.equal(liveFsmReport.flawlessVictory, true);
+  assert.equal(liveFsmReport.perfectParries, 2); // 1 parry break + 1 clash-initiating active parry
+  assert.equal(liveFsmReport.normalParries, 1);
+  assert.equal(liveFsmReport.dodgeBreaks, 1);
+  assert.equal(liveFsmReport.shieldBlocks, 1);
+  assert.equal(liveFsmReport.stabsLanded, 1);
+  assert.equal(liveFsmReport.clashWins, 1);
+  assert.equal(liveFsmReport.magicCasts, 1);
+  assert.equal(liveFsmReport.maxComboChain, 5);
+  assert.equal(liveFsmReport.damageTaken, 0);
+  assert.equal(liveFsmReport.flawlessBonusGold, 60);
+  assert.ok(liveFsmReport.duelDurationSec > 0);
+
+  // 3) Live `InfinityBladeGame` Flawless Victory (`+15%` Flawless Bonus Gold + `duelReport` to `VICTORY` UI + untouched 1/N XP)
+  const shownScreens = [];
+  const memStore = new Map();
+  const storage = {
+    getItem: (k) => (memStore.has(k) ? memStore.get(k) : null),
+    setItem: (k, v) => memStore.set(k, String(v)),
+    removeItem: (k) => memStore.delete(k),
+  };
+  const game = new InfinityBladeGame({
+    renderer: new HeadlessSceneRenderer(960, 540),
+    storageBackend: storage,
+  });
+  const noopProxy = new Proxy({}, { get: () => () => {} });
+  game.ui = {
+    combatHUD: noopProxy,
+    explorationHUD: noopProxy,
+    showScreen: (screen, payload) => shownScreens.push({ screen, payload }),
+    showAchievementToast() {},
+    setDodgeButtonScale() {},
+    setInputMode() {},
+  };
+
+  completePrologueNormal(game.slot, {});
+  await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
+  const goldBeforeFlawless = game.slot.gold;
+  const expectedBaseGold = computeBattleGoldDrop({
+    titanLevel: game.currentEncounterSpec.level,
+    overkillHits: 0,
+    bloodline: game.slot.bloodline,
+    ngPlusCycle: game.slot.ngPlusCycle,
+    goldPlusBonus: computePlayerTotals(game.slot).enchantments.goldBonus,
+  });
+  const expectedFlawlessBonus = Math.round(expectedBaseGold * 0.15);
+  assert.ok(expectedFlawlessBonus > 0);
+
+  // Parry and defeat `NODE_01` Titan cleanly with `0` damage taken!
+  game.combatFSM.titan.parriesRequiredToBreak = 1;
+  game.combatFSM.titan.hp = 10;
+  game.combatFSM.startTitanChain([
+    {
+      moveName: 'Flawless Finale Strike',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'L -> R',
+      windupDurationSec: 0.52,
+      parryable: true,
+      isFinalChainPip: true,
+      triggersBreakOnDefense: { parry: true },
+    },
+  ]);
+  while (game.combatFSM.state === DUEL_STATES.TITAN_WINDUP) {
+    game.stepFrame(FIXED_DT);
+  }
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L });
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R });
+  for (let i = 0; i < 200 && game.phase === 'COMBAT'; i += 1) {
+    game.stepFrame(FIXED_DT);
+  }
+  while (game.phase === 'VICTORY_SHEATHE') {
+    game.stepFrame(FIXED_DT);
+  }
+  await new Promise((r) => setTimeout(r, 10));
+
+  const lastReport = game.getLastDuelPerformanceReport();
+  assert.ok(lastReport, 'game.getLastDuelPerformanceReport() must return finalized duelReport');
+  assert.equal(lastReport.grade, 'S+');
+  assert.equal(lastReport.gradeLabel, 'S+ FLAWLESS');
+  assert.equal(lastReport.flawlessVictory, true);
+  assert.equal(lastReport.baseGold, expectedBaseGold);
+  assert.equal(lastReport.flawlessBonusGold, expectedFlawlessBonus);
+  assert.equal(
+    game.slot.gold - goldBeforeFlawless,
+    expectedBaseGold + expectedFlawlessBonus,
+    'Flawless Victory must award exact baseGold + Math.round(baseGold * 0.15) to slot.gold'
+  );
+
+  const victoryModalCall = shownScreens.find((s) => s.screen === 'VICTORY');
+  assert.ok(victoryModalCall, 'VICTORY modal must be shown');
+  assert.equal(victoryModalCall.payload.duelReport.grade, 'S+');
+  assert.equal(victoryModalCall.payload.duelReport.flawlessVictory, true);
+  assert.equal(victoryModalCall.payload.duelReport.flawlessBonusGold, expectedFlawlessBonus);
+  assert.equal(victoryModalCall.payload.goldEarned, expectedBaseGold + expectedFlawlessBonus);
+
+  // Verify canonical 1/N XP calculation was 100% untouched by Flawless Bonus Gold
+  const canonicalXp = computeBattleVictoryXP({
+    titanLevel: game.currentEncounterSpec.level,
+    battleDurationSec: game.combatFSM.battleTimeSec,
+    overkillHits: 0,
+    maxComboTierReached: game.combatFSM.comboTracker.maxComboTierReached,
+    shieldHPEnd: game.combatFSM.player.shieldHP,
+    maxShieldHP: game.combatFSM.player.maxShieldHP,
+    supersUsed: 0,
+    spellsCast: 0,
+    xpBonusMultiplier: 1.0,
+  });
+  assert.equal(victoryModalCall.payload.totalXp, canonicalXp.totalXP);
+
+  // 4) Non-flawless duel awards `0` flawlessBonusGold and grades below `S+ FLAWLESS`
+  shownScreens.length = 0;
+  await game.enterNode('NODE_02', { autoEngage: true, skipIntro: true });
+  const goldBeforeDamaged = game.slot.gold;
+  const expectedNode2BaseGold = computeBattleGoldDrop({
+    titanLevel: game.currentEncounterSpec.level,
+    overkillHits: 0,
+    bloodline: game.slot.bloodline,
+    ngPlusCycle: game.slot.ngPlusCycle,
+    goldPlusBonus: computePlayerTotals(game.slot).enchantments.goldBonus,
+  });
+
+  // Let Titan land 2 unblocked hits first, then parry & defeat
+  for (let h = 0; h < 2; h += 1) {
+    game.combatFSM.startTitanChain([
+      {
+        moveName: `Hit ${h + 1}`,
+        attackCategory: 'WEAPON_LIGHT',
+        trajectory: 'L -> R',
+        windupDurationSec: 0.45,
+        parryable: true,
+        isFinalChainPip: true,
+      },
+    ]);
+    while (
+      game.combatFSM.state === DUEL_STATES.TITAN_WINDUP ||
+      game.combatFSM.state === DUEL_STATES.TITAN_ACTIVE_SWING ||
+      game.combatFSM.state === DUEL_STATES.PLAYER_HIT_STAGGER
+    ) {
+      game.stepFrame(FIXED_DT);
+    }
+  }
+  assert.ok(game.combatFSM.metrics.damageTaken > 0);
+  game.combatFSM.titan.parriesRequiredToBreak = 1;
+  game.combatFSM.titan.hp = 10;
+  game.combatFSM.startTitanChain([
+    {
+      moveName: 'Damaged Finale Strike',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'R -> L',
+      windupDurationSec: 0.52,
+      parryable: true,
+      isFinalChainPip: true,
+      triggersBreakOnDefense: { parry: true },
+    },
+  ]);
+  while (game.combatFSM.state === DUEL_STATES.TITAN_WINDUP) {
+    game.stepFrame(FIXED_DT);
+  }
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R });
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L });
+  for (let i = 0; i < 200 && game.phase === 'COMBAT'; i += 1) {
+    game.stepFrame(FIXED_DT);
+  }
+  while (game.phase === 'VICTORY_SHEATHE') {
+    game.stepFrame(FIXED_DT);
+  }
+  await new Promise((r) => setTimeout(r, 10));
+
+  const damagedReport = game.getLastDuelPerformanceReport();
+  assert.equal(damagedReport.flawlessVictory, false);
+  assert.equal(damagedReport.flawlessBonusGold, 0);
+  assert.equal(
+    game.slot.gold - goldBeforeDamaged,
+    expectedNode2BaseGold,
+    'Non-flawless duel must award exact baseGold with 0 flawlessBonusGold'
+  );
+
+  game.destroy();
+});
+
 
 
 
