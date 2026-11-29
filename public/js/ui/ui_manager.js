@@ -24,6 +24,7 @@ import {
   applyStoreQuickFilter,
   formatCareerChronicle,
 } from "./character_store_ui.js";
+import { mountSaveSlotsModal } from "./title_options_ui.js";
 import { VictoryDefeatModals } from "./victory_defeat_modals.js";
 import { ArenaPvPHUD } from "./arena_pvp_hud.js";
 import { resolveIB1MusicTrack } from "../audio/webaudio_mixer.js";
@@ -241,6 +242,7 @@ export class UIManager {
     this.listeners = new Map();
     this._toastTimer = null;
     this._gamepadCleanup = null;
+    this._escapeCleanup = null;
     this._applyingAccessibility = false;
     this.accessibilityOptions = this._loadPersistedAccessibilityOptions(root);
 
@@ -261,7 +263,28 @@ export class UIManager {
       this._lastVictorySummary = summary;
       origShowVictory(summary);
       this._augmentVictoryRankSeal(summary);
+      this.syncAccessibleSemantics();
     };
+
+    // Cycle 27: Keep semantic ARIA labels, `role="dialog"` & `aria-pressed` synced on live sub-screen re-renders
+    const wrapRenderSync = (obj, methodName) => {
+      if (!obj || typeof obj[methodName] !== "function") return;
+      const orig = obj[methodName].bind(obj);
+      obj[methodName] = (...args) => {
+        const out = orig(...args);
+        this.syncAccessibleSemantics();
+        return out;
+      };
+    };
+    wrapRenderSync(this.titleScreen, "_render");
+    wrapRenderSync(this.explorationHUD, "_render");
+    wrapRenderSync(this.combatHUD, "_syncDOM");
+    wrapRenderSync(this.characterStoreUI, "_render");
+    wrapRenderSync(this.arenaHUD, "_render");
+    wrapRenderSync(this.cutscenePlayer, "_renderCutsceneLine");
+    wrapRenderSync(this.cutscenePlayer, "playCredits");
+    wrapRenderSync(this.modals, "_renderDefeat");
+    wrapRenderSync(this.modals, "_renderThroneChoice");
 
     if (this.root) {
       this.mount(this.root);
@@ -328,8 +351,17 @@ export class UIManager {
       this.setAccessibilityOptions(payload || {}, { fromSubScreenEvent: true });
     });
 
+    // Cycle 27: Ensure `OPEN_ACHIEVEMENTS` & `OPEN_SAVE_SLOTS` always mount accessible `role="dialog"` modals
+    this.on("OPEN_SAVE_SLOTS", (payload) => {
+      this.openSaveSlotsModal(payload || {});
+    });
+
+    const activeWin = doc?.defaultView || (typeof window !== "undefined" ? window : null);
+
     // Cycle 21: Bind window `gamepadconnected` / `gamepaddisconnected` events for live HUD adaptation & toast
-    this._bindGamepadEvents(doc?.defaultView || (typeof window !== "undefined" ? window : null));
+    this._bindGamepadEvents(activeWin);
+    // Cycle 27: Bind `Escape` key overlay/modal dismissal
+    this._bindEscapeEvents(activeWin);
     this.root.setAttribute?.("data-input-mode", this.inputMode);
     this._syncAccessibilityAttributes();
     this.combatHUD?.update?.({
@@ -342,6 +374,7 @@ export class UIManager {
       reducedMotionScale: this.accessibilityOptions.reducedMotionScale,
       subtitleSize: this.accessibilityOptions.subtitleSize,
     });
+    this.syncAccessibleSemantics();
 
     return this;
   }
@@ -579,6 +612,10 @@ export class UIManager {
       this._gamepadCleanup();
       this._gamepadCleanup = null;
     }
+    if (this._escapeCleanup) {
+      this._escapeCleanup();
+      this._escapeCleanup = null;
+    }
     if (!win?.addEventListener) return;
     const onConnected = (e) => {
       const id = e?.gamepad?.id || "";
@@ -722,6 +759,19 @@ export class UIManager {
     if (wildcard) {
       for (const fn of wildcard) fn(action, payload);
     }
+    if (action === "OPEN_ACHIEVEMENTS" && this.root) {
+      const existingAch = this.root.querySelector?.("[data-achievements-modal]");
+      if (existingAch) {
+        existingAch.setAttribute?.("role", "dialog");
+        existingAch.setAttribute?.("aria-modal", "true");
+        if (!existingAch.getAttribute?.("aria-label")) {
+          existingAch.setAttribute?.("aria-label", "Achievements");
+        }
+        this.syncAccessibleSemantics();
+      } else if (!wildcard || wildcard.size === 0) {
+        this.openAchievementsModal(payload || {});
+      }
+    }
   }
 
   /**
@@ -792,6 +842,307 @@ export class UIManager {
       default:
         break;
     }
+    this.syncAccessibleSemantics();
+  }
+
+  /**
+   * Cycle 27: Audits & stamps semantic ARIA landmarks (`role="dialog"`, `aria-modal="true"`),
+   * `aria-pressed` toggle states, and fallback `aria-label` accessible names across all mounted controls.
+   */
+  syncAccessibleSemantics() {
+    if (!this.root) return;
+
+    // 1. Modal dialog landmarks (`Pause`, `Options`, `Save Slots`, `Achievements`, `Victory`, `Defeat`)
+    const pauseBackdrop = this.combatHUD?.nodes?.pauseHost?.querySelector?.(".ib-modal-backdrop");
+    if (pauseBackdrop) {
+      pauseBackdrop.setAttribute("role", "dialog");
+      pauseBackdrop.setAttribute("aria-modal", "true");
+      pauseBackdrop.setAttribute("aria-label", "Combat Paused");
+    }
+
+    const optBackdrop = this.characterStoreUI?.el?.querySelector?.("[data-options-modal], .ib-modal-backdrop");
+    if (optBackdrop) {
+      optBackdrop.setAttribute("role", "dialog");
+      optBackdrop.setAttribute("aria-modal", "true");
+      if (!optBackdrop.getAttribute("aria-label")) {
+        optBackdrop.setAttribute("aria-label", "Options and Lineage Settings");
+      }
+    }
+
+    if (this.modals?.el && !this.modals.el.classList.contains("is-hidden")) {
+      const modBackdrop = this.modals.el.querySelector(".ib-modal-backdrop");
+      if (modBackdrop && (this.modals.mode === "VICTORY" || this.modals.mode === "DEFEAT")) {
+        modBackdrop.setAttribute("role", "dialog");
+        modBackdrop.setAttribute("aria-modal", "true");
+        modBackdrop.setAttribute(
+          "aria-label",
+          this.modals.mode === "VICTORY" ? "Battle Victory Summary" : "Battle Defeat"
+        );
+      }
+    }
+
+    const achModal = this.root.querySelector?.("[data-achievements-modal]");
+    if (achModal) {
+      achModal.setAttribute("role", "dialog");
+      achModal.setAttribute("aria-modal", "true");
+      if (!achModal.getAttribute("aria-label")) {
+        achModal.setAttribute("aria-label", "Achievements");
+      }
+    }
+
+    const slotsModal = this.root.querySelector?.("[data-save-slots-modal]");
+    if (slotsModal) {
+      slotsModal.setAttribute("role", "dialog");
+      slotsModal.setAttribute("aria-modal", "true");
+      if (!slotsModal.getAttribute("aria-label")) {
+        slotsModal.setAttribute("aria-label", "5-Slot Bloodline Save Selector");
+      }
+    }
+
+    // 2. Sync `aria-pressed` on Arena Titan picker cards, Credits `2x FF`, & Exploration `!` inspect toggle
+    const titanCards = this.arenaHUD?.el?.querySelectorAll?.("[data-pick-titan]") || [];
+    for (const card of titanCards) {
+      const isSel = card.classList.contains("is-selected");
+      card.setAttribute("aria-pressed", isSel ? "true" : "false");
+    }
+
+    const ffBtn = this.cutscenePlayer?.el?.querySelector?.("[data-credits-ff]");
+    if (ffBtn) {
+      const isFast = this.cutscenePlayer.creditsSpeed === 2 || ffBtn.classList.contains("ib-btn-gold");
+      ffBtn.setAttribute("aria-pressed", isFast ? "true" : "false");
+      if (!ffBtn._ibAriaSynced) {
+        ffBtn._ibAriaSynced = true;
+        ffBtn.addEventListener("click", () => {
+          const nowFast = this.cutscenePlayer.creditsSpeed === 2 || ffBtn.classList.contains("ib-btn-gold");
+          ffBtn.setAttribute("aria-pressed", nowFast ? "true" : "false");
+        });
+      }
+    }
+
+    const inspBtn = this.explorationHUD?.el?.querySelector?.(".ib-inspect-btn");
+    if (inspBtn) {
+      inspBtn.setAttribute("aria-pressed", this.explorationHUD.inspectOpen ? "true" : "false");
+      if (!inspBtn.getAttribute("aria-label")) {
+        inspBtn.setAttribute("aria-label", "Toggle Area Info");
+      }
+    }
+
+    // 3. Throne Choice & Exploration diegetic world nodes -> semantic keyboard focusability
+    const worldNodes = this.root.querySelectorAll?.(".ib-world-node") || [];
+    for (const wn of worldNodes) {
+      if (!wn.getAttribute("role")) wn.setAttribute("role", "button");
+      if (!wn.getAttribute("tabindex")) wn.setAttribute("tabindex", "0");
+    }
+
+    // 4. Guarantee ZERO unlabeled `<button>` elements across all 14 screens
+    const allButtons = this.root.querySelectorAll?.("button") || [];
+    for (const btn of allButtons) {
+      const existingAria = (btn.getAttribute?.("aria-label") || "").trim();
+      if (existingAria.length > 0) continue;
+      const directText = String(btn.textContent || "").trim();
+      if (directText.length > 0) continue;
+      const titleHint = String(btn.title || btn.getAttribute?.("title") || "").trim();
+      if (titleHint.length > 0) {
+        btn.setAttribute("aria-label", titleHint);
+        continue;
+      }
+      if (btn.classList?.contains("ib-top-sword-notch")) {
+        btn.setAttribute("aria-label", "Open Inventory and Character");
+      } else if (btn.hasAttribute?.("data-pause-btn")) {
+        btn.setAttribute("aria-label", "Pause Combat");
+      } else if (btn.hasAttribute?.("data-super-btn")) {
+        btn.setAttribute("aria-label", "Trigger Super Attack");
+      } else if (btn.hasAttribute?.("data-magic-btn")) {
+        btn.setAttribute("aria-label", "Open Magic Rune Canvas");
+      } else {
+        btn.setAttribute("aria-label", "Action Button");
+      }
+    }
+  }
+
+  openAchievementsModal({ achievements = null } = {}) {
+    if (!this.root?.ownerDocument) return null;
+    this.closeAchievementsModal();
+    const doc = this.root.ownerDocument;
+
+    const backdrop = doc.createElement("div");
+    backdrop.className = "ib-modal-backdrop ib-interactive";
+    backdrop.setAttribute("data-achievements-modal", "1");
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", "Game Center Achievements");
+
+    const card = doc.createElement("div");
+    card.className = "ib-panel ib-panel-gold ib-modal-card";
+    card.style.maxWidth = "600px";
+
+    const title = doc.createElement("div");
+    title.className = "ib-dialog-title";
+    title.textContent = "GAME CENTER ACHIEVEMENTS (15)";
+
+    const listWrap = doc.createElement("div");
+    listWrap.className = "ib-achievements-list";
+    const items =
+      Array.isArray(achievements) && achievements.length > 0
+        ? achievements
+        : Array.from({ length: 15 }, (_, idx) => ({
+            id: `ach_${String(idx + 1).padStart(2, "0")}`,
+            title: `Achievement ${idx + 1}`,
+            points: 20,
+            unlocked: idx < (this.titleScreen?.state?.unlockedAchievementCount || 0),
+          }));
+
+    for (const ach of items) {
+      const row = doc.createElement("div");
+      row.className = `ib-ach-modal-row${ach.unlocked ? " is-unlocked" : ""}`;
+      row.textContent = `${ach.unlocked ? "🏆" : "•"} ${ach.title} (${ach.points || 10}G)`;
+      listWrap.appendChild(row);
+    }
+
+    const closeBtn = doc.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "ib-btn ib-btn-gold";
+    closeBtn.setAttribute("data-close-achievements", "true");
+    closeBtn.setAttribute("aria-label", "Close Achievements Dialog");
+    closeBtn.textContent = "CLOSE";
+    closeBtn.addEventListener("click", () => {
+      this.audio?.playSFX?.("ui_tap");
+      this.closeAchievementsModal();
+      this.emit("CLOSE_ACHIEVEMENTS", {});
+    });
+
+    const footer = doc.createElement("div");
+    footer.style.cssText = "display:flex;justify-content:center;margin-top:8px;";
+    footer.appendChild(closeBtn);
+
+    card.append(title, listWrap, footer);
+    backdrop.appendChild(card);
+    this.root.appendChild(backdrop);
+    this.syncAccessibleSemantics();
+    return backdrop;
+  }
+
+  closeAchievementsModal() {
+    const existing = this.root?.querySelector?.("[data-achievements-modal]");
+    if (existing) {
+      existing.remove();
+      return true;
+    }
+    return false;
+  }
+
+  openSaveSlotsModal({ slots = null, activeSlot = null } = {}) {
+    if (!this.root?.ownerDocument) return null;
+    this.closeSaveSlotsModal();
+    const doc = this.root.ownerDocument;
+    const resolvedActive = Number(activeSlot ?? this.characterStoreUI?.state?.activeSlot ?? 1) || 1;
+    let resolvedSlots = slots || this.characterStoreUI?.state?.saveSlotsSummary || null;
+    if ((!resolvedSlots || !resolvedSlots.length) && typeof this.saveSystem?.listSlots === "function") {
+      resolvedSlots = this.saveSystem.listSlots().map((sl) => ({
+        slot: sl.slotIndex + 1,
+        label: sl.exists
+          ? `Slot ${sl.slotIndex + 1} — BL ${sl.bloodline} • LVL ${sl.level}`
+          : `Slot ${sl.slotIndex + 1} — Empty`,
+      }));
+    }
+
+    const modal = mountSaveSlotsModal(doc, {
+      slots: resolvedSlots,
+      activeSlot: resolvedActive,
+      audio: this.audio,
+      onAction: (act, p) => this.emit(act, p),
+      onSelectSlot: (slotNum) => {
+        this.characterStoreUI?.update?.({ activeSlot: slotNum });
+        this.titleScreen?.update?.({ activeSlot: slotNum });
+        this.closeSaveSlotsModal();
+        this.emit("SWITCH_SAVE_SLOT", { slot: slotNum });
+      },
+      onClose: () => {
+        this.closeSaveSlotsModal();
+        this.emit("CLOSE_SAVE_SLOTS", {});
+      },
+    });
+    this.root.appendChild(modal);
+    this.syncAccessibleSemantics();
+    return modal;
+  }
+
+  closeSaveSlotsModal() {
+    const existing = this.root?.querySelector?.("[data-save-slots-modal]");
+    if (existing) {
+      existing.remove();
+      return true;
+    }
+    return false;
+  }
+
+  _bindEscapeEvents(win) {
+    if (this._escapeCleanup) {
+      this._escapeCleanup();
+      this._escapeCleanup = null;
+    }
+    if (!win?.addEventListener) return;
+    const onKeyDown = (e) => {
+      if (!e || (e.key !== "Escape" && e.code !== "Escape")) return;
+      const hasGameOrchestrator =
+        this.listeners.has("*") && (this.listeners.get("*")?.size || 0) > 0;
+      const hasSaveSlotsModal = Boolean(this.root?.querySelector?.("[data-save-slots-modal]"));
+      const hasStoreOptionsOpen =
+        this.activeScreen === UI_SCREENS.CHARACTER_STORE && Boolean(this.characterStoreUI?.optionsOpen);
+
+      if (hasGameOrchestrator && !hasSaveSlotsModal && !hasStoreOptionsOpen) {
+        // Defer standard Combat Pause / Store Close / Achievements Close to `main.js` `PAUSE_TAP` so zero double-toggle occurs
+        return;
+      }
+      const handled = this.handleEscapeKey(e);
+      if (handled) {
+        e.preventDefault?.();
+        e.stopImmediatePropagation?.();
+      }
+    };
+    win.addEventListener("keydown", onKeyDown, true);
+    this._escapeCleanup = () => win.removeEventListener?.("keydown", onKeyDown, true);
+  }
+
+  handleEscapeKey() {
+    if (!this.root) return null;
+
+    if (this.closeAchievementsModal()) {
+      this.audio?.playSFX?.("ui_tap");
+      this.emit("CLOSE_ACHIEVEMENTS", {});
+      return "CLOSED_ACHIEVEMENTS";
+    }
+
+    if (this.closeSaveSlotsModal()) {
+      this.audio?.playSFX?.("ui_tap");
+      this.emit("CLOSE_SAVE_SLOTS", {});
+      return "CLOSED_SAVE_SLOTS";
+    }
+
+    if (this.activeScreen === UI_SCREENS.CHARACTER_STORE && this.characterStoreUI?.optionsOpen) {
+      this.audio?.playSFX?.("ui_tap");
+      this.characterStoreUI.optionsOpen = false;
+      this.characterStoreUI._render();
+      this.emit("CLOSE_OPTIONS", {});
+      return "CLOSED_OPTIONS";
+    }
+
+    if (this.activeScreen === UI_SCREENS.CHARACTER_STORE) {
+      this.audio?.playSFX?.("ui_tap");
+      this.showScreen(UI_SCREENS.EXPLORATION, { autoMusic: false });
+      this.emit("CLOSE_CHARACTER_HUB", {});
+      return "CLOSED_STORE_TO_EXPLORATION";
+    }
+
+    if (this.activeScreen === UI_SCREENS.COMBAT && this.combatHUD) {
+      this.audio?.playSFX?.("ui_tap");
+      this.combatHUD.pauseModalOpen = !this.combatHUD.pauseModalOpen;
+      this.combatHUD._syncDOM();
+      this.emit(this.combatHUD.pauseModalOpen ? "PAUSE_COMBAT" : "RESUME_COMBAT", {});
+      return this.combatHUD.pauseModalOpen ? "OPENED_COMBAT_PAUSE" : "RESUMED_COMBAT";
+    }
+
+    return null;
   }
 
   showAchievementToast(title, points = 10) {
@@ -931,6 +1282,10 @@ export class UIManager {
     if (this._gamepadCleanup) {
       this._gamepadCleanup();
       this._gamepadCleanup = null;
+    }
+    if (this._escapeCleanup) {
+      this._escapeCleanup();
+      this._escapeCleanup = null;
     }
     this.titleScreen.destroy();
     this.cutscenePlayer.destroy();

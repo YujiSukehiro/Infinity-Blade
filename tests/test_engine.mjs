@@ -3029,3 +3029,40 @@ test("Cycle 26: Generational Bloodline 4-Atmospheres 2x2 Showcase Sheet (pairwis
   );
   assert.ok(rep.summary.minAmbientReadability >= 0.28);
 });
+
+test("Cycle 27: Master 3x2 (3840x1620 UHD) 6-Pillar 12-Hour Quality Benchmark Showcase & cross-pillar telemetry lock", async () => {
+  const pngPath = path.join(WORKSPACE, "build/previews/iter27_12h_6pillar_master_showcase.png");
+  const jsonPath = path.join(WORKSPACE, "build/audits/iter_27_12h_6pillar_showcase_report.json");
+
+  assert.ok(fs.existsSync(pngPath), "Missing iter27_12h_6pillar_master_showcase.png");
+  assert.ok(fs.existsSync(jsonPath), "Missing iter_27_12h_6pillar_showcase_report.json");
+  assert.ok(fs.statSync(pngPath).size > 1_200_000, "UHD 3840x1620 6-Pillar Master Showcase PNG must be >1.2MB");
+
+  // Verify PNG binary header exact 3840 x 1620 UHD resolution
+  const pngHeader = fs.readFileSync(pngPath).subarray(0, 24);
+  assert.equal(pngHeader.readUInt32BE(16), 3840, "PNG IHDR width must equal 3840");
+  assert.equal(pngHeader.readUInt32BE(20), 1620, "PNG IHDR height must equal 1620");
+
+  const rep = JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
+  assert.equal(rep.cycle, 27);
+  assert.equal(rep.grid, "3x2");
+  assert.deepEqual(rep.sheetResolution, [3840, 1620]);
+  assert.equal(rep.summary.allPillarsVerified, true);
+  assert.equal(rep.summary.pillarsCount, 6);
+  assert.equal(rep.pillars.length, 6);
+  assert.ok(rep.summary.overallBlindCriticScore100 >= 97.1);
+  assert.ok(rep.summary.maxSurfaceHighlightClipPct <= 1.2);
+  assert.ok(rep.summary.clipsAudited >= 2680);
+  assert.ok(rep.summary.maxArmorStretchRatio <= 1.85);
+  assert.ok(rep.summary.minBloodlinePairwiseLabDistance >= 14.0);
+  assert.equal(rep.summary.modularPairingsAudited, 1116);
+  assert.equal(rep.summary.shopIconsAudited, 156);
+  assert.equal(rep.summary.cutscenesVerified, 18);
+  assert.equal(rep.summary.voiceLinesVerified, 33);
+
+  for (const p of rep.pillars) {
+    assert.deepEqual(p.cellSize, [1280, 752]);
+    assert.ok(p.meanSrgbLum >= 0.12 && p.meanSrgbLum <= 0.72, `Pillar ${p.pillarId} meanSrgbLum out of range: ${p.meanSrgbLum}`);
+    assert.ok(p.laplacianSharpness > 8.0, `Pillar ${p.pillarId} laplacianSharpness too soft: ${p.laplacianSharpness}`);
+  }
+});

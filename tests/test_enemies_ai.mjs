@@ -1049,4 +1049,280 @@ test('15. Cycle 26 Remastered 7x4=28 Equipped Titans Roster (`iter06_all_28_tita
   }
 });
 
+test('16. Cycle 27 Exhaustive >2,000-Strike (28 Titans x 16 Chains x BL 1..50 x Survivor Wave 1..25 x Enrage) Human-Fairness & Stat-Sanity Proof', () => {
+  const HUMAN_CHOICE_LATENCY_MS = 250.0;
+  const MIN_HUMAN_EXECUTION_WINDOW_MS = 170.0; // 420ms - 250ms = 170ms physical swipe/tap budget
+  const FLOOR_LIGHT_MS = 420.0;
+  const FLOOR_KICK_BASH_MS = 520.0;
+  const FLOOR_UNBLOCKABLE_HEAVY_MS = 620.0;
+  const EPS = 1e-6;
+
+  function collectReachableChainIds(titan) {
+    const chainSet = new Set([
+      ...(titan.combatProfile.normalChains || []),
+      ...(titan.combatProfile.furyChains || []),
+    ]);
+    // Disarmable RIG_D_GIANT Titans (#22, #23, #24) also unlock Stage-1 D2 & Stage-2 D3 mid-duel
+    if (titan.combatProfile.disarmable) {
+      chainSet.add('D2');
+      chainSet.add('D3');
+    }
+    return [...chainSet];
+  }
+
+  function assertStrikeHumanFairness(ai, chain, strikeIdx, contextLabel) {
+    ai.activeChain = chain;
+    ai._beginStrikeWindup(strikeIdx);
+    const strike = chain.strikes[strikeIdx];
+    const windupSec = ai.currentStrikeTotalWindupSec;
+    const windupMs = windupSec * 1000.0;
+
+    assert.ok(
+      Number.isFinite(windupMs) && windupMs > 0,
+      `${contextLabel}: non-finite windupMs=${windupMs}`
+    );
+
+    // Exact parity between controller windup and pure computeHumanFairWindupSec
+    const pureSec = computeHumanFairWindupSec(strike, ai.getEffectiveSpeedScalar(), strikeIdx === 0);
+    assert.ok(
+      Math.abs(windupSec - pureSec) < 1e-9,
+      `${contextLabel}: controller windup ${windupSec}s !== computeHumanFairWindupSec ${pureSec}s`
+    );
+
+    // 1. Universal light-strike floor (>= 420ms) & physical execution window (>= 170ms after 250ms visual-choice latency)
+    assert.ok(
+      windupMs + EPS >= FLOOR_LIGHT_MS,
+      `${contextLabel} (${strike.name}): windup ${windupMs.toFixed(2)}ms violated ${FLOOR_LIGHT_MS}ms light reaction floor`
+    );
+    const executionWindowMs = windupMs - HUMAN_CHOICE_LATENCY_MS;
+    assert.ok(
+      executionWindowMs + EPS >= MIN_HUMAN_EXECUTION_WINDOW_MS,
+      `${contextLabel} (${strike.name}): execution window ${executionWindowMs.toFixed(2)}ms < ${MIN_HUMAN_EXECUTION_WINDOW_MS}ms`
+    );
+
+    // 2. Kick / Punch / Shield-Bash / Unparryable body-attack floor (>= 520ms)
+    const isKickOrBashOrBody =
+      strike.attackCategory === 'BODY_KICK_STOMP' ||
+      strike.attackCategory === 'BODY_PUNCH_SWEEP' ||
+      strike.attackCategory === 'SHIELD_BASH' ||
+      strike.attackCategory === 'GRAB_BITE' ||
+      !strike.parryable;
+    if (isKickOrBashOrBody) {
+      assert.ok(
+        windupMs + EPS >= FLOOR_KICK_BASH_MS,
+        `${contextLabel} (${strike.name}): body/kick/bash windup ${windupMs.toFixed(2)}ms < ${FLOOR_KICK_BASH_MS}ms`
+      );
+    }
+
+    // 3. Unblockable guard-crush / heavy slam finisher floor (>= 620ms)
+    const isUnblockableOrHeavySlam =
+      strike.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE' ||
+      (strike.attackCategory === 'WEAPON_HEAVY' && (strike.triggersBlockBreakOnFinal || strike.windupMs >= 640));
+    if (isUnblockableOrHeavySlam) {
+      assert.ok(
+        windupMs + EPS >= FLOOR_UNBLOCKABLE_HEAVY_MS,
+        `${contextLabel} (${strike.name}): unblockable/heavy windup ${windupMs.toFixed(2)}ms < ${FLOOR_UNBLOCKABLE_HEAVY_MS}ms`
+      );
+    }
+
+    // 4. Every strike must admit at least one deterministic human defense (Parry, Dodge, or Shield Block)
+    const hasParry = Boolean(strike.parryable && strike.canonicalParryDir);
+    const hasDodge = Array.isArray(strike.validDodges) && strike.validDodges.length > 0;
+    const hasBlock = strike.blockBehavior === 'BLOCKABLE';
+    assert.ok(
+      hasParry || hasDodge || hasBlock,
+      `${contextLabel} (${strike.name}): unwinnable strike with 0 valid player defenses`
+    );
+
+    return windupMs;
+  }
+
+  let totalStrikeEvaluations = 0;
+  let globalMinLightWindupMs = Infinity;
+  let globalMinKickBashWindupMs = Infinity;
+  let globalMinUnblockableWindupMs = Infinity;
+  let globalMinExecutionWindowMs = Infinity;
+  const chainsCovered = new Set();
+
+  const updateTrackers = (strike, windupMs) => {
+    totalStrikeEvaluations += 1;
+    globalMinLightWindupMs = Math.min(globalMinLightWindupMs, windupMs);
+    globalMinExecutionWindowMs = Math.min(globalMinExecutionWindowMs, windupMs - HUMAN_CHOICE_LATENCY_MS);
+    if (!strike.parryable || strike.attackCategory !== 'WEAPON_LIGHT') {
+      if (
+        strike.attackCategory === 'BODY_KICK_STOMP' ||
+        strike.attackCategory === 'BODY_PUNCH_SWEEP' ||
+        strike.attackCategory === 'SHIELD_BASH' ||
+        strike.attackCategory === 'GRAB_BITE' ||
+        !strike.parryable
+      ) {
+        globalMinKickBashWindupMs = Math.min(globalMinKickBashWindupMs, windupMs);
+      }
+    }
+    if (strike.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE') {
+      globalMinUnblockableWindupMs = Math.min(globalMinUnblockableWindupMs, windupMs);
+    }
+  };
+
+  // Part A: All 28 Titans x All Reachable Chains (16/16 chains covered) x BL [1, 10, 25, 50, -1, -10] x [Normal, Enraged/Overdrive/Phase-2]
+  const bloodlinesToAudit = [1, 10, 25, 50, -1, -10];
+  for (const titan of TITANS_DB) {
+    const chainIds = collectReachableChainIds(titan);
+    assert.ok(chainIds.length >= 1, `${titan.id} must have >=1 reachable attack chain`);
+
+    for (const bl of bloodlinesToAudit) {
+      for (const enragedMode of [false, true]) {
+        const ai = new EnemyAIController(titan.id, {
+          bloodline: bl,
+          encounterIndex: 6,
+          ngPlusCycle: bl === 50 ? 5 : 0,
+          godKingKills: titan.id === 'titan_07' && enragedMode ? 3 : 0,
+          playerStats: titan.id === 'titan_08' ? { level: 250, maxHp: 64000, baseSlashDmg: 4200 } : null,
+          seed: 100 + titan.index,
+        });
+
+        if (enragedMode) {
+          ai.hp = Math.max(1, Math.floor(ai.maxHp * 0.18));
+          ai.isEnraged = true;
+          if (titan.id === 'titan_07') {
+            ai.raidriarPhase = 2;
+          }
+          if (titan.id === 'titan_28') {
+            assert.equal(ai.isMechOverdrive, true, 'titan_28 must activate isMechOverdrive when enraged');
+          }
+        }
+
+        const speedScalar = ai.getEffectiveSpeedScalar();
+        assert.ok(Number.isFinite(speedScalar) && speedScalar > 0 && speedScalar <= 1.55 + EPS);
+
+        for (const cid of chainIds) {
+          const chain = ATTACK_CHAINS[cid];
+          assert.ok(chain, `Unknown chain ${cid} on ${titan.id}`);
+          chainsCovered.add(cid);
+          for (let sIdx = 0; sIdx < chain.strikes.length; sIdx += 1) {
+            const wMs = assertStrikeHumanFairness(
+              ai,
+              chain,
+              sIdx,
+              `${titan.id}[BL=${bl},enraged=${enragedMode}]::${cid}#${sIdx + 1}`
+            );
+            updateTrackers(chain.strikes[sIdx], wMs);
+          }
+        }
+      }
+    }
+  }
+
+  assert.equal(chainsCovered.size, 16, 'All 16 canonical ATTACK_CHAINS (A1..GK-3) must be evaluated');
+
+  // Part B: Survivor Arena Waves 1..25 across Player Levels [1, 25, 80] x [Normal, Enraged]
+  for (const playerLevel of [1, 25, 80]) {
+    let prevWaveLevel = 0;
+    for (let wave = 1; wave <= 25; wave += 1) {
+      const waveSpec = computeSurvivalWaveEnemy(wave, playerLevel, 77);
+      assert.equal(waveSpec.waveNumber, wave);
+      assert.equal(waveSpec.isMilestoneBossWave, wave % 5 === 0);
+      assert.ok(Number.isFinite(waveSpec.enemy.level) && waveSpec.enemy.level >= prevWaveLevel);
+      prevWaveLevel = waveSpec.enemy.level;
+      assert.ok(Number.isFinite(waveSpec.enemy.maxHp) && waveSpec.enemy.maxHp > 0);
+      assert.ok(Number.isFinite(waveSpec.enemy.slashDmg) && waveSpec.enemy.slashDmg > 0);
+      assert.ok(Number.isFinite(waveSpec.enemy.chopDmg) && waveSpec.enemy.chopDmg >= waveSpec.enemy.slashDmg);
+
+      const titan = getTitanById(waveSpec.enemy.titanId);
+      const chainIds = collectReachableChainIds(titan);
+      for (const enragedMode of [false, true]) {
+        const waveAi = new EnemyAIController(titan.id, {
+          precomputedStats: waveSpec.enemy,
+          bloodline: Math.max(1, Math.ceil(wave / 3)),
+          seed: wave + playerLevel,
+        });
+        if (enragedMode) {
+          waveAi.hp = Math.max(1, Math.floor(waveAi.maxHp * 0.20));
+          waveAi.isEnraged = true;
+        }
+        for (const cid of chainIds) {
+          const chain = ATTACK_CHAINS[cid];
+          for (let sIdx = 0; sIdx < chain.strikes.length; sIdx += 1) {
+            const wMs = assertStrikeHumanFairness(
+              waveAi,
+              chain,
+              sIdx,
+              `Survivor[pLv=${playerLevel},W=${wave},${titan.id},enraged=${enragedMode}]::${cid}#${sIdx + 1}`
+            );
+            updateTrackers(chain.strikes[sIdx], wMs);
+          }
+        }
+      }
+    }
+  }
+
+  assert.ok(
+    totalStrikeEvaluations >= 2000,
+    `Expected > 2,000 strike evaluations, ran ${totalStrikeEvaluations}`
+  );
+  assert.ok(globalMinLightWindupMs >= FLOOR_LIGHT_MS);
+  assert.ok(globalMinKickBashWindupMs >= FLOOR_KICK_BASH_MS);
+  assert.ok(globalMinUnblockableWindupMs >= FLOOR_UNBLOCKABLE_HEAVY_MS);
+  assert.ok(globalMinExecutionWindowMs >= MIN_HUMAN_EXECUTION_WINDOW_MS);
+
+  // Part C: Exhaustive 28 Titans x BL [1, 10, 25, 50, -1, -10] x NG+ [0..5] Stat & Reward Finite/Positive Matrix
+  let statProfilesVerified = 0;
+  for (const titan of TITANS_DB) {
+    for (let ng = 0; ng <= 5; ng += 1) {
+      let prevPosBlHp = 0;
+      for (const bl of [1, 10, 25, 50, -1, -10]) {
+        const stats = computeEnemyStats(titan.id, {
+          bloodline: bl,
+          encounterIndex: 5,
+          ngPlusCycle: ng,
+          godKingKills: ng,
+          playerStats: { level: 50 + ng * 60 + Math.abs(bl) * 3, maxHp: 8000 + ng * 9000, baseSlashDmg: 550 + ng * 650 },
+          seed: 31 + ng * 7,
+        });
+        statProfilesVerified += 1;
+
+        for (const key of ['level', 'maxHp', 'slashDmg', 'chopDmg', 'elementalPortion', 'speedScalar', 'parriesRequired', 'scale']) {
+          assert.ok(
+            typeof stats[key] === 'number' && Number.isFinite(stats[key]),
+            `${titan.id}[BL=${bl},NG+${ng}].${key} is non-finite: ${stats[key]}`
+          );
+        }
+        assert.ok(stats.level >= 1, `${titan.id} level < 1`);
+        assert.ok(stats.maxHp >= 100, `${titan.id} maxHp < 100`);
+        assert.ok(stats.slashDmg >= 10, `${titan.id} slashDmg < 10`);
+        assert.ok(stats.chopDmg >= stats.slashDmg, `${titan.id} chopDmg < slashDmg`);
+        assert.ok(stats.elementalPortion >= 0, `${titan.id} negative elementalPortion`);
+        assert.ok(stats.speedScalar >= 0.5 && stats.speedScalar <= 2.0, `${titan.id} invalid speedScalar ${stats.speedScalar}`);
+        assert.ok(stats.parriesRequired >= 1 && stats.parriesRequired <= 6, `${titan.id} invalid parriesRequired`);
+
+        if (bl > 0 && !titan.isBoss) {
+          assert.ok(
+            stats.maxHp >= prevPosBlHp,
+            `${titan.id}[NG+${ng}] non-monotonic HP from previous BL to BL=${bl}: ${stats.maxHp} < ${prevPosBlHp}`
+          );
+          prevPosBlHp = stats.maxHp;
+        }
+
+        const rw = computeBattleRewards({
+          level: stats.level,
+          battleDurationSec: 18,
+          overkillHits: 6,
+          maxComboTierReached: 3,
+          shieldRemainingRatio: 0.8,
+          supersUsed: 1,
+          magicsUsed: 1,
+          equippedSlotsCount: 5,
+          masteredSlotsCount: 2,
+          isBoss: Boolean(stats.isBoss),
+          rng: () => 0.42,
+        });
+        for (const rk of ['baseBattleXp', 'battleBonusXp', 'totalXp', 'slotShareXp', 'characterXpGained', 'discardedMasteredXp', 'goldDropped']) {
+          assert.ok(Number.isFinite(rw[rk]) && rw[rk] >= 0, `Reward ${rk} invalid on ${titan.id}[BL=${bl},NG+${ng}]`);
+        }
+      }
+    }
+  }
+  assert.equal(statProfilesVerified, 28 * 6 * 6); // 1,008 stat & reward profiles
+});
+
 

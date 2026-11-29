@@ -501,8 +501,10 @@ export class CharacterStoreUI {
     topRow.className = "ib-inv-header";
 
     const modeOrb = doc.createElement("button");
+    modeOrb.type = "button";
     modeOrb.className = "ib-inv-mode-orb";
     modeOrb.title = "Switch Inventory / Store / Character Stats";
+    modeOrb.setAttribute("aria-label", "Switch Inventory, Store, or Character Stats View");
     modeOrb.textContent = this.viewMode === "INVENTORY" ? "✓/$" : (this.viewMode === "STORE" ? "$/✓" : "⚔");
     modeOrb.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_tap");
@@ -526,8 +528,12 @@ export class CharacterStoreUI {
       { id: "STATS", label: s.unspentStatPoints > 0 ? `STATS (+${s.unspentStatPoints})` : "CHARACTER" },
     ];
     for (const m of modes) {
+      const isModeActive = this.viewMode === m.id;
       const b = doc.createElement("button");
-      b.className = `ib-btn${this.viewMode === m.id ? " ib-btn-cyan" : ""}`;
+      b.type = "button";
+      b.className = `ib-btn${isModeActive ? " ib-btn-cyan is-active" : ""}`;
+      b.setAttribute("data-store-view-tab", m.id);
+      b.setAttribute("aria-pressed", isModeActive ? "true" : "false");
       b.style.cssText = "padding:4px 9px;font-size:0.68rem;";
       b.textContent = m.label;
       b.addEventListener("click", () => {
@@ -664,9 +670,11 @@ export class CharacterStoreUI {
     filterBar.className = "ib-inv-filter-bar";
 
     const infOrb = doc.createElement("button");
+    infOrb.type = "button";
     infOrb.className = "ib-infinity-orb";
     infOrb.textContent = "∞";
     infOrb.title = "Cycle Equipment Category";
+    infOrb.setAttribute("aria-label", "Cycle Equipment Category");
     infOrb.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_tap");
       const idx = STORE_CATEGORIES.findIndex((c) => c.id === this.activeCategory);
@@ -679,8 +687,11 @@ export class CharacterStoreUI {
 
     for (const cat of STORE_CATEGORIES) {
       const pill = doc.createElement("button");
+      pill.type = "button";
       const active = this.viewMode !== "STATS" && this.activeCategory === cat.id;
-      pill.className = `ib-btn ib-filter-pill${active ? " ib-btn-gold" : ""}`;
+      pill.className = `ib-btn ib-filter-pill${active ? " ib-btn-gold is-active" : ""}`;
+      pill.setAttribute("data-store-cat-tab", cat.id);
+      pill.setAttribute("aria-pressed", active ? "true" : "false");
       pill.textContent = cat.label;
       pill.addEventListener("click", () => {
         this.audio?.playSFX?.("ui_tap");
@@ -977,6 +988,7 @@ export class CharacterStoreUI {
     zoomBtn.className = `ib-btn ib-store-zoom-pill${isFullBody ? " is-full-body" : ""}`;
     zoomBtn.setAttribute("data-store-zoom-toggle", "true");
     zoomBtn.setAttribute("data-zoom-mode", isFullBody ? "FULL_BODY" : "HERO");
+    zoomBtn.setAttribute("aria-pressed", isFullBody ? "true" : "false");
     zoomBtn.title = "Toggle Waist-Up / Full-Armor Camera";
     zoomBtn.textContent = isFullBody ? "🧍 FULL ARMOR" : "🔍 WAIST-UP";
     zoomBtn.addEventListener("click", () => {
@@ -986,6 +998,7 @@ export class CharacterStoreUI {
       const nowFull = nextMode === "FULL_BODY";
       zoomBtn.classList.toggle("is-full-body", nowFull);
       zoomBtn.setAttribute("data-zoom-mode", nextMode);
+      zoomBtn.setAttribute("aria-pressed", nowFull ? "true" : "false");
       zoomBtn.textContent = nowFull ? "🧍 FULL ARMOR" : "🔍 WAIST-UP";
       this.onAction("TOGGLE_STORE_ZOOM", { mode: nextMode, storeZoomMode: nextMode });
     });
@@ -1070,9 +1083,11 @@ export class CharacterStoreUI {
     }
 
     const mainOrb = doc.createElement("button");
+    mainOrb.type = "button";
     if (!owned) {
       mainOrb.className = "ib-action-orb-lg is-buy";
       mainOrb.disabled = s.gold < basePrice || Boolean(item.locked);
+      mainOrb.setAttribute("aria-label", item.locked ? `Locked ${item.name}` : `Buy ${item.name}`);
       mainOrb.textContent = item.locked ? "LOCK" : "BUY";
       mainOrb.addEventListener("click", () => {
         this.audio?.playSFX?.("loot_gold");
@@ -1081,6 +1096,8 @@ export class CharacterStoreUI {
     } else {
       mainOrb.className = "ib-action-orb-lg";
       mainOrb.title = isEquipped ? "Equipped" : "Tap to Equip";
+      mainOrb.setAttribute("aria-label", isEquipped ? `${item.name} Equipped` : `Equip ${item.name}`);
+      mainOrb.setAttribute("aria-pressed", isEquipped ? "true" : "false");
       mainOrb.style.opacity = isEquipped ? "1.0" : "0.88";
       mainOrb.textContent = isEquipped ? "✓" : "EQUIP";
       if (!isEquipped) mainOrb.style.fontSize = "0.74rem";
@@ -1248,6 +1265,10 @@ export class CharacterStoreUI {
     const s = this.state;
     const backdrop = doc.createElement("div");
     backdrop.className = "ib-modal-backdrop";
+    backdrop.setAttribute("data-options-modal", "1");
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", "Options and Lineage Settings");
     backdrop.style.zIndex = "50";
 
     const cbMode = normalizeColorblindMode(s.colorblindMode);
