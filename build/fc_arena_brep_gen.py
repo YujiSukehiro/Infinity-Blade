@@ -69,10 +69,10 @@ for sx in (-2.55, 2.55):
 # Carved Corbel / Machicolation Cornice Frieze along top
 cornice = Part.makeBox(12.2, 0.42, 2.46, V(-6.1, 8.42, -1.23))
 wall = wall.fuse(cornice)
-for cx in np.linspace(-5.6, 5.6, 17):
+for cx in np.linspace(-5.6, 5.6, 15):
     corbel = Part.makeBox(0.32, 0.52, 2.38, V(float(cx) - 0.16, 7.95, -1.19))
     wall = wall.fuse(corbel)
-store["gothic_gatehouse_wall_v"], store["gothic_gatehouse_wall_f"] = tessellate(wall, 0.05, 0.24)
+store["gothic_gatehouse_wall_v"], store["gothic_gatehouse_wall_f"] = tessellate(wall, 0.065, 0.26)
 
 # 2. Recessed Dark-Iron Bull/Demon Relief Gate Doors (`step_356_shot_1` & `step_177_shot_1`)
 door_slab = make_pointed_arch_prism(4.55, 3.85, 2.55, -0.22, 0.36)
@@ -91,7 +91,7 @@ for side in (-1.0, 1.0):
         rib_len = (p_b - p_a).Length
         rib = Part.makeCylinder(0.055, rib_len, p_a, p_b - p_a)
         door_slab = door_slab.fuse(rib)
-store["bull_iron_doors_v"], store["bull_iron_doors_f"] = tessellate(door_slab, 0.035, 0.20)
+store["bull_iron_doors_v"], store["bull_iron_doors_f"] = tessellate(door_slab, 0.05, 0.24)
 
 # 3. Sculpted 3D Minotaur / Horned Bull Skull Relief Medallion (`step_356_shot_1` tympanum)
 skull_parts = []
@@ -119,17 +119,27 @@ for side in (-1.0, 1.0):
         wires.append(Part.Wire([c]))
     horn_solid = Part.makeLoft(wires, True, False)
     bull_shape = bull_shape.fuse(horn_solid)
-store["bull_skull_relief_v"], store["bull_skull_relief_f"] = tessellate(bull_shape, 0.025, 0.18)
+store["bull_skull_relief_v"], store["bull_skull_relief_f"] = tessellate(bull_shape, 0.14, 0.50)
 
-# 4. Reusable Carved Gothic Pointed Arcade Bay (`4.0m` span, stepped archivolts + dentil cornice)
+# 4. Reusable Carved Gothic Pointed Arcade Bay (`4.0m` span, stepped archivolts + molded hood-rib + keystone + pilaster plinths/capitals, `gold_02`)
 bay = Part.makeBox(4.0, 7.6, 0.92, V(-2.0, 0.0, -0.46))
 bay = bay.cut(make_pointed_arch_prism(2.85, 4.25, 1.75, -0.60, 1.20))
 bay = bay.cut(make_pointed_arch_prism(3.25, 4.38, 1.96, -0.50, 0.22))
 bay = bay.cut(make_pointed_arch_prism(3.25, 4.38, 1.96, 0.28, 0.22))
+# Projecting molded Gothic hood-mold arch rib & carved keystone on both faces (`gold_02`!)
+for z_face in (-0.54, 0.44):
+    hood_outer = make_pointed_arch_prism(3.56, 4.44, 2.14, z_face, 0.10)
+    hood_inner = make_pointed_arch_prism(3.26, 4.38, 1.96, z_face - 0.02, 0.14)
+    bay = bay.fuse(hood_outer.cut(hood_inner))
+bay = bay.fuse(Part.makeBox(0.30, 0.46, 1.14, V(-0.15, 6.24, -0.57)))  # apex keystone boss
+# Stepped pier plinth bases & corbelled impost capitals on jambs (`gold_02`!)
+for sx in (-1.72, 1.72):
+    bay = bay.fuse(Part.makeBox(0.68, 0.42, 1.16, V(sx - 0.34, 0.0, -0.58)))
+    bay = bay.fuse(Part.makeBox(0.66, 0.26, 1.14, V(sx - 0.33, 4.18, -0.57)))
 bay = bay.fuse(Part.makeBox(4.08, 0.34, 1.16, V(-2.04, 7.30, -0.58)))
-for dx in np.linspace(-1.75, 1.75, 8):
+for dx in np.linspace(-1.75, 1.75, 7):
     bay = bay.fuse(Part.makeBox(0.22, 0.28, 1.10, V(float(dx) - 0.11, 7.02, -0.55)))
-store["gothic_arcade_bay_v"], store["gothic_arcade_bay_f"] = tessellate(bay, 0.045, 0.22)
+store["gothic_arcade_bay_v"], store["gothic_arcade_bay_f"] = tessellate(bay, 0.15, 0.46)
 
 # 5. Gothic Groin-Vault Ceiling Module (`4.4m x 4.4m` boolean intersecting pointed vaults)
 vault_blk = Part.makeBox(4.4, 2.3, 4.4, V(-2.2, 0.0, -2.2))
@@ -137,18 +147,18 @@ cut_z = make_pointed_arch_prism(3.85, 0.15, 1.85, -2.3, 4.6)
 cut_x = make_pointed_arch_prism(3.85, 0.15, 1.85, -2.3, 4.6)
 cut_x.rotate(V(0, 0, 0), V(0, 1, 0), 90.0)
 vault_blk = vault_blk.cut(cut_z).cut(cut_x)
-store["groin_vault_ceiling_v"], store["groin_vault_ceiling_f"] = tessellate(vault_blk, 0.05, 0.24)
+store["groin_vault_ceiling_v"], store["groin_vault_ceiling_f"] = tessellate(vault_blk, 0.15, 0.46)
 
-# 6. Pierced Gothic Rose-Window Medallion (`radius=3.0m`, 12 boolean petal & cusp cutouts)
+# 6. Pierced Gothic Rose-Window Medallion (`radius=3.0m`, 8 boolean petal & cusp cutouts)
 rose_disc = Part.makeCylinder(3.05, 0.38, V(0.0, 0.0, -0.19), V(0.0, 0.0, 1.0))
 rose_disc = rose_disc.cut(Part.makeCylinder(0.52, 0.60, V(0.0, 0.0, -0.30), V(0.0, 0.0, 1.0)))
-for i in range(12):
-    ang = i * (2.0 * math.pi / 12.0)
+for i in range(8):
+    ang = i * (2.0 * math.pi / 8.0)
     ca, sa = math.cos(ang), math.sin(ang)
-    c1 = Part.makeCylinder(0.36, 0.60, V(ca * 2.15, sa * 2.15, -0.30), V(0.0, 0.0, 1.0))
-    c2 = Part.makeCylinder(0.22, 0.60, V(ca * 1.22, sa * 1.22, -0.30), V(0.0, 0.0, 1.0))
+    c1 = Part.makeCylinder(0.42, 0.60, V(ca * 2.12, sa * 2.12, -0.30), V(0.0, 0.0, 1.0))
+    c2 = Part.makeCylinder(0.24, 0.60, V(ca * 1.20, sa * 1.20, -0.30), V(0.0, 0.0, 1.0))
     rose_disc = rose_disc.cut(c1).cut(c2)
-store["rose_window_tracery_v"], store["rose_window_tracery_f"] = tessellate(rose_disc, 0.035, 0.20)
+store["rose_window_tracery_v"], store["rose_window_tracery_f"] = tessellate(rose_disc, 0.17, 0.52)
 
 # 7. Industrial Rebirth Bay Spotlight Can + 16-Hole Perforated Flange Shroud (`step_234_shot_1` & `step_246_shot_2`)
 can_outer = Part.makeCylinder(0.68, 1.35, V(0.0, 0.0, 0.0), V(0.0, -1.0, 0.0))
@@ -157,16 +167,16 @@ can_yoke = Part.makeBox(1.56, 0.95, 0.18, V(-0.78, -0.75, -0.09)).cut(
     Part.makeBox(1.32, 0.85, 0.30, V(-0.66, -0.82, -0.15))
 )
 spot_body = can_outer.cut(can_inner).fuse(can_yoke)
-store["spotlight_housing_v"], store["spotlight_housing_f"] = tessellate(spot_body, 0.025, 0.18)
+store["spotlight_housing_v"], store["spotlight_housing_f"] = tessellate(spot_body, 0.095, 0.38)
 
 shroud = Part.makeCylinder(0.96, 0.22, V(0.0, -1.18, 0.0), V(0.0, -1.0, 0.0))
 shroud = shroud.cut(Part.makeCylinder(0.55, 0.40, V(0.0, -1.10, 0.0), V(0.0, -1.0, 0.0)))
-for i in range(16):
-    ang = i * (2.0 * math.pi / 16.0)
+for i in range(12):
+    ang = i * (2.0 * math.pi / 12.0)
     hx, hz = math.cos(ang) * 0.78, math.sin(ang) * 0.78
-    hole = Part.makeCylinder(0.055, 0.40, V(hx, -1.10, hz), V(0.0, -1.0, 0.0))
+    hole = Part.makeCylinder(0.06, 0.40, V(hx, -1.10, hz), V(0.0, -1.0, 0.0))
     shroud = shroud.cut(hole)
-store["spotlight_shroud_v"], store["spotlight_shroud_f"] = tessellate(shroud, 0.022, 0.18)
+store["spotlight_shroud_v"], store["spotlight_shroud_f"] = tessellate(shroud, 0.095, 0.40)
 
 # 8. Articulated Industrial Robotic Arm Assembly (`step_234_shot_1` & `step_246_shot_2` mid-left)
 ped = Part.makeCylinder(0.52, 0.45, V(0.0, 0.0, 0.0), V(0.0, 1.0, 0.0))
@@ -185,7 +195,7 @@ r_arm = ped.fuse(turret).fuse(boom1).fuse(elbow).fuse(boom2).fuse(wrist)
 for ca in (0.0, 2.094, 4.188):
     claw = Part.makeBox(0.06, 0.08, 0.38, V(math.cos(ca) * 0.12 - 0.03, 2.98 + math.sin(ca) * 0.12 - 0.04, 2.28))
     r_arm = r_arm.fuse(claw)
-store["robot_arm_v"], store["robot_arm_f"] = tessellate(r_arm, 0.025, 0.18)
+store["robot_arm_v"], store["robot_arm_f"] = tessellate(r_arm, 0.095, 0.38)
 
 # 9. Continuous 4-Strut Cloning Vat Structural Rig (`step_234_shot_1` — zero floating pillar caps!)
 vat_base = Part.makeCylinder(1.04, 0.46, V(0.0, 0.0, 0.0), V(0.0, 1.0, 0.0))
@@ -202,7 +212,7 @@ for ang_deg in (35.0, 145.0, 215.0, 325.0):
     sx, sz = math.cos(ar) * 0.96, math.sin(ar) * 0.96
     strut = Part.makeBox(0.13, 4.42, 0.16, V(sx - 0.065, 0.05, sz - 0.08))
     vat_rig = vat_rig.fuse(strut)
-store["cloning_vat_frame_v"], store["cloning_vat_frame_f"] = tessellate(vat_rig, 0.032, 0.20)
+store["cloning_vat_frame_v"], store["cloning_vat_frame_f"] = tessellate(vat_rig, 0.095, 0.38)
 
 # 10. Boolean-Carved Monolithic Deathless Throne (`NODE_00` & `NODE_11`)
 throne = Part.makeBox(2.5, 1.25, 1.8, V(-1.25, 0.0, -0.9))

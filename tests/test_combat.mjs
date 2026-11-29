@@ -36,6 +36,7 @@ import {
   FIXED_DT,
   DUEL_STATES,
   resolveWeaponTrailAndFoley,
+  resolveWeaponWeightProfile,
   resolveValidDodgesForSwing,
   isValidParryVector,
   computeTitanElementMultiplier,
@@ -955,6 +956,96 @@ test('Cycle 01 Human-Speed Floors across all 16 ATTACK_CHAINS × 28 Titans, <=5.
   assert.ok(finEvents[0].lungeTargetM < finEvents[1].lungeTargetM && finEvents[1].lungeTargetM < finEvents[2].lungeTargetM);
   assert.ok(finEvents[0].sparkCount < finEvents[1].sparkCount && finEvents[1].sparkCount < finEvents[2].sparkCount);
 });
+
+test('Cycle 03 Weapon-Weight Feel (42ms/58ms/78ms Hitstop, Ribbon Span, SFX Pitch), wpn_43/30/35 Feedback, titan_offhand & PvP Ribbons', async () => {
+  const { ITEMS_BY_ID } = await import('../public/js/data/items_db.js');
+  const { InfinityBladeGame } = await import('../public/js/main.js');
+
+  // 1) Weapon-weight profiles across light curved/katana (`42ms`), standard sword (`58ms`), and heavy axe/cleaver (`78ms`)
+  const talonWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_02); // Curved hawkbill 0.88m
+  const steelWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_01); // Arming sword 0.94m
+  const axeWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_03);   // Bronze Axe
+  const ibWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_43);    // The Infinity Blade
+  const balloonWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_30); // Balloon of War
+  const fingerWeight = resolveWeaponWeightProfile(ITEMS_BY_ID.wpn_35);  // Touch of Death
+
+  assert.equal(talonWeight.weightClass, 'LIGHT');
+  assert.equal(talonWeight.baseHitstopSec, 0.042);
+  assert.equal(steelWeight.weightClass, 'MEDIUM');
+  assert.equal(steelWeight.baseHitstopSec, 0.058);
+  assert.equal(axeWeight.weightClass, 'HEAVY');
+  assert.equal(axeWeight.baseHitstopSec, 0.078);
+
+  assert.ok(talonWeight.ribbonSpanScale < steelWeight.ribbonSpanScale && steelWeight.ribbonSpanScale < axeWeight.ribbonSpanScale);
+  assert.ok(talonWeight.cameraImpulseScale < steelWeight.cameraImpulseScale && steelWeight.cameraImpulseScale < axeWeight.cameraImpulseScale);
+  assert.ok(talonWeight.sfxPitchScale > steelWeight.sfxPitchScale && steelWeight.sfxPitchScale > axeWeight.sfxPitchScale);
+
+  assert.equal(ibWeight.specialFeedback, 'INFINITY_AEGIS');
+  assert.equal(balloonWeight.specialFeedback, 'BALLOON_BOUNCE');
+  assert.equal(fingerWeight.specialFeedback, 'FINGER_POKE');
+
+  // Verify CombatFSM scales HUGE finisher hitstop directly to 42ms vs 58ms vs 78ms
+  for (const [wpn, expectedHs] of [
+    [ITEMS_BY_ID.wpn_02, 0.042],
+    [ITEMS_BY_ID.wpn_01, 0.058],
+    [ITEMS_BY_ID.wpn_03, 0.078],
+  ]) {
+    let hugeHs = 0;
+    const fsm = new CombatFSM({
+      onEvent: (e) => {
+        if (e.type === 'PLAYER_SLASH_HIT' && e.finisherSpec) hugeHs = e.finisherSpec.hitstopSec;
+      },
+      playerSpec: { maxHP: 1000, totalAttackStat: 25, totalShieldStat: 20, weapon: wpn },
+      titanSpec: { id: 'titan_01', name: 'Knight', level: 5, maxHP: 5000, slashDamage: 25 },
+    });
+    fsm.engageCombat(true);
+    fsm._enterBreakWindow('PARRY_BREAK', 3.5, 5);
+    for (const d of [DIR.L, DIR.R, DIR.L]) {
+      fsm.hitstopTimerSec = 0;
+      fsm.slashBuffer.reset();
+      fsm.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
+    }
+    assert.equal(hugeHs, expectedHs, `${wpn.name} HUGE finisher hitstop must be ${expectedHs}s`);
+  }
+
+  // 2) Dual-Blade `RIG_C_DUAL` (`Kuero` `titan_21`) emits BOTH `titan_sword` AND `titan_offhand` 120Hz ribbons!
+  const dualGame = new InfinityBladeGame({ rng: () => 0.5 });
+  await dualGame.boot({ searchParams: '?autostart=rebirth' });
+  await dualGame.enterNode('NODE_15', { autoEngage: true, skipIntro: true });
+  assert.equal(dualGame.combatFSM.titan.id, 'titan_21');
+  assert.equal(dualGame.sceneActors.titan.attachments.has('offhand'), true);
+  dualGame.combatFSM.startTitanChain([
+    {
+      name: 'Twin Scissor Slash',
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'UL -> DR',
+      windupDurationSec: 0.54,
+      parryable: true,
+      blockBehavior: 'BLOCKABLE',
+    },
+  ]);
+  dualGame.advanceTime(0.30); // Past 35% windup -> active dual blade swing!
+  assert.equal(dualGame.renderer.vfx.trails.has('titan_sword'), true, 'Kuero must emit main-hand titan_sword ribbon');
+  assert.equal(dualGame.renderer.vfx.trails.has('titan_offhand'), true, 'Kuero must emit off-hand titan_offhand ribbon');
+  dualGame.destroy();
+
+  // 3) Play-as-Titan `ARENA_PVP` (`speedPowerSlider >= 0.65`) emits `titan_sword` ribbon + `spawnGroundShockwave`!
+  const pvpGame = new InfinityBladeGame({ rng: () => 0.5 });
+  await pvpGame.boot({ searchParams: '?autostart=pvp' });
+  let pvpShockwaves = 0;
+  pvpGame.renderer.vfx.spawnGroundShockwave = () => {
+    pvpShockwaves += 1;
+  };
+  pvpGame.arenaTitanCtrl.setSlider(0.75); // >= 0.65 heavy chop threshold!
+  const pvpSwing = pvpGame.arenaTitanCtrl.commandSwipeAttack(DIR.D);
+  assert.equal(pvpSwing.attackCategory, 'WEAPON_HEAVY');
+  pvpGame.combatFSM.startTitanChain([pvpSwing]);
+  pvpGame.stepFrame(FIXED_DT);
+  assert.equal(pvpGame.renderer.vfx.trails.has('titan_sword'), true, 'Play-as-Titan PvP swipe must immediately emit titan_sword ribbon');
+  assert.ok(pvpShockwaves >= 1, 'Play-as-Titan PvP swipe with speedPowerSlider >= 0.65 must emit ground shockwave');
+  pvpGame.destroy();
+});
+
 
 
 

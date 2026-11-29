@@ -141,7 +141,23 @@ export class TitleScreen {
     if (!this.modeSelectExpanded) {
       const tapStart = doc.createElement("div");
       tapStart.className = "ib-tap-start-prompt";
-      tapStart.textContent = "TAP SCREEN TO START";
+      tapStart.innerHTML = `
+        <div class="ib-filigree-rule" style="width:100%;" aria-hidden="true">
+          <span class="ib-filigree-line"></span>
+          <svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none">
+            <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/>
+          </svg>
+          <span class="ib-filigree-line is-right"></span>
+        </div>
+        <span>TAP SCREEN TO START</span>
+        <div class="ib-filigree-rule" style="width:100%;" aria-hidden="true">
+          <span class="ib-filigree-line"></span>
+          <svg class="ib-filigree-diamond" viewBox="0 0 20 10" fill="none">
+            <path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/>
+          </svg>
+          <span class="ib-filigree-line is-right"></span>
+        </div>
+      `;
       tapStart.addEventListener("click", () => {
         this.audio?.unlockAudio?.();
         this.audio?.playSFX?.("ui_equip");
@@ -153,14 +169,29 @@ export class TitleScreen {
       const modeBar = doc.createElement("div");
       modeBar.className = "ib-mode-bar";
       const modes = [
-        { id: "START_CAMPAIGN", label: this.state.hasSave ? `CONTINUE BLOODLINE ${this.state.bloodline}` : "SOLO CAMPAIGN", cls: "ib-btn ib-btn-gold" },
-        { id: "START_SURVIVOR", label: "SURVIVOR ARENA", cls: "ib-btn ib-btn-cyan" },
-        { id: "START_MULTIPLAYER", label: "MULTIPLAYER 1v1 (KNIGHT / TITAN)", cls: "ib-btn" },
+        {
+          id: "START_CAMPAIGN",
+          label: this.state.hasSave ? `CONTINUE BLOODLINE ${this.state.bloodline}` : "SOLO CAMPAIGN",
+          cls: "ib-btn ib-btn-gold ib-title-medallion-btn",
+          svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="20" x2="20" y2="4"/><polyline points="13,4 20,4 20,11"/><line x1="6" y1="13" x2="11" y2="18"/></svg>`,
+        },
+        {
+          id: "START_SURVIVOR",
+          label: "SURVIVOR ARENA",
+          cls: "ib-btn ib-btn-cyan ib-title-medallion-btn",
+          svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M12 3 L20 6 V12 C20 17 16.5 20.2 12 22 C7.5 20.2 4 17 4 12 V6 Z"/></svg>`,
+        },
+        {
+          id: "START_MULTIPLAYER",
+          label: "MULTIPLAYER 1v1 (KNIGHT / TITAN)",
+          cls: "ib-btn ib-title-medallion-btn",
+          svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="19" x2="19" y2="4"/><line x1="20" y1="19" x2="5" y2="4"/><circle cx="12" cy="12" r="2.2"/></svg>`,
+        },
       ];
       for (const m of modes) {
         const b = doc.createElement("button");
         b.className = m.cls;
-        b.textContent = m.label;
+        b.innerHTML = `${m.svg}<span>${escapeHtml(m.label)}</span>`;
         b.addEventListener("click", () => {
           this.audio?.unlockAudio?.();
           this.audio?.playSFX?.("ui_equip");
@@ -180,4 +211,11 @@ export class TitleScreen {
     this.el?.remove();
     this.el = null;
   }
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }

@@ -72,6 +72,9 @@ import {
 
 import { computePlayerTotals } from '../public/js/game/progression_xp.js';
 import { isItemUnlockedInStore } from '../public/js/data/items_db.js';
+import { parseGLB } from '../public/js/engine/gltf_loader.js';
+import { CameraChoreographer } from '../public/js/engine/camera_rails.js';
+import { Vec3 } from '../public/js/engine/math.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -624,5 +627,189 @@ test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Ve
   assert.equal(computeNodeEncounterSpec('NODE_18', slot, { phase: 1 }).preFightCutscene.id, 'SCENE_08A_ZEROMECH_INTRO');
   assert.equal(formatGenerationalCard(-1).headline, '20 YEARS EARLIER');
   assert.equal(formatGenerationalCard(-1).subheadline, 'BLOODLINE -1');
+});
+
+test('11. 3D Arena Prop Grounding, Wall/Column Clearance & 15%-85% Safe Viewport Frustum Projection (NODE_01..18)', () => {
+  const extractWorldTriangles = (glbRelPath) => {
+    const buf = fs.readFileSync(path.join(ROOT_DIR, 'public', glbRelPath));
+    const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    const parsed = parseGLB(ab);
+    const tris = [];
+    for (let ni = 0; ni < parsed.nodes.length; ni++) {
+      const nd = parsed.nodes[ni];
+      if (nd.mesh < 0) continue;
+      const wm = parsed.restWorldMatrices[ni];
+      const mesh = parsed.meshes[nd.mesh];
+      for (const prim of mesh.primitives) {
+        const pos = prim.positions;
+        const idx = prim.indices;
+        const count = idx ? idx.length : pos.length / 3;
+        for (let i = 0; i < count; i += 3) {
+          const i0 = (idx ? idx[i] : i) * 3;
+          const i1 = (idx ? idx[i + 1] : i + 1) * 3;
+          const i2 = (idx ? idx[i + 2] : i + 2) * 3;
+          const p0 = Vec3.transformMat4(Vec3.create(), [pos[i0], pos[i0 + 1], pos[i0 + 2]], wm);
+          const p1 = Vec3.transformMat4(Vec3.create(), [pos[i1], pos[i1 + 1], pos[i1 + 2]], wm);
+          const p2 = Vec3.transformMat4(Vec3.create(), [pos[i2], pos[i2 + 1], pos[i2 + 2]], wm);
+          const e1x = p1[0] - p0[0], e1y = p1[1] - p0[1], e1z = p1[2] - p0[2];
+          const e2x = p2[0] - p0[0], e2y = p2[1] - p0[1], e2z = p2[2] - p0[2];
+          const nx = e1y * e2z - e1z * e2y;
+          const ny = e1z * e2x - e1x * e2z;
+          const nz = e1x * e2y - e1y * e2x;
+          const len = Math.hypot(nx, ny, nz);
+          if (len > 1e-8) {
+            tris.push([
+              p0[0], p0[1], p0[2],
+              p1[0], p1[1], p1[2],
+              p2[0], p2[1], p2[2],
+              nx / len, ny / len, nz / len
+            ]);
+          }
+        }
+      }
+    }
+    return tris;
+  };
+
+  const rayTri = (ox, oy, oz, dx, dy, dz, t) => {
+    const e1x = t[3] - t[0], e1y = t[4] - t[1], e1z = t[5] - t[2];
+    const e2x = t[6] - t[0], e2y = t[7] - t[1], e2z = t[8] - t[2];
+    const hx = dy * e2z - dz * e2y, hy = dz * e2x - dx * e2z, hz = dx * e2y - dy * e2x;
+    const a = e1x * hx + e1y * hy + e1z * hz;
+    if (Math.abs(a) < 1e-8) return null;
+    const f = 1.0 / a;
+    const sx = ox - t[0], sy = oy - t[1], sz = oz - t[2];
+    const u = f * (sx * hx + sy * hy + sz * hz);
+    if (u < -1e-5 || u > 1.00001) return null;
+    const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
+    const v = f * (dx * qx + dy * qy + dz * qz);
+    if (v < -1e-5 || u + v > 1.00001) return null;
+    const dist = f * (e2x * qx + e2y * qy + e2z * qz);
+    return dist >= 0 ? dist : null;
+  };
+
+  // Verify 3D prop GLBs themselves sit grounded (`minY` within ±2cm of 0.000m)
+  for (const propFile of [
+    'assets/models/props/prop_chest_wooden.glb',
+    'assets/models/props/prop_chest_ornate.glb',
+    'assets/models/props/prop_gold_bag.glb',
+    'assets/models/props/prop_potion_vial.glb',
+    'assets/models/props/prop_obelisk.glb'
+  ]) {
+    const buf = fs.readFileSync(path.join(ROOT_DIR, 'public', propFile));
+    const parsed = parseGLB(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+    assert.ok(
+      Math.abs(parsed.boundsMin[1]) <= 0.02,
+      `${propFile} base minY must sit at y=0.000m (got ${parsed.boundsMin[1].toFixed(4)}m)`
+    );
+  }
+
+  let verifiedProps = 0;
+  let verifiedLinks = 0;
+  for (const nid of CANONICAL_NODE_IDS) {
+    if (!nid.startsWith('NODE_') || nid === 'NODE_00') continue;
+    const nd = CASTLE_NODES[nid];
+    const props = [];
+    if (nd.chest) props.push({ id: nd.chest.id, kind: 'chest', pos: nd.chest.position, minWall: 0.50 });
+    if (nd.obelisk) props.push({ id: nd.obelisk.id, kind: 'obelisk', pos: nd.obelisk.position, minWall: 0.45 });
+    for (const a of nd.pickupAnchors) {
+      props.push({ id: a.id, kind: 'anchor', pos: a.position, minWall: 0.38 });
+    }
+
+    if (props.length > 0) {
+      const tris = extractWorldTriangles(nd.modelPath);
+      for (let idx = 0; idx < props.length; idx++) {
+        const it = props[idx];
+        const [x, y, z] = it.pos;
+
+        // 1) Exact stone floor grounding (`|y - floorY| <= 0.045m`, zero floating props!)
+        let bestFloorY = null;
+        let bestDiff = Infinity;
+        for (const tr of tris) {
+          if (Math.abs(tr[10]) < 0.65) continue;
+          const minX = Math.min(tr[0], tr[3], tr[6]) - 0.01, maxX = Math.max(tr[0], tr[3], tr[6]) + 0.01;
+          const minZ = Math.min(tr[2], tr[5], tr[8]) - 0.01, maxZ = Math.max(tr[2], tr[5], tr[8]) + 0.01;
+          if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+          const d = rayTri(x, y + 3.0, z, 0, -1, 0, tr);
+          if (d !== null) {
+            const hy = (y + 3.0) - d;
+            if (hy <= y + 0.5 && Math.abs(hy - y) < bestDiff) {
+              bestDiff = Math.abs(hy - y);
+              bestFloorY = hy;
+            }
+          }
+        }
+        assert.notEqual(bestFloorY, null, `${nid} ${it.id} has no walkable stone floor beneath [${x}, ${y}, ${z}]`);
+        assert.ok(
+          Math.abs(y - bestFloorY) <= 0.045,
+          `${nid} ${it.id} floats/sinks relative to stone floor: posY=${y}, floorY=${bestFloorY.toFixed(3)}`
+        );
+
+        // 2) Radial horizontal wall/column/pillar clearance (`0` clipping!)
+        let minWallDist = Infinity;
+        for (let k = 0; k < 16; k++) {
+          const ang = (k * Math.PI) / 8;
+          const dx = Math.cos(ang), dz = Math.sin(ang);
+          for (const tr of tris) {
+            if (Math.abs(tr[10]) > 0.45) continue;
+            const minY = Math.min(tr[1], tr[4], tr[7]), maxY = Math.max(tr[1], tr[4], tr[7]);
+            if (maxY < y + 0.12 || minY > y + 0.80) continue;
+            const d = rayTri(x, y + 0.35, z, dx, 0, dz, tr);
+            if (d !== null && d < minWallDist) minWallDist = d;
+          }
+        }
+        assert.ok(
+          minWallDist >= it.minWall,
+          `${nid} ${it.id} clips too close to wall/column: clearance=${minWallDist.toFixed(3)}m < ${it.minWall}m`
+        );
+
+        // 3) Pairwise separation between props in the same room (`>= 1.15m`)
+        for (let j = idx + 1; j < props.length; j++) {
+          const sep = Math.hypot(x - props[j].pos[0], z - props[j].pos[2]);
+          assert.ok(sep >= 1.15, `${nid} ${it.id} and ${props[j].id} overlap too closely (${sep.toFixed(2)}m)`);
+        }
+
+        // 4) Safe 15%–85% viewport frustum band at `railProgress = 1.0` on BOTH 1440x900 & 932x430!
+        for (const [W, H] of [[1440, 900], [932, 430]]) {
+          const cam = new CameraChoreographer(W / H);
+          cam.setExplorationSpline(nd.entrySpline.controlPoints, nd.entrySpline.lookAtPoints);
+          cam.railProgress = 1.0;
+          cam.isWalkingRail = false;
+          cam.setState('ExplorationRail', { snap: true });
+          const pr = cam.projectToViewport([x, y + 0.40, z], W, H);
+          const nx = pr.x / W;
+          const ny = pr.y / H;
+          assert.equal(pr.visible, true, `${nid} ${it.id} is behind camera at railProgress=1.0 (${W}x${H})`);
+          assert.ok(
+            nx >= 0.15 && nx <= 0.85 && ny >= 0.15 && ny <= 0.85,
+            `${nid} ${it.id} projects outside 15%-85% safe band at ${W}x${H}: (${nx.toFixed(3)}, ${ny.toFixed(3)})`
+          );
+        }
+        verifiedProps++;
+      }
+    }
+
+    // 5) Verify all outgoing navigation path links also project visibly in front of camera at `railProgress = 1.0`
+    for (const lk of nd.outgoingLinks) {
+      for (const [W, H] of [[1440, 900], [932, 430]]) {
+        const cam = new CameraChoreographer(W / H);
+        cam.setExplorationSpline(nd.entrySpline.controlPoints, nd.entrySpline.lookAtPoints);
+        cam.railProgress = 1.0;
+        cam.isWalkingRail = false;
+        cam.setState('ExplorationRail', { snap: true });
+        const pr = cam.projectToViewport(lk.worldAnchor, W, H);
+        const nx = pr.x / W;
+        const ny = pr.y / H;
+        assert.equal(pr.visible, true, `${nid} link ${lk.id} is behind camera at railProgress=1.0`);
+        assert.ok(
+          nx >= 0.12 && nx <= 0.88 && ny >= 0.12 && ny <= 0.88,
+          `${nid} link ${lk.id} projects outside safe viewport at ${W}x${H}: (${nx.toFixed(3)}, ${ny.toFixed(3)})`
+        );
+      }
+      verifiedLinks++;
+    }
+  }
+  assert.equal(verifiedProps, 42, 'Must verify all 10 chests + 31 pickup anchors + 1 obelisk = 42 world props');
+  assert.ok(verifiedLinks >= 24, 'Must verify all campaign outgoing links');
 });
 

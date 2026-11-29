@@ -118,6 +118,114 @@ export function resolveWeaponTrailAndFoley(weapon = {}) {
 }
 
 /**
+ * Cycle 03 Weapon-Weight Feel Differentiation (`42ms` fast katana/rapier/saber vs `58ms` sword vs `78ms` heavy axe/cleaver):
+ * Scales hitstop freeze, 3D slash ribbon span, camera punch impulse, clip tempo, and SFX pitch by weapon geometry & class,
+ * plus bespoke hero/novelty signatures for `wpn_43` (*The Infinity Blade*), `wpn_30` (*Balloon of War*), and `wpn_35` (*Touch of Death*).
+ */
+export function resolveWeaponWeightProfile(weapon = {}) {
+  const id = String(weapon.id || '').toLowerCase();
+  const name = String(weapon.name || '').toLowerCase();
+  const rec = weapon.visualRecipe || {};
+  const arch = String(rec.weaponArchetype || weapon.weaponArchetype || 'sword').toLowerCase();
+  const profile = String(rec.bladeProfile || weapon.bladeProfile || '').toLowerCase();
+  const aud = String(weapon.audioProfile || '').toLowerCase();
+  const bladeLen = Number(rec.length ?? weapon.length ?? 0.98);
+  const bladeWidth = Number(rec.width ?? weapon.width ?? 0.068);
+
+  if (id === 'wpn_43' || name === 'the infinity blade' || aud === 'infinity_blade') {
+    return Object.freeze({
+      weightClass: 'MEDIUM',
+      baseHitstopSec: 0.058,
+      ribbonSpanScale: 1.24,
+      cameraImpulseScale: 1.20,
+      sfxPitchScale: 1.04,
+      clipSpeedScale: 1.02,
+      specialFeedback: 'INFINITY_AEGIS',
+    });
+  }
+
+  if (id === 'wpn_30' || name === 'balloon of war' || aud === 'novelty_balloon') {
+    return Object.freeze({
+      weightClass: 'LIGHT',
+      baseHitstopSec: 0.042,
+      ribbonSpanScale: 0.92,
+      cameraImpulseScale: 0.78,
+      sfxPitchScale: 1.26,
+      clipSpeedScale: 1.12,
+      specialFeedback: 'BALLOON_BOUNCE',
+    });
+  }
+
+  if (id === 'wpn_35' || name === 'touch of death' || aud === 'novelty_slap') {
+    return Object.freeze({
+      weightClass: 'HEAVY',
+      baseHitstopSec: 0.078,
+      ribbonSpanScale: 1.18,
+      cameraImpulseScale: 1.28,
+      sfxPitchScale: 0.88,
+      clipSpeedScale: 0.94,
+      specialFeedback: 'FINGER_POKE',
+    });
+  }
+
+  const isHeavyClass =
+    arch === 'axe' ||
+    arch === 'mace' ||
+    arch === 'club' ||
+    arch === 'scythe' ||
+    aud === 'axe_cleave' ||
+    aud === 'blade_heavy' ||
+    aud === 'mace_blunt' ||
+    aud === 'electric_dynamo' ||
+    bladeLen >= 1.15 ||
+    bladeWidth >= 0.11;
+
+  if (isHeavyClass) {
+    return Object.freeze({
+      weightClass: 'HEAVY',
+      baseHitstopSec: 0.078,
+      ribbonSpanScale: 1.28,
+      cameraImpulseScale: 1.30,
+      sfxPitchScale: 0.84,
+      clipSpeedScale: 0.92,
+      specialFeedback: null,
+    });
+  }
+
+  const isLightAgile =
+    id === 'wpn_20' ||
+    profile.includes('katana') ||
+    profile.includes('rapier') ||
+    profile.includes('saber') ||
+    profile.includes('curved') ||
+    profile.includes('hawkbill') ||
+    profile.includes('wakizashi') ||
+    (bladeLen <= 0.91 && bladeWidth <= 0.075);
+
+  if (isLightAgile) {
+    return Object.freeze({
+      weightClass: 'LIGHT',
+      baseHitstopSec: 0.042,
+      ribbonSpanScale: 0.84,
+      cameraImpulseScale: 0.82,
+      sfxPitchScale: 1.14,
+      clipSpeedScale: 1.08,
+      specialFeedback: id === 'wpn_20' ? 'LADY_FINGER' : null,
+    });
+  }
+
+  return Object.freeze({
+    weightClass: 'MEDIUM',
+    baseHitstopSec: 0.058,
+    ribbonSpanScale: 1.05,
+    cameraImpulseScale: 1.00,
+    sfxPitchScale: 1.00,
+    clipSpeedScale: 1.00,
+    specialFeedback: null,
+  });
+}
+
+/**
  * Exact IB1 Directional Dodge Matrix (`01` Sec 4.1 & `04` Sec 4.2).
  * - High-origin swings (`L -> R`, `UL -> DR`): Dodge LEFT (toward high origin)
  * - High-origin swings (`R -> L`, `UR -> DL`): Dodge RIGHT (toward high origin)
@@ -457,8 +565,8 @@ export class ArenaTitanController {
     const effectiveSpeed = sliderAnimSpeed * this.tierSpec.speedScalar;
     const baseWindupSec = 0.50 / effectiveSpeed;
     const dmgMultiplier = 0.65 + 0.85 * s;
-    const isHeavyChop = s >= 0.70;
-    const shieldDrain = s < 0.35 ? 1 : s < 0.70 ? 2 : 3;
+    const isHeavyChop = s >= 0.65;
+    const shieldDrain = s < 0.35 ? 1 : s < 0.65 ? 2 : 3;
 
     this.remainingPips -= 1;
     this.timeSinceLastSwingSec = 0;
@@ -468,6 +576,9 @@ export class ArenaTitanController {
     return {
       moveName: isHeavyChop ? 'Titan Heavy Chop' : 'Titan Arena Slash',
       attackCategory: isHeavyChop ? 'WEAPON_HEAVY' : 'WEAPON_LIGHT',
+      isChop: isHeavyChop,
+      isArenaPvpSwipe: true,
+      speedPowerSlider: s,
       swingTravelDir: dir,
       windupDurationSec: baseWindupSec,
       scratchable: baseWindupSec >= 0.65,
@@ -660,6 +771,7 @@ export class CombatFSM {
       goldPlusBonus: playerSpec.goldPlusBonus ?? 0.0,
       equippedItems: playerSpec.equippedItems ?? [],
       trailProfile: resolveWeaponTrailAndFoley(playerSpec.weapon),
+      weightProfile: resolveWeaponWeightProfile(playerSpec.weapon),
     };
 
     // Archarin mirror-stat support (`04` Sec 6.6)
@@ -2123,6 +2235,10 @@ export class CombatFSM {
       this._addSuper(comboRes.superGain);
     }
 
+    const weightProfile =
+      this.player.weightProfile || resolveWeaponWeightProfile(this.player.weapon);
+    const baseHs = weightProfile.baseHitstopSec ?? 0.058;
+
     let finisherSpec = null;
     if (comboRes.isFinisher) {
       const rank = comboRes.tierRank || (comboRes.tier === 'ULTRA' ? 3 : comboRes.tier === 'MEGA' ? 2 : 1);
@@ -2131,7 +2247,7 @@ export class CombatFSM {
           ? {
               tier: comboRes.tier || 'ULTRA',
               tierRank: 3,
-              hitstopSec: 0.135,
+              hitstopSec: +(baseHs * 2.32).toFixed(3),
               slowMoSec: 0.34,
               slowMoScale: 0.20,
               lungeTargetM: 0.52,
@@ -2143,7 +2259,7 @@ export class CombatFSM {
             ? {
                 tier: 'MEGA',
                 tierRank: 2,
-                hitstopSec: 0.090,
+                hitstopSec: +(baseHs * 1.55).toFixed(3),
                 slowMoSec: 0.24,
                 slowMoScale: 0.32,
                 lungeTargetM: 0.43,
@@ -2154,7 +2270,7 @@ export class CombatFSM {
             : {
                 tier: 'HUGE',
                 tierRank: 1,
-                hitstopSec: 0.055,
+                hitstopSec: baseHs, // 0.042s (light katana) | 0.058s (sword) | 0.078s (heavy axe/cleaver)
                 slowMoSec: 0.15,
                 slowMoScale: 0.45,
                 lungeTargetM: 0.36,
@@ -2186,6 +2302,7 @@ export class CombatFSM {
       animClip: DIR_ANIM_CLIPS[dir],
       inSuperFlurry,
       finisherSpec,
+      weightProfile,
       combo: comboRes,
       damage: dmg,
       trail: this.player.trailProfile,
