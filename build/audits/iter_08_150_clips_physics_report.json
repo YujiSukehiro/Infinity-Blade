@@ -8,7 +8,7 @@
     "worstFootY": -0.0065,
     "worstLoopSeamQ": 0.0,
     "worstLoopSeamT": 0.0,
-    "worstOmegaRadS": 29.756,
+    "worstOmegaRadS": 29.763,
     "minHeavyTorqueDeg": 57.11,
     "failures": []
   },
@@ -755,11 +755,11 @@
       "heavySpineTorqueDeg": 73.84
     },
     "Super_Strike": {
-      "duration": 1.85,
-      "maxOmegaRadS": 29.581,
-      "minFootY": -0.0051,
+      "duration": 2.1,
+      "maxOmegaRadS": 29.763,
+      "minFootY": -0.005,
       "loopSeamQ": null,
-      "heavySpineTorqueDeg": 90.8
+      "heavySpineTorqueDeg": 179.91
     },
     "Stab_Thrust": {
       "duration": 1.18,
@@ -860,8 +860,8 @@
       "heavySpineTorqueDeg": null
     },
     "Magic_Cast_Rune": {
-      "duration": 1.25,
-      "maxOmegaRadS": 11.175,
+      "duration": 1.42,
+      "maxOmegaRadS": 18.815,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null

@@ -99,6 +99,7 @@ import {
   STRIKE_CLIP_APEX_SPECS,
   resolveStrikeApexSpec,
   computeComboCrescendoProfile,
+  classifyShieldMaterial,
 } from './combat/combat_fsm.js';
 
 /* -------------------------------------------------------------------------- */
@@ -337,6 +338,7 @@ export class HeadlessSceneRenderer {
   }
 
   setShieldDamageRatio() {}
+  setBloodlineAtmosphere() {}
   resizeToDisplaySize() {}
   setZoneByNode(nodeId) { this.activeZoneNode = nodeId; }
   setZonePalette() {}
@@ -886,6 +888,20 @@ function getActorOffhandBladeSegmentWorld(actor, bladeLength = 1.05) {
  * Computes Y-axis yaw (radians) so a `.glb` authored facing `+Z` in local space
  * turns to face `faceTarget` on the XZ plane (`yaw = atan2(dx, dz)`).
  */
+/**
+ * Resolves acoustic footstep surface class (`'WOOD' | 'DUNGEON' | 'STONE'`) for Exploration splines.
+ */
+export function resolveExplorationSurfaceType(nodeId, zoneId = null) {
+  if (nodeId === 'NODE_02') {
+    return 'WOOD';
+  }
+  const resolvedZone = String(zoneId || CASTLE_NODES[nodeId]?.zone || '');
+  if (resolvedZone.startsWith('ZONE_D')) {
+    return 'DUNGEON';
+  }
+  return 'STONE';
+}
+
 function computeYawFacing(fromPos, faceTarget) {
   if (!fromPos || !faceTarget) return 0;
   const dx = faceTarget[0] - fromPos[0];
@@ -998,6 +1014,10 @@ export class InfinityBladeGame {
     this._lastDirectionalHitReact = null;
     this._lastShieldDamageRatio = 1.0;
     this._lastClashTugTelemetry = null;
+    this._lastBloodlineAtmosphere = null;
+    this._exploreFootstepAccumSec = 0;
+    this._exploreFootstepIndex = 0;
+    this._lastExplorationFootstep = null;
     this._groundShockwavesTriggered = 0;
     this._pvpTitanTrailRemainSec = 0;
     this.titanLungeSpring = new SpringDamper1D(0, 0.80, 16.0);
@@ -1485,12 +1505,28 @@ export class InfinityBladeGame {
     this._persist();
   }
 
+  _syncBloodlineAtmosphere(nodeId = null) {
+    const targetNodeId = nodeId || this.slot?.currentNodeId || 'NODE_01';
+    const node = CASTLE_NODES[targetNodeId] || CASTLE_NODES.NODE_01;
+    const zoneId = node?.zone || 'ZONE_A_EXTERIOR';
+    const isPrologue = targetNodeId === 'NODE_00' && !this.slot?.prologueCompleted;
+    const effectiveBloodline = isPrologue ? 0 : (this.slot?.bloodline ?? 1);
+    this._lastBloodlineAtmosphere = {
+      bloodline: effectiveBloodline,
+      zone: zoneId,
+      nodeId: targetNodeId,
+    };
+    this.renderer?.setBloodlineAtmosphere?.(effectiveBloodline, zoneId);
+    return this._lastBloodlineAtmosphere;
+  }
+
   async enterTitleScreen({ skipSplash = false } = {}) {
     this._closeAchievementsModal();
     this.phase = 'TITLE';
     this.combatFSM = null;
     this.renderer.clearScene();
     this.renderer.setZoneByNode('NODE_01');
+    this._syncBloodlineAtmosphere('NODE_01');
 
     const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.NODE_01.modelPath);
     this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
@@ -1673,6 +1709,9 @@ export class InfinityBladeGame {
 
     this.renderer.clearScene();
     this.renderer.setZoneByNode(node.id);
+    this._syncBloodlineAtmosphere(node.id);
+    this._exploreFootstepAccumSec = 0;
+    this._exploreFootstepIndex = 0;
     this.sceneActors.worldProps = [];
 
     const arenaAsset = await this._safeLoadGLB(node.modelPath);
@@ -2751,6 +2790,12 @@ export class InfinityBladeGame {
           duration: 0.30,
         });
 
+        const eqShieldId =
+          (this.slot.currentNodeId === 'NODE_00' && !this.slot.prologueCompleted
+            ? PROLOGUE_LOADOUT.shield
+            : this.slot.equipped?.shield) || 'shd_01';
+        const shieldMatClass = classifyShieldMaterial(ITEMS_BY_ID[eqShieldId] || eqShieldId);
+
         this._lastShieldBlockSkid = {
           isHeavy,
           knockbackSkidM: skidM,
@@ -2758,9 +2803,14 @@ export class InfinityBladeGame {
           springValue: this.playerLungeSpring.value,
           bootDustRadius: 0.68,
           bootDustPos,
+          shieldMaterialClass: shieldMatClass,
         };
 
-        this.audio.playSFX('shield_block_thud');
+        if (typeof this.audio?.playMaterialShieldBlock === 'function') {
+          this.audio.playMaterialShieldBlock(shieldMatClass, isHeavy);
+        } else {
+          this.audio.playSFX('shield_block_thud');
+        }
         this.ui?.combatHUD.flashShieldImpact();
         playBestClip(siris, ['Block_Impact'], { loop: false, restart: true });
         this.renderer.vfx.spawnParrySparks(blockContact, [0, 0.5, 0.85], isHeavy ? 28 : 20);
@@ -3450,6 +3500,7 @@ export class InfinityBladeGame {
           // Prepare night-lit Citadel `NODE_01` vista behind the `"20 Years Later"` Bloodline 1 card!
           this.renderer.clearScene();
           this.renderer.setZoneByNode('NODE_01');
+          this._syncBloodlineAtmosphere('NODE_01');
           this._pendingBloodlineVow = res.nextBloodlineIntro || CUTSCENES.SCENE_02_BLOODLINE_VOW;
           this.phase = 'MODAL';
           this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD, {
@@ -4065,6 +4116,7 @@ export class InfinityBladeGame {
     this.slot.currentNodeId = 'ARENA_COLISEUM';
     this.renderer.clearScene();
     this.renderer.setZoneByNode('ARENA_COLISEUM');
+    this._syncBloodlineAtmosphere('ARENA_COLISEUM');
 
     const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.ARENA_COLISEUM.modelPath);
     this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
@@ -4392,6 +4444,7 @@ export class InfinityBladeGame {
       this.sceneActors.titan = null;
       this.renderer.clearScene();
       this.renderer.setZoneByNode('ARENA_COLISEUM');
+      this._syncBloodlineAtmosphere('ARENA_COLISEUM');
 
       const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.ARENA_COLISEUM.modelPath);
       this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
@@ -5220,12 +5273,34 @@ export class InfinityBladeGame {
       }
     } else if (this.phase === 'EXPLORATION') {
       if (this.renderer.camera.isWalkingRail) {
+        const prevProgress = this.renderer.camera.railProgress;
         this.renderer.camera.railProgress = Math.min(
           1.0,
-          this.renderer.camera.railProgress + dt / Math.max(0.5, this.exploreSplineDurationSec || 3.5)
+          prevProgress + dt / Math.max(0.5, this.exploreSplineDurationSec || 3.5)
         );
+        if (this.renderer.camera.railProgress > prevProgress && dt > 0) {
+          this._exploreFootstepAccumSec += dt;
+          const FOOTSTEP_CADENCE_SEC = 0.52;
+          while (this._exploreFootstepAccumSec >= FOOTSTEP_CADENCE_SEC) {
+            this._exploreFootstepAccumSec -= FOOTSTEP_CADENCE_SEC;
+            const curNodeId = this.slot?.currentNodeId || 'NODE_01';
+            const surfaceType = resolveExplorationSurfaceType(
+              curNodeId,
+              CASTLE_NODES[curNodeId]?.zone
+            );
+            const stepIdx = this._exploreFootstepIndex;
+            this._exploreFootstepIndex += 1;
+            this._lastExplorationFootstep = {
+              surfaceType,
+              stepIdx,
+              nodeId: curNodeId,
+            };
+            this.audio?.playExplorationFootstep?.(surfaceType, stepIdx);
+          }
+        }
         if (this.renderer.camera.railProgress >= 1.0) {
           this.renderer.camera.isWalkingRail = false;
+          this._exploreFootstepAccumSec = 0;
         }
         this._updateExplorationKnightPose();
         this._syncExplorationHUD();
@@ -5693,4 +5768,4 @@ if (typeof globalThis.window !== 'undefined' && typeof globalThis.document !== '
   }
 }
 
-export { resolveIB1MusicTrack, ACHIEVEMENTS_DB };
+export { resolveIB1MusicTrack, ACHIEVEMENTS_DB, classifyShieldMaterial };

@@ -303,6 +303,59 @@ export function computeComboCrescendoProfile(comboRes = {}, inSuperFlurry = fals
 }
 
 /**
+ * Cycle 10 Material-Aware Shield Impact Foley Classifier (`'WOOD' | 'BONE' | 'STEEL' | 'ENERGY'`):
+ * Infers acoustic material class across all 29 canonical IB1 shields (`shd_01..shd_29`) from ID,
+ * name, tags, and `visualRecipe` (`reliefMotif` / `shieldShape` / `emissiveIntensity`).
+ */
+export function classifyShieldMaterial(shieldItem) {
+  if (!shieldItem) return 'WOOD';
+  const id = String(typeof shieldItem === 'string' ? shieldItem : shieldItem.id || '').toLowerCase();
+  const name = String(typeof shieldItem === 'object' ? shieldItem.name || '' : '').toLowerCase();
+  const tags = Array.isArray(shieldItem?.tags) ? shieldItem.tags.join(' ').toLowerCase() : '';
+  const rec = typeof shieldItem === 'object' ? shieldItem.visualRecipe || {} : {};
+  const motif = String(rec.reliefMotif || '').toLowerCase();
+  const shape = String(rec.shieldShape || '').toLowerCase();
+  const emissiveIntensity = Number(rec.emissiveIntensity ?? 0);
+  const blob = `${id} ${name} ${tags} ${motif} ${shape}`;
+
+  // 1. ENERGY (`shd_28` Tempest, `shd_29` Dark Tempest, `shd_24` Hexan, `shd_12` Sunstorm, `shd_09` Supreme)
+  if (
+    id === 'shd_28' ||
+    id === 'shd_29' ||
+    id === 'shd_24' ||
+    id === 'shd_12' ||
+    id === 'shd_09' ||
+    emissiveIntensity >= 1.6 ||
+    /tempest|energy|hologram|plasma|scifi|honeycomb_energy|tri_ward|sunstorm/.test(blob)
+  ) {
+    return 'ENERGY';
+  }
+
+  // 2. BONE (`shd_05` Osseous, `shd_25` Dragoor Bone, `shd_22` Terrapin, `shd_19` Gnash)
+  if (
+    id === 'shd_05' ||
+    id === 'shd_25' ||
+    id === 'shd_22' ||
+    id === 'shd_19' ||
+    /bone|osseous|dragoor|skull|ribcage|carapace|scute|fanged_maw|beast_jaws/.test(blob)
+  ) {
+    return 'BONE';
+  }
+
+  // 3. WOOD (`shd_01` Wooden Shield, `shd_15` Norsal)
+  if (
+    id === 'shd_01' ||
+    id === 'shd_15' ||
+    /wooden|wood|oak_planks|plank|timber|nordic_round/.test(blob)
+  ) {
+    return 'WOOD';
+  }
+
+  // 4. Forged STEEL / Plate / Obsidian / Iron default
+  return 'STEEL';
+}
+
+/**
  * Exact IB1 Directional Dodge Matrix (`01` Sec 4.1 & `04` Sec 4.2).
  * - High-origin swings (`L -> R`, `UL -> DR`): Dodge LEFT (toward high origin)
  * - High-origin swings (`R -> L`, `UR -> DL`): Dodge RIGHT (toward high origin)
@@ -849,6 +902,7 @@ export class CombatFSM {
       shieldBroken:
         preserveShield && this.player ? Boolean(this.player.shieldBroken) : false,
       shieldResistances: (playerSpec.shieldResistances || []).map((e) => String(e).toLowerCase()),
+      shieldMaterialClass: classifyShieldMaterial(playerSpec.shield ?? playerSpec.shieldId ?? 'shd_01'),
       hasBluntShieldMod: Boolean(playerSpec.hasBluntShieldMod),
       magicStat: totalMagic,
       ring: playerSpec.ring ?? null,
@@ -1693,6 +1747,7 @@ export class CombatFSM {
         shieldDrain,
         shieldHP: this.player.shieldHP,
         maxShieldHP: this.player.maxShieldHP,
+        shieldMaterialClass: this.player.shieldMaterialClass || 'STEEL',
         elemBleed,
         triggersBlockBreak,
       });

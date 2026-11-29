@@ -1,17 +1,18 @@
 {
-  "cycle": "iter-09",
+  "cycle": "iter-10",
   "grid": "6x3",
   "totalCutscenesRendered": 18,
   "sheetResolution": [
-    2936,
-    896
+    3416,
+    1033
   ],
   "cellResolution": [
-    480,
-    270
+    560,
+    315
   ],
+  "closeupPath": "build/previews/iter10_hologram_and_ots_closeup.png",
   "ssaa": 2,
-  "totalRenderSec": 29.09,
+  "totalRenderSec": 40.58,
   "scenes": [
     {
       "sceneId": "SCENE_01_PROLOGUE_INTRO",
@@ -20,8 +21,12 @@
       "arena": "assets/models/arenas/node_00_prologue_throne.glb",
       "zone": "ZONE_C",
       "propKinds": [],
-      "meanLuminance": 0.3506,
-      "renderSec": 4.81
+      "sirisScreenX": 0.185,
+      "titanScreenX": 0.574,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.3109,
+      "renderSec": 6.55
     },
     {
       "sceneId": "SCENE_01_EXECUTION",
@@ -30,8 +35,12 @@
       "arena": "assets/models/arenas/node_00_prologue_throne.glb",
       "zone": "ZONE_C",
       "propKinds": [],
-      "meanLuminance": 0.2929,
-      "renderSec": 0.41
+      "sirisScreenX": 0.216,
+      "titanScreenX": 0.657,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.3034,
+      "renderSec": 0.68
     },
     {
       "sceneId": "SCENE_02_BLOODLINE_VOW",
@@ -42,8 +51,12 @@
       "propKinds": [
         "PEDESTAL_BLADE"
       ],
-      "meanLuminance": 0.2133,
-      "renderSec": 2.72
+      "sirisScreenX": 0.606,
+      "titanScreenX": null,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.2079,
+      "renderSec": 3.66
     },
     {
       "sceneId": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
@@ -52,8 +65,12 @@
       "arena": "assets/models/arenas/node_02_drawbridge_tree.glb",
       "zone": "ZONE_A",
       "propKinds": [],
-      "meanLuminance": 0.265,
-      "renderSec": 3.75
+      "sirisScreenX": 0.204,
+      "titanScreenX": 0.588,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.2995,
+      "renderSec": 4.81
     },
     {
       "sceneId": "SCENE_04A_THRONE_CONFRONTATION_FIRST",
@@ -64,8 +81,12 @@
       "propKinds": [
         "PEDESTAL_BLADE"
       ],
-      "meanLuminance": 0.3818,
-      "renderSec": 2.35
+      "sirisScreenX": 0.173,
+      "titanScreenX": 0.578,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.3246,
+      "renderSec": 2.9
     },
     {
       "sceneId": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
@@ -76,8 +97,12 @@
       "propKinds": [
         "PEDESTAL_BLADE"
       ],
-      "meanLuminance": 0.2801,
-      "renderSec": 0.4
+      "sirisScreenX": 0.833,
+      "titanScreenX": 0.42,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.3213,
+      "renderSec": 0.55
     },
     {
       "sceneId": "SCENE_04C_THRONE_PLAYER_DEFEAT",
@@ -88,8 +113,12 @@
       "propKinds": [
         "PEDESTAL_BLADE"
       ],
-      "meanLuminance": 0.368,
-      "renderSec": 0.43
+      "sirisScreenX": 0.181,
+      "titanScreenX": 0.585,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.3265,
+      "renderSec": 0.53
     },
     {
       "sceneId": "SCENE_05_JOIN_ME_DISARM_PROMPT",
@@ -100,8 +129,12 @@
       "propKinds": [
         "FALLEN_BLADE"
       ],
-      "meanLuminance": 0.3788,
-      "renderSec": 0.4
+      "sirisScreenX": 0.148,
+      "titanScreenX": 0.576,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.3423,
+      "renderSec": 0.47
     },
     {
       "sceneId": "SCENE_05A_ENDING_A_COMPLIANCE",
@@ -112,8 +145,12 @@
       "propKinds": [
         "PEDESTAL_BLADE"
       ],
-      "meanLuminance": 0.309,
-      "renderSec": 0.38
+      "sirisScreenX": 0.836,
+      "titanScreenX": 0.422,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.3429,
+      "renderSec": 0.52
     },
     {
       "sceneId": "SCENE_05B_REFUSE_JOIN_PHASE_2",
@@ -124,8 +161,12 @@
       "propKinds": [
         "FALLEN_BLADE"
       ],
-      "meanLuminance": 0.3693,
-      "renderSec": 0.41
+      "sirisScreenX": 0.149,
+      "titanScreenX": 0.58,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.3364,
+      "renderSec": 0.53
     },
     {
       "sceneId": "SCENE_06_ENDING_B_USURPER",
@@ -137,8 +178,12 @@
         "PEDESTAL_BLADE",
         "BEACONS_HOLOGRAM"
       ],
-      "meanLuminance": 0.3879,
-      "renderSec": 0.38
+      "sirisScreenX": 0.183,
+      "titanScreenX": 0.633,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.3482,
+      "renderSec": 0.9
     },
     {
       "sceneId": "SCENE_07A_OBELISK_ACTIVATE",
@@ -151,8 +196,12 @@
         "PEDESTAL_BLADE",
         "OBELISK_BEAM"
       ],
-      "meanLuminance": 0.2045,
-      "renderSec": 2.71
+      "sirisScreenX": 0.792,
+      "titanScreenX": null,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.2493,
+      "renderSec": 2.84
     },
     {
       "sceneId": "SCENE_07B_KUERO_INTRO",
@@ -161,8 +210,12 @@
       "arena": "assets/models/arenas/node_15_soul_cell_kuero.glb",
       "zone": "ZONE_D",
       "propKinds": [],
-      "meanLuminance": 0.1832,
-      "renderSec": 2.2
+      "sirisScreenX": 0.172,
+      "titanScreenX": 0.573,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.1673,
+      "renderSec": 2.3
     },
     {
       "sceneId": "SCENE_07C_GORTOEL_INTRO",
@@ -171,8 +224,12 @@
       "arena": "assets/models/arenas/node_16_soul_cell_gortoel.glb",
       "zone": "ZONE_D",
       "propKinds": [],
-      "meanLuminance": 0.1737,
-      "renderSec": 2.3
+      "sirisScreenX": 0.797,
+      "titanScreenX": 0.442,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.1825,
+      "renderSec": 2.39
     },
     {
       "sceneId": "SCENE_07D_EALOSEUM",
@@ -181,8 +238,12 @@
       "arena": "assets/models/arenas/node_17_soul_cell_ealoseum.glb",
       "zone": "ZONE_D",
       "propKinds": [],
-      "meanLuminance": 0.1728,
-      "renderSec": 2.17
+      "sirisScreenX": 0.17,
+      "titanScreenX": 0.576,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.1959,
+      "renderSec": 2.28
     },
     {
       "sceneId": "SCENE_08A_ZEROMECH_INTRO",
@@ -191,8 +252,12 @@
       "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
       "zone": "ZONE_D_REBIRTH",
       "propKinds": [],
-      "meanLuminance": 0.2907,
-      "renderSec": 1.73
+      "sirisScreenX": 0.207,
+      "titanScreenX": 0.552,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.3311,
+      "renderSec": 1.98
     },
     {
       "sceneId": "SCENE_08B_ARCHARIN_REVEAL",
@@ -201,8 +266,12 @@
       "arena": "assets/models/arenas/node_18_rebirth_chamber.glb",
       "zone": "ZONE_D_REBIRTH",
       "propKinds": [],
-      "meanLuminance": 0.3044,
-      "renderSec": 1.07
+      "sirisScreenX": 0.838,
+      "titanScreenX": 0.426,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.3235,
+      "renderSec": 1.16
     },
     {
       "sceneId": "SCENE_08C_EARTH_MOON_HOLOGRAM",
@@ -214,8 +283,12 @@
         "PEDESTAL_BLADE",
         "EARTH_MOON_HOLOGRAM"
       ],
-      "meanLuminance": 0.3759,
-      "renderSec": 0.37
+      "sirisScreenX": 0.183,
+      "titanScreenX": 0.691,
+      "chapterPlateTruncatedChars": 0,
+      "chapterPlateClearOfBadge": true,
+      "meanLuminance": 0.3114,
+      "renderSec": 0.46
     }
   ]
 }

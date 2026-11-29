@@ -1,0 +1,20 @@
+/**
+ * Infinity Blade (2010, v1.0–v1.4) — Canonical Sound Engine Module (`sound_engine.js`)
+ * Re-exports `WebAudioMixer` (and `SoundEngine` alias) plus all music, ambience, material-aware
+ * shield block foley (`WOOD` | `BONE` | `STEEL` | `ENERGY`), and `-20 dBFS` exploration rail
+ * footstep synthesis profiles (`STONE` | `WOOD` | `DUNGEON`).
+ */
+
+export {
+  WebAudioMixer,
+  WebAudioMixer as SoundEngine,
+  IB1_MUSIC_TRACKS,
+  IB1_SFX_MANIFEST,
+  IB1_AMBIENCE_ZONES,
+  AMBIENCE_BASE_GAIN,
+  FOOTSTEP_BASE_GAIN,
+  SHIELD_FOLEY_PROFILES,
+  FOOTSTEP_SURFACE_PROFILES,
+  resolveIB1MusicTrack,
+  resolveIB1AmbienceZone,
+} from "./webaudio_mixer.js";

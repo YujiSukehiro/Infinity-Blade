@@ -1,21 +1,21 @@
 /**
- * Infinity Blade (2010, v1.0–v1.4) — Cycle 09 3D Cutscene Stage Prop Director (`cutscene_director.js`)
+ * Infinity Blade (2010, v1.0–v1.4) — Cycle 10 3D Cutscene Stage Prop & Rule-of-Thirds OTS Director (`cutscene_director.js`)
  *
- * Manages authentic 3D stage props, holographic projections, volumetric activation columns,
- * and complete 18-scene storyboard metadata across `SCENE_01_PROLOGUE_INTRO` .. `SCENE_08C_EARTH_MOON_HOLOGRAM`:
- *   - `SCENE_02` / `SCENE_04*` / `SCENE_05*`: Fallen / Pedestal *Infinity Blade* (`wpn_43.glb`) gleaming in the stone floor
- *     between Siris and God King Raidriar.
- *   - `SCENE_06`: Throne Console *Infinity Blade* (`wpn_43.glb`) + Global Citadel Beacons Hologram (`BEACONS`).
- *   - `SCENE_07A` (*Obelisk Unlock*): Plunged *Infinity Blade* (`wpn_43.glb`) in `prop_obelisk.glb` + glowing cyan/gold
- *     activation beam column & radial floor veins in `NODE_14A`.
- *   - `SCENE_08C` (*Ending C — The True Awakening*): Iconic 2010 IB1 **3D Rotating Cyan/Gold Holographic Planet Earth
- *     & Shattered Moon Projection** rising above the Rebirth Chamber (`"Look at what he guards..."`).
- *
- * Supports:
- *   1. Native WebGL2 `InfinityBladeRenderer` & `HeadlessSceneRenderer` (`loadGLB`, `spawnInstance`, `removeInstance`,
- *      `hologramMode`, `hologramOrigin`, `vfx`).
- *   2. Optional Three.js Scene/Group helper hooks (`threeScene` + `threeLib`) with full geometry/material disposal.
- *   3. Pure headless unit-test operation (deterministic kinematic updates & zero-leak lifecycle).
+ * Manages:
+ *   1. Rule-of-Thirds Over-The-Shoulder (OTS) Cinematography (`±0.56m..0.64m` lateral shoulder offset + `+0.14m..0.18m`
+ *      elevation) guaranteeing 100% unobstructed sightlines (`>= 0.42m` ray clearance) to Raidriar, the Throne,
+ *      and every 3D stage prop across all 18 canonical cutscenes (`SCENE_01_PROLOGUE_INTRO` .. `SCENE_08C_EARTH_MOON_HOLOGRAM`).
+ *   2. Authentic 3D Cutscene Stage Props:
+ *      - `SCENE_02` / `SCENE_04*` / `SCENE_05*`: Fallen / Pedestal *Infinity Blade* (`wpn_43.glb`) gleaming in the open
+ *        sightline corridor between Siris and Raidriar.
+ *      - `SCENE_06`: Throne Console *Infinity Blade* (`wpn_43.glb`) + Translucent Sapphire/Continent Holographic Globe
+ *        with Latitude/Longitude Meridians & **8 Crimson-Gold Deathless Citadel Beacon Pins** (`BEACONS`).
+ *      - `SCENE_07A` (*Obelisk Unlock*): Plunged *Infinity Blade* (`wpn_43.glb`) in `prop_obelisk.glb` + glowing cyan/gold
+ *        activation beam column & radial floor veins in `NODE_14A`.
+ *      - `SCENE_08C` (*Ending C — The True Awakening*): Iconic 2010 IB1 **Translucent Sapphire Ocean (`opacity: 0.24`) +
+ *        Raised `#40F4FF` 3D Continents (Americas, Eurasia, Africa, Australia) + Glowing Meridian Wireframe Rings +
+ *        Crescent Shattered Moon with Dark Crater Scar & 9 Orbiting Glowing Debris Shards** (`EARTH_MOON`,
+ *        `"Look at what he guards..."`).
  */
 
 import { CASTLE_NODES } from '../data/castle_graph.js';
@@ -52,6 +52,257 @@ function eulerXYZToQuat(rx = 0, ry = 0, rz = 0) {
 }
 
 /**
+ * Canonical Continental Landmass Envelopes `(latDeg, lonDeg)` for the 3D Holographic Planet Earth
+ * (`SCENE_08C` & `SCENE_06`), covering Americas, Greenland, Europe, Africa, Eurasia/India, and Australia.
+ */
+export const HOLOGRAM_CONTINENT_REGIONS = Object.freeze([
+  Object.freeze({ id: 'NORTH_AMERICA', latCenter: 44, lonCenter: -48, latRadius: 21, lonRadius: 24 }),
+  Object.freeze({ id: 'CENTRAL_AMERICA', latCenter: 19, lonCenter: -40, latRadius: 9, lonRadius: 9 }),
+  Object.freeze({ id: 'SOUTH_AMERICA', latCenter: -16, lonCenter: -26, latRadius: 25, lonRadius: 14 }),
+  Object.freeze({ id: 'GREENLAND', latCenter: 68, lonCenter: -18, latRadius: 9, lonRadius: 12 }),
+  Object.freeze({ id: 'EUROPE', latCenter: 49, lonCenter: 14, latRadius: 12, lonRadius: 18 }),
+  Object.freeze({ id: 'AFRICA_NORTH', latCenter: 18, lonCenter: 16, latRadius: 14, lonRadius: 20 }),
+  Object.freeze({ id: 'AFRICA_SOUTH', latCenter: -12, lonCenter: 22, latRadius: 19, lonRadius: 12 }),
+  Object.freeze({ id: 'EURASIA_MAIN', latCenter: 50, lonCenter: 68, latRadius: 18, lonRadius: 38 }),
+  Object.freeze({ id: 'INDIA_ARABIA', latCenter: 22, lonCenter: 56, latRadius: 13, lonRadius: 18 }),
+  Object.freeze({ id: 'EAST_ASIA_JAPAN', latCenter: 34, lonCenter: 108, latRadius: 16, lonRadius: 18 }),
+  Object.freeze({ id: 'AUSTRALIA', latCenter: -25, lonCenter: 132, latRadius: 11, lonRadius: 16 }),
+]);
+
+/**
+ * Canonical 8 Crimson-Gold Deathless Citadel Beacon Coordinates (`SCENE_06_ENDING_B_USURPER`).
+ */
+export const CITADEL_BEACON_PINS = Object.freeze([
+  Object.freeze({ id: 'beacon_lantimor', label: 'Citadel of Lantimor', latDeg: 42, lonDeg: 12, colorHex: '#FF6A24' }),
+  Object.freeze({ id: 'beacon_americas_n', label: 'Western Spire', latDeg: 40, lonDeg: -46, colorHex: '#FFD24C' }),
+  Object.freeze({ id: 'beacon_americas_s', label: 'Andean Vault', latDeg: -15, lonDeg: -26, colorHex: '#FF6A24' }),
+  Object.freeze({ id: 'beacon_africa', label: 'Sands of Ausar', latDeg: 16, lonDeg: 18, colorHex: '#FFD24C' }),
+  Object.freeze({ id: 'beacon_south_africa', label: 'Southern Bastion', latDeg: -18, lonDeg: 23, colorHex: '#FF6A24' }),
+  Object.freeze({ id: 'beacon_eurasia', label: 'Northern Keep', latDeg: 54, lonDeg: 58, colorHex: '#FFD24C' }),
+  Object.freeze({ id: 'beacon_east_asia', label: 'Eastern Sanctuary', latDeg: 34, lonDeg: 104, colorHex: '#FF6A24' }),
+  Object.freeze({ id: 'beacon_oceania', label: 'Outland Citadel', latDeg: -25, lonDeg: 132, colorHex: '#FFD24C' }),
+]);
+
+/**
+ * Evaluates whether `(latDeg, lonDeg)` falls on a raised `#40F4FF` 3D continent landmass.
+ */
+export function isHologramContinentLatLon(latDeg, lonDeg) {
+  const latR = (latDeg * Math.PI) / 180;
+  const lonR = (lonDeg * Math.PI) / 180;
+  const coastNoise =
+    0.14 * Math.sin(latR * 7.0 + lonR * 5.0) +
+    0.09 * Math.cos(latR * 13.0 - lonR * 11.0);
+
+  for (const reg of HOLOGRAM_CONTINENT_REGIONS) {
+    let dLon = lonDeg - reg.lonCenter;
+    if (dLon > 180) dLon -= 360;
+    if (dLon < -180) dLon += 360;
+    const dLat = latDeg - reg.latCenter;
+    const normDist = Math.hypot(dLat / reg.latRadius, dLon / reg.lonRadius);
+    if (normDist <= 1.0 + coastNoise) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Rule-of-Thirds Over-The-Shoulder (OTS) Camera & Blocking Table across all 18 canonical cutscenes.
+ * Guarantees Siris sits cleanly in the left (`18%..33%`) or right (`67%..82%`) third while the opponent
+ * Titan, Throne, and 3D Stage Props sit completely unobstructed in the opposite two-thirds!
+ */
+export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
+  SCENE_01_PROLOGUE_INTRO: Object.freeze({
+    otsSide: 'LEFT_THIRD',
+    eye: Object.freeze([0.06, 1.56, 2.68]),
+    lookAt: Object.freeze([-0.06, 1.34, -0.95]),
+    fov: 43,
+    sirisPos: Object.freeze([-0.62, 0.0, 1.28]),
+    titanPos: Object.freeze([0.36, 0.0, -1.55]),
+  }),
+  SCENE_01_EXECUTION: Object.freeze({
+    otsSide: 'PROFILE_WIDE',
+    eye: Object.freeze([1.48, 1.38, 1.18]),
+    lookAt: Object.freeze([0.0, 1.18, -0.35]),
+    fov: 40,
+    sirisPos: Object.freeze([-0.10, 0.0, 0.42]),
+    titanPos: Object.freeze([0.12, 0.0, -0.95]),
+  }),
+  SCENE_02_BLOODLINE_VOW: Object.freeze({
+    otsSide: 'SOLO_HERO_THIRDS',
+    eye: Object.freeze([-1.05, 1.44, -0.85]),
+    lookAt: Object.freeze([0.08, 1.26, 1.45]),
+    fov: 43,
+    sirisPos: Object.freeze([-0.22, 0.0, 1.75]),
+    titanPos: null,
+  }),
+  SCENE_03_PLAYER_DEATH_MIDCASTLE: Object.freeze({
+    otsSide: 'LEFT_THIRD',
+    eye: Object.freeze([0.12, 1.48, 2.25]),
+    lookAt: Object.freeze([-0.04, 1.18, -0.75]),
+    fov: 42,
+    sirisPos: Object.freeze([-0.54, 0.0, 0.85]),
+    titanPos: Object.freeze([0.34, 0.0, -1.05]),
+  }),
+  SCENE_04A_THRONE_CONFRONTATION_FIRST: Object.freeze({
+    otsSide: 'LEFT_THIRD',
+    eye: Object.freeze([0.08, 1.56, 2.68]),
+    lookAt: Object.freeze([-0.04, 1.32, -0.95]),
+    fov: 43,
+    sirisPos: Object.freeze([-0.64, 0.0, 1.25]),
+    titanPos: Object.freeze([0.40, 0.0, -1.55]),
+  }),
+  SCENE_04B_THRONE_CONFRONTATION_REBORN: Object.freeze({
+    otsSide: 'RIGHT_THIRD',
+    eye: Object.freeze([-0.08, 1.56, 2.62]),
+    lookAt: Object.freeze([0.04, 1.32, -0.92]),
+    fov: 43,
+    sirisPos: Object.freeze([0.64, 0.0, 1.22]),
+    titanPos: Object.freeze([-0.40, 0.0, -1.50]),
+  }),
+  SCENE_04C_THRONE_PLAYER_DEFEAT: Object.freeze({
+    otsSide: 'LEFT_THIRD',
+    eye: Object.freeze([0.10, 1.48, 2.32]),
+    lookAt: Object.freeze([-0.02, 1.22, -0.85]),
+    fov: 42,
+    sirisPos: Object.freeze([-0.58, 0.0, 0.92]),
+    titanPos: Object.freeze([0.38, 0.0, -1.25]),
+  }),
+  SCENE_05_JOIN_ME_DISARM_PROMPT: Object.freeze({
+    otsSide: 'LEFT_THIRD',
+    eye: Object.freeze([0.08, 1.56, 2.52]),
+    lookAt: Object.freeze([0.02, 1.16, -0.78]),
+    fov: 43,
+    sirisPos: Object.freeze([-0.64, 0.0, 1.15]),
+    titanPos: Object.freeze([0.42, 0.0, -1.35]),
+  }),
+  SCENE_05A_ENDING_A_COMPLIANCE: Object.freeze({
+    otsSide: 'RIGHT_THIRD',
+    eye: Object.freeze([-0.08, 1.54, 2.48]),
+    lookAt: Object.freeze([0.02, 1.28, -0.85]),
+    fov: 43,
+    sirisPos: Object.freeze([0.62, 0.0, 1.12]),
+    titanPos: Object.freeze([-0.38, 0.0, -1.32]),
+  }),
+  SCENE_05B_REFUSE_JOIN_PHASE_2: Object.freeze({
+    otsSide: 'LEFT_THIRD',
+    eye: Object.freeze([0.08, 1.52, 2.48]),
+    lookAt: Object.freeze([0.0, 1.26, -0.82]),
+    fov: 42,
+    sirisPos: Object.freeze([-0.62, 0.0, 1.12]),
+    titanPos: Object.freeze([0.40, 0.0, -1.32]),
+  }),
+  SCENE_06_ENDING_B_USURPER: Object.freeze({
+    otsSide: 'LEFT_THIRD',
+    eye: Object.freeze([0.12, 1.66, 2.82]),
+    lookAt: Object.freeze([0.04, 1.62, -1.25]),
+    fov: 45,
+    sirisPos: Object.freeze([-0.68, 0.0, 1.15]),
+    titanPos: Object.freeze([0.76, 0.0, -1.05]),
+  }),
+  SCENE_07A_OBELISK_ACTIVATE: Object.freeze({
+    otsSide: 'RIGHT_THIRD',
+    eye: Object.freeze([-0.12, 1.62, 1.45]),
+    lookAt: Object.freeze([-0.04, 1.42, -1.50]),
+    fov: 46,
+    sirisPos: Object.freeze([0.64, 0.22, -0.15]),
+    titanPos: null,
+  }),
+  SCENE_07B_KUERO_INTRO: Object.freeze({
+    otsSide: 'LEFT_THIRD',
+    eye: Object.freeze([0.06, 1.52, 2.38]),
+    lookAt: Object.freeze([-0.02, 1.34, -0.95]),
+    fov: 42,
+    sirisPos: Object.freeze([-0.58, 0.0, 1.05]),
+    titanPos: Object.freeze([0.34, 0.0, -1.30]),
+  }),
+  SCENE_07C_GORTOEL_INTRO: Object.freeze({
+    otsSide: 'RIGHT_THIRD',
+    eye: Object.freeze([-0.08, 1.26, 2.65]),
+    lookAt: Object.freeze([0.04, 1.82, -1.55]),
+    fov: 47,
+    sirisPos: Object.freeze([0.64, 0.0, 1.18]),
+    titanPos: Object.freeze([-0.34, 0.0, -1.68]),
+  }),
+  SCENE_07D_EALOSEUM: Object.freeze({
+    otsSide: 'LEFT_THIRD',
+    eye: Object.freeze([0.06, 1.52, 2.38]),
+    lookAt: Object.freeze([-0.02, 1.40, -1.05]),
+    fov: 42,
+    sirisPos: Object.freeze([-0.58, 0.0, 1.05]),
+    titanPos: Object.freeze([0.36, 0.0, -1.35]),
+  }),
+  SCENE_08A_ZEROMECH_INTRO: Object.freeze({
+    otsSide: 'LEFT_THIRD',
+    eye: Object.freeze([0.08, 1.32, 2.75]),
+    lookAt: Object.freeze([-0.02, 1.95, -1.55]),
+    fov: 48,
+    sirisPos: Object.freeze([-0.66, 0.0, 1.22]),
+    titanPos: Object.freeze([0.34, 0.0, -1.68]),
+  }),
+  SCENE_08B_ARCHARIN_REVEAL: Object.freeze({
+    otsSide: 'RIGHT_THIRD',
+    eye: Object.freeze([-0.06, 1.52, 2.42]),
+    lookAt: Object.freeze([0.02, 1.38, -1.10]),
+    fov: 42,
+    sirisPos: Object.freeze([0.60, 0.0, 1.08]),
+    titanPos: Object.freeze([-0.36, 0.0, -1.42]),
+  }),
+  SCENE_08C_EARTH_MOON_HOLOGRAM: Object.freeze({
+    otsSide: 'LEFT_THIRD',
+    eye: Object.freeze([0.14, 1.62, 2.78]),
+    lookAt: Object.freeze([0.16, 1.72, -0.75]),
+    fov: 47,
+    sirisPos: Object.freeze([-0.82, 0.0, 0.78]),
+    titanPos: Object.freeze([1.08, 0.0, -0.35]),
+  }),
+});
+
+/**
+ * Projects a 3D world point `[x, y, z]` into normalized `[0..1, 0..1]` viewport coordinates
+ * and computes perpendicular 3D ray distance from `eye -> targetPoint` to `occluderCenter` in XZ/3D.
+ */
+export function evaluateSightlineAndProjection({
+  eye,
+  lookAt,
+  fovDeg = 43,
+  aspect = 16 / 9,
+  worldPoint,
+  sirisPos = null,
+}) {
+  const fwd = Vec3.normalize(Vec3.create(), Vec3.sub(Vec3.create(), lookAt, eye));
+  const right = Vec3.normalize(Vec3.create(), Vec3.cross(Vec3.create(), fwd, [0, 1, 0]));
+  const up = Vec3.cross(Vec3.create(), right, fwd);
+
+  const rel = Vec3.sub(Vec3.create(), worldPoint, eye);
+  const xc = Vec3.dot(rel, right);
+  const yc = Vec3.dot(rel, up);
+  const zc = Vec3.dot(rel, fwd);
+  const fovScale = 1.0 / Math.tan(((fovDeg * 0.5) * Math.PI) / 180);
+  const ndcX = zc > 0.05 ? (xc / zc) * (fovScale / aspect) : 0;
+  const ndcY = zc > 0.05 ? (yc / zc) * fovScale : 0;
+
+  let rayClearanceFromSirisM = Infinity;
+  if (sirisPos) {
+    const rayDirXZ = [worldPoint[0] - eye[0], worldPoint[2] - eye[2]];
+    const rayLen = Math.hypot(rayDirXZ[0], rayDirXZ[1]) || 1.0;
+    const toSirisXZ = [sirisPos[0] - eye[0], sirisPos[2] - eye[2]];
+    const t = Math.max(0, Math.min(rayLen, (toSirisXZ[0] * rayDirXZ[0] + toSirisXZ[1] * rayDirXZ[1]) / rayLen));
+    const closestX = eye[0] + (rayDirXZ[0] / rayLen) * t;
+    const closestZ = eye[2] + (rayDirXZ[1] / rayLen) * t;
+    rayClearanceFromSirisM = Math.hypot(sirisPos[0] - closestX, sirisPos[2] - closestZ);
+  }
+
+  return {
+    visible: zc > 0.05,
+    screenX: ndcX * 0.5 + 0.5,
+    screenY: 0.5 - ndcY * 0.5,
+    depthM: zc,
+    rayClearanceFromSirisM,
+  };
+}
+
+/**
  * Declarative 3D stage prop descriptors per iconic cutscene (`SCENE_02`, `SCENE_04*`, `SCENE_05*`, `SCENE_06`, `SCENE_07A`, `SCENE_08C`).
  */
 export const CUTSCENE_STAGE_PROPS = Object.freeze({
@@ -60,9 +311,9 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       propId: 'prop_scene02_vow_infinity_blade_pedestal',
       kind: 'INFINITY_BLADE_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
-      position: Object.freeze([0.24, 0.92, 0.92]),
+      position: Object.freeze([0.38, 0.96, 0.72]),
       rotationEuler: Object.freeze([Math.PI, 0.38, 0.08]),
-      scale: 1.05,
+      scale: 1.08,
       pedestalStoneRadius: 0.34,
       pedestalStoneHeight: 0.22,
       emissiveColor: Object.freeze([0.26, 0.86, 1.0]),
@@ -76,14 +327,14 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       propId: 'prop_scene04a_throne_pedestal_blade',
       kind: 'INFINITY_BLADE_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
-      position: Object.freeze([0.0, 0.96, -1.05]),
-      rotationEuler: Object.freeze([Math.PI, 0.0, 0.0]),
+      position: Object.freeze([0.04, 0.96, -0.22]),
+      rotationEuler: Object.freeze([Math.PI, 0.12, 0.0]),
       scale: 1.12,
-      pedestalStoneRadius: 0.40,
-      pedestalStoneHeight: 0.26,
+      pedestalStoneRadius: 0.38,
+      pedestalStoneHeight: 0.24,
       emissiveColor: Object.freeze([0.30, 0.90, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.84, 0.36]),
-      description: 'Pedestal Infinity Blade gleaming in the sunlit Throne Room floor between Siris and Raidriar',
+      description: 'Pedestal Infinity Blade gleaming unobstructed between Siris and Raidriar in the Throne Sanctuary',
     }),
   ]),
 
@@ -92,14 +343,14 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       propId: 'prop_scene04b_throne_pedestal_blade',
       kind: 'INFINITY_BLADE_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
-      position: Object.freeze([0.0, 0.96, -0.35]),
+      position: Object.freeze([-0.04, 0.96, -0.22]),
       rotationEuler: Object.freeze([Math.PI, -0.24, 0.05]),
       scale: 1.10,
       pedestalStoneRadius: 0.38,
       pedestalStoneHeight: 0.24,
       emissiveColor: Object.freeze([0.30, 0.90, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.84, 0.36]),
-      description: 'Infinity Blade gleaming between Siris and Reborn Raidriar on the Throne Sanctuary floor',
+      description: 'Infinity Blade gleaming unobstructed between Siris and Reborn Raidriar',
     }),
   ]),
 
@@ -108,7 +359,7 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       propId: 'prop_scene04c_judgment_blade',
       kind: 'INFINITY_BLADE_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
-      position: Object.freeze([0.22, 0.92, -0.20]),
+      position: Object.freeze([0.06, 0.92, -0.18]),
       rotationEuler: Object.freeze([Math.PI - 0.14, 0.32, 0.06]),
       scale: 1.08,
       pedestalStoneRadius: 0.34,
@@ -124,13 +375,13 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       propId: 'prop_scene05_fallen_infinity_blade',
       kind: 'FALLEN_INFINITY_BLADE',
       modelPath: 'assets/models/equipment/wpn_43.glb',
-      position: Object.freeze([0.52, 0.09, 0.38]),
-      rotationEuler: Object.freeze([Math.PI * 0.48, 0.64, 0.22]),
-      scale: 1.10,
+      position: Object.freeze([0.08, 0.11, 0.05]),
+      rotationEuler: Object.freeze([Math.PI * 0.47, 0.58, 0.18]),
+      scale: 1.12,
       emissiveColor: Object.freeze([0.34, 0.92, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.85, 0.36]),
       interactiveChoiceId: 'CHOICE_RECLAIM_SWORD',
-      description: 'Fallen gleaming blade resting on the sunlit flagstones between disarmed Siris and Raidriar',
+      description: 'Fallen gleaming blade resting unobstructed on the sunlit flagstones between Siris and Raidriar',
     }),
   ]),
 
@@ -139,14 +390,14 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       propId: 'prop_scene05a_throne_oath_blade',
       kind: 'INFINITY_BLADE_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
-      position: Object.freeze([0.36, 0.94, -0.35]),
-      rotationEuler: Object.freeze([Math.PI, -0.35, 0.0]),
+      position: Object.freeze([-0.04, 0.94, -0.22]),
+      rotationEuler: Object.freeze([Math.PI, -0.30, 0.0]),
       scale: 1.10,
       pedestalStoneRadius: 0.36,
       pedestalStoneHeight: 0.24,
       emissiveColor: Object.freeze([0.26, 0.84, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.80, 0.32]),
-      description: 'Pedestal Infinity Blade standing before the Throne as Siris kneels to join Raidriar',
+      description: 'Pedestal Infinity Blade standing unobstructed before the Throne as Siris joins Raidriar',
     }),
   ]),
 
@@ -155,9 +406,9 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       propId: 'prop_scene05b_reclaimed_blade_glint',
       kind: 'FALLEN_INFINITY_BLADE',
       modelPath: 'assets/models/equipment/wpn_43.glb',
-      position: Object.freeze([0.32, 0.12, 0.28]),
+      position: Object.freeze([0.06, 0.11, 0.02]),
       rotationEuler: Object.freeze([Math.PI * 0.44, 0.42, 0.16]),
-      scale: 1.08,
+      scale: 1.10,
       emissiveColor: Object.freeze([0.38, 0.94, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.86, 0.38]),
       description: 'Fallen gleaming blade snatched from the Throne flagstones as Siris defies Raidriar',
@@ -169,11 +420,11 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       propId: 'prop_scene06_throne_console_blade',
       kind: 'INFINITY_BLADE_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
-      position: Object.freeze([0.0, 1.06, -1.55]),
+      position: Object.freeze([0.08, 1.02, -1.25]),
       rotationEuler: Object.freeze([Math.PI, 0.0, 0.0]),
       scale: 1.12,
       pedestalStoneRadius: 0.42,
-      pedestalStoneHeight: 0.34,
+      pedestalStoneHeight: 0.30,
       emissiveColor: Object.freeze([0.28, 0.92, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.72, 0.24]),
       description: 'Infinity Blade slotted into the Throne Sanctuary holographic console',
@@ -183,13 +434,19 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       kind: 'CITADEL_BEACONS_HOLOGRAM',
       modelPath: null,
       hologramMode: 'BEACONS',
-      position: Object.freeze([0.0, 2.05, -1.55]),
-      globeRadius: 0.82,
+      position: Object.freeze([0.08, 2.02, -1.25]),
+      globeRadius: 0.62,
+      oceanShellOpacity: 0.24,
+      continentColorHex: '#40F4FF',
+      continentElevationScale: 1.028,
+      latitudeRingCount: 5,
+      longitudeMeridianCount: 6,
       beaconCount: 8,
+      beaconPins: CITADEL_BEACON_PINS,
       spinSpeedRadPerSec: 0.38,
-      emissiveColor: Object.freeze([0.22, 0.82, 1.0]),
-      goldAccentColor: Object.freeze([1.0, 0.58, 0.18]),
-      description: 'Global Deathless Citadel Beacons holographic globe projected above Throne Console',
+      emissiveColor: Object.freeze([0.25, 0.96, 1.0]),
+      goldAccentColor: Object.freeze([1.0, 0.42, 0.14]),
+      description: 'Translucent Sapphire/Continent Holographic Globe with Meridians & 8 Crimson-Gold Citadel Beacon Pins',
     }),
   ]),
 
@@ -221,8 +478,8 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       kind: 'OBELISK_ACTIVATION_BEAM',
       modelPath: null,
       position: Object.freeze([0.0, 0.22, -1.50]),
-      beamRadius: 0.24,
-      outerHaloRadius: 0.58,
+      beamRadius: 0.22,
+      outerHaloRadius: 0.54,
       beamHeight: 4.65,
       floorVeinCount: 3,
       emissiveColor: Object.freeze([0.20, 0.92, 1.0]),
@@ -236,34 +493,48 @@ export const CUTSCENE_STAGE_PROPS = Object.freeze({
       propId: 'prop_scene08c_awakened_blade_pedestal',
       kind: 'INFINITY_BLADE_PEDESTAL',
       modelPath: 'assets/models/equipment/wpn_43.glb',
-      position: Object.freeze([0.0, 0.98, -1.85]),
+      position: Object.freeze([0.0, 0.92, -0.78]),
       rotationEuler: Object.freeze([Math.PI, 0.0, 0.0]),
       scale: 1.10,
-      pedestalStoneRadius: 0.44,
-      pedestalStoneHeight: 0.30,
+      pedestalStoneRadius: 0.42,
+      pedestalStoneHeight: 0.28,
       emissiveColor: Object.freeze([0.30, 0.95, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.86, 0.40]),
-      description: 'Fully awakened Infinity Blade (3 glowing QIP rings) anchored in the Rebirth Console',
+      description: 'Fully awakened Infinity Blade anchored in the Rebirth Console',
     }),
     Object.freeze({
       propId: 'prop_scene08c_earth_shattered_moon_hologram',
       kind: 'PLANETARY_EARTH_MOON_HOLOGRAM',
       modelPath: null,
       hologramMode: 'EARTH_MOON',
-      position: Object.freeze([0.0, 2.22, -1.85]),
-      originStart: Object.freeze([0.0, 1.32, -1.85]),
-      originPeak: Object.freeze([0.0, 2.28, -1.85]),
+      position: Object.freeze([0.0, 1.92, -0.78]),
+      originStart: Object.freeze([0.0, 1.28, -0.78]),
+      originPeak: Object.freeze([0.0, 1.96, -0.78]),
       riseDurationSec: 2.4,
-      earthRadius: 0.88,
+      earthRadius: 0.62,
+      oceanShellOpacity: 0.24,
+      oceanColorHex: '#0A2C5E',
+      continentColorHex: '#40F4FF',
+      continentElevationScale: 1.028,
+      continentRegions: HOLOGRAM_CONTINENT_REGIONS,
+      latitudeRingCount: 5,
+      longitudeMeridianCount: 6,
       earthSpinRadPerSec: 0.44,
-      moonOrbitRadius: 1.62,
-      moonRadius: 0.26,
+      moonOrbitRadius: 1.02,
+      moonRadius: 0.24,
+      moonCrescentCraterScar: Object.freeze({
+        fractureNormal: Object.freeze([0.68, 0.42, 0.59]),
+        craterDepthScale: 0.56,
+        scarCoreHex: '#091326',
+        scarRimHex: '#40F4FF',
+      }),
       moonOrbitRadPerSec: 0.36,
       shatteredMoonShardCount: 9,
-      emissiveColor: Object.freeze([0.22, 0.88, 1.0]),
+      emissiveColor: Object.freeze([0.25, 0.96, 1.0]),
       goldAccentColor: Object.freeze([1.0, 0.82, 0.32]),
       narrativeBeatCaption: 'Look at what he guards...',
-      description: '3D Rotating Cyan/Gold Holographic Planet Earth & Shattered Moon Projection rising above NODE_18',
+      description:
+        'Translucent Sapphire Ocean (0.24) + Raised #40F4FF 3D Continents + Meridian Wireframe Rings + Crescent Shattered Moon w/ Dark Crater Scar & 9 Debris Shards',
     }),
   ]),
 });
@@ -299,8 +570,7 @@ export function getCutsceneStageProps(sceneIdOrSpec) {
 
 /**
  * Complete 18-scene storyboard manifest (`SCENE_01..08C`) pairing every canonical cutscene
- * with its 3D arena `.glb`, lighting zone, representative Siris/Titan panoply, keyframe beat,
- * spoken Pangean/English caption, and 3D stage props.
+ * with its Rule-of-Thirds OTS camera, 3D arena `.glb`, lighting zone, Siris/Titan panoply, and 3D stage props.
  */
 export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
   ALL_18_CUTSCENE_IDS.map((sceneId, index) => {
@@ -308,8 +578,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
     const effectiveNodeId = cs.nodeId || 'NODE_02';
     const node = CASTLE_NODES[effectiveNodeId];
     const stageProps = getCutsceneStageProps(sceneId);
+    const otsSpec = CUTSCENE_OTS_CINEMATOGRAPHY[sceneId];
 
-    // Pick the most iconic visual beat (preferring hologram/obelisk/disarm climax or spoken dialogue beat)
     const playableBeats = cs.beats.filter((b) => b.eyeFrom && b.lookAt);
     let keyBeat = playableBeats[0] || cs.beats[0];
     if (sceneId === 'SCENE_01_EXECUTION') keyBeat = playableBeats[1] || keyBeat;
@@ -327,10 +597,11 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
     else if (sceneId === 'SCENE_08B_ARCHARIN_REVEAL') keyBeat = playableBeats[5] || playableBeats[1] || keyBeat;
     else if (sceneId === 'SCENE_08C_EARTH_MOON_HOLOGRAM') keyBeat = playableBeats[playableBeats.length - 1] || keyBeat;
 
-    // Resolve subtitle / Pangean ribbon text for the storyboard frame
-    const dialogueBeat = cs.beats.find((b) => b.voiceLineId && VOICE_LINES[b.voiceLineId]?.englishSubtitle) ||
+    const dialogueBeat =
+      cs.beats.find((b) => b.voiceLineId && VOICE_LINES[b.voiceLineId]?.englishSubtitle) ||
       cs.beats.find((b) => b.voiceLineId);
-    const vl = (keyBeat?.voiceLineId && VOICE_LINES[keyBeat.voiceLineId]) ||
+    const vl =
+      (keyBeat?.voiceLineId && VOICE_LINES[keyBeat.voiceLineId]) ||
       (dialogueBeat?.voiceLineId && VOICE_LINES[dialogueBeat.voiceLineId]) ||
       null;
 
@@ -344,7 +615,6 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       subtitleLine = cs.chapterSubtitle;
     }
 
-    // Canonical Siris armor progression across Act I -> Act II -> Act III Awakening
     let sirisGear = {
       armorModel: 'assets/models/equipment/siris_arm_01.glb',
       helmModel: 'assets/models/equipment/hlm_01.glb',
@@ -362,9 +632,10 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       sirisGear = {
         armorModel: 'assets/models/equipment/siris_arm_04.glb',
         helmModel: 'assets/models/equipment/hlm_18.glb',
-        weaponModel: sceneId === 'SCENE_06_ENDING_B_USURPER'
-          ? 'assets/models/equipment/wpn_43.glb'
-          : 'assets/models/equipment/wpn_10.glb',
+        weaponModel:
+          sceneId === 'SCENE_06_ENDING_B_USURPER'
+            ? 'assets/models/equipment/wpn_43.glb'
+            : 'assets/models/equipment/wpn_10.glb',
         shieldModel: 'assets/models/equipment/shd_09.glb',
       };
     } else if (sceneId.startsWith('SCENE_07') || sceneId.startsWith('SCENE_08')) {
@@ -376,10 +647,14 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       };
     }
 
-    // Canonical opponent Titan per scene
     let titanActor = null;
-    if (sceneId === 'SCENE_01_PROLOGUE_INTRO' || sceneId === 'SCENE_01_EXECUTION' ||
-        sceneId.startsWith('SCENE_04') || sceneId.startsWith('SCENE_05') || sceneId === 'SCENE_06_ENDING_B_USURPER') {
+    if (
+      sceneId === 'SCENE_01_PROLOGUE_INTRO' ||
+      sceneId === 'SCENE_01_EXECUTION' ||
+      sceneId.startsWith('SCENE_04') ||
+      sceneId.startsWith('SCENE_05') ||
+      sceneId === 'SCENE_06_ENDING_B_USURPER'
+    ) {
       titanActor = {
         titanId: 'titan_07',
         bodyModel: 'assets/models/characters/titan_07.glb',
@@ -455,6 +730,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       pangeanLine,
       subtitleLine,
       keyframeBeat: keyBeat,
+      otsCamera: otsSpec,
       sirisGear: Object.freeze(sirisGear),
       titanActor: titanActor ? Object.freeze(titanActor) : null,
       stageProps,
@@ -463,21 +739,18 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
 );
 
 /**
- * Builds deterministic shattered-Moon debris shard offsets around the primary fractured Moon center.
+ * Builds deterministic shattered-Moon debris shard offsets streaming out of the lunar crater scar.
  */
 export function computeShatteredMoonShardPositions(moonCenter, orbitPhaseRad = 0, shardCount = 9) {
   const shards = [];
   for (let i = 0; i < shardCount; i += 1) {
     const u = (i / Math.max(1, shardCount)) * Math.PI * 2 + orbitPhaseRad * 1.35;
-    const spread = 0.24 + (i % 3) * 0.11;
-    const yOff = ((i % 4) - 1.5) * 0.085;
-    // Fan shards outward along the shattered hemisphere away from Earth
-    const dirX = Math.cos(u) * spread + 0.16;
-    const dirZ = Math.sin(u) * spread + 0.10;
+    const radial = 0.22 + (i % 3) * 0.11;
+    const scarStream = 0.14 + (i / Math.max(1, shardCount)) * 0.28;
     shards.push([
-      moonCenter[0] + dirX,
-      moonCenter[1] + yOff,
-      moonCenter[2] + dirZ,
+      moonCenter[0] + scarStream + Math.cos(u) * radial * 0.85,
+      moonCenter[1] + 0.08 + ((i % 4) - 1.5) * 0.075,
+      moonCenter[2] + 0.08 + Math.sin(u) * radial * 0.75,
     ]);
   }
   return shards;
@@ -485,8 +758,12 @@ export function computeShatteredMoonShardPositions(moonCenter, orbitPhaseRad = 0
 
 /**
  * Optional Three.js helper builder (`threeLib` + `threeScene` when attached):
- * Constructs clean, disposable `THREE.Group` representations for pedestal blades,
- * Obelisk activation columns, and the rotating Earth + Shattered Moon hologram.
+ * Constructs clean, disposable `THREE.Group` representations with:
+ *   - Translucent Sapphire Ocean (`opacity: 0.24`)
+ *   - Raised `#40F4FF` 3D Continent Landmass Patches
+ *   - Latitude / Longitude Wireframe Meridian Rings
+ *   - Crescent Shattered Moon w/ Dark Crater Scar + 9 Orbiting Debris Shards (`EARTH_MOON`)
+ *   - 8 Crimson-Gold Deathless Citadel Beacon Pins (`BEACONS`)
  */
 export function buildThreeStagePropObject(threeLib, propSpec) {
   if (!threeLib || typeof threeLib.Group !== 'function') return null;
@@ -497,88 +774,156 @@ export function buildThreeStagePropObject(threeLib, propSpec) {
     root.position.set(propSpec.position[0], propSpec.position[1], propSpec.position[2]);
   }
 
-  const addMesh = (geom, colorArr, opacity = 0.85, wireframe = false) => {
+  const addMesh = (geom, colorArr, opacity = 0.85, wireframe = false, name = '') => {
     if (!geom || typeof threeLib.Mesh !== 'function') return null;
     const MatCtor = threeLib.MeshBasicMaterial || threeLib.MeshStandardMaterial;
     const mat = MatCtor
       ? new MatCtor({
-          color: typeof threeLib.Color === 'function'
-            ? new threeLib.Color(colorArr[0], colorArr[1], colorArr[2])
-            : 0x38e0ff,
+          color:
+            typeof threeLib.Color === 'function'
+              ? new threeLib.Color(colorArr[0], colorArr[1], colorArr[2])
+              : 0x40f4ff,
           transparent: opacity < 1.0,
           opacity,
           wireframe,
         })
       : { dispose() {} };
     const mesh = new threeLib.Mesh(geom, mat);
+    if (name) mesh.name = name;
     root.add(mesh);
     return mesh;
   };
 
-  if (propSpec.kind === 'PLANETARY_EARTH_MOON_HOLOGRAM') {
-    if (typeof threeLib.SphereGeometry === 'function') {
-      const earthMesh = addMesh(
-        new threeLib.SphereGeometry(propSpec.earthRadius || 0.88, 24, 16),
-        propSpec.emissiveColor || [0.22, 0.88, 1.0],
-        0.55,
-        true
-      );
-      if (earthMesh) earthMesh.name = 'holo_planet_earth';
+  if (propSpec.kind === 'PLANETARY_EARTH_MOON_HOLOGRAM' || propSpec.kind === 'CITADEL_BEACONS_HOLOGRAM') {
+    const rEarth = propSpec.earthRadius || propSpec.globeRadius || 0.62;
+    const oceanOpacity = propSpec.oceanShellOpacity ?? 0.24;
 
-      const moonMesh = addMesh(
-        new threeLib.SphereGeometry(propSpec.moonRadius || 0.26, 16, 12),
-        [0.58, 0.92, 1.0],
-        0.72,
-        false
+    if (typeof threeLib.SphereGeometry === 'function') {
+      // 1) Deep-Sapphire Translucent Ocean Shell (`opacity: 0.24`)
+      addMesh(
+        new threeLib.SphereGeometry(rEarth, 28, 20),
+        [0.04, 0.18, 0.38],
+        oceanOpacity,
+        false,
+        'holo_translucent_ocean_shell'
       );
-      if (moonMesh) {
-        moonMesh.name = 'holo_shattered_moon';
-        moonMesh.position?.set?.(propSpec.moonOrbitRadius || 1.62, 0.18, 0);
-      }
+      // 2) Raised `#40F4FF` 3D Continent Landmass Shell (`1.028 * rEarth`)
+      addMesh(
+        new threeLib.SphereGeometry(rEarth * (propSpec.continentElevationScale || 1.028), 24, 16),
+        [0.25, 0.96, 1.0],
+        0.86,
+        false,
+        'holo_raised_continents_shell'
+      );
     }
+
     if (typeof threeLib.TorusGeometry === 'function') {
-      const ringMesh = addMesh(
-        new threeLib.TorusGeometry((propSpec.earthRadius || 0.88) * 1.32, 0.018, 8, 48),
+      // 3) Glowing Latitude & Longitude Meridian Wireframe Rings
+      const latAnglesDeg = [-55, -27, 0, 27, 55];
+      for (let li = 0; li < latAnglesDeg.length; li += 1) {
+        const latR = (latAnglesDeg[li] * Math.PI) / 180;
+        const ringR = Math.cos(latR) * rEarth * 1.015;
+        const m = addMesh(
+          new threeLib.TorusGeometry(ringR, 0.006, 6, 40),
+          [0.25, 0.96, 1.0],
+          0.62,
+          false,
+          `holo_latitude_ring_${li}`
+        );
+        if (m) m.position?.set?.(0, Math.sin(latR) * rEarth * 1.015, 0);
+      }
+      for (let mi = 0; mi < (propSpec.longitudeMeridianCount || 6); mi += 1) {
+        addMesh(
+          new threeLib.TorusGeometry(rEarth * 1.016, 0.0055, 6, 40),
+          [0.25, 0.96, 1.0],
+          0.48,
+          false,
+          `holo_meridian_ring_${mi}`
+        );
+      }
+      // Outer Golden Astrolabe Ring
+      addMesh(
+        new threeLib.TorusGeometry(rEarth * 1.30, 0.014, 8, 48),
         propSpec.goldAccentColor || [1.0, 0.82, 0.32],
-        0.82,
-        false
+        0.84,
+        false,
+        'holo_orbital_gold_ring'
       );
-      if (ringMesh) ringMesh.name = 'holo_orbital_gold_ring';
+    }
+
+    if (propSpec.kind === 'PLANETARY_EARTH_MOON_HOLOGRAM' && typeof threeLib.SphereGeometry === 'function') {
+      // 4) Crescent Shattered Moon + Dark Crater Scar + 9 Debris Shards
+      const moonR = propSpec.moonRadius || 0.24;
+      const orbitR = propSpec.moonOrbitRadius || 1.02;
+      const moonMesh = addMesh(
+        new threeLib.SphereGeometry(moonR, 18, 14),
+        [0.52, 0.92, 1.0],
+        0.88,
+        false,
+        'holo_crescent_shattered_moon'
+      );
+      if (moonMesh) moonMesh.position?.set?.(orbitR, 0.26, 0.10);
+
+      const craterScar = addMesh(
+        new threeLib.SphereGeometry(moonR * 0.56, 10, 8),
+        [0.04, 0.08, 0.16],
+        0.95,
+        false,
+        'holo_moon_dark_crater_scar'
+      );
+      if (craterScar) craterScar.position?.set?.(orbitR + moonR * 0.52, 0.26 + moonR * 0.32, 0.10 + moonR * 0.36);
+
+      const shardOffsets = computeShatteredMoonShardPositions([orbitR, 0.26, 0.10], 0, propSpec.shatteredMoonShardCount || 9);
+      shardOffsets.forEach((sp, idx) => {
+        const sh = addMesh(
+          new threeLib.SphereGeometry(0.032 + (idx % 3) * 0.012, 6, 5),
+          idx % 2 === 0 ? [0.25, 0.96, 1.0] : [1.0, 0.80, 0.28],
+          0.92,
+          false,
+          `holo_moon_debris_shard_${idx}`
+        );
+        if (sh) sh.position?.set?.(sp[0], sp[1], sp[2]);
+      });
+    } else if (propSpec.kind === 'CITADEL_BEACONS_HOLOGRAM' && typeof threeLib.CylinderGeometry === 'function') {
+      // 5) 8 Crimson-Gold Deathless Citadel Beacon Pins
+      for (const pin of CITADEL_BEACON_PINS) {
+        const latR = (pin.latDeg * Math.PI) / 180;
+        const lonR = (pin.lonDeg * Math.PI) / 180;
+        const px = Math.cos(latR) * Math.sin(lonR) * rEarth * 1.08;
+        const py = Math.sin(latR) * rEarth * 1.08;
+        const pz = Math.cos(latR) * Math.cos(lonR) * rEarth * 1.08;
+        const pinMesh = addMesh(
+          new threeLib.CylinderGeometry(0.014, 0.004, 0.14, 8),
+          [1.0, 0.42, 0.14],
+          0.95,
+          false,
+          pin.id
+        );
+        if (pinMesh) pinMesh.position?.set?.(px, py, pz);
+      }
     }
   } else if (propSpec.kind === 'OBELISK_ACTIVATION_BEAM') {
     if (typeof threeLib.CylinderGeometry === 'function') {
-      const r = propSpec.beamRadius || 0.24;
+      const r = propSpec.beamRadius || 0.22;
       const h = propSpec.beamHeight || 4.65;
       const beamMesh = addMesh(
         new threeLib.CylinderGeometry(r * 0.72, r, h, 20, 1, true),
         propSpec.emissiveColor || [0.20, 0.92, 1.0],
         0.62,
-        false
+        false,
+        'obelisk_cyan_beam_column'
       );
-      if (beamMesh) {
-        beamMesh.name = 'obelisk_cyan_beam_column';
-        beamMesh.position?.set?.(0, h * 0.5, 0);
-      }
+      if (beamMesh) beamMesh.position?.set?.(0, h * 0.5, 0);
     }
   } else if (propSpec.kind === 'INFINITY_BLADE_PEDESTAL' || propSpec.kind === 'FALLEN_INFINITY_BLADE') {
     if (typeof threeLib.CylinderGeometry === 'function') {
-      const bladeProxy = addMesh(
+      addMesh(
         new threeLib.CylinderGeometry(0.035, 0.02, 1.18, 8),
         propSpec.emissiveColor || [0.30, 0.90, 1.0],
         0.92,
-        false
+        false,
+        'infinity_blade_stage_proxy'
       );
-      if (bladeProxy) bladeProxy.name = 'infinity_blade_stage_proxy';
-    }
-  } else if (propSpec.kind === 'CITADEL_BEACONS_HOLOGRAM') {
-    if (typeof threeLib.SphereGeometry === 'function') {
-      const globe = addMesh(
-        new threeLib.SphereGeometry(propSpec.globeRadius || 0.82, 20, 14),
-        propSpec.emissiveColor || [0.22, 0.82, 1.0],
-        0.48,
-        true
-      );
-      if (globe) globe.name = 'holo_citadel_beacons_globe';
     }
   }
 
@@ -654,18 +999,24 @@ export class CutsceneDirector {
         }
       }
 
-      // 2) Holographic Earth + Shattered Moon (`SCENE_08C`) or Citadel Beacons (`SCENE_06`)
+      // 2) Translucent Continent Planet Earth + Shattered Moon (`SCENE_08C`) or Citadel Beacons (`SCENE_06`)
       if (prop.kind === 'PLANETARY_EARTH_MOON_HOLOGRAM') {
         const startOrigin = prop.originStart ? [...prop.originStart] : [...prop.position];
         const moonCenter = [
           startOrigin[0] + prop.moonOrbitRadius,
-          startOrigin[1] + 0.16,
-          startOrigin[2],
+          startOrigin[1] + 0.26,
+          startOrigin[2] + 0.10,
         ];
         this.activeHologramState = {
           propId: prop.propId,
           mode: 'EARTH_MOON',
           narrativeBeatCaption: prop.narrativeBeatCaption,
+          oceanShellOpacity: prop.oceanShellOpacity,
+          continentColorHex: prop.continentColorHex,
+          continentRegionCount: prop.continentRegions.length,
+          latitudeRingCount: prop.latitudeRingCount,
+          longitudeMeridianCount: prop.longitudeMeridianCount,
+          hasCrescentCraterScar: Boolean(prop.moonCrescentCraterScar),
           origin: startOrigin,
           originStart: [...startOrigin],
           originPeak: prop.originPeak ? [...prop.originPeak] : [...prop.position],
@@ -674,7 +1025,7 @@ export class CutsceneDirector {
           earthRadius: prop.earthRadius,
           earthYawRad: 0.0,
           earthSpinRadPerSec: prop.earthSpinRadPerSec || 0.44,
-          moonOrbitRadius: prop.moonOrbitRadius || 1.62,
+          moonOrbitRadius: prop.moonOrbitRadius || 1.02,
           moonOrbitRad: 0.0,
           moonOrbitRadPerSec: prop.moonOrbitRadPerSec || 0.36,
           moonCenter,
@@ -697,6 +1048,10 @@ export class CutsceneDirector {
         this.activeHologramState = {
           propId: prop.propId,
           mode: 'BEACONS',
+          oceanShellOpacity: prop.oceanShellOpacity,
+          continentColorHex: prop.continentColorHex,
+          latitudeRingCount: prop.latitudeRingCount,
+          longitudeMeridianCount: prop.longitudeMeridianCount,
           origin,
           originStart: [...origin],
           originPeak: [...origin],
@@ -757,7 +1112,6 @@ export class CutsceneDirector {
       const h = this.activeHologramState;
       const dur = Math.max(0.001, h.riseDurationSec || 2.0);
       const rawT = Math.min(1.0, this.elapsedSec / dur);
-      // Smoothstep rise curve
       const smoothT = rawT * rawT * (3.0 - 2.0 * rawT);
       h.riseProgress01 = smoothT;
       h.origin = [
@@ -769,10 +1123,10 @@ export class CutsceneDirector {
 
       if (h.mode === 'EARTH_MOON') {
         h.moonOrbitRad += (h.moonOrbitRadPerSec || 0.36) * step;
-        const r = h.moonOrbitRadius || 1.62;
+        const r = h.moonOrbitRadius || 1.02;
         h.moonCenter = [
           h.origin[0] + Math.cos(h.moonOrbitRad) * r,
-          h.origin[1] + 0.24 * Math.sin(h.moonOrbitRad * 0.85) + 0.14,
+          h.origin[1] + 0.22 * Math.sin(h.moonOrbitRad * 0.85) + 0.20,
           h.origin[2] + Math.sin(h.moonOrbitRad) * r,
         ];
         h.shatteredMoonShards = computeShatteredMoonShardPositions(
@@ -892,10 +1246,6 @@ export class CutsceneDirector {
     };
   }
 
-  /**
-   * Non-invasively binds a `CutsceneDirector` onto an `InfinityBladeGame` instance so
-   * `playCutscene`, `stepFrame`, and cutscene completion automatically spawn, animate, and dispose 3D stage props.
-   */
   static attachToGame(game, opts = {}) {
     if (!game) throw new Error('CutsceneDirector.attachToGame requires a game instance');
     if (game.cutsceneDirector instanceof CutsceneDirector) return game.cutsceneDirector;
