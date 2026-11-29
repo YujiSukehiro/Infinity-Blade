@@ -1516,9 +1516,9 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
       bindPos.head[1] - bindPos.chest[1],
       bindPos.head[2] - bindPos.chest[2]
     );
-    // Bind-pose anatomical hierarchy across all 5 rig classes (accommodating hunchbacked Minotaur/Golem dorsal crests where head juts +Z forward of high spine_03 hump):
+    // Bind-pose strict vertical anatomical hierarchy across all 5 rig classes (Cycle 29 de-kyphosis lock):
     assert.ok(
-      bindPos.head[1] > bindPos.stomach[1] &&
+      bindPos.head[1] > bindPos.chest[1] &&
         bindPos.chest[1] > bindPos.stomach[1] &&
         bindPos.stomach[1] > bindPos.left_knee[1] &&
         headChestDist3D > 0.08,
@@ -1592,6 +1592,131 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
 
   assert.equal(totalStabPairingsVerified, 28 * 6); // 168 Titan x StabSocket 3D joint pairings
   assert.equal(ALL_CASTLE_NODES.length, 21);
+});
+
+test('18. Cycle 29 Upright Spine Monotonicity & Sagittal De-Kyphosis Lock Across All 37 Character GLBs', () => {
+  const SPINE_CHAIN = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head'];
+  const UPRIGHT_CLIPS = ['Idle_Exploration', 'Idle_Store_Portrait', 'Walk_Exploration'];
+  const COMBAT_CLIPS = ['Idle_Combat', 'Block_Idle'];
+
+  const glbEntries = [];
+  for (let i = 1; i <= 9; i += 1) {
+    const id = `siris_arm_${String(i).padStart(2, '0')}`;
+    glbEntries.push({
+      id,
+      absPath: path.join(WORKSPACE_ROOT, 'public/assets/models/equipment', `${id}.glb`),
+    });
+  }
+  for (let i = 1; i <= 28; i += 1) {
+    const id = `titan_${String(i).padStart(2, '0')}`;
+    glbEntries.push({
+      id,
+      absPath: path.join(WORKSPACE_ROOT, 'public/assets/models/characters', `${id}.glb`),
+    });
+  }
+  assert.equal(glbEntries.length, 37);
+
+  function readNodeWorldPos(inst, nodeIdx) {
+    const m = inst.nodeWorldMatrices[nodeIdx];
+    return [m[12], m[13], m[14]];
+  }
+
+  function computeSagittalKyphosisBow(inst, chainNodeIdxs) {
+    const p0 = readNodeWorldPos(inst, chainNodeIdxs[0]);
+    const p1 = readNodeWorldPos(inst, chainNodeIdxs[chainNodeIdxs.length - 1]);
+    const cy = p1[1] - p0[1];
+    const cz = p1[2] - p0[2];
+    const clen = Math.hypot(cy, cz);
+    if (clen < 1e-6) return 0;
+    const uy = cy / clen;
+    const uz = cz / clen;
+    let maxPerp = 0;
+    for (let k = 1; k < chainNodeIdxs.length - 1; k += 1) {
+      const pm = readNodeWorldPos(inst, chainNodeIdxs[k]);
+      const vy = pm[1] - p0[1];
+      const vz = pm[2] - p0[2];
+      const dot = vy * uy + vz * uz;
+      const py = vy - dot * uy;
+      const pz = vz - dot * uz;
+      maxPerp = Math.max(maxPerp, Math.hypot(py, pz));
+    }
+    return maxPerp;
+  }
+
+  let auditedCount = 0;
+  for (const { id, absPath } of glbEntries) {
+    assert.ok(fs.existsSync(absPath), `Missing character GLB: ${absPath}`);
+    const buf = fs.readFileSync(absPath);
+    const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    const parsed = parseGLB(ab, absPath);
+
+    const nameToIdx = new Map();
+    parsed.nodes.forEach((nd, idx) => {
+      if (nd?.name) nameToIdx.set(nd.name, idx);
+    });
+    const chainIdxs = SPINE_CHAIN.map((bn) => {
+      assert.ok(nameToIdx.has(bn), `${id}.glb missing spine joint ${bn}`);
+      return nameToIdx.get(bn);
+    });
+
+    // 1. Bind-pose strict vertical monotonicity (`pelvis.y < spine_01.y < spine_02.y < spine_03.y < neck_01.y < head.y`)
+    const bindInst = new GLTFInstance(parsed);
+    bindInst.update(0);
+    const bindYs = chainIdxs.map((ni) => readNodeWorldPos(bindInst, ni)[1]);
+    const hScale = Math.max(0.5, bindYs[0] / 0.92);
+
+    for (let k = 0; k < SPINE_CHAIN.length - 1; k += 1) {
+      assert.ok(
+        bindYs[k + 1] > bindYs[k],
+        `${id}: bind-pose ${SPINE_CHAIN[k + 1]}.y (${bindYs[k + 1].toFixed(4)}m) <= ${SPINE_CHAIN[k]}.y (${bindYs[k].toFixed(4)}m)`
+      );
+    }
+    assert.ok(
+      bindYs[4] - bindYs[3] >= 0.05 * hScale - 1e-5,
+      `${id}: neck_01.y - spine_03.y (${(bindYs[4] - bindYs[3]).toFixed(4)}m) < ${(0.05 * hScale).toFixed(4)}m`
+    );
+    assert.ok(
+      bindYs[5] - bindYs[4] >= 0.06 * hScale - 1e-5,
+      `${id}: head.y - neck_01.y (${(bindYs[5] - bindYs[4]).toFixed(4)}m) < ${(0.06 * hScale).toFixed(4)}m`
+    );
+
+    // 2. Animated sagittal kyphosis bow lock across Exploration, Store, Walk, Combat & Block loops
+    for (const clipName of [...UPRIGHT_CLIPS, ...COMBAT_CLIPS]) {
+      const inst = new GLTFInstance(parsed);
+      const ok = inst.playAnimation(clipName, { loop: true, crossFade: 0 });
+      assert.equal(ok, true, `${id}.glb missing clip ${clipName}`);
+      const budget = UPRIGHT_CLIPS.includes(clipName) ? 0.030 * hScale : 0.038 * hScale;
+
+      for (const dtStep of [0.0, 0.45, 0.45]) {
+        inst.update(dtStep);
+        const bow = computeSagittalKyphosisBow(inst, chainIdxs);
+        assert.ok(
+          bow <= budget + 1e-5,
+          `${id}::${clipName} sagittal kyphosis bow ${bow.toFixed(4)}m exceeds ${budget.toFixed(4)}m`
+        );
+      }
+    }
+
+    auditedCount += 1;
+  }
+
+  assert.equal(auditedCount, 37);
+
+  // 3. Verify Cycle 29 quantitative report & 90 deg lateral plumb-line proof sheet
+  const rep29Path = path.join(WORKSPACE_ROOT, 'build/audits/iter_29_upright_spine_posture_report.json');
+  assert.ok(fs.existsSync(rep29Path), `Missing Cycle 29 spine posture report: ${rep29Path}`);
+  const rep29 = JSON.parse(fs.readFileSync(rep29Path, 'utf8'));
+  assert.equal(rep29.charactersAudited, 37);
+  assert.equal(rep29.monotonicBindPassCount, 37);
+  assert.equal(rep29.failureCount, 0);
+  assert.ok(rep29.maxExploreWalkBowRatio <= 0.030);
+  assert.ok(rep29.maxCombatBlockBowRatio <= 0.038);
+  assert.ok(rep29.minNeckStepRatio >= 0.050);
+  assert.ok(rep29.minHeadStepRatio >= 0.060);
+
+  const sheet29Path = path.join(WORKSPACE_ROOT, 'build/previews/iter29_upright_spine_side_profile_sheet.png');
+  assert.ok(fs.existsSync(sheet29Path), `Missing Cycle 29 side-profile sheet: ${sheet29Path}`);
+  assert.ok(fs.statSync(sheet29Path).size > 200000, 'Cycle 29 4x3 side-profile sheet PNG must be non-trivial');
 });
 
 

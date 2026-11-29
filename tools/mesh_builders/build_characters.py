@@ -2303,6 +2303,152 @@ def _orthonormal_rot(mat3: np.ndarray) -> np.ndarray:
     return rm
 
 
+def _dekyphose_raw_clip_delta_r(delta_world_r: Dict[str, np.ndarray], stem_low: str) -> None:
+    """
+    Cycle 29 Heroic Upright Thoracic De-Kyphosis & Cervical Straightener:
+      - Eliminates the `-10..-15cm` `-Z` thoracic hump (`spine_01/02 = -8..-17 deg`) paired with
+        `+11..+20 deg` forward turtle-neck (`neck_01`) and `+19..+50 deg` hunched `clavicle_l/r` droop
+        across raw Kimodo mocap clips (`walk`, `walk_stalk`, `idle_relaxed`, `sns_carry`, `guard_loop`,
+        `idle_menace`, `parry_*`, `guard_hit_*`, etc.), preserving 100% of axial yaw twist!
+    """
+    if stem_low.startswith("death") or "kneel" in stem_low or "knockback" in stem_low:
+        return
+    sp_bones = ("pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head")
+    present = [b for b in sp_bones if b in delta_world_r]
+    if len(present) < 4:
+        return
+    K = next(iter(delta_world_r.values())).shape[0]
+    eulers: Dict[str, np.ndarray] = {}
+    for b in present:
+        e = R.from_matrix(delta_world_r[b]).as_euler("yxz", degrees=True)
+        for c in range(3):
+            e[:, c] = np.degrees(np.unwrap(np.radians(e[:, c])))
+        eulers[b] = e
+
+    is_upright_loco = any(k in stem_low for k in ("idle", "walk", "run", "carry", "loop", "talk", "drink"))
+    pel_p = eulers["pelvis"][:, 1] if "pelvis" in eulers else np.zeros(K)
+    sp3_p = eulers["spine_03"][:, 1] if "spine_03" in eulers else pel_p
+
+    if "guard_loop" in stem_low:
+        # Replace extreme +62 deg hunched mocap crouch with crisp +6 deg straight-backed shield brace
+        p_goal = np.full(K, 5.5, dtype=np.float64)
+        if "pelvis" in eulers:
+            eulers["pelvis"][:, 1] = np.clip(eulers["pelvis"][:, 1], 2.0, 5.0)
+    elif is_upright_loco:
+        # Tall heroic carriage on walk/idle/carry loops (0 upper-back hump, 0 forward turtle-neck)
+        p_goal = np.clip(0.35 * sp3_p + 1.5, -1.5, 4.5)
+        if "pelvis" in eulers:
+            eulers["pelvis"][:, 1] = np.clip(eulers["pelvis"][:, 1], -1.5, 3.5)
+            eulers["pelvis"][:, 2] *= 0.45
+    else:
+        # Dynamic combat clips: keep athletic forward lean/extension while straightening S-curve kyphosis
+        p_goal = np.clip(0.70 * sp3_p + 0.30 * pel_p, -14.0, 22.0)
+
+    collinear_pitch_w = {
+        "spine_01": 0.82,
+        "spine_02": 0.92,
+        "spine_03": 1.00,
+        "neck_01": 0.72 if not is_upright_loco else 0.45,
+    }
+    for b, pw in collinear_pitch_w.items():
+        if b in eulers:
+            e = eulers[b]
+            e[:, 1] = p_goal * pw
+            if b == "neck_01":
+                e[:, 2] *= 0.30  # Remove crooked sideways neck tilt (`sns_carry` had +14.5 deg roll!)
+            elif is_upright_loco:
+                e[:, 2] *= 0.50
+            delta_world_r[b] = R.from_euler("yxz", e, degrees=True).as_matrix()
+
+    if "head" in eulers:
+        eh = eulers["head"]
+        if "guard_loop" in stem_low or is_upright_loco:
+            eh[:, 1] = np.clip(eh[:, 1] * 0.25, -3.5, 3.5)
+            eh[:, 2] *= 0.35
+        else:
+            eh[:, 1] = np.clip(eh[:, 1], -16.0, 16.0)
+        delta_world_r["head"] = R.from_euler("yxz", eh, degrees=True).as_matrix()
+
+    if "pelvis" in eulers and ("guard_loop" in stem_low or is_upright_loco):
+        delta_world_r["pelvis"] = R.from_euler("yxz", eulers["pelvis"], degrees=True).as_matrix()
+
+    # Square hunched clavicles (`+19..+50 deg` forward pitch -> crisp `<= +5.5 deg` open chest!)
+    for cb in ("clavicle_l", "clavicle_r"):
+        if cb in delta_world_r:
+            ec = R.from_matrix(delta_world_r[cb]).as_euler("yxz", degrees=True)
+            for c in range(3):
+                ec[:, c] = np.degrees(np.unwrap(np.radians(ec[:, c])))
+            if "guard_loop" in stem_low or is_upright_loco:
+                ec[:, 0] = np.clip(ec[:, 0] * 0.35, -8.0, 8.0)
+                ec[:, 1] = np.clip(ec[:, 1] * 0.22, -4.0, 5.5)
+                ec[:, 2] = np.clip(ec[:, 2] * 0.35, -8.0, 8.0)
+            else:
+                ec[:, 1] = np.clip(ec[:, 1], -12.0, 9.0)
+            delta_world_r[cb] = R.from_euler("yxz", ec, degrees=True).as_matrix()
+
+
+def normalize_spine_bind_pose(dst_bind: Dict, nodes: Optional[List[pygltflib.Node]] = None) -> None:
+    """
+    Cycle 29 Heroic Bind-Pose Spine Monotonicity & Sagittal Collinearity Normalizer:
+      1. Fixes all 7 inverted/dislocated ForgeV2 skeletons (`titan_07, 09, 14, 21, 26, 27, 28`) so
+         `pelvis.y < spine_01.y < spine_02.y < spine_03.y < neck_01.y < head.y` with
+         `neck_01.y - spine_03.y >= +0.062m * h_scale` and `head.y - neck_01.y >= +0.072m * h_scale`.
+      2. Aligns `spine_01..neck_01` Z collinearly along the upright `pelvis -> head` chord (`bowBind == 0.000m`)
+         and updates `local_bind_t`, `local_bind_r`, and `nodes` prior to `IBM = inv(world_bind_m)`!
+    """
+    n2i = dst_bind["name_to_idx"]
+    chain = ("pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head")
+    if not all(b in n2i for b in chain):
+        return
+    wbm = dst_bind["world_bind_m"]
+    idxs = [n2i[b] for b in chain]
+    hs = max(0.5, dst_bind["pelvis_h"] / 0.92)
+
+    ys = [float(wbm[idx, 1, 3]) for idx in idxs]
+    y_pel = ys[0]
+    min_steps = [0.058 * hs, 0.058 * hs, 0.060 * hs, 0.065 * hs, 0.075 * hs]
+    bad_y = any((ys[k + 1] - ys[k]) < min_steps[k] for k in range(5))
+
+    if bad_y:
+        raw_top = max(ys[4], ys[5], y_pel + 0.64 * hs)
+        # When `head` was inverted below `neck_01` (`titan_09, 14, 21`), place `head` cleanly above collar
+        if ys[5] < ys[4]:
+            y_top = raw_top + 0.045 * hs
+        else:
+            y_top = max(raw_top, y_pel + 0.64 * hs)
+        fracs = (0.0, 0.18, 0.37, 0.58, 0.81, 1.00)
+        new_ys = [y_pel + f * (y_top - y_pel) for f in fracs]
+    else:
+        new_ys = ys
+        y_top = new_ys[-1]
+
+    z_pel = float(wbm[idxs[0], 2, 3])
+    z_hd_raw = float(wbm[idxs[-1], 2, 3])
+    # Clamp excessive forward/backward head offset and make `pelvis -> spine_01..neck_01 -> head` 100% collinear!
+    z_hd = z_pel + float(np.clip(z_hd_raw - z_pel, -0.020 * hs, 0.036 * hs))
+    x_pel = float(wbm[idxs[0], 0, 3])
+    x_hd = float(wbm[idxs[-1], 0, 3])
+    span_y = max(1e-6, y_top - y_pel)
+
+    for k, idx in enumerate(idxs):
+        uf = (new_ys[k] - y_pel) / span_y
+        wbm[idx, 1, 3] = new_ys[k]
+        wbm[idx, 2, 3] = z_pel + uf * (z_hd - z_pel)
+        if k > 0:
+            wbm[idx, 0, 3] = x_pel + uf * (x_hd - x_pel)
+
+    parents = dst_bind["parents"]
+    for i in dst_bind["topo"]:
+        p = parents[i]
+        lm = wbm[i] if p < 0 else (np.linalg.inv(wbm[p]) @ wbm[i])
+        dst_bind["local_bind_r"][i] = _orthonormal_rot(lm[:3, :3])
+        dst_bind["local_bind_t"][i] = lm[:3, 3]
+        if nodes is not None and i < len(nodes):
+            q_b = R.from_matrix(dst_bind["local_bind_r"][i]).as_quat()
+            nodes[i].translation = [float(x) for x in dst_bind["local_bind_t"][i]]
+            nodes[i].rotation = [float(x) for x in q_b]
+
+
 def extract_skeleton_bind_info(gltf: pygltflib.GLTF2, blob: bytes, scale_factor: float = 1.0) -> Dict:
     n_nodes = len(gltf.nodes)
     parents = [-1] * n_nodes
@@ -2441,6 +2587,7 @@ def load_raw_clip_tracks(clip_path: Path, fps: float = 24.0) -> Dict:
 
     # Preserve 100% of windup + strike + follow-through; trim only genuine `<1.5 deg/s` dead tail stillness on one-shots!
     stem_low = clip_path.stem.lower()
+    _dekyphose_raw_clip_delta_r(delta_world_r, stem_low)
     is_loop_clip = any(k in stem_low for k in ("idle", "carry", "loop", "walk", "run", "strain", "kneel"))
     if is_loop_clip and len(sample_times) >= 6:
         # Cycle 08 `#207` Item 1.2: Quintic loop-seam closure across the final 18% so `q(T) == q(0)` & `p(T) == p(0)` (`< 1e-6`)!
@@ -2850,28 +2997,34 @@ def retarget_clip_to_character(
 
     if has_torso_impulse:
         # Apply cumulative world-space torso rotation hierarchically through upper-body subtree
-        sp_weights = {"spine_01": 0.28, "spine_02": 0.62, "spine_03": 1.00}
+        # (straight-hinge sagittal pitch weights prevent upper-thoracic C-curve kyphosis!)
+        sp_weights = {
+            "spine_01": (0.28, 0.85),
+            "spine_02": (0.62, 0.94),
+            "spine_03": (1.00, 1.00),
+        }
         upper_cum_r: Dict[int, np.ndarray] = {}
         for i in dst_bind["topo"]:
             bname = gltf_nodes[i].name or ""
             p = parents[i]
             if bname in sp_weights:
-                w_s = sp_weights[bname]
+                w_yaw, w_pit = sp_weights[bname]
                 r_imp = R.from_euler(
                     "yxz",
-                    np.column_stack([torso_yaw_deg * w_s, torso_pitch_deg * w_s, torso_roll_deg * w_s]),
+                    np.column_stack([torso_yaw_deg * w_yaw, torso_pitch_deg * w_pit, torso_roll_deg * w_yaw]),
                     degrees=True,
                 ).as_matrix()
                 upper_cum_r[i] = r_imp
                 dst_world_r[:, i] = np.einsum("kij,kjl->kil", r_imp, dst_world_r[:, i])
                 animated_set.add(i)
             elif p in upper_cum_r:
-                # Dampen impulse on `head`/`neck_01` slightly so gaze stays locked on opponent!
+                # Dampen yaw/roll on `head`/`neck_01` so gaze stays locked while keeping neck pitch collinear!
                 if bname in ("neck_01", "head"):
                     w_h = 0.55 if bname == "neck_01" else 0.35
+                    w_hp = 0.88 if bname == "neck_01" else 0.65
                     r_h = R.from_euler(
                         "yxz",
-                        np.column_stack([torso_yaw_deg * w_h, torso_pitch_deg * w_h, torso_roll_deg * 0.25]),
+                        np.column_stack([torso_yaw_deg * w_h, torso_pitch_deg * w_hp, torso_roll_deg * 0.25]),
                         degrees=True,
                     ).as_matrix()
                     upper_cum_r[i] = r_h
@@ -3220,7 +3373,7 @@ def get_clip_mapping_for_rig(
         "Attack_Stab": ("shared", "v5_stab_thrust"),
         "Dodge_Left": ("shared", "v5_dodge_left"),
         "Dodge_Right": ("shared", "v5_dodge_right"),
-        "Block_Idle": ("shared", "guard_loop"),
+        "Block_Idle": ("shared", "v5_block_idle"),
         "Block_Impact": ("shared", "guard_hit_heavy"),
         "Block_Impact_Light": ("shared", "guard_hit_light"),
         "Shield_Break_Stagger": ("shared", "hit_knockback_heavy"),
@@ -3753,6 +3906,8 @@ def inject_calibrated_sockets(
     ref_sns_carry: Dict,
     is_siris_armor: bool = False,
     vambrace_dorsal_r: Optional[float] = None,
+    orig_head_p: Optional[np.ndarray] = None,
+    orig_neck_p: Optional[np.ndarray] = None,
 ) -> None:
     n2i = dst_bind["name_to_idx"]
     wbm = dst_bind["world_bind_m"]
@@ -3891,8 +4046,12 @@ def inject_calibrated_sockets(
     # 4. `HeadMount` (child of `head`, dot-free!) — flush gorget collar seating on Siris headless armors (`#114` Bug 1)!
     if "head" in n2i:
         hd_i = n2i["head"]
-        p_hd = wbm[hd_i, :3, 3].copy()
-        p_nk = wbm[n2i["neck_01"], :3, 3].copy() if "neck_01" in n2i else (p_hd - np.array([0.0, 0.10 * scale_factor, 0.0]))
+        p_hd = orig_head_p.copy() if (is_siris_armor and orig_head_p is not None) else wbm[hd_i, :3, 3].copy()
+        p_nk = (
+            orig_neck_p.copy()
+            if (is_siris_armor and orig_neck_p is not None)
+            else (wbm[n2i["neck_01"], :3, 3].copy() if "neck_01" in n2i else (p_hd - np.array([0.0, 0.10 * scale_factor, 0.0])))
+        )
         wm_hd = np.eye(4, dtype=np.float64)
         if is_siris_armor:
             # Seats `hlm_*.glb` base rim (`y = +0.002`) 5–8mm down inside the `1.545m` gorget collar!
@@ -4458,6 +4617,7 @@ def synthesize_v5_diegetic_clips_for_slug(
     V_raw = read_acc(ref_g, ref_blob, ref_g.meshes[0].primitives[0].attributes.POSITION).astype(np.float32)
     sf_siris = 1.85 / max(0.2, float(V_raw[:, 1].max() - V_raw[:, 1].min()))
     ref_bind = extract_skeleton_bind_info(ref_g, ref_blob, scale_factor=1.0)
+    normalize_spine_bind_pose(ref_bind)
     n2i = ref_bind["name_to_idx"]
     wbm = ref_bind["world_bind_m"]
     all_bnames = list(n2i.keys())
@@ -4541,23 +4701,34 @@ def synthesize_v5_diegetic_clips_for_slug(
         pelvis_pitch_deg: float = 0.0,
     ) -> Dict[str, np.ndarray]:
         out = {k: v.copy() for k, v in dR_base.items()}
-        if (abs(pelvis_yaw_deg) > 1e-3 or abs(pelvis_pitch_deg) > 1e-3) and "pelvis" in out:
-            rp = R.from_euler("yx", [pelvis_yaw_deg, pelvis_pitch_deg], degrees=True).as_matrix()
+        if (abs(pelvis_yaw_deg) > 1e-3 or abs(pelvis_pitch_deg) > 1e-3 or abs(pitch_deg) > 1e-3) and "pelvis" in out:
+            rp = R.from_euler("yx", [pelvis_yaw_deg, pelvis_pitch_deg + pitch_deg * 0.48], degrees=True).as_matrix()
             out["pelvis"] = rp @ out["pelvis"]
-        weights = (("spine_01", 0.32), ("spine_02", 0.66), ("spine_03", 1.00), ("clavicle_r", 1.00), ("clavicle_l", 1.00))
-        for bn, w in weights:
+        # Collinear sagittal pitch weights (`w_pit`) keep `pelvis -> spine_01..03 -> neck_01 -> head` straight-backed!
+        weights = (
+            ("spine_01", 0.32, 0.86),
+            ("spine_02", 0.66, 0.94),
+            ("spine_03", 1.00, 1.00),
+            ("clavicle_r", 1.00, 1.00),
+            ("clavicle_l", 1.00, 1.00),
+        )
+        for bn, w_yaw, w_pit in weights:
             if bn in out:
                 rt = R.from_euler(
                     "yxz",
-                    [pelvis_yaw_deg + yaw_deg * w, pelvis_pitch_deg * 0.5 + pitch_deg * w, torso_roll_deg * w],
+                    [pelvis_yaw_deg + yaw_deg * w_yaw, pelvis_pitch_deg * 0.5 + pitch_deg * w_pit, torso_roll_deg * w_yaw],
                     degrees=True,
                 ).as_matrix()
                 out[bn] = rt @ out[bn]
-        for bn, w in (("neck_01", 0.55), ("head", 1.00)):
+        for bn, w_yaw, w_pit in (("neck_01", 0.55, 0.92), ("head", 1.00, 0.76)):
             if bn in out:
                 rh = R.from_euler(
                     "yxz",
-                    [pelvis_yaw_deg + (yaw_deg * 0.4 + head_yaw_deg) * w, (pitch_deg * 0.3 + head_pitch_deg) * w, head_roll_deg * w],
+                    [
+                        pelvis_yaw_deg + (yaw_deg * 0.4 + head_yaw_deg) * w_yaw,
+                        pelvis_pitch_deg * 0.4 + pitch_deg * w_pit + head_pitch_deg * w_yaw,
+                        head_roll_deg * w_yaw,
+                    ],
                     degrees=True,
                 ).as_matrix()
                 out[bn] = rh @ out[bn]
@@ -4773,24 +4944,52 @@ def synthesize_v5_diegetic_clips_for_slug(
             dR_pose["lowerarm_l"] = R_la_rolled @ wbm[ll_i_b, :3, :3].T
             dR_pose["hand_l"] = dR_pose["lowerarm_l"]
 
-    # Base anchor poses (`Idle_Exploration` = `idle_relaxed`[0], `Idle_Combat` = grounded `sns_carry`[0])
+    # Base anchor poses (`Idle_Exploration` = heroic upright `idle_relaxed`[0], `Idle_Combat` = straight-backed `sns_carry`[0])
     dR_exp0, dp_exp0 = pose_from_clip("idle_relaxed", 0.0)
     dR_cmb_raw, _ = pose_from_clip("sns_carry", 0.0)
     inv_sf = 1.0 / sf_siris
 
-    fk_exp0 = eval_fk_positions(dR_exp0, dp_exp0)
-    p_ank_l_exp = fk_exp0[n2i["foot_l"]].copy()
-    p_ank_r_exp = fk_exp0[n2i["foot_r"]].copy()
+    fk_exp0_raw = eval_fk_positions(dR_exp0, dp_exp0)
+    p_ank_l_exp = fk_exp0_raw[n2i["foot_l"]].copy()
+    p_ank_r_exp = fk_exp0_raw[n2i["foot_r"]].copy()
+    # Cycle 29 `#378` Section 1: Explicit proud military/knightly upright spine & squared clavicles on `dR_exp0` (`bow <= 0.004m`!)
+    for jn, eul_yxz in (
+        ("pelvis", [0.0, 0.0, 0.0]),
+        ("spine_01", [0.0, 0.0, 0.0]),
+        ("spine_02", [0.0, -0.5, 0.0]),
+        ("spine_03", [0.0, -0.8, 0.0]),
+        ("neck_01", [0.0, -0.6, 0.0]),
+        ("head", [0.0, 0.0, 0.0]),
+        ("clavicle_l", [0.0, -2.0, 0.0]),
+        ("clavicle_r", [0.0, -2.0, 0.0]),
+    ):
+        if jn in dR_exp0:
+            dR_exp0[jn] = R.from_euler("yxz", eul_yxz, degrees=True).as_matrix()
+    solve_leg_ik_into_pose(dR_exp0, dp_exp0, "l", p_ank_l_exp, np.array([0.20, 0.10, 0.97]))
+    solve_leg_ik_into_pose(dR_exp0, dp_exp0, "r", p_ank_r_exp, np.array([-0.20, 0.10, 0.97]))
     # True flat-floor ankle coordinates (`y = bind_ankle_y`, `z = 0.0`) — fixes `sns_carry`[0]'s mid-air `-0.43m` foot!
     p_ank_l_floor = np.array([p_ank_l_exp[0], p_ank_l_exp[1], 0.0], dtype=np.float64)
     p_ank_r_floor = np.array([p_ank_r_exp[0], p_ank_r_exp[1], 0.0], dtype=np.float64)
 
     # Plant `dR_cmb0, dp_cmb0` in an athletic grounded split guard (`foot_l` +0.18m forward, `foot_r` -0.16m back on y=0),
+    # with a straight-backed `+4.0 deg` martial-arts hip hinge (`bow <= 0.005m`, 0 upper-back hump!),
     # AND per `#191` Item 2.1 place `WeaponMountR` `+22cm` outward beside the right pauldron (`[-0.36, +0.04, +0.26]`,
     # blade angled heroically upward-and-left `[+0.34, +0.87, +0.35]` like `spec_05` / `gold_04`) + forward-outward
     # `+Z` shield so 100% of Raidriar's golden Helio Sun-Crown & every Knight/Brute visor is completely unobstructed!
     dp_cmb0 = dp_exp0 + np.array([0.0, -0.055, 0.0], dtype=np.float64) * inv_sf
     dR_cmb0 = {k: v.copy() for k, v in dR_cmb_raw.items()}
+    for jn, eul_yxz in (
+        ("pelvis", [-6.0, 3.6, 0.0]),
+        ("spine_01", [-4.0, 4.0, 0.0]),
+        ("spine_02", [-2.0, 4.2, 0.0]),
+        ("spine_03", [0.0, 4.0, 0.0]),
+        ("neck_01", [0.0, 3.6, 0.0]),
+        ("head", [0.0, 1.0, 0.0]),
+        ("clavicle_l", [2.0, 1.5, 0.0]),
+        ("clavicle_r", [-2.0, 1.5, 0.0]),
+    ):
+        if jn in dR_cmb0:
+            dR_cmb0[jn] = R.from_euler("yxz", eul_yxz, degrees=True).as_matrix()
     solve_leg_ik_into_pose(dR_cmb0, dp_cmb0, "l", p_ank_l_floor + np.array([0.02, 0.0, 0.18]) * inv_sf, np.array([0.18, 0.15, 1.0]))
     solve_leg_ik_into_pose(dR_cmb0, dp_cmb0, "r", p_ank_r_floor + np.array([-0.02, 0.0, -0.16]) * inv_sf, np.array([-0.18, 0.15, 1.0]))
     fk_cmb0_init = eval_fk_positions(dR_cmb0, dp_cmb0)
@@ -5467,6 +5666,49 @@ def synthesize_v5_diegetic_clips_for_slug(
         (1.20, dR_store_inh, dp_store_inh),
         (2.40, dR_store0, dp_store0),
     ])
+
+    # 0C. `Block_Idle` (`v5_block_idle`, `1.80s` Cycle 29 straight-backed knight shield brace — replaces folded `guard_loop`!)
+    def make_block_idle_pose(breath_u: float = 0.0) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
+        dp_b = dp_exp0 + np.array([0.0, (-0.068 + 0.008 * breath_u) * inv_sf, -0.010 * inv_sf], dtype=np.float64)
+        dR_b = {k: v.copy() for k, v in dR_cmb0.items()}
+        pit_b = 5.5 - 0.8 * breath_u
+        for jn, eul_yxz in (
+            ("pelvis", [-8.0, pit_b * 0.88, 0.0]),
+            ("spine_01", [-5.5, pit_b * 0.96, 0.0]),
+            ("spine_02", [-3.0, pit_b * 1.00, 0.0]),
+            ("spine_03", [-1.0 + 0.8 * breath_u, pit_b * 1.00, 0.0]),
+            ("neck_01", [0.0, pit_b * 0.90, 0.0]),
+            ("head", [1.0, 1.5, 0.0]),
+            ("clavicle_l", [4.0, 2.0, 0.0]),
+            ("clavicle_r", [-3.0, 1.5, 0.0]),
+        ):
+            if jn in dR_b:
+                dR_b[jn] = R.from_euler("yxz", eul_yxz, degrees=True).as_matrix()
+        solve_leg_ik_into_pose(dR_b, dp_b, "l", p_ank_l_floor + np.array([0.02, 0.0, 0.20]) * inv_sf, np.array([0.18, 0.15, 1.0]))
+        solve_leg_ik_into_pose(dR_b, dp_b, "r", p_ank_r_floor + np.array([-0.02, 0.0, -0.18]) * inv_sf, np.array([-0.18, 0.15, 1.0]))
+        fk_b = eval_fk_positions(dR_b, dp_b)
+        p_wr_rb, r_wr_rb = build_sword_hand_target(
+            fk_b[n2i["spine_03"]] + np.array([-0.36, 0.03 + 0.008 * breath_u, 0.22]) * inv_sf,
+            np.array([0.34, 0.87, 0.35]),
+            np.array([0.48, -0.44, 0.76]),
+        )
+        solve_arm_ik_into_pose(dR_b, dp_b, "r", p_wr_rb, np.array([-0.88, -0.34, 0.16]), r_hand_world=r_wr_rb)
+        solve_left_shield_arm_ik(
+            dR_b,
+            dp_b,
+            fk_b[n2i["spine_03"]] + np.array([0.23, 0.04 + 0.008 * breath_u, 0.34]) * inv_sf,
+            np.array([0.85, -0.36, -0.14]),
+            np.array([0.38, 0.06, 0.923]),
+        )
+        return dR_b, dp_b
+
+    dR_blk0, dp_blk0 = make_block_idle_pose(0.0)
+    dR_blk_inh, dp_blk_inh = make_block_idle_pose(1.0)
+    out_clips["v5_block_idle"] = bake_keyframed_clip(1.80, [
+        (0.00, dR_blk0, dp_blk0),
+        (0.90, dR_blk_inh, dp_blk_inh),
+        (1.80, dR_blk0, dp_blk0),
+    ], preserve_pelvis_xz=True)
 
     def make_scabbard_grab_pose(base_dR: Dict[str, np.ndarray], base_dp: np.ndarray) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
         p_dR = apply_torso_head_twist(base_dR, yaw_deg=-13.5, pitch_deg=-3.0, head_yaw_deg=-6.0, head_pitch_deg=-3.0)
@@ -7181,6 +7423,8 @@ def synthesize_v5_diegetic_clips_for_slug(
 def synthesize_v5_diegetic_clips(shared_cache: Dict[str, Dict]) -> None:
     pal_clips = synthesize_v5_diegetic_clips_for_slug("armored_paladin", shared_cache)
     shared_cache.update(pal_clips)
+    if "v5_block_idle" in pal_clips:
+        shared_cache["guard_loop"] = pal_clips["v5_block_idle"]
     for siris_slug in ("armored_paladin", "ashen_knight"):
         sc_map = pal_clips if siris_slug == "armored_paladin" else synthesize_v5_diegetic_clips_for_slug(siris_slug, shared_cache)
         for k, v in sc_map.items():
@@ -7221,10 +7465,15 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
             translation=[float(x) for x in ref_bind["local_bind_t"][i]],
             rotation=[float(x) for x in q_bind],
         ))
+    normalize_spine_bind_pose(ref_bind, nodes)
 
     bcb = BinaryChunkBuilder()
-    ibms_raw = read_acc(ref_g, ref_blob, ref_g.skins[0].inverseBindMatrices)
-    acc_ibm = bcb.push_acc(ibms_raw, 5126, "MAT4")
+    sk_j_shared = list(ref_g.skins[0].joints)
+    ibms_shared = np.zeros((len(sk_j_shared), 16), dtype=np.float32)
+    for j_slot, node_i in enumerate(sk_j_shared):
+        ibm_row = np.linalg.inv(ref_bind["world_bind_m"][node_i]).astype(np.float32)
+        ibms_shared[j_slot] = ibm_row.T.reshape(16)
+    acc_ibm = bcb.push_acc(ibms_shared, 5126, "MAT4")
     skin = pygltflib.Skin(
         name="humanoid_ue5_shared_skin",
         inverseBindMatrices=acc_ibm,
@@ -7521,6 +7770,53 @@ def build_single_forge_character_glb(
         # Per `#114` Bug 1: Strip baked `TRELLIS.2` head/helmet above gorget collar & weld dark-maille neck plug!
         V, UV, J, W, F = strip_siris_head_and_weld_neck_plug(V, UV, J, W, F, sk_joints, dst_bind, sf)
 
+    # Cycle 29 `#378` Section 1: Stand baked-hunch `salt_encrusted_ghoul` (`titan_24` Warden) mesh + skeleton upright!
+    if slug == "salt_encrusted_ghoul" and "pelvis" in n2i_b:
+        p_pel_w = dst_bind["world_bind_m"][n2i_b["pelvis"], :3, 3].copy()
+        idx_to_nm_w = {ni: nm for nm, ni in n2i_b.items()}
+        node_alpha: Dict[int, float] = {}
+        for ni in dst_bind["topo"]:
+            nm_w = idx_to_nm_w.get(ni, "")
+            par_w = dst_bind["parents"][ni]
+            if nm_w in ("root", "pelvis", "Armature", "body") or any(k in nm_w for k in ("thigh", "calf", "foot", "ball")):
+                node_alpha[ni] = 0.0
+            elif nm_w == "spine_01":
+                node_alpha[ni] = 0.42
+            elif nm_w == "spine_02":
+                node_alpha[ni] = 0.78
+            elif nm_w == "spine_03":
+                node_alpha[ni] = 1.00
+            else:
+                node_alpha[ni] = node_alpha.get(par_w, 0.0)
+        slot_alpha = np.array([node_alpha.get(ji, 0.0) for ji in sk_joints], dtype=np.float64)
+        v_alpha = np.clip(np.sum(W.astype(np.float64) * slot_alpha[np.clip(J, 0, len(sk_joints) - 1)], axis=1), 0.0, 1.0)
+        warden_upright_deg = -21.0
+        ang_rad = np.radians(warden_upright_deg * v_alpha)
+        ca, sa = np.cos(ang_rad), np.sin(ang_rad)
+        V_rel = V.astype(np.float64) - p_pel_w[None, :]
+        V = np.column_stack([
+            p_pel_w[0] + V_rel[:, 0],
+            p_pel_w[1] + (ca * V_rel[:, 1] - sa * V_rel[:, 2]),
+            p_pel_w[2] + (sa * V_rel[:, 1] + ca * V_rel[:, 2]),
+        ]).astype(np.float32)
+        y_fix_w = -float(V[:, 1].min())
+        V[:, 1] += y_fix_w
+        for ni in dst_bind["topo"]:
+            a_n = node_alpha.get(ni, 0.0)
+            if a_n > 1e-5:
+                rm_w = R.from_euler("x", warden_upright_deg * a_n, degrees=True).as_matrix()
+                dst_bind["world_bind_m"][ni, :3, 3] = p_pel_w + rm_w @ (dst_bind["world_bind_m"][ni, :3, 3] - p_pel_w)
+                dst_bind["world_bind_m"][ni, :3, :3] = _orthonormal_rot(rm_w @ dst_bind["world_bind_m"][ni, :3, :3])
+            dst_bind["world_bind_m"][ni, 1, 3] += y_fix_w
+
+    # Preserve exact `siris_arm_01..09` `HeadMount` & `ChestMount` world coordinates (`0.000mm` shift across 1,116 pairings!)
+    siris_orig_head_p = dst_bind["world_bind_m"][n2i_b["head"], :3, 3].copy() if (is_siris_armor and "head" in n2i_b) else None
+    siris_orig_neck_p = dst_bind["world_bind_m"][n2i_b["neck_01"], :3, 3].copy() if (is_siris_armor and "neck_01" in n2i_b) else None
+    siris_orig_sp3_p = dst_bind["world_bind_m"][n2i_b["spine_03"], :3, 3].copy() if (is_siris_armor and "spine_03" in n2i_b) else None
+
+    # Normalize all 37 character bind skeletons to strict vertical Y-monotonicity & collinear sagittal spine!
+    normalize_spine_bind_pose(dst_bind, nodes)
+
     is_paladin_slug = (slug == "armored_paladin")
     if is_paladin_slug and "upperarm_l" in n2i_b and "lowerarm_l" in n2i_b:
         # Per `#119` Item 2: Strip jagged raw `TRELLIS.2` mid-bicep rim triangles (`t_along ∈ [0.36, 0.68]`)
@@ -7629,6 +7925,8 @@ def build_single_forge_character_glb(
         shared_cache["sns_carry"],
         is_siris_armor=is_siris_armor,
         vambrace_dorsal_r=vambrace_r,
+        orig_head_p=siris_orig_head_p,
+        orig_neck_p=siris_orig_neck_p,
     )
 
     mesh_trim_uv: Optional[np.ndarray] = None

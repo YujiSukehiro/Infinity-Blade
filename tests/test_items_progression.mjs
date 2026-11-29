@@ -1234,3 +1234,41 @@ test('Test 11: 500-Transaction Seeded Store/Inventory Fuzz Gate (Anti-Arbitrage,
     assert.ok(count >= 2, `Expected fuzz op "${opName}" to execute >= 2 times, got ${count}`);
   }
 });
+
+test('Test 12: Post-Spine-Overhaul 41-Helmet Upright Seating, Zero Turtle-Neck & Sub-1cm Scabbard Handoff Gate', () => {
+  const helmsReportPath = path.resolve(__dirname, '../build/audits/iter_19_all_41helms_on_armors_report.json');
+  const matrixReportPath = path.resolve(__dirname, '../build/audits/iter_02_modular_matrix_report.json');
+  assert.ok(fs.existsSync(helmsReportPath), 'Missing iter_19_all_41helms_on_armors_report.json');
+  assert.ok(fs.existsSync(matrixReportPath), 'Missing iter_02_modular_matrix_report.json');
+
+  const helmsReport = JSON.parse(fs.readFileSync(helmsReportPath, 'utf8'));
+  const matrixReport = JSON.parse(fs.readFileSync(matrixReportPath, 'utf8'));
+
+  // 1. All 41 helmets x 9 armors = 369 pairings with 0 neck gaps, 0 residual cranium verts, and proud upright posture
+  assert.equal(helmsReport.helmetsRendered, 41);
+  assert.equal(helmsReport.totalGridCells, 42);
+  assert.equal(helmsReport.pairingsAudited, 369);
+  assert.deepEqual(helmsReport.failures, []);
+  assert.ok(helmsReport.maxHelmetYMinLocalMeters <= 0.0055, 'Zero floating neck gap across all 41 helmets');
+  assert.ok(
+    helmsReport.minPauldronClearanceMeters === null || helmsReport.minPauldronClearanceMeters >= 0.004,
+    'Zero pauldron clipping across 369 pairings (null = HeadMount sits cleanly above all pauldron crests)',
+  );
+  assert.ok(helmsReport.maxSagittalKyphosisBowMeters <= 0.038, `Expected sagittal kyphosis bow <= 0.038m, got ${helmsReport.maxSagittalKyphosisBowMeters}m`);
+  assert.ok(helmsReport.maxHeadForwardOfSpine03ZMeters <= 0.05, `Expected zero forward turtle-neck (<= 0.05m), got ${helmsReport.maxHeadForwardOfSpine03ZMeters}m`);
+
+  for (let i = 1; i <= 9; i += 1) {
+    const aid = `arm_${String(i).padStart(2, '0')}`;
+    assert.equal(helmsReport.craniumResidualVerticesByArmor[aid], 0, `${aid} must be 100% headless above gorget`);
+    const p = helmsReport.uprightPostureByArmor[aid];
+    assert.ok(p && p.strictVerticalMonotonic === true, `${aid} spine/neck/head must be strictly Y-monotonic`);
+    assert.ok(p.neckAboveSpine03Meters >= 0.045, `${aid} neck_01 must sit >= 4.5cm above spine_03`);
+    assert.ok(p.headAboveNeck01Meters >= 0.055, `${aid} head must sit >= 5.5cm above neck_01`);
+  }
+
+  // 2. Post-spine-overhaul 1,116-pairing modular matrix & < 1.0cm scabbard draw/stow handoff
+  assert.equal(matrixReport.totalPairingsAudited, 1116);
+  assert.equal(matrixReport.failures.samples.length, 0);
+  assert.ok(matrixReport.scabbardTransfer.maxDrawTransferCm < 1.0, `Expected Draw_Unsheathe handoff < 1.0cm, got ${matrixReport.scabbardTransfer.maxDrawTransferCm}cm`);
+  assert.ok(matrixReport.scabbardTransfer.maxStowTransferCm < 1.0, `Expected Sheathe_Stow handoff < 1.0cm, got ${matrixReport.scabbardTransfer.maxStowTransferCm}cm`);
+});

@@ -3112,3 +3112,199 @@ test("Cycle 28: Expanded 11-Sheet / 285-Cell Blind Perceptual Quality Critic Aud
     assert.ok(fs.existsSync(path.join(WORKSPACE, "build/previews", s.file)), `Missing preview PNG ${s.file}`);
   }
 });
+
+test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelemetry upright spine lock across Siris + titan_07 + titan_09", async () => {
+  const {
+    InfinityBladeRenderer,
+    CANONICAL_SPINE_CHAIN,
+    parsedClipToThreeAnimationClip,
+    ensureThreeClipSpineRestGuard,
+    SHARED_CHARACTER_CLIPS_URL,
+  } = await import("../public/js/engine/renderer_pbr.js");
+  const { parseGLB } = await import("../public/js/engine/gltf_loader.js");
+  const { Quat } = await import("../public/js/engine/math.js");
+
+  assert.deepEqual(
+    CANONICAL_SPINE_CHAIN,
+    ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head"],
+    "CANONICAL_SPINE_CHAIN must list the 6 anatomical spine/neck/head joints in vertical order"
+  );
+
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+
+  const sharedBuf = fs.readFileSync(path.join(WORKSPACE, "public", SHARED_CHARACTER_CLIPS_URL)).buffer;
+  await renderer.loadGLBFromArrayBuffer(SHARED_CHARACTER_CLIPS_URL, sharedBuf);
+  assert.ok(renderer.sharedClipsParsed?.animations?.length >= 150, "Expected >= 150 clips in forge_shared_clips.glb");
+
+  // 1. Prove Runtime Bind-Delta Retargeting Guard intercepts un-retargeted shared clips & omitted spine tracks!
+  const arm04Buf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_04.glb")).buffer;
+  const baselineParsed = parseGLB(arm04Buf);
+  const perturbedParsed = parseGLB(arm04Buf);
+  delete perturbedParsed.restWorldRotations;
+  const sp2Node = perturbedParsed.nodes.find((n) => n.name === "spine_02");
+  const sp3Node = perturbedParsed.nodes.find((n) => n.name === "spine_03");
+  assert.ok(sp2Node && sp3Node, "Expected spine_02 and spine_03 on siris_arm_04");
+  const half22 = ((22.0 * Math.PI) / 180.0) * 0.5;
+  const qPlus22X = new Float32Array([Math.sin(half22), 0, 0, Math.cos(half22)]);
+  const qMinus22X = new Float32Array([-Math.sin(half22), 0, 0, Math.cos(half22)]);
+  Quat.multiply(sp2Node.rotation, sp2Node.rotation, qPlus22X);
+  Quat.multiply(sp3Node.rotation, qMinus22X, sp3Node.rotation);
+
+  const rawSharedIdle = renderer.sharedClipsParsed.animations.find((a) => a.name === "Idle_Exploration");
+  assert.ok(rawSharedIdle, "Missing Idle_Exploration in forge_shared_clips.glb");
+
+  const unguardedClip = parsedClipToThreeAnimationClip(rawSharedIdle);
+  const baselineGuardedClip = parsedClipToThreeAnimationClip(rawSharedIdle, {
+    targetParsed: baselineParsed,
+    sharedClipsParsed: renderer.sharedClipsParsed,
+  });
+  const guardedClip = parsedClipToThreeAnimationClip(rawSharedIdle, {
+    targetParsed: perturbedParsed,
+    sharedClipsParsed: renderer.sharedClipsParsed,
+  });
+  assert.equal(baselineGuardedClip.userData.ibRetargetedByGuard, true);
+  assert.equal(guardedClip.userData.ibRetargetedByGuard, true, "Guard must intercept raw un-retargeted shared clip");
+
+  const unguardedSp2 = unguardedClip.tracks.find((t) => t.name === "spine_02.quaternion").values.subarray(0, 4);
+  const baseGuardedSp2 = baselineGuardedClip.tracks.find((t) => t.name === "spine_02.quaternion").values.subarray(0, 4);
+  const guardedSp2 = guardedClip.tracks.find((t) => t.name === "spine_02.quaternion").values.subarray(0, 4);
+  const dotPerturbComp = Math.abs(
+    baseGuardedSp2[0] * guardedSp2[0] +
+      baseGuardedSp2[1] * guardedSp2[1] +
+      baseGuardedSp2[2] * guardedSp2[2] +
+      baseGuardedSp2[3] * guardedSp2[3]
+  );
+  const perturbCompDeg = 2.0 * Math.acos(Math.min(1.0, dotPerturbComp)) * (180.0 / Math.PI);
+  assert.ok(
+    perturbCompDeg > 21.0 && perturbCompDeg < 23.0,
+    `Expected exact ~22.0 deg rest-pose delta compensation on spine_02, got ${perturbCompDeg.toFixed(2)} deg`
+  );
+  const dotVsRaw = Math.abs(
+    unguardedSp2[0] * guardedSp2[0] +
+      unguardedSp2[1] * guardedSp2[1] +
+      unguardedSp2[2] * guardedSp2[2] +
+      unguardedSp2[3] * guardedSp2[3]
+  );
+  const rawDiffDeg = 2.0 * Math.acos(Math.min(1.0, dotVsRaw)) * (180.0 / Math.PI);
+  assert.ok(rawDiffDeg > 18.0, `Expected unguarded raw quaternion to diverge > 18 deg, got ${rawDiffDeg.toFixed(2)} deg`);
+
+  // Verify omitted spine/neck tracks are populated from target bind rest quaternion
+  const partialParsedClip = {
+    name: "Partial_Arm_Only",
+    duration: 0.5,
+    samplers: [{ input: new Float32Array([0, 0.5]), output: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1]), interpolation: "LINEAR" }],
+    channels: [{ samplerIndex: 0, targetNode: 0, targetNodeName: "upperarm_r", path: "rotation" }],
+  };
+  const partialGuarded = ensureThreeClipSpineRestGuard(
+    parsedClipToThreeAnimationClip(partialParsedClip),
+    null,
+    perturbedParsed
+  );
+  assert.equal(partialGuarded.userData.ibSpineRestTracksAdded, 6, "Expected all 6 omitted spine/neck/head rest tracks restored");
+
+  // 2. Verify live `renderer.getActorSpinePostureTelemetry` upright spine lock across Siris + titan_07 + titan_09 + repaired Titans!
+  const sirisChecks = [
+    "assets/models/equipment/siris_arm_01.glb",
+    "assets/models/equipment/siris_arm_04.glb",
+    "assets/models/equipment/siris_arm_09.glb",
+  ];
+  const clipsToVerify = ["Idle_Exploration", "Walk_Exploration", "Idle_Store_Portrait", "Idle_Combat"];
+
+  for (const relUrl of sirisChecks) {
+    const buf = fs.readFileSync(path.join(WORKSPACE, "public", relUrl)).buffer;
+    const asset = await renderer.loadGLBFromArrayBuffer(relUrl, buf);
+    const inst = renderer.spawnInstance(asset);
+    inst.actorId = "player";
+    // Place Siris in combat duel yaw (180 deg around Y facing -Z) to verify yaw-invariance of sagittal posture math!
+    inst.setTransform([0, 0, 1.85], [0, 1, 0, 0], 1.0);
+
+    for (const clipName of clipsToVerify) {
+      const ok = inst.playAnimation(clipName, { loop: true, crossFade: 0 });
+      assert.equal(ok, true, `Expected ${clipName} playable on ${relUrl}`);
+      const tel = renderer.getActorSpinePostureTelemetry("player");
+      assert.equal(tel.actorMatched, true);
+      assert.equal(tel.jointsFound, 6, `${relUrl} [${clipName}] missing spine joints`);
+      assert.equal(
+        tel.isStrictlyYMonotonic,
+        true,
+        `${relUrl} [${clipName}] failed Y-monotonicity: ${JSON.stringify(tel.yPositions)}`
+      );
+      assert.ok(
+        tel.sagittalKyphosisBowMeters <= tel.maxAllowedKyphosisBowMeters,
+        `${relUrl} [${clipName}] hunched kyphosis bow=${tel.sagittalKyphosisBowMeters}m > max=${tel.maxAllowedKyphosisBowMeters}m`
+      );
+      assert.equal(
+        tel.isHeroicUpright,
+        true,
+        `${relUrl} [${clipName}] failed isHeroicUpright: ${JSON.stringify(tel)}`
+      );
+    }
+    renderer.removeInstance(inst);
+  }
+
+  // Verify `titan_07` (Raidriar), `titan_09` (Horned Guardian), and the other repaired ForgeV2 Titans (`14, 21, 26, 27`)!
+  const titanChecks = [
+    "assets/models/characters/titan_07.glb",
+    "assets/models/characters/titan_09.glb",
+    "assets/models/characters/titan_14.glb",
+    "assets/models/characters/titan_21.glb",
+    "assets/models/characters/titan_26.glb",
+    "assets/models/characters/titan_27.glb",
+  ];
+
+  for (const relUrl of titanChecks) {
+    const buf = fs.readFileSync(path.join(WORKSPACE, "public", relUrl)).buffer;
+    const asset = await renderer.loadGLBFromArrayBuffer(relUrl, buf);
+    const titanInst = renderer.spawnInstance(asset);
+    titanInst.actorId = "titan";
+    titanInst.setTransform([0, 0, -1.85], [0, 0, 0, 1], 1.0);
+
+    for (const clipName of ["Idle_Combat", "Idle_Exploration"]) {
+      const ok = titanInst.playAnimation(clipName, { loop: true, crossFade: 0 });
+      assert.equal(ok, true, `Expected ${clipName} playable on ${relUrl}`);
+      const tel = renderer.getActorSpinePostureTelemetry("titan");
+      assert.equal(tel.actorMatched, true);
+      assert.equal(tel.jointsFound, 6, `${relUrl} [${clipName}] missing spine joints`);
+      assert.equal(
+        tel.isStrictlyYMonotonic,
+        true,
+        `${relUrl} [${clipName}] dislocated neck/head Y-order: ${JSON.stringify(tel.yPositions)}`
+      );
+      assert.ok(
+        tel.neckAboveChestMeters >= 0.035 * tel.heightScale,
+        `${relUrl} [${clipName}] neck_01 too low above spine_03 (${tel.neckAboveChestMeters}m)`
+      );
+      assert.ok(
+        tel.headAboveNeckMeters >= 0.035 * tel.heightScale,
+        `${relUrl} [${clipName}] head too low above neck_01 (${tel.headAboveNeckMeters}m)`
+      );
+      assert.ok(
+        tel.sagittalKyphosisBowMeters <= tel.maxAllowedKyphosisBowMeters,
+        `${relUrl} [${clipName}] hunched kyphosis bow=${tel.sagittalKyphosisBowMeters}m > max=${tel.maxAllowedKyphosisBowMeters}m`
+      );
+      assert.equal(
+        tel.isHeroicUpright,
+        true,
+        `${relUrl} [${clipName}] failed isHeroicUpright: ${JSON.stringify(tel)}`
+      );
+    }
+
+    // 3. Negative detector sanity check on the final Titan instance: synthetic severe dorsal hunch MUST trip `isHeroicUpright === false`!
+    if (relUrl.endsWith("titan_09.glb")) {
+      const sp2Bone = titanInst._threeBoneByName.get("spine_02");
+      const neckBone = titanInst._threeBoneByName.get("neck_01");
+      sp2Bone.position.z -= 0.14;
+      neckBone.position.z -= 0.16;
+      titanInst._threeWorldSynced = true;
+      const hunchedTel = renderer.getActorSpinePostureTelemetry("titan");
+      assert.equal(hunchedTel.isHeroicUpright, false, "Detector must flag synthetic -15cm dorsal hunch as non-upright");
+      assert.ok(hunchedTel.sagittalKyphosisBowMeters > hunchedTel.maxAllowedKyphosisBowMeters);
+    }
+
+    renderer.removeInstance(titanInst);
+  }
+
+  const resTel = renderer.getResourceTelemetry();
+  assert.equal(resTel.activeInstances, 0, "Expected 0 leaked instances after spine posture audit");
+  renderer.dispose();
+});

@@ -4316,3 +4316,87 @@ input:focus-visible,
     padding: 0 3px;
   }
 }
+
+/* ============================================================================
+ * CYCLE 29: SLEEK LIVE `[MOSS-ZETA 1.0x REALTIME]` HUD OVERLAY PILL
+ * (`[data-zeta-hud-pill]`, Non-Interactive `pointer-events: none`, 0 px² Overlap)
+ * ============================================================================ */
+.ib-zeta-hud-pill {
+  position: fixed;
+  top: calc(var(--safe-top) + 4px);
+  left: var(--safe-left);
+  z-index: 88;
+  max-width: min(260px, 44vw);
+  height: 20px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(6, 16, 28, 0.86) 0%, rgba(10, 24, 40, 0.82) 100%);
+  border: 1px solid rgba(107, 228, 255, 0.62);
+  box-shadow: inset 0 1px 0 rgba(214, 248, 255, 0.2), 0 2px 8px rgba(0, 0, 0, 0.78);
+  color: #b8f2ff;
+  font-family: var(--ib-font-num);
+  font-weight: 800;
+  font-size: 0.54rem;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none !important;
+  user-select: none;
+}
+
+.ib-ui-root[data-active-screen="TITLE"] .ib-zeta-hud-pill {
+  top: calc(var(--safe-top) + 54px);
+}
+
+.ib-ui-root[data-active-screen="CUTSCENE"] .ib-zeta-hud-pill {
+  top: calc(var(--safe-top) + 70px);
+}
+
+.ib-ui-root[data-active-screen="COMBAT"] .ib-zeta-hud-pill {
+  top: calc(var(--safe-top) + 88px);
+}
+
+.ib-ui-root[data-active-screen="CHARACTER_STORE"] .ib-zeta-hud-pill {
+  top: calc(var(--safe-top) + 50px);
+  left: calc(min(40%, 460px) + 10px);
+}
+
+.ib-ui-root[data-active-screen="CREDITS"] .ib-zeta-hud-pill {
+  top: auto;
+  bottom: calc(var(--safe-bottom) + 2px);
+}
+
+@media (max-height: 395px) {
+  .ib-zeta-hud-pill {
+    max-width: min(196px, 42vw);
+    height: 18px;
+    padding: 1px 6px;
+    font-size: 0.48rem;
+  }
+
+  .ib-ui-root[data-active-screen="TITLE"] .ib-zeta-hud-pill {
+    top: calc(var(--safe-top) + 48px);
+  }
+
+  .ib-ui-root[data-active-screen="CUTSCENE"] .ib-zeta-hud-pill {
+    top: calc(var(--safe-top) + 62px);
+  }
+
+  .ib-ui-root[data-active-screen="COMBAT"] .ib-zeta-hud-pill {
+    top: calc(var(--safe-top) + 74px);
+  }
+
+  .ib-ui-root[data-active-screen="CHARACTER_STORE"] .ib-zeta-hud-pill {
+    top: calc(var(--safe-top) + 46px);
+    left: calc(min(37%, 252px) + 10px);
+  }
+}
+
+@media (min-width: 1920px) {
+  .ib-ui-root[data-active-screen="CHARACTER_STORE"] .ib-zeta-hud-pill {
+    left: calc(min(32%, 480px) + 10px);
+  }
+}

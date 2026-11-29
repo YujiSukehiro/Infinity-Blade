@@ -39,6 +39,7 @@ import {
   BONE_NAME_ALIASES,
   GLTFInstance,
   parseGLB,
+  retargetSharedClipToParsed,
   uploadParsedGLB,
 } from "./gltf_loader.js";
 import {
@@ -387,27 +388,187 @@ export function evaluateLightningDoubleFlicker(ageSec, durationSec = 0.44) {
   return clamp((stroke1 + stroke2) * Math.min(1.0, edgeTaper * 2.4), 0.0, 1.0);
 }
 
+export const CANONICAL_SPINE_CHAIN = Object.freeze([
+  "pelvis",
+  "spine_01",
+  "spine_02",
+  "spine_03",
+  "neck_01",
+  "head",
+]);
+
+/**
+ * Cycle 29: Ensures a `THREE.AnimationClip` never leaves any canonical spine/neck/head joint
+ * stranded in a stale hunched rotation from a previous clip when a partial clip omits that joint.
+ * Returns a clip guaranteed to bind omitted spine joints back to the target rig's `ibBindRestQuat`
+ * without mutating shared `tpl.animations` template instances.
+ */
+export function ensureThreeClipSpineRestGuard(threeClip, boneByName = null, targetParsed = null) {
+  if (!threeClip || !Array.isArray(threeClip.tracks)) return threeClip;
+  if (!boneByName && !targetParsed) return threeClip;
+
+  const trackedQuatBones = new Set();
+  for (const trk of threeClip.tracks) {
+    const nm = String(trk?.name || "");
+    if (nm.endsWith(".quaternion")) {
+      const bonePart = nm.slice(0, -".quaternion".length);
+      trackedQuatBones.add(bonePart);
+      trackedQuatBones.add(bonePart.replace(/\./g, ""));
+    }
+  }
+
+  const missingTracks = [];
+  const dur = Math.max(1e-3, Number(threeClip.duration) || 0.0333);
+  const times = new Float32Array([0, dur]);
+
+  for (const jointName of CANONICAL_SPINE_CHAIN) {
+    const boneObj = boneByName ? resolveThreeMountObject(boneByName, jointName, jointName) : null;
+    let parsedNode = null;
+    if (!boneObj && targetParsed && Array.isArray(targetParsed.nodes)) {
+      parsedNode = targetParsed.nodes.find(
+        (n) => n.name === jointName || n.name?.replace(/\./g, "") === jointName
+      );
+    }
+    const trackNodeName = boneObj?.name || parsedNode?.name || null;
+    if (!trackNodeName) continue;
+    if (
+      trackedQuatBones.has(trackNodeName) ||
+      trackedQuatBones.has(trackNodeName.replace(/\./g, "")) ||
+      trackedQuatBones.has(jointName)
+    ) {
+      continue;
+    }
+
+    let rx = 0, ry = 0, rz = 0, rw = 1;
+    if (boneObj?.userData?.ibBindRestQuat) {
+      const q = boneObj.userData.ibBindRestQuat;
+      rx = q.x; ry = q.y; rz = q.z; rw = q.w;
+    } else if (boneObj?.quaternion) {
+      rx = boneObj.quaternion.x;
+      ry = boneObj.quaternion.y;
+      rz = boneObj.quaternion.z;
+      rw = boneObj.quaternion.w;
+    } else if (parsedNode?.rotation) {
+      rx = parsedNode.rotation[0];
+      ry = parsedNode.rotation[1];
+      rz = parsedNode.rotation[2];
+      rw = parsedNode.rotation[3];
+    }
+    missingTracks.push(
+      new THREE.QuaternionKeyframeTrack(
+        `${trackNodeName}.quaternion`,
+        times,
+        new Float32Array([rx, ry, rz, rw, rx, ry, rz, rw])
+      )
+    );
+  }
+
+  if (missingTracks.length === 0) return threeClip;
+  const guarded = new THREE.AnimationClip(threeClip.name, threeClip.duration, [
+    ...threeClip.tracks,
+    ...missingTracks,
+  ]);
+  guarded.userData = {
+    ...threeClip.userData,
+    ibSpineRestTracksAdded: (threeClip.userData?.ibSpineRestTracksAdded || 0) + missingTracks.length,
+  };
+  return guarded;
+}
+
 /**
  * Converts a parsed/retargeted `gltf_loader.js` animation clip (`samplers` + `channels`)
  * into a native `THREE.AnimationClip` bound by node name (`<boneName>.quaternion` / `.position`).
+ *
+ * Cycle 29 Runtime Bind-Delta Retargeting Guard:
+ *  - When `options.targetParsed` & `options.sharedClipsParsed` are supplied, intercepts any raw
+ *    un-retargeted shared clip so `forge_shared_clips.glb` tracks NEVER overwrite target rig
+ *    spine/neck/head rest quaternions without world-space rest-pose bind-delta compensation
+ *    (`W_dst(t)[b] = (W_src(t)[b] * inv(W_src_bind[b])) * W_dst_bind[b]`).
+ *  - Safely unpacks `CUBICSPLINE` / `STEP` glTF samplers, resolves sanitized Three.js bone names,
+ *    and applies `ensureThreeClipSpineRestGuard` for omitted spine joints.
  */
-export function parsedClipToThreeAnimationClip(parsedAnim) {
+export function parsedClipToThreeAnimationClip(parsedAnim, options = null) {
   if (!parsedAnim || !Array.isArray(parsedAnim.channels)) return null;
+
+  const targetParsed = options?.targetParsed || null;
+  const sharedClipsParsed = options?.sharedClipsParsed || null;
+  const boneByName = options?.boneByName || null;
+
+  let effectiveAnim = parsedAnim;
+  let retargetedByGuard = false;
+
+  if (targetParsed && sharedClipsParsed && Array.isArray(sharedClipsParsed.animations)) {
+    const isEmbeddedOnTarget =
+      Array.isArray(targetParsed.animations) && targetParsed.animations.includes(parsedAnim);
+    const alreadyRetargetedForTarget = parsedAnim._ibRetargetedForParsed === targetParsed;
+    const isCachedRetargetForTarget =
+      targetParsed._sharedRetargetCache instanceof Map &&
+      Array.from(targetParsed._sharedRetargetCache.values()).includes(parsedAnim);
+
+    if (!isEmbeddedOnTarget && !alreadyRetargetedForTarget && !isCachedRetargetForTarget) {
+      const rawSrc =
+        (Array.isArray(parsedAnim.channels) && parsedAnim.channels.length > 0
+          ? parsedAnim
+          : sharedClipsParsed.animations.find((a) => a.name === parsedAnim.name)) || parsedAnim;
+      const ret = retargetSharedClipToParsed(rawSrc, sharedClipsParsed, targetParsed);
+      if (ret) {
+        ret._ibRetargetedForParsed = targetParsed;
+        effectiveAnim = ret;
+        retargetedByGuard = true;
+      }
+    }
+  }
+
   const tracks = [];
-  for (const ch of parsedAnim.channels) {
+  for (const ch of effectiveAnim.channels) {
     if (!ch.targetNodeName) continue;
-    const samp = parsedAnim.samplers[ch.samplerIndex];
-    if (!samp || !samp.input || !samp.output) continue;
+    const samp = effectiveAnim.samplers[ch.samplerIndex];
+    if (!samp || !samp.input || !samp.output || samp.input.length === 0) continue;
+
+    const resolvedBone = boneByName
+      ? resolveThreeMountObject(boneByName, ch.targetNodeName, ch.targetNodeName)
+      : null;
+    const nodeName = resolvedBone?.name || ch.targetNodeName;
+
+    const stride = ch.path === "rotation" ? 4 : 3;
+    const nKeys = samp.input.length;
+    let outVals = samp.output;
+    if (samp.interpolation === "CUBICSPLINE" && outVals.length === nKeys * stride * 3) {
+      const unpacked = new Float32Array(nKeys * stride);
+      for (let k = 0; k < nKeys; k++) {
+        const srcOff = (k * 3 + 1) * stride;
+        for (let c = 0; c < stride; c++) unpacked[k * stride + c] = outVals[srcOff + c];
+      }
+      outVals = unpacked;
+    }
+
+    const interpMode =
+      samp.interpolation === "STEP" ? THREE.InterpolateDiscrete : THREE.InterpolateLinear;
+
     if (ch.path === "rotation") {
-      tracks.push(new THREE.QuaternionKeyframeTrack(`${ch.targetNodeName}.quaternion`, samp.input, samp.output));
+      tracks.push(
+        new THREE.QuaternionKeyframeTrack(`${nodeName}.quaternion`, samp.input, outVals, interpMode)
+      );
     } else if (ch.path === "translation") {
-      tracks.push(new THREE.VectorKeyframeTrack(`${ch.targetNodeName}.position`, samp.input, samp.output));
+      tracks.push(
+        new THREE.VectorKeyframeTrack(`${nodeName}.position`, samp.input, outVals, interpMode)
+      );
     } else if (ch.path === "scale") {
-      tracks.push(new THREE.VectorKeyframeTrack(`${ch.targetNodeName}.scale`, samp.input, samp.output));
+      tracks.push(
+        new THREE.VectorKeyframeTrack(`${nodeName}.scale`, samp.input, outVals, interpMode)
+      );
     }
   }
   if (tracks.length === 0) return null;
-  return new THREE.AnimationClip(parsedAnim.name, parsedAnim.duration, tracks);
+  let clip = new THREE.AnimationClip(effectiveAnim.name, effectiveAnim.duration, tracks);
+  clip.userData = {
+    ibRetargetedByGuard: retargetedByGuard,
+    ibSpineRestTracksAdded: 0,
+  };
+  if (boneByName || targetParsed) {
+    clip = ensureThreeClipSpineRestGuard(clip, boneByName, targetParsed);
+  }
+  return clip;
 }
 
 /**
@@ -2468,8 +2629,22 @@ export class InfinityBladeRenderer {
     return uploaded;
   }
 
+  setSharedClipsParsed(sharedParsed) {
+    if (!sharedParsed || !Array.isArray(sharedParsed.animations)) return null;
+    this.sharedClipsParsed = sharedParsed;
+    for (const inst of this.instances) {
+      if (inst.parsed.skins.length > 0) {
+        inst.bindSharedAnimations(this.sharedClipsParsed);
+      }
+    }
+    return this.sharedClipsParsed;
+  }
+
   async loadGLBFromArrayBuffer(key, arrayBuffer) {
     const parsed = parseGLB(arrayBuffer);
+    if (String(key || "").includes("forge_shared_clips")) {
+      this.setSharedClipsParsed(parsed);
+    }
     if (this.useThreePipeline) {
       const threeTemplate = await buildThreeAssetFromGLBBuffer(arrayBuffer, "", key || "");
       const asset = { parsed, gpuMeshes: null, threeTemplate, url: key || "" };
@@ -2491,19 +2666,22 @@ export class InfinityBladeRenderer {
 
     if (tpl && tpl.scene) {
       rootObj = SkeletonUtils.clone(tpl.scene);
-      if (!mixer && (tpl.animations?.length > 0 || inst.parsed.skins.length > 0)) {
-        mixer = new THREE.AnimationMixer(rootObj);
-        for (const clip of tpl.animations || []) {
-          actions.set(clip.name, mixer.clipAction(clip));
-        }
-      }
     } else {
       rootObj = new THREE.Group();
     }
 
     // Index Three.js bones/nodes by BOTH exact name AND dot-stripped name (`THREE.GLTFLoader` sanitizes `.`!)
+    // and snapshot bind-pose rest transforms BEFORE any mixer action touches the skeleton!
     const boneByName = new Map();
     rootObj.traverse((o) => {
+      if (o.position && o.quaternion && o.scale) {
+        o.userData = {
+          ...o.userData,
+          ibBindRestPos: o.position.clone(),
+          ibBindRestQuat: o.quaternion.clone(),
+          ibBindRestScale: o.scale.clone(),
+        };
+      }
       if (o.name) {
         boneByName.set(o.name, o);
         const noDots = o.name.replace(/\./g, "");
@@ -2513,12 +2691,30 @@ export class InfinityBladeRenderer {
       }
     });
 
+    const guardTelemetry = {
+      sharedClipsMaterialized: 0,
+      unretargetedIntercepts: 0,
+      omittedSpineTracksRestored: 0,
+    };
+
+    if (tpl && tpl.scene && (tpl.animations?.length > 0 || inst.parsed.skins.length > 0)) {
+      mixer = new THREE.AnimationMixer(rootObj);
+      for (const rawClip of tpl.animations || []) {
+        const guardedClip = ensureThreeClipSpineRestGuard(rawClip, boneByName, inst.parsed);
+        if (guardedClip !== rawClip) {
+          guardTelemetry.omittedSpineTracksRestored += guardedClip.userData?.ibSpineRestTracksAdded || 0;
+        }
+        actions.set(guardedClip.name, mixer.clipAction(guardedClip));
+      }
+    }
+
     inst._threeRoot = rootObj;
     inst._threeMixer = mixer;
     inst._threeActions = actions;
     inst._threeActiveAction = null;
     inst._threeBoneByName = boneByName;
     inst._threeWorldSynced = false;
+    inst._retargetGuardTelemetry = guardTelemetry;
 
     if (mixer) {
       mixer.addEventListener("finished", (evt) => {
@@ -2534,11 +2730,29 @@ export class InfinityBladeRenderer {
 
     const triggerThreeClip = (clipName, { loop = true, speed = 1.0, restart = true, crossFade = 0.12 } = {}) => {
       if (!mixer) return;
-      // If clip was lazily retargeted from `forge_shared_clips.glb`, materialize its THREE.AnimationClip once!
-      if (!actions.has(clipName) && inst.activeAnim && inst.activeAnim.name === clipName) {
-        const dynThreeClip = parsedClipToThreeAnimationClip(inst.activeAnim);
-        if (dynThreeClip) {
-          actions.set(clipName, mixer.clipAction(dynThreeClip));
+      if (!inst._sharedClipsSource && this.sharedClipsParsed && inst.parsed.skins.length > 0) {
+        inst.bindSharedAnimations(this.sharedClipsParsed);
+      }
+      // If clip was lazily retargeted from `forge_shared_clips.glb`, materialize its guarded THREE.AnimationClip once!
+      if (!actions.has(clipName)) {
+        const candAnim =
+          inst.activeAnim && inst.activeAnim.name === clipName
+            ? inst.activeAnim
+            : inst._resolveAnimationClip(clipName);
+        if (candAnim) {
+          const dynThreeClip = parsedClipToThreeAnimationClip(candAnim, {
+            targetParsed: inst.parsed,
+            sharedClipsParsed: inst._sharedClipsSource || this.sharedClipsParsed,
+            boneByName,
+          });
+          if (dynThreeClip) {
+            guardTelemetry.sharedClipsMaterialized += 1;
+            if (dynThreeClip.userData?.ibRetargetedByGuard) {
+              guardTelemetry.unretargetedIntercepts += 1;
+            }
+            guardTelemetry.omittedSpineTracksRestored += dynThreeClip.userData?.ibSpineRestTracksAdded || 0;
+            actions.set(clipName, mixer.clipAction(dynThreeClip));
+          }
         }
       }
       if (!actions.has(clipName)) return;
@@ -2562,6 +2776,10 @@ export class InfinityBladeRenderer {
         if (restart) {
           nextAct.setEffectiveWeight(1);
           nextAct.reset().play();
+          if (crossFade <= 0) {
+            mixer.update(0);
+            rootObj.updateMatrixWorld(true);
+          }
         }
         return;
       }
@@ -2569,8 +2787,10 @@ export class InfinityBladeRenderer {
       nextAct.reset().play();
       if (prevAct && crossFade > 0) {
         prevAct.crossFadeTo(nextAct, crossFade, false);
-      } else if (prevAct) {
-        prevAct.stop();
+      } else {
+        if (prevAct) prevAct.stop();
+        mixer.update(0);
+        rootObj.updateMatrixWorld(true);
       }
       inst._threeActiveAction = nextAct;
     };
@@ -3890,6 +4110,200 @@ export class InfinityBladeRenderer {
     }
     const devDpr = globalThis.window?.devicePixelRatio || this.maxDpr || 2.0;
     return this._adaptiveQualityGovernor.getTelemetry(devDpr);
+  }
+
+  /**
+   * Cycle 29: Computes live world-space & actor-local sagittal spine posture telemetry across
+   * `pelvis -> spine_01 -> spine_02 -> spine_03 -> neck_01 -> head` (`#378` Section 2):
+   *  - `isStrictlyYMonotonic`: `pelvis.y < spine_01.y < spine_02.y < spine_03.y < neck_01.y < head.y`
+   *  - `sagittalKyphosisBowMeters`: max dorsal (`-Z`) thoracic/cervical hump deviation perpendicular
+   *    to the straight `pelvis -> head` chord in actor-local metric coordinates (`<= 0.038 * heightScale`)
+   *  - `isHeroicUpright`: strict upright knight/Titan posture lock (`true` on healthy upright poses,
+   *    `false` on dislocated neck/head rigs or hunched kyphotic spines).
+   */
+  getActorSpinePostureTelemetry(actorId = "player") {
+    const inst = this._resolveActorForShieldDamage(actorId);
+    if (!inst || !inst.parsed) {
+      return {
+        actorMatched: false,
+        actorId: typeof actorId === "string" ? actorId : null,
+        actorUrl: null,
+        activeClip: null,
+        jointsFound: 0,
+        jointNames: [...CANONICAL_SPINE_CHAIN],
+        yPositions: null,
+        localSagittalPositions: null,
+        heightScale: 1.0,
+        spineSpanMeters: 0.0,
+        neckAboveChestMeters: 0.0,
+        headAboveNeckMeters: 0.0,
+        minVertebraStepMeters: 0.0,
+        isStrictlyYMonotonic: false,
+        sagittalKyphosisBowMeters: Infinity,
+        maxCollinearDeviationMeters: Infinity,
+        sagittalLeanDeg: 0.0,
+        maxAllowedKyphosisBowMeters: 0.038,
+        retargetGuard: null,
+        isHeroicUpright: false,
+      };
+    }
+
+    const yPositions = {};
+    const localSagittalPositions = {};
+    let jointsFound = 0;
+
+    if (this.useThreePipeline) {
+      const rootObj = this._ensureThreeObjectForInstance(inst);
+      if (rootObj) {
+        rootObj.position.set(inst.position[0], inst.position[1], inst.position[2]);
+        rootObj.quaternion.set(inst.rotation[0], inst.rotation[1], inst.rotation[2], inst.rotation[3]);
+        rootObj.scale.set(inst.scale[0], inst.scale[1], inst.scale[2]);
+        if (inst._threeMixer && inst._threeActiveAction && !inst._threeWorldSynced) {
+          inst._threeMixer.update(0);
+        }
+        rootObj.updateMatrixWorld(true);
+
+        const invRootQuat = rootObj.quaternion.clone().invert();
+        const wp = new THREE.Vector3();
+        const lp = new THREE.Vector3();
+
+        for (const jName of CANONICAL_SPINE_CHAIN) {
+          const boneObj = resolveThreeMountObject(inst._threeBoneByName, jName, jName);
+          if (!boneObj) continue;
+          boneObj.getWorldPosition(wp);
+          lp.copy(wp).sub(rootObj.position).applyQuaternion(invRootQuat);
+          yPositions[jName] = wp.y;
+          localSagittalPositions[jName] = [lp.x, lp.y, lp.z];
+          jointsFound++;
+        }
+      }
+    } else {
+      if (inst.activeAnim) {
+        inst._sampleAnimation(inst.activeAnim, inst.animTime || 0);
+      }
+      inst.updateMatrices();
+      Mat4.fromTRS(inst.modelMatrix, inst.position, inst.rotation, inst.scale);
+      const sx = inst.scale[0] || 1.0;
+      const sy = inst.scale[1] || 1.0;
+      const sz = inst.scale[2] || 1.0;
+      const wMat = Mat4.create();
+
+      for (const jName of CANONICAL_SPINE_CHAIN) {
+        const idx =
+          inst.nodeNameMap.get(jName) ??
+          inst.nodeNameMap.get(jName.replace(/\./g, ""));
+        if (idx == null || !inst.nodeWorldMatrices[idx]) continue;
+        const nm = inst.nodeWorldMatrices[idx];
+        Mat4.multiply(wMat, inst.modelMatrix, nm);
+        yPositions[jName] = wMat[13];
+        localSagittalPositions[jName] = [nm[12] * sx, nm[13] * sy, nm[14] * sz];
+        jointsFound++;
+      }
+    }
+
+    if (jointsFound < CANONICAL_SPINE_CHAIN.length) {
+      return {
+        actorMatched: true,
+        actorId: inst.actorId || inst.role || (typeof actorId === "string" ? actorId : "actor"),
+        actorUrl: inst._assetRef?.url || null,
+        activeClip: inst.activeAnim?.name || null,
+        jointsFound,
+        jointNames: [...CANONICAL_SPINE_CHAIN],
+        yPositions,
+        localSagittalPositions,
+        heightScale: 1.0,
+        spineSpanMeters: 0.0,
+        neckAboveChestMeters: 0.0,
+        headAboveNeckMeters: 0.0,
+        minVertebraStepMeters: 0.0,
+        isStrictlyYMonotonic: false,
+        sagittalKyphosisBowMeters: Infinity,
+        maxCollinearDeviationMeters: Infinity,
+        sagittalLeanDeg: 0.0,
+        maxAllowedKyphosisBowMeters: 0.038,
+        retargetGuard: inst._retargetGuardTelemetry ? { ...inst._retargetGuardTelemetry } : null,
+        isHeroicUpright: false,
+      };
+    }
+
+    const steps = [
+      yPositions.spine_01 - yPositions.pelvis,
+      yPositions.spine_02 - yPositions.spine_01,
+      yPositions.spine_03 - yPositions.spine_02,
+      yPositions.neck_01 - yPositions.spine_03,
+      yPositions.head - yPositions.neck_01,
+    ];
+    const minVertebraStepMeters = Math.min(...steps);
+    const isStrictlyYMonotonic = steps.every((s) => s > 0.0);
+    const neckAboveChestMeters = yPositions.neck_01 - yPositions.spine_03;
+    const headAboveNeckMeters = yPositions.head - yPositions.neck_01;
+    const spineSpanMeters = yPositions.head - yPositions.pelvis;
+
+    const headLocalY = localSagittalPositions.head[1];
+    const heightScale = clamp(
+      headLocalY > 0.5 ? headLocalY / 1.634 : Math.max(0.25, spineSpanMeters) / 0.647,
+      0.70,
+      2.80
+    );
+
+    // Compute sagittal straightness along `pelvis (y0, z0) -> head (y5, z5)` in actor-local metric frame (`+Y` up, `+Z` forward)
+    const y0 = localSagittalPositions.pelvis[1];
+    const z0 = localSagittalPositions.pelvis[2];
+    const y5 = localSagittalPositions.head[1];
+    const z5 = localSagittalPositions.head[2];
+    const dy = y5 - y0;
+    const dz = z5 - z0;
+    const chordLen = Math.max(1e-5, Math.hypot(dy, dz));
+
+    let sagittalKyphosisBowMeters = 0.0;
+    let maxCollinearDeviationMeters = 0.0;
+    for (const midJoint of ["spine_01", "spine_02", "spine_03", "neck_01"]) {
+      const yk = localSagittalPositions[midJoint][1];
+      const zk = localSagittalPositions[midJoint][2];
+      // Positive when thoracic/cervical joint bows dorsally (`-Z`) behind the `pelvis -> head` chord!
+      const signedDorsalBow = ((z0 - zk) * dy + (yk - y0) * dz) / chordLen;
+      if (signedDorsalBow > sagittalKyphosisBowMeters) {
+        sagittalKyphosisBowMeters = signedDorsalBow;
+      }
+      const absDev = Math.abs(signedDorsalBow);
+      if (absDev > maxCollinearDeviationMeters) {
+        maxCollinearDeviationMeters = absDev;
+      }
+    }
+
+    const sagittalLeanDeg = Math.atan2(dz, Math.max(1e-5, dy)) * (180.0 / Math.PI);
+    const maxAllowedKyphosisBowMeters = 0.038 * heightScale;
+    const isHeroicUpright =
+      jointsFound === CANONICAL_SPINE_CHAIN.length &&
+      isStrictlyYMonotonic &&
+      minVertebraStepMeters >= 0.015 * heightScale &&
+      neckAboveChestMeters >= 0.035 * heightScale &&
+      headAboveNeckMeters >= 0.035 * heightScale &&
+      sagittalKyphosisBowMeters <= maxAllowedKyphosisBowMeters &&
+      Math.abs(sagittalLeanDeg) <= 22.0;
+
+    return {
+      actorMatched: true,
+      actorId: inst.actorId || inst.role || (typeof actorId === "string" ? actorId : "actor"),
+      actorUrl: inst._assetRef?.url || null,
+      activeClip: inst.activeAnim?.name || null,
+      jointsFound,
+      jointNames: [...CANONICAL_SPINE_CHAIN],
+      yPositions,
+      localSagittalPositions,
+      heightScale: Number(heightScale.toFixed(4)),
+      spineSpanMeters: Number(spineSpanMeters.toFixed(5)),
+      neckAboveChestMeters: Number(neckAboveChestMeters.toFixed(5)),
+      headAboveNeckMeters: Number(headAboveNeckMeters.toFixed(5)),
+      minVertebraStepMeters: Number(minVertebraStepMeters.toFixed(5)),
+      isStrictlyYMonotonic,
+      sagittalKyphosisBowMeters: Number(sagittalKyphosisBowMeters.toFixed(5)),
+      maxCollinearDeviationMeters: Number(maxCollinearDeviationMeters.toFixed(5)),
+      sagittalLeanDeg: Number(sagittalLeanDeg.toFixed(3)),
+      maxAllowedKyphosisBowMeters: Number(maxAllowedKyphosisBowMeters.toFixed(5)),
+      retargetGuard: inst._retargetGuardTelemetry ? { ...inst._retargetGuardTelemetry } : null,
+      isHeroicUpright,
+    };
   }
 
   /* ------------------------------------------------------------------------ */

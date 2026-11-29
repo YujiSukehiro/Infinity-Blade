@@ -57,6 +57,78 @@ export const ACCESSIBILITY_STORAGE_KEY = "ib1_2010_accessibility_options";
 export const VICTORY_RANK_SEALS = Object.freeze(["S+", "S", "A", "B", "C"]);
 
 /**
+ * Cycle 29: Formats live `MOSS-Zeta` (`?bot=zeta`) real-time `1.0x` `200ms`-window telemetry
+ * into a concise HUD badge string (`MOSS-ZETA 1.0x · 200ms WIN · GOAL · ACTION`).
+ */
+export function formatZetaOverlayText(telemetry = null) {
+  if (!telemetry || typeof telemetry !== "object") return "";
+  if (telemetry.active === false || telemetry.enabled === false) return "";
+  const rawScale = telemetry.realtimeScale ?? telemetry.speedScale ?? 1.0;
+  const speedLabel = telemetry.speedLabel
+    ? String(telemetry.speedLabel).trim()
+    : `${(Number.isFinite(Number(rawScale)) ? Number(rawScale) : 1.0).toFixed(1)}x`;
+  const winMs = Math.max(
+    1,
+    Math.round(Number(telemetry.windowMs ?? telemetry.actionWindowMs ?? 200) || 200)
+  );
+  const goal = String(
+    telemetry.goal ??
+      telemetry.strategicGoal ??
+      telemetry.brainGoal ??
+      telemetry.phaseGoal ??
+      "EXPLORE"
+  )
+    .trim()
+    .toUpperCase()
+    .slice(0, 22);
+  const action = String(
+    telemetry.action ??
+      telemetry.currentAction ??
+      telemetry.activeSlice ??
+      telemetry.intent ??
+      "HOLD"
+  )
+    .trim()
+    .toUpperCase()
+    .slice(0, 22);
+  return `MOSS-ZETA ${speedLabel} · ${winMs}ms WIN · ${goal} · ${action}`;
+}
+
+export function computeZetaOverlayBox(vpSpec, screenKey = "04_COMBAT_HUD") {
+  const W = vpSpec.width;
+  const H = vpSpec.height;
+  const st = vpSpec.safeInsets.top;
+  const sb = vpSpec.safeInsets.bottom;
+  const sl = vpSpec.safeInsets.left;
+  const isCompact = H <= 395;
+  const isQhd = W >= 1920;
+  const pillW = isCompact ? 156 : 196;
+  const pillH = isCompact ? 18 : 20;
+
+  if (screenKey === "01_TITLE") {
+    return rectBox(sl, st + (isCompact ? 48 : 54), pillW, pillH);
+  }
+  if (screenKey === "02_CUTSCENE") {
+    return rectBox(sl, st + (isCompact ? 62 : 70), pillW, pillH);
+  }
+  if (screenKey === "04_COMBAT_HUD") {
+    return rectBox(sl, st + (isCompact ? 74 : 88), pillW, pillH);
+  }
+  if (screenKey === "07_CHARACTER_STORE" || screenKey === "08_STORE_STATS") {
+    const railW = isQhd
+      ? Math.min(Math.round(W * 0.32), 480)
+      : isCompact
+        ? Math.min(Math.round(W * 0.37), 252)
+        : Math.min(Math.round(W * 0.40), 460);
+    return rectBox(railW + 10, st + (isCompact ? 46 : 50), pillW, pillH);
+  }
+  if (screenKey === "14_ARENA_PVP_AND_CREDITS") {
+    return rectBox(sl, H - sb - pillH - 2, pillW, pillH);
+  }
+  return rectBox(sl, st + 4, pillW, pillH);
+}
+
+/**
  * Normalizes a `duelReport` payload into a ceremonial Victory Rank Seal + Mastery Breakdown Chips
  * with WCAG AA Okabe-Ito colorblind palette compatibility.
  */
@@ -252,6 +324,8 @@ export class UIManager {
     this._gamepadCleanup = null;
     this._escapeCleanup = null;
     this._applyingAccessibility = false;
+    this._zetaTelemetry = null;
+    this.zetaPillEl = null;
     this.accessibilityOptions = this._loadPersistedAccessibilityOptions(root);
 
     const dispatch = (action, payload) => this.emit(action, payload);
@@ -319,6 +393,15 @@ export class UIManager {
     this.toastEl.className = "ib-achievement-toast is-hidden";
     this.toastEl.style.display = "none";
     this.root.appendChild(this.toastEl);
+
+    // Cycle 29: Non-interactive `[MOSS-ZETA 1.0x REALTIME]` HUD Overlay Pill (`hidden` during normal human play!)
+    this.zetaPillEl = doc.createElement("div");
+    this.zetaPillEl.className = "ib-zeta-hud-pill is-hidden";
+    this.zetaPillEl.setAttribute("data-zeta-hud-pill", "true");
+    this.zetaPillEl.setAttribute("data-zeta-active", "false");
+    this.zetaPillEl.setAttribute("aria-hidden", "true");
+    this.zetaPillEl.style.display = "none";
+    this.root.appendChild(this.zetaPillEl);
 
     // Mount all sub-screens
     this.titleScreen.mount(this.root);
@@ -527,6 +610,82 @@ export class UIManager {
 
   getStoreFilter() {
     return this.characterStoreUI?.getStoreFilter?.() || "ALL";
+  }
+
+  /**
+   * Cycle 29: Updates or hides the non-interactive `[data-zeta-hud-pill]` telemetry overlay.
+   * Passing `null` / `false` / `{ active: false }` hides it completely during normal human play.
+   */
+  updateZetaRealtimeOverlay(telemetry = null) {
+    if (
+      !telemetry ||
+      typeof telemetry !== "object" ||
+      telemetry.active === false ||
+      telemetry.enabled === false
+    ) {
+      this._zetaTelemetry = null;
+      if (this.zetaPillEl) {
+        this.zetaPillEl.textContent = "";
+        this.zetaPillEl.style.display = "none";
+        this.zetaPillEl.setAttribute("data-zeta-active", "false");
+        this.zetaPillEl.classList.add("is-hidden");
+      }
+      return null;
+    }
+
+    const text = formatZetaOverlayText(telemetry);
+    const winMs = Math.max(
+      1,
+      Math.round(Number(telemetry.windowMs ?? telemetry.actionWindowMs ?? 200) || 200)
+    );
+    const goal = String(
+      telemetry.goal ??
+        telemetry.strategicGoal ??
+        telemetry.brainGoal ??
+        telemetry.phaseGoal ??
+        "EXPLORE"
+    )
+      .trim()
+      .toUpperCase()
+      .slice(0, 22);
+    const action = String(
+      telemetry.action ??
+        telemetry.currentAction ??
+        telemetry.activeSlice ??
+        telemetry.intent ??
+        "HOLD"
+    )
+      .trim()
+      .toUpperCase()
+      .slice(0, 22);
+
+    this._zetaTelemetry = {
+      active: true,
+      windowMs: winMs,
+      goal,
+      action,
+      text,
+    };
+
+    if (this.zetaPillEl) {
+      this.zetaPillEl.textContent = text;
+      this.zetaPillEl.setAttribute("data-zeta-active", "true");
+      this.zetaPillEl.setAttribute("data-zeta-window-ms", String(winMs));
+      this.zetaPillEl.setAttribute("data-zeta-goal", goal);
+      this.zetaPillEl.setAttribute("data-zeta-action", action);
+      this.zetaPillEl.style.display = "inline-flex";
+      this.zetaPillEl.classList.remove("is-hidden");
+    }
+
+    return { ...this._zetaTelemetry };
+  }
+
+  updateZetaOverlay(telemetry = null) {
+    return this.updateZetaRealtimeOverlay(telemetry);
+  }
+
+  getZetaRealtimeTelemetry() {
+    return this._zetaTelemetry ? { ...this._zetaTelemetry } : null;
   }
 
   /**
@@ -789,6 +948,7 @@ export class UIManager {
   showScreen(screenId, options = {}) {
     this._hideAllScreens();
     this.activeScreen = screenId;
+    this.root?.setAttribute?.("data-active-screen", String(screenId || ""));
 
     if (options.autoMusic !== false && this.audio) {
       if (typeof this.audio.transitionMusicForState === "function") {
@@ -1318,6 +1478,7 @@ export class UIManager {
     this.arenaHUD.destroy();
     this.portraitGuard?.remove();
     this.toastEl?.remove();
+    this.zetaPillEl?.remove();
   }
 }
 
@@ -1733,6 +1894,10 @@ export function auditScreenViewportCell(
 
     default:
       throw new Error(`Unknown screenKey in 70-cell audit: ${screenKey}`);
+  }
+
+  if (ui?.zetaPillEl && !ui.zetaPillEl.classList.contains("is-hidden")) {
+    namedBoxes.push(["zetaRealtimeHudPill", computeZetaOverlayBox(vpSpec, screenKey)]);
   }
 
   let maxPairOverlapPx2 = 0;
