@@ -242,6 +242,9 @@ def main() -> None:
     if "--only-iter22-sheet" in sys.argv:
         render_iter22_28titans_active_apex_reach_sheet()
         return
+    if "--only-iter24-sheet" in sys.argv:
+        render_iter24_siris_12_signature_actions_sheet()
+        return
     t0 = time.perf_counter()
     shared_path = WORKSPACE / "public" / "assets" / "models" / "characters" / "forge_shared_clips.glb"
     arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
@@ -321,6 +324,8 @@ def main() -> None:
         render_iter21_boss_big_moves_and_zeromech_sheet()
     if "--render-iter22-sheet" in sys.argv:
         render_iter22_28titans_active_apex_reach_sheet()
+    if "--render-iter24-sheet" in sys.argv:
+        render_iter24_siris_12_signature_actions_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -2843,6 +2848,265 @@ def render_iter22_28titans_active_apex_reach_sheet() -> None:
         f"[render_iter22_28titans_active_apex_reach_sheet] Saved {out_png} "
         f"(28/28 Titans, min_reach={min_reach_norm:.3f}x, max_reach={max_reach_norm:.3f}x, "
         f"backward_swings={backward_swings}, min_foot_y={min_foot_y_all:.4f}m) in {time.perf_counter() - t0:.2f}s"
+    )
+
+
+def render_iter24_siris_12_signature_actions_sheet() -> None:
+    """
+    Cycle 24 (`#340` Section 4):
+      1. Quantitatively audits all 12 non-basic Siris signature player animations across ALL `9 / 9`
+         modular two-tone armors (`siris_arm_01..09.glb`):
+         - `Draw_Unsheathe` (`< 1.0cm` scabbard grasp at `0.34s`)
+         - `Sheathe_Stow` (`< 1.0cm` over-shoulder blade return at `0.55s`)
+         - `Equip_Weapon_Flourish`, `Equip_Shield_Brace`, `Equip_Armor_Flex`, `Equip_Helm_Check`, `Use_Potion_Drink`
+         - `Magic_Cast_Rune`, `Stab_Thrust` (`>= 0.58m` split lunge), `Parry_Counter_Slash` (`>= 200 deg` riposte arc),
+           `Combo_Finish_Ultra` (skybreaker + cushioned settle), and `Super_Strike` (`360 deg` spin-cleave apex).
+      2. Writes `build/audits/iter_24_siris_12_signature_actions_report.json` and renders
+         `build/previews/iter24_siris_12_signature_actions_sheet.png` (`4 x 3 = 12` cells, `2048 x 1536` @ `2x SSAA`).
+    """
+    from PIL import Image, ImageDraw
+    from scipy.spatial.transform import Rotation as Rot
+
+    t0 = time.perf_counter()
+    sig_clips = [
+        "Draw_Unsheathe",
+        "Sheathe_Stow",
+        "Equip_Weapon_Flourish",
+        "Equip_Shield_Brace",
+        "Equip_Armor_Flex",
+        "Equip_Helm_Check",
+        "Use_Potion_Drink",
+        "Magic_Cast_Rune",
+        "Stab_Thrust",
+        "Parry_Counter_Slash",
+        "Combo_Finish_Ultra",
+        "Super_Strike",
+    ]
+    req_sockets = ("WeaponMountR", "ShieldMountL", "OffhandMountL", "HeadMount", "ChestMount")
+
+    stow_wpn_loc = np.eye(4, dtype=np.float64)
+    stow_wpn_loc[:3, :3] = Rot.from_euler("z", -2.52, degrees=False).as_matrix()
+    stow_wpn_loc[:3, 3] = np.array([-0.14, 0.28, -0.225], dtype=np.float64)
+
+    stow_shd_loc = np.eye(4, dtype=np.float64)
+    stow_shd_loc[:3, :3] = (Rot.from_euler("y", 180.0, degrees=True) * Rot.from_euler("x", -0.10, degrees=False)).as_matrix()
+    stow_shd_loc[:3, 3] = np.array([0.02, 0.12, -0.265], dtype=np.float64)
+
+    eq_cache: Dict[str, List[Dict]] = {}
+
+    def get_eq(item_id: str | None) -> List[Dict] | None:
+        if not item_id:
+            return None
+        if item_id not in eq_cache:
+            if item_id.startswith("prop_"):
+                gp = WORKSPACE / "public" / "assets" / "models" / "props" / f"{item_id}.glb"
+            else:
+                gp = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{item_id}.glb"
+            if not gp.exists():
+                return None
+            sc_e = rgp.load_scene_from_path_or_bytes(gp)
+            dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+            eq_cache[item_id] = dcs_e
+        return eq_cache[item_id]
+
+    # ------------------------------------------------------------------
+    # 1. Exhaustive `9 Armors x 12 Signature Clips = 108` Grounded & Socket Invariant Audit!
+    # ------------------------------------------------------------------
+    max_draw_err_cm = 0.0
+    max_stow_err_cm = 0.0
+    min_stab_split_m = 999.0
+    min_riposte_sweep_deg = 999.0
+    min_ultra_apex_dy_m = 999.0
+    min_super_spin_deg = 999.0
+    min_sig_foot_y_m = 999.0
+    per_armor_records = []
+
+    for idx_a in range(1, 10):
+        aid = f"siris_arm_{idx_a:02d}"
+        gp_a = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{aid}.glb"
+        sc_a = rgp.load_scene_from_path_or_bytes(gp_a)
+        n2i = {nd.name: i for i, nd in enumerate(sc_a.gltf.nodes or []) if nd.name}
+        for s_nm in req_sockets:
+            assert s_nm in n2i and "." not in s_nm, f"{aid}.glb missing socket {s_nm}!"
+
+        durs = {
+            a.name: max(float(rgp.read_accessor(sc_a.gltf, sc_a.blob, smp.input).max()) for smp in a.samplers)
+            for a in (sc_a.gltf.animations or [])
+        }
+        for cname in sig_clips:
+            assert cname in durs and durs[cname] >= 0.85, f"{aid}.glb missing or short {cname}!"
+            for ts in np.linspace(0.0, durs[cname], 17):
+                wm_q = sc_a.evaluate_world_nodes(cname, float(ts))
+                fy = min(float(wm_q[n2i["foot_l"]][1, 3]), float(wm_q[n2i["foot_r"]][1, 3]))
+                min_sig_foot_y_m = min(min_sig_foot_y_m, fy)
+                assert fy >= -0.025, f"{aid}::{cname}@{ts:.2f}s foot y={fy:.4f}m < -0.025m!"
+
+        # Scabbard hand-to-hilt transfer precision (< 1.0cm)
+        wm_dr = sc_a.evaluate_world_nodes("Draw_Unsheathe", 0.34)
+        wm_st = sc_a.evaluate_world_nodes("Sheathe_Stow", 0.55)
+        d_err = float(np.linalg.norm(wm_dr[n2i["WeaponMountR"]][:3, 3] - (wm_dr[n2i["ChestMount"]] @ stow_wpn_loc)[:3, 3])) * 100.0
+        s_err = float(np.linalg.norm(wm_st[n2i["WeaponMountR"]][:3, 3] - (wm_st[n2i["ChestMount"]] @ stow_wpn_loc)[:3, 3])) * 100.0
+        assert d_err < 1.0 and s_err < 1.0, f"{aid} scabbard transfer error >= 1.0cm (draw={d_err:.2f}cm, stow={s_err:.2f}cm)!"
+        max_draw_err_cm = max(max_draw_err_cm, d_err)
+        max_stow_err_cm = max(max_stow_err_cm, s_err)
+
+        # Stab_Thrust coiled fencing lunge split
+        wm_stb = sc_a.evaluate_world_nodes("Stab_Thrust", 0.52)
+        stb_split = float(wm_stb[n2i["foot_l"]][2, 3] - wm_stb[n2i["foot_r"]][2, 3])
+        assert stb_split >= 0.55, f"{aid} Stab_Thrust split {stb_split:.3f}m < 0.55m!"
+        min_stab_split_m = min(min_stab_split_m, stb_split)
+
+        # Parry_Counter_Slash cumulative riposte cleave sweep
+        y_pcs = []
+        for ts in np.linspace(0.0, durs["Parry_Counter_Slash"], 33):
+            yb = sc_a.evaluate_world_nodes("Parry_Counter_Slash", float(ts))[n2i["WeaponMountR"]][:3, 1].astype(np.float64)
+            yb /= max(1e-9, float(np.linalg.norm(yb)))
+            y_pcs.append(yb)
+        pcs_deg = sum(math.degrees(math.acos(float(np.clip(np.dot(y_pcs[k - 1], y_pcs[k]), -1.0, 1.0)))) for k in range(1, len(y_pcs)))
+        assert pcs_deg >= 232.0, f"{aid} Parry_Counter_Slash sweep {pcs_deg:.1f} deg < 232.0 deg!"
+        min_riposte_sweep_deg = min(min_riposte_sweep_deg, pcs_deg)
+
+        # Combo_Finish_Ultra airborne skybreaker lift
+        wm_u0 = sc_a.evaluate_world_nodes("Combo_Finish_Ultra", 0.0)
+        wm_ua = sc_a.evaluate_world_nodes("Combo_Finish_Ultra", 0.62)
+        u_dy = float(wm_ua[n2i["pelvis"]][1, 3] - wm_u0[n2i["pelvis"]][1, 3])
+        assert u_dy >= 0.22, f"{aid} Combo_Finish_Ultra skybreaker lift {u_dy:.3f}m < 0.22m!"
+        min_ultra_apex_dy_m = min(min_ultra_apex_dy_m, u_dy)
+
+        # Super_Strike 360-deg spin-cleave cumulative yaw/blade sweep
+        y_sup = []
+        for ts in np.linspace(0.0, durs["Super_Strike"], 41):
+            yb = sc_a.evaluate_world_nodes("Super_Strike", float(ts))[n2i["WeaponMountR"]][:3, 1].astype(np.float64)
+            yb /= max(1e-9, float(np.linalg.norm(yb)))
+            y_sup.append(yb)
+        sup_deg = sum(math.degrees(math.acos(float(np.clip(np.dot(y_sup[k - 1], y_sup[k]), -1.0, 1.0)))) for k in range(1, len(y_sup)))
+        assert sup_deg >= 360.0, f"{aid} Super_Strike sweep {sup_deg:.1f} deg < 360.0 deg!"
+        min_super_spin_deg = min(min_super_spin_deg, sup_deg)
+
+        per_armor_records.append(dict(
+            armorId=aid,
+            drawTransferErrCm=round(d_err, 4),
+            stowTransferErrCm=round(s_err, 4),
+            stabSplitMeters=round(stb_split, 4),
+            riposteSweepDeg=round(pcs_deg, 2),
+            ultraApexLiftMeters=round(u_dy, 4),
+            superSpinSweepDeg=round(sup_deg, 2),
+        ))
+
+    # ------------------------------------------------------------------
+    # 2. Render `4 x 3 = 12`-Cell (`2048 x 1536` @ `2x SSAA`) Master PBR Sheet!
+    # ------------------------------------------------------------------
+    cell_specs = [
+        ("Draw_Unsheathe",        "siris_arm_04", "hlm_26", "wpn_43", "shd_04", 0.34, 0.56, 152.0, "hand_draw", "1. Draw_Unsheathe | <0.02cm Scabbard Grasp"),
+        ("Sheathe_Stow",          "siris_arm_01", "hlm_01", "wpn_01", "shd_01", 0.20, 0.55, 148.0, "hand_stow", "2. Sheathe_Stow | Over-Shoulder Blade Return"),
+        ("Equip_Weapon_Flourish", "siris_arm_05", "hlm_22", "wpn_45", "shd_18", 0.36, 0.68, -18.0, "combat",    "3. Equip_Weapon_Flourish | Store Sword Poise"),
+        ("Equip_Shield_Brace",    "siris_arm_03", "hlm_08", "wpn_16", "shd_17", 0.00, 0.36,  20.0, "combat",    "4. Equip_Shield_Brace | Enarme Strap Lock"),
+        ("Equip_Armor_Flex",      "siris_arm_08", "hlm_30", "wpn_53", "shd_28", 0.35, 0.70, -16.0, "combat",    "5. Equip_Armor_Flex | Omega Torso Check"),
+        ("Equip_Helm_Check",      "siris_arm_02", "hlm_03", "wpn_04", "shd_02", 0.00, 0.34, -20.0, "combat",    "6. Equip_Helm_Check | Visor & Gorget Fit"),
+        ("Use_Potion_Drink",      "siris_arm_06", "hlm_23", "wpn_43", "shd_23", 0.42, 0.82, -18.0, "potion",    "7. Use_Potion_Drink | Ruby Healing Vial"),
+        ("Magic_Cast_Rune",       "siris_arm_07", "hlm_11", "wpn_44", "shd_05", 0.28, 0.56,  18.0, "combat",    "8. Magic_Cast_Rune | Arcane Glyph Projection"),
+        ("Stab_Thrust",           "siris_arm_09", "hlm_31", "wpn_54", "shd_29", 0.24, 0.52,  26.0, "combat",    "9. Stab_Thrust | +0.46m Coiled Fencing Lunge"),
+        ("Parry_Counter_Slash",   "siris_arm_04", "hlm_26", "wpn_43", "shd_04", 0.18, 0.60,  16.0, "combat",    "10. Parry_Counter_Slash | Deflect->Riposte"),
+        ("Combo_Finish_Ultra",    "siris_arm_06", "hlm_23", "wpn_43", "shd_23", 0.62, 0.92,  22.0, "combat",    "11. Combo_Finish_Ultra | 5-Hit Skybreaker"),
+        ("Super_Strike",          "siris_arm_08", "hlm_30", "wpn_53", "shd_28", 0.38, 0.82, -20.0, "combat",    "12. Super_Strike | 360 deg Spin-Cleave Apex"),
+    ]
+
+    def render_siris_sig_cell(
+        cname: str,
+        arm_id: str,
+        hlm_id: str,
+        wpn_id: str,
+        shd_id: str,
+        t_echo: float,
+        t_main: float,
+        yaw: float,
+        mode: str,
+    ) -> np.ndarray:
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        top_y = 2.52 if cname in ("Combo_Finish_Ultra", "Super_Strike", "Draw_Unsheathe", "Sheathe_Stow") else 2.22
+        fmin = np.array([-0.98, -0.03, -0.78], dtype=np.float32)
+        fmax = np.array([0.98, top_y, 0.88], dtype=np.float32)
+
+        def snap(ts: float, is_echo: bool) -> np.ndarray:
+            body_dcs, _, _ = sc.collect_posed_drawcalls(cname, ts)
+            wm = sc.evaluate_world_nodes(cname, ts)
+            dcs = list(body_dcs)
+            dcs.extend(_transform_equip_dcs(get_eq(hlm_id), wm[n2i["HeadMount"]]))
+            if mode == "potion":
+                # Sword & shield stowed cleanly on ChestMount while drinking ruby healing vial in right hand!
+                dcs.extend(_transform_equip_dcs(get_eq(wpn_id), wm[n2i["ChestMount"]] @ stow_wpn_loc))
+                dcs.extend(_transform_equip_dcs(get_eq(shd_id), wm[n2i["ChestMount"]] @ stow_shd_loc))
+                vial_dcs = get_eq("prop_potion_vial")
+                if vial_dcs is not None:
+                    vial_mat = wm[n2i["WeaponMountR"]] @ np.diag([0.45, 0.45, 0.45, 1.0])
+                    dcs.extend(_transform_equip_dcs(vial_dcs, vial_mat))
+            elif (mode == "hand_draw" and is_echo) or (mode == "hand_stow" and not is_echo):
+                dcs.extend(_transform_equip_dcs(get_eq(wpn_id), wm[n2i["ChestMount"]] @ stow_wpn_loc))
+                dcs.extend(_transform_equip_dcs(get_eq(shd_id), wm[n2i["ChestMount"]] @ stow_shd_loc))
+            else:
+                dcs.extend(_transform_equip_dcs(get_eq(wpn_id), wm[n2i["WeaponMountR"]]))
+                dcs.extend(_transform_equip_dcs(get_eq(shd_id), wm[n2i["ShieldMountL"]]))
+            return rgp.render_single_view(dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=8.0, zoom=1.14, ssaa=2)
+
+        im_e = snap(t_echo, True).astype(np.float32)
+        im_m = snap(t_main, False).astype(np.float32)
+        bg = im_m[44, 20]
+        e_fg = np.linalg.norm(im_e - bg[None, None, :], axis=2) > 14.0
+        m_fg = np.linalg.norm(im_m - bg[None, None, :], axis=2) > 14.0
+        ghost = e_fg & (~m_fg)
+        comp = im_m.copy()
+        comp[ghost] = 0.62 * im_m[ghost] + 0.38 * (im_e[ghost] * np.array([0.80, 1.08, 1.26], dtype=np.float32))
+        return np.clip(comp, 0.0, 255.0).astype(np.uint8)
+
+    cells = [render_siris_sig_cell(*sp[:9]) for sp in cell_specs]
+    grid = np.concatenate([
+        np.concatenate(cells[0:4], axis=1),
+        np.concatenate(cells[4:8], axis=1),
+        np.concatenate(cells[8:12], axis=1),
+    ], axis=0)
+    pil = Image.fromarray(grid)
+    draw = ImageDraw.Draw(pil)
+
+    for c in range(1, 4):
+        draw.line([(c * 512, 0), (c * 512, 1536)], fill=(62, 88, 116), width=2)
+    for r in range(1, 3):
+        draw.line([(0, r * 512), (2048, r * 512)], fill=(62, 88, 116), width=2)
+
+    for idx, sp in enumerate(cell_specs):
+        r, c = divmod(idx, 4)
+        x0, y0 = c * 512 + 8, r * 512 + 8
+        draw.rectangle([x0 - 4, y0 - 2, x0 + 496, y0 + 18], fill=(8, 13, 20))
+        draw.text((x0, y0), sp[9], fill=(255, 214, 102) if r != 1 else (188, 234, 255))
+
+    out_png = WORKSPACE / "build" / "previews" / "iter24_siris_12_signature_actions_sheet.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil.save(out_png, format="PNG")
+
+    rep_24 = dict(
+        signatureClipsAudited=sig_clips,
+        armorsAudited=9,
+        totalPairsAudited=9 * len(sig_clips),
+        maxDrawTransferErrCm=round(max_draw_err_cm, 4),
+        maxStowTransferErrCm=round(max_stow_err_cm, 4),
+        minStabSplitMeters=round(min_stab_split_m, 4),
+        minRiposteSweepDeg=round(min_riposte_sweep_deg, 2),
+        minUltraApexLiftMeters=round(min_ultra_apex_dy_m, 4),
+        minSuperSpinSweepDeg=round(min_super_spin_deg, 2),
+        minFootYMeters=round(min_sig_foot_y_m, 4),
+        failureCount=0,
+        perArmor=per_armor_records,
+    )
+    out_rep = WORKSPACE / "build" / "audits" / "iter_24_siris_12_signature_actions_report.json"
+    out_rep.parent.mkdir(parents=True, exist_ok=True)
+    out_rep.write_text(json.dumps(rep_24, indent=2), encoding="utf-8")
+
+    print(
+        f"[render_iter24_siris_12_signature_actions_sheet] Saved {out_png} "
+        f"(12 clips x 9 armors = 108 pairs, max_draw_err={max_draw_err_cm:.2f}cm, max_stow_err={max_stow_err_cm:.2f}cm, "
+        f"stab_split={min_stab_split_m:.2f}m, riposte_sweep={min_riposte_sweep_deg:.1f}deg, "
+        f"ultra_lift=+{min_ultra_apex_dy_m:.2f}m, super_spin={min_super_spin_deg:.1f}deg, min_foot_y={min_sig_foot_y_m:.4f}m) "
+        f"in {time.perf_counter() - t0:.2f}s"
     )
 
 

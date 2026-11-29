@@ -140,6 +140,8 @@ import {
   evaluateParryAngle,
   CANONICAL_SIX_ELEMENTS,
   normalizeCombatElementType,
+  COMBAT_GRADE_TIERS,
+  computeDuelPerformanceReport,
 } from './combat/combat_fsm.js';
 
 export {
@@ -161,6 +163,8 @@ export {
   evaluateParryAngle,
   CANONICAL_SIX_ELEMENTS,
   normalizeCombatElementType,
+  COMBAT_GRADE_TIERS,
+  computeDuelPerformanceReport,
   HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
   GIANT_WEAPON_STAGES,
   GIANT_DISARM_EVENTS,
@@ -1288,6 +1292,7 @@ export class InfinityBladeGame {
     this._pendingGearTransfer = null; // { mode: 'UNSHEATHE' | 'SHEATHE', remainSec: number }
     this._storeTrailRemainSec = 0;
     this._pendingVictoryModal = null; // { remainSec: number, screenData: object }
+    this._lastDuelPerformanceReport = null;
     this._transitionLock = false;
     this.playtestBot = null;
 
@@ -1720,6 +1725,16 @@ export class InfinityBladeGame {
   getGiantWeaponStage() {
     if (this.combatFSM) return this.combatFSM.getGiantWeaponStage();
     return this._lastGiantWeaponStage || GIANT_WEAPON_STAGES.CLUB;
+  }
+
+  getLastDuelPerformanceReport() {
+    if (this._lastDuelPerformanceReport) {
+      return this._lastDuelPerformanceReport;
+    }
+    if (this.combatFSM && typeof this.combatFSM.getDuelPerformanceReport === 'function') {
+      return this.combatFSM.getDuelPerformanceReport();
+    }
+    return null;
   }
 
   async _syncTitanWeaponAttachment(titanInst, dbTitan, disarmStage = 0) {
@@ -2593,6 +2608,7 @@ export class InfinityBladeGame {
     });
 
     const prevFSM = this.combatFSM;
+    this._lastDuelPerformanceReport = null;
     this.combatFSM = new CombatFSM({
       rng: this.rng,
       strictOpposingParryOnly: this.settings.allowColinearParry === true ? false : true,
@@ -4311,6 +4327,8 @@ export class InfinityBladeGame {
 
     // 1. Multiplayer 1v1 Round Completion
     if (this.mpMatch) {
+      this._lastDuelPerformanceReport =
+        this.combatFSM?.getDuelPerformanceReport?.({ baseGold: 0 }) ?? null;
       const roundRes = this.mpMatch.recordRoundResult('knight');
       this._notifyAchievements(roundRes.unlockedAchievements);
       this._persist();
@@ -4325,6 +4343,8 @@ export class InfinityBladeGame {
         remainingPlayerHP: remHP,
         maxShieldHP: this.combatFSM?.player.maxShieldHP ?? 19,
       });
+      this._lastDuelPerformanceReport =
+        this.combatFSM?.getDuelPerformanceReport?.({ baseGold: waveRes.goldEarned ?? 0 }) ?? null;
       this.slot.currentHP = waveRes.persistentHP;
       const dist = distributeBattleXPToLoadout(this.slot, fsmRewards.totalXP);
       if (dist.levelUpSummary.fullHealTriggered) {
@@ -4348,8 +4368,11 @@ export class InfinityBladeGame {
       // Distribute Zero Mech XP & Gold, EXCEPT if Level-Up occurs or not, Zero Mech -> Archarin
       // strictly preserves post-fight HP/Shield without menu/potion access (`04` Sec 6.5)!
       const postZeroHP = Math.max(1, this.combatFSM?.player.hp ?? this.slot.currentHP);
+      const zeroDuelReport =
+        this.combatFSM?.getDuelPerformanceReport?.({ baseGold: fsmRewards.battleGoldDrop }) ?? null;
+      this._lastDuelPerformanceReport = zeroDuelReport;
       distributeBattleXPToLoadout(this.slot, fsmRewards.totalXP);
-      this.slot.gold += fsmRewards.battleGoldDrop;
+      this.slot.gold += fsmRewards.battleGoldDrop + (zeroDuelReport?.flawlessBonusGold ?? 0);
       this.slot.currentHP = postZeroHP;
       this._persist();
 
@@ -4387,13 +4410,19 @@ export class InfinityBladeGame {
       xpBonusMultiplier: fsmRewards.xpGearMultiplier ?? 1.0,
     });
     const dist = distributeBattleXPToLoadout(this.slot, xpCalc.totalXP);
-    const goldEarned = computeBattleGoldDrop({
+    const baseGoldEarned = computeBattleGoldDrop({
       titanLevel: this.currentEncounterSpec?.level ?? 1,
       overkillHits: this.combatFSM?.metrics.overkillHits ?? 0,
       bloodline: this.slot.bloodline,
       ngPlusCycle: this.slot.ngPlusCycle,
       goldPlusBonus: computePlayerTotals(this.slot).enchantments.goldBonus,
     });
+    const duelReport = this.combatFSM
+      ? this.combatFSM.getDuelPerformanceReport({ baseGold: baseGoldEarned })
+      : computeDuelPerformanceReport({ baseGold: baseGoldEarned });
+    const flawlessBonusGold = duelReport.flawlessBonusGold ?? 0;
+    const goldEarned = baseGoldEarned + flawlessBonusGold;
+    this._lastDuelPerformanceReport = duelReport;
     this.slot.gold += goldEarned;
 
     const nodeVictoryInfo = recordNodeVictory(this.slot, nodeId);
@@ -4417,7 +4446,10 @@ export class InfinityBladeGame {
       baseXp: xpCalc.baseBattleXP,
       totalXp: xpCalc.totalXP,
       characterXpGained: dist.characterXPGained,
+      baseGoldEarned,
+      flawlessBonusGold,
       goldEarned,
+      duelReport,
       modifiers: {
         speed: xpCalc.modifiers.speed,
         finishing: xpCalc.modifiers.finishing,

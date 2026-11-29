@@ -834,4 +834,112 @@ test('12. Cycle 23 Zero-Regression Lock: 2,680-Animation Physics Gate & 9x6=54 E
   assert.ok(fs.statSync(sheetPngPath).size > 200000, 'Rendered 9x6 sheet PNG must be non-trivial');
 });
 
+test('13. Cycle 24 Siris 12-Signature-Actions Across All 9 Armors (`siris_arm_01..09.glb`) Grounded & Socket Invariants', () => {
+  const REQUIRED_12_SIGNATURE_CLIPS = [
+    'Draw_Unsheathe',
+    'Sheathe_Stow',
+    'Equip_Weapon_Flourish',
+    'Equip_Shield_Brace',
+    'Equip_Armor_Flex',
+    'Equip_Helm_Check',
+    'Use_Potion_Drink',
+    'Magic_Cast_Rune',
+    'Stab_Thrust',
+    'Parry_Counter_Slash',
+    'Combo_Finish_Ultra',
+    'Super_Strike',
+  ];
+  const REQUIRED_SOCKETS = ['WeaponMountR', 'ShieldMountL', 'OffhandMountL', 'HeadMount', 'ChestMount'];
+
+  function inspectGlbClipsAndSockets(glbAbsPath) {
+    const buf = fs.readFileSync(glbAbsPath);
+    assert.equal(buf.readUInt32LE(0), 0x46546c67, `${glbAbsPath} must be valid binary glTF`);
+    const jsonLen = buf.readUInt32LE(12);
+    const gltf = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8'));
+    const binStart = 20 + jsonLen + 8;
+
+    const nodeNames = new Set((gltf.nodes || []).map((n) => n.name).filter(Boolean));
+    const animInfo = new Map();
+    for (const anim of gltf.animations || []) {
+      let maxTime = 0;
+      let sampleCount = 0;
+      for (const smp of anim.samplers || []) {
+        const accIn = gltf.accessors[smp.input];
+        const bvIn = gltf.bufferViews[accIn.bufferView];
+        const byteOff = binStart + (bvIn.byteOffset || 0) + (accIn.byteOffset || 0);
+        const times = new Float32Array(
+          buf.buffer,
+          buf.byteOffset + byteOff,
+          accIn.count
+        );
+        sampleCount = Math.max(sampleCount, times.length);
+        for (let k = 0; k < times.length; k += 1) {
+          assert.ok(Number.isFinite(times[k]), `${glbAbsPath}::${anim.name} non-finite timestamp`);
+          if (times[k] > maxTime) maxTime = times[k];
+        }
+        const accOut = gltf.accessors[smp.output];
+        const bvOut = gltf.bufferViews[accOut.bufferView];
+        const compCount = accOut.type === 'VEC4' ? 4 : accOut.type === 'VEC3' ? 3 : 1;
+        const outOff = binStart + (bvOut.byteOffset || 0) + (accOut.byteOffset || 0);
+        const vals = new Float32Array(
+          buf.buffer,
+          buf.byteOffset + outOff,
+          accOut.count * compCount
+        );
+        for (let k = 0; k < vals.length; k += 1) {
+          assert.ok(Number.isFinite(vals[k]), `${glbAbsPath}::${anim.name} non-finite keyframe value`);
+        }
+      }
+      animInfo.set(anim.name, { durationSec: maxTime, sampleCount });
+    }
+    return { nodeNames, animInfo };
+  }
+
+  // 1. Verify binary `.glb` sockets, 12 signature clips, 30fps sampling & finite tracks across all 9 armors + shared bank
+  const sharedGlb = path.join(WORKSPACE_ROOT, 'public/assets/models/characters/forge_shared_clips.glb');
+  const sharedParsed = inspectGlbClipsAndSockets(sharedGlb);
+  for (const sigClip of REQUIRED_12_SIGNATURE_CLIPS) {
+    assert.ok(sharedParsed.animInfo.has(sigClip), `forge_shared_clips.glb missing ${sigClip}`);
+  }
+
+  for (let i = 1; i <= 9; i += 1) {
+    const aid = `siris_arm_${String(i).padStart(2, '0')}.glb`;
+    const armPath = path.join(WORKSPACE_ROOT, 'public/assets/models/equipment', aid);
+    assert.ok(fs.existsSync(armPath), `Missing ${armPath}`);
+    const { nodeNames, animInfo } = inspectGlbClipsAndSockets(armPath);
+
+    for (const sock of REQUIRED_SOCKETS) {
+      assert.ok(nodeNames.has(sock), `${aid} missing anatomical socket ${sock}`);
+      assert.ok(!sock.includes('.'), `${aid} socket ${sock} must be dot-free`);
+    }
+
+    for (const sigClip of REQUIRED_12_SIGNATURE_CLIPS) {
+      const meta = animInfo.get(sigClip);
+      assert.ok(meta, `${aid} missing signature clip ${sigClip}`);
+      assert.ok(meta.durationSec >= 0.85 && meta.durationSec <= 2.30, `${aid}::${sigClip} invalid duration ${meta.durationSec}s`);
+      assert.ok(meta.sampleCount >= 24, `${aid}::${sigClip} must have >=24 keyframes, got ${meta.sampleCount}`);
+    }
+  }
+
+  // 2. Verify forward-kinematics grounded & socket precision report (`iter_24_siris_12_signature_actions_report.json`)
+  const rep24Path = path.join(WORKSPACE_ROOT, 'build/audits/iter_24_siris_12_signature_actions_report.json');
+  assert.ok(fs.existsSync(rep24Path), `Missing Cycle 24 audit report: ${rep24Path}`);
+  const rep24 = JSON.parse(fs.readFileSync(rep24Path, 'utf8'));
+
+  assert.equal(rep24.armorsAudited, 9);
+  assert.equal(rep24.totalPairsAudited, 108);
+  assert.equal(rep24.failureCount, 0);
+  assert.ok(rep24.maxDrawTransferErrCm < 1.0, `Draw scabbard transfer ${rep24.maxDrawTransferErrCm}cm >= 1.0cm`);
+  assert.ok(rep24.maxStowTransferErrCm < 1.0, `Stow scabbard transfer ${rep24.maxStowTransferErrCm}cm >= 1.0cm`);
+  assert.ok(rep24.minStabSplitMeters >= 0.55, `Stab lunge split ${rep24.minStabSplitMeters}m < 0.55m`);
+  assert.ok(rep24.minRiposteSweepDeg >= 232.0, `Parry riposte sweep ${rep24.minRiposteSweepDeg} deg < 232 deg`);
+  assert.ok(rep24.minUltraApexLiftMeters >= 0.22, `Ultra skybreaker lift ${rep24.minUltraApexLiftMeters}m < 0.22m`);
+  assert.ok(rep24.minSuperSpinSweepDeg >= 360.0, `Super spin sweep ${rep24.minSuperSpinSweepDeg} deg < 360 deg`);
+  assert.ok(rep24.minFootYMeters >= -0.025, `Subterranean foot ${rep24.minFootYMeters}m < -0.025m`);
+
+  const sheet24Path = path.join(WORKSPACE_ROOT, 'build/previews/iter24_siris_12_signature_actions_sheet.png');
+  assert.ok(fs.existsSync(sheet24Path), `Missing Cycle 24 sheet: ${sheet24Path}`);
+  assert.ok(fs.statSync(sheet24Path).size > 200000, 'Cycle 24 4x3 sheet PNG must be non-trivial');
+});
+
 

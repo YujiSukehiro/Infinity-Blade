@@ -1701,3 +1701,475 @@ test('Cycle 18 Complete 33/33 Pangean Voiceover Beat Mapping, .m4a Binary Parity
   assert.equal(mockDuckingState, false, 'disposeScene() mid-voiced-beat must invoke audio.setVoiceDuckingActive(false)');
   assert.equal(director.getSnapshot().activeVoiceLineId, null);
 });
+
+/* -------------------------------------------------------------------------- */
+/* 10. Cycle 24 Grand Finale: 6-Route × 18-Cutscene × 33-VO Verbatim Gate     */
+/* -------------------------------------------------------------------------- */
+
+test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene × 33-Pangean-VO Verbatim End-to-End Parity Gate', async () => {
+  const {
+    MP_PLAYABLE_TITANS,
+    advanceToCastleNode,
+    handlePlayerDeath,
+  } = await import('../public/js/game/bloodlines.js');
+  const { DARK_MECH_ITEM_IDS } = await import('../public/js/game/save_system.js');
+  const { isItemUnlockedInStore } = await import('../public/js/data/items_db.js');
+  const { getAvailableOutgoingLinks } = await import('../public/js/data/castle_graph.js');
+
+  const voiceLinesJson = JSON.parse(
+    fs.readFileSync(path.join(ROOT_DIR, 'public/assets/data/voice_lines.json'), 'utf8')
+  );
+  const voiceCatalogMap = voiceLinesJson.voiceLines || {};
+  assert.equal(Object.keys(voiceCatalogMap).length, 33);
+
+  const experiencedCutscenes = new Set();
+  const experiencedVoiceLines = new Set();
+  const verifiedPropCutscenes = new Set();
+  const routesCompletedWithoutDeadEnd = [];
+
+  const verifyVoPairVerbatim = (voId) => {
+    const codeSpec = VOICE_LINES[voId];
+    const jsonSpec = voiceCatalogMap[voId];
+    assert.ok(codeSpec, `Missing VOICE_LINES[${voId}]`);
+    assert.ok(jsonSpec, `Missing voice_lines.json entry for ${voId}`);
+    assert.equal(codeSpec.pangeanText, jsonSpec.pangeanText, `${voId} verbatim Pangean mismatch`);
+    assert.equal(codeSpec.englishSubtitle, jsonSpec.englishSubtitle, `${voId} verbatim English subtitle mismatch`);
+    assert.ok(codeSpec.pangeanText.trim().length >= 8, `${voId} Pangean script must be non-empty`);
+    experiencedVoiceLines.add(voId);
+  };
+
+  const playAndVerifyLiveCutscene = async (game, director, expectedSceneId) => {
+    await new Promise((r) => setTimeout(r, 12));
+    assert.equal(game.phase, 'CUTSCENE', `Expected phase=CUTSCENE for ${expectedSceneId}, got ${game.phase}`);
+    assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE);
+    const compiled = game.activeCutsceneCompiled;
+    assert.equal(compiled?.id, expectedSceneId, `Expected cutscene ${expectedSceneId}, got ${compiled?.id}`);
+    experiencedCutscenes.add(expectedSceneId);
+
+    // Verify 3D Cutscene Stage Props (`wpn_43`, `prop_obelisk`, `OBELISK_ACTIVATION_BEAM`, `BEACONS`, `EARTH_MOON`)
+    const stagePropSpecs = getCutsceneStageProps(expectedSceneId);
+    const expectedGlbProps = stagePropSpecs.filter((p) => Boolean(p.modelPath));
+    if (stagePropSpecs.length > 0) {
+      verifiedPropCutscenes.add(expectedSceneId);
+      assert.equal(
+        director.activeNativeInstances.length,
+        expectedGlbProps.length,
+        `${expectedSceneId} must spawn ${expectedGlbProps.length} native 3D prop GLB instance(s)`
+      );
+      if (expectedSceneId === 'SCENE_07A_OBELISK_ACTIVATE') {
+        assert.ok(director.activeBeamState, 'SCENE_07A must activate 3D Obelisk beam column');
+      }
+      if (expectedSceneId === 'SCENE_06_ENDING_B_USURPER') {
+        assert.equal(game.renderer.hologramMode, 'BEACONS');
+        assert.equal(CITADEL_BEACON_PINS.length, 8);
+      }
+      if (expectedSceneId === 'SCENE_08C_EARTH_MOON_HOLOGRAM') {
+        assert.equal(game.renderer.hologramMode, 'EARTH_MOON');
+        assert.equal(director.activeHologramState?.shatteredMoonShards?.length, 9);
+      }
+    }
+
+    // Verify every voiced beat in `CUTSCENES[expectedSceneId]` matches compiled UI subtitles & `voice_lines.json` verbatim!
+    const sceneSpec = CUTSCENES[expectedSceneId];
+    assert.ok(sceneSpec, `Missing CUTSCENES[${expectedSceneId}]`);
+    const compiledPangeanJoined = (compiled.lines || []).map((l) => l.pangean || '').join('\n');
+    const compiledSubtitleJoined = (compiled.lines || []).map((l) => l.english || l.subtitle || '').join('\n');
+
+    for (const beat of sceneSpec.beats) {
+      if (beat.voiceLineId) {
+        verifyVoPairVerbatim(beat.voiceLineId);
+        const vl = VOICE_LINES[beat.voiceLineId];
+        assert.ok(
+          compiledPangeanJoined.includes(vl.pangeanText),
+          `${expectedSceneId} compiled UI missing verbatim Pangean line for ${beat.voiceLineId}`
+        );
+        if (vl.englishSubtitle && vl.englishSubtitle.trim().length > 0) {
+          assert.ok(
+            compiledSubtitleJoined.includes(vl.englishSubtitle),
+            `${expectedSceneId} compiled UI missing verbatim English subtitle for ${beat.voiceLineId}`
+          );
+        }
+      }
+    }
+
+    // Step active 60 Hz cutscene camera/prop/VO frames, then complete cleanly and verify 0 leaked prop instances
+    for (let i = 0; i < 12; i += 1) {
+      game.stepFrame(FIXED_DT);
+    }
+    game.ui.emit('CUTSCENE_COMPLETE', {});
+    await new Promise((r) => setTimeout(r, 12));
+    assert.equal(director.activeNativeInstances.length, 0, `${expectedSceneId} must dispose all 3D stage prop instances`);
+  };
+
+  const slayActiveDuel = async (game) => {
+    assert.ok(game.combatFSM, 'Expected active CombatFSM for duel resolution');
+    game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+    game.combatFSM.titan.hp = 5;
+    game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+    game.advanceTime(2.90); // 1.75s Finishing Bonus + 0.95s Sheathe_Stow -> Victory / Next Phase!
+    await new Promise((r) => setTimeout(r, 12));
+  };
+
+  const assertNoExplorationDeadEnd = (game, routeLabel) => {
+    assert.equal(game.phase, 'EXPLORATION', `${routeLabel} must end in live EXPLORATION`);
+    const links = getAvailableOutgoingLinks(game.slot.currentNodeId, {
+      bloodline: game.slot.bloodline,
+      ngPlusCycle: game.slot.ngPlusCycle,
+      visitedNodes: game.slot.currentRun.visitedNodes,
+      obeliskUnlocked: game.slot.obeliskUnlocked,
+      soulCellsCleared: game.slot.soulCellsCleared,
+    });
+    const hasEncounter = Boolean(game.currentEncounterSpec);
+    assert.ok(
+      hasEncounter || links.length > 0,
+      `${routeLabel} hit a dead end at ${game.slot.currentNodeId} (0 encounters and 0 outgoing links)`
+    );
+  };
+
+  /* ========================================================================
+   * ROUTE 1: Prologue Sacrifice (`SCENE_01_PROLOGUE_INTRO` & `SCENE_01_EXECUTION`)
+   * ======================================================================== */
+  const { canvas: c1, uiRoot: u1 } = createMockDOM();
+  const game = new InfinityBladeGame({
+    canvas: c1,
+    uiRoot: u1,
+    storageBackend: makeMemoryStorage(),
+    rng: () => 0.42,
+  });
+  await game.boot({ searchParams: '?fresh=1' });
+  const director = CutsceneDirector.attachToGame(game);
+
+  game.ui.emit('START_CAMPAIGN', {});
+  await playAndVerifyLiveCutscene(game, director, 'SCENE_01_PROLOGUE_INTRO');
+  assert.equal(game.slot.currentNodeId, 'NODE_00');
+  assert.equal(game.combatFSM.titan.id, 'titan_17'); // Dark Knight Tutorial
+
+  // Land 2 tutorial counter-hits -> triggers `SCENE_01_EXECUTION` (`01B` Sacrifice)!
+  game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  game.combatFSM.slashBuffer.reset();
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  await playAndVerifyLiveCutscene(game, director, 'SCENE_01_EXECUTION');
+  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD, 'Prologue Sacrifice must transition to 20 Years Later card');
+  routesCompletedWithoutDeadEnd.push('ROUTE_1_PROLOGUE_SACRIFICE');
+
+  /* ========================================================================
+   * ROUTE 2: Standard Bloodline Climb -> Raidriar Victory -> Ending B Usurper
+   * (`SCENE_02`, `SCENE_03`, `SCENE_04A`, `SCENE_04C`, `SCENE_04B`, `SCENE_06` Beacons)
+   * ======================================================================== */
+  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  await playAndVerifyLiveCutscene(game, director, 'SCENE_02_BLOODLINE_VOW');
+  assert.equal(game.slot.currentNodeId, 'NODE_01');
+  assertNoExplorationDeadEnd(game, 'Route 2 Start');
+
+  // Mid-castle sire death (`SCENE_03_PLAYER_DEATH_MIDCASTLE`) -> Bloodline 2
+  await game.engageCurrentEncounter({ skipIntro: true });
+  game.combatFSM._applyTitanHitToPlayer(999_999, 0, null, 'MIDCASTLE_DEATH');
+  assert.equal(game.ui.activeScreen, UI_SCREENS.DEFEAT);
+  game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
+  await playAndVerifyLiveCutscene(game, director, 'SCENE_03_PLAYER_DEATH_MIDCASTLE');
+  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
+  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  await new Promise((r) => setTimeout(r, 15));
+  if (game.phase === 'CUTSCENE') {
+    await playAndVerifyLiveCutscene(game, director, 'SCENE_02_BLOODLINE_VOW');
+  }
+  assert.equal(game.slot.bloodline, 2);
+
+  // First Throne Confrontation (`SCENE_04A_THRONE_CONFRONTATION_FIRST`) + Throne Defeat (`SCENE_04C_THRONE_PLAYER_DEFEAT`)
+  await game.enterNode('NODE_11', { autoEngage: false, skipWalk: true });
+  game.ui.emit('ENGAGE_TITAN', {});
+  await playAndVerifyLiveCutscene(game, director, 'SCENE_04A_THRONE_CONFRONTATION_FIRST');
+  assert.equal(game.combatFSM.titan.id, 'titan_07');
+  game.combatFSM._applyTitanHitToPlayer(999_999, 0, null, 'THRONE_DEATH');
+  game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
+  await playAndVerifyLiveCutscene(game, director, 'SCENE_04C_THRONE_PLAYER_DEFEAT');
+  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  await new Promise((r) => setTimeout(r, 15));
+  if (game.phase === 'CUTSCENE') {
+    await playAndVerifyLiveCutscene(game, director, 'SCENE_02_BLOODLINE_VOW');
+  }
+  assert.equal(game.slot.bloodline, 3);
+
+  // Return to Throne & slay Raidriar -> Ending B Usurper (`SCENE_06_ENDING_B_USURPER` + 8 Global Citadel Beacons)
+  await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
+  game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+  game.combatFSM.titan.hp = Math.floor(game.combatFSM.titan.maxHP * 0.25);
+  game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  if (game.ui.activeScreen === UI_SCREENS.THRONE_CHOICE) {
+    game.ui.emit('THRONE_CHOICE_FIGHT', {});
+    await playAndVerifyLiveCutscene(game, director, 'SCENE_05B_REFUSE_JOIN_PHASE_2');
+  }
+  await slayActiveDuel(game);
+  assert.equal(game.ui.activeScreen, UI_SCREENS.VICTORY);
+  await game.continueAfterVictoryModal();
+  await playAndVerifyLiveCutscene(game, director, 'SCENE_06_ENDING_B_USURPER');
+  assert.equal(game.slot.infinityBladeStoreUnlocked, true);
+  assert.equal(isItemUnlockedInStore('wpn_43', game.slot), true);
+  assert.equal(game.ui.activeScreen, UI_SCREENS.CREDITS);
+  game.ui.emit('CREDITS_COMPLETE', { endingId: 'ENDING_B' });
+  assert.equal(game.ui.activeScreen, UI_SCREENS.HOLOGRAM_CONSOLE);
+  game.ui.emit('HOLOGRAM_PROCEED_NEXT_BLOODLINE', { endingId: 'ENDING_B' });
+  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
+  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  await new Promise((r) => setTimeout(r, 15));
+  if (game.phase === 'CUTSCENE') {
+    await playAndVerifyLiveCutscene(game, director, 'SCENE_02_BLOODLINE_VOW');
+  }
+
+  // Reborn Raidriar Confrontation (`SCENE_04B_THRONE_CONFRONTATION_REBORN` when `defeatedGodKing === true`)
+  await game.enterNode('NODE_11', { autoEngage: false, skipWalk: true });
+  game.ui.emit('ENGAGE_TITAN', {});
+  await playAndVerifyLiveCutscene(game, director, 'SCENE_04B_THRONE_CONFRONTATION_REBORN');
+  assert.equal(game.phase, 'COMBAT');
+  await game.enterNode('NODE_01', { skipWalk: true });
+  assertNoExplorationDeadEnd(game, 'Route 2 Complete');
+  routesCompletedWithoutDeadEnd.push('ROUTE_2_ENDING_B_USURPER');
+
+  /* ========================================================================
+   * ROUTE 3: Raidriar 33% HP "Join Me" Kneel -> Ending A (`SCENE_05`, `05A`)
+   *          + Negative Bloodlines `-1..-10` -> Dark Mech Unlock -> Return to BL 1
+   * ======================================================================== */
+  const { canvas: c3, uiRoot: u3 } = createMockDOM();
+  const gameR3 = new InfinityBladeGame({
+    canvas: c3,
+    uiRoot: u3,
+    storageBackend: makeMemoryStorage(),
+    rng: () => 0.42,
+  });
+  await gameR3.boot({ searchParams: '?autostart=prologue' });
+  const dirR3 = CutsceneDirector.attachToGame(gameR3);
+
+  // Enter Negative Bloodline -1 via 0-counter-hit Prologue death -> RESTART CASTLE (`PROLOGUE_ENTER_NEGATIVE_BLOODLINE`)
+  gameR3.combatFSM._applyTitanHitToPlayer(999_999, 0, null, 'PROLOGUE_NEG_BL');
+  assert.equal(gameR3.ui.activeScreen, UI_SCREENS.DEFEAT);
+  gameR3.ui.emit('PROLOGUE_ENTER_NEGATIVE_BLOODLINE', {});
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(gameR3.slot.bloodline, -1);
+  assert.equal(gameR3.slot.equipped.armor, 'arm_09'); // Loaned Dark Omega XOS-7
+
+  // Descend Negative Bloodlines -1 -> -10 -> Dark Mech permanent unlock -> Return to BL 1 (`RESTART_BLOODLINE_ONE`)!
+  while (gameR3.slot.bloodline > -10) {
+    handlePlayerDeath(gameR3.slot, gameR3._getWorldEnchantmentTiers());
+  }
+  syncSaveSlotState(gameR3.slot);
+  assert.equal(gameR3.slot.bloodline, -10);
+  assert.equal(gameR3.slot.darkMechUnlocked, true);
+  for (const dmId of DARK_MECH_ITEM_IDS) {
+    assert.equal(isItemUnlockedInStore(dmId, gameR3.slot), true, `BL -10 must permanently unlock ${dmId} in Store`);
+  }
+  gameR3.ui.emit('RESTART_BLOODLINE_ONE', {});
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(gameR3.slot.bloodline, 1, 'RESTART_BLOODLINE_ONE must return cleanly from BL -10 to BL 1');
+  assert.equal(gameR3.slot.darkMechUnlocked, true, 'Dark Mech unlock must persist after returning to BL 1');
+
+  // Now fight Raidriar to <= 33% HP -> `SCENE_05_JOIN_ME_DISARM_PROMPT` -> Kneel (`THRONE_CHOICE_JOIN`) -> `SCENE_05A_ENDING_A_COMPLIANCE`!
+  gameR3.slot.defeatedGodKing = false;
+  await gameR3.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
+  gameR3.playCutscene(CUTSCENES.SCENE_05_JOIN_ME_DISARM_PROMPT, () => {
+    gameR3._showDiegeticThroneChoice();
+  });
+  await playAndVerifyLiveCutscene(gameR3, dirR3, 'SCENE_05_JOIN_ME_DISARM_PROMPT');
+  assert.equal(gameR3.ui.activeScreen, UI_SCREENS.THRONE_CHOICE);
+
+  gameR3.ui.emit('THRONE_CHOICE_JOIN', {});
+  await playAndVerifyLiveCutscene(gameR3, dirR3, 'SCENE_05A_ENDING_A_COMPLIANCE');
+  assert.ok(gameR3.slot.unlockedAchievements.ach_not_in_kansas);
+  assert.equal(gameR3.ui.activeScreen, UI_SCREENS.CREDITS);
+  gameR3.ui.emit('CREDITS_COMPLETE', { endingId: 'ENDING_A' });
+  assert.equal(gameR3.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
+  gameR3.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  await new Promise((r) => setTimeout(r, 15));
+  if (gameR3.phase === 'CUTSCENE') {
+    await playAndVerifyLiveCutscene(gameR3, dirR3, 'SCENE_02_BLOODLINE_VOW');
+  }
+  assertNoExplorationDeadEnd(gameR3, 'Route 3 Ending A + Negative BL -10');
+  gameR3.destroy();
+  routesCompletedWithoutDeadEnd.push('ROUTE_3_JOIN_ME_ENDING_A_AND_NEG_BL');
+
+  /* ========================================================================
+   * ROUTE 4: Raidriar 33% HP "Refuse" -> Defiance (`SCENE_05B`) -> Phase-2 Helio Enrage Duel
+   * ======================================================================== */
+  const { canvas: c4, uiRoot: u4 } = createMockDOM();
+  const gameR4 = new InfinityBladeGame({
+    canvas: c4,
+    uiRoot: u4,
+    storageBackend: makeMemoryStorage(),
+    rng: () => 0.5,
+  });
+  await gameR4.boot({ searchParams: '?autostart=throne' });
+  const dirR4 = CutsceneDirector.attachToGame(gameR4);
+  gameR4.slot.defeatedGodKing = false;
+
+  // Drop Raidriar to <= 33% HP -> opens `THRONE_CHOICE` -> choose `THRONE_CHOICE_FIGHT` ("Refuse")!
+  gameR4.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+  gameR4.combatFSM.titan.hp = Math.floor(gameR4.combatFSM.titan.maxHP * 0.28);
+  gameR4.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(gameR4.ui.activeScreen, UI_SCREENS.THRONE_CHOICE);
+
+  gameR4.ui.emit('THRONE_CHOICE_FIGHT', {});
+  await playAndVerifyLiveCutscene(gameR4, dirR4, 'SCENE_05B_REFUSE_JOIN_PHASE_2');
+  assert.equal(gameR4.phase, 'COMBAT', 'Refusing Raidriar must resume Phase-2 Throne duel');
+  assert.equal(gameR4.combatFSM.titan.raidriarPhase2, true, 'Raidriar Phase-2 Helio Enrage flag must be active');
+
+  await slayActiveDuel(gameR4);
+  await gameR4.continueAfterVictoryModal();
+  await playAndVerifyLiveCutscene(gameR4, dirR4, 'SCENE_06_ENDING_B_USURPER');
+  gameR4.ui.emit('CREDITS_COMPLETE', { endingId: 'ENDING_B' });
+  gameR4.ui.emit('HOLOGRAM_PROCEED_NEXT_BLOODLINE', { endingId: 'ENDING_B' });
+  gameR4.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  await new Promise((r) => setTimeout(r, 15));
+  if (gameR4.phase === 'CUTSCENE') {
+    await playAndVerifyLiveCutscene(gameR4, dirR4, 'SCENE_02_BLOODLINE_VOW');
+  }
+  assertNoExplorationDeadEnd(gameR4, 'Route 4 Refuse -> Phase 2 Helio Enrage');
+  gameR4.destroy();
+  routesCompletedWithoutDeadEnd.push('ROUTE_4_REFUSE_PHASE2_HELIO_ENRAGE');
+
+  /* ========================================================================
+   * ROUTE 5: Infinity Blade Dungeon Unlock -> Obelisk (`07A`) -> Soul Cells (`07B/07C/07D`)
+   *          -> Rebirth (`08A` Zero Mech, `08B` Zero-Heal Archarin) -> Ending C (`08C` Earth/Moon) -> NG+
+   * ======================================================================== */
+  grantFreeItemDrop(game.slot, 'wpn_43');
+  equipItem(game.slot, 'wpn_43');
+  game.slot.obeliskUnlocked = false;
+  game.slot.soulCellsCleared = { kuero: false, gortoel: false, ealoseum: false };
+  syncSaveSlotState(game.slot);
+
+  await game.enterNode('NODE_14A', { skipWalk: true });
+  game.handleCollectWorldLoot('obelisk_14a', 'obelisk');
+  await playAndVerifyLiveCutscene(game, director, 'SCENE_07A_OBELISK_ACTIVATE');
+  assert.equal(game.slot.obeliskUnlocked, true);
+
+  for (const cell of [
+    { nodeId: 'NODE_15', sceneId: 'SCENE_07B_KUERO_INTRO', key: 'kuero', dropId: 'rng_17' },
+    { nodeId: 'NODE_16', sceneId: 'SCENE_07C_GORTOEL_INTRO', key: 'gortoel', dropId: 'shd_25' },
+    { nodeId: 'NODE_17', sceneId: 'SCENE_07D_EALOSEUM', key: 'ealoseum', dropId: 'wpn_44' },
+  ]) {
+    advanceToCastleNode(game.slot, cell.nodeId);
+    await game.enterNode(cell.nodeId, { autoEngage: false, skipWalk: true });
+    game.ui.emit('ENGAGE_TITAN', {});
+    await playAndVerifyLiveCutscene(game, director, cell.sceneId);
+    await slayActiveDuel(game);
+    assert.equal(game.slot.soulCellsCleared[cell.key], true);
+    assert.equal(game.slot.itemProgress[cell.dropId]?.owned, true, `Expected Dragoor drop ${cell.dropId}`);
+    await game.continueAfterVictoryModal();
+    advanceToCastleNode(game.slot, 'NODE_14A');
+    await game.enterNode('NODE_14A', { skipWalk: true });
+  }
+  assert.ok(game.slot.unlockedAchievements.ach_king_slayer);
+
+  // Enter Rebirth Chamber (`NODE_18`): `SCENE_08A_ZEROMECH_INTRO` -> Zero-Heal `SCENE_08B_ARCHARIN_REVEAL` -> `SCENE_08C_EARTH_MOON_HOLOGRAM`
+  advanceToCastleNode(game.slot, 'NODE_18');
+  await game.enterNode('NODE_18', { autoEngage: false, skipWalk: true });
+  game.ui.emit('ENGAGE_TITAN', {});
+  await playAndVerifyLiveCutscene(game, director, 'SCENE_08A_ZEROMECH_INTRO');
+  assert.equal(game.combatFSM.titan.id, 'titan_28');
+
+  game.combatFSM.player.hp = 512;
+  game.combatFSM.player.shieldHP = 7;
+  await slayActiveDuel(game);
+  await playAndVerifyLiveCutscene(game, director, 'SCENE_08B_ARCHARIN_REVEAL');
+
+  assert.equal(game.combatFSM.titan.id, 'titan_08');
+  assert.equal(game.combatFSM.player.hp, 512, 'Archarin mirror duel must enforce ZERO post-fight HP heal');
+  assert.equal(game.combatFSM.player.shieldHP, 7, 'Archarin mirror duel must enforce ZERO shield refill');
+
+  await slayActiveDuel(game);
+  await game.continueAfterVictoryModal();
+  await playAndVerifyLiveCutscene(game, director, 'SCENE_08C_EARTH_MOON_HOLOGRAM');
+  assert.equal(game.renderer.hologramMode, 'EARTH_MOON');
+  assert.ok(game.slot.unlockedAchievements.ach_all_good_things);
+  assert.equal(game.ui.activeScreen, UI_SCREENS.CREDITS);
+
+  game.ui.emit('CREDITS_COMPLETE', { endingId: 'ENDING_C' });
+  assert.equal(game.ui.activeScreen, UI_SCREENS.HOLOGRAM_CONSOLE);
+  game.ui.emit('START_NEW_GAME_PLUS', {});
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(game.slot.ngPlusCycle, 1);
+  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
+  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  await new Promise((r) => setTimeout(r, 15));
+  if (game.phase === 'CUTSCENE') {
+    await playAndVerifyLiveCutscene(game, director, 'SCENE_02_BLOODLINE_VOW');
+  }
+  assertNoExplorationDeadEnd(game, 'Route 5 Ending C -> NewGame+');
+  routesCompletedWithoutDeadEnd.push('ROUTE_5_DUNGEON_REBIRTH_ENDING_C_NGPLUS');
+
+  /* ========================================================================
+   * ROUTE 6: Update 1.3 Arena Coliseum (15-Wave Survivor + 6-Titan 1v1 PvP + 4 Taunt VOs)
+   * ======================================================================== */
+  for (const tauntId of TITAN_TAUNT_VOICE_IDS) {
+    verifyVoPairVerbatim(tauntId);
+    const tauntHandle = director.playCombatTauntVoiceLine(tauntId);
+    assert.equal(tauntHandle.ok, true);
+    tauntHandle.release();
+  }
+
+  await game.startSurvivorMode();
+  for (let w = 1; w <= 15; w += 1) {
+    if (w > 1) {
+      await game._launchNextSurvivorWave();
+    }
+    assert.equal(game.currentEncounterSpec.isBoss, w % 5 === 0);
+    game.combatFSM.player.hp = Math.max(150, game.combatFSM.player.hp - 15);
+    const expectedPersistHP = game.combatFSM.player.hp;
+    game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
+    game.combatFSM.titan.hp = 5;
+    game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+    game.advanceTime(1.85);
+    await new Promise((r) => setTimeout(r, 8));
+    // Unless a level-up healed Siris, persistentHP equals exact post-fight HP
+    assert.ok(
+      game.survivorSession.persistentHP === expectedPersistHP ||
+        game.survivorSession.persistentHP === game.survivorSession.maxHP
+    );
+  }
+  assert.equal(game.slot.bestSurvivorWave, 15);
+  assert.ok(game.slot.unlockedAchievements.ach_survivor);
+
+  await game.startMultiplayerMode();
+  assert.equal(MP_PLAYABLE_TITANS.length, 6);
+  game.mpMatch.titanGold = 50_000;
+  for (const pt of MP_PLAYABLE_TITANS) {
+    game.ui.emit('ARENA_SELECT_TITAN', { titanId: pt.titanId });
+    assert.equal(game.mpMatch.getActivePlayableTitanSpec().titanId, pt.titanId);
+  }
+  for (let r = 0; r < 4; r += 1) {
+    await game._launchMultiplayerRound();
+    game.combatFSM._applyTitanHitToPlayer(999_999, 0, null, 'PVP_TITAN_ROUND_WIN');
+  }
+  assert.equal(game.mpMatch.matchWinner, 'titan');
+  assert.ok(game.slot.unlockedAchievements.ach_titan_master);
+
+  game.ui.emit('RETURN_TO_TITLE', {});
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(game.ui.activeScreen, UI_SCREENS.TITLE, 'Route 6 Arena Coliseum must return cleanly to Title');
+  routesCompletedWithoutDeadEnd.push('ROUTE_6_ARENA_15WAVE_SURVIVOR_AND_6TITAN_PVP');
+
+  /* ========================================================================
+   * FINAL GRAND PARITY ASSERTIONS: 6/6 Routes, 18/18 Cutscenes, 33/33 VOs, Props
+   * ======================================================================== */
+  assert.equal(routesCompletedWithoutDeadEnd.length, 6, 'All 6 canonical narrative routes must complete with 0 dead ends');
+  assert.equal(
+    experiencedCutscenes.size,
+    18,
+    `Expected 18/18 cutscenes experienced, missing: ${ALL_18_CUTSCENE_IDS.filter((id) => !experiencedCutscenes.has(id)).join(', ')}`
+  );
+  assert.deepEqual([...experiencedCutscenes].sort(), [...ALL_18_CUTSCENE_IDS].sort());
+  assert.equal(
+    experiencedVoiceLines.size,
+    33,
+    `Expected 33/33 Pangean VO lines verified verbatim, missing: ${Object.keys(VOICE_LINES).filter((id) => !experiencedVoiceLines.has(id)).join(', ')}`
+  );
+  assert.deepEqual([...experiencedVoiceLines].sort(), Object.keys(VOICE_LINES).sort());
+  const expectedPropScenes = ALL_18_CUTSCENE_IDS.filter((id) => getCutsceneStageProps(id).length > 0);
+  assert.equal(expectedPropScenes.length, 10);
+  assert.deepEqual(
+    [...verifiedPropCutscenes].sort(),
+    [...expectedPropScenes].sort(),
+    'Every cutscene declaring 3D stage props/holograms/beams must be verified live'
+  );
+
+  game.destroy();
+});

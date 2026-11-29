@@ -174,7 +174,7 @@ def main() -> None:
     fills = [m["fillRatio"] for m in per_item_metrics]
     b_drw.text(
         (16, 14),
-        f"INFINITY BLADE (IB1) — MASTER 156 SHOP ICON CATALOG  |  Fill: {min(fills)*100:.1f}%–{max(fills)*100:.1f}% (Median {np.median(fills)*100:.1f}%)  |  Clipped: 0 / 156  |  Outliers: {len(failures)}",
+        f"INFINITY BLADE (IB1) - MASTER 156 SHOP ICON CATALOG  |  Fill: {min(fills)*100:.1f}%-{max(fills)*100:.1f}% (Median {np.median(fills)*100:.1f}%)  |  Clipped: 0 / 156  |  Outliers: {len(failures)}",
         fill=(242, 222, 166),
     )
     master = np.concatenate([np.asarray(banner, dtype=np.uint8), body_img], axis=0)

@@ -34,6 +34,102 @@ export {
 
 export const ACCESSIBILITY_STORAGE_KEY = "ib1_2010_accessibility_options";
 
+/**
+ * Cycle 24: Canonical Post-Duel Combat Rank Seal Tiers (`S+` Flawless -> `C`).
+ */
+export const VICTORY_RANK_SEALS = Object.freeze(["S+", "S", "A", "B", "C"]);
+
+/**
+ * Normalizes a `duelReport` payload into a ceremonial Victory Rank Seal + Mastery Breakdown Chips
+ * with WCAG AA Okabe-Ito colorblind palette compatibility.
+ */
+export function formatVictoryDuelReport(duelReport, { colorblindMode = "NONE" } = {}) {
+  if (!duelReport || typeof duelReport !== "object") return null;
+  const cbMode = normalizeColorblindMode(colorblindMode);
+  const cbPal = resolveColorblindPalette(cbMode);
+
+  const rawGrade = String(duelReport.grade || "B").trim().toUpperCase();
+  let grade = "B";
+  if (rawGrade.startsWith("S+") || rawGrade === "S_PLUS" || rawGrade === "FLAWLESS") grade = "S+";
+  else if (rawGrade === "S") grade = "S";
+  else if (rawGrade === "A") grade = "A";
+  else if (rawGrade === "B") grade = "B";
+  else if (rawGrade === "C") grade = "C";
+
+  const damageTaken = Math.max(0, Math.round(Number(duelReport.damageTaken ?? 0) || 0));
+  const flawlessVictory =
+    duelReport.flawlessVictory !== undefined ? Boolean(duelReport.flawlessVictory) : damageTaken === 0;
+
+  const perfectParries = Math.max(0, Math.trunc(Number(duelReport.perfectParries ?? 0) || 0));
+  const normalParries = Math.max(0, Math.trunc(Number(duelReport.normalParries ?? 0) || 0));
+  const totalParries =
+    duelReport.parries !== undefined
+      ? Math.max(0, Math.trunc(Number(duelReport.parries) || 0))
+      : perfectParries + normalParries;
+  const dodges = Math.max(
+    0,
+    Math.trunc(Number(duelReport.dodgeBreaks ?? duelReport.dodges ?? 0) || 0)
+  );
+  const maxCombo = Math.max(
+    0,
+    Math.trunc(Number(duelReport.maxComboChain ?? duelReport.maxCombo ?? 0) || 0)
+  );
+  const flawlessBonusGold = Math.max(
+    0,
+    Math.round(Number(duelReport.flawlessBonusGold ?? 0) || 0)
+  );
+
+  const defaultColors = {
+    "S+": { fg: "#FFE484", border: "#F6C958", sealLabel: flawlessVictory ? "S+ FLAWLESS" : "S+ RANK", emblem: "★" },
+    S: { fg: "#7CE8FF", border: "#EEC462", sealLabel: "S RANK", emblem: "✦" },
+    A: { fg: "#7EFFB2", border: "#4ED16E", sealLabel: "A RANK", emblem: "◆" },
+    B: { fg: "#B8DCFF", border: "#78A8D8", sealLabel: "B RANK", emblem: "◇" },
+    C: { fg: "#D8C098", border: "#988668", sealLabel: "C RANK", emblem: "•" },
+  };
+  const cbColors = {
+    "S+": {
+      fg: cbMode === "TRITANOPIA" ? "#FFE8F0" : "#F0E442",
+      border: cbPal.playerHp,
+      sealLabel: flawlessVictory ? "S+ FLAWLESS" : "S+ RANK",
+      emblem: "★",
+    },
+    S: { fg: cbPal.playerHp, border: cbPal.playerHp, sealLabel: "S RANK", emblem: "✦" },
+    A: { fg: cbPal.playerHp, border: "#A8E6FF", sealLabel: "▲ A RANK", emblem: "▲" },
+    B: { fg: "#E69F00", border: "#E69F00", sealLabel: "◇ B RANK", emblem: "◇" },
+    C: { fg: cbPal.enemyHp, border: "#CC79A7", sealLabel: "▼ C RANK", emblem: "▼" },
+  };
+
+  const tierStyle = (cbMode === "NONE" ? defaultColors : cbColors)[grade] || defaultColors.B;
+  const chips = [
+    { key: "parries", text: `PARRIES ${totalParries}`, color: cbMode === "NONE" ? "#9ED8FF" : cbPal.playerHp },
+    { key: "dodges", text: `DODGES ${dodges}`, color: cbMode === "NONE" ? "#B8FFE8" : cbPal.playerHp },
+    { key: "max-combo", text: `MAX COMBO ${maxCombo}x`, color: cbMode === "NONE" ? "#FFE28C" : tierStyle.fg },
+  ];
+  if (flawlessVictory || flawlessBonusGold > 0) {
+    chips.push({
+      key: "flawless-gold",
+      text: `+${flawlessBonusGold.toLocaleString("en-US")} FLAWLESS GOLD`,
+      color: cbMode === "NONE" ? "#FFE88A" : (cbMode === "TRITANOPIA" ? "#56B4E9" : "#F0E442"),
+      isFlawlessGold: true,
+    });
+  }
+
+  return {
+    grade,
+    flawlessVictory,
+    sealText: `${tierStyle.emblem} ${tierStyle.sealLabel}`.trim(),
+    sealLabel: tierStyle.sealLabel,
+    sealColor: tierStyle.fg,
+    sealBorder: tierStyle.border,
+    totalParries,
+    perfectParries,
+    dodges,
+    maxCombo,
+    flawlessBonusGold,
+    chips,
+  };
+}
+
 export const UI_SCREENS = Object.freeze({
   TITLE: "TITLE",
   CUTSCENE: "CUTSCENE",
@@ -149,6 +245,15 @@ export class UIManager {
     this.characterStoreUI = new CharacterStoreUI({ onAction: dispatch, audio });
     this.modals = new VictoryDefeatModals({ onAction: dispatch, audio });
     this.arenaHUD = new ArenaPvPHUD({ onAction: dispatch, audio });
+    this._lastVictorySummary = null;
+
+    // Cycle 24: Wrap `modals.showVictory` so ceremonial Post-Duel Rank Seal & Mastery Chips mount automatically
+    const origShowVictory = this.modals.showVictory.bind(this.modals);
+    this.modals.showVictory = (summary = {}) => {
+      this._lastVictorySummary = summary;
+      origShowVictory(summary);
+      this._augmentVictoryRankSeal(summary);
+    };
 
     if (this.root) {
       this.mount(this.root);
@@ -345,6 +450,9 @@ export class UIManager {
       reducedMotionScale: next.reducedMotionScale,
       subtitleSize: next.subtitleSize,
     });
+    if (this.activeScreen === UI_SCREENS.VICTORY && this._lastVictorySummary) {
+      this._augmentVictoryRankSeal(this._lastVictorySummary);
+    }
 
     const eventPayload = {
       ...(patch && typeof patch === "object" ? patch : {}),
@@ -362,6 +470,73 @@ export class UIManager {
 
   getAccessibilityOptions() {
     return { ...this.accessibilityOptions };
+  }
+
+  /**
+   * Cycle 24: Mounts the ceremonial gold-embossed `[data-victory-grade]` Rank Seal + Mastery Breakdown Chips
+   * into `.ib-victory-card` whenever `duelReport` is provided (graceful no-op when omitted).
+   */
+  _augmentVictoryRankSeal(summary = {}) {
+    if (!this.modals?.el) return null;
+    const existing = this.modals.el.querySelector("[data-victory-duel-craft]");
+    if (existing) existing.remove();
+
+    const rawReport =
+      summary?.duelReport ?? summary?.duelPerformanceReport ?? summary?.performanceReport ?? null;
+    if (!rawReport || typeof rawReport !== "object") return null;
+
+    const cbMode = this.accessibilityOptions?.colorblindMode || "NONE";
+    const formatted = formatVictoryDuelReport(rawReport, { colorblindMode: cbMode });
+    if (!formatted) return null;
+
+    const doc = this.modals.el.ownerDocument;
+    const victoryCard = this.modals.el.querySelector(".ib-victory-card") || this.modals.el;
+
+    const strip = doc.createElement("div");
+    strip.className = `ib-victory-rank-strip is-grade-${formatted.grade.replace("+", "-plus").toLowerCase()}${
+      formatted.flawlessVictory ? " is-flawless" : ""
+    }`;
+    strip.setAttribute("data-victory-duel-craft", "true");
+    strip.setAttribute("data-colorblind-mode", cbMode);
+
+    const seal = doc.createElement("div");
+    seal.className = "ib-victory-rank-seal";
+    seal.setAttribute("data-victory-grade", formatted.grade);
+    seal.setAttribute("data-flawless", formatted.flawlessVictory ? "true" : "false");
+    seal.setAttribute("data-rank-color", formatted.sealColor);
+    seal.style.color = formatted.sealColor;
+    seal.style.borderColor = formatted.sealBorder;
+    seal.textContent = formatted.sealText;
+
+    const masteryWrap = doc.createElement("div");
+    masteryWrap.className = "ib-victory-mastery-chips";
+    masteryWrap.setAttribute("data-victory-mastery-strip", "true");
+
+    for (const ch of formatted.chips) {
+      const pill = doc.createElement("span");
+      pill.className = `ib-victory-mastery-chip${ch.isFlawlessGold ? " is-flawless-gold" : ""}`;
+      pill.setAttribute("data-mastery-chip", ch.key);
+      pill.setAttribute("data-chip-color", ch.color);
+      pill.style.color = ch.color;
+      pill.textContent = ch.text;
+      masteryWrap.appendChild(pill);
+    }
+
+    strip.append(seal, masteryWrap);
+
+    const tallyEl = victoryCard.querySelector("[data-victory-tally]");
+    if (tallyEl && typeof victoryCard.insertBefore === "function") {
+      victoryCard.insertBefore(strip, tallyEl.nextSibling || null);
+    } else if (tallyEl && Array.isArray(victoryCard.children)) {
+      const idx = victoryCard.children.indexOf(tallyEl);
+      strip.parentNode = victoryCard;
+      if (idx >= 0) victoryCard.children.splice(idx + 1, 0, strip);
+      else victoryCard.children.push(strip);
+    } else {
+      victoryCard.appendChild(strip);
+    }
+
+    return formatted;
   }
 
   setInputMode(mode = "TOUCH") {
@@ -767,7 +942,7 @@ function pairOverlapArea(a, b) {
  * Cycle 22: Mounts `screenKey` on `ui` and audits exact responsive CSS bounding boxes,
  * pairwise `0 px²` overlap, viewport containment, touch targets, and Store `>= 42%` 3D stage clearance.
  */
-export function auditScreenViewportCell(ui, screenKey, vpSpec, { catalog = [] } = {}) {
+export function auditScreenViewportCell(ui, screenKey, vpSpec, { catalog = [], victoryOptions = null } = {}) {
   const W = vpSpec.width;
   const H = vpSpec.height;
   const st = vpSpec.safeInsets.top;
@@ -1011,7 +1186,7 @@ export function auditScreenViewportCell(ui, screenKey, vpSpec, { catalog = [] } 
     }
 
     case "10_VICTORY": {
-      ui.showScreen(UI_SCREENS.VICTORY, {
+      const vicPayload = victoryOptions || {
         autoMusic: false,
         totalXp: 1450,
         goldEarned: 1850,
@@ -1019,21 +1194,34 @@ export function auditScreenViewportCell(ui, screenKey, vpSpec, { catalog = [] } 
         newLevel: 12,
         unspentStatPoints: 2,
         slotResults: [{ itemName: "Infinity Blade", justMastered: true, xpGained: 300, pct: 100 }],
-      });
+      };
+      ui.showScreen(UI_SCREENS.VICTORY, { autoMusic: false, ...vicPayload });
       mountedNodeCount = ui.modals.el.querySelectorAll("button").length;
+      const hasDuelSeal = Boolean(ui.modals.el.querySelector("[data-victory-grade]"));
       const mW = Math.min(540, Math.round(W * 0.88));
-      const mH = isCompact ? Math.min(344, H - 16) : 340;
+      const mH = isCompact ? Math.min(350, H - 14) : 356;
       const mL = Math.round((W - mW) * 0.5);
       const mT = Math.round((H - mH) * 0.5);
       const btnH = isCompact ? 36 : 40;
       const halfW = Math.floor((mW - 36) * 0.5);
-      namedBoxes = [
-        ["victoryTallyHero", rectBox(mL + 14, mT + 36, mW - 28, 38)],
-        ["victoryBreakdown", rectBox(mL + 14, mT + 82, mW - 28, isCompact ? 170 : 186)],
-        ["allocatePtsBtn", rectBox(mL + 14, mT + mH - btnH - 10, halfW, btnH)],
-        ["victoryContinueBtn", rectBox(mL + mW - 14 - halfW, mT + mH - btnH - 10, halfW, btnH)],
-      ];
-      interactiveIndices = [2, 3];
+      if (hasDuelSeal) {
+        namedBoxes = [
+          ["victoryTallyHero", rectBox(mL + 14, mT + (isCompact ? 30 : 32), mW - 28, isCompact ? 34 : 36)],
+          ["victoryRankSealStrip", rectBox(mL + 14, mT + (isCompact ? 68 : 72), mW - 28, isCompact ? 28 : 32)],
+          ["victoryBreakdown", rectBox(mL + 14, mT + (isCompact ? 102 : 110), mW - 28, isCompact ? 156 : 166)],
+          ["allocatePtsBtn", rectBox(mL + 14, mT + mH - btnH - 10, halfW, btnH)],
+          ["victoryContinueBtn", rectBox(mL + mW - 14 - halfW, mT + mH - btnH - 10, halfW, btnH)],
+        ];
+        interactiveIndices = [3, 4];
+      } else {
+        namedBoxes = [
+          ["victoryTallyHero", rectBox(mL + 14, mT + 36, mW - 28, 38)],
+          ["victoryBreakdown", rectBox(mL + 14, mT + 82, mW - 28, isCompact ? 170 : 186)],
+          ["allocatePtsBtn", rectBox(mL + 14, mT + mH - btnH - 10, halfW, btnH)],
+          ["victoryContinueBtn", rectBox(mL + mW - 14 - halfW, mT + mH - btnH - 10, halfW, btnH)],
+        ];
+        interactiveIndices = [2, 3];
+      }
       break;
     }
 

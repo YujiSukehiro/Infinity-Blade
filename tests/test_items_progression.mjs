@@ -702,3 +702,175 @@ test('Test 8: 1,116-Pairing Modular Socket Matrix, Scabbard Transfer & 6/6 Groun
   }
   assert.ok(totalTrisAcrossProps / canonicalProps.length < 8000, 'Mean triangle count across 6 world props < 8,000');
 });
+
+test('Test 9: Master 156-Icon Contact Sheet Lock & 6x6x23 Elemental Offense / Shield Resistance / Magic Ring Synergy Matrix', () => {
+  // 1. Lock Master 156-Icon Contact Sheet Report (`iter_05_shop_icons_report.json`)
+  const iconReportPath = path.resolve(__dirname, '../build/audits/iter_05_shop_icons_report.json');
+  assert.ok(fs.existsSync(iconReportPath), 'Missing iter_05_shop_icons_report.json');
+  const iconReport = JSON.parse(fs.readFileSync(iconReportPath, 'utf8'));
+  assert.equal(iconReport.totalIconsAudited, 156);
+  assert.equal(iconReport.clippedIconsCount, 0);
+  assert.equal(iconReport.failuresCount, 0);
+  assert.equal(iconReport.failures.length, 0);
+  assert.ok(iconReport.fillRatioRange[0] >= 0.42 && iconReport.fillRatioRange[1] <= 0.88);
+
+  // 2. Zero Orphan Elements across all 54 Weapons & 29 Shields + Full Coverage of All 6 Classical Elements
+  const SIX_ELEMENTS = ['fire', 'ice', 'shock', 'poison', 'light', 'dark'];
+  const ALLOWED_GEAR_ELEMENTS = new Set([...SIX_ELEMENTS, 'drain']);
+
+  const weaponElemsSeen = new Set();
+  for (const w of WEAPONS) {
+    if (w.element) {
+      assert.ok(ALLOWED_GEAR_ELEMENTS.has(w.element.type), `${w.id} has orphan weapon element "${w.element.type}"`);
+      assert.ok(Number.isSafeInteger(w.element.amount) && w.element.amount > 0, `${w.id} element amount must be > 0`);
+      weaponElemsSeen.add(w.element.type);
+    }
+  }
+  const shieldResistsSeen = new Set();
+  for (const s of SHIELDS) {
+    assert.ok(Array.isArray(s.resistances));
+    const uniqueRes = new Set(s.resistances);
+    assert.equal(uniqueRes.size, s.resistances.length, `${s.id} must have zero duplicate resistance entries`);
+    for (const r of s.resistances) {
+      assert.ok(ALLOWED_GEAR_ELEMENTS.has(r), `${s.id} has orphan shield resistance "${r}"`);
+      shieldResistsSeen.add(r);
+    }
+  }
+  for (const elem of SIX_ELEMENTS) {
+    assert.ok(weaponElemsSeen.has(elem), `Classical element "${elem}" must exist on >= 1 IB1 weapon`);
+    assert.ok(shieldResistsSeen.has(elem), `Classical resistance "${elem}" must exist on >= 1 IB1 shield`);
+    const opp = ELEMENT_OPPOSITIONS[elem];
+    assert.ok(SIX_ELEMENTS.includes(opp) && opp !== elem, `${elem} must map to a distinct opposing element`);
+    assert.equal(ELEMENT_OPPOSITIONS[opp], elem, `Element opposition ${elem} <-> ${opp} must be strictly symmetric`);
+  }
+
+  // 3. Complete 6 Offensive Elements x 6 Defensive Elements Matrix (36 Pairings: 2.0x Weakness, 0.5x Resistance, 0.0x Immunity, 1.0x Neutral + Shield Block/Bleed)
+  for (const offElem of SIX_ELEMENTS) {
+    for (const defElem of SIX_ELEMENTS) {
+      const isWeakness = ELEMENT_OPPOSITIONS[offElem] === defElem;
+      const isSameElem = offElem === defElem;
+
+      // A) Innate element & resistance/immunity math on Weapon Strikes (amount = 100)
+      const vsInnate = computeWeaponStrikeDamage({
+        totalAttack: 50,
+        weaponElement: { type: offElem, amount: 100 },
+        moveType: 'normal',
+        titanProfile: { innateElement: defElem },
+      });
+      assert.equal(vsInnate.elementalMultiplier, isWeakness ? 2.0 : 1.0);
+      assert.equal(vsInnate.elementalDamage, isWeakness ? 200 : 100);
+
+      const vsResist = computeWeaponStrikeDamage({
+        totalAttack: 50,
+        weaponElement: { type: offElem, amount: 100 },
+        moveType: 'normal',
+        titanProfile: { innateResistances: [defElem] },
+      });
+      assert.equal(vsResist.elementalMultiplier, isSameElem ? 0.5 : 1.0);
+      assert.equal(vsResist.elementalDamage, isSameElem ? 50 : 100);
+
+      const vsImmune = computeWeaponStrikeDamage({
+        totalAttack: 50,
+        weaponElement: { type: offElem, amount: 100 },
+        moveType: 'normal',
+        titanProfile: { innateImmunities: [defElem] },
+      });
+      assert.equal(vsImmune.elementalMultiplier, isSameElem ? 0.0 : 1.0);
+      assert.equal(vsImmune.elementalDamage, isSameElem ? 0 : 100);
+      assert.equal(vsImmune.isElementImmune, isSameElem);
+
+      // B) Shield Elemental Resistance Matrix (Active Block vs Broken/Unblockable Passive 0.5x Mitigation)
+      const blockHeld = computeShieldBlockOutcome({
+        currentShieldHP: 40,
+        incomingPhysDmg: 80,
+        incomingElement: { type: offElem, amount: 60 },
+        shieldDrain: 2,
+        shieldResistances: [defElem],
+      });
+      assert.equal(blockHeld.blocked, true);
+      assert.equal(blockHeld.elementalBleedDamage, isSameElem ? 0 : 60);
+      assert.equal(blockHeld.hpDamageTaken, isSameElem ? 0 : 60);
+
+      const shieldDown = computeShieldBlockOutcome({
+        currentShieldHP: 0,
+        incomingPhysDmg: 80,
+        incomingElement: { type: offElem, amount: 60 },
+        shieldDrain: 2,
+        shieldResistances: [defElem],
+      });
+      assert.equal(shieldDown.blocked, false);
+      assert.equal(shieldDown.elementalBleedDamage, isSameElem ? 30 : 60, 'Passive resisted element takes 0.5x when shield broken');
+    }
+  }
+
+  // 4. Complete 23 Magic Rings x 6 Defensive Elements Synergy Matrix (100% valid spell IDs, 1..3 distinct spells on all 22 spell rings + 0 on Dark Halo, 0 orphan spells)
+  assert.equal(RINGS.length, 23);
+  const spellsCoveredByRings = new Set();
+
+  for (const ring of RINGS) {
+    const avail = getRingAvailableSpells(ring.id);
+    assert.equal(avail.length, ring.spells.length);
+
+    if (ring.id === 'rng_23') {
+      // Dark Halo is IB1's canonical spell-less Dark Mech pure-stat ring
+      assert.equal(ring.spells.length, 0);
+      continue;
+    }
+
+    assert.ok(ring.spells.length >= 1 && ring.spells.length <= 3, `${ring.id} must carry 1..3 spells (got ${ring.spells.length})`);
+    assert.ok(ring.baseCooldownSec >= 15 && ring.baseCooldownSec <= 60, `${ring.id} must have canonical baseCooldownSec`);
+    const ringSpellIds = ring.spells.map((s) => s.spellId);
+    assert.equal(new Set(ringSpellIds).size, ringSpellIds.length, `${ring.id} must contain 1..3 distinct spells with zero duplicates`);
+
+    // Equip ring on Siris and evaluate every spell across all 6 defensive Titan element profiles
+    const st = createFreshPlayerProgressionState({ startingGold: 5_000_000 });
+    st.itemProgress[ring.id].owned = true;
+    st.equipped.ring = ring.id;
+    const totals = computePlayerTotals(st);
+    const totalMagic = totals.totalStats.magic;
+    assert.ok(totals.ringEffectiveCooldownSec >= 1.5 && totals.ringEffectiveCooldownSec <= ring.baseCooldownSec);
+
+    for (const sp of ring.spells) {
+      const def = SPELLS_BY_ID[sp.spellId];
+      assert.ok(def, `${ring.id} references unknown spellId "${sp.spellId}"`);
+      assert.ok(Number.isInteger(sp.tier) && sp.tier >= 1 && sp.tier <= 6, `${ring.id} ${sp.spellId} tier ${sp.tier} out of [1..6]`);
+      spellsCoveredByRings.add(sp.spellId);
+
+      const neutralEval = evaluateSpellCast(sp.spellId, sp.tier, totalMagic, null);
+      for (const defElem of SIX_ELEMENTS) {
+        const weakEval = evaluateSpellCast(sp.spellId, sp.tier, totalMagic, { innateElement: defElem });
+        const resEval = evaluateSpellCast(sp.spellId, sp.tier, totalMagic, { innateResistances: [defElem] });
+        const immEval = evaluateSpellCast(sp.spellId, sp.tier, totalMagic, { innateImmunities: [defElem] });
+
+        if (def.element) {
+          const isWeak = ELEMENT_OPPOSITIONS[def.element] === defElem;
+          const isSame = def.element === defElem;
+          assert.equal(weakEval.elementalMultiplier, isWeak ? 2.0 : 1.0);
+          if (isWeak) {
+            const rawWeak = def.tierBaseValues[sp.tier - 1] * totals.spellMultiplier * 2.0;
+            const exactWeakTotal = Math.floor(rawWeak * def.upfrontRatio)
+              + (def.dotTicks > 0 ? Math.floor(rawWeak * def.dotTickRatio) * def.dotTicks : 0);
+            assert.equal(weakEval.totalDamage, exactWeakTotal);
+            assert.ok(weakEval.totalDamage > neutralEval.totalDamage);
+          }
+          assert.equal(resEval.elementalMultiplier, isSame ? 0.5 : 1.0);
+          if (isSame) {
+            const rawRes = def.tierBaseValues[sp.tier - 1] * totals.spellMultiplier * 0.5;
+            const exactResTotal = Math.floor(rawRes * def.upfrontRatio)
+              + (def.dotTicks > 0 ? Math.floor(rawRes * def.dotTickRatio) * def.dotTicks : 0);
+            assert.equal(resEval.totalDamage, exactResTotal);
+            assert.ok(resEval.totalDamage < neutralEval.totalDamage);
+            assert.equal(immEval.isImmune, true);
+            assert.equal(immEval.totalDamage, 0);
+          }
+        } else if (sp.spellId === 'heal') {
+          assert.ok(neutralEval.healAmount > 0 && weakEval.healAmount === neutralEval.healAmount);
+        } else if (sp.spellId === 'shield') {
+          assert.ok(neutralEval.shieldRestoreAmount > 0 && weakEval.shieldRestoreAmount === neutralEval.shieldRestoreAmount);
+        }
+      }
+    }
+  }
+
+  assert.equal(spellsCoveredByRings.size, 8, 'All 8 canonical IB1 spells must be represented across the 23 Magic Rings (0 orphan spells)');
+});

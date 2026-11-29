@@ -1351,6 +1351,152 @@ export function computeVictoryRewards({
 }
 
 /**
+ * Cycle 24 Post-Duel Combat Craft Telemetry & Rank Evaluator (`S+ / S / A / B / C` + `+15%` Flawless Bonus Gold).
+ * Keeps canonical 1/N XP splits 100% untouched while evaluating combat mastery and awarding
+ * `flawlessBonusGold = Math.round(baseGold * 0.15)` on `flawlessVictory` (`damageTaken === 0`).
+ */
+export const COMBAT_GRADE_TIERS = Object.freeze(['S+', 'S', 'A', 'B', 'C']);
+
+export function computeDuelPerformanceReport(metrics = {}) {
+  const src = metrics && typeof metrics === 'object' ? metrics : {};
+  const toNonNegInt = (v, fallback = 0) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(0, Math.trunc(n)) : fallback;
+  };
+
+  const perfectParries = toNonNegInt(src.perfectParries, 0);
+  const normalParries = toNonNegInt(src.normalParries, 0);
+  const totalParries = Math.max(
+    perfectParries + normalParries,
+    toNonNegInt(src.parries, 0)
+  );
+  const parryBreaks = toNonNegInt(src.parryBreaks, 0);
+  const dodgeBreaks = toNonNegInt(src.dodgeBreaks, 0);
+  const totalDodges = Math.max(dodgeBreaks, toNonNegInt(src.dodges, 0));
+  const shieldBlocks = toNonNegInt(src.shieldBlocks ?? src.blocks, 0);
+  const stabsLanded = toNonNegInt(src.stabsLanded ?? src.stabs, 0);
+  const clashWins = toNonNegInt(src.clashWins, 0);
+  const magicCasts = toNonNegInt(src.magicCasts ?? src.magicsUsed, 0);
+  const supersUsed = toNonNegInt(src.supersUsed, 0);
+  const maxComboChain = toNonNegInt(src.maxComboChain, 0);
+
+  const rawDamageTaken = Number(src.damageTaken ?? src.damageTakenHP ?? 0);
+  const damageTaken = Number.isFinite(rawDamageTaken)
+    ? Math.max(0, Math.round(rawDamageTaken))
+    : 0;
+  const flawlessVictory = damageTaken === 0;
+
+  const maxPlayerHP = Math.max(
+    1,
+    Number.isFinite(Number(src.maxPlayerHP)) && Number(src.maxPlayerHP) > 0
+      ? Number(src.maxPlayerHP)
+      : 240
+  );
+  const hitsTaken =
+    src.hitsTaken !== undefined && Number.isFinite(Number(src.hitsTaken))
+      ? Math.max(0, Math.trunc(Number(src.hitsTaken)))
+      : flawlessVictory
+        ? 0
+        : Math.max(1, Math.ceil(damageTaken / Math.max(1, maxPlayerHP * 0.25)));
+
+  const masteryBreaks =
+    src.masteryBreaks !== undefined && Number.isFinite(Number(src.masteryBreaks))
+      ? Math.max(0, Math.trunc(Number(src.masteryBreaks)))
+      : Math.max(parryBreaks, perfectParries) + dodgeBreaks + clashWins + stabsLanded;
+
+  const rawDuration = Number(src.duelDurationSec ?? src.battleTimeSec ?? 0);
+  const duelDurationSec = Number.isFinite(rawDuration)
+    ? +Math.max(0, rawDuration).toFixed(2)
+    : 0;
+
+  const rawBaseGold = Number(src.baseGold ?? src.goldEarned ?? 0);
+  const baseGold = Number.isFinite(rawBaseGold) ? Math.max(0, Math.round(rawBaseGold)) : 0;
+  const flawlessBonusGold = flawlessVictory ? Math.round(baseGold * 0.15) : 0;
+
+  const damageRatio = damageTaken / maxPlayerHP;
+  const defensiveActions =
+    totalParries + totalDodges + shieldBlocks + clashWins + stabsLanded;
+
+  const baseSurvivalScore = Math.max(
+    0,
+    72 - hitsTaken * 10 - Math.round(Math.min(1.5, damageRatio) * 32)
+  );
+  const comboCraftBonus =
+    maxComboChain >= 5
+      ? 15
+      : maxComboChain === 4
+        ? 10
+        : maxComboChain === 3
+          ? 6
+          : maxComboChain * 2;
+  const masteryCraftBonus =
+    perfectParries * 12 +
+    normalParries * 7 +
+    dodgeBreaks * 10 +
+    Math.max(0, totalDodges - dodgeBreaks) * 4 +
+    shieldBlocks * 4 +
+    stabsLanded * 9 +
+    clashWins * 11 +
+    magicCasts * 5 +
+    comboCraftBonus;
+  const score = flawlessVictory
+    ? 100
+    : Math.max(0, Math.min(99, baseSurvivalScore + masteryCraftBonus));
+
+  let grade = 'C';
+  if (flawlessVictory || (masteryBreaks >= 3 && hitsTaken <= 1)) {
+    grade = 'S+';
+  } else if (
+    (hitsTaken <= 2 &&
+      damageRatio <= 0.35 &&
+      (masteryBreaks >= 2 || totalParries >= 2 || maxComboChain >= 4)) ||
+    (score >= 84 && hitsTaken <= 2)
+  ) {
+    grade = 'S';
+  } else if (
+    (hitsTaken <= 3 &&
+      damageRatio <= 0.60 &&
+      (defensiveActions >= 1 || maxComboChain >= 3)) ||
+    (score >= 68 && hitsTaken <= 4)
+  ) {
+    grade = 'A';
+  } else if ((hitsTaken <= 5 && damageRatio <= 0.85) || score >= 45) {
+    grade = 'B';
+  } else {
+    grade = 'C';
+  }
+
+  const gradeLabel =
+    grade === 'S+' && flawlessVictory ? 'S+ FLAWLESS' : `${grade} RANK`;
+
+  return Object.freeze({
+    grade,
+    gradeLabel,
+    score,
+    flawlessVictory,
+    perfectParries,
+    normalParries,
+    parries: totalParries,
+    parryBreaks,
+    dodgeBreaks,
+    dodges: totalDodges,
+    shieldBlocks,
+    stabsLanded,
+    clashWins,
+    magicCasts,
+    supersUsed,
+    maxComboChain,
+    masteryBreaks,
+    hitsTaken,
+    damageTaken,
+    duelDurationSec,
+    baseGold,
+    flawlessBonusGold,
+    totalGoldWithBonus: baseGold + flawlessBonusGold,
+  });
+}
+
+/**
  * Update 1.3 `Infinity Blade: Arena` Human-Controlled Titan PvP Controller.
  * Implements:
  *   - 8-directional swipe-to-attack + 1-slot next-swing buffer
@@ -1803,19 +1949,33 @@ export class CombatFSM {
     // Battle XP & Telemetry counters
     this.metrics = {
       parries: 0,
+      perfectParries: 0,
+      normalParries: 0,
+      parryBreaks: 0,
       dodges: 0,
+      dodgeBreaks: 0,
       blocks: 0,
+      shieldBlocks: 0,
+      blockBreaks: 0,
       scratches: 0,
       stabs: 0,
+      stabsLanded: 0,
+      clashWins: 0,
+      clashLosses: 0,
       supersUsed: 0,
       magicsUsed: 0,
+      magicCasts: 0,
+      maxComboChain: 0,
       overkillHits: 0,
       finishingCooldownSec: 0,
       damageTakenHP: 0,
+      damageTaken: 0,
+      hitsTaken: 0,
       counterHitsLanded: 0,
     };
 
     this.victoryRewards = null;
+    this.duelPerformanceReport = null;
     this.endingTriggered = null;
 
     this.arenaTitanController =
@@ -2519,6 +2679,32 @@ export class CombatFSM {
     this._enterState(DUEL_STATES.FINISHING_BONUS_PHASE, 1.75);
   }
 
+  getDuelPerformanceReport(overrides = {}) {
+    const ov = overrides && typeof overrides === 'object' ? overrides : {};
+    const defaultBaseGold =
+      ov.baseGold ?? ov.goldEarned ?? this.victoryRewards?.battleGoldDrop ?? 0;
+    return computeDuelPerformanceReport({
+      perfectParries: this.metrics.perfectParries,
+      normalParries: this.metrics.normalParries,
+      parries: this.metrics.parries,
+      parryBreaks: this.metrics.parryBreaks,
+      dodgeBreaks: this.metrics.dodgeBreaks,
+      dodges: this.metrics.dodges,
+      shieldBlocks: this.metrics.shieldBlocks,
+      stabsLanded: this.metrics.stabsLanded,
+      clashWins: this.metrics.clashWins,
+      magicCasts: this.metrics.magicCasts,
+      supersUsed: this.metrics.supersUsed,
+      maxComboChain: this.metrics.maxComboChain,
+      damageTaken: this.metrics.damageTaken,
+      hitsTaken: this.metrics.hitsTaken,
+      maxPlayerHP: this.player.maxHP,
+      duelDurationSec: this.battleTimeSec,
+      baseGold: defaultBaseGold,
+      ...ov,
+    });
+  }
+
   _finalizeVictory() {
     this.worldTimeScale = 1.0;
     this.victoryRewards = computeVictoryRewards({
@@ -2534,6 +2720,9 @@ export class CombatFSM {
       goldPlusBonus: this.player.goldPlusBonus,
       equippedItems: this.player.equippedItems,
     });
+    this.duelPerformanceReport = this.getDuelPerformanceReport({
+      baseGold: this.victoryRewards.battleGoldDrop,
+    });
     const deathClipCandidates = resolveRigDeathCollapseCandidates(this.titan.rig);
     const shockwaveSchedule = resolveRigDeathShockwaveSchedule(this.titan.rig);
     this._emit('TITAN_DEFEATED', {
@@ -2544,6 +2733,7 @@ export class CombatFSM {
     });
     this._emit('BATTLE_VICTORY', {
       rewards: this.victoryRewards,
+      duelReport: this.duelPerformanceReport,
       deathClipCandidates,
       shockwaveSchedule,
     });
@@ -2564,6 +2754,8 @@ export class CombatFSM {
     const totalDmg = Math.max(1, Math.floor(physDmg) + Math.floor(finalElemDmg));
     this.player.hp = Math.max(0, this.player.hp - totalDmg);
     this.metrics.damageTakenHP += totalDmg;
+    this.metrics.damageTaken += totalDmg;
+    this.metrics.hitsTaken += 1;
 
     // Taking direct HP damage charges Super (`+35% * (DmgTaken / MaxHP)`)
     this._addSuper(35.0 * (totalDmg / Math.max(1, this.player.maxHP)));
@@ -2650,6 +2842,7 @@ export class CombatFSM {
         // Optional post-whiff Blue Stab Circle (`spawnsStabOnDodgeWhiff` / `spawnsStabSocket` in Campaign/Survival, disabled in Arena PvP!)
         const stabSocket = swing.spawnsStabOnDodgeWhiff ?? (triggersBreak ? swing.spawnsStabSocket : null);
         if (stabSocket && this.mode !== 'ARENA_PVP') {
+          this.metrics.dodgeBreaks += 1;
           this._emit('BANNER_CALLOUT', { banner: 'Dodge!' });
           this.stabManager.spawnSequence(
             [{ socket: stabSocket }],
@@ -2660,6 +2853,7 @@ export class CombatFSM {
         }
 
         if (triggersBreak) {
+          this.metrics.dodgeBreaks += 1;
           const isHeavy = Boolean(swing.isHeavySlam || swing.isChop || swing.attackCategory === 'WEAPON_HEAVY');
           this._enterBreakWindow(
             'DODGE_BREAK',
@@ -2728,10 +2922,12 @@ export class CombatFSM {
         const overflowRatio = Math.max(0, shieldDrain - shieldBefore) / Math.max(1, shieldDrain);
         const overflowPhys = Math.floor(0.50 * overflowRatio * rawPhys);
         const totalBreakBleed = overflowPhys + elemBleed;
+        this.metrics.hitsTaken += 1;
 
         if (totalBreakBleed > 0) {
           this.player.hp = Math.max(0, this.player.hp - totalBreakBleed);
           this.metrics.damageTakenHP += totalBreakBleed;
+          this.metrics.damageTaken += totalBreakBleed;
           this._addSuper(35.0 * (totalBreakBleed / Math.max(1, this.player.maxHP)));
           if (String(elemType).toLowerCase() === 'drain' && elemBleed > 0) {
             this.titan.hp = Math.min(this.titan.maxHP, this.titan.hp + elemBleed);
@@ -2748,11 +2944,13 @@ export class CombatFSM {
 
       // Intact Block! Apply any unresisted elemental bleed directly to PlayerHP
       this.metrics.blocks += 1;
+      this.metrics.shieldBlocks += 1;
       this._addSuper(2.5);
 
       if (elemBleed > 0) {
         this.player.hp = Math.max(0, this.player.hp - elemBleed);
         this.metrics.damageTakenHP += elemBleed;
+        this.metrics.damageTaken += elemBleed;
         if (String(elemType).toLowerCase() === 'drain') {
           const drainScale = this.titan.id === 'titan_17' ? 0.5 : 1.0;
           this.titan.hp = Math.min(this.titan.maxHP, this.titan.hp + Math.floor(elemBleed * drainScale));
@@ -2793,6 +2991,7 @@ export class CombatFSM {
       });
 
       if (triggersBlockBreak) {
+        this.metrics.blockBreaks += 1;
         this._enterBreakWindow(
           'BLOCK_BREAK',
           this.titan.isFastBoss
@@ -3125,6 +3324,7 @@ export class CombatFSM {
     }
 
     this.metrics.magicsUsed += 1;
+    this.metrics.magicCasts += 1;
     const def = res.spellDef;
 
     // Interrupt Titan swing & resolve spell effect!
@@ -3284,6 +3484,7 @@ export class CombatFSM {
 
   _resolveClashWin() {
     this.clashCooldownSec = 18.0;
+    this.metrics.clashWins += 1;
     // Arena PvP grants 100% instant Super on Clash Win; Campaign grants +25%
     this._addSuper(this.mode === 'ARENA_PVP' ? 100.0 : 25.0);
     this._emit('SWORD_CLASH_WIN', { superMeter: this.superMeter });
@@ -3307,6 +3508,7 @@ export class CombatFSM {
 
   _resolveClashLoss() {
     this.clashCooldownSec = 18.0;
+    this.metrics.clashLosses += 1;
     const rawPhys = 1.25 * this.titan.slashDamage;
     const rawElem = this.titan.elementalDamage ?? 0;
     this._emit('SWORD_CLASH_LOSS', {});
@@ -3328,6 +3530,7 @@ export class CombatFSM {
     if (!hitInfo) return;
 
     this.metrics.stabs += 1;
+    this.metrics.stabsLanded += 1;
     this._addSuper(8.0);
     this._emit('BANNER_CALLOUT', { banner: 'Stab!', socket: hitInfo.socket });
 
@@ -3545,6 +3748,12 @@ export class CombatFSM {
   _handleValidParry(dir, windowPhase = 'ACTIVE_SWING', rawSwipeVec = null) {
     const swing = this.currentSwing;
     this.metrics.parries += 1;
+    const isPerfectParry = windowPhase === 'ACTIVE_SWING';
+    if (isPerfectParry) {
+      this.metrics.perfectParries += 1;
+    } else {
+      this.metrics.normalParries += 1;
+    }
     this.parriesLandedInChain += 1;
     this.slashBuffer.reset();
     this._clearDodge('PARRY_CANCEL');
@@ -3556,7 +3765,6 @@ export class CombatFSM {
     const swipeX = swipeVec.x ?? 0;
     const parryClip =
       swipeX < -0.25 ? 'Parry_Left' : swipeX > 0.25 ? 'Parry_Right' : 'Parry_Deflect';
-    const isPerfectParry = windowPhase === 'ACTIVE_SWING';
     const parryQuality = isPerfectParry ? 'PERFECT_PARRY' : 'NORMAL_PARRY';
 
     // Check Sword Clash QTE trigger (`WEAPON_HEAVY` + `clashCooldown == 0`)
@@ -3585,6 +3793,7 @@ export class CombatFSM {
     const metParryQuota = this.parriesLandedInChain >= this.titan.parriesRequiredToBreak;
 
     if (explicitInterrupt || (isFinalInChain && metParryQuota) || (metParryQuota && isFinalInChain)) {
+      this.metrics.parryBreaks += 1;
       this.hitstopTimerSec = 0.090; // 90ms dramatic Parry Break hitstop
       const isHeavyOvercommit = Boolean(
         swing.isHeavyOvercommit ||
@@ -3627,6 +3836,7 @@ export class CombatFSM {
     }
 
     if (metParryQuota && this.activeChain.length === 1) {
+      this.metrics.parryBreaks += 1;
       this.hitstopTimerSec = 0.090;
       this._emit('PLAYER_PARRY_SUCCESS', {
         dir,
@@ -3669,6 +3879,9 @@ export class CombatFSM {
 
   _executeOpenComboHit(dir, inSuperFlurry = false) {
     const comboRes = this.comboTracker.registerHit(dir);
+    if ((comboRes.hitNumber ?? 0) > this.metrics.maxComboChain) {
+      this.metrics.maxComboChain = comboRes.hitNumber;
+    }
     let physMult = comboRes.physMultiplier;
 
     const isRiposte = Boolean(
@@ -4306,6 +4519,7 @@ export class CombatFSM {
       parryCounterRemainingSec: this.parryCounterWindow?.remainingSec ?? 0,
       metrics: { ...this.metrics },
       victoryRewards: this.victoryRewards,
+      duelReport: this.duelPerformanceReport,
       endingTriggered: this.endingTriggered,
     };
   }

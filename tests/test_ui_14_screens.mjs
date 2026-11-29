@@ -30,6 +30,8 @@ import {
   SUBTITLE_SIZES,
   REDUCED_MOTION_SCALES,
   COLORBLIND_PALETTES,
+  VICTORY_RANK_SEALS,
+  formatVictoryDuelReport,
   auditScreenViewportCell,
   auditAll70ScreenViewportCells,
 } from "../public/js/ui/ui_manager.js";
@@ -1948,5 +1950,176 @@ test("17. Cycle 23 AAA Accessibility & Player Comfort Suite (Okabe-Ito Colorblin
   });
 
   ui2.destroy();
+  ui.destroy();
+});
+
+test("18. Cycle 24 Ceremonial Post-Duel Rank Seal (S+ FLAWLESS / S / A / B / C), Mastery Breakdown Chips, Okabe-Ito Colorblind Compatibility & 5-Viewport Zero-Overlap", () => {
+  assert.deepEqual(VICTORY_RANK_SEALS, ["S+", "S", "A", "B", "C"]);
+
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer(), saveSystem: new SaveSystem() });
+
+  // 1) Graceful optionality when `duelReport` is omitted
+  ui.showScreen(UI_SCREENS.VICTORY, {
+    autoMusic: false,
+    totalXp: 1100,
+    goldEarned: 950,
+    slotResults: [{ itemName: "Steel Sword", xpGained: 220, pct: 60 }],
+  });
+  assert.equal(ui.modals.el.querySelector("[data-victory-grade]"), null, "Omitting duelReport must leave Victory modal clean");
+  assert.equal(ui.modals.el.querySelector("[data-victory-duel-craft]"), null);
+
+  // 2) Render & verify all 5 Rank Seals (`S+ FLAWLESS`, `S RANK`, `A RANK`, `B RANK`, `C RANK`) + Mastery Chips
+  const rankFixtures = [
+    {
+      grade: "S+",
+      flawlessVictory: true,
+      perfectParries: 4,
+      normalParries: 1,
+      dodgeBreaks: 2,
+      maxComboChain: 5,
+      damageTaken: 0,
+      flawlessBonusGold: 420,
+      expectedSubstr: "S+ FLAWLESS",
+    },
+    {
+      grade: "S",
+      flawlessVictory: false,
+      perfectParries: 3,
+      normalParries: 1,
+      dodgeBreaks: 2,
+      maxComboChain: 5,
+      damageTaken: 45,
+      flawlessBonusGold: 0,
+      expectedSubstr: "S RANK",
+    },
+    {
+      grade: "A",
+      flawlessVictory: false,
+      perfectParries: 2,
+      normalParries: 1,
+      dodgeBreaks: 1,
+      maxComboChain: 4,
+      damageTaken: 110,
+      flawlessBonusGold: 0,
+      expectedSubstr: "A RANK",
+    },
+    {
+      grade: "B",
+      flawlessVictory: false,
+      perfectParries: 1,
+      normalParries: 0,
+      dodgeBreaks: 1,
+      maxComboChain: 3,
+      damageTaken: 220,
+      flawlessBonusGold: 0,
+      expectedSubstr: "B RANK",
+    },
+    {
+      grade: "C",
+      flawlessVictory: false,
+      perfectParries: 0,
+      normalParries: 0,
+      dodgeBreaks: 0,
+      maxComboChain: 2,
+      damageTaken: 380,
+      flawlessBonusGold: 0,
+      expectedSubstr: "C RANK",
+    },
+  ];
+
+  for (const fx of rankFixtures) {
+    ui.showScreen(UI_SCREENS.VICTORY, {
+      autoMusic: false,
+      totalXp: 1650,
+      goldEarned: 2800 + fx.flawlessBonusGold,
+      leveledUp: fx.grade === "S+",
+      newLevel: 15,
+      unspentStatPoints: 2,
+      duelReport: fx,
+      slotResults: [{ itemName: "Infinity Blade", justMastered: fx.grade === "S+", xpGained: 330, pct: 100 }],
+    });
+
+    const sealEl = ui.modals.el.querySelector("[data-victory-grade]");
+    assert.ok(sealEl, `Expected [data-victory-grade] seal for ${fx.grade}`);
+    assert.equal(sealEl.getAttribute("data-victory-grade"), fx.grade);
+    assert.equal(sealEl.getAttribute("data-flawless"), fx.flawlessVictory ? "true" : "false");
+    assert.ok(
+      sealEl.textContent.includes(fx.expectedSubstr),
+      `Expected '${fx.expectedSubstr}' in '${sealEl.textContent}'`
+    );
+
+    const parryChip = ui.modals.el.querySelector('[data-mastery-chip="parries"]');
+    const dodgeChip = ui.modals.el.querySelector('[data-mastery-chip="dodges"]');
+    const comboChip = ui.modals.el.querySelector('[data-mastery-chip="max-combo"]');
+    assert.equal(parryChip.textContent, `PARRIES ${fx.perfectParries + fx.normalParries}`);
+    assert.equal(dodgeChip.textContent, `DODGES ${fx.dodgeBreaks}`);
+    assert.equal(comboChip.textContent, `MAX COMBO ${fx.maxComboChain}x`);
+
+    const flawlessChip = ui.modals.el.querySelector('[data-mastery-chip="flawless-gold"]');
+    if (fx.flawlessVictory) {
+      assert.ok(flawlessChip, "Expected +X FLAWLESS GOLD chip on S+ Flawless Victory");
+      assert.equal(flawlessChip.textContent, "+420 FLAWLESS GOLD");
+    } else {
+      assert.equal(flawlessChip, null, `Non-flawless ${fx.grade} must not show flawless gold chip`);
+    }
+  }
+
+  // 3) Verify WCAG AA Okabe-Ito Colorblind compatibility across all 4 modes on Victory Rank Seal & Mastery Chips
+  for (const cbMode of COLORBLIND_MODES) {
+    ui.setAccessibilityOptions({ colorblindMode: cbMode });
+    for (const fx of rankFixtures) {
+      const formatted = formatVictoryDuelReport(fx, { colorblindMode: cbMode });
+      assert.ok(formatted && formatted.sealColor);
+      if (cbMode !== "NONE") {
+        // Never emit raw green (#4ED16E / #7EFFB2) vs pure red (#FF4848) in Okabe-Ito modes
+        assert.notEqual(formatted.sealColor.toUpperCase(), "#7EFFB2");
+      }
+    }
+    ui.showScreen(UI_SCREENS.VICTORY, {
+      autoMusic: false,
+      totalXp: 1950,
+      goldEarned: 3220,
+      leveledUp: true,
+      newLevel: 18,
+      unspentStatPoints: 2,
+      duelReport: rankFixtures[0],
+      slotResults: [{ itemName: "Infinity Blade", justMastered: true, xpGained: 390, pct: 100 }],
+    });
+    const craftStrip = ui.modals.el.querySelector("[data-victory-duel-craft]");
+    assert.equal(craftStrip.getAttribute("data-colorblind-mode"), cbMode);
+  }
+
+  // 4) Verify `0 px²` overlap & `0` viewport clipping across ALL 5 viewports (`667x375` -> `2560x1440`) WITH full S+ Flawless Seal & Chips!
+  const fullFlawlessVictoryOpts = {
+    totalXp: 2450,
+    goldEarned: 4120,
+    leveledUp: true,
+    newLevel: 20,
+    unspentStatPoints: 4,
+    duelReport: rankFixtures[0],
+    slotResults: [{ itemName: "Infinity Blade", justMastered: true, xpGained: 490, pct: 100 }],
+  };
+  for (const vp of RESPONSIVE_5_VIEWPORTS) {
+    const cell = auditScreenViewportCell(ui, "10_VICTORY", vp, {
+      catalog: ALL_ITEMS,
+      victoryOptions: fullFlawlessVictoryOpts,
+    });
+    assert.ok(ui.modals.el.querySelector('[data-victory-grade="S+"]'));
+    assert.equal(
+      cell.maxPairOverlapPx2,
+      0,
+      `[Victory S+ Flawless @ ${vp.id}] Expected 0 px² overlap, got ${cell.maxPairOverlapPx2}`
+    );
+    assert.equal(
+      cell.clippedCount,
+      0,
+      `[Victory S+ Flawless @ ${vp.id}] Expected 0 off-screen clipped elements, got ${cell.clippedCount}`
+    );
+    assert.ok(cell.minInteractiveTargetPx >= cell.requiredMinTouchPx);
+    assert.equal(cell.ok, true);
+  }
+
   ui.destroy();
 });

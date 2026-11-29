@@ -2714,3 +2714,142 @@ test("Cycle 23: CAMERA_MOTION_SCALES, setReducedMotionScale (1.0 / 0.5 / 0.0 + p
   assert.equal(critic.summary.allCellsPassHighlightClipGate, true);
   assert.ok(critic.summary.maxSurfaceHighlightClipPct <= 1.2);
 });
+
+test("Cycle 24: Diegetic 3D Back Scabbard Throat/Baldric Bracket on ChestMount across EXPLORATION -> Draw_Unsheathe -> COMBAT -> Sheathe_Stow -> clearScene()", async () => {
+  const {
+    InfinityBladeRenderer,
+    BACK_SCABBARD_STOW_OFFSET,
+    BACK_SCABBARD_STOW_ANGLE_RAD,
+  } = await import("../public/js/engine/renderer_pbr.js");
+  const { GLTFInstance } = await import("../public/js/engine/gltf_loader.js");
+
+  assert.deepEqual(Array.from(BACK_SCABBARD_STOW_OFFSET), [-0.14, 0.28, -0.225]);
+  assert.equal(BACK_SCABBARD_STOW_ANGLE_RAD, -2.52);
+
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  await renderer.loadGLBFromArrayBuffer(
+    "assets/models/characters/forge_shared_clips.glb",
+    fs.readFileSync(path.join(WORKSPACE, "public/assets/models/characters/forge_shared_clips.glb"))
+  );
+  renderer.sharedClipsParsed = renderer.assetCache.get("assets/models/characters/forge_shared_clips.glb").parsed;
+
+  const [arm04, wpn43, shd04, hlm26] = await Promise.all([
+    renderer.loadGLBFromArrayBuffer(
+      "assets/models/equipment/siris_arm_04.glb",
+      fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_04.glb"))
+    ),
+    renderer.loadGLBFromArrayBuffer(
+      "assets/models/equipment/wpn_43.glb",
+      fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/wpn_43.glb"))
+    ),
+    renderer.loadGLBFromArrayBuffer(
+      "assets/models/equipment/shd_04.glb",
+      fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/shd_04.glb"))
+    ),
+    renderer.loadGLBFromArrayBuffer(
+      "assets/models/equipment/hlm_26.glb",
+      fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/hlm_26.glb"))
+    ),
+  ]);
+
+  const siris = renderer.spawnInstance(arm04);
+  siris.actorId = "player";
+  siris.setTransform([0, 0, 1.4]);
+  const wpnInst = new GLTFInstance(wpn43);
+  const origRootT = new Float32Array(wpnInst.localTranslations[0]);
+  const origRootR = new Float32Array(wpnInst.localRotations[0]);
+  siris.attachEquipment("weapon", wpnInst);
+  siris.attachEquipment("shield", new GLTFInstance(shd04));
+  siris.attachEquipment("helmet", new GLTFInstance(hlm26));
+
+  const chestNodeIdx =
+    siris.nodeNameMap?.get("ChestMount") ??
+    siris.nodeNameMap?.get("Chest") ??
+    siris.resolveBoneNode("ChestMount", 3);
+
+  const setWeaponStowedOnBack = (stowed, smoothTransferSec = 0) => {
+    if (stowed) {
+      Vec3.set(wpnInst.localTranslations[0], -0.14, 0.28, -0.232);
+      Quat.setAxisAngle(wpnInst.localRotations[0], [0, 0, 1], -2.52);
+    } else {
+      Vec3.copy(wpnInst.localTranslations[0], origRootT);
+      Quat.copy(wpnInst.localRotations[0], origRootR);
+    }
+    wpnInst.parsed.nodes[0]._animDirty = true;
+    wpnInst.updateMatrices();
+    siris.attachEquipment("weapon", wpnInst, stowed ? chestNodeIdx : null, { smoothTransferSec });
+  };
+
+  // Phase 1: EXPLORATION — Sword stowed on ChestMount inside the 3D Back Scabbard Throat/Baldric Bracket
+  setWeaponStowedOnBack(true, 0);
+  siris.playAnimation("Walk_Exploration", { loop: true, restart: true });
+  renderer.renderFrame(1 / 60);
+
+  const telExplore = renderer.getBackScabbardTelemetry("player");
+  assert.equal(telExplore.actorMatched, true);
+  assert.equal(telExplore.mounted, true);
+  assert.equal(telExplore.visible, true);
+  assert.ok(
+    telExplore.triangleCount > 0 && telExplore.triangleCount <= 180,
+    `Expected scabbard bracket <= 180 tris, got ${telExplore.triangleCount}`
+  );
+  assert.equal(telExplore.weaponState, "STOWED_IN_SCABBARD");
+  assert.equal(telExplore.isWeaponStowedOnBack, true);
+  assert.equal(telExplore.isEmptyScabbardOnBack, false);
+  assert.equal(telExplore.attachedWeaponCount, 1);
+  assert.equal(telExplore.duplicateWeaponMeshes, 0, "Must have 0 duplicate weapon meshes while stowed");
+  assert.ok(
+    telExplore.bladeAlignmentDot > 0.998,
+    `Stowed blade must align collinearly with -2.52 rad scabbard throat, got dot=${telExplore.bladeAlignmentDot}`
+  );
+  assert.ok(
+    telExplore.throatToBladePassThroughDistMeters < 0.025,
+    `Stowed blade must pass directly inside bronze scabbard throat (<2.5cm), got ${telExplore.throatToBladePassThroughDistMeters}m`
+  );
+
+  // Phase 2: Draw_Unsheathe smooth socket handoff -> Phase 3: COMBAT (drawn in WeaponMountR, empty scabbard remains on back!)
+  siris.playAnimation("Draw_Unsheathe", { loop: false, restart: true });
+  setWeaponStowedOnBack(false, 0.12);
+  renderer.renderFrame(0.04);
+  const telDrawMid = renderer.getBackScabbardTelemetry("player");
+  assert.equal(telDrawMid.mounted, true);
+  assert.equal(telDrawMid.weaponState, "TRANSFERRING");
+  assert.equal(telDrawMid.attachedWeaponCount, 1);
+  assert.equal(telDrawMid.duplicateWeaponMeshes, 0, "Must have 0 duplicate weapon meshes during Draw_Unsheathe");
+
+  renderer.renderFrame(0.12);
+  siris.playAnimation("Idle_Combat", { loop: true, restart: true });
+  renderer.renderFrame(1 / 60);
+  const telCombat = renderer.getBackScabbardTelemetry("player");
+  assert.equal(telCombat.mounted, true);
+  assert.equal(telCombat.visible, true);
+  assert.equal(telCombat.weaponState, "DRAWN_IN_HAND");
+  assert.equal(telCombat.isWeaponStowedOnBack, false);
+  assert.equal(telCombat.isEmptyScabbardOnBack, true, "Empty scabbard throat/baldric must remain strapped on Siris's back during COMBAT");
+  assert.equal(telCombat.attachedWeaponCount, 1);
+  assert.equal(telCombat.duplicateWeaponMeshes, 0, "Must have 0 duplicate weapon meshes in COMBAT");
+
+  // Phase 4: Sheathe_Stow smooth return to ChestMount -> back inside bronze scabbard throat!
+  siris.playAnimation("Sheathe_Stow", { loop: false, restart: true });
+  setWeaponStowedOnBack(true, 0.12);
+  renderer.renderFrame(0.16);
+  const telSheathed = renderer.getBackScabbardTelemetry("player");
+  assert.equal(telSheathed.mounted, true);
+  assert.equal(telSheathed.weaponState, "STOWED_IN_SCABBARD");
+  assert.equal(telSheathed.isWeaponStowedOnBack, true);
+  assert.equal(telSheathed.isEmptyScabbardOnBack, false);
+  assert.equal(telSheathed.attachedWeaponCount, 1);
+  assert.equal(telSheathed.duplicateWeaponMeshes, 0);
+  assert.ok(telSheathed.bladeAlignmentDot > 0.998);
+  assert.ok(telSheathed.throatToBladePassThroughDistMeters < 0.025);
+
+  // Phase 5: clearScene() — zero leaked meshes, zero leaked cloned materials!
+  renderer.clearScene();
+  const telCleared = renderer.getBackScabbardTelemetry("player");
+  assert.equal(telCleared.actorMatched, false);
+  assert.equal(telCleared.mounted, false);
+  const resCleared = renderer.getResourceTelemetry();
+  assert.equal(resCleared.activeActorMeshes, 0, "clearScene() must leave 0 activeActorMeshes");
+  assert.equal(resCleared.activeArenaMeshes, 0, "clearScene() must leave 0 activeArenaMeshes");
+  assert.equal(resCleared.clonedMaterials, 0, "clearScene() must leave 0 clonedMaterials");
+});
