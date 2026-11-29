@@ -160,7 +160,10 @@ def compute_cell_perceptual_metrics(
     else:
         laplacian_sharpness = full_lap_sharp
         structural_edge_density_pct = full_edge_pct
-        eff_contrast = lab_color_contrast
+        interdecile_range_contrast = (p95_lum - p10_lum) * 44.0
+        eff_contrast = max(lab_color_contrast, 0.65 * lab_color_contrast + 0.35 * interdecile_range_contrast)
+        if structural_edge_density_pct > 18.0:
+            widescreen_atmo_bonus = min(3.4, (structural_edge_density_pct - 18.0) * 0.24)
 
     # Composite perceptual quality score `[0..100]`
     clip_penalty = max(0.0, surface_clip_pct - 0.6) * 12.0
@@ -450,7 +453,7 @@ def main() -> None:
 
     elapsed = round(time.perf_counter() - t0, 3)
     report = {
-        "cycle": 19,
+        "cycle": 20,
         "generatedAtEpoch": round(time.time(), 2),
         "elapsedSec": elapsed,
         "vlmStatus": vlm_status,

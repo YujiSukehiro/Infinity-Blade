@@ -4431,6 +4431,314 @@ test('Cycle 19 8-Octant Swipe Classification & Human-Angle (±22°) Opposing Par
   game.destroy();
 });
 
+test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED + >=620ms Floors) & RIG_C_DUAL Twin-Strike Human Fairness (250ms Latency)', async () => {
+  const {
+    InfinityBladeGame,
+    GIANT_WEAPON_STAGES,
+    GIANT_DISARM_EVENTS,
+    getGiantWeaponStage,
+    DUAL_WIELD_RHYTHM_FAIRNESS_SPEC,
+    buildDualWieldTwinCombo,
+  } = await import('../public/js/main.js');
+  const { ATTACK_CHAINS } = await import('../public/js/combat/enemy_ai.js');
+
+  assert.equal(GIANT_WEAPON_STAGES.CLUB, 'CLUB');
+  assert.equal(GIANT_WEAPON_STAGES.PILLAR, 'PILLAR');
+  assert.equal(GIANT_WEAPON_STAGES.UNARMED, 'UNARMED');
+  assert.equal(GIANT_DISARM_EVENTS.STAGE_1, 'GIANT_DISARM_STAGE_1');
+  assert.equal(GIANT_DISARM_EVENTS.STAGE_2, 'GIANT_DISARM_STAGE_2');
+  assert.equal(getGiantWeaponStage(0), 'CLUB');
+  assert.equal(getGiantWeaponStage(1), 'PILLAR');
+  assert.equal(getGiantWeaponStage(2), 'UNARMED');
+  assert.equal(getGiantWeaponStage({ id: 'titan_25', disarmStage: 2, undisarmable: true }), 'CLUB');
+  assert.equal(DUAL_WIELD_RHYTHM_FAIRNESS_SPEC.INITIAL_WINDUP_MIN_SEC, 0.42);
+  assert.equal(DUAL_WIELD_RHYTHM_FAIRNESS_SPEC.INTER_BLADE_MIN_SEC, 0.36);
+
+  const rendererStageCalls = [];
+  const game = new InfinityBladeGame({ rng: () => 0.99 });
+  const origSetStage = game.renderer.setTitanWeaponStage.bind(game.renderer);
+  game.renderer.setTitanWeaponStage = (st) => {
+    rendererStageCalls.push(st);
+    return origSetStage(st);
+  };
+  await game.boot({ searchParams: '?autostart=combat&fresh=1' });
+
+  // =========================================================================
+  // 1) Live `RIG_D_GIANT` (`titan_24` Warden) 2-Stage Disarm: `CLUB -> PILLAR -> UNARMED`
+  // =========================================================================
+  rendererStageCalls.length = 0;
+  game.currentEncounterSpec = {
+    nodeId: 'NODE_04',
+    titanId: 'titan_24',
+    level: 25,
+    maxHP: 3000,
+    slashDamage: 85,
+    shieldDrain: 3,
+    animRate: 1.0,
+    isBoss: false,
+  };
+  await game.spawnTitanActor('titan_24', [0, 0, -2.2], 0);
+  await game.engageCurrentEncounter({ skipIntro: true });
+
+  const fsm = game.combatFSM;
+  fsm.player.attackStat = 250;
+  assert.equal(fsm.getGiantWeaponStage(), 'CLUB');
+  assert.equal(game.getGiantWeaponStage(), 'CLUB');
+  assert.equal(rendererStageCalls.at(-1), 'CLUB');
+  assert.equal(fsm._buildDefaultTitanChain().id, 'D1', 'Stage 0 CLUB must select D1 chain');
+
+  // Drop Giant from 3000 -> 1950 HP (`65% <= 66%`) during a `DODGE_BREAK` stagger window ->
+  // triggers `GIANT_DISARM_STAGE_1` (`'PILLAR'`) + `renderer.setTitanWeaponStage('PILLAR')`!
+  fsm.titan.hp = 2100; // 70% HP before strike
+  fsm._enterBreakWindow('DODGE_BREAK', 2.15, 5);
+  assert.equal(fsm.getGiantWeaponStage(), 'CLUB', 'At 70% HP (>66%), DODGE_BREAK stays in CLUB');
+
+  fsm.slashBuffer.reset();
+  fsm.hitstopTimerSec = 0;
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] }); // 2100 - 300 (1.2x Dodge Counter) = 1800 HP (60% <= 66%!)
+  await new Promise((r) => setTimeout(r, 5));
+
+  assert.equal(fsm.titan.disarmStage, 1);
+  assert.equal(fsm.getGiantWeaponStage(), 'PILLAR');
+  assert.equal(game.getGiantWeaponStage(), 'PILLAR');
+  assert.equal(rendererStageCalls.at(-1), 'PILLAR');
+  assert.equal(
+    fsm.eventLog.some((e) => e.type === 'GIANT_DISARM_STAGE_1' && e.weaponStage === 'PILLAR'),
+    true,
+    'Crossing <=66% HP during stagger break must emit GIANT_DISARM_STAGE_1 (PILLAR)'
+  );
+  assert.ok(
+    game.sceneActors.titan.attachments.get('weapon')?.instance?.parsed?.label?.includes('wpn_giant_pillar'),
+    'Stage 1 PILLAR must attach wpn_giant_pillar.glb on titan_24'
+  );
+  assert.equal(fsm._buildDefaultTitanChain().id, 'D2', 'Stage 1 PILLAR must select D2 chain');
+
+  // Now drop Giant across `<= 33%` HP (`<= 990 HP`) during next `DODGE_BREAK` ->
+  // triggers `GIANT_DISARM_STAGE_2` (`'UNARMED'`) + `renderer.setTitanWeaponStage('UNARMED')`!
+  fsm.titan.hp = 1100; // 36.7% HP
+  fsm._enterBreakWindow('DODGE_BREAK', 2.15, 5);
+  assert.equal(fsm.getGiantWeaponStage(), 'PILLAR');
+
+  fsm.slashBuffer.reset();
+  fsm.hitstopTimerSec = 0;
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] }); // 1100 - 300 = 800 HP (26.7% <= 33%!)
+  await new Promise((r) => setTimeout(r, 5));
+
+  assert.equal(fsm.titan.disarmStage, 2);
+  assert.equal(fsm.getGiantWeaponStage(), 'UNARMED');
+  assert.equal(game.getGiantWeaponStage(), 'UNARMED');
+  assert.equal(rendererStageCalls.at(-1), 'UNARMED');
+  assert.equal(
+    fsm.eventLog.some((e) => e.type === 'GIANT_DISARM_STAGE_2' && e.weaponStage === 'UNARMED'),
+    true,
+    'Crossing <=33% HP during stagger break must emit GIANT_DISARM_STAGE_2 (UNARMED)'
+  );
+  assert.equal(game.sceneActors.titan.attachments.has('weapon'), false, 'Stage 2 UNARMED must detach 3D weapon');
+  assert.equal(fsm._buildDefaultTitanChain().id, 'D3', 'Stage 2 UNARMED must select D3 chain');
+
+  // Verify ALL unblockable heavy strikes across ALL 3 Giant stages (`CLUB`, `PILLAR`, `UNARMED` — both `ATTACK_CHAINS.D1..D3`
+  // AND built-in dodge-only fallback slams) at Bloodline 50 + Enraged (`<35%` HP) strictly respect `>= 620ms` windup floor!
+  for (const useBuiltInChains of [false, true]) {
+    for (const stageIdx of [0, 1, 2]) {
+      const gFsm = new CombatFSM({
+        rng: () => 0.5,
+        bloodlineIndex: 50,
+        survivorWave: 25,
+        titanSpec: {
+          id: 'titan_22',
+          rig: 'RIG_D_GIANT',
+          level: 150,
+          maxHP: 10000,
+          currentHP: 2000, // <35% enraged speed scalar!
+          disarmStage: stageIdx,
+          chains: useBuiltInChains ? null : [ATTACK_CHAINS.D1, ATTACK_CHAINS.D2, ATTACK_CHAINS.D3],
+        },
+      });
+      gFsm.engageCombat(true);
+      const picked = gFsm._buildDefaultTitanChain();
+      gFsm.startTitanChain(picked);
+      let guardCount = 0;
+      while (
+        gFsm.state === DUEL_STATES.TITAN_STEPBACK ||
+        gFsm.state === DUEL_STATES.TITAN_WINDUP
+      ) {
+        if (gFsm.state === DUEL_STATES.TITAN_STEPBACK) {
+          gFsm._advanceChainOrNeutral();
+          continue;
+        }
+        const sw = gFsm.currentSwing;
+        if (sw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE') {
+          assert.ok(
+            sw.scaledWindupSec + 1e-9 >= 0.62,
+            `Giant stage ${stageIdx} (${getGiantWeaponStage(stageIdx)}) unblockable strike "${sw.moveName || sw.name}" windup ${sw.scaledWindupSec}s < 0.62s!`
+          );
+          if (stageIdx === 2) {
+            assert.equal(sw.parryable, false, 'UNARMED heavy slams must be dodge-only (unparryable)');
+            assert.deepEqual(sw.validDodges, ['LEFT', 'RIGHT']);
+          }
+          guardCount += 1;
+        }
+        gFsm._advanceChainOrNeutral();
+      }
+      assert.ok(guardCount >= 1, `Giant stage ${stageIdx} must include >=1 audited unblockable heavy slam`);
+    }
+  }
+
+  // Verify Gortoel (`titan_25`, `undisarmable: true`) never disarms even at `<= 20%` HP!
+  const gortoelFsm = new CombatFSM({
+    rng: () => 0.5,
+    titanSpec: { id: 'titan_25', rig: 'RIG_D_GIANT', maxHP: 5000, currentHP: 900, undisarmable: true },
+  });
+  gortoelFsm.engageCombat(true);
+  gortoelFsm._enterBreakWindow('PARRY_BREAK', 2.95, 7);
+  assert.equal(gortoelFsm.titan.disarmStage, 0);
+  assert.equal(gortoelFsm.getGiantWeaponStage(), 'CLUB');
+
+  // =========================================================================
+  // 2) `RIG_C_DUAL` Twin-Strike Human Fairness (`>= 420ms` initial, `>= 360ms` inter-blade, `250ms` human latency)
+  // =========================================================================
+  const dualCombosToAudit = [
+    { label: 'Dual_Cross_Scissor', chain: buildDualWieldTwinCombo('Dual_Cross_Scissor') },
+    { label: 'Dual_Whirlwind', chain: buildDualWieldTwinCombo('Dual_Whirlwind') },
+    {
+      label: 'Clamped_Sub200ms_FrameTrap',
+      chain: buildDualWieldTwinCombo('Dual_Cross_Scissor', {
+        initialWindupSec: 0.19,
+        interBladeSpacingSec: 0.16,
+      }),
+    },
+    { label: 'ATTACK_CHAINS.C1', chain: ATTACK_CHAINS.C1.strikes.slice(0, 2) },
+    { label: 'ATTACK_CHAINS.C2', chain: ATTACK_CHAINS.C2.strikes.slice(0, 2) },
+  ];
+
+  const HUMAN_LATENCY_SEC = 0.25; // 250ms human reaction time
+
+  for (const { label, chain } of dualCombosToAudit) {
+    // (a) Simulate `250ms`-latency human PARRYING both twin strikes cleanly at Bloodline 50!
+    const dualParryFsm = new CombatFSM({
+      rng: () => 0.99,
+      bloodlineIndex: 50,
+      survivorWave: 25,
+      playerSpec: { maxHP: 1000 },
+      titanSpec: {
+        id: 'titan_21', // Kuero (`RIG_C_DUAL`)
+        rig: 'RIG_C_DUAL',
+        level: 120,
+        maxHP: 8000,
+        currentHP: 2000, // Enraged!
+        parriesRequiredToBreak: 2,
+      },
+    });
+    dualParryFsm.engageCombat(true);
+    dualParryFsm.startTitanChain(chain);
+
+    const strike1Windup = dualParryFsm.currentSwing.scaledWindupSec;
+    assert.ok(
+      strike1Windup + 1e-9 >= 0.42,
+      `${label} initial windup (${strike1Windup.toFixed(4)}s) must be >= 0.42s`
+    );
+
+    // Human waits 250ms (`< strike1Windup`) to perceive Blade 1, then swipes exact opposing octant!
+    let tElapsed = 0;
+    while (tElapsed + 1e-9 < HUMAN_LATENCY_SEC) {
+      dualParryFsm.step(FIXED_DT);
+      tElapsed += FIXED_DT;
+    }
+    // Step into late-windup / active parry window if needed
+    while (
+      dualParryFsm.state === DUEL_STATES.TITAN_WINDUP &&
+      dualParryFsm.currentSwing.scaledWindupSec - dualParryFsm.swingElapsedSec >
+        dualParryFsm.currentSwing.lateWindupParryLeadSec - 0.02
+    ) {
+      dualParryFsm.step(FIXED_DT);
+    }
+    const opp1 = (ATTACK_CHAINS ? ((dualParryFsm.currentSwing.trajectory?.includes('DL') ? DIR.DL : DIR.UL)) : DIR.UL);
+    const parsed1 = dualParryFsm.currentSwing;
+    const oppDir1 =
+      String(parsed1.trajectory).replace(/\s+/g, '').toUpperCase().startsWith('DL->UR')
+        ? DIR.DL
+        : DIR.UL;
+    dualParryFsm.handleIntent({ type: 'SLASH_SWIPE', dir: oppDir1, vector: DIR_VECTORS[oppDir1] });
+    assert.equal(dualParryFsm.metrics.parries, 1, `${label} Blade 1 parry must succeed at 250ms human latency`);
+    assert.equal(dualParryFsm.player.hp, 1000);
+
+    // Clear 50ms deflect hitstop -> now on Blade 2!
+    dualParryFsm.step(0.06);
+    const strike2Spacing = dualParryFsm.currentSwing.scaledWindupSec;
+    assert.ok(
+      strike2Spacing + 1e-9 >= 0.36,
+      `${label} inter-blade spacing (${strike2Spacing.toFixed(4)}s) must be >= 0.36s`
+    );
+
+    // Human waits full `250ms` after Blade 2 starts, then parries Blade 2 (`UR -> DL` -> opposing `DIR.UR`)!
+    let tElapsed2 = 0;
+    while (tElapsed2 + 1e-9 < HUMAN_LATENCY_SEC) {
+      dualParryFsm.step(FIXED_DT);
+      tElapsed2 += FIXED_DT;
+    }
+    dualParryFsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.UR, vector: DIR_VECTORS[DIR.UR] });
+    assert.equal(dualParryFsm.metrics.parries, 2, `${label} Blade 2 parry must succeed after 250ms human latency`);
+    assert.equal(dualParryFsm.state, DUEL_STATES.BREAK_STUN_WINDOW);
+    assert.equal(dualParryFsm.player.hp, 1000, `${label} twin parry must take 0 HP damage`);
+
+    // (b) Simulate `250ms`-latency human DODGING both twin strikes cleanly (`LEFT -> RIGHT` AND `RIGHT -> RIGHT`)!
+    const dualDodgeFsm = new CombatFSM({
+      rng: () => 0.99,
+      bloodlineIndex: 50,
+      survivorWave: 25,
+      playerSpec: { maxHP: 1000 },
+      titanSpec: {
+        id: 'titan_19', // Wood Jester (`RIG_C_DUAL`)
+        rig: 'RIG_C_DUAL',
+        level: 120,
+        maxHP: 8000,
+        currentHP: 2000,
+      },
+    });
+    dualDodgeFsm.engageCombat(true);
+    dualDodgeFsm.startTitanChain(chain);
+
+    const dodge1Side = dualDodgeFsm.currentSwing.validDodges[0];
+    let d1Elapsed = 0;
+    while (d1Elapsed + 1e-9 < HUMAN_LATENCY_SEC) {
+      dualDodgeFsm.step(FIXED_DT);
+      d1Elapsed += FIXED_DT;
+    }
+    dualDodgeFsm.handleIntent({ type: 'DODGE_START', side: dodge1Side });
+    dualDodgeFsm.step(FIXED_DT);
+    dualDodgeFsm.handleIntent({ type: 'DODGE_END', side: dodge1Side });
+
+    // Advance until Blade 1 resolves into Blade 2 (`chainIndex === 1`)
+    while (dualDodgeFsm.chainIndex === 0 && dualDodgeFsm.state !== DUEL_STATES.PLAYER_HIT_STAGGER) {
+      dualDodgeFsm.step(FIXED_DT);
+    }
+    assert.equal(dualDodgeFsm.metrics.dodges, 1, `${label} Blade 1 dodge (${dodge1Side}) must succeed at 250ms latency`);
+    assert.equal(dualDodgeFsm.player.hp, 1000);
+
+    // Wait full `250ms` into Blade 2 windup, then dodge Blade 2 (`RIGHT`)!
+    const dodge2Side = dualDodgeFsm.currentSwing.validDodges[0];
+    let d2Elapsed = 0;
+    while (d2Elapsed + 1e-9 < HUMAN_LATENCY_SEC) {
+      dualDodgeFsm.step(FIXED_DT);
+      d2Elapsed += FIXED_DT;
+    }
+    dualDodgeFsm.handleIntent({ type: 'DODGE_START', side: dodge2Side });
+    dualDodgeFsm.step(FIXED_DT);
+    dualDodgeFsm.handleIntent({ type: 'DODGE_END', side: dodge2Side });
+
+    while (
+      dualDodgeFsm.state === DUEL_STATES.TITAN_WINDUP ||
+      dualDodgeFsm.state === DUEL_STATES.TITAN_ACTIVE_SWING
+    ) {
+      dualDodgeFsm.step(FIXED_DT);
+    }
+    assert.equal(dualDodgeFsm.metrics.dodges, 2, `${label} Blade 2 dodge (${dodge2Side}) must succeed at 250ms latency`);
+    assert.equal(dualDodgeFsm.player.hp, 1000, `${label} twin dodge must take 0 HP damage (0 frame-traps)`);
+  }
+
+  game.destroy();
+});
+
 
 
 

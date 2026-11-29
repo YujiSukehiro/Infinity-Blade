@@ -127,6 +127,77 @@ export const HUMAN_PLAYABLE_WINDUP_CAPS_SEC = Object.freeze({
   UNBLOCKABLE_HEAVY_MIN_SEC: 0.62,
 });
 
+export const GIANT_WEAPON_STAGES = Object.freeze({
+  CLUB: 'CLUB',
+  PILLAR: 'PILLAR',
+  UNARMED: 'UNARMED',
+});
+
+export const GIANT_DISARM_EVENTS = Object.freeze({
+  STAGE_1: 'GIANT_DISARM_STAGE_1',
+  STAGE_2: 'GIANT_DISARM_STAGE_2',
+});
+
+export function getGiantWeaponStage(disarmStageOrTitan = 0) {
+  if (disarmStageOrTitan && typeof disarmStageOrTitan === 'object') {
+    if (disarmStageOrTitan.undisarmable || disarmStageOrTitan.id === 'titan_25') {
+      return GIANT_WEAPON_STAGES.CLUB;
+    }
+    const st = Number(disarmStageOrTitan.disarmStage ?? 0);
+    if (st >= 2) return GIANT_WEAPON_STAGES.UNARMED;
+    if (st === 1) return GIANT_WEAPON_STAGES.PILLAR;
+    return GIANT_WEAPON_STAGES.CLUB;
+  }
+  const st = Number(disarmStageOrTitan ?? 0);
+  if (st >= 2) return GIANT_WEAPON_STAGES.UNARMED;
+  if (st === 1) return GIANT_WEAPON_STAGES.PILLAR;
+  return GIANT_WEAPON_STAGES.CLUB;
+}
+
+export const DUAL_WIELD_RHYTHM_FAIRNESS_SPEC = Object.freeze({
+  INITIAL_WINDUP_MIN_SEC: 0.42,
+  INTER_BLADE_MIN_SEC: 0.36,
+  HUMAN_REACTION_LATENCY_SEC: 0.25,
+});
+
+export function buildDualWieldTwinCombo(clipName = 'Dual_Cross_Scissor', opts = {}) {
+  const normClip = String(clipName || 'Dual_Cross_Scissor');
+  const isWhirlwind = normClip === 'Dual_Whirlwind' || normClip === 'Jester_Owl_Spin_Flip';
+  const rawLeadSec = Number(opts.initialWindupSec ?? 0.50);
+  const rawFollowSec = Number(opts.interBladeSpacingSec ?? 0.42);
+  return [
+    {
+      moveName: `${normClip} — Main-Hand Blade`,
+      animClip: normClip,
+      dualClipName: normClip,
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: isWhirlwind ? 'DL -> UR' : 'UL -> DR',
+      windupDurationSec: rawLeadSec,
+      validDodges: isWhirlwind ? ['RIGHT'] : ['LEFT'],
+      blockBehavior: 'BLOCKABLE',
+      shieldDrainPoints: 1,
+      parryable: true,
+      triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+    },
+    {
+      moveName: `${normClip} — Off-Hand Blade`,
+      animClip: normClip,
+      dualClipName: normClip,
+      isTwinFollowup: true,
+      offhandFollowup: true,
+      attackCategory: 'WEAPON_LIGHT',
+      trajectory: 'UR -> DL',
+      windupDurationSec: rawFollowSec,
+      validDodges: ['RIGHT'],
+      blockBehavior: 'BLOCKABLE',
+      shieldDrainPoints: 1,
+      parryable: true,
+      isFinalChainPip: true,
+      triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+    },
+  ];
+}
+
 export function classifyTitanStrikeFloorTier(rawStrike = {}) {
   const cat = String(rawStrike?.attackCategory || 'WEAPON_LIGHT').toUpperCase();
   const unblockable = rawStrike?.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
@@ -170,20 +241,36 @@ export function classifyTitanStrikeFloorTier(rawStrike = {}) {
 
 export function computeHumanPlayableWindupFloorSec(
   rawStrike = {},
-  { isFirstStrike = false, isArenaPvp = false } = {}
+  { isFirstStrike = false, isArenaPvp = false, rigClass = null } = {}
 ) {
   const tier = classifyTitanStrikeFloorTier(rawStrike);
   const cat = String(rawStrike?.attackCategory || 'WEAPON_LIGHT').toUpperCase();
   const parryable = rawStrike?.parryable !== false;
   const unblockable = rawStrike?.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
+  const isTwinFollowup = Boolean(
+    !isFirstStrike && (rawStrike?.isTwinFollowup || rawStrike?.offhandFollowup)
+  );
   const baseWindup = Number(
     rawStrike?.windupDurationSec ?? (rawStrike?.windupMs ? rawStrike.windupMs / 1000 : 0.55)
   );
 
   if (isArenaPvp) {
-    if (tier === 'UNBLOCKABLE_HEAVY') return HUMAN_PLAYABLE_WINDUP_CAPS_SEC.UNBLOCKABLE_HEAVY_MIN_SEC;
+    if (tier === 'UNBLOCKABLE_HEAVY' || (rigClass === 'RIG_D_GIANT' && unblockable)) {
+      return HUMAN_PLAYABLE_WINDUP_CAPS_SEC.UNBLOCKABLE_HEAVY_MIN_SEC;
+    }
     if (tier === 'SHIELD_BREAK_KICK') return HUMAN_PLAYABLE_WINDUP_CAPS_SEC.SHIELD_BREAK_KICK_MIN_SEC;
-    return HUMAN_PLAYABLE_WINDUP_CAPS_SEC.LIGHT_MIN_SEC;
+    return isTwinFollowup
+      ? DUAL_WIELD_RHYTHM_FAIRNESS_SPEC.INTER_BLADE_MIN_SEC
+      : HUMAN_PLAYABLE_WINDUP_CAPS_SEC.LIGHT_MIN_SEC;
+  }
+
+  // Rapid `RIG_C_DUAL` twin-strike offhand follow-up (`Dual_Cross_Scissor` / `Dual_Whirlwind`):
+  // enforces `>= 360ms` inter-blade rhythm spacing so `250ms`-latency humans never hit a frame-trap!
+  if (isTwinFollowup && tier === 'LIGHT') {
+    return Math.max(
+      DUAL_WIELD_RHYTHM_FAIRNESS_SPEC.INTER_BLADE_MIN_SEC,
+      Math.min(HUMAN_PLAYABLE_WINDUP_CAPS_SEC.LIGHT_MIN_SEC, baseWindup)
+    );
   }
 
   const isHeavySlam =
@@ -204,7 +291,7 @@ export function computeHumanPlayableWindupFloorSec(
   }
 
   const hardPhysioFloor =
-    tier === 'UNBLOCKABLE_HEAVY'
+    tier === 'UNBLOCKABLE_HEAVY' || (rigClass === 'RIG_D_GIANT' && unblockable)
       ? HUMAN_PLAYABLE_WINDUP_CAPS_SEC.UNBLOCKABLE_HEAVY_MIN_SEC
       : tier === 'SHIELD_BREAK_KICK'
         ? HUMAN_PLAYABLE_WINDUP_CAPS_SEC.SHIELD_BREAK_KICK_MIN_SEC
@@ -1624,8 +1711,14 @@ export class CombatFSM {
       immuneToAllElements: Boolean(titanSpec.immuneToAllElements),
       isFastBoss: Boolean(titanSpec.isFastBoss || titanSpec.rig === 'RIG_C_DUAL'),
       parriesRequiredToBreak: titanSpec.parriesRequiredToBreak ?? 1,
-      disarmStage: titanSpec.disarmStage ?? 0, // For RIG_D_GIANT: 0=1H, 1=2H Trunk/Pillar, 2=Bare-Handed
+      disarmStage: titanSpec.disarmStage ?? 0, // For RIG_D_GIANT: 0=CLUB, 1=PILLAR, 2=UNARMED
       undisarmable: Boolean(titanSpec.undisarmable || titanSpec.id === 'titan_25'), // Gortoel
+      hpGatedDisarmOnly: Boolean(titanSpec.hpGatedDisarmOnly),
+      weaponStage: getGiantWeaponStage({
+        id: titanSpec.id ?? 'titan_09',
+        disarmStage: titanSpec.disarmStage ?? 0,
+        undisarmable: Boolean(titanSpec.undisarmable || titanSpec.id === 'titan_25'),
+      }),
       speedScalar: titanSpec.speedScalar ?? 1.0,
       chains: titanSpec.chains ?? null,
       introTauntCandidates: resolveBossIntroTauntCandidates(titanSpec.id ?? 'titan_09'),
@@ -1865,46 +1958,79 @@ export class CombatFSM {
     return Math.max(0.35, compressedPreChill * chillScalar);
   }
 
+  getGiantWeaponStage() {
+    return getGiantWeaponStage(this.titan);
+  }
+
+  _triggerGiantDisarmTransition(targetStage, triggerSource = 'PARRY_BREAK') {
+    if (
+      !this.titan ||
+      this.titan.rig !== 'RIG_D_GIANT' ||
+      this.titan.undisarmable ||
+      targetStage <= this.titan.disarmStage ||
+      targetStage > 2
+    ) {
+      return null;
+    }
+    const prevDisarmStage = this.titan.disarmStage;
+    this.titan.disarmStage = targetStage;
+    const weaponStage = this.getGiantWeaponStage();
+    this.titan.weaponStage = weaponStage;
+    const backupWeaponKind =
+      targetStage === 1
+        ? (this.titan.id === 'titan_24' ? 'UPROOTED_PILLAR' : 'UPROOTED_TRUNK')
+        : 'BARE_HANDS';
+    const stageEvent =
+      targetStage === 1 ? GIANT_DISARM_EVENTS.STAGE_1 : GIANT_DISARM_EVENTS.STAGE_2;
+    const disarmPayload = {
+      titanId: this.titan.id,
+      prevDisarmStage,
+      newDisarmStage: targetStage,
+      weaponStage,
+      stageEvent,
+      triggerSource,
+      backupWeaponKind,
+      shockwaveRadiusM: 2.1,
+      emittedStageCompanion: true,
+    };
+    this._emit('GIANT_WEAPON_DISARMED', disarmPayload);
+    this._emit('GIANT_DISARM_STAGE', disarmPayload);
+    this._emit(stageEvent, disarmPayload);
+    return disarmPayload;
+  }
+
   _buildDefaultTitanChain() {
     if (typeof this.enemyChainProvider === 'function') {
       const custom = this.enemyChainProvider(this.titan, this);
       if (Array.isArray(custom) && custom.length > 0) return custom;
     }
     if (Array.isArray(this.titan.chains) && this.titan.chains.length > 0) {
-      const idx = Math.floor(this.rng() * this.titan.chains.length) % this.titan.chains.length;
-      return this.titan.chains[idx];
+      if (this.titan.rig === 'RIG_D_GIANT') {
+        const effectiveStage = this.titan.undisarmable
+          ? 0
+          : Math.min(2, Math.max(0, this.titan.disarmStage || 0));
+        const stageChains = this.titan.chains.filter(
+          (c) => typeof c?.disarmStage === 'number' && c.disarmStage === effectiveStage
+        );
+        if (stageChains.length > 0) {
+          const idx = Math.floor(this.rng() * stageChains.length) % stageChains.length;
+          return stageChains[idx];
+        }
+      } else {
+        const idx = Math.floor(this.rng() * this.titan.chains.length) % this.titan.chains.length;
+        return this.titan.chains[idx];
+      }
     }
 
     // Built-in canonical fallback chains per Rig Class (including Giant Disarm stages D1 -> D2 -> D3)
     if (this.titan.rig === 'RIG_D_GIANT') {
       if (this.titan.disarmStage >= 2 && !this.titan.undisarmable) {
-        // Chain D3: Bare-Handed Brawler (Tracking Gut-Punch -> Clap -> Bear-Grab)
+        // Stage 2 (`UNARMED`): Bare-Handed Dodge-Only Heavy Slams (`>= 620ms` windup floors!)
         return [
           {
-            moveName: 'Center Gut-Punch Haymaker',
-            attackCategory: 'BODY_PUNCH_SWEEP',
-            trajectory: 'Center (Tracking Fist)',
-            windupDurationSec: 0.58,
-            parryable: false,
-            blockBehavior: 'BLOCKABLE',
-            shieldDrainPoints: 2,
-            validDodges: [],
-            triggersBreakOnDefense: { parry: false, dodge: false, block: false },
-          },
-          {
-            moveName: 'Double-Arm Wide Clap',
-            attackCategory: 'BODY_PUNCH_SWEEP',
-            trajectory: 'Both Sides -> Center',
-            windupDurationSec: 0.60,
-            parryable: false,
-            blockBehavior: 'BLOCKABLE',
-            shieldDrainPoints: 3,
-            validDodges: [],
-            triggersBreakOnDefense: { parry: false, dodge: false, block: false },
-          },
-          {
-            moveName: 'Two-Handed Bear-Grab Slam',
-            attackCategory: 'GRAB_BITE',
+            moveName: 'Unarmed Earth-Shaking Foot Stomp',
+            animClip: 'Giant_Foot_Stomp',
+            attackCategory: 'FOOT_STOMP',
             trajectory: 'Center',
             windupDurationSec: 0.78,
             parryable: false,
@@ -1912,19 +2038,34 @@ export class CombatFSM {
             shieldDrainPoints: 3,
             validDodges: ['LEFT', 'RIGHT'],
             isHeavySlam: true,
+            triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+          },
+          {
+            moveName: 'Two-Handed Bear-Grab Slam',
+            animClip: 'Giant_Bear_Grab',
+            attackCategory: 'GRAB_BITE',
+            trajectory: 'Center',
+            windupDurationSec: 0.94,
+            parryable: false,
+            blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+            shieldDrainPoints: 3,
+            validDodges: ['LEFT', 'RIGHT'],
+            isHeavySlam: true,
+            isFinalChainPip: true,
             triggersBreakOnDefense: { parry: false, dodge: true, block: false },
           },
         ];
       }
-      if (this.titan.disarmStage === 1 || this.titan.undisarmable) {
-        // Chain D2: Pillar / Tree-Trunk Bash and Slam
+      if (this.titan.disarmStage === 1 && !this.titan.undisarmable) {
+        // Stage 1 (`PILLAR`): Stone Pillar / Tree-Trunk Bash and Slam
         return [
           { isStepback: true, windupDurationSec: 0.50, moveName: 'Lumbering Stepback' },
           {
             moveName: 'Battering-Ram Sweep R->L',
+            animClip: 'Giant_Pillar_Sweep',
             attackCategory: 'WEAPON_HEAVY',
             trajectory: 'R -> L',
-            windupDurationSec: 0.76,
+            windupDurationSec: 0.78,
             parryable: true,
             blockBehavior: 'BLOCKABLE',
             shieldDrainPoints: 3,
@@ -1932,9 +2073,10 @@ export class CombatFSM {
           },
           {
             moveName: 'Reverse Trunk Sweep L->R',
+            animClip: 'Giant_Pillar_Sweep',
             attackCategory: 'WEAPON_HEAVY',
             trajectory: 'L -> R',
-            windupDurationSec: 0.74,
+            windupDurationSec: 0.76,
             parryable: true,
             blockBehavior: 'BLOCKABLE',
             shieldDrainPoints: 3,
@@ -1942,17 +2084,62 @@ export class CombatFSM {
           },
           {
             moveName: 'Pillar Caber Slam',
+            animClip: 'Giant_Overhead_Smash',
             attackCategory: 'WEAPON_HEAVY',
             trajectory: 'Up -> Down',
-            windupDurationSec: 0.85,
+            windupDurationSec: 0.96,
             parryable: true,
+            isChop: true,
             isHeavyOvercommit: true,
+            isFinalChainPip: true,
             blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
             shieldDrainPoints: 3,
             triggersBreakOnDefense: { parry: true, dodge: true, block: false },
           },
         ];
       }
+      // Stage 0 (`CLUB`): 1H Club/Axe Rampage (`>= 620ms` unblockable heavy floors!)
+      return [
+        {
+          moveName: 'Earth-Shaking Foot Stomp',
+          animClip: 'Giant_Foot_Stomp',
+          attackCategory: 'FOOT_STOMP',
+          trajectory: 'L -> Center',
+          windupDurationSec: 0.76,
+          parryable: false,
+          blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+          shieldDrainPoints: 3,
+          validDodges: ['RIGHT'],
+          triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+        },
+        {
+          moveName: 'Wide Club Golf-Swing',
+          attackCategory: 'WEAPON_HEAVY',
+          trajectory: 'DL -> UR',
+          windupDurationSec: 0.78,
+          parryable: true,
+          isChop: true,
+          blockBehavior: 'BLOCKABLE',
+          shieldDrainPoints: 3,
+          validDodges: ['RIGHT'],
+          triggersBreakOnDefense: { parry: false, dodge: false, block: false },
+        },
+        {
+          moveName: 'Two-Handed Overhead Crater Slam',
+          animClip: 'Giant_Overhead_Smash',
+          attackCategory: 'WEAPON_HEAVY',
+          trajectory: 'Up -> Down',
+          windupDurationSec: 0.96,
+          parryable: true,
+          isChop: true,
+          isHeavyOvercommit: true,
+          isFinalChainPip: true,
+          blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+          shieldDrainPoints: 3,
+          validDodges: ['LEFT', 'RIGHT'],
+          triggersBreakOnDefense: { parry: true, dodge: true, block: false },
+        },
+      ];
     }
 
     // Standard 3-hit Knight/Brute Cross-Combo (`UL->DR`, `R->L`, `Up->Down`)
@@ -2047,10 +2234,28 @@ export class CombatFSM {
     // `>= 520ms` shield-break kick/bash, `>= 620ms` unblockable heavy) + Campaign fairness floors!
     const isFirstStrike =
       this.chainIndex === 0 || (this.chainIndex === 1 && Boolean(this.activeChain[0]?.isStepback));
-    const minWindupFloor = computeHumanPlayableWindupFloorSec(raw, {
+    let minWindupFloor = computeHumanPlayableWindupFloorSec(raw, {
       isFirstStrike,
       isArenaPvp: Boolean(raw.isArenaPvpSwipe),
+      rigClass: this.titan.rig,
     });
+    if (this.titan.rig === 'RIG_C_DUAL') {
+      minWindupFloor = Math.max(
+        minWindupFloor,
+        isFirstStrike
+          ? DUAL_WIELD_RHYTHM_FAIRNESS_SPEC.INITIAL_WINDUP_MIN_SEC
+          : DUAL_WIELD_RHYTHM_FAIRNESS_SPEC.INTER_BLADE_MIN_SEC
+      );
+    }
+    if (
+      this.titan.rig === 'RIG_D_GIANT' &&
+      raw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE'
+    ) {
+      minWindupFloor = Math.max(
+        minWindupFloor,
+        HUMAN_PLAYABLE_WINDUP_CAPS_SEC.UNBLOCKABLE_HEAVY_MIN_SEC
+      );
+    }
     const floorTier = classifyTitanStrikeFloorTier(raw);
 
     const scaledWindup = Math.max(minWindupFloor, rawScaledWindup);
@@ -2064,6 +2269,7 @@ export class CombatFSM {
       floorTier,
       minWindupFloorSec: minWindupFloor,
       scaledWindupSec: scaledWindup,
+      interBladeSpacingSec: isFirstStrike ? null : scaledWindup,
       windupPhaseSec: windupBeforeParry,
       parryLeadSec: parryLead,
       lateWindupParryLeadSec,
@@ -2170,6 +2376,25 @@ export class CombatFSM {
       this._emit('RAIDRIAR_PHASE_2_ENRAGE', { titanHP: this.titan.hp });
     }
 
+    // Check Giant (`RIG_D_GIANT`) `<= 66%` (`PILLAR`) & `<= 33%` (`UNARMED`) HP Stagger-Break Disarm Thresholds!
+    if (
+      this.titan.rig === 'RIG_D_GIANT' &&
+      !this.titan.undisarmable &&
+      this.titan.hp > 0 &&
+      this.titan.disarmStage < 2 &&
+      (this.state === DUEL_STATES.BREAK_STUN_WINDOW ||
+        this.state === DUEL_STATES.STAB_OPPORTUNITY ||
+        this.state === DUEL_STATES.SUPER_SEQUENCE ||
+        source === 'MAGIC')
+    ) {
+      const hpFrac = this.titan.hp / Math.max(1, this.titan.maxHP);
+      if (this.titan.disarmStage === 0 && hpFrac <= 0.66) {
+        this._triggerGiantDisarmTransition(1, 'HP_66_STAGGER_BREAK');
+      } else if (this.titan.disarmStage === 1 && hpFrac <= 0.33) {
+        this._triggerGiantDisarmTransition(2, 'HP_33_STAGGER_BREAK');
+      }
+    }
+
     if (this.titan.hp <= 0) {
       this._enterFinishingBonusPhase();
       return { killed: true };
@@ -2256,29 +2481,28 @@ export class CombatFSM {
       this._emit('BANNER_CALLOUT', { banner: spec.banner, breakKey });
     }
 
-    // Giant 1st & 2nd Weapon Disarm (`RIG_D_GIANT` except Gortoel `undisarmable`)
+    // Giant 1st (`CLUB -> PILLAR`) & 2nd (`PILLAR -> UNARMED`) Weapon Disarm (`RIG_D_GIANT` except Gortoel `undisarmable`)
     if (
-      (breakKey === 'PARRY_BREAK' || breakKey === 'SUPER_DIZZY') &&
       this.titan.rig === 'RIG_D_GIANT' &&
       !this.titan.undisarmable &&
       this.titan.disarmStage < 2
     ) {
-      const prevDisarmStage = this.titan.disarmStage;
-      this.titan.disarmStage += 1;
-      const backupWeaponKind =
-        this.titan.disarmStage === 1
-          ? (this.titan.id === 'titan_24' ? 'UPROOTED_PILLAR' : 'UPROOTED_TRUNK')
-          : 'BARE_HANDS';
-      const disarmPayload = {
-        titanId: this.titan.id,
-        prevDisarmStage,
-        newDisarmStage: this.titan.disarmStage, // 1 = Tree Trunk/Pillar, 2 = Bare-Handed Brawler
-        backupWeaponKind,
-        shockwaveRadiusM: 2.1,
-        emittedStageCompanion: true,
-      };
-      this._emit('GIANT_WEAPON_DISARMED', disarmPayload);
-      this._emit('GIANT_DISARM_STAGE', disarmPayload);
+      const hpFrac = this.titan.hp / Math.max(1, this.titan.maxHP);
+      if (breakKey === 'PARRY_BREAK' || breakKey === 'SUPER_DIZZY') {
+        if (this.titan.hpGatedDisarmOnly) {
+          if (this.titan.disarmStage === 0 && hpFrac <= 0.66) {
+            this._triggerGiantDisarmTransition(1, breakKey);
+          } else if (this.titan.disarmStage === 1 && hpFrac <= 0.33) {
+            this._triggerGiantDisarmTransition(2, breakKey);
+          }
+        } else {
+          this._triggerGiantDisarmTransition(this.titan.disarmStage + 1, breakKey);
+        }
+      } else if (this.titan.disarmStage === 0 && hpFrac <= 0.66) {
+        this._triggerGiantDisarmTransition(1, `HP_66_${breakKey}`);
+      } else if (this.titan.disarmStage === 1 && hpFrac <= 0.33) {
+        this._triggerGiantDisarmTransition(2, `HP_33_${breakKey}`);
+      }
     }
 
     this._enterState(DUEL_STATES.BREAK_STUN_WINDOW, dur);
@@ -2732,6 +2956,13 @@ export class CombatFSM {
       return;
     }
     if (this.dodge.phase !== 'NONE') {
+      // If already ACTIVE on the exact same side, seamlessly extend/refresh ACTIVE evade
+      // without dropping i-frames into a 2-frame STARTUP gap or cutting off the Dodge clip!
+      if (this.dodge.phase === 'ACTIVE' && this.dodge.side === normSide) {
+        this.dodge.held = true;
+        this.dodge.timerSec = 0;
+        return;
+      }
       // Allow zero-lockout chain-dodging out of RECOVERY or switching sides (`LEFT <-> RIGHT`) mid-chain!
       const canChainFromRecovery = this.dodge.phase === 'RECOVERY';
       const canSwitchActiveSide =
@@ -4024,6 +4255,7 @@ export class CombatFSM {
       titanHPBarHex: '#D92B20', // Canonical IB1 crimson-red Enemy HP bar
       titanName: this.titan.name,
       titanLevel: this.titan.level,
+      giantWeaponStage: this.getGiantWeaponStage(),
       titanChilled: this.chillRemainingSec > 0,
       titanShockStunned: Boolean(
         this._pendingMagicStun ||

@@ -58,6 +58,7 @@ export function smoothstep01(t) {
 
 const SIRIS_SPEAKER_PROFILES = new Set(['SIRIS_DESCENDANT', 'PROLOGUE_ANCESTOR']);
 export const TOTAL_CANONICAL_CUTSCENE_BEATS = 57;
+export const MIN_VO_TAIL_MARGIN_SEC = 0.28;
 
 export const RAIDRIAR_BLADE_SKYWARD_FALLBACKS = Object.freeze([
   'Raidriar_Blade_Skyward',
@@ -143,9 +144,12 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
   let cursorSec = 0;
   const compiledBeats = cs.beats.map((beat, beatIndex) => {
     const vl = beat.voiceLineId ? VOICE_LINES[beat.voiceLineId] : null;
+    const cueOffsetSec = typeof beat.cueOffsetSec === 'number' && Number.isFinite(beat.cueOffsetSec) ? Math.max(0, beat.cueOffsetSec) : 0.0;
     let durationSec = 2.0;
     if (beat.kind === 'dialogue' && vl) {
-      durationSec = vl.durationSec;
+      // Guarantee >= 0.28s (>= 0.25s floor) breathing/reverb tail margin so zero Pangean VO lines clip mid-word!
+      const rawBeatDur = typeof beat.durationSec === 'number' && Number.isFinite(beat.durationSec) ? beat.durationSec : 0;
+      durationSec = Number(Math.max(rawBeatDur, cueOffsetSec + vl.durationSec + MIN_VO_TAIL_MARGIN_SEC).toFixed(4));
     } else if (typeof beat.durationSec === 'number' && Number.isFinite(beat.durationSec) && beat.durationSec > 0) {
       durationSec = beat.durationSec;
     } else if (beat.kind === 'diegetic_3d_choice') {
@@ -336,7 +340,9 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       kind: beat.kind,
       voiceLineId: beat.voiceLineId || null,
       audioPath: vl?.audioPath || null,
+      cueOffsetSec,
       voiceDurationSec: vl?.durationSec ?? null,
+      voTailMarginSec: vl ? Number((durationSec - (cueOffsetSec + vl.durationSec)).toFixed(4)) : null,
       pangeanText: vl?.pangeanText || '',
       englishSubtitle: vl?.englishSubtitle || '',
       thematicCue,
@@ -1277,15 +1283,19 @@ export function auditAll33VoiceLinesCatalog(voiceLinesJson = null) {
       if (!vl) {
         throw new Error(`Cutscene ${sceneId} beat ${beat.beatIndex} references unknown voiceLineId ${beat.voiceLineId}`);
       }
-      if (beat.kind === 'dialogue' && Math.abs(beat.durationSec - vl.durationSec) > 1e-6) {
+      if (beat.kind === 'dialogue' && beat.durationSec + 1e-6 < (beat.cueOffsetSec || 0) + vl.durationSec + 0.25) {
         throw new Error(
-          `Duration mismatch on ${sceneId} beat ${beat.beatIndex} (${beat.voiceLineId}): ${beat.durationSec} !== ${vl.durationSec}`
+          `Insufficient VO tail margin on ${sceneId} beat ${beat.beatIndex} (${beat.voiceLineId}): ${beat.durationSec}s < ${(beat.cueOffsetSec || 0) + vl.durationSec + 0.25}s`
         );
       }
       cutsceneBeatMap.set(beat.voiceLineId, {
         sceneId,
         beatIndex: beat.beatIndex,
+        cueOffsetSec: beat.cueOffsetSec || 0,
+        voDurationSec: vl.durationSec,
         durationSec: beat.durationSec,
+        tailMarginSec: Number((beat.durationSec - ((beat.cueOffsetSec || 0) + vl.durationSec)).toFixed(4)),
+        remainingSceneMarginSec: Number((tl.totalDurationSec - (beat.startSec + (beat.cueOffsetSec || 0) + vl.durationSec)).toFixed(4)),
         subtitle: beat.subtitle,
       });
     }
@@ -1416,6 +1426,8 @@ export class CutsceneDirector {
       ok: true,
       voiceLineId,
       durationSec: vl.durationSec,
+      tailMarginSec: MIN_VO_TAIL_MARGIN_SEC,
+      windowDurationSec: Number((vl.durationSec + MIN_VO_TAIL_MARGIN_SEC).toFixed(4)),
       release: () => {
         if (this.activeVoiceLineId === voiceLineId) {
           this.activeVoiceLineId = null;
@@ -2098,4 +2110,128 @@ export class CutsceneDirector {
 
     return director;
   }
+}
+
+/**
+ * Cycle 20 Exhaustive 18-Cutscene / 57-Beat `60 Hz` Frame-by-Frame NaN, Gimbal (`|dot(fwd, up)| < 0.96`),
+ * and All-33-VO Unclipped Tail-Margin (`>= 0.25s`) Continuity Auditor.
+ */
+export async function auditAll18Cutscenes60HzContinuity({
+  voiceLinesJson = null,
+  m4aDurationLookup = null,
+  dt = 1 / 60,
+} = {}) {
+  const director = new CutsceneDirector({});
+  let totalFrames = 0;
+  let nanCount = 0;
+  let gimbalFlipCount = 0;
+  let maxAbsDotWorldUp = 0;
+  let minIntraBeatForwardDot = 1.0;
+  const visitedBeats = new Set();
+
+  const inspectCameraSample = (sceneId, cam, prevForwardByBeat) => {
+    if (!cam) {
+      nanCount += 1;
+      return;
+    }
+    const scalars = [...cam.eye, ...cam.lookAt, cam.fovDeg, cam.dollyTraveledMeters];
+    for (const v of scalars) {
+      if (typeof v !== 'number' || !Number.isFinite(v)) nanCount += 1;
+    }
+    const dx = cam.lookAt[0] - cam.eye[0];
+    const dy = cam.lookAt[1] - cam.eye[1];
+    const dz = cam.lookAt[2] - cam.eye[2];
+    const len = Math.hypot(dx, dy, dz);
+    if (!(len > 0.05) || !Number.isFinite(len)) {
+      nanCount += 1;
+      return;
+    }
+    const fx = dx / len;
+    const fy = dy / len;
+    const fz = dz / len;
+    const absDotUp = Math.abs(fy);
+    if (absDotUp > maxAbsDotWorldUp) maxAbsDotWorldUp = absDotUp;
+    if (absDotUp >= 0.96) gimbalFlipCount += 1;
+
+    const prevF = prevForwardByBeat.get(cam.beatIndex);
+    if (prevF) {
+      const fDot = prevF[0] * fx + prevF[1] * fy + prevF[2] * fz;
+      if (fDot < minIntraBeatForwardDot) minIntraBeatForwardDot = fDot;
+    }
+    prevForwardByBeat.set(cam.beatIndex, [fx, fy, fz]);
+    visitedBeats.add(`${sceneId}#${cam.beatIndex}`);
+  };
+
+  for (const sceneId of ALL_18_CUTSCENE_IDS) {
+    const prevForwardByBeat = new Map();
+    let snap = await director.mountScene(sceneId);
+    totalFrames += 1;
+    inspectCameraSample(sceneId, snap.camera, prevForwardByBeat);
+
+    while (!snap.isTimelineComplete) {
+      snap = director.update(dt);
+      totalFrames += 1;
+      inspectCameraSample(sceneId, snap.camera, prevForwardByBeat);
+      for (const v of [snap.lighting?.ambientBoost, ...(snap.lighting?.keyTintRGB || [])]) {
+        if (typeof v !== 'number' || !Number.isFinite(v)) nanCount += 1;
+      }
+    }
+    director.disposeScene();
+  }
+
+  // Audit all 33/33 voice_lines.json entries for >= 0.25s unclipped tail margin!
+  const voCatalog = auditAll33VoiceLinesCatalog(voiceLinesJson);
+  let clippedVoCount = 0;
+  let minJsonTailMarginSec = Infinity;
+  let minM4aTailMarginSec = Infinity;
+  let minRemainingSceneMarginSec = Infinity;
+
+  for (const entry of voCatalog.entries) {
+    let windowSec = 0;
+    let cueOffsetSec = 0;
+    let remainingSceneMargin = Infinity;
+
+    if (entry.usageKind === 'CUTSCENE_BEAT' && entry.cutsceneRef) {
+      windowSec = entry.cutsceneRef.durationSec;
+      cueOffsetSec = entry.cutsceneRef.cueOffsetSec || 0;
+      remainingSceneMargin = entry.cutsceneRef.remainingSceneMarginSec;
+      if (remainingSceneMargin < minRemainingSceneMarginSec) {
+        minRemainingSceneMarginSec = remainingSceneMargin;
+      }
+    } else if (entry.usageKind === 'COMBAT_TAUNT') {
+      const h = director.playCombatTauntVoiceLine(entry.id);
+      windowSec = h.windowDurationSec;
+      h.release();
+    }
+
+    const jsonTail = Number((windowSec - (cueOffsetSec + entry.durationSec)).toFixed(4));
+    if (jsonTail < minJsonTailMarginSec) minJsonTailMarginSec = jsonTail;
+    if (jsonTail + 1e-6 < 0.25 || remainingSceneMargin + 1e-6 < 0.25) {
+      clippedVoCount += 1;
+    }
+
+    if (typeof m4aDurationLookup === 'function') {
+      const m4aSec = Number(m4aDurationLookup(entry.id, entry.audioPath));
+      if (Number.isFinite(m4aSec) && m4aSec > 0) {
+        const m4aTail = Number((windowSec - (cueOffsetSec + m4aSec)).toFixed(4));
+        if (m4aTail < minM4aTailMarginSec) minM4aTailMarginSec = m4aTail;
+        if (m4aTail + 1e-6 < 0.25) clippedVoCount += 1;
+      }
+    }
+  }
+
+  return {
+    cutscenesStepped: ALL_18_CUTSCENE_IDS.length,
+    beatsStepped: visitedBeats.size,
+    totalFramesStepped: totalFrames,
+    nanCount,
+    gimbalFlipCount,
+    maxAbsDotWorldUp: Number(maxAbsDotWorldUp.toFixed(4)),
+    minIntraBeatForwardDot: Number(minIntraBeatForwardDot.toFixed(4)),
+    voiceLinesAudited: voCatalog.totalVoiceLines,
+    clippedVoCount,
+    minJsonTailMarginSec: Number(minJsonTailMarginSec.toFixed(4)),
+    minM4aTailMarginSec: Number.isFinite(minM4aTailMarginSec) ? Number(minM4aTailMarginSec.toFixed(4)) : null,
+    minRemainingSceneMarginSec: Number(minRemainingSceneMarginSec.toFixed(4)),
+  };
 }

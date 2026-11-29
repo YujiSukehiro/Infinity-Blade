@@ -25,6 +25,8 @@ import { UIManager, UI_SCREENS } from "../public/js/ui/ui_manager.js";
 import {
   SPELL_GLYPH_LABELS,
   ELEMENTAL_HIT_BADGE_SPECS,
+  TUTORIAL_COACHING_PROMPTS,
+  COACHING_RETIRE_DEMO_COUNT,
   resolveElementalHitBadgeSpec,
 } from "../public/js/ui/combat_hud.js";
 import { EXPLORATION_ROUTE_THEMES, resolveExplorationRouteMeta } from "../public/js/ui/exploration_hud.js";
@@ -1393,6 +1395,199 @@ test("13. Cycle 19 Character Stat-Allocation Per-Point Labels (+60 HP/+1 ATK/+2 
   assert.equal(ui.toastEl.classList.contains("is-emerald"), true);
   assert.match(ui.toastEl.allHtmlText(), /SKILL POINTS REFUNDED/);
   assert.ok(events.some((e) => e.action === "RESPEC_STATS" && e.payload.cost === 200000 && e.payload.refundedPoints === 10));
+
+  ui.destroy();
+});
+
+test("14. Cycle 20 Bloodline-1 Tutorial Coaching Prompts (0 px² Overlap, >=2 Demo & BL 2+ Auto-Retire, Toggle) & 50-Transition Zero-Leak 11-Track Music FSM", async () => {
+  assert.equal(COACHING_RETIRE_DEMO_COUNT, 2);
+  assert.deepEqual(TUTORIAL_COACHING_PROMPTS, {
+    PARRY: "SWIPE OPPOSITE TO PARRY",
+    DODGE: "TAP LEFT / RIGHT TO DODGE",
+    BLOCK: "HOLD SHIELD TO BLOCK",
+    STAB: "TAP RING TO STAB",
+    MAGIC: "TRACE RUNE FOR MAGIC",
+  });
+
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const mixer = new WebAudioMixer();
+  const ui = new UIManager({ root, audio: mixer });
+
+  // 1) Verify all 5 Bloodline-1 Coaching Prompts render in safe HUD zone (`top: safe-top + 116px`) with 0 px² overlap
+  ui.showScreen(UI_SCREENS.COMBAT);
+  ui.combatHUD.update({ bloodline: 1, coachingHintsEnabled: true });
+
+  for (const [skillKey, expectedText] of Object.entries(TUTORIAL_COACHING_PROMPTS)) {
+    ui.combatHUD.showCoachingPrompt(skillKey);
+    const pill = ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]");
+    assert.ok(pill, `Expected [data-coaching-prompt] in BL 1 for ${skillKey}`);
+    assert.equal(pill.getAttribute("data-coaching-prompt"), skillKey);
+    assert.equal(pill.textContent, expectedText);
+  }
+
+  // Exact 0 px² overlap against all Combat HUD controls, callouts, sub-alerts & QTE widgets on 932x430 & 1440x900
+  for (const vp of [
+    { name: "iPhone 932x430", w: 932, h: 430, safe: { top: 0, right: 44, bottom: 21, left: 44 } },
+    { name: "MacBook 1440x900", w: 1440, h: 900, safe: { top: 0, right: 16, bottom: 14, left: 16 } },
+  ]) {
+    const coachW = Math.min(296, vp.w * 0.48);
+    const coachRect = {
+      left: vp.w * 0.5 - coachW * 0.5,
+      top: vp.safe.top + 116,
+      right: vp.w * 0.5 + coachW * 0.5,
+      bottom: vp.safe.top + 142,
+    };
+    const hudBoxes = [
+      ["topBridge", { left: vp.safe.left, top: vp.safe.top, right: vp.w - vp.safe.right, bottom: vp.safe.top + 36 }],
+      ["superOrb", { left: vp.safe.left, top: vp.safe.top + 28, right: vp.safe.left + 56, bottom: vp.safe.top + 84 }],
+      ["magicOrb", { left: vp.w - vp.safe.right - 56, top: vp.safe.top + 28, right: vp.w - vp.safe.right, bottom: vp.safe.top + 84 }],
+      ["mainCallout", { left: vp.w * 0.5 - 160, top: vp.safe.top + 42, right: vp.w * 0.5 + 160, bottom: vp.safe.top + 78 }],
+      ["subAlert", { left: vp.w * 0.5 - 140, top: vp.safe.top + 84, right: vp.w * 0.5 + 140, bottom: vp.safe.top + 110 }],
+      ["stabReticle", { left: vp.w * 0.54 - 39, top: vp.h * 0.48 - 39, right: vp.w * 0.54 + 39, bottom: vp.h * 0.48 + 39 }],
+      ["clashWidget", { left: vp.w * 0.5 - 66, top: vp.h * 0.54 - 66, right: vp.w * 0.5 + 66, bottom: vp.h * 0.54 + 66 }],
+      ["shieldCrest", { left: vp.w * 0.5 - 39, top: vp.h - vp.safe.bottom - 74, right: vp.w * 0.5 + 39, bottom: vp.h - vp.safe.bottom }],
+    ];
+    for (const [bName, rect] of hudBoxes) {
+      const ox = Math.max(0, Math.min(coachRect.right, rect.right) - Math.max(coachRect.left, rect.left));
+      const oy = Math.max(0, Math.min(coachRect.bottom, rect.bottom) - Math.max(coachRect.top, rect.top));
+      assert.equal(ox * oy, 0, `[${vp.name}] Expected 0 px² overlap between coaching pill and ${bName}`);
+    }
+  }
+
+  // Auto-retirement after >= 2 demonstrations in Bloodline 1
+  ui.combatHUD.showCoachingPrompt("PARRY");
+  assert.ok(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]"));
+  ui.combatHUD.recordCoachingDemonstration("PARRY", 1); // 1st demo -> still eligible
+  assert.ok(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]"));
+  ui.combatHUD.recordCoachingDemonstration("PARRY", 1); // 2nd demo -> auto-retired!
+  assert.equal(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]"), null);
+  assert.equal(ui.combatHUD.isCoachingSkillEligible("PARRY"), false);
+
+  // Other skills with <2 demos still show in BL 1, then auto-retire immediately in BL 2+ (`bloodline !== 1`)
+  ui.combatHUD.showCoachingPrompt("DODGE");
+  assert.ok(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]"));
+  ui.combatHUD.update({ bloodline: 2 });
+  assert.equal(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]"), null, "Must auto-retire in BL 2+");
+  ui.combatHUD.update({ bloodline: -1 });
+  assert.equal(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]"), null, "Must auto-retire in Negative BL");
+
+  // Options `Coaching Hints` toggle (`[data-opt-coaching]`) disables/re-enables hints in BL 1
+  ui.combatHUD.update({ bloodline: 1 });
+  assert.ok(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]"));
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { openOptions: true });
+  const optCoach = ui.characterStoreUI.el.querySelector("[data-opt-coaching]");
+  assert.ok(optCoach, "Expected [data-opt-coaching] toggle in Store OPTIONS");
+  optCoach.dispatch("change", { target: { checked: false } });
+  assert.equal(ui.combatHUD.state.coachingHintsEnabled, false);
+  ui.showScreen(UI_SCREENS.COMBAT);
+  assert.equal(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]"), null);
+
+  // 2) 50-Transition Rapid Stress Test on Live Mock AudioContext Across All 11 Josh Aker Tracks (0 Leaks + Store Continuity)
+  let liveBufferSources = 0;
+  const mockAudioBuffer = { duration: 60.0 };
+  const stressMixer = new WebAudioMixer();
+  for (let i = 1; i <= 11; i += 1) {
+    const id = `track_${String(i).padStart(2, "0")}`;
+    stressMixer.bufferCache.set(IB1_MUSIC_TRACKS[id].url, mockAudioBuffer);
+  }
+  stressMixer.ctx = {
+    currentTime: 0,
+    createGain() {
+      return {
+        gain: {
+          value: 1,
+          cancelScheduledValues() {},
+          setValueAtTime(v) { this.value = v; },
+          linearRampToValueAtTime(v) { this.value = v; },
+          setTargetAtTime(v) { this.value = v; },
+        },
+        connect() {},
+        disconnect() {},
+      };
+    },
+    createBufferSource() {
+      let stopped = false;
+      return {
+        buffer: null,
+        loop: false,
+        connect() {},
+        start() { liveBufferSources += 1; },
+        stop() {
+          if (!stopped) {
+            stopped = true;
+            liveBufferSources -= 1;
+          }
+        },
+        disconnect() {},
+      };
+    },
+    createBiquadFilter() {
+      return { type: "lowpass", frequency: { value: 20000 }, Q: { value: 1 }, connect() {}, disconnect() {} };
+    },
+    createOscillator() {
+      return { type: "sine", frequency: { value: 110 }, connect() {}, start() {}, stop() {}, disconnect() {} };
+    },
+  };
+  stressMixer.musicFilter = stressMixer.ctx.createBiquadFilter();
+  stressMixer.musicGain = stressMixer.ctx.createGain();
+  stressMixer.ambienceGain = null; // Isolate music bus source-node accounting
+
+  // Seamless Exploration <-> Store/Inventory continuity check (`track_09` on NODE_11)
+  const expRes = await stressMixer.transitionMusicForState({ screen: "EXPLORATION", nodeId: "NODE_11", fadeSec: 0.03 });
+  assert.equal(expRes.trackId, "track_09");
+  assert.equal(expRes.seamless, false);
+  const nodesBeforeStore = stressMixer.musicTelemetry.nodesCreated;
+  const storeRes = await stressMixer.transitionMusicForState({ screen: "CHARACTER_STORE", nodeId: "NODE_11", fadeSec: 0.03 });
+  assert.equal(storeRes.trackId, "track_09");
+  assert.equal(storeRes.seamless, true, "Opening Store from Exploration must preserve seamless music continuity");
+  const backExpRes = await stressMixer.transitionMusicForState({ screen: "EXPLORATION", nodeId: "NODE_11", fadeSec: 0.03 });
+  assert.equal(backExpRes.trackId, "track_09");
+  assert.equal(backExpRes.seamless, true);
+  assert.equal(stressMixer.musicTelemetry.nodesCreated, nodesBeforeStore, "Store toggle must allocate 0 new source nodes");
+
+  // Cycle rapidly through 50 heterogeneous game states hitting ALL 11 canonical tracks (`track_01..11`)!
+  const cycleStates = [
+    { screen: "PROLOGUE_VOW", nodeId: "NODE_00" }, // track_01
+    { screen: "TITLE" }, // track_02
+    { screen: "COMBAT", nodeId: "NODE_01", titanId: "titan_01" }, // track_03
+    { screen: "COMBAT", nodeId: "NODE_04", titanId: "titan_05" }, // track_04
+    { screen: "EXPLORATION", nodeId: "NODE_03A" }, // track_05
+    { screen: "CHARACTER_STORE", nodeId: "NODE_03A" }, // seamless track_05
+    { screen: "COMBAT", nodeId: "NODE_05", titanId: "titan_02", rigClass: "RIG_C_DUAL" }, // track_06
+    { screen: "EXPLORATION", nodeId: "NODE_14A" }, // track_07
+    { screen: "COMBAT", nodeId: "NODE_15", titanId: "titan_21", isMiniboss: true }, // track_08 (Kuero)
+    { screen: "COMBAT", nodeId: "NODE_18", titanId: "titan_28", rigClass: "RIG_E_MECH" }, // track_08 (Zero Mech)
+    { screen: "EXPLORATION", nodeId: "NODE_10" }, // track_09
+    { screen: "COMBAT", nodeId: "NODE_10", titanId: "titan_17" }, // track_10 (Dark Knight)
+    { screen: "COMBAT", nodeId: "NODE_11", titanId: "titan_07" }, // track_11 (Raidriar)
+    { screen: "VICTORY", nodeId: "NODE_11" }, // seamless victory continuity
+    { screen: "COMBAT", nodeId: "NODE_18", titanId: "titan_08" }, // track_11 (Archarin)
+    { screen: "CREDITS" }, // track_11 (Credits)
+  ];
+  const visitedTracks = new Set();
+  for (let step = 0; step < 50; step += 1) {
+    const st = cycleStates[step % cycleStates.length];
+    const res = await stressMixer.transitionMusicForState({ ...st, fadeSec: 0.025 });
+    visitedTracks.add(res.trackId);
+    assert.ok(
+      stressMixer.getActiveMusicNodeCount() <= 2 && liveBufferSources <= 2,
+      `Step ${step}: concurrent music nodes exceeded cap (active=${stressMixer.getActiveMusicNodeCount()}, live=${liveBufferSources})`
+    );
+  }
+  assert.equal(visitedTracks.size, 11, `Expected all 11 IB1 music tracks visited, got ${visitedTracks.size}`);
+
+  // Wait for final 25ms crossfade tail -> strictly 1 active track, 0 fading leaks
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(stressMixer._fadingMusicStates.size, 0);
+  assert.equal(stressMixer.getActiveMusicNodeCount(), 1);
+  assert.equal(liveBufferSources, 1);
+
+  // Stop music immediately -> 0 active source nodes & exact created === disposed parity!
+  stressMixer.stopMusic(0);
+  assert.equal(stressMixer.getActiveMusicNodeCount(), 0);
+  assert.equal(liveBufferSources, 0);
+  assert.equal(stressMixer.musicTelemetry.nodesCreated, stressMixer.musicTelemetry.nodesDisposed);
 
   ui.destroy();
 });

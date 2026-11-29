@@ -233,6 +233,9 @@ def main() -> None:
     if "--only-iter19-sheet" in sys.argv:
         render_iter19_8way_directional_slashes_sheet()
         return
+    if "--only-iter20-sheet" in sys.argv:
+        render_iter20_dual_wield_and_giant_disarm_sheet()
+        return
     t0 = time.perf_counter()
     shared_path = WORKSPACE / "public" / "assets" / "models" / "characters" / "forge_shared_clips.glb"
     arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
@@ -306,6 +309,8 @@ def main() -> None:
         render_iter18_huge_mega_ultra_followthrough_sheet()
     if "--render-iter19-sheet" in sys.argv:
         render_iter19_8way_directional_slashes_sheet()
+    if "--render-iter20-sheet" in sys.argv:
+        render_iter20_dual_wield_and_giant_disarm_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -2167,6 +2172,294 @@ def render_iter19_8way_directional_slashes_sheet() -> None:
         f"[render_iter19_8way_directional_slashes_sheet] Saved {out_png} "
         f"(min_arc={min_arc_deg:.1f}deg, max_oct_err={max_oct_err_deg:.1f}deg, min_edge_dot={min_edge_dot:.3f}, "
         f"min_hip_lead={min_hip_lead_deg:.1f}deg, min_split_z={min_split_z:.2f}m) in {time.perf_counter() - t0:.2f}s"
+    )
+
+
+def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
+    """
+    Cycle 20 (`#308` Section 3):
+      1. Quantitatively verifies `RIG_C_DUAL` + `#02 Assassin` (`titan_02`, `titan_19`, `titan_20`, `titan_21`)
+         across `Dual_Cross_Scissor`, `Dual_Whirlwind`, and `Jester_Owl_Spin_Flip`:
+         - BOTH `WeaponMountR` (`+Y`) and `OffhandMountL` (`+Y`) carve `>= 120.0 deg` synchronized arcs!
+         - `0` self-torso clipping (`min_dual_torso_clr / h_scale >= 0.160m` across all 25 sample frames)!
+      2. Quantitatively verifies `RIG_D_GIANT` (`titan_22` Feral Troll, `titan_23` Executioner, `titan_24` Warden,
+         `titan_25` Gortoel) 3-stage `CLUB -> PILLAR -> UNARMED` clip suite (`Giant_Overhead_Smash`,
+         `Giant_Pillar_Sweep`, `Giant_Weapon_Drop_1`, `Giant_Foot_Stomp`, `Giant_Weapon_Drop_2`, `Giant_Bear_Grab`)!
+      3. Renders `build/previews/iter20_dual_wield_and_giant_disarm_sheet.png` (`2048 x 1024`, `2 x 4` = 8 PBR cells @ `2x SSAA`):
+         - Row 1: `#02 Assassin`, `#19 Wood Jester`, `#20 Plated Sorok`, `#21 Kuero` w/ twin blades on `WeaponMountR` + `OffhandMountL`.
+         - Row 2: `#22 Feral Troll` (Stage 0 Club), `#23 Executioner & #25 Gortoel` (Stage 1 Pillar), `#24 Warden` (Stage 2 Unarmed Stomp),
+           and `#23 Executioner` (Stage 2 Unarmed Bear-Grab).
+    """
+    from PIL import Image, ImageDraw
+
+    t0 = time.perf_counter()
+    catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
+    by_id = {t["id"]: t for t in catalog.get("titans", [])}
+    eq_cache: Dict[str, List[Dict]] = {}
+    fallbacks = {
+        "prop_skeleton_pillar": "wpn_giant_pillar",
+        "prop_stone_pillar": "wpn_giant_pillar",
+        "prop_tree_trunk": "wpn_giant_club",
+    }
+
+    def get_eq(item_id: str | None):
+        if not item_id:
+            return None
+        mid = fallbacks.get(item_id, item_id)
+        if not (mid.startswith("wpn_") or mid.startswith("shd_") or mid.startswith("hlm_")):
+            return None
+        if mid not in eq_cache:
+            gp = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{mid}.glb"
+            if not gp.exists():
+                return None
+            sc_e = rgp.load_scene_from_path_or_bytes(gp)
+            dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+            eq_cache[mid] = dcs_e
+        return eq_cache[mid]
+
+    # ------------------------------------------------------------------
+    # 1. Quantitative Audit: `RIG_C_DUAL` + `#02 Assassin` Twin-Blade Arcs & 0 Self-Torso Clipping!
+    # ------------------------------------------------------------------
+    dual_titans = [
+        ("titan_02", "wpn_08", "wpn_08"),  # #02 Assassin (dual daggers/short-blades)
+        ("titan_19", "wpn_26", "wpn_26"),  # #19 Wood Jester (twin Kludd blades)
+        ("titan_20", "wpn_46", "wpn_46"),  # #20 Plated Sorok (twin Dragoor claws)
+        ("titan_21", "wpn_05", "wpn_45"),  # #21 Kuero (Marrow + Ruin twin Deathless blades)
+    ]
+    dual_sig_clips = [
+        ("Dual_Cross_Scissor", 1.32),
+        ("Dual_Whirlwind", 1.38),
+        ("Jester_Owl_Spin_Flip", 1.44),
+    ]
+    min_dual_arc_r = 999.0
+    min_dual_arc_l = 999.0
+    min_dual_torso_clr = 999.0
+
+    def _seg_dist(pt: np.ndarray, a: np.ndarray, b: np.ndarray) -> float:
+        ab = b - a
+        denom = float(np.dot(ab, ab))
+        if denom < 1e-12:
+            return float(np.linalg.norm(pt - a))
+        u = float(np.clip(np.dot(pt - a, ab) / denom, 0.0, 1.0))
+        return float(np.linalg.norm(pt - (a + u * ab)))
+
+    for tid, _, _ in dual_titans:
+        gp = WORKSPACE / "public" / by_id[tid]["modelPath"]
+        sc = rgp.load_scene_from_path_or_bytes(gp)
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        assert "WeaponMountR" in n2i and "OffhandMountL" in n2i, f"{tid} missing WeaponMountR or OffhandMountL!"
+        anm_names = {a.name for a in (sc.gltf.animations or [])}
+        for req_c in ("Dual_Cross_Scissor", "Dual_Whirlwind", "Jester_Owl_Spin_Flip", "Dual_Flurry_L2R", "Dual_Flurry_R2L"):
+            assert req_c in anm_names, f"{tid}.glb missing {req_c}!"
+
+        bind_wm = sc.evaluate_world_nodes(None, 0.0)
+        h_scale = max(0.8, float(bind_wm[n2i["head"]][1, 3]) / 1.62) if "head" in n2i else 1.0
+
+        for cname, dur in dual_sig_clips:
+            y_r_list = []
+            y_l_list = []
+            for ts in np.linspace(0.0, dur, 25):
+                wm = sc.evaluate_world_nodes(cname, float(ts))
+                mr = wm[n2i["WeaponMountR"]]
+                ml = wm[n2i["OffhandMountL"]]
+                yr = mr[:3, 1].astype(np.float64)
+                yl = ml[:3, 1].astype(np.float64)
+                yr /= max(1e-9, float(np.linalg.norm(yr)))
+                yl /= max(1e-9, float(np.linalg.norm(yl)))
+                y_r_list.append(yr)
+                y_l_list.append(yl)
+
+                # Torso capsule segments: pelvis -> spine_01 -> spine_02 -> spine_03
+                p_pel = wm[n2i["pelvis"]][:3, 3].astype(np.float64)
+                p_sp1 = wm[n2i["spine_01"]][:3, 3].astype(np.float64)
+                p_sp2 = wm[n2i["spine_02"]][:3, 3].astype(np.float64)
+                p_sp3 = wm[n2i["spine_03"]][:3, 3].astype(np.float64)
+                torso_segs = ((p_pel, p_sp1), (p_sp1, p_sp2), (p_sp2, p_sp3))
+
+                for m_sock, y_dir in ((mr, yr), (ml, yl)):
+                    p_hilt = m_sock[:3, 3].astype(np.float64)
+                    for by_frac in (0.22, 0.55, 0.88):
+                        pt_b = p_hilt + y_dir * (by_frac * h_scale)
+                        for sa, sb in torso_segs:
+                            d_norm = _seg_dist(pt_b, sa, sb) / h_scale
+                            min_dual_torso_clr = min(min_dual_torso_clr, d_norm)
+                            assert d_norm >= 0.160, (
+                                f"{tid}::{cname}@{ts:.2f}s twin-blade self-torso clip ({d_norm:.3f}m < 0.160m)!"
+                            )
+
+            # Max pairwise sweep angle across clip for BOTH WeaponMountR and OffhandMountL
+            yr_mat = np.stack(y_r_list, axis=0)
+            yl_mat = np.stack(y_l_list, axis=0)
+            min_dot_r = float(np.clip(np.min(yr_mat @ yr_mat.T), -1.0, 1.0))
+            min_dot_l = float(np.clip(np.min(yl_mat @ yl_mat.T), -1.0, 1.0))
+            arc_r = math.degrees(math.acos(min_dot_r))
+            arc_l = math.degrees(math.acos(min_dot_l))
+            assert arc_r >= 120.0 and arc_l >= 120.0, (
+                f"{tid}::{cname} twin-blade arc < 120 deg (R={arc_r:.1f} deg, L={arc_l:.1f} deg)!"
+            )
+            min_dual_arc_r = min(min_dual_arc_r, arc_r)
+            min_dual_arc_l = min(min_dual_arc_l, arc_l)
+
+    # ------------------------------------------------------------------
+    # 2. Quantitative Audit: `RIG_D_GIANT` (`#22..#25`) 3-Stage `CLUB -> PILLAR -> UNARMED` Kinematics!
+    # ------------------------------------------------------------------
+    min_stomp_hoist_m = 999.0
+    max_buried_drift_m = 0.0
+    for g_idx in (22, 23, 24, 25):
+        gtid = f"titan_{g_idx:02d}"
+        gp_g = WORKSPACE / "public" / by_id[gtid]["modelPath"]
+        sc_g = rgp.load_scene_from_path_or_bytes(gp_g)
+        n2i_g = {nd.name: i for i, nd in enumerate(sc_g.gltf.nodes or []) if nd.name}
+        anm_g = {a.name for a in (sc_g.gltf.animations or [])}
+        for req_g in (
+            "Giant_Overhead_Smash",
+            "Giant_Pillar_Sweep",
+            "Giant_Weapon_Drop_1",
+            "Giant_Foot_Stomp",
+            "Giant_Weapon_Drop_2",
+            "Giant_Bear_Grab",
+        ):
+            assert req_g in anm_g, f"{gtid}.glb missing {req_g}!"
+
+        bwm_g = sc_g.evaluate_world_nodes(None, 0.0)
+        hs_g = max(1.0, float(bwm_g[n2i_g["head"]][1, 3]) / 1.62)
+
+        # Verify 0.16s weapon-buried-in-stone pause on Giant_Overhead_Smash (0.82..0.98s) & Giant_Pillar_Sweep (0.80..0.96s)
+        for cname_p, t_a, t_b in (("Giant_Overhead_Smash", 0.82, 0.96), ("Giant_Pillar_Sweep", 0.80, 0.94)):
+            w_a = sc_g.evaluate_world_nodes(cname_p, t_a)[n2i_g["WeaponMountR"]][:3, 3]
+            w_b = sc_g.evaluate_world_nodes(cname_p, t_b)[n2i_g["WeaponMountR"]][:3, 3]
+            drift = float(np.linalg.norm(w_b - w_a)) / hs_g
+            max_buried_drift_m = max(max_buried_drift_m, drift)
+            assert drift <= 0.030, f"{gtid}::{cname_p} buried-pause drift {drift:.4f}m > 0.030m!"
+
+        # Verify Giant_Foot_Stomp +hoist @ 0.44s & flat floor @ 0.74s
+        wm_s0 = sc_g.evaluate_world_nodes("Giant_Foot_Stomp", 0.0)
+        wm_sl = sc_g.evaluate_world_nodes("Giant_Foot_Stomp", 0.44)
+        wm_si = sc_g.evaluate_world_nodes("Giant_Foot_Stomp", 0.74)
+        hoist_norm = float(wm_sl[n2i_g["foot_r"]][1, 3] - wm_s0[n2i_g["foot_r"]][1, 3]) / hs_g
+        min_stomp_hoist_m = min(min_stomp_hoist_m, hoist_norm)
+        assert hoist_norm >= 0.36, f"{gtid} Giant_Foot_Stomp hoist {hoist_norm:.3f}m < 0.36m!"
+        assert float(wm_si[n2i_g["foot_r"]][1, 3]) >= -0.025, f"{gtid} Giant_Foot_Stomp subterranean foot!"
+
+        # Verify Giant_Bear_Grab wide open arms @ 0.44s -> forward crush @ 0.78s
+        wm_bo = sc_g.evaluate_world_nodes("Giant_Bear_Grab", 0.44)
+        wm_bc = sc_g.evaluate_world_nodes("Giant_Bear_Grab", 0.78)
+        span_open = float(np.linalg.norm(wm_bo[n2i_g["hand_l"]][:3, 3] - wm_bo[n2i_g["hand_r"]][:3, 3])) / hs_g
+        span_crush = float(np.linalg.norm(wm_bc[n2i_g["hand_l"]][:3, 3] - wm_bc[n2i_g["hand_r"]][:3, 3])) / hs_g
+        assert span_open >= 0.70 and span_crush <= 0.62 and span_open - span_crush >= 0.35, (
+            f"{gtid} Giant_Bear_Grab weak arm clamp (open={span_open:.2f}m, crush={span_crush:.2f}m)!"
+        )
+
+    # ------------------------------------------------------------------
+    # 3. Render `2048 x 1024` (`2 x 4` = 8 PBR cells @ `2x SSAA`) Contact Sheet!
+    # ------------------------------------------------------------------
+    def render_dual_echo_cell(
+        tid: str,
+        wpn_r_id: str,
+        wpn_l_id: str,
+        cname: str,
+        t_coil: float,
+        t_apex: float,
+        yaw: float = 10.0,
+    ) -> np.ndarray:
+        titan = by_id[tid]
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        h = float(titan.get("heightMeters", 2.0))
+        fmin = np.array([-h * 0.62, -0.02, -h * 0.46], dtype=np.float32)
+        fmax = np.array([h * 0.62, h * 1.24, h * 0.50], dtype=np.float32)
+
+        def snap(ts: float) -> np.ndarray:
+            body_dcs, _, _ = sc.collect_posed_drawcalls(cname, ts)
+            wm = sc.evaluate_world_nodes(cname, ts)
+            dcs = list(body_dcs)
+            dcs.extend(_transform_equip_dcs(get_eq(wpn_r_id), wm[n2i["WeaponMountR"]]))
+            dcs.extend(_transform_equip_dcs(get_eq(wpn_l_id), wm[n2i["OffhandMountL"]]))
+            return rgp.render_single_view(dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=7.0, zoom=1.10, ssaa=2)
+
+        im_c = snap(t_coil).astype(np.float32)
+        im_a = snap(t_apex).astype(np.float32)
+        bg = im_a[44, 20]
+        c_fg = np.linalg.norm(im_c - bg[None, None, :], axis=2) > 14.0
+        a_fg = np.linalg.norm(im_a - bg[None, None, :], axis=2) > 14.0
+        ghost = c_fg & (~a_fg)
+        comp = im_a.copy()
+        comp[ghost] = 0.62 * im_a[ghost] + 0.38 * (im_c[ghost] * np.array([0.82, 1.06, 1.24], dtype=np.float32))
+        return np.clip(comp, 0.0, 255.0).astype(np.uint8)
+
+    def render_giant_stage_cell(
+        tid: str,
+        wpn_override: str | None,
+        cname: str,
+        ts: float,
+        yaw: float = 22.0,
+        w_px: int = 512,
+    ) -> np.ndarray:
+        titan = by_id[tid]
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        h = float(titan.get("heightMeters", 3.5))
+        body_dcs, _, _ = sc.collect_posed_drawcalls(cname, ts)
+        wm = sc.evaluate_world_nodes(cname, ts)
+        dcs = list(body_dcs)
+        if wpn_override:
+            eq_d = get_eq(wpn_override)
+            if eq_d is not None:
+                dcs.extend(_transform_equip_dcs(eq_d, wm[n2i["WeaponMountR"]]))
+        rx = (h * 0.56) if w_px >= 512 else (h * 0.48)
+        fmin = np.array([-rx, -0.02, -h * 0.45], dtype=np.float32)
+        fmax = np.array([rx, h * 1.18, h * 0.52], dtype=np.float32)
+        return rgp.render_single_view(dcs, fmin, fmax, w_px, 512, yaw_deg=yaw, pitch_deg=7.0, zoom=1.10, ssaa=2)
+
+    row1 = [
+        render_dual_echo_cell("titan_02", "wpn_08", "wpn_08", "Dual_Cross_Scissor", 0.34, 0.62, yaw=8.0),
+        render_dual_echo_cell("titan_19", "wpn_26", "wpn_26", "Jester_Owl_Spin_Flip", 0.50, 0.78, yaw=12.0),
+        render_dual_echo_cell("titan_20", "wpn_46", "wpn_46", "Dual_Whirlwind", 0.48, 0.88, yaw=-14.0),
+        render_dual_echo_cell("titan_21", "wpn_05", "wpn_45", "Dual_Cross_Scissor", 0.34, 0.62, yaw=-8.0),
+    ]
+    cell6_split = np.concatenate([
+        render_giant_stage_cell("titan_23", "prop_stone_pillar", "Giant_Pillar_Sweep", 0.46, yaw=20.0, w_px=256),
+        render_giant_stage_cell("titan_25", "prop_skeleton_pillar", "Giant_Pillar_Sweep", 0.80, yaw=-20.0, w_px=256),
+    ], axis=1)
+    row2 = [
+        render_giant_stage_cell("titan_22", "wpn_31", "Giant_Overhead_Smash", 0.82, yaw=24.0, w_px=512),
+        cell6_split,
+        render_giant_stage_cell("titan_24", None, "Giant_Foot_Stomp", 0.44, yaw=24.0, w_px=512),
+        render_giant_stage_cell("titan_23", None, "Giant_Bear_Grab", 0.78, yaw=16.0, w_px=512),
+    ]
+
+    grid = np.concatenate([np.concatenate(row1, axis=1), np.concatenate(row2, axis=1)], axis=0)
+    pil = Image.fromarray(grid)
+    draw = ImageDraw.Draw(pil)
+    for c in range(1, 4):
+        draw.line([(c * 512, 0), (c * 512, 1024)], fill=(62, 88, 116), width=2)
+    draw.line([(0, 512), (2048, 512)], fill=(62, 88, 116), width=2)
+    draw.line([(512 + 256, 512), (512 + 256, 1024)], fill=(48, 70, 94), width=1)
+
+    labels = [
+        "1. #02 Assassin (wpn_08x2) - Dual_Cross_Scissor | R/L >=136 deg | 0 Clip",
+        "2. #19 Wood Jester (wpn_26x2) - Jester_Owl_Spin_Flip | Leap->Twin Dive",
+        "3. #20 Plated Sorok (wpn_46x2) - Dual_Whirlwind | 360 deg Twin Vortex",
+        "4. #21 Kuero [BOSS] (wpn_05+wpn_45) - Dual_Cross_Scissor | X-Coil->Shear",
+        "5. #22 Feral Troll [STAGE 0 CLUB wpn_31] - Giant_Overhead_Smash @0.82s",
+        "6. #23 Exec & #25 Gortoel [STAGE 1 PILLAR] - Giant_Pillar_Sweep Coil|Hit",
+        "7. #24 Warden [STAGE 2 UNARMED] - Giant_Foot_Stomp @0.44s (+Hoist)",
+        "8. #23 Executioner [STAGE 2 UNARMED] - Giant_Bear_Grab @0.78s Crush",
+    ]
+    for idx, lbl in enumerate(labels):
+        r, c = divmod(idx, 4)
+        x0, y0 = c * 512 + 8, r * 512 + 8
+        draw.rectangle([x0 - 4, y0 - 2, x0 + 496, y0 + 18], fill=(8, 13, 20))
+        draw.text((x0, y0), lbl, fill=(255, 214, 102) if r == 0 else (188, 234, 255))
+
+    out_png = WORKSPACE / "build" / "previews" / "iter20_dual_wield_and_giant_disarm_sheet.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil.save(out_png, format="PNG")
+    print(
+        f"[render_iter20_dual_wield_and_giant_disarm_sheet] Saved {out_png} "
+        f"(min_dual_arc_r={min_dual_arc_r:.1f}deg, min_dual_arc_l={min_dual_arc_l:.1f}deg, "
+        f"min_dual_torso_clr={min_dual_torso_clr:.3f}m, min_stomp_hoist={min_stomp_hoist_m:.3f}m, "
+        f"max_buried_drift={max_buried_drift_m:.4f}m) in {time.perf_counter() - t0:.2f}s"
     )
 
 

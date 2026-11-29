@@ -69,7 +69,13 @@ export const IB1_SFX_MANIFEST = Object.freeze({
 /**
  * Resolves the canonical IB1 Josh Aker track (track_01..track_11) for any Castle Node or Combat Duel.
  */
-export function resolveIB1MusicTrack({ screen = "EXPLORATION", nodeId = "NODE_01", titanId = null, rigClass = null } = {}) {
+export function resolveIB1MusicTrack({
+  screen = "EXPLORATION",
+  nodeId = "NODE_01",
+  titanId = null,
+  rigClass = null,
+  isMiniboss = false,
+} = {}) {
   if (screen === "TITLE" || screen === "BLOODLINE_CARD") return "track_02";
   if (screen === "PROLOGUE_VOW") return "track_01";
   if (screen === "CREDITS") return "track_11";
@@ -77,13 +83,22 @@ export function resolveIB1MusicTrack({ screen = "EXPLORATION", nodeId = "NODE_01
   if (screen === "COMBAT" || screen === "ARENA_PVP") {
     if (titanId === "titan_07" || titanId === "titan_08") return "track_11"; // Raidriar or Archarin
     if (titanId === "titan_17" || nodeId === "NODE_00" || nodeId === "NODE_10") return "track_10"; // Dark Knight
-    if (["titan_18", "titan_21", "titan_25", "titan_28"].includes(titanId)) return "track_08"; // Deathless Kings & Zero Mech
-    if (rigClass === "RIG_C_DUAL" || titanId === "titan_02" || screen === "ARENA_PVP") return "track_06"; // Blade Master
+    if (
+      isMiniboss ||
+      rigClass === "RIG_D_GIANT" ||
+      rigClass === "RIG_E_MECH" ||
+      ["titan_18", "titan_21", "titan_22", "titan_23", "titan_24", "titan_25", "titan_28"].includes(titanId)
+    ) {
+      return "track_08"; // Deathless Kings, Giants, Minibosses & Zero Mech
+    }
+    if (rigClass === "RIG_C_DUAL" || ["titan_02", "titan_19", "titan_20"].includes(titanId) || screen === "ARENA_PVP") {
+      return "track_06"; // The Blade Master
+    }
     if (nodeId === "NODE_01") return "track_03"; // Guardian of the Gate
     return "track_04"; // Iron and Blood
   }
 
-  // Non-combat Exploration stems
+  // Non-combat Exploration & Store stems
   if (nodeId === "NODE_10" || nodeId === "NODE_11") return "track_09"; // The Tower
   if (nodeId && /^NODE_1[2-8]/.test(nodeId)) return "track_07"; // Dungeon & Subterranean cells
   return "track_05"; // Citadel upper & exterior
@@ -231,6 +246,14 @@ export class WebAudioMixer {
     this.failedUrls = new Set();
     this.activeVoices = [];
     this.musicState = null;
+    this._musicTransitionSeq = 0;
+    this._fadingMusicStates = new Set();
+    this.musicTelemetry = {
+      transitionsCompleted: 0,
+      seamlessContinuations: 0,
+      nodesCreated: 0,
+      nodesDisposed: 0,
+    };
     this.ambienceState = null;
     this._proceduralAmbBuffers = new Map();
     this._foleyNoiseBuf = null;
@@ -413,27 +436,114 @@ export class WebAudioMixer {
     }
   }
 
+  _disposeMusicStateImmediate(stateObj) {
+    if (!stateObj || stateObj._disposed) return;
+    stateObj._disposed = true;
+    if (stateObj.cleanupTimer) {
+      clearTimeout(stateObj.cleanupTimer);
+      stateObj.cleanupTimer = null;
+    }
+    this._fadingMusicStates.delete(stateObj);
+    for (const n of stateObj.nodes || []) {
+      try {
+        n.stop?.();
+      } catch {}
+      try {
+        n.disconnect?.();
+      } catch {}
+      this.musicTelemetry.nodesDisposed += 1;
+    }
+    try {
+      stateObj.gain?.disconnect?.();
+    } catch {}
+  }
+
+  getActiveMusicNodeCount() {
+    let count = 0;
+    if (this.musicState && !this.musicState._disposed) {
+      count += (this.musicState.nodes || []).length;
+    }
+    for (const st of this._fadingMusicStates) {
+      if (!st._disposed) count += (st.nodes || []).length;
+    }
+    return count;
+  }
+
+  /**
+   * Cycle 20: Deterministic 11-Track Dynamic Music State Machine (`transitionMusicForState`).
+   * Guarantees seamless Store/Inventory <-> Exploration continuity and 0 leaked source nodes
+   * across arbitrarily rapid room, duel, miniboss, boss, victory, and credits transitions.
+   */
+  async transitionMusicForState(stateSpec = {}) {
+    const screen = String(stateSpec.screen || stateSpec.phase || "EXPLORATION").toUpperCase();
+    const isStoreOverlay =
+      screen === "CHARACTER_STORE" || screen === "STORE" || screen === "INVENTORY" || screen === "STATS";
+    const explorationStems = new Set(["track_05", "track_07", "track_09"]);
+
+    // Seamless continuity when toggling Store/Inventory from Exploration!
+    if (isStoreOverlay && this.currentTrackId && explorationStems.has(this.currentTrackId)) {
+      this.musicTelemetry.seamlessContinuations += 1;
+      return { trackId: this.currentTrackId, seamless: true };
+    }
+
+    // VICTORY / DEFEAT modals keep current duel/boss stem unless an explicit trackId is requested
+    if ((screen === "VICTORY" || screen === "DEFEAT") && this.currentTrackId && !stateSpec.trackId) {
+      this.musicTelemetry.seamlessContinuations += 1;
+      return { trackId: this.currentTrackId, seamless: true };
+    }
+
+    const targetTrackId =
+      stateSpec.trackId ||
+      resolveIB1MusicTrack({
+        screen: isStoreOverlay ? "EXPLORATION" : screen,
+        nodeId: stateSpec.nodeId || "NODE_01",
+        titanId: stateSpec.titanId || null,
+        rigClass: stateSpec.rigClass || null,
+        isMiniboss: Boolean(stateSpec.isMiniboss),
+      });
+
+    if (this.currentTrackId === targetTrackId && (this.musicState || !this.ctx)) {
+      this.musicTelemetry.seamlessContinuations += 1;
+      return { trackId: targetTrackId, seamless: true };
+    }
+
+    const ok = await this.playMusic(targetTrackId, {
+      fadeSec: stateSpec.fadeSec ?? 0.65,
+      nodeId: stateSpec.nodeId || null,
+      zone: stateSpec.zone || null,
+    });
+    return { trackId: targetTrackId, seamless: false, ok };
+  }
+
   /**
    * Crossfades cleanly into one of the 11 canonical IB1 Josh Aker tracks
    * and cues the matching -24 dB procedural environmental ambience bed.
+   * Hardened against rapid transitions: caps concurrent fading states at <= 1 (`0` leaks).
    */
   async playMusic(trackId, { fadeSec = 0.80, nodeId = null, zone = null } = {}) {
     const spec = IB1_MUSIC_TRACKS[trackId];
     if (!spec) return false;
     this.setAmbienceZone(resolveIB1AmbienceZone({ zone, nodeId, trackId }), { fadeSec });
-    if (this.currentTrackId === trackId && this.musicState) return true;
+    if (this.currentTrackId === trackId && this.musicState && !this.musicState._disposed) {
+      this.musicTelemetry.seamlessContinuations += 1;
+      return true;
+    }
 
-    this.stopMusic(fadeSec);
+    const seq = ++this._musicTransitionSeq;
+    this._retireCurrentMusicForCrossfade(fadeSec);
     this.currentTrackId = trackId;
+    this.musicTelemetry.transitionsCompleted += 1;
     if (!this.ctx) return true;
 
     const buffer = await this._loadBuffer(spec.url);
-    if (this.currentTrackId !== trackId) return false; // Superseded during async fetch
+    if (seq !== this._musicTransitionSeq || this.currentTrackId !== trackId) {
+      return false; // Superseded during async fetch — spawn 0 orphan nodes!
+    }
 
     const now = this.ctx.currentTime;
     const trackGain = this.ctx.createGain();
-    trackGain.gain.setValueAtTime(0.0001, now);
-    trackGain.gain.linearRampToValueAtTime(1.0, now + Math.max(0.05, fadeSec));
+    trackGain.gain.setValueAtTime?.(0.0001, now);
+    trackGain.gain.linearRampToValueAtTime?.(1.0, now + Math.max(0.04, fadeSec));
     trackGain.connect(this.musicFilter);
 
     if (buffer) {
@@ -442,7 +552,8 @@ export class WebAudioMixer {
       src.loop = spec.loop;
       src.connect(trackGain);
       src.start(now);
-      this.musicState = { trackId, gain: trackGain, nodes: [src] };
+      this.musicTelemetry.nodesCreated += 1;
+      this.musicState = { trackId, gain: trackGain, nodes: [src], _disposed: false, cleanupTimer: null };
     } else {
       // Musical cello/cathedral fifth drone fallback when .m4a is not yet built on disk
       const osc1 = this.ctx.createOscillator();
@@ -462,33 +573,56 @@ export class WebAudioMixer {
       subGain.connect(trackGain);
       osc1.start(now);
       osc2.start(now);
-      this.musicState = { trackId, gain: trackGain, nodes: [osc1, osc2] };
+      this.musicTelemetry.nodesCreated += 2;
+      this.musicState = { trackId, gain: trackGain, nodes: [osc1, osc2], _disposed: false, cleanupTimer: null };
     }
     return true;
   }
 
-  stopMusic(fadeSec = 0.50) {
-    if (!this.musicState) {
-      this.currentTrackId = null;
-      return;
+  _retireCurrentMusicForCrossfade(fadeSec = 0.50) {
+    // Purge any older crossfading states immediately so concurrent fading states NEVER exceed 1!
+    for (const older of [...this._fadingMusicStates]) {
+      this._disposeMusicStateImmediate(older);
     }
+    if (!this.musicState) return;
     const prev = this.musicState;
     this.musicState = null;
-    this.currentTrackId = null;
-    if (!this.ctx) return;
+
+    if (!this.ctx || fadeSec <= 0.01) {
+      this._disposeMusicStateImmediate(prev);
+      return;
+    }
 
     const now = this.ctx.currentTime;
     try {
-      prev.gain.gain.cancelScheduledValues(now);
-      prev.gain.gain.setValueAtTime(Math.max(0.0001, prev.gain.gain.value), now);
-      prev.gain.gain.linearRampToValueAtTime(0.0001, now + Math.max(0.04, fadeSec));
-      setTimeout(() => {
-        for (const n of prev.nodes) {
-          try { n.stop(); n.disconnect(); } catch {}
-        }
-        try { prev.gain.disconnect(); } catch {}
-      }, Math.ceil(fadeSec * 1000) + 60);
+      prev.gain.gain.cancelScheduledValues?.(now);
+      prev.gain.gain.setValueAtTime?.(Math.max(0.0001, prev.gain.gain.value ?? 1.0), now);
+      prev.gain.gain.linearRampToValueAtTime?.(0.0001, now + Math.max(0.03, fadeSec));
     } catch {}
+
+    this._fadingMusicStates.add(prev);
+    const timer = setTimeout(() => {
+      this._disposeMusicStateImmediate(prev);
+    }, Math.ceil(fadeSec * 1000) + 40);
+    timer?.unref?.();
+    prev.cleanupTimer = timer;
+  }
+
+  stopMusic(fadeSec = 0.50) {
+    this._musicTransitionSeq += 1;
+    this.currentTrackId = null;
+    if (fadeSec <= 0.01 || !this.ctx) {
+      for (const older of [...this._fadingMusicStates]) {
+        this._disposeMusicStateImmediate(older);
+      }
+      if (this.musicState) {
+        const prev = this.musicState;
+        this.musicState = null;
+        this._disposeMusicStateImmediate(prev);
+      }
+      return;
+    }
+    this._retireCurrentMusicForCrossfade(fadeSec);
   }
 
   /**

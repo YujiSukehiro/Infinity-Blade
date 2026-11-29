@@ -1770,6 +1770,167 @@ export function tryActivateDungeonObelisk(ownedItemIds = []) {
   };
 }
 
+/**
+ * Evaluates a continuous 4-point Catmull-Rom transition rail across an outgoing castle graph edge
+ * (`sourceNodeId -> targetNodeId`, `tNormalized` in `[0, 1]`), smoothly bridging the source room's
+ * tripod arrival pose through `link.worldAnchor` into the destination room's entry spline!
+ */
+export function evaluateEdgeTransitionRail(sourceNodeId, targetNodeId, tNormalized) {
+  const src = CASTLE_NODES[sourceNodeId];
+  const dst = CASTLE_NODES[targetNodeId];
+  if (!src || !dst) {
+    throw new Error(`Invalid castle edge ${sourceNodeId} -> ${targetNodeId}`);
+  }
+  const link = src.outgoingLinks.find((l) => l.targetNodeId === targetNodeId);
+  if (!link) {
+    throw new Error(`No outgoing link from ${sourceNodeId} to ${targetNodeId}`);
+  }
+
+  const u = Math.max(0, Math.min(1, Number(tNormalized) || 0));
+  const srcEnd = sampleNodeCameraRail(sourceNodeId, 1.0);
+  const dstStart = sampleNodeCameraRail(targetNodeId, 0.0);
+  const anchor = link.worldAnchor || [0, 1.4, -6.0];
+
+  // Construct level-horizon intermediate bridge waypoints preventing vertical pitch gimbal spikes
+  const midEyeA = [
+    srcEnd.position[0] + (anchor[0] - srcEnd.position[0]) * 0.45,
+    srcEnd.position[1] * 0.65 + (anchor[1] + 0.22) * 0.35,
+    srcEnd.position[2] + (anchor[2] - srcEnd.position[2]) * 0.45,
+  ];
+  const midEyeB = [
+    dstStart.position[0] * 0.65 + anchor[0] * 0.35,
+    dstStart.position[1] * 0.70 + (anchor[1] + 0.22) * 0.30,
+    dstStart.position[2] + 2.2,
+  ];
+  const midLookA = [anchor[0], anchor[1] + 0.15, anchor[2] - 3.5];
+  const midLookB = [
+    dstStart.lookAt[0] * 0.7 + anchor[0] * 0.3,
+    dstStart.lookAt[1] * 0.7 + (anchor[1] + 0.15) * 0.3,
+    dstStart.lookAt[2],
+  ];
+
+  const position = evaluateCatmullRom3D([srcEnd.position, midEyeA, midEyeB, dstStart.position], u);
+  const lookAt = evaluateCatmullRom3D([srcEnd.lookAt, midLookA, midLookB, dstStart.lookAt], u);
+  return {
+    sourceNodeId,
+    targetNodeId,
+    linkId: link.id,
+    t: u,
+    position,
+    lookAt,
+    fovDeg: 52,
+  };
+}
+
+/**
+ * Cycle 20 Exhaustive 22-Node Catmull-Rom Camera-Rail & 28-Edge `60 Hz` Continuity Auditor:
+ * Verifies `0` NaN/Infinity transforms, `|dot(camForward, worldUp)| < 0.96` (`0` gimbal flips),
+ * smooth frame-to-frame velocity/heading continuity, and clamped pan gimbal safety across `castle_nodes.json`.
+ */
+export function auditAll22CastleRailsAndEdges60Hz(castleNodesJson = null, { fps = 60 } = {}) {
+  const allNodeIds = Object.keys(CASTLE_NODES);
+  let totalFrames = 0;
+  let nanCount = 0;
+  let gimbalFlipCount = 0;
+  let maxAbsDotWorldUp = 0;
+  let maxPannedAbsDotWorldUp = 0;
+  let minConsecutiveForwardDot = 1.0;
+  let auditedEdges = 0;
+
+  const evalForward = (pos, look) => {
+    for (const v of [...pos, ...look]) {
+      if (typeof v !== 'number' || !Number.isFinite(v)) {
+        nanCount += 1;
+        return null;
+      }
+    }
+    const dx = look[0] - pos[0];
+    const dy = look[1] - pos[1];
+    const dz = look[2] - pos[2];
+    const len = Math.hypot(dx, dy, dz);
+    if (!(len > 0.15) || !Number.isFinite(len)) {
+      nanCount += 1;
+      return null;
+    }
+    const fwd = [dx / len, dy / len, dz / len];
+    const absUp = Math.abs(fwd[1]);
+    if (absUp > maxAbsDotWorldUp) maxAbsDotWorldUp = absUp;
+    if (absUp >= 0.96) gimbalFlipCount += 1;
+    return fwd;
+  };
+
+  for (const nodeId of allNodeIds) {
+    const node = CASTLE_NODES[nodeId];
+    if (castleNodesJson?.nodes?.[nodeId]) {
+      const jn = castleNodesJson.nodes[nodeId];
+      if ((jn.outgoingLinks || []).length !== node.outgoingLinks.length) {
+        throw new Error(`Outgoing link count mismatch with castle_nodes.json on ${nodeId}`);
+      }
+    }
+
+    const durSec = Math.max(1.0, node.entrySpline?.durationSec || 3.5);
+    const steps = Math.max(60, Math.ceil(durSec * fps));
+    let prevFwd = null;
+
+    for (let i = 0; i <= steps; i += 1) {
+      const t = i / steps;
+      const sample = sampleNodeCameraRail(nodeId, t, t * durSec);
+      totalFrames += 1;
+      const fwd = evalForward(sample.position, sample.lookAt);
+      if (fwd && prevFwd) {
+        const d = prevFwd[0] * fwd[0] + prevFwd[1] * fwd[1] + prevFwd[2] * fwd[2];
+        if (d < minConsecutiveForwardDot) minConsecutiveForwardDot = d;
+      }
+      prevFwd = fwd;
+    }
+
+    // Verify pan-limit extremes ('walk', 'idle', 'inspect') never push pitched forward vector into gimbal lock!
+    const endSample = sampleNodeCameraRail(nodeId, 1.0);
+    const baseFwd = evalForward(endSample.position, endSample.lookAt);
+    if (baseFwd) {
+      const basePitchRad = Math.asin(Math.max(-1, Math.min(1, baseFwd[1])));
+      for (const mode of ['walk', 'idle', 'inspect']) {
+        for (const rawPitch of [-89, 89]) {
+          const clamped = clampNodeLookPan(nodeId, mode, 180, rawPitch);
+          const totalPitchRad = basePitchRad + (clamped.pitchDeg * Math.PI) / 180;
+          const pannedAbsDotUp = Math.abs(Math.sin(totalPitchRad));
+          if (pannedAbsDotUp > maxPannedAbsDotWorldUp) maxPannedAbsDotWorldUp = pannedAbsDotUp;
+          if (pannedAbsDotUp >= 0.96) gimbalFlipCount += 1;
+        }
+      }
+    }
+
+    // Step every outgoing edge transition rail at 60 Hz (`t = 0.00..1.00`, 2.0s transition = 120 steps)
+    for (const link of node.outgoingLinks) {
+      auditedEdges += 1;
+      let prevEdgeFwd = null;
+      const edgeSteps = Math.max(60, Math.ceil(2.0 * fps));
+      for (let s = 0; s <= edgeSteps; s += 1) {
+        const u = s / edgeSteps;
+        const edgeSample = evaluateEdgeTransitionRail(nodeId, link.targetNodeId, u);
+        totalFrames += 1;
+        const efwd = evalForward(edgeSample.position, edgeSample.lookAt);
+        if (efwd && prevEdgeFwd) {
+          const d = prevEdgeFwd[0] * efwd[0] + prevEdgeFwd[1] * efwd[1] + prevEdgeFwd[2] * efwd[2];
+          if (d < minConsecutiveForwardDot) minConsecutiveForwardDot = d;
+        }
+        prevEdgeFwd = efwd;
+      }
+    }
+  }
+
+  return {
+    nodesStepped: allNodeIds.length,
+    edgesStepped: auditedEdges,
+    totalFramesStepped: totalFrames,
+    nanCount,
+    gimbalFlipCount,
+    maxAbsDotWorldUp: Number(maxAbsDotWorldUp.toFixed(4)),
+    maxPannedAbsDotWorldUp: Number(maxPannedAbsDotWorldUp.toFixed(4)),
+    minConsecutiveForwardDot: Number(minConsecutiveForwardDot.toFixed(4)),
+  };
+}
+
 export const CASTLE_NODES_CATALOG = Object.freeze({
   schemaVersion: '1.0.0',
   gameTitle: 'Infinity Blade (2010, v1.0-v1.4)',

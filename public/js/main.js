@@ -114,6 +114,11 @@ import {
   resolveBossEnrageAuraState,
   classifyShieldMaterial,
   HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
+  GIANT_WEAPON_STAGES,
+  GIANT_DISARM_EVENTS,
+  getGiantWeaponStage,
+  DUAL_WIELD_RHYTHM_FAIRNESS_SPEC,
+  buildDualWieldTwinCombo,
   classifyTitanStrikeFloorTier,
   computeHumanPlayableWindupFloorSec,
   PERFECT_PARRY_RIPOSTE_SPEC,
@@ -150,6 +155,11 @@ export {
   CANONICAL_SIX_ELEMENTS,
   normalizeCombatElementType,
   HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
+  GIANT_WEAPON_STAGES,
+  GIANT_DISARM_EVENTS,
+  getGiantWeaponStage,
+  DUAL_WIELD_RHYTHM_FAIRNESS_SPEC,
+  buildDualWieldTwinCombo,
   classifyTitanStrikeFloorTier,
   computeHumanPlayableWindupFloorSec,
   COMBO_ESCALATION_SPARK_COUNTS,
@@ -276,6 +286,12 @@ export function createProceduralFallbackParsedGLB(label = 'fallback') {
     Intro_Taunt_Ealoseum: 1.50,
     Titan_Shield_Bash_Kick: 1.38,
     Titan_Unblockable_Sky_Cleave: 1.62,
+    Giant_Pillar_Sweep: 1.54,
+    Giant_Foot_Stomp: 1.36,
+    Giant_Bear_Grab: 1.58,
+    Dual_Cross_Scissor: 1.18,
+    Dual_Whirlwind: 1.24,
+    Jester_Owl_Spin_Flip: 1.28,
   };
   const clipNames = [
     'Idle_Combat', 'Idle_Exploration', 'Idle_Store_Portrait',
@@ -293,8 +309,8 @@ export function createProceduralFallbackParsedGLB(label = 'fallback') {
     'Parry_Deflect', 'Parry_Left', 'Parry_Right', 'Stepback_Retreat',
     'Titan_Shield_Bash_Kick', 'Titan_Unblockable_Sky_Cleave',
     'Attack_Shield_Bash', 'Attack_Kick_Roundhouse', 'Attack_Punch_Backhand',
-    'Giant_Foot_Stomp', 'Giant_Pillar_Sweep', 'Giant_Overhead_Smash',
-    'Dual_Cross_Scissor', 'GodKing_Infinity_Flurry',
+    'Giant_Foot_Stomp', 'Giant_Pillar_Sweep', 'Giant_Overhead_Smash', 'Giant_Bear_Grab',
+    'Dual_Cross_Scissor', 'Dual_Whirlwind', 'Jester_Owl_Spin_Flip', 'GodKing_Infinity_Flurry',
     'Raidriar_Helio_Tempest', 'ZeroMech_Hydraulic_Slam', 'Archarin_Mirror_Fury',
     'Dizzy_Stun_Open', 'Blade_Clash_Loop', 'Clash_Strain_Loop', 'Super_Activation',
     'Magic_Cast_Rune', 'Hit_React', 'Hit_React_Light', 'Hit_React_Left', 'Hit_React_Right', 'Hit_React_Heavy', 'Death_Collapse',
@@ -406,6 +422,11 @@ export class HeadlessSceneRenderer {
   }
 
   setShieldDamageRatio() {}
+  setTitanWeaponStage(stage = 'CLUB') {
+    const norm = String(stage || 'CLUB').trim().toUpperCase();
+    this.titanWeaponStage = norm;
+    return norm;
+  }
   setStoreZoomMode(mode = 'HERO') {
     const norm = String(mode || 'HERO').trim().toUpperCase().startsWith('FULL')
       ? 'FULL_BODY'
@@ -808,6 +829,11 @@ export function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
   const rig = dbTitan?.rigClass || dbTitan?.rig || 'RIG_A_KNIGHT';
   const candidates = [];
 
+  const customClip = swing.animClip || swing.dualClipName || null;
+  if (customClip) {
+    candidates.push(customClip);
+  }
+
   const bigMoveCandidates = resolveTitanBigMoveCandidates(swing, dbTitan);
   if (bigMoveCandidates) {
     candidates.push(...bigMoveCandidates);
@@ -815,7 +841,9 @@ export function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
     candidates.push('Attack_Shield_Bash', 'Titan_Shield_Bash_Kick', 'Block_Impact', 'Slash_L2R');
   } else if (cat === 'FOOT_STOMP') {
     candidates.push('Giant_Foot_Stomp', 'Titan_Shield_Bash_Kick', 'Attack_Kick_Roundhouse', 'Slash_U2D');
-  } else if (cat === 'BODY_PUNCH' || cat === 'BODY_PUNCH_SWEEP' || cat === 'GRAB_BITE') {
+  } else if (cat === 'GRAB_BITE') {
+    candidates.push('Giant_Bear_Grab', 'Attack_Punch_Backhand', 'Combo_Finish_Heavy', 'Slash_R2L');
+  } else if (cat === 'BODY_PUNCH' || cat === 'BODY_PUNCH_SWEEP') {
     candidates.push('Attack_Punch_Backhand', 'Combo_Finish_Heavy', 'Slash_R2L');
   } else {
     const travel = extractSwingTravelKey(swing);
@@ -836,10 +864,12 @@ export function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
       } else if (rig === 'RIG_D_GIANT') {
         candidates.push('Giant_Overhead_Smash', 'Giant_Pillar_Sweep', 'Combo_Finish_Heavy');
       } else if (rig === 'RIG_C_DUAL') {
-        candidates.push('Dual_Cross_Scissor', 'Combo_Finish_Heavy');
+        candidates.push('Dual_Cross_Scissor', 'Dual_Whirlwind', 'Combo_Finish_Heavy');
       } else if (travel === 'D' || travel === 'CENTER') {
         candidates.push('Combo_Finish_Heavy');
       }
+    } else if (rig === 'RIG_C_DUAL' && swing.isTwinFollowup) {
+      candidates.push('Dual_Cross_Scissor', 'Dual_Whirlwind');
     }
 
     switch (travel) {
@@ -1430,11 +1460,19 @@ export class InfinityBladeGame {
     return titanInst;
   }
 
+  getGiantWeaponStage() {
+    if (this.combatFSM) return this.combatFSM.getGiantWeaponStage();
+    return this._lastGiantWeaponStage || GIANT_WEAPON_STAGES.CLUB;
+  }
+
   async _syncTitanWeaponAttachment(titanInst, dbTitan, disarmStage = 0) {
     if (!titanInst || !dbTitan) return;
 
-    // Giant 1st & 2nd Weapon Disarm `.glb` Swap (`Club -> wpn_giant_trunk/pillar -> Bare-Handed`)!
+    // Giant 1st & 2nd Weapon Disarm `.glb` Swap (`CLUB -> PILLAR -> UNARMED`)!
     if (dbTitan.rigClass === 'RIG_D_GIANT' && dbTitan.id !== 'titan_25') {
+      const weaponStage = getGiantWeaponStage(disarmStage);
+      this._lastGiantWeaponStage = weaponStage;
+      this.renderer?.setTitanWeaponStage?.(weaponStage);
       if (disarmStage === 0) {
         const wpnId = dbTitan.equipment?.weaponId || 'wpn_giant_club';
         const wpnPath = ITEMS_BY_ID[wpnId]?.modelPath || `assets/models/equipment/${wpnId}.glb`;
@@ -1445,10 +1483,14 @@ export class InfinityBladeGame {
         const trunkAsset = await this._safeLoadGLB(`assets/models/equipment/${stage1Prop}.glb`);
         titanInst.attachEquipment('weapon', new GLTFInstance(trunkAsset));
       } else {
-        // Stage 2 Bare-Handed Brawler: detach weapon completely!
+        // Stage 2 Bare-Handed Brawler (`UNARMED`): detach weapon completely!
         titanInst.attachEquipment('weapon', null);
       }
       return;
+    }
+    if (dbTitan.rigClass === 'RIG_D_GIANT' && dbTitan.id === 'titan_25') {
+      this._lastGiantWeaponStage = GIANT_WEAPON_STAGES.CLUB;
+      this.renderer?.setTitanWeaponStage?.(GIANT_WEAPON_STAGES.CLUB);
     }
 
     // Dual-Wield Acrobat / Blademaster Titans (`RIG_C_DUAL`: Assassin, Wood Jester, Plated Sorok, Kuero):
@@ -2220,10 +2262,12 @@ export class InfinityBladeGame {
 
     const dbTitan = getTitanById(encSpec.titanId) || getTitanById('titan_09');
     const rigClass = dbTitan?.rigClass || 'RIG_A_KNIGHT';
-    const chainIds = [
+    const rawChainIds = [
       ...(dbTitan?.combatProfile?.normalChains || ['A1']),
       ...(dbTitan?.combatProfile?.furyChains || []),
+      ...(rigClass === 'RIG_D_GIANT' && encSpec.titanId !== 'titan_25' ? ['D1', 'D2', 'D3'] : []),
     ];
+    const chainIds = [...new Set(rawChainIds)];
     const resolvedChains = chainIds
       .map((cid) => ATTACK_CHAINS[cid])
       .filter(Boolean);
@@ -3756,12 +3800,26 @@ export class InfinityBladeGame {
         break;
       }
 
+      case 'GIANT_DISARM_STAGE_1':
+      case 'GIANT_DISARM_STAGE_2': {
+        if (evt.emittedStageCompanion) break;
+        const fallbackStage = evt.type === 'GIANT_DISARM_STAGE_1' ? 1 : 2;
+        const wStage = evt.weaponStage || getGiantWeaponStage(fallbackStage);
+        this._lastGiantWeaponStage = wStage;
+        this.renderer?.setTitanWeaponStage?.(wStage);
+        this._syncTitanWeaponAttachment(this.sceneActors.titan, dbTitan, fallbackStage);
+        break;
+      }
+
       case 'GIANT_DISARM_STAGE':
       case 'GIANT_WEAPON_DISARMED': {
         if (evt.type === 'GIANT_WEAPON_DISARMED' && evt.emittedStageCompanion) {
           break;
         }
         const stage = evt.newDisarmStage ?? 1;
+        const weaponStage = evt.weaponStage || getGiantWeaponStage(stage);
+        this._lastGiantWeaponStage = weaponStage;
+        this.renderer?.setTitanWeaponStage?.(weaponStage);
         const resolvedTitanId = dbTitan?.id || evt.titanId || this.combatFSM?.titan?.id || '';
         const isPillarGiant = resolvedTitanId === 'titan_24' || evt.backupWeaponKind === 'UPROOTED_PILLAR';
         const disarmSubText =

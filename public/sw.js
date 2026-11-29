@@ -85,6 +85,8 @@ const CORE_SHELL_ASSETS = [
   "./js/ui/title_screen.js",
   "./js/ui/ui_manager.js",
   "./js/ui/victory_defeat_modals.js",
+  "./js/world/castle_graph.js",
+  "./js/world/cutscene_director.js",
   "./js/world/exploration_controller.js",
   "./js/world/save_system.js",
   "./assets/ui/app_icon_180.png",

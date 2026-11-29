@@ -2920,6 +2920,106 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   assert.equal(finalSummary.multiplayerMatchesWon, 1);
 });
 
+test('19. Cycle 20 Exhaustive 22-Node Camera-Rail & 18-Cutscene 60 Hz Frame-by-Frame NaN, Gimbal (<0.96) & 33-VO Unclipped Tail-Margin (>=0.25s) Continuity Gate', async () => {
+  const {
+    auditAll22CastleRailsAndEdges60Hz,
+    evaluateEdgeTransitionRail,
+  } = await import('../public/js/world/castle_graph.js');
+  const {
+    MIN_VO_TAIL_MARGIN_SEC,
+    auditAll18Cutscenes60HzContinuity,
+  } = await import('../public/js/world/cutscene_director.js');
+
+  const castleNodesJson = JSON.parse(
+    fs.readFileSync(path.join(ROOT_DIR, 'public/assets/data/castle_nodes.json'), 'utf8')
+  );
+  const voiceLinesJson = JSON.parse(
+    fs.readFileSync(path.join(ROOT_DIR, 'public/assets/data/voice_lines.json'), 'utf8')
+  );
+
+  // Parse physical ISO-BMFF `mvhd` media duration directly from each `.m4a` file on disk!
+  const readM4aDurationSec = (relAudioPath) => {
+    const buf = fs.readFileSync(path.join(ROOT_DIR, 'public', relAudioPath));
+    for (let i = 0; i + 28 < buf.length; i += 1) {
+      if (buf[i] === 0x6d && buf[i + 1] === 0x76 && buf[i + 2] === 0x68 && buf[i + 3] === 0x64) {
+        const ver = buf[i + 4];
+        if (ver === 0) {
+          const ts = buf.readUInt32BE(i + 16);
+          const dur = buf.readUInt32BE(i + 20);
+          return ts > 0 ? dur / ts : 0;
+        }
+        if (ver === 1) {
+          const ts = buf.readUInt32BE(i + 24);
+          const dur = Number(buf.readBigUInt64BE(i + 28));
+          return ts > 0 ? dur / ts : 0;
+        }
+      }
+    }
+    return 0;
+  };
+
+  // 1) Exhaustive 22-Node Catmull-Rom Entry Splines & 28 Graph-Edge Transition Rails @ 60 Hz
+  const railReport = auditAll22CastleRailsAndEdges60Hz(castleNodesJson, { fps: 60 });
+  assert.equal(railReport.nodesStepped, 22, 'Must step all 22 Castle/Dungeon/Coliseum room camera splines');
+  assert.equal(railReport.edgesStepped, 28, 'Must step all 28 outgoing castle_nodes.json graph edges');
+  assert.ok(railReport.totalFramesStepped > 8_000, `Expected >8,000 60 Hz rail samples, got ${railReport.totalFramesStepped}`);
+  assert.equal(railReport.nanCount, 0, 'Zero NaN/Infinity or zero-length camera vectors allowed on any rail/edge');
+  assert.equal(railReport.gimbalFlipCount, 0, 'Zero gimbal lock spikes (|dot(fwd, up)| >= 0.96) allowed on any rail/edge');
+  assert.ok(
+    railReport.maxAbsDotWorldUp < 0.96,
+    `Max rail |dot(camForward, worldUp)| (${railReport.maxAbsDotWorldUp}) must stay strictly < 0.96`
+  );
+  assert.ok(
+    railReport.maxPannedAbsDotWorldUp < 0.96,
+    `Max pan-clamped |dot(camForward, worldUp)| (${railReport.maxPannedAbsDotWorldUp}) must stay strictly < 0.96`
+  );
+  assert.ok(
+    railReport.minConsecutiveForwardDot > 0.95,
+    `60 Hz rail heading transitions must remain smooth without flips (minDot=${railReport.minConsecutiveForwardDot})`
+  );
+
+  // Spot-check endpoint continuity on NODE_10 -> NODE_11 Throne approach transition rail
+  const edgeStart = evaluateEdgeTransitionRail('NODE_10', 'NODE_11', 0.0);
+  const edgeEnd = evaluateEdgeTransitionRail('NODE_10', 'NODE_11', 1.0);
+  assert.deepEqual(edgeStart.position, sampleNodeCameraRail('NODE_10', 1.0).position);
+  assert.deepEqual(edgeEnd.position, sampleNodeCameraRail('NODE_11', 0.0).position);
+
+  // 2) Exhaustive 18-Cutscene / 57-Beat @ 60 Hz + All 33 VO Unclipped Tail-Margin (`>= 0.25s`) Audit
+  assert.ok(MIN_VO_TAIL_MARGIN_SEC >= 0.25, 'VO tail margin floor must be >= 0.25s');
+  const csReport = await auditAll18Cutscenes60HzContinuity({
+    voiceLinesJson,
+    m4aDurationLookup: (_id, audioPath) => readM4aDurationSec(audioPath),
+    dt: 1 / 60,
+  });
+
+  assert.equal(csReport.cutscenesStepped, 18, 'Must step all 18 canonical cutscenes');
+  assert.equal(csReport.beatsStepped, 57, 'Must step all 57/57 canonical cutscene beats');
+  assert.ok(csReport.totalFramesStepped > 9_500, `Expected >9,500 60 Hz cutscene samples, got ${csReport.totalFramesStepped}`);
+  assert.equal(csReport.nanCount, 0, 'Zero NaN/Infinity transforms allowed across 60 Hz cutscene stepping');
+  assert.equal(csReport.gimbalFlipCount, 0, 'Zero gimbal flips (|dot(fwd, up)| >= 0.96) allowed across all 57 beats');
+  assert.ok(
+    csReport.maxAbsDotWorldUp < 0.96,
+    `Max cutscene |dot(camForward, worldUp)| (${csReport.maxAbsDotWorldUp}) must stay strictly < 0.96`
+  );
+  assert.ok(csReport.minIntraBeatForwardDot > 0.98, 'Intra-beat 60 Hz camera tracking must be ultra-smooth');
+
+  assert.equal(csReport.voiceLinesAudited, 33, 'Must audit all 33/33 voice_lines.json entries');
+  assert.equal(csReport.clippedVoCount, 0, 'Zero Pangean VO lines may clip mid-word');
+  assert.ok(
+    csReport.minJsonTailMarginSec >= 0.25,
+    `Every VO beat must maintain >= 0.25s tail margin over voice_lines.json duration (got ${csReport.minJsonTailMarginSec}s)`
+  );
+  assert.ok(
+    csReport.minM4aTailMarginSec >= 0.25,
+    `Every VO beat must maintain >= 0.25s tail margin over physical .m4a duration (got ${csReport.minM4aTailMarginSec}s)`
+  );
+  assert.ok(
+    csReport.minRemainingSceneMarginSec >= 0.25,
+    `Every VO line must finish >= 0.25s before cutscene completion (got ${csReport.minRemainingSceneMarginSec}s)`
+  );
+});
+
+
 
 
 

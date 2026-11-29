@@ -1,7 +1,7 @@
 {
   "sharedClipCount": 169,
   "characterGlbCount": 37,
-  "totalAnimationsAudited": 2637,
+  "totalAnimationsAudited": 2642,
   "sharedSummary": {
     "file": "forge_shared_clips.glb",
     "clipCount": 169,
@@ -1008,7 +1008,7 @@
     },
     "Dual_Cross_Scissor": {
       "duration": 1.32,
-      "maxOmegaRadS": 27.328,
+      "maxOmegaRadS": 25.592,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
@@ -1022,7 +1022,7 @@
     },
     "Dual_Flurry_L2R": {
       "duration": 1.18,
-      "maxOmegaRadS": 29.707,
+      "maxOmegaRadS": 28.38,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
@@ -1035,8 +1035,8 @@
       "heavySpineTorqueDeg": null
     },
     "Jester_Owl_Spin_Flip": {
-      "duration": 1.38,
-      "maxOmegaRadS": 29.713,
+      "duration": 1.44,
+      "maxOmegaRadS": 27.169,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null

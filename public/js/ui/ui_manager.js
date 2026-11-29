@@ -101,6 +101,13 @@ export class UIManager {
       this.showLockedChestToast(payload?.message || "REQUIRES SKELETON KEY");
     });
 
+    // Cycle 20: Sync Bloodline-1 Coaching Hints toggle across Store OPTIONS & Combat PAUSE
+    this.on("SET_COACHING_HINTS", (payload) => {
+      const enabled = Boolean(payload?.enabled);
+      this.combatHUD?.update?.({ coachingHintsEnabled: enabled });
+      this.characterStoreUI?.update?.({ coachingHintsEnabled: enabled });
+    });
+
     return this;
   }
 
@@ -189,13 +196,23 @@ export class UIManager {
     this.activeScreen = screenId;
 
     if (options.autoMusic !== false && this.audio) {
-      const trackId = resolveIB1MusicTrack({
-        screen: screenId,
-        nodeId: options.nodeId || this.explorationHUD.state.nodeId,
-        titanId: options.titanId || null,
-        rigClass: options.rigClass || null,
-      });
-      this.audio.playMusic(trackId);
+      if (typeof this.audio.transitionMusicForState === "function") {
+        this.audio.transitionMusicForState({
+          screen: screenId,
+          nodeId: options.nodeId || this.explorationHUD.state.nodeId,
+          titanId: options.titanId || null,
+          rigClass: options.rigClass || null,
+          isMiniboss: Boolean(options.isMiniboss),
+        });
+      } else {
+        const trackId = resolveIB1MusicTrack({
+          screen: screenId,
+          nodeId: options.nodeId || this.explorationHUD.state.nodeId,
+          titanId: options.titanId || null,
+          rigClass: options.rigClass || null,
+        });
+        this.audio.playMusic(trackId);
+      }
     }
 
     switch (screenId) {
