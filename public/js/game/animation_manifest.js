@@ -53,9 +53,78 @@ export const ANIMATION_MANIFEST = Object.freeze({
     loop: true,
     fallbacks: Object.freeze(['Blade_Clash_Loop', 'Block_Idle']),
   }),
+
+  // Bespoke Boss Entrance Choreographies & Standard Taunt Fallback (Cycle 11)
+  Intro_Taunt: Object.freeze({
+    name: 'Intro_Taunt',
+    durationSec: 1.20,
+    loop: false,
+    fallbacks: Object.freeze(['Intro_Taunt', 'Idle_Combat']),
+  }),
+  Intro_Taunt_Raidriar: Object.freeze({
+    name: 'Intro_Taunt_Raidriar',
+    titanId: 'titan_07',
+    durationSec: 1.52,
+    loop: false,
+    fallbacks: Object.freeze(['Intro_Taunt_Raidriar', 'Intro_Taunt', 'Idle_Combat']),
+  }),
+  Intro_Taunt_ZeroMech: Object.freeze({
+    name: 'Intro_Taunt_ZeroMech',
+    titanId: 'titan_28',
+    durationSec: 1.56,
+    loop: false,
+    fallbacks: Object.freeze(['Intro_Taunt_ZeroMech', 'Intro_Taunt', 'Idle_Combat']),
+  }),
+  Intro_Taunt_Gortoel: Object.freeze({
+    name: 'Intro_Taunt_Gortoel',
+    titanId: 'titan_25',
+    durationSec: 1.50,
+    loop: false,
+    fallbacks: Object.freeze(['Intro_Taunt_Gortoel', 'Intro_Taunt', 'Idle_Combat']),
+  }),
+  Intro_Taunt_Kuero: Object.freeze({
+    name: 'Intro_Taunt_Kuero',
+    titanId: 'titan_21',
+    durationSec: 1.46,
+    loop: false,
+    fallbacks: Object.freeze(['Intro_Taunt_Kuero', 'Intro_Taunt', 'Idle_Combat']),
+  }),
+  Intro_Taunt_Ealoseum: Object.freeze({
+    name: 'Intro_Taunt_Ealoseum',
+    titanId: 'titan_18',
+    durationSec: 1.50,
+    loop: false,
+    fallbacks: Object.freeze(['Intro_Taunt_Ealoseum', 'Intro_Taunt', 'Idle_Combat']),
+  }),
 });
 
 export const CLASH_STRAIN_CLIP_CANDIDATES = ANIMATION_MANIFEST.Clash_Strain_Loop.fallbacks;
+
+export const BOSS_INTRO_TAUNT_BY_TITAN_ID = Object.freeze({
+  titan_07: 'Intro_Taunt_Raidriar',
+  titan_28: 'Intro_Taunt_ZeroMech',
+  titan_25: 'Intro_Taunt_Gortoel',
+  titan_21: 'Intro_Taunt_Kuero',
+  titan_18: 'Intro_Taunt_Ealoseum',
+});
+
+/**
+ * Resolves ordered boss entrance animation clip candidates for a given Titan ID or spec,
+ * prioritizing the 5 bespoke Cycle 11 Deathless/Mech intros with graceful fallback to
+ * `'Intro_Taunt'` and `'Idle_Combat'`.
+ */
+export function resolveBossIntroTauntCandidates(titanOrId) {
+  const titanId = String(
+    typeof titanOrId === 'string'
+      ? titanOrId
+      : titanOrId?.id || titanOrId?.titanId || ''
+  ).trim();
+  const bespokeClip = BOSS_INTRO_TAUNT_BY_TITAN_ID[titanId];
+  if (bespokeClip && ANIMATION_MANIFEST[bespokeClip]) {
+    return ANIMATION_MANIFEST[bespokeClip].fallbacks;
+  }
+  return ANIMATION_MANIFEST.Intro_Taunt.fallbacks;
+}
 
 /**
  * Resolves ordered clip candidates (`Hit_React_Left` / `Hit_React_Right` / `Hit_React_Heavy`)

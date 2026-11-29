@@ -3177,7 +3177,8 @@ def get_clip_mapping_for_rig(
         "Combo_Finish_Mega": ("shared", "v5_combo_finish_mega"),
         "Combo_Finish_Ultra": ("shared", "v5_combo_finish_ultra"),
         "Super_Strike": ("shared", "v5_super_strike"),
-        "Stab_Thrust": ("shared", "sab_light_3"),  # +28cm fencing lunge + whip-snap thrust!
+        "Stab_Thrust": ("shared", "v5_stab_thrust"),
+        "Attack_Stab": ("shared", "v5_stab_thrust"),
         "Dodge_Left": ("shared", "strafe_left"),
         "Dodge_Right": ("shared", "strafe_right"),
         "Block_Idle": ("shared", "guard_loop"),
@@ -3232,6 +3233,11 @@ def get_clip_mapping_for_rig(
         m["Raidriar_Helio_Tempest"] = ("shared", "v5_raidriar_helio_tempest")
         m["ZeroMech_Hydraulic_Slam"] = ("shared", "v5_zeromech_hydraulic_slam")
         m["Archarin_Mirror_Fury"] = ("shared", "v5_archarin_mirror_fury")
+        m["Intro_Taunt_Raidriar"] = ("shared", "v5_intro_taunt_raidriar")
+        m["Intro_Taunt_ZeroMech"] = ("shared", "v5_intro_taunt_zeromech")
+        m["Intro_Taunt_Gortoel"] = ("shared", "v5_intro_taunt_gortoel")
+        m["Intro_Taunt_Kuero"] = ("shared", "v5_intro_taunt_kuero")
+        m["Intro_Taunt_Ealoseum"] = ("shared", "v5_intro_taunt_ealoseum")
 
     if has_sovereign_clips:
         sov_overrides = {
@@ -3266,6 +3272,17 @@ def get_clip_mapping_for_rig(
             if "combo_chain_2" in local_clip_names:
                 m["Slash_UR2DL"] = ("local", "combo_chain_2")
                 m["Slash_Diag_UR2DL"] = ("local", "combo_chain_2")
+
+    # Cycle 11 `#234` Item 2.1: Bind bespoke `Intro_Taunt_*` directly to `Intro_Taunt` on each of the 5 named bosses too!
+    boss_intro_map = {
+        "titan_07": "v5_intro_taunt_raidriar",
+        "titan_18": "v5_intro_taunt_ealoseum",
+        "titan_21": "v5_intro_taunt_kuero",
+        "titan_25": "v5_intro_taunt_gortoel",
+        "titan_28": "v5_intro_taunt_zeromech",
+    }
+    if titan_id in boss_intro_map:
+        m["Intro_Taunt"] = ("shared", boss_intro_map[titan_id])
 
     return m
 
@@ -5993,6 +6010,184 @@ def synthesize_v5_diegetic_clips_for_slug(slug: str, shared_cache: Dict[str, Dic
         (0.84, dR_cs_0, dp_cs_0),
     ], preserve_pelvis_xz=True)
 
+    # ==========================================================================
+    # Cycle 11 `#234` Item 2.1 & 2.2:
+    #   A) Coiled Two-Step Fencing `Stab_Thrust` / `Attack_Stab` (`+0.46m` Lead Boot -> `+46°` Impale Pronation Twist -> Rip-Out!)
+    #   B) 5 Bespoke Boss Entrance Clips (`Intro_Taunt_Raidriar`, `Intro_Taunt_ZeroMech`, `Intro_Taunt_Gortoel`,
+    #      `Intro_Taunt_Kuero`, `Intro_Taunt_Ealoseum`)
+    # ==========================================================================
+
+    # A) `Stab_Thrust` / `Attack_Stab` (`1.38s` Coiled Two-Step Fencing Lunge -> `+46°` Hilt-Burying Twist -> Boot-Braced Rip-Out!)
+    dR_st_coil, dp_st_coil = make_combat_action_pose(
+        dp_offset_185=[-0.03, -0.15, -0.07],
+        ank_l_off_185=[0.03, 0.06, 0.25], ank_r_off_185=[-0.04, 0.0, -0.28],
+        yaw_deg=30.0, pitch_deg=10.0, pelvis_yaw_deg=14.0, torso_roll_deg=-6.0, head_yaw_deg=-20.0,
+        wpn_rel_sp3_185=[-0.36, 0.04, 0.18], y_blade=[0.16, 0.44, 0.88], x_edge=[0.96, -0.24, -0.08],
+        pole_r=[-0.90, -0.32, -0.16], shd_rel_sp3_185=[0.28, 0.04, 0.30],
+    )
+    dR_st_impale, dp_st_impale = make_combat_action_pose(
+        dp_offset_185=[0.02, -0.25, 0.20],
+        ank_l_off_185=[0.04, 0.0, 0.46], ank_r_off_185=[-0.04, 0.0, -0.38],
+        yaw_deg=-34.0, pitch_deg=22.0, pelvis_yaw_deg=-14.0, torso_roll_deg=8.0, head_yaw_deg=24.0, head_pitch_deg=-10.0,
+        wpn_rel_sp3_185=[-0.14, 0.05, 0.44], y_blade=[0.14, 0.22, 0.96], x_edge=[0.96, -0.26, -0.08],
+        pole_r=[-0.88, -0.30, 0.18], shd_rel_sp3_185=[0.38, -0.06, 0.14], rear_foot_pitch_deg=10.0,
+    )
+    # Deep hilt-burying `+48°` axial wrist pronation twist around `y_blade` (`x_edge` rotates `+48°` from `[0.96, -0.26]` to `[0.42, +0.88]`!)
+    dR_st_twist, dp_st_twist = make_combat_action_pose(
+        dp_offset_185=[0.03, -0.27, 0.23],
+        ank_l_off_185=[0.04, 0.0, 0.46], ank_r_off_185=[-0.04, 0.0, -0.38],
+        yaw_deg=-38.0, pitch_deg=25.0, pelvis_yaw_deg=-16.0, torso_roll_deg=11.0, head_yaw_deg=26.0, head_pitch_deg=-12.0,
+        wpn_rel_sp3_185=[-0.12, 0.04, 0.46], y_blade=[0.14, 0.20, 0.97], x_edge=[0.42, 0.88, -0.22],
+        pole_r=[-0.86, -0.26, 0.22], shd_rel_sp3_185=[0.38, -0.08, 0.12], rear_foot_pitch_deg=10.0,
+    )
+    dR_st_rip, dp_st_rip = make_combat_action_pose(
+        dp_offset_185=[-0.02, -0.14, -0.04],
+        ank_l_off_185=[0.04, 0.0, 0.34], ank_r_off_185=[-0.04, 0.0, -0.30],
+        yaw_deg=20.0, pitch_deg=-10.0, pelvis_yaw_deg=8.0, torso_roll_deg=-6.0, head_yaw_deg=-12.0, head_pitch_deg=8.0,
+        wpn_rel_sp3_185=[-0.38, 0.14, 0.20], y_blade=[-0.28, 0.62, 0.73], x_edge=[0.88, 0.42, 0.22],
+        pole_r=[-0.90, -0.28, 0.14], shd_rel_sp3_185=[0.32, 0.02, 0.26],
+    )
+    out_clips["v5_stab_thrust"] = bake_keyframed_clip(1.38, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.24, dR_st_coil, dp_st_coil),
+        (0.52, dR_st_impale, dp_st_impale),
+        (0.76, dR_st_twist, dp_st_twist),
+        (1.02, dR_st_rip, dp_st_rip),
+        (1.38, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    # B1) `Intro_Taunt_Raidriar` (`1.88s` — Regal Slow Blade Presentation & `+16°` Sun-Crown Chin Lift)
+    dR_ir_pres, dp_ir_pres = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.03, -0.02],
+        ank_l_off_185=[0.02, 0.0, 0.18], ank_r_off_185=[-0.02, 0.0, -0.20],
+        yaw_deg=-10.0, pitch_deg=-8.0, pelvis_yaw_deg=-6.0, head_yaw_deg=8.0, head_pitch_deg=16.0,
+        wpn_rel_sp3_185=[-0.08, 0.20, 0.36], y_blade=[0.84, 0.46, 0.28], x_edge=[0.28, -0.82, 0.50],
+        pole_r=[-0.82, -0.32, 0.24], shd_rel_sp3_185=[0.36, 0.02, 0.22],
+    )
+    dR_ir_sweep, dp_ir_sweep = make_combat_action_pose(
+        dp_offset_185=[0.01, -0.08, 0.04],
+        ank_l_off_185=[0.03, 0.0, 0.24], ank_r_off_185=[-0.03, 0.0, -0.22],
+        yaw_deg=-22.0, pitch_deg=4.0, pelvis_yaw_deg=-10.0, head_yaw_deg=16.0, head_pitch_deg=12.0,
+        wpn_rel_sp3_185=[-0.44, 0.14, 0.24], y_blade=[-0.62, 0.52, 0.58], x_edge=[0.22, -0.68, 0.70],
+        pole_r=[-0.88, -0.26, 0.16], shd_rel_sp3_185=[0.38, 0.00, 0.22],
+    )
+    out_clips["v5_intro_taunt_raidriar"] = bake_keyframed_clip(1.88, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.56, dR_ir_pres, dp_ir_pres),
+        (1.02, dR_ir_pres, dp_ir_pres),
+        (1.42, dR_ir_sweep, dp_ir_sweep),
+        (1.88, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
+    # B2) `Intro_Taunt_ZeroMech` (`1.92s` — Heavy Hydraulic Crouch Boot-Up -> Twin Arm-Cannon / Blade Lock)
+    dR_iz_boot, dp_iz_boot = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.28, -0.04],
+        ank_l_off_185=[0.06, 0.0, 0.22], ank_r_off_185=[-0.06, 0.0, -0.22],
+        yaw_deg=0.0, pitch_deg=24.0, head_pitch_deg=-20.0,
+        wpn_rel_sp3_185=[-0.38, -0.20, 0.18], y_blade=[-0.22, 0.48, 0.85], x_edge=[0.20, -0.84, 0.50],
+        shd_rel_sp3_185=[0.38, -0.20, 0.18],
+    )
+    dR_iz_surge, dp_iz_surge = make_combat_action_pose(
+        dp_offset_185=[0.0, 0.02, 0.04],
+        ank_l_off_185=[0.06, 0.0, 0.24], ank_r_off_185=[-0.06, 0.0, -0.22],
+        yaw_deg=-6.0, pitch_deg=-14.0, head_pitch_deg=12.0,
+        wpn_rel_sp3_185=[-0.46, 0.22, 0.20], y_blade=[-0.32, 0.88, 0.35], x_edge=[0.20, -0.35, 0.91],
+        shd_rel_sp3_185=[0.46, 0.20, 0.20],
+    )
+    dR_iz_lock, dp_iz_lock = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.14, 0.08],
+        ank_l_off_185=[0.06, 0.0, 0.30], ank_r_off_185=[-0.06, 0.0, -0.26],
+        yaw_deg=-10.0, pitch_deg=10.0, head_yaw_deg=6.0,
+        wpn_rel_sp3_185=[-0.30, 0.08, 0.36], y_blade=[-0.08, 0.56, 0.82], x_edge=[0.20, -0.80, 0.56],
+        shd_rel_sp3_185=[0.30, 0.08, 0.36],
+    )
+    out_clips["v5_intro_taunt_zeromech"] = bake_keyframed_clip(1.92, [
+        (0.00, dR_gi_0, dp_gi_0),
+        (0.44, dR_iz_boot, dp_iz_boot),
+        (0.90, dR_iz_surge, dp_iz_surge),
+        (1.28, dR_iz_lock, dp_iz_lock),
+        (1.50, dR_iz_lock, dp_iz_lock),
+        (1.92, dR_gi_0, dp_gi_0),
+    ], preserve_pelvis_xz=True)
+
+    # B3) `Intro_Taunt_Gortoel` (`1.96s` — Crossed QIP Wrist Shackles -> Ferocious Overhead Chain-Snap Roar!)
+    dR_ig_bind, dp_ig_bind = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.26, -0.04],
+        ank_l_off_185=[0.06, 0.0, 0.22], ank_r_off_185=[-0.06, 0.0, -0.24],
+        yaw_deg=6.0, pitch_deg=22.0, head_pitch_deg=-16.0,
+        wpn_rel_sp3_185=[0.08, 0.04, 0.34], y_blade=[0.58, 0.68, 0.45], x_edge=[0.68, -0.62, 0.39],
+        pole_r=[-0.80, -0.35, 0.25], shd_rel_sp3_185=[-0.06, 0.06, 0.34],
+    )
+    dR_ig_snap, dp_ig_snap = make_combat_action_pose(
+        dp_offset_185=[0.0, 0.02, 0.10],
+        ank_l_off_185=[0.07, 0.0, 0.32], ank_r_off_185=[-0.07, 0.0, -0.28],
+        yaw_deg=-8.0, pitch_deg=-24.0, head_pitch_deg=22.0,
+        wpn_rel_sp3_185=[-0.48, 0.44, 0.12], y_blade=[-0.38, 0.88, 0.28], x_edge=[0.20, -0.28, 0.94],
+        pole_r=[-0.88, -0.10, 0.38], shd_rel_sp3_185=[0.48, 0.42, 0.12],
+    )
+    out_clips["v5_intro_taunt_gortoel"] = bake_keyframed_clip(1.96, [
+        (0.00, dR_gi_0, dp_gi_0),
+        (0.46, dR_ig_bind, dp_ig_bind),
+        (0.92, dR_ig_snap, dp_ig_snap),
+        (1.30, dR_ig_snap, dp_ig_snap),
+        (1.96, dR_gi_0, dp_gi_0),
+    ], preserve_pelvis_xz=True)
+
+    # B4) `Intro_Taunt_Kuero` (`1.76s` — Dual-Blade Inverted X-Draw & Predatory Low Assassin Crouch!)
+    dR_ik_xdraw, dp_ik_xdraw = make_dual_blade_pose(
+        dp_offset_185=[0.0, -0.06, -0.02],
+        ank_l_off_185=[0.04, 0.0, 0.20], ank_r_off_185=[-0.04, 0.0, -0.20],
+        yaw_deg=0.0, pitch_deg=-6.0,
+        wpn_r_185=[0.12, 0.18, 0.30], y_blade_r=[-0.68, 0.64, 0.36], x_edge_r=[-0.42, -0.68, 0.60],
+        wpn_l_185=[-0.12, 0.18, 0.30], y_blade_l=[0.68, 0.64, 0.36], x_edge_l=[0.42, -0.68, 0.60],
+    )
+    dR_ik_crouch, dp_ik_crouch = make_dual_blade_pose(
+        dp_offset_185=[0.0, -0.26, 0.12],
+        ank_l_off_185=[0.05, 0.0, 0.40], ank_r_off_185=[-0.05, 0.0, -0.34],
+        yaw_deg=-10.0, pitch_deg=24.0, pelvis_yaw_deg=-8.0,
+        wpn_r_185=[-0.46, -0.06, 0.26], y_blade_r=[-0.76, 0.28, 0.58], x_edge_r=[0.20, -0.86, 0.47],
+        wpn_l_185=[0.46, -0.04, 0.26], y_blade_l=[0.76, 0.32, 0.56], x_edge_l=[-0.20, -0.86, 0.47],
+    )
+    out_clips["v5_intro_taunt_kuero"] = bake_keyframed_clip(1.76, [
+        (0.00, dR_du_0, dp_du_0),
+        (0.42, dR_ik_xdraw, dp_ik_xdraw),
+        (0.88, dR_ik_crouch, dp_ik_crouch),
+        (1.22, dR_ik_crouch, dp_ik_crouch),
+        (1.76, dR_du_0, dp_du_0),
+    ], preserve_pelvis_xz=True)
+
+    # B5) `Intro_Taunt_Ealoseum` (`1.84s` — Double Chest-Pound Colossus Salute & Arena Conqueror Roar!)
+    dR_ie_hit, dp_ie_hit = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.16, 0.02],
+        ank_l_off_185=[0.05, 0.0, 0.24], ank_r_off_185=[-0.05, 0.0, -0.24],
+        yaw_deg=12.0, pitch_deg=8.0, head_pitch_deg=-6.0,
+        wpn_rel_sp3_185=[-0.06, 0.12, 0.28], y_blade=[0.52, 0.82, 0.24], x_edge=[0.80, -0.54, 0.26],
+        pole_r=[-0.84, -0.32, 0.22], shd_rel_sp3_185=[0.36, 0.04, 0.24],
+    )
+    dR_ie_back, dp_ie_back = make_combat_action_pose(
+        dp_offset_185=[0.0, -0.13, 0.0],
+        ank_l_off_185=[0.05, 0.0, 0.24], ank_r_off_185=[-0.05, 0.0, -0.24],
+        yaw_deg=-10.0, pitch_deg=2.0,
+        wpn_rel_sp3_185=[-0.28, 0.16, 0.26], y_blade=[0.18, 0.94, 0.28], x_edge=[0.94, -0.22, 0.26],
+        pole_r=[-0.88, -0.28, 0.20], shd_rel_sp3_185=[0.38, 0.04, 0.22],
+    )
+    dR_ie_roar, dp_ie_roar = make_combat_action_pose(
+        dp_offset_185=[0.02, -0.06, 0.08],
+        ank_l_off_185=[0.06, 0.0, 0.30], ank_r_off_185=[-0.06, 0.0, -0.26],
+        yaw_deg=-18.0, pitch_deg=-16.0, head_yaw_deg=12.0, head_pitch_deg=16.0,
+        wpn_rel_sp3_185=[-0.48, 0.32, 0.16], y_blade=[-0.44, 0.84, 0.31], x_edge=[0.20, -0.32, 0.93],
+        pole_r=[-0.88, -0.16, 0.36], shd_rel_sp3_185=[0.46, 0.18, 0.16],
+    )
+    out_clips["v5_intro_taunt_ealoseum"] = bake_keyframed_clip(1.84, [
+        (0.00, dR_cmb0, dp_cmb0),
+        (0.36, dR_ie_hit, dp_ie_hit),
+        (0.56, dR_ie_back, dp_ie_back),
+        (0.78, dR_ie_hit, dp_ie_hit),
+        (1.18, dR_ie_roar, dp_ie_roar),
+        (1.42, dR_ie_roar, dp_ie_roar),
+        (1.84, dR_cmb0, dp_cmb0),
+    ], preserve_pelvis_xz=True)
+
     return out_clips
 
 
@@ -6094,6 +6289,11 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
         "Raidriar_Helio_Tempest": ("shared", "v5_raidriar_helio_tempest"),
         "ZeroMech_Hydraulic_Slam": ("shared", "v5_zeromech_hydraulic_slam"),
         "Archarin_Mirror_Fury": ("shared", "v5_archarin_mirror_fury"),
+        "Intro_Taunt_Raidriar": ("shared", "v5_intro_taunt_raidriar"),
+        "Intro_Taunt_ZeroMech": ("shared", "v5_intro_taunt_zeromech"),
+        "Intro_Taunt_Gortoel": ("shared", "v5_intro_taunt_gortoel"),
+        "Intro_Taunt_Kuero": ("shared", "v5_intro_taunt_kuero"),
+        "Intro_Taunt_Ealoseum": ("shared", "v5_intro_taunt_ealoseum"),
     })
     for ib_name, (kind, stem) in alias_map.items():
         if stem in shared_cache:

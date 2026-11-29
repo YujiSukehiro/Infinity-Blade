@@ -40,13 +40,17 @@ import {
 } from '../public/js/game/achievements.js';
 
 import {
+  CURRENT_SAVE_SCHEMA_VERSION,
   DARK_MECH_ITEM_IDS,
   DARK_MECH_LOADOUT,
   MAX_SAVE_SLOTS,
+  SAVE_STORAGE_PREFIX,
+  GLOBAL_SETTINGS_KEY,
   STARTER_LOADOUT,
   STARTER_OWNED_ITEMS,
   SaveSystem,
-  createFreshSaveSlot
+  createFreshSaveSlot,
+  sanitizeSaveSlotState,
 } from '../public/js/game/save_system.js';
 
 import {
@@ -72,7 +76,15 @@ import {
   triggerNegativeBloodlineFromPrologue
 } from '../public/js/game/bloodlines.js';
 
-import { computePlayerTotals, xpRequiredForNextLevel } from '../public/js/game/progression_xp.js';
+import {
+  computeBattleGoldDrop,
+  computePlayerTotals,
+  distributeBattleXPToLoadout,
+  getItemMasteryTargetXP,
+  isItemMasteredInCycle,
+  masterItemWithGold,
+  xpRequiredForNextLevel,
+} from '../public/js/game/progression_xp.js';
 import { isItemUnlockedInStore } from '../public/js/data/items_db.js';
 import { parseGLB } from '../public/js/engine/gltf_loader.js';
 import { CameraChoreographer } from '../public/js/engine/camera_rails.js';
@@ -1843,5 +1855,329 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
   assert.ok(mpGame.slot.unlockedAchievements.ach_titan_master, 'Winning 4 rounds as Titan MUST unlock ach_titan_master');
   assert.ok(mpToasts.some((t) => t.title === 'Titan Master'), 'Winning 1v1 match must fire live Titan Master toast');
   mpGame.destroy();
+});
+
+test('15. Cycle 11 50-Bloodline Generational Endurance, NewGame+ (Item^2 / Item^3) Multi-Mastery & 5-Slot Corrupted-Save Self-Healing Gate', async () => {
+  // Verify `public/js/world/save_system.js` barrel re-exports 1:1 with `public/js/game/save_system.js`
+  const worldSaveMod = await import('../public/js/world/save_system.js');
+  assert.equal(worldSaveMod.SaveSystem, SaveSystem);
+  assert.equal(worldSaveMod.CURRENT_SAVE_SCHEMA_VERSION, CURRENT_SAVE_SCHEMA_VERSION);
+
+  const memMap = new Map();
+  const rawBackend = {
+    getItem: (k) => (memMap.has(k) ? memMap.get(k) : null),
+    setItem: (k, v) => memMap.set(String(k), String(v)),
+    removeItem: (k) => memMap.delete(String(k)),
+    clear: () => memMap.clear(),
+  };
+
+  const saveSys = new SaveSystem(rawBackend);
+
+  // Initialize all 5 slots with distinct sentinel lineages to verify strict 5-slot isolation!
+  for (let i = 0; i < MAX_SAVE_SLOTS; i++) {
+    const s = saveSys.getOrCreateSlot(i, `Sentinel Lineage ${i + 1}`);
+    completePrologueNormal(s);
+    s.gold = (i + 1) * 11_111;
+    s.bloodline = i + 1;
+    saveSys.saveSlot(i, s);
+  }
+
+  const walkUpperRouteToThrone = (s) => {
+    for (let idx = 0; idx < MAX_LOOT_UPPER_ROUTE.length; idx++) {
+      const nid = MAX_LOOT_UPPER_ROUTE[idx];
+      if (idx > 0) advanceToCastleNode(s, nid);
+      if (nid !== 'NODE_11' && CASTLE_NODES[nid].encounter) {
+        recordNodeVictory(s, nid);
+      }
+    }
+  };
+
+  const walkDungeonRouteToRebirth = (s) => {
+    if (s.bloodline < 2) {
+      handlePlayerDeath(s); // Ensure Well shortcut (Bloodline >= 2) is open
+    }
+    s.ownedItems = [...new Set([...s.ownedItems, 'wpn_43'])];
+    s.itemProgress.wpn_43.owned = true;
+    s.equipped.weapon = 'wpn_43';
+
+    for (const step of ['NODE_01', 'NODE_02', 'NODE_12', 'NODE_13', 'NODE_14A']) {
+      if (step !== 'NODE_01') advanceToCastleNode(s, step);
+      if (CASTLE_NODES[step].encounter) recordNodeVictory(s, step);
+    }
+    assert.equal(activateObeliskInDungeon(s).unlocked, true);
+    for (const cell of ['NODE_15', 'NODE_16', 'NODE_17']) {
+      advanceToCastleNode(s, cell);
+      recordNodeVictory(s, cell);
+      advanceToCastleNode(s, 'NODE_14A');
+    }
+    advanceToCastleNode(s, 'NODE_18');
+  };
+
+  /* ========================================================================
+   * PART A: 50-Bloodline Generational Endurance (BL 1 -> BL 50) on Slot 0
+   * ======================================================================== */
+  let slot0 = saveSys.loadSlot(0);
+  slot0.gold = 0;
+  slot0.bloodline = 1;
+  beginCastleRun(slot0, { seed: 5001 });
+
+  let prevNode01Level = 0;
+  for (let bl = 1; bl <= 50; bl++) {
+    assert.equal(slot0.bloodline, bl, `Expected Bloodline ${bl}`);
+
+    const enc01 = computeNodeEncounterSpec('NODE_01', slot0);
+    const enc06 = computeNodeEncounterSpec('NODE_06', slot0);
+    const enc11 = computeNodeEncounterSpec('NODE_11', slot0);
+
+    for (const [label, spec] of [['NODE_01', enc01], ['NODE_06', enc06], ['NODE_11', enc11]]) {
+      assert.ok(Number.isFinite(spec.level) && spec.level >= 1, `BL ${bl} ${label} level must be finite >= 1`);
+      assert.ok(Number.isFinite(spec.maxHP) && spec.maxHP > 0, `BL ${bl} ${label} maxHP must be finite > 0`);
+      assert.ok(Number.isFinite(spec.slashDamage) && spec.slashDamage > 0, `BL ${bl} ${label} slashDamage must be finite > 0`);
+    }
+    assert.ok(enc01.level >= prevNode01Level, `NODE_01 Titan level must scale non-decreasingly at BL ${bl}`);
+    prevNode01Level = enc01.level;
+
+    // Simulate genuine battle XP & gold accrual on every generation
+    const xpRes = distributeBattleXPToLoadout(slot0, 850 + bl * 120);
+    const goldDrop = computeBattleGoldDrop({
+      titanLevel: enc06.level,
+      bloodline: bl,
+      ngPlusCycle: slot0.ngPlusCycle,
+    });
+    slot0.gold += goldDrop;
+
+    assert.ok(Number.isFinite(slot0.gold) && slot0.gold >= 0, `BL ${bl} gold must be finite non-negative`);
+    assert.ok(Number.isFinite(slot0.currentLevelXP) && slot0.currentLevelXP >= 0, `BL ${bl} XP must be finite non-negative`);
+    assert.ok(Number.isFinite(xpRes.levelUpSummary.maxHP) && xpRes.levelUpSummary.maxHP >= 600);
+
+    // Persist & reload every 5 Bloodlines to exercise 50-generation serialization round-trips
+    if (bl % 5 === 0) {
+      saveSys.saveSlot(0, slot0);
+      slot0 = saveSys.loadSlot(0);
+    }
+
+    if (bl < 50) {
+      if (bl % 9 === 0) {
+        // Slay Raidriar (Ending B) along full upper castle DAG on BL 9, 18, 27, 36, 45 -> 5x God King kills!
+        walkUpperRouteToThrone(slot0);
+        completeGodKingVictory(slot0);
+      } else if (bl === 10) {
+        // Exercise Ending A ("Join Me") on BL 10
+        walkUpperRouteToThrone(slot0);
+        resolveGodKingMidFightChoice(slot0, 'CHOICE_JOIN_RAIDRIAR');
+      } else {
+        // Generational death & descendant succession
+        handlePlayerDeath(slot0);
+      }
+    }
+  }
+
+  assert.equal(slot0.bloodline, 50, 'Must reach Bloodline 50 cleanly');
+  assert.equal(slot0.godKingKills, 5, 'Must accumulate 5 God King kills across 50-Bloodline climb');
+  assert.ok(slot0.unlockedAchievements.ach_royal_bloodline, 'BL 50 climb must unlock Royal Bloodline');
+  assert.ok(slot0.unlockedAchievements.ach_usurper, '5 God King kills must unlock Usurper');
+
+  // Verify `wpn_01` (Steel Sword) is mastered in Original Game Cycle 0 (`Item^1`, `masteryCount === 1`)
+  if (!isItemMasteredInCycle(slot0, 'wpn_01')) {
+    slot0.gold += 50_000;
+    masterItemWithGold(slot0, 'wpn_01');
+  }
+  assert.equal(isItemMasteredInCycle(slot0, 'wpn_01'), true);
+  assert.equal(slot0.itemProgress.wpn_01.masteryCount, 1, 'Cycle 0 mastery must record masteryCount === 1 (Item^1)');
+  const baseWpn01TargetXP = getItemMasteryTargetXP('wpn_01', 0);
+
+  /* ========================================================================
+   * PART B: Ending C -> NewGame+ Cycle 1 (Item^2) -> NewGame+ Cycle 2 (Item^3)
+   * ======================================================================== */
+  walkDungeonRouteToRebirth(slot0);
+
+  const endC0 = completeRebirthChamberVictory(slot0);
+  assert.equal(endC0.endingCode, 'ENDING_C');
+  assert.equal(slot0.newGamePlusEligible, true);
+
+  const levelBeforeNG1 = slot0.level;
+  const ng1 = startNewGamePlus(slot0);
+  assert.equal(ng1.ngPlusCycle, 1);
+  assert.equal(slot0.ngPlusCycle, 1);
+  assert.equal(slot0.bloodline, 1);
+  assert.equal(slot0.gold, 0, 'NewGame+ Cycle 1 resets gold to 0');
+  assert.equal(slot0.level, levelBeforeNG1, 'NewGame+ Cycle 1 preserves Character Level from BL 50');
+  assert.equal(
+    getItemMasteryTargetXP('wpn_01', 1),
+    baseWpn01TargetXP * 2,
+    'NG+ Cycle 1 (Item^2) mastery XP target must be 2x BaseMasteryXP'
+  );
+  assert.equal(
+    isItemMasteredInCycle(slot0, 'wpn_01'),
+    false,
+    'wpn_01 must reset per-cycle mastery flag for Item^2 re-mastery in NG+ Cycle 1'
+  );
+  assert.equal(slot0.itemProgress.wpn_01.everMastered, true, 'Historical everMastered flag must persist into NG+');
+
+  // Re-master `wpn_01` in NG+ Cycle 1 (`Item^2`) -> must award +1 Skill Point!
+  const spBeforeNG1Master = slot0.unspentSkillPoints;
+  slot0.gold = 200_000;
+  const mResNG1 = masterItemWithGold(slot0, 'wpn_01');
+  assert.equal(mResNG1.ok, true);
+  assert.equal(isItemMasteredInCycle(slot0, 'wpn_01'), true);
+  assert.equal(slot0.itemProgress.wpn_01.masteryCount, 2, 'Re-mastering in NG+ Cycle 1 must reach Item^2 (masteryCount === 2)');
+  assert.ok(
+    slot0.unspentSkillPoints >= spBeforeNG1Master + 1,
+    'Item^2 re-mastery in NG+ Cycle 1 must award at least +1 Skill Point'
+  );
+
+  // Traverse Dungeon in NG+ Cycle 1 -> Ending C -> Enter NewGame+ Cycle 2 (`Item^3`)!
+  walkDungeonRouteToRebirth(slot0);
+  completeRebirthChamberVictory(slot0);
+  const ng2 = startNewGamePlus(slot0);
+  assert.equal(ng2.ngPlusCycle, 2);
+  assert.equal(slot0.ngPlusCycle, 2);
+  assert.ok(ng2.ngPlusStoreItemsUnlocked.includes('wpn_52'), 'NG+ Cycle 2 must unlock Shard (wpn_52)');
+  assert.equal(
+    getItemMasteryTargetXP('wpn_01', 2),
+    baseWpn01TargetXP * 3,
+    'NG+ Cycle 2 (Item^3) mastery XP target must be 3x BaseMasteryXP'
+  );
+  assert.equal(isItemMasteredInCycle(slot0, 'wpn_01'), false, 'wpn_01 must reset for Item^3 re-mastery in NG+ Cycle 2');
+
+  const spBeforeNG2Master = slot0.unspentSkillPoints;
+  slot0.gold = 350_000;
+  const mResNG2 = masterItemWithGold(slot0, 'wpn_01');
+  assert.equal(mResNG2.ok, true);
+  assert.equal(isItemMasteredInCycle(slot0, 'wpn_01'), true);
+  assert.equal(slot0.itemProgress.wpn_01.masteryCount, 3, 'Re-mastering in NG+ Cycle 2 must reach Item^3 (masteryCount === 3)');
+  assert.ok(
+    slot0.unspentSkillPoints >= spBeforeNG2Master + 1,
+    'Item^3 re-mastery in NG+ Cycle 2 must award +1 Skill Point'
+  );
+  saveSys.saveSlot(0, slot0);
+
+  // Verify Slots 1..4 remained 100% isolated during Slot 0's 50-Bloodline + NG+^2 + NG+^3 marathon!
+  for (let i = 1; i < MAX_SAVE_SLOTS; i++) {
+    const untouched = saveSys.loadSlot(i);
+    assert.equal(untouched.slotLabel, `Sentinel Lineage ${i + 1}`);
+    assert.equal(untouched.gold, (i + 1) * 11_111, `Slot ${i} gold must remain strictly isolated`);
+    assert.equal(untouched.bloodline, i + 1, `Slot ${i} bloodline must remain strictly isolated`);
+  }
+
+  /* ========================================================================
+   * PART C: JSON Export/Import & Corrupted localStorage Self-Healing Gate
+   * ======================================================================== */
+  const exportedSlot0 = saveSys.exportSlotJSON(0);
+  assert.ok(typeof exportedSlot0 === 'string' && exportedSlot0.includes('"ngPlusCycle": 2'));
+  const impRes = saveSys.importSlotJSON(2, exportedSlot0);
+  assert.equal(impRes.ok, true);
+  assert.equal(impRes.slot.ngPlusCycle, 2);
+  assert.equal(impRes.slot.itemProgress.wpn_01.masteryCount, 3);
+
+  // Malformed JSON import must fail gracefully without throwing or corrupting Slot 2!
+  const badImp = saveSys.importSlotJSON(2, '{"slot": {"gold": 123, TRUNCATED_GARBAGE');
+  assert.equal(badImp.ok, false);
+  assert.equal(saveSys.loadSlot(2).ngPlusCycle, 2, 'Failed import must leave existing Slot 2 intact');
+
+  // Export full 5-slot backup bundle before injecting severe storage corruption
+  const backupBundle = saveSys.exportAllSlotsBundleJSON();
+  assert.equal(saveSys.importAllSlotsBundleJSON('<<<broken_bundle').ok, false);
+
+  // Inject 4 distinct severe corruptions into Slots 0..3 + Global Settings, leaving Slot 4 as clean control!
+  rawBackend.setItem(`${SAVE_STORAGE_PREFIX}0`, '{"slotIndex":0,"gold":999999,"equipped":{"weapon":"wpn_TRUNCATED');
+  rawBackend.setItem(
+    `${SAVE_STORAGE_PREFIX}1`,
+    JSON.stringify({
+      schemaVersion: 1,
+      slotIndex: 1,
+      prologueCompleted: true,
+      mode: 'InvalidBrokenMode',
+      bloodline: -999,
+      ngPlusCycle: -4,
+      level: -15,
+      gold: -88888,
+      currentLevelXP: 'not_a_number',
+      unspentSkillPoints: -30,
+      allocatedStats: { health: -50, attack: 'NaN', shield: null, magic: 999999999 },
+      equipped: { weapon: 'wpn_deleted_999', shield: 'wpn_01', helmet: 42, armor: null, ring: 'shd_01' },
+      itemProgress: 'corrupted_table',
+      currentNodeId: 'NODE_DOES_NOT_EXIST',
+      currentHP: -500,
+      superMeter: 9999,
+    })
+  );
+  rawBackend.setItem(`${SAVE_STORAGE_PREFIX}2`, '"just_a_primitive_string"');
+  rawBackend.setItem(
+    `${SAVE_STORAGE_PREFIX}3`,
+    JSON.stringify({
+      schemaVersion: 1,
+      prologueCompleted: true,
+      bloodline: 7,
+      gold: 4200,
+      level: 12,
+      // Missing itemProgress, unlockFlags, potions, soulCellsCleared, currentRun
+    })
+  );
+  rawBackend.setItem(GLOBAL_SETTINGS_KEY, '{corrupt_global_settings_json');
+
+  // Verify `loadGlobalSettings()`, `listSlots()`, and `loadSlot(0..4)` NEVER throw and self-heal every slot!
+  const healedSettings = saveSys.loadGlobalSettings();
+  assert.equal(healedSettings.musicVolume, 0.85);
+  assert.equal(healedSettings.dodgeButtonScale, 1.0);
+
+  const listed = saveSys.listSlots();
+  assert.equal(listed.length, MAX_SAVE_SLOTS);
+
+  for (let i = 0; i < MAX_SAVE_SLOTS; i++) {
+    const recovered = saveSys.loadSlot(i);
+    assert.ok(recovered, `Slot ${i} must recover to a valid SaveSlotState`);
+    assert.equal(recovered.schemaVersion, CURRENT_SAVE_SCHEMA_VERSION);
+    assert.ok(Number.isFinite(recovered.gold) && recovered.gold >= 0, `Slot ${i} gold must be finite >= 0`);
+    assert.ok(Number.isFinite(recovered.level) && recovered.level >= 1, `Slot ${i} level must be finite >= 1`);
+    assert.ok(Number.isFinite(recovered.currentLevelXP) && recovered.currentLevelXP >= 0);
+    assert.ok(Number.isFinite(recovered.currentHP) && recovered.currentHP >= 1 && recovered.currentHP <= recovered.maxHP);
+    assert.ok(Boolean(CASTLE_NODES[recovered.currentNodeId]), `Slot ${i} currentNodeId must be valid`);
+    const totals = computePlayerTotals(recovered);
+    assert.ok(Number.isFinite(totals.maxHP) && totals.maxHP >= 600);
+    assert.ok(Number.isFinite(totals.rawPhysicalDamage) && totals.rawPhysicalDamage >= 14);
+  }
+
+  // Verify specific repairs: Slot 1 clamped negative bloodline to -10 & repaired weapon to starter, Slot 3 migrated v1->v2, Slot 4 stayed untouched!
+  const rec1 = saveSys.loadSlot(1);
+  assert.equal(rec1.bloodline, -10);
+  assert.equal(rec1.gold, 0);
+  assert.equal(rec1.equipped.weapon, 'wpn_01');
+  assert.equal(rec1.equipped.ring, null);
+
+  const rec3 = saveSys.loadSlot(3);
+  assert.equal(rec3.bloodline, 7);
+  assert.equal(rec3.gold, 4200);
+  assert.ok(rec3.itemProgress?.wpn_01, 'Legacy v1 Slot 3 must backfill full itemProgress table');
+
+  const rec4 = saveSys.loadSlot(4);
+  assert.equal(rec4.slotLabel, 'Sentinel Lineage 5');
+  assert.equal(rec4.gold, 55_555, 'Control Slot 4 must remain completely uncorrupted');
+  assert.equal(rec4.bloodline, 5);
+
+  // Direct `sanitizeSaveSlotState` check against literal JS `NaN` & `Infinity`
+  const { slot: nanHealed, healed: wasNanHealed } = sanitizeSaveSlotState(
+    {
+      prologueCompleted: true,
+      gold: Number.NaN,
+      level: Number.POSITIVE_INFINITY,
+      currentLevelXP: Number.NEGATIVE_INFINITY,
+      allocatedStats: { health: Number.NaN, attack: -12, shield: Number.POSITIVE_INFINITY, magic: 4 },
+      currentHP: Number.NaN,
+    },
+    0
+  );
+  assert.equal(wasNanHealed, true);
+  assert.equal(nanHealed.gold, 0);
+  assert.equal(nanHealed.level, 1);
+  assert.equal(nanHealed.currentLevelXP, 0);
+  assert.deepEqual(nanHealed.allocatedStats, { health: 0, attack: 0, shield: 0, magic: 4 });
+  assert.ok(Number.isFinite(nanHealed.currentHP) && nanHealed.currentHP === nanHealed.maxHP);
+
+  // Restore full 5-slot backup bundle cleanly
+  const bundleRestored = saveSys.importAllSlotsBundleJSON(backupBundle);
+  assert.equal(bundleRestored.ok, true);
+  assert.equal(saveSys.loadSlot(0).ngPlusCycle, 2);
+  assert.equal(saveSys.loadSlot(0).itemProgress.wpn_01.masteryCount, 3);
 });
 

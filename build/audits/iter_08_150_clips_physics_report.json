@@ -1,10 +1,10 @@
 {
-  "sharedClipCount": 154,
+  "sharedClipCount": 160,
   "characterGlbCount": 37,
-  "totalAnimationsAudited": 2287,
+  "totalAnimationsAudited": 2470,
   "sharedSummary": {
     "file": "forge_shared_clips.glb",
-    "clipCount": 154,
+    "clipCount": 160,
     "worstFootY": -0.0065,
     "worstLoopSeamQ": 0.0,
     "worstLoopSeamT": 0.0,
@@ -762,9 +762,16 @@
       "heavySpineTorqueDeg": 179.91
     },
     "Stab_Thrust": {
-      "duration": 1.18,
-      "maxOmegaRadS": 14.639,
-      "minFootY": -0.0001,
+      "duration": 1.38,
+      "maxOmegaRadS": 22.95,
+      "minFootY": -0.0048,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Attack_Stab": {
+      "duration": 1.38,
+      "maxOmegaRadS": 22.95,
+      "minFootY": -0.0048,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
@@ -1096,6 +1103,41 @@
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": 105.42
+    },
+    "Intro_Taunt_Raidriar": {
+      "duration": 1.88,
+      "maxOmegaRadS": 7.144,
+      "minFootY": -0.0025,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Intro_Taunt_ZeroMech": {
+      "duration": 1.92,
+      "maxOmegaRadS": 9.273,
+      "minFootY": -0.0048,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Intro_Taunt_Gortoel": {
+      "duration": 1.96,
+      "maxOmegaRadS": 9.759,
+      "minFootY": -0.0047,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Intro_Taunt_Kuero": {
+      "duration": 1.76,
+      "maxOmegaRadS": 11.948,
+      "minFootY": -0.005,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Intro_Taunt_Ealoseum": {
+      "duration": 1.84,
+      "maxOmegaRadS": 8.83,
+      "minFootY": -0.0047,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
     }
   }
 }
