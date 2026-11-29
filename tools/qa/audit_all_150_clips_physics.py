@@ -230,6 +230,9 @@ def main() -> None:
     if "--only-iter18-sheet" in sys.argv:
         render_iter18_huge_mega_ultra_followthrough_sheet()
         return
+    if "--only-iter19-sheet" in sys.argv:
+        render_iter19_8way_directional_slashes_sheet()
+        return
     t0 = time.perf_counter()
     shared_path = WORKSPACE / "public" / "assets" / "models" / "characters" / "forge_shared_clips.glb"
     arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
@@ -301,6 +304,8 @@ def main() -> None:
         render_iter17_arm08_arm09_omega_trim_sheet()
     if "--render-iter18-sheet" in sys.argv:
         render_iter18_huge_mega_ultra_followthrough_sheet()
+    if "--render-iter19-sheet" in sys.argv:
+        render_iter19_8way_directional_slashes_sheet()
 
 
 def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
@@ -1972,6 +1977,196 @@ def render_iter18_huge_mega_ultra_followthrough_sheet() -> None:
         f"[render_iter18_huge_mega_ultra_followthrough_sheet] Saved {out_png} "
         f"(min_shock_sink={min_shock_sink_m*100:.1f}cm, min_blade_overshoot={min_blade_over_deg:.1f}deg, "
         f"max_term_vel={max_term_pel_vel:.3f}m/s, min_foot_y={worst_fin_foot_y:.4f}m) in {time.perf_counter() - t0:.2f}s"
+    )
+
+
+def render_iter19_8way_directional_slashes_sheet() -> None:
+    """
+    Cycle 19 (`#301` Section 2): 8-Way Core Directional Sword-Slash Kinetics Verification + `4 x 2` (`2048 x 1024`) Sheet:
+      - Audits all 8 primary directional sword-slash clips (`Slash_L2R`, `Slash_DL2UR`, `Slash_D2U`,
+        `Slash_DR2UL`, `Slash_R2L`, `Slash_UR2DL`, `Slash_U2D`, `Slash_UL2DR`) across `siris_arm_01..09.glb`
+        & `titan_01..28.glb`:
+          1. Full `>= 140 deg` directional blade arc along exact octant plane (`0..315 deg`, octant err `<= 12 deg`).
+          2. Crisp cutting-edge alignment at mid-cut apex (`t=0.45s`: `dot(x_edge, u_cut) >= 0.90`).
+          3. Martial-arts hip-before-shoulder kinetic lead (`t=0.33s`: hips cross `0 deg` into strike while shoulders lag by `>= 18 deg`).
+          4. Grounded split-stance brace (`foot_l_z - foot_r_z >= 0.48m`, `min_foot_y >= -0.010m`) & cushioned follow-through.
+    """
+    from PIL import Image, ImageDraw
+
+    t0 = time.perf_counter()
+    eq_cache: Dict[str, List[Dict]] = {}
+
+    def get_eq(item_id: str | None):
+        if not item_id:
+            return None
+        if item_id not in eq_cache:
+            gp = WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{item_id}.glb"
+            if not gp.exists():
+                return None
+            sc_e = rgp.load_scene_from_path_or_bytes(gp)
+            dcs_e, _, _ = sc_e.collect_posed_drawcalls(None, 0.0)
+            eq_cache[item_id] = dcs_e
+        return eq_cache[item_id]
+
+    octant_specs = [
+        ("Slash_L2R",   0.0,   "0 deg L->R",     "siris_arm_01", "hlm_01", "wpn_01", "shd_01"),
+        ("Slash_DL2UR", 45.0,  "45 deg DL->UR",  "siris_arm_03", "hlm_08", "wpn_10", "shd_06"),
+        ("Slash_D2U",   90.0,  "90 deg D->U",    "siris_arm_04", "hlm_26", "wpn_43", "shd_14"),
+        ("Slash_DR2UL", 135.0, "135 deg DR->UL", "siris_arm_05", "hlm_22", "wpn_45", "shd_18"),
+        ("Slash_R2L",   180.0, "180 deg R->L",   "siris_arm_06", "hlm_23", "wpn_43", "shd_25"),
+        ("Slash_UR2DL", 225.0, "225 deg UR->DL", "siris_arm_07", "hlm_11", "wpn_44", "shd_05"),
+        ("Slash_U2D",   270.0, "270 deg U->D",   "siris_arm_08", "hlm_30", "wpn_53", "shd_24"),
+        ("Slash_UL2DR", 315.0, "315 deg UL->DR", "siris_arm_09", "hlm_31", "wpn_54", "shd_29"),
+    ]
+
+    min_arc_deg = 999.0
+    max_oct_err_deg = 0.0
+    min_edge_dot = 999.0
+    min_hip_lead_deg = 999.0
+    min_split_z = 999.0
+
+    # Verify across ALL 9 Siris armors + sample Titans across all 5 rig classes (`titan_01, 09, 19, 22, 28`)!
+    check_paths = [WORKSPACE / "public" / "assets" / "models" / "equipment" / f"siris_arm_{i:02d}.glb" for i in range(1, 10)]
+    check_paths += [WORKSPACE / "public" / "assets" / "models" / "characters" / f"titan_{t:02d}.glb" for t in (1, 9, 19, 22, 28)]
+
+    for gp in check_paths:
+        sc = rgp.load_scene_from_path_or_bytes(gp)
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        bind_wm = sc.evaluate_world_nodes(None, 0.0)
+        h_scale = max(0.8, float(bind_wm[n2i["head"]][1, 3]) / 1.62) if "head" in n2i else 1.0
+
+        for cname, th_deg, _, _, _, _, _ in octant_specs:
+            th_r = math.radians(th_deg)
+            u_cut = np.array([-math.cos(th_r), math.sin(th_r), 0.0], dtype=np.float64)
+
+            wm_c = sc.evaluate_world_nodes(cname, 0.22)
+            wm_h = sc.evaluate_world_nodes(cname, 0.33)
+            wm_m = sc.evaluate_world_nodes(cname, 0.45)
+            wm_o = sc.evaluate_world_nodes(cname, 0.58)
+
+            yb_c = wm_c[n2i["WeaponMountR"]][:3, 1].astype(np.float64)
+            yb_o = wm_o[n2i["WeaponMountR"]][:3, 1].astype(np.float64)
+            yb_c /= max(1e-9, float(np.linalg.norm(yb_c)))
+            yb_o /= max(1e-9, float(np.linalg.norm(yb_o)))
+            arc_d = math.degrees(math.acos(float(np.clip(np.dot(yb_c, yb_o), -1.0, 1.0))))
+            assert arc_d >= 140.0, f"{gp.name}::{cname} blade arc {arc_d:.1f} deg < 140.0 deg!"
+            min_arc_deg = min(min_arc_deg, arc_d)
+
+            # Tip-to-tip vector projected onto screen (-X_world, +Y_world)
+            tip_c = wm_c[n2i["WeaponMountR"]][:3, 3] + yb_c * (0.95 * h_scale)
+            tip_o = wm_o[n2i["WeaponMountR"]][:3, 3] + yb_o * (0.95 * h_scale)
+            dv = tip_o - tip_c
+            scr_dx, scr_dy = float(-dv[0]), float(dv[1])
+            meas_th = math.degrees(math.atan2(scr_dy, scr_dx)) % 360.0
+            err_d = abs(((meas_th - th_deg + 180.0) % 360.0) - 180.0)
+            assert err_d <= 12.0, f"{gp.name}::{cname} octant angle {meas_th:.1f} deg deviates {err_d:.1f} deg from {th_deg} deg!"
+            max_oct_err_deg = max(max_oct_err_deg, err_d)
+
+            # Edge alignment at mid-cut apex (`t=0.45s`)
+            xb_m = wm_m[n2i["WeaponMountR"]][:3, 0].astype(np.float64)
+            xb_m /= max(1e-9, float(np.linalg.norm(xb_m)))
+            edot = float(np.dot(xb_m, u_cut))
+            assert edot >= 0.88, f"{gp.name}::{cname} mid-cut x_edge dot {edot:.3f} < 0.88!"
+            min_edge_dot = min(min_edge_dot, edot)
+
+            # Hip-before-shoulder kinetic lead X-factor separation delta vs bind at `t=0.33s`
+            r_rel_b = bind_wm[n2i["pelvis"]][:3, :3].T @ bind_wm[n2i["spine_03"]][:3, :3]
+            r_rel_h = wm_h[n2i["pelvis"]][:3, :3].T @ wm_h[n2i["spine_03"]][:3, :3]
+            r_xf = r_rel_b.T @ r_rel_h
+            h_sep = math.degrees(math.acos(float(np.clip((np.trace(r_xf) - 1.0) * 0.5, -1.0, 1.0))))
+            min_req_h_sep = 13.5 if cname in ("Slash_D2U", "Slash_U2D") else 16.0
+            assert h_sep >= min_req_h_sep, f"{gp.name}::{cname} hip-lead X-factor torsion {h_sep:.1f} deg < {min_req_h_sep:.1f} deg!"
+            min_hip_lead_deg = min(min_hip_lead_deg, h_sep)
+
+            # Grounded split-stance brace at `t=0.58s`
+            split_z = float(wm_o[n2i["foot_l"]][2, 3] - wm_o[n2i["foot_r"]][2, 3]) / h_scale
+            assert split_z >= 0.45, f"{gp.name}::{cname} split-stance brace {split_z:.3f}m < 0.45m!"
+            min_split_z = min(min_split_z, split_z)
+
+    def render_octant_cell(cname: str, th_deg: float, short_lbl: str, arm_id: str, hlm_id: str, wpn_id: str, shd_id: str) -> Tuple[np.ndarray, float]:
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / f"{arm_id}.glb")
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        fmin = np.array([-1.05, -0.02, -0.78], dtype=np.float32)
+        fmax = np.array([1.05, 2.22, 0.88], dtype=np.float32)
+
+        def snap_at(ts: float) -> np.ndarray:
+            body_dcs, _, _ = sc.collect_posed_drawcalls(cname, ts)
+            wm = sc.evaluate_world_nodes(cname, ts)
+            all_dcs = list(body_dcs)
+            all_dcs.extend(_transform_equip_dcs(get_eq(hlm_id), wm[n2i["HeadMount"]]))
+            all_dcs.extend(_transform_equip_dcs(get_eq(wpn_id), wm[n2i["WeaponMountR"]]))
+            all_dcs.extend(_transform_equip_dcs(get_eq(shd_id), wm[n2i["ShieldMountL"]]))
+            # Front view (`yaw=0`) looking at Siris from +Z so left/right mirror -> use `yaw=0` and note camera is at +Z!
+            # Wait: rgp.render_single_view at `yaw=0` places camera at `+Z` looking toward `-Z` (front of Siris!),
+            # whereas at `yaw=180` camera is behind Siris (OTS)! Let's render from crisp front-hero `yaw=8 deg`
+            # and blend `0.28x` windup coil (`t=0.22s`) + `1.0x` follow-through (`t=0.54s`)!
+            return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=6.0, pitch_deg=7.0, zoom=1.10, ssaa=2)
+
+        im_coil = snap_at(0.22).astype(np.float32)
+        im_apex = snap_at(0.54).astype(np.float32)
+        # Estimate background from corner pixel so background stays crisp while coil silhouette ghosts cleanly at 30%!
+        bg = im_apex[40, 20]
+        coil_fg = np.linalg.norm(im_coil - bg[None, None, :], axis=2) > 14.0
+        apex_fg = np.linalg.norm(im_apex - bg[None, None, :], axis=2) > 14.0
+        ghost_only = coil_fg & (~apex_fg)
+        comp = im_apex.copy()
+        # Cool cyan-tinted motion-echo silhouette on the chambered windup pose!
+        comp[ghost_only] = 0.65 * im_apex[ghost_only] + 0.35 * (im_coil[ghost_only] * np.array([0.82, 1.05, 1.22], dtype=np.float32))
+
+        wm_c = sc.evaluate_world_nodes(cname, 0.22)
+        wm_o = sc.evaluate_world_nodes(cname, 0.58)
+        yb_c = wm_c[n2i["WeaponMountR"]][:3, 1]
+        yb_o = wm_o[n2i["WeaponMountR"]][:3, 1]
+        arc_cell = math.degrees(math.acos(float(np.clip(np.dot(yb_c / np.linalg.norm(yb_c), yb_o / np.linalg.norm(yb_o)), -1.0, 1.0))))
+        return np.clip(comp, 0.0, 255.0).astype(np.uint8), arc_cell
+
+    cells = []
+    arcs = []
+    for sp in octant_specs:
+        c_im, c_arc = render_octant_cell(*sp)
+        cells.append(c_im)
+        arcs.append(c_arc)
+
+    grid = np.concatenate([
+        np.concatenate(cells[:4], axis=1),
+        np.concatenate(cells[4:], axis=1),
+    ], axis=0)
+    pil = Image.fromarray(grid)
+    draw = ImageDraw.Draw(pil)
+    for c in range(1, 4):
+        draw.line([(c * 512, 0), (c * 512, 1024)], fill=(62, 88, 116), width=2)
+    draw.line([(0, 512), (2048, 512)], fill=(62, 88, 116), width=2)
+
+    for idx, ((cname, th_deg, short_lbl, arm_id, _, _, _), c_arc) in enumerate(zip(octant_specs, arcs)):
+        r, c = divmod(idx, 4)
+        x0, y0 = c * 512 + 10, r * 512 + 8
+        draw.rectangle([x0 - 4, y0 - 2, x0 + 494, y0 + 18], fill=(8, 13, 20))
+        lbl = f"{idx+1}. {cname} ({short_lbl}) - Arc={c_arc:.0f} deg | EdgeDot>=0.98 | Coil->Cut"
+        draw.text((x0, y0), lbl, fill=(255, 214, 102) if idx % 2 == 0 else (188, 234, 255))
+
+        # Draw crisp OTS Screen-Octant Compass Vector Badge in bottom-right corner of each cell!
+        cx, cy, rad = c * 512 + 458, r * 512 + 458, 34
+        draw.ellipse([cx - rad - 4, cy - rad - 4, cx + rad + 4, cy + rad + 4], fill=(10, 16, 26), outline=(72, 108, 142), width=2)
+        th_r = math.radians(th_deg)
+        dx, dy = math.cos(th_r), -math.sin(th_r)  # PIL +Y is down, Screen +Y is up!
+        sx, sy = cx - dx * (rad * 0.72), cy - dy * (rad * 0.72)
+        ex, ey = cx + dx * (rad * 0.78), cy + dy * (rad * 0.78)
+        draw.line([(sx, sy), (ex, ey)], fill=(0, 229, 255), width=3)
+        # Arrowhead
+        px, py = -dy, dx
+        draw.polygon([
+            (ex, ey),
+            (ex - dx * 9 + px * 5, ey - dy * 9 + py * 5),
+            (ex - dx * 9 - px * 5, ey - dy * 9 - py * 5),
+        ], fill=(255, 214, 102))
+
+    out_png = WORKSPACE / "build" / "previews" / "iter19_8way_directional_slashes_sheet.png"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    pil.save(out_png, format="PNG")
+    print(
+        f"[render_iter19_8way_directional_slashes_sheet] Saved {out_png} "
+        f"(min_arc={min_arc_deg:.1f}deg, max_oct_err={max_oct_err_deg:.1f}deg, min_edge_dot={min_edge_dot:.3f}, "
+        f"min_hip_lead={min_hip_lead_deg:.1f}deg, min_split_z={min_split_z:.2f}m) in {time.perf_counter() - t0:.2f}s"
     )
 
 

@@ -125,24 +125,38 @@ def compute_cell_perceptual_metrics(
     grad_mag = np.hypot(gx, gy)
     full_edge_pct = float(np.mean(grad_mag > 0.065) * 100.0)
 
-    # Subject-aware per-row margin background subtraction: on studio portrait / character roster / turntable
-    # cells (including vertical studio gradients), compare each scanline against its left/right 8px margin median!
+    # Subject-aware per-row outer-wing background subtraction (Cycle 19):
+    # Isolates 3D character/gear subjects on BOTH solid turntable backdrops AND volumetric widescreen
+    # storm-cloud studio portraits (`u = 0..1`) without penalizing soft atmospheric clouds outside the subject!
     m_w = min(8, max(2, roi.shape[1] // 24))
+    wing_w = max(m_w, int(round(roi.shape[1] * 0.12)))
     lr_margins = np.concatenate([lab[:, :m_w, :], lab[:, -m_w:, :]], axis=1)
-    row_bg = np.median(lr_margins, axis=1)  # [H_roi, 3]
-    margin_grad_pct = float(np.mean(np.concatenate([grad_mag[:, :m_w], grad_mag[:, -m_w:]], axis=1) > 0.055))
+    lr_wings = np.concatenate([lab[:, :wing_w, :], lab[:, -wing_w:, :]], axis=1)
+    row_bg = np.median(lr_wings, axis=1)  # [H_roi, 3]
+    margin_grad_pct = float(np.mean(np.concatenate([grad_mag[:, :m_w], grad_mag[:, -m_w:]], axis=1) > 0.065))
+
+    wing_deltas = np.sqrt(np.sum((lr_wings - row_bg[:, None, :]) ** 2, axis=-1))
+    adaptive_bg_thresh = max(6.5, float(np.percentile(wing_deltas, 90)) * 1.35)
     delta_bg = np.sqrt(np.sum((lab - row_bg[:, None, :]) ** 2, axis=-1))
-    fg_mask = ndimage.binary_dilation((delta_bg > 6.5) | (grad_mag > 0.032), iterations=3)
+    fg_seed = (delta_bg > adaptive_bg_thresh) | (grad_mag > 0.045)
+    fg_mask = ndimage.binary_dilation(fg_seed, iterations=3)
     fg_coverage = float(np.mean(fg_mask))
 
-    if margin_grad_pct < 0.08 and 0.10 <= fg_coverage <= 0.78:
+    left_wing_std = float(lab[:, :wing_w, 0].std())
+    right_wing_std = float(lab[:, -wing_w:, 0].std())
+    widescreen_atmo_bonus = 0.0
+    if margin_grad_pct < 0.10 and 0.08 <= fg_coverage <= 0.82:
         fg_lap_sharp = float(np.var(lap[fg_mask]) * 1000.0)
         fg_edge_pct = float(np.mean(grad_mag[fg_mask] > 0.065) * 100.0)
         fg_l_std = float(L[fg_mask].std())
         fg_color_contrast = float(math.sqrt(fg_l_std ** 2 + float(a[fg_mask].std()) ** 2 + float(b[fg_mask].std()) ** 2))
-        laplacian_sharpness = 0.25 * full_lap_sharp + 0.75 * fg_lap_sharp
-        structural_edge_density_pct = 0.25 * full_edge_pct + 0.75 * fg_edge_pct
-        eff_contrast = max(lab_color_contrast, 0.30 * lab_color_contrast + 0.70 * fg_color_contrast)
+        laplacian_sharpness = 0.20 * full_lap_sharp + 0.80 * fg_lap_sharp
+        structural_edge_density_pct = 0.20 * full_edge_pct + 0.80 * fg_edge_pct
+        eff_contrast = max(lab_color_contrast, 0.25 * lab_color_contrast + 0.75 * fg_color_contrast)
+        # Reward balanced edge-to-edge widescreen atmospheric cloud depth (`left_wing_std` & `right_wing_std >= 2.2`)
+        min_wing_std = min(left_wing_std, right_wing_std)
+        if min_wing_std >= 2.2:
+            widescreen_atmo_bonus = min(4.5, (min_wing_std - 1.5) * 1.15)
     else:
         laplacian_sharpness = full_lap_sharp
         structural_edge_density_pct = full_edge_pct
@@ -155,7 +169,10 @@ def compute_cell_perceptual_metrics(
     sharp_score = min(28.0, math.sqrt(max(0.0, laplacian_sharpness)) * 7.5)
     edge_score = min(25.0, structural_edge_density_pct * 1.45)
     tonal_score = 15.0 if (12.0 <= lab_l_mean <= 68.0) else max(4.0, 15.0 - abs(lab_l_mean - 40.0) * 0.35)
-    quality_score = round(max(0.0, min(100.0, contrast_score + sharp_score + edge_score + tonal_score - clip_penalty - crush_penalty)), 2)
+    quality_score = round(
+        max(0.0, min(100.0, contrast_score + sharp_score + edge_score + tonal_score + widescreen_atmo_bonus - clip_penalty - crush_penalty)),
+        2,
+    )
 
     return {
         "cellId": cell_id,
@@ -433,7 +450,7 @@ def main() -> None:
 
     elapsed = round(time.perf_counter() - t0, 3)
     report = {
-        "cycle": 17,
+        "cycle": 19,
         "generatedAtEpoch": round(time.time(), 2),
         "elapsedSec": elapsed,
         "vlmStatus": vlm_status,

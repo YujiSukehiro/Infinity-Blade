@@ -893,6 +893,65 @@ export const STORE_ZOOM_MODES = {
 };
 
 /**
+ * Cycle 19: Builds a seamless (`u = 0..1` periodic) 2:1 Equirectangular Multi-Octave Storm-Cloud
+ * `THREE.DataTexture` (`512x256`) for `ZONE_STORE_STORM` (`gold_03`), filling the entire `16:9`
+ * widescreen viewport edge-to-edge with churning slate-indigo cumulus clouds & silver backlit rims.
+ */
+export function buildStoreStormPanoramaTexture(width = 512, height = 256) {
+  const data = new Uint8Array(width * height * 4);
+  const tau = Math.PI * 2.0;
+  for (let y = 0; y < height; y++) {
+    const v = (y + 0.5) / height; // 0 = zenith, 0.5 = horizon, 1 = nadir
+    const poleFade = Math.sin(Math.PI * clamp(v, 0.001, 0.999));
+    const horizonBand = Math.exp(-Math.pow((v - 0.48) / 0.30, 2.0));
+    const upperSky = clamp((0.56 - v) * 2.2, 0.0, 1.0);
+    for (let x = 0; x < width; x++) {
+      const u = x / width; // periodic [0, 1) -> exact integer harmonics wrap seamlessly!
+      const phi = u * tau;
+      // Domain warp in periodic azimuth `phi` + elevation `v`
+      const warpU = 0.14 * Math.sin(2.0 * phi + v * 5.2) + 0.07 * Math.cos(5.0 * phi - v * 9.4);
+      const warpV = 0.05 * Math.cos(3.0 * phi + v * 6.8) + 0.03 * Math.sin(7.0 * phi - v * 11.2);
+      const pw = phi + warpU;
+      const vw = v + warpV;
+
+      const o1 = Math.sin(2.0 * pw + vw * 6.5 + 0.4) * Math.cos(3.0 * pw - vw * 5.0);
+      const o2 = 0.56 * Math.sin(5.0 * pw - vw * 12.0 + 1.3) * Math.cos(4.0 * pw + vw * 10.5);
+      const o3 = 0.34 * Math.sin(11.0 * pw + vw * 21.0 + 2.1) * Math.cos(9.0 * pw - vw * 18.0);
+      const o4 = 0.20 * Math.sin(23.0 * pw - vw * 37.0 + 0.8) * Math.cos(19.0 * pw + vw * 31.0);
+      const o5 = 0.11 * Math.sin(43.0 * pw + vw * 61.0 + 1.7) * Math.cos(37.0 * pw - vw * 53.0);
+
+      const billow = clamp(0.52 + 0.36 * (o1 + o2 + o3 + o4 + o5), 0.0, 1.0);
+      const ridge = 1.0 - Math.abs(2.0 * billow - 1.0);
+      const silverRim = Math.pow(clamp(billow * 0.68 + ridge * 0.52, 0.0, 1.0), 2.3) * (0.45 + 0.55 * upperSky);
+
+      // Camera looks along -Z (`u ~ 0.5` or `0.75` depending on mapping); keep full 360° clouds active
+      // with subtle extra silver-indigo storm break behind the portrait subject
+      const heroGlow = 0.72 + 0.28 * Math.cos(phi - Math.PI);
+      const cloudVis = poleFade * (0.42 + 0.58 * horizonBand) * heroGlow;
+
+      const rLin = 0.008 + cloudVis * (0.045 * billow + 0.16 * silverRim);
+      const gLin = 0.013 + cloudVis * (0.068 * billow + 0.21 * silverRim);
+      const bLin = 0.022 + cloudVis * (0.105 * billow + 0.28 * silverRim);
+
+      const idx = (y * width + x) * 4;
+      data[idx] = Math.round(clamp(Math.pow(clamp(rLin, 0.0, 1.0), 1.0 / 2.2), 0.0, 1.0) * 255);
+      data[idx + 1] = Math.round(clamp(Math.pow(clamp(gLin, 0.0, 1.0), 1.0 / 2.2), 0.0, 1.0) * 255);
+      data[idx + 2] = Math.round(clamp(Math.pow(clamp(bLin, 0.0, 1.0), 1.0 / 2.2), 0.0, 1.0) * 255);
+      data[idx + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(data, width, height, THREE.RGBAFormat);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
  * Cycle 16: Builds a zero-border double-concentric capillary ring `THREE.DataTexture`
  * for subtle exterior rainwater puddle drop-ripples (`y = 0.015m`).
  */
@@ -1306,6 +1365,11 @@ export class InfinityBladeRenderer {
     this.outputPass = null;
     this.fallbackEnvMap = null;
     this.skyPanoramaCache = new Map();
+    this._storeStormBgTex = buildStoreStormPanoramaTexture(512, 256);
+    this.skyPanoramaCache.set("procedural://store_storm_clouds", {
+      bgTex: this._storeStormBgTex,
+      envTex: this._storeStormBgTex,
+    });
 
     this.threeScene = new THREE.Scene();
     this.threeScene.fog = new THREE.FogExp2(0x4c5a68, 0.0085);
@@ -1412,6 +1476,12 @@ export class InfinityBladeRenderer {
     this.threeScene.background = new THREE.Color(0x182638);
 
     this.skyPanoramaCache = new Map(); // uri -> { bgTex, envTex }
+    this._storeStormBgTex = buildStoreStormPanoramaTexture(512, 256);
+    const storeEnvRT = this.pmremGenerator.fromEquirectangular(this._storeStormBgTex);
+    this.skyPanoramaCache.set("procedural://store_storm_clouds", {
+      bgTex: this._storeStormBgTex,
+      envTex: storeEnvRT.texture,
+    });
     this._preloadZonePanoramas();
 
     // Directional Sun w/ 2048x2048 PCFSoftShadowMap (4.7mm duel texel density) + Hemisphere + UE3 Silhouette Rim Light
@@ -3202,16 +3272,20 @@ export class InfinityBladeRenderer {
     this.threeCamera.updateProjectionMatrix();
     this.threeCamera.updateMatrixWorld();
 
-    // 2. Sync Equirectangular AI Panorama Skybox + PMREM Environment IBL (+ generational Bloodline exposure & lightning!)
-    const panoUri = ZONE_SKY_PANORAMAS[effectiveZone.id] || ZONE_SKY_PANORAMAS.ZONE_A;
-    const panoEntry = this.skyPanoramaCache.get(panoUri);
+    // 2. Sync Equirectangular AI Panorama Skybox + PMREM Environment IBL (+ Cycle 19 Edge-to-Edge Store Storm Clouds!)
+    const panoUri = isStorePortrait
+      ? "procedural://store_storm_clouds"
+      : ZONE_SKY_PANORAMAS[effectiveZone.id] || ZONE_SKY_PANORAMAS.ZONE_A;
+    const panoEntry =
+      this.skyPanoramaCache.get(panoUri) ||
+      (isStorePortrait ? this.skyPanoramaCache.get(ZONE_SKY_PANORAMAS.ZONE_STORE_STORM) : null);
     const bgScale = isStorePortrait ? 1.0 : atmo.bgIntensityScale;
     const envScale = isStorePortrait ? 1.0 : atmo.envIntensityScale;
     if (panoEntry) {
       this.threeScene.background = panoEntry.bgTex;
       this.threeScene.environment = panoEntry.envTex;
-      this.threeScene.backgroundBlurriness = isStorePortrait ? 0.028 : 0.008;
-      this.threeScene.backgroundIntensity = (isStorePortrait ? 1.06 : effectiveZone.id.startsWith("ZONE_D") ? 0.72 : 0.94) * bgScale + stormBoost * 0.62;
+      this.threeScene.backgroundBlurriness = isStorePortrait ? 0.006 : 0.008;
+      this.threeScene.backgroundIntensity = (isStorePortrait ? 1.12 : effectiveZone.id.startsWith("ZONE_D") ? 0.72 : 0.94) * bgScale + stormBoost * 0.62;
       this.threeScene.environmentIntensity = (isStorePortrait ? 0.98 : 0.72) * envScale + stormBoost * 0.72;
     } else {
       this.threeScene.background = new THREE.Color(
