@@ -59,6 +59,11 @@ import {
   MP_PLAYABLE_TITANS,
 } from './game/bloodlines.js';
 import {
+  ANIMATION_MANIFEST,
+  CLASH_STRAIN_CLIP_CANDIDATES,
+  resolveDirectionalHitReactCandidates,
+} from './game/animation_manifest.js';
+import {
   EQUIP_SLOTS,
   computePlayerTotals,
   xpRequiredForNextLevel,
@@ -201,6 +206,11 @@ export function createProceduralFallbackParsedGLB(label = 'fallback') {
     ZeroMech_Hydraulic_Slam: 1.82,
     Archarin_Mirror_Fury: 1.62,
     Giant_Overhead_Smash: 1.58,
+    Hit_React_Left: 0.62,
+    Hit_React_Right: 0.62,
+    Hit_React_Heavy: 0.84,
+    Hit_React_Light: 0.54,
+    Clash_Strain_Loop: 0.90,
   };
   const clipNames = [
     'Idle_Combat', 'Idle_Exploration', 'Idle_Store_Portrait',
@@ -218,8 +228,8 @@ export function createProceduralFallbackParsedGLB(label = 'fallback') {
     'Giant_Foot_Stomp', 'Giant_Pillar_Sweep', 'Giant_Overhead_Smash',
     'Dual_Cross_Scissor', 'GodKing_Infinity_Flurry',
     'Raidriar_Helio_Tempest', 'ZeroMech_Hydraulic_Slam', 'Archarin_Mirror_Fury',
-    'Dizzy_Stun_Open', 'Blade_Clash_Loop', 'Super_Activation',
-    'Magic_Cast_Rune', 'Hit_React', 'Death_Collapse',
+    'Dizzy_Stun_Open', 'Blade_Clash_Loop', 'Clash_Strain_Loop', 'Super_Activation',
+    'Magic_Cast_Rune', 'Hit_React', 'Hit_React_Light', 'Hit_React_Left', 'Hit_React_Right', 'Hit_React_Heavy', 'Death_Collapse',
   ];
   const animations = clipNames.map((name) => {
     const dur = clipDurations[name] || 0.60;
@@ -322,9 +332,11 @@ export class HeadlessSceneRenderer {
       spawnSpellCastEffect: () => {},
       spawnGroundShockwave: () => {},
       spawnLootFountain: () => {},
+      spawnClashGrindSparks: () => {},
     };
   }
 
+  setShieldDamageRatio() {}
   resizeToDisplaySize() {}
   setZoneByNode(nodeId) { this.activeZoneNode = nodeId; }
   setZonePalette() {}
@@ -983,6 +995,9 @@ export class InfinityBladeGame {
     this._lastComboCrescendo = null;
     this._lastGiantDisarmSpectacle = null;
     this._lastTitanFurySpecial = null;
+    this._lastDirectionalHitReact = null;
+    this._lastShieldDamageRatio = 1.0;
+    this._lastClashTugTelemetry = null;
     this._groundShockwavesTriggered = 0;
     this._pvpTitanTrailRemainSec = 0;
     this.titanLungeSpring = new SpringDamper1D(0, 0.80, 16.0);
@@ -2287,6 +2302,13 @@ export class InfinityBladeGame {
       });
     }
 
+    const initShieldRatio =
+      this.combatFSM.player.shieldBroken || this.combatFSM.player.maxShieldHP <= 0
+        ? 0.0
+        : clamp(this.combatFSM.player.shieldHP / this.combatFSM.player.maxShieldHP, 0.0, 1.0);
+    this._lastShieldDamageRatio = initShieldRatio;
+    this.renderer?.setShieldDamageRatio?.('siris', initShieldRatio);
+
     return this.combatFSM;
   }
 
@@ -2613,8 +2635,8 @@ export class InfinityBladeGame {
           playBestClip(titan, ['Dizzy_Stun_Open', 'Parry_Staggered_Open'], { loop: true, speed: 1.0, restart: true });
           this.renderer.camera.setState(CAMERA_STATES.PARRY_BREAK);
         } else if (evt.to === DUEL_STATES.SWORD_CLASH_QTE) {
-          playBestClip(siris, ['Blade_Clash_Loop'], { loop: true });
-          playBestClip(titan, ['Blade_Clash_Loop'], { loop: true });
+          playBestClip(siris, CLASH_STRAIN_CLIP_CANDIDATES, { loop: true, restart: true });
+          playBestClip(titan, CLASH_STRAIN_CLIP_CANDIDATES, { loop: true, restart: true });
           this.renderer.camera.setState(CAMERA_STATES.SWORD_CLASH_QTE);
           this.audio.playSFX('clash_lock_tick');
         } else if (evt.to === DUEL_STATES.STAB_OPPORTUNITY) {
@@ -2742,10 +2764,21 @@ export class InfinityBladeGame {
         this.ui?.combatHUD.flashShieldImpact();
         playBestClip(siris, ['Block_Impact'], { loop: false, restart: true });
         this.renderer.vfx.spawnParrySparks(blockContact, [0, 0.5, 0.85], isHeavy ? 28 : 20);
+        const blockShieldRatio =
+          (evt.maxShieldHP ?? 1) > 0
+            ? clamp((evt.shieldHP ?? 0) / Math.max(1, evt.maxShieldHP ?? 1), 0.0, 1.0)
+            : 0.0;
+        this._lastShieldDamageRatio = blockShieldRatio;
+        this.renderer?.setShieldDamageRatio?.('siris', blockShieldRatio);
         this.renderer.camera.setState(CAMERA_STATES.BLOCK_IMPACT, {
           shieldDrain: evt.shieldDrain ?? 1,
           shieldBroken: false,
         });
+        break;
+      }
+
+      case 'CLASH_TUG_TAP': {
+        this.audio?.playSFX?.('clash_lock_tick');
         break;
       }
 
@@ -2922,6 +2955,8 @@ export class InfinityBladeGame {
         } else if (b.includes('Shield Broken')) {
           tone = 'crimson';
           const breakContact = this._syncTitanStrikeApexAndContact(dbTitan, 0.075);
+          this._lastShieldDamageRatio = 0.0;
+          this.renderer?.setShieldDamageRatio?.('siris', 0.0);
           this.audio.playSFX('shield_shatter');
           playBestClip(siris, ['Shield_Break_Stagger'], { loop: false, restart: true });
           this.renderer.vfx.spawnShieldShatter(breakContact);
@@ -3056,18 +3091,34 @@ export class InfinityBladeGame {
           useAltApex: Boolean(evt.inSuperFlurry && (evt.combo?.hitNumber ?? 1) % 2 === 0),
         });
 
-        if (isFinisher && tierRank >= 2) {
-          playBestClip(titan, ['Hit_React_Heavy', 'Hit_React', 'Hit_React_Light'], {
-            loop: false,
-            speed: tierRank >= 3 ? 0.86 : 0.94,
-            restart: true,
-          });
-          if (this.titanLungeSpring) {
-            this.titanLungeSpring.vel -= (tierRank >= 3 ? 2.4 : 1.4) * wpnWeight.cameraImpulseScale;
-          }
-        } else {
-          playBestClip(titan, ['Hit_React', 'Hit_React_Light'], { loop: false, speed: 1.0, restart: true });
+        const slashVecForRecoil = DIR_VECTORS[evt.dir] || { x: 0, y: 0 };
+        const isHeavyTitanRecoil = Boolean(
+          (isFinisher && tierRank >= 2) ||
+            evt.inSuperFlurry ||
+            wpnWeight.weightClass === 'HEAVY'
+        );
+        const titanRecoilCandidates = resolveDirectionalHitReactCandidates({
+          slashDirX: slashVecForRecoil.x ?? 0,
+          slashDirY: slashVecForRecoil.y ?? 0,
+          isHeavy: isHeavyTitanRecoil,
+        });
+        playBestClip(titan, titanRecoilCandidates, {
+          loop: false,
+          speed: isHeavyTitanRecoil ? (tierRank >= 3 ? 0.86 : 0.94) : 1.0,
+          restart: true,
+        });
+        if (this.titanLungeSpring) {
+          this.titanLungeSpring.vel -=
+            (isHeavyTitanRecoil ? (tierRank >= 3 ? 2.4 : 1.4) : 0.45) * wpnWeight.cameraImpulseScale;
         }
+        this._lastDirectionalHitReact = {
+          defender: 'titan',
+          candidates: titanRecoilCandidates,
+          playedClip: titan?.activeAnim?.name || null,
+          slashDirX: slashVecForRecoil.x ?? 0,
+          slashDirY: slashVecForRecoil.y ?? 0,
+          isHeavy: isHeavyTitanRecoil,
+        };
 
         this.renderer.vfx.spawnBloodAndArmorHit(apexContactPos, [pan, 0.2, -1], tierRank);
 
@@ -3157,17 +3208,31 @@ export class InfinityBladeGame {
         this.audio.playSFX('hit_flesh_armor');
         const hitSw = this.combatFSM?.currentSwing;
         const isHeavyTitanImpact = Boolean(
-          hitSw &&
-            (hitSw.isChop ||
-              hitSw.attackCategory === 'WEAPON_HEAVY' ||
-              hitSw.attackCategory === 'GRAB_BITE' ||
-              hitSw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE')
+          evt.isHeavy ||
+            (hitSw &&
+              (hitSw.isChop ||
+                hitSw.attackCategory === 'WEAPON_HEAVY' ||
+                hitSw.attackCategory === 'GRAB_BITE' ||
+                hitSw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE'))
         );
         const titanHitContact = this._syncTitanStrikeApexAndContact(
           dbTitan,
           isHeavyTitanImpact ? 0.058 : 0.032
         );
-        playBestClip(siris, [isHeavyTitanImpact ? 'Hit_React_Heavy' : 'Hit_React', 'Hit_React'], { loop: false });
+        const sirisRecoilCandidates = resolveDirectionalHitReactCandidates({
+          slashDirX: evt.incomingDirX ?? 0,
+          slashDirY: evt.incomingDirY ?? -1,
+          isHeavy: isHeavyTitanImpact,
+        });
+        playBestClip(siris, sirisRecoilCandidates, { loop: false, restart: true });
+        this._lastDirectionalHitReact = {
+          defender: 'siris',
+          candidates: sirisRecoilCandidates,
+          playedClip: siris?.activeAnim?.name || null,
+          slashDirX: evt.incomingDirX ?? 0,
+          slashDirY: evt.incomingDirY ?? -1,
+          isHeavy: isHeavyTitanImpact,
+        };
         this.renderer.vfx.spawnBloodAndArmorHit(titanHitContact, [0, 0.2, 1], isHeavyTitanImpact ? 2 : 1);
         if (isHeavyTitanImpact) {
           this.renderer.triggerContactFlash(titanHitContact);
@@ -5214,9 +5279,20 @@ export class InfinityBladeGame {
         this.playerBlockSkidHoldSec = Math.max(0, this.playerBlockSkidHoldSec - dt);
       }
       const fsmState = this.combatFSM.state;
+      const isClashQte = fsmState === DUEL_STATES.SWORD_CLASH_QTE;
+      const clashBalance = isClashQte
+        ? clamp(this.combatFSM.clash?.meter ?? 0.50, 0.0, 1.0)
+        : 0.50;
+      // Physical `SWORD_CLASH_QTE` Tug-of-War: shifts locked fighters `±0.18m` along Z (`clashBalance` 0..1)
+      // plus `14 Hz` strained muscular blade-lock micro-oscillation (`±0.016m`)!
+      const clashTugShiftM = isClashQte ? (clashBalance - 0.50) * 2.0 * 0.18 : 0.0;
+      const clashTremorM = isClashQte
+        ? Math.sin((this.combatFSM.clash?.timerSec ?? this.renderer.elapsedTime) * Math.PI * 2.0 * 14.0) * 0.016
+        : 0.0;
+
       const sirisLungeTarget =
-        fsmState === DUEL_STATES.SWORD_CLASH_QTE
-          ? 0.36
+        isClashQte
+          ? 0.36 + clashTugShiftM
           : this.playerLungeHoldSec > 0
             ? this.playerLungePeakM
             : this.playerBlockSkidHoldSec > 0
@@ -5227,8 +5303,9 @@ export class InfinityBladeGame {
       this.playerLungeSpring.target = sirisLungeTarget;
 
       let titanLungeTarget = 0.0;
-      if (fsmState === DUEL_STATES.SWORD_CLASH_QTE) {
-        titanLungeTarget = 0.36;
+      if (isClashQte) {
+        // When Siris pushes forward (`+clashTugShiftM`), Titan is driven backward (`0.36 - clashTugShiftM`)!
+        titanLungeTarget = 0.36 - clashTugShiftM;
       } else if (fsmState === DUEL_STATES.TITAN_STEPBACK) {
         titanLungeTarget = -0.42;
       } else if (
@@ -5242,29 +5319,58 @@ export class InfinityBladeGame {
       this.titanLungeSpring.target = titanLungeTarget;
 
       const latOffset = this.playerLateralSpring.step(dt);
-      const pLunge = this.playerLungeSpring.step(dt);
-      const tLunge = this.titanLungeSpring.step(dt);
+      const pLunge = this.playerLungeSpring.step(dt) + clashTremorM;
+      const tLunge = this.titanLungeSpring.step(dt) - clashTremorM;
 
       const cam = this.renderer.camera;
       const pFwd = cam.playerForward;
       const pRight = cam.playerRight;
+      let spWorld = null;
+      let tpWorld = null;
       if (this.sceneActors.siris) {
-        const sp = [
+        spWorld = [
           this.combatPlayerAnchor[0] + pRight[0] * latOffset + pFwd[0] * pLunge,
           this.combatPlayerAnchor[1],
           this.combatPlayerAnchor[2] + pRight[2] * latOffset + pFwd[2] * pLunge,
         ];
         const sYaw = computeYawFacing(this.combatPlayerAnchor, this.combatTitanAnchor);
-        this.sceneActors.siris.setTransform(sp, Quat.setAxisAngle(Quat.create(), [0, 1, 0], sYaw), 1.0);
+        this.sceneActors.siris.setTransform(spWorld, Quat.setAxisAngle(Quat.create(), [0, 1, 0], sYaw), 1.0);
       }
       if (this.sceneActors.titan) {
-        const tp = [
+        tpWorld = [
           this.combatTitanAnchor[0] - pFwd[0] * tLunge,
           this.combatTitanAnchor[1],
           this.combatTitanAnchor[2] - pFwd[2] * tLunge,
         ];
         const tYaw = computeYawFacing(this.combatTitanAnchor, this.combatPlayerAnchor);
-        this.sceneActors.titan.setTransform(tp, Quat.setAxisAngle(Quat.create(), [0, 1, 0], tYaw), 1.0);
+        this.sceneActors.titan.setTransform(tpWorld, Quat.setAxisAngle(Quat.create(), [0, 1, 0], tYaw), 1.0);
+      }
+
+      // Live 3D Progressive Shield Battle-Damage Ratio (`0.0 .. 1.0`) & Grinding Sword-Clash Sparks!
+      const liveShieldRatio =
+        this.combatFSM.player.shieldBroken || this.combatFSM.player.maxShieldHP <= 0
+          ? 0.0
+          : clamp(this.combatFSM.player.shieldHP / this.combatFSM.player.maxShieldHP, 0.0, 1.0);
+      this._lastShieldDamageRatio = liveShieldRatio;
+      this.renderer?.setShieldDamageRatio?.('siris', liveShieldRatio);
+
+      if (isClashQte) {
+        const sRef = spWorld || this.combatPlayerAnchor;
+        const tRef = tpWorld || this.combatTitanAnchor;
+        const clashMidpoint = [
+          (sRef[0] + tRef[0]) * 0.5,
+          Math.max(sRef[1], tRef[1]) + 1.28,
+          (sRef[2] + tRef[2]) * 0.5 + clashTremorM * 0.5,
+        ];
+        this.renderer?.vfx?.spawnClashGrindSparks?.(clashMidpoint, clashBalance, dt);
+        this._lastClashTugTelemetry = {
+          clashBalance,
+          clashTugShiftM,
+          clashTremorM,
+          clashMidpoint,
+          sirisZ: spWorld ? spWorld[2] : null,
+          titanZ: tpWorld ? tpWorld[2] : null,
+        };
       }
 
       // Push 120Hz Sword Ribbon Trail samples on BOTH `siris` AND `titan` during active swings!
@@ -5444,6 +5550,7 @@ export class InfinityBladeGame {
         : this.combatFSM.titan.immunities,
       shieldHP: snap.shieldHP,
       maxShieldHP: snap.maxShieldHP,
+      shieldRatio: snap.shieldRatio,
       isBlocking: snap.blocking,
       shieldBroken: snap.shieldBroken,
       superPct: snap.superMeter,
@@ -5452,6 +5559,7 @@ export class InfinityBladeGame {
       equippedRingSpells: this.combatFSM.magicController.getEquippedRingSpells(),
       stabReticle: stabHud,
       clashMeter: snap.clashMeter,
+      clashBalance: snap.clashBalance,
       runeCanvasActive: snap.magicCanvasOpen,
     });
   }

@@ -1470,3 +1470,130 @@ test("Cycle 08: Wet drawbridge timber bolts, woven banner linen normal threads, 
   assert.equal(dMotes[0].moteKind, "dungeon_ash");
   assert.ok(dMotes[0].vy > 0, "ZONE_D dungeon ash flecks must drift upward on subterranean thermal currents");
 });
+
+test("Cycle 09: Progressive 3D shield battle-damage (setShieldDamageRatio), 14+ shatter shards & clash grind sparks", async () => {
+  const { InfinityBladeRenderer, buildShieldFractureEmissiveTexture } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify spiderweb hairline stress-fracture DataTexture
+  const fracTex = buildShieldFractureEmissiveTexture(128);
+  assert.equal(fracTex.image.width, 128);
+  let brightCrackPx = 0;
+  for (let i = 0; i < fracTex.image.data.length; i += 4) {
+    if (fracTex.image.data[i] > 120) brightCrackPx++;
+  }
+  assert.ok(brightCrackPx > 400 && brightCrackPx < 9000, `Expected crisp spiderweb hairline cracks, got ${brightCrackPx} bright px`);
+
+  // 2. Verify `vfx.spawnClashGrindSparks(worldMidpoint, clashBalance, dt)` showers tangential sparks & embers
+  const vfx = new SlashTrailAndParticleSystem(null);
+  vfx.spawnClashGrindSparks([0, 1.32, 0.05], 0.78, 0.032);
+  const clashLances = vfx.particles.filter((p) => p.isClashSpark && p.mode === 2);
+  const clashBallistic = vfx.particles.filter((p) => p.isClashSpark && p.mode === 0);
+  const clashEmbers = vfx.particles.filter((p) => p.isClashEmber && p.mode === 4);
+  assert.ok(clashLances.length >= 4, `Expected >= 4 tangential clash lance sparks, got ${clashLances.length}`);
+  assert.ok(clashBallistic.length >= 4, `Expected >= 4 ballistic bouncing clash sparks, got ${clashBallistic.length}`);
+  assert.ok(clashEmbers.length >= 2, `Expected >= 2 rising clash forge-embers, got ${clashEmbers.length}`);
+  assert.ok(clashLances[0].b > 2.0, "Winning clashBalance (0.78) must shift grind sparks toward cyan-gold");
+
+  // 3. Verify `renderer.setShieldDamageRatio(actorId, hpRatio)` across 1.0 -> 0.40 -> 0.15 -> 0.0 -> 1.0 repair!
+  const sirisBuf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/siris_arm_01.glb"));
+  const shdSteelBuf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/shd_01.glb"));
+  const shdEnergyBuf = fs.readFileSync(path.join(WORKSPACE, "public/assets/models/equipment/shd_28.glb"));
+
+  const sirisThree = await buildThreeAssetFromGLBBuffer(sirisBuf, "", "assets/models/equipment/siris_arm_01.glb");
+  const shdSteelThree = await buildThreeAssetFromGLBBuffer(shdSteelBuf, "", "assets/models/equipment/shd_01.glb");
+  const shdEnergyThree = await buildThreeAssetFromGLBBuffer(shdEnergyBuf, "", "assets/models/equipment/shd_28.glb");
+
+  const sirisAsset = { parsed: parseGLB(sirisBuf), threeTemplate: sirisThree, url: "assets/models/equipment/siris_arm_01.glb" };
+  const shdSteelAsset = { parsed: parseGLB(shdSteelBuf), threeTemplate: shdSteelThree, url: "assets/models/equipment/shd_01.glb" };
+  const shdEnergyAsset = { parsed: parseGLB(shdEnergyBuf), threeTemplate: shdEnergyThree, url: "assets/models/equipment/shd_28.glb" };
+
+  const siris = new GLTFInstance(sirisAsset);
+  siris._assetRef = sirisAsset;
+  siris.setTransform([0, 0, 1.15]);
+
+  const shdSteel = new GLTFInstance(shdSteelAsset);
+  shdSteel._assetRef = shdSteelAsset;
+
+  const proto = InfinityBladeRenderer.prototype;
+  const harness = {
+    useThreePipeline: true,
+    instances: new Set([siris]),
+    assetCache: new Map([["siris", sirisAsset], ["shdSteel", shdSteelAsset], ["shdEnergy", shdEnergyAsset]]),
+    vfx,
+    elapsedTime: 0.35,
+    flashPos: [0, 0, 0],
+    flashColor: [0, 0, 0],
+    _scratchShieldPos: [0, 0, 0],
+    _shieldDamageState: new Map(),
+    _ensureThreeObjectForInstance: proto._ensureThreeObjectForInstance,
+    _syncThreeAttachmentForInstance: proto._syncThreeAttachmentForInstance,
+    _resolveActorForShieldDamage: proto._resolveActorForShieldDamage,
+    _applyShieldMaterialDamage: proto._applyShieldMaterialDamage,
+    setShieldDamageRatio: proto.setShieldDamageRatio,
+    _updateShieldBattleDamageVisuals: proto._updateShieldBattleDamageVisuals,
+    triggerContactFlash: proto.triggerContactFlash,
+  };
+
+  harness._ensureThreeObjectForInstance(siris);
+  siris.attachEquipment("shield", shdSteel);
+  siris.updateMatrices();
+
+  const getFirstShieldMat = (shdInst) => {
+    let found = null;
+    shdInst._threeRoot.traverse((o) => {
+      if (!found && o.isMesh && o.material) found = Array.isArray(o.material) ? o.material[0] : o.material;
+    });
+    return found;
+  };
+  const origTemplateMat = (() => {
+    let m = null;
+    shdSteelThree.scene.traverse((o) => { if (!m && o.isMesh) m = o.material; });
+    return m;
+  })();
+  const origRough = origTemplateMat.roughness;
+
+  // Stage A: `< 0.50` -> hairline stress-fracture emissiveMap + battle-scuff roughness shift (without mutating cached template!)
+  harness.setShieldDamageRatio("siris", 0.38);
+  const dmgMat = getFirstShieldMat(shdSteel);
+  assert.notEqual(dmgMat, origTemplateMat, "Shield mesh must clone material so cached template stays untouched");
+  assert.equal(origTemplateMat.roughness, origRough, "Cached template material roughness must stay untouched");
+  assert.ok(dmgMat.roughness > origRough + 0.05, `Expected battle-scuff roughness > ${origRough}, got ${dmgMat.roughness}`);
+  assert.ok(dmgMat.emissiveMap, "Damaged shield (<0.50) must bind stress-fracture emissiveMap");
+  assert.ok(dmgMat.emissive.r > 0.8 && dmgMat.emissive.g > 0.35, "Damaged forged shield must glow warm amber along hairline cracks");
+
+  // Stage B: `< 0.25` -> critical amber/crimson fracture warning pulse
+  harness.setShieldDamageRatio("siris", 0.14);
+  assert.ok(dmgMat.emissive.r > 1.2 && dmgMat.emissive.r > dmgMat.emissive.g * 4.0, "Critical shield (<0.25) must pulse crimson-amber");
+  assert.equal(shdSteel.shieldDamageState.critical, true);
+
+  // Stage C: transition `> 0.0 -> 0.0` -> fires `vfx.spawnShieldShatterBurst(worldPos, false)` with >= 14 spinning 3D shards & bounce!
+  vfx.particles.length = 0;
+  vfx.shockwaves.length = 0;
+  harness.setShieldDamageRatio("siris", 0.0);
+  const steelShards = vfx.particles.filter((p) => p.isShieldShard && p.shardEnergy === false);
+  assert.ok(steelShards.length >= 14, `Expected >= 14 spinning 3D splinter shards on shield shatter, got ${steelShards.length}`);
+  assert.ok(steelShards[0].gravity < -8.0 && steelShards[0].bounce > 0.3, "3D shield shards must fall under gravity and bounce on floor");
+  assert.equal(vfx.shockwaves.length, 1, "Shield shatter must emit radial ground shockwave");
+
+  // Calling 0.0 again while already shattered must NOT double-fire shatter burst
+  const countAfterFirstBreak = vfx.particles.length;
+  harness.setShieldDamageRatio("siris", 0.0);
+  assert.equal(vfx.particles.length, countAfterFirstBreak, "Repeated 0.0 calls must not re-fire shatter burst until repaired");
+
+  // Stage D: Repair next fight (`hpRatio = 1.0`) -> cleanly restores pristine roughness, emissive & emissiveMap!
+  harness.setShieldDamageRatio("siris", 1.0);
+  assert.ok(Math.abs(dmgMat.roughness - origRough) < 1e-6, "Repaired shield must restore exact base roughness");
+  assert.equal(dmgMat.emissiveMap, origTemplateMat.emissiveMap || null, "Repaired shield must clear temporary fracture emissiveMap");
+
+  // Stage E: Verify Energy / Aegis shield (`shd_28.glb`) shatters with `isEnergy = true` cyan plasma shards!
+  const shdEnergy = new GLTFInstance(shdEnergyAsset);
+  shdEnergy._assetRef = shdEnergyAsset;
+  siris.attachEquipment("shield", shdEnergy);
+  siris.updateMatrices();
+  vfx.particles.length = 0;
+  harness.setShieldDamageRatio("siris", 0.30);
+  harness.setShieldDamageRatio("siris", 0.0);
+  const energyShards = vfx.particles.filter((p) => p.isShieldShard && p.shardEnergy === true);
+  assert.ok(energyShards.length >= 14, `Expected >= 14 spinning Aegis energy shards for shd_28, got ${energyShards.length}`);
+  assert.ok(energyShards[0].b > energyShards[0].r * 2.5, "Energy shield shards must glow bright Aegis cyan");
+});

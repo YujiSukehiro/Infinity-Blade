@@ -272,6 +272,54 @@ export function buildCoinGemTexture(size = 64) {
 }
 
 let _sharedWovenLinenNormalTex = null;
+let _sharedShieldFractureTex = null;
+
+/**
+ * Builds a seamless `128x128` spiderweb hairline stress-fracture `THREE.DataTexture` (`RepeatWrapping`)
+ * used to illuminate glowing cracks across damaged 3D shields when `hpRatio < 0.50` (`Cycle 09`).
+ */
+export function buildShieldFractureEmissiveTexture(size = 128) {
+  const data = new Uint8Array(size * size * 4);
+  const rayAngles = [-2.68, -1.82, -0.94, -0.18, 0.64, 1.48, 2.36];
+  for (let y = 0; y < size; y++) {
+    const v = ((y + 0.5) / size) * 2.0 - 1.0;
+    for (let x = 0; x < size; x++) {
+      const u = ((x + 0.5) / size) * 2.0 - 1.0;
+      const r = Math.hypot(u, v);
+      const th = Math.atan2(v, u);
+      let crack = 0.0;
+
+      // 7 Jagged branching radial hairline stress-fracture veins
+      for (let i = 0; i < rayAngles.length; i++) {
+        const jag = 0.09 * Math.sin(r * 19.0 + i * 2.1) + 0.045 * Math.cos(r * 37.0 - i * 1.4);
+        let dAng = Math.abs(Math.atan2(Math.sin(th - (rayAngles[i] + jag)), Math.cos(th - (rayAngles[i] + jag))));
+        const arcDist = dAng * Math.max(0.14, r);
+        const vein = Math.exp(-Math.pow(arcDist / 0.022, 2.0)) * _smoothFalloff(r, 0.65, 1.15);
+        crack = Math.max(crack, vein);
+      }
+      // 2 Concentric stress-delamination fracture arcs
+      for (const ringR of [0.36, 0.68]) {
+        const wobble = 0.04 * Math.sin(th * 5.0 + ringR * 9.0);
+        const ringCrack = 0.78 * Math.exp(-Math.pow((r - (ringR + wobble)) / 0.020, 2.0));
+        crack = Math.max(crack, ringCrack);
+      }
+
+      const c8 = Math.round(clamp(crack, 0.0, 1.0) * 255);
+      const idx = (y * size + x) * 4;
+      data[idx] = c8;
+      data[idx + 1] = c8;
+      data[idx + 2] = c8;
+      data[idx + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
 
 /**
  * Builds a seamless `128x128` interlaced warp/weft woven linen tangent-space normal `THREE.DataTexture`
@@ -865,6 +913,8 @@ export class InfinityBladeRenderer {
     this._footPosFlat = new Float32Array([0, -999, 0, 0, -999, 0]);
     this._scratchModel = Mat4.create();
     this._scratchHead = Vec3.create();
+    this._scratchShieldPos = Vec3.create();
+    this._shieldDamageState = new Map();
     this.elapsedTime = 0;
 
     // Distant Storm-Cloud Lightning Flash Controller (`ZONE_A` & `ZONE_STORE_STORM`, 9–15s interval, <= +0.35 rim/sky boost)
@@ -1727,8 +1777,219 @@ export class InfinityBladeRenderer {
     this.vfx.shockwaves.length = 0;
     if (this.vfx.spellConstructs) this.vfx.spellConstructs.length = 0;
     this.vfx.setDizzyStars(null, false);
+    this._shieldDamageState.clear();
     this.dizzyTargetInstance = null;
     this.hologramMode = null;
+  }
+
+  _resolveActorForShieldDamage(actorId) {
+    if (actorId && typeof actorId === "object") {
+      return actorId;
+    }
+    const key = String(actorId || "siris").toLowerCase();
+    const skinned = [];
+    for (const inst of this.instances) {
+      if (!inst?.parsed?.skins?.length) continue;
+      if (String(inst.actorId || inst.role || "").toLowerCase() === key) return inst;
+      skinned.push(inst);
+    }
+    if (skinned.length === 0) return null;
+    const wantPlayer = key === "siris" || key === "player" || key === "knight" || key === "hero";
+    for (const inst of skinned) {
+      const u = String(inst._assetRef?.url || "").toLowerCase();
+      if (wantPlayer && u.includes("siris")) return inst;
+      if (!wantPlayer && u.includes("titan")) return inst;
+    }
+    skinned.sort((a, b) => (b.position?.[2] ?? 0) - (a.position?.[2] ?? 0));
+    return wantPlayer ? skinned[0] : skinned[skinned.length - 1];
+  }
+
+  _applyShieldMaterialDamage(actorInst, ratio, pulseTimeSec = 0) {
+    const shdEntry = actorInst?.attachments?.get?.("shield") || null;
+    const shieldInst = shdEntry?.instance || null;
+    const shieldRoot = actorInst?._slotThreeRoots?.get?.("shield") || shieldInst?._threeRoot || null;
+
+    let isEnergy = false;
+    const urlHint = String(shieldInst?._assetRef?.url || "").toLowerCase();
+    if (
+      urlHint.includes("shd_28") ||
+      urlHint.includes("shd_29") ||
+      urlHint.includes("aegis") ||
+      urlHint.includes("scifi") ||
+      urlHint.includes("infinity")
+    ) {
+      isEnergy = true;
+    }
+    for (const pm of shieldInst?.parsed?.materials || []) {
+      const mn = String(pm?.name || "").toLowerCase();
+      if (mn.includes("aegis") || mn.includes("scifi") || mn.includes("infinity") || mn.includes("holo")) {
+        isEnergy = true;
+      }
+    }
+
+    const isFractured = ratio < 0.50 && ratio > 0.0;
+    const isCritical = ratio < 0.25 && ratio > 0.0;
+    const isShattered = ratio <= 0.0;
+    const scuffDelta = ratio < 0.50 ? clamp((0.50 - ratio) * 0.72, 0.0, 0.36) : 0.0;
+    const pulseWave = isCritical
+      ? 0.68 + 0.32 * Math.sin(pulseTimeSec * 9.6)
+      : isFractured
+        ? 0.62 + 0.38 * Math.sin(pulseTimeSec * 4.4)
+        : 0.0;
+
+    if (shieldInst) {
+      shieldInst.shieldDamageState = {
+        ratio,
+        isEnergy,
+        fractured: ratio < 0.50,
+        critical: isCritical,
+        shattered: isShattered,
+        roughnessDelta: scuffDelta,
+        emissivePulse: pulseWave,
+      };
+    }
+
+    if (shieldRoot && typeof shieldRoot.traverse === "function") {
+      if (ratio < 0.50 && !_sharedShieldFractureTex) {
+        _sharedShieldFractureTex = buildShieldFractureEmissiveTexture(128);
+      }
+      shieldRoot.traverse((obj) => {
+        if (!obj.isMesh || !obj.material) return;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        const clonedMats = mats.map((m) => {
+          if (!m.userData?.ibShieldMatCloned && typeof m.clone === "function") {
+            const c = m.clone();
+            c.userData = {
+              ...m.userData,
+              ibShieldMatCloned: true,
+              ibBaseRoughness: m.roughness ?? 0.38,
+              ibBaseEmissive: m.emissive ? m.emissive.clone() : new THREE.Color(0, 0, 0),
+              ibBaseEmissiveIntensity: m.emissiveIntensity ?? 1.0,
+              ibBaseEmissiveMap: m.emissiveMap || null,
+            };
+            return c;
+          }
+          if (m.userData && m.userData.ibBaseRoughness === undefined) {
+            m.userData.ibBaseRoughness = m.roughness ?? 0.38;
+            m.userData.ibBaseEmissive = m.emissive ? m.emissive.clone() : new THREE.Color(0, 0, 0);
+            m.userData.ibBaseEmissiveIntensity = m.emissiveIntensity ?? 1.0;
+            m.userData.ibBaseEmissiveMap = m.emissiveMap || null;
+          }
+          return m;
+        });
+        obj.material = Array.isArray(obj.material) ? clonedMats : clonedMats[0];
+
+        for (const mat of clonedMats) {
+          const mn = String(mat.name || "").toLowerCase();
+          if (mn.includes("aegis") || mn.includes("scifi") || mn.includes("infinity")) {
+            isEnergy = true;
+          }
+          const baseRough = mat.userData?.ibBaseRoughness ?? 0.38;
+          const baseEm = mat.userData?.ibBaseEmissive || new THREE.Color(0, 0, 0);
+          const baseEmInt = mat.userData?.ibBaseEmissiveIntensity ?? 1.0;
+          const baseEmMap = mat.userData?.ibBaseEmissiveMap || null;
+
+          if (ratio >= 0.50) {
+            mat.roughness = baseRough;
+            if (mat.emissive) mat.emissive.copy(baseEm);
+            mat.emissiveIntensity = baseEmInt;
+            if (mat.emissiveMap !== baseEmMap) {
+              mat.emissiveMap = baseEmMap;
+              mat.needsUpdate = true;
+            }
+          } else {
+            mat.roughness = clamp(baseRough + scuffDelta, 0.08, 0.96);
+            if (!baseEmMap && _sharedShieldFractureTex && mat.emissiveMap !== _sharedShieldFractureTex) {
+              mat.emissiveMap = _sharedShieldFractureTex;
+              mat.needsUpdate = true;
+            }
+            if (isCritical || isShattered) {
+              // Critical `< 0.25` amber/crimson fracture warning pulse
+              const sev = clamp((0.25 - ratio) / 0.25, 0.25, 1.0);
+              if (mat.emissive) {
+                mat.emissive.setRGB(
+                  1.15 + 0.45 * sev,
+                  0.28 * (1.0 - 0.45 * sev),
+                  isEnergy ? 0.24 : 0.06
+                );
+              }
+              mat.emissiveIntensity = Math.max(baseEmInt, (0.95 + 0.85 * sev) * Math.max(0.55, pulseWave));
+            } else {
+              // Damaged `0.25 <= hpRatio < 0.50` hairline stress-fracture pulse
+              const dmg = clamp((0.50 - ratio) / 0.25, 0.15, 1.0);
+              if (mat.emissive) {
+                if (isEnergy) {
+                  mat.emissive.setRGB(0.28 + 0.35 * dmg, 0.88, 1.15);
+                } else {
+                  mat.emissive.setRGB(0.95, 0.48, 0.12);
+                }
+              }
+              mat.emissiveIntensity = Math.max(baseEmInt * 0.85, (0.55 + 0.55 * dmg) * Math.max(0.50, pulseWave));
+            }
+          }
+        }
+      });
+    }
+
+    if (shieldInst?.shieldDamageState) {
+      shieldInst.shieldDamageState.isEnergy = isEnergy;
+    }
+    return { shieldInst, shieldRoot, isEnergy };
+  }
+
+  /**
+   * Dynamically modulates the 3D shield's battle-damage fractures & roughness (`hpRatio` in `[0..1]`):
+   *   - `hpRatio >= 0.50`: pristine repaired shield surface
+   *   - `0.25 <= hpRatio < 0.50`: glowing hairline stress-fracture emissive pulse + battle-scuff roughness shift
+   *   - `0.0 < hpRatio < 0.25`: critical amber/crimson fracture warning pulse
+   *   - transition `> 0.0 -> 0.0`: fires `vfx.spawnShieldShatterBurst(worldPos, isEnergy)` (`Cycle 09`)!
+   */
+  setShieldDamageRatio(actorId = "siris", hpRatio = 1.0) {
+    const ratio = clamp(Number.isFinite(hpRatio) ? hpRatio : 1.0, 0.0, 1.0);
+    const stateKey = typeof actorId === "object" && actorId !== null ? actorId : String(actorId || "siris").toLowerCase();
+    const prevEntry = this._shieldDamageState.get(stateKey);
+    const prevRatio = prevEntry ? prevEntry.ratio : 1.0;
+
+    const actorInst = this._resolveActorForShieldDamage(actorId);
+    let isEnergy = false;
+    if (actorInst) {
+      const applied = this._applyShieldMaterialDamage(actorInst, ratio, this.elapsedTime);
+      isEnergy = applied.isEnergy;
+    }
+
+    if (prevRatio > 0.0 && ratio <= 0.0) {
+      let worldPos = [0, 1.15, 0.85];
+      if (actorInst) {
+        if (typeof actorInst.getSocketWorldPosition === "function") {
+          actorInst.getSocketWorldPosition("shield", [0, 0, 0], this._scratchShieldPos);
+          worldPos = [this._scratchShieldPos[0], this._scratchShieldPos[1], this._scratchShieldPos[2]];
+        } else if (actorInst.position) {
+          worldPos = [actorInst.position[0] - 0.24, actorInst.position[1] + 1.15, actorInst.position[2] - 0.20];
+        }
+      }
+      this.vfx?.spawnShieldShatterBurst?.(worldPos, isEnergy);
+      this.triggerContactFlash(worldPos, isEnergy ? 0.8 : 4.2, isEnergy ? 3.4 : 2.2, isEnergy ? 4.4 : 0.8);
+    }
+
+    this._shieldDamageState.set(stateKey, {
+      actorId,
+      ratio,
+      prevRatio: ratio,
+      isEnergy,
+    });
+    return ratio;
+  }
+
+  _updateShieldBattleDamageVisuals() {
+    if (this._shieldDamageState.size === 0) return;
+    for (const entry of this._shieldDamageState.values()) {
+      if (entry.ratio > 0.0 && entry.ratio < 0.50) {
+        const actorInst = this._resolveActorForShieldDamage(entry.actorId);
+        if (actorInst) {
+          this._applyShieldMaterialDamage(actorInst, entry.ratio, this.elapsedTime);
+        }
+      }
+    }
   }
 
   triggerContactFlash(worldPos, r = 4.5, g = 3.2, b = 1.4) {
@@ -2615,6 +2876,7 @@ export class InfinityBladeRenderer {
 
     const effectiveZone = this._updatePointLightsAndContacts();
     this._stepStormLightning(rawDt, effectiveZone.id);
+    this._updateShieldBattleDamageVisuals();
 
     if (!camStep.hitstopActive) {
       if (effectiveZone.id !== "ZONE_STORE_STORM" && scaledDt > 0) {

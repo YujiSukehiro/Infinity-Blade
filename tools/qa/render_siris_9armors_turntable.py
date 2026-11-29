@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""
+Cycle 09 Canonical 9-Set Siris Full-Panoply 9x3 Studio Turntable Auditor
+(`tools/qa/render_siris_9armors_turntable.py`)
+
+Renders all 9 Siris Armors (`siris_arm_01..09.glb`, read-only), each equipped with its
+canonical lore-matched Helmet (`HeadMount`), Sword (`WeaponMountR`), Shield (`ShieldMountL`),
+and Magic Ring (`ring_01_r` finger attachment + high-res corner studio inset) across:
+  - Col 1: `Front` (`0 deg` Turntable — Visor, Gorget, Breastplate, Sword Bevels & Runes)
+  - Col 2: `3/4 Hero` (`-24 deg` Store Portrait — `gold_03` Benchmark Composition + Ring Inset)
+  - Col 3: `Rear Backplate` (`180 deg` Physical Studio Turntable — Helmet Nape/Occipital Lames,
+           Backplate Spine Articulation, and Concave `-Z` Shield Interior Straps & Battens)
+
+Outputs:
+  - `build/previews/iter09_siris_9armors_turntable.png` (`1536 x 4608`, 9 rows x 3 cols of `512 x 512` @ `2x SSAA`)
+  - `build/audits/iter_09_siris_9armors_turntable_report.json`
+"""
+from __future__ import annotations
+
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+WORKSPACE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(WORKSPACE / "tools"))
+
+import render_glb_preview as rprev
+
+EQUIP_DIR = WORKSPACE / "public" / "assets" / "models" / "equipment"
+PREVIEW_OUT = WORKSPACE / "build" / "previews" / "iter09_siris_9armors_turntable.png"
+REPORT_OUT = WORKSPACE / "build" / "audits" / "iter_09_siris_9armors_turntable_report.json"
+
+# Canonical 9-Panoply IB1 Progression Sets (Armor, Set Title, Helm, Weapon, Shield, Ring)
+CANONICAL_PANOPLIES = [
+    ("arm_01", "Set 01: Leather Starter",     "hlm_01", "wpn_01", "shd_01", "rng_01"),
+    ("arm_02", "Set 02: Classical Bronze",    "hlm_12", "wpn_04", "shd_21", "rng_02"),
+    ("arm_03", "Set 03: Forged Iron",         "hlm_08", "wpn_10", "shd_02", "rng_06"),
+    ("arm_04", "Set 04: Royal Crusader",      "hlm_26", "wpn_09", "shd_14", "rng_12"),
+    ("arm_05", "Set 05: Adamantine Master",   "hlm_18", "wpn_45", "shd_10", "rng_14"),
+    ("arm_06", "Set 06: Helio God-King",      "hlm_23", "wpn_43", "shd_12", "rng_20"),
+    ("arm_07", "Set 07: Night Dragoor",       "hlm_11", "wpn_44", "shd_25", "rng_17"),
+    ("arm_08", "Set 08: Omega XOS-7",         "hlm_30", "wpn_53", "shd_28", "rng_21"),
+    ("arm_09", "Set 09: Dark Omega (-BL 10)", "hlm_31", "wpn_54", "shd_29", "rng_23"),
+]
+
+
+def find_node_index(scene: rprev.LoadedGLBScene, target_name: str) -> int:
+    for idx, nd in enumerate(scene.gltf.nodes or []):
+        if nd.name == target_name:
+            return idx
+    stripped = target_name.replace(".", "")
+    for idx, nd in enumerate(scene.gltf.nodes or []):
+        if nd.name and nd.name.replace(".", "") == stripped:
+            return idx
+    raise KeyError(f"Socket/bone node {target_name!r} not found")
+
+
+def transform_dcs(dcs: list[dict], mat4: np.ndarray) -> list[dict]:
+    R = mat4[:3, :3].astype(np.float32)
+    inv_RT = np.linalg.inv(R).T.astype(np.float32)
+    out = []
+    for dc in dcs:
+        v = dc["v_world"]
+        vh = np.concatenate([v, np.ones((v.shape[0], 1), dtype=np.float32)], axis=-1)
+        vw = np.ascontiguousarray((vh @ mat4.T)[:, :3], dtype=np.float32)
+        nw = dc["n_world"] @ inv_RT.T
+        nw /= np.linalg.norm(nw, axis=-1, keepdims=True) + 1e-8
+        tw_xyz = dc["t_world"][:, :3] @ R.T
+        tw_xyz /= np.linalg.norm(tw_xyz, axis=-1, keepdims=True) + 1e-8
+        tw = np.concatenate([tw_xyz, dc["t_world"][:, 3:4]], axis=-1).astype(np.float32)
+        out.append({**dc, "v_world": vw, "n_world": np.ascontiguousarray(nw, dtype=np.float32), "t_world": tw})
+    return out
+
+
+def make_y_rot_mat4(deg: float) -> np.ndarray:
+    rad = math.radians(deg)
+    c, s = math.cos(rad), math.sin(rad)
+    return np.array([
+        [+c, 0.0, +s, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [-s, 0.0, +c, 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+    ], dtype=np.float32)
+
+
+def label_and_Composite_cell(
+    rgba_arr: np.ndarray,
+    title: str,
+    subtitle: str,
+    ring_inset_rgba: np.ndarray | None = None,
+    ring_label: str = "",
+) -> np.ndarray:
+    pil_c = Image.fromarray(rgba_arr[..., :3]).convert("RGBA")
+    if ring_inset_rgba is not None:
+        # Composite 108x108 gilded Magic Ring studio inset in bottom-right corner (`gold_03` craft callout)
+        ins_sz = 108
+        bg_box = Image.new("RGBA", (ins_sz + 8, ins_sz + 22), (14, 18, 28, 228))
+        bdr = ImageDraw.Draw(bg_box)
+        bdr.rectangle([0, 0, ins_sz + 7, ins_sz + 21], outline=(196, 164, 94, 255), width=2)
+        bdr.text((6, ins_sz + 4), ring_label, fill=(242, 220, 164, 255))
+        ring_pil = Image.fromarray(ring_inset_rgba).resize((ins_sz, ins_sz), Image.Resampling.LANCZOS)
+        bg_box.alpha_composite(ring_pil, (4, 2))
+        pil_c.alpha_composite(bg_box, (512 - (ins_sz + 16), 512 - (ins_sz + 30)))
+
+    rgb_c = pil_c.convert("RGB")
+    drw = ImageDraw.Draw(rgb_c)
+    drw.rectangle([0, 0, 511, 36], fill=(13, 17, 25))
+    drw.text((8, 4), title, fill=(246, 226, 168))
+    drw.text((8, 20), subtitle, fill=(162, 202, 236))
+    arr_c = np.asarray(rgb_c, dtype=np.uint8).copy()
+    arr_c[0:2, :] = arr_c[-2:, :] = arr_c[:, 0:2] = arr_c[:, -2:] = [60, 74, 96]
+    return arr_c
+
+
+def main() -> None:
+    t0 = time.perf_counter()
+
+    equip_cache: dict[str, tuple[list[dict], np.ndarray, np.ndarray, int]] = {}
+    for _, _, hid, wid, sid, rid in CANONICAL_PANOPLIES:
+        for eid in (hid, wid, sid, rid):
+            if eid not in equip_cache:
+                esc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"{eid}.glb")
+                edcs, bmin_e, bmax_e = esc.collect_posed_drawcalls(None, 0.0)
+                tris_e = int(sum(len(dc["faces"]) for dc in edcs))
+                equip_cache[eid] = (edcs, bmin_e, bmax_e, tris_e)
+
+    rows_img: list[np.ndarray] = []
+    panoply_reports: list[dict] = []
+    failures: list[str] = []
+
+    # Physical turntable rotations so ALL 3 views (`Front 0`, `3/4 Hero -24`, `Rear 180`) receive crisp studio key lighting!
+    turntable_views = [
+        (0.0,   7.0, 1.24, "Front (0 deg)",         "Visor, Gorget, Breastplate & Etched Runes"),
+        (-24.0, 7.0, 1.25, "3/4 Hero (-24 deg)",    "gold_03 Panoply + Finger & Inset Magic Ring"),
+        (180.0, 8.0, 1.25, "Rear Backplate (180)",  "Helm Nape Guard, Backplate & -Z Shield Straps"),
+    ]
+
+    for arm_id, set_title, hid, wid, sid, rid in CANONICAL_PANOPLIES:
+        asc = rprev.load_scene_from_path_or_bytes(EQUIP_DIR / f"siris_{arm_id}.glb")
+        wmats = asc.evaluate_world_nodes("Idle_Store_Portrait", 0.0)
+        arm_dcs, _, _ = asc.collect_posed_drawcalls("Idle_Store_Portrait", 0.0)
+        arm_tris = int(sum(len(dc["faces"]) for dc in arm_dcs))
+
+        m_head = wmats[find_node_index(asc, "HeadMount")]
+        m_wpn = wmats[find_node_index(asc, "WeaponMountR")]
+        m_shd = wmats[find_node_index(asc, "ShieldMountL")]
+        m_ring_finger = wmats[find_node_index(asc, "ring_01_r")]
+
+        hdcs, hbmin, hbmax, htris = equip_cache[hid]
+        wdcs, _, _, wtris = equip_cache[wid]
+        sdcs, sbmin, _, stris = equip_cache[sid]
+        rdcs, rbmin, rbmax, rtris = equip_cache[rid]
+
+        # Quantitative Rear/Nape & Interior Rig Sanity Checks:
+        # 1) Helmet rear nape must reach down near `y <= +0.045m` in `-Z` (`z < -0.05m`) so no bald back-of-neck gap appears!
+        h_verts = np.vstack([dc["v_world"] for dc in hdcs])
+        rear_nape_pts = h_verts[(h_verts[:, 2] < -0.055) & (h_verts[:, 1] < 0.055)]
+        if len(rear_nape_pts) == 0:
+            failures.append(f"{hid}: missing rear nape coverage in -Z (`z < -0.055, y < 0.055`)")
+
+        # 2) Shield `-Z` interior straps must protrude behind `z = -0.025m` so 180-deg Rear view shows physical leather straps!
+        if float(sbmin[2]) > -0.025:
+            failures.append(f"{sid}: missing -Z interior forearm straps (`zMin={sbmin[2]:.4f}m`)")
+
+        # Scale studio ring (`~8cm` diameter) by `0.24x` (`~19mm` true finger scale) onto Siris's right ring finger!
+        ring_scale_mat = np.diag([0.24, 0.24, 0.24, 1.0]).astype(np.float32)
+        m_ring_world = m_ring_finger @ ring_scale_mat
+
+        panoply_dcs = (
+            arm_dcs
+            + transform_dcs(hdcs, m_head)
+            + transform_dcs(wdcs, m_wpn)
+            + transform_dcs(sdcs, m_shd)
+            + transform_dcs(rdcs, m_ring_world)
+        )
+
+        # Render transparent studio close-up of the canonical Magic Ring (`rng_*`) for the 3/4 Hero inset
+        ring_inset = rprev.render_single_view(
+            rdcs, rbmin, rbmax, 216, 216, yaw_deg=28.0, pitch_deg=24.0, zoom=1.18, ssaa=2, transparent_bg=True
+        )
+
+        # Frame waist-to-sword-tip (`y ∈ [0.74, 2.02]`) so pauldrons, visor, nape lames, backplate, and shield straps fill 512x512!
+        crop_min = np.array([-0.58, 0.74, -0.46], dtype=np.float32)
+        crop_max = np.array([+0.58, 2.02, +0.46], dtype=np.float32)
+
+        row_cells: list[np.ndarray] = []
+        for col_idx, (tt_deg, pitch_deg, zm, view_tag, view_desc) in enumerate(turntable_views):
+            rot_dcs = transform_dcs(panoply_dcs, make_y_rot_mat4(tt_deg))
+            rgba = rprev.render_single_view(
+                rot_dcs, crop_min, crop_max,
+                512, 512, yaw_deg=0.0, pitch_deg=pitch_deg, zoom=zm, ssaa=2,
+            )
+            cell = label_and_Composite_cell(
+                rgba,
+                f"{set_title} | {view_tag}",
+                f"{arm_id}+{hid}+{wid}+{sid}+{rid} | {view_desc}",
+                ring_inset_rgba=ring_inset if col_idx == 1 else None,
+                ring_label=f"Ring: {rid}",
+            )
+            row_cells.append(cell)
+
+        rows_img.append(np.concatenate(row_cells, axis=1))
+        panoply_reports.append({
+            "armorId": arm_id,
+            "setTitle": set_title,
+            "loadout": {"helmet": hid, "weapon": wid, "shield": sid, "ring": rid},
+            "triangles": {
+                "armor": arm_tris,
+                "helmet": htris,
+                "weapon": wtris,
+                "shield": stris,
+                "ring": rtris,
+                "totalEquipped": arm_tris + htris + wtris + stris + rtris,
+            },
+            "rearNapeVertexCount": int(len(rear_nape_pts)),
+            "shieldStrapZMinMeters": round(float(sbmin[2]), 4),
+        })
+
+    sheet = np.concatenate(rows_img, axis=0)
+    PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(sheet).save(PREVIEW_OUT, format="PNG")
+
+    report = {
+        "setsAudited": len(panoply_reports),
+        "cellsRendered": len(panoply_reports) * 3,
+        "failures": failures,
+        "previewPath": str(PREVIEW_OUT.relative_to(WORKSPACE)),
+        "elapsedSec": round(time.perf_counter() - t0, 2),
+        "panoplies": panoply_reports,
+    }
+    REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_OUT.write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+    print(
+        f"[render_siris_9armors_turntable] Rendered {len(panoply_reports) * 3}/27 cells (9 canonical sets x Front/Hero/Rear) "
+        f"in {report['elapsedSec']}s | Failures={len(failures)}"
+    )
+    print(f"[render_siris_9armors_turntable] 9x3 Turntable Sheet -> {PREVIEW_OUT}")
+    if failures:
+        for fmsg in failures:
+            print("  FAIL:", fmsg)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

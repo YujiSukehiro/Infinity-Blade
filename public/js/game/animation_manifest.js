@@ -1,0 +1,97 @@
+/**
+ * Infinity Blade (2010, v1.0-v1.4) — Canonical 3D Character Animation Manifest &
+ * Directional Hit-React / Clash-Strain Routing (`public/js/game/animation_manifest.js`).
+ *
+ * Maps incoming 8-way strike vectors (`LEFT` / `RIGHT` / `OVERHEAD` / `HEAVY`) to
+ * biomechanically distinct directional hit-recoil clips (`Hit_React_Left`, `Hit_React_Right`,
+ * `Hit_React_Heavy`) and locked-blade `Clash_Strain_Loop` with graceful fallback chains.
+ */
+
+export const ANIMATION_MANIFEST = Object.freeze({
+  // Directional Hit-Recoil Clips (Cycle 09)
+  Hit_React_Left: Object.freeze({
+    name: 'Hit_React_Left',
+    durationSec: 0.62,
+    loop: false,
+    fallbacks: Object.freeze(['Hit_React_Left', 'Hit_React_Light', 'Hit_React']),
+  }),
+  Hit_React_Right: Object.freeze({
+    name: 'Hit_React_Right',
+    durationSec: 0.62,
+    loop: false,
+    fallbacks: Object.freeze(['Hit_React_Right', 'Hit_React_Light', 'Hit_React']),
+  }),
+  Hit_React_Heavy: Object.freeze({
+    name: 'Hit_React_Heavy',
+    durationSec: 0.84,
+    loop: false,
+    fallbacks: Object.freeze(['Hit_React_Heavy', 'Hit_React', 'Hit_React_Light']),
+  }),
+  Hit_React_Light: Object.freeze({
+    name: 'Hit_React_Light',
+    durationSec: 0.54,
+    loop: false,
+    fallbacks: Object.freeze(['Hit_React_Light', 'Hit_React']),
+  }),
+  Hit_React: Object.freeze({
+    name: 'Hit_React',
+    durationSec: 0.58,
+    loop: false,
+    fallbacks: Object.freeze(['Hit_React', 'Hit_React_Light']),
+  }),
+
+  // Sword-Clash Tug-of-War Strain Loop (Cycle 09)
+  Clash_Strain_Loop: Object.freeze({
+    name: 'Clash_Strain_Loop',
+    durationSec: 0.90,
+    loop: true,
+    fallbacks: Object.freeze(['Clash_Strain_Loop', 'Blade_Clash_Loop', 'Block_Idle']),
+  }),
+  Blade_Clash_Loop: Object.freeze({
+    name: 'Blade_Clash_Loop',
+    durationSec: 0.90,
+    loop: true,
+    fallbacks: Object.freeze(['Blade_Clash_Loop', 'Block_Idle']),
+  }),
+});
+
+export const CLASH_STRAIN_CLIP_CANDIDATES = ANIMATION_MANIFEST.Clash_Strain_Loop.fallbacks;
+
+/**
+ * Resolves ordered clip candidates (`Hit_React_Left` / `Hit_React_Right` / `Hit_React_Heavy`)
+ * from an incoming strike's 2D screen-space travel vector `(slashDirX, slashDirY)` and heaviness.
+ *
+ * - Heavy finishers, chops, unblockables, or vertical overhead cleaves (`slashDirY < -0.5 && |slashDirX| <= 0.25`)
+ *   buckle the defender via `Hit_React_Heavy`.
+ * - Strikes traveling toward `-X` (`slashDirX < -0.25`, e.g., `R -> L` / `UR -> DL` / `DR -> UL`)
+ *   whip the defender via `Hit_React_Left`.
+ * - Strikes traveling toward `+X` (`slashDirX > +0.25`, e.g., `L -> R` / `UL -> DR` / `DL -> UR`)
+ *   whip the defender via `Hit_React_Right`.
+ */
+export function resolveDirectionalHitReactCandidates({
+  slashDirX = 0,
+  slashDirY = 0,
+  isHeavy = false,
+} = {}) {
+  const dx = Number(slashDirX) || 0;
+  const dy = Number(slashDirY) || 0;
+  const isVerticalOverhead = Math.abs(dx) <= 0.25 && dy < -0.5;
+
+  if (isHeavy || isVerticalOverhead) {
+    if (dx < -0.25) {
+      return ['Hit_React_Heavy', 'Hit_React_Left', 'Hit_React', 'Hit_React_Light'];
+    }
+    if (dx > 0.25) {
+      return ['Hit_React_Heavy', 'Hit_React_Right', 'Hit_React', 'Hit_React_Light'];
+    }
+    return ['Hit_React_Heavy', 'Hit_React', 'Hit_React_Light'];
+  }
+
+  if (dx < -0.25) {
+    return ['Hit_React_Left', 'Hit_React_Light', 'Hit_React'];
+  }
+  if (dx > 0.25) {
+    return ['Hit_React_Right', 'Hit_React_Light', 'Hit_React'];
+  }
+  return ['Hit_React_Light', 'Hit_React'];
+}

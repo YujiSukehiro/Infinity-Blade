@@ -1,10 +1,10 @@
 {
-  "sharedClipCount": 150,
+  "sharedClipCount": 154,
   "characterGlbCount": 37,
-  "totalAnimationsAudited": 2135,
+  "totalAnimationsAudited": 2287,
   "sharedSummary": {
     "file": "forge_shared_clips.glb",
-    "clipCount": 150,
+    "clipCount": 154,
     "worstFootY": -0.0065,
     "worstLoopSeamQ": 0.0,
     "worstLoopSeamT": 0.0,
@@ -845,6 +845,13 @@
       "loopSeamQ": 0.0,
       "heavySpineTorqueDeg": null
     },
+    "Clash_Strain_Loop": {
+      "duration": 0.84,
+      "maxOmegaRadS": 3.254,
+      "minFootY": -0.0012,
+      "loopSeamQ": 0.0,
+      "heavySpineTorqueDeg": null
+    },
     "Super_Activation": {
       "duration": 1.55,
       "maxOmegaRadS": 11.24,
@@ -863,6 +870,27 @@
       "duration": 0.8,
       "maxOmegaRadS": 10.831,
       "minFootY": 0.0,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Hit_React_Left": {
+      "duration": 0.84,
+      "maxOmegaRadS": 10.457,
+      "minFootY": -0.0045,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Hit_React_Right": {
+      "duration": 0.84,
+      "maxOmegaRadS": 17.295,
+      "minFootY": -0.0046,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Hit_React_Heavy": {
+      "duration": 1.12,
+      "maxOmegaRadS": 12.757,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },

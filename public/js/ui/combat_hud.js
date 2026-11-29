@@ -62,6 +62,7 @@ export class CombatHUD {
       sfxVolume: 0.90,
       stabReticle: null,
       clashMeter: null,
+      clashBalance: null,
       runeCanvasActive: false,
       runeRemainingPct: 1.0,
     };
@@ -104,6 +105,11 @@ export class CombatHUD {
   }
 
   update(patch = {}) {
+    if (patch.clashMeter === null && patch.clashBalance === undefined) {
+      this.state.clashBalance = null;
+    } else if (patch.clashBalance === null && patch.clashMeter === undefined) {
+      this.state.clashMeter = null;
+    }
     Object.assign(this.state, patch);
     if (patch.dodgeScale !== undefined && this.el) {
       this.el.ownerDocument.documentElement.style?.setProperty?.("--dodge-scale", String(this.state.dodgeScale));
@@ -259,6 +265,11 @@ export class CombatHUD {
       </div>
 
       <div class="ib-shield-btn" data-shield-btn title="Hold Shield Block (Space)">
+        <svg class="ib-shield-fracture-glint" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M18 10 L28 24 L21 34 L33 49 L29 58" stroke="#ff9a3c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M47 13 L36 27 L44 37 L33 49" stroke="#ff5252" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M28 24 L36 27" stroke="#ffe29a" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
         <span class="ib-shield-num" data-shield-num>19</span>
       </div>
 
@@ -499,9 +510,15 @@ export class CombatHUD {
     this.nodes.magicBtn.classList.toggle("is-ready", s.hasMagicRing && magPct >= 99.5);
     this.nodes.magicBtn.style.background = `linear-gradient(0deg, #2478ff ${magPct}%, #081224 ${magPct}%)`;
 
-    this.nodes.shieldNum.textContent = `${Math.max(0, Math.ceil(s.shieldHP))}`;
+    const shieldVal = Math.max(0, Number(s.shieldHP) || 0);
+    const maxShieldVal = Math.max(1, Number(s.maxShieldHP) || 1);
+    const shieldRatio = shieldVal / maxShieldVal;
+    const isShieldBroken = Boolean(s.shieldBroken || shieldVal <= 0);
+    const isCriticalFracture = !isShieldBroken && shieldRatio < 0.25;
+    this.nodes.shieldNum.textContent = `${Math.max(0, Math.ceil(shieldVal))}`;
     this.nodes.shieldBtn.classList.toggle("is-blocking", Boolean(s.isBlocking));
-    this.nodes.shieldBtn.classList.toggle("is-broken", Boolean(s.shieldBroken || s.shieldHP <= 0));
+    this.nodes.shieldBtn.classList.toggle("is-broken", isShieldBroken);
+    this.nodes.shieldBtn.classList.toggle("is-critical-fracture", isCriticalFracture);
 
     // V3.1 Magic Cast Clearance: hide bottom Shield & Dodge controls during rune drawing (step_246_shot_2!)
     const isCasting = Boolean(s.runeCanvasActive);
@@ -537,21 +554,61 @@ export class CombatHUD {
       this.nodes.contextualLayer.appendChild(stab);
     }
 
-    if (this.state.clashMeter !== null && this.state.clashMeter !== undefined) {
-      const pct = Math.max(0, Math.min(1, Number(this.state.clashMeter)));
+    const hasClash =
+      (this.state.clashBalance !== null && this.state.clashBalance !== undefined) ||
+      (this.state.clashMeter !== null && this.state.clashMeter !== undefined);
+    if (hasClash) {
+      const rawBalance =
+        this.state.clashBalance !== null && this.state.clashBalance !== undefined
+          ? Number(this.state.clashBalance)
+          : (this.state.clashMeter !== null && this.state.clashMeter !== undefined
+              ? Number(this.state.clashMeter)
+              : 0.5);
+      const balance = Number.isFinite(rawBalance) ? Math.max(0, Math.min(1, rawBalance)) : 0.5;
+      const sirisPct = (balance * 100).toFixed(1);
+      const titanPct = ((1 - balance) * 100).toFixed(1);
+
       const clash = doc.createElement("div");
       clash.className = "ib-clash-widget";
-      clash.style.borderRadius = "50%";
-      clash.style.background = `conic-gradient(#58c8ff ${pct * 360}deg, #1b2434 0deg)`;
       clash.innerHTML = `
-        <div style="width:94px;height:94px;border-radius:50%;background:#0c1e34;border:3px solid var(--ib-shield-cyan);display:grid;place-items:center;font-family:var(--ib-font-display);font-weight:900;font-size:1.25rem;color:#fff;">
-          TAP!
+        <div class="ib-clash-medallion">
+          <div class="ib-clash-pulse-ring"></div>
+          <div class="ib-clash-core">
+            <svg viewBox="0 0 28 22" width="24" height="19" fill="none" stroke="#ffe596" stroke-width="2.2" stroke-linecap="round">
+              <line x1="5" y1="18" x2="23" y2="3" /><line x1="23" y1="18" x2="5" y2="3" />
+            </svg>
+            <div class="ib-clash-tap-label">TAP!</div>
+          </div>
+        </div>
+        <div class="ib-clash-tug-plate">
+          <div class="ib-clash-tug-header">
+            <span class="ib-clash-side-siris">SIRIS</span>
+            <span class="ib-clash-side-pct">CLASH ${Math.round(balance * 100)}%</span>
+            <span class="ib-clash-side-titan">TITAN</span>
+          </div>
+          <div class="ib-clash-tug-track">
+            <div class="ib-clash-siris-fill" style="width:${sirisPct}%;"></div>
+            <div class="ib-clash-titan-fill" style="width:${titanPct}%;"></div>
+            <div class="ib-clash-fulcrum" style="left:${sirisPct}%;"></div>
+          </div>
         </div>
       `;
+      let pointerDownFired = false;
+      const fireClashTap = (e) => {
+        e?.stopPropagation?.();
+        this.audio?.playSFX?.("clash_lock_tick", { pitchScale: 0.9 + balance * 0.35 });
+        this.onAction("TAP_SWORD_CLASH", { clashBalance: balance });
+      };
       clash.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-        this.audio?.playSFX?.("clash_lock_tick", { pitchScale: 0.9 + pct * 0.35 });
-        this.onAction("TAP_SWORD_CLASH", {});
+        pointerDownFired = true;
+        queueMicrotask(() => {
+          pointerDownFired = false;
+        });
+        fireClashTap(e);
+      });
+      clash.addEventListener("click", (e) => {
+        if (pointerDownFired) return;
+        fireClashTap(e);
       });
       this.nodes.contextualLayer.appendChild(clash);
     }

@@ -1732,6 +1732,142 @@ test('Cycle 08 6-Titan Playable 1v1 PvP Roster (`MP_PLAYABLE_TITANS`) & Escalati
   game.destroy();
 });
 
+test('Cycle 09 Directional Hit-React Routing (`Hit_React_Left`/`Right`/`Heavy`), Physical `SWORD_CLASH_QTE` Tug-of-War (±0.18m + 14Hz + Sparks) & `setShieldDamageRatio`', async () => {
+  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { ANIMATION_MANIFEST, resolveDirectionalHitReactCandidates } = await import(
+    '../public/js/game/animation_manifest.js'
+  );
+  const { CombatFSM: ReExportedFSM } = await import('../public/js/game/combat_state_machine.js');
+  const { DIR, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
+
+  assert.equal(ReExportedFSM, CombatFSM, 'combat_state_machine.js must re-export canonical CombatFSM');
+  assert.ok(ANIMATION_MANIFEST.Hit_React_Left && ANIMATION_MANIFEST.Hit_React_Right && ANIMATION_MANIFEST.Clash_Strain_Loop);
+  assert.equal(resolveDirectionalHitReactCandidates({ slashDirX: -1, slashDirY: 0, isHeavy: false })[0], 'Hit_React_Left');
+  assert.equal(resolveDirectionalHitReactCandidates({ slashDirX: 1, slashDirY: 0, isHeavy: false })[0], 'Hit_React_Right');
+  assert.equal(resolveDirectionalHitReactCandidates({ slashDirX: 0, slashDirY: -1, isHeavy: false })[0], 'Hit_React_Heavy');
+  assert.equal(resolveDirectionalHitReactCandidates({ slashDirX: 0.7, slashDirY: 0.7, isHeavy: true })[0], 'Hit_React_Heavy');
+
+  const game = new InfinityBladeGame({ rng: () => 0.1 });
+  await game.boot({ searchParams: '?autostart=combat' });
+  const fsm = game.combatFSM;
+  fsm.titan.maxHP = 99999;
+  fsm.titan.hp = 99999;
+  fsm.player.maxHP = 99999;
+  fsm.player.hp = 99999;
+
+  // 1) Directional Hit-React Routing on Titan (`DIR.L -> Hit_React_Left`, `DIR.R -> Hit_React_Right`, `DIR.D -> Hit_React_Heavy`)
+  fsm._enterBreakWindow('PARRY_BREAK', 5.0, 8);
+  fsm.comboTracker.resetChain();
+  fsm.slashBuffer.reset();
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
+  assert.equal(game.sceneActors.titan.activeAnim?.name, 'Hit_React_Left');
+
+  fsm.slashBuffer.reset();
+  fsm.hitstopTimerSec = 0;
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+  assert.equal(game.sceneActors.titan.activeAnim?.name, 'Hit_React_Right');
+
+  fsm.comboTracker.resetChain();
+  fsm.slashBuffer.reset();
+  fsm.hitstopTimerSec = 0;
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.D, vector: DIR_VECTORS[DIR.D] });
+  assert.equal(game.sceneActors.titan.activeAnim?.name, 'Hit_React_Heavy');
+
+  // Directional Hit-React Routing on Siris (`R -> L` -> `Hit_React_Left`, `L -> R` -> `Hit_React_Right`, Heavy -> `Hit_React_Heavy`)
+  fsm._enterNeutralStandoff(0.1);
+  fsm.startTitanChain([{ moveName: 'Right-to-Left Cut', attackCategory: 'WEAPON_LIGHT', trajectory: 'R -> L', windupDurationSec: 0.48 }]);
+  game.advanceTime(0.65);
+  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Hit_React_Left');
+
+  fsm._enterNeutralStandoff(0.1);
+  fsm.startTitanChain([{ moveName: 'Left-to-Right Cut', attackCategory: 'WEAPON_LIGHT', trajectory: 'L -> R', windupDurationSec: 0.48 }]);
+  game.advanceTime(0.65);
+  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Hit_React_Right');
+
+  fsm._enterNeutralStandoff(0.1);
+  fsm.startTitanChain([{ moveName: 'Overhead Crush', attackCategory: 'WEAPON_HEAVY', isChop: true, trajectory: 'Up -> Down', windupDurationSec: 0.82 }]);
+  game.advanceTime(1.00);
+  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Hit_React_Heavy');
+
+  // 2) Live Progressive Shield Battle-Damage Hook (`renderer.setShieldDamageRatio('siris', ratio)`)
+  const shieldRatios = [];
+  game.renderer.setShieldDamageRatio = (actorId, ratio) => {
+    if (actorId === 'siris') shieldRatios.push(ratio);
+  };
+  fsm.player.maxShieldHP = 10;
+  fsm.player.shieldHP = 4; // 0.40 (< 0.50 stress fracture threshold!)
+  fsm.player.shieldBroken = false;
+  game.stepFrame(FIXED_DT);
+  assert.ok(Math.abs(shieldRatios.at(-1) - 0.40) < 1e-6, 'setShieldDamageRatio must track live 0.40 ratio');
+  fsm.player.shieldHP = 2; // 0.20 (< 0.25 critical warning threshold!)
+  game.stepFrame(FIXED_DT);
+  assert.ok(Math.abs(shieldRatios.at(-1) - 0.20) < 1e-6, 'setShieldDamageRatio must track live 0.20 critical ratio');
+  fsm.player.shieldHP = 0;
+  fsm.player.shieldBroken = true;
+  game.stepFrame(FIXED_DT);
+  assert.equal(shieldRatios.at(-1), 0.0, 'setShieldDamageRatio must drop to 0.0 on Shield Break');
+
+  // 3) Physical `SWORD_CLASH_QTE` Tug-of-War (`clashBalance` 0..1, ±0.18m Z shift, 14Hz tremor, `spawnClashGrindSparks` & `<= 5.2 taps/sec` win)!
+  const grindCalls = [];
+  game.renderer.vfx.spawnClashGrindSparks = (mid, bal, dt) => {
+    grindCalls.push({ mid: [...mid], bal, dt });
+  };
+  fsm.clashCooldownSec = 0;
+  fsm.startTitanChain([
+    {
+      moveName: 'Heavy Clash Trigger',
+      attackCategory: 'WEAPON_HEAVY',
+      trajectory: 'Up -> Down',
+      windupDurationSec: 0.82,
+      parryable: true,
+      clashChanceOnParry: 1.0,
+    },
+  ]);
+  while (fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING) {
+    game.stepFrame(FIXED_DT);
+  }
+  fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.U, vector: DIR_VECTORS[DIR.U] });
+  assert.equal(fsm.state, DUEL_STATES.SWORD_CLASH_QTE);
+  assert.equal(fsm.getSnapshot().clashBalance, 0.50);
+  assert.equal(game.sceneActors.siris.activeAnim?.name, 'Clash_Strain_Loop');
+  assert.equal(game.sceneActors.titan.activeAnim?.name, 'Clash_Strain_Loop');
+
+  // Step a few frames at neutral 0.50, then tap at human 4.0 taps/sec (`250ms` interval <= 5.2 taps/sec) to drive Siris forward!
+  game.advanceTime(0.10);
+  const zAtNeutral = game.sceneActors.siris.position[2];
+  assert.ok(grindCalls.length >= 4, 'SWORD_CLASH_QTE must continuously emit spawnClashGrindSparks at blade crosspoint');
+
+  // Drive balance up toward 0.85+ (`playerForward` is `-Z`, so advancing Siris toward Titan decreases `siris.position[2]`!)
+  fsm.handleIntent({ type: 'CLASH_TAP' });
+  fsm.handleIntent({ type: 'CLASH_TAP' });
+  fsm.handleIntent({ type: 'CLASH_TAP' });
+  assert.ok(fsm.clashBalance > 0.80);
+  game.advanceTime(0.18);
+  assert.ok(
+    game.sceneActors.siris.position[2] < zAtNeutral - 0.06,
+    `Winning Clash Tug-of-War must physically drive Siris forward toward Titan (-Z): ${game.sceneActors.siris.position[2]} vs ${zAtNeutral}`
+  );
+  assert.ok(
+    Math.abs(game._lastClashTugTelemetry?.clashTugShiftM ?? 0) <= 0.1801,
+    'Clash Tug-of-War shift must be bounded within ±0.18m'
+  );
+
+  // Finish winning the Clash at human 250ms cadence (`4.0 taps/sec <= 5.2 taps/sec`)!
+  let elapsed = 0;
+  while (fsm.state === DUEL_STATES.SWORD_CLASH_QTE && elapsed < 3.5) {
+    fsm.handleIntent({ type: 'CLASH_TAP' });
+    game.advanceTime(0.25); // 4.0 taps/sec human cadence!
+    elapsed += 0.25;
+  }
+  assert.ok(
+    fsm.state === DUEL_STATES.STAB_OPPORTUNITY || fsm.state === DUEL_STATES.BREAK_STUN_WINDOW,
+    `Human 4.0 taps/sec cadence must win SWORD_CLASH_QTE cleanly (ended in ${fsm.state})`
+  );
+
+  game.destroy();
+});
+
+
 
 
 

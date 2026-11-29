@@ -1,0 +1,189 @@
+{
+  "setsAudited": 9,
+  "cellsRendered": 27,
+  "failures": [],
+  "previewPath": "build/previews/iter09_siris_9armors_turntable.png",
+  "elapsedSec": 15.67,
+  "panoplies": [
+    {
+      "armorId": "arm_01",
+      "setTitle": "Set 01: Leather Starter",
+      "loadout": {
+        "helmet": "hlm_01",
+        "weapon": "wpn_01",
+        "shield": "shd_01",
+        "ring": "rng_01"
+      },
+      "triangles": {
+        "armor": 22869,
+        "helmet": 11630,
+        "weapon": 6560,
+        "shield": 13598,
+        "ring": 7280,
+        "totalEquipped": 61937
+      },
+      "rearNapeVertexCount": 745,
+      "shieldStrapZMinMeters": -0.0415
+    },
+    {
+      "armorId": "arm_02",
+      "setTitle": "Set 02: Classical Bronze",
+      "loadout": {
+        "helmet": "hlm_12",
+        "weapon": "wpn_04",
+        "shield": "shd_21",
+        "ring": "rng_02"
+      },
+      "triangles": {
+        "armor": 22869,
+        "helmet": 7416,
+        "weapon": 6536,
+        "shield": 7682,
+        "ring": 7008,
+        "totalEquipped": 51511
+      },
+      "rearNapeVertexCount": 745,
+      "shieldStrapZMinMeters": -0.0356
+    },
+    {
+      "armorId": "arm_03",
+      "setTitle": "Set 03: Forged Iron",
+      "loadout": {
+        "helmet": "hlm_08",
+        "weapon": "wpn_10",
+        "shield": "shd_02",
+        "ring": "rng_06"
+      },
+      "triangles": {
+        "armor": 22869,
+        "helmet": 14464,
+        "weapon": 6560,
+        "shield": 8014,
+        "ring": 7768,
+        "totalEquipped": 59675
+      },
+      "rearNapeVertexCount": 745,
+      "shieldStrapZMinMeters": -0.0444
+    },
+    {
+      "armorId": "arm_04",
+      "setTitle": "Set 04: Royal Crusader",
+      "loadout": {
+        "helmet": "hlm_26",
+        "weapon": "wpn_09",
+        "shield": "shd_14",
+        "ring": "rng_12"
+      },
+      "triangles": {
+        "armor": 22869,
+        "helmet": 14740,
+        "weapon": 6560,
+        "shield": 7982,
+        "ring": 7768,
+        "totalEquipped": 59919
+      },
+      "rearNapeVertexCount": 745,
+      "shieldStrapZMinMeters": -0.0339
+    },
+    {
+      "armorId": "arm_05",
+      "setTitle": "Set 05: Adamantine Master",
+      "loadout": {
+        "helmet": "hlm_18",
+        "weapon": "wpn_45",
+        "shield": "shd_10",
+        "ring": "rng_14"
+      },
+      "triangles": {
+        "armor": 22057,
+        "helmet": 7266,
+        "weapon": 7450,
+        "shield": 7986,
+        "ring": 7280,
+        "totalEquipped": 52039
+      },
+      "rearNapeVertexCount": 745,
+      "shieldStrapZMinMeters": -0.0409
+    },
+    {
+      "armorId": "arm_06",
+      "setTitle": "Set 06: Helio God-King",
+      "loadout": {
+        "helmet": "hlm_23",
+        "weapon": "wpn_43",
+        "shield": "shd_12",
+        "ring": "rng_20"
+      },
+      "triangles": {
+        "armor": 22057,
+        "helmet": 5194,
+        "weapon": 24074,
+        "shield": 2472,
+        "ring": 6264,
+        "totalEquipped": 60061
+      },
+      "rearNapeVertexCount": 1245,
+      "shieldStrapZMinMeters": -0.0347
+    },
+    {
+      "armorId": "arm_07",
+      "setTitle": "Set 07: Night Dragoor",
+      "loadout": {
+        "helmet": "hlm_11",
+        "weapon": "wpn_44",
+        "shield": "shd_25",
+        "ring": "rng_17"
+      },
+      "triangles": {
+        "armor": 22057,
+        "helmet": 12802,
+        "weapon": 6860,
+        "shield": 11142,
+        "ring": 7224,
+        "totalEquipped": 60085
+      },
+      "rearNapeVertexCount": 745,
+      "shieldStrapZMinMeters": -0.0346
+    },
+    {
+      "armorId": "arm_08",
+      "setTitle": "Set 08: Omega XOS-7",
+      "loadout": {
+        "helmet": "hlm_30",
+        "weapon": "wpn_53",
+        "shield": "shd_28",
+        "ring": "rng_21"
+      },
+      "triangles": {
+        "armor": 22057,
+        "helmet": 7904,
+        "weapon": 6864,
+        "shield": 7574,
+        "ring": 21896,
+        "totalEquipped": 66295
+      },
+      "rearNapeVertexCount": 763,
+      "shieldStrapZMinMeters": -0.0373
+    },
+    {
+      "armorId": "arm_09",
+      "setTitle": "Set 09: Dark Omega (-BL 10)",
+      "loadout": {
+        "helmet": "hlm_31",
+        "weapon": "wpn_54",
+        "shield": "shd_29",
+        "ring": "rng_23"
+      },
+      "triangles": {
+        "armor": 22057,
+        "helmet": 7904,
+        "weapon": 6864,
+        "shield": 7574,
+        "ring": 7376,
+        "totalEquipped": 51775
+      },
+      "rearNapeVertexCount": 763,
+      "shieldStrapZMinMeters": -0.0373
+    }
+  ]
+}

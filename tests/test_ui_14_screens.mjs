@@ -1,0 +1,447 @@
+/**
+ * Infinity Blade (2010, v1.0–v1.4) — Official 14-Screen UI & WebAudioMixer Verification Suite
+ * Owner: @visuals-media
+ */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  WebAudioMixer,
+  IB1_MUSIC_TRACKS,
+  IB1_SFX_MANIFEST,
+  AMBIENCE_BASE_GAIN,
+  resolveIB1MusicTrack,
+  resolveIB1AmbienceZone,
+} from "../public/js/audio/webaudio_mixer.js";
+import { UIManager, UI_SCREENS } from "../public/js/ui/ui_manager.js";
+import { ALL_ITEMS } from "../public/js/data/items_db.js";
+
+class MockElement {
+  constructor(tag, doc) {
+    this.tagName = String(tag).toUpperCase();
+    this.ownerDocument = doc;
+    this.children = [];
+    this.parentNode = null;
+    this.dataset = {};
+    this.style = {
+      setProperty(k, v) {
+        this[k] = v;
+      },
+    };
+    this.attributes = new Map();
+    this.listeners = new Map();
+    this._className = "";
+    this._innerHTML = "";
+    this.textContent = "";
+    this.disabled = false;
+    this.value = "";
+    this.classList = {
+      add: (...cls) => {
+        const set = new Set(this._className.split(/\s+/).filter(Boolean));
+        cls.forEach((c) => set.add(c));
+        this._className = [...set].join(" ");
+      },
+      remove: (...cls) => {
+        const set = new Set(this._className.split(/\s+/).filter(Boolean));
+        cls.forEach((c) => set.delete(c));
+        this._className = [...set].join(" ");
+      },
+      toggle: (c, force) => {
+        const has = this.classList.contains(c);
+        const next = force !== undefined ? Boolean(force) : !has;
+        if (next) this.classList.add(c);
+        else this.classList.remove(c);
+        return next;
+      },
+      contains: (c) => this._className.split(/\s+/).filter(Boolean).includes(c),
+    };
+  }
+  get className() {
+    return this._className;
+  }
+  set className(v) {
+    this._className = String(v || "");
+  }
+  get innerHTML() {
+    return this._innerHTML;
+  }
+  set innerHTML(html) {
+    this._innerHTML = String(html || "");
+    this.children = [];
+    const re = /<([a-z0-9]+)\b([^>]*)>/gi;
+    let m;
+    while ((m = re.exec(this._innerHTML)) !== null) {
+      const attrs = m[2] || "";
+      const clsMatch = attrs.match(/\bclass="([^"]*)"/i);
+      const styleMatch = attrs.match(/\bstyle="([^"]*)"/i);
+      const dataMatches = [...attrs.matchAll(/\b(data-[a-z0-9-]+)(?:="([^"]*)")?/gi)];
+      if (clsMatch || styleMatch || dataMatches.length > 0) {
+        const child = new MockElement(m[1], this.ownerDocument);
+        if (clsMatch) child.className = clsMatch[1];
+        if (styleMatch) {
+          child.style.cssText = styleMatch[1];
+          for (const decl of styleMatch[1].split(";")) {
+            const idx = decl.indexOf(":");
+            if (idx > 0) {
+              child.style[decl.slice(0, idx).trim()] = decl.slice(idx + 1).trim();
+            }
+          }
+        }
+        for (const dm of dataMatches) {
+          child.attributes.set(dm[1], dm[2] ?? "");
+        }
+        child.parentNode = this;
+        this.children.push(child);
+      }
+    }
+  }
+  get firstChild() {
+    return this.children[0] || null;
+  }
+  appendChild(ch) {
+    if (!ch) return ch;
+    ch.parentNode = this;
+    this.children.push(ch);
+    return ch;
+  }
+  append(...chs) {
+    chs.forEach((c) => this.appendChild(c));
+  }
+  remove() {
+    if (!this.parentNode) return;
+    this.parentNode.children = this.parentNode.children.filter((c) => c !== this);
+    this.parentNode = null;
+  }
+  setAttribute(k, v) {
+    this.attributes.set(k, String(v));
+  }
+  getAttribute(k) {
+    return this.attributes.get(k) ?? null;
+  }
+  hasAttribute(k) {
+    return this.attributes.has(k);
+  }
+  addEventListener(ev, fn) {
+    if (!this.listeners.has(ev)) this.listeners.set(ev, []);
+    this.listeners.get(ev).push(fn);
+  }
+  removeEventListener(ev, fn) {
+    if (!this.listeners.has(ev)) return;
+    this.listeners.set(ev, this.listeners.get(ev).filter((f) => f !== fn));
+  }
+  dispatch(ev, payload = {}) {
+    for (const fn of this.listeners.get(ev) || []) {
+      fn({ stopPropagation() {}, preventDefault() {}, target: this, clientX: 100, clientY: 100, ...payload });
+    }
+  }
+  matchesSelector(sel) {
+    if (sel.startsWith("[") && sel.endsWith("]")) {
+      const inner = sel.slice(1, -1);
+      const eqIdx = inner.indexOf("=");
+      if (eqIdx === -1) return this.attributes.has(inner);
+      const attr = inner.slice(0, eqIdx);
+      const expected = inner.slice(eqIdx + 1).replace(/^["']|["']$/g, "");
+      return this.attributes.get(attr) === expected;
+    }
+    if (sel.startsWith(".")) return this.classList.contains(sel.slice(1));
+    return this.tagName === sel.toUpperCase();
+  }
+  querySelector(sel) {
+    for (const ch of this.children) {
+      if (ch.matchesSelector(sel)) return ch;
+      const sub = ch.querySelector(sel);
+      if (sub) return sub;
+    }
+    return null;
+  }
+  querySelectorAll(sel) {
+    const out = [];
+    const walk = (node) => {
+      for (const ch of node.children) {
+        if (ch.matchesSelector(sel)) out.push(ch);
+        walk(ch);
+      }
+    };
+    walk(this);
+    return out;
+  }
+  allHtmlText() {
+    let s = this._className + " " + this._innerHTML + " " + this.textContent;
+    for (const ch of this.children) s += " " + ch.allHtmlText();
+    return s;
+  }
+}
+
+function createMockDoc() {
+  const doc = {
+    documentElement: null,
+    defaultView: null,
+    createElement(tag) {
+      return new MockElement(tag, doc);
+    },
+  };
+  doc.documentElement = new MockElement("html", doc);
+  doc.defaultView = new MockElement("window", doc);
+  return doc;
+}
+
+test("1. WebAudioMixer maps canonical IB1 Tracks 01-11, zone ambience & novelty weapon SFX", async () => {
+  assert.equal(Object.keys(IB1_MUSIC_TRACKS).length, 11);
+  assert.equal(resolveIB1MusicTrack({ screen: "TITLE" }), "track_02");
+  assert.equal(resolveIB1MusicTrack({ screen: "COMBAT", nodeId: "NODE_01" }), "track_03");
+  assert.equal(resolveIB1MusicTrack({ screen: "COMBAT", titanId: "titan_07" }), "track_11");
+  assert.equal(resolveIB1MusicTrack({ screen: "COMBAT", titanId: "titan_25" }), "track_08");
+  assert.equal(resolveIB1MusicTrack({ screen: "EXPLORATION", nodeId: "NODE_14A" }), "track_07");
+
+  const mixer = new WebAudioMixer();
+  await mixer.unlockAudio();
+  assert.ok(Math.abs(AMBIENCE_BASE_GAIN - 0.0631) < 0.002);
+  assert.equal(resolveIB1AmbienceZone({ nodeId: "NODE_02" }), "citadel_wind");
+  assert.equal(resolveIB1AmbienceZone({ nodeId: "NODE_15" }), "dungeon_braziers");
+  assert.equal(resolveIB1AmbienceZone({ nodeId: "NODE_11" }), "astral_hall");
+  await mixer.playMusic("track_07");
+  assert.equal(mixer.currentAmbienceZone, "dungeon_braziers");
+  await mixer.playMusic("track_11");
+  assert.equal(mixer.currentAmbienceZone, "astral_hall");
+  mixer.setSlowMoDucking(true);
+  assert.equal(mixer.slowMoDucked, true);
+  mixer.setSlowMoDucking(false);
+  assert.equal(mixer.slowMoDucked, false);
+
+  const ibSwing = await mixer.playSFX("slash_whoosh", { weaponId: "wpn_43", pan: -0.5 });
+  assert.equal(ibSwing.cueId, "infinity_blade_swing");
+  const balloonHit = await mixer.playSFX("hit_flesh_armor", { weaponId: "wpn_30", pan: 0.4 });
+  assert.equal(balloonHit.cueId, "balloon_of_war_squeak");
+  assert.ok(Object.keys(IB1_SFX_MANIFEST).length >= 33);
+});
+
+test("2. UIManager mounts all 14 IB1 screens/views, Store badges, Arena 6-Titan PvP & Achievement Toasts", () => {
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const mixer = new WebAudioMixer();
+  const ui = new UIManager({ root, audio: mixer });
+
+  const events = [];
+  ui.on("*", (action, payload) => events.push({ action, payload }));
+
+  // Screen 1: Boot Splash + Title Screen + Gilded Achievement Trophy Toast
+  assert.equal(ui.toastEl.style.display, "none");
+  assert.equal(ui.toastEl.classList.contains("is-hidden"), true);
+  assert.equal(ui.toastEl.textContent, "");
+  ui.showScreen(UI_SCREENS.TITLE, { skipSplash: false });
+  assert.match(ui.titleScreen.el.allHtmlText(), /ib-splash-overlay/);
+  ui.showScreen(UI_SCREENS.TITLE, { skipSplash: true });
+  assert.equal(ui.activeScreen, "TITLE");
+  const tapStart = ui.titleScreen.el.querySelector(".ib-tap-start-prompt");
+  assert.ok(tapStart);
+  tapStart.dispatch("click");
+  assert.match(ui.titleScreen.el.allHtmlText(), /ib-title-medallion-btn/);
+
+  ui.showAchievementToast("Circle of Life", 10);
+  assert.equal(ui.toastEl.classList.contains("is-hidden"), false);
+  const toastHtml = ui.toastEl.allHtmlText();
+  assert.match(toastHtml, /ib-ach-trophy-orb/);
+  assert.match(toastHtml, /ACHIEVEMENT UNLOCKED/);
+  assert.match(toastHtml, /CIRCLE OF LIFE • 10G/);
+
+  // Screen 2: Cutscene Filigree Subtitle Ribbon + Top-Left Chapter Title Plate + `>>` Skip
+  ui.showScreen(UI_SCREENS.CUTSCENE, {
+    scene: {
+      id: "SCENE_04A_THRONE_CONFRONTATION_FIRST",
+      chapterTitle: "THE THRONE OF THE GOD KING",
+      chapterSubtitle: "HIGH SANCTUARY OF RAIDRIAR",
+      lines: [{ voiceId: "vo_03_cliff_avenge_vow", speaker: "Siris", pangean: "Padre, vego vonzé.", english: "Father, I will avenge you.", durationSec: 9.0 }],
+    },
+  });
+  const csHtml = ui.cutscenePlayer.el.allHtmlText();
+  assert.match(csHtml, /ib-filigree-rule/);
+  assert.match(csHtml, /ib-chapter-plate/);
+  assert.match(csHtml, /THE THRONE OF THE GOD KING/);
+  assert.match(csHtml, /ib-cutscene-ff-btn/);
+
+  // Screen 3: Exploration HUD
+  ui.explorationHUD.update({
+    nodeId: "NODE_14A",
+    gold: 514900,
+    level: 25,
+    unspentStatPoints: 2,
+    ownsInfinityBlade: true,
+    lootTargets: [{ id: "ob_1", kind: "obelisk", screenX: 0.5, screenY: 0.6 }],
+  });
+  ui.showScreen(UI_SCREENS.EXPLORATION);
+  assert.match(ui.explorationHUD.el.allHtmlText(), /INSERT THE INFINITY BLADE/);
+  assert.match(ui.explorationHUD.el.allHtmlText(), /ib-top-sword-notch/);
+  assert.match(ui.explorationHUD.el.allHtmlText(), /ib-inspect-btn/);
+
+  // Screen 4–6: Combat HUD + Separated Callout/Sub-Alert Lanes + Pause Controls + Slow-Mo Rune Canvas
+  ui.setDodgeButtonScale(1.25);
+  assert.equal(doc.documentElement.style["--dodge-scale"], "1.25");
+  ui.combatHUD.update({
+    playerHP: 1385,
+    playerMaxHP: 1500,
+    titanHP: 711,
+    titanMaxHP: 900,
+    shieldHP: 18,
+    maxShieldHP: 20,
+    superPct: 100,
+    hasMagicRing: true,
+    magicPct: 100,
+    equippedRingSpells: ["heal", "fire", "poison"],
+  });
+  ui.showScreen(UI_SCREENS.COMBAT);
+  ui.combatHUD.showCallout("HUGE HIT!", "cyan");
+  ui.combatHUD.showCallout("SUPER READY!", "cyan");
+  const dualCalloutHtml = ui.combatHUD.nodes.fxLayer.allHtmlText();
+  assert.match(dualCalloutHtml, /ib-combat-callout/);
+  assert.match(dualCalloutHtml, /HUGE HIT!/);
+  assert.match(dualCalloutHtml, /ib-combat-sub-alert/);
+  assert.match(dualCalloutHtml, /SUPER READY!/);
+
+  ui.combatHUD.nodes.pauseBtn.dispatch("click");
+  assert.equal(ui.combatHUD.pauseModalOpen, true);
+  assert.match(ui.combatHUD.nodes.pauseHost.allHtmlText(), /ib-controls-ref-card/);
+  assert.match(ui.combatHUD.nodes.pauseHost.allHtmlText(), /Mac Keyboard/);
+  ui.combatHUD.pauseModalOpen = false;
+  ui.combatHUD.update({ runeCanvasActive: true, runeRemainingPct: 0.65 });
+  assert.match(ui.combatHUD.nodes.runeHost.allHtmlText(), /DRAW MAGIC RUNE/);
+  assert.equal(ui.combatHUD.el.classList.contains("is-magic-casting"), true);
+  ui.combatHUD.update({ runeCanvasActive: false });
+
+  // Screen 7–9: Store / Inventory / Character Stats / Store Options + Elemental & Perk Badges
+  assert.equal(ALL_ITEMS.length, 146);
+  ui.characterStoreUI.update({
+    gold: 600000,
+    ownedIds: ["wpn_01", "wpn_43", "shd_01", "hlm_01", "arm_01", "rng_02", "rng_20"],
+    equipped: { weapon: "wpn_01", shield: "shd_01", helmet: "hlm_01", armor: "arm_01", ring: "rng_02" },
+    masteryById: { wpn_43: { xp: 0, targetXp: 15000, masteredLevel: 0 } },
+    catalog: ALL_ITEMS,
+  });
+  ui.characterStoreUI.selectedItemId = "wpn_43";
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "weapon", viewMode: "STORE" });
+  assert.match(ui.characterStoreUI.el.allHtmlText(), /128,725/);
+  ui.characterStoreUI.update({ masteryById: { wpn_43: { xp: 15000, targetXp: 15000, masteredLevel: 1 } } });
+  assert.match(ui.characterStoreUI.el.allHtmlText(), /257,450/);
+
+  ui.characterStoreUI.selectedItemId = "shd_16";
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { category: "shield" });
+  const elithHtml = ui.characterStoreUI.el.allHtmlText();
+  assert.match(elithHtml, /🛡️ ELEM DEF/);
+  assert.match(elithHtml, /is-elem-fire/);
+  assert.match(elithHtml, /💠 \+XP%/);
+
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { viewMode: "STATS" });
+  assert.match(ui.characterStoreUI.el.allHtmlText(), /UNSPENT SKILL POINTS/);
+  ui.showScreen(UI_SCREENS.CHARACTER_STORE, { openOptions: true });
+  assert.match(ui.characterStoreUI.el.allHtmlText(), /Two-Finger Scroll/);
+
+  // Screen 10–14: Victory, Defeat, Bloodline Card, Throne Choice, Hologram Console, Credits, Arena PvP
+  ui.showScreen(UI_SCREENS.VICTORY, {
+    baseXp: 950,
+    totalXp: 1500,
+    characterXpGained: 1200,
+    goldEarned: 840,
+    leveledUp: true,
+    unspentStatPoints: 2,
+    slotResults: [{ itemName: "Steel Sword", wasAlreadyMastered: true, wastedXp: 300, pct: 100 }],
+  });
+  assert.match(ui.modals.el.allHtmlText(), /DISCARDED -300 XP/);
+
+  ui.showScreen(UI_SCREENS.DEFEAT, { isMidCastle: true });
+  assert.match(ui.modals.el.allHtmlText(), /FALLEN|BLOODLINE|CASTLE/i);
+
+  ui.showScreen(UI_SCREENS.BLOODLINE_CARD, { headline: "20 YEARS LATER", subheadline: "BLOODLINE 2" });
+  assert.match(ui.modals.el.allHtmlText(), /20 YEARS LATER/);
+
+  ui.showScreen(UI_SCREENS.THRONE_CHOICE, {});
+  assert.match(ui.modals.el.allHtmlText(), /RECLAIM SWORD/);
+
+  ui.showScreen(UI_SCREENS.HOLOGRAM_CONSOLE, { endingCode: "ENDING_C" });
+  assert.match(ui.modals.el.allHtmlText(), /ib-holo-console-plate/);
+
+  ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_C", subtitle: "THE TRUE AWAKENING" });
+  assert.match(ui.cutscenePlayer.el.allHtmlText(), /ChAIR Entertainment/);
+
+  ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "MP_LOBBY", arenaGold: 1500 });
+  assert.match(ui.arenaHUD.el.allHtmlText(), /ib-pvp-titan-grid/);
+  assert.ok(ui.arenaHUD.el.querySelector('[data-pick-titan="titan_01"]'));
+  assert.ok(ui.arenaHUD.el.querySelector('[data-pick-titan="titan_26"]'));
+
+  ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "SURVIVOR_BANNER", waveNumber: 7, knightHP: 840, knightMaxHP: 1200 });
+  assert.match(ui.arenaHUD.el.allHtmlText(), /7 IN A ROW/);
+
+  ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "TITAN_COMBAT", furyTier: 3 });
+  assert.match(ui.arenaHUD.el.allHtmlText(), /T3 SLAM/);
+  assert.ok(ui.arenaHUD.el.querySelector("[data-titan-special]"));
+
+  ui.destroy();
+});
+
+test("3. Cycle 09 Dual-Blade SWORD_CLASH_QTE Tug-of-War Meter & Critical Shield Fracture HUD Glint", async () => {
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer() });
+  const events = [];
+  ui.on("*", (action, payload) => events.push({ action, payload }));
+
+  ui.showScreen(UI_SCREENS.COMBAT);
+
+  // A) Critical Shield Fracture HUD Glint (<25% of maxShieldHP, non-broken)
+  ui.combatHUD.update({ shieldHP: 10, maxShieldHP: 20, shieldBroken: false });
+  assert.equal(ui.combatHUD.nodes.shieldBtn.classList.contains("is-critical-fracture"), false);
+  assert.equal(ui.combatHUD.nodes.shieldBtn.classList.contains("is-broken"), false);
+
+  // Exactly 25% (5 / 20 = 0.25) is NOT critical; strictly < 0.25 (4 / 20 = 0.20) IS critical!
+  ui.combatHUD.update({ shieldHP: 5, maxShieldHP: 20, shieldBroken: false });
+  assert.equal(ui.combatHUD.nodes.shieldBtn.classList.contains("is-critical-fracture"), false);
+
+  ui.combatHUD.update({ shieldHP: 4, maxShieldHP: 20, shieldBroken: false });
+  assert.equal(ui.combatHUD.nodes.shieldBtn.classList.contains("is-critical-fracture"), true);
+  assert.equal(ui.combatHUD.nodes.shieldBtn.classList.contains("is-broken"), false);
+  assert.ok(ui.combatHUD.el.querySelector(".ib-shield-fracture-glint"));
+
+  // At 0 HP / shieldBroken, switches cleanly from .is-critical-fracture to .is-broken
+  ui.combatHUD.update({ shieldHP: 0, maxShieldHP: 20, shieldBroken: true });
+  assert.equal(ui.combatHUD.nodes.shieldBtn.classList.contains("is-critical-fracture"), false);
+  assert.equal(ui.combatHUD.nodes.shieldBtn.classList.contains("is-broken"), true);
+
+  // Repairing shield back to 20/20 clears both classes
+  ui.combatHUD.update({ shieldHP: 20, maxShieldHP: 20, shieldBroken: false });
+  assert.equal(ui.combatHUD.nodes.shieldBtn.classList.contains("is-critical-fracture"), false);
+  assert.equal(ui.combatHUD.nodes.shieldBtn.classList.contains("is-broken"), false);
+
+  // B) Dual-Blade Clash Tug-of-War Meter (`clashBalance` 0..1, defaulting to 0.5 when NaN/unset)
+  assert.equal(ui.combatHUD.nodes.contextualLayer.querySelector(".ib-clash-widget"), null);
+
+  ui.combatHUD.update({ clashMeter: NaN });
+  let clashEl = ui.combatHUD.nodes.contextualLayer.querySelector(".ib-clash-widget");
+  assert.ok(clashEl, "Expected .ib-clash-widget when clash is active");
+  assert.match(clashEl.allHtmlText(), /ib-clash-pulse-ring/);
+  assert.match(clashEl.allHtmlText(), /CLASH 50%/);
+  assert.equal(clashEl.querySelector(".ib-clash-siris-fill").style.width, "50.0%");
+  assert.equal(clashEl.querySelector(".ib-clash-titan-fill").style.width, "50.0%");
+  assert.equal(clashEl.querySelector(".ib-clash-fulcrum").style.left, "50.0%");
+
+  // Push tug-of-war to 0.78 in Siris's favor via `clashBalance`
+  ui.combatHUD.update({ clashMeter: 0.78, clashBalance: 0.78 });
+  clashEl = ui.combatHUD.nodes.contextualLayer.querySelector(".ib-clash-widget");
+  assert.match(clashEl.allHtmlText(), /CLASH 78%/);
+  assert.equal(clashEl.querySelector(".ib-clash-siris-fill").style.width, "78.0%");
+  assert.equal(clashEl.querySelector(".ib-clash-titan-fill").style.width, "22.0%");
+  assert.equal(clashEl.querySelector(".ib-clash-fulcrum").style.left, "78.0%");
+
+  // Verify pointerdown + click pair dispatches TAP_SWORD_CLASH exactly once (microtask dedupe)
+  const tapsBefore = events.filter((e) => e.action === "TAP_SWORD_CLASH").length;
+  clashEl.dispatch("pointerdown");
+  clashEl.dispatch("click");
+  assert.equal(events.filter((e) => e.action === "TAP_SWORD_CLASH").length - tapsBefore, 1);
+  await Promise.resolve();
+  clashEl.dispatch("click");
+  assert.equal(events.filter((e) => e.action === "TAP_SWORD_CLASH").length - tapsBefore, 2);
+
+  // Clearing clashMeter: null removes widget cleanly even when clashBalance was previously set
+  ui.combatHUD.update({ clashMeter: null });
+  assert.equal(ui.combatHUD.nodes.contextualLayer.querySelector(".ib-clash-widget"), null);
+
+  ui.destroy();
+});
