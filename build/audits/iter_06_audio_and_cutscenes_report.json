@@ -1,6 +1,6 @@
 {
   "cycle": 22,
-  "elapsedSec": 0.937,
+  "elapsedSec": 1.277,
   "totalAudioFilesAudited": 81,
   "countsByCategory": {
     "vo": 33,
@@ -918,7 +918,7 @@
         "rmsDb": -16.71,
         "overallRmsDbfs": -16.71,
         "activeRmsDbfs": -15.4,
-        "maxAbsSample": 0.661175,
+        "maxAbsSample": 0.661176,
         "clippedSampleCount": 0,
         "clippedSampleRatio": 0.0,
         "peakDbfs": -3.59,

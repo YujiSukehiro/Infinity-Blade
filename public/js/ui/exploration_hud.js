@@ -140,14 +140,59 @@ export class ExplorationHUD {
     });
     this.el.appendChild(hubBtn);
 
+    // Cycle 31 iPhone Landscape Hotspot De-Overlapper:
+    // Prevents projected 3D loot badges (`WOODEN CHEST`, `GOLD (+70G)`, `HEALTH VIAL`) from stacking on top of
+    // each other or colliding with the center Titan Engage Reticle on compact 932x430 / 667x375 iPhone screens!
+    const placedHotspotBoxes = [];
+    const resolveNonOverlappingPct = (rawX, rawY, halfW, halfH) => {
+      let x = clampSafeX(rawX);
+      let y = clampSafeY(rawY);
+      for (let pass = 0; pass < 6; pass += 1) {
+        let moved = false;
+        for (const b of placedHotspotBoxes) {
+          const minDx = halfW + b.halfW;
+          const minDy = halfH + b.halfH;
+          const dx = x - b.x;
+          const dy = y - b.y;
+          if (Math.abs(dx) < minDx && Math.abs(dy) < minDy) {
+            const overlapX = minDx - Math.abs(dx);
+            const overlapY = minDy - Math.abs(dy);
+            if (overlapY <= overlapX * 0.72) {
+              const dirY = dy >= 0 ? 1 : -1;
+              y = Math.max(20, Math.min(83, y + dirY * (overlapY + 1.5)));
+            } else {
+              const dirX = dx === 0 ? (placedHotspotBoxes.length % 2 === 0 ? -1 : 1) : (dx > 0 ? 1 : -1);
+              x = Math.max(16, Math.min(84, x + dirX * (overlapX + 2.0)));
+              if (Math.abs(x - b.x) < minDx) {
+                y = Math.max(20, Math.min(83, y + (y >= 52 ? -1 : 1) * (overlapY + 2.0)));
+              }
+            }
+            moved = true;
+          }
+        }
+        if (!moved) break;
+      }
+      placedHotspotBoxes.push({ x, y, halfW, halfH });
+      return { x: +x.toFixed(2), y: +y.toFixed(2) };
+    };
+
+    const preplacedEngage = this.state.titanPreview
+      ? (() => {
+          const tp = this.state.titanPreview;
+          const tx = clampSafeX(tp.screenX ?? 0.52);
+          const ty = clampSafeY(tp.screenY ?? 0.48);
+          placedHotspotBoxes.push({ x: tx, y: ty, halfW: 16.5, halfH: 15.5 });
+          return { tx, ty };
+        })()
+      : null;
+
     // 4. Diegetic IB1 Diamond Route Medallions (`⚔️ BOSS`, `⛩️ OBELISK`, `🛗 ELEVATOR`, `◈ ROUTE`)
     // Keeps `.ib-world-node`, `.ib-blue-path-ring`, `[data-nav-target]`, and `[data-hotspot-kind="path"]`
     // 100% compatible with `HumanPlaytestBot`, clamped strictly inside the safe `15%..85%` viewport zone!
     for (const path of this.state.pathTargets || []) {
       const routeMeta = resolveExplorationRouteMeta(path);
       const targetId = path.targetNodeId || path.id || "";
-      const px = clampSafeX(path.screenX ?? 0.5);
-      const py = clampSafeY(path.screenY ?? 0.52);
+      const { x: px, y: py } = resolveNonOverlappingPct(path.screenX ?? 0.5, path.screenY ?? 0.52, 13.5, 11.0);
 
       const node = doc.createElement("div");
       node.className = `ib-world-node ${routeMeta.cls}`;
@@ -183,8 +228,7 @@ export class ExplorationHUD {
 
     // 5. World Pickups: Gold Bags, Potion Vials, Wooden/Ornate Chests (`🗝️` Key Badge) & NODE_14A Obelisk
     for (const loot of this.state.lootTargets || []) {
-      const lx = clampSafeX(loot.screenX ?? 0.3);
-      const ly = clampSafeY(loot.screenY ?? 0.72);
+      const { x: lx, y: ly } = resolveNonOverlappingPct(loot.screenX ?? 0.3, loot.screenY ?? 0.72, 15.0, 8.0);
       const itemEl = doc.createElement("div");
       itemEl.className = "ib-world-node";
       itemEl.setAttribute("data-hotspot-kind", String(loot.kind || "loot"));
@@ -258,15 +302,15 @@ export class ExplorationHUD {
     // 6. Waiting Titan Engage Reticle + Bottom-Right Glossy Blue Spherical `!` Info Button (step_356_shot_2!)
     if (this.state.titanPreview) {
       const tp = this.state.titanPreview;
-      const tx = clampSafeX(tp.screenX ?? 0.52);
-      const ty = clampSafeY(tp.screenY ?? 0.48);
+      const tx = preplacedEngage ? preplacedEngage.tx : clampSafeX(tp.screenX ?? 0.52);
+      const ty = preplacedEngage ? preplacedEngage.ty : clampSafeY(tp.screenY ?? 0.48);
 
       const engageNode = doc.createElement("div");
       engageNode.className = "ib-world-node";
       engageNode.setAttribute("data-hotspot-kind", "engage");
       engageNode.style.left = `${tx}%`;
       engageNode.style.top = `${ty}%`;
-      engageNode.style.zIndex = "4";
+      engageNode.style.zIndex = "5";
       engageNode.innerHTML = `
         <div class="ib-engage-reticle" title="Engage Titan">
           <svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke-linecap="round">
