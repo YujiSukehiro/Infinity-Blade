@@ -1002,10 +1002,10 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.match(lanServerSrc, /\/__ib_telemetry\/latest/, 'serve_https_lan.py must expose /__ib_telemetry/latest');
 
   const swSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
-  assert.match(swSrc, /infinity-blade-ib1-pwa-v35/, 'sw.js must bump cache version to v35 so physical iPhones activate unified IDB pipeline');
+  assert.match(swSrc, /infinity-blade-ib1-pwa-v36/, 'sw.js must bump cache version to v36 so physical iPhones refresh shell without re-downloading 382.4 MiB IDB pack');
 });
 
-test('10. Cycle 35 Unified sw.js v35 + IndexedDB v2 Pipeline, Zero-Pinned-Blob Store, 1600ms Hanging-Socket Abort & HTTPS/?sw=1 Bootstrap Gate', async () => {
+test('10. Cycle 36 Unified sw.js v36 + IndexedDB v2 Pipeline, Zero-Pinned-Blob Store, 1600ms/500ms Hanging-Socket Abort & HTTPS/?sw=1 Bootstrap Gate', async () => {
   const swSource = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
   const htmlSource = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
   const origin = 'https://127.0.0.1:8443';
@@ -1283,7 +1283,7 @@ test('10. Cycle 35 Unified sw.js v35 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   const activateWait = [];
   swListeners.get('activate')({ waitUntil: (p) => activateWait.push(p) });
   await Promise.all(activateWait);
-  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v35'), true, 'sw.js must open infinity-blade-ib1-pwa-v35 cache');
+  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v36'), true, 'sw.js must open infinity-blade-ib1-pwa-v36 cache');
 
   const dispatchFetch = async (urlStr, init = {}) => {
     const { mode, ...rest } = init;
@@ -1397,6 +1397,31 @@ test('10. Cycle 35 Unified sw.js v35 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
     `Expected ~1600ms AbortController timeout (well below 10s hang), took ${hangElapsedMs}ms`
   );
   assert.equal(abortedHangCount, 2, 'AbortController must abort both hanging shell/manifest fetches');
+
+  // Verify POST /__ib_telemetry fast 500ms AbortController timeout & offline 204 no-op when PC tunnel is shut down!
+  fetchMode = 'offline';
+  const offlineTelemetryResp = await dispatchFetch('/__ib_telemetry', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phase: 'COMBAT', fps: 60 }),
+  });
+  assert.equal(offlineTelemetryResp.status, 204, 'Offline POST /__ib_telemetry must immediately resolve with 204');
+
+  fetchMode = 'hang10s';
+  abortedHangCount = 0;
+  const telHangT0 = Date.now();
+  const hungTelemetryResp = await dispatchFetch('/__ib_telemetry', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phase: 'COMBAT', fps: 60 }),
+  });
+  const telHangElapsed = Date.now() - telHangT0;
+  assert.equal(hungTelemetryResp.status, 204, 'Hanging POST /__ib_telemetry must abort in ~500ms and resolve with 204');
+  assert.ok(
+    telHangElapsed >= 420 && telHangElapsed < 1200,
+    `Expected ~500ms AbortController timeout on POST /__ib_telemetry, took ${telHangElapsed}ms`
+  );
+  assert.equal(abortedHangCount, 1, 'AbortController must abort hanging POST /__ib_telemetry');
 
   // 3) DeviceAssetStore v35 Zero-Pinned-Blob Invariant & Microtask Coalesced `bindImageElement` Batching
   const { DeviceAssetStore } = await import('../public/js/engine/device_asset_store.js');

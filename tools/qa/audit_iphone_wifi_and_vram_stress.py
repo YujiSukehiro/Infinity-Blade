@@ -358,15 +358,15 @@ def main() -> int:
             }
             report["gate1_httpsServiceWorkerAndInstall"] = gate1
             print(
-                f"[Gate 1/5] HTTPS sw.js v35 controller={sw_info.get('hasController')} "
+                f"[Gate 1/5] HTTPS sw.js v36 controller={sw_info.get('hasController')} "
                 f"caches={sw_info.get('cacheKeys')} installed={install_status.get('installedFiles')}/"
                 f"{install_status.get('totalFiles')} ({total_mib} MiB) in {install_sec}s "
                 f"pinnedBlobCount={install_status.get('pinnedBlobCount')}",
                 flush=True,
             )
 
-            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v35" not in (sw_info.get("cacheKeys") or []):
-                failures.append(f"Gate 1 failed: expected active sw.js v35 controller & cache: {sw_info}")
+            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v36" not in (sw_info.get("cacheKeys") or []):
+                failures.append(f"Gate 1 failed: expected active sw.js v36 controller & cache: {sw_info}")
             if (
                 not install_status.get("isFullyInstalled")
                 or install_status.get("installedFiles") != 538
@@ -433,14 +433,27 @@ def main() -> int:
                   // 1. Title
                   checkpoints.push(await recordCheckpoint('1_Title'));
 
-                  // 2. Prologue (NODE_00 Duel)
+                  // 2. Prologue (NODE_00 Duel) + Instant Cutscene->Combat (<150ms) + Zero Contact-Flash Shader Recompile
                   g.ui.emit('START_CAMPAIGN', {});
                   await waitUntil(() => !g._transitionLock && g.phase !== 'TITLE', 20000, 'Prologue start');
+                  let prologueCutsceneToCombatMs = 0;
                   if (g.phase === 'CUTSCENE') {
+                    const tFight0 = performance.now();
                     g.ui.emit('CUTSCENE_COMPLETE', {});
                     await waitUntil(() => !g._transitionLock && g.phase === 'COMBAT', 20000, 'Prologue combat');
+                    prologueCutsceneToCombatMs = Number((performance.now() - tFight0).toFixed(2));
                   }
-                  checkpoints.push(await recordCheckpoint('2_Prologue'));
+                  const prologueCkpt = await recordCheckpoint('2_Prologue');
+                  const progsBeforePrologueFlash = r.threeRenderer?.info?.programs?.length || 0;
+                  r.triggerContactFlash([0, 1.3, 0], 3.0, 2.0, 1.0);
+                  g.stepFrame(1 / 60);
+                  r.renderFrame(1 / 60);
+                  const progsAfterPrologueFlash = r.threeRenderer?.info?.programs?.length || 0;
+                  prologueCkpt.prologueCutsceneToCombatMs = prologueCutsceneToCombatMs;
+                  prologueCkpt.programsBeforeFlash = progsBeforePrologueFlash;
+                  prologueCkpt.programsAfterFlash = progsAfterPrologueFlash;
+                  prologueCkpt.programsCompiledOnFlashDelta = progsAfterPrologueFlash - progsBeforePrologueFlash;
+                  checkpoints.push(prologueCkpt);
 
                   // 3. Bloodline Vow (SCENE_02)
                   g._handlePrologueCounterComplete();
@@ -489,6 +502,11 @@ def main() -> int:
                   r.warmSceneGPU();
                   g.stepFrame(1 / 60);
                   r.renderFrame(1 / 60);
+                  const progsBeforeCombatFlash = r.threeRenderer?.info?.programs?.length || 0;
+                  r.triggerContactFlash([0, 1.3, 0], 3.0, 2.0, 1.0);
+                  g.stepFrame(1 / 60);
+                  r.renderFrame(1 / 60);
+                  const progsAfterCombatFlash = r.threeRenderer?.info?.programs?.length || 0;
                   const bk = r.getVramByteBreakdown();
                   const snap = g.getMobileDiagnosticsSnapshot();
                   return {
@@ -507,6 +525,9 @@ def main() -> int:
                     cachedAssets: snap.cachedAssets,
                     evictedAssetCount: snap.evictedAssetCount,
                     webglTextures: snap.webglTextures,
+                    programsBeforeFlash: progsBeforeCombatFlash,
+                    programsAfterFlash: progsAfterCombatFlash,
+                    programsCompiledOnFlashDelta: progsAfterCombatFlash - progsBeforeCombatFlash,
                     ...bk,
                   };
                 }"""
@@ -545,6 +566,10 @@ def main() -> int:
                     failures.append(f"Gate 2 GPU pipeline invariant failed at {ck['stage']}: {ck}")
                 if ck["pooledUniqueTextures"] <= 0 or ck["pinnedBlobCount"] != 0:
                     failures.append(f"Gate 2 texture pool or zero-blob invariant failed at {ck['stage']}: {ck}")
+                if ck.get("programsCompiledOnFlashDelta", 0) != 0:
+                    failures.append(f"Gate 2 contact flash triggered unexpected shader recompilation at {ck['stage']}: {ck}")
+                if ck["stage"] == "2_Prologue" and ck.get("prologueCutsceneToCombatMs", 9999) >= 150.0:
+                    failures.append(f"Gate 2 Prologue SCENE_01 -> COMBAT transition exceeded 150ms ({ck.get('prologueCutsceneToCombatMs')}ms): {ck}")
             if max_pool_dedup_delta <= 0:
                 failures.append(f"Gate 2 expected PBRTexturePool deduplication (totalPoolRefs > pooledUniqueTextures): {gate2_transitions}")
 

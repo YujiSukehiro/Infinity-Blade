@@ -12,7 +12,7 @@
  *     cached ArrayBuffers — mandatory for iOS Safari / WebKit `.m4a` audio decoding when offline!
  */
 
-const CACHE_NAME = "infinity-blade-ib1-pwa-v35";
+const CACHE_NAME = "infinity-blade-ib1-pwa-v36";
 const LEGACY_CACHE_NAMES = [
   "infinity-blade-ib1-pwa-v1",
   "infinity-blade-ib1-pwa-v2",
@@ -26,6 +26,7 @@ const STORE_BLOBS = "blobs";
 const STORE_META = "meta";
 const META_KEY = "install_state_v1";
 const SHELL_FETCH_TIMEOUT_MS = 1600;
+const TELEMETRY_FETCH_TIMEOUT_MS = 500;
 const SHELL_BLACKHOLE_COOLDOWN_MS = 8000;
 const nowMs = () => (typeof Date !== "undefined" && typeof Date.now === "function" ? Date.now() : 0);
 let _blackholeUntilMs = 0;
@@ -527,10 +528,30 @@ async function fetchFullAndCache(cache, cleanUrl) {
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.method !== "GET") return;
-
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  if (
+    req.method === "POST" &&
+    (url.pathname === "/__ib_telemetry" || url.pathname.startsWith("/__ib_telemetry/"))
+  ) {
+    event.respondWith(
+      (async () => {
+        try {
+          const net = await fetchWithTimeout(req, TELEMETRY_FETCH_TIMEOUT_MS);
+          if (net && (net.ok || net.status === 204)) {
+            return net;
+          }
+        } catch {
+          // Offline or tunnel shut down -> fast 204 no-op so background telemetry never stalls!
+        }
+        return new Response(null, { status: 204 });
+      })()
+    );
+    return;
+  }
+
+  if (req.method !== "GET") return;
 
   const isRange = req.headers.has("range");
   const normPath = normalizeSwAssetPath(url);

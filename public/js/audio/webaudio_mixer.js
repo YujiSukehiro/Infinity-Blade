@@ -1,16 +1,3 @@
-/**
- * Infinity Blade (2010, v1.0-v1.4) — Polyphonic WebAudio Combat, Music & VO Mixer
- * Canonical Spec: docs/research/05_visuals_ui_audio_and_references.md (Section 6)
- *
- * Features:
- * - Exclusive 11-track Josh Aker IB1 music cue mapping (assets/audio/music/track_01..11.m4a)
- * - 33 combat, magic, novelty weapon, loot & UI SFX cues (assets/audio/sfx/<cue>.m4a)
- * - Pangean spoken dialogue VO bus (assets/audio/vo/<line_id>.m4a)
- * - Real-time 650 Hz 2nd-order low-pass filter + -6 dB ducking on Music during 0.12x Slow-Mo Magic
- * - StereoPannerNode (-0.85..+0.85) swipe/swing directional panning + pitch variance
- * - Zero-crash procedural WebAudio synthesis fallback when .m4a files are still building or offline
- * - Headless Node-safe (graceful mockable state when AudioContext is unavailable)
- */
 
 import { deviceAssetStore } from "../engine/device_asset_store.js";
 
@@ -68,9 +55,6 @@ export const IB1_SFX_MANIFEST = Object.freeze({
   ui_mastered: { pitchVar: 0.00, priority: 0.96, kind: "mastered" },
 });
 
-/**
- * Resolves the canonical IB1 Josh Aker track (track_01..track_11) for any Castle Node or Combat Duel.
- */
 export function resolveIB1MusicTrack({
   screen = "EXPLORATION",
   nodeId = "NODE_01",
@@ -100,25 +84,15 @@ export function resolveIB1MusicTrack({
     return "track_04"; // Iron and Blood
   }
 
-  // Non-combat Exploration & Store stems
   if (nodeId === "NODE_10" || nodeId === "NODE_11") return "track_09"; // The Tower
   if (nodeId && /^NODE_1[2-8]/.test(nodeId)) return "track_07"; // Dungeon & Subterranean cells
   return "track_05"; // Citadel upper & exterior
 }
 
-/**
- * -24 dB linear amplitude scalar (10^(-24/20) = 0.0630957) for subtle procedural room/wind ambience.
- */
 export const AMBIENCE_BASE_GAIN = 0.0631;
 
-/**
- * -20 dB linear amplitude scalar (10^(-20/20) = 0.1000) for tasteful exploration rail footsteps.
- */
 export const FOOTSTEP_BASE_GAIN = 0.10;
 
-/**
- * Cycle 18: -8.0 dB Sidechain Auto-Ducking (`10^(-8/20) = 0.3981`) on Music & Ambience during Pangean VO.
- */
 export const VOICE_DUCK_GAIN = 0.3981;
 export const VOICE_DUCK_ATTACK_SEC = 0.055;
 export const VOICE_DUCK_RELEASE_SEC = 0.280;
@@ -211,10 +185,6 @@ export const IB1_AMBIENCE_ZONES = Object.freeze({
   },
 });
 
-/**
- * Resolves the canonical IB1 environmental ambience bed (`citadel_wind` | `dungeon_braziers` | `astral_hall`)
- * from any Castle `nodeId`, `zone`, or active `trackId`.
- */
 export function resolveIB1AmbienceZone({ zone = null, nodeId = null, trackId = null } = {}) {
   if (zone && IB1_AMBIENCE_ZONES[zone]) return zone;
   if (nodeId === "NODE_00" || nodeId === "NODE_11" || nodeId === "NODE_18") return "astral_hall";
@@ -245,6 +215,7 @@ export class WebAudioMixer {
     this.currentAmbienceZone = null;
 
     this.bufferCache = new Map();
+    this._loadingPromises = new Map();
     this.failedUrls = new Set();
     this.activeVoices = [];
     this.musicState = null;
@@ -274,7 +245,6 @@ export class WebAudioMixer {
       this.masterGain.gain.value = 1.0;
       this.masterGain.connect(this.ctx.destination);
 
-      // Music Bus with 650 Hz Slow-Mo LPF Ducking
       this.musicFilter = this.ctx.createBiquadFilter();
       this.musicFilter.type = "lowpass";
       this.musicFilter.frequency.value = 20000;
@@ -293,7 +263,6 @@ export class WebAudioMixer {
       this.voGain.gain.value = this.voVolume;
       this.voGain.connect(this.masterGain);
 
-      // Subtle -24 dB Environmental Ambience Bus beneath Music & Pangean VO
       this.ambienceGain = this.ctx.createGain();
       this.ambienceGain.gain.value = AMBIENCE_BASE_GAIN * (this.musicVolume > 0.01 ? 1.0 : 0.0);
       this.ambienceGain.connect(this.masterGain);
@@ -302,11 +271,6 @@ export class WebAudioMixer {
     }
   }
 
-  /**
-   * Must be bound to first touchstart/pointerdown/keydown on iOS Safari PWA / WKWebView.
-   * Handles both initial `"suspended"` autoplay state and iOS Safari's `"interrupted"` state
-   * (after Control Center, lock-screen, or incoming phone call interruptions).
-   */
   async unlockAudio() {
     if (!this.ctx) {
       this.unlocked = true;
@@ -324,7 +288,6 @@ export class WebAudioMixer {
           src.start(0);
         }
       } catch {
-        // Ignore until next user gesture
       }
     }
     this.unlocked = this.ctx.state === "running";
@@ -361,10 +324,6 @@ export class WebAudioMixer {
     }
   }
 
-  /**
-   * Cycle 18: -8.0 dB (`0.3981x`) Sidechain Auto-Ducking on Music & Zone Ambience buses
-   * during spoken Pangean VO (`55ms` smooth attack, `280ms` smooth release back to `1.0x`).
-   */
   setVoiceDuckingActive(isActive) {
     const active = Boolean(isActive);
     this.voiceDuckingActive = active;
@@ -409,9 +368,6 @@ export class WebAudioMixer {
     return evt;
   }
 
-  /**
-   * Applies authentic IB1 650 Hz 2nd-order low-pass filter & -6 dB duck during 0.12x Slow-Mo Magic.
-   */
   setSlowMoDucking(active, transitionSec = 0.12) {
     this.slowMoDucked = Boolean(active);
     if (!this.ctx || !this.musicFilter || !this.musicGain) return;
@@ -432,19 +388,27 @@ export class WebAudioMixer {
     const url = this.basePath ? `${this.basePath.replace(/\/$/, "")}/${relUrl}` : relUrl;
     if (this.bufferCache.has(url)) return this.bufferCache.get(url);
     if (this.failedUrls.has(url) || !this.ctx) return null;
-    try {
-      const arr = await deviceAssetStore.fetchArrayBuffer(url);
-      if (!arr || arr.byteLength === 0) {
+    if (this._loadingPromises.has(url)) return this._loadingPromises.get(url);
+
+    const pending = (async () => {
+      try {
+        const arr = await deviceAssetStore.fetchArrayBuffer(url);
+        if (!arr || arr.byteLength === 0) {
+          this.failedUrls.add(url);
+          return null;
+        }
+        const buf = await this.ctx.decodeAudioData(arr.slice(0));
+        this.bufferCache.set(url, buf);
+        return buf;
+      } catch {
         this.failedUrls.add(url);
         return null;
+      } finally {
+        this._loadingPromises.delete(url);
       }
-      const buf = await this.ctx.decodeAudioData(arr.slice(0));
-      this.bufferCache.set(url, buf);
-      return buf;
-    } catch {
-      this.failedUrls.add(url);
-      return null;
-    }
+    })();
+    this._loadingPromises.set(url, pending);
+    return pending;
   }
 
   _disposeMusicStateImmediate(stateObj) {
@@ -480,24 +444,17 @@ export class WebAudioMixer {
     return count;
   }
 
-  /**
-   * Cycle 20: Deterministic 11-Track Dynamic Music State Machine (`transitionMusicForState`).
-   * Guarantees seamless Store/Inventory <-> Exploration continuity and 0 leaked source nodes
-   * across arbitrarily rapid room, duel, miniboss, boss, victory, and credits transitions.
-   */
   async transitionMusicForState(stateSpec = {}) {
     const screen = String(stateSpec.screen || stateSpec.phase || "EXPLORATION").toUpperCase();
     const isStoreOverlay =
       screen === "CHARACTER_STORE" || screen === "STORE" || screen === "INVENTORY" || screen === "STATS";
     const explorationStems = new Set(["track_05", "track_07", "track_09"]);
 
-    // Seamless continuity when toggling Store/Inventory from Exploration!
     if (isStoreOverlay && this.currentTrackId && explorationStems.has(this.currentTrackId)) {
       this.musicTelemetry.seamlessContinuations += 1;
       return { trackId: this.currentTrackId, seamless: true };
     }
 
-    // VICTORY / DEFEAT modals keep current duel/boss stem unless an explicit trackId is requested
     if ((screen === "VICTORY" || screen === "DEFEAT") && this.currentTrackId && !stateSpec.trackId) {
       this.musicTelemetry.seamlessContinuations += 1;
       return { trackId: this.currentTrackId, seamless: true };
@@ -526,11 +483,6 @@ export class WebAudioMixer {
     return { trackId: targetTrackId, seamless: false, ok };
   }
 
-  /**
-   * Crossfades cleanly into one of the 11 canonical IB1 Josh Aker tracks
-   * and cues the matching -24 dB procedural environmental ambience bed.
-   * Hardened against rapid transitions: caps concurrent fading states at <= 1 (`0` leaks).
-   */
   async playMusic(trackId, { fadeSec = 0.80, nodeId = null, zone = null } = {}) {
     const spec = IB1_MUSIC_TRACKS[trackId];
     if (!spec) return false;
@@ -566,7 +518,6 @@ export class WebAudioMixer {
       this.musicTelemetry.nodesCreated += 1;
       this.musicState = { trackId, gain: trackGain, nodes: [src], _disposed: false, cleanupTimer: null };
     } else {
-      // Musical cello/cathedral fifth drone fallback when .m4a is not yet built on disk
       const osc1 = this.ctx.createOscillator();
       const osc2 = this.ctx.createOscillator();
       const droneFilter = this.ctx.createBiquadFilter();
@@ -591,7 +542,6 @@ export class WebAudioMixer {
   }
 
   _retireCurrentMusicForCrossfade(fadeSec = 0.50) {
-    // Purge any older crossfading states immediately so concurrent fading states NEVER exceed 1!
     for (const older of [...this._fadingMusicStates]) {
       this._disposeMusicStateImmediate(older);
     }
@@ -636,13 +586,7 @@ export class WebAudioMixer {
     this._retireCurrentMusicForCrossfade(fadeSec);
   }
 
-  /**
-   * Plays a combat, magic, weapon, or UI SFX cue with stereo swipe panning & pitch jitter.
-   * @param {string} cueId - Key in IB1_SFX_MANIFEST
-   * @param {object} opts - { pan (-1..+1), volume (0..1), pitchScale (number), weaponId (string) }
-   */
   async playSFX(cueId, opts = {}) {
-    // Novelty weapon override support (02_items_equipment_and_magic.md & 05 Sec 6.2)
     let resolvedCue = cueId;
     if (cueId === "slash_whoosh" || cueId === "hit_flesh_armor") {
       if (opts.weaponId === "wpn_43") resolvedCue = "infinity_blade_swing";
@@ -674,15 +618,10 @@ export class WebAudioMixer {
       return { cueId: resolvedCue, pan, rate, synthesized: false };
     }
 
-    // Immediate zero-latency procedural modal synthesis fallback
     this._synthesizeSFX(spec.kind, outNode.entry, rate);
     return { cueId: resolvedCue, pan, rate, synthesized: true };
   }
 
-  /**
-   * Cycle 10: Material-Aware Shield Block Impact Foley (`WOOD` | `BONE` | `STEEL` | `ENERGY`).
-   * Layers physical-modeled WebAudio modal/plasma/timber resonance with canonical `.m4a` impact samples.
-   */
   async playMaterialShieldBlock(materialClass = "STEEL", isHeavy = false, opts = {}) {
     const rawKey = String(materialClass || "STEEL").trim().toUpperCase();
     const resolvedMat = SHIELD_FOLEY_PROFILES[rawKey] ? rawKey : "STEEL";
@@ -695,7 +634,6 @@ export class WebAudioMixer {
     const layers = [profile.primaryCue];
     if (profile.secondaryCue) layers.push(profile.secondaryCue);
 
-    // Fire canonical .m4a sample layers (non-blocking)
     const samplePromise = this.playSFX(profile.primaryCue, {
       pan,
       volume: baseVol * (resolvedMat === "ENERGY" ? 0.72 : 0.88),
@@ -709,7 +647,6 @@ export class WebAudioMixer {
       });
     }
 
-    // Layer procedural material-specific transient & resonance in live WebAudio
     if (this.ctx && this.sfxGain) {
       this._synthesizeMaterialShieldLayer(resolvedMat, heavy, pan, baseVol);
     }
@@ -728,17 +665,10 @@ export class WebAudioMixer {
     return summary;
   }
 
-  /**
-   * Alias for `playMaterialShieldBlock` (`#226` Section 4).
-   */
   async playShieldImpact(materialClass = "STEEL", isHeavy = false, opts = {}) {
     return this.playMaterialShieldBlock(materialClass, isHeavy, opts);
   }
 
-  /**
-   * Cycle 10: Exploration Camera-Rail Footstep Synthesizer (`STONE` | `WOOD` | `DUNGEON`)
-   * Calibrated to a tasteful `-20.0 dBFS` (`FOOTSTEP_BASE_GAIN = 0.10`) mix level with left/right gait alternation.
-   */
   playExplorationFootstep(surfaceType = "STONE", stepIndex = 0, opts = {}) {
     const rawSurf = String(surfaceType || "STONE").trim().toUpperCase();
     const resolvedSurface = FOOTSTEP_SURFACE_PROFILES[rawSurf] ? rawSurf : "STONE";
@@ -766,9 +696,6 @@ export class WebAudioMixer {
     return summary;
   }
 
-  /**
-   * Cycle 18: Sub-Bass Impact Bloom (`playImpactSubBoom`) for 5-Hit `ULTRA` Finishers & `1.35x RIPOSTE!` Strikes.
-   */
   playImpactSubBoom(tier = "ULTRA", opts = {}) {
     const normTier = String(tier || "ULTRA").trim().toUpperCase();
     const isRiposte = normTier.includes("RIPOSTE");
@@ -819,10 +746,6 @@ export class WebAudioMixer {
     return summary;
   }
 
-  /**
-   * Plays a Pangean spoken voiceover clip (`assets/audio/vo/<lineId>.m4a`) with `-8.0 dB` sidechain
-   * music/ambience auto-ducking (`55ms` attack, `280ms` release) and formant fallback.
-   */
   async playVoiceLine(lineId, { durationHintSec = 1.8, pitchScale = 1.0, onEnded = null } = {}) {
     if (this._voiceDuckReleaseTimer) {
       clearTimeout(this._voiceDuckReleaseTimer);
@@ -883,7 +806,6 @@ export class WebAudioMixer {
       return true;
     }
 
-    // Subtle low Pangean vocal formant murmur fallback
     const osc = this.ctx.createOscillator();
     const f1 = this.ctx.createBiquadFilter();
     const env = this.ctx.createGain();
@@ -924,10 +846,6 @@ export class WebAudioMixer {
     }
   }
 
-  /**
-   * Crossfades into a subtle -24 dB procedural environmental soundscape
-   * (`citadel_wind` | `dungeon_braziers` | `astral_hall`) beneath music & VO.
-   */
   setAmbienceZone(zoneId, { fadeSec = 0.90 } = {}) {
     const resolved = IB1_AMBIENCE_ZONES[zoneId] ? zoneId : "citadel_wind";
     if (this.currentAmbienceZone === resolved && this.ambienceState) return true;
@@ -948,7 +866,6 @@ export class WebAudioMixer {
       src.buffer = loopBuf;
       src.loop = true;
       if (resolved === "citadel_wind") {
-        // Slowly modulating mountain-pass bandpass filter (gusting wind)
         const bp = this.ctx.createBiquadFilter();
         bp.type = "bandpass";
         bp.frequency.value = 320;
@@ -973,7 +890,6 @@ export class WebAudioMixer {
     }
 
     if (resolved === "astral_hall") {
-      // Subtle D-fifth resonant Throne/Rebirth hall shimmer mixed softly with hall air
       for (const [hz, amp] of [[146.83, 0.16], [220.0, 0.12], [293.88, 0.08]]) {
         const osc = this.ctx.createOscillator();
         const og = this.ctx.createGain();
@@ -1045,7 +961,6 @@ export class WebAudioMixer {
           const swell = 0.68 + 0.32 * Math.sin((2 * Math.PI * i) / len + ch * 1.1);
           sample = (lp1 * 0.65 + lp2 * 0.85) * swell * 0.9;
         } else if (zoneId === "dungeon_braziers") {
-          // Warm hearth fire draft + stochastic ember crackles & faint distant chain metallic clinks
           const hearth = lp2 * 1.15 + (lp1 - lp2) * 0.42;
           const crackle = Math.abs(w) > 0.9965 ? w * 0.55 : 0.0;
           if (Math.abs(w) > 0.99985 && clinkEnv < 0.01) {
@@ -1058,14 +973,12 @@ export class WebAudioMixer {
             : 0.0;
           sample = hearth + crackle + chainClink;
         } else {
-          // Astral hall soft air cushion
           const breath = 0.72 + 0.28 * Math.cos((2 * Math.PI * i) / len + ch * 0.8);
           sample = lp2 * 0.55 * breath;
         }
         data[i] = sample;
       }
 
-      // Seamless loop boundary crossfade (first/last 2048 samples)
       const xf = Math.min(2048, Math.floor(len * 0.05));
       for (let k = 0; k < xf; k++) {
         const a = k / xf;
@@ -1109,7 +1022,6 @@ export class WebAudioMixer {
   _synthesizeSFX(kind, dest, rate) {
     const now = this.ctx.currentTime;
     if (kind === "parry" || kind === "break_chord" || kind === "clash") {
-      // 3-layer forged-steel inharmonic ring
       const freqs = kind === "break_chord" ? [293.66, 440, 1180, 1740, 2630] : [1180, 1740, 2630, 3880];
       const dur = kind === "break_chord" ? 0.75 : 0.42;
       for (const f of freqs) {
@@ -1142,7 +1054,6 @@ export class WebAudioMixer {
       return;
     }
 
-    // General modal strike / chime / whoosh fallback
     const osc = this.ctx.createOscillator();
     const eg = this.ctx.createGain();
     const isChime = kind.startsWith("chime") || kind === "mastered" || kind === "gold" || kind.startsWith("cast_");
@@ -1183,7 +1094,6 @@ export class WebAudioMixer {
     const hScale = isHeavy ? 0.86 : 1.0;
 
     if (materialClass === "WOOD") {
-      // Deep oak plank resonance + double iron-rim rattle
       const body = this.ctx.createOscillator();
       const bodyFilter = this.ctx.createBiquadFilter();
       const bodyGain = this.ctx.createGain();
@@ -1218,7 +1128,6 @@ export class WebAudioMixer {
     }
 
     if (materialClass === "BONE") {
-      // Hollow ossified skull/rib cavity resonance + dry calcified crunch
       for (const hz of prof.cavityFreqs) {
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
@@ -1253,7 +1162,6 @@ export class WebAudioMixer {
     }
 
     if (materialClass === "ENERGY") {
-      // Harmonic Aegis plasma hum + downward electromagnetic dispersion sweep
       for (const hz of prof.plasmaFreqs) {
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
@@ -1287,7 +1195,6 @@ export class WebAudioMixer {
       return;
     }
 
-    // STEEL default: 4-mode forged Chladni plate ring
     const dur = isHeavy ? 0.34 : 0.24;
     prof.platePartials.forEach((hz, idx) => {
       const osc = this.ctx.createOscillator();
@@ -1309,7 +1216,6 @@ export class WebAudioMixer {
     const nBuf = this._getOrBuildFoleyNoiseBuffer();
 
     const triggerStepTap = (t0, amp) => {
-      // 1. Low heel/sole weight impact
       const heel = this.ctx.createOscillator();
       const hg = this.ctx.createGain();
       heel.type = "sine";
@@ -1322,7 +1228,6 @@ export class WebAudioMixer {
       heel.start(t0);
       heel.stop(t0 + 0.095);
 
-      // 2. Surface grit / wet-oak sole scrape
       if (nBuf) {
         const ns = this.ctx.createBufferSource();
         const bp = this.ctx.createBiquadFilter();
@@ -1343,7 +1248,6 @@ export class WebAudioMixer {
 
     triggerStepTap(now, 1.0);
 
-    // Optional wet drawbridge timber creak (`WOOD`)
     if (surfaceType === "WOOD" && prof.creakStartHz) {
       const crk = this.ctx.createOscillator();
       const cf = this.ctx.createBiquadFilter();
@@ -1364,7 +1268,6 @@ export class WebAudioMixer {
       crk.stop(now + 0.13);
     }
 
-    // Subtle knight sabaton plate chink (`STONE` & `DUNGEON`)
     if (prof.sabatonChinkFreqs?.length) {
       prof.sabatonChinkFreqs.forEach((hz, i) => {
         const tChink = now + 0.018 + i * 0.009;
@@ -1381,7 +1284,6 @@ export class WebAudioMixer {
       });
     }
 
-    // Subterranean vault slapback reflections (`DUNGEON`)
     for (const [delayMs, echoAmp] of prof.echoTapsMs || []) {
       triggerStepTap(now + delayMs / 1000.0, echoAmp);
     }

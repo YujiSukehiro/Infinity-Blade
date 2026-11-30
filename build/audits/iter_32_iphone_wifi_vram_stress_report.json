@@ -18,12 +18,12 @@
   "gate1_httpsServiceWorkerAndInstall": {
     "sw": {
       "supported": true,
-      "scope": "https://127.0.0.1:53127/",
+      "scope": "https://127.0.0.1:54828/",
       "activeState": "activated",
       "hasController": true,
-      "controllerScriptURL": "https://127.0.0.1:53127/sw.js",
+      "controllerScriptURL": "https://127.0.0.1:54828/sw.js",
       "cacheKeys": [
-        "infinity-blade-ib1-pwa-v35"
+        "infinity-blade-ib1-pwa-v36"
       ]
     },
     "installStatus": {
@@ -42,7 +42,7 @@
       "networkFetches": 48
     },
     "installTotalMiB": 382.4,
-    "installElapsedSec": 1.38,
+    "installElapsedSec": 1.11,
     "telemetryVerified": true
   },
   "gate2_vramByteBudget": {
@@ -91,7 +91,7 @@
         "msaaSamples": 0,
         "pinnedBlobCount": 0,
         "cachedAssets": 8,
-        "evictedAssetCount": 7,
+        "evictedAssetCount": 10,
         "webglTextures": 76,
         "fboBytes": 48710224,
         "textureBytes": 63946737,
@@ -102,7 +102,11 @@
         "totalDecimalMB": 124.37,
         "pooledUniqueTextures": 47,
         "totalPoolRefs": 81,
-        "maxRenderPixels": 1250000
+        "maxRenderPixels": 1250000,
+        "prologueCutsceneToCombatMs": 11,
+        "programsBeforeFlash": 83,
+        "programsAfterFlash": 83,
+        "programsCompiledOnFlashDelta": 0
       },
       {
         "stage": "3_Bloodline_Vow_SCENE_02",
@@ -118,7 +122,7 @@
         "msaaSamples": 0,
         "pinnedBlobCount": 0,
         "cachedAssets": 5,
-        "evictedAssetCount": 18,
+        "evictedAssetCount": 21,
         "webglTextures": 74,
         "fboBytes": 48710224,
         "textureBytes": 58354332,
@@ -145,7 +149,7 @@
         "msaaSamples": 0,
         "pinnedBlobCount": 0,
         "cachedAssets": 9,
-        "evictedAssetCount": 18,
+        "evictedAssetCount": 21,
         "webglTextures": 82,
         "fboBytes": 48710224,
         "textureBytes": 70238191,
@@ -172,7 +176,7 @@
         "msaaSamples": 0,
         "pinnedBlobCount": 0,
         "cachedAssets": 8,
-        "evictedAssetCount": 22,
+        "evictedAssetCount": 25,
         "webglTextures": 83,
         "fboBytes": 48710224,
         "textureBytes": 70238191,
@@ -199,7 +203,7 @@
         "msaaSamples": 0,
         "pinnedBlobCount": 0,
         "cachedAssets": 9,
-        "evictedAssetCount": 29,
+        "evictedAssetCount": 32,
         "webglTextures": 82,
         "fboBytes": 48710224,
         "textureBytes": 69888666,
@@ -226,8 +230,11 @@
         "msaaSamples": 0,
         "pinnedBlobCount": 0,
         "cachedAssets": 9,
-        "evictedAssetCount": 29,
+        "evictedAssetCount": 32,
         "webglTextures": 82,
+        "programsBeforeFlash": 80,
+        "programsAfterFlash": 80,
+        "programsCompiledOnFlashDelta": 0,
         "fboBytes": 48710224,
         "textureBytes": 69888666,
         "geometryBytes": 14767680,
@@ -276,8 +283,8 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2649,
-      "stdLum": 0.2009,
+      "meanLum": 0.2653,
+      "stdLum": 0.2007,
       "step": "Landscape_1"
     },
     {
@@ -315,7 +322,7 @@
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
       "meanLum": 0.2649,
-      "stdLum": 0.2001,
+      "stdLum": 0.2005,
       "step": "Landscape_2"
     }
   ],
@@ -323,7 +330,7 @@
     "explorationNode11": {
       "supported": true,
       "lostObserved": true,
-      "recoveryMs": 1238,
+      "recoveryMs": 1021,
       "phase": "EXPLORATION",
       "hasArena": true,
       "hasSiris": true,
@@ -336,13 +343,13 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2649,
-      "stdLum": 0.1769
+      "meanLum": 0.2645,
+      "stdLum": 0.1768
     },
     "combatNode11": {
       "supported": true,
       "lostObserved": true,
-      "recoveryMs": 1193,
+      "recoveryMs": 991,
       "phase": "COMBAT",
       "hasArena": true,
       "hasSiris": true,
@@ -358,12 +365,12 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2718,
-      "stdLum": 0.2047
+      "meanLum": 0.2715,
+      "stdLum": 0.2049
     }
   },
   "gate5_blackholeCellularReload": {
-    "reloadAndStoryElapsedSec": 2.947,
+    "reloadAndStoryElapsedSec": 2.764,
     "blackholeAcceptedConnections": 2,
     "blackholeTlsHandshakes": 2,
     "blackholeRequestsSeen": [
@@ -384,8 +391,8 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2122,
-      "stdLum": 0.1354
+      "meanLum": 0.2144,
+      "stdLum": 0.1379
     },
     "audio206AndDecode": {
       "rangeStatus": 206,

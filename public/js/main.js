@@ -1332,6 +1332,7 @@ export class InfinityBladeGame {
     this._transitionLock = false;
     this._enterNodeSeq = 0;
     this._loadingIndicatorTimer = null;
+    this._prewarmedPrologueTitan = null;
     this._mobileTelemetry = {
       frameCount: 0,
       accumSec: 0,
@@ -1510,6 +1511,7 @@ export class InfinityBladeGame {
       const prevTitanMatch = prevTitanUrl.match(/(titan_\d+)\.glb/i);
       const prevSceneTitanId = prevTitanMatch ? prevTitanMatch[1].toLowerCase() : null;
 
+      this._prewarmedPrologueTitan = null;
       this.sceneActors = {
         arena: null,
         siris: null,
@@ -2176,12 +2178,7 @@ export class InfinityBladeGame {
     );
   }
 
-  async spawnTitanActor(titanId, position = [0, 0, -2.2], disarmStage = 0, faceTarget = [0, 0, 1.8]) {
-    if (this.sceneActors.titan) {
-      this.renderer.removeInstance(this.sceneActors.titan);
-      this.sceneActors.titan = null;
-    }
-
+  async _spawnAdditionalTitanInstance(titanId, position = [0, 0, -2.2], disarmStage = 0, faceTarget = [0, 0, 1.8]) {
     const dbTitan = getTitanById(titanId) || getTitanById('titan_09');
     const modelPath = dbTitan?.modelPath || `assets/models/characters/${titanId}.glb`;
     const titanAsset = await this._safeLoadGLB(modelPath);
@@ -2193,7 +2190,15 @@ export class InfinityBladeGame {
 
     await this._syncTitanWeaponAttachment(titanInst, dbTitan, disarmStage);
     playBestClip(titanInst, ['Idle_Combat']);
+    return titanInst;
+  }
 
+  async spawnTitanActor(titanId, position = [0, 0, -2.2], disarmStage = 0, faceTarget = [0, 0, 1.8]) {
+    if (this.sceneActors.titan) {
+      this.renderer.removeInstance(this.sceneActors.titan);
+      this.sceneActors.titan = null;
+    }
+    const titanInst = await this._spawnAdditionalTitanInstance(titanId, position, disarmStage, faceTarget);
     this.sceneActors.titan = titanInst;
     return titanInst;
   }
@@ -2583,7 +2588,14 @@ export class InfinityBladeGame {
     return urls;
   }
 
-  _setTransitionLoadingPill(visible, label = 'LOADING CITADEL...') {
+  _resolveZoneSkyPanoramaUri(nodeId = 'NODE_01') {
+    const zone = String(CASTLE_NODES[nodeId]?.zone || 'ZONE_A');
+    if (zone.startsWith('ZONE_C')) return 'assets/textures/sky_throne_golden.webp';
+    if (zone.startsWith('ZONE_D')) return 'assets/textures/sky_rebirth_cavern.webp';
+    return 'assets/textures/sky_storm_cliffs.webp';
+  }
+
+  _setTransitionLoadingPill(visible, label = 'LOADING CITADEL...', { immediate = false } = {}) {
     const doc = this.uiRoot?.ownerDocument || globalThis.document;
     if (!doc || !this.uiRoot || typeof doc.createElement !== 'function') return;
     let el = this.uiRoot.querySelector?.('[data-ib-loading-pill]');
@@ -2595,9 +2607,7 @@ export class InfinityBladeGame {
       if (el) el.style.display = 'none';
       return;
     }
-    if (this._loadingIndicatorTimer) clearTimeout(this._loadingIndicatorTimer);
-    this._loadingIndicatorTimer = setTimeout(() => {
-      this._loadingIndicatorTimer = null;
+    const showNow = () => {
       if (!this.uiRoot) return;
       let pill = this.uiRoot.querySelector?.('[data-ib-loading-pill]');
       if (!pill) {
@@ -2612,13 +2622,70 @@ export class InfinityBladeGame {
       }
       pill.textContent = label;
       pill.style.display = 'block';
+    };
+    if (this._loadingIndicatorTimer) {
+      clearTimeout(this._loadingIndicatorTimer);
+      this._loadingIndicatorTimer = null;
+    }
+    if (immediate || (el && el.style?.display === 'block')) {
+      showNow();
+      return;
+    }
+    this._loadingIndicatorTimer = setTimeout(() => {
+      this._loadingIndicatorTimer = null;
+      showNow();
     }, 160);
     this._loadingIndicatorTimer?.unref?.();
+  }
+
+  async _yieldBrowserPaintFrame() {
+    if (
+      typeof globalThis.window === 'undefined' ||
+      !this.renderer?.useThreePipeline ||
+      this.renderer?.headlessThree ||
+      this.playtestBot ||
+      this.zetaHarness
+    ) {
+      return;
+    }
+    await new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (!done) {
+          done = true;
+          resolve();
+        }
+      };
+      const timer = setTimeout(finish, 20);
+      timer?.unref?.();
+      if (typeof globalThis.requestAnimationFrame === 'function') {
+        globalThis.requestAnimationFrame(() => {
+          clearTimeout(timer);
+          finish();
+        });
+      } else {
+        clearTimeout(timer);
+        finish();
+      }
+    });
   }
 
   _finalizeSceneLoadAndWarmGPU() {
     this.renderer?.evictUnusedAssets?.();
     this.renderer?.warmSceneGPU?.();
+    this._lastFrameMs = null;
+  }
+
+  async _finalizeSceneLoadAndWarmGPUAsync(opts = {}) {
+    this.renderer?.evictUnusedAssets?.();
+    if (
+      typeof globalThis.window !== 'undefined' &&
+      typeof this.renderer?.warmSceneGPUAsync === 'function'
+    ) {
+      await this.renderer.warmSceneGPUAsync(opts);
+    } else {
+      this.renderer?.warmSceneGPU?.();
+    }
     this._lastFrameMs = null;
   }
 
@@ -2757,11 +2824,11 @@ export class InfinityBladeGame {
     return deviceAssetStore.getStatus();
   }
 
-  async _prefetchUrlsParallel(urls) {
+  async _prefetchUrlsParallel(urls, { managePill = true } = {}) {
     const unique = [...new Set((urls || []).filter(Boolean))];
     if (unique.length === 0) return;
     const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    this._setTransitionLoadingPill(true);
+    if (managePill) this._setTransitionLoadingPill(true);
     try {
       await Promise.all(unique.map((u) => this._safeLoadGLB(u)));
     } finally {
@@ -2769,7 +2836,7 @@ export class InfinityBladeGame {
       if (this._mobileTelemetry) {
         this._mobileTelemetry.lastAssetLoadMs = +elapsed.toFixed(1);
       }
-      this._setTransitionLoadingPill(false);
+      if (managePill) this._setTransitionLoadingPill(false);
     }
   }
 
@@ -2788,6 +2855,7 @@ export class InfinityBladeGame {
 
       this.phase = 'TITLE';
       this.combatFSM = null;
+      this._prewarmedPrologueTitan = null;
       this._syncWeaponTrailElement(null);
       this.renderer.clearScene();
       this.renderer.setZoneByNode('NODE_01');
@@ -2802,7 +2870,7 @@ export class InfinityBladeGame {
       this.renderer.camera.turntableYawDeg = 24;
       this.renderer.camera.setState(CAMERA_STATES.CHARACTER_TURNTABLE, { snap: true });
       this.renderer.camera.update(0.001);
-      this._finalizeSceneLoadAndWarmGPU();
+      await this._finalizeSceneLoadAndWarmGPUAsync();
 
       const unlockedCount = Object.keys(this.slot.unlockedAchievements || {}).length;
       if (this.ui) {
@@ -2971,7 +3039,12 @@ export class InfinityBladeGame {
   async enterNode(nodeId, { autoEngage = false, skipWalk = false, skipIntro = false, phase = 1 } = {}) {
     const navSeq = ++this._enterNodeSeq;
     this._transitionLock = true;
+    const pillLabel = autoEngage ? 'PREPARING DUEL...' : 'LOADING CITADEL...';
+    this._setTransitionLoadingPill(true, pillLabel, { immediate: true });
     try {
+      await this._yieldBrowserPaintFrame();
+      if (this._enterNodeSeq !== navSeq) return;
+
       const node = CASTLE_NODES[nodeId] || CASTLE_NODES.NODE_01;
       this.slot.currentNodeId = node.id;
       this.rebirthPhase = phase;
@@ -2987,11 +3060,21 @@ export class InfinityBladeGame {
             phase,
           })
         : null;
+      const willPlayPrologueIntro = Boolean(
+        autoEngage &&
+        !skipIntro &&
+        node.id === 'NODE_00' &&
+        nextEncounterSpec &&
+        !nextEncounterSpec._prologueIntroPlayed
+      );
 
       const prefetchUrls = [
         node.modelPath,
         ...this._collectKnightLoadoutPaths(node.id === 'NODE_00' ? PROLOGUE_LOADOUT : null),
       ];
+      if (willPlayPrologueIntro) {
+        prefetchUrls.push(...this._collectTitanLoadoutPaths('titan_07'));
+      }
       if (nextEncounterSpec) {
         prefetchUrls.push(...this._collectTitanLoadoutPaths(nextEncounterSpec.titanId));
       }
@@ -3015,9 +3098,24 @@ export class InfinityBladeGame {
         );
       }
 
-      await this._prefetchUrlsParallel(prefetchUrls);
+      const skyPanoTask = this.renderer?._ensureZonePanoramaLoaded?.(
+        this._resolveZoneSkyPanoramaUri(node.id)
+      );
+      await Promise.all([
+        this._prefetchUrlsParallel(prefetchUrls, { managePill: false }),
+        skyPanoTask
+          ? Promise.race([
+              Promise.resolve(skyPanoTask).catch(() => null),
+              new Promise((r) => {
+                const t = setTimeout(r, 350);
+                t?.unref?.();
+              }),
+            ])
+          : null,
+      ]);
       if (this._enterNodeSeq !== navSeq) return;
 
+      this._prewarmedPrologueTitan = null;
       this._syncWeaponTrailElement(null);
       this.renderer.clearScene();
       this._applyBossEnrageAura(0.0, null);
@@ -3032,18 +3130,39 @@ export class InfinityBladeGame {
 
       const playerPos = node.encounter?.playerCombatPos || [0, 0, 1.8];
       const titanPos = node.encounter?.titanSpawnPos || [0, 0, -2.2];
-      await this.spawnEquippedKnight(
-        playerPos,
-        node.id === 'NODE_00' ? PROLOGUE_LOADOUT : null,
-        titanPos
-      );
-
       this.currentEncounterSpec = nextEncounterSpec;
-      if (this.currentEncounterSpec) {
-        await this.spawnTitanActor(this.currentEncounterSpec.titanId, titanPos, 0, playerPos);
-      }
 
-      await this._spawnNodeWorldProps(node);
+      if (willPlayPrologueIntro) {
+        const introSirisPos = [-0.30, 0, 0.40];
+        const introRaidriarPos = [0.30, 0, -0.75];
+        await this.spawnEquippedKnight(introSirisPos, PROLOGUE_LOADOUT, introRaidriarPos);
+        if (this.sceneActors.siris) {
+          this._setKnightGearStowedOnBack(this.sceneActors.siris, false, { smoothTransferSec: 0 });
+        }
+        await this.spawnTitanActor('titan_07', introRaidriarPos, 0, introSirisPos);
+        const prewarmedDarkKnight = await this._spawnAdditionalTitanInstance(
+          nextEncounterSpec.titanId,
+          titanPos,
+          0,
+          playerPos
+        );
+        prewarmedDarkKnight.visible = false;
+        if (prewarmedDarkKnight._threeRoot) {
+          prewarmedDarkKnight._threeRoot.visible = false;
+        }
+        this._prewarmedPrologueTitan = prewarmedDarkKnight;
+        await this._spawnNodeWorldProps(node);
+      } else {
+        await this.spawnEquippedKnight(
+          playerPos,
+          node.id === 'NODE_00' ? PROLOGUE_LOADOUT : null,
+          titanPos
+        );
+        if (this.currentEncounterSpec) {
+          await this.spawnTitanActor(this.currentEncounterSpec.titanId, titanPos, 0, playerPos);
+        }
+        await this._spawnNodeWorldProps(node);
+      }
 
       const spline = node.entrySpline;
       if (spline?.controlPoints?.length) {
@@ -3057,14 +3176,16 @@ export class InfinityBladeGame {
       }
 
       if (autoEngage && this.currentEncounterSpec) {
-        this._finalizeSceneLoadAndWarmGPU();
+        const hiddenWarmList = this._prewarmedPrologueTitan ? [this._prewarmedPrologueTitan] : [];
+        await this._finalizeSceneLoadAndWarmGPUAsync({ includeHiddenActors: hiddenWarmList });
+        if (this._enterNodeSeq !== navSeq) return;
         await this.engageCurrentEncounter({ skipIntro });
         return;
       }
 
       this.phase = 'EXPLORATION';
       this._updateExplorationKnightPose();
-      this._finalizeSceneLoadAndWarmGPU();
+      await this._finalizeSceneLoadAndWarmGPUAsync();
       this._syncExplorationHUD();
       if (this.ui) {
         this.ui.showScreen(UI_SCREENS.EXPLORATION, { nodeId: node.id });
@@ -3072,6 +3193,7 @@ export class InfinityBladeGame {
     } finally {
       if (this._enterNodeSeq === navSeq) {
         this._transitionLock = false;
+        this._setTransitionLoadingPill(false);
       }
     }
   }
@@ -3346,8 +3468,36 @@ export class InfinityBladeGame {
 
     if (!skipIntro && nodeId === 'NODE_00' && !encSpec._prologueIntroPlayed) {
       encSpec._prologueIntroPlayed = true;
-      await this.spawnEquippedKnight([-0.30, 0, 0.40], PROLOGUE_LOADOUT, [0.30, 0, -0.75]);
-      await this.spawnTitanActor('titan_07', [0.30, 0, -0.75], 0, [-0.30, 0, 0.40]);
+      const introSirisPos = [-0.30, 0, 0.40];
+      const introRaidriarPos = [0.30, 0, -0.75];
+
+      if (!this._prewarmedPrologueTitan) {
+        if (this.sceneActors.titan) {
+          const existingDarkKnight = this.sceneActors.titan;
+          existingDarkKnight.visible = false;
+          if (existingDarkKnight._threeRoot) {
+            existingDarkKnight._threeRoot.visible = false;
+          }
+          this._prewarmedPrologueTitan = existingDarkKnight;
+          this.sceneActors.titan = null;
+        }
+        if (this.sceneActors.siris) {
+          this.sceneActors.siris.visible = true;
+          this._setKnightGearStowedOnBack(this.sceneActors.siris, false, { smoothTransferSec: 0 });
+          const sYaw = computeYawFacing(introSirisPos, introRaidriarPos);
+          this.sceneActors.siris.setTransform(
+            introSirisPos,
+            Quat.setAxisAngle(Quat.create(), [0, 1, 0], sYaw),
+            1.0
+          );
+        } else {
+          await this.spawnEquippedKnight(introSirisPos, PROLOGUE_LOADOUT, introRaidriarPos);
+        }
+        await this.spawnTitanActor('titan_07', introRaidriarPos, 0, introSirisPos);
+        const hiddenWarm = this._prewarmedPrologueTitan ? [this._prewarmedPrologueTitan] : [];
+        await this._finalizeSceneLoadAndWarmGPUAsync({ includeHiddenActors: hiddenWarm });
+      }
+
       playBestClip(this.sceneActors.siris, ['Intro_Taunt', 'Idle_Combat'], { loop: false });
       playBestClip(this.sceneActors.titan, resolveBossIntroTauntCandidates('titan_07'), { loop: true });
 
@@ -3356,8 +3506,46 @@ export class InfinityBladeGame {
         async () => {
           const pPos = CASTLE_NODES.NODE_00.encounter.playerCombatPos;
           const tPos = CASTLE_NODES.NODE_00.encounter.titanSpawnPos;
-          await this.spawnEquippedKnight(pPos, PROLOGUE_LOADOUT, tPos);
-          await this.spawnTitanActor('titan_17', tPos, 0, pPos);
+          const oldRaidriar = this.sceneActors.titan;
+          const prewarmedDarkKnight = this._prewarmedPrologueTitan;
+          this._prewarmedPrologueTitan = null;
+
+          if (oldRaidriar && oldRaidriar !== prewarmedDarkKnight) {
+            this.renderer.removeInstance(oldRaidriar);
+            this.sceneActors.titan = null;
+          }
+
+          if (this.sceneActors.siris) {
+            this.sceneActors.siris.visible = true;
+            this._setKnightGearStowedOnBack(this.sceneActors.siris, false, { smoothTransferSec: 0 });
+            const sYaw = computeYawFacing(pPos, tPos);
+            this.sceneActors.siris.setTransform(
+              pPos,
+              Quat.setAxisAngle(Quat.create(), [0, 1, 0], sYaw),
+              1.0
+            );
+          } else {
+            await this.spawnEquippedKnight(pPos, PROLOGUE_LOADOUT, tPos);
+          }
+
+          if (prewarmedDarkKnight && this.renderer?.instances?.has?.(prewarmedDarkKnight)) {
+            this.sceneActors.titan = prewarmedDarkKnight;
+            prewarmedDarkKnight.visible = true;
+            if (prewarmedDarkKnight._threeRoot) {
+              prewarmedDarkKnight._threeRoot.visible = true;
+            }
+            const tYaw = computeYawFacing(tPos, pPos);
+            prewarmedDarkKnight.setTransform(
+              tPos,
+              Quat.setAxisAngle(Quat.create(), [0, 1, 0], tYaw),
+              1.0
+            );
+            playBestClip(prewarmedDarkKnight, ['Idle_Combat']);
+          } else {
+            await this.spawnTitanActor('titan_17', tPos, 0, pPos);
+          }
+
+          this.renderer?.evictUnusedAssets?.();
           await this.engageCurrentEncounter({ skipIntro: true, preserveAllState });
         },
         {
@@ -5089,9 +5277,21 @@ export class InfinityBladeGame {
     this._persist();
 
     if (this.ui) {
+      const execSirisPos = [-0.26, 0, 0.25];
+      const execRaidPos = [0.26, 0, -0.45];
+      const sirisTask = this.sceneActors.siris
+        ? Promise.resolve().then(() => {
+            const sYaw = computeYawFacing(execSirisPos, execRaidPos);
+            this.sceneActors.siris.setTransform(
+              execSirisPos,
+              Quat.setAxisAngle(Quat.create(), [0, 1, 0], sYaw),
+              1.0
+            );
+          })
+        : this.spawnEquippedKnight(execSirisPos, PROLOGUE_LOADOUT, execRaidPos);
       Promise.all([
-        this.spawnEquippedKnight([-0.26, 0, 0.25], PROLOGUE_LOADOUT, [0.26, 0, -0.45]),
-        this.spawnTitanActor('titan_07', [0.26, 0, -0.45], 0, [-0.26, 0, 0.25]),
+        sirisTask,
+        this.spawnTitanActor('titan_07', execRaidPos, 0, execSirisPos),
       ]).then(() => {
         if (this.phase === 'CUTSCENE') {
           playBestClip(this.sceneActors.siris, ['Hit_React', 'Death_Collapse'], { loop: false });
@@ -5123,7 +5323,7 @@ export class InfinityBladeGame {
               const arenaAsset = await this._safeLoadGLB(CASTLE_NODES.NODE_01.modelPath);
               this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
               await this.spawnEquippedKnight([0, 0, 1.8], STARTER_LOADOUT, [0, 0, -2.5]);
-              this._finalizeSceneLoadAndWarmGPU();
+              await this._finalizeSceneLoadAndWarmGPUAsync();
             }
           })();
         } else {

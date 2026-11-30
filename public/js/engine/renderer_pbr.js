@@ -74,34 +74,30 @@ function _smoothFalloff(val, inner, outer) {
   return t * t * (3.0 - 2.0 * t);
 }
 
+function _makeRgbaDataTex(data, w, h, wrap = THREE.ClampToEdgeWrapping) {
+  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
+  tex.wrapS = wrap;
+  tex.wrapT = wrap;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export function buildRadialGlowTexture(size = 64) {
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
     const v = ((y + 0.5) / size) * 2.0 - 1.0;
     const isBorderY = y === 0 || y === size - 1;
     for (let x = 0; x < size; x++) {
+      if (isBorderY || x === 0 || x === size - 1) continue;
       const idx = (y * size + x) * 4;
-      if (isBorderY || x === 0 || x === size - 1) {
-        data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
-        continue;
-      }
-      const u = ((x + 0.5) / size) * 2.0 - 1.0;
-      const r = Math.hypot(u, v);
-      const alpha = Math.exp(-r * r * 5.5) * _smoothFalloff(r, 0.85, 1.0);
-      const a8 = Math.round(clamp(alpha, 0.0, 1.0) * 255);
-      data[idx] = 255;
-      data[idx + 1] = 255;
-      data[idx + 2] = 255;
-      data[idx + 3] = a8;
+      const r = Math.hypot(((x + 0.5) / size) * 2.0 - 1.0, v);
+      data[idx] = data[idx + 1] = data[idx + 2] = 255;
+      data[idx + 3] = Math.round(clamp(Math.exp(-r * r * 5.5) * _smoothFalloff(r, 0.85, 1.0), 0.0, 1.0) * 255);
     }
   }
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearFilter;
-  tex.needsUpdate = true;
-  return tex;
+  return _makeRgbaDataTex(data, size, size);
 }
 
 export function buildStreakLanceTexture(size = 64) {
@@ -110,61 +106,36 @@ export function buildStreakLanceTexture(size = 64) {
     const v = ((y + 0.5) / size) * 2.0 - 1.0;
     const isBorderY = y === 0 || y === size - 1;
     for (let x = 0; x < size; x++) {
+      if (isBorderY || x === 0 || x === size - 1) continue;
       const idx = (y * size + x) * 4;
-      if (isBorderY || x === 0 || x === size - 1) {
-        data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
-        continue;
-      }
-      const u = ((x + 0.5) / size) * 2.0 - 1.0;
-      const au = Math.abs(u);
+      const au = Math.abs(((x + 0.5) / size) * 2.0 - 1.0);
       const av = Math.abs(v);
-      const across = Math.exp(-au * 6.0) * _smoothFalloff(au, 0.85, 1.0);
-      const along = Math.pow(Math.max(0.0, 1.0 - av), 1.4) * _smoothFalloff(av, 0.90, 1.0);
-      const alpha = across * along;
-      const a8 = Math.round(clamp(alpha, 0.0, 1.0) * 255);
-      data[idx] = 255;
-      data[idx + 1] = 255;
-      data[idx + 2] = 255;
-      data[idx + 3] = a8;
+      const alpha = Math.exp(-au * 6.0) * _smoothFalloff(au, 0.85, 1.0) * Math.pow(Math.max(0.0, 1.0 - av), 1.4) * _smoothFalloff(av, 0.90, 1.0);
+      data[idx] = data[idx + 1] = data[idx + 2] = 255;
+      data[idx + 3] = Math.round(clamp(alpha, 0.0, 1.0) * 255);
     }
   }
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearFilter;
-  tex.needsUpdate = true;
-  return tex;
+  return _makeRgbaDataTex(data, size, size);
 }
 
 function buildRibbonFeatherTexture(width = 128, height = 64) {
   const data = new Uint8Array(width * height * 4);
   for (let y = 0; y < height; y++) {
-    const v01 = (y + 0.5) / height; // 0 = newest head, 1 = oldest tail
+    const v01 = (y + 0.5) / height;
     const tailFade = y === height - 1 ? 0.0 : Math.pow(Math.max(0.0, 1.0 - v01), 1.18) * _smoothFalloff(v01, 0.86, 1.0);
     for (let x = 0; x < width; x++) {
       const idx = (y * width + x) * 4;
-      const u01 = (x + 0.5) / width; // 0 = hilt, 1 = blade tip
+      const u01 = (x + 0.5) / width;
       const hiltFade = x === 0 ? 0.0 : _smoothFalloff(1.0 - u01, 0.76, 1.0);
       const tipCap = x === width - 1 ? 0.0 : _smoothFalloff(u01, 0.95, 1.0);
       const outerArc = Math.exp(-Math.pow((u01 - 0.80) / 0.16, 2.0));
       const innerFilament = 0.58 * Math.exp(-Math.pow((u01 - 0.40) / 0.075, 2.0));
-      const striation = 0.86 + 0.14 * Math.sin(u01 * Math.PI * 26.0);
-      const profile = Math.min(1.0, (0.34 + 0.72 * outerArc + innerFilament) * striation);
-      const a8 = Math.round(clamp(tailFade * hiltFade * tipCap * profile, 0.0, 1.0) * 255);
-      data[idx] = 255;
-      data[idx + 1] = 255;
-      data[idx + 2] = 255;
-      data[idx + 3] = a8;
+      const profile = Math.min(1.0, (0.34 + 0.72 * outerArc + innerFilament) * (0.86 + 0.14 * Math.sin(u01 * Math.PI * 26.0)));
+      data[idx] = data[idx + 1] = data[idx + 2] = 255;
+      data[idx + 3] = Math.round(clamp(tailFade * hiltFade * tipCap * profile, 0.0, 1.0) * 255);
     }
   }
-  const tex = new THREE.DataTexture(data, width, height, THREE.RGBAFormat);
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearFilter;
-  tex.needsUpdate = true;
-  return tex;
+  return _makeRgbaDataTex(data, width, height);
 }
 
 export function buildShockwaveRingTexture(size = 64) {
@@ -173,29 +144,15 @@ export function buildShockwaveRingTexture(size = 64) {
     const v = ((y + 0.5) / size) * 2.0 - 1.0;
     const isBorderY = y === 0 || y === size - 1;
     for (let x = 0; x < size; x++) {
+      if (isBorderY || x === 0 || x === size - 1) continue;
       const idx = (y * size + x) * 4;
-      if (isBorderY || x === 0 || x === size - 1) {
-        data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
-        continue;
-      }
-      const u = ((x + 0.5) / size) * 2.0 - 1.0;
-      const r = Math.hypot(u, v);
-      const ring = Math.exp(-Math.pow((r - 0.74) / 0.14, 2.0)) * _smoothFalloff(r, 0.88, 1.0);
-      const innerHaze = 0.04 * _smoothFalloff(r, 0.0, 0.78);
-      const a8 = Math.round(clamp(ring + innerHaze, 0.0, 1.0) * 255);
-      data[idx] = 255;
-      data[idx + 1] = 255;
-      data[idx + 2] = 255;
-      data[idx + 3] = a8;
+      const r = Math.hypot(((x + 0.5) / size) * 2.0 - 1.0, v);
+      const ring = Math.exp(-Math.pow((r - 0.74) / 0.14, 2.0)) * _smoothFalloff(r, 0.88, 1.0) + 0.04 * _smoothFalloff(r, 0.0, 0.78);
+      data[idx] = data[idx + 1] = data[idx + 2] = 255;
+      data[idx + 3] = Math.round(clamp(ring, 0.0, 1.0) * 255);
     }
   }
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearFilter;
-  tex.needsUpdate = true;
-  return tex;
+  return _makeRgbaDataTex(data, size, size);
 }
 
 export function buildCoinGemTexture(size = 64) {
@@ -204,33 +161,20 @@ export function buildCoinGemTexture(size = 64) {
     const v = ((y + 0.5) / size) * 2.0 - 1.0;
     const isBorderY = y === 0 || y === size - 1;
     for (let x = 0; x < size; x++) {
+      if (isBorderY || x === 0 || x === size - 1) continue;
       const idx = (y * size + x) * 4;
-      if (isBorderY || x === 0 || x === size - 1) {
-        data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
-        continue;
-      }
       const u = ((x + 0.5) / size) * 2.0 - 1.0;
-      const au = Math.abs(u);
-      const av = Math.abs(v);
+      const au = Math.abs(u), av = Math.abs(v);
       const octR = Math.max(au, av, (au + av) * 0.7071);
       const body = _smoothFalloff(octR, 0.74, 0.90);
       const rimSpec = 0.38 * Math.exp(-Math.pow((octR - 0.66) / 0.085, 2.0));
       const glint = 0.35 * Math.exp(-Math.pow((u + 0.24) / 0.26, 2.0) - Math.pow((v + 0.24) / 0.26, 2.0));
-      const lum = clamp(0.72 + rimSpec + glint, 0.0, 1.0);
-      const c8 = Math.round(lum * 255);
-      data[idx] = c8;
-      data[idx + 1] = c8;
-      data[idx + 2] = c8;
+      const c8 = Math.round(clamp(0.72 + rimSpec + glint, 0.0, 1.0) * 255);
+      data[idx] = data[idx + 1] = data[idx + 2] = c8;
       data[idx + 3] = Math.round(body * 255);
     }
   }
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearFilter;
-  tex.needsUpdate = true;
-  return tex;
+  return _makeRgbaDataTex(data, size, size);
 }
 
 let _sharedWovenLinenNormalTex = null;
@@ -532,116 +476,11 @@ export const ZONE_SKY_PANORAMAS = {
 };
 
 const BLOODLINE_ATMOSPHERE_PRESETS = {
-  GOLDEN_STORM_BREAK: {
-    presetId: "GOLDEN_STORM_BREAK",
-    label: "Golden Storm-Break",
-    sunHex: 0xfff0d4,
-    sunScale: [1.0, 1.0, 1.0],
-    sunIntensity: 1.75,
-    azimuthShiftRad: 0.0,
-    elevScale: 1.0,
-    hemiSkyScale: [1.0, 1.0, 1.0],
-    hemiSkyMin: [0.24, 0.28, 0.34],
-    hemiGroundRGB: [0.09, 0.09, 0.11],
-    studioFillRGB: [0.74, 0.84, 0.98],
-    studioFillIntensity: 0.26,
-    rimScale: [1.0, 1.0, 1.0],
-    rimIntensity: 0.68,
-    fogScale: [1.0, 1.0, 1.0],
-    fogDensityScale: 1.0,
-    envIntensityScale: 1.0,
-    bgIntensityScale: 1.0,
-    lightningCooldownRange: [9.0, 15.0],
-    heightenedEclipseLightning: false,
-  },
-  CRIMSON_DUSK: {
-    presetId: "CRIMSON_DUSK",
-    label: "Amber-Crimson Dusk",
-    sunHex: 0xffa860,
-    sunScale: [1.18, 0.68, 0.40],
-    sunIntensity: 1.82,
-    azimuthShiftRad: 0.52,
-    elevScale: 0.64,
-    hemiSkyScale: [0.96, 0.76, 1.20],
-    hemiSkyMin: [0.25, 0.22, 0.36],
-    hemiGroundRGB: [0.12, 0.09, 0.11],
-    studioFillRGB: [0.86, 0.74, 0.94],
-    studioFillIntensity: 0.28,
-    rimScale: [1.25, 0.76, 0.58],
-    rimIntensity: 0.80,
-    fogScale: [1.16, 0.78, 0.74],
-    fogDensityScale: 1.06,
-    envIntensityScale: 0.96,
-    bgIntensityScale: 0.92,
-    lightningCooldownRange: [9.0, 15.0],
-    heightenedEclipseLightning: false,
-  },
-  SILVER_MOONLIGHT_TEMPEST: {
-    presetId: "SILVER_MOONLIGHT_TEMPEST",
-    label: "Silver-Blue Moonlight Tempest",
-    sunHex: 0xb8d8ff,
-    sunScale: [0.72, 0.88, 1.25],
-    sunIntensity: 1.64,
-    azimuthShiftRad: -0.46,
-    elevScale: 0.92,
-    hemiSkyScale: [0.86, 1.02, 1.34],
-    hemiSkyMin: [0.22, 0.29, 0.40],
-    hemiGroundRGB: [0.08, 0.10, 0.14],
-    studioFillRGB: [0.70, 0.86, 1.0],
-    studioFillIntensity: 0.30,
-    rimScale: [0.80, 1.08, 1.34],
-    rimIntensity: 0.90,
-    fogScale: [0.78, 0.92, 1.18],
-    fogDensityScale: 1.04,
-    envIntensityScale: 0.95,
-    bgIntensityScale: 0.85,
-    lightningCooldownRange: [7.0, 12.0],
-    heightenedEclipseLightning: false,
-  },
-  HIGH_GOLD_ZENITH: {
-    presetId: "HIGH_GOLD_ZENITH",
-    label: "High-Gold Zenith Break",
-    sunHex: 0xfff6dc,
-    sunScale: [1.10, 1.04, 0.85],
-    sunIntensity: 1.88,
-    azimuthShiftRad: 0.24,
-    elevScale: 1.26,
-    hemiSkyScale: [1.08, 1.06, 0.96],
-    hemiSkyMin: [0.28, 0.29, 0.30],
-    hemiGroundRGB: [0.11, 0.10, 0.09],
-    studioFillRGB: [0.90, 0.90, 0.96],
-    studioFillIntensity: 0.28,
-    rimScale: [1.10, 1.04, 0.88],
-    rimIntensity: 0.74,
-    fogScale: [1.06, 1.02, 0.90],
-    fogDensityScale: 0.92,
-    envIntensityScale: 1.06,
-    bgIntensityScale: 1.05,
-    lightningCooldownRange: [10.0, 16.0],
-    heightenedEclipseLightning: false,
-  },
-  BLOOD_ECLIPSE: {
-    presetId: "BLOOD_ECLIPSE",
-    label: "Dark Deathless Blood-Eclipse",
-    sunHex: 0xff4838,
-    sunScale: [1.32, 0.48, 0.42],
-    sunIntensity: 1.62,
-    azimuthShiftRad: -0.38,
-    elevScale: 0.76,
-    hemiSkyScale: [0.78, 0.80, 1.12],
-    hemiSkyMin: [0.27, 0.29, 0.42],
-    hemiGroundRGB: [0.12, 0.09, 0.13],
-    studioFillRGB: [0.70, 0.76, 0.96],
-    studioFillIntensity: 0.38,
-    rimScale: [1.44, 0.42, 0.48],
-    rimIntensity: 0.98,
-    fogScale: [0.86, 0.48, 0.56],
-    fogDensityScale: 1.10,
-    envIntensityScale: 0.94,
-    bgIntensityScale: 0.78,
-    lightningCooldownRange: [4.2, 7.6],
-    heightenedEclipseLightning: true,
-  },
+  GOLDEN_STORM_BREAK: { presetId: "GOLDEN_STORM_BREAK", label: "Golden Storm-Break", sunHex: 0xfff0d4, sunScale: [1.0, 1.0, 1.0], sunIntensity: 1.75, azimuthShiftRad: 0.0, elevScale: 1.0, hemiSkyScale: [1.0, 1.0, 1.0], hemiSkyMin: [0.24, 0.28, 0.34], hemiGroundRGB: [0.09, 0.09, 0.11], studioFillRGB: [0.74, 0.84, 0.98], studioFillIntensity: 0.26, rimScale: [1.0, 1.0, 1.0], rimIntensity: 0.68, fogScale: [1.0, 1.0, 1.0], fogDensityScale: 1.0, envIntensityScale: 1.0, bgIntensityScale: 1.0, lightningCooldownRange: [9.0, 15.0], heightenedEclipseLightning: false },
+  CRIMSON_DUSK: { presetId: "CRIMSON_DUSK", label: "Amber-Crimson Dusk", sunHex: 0xffa860, sunScale: [1.18, 0.68, 0.40], sunIntensity: 1.82, azimuthShiftRad: 0.52, elevScale: 0.64, hemiSkyScale: [0.96, 0.76, 1.20], hemiSkyMin: [0.25, 0.22, 0.36], hemiGroundRGB: [0.12, 0.09, 0.11], studioFillRGB: [0.86, 0.74, 0.94], studioFillIntensity: 0.28, rimScale: [1.25, 0.76, 0.58], rimIntensity: 0.80, fogScale: [1.16, 0.78, 0.74], fogDensityScale: 1.06, envIntensityScale: 0.96, bgIntensityScale: 0.92, lightningCooldownRange: [9.0, 15.0], heightenedEclipseLightning: false },
+  SILVER_MOONLIGHT_TEMPEST: { presetId: "SILVER_MOONLIGHT_TEMPEST", label: "Silver-Blue Moonlight Tempest", sunHex: 0xb8d8ff, sunScale: [0.72, 0.88, 1.25], sunIntensity: 1.64, azimuthShiftRad: -0.46, elevScale: 0.92, hemiSkyScale: [0.86, 1.02, 1.34], hemiSkyMin: [0.22, 0.29, 0.40], hemiGroundRGB: [0.08, 0.10, 0.14], studioFillRGB: [0.70, 0.86, 1.0], studioFillIntensity: 0.30, rimScale: [0.80, 1.08, 1.34], rimIntensity: 0.90, fogScale: [0.78, 0.92, 1.18], fogDensityScale: 1.04, envIntensityScale: 0.95, bgIntensityScale: 0.85, lightningCooldownRange: [7.0, 12.0], heightenedEclipseLightning: false },
+  HIGH_GOLD_ZENITH: { presetId: "HIGH_GOLD_ZENITH", label: "High-Gold Zenith Break", sunHex: 0xfff6dc, sunScale: [1.10, 1.04, 0.85], sunIntensity: 1.88, azimuthShiftRad: 0.24, elevScale: 1.26, hemiSkyScale: [1.08, 1.06, 0.96], hemiSkyMin: [0.28, 0.29, 0.30], hemiGroundRGB: [0.11, 0.10, 0.09], studioFillRGB: [0.90, 0.90, 0.96], studioFillIntensity: 0.28, rimScale: [1.10, 1.04, 0.88], rimIntensity: 0.74, fogScale: [1.06, 1.02, 0.90], fogDensityScale: 0.92, envIntensityScale: 1.06, bgIntensityScale: 1.05, lightningCooldownRange: [10.0, 16.0], heightenedEclipseLightning: false },
+  BLOOD_ECLIPSE: { presetId: "BLOOD_ECLIPSE", label: "Dark Deathless Blood-Eclipse", sunHex: 0xff4838, sunScale: [1.32, 0.48, 0.42], sunIntensity: 1.62, azimuthShiftRad: -0.38, elevScale: 0.76, hemiSkyScale: [0.78, 0.80, 1.12], hemiSkyMin: [0.27, 0.29, 0.42], hemiGroundRGB: [0.12, 0.09, 0.13], studioFillRGB: [0.70, 0.76, 0.96], studioFillIntensity: 0.38, rimScale: [1.44, 0.42, 0.48], rimIntensity: 0.98, fogScale: [0.86, 0.48, 0.56], fogDensityScale: 1.10, envIntensityScale: 0.94, bgIntensityScale: 0.78, lightningCooldownRange: [4.2, 7.6], heightenedEclipseLightning: true },
 };
 
 function _resolveCanonicalZoneObject(zoneIdOrObj, fallbackZone = ZONE_PALETTES.ZONE_A) {
@@ -1253,69 +1092,13 @@ export function resolveSystemReducedMotionScale() {
 }
 
 const _BASE_WEAPON_TRAIL_PALETTES = {
-  DEFAULT: {
-    id: "DEFAULT",
-    label: "Forged Steel-Cyan",
-    paletteKey: "physical",
-    core: [0.94, 0.98, 1.0],
-    edge: [0.42, 0.80, 1.0],
-    widthScale: 1.0,
-    opacity: 0.88,
-  },
-  FIRE: {
-    id: "FIRE",
-    label: "Fire",
-    paletteKey: "fire",
-    core: [1.0, 0.96, 0.78],
-    edge: [1.0, 0.38, 0.08],
-    widthScale: 1.08,
-    opacity: 0.94,
-  },
-  ICE: {
-    id: "ICE",
-    label: "Ice",
-    paletteKey: "ice",
-    core: [0.94, 0.99, 1.0],
-    edge: [0.36, 0.88, 1.0],
-    widthScale: 0.96,
-    opacity: 0.92,
-  },
-  SHOCK: {
-    id: "SHOCK",
-    label: "Shock",
-    paletteKey: "shock",
-    core: [0.92, 0.97, 1.0],
-    edge: [0.38, 0.64, 1.0],
-    widthScale: 0.92,
-    opacity: 0.95,
-  },
-  POISON: {
-    id: "POISON",
-    label: "Poison",
-    paletteKey: "poison",
-    core: [0.90, 1.0, 0.76],
-    edge: [0.38, 0.92, 0.18],
-    widthScale: 1.04,
-    opacity: 0.90,
-  },
-  LIGHT: {
-    id: "LIGHT",
-    label: "Light",
-    paletteKey: "light",
-    core: [1.0, 1.0, 0.94],
-    edge: [1.0, 0.88, 0.44],
-    widthScale: 1.10,
-    opacity: 0.96,
-  },
-  DARK: {
-    id: "DARK",
-    label: "Dark",
-    paletteKey: "dark",
-    core: [0.92, 0.48, 0.88],
-    edge: [0.36, 0.08, 0.54],
-    widthScale: 1.06,
-    opacity: 0.92,
-  },
+  DEFAULT: { id: "DEFAULT", label: "Forged Steel-Cyan", paletteKey: "physical", core: [0.94, 0.98, 1.0], edge: [0.42, 0.80, 1.0], widthScale: 1.0, opacity: 0.88 },
+  FIRE: { id: "FIRE", label: "Fire", paletteKey: "fire", core: [1.0, 0.96, 0.78], edge: [1.0, 0.38, 0.08], widthScale: 1.08, opacity: 0.94 },
+  ICE: { id: "ICE", label: "Ice", paletteKey: "ice", core: [0.94, 0.99, 1.0], edge: [0.36, 0.88, 1.0], widthScale: 0.96, opacity: 0.92 },
+  SHOCK: { id: "SHOCK", label: "Shock", paletteKey: "shock", core: [0.92, 0.97, 1.0], edge: [0.38, 0.64, 1.0], widthScale: 0.92, opacity: 0.95 },
+  POISON: { id: "POISON", label: "Poison", paletteKey: "poison", core: [0.90, 1.0, 0.76], edge: [0.38, 0.92, 0.18], widthScale: 1.04, opacity: 0.90 },
+  LIGHT: { id: "LIGHT", label: "Light", paletteKey: "light", core: [1.0, 1.0, 0.94], edge: [1.0, 0.88, 0.44], widthScale: 1.10, opacity: 0.96 },
+  DARK: { id: "DARK", label: "Dark", paletteKey: "dark", core: [0.92, 0.48, 0.88], edge: [0.36, 0.08, 0.54], widthScale: 1.06, opacity: 0.92 },
 };
 
 export const WEAPON_TRAIL_ELEMENT_PALETTES = Object.freeze({
@@ -2377,6 +2160,7 @@ export class InfinityBladeRenderer {
   constructor(canvas, options = {}) {
     this.canvas = canvas;
     this.isMobileFastPath = detectMobileGPUFastPath(options);
+    this._activePointLightCount = this.isMobileFastPath ? Math.min(2, MAX_POINT_LIGHTS) : MAX_POINT_LIGHTS;
     this.allowPortraitRender = Boolean(options.allowPortraitRender);
     this.enableGTAO = options.enableGTAO !== false;
     this.isPortraitPaused = false;
@@ -2535,12 +2319,15 @@ export class InfinityBladeRenderer {
     this.threeScene.add(this.studioFillLight);
     this.threeScene.add(this.studioFillLight.target);
 
-    this.threePointLights = Array.from({ length: MAX_POINT_LIGHTS }, () => {
+    const activePlCount = this._activePointLightCount ?? MAX_POINT_LIGHTS;
+    this.threePointLights = Array.from({ length: MAX_POINT_LIGHTS }, (_, idx) => {
       const pl = new THREE.PointLight(0xffaa55, 0.0, 14.0, 1.8);
+      pl.visible = idx < activePlCount;
       this.threeScene.add(pl);
       return pl;
     });
     this.flashPointLight = new THREE.PointLight(0xffcc88, 0.0, 7.5, 2.0);
+    this.flashPointLight.visible = true;
     this.threeScene.add(this.flashPointLight);
 
     const contactGeom = new THREE.PlaneGeometry(1.18, 1.18);
@@ -2666,13 +2453,17 @@ export class InfinityBladeRenderer {
     this.threeScene.add(this.studioFillLight);
     this.threeScene.add(this.studioFillLight.target);
 
-    this.threePointLights = Array.from({ length: MAX_POINT_LIGHTS }, () => {
+    const activePlCount = this._activePointLightCount ?? MAX_POINT_LIGHTS;
+    this.threePointLights = Array.from({ length: MAX_POINT_LIGHTS }, (_, idx) => {
       const pl = new THREE.PointLight(0xffaa55, 0.0, 14.0, 1.8);
       pl.castShadow = false;
+      pl.visible = idx < activePlCount;
       this.threeScene.add(pl);
       return pl;
     });
     this.flashPointLight = new THREE.PointLight(0xffcc88, 0.0, 7.5, 2.0);
+    this.flashPointLight.castShadow = false;
+    this.flashPointLight.visible = true;
     this.threeScene.add(this.flashPointLight);
 
     this._initThreeScenePoolsAndVFX();
@@ -3377,8 +3168,7 @@ export class InfinityBladeRenderer {
           }
         }
         if (this.useThreePipeline && !this.headlessThree && !this._isContextLost) {
-          this.warmSceneGPU();
-          this.renderFrame(0);
+          await this.warmSceneGPUAsync({ timeoutMs: 700 });
         }
       } catch {
       }
@@ -3792,7 +3582,55 @@ export class InfinityBladeRenderer {
     return uploaded;
   }
 
-  warmSceneGPU() {
+  _withTemporaryActorVisibility(includeHiddenActors) {
+    const saved = [];
+    if (Array.isArray(includeHiddenActors)) {
+      for (const item of includeHiddenActors) {
+        if (!item) continue;
+        const inst = item.parsed ? item : item.instance?.parsed ? item.instance : null;
+        if (inst) {
+          saved.push({ inst, prevVisible: inst.visible, obj: null });
+          inst.visible = true;
+        } else if (item.isObject3D) {
+          saved.push({ inst: null, prevVisible: item.visible, obj: item });
+          item.visible = true;
+        }
+      }
+    }
+    return () => {
+      for (const s of saved) {
+        if (s.inst) {
+          s.inst.visible = s.prevVisible;
+          if (!s.prevVisible && s.inst._threeRoot) s.inst._threeRoot.visible = false;
+        } else if (s.obj) {
+          s.obj.visible = s.prevVisible;
+        }
+      }
+    };
+  }
+
+  _prepareSceneForShaderWarm() {
+    this.camera.update(0);
+    const effectiveZone = this._updatePointLightsAndContacts();
+    this._updateShieldBattleDamageVisuals();
+    this._updateBossEnrageAuraVisuals(0);
+    this._syncThreeSceneAndRender(effectiveZone, 0, false, { skipRender: true });
+    if (typeof this.threeRenderer?.initTexture === "function") {
+      for (const entry of this.texturePool?.entries?.values?.() || []) {
+        if (entry?.tex && entry.tex.userData?.ibBitmapClosed === false) {
+          this.threeRenderer.initTexture(entry.tex);
+        }
+      }
+      for (const skyEntry of this.skyPanoramaCache?.values?.() || []) {
+        if (skyEntry?.bgTex && skyEntry.bgTex.userData?.ibBitmapClosed === false) {
+          this.threeRenderer.initTexture(skyEntry.bgTex);
+        }
+      }
+    }
+    this.threeScene.updateMatrixWorld(true);
+  }
+
+  warmSceneGPU(options = {}) {
     if (!this.useThreePipeline || !this.threeRenderer || this._isContextLost || this.headlessThree) {
       return { warmed: false, compiledPrograms: 0 };
     }
@@ -3802,31 +3640,75 @@ export class InfinityBladeRenderer {
     const progsBefore = Array.isArray(this.threeRenderer.info?.programs)
       ? this.threeRenderer.info.programs.length
       : 0;
+    const restoreVis = this._withTemporaryActorVisibility(options?.includeHiddenActors);
     try {
-      this.renderFrame(0);
-      if (typeof this.threeRenderer.initTexture === "function") {
-        for (const entry of this.texturePool?.entries?.values?.() || []) {
-          if (entry?.tex && entry.tex.userData?.ibBitmapClosed === false) {
-            this.threeRenderer.initTexture(entry.tex);
-          }
-        }
-        for (const skyEntry of this.skyPanoramaCache?.values?.() || []) {
-          if (skyEntry?.bgTex && skyEntry.bgTex.userData?.ibBitmapClosed === false) {
-            this.threeRenderer.initTexture(skyEntry.bgTex);
-          }
-        }
-      }
-      this.threeScene.updateMatrixWorld(true);
+      this._prepareSceneForShaderWarm();
       this.threeRenderer.compile(this.threeScene, this.threeCamera);
-      this.renderFrame(0);
-      this._shaderWarmCount = (this._shaderWarmCount || 0) + 1;
     } catch {
+    } finally {
+      restoreVis();
+    }
+    if (!this._isContextLost) {
+      try {
+        this.renderFrame(0);
+        this._shaderWarmCount = (this._shaderWarmCount || 0) + 1;
+      } catch {}
     }
     const progsAfter = Array.isArray(this.threeRenderer.info?.programs)
       ? this.threeRenderer.info.programs.length
       : 0;
     return {
       warmed: true,
+      compiledPrograms: Math.max(0, progsAfter - progsBefore),
+      totalPrograms: progsAfter,
+    };
+  }
+
+  async warmSceneGPUAsync(options = {}) {
+    if (!this.useThreePipeline || !this.threeRenderer || this._isContextLost || this.headlessThree) {
+      return { warmed: false, async: true, compiledPrograms: 0 };
+    }
+    if (this.isMobileFastPath) {
+      this.evictUnusedAssets();
+    }
+    const progsBefore = Array.isArray(this.threeRenderer.info?.programs)
+      ? this.threeRenderer.info.programs.length
+      : 0;
+    const timeoutMs = Number.isFinite(options?.timeoutMs) ? Math.max(50, options.timeoutMs) : 4000;
+    const restoreVis = this._withTemporaryActorVisibility(options?.includeHiddenActors);
+    try {
+      this._prepareSceneForShaderWarm();
+      if (typeof this.threeRenderer.compileAsync === "function") {
+        let timerId = null;
+        try {
+          await Promise.race([
+            this.threeRenderer.compileAsync(this.threeScene, this.threeCamera),
+            new Promise((resolve) => {
+              timerId = setTimeout(resolve, timeoutMs);
+            }),
+          ]);
+        } finally {
+          if (timerId != null) clearTimeout(timerId);
+        }
+      } else {
+        this.threeRenderer.compile?.(this.threeScene, this.threeCamera);
+      }
+    } catch {
+    } finally {
+      restoreVis();
+    }
+    if (!this._isContextLost) {
+      try {
+        this.renderFrame(0);
+        this._shaderWarmCount = (this._shaderWarmCount || 0) + 1;
+      } catch {}
+    }
+    const progsAfter = Array.isArray(this.threeRenderer.info?.programs)
+      ? this.threeRenderer.info.programs.length
+      : 0;
+    return {
+      warmed: true,
+      async: true,
       compiledPrograms: Math.max(0, progsAfter - progsBefore),
       totalPrograms: progsAfter,
     };
@@ -5781,24 +5663,32 @@ export class InfinityBladeRenderer {
     const pls = effectiveZone.pointLights || [];
     const motionScale =
       typeof this.getReducedMotionScale === "function" ? this.getReducedMotionScale() : (this._reducedMotionScale ?? 1.0);
-    for (let i = 0; i < Math.min(pls.length, MAX_POINT_LIGHTS); i++) {
-      const pl = pls[i];
+    const maxSlots = this.useThreePipeline ? (this._activePointLightCount ?? MAX_POINT_LIGHTS) : MAX_POINT_LIGHTS;
+    const writeSlot = (slot, pl, flkIdx) => {
       if (pl.flicker) {
-        const flk = evaluateTorchBrazierFlicker(this.elapsedTime, i, motionScale);
-        this._pointPosFlat[i * 3] = pl.pos[0] + flk.dx;
-        this._pointPosFlat[i * 3 + 1] = pl.pos[1] + flk.dy;
-        this._pointPosFlat[i * 3 + 2] = pl.pos[2] + flk.dz;
-        this._pointColFlat[i * 3] = pl.color[0] * flk.rScale;
-        this._pointColFlat[i * 3 + 1] = pl.color[1] * flk.gScale;
-        this._pointColFlat[i * 3 + 2] = pl.color[2] * flk.bScale;
+        const flk = evaluateTorchBrazierFlicker(this.elapsedTime, flkIdx, motionScale);
+        this._pointPosFlat[slot * 3] = pl.pos[0] + flk.dx;
+        this._pointPosFlat[slot * 3 + 1] = pl.pos[1] + flk.dy;
+        this._pointPosFlat[slot * 3 + 2] = pl.pos[2] + flk.dz;
+        this._pointColFlat[slot * 3] = pl.color[0] * flk.rScale;
+        this._pointColFlat[slot * 3 + 1] = pl.color[1] * flk.gScale;
+        this._pointColFlat[slot * 3 + 2] = pl.color[2] * flk.bScale;
       } else {
-        this._pointPosFlat[i * 3] = pl.pos[0];
-        this._pointPosFlat[i * 3 + 1] = pl.pos[1];
-        this._pointPosFlat[i * 3 + 2] = pl.pos[2];
-        this._pointColFlat[i * 3] = pl.color[0];
-        this._pointColFlat[i * 3 + 1] = pl.color[1];
-        this._pointColFlat[i * 3 + 2] = pl.color[2];
+        this._pointPosFlat[slot * 3] = pl.pos[0];
+        this._pointPosFlat[slot * 3 + 1] = pl.pos[1];
+        this._pointPosFlat[slot * 3 + 2] = pl.pos[2];
+        this._pointColFlat[slot * 3] = pl.color[0];
+        this._pointColFlat[slot * 3 + 1] = pl.color[1];
+        this._pointColFlat[slot * 3 + 2] = pl.color[2];
       }
+    };
+    if (this.useThreePipeline && pls.length > maxSlots) {
+      const ranked = pls
+        .map((pl, origIdx) => ({ pl, origIdx, mag: Math.max(pl.color[0], pl.color[1], pl.color[2]) }))
+        .sort((a, b) => b.mag - a.mag || a.origIdx - b.origIdx);
+      for (let slot = 0; slot < maxSlots; slot++) writeSlot(slot, ranked[slot].pl, ranked[slot].origIdx);
+    } else {
+      for (let i = 0; i < Math.min(pls.length, maxSlots); i++) writeSlot(i, pls[i], i);
     }
 
     this._footPosFlat[1] = -999;
@@ -5916,7 +5806,8 @@ export class InfinityBladeRenderer {
     return profile;
   }
 
-  _syncThreeSceneAndRender(effectiveZone, scaledDt, hitstopActive) {
+  _syncThreeSceneAndRender(effectiveZone, scaledDt, hitstopActive, options = {}) {
+    const skipRender = Boolean(options?.skipRender);
     const isStorePortrait = effectiveZone.id === "ZONE_STORE_STORM";
     const atmo =
       !isStorePortrait && this.bloodlineAtmosphere?.zoneId === effectiveZone.id
@@ -5973,7 +5864,7 @@ export class InfinityBladeRenderer {
     const envScale = isStorePortrait ? 1.0 : atmo.envIntensityScale;
     if (panoEntry) {
       this.threeScene.background = panoEntry.bgTex;
-      this.threeScene.environment = panoEntry.envTex;
+      this.threeScene.environment = panoEntry.envTex || this.fallbackEnvMap;
       this.threeScene.backgroundBlurriness = isStorePortrait ? 0.006 : 0.008;
       this.threeScene.backgroundIntensity = (isStorePortrait ? 1.12 : effectiveZone.id.startsWith("ZONE_D") ? 0.72 : 0.94) * bgScale + stormBoost * 0.62;
       this.threeScene.environmentIntensity = (isStorePortrait ? 0.98 : 0.72) * envScale + stormBoost * 0.72;
@@ -6069,8 +5960,13 @@ export class InfinityBladeRenderer {
     }
 
     const dungeonBoost = effectiveZone.id === "ZONE_D_DUNGEON" ? 1.10 : 1.0;
+    const activePlCount = this._activePointLightCount ?? MAX_POINT_LIGHTS;
     for (let i = 0; i < MAX_POINT_LIGHTS; i++) {
       const pl = this.threePointLights[i];
+      if (i >= activePlCount) {
+        pl.intensity = 0;
+        continue;
+      }
       const r = this._pointColFlat[i * 3];
       const g = this._pointColFlat[i * 3 + 1];
       const b = this._pointColFlat[i * 3 + 2];
@@ -6079,10 +5975,8 @@ export class InfinityBladeRenderer {
         pl.position.set(this._pointPosFlat[i * 3], this._pointPosFlat[i * 3 + 1], this._pointPosFlat[i * 3 + 2]);
         pl.color.setRGB(r / mag, g / mag, b / mag);
         pl.intensity = mag * 1.05 * dungeonBoost;
-        pl.visible = true;
       } else {
         pl.intensity = 0;
-        pl.visible = false;
       }
     }
 
@@ -6091,9 +5985,8 @@ export class InfinityBladeRenderer {
       this.flashPointLight.position.set(this.flashPos[0], this.flashPos[1], this.flashPos[2]);
       this.flashPointLight.color.setRGB(this.flashColor[0] / flashMag, this.flashColor[1] / flashMag, this.flashColor[2] / flashMag);
       this.flashPointLight.intensity = flashMag * 3.0;
-      this.flashPointLight.visible = true;
     } else {
-      this.flashPointLight.visible = false;
+      this.flashPointLight.intensity = 0;
     }
 
     for (const inst of this.instances) {
@@ -6219,7 +6112,7 @@ export class InfinityBladeRenderer {
       this.holoGroup.visible = false;
     }
 
-    if (this._isContextLost) {
+    if (skipRender || this._isContextLost) {
       return;
     }
     if (this.bloomPass) {
