@@ -1,5 +1,26 @@
 
 import { deviceAssetStore } from "../engine/device_asset_store.js";
+import {
+  COMBAT_VOCALS_CATALOG,
+  COMBAT_VOCAL_COOLDOWNS,
+  COMBAT_VOCAL_EVENTS,
+  CombatVocalDirector,
+  HEAVY_FOLEY_CUES,
+  TITAN_VOCAL_ARCHETYPES,
+  getCombatVocalPreloadCueIds,
+  resolveTitanVocalArchetype,
+} from "./combat_vocals.js";
+
+export {
+  COMBAT_VOCALS_CATALOG,
+  COMBAT_VOCAL_COOLDOWNS,
+  COMBAT_VOCAL_EVENTS,
+  CombatVocalDirector,
+  HEAVY_FOLEY_CUES,
+  TITAN_VOCAL_ARCHETYPES,
+  getCombatVocalPreloadCueIds,
+  resolveTitanVocalArchetype,
+};
 
 export const IB1_MUSIC_TRACKS = Object.freeze({
   track_01: { id: "track_01", title: "Father, I Will Avenge You", bpm: 72, loop: false, url: "assets/audio/music/track_01.m4a", baseHz: 73.42 },
@@ -53,6 +74,13 @@ export const IB1_SFX_MANIFEST = Object.freeze({
   ui_tap: { pitchVar: 0.03, priority: 0.82, kind: "ui_tap" },
   ui_equip: { pitchVar: 0.03, priority: 0.85, kind: "ui_equip" },
   ui_mastered: { pitchVar: 0.00, priority: 0.96, kind: "mastered" },
+  ...HEAVY_FOLEY_CUES,
+  ...Object.fromEntries(
+    Object.values(COMBAT_VOCALS_CATALOG).map((v) => [
+      v.id,
+      { pitchVar: v.pitchVar, priority: v.priority, kind: v.isTaunt ? "combat_taunt" : "combat_grunt" },
+    ])
+  ),
 });
 
 export function resolveIB1MusicTrack({
@@ -136,32 +164,38 @@ export const SHIELD_FOLEY_PROFILES = Object.freeze({
 export const FOOTSTEP_SURFACE_PROFILES = Object.freeze({
   STONE: Object.freeze({
     id: "STONE",
+    cueId: "footstep_stone",
+    lowpassHz: 2250,
     heelStartHz: 148,
     heelEndHz: 68,
     gritBandHz: 920,
-    sabatonChinkFreqs: [2680, 3920],
+    sabatonChinkFreqs: [440, 620],
     echoTapsMs: [],
-    description: "Citadel flagstone heel strike + subtle articulated sabaton chink",
+    description: "Citadel flagstone heavy boot strike + low armored leather shift",
   }),
   WOOD: Object.freeze({
     id: "WOOD",
+    cueId: "footstep_wood",
+    lowpassHz: 1680,
     heelStartHz: 118,
     heelEndHz: 56,
     gritBandHz: 460,
-    creakStartHz: 342,
-    creakEndHz: 288,
+    creakStartHz: 260,
+    creakEndHz: 210,
     echoTapsMs: [],
-    description: "Wet drawbridge oak-plank thud + strained timber creak",
+    description: "Wet drawbridge oak-plank heavy thud + strained timber groan",
   }),
   DUNGEON: Object.freeze({
     id: "DUNGEON",
+    cueId: "footstep_stone",
+    lowpassHz: 1850,
     heelStartHz: 132,
     heelEndHz: 54,
-    gritBandHz: 1340,
-    sabatonChinkFreqs: [2420, 3580],
+    gritBandHz: 980,
+    sabatonChinkFreqs: [410, 580],
     echoTapsMs: [
-      [68, 0.38],
-      [142, 0.19],
+      [68, 0.34],
+      [142, 0.16],
     ],
     description: "Cavernous damp subterranean stone strike + vault slapback echo",
   }),
@@ -232,6 +266,8 @@ export class WebAudioMixer {
     this._foleyNoiseBuf = null;
     this.lastShieldFoley = null;
     this.lastFootstep = null;
+    this.lastCombatVocal = null;
+    this.combatVocalDirector = new CombatVocalDirector();
 
     this._initContextIfBrowser();
   }
@@ -263,6 +299,10 @@ export class WebAudioMixer {
       this.voGain.gain.value = this.voVolume;
       this.voGain.connect(this.masterGain);
 
+      this.combatVocalGain = this.ctx.createGain();
+      this.combatVocalGain.gain.value = this.voVolume;
+      this.combatVocalGain.connect(this.masterGain);
+
       this.ambienceGain = this.ctx.createGain();
       this.ambienceGain.gain.value = AMBIENCE_BASE_GAIN * (this.musicVolume > 0.01 ? 1.0 : 0.0);
       this.ambienceGain.connect(this.masterGain);
@@ -291,6 +331,21 @@ export class WebAudioMixer {
       }
     }
     this.unlocked = this.ctx.state === "running";
+    if (this.unlocked && !this._coreFoleyPreloaded && typeof this.ctx.decodeAudioData === "function") {
+      this._coreFoleyPreloaded = true;
+      for (const cue of [
+        "footstep_stone",
+        "footstep_wood",
+        "shield_block_steel",
+        "shield_block_wood",
+        "shield_block_thud",
+        "parry_clang",
+        "slash_whoosh",
+        "hit_flesh_armor",
+      ]) {
+        this._loadBuffer(`assets/audio/sfx/${cue}.m4a`);
+      }
+    }
     return this.unlocked;
   }
 
@@ -384,10 +439,14 @@ export class WebAudioMixer {
     }
   }
 
+  _resolveAssetUrl(relUrl) {
+    return this.basePath ? `${this.basePath.replace(/\/$/, "")}/${relUrl}` : relUrl;
+  }
+
   async _loadBuffer(relUrl) {
-    const url = this.basePath ? `${this.basePath.replace(/\/$/, "")}/${relUrl}` : relUrl;
+    const url = this._resolveAssetUrl(relUrl);
     if (this.bufferCache.has(url)) return this.bufferCache.get(url);
-    if (this.failedUrls.has(url) || !this.ctx) return null;
+    if (this.failedUrls.has(url) || !this.ctx || typeof this.ctx.decodeAudioData !== "function") return null;
     if (this._loadingPromises.has(url)) return this._loadingPromises.get(url);
 
     const pending = (async () => {
@@ -647,11 +706,30 @@ export class WebAudioMixer {
       });
     }
 
-    if (this.ctx && this.sfxGain) {
+    // Play dedicated heavy steel/wood shield foley `.m4a` layer when real audio buffers are available (zero synth fallback!)
+    const extraHeavyCue =
+      resolvedMat === "STEEL" ? "shield_block_steel" : resolvedMat === "WOOD" ? "shield_block_wood" : null;
+    if (extraHeavyCue && this.ctx && this.sfxGain && typeof this.ctx.decodeAudioData === "function") {
+      this._loadBuffer(`assets/audio/sfx/${extraHeavyCue}.m4a`).then((extraBuf) => {
+        if (!extraBuf || !this.ctx) return;
+        this._pruneVoices();
+        const outExtra = this._makePanAndGain(pan, baseVol * (heavy ? 0.88 : 0.74), this.sfxGain);
+        const src = this.ctx.createBufferSource();
+        const extraRate = Math.max(0.65, Math.min(1.35, (heavy ? 0.92 : 1.0) * (0.97 + Math.random() * 0.06)));
+        src.buffer = extraBuf;
+        src.playbackRate.value = extraRate;
+        src.connect(outExtra.entry);
+        src.start(this.ctx.currentTime);
+        this._trackVoice(src, 0.94, this.ctx.currentTime + extraBuf.duration / extraRate);
+      });
+    }
+
+    const primaryRes = await samplePromise;
+    // CRITICAL ANTI-DINK RULE: ONLY synthesize procedural modal oscillators when real `.m4a` buffer is unavailable!
+    if (primaryRes?.synthesized === true && this.ctx && this.sfxGain) {
       this._synthesizeMaterialShieldLayer(resolvedMat, heavy, pan, baseVol);
     }
 
-    await samplePromise;
     const summary = {
       materialClass: resolvedMat,
       isHeavy: heavy,
@@ -660,6 +738,7 @@ export class WebAudioMixer {
       layers,
       pan,
       volume: baseVol,
+      synthesized: Boolean(primaryRes?.synthesized),
     };
     this.lastShieldFoley = summary;
     return summary;
@@ -679,8 +758,48 @@ export class WebAudioMixer {
     const pitchScale = Math.max(0.7, Math.min(1.4, (isRightFoot ? 0.97 : 1.03) * Number(opts.pitchScale ?? 1.0)));
     const gainLinear = FOOTSTEP_BASE_GAIN * clamp01(opts.volume ?? 1.0);
 
+    let synthesized = true;
     if (this.ctx && this.sfxGain) {
-      this._synthesizeExplorationFootstep(resolvedSurface, profile, pan, pitchScale, gainLinear);
+      const footCueId = profile.cueId || (resolvedSurface === "WOOD" ? "footstep_wood" : "footstep_stone");
+      const relUrl = `assets/audio/sfx/${footCueId}.m4a`;
+      const fullUrl = this._resolveAssetUrl(relUrl);
+      const cachedBuf = this.bufferCache.get(fullUrl) || null;
+
+      if (cachedBuf) {
+        // Real `.m4a` foley buffer path — ZERO procedural sine/triangle oscillators!
+        synthesized = false;
+        this._pruneVoices();
+        const now = this.ctx.currentTime;
+        const out = this._makePanAndGain(pan, gainLinear * 1.45, this.sfxGain);
+        const lpf = this.ctx.createBiquadFilter();
+        lpf.type = "lowpass";
+        lpf.frequency.value = (profile.lowpassHz || 2100) * pitchScale;
+        lpf.Q.value = 0.75;
+        lpf.connect(out.entry);
+
+        const spawnStepBuf = (t0, ampScale, rateScale = 1.0) => {
+          const src = this.ctx.createBufferSource();
+          const tapGain = this.ctx.createGain();
+          const r = Math.max(0.65, Math.min(1.45, pitchScale * rateScale));
+          src.buffer = cachedBuf;
+          src.playbackRate.value = r;
+          tapGain.gain.value = ampScale;
+          src.connect(tapGain);
+          tapGain.connect(lpf);
+          src.start(t0);
+          this._trackVoice(src, 0.72, t0 + cachedBuf.duration / r);
+        };
+
+        spawnStepBuf(now, 1.0, 1.0);
+        for (const [delayMs, echoAmp] of profile.echoTapsMs || []) {
+          spawnStepBuf(now + delayMs / 1000.0, echoAmp, 0.94);
+        }
+      } else {
+        if (typeof this.ctx.decodeAudioData === "function" && !this.failedUrls.has(fullUrl)) {
+          this._loadBuffer(relUrl);
+        }
+        this._synthesizeExplorationFootstep(resolvedSurface, profile, pan, pitchScale, gainLinear);
+      }
     }
 
     const summary = {
@@ -691,9 +810,107 @@ export class WebAudioMixer {
       pitchScale,
       gainLinear,
       gainDbfs: 20 * Math.log10(Math.max(gainLinear, 1e-6)),
+      synthesized,
     };
     this.lastFootstep = summary;
     return summary;
+  }
+
+  resetCombatVocals() {
+    this.combatVocalDirector?.reset?.();
+    this.lastCombatVocal = null;
+  }
+
+  preloadCombatVocals(titanSpec = {}) {
+    if (!this.ctx || typeof this.ctx.decodeAudioData !== "function") return [];
+    const cueIds = getCombatVocalPreloadCueIds(titanSpec);
+    for (const id of cueIds) {
+      this._loadBuffer(`assets/audio/sfx/${id}.m4a`);
+    }
+    return cueIds;
+  }
+
+  /**
+   * Plays a contextual combat vocal cue (Titan spoken mid-duel taunt, Titan attack grunt/monster roar,
+   * Titan pain/stagger groan, or Siris effort/pain grunt) through the dedicated `combatVocalGain` bus
+   * WITHOUT ducking combat music down to 30% on short grunts and with zero synthetic oscillator dinks!
+   */
+  async playCombatVocal(eventType, opts = {}) {
+    const decision = this.combatVocalDirector.selectCue(eventType, {
+      ...opts,
+      voiceLineActive: Boolean(this.activeVoiceLineId),
+    });
+    if (decision.skipped) {
+      const skippedSummary = { played: false, ...decision };
+      this.lastCombatVocal = skippedSummary;
+      return skippedSummary;
+    }
+
+    const { cueId, spec, pan, pitchScale, volume, isTaunt } = decision;
+    const jitter = 1.0 + (Math.random() * 2 - 1) * (spec?.pitchVar ?? 0.03);
+    const rate = Math.max(0.70, Math.min(1.35, Number(pitchScale || 1.0) * jitter));
+    const effVol = clamp01(volume ?? 0.92);
+
+    if (!this.ctx) {
+      const headlessSummary = { played: false, synthesized: true, rate, ...decision };
+      this.lastCombatVocal = headlessSummary;
+      return headlessSummary;
+    }
+
+    this._pruneVoices();
+    const buf = await this._loadBuffer(`assets/audio/sfx/${cueId}.m4a`);
+    if (!buf || !this.ctx) {
+      // Never synthesize an oscillator beep/dink when a vocal `.m4a` is absent!
+      const missingSummary = { played: false, synthesized: true, rate, ...decision };
+      this.lastCombatVocal = missingSummary;
+      return missingSummary;
+    }
+
+    const now = this.ctx.currentTime;
+    const destBus = this.combatVocalGain || this.voGain || this.sfxGain;
+    const outNode = this._makePanAndGain(
+      Math.max(-0.85, Math.min(0.85, Number(pan ?? 0))),
+      effVol,
+      destBus
+    );
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = rate;
+    src.connect(outNode.entry);
+
+    // Subtle -1.6 dB micro-dip ONLY on spoken mid-duel Titan taunts (short grunts do NOT touch musicGain!)
+    if (isTaunt && this.musicGain && !this.voiceDuckingActive && !this.slowMoDucked) {
+      const { effectiveMusicGain } = this._computeBusScalars();
+      const dipDur = Math.min(3.0, buf.duration / rate);
+      try {
+        this.musicGain.gain.setTargetAtTime?.(effectiveMusicGain * 0.83, now, 0.045);
+        const restoreTimer = setTimeout(() => {
+          if (this.ctx && this.musicGain && !this.voiceDuckingActive) {
+            const cur = this._computeBusScalars();
+            this.musicGain.gain.setTargetAtTime?.(cur.effectiveMusicGain, this.ctx.currentTime, 0.09);
+          }
+        }, Math.max(120, Math.round(dipDur * 1000)));
+        restoreTimer?.unref?.();
+      } catch {}
+    }
+
+    src.start(now);
+    const durSec = buf.duration / rate;
+    if (isTaunt) {
+      this.combatVocalDirector.activeTauntUntilTime =
+        (Number.isFinite(opts.nowSec) ? Number(opts.nowSec) : performance.now() * 0.001) + durSec;
+    }
+    this._trackVoice(src, spec?.priority ?? 0.92, now + durSec);
+
+    const playedSummary = {
+      played: true,
+      synthesized: false,
+      rate,
+      durationSec: +durSec.toFixed(3),
+      ...decision,
+    };
+    this.lastCombatVocal = playedSummary;
+    return playedSummary;
   }
 
   playImpactSubBoom(tier = "ULTRA", opts = {}) {
@@ -949,8 +1166,6 @@ export class WebAudioMixer {
       const data = buf.getChannelData(ch);
       let lp1 = 0;
       let lp2 = 0;
-      let clinkEnv = 0;
-      let clinkFreq = 1850;
       for (let i = 0; i < len; i++) {
         const w = nextRand();
         lp1 += 0.042 * (w - lp1);
@@ -961,17 +1176,9 @@ export class WebAudioMixer {
           const swell = 0.68 + 0.32 * Math.sin((2 * Math.PI * i) / len + ch * 1.1);
           sample = (lp1 * 0.65 + lp2 * 0.85) * swell * 0.9;
         } else if (zoneId === "dungeon_braziers") {
-          const hearth = lp2 * 1.15 + (lp1 - lp2) * 0.42;
-          const crackle = Math.abs(w) > 0.9965 ? w * 0.55 : 0.0;
-          if (Math.abs(w) > 0.99985 && clinkEnv < 0.01) {
-            clinkEnv = 0.14;
-            clinkFreq = 1420 + (ch * 310) + Math.abs(w) * 420;
-          }
-          clinkEnv *= 0.9991;
-          const chainClink = clinkEnv > 0.001
-            ? clinkEnv * (Math.sin((2 * Math.PI * clinkFreq * i) / sr) + 0.5 * Math.sin((2 * Math.PI * clinkFreq * 1.49 * i) / sr))
-            : 0.0;
-          sample = hearth + crackle + chainClink;
+          const hearth = lp2 * 1.24 + (lp1 - lp2) * 0.46;
+          const crackle = Math.abs(w) > 0.9968 ? lp1 * 0.45 : 0.0;
+          sample = hearth + crackle;
         } else {
           const breath = 0.72 + 0.28 * Math.cos((2 * Math.PI * i) / len + ch * 0.8);
           sample = lp2 * 0.55 * breath;
@@ -1273,14 +1480,14 @@ export class WebAudioMixer {
         const tChink = now + 0.018 + i * 0.009;
         const chink = this.ctx.createOscillator();
         const cg = this.ctx.createGain();
-        chink.type = "sine";
+        chink.type = "triangle";
         chink.frequency.value = hz * pitchScale;
-        cg.gain.setValueAtTime(0.11, tChink);
-        cg.gain.exponentialRampToValueAtTime(0.0008, tChink + 0.048);
+        cg.gain.setValueAtTime(0.018, tChink);
+        cg.gain.exponentialRampToValueAtTime(0.0005, tChink + 0.038);
         chink.connect(cg);
         cg.connect(out.entry);
         chink.start(tChink);
-        chink.stop(tChink + 0.055);
+        chink.stop(tChink + 0.045);
       });
     }
 

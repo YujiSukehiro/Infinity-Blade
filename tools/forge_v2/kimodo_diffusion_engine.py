@@ -449,7 +449,7 @@ def diffuse_and_cache_ib1_combat_suite(
         ("Slash_U2D",   270.0),
         ("Slash_UL2DR", 315.0),
     ]
-    B = len(octants) + 2  # 8 slashes + Idle_Combat + Idle_Exploration = 10 clips in 1 batch!
+    B = len(octants) + 6  # 8 slashes + 4 martial finishers + Idle_Combat + Idle_Exploration = 14 clips in 1 batch!
 
     root_cond = np.repeat(engine.gr_mean[None, None, :], B, axis=0)
     root_cond = np.repeat(root_cond, T, axis=1)
@@ -470,7 +470,7 @@ def diffuse_and_cache_ib1_combat_suite(
     # Constrain planted split-stance feet & HEMA guard start/end + chamber (`f=6..9`) + follow (`f=18`) waypoints
     for b in range(B):
         # Grounded feet across sequence
-        for fi, z_off, x_off in ((lf_i, 0.18, 0.11), (rf_i, -0.16, -0.11)):
+        for fi, z_off, x_off in ((lf_i, 0.20, 0.12), (rf_i, -0.18, -0.12)):
             body_cond[b, :, fi * 3 : fi * 3 + 3] = [x_off, 0.093, z_off]
             body_mask[b, :, fi * 3 : fi * 3 + 3] = 1.0
         body_cond[b, :, 360:364] = 0.92
@@ -480,7 +480,6 @@ def diffuse_and_cache_ib1_combat_suite(
             _, deg = octants[b]
             rad = math.radians(deg)
             u_cut = np.array([-math.cos(rad), math.sin(rad), 0.0], dtype=np.float32)
-            # Natural low HEMA guard at t=0 and t=T-1 (dropped elbow, hand at lower rib y=1.02m!)
             for f_guard in (0, T - 1):
                 body_cond[b, f_guard, rh_i * 3 : rh_i * 3 + 3] = [-0.22, 1.02, 0.28]
                 body_cond[b, f_guard, lh_i * 3 : lh_i * 3 + 3] = [0.24, 1.12, 0.30]
@@ -488,18 +487,64 @@ def diffuse_and_cache_ib1_combat_suite(
                 body_mask[b, f_guard, lh_i * 3 : lh_i * 3 + 3] = 1.0
                 root_cond[b, f_guard, :3] = [0.0, 0.88, 0.0]
                 root_mask[b, f_guard, :3] = 1.0
-            # Wide chamber hold (`f=6..9`, `0.185s..0.285s`)
+            # Wide martial chamber hold (`f=6..9`, `0.185s..0.285s`) + counter-torqued shield arm
+            coil_heading = math.radians(24.0 * (-float(u_cut[0]) if abs(float(u_cut[0])) > 0.2 else 0.6))
             for f_ch in (6, 7, 8, 9):
-                body_cond[b, f_ch, rh_i * 3 : rh_i * 3 + 3] = np.array([-0.04, 1.22, 0.22]) - 0.48 * u_cut
+                body_cond[b, f_ch, rh_i * 3 : rh_i * 3 + 3] = np.array([-0.04, 1.24, 0.20]) - 0.54 * u_cut
+                body_cond[b, f_ch, lh_i * 3 : lh_i * 3 + 3] = [0.18, 1.16, 0.36]
                 body_mask[b, f_ch, rh_i * 3 : rh_i * 3 + 3] = 1.0
-                root_cond[b, f_ch, :3] = [-0.14 * u_cut[0], 0.83, -0.05]
+                body_mask[b, f_ch, lh_i * 3 : lh_i * 3 + 3] = 1.0
+                root_cond[b, f_ch, :3] = [-0.15 * u_cut[0], 0.82, -0.06]
+                root_cond[b, f_ch, 3:5] = [math.cos(coil_heading), math.sin(coil_heading)]
                 root_mask[b, f_ch, 1] = 1.0
-            # Impact apex (`f=14`, `0.45s`) & grand follow-through (`f=18`, `0.59s`)
-            body_cond[b, 14, rh_i * 3 : rh_i * 3 + 3] = [-0.02, 1.20, 0.46]
+            # Hip-lead whip (`f=14`, `0.45s`) & deep power-drop cross-body follow-through (`f=18`, `0.59s`)
+            hit_heading = -coil_heading
+            body_cond[b, 14, rh_i * 3 : rh_i * 3 + 3] = [-0.02, 1.18, 0.48]
             body_mask[b, 14, rh_i * 3 : rh_i * 3 + 3] = 1.0
-            body_cond[b, 18, rh_i * 3 : rh_i * 3 + 3] = np.array([-0.04, 1.20, 0.24]) + 0.48 * u_cut
+            body_cond[b, 18, rh_i * 3 : rh_i * 3 + 3] = np.array([-0.04, 1.16, 0.22]) + 0.54 * u_cut
+            body_cond[b, 18, lh_i * 3 : lh_i * 3 + 3] = [0.36, 1.04, 0.12]
             body_mask[b, 18, rh_i * 3 : rh_i * 3 + 3] = 1.0
-        elif b == 8:
+            body_mask[b, 18, lh_i * 3 : lh_i * 3 + 3] = 1.0
+            root_cond[b, 18, :3] = [0.16 * u_cut[0], 0.79, 0.10]
+            root_cond[b, 18, 3:5] = [math.cos(hit_heading), math.sin(hit_heading)]
+            root_mask[b, 18, 1] = 1.0
+        elif b in (8, 9, 10, 11):
+            for f_guard in (0, T - 1):
+                body_cond[b, f_guard, rh_i * 3 : rh_i * 3 + 3] = [-0.22, 1.02, 0.28]
+                body_cond[b, f_guard, lh_i * 3 : lh_i * 3 + 3] = [0.24, 1.12, 0.30]
+                body_mask[b, f_guard, rh_i * 3 : rh_i * 3 + 3] = 1.0
+                body_mask[b, f_guard, lh_i * 3 : lh_i * 3 + 3] = 1.0
+                root_cond[b, f_guard, :3] = [0.0, 0.88, 0.0]
+                root_mask[b, f_guard, :3] = 1.0
+            if b == 10:  # Ultra Skybreaker (+0.36m airborne hang -> -0.09m crater drop)
+                for f_ch in (10, 11, 12):
+                    body_cond[b, f_ch, rh_i * 3 : rh_i * 3 + 3] = [-0.14, 1.78, 0.08]
+                    body_mask[b, f_ch, rh_i * 3 : rh_i * 3 + 3] = 1.0
+                    root_cond[b, f_ch, 1] = 1.18
+                    root_mask[b, f_ch, 1] = 1.0
+                body_cond[b, 19, rh_i * 3 : rh_i * 3 + 3] = [0.12, 0.82, 0.46]
+                body_mask[b, 19, rh_i * 3 : rh_i * 3 + 3] = 1.0
+                root_cond[b, 19, 1] = 0.76
+                root_mask[b, 19, 1] = 1.0
+            elif b == 11:  # Stab_Thrust (coiled hip chamber -> full viper lunge)
+                for f_ch in (6, 7, 8):
+                    body_cond[b, f_ch, rh_i * 3 : rh_i * 3 + 3] = [-0.38, 1.02, -0.04]
+                    body_mask[b, f_ch, rh_i * 3 : rh_i * 3 + 3] = 1.0
+                body_cond[b, 15, rh_i * 3 : rh_i * 3 + 3] = [-0.08, 1.12, 0.62]
+                body_mask[b, 15, rh_i * 3 : rh_i * 3 + 3] = 1.0
+                root_cond[b, 15, 1] = 0.78
+                root_mask[b, 15, 1] = 1.0
+            else:  # Huge / Mega cross-body backhand coil -> explosive cleave
+                for f_ch in (6, 7, 8):
+                    body_cond[b, f_ch, rh_i * 3 : rh_i * 3 + 3] = [0.38, 1.14, 0.22]
+                    body_mask[b, f_ch, rh_i * 3 : rh_i * 3 + 3] = 1.0
+                    root_cond[b, f_ch, 1] = 0.82
+                    root_mask[b, f_ch, 1] = 1.0
+                body_cond[b, 17, rh_i * 3 : rh_i * 3 + 3] = [-0.52, 1.06, 0.24]
+                body_mask[b, 17, rh_i * 3 : rh_i * 3 + 3] = 1.0
+                root_cond[b, 17, 1] = 0.77
+                root_mask[b, 17, 1] = 1.0
+        elif b == 12:
             # Idle_Combat natural bladed HEMA poise
             for f_all in (0, T // 2, T - 1):
                 body_cond[b, f_all, rh_i * 3 : rh_i * 3 + 3] = [-0.22, 1.02, 0.28]
@@ -514,12 +559,19 @@ def diffuse_and_cache_ib1_combat_suite(
                 body_mask[b, f_all, rh_i * 3 : rh_i * 3 + 3] = 1.0
                 body_mask[b, f_all, lh_i * 3 : lh_i * 3 + 3] = 1.0
 
-    tags = [name for name, _ in octants] + ["Idle_Combat_HEMA", "Idle_Exploration_Human"]
+    tags = [name for name, _ in octants] + [
+        "Combo_Finish_Huge",
+        "Combo_Finish_Mega",
+        "Combo_Finish_Ultra",
+        "Stab_Thrust",
+        "Idle_Combat_HEMA",
+        "Idle_Exploration_Human",
+    ]
 
-    # Closed-loop weight tuning over CFG & velocity conditioning on real 408-tensor Kimodo!
+    # Closed-loop weight tuning over CFG & martial hip-lead velocity conditioning on real 408-tensor Kimodo!
     candidates = [
         ("K0_unconditioned_cfg1", KimodoConditioningWeights(cfg_scale=1.0, velocity_whip_scale=1.00, hip_lead_gain=1.00, gravity_elbow_bias=0.50, ddim_steps=4)),
-        ("K1_tuned_soma_combat", KimodoConditioningWeights(cfg_scale=2.15, velocity_whip_scale=1.30, hip_lead_gain=1.24, gravity_elbow_bias=0.92, ddim_steps=ddim_steps)),
+        ("K1_tuned_soma_martial_v39", KimodoConditioningWeights(cfg_scale=2.25, velocity_whip_scale=1.36, hip_lead_gain=1.32, gravity_elbow_bias=0.94, ddim_steps=ddim_steps)),
     ]
 
     tuning_metrics = {}
@@ -535,11 +587,12 @@ def diffuse_and_cache_ib1_combat_suite(
             body_mask=body_mask,
             prompt_tags=tags,
             weights=w_cfg,
+            seed=39,
         )
         pos = res["pos30"]  # [B, T, 30, 3]
-        # Measure human upper-arm gravity alignment on Idle_Combat (b=8) & Idle_Exploration (b=9)
+        # Measure human upper-arm gravity alignment on Idle_Combat (b=12) & Idle_Exploration (b=13)
         ua_dots = []
-        for bi in (8, 9):
+        for bi in (12, 13):
             for sh_j, el_j in ((SOMA30_IDX["LeftArm"], SOMA30_IDX["LeftForeArm"]), (SOMA30_IDX["RightArm"], SOMA30_IDX["RightForeArm"])):
                 v_ua = pos[bi, :, el_j, :] - pos[bi, :, sh_j, :]
                 v_ua /= np.maximum(np.linalg.norm(v_ua, axis=-1, keepdims=True), 1e-6)
@@ -549,10 +602,10 @@ def diffuse_and_cache_ib1_combat_suite(
         # Measure constraint following accuracy & whole-body hip-spine coordination energy
         rh_pos = pos[:8, :, rh_i, :]
         waypoint_err = float(np.mean(np.linalg.norm(rh_pos[:, 18, :] - body_cond[:8, 18, rh_i * 3 : rh_i * 3 + 3], axis=-1)))
-        hip_exc = float(np.mean(np.ptp(pos[:8, :, hip_i, 0], axis=1) + np.ptp(pos[:8, :, hip_i, 2], axis=1)))
-        accel = np.diff(pos[:8], n=2, axis=1) * (30.0 ** 2)
+        hip_exc = float(np.mean(np.ptp(pos[:12, :, hip_i, 0], axis=1) + np.ptp(pos[:12, :, hip_i, 1], axis=1)))
+        accel = np.diff(pos[:12], n=2, axis=1) * (30.0 ** 2)
         mean_jerk = float(np.mean(np.linalg.norm(np.diff(accel, axis=1), axis=-1)))
-        score = 40.0 * min_ua_down_dot + 25.0 * min(0.35, hip_exc) - 18.0 * waypoint_err - 0.015 * mean_jerk
+        score = 40.0 * min_ua_down_dot + 26.0 * min(0.42, hip_exc) - 18.0 * waypoint_err - 0.015 * mean_jerk
 
         tuning_metrics[cname] = {
             "cfgScale": w_cfg.cfg_scale,

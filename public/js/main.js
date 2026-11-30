@@ -1307,6 +1307,7 @@ export class InfinityBladeGame {
   this.playerBlockSkidTargetM = -0.14;
   this.hitstopTimerSec = 0;
   this._lastTelegraphGlint = null;
+  this._activeTitanTelegraph = null;
   this._lastStrikeApexSync = null;
   this._lastSpellCastVfx = null;
   this._lastShieldBlockSkid = null;
@@ -3803,7 +3804,11 @@ export class InfinityBladeGame {
   this.combatInput.stabTestCallback = (x, yUp, bullseyeOnly) =>
    this.combatFSM?.stabManager.hitTest(x, yUp, bullseyeOnly) ?? false;
   this.combatPaused = false;
+  this._activeTitanTelegraph = null;
+  this.audio?.resetCombatVocals?.();
+  this.audio?.preloadCombatVocals?.({ titanId: dbTitan?.id, rigClass });
   this.combatFSM.engageCombat(skipIntro);
+  this.audio?.playCombatVocal?.('TITAN_TAUNT', { titanId: dbTitan?.id, rigClass });
   if (this.sceneActors.siris) {
    if (shouldPlayUnsheathe) {
     this.sceneActors.siris.desiredIdleClip = 'Idle_Combat';
@@ -4191,6 +4196,10 @@ export class InfinityBladeGame {
        ? 'titan_whoosh_heavy'
        : 'titan_whoosh_light'
      );
+     this.audio?.playCombatVocal?.(
+      sw.attackCategory === 'WEAPON_HEAVY' || sw.isChop ? 'TITAN_HEAVY_ATTACK' : 'TITAN_ATTACK',
+      { titanId: dbTitan?.id, rigClass: dbTitan?.rigClass }
+     );
      const isUnblockable = sw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
      const isUnparryable = sw.parryable === false || isUnblockable;
      if (isUnparryable) {
@@ -4221,17 +4230,22 @@ export class InfinityBladeGame {
       restart: true,
      });
     } else if (evt.to === DUEL_STATES.BREAK_STUN_WINDOW) {
+     this._activeTitanTelegraph = null;
+     this.audio?.playCombatVocal?.('TITAN_STAGGER', { titanId: dbTitan?.id, rigClass: dbTitan?.rigClass });
      if (titan) titan.desiredIdleClip = 'Dizzy_Stun_Open';
      playBestClip(titan, ['Dizzy_Stun_Open', 'Parry_Staggered_Open'], { loop: true, speed: 1.0, restart: true });
      this.renderer.camera.setState(CAMERA_STATES.PARRY_BREAK);
     } else if (evt.to === DUEL_STATES.SWORD_CLASH_QTE) {
+     this._activeTitanTelegraph = null;
      playBestClip(siris, CLASH_STRAIN_CLIP_CANDIDATES, { loop: true, restart: true });
      playBestClip(titan, CLASH_STRAIN_CLIP_CANDIDATES, { loop: true, restart: true });
      this.renderer.camera.setState(CAMERA_STATES.SWORD_CLASH_QTE);
      this.audio.playSFX('clash_lock_tick');
     } else if (evt.to === DUEL_STATES.STAB_OPPORTUNITY) {
+     this._activeTitanTelegraph = null;
      this.renderer.camera.setState(CAMERA_STATES.STAB_OPPORTUNITY, { focusPoint: contactPos });
     } else if (evt.to === DUEL_STATES.MAGIC_RUNE_CANVAS) {
+     this._activeTitanTelegraph = null;
      this.renderer.camera.setState(CAMERA_STATES.MAGIC_RUNE_CANVAS);
      this.audio.setSlowMoDucking(true);
      this._syncCombatHUD();
@@ -4239,8 +4253,11 @@ export class InfinityBladeGame {
      this.audio.setSlowMoDucking(false);
      this._syncCombatHUD();
     } else if (evt.to === DUEL_STATES.FINISHING_BONUS_PHASE) {
+     this._activeTitanTelegraph = null;
      this.renderer.camera.setState(CAMERA_STATES.FINISHING_BONUS);
     } else if (evt.to === DUEL_STATES.NEUTRAL_STANDOFF) {
+     this._activeTitanTelegraph = null;
+     this.audio?.playCombatVocal?.('TITAN_TAUNT', { titanId: dbTitan?.id, rigClass: dbTitan?.rigClass });
      const desiredSirisIdle = this.combatFSM?.block?.held ? 'Block_Idle' : 'Idle_Combat';
      if (siris) siris.desiredIdleClip = desiredSirisIdle;
      if (titan) titan.desiredIdleClip = 'Idle_Combat';
@@ -4580,6 +4597,7 @@ export class InfinityBladeGame {
      this._lastShieldDamageRatio = 0.0;
      this.renderer?.setShieldDamageRatio?.('siris', 0.0);
      this.audio.playSFX('shield_shatter');
+     this.audio?.playCombatVocal?.('SIRIS_HIT');
      playBestClip(siris, ['Shield_Break_Stagger'], { loop: false, restart: true });
      this.renderer.vfx.spawnShieldShatter(breakContact);
      this.renderer.camera.setState(CAMERA_STATES.BLOCK_IMPACT, { shieldBroken: true });
@@ -4633,6 +4651,8 @@ export class InfinityBladeGame {
       dbTitan,
      });
      this.audio.playSFX('stab_pierce');
+     this.audio?.playCombatVocal?.('SIRIS_HEAVY_ATTACK');
+     this.audio?.playCombatVocal?.('TITAN_STAGGER', { titanId: dbTitan?.id, rigClass: dbTitan?.rigClass });
      this.renderer.vfx.spawnParrySparks(stabContact, [0, 0.35, 0.92], 34);
      this.renderer.vfx.spawnBloodAndArmorHit(stabContact, [0, 0.2, -1], 2);
      this.renderer.triggerContactFlash(stabContact);
@@ -4852,6 +4872,11 @@ export class InfinityBladeGame {
      slashDirY: slashVecForRecoil.y ?? 0,
      isHeavy: isHeavyTitanRecoil,
     };
+    this.audio?.playCombatVocal?.(isFinisher || isRiposte ? 'SIRIS_HEAVY_ATTACK' : 'SIRIS_ATTACK');
+    this.audio?.playCombatVocal?.(
+     isHeavyTitanRecoil ? 'TITAN_STAGGER' : 'TITAN_HIT',
+     { titanId: dbTitan?.id, rigClass: dbTitan?.rigClass }
+    );
     this.renderer.vfx.spawnBloodAndArmorHit(apexContactPos, [pan, 0.2, -1], tierRank);
     if (wpnWeight.specialFeedback === 'INFINITY_AEGIS') {
      this.renderer.vfx.spawnElementalBurst(apexContactPos, 'infinity');
@@ -4983,6 +5008,7 @@ export class InfinityBladeGame {
    }
    case 'PLAYER_HIT': {
     this.audio.playSFX('hit_flesh_armor');
+    this.audio?.playCombatVocal?.('SIRIS_HIT');
     const hitSw = this.combatFSM?.currentSwing;
     const isHeavyTitanImpact = Boolean(
      evt.isHeavy ||
@@ -5221,6 +5247,7 @@ export class InfinityBladeGame {
    case 'RAIDRIAR_PHASE_2_ENRAGE':
    case 'RAIDRIAR_SWORD_RECLAIMED': {
     this._syncBossEnrageAura();
+    this.audio?.playCombatVocal?.('TITAN_TAUNT', { titanId: dbTitan?.id, rigClass: dbTitan?.rigClass });
     break;
    }
    case 'TITAN_DEFEATED': {
@@ -8379,13 +8406,36 @@ export class InfinityBladeGame {
     const glintIntensity = isTitanActiveSwing
      ? 1.25
      : 0.55 + 0.72 * Math.sin(clamp((windupU - 0.10) / 0.85, 0.0, 1.0) * Math.PI);
+    const swKey = extractSwingTravelKey(curSw);
+    const swEv = curSw?.enemyVector2D || null;
+    const swFallback = DIR_VECTORS[DIR[swKey] ?? 0] || { x: 0, y: -1 };
+    const swX = swEv ? (swEv[0] ?? 0) : (swFallback.x ?? 0);
+    const swY = swEv ? (swEv[1] ?? 0) : (swFallback.y ?? 0);
+    const swPhase = isTitanActiveSwing ? 'SWING' : 'WINDUP';
+    const swU = isTitanActiveSwing ? 1.0 : windupU;
     this.renderer?.setTitanBladeGlint?.(true, {
      base: tBase,
      tip: tTip,
+     swingDir: [swX, swY],
+     parryDir: [-swX, -swY],
+     windupU: swU,
      intensity: glintIntensity,
      kind: glintKind,
-     phase: isTitanActiveSwing ? 'SWING' : 'WINDUP',
+     phase: swPhase,
     });
+    this._activeTitanTelegraph =
+     !isTitanPvpRole && (isTitanWindup || isTitanActiveSwing) && curSw
+      ? {
+        active: true,
+        swingDirX: swX,
+        swingDirY: swY,
+        parryDirX: -swX,
+        parryDirY: -swY,
+        kind: glintKind,
+        windupU: swU,
+        phase: swPhase,
+       }
+      : null;
     if (this.sceneActors.titan.attachments.has('offhand')) {
      const dbTitanActive = getTitanById(this.combatFSM.titan.id);
      const offWpnId = dbTitanActive?.equipment?.offhandWeaponId || dbTitanActive?.equipment?.weaponId;
@@ -8402,6 +8452,7 @@ export class InfinityBladeGame {
      );
     }
    } else {
+    this._activeTitanTelegraph = null;
     this.renderer?.setTitanBladeGlint?.(false);
    }
    this._projectActiveStabReticle();
@@ -8636,6 +8687,7 @@ export class InfinityBladeGame {
    clashMeter: snap.clashMeter,
    clashBalance: snap.clashBalance,
    runeCanvasActive: snap.magicCanvasOpen,
+   titanTelegraph: this._activeTitanTelegraph,
   });
  }
  _syncArenaTitanHUD() {

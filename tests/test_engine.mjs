@@ -366,24 +366,26 @@ test("vfx_trails.js: 120Hz Catmull-Rom sword trails (#FF5A1F default vs #00D8FF 
   assert.equal(vfx.trails.has("siris"), false, "Expired slash ribbon samples must auto-prune");
 });
 
-test("camera_rails.js: Cycle 38 932x430 unobstructed lower-left Siris standoff (50.5°/54° FOV), StorePortrait, TitanPvP, Parry hitstop & Magic 0.12x slow-mo", () => {
+test("camera_rails.js: Cycle 39 932x430 tight over-the-right-shoulder standoff (53.5°/56° FOV), StorePortrait, TitanPvP, Parry hitstop & Magic 0.12x slow-mo", () => {
   const cam = new CameraChoreographer(932 / 430);
-  cam.setCombatAnchors([0, 0, 1.8], [0, 0, -2.2], { rigClass: "RIG_A_KNIGHT", titanScale: 1.0 });
+  cam.setCombatAnchors([0, 0, 1.16], [0, 0, -1.16], { rigClass: "RIG_A_KNIGHT", titanScale: 1.0 });
   cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
-  assert.ok(Math.abs(cam.fovSpring.value - 50.5) < 1e-3);
+  assert.ok(Math.abs(cam.fovSpring.value - 53.5) < 1e-3);
 
-  // Siris torso [0, 1.15, 1.8] must frame cleanly in the lower-left (x ~ 0.16..0.25), never blocking center-right Titan!
-  const sirisScreen = cam.projectToViewport([0, 1.15, 1.8], 932, 430);
-  const titanScreen = cam.projectToViewport([0, 1.24, -2.2], 932, 430);
+  // Siris torso sits at far left edge (nx <= 0.14), pelvis/legs below frustum (ny > 1.0), Titan commands center stage [0.48..0.55]!
+  const sirisScreen = cam.projectToViewport([0, 1.15, 1.16], 932, 430);
+  const sirisPelvis = cam.projectToViewport([0, 0.96, 1.16], 932, 430);
+  const titanScreen = cam.projectToViewport([0, 1.18, -1.16], 932, 430);
   const sirisNx = sirisScreen.x / 932;
   const titanNx = titanScreen.x / 932;
-  assert.ok(sirisNx >= 0.15 && sirisNx <= 0.25, `Expected Siris in lower-left [0.15..0.25], got ${sirisNx}`);
-  assert.ok(titanNx >= 0.50 && titanNx <= 0.60, `Expected Titan unobstructed in center-right [0.50..0.60], got ${titanNx}`);
+  assert.ok(sirisNx <= 0.14, `Expected Siris over-the-shoulder edge <= 0.14, got ${sirisNx}`);
+  assert.ok(sirisPelvis.y / 430 > 1.0 && sirisPelvis.visible === false, "Siris hips/pelvis must stay below/outside the frustum");
+  assert.ok(titanNx >= 0.48 && titanNx <= 0.56, `Expected Titan commanding center stage [0.48..0.56], got ${titanNx}`);
 
-  // Giant rig auto-widens NeutralStandoff FOV to 54° and drops to low-angle upward tilt (eye.y=0.92 -> target.y=1.88)
+  // Giant rig auto-widens NeutralStandoff FOV to 56° and drops to low-angle upward tilt (eye.y=0.94 -> target.y=1.88)
   cam.setCombatAnchors([0, 0, 2.3], [0, 0, -2.9], { rigClass: "RIG_D_GIANT", titanScale: 2.05 });
   cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
-  assert.ok(Math.abs(cam.fovSpring.value - 54.0) < 1e-3);
+  assert.ok(Math.abs(cam.fovSpring.value - 56.0) < 1e-3);
   assert.ok(cam.eye[1] < 1.0 && cam.target[1] > 1.85, "Giant/Mech camera must tilt upward from low eye height");
 
   // Full-bleed StorePortrait anchors Siris in the upper-right 58% (nx ~ 0.68)
@@ -432,7 +434,10 @@ test("Three.js 0.187.0 integration: GLTFLoader, MeshPhysicalMaterial upgrades & 
     }
   });
   assert.ok(foundPhysical, "Mesh material must be upgraded to THREE.MeshPhysicalMaterial");
-  assert.ok(foundPhysical.clearcoat > 0.5, "Infinity Blade / Deathless hint must activate clearcoat");
+  assert.ok(
+    foundPhysical.clearcoat > 0.10 && foundPhysical.clearcoat <= 0.18,
+    `Weapon blade must keep subtle clearcoat <= 0.18, got ${foundPhysical.clearcoat}`
+  );
   assert.ok(foundPhysical.anisotropy > 0.3, "Metallic blade must activate anisotropy");
 
   const leatherMat = upgradeToPhysicalMaterial(
@@ -1925,12 +1930,12 @@ test("Cycle 13: 6-Element vfx.spawnElementalHitBurst (+ isResisted steel puff), 
     "assets/models/equipment/siris_arm_04.glb"
   );
   assert.equal(knightArmorMat.userData.ibFresnelRimPolish, true);
+  assert.equal(knightArmorMat.clearcoat, 0.0, "Character armor must set clearcoat=0.0 to eliminate plastic whiteout glare");
   assert.ok(
-    knightArmorMat.clearcoat >= 0.52 &&
-      knightArmorMat.anisotropy >= 0.42 &&
-      knightArmorMat.sheen >= 0.38 &&
-      knightArmorMat.envMapIntensity >= 1.35,
-    `Character armor PBR must enable hero clearcoat/anisotropy/sheen/envMapIntensity, got cc=${knightArmorMat.clearcoat}, aniso=${knightArmorMat.anisotropy}, sheen=${knightArmorMat.sheen}, env=${knightArmorMat.envMapIntensity}`
+    knightArmorMat.anisotropy >= 0.35 &&
+      knightArmorMat.sheen >= 0.16 &&
+      Math.abs(knightArmorMat.envMapIntensity - 0.78) < 1e-6,
+    `Character armor PBR must enable anisotropy/sheen & clamped envMapIntensity=0.78, got cc=${knightArmorMat.clearcoat}, aniso=${knightArmorMat.anisotropy}, sheen=${knightArmorMat.sheen}, env=${knightArmorMat.envMapIntensity}`
   );
 
   // 3. Verify `vfx.spawnElementalHitBurst(worldPos, elementType, isResisted)` across all 6 canonical elements + resisted puff!
@@ -3365,5 +3370,95 @@ test("Cycle 38: Dynamic setTitanWindupHint camera tracking, 3-band HDR weapon ri
   const ribMesh = renderer._ribbonMeshes.get("player_sword");
   assert.ok(ribMesh && ribMesh.visible);
   assert.equal(ribMesh.geometry.attributes.position.count, 57, "Dual-band HDR ribbon must allocate 3 rows x 19 subdivisions = 57 vertices");
+  renderer.dispose();
+});
+
+test("Cycle 39: AgXToneMapping (0.90), soft-knee sun compression, clamped irradiance/bloom, crescent plasma blade-wakes & 3D/HUD directional parry arc", async () => {
+  const { InfinityBladeRenderer, softKneeCompressSrgbBytes } = await import("../public/js/engine/renderer_pbr.js");
+  const { resolveParryTelegraphDescriptor } = await import("../public/js/ui/combat_hud.js");
+
+  // 1. Verify AgXToneMapping (exposure 0.90) & soft-knee panorama sun-disc compression (>0.92 luma -> <=249)
+  const sampleBytes = new Uint8Array([255, 255, 255, 255, 120, 140, 160, 255]);
+  softKneeCompressSrgbBytes(sampleBytes, 0.92);
+  assert.ok(
+    sampleBytes[0] <= 249 && sampleBytes[1] <= 249 && sampleBytes[2] <= 249,
+    `Bright sun pixels must soft-knee roll off below pure white (<=249), got [${sampleBytes[0]}, ${sampleBytes[1]}, ${sampleBytes[2]}]`
+  );
+  assert.equal(sampleBytes[4], 120, "Midtone sky pixels below 0.92 luma knee must remain untouched");
+
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  assert.equal(renderer.toneMapping, THREE.AgXToneMapping, "Renderer must use THREE.AgXToneMapping");
+  assert.ok(Math.abs(renderer.toneMappingExposure - 0.90) < 1e-6, "AgX exposure must default to 0.90");
+  assert.ok(renderer.postFX.bloomThreshold >= 1.65 && renderer.postFX.bloomIntensity <= 0.11);
+
+  // 2. Verify clamped combat irradiance & flashPointLight <= 1.10
+  renderer.setZoneByNode("NODE_01");
+  renderer.setBloodlineAtmosphere(1);
+  renderer.camera.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
+  renderer.triggerContactFlash([0, 1.3, -0.8], 4.5, 4.5, 4.5);
+  renderer.renderFrame(1 / 60);
+  assert.ok(renderer.sunLight.intensity >= 1.08 && renderer.sunLight.intensity <= 1.28);
+  assert.ok(renderer.studioFillLight.intensity >= 0.26 && renderer.studioFillLight.intensity <= 0.36);
+  assert.ok(renderer.rimDirLight.intensity >= 0.62 && renderer.rimDirLight.intensity <= 0.76);
+  assert.ok(
+    renderer.rimDirLight.color.r <= 1.0 && renderer.rimDirLight.color.g <= 1.0 && renderer.rimDirLight.color.b <= 1.0,
+    "Gameplay rim light RGB must never exceed 1.0"
+  );
+  assert.ok(renderer.flashPointLight.intensity <= 1.10, `Expected flashPointLight <= 1.10, got ${renderer.flashPointLight.intensity}`);
+
+  // 3. Verify 3D curved incoming strike-plane arc + arrowhead (Ice-Cyan #38E8FF, Amber #FF9E2C, Crimson #FF2A3C)
+  renderer.setTitanBladeGlint(true, {
+    base: [0.15, 1.35, -1.05],
+    tip: [-0.45, 1.35, -0.95],
+    swingDir: [-1, 0],
+    parryDir: [1, 0],
+    windupU: 0.75,
+    kind: "SILVER_PARRYABLE",
+    phase: "WINDUP",
+  });
+  renderer.renderFrame(1 / 60);
+  const bgState = renderer.getTitanBladeGlintState();
+  assert.deepEqual(bgState.swingDir, [-1, 0]);
+  assert.deepEqual(bgState.parryDir, [1, 0]);
+  assert.ok(Math.abs(bgState.windupU - 0.75) < 1e-6);
+  assert.ok(renderer._bladeGlintMeshes.arcMesh?.visible && renderer._bladeGlintMeshes.arrowMesh?.visible);
+  assert.ok(renderer._bladeGlintMeshes.arcMesh.material.opacity <= 0.72);
+  assert.ok(Math.abs(renderer._bladeGlintMeshes.arcMesh.material.color.r - 0.22) < 0.02);
+
+  // 4. Verify HUD Diegetic Directional Parry Guide descriptor across Parryable / Block-Only / Unblockable
+  const dParry = resolveParryTelegraphDescriptor({
+    active: true,
+    swingDirX: -0.7071,
+    swingDirY: -0.7071,
+    windupU: 0.6,
+    kind: "SILVER_PARRYABLE",
+    phase: "WINDUP",
+  });
+  assert.equal(dParry.active, true);
+  assert.equal(dParry.colorHex, "#38E8FF");
+  assert.equal(dParry.parryLabel, "SWIPE ↗");
+
+  const dAmber = resolveParryTelegraphDescriptor({ active: true, swingDirX: 0, swingDirY: -1, kind: "AMBER_UNPARRYABLE" });
+  assert.equal(dAmber.colorHex, "#FF9E2C");
+  assert.equal(dAmber.parryLabel, "BLOCK / DODGE");
+
+  const dCrimson = resolveParryTelegraphDescriptor({ active: true, swingDirX: 0, swingDirY: -1, kind: "CRIMSON_UNBLOCKABLE" });
+  assert.equal(dCrimson.colorHex, "#FF2A3C");
+  assert.equal(dCrimson.parryLabel, "DODGE! ◀ ▶");
+
+  // 5. Verify razor crescent plasma blade-wake (opacity <= 0.58, hot leading edge <= 12% of ribbon width)
+  renderer.vfx.pushBladeSample("player_sword", [0, 1.0, 0.8], [0, 2.0, 0.8], 0.00, "physical");
+  renderer.vfx.pushBladeSample("player_sword", [0.4, 1.0, 0.7], [0.9, 1.8, 0.7], 0.02, "physical");
+  renderer.renderFrame(1 / 60);
+  const rib = renderer._ribbonMeshes.get("player_sword");
+  assert.ok(rib.material.opacity <= 0.58, `Crescent blade-wake opacity must be <= 0.58, got ${rib.material.opacity}`);
+  const pAttr = rib.geometry.attributes.position;
+  const bx = pAttr.getX(27), by = pAttr.getY(27), bz = pAttr.getZ(27);
+  const cx = pAttr.getX(28), cy = pAttr.getY(28), cz = pAttr.getZ(28);
+  const tx = pAttr.getX(29), ty = pAttr.getY(29), tz = pAttr.getZ(29);
+  const totalW = Math.hypot(bx - tx, by - ty, bz - tz);
+  const edgeW = Math.hypot(cx - tx, cy - ty, cz - tz);
+  assert.ok(edgeW / totalW <= 0.12, `Leading plasma edge must be <= 12% of ribbon width, got ${(edgeW / totalW).toFixed(4)}`);
+
   renderer.dispose();
 });

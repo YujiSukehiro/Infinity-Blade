@@ -45,7 +45,7 @@ REPORT_PATH = WORKSPACE / "build" / "audits" / "iter_06_audio_and_cutscenes_repo
 
 EXPECTED_COUNTS = {
     "vo": 33,
-    "sfx": 37,
+    "sfx": 69,
     "music": 11,
 }
 
@@ -448,7 +448,7 @@ def main() -> int:
     mus_rms = [m["overallRmsDbfs"] for m in report["audioMetrics"]["music"] if "overallRmsDbfs" in m]
     sfx_rms = [m["overallRmsDbfs"] for m in report["audioMetrics"]["sfx"] if "overallRmsDbfs" in m]
     print(
-        f"[AUDIO+CUTSCENE AUDIT] files={report['totalAudioFilesAudited']}/81 "
+        f"[AUDIO+CUTSCENE AUDIT] files={report['totalAudioFilesAudited']}/{sum(EXPECTED_COUNTS.values())} "
         f"(VO={report['countsByCategory']['vo']} activeRMS=[{min(vo_rms):.1f}..{max(vo_rms):.1f} dBFS], "
         f"SFX={report['countsByCategory']['sfx']} RMS=[{min(sfx_rms):.1f}..{max(sfx_rms):.1f} dBFS], "
         f"MUSIC={report['countsByCategory']['music']} RMS=[{min(mus_rms):.1f}..{max(mus_rms):.1f} dBFS]) | "

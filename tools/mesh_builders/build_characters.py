@@ -452,14 +452,17 @@ def build_raidriar_helio_sun_crown(
     sk_joints: List[int],
     dst_bind: Dict,
     uv_gold_64: Optional[List[float]] = None,
+    uv_bezel: Optional[List[float]] = None,
+    uv_aegis: Optional[List[float]] = None,
 ) -> Dict:
     """
-    Sculpts & skins God King Raidriar's (`titan_07.glb`) unmistakable **Towering 7-Spire Champagne-Gold
-    Helio Sun-Crown Visor Helm** (`spec_05` / `gold_04`) onto `head` (`100%` weight):
-      1. Softly tucks raw `salt_king` head vertices inward so zero dark bumps poke through the gold visor.
+    Sculpts & skins God King Raidriar's (`titan_07.glb`) unmistakable **7-Spire Champagne-Gold
+    Helio Sun-Crown Visor Helm** (`spec_05` / `gold_04`) onto `head` (`100%` weight) with Cycle 39
+    sleek `1:7.8` heroic sovereign proportions (`visor rx <= 0.085m`, `shoulder_w >= 2.4 * helm_w`):
+      1. Tucks raw `armored_paladin` head vertices cleanly inside the sleek royal Sun-King helm shell.
       2. Engraved Sun-King faceted teardrop visor shell mapped across a full `64x64` royal champagne-gold swatch!
       3. Sculpted dark-bronze recessed visor eye-trench + sagittal nasal keel + cheek-guard lames + `#00D8FF` Aegis slits.
-      4. **7 towering radially-fanned 8-gon faceted Helio Sun-Spires** (`center spire +35cm` above brow!).
+      4. **7 regally proportioned radially-fanned 8-gon faceted Helio Sun-Spires** (`helm_w / shoulder_w <= 0.30 << 0.44`!).
     """
     n2i = dst_bind["name_to_idx"]
     wbm = dst_bind["world_bind_m"]
@@ -469,20 +472,23 @@ def build_raidriar_helio_sun_crown(
     nk_slot = sk_joints.index(nk_node) if nk_node in sk_joints else hd_slot
 
     w_hd = np.sum(W * (J == hd_slot), axis=1)
-    hd_mask = w_hd > 0.25
+    w_nk = np.sum(W * (J == nk_slot), axis=1) if nk_slot != hd_slot else np.zeros_like(w_hd)
+    p_nk_y = float(wbm[nk_node, 1, 3])
+    hd_mask = ((w_hd + 0.60 * w_nk) > 0.25) & (V[:, 1] > p_nk_y - 0.035)
     if np.any(hd_mask):
         vh = V[hd_mask].astype(np.float64)
-        cx = float(0.5 * (vh[:, 0].min() + vh[:, 0].max()))
-        cz = float(0.5 * (vh[:, 2].min() + vh[:, 2].max()))
-        y_min_h = float(vh[:, 1].min())
-        y_max_h = float(vh[:, 1].max())
-        V[hd_mask, 0] = cx + (V[hd_mask, 0] - cx) * 0.72
-        V[hd_mask, 2] = cz + (V[hd_mask, 2] - cz) * 0.72
-        V[hd_mask, 1] = np.minimum(V[hd_mask, 1], y_max_h - 0.045)
+        cx = float(np.median(vh[:, 0]))
+        cz = float(0.5 * (np.percentile(vh[:, 2], 15) + np.percentile(vh[:, 2], 85)))
+        y_min_h = float(max(vh[:, 1].min(), p_nk_y - 0.015))
+        y_max_h = float(min(vh[:, 1].max(), y_min_h + 0.265))
+        # Tuck raw `armored_paladin` helmet/head strictly inside sleek `rx <= 0.084m` Sun-Crown visor!
+        V[hd_mask, 0] = np.clip(cx + (V[hd_mask, 0] - cx) * 0.48, cx - 0.062, cx + 0.062)
+        V[hd_mask, 2] = np.clip(cz + (V[hd_mask, 2] - cz) * 0.54, cz - 0.072, cz + 0.076)
+        V[hd_mask, 1] = np.minimum(V[hd_mask, 1], y_min_h + 0.215)
     else:
         p_hd = wbm[hd_node, :3, 3]
         cx, cz = float(p_hd[0]), float(p_hd[2])
-        y_min_h, y_max_h = float(p_hd[1] - 0.04), float(p_hd[1] + 0.28)
+        y_min_h, y_max_h = float(p_hd[1] - 0.03), float(p_hd[1] + 0.22)
 
     verts: List[List[float]] = []
     uvs: List[List[float]] = []
@@ -492,24 +498,24 @@ def build_raidriar_helio_sun_crown(
 
     UV_GOLD = uv_gold_64 if uv_gold_64 is not None else [0.296, 0.985]
     SPAN_GOLD = (28.5 / 1023.0, 28.5 / 1023.0) if uv_gold_64 is not None else (9.5 / 1023.0, 9.5 / 1023.0)
-    UV_BEZEL = [0.328, 0.985]
-    SPAN_BEZEL = (11.0 / 1023.0, 12.0 / 1023.0)
-    UV_AEGIS = [0.360, 0.985]
-    SPAN_AEGIS = (11.0 / 1023.0, 12.0 / 1023.0)
+    UV_BEZEL = uv_bezel if uv_bezel is not None else [0.328, 0.985]
+    SPAN_BEZEL = (10.5 / 1023.0, 10.5 / 1023.0)
+    UV_AEGIS = uv_aegis if uv_aegis is not None else [0.360, 0.985]
+    SPAN_AEGIS = (10.5 / 1023.0, 10.5 / 1023.0)
     j_hd = [hd_slot, nk_slot, 0, 0]
     w_hd_full = [1.0, 0.0, 0.0, 0.0]
 
-    # 1. Sleek Faceted Sun-King Teardrop Visor Shell mapped across full 64x64 engraved royal gold faceplate!
+    # 1. Sleek `1:7.8` Faceted Sun-King Teardrop Visor Shell (`visor rx <= 0.084m <= 0.088m`!)
     n_seg = 20
-    h_span = max(0.25, min(0.30, y_max_h - y_min_h))
+    h_span = max(0.225, min(0.255, y_max_h - y_min_h))
     visor_prof = [
-        (-0.06, 0.036, 0.072, 0.124, 0.022),  # Pointed Sun-King teardrop chin prow (+Z)
-        (0.16,  0.088, 0.106, 0.134, 0.010),  # Sculpted lower jawline & rear neck-guard
-        (0.46,  0.110, 0.118, 0.140, 0.006),  # Faceted cheek bevels & sharp sagittal face keel
-        (0.62,  0.108, 0.118, 0.134, 0.004),  # Recessed orbital visor trench beneath brow
-        (0.72,  0.115, 0.120, 0.144, 0.005),  # Flanged royal brow line
-        (0.92,  0.104, 0.112, 0.120, 0.000),  # Upper cranium crown seat
-        (1.04,  0.066, 0.074, 0.078, -0.004), # Crown dome cap
+        (-0.05, 0.028, 0.058, 0.098, 0.018),  # Pointed Sun-King teardrop chin prow (+Z)
+        (0.16,  0.068, 0.084, 0.108, 0.008),  # Sculpted lower jawline & rear neck-guard
+        (0.46,  0.082, 0.094, 0.114, 0.005),  # Faceted cheek bevels & sharp sagittal face keel
+        (0.62,  0.080, 0.094, 0.108, 0.003),  # Recessed orbital visor trench beneath brow
+        (0.72,  0.084, 0.096, 0.116, 0.004),  # Flanged royal brow line (`rx = 0.084m <= 0.088m`)
+        (0.92,  0.076, 0.088, 0.096, 0.000),  # Upper cranium crown seat
+        (1.04,  0.050, 0.058, 0.062, -0.003), # Crown dome cap
     ]
     visor_rings: List[np.ndarray] = []
     visor_weights: List[Tuple[List[int], List[float]]] = []
@@ -521,8 +527,8 @@ def build_raidriar_helio_sun_crown(
             ct, st = math.cos(th), -math.sin(th)
             px = cx + ct * rx
             if st >= 0.0:
-                keel_boost = 0.026 * (st ** 4.0) * (1.0 - 0.55 * max(0.0, yf - 0.72))
-                cheek_hollow = -0.007 * math.sin(min(1.0, abs(ct) * 1.45) * math.pi) * (1.0 if 0.20 <= yf <= 0.64 else 0.0)
+                keel_boost = 0.021 * (st ** 4.0) * (1.0 - 0.55 * max(0.0, yf - 0.72))
+                cheek_hollow = -0.006 * math.sin(min(1.0, abs(ct) * 1.45) * math.pi) * (1.0 if 0.20 <= yf <= 0.64 else 0.0)
                 pz = cz + zo + st * rz_f + keel_boost + cheek_hollow
             else:
                 pz = cz + zo + st * rz_b
@@ -536,85 +542,85 @@ def build_raidriar_helio_sun_crown(
         cap_bottom=True, cap_top=True, ring_weights=visor_weights, uv_span=SPAN_GOLD,
     )
 
-    # 2. Flanged Champagne-Gold Brow Diadem + Sculpted Dark-Bronze Visor Trench + Sagittal Solar Keel + Cheek-Guard Lames!
+    # 2. Flanged Champagne-Gold Brow Diadem (`rx <= 0.088m`) + Sharp Dark-Bronze Visor Slit + Sagittal Keel!
     y_brow = y_min_h + 0.68 * h_span
-    z_brow = cz + 0.148
-    brow_c = np.array([cx, y_brow + 0.014, z_brow - 0.030], dtype=np.float64)
+    z_brow = cz + 0.120
+    brow_c = np.array([cx, y_brow + 0.012, z_brow - 0.024], dtype=np.float64)
     _append_lofted_rings(
         verts, uvs, j_arr, w_arr, faces,
         _make_oriented_box_rings(
             brow_c, np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
-            h_len=0.028, rx0=0.120, rz0=0.050, rx1=0.126, rz1=0.056, chamfer=0.32,
+            h_len=0.024, rx0=0.085, rz0=0.040, rx1=0.088, rz1=0.044, chamfer=0.32,
         ),
         UV_GOLD, j_hd, w_hd_full, uv_span=SPAN_GOLD,
     )
-    # Dark-bronze recessed orbital visor bezel bar framing the glowing cyan Aegis slits
+    # Sharp dark-bronze recessed orbital visor slit bar framing glowing cyan Aegis slits
     _append_lofted_rings(
         verts, uvs, j_arr, w_arr, faces,
         _make_oriented_box_rings(
-            np.array([cx, y_brow - 0.004, z_brow - 0.016], dtype=np.float64),
+            np.array([cx, y_brow - 0.004, z_brow - 0.012], dtype=np.float64),
             np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
-            h_len=0.022, rx0=0.098, rz0=0.024, rx1=0.104, rz1=0.026, chamfer=0.25,
+            h_len=0.019, rx0=0.074, rz0=0.020, rx1=0.078, rz1=0.022, chamfer=0.25,
         ),
         UV_BEZEL, j_hd, w_hd_full, uv_span=SPAN_BEZEL,
     )
     # Sculpted central sagittal nasal-to-chin dark-bronze + royal-gold keel crest
-    keel_c = np.array([cx, y_min_h + 0.34 * h_span, z_brow + 0.008], dtype=np.float64)
+    keel_c = np.array([cx, y_min_h + 0.34 * h_span, z_brow + 0.006], dtype=np.float64)
     u_keel = np.array([0.0, 0.985, 0.17], dtype=np.float64)
     u_keel /= np.linalg.norm(u_keel)
     _append_lofted_rings(
         verts, uvs, j_arr, w_arr, faces,
         _make_oriented_box_rings(
             keel_c, u_keel, np.array([1.0, 0.0, 0.0]), np.cross(u_keel, np.array([1.0, 0.0, 0.0])),
-            h_len=0.58 * h_span, rx0=0.011, rz0=0.016, rx1=0.015, rz1=0.018, chamfer=0.28,
+            h_len=0.58 * h_span, rx0=0.009, rz0=0.014, rx1=0.012, rz1=0.016, chamfer=0.28,
         ),
         UV_BEZEL, j_hd, w_hd_full, uv_span=SPAN_BEZEL,
     )
     _append_lofted_rings(
         verts, uvs, j_arr, w_arr, faces,
         _make_oriented_box_rings(
-            keel_c + np.array([0.0, 0.0, 0.006]), u_keel, np.array([1.0, 0.0, 0.0]), np.cross(u_keel, np.array([1.0, 0.0, 0.0])),
-            h_len=0.54 * h_span, rx0=0.006, rz0=0.012, rx1=0.009, rz1=0.014, chamfer=0.28,
+            keel_c + np.array([0.0, 0.0, 0.005]), u_keel, np.array([1.0, 0.0, 0.0]), np.cross(u_keel, np.array([1.0, 0.0, 0.0])),
+            h_len=0.54 * h_span, rx0=0.005, rz0=0.010, rx1=0.007, rz1=0.012, chamfer=0.28,
         ),
         UV_GOLD, j_hd, w_hd_full, uv_span=SPAN_GOLD,
     )
     # Sculpted angled dark-bronze cheek-guard mandible trim lames & glowing cyan Aegis V-slits
     for sx in (-1.0, 1.0):
-        u_chk = np.array([sx * 0.42, 0.88, -0.22], dtype=np.float64)
+        u_chk = np.array([sx * 0.40, 0.89, -0.22], dtype=np.float64)
         u_chk /= np.linalg.norm(u_chk)
         r_chk = _orth_unit(np.array([0.0, 0.0, 1.0]), u_chk)
         f_chk = np.cross(u_chk, r_chk)
         _append_lofted_rings(
             verts, uvs, j_arr, w_arr, faces,
             _make_oriented_box_rings(
-                np.array([cx + sx * 0.072, y_min_h + 0.30 * h_span, cz + 0.106], dtype=np.float64),
+                np.array([cx + sx * 0.056, y_min_h + 0.30 * h_span, cz + 0.086], dtype=np.float64),
                 u_chk, r_chk, f_chk,
-                h_len=0.42 * h_span, rx0=0.014, rz0=0.012, rx1=0.022, rz1=0.015, chamfer=0.25,
+                h_len=0.40 * h_span, rx0=0.011, rz0=0.010, rx1=0.017, rz1=0.013, chamfer=0.25,
             ),
             UV_BEZEL, j_hd, w_hd_full, uv_span=SPAN_BEZEL,
         )
-        slit_c = np.array([cx + sx * 0.048, y_brow - 0.003, z_brow + 0.005], dtype=np.float64)
+        slit_c = np.array([cx + sx * 0.038, y_brow - 0.003, z_brow + 0.004], dtype=np.float64)
         u_slit = np.array([sx * 0.95, 0.22, -0.22], dtype=np.float64)
         _append_lofted_rings(
             verts, uvs, j_arr, w_arr, faces,
             _make_oriented_box_rings(
                 slit_c, u_slit, np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]),
-                h_len=0.076, rx0=0.005, rz0=0.010, rx1=0.004, rz1=0.008, chamfer=0.18,
+                h_len=0.058, rx0=0.004, rz0=0.008, rx1=0.003, rz1=0.007, chamfer=0.18,
             ),
             UV_AEGIS, j_hd, w_hd_full, uv_span=SPAN_AEGIS,
         )
 
-    # 3. Towering 7-Spire Radially-Fanned 8-Gon Faceted Champagne-Gold Helio Sun-Crown (`spec_05` / `hlm_23`!)
+    # 3. Sleek 7-Spire Radially-Fanned 8-Gon Faceted Champagne-Gold Helio Sun-Crown (`shoulder_w >= 3.3 * helm_w`!)
     y_crown_root = y_min_h + 0.80 * h_span
-    z_crown_root = cz + 0.048
+    z_crown_root = cz + 0.038
     spire_specs = [
-        (-42.0, 0.195, 0.021, -0.026),
-        (-28.0, 0.245, 0.024, -0.014),
-        (-14.0, 0.295, 0.027, -0.004),
-        (  0.0, 0.345, 0.031,  0.005),  # Towering Center Sovereign Spire!
-        ( 14.0, 0.295, 0.027, -0.004),
-        ( 28.0, 0.245, 0.024, -0.014),
-        ( 42.0, 0.195, 0.021, -0.026),
+        (-33.0, 0.155, 0.017, -0.020),
+        (-22.0, 0.195, 0.019, -0.011),
+        (-11.0, 0.235, 0.022, -0.003),
+        (  0.0, 0.275, 0.025,  0.004),  # Sovereign Center Sun-Spire!
+        ( 11.0, 0.235, 0.022, -0.003),
+        ( 22.0, 0.195, 0.019, -0.011),
+        ( 33.0, 0.155, 0.017, -0.020),
     ]
     spire_oct_2d = [
         ( 1.00,  0.00), ( 0.52,  0.52), ( 0.00,  1.00), (-0.52,  0.52),
@@ -622,17 +628,17 @@ def build_raidriar_helio_sun_crown(
     ]
     for fan_deg, s_len, w_base, z_shift in spire_specs:
         rad = math.radians(fan_deg)
-        u_ax = np.array([math.sin(rad) * 0.82, math.cos(rad), 0.07], dtype=np.float64)
+        u_ax = np.array([math.sin(rad) * 0.68, math.cos(rad), 0.07], dtype=np.float64)
         u_ax /= np.linalg.norm(u_ax)
-        r_lat = _orth_unit(np.array([math.cos(rad), -math.sin(rad) * 0.82, 0.0], dtype=np.float64), u_ax)
+        r_lat = _orth_unit(np.array([math.cos(rad), -math.sin(rad) * 0.68, 0.0], dtype=np.float64), u_ax)
         f_dep = np.cross(u_ax, r_lat)
         f_dep /= np.linalg.norm(f_dep)
 
-        p_root = np.array([cx + math.sin(rad) * 0.076, y_crown_root - abs(math.sin(rad)) * 0.020, z_crown_root + z_shift], dtype=np.float64)
+        p_root = np.array([cx + math.sin(rad) * 0.058, y_crown_root - abs(math.sin(rad)) * 0.016, z_crown_root + z_shift], dtype=np.float64)
 
         # Sculpted dark-bronze base collar
         c_rings = []
-        for h_f, rw_s, rd_s in ((0.0, w_base * 1.15, 0.017), (0.038, w_base * 1.05, 0.015)):
+        for h_f, rw_s, rd_s in ((0.0, w_base * 1.15, 0.014), (0.032, w_base * 1.05, 0.012)):
             c_p = p_root + u_ax * h_f
             c_rings.append(np.array([c_p + dx * rw_s * r_lat + dz * rd_s * f_dep for dx, dz in spire_oct_2d], dtype=np.float64))
         _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, c_rings, UV_BEZEL, j_hd, w_hd_full, uv_span=SPAN_BEZEL)
@@ -640,9 +646,9 @@ def build_raidriar_helio_sun_crown(
         # Gleaming 4-stage 8-gon faceted champagne-gold sun-spire blade tapering to a royal apex!
         s_rings = []
         for frac, w_mul, d_mul in (
-            (0.03, 1.00, 0.015),
-            (0.28, 1.12, 0.014),
-            (0.68, 0.56, 0.009),
+            (0.03, 1.00, 0.013),
+            (0.28, 1.10, 0.012),
+            (0.68, 0.55, 0.008),
             (1.00, 0.05, 0.003),
         ):
             c_p = p_root + u_ax * (frac * s_len)
@@ -650,24 +656,24 @@ def build_raidriar_helio_sun_crown(
         _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, s_rings, UV_GOLD, j_hd, w_hd_full, uv_span=SPAN_GOLD)
 
         # Glowing `#00D8FF` Aegis inner energy flute on the 3 central spires!
-        if abs(fan_deg) <= 15.0:
-            rib_c = p_root + u_ax * (0.24 * s_len) - f_dep * 0.012
+        if abs(fan_deg) <= 12.0:
+            rib_c = p_root + u_ax * (0.24 * s_len) - f_dep * 0.010
             _append_lofted_rings(
                 verts, uvs, j_arr, w_arr, faces,
-                _make_oriented_box_rings(rib_c, u_ax, r_lat, f_dep, h_len=0.30 * s_len, rx0=0.004, rz0=0.005, rx1=0.002, rz1=0.003),
+                _make_oriented_box_rings(rib_c, u_ax, r_lat, f_dep, h_len=0.30 * s_len, rx0=0.0035, rz0=0.0045, rx1=0.002, rz1=0.0025),
                 UV_AEGIS, j_hd, w_hd_full, uv_span=SPAN_AEGIS,
             )
 
-    # 2 Swept Rear-Lateral Temple Guard Fins completing 360° silhouette
+    # 2 Swept Rear-Lateral Temple Guard Fins completing 360° silhouette (`|x| <= 0.11m`)
     for sx in (-1.0, 1.0):
-        u_fin = np.array([sx * 0.52, 0.80, -0.28], dtype=np.float64)
+        u_fin = np.array([sx * 0.42, 0.86, -0.28], dtype=np.float64)
         u_fin /= np.linalg.norm(u_fin)
         r_fin = _orth_unit(np.array([0.0, 0.0, 1.0]), u_fin)
         f_fin = np.cross(u_fin, r_fin)
-        p_fin = np.array([cx + sx * 0.095, y_crown_root - 0.03, cz - 0.04], dtype=np.float64)
+        p_fin = np.array([cx + sx * 0.072, y_crown_root - 0.025, cz - 0.034], dtype=np.float64)
         _append_lofted_rings(
             verts, uvs, j_arr, w_arr, faces,
-            _make_oriented_box_rings(p_fin + u_fin * 0.065, u_fin, r_fin, f_fin, h_len=0.13, rx0=0.016, rz0=0.010, rx1=0.004, rz1=0.003),
+            _make_oriented_box_rings(p_fin + u_fin * 0.052, u_fin, r_fin, f_fin, h_len=0.105, rx0=0.013, rz0=0.008, rx1=0.0035, rz1=0.0025),
             UV_GOLD, j_hd, w_hd_full, uv_span=SPAN_GOLD,
         )
 
@@ -686,12 +692,14 @@ def build_mech_exo_armor_kit(
     dst_bind: Dict,
     is_dark_mech: bool = False,
     uv_plate_64: Optional[List[float]] = None,
+    uv_metal: Optional[List[float]] = None,
+    uv_glow: Optional[List[float]] = None,
 ) -> Dict:
     """
     Sculpts & skins the full Deathless Cybernetic Exo-Armor Suite onto *Zero Mech* (`titan_28.glb`,
-    silver-white + `#00E5FF` cyan Aegis glow) and *Dark Mech* (`titan_09.glb`, forged obsidian +
-    `#FF1744` crimson Aegis glow) per `#184` Item 1.2:
-      1. Tucks raw exposed human/goblin nose, ears, and bare 5-toed feet cleanly inside the armor shells.
+    silver-white + `#00E5FF` cyan Aegis glow) and *Horned Guardian / Dark Mech* (`titan_09.glb`, forged obsidian +
+    `#FF1744` crimson Aegis glow) per `#184` & Cycle 39 `#91`:
+      1. Tucks raw exposed human nose, ears, and bare 5-toed feet cleanly inside the armor shells.
       2. **Angular Deathless Cybernetic Exo-Visor Helm** (`head` bone) w/ glowing cyan/crimson T-optics & sagittal reactor crest.
       3. **Twin Armored Shoulder Capacitor / Vent Pods** (`upperarm_l` & `upperarm_r` bones) w/ 3 glowing plasma louvers.
       4. **Heavy Segmented Hydraulic Mech Sabaton Boots** (`foot_l/r`, `ball_l/r` & lower `calf_l/r` bones) completely encasing bare toes!
@@ -709,8 +717,8 @@ def build_mech_exo_armor_kit(
 
     UV_PLATE = uv_plate_64 if uv_plate_64 is not None else [0.020, 0.980]
     SPAN_PLATE = (28.5 / 1023.0, 28.5 / 1023.0) if uv_plate_64 is not None else (9.5 / 1023.0, 9.5 / 1023.0)
-    UV_METAL = [0.050, 0.980]
-    UV_GLOW = [0.080, 0.980]
+    UV_METAL = uv_metal if uv_metal is not None else [0.050, 0.980]
+    UV_GLOW = uv_glow if uv_glow is not None else [0.080, 0.980]
 
     verts: List[List[float]] = []
     uvs: List[List[float]] = []
@@ -1136,9 +1144,9 @@ def find_empty_uv_swatch_block(uv_inside: np.ndarray) -> Tuple[int, int, List[fl
         if found:
             break
     v_mid = (r0 + 14.0) / 1023.0
-    uv_plate = [(c0 + 16.0) / 1023.0, v_mid]
-    uv_metal = [(c0 + 50.0) / 1023.0, v_mid]
-    uv_glow = [(c0 + 84.0) / 1023.0, v_mid]
+    uv_plate = [(c0 + 15.0) / 1023.0, v_mid]
+    uv_metal = [(c0 + 48.0) / 1023.0, v_mid]
+    uv_glow = [(c0 + 85.0) / 1023.0, v_mid]
     return r0, c0, uv_plate, uv_metal, uv_glow
 
 
@@ -1419,14 +1427,14 @@ def build_boss_silhouette_kit(
             )
 
     if titan_id == "titan_01":
-        # Hedge Knight: Real sculpted `ashen_knight` medieval barbute helm accented with twin curved iron temple horns!
+        # Hedge Knight: Real sculpted `ashen_knight` medieval barbute helm accented with twin upward-swept iron temple horns!
         for sx in (-1.0, 1.0):
-            p_hb = np.array([hx + sx * rx_h * 0.86, hy0 + 0.68 * hh, hz + 0.01 * hs], dtype=np.float64)
+            p_hb = np.array([hx + sx * rx_h * 0.72, hy0 + 0.70 * hh, hz + 0.01 * hs], dtype=np.float64)
             add_curved_horn(
                 p_hb,
-                dirs=[[sx * 0.80, 0.42, 0.42], [sx * 0.52, 0.74, 0.42], [sx * 0.16, 0.94, 0.30]],
-                lens=[0.075 * hs, 0.080 * hs, 0.065 * hs],
-                r0=0.028 * hs,
+                dirs=[[sx * 0.44, 0.72, 0.54], [sx * 0.24, 0.88, 0.41], [sx * 0.04, 0.96, 0.28]],
+                lens=[0.072 * hs, 0.078 * hs, 0.062 * hs],
+                r0=0.026 * hs,
                 horn_uv=uv_metal,
             )
 
@@ -1705,19 +1713,19 @@ def build_boss_silhouette_kit(
                 )
 
     elif titan_id == "titan_19":
-        # Wood Jester: Real `raider_queen` sculpted face + Twin 12-gon Curled Jester Horns w/ Brass Bells + Dagged Collar!
+        # Wood Jester: Real `raider_queen` sculpted face + Twin 12-gon Swept Jester Crest Horns w/ Flush Brass Bells + Dagged Collar!
         for sx in (-1.0, 1.0):
-            p_jb = np.array([hx + sx * rx_h * 0.68, hy0 + 0.84 * hh, hz], dtype=np.float64)
-            j_dirs = [[sx * 0.56, 0.82, 0.06], [sx * 0.88, 0.46, 0.04], [sx * 0.94, -0.28, 0.08], [sx * 0.48, -0.86, 0.14]]
-            j_lens = [0.11 * hs, 0.11 * hs, 0.09 * hs, 0.07 * hs]
-            add_curved_horn(p_jb, dirs=j_dirs, lens=j_lens, r0=0.045 * hs, horn_uv=uv_glow)
+            p_jb = np.array([hx + sx * rx_h * 0.50, hy0 + 0.84 * hh, hz], dtype=np.float64)
+            j_dirs = [[sx * 0.30, 0.93, -0.22], [sx * 0.40, 0.62, -0.67], [sx * 0.32, -0.22, -0.92], [sx * 0.14, -0.88, -0.45]]
+            j_lens = [0.105 * hs, 0.100 * hs, 0.085 * hs, 0.065 * hs]
+            add_curved_horn(p_jb, dirs=j_dirs, lens=j_lens, r0=0.038 * hs, horn_uv=uv_glow)
             p_tip = p_jb.copy()
-            for dv_j, dl_j in zip(j_dirs, j_lens):
+            for dv_j, dl_j in zip(j_dirs[:-1], j_lens[:-1]):
                 uv_d = np.array(dv_j, dtype=np.float64)
                 p_tip = p_tip + (uv_d / np.linalg.norm(uv_d)) * dl_j
             _append_lofted_rings(
                 verts, uvs, j_arr, w_arr, faces,
-                _make_oriented_box_rings(p_tip, np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.048 * hs, rx0=0.024 * hs, rz0=0.024 * hs, rx1=0.022 * hs, rz1=0.022 * hs, chamfer=0.42),
+                _make_oriented_box_rings(p_tip, np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.038 * hs, rx0=0.019 * hs, rz0=0.019 * hs, rx1=0.017 * hs, rz1=0.017 * hs, chamfer=0.42),
                 uv_metal, j_hd, w_hd1,
             )
         j_nk, w_nk1 = [nk_slot, sp2_slot, 0, 0], [0.75, 0.25, 0.0, 0.0]
@@ -1865,16 +1873,17 @@ def build_boss_silhouette_kit(
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
 
     elif titan_id == "titan_17":
-        # The Dark Knight: Real `hollow_warden` horned Deathless knight helm + Twin Swept Obsidian Great-Horns!
+        # The Dark Knight: Real `hollow_warden` horned Deathless knight helm + Twin Upward-Swept Obsidian Great-Horns & Pauldrons!
         for sx in (-1.0, 1.0):
-            p_hb = np.array([hx + sx * rx_h * 0.88, hy0 + 0.70 * hh, hz + 0.01 * hs], dtype=np.float64)
+            p_hb = np.array([hx + sx * rx_h * 0.68, hy0 + 0.72 * hh, hz + 0.01 * hs], dtype=np.float64)
             add_curved_horn(
                 p_hb,
-                dirs=[[sx * 0.78, 0.52, 0.34], [sx * 0.54, 0.76, 0.36], [sx * 0.24, 0.92, 0.30], [-sx * 0.08, 0.96, 0.25]],
-                lens=[0.09 * hs, 0.10 * hs, 0.10 * hs, 0.06 * hs],
-                r0=0.034 * hs,
+                dirs=[[sx * 0.36, 0.84, 0.40], [sx * 0.22, 0.92, 0.32], [sx * 0.06, 0.96, 0.26], [-sx * 0.06, 0.97, 0.22]],
+                lens=[0.085 * hs, 0.095 * hs, 0.095 * hs, 0.055 * hs],
+                r0=0.030 * hs,
                 horn_uv=uv_plate,
             )
+        add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
 
     elif titan_id == "titan_18":
         # Ealoseum: Real sculpted `the_foreman` Deathless warlord head + Gilded Winged-Crown Diadem + Pauldrons + Core!
@@ -3174,6 +3183,7 @@ def get_clip_mapping_for_rig(
         m["Mech_Jet_Leap_Slam"] = ("shared", "v5_mech_jet_leap_slam")
 
     if rig_class != "PLAYER_KNIGHT":
+        m["GodKing_Infinity_Flurry"] = ("shared", "skill_sovereign_wrath")
         m["Raidriar_Helio_Tempest"] = ("shared", "v5_raidriar_helio_tempest")
         m["Raidriar_Blade_Skyward"] = ("shared", "v5_raidriar_blade_skyward")
         m["ZeroMech_Hydraulic_Slam"] = ("shared", "v5_zeromech_hydraulic_slam")
@@ -4024,13 +4034,20 @@ def grade_and_compress_textures(
     custom_boss_swatch: Optional[Tuple[int, int, Dict]] = None,
     stamp_dark_maille_swatch: bool = False,
     swatch_64_rc: Optional[Tuple[int, int]] = None,
+    boss_swatch_block_rc: Optional[Tuple[int, int]] = None,
 ) -> Tuple[bytes, bytes, bytes, Optional[bytes], List[float]]:
     alb_arr = alb_dil.astype(np.float32) / 255.0
     raw_alb_orig = alb_arr.copy()
     mr_arr = mr_dil.astype(np.float32) / 255.0
     raw_r_orig = mr_arr[:, :, 1].copy()
+    raw_m_orig = mr_arr[:, :, 2].copy()
     nrm_out = nrm_dil.copy()
     lum = 0.2126 * alb_arr[:, :, 0] + 0.7152 * alb_arr[:, :, 1] + 0.0722 * alb_arr[:, :, 2]
+
+    # Cycle 39 True Matte Cloth/Leather vs Forged Metal Guard:
+    # Dark non-metallic cloth/skirts/leggings/gambeson (`lum < 0.175`, `raw_m_orig < 0.38`) must NEVER
+    # be misclassified as shiny metallic plate (`0` shiny black latex pants/skirts!).
+    dark_cloth_guard = np.clip((0.180 - lum) / 0.085, 0.0, 1.0) * np.clip((0.40 - raw_m_orig) / 0.22, 0.0, 1.0)
 
     # Cycle 37 `DetailGen3D` + `TRELLIS.2` multi-scale surface micro-relief, cavity AO & baked roughness contrast!
     hf_alb = lum - gaussian_filter(lum, sigma=1.35)
@@ -4042,9 +4059,9 @@ def grade_and_compress_textures(
         alb_arr = alb_arr * (1.0 - desaturate) + lum[:, :, None] * desaturate
 
     if ceramic_shell:
-        plate_mask = np.clip((np.maximum(lum * 2.55, mr_arr[:, :, 2]) - 0.11) / 0.24, 0.0, 1.0)[:, :, None]
+        plate_mask = (np.clip((np.maximum(lum * 2.35, raw_m_orig) - 0.14) / 0.24, 0.0, 1.0) * (1.0 - 0.90 * dark_cloth_guard))[:, :, None]
         ivory = np.array([0.66, 0.65, 0.63], dtype=np.float32)[None, None, :] * (0.64 + 0.48 * np.sqrt(np.clip(lum, 0.02, 1.0))[:, :, None])
-        dark_joint = np.array([0.10, 0.11, 0.13], dtype=np.float32)[None, None, :] * (0.85 + 0.30 * raw_chroma)
+        dark_joint = np.array([0.085, 0.092, 0.108], dtype=np.float32)[None, None, :] * (0.85 + 0.30 * raw_chroma)
         if two_tone_spec is not None:
             nrm_f0 = nrm_out.astype(np.float32) / 255.0
             curv_edge = np.clip((np.linalg.norm(nrm_f0[:, :, :2] - 0.5, axis=2) - 0.18) * 3.0, 0.0, 1.0)
@@ -4061,26 +4078,33 @@ def grade_and_compress_textures(
             micro_cer = ((0.65 * hf_alb + 0.30 * cavity_alb) * tab_safe)[:, :, None]
             plate_rgb = np.clip(ivory * (1.0 - trim_w) + ti_rgb * trim_w + micro_cer, 0.08, 0.96)
             alb_arr = dark_joint * (1.0 - plate_mask) + plate_rgb * plate_mask
-            r_floor = float(two_tone_spec.get("rough_floor", 0.22))
-            p_rough = (
-                float(two_tone_spec.get("field_rough", 0.38)) * (1.0 - trim_m2d)
-                + float(two_tone_spec.get("trim_rough", 0.24)) * trim_m2d
-                + 0.48 * raw_r_local
-                - 0.32 * hf_alb
+            r_floor = max(0.24, float(two_tone_spec.get("rough_floor", 0.24)))
+            p_rough = np.clip(
+                float(two_tone_spec.get("field_rough", 0.35)) * (1.0 - trim_m2d)
+                + float(two_tone_spec.get("trim_rough", 0.26)) * trim_m2d
+                + 0.30 * raw_r_local
+                - 0.24 * hf_alb,
+                0.24,
+                0.38,
             )
-            p_metal = float(two_tone_spec.get("field_metal", 0.24)) * (1.0 - trim_m2d) + float(two_tone_spec.get("trim_metal", 0.88)) * trim_m2d
-            mr_arr[:, :, 1] = np.clip(p_rough * plate_mask[:, :, 0] + (0.68 + 0.35 * raw_r_local) * (1.0 - plate_mask[:, :, 0]), r_floor, 0.78)
-            mr_arr[:, :, 2] = np.clip(p_metal * plate_mask[:, :, 0] + 0.42 * (1.0 - plate_mask[:, :, 0]), 0.16, 0.92)
+            p_metal = np.clip(float(two_tone_spec.get("field_metal", 0.26)) * (1.0 - trim_m2d) + float(two_tone_spec.get("trim_metal", 0.90)) * trim_m2d, 0.24, 0.94)
+            under_r_cer = np.clip(0.86 + 0.16 * raw_r_local, 0.80, 0.94)
+            mr_arr[:, :, 1] = np.clip(p_rough * plate_mask[:, :, 0] + under_r_cer * (1.0 - plate_mask[:, :, 0]), r_floor, 0.94)
+            mr_arr[:, :, 2] = np.clip(p_metal * plate_mask[:, :, 0] + 0.02 * (1.0 - plate_mask[:, :, 0]), 0.0, 0.94)
         else:
             alb_arr = dark_joint * (1.0 - plate_mask) + np.clip(ivory + 0.45 * hf_alb[:, :, None], 0.06, 0.96) * plate_mask
-            mr_arr[:, :, 1] = np.clip((0.34 + 0.45 * raw_r_local - 0.28 * hf_alb) * plate_mask[:, :, 0] + 0.65 * (1.0 - plate_mask[:, :, 0]), 0.20, 0.76)
-            mr_arr[:, :, 2] = 0.28 * plate_mask[:, :, 0] + 0.45 * (1.0 - plate_mask[:, :, 0])
+            p_r_c = np.clip(0.32 + 0.26 * raw_r_local - 0.22 * hf_alb, 0.24, 0.38)
+            u_r_c = np.clip(0.86 + 0.16 * raw_r_local, 0.80, 0.94)
+            mr_arr[:, :, 1] = np.clip(p_r_c * plate_mask[:, :, 0] + u_r_c * (1.0 - plate_mask[:, :, 0]), 0.24, 0.94)
+            mr_arr[:, :, 2] = 0.28 * plate_mask[:, :, 0] + 0.02 * (1.0 - plate_mask[:, :, 0])
     elif two_tone_spec is not None:
-        # Cycle 37 Lifelike Two-Tone Forged Armor: preserves 100% of `TRELLIS.2` hammered steel, rivets,
-        # scratches, leather straps & baked roughness contrast while delivering distinct tier palettes!
+        # Cycle 39 Lifelike Two-Tone Forged Armor + Matte Cloth/Leather Breeches (`0` shiny black latex!):
+        #   - Forged plate/gold: roughness [0.24..0.38], metalness [0.86..0.94]
+        #   - Oiled leather straps: roughness [0.60..0.74], metalness <= 0.03
+        #   - Dark cloth/leggings/tunics: roughness [0.80..0.94], metalness <= 0.04
         p92 = max(0.18, float(np.percentile(lum[uv_inside] if np.any(uv_inside) else lum, 92)))
         norm_l = np.clip(lum / p92, 0.0, 1.18)
-        plate_m = np.clip((np.maximum(norm_l, mr_arr[:, :, 2]) - 0.08) / 0.24, 0.0, 1.0)[:, :, None]
+        plate_m = (np.clip((np.maximum(norm_l, raw_m_orig) - 0.15) / 0.24, 0.0, 1.0) * (1.0 - 0.94 * dark_cloth_guard))[:, :, None]
         nrm_f0 = nrm_out.astype(np.float32) / 255.0
         curv_edge = np.clip((np.linalg.norm(nrm_f0[:, :, :2] - 0.5, axis=2) - 0.17) * 3.0, 0.0, 1.0)
         bevel_b = np.clip(1.0 - np.abs(norm_l - 0.40) * 3.4, 0.0, 1.0) * curv_edge
@@ -4095,30 +4119,29 @@ def grade_and_compress_textures(
         chroma_mod = 0.74 + 0.26 * raw_chroma
         field_rgb = (base_c * (0.50 + 0.62 * shade_u) * (1.0 - 0.40 * shade_u) + crown_c * (0.40 * shade_u)) * chroma_mod
         edge_rgb = trim_c * (0.60 + 0.52 * (np.clip(norm_l, 0.04, 1.18) ** 0.46)[:, :, None]) * (0.84 + 0.16 * raw_chroma)
-        micro_patina = (1.35 * hf_alb + 0.68 * cavity_alb)[:, :, None]
-        plate_rgb = np.clip(field_rgb * (1.0 - trim_w) + edge_rgb * trim_w + micro_patina, 0.02, 0.98)
+        micro_patina = (1.35 * hf_alb + 0.78 * cavity_alb)[:, :, None]
+        plate_rgb = np.clip(field_rgb * (1.0 - trim_w) + edge_rgb * trim_w + micro_patina, 0.02, 0.96)
         maille_c = np.array(two_tone_spec["maille_rgb"], dtype=np.float32)[None, None, :] * chroma_mod * np.clip(0.75 + 0.65 * norm_l[:, :, None], 0.65, 1.35)
-        alb_arr = maille_c * (1.0 - plate_m) + plate_rgb * plate_m
 
-        r_field = float(two_tone_spec.get("field_rough", 0.24))
-        r_trim = float(two_tone_spec.get("trim_rough", 0.18))
-        r_floor = min(0.14, float(two_tone_spec.get("rough_floor", 0.16)))
-        m_field = max(0.90, float(two_tone_spec.get("field_metal", 0.90)))
-        m_trim = max(0.94, float(two_tone_spec.get("trim_metal", 0.95)))
-        # Cycle 38 DetailGen3D Multi-Zone Separation: silvered bevel edge-wear + [0.14..0.28] metal vs [0.52..0.68] oiled leather vs [0.72..0.88] cloth!
-        silver_wear = np.array([0.80, 0.83, 0.88], dtype=np.float32)[None, None, :] * (0.13 * bevel_b)[:, :, None]
-        alb_arr = maille_c * (1.0 - plate_m) + np.clip(plate_rgb + silver_wear, 0.02, 0.98) * plate_m
-        leather_strap_m = np.clip((raw_alb_orig[:, :, 0] - raw_alb_orig[:, :, 2]) * 4.2, 0.0, 1.0) * np.clip(1.0 - np.abs(lum - 0.18) * 5.0, 0.0, 1.0)
-        under_rough = (0.58 + 0.16 * raw_r_local) * leather_strap_m + (0.78 + 0.14 * raw_r_local) * (1.0 - leather_strap_m)
-        under_metal = 0.04 * leather_strap_m
-        p_rough = np.clip(r_field * (1.0 - trim_w[:, :, 0]) + r_trim * trim_w[:, :, 0] + 0.34 * raw_r_local - 0.32 * hf_alb - 0.18 * cavity_alb - 0.05 * bevel_b, 0.14, 0.28)
-        p_metal = np.clip(m_field * (1.0 - trim_w[:, :, 0]) + m_trim * trim_w[:, :, 0] + 0.06 * bevel_b, 0.90, 0.96)
-        mr_arr[:, :, 1] = np.clip(p_rough * plate_m[:, :, 0] + under_rough * (1.0 - plate_m[:, :, 0]), r_floor, 0.88)
-        mr_arr[:, :, 2] = np.clip(p_metal * plate_m[:, :, 0] + under_metal * (1.0 - plate_m[:, :, 0]), 0.0, 0.96)
+        r_field = float(np.clip(two_tone_spec.get("field_rough", 0.32), 0.26, 0.36))
+        r_trim = float(np.clip(two_tone_spec.get("trim_rough", 0.26), 0.24, 0.32))
+        m_field = float(np.clip(two_tone_spec.get("field_metal", 0.88), 0.86, 0.92))
+        m_trim = float(np.clip(two_tone_spec.get("trim_metal", 0.92), 0.89, 0.94))
+        silver_wear = np.array([0.78, 0.81, 0.86], dtype=np.float32)[None, None, :] * (0.10 * bevel_b)[:, :, None]
+        alb_arr = maille_c * (1.0 - plate_m) + np.clip(plate_rgb + silver_wear, 0.02, 0.96) * plate_m
+        leather_strap_m = np.clip((raw_alb_orig[:, :, 0] - raw_alb_orig[:, :, 2]) * 4.2, 0.0, 1.0) * np.clip(1.0 - np.abs(lum - 0.19) * 5.0, 0.0, 1.0)
+        r_leather = np.clip(0.67 + 0.16 * raw_r_local - 0.10 * hf_alb, 0.60, 0.74)
+        r_cloth = np.clip(0.87 + 0.16 * raw_r_local - 0.08 * hf_alb, 0.80, 0.94)
+        under_rough = r_leather * leather_strap_m + r_cloth * (1.0 - leather_strap_m)
+        under_metal = 0.025 * leather_strap_m + 0.010 * (1.0 - leather_strap_m)
+        p_rough = np.clip(r_field * (1.0 - trim_w[:, :, 0]) + r_trim * trim_w[:, :, 0] + 0.26 * raw_r_local - 0.22 * hf_alb - 0.14 * cavity_alb - 0.03 * bevel_b, 0.24, 0.38)
+        p_metal = np.clip(m_field * (1.0 - trim_w[:, :, 0]) + m_trim * trim_w[:, :, 0] + 0.03 * bevel_b, 0.86, 0.94)
+        mr_arr[:, :, 1] = np.clip(p_rough * plate_m[:, :, 0] + under_rough * (1.0 - plate_m[:, :, 0]), 0.24, 0.94)
+        mr_arr[:, :, 2] = np.clip(p_metal * plate_m[:, :, 0] + under_metal * (1.0 - plate_m[:, :, 0]), 0.0, 0.94)
     elif bronze_trimmed_gunmetal:
         p92 = max(0.18, float(np.percentile(lum[uv_inside] if np.any(uv_inside) else lum, 92)))
         norm_l = np.clip(lum / p92, 0.0, 1.18)
-        plate_m = np.clip((np.maximum(norm_l, mr_arr[:, :, 2]) - 0.08) / 0.24, 0.0, 1.0)[:, :, None]
+        plate_m = (np.clip((np.maximum(norm_l, raw_m_orig) - 0.15) / 0.24, 0.0, 1.0) * (1.0 - 0.94 * dark_cloth_guard))[:, :, None]
         nrm_f0 = nrm_out.astype(np.float32) / 255.0
         curv_edge = np.clip((np.linalg.norm(nrm_f0[:, :, :2] - 0.5, axis=2) - 0.16) * 2.8, 0.0, 1.0)
         warm_raw0 = np.clip((raw_alb_orig[:, :, 0] - raw_alb_orig[:, :, 2]) * 4.4, 0.0, 1.0)
@@ -4130,43 +4153,46 @@ def grade_and_compress_textures(
         steel_shade = (0.140 + 0.245 * (np.clip(norm_l, 0.02, 1.18) ** 0.55))[:, :, None]
         gunmetal_rgb = steel_shade * np.array([0.92, 0.96, 1.04], dtype=np.float32)[None, None, :] * chroma_mod
         bronze_rgb = np.array([0.64, 0.47, 0.23], dtype=np.float32)[None, None, :] * (0.56 + 0.54 * (np.clip(norm_l, 0.04, 1.18) ** 0.48)[:, :, None])
-        silver_wear0 = np.array([0.78, 0.82, 0.88], dtype=np.float32)[None, None, :] * (0.12 * bevel_b)[:, :, None]
-        plate_rgb = np.clip(gunmetal_rgb * (1.0 - bronze_w) + bronze_rgb * bronze_w + silver_wear0 + (1.35 * hf_alb + 0.65 * cavity_alb)[:, :, None], 0.02, 0.98)
-        maille_dark = np.array([0.078, 0.076, 0.074], dtype=np.float32)[None, None, :] * chroma_mod * np.clip(0.75 + 0.60 * norm_l[:, :, None], 0.65, 1.35)
+        silver_wear0 = np.array([0.78, 0.82, 0.88], dtype=np.float32)[None, None, :] * (0.10 * bevel_b)[:, :, None]
+        plate_rgb = np.clip(gunmetal_rgb * (1.0 - bronze_w) + bronze_rgb * bronze_w + silver_wear0 + (1.35 * hf_alb + 0.75 * cavity_alb)[:, :, None], 0.02, 0.96)
+        maille_dark = np.array([0.072, 0.070, 0.068], dtype=np.float32)[None, None, :] * chroma_mod * np.clip(0.75 + 0.60 * norm_l[:, :, None], 0.65, 1.35)
         alb_arr = maille_dark * (1.0 - plate_m) + plate_rgb * plate_m
-        leather_strap0 = np.clip(warm_raw0 * np.clip(1.0 - np.abs(lum - 0.18) * 5.0, 0.0, 1.0), 0.0, 1.0)
-        under_r0 = (0.58 + 0.16 * raw_r_local) * leather_strap0 + (0.78 + 0.14 * raw_r_local) * (1.0 - leather_strap0)
-        plate_rough = np.clip(0.24 * (1.0 - bronze_w[:, :, 0]) + 0.17 * bronze_w[:, :, 0] + 0.32 * raw_r_local - 0.30 * hf_alb - 0.18 * cavity_alb - 0.04 * bevel_b, 0.14, 0.28)
-        plate_metal = np.clip(0.91 * (1.0 - bronze_w[:, :, 0]) + 0.95 * bronze_w[:, :, 0] + 0.05 * bevel_b, 0.90, 0.96)
-        mr_arr[:, :, 1] = np.clip(plate_rough * plate_m[:, :, 0] + under_r0 * (1.0 - plate_m[:, :, 0]), 0.14, 0.88)
-        mr_arr[:, :, 2] = np.clip(plate_metal * plate_m[:, :, 0] + (0.04 * leather_strap0) * (1.0 - plate_m[:, :, 0]), 0.0, 0.96)
+        leather_strap0 = np.clip(warm_raw0 * np.clip(1.0 - np.abs(lum - 0.19) * 5.0, 0.0, 1.0), 0.0, 1.0)
+        under_r0 = np.clip(0.67 + 0.16 * raw_r_local, 0.60, 0.74) * leather_strap0 + np.clip(0.87 + 0.16 * raw_r_local, 0.80, 0.94) * (1.0 - leather_strap0)
+        plate_rough = np.clip(0.32 * (1.0 - bronze_w[:, :, 0]) + 0.26 * bronze_w[:, :, 0] + 0.26 * raw_r_local - 0.22 * hf_alb - 0.14 * cavity_alb - 0.03 * bevel_b, 0.24, 0.38)
+        plate_metal = np.clip(0.88 * (1.0 - bronze_w[:, :, 0]) + 0.93 * bronze_w[:, :, 0] + 0.03 * bevel_b, 0.86, 0.94)
+        mr_arr[:, :, 1] = np.clip(plate_rough * plate_m[:, :, 0] + under_r0 * (1.0 - plate_m[:, :, 0]), 0.24, 0.94)
+        mr_arr[:, :, 2] = np.clip(plate_metal * plate_m[:, :, 0] + (0.025 * leather_strap0 + 0.01 * (1.0 - leather_strap0)) * (1.0 - plate_m[:, :, 0]), 0.0, 0.94)
     elif ivory_bronze_plate:
         p92 = max(0.18, float(np.percentile(lum[uv_inside] if np.any(uv_inside) else lum, 92)))
         norm_l = np.clip(lum / p92, 0.0, 1.18)
-        plate_m = np.clip((np.maximum(norm_l, mr_arr[:, :, 2]) - 0.08) / 0.24, 0.0, 1.0)[:, :, None]
+        plate_m = (np.clip((np.maximum(norm_l, raw_m_orig) - 0.15) / 0.24, 0.0, 1.0) * (1.0 - 0.94 * dark_cloth_guard))[:, :, None]
         warm_raw = np.clip((alb_arr[:, :, 0] - alb_arr[:, :, 2]) * 4.2, 0.0, 1.0)
         bevel_band = np.clip(1.0 - np.abs(norm_l - 0.42) * 2.6, 0.0, 1.0)
         bronze_w = np.clip(0.65 * warm_raw + 0.55 * bevel_band, 0.0, 1.0)[:, :, None]
         ivory_rgb = np.array([0.62, 0.56, 0.45], dtype=np.float32)[None, None, :] * (0.56 + 0.54 * (np.clip(norm_l, 0.02, 1.2) ** 0.52)[:, :, None])
         bronze_rgb = np.array([0.58, 0.37, 0.17], dtype=np.float32)[None, None, :] * (0.54 + 0.64 * (np.clip(norm_l, 0.02, 1.2) ** 0.55)[:, :, None])
-        plate_rgb = np.clip(ivory_rgb * (1.0 - bronze_w) + bronze_rgb * bronze_w + (1.25 * hf_alb + 0.60 * cavity_alb)[:, :, None], 0.03, 0.98)
-        maille_dark = np.array([0.085, 0.080, 0.075], dtype=np.float32)[None, None, :] * np.clip(0.75 + 0.60 * norm_l[:, :, None], 0.65, 1.35)
+        plate_rgb = np.clip(ivory_rgb * (1.0 - bronze_w) + bronze_rgb * bronze_w + (1.25 * hf_alb + 0.72 * cavity_alb)[:, :, None], 0.03, 0.96)
+        maille_dark = np.array([0.075, 0.070, 0.066], dtype=np.float32)[None, None, :] * np.clip(0.75 + 0.60 * norm_l[:, :, None], 0.65, 1.35)
         alb_arr = maille_dark * (1.0 - plate_m) + plate_rgb * plate_m
-        plate_rough = 0.44 * (1.0 - bronze_w[:, :, 0]) + 0.26 * bronze_w[:, :, 0] + 0.58 * raw_r_local - 0.38 * hf_alb - 0.22 * cavity_alb
-        plate_metal = 0.26 * (1.0 - bronze_w[:, :, 0]) + 0.86 * bronze_w[:, :, 0]
-        mr_arr[:, :, 1] = np.clip(plate_rough * plate_m[:, :, 0] + (0.66 + 0.40 * raw_r_local) * (1.0 - plate_m[:, :, 0]), 0.20, 0.78)
-        mr_arr[:, :, 2] = np.clip(plate_metal * plate_m[:, :, 0] + 0.20 * (1.0 - plate_m[:, :, 0]), 0.12, 0.90)
+        plate_rough = np.clip(0.35 * (1.0 - bronze_w[:, :, 0]) + 0.26 * bronze_w[:, :, 0] + 0.28 * raw_r_local - 0.24 * hf_alb - 0.16 * cavity_alb, 0.24, 0.38)
+        plate_metal = np.clip(0.86 * (1.0 - bronze_w[:, :, 0]) + 0.92 * bronze_w[:, :, 0], 0.86, 0.94)
+        under_r_ib = np.clip(0.86 + 0.16 * raw_r_local, 0.80, 0.94)
+        mr_arr[:, :, 1] = np.clip(plate_rough * plate_m[:, :, 0] + under_r_ib * (1.0 - plate_m[:, :, 0]), 0.24, 0.94)
+        mr_arr[:, :, 2] = np.clip(plate_metal * plate_m[:, :, 0] + 0.02 * (1.0 - plate_m[:, :, 0]), 0.0, 0.94)
     elif gunmetal_steel:
         p92 = max(0.18, float(np.percentile(lum[uv_inside] if np.any(uv_inside) else lum, 92)))
         norm_l = np.clip(lum / p92, 0.0, 1.18)
-        plate_m = np.clip((np.maximum(norm_l, mr_arr[:, :, 2]) - 0.08) / 0.24, 0.0, 1.0)[:, :, None]
+        plate_m = (np.clip((np.maximum(norm_l, raw_m_orig) - 0.15) / 0.24, 0.0, 1.0) * (1.0 - 0.94 * dark_cloth_guard))[:, :, None]
         steel_v = (0.145 + 0.245 * (np.clip(norm_l, 0.01, 1.18) ** 0.55))[:, :, None]
         warm_bias = np.clip((raw_alb_orig[:, :, 0] - raw_alb_orig[:, :, 2]) * 3.4, 0.0, 1.0)[:, :, None]
         steel_tint = np.array([0.94, 0.98, 1.05], dtype=np.float32)[None, None, :] * (1.0 - 0.48 * warm_bias) + np.array([1.16, 0.96, 0.74], dtype=np.float32)[None, None, :] * (0.48 * warm_bias)
-        leather_dark = np.array([0.085, 0.082, 0.078], dtype=np.float32)[None, None, :]
-        alb_arr = leather_dark * (1.0 - plate_m) + np.clip(steel_v * steel_tint + (1.25 * hf_alb + 0.60 * cavity_alb)[:, :, None], 0.02, 0.98) * plate_m
-        mr_arr[:, :, 1] = np.clip((0.34 + 0.58 * raw_r_local - 0.38 * hf_alb) * plate_m[:, :, 0] + 0.70 * (1.0 - plate_m[:, :, 0]), 0.20, 0.78)
-        mr_arr[:, :, 2] = np.clip(0.84 * plate_m[:, :, 0] + 0.18 * (1.0 - plate_m[:, :, 0]), 0.12, 0.90)
+        leather_dark = np.array([0.076, 0.074, 0.070], dtype=np.float32)[None, None, :]
+        alb_arr = leather_dark * (1.0 - plate_m) + np.clip(steel_v * steel_tint + (1.25 * hf_alb + 0.72 * cavity_alb)[:, :, None], 0.02, 0.96) * plate_m
+        p_r_gm = np.clip(0.32 + 0.28 * raw_r_local - 0.24 * hf_alb, 0.24, 0.38)
+        u_r_gm = np.clip(0.86 + 0.16 * raw_r_local, 0.80, 0.94)
+        mr_arr[:, :, 1] = np.clip(p_r_gm * plate_m[:, :, 0] + u_r_gm * (1.0 - plate_m[:, :, 0]), 0.24, 0.94)
+        mr_arr[:, :, 2] = np.clip(0.89 * plate_m[:, :, 0] + 0.02 * (1.0 - plate_m[:, :, 0]), 0.0, 0.94)
     elif tint_hex and tint_strength > 0.0:
         # Cycle 37 Luminance & Micro-Texture Preserving Tint Transfer (`desat <= 0.25`, `strength <= 0.42`):
         # Retains 100% of raw `TRELLIS.2` rivets, leather grain, chainmail, bone & weathered scars!
@@ -4178,42 +4204,42 @@ def grade_and_compress_textures(
         norm_smooth = np.clip(smooth_lum / p95, 0.02, 1.15)
         tinted = (norm_smooth[:, :, None] ** 0.82) * (t_rgb[None, None, :] * 0.88) * detail_ratio
         w = np.clip(tint_strength * np.clip((norm_smooth - 0.05) / 0.22, 0.30, 1.0), 0.0, 0.52)[:, :, None]
-        alb_arr = alb_arr * (1.0 - w) + tinted * w + (0.28 * hf_alb + 0.45 * cavity_alb)[:, :, None]
+        alb_arr = alb_arr * (1.0 - w) + tinted * w + (0.28 * hf_alb + 0.55 * cavity_alb)[:, :, None]
 
     if contrast != 1.0 or brightness != 1.0:
         alb_arr = ((alb_arr - 0.28) * contrast + 0.28) * brightness
     alb_arr = np.clip(alb_arr, 0.0, 1.2)
     alb_arr = np.where(alb_arr > 0.65, 0.65 + 0.15 * np.tanh((alb_arr - 0.65) / 0.20), alb_arr)
 
-    ao_est = np.clip((0.36 + 0.96 * lum) * (1.0 + 1.35 * cavity_alb), 0.18, 1.0)
+    ao_est = np.clip((0.32 + 0.98 * lum) * (1.0 + 1.65 * cavity_alb), 0.14, 1.0)
     mr_arr[:, :, 0] = np.minimum(mr_arr[:, :, 0] if mr_arr[:, :, 0].mean() > 0.05 else 1.0, ao_est)
     if (not ceramic_shell) and (not gunmetal_steel) and (not ivory_bronze_plate) and (not bronze_trimmed_gunmetal) and (two_tone_spec is None):
-        # Cycle 38 DetailGen3D 3-Zone PBR Separation across Titans:
-        #   - Forged metal armor ridges: [0.14..0.28] roughness, [0.90..0.96] metalness + silvered bevel wear
-        #   - Oiled leather cuirass/straps: [0.52..0.68] roughness, 0.04 metalness
-        #   - Organic cloth/tunics/skin: [0.72..0.88] roughness, 0.00 metalness
+        # Cycle 39 True Physically-Based 3-Zone PBR Separation across Titans:
+        #   - Forged plate/gold: [0.24..0.38] roughness, [0.86..0.94] metalness + silvered bevel wear
+        #   - Oiled leather cuirass/straps: [0.60..0.74] roughness, <= 0.03 metalness
+        #   - Matte cloth/skirts/leggings/skin: [0.80..0.94] roughness, <= 0.04 metalness (0 shiny black latex!)
         r_med = float(np.median(raw_r_orig[uv_inside])) if np.any(uv_inside) else 0.58
-        raw_met = mr_dil[:, :, 2].astype(np.float32) / 255.0
+        raw_met = raw_m_orig
         nrm_ft = nrm_out.astype(np.float32) / 255.0
         curv_t = np.clip((np.linalg.norm(nrm_ft[:, :, :2] - 0.5, axis=2) - 0.16) * 3.0, 0.0, 1.0)
         metal_score = np.clip(
-            1.45 * raw_met + metal_boost * np.clip((lum - 0.12) * 2.1, 0.0, 1.0) + 0.55 * np.clip((r_med - raw_r_orig) * 2.2, 0.0, 1.0),
+            1.40 * raw_met + metal_boost * np.clip((lum - 0.16) * 2.0, 0.0, 1.0) + 0.48 * np.clip((r_med - raw_r_orig) * 2.1, 0.0, 1.0),
             0.0,
             1.0,
-        )
-        w_metal = np.clip((metal_score - 0.28) / 0.34, 0.0, 1.0)
+        ) * (1.0 - 0.95 * dark_cloth_guard)
+        w_metal = np.clip((metal_score - 0.30) / 0.34, 0.0, 1.0)
         warm_leather = np.clip((raw_alb_orig[:, :, 0] - raw_alb_orig[:, :, 2]) * 3.6, 0.0, 1.0)
-        w_leather = (1.0 - w_metal) * np.clip(0.65 * warm_leather + 0.55 * np.clip(1.0 - np.abs(raw_r_orig - r_med) * 3.2, 0.0, 1.0), 0.0, 1.0)
+        w_leather = (1.0 - w_metal) * np.clip(0.65 * warm_leather + 0.45 * np.clip(1.0 - np.abs(raw_r_orig - r_med) * 3.4, 0.0, 1.0), 0.0, 1.0) * (1.0 - 0.85 * dark_cloth_guard)
         w_cloth = np.clip(1.0 - w_metal - w_leather, 0.0, 1.0)
 
-        silver_edge_t = np.array([0.80, 0.83, 0.88], dtype=np.float32)[None, None, :] * (0.11 * curv_t * w_metal * uv_inside)[:, :, None]
-        alb_arr = np.clip(alb_arr + silver_edge_t, 0.0, 0.98)
+        silver_edge_t = np.array([0.78, 0.81, 0.86], dtype=np.float32)[None, None, :] * (0.09 * curv_t * w_metal * uv_inside)[:, :, None]
+        alb_arr = np.clip(alb_arr + silver_edge_t, 0.0, 0.96)
 
-        r_metal_z = np.clip((0.21 + 0.24 * raw_r_local - 0.26 * hf_alb - 0.05 * curv_t) * rough_scale, 0.14, 0.28)
-        r_leath_z = np.clip((0.60 + 0.28 * raw_r_local - 0.18 * hf_alb) * rough_scale, 0.52, 0.68)
-        r_cloth_z = np.clip((0.80 + 0.24 * raw_r_local - 0.12 * hf_alb), 0.72, 0.88)
-        mr_arr[:, :, 1] = np.clip(w_metal * r_metal_z + w_leather * r_leath_z + w_cloth * r_cloth_z, 0.14, 0.88)
-        mr_arr[:, :, 2] = np.clip(w_metal * (0.91 + 0.05 * curv_t) + w_leather * 0.04, 0.0, 0.96)
+        r_metal_z = np.clip(0.31 + 0.22 * raw_r_local - 0.22 * hf_alb - 0.04 * curv_t, 0.24, 0.38)
+        r_leath_z = np.clip(0.67 + 0.20 * raw_r_local - 0.14 * hf_alb, 0.60, 0.74)
+        r_cloth_z = np.clip(0.87 + 0.18 * raw_r_local - 0.10 * hf_alb, 0.80, 0.94)
+        mr_arr[:, :, 1] = np.clip(w_metal * r_metal_z + w_leather * r_leath_z + w_cloth * r_cloth_z, 0.24, 0.94)
+        mr_arr[:, :, 2] = np.clip(w_metal * np.clip(0.88 + 0.05 * curv_t, 0.86, 0.94) + w_leather * 0.025 + w_cloth * 0.010, 0.0, 0.94)
 
     # Stamp procedural European 4-in-1 interlocking iron-ring chainmail tile (`gold_03` gorget & hauberk)
     # across `u ∈ [0.025..0.082], v ∈ [0.946..0.999]` -> rows 968..1023, cols 24..84!
@@ -4379,9 +4405,9 @@ def grade_and_compress_textures(
             blend_dark_z = np.clip(0.75 * seams_z + 0.58 * recess_ao_z, 0.0, 0.92)[:, :, None]
             alb_z = (base_ti[None, None, :] * (0.80 + 0.36 * hn_z[:, :, None])) * (1.0 - blend_dark_z) + dark_seam[None, None, :] * blend_dark_z
             alb_arr[zr0:zr1, zc0:zc1] = np.clip(alb_z, 0.04, 0.95)
-            mr_arr[zr0:zr1, zc0:zc1, 0] = np.clip(0.98 - 0.46 * seams_z - 0.36 * recess_ao_z, 0.32, 1.0)
-            mr_arr[zr0:zr1, zc0:zc1, 1] = np.clip(0.18 + 0.28 * (1.0 - hn_z), 0.18, 0.46)
-            mr_arr[zr0:zr1, zc0:zc1, 2] = np.clip(0.76 + 0.16 * hn_z - 0.20 * seams_z, 0.48, 0.92)
+            mr_arr[zr0:zr1, zc0:zc1, 0] = np.clip(0.98 - 0.46 * seams_z - 0.36 * recess_ao_z, 0.28, 1.0)
+            mr_arr[zr0:zr1, zc0:zc1, 1] = np.clip(0.24 + 0.14 * (1.0 - hn_z), 0.24, 0.38)
+            mr_arr[zr0:zr1, zc0:zc1, 2] = np.clip(0.86 + 0.08 * hn_z - 0.12 * seams_z, 0.68, 0.94)
             gyz, gxz = np.gradient(h_mech)
             nxz, nyz = -gxz * 0.88, -gyz * 0.88
             nzz = np.sqrt(np.maximum(0.15, 1.0 - np.clip(nxz * nxz + nyz * nyz, 0.0, 0.85)))
@@ -4392,16 +4418,53 @@ def grade_and_compress_textures(
                 255.0,
             ).astype(np.uint8)
     elif stamp_darkmech_swatches:
-        r0, r1 = 988, 1020
-        _stamp_hammered_patina_patch(r0, r1, 8, 34, [0.052, 0.058, 0.075], [0.94, 0.36, 0.68], is_forged_metal=True, seed_p=7)
-        _stamp_hammered_patina_patch(r0, r1, 38, 64, [0.032, 0.036, 0.048], [0.88, 0.44, 0.78], is_forged_metal=True, seed_p=8)
-        _stamp_hammered_patina_patch(r0, r1, 68, 96, [1.00, 0.10, 0.22], [1.00, 0.18, 0.10], is_forged_metal=False, seed_p=9)
+        dr0, dc0 = boss_swatch_block_rc if boss_swatch_block_rc is not None else (988, 0)
+        dr1 = min(1024, dr0 + 28)
+        _stamp_hammered_patina_patch(dr0, dr1, dc0 + 2, dc0 + 30, [0.16, 0.17, 0.19], [0.94, 0.32, 0.88], is_forged_metal=True, seed_p=7)
+        _stamp_hammered_patina_patch(dr0, dr1, dc0 + 36, dc0 + 64, [0.12, 0.13, 0.15], [0.90, 0.34, 0.90], is_forged_metal=True, seed_p=8)
+        _stamp_hammered_patina_patch(dr0, dr1, dc0 + 70, dc0 + 98, [1.00, 0.12, 0.22], [1.00, 0.24, 0.04], is_forged_metal=False, seed_p=9)
+        if swatch_64_rc is not None:
+            zr0, zc0 = swatch_64_rc
+            zr1, zc1 = zr0 + 64, zc0 + 64
+            yy64, xx64 = np.mgrid[0:64, 0:64].astype(np.float32)
+            uf64, vf64 = xx64 / 63.0, yy64 / 63.0
+            brush_d = (
+                0.48 * np.sin(2.0 * math.pi * (12.0 * vf64 + 1.4 * uf64))
+                + 0.36 * np.cos(2.0 * math.pi * (5.0 * uf64 - 4.0 * vf64))
+                + 0.26 * np.sin(2.0 * math.pi * (9.0 * uf64 + 6.0 * vf64))
+            )
+            u_front_d = (xx64 - 46.5) / 14.5
+            keel_d = np.exp(-((u_front_d / 0.11) ** 2)) * ((vf64 > 0.14) & (vf64 < 0.82))
+            panel_vd = np.exp(-(((np.abs(u_front_d) - 0.42) / 0.045) ** 2)) + np.exp(-(((np.abs(u_front_d) - 0.86) / 0.045) ** 2))
+            panel_hd = np.exp(-(((vf64 - 0.24) / 0.035) ** 2)) + np.exp(-(((vf64 - 0.56) / 0.035) ** 2)) + np.exp(-(((vf64 - 0.80) / 0.035) ** 2))
+            seams_d = np.clip(panel_vd + panel_hd, 0.0, 1.0)
+            recess_ao_d = np.clip(0.65 * np.exp(-((vf64 / 0.15) ** 2)) + 0.55 * np.exp(-(((vf64 - 0.54) / 0.07) ** 2)), 0.0, 0.78)
+            h_dm = 0.42 * brush_d + 0.85 * keel_d - 1.15 * seams_d - 0.55 * recess_ao_d
+            hn_d = (h_dm - float(h_dm.min())) / max(1e-5, float(h_dm.max() - h_dm.min()))
+            obs_steel = np.array([0.20, 0.21, 0.24], dtype=np.float32)
+            brz_seam = np.array([0.055, 0.050, 0.048], dtype=np.float32)
+            blend_d = np.clip(0.76 * seams_d + 0.58 * recess_ao_d, 0.0, 0.92)[:, :, None]
+            alb_d = (obs_steel[None, None, :] * (0.78 + 0.42 * hn_d[:, :, None])) * (1.0 - blend_d) + brz_seam[None, None, :] * blend_d
+            alb_arr[zr0:zr1, zc0:zc1] = np.clip(alb_d, 0.03, 0.88)
+            mr_arr[zr0:zr1, zc0:zc1, 0] = np.clip(0.96 - 0.48 * seams_d - 0.36 * recess_ao_d, 0.24, 1.0)
+            mr_arr[zr0:zr1, zc0:zc1, 1] = np.clip(0.25 + 0.13 * (1.0 - hn_d), 0.24, 0.38)
+            mr_arr[zr0:zr1, zc0:zc1, 2] = np.clip(0.87 + 0.07 * hn_d - 0.10 * seams_d, 0.76, 0.94)
+            gyd, gxd = np.gradient(h_dm)
+            nxd, nyd = -gxd * 0.90, -gyd * 0.90
+            nzd = np.sqrt(np.maximum(0.15, 1.0 - np.clip(nxd * nxd + nyd * nyd, 0.0, 0.85)))
+            nld = np.sqrt(nxd * nxd + nyd * nyd + nzd * nzd)
+            nrm_out[zr0:zr1, zc0:zc1] = np.clip(
+                np.stack([(nxd / nld) * 0.5 + 0.5, (nyd / nld) * 0.5 + 0.5, (nzd / nld) * 0.5 + 0.5], axis=-1) * 255.0,
+                0.0,
+                255.0,
+            ).astype(np.uint8)
     elif stamp_raidriar_swatches:
-        # Placed in 100% empty `salt_king` UV gutter `rows 992..1023, cols 288..384` + dedicated `64x64` royal Sun-King faceplate swatch!
-        r0, r1 = 992, 1023
-        _stamp_hammered_patina_patch(r0, r1, 290, 318, [0.65, 0.54, 0.30], [0.98, 0.22, 0.88], is_forged_metal=True, seed_p=10)
-        _stamp_hammered_patina_patch(r0, r1, 322, 350, [0.14, 0.12, 0.10], [0.90, 0.34, 0.78], is_forged_metal=True, seed_p=11)
-        _stamp_hammered_patina_patch(r0, r1, 354, 382, [0.08, 0.88, 1.00], [1.00, 0.18, 0.10], is_forged_metal=False, seed_p=12)
+        # Placed in dynamically verified empty UV gutter `boss_swatch_block_rc` + dedicated `64x64` royal Sun-King faceplate swatch!
+        rb0, cb0 = boss_swatch_block_rc if boss_swatch_block_rc is not None else (992, 288)
+        rb1 = min(1024, rb0 + 28)
+        _stamp_hammered_patina_patch(rb0, rb1, cb0 + 2, cb0 + 30, [0.68, 0.56, 0.30], [0.98, 0.28, 0.91], is_forged_metal=True, seed_p=10)
+        _stamp_hammered_patina_patch(rb0, rb1, cb0 + 36, cb0 + 64, [0.14, 0.11, 0.085], [0.90, 0.34, 0.88], is_forged_metal=True, seed_p=11)
+        _stamp_hammered_patina_patch(rb0, rb1, cb0 + 70, cb0 + 98, [0.08, 0.88, 1.00], [1.00, 0.24, 0.04], is_forged_metal=False, seed_p=12)
         if swatch_64_rc is not None:
             rr0, rc0 = swatch_64_rc
             rr1, rc1 = rr0 + 64, rc0 + 64
@@ -4439,14 +4502,14 @@ def grade_and_compress_textures(
             h_gold = 0.42 * hammer_g + spire_flutes + 1.05 * sag_keel - 1.10 * sag_filigree - 0.95 * cheek_bevel - 1.25 * gill_slits - 0.65 * jaw_brow_ao
             hn_g = (h_gold - float(h_gold.min())) / max(1e-5, float(h_gold.max() - h_gold.min()))
 
-            champagne_hi = np.array([0.76, 0.63, 0.35], dtype=np.float32)
-            antique_brz = np.array([0.16, 0.12, 0.065], dtype=np.float32)
+            champagne_hi = np.array([0.74, 0.60, 0.32], dtype=np.float32)
+            antique_brz = np.array([0.14, 0.10, 0.055], dtype=np.float32)
             recess_w = np.clip(0.80 * sag_filigree + 0.72 * cheek_bevel + 0.88 * gill_slits + 0.68 * jaw_brow_ao, 0.0, 0.92)[:, :, None]
-            alb_g = (champagne_hi[None, None, :] * (0.76 + 0.40 * hn_g[:, :, None])) * (1.0 - recess_w) + antique_brz[None, None, :] * recess_w
-            alb_arr[rr0:rr1, rc0:rc1] = np.clip(alb_g, 0.03, 0.96)
-            mr_arr[rr0:rr1, rc0:rc1, 0] = np.clip(0.98 - 0.52 * recess_w[:, :, 0], 0.28, 1.0)
-            mr_arr[rr0:rr1, rc0:rc1, 1] = np.clip(0.18 + 0.28 * (1.0 - hn_g), 0.18, 0.46)
-            mr_arr[rr0:rr1, rc0:rc1, 2] = np.clip(0.84 + 0.11 * hn_g - 0.12 * recess_w[:, :, 0], 0.68, 0.95)
+            alb_g = (champagne_hi[None, None, :] * (0.76 + 0.38 * hn_g[:, :, None])) * (1.0 - recess_w) + antique_brz[None, None, :] * recess_w
+            alb_arr[rr0:rr1, rc0:rc1] = np.clip(alb_g, 0.03, 0.94)
+            mr_arr[rr0:rr1, rc0:rc1, 0] = np.clip(0.98 - 0.56 * recess_w[:, :, 0], 0.24, 1.0)
+            mr_arr[rr0:rr1, rc0:rc1, 1] = np.clip(0.24 + 0.14 * (1.0 - hn_g), 0.24, 0.38)
+            mr_arr[rr0:rr1, rc0:rc1, 2] = np.clip(0.87 + 0.07 * hn_g - 0.08 * recess_w[:, :, 0], 0.80, 0.94)
 
             gyg, gxg = np.gradient(h_gold)
             nxg, nyg = -gxg * 0.94, -gyg * 0.94
@@ -4475,9 +4538,13 @@ def grade_and_compress_textures(
             br0, bc0, b_cfg = custom_boss_swatch
             emi_arr[br0:min(1024, br0 + 28), bc0 + 70:bc0 + 98] = np.array(b_cfg["glow"], dtype=np.float32)
         elif stamp_raidriar_swatches:
-            emi_arr[992:1023, 354:382] = np.array([0.08, 0.92, 1.0], dtype=np.float32)
+            rb0, cb0 = boss_swatch_block_rc if boss_swatch_block_rc is not None else (992, 288)
+            emi_arr[rb0:min(1024, rb0 + 28), cb0 + 70:cb0 + 98] = np.array([0.08, 0.92, 1.0], dtype=np.float32)
+        elif stamp_darkmech_swatches:
+            dr0, dc0 = boss_swatch_block_rc if boss_swatch_block_rc is not None else (988, 0)
+            emi_arr[dr0:min(1024, dr0 + 28), dc0 + 70:dc0 + 98] = np.array([1.0, 0.12, 0.22], dtype=np.float32)
         elif has_boss_swatch:
-            emi_arr[988:1020, 68:96] = np.array([1.0, 0.10, 0.22] if stamp_darkmech_swatches else [0.05, 0.92, 1.0], dtype=np.float32)
+            emi_arr[988:1020, 68:96] = np.array([0.05, 0.92, 1.0], dtype=np.float32)
         emi_u8 = np.clip(emi_arr * 255.0, 0.0, 255.0).astype(np.uint8)
         emi_bytes = _img_to_webp_bytes(Image.fromarray(emi_u8, mode="RGB"), size=(512, 512), quality=86)
         eff_int = max(emissive_intensity, 1.35 if has_boss_swatch else 0.0)
@@ -4888,13 +4955,13 @@ def synthesize_v5_diegetic_clips_for_slug(
     fk_exp0_sh = eval_fk_positions(dR_exp0, dp_exp0)
     solve_arm_ik_into_pose(
         dR_exp0, dp_exp0, "r",
-        fk_exp0_sh[n2i["spine_03"]] + np.array([-0.24, -0.44, 0.09]) * inv_sf,
-        np.array([-0.30, -0.92, -0.26]),
+        fk_exp0_sh[n2i["spine_03"]] + np.array([-0.22, -0.46, 0.08]) * inv_sf,
+        np.array([-0.14, -0.97, -0.18]),
     )
     solve_arm_ik_into_pose(
         dR_exp0, dp_exp0, "l",
-        fk_exp0_sh[n2i["spine_03"]] + np.array([0.24, -0.44, 0.09]) * inv_sf,
-        np.array([0.30, -0.92, -0.26]),
+        fk_exp0_sh[n2i["spine_03"]] + np.array([0.22, -0.46, 0.08]) * inv_sf,
+        np.array([0.14, -0.97, -0.18]),
     )
     # True flat-floor ankle coordinates (`y = bind_ankle_y`, `z = 0.0`)
     p_ank_l_floor = np.array([fk_exp0_raw[n2i["foot_l"]][0], fk_exp0_raw[n2i["foot_l"]][1], 0.0], dtype=np.float64)
@@ -5371,53 +5438,56 @@ def synthesize_v5_diegetic_clips_for_slug(
             wpn_coil[1] = max(wpn_coil[1], -0.46)
 
         pole_r_coil = [-0.72, -0.46, 0.18] if coil_dir[1] > 0.35 else pole_r_oct
+        # Cycle 39 Martial Shield-Arm Counter-Torque: lead shield braces forward-across during coil,
+        # then whips back-outward in aggressive rotational opposition on impact & follow-through!
         shd_coil = [
-            float(0.39 + 0.06 * max(0.0, u_cut[0])),
-            float(0.03 + 0.05 * u_cut[1]),
-            0.24,
+            float(0.29 + 0.08 * max(0.0, u_cut[0])),
+            float(0.05 + 0.05 * u_cut[1]),
+            0.31,
         ]
-        shd_over = [0.37, -0.05, 0.18]
-        dp_x_coil = float(0.18 * coil_dir[0])
-        dp_x_over = float(0.20 * u_cut[0])
+        shd_over = [0.42, -0.07, 0.11]
+        pole_l_over = [0.76, -0.52, -0.34]
+        dp_x_coil = float(0.19 * coil_dir[0])
+        dp_x_over = float(0.21 * u_cut[0])
 
-        roll_s = 12.0 if pel_yaw_hit < 0.0 else -12.0
+        roll_s = 14.0 if pel_yaw_hit < 0.0 else -14.0
         dR_sc, dp_sc = make_combat_action_pose(
-            dp_offset_185=[dp_x_coil, dp_y_coil, -0.07],
-            ank_l_off_185=[0.04, 0.04, 0.26], ank_r_off_185=[-0.04, 0.0, -0.26],
+            dp_offset_185=[dp_x_coil, dp_y_coil, -0.075],
+            ank_l_off_185=[0.04, 0.045, 0.27], ank_r_off_185=[-0.04, 0.0, -0.27],
             yaw_deg=yaw_coil, pitch_deg=pitch_coil, pelvis_yaw_deg=pel_yaw_coil,
-            torso_roll_deg=-roll_s * 0.85, head_yaw_deg=-yaw_coil * 0.48,
+            torso_roll_deg=-roll_s * 0.88, head_yaw_deg=-yaw_coil * 0.50,
             wpn_rel_sp3_185=wpn_coil, y_blade=yb_coil, x_edge=xb_coil, pole_r=pole_r_coil,
             shd_rel_sp3_185=shd_coil, pole_l=pole_l_oct,
         )
-        pel_hip = pel_yaw_hit * 0.72
+        pel_hip = pel_yaw_hit * 0.80
         sp_coil_world = pel_yaw_coil + yaw_coil
-        yaw_rel_hip = (0.36 * sp_coil_world) - pel_hip
+        yaw_rel_hip = (0.34 * sp_coil_world) - pel_hip
         dR_sh, dp_sh = make_combat_action_pose(
-            dp_offset_185=[0.35 * dp_x_over, 0.5 * (dp_y_coil + dp_y_hit), 0.06],
-            ank_l_off_185=[0.05, 0.0, 0.35], ank_r_off_185=[-0.05, 0.0, -0.28],
-            yaw_deg=yaw_rel_hip, pitch_deg=0.55 * pitch_coil + 0.45 * pitch_hit, pelvis_yaw_deg=pel_hip,
-            torso_roll_deg=-roll_s * 0.25, head_yaw_deg=-yaw_rel_hip * 0.35,
+            dp_offset_185=[0.38 * dp_x_over, 0.45 * dp_y_coil + 0.55 * dp_y_hit, 0.07],
+            ank_l_off_185=[0.05, 0.0, 0.36], ank_r_off_185=[-0.05, 0.0, -0.29],
+            yaw_deg=yaw_rel_hip, pitch_deg=0.50 * pitch_coil + 0.50 * pitch_hit, pelvis_yaw_deg=pel_hip,
+            torso_roll_deg=-roll_s * 0.22, head_yaw_deg=-yaw_rel_hip * 0.38,
             wpn_rel_sp3_185=wpn_hip, y_blade=yb_hip, x_edge=xb_hip, pole_r=pole_r_oct,
-            shd_rel_sp3_185=[0.36, -0.01, 0.24], pole_l=pole_l_oct, rear_foot_pitch_deg=8.0,
+            shd_rel_sp3_185=[0.35, 0.00, 0.23], pole_l=pole_l_oct, rear_foot_pitch_deg=9.0,
         )
         dR_sm, dp_sm = make_combat_action_pose(
-            dp_offset_185=[0.80 * dp_x_over, dp_y_hit, 0.14],
-            ank_l_off_185=[0.05, 0.0, 0.36], ank_r_off_185=[-0.05, 0.0, -0.28],
-            yaw_deg=yaw_hit * 0.76, pitch_deg=pitch_hit * 0.86, pelvis_yaw_deg=pel_yaw_hit * 0.94,
-            torso_roll_deg=roll_s * 0.75, head_yaw_deg=-yaw_hit * 0.42,
+            dp_offset_185=[0.82 * dp_x_over, dp_y_hit, 0.15],
+            ank_l_off_185=[0.05, 0.0, 0.38], ank_r_off_185=[-0.05, 0.0, -0.30],
+            yaw_deg=yaw_hit * 0.82, pitch_deg=pitch_hit * 0.90, pelvis_yaw_deg=pel_yaw_hit * 0.96,
+            torso_roll_deg=roll_s * 0.80, head_yaw_deg=-yaw_hit * 0.45,
             wpn_rel_sp3_185=wpn_mid, y_blade=yb_mid, x_edge=xb_mid, pole_r=pole_r_oct,
-            shd_rel_sp3_185=[0.37, -0.03, 0.20], pole_l=pole_l_oct, rear_foot_pitch_deg=10.0,
+            shd_rel_sp3_185=[0.40, -0.05, 0.15], pole_l=pole_l_over, rear_foot_pitch_deg=11.0,
         )
         dR_so, dp_so = make_combat_action_pose(
-            dp_offset_185=[dp_x_over, dp_y_over, 0.16],
-            ank_l_off_185=[0.05, 0.0, 0.36], ank_r_off_185=[-0.05, 0.008, -0.28],
+            dp_offset_185=[dp_x_over, dp_y_over, 0.17],
+            ank_l_off_185=[0.05, 0.0, 0.38], ank_r_off_185=[-0.05, 0.008, -0.30],
             yaw_deg=yaw_hit, pitch_deg=pitch_hit, pelvis_yaw_deg=pel_yaw_hit,
-            torso_roll_deg=roll_s, head_yaw_deg=-yaw_hit * 0.48,
+            torso_roll_deg=roll_s, head_yaw_deg=-yaw_hit * 0.50,
             wpn_rel_sp3_185=wpn_over, y_blade=yb_over, x_edge=xb_over, pole_r=pole_r_oct,
-            shd_rel_sp3_185=shd_over, pole_l=pole_l_oct, rear_foot_pitch_deg=11.0,
+            shd_rel_sp3_185=shd_over, pole_l=pole_l_over, rear_foot_pitch_deg=12.0,
         )
         dR_sr, dp_sr = make_combat_action_pose(
-            dp_offset_185=[0.25 * dp_x_over, -0.045, 0.03],
+            dp_offset_185=[0.25 * dp_x_over, -0.048, 0.03],
             ank_l_off_185=[0.03, 0.018, 0.24], ank_r_off_185=[-0.03, 0.0, -0.22],
             yaw_deg=yaw_hit * 0.22, pitch_deg=4.0, pelvis_yaw_deg=pel_yaw_hit * 0.20,
             torso_roll_deg=roll_s * 0.2, head_yaw_deg=-yaw_hit * 0.15,
@@ -5425,11 +5495,11 @@ def synthesize_v5_diegetic_clips_for_slug(
             pole_r=pole_r_oct, shd_rel_sp3_185=[0.31, 0.03, 0.27], pole_l=pole_l_oct,
         )
         dR_sc_hold, dp_sc_hold = make_combat_action_pose(
-            dp_offset_185=[dp_x_coil * 1.05, dp_y_coil - 0.006, -0.075],
-            ank_l_off_185=[0.04, 0.042, 0.26], ank_r_off_185=[-0.04, 0.0, -0.26],
-            yaw_deg=yaw_coil * 1.03, pitch_deg=pitch_coil, pelvis_yaw_deg=pel_yaw_coil * 1.02,
-            torso_roll_deg=-roll_s * 0.88, head_yaw_deg=-yaw_coil * 0.48,
-            wpn_rel_sp3_185=(np.array(wpn_coil) + 0.020 * coil_dir).tolist(),
+            dp_offset_185=[dp_x_coil * 1.06, dp_y_coil - 0.008, -0.080],
+            ank_l_off_185=[0.04, 0.045, 0.27], ank_r_off_185=[-0.04, 0.0, -0.27],
+            yaw_deg=yaw_coil * 1.04, pitch_deg=pitch_coil, pelvis_yaw_deg=pel_yaw_coil * 1.03,
+            torso_roll_deg=-roll_s * 0.92, head_yaw_deg=-yaw_coil * 0.50,
+            wpn_rel_sp3_185=(np.array(wpn_coil) + 0.022 * coil_dir).tolist(),
             y_blade=yb_coil, x_edge=xb_coil, pole_r=pole_r_coil,
             shd_rel_sp3_185=shd_coil, pole_l=pole_l_oct,
         )
@@ -5445,15 +5515,17 @@ def synthesize_v5_diegetic_clips_for_slug(
             (1.020, dR_cmb0, dp_cmb0),
         ], preserve_pelvis_xz=True)
 
+    # Cycle 39 Martial-Arts 8-Octant Table: 48°–64° combined pelvis + thoracic spine torsion
+    # (`|pel_yaw| + |yaw| = 48°..64°`) + athletic `-0.06m..-0.09m` knee power-drop (`dp_y_hit/over`)!
     octant_slash_table = [
-        ("v5_slash_l2r",   0.0,   -130.0, +118.0, +24.0, +44.0, -24.0, -44.0,  +6.0, +18.0, -0.12, -0.20, -0.245),
-        ("v5_slash_dl2ur", 45.0,  -128.0, +118.0, +23.0, +42.0, -23.0, -42.0, +22.0,  -8.0, -0.26, -0.10, +0.015),
-        ("v5_slash_d2u",   90.0,  -126.0, +120.0, +12.0, +24.0, -12.0, -24.0, +28.0, -18.0, -0.28, -0.08, +0.055),
-        ("v5_slash_dr2ul", 135.0, -128.0, +118.0, -23.0, -42.0, +23.0, +42.0, +22.0,  -8.0, -0.26, -0.10, +0.015),
-        ("v5_slash_r2l",   180.0, -130.0, +118.0, -24.0, -44.0, +24.0, +44.0,  +6.0, +18.0, -0.12, -0.20, -0.245),
-        ("v5_slash_ur2dl", 225.0, -132.0, +118.0, -23.0, -42.0, +23.0, +42.0, -14.0, +26.0, +0.02, -0.18, -0.275),
-        ("v5_slash_u2d",   270.0, -134.0, +118.0, -12.0, -24.0, +12.0, +24.0, -22.0, +30.0, +0.06, -0.18, -0.285),
-        ("v5_slash_ul2dr", 315.0, -132.0, +118.0, +23.0, +42.0, -23.0, -42.0, -14.0, +26.0, +0.02, -0.18, -0.275),
+        ("v5_slash_l2r",   0.0,   -132.0, +120.0, +24.0, +40.0, -24.0, -40.0,  +8.0, +20.0, -0.14, -0.235, -0.275),
+        ("v5_slash_dl2ur", 45.0,  -130.0, +120.0, +23.0, +39.0, -23.0, -39.0, +24.0,  -9.0, -0.27, -0.120, +0.020),
+        ("v5_slash_d2u",   90.0,  -128.0, +122.0, +16.0, +32.0, -16.0, -32.0, +30.0, -20.0, -0.29, -0.095, +0.060),
+        ("v5_slash_dr2ul", 135.0, -130.0, +120.0, -23.0, -39.0, +23.0, +39.0, +24.0,  -9.0, -0.27, -0.120, +0.020),
+        ("v5_slash_r2l",   180.0, -132.0, +120.0, -24.0, -40.0, +24.0, +40.0,  +8.0, +20.0, -0.14, -0.235, -0.275),
+        ("v5_slash_ur2dl", 225.0, -133.0, +120.0, -23.0, -39.0, +23.0, +39.0, -16.0, +28.0, +0.03, -0.215, -0.295),
+        ("v5_slash_u2d",   270.0, -135.0, +120.0, -16.0, -32.0, +16.0, +32.0, -24.0, +32.0, +0.07, -0.215, -0.305),
+        ("v5_slash_ul2dr", 315.0, -133.0, +120.0, +23.0, +39.0, -23.0, -39.0, -16.0, +28.0, +0.03, -0.215, -0.295),
     ]
     for oct_args in octant_slash_table:
         clip_built = build_octant_slash_clip(*oct_args[1:])
@@ -5724,13 +5796,13 @@ def synthesize_v5_diegetic_clips_for_slug(
         fk_e = eval_fk_positions(dR_e, dp_e)
         solve_arm_ik_into_pose(
             dR_e, dp_e, "r",
-            fk_e[n2i["spine_03"]] + np.array([-0.24, -0.44 + 0.35 * dp_y_m, 0.09 + 0.004 * yaw_d]) * inv_sf,
-            np.array([-0.30, -0.92, -0.26]),
+            fk_e[n2i["spine_03"]] + np.array([-0.22, -0.46 + 0.35 * dp_y_m, 0.08 + 0.004 * yaw_d]) * inv_sf,
+            np.array([-0.14, -0.97, -0.18]),
         )
         solve_arm_ik_into_pose(
             dR_e, dp_e, "l",
-            fk_e[n2i["spine_03"]] + np.array([0.24, -0.44 + 0.35 * dp_y_m, 0.09 - 0.004 * yaw_d]) * inv_sf,
-            np.array([0.30, -0.92, -0.26]),
+            fk_e[n2i["spine_03"]] + np.array([0.22, -0.46 + 0.35 * dp_y_m, 0.08 - 0.004 * yaw_d]) * inv_sf,
+            np.array([0.14, -0.97, -0.18]),
         )
         return dR_e, dp_e
 
@@ -6052,36 +6124,53 @@ def synthesize_v5_diegetic_clips_for_slug(
     # `Intro_Taunt`, and Exhausted Knee-Slump `Dizzy_Stun_Open`)
     # ==========================================================================
 
-    # 9. `Combo_Finish_Huge` (`1.30s` — `gold_01` True Foot-Stepping Split Stance + Cycle 18 Weighted Follow-Through!)
+    # 9. `Combo_Finish_Huge` / `Combo_Finish_Heavy` (`1.32s` — Cycle 39 Martial Cross-Body Backhand Coil + `95ms` Chamber Hold -> Explosive `62°` Torsion Cleave!)
     dR_hu_coil, dp_hu_coil = make_combat_action_pose(
-        dp_offset_185=[-0.04, -0.05, -0.06],
+        dp_offset_185=[-0.05, -0.09, -0.08],
         ank_l_off_185=[0.02, 0.06, 0.28],     # 6cm parabolic lead-foot step lift advancing toward +0.42m!
         ank_r_off_185=[-0.03, 0.0, -0.28],    # Rear foot pivoting back on stone floor!
-        yaw_deg=34.0, pitch_deg=10.0, pelvis_yaw_deg=12.0, torso_roll_deg=-8.0, head_yaw_deg=-18.0,
-        wpn_rel_sp3_185=[0.22, -0.14, 0.28],
-        y_blade=[0.74, -0.34, 0.58], x_edge=[-0.62, -0.20, 0.76], pole_r=[-0.65, -0.55, 0.45],
-        shd_rel_sp3_185=[0.36, 0.08, 0.22],
+        yaw_deg=38.0, pitch_deg=10.0, pelvis_yaw_deg=22.0, torso_roll_deg=-11.0, head_yaw_deg=-22.0,
+        wpn_rel_sp3_185=[0.28, -0.12, 0.26],
+        y_blade=[0.78, -0.32, 0.54], x_edge=[-0.60, -0.20, 0.77], pole_r=[-0.65, -0.55, 0.45],
+        shd_rel_sp3_185=[0.28, 0.08, 0.30],
+    )
+    dR_hu_coil_hold, dp_hu_coil_hold = make_combat_action_pose(
+        dp_offset_185=[-0.055, -0.10, -0.085],
+        ank_l_off_185=[0.02, 0.062, 0.29],
+        ank_r_off_185=[-0.03, 0.0, -0.28],
+        yaw_deg=40.0, pitch_deg=11.0, pelvis_yaw_deg=23.0, torso_roll_deg=-12.0, head_yaw_deg=-24.0,
+        wpn_rel_sp3_185=[0.30, -0.12, 0.25],
+        y_blade=[0.80, -0.32, 0.51], x_edge=[-0.58, -0.20, 0.79], pole_r=[-0.65, -0.55, 0.45],
+        shd_rel_sp3_185=[0.27, 0.09, 0.31],
+    )
+    # Hip-lead midpoint (`0.44s`): hips whip `-14°` ahead while thoracic spine lags behind for elastic whip-crack!
+    dR_hu_hip, dp_hu_hip = make_combat_action_pose(
+        dp_offset_185=[0.00, -0.19, 0.04],
+        ank_l_off_185=[0.04, 0.01, 0.39],
+        ank_r_off_185=[-0.04, 0.0, -0.34],
+        yaw_deg=18.0, pitch_deg=18.0, pelvis_yaw_deg=-14.0, torso_roll_deg=2.0, head_yaw_deg=-4.0,
+        wpn_rel_sp3_185=[-0.04, 0.06, 0.44],
+        y_blade=[0.18, 0.14, 0.97], x_edge=[-0.96, -0.12, 0.24], pole_r=[-0.78, -0.42, 0.22],
+        shd_rel_sp3_185=[0.36, 0.01, 0.22], rear_foot_pitch_deg=8.0,
     )
     dR_hu_hit, dp_hu_hit = make_combat_action_pose(
-        dp_offset_185=[0.03, -0.27, 0.14],    # -27cm drop + +14cm surge centered between +0.42m & -0.36m boots!
-        ank_l_off_185=[0.04, 0.0, 0.42],      # Lead left boot planted flat at z = +0.42m (flexed front knee over toes!)
-        ank_r_off_185=[-0.04, 0.0, -0.36],    # Rear right boot braced back at z = -0.36m (straight 45° rear drive leg!)
-        yaw_deg=-38.0, pitch_deg=26.0, pelvis_yaw_deg=-14.0, torso_roll_deg=10.0, head_yaw_deg=26.0, head_pitch_deg=-8.0,
-        wpn_rel_sp3_185=[-0.44, 0.16, 0.24],
-        y_blade=[-0.78, 0.44, 0.44], x_edge=[-0.48, -0.20, -0.85], pole_r=[-0.88, -0.28, -0.24],
-        shd_rel_sp3_185=[0.34, -0.08, 0.16], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=10.0,
+        dp_offset_185=[0.035, -0.295, 0.15],  # Deep -29.5cm athletic knee power-drop centered between +0.42m & -0.36m boots!
+        ank_l_off_185=[0.04, 0.0, 0.42],      # Lead left boot planted flat at z = +0.42m!
+        ank_r_off_185=[-0.04, 0.0, -0.36],    # Rear right boot braced back at z = -0.36m!
+        yaw_deg=-40.0, pitch_deg=27.0, pelvis_yaw_deg=-21.0, torso_roll_deg=12.0, head_yaw_deg=28.0, head_pitch_deg=-9.0,
+        wpn_rel_sp3_185=[-0.46, 0.14, 0.22],
+        y_blade=[-0.80, 0.42, 0.42], x_edge=[-0.46, -0.20, -0.86], pole_r=[-0.88, -0.28, -0.24],
+        shd_rel_sp3_185=[0.41, -0.09, 0.11], pole_l=[0.78, -0.46, -0.34], rear_foot_pitch_deg=11.0,
     )
-    # Cycle 18 Beat A: Blade-momentum rotational overshoot (-38 -> -46 deg) + -3.5cm knee-flex shock absorption!
     dR_hu_hold, dp_hu_hold = make_combat_action_pose(
-        dp_offset_185=[0.035, -0.305, 0.16],
+        dp_offset_185=[0.040, -0.325, 0.165],
         ank_l_off_185=[0.04, 0.0, 0.42],
         ank_r_off_185=[-0.04, 0.01, -0.36],
-        yaw_deg=-46.0, pitch_deg=29.0, pelvis_yaw_deg=-18.0, torso_roll_deg=13.0, head_yaw_deg=32.0, head_pitch_deg=-10.0,
-        wpn_rel_sp3_185=[-0.48, 0.12, 0.16],
+        yaw_deg=-44.0, pitch_deg=30.0, pelvis_yaw_deg=-22.0, torso_roll_deg=14.0, head_yaw_deg=32.0, head_pitch_deg=-10.0,
+        wpn_rel_sp3_185=[-0.49, 0.10, 0.15],
         y_blade=[-0.86, 0.34, 0.38], x_edge=[-0.36, -0.24, -0.90], pole_r=[-0.88, -0.26, -0.28],
-        shd_rel_sp3_185=[0.34, -0.08, 0.18], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=12.0,
+        shd_rel_sp3_185=[0.42, -0.10, 0.10], pole_l=[0.78, -0.46, -0.34], rear_foot_pitch_deg=12.0,
     )
-    # Cycle 18 Beat B: Grounded push-off step-back + chest inhale crest (+1.8cm above guard) before exhale settle!
     dR_hu_recov, dp_hu_recov = make_combat_action_pose(
         dp_offset_185=[0.008, -0.036, 0.025],
         ank_l_off_185=[0.03, 0.020, 0.23],
@@ -6091,92 +6180,110 @@ def synthesize_v5_diegetic_clips_for_slug(
         y_blade=[-0.38, 0.80, 0.46], x_edge=[0.28, -0.42, 0.86], pole_r=[-0.86, -0.32, 0.20],
         shd_rel_sp3_185=[0.31, 0.04, 0.27], pole_l=[0.86, -0.34, 0.12],
     )
-    out_clips["v5_combo_finish_huge"] = bake_keyframed_clip(1.30, [
+    out_clips["v5_combo_finish_huge"] = bake_keyframed_clip(1.32, [
         (0.00, dR_cmb0, dp_cmb0),
-        (0.30, dR_hu_coil, dp_hu_coil),
-        (0.58, dR_hu_hit, dp_hu_hit),
+        (0.22, dR_hu_coil, dp_hu_coil),
+        (0.315, dR_hu_coil_hold, dp_hu_coil_hold),  # 95ms chambered backhand coil hold!
+        (0.44, dR_hu_hip, dp_hu_hip),               # Explosive hip-lead torsion whip!
+        (0.58, dR_hu_hit, dp_hu_hit),               # Committed cross-body power cleave!
         (0.72, dR_hu_hold, dp_hu_hold),
-        (0.96, dR_hu_recov, dp_hu_recov),
-        (1.14, dR_fin_exhale, dp_fin_exhale),
-        (1.30, dR_cmb0, dp_cmb0),
+        (0.98, dR_hu_recov, dp_hu_recov),
+        (1.16, dR_fin_exhale, dp_fin_exhale),
+        (1.32, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # 10. `Combo_Finish_Mega` (`1.44s` 360° Spinning Tornado Slash -> Planted Split Landing + Centrifugal Follow-Through!)
+    # 10. `Combo_Finish_Mega` (`1.46s` — `90ms` Coiled Chamber Hold -> `360°` Spinning Tornado Slash -> `-0.31m` Centrifugal Cleave!)
     dR_mg_1, dp_mg_1 = make_combat_action_pose(
-        dp_offset_185=[-0.05, -0.18, -0.04],
+        dp_offset_185=[-0.05, -0.20, -0.05],
         ank_l_off_185=[0.02, 0.0, 0.16], ank_r_off_185=[-0.02, 0.0, -0.22],
-        yaw_deg=38.0, pitch_deg=12.0, pelvis_yaw_deg=24.0,
-        wpn_rel_sp3_185=[0.24, -0.08, 0.28], y_blade=[0.76, -0.22, 0.61], x_edge=[-0.60, -0.18, 0.78],
+        yaw_deg=39.0, pitch_deg=13.0, pelvis_yaw_deg=24.0, torso_roll_deg=-9.0,
+        wpn_rel_sp3_185=[0.26, -0.08, 0.26], y_blade=[0.78, -0.22, 0.59], x_edge=[-0.60, -0.18, 0.78],
+        shd_rel_sp3_185=[0.27, 0.06, 0.30],
+    )
+    dR_mg_1_hold, dp_mg_1_hold = make_combat_action_pose(
+        dp_offset_185=[-0.055, -0.21, -0.055],
+        ank_l_off_185=[0.02, 0.01, 0.17], ank_r_off_185=[-0.02, 0.0, -0.22],
+        yaw_deg=40.0, pitch_deg=14.0, pelvis_yaw_deg=25.0, torso_roll_deg=-10.0,
+        wpn_rel_sp3_185=[0.28, -0.08, 0.25], y_blade=[0.80, -0.22, 0.56], x_edge=[-0.58, -0.18, 0.79],
+        shd_rel_sp3_185=[0.26, 0.07, 0.31],
     )
     dR_mg_spin1, dp_mg_spin1 = make_combat_action_pose(
-        dp_offset_185=[0.0, 0.16, 0.06],
-        ank_l_off_185=[0.02, 0.22, 0.20], ank_r_off_185=[-0.02, 0.18, -0.12],
-        yaw_deg=-35.0, pitch_deg=10.0, pelvis_yaw_deg=-115.0,
-        wpn_rel_sp3_185=[-0.38, 0.12, 0.24], y_blade=[-0.72, 0.28, 0.63], x_edge=[0.60, 0.15, 0.78],
+        dp_offset_185=[0.0, 0.18, 0.06],
+        ank_l_off_185=[0.02, 0.23, 0.20], ank_r_off_185=[-0.02, 0.19, -0.12],
+        yaw_deg=-36.0, pitch_deg=10.0, pelvis_yaw_deg=-116.0, torso_roll_deg=9.0,
+        wpn_rel_sp3_185=[-0.40, 0.13, 0.24], y_blade=[-0.74, 0.28, 0.61], x_edge=[0.60, 0.15, 0.78],
     )
     dR_mg_spin2, dp_mg_spin2 = make_combat_action_pose(
-        dp_offset_185=[0.02, 0.10, 0.10],
-        ank_l_off_185=[0.04, 0.14, 0.30], ank_r_off_185=[-0.04, 0.10, -0.22],
-        yaw_deg=-25.0, pitch_deg=16.0, pelvis_yaw_deg=125.0,
-        wpn_rel_sp3_185=[0.22, 0.16, 0.30], y_blade=[0.68, 0.32, 0.66], x_edge=[-0.64, 0.12, 0.76],
+        dp_offset_185=[0.02, 0.12, 0.10],
+        ank_l_off_185=[0.04, 0.15, 0.30], ank_r_off_185=[-0.04, 0.11, -0.22],
+        yaw_deg=-26.0, pitch_deg=16.0, pelvis_yaw_deg=124.0, torso_roll_deg=-9.0,
+        wpn_rel_sp3_185=[0.24, 0.16, 0.30], y_blade=[0.68, 0.32, 0.66], x_edge=[-0.64, 0.12, 0.76],
     )
     dR_mg_land, dp_mg_land = make_combat_action_pose(
-        dp_offset_185=[0.04, -0.25, 0.14],
+        dp_offset_185=[0.04, -0.275, 0.15],
         ank_l_off_185=[0.04, 0.0, 0.42], ank_r_off_185=[-0.04, 0.0, -0.36],
-        yaw_deg=-42.0, pitch_deg=25.0, pelvis_yaw_deg=-16.0, torso_roll_deg=12.0, head_yaw_deg=28.0,
-        wpn_rel_sp3_185=[-0.45, 0.10, 0.26], y_blade=[-0.80, 0.36, 0.48], x_edge=[-0.48, -0.22, -0.85],
-        pole_r=[-0.88, -0.28, -0.22], shd_rel_sp3_185=[0.34, -0.06, 0.18], rear_foot_pitch_deg=14.0,
+        yaw_deg=-42.0, pitch_deg=26.0, pelvis_yaw_deg=-20.0, torso_roll_deg=13.0, head_yaw_deg=30.0,
+        wpn_rel_sp3_185=[-0.46, 0.09, 0.24], y_blade=[-0.82, 0.34, 0.46], x_edge=[-0.48, -0.22, -0.85],
+        pole_r=[-0.88, -0.28, -0.22], shd_rel_sp3_185=[0.41, -0.08, 0.12], rear_foot_pitch_deg=14.0,
     )
     dR_mg_over, dp_mg_over = make_combat_action_pose(
-        dp_offset_185=[0.050, -0.295, 0.16],
+        dp_offset_185=[0.050, -0.315, 0.165],
         ank_l_off_185=[0.04, 0.0, 0.42], ank_r_off_185=[-0.04, 0.01, -0.36],
-        yaw_deg=-50.0, pitch_deg=28.5, pelvis_yaw_deg=-20.0, torso_roll_deg=15.0, head_yaw_deg=34.0, head_pitch_deg=-9.0,
-        wpn_rel_sp3_185=[-0.49, 0.06, 0.16], y_blade=[-0.88, 0.28, 0.38], x_edge=[-0.38, -0.24, -0.89],
-        pole_r=[-0.88, -0.26, -0.26], shd_rel_sp3_185=[0.35, -0.08, 0.18], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=14.0,
+        yaw_deg=-45.0, pitch_deg=29.0, pelvis_yaw_deg=-22.0, torso_roll_deg=15.0, head_yaw_deg=34.0, head_pitch_deg=-9.0,
+        wpn_rel_sp3_185=[-0.50, 0.05, 0.15], y_blade=[-0.88, 0.28, 0.38], x_edge=[-0.38, -0.24, -0.89],
+        pole_r=[-0.88, -0.26, -0.26], shd_rel_sp3_185=[0.42, -0.10, 0.10], pole_l=[0.78, -0.46, -0.34], rear_foot_pitch_deg=14.0,
     )
-    out_clips["v5_combo_finish_mega"] = bake_keyframed_clip(1.44, [
+    out_clips["v5_combo_finish_mega"] = bake_keyframed_clip(1.46, [
         (0.00, dR_cmb0, dp_cmb0),
-        (0.26, dR_mg_1, dp_mg_1),
-        (0.48, dR_mg_spin1, dp_mg_spin1),
-        (0.66, dR_mg_spin2, dp_mg_spin2),
-        (0.86, dR_mg_land, dp_mg_land),
-        (1.00, dR_mg_over, dp_mg_over),
-        (1.18, dR_hu_recov, dp_hu_recov),
-        (1.32, dR_fin_exhale, dp_fin_exhale),
-        (1.44, dR_cmb0, dp_cmb0),
+        (0.19, dR_mg_1, dp_mg_1),
+        (0.28, dR_mg_1_hold, dp_mg_1_hold),         # 90ms coiled chamber hold!
+        (0.49, dR_mg_spin1, dp_mg_spin1),
+        (0.67, dR_mg_spin2, dp_mg_spin2),
+        (0.87, dR_mg_land, dp_mg_land),
+        (1.01, dR_mg_over, dp_mg_over),
+        (1.19, dR_hu_recov, dp_hu_recov),
+        (1.33, dR_fin_exhale, dp_fin_exhale),
+        (1.46, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # 11. `Combo_Finish_Ultra` (`1.62s` Airborne Skybreaker -> Crater Slam -> Deep Knee Shock Sink & Wrench-Up Settle!)
+    # 11. `Combo_Finish_Ultra` (`1.62s` — Deep Gather -> `+0.38m` Airborne Skybreaker w/ `95ms` Apex Hang -> `-0.33m` Crater Slam!)
     dR_ul_coil, dp_ul_coil = make_combat_action_pose(
-        dp_offset_185=[0.0, -0.22, -0.04],
+        dp_offset_185=[0.0, -0.24, -0.05],
         ank_l_off_185=[0.03, 0.0, 0.22], ank_r_off_185=[-0.03, 0.0, -0.24],
-        yaw_deg=20.0, pitch_deg=22.0, pelvis_yaw_deg=8.0, head_pitch_deg=-14.0,
-        wpn_rel_sp3_185=[-0.34, -0.18, 0.08], y_blade=[-0.54, -0.52, -0.66], x_edge=[0.20, 0.72, -0.66],
-        pole_r=[-0.88, -0.20, -0.35], shd_rel_sp3_185=[0.32, -0.12, 0.24],
+        yaw_deg=28.0, pitch_deg=24.0, pelvis_yaw_deg=16.0, head_pitch_deg=-15.0,
+        wpn_rel_sp3_185=[-0.36, -0.18, 0.06], y_blade=[-0.56, -0.52, -0.64], x_edge=[0.20, 0.72, -0.66],
+        pole_r=[-0.88, -0.20, -0.35], shd_rel_sp3_185=[0.28, -0.10, 0.28],
     )
     dR_ul_air, dp_ul_air = make_combat_action_pose(
-        dp_offset_185=[0.0, 0.36, 0.08],
-        ank_l_off_185=[0.04, 0.40, 0.32],     # Dynamic forward-high front knee in mid-air!
-        ank_r_off_185=[-0.04, 0.26, -0.24],   # Extended trailing rear leg in mid-air!
-        yaw_deg=14.0, pitch_deg=-18.0, pelvis_yaw_deg=6.0, head_pitch_deg=12.0,
-        wpn_rel_sp3_185=[-0.16, 0.44, 0.10], y_blade=[0.08, 0.84, -0.54], x_edge=[0.12, 0.54, 0.83],
-        pole_r=[-0.82, 0.10, 0.52], shd_rel_sp3_185=[0.36, 0.14, 0.22],
+        dp_offset_185=[0.0, 0.37, 0.07],
+        ank_l_off_185=[0.04, 0.41, 0.32],     # Dynamic forward-high front knee in mid-air!
+        ank_r_off_185=[-0.04, 0.27, -0.24],   # Extended trailing rear leg in mid-air!
+        yaw_deg=26.0, pitch_deg=-22.0, pelvis_yaw_deg=16.0, head_pitch_deg=14.0,
+        wpn_rel_sp3_185=[-0.16, 0.46, 0.06], y_blade=[0.06, 0.82, -0.57], x_edge=[0.12, 0.57, 0.81],
+        pole_r=[-0.82, 0.12, 0.52], shd_rel_sp3_185=[0.34, 0.16, 0.24],
+    )
+    dR_ul_air_hold, dp_ul_air_hold = make_combat_action_pose(
+        dp_offset_185=[0.0, 0.385, 0.08],
+        ank_l_off_185=[0.04, 0.42, 0.33],
+        ank_r_off_185=[-0.04, 0.28, -0.24],
+        yaw_deg=28.0, pitch_deg=-24.0, pelvis_yaw_deg=17.0, head_pitch_deg=15.0,
+        wpn_rel_sp3_185=[-0.15, 0.48, 0.05], y_blade=[0.05, 0.80, -0.60], x_edge=[0.12, 0.60, 0.79],
+        pole_r=[-0.82, 0.14, 0.52], shd_rel_sp3_185=[0.35, 0.18, 0.24],
     )
     dR_ul_slam, dp_ul_slam = make_combat_action_pose(
-        dp_offset_185=[0.02, -0.26, 0.15],
+        dp_offset_185=[0.025, -0.285, 0.16],
         ank_l_off_185=[0.04, 0.0, 0.44],      # Planted front boot at z = +0.44m (`0.80m` crater split stance!)
-        ank_r_off_185=[-0.04, 0.0, -0.36],    # Planted rear boot at z = -0.36m (zero backward-curled shins!)
-        yaw_deg=-30.0, pitch_deg=28.0, pelvis_yaw_deg=-10.0, torso_roll_deg=8.0, head_yaw_deg=18.0, head_pitch_deg=-12.0,
-        wpn_rel_sp3_185=[0.10, -0.20, 0.36], y_blade=[0.42, -0.44, 0.79], x_edge=[0.16, 0.86, 0.48],
-        pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.36, -0.04, 0.14], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=14.0,
+        ank_r_off_185=[-0.04, 0.0, -0.36],    # Planted rear boot at z = -0.36m!
+        yaw_deg=-34.0, pitch_deg=30.0, pelvis_yaw_deg=-16.0, torso_roll_deg=10.0, head_yaw_deg=22.0, head_pitch_deg=-13.0,
+        wpn_rel_sp3_185=[0.12, -0.22, 0.36], y_blade=[0.42, -0.46, 0.78], x_edge=[0.16, 0.86, 0.48],
+        pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.41, -0.07, 0.10], pole_l=[0.78, -0.46, -0.34], rear_foot_pitch_deg=14.0,
     )
-    # Cycle 18 Beat A (also reused on Super_Strike Beat 4C!): -5.5cm heavy crater shock sink + blade-tip overshoot!
     dR_ul_hold, dp_ul_hold = make_combat_action_pose(
-        dp_offset_185=[0.025, -0.315, 0.17],
+        dp_offset_185=[0.030, -0.330, 0.175],
         ank_l_off_185=[0.04, 0.0, 0.44], ank_r_off_185=[-0.04, 0.01, -0.36],
-        yaw_deg=-35.0, pitch_deg=33.0, pelvis_yaw_deg=-12.0, torso_roll_deg=10.0, head_yaw_deg=20.0, head_pitch_deg=-15.0,
-        wpn_rel_sp3_185=[0.14, -0.25, 0.38], y_blade=[0.44, -0.56, 0.70], x_edge=[0.16, 0.78, 0.60],
-        pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.36, -0.06, 0.14], pole_l=[0.88, -0.30, -0.25], rear_foot_pitch_deg=14.0,
+        yaw_deg=-38.0, pitch_deg=34.0, pelvis_yaw_deg=-18.0, torso_roll_deg=12.0, head_yaw_deg=24.0, head_pitch_deg=-15.0,
+        wpn_rel_sp3_185=[0.15, -0.26, 0.37], y_blade=[0.44, -0.58, 0.68], x_edge=[0.16, 0.78, 0.60],
+        pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.42, -0.08, 0.10], pole_l=[0.78, -0.46, -0.34], rear_foot_pitch_deg=14.0,
     )
     dR_ul_recov, dp_ul_recov = make_combat_action_pose(
         dp_offset_185=[0.006, -0.034, 0.028],
@@ -6187,22 +6294,23 @@ def synthesize_v5_diegetic_clips_for_slug(
     )
     out_clips["v5_combo_finish_ultra"] = bake_keyframed_clip(1.62, [
         (0.00, dR_cmb0, dp_cmb0),
-        (0.28, dR_ul_coil, dp_ul_coil),
-        (0.60, dR_ul_air, dp_ul_air),
-        (0.86, dR_ul_slam, dp_ul_slam),
+        (0.24, dR_ul_coil, dp_ul_coil),
+        (0.515, dR_ul_air, dp_ul_air),
+        (0.610, dR_ul_air_hold, dp_ul_air_hold),    # 95ms airborne Skybreaker apex silhouette hold!
+        (0.86, dR_ul_slam, dp_ul_slam),             # Explosive crater execution slam!
         (1.00, dR_ul_hold, dp_ul_hold),
         (1.24, dR_ul_recov, dp_ul_recov),
         (1.45, dR_fin_exhale, dp_fin_exhale),
         (1.62, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # 12. `Super_Strike` (`2.10s` Multi-Beat IB1 Ultimate Flurry -> `360°` Tornado Spin-Step Coil -> Skybreaker Meteor Cleave!)
+    # 12. `Super_Strike` (`2.12s` Multi-Beat Martial Ultimate Flurry -> `360°` Tornado Spin -> `85ms` Apex Hang Skybreaker!)
     dR_ss_rev, dp_ss_rev = make_combat_action_pose(
-        dp_offset_185=[-0.04, -0.22, 0.12],
+        dp_offset_185=[-0.04, -0.24, 0.12],
         ank_l_off_185=[0.03, 0.0, 0.34], ank_r_off_185=[-0.03, 0.0, -0.32],
-        yaw_deg=42.0, pitch_deg=18.0, pelvis_yaw_deg=18.0, torso_roll_deg=-9.0, head_yaw_deg=-24.0,
-        wpn_rel_sp3_185=[0.24, 0.12, 0.30], y_blade=[0.76, 0.38, 0.52], x_edge=[0.52, -0.18, -0.83],
-        pole_r=[-0.72, -0.45, 0.42], shd_rel_sp3_185=[0.38, -0.08, 0.12], rear_foot_pitch_deg=10.0,
+        yaw_deg=42.0, pitch_deg=18.0, pelvis_yaw_deg=21.0, torso_roll_deg=-11.0, head_yaw_deg=-26.0,
+        wpn_rel_sp3_185=[0.26, 0.12, 0.30], y_blade=[0.78, 0.38, 0.50], x_edge=[0.52, -0.18, -0.83],
+        pole_r=[-0.72, -0.45, 0.42], shd_rel_sp3_185=[0.40, -0.08, 0.12], rear_foot_pitch_deg=10.0,
     )
     dR_ss_spin1, dp_ss_spin1 = make_combat_action_pose(
         dp_offset_185=[0.02, 0.10, 0.06],
@@ -6218,17 +6326,19 @@ def synthesize_v5_diegetic_clips_for_slug(
         wpn_rel_sp3_185=[0.20, 0.26, 0.28], y_blade=[0.66, 0.44, 0.61], x_edge=[-0.64, 0.14, 0.75],
         pole_r=[-0.86, 0.05, 0.36], shd_rel_sp3_185=[0.36, 0.10, 0.22],
     )
-    out_clips["v5_super_strike"] = bake_keyframed_clip(2.10, [
+    out_clips["v5_super_strike"] = bake_keyframed_clip(2.12, [
         (0.00, dR_cmb0, dp_cmb0),
-        (0.18, dR_hu_coil, dp_hu_coil),
-        (0.40, dR_hu_hit, dp_hu_hit),         # Beat 1: Explosive Left->Right power cleave
-        (0.64, dR_ss_rev, dp_ss_rev),         # Beat 2: Whip-fast Right->Left cross cleave
-        (0.88, dR_ss_spin1, dp_ss_spin1),     # Beat 3A: 360° Tornado Spin-Step Coil (42°+ hip-shoulder torque!)
-        (1.12, dR_ss_spin2, dp_ss_spin2),     # Beat 3B: Rising Vortex Spin into Skybreaker Launch
-        (1.36, dR_ul_air, dp_ul_air),         # Beat 4A: +36cm Airborne Skybreaker Leap
-        (1.62, dR_ul_slam, dp_ul_slam),       # Beat 4B: -26cm Meteor Crater Execution Impact
-        (1.80, dR_ul_hold, dp_ul_hold),
-        (2.10, dR_cmb0, dp_cmb0),
+        (0.14, dR_hu_coil, dp_hu_coil),
+        (0.225, dR_hu_coil_hold, dp_hu_coil_hold),  # 85ms Beat-1 chambered coil!
+        (0.41, dR_hu_hit, dp_hu_hit),               # Beat 1: Explosive 61° torsion L2R cleave
+        (0.65, dR_ss_rev, dp_ss_rev),               # Beat 2: Whip-fast 63° torsion R2L cross cleave
+        (0.89, dR_ss_spin1, dp_ss_spin1),           # Beat 3A: 360° Tornado Spin-Step Coil
+        (1.13, dR_ss_spin2, dp_ss_spin2),           # Beat 3B: Rising Vortex Spin into Skybreaker Launch
+        (1.33, dR_ul_air, dp_ul_air),               # Beat 4A: +38cm Airborne Skybreaker Leap
+        (1.415, dR_ul_air_hold, dp_ul_air_hold),    # 85ms Skybreaker apex hang!
+        (1.65, dR_ul_slam, dp_ul_slam),             # Beat 4B: -29cm Meteor Crater Execution Impact
+        (1.82, dR_ul_hold, dp_ul_hold),
+        (2.12, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
     # 13. `Super_Activation` (`1.55s` Power Gather Crouch -> Chest-Open Skyward Infinity Blade Roar!)
@@ -6426,20 +6536,27 @@ def synthesize_v5_diegetic_clips_for_slug(
     ], preserve_pelvis_xz=True)
     out_clips["v5_mech_idle_combat"] = out_clips["v5_giant_idle_combat"]
 
-    # 19A. `Giant_Overhead_Smash` (`1.75s` — `-22cm` Knee Coil + `+38°` Windup -> `0.16s` Weapon-Buried-in-Stone Pause -> Wrench!)
+    # 19A. `Giant_Overhead_Smash` (`1.75s` — `-24cm` Knee Coil + `58°` Torsion & `95ms` Chamber Hold -> `0.18s` Buried Pause -> Wrench!)
     dR_go_coil, dp_go_coil = make_combat_action_pose(
-        dp_offset_185=[-0.02, -0.22, -0.10],
+        dp_offset_185=[-0.02, -0.24, -0.10],
         ank_l_off_185=[0.04, 0.06, 0.26], ank_r_off_185=[-0.06, 0.0, -0.30],
-        yaw_deg=38.0, pitch_deg=-18.0, pelvis_yaw_deg=14.0, head_pitch_deg=14.0,
-        wpn_rel_sp3_185=[-0.18, 0.46, -0.06], y_blade=[-0.18, 0.74, -0.65], x_edge=[0.16, 0.65, 0.74],
-        pole_r=[-0.84, 0.08, 0.50], shd_rel_sp3_185=[0.10, 0.36, 0.08], pole_l=[0.84, 0.05, 0.45],
+        yaw_deg=39.0, pitch_deg=-20.0, pelvis_yaw_deg=18.0, head_pitch_deg=15.0,
+        wpn_rel_sp3_185=[-0.18, 0.48, -0.08], y_blade=[-0.18, 0.72, -0.67], x_edge=[0.16, 0.67, 0.72],
+        pole_r=[-0.84, 0.08, 0.50], shd_rel_sp3_185=[0.14, 0.36, 0.10], pole_l=[0.84, 0.05, 0.45],
+    )
+    dR_go_coil_hold, dp_go_coil_hold = make_combat_action_pose(
+        dp_offset_185=[-0.02, -0.25, -0.11],
+        ank_l_off_185=[0.04, 0.065, 0.27], ank_r_off_185=[-0.06, 0.0, -0.30],
+        yaw_deg=41.0, pitch_deg=-22.0, pelvis_yaw_deg=19.0, head_pitch_deg=16.0,
+        wpn_rel_sp3_185=[-0.17, 0.50, -0.09], y_blade=[-0.18, 0.70, -0.69], x_edge=[0.16, 0.69, 0.70],
+        pole_r=[-0.84, 0.10, 0.50], shd_rel_sp3_185=[0.14, 0.38, 0.10], pole_l=[0.84, 0.05, 0.45],
     )
     dR_go_buried, dp_go_buried = make_combat_action_pose(
-        dp_offset_185=[0.02, -0.28, 0.16],
+        dp_offset_185=[0.02, -0.30, 0.17],
         ank_l_off_185=[0.06, 0.0, 0.42], ank_r_off_185=[-0.06, 0.0, -0.36],
-        yaw_deg=-22.0, pitch_deg=34.0, pelvis_yaw_deg=-10.0, torso_roll_deg=8.0, head_pitch_deg=-14.0,
-        wpn_rel_sp3_185=[0.02, -0.28, 0.38], y_blade=[0.12, -0.58, 0.80], x_edge=[0.14, 0.80, 0.58],
-        pole_r=[-0.85, -0.28, 0.25], shd_rel_sp3_185=[0.18, -0.20, 0.34], pole_l=[0.85, -0.28, 0.25], rear_foot_pitch_deg=14.0,
+        yaw_deg=-26.0, pitch_deg=35.0, pelvis_yaw_deg=-14.0, torso_roll_deg=9.0, head_pitch_deg=-15.0,
+        wpn_rel_sp3_185=[0.04, -0.29, 0.38], y_blade=[0.14, -0.60, 0.79], x_edge=[0.14, 0.80, 0.58],
+        pole_r=[-0.85, -0.28, 0.25], shd_rel_sp3_185=[0.38, -0.14, 0.16], pole_l=[0.85, -0.28, 0.25], rear_foot_pitch_deg=14.0,
     )
     dR_go_wrench, dp_go_wrench = make_combat_action_pose(
         dp_offset_185=[-0.02, -0.14, 0.04],
@@ -6450,33 +6567,42 @@ def synthesize_v5_diegetic_clips_for_slug(
     )
     out_clips["v5_giant_overhead_smash"] = bake_keyframed_clip(1.75, [
         (0.00, dR_cmb0, dp_cmb0),
-        (0.48, dR_go_coil, dp_go_coil),       # Heavy -22cm knee coil + 38° windup
-        (0.82, dR_go_buried, dp_go_buried),   # Seismic stone-crater impact!
-        (0.98, dR_go_buried, dp_go_buried),   # Exact 0.16s weapon-buried-in-stone pause!
-        (1.26, dR_go_wrench, dp_go_wrench),   # Violent upward wrench out of stone!
+        (0.45, dR_go_coil, dp_go_coil),
+        (0.55, dR_go_coil_hold, dp_go_coil_hold),  # 100ms colossal overhead chamber hold!
+        (0.80, dR_go_buried, dp_go_buried),        # Seismic stone-crater impact!
+        (0.98, dR_go_buried, dp_go_buried),        # Exact 0.18s weapon-buried-in-stone pause (`0.80..0.96s` < 0.02m)!
+        (1.26, dR_go_wrench, dp_go_wrench),
         (1.75, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # 19B. `Giant_Pillar_Sweep` (`1.68s` — `-22cm` Coil + `42°` Windup -> Arena-Wide Sweep -> `0.16s` Buried Pause!)
+    # 19B. `Giant_Pillar_Sweep` (`1.68s` — `-24cm` Coil + `62°` Torsion & `95ms` Chamber Hold -> Arena-Wide Sweep!)
     dR_gp_coil, dp_gp_coil = make_combat_action_pose(
-        dp_offset_185=[-0.06, -0.22, -0.08],
+        dp_offset_185=[-0.07, -0.24, -0.09],
         ank_l_off_185=[0.04, 0.05, 0.24], ank_r_off_185=[-0.06, 0.0, -0.30],
-        yaw_deg=-42.0, pitch_deg=14.0, pelvis_yaw_deg=-16.0, torso_roll_deg=8.0,
-        wpn_rel_sp3_185=[-0.44, -0.08, 0.08], y_blade=[-0.84, -0.22, -0.50], x_edge=[0.48, -0.18, -0.86],
-        pole_r=[-0.88, -0.25, -0.35], shd_rel_sp3_185=[-0.16, -0.04, 0.28],
+        yaw_deg=-41.0, pitch_deg=14.0, pelvis_yaw_deg=-21.0, torso_roll_deg=10.0,
+        wpn_rel_sp3_185=[-0.48, -0.08, 0.06], y_blade=[-0.86, -0.22, -0.46], x_edge=[0.48, -0.18, -0.86],
+        pole_r=[-0.88, -0.25, -0.35], shd_rel_sp3_185=[-0.12, -0.02, 0.30],
+    )
+    dR_gp_coil_hold, dp_gp_coil_hold = make_combat_action_pose(
+        dp_offset_185=[-0.075, -0.25, -0.095],
+        ank_l_off_185=[0.04, 0.055, 0.25], ank_r_off_185=[-0.06, 0.0, -0.30],
+        yaw_deg=-43.0, pitch_deg=15.0, pelvis_yaw_deg=-22.0, torso_roll_deg=11.0,
+        wpn_rel_sp3_185=[-0.50, -0.08, 0.05], y_blade=[-0.88, -0.22, -0.42], x_edge=[0.46, -0.18, -0.87],
+        pole_r=[-0.88, -0.25, -0.35], shd_rel_sp3_185=[-0.12, -0.02, 0.31],
     )
     dR_gp_hit, dp_gp_hit = make_combat_action_pose(
-        dp_offset_185=[0.05, -0.26, 0.16],
+        dp_offset_185=[0.06, -0.29, 0.17],
         ank_l_off_185=[0.06, 0.0, 0.42], ank_r_off_185=[-0.06, 0.0, -0.36],
-        yaw_deg=44.0, pitch_deg=26.0, pelvis_yaw_deg=16.0, torso_roll_deg=-10.0,
-        wpn_rel_sp3_185=[0.32, -0.16, 0.30], y_blade=[0.78, -0.38, 0.50], x_edge=[0.48, 0.20, -0.85],
-        pole_r=[-0.70, -0.42, 0.42], shd_rel_sp3_185=[0.40, -0.08, 0.16], rear_foot_pitch_deg=14.0,
+        yaw_deg=42.0, pitch_deg=27.0, pelvis_yaw_deg=21.0, torso_roll_deg=-12.0,
+        wpn_rel_sp3_185=[0.36, -0.16, 0.28], y_blade=[0.80, -0.38, 0.46], x_edge=[0.48, 0.20, -0.85],
+        pole_r=[-0.70, -0.42, 0.42], shd_rel_sp3_185=[0.42, -0.09, 0.12], rear_foot_pitch_deg=14.0,
     )
     out_clips["v5_giant_pillar_sweep"] = bake_keyframed_clip(1.68, [
         (0.00, dR_cmb0, dp_cmb0),
-        (0.46, dR_gp_coil, dp_gp_coil),
+        (0.38, dR_gp_coil, dp_gp_coil),
+        (0.475, dR_gp_coil_hold, dp_gp_coil_hold),  # 95ms wide backswing chamber hold!
         (0.80, dR_gp_hit, dp_gp_hit),
-        (0.96, dR_gp_hit, dp_gp_hit),         # Exact 0.16s overcommitted impact lock!
+        (0.96, dR_gp_hit, dp_gp_hit),               # Exact 0.16s overcommitted impact lock!
         (1.24, dR_go_wrench, dp_go_wrench),
         (1.68, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
@@ -6823,41 +6949,49 @@ def synthesize_v5_diegetic_clips_for_slug(
     #      `Intro_Taunt_Kuero`, `Intro_Taunt_Ealoseum`)
     # ==========================================================================
 
-    # A) `Stab_Thrust` / `Attack_Stab` (`1.38s` Coiled Two-Step Fencing Lunge -> `+46°` Hilt-Burying Twist -> Boot-Braced Rip-Out!)
+    # A) `Stab_Thrust` / `Attack_Stab` (`1.38s` Martial `56°` Hip-Chamber Hold -> Viper Lunge -> `+52°` Corkscrew Twist -> Rip-Out!)
     dR_st_coil, dp_st_coil = make_combat_action_pose(
-        dp_offset_185=[-0.03, -0.15, -0.07],
-        ank_l_off_185=[0.03, 0.06, 0.25], ank_r_off_185=[-0.04, 0.0, -0.28],
-        yaw_deg=30.0, pitch_deg=10.0, pelvis_yaw_deg=14.0, torso_roll_deg=-6.0, head_yaw_deg=-20.0,
-        wpn_rel_sp3_185=[-0.36, 0.04, 0.18], y_blade=[0.16, 0.44, 0.88], x_edge=[0.96, -0.24, -0.08],
-        pole_r=[-0.90, -0.32, -0.16], shd_rel_sp3_185=[0.28, 0.04, 0.30],
+        dp_offset_185=[-0.04, -0.18, -0.09],
+        ank_l_off_185=[0.03, 0.06, 0.26], ank_r_off_185=[-0.04, 0.0, -0.29],
+        yaw_deg=35.0, pitch_deg=11.0, pelvis_yaw_deg=20.0, torso_roll_deg=-8.0, head_yaw_deg=-24.0,
+        wpn_rel_sp3_185=[-0.40, 0.02, 0.12], y_blade=[0.16, 0.38, 0.91], x_edge=[0.96, -0.24, -0.08],
+        pole_r=[-0.90, -0.32, -0.18], shd_rel_sp3_185=[0.22, 0.06, 0.35],
+    )
+    dR_st_coil_hold, dp_st_coil_hold = make_combat_action_pose(
+        dp_offset_185=[-0.045, -0.19, -0.095],
+        ank_l_off_185=[0.03, 0.065, 0.27], ank_r_off_185=[-0.04, 0.0, -0.29],
+        yaw_deg=37.0, pitch_deg=12.0, pelvis_yaw_deg=21.0, torso_roll_deg=-9.0, head_yaw_deg=-25.0,
+        wpn_rel_sp3_185=[-0.42, 0.02, 0.10], y_blade=[0.16, 0.36, 0.92], x_edge=[0.96, -0.24, -0.08],
+        pole_r=[-0.90, -0.32, -0.18], shd_rel_sp3_185=[0.21, 0.07, 0.36],
     )
     dR_st_impale, dp_st_impale = make_combat_action_pose(
-        dp_offset_185=[0.02, -0.25, 0.20],
+        dp_offset_185=[0.025, -0.28, 0.21],
         ank_l_off_185=[0.04, 0.0, 0.46], ank_r_off_185=[-0.04, 0.0, -0.38],
-        yaw_deg=-34.0, pitch_deg=22.0, pelvis_yaw_deg=-14.0, torso_roll_deg=8.0, head_yaw_deg=24.0, head_pitch_deg=-10.0,
-        wpn_rel_sp3_185=[-0.14, 0.05, 0.44], y_blade=[0.14, 0.22, 0.96], x_edge=[0.96, -0.26, -0.08],
-        pole_r=[-0.88, -0.30, 0.18], shd_rel_sp3_185=[0.38, -0.06, 0.14], rear_foot_pitch_deg=10.0,
+        yaw_deg=-38.0, pitch_deg=24.0, pelvis_yaw_deg=-20.0, torso_roll_deg=10.0, head_yaw_deg=26.0, head_pitch_deg=-10.0,
+        wpn_rel_sp3_185=[-0.12, 0.04, 0.46], y_blade=[0.14, 0.20, 0.97], x_edge=[0.96, -0.26, -0.08],
+        pole_r=[-0.88, -0.30, 0.18], shd_rel_sp3_185=[0.42, -0.08, 0.09], pole_l=[0.78, -0.46, -0.34], rear_foot_pitch_deg=11.0,
     )
-    # Deep hilt-burying `+48°` axial wrist pronation twist around `y_blade` (`x_edge` rotates `+48°` from `[0.96, -0.26]` to `[0.42, +0.88]`!)
+    # Deep hilt-burying `+52°` axial wrist pronation twist around `y_blade`!
     dR_st_twist, dp_st_twist = make_combat_action_pose(
-        dp_offset_185=[0.03, -0.27, 0.23],
+        dp_offset_185=[0.03, -0.30, 0.23],
         ank_l_off_185=[0.04, 0.0, 0.46], ank_r_off_185=[-0.04, 0.0, -0.38],
-        yaw_deg=-38.0, pitch_deg=25.0, pelvis_yaw_deg=-16.0, torso_roll_deg=11.0, head_yaw_deg=26.0, head_pitch_deg=-12.0,
-        wpn_rel_sp3_185=[-0.12, 0.04, 0.46], y_blade=[0.14, 0.20, 0.97], x_edge=[0.42, 0.88, -0.22],
-        pole_r=[-0.86, -0.26, 0.22], shd_rel_sp3_185=[0.38, -0.08, 0.12], rear_foot_pitch_deg=10.0,
+        yaw_deg=-41.0, pitch_deg=26.0, pelvis_yaw_deg=-21.0, torso_roll_deg=12.0, head_yaw_deg=28.0, head_pitch_deg=-12.0,
+        wpn_rel_sp3_185=[-0.10, 0.03, 0.48], y_blade=[0.14, 0.18, 0.97], x_edge=[0.38, 0.90, -0.22],
+        pole_r=[-0.86, -0.26, 0.22], shd_rel_sp3_185=[0.43, -0.09, 0.08], pole_l=[0.78, -0.46, -0.34], rear_foot_pitch_deg=12.0,
     )
     dR_st_rip, dp_st_rip = make_combat_action_pose(
         dp_offset_185=[-0.02, -0.14, -0.04],
         ank_l_off_185=[0.04, 0.0, 0.34], ank_r_off_185=[-0.04, 0.0, -0.30],
-        yaw_deg=20.0, pitch_deg=-10.0, pelvis_yaw_deg=8.0, torso_roll_deg=-6.0, head_yaw_deg=-12.0, head_pitch_deg=8.0,
+        yaw_deg=22.0, pitch_deg=-10.0, pelvis_yaw_deg=10.0, torso_roll_deg=-6.0, head_yaw_deg=-14.0, head_pitch_deg=8.0,
         wpn_rel_sp3_185=[-0.38, 0.14, 0.20], y_blade=[-0.28, 0.62, 0.73], x_edge=[0.88, 0.42, 0.22],
         pole_r=[-0.90, -0.28, 0.14], shd_rel_sp3_185=[0.32, 0.02, 0.26],
     )
     out_clips["v5_stab_thrust"] = bake_keyframed_clip(1.38, [
         (0.00, dR_cmb0, dp_cmb0),
-        (0.24, dR_st_coil, dp_st_coil),
-        (0.52, dR_st_impale, dp_st_impale),
-        (0.76, dR_st_twist, dp_st_twist),
+        (0.19, dR_st_coil, dp_st_coil),
+        (0.285, dR_st_coil_hold, dp_st_coil_hold),  # 95ms coiled reverse-hip chamber hold!
+        (0.51, dR_st_impale, dp_st_impale),
+        (0.75, dR_st_twist, dp_st_twist),
         (1.02, dR_st_rip, dp_st_rip),
         (1.38, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
@@ -7405,34 +7539,41 @@ def synthesize_v5_diegetic_clips_for_slug(
         (1.38, dR_cmb0, dp_cmb0),
     ], preserve_pelvis_xz=True)
 
-    # B) `Titan_Unblockable_Sky_Cleave` (`1.62s` — Wide-Chest Coil >= 42° Torque + +18cm Rise @ 0.68s -> -28cm Execution Slam!)
+    # B) `Titan_Unblockable_Sky_Cleave` (`1.62s` — Wide-Chest `60°` Torsion + `100ms` Sky-Apex Hang @ 0.58..0.68s -> -30cm Execution Slam!)
     dR_tusc_coil, dp_tusc_coil = make_combat_action_pose(
-        dp_offset_185=[-0.04, -0.20, -0.08],
+        dp_offset_185=[-0.04, -0.22, -0.08],
         ank_l_off_185=[0.04, 0.0, 0.22], ank_r_off_185=[-0.05, 0.0, -0.28],
-        yaw_deg=36.0, pitch_deg=14.0, pelvis_yaw_deg=12.0, torso_roll_deg=-8.0, head_yaw_deg=-18.0,
-        wpn_rel_sp3_185=[-0.36, -0.10, 0.14], y_blade=[-0.58, -0.36, -0.73], x_edge=[0.20, 0.78, -0.59],
-        pole_r=[-0.88, -0.24, -0.32], shd_rel_sp3_185=[0.36, -0.08, 0.22],
+        yaw_deg=38.0, pitch_deg=15.0, pelvis_yaw_deg=18.0, torso_roll_deg=-9.0, head_yaw_deg=-20.0,
+        wpn_rel_sp3_185=[-0.38, -0.10, 0.12], y_blade=[-0.60, -0.36, -0.71], x_edge=[0.20, 0.78, -0.59],
+        pole_r=[-0.88, -0.24, -0.32], shd_rel_sp3_185=[0.30, -0.06, 0.28],
     )
     dR_tusc_apex, dp_tusc_apex = make_combat_action_pose(
-        dp_offset_185=[-0.02, 0.18, 0.02],
-        ank_l_off_185=[0.04, 0.24, 0.28], ank_r_off_185=[-0.04, 0.16, -0.22],
-        yaw_deg=44.0, pitch_deg=-24.0, pelvis_yaw_deg=-8.0, torso_roll_deg=-10.0, head_yaw_deg=-20.0, head_pitch_deg=18.0,
-        wpn_rel_sp3_185=[-0.18, 0.48, -0.08], y_blade=[-0.16, 0.78, -0.60], x_edge=[0.16, 0.60, 0.78],
+        dp_offset_185=[-0.02, 0.19, 0.02],
+        ank_l_off_185=[0.04, 0.25, 0.28], ank_r_off_185=[-0.04, 0.17, -0.22],
+        yaw_deg=42.0, pitch_deg=-25.0, pelvis_yaw_deg=16.0, torso_roll_deg=-11.0, head_yaw_deg=-22.0, head_pitch_deg=18.0,
+        wpn_rel_sp3_185=[-0.18, 0.49, -0.09], y_blade=[-0.16, 0.76, -0.63], x_edge=[0.16, 0.63, 0.76],
         pole_r=[-0.84, 0.12, 0.50], shd_rel_sp3_185=[0.46, 0.26, 0.08], pole_l=[0.88, 0.06, 0.42],
     )
+    dR_tusc_apex_hold, dp_tusc_apex_hold = make_combat_action_pose(
+        dp_offset_185=[-0.02, 0.205, 0.025],
+        ank_l_off_185=[0.04, 0.26, 0.29], ank_r_off_185=[-0.04, 0.18, -0.22],
+        yaw_deg=44.0, pitch_deg=-26.0, pelvis_yaw_deg=17.0, torso_roll_deg=-12.0, head_yaw_deg=-23.0, head_pitch_deg=19.0,
+        wpn_rel_sp3_185=[-0.17, 0.51, -0.10], y_blade=[-0.16, 0.74, -0.65], x_edge=[0.16, 0.65, 0.74],
+        pole_r=[-0.84, 0.14, 0.50], shd_rel_sp3_185=[0.47, 0.27, 0.08], pole_l=[0.88, 0.06, 0.42],
+    )
     dR_tusc_slam, dp_tusc_slam = make_combat_action_pose(
-        dp_offset_185=[0.03, -0.28, 0.18],
+        dp_offset_185=[0.035, -0.30, 0.19],
         ank_l_off_185=[0.05, 0.0, 0.45], ank_r_off_185=[-0.05, 0.0, -0.37],
-        yaw_deg=-34.0, pitch_deg=32.0, pelvis_yaw_deg=-12.0, torso_roll_deg=10.0, head_yaw_deg=20.0, head_pitch_deg=-14.0,
-        wpn_rel_sp3_185=[0.06, -0.26, 0.38], y_blade=[0.22, -0.56, 0.80], x_edge=[0.16, 0.80, 0.58],
-        pole_r=[-0.86, -0.28, 0.26], shd_rel_sp3_185=[0.38, -0.08, 0.14], rear_foot_pitch_deg=14.0,
+        yaw_deg=-38.0, pitch_deg=33.0, pelvis_yaw_deg=-18.0, torso_roll_deg=11.0, head_yaw_deg=24.0, head_pitch_deg=-15.0,
+        wpn_rel_sp3_185=[0.08, -0.27, 0.38], y_blade=[0.24, -0.58, 0.78], x_edge=[0.16, 0.80, 0.58],
+        pole_r=[-0.86, -0.28, 0.26], shd_rel_sp3_185=[0.42, -0.09, 0.11], rear_foot_pitch_deg=14.0,
     )
     dR_tusc_lock, dp_tusc_lock = make_combat_action_pose(
-        dp_offset_185=[0.03, -0.27, 0.18],
+        dp_offset_185=[0.035, -0.29, 0.19],
         ank_l_off_185=[0.05, 0.0, 0.45], ank_r_off_185=[-0.05, 0.0, -0.37],
-        yaw_deg=-36.0, pitch_deg=33.0, pelvis_yaw_deg=-13.0, torso_roll_deg=11.0, head_yaw_deg=22.0, head_pitch_deg=-15.0,
-        wpn_rel_sp3_185=[0.07, -0.27, 0.38], y_blade=[0.24, -0.58, 0.78], x_edge=[0.16, 0.79, 0.59],
-        pole_r=[-0.86, -0.28, 0.26], shd_rel_sp3_185=[0.38, -0.08, 0.14], rear_foot_pitch_deg=14.0,
+        yaw_deg=-40.0, pitch_deg=34.0, pelvis_yaw_deg=-19.0, torso_roll_deg=12.0, head_yaw_deg=25.0, head_pitch_deg=-16.0,
+        wpn_rel_sp3_185=[0.09, -0.28, 0.38], y_blade=[0.26, -0.60, 0.76], x_edge=[0.16, 0.79, 0.59],
+        pole_r=[-0.86, -0.28, 0.26], shd_rel_sp3_185=[0.42, -0.09, 0.11], rear_foot_pitch_deg=14.0,
     )
     dR_tusc_wrench, dp_tusc_wrench = make_combat_action_pose(
         dp_offset_185=[-0.01, -0.14, 0.06],
@@ -7443,8 +7584,9 @@ def synthesize_v5_diegetic_clips_for_slug(
     )
     out_clips["v5_titan_unblockable_sky_cleave"] = bake_keyframed_clip(1.62, [
         (0.00, dR_cmb0, dp_cmb0),
-        (0.34, dR_tusc_coil, dp_tusc_coil),
-        (0.68, dR_tusc_apex, dp_tusc_apex),
+        (0.30, dR_tusc_coil, dp_tusc_coil),
+        (0.58, dR_tusc_apex, dp_tusc_apex),
+        (0.68, dR_tusc_apex_hold, dp_tusc_apex_hold),  # 100ms readable sky-cleave apex hang!
         (0.98, dR_tusc_slam, dp_tusc_slam),
         (1.14, dR_tusc_lock, dp_tusc_lock),
         (1.36, dR_tusc_wrench, dp_tusc_wrench),
@@ -7772,9 +7914,25 @@ TITAN_FORGE_MAPPING: Dict[str, Dict] = {
     "titan_04": dict(slug="ashen_knight",         tint="#2A3850", strength=0.38, desat=0.18, ceramic=False, bright=0.96, contrast=1.12, metal=0.68, rough=0.80),
     "titan_05": dict(slug="armored_paladin",      tint="#9A886E", strength=0.34, desat=0.16, ceramic=False, bright=1.00, contrast=1.08, metal=0.74, rough=0.80),
     "titan_06": dict(slug="bandit_scout",         tint="#785E42", strength=0.28, desat=0.12, ceramic=False, bright=1.00, contrast=1.08, metal=0.28, rough=0.86),
-    "titan_07": dict(slug="salt_king",            tint="#DFCCA0", strength=0.40, desat=0.22, ceramic=False, bright=1.00, contrast=1.08, metal=0.58, rough=0.80),
+    "titan_07": dict(
+        slug="armored_paladin", tint="#DFCCA0", strength=0.40, desat=0.16, ceramic=False,
+        two_tone_spec=dict(
+            base_rgb=[0.56, 0.54, 0.50], crown_rgb=[0.74, 0.71, 0.65], trim_rgb=[0.76, 0.60, 0.28],
+            maille_rgb=[0.058, 0.058, 0.064], field_rough=0.29, trim_rough=0.25, rough_floor=0.24,
+            field_metal=0.88, trim_metal=0.93, warm_buckle_w=0.68, include_cuisse_rim=True,
+        ),
+        bright=1.00, contrast=1.08, metal=0.88, rough=0.30,
+    ),
     "titan_08": dict(slug="hollow_warden",        tint="#7C92B0", strength=0.38, desat=0.20, ceramic=False, bright=1.02, contrast=1.10, metal=0.72, rough=0.78),
-    "titan_09": dict(slug="goblin_warrior",       tint="#6E5A46", strength=0.28, desat=0.14, ceramic=False, bright=1.02, contrast=1.10, metal=0.38, rough=0.84),
+    "titan_09": dict(
+        slug="sentinel_prime", tint="#3A3532", strength=0.38, desat=0.20, ceramic=False,
+        two_tone_spec=dict(
+            base_rgb=[0.14, 0.145, 0.16], crown_rgb=[0.26, 0.27, 0.30], trim_rgb=[0.52, 0.39, 0.21],
+            maille_rgb=[0.048, 0.050, 0.058], field_rough=0.31, trim_rough=0.26, rough_floor=0.24,
+            field_metal=0.88, trim_metal=0.92, warm_buckle_w=0.45,
+        ),
+        bright=0.98, contrast=1.10, metal=0.88, rough=0.32,
+    ),
     "titan_10": dict(slug="armored_paladin",      tint="#386CB8", strength=0.42, desat=0.22, ceramic=False, bright=0.98, contrast=1.10, metal=0.72, rough=0.80),
     "titan_11": dict(slug="armored_paladin",      tint="#A63426", strength=0.42, desat=0.22, ceramic=False, bright=0.96, contrast=1.10, metal=0.72, rough=0.80),
     "titan_12": dict(slug="armored_paladin",      tint="#9AD0E8", strength=0.40, desat=0.22, ceramic=False, bright=1.00, contrast=1.08, metal=0.70, rough=0.78),
@@ -7872,6 +8030,13 @@ def build_single_forge_character_glb(
         V, F, J, W, sk_joints, dst_bind["name_to_idx"], dst_bind["world_bind_m"]
     )
 
+    is_siris_armor = (titan_id is None)
+    # Cycle 39 SOMA-X Heroic Anatomical Silhouette Proportion Normalizer (`1:7.8` head, `+10..18%` V-taper, muscular limbs):
+    V = build_single_forge_character_glb._somax_adapter.apply_heroic_anatomical_proportions(
+        V, J, W, sk_joints, dst_bind["name_to_idx"], dst_bind["world_bind_m"],
+        is_siris_armor=is_siris_armor, slug=slug,
+    )
+
     # Measure outer dorsal forearm vambrace radius directly from `lowerarm_l` mesh vertices for flush `ShieldMountL` (`#114` Bug 3)!
     vambrace_r: Optional[float] = None
     n2i_b = dst_bind["name_to_idx"]
@@ -7884,9 +8049,8 @@ def build_single_forge_character_glb(
             fa_m = (p_wr_m - p_el_m) / max(1e-8, float(np.linalg.norm(p_wr_m - p_el_m)))
             rel_v = V[w_ll > 0.35].astype(np.float64) - p_el_m[None, :]
             rad_v = np.linalg.norm(rel_v - np.outer(rel_v @ fa_m, fa_m), axis=1)
-            vambrace_r = float(np.clip(np.percentile(rad_v, 88), 0.050 * sf, 0.082 * sf))
+            vambrace_r = float(np.clip(np.percentile(rad_v, 88), 0.050 * sf, 0.088 * sf))
 
-    is_siris_armor = (titan_id is None)
     full_body_ymax = float(V[:, 1].max())
     if is_siris_armor:
         # Per `#114` Bug 1: Strip baked `TRELLIS.2` head/helmet above gorget collar & weld dark-maille neck plug!
@@ -7996,25 +8160,44 @@ def build_single_forge_character_glb(
     #     Cybernetic Exo-Visor Helm, Twin Shoulder Capacitor/Vent Pods & Segmented Hydraulic Sabaton Boots!
     is_raidriar = (titan_id == "titan_07" and "head" in dst_bind["name_to_idx"])
     is_zeromech = (titan_id == "titan_28" and "spine_01" in dst_bind["name_to_idx"])
-    is_darkmech = False
+    is_darkmech = (titan_id == "titan_09" and "spine_01" in dst_bind["name_to_idx"])
     custom_boss_swatch: Optional[Tuple[int, int, Dict]] = None
     swatch_64_rc: Optional[Tuple[int, int]] = None
+    boss_swatch_block_rc: Optional[Tuple[int, int]] = None
+
+    uv_occ_kits = uv_inside.copy()
+    if is_siris_armor or is_paladin_slug:
+        uv_occ_kits[964:1024, 20:88] = True  # Protect chainmail swatch on `armored_paladin` / Siris!
 
     extra_kits: List[Dict] = []
     if is_raidriar:
-        rr0, rc0, uv_gold_64 = find_empty_uv_patch_64(uv_inside, default_rc=(864, 608))
+        rr0, rc0, uv_gold_64 = find_empty_uv_patch_64(uv_occ_kits, default_rc=(864, 608))
         swatch_64_rc = (rr0, rc0)
-        extra_kits.append(build_raidriar_helio_sun_crown(V, J, W, sk_joints, dst_bind, uv_gold_64=uv_gold_64))
-    if is_zeromech:
-        zr0, zc0, uv_plate_64 = find_empty_uv_patch_64(uv_inside, default_rc=(800, 128))
+        uv_occ_kits[rr0:min(1024, rr0 + 64), rc0:min(1024, rc0 + 64)] = True
+        rb0, cb0, _, uv_bez_r, uv_aeg_r = find_empty_uv_swatch_block(uv_occ_kits)
+        boss_swatch_block_rc = (rb0, cb0)
+        extra_kits.append(build_raidriar_helio_sun_crown(
+            V, J, W, sk_joints, dst_bind, uv_gold_64=uv_gold_64, uv_bezel=uv_bez_r, uv_aegis=uv_aeg_r
+        ))
+    elif is_zeromech:
+        zr0, zc0, uv_plate_64 = find_empty_uv_patch_64(uv_occ_kits, default_rc=(800, 128))
         swatch_64_rc = (zr0, zc0)
         sp1_node = dst_bind["name_to_idx"]["spine_01"]
         sp1_slot = sk_joints.index(sp1_node) if sp1_node in sk_joints else 2
         extra_kits.append(build_zeromech_chest_plastron(sf, y_shift, sp1_slot, uv_plate_64=uv_plate_64))
         extra_kits.append(build_mech_exo_armor_kit(V, J, W, sk_joints, dst_bind, is_dark_mech=False, uv_plate_64=uv_plate_64))
+    elif is_darkmech:
+        zr0, zc0, uv_plate_64 = find_empty_uv_patch_64(uv_occ_kits, default_rc=(800, 128))
+        swatch_64_rc = (zr0, zc0)
+        uv_occ_kits[zr0:min(1024, zr0 + 64), zc0:min(1024, zc0 + 64)] = True
+        dr0, dc0, _, uv_met_d, uv_glw_d = find_empty_uv_swatch_block(uv_occ_kits)
+        boss_swatch_block_rc = (dr0, dc0)
+        extra_kits.append(build_mech_exo_armor_kit(
+            V, J, W, sk_joints, dst_bind, is_dark_mech=True, uv_plate_64=uv_plate_64, uv_metal=uv_met_d, uv_glow=uv_glw_d
+        ))
     elif titan_id in BOSS_KIT_SWATCHES and "head" in dst_bind["name_to_idx"]:
         b_cfg = BOSS_KIT_SWATCHES[titan_id]
-        br0, bc0, uvp, uvm, uvg = find_empty_uv_swatch_block(uv_inside)
+        br0, bc0, uvp, uvm, uvg = find_empty_uv_swatch_block(uv_occ_kits)
         custom_boss_swatch = (br0, bc0, b_cfg)
         if b_cfg.get("emi_hex"):
             emi_hex = b_cfg["emi_hex"]
@@ -8036,6 +8219,15 @@ def build_single_forge_character_glb(
             J = np.concatenate([J, kit["J"]], axis=0)
             W = np.concatenate([W, kit["W"]], axis=0)
             F = np.concatenate([F, kit["F"] + np.uint32(v_off)], axis=0)
+
+    # Cycle 39 Anti-Bobblehead Post-Kit Cap (`helm_width / shoulder_width <= 0.425 <= 0.44` across all 37 GLBs!):
+    if not is_siris_armor:
+        V_capped = build_single_forge_character_glb._somax_adapter.enforce_post_kit_helm_to_shoulder_cap(
+            V, J, W, sk_joints, dst_bind["name_to_idx"], max_ratio=0.425
+        )
+        if not np.array_equal(V_capped, V):
+            V = V_capped
+            N_smooth, T_vec4 = compute_welded_smooth_normals_and_tangents(V, UV, F)
 
     ibms_col = np.zeros((len(sk_joints), 16), dtype=np.float32)
     for j_slot, node_i in enumerate(sk_joints):
@@ -8168,6 +8360,7 @@ def build_single_forge_character_glb(
         custom_boss_swatch=custom_boss_swatch,
         stamp_dark_maille_swatch=(is_siris_armor or is_paladin_slug),
         swatch_64_rc=swatch_64_rc,
+        boss_swatch_block_rc=boss_swatch_block_rc,
     )
 
     bcb = BinaryChunkBuilder()
@@ -8241,7 +8434,7 @@ def build_single_forge_character_glb(
 
     local_clips_dir = FORGE_CHARS_DIR / slug / "clips"
     local_stems = {p.stem for p in local_clips_dir.glob("*.glb")} if local_clips_dir.exists() else set()
-    has_sov = len(local_stems) >= 10
+    has_sov = (len(local_stems) >= 10) and (titan_id not in ("titan_07", "titan_09"))
     clip_map = get_clip_mapping_for_rig(rig_class, has_sov, local_stems, titan_id=titan_id)
 
     unique_clip_outputs: Dict[Tuple[str, str, str], Tuple[int, Optional[Tuple[int, int]], Dict[int, int]]] = {}
@@ -8554,7 +8747,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
             min_finisher_pel_dy = min(min_finisher_pel_dy, p_dy)
             assert p_dy >= 0.14, f"{gp.name} {fin_c}: Pel_dY={p_dy:.3f}m < 0.14m (wooden legs!)"
 
-        # Cycle 38 Hard Human Biomechanical Posture Gate (`<= 40°` from downward `-Y` -> `dot >= 0.766`, 0% chicken-wing T-pose!):
+        # Cycle 39 Hard Human Biomechanical Posture (`dot >= 0.78`) & Anti-Bobblehead (`helm_w / shoulder_w <= 0.44`) Gates:
         la_l = n2i["lowerarm_l"]
         posture_clips = ["Idle_Combat", "Idle_Exploration"]
         if "Idle_Store_Portrait" in anim_durs:
@@ -8565,10 +8758,22 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
                 v_ua_w = wm_p[el_idx][:3, 3] - wm_p[sh_idx][:3, 3]
                 v_ua_w /= max(1e-8, float(np.linalg.norm(v_ua_w)))
                 down_dot = float(-v_ua_w[1])
-                assert down_dot >= 0.766, (
+                assert down_dot >= 0.78, (
                     f"{gp.name} {p_clip} upperarm_{s_lbl} chicken-wing T-pose violation: "
-                    f"dot(v_ua, -Y)={down_dot:.4f} < 0.766 ({math.degrees(math.acos(np.clip(down_dot, -1.0, 1.0))):.1f}° > 40.0°)!"
+                    f"dot(v_ua, -Y)={down_dot:.4f} < 0.78 ({math.degrees(math.acos(np.clip(down_dot, -1.0, 1.0))):.1f}° > 38.7°)!"
                 )
+        pos_chk = rgp.read_accessor(sc.gltf, sc.blob, prim0.attributes.POSITION).astype(np.float32)
+        jnames_chk = [sc.gltf.nodes[ji].name or "" for ji in sk.joints]
+        sh_slots_chk = [si for si, jn in enumerate(jnames_chk) if jn in ("clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "spine_03")]
+        hd_slots_chk = [si for si, jn in enumerate(jnames_chk) if jn == "head"]
+        if sh_slots_chk and hd_slots_chk:
+            w_sh_c = sum(np.sum(w_arr * (j_arr == s), axis=1) for s in sh_slots_chk)
+            w_hd_c = sum(np.sum(w_arr * (j_arr == s), axis=1) for s in hd_slots_chk)
+            if np.any(w_sh_c > 0.20) and np.any(w_hd_c > 0.25):
+                sh_w_c = float(pos_chk[w_sh_c > 0.20, 0].max() - pos_chk[w_sh_c > 0.20, 0].min())
+                hd_w_c = float(pos_chk[w_hd_c > 0.25, 0].max() - pos_chk[w_hd_c > 0.25, 0].min())
+                hs_ratio = hd_w_c / max(1e-5, sh_w_c)
+                assert hs_ratio <= 0.44, f"{gp.name} bobblehead violation: helm_w/shoulder_w={hs_ratio:.4f} > 0.44!"
 
     print(
         f"[build_characters Iter01] ALL 37 GLBs PASSED CYCLE 01 AUDIT: "

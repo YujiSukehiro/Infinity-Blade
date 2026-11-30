@@ -1,8 +1,8 @@
 /**
  * Infinity Blade (2010, v1.0–v1.4) — Canonical Sound Engine Module (`sound_engine.js`)
  * Re-exports `WebAudioMixer` (and `SoundEngine` alias) plus all music, ambience, material-aware
- * shield block foley (`WOOD` | `BONE` | `STEEL` | `ENERGY`), and `-20 dBFS` exploration rail
- * footstep synthesis profiles (`STONE` | `WOOD` | `DUNGEON`).
+ * shield block foley (`WOOD` | `BONE` | `STEEL` | `ENERGY`), `-20 dBFS` exploration rail
+ * footsteps (`STONE` | `WOOD` | `DUNGEON`), and Cycle 39 combat vocals/grunts/taunts.
  */
 
 export {
@@ -18,6 +18,14 @@ export {
   VOICE_DUCK_RELEASE_SEC,
   SHIELD_FOLEY_PROFILES,
   FOOTSTEP_SURFACE_PROFILES,
+  COMBAT_VOCALS_CATALOG,
+  COMBAT_VOCAL_COOLDOWNS,
+  COMBAT_VOCAL_EVENTS,
+  CombatVocalDirector,
+  HEAVY_FOLEY_CUES,
+  TITAN_VOCAL_ARCHETYPES,
+  getCombatVocalPreloadCueIds,
+  resolveTitanVocalArchetype,
   resolveIB1MusicTrack,
   resolveIB1AmbienceZone,
 } from "./webaudio_mixer.js";

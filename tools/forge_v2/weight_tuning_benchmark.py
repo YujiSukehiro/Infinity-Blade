@@ -454,27 +454,30 @@ def evaluate_visual_detail_weight_benchmark() -> Dict:
 
 def evaluate_human_posture_and_adapters() -> Dict:
     """
-    Cycle 38 Hard Human Biomechanical Posture Audit (`<= 40°` from downward `-Y` -> `dot >= 0.766`
-    on BOTH `upperarm_l` and `upperarm_r` across `Idle_Combat`, `Idle_Exploration`, and `Idle_Store_Portrait`),
-    plus 408-tensor `Kimodo-SOMA-SEED-v1.1` diffusion & Option-2 modular adapter verification!
+    Cycle 39 Hard Human Biomechanical Posture (`dot >= 0.78`), Anti-Bobblehead (`helm_w / shoulder_w <= 0.44`
+    across ALL 37 GLBs), Martial-Arts Hip-Lead + Thoracic Torsion (`48°–64°`), and 408-tensor
+    `Kimodo-SOMA-SEED-v1.1` + `SOMA-X` + `MoCapAnythingV2` verification!
     """
     from forge_v2.kimodo_diffusion_engine import load_cached_kimodo_diffused_priors
     from forge_v2.rig_and_mocap_adapter import get_option2_adapter_suite_status
 
-    sample_glbs = [
-        WORKSPACE / "public/assets/models/equipment/siris_arm_01.glb",
-        WORKSPACE / "public/assets/models/characters/titan_01.glb",
-        WORKSPACE / "public/assets/models/characters/titan_07.glb",
-        WORKSPACE / "public/assets/models/characters/titan_09.glb",
-        WORKSPACE / "public/assets/models/characters/titan_21.glb",
-        WORKSPACE / "public/assets/models/characters/titan_28.glb",
-    ]
+    all_glbs = sorted((WORKSPACE / "public/assets/models/equipment").glob("siris_arm_*.glb")) + sorted(
+        (WORKSPACE / "public/assets/models/characters").glob("titan_*.glb")
+    )
+    sample_stems = {"siris_arm_01", "siris_arm_08", "titan_01", "titan_07", "titan_09", "titan_17", "titan_21", "titan_28"}
+
     min_down_dot = 999.0
+    max_helm_to_shoulder = 0.0
+    worst_helm_actor = ""
     per_actor: Dict[str, Dict] = {}
-    for gp in sample_glbs:
+    proportion_summary: Dict[str, Dict] = {}
+
+    for gp in all_glbs:
         sc = rgp.load_scene_from_path_or_bytes(gp)
-        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
-        anim_names = {a.name for a in (sc.gltf.animations or [])}
+        g = sc.gltf
+        blob = sc.blob
+        n2i = {nd.name: i for i, nd in enumerate(g.nodes or []) if nd.name}
+        anim_names = {a.name for a in (g.animations or [])}
         ua_l, la_l = n2i["upperarm_l"], n2i["lowerarm_l"]
         ua_r, la_r = n2i["upperarm_r"], n2i["lowerarm_r"]
         clips = [c for c in ("Idle_Combat", "Idle_Exploration", "Idle_Store_Portrait") if c in anim_names]
@@ -492,15 +495,82 @@ def evaluate_human_posture_and_adapters() -> Dict:
                 "leftUpperArmAngleDeg": round(math.degrees(math.acos(np.clip(dl, -1.0, 1.0))), 2),
                 "rightUpperArmAngleDeg": round(math.degrees(math.acos(np.clip(dr, -1.0, 1.0))), 2),
             }
-        per_actor[gp.stem] = actor_res
+        if gp.stem in sample_stems:
+            per_actor[gp.stem] = actor_res
+
+        prim0 = g.meshes[0].primitives[0]
+        V = rgp.read_accessor(g, blob, prim0.attributes.POSITION)
+        J = rgp.read_accessor(g, blob, prim0.attributes.JOINTS_0).astype(int)
+        W = rgp.read_accessor(g, blob, prim0.attributes.WEIGHTS_0)
+        jnames = [g.nodes[ji].name or "" for ji in g.skins[0].joints]
+        sh_slots = [si for si, jn in enumerate(jnames) if jn in ("clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "spine_03")]
+        hd_slots = [si for si, jn in enumerate(jnames) if jn == "head"]
+        th_slots = [si for si, jn in enumerate(jnames) if jn == "thigh_l"]
+        cf_slots = [si for si, jn in enumerate(jnames) if jn == "calf_l"]
+
+        h_tot = max(0.2, float(V[:, 1].max() - V[:, 1].min()))
+        w_sh = sum(np.sum(W * (J == s), axis=1) for s in sh_slots) if sh_slots else np.zeros(len(V))
+        w_hd = sum(np.sum(W * (J == s), axis=1) for s in hd_slots) if hd_slots else np.zeros(len(V))
+        w_th = sum(np.sum(W * (J == s), axis=1) for s in th_slots) if th_slots else np.zeros(len(V))
+        w_cf = sum(np.sum(W * (J == s), axis=1) for s in cf_slots) if cf_slots else np.zeros(len(V))
+
+        sh_w = float(V[w_sh > 0.20, 0].max() - V[w_sh > 0.20, 0].min()) if np.any(w_sh > 0.20) else 0.5 * h_tot
+        hd_w = float(V[w_hd > 0.25, 0].max() - V[w_hd > 0.25, 0].min()) if np.any(w_hd > 0.25) else 0.0
+        th_w = float(V[w_th > 0.30, 0].max() - V[w_th > 0.30, 0].min()) if np.any(w_th > 0.30) else 0.0
+        cf_w = float(V[w_cf > 0.30, 0].max() - V[w_cf > 0.30, 0].min()) if np.any(w_cf > 0.30) else 0.0
+        hs_ratio = hd_w / max(1e-5, sh_w)
+        if hs_ratio > max_helm_to_shoulder:
+            max_helm_to_shoulder = hs_ratio
+            worst_helm_actor = gp.stem
+        if gp.stem in sample_stems:
+            proportion_summary[gp.stem] = {
+                "heightMeters": round(h_tot, 3),
+                "shoulderWidthFracH": round(sh_w / h_tot, 4),
+                "helmToShoulderRatio": round(hs_ratio, 4),
+                "thighWidthFracH": round(th_w / h_tot, 4),
+                "calfWidthFracH": round(cf_w / h_tot, 4),
+            }
+
+    # Measure Martial-Arts Hip-Lead + Thoracic Spine Torsion & Knee Power-Drop on Siris (`siris_arm_01.glb`)
+    siris_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public/assets/models/equipment/siris_arm_01.glb")
+    sn2i = {nd.name: i for i, nd in enumerate(siris_sc.gltf.nodes or []) if nd.name}
+    sp3_i, pel_i = sn2i["spine_03"], sn2i["pelvis"]
+
+    def measure_clip_torsion_and_drop(cname: str, dur: float) -> Dict[str, float]:
+        yaws = []
+        pel_ys = []
+        for t in np.linspace(0.0, dur, 24):
+            wm = siris_sc.evaluate_world_nodes(cname, float(t))
+            fwd_sp3 = wm[sp3_i][:3, 2]
+            yaws.append(math.degrees(math.atan2(float(fwd_sp3[0]), float(fwd_sp3[2]))))
+            pel_ys.append(float(wm[pel_i][1, 3]))
+        yaw_span = float(max(yaws) - min(yaws))
+        pel_drop = float(min(pel_ys) - pel_ys[0])
+        return {
+            "thoracicWorldYawSpanDeg": round(yaw_span, 2),
+            "kneePowerDropFromGuardMeters": round(pel_drop, 4),
+        }
+
+    martial_choreo = {
+        "Slash_L2R": measure_clip_torsion_and_drop("Slash_L2R", 1.02),
+        "Combo_Finish_Huge": measure_clip_torsion_and_drop("Combo_Finish_Huge", 1.32),
+        "Combo_Finish_Ultra": measure_clip_torsion_and_drop("Combo_Finish_Ultra", 1.62),
+        "Stab_Thrust": measure_clip_torsion_and_drop("Stab_Thrust", 1.38),
+    }
 
     diff_cached = load_cached_kimodo_diffused_priors()
     diff_meta = diff_cached["meta"] if diff_cached else {"strictTensorCount": 0}
     adapters = get_option2_adapter_suite_status()
     return {
+        "auditedGlbCount": len(all_glbs),
         "minUpperArmDownDot": round(min_down_dot, 4),
         "maxUpperArmAngleFromDownDeg": round(math.degrees(math.acos(np.clip(min_down_dot, -1.0, 1.0))), 2),
-        "passesZeroChickenWingGate": bool(min_down_dot >= 0.766),
+        "passesZeroChickenWingGate": bool(min_down_dot >= 0.78),
+        "maxHelmToShoulderRatio": round(max_helm_to_shoulder, 4),
+        "worstHelmToShoulderActor": worst_helm_actor,
+        "passesZeroBobbleheadGate": bool(max_helm_to_shoulder <= 0.44),
+        "heroicProportions": proportion_summary,
+        "martialChoreography": martial_choreo,
         "actors": per_actor,
         "kimodo408DiffusionEngine": diff_meta,
         "option2Adapters": adapters,
@@ -515,18 +585,20 @@ def run_benchmark() -> Dict:
 
     b_tuned = motion_rep["abComparison"]["B_kimodo_tuned"]
     report = {
-        "cycle": 38,
+        "cycle": 39,
         "pipeline": "forge_v2_kimodo408_somax_detailgen3d_trellis2_dinov2_weight_tuning",
         "elapsedSec": round(time.perf_counter() - t0, 3),
         "motionWeightTuning": motion_rep,
         "visualDetailWeightTuning": visual_rep,
         "humanPostureAndAdapters": posture_rep,
         "allGatesPassed": bool(
-            b_tuned["slash8OctantWorstCosine"] >= 0.96
-            and b_tuned["parry8OctantWorstCosine"] >= 0.96
+            b_tuned["slash8OctantWorstCosine"] >= 0.985
+            and b_tuned["parry8OctantWorstCosine"] >= 0.985
             and b_tuned["minSlashExcursionGainRatio"] >= 2.60
             and b_tuned["meanWhipSpeedGain"] > 1.05
             and posture_rep["passesZeroChickenWingGate"]
+            and posture_rep["passesZeroBobbleheadGate"]
+            and posture_rep["auditedGlbCount"] == 37
             and posture_rep["kimodo408DiffusionEngine"].get("strictTensorCount") == 408
             and posture_rep["option2Adapters"]["somaXAutoRig"]["cacheHit"]
             and visual_rep["dinov2LargeCacheHit"]
@@ -547,11 +619,12 @@ if __name__ == "__main__":
     print(
         f"[forge_v2_weight_tuning] DONE in {rep['elapsedSec']}s | "
         f"allGatesPassed={rep['allGatesPassed']} | "
-        f"min_ua_down_dot={hp['minUpperArmDownDot']:.4f} (max_ang={hp['maxUpperArmAngleFromDownDeg']:.1f}deg <= 40deg) | "
+        f"glbs={hp['auditedGlbCount']}/37 | "
+        f"min_ua_down_dot={hp['minUpperArmDownDot']:.4f} (>=0.78) | "
+        f"max_helm_sh_ratio={hp['maxHelmToShoulderRatio']:.4f} (<=0.44, {hp['worstHelmToShoulderActor']}) | "
         f"kimodo_tensors={hp['kimodo408DiffusionEngine'].get('strictTensorCount')} | "
-        f"min_slash_exc={bt['minSlashExcursionGainRatio']:.3f}x (mean={bt['meanSlashExcursionGainRatio']:.3f}x) | "
-        f"slash_min_cos={bt['slash8OctantWorstCosine']:.4f} | "
-        f"parry_min_cos={bt['parry8OctantWorstCosine']:.4f} | "
+        f"slash_min_cos={bt['slash8OctantWorstCosine']:.4f} (>=0.985) | "
+        f"parry_min_cos={bt['parry8OctantWorstCosine']:.4f} (>=0.985) | "
         f"visual_winner={rep['visualDetailWeightTuning']['winningCandidate']} "
         f"(+{rep['visualDetailWeightTuning']['qualityDeltaOverUntuned']} pts)"
     )

@@ -1948,7 +1948,7 @@ test('20. Cycle 37 Chamber-Preserving Windup Pacing (<=1.38x Speed Cap) & Forged
   }
 });
 
-test('21. Cycle 38 Unobstructed Full-Body Enemy Camera Framing (Siris Lower-Left [0.16..0.24], Titan Center-Right [0.52..0.58] & >=3% Silhouette Clearance)', () => {
+test('21. Cycle 39 Tight Over-The-Right-Shoulder Combat Framing (Siris Edge <=0.14, Hips Below Frustum, Titan Center [0.48..0.55] & >8% Clearance)', () => {
   const cam = new CameraChoreographer(932 / 430);
   const playerPos = [0, 0, 1.16];
   const titanPos = [0, 0, -1.16];
@@ -1971,6 +1971,7 @@ test('21. Cycle 38 Unobstructed Full-Body Enemy Camera Framing (Siris Lower-Left
   const titan = loadCombatActor('assets/models/characters/titan_01.glb', titanPos, playerPos);
 
   const sTorso = cam.projectToViewport([playerPos[0], 1.15, playerPos[2]], 932, 430);
+  const sPelvis = cam.projectToViewport([playerPos[0], 0.96, playerPos[2]], 932, 430);
   const tTorso = cam.projectToViewport([titanPos[0], 1.18, titanPos[2]], 932, 430);
   const tCrown = cam.projectToViewport([titanPos[0], 1.92, titanPos[2]], 932, 430);
   const tBoots = cam.projectToViewport([titanPos[0], 0.0, titanPos[2]], 932, 430);
@@ -1979,9 +1980,11 @@ test('21. Cycle 38 Unobstructed Full-Body Enemy Camera Framing (Siris Lower-Left
   const tNx = tTorso.x / 932;
   const crownNy = tCrown.y / 430;
   const bootsNy = tBoots.y / 430;
-  assert.ok(sNx >= 0.16 && sNx <= 0.24, `Siris must sit cleanly in lower-left [0.16..0.24], got ${sNx.toFixed(3)}`);
-  assert.ok(tNx >= 0.52 && tNx <= 0.58, `Titan must sit unobstructed in center-right [0.52..0.58], got ${tNx.toFixed(3)}`);
-  assert.ok(crownNy >= 0.12 && bootsNy <= 0.90, `Full Titan body must fit inside [0.12..0.90] vertically, got crown=${crownNy.toFixed(3)}, boots=${bootsNy.toFixed(3)}`);
+  assert.ok(sNx <= 0.14, `Siris must sit at far left over-the-shoulder edge <= 0.14, got ${sNx.toFixed(3)}`);
+  assert.ok(sPelvis.y / 430 > 1.0 && sPelvis.visible === false, `Siris pelvis/hips/legs must stay 100% below frustum, got ny=${(sPelvis.y / 430).toFixed(3)}`);
+  assert.ok(tNx >= 0.48 && tNx <= 0.55, `Titan must command center stage [0.48..0.55], got ${tNx.toFixed(3)}`);
+  assert.ok(crownNy >= 0.14 && crownNy <= 0.28, `Titan crown must sit in [0.14..0.28], got ${crownNy.toFixed(3)}`);
+  assert.ok(bootsNy >= 0.84 && bootsNy <= 0.92, `Titan boots must sit grounded in [0.84..0.92], got ${bootsNy.toFixed(3)}`);
 
   const projectBodySpanX = (inst) => {
     let minX = 9;
@@ -2000,8 +2003,8 @@ test('21. Cycle 38 Unobstructed Full-Body Enemy Camera Framing (Siris Lower-Left
   const sSpan = projectBodySpanX(siris);
   const tSpan = projectBodySpanX(titan);
   assert.ok(
-    sSpan.maxX < tSpan.minX - 0.03,
-    `Siris silhouette maxX (${sSpan.maxX.toFixed(3)}) must stay < Titan minX - 0.03 (${(tSpan.minX - 0.03).toFixed(3)})`
+    sSpan.maxX < tSpan.minX - 0.08,
+    `Siris silhouette maxX (${sSpan.maxX.toFixed(3)}) must stay < Titan minX - 0.08 (${(tSpan.minX - 0.08).toFixed(3)})`
   );
 });
 

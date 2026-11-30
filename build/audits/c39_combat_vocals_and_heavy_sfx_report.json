@@ -1,0 +1,631 @@
+{
+  "cycle": 39,
+  "elapsedSec": 275.84,
+  "device": "mps",
+  "counts": {
+    "sfx": 69,
+    "vo": 33,
+    "music": 11,
+    "totalM4a": 113
+  },
+  "heavyFoleyReForgedAndAdded": [
+    {
+      "id": "parry_clang",
+      "durationSec": 0.68,
+      "overallRmsDbfs": -14.96,
+      "postAacMaxAbsSample": 0.70978,
+      "spectralCentroidHz": 695.5,
+      "lowUnder600Pct": 35.8,
+      "mid600To2500Pct": 63.9,
+      "candidateMeta": {
+        "winningCandidate": 1,
+        "score": 101.42,
+        "centroidHz": 1359.3,
+        "lowRatio": 0.04,
+        "midRatio": 0.923,
+        "hiRatio": 0.032
+      }
+    },
+    {
+      "id": "parry_break_chord",
+      "durationSec": 0.96,
+      "overallRmsDbfs": -14.61,
+      "postAacMaxAbsSample": 0.84516,
+      "spectralCentroidHz": 635.4,
+      "lowUnder600Pct": 59.9,
+      "mid600To2500Pct": 38.5,
+      "candidateMeta": {
+        "winningCandidate": 2,
+        "score": 100.28,
+        "centroidHz": 2345.0,
+        "lowRatio": 0.232,
+        "midRatio": 0.394,
+        "hiRatio": 0.317
+      }
+    },
+    {
+      "id": "clash_lock_tick",
+      "durationSec": 0.34,
+      "overallRmsDbfs": -15.72,
+      "postAacMaxAbsSample": 0.82024,
+      "spectralCentroidHz": 1018.6,
+      "lowUnder600Pct": 17.0,
+      "mid600To2500Pct": 81.1,
+      "candidateMeta": {
+        "winningCandidate": 1,
+        "score": 100.32,
+        "centroidHz": 2594.0,
+        "lowRatio": 0.223,
+        "midRatio": 0.38,
+        "hiRatio": 0.33
+      }
+    },
+    {
+      "id": "shield_block_thud",
+      "durationSec": 0.56,
+      "overallRmsDbfs": -17.68,
+      "postAacMaxAbsSample": 0.78176,
+      "spectralCentroidHz": 411.2,
+      "lowUnder600Pct": 72.0,
+      "mid600To2500Pct": 27.4,
+      "candidateMeta": {
+        "winningCandidate": 0,
+        "score": 118.5,
+        "centroidHz": 692.9,
+        "lowRatio": 0.639,
+        "midRatio": 0.246,
+        "hiRatio": 0.063
+      }
+    },
+    {
+      "id": "shield_shatter",
+      "durationSec": 0.98,
+      "overallRmsDbfs": -18.2,
+      "postAacMaxAbsSample": 0.80193,
+      "spectralCentroidHz": 110.4,
+      "lowUnder600Pct": 99.9,
+      "mid600To2500Pct": 0.1,
+      "candidateMeta": {
+        "winningCandidate": 0,
+        "score": 84.97,
+        "centroidHz": 97.1,
+        "lowRatio": 0.674,
+        "midRatio": 0.001,
+        "hiRatio": 0.0
+      }
+    },
+    {
+      "id": "slash_whoosh",
+      "durationSec": 0.44,
+      "overallRmsDbfs": -16.24,
+      "postAacMaxAbsSample": 0.56383,
+      "spectralCentroidHz": 801.4,
+      "lowUnder600Pct": 54.6,
+      "mid600To2500Pct": 40.8,
+      "candidateMeta": {
+        "winningCandidate": 2,
+        "score": 125.77,
+        "centroidHz": 1225.9,
+        "lowRatio": 0.373,
+        "midRatio": 0.388,
+        "hiRatio": 0.05
+      }
+    },
+    {
+      "id": "titan_whoosh_light",
+      "durationSec": 0.52,
+      "overallRmsDbfs": -15.89,
+      "postAacMaxAbsSample": 0.58723,
+      "spectralCentroidHz": 460.7,
+      "lowUnder600Pct": 78.4,
+      "mid600To2500Pct": 18.3,
+      "candidateMeta": {
+        "winningCandidate": 0,
+        "score": 117.36,
+        "centroidHz": 1874.4,
+        "lowRatio": 0.349,
+        "midRatio": 0.368,
+        "hiRatio": 0.25
+      }
+    },
+    {
+      "id": "titan_whoosh_heavy",
+      "durationSec": 0.76,
+      "overallRmsDbfs": -14.94,
+      "postAacMaxAbsSample": 0.74438,
+      "spectralCentroidHz": 248.6,
+      "lowUnder600Pct": 96.9,
+      "mid600To2500Pct": 2.8,
+      "candidateMeta": {
+        "winningCandidate": 2,
+        "score": 102.37,
+        "centroidHz": 1277.0,
+        "lowRatio": 0.813,
+        "midRatio": 0.036,
+        "hiRatio": 0.151
+      }
+    },
+    {
+      "id": "hit_flesh_armor",
+      "durationSec": 0.52,
+      "overallRmsDbfs": -14.71,
+      "postAacMaxAbsSample": 0.73275,
+      "spectralCentroidHz": 974.8,
+      "lowUnder600Pct": 39.7,
+      "mid600To2500Pct": 59.7,
+      "candidateMeta": {
+        "winningCandidate": 2,
+        "score": 104.28,
+        "centroidHz": 1722.0,
+        "lowRatio": 0.18,
+        "midRatio": 0.748,
+        "hiRatio": 0.072
+      }
+    },
+    {
+      "id": "hit_huge",
+      "durationSec": 0.78,
+      "overallRmsDbfs": -15.61,
+      "postAacMaxAbsSample": 0.83587,
+      "spectralCentroidHz": 624.1,
+      "lowUnder600Pct": 25.3,
+      "mid600To2500Pct": 74.7,
+      "candidateMeta": {
+        "winningCandidate": 2,
+        "score": 123.22,
+        "centroidHz": 484.8,
+        "lowRatio": 0.389,
+        "midRatio": 0.551,
+        "hiRatio": 0.0
+      }
+    },
+    {
+      "id": "hit_mega",
+      "durationSec": 0.92,
+      "overallRmsDbfs": -13.85,
+      "postAacMaxAbsSample": 0.70485,
+      "spectralCentroidHz": 717.0,
+      "lowUnder600Pct": 44.3,
+      "mid600To2500Pct": 54.7,
+      "candidateMeta": {
+        "winningCandidate": 1,
+        "score": 122.85,
+        "centroidHz": 1539.4,
+        "lowRatio": 0.277,
+        "midRatio": 0.458,
+        "hiRatio": 0.163
+      }
+    },
+    {
+      "id": "hit_ultra",
+      "durationSec": 1.18,
+      "overallRmsDbfs": -14.23,
+      "postAacMaxAbsSample": 0.86281,
+      "spectralCentroidHz": 611.5,
+      "lowUnder600Pct": 42.6,
+      "mid600To2500Pct": 57.3,
+      "candidateMeta": {
+        "winningCandidate": 3,
+        "score": 111.05,
+        "centroidHz": 726.4,
+        "lowRatio": 0.274,
+        "midRatio": 0.71,
+        "hiRatio": 0.015
+      }
+    },
+    {
+      "id": "stab_pierce",
+      "durationSec": 0.6,
+      "overallRmsDbfs": -14.84,
+      "postAacMaxAbsSample": 0.5364,
+      "spectralCentroidHz": 602.3,
+      "lowUnder600Pct": 56.6,
+      "mid600To2500Pct": 43.2,
+      "candidateMeta": {
+        "winningCandidate": 3,
+        "score": 112.8,
+        "centroidHz": 914.8,
+        "lowRatio": 0.397,
+        "midRatio": 0.556,
+        "hiRatio": 0.045
+      }
+    },
+    {
+      "id": "lady_finger_clack",
+      "durationSec": 0.44,
+      "overallRmsDbfs": -15.68,
+      "postAacMaxAbsSample": 0.51714,
+      "spectralCentroidHz": 690.2,
+      "lowUnder600Pct": 61.6,
+      "mid600To2500Pct": 37.3,
+      "candidateMeta": {
+        "winningCandidate": 1,
+        "score": 121.5,
+        "centroidHz": 1438.9,
+        "lowRatio": 0.259,
+        "midRatio": 0.613,
+        "hiRatio": 0.082
+      }
+    },
+    {
+      "id": "shield_block_steel",
+      "durationSec": 0.58,
+      "overallRmsDbfs": -15.33,
+      "postAacMaxAbsSample": 0.78715,
+      "spectralCentroidHz": 272.0,
+      "lowUnder600Pct": 99.3,
+      "mid600To2500Pct": 0.7,
+      "candidateMeta": {
+        "winningCandidate": 0,
+        "score": 103.61,
+        "centroidHz": 1184.9,
+        "lowRatio": 0.532,
+        "midRatio": 0.301,
+        "hiRatio": 0.14
+      }
+    },
+    {
+      "id": "shield_block_wood",
+      "durationSec": 0.52,
+      "overallRmsDbfs": -15.83,
+      "postAacMaxAbsSample": 0.81671,
+      "spectralCentroidHz": 667.6,
+      "lowUnder600Pct": 59.5,
+      "mid600To2500Pct": 39.9,
+      "candidateMeta": {
+        "winningCandidate": 3,
+        "score": 118.49,
+        "centroidHz": 1162.0,
+        "lowRatio": 0.59,
+        "midRatio": 0.281,
+        "hiRatio": 0.121
+      }
+    },
+    {
+      "id": "footstep_stone",
+      "durationSec": 0.36,
+      "overallRmsDbfs": -17.9,
+      "postAacMaxAbsSample": 0.66402,
+      "spectralCentroidHz": 372.4,
+      "lowUnder600Pct": 82.0,
+      "mid600To2500Pct": 17.8,
+      "candidateMeta": {
+        "winningCandidate": 2,
+        "score": 126.58,
+        "centroidHz": 1016.0,
+        "lowRatio": 0.491,
+        "midRatio": 0.429,
+        "hiRatio": 0.056
+      }
+    },
+    {
+      "id": "footstep_wood",
+      "durationSec": 0.38,
+      "overallRmsDbfs": -17.84,
+      "postAacMaxAbsSample": 0.61266,
+      "spectralCentroidHz": 384.8,
+      "lowUnder600Pct": 84.1,
+      "mid600To2500Pct": 15.9,
+      "candidateMeta": {
+        "winningCandidate": 1,
+        "score": 97.89,
+        "centroidHz": 338.6,
+        "lowRatio": 0.869,
+        "midRatio": 0.126,
+        "hiRatio": 0.003
+      }
+    }
+  ],
+  "combatVocalsSynthesized": [
+    {
+      "id": "vox_taunt_raidriar_01",
+      "durationSec": 1.672,
+      "overallRmsDbfs": -15.3,
+      "postAacMaxAbsSample": 0.7517,
+      "spectralCentroidHz": 579.0,
+      "lowUnder600Pct": 71.9,
+      "mid600To2500Pct": 27.2,
+      "kind": "spoken_taunt",
+      "transcript": "Kneel before the God King!",
+      "asrTranscript": "",
+      "wer": 0.15
+    },
+    {
+      "id": "vox_taunt_raidriar_02",
+      "durationSec": 1.76,
+      "overallRmsDbfs": -16.12,
+      "postAacMaxAbsSample": 0.67975,
+      "spectralCentroidHz": 747.5,
+      "lowUnder600Pct": 75.7,
+      "mid600To2500Pct": 17.2,
+      "kind": "spoken_taunt",
+      "transcript": "Your bloodline ends here!",
+      "asrTranscript": "",
+      "wer": 0.15
+    },
+    {
+      "id": "vox_taunt_raidriar_03",
+      "durationSec": 1.631,
+      "overallRmsDbfs": -15.81,
+      "postAacMaxAbsSample": 0.75084,
+      "spectralCentroidHz": 304.1,
+      "lowUnder600Pct": 94.6,
+      "mid600To2500Pct": 5.4,
+      "kind": "spoken_taunt",
+      "transcript": "Predictable, mortal!",
+      "asrTranscript": "",
+      "wer": 0.15
+    },
+    {
+      "id": "vox_taunt_raidriar_04",
+      "durationSec": 2.001,
+      "overallRmsDbfs": -15.09,
+      "postAacMaxAbsSample": 0.74712,
+      "spectralCentroidHz": 303.0,
+      "lowUnder600Pct": 95.9,
+      "mid600To2500Pct": 3.5,
+      "kind": "spoken_taunt",
+      "transcript": "Face the Infinity Blade!",
+      "asrTranscript": "",
+      "wer": 0.15
+    },
+    {
+      "id": "vox_taunt_knight_01",
+      "durationSec": 1.376,
+      "overallRmsDbfs": -14.89,
+      "postAacMaxAbsSample": 0.72522,
+      "spectralCentroidHz": 490.9,
+      "lowUnder600Pct": 91.4,
+      "mid600To2500Pct": 3.0,
+      "kind": "spoken_taunt",
+      "transcript": "Show me your steel!",
+      "asrTranscript": "",
+      "wer": 0.15
+    },
+    {
+      "id": "vox_taunt_knight_02",
+      "durationSec": 2.019,
+      "overallRmsDbfs": -15.02,
+      "postAacMaxAbsSample": 0.74526,
+      "spectralCentroidHz": 454.8,
+      "lowUnder600Pct": 88.5,
+      "mid600To2500Pct": 11.1,
+      "kind": "spoken_taunt",
+      "transcript": "Is that all you carry, mortal?",
+      "asrTranscript": "",
+      "wer": 0.15
+    },
+    {
+      "id": "vox_taunt_knight_03",
+      "durationSec": 1.814,
+      "overallRmsDbfs": -15.02,
+      "postAacMaxAbsSample": 0.73968,
+      "spectralCentroidHz": 430.0,
+      "lowUnder600Pct": 90.0,
+      "mid600To2500Pct": 8.0,
+      "kind": "spoken_taunt",
+      "transcript": "You cannot break the Deathless!",
+      "asrTranscript": "",
+      "wer": 0.15
+    },
+    {
+      "id": "vox_taunt_knight_04",
+      "durationSec": 1.158,
+      "overallRmsDbfs": -15.19,
+      "postAacMaxAbsSample": 0.74919,
+      "spectralCentroidHz": 402.7,
+      "lowUnder600Pct": 91.6,
+      "mid600To2500Pct": 7.7,
+      "kind": "spoken_taunt",
+      "transcript": "Stand and fight!",
+      "asrTranscript": "",
+      "wer": 0.15
+    },
+    {
+      "id": "vox_taunt_brute_01",
+      "durationSec": 2.37,
+      "overallRmsDbfs": -15.31,
+      "postAacMaxAbsSample": 0.74608,
+      "spectralCentroidHz": 362.4,
+      "lowUnder600Pct": 88.5,
+      "mid600To2500Pct": 10.1,
+      "kind": "spoken_taunt",
+      "transcript": "I will crush your bones!",
+      "asrTranscript": "",
+      "wer": 0.15
+    },
+    {
+      "id": "vox_taunt_brute_02",
+      "durationSec": 1.508,
+      "overallRmsDbfs": -15.19,
+      "postAacMaxAbsSample": 0.79056,
+      "spectralCentroidHz": 2767.2,
+      "lowUnder600Pct": 52.6,
+      "mid600To2500Pct": 4.7,
+      "kind": "spoken_taunt",
+      "transcript": "Bleed for the Citadel!",
+      "asrTranscript": "",
+      "wer": 0.15
+    },
+    {
+      "id": "vox_knight_atk_01",
+      "durationSec": 0.48,
+      "overallRmsDbfs": -15.64,
+      "postAacMaxAbsSample": 0.73546,
+      "spectralCentroidHz": 536.3,
+      "lowUnder600Pct": 57.0,
+      "mid600To2500Pct": 42.6,
+      "kind": "warrior_grunt"
+    },
+    {
+      "id": "vox_knight_atk_02",
+      "durationSec": 0.52,
+      "overallRmsDbfs": -17.12,
+      "postAacMaxAbsSample": 0.78325,
+      "spectralCentroidHz": 674.8,
+      "lowUnder600Pct": 49.7,
+      "mid600To2500Pct": 49.6,
+      "kind": "warrior_grunt"
+    },
+    {
+      "id": "vox_knight_atk_03",
+      "durationSec": 0.6,
+      "overallRmsDbfs": -15.27,
+      "postAacMaxAbsSample": 0.69366,
+      "spectralCentroidHz": 409.7,
+      "lowUnder600Pct": 77.7,
+      "mid600To2500Pct": 21.7,
+      "kind": "warrior_grunt"
+    },
+    {
+      "id": "vox_raidriar_atk_01",
+      "durationSec": 0.46,
+      "overallRmsDbfs": -15.84,
+      "postAacMaxAbsSample": 0.76459,
+      "spectralCentroidHz": 563.5,
+      "lowUnder600Pct": 64.7,
+      "mid600To2500Pct": 34.3,
+      "kind": "warrior_grunt"
+    },
+    {
+      "id": "vox_raidriar_atk_02",
+      "durationSec": 0.58,
+      "overallRmsDbfs": -15.47,
+      "postAacMaxAbsSample": 0.82148,
+      "spectralCentroidHz": 2066.2,
+      "lowUnder600Pct": 32.3,
+      "mid600To2500Pct": 22.6,
+      "kind": "warrior_grunt"
+    },
+    {
+      "id": "vox_titan_hit_01",
+      "durationSec": 0.46,
+      "overallRmsDbfs": -15.48,
+      "postAacMaxAbsSample": 0.76901,
+      "spectralCentroidHz": 575.2,
+      "lowUnder600Pct": 61.1,
+      "mid600To2500Pct": 38.3,
+      "kind": "warrior_grunt"
+    },
+    {
+      "id": "vox_titan_hit_02",
+      "durationSec": 0.5,
+      "overallRmsDbfs": -15.76,
+      "postAacMaxAbsSample": 0.83833,
+      "spectralCentroidHz": 554.4,
+      "lowUnder600Pct": 82.0,
+      "mid600To2500Pct": 17.3,
+      "kind": "warrior_grunt"
+    },
+    {
+      "id": "vox_titan_hit_03",
+      "durationSec": 0.52,
+      "overallRmsDbfs": -15.27,
+      "postAacMaxAbsSample": 0.7252,
+      "spectralCentroidHz": 448.0,
+      "lowUnder600Pct": 81.5,
+      "mid600To2500Pct": 17.5,
+      "kind": "warrior_grunt"
+    },
+    {
+      "id": "vox_titan_stagger_01",
+      "durationSec": 0.74,
+      "overallRmsDbfs": -15.35,
+      "postAacMaxAbsSample": 0.80817,
+      "spectralCentroidHz": 1510.1,
+      "lowUnder600Pct": 57.1,
+      "mid600To2500Pct": 16.6,
+      "kind": "warrior_grunt"
+    },
+    {
+      "id": "vox_siris_atk_01",
+      "durationSec": 0.42,
+      "overallRmsDbfs": -15.72,
+      "postAacMaxAbsSample": 0.86478,
+      "spectralCentroidHz": 777.2,
+      "lowUnder600Pct": 48.2,
+      "mid600To2500Pct": 46.4,
+      "kind": "warrior_grunt"
+    },
+    {
+      "id": "vox_siris_atk_02",
+      "durationSec": 0.5,
+      "overallRmsDbfs": -15.41,
+      "postAacMaxAbsSample": 0.75322,
+      "spectralCentroidHz": 811.0,
+      "lowUnder600Pct": 73.3,
+      "mid600To2500Pct": 19.7,
+      "kind": "warrior_grunt"
+    },
+    {
+      "id": "vox_siris_hit_01",
+      "durationSec": 0.45,
+      "overallRmsDbfs": -15.34,
+      "postAacMaxAbsSample": 0.77378,
+      "spectralCentroidHz": 604.9,
+      "lowUnder600Pct": 46.1,
+      "mid600To2500Pct": 53.5,
+      "kind": "warrior_grunt"
+    },
+    {
+      "id": "vox_siris_hit_02",
+      "durationSec": 0.56,
+      "overallRmsDbfs": -15.63,
+      "postAacMaxAbsSample": 0.79388,
+      "spectralCentroidHz": 551.5,
+      "lowUnder600Pct": 75.3,
+      "mid600To2500Pct": 24.5,
+      "kind": "warrior_grunt"
+    },
+    {
+      "id": "vox_monster_roar_01",
+      "durationSec": 0.78,
+      "overallRmsDbfs": -14.55,
+      "postAacMaxAbsSample": 0.71866,
+      "spectralCentroidHz": 192.5,
+      "lowUnder600Pct": 99.5,
+      "mid600To2500Pct": 0.0,
+      "kind": "monster_mech_roar"
+    },
+    {
+      "id": "vox_monster_roar_02",
+      "durationSec": 0.92,
+      "overallRmsDbfs": -14.69,
+      "postAacMaxAbsSample": 0.76859,
+      "spectralCentroidHz": 1541.7,
+      "lowUnder600Pct": 39.0,
+      "mid600To2500Pct": 34.1,
+      "kind": "monster_mech_roar"
+    },
+    {
+      "id": "vox_monster_hit_01",
+      "durationSec": 0.64,
+      "overallRmsDbfs": -14.46,
+      "postAacMaxAbsSample": 0.65357,
+      "spectralCentroidHz": 361.3,
+      "lowUnder600Pct": 95.6,
+      "mid600To2500Pct": 3.0,
+      "kind": "monster_mech_roar"
+    },
+    {
+      "id": "vox_monster_hit_02",
+      "durationSec": 0.82,
+      "overallRmsDbfs": -14.47,
+      "postAacMaxAbsSample": 0.73413,
+      "spectralCentroidHz": 1924.1,
+      "lowUnder600Pct": 5.0,
+      "mid600To2500Pct": 93.6,
+      "kind": "monster_mech_roar"
+    },
+    {
+      "id": "vox_mech_atk_01",
+      "durationSec": 0.74,
+      "overallRmsDbfs": -14.52,
+      "postAacMaxAbsSample": 0.79671,
+      "spectralCentroidHz": 2415.2,
+      "lowUnder600Pct": 11.3,
+      "mid600To2500Pct": 41.0,
+      "kind": "monster_mech_roar"
+    }
+  ]
+}

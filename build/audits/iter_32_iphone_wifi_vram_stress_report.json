@@ -18,12 +18,12 @@
   "gate1_httpsServiceWorkerAndInstall": {
     "sw": {
       "supported": true,
-      "scope": "https://127.0.0.1:49334/",
+      "scope": "https://127.0.0.1:52588/",
       "activeState": "activated",
       "hasController": true,
-      "controllerScriptURL": "https://127.0.0.1:49334/sw.js",
+      "controllerScriptURL": "https://127.0.0.1:52588/sw.js",
       "cacheKeys": [
-        "infinity-blade-ib1-pwa-v39"
+        "infinity-blade-ib1-pwa-v40"
       ]
     },
     "installStatus": {
@@ -32,17 +32,17 @@
       "swControlled": true,
       "pinnedBlobCount": 0,
       "isFullyInstalled": true,
-      "installedFiles": 538,
-      "totalFiles": 538,
-      "installedBytes": 427914629,
-      "totalBytes": 427914629,
+      "installedFiles": 570,
+      "totalFiles": 570,
+      "installedBytes": 429227386,
+      "totalBytes": 429227386,
       "percent": 100,
-      "packVersion": "ib1-ondevice-4d21ab98ce3b",
+      "packVersion": "ib1-ondevice-90236ae6b3de",
       "deviceHits": 0,
       "networkFetches": 48
     },
-    "installTotalMiB": 408.1,
-    "installElapsedSec": 1.28,
+    "installTotalMiB": 409.3,
+    "installElapsedSec": 1.25,
     "telemetryVerified": true
   },
   "gate2b_loadingAndExplorationFreeScan": {
@@ -72,26 +72,31 @@
       "rightDownDot": 0.9441
     },
     "titanArms": {
-      "leftDownDot": 0.9165,
-      "rightDownDot": 0.8629
+      "leftDownDot": 0.9476,
+      "rightDownDot": 0.9247
     },
     "scabbardHiddenInCombat": true,
     "sirisSpan": {
-      "centerNx": 0.224,
-      "minNx": 0.1744,
-      "maxNx": 0.3568,
-      "crownNy": -0.0295,
-      "bootsNy": 1.3527
+      "centerNx": -0.0523,
+      "pelvisNy": 1.3912,
+      "pelvisVisible": false,
+      "minNx": -0.0468,
+      "maxNx": 0.344,
+      "crownNy": -1.012,
+      "bootsNy": 2.7731
     },
     "titanSpan": {
-      "centerNx": 0.5544,
-      "minNx": 0.4714,
-      "maxNx": 0.5973,
-      "crownNy": 0.275,
-      "bootsNy": 0.8652
+      "centerNx": 0.5197,
+      "pelvisNy": 0.5598,
+      "pelvisVisible": true,
+      "minNx": 0.4492,
+      "maxNx": 0.5771,
+      "crownNy": 0.1897,
+      "bootsNy": 0.8911
     },
-    "silhouetteClearanceNx": 0.1146,
-    "centerSeparationNx": 0.1976
+    "silhouetteClearanceNx": 0.1052,
+    "centerSeparationNx": 0.1757,
+    "clippedWhitePixelRatio": 0
   },
   "gate2c_grandWindupAndBladeGlint": {
     "reachedWindupHold": true,
@@ -100,19 +105,25 @@
     "activeClip": "Slash_DL2UR",
     "swingDir": "DR->UL",
     "glintActive": true,
+    "has3dStrikeArc": true,
     "glintKind": "SILVER_PARRYABLE",
     "glintIntensity": 1.2625754924139438,
-    "hasTelegraphTrail": true
+    "hasTelegraphTrail": true,
+    "hudParryTelegraphActive": true,
+    "hudParryLabel": "SWIPE \u2198"
   },
   "gate2e_flashyCombatVfxBurst": {
-    "activeParticles": 178,
+    "activeParticles": 177,
     "activeShockwaves": 1,
     "ribbonVerts": 57,
-    "hasPlayerRibbon": true
+    "hasPlayerRibbon": true,
+    "clippedWhitePixelRatio": 0,
+    "combatVocalPlayed": true,
+    "combatVocalCueId": "vox_taunt_raidriar_01"
   },
   "gate2_vramByteBudget": {
-    "peakTotalMB": 122.372,
-    "peakTotalDecimalMB": 128.316,
+    "peakTotalMB": 122.008,
+    "peakTotalDecimalMB": 127.935,
     "maxPoolDedupSavedRefs": 47,
     "transitions": [
       {
@@ -133,11 +144,11 @@
         "webglTextures": 75,
         "fboBytes": 47137360,
         "textureBytes": 54291099,
-        "geometryBytes": 7353688,
+        "geometryBytes": 7355008,
         "cpuImageBitmapBytes": 0,
-        "totalBytes": 108782147,
-        "totalMB": 103.743,
-        "totalDecimalMB": 108.782,
+        "totalBytes": 108783467,
+        "totalMB": 103.744,
+        "totalDecimalMB": 108.783,
         "pooledUniqueTextures": 49,
         "totalPoolRefs": 63,
         "maxRenderPixels": 1250000
@@ -160,22 +171,22 @@
         "webglTextures": 82,
         "fboBytes": 47137360,
         "textureBytes": 63378756,
-        "geometryBytes": 17800156,
+        "geometryBytes": 17418960,
         "cpuImageBitmapBytes": 0,
-        "totalBytes": 128316272,
-        "totalMB": 122.372,
-        "totalDecimalMB": 128.316,
+        "totalBytes": 127935076,
+        "totalMB": 122.008,
+        "totalDecimalMB": 127.935,
         "pooledUniqueTextures": 54,
         "totalPoolRefs": 101,
         "maxRenderPixels": 1250000,
-        "prologueCutsceneToCombatMs": 11,
+        "prologueCutsceneToCombatMs": 10,
         "prologueContinuity": {
           "bothMountedInCutscene": true,
           "sameDarkKnightInstance": true,
           "sameRaidriarObserverInstance": true
         },
-        "programsBeforeFlash": 69,
-        "programsAfterFlash": 69,
+        "programsBeforeFlash": 80,
+        "programsAfterFlash": 80,
         "programsCompiledOnFlashDelta": 0
       },
       {
@@ -193,16 +204,16 @@
         "pinnedBlobCount": 0,
         "cachedAssets": 9,
         "evictedAssetCount": 18,
-        "webglTextures": 83,
+        "webglTextures": 84,
         "fboBytes": 47137360,
-        "textureBytes": 66174958,
-        "geometryBytes": 12987856,
+        "textureBytes": 66524483,
+        "geometryBytes": 13023232,
         "cpuImageBitmapBytes": 0,
-        "totalBytes": 126300174,
-        "totalMB": 120.449,
-        "totalDecimalMB": 126.3,
-        "pooledUniqueTextures": 56,
-        "totalPoolRefs": 89,
+        "totalBytes": 126685075,
+        "totalMB": 120.816,
+        "totalDecimalMB": 126.685,
+        "pooledUniqueTextures": 57,
+        "totalPoolRefs": 90,
         "maxRenderPixels": 1250000
       },
       {
@@ -220,16 +231,16 @@
         "pinnedBlobCount": 0,
         "cachedAssets": 9,
         "evictedAssetCount": 18,
-        "webglTextures": 83,
+        "webglTextures": 84,
         "fboBytes": 47137360,
-        "textureBytes": 66174958,
-        "geometryBytes": 12987856,
+        "textureBytes": 66524483,
+        "geometryBytes": 13023232,
         "cpuImageBitmapBytes": 0,
-        "totalBytes": 126300174,
-        "totalMB": 120.449,
-        "totalDecimalMB": 126.3,
-        "pooledUniqueTextures": 56,
-        "totalPoolRefs": 89,
+        "totalBytes": 126685075,
+        "totalMB": 120.816,
+        "totalDecimalMB": 126.685,
+        "pooledUniqueTextures": 57,
+        "totalPoolRefs": 90,
         "maxRenderPixels": 1250000
       },
       {
@@ -247,16 +258,16 @@
         "pinnedBlobCount": 0,
         "cachedAssets": 8,
         "evictedAssetCount": 22,
-        "webglTextures": 85,
+        "webglTextures": 86,
         "fboBytes": 47137360,
-        "textureBytes": 66174958,
-        "geometryBytes": 11428056,
+        "textureBytes": 66524483,
+        "geometryBytes": 11463228,
         "cpuImageBitmapBytes": 0,
-        "totalBytes": 124740374,
-        "totalMB": 118.962,
-        "totalDecimalMB": 124.74,
-        "pooledUniqueTextures": 56,
-        "totalPoolRefs": 85,
+        "totalBytes": 125125071,
+        "totalMB": 119.329,
+        "totalDecimalMB": 125.125,
+        "pooledUniqueTextures": 57,
+        "totalPoolRefs": 86,
         "maxRenderPixels": 1250000
       },
       {
@@ -277,11 +288,11 @@
         "webglTextures": 84,
         "fboBytes": 47137360,
         "textureBytes": 60582553,
-        "geometryBytes": 15292404,
+        "geometryBytes": 14899880,
         "cpuImageBitmapBytes": 0,
-        "totalBytes": 123012317,
-        "totalMB": 117.314,
-        "totalDecimalMB": 123.012,
+        "totalBytes": 122619793,
+        "totalMB": 116.939,
+        "totalDecimalMB": 122.62,
         "pooledUniqueTextures": 55,
         "totalPoolRefs": 86,
         "maxRenderPixels": 1250000
@@ -302,16 +313,16 @@
         "cachedAssets": 9,
         "evictedAssetCount": 29,
         "webglTextures": 84,
-        "programsBeforeFlash": 70,
-        "programsAfterFlash": 70,
+        "programsBeforeFlash": 80,
+        "programsAfterFlash": 80,
         "programsCompiledOnFlashDelta": 0,
         "fboBytes": 47137360,
         "textureBytes": 60582553,
-        "geometryBytes": 15292404,
+        "geometryBytes": 14899880,
         "cpuImageBitmapBytes": 0,
-        "totalBytes": 123012317,
-        "totalMB": 117.314,
-        "totalDecimalMB": 123.012,
+        "totalBytes": 122619793,
+        "totalMB": 116.939,
+        "totalDecimalMB": 122.62,
         "pooledUniqueTextures": 55,
         "totalPoolRefs": 86,
         "maxRenderPixels": 1250000
@@ -327,8 +338,8 @@
       "portraitGuardActive": true,
       "rendererPortraitPaused": true,
       "contextLostCount": 0,
-      "totalMB": 117.318,
-      "totalDecimalMB": 123.017,
+      "totalMB": 116.944,
+      "totalDecimalMB": 122.624,
       "fboBytes": 47137360,
       "drawingBufferW": 1644,
       "drawingBufferH": 758,
@@ -344,8 +355,8 @@
       "portraitGuardActive": false,
       "rendererPortraitPaused": false,
       "contextLostCount": 0,
-      "totalMB": 117.318,
-      "totalDecimalMB": 123.017,
+      "totalMB": 116.944,
+      "totalDecimalMB": 122.624,
       "fboBytes": 47137360,
       "hasGL": true,
       "drawingBufferW": 1644,
@@ -353,8 +364,8 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2489,
-      "stdLum": 0.1687,
+      "meanLum": 0.2747,
+      "stdLum": 0.1597,
       "step": "Landscape_1"
     },
     {
@@ -365,8 +376,8 @@
       "portraitGuardActive": true,
       "rendererPortraitPaused": true,
       "contextLostCount": 0,
-      "totalMB": 117.318,
-      "totalDecimalMB": 123.017,
+      "totalMB": 116.944,
+      "totalDecimalMB": 122.624,
       "fboBytes": 47137360,
       "drawingBufferW": 1644,
       "drawingBufferH": 758,
@@ -382,8 +393,8 @@
       "portraitGuardActive": false,
       "rendererPortraitPaused": false,
       "contextLostCount": 0,
-      "totalMB": 117.318,
-      "totalDecimalMB": 123.017,
+      "totalMB": 116.944,
+      "totalDecimalMB": 122.624,
       "fboBytes": 47137360,
       "hasGL": true,
       "drawingBufferW": 1644,
@@ -391,8 +402,8 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2302,
-      "stdLum": 0.1595,
+      "meanLum": 0.2604,
+      "stdLum": 0.1535,
       "step": "Landscape_2"
     }
   ],
@@ -400,12 +411,12 @@
     "explorationNode11": {
       "supported": true,
       "lostObserved": true,
-      "recoveryMs": 1049,
+      "recoveryMs": 1062,
       "phase": "EXPLORATION",
       "hasArena": true,
       "hasSiris": true,
       "contextRestoredCount": 1,
-      "totalMB": 117.314,
+      "totalMB": 116.939,
       "cpuImageBitmapBytes": 0,
       "hasGL": true,
       "drawingBufferW": 1644,
@@ -413,13 +424,13 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.3217,
-      "stdLum": 0.1989
+      "meanLum": 0.265,
+      "stdLum": 0.1494
     },
     "combatNode11": {
       "supported": true,
       "lostObserved": true,
-      "recoveryMs": 1021,
+      "recoveryMs": 1011,
       "phase": "COMBAT",
       "hasArena": true,
       "hasSiris": true,
@@ -427,7 +438,7 @@
       "hudShieldVisible": true,
       "hpPreserved": true,
       "contextRestoredCount": 2,
-      "totalMB": 115.323,
+      "totalMB": 114.949,
       "cpuImageBitmapBytes": 0,
       "hasGL": true,
       "drawingBufferW": 1644,
@@ -435,12 +446,12 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2309,
-      "stdLum": 0.1656
+      "meanLum": 0.2555,
+      "stdLum": 0.1483
     }
   },
   "gate5_blackholeCellularReload": {
-    "reloadAndStoryElapsedSec": 2.817,
+    "reloadAndStoryElapsedSec": 2.819,
     "blackholeAcceptedConnections": 2,
     "blackholeTlsHandshakes": 2,
     "blackholeRequestsSeen": [
@@ -461,8 +472,8 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2458,
-      "stdLum": 0.1568
+      "meanLum": 0.2276,
+      "stdLum": 0.1141
     },
     "audio206AndDecode": {
       "rangeStatus": 206,
