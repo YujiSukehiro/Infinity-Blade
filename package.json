@@ -15,6 +15,7 @@
     "audit:webkit": ".venv/bin/python -u tools/qa/audit_apple_webkit_iphone.py",
     "audit:wifi": ".venv/bin/python -u tools/qa/audit_iphone_wifi_and_vram_stress.py",
     "tail:iphone": "touch build/audits/live_iphone_telemetry.jsonl && tail -n 30 -f build/audits/live_iphone_telemetry.jsonl",
-    "sim:ios": "bash scripts/run_ios_simulator.sh"
+    "sim:ios": "bash scripts/run_ios_simulator.sh",
+    "tunnel": "cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8090"
   }
 }
