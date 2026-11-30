@@ -366,24 +366,24 @@ test("vfx_trails.js: 120Hz Catmull-Rom sword trails (#FF5A1F default vs #00D8FF 
   assert.equal(vfx.trails.has("siris"), false, "Expired slash ribbon samples must auto-prune");
 });
 
-test("camera_rails.js: V3.1 932x430 lower-left Siris standoff (47°/52° FOV), StorePortrait, TitanPvP, Parry hitstop & Magic 0.12x slow-mo", () => {
+test("camera_rails.js: Cycle 38 932x430 unobstructed lower-left Siris standoff (50.5°/54° FOV), StorePortrait, TitanPvP, Parry hitstop & Magic 0.12x slow-mo", () => {
   const cam = new CameraChoreographer(932 / 430);
   cam.setCombatAnchors([0, 0, 1.8], [0, 0, -2.2], { rigClass: "RIG_A_KNIGHT", titanScale: 1.0 });
   cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
-  assert.ok(Math.abs(cam.fovSpring.value - 47.0) < 1e-3);
+  assert.ok(Math.abs(cam.fovSpring.value - 50.5) < 1e-3);
 
-  // Siris torso [0, 1.15, 1.8] must frame cleanly in the lower-left (x ~ 0.24..0.36), never blocking center Titan!
+  // Siris torso [0, 1.15, 1.8] must frame cleanly in the lower-left (x ~ 0.16..0.25), never blocking center-right Titan!
   const sirisScreen = cam.projectToViewport([0, 1.15, 1.8], 932, 430);
   const titanScreen = cam.projectToViewport([0, 1.24, -2.2], 932, 430);
   const sirisNx = sirisScreen.x / 932;
   const titanNx = titanScreen.x / 932;
-  assert.ok(sirisNx > 0.20 && sirisNx < 0.37, `Expected Siris in lower-left [0.20..0.37], got ${sirisNx}`);
-  assert.ok(titanNx > 0.46 && titanNx < 0.60, `Expected Titan unobstructed near center, got ${titanNx}`);
+  assert.ok(sirisNx >= 0.15 && sirisNx <= 0.25, `Expected Siris in lower-left [0.15..0.25], got ${sirisNx}`);
+  assert.ok(titanNx >= 0.50 && titanNx <= 0.60, `Expected Titan unobstructed in center-right [0.50..0.60], got ${titanNx}`);
 
-  // Giant rig auto-widens NeutralStandoff FOV to 52° and drops to low-angle upward tilt (eye.y=0.88 -> target.y=1.95)
+  // Giant rig auto-widens NeutralStandoff FOV to 54° and drops to low-angle upward tilt (eye.y=0.92 -> target.y=1.88)
   cam.setCombatAnchors([0, 0, 2.3], [0, 0, -2.9], { rigClass: "RIG_D_GIANT", titanScale: 2.05 });
   cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
-  assert.ok(Math.abs(cam.fovSpring.value - 52.0) < 1e-3);
+  assert.ok(Math.abs(cam.fovSpring.value - 54.0) < 1e-3);
   assert.ok(cam.eye[1] < 1.0 && cam.target[1] > 1.85, "Giant/Mech camera must tilt upward from low eye height");
 
   // Full-bleed StorePortrait anchors Siris in the upper-right 58% (nx ~ 0.68)
@@ -1925,7 +1925,13 @@ test("Cycle 13: 6-Element vfx.spawnElementalHitBurst (+ isResisted steel puff), 
     "assets/models/equipment/siris_arm_04.glb"
   );
   assert.equal(knightArmorMat.userData.ibFresnelRimPolish, true);
-  assert.ok(knightArmorMat.sheen >= 0.12 && knightArmorMat.sheen <= 0.20, `Character steel armor sheen must stay moderated in [0.12, 0.20], got ${knightArmorMat.sheen}`);
+  assert.ok(
+    knightArmorMat.clearcoat >= 0.52 &&
+      knightArmorMat.anisotropy >= 0.42 &&
+      knightArmorMat.sheen >= 0.38 &&
+      knightArmorMat.envMapIntensity >= 1.35,
+    `Character armor PBR must enable hero clearcoat/anisotropy/sheen/envMapIntensity, got cc=${knightArmorMat.clearcoat}, aniso=${knightArmorMat.anisotropy}, sheen=${knightArmorMat.sheen}, env=${knightArmorMat.envMapIntensity}`
+  );
 
   // 3. Verify `vfx.spawnElementalHitBurst(worldPos, elementType, isResisted)` across all 6 canonical elements + resisted puff!
   const vfx = new SlashTrailAndParticleSystem(null);
@@ -2598,19 +2604,20 @@ test("Cycle 22: 6-Element Sword-Slash Ribbon Tinting (setWeaponTrailElement) & d
     const colAttr = playerMesh.geometry.attributes.position && playerMesh.geometry.attributes.color;
     const posAttr = playerMesh.geometry.attributes.position;
     // Head sample (end of pts) vs older tail sample (index 2): verify width taper narrows toward tail!
-    const nPts = posAttr.count / 2;
+    const stride = 3;
+    const nPts = posAttr.count / stride;
     const widthAt = (idx) =>
       Math.hypot(
-        posAttr.getX(idx * 2) - posAttr.getX(idx * 2 + 1),
-        posAttr.getY(idx * 2) - posAttr.getY(idx * 2 + 1),
-        posAttr.getZ(idx * 2) - posAttr.getZ(idx * 2 + 1)
+        posAttr.getX(idx * stride) - posAttr.getX(idx * stride + 2),
+        posAttr.getY(idx * stride) - posAttr.getY(idx * stride + 2),
+        posAttr.getZ(idx * stride) - posAttr.getZ(idx * stride + 2)
       );
     assert.ok(
       widthAt(2) < widthAt(nPts - 2),
       `Expected smooth tail width taper on ${el} ribbon: tailWidth=${widthAt(2)} vs headWidth=${widthAt(nPts - 2)}`
     );
 
-    const headIdx = (nPts - 2) * 2;
+    const headIdx = (nPts - 2) * stride;
     sampledEdgeColors[el] = [colAttr.getX(headIdx), colAttr.getY(headIdx), colAttr.getZ(headIdx)];
   }
 
@@ -2822,10 +2829,10 @@ test("Cycle 24: Diegetic 3D Back Scabbard Throat/Baldric Bracket on ChestMount a
   renderer.renderFrame(1 / 60);
   const telCombat = renderer.getBackScabbardTelemetry("player");
   assert.equal(telCombat.mounted, true);
-  assert.equal(telCombat.visible, true);
+  assert.equal(telCombat.visible, false, "Scabbard must hide cleanly during active COMBAT when sword is drawn in hand");
   assert.equal(telCombat.weaponState, "DRAWN_IN_HAND");
   assert.equal(telCombat.isWeaponStowedOnBack, false);
-  assert.equal(telCombat.isEmptyScabbardOnBack, true, "Empty scabbard throat/baldric must remain strapped on Siris's back during COMBAT");
+  assert.equal(telCombat.isEmptyScabbardOnBack, false, "No empty scabbard cylinder should protrude from Siris's back during COMBAT");
   assert.equal(telCombat.attachedWeaponCount, 1);
   assert.equal(telCombat.duplicateWeaponMeshes, 0, "Must have 0 duplicate weapon meshes in COMBAT");
 
@@ -3306,5 +3313,57 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
 
   const resTel = renderer.getResourceTelemetry();
   assert.equal(resTel.activeInstances, 0, "Expected 0 leaked instances after spine posture audit");
+  renderer.dispose();
+});
+
+test("Cycle 38: Dynamic setTitanWindupHint camera tracking, 3-band HDR weapon ribbons, 48-72 gravity-bouncing sparks (restitution 0.45) & 3D clash shockwave rings", async () => {
+  const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
+
+  // 1. Verify dynamic windup camera tracking (+2.6 deg FOV breath, +-0.20m lateral & +0.14m overhead look bias)
+  const cam = new CameraChoreographer(932 / 430);
+  cam.setCombatAnchors([0, 0, 1.16], [0, 0, -1.16], { rigClass: "RIG_A_KNIGHT", titanScale: 1.0 });
+  cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
+  const baseFov = cam.fovSpring.value;
+  const baseLookX = cam.target[0];
+  const baseLookY = cam.target[1];
+
+  cam.setTitanWindupHint({ active: true, weight: 1.0, dirX: 1.0, dirY: 1.0, phase: "WINDUP" });
+  for (let f = 0; f < 45; f += 1) cam.update(1 / 60);
+  assert.ok(Math.abs((cam.fovSpring.value - baseFov) - 2.6) < 0.08, `Expected +2.6 deg windup FOV breath, got ${cam.fovSpring.value - baseFov}`);
+  assert.ok(Math.abs((cam.target[0] - baseLookX) - 0.20) < 0.02, `Expected +0.20m lateral look tracking, got ${cam.target[0] - baseLookX}`);
+  assert.ok(Math.abs((cam.target[1] - baseLookY) - 0.14) < 0.02, `Expected +0.14m overhead look tracking, got ${cam.target[1] - baseLookY}`);
+
+  cam.setTitanWindupHint(null);
+  for (let f = 0; f < 45; f += 1) cam.update(1 / 60);
+  assert.ok(Math.abs(cam.fovSpring.value - baseFov) < 0.08);
+
+  // 2. Verify 48-72 gravity-bouncing hot-forged sparks (-9.8 m/s^2, restitution 0.45 off y=0) + 3D clash shockwave ring!
+  const vfx = new SlashTrailAndParticleSystem(null);
+  vfx.spawnParrySparks([0, 0.42, -0.5], [0, -0.6, 0.8], 60, { clashRing: true, ringRadius: 1.55, accent: "cyan" });
+  const hotSparks = vfx.particles.filter((p) => p.isHotForgedSpark);
+  assert.equal(hotSparks.length, 60, "Expected 60 hot-forged bouncing sparks");
+  assert.ok(hotSparks.every((p) => p.gravity === -9.8 && p.bounce === 0.45));
+  assert.equal(vfx.shockwaves.length, 1);
+  assert.equal(vfx.shockwaves[0].clashPlane, true, "Clash shockwave must spawn in 3D clashPlane at sword crosspoint");
+  assert.ok(Math.abs(vfx.shockwaves[0].y - 0.42) < 1e-6);
+
+  for (let s = 0; s < 32; s += 1) vfx.update(1 / 60, s / 60);
+  const bouncedCount = hotSparks.filter((p) => (p.bounceCount || 0) >= 1).length;
+  assert.ok(bouncedCount >= 8, `Expected hot-forged sparks to fall under -9.8g and bounce off y=0 stone floor (bounced=${bouncedCount})`);
+
+  // 3. Verify 3-row Dual-Band HDR Ribbon geometry (19 * 3 = 57 vertices) & trailing blade motes
+  vfx.particles.length = 0;
+  vfx.pushBladeSample("player_sword", [0, 1.0, 0.8], [0, 2.0, 0.8], 1.00, "fire");
+  vfx.pushBladeSample("player_sword", [0.3, 1.0, 0.7], [0.6, 1.9, 0.7], 1.02, "fire");
+  vfx.pushBladeSample("player_sword", [0.7, 0.9, 0.6], [1.3, 1.5, 0.6], 1.04, "fire");
+  assert.ok(vfx.particles.some((p) => p.isRibbonMote === true), "Fast blade sweep must shed trailing elemental/spark motes");
+
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
+  renderer.vfx.pushBladeSample("player_sword", [0, 1.0, 0.8], [0, 2.0, 0.8], 0.00, "fire");
+  renderer.vfx.pushBladeSample("player_sword", [0.4, 1.0, 0.7], [0.9, 1.8, 0.7], 0.02, "fire");
+  renderer.renderFrame(1 / 60);
+  const ribMesh = renderer._ribbonMeshes.get("player_sword");
+  assert.ok(ribMesh && ribMesh.visible);
+  assert.equal(ribMesh.geometry.attributes.position.count, 57, "Dual-band HDR ribbon must allocate 3 rows x 19 subdivisions = 57 vertices");
   renderer.dispose();
 });

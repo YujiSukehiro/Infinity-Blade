@@ -412,6 +412,7 @@ export class HeadlessSceneRenderer {
    spawnElementalHitBurst: () => {},
    spawnSpellCastEffect: () => {},
    spawnGroundShockwave: () => {},
+   spawnClashShockwave: () => {},
    spawnLootFountain: () => {},
    spawnClashGrindSparks: () => {},
   };
@@ -510,6 +511,7 @@ export class HeadlessSceneRenderer {
   this.hologramMode = null;
   this._weaponTrailElement = 'DEFAULT';
   this.setTitanBladeGlint(false);
+  this.camera?.setTitanWindupHint?.(null);
  }
  renderFrame(rawDt) {
   const camStep = this.camera.update(rawDt);
@@ -857,11 +859,11 @@ export function resolveCombatStandoffPositions(nodeId, rigClass = 'RIG_A_KNIGHT'
  const midX = (pRaw[0] + tRaw[0]) * 0.5;
  const midY = (pRaw[1] + tRaw[1]) * 0.5;
  const midZ = (pRaw[2] + tRaw[2]) * 0.5;
- let separation = 2.05;
+ let separation = 2.32;
  if (rigClass === 'RIG_D_GIANT' || rigClass === 'RIG_E_MECH') {
   separation = 2.75;
  } else if (rigClass === 'RIG_B_BRUTE') {
-  separation = 2.35;
+  separation = 2.52;
  }
  const signZ = pRaw[2] >= tRaw[2] ? 1.0 : -1.0;
  return {
@@ -3966,8 +3968,8 @@ export class InfinityBladeGame {
  _syncPlayerStrikeApexAndContact({
   clips,
   speed = 1.20,
-  lungeTargetM = 0.32,
-  lungeHoldSec = 0.26,
+  lungeTargetM = 0.44,
+  lungeHoldSec = 0.28,
   visualHitstopSec = 0.028,
   wpnSpec = null,
   wpnWeight = null,
@@ -4053,8 +4055,8 @@ export class InfinityBladeGame {
   const titan = this.sceneActors.titan;
   const cam = this.renderer?.camera;
   if (titan && cam) {
-   this.titanLungeSpring.target = Math.max(this.titanLungeSpring.target, 0.30);
-   this.titanLungeSpring.value = Math.max(this.titanLungeSpring.value, 0.28);
+   this.titanLungeSpring.target = Math.max(this.titanLungeSpring.target, 0.42);
+   this.titanLungeSpring.value = Math.max(this.titanLungeSpring.value, 0.38);
    const pFwd = cam.playerForward || [0, 0, -1];
    const tp = [
     this.combatTitanAnchor[0] - pFwd[0] * this.titanLungeSpring.value,
@@ -4492,12 +4494,14 @@ export class InfinityBladeGame {
       weaponId: wpnId,
      });
      playBestClip(siris, resolveParryClipCandidates(evt), { loop: false, speed: 1.20, restart: true });
+     const isInfParry = wpnWeightBanner.specialFeedback === 'INFINITY_AEGIS';
      this.renderer.vfx.spawnParrySparks(
       contactPos,
       [0, 1, 0],
-      wpnWeightBanner.specialFeedback === 'INFINITY_AEGIS' ? 46 : 36
+      isInfParry ? 60 : 52,
+      { clashRing: true, ringRadius: 1.35, accent: isInfParry ? 'cyan' : 'gold' }
      );
-     if (wpnWeightBanner.specialFeedback === 'INFINITY_AEGIS') {
+     if (isInfParry) {
       this.renderer.vfx.spawnElementalBurst(contactPos, 'infinity');
      }
      this.renderer.triggerContactFlash(contactPos);
@@ -4506,8 +4510,8 @@ export class InfinityBladeGame {
       kind: 'PARRY_SUCCESS',
       slashVector: [evt.swipeX || 0, 0],
       dirX: evt.swipeX || 0,
-      strength: 0.45 * wpnWeightBanner.cameraImpulseScale,
-      intensity: 0.45 * wpnWeightBanner.cameraImpulseScale,
+      strength: 0.52 * wpnWeightBanner.cameraImpulseScale,
+      intensity: 0.52 * wpnWeightBanner.cameraImpulseScale,
      });
     } else if (b.includes('Parry Break')) {
      tone = 'gold';
@@ -4515,12 +4519,21 @@ export class InfinityBladeGame {
       pitchScale: wpnWeightBanner.sfxPitchScale,
       weaponId: wpnId,
      });
+     const isInfBreak = wpnWeightBanner.specialFeedback === 'INFINITY_AEGIS';
      this.renderer.vfx.spawnParrySparks(
       contactPos,
       [0, 1, 0],
-      wpnWeightBanner.specialFeedback === 'INFINITY_AEGIS' ? 58 : 45
+      isInfBreak ? 72 : 64,
+      { clashRing: true, ringRadius: 1.85, accent: isInfBreak ? 'cyan' : 'gold' }
      );
-     if (wpnWeightBanner.specialFeedback === 'INFINITY_AEGIS') {
+     const breakGround = [contactPos[0], (titan?.position?.[1] ?? 0) + 0.03, contactPos[2]];
+     this._groundShockwavesTriggered += 1;
+     this.renderer?.vfx?.spawnGroundShockwave?.(breakGround, {
+      radius: 1.75,
+      color: isInfBreak ? [0.25, 0.92, 1.0] : [1.0, 0.84, 0.38],
+      count: 30,
+     });
+     if (isInfBreak) {
       this.renderer.vfx.spawnElementalBurst(contactPos, 'infinity');
      }
      this.renderer.triggerContactFlash(contactPos);
@@ -4529,8 +4542,8 @@ export class InfinityBladeGame {
       kind: 'PARRY_BREAK',
       slashVector: [evt.swipeX || 0, 0],
       dirX: evt.swipeX || 0,
-      strength: 0.85 * wpnWeightBanner.cameraImpulseScale,
-      intensity: 0.85 * wpnWeightBanner.cameraImpulseScale,
+      strength: 0.92 * wpnWeightBanner.cameraImpulseScale,
+      intensity: 0.92 * wpnWeightBanner.cameraImpulseScale,
      });
     } else if (b.includes('Dodge')) {
      tone = 'cyan';
@@ -4648,12 +4661,12 @@ export class InfinityBladeGame {
     const isDodgeCounter = Boolean(evt.isDodgeCounter);
     const tierRank = finSpec?.tierRank || evt.combo?.tierRank || 1;
     const lungeTargetM = finSpec
-     ? finSpec.lungeTargetM
+     ? finSpec.lungeTargetM + 0.14
      : isRiposte
-      ? 0.42
+      ? 0.56
       : isDodgeCounter
-       ? 0.38
-       : (evt.inSuperFlurry ? 0.38 : 0.32);
+       ? 0.52
+       : (evt.inSuperFlurry ? 0.52 : 0.44);
     const lungeHoldSec = finSpec ? finSpec.lungeHoldSec : isRiposte ? 0.32 : 0.26;
     const escalation =
      evt.escalation ||
@@ -4725,9 +4738,20 @@ export class InfinityBladeGame {
       pitchScale: 1.08 * (wpnWeight.sfxPitchScale ?? 1.0),
       weaponId: wpnId,
      });
-     this.renderer.vfx.spawnParrySparks(apexContactPos, [pan, 0.45, 0.85], 48);
+     this.renderer.vfx.spawnParrySparks(apexContactPos, [pan, 0.45, 0.85], 64, {
+      clashRing: true,
+      ringRadius: 1.65,
+      accent: 'cyan',
+     });
+     const ripGround = [apexContactPos[0], (titan?.position?.[1] ?? 0) + 0.03, apexContactPos[2]];
+     this._groundShockwavesTriggered += 1;
+     this.renderer?.vfx?.spawnGroundShockwave?.(ripGround, {
+      radius: 1.55,
+      color: [0.38, 0.92, 1.0],
+      count: 26,
+     });
      this.renderer.triggerContactFlash(apexContactPos);
-     const riposteStrength = 0.72 * (wpnWeight.cameraImpulseScale ?? 1.0);
+     const riposteStrength = 0.78 * (wpnWeight.cameraImpulseScale ?? 1.0);
      this.renderer?.camera?.triggerImpactPunch?.({
       kind: 'PARRY_RIPOSTE',
       slashVector: [slashDirX, DIR_VECTORS[evt.dir]?.y || 0],
@@ -4749,7 +4773,18 @@ export class InfinityBladeGame {
       'dodge-counter',
       { subAlert: true }
      );
-     this.renderer.vfx.spawnParrySparks(apexContactPos, [pan, 0.40, 0.80], 34);
+     this.renderer.vfx.spawnParrySparks(apexContactPos, [pan, 0.40, 0.80], 52, {
+      clashRing: true,
+      ringRadius: 1.42,
+      accent: 'cyan',
+     });
+     const dodgeGround = [apexContactPos[0], (titan?.position?.[1] ?? 0) + 0.03, apexContactPos[2]];
+     this._groundShockwavesTriggered += 1;
+     this.renderer?.vfx?.spawnGroundShockwave?.(dodgeGround, {
+      radius: 1.32,
+      color: [0.35, 0.94, 0.96],
+      count: 22,
+     });
      const dodgeCounterStrength = 0.52 * (wpnWeight.cameraImpulseScale ?? 1.0);
      this.renderer?.camera?.triggerImpactPunch?.({
       kind: 'DODGE_COUNTER',
@@ -4842,7 +4877,13 @@ export class InfinityBladeGame {
      this.renderer.vfx.spawnParrySparks(
       apexContactPos,
       [pan, 0.35, 0.85],
-      finSpec.sparkCount ?? escalation.sparkCount
+      finSpec.sparkCount ?? escalation.sparkCount,
+      {
+       clashRing: true,
+       minBurstCount: tierRank >= 3 ? 72 : tierRank === 2 ? 60 : 52,
+       ringRadius: tierRank >= 3 ? 1.95 : tierRank === 2 ? 1.62 : 1.38,
+       accent: wpnWeight.specialFeedback === 'INFINITY_AEGIS' ? 'cyan' : 'gold',
+      }
      );
      this.renderer.triggerContactFlash(apexContactPos);
      if (tierRank >= 3) {
@@ -5245,6 +5286,7 @@ export class InfinityBladeGame {
  _handlePrologueCounterComplete() {
   this.combatFSM = null;
   this.renderer?.setTitanBladeGlint?.(false);
+  this.renderer?.camera?.setTitanWindupHint?.(null);
   const res = completePrologueNormal(this.slot, this._getWorldEnchantmentTiers());
   this._notifyAchievements(res.unlockedAchievements);
   this._persist();
@@ -8014,6 +8056,9 @@ export class InfinityBladeGame {
    if (this.renderer?._bladeGlintState?.active) {
     this.renderer.setTitanBladeGlint?.(false);
    }
+   if (this.renderer?.camera?.titanWindupHint?.active) {
+    this.renderer.camera.setTitanWindupHint?.(null);
+   }
   }
   if (this.phase === 'TITLE') {
    this.renderer.camera.turntableYawDeg += dt * 10.0;
@@ -8252,6 +8297,32 @@ export class InfinityBladeGame {
     curSw?.windupPhaseSec || (curSw?.scaledWindupSec ? curSw.scaledWindupSec * 0.56 : 0) || curSw?.windupDurationSec || 0.36
    );
    const windupU = isTitanWindup && curSw ? clamp(this.combatFSM.swingElapsedSec / windupPhaseDur, 0.0, 1.0) : 0.0;
+   if ((isTitanWindup || isTitanActiveSwing) && curSw && !isTitanPvpRole) {
+    const travelKey = extractSwingTravelKey(curSw);
+    const ev = curSw.enemyVector2D || null;
+    const fallbackVec = DIR_VECTORS[DIR[travelKey] ?? 0] || { x: 0, y: -1 };
+    const evX = ev ? (ev[0] ?? 0) : (fallbackVec.x ?? 0);
+    const evY = ev ? (ev[1] ?? 0) : (fallbackVec.y ?? 0);
+    const sweepBlend = isTitanActiveSwing ? 0.85 : (-0.85 + 1.15 * windupU);
+    const hintDirX = clamp(evX * sweepBlend, -1.0, 1.0);
+    const hintDirY = clamp(
+     isTitanActiveSwing ? Math.max(0.15, evY) : Math.max(-evY, Math.abs(evY) * 0.45),
+     -1.0,
+     1.0
+    );
+    const hintWeight = isTitanActiveSwing
+     ? 1.0
+     : clamp(0.35 + 0.65 * Math.sin(Math.min(1.0, windupU * 1.25) * Math.PI * 0.5), 0.0, 1.0);
+    this.renderer?.camera?.setTitanWindupHint?.({
+     active: true,
+     weight: hintWeight,
+     dirX: hintDirX,
+     dirY: hintDirY,
+     phase: isTitanActiveSwing ? 'SWING' : 'WINDUP',
+    });
+   } else if (this.renderer?.camera?.titanWindupHint?.active) {
+    this.renderer.camera.setTitanWindupHint?.(null);
+   }
    if (isTitanWindup && curSw && !isTitanPvpRole && this.sceneActors.titan) {
     if (!this.sceneActors.titan.activeAnim || this.sceneActors.titan.animLoop) {
      const dbTitanWindup = getTitanById(this.combatFSM.titan.id);

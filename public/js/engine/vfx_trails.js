@@ -21,16 +21,17 @@ export function resolveTrailPaletteKey(rawKey) {
 }
 
 export const TRAIL_PALETTES = {
-  physical: { core: [1.0, 0.96, 0.90], edge: [1.0, 0.42, 0.14], hdrBoost: 2.6 },     // White-hot core -> #FF5A1F edge
-  infinity: { core: [0.88, 0.99, 1.0], edge: [0.0, 0.847, 1.0], hdrBoost: 3.1 },     // White-cyan core -> #00D8FF
-  fire: { core: [1.0, 0.95, 0.78], edge: [1.0, 0.42, 0.10], hdrBoost: 2.8 },
-  ice: { core: [0.95, 0.99, 1.0], edge: [0.48, 0.91, 1.0], hdrBoost: 2.6 },
-  shock: { core: [0.92, 0.96, 1.0], edge: [0.43, 0.66, 1.0], hdrBoost: 2.9 },
-  poison: { core: [0.90, 1.0, 0.80], edge: [0.43, 0.92, 0.22], hdrBoost: 2.4 },
-  light: { core: [1.0, 1.0, 0.96], edge: [1.0, 0.92, 0.58], hdrBoost: 3.1 },
-  dark: { core: [0.92, 0.45, 0.82], edge: [0.24, 0.05, 0.34], hdrBoost: 2.4 },
-  drain: { core: [1.0, 0.55, 0.65], edge: [0.85, 0.08, 0.22], hdrBoost: 2.5 },
-  rainbow: { core: [1.0, 0.95, 1.0], edge: [0.35, 0.95, 1.0], hdrBoost: 2.7, rainbow: true },
+  physical: { core: [1.0, 0.97, 0.92], edge: [1.0, 0.42, 0.14], hdrBoost: 3.0 },
+  infinity: { core: [0.92, 0.99, 1.0], edge: [0.0, 0.86, 1.0], hdrBoost: 3.4 },
+  fire: { core: [1.0, 0.97, 0.82], edge: [1.0, 0.40, 0.08], hdrBoost: 3.2 },
+  ice: { core: [0.96, 1.0, 1.0], edge: [0.36, 0.92, 1.0], hdrBoost: 3.1 },
+  shock: { core: [0.95, 0.98, 1.0], edge: [0.46, 0.58, 1.0], hdrBoost: 3.3 },
+  poison: { core: [0.92, 1.0, 0.82], edge: [0.34, 0.96, 0.20], hdrBoost: 2.9 },
+  light: { core: [1.0, 1.0, 0.96], edge: [0.42, 0.94, 0.98], hdrBoost: 3.4 },
+  dark: { core: [0.98, 0.56, 0.78], edge: [0.84, 0.10, 0.28], hdrBoost: 3.0 },
+  drain: { core: [1.0, 0.58, 0.68], edge: [0.90, 0.08, 0.22], hdrBoost: 2.9 },
+  silver_arc: { core: [0.98, 1.0, 1.0], edge: [0.52, 0.84, 1.0], hdrBoost: 3.2 },
+  rainbow: { core: [1.0, 0.96, 1.0], edge: [0.35, 0.95, 1.0], hdrBoost: 3.1, rainbow: true },
 };
 
 export const RIBBON_VS = `#version 300 es
@@ -229,7 +230,7 @@ export class SlashTrailAndParticleSystem {
     this.shockwaves = [];
     this.rainRipples = [];
     this.spellConstructs = [];
-    this.maxParticles = 640;
+    this.maxParticles = 760;
     this.maxRibbonSegments = 36;
     this._emberSpawnAccum = 0;
     this._moteSpawnAccum = 0;
@@ -335,6 +336,39 @@ export class SlashTrailAndParticleSystem {
       tip: Vec3.copy(Vec3.create(), tipPos),
       time: timeSec,
     });
+    if (trail.samples.length >= 3) {
+      const prevSample = trail.samples[trail.samples.length - 2];
+      const tipStep = Vec3.distance(prevSample.tip, tipPos);
+      if (tipStep > 0.075 && this.particles.length < this.maxParticles - 96) {
+        const pal = TRAIL_PALETTES[trail.paletteKey] || TRAIL_PALETTES.physical;
+        const f = 0.72 + Math.random() * 0.28;
+        const sx = basePos[0] + (tipPos[0] - basePos[0]) * f;
+        const sy = basePos[1] + (tipPos[1] - basePos[1]) * f;
+        const sz = basePos[2] + (tipPos[2] - basePos[2]) * f;
+        const dtStep = Math.max(0.012, timeSec - prevSample.time);
+        const tvx = ((tipPos[0] - prevSample.tip[0]) / dtStep) * 0.26 + (Math.random() - 0.5) * 1.4;
+        const tvy = ((tipPos[1] - prevSample.tip[1]) / dtStep) * 0.22 + (Math.random() - 0.3) * 1.2;
+        const tvz = ((tipPos[2] - prevSample.tip[2]) / dtStep) * 0.26 + (Math.random() - 0.5) * 1.4;
+        this._emitParticle({
+          x: sx, y: sy, z: sz,
+          px: sx, py: sy, pz: sz,
+          vx: tvx, vy: tvy, vz: tvz,
+          floorY: 0.025,
+          bounce: 0.42,
+          gravity: -6.8,
+          drag: 2.2,
+          r: (pal.core[0] * 0.45 + pal.edge[0] * 0.55) * 2.9,
+          g: (pal.core[1] * 0.45 + pal.edge[1] * 0.55) * 2.9,
+          b: (pal.core[2] * 0.45 + pal.edge[2] * 0.55) * 2.9,
+          alpha: 0.92,
+          size: 0.030 + Math.random() * 0.020,
+          isRibbonMote: true,
+          mode: 0,
+          age: 0,
+          maxLife: 0.22 + Math.random() * 0.16,
+        });
+      }
+    }
     if (trail.samples.length > 24) {
       trail.samples.shift();
     }
@@ -351,18 +385,29 @@ export class SlashTrailAndParticleSystem {
     this.particles.push(p);
   }
 
-  /**
-   * Spawns 14 long white-blue radial Parry lance streaks (`step_201_shot_4`) + hot steel sparks.
-   */
-  spawnParrySparks(pos, normal = [0, 0.5, 1], count = 36) {
-    // 1. Long radial white-hot Parry lance streaks (step_201_shot_4)
-    const lanceCount = Math.max(10, Math.round(count * 0.38));
+  spawnClashShockwave(pos = [0, 1.25, 0], { radius = 1.45, color = "#66E6FF", duration = 0.28 } = {}) {
+    return this.spawnGroundShockwave(pos, {
+      radius,
+      color,
+      count: 0,
+      duration,
+      clashPlane: true,
+    });
+  }
+
+  spawnParrySparks(pos, normal = [0, 0.5, 1], count = 48, opts = {}) {
+    const sparkTotal = Math.max(12, Math.round(Number(opts?.minBurstCount) || 0), Math.round(Number(count) || 48));
+    const lanceCount = Math.max(12, Math.round(sparkTotal * 0.38));
+    const floorY = opts?.groundY != null ? opts.groundY + 0.025 : 0.025;
+    const isCyanAccent = opts?.accent === "cyan" || opts?.accent === "infinity";
+
     for (let i = 0; i < lanceCount; i++) {
-      const ang = (i / lanceCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
-      const len = 0.24 + Math.random() * 0.22;
+      const ang = (i / lanceCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.32;
+      const len = 0.26 + Math.random() * 0.20;
       const dx = Math.cos(ang) * len;
-      const dy = Math.sin(ang) * len * 0.88;
+      const dy = Math.sin(ang) * len * 0.90;
       const dz = (Math.random() - 0.5) * 0.22;
+      const goldLance = !isCyanAccent && i % 3 === 0;
       this._emitParticle({
         x: pos[0] + dx,
         y: pos[1] + dy,
@@ -370,40 +415,58 @@ export class SlashTrailAndParticleSystem {
         px: pos[0] + dx * 0.06,
         py: pos[1] + dy * 0.06,
         pz: pos[2] + dz * 0.06,
-        vx: dx * 3.5,
-        vy: dy * 3.5,
-        vz: dz * 2.0,
+        vx: dx * 3.8,
+        vy: dy * 3.8,
+        vz: dz * 2.2,
         gravity: 0.0,
-        drag: 8.5,
+        drag: 8.2,
         keepAnchorOrigin: true,
         ox: pos[0], oy: pos[1], oz: pos[2],
-        r: 2.6, g: 2.85, b: 3.2,
-        alpha: 0.98,
-        size: 0.085 + Math.random() * 0.055,
-        mode: 2, // radial lance streak
+        r: goldLance ? 3.35 : 2.55,
+        g: goldLance ? 2.55 : 2.95,
+        b: goldLance ? 1.05 : 3.45,
+        alpha: 0.99,
+        size: 0.088 + Math.random() * 0.042,
+        mode: 2,
         age: 0,
-        maxLife: 0.16 + Math.random() * 0.09,
+        maxLife: 0.18 + Math.random() * 0.10,
       });
     }
 
-    // 2. High-velocity tangent sparks
-    for (let i = 0; i < count; i++) {
-      const speed = 3.6 + Math.random() * 7.2;
-      const vx = normal[0] * speed * 0.5 + (Math.random() - 0.5) * speed * 1.5;
-      const vy = Math.abs(normal[1]) * speed * 0.4 + Math.random() * speed * 0.95;
-      const vz = normal[2] * speed * 0.5 + (Math.random() - 0.5) * speed * 1.5;
+    // 2. Gravity-bouncing hot-forged golden & cyan steel sparks (-9.8 m/s^2 + restitution = 0.45 off y = 0!)
+    for (let i = 0; i < sparkTotal; i++) {
+      const speed = 4.2 + Math.random() * 6.8;
+      const ang = (i / sparkTotal) * Math.PI * 2 + (Math.random() - 0.5) * 0.55;
+      const isCyanSpark = isCyanAccent ? (i % 3 !== 0) : (i % 4 === 0);
+      const vx = normal[0] * speed * 0.42 + Math.cos(ang) * speed * 0.85 + (Math.random() - 0.5) * 2.2;
+      const vy = normal[1] * speed * 0.28 + (Math.random() - 0.38) * speed * 0.92;
+      const vz = normal[2] * speed * 0.42 + Math.sin(ang) * speed * 0.85 + (Math.random() - 0.5) * 2.2;
       this._emitParticle({
         x: pos[0], y: pos[1], z: pos[2],
         px: pos[0], py: pos[1], pz: pos[2],
         vx, vy, vz,
+        floorY,
+        bounce: 0.45,
+        bounceCount: 0,
         gravity: -9.8,
-        drag: 1.8,
-        r: 2.8, g: 2.05 + Math.random() * 0.55, b: 0.75 + Math.random() * 0.65,
-        alpha: 0.96,
-        size: 0.036 + Math.random() * 0.028,
+        drag: 0.85,
+        r: isCyanSpark ? 1.35 : 3.35,
+        g: isCyanSpark ? 2.92 : (2.25 + Math.random() * 0.55),
+        b: isCyanSpark ? 3.75 : (0.78 + Math.random() * 0.55),
+        alpha: 0.98,
+        size: 0.038 + Math.random() * 0.026,
+        isHotForgedSpark: true,
         mode: 0,
         age: 0,
-        maxLife: 0.18 + Math.random() * 0.18,
+        maxLife: 0.52 + Math.random() * 0.34,
+      });
+    }
+
+    if (opts?.clashRing) {
+      this.spawnClashShockwave(pos, {
+        radius: opts.ringRadius || 1.45,
+        color: isCyanAccent ? "#00E5FF" : (opts.ringColor || "#FFD466"),
+        duration: opts.ringDuration || 0.28,
       });
     }
   }
@@ -1484,19 +1547,23 @@ export class SlashTrailAndParticleSystem {
    * Spawns an expanding radial ground shockwave ring + skimming stone-spark & dust burst on `y = 0.03m`
    * for `Combo_Finish_Mega/Ultra`, `Super_Strike`, and Giant heavy slams.
    */
-  spawnGroundShockwave(pos = [0, 0, 0], { radius = 1.85, color = null, count = 32, groundY = null, duration = 0.42 } = {}) {
+  spawnGroundShockwave(pos = [0, 0, 0], { radius = 1.85, color = null, count = 32, groundY = null, duration = 0.42, clashPlane = false } = {}) {
     const px = pos?.[0] ?? 0;
     const rawY = pos?.[1] ?? 0;
     const pz = pos?.[2] ?? 0;
+    const isClashPlane = Boolean(clashPlane);
     const floorY = groundY != null ? groundY : (rawY > 0.45 && rawY < 4.5 ? 0.0 : rawY);
-    const yRing = floorY + 0.03;
+    const yRing = isClashPlane ? rawY : floorY + 0.03;
     const maxR = Math.max(0.4, Number(radius) || 1.85);
-    const nTotal = Math.max(8, Math.min(96, Math.round(Number(count) || 32)));
+    const rawCount = Number(count);
+    const nTotal = Number.isFinite(rawCount) && rawCount <= 0
+      ? 0
+      : Math.max(8, Math.min(96, Math.round(rawCount || 32)));
 
     let cr = 2.35, cg = 1.72, cb = 0.82;
     if (Array.isArray(color) && color.length >= 3) {
       const cMax = Math.max(color[0], color[1], color[2], 0.001);
-      const scale = cMax <= 1.05 ? 2.2 : 1.0;
+      const scale = cMax <= 1.05 ? 2.4 : 1.0;
       cr = color[0] * scale;
       cg = color[1] * scale;
       cb = color[2] * scale;
@@ -1505,21 +1572,21 @@ export class SlashTrailAndParticleSystem {
         const hex = color.length === 4
           ? `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`
           : color;
-        cr = (parseInt(hex.slice(1, 3), 16) / 255) * 2.3;
-        cg = (parseInt(hex.slice(3, 5), 16) / 255) * 2.3;
-        cb = (parseInt(hex.slice(5, 7), 16) / 255) * 2.3;
+        cr = (parseInt(hex.slice(1, 3), 16) / 255) * 2.5;
+        cg = (parseInt(hex.slice(3, 5), 16) / 255) * 2.5;
+        cb = (parseInt(hex.slice(5, 7), 16) / 255) * 2.5;
       } else {
         const pal = TRAIL_PALETTES[resolveTrailPaletteKey(color)] || TRAIL_PALETTES.physical;
-        cr = pal.edge[0] * 2.2;
-        cg = pal.edge[1] * 2.2;
-        cb = pal.edge[2] * 2.2;
+        cr = pal.edge[0] * 2.4;
+        cg = pal.edge[1] * 2.4;
+        cb = pal.edge[2] * 2.4;
       }
     }
 
-    if (this.shockwaves.length >= 6) {
+    if (this.shockwaves.length >= 10) {
       this.shockwaves.shift();
     }
-    this.shockwaves.push({
+    const waveEntry = {
       x: px,
       y: yRing,
       z: pz,
@@ -1527,9 +1594,12 @@ export class SlashTrailAndParticleSystem {
       r: cr,
       g: cg,
       b: cb,
+      clashPlane: isClashPlane,
       age: 0,
-      maxLife: Math.max(0.18, duration),
-    });
+      maxLife: Math.max(0.16, duration),
+    };
+    this.shockwaves.push(waveEntry);
+    if (nTotal <= 0) return waveEntry;
 
     const sparkCount = Math.ceil(nTotal * 0.58);
     const dustCount = nTotal - sparkCount;
@@ -2163,10 +2233,11 @@ export class SlashTrailAndParticleSystem {
       if (p.floorY != null && p.y < p.floorY) {
         p.y = p.floorY;
         if (p.vy < 0) {
-          if (p.bounce && Math.abs(p.vy) > 0.45) {
+          if (p.bounce && Math.abs(p.vy) > 0.22) {
             p.vy = -p.vy * p.bounce;
-            p.vx *= 0.78;
-            p.vz *= 0.78;
+            p.vx *= 0.80;
+            p.vz *= 0.80;
+            p.bounceCount = (p.bounceCount || 0) + 1;
           } else {
             p.vy = 0;
           }

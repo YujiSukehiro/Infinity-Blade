@@ -254,6 +254,8 @@ def main() -> int:
     shot_1b_freescan = STRESS_SHOT_DIR / "01b_exploration_free_scan.png"
     shot_1c_prologue = STRESS_SHOT_DIR / "01c_prologue_cutscene_continuity.png"
     shot_1d_windup = STRESS_SHOT_DIR / "01d_grand_parry_windup.png"
+    shot_1e_framing = STRESS_SHOT_DIR / "01e_unobstructed_combat_framing.png"
+    shot_1f_vfx = STRESS_SHOT_DIR / "01f_flashy_parry_sparks_ribbons.png"
     shot_1_throne = PREVIEW_DIR / "c34_01_landscape_throne_pbr_bloom_932x430.png"
     shot_2_portrait = PREVIEW_DIR / "c34_02_portrait_guard_430x932.png"
     shot_3_restored = PREVIEW_DIR / "c34_03_post_context_loss_combat_932x430.png"
@@ -368,15 +370,15 @@ def main() -> int:
             }
             report["gate1_httpsServiceWorkerAndInstall"] = gate1
             print(
-                f"[Gate 1/5] HTTPS sw.js v38 controller={sw_info.get('hasController')} "
+                f"[Gate 1/5] HTTPS sw.js v39 controller={sw_info.get('hasController')} "
                 f"caches={sw_info.get('cacheKeys')} installed={install_status.get('installedFiles')}/"
                 f"{install_status.get('totalFiles')} ({total_mib} MiB) in {install_sec}s "
                 f"pinnedBlobCount={install_status.get('pinnedBlobCount')}",
                 flush=True,
             )
 
-            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v38" not in (sw_info.get("cacheKeys") or []):
-                failures.append(f"Gate 1 failed: expected active sw.js v38 controller & cache: {sw_info}")
+            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v39" not in (sw_info.get("cacheKeys") or []):
+                failures.append(f"Gate 1 failed: expected active sw.js v39 controller & cache: {sw_info}")
             if (
                 not install_status.get("isFullyInstalled")
                 or install_status.get("installedFiles") != expected_total_files
@@ -784,6 +786,108 @@ def main() -> int:
             )
             gate2_transitions.append(combat_ckpt)
 
+            # Cycle 38 Gate 2D: Human Dropped-Elbow Posture (THREE.Skeleton Idle_Combat) + 100% Unobstructed Enemy Framing!
+            posture_and_framing = page.evaluate(
+                """() => {
+                  const g = window.__IB_GAME__;
+                  const r = g.renderer;
+                  const W = window.innerWidth || 932;
+                  const H = window.innerHeight || 430;
+                  g.combatFSM._enterNeutralStandoff(3.0);
+                  r.camera.setState('NEUTRAL_STANDOFF', { snap: true });
+                  g.sceneActors.siris?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
+                  g.sceneActors.titan?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
+                  g.stepFrame(1 / 60);
+                  r.renderFrame(1 / 60);
+
+                  const measureArmDownDots = (inst) => {
+                    inst?._threeRoot?.updateMatrixWorld?.(true);
+                    const bm = inst?._threeBoneByName;
+                    const getWorld = (names) => {
+                      for (const nm of names) {
+                        const b = bm?.get?.(nm);
+                        if (b?.matrixWorld?.elements) {
+                          const e = b.matrixWorld.elements;
+                          return [e[12], e[13], e[14]];
+                        }
+                      }
+                      return null;
+                    };
+                    const uaL = getWorld(['upperarm_l', 'UpperArm.L', 'UpperArmL']);
+                    const laL = getWorld(['lowerarm_l', 'ForeArm.L', 'ForeArmL']);
+                    const uaR = getWorld(['upperarm_r', 'UpperArm.R', 'UpperArmR']);
+                    const laR = getWorld(['lowerarm_r', 'ForeArm.R', 'ForeArmR']);
+                    const downDot = (a, b) => {
+                      if (!a || !b) return -1;
+                      const dx = b[0] - a[0];
+                      const dy = b[1] - a[1];
+                      const dz = b[2] - a[2];
+                      const len = Math.hypot(dx, dy, dz) || 1;
+                      return Number((-dy / len).toFixed(4));
+                    };
+                    return { leftDownDot: downDot(uaL, laL), rightDownDot: downDot(uaR, laR) };
+                  };
+
+                  const projectActorSpan = (inst, centerY = 1.16) => {
+                    const bm = inst?._threeBoneByName;
+                    let minNx = 9;
+                    let maxNx = -9;
+                    if (bm) {
+                      for (const [nm, b] of bm.entries()) {
+                        if (!b?.isBone || nm === 'Root' || nm.includes('Mount') || nm.includes('twist')) continue;
+                        const e = b.matrixWorld.elements;
+                        const pr = r.camera.projectToViewport([e[12], e[13], e[14]], W, H);
+                        minNx = Math.min(minNx, pr.x / W);
+                        maxNx = Math.max(maxNx, pr.x / W);
+                      }
+                    }
+                    const cPr = r.camera.projectToViewport([inst.position[0], centerY, inst.position[2]], W, H);
+                    const crownPr = r.camera.projectToViewport([inst.position[0], 1.92, inst.position[2]], W, H);
+                    const bootsPr = r.camera.projectToViewport([inst.position[0], 0.0, inst.position[2]], W, H);
+                    return {
+                      centerNx: Number((cPr.x / W).toFixed(4)),
+                      minNx: Number(minNx.toFixed(4)),
+                      maxNx: Number(maxNx.toFixed(4)),
+                      crownNy: Number((crownPr.y / H).toFixed(4)),
+                      bootsNy: Number((bootsPr.y / H).toFixed(4)),
+                    };
+                  };
+
+                  const sirisArms = measureArmDownDots(g.sceneActors.siris);
+                  const titanArms = measureArmDownDots(g.sceneActors.titan);
+                  const sirisSpan = projectActorSpan(g.sceneActors.siris, 1.15);
+                  const titanSpan = projectActorSpan(g.sceneActors.titan, 1.18);
+                  const scabbardVisible = Boolean(g.sceneActors.siris?._backScabbardGroup?.visible);
+                  return {
+                    sirisArms,
+                    titanArms,
+                    scabbardHiddenInCombat: !scabbardVisible,
+                    sirisSpan,
+                    titanSpan,
+                    silhouetteClearanceNx: Number((titanSpan.minNx - sirisSpan.maxNx).toFixed(4)),
+                    centerSeparationNx: Number((titanSpan.centerNx - sirisSpan.maxNx).toFixed(4)),
+                  };
+                }"""
+            )
+            page.screenshot(path=str(shot_1e_framing))
+            report["gate2d_humanPostureAndUnobstructedFraming"] = posture_and_framing
+            s_arms = posture_and_framing.get("sirisArms") or {}
+            t_arms = posture_and_framing.get("titanArms") or {}
+            s_span = posture_and_framing.get("sirisSpan") or {}
+            t_span = posture_and_framing.get("titanSpan") or {}
+            if (
+                s_arms.get("leftDownDot", -1) < 0.72
+                or s_arms.get("rightDownDot", -1) < 0.72
+                or t_arms.get("leftDownDot", -1) < 0.72
+                or t_arms.get("rightDownDot", -1) < 0.72
+                or not posture_and_framing.get("scabbardHiddenInCombat")
+                or s_span.get("centerNx", 9) > 0.28
+                or s_span.get("maxNx", 9) >= (t_span.get("centerNx", 0) - 0.12)
+                or t_span.get("crownNy", 0) < 0.10
+                or t_span.get("bootsNy", 9) > 0.92
+            ):
+                failures.append(f"Cycle 38 human posture / unobstructed enemy framing gate failed: {posture_and_framing}")
+
             # Advance Raidriar duel into TITAN_WINDUP (u ~ 0.55) to verify grand chamber hold + diegetic blade glint & telegraph ribbon!
             windup_glint_check = page.evaluate(
                 """() => {
@@ -832,6 +936,66 @@ def main() -> int:
                 or windup_glint_check.get("activeClip") in (None, "Idle_Combat")
             ):
                 failures.append(f"Cycle 37 grand TITAN_WINDUP chamber + blade glint/telegraph check failed: {windup_glint_check}")
+
+            # Cycle 38 Gate 2E: Flashy AAA Combat VFX Burst (Dual-Band HDR Ribbons + 68 Parry Sparks + Clash Shockwave)!
+            vfx_burst_check = page.evaluate(
+                """() => {
+                  const g = window.__IB_GAME__;
+                  const r = g.renderer;
+                  const siris = g.sceneActors?.siris;
+                  const titan = g.sceneActors?.titan;
+                  siris?.playAnimation?.('Parry_Counter_Slash', { loop: false, crossFade: 0 });
+                  titan?.playAnimation?.('Parry_Staggered_Open', { loop: false, crossFade: 0 });
+                  g._seekActorClipTime?.(siris, 0.44);
+                  g._seekActorClipTime?.(titan, 0.24);
+                  const clashPt = [0.04, 1.32, -0.46];
+                  const tNow = r.elapsedTime || 1.0;
+                  r.vfx.clearTrail('player_sword');
+                  for (let i = 0; i <= 7; i += 1) {
+                    const u = i / 7;
+                    const ang = -0.95 + u * 2.05;
+                    const bx = -0.22 + Math.sin(ang) * 0.26;
+                    const by = 1.12 + Math.cos(ang) * 0.16;
+                    const bz = 0.28 - u * 0.24;
+                    const tx = bx + Math.sin(ang + 0.24) * 1.18;
+                    const ty = by + Math.cos(ang + 0.18) * 0.68;
+                    const tz = bz - 0.88;
+                    r.vfx.pushBladeSample('player_sword', [bx, by, bz], [tx, ty, tz], tNow - (1 - u) * 0.08, 'infinity');
+                  }
+                  r.vfx.spawnParrySparks(clashPt, [0, 0.55, 0.84], 68, { accent: 'cyan' });
+                  r.vfx.spawnClashShockwave?.(clashPt, { radius: 1.55 });
+                  r.triggerContactFlash(clashPt, 2.2, 2.8, 3.4);
+                  r.renderFrame(1 / 60);
+                  const playerRibbon = r._ribbonMeshes?.get?.('player_sword') || null;
+                  const ribbonVerts = playerRibbon?.geometry?.attributes?.position?.count || 0;
+                  return {
+                    activeParticles: r.vfx?.particles?.length || 0,
+                    activeShockwaves: r.vfx?.shockwaves?.length || 0,
+                    ribbonVerts,
+                    hasPlayerRibbon: Boolean(playerRibbon && playerRibbon.visible !== false),
+                  };
+                }"""
+            )
+            page.screenshot(path=str(shot_1f_vfx))
+            page.evaluate(
+                """() => {
+                  const g = window.__IB_GAME__;
+                  g.renderer?.vfx?.clearTrail?.('player_sword');
+                  g.combatFSM?._enterNeutralStandoff?.(2.0);
+                  g.sceneActors?.siris?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
+                  g.sceneActors?.titan?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
+                  g.stepFrame(1 / 60);
+                  g.renderer?.renderFrame?.(1 / 60);
+                }"""
+            )
+            report["gate2e_flashyCombatVfxBurst"] = vfx_burst_check
+            if (
+                vfx_burst_check.get("activeParticles", 0) < 48
+                or vfx_burst_check.get("activeShockwaves", 0) < 1
+                or not vfx_burst_check.get("hasPlayerRibbon")
+                or vfx_burst_check.get("ribbonVerts", 0) < 18
+            ):
+                failures.append(f"Cycle 38 flashy AAA combat VFX burst gate failed: {vfx_burst_check}")
 
             peak_mib = max(c["totalMB"] for c in gate2_transitions)
             peak_dec_mb = max(c["totalDecimalMB"] for c in gate2_transitions)
@@ -1225,6 +1389,8 @@ def main() -> int:
                 shot_1b_freescan,
                 shot_1c_prologue,
                 shot_1d_windup,
+                shot_1e_framing,
+                shot_1f_vfx,
                 shot_1_throne,
                 shot_2_portrait,
                 shot_3_restored,
@@ -1256,7 +1422,7 @@ def main() -> int:
             print(f"  FAIL: {f}", flush=True)
         return 1
     print(
-        "  ALL 5 GATES PASSED: HTTPS sw.js v35 (538/538, 0 Blobs), <=135 MB VRAM Budget, "
+        "  ALL 5 GATES PASSED: HTTPS sw.js v39 (538/538, 0 Blobs), <=135 MB VRAM Budget, "
         "Live Portrait<->Landscape Thrash, Forced WEBGL_lose_context Recovery & <3.0s 30s-Blackhole Reload!",
         flush=True,
     )

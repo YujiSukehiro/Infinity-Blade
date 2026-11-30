@@ -1002,10 +1002,10 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.match(lanServerSrc, /\/__ib_telemetry\/latest/, 'serve_https_lan.py must expose /__ib_telemetry/latest');
 
   const swSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
-  assert.match(swSrc, /infinity-blade-ib1-pwa-v38/, 'sw.js must bump cache version to v38 for subpath-safe GitHub Pages & delta-update IDB pipeline');
+  assert.match(swSrc, /infinity-blade-ib1-pwa-v39/, 'sw.js must bump cache version to v39 for subpath-safe GitHub Pages & delta-update IDB pipeline');
 });
 
-test('10. Cycle 38 Unified sw.js v38 + IndexedDB v2 Pipeline, Zero-Pinned-Blob Store, 1600ms/500ms Hanging-Socket Abort & HTTPS/?sw=1 Bootstrap Gate', async () => {
+test('10. Cycle 38 Unified sw.js v39 + IndexedDB v2 Pipeline, Zero-Pinned-Blob Store, 1600ms/500ms Hanging-Socket Abort & HTTPS/?sw=1 Bootstrap Gate', async () => {
   const swSource = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
   const htmlSource = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
   const origin = 'https://127.0.0.1:8443';
@@ -1283,7 +1283,7 @@ test('10. Cycle 38 Unified sw.js v38 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   const activateWait = [];
   swListeners.get('activate')({ waitUntil: (p) => activateWait.push(p) });
   await Promise.all(activateWait);
-  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v38'), true, 'sw.js must open infinity-blade-ib1-pwa-v38 cache');
+  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v39'), true, 'sw.js must open infinity-blade-ib1-pwa-v39 cache');
 
   const dispatchFetch = async (urlStr, init = {}) => {
     const { mode, ...rest } = init;
@@ -1570,7 +1570,7 @@ test('10. Cycle 38 Unified sw.js v38 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   const inlineScripts = [...htmlSource.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   assert.equal(inlineScripts.length, 1, 'Expected inline bootstrap script in public/index.html');
   const bootstrapScript = inlineScripts[0];
-  assert.match(bootstrapScript, /ib_sw_purged_v38/);
+  assert.match(bootstrapScript, /ib_sw_purged_v39/);
 
   const runIndexBootstrap = async (href, { isSecureContext = true, hadController = false } = {}) => {
     const loc = new URL(href);
@@ -1656,12 +1656,12 @@ test('10. Cycle 38 Unified sw.js v38 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   });
   assert.equal(httpSw1.unregisteredCount, 0);
 
-  // c) http://127.0.0.1:8090/ (plain HTTP without ?sw=1) -> purges SW & reloads once under ib_sw_purged_v38!
+  // c) http://127.0.0.1:8090/ (plain HTTP without ?sw=1) -> purges SW & reloads once under ib_sw_purged_v39!
   const plainHttpLocal = await runIndexBootstrap('http://127.0.0.1:8090/', { isSecureContext: true, hadController: true });
   assert.equal(plainHttpLocal.registeredArgs, null);
   assert.equal(plainHttpLocal.unregisteredCount, 1);
   assert.equal(plainHttpLocal.reloaded, true);
-  assert.equal(plainHttpLocal.sessionMap.get('ib_sw_purged_v38'), '1');
+  assert.equal(plainHttpLocal.sessionMap.get('ib_sw_purged_v39'), '1');
 
   // d) https://127.0.0.1:8443/?nosw=1 -> purges SW!
   const httpsNoSw = await runIndexBootstrap('https://127.0.0.1:8443/?nosw=1', { isSecureContext: true });

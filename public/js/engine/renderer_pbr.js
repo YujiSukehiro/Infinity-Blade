@@ -112,15 +112,17 @@ function buildRibbonFeatherTexture(width = 128, height = 64) {
  const data = new Uint8Array(width * height * 4);
  for (let y = 0; y < height; y++) {
   const v01 = (y + 0.5) / height;
-  const tailFade = y === height - 1 ? 0.0 : Math.pow(Math.max(0.0, 1.0 - v01), 1.18) * _smoothFalloff(v01, 0.86, 1.0);
+  const tailFade = y === height - 1 ? 0.0 : Math.pow(Math.max(0.0, 1.0 - v01), 1.08) * _smoothFalloff(v01, 0.88, 1.0);
   for (let x = 0; x < width; x++) {
    const idx = (y * width + x) * 4;
    const u01 = (x + 0.5) / width;
-   const hiltFade = x === 0 ? 0.0 : _smoothFalloff(1.0 - u01, 0.76, 1.0);
-   const tipCap = x === width - 1 ? 0.0 : _smoothFalloff(u01, 0.95, 1.0);
-   const outerArc = Math.exp(-Math.pow((u01 - 0.80) / 0.16, 2.0));
-   const innerFilament = 0.58 * Math.exp(-Math.pow((u01 - 0.40) / 0.075, 2.0));
-   const profile = Math.min(1.0, (0.34 + 0.72 * outerArc + innerFilament) * (0.86 + 0.14 * Math.sin(u01 * Math.PI * 26.0)));
+   const hiltFade = x === 0 ? 0.0 : _smoothFalloff(1.0 - u01, 0.82, 1.0);
+   const tipCap = x === width - 1 ? 0.0 : _smoothFalloff(u01, 0.965, 1.0);
+   const hotCore = 1.15 * Math.exp(-Math.pow((u01 - 0.74) / 0.115, 2.0));
+   const outerCorona = 0.88 * Math.exp(-Math.pow((u01 - 0.84) / 0.22, 2.0));
+   const innerFilament = 0.64 * Math.exp(-Math.pow((u01 - 0.42) / 0.085, 2.0));
+   const striation = 0.88 + 0.12 * Math.sin(u01 * Math.PI * 30.0 + v01 * 5.0);
+   const profile = Math.min(1.0, (0.30 + hotCore + outerCorona * 0.55 + innerFilament) * striation);
    data[idx] = data[idx + 1] = data[idx + 2] = 255;
    data[idx + 3] = Math.round(clamp(tailFade * hiltFade * tipCap * profile, 0.0, 1.0) * 255);
   }
@@ -136,7 +138,9 @@ export function buildShockwaveRingTexture(size = 64) {
    if (isBorderY || x === 0 || x === size - 1) continue;
    const idx = (y * size + x) * 4;
    const r = Math.hypot(((x + 0.5) / size) * 2.0 - 1.0, v);
-   const ring = Math.exp(-Math.pow((r - 0.74) / 0.14, 2.0)) * _smoothFalloff(r, 0.88, 1.0) + 0.04 * _smoothFalloff(r, 0.0, 0.78);
+   const outerBlast = 1.08 * Math.exp(-Math.pow((r - 0.78) / 0.105, 2.0));
+   const innerEcho = 0.54 * Math.exp(-Math.pow((r - 0.50) / 0.085, 2.0));
+   const ring = (outerBlast + innerEcho) * _smoothFalloff(r, 0.89, 1.0) + 0.032 * _smoothFalloff(r, 0.0, 0.80);
    data[idx] = data[idx + 1] = data[idx + 2] = 255;
    data[idx + 3] = Math.round(clamp(ring, 0.0, 1.0) * 255);
   }
@@ -436,11 +440,11 @@ export const ZONE_SKY_PANORAMAS = {
  ZONE_D_REBIRTH: "assets/textures/sky_rebirth_cavern.webp",
 };
 const BLOODLINE_ATMOSPHERE_PRESETS = {
- GOLDEN_STORM_BREAK: { presetId: "GOLDEN_STORM_BREAK", label: "Golden Storm-Break", sunHex: 0xfff0d4, sunScale: [1.0, 1.0, 1.0], sunIntensity: 1.75, azimuthShiftRad: 0.0, elevScale: 1.0, hemiSkyScale: [1.0, 1.0, 1.0], hemiSkyMin: [0.24, 0.28, 0.34], hemiGroundRGB: [0.09, 0.09, 0.11], studioFillRGB: [0.74, 0.84, 0.98], studioFillIntensity: 0.26, rimScale: [1.0, 1.0, 1.0], rimIntensity: 0.68, fogScale: [1.0, 1.0, 1.0], fogDensityScale: 1.0, envIntensityScale: 1.0, bgIntensityScale: 1.0, lightningCooldownRange: [9.0, 15.0], heightenedEclipseLightning: false },
- CRIMSON_DUSK: { presetId: "CRIMSON_DUSK", label: "Amber-Crimson Dusk", sunHex: 0xffa860, sunScale: [1.18, 0.68, 0.40], sunIntensity: 1.82, azimuthShiftRad: 0.52, elevScale: 0.64, hemiSkyScale: [0.96, 0.76, 1.20], hemiSkyMin: [0.25, 0.22, 0.36], hemiGroundRGB: [0.12, 0.09, 0.11], studioFillRGB: [0.86, 0.74, 0.94], studioFillIntensity: 0.28, rimScale: [1.25, 0.76, 0.58], rimIntensity: 0.80, fogScale: [1.16, 0.78, 0.74], fogDensityScale: 1.06, envIntensityScale: 0.96, bgIntensityScale: 0.92, lightningCooldownRange: [9.0, 15.0], heightenedEclipseLightning: false },
- SILVER_MOONLIGHT_TEMPEST: { presetId: "SILVER_MOONLIGHT_TEMPEST", label: "Silver-Blue Moonlight Tempest", sunHex: 0xb8d8ff, sunScale: [0.72, 0.88, 1.25], sunIntensity: 1.64, azimuthShiftRad: -0.46, elevScale: 0.92, hemiSkyScale: [0.86, 1.02, 1.34], hemiSkyMin: [0.22, 0.29, 0.40], hemiGroundRGB: [0.08, 0.10, 0.14], studioFillRGB: [0.70, 0.86, 1.0], studioFillIntensity: 0.30, rimScale: [0.80, 1.08, 1.34], rimIntensity: 0.90, fogScale: [0.78, 0.92, 1.18], fogDensityScale: 1.04, envIntensityScale: 0.95, bgIntensityScale: 0.85, lightningCooldownRange: [7.0, 12.0], heightenedEclipseLightning: false },
- HIGH_GOLD_ZENITH: { presetId: "HIGH_GOLD_ZENITH", label: "High-Gold Zenith Break", sunHex: 0xfff6dc, sunScale: [1.10, 1.04, 0.85], sunIntensity: 1.88, azimuthShiftRad: 0.24, elevScale: 1.26, hemiSkyScale: [1.08, 1.06, 0.96], hemiSkyMin: [0.28, 0.29, 0.30], hemiGroundRGB: [0.11, 0.10, 0.09], studioFillRGB: [0.90, 0.90, 0.96], studioFillIntensity: 0.28, rimScale: [1.10, 1.04, 0.88], rimIntensity: 0.74, fogScale: [1.06, 1.02, 0.90], fogDensityScale: 0.92, envIntensityScale: 1.06, bgIntensityScale: 1.05, lightningCooldownRange: [10.0, 16.0], heightenedEclipseLightning: false },
- BLOOD_ECLIPSE: { presetId: "BLOOD_ECLIPSE", label: "Dark Deathless Blood-Eclipse", sunHex: 0xff4838, sunScale: [1.32, 0.48, 0.42], sunIntensity: 1.62, azimuthShiftRad: -0.38, elevScale: 0.76, hemiSkyScale: [0.78, 0.80, 1.12], hemiSkyMin: [0.27, 0.29, 0.42], hemiGroundRGB: [0.12, 0.09, 0.13], studioFillRGB: [0.70, 0.76, 0.96], studioFillIntensity: 0.38, rimScale: [1.44, 0.42, 0.48], rimIntensity: 0.98, fogScale: [0.86, 0.48, 0.56], fogDensityScale: 1.10, envIntensityScale: 0.94, bgIntensityScale: 0.78, lightningCooldownRange: [4.2, 7.6], heightenedEclipseLightning: true },
+ GOLDEN_STORM_BREAK: { presetId: "GOLDEN_STORM_BREAK", label: "Golden Storm-Break", sunHex: 0xfff0d4, sunScale: [1.0, 1.0, 1.0], sunIntensity: 1.75, azimuthShiftRad: 0.0, elevScale: 1.0, hemiSkyScale: [1.0, 1.0, 1.0], hemiSkyMin: [0.24, 0.28, 0.34], hemiGroundRGB: [0.10, 0.09, 0.11], studioFillRGB: [1.0, 0.78, 0.54], studioFillIntensity: 0.48, rimScale: [0.92, 1.08, 1.24], rimIntensity: 1.38, fogScale: [1.0, 1.0, 1.0], fogDensityScale: 1.0, envIntensityScale: 1.08, bgIntensityScale: 1.0, lightningCooldownRange: [9.0, 15.0], heightenedEclipseLightning: false },
+ CRIMSON_DUSK: { presetId: "CRIMSON_DUSK", label: "Amber-Crimson Dusk", sunHex: 0xffa860, sunScale: [1.18, 0.68, 0.40], sunIntensity: 1.82, azimuthShiftRad: 0.52, elevScale: 0.64, hemiSkyScale: [0.96, 0.76, 1.20], hemiSkyMin: [0.25, 0.22, 0.36], hemiGroundRGB: [0.12, 0.09, 0.11], studioFillRGB: [1.0, 0.74, 0.52], studioFillIntensity: 0.50, rimScale: [0.96, 1.02, 1.18], rimIntensity: 1.44, fogScale: [1.16, 0.78, 0.74], fogDensityScale: 1.06, envIntensityScale: 1.04, bgIntensityScale: 0.92, lightningCooldownRange: [9.0, 15.0], heightenedEclipseLightning: false },
+ SILVER_MOONLIGHT_TEMPEST: { presetId: "SILVER_MOONLIGHT_TEMPEST", label: "Silver-Blue Moonlight Tempest", sunHex: 0xb8d8ff, sunScale: [0.72, 0.88, 1.25], sunIntensity: 1.64, azimuthShiftRad: -0.46, elevScale: 0.92, hemiSkyScale: [0.86, 1.02, 1.34], hemiSkyMin: [0.22, 0.29, 0.40], hemiGroundRGB: [0.09, 0.10, 0.14], studioFillRGB: [0.98, 0.80, 0.58], studioFillIntensity: 0.50, rimScale: [0.82, 1.12, 1.38], rimIntensity: 1.54, fogScale: [0.78, 0.92, 1.18], fogDensityScale: 1.04, envIntensityScale: 1.04, bgIntensityScale: 0.85, lightningCooldownRange: [7.0, 12.0], heightenedEclipseLightning: false },
+ HIGH_GOLD_ZENITH: { presetId: "HIGH_GOLD_ZENITH", label: "High-Gold Zenith Break", sunHex: 0xfff6dc, sunScale: [1.10, 1.04, 0.85], sunIntensity: 1.88, azimuthShiftRad: 0.24, elevScale: 1.26, hemiSkyScale: [1.08, 1.06, 0.96], hemiSkyMin: [0.28, 0.29, 0.30], hemiGroundRGB: [0.11, 0.10, 0.09], studioFillRGB: [1.0, 0.82, 0.58], studioFillIntensity: 0.48, rimScale: [0.95, 1.08, 1.22], rimIntensity: 1.40, fogScale: [1.06, 1.02, 0.90], fogDensityScale: 0.92, envIntensityScale: 1.12, bgIntensityScale: 1.05, lightningCooldownRange: [10.0, 16.0], heightenedEclipseLightning: false },
+ BLOOD_ECLIPSE: { presetId: "BLOOD_ECLIPSE", label: "Dark Deathless Blood-Eclipse", sunHex: 0xff4838, sunScale: [1.32, 0.48, 0.42], sunIntensity: 1.62, azimuthShiftRad: -0.38, elevScale: 0.76, hemiSkyScale: [0.78, 0.80, 1.12], hemiSkyMin: [0.27, 0.29, 0.42], hemiGroundRGB: [0.12, 0.09, 0.13], studioFillRGB: [0.96, 0.72, 0.52], studioFillIntensity: 0.54, rimScale: [1.52, 0.40, 0.46], rimIntensity: 1.56, fogScale: [0.86, 0.48, 0.56], fogDensityScale: 1.10, envIntensityScale: 1.02, bgIntensityScale: 0.78, lightningCooldownRange: [4.2, 7.6], heightenedEclipseLightning: true },
 };
 function _resolveCanonicalZoneObject(zoneIdOrObj, fallbackZone = ZONE_PALETTES.ZONE_A) {
  if (zoneIdOrObj && typeof zoneIdOrObj === "object" && zoneIdOrObj.sunDir) {
@@ -509,11 +513,18 @@ export function computeBloodlineAtmosphereProfile(bloodlineNum = 1, zoneId = "ZO
   hemiSkyRGB = [hemiSkyRGB[0] + lift, hemiSkyRGB[1] + lift, hemiSkyRGB[2] + lift];
   ambientReadability = calcReadability(hemiSkyRGB, studioFillIntensity);
  }
- const rimColorRGB = [
-  clamp(baseZone.rimColor[0] * preset.rimScale[0], 0.05, 1.25),
-  clamp(baseZone.rimColor[1] * preset.rimScale[1], 0.05, 1.25),
-  clamp(baseZone.rimColor[2] * preset.rimScale[2], 0.05, 1.25),
- ];
+ const isEclipseRim = preset.presetId === "BLOOD_ECLIPSE";
+ const rimColorRGB = isEclipseRim
+  ? [
+   clamp(baseZone.rimColor[0] * preset.rimScale[0], 0.12, 1.35),
+   clamp(baseZone.rimColor[1] * preset.rimScale[1], 0.05, 1.25),
+   clamp(baseZone.rimColor[2] * preset.rimScale[2], 0.05, 1.25),
+  ]
+  : [
+   clamp((baseZone.rimColor[0] * 0.42 + 0.65 * 0.58) * preset.rimScale[0], 0.12, 1.25),
+   clamp((baseZone.rimColor[1] * 0.42 + 0.82 * 0.58) * preset.rimScale[1], 0.12, 1.25),
+   clamp((baseZone.rimColor[2] * 0.42 + 1.00 * 0.58) * preset.rimScale[2], 0.12, 1.25),
+  ];
  const fogColorRGB = [
   clamp(baseZone.fogColor[0] * preset.fogScale[0], 0.02, 0.95),
   clamp(baseZone.fogColor[1] * preset.fogScale[1], 0.02, 0.95),
@@ -641,7 +652,20 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "", { mobileFastPa
   }
  }
  const effectiveNormalMap = isWovenBanner && _sharedWovenLinenNormalTex ? _sharedWovenLinenNormalTex : (srcMat.normalMap || null);
- const stoneNormalScale = isWovenBanner ? 1.55 : isArchitecturalStone ? 1.35 : 1.22;
+ const isCharacterOrEquipment =
+  !nameLower.includes("arenas/") &&
+  !isArchitecturalStone &&
+  (nameLower.includes("characters/") ||
+   nameLower.includes("equipment/") ||
+   nameLower.includes("siris") ||
+   nameLower.includes("titan_") ||
+   nameLower.includes("wpn_") ||
+   nameLower.includes("shd_") ||
+   nameLower.includes("hlm_") ||
+   nameLower.includes("rng_") ||
+   isForgedBladeOrSteel ||
+   isDeathlessOrScifi);
+ const stoneNormalScale = isWovenBanner ? 1.55 : isArchitecturalStone ? 1.35 : isCharacterOrEquipment ? 1.28 : 1.22;
  const phys = new THREE.MeshPhysicalMaterial({
   name: srcMat.name || "ib_physical",
   color: srcMat.color ? srcMat.color.clone() : new THREE.Color(1, 1, 1),
@@ -661,14 +685,14 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "", { mobileFastPa
   transparent: Boolean(srcMat.transparent),
   opacity: srcMat.opacity ?? 1.0,
   alphaTest: srcMat.alphaTest || 0.0,
-  envMapIntensity: isWetStoneOrMarbleFloor ? 0.84 : isWetTimberPlank ? 0.78 : isDeathlessOrScifi ? 0.82 : isForgedBladeOrSteel ? 0.75 : 0.62,
-  anisotropy: isForgedBladeOrSteel ? 0.65 : isDeathlessOrScifi ? 0.38 : 0.0,
+  envMapIntensity: isCharacterOrEquipment ? 1.35 : isWetStoneOrMarbleFloor ? 0.84 : isWetTimberPlank ? 0.78 : 0.62,
+  anisotropy: isForgedBladeOrSteel && nameLower.includes("wpn_") ? 0.65 : isCharacterOrEquipment ? 0.42 : 0.0,
   anisotropyRotation: 0.35,
-  clearcoat: isDeathlessOrScifi ? 0.62 : isWetStoneOrMarbleFloor ? 0.26 : isWetTimberPlank ? 0.24 : isForgedBladeOrSteel ? 0.18 : 0.0,
-  clearcoatRoughness: isWetStoneOrMarbleFloor ? 0.14 : isWetTimberPlank ? 0.16 : isDeathlessOrScifi ? 0.16 : 0.28,
-  sheen: isWovenBanner ? 0.65 : isClothOrLeather ? 0.48 : 0.0,
-  sheenRoughness: isWovenBanner ? 0.58 : isClothOrLeather ? 0.68 : 1.0,
-  sheenColor: isWovenBanner ? new THREE.Color(0.45, 0.18, 0.18) : isClothOrLeather ? new THREE.Color(0.32, 0.25, 0.19) : new THREE.Color(0, 0, 0),
+  clearcoat: isDeathlessOrScifi ? 0.62 : isCharacterOrEquipment ? 0.52 : isWetStoneOrMarbleFloor ? 0.26 : isWetTimberPlank ? 0.24 : 0.0,
+  clearcoatRoughness: isWetStoneOrMarbleFloor ? 0.14 : isWetTimberPlank ? 0.16 : isDeathlessOrScifi ? 0.16 : isCharacterOrEquipment ? 0.22 : 0.28,
+  sheen: isWovenBanner ? 0.65 : isClothOrLeather ? 0.48 : isCharacterOrEquipment ? 0.38 : 0.0,
+  sheenRoughness: isWovenBanner ? 0.58 : isClothOrLeather ? 0.62 : isCharacterOrEquipment ? 0.55 : 1.0,
+  sheenColor: isWovenBanner ? new THREE.Color(0.45, 0.18, 0.18) : isClothOrLeather ? new THREE.Color(0.32, 0.25, 0.19) : isCharacterOrEquipment ? new THREE.Color(0.22, 0.26, 0.34) : new THREE.Color(0, 0, 0),
  });
  const maxAniso = mobileFastPath ? 4 : 8;
  for (const tex of [phys.map, phys.normalMap, phys.roughnessMap, phys.metalnessMap, phys.aoMap, phys.emissiveMap]) {
@@ -740,7 +764,7 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "", { mobileFastPa
   };
   phys.userData.ibGroundMossAO = true;
   phys.userData.ibWetFlagstonePuddles = true;
- } else if (!nameLower.includes("arenas/") && (isForgedBladeOrSteel || isDeathlessOrScifi)) {
+ } else if (!nameLower.includes("arenas/") && (isCharacterOrEquipment || isForgedBladeOrSteel || isDeathlessOrScifi)) {
   const isDamascusBronzeSet =
    nameLower.includes("ashen_knight") ||
    nameLower.includes("siris_arm_04") ||
@@ -755,9 +779,9 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "", { mobileFastPa
    phys.roughness = 0.25;
    phys.metalness = 0.92;
   }
-  phys.sheen = Math.min(0.18, Math.max(phys.sheen || 0.0, 0.14));
-  phys.sheenRoughness = 0.36;
-  phys.sheenColor = new THREE.Color(0.14, 0.18, 0.24);
+  phys.sheen = Math.max(phys.sheen || 0.0, 0.38);
+  phys.sheenRoughness = 0.55;
+  phys.sheenColor = new THREE.Color(0.22, 0.26, 0.34);
   const applyDamascusShader = isDamascusBronzeSet && !nameLower.includes("hlm_26_trim");
   phys.customProgramCacheKey = () =>
    applyDamascusShader ? "ib_actor_damascus_fresnel_v3" : "ib_actor_fresnel_rim_v2";
@@ -951,38 +975,48 @@ export class AdaptiveQualityGovernor {
 let _sharedBackScabbardTemplates = null;
 function getSharedBackScabbardTemplates() {
  if (_sharedBackScabbardTemplates) return _sharedBackScabbardTemplates;
- const sleeveGeom = new THREE.CylinderGeometry(0.041, 0.033, 0.28, 10, 1, true);
+ const sleeveGeom = new THREE.CylinderGeometry(0.036, 0.028, 0.30, 10, 1, true);
+ sleeveGeom.scale(0.48, 1.0, 1.18);
  sleeveGeom.userData = { ibSharedTemplate: true, ibScabbardTemplate: true };
- const throatGeom = new THREE.TorusGeometry(0.045, 0.009, 4, 8);
+ const throatGeom = new THREE.TorusGeometry(0.041, 0.0085, 4, 8);
  throatGeom.rotateX(Math.PI * 0.5);
+ throatGeom.scale(0.54, 1.0, 1.20);
  throatGeom.userData = { ibSharedTemplate: true, ibScabbardTemplate: true };
- const baldricGeom = new THREE.TorusGeometry(0.182, 0.012, 3, 10);
+ const chapeGeom = new THREE.ConeGeometry(0.029, 0.088, 8);
+ chapeGeom.rotateX(Math.PI);
+ chapeGeom.scale(0.50, 1.0, 1.18);
+ chapeGeom.userData = { ibSharedTemplate: true, ibScabbardTemplate: true };
+ const baldricGeom = new THREE.TorusGeometry(0.180, 0.010, 3, 10);
  baldricGeom.userData = { ibSharedTemplate: true, ibScabbardTemplate: true };
  const countTris = (g) => (g.index ? g.index.count / 3 : g.attributes.position.count / 3);
- const totalTriangles = countTris(sleeveGeom) + countTris(throatGeom) + countTris(baldricGeom);
+ const totalTriangles =
+  countTris(sleeveGeom) + countTris(throatGeom) + countTris(chapeGeom) + countTris(baldricGeom);
  const leatherMat = new THREE.MeshPhysicalMaterial({
-  name: "ib_scabbard_oiled_leather",
-  color: new THREE.Color(0x261d17),
-  roughness: 0.64,
-  metalness: 0.08,
-  sheen: 0.42,
-  sheenRoughness: 0.65,
-  sheenColor: new THREE.Color(0.28, 0.20, 0.15),
+  name: "ib_scabbard_charcoal_leather",
+  color: new THREE.Color(0x16181d),
+  roughness: 0.54,
+  metalness: 0.12,
+  clearcoat: 0.24,
+  clearcoatRoughness: 0.30,
+  sheen: 0.36,
+  sheenRoughness: 0.58,
+  sheenColor: new THREE.Color(0.22, 0.25, 0.32),
   side: THREE.DoubleSide,
  });
  leatherMat.userData = { ibSharedTemplate: true, ibScabbardTemplate: true };
  const bronzeMat = new THREE.MeshPhysicalMaterial({
   name: "ib_scabbard_antiqued_bronze",
   color: new THREE.Color(0xb88d4c),
-  roughness: 0.26,
-  metalness: 0.90,
-  clearcoat: 0.22,
-  clearcoatRoughness: 0.24,
+  roughness: 0.24,
+  metalness: 0.92,
+  clearcoat: 0.42,
+  clearcoatRoughness: 0.20,
  });
  bronzeMat.userData = { ibSharedTemplate: true, ibScabbardTemplate: true };
  _sharedBackScabbardTemplates = {
   sleeveGeom,
   throatGeom,
+  chapeGeom,
   baldricGeom,
   leatherMat,
   bronzeMat,
@@ -1000,13 +1034,13 @@ export function resolveSystemReducedMotionScale() {
  return 1.0;
 }
 const _BASE_WEAPON_TRAIL_PALETTES = {
- DEFAULT: { id: "DEFAULT", label: "Forged Steel-Cyan", paletteKey: "physical", core: [0.94, 0.98, 1.0], edge: [0.42, 0.80, 1.0], widthScale: 1.0, opacity: 0.88 },
- FIRE: { id: "FIRE", label: "Fire", paletteKey: "fire", core: [1.0, 0.96, 0.78], edge: [1.0, 0.38, 0.08], widthScale: 1.08, opacity: 0.94 },
- ICE: { id: "ICE", label: "Ice", paletteKey: "ice", core: [0.94, 0.99, 1.0], edge: [0.36, 0.88, 1.0], widthScale: 0.96, opacity: 0.92 },
- SHOCK: { id: "SHOCK", label: "Shock", paletteKey: "shock", core: [0.92, 0.97, 1.0], edge: [0.38, 0.64, 1.0], widthScale: 0.92, opacity: 0.95 },
- POISON: { id: "POISON", label: "Poison", paletteKey: "poison", core: [0.90, 1.0, 0.76], edge: [0.38, 0.92, 0.18], widthScale: 1.04, opacity: 0.90 },
- LIGHT: { id: "LIGHT", label: "Light", paletteKey: "light", core: [1.0, 1.0, 0.94], edge: [1.0, 0.88, 0.44], widthScale: 1.10, opacity: 0.96 },
- DARK: { id: "DARK", label: "Dark", paletteKey: "dark", core: [0.92, 0.48, 0.88], edge: [0.36, 0.08, 0.54], widthScale: 1.06, opacity: 0.92 },
+ DEFAULT: { id: "DEFAULT", label: "Forged Steel-Cyan", paletteKey: "physical", core: [1.0, 0.99, 1.0], edge: [0.46, 0.84, 1.0], widthScale: 1.16, opacity: 0.94 },
+ FIRE: { id: "FIRE", label: "Fire", paletteKey: "fire", core: [1.0, 0.98, 0.84], edge: [1.0, 0.40, 0.08], widthScale: 1.24, opacity: 0.97 },
+ ICE: { id: "ICE", label: "Ice", paletteKey: "ice", core: [0.96, 1.0, 1.0], edge: [0.34, 0.92, 1.0], widthScale: 1.18, opacity: 0.96 },
+ SHOCK: { id: "SHOCK", label: "Shock", paletteKey: "shock", core: [0.95, 0.98, 1.0], edge: [0.48, 0.56, 1.0], widthScale: 1.16, opacity: 0.98 },
+ POISON: { id: "POISON", label: "Poison", paletteKey: "poison", core: [0.92, 1.0, 0.80], edge: [0.34, 0.98, 0.20], widthScale: 1.20, opacity: 0.95 },
+ LIGHT: { id: "LIGHT", label: "Light", paletteKey: "light", core: [1.0, 1.0, 0.96], edge: [1.0, 0.88, 0.48], widthScale: 1.26, opacity: 0.98 },
+ DARK: { id: "DARK", label: "Dark", paletteKey: "dark", core: [0.98, 0.54, 0.86], edge: [0.78, 0.08, 0.62], widthScale: 1.22, opacity: 0.96 },
 };
 export const WEAPON_TRAIL_ELEMENT_PALETTES = Object.freeze({
  ..._BASE_WEAPON_TRAIL_PALETTES,
@@ -2352,7 +2386,7 @@ export class InfinityBladeRenderer {
   this._initThreeBladeGlintGroup();
   this._sparkPool = [];
   const sparkGeom = new THREE.PlaneGeometry(1, 1);
-  for (let i = 0; i < 240; i++) {
+  for (let i = 0; i < 320; i++) {
    const sm = new THREE.Mesh(
     sparkGeom,
     new THREE.MeshBasicMaterial({
@@ -2372,7 +2406,7 @@ export class InfinityBladeRenderer {
   }
   const shockGeom = new THREE.PlaneGeometry(2, 2);
   shockGeom.rotateX(-Math.PI * 0.5);
-  this._shockwavePool = Array.from({ length: 6 }, () => {
+  this._shockwavePool = Array.from({ length: 10 }, () => {
    const rm = new THREE.Mesh(
     shockGeom,
     new THREE.MeshBasicMaterial({
@@ -4222,6 +4256,7 @@ export class InfinityBladeRenderer {
   this.dizzyTargetInstance = null;
   this.hologramMode = null;
   this.setTitanBladeGlint?.(false);
+  this.camera?.setTitanWindupHint?.(null);
  }
  _initThreeBladeGlintGroup() {
   this._bladeGlintState = {
@@ -4877,6 +4912,21 @@ export class InfinityBladeRenderer {
   }
   return this._reducedMotionScale;
  }
+ _isWeaponStowedOrTransferringOnBack(inst, chestNodeIdx) {
+  if (!inst) return false;
+  const wpnAtt = inst.attachments?.get?.("weapon") || null;
+  const isTransferring = Boolean(
+   wpnAtt?.transfer && wpnAtt.transfer.duration > 0 && wpnAtt.transfer.elapsed < wpnAtt.transfer.duration
+  );
+  if (typeof inst._gearStowedOnBack === "boolean") {
+   return inst._gearStowedOnBack || isTransferring;
+  }
+  const wpnBoneName = wpnAtt ? (inst.parsed.nodes[wpnAtt.boneNodeIndex]?.name || "") : "";
+  const isMountedOnChest =
+   Boolean(wpnAtt?.instance) &&
+   (wpnAtt.boneNodeIndex === chestNodeIdx || /chest|spine/i.test(wpnBoneName));
+  return isMountedOnChest || isTransferring;
+ }
  _ensureBackScabbardBracket(actorEntry = "player") {
   let inst = null;
   if (actorEntry && typeof actorEntry === "object") {
@@ -4895,10 +4945,12 @@ export class InfinityBladeRenderer {
    inst.resolveBoneNode("ChestMount", BONE_INDEX.CHEST);
   const chestBoneName = inst.parsed.nodes[chestNodeIdx]?.name || "ChestMount";
   inst._hasBackScabbard = true;
+  const showScabbard = Boolean(inst.visible && this._isWeaponStowedOrTransferringOnBack(inst, chestNodeIdx));
   if (!this.useThreePipeline) {
    const tpl = getSharedBackScabbardTemplates();
    inst._backScabbardMeta = {
     mounted: true,
+    visible: showScabbard,
     mountBoneName: chestBoneName,
     chestNodeIndex: chestNodeIdx,
     triangleCount: tpl.totalTriangles,
@@ -4928,7 +4980,7 @@ export class InfinityBladeRenderer {
    group.rotation.set(0, 0, BACK_SCABBARD_STOW_ANGLE_RAD);
    const sleeveMesh = new THREE.Mesh(tpl.sleeveGeom, tpl.leatherMat);
    sleeveMesh.name = "ScabbardLeatherSleeve";
-   sleeveMesh.position.set(0, 0.235, 0);
+   sleeveMesh.position.set(0, 0.245, 0);
    sleeveMesh.castShadow = true;
    sleeveMesh.receiveShadow = true;
    sleeveMesh.userData = { ibBackScabbardPart: true };
@@ -4940,6 +4992,15 @@ export class InfinityBladeRenderer {
    throatMesh.receiveShadow = true;
    throatMesh.userData = { ibBackScabbardPart: true };
    group.add(throatMesh);
+   if (tpl.chapeGeom) {
+    const chapeMesh = new THREE.Mesh(tpl.chapeGeom, tpl.bronzeMat);
+    chapeMesh.name = "ScabbardBronzeChape";
+    chapeMesh.position.set(0, 0.435, 0);
+    chapeMesh.castShadow = true;
+    chapeMesh.receiveShadow = true;
+    chapeMesh.userData = { ibBackScabbardPart: true };
+    group.add(chapeMesh);
+   }
    const baldricMesh = new THREE.Mesh(tpl.baldricGeom, tpl.leatherMat);
    baldricMesh.name = "ScabbardCrossBaldricRing";
    baldricMesh.position.set(0.06, -0.06, 0.145);
@@ -4953,9 +5014,10 @@ export class InfinityBladeRenderer {
   if (inst._backScabbardGroup.parent !== chestBoneObj) {
    chestBoneObj.add(inst._backScabbardGroup);
   }
-  inst._backScabbardGroup.visible = Boolean(inst.visible);
+  inst._backScabbardGroup.visible = showScabbard;
   inst._backScabbardMeta = {
    mounted: true,
+   visible: showScabbard,
    mountBoneName: chestBoneObj.name || chestBoneName,
    chestNodeIndex: chestNodeIdx,
    triangleCount: tpl.totalTriangles,
@@ -5003,7 +5065,7 @@ export class InfinityBladeRenderer {
   const meta = inst._backScabbardMeta || null;
   const scabbardGroup = inst._backScabbardGroup || null;
   const mounted = Boolean(meta?.mounted && (!this.useThreePipeline || (scabbardGroup && scabbardGroup.parent && !scabbardGroup._ibDisposed)));
-  const visible = Boolean(mounted && inst.visible && (!scabbardGroup || scabbardGroup.visible));
+  const visible = Boolean(mounted && inst.visible && (scabbardGroup ? scabbardGroup.visible : Boolean(meta?.visible)));
   const wpnAtt = inst.attachments?.get?.("weapon") || null;
   const chestNodeIdx = meta?.chestNodeIndex ?? inst.resolveBoneNode("ChestMount", BONE_INDEX.CHEST);
   const wpnBoneName = wpnAtt ? (inst.parsed.nodes[wpnAtt.boneNodeIndex]?.name || "") : "";
@@ -5582,8 +5644,8 @@ export class InfinityBladeRenderer {
    this.sunLight.color.setRGB(atmo.sunColorRGB[0], atmo.sunColorRGB[1], atmo.sunColorRGB[2]);
    this.sunLight.intensity = atmo.sunIntensity;
    this.sunLight.castShadow = this.shadowsEnabled;
-   this.studioFillLight.position.set(center[0] - sd[0] * 6.0, center[1] + 1.5, center[2] + 4.2);
-   this.studioFillLight.target.position.set(center[0], center[1] + 1.0, center[2]);
+   this.studioFillLight.position.set(center[0] - sd[0] * 5.2, center[1] + 1.45, center[2] + 4.4);
+   this.studioFillLight.target.position.set(center[0], center[1] + 1.05, center[2]);
    this.studioFillLight.target.updateMatrixWorld();
    this.studioFillLight.color.setRGB(atmo.studioFillRGB[0], atmo.studioFillRGB[1], atmo.studioFillRGB[2]);
    this.studioFillLight.intensity = atmo.studioFillIntensity + stormBoost * 0.50;
@@ -5593,8 +5655,8 @@ export class InfinityBladeRenderer {
     atmo.hemiSkyRGB[2] + stormBoost * 0.58
    );
    this.hemiLight.groundColor.setRGB(atmo.hemiGroundRGB[0], atmo.hemiGroundRGB[1], atmo.hemiGroundRGB[2]);
-   this.rimDirLight.position.set(center[0] - sd[0] * 9, center[1] + 2.8, center[2] - sd[2] * 9);
-   this.rimDirLight.target.position.set(center[0], center[1] + 1.2, center[2]);
+   this.rimDirLight.position.set(center[0] - sd[0] * 9.5, center[1] + 2.15, center[2] - sd[2] * 9.5);
+   this.rimDirLight.target.position.set(center[0], center[1] + 1.18, center[2]);
    this.rimDirLight.target.updateMatrixWorld();
    this.rimDirLight.color.setRGB(
     clamp(atmo.rimColorRGB[0] + stormBoost * 0.15, 0, 1.35),
@@ -5815,24 +5877,30 @@ export class InfinityBladeRenderer {
     : null;
    const customEnemyPal =
     trail.paletteKey === "steel_telegraph"
-     ? { core: [0.96, 0.99, 1.0], edge: [0.52, 0.84, 1.0] }
+     ? { core: [0.98, 1.0, 1.0], edge: [0.48, 0.86, 1.0] }
      : trail.paletteKey === "crimson_crush"
-      ? { core: [1.0, 0.65, 0.52], edge: [1.0, 0.18, 0.12] }
+      ? { core: [1.0, 0.72, 0.54], edge: [1.0, 0.16, 0.10] }
       : null;
    const pal = elemPal || customEnemyPal || TRAIL_PALETTES[trail.paletteKey] || TRAIL_PALETTES.physical;
-   const widthScale = elemPal ? elemPal.widthScale : (isEnemyTrail ? 1.24 : 1.0);
-   const targetOpacity = elemPal ? elemPal.opacity : (isEnemyTrail ? 0.94 : 0.88);
+   const widthScale = elemPal ? elemPal.widthScale : (isEnemyTrail ? 1.28 : 1.16);
+   const targetOpacity = elemPal ? elemPal.opacity : (isEnemyTrail ? 0.96 : 0.94);
    let mesh = this._ribbonMeshes.get(id);
-   const vertCount = pts.length * 2;
-   if (!mesh) {
+   const vertCount = pts.length * 3;
+   if (!mesh || mesh.geometry.attributes.position.count !== vertCount) {
+    if (mesh) {
+     this.vfxGroup.remove(mesh);
+     mesh.geometry.dispose();
+     mesh.material.dispose();
+    }
     const geom = new THREE.BufferGeometry();
     geom.setAttribute("position", new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3));
     geom.setAttribute("color", new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3));
     geom.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(vertCount * 2), 2));
     const indices = [];
     for (let i = 0; i < pts.length - 1; i++) {
-     const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-     indices.push(a, b, c, b, d, c);
+     const r0 = i * 3, r1 = (i + 1) * 3;
+     indices.push(r0, r0 + 1, r1, r0 + 1, r1 + 1, r1);
+     indices.push(r0 + 1, r0 + 2, r1 + 1, r0 + 2, r1 + 2, r1 + 1);
     }
     geom.setIndex(indices);
     const mat = new THREE.MeshBasicMaterial({
@@ -5858,19 +5926,33 @@ export class InfinityBladeRenderer {
    for (let i = 0; i < pts.length; i++) {
     const p = pts[i];
     const age01 = clamp(p.age, 0.0, 1.0);
-    const headTaper = Math.min(1.0, (1.0 - age01) * 10.0);
-    const widthTaper = clamp(widthScale * Math.pow(Math.max(0.0, 1.0 - age01 * 0.82), 0.55) * (0.45 + 0.55 * headTaper), 0.12, 1.25);
-    const bx = p.tip[0] + (p.base[0] - p.tip[0]) * widthTaper;
-    const by = p.tip[1] + (p.base[1] - p.tip[1]) * widthTaper;
-    const bz = p.tip[2] + (p.base[2] - p.tip[2]) * widthTaper;
-    const fade = Math.pow(Math.max(0, 1.0 - age01), 1.35) * headTaper;
-    posAttr.setXYZ(i * 2, bx, by, bz);
-    posAttr.setXYZ(i * 2 + 1, p.tip[0], p.tip[1], p.tip[2]);
-    colAttr.setXYZ(i * 2, pal.edge[0] * fade * 1.35, pal.edge[1] * fade * 1.35, pal.edge[2] * fade * 1.35);
-    colAttr.setXYZ(i * 2 + 1, pal.core[0] * fade * 2.1, pal.core[1] * fade * 2.1, pal.core[2] * fade * 2.1);
+    const headTaper = Math.min(1.0, (1.0 - age01) * 11.0);
+    const widthTaper = clamp(widthScale * Math.pow(Math.max(0.0, 1.0 - age01 * 0.78), 0.52) * (0.48 + 0.52 * headTaper), 0.14, 1.38);
+    const dxB = p.base[0] - p.tip[0];
+    const dyB = p.base[1] - p.tip[1];
+    const dzB = p.base[2] - p.tip[2];
+    const bx = p.tip[0] + dxB * widthTaper;
+    const by = p.tip[1] + dyB * widthTaper;
+    const bz = p.tip[2] + dzB * widthTaper;
+    const cx = p.tip[0] + dxB * (widthTaper * 0.22);
+    const cy = p.tip[1] + dyB * (widthTaper * 0.22);
+    const cz = p.tip[2] + dzB * (widthTaper * 0.22);
+    const tx = p.tip[0] - dxB * 0.065;
+    const ty = p.tip[1] - dyB * 0.065;
+    const tz = p.tip[2] - dzB * 0.065;
+    const fade = Math.pow(Math.max(0, 1.0 - age01), 1.22) * headTaper;
+    const coreFade = Math.pow(Math.max(0, 1.0 - age01), 0.95) * headTaper;
+    const vi = i * 3;
+    posAttr.setXYZ(vi, bx, by, bz);
+    posAttr.setXYZ(vi + 1, cx, cy, cz);
+    posAttr.setXYZ(vi + 2, tx, ty, tz);
+    colAttr.setXYZ(vi, pal.edge[0] * fade * 1.65, pal.edge[1] * fade * 1.65, pal.edge[2] * fade * 1.65);
+    colAttr.setXYZ(vi + 1, pal.core[0] * coreFade * 2.85, pal.core[1] * coreFade * 2.85, pal.core[2] * coreFade * 2.85);
+    colAttr.setXYZ(vi + 2, pal.edge[0] * fade * 2.15, pal.edge[1] * fade * 2.15, pal.edge[2] * fade * 2.15);
     if (uvAttr) {
-     uvAttr.setXY(i * 2, 0.0, age01);
-     uvAttr.setXY(i * 2 + 1, 1.0, age01);
+     uvAttr.setXY(vi, 0.0, age01);
+     uvAttr.setXY(vi + 1, 0.74, age01);
+     uvAttr.setXY(vi + 2, 1.0, age01);
     }
    }
    posAttr.needsUpdate = true;
@@ -5887,13 +5969,20 @@ export class InfinityBladeRenderer {
     }
     const sw = waves[i];
     const u = clamp(sw.age / Math.max(1e-4, sw.maxLife), 0, 1);
-    const curR = sw.maxRadius * (0.18 + 0.82 * (1.0 - Math.pow(1.0 - u, 2.6)));
+    const curR = sw.maxRadius * (0.16 + 0.84 * (1.0 - Math.pow(1.0 - u, 2.8)));
     rm.visible = true;
     rm.position.set(sw.x, sw.y, sw.z);
-    rm.scale.set(curR, curR, 1);
+    if (sw.clashPlane && this.threeCamera) {
+     rm.lookAt(this.threeCamera.position);
+     rm.rotateX(Math.PI * 0.5);
+     rm.rotateY(sw.age * 3.2);
+    } else {
+     rm.rotation.set(0, sw.age * 1.4, 0);
+    }
+    rm.scale.set(curR, curR, curR);
     const cMax = Math.max(1.0, sw.r, sw.g, sw.b);
     rm.material.color.setRGB(sw.r / cMax, sw.g / cMax, sw.b / cMax);
-    rm.material.opacity = Math.pow(1.0 - u, 1.5) * 0.88;
+    rm.material.opacity = Math.pow(1.0 - u, 1.4) * 0.94;
    }
   }
   if (this._rainRipplePool) {
@@ -6014,8 +6103,9 @@ export class InfinityBladeRenderer {
     const dy = p.y - p.py;
     const dz = p.z - p.pz;
     const rawLen = Math.hypot(dx, dy, dz);
-    const len = Math.min(0.48, Math.max(p.size * 1.35, rawLen));
-    const width = clamp(p.size * (p.mode === 2 ? 0.38 : 0.65), 0.025, 0.055);
+    const maxLen = p.mode === 2 ? 0.48 : 0.62;
+    const len = Math.min(maxLen, Math.max(p.size * 1.65, rawLen * 1.45));
+    const width = clamp(p.size * (p.mode === 2 ? 0.42 : 0.68), 0.025, 0.055);
     if (rawLen > 1e-4) {
      const invL = 1.0 / rawLen;
      _sparkStreakDir.set(dx * invL, dy * invL, dz * invL);

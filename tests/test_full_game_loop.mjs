@@ -739,14 +739,14 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
   const titan = game.sceneActors.titan;
   assert.ok(siris && titan);
 
-  // 1) True sword-fighting standoff separation (~2.05m for RIG_A_KNIGHT, closing the old 4.0m air-gap!)
+  // 1) True sword-fighting standoff separation (~2.32m for RIG_A_KNIGHT unobstructed full-body Titan framing!)
   const knightSep = Math.hypot(
     siris.position[0] - titan.position[0],
     siris.position[2] - titan.position[2]
   );
   assert.ok(
-    Math.abs(knightSep - 2.05) < 0.08,
-    `Knight standoff separation must be ~2.05m (got ${knightSep.toFixed(3)}m)`
+    Math.abs(knightSep - 2.32) < 0.08,
+    `Knight standoff separation must be ~2.32m (got ${knightSep.toFixed(3)}m)`
   );
 
   // 2) Shield Block Hold (`Block_Idle` loop + `desiredIdleClip`) & Release (`Idle_Combat`)

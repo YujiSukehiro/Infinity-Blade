@@ -452,23 +452,83 @@ def evaluate_visual_detail_weight_benchmark() -> Dict:
     }
 
 
+def evaluate_human_posture_and_adapters() -> Dict:
+    """
+    Cycle 38 Hard Human Biomechanical Posture Audit (`<= 40°` from downward `-Y` -> `dot >= 0.766`
+    on BOTH `upperarm_l` and `upperarm_r` across `Idle_Combat`, `Idle_Exploration`, and `Idle_Store_Portrait`),
+    plus 408-tensor `Kimodo-SOMA-SEED-v1.1` diffusion & Option-2 modular adapter verification!
+    """
+    from forge_v2.kimodo_diffusion_engine import load_cached_kimodo_diffused_priors
+    from forge_v2.rig_and_mocap_adapter import get_option2_adapter_suite_status
+
+    sample_glbs = [
+        WORKSPACE / "public/assets/models/equipment/siris_arm_01.glb",
+        WORKSPACE / "public/assets/models/characters/titan_01.glb",
+        WORKSPACE / "public/assets/models/characters/titan_07.glb",
+        WORKSPACE / "public/assets/models/characters/titan_09.glb",
+        WORKSPACE / "public/assets/models/characters/titan_21.glb",
+        WORKSPACE / "public/assets/models/characters/titan_28.glb",
+    ]
+    min_down_dot = 999.0
+    per_actor: Dict[str, Dict] = {}
+    for gp in sample_glbs:
+        sc = rgp.load_scene_from_path_or_bytes(gp)
+        n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
+        anim_names = {a.name for a in (sc.gltf.animations or [])}
+        ua_l, la_l = n2i["upperarm_l"], n2i["lowerarm_l"]
+        ua_r, la_r = n2i["upperarm_r"], n2i["lowerarm_r"]
+        clips = [c for c in ("Idle_Combat", "Idle_Exploration", "Idle_Store_Portrait") if c in anim_names]
+        actor_res = {}
+        for cname in clips:
+            wm = sc.evaluate_world_nodes(cname, 0.0)
+            vl = wm[la_l][:3, 3] - wm[ua_l][:3, 3]
+            vr = wm[la_r][:3, 3] - wm[ua_r][:3, 3]
+            dl = float(-vl[1] / max(1e-8, float(np.linalg.norm(vl))))
+            dr = float(-vr[1] / max(1e-8, float(np.linalg.norm(vr))))
+            min_down_dot = min(min_down_dot, dl, dr)
+            actor_res[cname] = {
+                "leftUpperArmDownDot": round(dl, 4),
+                "rightUpperArmDownDot": round(dr, 4),
+                "leftUpperArmAngleDeg": round(math.degrees(math.acos(np.clip(dl, -1.0, 1.0))), 2),
+                "rightUpperArmAngleDeg": round(math.degrees(math.acos(np.clip(dr, -1.0, 1.0))), 2),
+            }
+        per_actor[gp.stem] = actor_res
+
+    diff_cached = load_cached_kimodo_diffused_priors()
+    diff_meta = diff_cached["meta"] if diff_cached else {"strictTensorCount": 0}
+    adapters = get_option2_adapter_suite_status()
+    return {
+        "minUpperArmDownDot": round(min_down_dot, 4),
+        "maxUpperArmAngleFromDownDeg": round(math.degrees(math.acos(np.clip(min_down_dot, -1.0, 1.0))), 2),
+        "passesZeroChickenWingGate": bool(min_down_dot >= 0.766),
+        "actors": per_actor,
+        "kimodo408DiffusionEngine": diff_meta,
+        "option2Adapters": adapters,
+    }
+
+
 def run_benchmark() -> Dict:
     t0 = time.perf_counter()
     motion_rep = evaluate_motion_octant_alignment_and_whip()
     visual_rep = evaluate_visual_detail_weight_benchmark()
+    posture_rep = evaluate_human_posture_and_adapters()
 
     b_tuned = motion_rep["abComparison"]["B_kimodo_tuned"]
     report = {
-        "cycle": 37,
-        "pipeline": "forge_v2_kimodo_detailgen3d_trellis2_dinov2_weight_tuning",
+        "cycle": 38,
+        "pipeline": "forge_v2_kimodo408_somax_detailgen3d_trellis2_dinov2_weight_tuning",
         "elapsedSec": round(time.perf_counter() - t0, 3),
         "motionWeightTuning": motion_rep,
         "visualDetailWeightTuning": visual_rep,
+        "humanPostureAndAdapters": posture_rep,
         "allGatesPassed": bool(
-            b_tuned["slash8OctantWorstCosine"] >= 0.95
-            and b_tuned["parry8OctantWorstCosine"] >= 0.95
-            and b_tuned["minSlashExcursionGainRatio"] >= 2.40
+            b_tuned["slash8OctantWorstCosine"] >= 0.96
+            and b_tuned["parry8OctantWorstCosine"] >= 0.96
+            and b_tuned["minSlashExcursionGainRatio"] >= 2.60
             and b_tuned["meanWhipSpeedGain"] > 1.05
+            and posture_rep["passesZeroChickenWingGate"]
+            and posture_rep["kimodo408DiffusionEngine"].get("strictTensorCount") == 408
+            and posture_rep["option2Adapters"]["somaXAutoRig"]["cacheHit"]
             and visual_rep["dinov2LargeCacheHit"]
             and visual_rep["candidates"][visual_rep["winningCandidate"]]["passesHighlightGate"]
         ),
@@ -483,13 +543,15 @@ def run_benchmark() -> Dict:
 if __name__ == "__main__":
     rep = run_benchmark()
     bt = rep["motionWeightTuning"]["abComparison"]["B_kimodo_tuned"]
+    hp = rep["humanPostureAndAdapters"]
     print(
         f"[forge_v2_weight_tuning] DONE in {rep['elapsedSec']}s | "
         f"allGatesPassed={rep['allGatesPassed']} | "
+        f"min_ua_down_dot={hp['minUpperArmDownDot']:.4f} (max_ang={hp['maxUpperArmAngleFromDownDeg']:.1f}deg <= 40deg) | "
+        f"kimodo_tensors={hp['kimodo408DiffusionEngine'].get('strictTensorCount')} | "
         f"min_slash_exc={bt['minSlashExcursionGainRatio']:.3f}x (mean={bt['meanSlashExcursionGainRatio']:.3f}x) | "
         f"slash_min_cos={bt['slash8OctantWorstCosine']:.4f} | "
         f"parry_min_cos={bt['parry8OctantWorstCosine']:.4f} | "
-        f"whip_gain={bt['meanWhipSpeedGain']:.3f}x | "
         f"visual_winner={rep['visualDetailWeightTuning']['winningCandidate']} "
         f"(+{rep['visualDetailWeightTuning']['qualityDeltaOverUntuned']} pts)"
     )

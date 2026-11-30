@@ -29,6 +29,7 @@ export const CAMERA_STATES = {
   EXPLORATION_RAIL: "ExplorationRail",
   ENGAGE_INTRO: "EngageIntro",
   NEUTRAL_STANDOFF: "NeutralStandoff",
+  COMBAT_LOCK: "NeutralStandoff",
   DODGE_LEFT: "DodgeLeft",
   DODGE_RIGHT: "DodgeRight",
   BLOCK_IMPACT: "BlockImpact",
@@ -55,19 +56,20 @@ export class CameraChoreographer {
     this.state = CAMERA_STATES.NEUTRAL_STANDOFF;
     this.stateTimer = 0;
 
-    this.posSpring = new SpringDamperVec3([0.78, 1.28, -1.68], 0.78, 14.0);
-    this.lookSpring = new SpringDamperVec3([-0.18, 1.22, 1.45], 0.78, 14.0);
-    this.fovSpring = new SpringDamper1D(47.0, 0.78, 14.0);
+    this.posSpring = new SpringDamperVec3([1.48, 1.18, -0.82], 0.78, 14.0);
+    this.lookSpring = new SpringDamperVec3([-0.45, 1.10, -1.16], 0.78, 14.0);
+    this.fovSpring = new SpringDamper1D(50.5, 0.78, 14.0);
     this.rollSpring = new SpringDamper1D(0.0, 0.78, 16.0);
 
-    this.playerRoot = Vec3.create(0, 0, 1.8);
+    this.playerRoot = Vec3.create(0, 0, 1.16);
     this.playerForward = Vec3.create(0, 0, -1);
     this.playerRight = Vec3.create(1, 0, 0);
-    this.titanRoot = Vec3.create(0, 0, -2.2);
+    this.titanRoot = Vec3.create(0, 0, -1.16);
     this.titanScale = 1.0;
-    this.titanSternumHeight = 1.24;
+    this.titanSternumHeight = 1.10;
     this.isGiantRig = false;
     this.isTitanPvp = false;
+    this.titanWindupHint = { active: false, weight: 0.0, dirX: 0.0, dirY: 0.0, phase: "NONE" };
 
     // Exploration rail & optional 3rd-person Siris follow anchor
     this.railPoints = [];
@@ -136,13 +138,34 @@ export class CameraChoreographer {
     Vec3.copy(this.titanRoot, titanPos);
     this.titanScale = titanScale || 1.0;
     this.isGiantRig = rigClass === "RIG_D_GIANT" || rigClass === "RIG_E_MECH" || this.titanScale >= 1.7;
-    this.titanSternumHeight = this.isGiantRig ? 1.95 : clamp(1.18 * this.titanScale, 1.18, 1.62);
+    this.titanSternumHeight = this.isGiantRig ? 1.88 : clamp(1.10 * this.titanScale, 1.10, 1.56);
     this.isTitanPvp = Boolean(isTitanPvp);
     this._updateBasis();
   }
 
   setPvpPerspective(isTitanPlayer) {
     this.isTitanPvp = Boolean(isTitanPlayer);
+  }
+
+  setTitanWindupHint(hint = null) {
+    if (!hint || !hint.active) {
+      this.titanWindupHint.active = false;
+      this.titanWindupHint.weight = 0.0;
+      this.titanWindupHint.dirX = 0.0;
+      this.titanWindupHint.dirY = 0.0;
+      this.titanWindupHint.phase = "NONE";
+      return this.titanWindupHint;
+    }
+    this.titanWindupHint.active = true;
+    this.titanWindupHint.weight = clamp(Number(hint.weight ?? 1.0), 0.0, 1.0);
+    this.titanWindupHint.dirX = clamp(Number(hint.dirX ?? 0.0), -1.0, 1.0);
+    this.titanWindupHint.dirY = clamp(Number(hint.dirY ?? 0.0), -1.0, 1.0);
+    this.titanWindupHint.phase = String(hint.phase || "WINDUP");
+    return this.titanWindupHint;
+  }
+
+  getTitanWindupHint() {
+    return { ...this.titanWindupHint };
   }
 
   _playerRelativeToWorld(rightM, upM, forwardOrBackM, out = Vec3.create()) {
@@ -204,14 +227,14 @@ export class CameraChoreographer {
       }
     } else if (newState === CAMERA_STATES.PARRY_SUCCESS) {
       this.hitstopRemaining = Math.max(this.hitstopRemaining, 0.050);
-      this.fovSpring.impulse(-48.0);
-      this.rollSpring.impulse((this.slashVector[0] >= 0 ? 1 : -1) * 28.0);
-      this.addTrauma(0.24);
+      this.fovSpring.impulse(-54.0);
+      this.rollSpring.impulse((this.slashVector[0] >= 0 ? 1 : -1) * 38.0);
+      this.addTrauma(0.26);
     } else if (newState === CAMERA_STATES.PARRY_BREAK) {
       this.hitstopRemaining = Math.max(this.hitstopRemaining, 0.090);
-      this.fovSpring.impulse(-88.0);
-      this.rollSpring.impulse((this.slashVector[0] >= 0 ? 1 : -1) * 44.0);
-      this.addTrauma(0.38);
+      this.fovSpring.impulse(-94.0);
+      this.rollSpring.impulse((this.slashVector[0] >= 0 ? 1 : -1) * 54.0);
+      this.addTrauma(0.42);
     } else if (newState === CAMERA_STATES.COMBO_EXECUTION) {
       const tier = String(opts.finisherTier || "").toUpperCase();
       if (opts.isFinisher) {
@@ -279,19 +302,26 @@ export class CameraChoreographer {
     if (finisherTier) this.finisherTier = finisherTier;
 
     const tierUpper = String(finisherTier || "").toUpperCase();
+    const kindLower = String(kind || "").toLowerCase();
     const tierMul = tierUpper === "ULTRA" ? 1.65 : tierUpper === "MEGA" ? 1.35 : tierUpper === "HUGE" ? 1.15 : 1.0;
     const k = s * tierMul;
 
-    this.fovSpring.impulse(-38.0 * k);
+    this.fovSpring.impulse(-42.0 * k);
     this.lookSpring.impulse(
-      this.playerRight[0] * sx * 0.85 * k,
-      sy * 0.55 * k,
-      this.playerRight[2] * sx * 0.85 * k
+      this.playerRight[0] * sx * 0.92 * k,
+      sy * 0.58 * k,
+      this.playerRight[2] * sx * 0.92 * k
     );
-    if (kind === "finisher" || kind === "parry" || tierUpper) {
-      this.rollSpring.impulse((sx >= 0 ? 1 : -1) * 36.0 * k);
+    if (
+      kindLower.includes("finish") ||
+      kindLower.includes("parry") ||
+      kindLower.includes("riposte") ||
+      kindLower.includes("dodge") ||
+      tierUpper
+    ) {
+      this.rollSpring.impulse((sx >= 0 ? 1 : -1) * 44.0 * k);
     }
-    this.addTrauma(0.16 * k);
+    this.addTrauma(0.18 * k);
   }
 
   _evalCatmullSpline(pts, u, out) {
@@ -325,13 +355,16 @@ export class CameraChoreographer {
   }
 
   _computeStateDesired() {
-    const baseFov = this.isGiantRig ? 52.0 : 47.0;
-    const eyeYBase = this.isGiantRig ? 0.88 : 1.28;
-    const backBase = this.isGiantRig ? -1.85 : -1.68;
-    const rightBase = this.isGiantRig ? 0.86 : 0.78;
-    const lookBiasLeft = this.isGiantRig ? -0.14 : -0.20;
+    const standoffDist =
+      Math.hypot(this.titanRoot[0] - this.playerRoot[0], this.titanRoot[2] - this.playerRoot[2]) || 2.32;
+    const distScale = clamp(standoffDist / 2.32, 0.85, 1.65);
+    const baseFov = this.isGiantRig ? 54.0 : 50.5;
+    const eyeYBase = this.isGiantRig ? 0.92 : 1.18;
+    const backBase = this.isGiantRig ? -1.42 : -0.82 * distScale;
+    const actionBack = Math.min(backBase, -1.42);
+    const rightBase = this.isGiantRig ? 1.52 : 1.48;
+    const lookBiasLeft = this.isGiantRig ? -0.40 : -0.45;
 
-    // Titan sternum target shifted slightly toward screen-left so Siris stays at lower-left x≈0.26!
     const sternum = Vec3.create(
       this.titanRoot[0] + this.playerRight[0] * lookBiasLeft,
       this.titanRoot[1] + this.titanSternumHeight,
@@ -342,8 +375,8 @@ export class CameraChoreographer {
     const look = Vec3.copy(Vec3.create(), sternum);
     let fov = baseFov;
     let roll = 0.0;
+    let allowWindupTracking = false;
 
-    // If 1v1 Play-as-Titan PvP is active, frame over-the-shoulder behind the TITAN looking at Knight!
     if (
       (this.isTitanPvp && (this.state === CAMERA_STATES.NEUTRAL_STANDOFF || this.state === CAMERA_STATES.ENGAGE_INTRO)) ||
       this.state === CAMERA_STATES.TITAN_PVP_STANDOFF
@@ -382,28 +415,32 @@ export class CameraChoreographer {
 
       case CAMERA_STATES.ENGAGE_INTRO: {
         const t = clamp(this.stateTimer / 1.10, 0, 1);
-        fov = lerp(52.0, baseFov, t);
-        this._playerRelativeToWorld(rightBase, lerp(1.42, eyeYBase, t), lerp(-2.35, backBase, t), eye);
+        fov = lerp(53.5, baseFov, t);
+        this._playerRelativeToWorld(rightBase, lerp(1.42, eyeYBase, t), lerp(-2.15, backBase, t), eye);
+        allowWindupTracking = true;
         break;
       }
 
       case CAMERA_STATES.NEUTRAL_STANDOFF: {
         fov = baseFov;
         this._playerRelativeToWorld(rightBase, eyeYBase, backBase, eye);
+        allowWindupTracking = true;
         break;
       }
 
       case CAMERA_STATES.DODGE_LEFT: {
         fov = baseFov + 3.0;
-        this._playerRelativeToWorld(rightBase - 0.62, eyeYBase - 0.18, backBase, eye);
+        this._playerRelativeToWorld(rightBase - 0.62, eyeYBase - 0.16, backBase - 0.12, eye);
         roll = -5.5;
+        allowWindupTracking = true;
         break;
       }
 
       case CAMERA_STATES.DODGE_RIGHT: {
         fov = baseFov + 3.0;
-        this._playerRelativeToWorld(rightBase + 0.62, eyeYBase - 0.18, backBase, eye);
+        this._playerRelativeToWorld(rightBase + 0.56, eyeYBase - 0.16, backBase - 0.12, eye);
         roll = 5.5;
+        allowWindupTracking = true;
         break;
       }
 
@@ -411,18 +448,20 @@ export class CameraChoreographer {
         fov = baseFov - 2.0;
         this._playerRelativeToWorld(rightBase, eyeYBase - 0.03, backBase - 0.14, eye);
         roll = this.stateTimer < 0.28 ? this.rollSpring.target : 0.0;
+        allowWindupTracking = true;
         break;
       }
 
       case CAMERA_STATES.PARRY_SUCCESS: {
         fov = baseFov - 3.5;
-        this._playerRelativeToWorld(rightBase * 0.88, eyeYBase - 0.04, backBase + 0.16, eye);
+        this._playerRelativeToWorld(rightBase * 0.88, eyeYBase - 0.04, backBase + 0.08, eye);
+        allowWindupTracking = true;
         break;
       }
 
       case CAMERA_STATES.PARRY_BREAK: {
-        fov = this.isGiantRig ? 44.0 : 39.0;
-        this._playerRelativeToWorld(rightBase * 0.80, eyeYBase, backBase + 0.28, eye);
+        fov = this.isGiantRig ? 46.0 : 40.5;
+        this._playerRelativeToWorld(rightBase * 0.78, eyeYBase, actionBack + 0.28, eye);
         break;
       }
 
@@ -431,73 +470,69 @@ export class CameraChoreographer {
         const tierUpper = String(this.finisherTier || "").toUpperCase();
         const isUltra = tierUpper === "ULTRA" || hitStep >= 5;
         const isMega = tierUpper === "MEGA" || hitStep === 4;
-        fov = isUltra ? 33.5 : isMega ? 35.0 : lerp(42.0, 36.5, (hitStep - 1) / 4);
+        fov = isUltra ? 35.0 : isMega ? 36.5 : lerp(44.0, 38.0, (hitStep - 1) / 4);
         const slashBias = clamp(this.slashVector[0] * 0.08, -0.10, 0.10);
         const orbitLat = (isUltra ? -0.24 : (hitStep % 2 === 0 ? 0.11 : -0.11)) + slashBias;
         const eyeDrop = isUltra ? -0.10 : isMega ? -0.04 : 0.04;
         const forwardPush = (isUltra ? 0.46 : isMega ? 0.38 : 0.08 * hitStep);
-        this._playerRelativeToWorld(rightBase * 0.72 + orbitLat, eyeYBase + eyeDrop, backBase + forwardPush, eye);
+        this._playerRelativeToWorld(rightBase * 0.68 + orbitLat, eyeYBase + eyeDrop, actionBack + forwardPush, eye);
         if (isUltra) {
-          roll = this.slashVector[0] >= 0 ? 4.5 : -4.5;
+          roll = this.slashVector[0] >= 0 ? 4.8 : -4.8;
           look[1] += 0.10;
         } else if (isMega) {
-          roll = this.slashVector[0] >= 0 ? 2.8 : -2.8;
+          roll = this.slashVector[0] >= 0 ? 3.0 : -3.0;
         }
         break;
       }
 
       case CAMERA_STATES.STAB_OPPORTUNITY: {
-        fov = 34.0;
-        this._playerRelativeToWorld(rightBase * 0.55, eyeYBase, backBase + 0.68, eye);
+        fov = 35.0;
+        this._playerRelativeToWorld(rightBase * 0.50, eyeYBase, actionBack + 0.68, eye);
         Vec3.copy(look, this.focusSocketWorld);
         break;
       }
 
       case CAMERA_STATES.SWORD_CLASH_QTE: {
-        fov = 35.0;
-        this._playerRelativeToWorld(0.95, 1.24, -1.28, eye);
+        fov = 36.5;
+        this._playerRelativeToWorld(1.08, 1.22, -1.28, eye);
         Vec3.lerp(look, this.playerRoot, this.titanRoot, 0.48);
-        look[1] += 1.25;
+        look[1] += 1.22;
         break;
       }
 
       case CAMERA_STATES.SUPER_SEQUENCE: {
-        // 3-Beat Heroic Orbital Super Arc:
-        // Beat 1 (0..0.45s): Low wide anticipation coil pull-back (fov 54°)
-        // Beat 2 (0.45..1.55s): Smooth 28° shoulder orbital sweep around Siris
-        // Beat 3 (1.55..2.25s): Tight 34.5° impact cleave zoom + heroic Dutch roll
         if (this.stateTimer < 0.45) {
           const u1 = clamp(this.stateTimer / 0.45, 0, 1);
-          fov = lerp(51.0, 54.5, u1);
-          this._playerRelativeToWorld(rightBase + 0.12 * u1, eyeYBase - 0.12 * u1, backBase - 0.48 * u1, eye);
-          roll = -2.0 * u1;
+          fov = lerp(52.0, 55.5, u1);
+          this._playerRelativeToWorld(rightBase + 0.12 * u1, eyeYBase - 0.12 * u1, actionBack - 0.48 * u1, eye);
+          roll = -2.2 * u1;
         } else if (this.stateTimer < 1.55) {
           const u2 = clamp((this.stateTimer - 0.45) / 1.10, 0, 1);
           const s2 = u2 * u2 * (3.0 - 2.0 * u2);
-          fov = lerp(54.5, 38.0, s2);
+          fov = lerp(55.5, 39.5, s2);
           const orbitRight = lerp(rightBase + 0.12, rightBase * 0.52, s2) + Math.sin(s2 * Math.PI) * 0.34;
           const orbitUp = lerp(eyeYBase - 0.12, eyeYBase + 0.06, s2);
-          const orbitBack = lerp(backBase - 0.48, backBase + 0.28, s2);
+          const orbitBack = lerp(actionBack - 0.48, actionBack + 0.28, s2);
           this._playerRelativeToWorld(orbitRight, orbitUp, orbitBack, eye);
-          roll = lerp(-2.0, 3.2, s2);
+          roll = lerp(-2.2, 3.5, s2);
         } else {
           const u3 = clamp((this.stateTimer - 1.55) / 0.70, 0, 1);
-          fov = lerp(34.5, 38.0, u3);
-          this._playerRelativeToWorld(rightBase * 0.62, eyeYBase - 0.04, backBase + 0.42 - 0.12 * u3, eye);
-          roll = lerp(4.2, 0.0, u3);
+          fov = lerp(35.5, 39.5, u3);
+          this._playerRelativeToWorld(rightBase * 0.58, eyeYBase - 0.04, actionBack + 0.42 - 0.12 * u3, eye);
+          roll = lerp(4.5, 0.0, u3);
         }
         break;
       }
 
       case CAMERA_STATES.MAGIC_RUNE_CANVAS: {
-        fov = 42.0;
-        this._playerRelativeToWorld(rightBase * 0.65, eyeYBase + 0.06, backBase + 0.15, eye);
+        fov = 44.0;
+        this._playerRelativeToWorld(rightBase * 0.65, eyeYBase + 0.06, actionBack + 0.15, eye);
         break;
       }
 
       case CAMERA_STATES.FINISHING_BONUS: {
-        fov = 37.0;
-        this._playerRelativeToWorld(rightBase * 0.60, eyeYBase - 0.02, backBase + 0.35, eye);
+        fov = 38.5;
+        this._playerRelativeToWorld(rightBase * 0.58, eyeYBase - 0.02, actionBack + 0.35, eye);
         break;
       }
 
@@ -548,8 +583,24 @@ export class CameraChoreographer {
 
       default: {
         this._playerRelativeToWorld(rightBase, eyeYBase, backBase, eye);
+        allowWindupTracking = true;
         break;
       }
+    }
+
+    if (allowWindupTracking && this.titanWindupHint?.active && this.titanWindupHint.weight > 0.001) {
+      const hw = clamp(this.titanWindupHint.weight, 0.0, 1.0);
+      const latBias = clamp(this.titanWindupHint.dirX, -1.0, 1.0) * 0.20 * hw;
+      const overBias =
+        clamp(
+          Math.max(0.0, this.titanWindupHint.dirY) * 0.14 + (1.0 - Math.abs(this.titanWindupHint.dirY)) * 0.04,
+          0.0,
+          0.14
+        ) * hw;
+      look[0] += this.playerRight[0] * latBias;
+      look[1] += overBias;
+      look[2] += this.playerRight[2] * latBias;
+      fov += 2.6 * hw;
     }
 
     return { eye, look, fov, roll };

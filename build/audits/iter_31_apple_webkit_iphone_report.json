@@ -41,9 +41,9 @@
         "hasGL": true,
         "drawingBufferWidth": 1644,
         "drawingBufferHeight": 758,
-        "nonBlackSamples64": 63,
-        "meanLum": 0.2023,
-        "stdLum": 0.1418,
+        "nonBlackSamples64": 64,
+        "meanLum": 0.2252,
+        "stdLum": 0.1499,
         "glErrorCode": 0
       },
       "canvasStatsCombat": {
@@ -52,8 +52,8 @@
         "drawingBufferWidth": 1644,
         "drawingBufferHeight": 758,
         "nonBlackSamples64": 64,
-        "meanLum": 0.2454,
-        "stdLum": 0.2084,
+        "meanLum": 0.2057,
+        "stdLum": 0.1548,
         "glErrorCode": 0
       },
       "webglMetalTelemetry": {
@@ -65,21 +65,21 @@
         "unmaskedVendor": "Apple Inc.",
         "unmaskedRenderer": "Apple GPU",
         "glslVersion": "WebGL GLSL ES 3.00",
-        "shaderCompileCount": 798,
+        "shaderCompileCount": 738,
         "shaderErrors": [],
         "shaderWarnings": [],
-        "programLinkCount": 399,
+        "programLinkCount": 369,
         "programErrors": [],
         "glErrors": [],
         "contextLostCount": 0,
         "touchEventsSeen": 0,
-        "pointerTouchEventsSeen": 852
+        "pointerTouchEventsSeen": 847
       },
       "stage22TouchBotSummary": {
         "stage": "22_COMPLETE",
         "errors": 0,
         "buttonsClicked": 67,
-        "animationsVerified": 73
+        "animationsVerified": 74
       }
     },
     {
@@ -91,7 +91,7 @@
       "deviceScaleFactor": 2,
       "zetaStatus": {
         "zetaActive": "true",
-        "pillText": "MOSS-ZETA 1.0x \u00b7 200ms WIN \u00b7 CUTSCENE_OBSERVE_THEN_ \u00b7 WATCH_CUTSCENE_1X"
+        "pillText": "MOSS-ZETA 1.0x \u00b7 200ms WIN \u00b7 CUTSCENE_OBSERVE_THEN_ \u00b7 ADVANCE_CUTSCENE"
       },
       "canvasStats": {
         "found": true,
@@ -99,8 +99,8 @@
         "drawingBufferWidth": 1334,
         "drawingBufferHeight": 750,
         "nonBlackSamples64": 64,
-        "meanLum": 0.3124,
-        "stdLum": 0.2088,
+        "meanLum": 0.2237,
+        "stdLum": 0.1626,
         "glErrorCode": 0
       },
       "seExplorationOverlap": {

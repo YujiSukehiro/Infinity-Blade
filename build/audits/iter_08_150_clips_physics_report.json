@@ -12,9 +12,9 @@
     "minHeavyTorqueDeg": 57.11,
     "failures": []
   },
-  "globalWorstFootY": -0.0093,
+  "globalWorstFootY": -0.0094,
   "globalWorstLoopSeamQ": 0.0,
-  "globalWorstOmegaRadS": 29.795,
+  "globalWorstOmegaRadS": 29.778,
   "globalMinHeavyTorqueDeg": 30.79,
   "failureCount": 0,
   "failures": [],
@@ -224,7 +224,7 @@
     },
     "guard_loop": {
       "duration": 1.8,
-      "maxOmegaRadS": 0.142,
+      "maxOmegaRadS": 0.12,
       "minFootY": 0.0007,
       "loopSeamQ": 0.0,
       "heavySpineTorqueDeg": null
@@ -609,22 +609,22 @@
     },
     "Idle_Combat": {
       "duration": 2.6,
-      "maxOmegaRadS": 0.957,
+      "maxOmegaRadS": 0.511,
       "minFootY": 0.0006,
       "loopSeamQ": 0.0,
       "heavySpineTorqueDeg": null
     },
     "Idle_Exploration": {
       "duration": 3.2,
-      "maxOmegaRadS": 0.205,
-      "minFootY": 0.0117,
+      "maxOmegaRadS": 0.204,
+      "minFootY": 0.0108,
       "loopSeamQ": 0.0,
       "heavySpineTorqueDeg": null
     },
     "Idle_Store_Portrait": {
       "duration": 2.4,
-      "maxOmegaRadS": 0.162,
-      "minFootY": 0.016,
+      "maxOmegaRadS": 0.131,
+      "minFootY": 0.015,
       "loopSeamQ": 0.0,
       "heavySpineTorqueDeg": null
     },
@@ -637,119 +637,119 @@
     },
     "Intro_Taunt": {
       "duration": 1.6,
-      "maxOmegaRadS": 6.78,
-      "minFootY": -0.0048,
+      "maxOmegaRadS": 8.905,
+      "minFootY": -0.0047,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_L2R": {
       "duration": 1.02,
-      "maxOmegaRadS": 28.593,
+      "maxOmegaRadS": 29.435,
       "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_R2L": {
       "duration": 1.02,
-      "maxOmegaRadS": 26.189,
+      "maxOmegaRadS": 28.142,
       "minFootY": -0.0052,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_U2D": {
       "duration": 1.02,
-      "maxOmegaRadS": 29.296,
+      "maxOmegaRadS": 27.725,
       "minFootY": -0.0052,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_D2U": {
       "duration": 1.02,
-      "maxOmegaRadS": 29.724,
-      "minFootY": -0.0046,
+      "maxOmegaRadS": 27.696,
+      "minFootY": -0.0043,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_UL2DR": {
       "duration": 1.02,
-      "maxOmegaRadS": 26.261,
+      "maxOmegaRadS": 29.77,
       "minFootY": -0.0048,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_Diag_UL2DR": {
       "duration": 1.02,
-      "maxOmegaRadS": 26.261,
+      "maxOmegaRadS": 29.77,
       "minFootY": -0.0048,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_UR2DL": {
       "duration": 1.02,
-      "maxOmegaRadS": 26.276,
-      "minFootY": -0.005,
+      "maxOmegaRadS": 25.647,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_Diag_UR2DL": {
       "duration": 1.02,
-      "maxOmegaRadS": 26.276,
-      "minFootY": -0.005,
+      "maxOmegaRadS": 25.647,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_DL2UR": {
       "duration": 1.02,
-      "maxOmegaRadS": 28.793,
-      "minFootY": -0.0053,
+      "maxOmegaRadS": 28.806,
+      "minFootY": -0.0054,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_Diag_DL2UR": {
       "duration": 1.02,
-      "maxOmegaRadS": 28.793,
-      "minFootY": -0.0053,
+      "maxOmegaRadS": 28.806,
+      "minFootY": -0.0054,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_DR2UL": {
       "duration": 1.02,
-      "maxOmegaRadS": 29.385,
-      "minFootY": -0.0048,
+      "maxOmegaRadS": 26.174,
+      "minFootY": -0.0047,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_Diag_DR2UL": {
       "duration": 1.02,
-      "maxOmegaRadS": 29.385,
-      "minFootY": -0.0048,
+      "maxOmegaRadS": 26.174,
+      "minFootY": -0.0047,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Combo_Finish_Heavy": {
       "duration": 1.3,
-      "maxOmegaRadS": 21.311,
-      "minFootY": -0.0052,
+      "maxOmegaRadS": 20.448,
+      "minFootY": -0.0051,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": 104.22
     },
     "Combo_Finish_Huge": {
       "duration": 1.3,
-      "maxOmegaRadS": 21.311,
-      "minFootY": -0.0052,
+      "maxOmegaRadS": 20.448,
+      "minFootY": -0.0051,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": 104.22
     },
     "Combo_Finish_Mega": {
       "duration": 1.44,
-      "maxOmegaRadS": 29.637,
-      "minFootY": -0.005,
+      "maxOmegaRadS": 29.685,
+      "minFootY": -0.0051,
       "loopSeamQ": null,
-      "heavySpineTorqueDeg": 179.02
+      "heavySpineTorqueDeg": 177.89
     },
     "Combo_Finish_Ultra": {
       "duration": 1.62,
-      "maxOmegaRadS": 28.506,
+      "maxOmegaRadS": 28.02,
       "minFootY": -0.0047,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": 80.82
@@ -763,35 +763,35 @@
     },
     "Stab_Thrust": {
       "duration": 1.38,
-      "maxOmegaRadS": 24.175,
+      "maxOmegaRadS": 26.9,
       "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Attack_Stab": {
       "duration": 1.38,
-      "maxOmegaRadS": 24.175,
+      "maxOmegaRadS": 26.9,
       "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Dodge_Left": {
       "duration": 0.96,
-      "maxOmegaRadS": 17.497,
-      "minFootY": -0.005,
+      "maxOmegaRadS": 22.826,
+      "minFootY": -0.0043,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Dodge_Right": {
       "duration": 0.96,
-      "maxOmegaRadS": 12.142,
-      "minFootY": -0.0049,
+      "maxOmegaRadS": 21.305,
+      "minFootY": -0.0048,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Block_Idle": {
       "duration": 1.8,
-      "maxOmegaRadS": 0.142,
+      "maxOmegaRadS": 0.12,
       "minFootY": 0.0007,
       "loopSeamQ": 0.0,
       "heavySpineTorqueDeg": null
@@ -840,70 +840,70 @@
     },
     "Parry_R": {
       "duration": 0.76,
-      "maxOmegaRadS": 29.587,
+      "maxOmegaRadS": 27.852,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_UR": {
       "duration": 0.76,
-      "maxOmegaRadS": 29.511,
+      "maxOmegaRadS": 29.543,
       "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_U": {
       "duration": 0.76,
-      "maxOmegaRadS": 29.617,
-      "minFootY": -0.0048,
+      "maxOmegaRadS": 27.533,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_UL": {
       "duration": 0.76,
-      "maxOmegaRadS": 23.688,
-      "minFootY": -0.0052,
+      "maxOmegaRadS": 28.444,
+      "minFootY": -0.0053,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_L": {
       "duration": 0.76,
-      "maxOmegaRadS": 24.805,
-      "minFootY": -0.005,
+      "maxOmegaRadS": 27.043,
+      "minFootY": -0.0051,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_DL": {
       "duration": 0.76,
-      "maxOmegaRadS": 24.742,
+      "maxOmegaRadS": 25.236,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_D": {
       "duration": 0.76,
-      "maxOmegaRadS": 27.077,
+      "maxOmegaRadS": 28.779,
       "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_DR": {
       "duration": 0.76,
-      "maxOmegaRadS": 29.422,
+      "maxOmegaRadS": 29.314,
       "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_Counter_Slash": {
       "duration": 0.96,
-      "maxOmegaRadS": 29.309,
+      "maxOmegaRadS": 29.357,
       "minFootY": -0.0051,
       "loopSeamQ": null,
-      "heavySpineTorqueDeg": 109.68
+      "heavySpineTorqueDeg": 109.67
     },
     "Dizzy_Stun_Open": {
       "duration": 2.0,
-      "maxOmegaRadS": 1.203,
+      "maxOmegaRadS": 1.269,
       "minFootY": -0.0036,
       "loopSeamQ": 0.0,
       "heavySpineTorqueDeg": null
@@ -917,21 +917,21 @@
     },
     "Clash_Strain_Loop": {
       "duration": 0.84,
-      "maxOmegaRadS": 3.501,
+      "maxOmegaRadS": 3.866,
       "minFootY": -0.0002,
       "loopSeamQ": 0.0,
       "heavySpineTorqueDeg": null
     },
     "Super_Activation": {
       "duration": 1.55,
-      "maxOmegaRadS": 11.927,
+      "maxOmegaRadS": 11.191,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Magic_Cast_Rune": {
       "duration": 1.42,
-      "maxOmegaRadS": 17.767,
+      "maxOmegaRadS": 19.581,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
@@ -945,28 +945,28 @@
     },
     "Hit_React_Left": {
       "duration": 0.84,
-      "maxOmegaRadS": 11.494,
-      "minFootY": -0.0039,
+      "maxOmegaRadS": 17.311,
+      "minFootY": -0.0044,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Hit_React_Right": {
       "duration": 0.84,
-      "maxOmegaRadS": 21.994,
-      "minFootY": -0.0039,
+      "maxOmegaRadS": 27.886,
+      "minFootY": -0.0044,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Hit_React_Heavy": {
       "duration": 1.12,
-      "maxOmegaRadS": 14.039,
+      "maxOmegaRadS": 15.768,
       "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Death_Collapse": {
       "duration": 1.95,
-      "maxOmegaRadS": 14.248,
+      "maxOmegaRadS": 19.254,
       "minFootY": -0.004,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
@@ -1001,70 +1001,70 @@
     },
     "Draw_Unsheathe": {
       "duration": 0.95,
-      "maxOmegaRadS": 27.734,
-      "minFootY": -0.0042,
+      "maxOmegaRadS": 28.561,
+      "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Sheathe_Stow": {
       "duration": 0.95,
-      "maxOmegaRadS": 27.848,
-      "minFootY": -0.004,
+      "maxOmegaRadS": 29.723,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Equip_Weapon_Flourish": {
       "duration": 1.05,
-      "maxOmegaRadS": 14.942,
-      "minFootY": 0.016,
+      "maxOmegaRadS": 15.347,
+      "minFootY": 0.015,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Equip_Shield_Brace": {
       "duration": 0.95,
-      "maxOmegaRadS": 4.497,
+      "maxOmegaRadS": 6.576,
       "minFootY": 0.0009,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Equip_Armor_Flex": {
       "duration": 1.05,
-      "maxOmegaRadS": 7.085,
-      "minFootY": 0.016,
+      "maxOmegaRadS": 8.048,
+      "minFootY": 0.015,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Equip_Helm_Check": {
       "duration": 0.9,
-      "maxOmegaRadS": 18.459,
-      "minFootY": 0.016,
+      "maxOmegaRadS": 19.089,
+      "minFootY": 0.015,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Equip_Ring_Check": {
       "duration": 0.95,
-      "maxOmegaRadS": 18.122,
-      "minFootY": 0.016,
+      "maxOmegaRadS": 19.433,
+      "minFootY": 0.0149,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Use_Potion_Drink": {
       "duration": 1.3,
-      "maxOmegaRadS": 13.848,
-      "minFootY": 0.016,
+      "maxOmegaRadS": 14.625,
+      "minFootY": 0.015,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Death_Collapse_Knight": {
       "duration": 1.95,
-      "maxOmegaRadS": 14.248,
+      "maxOmegaRadS": 19.254,
       "minFootY": -0.004,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Dual_Cross_Scissor": {
       "duration": 1.32,
-      "maxOmegaRadS": 24.925,
+      "maxOmegaRadS": 25.026,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
@@ -1078,84 +1078,84 @@
     },
     "Dual_Flurry_L2R": {
       "duration": 1.18,
-      "maxOmegaRadS": 28.923,
+      "maxOmegaRadS": 26.029,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Dual_Flurry_R2L": {
       "duration": 1.18,
-      "maxOmegaRadS": 28.035,
+      "maxOmegaRadS": 28.917,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Jester_Owl_Spin_Flip": {
       "duration": 1.44,
-      "maxOmegaRadS": 23.204,
+      "maxOmegaRadS": 27.3,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Giant_Foot_Stomp": {
       "duration": 1.52,
-      "maxOmegaRadS": 17.306,
-      "minFootY": -0.0052,
+      "maxOmegaRadS": 12.826,
+      "minFootY": -0.0051,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": 57.11
     },
     "Giant_Pillar_Sweep": {
       "duration": 1.68,
-      "maxOmegaRadS": 15.603,
+      "maxOmegaRadS": 15.627,
       "minFootY": -0.005,
       "loopSeamQ": null,
-      "heavySpineTorqueDeg": 112.58
+      "heavySpineTorqueDeg": 112.63
     },
     "Giant_Overhead_Smash": {
       "duration": 1.75,
-      "maxOmegaRadS": 26.441,
+      "maxOmegaRadS": 26.946,
       "minFootY": -0.005,
       "loopSeamQ": null,
-      "heavySpineTorqueDeg": 95.12
+      "heavySpineTorqueDeg": 95.08
     },
     "Giant_Bear_Grab": {
       "duration": 1.58,
-      "maxOmegaRadS": 11.49,
-      "minFootY": -0.0052,
+      "maxOmegaRadS": 10.533,
+      "minFootY": -0.0053,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Giant_Weapon_Drop_1": {
       "duration": 1.45,
-      "maxOmegaRadS": 8.058,
-      "minFootY": -0.0048,
+      "maxOmegaRadS": 11.019,
+      "minFootY": -0.0047,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Giant_Weapon_Drop_2": {
       "duration": 1.45,
-      "maxOmegaRadS": 8.682,
+      "maxOmegaRadS": 11.558,
       "minFootY": -0.0048,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Mech_Turret_Spin": {
       "duration": 1.52,
-      "maxOmegaRadS": 15.242,
-      "minFootY": -0.0048,
+      "maxOmegaRadS": 17.412,
+      "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Mech_Laser_Cannon": {
       "duration": 1.56,
-      "maxOmegaRadS": 23.127,
+      "maxOmegaRadS": 25.017,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Mech_Jet_Leap_Slam": {
       "duration": 1.66,
-      "maxOmegaRadS": 20.995,
+      "maxOmegaRadS": 21.685,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
@@ -1169,120 +1169,120 @@
     },
     "Raidriar_Helio_Tempest": {
       "duration": 1.68,
-      "maxOmegaRadS": 29.697,
+      "maxOmegaRadS": 29.69,
       "minFootY": -0.005,
       "loopSeamQ": null,
-      "heavySpineTorqueDeg": 179.87
+      "heavySpineTorqueDeg": 176.91
     },
     "Raidriar_Blade_Skyward": {
       "duration": 1.8,
-      "maxOmegaRadS": 0.185,
+      "maxOmegaRadS": 0.2,
       "minFootY": 0.0014,
       "loopSeamQ": 0.0,
       "heavySpineTorqueDeg": null
     },
     "ZeroMech_Hydraulic_Slam": {
       "duration": 1.82,
-      "maxOmegaRadS": 28.62,
+      "maxOmegaRadS": 28.442,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": 84.08
     },
     "Archarin_Mirror_Fury": {
       "duration": 1.62,
-      "maxOmegaRadS": 28.968,
+      "maxOmegaRadS": 29.727,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": 105.42
     },
     "Titan_Shield_Bash_Kick": {
       "duration": 1.38,
-      "maxOmegaRadS": 18.748,
+      "maxOmegaRadS": 25.126,
       "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": 92.45
     },
     "Titan_Unblockable_Sky_Cleave": {
       "duration": 1.62,
-      "maxOmegaRadS": 28.246,
-      "minFootY": -0.0052,
+      "maxOmegaRadS": 26.957,
+      "minFootY": -0.0051,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": 99.15
     },
     "Intro_Taunt_Raidriar": {
       "duration": 1.88,
-      "maxOmegaRadS": 6.774,
-      "minFootY": -0.0005,
+      "maxOmegaRadS": 8.525,
+      "minFootY": -0.0013,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Intro_Taunt_ZeroMech": {
       "duration": 1.92,
-      "maxOmegaRadS": 10.338,
-      "minFootY": -0.0048,
+      "maxOmegaRadS": 10.131,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Intro_Taunt_Gortoel": {
       "duration": 1.96,
-      "maxOmegaRadS": 10.64,
+      "maxOmegaRadS": 12.706,
       "minFootY": -0.0047,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Intro_Taunt_Kuero": {
       "duration": 1.76,
-      "maxOmegaRadS": 12.396,
+      "maxOmegaRadS": 15.478,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Intro_Taunt_Ealoseum": {
       "duration": 1.84,
-      "maxOmegaRadS": 8.322,
-      "minFootY": -0.0047,
+      "maxOmegaRadS": 9.199,
+      "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Boss_Intro_Raidriar": {
       "duration": 1.88,
-      "maxOmegaRadS": 6.774,
-      "minFootY": -0.0005,
+      "maxOmegaRadS": 8.525,
+      "minFootY": -0.0013,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Boss_Intro_ZeroMech": {
       "duration": 1.92,
-      "maxOmegaRadS": 10.338,
-      "minFootY": -0.0048,
+      "maxOmegaRadS": 10.131,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Boss_Intro_Gortoel": {
       "duration": 1.96,
-      "maxOmegaRadS": 10.64,
+      "maxOmegaRadS": 12.706,
       "minFootY": -0.0047,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Boss_Intro_Kuero": {
       "duration": 1.76,
-      "maxOmegaRadS": 12.396,
+      "maxOmegaRadS": 15.478,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Boss_Intro_Ealoseum": {
       "duration": 1.84,
-      "maxOmegaRadS": 8.322,
-      "minFootY": -0.0047,
+      "maxOmegaRadS": 9.199,
+      "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Death_Collapse_Brute": {
       "duration": 2.0,
-      "maxOmegaRadS": 14.213,
-      "minFootY": -0.0037,
+      "maxOmegaRadS": 17.365,
+      "minFootY": -0.0035,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
@@ -1295,14 +1295,14 @@
     },
     "Death_Collapse_Giant": {
       "duration": 2.15,
-      "maxOmegaRadS": 15.427,
-      "minFootY": -0.0047,
+      "maxOmegaRadS": 23.249,
+      "minFootY": -0.0052,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Death_Collapse_Mech": {
       "duration": 2.05,
-      "maxOmegaRadS": 12.662,
+      "maxOmegaRadS": 21.161,
       "minFootY": -0.004,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null

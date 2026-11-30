@@ -1728,8 +1728,8 @@ test('18. Cycle 29 Upright Spine Monotonicity & Sagittal De-Kyphosis Lock Across
 
 test('19. Cycle 36 Screen-Space 8-Octant Titan-Swing-to-Parry 3D Camera Projection Alignment, 8-Octant Siris Parry & Forge V2 Weight Tuning', () => {
   const cam = new CameraChoreographer(932 / 430);
-  const playerPos = [0, 0, 1.025];
-  const titanPos = [0, 0, -1.025];
+  const playerPos = [0, 0, 1.16];
+  const titanPos = [0, 0, -1.16];
   cam.setCombatAnchors(playerPos, titanPos);
   cam.setState(CAMERA_STATES.COMBAT_LOCK, { snap: true });
   cam.update(0.016);
@@ -1946,6 +1946,63 @@ test('20. Cycle 37 Chamber-Preserving Windup Pacing (<=1.38x Speed Cap) & Forged
     const gltf = readGlbJson(p);
     assert.ok(gltf.meshes?.[0]?.primitives?.length >= 3, `${hid}.glb must have multi-material primitives`);
   }
+});
+
+test('21. Cycle 38 Unobstructed Full-Body Enemy Camera Framing (Siris Lower-Left [0.16..0.24], Titan Center-Right [0.52..0.58] & >=3% Silhouette Clearance)', () => {
+  const cam = new CameraChoreographer(932 / 430);
+  const playerPos = [0, 0, 1.16];
+  const titanPos = [0, 0, -1.16];
+  cam.setCombatAnchors(playerPos, titanPos, { rigClass: 'RIG_A_KNIGHT', titanScale: 1.0 });
+  cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
+
+  const loadCombatActor = (relPath, pos, faceTarget) => {
+    const abs = path.join(WORKSPACE_ROOT, 'public', relPath);
+    const buf = fs.readFileSync(abs);
+    const parsed = parseGLB(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+    const inst = new GLTFInstance({ parsed, url: relPath });
+    const yaw = Math.atan2(faceTarget[0] - pos[0], faceTarget[2] - pos[2]);
+    inst.setTransform(pos, Quat.setAxisAngle(Quat.create(), [0, 1, 0], yaw), 1.0);
+    inst.playAnimation('Idle_Combat', { loop: true, crossFade: 0 });
+    inst.update(0);
+    return inst;
+  };
+
+  const siris = loadCombatActor('assets/models/equipment/siris_arm_01.glb', playerPos, titanPos);
+  const titan = loadCombatActor('assets/models/characters/titan_01.glb', titanPos, playerPos);
+
+  const sTorso = cam.projectToViewport([playerPos[0], 1.15, playerPos[2]], 932, 430);
+  const tTorso = cam.projectToViewport([titanPos[0], 1.18, titanPos[2]], 932, 430);
+  const tCrown = cam.projectToViewport([titanPos[0], 1.92, titanPos[2]], 932, 430);
+  const tBoots = cam.projectToViewport([titanPos[0], 0.0, titanPos[2]], 932, 430);
+
+  const sNx = sTorso.x / 932;
+  const tNx = tTorso.x / 932;
+  const crownNy = tCrown.y / 430;
+  const bootsNy = tBoots.y / 430;
+  assert.ok(sNx >= 0.16 && sNx <= 0.24, `Siris must sit cleanly in lower-left [0.16..0.24], got ${sNx.toFixed(3)}`);
+  assert.ok(tNx >= 0.52 && tNx <= 0.58, `Titan must sit unobstructed in center-right [0.52..0.58], got ${tNx.toFixed(3)}`);
+  assert.ok(crownNy >= 0.12 && bootsNy <= 0.90, `Full Titan body must fit inside [0.12..0.90] vertically, got crown=${crownNy.toFixed(3)}, boots=${bootsNy.toFixed(3)}`);
+
+  const projectBodySpanX = (inst) => {
+    let minX = 9;
+    let maxX = -9;
+    for (let i = 0; i < inst.nodeWorldMatrices.length; i += 1) {
+      const nm = inst.parsed.nodes[i]?.name || '';
+      if (!nm || nm === 'Root' || nm.includes('Mount')) continue;
+      const m = Mat4.multiply(Mat4.create(), inst.modelMatrix, inst.nodeWorldMatrices[i]);
+      const p = cam.projectToViewport([m[12], m[13], m[14]], 932, 430);
+      minX = Math.min(minX, p.x / 932);
+      maxX = Math.max(maxX, p.x / 932);
+    }
+    return { minX, maxX };
+  };
+
+  const sSpan = projectBodySpanX(siris);
+  const tSpan = projectBodySpanX(titan);
+  assert.ok(
+    sSpan.maxX < tSpan.minX - 0.03,
+    `Siris silhouette maxX (${sSpan.maxX.toFixed(3)}) must stay < Titan minX - 0.03 (${(tSpan.minX - 0.03).toFixed(3)})`
+  );
 });
 
 
