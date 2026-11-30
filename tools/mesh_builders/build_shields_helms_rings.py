@@ -33,11 +33,266 @@ from build_weapons import (
     MatSpec,
     MultiMatGLBBuilder,
     auto_frame_studio_icon,
+    compute_planar_or_box_uvs,
     hex_to_rgb,
     hex_to_rgba,
     make_octahedron,
     run_freecad_brep_shapes,
+    split_sharp_normals,
 )
+import io
+import pygltflib
+
+_HELM_HAMMERED_PBR_CACHE: tuple[bytes, bytes, bytes] | None = None
+
+
+def _get_forged_helm_pbr_webp_bytes(size: int = 256) -> tuple[bytes, bytes, bytes]:
+    """Synthesizes deterministic 256x256 hammered forged-steel Albedo, Normal & Cavity-AO/Roughness ORM WebPs."""
+    global _HELM_HAMMERED_PBR_CACHE
+    if _HELM_HAMMERED_PBR_CACHE is not None:
+        return _HELM_HAMMERED_PBR_CACHE
+
+    rng = np.random.default_rng(134501)
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    u = xx / float(size)
+    v = yy / float(size)
+    tau = 2.0 * math.pi
+
+    # 1. Multi-scale blacksmith peen dimples (tileable periodic Voronoi-like depression field)
+    height = np.zeros((size, size), dtype=np.float32)
+    for n_cells, amp in ((10, 0.42), (20, 0.24), (36, 0.12)):
+        pts_u = rng.random(n_cells * 2).astype(np.float32)
+        pts_v = rng.random(n_cells * 2).astype(np.float32)
+        min_d2 = np.full((size, size), 1e9, dtype=np.float32)
+        for pu, pv in zip(pts_u, pts_v):
+            du = np.abs(u - pu)
+            du = np.minimum(du, 1.0 - du)
+            dv = np.abs(v - pv)
+            dv = np.minimum(dv, 1.0 - dv)
+            d2 = du * du + dv * dv
+            min_d2 = np.minimum(min_d2, d2)
+        rad = 1.0 / float(n_cells)
+        dimple = np.clip(1.0 - min_d2 / (rad * rad * 0.85), 0.0, 1.0)
+        height -= amp * (dimple ** 1.65)
+
+    # 2. Multi-octave isotropic forged-plate patina (FFT band-limited noise — ZERO carbon-fiber sine stripes!)
+    white = rng.standard_normal((size, size)).astype(np.float32)
+    spec_fft = np.fft.fft2(white)
+    fy = np.fft.fftfreq(size)[:, None]
+    fx = np.fft.fftfreq(size)[None, :]
+    fr = np.sqrt(fx * fx + fy * fy)
+    macro_filt = np.exp(-((fr * size / 7.5) ** 2)) * (fr > 0)
+    meso_filt = np.exp(-((fr * size / 22.0) ** 2)) * (1.0 - np.exp(-((fr * size / 5.0) ** 2)))
+    micro_filt = np.exp(-((fr * size / 58.0) ** 2)) * (1.0 - np.exp(-((fr * size / 18.0) ** 2)))
+    macro_n = np.fft.ifft2(spec_fft * macro_filt).real.astype(np.float32)
+    meso_n = np.fft.ifft2(spec_fft * meso_filt).real.astype(np.float32)
+    micro_n = np.fft.ifft2(spec_fft * micro_filt).real.astype(np.float32)
+    macro_n /= float(np.std(macro_n) + 1e-6)
+    meso_n /= float(np.std(meso_n) + 1e-6)
+    micro_n /= float(np.std(micro_n) + 1e-6)
+    height = 0.28 * height + 0.16 * macro_n + 0.09 * meso_n + 0.035 * micro_n
+
+    # 3. Crisp battle micro-scratches across forged plate
+    scratch_mask = np.zeros((size, size), dtype=np.float32)
+    for _ in range(36):
+        su, sv = float(rng.random()), float(rng.random())
+        ang = float(rng.uniform(0.0, math.pi))
+        ca, sa = math.cos(ang), math.sin(ang)
+        slen = float(rng.uniform(0.04, 0.14))
+        du = (u - su + 0.5) % 1.0 - 0.5
+        dv = (v - sv + 0.5) % 1.0 - 0.5
+        along = du * ca + dv * sa
+        perp = -du * sa + dv * ca
+        seg = np.exp(-((perp / 0.0032) ** 2)) * np.clip(1.0 - np.abs(along) / slen, 0.0, 1.0)
+        scratch_mask = np.maximum(scratch_mask, seg)
+    height -= 0.28 * scratch_mask
+
+    # Subtle tangent-space normal map from periodic height gradient (authentic hand-forged steel, never noisy)
+    dh_dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 1.15
+    dh_dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 1.15
+    nx = -dh_dx
+    ny = -dh_dy
+    nz = np.ones_like(height)
+    inv_len = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz + 1e-8)
+    nrm_u8 = np.stack(
+        [
+            np.clip((nx * inv_len * 0.5 + 0.5) * 255.0, 0, 255),
+            np.clip((ny * inv_len * 0.5 + 0.5) * 255.0, 0, 255),
+            np.clip((nz * inv_len * 0.5 + 0.5) * 255.0, 0, 255),
+        ],
+        axis=-1,
+    ).astype(np.uint8)
+
+    # Albedo neutral forged steel modulation (~0.84 mean so baseColorFactor controls exact gunmetal/bronze tone!)
+    patina = (
+        0.84
+        + 0.12 * np.tanh(height * 1.6)
+        + 0.09 * scratch_mask
+        + 0.04 * np.sin(tau * (u * 5.0 - v * 4.0))
+    )
+    alb_val = np.clip(patina, 0.56, 1.0)
+    alb_rgb = np.stack(
+        [
+            alb_val * 0.985,
+            alb_val * 0.995,
+            np.clip(alb_val * 1.015, 0.0, 1.0),
+        ],
+        axis=-1,
+    )
+    alb_u8 = np.clip(alb_rgb * 255.0, 0, 255).astype(np.uint8)
+
+    # ORM: R = Cavity Occlusion, G = Spatially Varying Forged Roughness, B = Metallic
+    occ = np.clip(0.88 + 0.22 * height - 0.18 * scratch_mask, 0.50, 1.0)
+    rgh = np.clip(0.82 - 0.22 * scratch_mask - 0.14 * np.clip(height, 0.0, 0.4), 0.52, 1.0)
+    met = np.clip(0.96 + 0.04 * scratch_mask, 0.90, 1.0)
+    orm_u8 = np.stack([occ * 255.0, rgh * 255.0, met * 255.0], axis=-1).astype(np.uint8)
+
+    def _encode_webp(arr: np.ndarray, q: int) -> bytes:
+        buf = io.BytesIO()
+        Image.fromarray(arr).save(buf, format="WEBP", quality=q)
+        return buf.getvalue()
+
+    _HELM_HAMMERED_PBR_CACHE = (
+        _encode_webp(alb_u8, 88),
+        _encode_webp(nrm_u8, 90),
+        _encode_webp(orm_u8, 88),
+    )
+    return _HELM_HAMMERED_PBR_CACHE
+
+
+class HelmPBRGLBBuilder(MultiMatGLBBuilder):
+    """Extends MultiMatGLBBuilder with embedded 256x256 hammered forged-steel WebP PBR maps (`helm_hammered_steel`)."""
+
+    def export_glb(self, out_path: Path) -> int:
+        chunks: list[bytes] = []
+        bvs: list[pygltflib.BufferView] = []
+        accs: list[pygltflib.Accessor] = []
+        images: list[pygltflib.Image] = []
+        textures: list[pygltflib.Texture] = []
+        materials: list[pygltflib.Material] = []
+        primitives: list[pygltflib.Primitive] = []
+
+        uri_to_tex_idx: dict[str, int] = {}
+
+        def push_bytes(b_raw: bytes, target: int | None = None) -> int:
+            pad = (4 - (len(b_raw) % 4)) % 4
+            offset = sum(len(c) for c in chunks)
+            chunks.append(b_raw + b"\x00" * pad)
+            bvs.append(pygltflib.BufferView(buffer=0, byteOffset=offset, byteLength=len(b_raw), target=target))
+            return len(bvs) - 1
+
+        def get_uri_tex_idx(rel_uri: str) -> int:
+            if rel_uri in uri_to_tex_idx:
+                return uri_to_tex_idx[rel_uri]
+            img_idx = len(images)
+            images.append(pygltflib.Image(uri=rel_uri, mimeType="image/webp"))
+            tex_idx = len(textures)
+            textures.append(pygltflib.Texture(source=img_idx))
+            uri_to_tex_idx[rel_uri] = tex_idx
+            return tex_idx
+
+        def get_embedded_tex_idx(key: str, raw_webp: bytes) -> int:
+            if key in uri_to_tex_idx:
+                return uri_to_tex_idx[key]
+            bv_idx = push_bytes(raw_webp, target=None)
+            img_idx = len(images)
+            images.append(pygltflib.Image(bufferView=bv_idx, mimeType="image/webp"))
+            tex_idx = len(textures)
+            textures.append(pygltflib.Texture(source=img_idx))
+            uri_to_tex_idx[key] = tex_idx
+            return tex_idx
+
+        def push_acc(arr: np.ndarray, comp_type: int, acc_type: str, target: int | None = None, minmax: bool = False) -> int:
+            bv_idx = push_bytes(arr.tobytes(), target=target)
+            mn = [float(x) for x in arr.min(axis=0)] if (minmax and arr.ndim > 1) else ([float(arr.min())] if minmax else None)
+            mx = [float(x) for x in arr.max(axis=0)] if (minmax and arr.ndim > 1) else ([float(arr.max())] if minmax else None)
+            accs.append(
+                pygltflib.Accessor(
+                    bufferView=bv_idx,
+                    byteOffset=0,
+                    componentType=comp_type,
+                    count=arr.shape[0],
+                    type=acc_type,
+                    min=mn,
+                    max=mx,
+                )
+            )
+            return len(accs) - 1
+
+        total_tris = 0
+        for _, (mspec, mesh_list, crease_deg) in self.parts_by_mat.items():
+            combined = trimesh.util.concatenate(mesh_list)
+            V, N, F = split_sharp_normals(combined, crease_deg=crease_deg)
+            UV = compute_planar_or_box_uvs(V, N, scale=3.6)
+            total_tris += len(F)
+
+            acc_pos = push_acc(V, 5126, "VEC3", 34962, minmax=True)
+            acc_nrm = push_acc(N, 5126, "VEC3", 34962)
+            acc_uv = push_acc(UV, 5126, "VEC2", 34962)
+            acc_idx = push_acc(F.reshape(-1).astype(np.uint32), 5125, "SCALAR", 34963)
+
+            alb_info = None
+            orm_info = None
+            nrm_info = None
+            if mspec.tex_set == "helm_hammered_steel":
+                alb_b, nrm_b, orm_b = _get_forged_helm_pbr_webp_bytes()
+                if mspec.use_albedo_tex:
+                    t_alb = get_embedded_tex_idx("__emb_helm_alb", alb_b)
+                    alb_info = pygltflib.TextureInfo(index=t_alb)
+                t_orm = get_embedded_tex_idx("__emb_helm_orm", orm_b)
+                t_nrm = get_embedded_tex_idx("__emb_helm_nrm", nrm_b)
+                orm_info = pygltflib.TextureInfo(index=t_orm)
+                nrm_info = pygltflib.NormalMaterialTexture(index=t_nrm, scale=float(mspec.normal_scale))
+            elif mspec.tex_set:
+                if mspec.use_albedo_tex:
+                    t_alb = get_uri_tex_idx(f"../../textures/{mspec.tex_set}_albedo.webp")
+                    alb_info = pygltflib.TextureInfo(index=t_alb)
+                t_orm = get_uri_tex_idx(f"../../textures/{mspec.tex_set}_orm.webp")
+                t_nrm = get_uri_tex_idx(f"../../textures/{mspec.tex_set}_normal.webp")
+                orm_info = pygltflib.TextureInfo(index=t_orm)
+                nrm_info = pygltflib.NormalMaterialTexture(index=t_nrm, scale=float(mspec.normal_scale))
+
+            mat_idx = len(materials)
+            materials.append(
+                pygltflib.Material(
+                    name=mspec.name,
+                    pbrMetallicRoughness=pygltflib.PbrMetallicRoughness(
+                        baseColorFactor=mspec.base_color,
+                        baseColorTexture=alb_info,
+                        metallicFactor=float(mspec.metallic),
+                        roughnessFactor=float(mspec.roughness),
+                        metallicRoughnessTexture=orm_info,
+                    ),
+                    normalTexture=nrm_info,
+                    emissiveFactor=mspec.emissive or [0.0, 0.0, 0.0],
+                    doubleSided=mspec.double_sided,
+                )
+            )
+            primitives.append(
+                pygltflib.Primitive(
+                    attributes=pygltflib.Attributes(POSITION=acc_pos, NORMAL=acc_nrm, TEXCOORD_0=acc_uv),
+                    indices=acc_idx,
+                    material=mat_idx,
+                )
+            )
+
+        blob = b"".join(chunks)
+        gltf = pygltflib.GLTF2(
+            scene=0,
+            scenes=[pygltflib.Scene(nodes=[0])],
+            nodes=[pygltflib.Node(name=self.mesh_name, mesh=0)],
+            meshes=[pygltflib.Mesh(name=self.mesh_name, primitives=primitives)],
+            materials=materials,
+            textures=textures,
+            images=images,
+            buffers=[pygltflib.Buffer(byteLength=len(blob))],
+            bufferViews=bvs,
+            accessors=accs,
+        )
+        gltf.set_binary_blob(blob)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        gltf.save_binary(str(out_path))
+        return total_tris
 
 
 _FC_SHR_CACHE: dict[str, trimesh.Trimesh] | None = None
@@ -1660,19 +1915,25 @@ def build_base_knight_helm_shell(
     mat_trim: MatSpec,
     mat_dark_visor: MatSpec,
     visor_style: str = "hinged_t_slit",
+    mat_sec: MatSpec | None = None,
 ) -> None:
     """
-    1:1 UE3 Medieval-SciFi Visored Close-Helm (`step_315_shot_2_char_1345s.png` & `step_177_shot_1`):
-      - ZERO round bowling-ball sphere & ZERO protruding pyramid nose!
-      - Anatomical tapered cranial vault with raised sagittal keel ridge (`x=0`), scalloped parietal temple plates,
-        flared articulated 3-lame lobster-tail nape guard (`z -> -0.132`), forged V-chevron brow plate,
-        domed steel rivets, and OpenCASCADE B-Rep boolean-cut hinged visor faceplate!
+    1:1 UE3 Medieval-SciFi Visored Close-Helm / Sallet / Barbute (`step_315_shot_2_char_1345s.png` & `step_177_shot_1`):
+      - Anatomical tapered cranial vault with raised sagittal keel ridge (`x=0`) & forged sagittal bronze comb,
+        scalloped parietal temple plates, sculpted barbute/sallet cheek-plates with bronze borders & rivets,
+        articulated 3-lame rear lobster-tail nape guard with bronze trim bands, deep visor-slit cavity AO shroud,
+        forged V-chevron brow plate, and OpenCASCADE B-Rep boolean-cut hinged visor faceplate!
     """
-    # 1. Recessed pitch-dark inner shadow head positioned cleanly behind B-Rep visor slits (narrower X so cheeks never clip)!
+    cheek_mat = mat_sec if mat_sec is not None else mat_shell
+
+    # 1. Recessed pitch-dark inner shadow head + deep visor-slit cavity AO shroud directly behind eye & breath slots!
     inner = trimesh.creation.icosphere(subdivisions=2, radius=0.094)
     inner.apply_scale([0.74, 1.14, 0.96])
     inner.apply_translation([0.0, 0.114, 0.020])
     b.add_mesh(inner, mat_dark_visor, crease_deg=55.0)
+
+    visor_ao = loft_curved_cylinder_shell(0.082, 0.094, 0.028, 0.146, -0.82, +0.82, n_y=8, n_a=16, prow_sharpness=0.18)
+    b.add_mesh(visor_ao, mat_dark_visor, crease_deg=45.0)
 
     # 2. Anatomical Sagittal-Keeled Cranial Vault + Flared Lobster-Tail Nape Shell (OUTWARD CCW normals!)
     n_y = 26
@@ -1692,11 +1953,8 @@ def build_base_knight_helm_shell(
         for th in ths:
             sa = math.sin(th)
             ca = math.cos(th)
-            # Tuck only lower face opening (`ty < 0.48`) behind visor, keeping upper forehead 100% solid above brow!
             front_tuck = 0.84 if (ca > 0.35 and ty < 0.48) else 1.0
-            # Raised sagittal dorsal keel ridge along top/back centerline (`|sa|` near 0, `ty > 0.42`)!
             keel = 0.015 * max(0.0, ty - 0.40) * math.sin((1.0 - ty) * math.pi * 0.85) * (max(0.0, 1.0 - abs(sa) * 3.0) ** 1.5)
-            # Flared lobster-tail rear nape guard (`ca < -0.10` and `ty < 0.44`) matching `step_315_shot_2` side profile!
             nape_flare = 0.026 * max(0.0, -ca - 0.10) * (max(0.0, 1.0 - ty / 0.44) ** 1.25)
             lame_rib = 0.003 * abs(math.sin(ty * 18.0)) if (ca < -0.2 and ty < 0.38) else 0.0
             x = rx_base * sa * front_tuck
@@ -1707,11 +1965,58 @@ def build_base_knight_helm_shell(
             jn = (j + 1) % n_th
             a0, a1 = i * n_th + j, i * n_th + jn
             c0, c1 = (i + 1) * n_th + j, (i + 1) * n_th + jn
-            # Strictly OUTWARD normal: (a1 - a0) x (c0 - a0) points radially outward!
             cf.extend([[a0, a1, c1], [a0, c1, c0]])
     b.add_mesh(trimesh.Trimesh(vertices=cv, faces=cf, process=False), mat_shell, crease_deg=36.0)
 
-    # 3. Contoured Scalloped Cheek / Parietal Plates hugging the cranium (`step_315_shot_2` scrolled relief!)
+    # 2B. Forged Sagittal Medial Comb Spine + 7 Domed Crown/Occipital Rivets (+Z brow -> +Y crown -> -Z nape!)
+    comb_phis = np.linspace(-0.56, +1.52, 20)
+    cb_v, cb_f = [], []
+    for kp, phi_c in enumerate(comb_phis):
+        sp_c, cp_c = math.sin(phi_c), math.cos(phi_c)
+        yc_in = 0.132 + 0.122 * cp_c
+        zc_in = -0.118 * sp_c - 0.004
+        h_comb = 0.011 + 0.005 * math.sin((kp / (len(comb_phis) - 1)) * math.pi)
+        yc_out = yc_in + h_comb * cp_c
+        zc_out = zc_in - h_comb * sp_c
+        cb_v.extend([
+            [-0.0068, yc_in, zc_in],
+            [+0.0068, yc_in, zc_in],
+            [+0.0032, yc_out, zc_out],
+            [-0.0032, yc_out, zc_out],
+        ])
+        if kp in (2, 5, 8, 11, 14, 17):
+            criv = trimesh.creation.icosphere(subdivisions=1, radius=0.0044)
+            criv.apply_translation([0.0, yc_out + 0.0018 * cp_c, zc_out - 0.0018 * sp_c])
+            b.add_mesh(criv, mat_trim, crease_deg=45.0)
+    for kp in range(len(comb_phis) - 1):
+        ac, cc = kp * 4, (kp + 1) * 4
+        for i0, i1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
+            cb_f.extend([[ac + i0, cc + i0, cc + i1], [ac + i0, cc + i1, ac + i1]])
+    b.add_mesh(trimesh.Trimesh(vertices=cb_v, faces=cb_f, process=False), mat_trim, crease_deg=26.0)
+
+    # 2C. 3 Overlapping Articulated Rear Sallet / Lobster-Tail Nape Lames + Bronze Rim Trim & Rivets!
+    for li_r in range(3):
+        ly_lo = 0.016 + 0.025 * li_r
+        ly_hi = ly_lo + 0.026
+        lr_out = 0.106 - 0.004 * li_r
+        rear_lame = loft_curved_cylinder_shell(
+            lr_out - 0.007, lr_out, ly_lo, ly_hi, 1.92, 2.0 * math.pi - 1.92, n_y=4, n_a=18, prow_sharpness=0.0
+        )
+        rear_lame.apply_translation([0.0, 0.0, -0.022 + 0.004 * li_r])
+        b.add_mesh(rear_lame, cheek_mat, crease_deg=32.0)
+
+        rear_band = loft_curved_cylinder_shell(
+            lr_out - 0.003, lr_out + 0.0022, ly_lo, ly_lo + 0.0055, 1.94, 2.0 * math.pi - 1.94, n_y=3, n_a=18, prow_sharpness=0.0
+        )
+        rear_band.apply_translation([0.0, 0.0, -0.022 + 0.004 * li_r])
+        b.add_mesh(rear_band, mat_trim, crease_deg=30.0)
+        for rsgn in (-1.0, 1.0):
+            ang_lr = math.pi + rsgn * 0.72
+            lriv = trimesh.creation.icosphere(subdivisions=1, radius=0.0040)
+            lriv.apply_translation([(lr_out + 0.002) * math.sin(ang_lr), ly_lo + 0.013, (lr_out + 0.002) * math.cos(ang_lr) - 0.022 + 0.004 * li_r])
+            b.add_mesh(lriv, mat_trim, crease_deg=45.0)
+
+    # 3. Contoured Scalloped Parietal Plates + Sculpted Barbute/Sallet Cheek-Guards with Bronze Borders & Rivets!
     for sign in (-1.0, 1.0):
         n_py, n_pa = 8, 12
         pys = np.linspace(0.032, 0.174, n_py)
@@ -1746,7 +2051,29 @@ def build_base_knight_helm_shell(
             pf_t.extend([[t0, t1, t1 + 1], [t0, t1 + 1, t0 + 1], [b0, b0 + 1, b1 + 1], [b0, b1 + 1, b1]])
         b.add_mesh(trimesh.Trimesh(vertices=pv_t, faces=pf_t, process=False), mat_shell, crease_deg=30.0)
 
-        # Visor hinge pivot rosette, domed parietal rivets, & 15th-century right-cheek visor spring-latch stud!
+        # Sculpted Barbute/Sallet Forward Cheek-Guard Plate (`y = 0.020..0.118`) + Bronze Jaw Edge Trim!
+        chk_plate = loft_curved_cylinder_shell(
+            0.094, 0.102, 0.020, 0.116,
+            0.34 if sign > 0 else -1.42,
+            1.42 if sign > 0 else -0.34,
+            n_y=6, n_a=10, prow_sharpness=0.14,
+        )
+        b.add_mesh(chk_plate, cheek_mat, crease_deg=28.0)
+
+        chk_border = loft_curved_cylinder_shell(
+            0.098, 0.1045, 0.020, 0.116,
+            0.32 if sign > 0 else -0.44,
+            0.44 if sign > 0 else -0.32,
+            n_y=6, n_a=4, prow_sharpness=0.14,
+        )
+        b.add_mesh(chk_border, mat_trim, crease_deg=26.0)
+
+        for cy_r, ca_r in ((0.038, 0.62), (0.068, 0.78), (0.098, 0.92)):
+            criv_s = trimesh.creation.icosphere(subdivisions=1, radius=0.0042)
+            criv_s.apply_translation([sign * 0.102 * math.sin(ca_r), cy_r, 0.106 * math.cos(ca_r)])
+            b.add_mesh(criv_s, mat_trim, crease_deg=45.0)
+
+        # Visor hinge pivot rosette & domed parietal rivets
         hinge = trimesh.creation.cylinder(radius=0.012, height=0.008, sections=14)
         hinge.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
         hinge.apply_translation([sign * 0.094, 0.114, 0.022])
@@ -1818,19 +2145,19 @@ def build_base_knight_helm_shell(
                 friv = trimesh.creation.icosphere(subdivisions=1, radius=0.0042)
                 friv.apply_translation([sign * rx_v, ry_v, rz_v])
                 b.add_mesh(friv, mat_trim, crease_deg=45.0)
-            # Upper & lower chamfered ocular eye-slit glint lips (`y = 0.136` & `y = 0.119`, keeping `y=0.128` slit 100% open!)
-            for ey_l, tilt_x in ((0.1365, +0.42), (0.1195, -0.42)):
-                lip = trimesh.creation.box(extents=[0.046, 0.0036, 0.006])
+            # Upper & lower chamfered ocular eye-slit glint lips hugging the V-visor slope flush!
+            for ey_l, tilt_x in ((0.1360, +0.38), (0.1198, -0.38)):
+                lip = trimesh.creation.box(extents=[0.034, 0.0034, 0.005])
                 lip.apply_transform(trimesh.transformations.rotation_matrix(tilt_x, [1, 0, 0]))
-                lip.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.30, [0, 1, 0]))
-                lip.apply_translation([sign * 0.036, ey_l, 0.117])
+                lip.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.48, [0, 1, 0]))
+                lip.apply_translation([sign * 0.027, ey_l, 0.109])
                 b.add_mesh(lip, mat_trim, crease_deg=22.0)
-            # 3 Recessed Lower-Cheek Breath-Vent Slots (`y = 0.058..0.082`)
+            # 3 Recessed Lower-Cheek Breath-Vent Slots (`y = 0.058..0.082`) seated flush on visor cheek
             for bv_i in range(3):
-                b_vent = trimesh.creation.box(extents=[0.018, 0.0035, 0.005])
-                b_vent.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.48, [0, 1, 0]))
-                b_vent.apply_transform(trimesh.transformations.rotation_matrix(sign * 0.20, [0, 0, 1]))
-                b_vent.apply_translation([sign * (0.042 + 0.004 * bv_i), 0.082 - 0.011 * bv_i, 0.106 - 0.005 * bv_i])
+                b_vent = trimesh.creation.box(extents=[0.015, 0.0032, 0.004])
+                b_vent.apply_transform(trimesh.transformations.rotation_matrix(-sign * 0.56, [0, 1, 0]))
+                b_vent.apply_transform(trimesh.transformations.rotation_matrix(sign * 0.18, [0, 0, 1]))
+                b_vent.apply_translation([sign * (0.036 + 0.003 * bv_i), 0.080 - 0.011 * bv_i, 0.098 - 0.004 * bv_i])
                 b.add_mesh(b_vent, mat_dark_visor, crease_deg=24.0)
 
     # Raised Open-Slit Golden Crusader Cruciform Visor Frame (`gold_03_modular_armor_socket_craft.jpg`!)
@@ -2578,6 +2905,54 @@ def add_gothic_fleur_crown(
         b.add_mesh(pearl_sp, mat_crown_gold, crease_deg=26.0)
 
 
+def _temper_knight_helm_palette(hid: str, item_name: str, arch: str, pal: dict) -> tuple[list[float], list[float], list[float], float, float]:
+    """Calibrates knight helmets to lifelike dark-forged weathered steel + warm aged-bronze trim (matching ashen_knight)."""
+    prim = hex_to_rgba(pal["primaryHex"])
+    sec = hex_to_rgba(pal["secondaryHex"])
+    trim = hex_to_rgba(pal["trimHex"])
+    met = float(pal["metallic"])
+    rgh = float(pal["roughness"])
+
+    if hid == "hlm_01":
+        # Starter Steel Helm: authentic dark-forged weathered gunmetal steel + warm aged-bronze brow/nasal/lame trim!
+        return (
+            [0.235, 0.248, 0.276, 1.0],
+            [0.188, 0.198, 0.224, 1.0],
+            [0.660, 0.502, 0.275, 1.0],
+            0.90,
+            0.44,
+        )
+
+    is_gold_or_scifi = (
+        "gold" in item_name.lower()
+        or "midas" in item_name.lower()
+        or "phoenix" in item_name.lower()
+        or "scifi" in arch
+    )
+    chroma = max(prim[:3]) - min(prim[:3])
+    lum = 0.2126 * prim[0] + 0.7152 * prim[1] + 0.0722 * prim[2]
+
+    if not is_gold_or_scifi and chroma < 0.14 and lum > 0.34:
+        # Temper bright pastel/white steel domes into weathered forged gunmetal/iron (0.25..0.40)
+        target_lum = 0.25 + 0.22 * min(1.0, (lum - 0.34) / 0.48)
+        scale = target_lum / max(1e-4, lum)
+        prim = [prim[0] * scale * 0.97, prim[1] * scale * 0.99, min(1.0, prim[2] * scale * 1.05), 1.0]
+        sec = [sec[0] * 0.72, sec[1] * 0.74, min(1.0, sec[2] * 0.80), 1.0]
+
+    # Warm up overly pale silver trim on iron/steel knight helms into aged bronze / tarnished brass
+    trim_chroma = max(trim[:3]) - min(trim[:3])
+    if not is_gold_or_scifi and trim_chroma < 0.10:
+        trim = [
+            min(1.0, trim[0] * 0.78 + 0.18),
+            min(1.0, trim[1] * 0.68 + 0.12),
+            min(1.0, trim[2] * 0.52 + 0.05),
+            1.0,
+        ]
+
+    forged_rgh = max(0.28, min(0.54, rgh + 0.12)) if not is_gold_or_scifi else max(0.20, min(0.46, rgh + 0.06))
+    return prim, sec, trim, max(0.86, met), forged_rgh
+
+
 def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
     hid = item["id"]
     if hid == "hlm_23":
@@ -2594,24 +2969,50 @@ def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
     spires = int(rec["spireCount"])
     wings = float(rec["wingScale"])
 
-    b = MultiMatGLBBuilder(f"{hid}_{item['name'].replace(' ', '_')}")
+    b = HelmPBRGLBBuilder(f"{hid}_{item['name'].replace(' ', '_')}")
 
-    tex_shell = "mat_forged_steel"
-    shell_nrm = 0.24
-    if "obsidian" in arch or "stealth" in arch or "Dark" in item["name"]:
-        tex_shell = "mat_dark_obsidian"
-        shell_nrm = 0.28
-    elif "scifi" in arch:
+    prim_rgba, sec_rgba, trim_rgba, met_val, rgh_val = _temper_knight_helm_palette(hid, item["name"], arch, pal)
+
+    tex_shell = "helm_hammered_steel"
+    use_alb = True
+    shell_nrm = 0.66
+    if "scifi" in arch:
         tex_shell = "mat_scifi_rebirth_ceramic"
-        shell_nrm = 0.26
+        use_alb = False
+        shell_nrm = 0.34
     elif "gold" in item["name"].lower() or "midas" in item["name"].lower():
-        tex_shell = "mat_royal_gold_filigree"
-        shell_nrm = 0.28
+        tex_shell = "helm_hammered_steel"
+        use_alb = True
+        shell_nrm = 0.42
 
-    mat_shell = MatSpec(f"{hid}_Shell", hex_to_rgba(pal["primaryHex"]), float(pal["metallic"]), float(pal["roughness"]), tex_set=tex_shell, normal_scale=shell_nrm)
-    mat_sec = MatSpec(f"{hid}_Secondary", hex_to_rgba(pal["secondaryHex"]), max(0.25, float(pal["metallic"]) * 0.9), min(0.8, float(pal["roughness"]) + 0.08), tex_set="mat_damascene_steel", normal_scale=0.25)
-    mat_trim = MatSpec(f"{hid}_Trim", hex_to_rgba(pal["trimHex"]), 0.92, 0.20, tex_set="mat_forged_steel", normal_scale=0.18)
-    mat_dark = MatSpec(f"{hid}_DarkVisor", [0.05, 0.06, 0.08, 1.0], 0.15, 0.82, tex_set=None)
+    mat_shell = MatSpec(
+        f"{hid}_Shell",
+        prim_rgba,
+        met_val,
+        rgh_val,
+        tex_set=tex_shell,
+        use_albedo_tex=use_alb,
+        normal_scale=shell_nrm,
+    )
+    mat_sec = MatSpec(
+        f"{hid}_Secondary",
+        sec_rgba,
+        max(0.30, met_val * 0.92),
+        min(0.66, rgh_val + 0.06),
+        tex_set="helm_hammered_steel",
+        use_albedo_tex=True,
+        normal_scale=0.58,
+    )
+    mat_trim = MatSpec(
+        f"{hid}_Trim",
+        trim_rgba,
+        0.91,
+        0.30,
+        tex_set="helm_hammered_steel",
+        use_albedo_tex=True,
+        normal_scale=0.40,
+    )
+    mat_dark = MatSpec(f"{hid}_DarkVisor", [0.015, 0.017, 0.022, 1.0], 0.06, 0.95, tex_set=None)
 
     emi_int = float(rec.get("emissiveIntensity", 0.0))
     mat_emi = MatSpec(
@@ -2622,7 +3023,7 @@ def build_parametric_helmet(item: dict) -> MultiMatGLBBuilder:
         tex_set=None,
     )
 
-    build_base_knight_helm_shell(b, mat_shell, mat_trim, mat_dark, visor_style=rec["visorStyle"])
+    build_base_knight_helm_shell(b, mat_shell, mat_trim, mat_dark, visor_style=rec["visorStyle"], mat_sec=mat_sec)
 
     if rec.get("faceless"):
         # Faceted angular Deathless exo-visor plate (replaces bulbous icosphere!)
@@ -3693,15 +4094,16 @@ def normalize_shield_forearm_scale(b: MultiMatGLBBuilder, shape: str) -> MultiMa
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build IB1 Shields (29), Helmets (41), & Rings (23)")
     parser.add_argument("--icons", action="store_true", help="Render 256x256 RGBA .webp icons")
+    parser.add_argument("--helmets-only", action="store_true", help="Regenerate only hlm_*.glb files")
     parser.add_argument("--preview-tag", default=None, help="Render hero sheets (e.g. v1, v2) to build/previews/")
     args = parser.parse_args()
 
     t0 = time.perf_counter()
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
-    shields = catalog["shields"]
+    shields = [] if args.helmets_only else catalog["shields"]
     helmets = catalog["helmets"]
     holiday_variants = catalog["holidayHelmVariants"]
-    rings = catalog["rings"]
+    rings = [] if args.helmets_only else catalog["rings"]
 
     EQUIP_OUT_DIR.mkdir(parents=True, exist_ok=True)
     total_tris = 0
@@ -3718,7 +4120,8 @@ def main() -> None:
 
     total_files = len(shields) + len(helmets) + len(holiday_variants) + len(rings)
     print(f"[build_shields_helms_rings] Built {total_files} .glb files ({total_tris:,} total tris) in {time.perf_counter() - t0:.2f}s")
-    render_shr_icons_and_sheets(shields, helmets, holiday_variants, rings, args.icons, args.preview_tag)
+    if args.icons or args.preview_tag:
+        render_shr_icons_and_sheets(shields, helmets, holiday_variants, rings, args.icons, args.preview_tag)
 
 
 if __name__ == "__main__":

@@ -45,6 +45,7 @@ import { Mat4, Quat, Vec3 } from '../public/js/engine/math.js';
 import { CAMERA_STATES, CameraChoreographer } from '../public/js/engine/camera_rails.js';
 import {
   DIR_PARRY_CLIPS,
+  computeTitanWindupClipTime,
   resolveParryClipCandidates,
   resolveTitanSwingAnimAndSpeed,
 } from '../public/js/main.js';
@@ -1880,6 +1881,73 @@ test('19. Cycle 36 Screen-Space 8-Octant Titan-Swing-to-Parry 3D Camera Projecti
   assert.ok(forgeV2Rep.motionWeightTuning.abComparison.B_kimodo_tuned.slash8OctantWorstCosine >= 0.90);
   assert.ok(forgeV2Rep.motionWeightTuning.abComparison.B_kimodo_tuned.parry8OctantWorstCosine >= 0.85);
 });
+
+test('20. Cycle 37 Chamber-Preserving Windup Pacing (<=1.38x Speed Cap) & Forged-Steel Helmet PBR Realism (hlm_01..31)', () => {
+  const titan01Path = path.join(WORKSPACE_ROOT, 'public/assets/models/characters/titan_01.glb');
+  const tBuf = fs.readFileSync(titan01Path);
+  const tParsed = parseGLB(tBuf.buffer.slice(tBuf.byteOffset, tBuf.byteOffset + tBuf.byteLength));
+  const tInst = new GLTFInstance({ parsed: tParsed, url: 'assets/models/characters/titan_01.glb' });
+  const tDb = getTitanById('titan_01');
+
+  // 1) Fast windup must NEVER exceed 1.38x speed or skip the chamber anticipation pose
+  const fastSwing = {
+    attackCategory: 'WEAPON_LIGHT',
+    trajectory: 'R->L',
+    parryable: true,
+    scaledWindupSec: 0.24,
+    windupDurationSec: 0.24,
+  };
+  const routed = resolveTitanSwingAnimAndSpeed(fastSwing, tDb, tInst);
+  assert.ok(routed.speed <= 1.38, `Expected windup speed <= 1.38, got ${routed.speed}`);
+  assert.equal(routed.chamberFrac, 0.270);
+
+  const tEarly = computeTitanWindupClipTime(0.32, 0.95, 0.270, 0.450);
+  const tMidHold = computeTitanWindupClipTime(0.55, 0.95, 0.270, 0.450);
+  const tLateHold = computeTitanWindupClipTime(0.74, 0.95, 0.270, 0.450);
+  const tLaunch = computeTitanWindupClipTime(1.0, 0.95, 0.270, 0.450);
+  assert.ok(tEarly >= 0.22 && tEarly <= 0.26, `Expected chamber entry near 0.24s, got ${tEarly.toFixed(3)}s`);
+  assert.ok(tMidHold > tEarly && tLateHold > tMidHold && tLateHold <= 0.29, `Expected deliberate chamber hold across u=[0.32..0.74], got ${tLateHold.toFixed(3)}s`);
+  assert.ok(tLaunch > tLateHold && tLaunch <= 0.42, `Expected accelerating launch out of chamber, got ${tLaunch.toFixed(3)}s`);
+
+  // 2) Verify hlm_01..31 forged-steel PBR textures & hlm_01 dark weathered gunmetal + aged-bronze palette
+  const readGlbJson = (absFile) => {
+    const raw = fs.readFileSync(absFile);
+    const jsonLen = raw.readUInt32LE(12);
+    return JSON.parse(raw.subarray(20, 20 + jsonLen).toString('utf8'));
+  };
+
+  const h01Json = readGlbJson(path.join(WORKSPACE_ROOT, 'public/assets/models/equipment/hlm_01.glb'));
+  assert.ok(Array.isArray(h01Json.images) && h01Json.images.length >= 3, 'hlm_01.glb must embed hammered forged-steel Albedo, Normal & ORM WebP maps');
+  for (const img of h01Json.images) {
+    assert.equal(img.mimeType, 'image/webp');
+    assert.equal(typeof img.bufferView, 'number');
+  }
+
+  const shellMat = h01Json.materials.find((m) => m.name === 'hlm_01_Shell');
+  const trimMat = h01Json.materials.find((m) => m.name === 'hlm_01_Trim');
+  const visorMat = h01Json.materials.find((m) => m.name === 'hlm_01_DarkVisor');
+  assert.ok(shellMat && trimMat && visorMat, 'Expected Shell, Trim, and DarkVisor materials on hlm_01');
+
+  const [sr, sg, sb] = shellMat.pbrMetallicRoughness.baseColorFactor;
+  const shellLum = 0.2126 * sr + 0.7152 * sg + 0.0722 * sb;
+  assert.ok(shellLum >= 0.20 && shellLum <= 0.30, `hlm_01 shell must be dark weathered gunmetal (~0.24), got lum=${shellLum.toFixed(3)}`);
+  assert.ok(shellMat.pbrMetallicRoughness.baseColorTexture && shellMat.pbrMetallicRoughness.metallicRoughnessTexture && shellMat.normalTexture);
+
+  const [tr, tg, tb] = trimMat.pbrMetallicRoughness.baseColorFactor;
+  assert.ok(tr > tg && tg > tb && tr >= 0.55, `hlm_01 trim must be warm aged bronze, got [${tr}, ${tg}, ${tb}]`);
+
+  const [vr, vg, vb] = visorMat.pbrMetallicRoughness.baseColorFactor;
+  assert.ok(vr < 0.03 && vg < 0.03 && vb < 0.03, 'hlm_01 visor cavity AO must be deep pitch-black');
+
+  for (let i = 1; i <= 31; i += 1) {
+    const hid = `hlm_${String(i).padStart(2, '0')}`;
+    const p = path.join(WORKSPACE_ROOT, `public/assets/models/equipment/${hid}.glb`);
+    assert.ok(fs.existsSync(p), `Missing ${hid}.glb`);
+    const gltf = readGlbJson(p);
+    assert.ok(gltf.meshes?.[0]?.primitives?.length >= 3, `${hid}.glb must have multi-material primitives`);
+  }
+});
+
 
 
 

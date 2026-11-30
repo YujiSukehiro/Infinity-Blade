@@ -12,7 +12,7 @@
  *     cached ArrayBuffers — mandatory for iOS Safari / WebKit `.m4a` audio decoding when offline!
  */
 
-const CACHE_NAME = "infinity-blade-ib1-pwa-v37";
+const CACHE_NAME = "infinity-blade-ib1-pwa-v38";
 const LEGACY_CACHE_NAMES = [
   "infinity-blade-ib1-pwa-v1",
   "infinity-blade-ib1-pwa-v2",
@@ -182,6 +182,21 @@ self.addEventListener("activate", (event) => {
 });
 
 let _dbPromise = null;
+let _liveManifestHashes = null;
+let _manifestHashesInitPromise = null;
+
+function ingestManifestJson(manifestObj) {
+  if (!manifestObj || !Array.isArray(manifestObj.files)) return;
+  const map = new Map();
+  for (const f of manifestObj.files) {
+    if (f && typeof f.path === "string" && typeof f.hash === "string") {
+      map.set(f.path, f.hash);
+    }
+  }
+  if (map.size > 0) {
+    _liveManifestHashes = map;
+  }
+}
 
 function openAssetDb() {
   if (!idb || typeof idb.open !== "function") {
@@ -400,6 +415,7 @@ async function readCachedManifestFromIdb() {
       req.onsuccess = () => {
         const rec = req.result;
         if (rec && rec.manifest && typeof rec.manifest === "object") {
+          ingestManifestJson(rec.manifest);
           resolve(rec.manifest);
         } else {
           resolve(null);
@@ -411,6 +427,19 @@ async function readCachedManifestFromIdb() {
       resolve(null);
     }
   });
+}
+
+async function ensureManifestHashesLoaded() {
+  if (_liveManifestHashes) return _liveManifestHashes;
+  if (!_manifestHashesInitPromise) {
+    _manifestHashesInitPromise = readCachedManifestFromIdb()
+      .catch(() => null)
+      .finally(() => {
+        _manifestHashesInitPromise = null;
+      });
+  }
+  await _manifestHashesInitPromise;
+  return _liveManifestHashes;
 }
 
 function buildResponseFromArrayBuffer(request, arrayBuf, contentType) {
@@ -602,11 +631,43 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       // 1. Unified On-Device Asset Pipeline (`assets/*` EXCEPT `assets/asset_manifest.json`):
-      //    IndexedDB (`assets` || legacy `blobs` in 1 readonly tx) -> CacheStorage (0 bg fetch!) -> Network
+      //    IndexedDB (`assets` || legacy `blobs` in 1 readonly tx, verifying hash freshness against manifest!)
+      //    -> CacheStorage (0 bg fetch!) -> Network
       if (isAssetPackRequest) {
         const idbRec = await readAssetRecordFromIdb(normPath);
         if (idbRec && idbRec.data) {
+          await ensureManifestHashesLoaded();
+          const expectedHash = _liveManifestHashes ? _liveManifestHashes.get(normPath) : null;
+          const isStaleIdbRecord = Boolean(
+            expectedHash &&
+              idbRec.hash &&
+              idbRec.hash !== " opportunistic" &&
+              idbRec.hash !== expectedHash
+          );
           const mime = inferAssetMime(normPath, idbRec.mime);
+          if (!isStaleIdbRecord) {
+            return buildResponseFromArrayBuffer(req, idbRec.data, mime);
+          }
+          // Asset hash changed in updated `asset_manifest.json`: fetch fresh from network when online,
+          // falling back to existing on-device `idbRec` if offline!
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            if (isRange) {
+              const netFull = await fetch(req.url, { cache: "no-cache" });
+              if (netFull && netFull.ok && netFull.status === 200) {
+                await cache.put(req.url, netFull.clone());
+                return buildRangeResponse(req, netFull.clone(), normPath);
+              }
+            } else {
+              const netFresh = await fetch(req, { cache: "no-cache" });
+              if (netFresh && netFresh.ok && netFresh.status === 200) {
+                await cache.put(req, netFresh.clone());
+                return netFresh;
+              }
+            }
+          } catch {
+            // Offline while delta update pending -> serve existing on-device asset cleanly
+          }
           return buildResponseFromArrayBuffer(req, idbRec.data, mime);
         }
 
@@ -679,6 +740,13 @@ self.addEventListener("fetch", (event) => {
         const net = await fetchWithTimeout(req, SHELL_FETCH_TIMEOUT_MS, { cache: "no-cache" });
         if (net && net.ok && net.status === 200) {
           _blackholeUntilMs = 0;
+          if (normPath === "assets/asset_manifest.json") {
+            try {
+              ingestManifestJson(await net.clone().json());
+            } catch {
+              // Ignore malformed manifest JSON
+            }
+          }
           await cache.put(req, net.clone());
           return net;
         }

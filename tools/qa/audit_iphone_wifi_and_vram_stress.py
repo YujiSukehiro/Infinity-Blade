@@ -252,6 +252,8 @@ def main() -> int:
 
     shot_0_loading = STRESS_SHOT_DIR / "00_loading_screen.png"
     shot_1b_freescan = STRESS_SHOT_DIR / "01b_exploration_free_scan.png"
+    shot_1c_prologue = STRESS_SHOT_DIR / "01c_prologue_cutscene_continuity.png"
+    shot_1d_windup = STRESS_SHOT_DIR / "01d_grand_parry_windup.png"
     shot_1_throne = PREVIEW_DIR / "c34_01_landscape_throne_pbr_bloom_932x430.png"
     shot_2_portrait = PREVIEW_DIR / "c34_02_portrait_guard_430x932.png"
     shot_3_restored = PREVIEW_DIR / "c34_03_post_context_loss_combat_932x430.png"
@@ -366,15 +368,15 @@ def main() -> int:
             }
             report["gate1_httpsServiceWorkerAndInstall"] = gate1
             print(
-                f"[Gate 1/5] HTTPS sw.js v37 controller={sw_info.get('hasController')} "
+                f"[Gate 1/5] HTTPS sw.js v38 controller={sw_info.get('hasController')} "
                 f"caches={sw_info.get('cacheKeys')} installed={install_status.get('installedFiles')}/"
                 f"{install_status.get('totalFiles')} ({total_mib} MiB) in {install_sec}s "
                 f"pinnedBlobCount={install_status.get('pinnedBlobCount')}",
                 flush=True,
             )
 
-            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v37" not in (sw_info.get("cacheKeys") or []):
-                failures.append(f"Gate 1 failed: expected active sw.js v37 controller & cache: {sw_info}")
+            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v38" not in (sw_info.get("cacheKeys") or []):
+                failures.append(f"Gate 1 failed: expected active sw.js v38 controller & cache: {sw_info}")
             if (
                 not install_status.get("isFullyInstalled")
                 or install_status.get("installedFiles") != expected_total_files
@@ -483,9 +485,19 @@ def main() -> int:
                   // 1. Title
                   checkpoints.push(await recordCheckpoint('1_Title'));
 
-                  // 2. Prologue (NODE_00 Duel) + Instant Cutscene->Combat (<150ms) + Zero Contact-Flash Shader Recompile
+                  // 2. Prologue (NODE_00 Duel) + Dual Raidriar/DarkKnight Continuity + Instant Cutscene->Combat (<150ms) + Zero Contact-Flash Shader Recompile
                   g.ui.emit('START_CAMPAIGN', {});
                   await waitUntil(() => !g._transitionLock && g.phase !== 'TITLE', 20000, 'Prologue start');
+                  const cutsceneRaidriarRef = g.sceneActors?.titan || null;
+                  const cutsceneDarkKnightRef = g._prewarmedPrologueTitan || null;
+                  const bothMountedInCutscene = Boolean(
+                    cutsceneRaidriarRef &&
+                    cutsceneDarkKnightRef &&
+                    cutsceneRaidriarRef.visible !== false &&
+                    cutsceneDarkKnightRef.visible !== false &&
+                    r.instances.has(cutsceneRaidriarRef) &&
+                    r.instances.has(cutsceneDarkKnightRef)
+                  );
                   let prologueCutsceneToCombatMs = 0;
                   if (g.phase === 'CUTSCENE') {
                     const tFight0 = performance.now();
@@ -493,6 +505,18 @@ def main() -> int:
                     await waitUntil(() => !g._transitionLock && g.phase === 'COMBAT', 20000, 'Prologue combat');
                     prologueCutsceneToCombatMs = Number((performance.now() - tFight0).toFixed(2));
                   }
+                  const combatDarkKnightRef = g.sceneActors?.titan || null;
+                  const combatRaidriarObserverRef = g._prologueThroneObserver || null;
+                  const prologueContinuity = {
+                    bothMountedInCutscene,
+                    sameDarkKnightInstance: Boolean(cutsceneDarkKnightRef && combatDarkKnightRef === cutsceneDarkKnightRef),
+                    sameRaidriarObserverInstance: Boolean(
+                      cutsceneRaidriarRef &&
+                      combatRaidriarObserverRef === cutsceneRaidriarRef &&
+                      combatRaidriarObserverRef.visible !== false &&
+                      r.instances.has(combatRaidriarObserverRef)
+                    ),
+                  };
                   const prologueCkpt = await recordCheckpoint('2_Prologue');
                   const progsBeforePrologueFlash = r.threeRenderer?.info?.programs?.length || 0;
                   r.triggerContactFlash([0, 1.3, 0], 3.0, 2.0, 1.0);
@@ -500,10 +524,80 @@ def main() -> int:
                   r.renderFrame(1 / 60);
                   const progsAfterPrologueFlash = r.threeRenderer?.info?.programs?.length || 0;
                   prologueCkpt.prologueCutsceneToCombatMs = prologueCutsceneToCombatMs;
+                  prologueCkpt.prologueContinuity = prologueContinuity;
                   prologueCkpt.programsBeforeFlash = progsBeforePrologueFlash;
                   prologueCkpt.programsAfterFlash = progsAfterPrologueFlash;
                   prologueCkpt.programsCompiledOnFlashDelta = progsAfterPrologueFlash - progsBeforePrologueFlash;
                   checkpoints.push(prologueCkpt);
+                  return checkpoints;
+                }"""
+            )
+
+            # Ensure loading fade-out overlay is immediately dismissed before capturing 01c_prologue_cutscene_continuity.png!
+            page.evaluate(
+                """() => {
+                  const g = window.__IB_GAME__;
+                  g?.ui?.setLoadingScreen?.({ visible: false, immediate: true });
+                  g?.renderer?.renderFrame?.(1 / 60);
+                }"""
+            )
+            page.screenshot(path=str(shot_1c_prologue))
+            prologue_cont = (gate2_transitions[-1].get("prologueContinuity") or {}) if gate2_transitions else {}
+            if (
+                not prologue_cont.get("bothMountedInCutscene")
+                or not prologue_cont.get("sameDarkKnightInstance")
+                or not prologue_cont.get("sameRaidriarObserverInstance")
+            ):
+                failures.append(f"Prologue NODE_00 Raidriar + Dark Knight actor continuity check failed: {prologue_cont}")
+
+            gate2_vow_and_node01 = page.evaluate(
+                """async () => {
+                  const g = window.__IB_GAME__;
+                  const r = g.renderer;
+                  const fastTick = () => new Promise((resolve) => {
+                    const ch = new MessageChannel();
+                    ch.port1.onmessage = () => resolve();
+                    ch.port2.postMessage(0);
+                  });
+                  const waitUntil = async (pred, maxMs = 20000, label = 'predicate') => {
+                    const t0 = performance.now();
+                    while (!pred()) {
+                      if (performance.now() - t0 > maxMs) {
+                        throw new Error('Timed out waiting for ' + label + ' (phase=' + g.phase + ')');
+                      }
+                      g.stepFrame(1 / 60);
+                      await fastTick();
+                    }
+                  };
+                  const recordCheckpoint = async (stageName) => {
+                    if (r._skyPanoramaPromises && r._skyPanoramaPromises.size > 0) {
+                      await Promise.allSettled([...r._skyPanoramaPromises.values()]);
+                    }
+                    r.warmSceneGPU();
+                    g.stepFrame(1 / 60);
+                    r.renderFrame(1 / 60);
+                    const bk = r.getVramByteBreakdown();
+                    const snap = g.getMobileDiagnosticsSnapshot();
+                    return {
+                      stage: stageName,
+                      phase: g.phase,
+                      nodeId: g.slot?.currentNodeId || null,
+                      drawingBufferW: r.gl?.drawingBufferWidth || 0,
+                      drawingBufferH: r.gl?.drawingBufferHeight || 0,
+                      renderPixels: (r.gl?.drawingBufferWidth || 0) * (r.gl?.drawingBufferHeight || 0),
+                      shadowMapWidth: r.sunLight?.shadow?.mapSize?.width || 0,
+                      hasComposer: Boolean(r.composer),
+                      hasBloomPass: Boolean(r.bloomPass),
+                      hasGtaoPass: Boolean(r.gtaoPass),
+                      msaaSamples: r.composer?.readBuffer?.samples || 0,
+                      pinnedBlobCount: snap.onDevicePack?.pinnedBlobCount ?? -1,
+                      cachedAssets: snap.cachedAssets,
+                      evictedAssetCount: snap.evictedAssetCount,
+                      webglTextures: snap.webglTextures,
+                      ...bk,
+                    };
+                  };
+                  const checkpoints = [];
 
                   // 3. Bloodline Vow (SCENE_02)
                   g._handlePrologueCounterComplete();
@@ -520,6 +614,7 @@ def main() -> int:
                   return checkpoints;
                 }"""
             )
+            gate2_transitions.extend(gate2_vow_and_node01)
 
             # Verify Loading Screen auto-hid after NODE_01 settled + Exploration Free-Scan (>=60px drag on [data-exp-pan-layer])!
             free_scan_check = page.evaluate(
@@ -688,6 +783,55 @@ def main() -> int:
                 }"""
             )
             gate2_transitions.append(combat_ckpt)
+
+            # Advance Raidriar duel into TITAN_WINDUP (u ~ 0.55) to verify grand chamber hold + diegetic blade glint & telegraph ribbon!
+            windup_glint_check = page.evaluate(
+                """() => {
+                  const g = window.__IB_GAME__;
+                  const r = g.renderer;
+                  let reachedWindupHold = false;
+                  let windupU = 0;
+                  for (let step = 0; step < 360; step += 1) {
+                    g.stepFrame(1 / 60);
+                    if (g.combatFSM?.state === 'TITAN_WINDUP' && g.combatFSM.currentSwing) {
+                      const sw = g.combatFSM.currentSwing;
+                      const totalW = Math.max(
+                        0.16,
+                        sw.windupPhaseSec || (sw.scaledWindupSec ? sw.scaledWindupSec * 0.56 : 0) || sw.windupDurationSec || 0.36
+                      );
+                      windupU = Math.min(1.0, Math.max(0.0, (g.combatFSM.swingElapsedSec || 0) / totalW));
+                      if (windupU >= 0.45 && windupU <= 0.72) {
+                        reachedWindupHold = true;
+                        break;
+                      }
+                    }
+                  }
+                  r.renderFrame(1 / 60);
+                  const glint = r.getTitanBladeGlintState?.() || null;
+                  const hasTelegraphTrail = Boolean(r.vfx?.trails?.has?.('titan_sword'));
+                  const activeClip = g.sceneActors?.titan?.activeAnim?.name || null;
+                  return {
+                    reachedWindupHold,
+                    windupU: Number(windupU.toFixed(3)),
+                    fsmState: g.combatFSM?.state || null,
+                    activeClip,
+                    swingDir: g.combatFSM?.currentSwing?.trajectory || g.combatFSM?.currentSwing?.dir || null,
+                    glintActive: Boolean(glint?.active),
+                    glintKind: glint?.kind || null,
+                    glintIntensity: glint?.intensity ?? 0,
+                    hasTelegraphTrail,
+                  };
+                }"""
+            )
+            page.screenshot(path=str(shot_1d_windup))
+            report["gate2c_grandWindupAndBladeGlint"] = windup_glint_check
+            if (
+                not windup_glint_check.get("reachedWindupHold")
+                or not windup_glint_check.get("glintActive")
+                or not windup_glint_check.get("hasTelegraphTrail")
+                or windup_glint_check.get("activeClip") in (None, "Idle_Combat")
+            ):
+                failures.append(f"Cycle 37 grand TITAN_WINDUP chamber + blade glint/telegraph check failed: {windup_glint_check}")
 
             peak_mib = max(c["totalMB"] for c in gate2_transitions)
             peak_dec_mb = max(c["totalDecimalMB"] for c in gate2_transitions)
@@ -1076,7 +1220,15 @@ def main() -> int:
         if args.artifact_dir:
             art_dir = Path(args.artifact_dir)
             art_dir.mkdir(parents=True, exist_ok=True)
-            for src_shot in (shot_0_loading, shot_1b_freescan, shot_1_throne, shot_2_portrait, shot_3_restored):
+            for src_shot in (
+                shot_0_loading,
+                shot_1b_freescan,
+                shot_1c_prologue,
+                shot_1d_windup,
+                shot_1_throne,
+                shot_2_portrait,
+                shot_3_restored,
+            ):
                 if src_shot.exists():
                     shutil.copy2(src_shot, art_dir / src_shot.name)
 

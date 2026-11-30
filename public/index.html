@@ -73,8 +73,8 @@
       { passive: false }
     );
 
-    // Service Worker Registration & Plain-HTTP Local Dev Guard (v35):
-    // Enabled on HTTPS origins (including https://127.0.0.1 & https://localhost) and ?sw=1.
+    // Service Worker Registration & Plain-HTTP Local Dev Guard (v38):
+    // Enabled on HTTPS origins (including GitHub Pages, https://127.0.0.1 & https://localhost) and ?sw=1.
     // Purged only on plain http://127.0.0.1 or http://localhost (without ?sw=1), ?nosw=1, or ibapp:.
     if ("serviceWorker" in navigator) {
       const swParams = new URLSearchParams(location.search);
@@ -93,14 +93,17 @@
             : Promise.resolve(),
         ])
           .then(() => {
-            if (hadController && !sessionStorage.getItem("ib_sw_purged_v35")) {
-              sessionStorage.setItem("ib_sw_purged_v35", "1");
+            if (hadController && !sessionStorage.getItem("ib_sw_purged_v38")) {
+              sessionStorage.setItem("ib_sw_purged_v38", "1");
               location.reload();
             }
           })
           .catch(() => {});
       } else if (window.isSecureContext) {
-        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+        navigator.serviceWorker
+          .register("./sw.js", { scope: "./", updateViaCache: "none" })
+          .then((reg) => reg?.update?.())
+          .catch(() => {});
       }
     }
   </script>

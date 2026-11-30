@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """
-Infinity Blade — Dedicated Neural Voice Forge (`tools/forge_audio/voice_forge.py`)
+Infinity Blade — Dedicated Studio Neural Voice Forge (`tools/forge_audio/voice_forge.py`)
 
-Dedicated speech synthesis models ONLY (zero general multimodal LLMs):
-  1. `Kokoro-82M-bf16` (`--engine kokoro`):
-     548-tensor StyleTTS2 + ISTFTNet PyTorch CPU/MPS engine supporting split
-     `[510, 128]` acoustic-timbre (`s_acoustic`) + `[510, 128]` prosody/duration (`s_prosody`)
-     style tensors and explicit neural predictor weight-space adapters (`f0_gain`, `f0_bias`,
-     `n_gain`, `n_bias`, `dur_scale`) optimized against dark-fantasy `.wav` voice references.
-  2. `Chatterbox` Zero-Shot Voice Cloning (`--engine chatterbox`):
-     Resemble AI `mlx-community/chatterbox-8bit` + `mlx-community/S3TokenizerV2` backend via
-     `mlx_audio`, cloning speaker identity & emotion (`--exaggeration`, `--cfg-weight`,
-     `--voice-ref <path.wav>`) directly from `assets_src/voices/<character>/*.wav` or cached
-     dark-fantasy `.wav` references (`Blaidd`, `Death`, `Morgan_Freeman`, `Gandalf`, `John_Butler`).
+Cycle 37 Studio Upgrade — 100% Dramatic English Campaign VO & Zero Robotic Ring-Mod:
+  - Default spoken language is `--lang en` across all 33/33 `voice_lines.json` cues
+    (reading `line["english"]` / `line["englishSubtitle"]`).
+  - Zero ring modulation (`ringModHz = 0`), zero narrow metallic helm bandpass filters,
+    and zero rectified sub-octave distortion — replaced by natural studio condenser EQ
+    + subtle realistic stone-room early reflections (`wet <= 0.08`) + clean authoritative
+    human voice doubling for `ZERO_MECH_SYNTH`.
+  - Primary Metal GPU Engine (`--engine chatterbox`): `mlx-community/chatterbox-8bit` +
+    `S3TokenizerV2` zero-shot cloning from cached human voice-actor `.wav`s (`Blaidd`,
+    `Morgan Freeman`, `Death`, `Gandalf`, `David Attenborough`, `John Butler`), with
+    closed-loop `(exaggeration, cfg_weight)` best-of-2 candidate selection scored by
+    `EnglishASRCritic` (`parakeet-tdt-0.6b-v3` WER & anti-stutter) + timbre similarity!
+  - Offline CPU Fallback Engine (`--engine kokoro`): `Kokoro-82M-bf16` speaking English
+    (`en-gb` / `en-us`) with reference-tuned `[510, 128]` split style weights.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ import glob
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -97,10 +101,17 @@ from tools.forge_audio.audio_critic import (
     AFCONVERT_BIN,
     FFMPEG_BIN,
     HF_HUB_CACHE,
+    ROLE_REFERENCE_SPECS,
+    EnglishASRCritic,
+    VoiceAcousticProfile,
+    blend_voice_profiles,
+    extract_voice_acoustic_profile,
     load_audio_mono,
     resolve_user_or_cached_role_wavs,
+    score_vo_clip,
 )
 
+DIALOGUE_JS_PATH = WORKSPACE_ROOT / "public/js/data/dialogue_pangean.js"
 JSON_PATH = WORKSPACE_ROOT / "public/assets/data/voice_lines.json"
 OUT_DIR = WORKSPACE_ROOT / "public/assets/audio/vo"
 TMP_DIR = WORKSPACE_ROOT / "build/audio_tmp/vo"
@@ -120,8 +131,23 @@ def discover_kokoro_snapshot() -> Path:
     return Path(snaps[0])
 
 
+def resolve_spoken_script_text(line_spec: dict, lang: str = "en") -> str:
+    """Returns clean dramatic English script by default (`--lang en`), or Pangean if `--lang pangean`."""
+    if lang.lower().startswith("en"):
+        txt = (
+            line_spec.get("english")
+            or line_spec.get("englishSubtitle")
+            or line_spec.get("pangeanText")
+            or ""
+        ).strip()
+        # Normalize typography dashes so TTS prosody pauses naturally without spelling symbols
+        txt = txt.replace(" — ", ", ").replace("—", ", ").replace(" - ", ", ")
+        return txt
+    return str(line_spec.get("pangeanText", "")).strip()
+
+
 # ============================================================================
-# 1. Kokoro-82M PyTorch Architecture with Split [510,128] Timbre/Prosody & Predictor Scales
+# 1. Kokoro-82M PyTorch Architecture (Offline CPU Fallback Engine)
 # ============================================================================
 
 def weight_norm(module: nn.Module, name: str = "weight", dim: int = 0) -> nn.Module:
@@ -562,12 +588,6 @@ class Decoder(nn.Module):
 
 
 class KokoroPyTorchCPU(nn.Module):
-    """
-    548-tensor StyleTTS2 + ISTFTNet neural TTS model with explicit split
-    `s_acoustic` [510, 128] + `s_prosody` [510, 128] conditioning and
-    F0/energy predictor weight-space gain/bias parameters.
-    """
-
     def __init__(self, cfg: dict):
         super().__init__()
         self.vocab = cfg["vocab"]
@@ -670,8 +690,6 @@ class KokoroPyTorchCPU(nn.Module):
 
         en = d.transpose(1, 2) @ pred_aln_trg
         f0_pred, n_pred = self.predictor.F0Ntrain(en, s_prosody)
-
-        # Apply tuned weight-space predictor gain/bias on voiced F0 & harmonic energy N
         voiced_mask = (f0_pred > 10.0).float()
         f0_pred = torch.clamp(f0_pred * float(f0_scale) + float(f0_bias_hz) * voiced_mask, min=0.0)
         n_pred = n_pred * float(n_gain) + float(n_bias)
@@ -686,30 +704,33 @@ class KokoroPyTorchCPU(nn.Module):
 
 
 # ============================================================================
-# 2. First-Class Chatterbox Zero-Shot Voice Cloning Backend (--engine chatterbox)
+# 2. Primary Apple Metal GPU Engine: Chatterbox Zero-Shot Cloning + Best-of-N ASR Critic
 # ============================================================================
 
 class ChatterboxZeroShotBackend:
     """
-    Zero-shot neural voice cloning backend powered by `mlx-community/chatterbox-8bit`
-    + `mlx-community/S3TokenizerV2` via `mlx_audio`.
+    Zero-shot human actor voice cloning via `mlx-community/chatterbox-8bit` + `S3TokenizerV2`
+    on Apple Metal GPU, with closed-loop `(exaggeration, cfg_weight)` best-of-N candidate
+    selection verified by `EnglishASRCritic` (`parakeet-tdt-0.6b-v3` WER & anti-stutter).
     """
 
     def __init__(
         self,
         exaggeration: float = 0.42,
         cfg_weight: float = 0.55,
-        temperature: float = 0.72,
+        temperature: float = 0.68,
+        enable_asr_critic: bool = True,
     ):
         os.environ["HF_HUB_OFFLINE"] = "1"
         import mlx.core as mx
         from mlx_audio.tts.utils import load_model
 
         self.mx = mx
-        self.exaggeration = float(exaggeration)
-        self.cfg_weight = float(cfg_weight)
+        self.default_exaggeration = float(exaggeration)
+        self.default_cfg_weight = float(cfg_weight)
         self.temperature = float(temperature)
         self._conds_cache: Dict[str, object] = {}
+        self._role_target_cache: Dict[str, VoiceAcousticProfile] = {}
 
         snaps = sorted(
             glob.glob(str(HF_HUB_CACHE / "models--mlx-community--chatterbox-8bit/snapshots/*"))
@@ -717,229 +738,288 @@ class ChatterboxZeroShotBackend:
         if not snaps:
             raise FileNotFoundError("Cached mlx-community/chatterbox-8bit not found in HuggingFace cache")
         self.model_path = Path(snaps[0])
+        print(f"Loading Chatterbox-8bit zero-shot voice-cloning model on Metal GPU from {self.model_path.name}...")
         self.model = load_model(str(self.model_path))
+        self.asr_critic = EnglishASRCritic() if enable_asr_critic else None
+        if self.asr_critic is not None:
+            print(f"Loaded English ASR Intelligibility & Anti-Stutter Critic: {self.asr_critic.backend_name}")
 
-    def _get_or_build_conditionals(self, speaker_profile_id: str, explicit_ref: Optional[Path] = None):
-        cache_key = f"{speaker_profile_id}:{explicit_ref or 'auto'}:{self.exaggeration:.3f}"
+    def get_role_target_profile(self, speaker_profile_id: str, explicit_ref: Optional[Path] = None) -> VoiceAcousticProfile:
+        key = f"{speaker_profile_id}:{explicit_ref or 'auto'}"
+        if key in self._role_target_cache:
+            return self._role_target_cache[key]
+        spec = ROLE_REFERENCE_SPECS.get(speaker_profile_id, ROLE_REFERENCE_SPECS["SIRIS_DESCENDANT"])
+        offset_sec = float(spec.get("offset_sec", 0.0))
+        refs = resolve_user_or_cached_role_wavs(speaker_profile_id, explicit_ref=explicit_ref)
+        weighted = []
+        for path, w, label in refs:
+            wav_24k, sr = load_audio_mono(path, target_sr=MODEL_SR, max_sec=10.0, offset_sec=offset_sec)
+            weighted.append((extract_voice_acoustic_profile(wav_24k, sr, source_id=label), w))
+        prof = blend_voice_profiles(weighted, role_id=speaker_profile_id, target_f0_override=spec["target_f0_hz"])
+        self._role_target_cache[key] = prof
+        return prof
+
+    def _get_or_build_conditionals(
+        self,
+        speaker_profile_id: str,
+        exaggeration: float,
+        explicit_ref: Optional[Path] = None,
+    ):
+        cache_key = f"{speaker_profile_id}:{explicit_ref or 'auto'}"
         if cache_key in self._conds_cache:
-            return self._conds_cache[cache_key]
+            conds = self._conds_cache[cache_key]
+            conds.t3.emotion_adv = self.mx.ones((1, 1, 1)) * float(exaggeration)
+            return conds
 
+        spec = ROLE_REFERENCE_SPECS.get(speaker_profile_id, ROLE_REFERENCE_SPECS["SIRIS_DESCENDANT"])
+        offset_sec = float(spec.get("offset_sec", 0.0))
         refs = resolve_user_or_cached_role_wavs(speaker_profile_id, explicit_ref=explicit_ref)
         if not refs:
             return None
-        primary_path, _, _ = refs[0]
-        wav_24k, _ = load_audio_mono(primary_path, target_sr=MODEL_SR, max_sec=10.0)
+        primary_path, _, label = refs[0]
+        wav_24k, _ = load_audio_mono(primary_path, target_sr=MODEL_SR, max_sec=10.0, offset_sec=offset_sec)
+        # Clean normalize reference prompt to -18 dBFS peak-safe so VoiceEncoder & S3Gen get pristine conditioning
+        wav_24k = wav_24k - np.mean(wav_24k)
+        pk = float(np.max(np.abs(wav_24k)))
+        if pk > 1e-6:
+            wav_24k = wav_24k * (0.85 / pk)
+
         conds = self.model.prepare_conditionals(
             self.mx.array(wav_24k.astype(np.float32)),
             MODEL_SR,
-            exaggeration=self.exaggeration,
+            exaggeration=float(exaggeration),
         )
+        print(f"  [Chatterbox] Prepared human actor voice conditioning for {speaker_profile_id} <- {label} (offset={offset_sec:.0f}s)")
         self._conds_cache[cache_key] = conds
         return conds
 
     def synthesize_line(
         self,
-        pangean_text: str,
+        english_text: str,
         speaker_profile_id: str,
         explicit_ref: Optional[Path] = None,
-    ) -> np.ndarray:
-        conds = self._get_or_build_conditionals(speaker_profile_id, explicit_ref=explicit_ref)
-        chunks = []
-        for res in self.model.generate(
-            text=pangean_text,
-            conds=conds,
-            exaggeration=self.exaggeration,
-            cfg_weight=self.cfg_weight,
-            temperature=self.temperature,
-            lang_code="en",
-            verbose=False,
-        ):
-            chunks.append(np.array(res.audio, dtype=np.float32))
-        if not chunks:
-            return np.zeros(MODEL_SR, dtype=np.float32)
-        return np.concatenate(chunks, axis=0)
+        num_candidates: int = 2,
+        seed_base: int = 42,
+    ) -> Tuple[np.ndarray, dict]:
+        spec = ROLE_REFERENCE_SPECS.get(speaker_profile_id, ROLE_REFERENCE_SPECS["SIRIS_DESCENDANT"])
+        base_exag = float(spec.get("exaggeration", self.default_exaggeration))
+        base_cfg = float(spec.get("cfg_weight", self.default_cfg_weight))
+        target_prof = self.get_role_target_profile(speaker_profile_id, explicit_ref=explicit_ref)
+
+        # Candidate grid: Take 0 = balanced studio delivery; Take 1 = tighter CFG anti-hallucination anchor
+        cand_configs = [
+            (base_exag, base_cfg, self.temperature),
+            (max(0.22, base_exag - 0.08), min(0.72, base_cfg + 0.08), max(0.55, self.temperature - 0.08)),
+            (min(0.62, base_exag + 0.08), base_cfg, self.temperature),
+        ][: max(1, num_candidates)]
+
+        best_wav = None
+        best_meta = {}
+        best_score = -1e9
+
+        for c_idx, (exag, cfg_w, temp) in enumerate(cand_configs):
+            self.mx.random.seed(seed_base + c_idx * 97)
+            conds = self._get_or_build_conditionals(speaker_profile_id, exaggeration=exag, explicit_ref=explicit_ref)
+            chunks = []
+            for res in self.model.generate(
+                text=english_text,
+                conds=conds,
+                exaggeration=exag,
+                cfg_weight=cfg_w,
+                temperature=temp,
+                repetition_penalty=1.22,
+                lang_code="en",
+                verbose=False,
+            ):
+                chunks.append(np.array(res.audio, dtype=np.float32))
+            wav = np.concatenate(chunks, axis=0) if chunks else np.zeros(MODEL_SR, dtype=np.float32)
+
+            asr_info = (
+                self.asr_critic.evaluate_candidate(wav, MODEL_SR, expected_english=english_text)
+                if self.asr_critic is not None
+                else {"intelligibilityScore": 85.0, "wer": 0.0, "stutterRepeats": 0, "transcript": ""}
+            )
+            vo_q = score_vo_clip(wav, MODEL_SR, target_prof, line_id=f"{speaker_profile_id}_c{c_idx}", asr_metrics=asr_info)
+            combined_score = 0.62 * asr_info["intelligibilityScore"] + 0.38 * vo_q["compositeScore"]
+
+            if combined_score > best_score:
+                best_score = combined_score
+                best_wav = wav
+                best_meta = {
+                    "winningCandidate": c_idx,
+                    "candidatesEvaluated": len(cand_configs),
+                    "exaggeration": round(exag, 3),
+                    "cfgWeight": round(cfg_w, 3),
+                    "temperature": round(temp, 3),
+                    "combinedSelectionScore": round(combined_score, 3),
+                    "timbreCosineSim": vo_q["timbreCosineSim"],
+                    "asr": asr_info,
+                }
+                # Early-exit if Take 0 already achieved near-zero WER and zero stutters!
+                if c_idx == 0 and asr_info.get("wer", 1.0) <= 0.08 and asr_info.get("stutterRepeats", 0) == 0 and not asr_info.get("runawayDuration", False):
+                    best_meta["candidatesEvaluated"] = 1
+                    break
+
+        return best_wav if best_wav is not None else np.zeros(MODEL_SR, dtype=np.float32), best_meta
 
 
 # ============================================================================
-# 3. Speaker Recipes, Dark-Fantasy DSP & Closed-Loop Broadcast Mastering
+# 3. Natural Studio Vocal Presence & Subtle Room Reflections (ZERO Ring-Mod!)
 # ============================================================================
 
 UNTUNED_BASELINE_RECIPES: Dict[str, dict] = {
     role_id: {
         "acoustic_voices": [("im_nicola", 1.0)],
         "prosody_voices": [("im_nicola", 1.0)],
-        "lang": "it",
-        "speed": 0.96,
+        "espeak_lang": "en-us",
+        "speed": 0.98,
         "f0_scale": 1.00,
         "f0_bias_hz": 0.0,
         "n_gain": 1.00,
         "n_bias": 0.0,
         "formant_shift": 1.00,
-        "sub_oct_mix": 0.00,
-        "helm_hz": 1400.0,
-        "helm_db": 1.5,
-        "ring_hz": 86.0 if role_id == "ZERO_MECH_SYNTH" else 0.0,
+        "wet": 0.05,
         "reverb": "citadel_stone",
+        "human_double": False,
     }
-    for role_id in (
-        "SIRIS_DESCENDANT",
-        "PROLOGUE_ANCESTOR",
-        "RAIDRIAR_GOD_KING",
-        "EALOSEUM_KING",
-        "KUERO_KING",
-        "GORTOEL_GIANT",
-        "ZERO_MECH_SYNTH",
-        "ARCHARIN_BLOOD_SLAVE",
-        "TITAN_KNIGHT_TAUNT",
-    )
+    for role_id in ROLE_REFERENCE_SPECS
 }
 
 SPEAKER_NEURAL_RECIPES: Dict[str, dict] = {
     "SIRIS_DESCENDANT": {
-        "acoustic_voices": [("bm_george", 0.46), ("im_nicola", 0.34), ("am_onyx", 0.20)],
-        "prosody_voices": [("im_nicola", 0.62), ("bm_george", 0.38)],
-        "lang": "it",
-        "speed": 0.94,
-        "f0_scale": 0.94,
-        "f0_bias_hz": -3.0,
-        "n_gain": 1.06,
-        "n_bias": 0.04,
-        "formant_shift": 0.98,
-        "sub_oct_mix": 0.03,
-        "helm_hz": 1460.0,
-        "helm_db": 2.8,
-        "ring_hz": 0.0,
+        "acoustic_voices": [("bm_george", 0.55), ("bm_daniel", 0.45)],
+        "prosody_voices": [("bm_george", 0.60), ("bm_daniel", 0.40)],
+        "espeak_lang": "en-gb",
+        "speed": 0.96,
+        "f0_scale": 0.95,
+        "f0_bias_hz": -2.0,
+        "n_gain": 1.04,
+        "n_bias": 0.02,
+        "formant_shift": 1.00,
+        "low_chest_db": 1.4,
+        "wet": 0.06,
         "reverb": "citadel_stone",
+        "human_double": False,
     },
     "PROLOGUE_ANCESTOR": {
-        "acoustic_voices": [("bm_daniel", 0.48), ("am_onyx", 0.28), ("im_nicola", 0.24)],
-        "prosody_voices": [("bm_daniel", 0.58), ("im_nicola", 0.42)],
-        "lang": "it",
-        "speed": 0.90,
-        "f0_scale": 0.88,
-        "f0_bias_hz": -4.5,
-        "n_gain": 1.08,
-        "n_bias": 0.05,
-        "formant_shift": 0.95,
-        "sub_oct_mix": 0.06,
-        "helm_hz": 1340.0,
-        "helm_db": 3.4,
-        "ring_hz": 0.0,
+        "acoustic_voices": [("bm_daniel", 0.58), ("am_onyx", 0.42)],
+        "prosody_voices": [("bm_daniel", 0.65), ("bm_george", 0.35)],
+        "espeak_lang": "en-us",
+        "speed": 0.93,
+        "f0_scale": 0.90,
+        "f0_bias_hz": -3.0,
+        "n_gain": 1.05,
+        "n_bias": 0.02,
+        "formant_shift": 1.00,
+        "low_chest_db": 1.8,
+        "wet": 0.08,
         "reverb": "throne_sanctuary",
+        "human_double": False,
     },
     "RAIDRIAR_GOD_KING": {
-        "acoustic_voices": [("am_onyx", 0.58), ("bm_george", 0.26), ("am_fenrir", 0.16)],
-        "prosody_voices": [("bm_george", 0.52), ("am_onyx", 0.48)],
-        "lang": "it",
-        "speed": 0.85,
-        "f0_scale": 0.78,
-        "f0_bias_hz": -6.0,
-        "n_gain": 1.12,
-        "n_bias": 0.06,
-        "formant_shift": 0.91,
-        "sub_oct_mix": 0.14,
-        "helm_hz": 980.0,
-        "helm_db": 4.2,
-        "ring_hz": 0.0,
-        "reverb": "throne_sanctuary",
-    },
-    "EALOSEUM_KING": {
-        "acoustic_voices": [("am_fenrir", 0.56), ("am_onyx", 0.44)],
-        "prosody_voices": [("am_onyx", 0.55), ("bm_daniel", 0.45)],
-        "lang": "it",
-        "speed": 0.84,
-        "f0_scale": 0.71,
-        "f0_bias_hz": -7.5,
-        "n_gain": 1.10,
-        "n_bias": 0.05,
-        "formant_shift": 0.88,
-        "sub_oct_mix": 0.18,
-        "helm_hz": 860.0,
-        "helm_db": 4.5,
-        "ring_hz": 0.0,
-        "reverb": "dungeon_soul_cell",
-    },
-    "KUERO_KING": {
-        "acoustic_voices": [("bm_fable", 0.52), ("bm_lewis", 0.28), ("im_nicola", 0.20)],
-        "prosody_voices": [("bm_fable", 0.65), ("im_nicola", 0.35)],
-        "lang": "it",
-        "speed": 0.95,
-        "f0_scale": 0.86,
-        "f0_bias_hz": -3.5,
-        "n_gain": 0.94,
-        "n_bias": -0.04,
-        "formant_shift": 0.96,
-        "sub_oct_mix": 0.06,
-        "whisper_air": 0.14,
-        "helm_hz": 1780.0,
-        "helm_db": 2.4,
-        "ring_hz": 0.0,
-        "reverb": "dungeon_soul_cell",
-    },
-    "GORTOEL_GIANT": {
-        "acoustic_voices": [("am_onyx", 0.68), ("am_fenrir", 0.32)],
-        "prosody_voices": [("am_fenrir", 0.60), ("am_onyx", 0.40)],
-        "lang": "it",
-        "speed": 0.76,
-        "f0_scale": 0.59,
-        "f0_bias_hz": -8.0,
-        "n_gain": 1.16,
-        "n_bias": 0.08,
-        "formant_shift": 0.80,
-        "sub_oct_mix": 0.26,
-        "growl_drive": 1.85,
-        "helm_hz": 620.0,
-        "helm_db": 4.8,
-        "ring_hz": 0.0,
-        "reverb": "dungeon_soul_cell",
-    },
-    "ZERO_MECH_SYNTH": {
-        "acoustic_voices": [("am_michael", 0.52), ("am_onyx", 0.48)],
-        "prosody_voices": [("am_michael", 0.70), ("bm_daniel", 0.30)],
-        "lang": "it",
+        "acoustic_voices": [("am_onyx", 0.62), ("bm_george", 0.38)],
+        "prosody_voices": [("bm_george", 0.55), ("am_onyx", 0.45)],
+        "espeak_lang": "en-gb",
         "speed": 0.90,
-        "f0_scale": 0.78,
-        "f0_bias_hz": -5.0,
-        "n_gain": 1.12,
-        "n_bias": 0.05,
-        "formant_shift": 0.93,
-        "sub_oct_mix": 0.16,
-        "helm_hz": 1160.0,
-        "helm_db": 5.8,
-        "ring_hz": 86.0,
-        "reverb": "rebirth_lab",
-    },
-    "ARCHARIN_BLOOD_SLAVE": {
-        "acoustic_voices": [("bm_lewis", 0.46), ("bm_daniel", 0.34), ("im_nicola", 0.20)],
-        "prosody_voices": [("bm_lewis", 0.58), ("im_nicola", 0.42)],
-        "lang": "it",
-        "speed": 0.90,
-        "f0_scale": 0.86,
+        "f0_scale": 0.84,
         "f0_bias_hz": -4.0,
         "n_gain": 1.06,
         "n_bias": 0.03,
-        "formant_shift": 0.95,
-        "sub_oct_mix": 0.08,
-        "helm_hz": 1280.0,
-        "helm_db": 3.5,
-        "ring_hz": 0.0,
+        "formant_shift": 1.00,
+        "low_chest_db": 2.2,
+        "wet": 0.09,
+        "reverb": "throne_sanctuary",
+        "human_double": False,
+    },
+    "EALOSEUM_KING": {
+        "acoustic_voices": [("am_fenrir", 0.52), ("am_onyx", 0.48)],
+        "prosody_voices": [("bm_daniel", 0.55), ("am_onyx", 0.45)],
+        "espeak_lang": "en-gb",
+        "speed": 0.89,
+        "f0_scale": 0.82,
+        "f0_bias_hz": -4.5,
+        "n_gain": 1.05,
+        "n_bias": 0.02,
+        "formant_shift": 1.00,
+        "low_chest_db": 2.4,
+        "wet": 0.09,
+        "reverb": "dungeon_soul_cell",
+        "human_double": False,
+    },
+    "KUERO_KING": {
+        "acoustic_voices": [("bm_fable", 0.58), ("bm_lewis", 0.42)],
+        "prosody_voices": [("bm_fable", 0.65), ("bm_lewis", 0.35)],
+        "espeak_lang": "en-gb",
+        "speed": 0.95,
+        "f0_scale": 0.90,
+        "f0_bias_hz": -2.5,
+        "n_gain": 0.98,
+        "n_bias": 0.00,
+        "formant_shift": 1.00,
+        "low_chest_db": 1.2,
+        "wet": 0.08,
+        "reverb": "dungeon_soul_cell",
+        "human_double": False,
+    },
+    "GORTOEL_GIANT": {
+        "acoustic_voices": [("am_onyx", 0.65), ("am_fenrir", 0.35)],
+        "prosody_voices": [("am_onyx", 0.60), ("bm_daniel", 0.40)],
+        "espeak_lang": "en-gb",
+        "speed": 0.85,
+        "f0_scale": 0.78,
+        "f0_bias_hz": -5.0,
+        "n_gain": 1.08,
+        "n_bias": 0.03,
+        "formant_shift": 1.00,
+        "low_chest_db": 2.8,
+        "wet": 0.09,
+        "reverb": "dungeon_soul_cell",
+        "human_double": False,
+    },
+    "ZERO_MECH_SYNTH": {
+        "acoustic_voices": [("am_michael", 0.55), ("am_onyx", 0.45)],
+        "prosody_voices": [("am_michael", 0.65), ("bm_daniel", 0.35)],
+        "espeak_lang": "en-us",
+        "speed": 0.94,
+        "f0_scale": 0.88,
+        "f0_bias_hz": -3.0,
+        "n_gain": 1.06,
+        "n_bias": 0.02,
+        "formant_shift": 1.00,
+        "low_chest_db": 1.8,
+        "wet": 0.07,
         "reverb": "rebirth_lab",
+        "human_double": True,
+    },
+    "ARCHARIN_BLOOD_SLAVE": {
+        "acoustic_voices": [("bm_lewis", 0.52), ("bm_daniel", 0.48)],
+        "prosody_voices": [("bm_lewis", 0.58), ("bm_daniel", 0.42)],
+        "espeak_lang": "en-gb",
+        "speed": 0.93,
+        "f0_scale": 0.90,
+        "f0_bias_hz": -2.5,
+        "n_gain": 1.04,
+        "n_bias": 0.02,
+        "formant_shift": 1.00,
+        "low_chest_db": 1.6,
+        "wet": 0.07,
+        "reverb": "rebirth_lab",
+        "human_double": False,
     },
     "TITAN_KNIGHT_TAUNT": {
-        "acoustic_voices": [("am_fenrir", 0.48), ("bm_george", 0.30), ("im_nicola", 0.22)],
-        "prosody_voices": [("am_fenrir", 0.55), ("im_nicola", 0.45)],
-        "lang": "it",
-        "speed": 0.88,
-        "f0_scale": 0.79,
-        "f0_bias_hz": -5.5,
-        "n_gain": 1.10,
-        "n_bias": 0.05,
-        "formant_shift": 0.91,
-        "sub_oct_mix": 0.12,
-        "helm_hz": 1020.0,
-        "helm_db": 4.4,
-        "ring_hz": 0.0,
+        "acoustic_voices": [("am_fenrir", 0.52), ("bm_george", 0.48)],
+        "prosody_voices": [("bm_george", 0.55), ("am_fenrir", 0.45)],
+        "espeak_lang": "en-gb",
+        "speed": 0.92,
+        "f0_scale": 0.86,
+        "f0_bias_hz": -3.5,
+        "n_gain": 1.06,
+        "n_bias": 0.02,
+        "formant_shift": 1.00,
+        "low_chest_db": 1.8,
+        "wet": 0.07,
         "reverb": "citadel_stone",
+        "human_double": False,
     },
 }
 
@@ -976,7 +1056,7 @@ def _measure_active_speech_rms_db(stereo: np.ndarray, sr: int = OUT_SR) -> float
 def _soft_limit_stereo(x: np.ndarray, ceiling_db: float, sr: int = OUT_SR) -> np.ndarray:
     ceiling = 10.0 ** (ceiling_db / 20.0)
     out = x.copy()
-    knee = ceiling * 0.72
+    knee = ceiling * 0.75
     mag = np.abs(out)
     over = mag > knee
     if np.any(over):
@@ -1002,34 +1082,39 @@ def broadcast_master_vo(
     ceiling_dbtp: float = -2.35,
     sr: int = OUT_SR,
 ) -> np.ndarray:
+    """
+    Transparent AAA Studio Broadcast Vocal Mastering Chain (ZERO harsh resonant filters):
+      1. 70 Hz subsonic cleanup HPF
+      2. Gentle broad studio condenser EQ (+1.2 dB @ 190 Hz chest warmth, +1.5 dB @ 2.8 kHz
+         English diction clarity, -1.0 dB @ 6.8 kHz smooth sibilance control)
+      3. Gentle 2.4:1 optical-style syllabic vocal leveler
+      4. Iterative -15.0 dBFS active-speech normalization under True-Peak limiter
+    """
     x = np.nan_to_num(stereo.astype(np.float64), nan=0.0, posinf=0.0, neginf=0.0)
     x = x - np.mean(x, axis=0, keepdims=True)
     pk0 = float(np.max(np.abs(x)))
     if pk0 > 1e-9:
         x = x / pk0
 
-    sos_hp = signal.butter(2, 65.0 / (sr * 0.5), btype="high", output="sos")
+    sos_hp = signal.butter(2, 70.0 / (sr * 0.5), btype="high", output="sos")
     x = signal.sosfiltfilt(sos_hp, x, axis=0)
 
-    for fc, q, gdb in [(240.0, 1.30, 1.8), (1720.0, 1.15, 2.4), (3100.0, 1.25, 2.5)]:
+    for fc, q, gdb in [(190.0, 0.85, 1.2), (2800.0, 0.90, 1.5), (6800.0, 1.10, -1.0)]:
         b_eq, a_eq = _peaking_biquad(fc, q, gdb, sr=sr)
         x = signal.filtfilt(b_eq, a_eq, x, axis=0)
 
-    win_50 = max(16, int(0.050 * sr))
-    kernel_50 = np.ones(win_50, dtype=np.float64) / float(win_50)
-    mean_sq = np.maximum(0.0, np.convolve(np.mean(x ** 2, axis=1), kernel_50, mode="same"))
-    mono_env = np.sqrt(mean_sq + 1e-16)
-    env_db = 20.0 * np.log10(mono_env)
-    shift_db = -14.0 - float(np.percentile(env_db, 88))
+    # Gentle 2.4:1 optical vocal leveler (preserves natural human breath & micro-dynamics!)
+    win_65 = max(16, int(0.065 * sr))
+    kernel_65 = np.ones(win_65, dtype=np.float64) / float(win_65)
+    mean_sq = np.maximum(0.0, np.convolve(np.mean(x ** 2, axis=1), kernel_65, mode="same"))
+    env_db = 20.0 * np.log10(np.sqrt(mean_sq + 1e-16))
+    shift_db = -14.5 - float(np.percentile(env_db, 88))
     x *= 10.0 ** (shift_db / 20.0)
     env_db = env_db + shift_db
-    thresh_db = -22.0
-    ratio = 3.8
-    over_db = np.maximum(0.0, env_db - thresh_db)
-    comp_db = -over_db * (1.0 - 1.0 / ratio)
-    win_38 = max(16, int(0.038 * sr))
-    kernel_38 = np.ones(win_38, dtype=np.float64) / float(win_38)
-    comp_gain = 10.0 ** (np.convolve(comp_db, kernel_38, mode="same") / 20.0)
+    over_db = np.maximum(0.0, env_db - (-20.0))
+    comp_db = -over_db * (1.0 - 1.0 / 2.4)
+    win_45 = max(16, int(0.045 * sr))
+    comp_gain = 10.0 ** (np.convolve(comp_db, np.ones(win_45) / win_45, mode="same") / 20.0)
     x = x * comp_gain[:, None]
 
     for _ in range(7):
@@ -1039,7 +1124,7 @@ def broadcast_master_vo(
         x = _soft_limit_stereo(x, ceiling_db=ceiling_dbtp, sr=sr)
 
     fi = min(int(0.008 * sr), len(x) // 8)
-    fo = min(int(0.018 * sr), len(x) // 8)
+    fo = min(int(0.022 * sr), len(x) // 8)
     if fi > 2:
         x[:fi] *= (0.5 - 0.5 * np.cos(np.linspace(0.0, math.pi, fi)))[:, None]
     if fo > 2:
@@ -1052,93 +1137,78 @@ def broadcast_master_vo(
 def apply_dark_fantasy_dsp(
     wav_24k: np.ndarray,
     recipe: dict,
-    rng: np.random.Generator,
+    rng: Optional[np.random.Generator] = None,
     declared_dur_sec: Optional[float] = None,
+    lock_to_declared_dur: bool = False,
 ) -> np.ndarray:
+    """
+    Cycle 37 Natural Studio Acoustic Stage (ZERO ring-mod, ZERO metallic helm comb,
+    ZERO octave-rectifier distortion):
+      - Clean trim of leading/trailing dead silence while preserving natural breath onset
+      - High-order polyphase upsampling `24 kHz -> 44.1 kHz` (`formant_shift = 1.0` default)
+      - Optional clean human dual-voice doubling for `ZERO_MECH_SYNTH` (`human_double = True`)
+      - Subtle, natural stone-chamber early reflections (`wet <= 0.09 <= 0.10`)
+    """
     abs_w = np.abs(wav_24k)
-    thresh = max(1e-4, np.max(abs_w) * 0.012)
+    thresh = max(1e-4, float(np.max(abs_w)) * 0.010)
     nz = np.flatnonzero(abs_w > thresh)
     if len(nz) > 16:
-        i0 = max(0, int(nz[0]) - int(0.035 * MODEL_SR))
-        i1 = min(len(wav_24k), int(nz[-1]) + int(0.090 * MODEL_SR))
+        i0 = max(0, int(nz[0]) - int(0.040 * MODEL_SR))
+        i1 = min(len(wav_24k), int(nz[-1]) + int(0.100 * MODEL_SR))
         wav_24k = wav_24k[i0:i1]
 
-    f_shift = float(recipe.get("formant_shift", 1.0))
-    up_sr = int(round(OUT_SR / max(0.75, min(1.15, f_shift))))
-    mono = signal.resample_poly(wav_24k.astype(np.float64), up_sr, MODEL_SR)
-    if abs(f_shift - 1.0) > 0.01:
-        b_hi, a_hi = signal.butter(1, 2400.0 / (OUT_SR * 0.5), btype="high")
-        mono = mono + 0.28 * signal.lfilter(b_hi, a_hi, mono)
+    gcd = math.gcd(OUT_SR, MODEL_SR)
+    mono = signal.resample_poly(wav_24k.astype(np.float64), OUT_SR // gcd, MODEL_SR // gcd)
 
-    # Optional Reference-Matched Spectral Tilt Shelf (from weight_tuner optimization)
-    tilt_shelf_db = float(recipe.get("low_chest_db", 0.0))
-    if abs(tilt_shelf_db) > 0.05:
-        b_ch, a_ch = _peaking_biquad(165.0, 0.95, tilt_shelf_db, sr=OUT_SR)
+    chest_db = float(recipe.get("low_chest_db", 0.0))
+    if abs(chest_db) > 0.05:
+        b_ch, a_ch = _peaking_biquad(155.0, 0.80, min(2.4, chest_db), sr=OUT_SR)
         mono = signal.filtfilt(b_ch, a_ch, mono)
 
-    sub_mix = float(recipe.get("sub_oct_mix", 0.0))
-    if sub_mix > 0:
-        b_sub, a_sub = signal.butter(2, [65.0 / (OUT_SR * 0.5), 260.0 / (OUT_SR * 0.5)], btype="band")
-        low_band = signal.lfilter(b_sub, a_sub, mono)
-        b_lp, a_lp = signal.butter(2, 155.0 / (OUT_SR * 0.5), btype="low")
-        sub_oct = signal.lfilter(b_lp, a_lp, np.abs(low_band) * np.sign(np.sin(np.cumsum(np.abs(low_band)) * 0.15)))
-        mono = mono + sub_mix * sub_oct * 1.4
-
-    if recipe.get("whisper_air", 0.0) > 0:
-        b_air, a_air = signal.butter(2, [2500.0 / (OUT_SR * 0.5), 6500.0 / (OUT_SR * 0.5)], btype="band")
-        env = signal.lfilter(*signal.butter(1, 35.0 / (OUT_SR * 0.5)), np.abs(mono))
-        mono = mono + float(recipe["whisper_air"]) * signal.lfilter(b_air, a_air, rng.standard_normal(len(mono))) * env * 3.0
-
-    if recipe.get("growl_drive", 1.0) > 1.05:
-        drv = float(recipe["growl_drive"])
-        mono = np.tanh(mono * drv) / math.tanh(drv)
-
-    helm_hz = float(recipe.get("helm_hz", 1300.0))
-    helm_db = float(recipe.get("helm_db", 3.0))
-    if helm_db > 0:
-        bh, ah = signal.iirpeak(helm_hz, 3.4, fs=OUT_SR)
-        bh2, ah2 = signal.iirpeak(helm_hz * 1.78, 4.2, fs=OUT_SR)
-        gain = (10.0 ** (helm_db / 20.0) - 1.0) * 0.34
-        mono = mono + gain * signal.lfilter(bh, ah, mono) + gain * 0.45 * signal.lfilter(bh2, ah2, mono)
-
-    ring_hz = float(recipe.get("ring_hz", 0.0))
-    if ring_hz > 0:
-        t = np.arange(len(mono)) / OUT_SR
-        carrier = 0.65 * np.cos(2.0 * math.pi * ring_hz * t) + 0.35 * np.cos(2.0 * math.pi * (ring_hz * 2.0) * t)
-        comb_d = int(0.0042 * OUT_SR)
-        comb = mono.copy()
-        if comb_d < len(mono):
-            comb[comb_d:] += 0.38 * mono[:-comb_d]
-        mono = 0.52 * comb + 0.48 * (comb * carrier)
-
-    # Exact cutscene / voice_lines.json tail synchronization (guarantees >= 0.25s tail margin & padSec in [0.22, 0.42])
-    tail_pad_sec = 0.24
-    if declared_dur_sec is not None:
+    tail_pad_sec = 0.22
+    if lock_to_declared_dur and declared_dur_sec is not None:
         cur_speech_sec = len(mono) / float(OUT_SR)
         ideal_total_sec = max(1.18, float(declared_dur_sec) - 0.28)
         if cur_speech_sec + tail_pad_sec < float(declared_dur_sec) - 0.58:
-            # Extend natural stone-hall reverb tail slightly so padSec never exceeds +0.75s
-            tail_pad_sec = max(0.24, ideal_total_sec - cur_speech_sec)
+            tail_pad_sec = max(0.22, ideal_total_sec - cur_speech_sec)
 
     mono = np.concatenate([mono, np.zeros(int(tail_pad_sec * OUT_SR), dtype=np.float64)])
 
-    presets = {
-        "throne_sanctuary": [(21.0, 0.25), (43.0, -0.19), (79.0, 0.14), (137.0, -0.09), (211.0, 0.06)],
-        "citadel_stone": [(15.0, 0.20), (33.0, -0.14), (67.0, 0.09)],
-        "dungeon_soul_cell": [(29.0, 0.30), (61.0, -0.22), (113.0, 0.16), (181.0, -0.10)],
-        "rebirth_lab": [(11.0, 0.24), (23.0, -0.17), (47.0, 0.11), (83.0, -0.06)],
-    }
-    taps = presets.get(recipe.get("reverb", "citadel_stone"), presets["citadel_stone"])
-    b_rev, a_rev = signal.butter(1, 3600.0 / (OUT_SR * 0.5), btype="low")
-    damped = signal.lfilter(b_rev, a_rev, mono)
     left = mono.copy()
     right = mono.copy()
+
+    # Clean authoritative human dual-voice doubling for ZERO_MECH_SYNTH (ZERO ring-mod!)
+    if bool(recipe.get("human_double", False)):
+        d_l = int(0.0135 * OUT_SR)
+        d_r = int(0.0185 * OUT_SR)
+        sos_dbl = signal.butter(2, [110.0 / (OUT_SR * 0.5), 4200.0 / (OUT_SR * 0.5)], btype="band", output="sos")
+        dbl = signal.sosfiltfilt(sos_dbl, mono)
+        if d_l < len(mono):
+            left[d_l:] += 0.28 * dbl[:-d_l]
+        if d_r < len(mono):
+            right[d_r:] += 0.28 * dbl[:-d_r]
+
+    # Subtle realistic stone-stage early reflections (wet <= 0.09 <= 0.10!)
+    wet = min(0.10, max(0.0, float(recipe.get("wet", 0.07))))
+    presets = {
+        "throne_sanctuary": [(23.0, 0.42), (47.0, -0.28), (83.0, 0.18)],
+        "citadel_stone": [(17.0, 0.40), (37.0, -0.24)],
+        "dungeon_soul_cell": [(29.0, 0.45), (61.0, -0.30), (109.0, 0.18)],
+        "rebirth_lab": [(14.0, 0.38), (31.0, -0.24)],
+    }
+    taps = presets.get(recipe.get("reverb", "citadel_stone"), presets["citadel_stone"])
+    b_rev, a_rev = signal.butter(1, 3200.0 / (OUT_SR * 0.5), btype="low")
+    damped = signal.lfilter(b_rev, a_rev, mono)
+    er_l = np.zeros_like(mono)
+    er_r = np.zeros_like(mono)
     for ms, g in taps:
         s = int(OUT_SR * ms / 1000.0)
         if s < len(mono):
-            left[s:] += g * damped[:-s]
-            right[s:] -= g * 0.93 * damped[:-s]
+            er_l[s:] += g * damped[:-s]
+            er_r[s:] -= g * 0.92 * damped[:-s]
 
+    left = left * (1.0 - wet * 0.25) + wet * er_l
+    right = right * (1.0 - wet * 0.25) + wet * er_r
     return np.stack([left, right], axis=-1)
 
 
@@ -1149,11 +1219,6 @@ def encode_m4a_with_verified_tp(
     target_rms_db: float = -15.0,
     max_post_aac_abs: float = 0.88,
 ) -> dict:
-    """
-    Closed-loop AAC-LC mastering verified against Apple CoreAudio `/usr/bin/afconvert`
-    guaranteeing post-AAC `maxAbsSample <= 0.88` (0 clipping), `-15.0 dBFS` active RMS,
-    and `|dcOffset| <= 0.005`.
-    """
     TMP_DIR.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     ceil_db = -2.35
@@ -1195,11 +1260,54 @@ def encode_m4a_with_verified_tp(
     os.replace(str(tmp_m4a), str(m4a_path))
     wav_path.unlink(missing_ok=True)
     chk_af_path.unlink(missing_ok=True)
+    pcm_dur = (dec_pcm.shape[0] / float(OUT_SR)) if dec_pcm is not None else 0.0
     return {
         "lineId": line_id,
         "postAacMaxAbsSample": round(post_max_abs, 6),
-        "decodedSamples": int(dec_pcm.shape[0]) if dec_pcm is not None else 0,
+        "pcmDurationSec": round(pcm_dur, 4),
     }
+
+
+def sync_catalog_durations_to_natural_speech(pcm_durations_by_id: Dict[str, float]) -> None:
+    """
+    Updates `durationSec` in `public/js/data/dialogue_pangean.js` and re-serializes
+    `public/assets/data/voice_lines.json` from `VOICE_LINES_CATALOG` so every human-acted
+    English VO line plays at 100% un-warped natural cadence with exact `+0.28s` `padSec`
+    and `deepEqual` JS<->JSON parity!
+    """
+    if not DIALOGUE_JS_PATH.is_file() or not pcm_durations_by_id:
+        return
+
+    src = DIALOGUE_JS_PATH.read_text(encoding="utf-8")
+    updated = src
+    for line_id, pcm_sec in pcm_durations_by_id.items():
+        new_dur = round(max(1.25, float(pcm_sec) + 0.28), 2)
+        # Match createVoiceLine('<line_id>', ..., optional // inline comment, <number>)
+        pattern = re.compile(
+            rf"(createVoiceLine\(\s*['\"]"
+            + re.escape(line_id)
+            + rf"['\"][\s\S]*?,\s*(?://[^\n]*\n\s*)?)(\d+(?:\.\d+)?)(\s*\))"
+        )
+        updated, count = pattern.subn(rf"\g<1>{new_dur}\g<3>", updated, count=1)
+        if count == 0:
+            print(f"  [WARN] Could not locate durationSec literal for {line_id} in dialogue_pangean.js")
+
+    DIALOGUE_JS_PATH.write_text(updated, encoding="utf-8")
+    subprocess.run(
+        [
+            "node",
+            "-e",
+            (
+                'import("./public/js/data/dialogue_pangean.js").then(async ({ VOICE_LINES_CATALOG }) => {'
+                '  const fs = await import("node:fs");'
+                '  fs.writeFileSync("public/assets/data/voice_lines.json", JSON.stringify(VOICE_LINES_CATALOG, null, 2) + "\\n", "utf8");'
+                "});"
+            ),
+        ],
+        cwd=str(WORKSPACE_ROOT),
+        check=True,
+    )
+    print(f"  [Sync] Updated natural English `durationSec` (+0.28s pad) across {len(pcm_durations_by_id)} lines in dialogue_pangean.js & voice_lines.json")
 
 
 def load_kokoro_model_and_voices() -> Tuple[KokoroPyTorchCPU, Dict[str, torch.Tensor]]:
@@ -1222,11 +1330,6 @@ def build_split_style_voice_pack(
     recipe: dict,
     baritone_timbre_dir: Optional[torch.Tensor] = None,
 ) -> torch.Tensor:
-    """
-    Constructs a [510, 256] Kokoro style tensor with independently optimized:
-      - `[:, :128]` acoustic-timbre vector (`acoustic_voices` + `timbre_dir_alpha * baritone_timbre_dir`)
-      - `[:, 128:]` prosody/duration vector (`prosody_voices`)
-    """
     acc_ac = None
     for v_name, w in recipe["acoustic_voices"]:
         term = raw_voices[v_name][:, :, :128] * float(w)
@@ -1244,7 +1347,7 @@ def build_split_style_voice_pack(
     return torch.cat([acc_ac, acc_pr], dim=-1)
 
 
-def phonemize_pangean_lines(texts: List[str], language: str = "it") -> List[str]:
+def phonemize_pangean_lines(texts: List[str], language: str = "en-us") -> List[str]:
     EspeakWrapper.set_library(espeakng_loader.get_library_path())
     EspeakWrapper.set_data_path(espeakng_loader.get_data_path())
     cleaned = [t.replace("Hmph", "Humf").replace("hmph", "humf") for t in texts]
@@ -1266,14 +1369,8 @@ def synthesize_line_calibrated_duration(
     declared_dur_sec: float,
     seed: int,
 ) -> np.ndarray:
-    """
-    Synthesizes Pangean speech on `Kokoro-82M` while calibrating prosodic speed in at most
-    2 neural passes so physical `.m4a` duration lands cleanly at `declared_dur_sec - 0.28s`
-    (zero mid-word truncation, >= 0.25s cutscene margin, and tight voice_lines.json sync).
-    """
-    f_shift = max(0.78, float(recipe.get("formant_shift", 1.0)))
-    eff_speed = float(recipe.get("speed", 0.92)) / f_shift
-    target_speech_sec = max(0.92, float(declared_dur_sec) - 0.52)
+    eff_speed = float(recipe.get("speed", 0.94))
+    target_speech_sec = max(0.92, float(declared_dur_sec) - 0.50)
 
     for _ in range(2):
         wav_24k = model.synthesize_ipa(
@@ -1286,29 +1383,29 @@ def synthesize_line_calibrated_duration(
             n_bias=float(recipe.get("n_bias", 0.0)),
             seed=seed,
         )
-        # Estimate post-trim, post-formant-resample speech duration before 0.24s reverb tail
         abs_w = np.abs(wav_24k)
-        nz = np.flatnonzero(abs_w > max(1e-4, np.max(abs_w) * 0.012))
-        trimmed_n = (int(nz[-1]) - int(nz[0]) + int(0.125 * MODEL_SR)) if len(nz) > 16 else len(wav_24k)
-        est_speech_sec = (trimmed_n / float(MODEL_SR)) / f_shift
-        est_total_sec = est_speech_sec + 0.24
-        pad_gap = float(declared_dur_sec) - est_total_sec
+        nz = np.flatnonzero(abs_w > max(1e-4, float(np.max(abs_w)) * 0.010))
+        trimmed_n = (int(nz[-1]) - int(nz[0]) + int(0.140 * MODEL_SR)) if len(nz) > 16 else len(wav_24k)
+        est_speech_sec = trimmed_n / float(MODEL_SR)
+        pad_gap = float(declared_dur_sec) - (est_speech_sec + 0.22)
         if 0.16 <= pad_gap <= 0.58:
             return wav_24k
-        ratio = est_speech_sec / max(0.45, target_speech_sec)
-        eff_speed = float(np.clip(eff_speed * ratio, 0.55, 1.65))
+        eff_speed = float(np.clip(eff_speed * (est_speech_sec / max(0.45, target_speech_sec)), 0.62, 1.55))
 
     return wav_24k
 
 
 def synthesize_all_pangean_voices(
     engine: str = "kokoro",
+    lang: str = "en",
     only_ids: Optional[set] = None,
     tuned_recipes: Optional[Dict[str, dict]] = None,
     tuned_voice_packs: Optional[Dict[str, torch.Tensor]] = None,
     voice_ref: Optional[Path] = None,
     exaggeration: float = 0.42,
     cfg_weight: float = 0.55,
+    num_candidates: int = 2,
+    sync_durations: bool = True,
     write_disk: bool = True,
 ) -> List[dict]:
     vo_catalog = json.loads(JSON_PATH.read_text(encoding="utf-8"))
@@ -1317,15 +1414,9 @@ def synthesize_all_pangean_voices(
         if only_ids is None or ln["id"] in only_ids
     ]
 
-    # Auto-load cached tuned weights if available and not explicitly overridden
-    if engine == "kokoro" and tuned_voice_packs is None and TUNED_WEIGHTS_CACHE.is_file() and TUNED_META_CACHE.is_file():
-        tuned_voice_packs = st.load_file(str(TUNED_WEIGHTS_CACHE))
-        meta = json.loads(TUNED_META_CACHE.read_text(encoding="utf-8"))
-        if tuned_recipes is None:
-            tuned_recipes = meta.get("tunedRecipes")
-
     recipes_map = tuned_recipes or SPEAKER_NEURAL_RECIPES
     results: List[dict] = []
+    natural_pcm_durs: Dict[str, float] = {}
 
     if engine == "chatterbox":
         cb = ChatterboxZeroShotBackend(exaggeration=exaggeration, cfg_weight=cfg_weight)
@@ -1333,25 +1424,50 @@ def synthesize_all_pangean_voices(
             line_id = line_spec["id"]
             prof_id = line_spec["speakerProfileId"]
             rec = recipes_map.get(prof_id, SPEAKER_NEURAL_RECIPES["SIRIS_DESCENDANT"])
-            dec_dur = float(line_spec["durationSec"])
-            wav_24k = cb.synthesize_line(line_spec["pangeanText"], prof_id, explicit_ref=voice_ref)
-            # Align duration if zero-shot generation overshoots cutscene window
-            f_shift = float(rec.get("formant_shift", 1.0))
-            raw_sec = (len(wav_24k) / float(MODEL_SR)) / max(0.8, f_shift)
-            max_speech = max(0.9, dec_dur - 0.30)
-            if raw_sec > max_speech:
-                target_len = int(max_speech * f_shift * MODEL_SR)
-                wav_24k = signal.resample(wav_24k, max(512, target_len)).astype(np.float32)
+            spoken_txt = resolve_spoken_script_text(line_spec, lang=lang)
 
-            rng = np.random.default_rng(7000 + idx * 31)
-            raw_stereo = apply_dark_fantasy_dsp(wav_24k, rec, rng, declared_dur_sec=dec_dur)
+            wav_24k, sel_meta = cb.synthesize_line(
+                spoken_txt,
+                prof_id,
+                explicit_ref=voice_ref,
+                num_candidates=num_candidates,
+                seed_base=7000 + idx * 31,
+            )
+            # Zero artificial time-stretching: preserve 100% natural human voice cadence!
+            raw_stereo = apply_dark_fantasy_dsp(
+                wav_24k,
+                rec,
+                declared_dur_sec=float(line_spec["durationSec"]),
+                lock_to_declared_dur=not sync_durations,
+            )
             m4a_path = OUT_DIR / f"{line_id}.m4a"
-            enc_info = encode_m4a_with_verified_tp(raw_stereo, line_id, m4a_path) if write_disk else {}
-            dur_sec = len(raw_stereo) / float(OUT_SR)
-            results.append({"id": line_id, "speakerProfileId": prof_id, "durationSec": round(dur_sec, 3), **enc_info})
-            print(f"  [Chatterbox {idx+1:02d}/{len(lines):02d}] {line_id} ({prof_id}) -> {dur_sec:.2f}s")
+            enc_info = encode_m4a_with_verified_tp(raw_stereo, line_id, m4a_path) if write_disk else {
+                "pcmDurationSec": round(len(raw_stereo) / float(OUT_SR), 4),
+                "postAacMaxAbsSample": 0.0,
+            }
+            pcm_sec = float(enc_info["pcmDurationSec"])
+            natural_pcm_durs[line_id] = pcm_sec
+            results.append(
+                {
+                    "id": line_id,
+                    "speakerProfileId": prof_id,
+                    "spokenText": spoken_txt,
+                    "durationSec": round(pcm_sec, 3),
+                    **enc_info,
+                    "selection": sel_meta,
+                }
+            )
+            wer_str = f"WER={sel_meta.get('asr', {}).get('wer', 0.0):.2f}" if "asr" in sel_meta else ""
+            print(
+                f"  [Chatterbox {idx+1:02d}/{len(lines):02d}] {line_id} ({prof_id}) -> {pcm_sec:.2f}s | "
+                f"{wer_str} cos={sel_meta.get('timbreCosineSim', 0.0):+.3f} | \"{spoken_txt}\""
+            )
+
+        if write_disk and sync_durations and only_ids is None:
+            sync_catalog_durations_to_natural_speech(natural_pcm_durs)
         return results
 
+    # Offline CPU Fallback Engine: Kokoro-82M speaking dramatic English (`--lang en`)
     model, raw_voices = load_kokoro_model_and_voices()
     voice_packs: Dict[str, torch.Tensor] = {}
     for prof_id, rec in recipes_map.items():
@@ -1360,50 +1476,73 @@ def synthesize_all_pangean_voices(
         else:
             voice_packs[prof_id] = build_split_style_voice_pack(raw_voices, rec)
 
-    ipas = phonemize_pangean_lines([ln["pangeanText"] for ln in lines], language="it")
-    for idx, (line_spec, ipa_str) in enumerate(zip(lines, ipas)):
+    for idx, line_spec in enumerate(lines):
         line_id = line_spec["id"]
         prof_id = line_spec["speakerProfileId"]
         rec = recipes_map.get(prof_id, SPEAKER_NEURAL_RECIPES["SIRIS_DESCENDANT"])
         dec_dur = float(line_spec["durationSec"])
+        spoken_txt = resolve_spoken_script_text(line_spec, lang=lang)
+        espeak_lang = rec.get("espeak_lang", "en-us") if lang.lower().startswith("en") else "it"
+        ipa_str = phonemize_pangean_lines([spoken_txt], language=espeak_lang)[0]
         seed = 7000 + idx * 31
 
-        wav_24k = synthesize_line_calibrated_duration(
-            model,
-            ipa_str,
-            voice_packs[prof_id],
+        if sync_durations:
+            wav_24k = model.synthesize_ipa(
+                ipa_str,
+                voice_packs[prof_id],
+                speed=float(rec.get("speed", 0.94)),
+                f0_scale=float(rec.get("f0_scale", 1.0)),
+                f0_bias_hz=float(rec.get("f0_bias_hz", 0.0)),
+                n_gain=float(rec.get("n_gain", 1.0)),
+                n_bias=float(rec.get("n_bias", 0.0)),
+                seed=seed,
+            )
+        else:
+            wav_24k = synthesize_line_calibrated_duration(
+                model, ipa_str, voice_packs[prof_id], rec, declared_dur_sec=dec_dur, seed=seed
+            )
+
+        raw_stereo = apply_dark_fantasy_dsp(
+            wav_24k,
             rec,
             declared_dur_sec=dec_dur,
-            seed=seed,
+            lock_to_declared_dur=not sync_durations,
         )
-        rng = np.random.default_rng(seed)
-        raw_stereo = apply_dark_fantasy_dsp(wav_24k, rec, rng, declared_dur_sec=dec_dur)
-        dur_sec = len(raw_stereo) / float(OUT_SR)
         m4a_path = OUT_DIR / f"{line_id}.m4a"
-        enc_info = encode_m4a_with_verified_tp(raw_stereo, line_id, m4a_path) if write_disk else {}
+        enc_info = encode_m4a_with_verified_tp(raw_stereo, line_id, m4a_path) if write_disk else {
+            "pcmDurationSec": round(len(raw_stereo) / float(OUT_SR), 4),
+            "postAacMaxAbsSample": 0.0,
+        }
+        pcm_sec = float(enc_info["pcmDurationSec"])
+        natural_pcm_durs[line_id] = pcm_sec
         results.append(
             {
                 "id": line_id,
                 "speakerProfileId": prof_id,
-                "durationSec": round(dur_sec, 3),
-                "declaredSec": dec_dur,
+                "spokenText": spoken_txt,
+                "durationSec": round(pcm_sec, 3),
                 "ipa": ipa_str.strip(),
                 **enc_info,
             }
         )
-        print(f"  [Kokoro {idx+1:02d}/{len(lines):02d}] {line_id} ({prof_id}) -> {dur_sec:.2f}s | IPA: {ipa_str.strip()}")
+        print(f"  [Kokoro-{lang.upper()} {idx+1:02d}/{len(lines):02d}] {line_id} ({prof_id}) -> {pcm_sec:.2f}s | \"{spoken_txt}\"")
 
+    if write_disk and sync_durations and only_ids is None:
+        sync_catalog_durations_to_natural_speech(natural_pcm_durs)
     return results
 
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
-    ap = argparse.ArgumentParser(description="Infinity Blade Dedicated Neural Voice Forge")
-    ap.add_argument("--engine", choices=["kokoro", "chatterbox"], default="kokoro")
+    ap = argparse.ArgumentParser(description="Infinity Blade Studio Neural Voice Forge (Default: English)")
+    ap.add_argument("--engine", choices=["chatterbox", "kokoro"], default="kokoro")
+    ap.add_argument("--lang", choices=["en", "pangean"], default="en", help="Spoken dialogue language (default: en)")
     ap.add_argument("--only", type=str, default=None, help="Comma-separated VO line IDs")
     ap.add_argument("--voice-ref", type=str, default=None, help="Explicit .wav reference path for zero-shot cloning")
     ap.add_argument("--exaggeration", type=float, default=0.42, help="Chatterbox emotion exaggeration [0..1]")
     ap.add_argument("--cfg-weight", type=float, default=0.55, help="Chatterbox CFG weight")
-    ap.add_argument("--tune-weights", action="store_true", help="Run reference-steered Kokoro weight optimization before rendering")
+    ap.add_argument("--candidates", type=int, default=2, help="Best-of-N candidates per line for Chatterbox")
+    ap.add_argument("--no-sync-durations", action="store_true", help="Do not update durationSec in voice_lines.json")
+    ap.add_argument("--tune-weights", action="store_true", help="Run reference-steered Kokoro weight optimization")
     return ap.parse_args(argv)
 
 
@@ -1411,6 +1550,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parse_args(argv)
     only_set = set(args.only.split(",")) if args.only else None
     ref_path = Path(args.voice_ref) if args.voice_ref else None
+    sync_dur = not args.no_sync_durations
 
     if args.tune_weights and args.engine == "kokoro":
         from tools.forge_audio.weight_tuner import optimize_kokoro_speaker_weights
@@ -1418,18 +1558,23 @@ def main(argv: Optional[List[str]] = None) -> int:
         tuned_packs, tuned_recipes, _ = optimize_kokoro_speaker_weights(save_cache=True)
         synthesize_all_pangean_voices(
             engine="kokoro",
+            lang=args.lang,
             only_ids=only_set,
             tuned_recipes=tuned_recipes,
             tuned_voice_packs=tuned_packs,
+            sync_durations=sync_dur,
         )
         return 0
 
     synthesize_all_pangean_voices(
         engine=args.engine,
+        lang=args.lang,
         only_ids=only_set,
         voice_ref=ref_path,
         exaggeration=args.exaggeration,
         cfg_weight=args.cfg_weight,
+        num_candidates=args.candidates,
+        sync_durations=sync_dur,
     )
     return 0
 

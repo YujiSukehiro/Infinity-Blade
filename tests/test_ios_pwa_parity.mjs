@@ -1002,10 +1002,10 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.match(lanServerSrc, /\/__ib_telemetry\/latest/, 'serve_https_lan.py must expose /__ib_telemetry/latest');
 
   const swSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
-  assert.match(swSrc, /infinity-blade-ib1-pwa-v37/, 'sw.js must bump cache version to v37 for subpath-safe GitHub Pages & unified IDB pipeline');
+  assert.match(swSrc, /infinity-blade-ib1-pwa-v38/, 'sw.js must bump cache version to v38 for subpath-safe GitHub Pages & delta-update IDB pipeline');
 });
 
-test('10. Cycle 37 Unified sw.js v37 + IndexedDB v2 Pipeline, Zero-Pinned-Blob Store, 1600ms/500ms Hanging-Socket Abort & HTTPS/?sw=1 Bootstrap Gate', async () => {
+test('10. Cycle 38 Unified sw.js v38 + IndexedDB v2 Pipeline, Zero-Pinned-Blob Store, 1600ms/500ms Hanging-Socket Abort & HTTPS/?sw=1 Bootstrap Gate', async () => {
   const swSource = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
   const htmlSource = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
   const origin = 'https://127.0.0.1:8443';
@@ -1283,7 +1283,7 @@ test('10. Cycle 37 Unified sw.js v37 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   const activateWait = [];
   swListeners.get('activate')({ waitUntil: (p) => activateWait.push(p) });
   await Promise.all(activateWait);
-  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v37'), true, 'sw.js must open infinity-blade-ib1-pwa-v37 cache');
+  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v38'), true, 'sw.js must open infinity-blade-ib1-pwa-v38 cache');
 
   const dispatchFetch = async (urlStr, init = {}) => {
     const { mode, ...rest } = init;
@@ -1570,7 +1570,7 @@ test('10. Cycle 37 Unified sw.js v37 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   const inlineScripts = [...htmlSource.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   assert.equal(inlineScripts.length, 1, 'Expected inline bootstrap script in public/index.html');
   const bootstrapScript = inlineScripts[0];
-  assert.match(bootstrapScript, /ib_sw_purged_v35/);
+  assert.match(bootstrapScript, /ib_sw_purged_v38/);
 
   const runIndexBootstrap = async (href, { isSecureContext = true, hadController = false } = {}) => {
     const loc = new URL(href);
@@ -1641,21 +1641,27 @@ test('10. Cycle 37 Unified sw.js v37 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
 
   // a) https://127.0.0.1:8443/ -> registers ./sw.js immediately WITHOUT waiting for window load!
   const httpsLocal = await runIndexBootstrap('https://127.0.0.1:8443/', { isSecureContext: true });
-  assert.deepEqual(httpsLocal.registeredArgs, { scriptUrl: './sw.js', opts: { scope: './' } });
+  assert.deepEqual(httpsLocal.registeredArgs, {
+    scriptUrl: './sw.js',
+    opts: { scope: './', updateViaCache: 'none' },
+  });
   assert.equal(httpsLocal.unregisteredCount, 0);
   assert.equal(httpsLocal.winListeners.has('load'), false, 'SW registration must run immediately without waiting for window load');
 
   // b) http://127.0.0.1:8090/?sw=1 -> registers ./sw.js immediately!
   const httpSw1 = await runIndexBootstrap('http://127.0.0.1:8090/?sw=1', { isSecureContext: true });
-  assert.deepEqual(httpSw1.registeredArgs, { scriptUrl: './sw.js', opts: { scope: './' } });
+  assert.deepEqual(httpSw1.registeredArgs, {
+    scriptUrl: './sw.js',
+    opts: { scope: './', updateViaCache: 'none' },
+  });
   assert.equal(httpSw1.unregisteredCount, 0);
 
-  // c) http://127.0.0.1:8090/ (plain HTTP without ?sw=1) -> purges SW & reloads once under ib_sw_purged_v35!
+  // c) http://127.0.0.1:8090/ (plain HTTP without ?sw=1) -> purges SW & reloads once under ib_sw_purged_v38!
   const plainHttpLocal = await runIndexBootstrap('http://127.0.0.1:8090/', { isSecureContext: true, hadController: true });
   assert.equal(plainHttpLocal.registeredArgs, null);
   assert.equal(plainHttpLocal.unregisteredCount, 1);
   assert.equal(plainHttpLocal.reloaded, true);
-  assert.equal(plainHttpLocal.sessionMap.get('ib_sw_purged_v35'), '1');
+  assert.equal(plainHttpLocal.sessionMap.get('ib_sw_purged_v38'), '1');
 
   // d) https://127.0.0.1:8443/?nosw=1 -> purges SW!
   const httpsNoSw = await runIndexBootstrap('https://127.0.0.1:8443/?nosw=1', { isSecureContext: true });
@@ -2074,6 +2080,55 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/infini
   assert.equal(subVoSuffix.status, 206);
   assert.deepEqual(Buffer.from(await subVoSuffix.arrayBuffer()), realVoBytes.subarray(realVoBytes.length - 80));
 
+  // d) When `asset_manifest.json` updates `packVersion` & file hash (e.g. v37 -> v38 on https://yujisukehiro.github.io/Infinity-Blade/),
+  //    online requests for stale-hash IDB entries bypass stale IDB bytes to pull fresh network bytes!
+  online = true;
+  idbMetaMap.set('install_state_v1', {
+    key: 'install_state_v1',
+    packVersion: 'v38-gh-pages',
+    installedHashes: {
+      'assets/models/equipment/wpn_43.glb': 'h_glb',
+      'assets/audio/vo/vo_03_cliff_avenge_vow.m4a': 'h_vo',
+    },
+    manifest: {
+      packVersion: 'v38-gh-pages',
+      totalFiles: 2,
+      totalBytes: glbAb.byteLength + voAb.byteLength,
+      files: [
+        { path: 'assets/models/equipment/wpn_43.glb', hash: 'h_glb_v38_updated', bytes: glbAb.byteLength, mime: 'model/gltf-binary' },
+        { path: 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a', hash: 'h_vo', bytes: voAb.byteLength, mime: 'audio/mp4' },
+      ],
+    },
+  });
+  // Refresh manifest through sw.js while online -> updates _liveManifestHashes inside sw.js!
+  const origMockManifestDisk = fs.readFileSync;
+  void origMockManifestDisk;
+  // Simulate updated manifest response by reading via readCachedManifestFromIdb or network fetch:
+  // Trigger online manifest fetch + stale-IDB-hash asset fetch
+  idbAssetsMap.set('assets/models/equipment/wpn_43.glb', {
+    path: 'assets/models/equipment/wpn_43.glb',
+    hash: 'h_glb_v37_stale',
+    bytes: 4,
+    mime: 'model/gltf-binary',
+    data: new Uint8Array([0, 0, 0, 0]).buffer,
+  });
+  // Force sw.js to ingest the real disk asset_manifest.json (whose wpn_43.glb hash != 'h_glb_v37_stale')
+  const freshManifestResp = await dispatchGhFetch('https://connor.github.io/infinity-blade/assets/asset_manifest.json');
+  assert.equal(freshManifestResp.status, 200);
+  netRequests = 0;
+  const refreshedGlbResp = await dispatchGhFetch('https://connor.github.io/infinity-blade/assets/models/equipment/wpn_43.glb');
+  assert.equal(refreshedGlbResp.status, 200);
+  assert.equal(netRequests, 1, 'Stale v37 IDB hash must bypass IDB when online so v38 delta-install fetches fresh asset bytes');
+  assert.deepEqual(Buffer.from(await refreshedGlbResp.arrayBuffer()), realGlbBytes);
+  // Restore clean up-to-date IDB entry for step 3
+  idbAssetsMap.set('assets/models/equipment/wpn_43.glb', {
+    path: 'assets/models/equipment/wpn_43.glb',
+    hash: 'h_glb',
+    bytes: glbAb.byteLength,
+    mime: 'model/gltf-binary',
+    data: glbAb,
+  });
+
   // 3) Verify DeviceAssetStore under `https://connor.github.io/infinity-blade/` keeps canonical `"assets/..."` keys in IDB
   //    while resolving sync/fetch URLs relative to the app base (`./assets/...`)!
   const { DeviceAssetStore, normalizeAssetPath, resolveRelativeAssetUrl } = await import(
@@ -2084,6 +2139,14 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/infini
   const origFetchDesc = Object.getOwnPropertyDescriptor(globalThis, 'fetch');
 
   try {
+    Object.defineProperty(globalThis, 'location', {
+      configurable: true,
+      value: new URL('https://yujisukehiro.github.io/Infinity-Blade/index.html'),
+    });
+    assert.equal(
+      normalizeAssetPath('https://yujisukehiro.github.io/Infinity-Blade/assets/models/equipment/wpn_43.glb?v=38'),
+      'assets/models/equipment/wpn_43.glb'
+    );
     Object.defineProperty(globalThis, 'location', {
       configurable: true,
       value: new URL('https://connor.github.io/infinity-blade/index.html'),

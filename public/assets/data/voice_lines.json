@@ -1,6 +1,7 @@
 {
-  "schemaVersion": "1.0.0",
-  "language": "Pangean (Chair Entertainment 2010 Romance-Latin Phonetic Conlang)",
+  "schemaVersion": "1.1.0",
+  "defaultSpokenLanguage": "en",
+  "language": "English (Dramatic Campaign Voiceover with Canonical Pangean Lore)",
   "canonicalOath": {
     "pangean": "Padre, vego vonzé.",
     "english": "Father, I will avenge you.",
@@ -18,7 +19,7 @@
       "speechRate": 1,
       "breathiness": 0.08,
       "helmResonanceHz": 1450,
-      "helmResonanceGainDb": 3.5,
+      "helmResonanceGainDb": 0,
       "ringModHz": 0,
       "reverbPreset": "citadel_stone"
     },
@@ -33,7 +34,7 @@
       "speechRate": 0.96,
       "breathiness": 0.1,
       "helmResonanceHz": 1380,
-      "helmResonanceGainDb": 4,
+      "helmResonanceGainDb": 0,
       "ringModHz": 0,
       "reverbPreset": "throne_sanctuary"
     },
@@ -48,8 +49,8 @@
       "speechRate": 0.86,
       "breathiness": 0.05,
       "helmResonanceHz": 980,
-      "helmResonanceGainDb": 5.5,
-      "ringModHz": 44,
+      "helmResonanceGainDb": 0,
+      "ringModHz": 0,
       "reverbPreset": "throne_sanctuary"
     },
     "EALOSEUM_KING": {
@@ -63,8 +64,8 @@
       "speechRate": 0.84,
       "breathiness": 0.06,
       "helmResonanceHz": 860,
-      "helmResonanceGainDb": 6,
-      "ringModHz": 37,
+      "helmResonanceGainDb": 0,
+      "ringModHz": 0,
       "reverbPreset": "dungeon_soul_cell"
     },
     "KUERO_KING": {
@@ -75,11 +76,11 @@
         88,
         128
       ],
-      "speechRate": 1.08,
-      "breathiness": 0.34,
+      "speechRate": 1,
+      "breathiness": 0.14,
       "helmResonanceHz": 1850,
-      "helmResonanceGainDb": 2.5,
-      "ringModHz": 52,
+      "helmResonanceGainDb": 0,
+      "ringModHz": 0,
       "reverbPreset": "dungeon_soul_cell"
     },
     "GORTOEL_GIANT": {
@@ -90,11 +91,11 @@
         48,
         72
       ],
-      "speechRate": 0.72,
-      "breathiness": 0.25,
+      "speechRate": 0.82,
+      "breathiness": 0.12,
       "helmResonanceHz": 620,
-      "helmResonanceGainDb": 4.5,
-      "ringModHz": 29,
+      "helmResonanceGainDb": 0,
+      "ringModHz": 0,
       "reverbPreset": "dungeon_soul_cell"
     },
     "ZERO_MECH_SYNTH": {
@@ -105,11 +106,11 @@
         55,
         84
       ],
-      "speechRate": 0.9,
+      "speechRate": 0.92,
       "breathiness": 0.02,
       "helmResonanceHz": 1120,
-      "helmResonanceGainDb": 8,
-      "ringModHz": 88,
+      "helmResonanceGainDb": 0,
+      "ringModHz": 0,
       "reverbPreset": "rebirth_lab"
     },
     "ARCHARIN_BLOOD_SLAVE": {
@@ -123,7 +124,7 @@
       "speechRate": 0.92,
       "breathiness": 0.09,
       "helmResonanceHz": 1320,
-      "helmResonanceGainDb": 4.2,
+      "helmResonanceGainDb": 0,
       "ringModHz": 0,
       "reverbPreset": "rebirth_lab"
     },
@@ -136,10 +137,10 @@
         102
       ],
       "speechRate": 0.92,
-      "breathiness": 0.14,
+      "breathiness": 0.1,
       "helmResonanceHz": 1050,
-      "helmResonanceGainDb": 5,
-      "ringModHz": 32,
+      "helmResonanceGainDb": 0,
+      "ringModHz": 0,
       "reverbPreset": "citadel_stone"
     }
   },
@@ -149,9 +150,10 @@
       "audioPath": "assets/audio/vo/vo_01_prologue_challenge.m4a",
       "speakerProfileId": "PROLOGUE_ANCESTOR",
       "speakerName": "The First Sacrifice (20 Years Earlier)",
+      "english": "God King! Your tyranny ends today!",
       "pangeanText": "Dei Rex! Tua tirania finire hodie!",
       "englishSubtitle": "",
-      "durationSec": 3,
+      "durationSec": 2.96,
       "klattCues": [
         {
           "token": "dei",
@@ -352,9 +354,10 @@
       "audioPath": "assets/audio/vo/vo_02_prologue_sacrifice_whisper.m4a",
       "speakerProfileId": "RAIDRIAR_GOD_KING",
       "speakerName": "Raidriar, The God King",
+      "english": "A worthy sacrifice... not yet.",
       "pangeanText": "Sacra... nondum...",
       "englishSubtitle": "",
-      "durationSec": 2.2,
+      "durationSec": 2.92,
       "klattCues": [
         {
           "token": "sacr",
@@ -423,9 +426,10 @@
       "audioPath": "assets/audio/vo/vo_03_cliff_avenge_vow.m4a",
       "speakerProfileId": "SIRIS_DESCENDANT",
       "speakerName": "Siris / The Sacrifice",
+      "english": "Father, I will avenge you.",
       "pangeanText": "Padre, vego vonzé.",
       "englishSubtitle": "Father, I will avenge you.",
-      "durationSec": 2.2,
+      "durationSec": 2.76,
       "klattCues": [
         {
           "token": "padr",
@@ -530,9 +534,10 @@
       "audioPath": "assets/audio/vo/vo_04_titan_taunt_lamb.m4a",
       "speakerProfileId": "TITAN_KNIGHT_TAUNT",
       "speakerName": "Citadel Titan Sentinel",
+      "english": "Another lamb for the Master!",
       "pangeanText": "Alia viktima pro Domino!",
       "englishSubtitle": "Another lamb for the Master!",
-      "durationSec": 2.4,
+      "durationSec": 1.97,
       "klattCues": [
         {
           "token": "al",
@@ -685,9 +690,10 @@
       "audioPath": "assets/audio/vo/vo_05_titan_taunt_stones.m4a",
       "speakerProfileId": "TITAN_KNIGHT_TAUNT",
       "speakerName": "Citadel Titan Sentinel",
+      "english": "Your blood will stain these stones.",
       "pangeanText": "Tua sanguis lavare haec petra.",
       "englishSubtitle": "Your blood will stain these stones.",
-      "durationSec": 2.65,
+      "durationSec": 3.12,
       "klattCues": [
         {
           "token": "tua",
@@ -852,9 +858,10 @@
       "audioPath": "assets/audio/vo/vo_06_titan_taunt_mortal.m4a",
       "speakerProfileId": "TITAN_KNIGHT_TAUNT",
       "speakerName": "Citadel Titan Sentinel",
+      "english": "No mortal passes here!",
       "pangeanText": "Nulla mortalis transire!",
       "englishSubtitle": "No mortal passes here!",
-      "durationSec": 2.35,
+      "durationSec": 2.28,
       "klattCues": [
         {
           "token": "null",
@@ -983,9 +990,10 @@
       "audioPath": "assets/audio/vo/vo_07_titan_taunt_die.m4a",
       "speakerProfileId": "TITAN_KNIGHT_TAUNT",
       "speakerName": "Citadel Titan Sentinel",
+      "english": "Come then, little knight — die!",
       "pangeanText": "Veni, parvus eques — morire!",
       "englishSubtitle": "Come then, little knight — die!",
-      "durationSec": 2.5,
+      "durationSec": 2.64,
       "klattCues": [
         {
           "token": "ven",
@@ -1138,9 +1146,10 @@
       "audioPath": "assets/audio/vo/vo_08_raidriar_cycle.m4a",
       "speakerProfileId": "RAIDRIAR_GOD_KING",
       "speakerName": "Raidriar, The God King",
+      "english": "So, the cycle continues. Your bloodline has grown strong... yet you remain mortal.",
       "pangeanText": "Ita... circulus manet. Sanguis crevit, sed mortalis es.",
       "englishSubtitle": "So, the cycle continues. Your bloodline has grown strong... yet you remain mortal.",
-      "durationSec": 4.95,
+      "durationSec": 5.7,
       "klattCues": [
         {
           "token": "it",
@@ -1425,9 +1434,10 @@
       "audioPath": "assets/audio/vo/vo_09_siris_reign_ends.m4a",
       "speakerProfileId": "SIRIS_DESCENDANT",
       "speakerName": "Siris / The Sacrifice",
+      "english": "Today your reign ends, God King!",
       "pangeanText": "Hodie tua vita finire, Dei Rex!",
       "englishSubtitle": "Today your reign ends, God King!",
-      "durationSec": 2.8,
+      "durationSec": 3.48,
       "klattCues": [
         {
           "token": "hod",
@@ -1616,9 +1626,10 @@
       "audioPath": "assets/audio/vo/vo_10_raidriar_kill_a_god.m4a",
       "speakerProfileId": "RAIDRIAR_GOD_KING",
       "speakerName": "Raidriar, The God King",
+      "english": "It is not for one such as you to kill a god. Come!",
       "pangeanText": "Non est tibi occidere deum. Veni!",
       "englishSubtitle": "It is not for one such as you to kill a god. Come!",
-      "durationSec": 3.55,
+      "durationSec": 3.86,
       "klattCues": [
         {
           "token": "non",
@@ -1819,9 +1830,10 @@
       "audioPath": "assets/audio/vo/vo_11_siris_how_killed_you.m4a",
       "speakerProfileId": "SIRIS_DESCENDANT",
       "speakerName": "Siris / The Sacrifice",
+      "english": "How?! I killed you with my own hands!",
       "pangeanText": "Quomodo?! Te occidi!",
       "englishSubtitle": "How?! I killed you with my own hands!",
-      "durationSec": 2.2,
+      "durationSec": 3.23,
       "klattCues": [
         {
           "token": "quom",
@@ -1938,9 +1950,10 @@
       "audioPath": "assets/audio/vo/vo_12_raidriar_death_cannot_hold.m4a",
       "speakerProfileId": "RAIDRIAR_GOD_KING",
       "speakerName": "Raidriar, The God King",
+      "english": "Foolish mortal. Death cannot hold me! Now return what belongs to me!",
       "pangeanText": "Stulto mortalis. Ego sum Inmortis! Redde mihi Gladiam meam!",
       "englishSubtitle": "Foolish mortal. Death cannot hold me! Now return what belongs to me!",
-      "durationSec": 5.5,
+      "durationSec": 4.42,
       "klattCues": [
         {
           "token": "stult",
@@ -2261,9 +2274,10 @@
       "audioPath": "assets/audio/vo/vo_13_raidriar_ancestors_end.m4a",
       "speakerProfileId": "RAIDRIAR_GOD_KING",
       "speakerName": "Raidriar, The God King",
+      "english": "The same end as your ancestors before you. Perhaps the next generation will prove worthy...",
       "pangeanText": "Idem finis... sicut patres tui. Proxima generatio fortasse...",
       "englishSubtitle": "The same end as your ancestors before you. Perhaps the next generation will prove worthy...",
-      "durationSec": 5.55,
+      "durationSec": 6.16,
       "klattCues": [
         {
           "token": "id",
@@ -2584,9 +2598,10 @@
       "audioPath": "assets/audio/vo/vo_14_raidriar_join_me_offer.m4a",
       "speakerProfileId": "RAIDRIAR_GOD_KING",
       "speakerName": "Raidriar, The God King",
+      "english": "Wait! You have proven your worth. Join me — serve at my side!",
       "pangeanText": "Mane! Virtutem tuam probasti. Junge me — servi mihi!",
       "englishSubtitle": "Wait! You have proven your worth. Join me — serve at my side!",
-      "durationSec": 4.9,
+      "durationSec": 4.43,
       "klattCues": [
         {
           "token": "man",
@@ -2871,9 +2886,10 @@
       "audioPath": "assets/audio/vo/vo_15_raidriar_ending_a_champion.m4a",
       "speakerProfileId": "RAIDRIAR_GOD_KING",
       "speakerName": "Raidriar, The God King",
+      "english": "I was once a mortal, much like you. But there are things out there... worse than me. To fight them, I need a strong champion by my side.",
       "pangeanText": "Olim mortalis fui, sicut tu. Sed sunt hostes extra... multo pejores quam ego. Ad pugnandum eos, mihi opus est campione forti.",
       "englishSubtitle": "I was once a mortal, much like you. But there are things out there... worse than me. To fight them, I need a strong champion by my side.",
-      "durationSec": 10.25,
+      "durationSec": 7.47,
       "klattCues": [
         {
           "token": "ol",
@@ -3578,9 +3594,10 @@
       "audioPath": "assets/audio/vo/vo_16_siris_refuse_join.m4a",
       "speakerProfileId": "SIRIS_DESCENDANT",
       "speakerName": "Siris / The Sacrifice",
+      "english": "Never! I will only see you dead!",
       "pangeanText": "Numquam! Pro patre meo!",
       "englishSubtitle": "Never! I will only see you dead!",
-      "durationSec": 2.35,
+      "durationSec": 3.03,
       "klattCues": [
         {
           "token": "numq",
@@ -3697,9 +3714,10 @@
       "audioPath": "assets/audio/vo/vo_17_raidriar_then_die.m4a",
       "speakerProfileId": "RAIDRIAR_GOD_KING",
       "speakerName": "Raidriar, The God King",
+      "english": "Then die like all the rest!",
       "pangeanText": "Ergo morire sicut ceteri!",
       "englishSubtitle": "Then die like all the rest!",
-      "durationSec": 3.1,
+      "durationSec": 2.23,
       "klattCues": [
         {
           "token": "erg",
@@ -3864,9 +3882,10 @@
       "audioPath": "assets/audio/vo/vo_18_raidriar_victor_spoils.m4a",
       "speakerProfileId": "RAIDRIAR_GOD_KING",
       "speakerName": "Raidriar, The God King",
+      "english": "To the victor go the spoils. We will meet again.",
       "pangeanText": "Victori spolia... Nos iterum videbimus...",
       "englishSubtitle": "To the victor go the spoils. We will meet again.",
-      "durationSec": 3.85,
+      "durationSec": 3,
       "klattCues": [
         {
           "token": "vict",
@@ -4079,13 +4098,14 @@
       "audioPath": "assets/audio/vo/vo_19_kuero_warcry.m4a",
       "speakerProfileId": "KUERO_KING",
       "speakerName": "Kuero, Silent Blade of Lantimor",
+      "english": "Freedom... bought in blood!",
       "pangeanText": "Libertas... per sanguinem!",
       "englishSubtitle": "",
-      "durationSec": 2.75,
+      "durationSec": 2.34,
       "klattCues": [
         {
           "token": "lib",
-          "durationMs": 190,
+          "durationMs": 205,
           "f0Hz": 115,
           "f1Hz": 290,
           "f2Hz": 2290,
@@ -4097,7 +4117,7 @@
         },
         {
           "token": "ert",
-          "durationMs": 144,
+          "durationMs": 155,
           "f0Hz": 105,
           "f1Hz": 530,
           "f2Hz": 1840,
@@ -4109,7 +4129,7 @@
         },
         {
           "token": "as",
-          "durationMs": 144,
+          "durationMs": 155,
           "f0Hz": 105,
           "f1Hz": 730,
           "f2Hz": 1090,
@@ -4121,7 +4141,7 @@
         },
         {
           "token": "_",
-          "durationMs": 60,
+          "durationMs": 65,
           "f0Hz": 104,
           "f1Hz": 500,
           "f2Hz": 1500,
@@ -4133,7 +4153,7 @@
         },
         {
           "token": "per",
-          "durationMs": 190,
+          "durationMs": 205,
           "f0Hz": 110,
           "f1Hz": 530,
           "f2Hz": 1840,
@@ -4145,7 +4165,7 @@
         },
         {
           "token": "_",
-          "durationMs": 60,
+          "durationMs": 65,
           "f0Hz": 104,
           "f1Hz": 500,
           "f2Hz": 1500,
@@ -4157,7 +4177,7 @@
         },
         {
           "token": "sang",
-          "durationMs": 190,
+          "durationMs": 205,
           "f0Hz": 106,
           "f1Hz": 730,
           "f2Hz": 1090,
@@ -4169,7 +4189,7 @@
         },
         {
           "token": "uin",
-          "durationMs": 144,
+          "durationMs": 155,
           "f0Hz": 97,
           "f1Hz": 320,
           "f2Hz": 870,
@@ -4181,7 +4201,7 @@
         },
         {
           "token": "em",
-          "durationMs": 144,
+          "durationMs": 155,
           "f0Hz": 97,
           "f1Hz": 530,
           "f2Hz": 1840,
@@ -4198,13 +4218,14 @@
       "audioPath": "assets/audio/vo/vo_20_gortoel_roar.m4a",
       "speakerProfileId": "GORTOEL_GIANT",
       "speakerName": "Gortoel, Feral Deathless Giant",
+      "english": "Crush the mortal!",
       "pangeanText": "Groaaargh mor-talis!",
       "englishSubtitle": "",
-      "durationSec": 2.55,
+      "durationSec": 1.94,
       "klattCues": [
         {
           "token": "groaaargh",
-          "durationMs": 285,
+          "durationMs": 250,
           "f0Hz": 64,
           "f1Hz": 570,
           "f2Hz": 840,
@@ -4216,7 +4237,7 @@
         },
         {
           "token": "_",
-          "durationMs": 90,
+          "durationMs": 79,
           "f0Hz": 58,
           "f1Hz": 500,
           "f2Hz": 1500,
@@ -4228,7 +4249,7 @@
         },
         {
           "token": "mor-t",
-          "durationMs": 285,
+          "durationMs": 250,
           "f0Hz": 60,
           "f1Hz": 570,
           "f2Hz": 840,
@@ -4240,7 +4261,7 @@
         },
         {
           "token": "al",
-          "durationMs": 215,
+          "durationMs": 189,
           "f0Hz": 55,
           "f1Hz": 730,
           "f2Hz": 1090,
@@ -4252,7 +4273,7 @@
         },
         {
           "token": "is",
-          "durationMs": 215,
+          "durationMs": 189,
           "f0Hz": 55,
           "f1Hz": 290,
           "f2Hz": 2290,
@@ -4269,9 +4290,10 @@
       "audioPath": "assets/audio/vo/vo_21_ealoseum_found_a_way.m4a",
       "speakerProfileId": "EALOSEUM_KING",
       "speakerName": "Ealoseum, Imprisoned Deathless King",
+      "english": "He's found a way, hasn't he?",
       "pangeanText": "Ille viam invenit, nonne?",
       "englishSubtitle": "He's found a way, hasn't he?",
-      "durationSec": 2.45,
+      "durationSec": 2.25,
       "klattCues": [
         {
           "token": "ill",
@@ -4412,9 +4434,10 @@
       "audioPath": "assets/audio/vo/vo_22_siris_who_imprisoned.m4a",
       "speakerProfileId": "SIRIS_DESCENDANT",
       "speakerName": "Siris / The Sacrifice",
+      "english": "Who are you? Why are you imprisoned here?",
       "pangeanText": "Quis es tu? Cur hic clausus es?",
       "englishSubtitle": "Who are you? Why are you imprisoned here?",
-      "durationSec": 2.75,
+      "durationSec": 3.52,
       "klattCues": [
         {
           "token": "quis",
@@ -4591,9 +4614,10 @@
       "audioPath": "assets/audio/vo/vo_23_ealoseum_puppet_truly_die.m4a",
       "speakerProfileId": "EALOSEUM_KING",
       "speakerName": "Ealoseum, Imprisoned Deathless King",
+      "english": "The blade you hold - do you know what it means? What it's capable of? No - I see you are merely a puppet. Come then — it is time for one of us to truly die.",
       "pangeanText": "Gladia quam tenes — scisne quid significet? Quid possit? Non... video te tantum pupam esse. Veni igitur — tempus est uni nostrum vere morire.",
       "englishSubtitle": "The blade you hold - do you know what it means? What it's capable of? No - I see you are merely a puppet. Come then — it is time for one of us to truly die.",
-      "durationSec": 11.6,
+      "durationSec": 6.85,
       "klattCues": [
         {
           "token": "glad",
@@ -5358,13 +5382,14 @@
       "audioPath": "assets/audio/vo/vo_24_zeromech_engage.m4a",
       "speakerProfileId": "ZERO_MECH_SYNTH",
       "speakerName": "Zero Mech Tactical Chassis",
+      "english": "Zero Mech protocol active. Eliminate target.",
       "pangeanText": "Systema Zero activum. Exterminare.",
       "englishSubtitle": "",
-      "durationSec": 3.45,
+      "durationSec": 4.76,
       "klattCues": [
         {
           "token": "system",
-          "durationMs": 228,
+          "durationMs": 223,
           "f0Hz": 73,
           "f1Hz": 530,
           "f2Hz": 1840,
@@ -5376,7 +5401,7 @@
         },
         {
           "token": "a",
-          "durationMs": 172,
+          "durationMs": 168,
           "f0Hz": 67,
           "f1Hz": 730,
           "f2Hz": 1090,
@@ -5388,7 +5413,7 @@
         },
         {
           "token": "_",
-          "durationMs": 72,
+          "durationMs": 71,
           "f0Hz": 66,
           "f1Hz": 500,
           "f2Hz": 1500,
@@ -5400,7 +5425,7 @@
         },
         {
           "token": "zer",
-          "durationMs": 228,
+          "durationMs": 223,
           "f0Hz": 71,
           "f1Hz": 530,
           "f2Hz": 1840,
@@ -5412,7 +5437,7 @@
         },
         {
           "token": "o",
-          "durationMs": 172,
+          "durationMs": 168,
           "f0Hz": 65,
           "f1Hz": 570,
           "f2Hz": 840,
@@ -5424,7 +5449,7 @@
         },
         {
           "token": "_",
-          "durationMs": 72,
+          "durationMs": 71,
           "f0Hz": 66,
           "f1Hz": 500,
           "f2Hz": 1500,
@@ -5436,7 +5461,7 @@
         },
         {
           "token": "act",
-          "durationMs": 228,
+          "durationMs": 223,
           "f0Hz": 69,
           "f1Hz": 730,
           "f2Hz": 1090,
@@ -5448,7 +5473,7 @@
         },
         {
           "token": "iv",
-          "durationMs": 172,
+          "durationMs": 168,
           "f0Hz": 63,
           "f1Hz": 290,
           "f2Hz": 2290,
@@ -5460,7 +5485,7 @@
         },
         {
           "token": "um",
-          "durationMs": 172,
+          "durationMs": 168,
           "f0Hz": 63,
           "f1Hz": 320,
           "f2Hz": 870,
@@ -5472,7 +5497,7 @@
         },
         {
           "token": "_",
-          "durationMs": 72,
+          "durationMs": 71,
           "f0Hz": 66,
           "f1Hz": 500,
           "f2Hz": 1500,
@@ -5484,7 +5509,7 @@
         },
         {
           "token": "ext",
-          "durationMs": 228,
+          "durationMs": 223,
           "f0Hz": 66,
           "f1Hz": 530,
           "f2Hz": 1840,
@@ -5496,7 +5521,7 @@
         },
         {
           "token": "erm",
-          "durationMs": 172,
+          "durationMs": 168,
           "f0Hz": 61,
           "f1Hz": 530,
           "f2Hz": 1840,
@@ -5508,7 +5533,7 @@
         },
         {
           "token": "in",
-          "durationMs": 172,
+          "durationMs": 168,
           "f0Hz": 61,
           "f1Hz": 290,
           "f2Hz": 2290,
@@ -5520,7 +5545,7 @@
         },
         {
           "token": "ar",
-          "durationMs": 172,
+          "durationMs": 168,
           "f0Hz": 61,
           "f1Hz": 730,
           "f2Hz": 1090,
@@ -5532,7 +5557,7 @@
         },
         {
           "token": "e",
-          "durationMs": 172,
+          "durationMs": 168,
           "f0Hz": 61,
           "f1Hz": 530,
           "f2Hz": 1840,
@@ -5549,9 +5574,10 @@
       "audioPath": "assets/audio/vo/vo_25_archarin_bloodline_strong.m4a",
       "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
       "speakerName": "Archarin, The Blood Slave",
+      "english": "Heh - the bloodline has indeed grown strong. You are most impressive.",
       "pangeanText": "Heh — sanguis vere fortis crevit. Admirabilis es.",
       "englishSubtitle": "Heh - the bloodline has indeed grown strong. You are most impressive.",
-      "durationSec": 4.2,
+      "durationSec": 4.14,
       "klattCues": [
         {
           "token": "heh",
@@ -5812,9 +5838,10 @@
       "audioPath": "assets/audio/vo/vo_26_siris_wha_who.m4a",
       "speakerProfileId": "SIRIS_DESCENDANT",
       "speakerName": "Siris / The Sacrifice",
+      "english": "Wha... Who are you?",
       "pangeanText": "Quid... Quis es tu?",
       "englishSubtitle": "Wha... Who are you?",
-      "durationSec": 2.1,
+      "durationSec": 2.12,
       "klattCues": [
         {
           "token": "quid",
@@ -5907,9 +5934,10 @@
       "audioPath": "assets/audio/vo/vo_27_archarin_our_kin_served.m4a",
       "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
       "speakerName": "Archarin, The Blood Slave",
+      "english": "Our kin have served the God King well. We have tempered the Blade, and proven its power by killing the Deathless imprisoned here.",
       "pangeanText": "Nostra stirps Domino bene servivit. Gladiam temperavimus, et potestatem ejus probavimus occidendo Inmortes hic clausos.",
       "englishSubtitle": "Our kin have served the God King well. We have tempered the Blade, and proven its power by killing the Deathless imprisoned here.",
-      "durationSec": 9.65,
+      "durationSec": 6.3,
       "klattCues": [
         {
           "token": "nostr",
@@ -6554,9 +6582,10 @@
       "audioPath": "assets/audio/vo/vo_28_siris_who_are_you_shout.m4a",
       "speakerProfileId": "SIRIS_DESCENDANT",
       "speakerName": "Siris / The Sacrifice",
+      "english": "WHO ARE YOU!",
       "pangeanText": "QUIS ES TU!",
       "englishSubtitle": "WHO ARE YOU!",
-      "durationSec": 1.8,
+      "durationSec": 2.93,
       "klattCues": [
         {
           "token": "quis",
@@ -6625,9 +6654,10 @@
       "audioPath": "assets/audio/vo/vo_29_archarin_chose_to_serve.m4a",
       "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
       "speakerName": "Archarin, The Blood Slave",
+      "english": "I was... chosen. Offered a choice. I chose to serve - to taste immortality, to unlock the power of the sword and return it to our Master.",
       "pangeanText": "Electus fui. Optio data est. Elegi servire — gustare inmortalitatem, aperire potestatem gladiae et reddere Domino nostro.",
       "englishSubtitle": "I was... chosen. Offered a choice. I chose to serve - to taste immortality, to unlock the power of the sword and return it to our Master.",
-      "durationSec": 10.05,
+      "durationSec": 6.92,
       "klattCues": [
         {
           "token": "el",
@@ -7332,9 +7362,10 @@
       "audioPath": "assets/audio/vo/vo_30_siris_god_king_dead.m4a",
       "speakerProfileId": "SIRIS_DESCENDANT",
       "speakerName": "Siris / The Sacrifice",
+      "english": "The God King is dead - killed by this very blade!",
       "pangeanText": "Dei Rex mortuus est — occisus hac ipsa gladia!",
       "englishSubtitle": "The God King is dead - killed by this very blade!",
-      "durationSec": 3.85,
+      "durationSec": 3.92,
       "klattCues": [
         {
           "token": "dei",
@@ -7583,9 +7614,10 @@
       "audioPath": "assets/audio/vo/vo_31_archarin_blind_fool.m4a",
       "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
       "speakerName": "Archarin, The Blood Slave",
+      "english": "Hmph. You are a fool, blind to the truth of the world around you.",
       "pangeanText": "Hmph. Stultus es, caecus veritati mundi circum te.",
       "englishSubtitle": "Hmph. You are a fool, blind to the truth of the world around you.",
-      "durationSec": 4.3,
+      "durationSec": 4.15,
       "klattCues": [
         {
           "token": "hmph",
@@ -7858,9 +7890,10 @@
       "audioPath": "assets/audio/vo/vo_32_archarin_master_avenge.m4a",
       "speakerProfileId": "ARCHARIN_BLOOD_SLAVE",
       "speakerName": "Archarin, The Blood Slave",
+      "english": "My Master... will avenge me... He lives even now...",
       "pangeanText": "Dominus meus... me vindicabit... Ille jam renatus est...",
       "englishSubtitle": "My Master... will avenge me... He lives even now...",
-      "durationSec": 4.75,
+      "durationSec": 2.67,
       "klattCues": [
         {
           "token": "dom",
@@ -8145,9 +8178,10 @@
       "audioPath": "assets/audio/vo/vo_33_siris_ill_be_waiting.m4a",
       "speakerProfileId": "SIRIS_DESCENDANT",
       "speakerName": "Siris / The Sacrifice",
+      "english": "Tell him I'll be waiting.",
       "pangeanText": "Dic illi... ego exspectabo.",
       "englishSubtitle": "Tell him I'll be waiting.",
-      "durationSec": 2.6,
+      "durationSec": 2,
       "klattCues": [
         {
           "token": "dic",

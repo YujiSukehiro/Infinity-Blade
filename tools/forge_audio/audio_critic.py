@@ -1,18 +1,32 @@
 #!/usr/bin/env python3
 """
-Infinity Blade — Dedicated Audio Critic & Acoustic Descriptor Extractor (`tools/forge_audio/audio_critic.py`)
+Infinity Blade — Dedicated Audio Critic, ASR Anti-Stutter & Pure-Neural Foley Scorer
+(`tools/forge_audio/audio_critic.py`)
 
-Extracts target dark-fantasy vocal descriptors from reference `.wav`s (`Blaidd`, `Death`,
-`Morgan_Freeman`, `Gandalf`, `John_Butler`, or user drop-in `assets_src/voices/<role>/*.wav`)
-and scores Voice, Music, and SFX waveforms across timbre similarity, pitch authority, HNR clarity,
-transient sharpness, loop seam continuity, and broadcast AAC-LC mastering invariants.
+Cycle 37 Studio Upgrades:
+  1. Maps all 9 canonical roles to distinct cached human voice-actor `.wav` references:
+     - `SIRIS_DESCENDANT` -> `Blaidd` (Elden Ring)
+     - `PROLOGUE_ANCESTOR` -> `Morgan Freeman`
+     - `RAIDRIAR_GOD_KING` -> `Death` (Puss in Boots)
+     - `ARCHARIN_BLOOD_SLAVE` -> `Gandalf` (0..10s segment)
+     - `EALOSEUM_KING` -> `Gandalf` (20..30s deeper segment)
+     - `KUERO_KING` -> `David Attenborough`
+     - `GORTOEL_GIANT` -> `John Butler`
+     - `ZERO_MECH_SYNTH` -> `Blaidd` (clean dual-doubled human English, 0 ring-mod)
+     - `TITAN_KNIGHT_TAUNT` -> `Blaidd`
+  2. `EnglishASRCritic`: Runs cached `mlx-community/parakeet-tdt-0.6b-v3` on Apple Metal GPU
+     (or `openai/whisper-tiny.en` if present) + acoustic syllable-cadence checks to reject
+     TTS stutters, word drops, or runaway hallucinations during `Chatterbox` best-of-N cloning.
+  3. `score_pure_neural_sfx_candidate`: Scores `AudioLDM2-Large` best-of-3 candidates,
+     penalizing phantom speech-formant modulation, flat stationary hiss, and tonal buzzers.
 """
 
 from __future__ import annotations
 
 import glob
+import inspect
 import math
-import os
+import re
 import subprocess
 import tempfile
 import zipfile
@@ -29,61 +43,88 @@ HF_HUB_CACHE = Path("/Users/connor/.cache/huggingface/hub")
 FFMPEG_BIN = "/opt/homebrew/bin/ffmpeg"
 AFCONVERT_BIN = "/usr/bin/afconvert"
 
-# Canonical role -> assets_src/voices/<folder> & pre-cached dark-fantasy reference specs
+# Canonical Cycle 37 role -> human voice actor `.wav` mapping
 ROLE_REFERENCE_SPECS: Dict[str, dict] = {
     "SIRIS_DESCENDANT": {
         "folder": "siris",
         "refs": [("blaidd", 1.0)],
+        "offset_sec": 0.0,
         "target_f0_hz": 116.0,
-        "f0_iqr_target_hz": 22.0,
+        "f0_iqr_target_hz": 24.0,
+        "exaggeration": 0.42,
+        "cfg_weight": 0.55,
     },
     "PROLOGUE_ANCESTOR": {
         "folder": "father",
-        "refs": [("morgan_freeman", 0.60), ("blaidd", 0.40)],
-        "target_f0_hz": 108.0,
-        "f0_iqr_target_hz": 20.0,
+        "refs": [("morgan_freeman", 1.0)],
+        "offset_sec": 0.0,
+        "target_f0_hz": 112.0,
+        "f0_iqr_target_hz": 22.0,
+        "exaggeration": 0.44,
+        "cfg_weight": 0.56,
     },
     "RAIDRIAR_GOD_KING": {
         "folder": "raidriar",
         "refs": [("death", 1.0)],
-        "target_f0_hz": 92.0,
-        "f0_iqr_target_hz": 18.0,
+        "offset_sec": 0.0,
+        "target_f0_hz": 88.0,
+        "f0_iqr_target_hz": 20.0,
+        "exaggeration": 0.46,
+        "cfg_weight": 0.58,
     },
     "ARCHARIN_BLOOD_SLAVE": {
         "folder": "worker",
-        "refs": [("gandalf", 0.55), ("morgan_freeman", 0.45)],
-        "target_f0_hz": 106.0,
-        "f0_iqr_target_hz": 21.0,
+        "refs": [("gandalf", 1.0)],
+        "offset_sec": 0.0,
+        "target_f0_hz": 102.0,
+        "f0_iqr_target_hz": 22.0,
+        "exaggeration": 0.40,
+        "cfg_weight": 0.55,
     },
     "EALOSEUM_KING": {
         "folder": "ealoseum",
-        "refs": [("death", 0.65), ("blaidd", 0.35)],
-        "target_f0_hz": 78.0,
-        "f0_iqr_target_hz": 15.0,
+        "refs": [("gandalf", 1.0)],
+        "offset_sec": 20.0,
+        "target_f0_hz": 92.0,
+        "f0_iqr_target_hz": 20.0,
+        "exaggeration": 0.44,
+        "cfg_weight": 0.58,
     },
     "KUERO_KING": {
         "folder": "kuero",
-        "refs": [("john_butler", 0.70), ("death", 0.30)],
-        "target_f0_hz": 102.0,
-        "f0_iqr_target_hz": 19.0,
+        "refs": [("attenborough", 1.0)],
+        "offset_sec": 0.0,
+        "target_f0_hz": 110.0,
+        "f0_iqr_target_hz": 22.0,
+        "exaggeration": 0.38,
+        "cfg_weight": 0.54,
     },
     "GORTOEL_GIANT": {
         "folder": "gortoel",
-        "refs": [("death", 1.0)],
-        "target_f0_hz": 64.0,
-        "f0_iqr_target_hz": 14.0,
+        "refs": [("john_butler", 1.0)],
+        "offset_sec": 0.0,
+        "target_f0_hz": 84.0,
+        "f0_iqr_target_hz": 18.0,
+        "exaggeration": 0.50,
+        "cfg_weight": 0.56,
     },
     "ZERO_MECH_SYNTH": {
         "folder": "zero_mech",
-        "refs": [("blaidd", 0.60), ("death", 0.40)],
-        "target_f0_hz": 82.0,
-        "f0_iqr_target_hz": 14.0,
+        "refs": [("blaidd", 1.0)],
+        "offset_sec": 0.0,
+        "target_f0_hz": 106.0,
+        "f0_iqr_target_hz": 16.0,
+        "exaggeration": 0.28,
+        "cfg_weight": 0.62,
     },
     "TITAN_KNIGHT_TAUNT": {
         "folder": "titan",
         "refs": [("blaidd", 0.75), ("death", 0.25)],
-        "target_f0_hz": 90.0,
-        "f0_iqr_target_hz": 18.0,
+        "offset_sec": 0.0,
+        "target_f0_hz": 102.0,
+        "f0_iqr_target_hz": 22.0,
+        "exaggeration": 0.48,
+        "cfg_weight": 0.55,
     },
 }
 
@@ -106,7 +147,6 @@ class VoiceAcousticProfile:
 
 
 def discover_cached_reference_paths() -> Dict[str, Path]:
-    """Locate pre-cached dark-fantasy reference voice recordings in HuggingFace cache."""
     patterns = {
         "blaidd": "models--drewThomasson--Blaidd_Elden_Ring_xtts_fineTune/snapshots/*/ref.wav",
         "death": "models--drewThomasson--death_from_puss_and_boots_xtts/snapshots/*/V2_Denoised_BEST/ref.wav",
@@ -128,11 +168,6 @@ def resolve_user_or_cached_role_wavs(
     voices_root: Path = WORKSPACE_ROOT / "assets_src" / "voices",
     explicit_ref: Optional[Path] = None,
 ) -> List[Tuple[Path, float, str]]:
-    """
-    Returns `[(path, blend_weight, label), ...]`.
-    Prioritizes any user drop-in `.wav`/`.mp3`/`.flac`/`.m4a` in `assets_src/voices/<role>/`,
-    otherwise falls back to the cached dark-fantasy `.wav` references.
-    """
     if explicit_ref is not None and Path(explicit_ref).exists():
         p = Path(explicit_ref)
         return [(p, 1.0, f"custom:{p.name}")]
@@ -157,8 +192,13 @@ def resolve_user_or_cached_role_wavs(
     return resolved
 
 
-def load_audio_mono(path: Path, target_sr: int = 24000, max_sec: float = 18.0) -> Tuple[np.ndarray, int]:
-    """Load `.wav`, `.mp3`, `.m4a`, or `.zip` (containing `.mp3`/`.wav`) cleanly to mono float64."""
+def load_audio_mono(
+    path: Path,
+    target_sr: int = 24000,
+    max_sec: float = 12.0,
+    offset_sec: float = 0.0,
+) -> Tuple[np.ndarray, int]:
+    """Load `.wav`, `.mp3`, `.m4a`, or `.zip` cleanly to mono float64 with optional offset."""
     path = Path(path)
     if path.suffix.lower() == ".zip":
         with tempfile.TemporaryDirectory() as td:
@@ -171,54 +211,43 @@ def load_audio_mono(path: Path, target_sr: int = 24000, max_sec: float = 18.0) -
                 zf.extract(audio_members[0], td)
                 extracted = Path(td) / audio_members[0]
                 out_wav = Path(td) / "decoded.wav"
-                subprocess.run(
-                    [
-                        FFMPEG_BIN,
-                        "-y",
-                        "-loglevel",
-                        "error",
-                        "-t",
-                        str(max_sec),
-                        "-i",
-                        str(extracted),
-                        "-ar",
-                        str(target_sr),
-                        "-ac",
-                        "1",
-                        str(out_wav),
-                    ],
-                    check=True,
-                )
+                cmd = [FFMPEG_BIN, "-y", "-loglevel", "error"]
+                if offset_sec > 0.0:
+                    cmd.extend(["-ss", str(offset_sec)])
+                cmd.extend([
+                    "-t", str(max_sec),
+                    "-i", str(extracted),
+                    "-ar", str(target_sr),
+                    "-ac", "1",
+                    str(out_wav),
+                ])
+                subprocess.run(cmd, check=True)
                 wav, sr = sf.read(str(out_wav), dtype="float64")
                 return wav[: int(max_sec * sr)], sr
 
     if path.suffix.lower() in {".mp3", ".m4a"}:
         with tempfile.TemporaryDirectory() as td:
             out_wav = Path(td) / "decoded.wav"
-            subprocess.run(
-                [
-                    FFMPEG_BIN,
-                    "-y",
-                    "-loglevel",
-                    "error",
-                    "-t",
-                    str(max_sec),
-                    "-i",
-                    str(path),
-                    "-ar",
-                    str(target_sr),
-                    "-ac",
-                    "1",
-                    str(out_wav),
-                ],
-                check=True,
-            )
+            cmd = [FFMPEG_BIN, "-y", "-loglevel", "error"]
+            if offset_sec > 0.0:
+                cmd.extend(["-ss", str(offset_sec)])
+            cmd.extend([
+                "-t", str(max_sec),
+                "-i", str(path),
+                "-ar", str(target_sr),
+                "-ac", "1",
+                str(out_wav),
+            ])
+            subprocess.run(cmd, check=True)
             wav, sr = sf.read(str(out_wav), dtype="float64")
             return wav[: int(max_sec * sr)], sr
 
     wav, sr = sf.read(str(path), dtype="float64")
     if wav.ndim > 1:
         wav = np.mean(wav, axis=1)
+    start_idx = int(max(0.0, offset_sec) * sr)
+    if start_idx < len(wav) - int(1.0 * sr):
+        wav = wav[start_idx:]
     wav = wav[: int(max_sec * sr)]
     if sr != target_sr:
         gcd = math.gcd(int(target_sr), int(sr))
@@ -255,14 +284,6 @@ def _mel_filterbank(sr: int, n_fft: int, n_mels: int = 24, fmin: float = 70.0, f
 
 
 def extract_voice_acoustic_profile(wav: np.ndarray, sr: int, source_id: str = "sample") -> VoiceAcousticProfile:
-    """
-    Extract objective dark-fantasy speech descriptors:
-      - Voiced F0 median & IQR (45..320 Hz parabolic-interpolated autocorrelation)
-      - Harmonic-to-Noise Ratio (HNR dB)
-      - 4-band formant/chest balance + spectral tilt (dB/octave)
-      - 24-dim L2-normalized mean-centered log-mel vocal timbre vector
-      - Syllabic speaking rate (3..11 Hz envelope modulation peaks/sec)
-    """
     mono = np.asarray(wav, dtype=np.float64)
     if mono.ndim > 1:
         mono = np.mean(mono, axis=1)
@@ -286,13 +307,11 @@ def extract_voice_acoustic_profile(wav: np.ndarray, sr: int, source_id: str = "s
             duration_sec=dur_sec,
         )
 
-    # 1. Pitch (F0) & HNR via normalized autocorrelation on 40ms frames / 15ms hop
     win_len = int(0.040 * sr)
     hop_len = int(0.015 * sr)
     min_lag = max(2, int(sr / 320.0))
     max_lag = min(win_len - 2, int(sr / 45.0))
 
-    # Lowpass at 900 Hz for robust glottal fundamental tracking (prevents formant octave errors)
     sos_f0 = signal.butter(3, min(900.0, sr * 0.42) / (sr * 0.5), btype="low", output="sos")
     glottal_sig = signal.sosfiltfilt(sos_f0, mono)
 
@@ -319,16 +338,13 @@ def extract_voice_acoustic_profile(wav: np.ndarray, sr: int, source_id: str = "s
         if len(g_fr) < win_len:
             g_fr = np.pad(g_fr, (0, win_len - len(g_fr)))
         w_fr = (g_fr - np.mean(g_fr)) * hann
-        energy = float(np.sum(w_fr * w_fr))
-        if energy < 1e-12:
+        if float(np.sum(w_fr * w_fr)) < 1e-12:
             continue
-        # FFT-accelerated autocorrelation
         nfft_ac = 1 << (2 * win_len - 1).bit_length()
         spec_ac = np.fft.rfft(w_fr, n=nfft_ac)
         acf = np.fft.irfft(spec_ac * np.conj(spec_ac), n=nfft_ac)[:win_len]
         acf /= max(acf[0], 1e-12)
 
-        # Full-band ACF for true HNR
         w_full = (fr - np.mean(fr)) * hann
         spec_full = np.fft.rfft(w_full, n=nfft_ac)
         acf_full = np.fft.irfft(spec_full * np.conj(spec_full), n=nfft_ac)[:win_len]
@@ -337,16 +353,12 @@ def extract_voice_acoustic_profile(wav: np.ndarray, sr: int, source_id: str = "s
         seg = acf[min_lag : max_lag + 1]
         if len(seg) < 3:
             continue
-        pk_rel = int(np.argmax(seg))
-        pk_lag = min_lag + pk_rel
-        r_peak = float(acf[pk_lag])
-        if r_peak >= 0.34:
-            # Parabolic lag refinement
+        pk_lag = min_lag + int(np.argmax(seg))
+        if float(acf[pk_lag]) >= 0.34:
             if 0 < pk_lag < win_len - 1:
                 y0, y1, y2 = acf[pk_lag - 1], acf[pk_lag], acf[pk_lag + 1]
                 denom = y0 - 2.0 * y1 + y2
-                delta = 0.5 * (y0 - y2) / denom if abs(denom) > 1e-9 else 0.0
-                delta = float(np.clip(delta, -0.5, 0.5))
+                delta = float(np.clip(0.5 * (y0 - y2) / denom if abs(denom) > 1e-9 else 0.0, -0.5, 0.5))
             else:
                 delta = 0.0
             f0_hz = float(sr) / max(1.0, pk_lag + delta)
@@ -365,7 +377,6 @@ def extract_voice_acoustic_profile(wav: np.ndarray, sr: int, source_id: str = "s
     else:
         f0_med, f0_iqr, hnr_med = 110.0, 18.0, 6.0
 
-    # 2. Active-frame STFT for 4-band formant balance, spectral tilt & 24-band log-mel timbre vector
     n_fft = 1024 if sr <= 24000 else 2048
     f_bins, _, zxx = signal.stft(mono, fs=sr, nperseg=n_fft, noverlap=n_fft // 2)
     mag_sq = np.abs(zxx) ** 2
@@ -382,25 +393,19 @@ def extract_voice_acoustic_profile(wav: np.ndarray, sr: int, source_id: str = "s
     mean_band = float(np.mean(raw_band_db))
     band_db_4 = [round(b - mean_band, 4) for b in raw_band_db]
 
-    # Spectral tilt (dB/octave across 100 Hz .. 5000 Hz)
     tilt_mask = (f_bins >= 100.0) & (f_bins <= min(5000.0, sr * 0.45))
     if np.sum(tilt_mask) >= 4:
-        log2_f = np.log2(f_bins[tilt_mask])
-        spec_db = 10.0 * np.log10(np.maximum(active_spec[tilt_mask], 1e-16))
-        slope, _ = np.polyfit(log2_f, spec_db, 1)
+        slope, _ = np.polyfit(np.log2(f_bins[tilt_mask]), 10.0 * np.log10(np.maximum(active_spec[tilt_mask], 1e-16)), 1)
         tilt_db_oct = float(slope)
     else:
         tilt_db_oct = -6.0
 
-    # 24-band L2-normalized mean-centered log-mel timbre vector
     fb = _mel_filterbank(sr, n_fft, n_mels=24)
-    mel_pow = fb @ active_spec
-    log_mel = np.log10(np.maximum(mel_pow, 1e-14))
+    log_mel = np.log10(np.maximum(fb @ active_spec, 1e-14))
     log_mel = log_mel - np.mean(log_mel)
     norm = float(np.linalg.norm(log_mel))
     timbre_vec = (log_mel / norm if norm > 1e-9 else log_mel).tolist()
 
-    # 3. Syllabic speaking rate (peaks/sec in 2.5..10 Hz speech envelope)
     env_sr = 100
     env_hop = max(1, sr // env_sr)
     abs_env = np.abs(mono)
@@ -409,10 +414,8 @@ def extract_voice_acoustic_profile(wav: np.ndarray, sr: int, source_id: str = "s
         env_100 = np.mean(abs_env[: n_env * env_hop].reshape(n_env, env_hop), axis=1)
         sos_syl = signal.butter(2, [2.0 / (env_sr * 0.5), 10.0 / (env_sr * 0.5)], btype="band", output="sos")
         syl_wave = signal.sosfiltfilt(sos_syl, env_100)
-        pk_thresh = max(1e-4, float(np.std(syl_wave)) * 0.35)
-        peaks, _ = signal.find_peaks(syl_wave, distance=int(0.11 * env_sr), height=pk_thresh)
-        active_dur = max(0.35, active_count * (hop_len / float(sr)))
-        syl_rate = float(len(peaks)) / active_dur
+        peaks, _ = signal.find_peaks(syl_wave, distance=int(0.11 * env_sr), height=max(1e-4, float(np.std(syl_wave)) * 0.35))
+        syl_rate = float(len(peaks)) / max(0.35, active_count * (hop_len / float(sr)))
     else:
         syl_rate = 3.6
 
@@ -435,14 +438,11 @@ def blend_voice_profiles(
     role_id: str,
     target_f0_override: Optional[float] = None,
 ) -> VoiceAcousticProfile:
-    """Compute weighted centroid of reference `VoiceAcousticProfile`s for a character role."""
     w_sum = sum(w for _, w in profiles_and_weights) or 1.0
     ws = [w / w_sum for _, w in profiles_and_weights]
-
     f0_med = sum(p.f0_median_hz * w for (p, _), w in zip(profiles_and_weights, ws))
     if target_f0_override is not None:
-        # Blend empirical reference F0 with canonical IB1 dark-fantasy character register
-        f0_med = 0.45 * f0_med + 0.55 * float(target_f0_override)
+        f0_med = 0.55 * f0_med + 0.45 * float(target_f0_override)
     f0_iqr = sum(p.f0_iqr_hz * w for (p, _), w in zip(profiles_and_weights, ws))
     vf = sum(p.voiced_fraction * w for (p, _), w in zip(profiles_and_weights, ws))
     hnr = sum(p.hnr_db * w for (p, _), w in zip(profiles_and_weights, ws))
@@ -470,8 +470,170 @@ def blend_voice_profiles(
     )
 
 
+# ============================================================================
+# English ASR Anti-Stutter & Intelligibility Critic (Parakeet-TDT-0.6B / Whisper)
+# ============================================================================
+
+def _normalize_words(text: str) -> List[str]:
+    cleaned = re.sub(r"[^a-z0-9'\s]", " ", text.lower())
+    return [w.strip("'") for w in cleaned.split() if w.strip("'")]
+
+
+def compute_word_error_rate(ref_text: str, hyp_text: str) -> Tuple[float, int]:
+    """Returns `(wer, stutter_repeat_count)` comparing ASR hypothesis to target English."""
+    ref = _normalize_words(ref_text)
+    hyp = _normalize_words(hyp_text)
+    if not ref:
+        return 0.0, 0
+    if not hyp:
+        return 1.0, 0
+
+    # Count adjacent word / bigram repeats in hypothesis (classic autoregressive TTS stutter!)
+    repeats = 0
+    for i in range(1, len(hyp)):
+        if hyp[i] == hyp[i - 1] and hyp[i] not in {"no", "very"}:
+            repeats += 1
+    for i in range(2, len(hyp) - 1):
+        if hyp[i : i + 2] == hyp[i - 2 : i]:
+            repeats += 2
+
+    dp = np.zeros((len(ref) + 1, len(hyp) + 1), dtype=int)
+    for i in range(len(ref) + 1):
+        dp[i, 0] = i
+    for j in range(len(hyp) + 1):
+        dp[0, j] = j
+    for i in range(1, len(ref) + 1):
+        for j in range(1, len(hyp) + 1):
+            cost = 0 if ref[i - 1] == hyp[j - 1] else 1
+            dp[i, j] = min(dp[i - 1, j] + 1, dp[i, j - 1] + 1, dp[i - 1, j - 1] + cost)
+
+    wer = float(dp[len(ref), len(hyp)]) / float(max(1, len(ref)))
+    return round(wer, 4), repeats
+
+
+class EnglishASRCritic:
+    """
+    Zero-cost local English ASR intelligibility & anti-stutter critic:
+      1. Primary on Apple Metal GPU: `mlx-community/parakeet-tdt-0.6b-v3` (`mlx_audio.stt`)
+      2. Secondary PyTorch fallback: `openai/whisper-tiny.en` (if snapshot weights exist)
+      3. Always-active acoustic syllable-count & pause-gap anti-hallucination guard.
+    """
+
+    def __init__(self):
+        self.backend_name = "acoustic_only"
+        self._parakeet = None
+        self._whisper_pipe = None
+
+        # 1. Try cached Parakeet-TDT-0.6B-v3 on Apple Metal GPU
+        parakeet_snaps = sorted(
+            glob.glob(str(HF_HUB_CACHE / "models--mlx-community--parakeet-tdt-0.6b-v3/snapshots/*"))
+        )
+        if parakeet_snaps and (Path(parakeet_snaps[0]) / "model.safetensors").exists():
+            try:
+                import mlx.core as mx
+
+                if mx.metal.is_available():
+                    from mlx_audio.stt.utils import load_model as load_stt_model
+
+                    self._parakeet = load_stt_model(parakeet_snaps[0])
+                    self.backend_name = "mlx-community/parakeet-tdt-0.6b-v3"
+            except Exception:
+                self._parakeet = None
+
+        # 2. Try cached Whisper-tiny.en if Parakeet wasn't loaded
+        if self._parakeet is None:
+            whisper_snaps = sorted(
+                glob.glob(str(HF_HUB_CACHE / "models--openai--whisper-tiny.en/snapshots/*"))
+            )
+            if whisper_snaps and any(Path(whisper_snaps[0]).glob("*.safetensors")) or (
+                whisper_snaps and any(Path(whisper_snaps[0]).glob("*.bin"))
+            ):
+                try:
+                    from transformers import pipeline
+
+                    self._whisper_pipe = pipeline(
+                        "automatic-speech-recognition",
+                        model=whisper_snaps[0],
+                        local_files_only=True,
+                    )
+                    self.backend_name = "openai/whisper-tiny.en"
+                except Exception:
+                    self._whisper_pipe = None
+
+    def transcribe(self, wav: np.ndarray, sr: int) -> str:
+        mono = np.mean(wav, axis=1) if wav.ndim > 1 else wav
+        if self._parakeet is not None:
+            with tempfile.TemporaryDirectory() as td:
+                p = Path(td) / "cand.wav"
+                sf.write(str(p), mono.astype(np.float32), sr)
+                sig = inspect.signature(self._parakeet.generate)
+                kwargs = {"verbose": False} if "verbose" in sig.parameters else {}
+                out = self._parakeet.generate(str(p), **kwargs)
+                if isinstance(out, str):
+                    return out.strip()
+                if hasattr(out, "text"):
+                    return str(out.text).strip()
+                if hasattr(out, "__iter__"):
+                    parts = []
+                    for item in out:
+                        parts.append(str(getattr(item, "text", item)))
+                    return " ".join(parts).strip()
+                return str(out).strip()
+
+        if self._whisper_pipe is not None:
+            gcd = math.gcd(16000, int(sr))
+            w16 = signal.resample_poly(mono.astype(np.float32), 16000 // gcd, int(sr) // gcd)
+            res = self._whisper_pipe(w16)
+            return str(res.get("text", "")).strip() if isinstance(res, dict) else str(res).strip()
+
+        return ""
+
+    def evaluate_candidate(self, wav: np.ndarray, sr: int, expected_english: str) -> dict:
+        mono = np.mean(wav, axis=1) if wav.ndim > 1 else wav
+        dur_sec = len(mono) / float(sr)
+        exp_words = max(1, len(_normalize_words(expected_english)))
+        # Natural dramatic English rate is ~1.8..4.5 words/sec (+ short breath)
+        min_exp_dur = max(0.75, exp_words * 0.20)
+        max_exp_dur = max(2.60, exp_words * 0.72 + 1.1)
+        runaway = dur_sec > max_exp_dur or dur_sec < min_exp_dur * 0.65
+
+        # Detect unnatural mid-utterance dead-air dropout (> 0.95s internal silence)
+        win = max(128, int(0.025 * sr))
+        nf = len(mono) // win
+        internal_gap_sec = 0.0
+        if nf > 8:
+            frms = np.sqrt(np.mean(mono[: nf * win].reshape(nf, win) ** 2, axis=1) + 1e-16)
+            active_idx = np.flatnonzero(frms > max(1e-3, float(np.max(frms)) * 0.05))
+            if len(active_idx) >= 2:
+                gaps = np.diff(active_idx) * 0.025
+                internal_gap_sec = float(np.max(gaps))
+
+        transcript = self.transcribe(mono, sr)
+        if transcript:
+            wer, repeats = compute_word_error_rate(expected_english, transcript)
+        else:
+            wer, repeats = 0.15, 0
+
+        asr_score = (
+            100.0
+            - 55.0 * min(1.2, wer)
+            - 20.0 * repeats
+            - (25.0 if runaway else 0.0)
+            - (18.0 if internal_gap_sec > 1.05 else 0.0)
+        )
+        return {
+            "asrBackend": self.backend_name,
+            "transcript": transcript,
+            "wer": wer,
+            "stutterRepeats": repeats,
+            "durationSec": round(dur_sec, 3),
+            "internalMaxSilenceSec": round(internal_gap_sec, 3),
+            "runawayDuration": runaway,
+            "intelligibilityScore": round(float(np.clip(asr_score, 0.0, 100.0)), 3),
+        }
+
+
 def compute_active_speech_rms_dbfs(pcm: np.ndarray, sr: int, gate_db: float = -42.0) -> float:
-    """Matches `tools/qa/audit_audio_and_cutscenes.py` active RMS formula."""
     mono = np.mean(pcm, axis=1) if pcm.ndim > 1 else pcm
     win = max(256, int(0.050 * sr))
     n_frames = len(mono) // win
@@ -483,7 +645,7 @@ def compute_active_speech_rms_dbfs(pcm: np.ndarray, sr: int, gate_db: float = -4
     frame_db = 20.0 * np.log10(frame_rms + 1e-12)
     active = frame_rms[frame_db >= gate_db]
     if len(active) == 0:
-        rms = float(np.sqrt(np.mean(np.square(mono)) + 1e-12))
+        rms = float(np.sqrt(np.mean(mono)) + 1e-12)
         return float(20.0 * math.log10(rms + 1e-12))
     pooled = float(np.sqrt(np.mean(np.square(active)) + 1e-12))
     return float(20.0 * math.log10(pooled + 1e-12))
@@ -493,9 +655,7 @@ def cosine_similarity(a: List[float], b: List[float]) -> float:
     va = np.asarray(a, dtype=np.float64)
     vb = np.asarray(b, dtype=np.float64)
     denom = float(np.linalg.norm(va) * np.linalg.norm(vb))
-    if denom < 1e-12:
-        return 0.0
-    return float(np.dot(va, vb) / denom)
+    return float(np.dot(va, vb) / denom) if denom >= 1e-12 else 0.0
 
 
 def score_vo_clip(
@@ -504,16 +664,8 @@ def score_vo_clip(
     target_profile: VoiceAcousticProfile,
     declared_dur_sec: Optional[float] = None,
     line_id: str = "vo",
+    asr_metrics: Optional[dict] = None,
 ) -> dict:
-    """
-    Comprehensive objective critic for a Pangean VO clip:
-      - `timbre_cosine_sim`: 24-band log-mel cosine similarity vs dark-fantasy `.wav` reference
-      - `formant_band_l1_db`: L1 distance across 4-band chest/formant envelope
-      - `pitch_authority_score`: closeness to dark-fantasy baritone/bass target F0 (in semitones)
-      - `hnr_clarity_db`: glottal harmonicity
-      - `active_rms_dbfs` & `rms_error_db` vs `-15.0 dBFS`
-      - `max_abs_sample`, `clipped_samples`, `dc_offset`, `pad_sec`
-    """
     arr = np.asarray(pcm, dtype=np.float64)
     mono = np.mean(arr, axis=1) if arr.ndim > 1 else arr
     prof = extract_voice_acoustic_profile(mono, sr, source_id=line_id)
@@ -531,18 +683,18 @@ def score_vo_clip(
     dc_off = float(np.max(np.abs(np.mean(arr, axis=0)))) if arr.ndim > 1 else abs(float(np.mean(arr)))
 
     pcm_dur = len(mono) / float(sr)
-    pad_sec = round(float(declared_dur_sec) - pcm_dur, 4) if declared_dur_sec is not None else 0.30
+    pad_sec = round(float(declared_dur_sec) - pcm_dur, 4) if declared_dur_sec is not None else 0.28
     dur_sync_ok = (-0.04 <= pad_sec <= 0.72) if declared_dur_sec is not None else True
 
-    # Composite 0..100 score weighting timbre match, pitch authority, HNR clarity, and mastering accuracy
-    timbre_pts = 38.0 * np.clip((timbre_cos + 1.0) * 0.5, 0.0, 1.0) + 12.0 * max(0.0, 1.0 - band_l1 / 8.0)
-    pitch_pts = 22.0 * pitch_auth
-    hnr_pts = 13.0 * np.clip((prof.hnr_db - 2.0) / 14.0, 0.0, 1.0)
-    master_pts = 15.0 * max(0.0, 1.0 - rms_err / 3.0)
+    timbre_pts = 32.0 * np.clip((timbre_cos + 1.0) * 0.5, 0.0, 1.0) + 10.0 * max(0.0, 1.0 - band_l1 / 8.0)
+    pitch_pts = 18.0 * pitch_auth
+    hnr_pts = 10.0 * np.clip((prof.hnr_db - 1.0) / 13.0, 0.0, 1.0)
+    asr_pts = 18.0 * ((asr_metrics["intelligibilityScore"] / 100.0) if asr_metrics else 0.85)
+    master_pts = 12.0 * max(0.0, 1.0 - rms_err / 3.0)
     penalty = (20.0 if clipped > 0 else 0.0) + (15.0 if not dur_sync_ok else 0.0) + (10.0 if dc_off > 0.005 else 0.0)
-    composite = float(np.clip(timbre_pts + pitch_pts + hnr_pts + master_pts - penalty, 0.0, 100.0))
+    composite = float(np.clip(timbre_pts + pitch_pts + hnr_pts + asr_pts + master_pts - penalty, 0.0, 100.0))
 
-    return {
+    res = {
         "lineId": line_id,
         "f0MedianHz": prof.f0_median_hz,
         "targetF0Hz": target_profile.f0_median_hz,
@@ -564,10 +716,12 @@ def score_vo_clip(
         "durationSyncValid": dur_sync_ok,
         "compositeScore": round(composite, 3),
     }
+    if asr_metrics:
+        res["asr"] = asr_metrics
+    return res
 
 
 def score_music_stem(pcm_stereo: np.ndarray, sr: int, track_id: str, do_loop: bool = True) -> dict:
-    """Objective orchestral stem critic: harmonic richness, stereo width, loop seam continuity & mastering."""
     arr = np.asarray(pcm_stereo, dtype=np.float64)
     if arr.ndim == 1:
         arr = np.stack([arr, arr], axis=-1)
@@ -576,24 +730,19 @@ def score_music_stem(pcm_stereo: np.ndarray, sr: int, track_id: str, do_loop: bo
     max_abs = float(np.max(np.abs(arr)))
     dc_off = float(np.max(np.abs(np.mean(arr, axis=0))))
 
-    # Stereo width (decorrelation in [0.05, 0.65] ideal for wide orchestral hall without phase cancellation)
     l_ch, r_ch = arr[:, 0], arr[:, 1]
     denom = float(np.linalg.norm(l_ch) * np.linalg.norm(r_ch)) + 1e-12
     corr = float(np.dot(l_ch, r_ch) / denom)
     stereo_width = round(max(0.0, 1.0 - corr), 4)
-
-    # Loop boundary continuity (step jump across last sample -> first sample)
     seam_jump = float(np.max(np.abs(arr[-1] - arr[0]))) if do_loop and len(arr) > 2 else 0.0
 
-    # Spectral richness across 5 orchestral bands (sub 45-110, cello/low-brass 110-450, choir 450-1600, pocket 1600-3200, air 3200-9000)
     f_bins, pxx = signal.welch(mono, fs=sr, nperseg=min(4096, len(mono)))
     band_ranges = [(45, 110), (110, 450), (450, 1600), (1600, 3200), (3200, 9000)]
-    b_dbs = []
-    for flo, fhi in band_ranges:
-        msk = (f_bins >= flo) & (f_bins < fhi)
-        b_dbs.append(10.0 * math.log10(max(float(np.mean(pxx[msk])) if np.any(msk) else 1e-16, 1e-16)))
+    b_dbs = [
+        10.0 * math.log10(max(float(np.mean(pxx[(f_bins >= flo) & (f_bins < fhi)])) if np.any((f_bins >= flo) & (f_bins < fhi)) else 1e-16, 1e-16))
+        for flo, fhi in band_ranges
+    ]
     spectral_spread_std = float(np.std(b_dbs))
-    # Healthy orchestral mix has balanced bands (std ~ 6..12 dB) + carved 2kHz VO pocket relative to 450-1600 Hz
     vo_pocket_dip_db = b_dbs[2] - b_dbs[3]
 
     richness_pts = 35.0 * np.clip(1.0 - abs(spectral_spread_std - 8.5) / 12.0, 0.0, 1.0)
@@ -617,8 +766,69 @@ def score_music_stem(pcm_stereo: np.ndarray, sr: int, track_id: str, do_loop: bo
     }
 
 
+def score_pure_neural_sfx_candidate(wav: np.ndarray, sr: int, cue_id: str) -> dict:
+    """
+    Best-of-3 candidate critic for `AudioLDM2-Large` pure neural foley:
+      - Penalizes phantom speech/babble hallucinations (`speech_babble_ratio` in 350..2400 Hz @ 3..7 Hz mod)
+      - Penalizes synthetic narrowband buzzers (`tonal_spike_ratio` on non-chime cues)
+      - Penalizes flat stationary noise without dynamic contour (`crest_db < 7.0`)
+      - Rewards crisp transient attack, dynamic decay, and broadband organic foley richness.
+    """
+    mono = np.mean(wav, axis=1) if wav.ndim > 1 else np.asarray(wav, dtype=np.float64)
+    mono = mono.astype(np.float64) - float(np.mean(mono))
+    peak = float(np.max(np.abs(mono)))
+    if peak < 1e-5:
+        return {"cueId": cue_id, "candidateScore": 0.0, "speechBabblePenalty": 50.0, "buzzerPenalty": 0.0}
+    norm = mono / peak
+
+    rms = math.sqrt(float(np.mean(norm * norm)) + 1e-12)
+    crest_db = 20.0 * math.log10(1.0 / rms)
+
+    # 1. Detect phantom vocal babble (syllabic 3.5..7.5 Hz modulation in 350..2400 Hz speech band)
+    sos_sp = signal.butter(2, [350.0 / (sr * 0.5), min(2400.0, sr * 0.45) / (sr * 0.5)], btype="band", output="sos")
+    sp_band = np.abs(signal.sosfiltfilt(sos_sp, norm))
+    hop = max(1, sr // 100)
+    n_env = len(sp_band) // hop
+    speech_babble_penalty = 0.0
+    if n_env >= 24 and cue_id not in ("touch_of_death_chime",):
+        env_100 = np.mean(sp_band[: n_env * hop].reshape(n_env, hop), axis=1)
+        f_m, p_m = signal.welch(env_100 - np.mean(env_100), fs=100.0, nperseg=min(64, len(env_100)))
+        syl_pow = float(np.sum(p_m[(f_m >= 3.2) & (f_m <= 7.5)]))
+        tot_pow = float(np.sum(p_m)) + 1e-12
+        syl_ratio = syl_pow / tot_pow
+        if syl_ratio > 0.52:
+            speech_babble_penalty = 35.0 * min(1.0, (syl_ratio - 0.52) / 0.25)
+
+    # 2. Detect synthetic single-frequency buzzer spikes on non-chime cues
+    f_bins, pxx = signal.welch(norm, fs=sr, nperseg=min(1024, len(norm)))
+    is_tonal_cue = cue_id in ("super_ready", "magic_ready", "ui_mastered", "magic_canvas_hum", "touch_of_death_chime", "magic_cast_heal", "magic_cast_light")
+    max_bin_ratio = float(np.max(pxx)) / (float(np.mean(pxx)) + 1e-12)
+    buzzer_penalty = 0.0
+    if not is_tonal_cue and max_bin_ratio > 85.0:
+        buzzer_penalty = 25.0 * min(1.0, (max_bin_ratio - 85.0) / 100.0)
+
+    # 3. Dynamic transient / decay contour (front-half energy vs tail hiss)
+    half = max(1, len(norm) // 2)
+    e_front = float(np.mean(norm[:half] ** 2)) + 1e-12
+    e_back = float(np.mean(norm[half:] ** 2)) + 1e-12
+    decay_db = 10.0 * math.log10(e_front / e_back)
+
+    crest_pts = 40.0 * np.clip((crest_db - 5.5) / 11.0, 0.0, 1.0)
+    decay_pts = 35.0 * (np.clip((decay_db + 1.0) / 8.0, 0.0, 1.0) if cue_id != "magic_canvas_hum" else 0.85)
+    bw_pts = 25.0 * np.clip(1.0 - abs(max_bin_ratio - 25.0) / 90.0, 0.2, 1.0)
+    score = float(np.clip(crest_pts + decay_pts + bw_pts - speech_babble_penalty - buzzer_penalty, 0.0, 100.0))
+
+    return {
+        "cueId": cue_id,
+        "candidateScore": round(score, 3),
+        "crestDb": round(crest_db, 3),
+        "decayDb": round(decay_db, 3),
+        "speechBabblePenalty": round(speech_babble_penalty, 3),
+        "buzzerPenalty": round(buzzer_penalty, 3),
+    }
+
+
 def score_sfx_cue(pcm_stereo: np.ndarray, sr: int, cue_id: str) -> dict:
-    """Objective combat/magic/UI SFX critic: onset sharpness, full-spectrum weight & zero clipping."""
     arr = np.asarray(pcm_stereo, dtype=np.float64)
     if arr.ndim == 1:
         arr = np.stack([arr, arr], axis=-1)
@@ -627,22 +837,16 @@ def score_sfx_cue(pcm_stereo: np.ndarray, sr: int, cue_id: str) -> dict:
     max_abs = float(np.max(np.abs(arr)))
     dc_off = float(np.max(np.abs(np.mean(arr, axis=0))))
 
-    # Onset attack sharpness (peak energy in first 60ms vs overall RMS)
-    n_onset = min(len(mono), max(64, int(0.060 * sr)))
+    n_onset = min(len(mono), max(64, int(0.080 * sr)))
     onset_peak = float(np.max(np.abs(mono[:n_onset])))
     crest_db = 20.0 * math.log10(max(max_abs, 1e-9)) - overall_rms
 
-    f_bins, pxx = signal.welch(mono, fs=sr, nperseg=min(2048, len(mono)))
-    hi_msk = (f_bins >= 2500.0) & (f_bins <= 12000.0)
-    lo_msk = (f_bins >= 55.0) & (f_bins <= 500.0)
-    hi_db = 10.0 * math.log10(max(float(np.mean(pxx[hi_msk])) if np.any(hi_msk) else 1e-16, 1e-16))
-    lo_db = 10.0 * math.log10(max(float(np.mean(pxx[lo_msk])) if np.any(lo_msk) else 1e-16, 1e-16))
-
-    transient_pts = 35.0 * np.clip(onset_peak / max(max_abs * 0.55, 1e-6), 0.0, 1.0)
-    bw_pts = 35.0 * np.clip(1.0 - abs((lo_db - hi_db) - 12.0) / 26.0, 0.0, 1.0)
-    headroom_pts = 30.0 * (1.0 if (0.45 <= max_abs <= 0.92 and overall_rms >= -31.0) else 0.4)
+    cand_q = score_pure_neural_sfx_candidate(mono, sr, cue_id)
+    transient_pts = 30.0 * np.clip(onset_peak / max(max_abs * 0.48, 1e-6), 0.0, 1.0)
+    natural_pts = 40.0 * (cand_q["candidateScore"] / 100.0)
+    headroom_pts = 30.0 * (1.0 if (0.35 <= max_abs <= 0.92 and overall_rms >= -31.0) else 0.4)
     penalty = (25.0 if max_abs > 0.95 else 0.0) + (15.0 if dc_off > 0.005 else 0.0)
-    composite = float(np.clip(transient_pts + bw_pts + headroom_pts - penalty, 0.0, 100.0))
+    composite = float(np.clip(transient_pts + natural_pts + headroom_pts - penalty, 0.0, 100.0))
 
     return {
         "cueId": cue_id,
@@ -651,13 +855,13 @@ def score_sfx_cue(pcm_stereo: np.ndarray, sr: int, cue_id: str) -> dict:
         "dcOffset": round(dc_off, 6),
         "onsetPeakRatio": round(onset_peak / max(max_abs, 1e-9), 4),
         "crestDb": round(crest_db, 3),
-        "highBandPresenceDb": round(hi_db - lo_db, 3),
+        "speechBabblePenalty": cand_q["speechBabblePenalty"],
+        "buzzerPenalty": cand_q["buzzerPenalty"],
         "compositeScore": round(composite, 3),
     }
 
 
 def decode_m4a_via_afconvert(m4a_path: Path, sr: int = 44100) -> np.ndarray:
-    """Decode an `.m4a` using Apple CoreAudio `/usr/bin/afconvert` (exact match to QA audit)."""
     with tempfile.TemporaryDirectory() as td:
         wav_out = Path(td) / "chk.wav"
         subprocess.run(

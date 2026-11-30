@@ -13,7 +13,7 @@ export const VOICE_PROFILES = Object.freeze({
     speechRate: 1.0,
     breathiness: 0.08,
     helmResonanceHz: 1450,
-    helmResonanceGainDb: 3.5,
+    helmResonanceGainDb: 0,
     ringModHz: 0,
     reverbPreset: 'citadel_stone'
   },
@@ -25,7 +25,7 @@ export const VOICE_PROFILES = Object.freeze({
     speechRate: 0.96,
     breathiness: 0.10,
     helmResonanceHz: 1380,
-    helmResonanceGainDb: 4.0,
+    helmResonanceGainDb: 0,
     ringModHz: 0,
     reverbPreset: 'throne_sanctuary'
   },
@@ -37,8 +37,8 @@ export const VOICE_PROFILES = Object.freeze({
     speechRate: 0.86,
     breathiness: 0.05,
     helmResonanceHz: 980,
-    helmResonanceGainDb: 5.5,
-    ringModHz: 44,
+    helmResonanceGainDb: 0,
+    ringModHz: 0,
     reverbPreset: 'throne_sanctuary'
   },
   EALOSEUM_KING: {
@@ -49,8 +49,8 @@ export const VOICE_PROFILES = Object.freeze({
     speechRate: 0.84,
     breathiness: 0.06,
     helmResonanceHz: 860,
-    helmResonanceGainDb: 6.0,
-    ringModHz: 37,
+    helmResonanceGainDb: 0,
+    ringModHz: 0,
     reverbPreset: 'dungeon_soul_cell'
   },
   KUERO_KING: {
@@ -58,11 +58,11 @@ export const VOICE_PROFILES = Object.freeze({
     characterName: 'Kuero, Silent Blade of Lantimor',
     f0BaseHz: 104,
     f0RangeHz: [88, 128],
-    speechRate: 1.08,
-    breathiness: 0.34,
+    speechRate: 1.00,
+    breathiness: 0.14,
     helmResonanceHz: 1850,
-    helmResonanceGainDb: 2.5,
-    ringModHz: 52,
+    helmResonanceGainDb: 0,
+    ringModHz: 0,
     reverbPreset: 'dungeon_soul_cell'
   },
   GORTOEL_GIANT: {
@@ -70,11 +70,11 @@ export const VOICE_PROFILES = Object.freeze({
     characterName: 'Gortoel, Feral Deathless Giant',
     f0BaseHz: 58,
     f0RangeHz: [48, 72],
-    speechRate: 0.72,
-    breathiness: 0.25,
+    speechRate: 0.82,
+    breathiness: 0.12,
     helmResonanceHz: 620,
-    helmResonanceGainDb: 4.5,
-    ringModHz: 29,
+    helmResonanceGainDb: 0,
+    ringModHz: 0,
     reverbPreset: 'dungeon_soul_cell'
   },
   ZERO_MECH_SYNTH: {
@@ -82,11 +82,11 @@ export const VOICE_PROFILES = Object.freeze({
     characterName: 'Zero Mech Tactical Chassis',
     f0BaseHz: 66,
     f0RangeHz: [55, 84],
-    speechRate: 0.90,
+    speechRate: 0.92,
     breathiness: 0.02,
     helmResonanceHz: 1120,
-    helmResonanceGainDb: 8.0,
-    ringModHz: 88,
+    helmResonanceGainDb: 0,
+    ringModHz: 0,
     reverbPreset: 'rebirth_lab'
   },
   ARCHARIN_BLOOD_SLAVE: {
@@ -97,7 +97,7 @@ export const VOICE_PROFILES = Object.freeze({
     speechRate: 0.92,
     breathiness: 0.09,
     helmResonanceHz: 1320,
-    helmResonanceGainDb: 4.2,
+    helmResonanceGainDb: 0,
     ringModHz: 0,
     reverbPreset: 'rebirth_lab'
   },
@@ -107,10 +107,10 @@ export const VOICE_PROFILES = Object.freeze({
     f0BaseHz: 86,
     f0RangeHz: [74, 102],
     speechRate: 0.92,
-    breathiness: 0.14,
+    breathiness: 0.10,
     helmResonanceHz: 1050,
-    helmResonanceGainDb: 5.0,
-    ringModHz: 32,
+    helmResonanceGainDb: 0,
+    ringModHz: 0,
     reverbPreset: 'citadel_stone'
   }
 });
@@ -183,13 +183,23 @@ export function buildKlattSyllableCues(pangeanText, baseF0Hz = 110, speechRate =
   return cues;
 }
 
+const ATMOSPHERIC_ENGLISH_SCRIPT = Object.freeze({
+  vo_01_prologue_challenge: 'God King! Your tyranny ends today!',
+  vo_02_prologue_sacrifice_whisper: 'A worthy sacrifice... not yet.',
+  vo_19_kuero_warcry: 'Freedom... bought in blood!',
+  vo_20_gortoel_roar: 'Crush the mortal!',
+  vo_24_zeromech_engage: 'Zero Mech protocol active. Eliminate target.'
+});
+
 function createVoiceLine(id, speakerProfileId, pangeanText, englishSubtitle, durationSec) {
   const profile = VOICE_PROFILES[speakerProfileId];
+  const english = (englishSubtitle && englishSubtitle.trim()) || ATMOSPHERIC_ENGLISH_SCRIPT[id] || pangeanText;
   return Object.freeze({
     id,
     audioPath: `assets/audio/vo/${id}.m4a`,
     speakerProfileId,
     speakerName: profile.characterName,
+    english,
     pangeanText,
     englishSubtitle,
     durationSec,
@@ -207,14 +217,14 @@ export const VOICE_LINES = Object.freeze({
     'PROLOGUE_ANCESTOR',
     'Dei Rex! Tua tirania finire hodie!',
     '', // Original v1.0 opening challenge is un-subtitled atmospheric Pangean
-    3.0
+    2.96
   ),
   vo_02_prologue_sacrifice_whisper: createVoiceLine(
     'vo_02_prologue_sacrifice_whisper',
     'RAIDRIAR_GOD_KING',
     'Sacra... nondum...',
     '', // Raidriar's cold whisper over the fallen ancestor before "20 Years Later"
-    2.2
+    2.92
   ),
 
   // Scene 2: Iconic Generational Cliffside Vow ("Padre, vego vonzé")
@@ -223,7 +233,7 @@ export const VOICE_LINES = Object.freeze({
     'SIRIS_DESCENDANT',
     'Padre, vego vonzé.',
     'Father, I will avenge you.',
-    2.2
+    2.76
   ),
 
   // Scene 3: Humanoid Castle Titan Pre-Fight Taunts
@@ -232,28 +242,28 @@ export const VOICE_LINES = Object.freeze({
     'TITAN_KNIGHT_TAUNT',
     'Alia viktima pro Domino!',
     'Another lamb for the Master!',
-    2.4
+    1.97
   ),
   vo_05_titan_taunt_stones: createVoiceLine(
     'vo_05_titan_taunt_stones',
     'TITAN_KNIGHT_TAUNT',
     'Tua sanguis lavare haec petra.',
     'Your blood will stain these stones.',
-    2.65
+    3.12
   ),
   vo_06_titan_taunt_mortal: createVoiceLine(
     'vo_06_titan_taunt_mortal',
     'TITAN_KNIGHT_TAUNT',
     'Nulla mortalis transire!',
     'No mortal passes here!',
-    2.35
+    2.28
   ),
   vo_07_titan_taunt_die: createVoiceLine(
     'vo_07_titan_taunt_die',
     'TITAN_KNIGHT_TAUNT',
     'Veni, parvus eques — morire!',
     'Come then, little knight — die!',
-    2.5
+    2.64
   ),
 
   // Scene 4A: Throne Room Confrontation (First God King Kill Run, K == 0)
@@ -262,21 +272,21 @@ export const VOICE_LINES = Object.freeze({
     'RAIDRIAR_GOD_KING',
     'Ita... circulus manet. Sanguis crevit, sed mortalis es.',
     'So, the cycle continues. Your bloodline has grown strong... yet you remain mortal.',
-    4.95
+    5.7
   ),
   vo_09_siris_reign_ends: createVoiceLine(
     'vo_09_siris_reign_ends',
     'SIRIS_DESCENDANT',
     'Hodie tua vita finire, Dei Rex!',
     'Today your reign ends, God King!',
-    2.8
+    3.48
   ),
   vo_10_raidriar_kill_a_god: createVoiceLine(
     'vo_10_raidriar_kill_a_god',
     'RAIDRIAR_GOD_KING',
     'Non est tibi occidere deum. Veni!',
     'It is not for one such as you to kill a god. Come!',
-    3.55
+    3.86
   ),
 
   // Scene 4B: Throne Room Return Confrontation (Raidriar Reborn, K >= 1)
@@ -285,14 +295,14 @@ export const VOICE_LINES = Object.freeze({
     'SIRIS_DESCENDANT',
     'Quomodo?! Te occidi!',
     'How?! I killed you with my own hands!',
-    2.2
+    3.23
   ),
   vo_12_raidriar_death_cannot_hold: createVoiceLine(
     'vo_12_raidriar_death_cannot_hold',
     'RAIDRIAR_GOD_KING',
     'Stulto mortalis. Ego sum Inmortis! Redde mihi Gladiam meam!',
     'Foolish mortal. Death cannot hold me! Now return what belongs to me!',
-    5.5
+    4.42
   ),
 
   // Scene 4C: Player Defeated by Raidriar in Throne Room
@@ -301,7 +311,7 @@ export const VOICE_LINES = Object.freeze({
     'RAIDRIAR_GOD_KING',
     'Idem finis... sicut patres tui. Proxima generatio fortasse...',
     'The same end as your ancestors before you. Perhaps the next generation will prove worthy...',
-    5.55
+    6.16
   ),
 
   // Scene 5: Mid-Fight "Join Me" Disarm Choice (<= 33% God King HP) & Ending A ("Not In Kansas")
@@ -310,28 +320,28 @@ export const VOICE_LINES = Object.freeze({
     'RAIDRIAR_GOD_KING',
     'Mane! Virtutem tuam probasti. Junge me — servi mihi!',
     'Wait! You have proven your worth. Join me — serve at my side!',
-    4.9
+    4.43
   ),
   vo_15_raidriar_ending_a_champion: createVoiceLine(
     'vo_15_raidriar_ending_a_champion',
     'RAIDRIAR_GOD_KING',
     'Olim mortalis fui, sicut tu. Sed sunt hostes extra... multo pejores quam ego. Ad pugnandum eos, mihi opus est campione forti.',
     'I was once a mortal, much like you. But there are things out there... worse than me. To fight them, I need a strong champion by my side.',
-    10.25
+    7.47
   ),
   vo_16_siris_refuse_join: createVoiceLine(
     'vo_16_siris_refuse_join',
     'SIRIS_DESCENDANT',
     'Numquam! Pro patre meo!',
     'Never! I will only see you dead!',
-    2.35
+    3.03
   ),
   vo_17_raidriar_then_die: createVoiceLine(
     'vo_17_raidriar_then_die',
     'RAIDRIAR_GOD_KING',
     'Ergo morire sicut ceteri!',
     'Then die like all the rest!',
-    3.1
+    2.23
   ),
 
   // Scene 6: Slaying the God King & Ending B ("Now Stay Down!")
@@ -340,7 +350,7 @@ export const VOICE_LINES = Object.freeze({
     'RAIDRIAR_GOD_KING',
     'Victori spolia... Nos iterum videbimus...',
     'To the victor go the spoils. We will meet again.',
-    3.85
+    3.0
   ),
 
   // Scene 7: Dungeon Soul Cells (Kuero, Gortoel, and Verbatim Ealoseum Dialogue)
@@ -349,35 +359,35 @@ export const VOICE_LINES = Object.freeze({
     'KUERO_KING',
     'Libertas... per sanguinem!',
     '', // Kuero's rasping Pangean battle hiss (no conversational subtitle)
-    2.75
+    2.34
   ),
   vo_20_gortoel_roar: createVoiceLine(
     'vo_20_gortoel_roar',
     'GORTOEL_GIANT',
     'Groaaargh mor-talis!',
     '', // Gortoel's feral giant roar
-    2.55
+    1.94
   ),
   vo_21_ealoseum_found_a_way: createVoiceLine(
     'vo_21_ealoseum_found_a_way',
     'EALOSEUM_KING',
     'Ille viam invenit, nonne?',
     "He's found a way, hasn't he?",
-    2.45
+    2.25
   ),
   vo_22_siris_who_imprisoned: createVoiceLine(
     'vo_22_siris_who_imprisoned',
     'SIRIS_DESCENDANT',
     'Quis es tu? Cur hic clausus es?',
     'Who are you? Why are you imprisoned here?',
-    2.75
+    3.52
   ),
   vo_23_ealoseum_puppet_truly_die: createVoiceLine(
     'vo_23_ealoseum_puppet_truly_die',
     'EALOSEUM_KING',
     'Gladia quam tenes — scisne quid significet? Quid possit? Non... video te tantum pupam esse. Veni igitur — tempus est uni nostrum vere morire.',
     "The blade you hold - do you know what it means? What it's capable of? No - I see you are merely a puppet. Come then — it is time for one of us to truly die.",
-    11.6
+    6.85
   ),
 
   // Scene 8: The Rebirth Chamber - Zero Mech & Verbatim Archarin Twist Monologue
@@ -386,70 +396,70 @@ export const VOICE_LINES = Object.freeze({
     'ZERO_MECH_SYNTH',
     'Systema Zero activum. Exterminare.',
     '', // Synthesized robotic servo activation tone
-    3.45
+    4.76
   ),
   vo_25_archarin_bloodline_strong: createVoiceLine(
     'vo_25_archarin_bloodline_strong',
     'ARCHARIN_BLOOD_SLAVE',
     'Heh — sanguis vere fortis crevit. Admirabilis es.',
     'Heh - the bloodline has indeed grown strong. You are most impressive.',
-    4.2
+    4.14
   ),
   vo_26_siris_wha_who: createVoiceLine(
     'vo_26_siris_wha_who',
     'SIRIS_DESCENDANT',
     'Quid... Quis es tu?',
     'Wha... Who are you?',
-    2.1
+    2.12
   ),
   vo_27_archarin_our_kin_served: createVoiceLine(
     'vo_27_archarin_our_kin_served',
     'ARCHARIN_BLOOD_SLAVE',
     'Nostra stirps Domino bene servivit. Gladiam temperavimus, et potestatem ejus probavimus occidendo Inmortes hic clausos.',
     'Our kin have served the God King well. We have tempered the Blade, and proven its power by killing the Deathless imprisoned here.',
-    9.65
+    6.3
   ),
   vo_28_siris_who_are_you_shout: createVoiceLine(
     'vo_28_siris_who_are_you_shout',
     'SIRIS_DESCENDANT',
     'QUIS ES TU!',
     'WHO ARE YOU!',
-    1.8
+    2.93
   ),
   vo_29_archarin_chose_to_serve: createVoiceLine(
     'vo_29_archarin_chose_to_serve',
     'ARCHARIN_BLOOD_SLAVE',
     'Electus fui. Optio data est. Elegi servire — gustare inmortalitatem, aperire potestatem gladiae et reddere Domino nostro.',
     'I was... chosen. Offered a choice. I chose to serve - to taste immortality, to unlock the power of the sword and return it to our Master.',
-    10.05
+    6.92
   ),
   vo_30_siris_god_king_dead: createVoiceLine(
     'vo_30_siris_god_king_dead',
     'SIRIS_DESCENDANT',
     'Dei Rex mortuus est — occisus hac ipsa gladia!',
     'The God King is dead - killed by this very blade!',
-    3.85
+    3.92
   ),
   vo_31_archarin_blind_fool: createVoiceLine(
     'vo_31_archarin_blind_fool',
     'ARCHARIN_BLOOD_SLAVE',
     'Hmph. Stultus es, caecus veritati mundi circum te.',
     'Hmph. You are a fool, blind to the truth of the world around you.',
-    4.3
+    4.15
   ),
   vo_32_archarin_master_avenge: createVoiceLine(
     'vo_32_archarin_master_avenge',
     'ARCHARIN_BLOOD_SLAVE',
     'Dominus meus... me vindicabit... Ille jam renatus est...',
     'My Master... will avenge me... He lives even now...',
-    4.75
+    2.67
   ),
   vo_33_siris_ill_be_waiting: createVoiceLine(
     'vo_33_siris_ill_be_waiting',
     'SIRIS_DESCENDANT',
     'Dic illi... ego exspectabo.',
     "Tell him I'll be waiting.",
-    2.6
+    2.0
   )
 });
 
@@ -1372,8 +1382,9 @@ export function selectThroneConfrontationCutscene({ godKingKills = 0, equippedWe
 }
 
 export const VOICE_LINES_CATALOG = Object.freeze({
-  schemaVersion: '1.0.0',
-  language: 'Pangean (Chair Entertainment 2010 Romance-Latin Phonetic Conlang)',
+  schemaVersion: '1.1.0',
+  defaultSpokenLanguage: 'en',
+  language: 'English (Dramatic Campaign Voiceover with Canonical Pangean Lore)',
   canonicalOath: {
     pangean: 'Padre, vego vonzé.',
     english: 'Father, I will avenge you.',

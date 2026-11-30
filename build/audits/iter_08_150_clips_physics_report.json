@@ -12,9 +12,9 @@
     "minHeavyTorqueDeg": 57.11,
     "failures": []
   },
-  "globalWorstFootY": -0.0075,
+  "globalWorstFootY": -0.0093,
   "globalWorstLoopSeamQ": 0.0,
-  "globalWorstOmegaRadS": 29.778,
+  "globalWorstOmegaRadS": 29.795,
   "globalMinHeavyTorqueDeg": 30.79,
   "failureCount": 0,
   "failures": [],
@@ -644,85 +644,85 @@
     },
     "Slash_L2R": {
       "duration": 1.02,
-      "maxOmegaRadS": 28.722,
-      "minFootY": -0.0051,
+      "maxOmegaRadS": 28.593,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_R2L": {
       "duration": 1.02,
-      "maxOmegaRadS": 19.225,
-      "minFootY": -0.005,
+      "maxOmegaRadS": 26.189,
+      "minFootY": -0.0052,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_U2D": {
       "duration": 1.02,
-      "maxOmegaRadS": 26.558,
-      "minFootY": -0.005,
+      "maxOmegaRadS": 29.296,
+      "minFootY": -0.0052,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_D2U": {
       "duration": 1.02,
-      "maxOmegaRadS": 29.209,
-      "minFootY": -0.0051,
+      "maxOmegaRadS": 29.724,
+      "minFootY": -0.0046,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_UL2DR": {
       "duration": 1.02,
-      "maxOmegaRadS": 22.685,
-      "minFootY": -0.0051,
+      "maxOmegaRadS": 26.261,
+      "minFootY": -0.0048,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_Diag_UL2DR": {
       "duration": 1.02,
-      "maxOmegaRadS": 22.685,
-      "minFootY": -0.0051,
+      "maxOmegaRadS": 26.261,
+      "minFootY": -0.0048,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_UR2DL": {
       "duration": 1.02,
-      "maxOmegaRadS": 22.442,
+      "maxOmegaRadS": 26.276,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_Diag_UR2DL": {
       "duration": 1.02,
-      "maxOmegaRadS": 22.442,
+      "maxOmegaRadS": 26.276,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_DL2UR": {
       "duration": 1.02,
-      "maxOmegaRadS": 28.969,
-      "minFootY": -0.0049,
+      "maxOmegaRadS": 28.793,
+      "minFootY": -0.0053,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_Diag_DL2UR": {
       "duration": 1.02,
-      "maxOmegaRadS": 28.969,
-      "minFootY": -0.0049,
+      "maxOmegaRadS": 28.793,
+      "minFootY": -0.0053,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_DR2UL": {
       "duration": 1.02,
-      "maxOmegaRadS": 18.983,
-      "minFootY": -0.0051,
+      "maxOmegaRadS": 29.385,
+      "minFootY": -0.0048,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_Diag_DR2UL": {
       "duration": 1.02,
-      "maxOmegaRadS": 18.983,
-      "minFootY": -0.0051,
+      "maxOmegaRadS": 29.385,
+      "minFootY": -0.0048,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
@@ -840,57 +840,57 @@
     },
     "Parry_R": {
       "duration": 0.76,
-      "maxOmegaRadS": 29.685,
+      "maxOmegaRadS": 29.587,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_UR": {
       "duration": 0.76,
-      "maxOmegaRadS": 29.542,
-      "minFootY": -0.005,
+      "maxOmegaRadS": 29.511,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_U": {
       "duration": 0.76,
-      "maxOmegaRadS": 29.616,
-      "minFootY": -0.005,
+      "maxOmegaRadS": 29.617,
+      "minFootY": -0.0048,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_UL": {
       "duration": 0.76,
-      "maxOmegaRadS": 28.282,
-      "minFootY": -0.005,
+      "maxOmegaRadS": 23.688,
+      "minFootY": -0.0052,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_L": {
       "duration": 0.76,
-      "maxOmegaRadS": 24.724,
+      "maxOmegaRadS": 24.805,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_DL": {
       "duration": 0.76,
-      "maxOmegaRadS": 25.084,
+      "maxOmegaRadS": 24.742,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_D": {
       "duration": 0.76,
-      "maxOmegaRadS": 29.451,
-      "minFootY": -0.005,
+      "maxOmegaRadS": 27.077,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Parry_DR": {
       "duration": 0.76,
-      "maxOmegaRadS": 29.146,
-      "minFootY": -0.005,
+      "maxOmegaRadS": 29.422,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
@@ -1078,14 +1078,14 @@
     },
     "Dual_Flurry_L2R": {
       "duration": 1.18,
-      "maxOmegaRadS": 29.171,
+      "maxOmegaRadS": 28.923,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Dual_Flurry_R2L": {
       "duration": 1.18,
-      "maxOmegaRadS": 29.025,
+      "maxOmegaRadS": 28.035,
       "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
