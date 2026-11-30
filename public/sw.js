@@ -12,7 +12,7 @@
  *     cached ArrayBuffers — mandatory for iOS Safari / WebKit `.m4a` audio decoding when offline!
  */
 
-const CACHE_NAME = "infinity-blade-ib1-pwa-v36";
+const CACHE_NAME = "infinity-blade-ib1-pwa-v37";
 const LEGACY_CACHE_NAMES = [
   "infinity-blade-ib1-pwa-v1",
   "infinity-blade-ib1-pwa-v2",
@@ -126,10 +126,25 @@ const CORE_SHELL_ASSETS = [
 
 const IMMUTABLE_BINARY_EXT_RE = /\.(glb|webp|png|jpg|jpeg|m4a|wav)$/i;
 
+function getScopeBaseUrl() {
+  const regScope = self.registration && self.registration.scope;
+  if (regScope) {
+    const s = String(regScope);
+    return s.endsWith("/") ? s : `${s}/`;
+  }
+  return new URL("./", self.location.href).href;
+}
+
+function getScopePath() {
+  const p = new URL(getScopeBaseUrl()).pathname || "/";
+  return p.endsWith("/") ? p : `${p}/`;
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
+      const scopeBase = getScopeBaseUrl();
       let cursor = 0;
       const workerCount = Math.min(6, CORE_SHELL_ASSETS.length);
       await Promise.all(
@@ -138,9 +153,10 @@ self.addEventListener("install", (event) => {
             const url = CORE_SHELL_ASSETS[cursor++];
             if (!url) break;
             try {
-              const resp = await fetch(url, { cache: "no-cache" });
+              const targetUrl = new URL(url, scopeBase).href;
+              const resp = await fetch(targetUrl, { cache: "no-cache" });
               if (resp && resp.ok && resp.status === 200) {
-                await cache.put(url, resp);
+                await cache.put(targetUrl, resp);
               }
             } catch {
               // Ignore transient shell pre-cache error; runtime fetch still caches on demand
@@ -250,12 +266,22 @@ function normalizeSwAssetPath(urlObjOrStr) {
   if (qIdx >= 0) pathname = pathname.slice(0, qIdx);
   const hIdx = pathname.indexOf("#");
   if (hIdx >= 0) pathname = pathname.slice(0, hIdx);
-  pathname = pathname.replace(/^(\.\/)+/, "").replace(/^\/+/, "");
-  const assetsIdx = pathname.indexOf("assets/");
-  if (assetsIdx > 0) {
-    pathname = pathname.slice(assetsIdx);
+
+  const scopePath = getScopePath();
+  let rel = "";
+  if (pathname.startsWith(scopePath)) {
+    rel = pathname.slice(scopePath.length);
+  } else if (scopePath !== "/" && pathname === scopePath.slice(0, -1)) {
+    rel = "";
+  } else {
+    rel = pathname;
   }
-  return pathname;
+  rel = rel.replace(/^(\.\/)+/, "").replace(/^\/+/, "");
+  const assetsIdx = rel.indexOf("assets/");
+  if (assetsIdx > 0) {
+    rel = rel.slice(assetsIdx);
+  }
+  return rel;
 }
 
 function inferAssetMime(normPath, recMime) {
@@ -509,10 +535,13 @@ async function fetchWithTimeout(reqOrUrl, timeoutMs = SHELL_FETCH_TIMEOUT_MS, in
   }
 }
 
-async function matchInCache(cache, req, url) {
+async function matchInCache(cache, req, url, relPath = "") {
+  const scopeBase = getScopeBaseUrl();
+  const scopeResolved = new URL(relPath ? `./${relPath}` : "./", scopeBase).href;
   return (
     (await cache.match(req)) ||
     (await cache.match(req.url)) ||
+    (await cache.match(scopeResolved)) ||
     (await cache.match(url.pathname)) ||
     (await cache.match(`.${url.pathname}`))
   );
@@ -531,9 +560,15 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const scopePath = getScopePath();
+  const normPath = normalizeSwAssetPath(url);
+
   if (
     req.method === "POST" &&
-    (url.pathname === "/__ib_telemetry" || url.pathname.startsWith("/__ib_telemetry/"))
+    (normPath === "__ib_telemetry" ||
+      normPath.startsWith("__ib_telemetry/") ||
+      url.pathname === "/__ib_telemetry" ||
+      url.pathname.startsWith("/__ib_telemetry/"))
   ) {
     event.respondWith(
       (async () => {
@@ -552,15 +587,21 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (req.method !== "GET") return;
+  if (
+    scopePath !== "/" &&
+    !url.pathname.startsWith(scopePath) &&
+    url.pathname !== scopePath.slice(0, -1)
+  ) {
+    return;
+  }
 
   const isRange = req.headers.has("range");
-  const normPath = normalizeSwAssetPath(url);
   const isAssetPackRequest =
     normPath.startsWith("assets/") && normPath !== "assets/asset_manifest.json";
 
   event.respondWith(
     (async () => {
-      // 1. Unified On-Device Asset Pipeline (`/assets/*` EXCEPT `assets/asset_manifest.json`):
+      // 1. Unified On-Device Asset Pipeline (`assets/*` EXCEPT `assets/asset_manifest.json`):
       //    IndexedDB (`assets` || legacy `blobs` in 1 readonly tx) -> CacheStorage (0 bg fetch!) -> Network
       if (isAssetPackRequest) {
         const idbRec = await readAssetRecordFromIdb(normPath);
@@ -570,7 +611,7 @@ self.addEventListener("fetch", (event) => {
         }
 
         const cache = await caches.open(CACHE_NAME);
-        const cachedResp = await matchInCache(cache, req, url);
+        const cachedResp = await matchInCache(cache, req, url, normPath);
         if (cachedResp) {
           if (isRange && cachedResp.status === 200) {
             return buildRangeResponse(req, cachedResp.clone(), normPath);
@@ -604,10 +645,10 @@ self.addEventListener("fetch", (event) => {
 
       // 2. Shell & Manifest Requests (`navigate`, `/`, `index.html`, `.js`, `.mjs`, `.css`, `manifest.*`, `assets/asset_manifest.json`):
       //    Network-first with 1600ms AbortController timeout -> immediate CacheStorage / IDB meta fallback
-      //    (plus short blackhole cooldown so cascading ES module imports don't each stall 1600ms on a dead cellular socket!).
       const cache = await caches.open(CACHE_NAME);
+      const scopeBase = getScopeBaseUrl();
       const resolveCachedShellOrManifest = async () => {
-        const hit = await matchInCache(cache, req, url);
+        const hit = await matchInCache(cache, req, url, normPath);
         if (hit) return hit;
         if (normPath === "assets/asset_manifest.json") {
           const idbManifest = await readCachedManifestFromIdb();
@@ -619,7 +660,11 @@ self.addEventListener("fetch", (event) => {
           }
         }
         if (req.mode === "navigate") {
-          const cachedIndex = (await cache.match("./index.html")) || (await cache.match("./"));
+          const cachedIndex =
+            (await cache.match(new URL("./index.html", scopeBase).href)) ||
+            (await cache.match(new URL("./", scopeBase).href)) ||
+            (await cache.match("./index.html")) ||
+            (await cache.match("./"));
           if (cachedIndex) return cachedIndex;
         }
         return null;
@@ -659,12 +704,14 @@ self.addEventListener("message", (event) => {
     event.waitUntil(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
+        const scopeBase = getScopeBaseUrl();
         let cachedCount = 0;
         for (const u of data.urls) {
-          const existing = await cache.match(u);
+          const targetUrl = new URL(u, scopeBase).href;
+          const existing = await cache.match(targetUrl);
           if (!existing) {
             try {
-              const r = await fetchFullAndCache(cache, u);
+              const r = await fetchFullAndCache(cache, targetUrl);
               if (r && r.ok) cachedCount += 1;
             } catch {
               // Ignore individual offline misses

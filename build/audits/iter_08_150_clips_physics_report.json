@@ -1,10 +1,10 @@
 {
-  "sharedClipCount": 176,
+  "sharedClipCount": 184,
   "characterGlbCount": 37,
-  "totalAnimationsAudited": 2795,
+  "totalAnimationsAudited": 3099,
   "sharedSummary": {
     "file": "forge_shared_clips.glb",
-    "clipCount": 176,
+    "clipCount": 184,
     "worstFootY": -0.0062,
     "worstLoopSeamQ": 0.0,
     "worstLoopSeamT": 0.0,
@@ -14,7 +14,7 @@
   },
   "globalWorstFootY": -0.0075,
   "globalWorstLoopSeamQ": 0.0,
-  "globalWorstOmegaRadS": 29.792,
+  "globalWorstOmegaRadS": 29.778,
   "globalMinHeavyTorqueDeg": 30.79,
   "failureCount": 0,
   "failures": [],
@@ -644,7 +644,7 @@
     },
     "Slash_L2R": {
       "duration": 1.02,
-      "maxOmegaRadS": 27.518,
+      "maxOmegaRadS": 28.722,
       "minFootY": -0.0051,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
@@ -665,7 +665,7 @@
     },
     "Slash_D2U": {
       "duration": 1.02,
-      "maxOmegaRadS": 29.584,
+      "maxOmegaRadS": 29.209,
       "minFootY": -0.0051,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
@@ -700,29 +700,29 @@
     },
     "Slash_DL2UR": {
       "duration": 1.02,
-      "maxOmegaRadS": 29.343,
-      "minFootY": -0.0051,
+      "maxOmegaRadS": 28.969,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_Diag_DL2UR": {
       "duration": 1.02,
-      "maxOmegaRadS": 29.343,
-      "minFootY": -0.0051,
+      "maxOmegaRadS": 28.969,
+      "minFootY": -0.0049,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_DR2UL": {
       "duration": 1.02,
       "maxOmegaRadS": 18.983,
-      "minFootY": -0.005,
+      "minFootY": -0.0051,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
     "Slash_Diag_DR2UL": {
       "duration": 1.02,
       "maxOmegaRadS": 18.983,
-      "minFootY": -0.005,
+      "minFootY": -0.0051,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },
@@ -835,6 +835,62 @@
       "duration": 0.9,
       "maxOmegaRadS": 7.004,
       "minFootY": 0.0,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Parry_R": {
+      "duration": 0.76,
+      "maxOmegaRadS": 29.685,
+      "minFootY": -0.005,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Parry_UR": {
+      "duration": 0.76,
+      "maxOmegaRadS": 29.542,
+      "minFootY": -0.005,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Parry_U": {
+      "duration": 0.76,
+      "maxOmegaRadS": 29.616,
+      "minFootY": -0.005,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Parry_UL": {
+      "duration": 0.76,
+      "maxOmegaRadS": 28.282,
+      "minFootY": -0.005,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Parry_L": {
+      "duration": 0.76,
+      "maxOmegaRadS": 24.724,
+      "minFootY": -0.005,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Parry_DL": {
+      "duration": 0.76,
+      "maxOmegaRadS": 25.084,
+      "minFootY": -0.005,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Parry_D": {
+      "duration": 0.76,
+      "maxOmegaRadS": 29.451,
+      "minFootY": -0.005,
+      "loopSeamQ": null,
+      "heavySpineTorqueDeg": null
+    },
+    "Parry_DR": {
+      "duration": 0.76,
+      "maxOmegaRadS": 29.146,
+      "minFootY": -0.005,
       "loopSeamQ": null,
       "heavySpineTorqueDeg": null
     },

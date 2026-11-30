@@ -18,12 +18,12 @@
   "gate1_httpsServiceWorkerAndInstall": {
     "sw": {
       "supported": true,
-      "scope": "https://127.0.0.1:54828/",
+      "scope": "https://127.0.0.1:53689/",
       "activeState": "activated",
       "hasController": true,
-      "controllerScriptURL": "https://127.0.0.1:54828/sw.js",
+      "controllerScriptURL": "https://127.0.0.1:53689/sw.js",
       "cacheKeys": [
-        "infinity-blade-ib1-pwa-v36"
+        "infinity-blade-ib1-pwa-v37"
       ]
     },
     "installStatus": {
@@ -34,16 +34,37 @@
       "isFullyInstalled": true,
       "installedFiles": 538,
       "totalFiles": 538,
-      "installedBytes": 400944474,
-      "totalBytes": 400944474,
+      "installedBytes": 406559148,
+      "totalBytes": 406559148,
       "percent": 100,
-      "packVersion": "ib1-ondevice-e9aa5c3865f0",
+      "packVersion": "ib1-ondevice-b93ff1425d90",
       "deviceHits": 0,
       "networkFetches": 48
     },
-    "installTotalMiB": 382.4,
-    "installElapsedSec": 1.11,
+    "installTotalMiB": 387.7,
+    "installElapsedSec": 1.42,
     "telemetryVerified": true
+  },
+  "gate2b_loadingAndExplorationFreeScan": {
+    "loadingScreenActive": {
+      "isVisibleApi": true,
+      "domMounted": true,
+      "dataVisible": "true",
+      "display": "flex",
+      "titleText": "THE CITADEL \u2014 PREPARING DUEL",
+      "pctText": "68%",
+      "progressPct": 68
+    },
+    "explorationFreeScan": {
+      "foundPanLayer": true,
+      "loadingVisibleAfterSettle": false,
+      "sameNode": true,
+      "yawBefore": 0,
+      "yawAfter": 33.6,
+      "deltaYaw": 33.6,
+      "phaseAfterDrag": "EXPLORATION",
+      "transitionLockAfterDrag": false
+    }
   },
   "gate2_vramByteBudget": {
     "peakTotalMB": 127.188,
@@ -103,7 +124,7 @@
         "pooledUniqueTextures": 47,
         "totalPoolRefs": 81,
         "maxRenderPixels": 1250000,
-        "prologueCutsceneToCombatMs": 11,
+        "prologueCutsceneToCombatMs": 10,
         "programsBeforeFlash": 83,
         "programsAfterFlash": 83,
         "programsCompiledOnFlashDelta": 0
@@ -283,8 +304,8 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2653,
-      "stdLum": 0.2007,
+      "meanLum": 0.2661,
+      "stdLum": 0.2006,
       "step": "Landscape_1"
     },
     {
@@ -321,8 +342,8 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2649,
-      "stdLum": 0.2005,
+      "meanLum": 0.2633,
+      "stdLum": 0.2001,
       "step": "Landscape_2"
     }
   ],
@@ -330,7 +351,7 @@
     "explorationNode11": {
       "supported": true,
       "lostObserved": true,
-      "recoveryMs": 1021,
+      "recoveryMs": 1067,
       "phase": "EXPLORATION",
       "hasArena": true,
       "hasSiris": true,
@@ -343,13 +364,13 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2645,
-      "stdLum": 0.1768
+      "meanLum": 0.2643,
+      "stdLum": 0.1771
     },
     "combatNode11": {
       "supported": true,
       "lostObserved": true,
-      "recoveryMs": 991,
+      "recoveryMs": 1009,
       "phase": "COMBAT",
       "hasArena": true,
       "hasSiris": true,
@@ -365,12 +386,12 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2715,
+      "meanLum": 0.2716,
       "stdLum": 0.2049
     }
   },
   "gate5_blackholeCellularReload": {
-    "reloadAndStoryElapsedSec": 2.764,
+    "reloadAndStoryElapsedSec": 2.815,
     "blackholeAcceptedConnections": 2,
     "blackholeTlsHandshakes": 2,
     "blackholeRequestsSeen": [
@@ -391,12 +412,12 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2144,
-      "stdLum": 0.1379
+      "meanLum": 0.2125,
+      "stdLum": 0.1378
     },
     "audio206AndDecode": {
       "rangeStatus": 206,
-      "contentRange": "bytes 0-4095/71442",
+      "contentRange": "bytes 0-4095/69284",
       "rangeSliceBytes": 4096,
       "voDecodedSec": 2.74,
       "musicDecodedSec": 25.87

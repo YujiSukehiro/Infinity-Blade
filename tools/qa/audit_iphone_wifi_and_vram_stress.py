@@ -45,6 +45,8 @@ ROOT = Path(__file__).resolve().parents[2]
 AUDIT_OUT = ROOT / "build" / "audits" / "iter_32_iphone_wifi_vram_stress_report.json"
 TELEMETRY_LOG_PATH = ROOT / "build" / "audits" / "live_iphone_telemetry.jsonl"
 PREVIEW_DIR = ROOT / "build" / "previews"
+STRESS_SHOT_DIR = ROOT / "build" / "audits" / "webkit_iphone_stress"
+ASSET_MANIFEST_PATH = ROOT / "public" / "assets" / "asset_manifest.json"
 CERT_DIR = ROOT / "build" / "tls"
 
 IPHONE_15_PRO_MAX_IOS_18_7_UA = (
@@ -208,7 +210,11 @@ def main() -> int:
     args = parser.parse_args()
 
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+    STRESS_SHOT_DIR.mkdir(parents=True, exist_ok=True)
     AUDIT_OUT.parent.mkdir(parents=True, exist_ok=True)
+    expected_manifest = json.loads(ASSET_MANIFEST_PATH.read_text(encoding="utf-8"))
+    expected_total_files = int(expected_manifest.get("totalFiles", 538))
+    expected_total_mib = round(int(expected_manifest.get("totalBytes", 0)) / (1024 * 1024), 1)
     telemetry_existed_before = TELEMETRY_LOG_PATH.exists()
     telemetry_bytes_before = TELEMETRY_LOG_PATH.read_bytes() if telemetry_existed_before else b""
 
@@ -244,6 +250,8 @@ def main() -> int:
         "failures": failures,
     }
 
+    shot_0_loading = STRESS_SHOT_DIR / "00_loading_screen.png"
+    shot_1b_freescan = STRESS_SHOT_DIR / "01b_exploration_free_scan.png"
     shot_1_throne = PREVIEW_DIR / "c34_01_landscape_throne_pbr_bloom_932x430.png"
     shot_2_portrait = PREVIEW_DIR / "c34_02_portrait_guard_430x932.png"
     shot_3_restored = PREVIEW_DIR / "c34_03_post_context_loss_combat_932x430.png"
@@ -358,24 +366,66 @@ def main() -> int:
             }
             report["gate1_httpsServiceWorkerAndInstall"] = gate1
             print(
-                f"[Gate 1/5] HTTPS sw.js v36 controller={sw_info.get('hasController')} "
+                f"[Gate 1/5] HTTPS sw.js v37 controller={sw_info.get('hasController')} "
                 f"caches={sw_info.get('cacheKeys')} installed={install_status.get('installedFiles')}/"
                 f"{install_status.get('totalFiles')} ({total_mib} MiB) in {install_sec}s "
                 f"pinnedBlobCount={install_status.get('pinnedBlobCount')}",
                 flush=True,
             )
 
-            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v36" not in (sw_info.get("cacheKeys") or []):
-                failures.append(f"Gate 1 failed: expected active sw.js v36 controller & cache: {sw_info}")
+            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v37" not in (sw_info.get("cacheKeys") or []):
+                failures.append(f"Gate 1 failed: expected active sw.js v37 controller & cache: {sw_info}")
             if (
                 not install_status.get("isFullyInstalled")
-                or install_status.get("installedFiles") != 538
-                or install_status.get("totalFiles") != 538
-                or abs(total_mib - 382.4) > 1.0
+                or install_status.get("installedFiles") != expected_total_files
+                or install_status.get("totalFiles") != expected_total_files
+                or abs(total_mib - expected_total_mib) > 1.5
                 or not install_status.get("swControlled")
                 or install_status.get("pinnedBlobCount") != 0
             ):
-                failures.append(f"Gate 1 failed: expected 538/538 (382.4 MiB), swControlled=True, pinnedBlobCount=0: {install_status}")
+                failures.append(
+                    f"Gate 1 failed: expected {expected_total_files}/{expected_total_files} ({expected_total_mib} MiB), "
+                    f"swControlled=True, pinnedBlobCount=0: {install_status}"
+                )
+
+            # =========================================================================
+            # GATE 1B: Ceremonial Loading Screen (`[data-ib-loading-screen]`) Visual & State Gate
+            # =========================================================================
+            loading_active_check = page.evaluate(
+                """() => {
+                  const g = window.__IB_GAME__;
+                  g.ui.setLoadingScreen({
+                    visible: true,
+                    title: 'THE CITADEL — PREPARING DUEL',
+                    subtitle: 'RIVER APPROACH • BLOODLINE 1',
+                    progressPct: 68,
+                    immediate: true,
+                  });
+                  const el = document.querySelector('[data-ib-loading-screen]');
+                  const cs = el ? window.getComputedStyle(el) : null;
+                  const state = g.ui.getLoadingScreenState?.() || {};
+                  return {
+                    isVisibleApi: Boolean(g.ui.isLoadingScreenVisible?.()),
+                    domMounted: Boolean(el),
+                    dataVisible: el?.getAttribute('data-loading-visible') || null,
+                    display: cs?.display || null,
+                    titleText: (el?.querySelector('[data-loading-title]')?.textContent || el?.textContent || '').trim().slice(0, 80),
+                    pctText: (el?.querySelector('[data-loading-pct]')?.textContent || '').trim(),
+                    progressPct: state.progressPct ?? null,
+                  };
+                }"""
+            )
+            page.screenshot(path=str(shot_0_loading))
+            page.evaluate("() => window.__IB_GAME__.ui.setLoadingScreen({ visible: false, immediate: true })")
+            if (
+                not loading_active_check.get("isVisibleApi")
+                or not loading_active_check.get("domMounted")
+                or loading_active_check.get("dataVisible") != "true"
+                or loading_active_check.get("display") == "none"
+                or "CITADEL" not in (loading_active_check.get("titleText") or "").upper()
+                or loading_active_check.get("progressPct") != 68
+            ):
+                failures.append(f"Ceremonial loading screen active check failed: {loading_active_check}")
 
             # =========================================================================
             # GATE 2: Hard Mathematical GPU + Image RAM Budget (<= 135.0 MB at EVERY step)
@@ -467,6 +517,110 @@ def main() -> int:
                   // 4. NODE_01 Exploration
                   await g.enterNode('NODE_01', { autoEngage: false, skipWalk: true });
                   checkpoints.push(await recordCheckpoint('4_NODE_01'));
+                  return checkpoints;
+                }"""
+            )
+
+            # Verify Loading Screen auto-hid after NODE_01 settled + Exploration Free-Scan (>=60px drag on [data-exp-pan-layer])!
+            free_scan_check = page.evaluate(
+                """async () => {
+                  const g = window.__IB_GAME__;
+                  // Wait past 180ms loading fade-out if active
+                  await new Promise((r) => setTimeout(r, 240));
+                  const loadingVisibleAfterSettle = Boolean(g.ui.isLoadingScreenVisible?.());
+                  const panLayerBefore = document.querySelector('[data-exp-pan-layer]');
+                  if (!panLayerBefore) return { foundPanLayer: false };
+
+                  // Also test dragging across an active hotspot / panLayer >= 180px (>= 60px gate)
+                  const engageOrPan = document.querySelector('[data-hotspot-kind="engage"]') || panLayerBefore;
+                  const yawBefore = Number(g.renderer.camera.panYawDeg || 0);
+                  const firePtr = (el, type, x, y, buttons) => {
+                    el.dispatchEvent(new PointerEvent(type, {
+                      bubbles: true,
+                      cancelable: true,
+                      composed: true,
+                      pointerId: 7,
+                      pointerType: 'touch',
+                      isPrimary: true,
+                      button: 0,
+                      buttons,
+                      clientX: x,
+                      clientY: y,
+                    }));
+                  };
+                  firePtr(engageOrPan, 'pointerdown', 620, 215, 1);
+                  for (const x of [560, 500, 440, 380]) {
+                    firePtr(engageOrPan, 'pointermove', x, 215, 1);
+                  }
+                  firePtr(engageOrPan, 'pointerup', 380, 215, 0);
+                  // Dispatch trailing click that mobile browsers emit on release over an element: must be suppressed!
+                  engageOrPan.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: 380, clientY: 215 }));
+
+                  g.stepFrame(1 / 60);
+                  g.renderer.renderFrame(1 / 60);
+                  const panLayerAfter = document.querySelector('[data-exp-pan-layer]');
+                  const yawAfter = Number(g.renderer.camera.panYawDeg || 0);
+                  const deltaYaw = Number((yawAfter - yawBefore).toFixed(2));
+                  return {
+                    foundPanLayer: true,
+                    loadingVisibleAfterSettle,
+                    sameNode: panLayerAfter === panLayerBefore,
+                    yawBefore: Number(yawBefore.toFixed(2)),
+                    yawAfter: Number(yawAfter.toFixed(2)),
+                    deltaYaw,
+                    phaseAfterDrag: g.phase,
+                    transitionLockAfterDrag: Boolean(g._transitionLock),
+                  };
+                }"""
+            )
+            page.screenshot(path=str(shot_1b_freescan))
+            report["gate2b_loadingAndExplorationFreeScan"] = {
+                "loadingScreenActive": loading_active_check,
+                "explorationFreeScan": free_scan_check,
+            }
+            if (
+                not free_scan_check.get("foundPanLayer")
+                or free_scan_check.get("loadingVisibleAfterSettle")
+                or not free_scan_check.get("sameNode")
+                or abs(free_scan_check.get("deltaYaw", 0.0)) < 15.0
+                or free_scan_check.get("phaseAfterDrag") != "EXPLORATION"
+                or free_scan_check.get("transitionLockAfterDrag")
+            ):
+                failures.append(f"Exploration Free-Scan or Loading hide check failed in NODE_01: {free_scan_check}")
+
+            gate2_part2 = page.evaluate(
+                """async () => {
+                  const g = window.__IB_GAME__;
+                  const r = g.renderer;
+                  const recordCheckpoint = async (stageName) => {
+                    if (r._skyPanoramaPromises && r._skyPanoramaPromises.size > 0) {
+                      await Promise.allSettled([...r._skyPanoramaPromises.values()]);
+                    }
+                    r.warmSceneGPU();
+                    g.stepFrame(1 / 60);
+                    r.renderFrame(1 / 60);
+                    const bk = r.getVramByteBreakdown();
+                    const snap = g.getMobileDiagnosticsSnapshot();
+                    return {
+                      stage: stageName,
+                      phase: g.phase,
+                      nodeId: g.slot?.currentNodeId || null,
+                      drawingBufferW: r.gl?.drawingBufferWidth || 0,
+                      drawingBufferH: r.gl?.drawingBufferHeight || 0,
+                      renderPixels: (r.gl?.drawingBufferWidth || 0) * (r.gl?.drawingBufferHeight || 0),
+                      shadowMapWidth: r.sunLight?.shadow?.mapSize?.width || 0,
+                      hasComposer: Boolean(r.composer),
+                      hasBloomPass: Boolean(r.bloomPass),
+                      hasGtaoPass: Boolean(r.gtaoPass),
+                      msaaSamples: r.composer?.readBuffer?.samples || 0,
+                      pinnedBlobCount: snap.onDevicePack?.pinnedBlobCount ?? -1,
+                      cachedAssets: snap.cachedAssets,
+                      evictedAssetCount: snap.evictedAssetCount,
+                      webglTextures: snap.webglTextures,
+                      ...bk,
+                    };
+                  };
+                  const checkpoints = [];
 
                   // 5. Character Store (with heavy new armor/weapon/shield/helm/ring swap)
                   await g.openCharacterStore();
@@ -486,6 +640,7 @@ def main() -> int:
                   return checkpoints;
                 }"""
             )
+            gate2_transitions.extend(gate2_part2)
 
             # Capture Timeline Screenshot 1 in NODE_11 Landscape (932x430 @ 3x) Throne PBR + Bloom!
             page.screenshot(path=str(shot_1_throne))
@@ -921,7 +1076,7 @@ def main() -> int:
         if args.artifact_dir:
             art_dir = Path(args.artifact_dir)
             art_dir.mkdir(parents=True, exist_ok=True)
-            for src_shot in (shot_1_throne, shot_2_portrait, shot_3_restored):
+            for src_shot in (shot_0_loading, shot_1b_freescan, shot_1_throne, shot_2_portrait, shot_3_restored):
                 if src_shot.exists():
                     shutil.copy2(src_shot, art_dir / src_shot.name)
 

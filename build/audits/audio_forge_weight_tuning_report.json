@@ -1,0 +1,1699 @@
+{
+  "pillar": "Pillar 4 \u2014 Dedicated Audio Forge (Voice + Music + SFX) & Closed-Loop Weight-Tuning A/B Report",
+  "zeroGeneralMultimodalLLMs": true,
+  "dedicatedModelsUsed": [
+    "mlx-community/Kokoro-82M-bf16",
+    "mlx-community/chatterbox-8bit + mlx-community/S3TokenizerV2 (zero-shot cloning backend)",
+    "facebook/musicgen-stereo-small",
+    "cvssp/audioldm-s-full-v2"
+  ],
+  "totalAudioAssetsRegenerated": 81,
+  "countsByCategory": {
+    "vo": 33,
+    "music": 11,
+    "sfx": 37
+  },
+  "globalPostAacMaxAbsSample": 0.877732,
+  "zeroPostAacClipping": true,
+  "totalElapsedSec": 314.93,
+  "voiceForgeAB": {
+    "model": "mlx-community/Kokoro-82M-bf16 (PyTorch 548-tensor CPU/MPS + Chatterbox-8bit zero-shot backend ready)",
+    "elapsedSec": 158.13,
+    "roleReferenceProvenance": {
+      "SIRIS_DESCENDANT": {
+        "dropInFolder": "assets_src/voices/siris/",
+        "referenceSources": [
+          {
+            "label": "cached:blaidd",
+            "weight": 1.0,
+            "f0MedianHz": 114.496,
+            "hnrDb": -0.016,
+            "spectralTiltDbPerOct": -5.254,
+            "syllablesPerSec": 4.922
+          }
+        ],
+        "targetDescriptors": {
+          "f0MedianHz": 115.323,
+          "f0IqrHz": 63.672,
+          "hnrDb": -0.016,
+          "spectralTiltDbPerOct": -5.254,
+          "bandDb4": [
+            12.0637,
+            5.7322,
+            -5.749,
+            -12.0469
+          ],
+          "syllablesPerSec": 4.922
+        }
+      },
+      "PROLOGUE_ANCESTOR": {
+        "dropInFolder": "assets_src/voices/father/",
+        "referenceSources": [
+          {
+            "label": "cached:morgan_freeman",
+            "weight": 0.6,
+            "f0MedianHz": 115.574,
+            "hnrDb": 2.643,
+            "spectralTiltDbPerOct": -9.699,
+            "syllablesPerSec": 5.477
+          },
+          {
+            "label": "cached:blaidd",
+            "weight": 0.4,
+            "f0MedianHz": 114.496,
+            "hnrDb": -0.016,
+            "spectralTiltDbPerOct": -5.254,
+            "syllablesPerSec": 4.922
+          }
+        ],
+        "targetDescriptors": {
+          "f0MedianHz": 111.214,
+          "f0IqrHz": 46.933,
+          "hnrDb": 1.579,
+          "spectralTiltDbPerOct": -7.921,
+          "bandDb4": [
+            14.4175,
+            7.8362,
+            -4.8518,
+            -17.4019
+          ],
+          "syllablesPerSec": 5.255
+        }
+      },
+      "RAIDRIAR_GOD_KING": {
+        "dropInFolder": "assets_src/voices/raidriar/",
+        "referenceSources": [
+          {
+            "label": "cached:death",
+            "weight": 1.0,
+            "f0MedianHz": 82.196,
+            "hnrDb": -1.592,
+            "spectralTiltDbPerOct": -8.744,
+            "syllablesPerSec": 6.349
+          }
+        ],
+        "targetDescriptors": {
+          "f0MedianHz": 87.588,
+          "f0IqrHz": 65.497,
+          "hnrDb": -1.592,
+          "spectralTiltDbPerOct": -8.744,
+          "bandDb4": [
+            15.488,
+            6.9751,
+            -5.6667,
+            -16.7964
+          ],
+          "syllablesPerSec": 6.349
+        }
+      },
+      "ARCHARIN_BLOOD_SLAVE": {
+        "dropInFolder": "assets_src/voices/worker/",
+        "referenceSources": [
+          {
+            "label": "cached:gandalf",
+            "weight": 0.55,
+            "f0MedianHz": 94.194,
+            "hnrDb": 0.332,
+            "spectralTiltDbPerOct": -6.862,
+            "syllablesPerSec": 5.8
+          },
+          {
+            "label": "cached:morgan_freeman",
+            "weight": 0.45,
+            "f0MedianHz": 115.574,
+            "hnrDb": 2.643,
+            "spectralTiltDbPerOct": -9.699,
+            "syllablesPerSec": 5.477
+          }
+        ],
+        "targetDescriptors": {
+          "f0MedianHz": 105.017,
+          "f0IqrHz": 33.394,
+          "hnrDb": 1.372,
+          "spectralTiltDbPerOct": -8.139,
+          "bandDb4": [
+            14.1232,
+            9.3475,
+            -5.5453,
+            -17.9255
+          ],
+          "syllablesPerSec": 5.655
+        }
+      },
+      "EALOSEUM_KING": {
+        "dropInFolder": "assets_src/voices/ealoseum/",
+        "referenceSources": [
+          {
+            "label": "cached:death",
+            "weight": 0.65,
+            "f0MedianHz": 82.196,
+            "hnrDb": -1.592,
+            "spectralTiltDbPerOct": -8.744,
+            "syllablesPerSec": 6.349
+          },
+          {
+            "label": "cached:blaidd",
+            "weight": 0.35,
+            "f0MedianHz": 114.496,
+            "hnrDb": -0.016,
+            "spectralTiltDbPerOct": -5.254,
+            "syllablesPerSec": 4.922
+          }
+        ],
+        "targetDescriptors": {
+          "f0MedianHz": 84.975,
+          "f0IqrHz": 64.858,
+          "hnrDb": -1.04,
+          "spectralTiltDbPerOct": -7.522,
+          "bandDb4": [
+            14.2895,
+            6.5401,
+            -5.6955,
+            -15.1341
+          ],
+          "syllablesPerSec": 5.85
+        }
+      },
+      "KUERO_KING": {
+        "dropInFolder": "assets_src/voices/kuero/",
+        "referenceSources": [
+          {
+            "label": "cached:john_butler",
+            "weight": 0.7,
+            "f0MedianHz": 147.084,
+            "hnrDb": 4.324,
+            "spectralTiltDbPerOct": -11.262,
+            "syllablesPerSec": 14.242
+          },
+          {
+            "label": "cached:death",
+            "weight": 0.3,
+            "f0MedianHz": 82.196,
+            "hnrDb": -1.592,
+            "spectralTiltDbPerOct": -8.744,
+            "syllablesPerSec": 6.349
+          }
+        ],
+        "targetDescriptors": {
+          "f0MedianHz": 113.528,
+          "f0IqrHz": 55.222,
+          "hnrDb": 2.549,
+          "spectralTiltDbPerOct": -10.507,
+          "bandDb4": [
+            19.2005,
+            10.7368,
+            -8.004,
+            -21.9333
+          ],
+          "syllablesPerSec": 11.874
+        }
+      },
+      "GORTOEL_GIANT": {
+        "dropInFolder": "assets_src/voices/gortoel/",
+        "referenceSources": [
+          {
+            "label": "cached:death",
+            "weight": 1.0,
+            "f0MedianHz": 82.196,
+            "hnrDb": -1.592,
+            "spectralTiltDbPerOct": -8.744,
+            "syllablesPerSec": 6.349
+          }
+        ],
+        "targetDescriptors": {
+          "f0MedianHz": 72.188,
+          "f0IqrHz": 65.497,
+          "hnrDb": -1.592,
+          "spectralTiltDbPerOct": -8.744,
+          "bandDb4": [
+            15.488,
+            6.9751,
+            -5.6667,
+            -16.7964
+          ],
+          "syllablesPerSec": 6.349
+        }
+      },
+      "ZERO_MECH_SYNTH": {
+        "dropInFolder": "assets_src/voices/zero_mech/",
+        "referenceSources": [
+          {
+            "label": "cached:blaidd",
+            "weight": 0.6,
+            "f0MedianHz": 114.496,
+            "hnrDb": -0.016,
+            "spectralTiltDbPerOct": -5.254,
+            "syllablesPerSec": 4.922
+          },
+          {
+            "label": "cached:death",
+            "weight": 0.4,
+            "f0MedianHz": 82.196,
+            "hnrDb": -1.592,
+            "spectralTiltDbPerOct": -8.744,
+            "syllablesPerSec": 6.349
+          }
+        ],
+        "targetDescriptors": {
+          "f0MedianHz": 90.809,
+          "f0IqrHz": 64.402,
+          "hnrDb": -0.646,
+          "spectralTiltDbPerOct": -6.65,
+          "bandDb4": [
+            13.4334,
+            6.2294,
+            -5.7161,
+            -13.9467
+          ],
+          "syllablesPerSec": 5.493
+        }
+      },
+      "TITAN_KNIGHT_TAUNT": {
+        "dropInFolder": "assets_src/voices/titan/",
+        "referenceSources": [
+          {
+            "label": "cached:blaidd",
+            "weight": 0.75,
+            "f0MedianHz": 114.496,
+            "hnrDb": -0.016,
+            "spectralTiltDbPerOct": -5.254,
+            "syllablesPerSec": 4.922
+          },
+          {
+            "label": "cached:death",
+            "weight": 0.25,
+            "f0MedianHz": 82.196,
+            "hnrDb": -1.592,
+            "spectralTiltDbPerOct": -8.744,
+            "syllablesPerSec": 6.349
+          }
+        ],
+        "targetDescriptors": {
+          "f0MedianHz": 97.389,
+          "f0IqrHz": 64.128,
+          "hnrDb": -0.41,
+          "spectralTiltDbPerOct": -6.127,
+          "bandDb4": [
+            12.9198,
+            6.0429,
+            -5.7284,
+            -13.2343
+          ],
+          "syllablesPerSec": 5.279
+        }
+      }
+    },
+    "perRoleWeightOptimization": {
+      "SIRIS_DESCENDANT": {
+        "trialsEvaluated": 21,
+        "winningParams": {
+          "acousticVoices": [
+            [
+              "bm_george",
+              0.46
+            ],
+            [
+              "im_nicola",
+              0.34
+            ],
+            [
+              "am_onyx",
+              0.2
+            ]
+          ],
+          "prosodyVoices": [
+            [
+              "im_nicola",
+              0.62
+            ],
+            [
+              "bm_george",
+              0.38
+            ]
+          ],
+          "timbreManifoldAlpha": 0.28,
+          "f0Scale": 0.9964,
+          "f0BiasHz": -3.0,
+          "nGain": 1.12,
+          "nBias": 0.04,
+          "formantShift": 0.98,
+          "lowChestDb": 0.16
+        },
+        "probeBaselineScore": 61.172,
+        "probeTunedScore": 82.358,
+        "probeTimbreCosineDelta": 0.0629,
+        "probeF0ErrorDeltaSemitones": 1.511
+      },
+      "PROLOGUE_ANCESTOR": {
+        "trialsEvaluated": 21,
+        "winningParams": {
+          "acousticVoices": [
+            [
+              "bm_daniel",
+              0.48
+            ],
+            [
+              "am_onyx",
+              0.28
+            ],
+            [
+              "im_nicola",
+              0.24
+            ]
+          ],
+          "prosodyVoices": [
+            [
+              "bm_daniel",
+              0.58
+            ],
+            [
+              "im_nicola",
+              0.42
+            ]
+          ],
+          "timbreManifoldAlpha": 0.28,
+          "f0Scale": 0.9328,
+          "f0BiasHz": -4.5,
+          "nGain": 1.14,
+          "nBias": 0.05,
+          "formantShift": 0.95,
+          "lowChestDb": 1.63
+        },
+        "probeBaselineScore": 63.721,
+        "probeTunedScore": 77.05,
+        "probeTimbreCosineDelta": 0.0367,
+        "probeF0ErrorDeltaSemitones": -0.446
+      },
+      "RAIDRIAR_GOD_KING": {
+        "trialsEvaluated": 21,
+        "winningParams": {
+          "acousticVoices": [
+            [
+              "am_onyx",
+              0.58
+            ],
+            [
+              "bm_george",
+              0.26
+            ],
+            [
+              "am_fenrir",
+              0.16
+            ]
+          ],
+          "prosodyVoices": [
+            [
+              "bm_george",
+              0.52
+            ],
+            [
+              "am_onyx",
+              0.48
+            ]
+          ],
+          "timbreManifoldAlpha": 0.0,
+          "f0Scale": 0.78,
+          "f0BiasHz": -6.0,
+          "nGain": 1.07,
+          "nBias": 0.06,
+          "formantShift": 0.91,
+          "lowChestDb": 2.08
+        },
+        "probeBaselineScore": 62.349,
+        "probeTunedScore": 81.622,
+        "probeTimbreCosineDelta": -0.0057,
+        "probeF0ErrorDeltaSemitones": 2.613
+      },
+      "EALOSEUM_KING": {
+        "trialsEvaluated": 21,
+        "winningParams": {
+          "acousticVoices": [
+            [
+              "am_fenrir",
+              0.56
+            ],
+            [
+              "am_onyx",
+              0.44
+            ]
+          ],
+          "prosodyVoices": [
+            [
+              "am_onyx",
+              0.55
+            ],
+            [
+              "bm_daniel",
+              0.45
+            ]
+          ],
+          "timbreManifoldAlpha": 0.28,
+          "f0Scale": 0.71,
+          "f0BiasHz": -7.5,
+          "nGain": 1.16,
+          "nBias": 0.05,
+          "formantShift": 0.88,
+          "lowChestDb": 1.41
+        },
+        "probeBaselineScore": 61.68,
+        "probeTunedScore": 61.004,
+        "probeTimbreCosineDelta": 0.0188,
+        "probeF0ErrorDeltaSemitones": -8.203
+      },
+      "KUERO_KING": {
+        "trialsEvaluated": 21,
+        "winningParams": {
+          "acousticVoices": [
+            [
+              "bm_fable",
+              0.52
+            ],
+            [
+              "bm_lewis",
+              0.28
+            ],
+            [
+              "im_nicola",
+              0.2
+            ]
+          ],
+          "prosodyVoices": [
+            [
+              "bm_fable",
+              0.65
+            ],
+            [
+              "im_nicola",
+              0.35
+            ]
+          ],
+          "timbreManifoldAlpha": 0.0,
+          "f0Scale": 0.86,
+          "f0BiasHz": -3.5,
+          "nGain": 0.94,
+          "nBias": -0.04,
+          "formantShift": 0.96,
+          "lowChestDb": 3.05
+        },
+        "probeBaselineScore": 60.713,
+        "probeTunedScore": 71.708,
+        "probeTimbreCosineDelta": -0.0226,
+        "probeF0ErrorDeltaSemitones": 0.925
+      },
+      "GORTOEL_GIANT": {
+        "trialsEvaluated": 21,
+        "winningParams": {
+          "acousticVoices": [
+            [
+              "am_onyx",
+              0.68
+            ],
+            [
+              "am_fenrir",
+              0.32
+            ]
+          ],
+          "prosodyVoices": [
+            [
+              "am_fenrir",
+              0.6
+            ],
+            [
+              "am_onyx",
+              0.4
+            ]
+          ],
+          "timbreManifoldAlpha": 0.0,
+          "f0Scale": 0.6254,
+          "f0BiasHz": -8.0,
+          "nGain": 1.22,
+          "nBias": 0.08,
+          "formantShift": 0.8,
+          "lowChestDb": 2.08
+        },
+        "probeBaselineScore": 54.166,
+        "probeTunedScore": 59.584,
+        "probeTimbreCosineDelta": -0.0246,
+        "probeF0ErrorDeltaSemitones": -8.315
+      },
+      "ZERO_MECH_SYNTH": {
+        "trialsEvaluated": 21,
+        "winningParams": {
+          "acousticVoices": [
+            [
+              "am_michael",
+              0.52
+            ],
+            [
+              "am_onyx",
+              0.48
+            ]
+          ],
+          "prosodyVoices": [
+            [
+              "am_michael",
+              0.7
+            ],
+            [
+              "bm_daniel",
+              0.3
+            ]
+          ],
+          "timbreManifoldAlpha": 0.0,
+          "f0Scale": 0.78,
+          "f0BiasHz": -5.0,
+          "nGain": 1.12,
+          "nBias": 0.05,
+          "formantShift": 0.93,
+          "lowChestDb": 0.93
+        },
+        "probeBaselineScore": 64.87,
+        "probeTunedScore": 82.553,
+        "probeTimbreCosineDelta": 0.0307,
+        "probeF0ErrorDeltaSemitones": 1.78
+      },
+      "ARCHARIN_BLOOD_SLAVE": {
+        "trialsEvaluated": 21,
+        "winningParams": {
+          "acousticVoices": [
+            [
+              "bm_lewis",
+              0.46
+            ],
+            [
+              "bm_daniel",
+              0.34
+            ],
+            [
+              "im_nicola",
+              0.2
+            ]
+          ],
+          "prosodyVoices": [
+            [
+              "bm_lewis",
+              0.58
+            ],
+            [
+              "im_nicola",
+              0.42
+            ]
+          ],
+          "timbreManifoldAlpha": 0.0,
+          "f0Scale": 0.9116,
+          "f0BiasHz": -4.0,
+          "nGain": 1.01,
+          "nBias": 0.03,
+          "formantShift": 0.95,
+          "lowChestDb": 1.75
+        },
+        "probeBaselineScore": 66.351,
+        "probeTunedScore": 74.62,
+        "probeTimbreCosineDelta": 0.0075,
+        "probeF0ErrorDeltaSemitones": -1.629
+      },
+      "TITAN_KNIGHT_TAUNT": {
+        "trialsEvaluated": 21,
+        "winningParams": {
+          "acousticVoices": [
+            [
+              "am_fenrir",
+              0.48
+            ],
+            [
+              "bm_george",
+              0.3
+            ],
+            [
+              "im_nicola",
+              0.22
+            ]
+          ],
+          "prosodyVoices": [
+            [
+              "am_fenrir",
+              0.55
+            ],
+            [
+              "im_nicola",
+              0.45
+            ]
+          ],
+          "timbreManifoldAlpha": 0.0,
+          "f0Scale": 0.8374,
+          "f0BiasHz": -5.5,
+          "nGain": 1.05,
+          "nBias": 0.05,
+          "formantShift": 0.91,
+          "lowChestDb": 0.64
+        },
+        "probeBaselineScore": 66.062,
+        "probeTunedScore": 81.796,
+        "probeTimbreCosineDelta": 0.023,
+        "probeF0ErrorDeltaSemitones": 0.652
+      }
+    },
+    "untunedBaselineSummary": {
+      "lineCount": 33,
+      "meanCompositeScore": 55.584,
+      "meanTimbreCosineSim": 0.9183,
+      "meanFormantBandL1Db": 2.264,
+      "meanPitchAuthorityScore": 0.7839,
+      "meanF0SemitoneError": 1.945,
+      "meanHnrDb": 1.409,
+      "meanActiveRmsDbfs": -21.477,
+      "meanRmsErrorDb": 6.477,
+      "maxAbsSampleObserved": 0.45,
+      "totalClippedSamplesOver090": 0,
+      "minPadSec": 0.1645,
+      "maxPadSec": 2.5046,
+      "allDurationSyncValid": false
+    },
+    "weightTunedSummary": {
+      "lineCount": 33,
+      "meanCompositeScore": 76.735,
+      "meanTimbreCosineSim": 0.9197,
+      "meanFormantBandL1Db": 2.559,
+      "meanPitchAuthorityScore": 0.7826,
+      "meanF0SemitoneError": 2.17,
+      "meanHnrDb": -0.126,
+      "meanActiveRmsDbfs": -15.039,
+      "meanRmsErrorDb": 0.039,
+      "maxAbsSampleObserved": 0.877732,
+      "totalClippedSamplesOver090": 0,
+      "minPadSec": 0.1684,
+      "maxPadSec": 0.5615,
+      "allDurationSyncValid": true
+    },
+    "abImprovement": {
+      "compositeScoreDelta": 21.151,
+      "timbreCosineSimDelta": 0.0014,
+      "pitchAuthorityDelta": -0.0013,
+      "f0SemitoneErrorReduction": -0.225,
+      "rmsErrorReductionDb": 6.438,
+      "tunedWinCount": 33,
+      "totalLines": 33
+    },
+    "perLineComparison": [
+      {
+        "id": "vo_01_prologue_challenge",
+        "baselineScore": 65.714,
+        "tunedScore": 78.707,
+        "baselineTimbreCos": 0.9275,
+        "tunedTimbreCos": 0.9397,
+        "baselineF0Hz": 104.183,
+        "tunedF0Hz": 103.862,
+        "targetF0Hz": 111.214,
+        "activeRmsDbfs": -15.03,
+        "maxAbsSample": 0.692962,
+        "padSec": 0.2707
+      },
+      {
+        "id": "vo_02_prologue_sacrifice_whisper",
+        "baselineScore": 59.097,
+        "tunedScore": 80.241,
+        "baselineTimbreCos": 0.9541,
+        "tunedTimbreCos": 0.955,
+        "baselineF0Hz": 111.581,
+        "tunedF0Hz": 92.166,
+        "targetF0Hz": 87.588,
+        "activeRmsDbfs": -15.034,
+        "maxAbsSample": 0.65815,
+        "padSec": 0.2815
+      },
+      {
+        "id": "vo_03_cliff_avenge_vow",
+        "baselineScore": 65.501,
+        "tunedScore": 83.454,
+        "baselineTimbreCos": 0.8462,
+        "tunedTimbreCos": 0.9094,
+        "baselineF0Hz": 113.973,
+        "tunedF0Hz": 119.651,
+        "targetF0Hz": 115.323,
+        "activeRmsDbfs": -15.02,
+        "maxAbsSample": 0.648276,
+        "padSec": 0.3693
+      },
+      {
+        "id": "vo_04_titan_taunt_lamb",
+        "baselineScore": 61.277,
+        "tunedScore": 82.93,
+        "baselineTimbreCos": 0.9473,
+        "tunedTimbreCos": 0.943,
+        "baselineF0Hz": 108.487,
+        "tunedF0Hz": 97.781,
+        "targetF0Hz": 97.389,
+        "activeRmsDbfs": -15.041,
+        "maxAbsSample": 0.688511,
+        "padSec": 0.2614
+      },
+      {
+        "id": "vo_05_titan_taunt_stones",
+        "baselineScore": 62.92,
+        "tunedScore": 79.54,
+        "baselineTimbreCos": 0.888,
+        "tunedTimbreCos": 0.9004,
+        "baselineF0Hz": 108.09,
+        "tunedF0Hz": 93.91,
+        "targetF0Hz": 97.389,
+        "activeRmsDbfs": -15.061,
+        "maxAbsSample": 0.796978,
+        "padSec": 0.2527
+      },
+      {
+        "id": "vo_06_titan_taunt_mortal",
+        "baselineScore": 60.886,
+        "tunedScore": 79.364,
+        "baselineTimbreCos": 0.8957,
+        "tunedTimbreCos": 0.9223,
+        "baselineF0Hz": 112.827,
+        "tunedF0Hz": 103.998,
+        "targetF0Hz": 97.389,
+        "activeRmsDbfs": -15.044,
+        "maxAbsSample": 0.700147,
+        "padSec": 0.2239
+      },
+      {
+        "id": "vo_07_titan_taunt_die",
+        "baselineScore": 64.933,
+        "tunedScore": 75.763,
+        "baselineTimbreCos": 0.9222,
+        "tunedTimbreCos": 0.9327,
+        "baselineF0Hz": 106.523,
+        "tunedF0Hz": 113.481,
+        "targetF0Hz": 97.389,
+        "activeRmsDbfs": -15.048,
+        "maxAbsSample": 0.73038,
+        "padSec": 0.2365
+      },
+      {
+        "id": "vo_08_raidriar_cycle",
+        "baselineScore": 48.076,
+        "tunedScore": 76.021,
+        "baselineTimbreCos": 0.8954,
+        "tunedTimbreCos": 0.8755,
+        "baselineF0Hz": 100.959,
+        "tunedF0Hz": 96.798,
+        "targetF0Hz": 87.588,
+        "activeRmsDbfs": -15.037,
+        "maxAbsSample": 0.670059,
+        "padSec": 0.3007
+      },
+      {
+        "id": "vo_09_siris_reign_ends",
+        "baselineScore": 63.179,
+        "tunedScore": 83.824,
+        "baselineTimbreCos": 0.8889,
+        "tunedTimbreCos": 0.9227,
+        "baselineF0Hz": 110.763,
+        "tunedF0Hz": 116.092,
+        "targetF0Hz": 115.323,
+        "activeRmsDbfs": -15.019,
+        "maxAbsSample": 0.644344,
+        "padSec": 0.2434
+      },
+      {
+        "id": "vo_10_raidriar_kill_a_god",
+        "baselineScore": 44.021,
+        "tunedScore": 73.924,
+        "baselineTimbreCos": 0.8973,
+        "tunedTimbreCos": 0.8595,
+        "baselineF0Hz": 106.866,
+        "tunedF0Hz": 100.016,
+        "targetF0Hz": 87.588,
+        "activeRmsDbfs": -15.043,
+        "maxAbsSample": 0.658884,
+        "padSec": 0.278
+      },
+      {
+        "id": "vo_11_siris_how_killed_you",
+        "baselineScore": 66.06,
+        "tunedScore": 81.884,
+        "baselineTimbreCos": 0.8885,
+        "tunedTimbreCos": 0.932,
+        "baselineF0Hz": 114.82,
+        "tunedF0Hz": 123.294,
+        "targetF0Hz": 115.323,
+        "activeRmsDbfs": -15.001,
+        "maxAbsSample": 0.819487,
+        "padSec": 0.3449
+      },
+      {
+        "id": "vo_12_raidriar_death_cannot_hold",
+        "baselineScore": 48.999,
+        "tunedScore": 77.249,
+        "baselineTimbreCos": 0.8989,
+        "tunedTimbreCos": 0.9022,
+        "baselineF0Hz": 97.089,
+        "tunedF0Hz": 95.047,
+        "targetF0Hz": 87.588,
+        "activeRmsDbfs": -15.034,
+        "maxAbsSample": 0.695121,
+        "padSec": 0.1724
+      },
+      {
+        "id": "vo_13_raidriar_ancestors_end",
+        "baselineScore": 49.88,
+        "tunedScore": 78.437,
+        "baselineTimbreCos": 0.9254,
+        "tunedTimbreCos": 0.9199,
+        "baselineF0Hz": 96.034,
+        "tunedF0Hz": 94.525,
+        "targetF0Hz": 87.588,
+        "activeRmsDbfs": -15.03,
+        "maxAbsSample": 0.852743,
+        "padSec": 0.2558
+      },
+      {
+        "id": "vo_14_raidriar_join_me_offer",
+        "baselineScore": 49.269,
+        "tunedScore": 79.074,
+        "baselineTimbreCos": 0.9372,
+        "tunedTimbreCos": 0.9104,
+        "baselineF0Hz": 97.16,
+        "tunedF0Hz": 91.616,
+        "targetF0Hz": 87.588,
+        "activeRmsDbfs": -15.039,
+        "maxAbsSample": 0.666691,
+        "padSec": 0.1855
+      },
+      {
+        "id": "vo_15_raidriar_ending_a_champion",
+        "baselineScore": 52.002,
+        "tunedScore": 78.852,
+        "baselineTimbreCos": 0.9031,
+        "tunedTimbreCos": 0.8925,
+        "baselineF0Hz": 88.423,
+        "tunedF0Hz": 85.137,
+        "targetF0Hz": 87.588,
+        "activeRmsDbfs": -15.03,
+        "maxAbsSample": 0.877732,
+        "padSec": 0.2374
+      },
+      {
+        "id": "vo_16_siris_refuse_join",
+        "baselineScore": 61.549,
+        "tunedScore": 80.988,
+        "baselineTimbreCos": 0.9334,
+        "tunedTimbreCos": 0.9297,
+        "baselineF0Hz": 108.966,
+        "tunedF0Hz": 118.969,
+        "targetF0Hz": 115.323,
+        "activeRmsDbfs": -15.033,
+        "maxAbsSample": 0.807434,
+        "padSec": 0.2515
+      },
+      {
+        "id": "vo_17_raidriar_then_die",
+        "baselineScore": 41.316,
+        "tunedScore": 75.202,
+        "baselineTimbreCos": 0.9003,
+        "tunedTimbreCos": 0.8858,
+        "baselineF0Hz": 113.395,
+        "tunedF0Hz": 100.267,
+        "targetF0Hz": 87.588,
+        "activeRmsDbfs": -15.037,
+        "maxAbsSample": 0.664869,
+        "padSec": 0.2086
+      },
+      {
+        "id": "vo_18_raidriar_victor_spoils",
+        "baselineScore": 47.715,
+        "tunedScore": 79.388,
+        "baselineTimbreCos": 0.9453,
+        "tunedTimbreCos": 0.9283,
+        "baselineF0Hz": 100.456,
+        "tunedF0Hz": 92.694,
+        "targetF0Hz": 87.588,
+        "activeRmsDbfs": -15.029,
+        "maxAbsSample": 0.673015,
+        "padSec": 0.2404
+      },
+      {
+        "id": "vo_19_kuero_warcry",
+        "baselineScore": 63.469,
+        "tunedScore": 69.489,
+        "baselineTimbreCos": 0.9469,
+        "tunedTimbreCos": 0.8724,
+        "baselineF0Hz": 107.797,
+        "tunedF0Hz": 106.196,
+        "targetF0Hz": 113.528,
+        "activeRmsDbfs": -15.052,
+        "maxAbsSample": 0.677342,
+        "padSec": 0.2703
+      },
+      {
+        "id": "vo_20_gortoel_roar",
+        "baselineScore": 34.536,
+        "tunedScore": 62.412,
+        "baselineTimbreCos": 0.9583,
+        "tunedTimbreCos": 0.9439,
+        "baselineF0Hz": 114.778,
+        "tunedF0Hz": 125.282,
+        "targetF0Hz": 72.188,
+        "activeRmsDbfs": -15.036,
+        "maxAbsSample": 0.654772,
+        "padSec": 0.5615
+      },
+      {
+        "id": "vo_21_ealoseum_found_a_way",
+        "baselineScore": 56.854,
+        "tunedScore": 60.792,
+        "baselineTimbreCos": 0.9317,
+        "tunedTimbreCos": 0.9376,
+        "baselineF0Hz": 108.797,
+        "tunedF0Hz": 173.496,
+        "targetF0Hz": 84.975,
+        "activeRmsDbfs": -15.077,
+        "maxAbsSample": 0.753012,
+        "padSec": 0.1684
+      },
+      {
+        "id": "vo_22_siris_who_imprisoned",
+        "baselineScore": 60.718,
+        "tunedScore": 83.253,
+        "baselineTimbreCos": 0.9294,
+        "tunedTimbreCos": 0.9231,
+        "baselineF0Hz": 104.705,
+        "tunedF0Hz": 116.792,
+        "targetF0Hz": 115.323,
+        "activeRmsDbfs": -15.033,
+        "maxAbsSample": 0.657161,
+        "padSec": 0.289
+      },
+      {
+        "id": "vo_23_ealoseum_puppet_truly_die",
+        "baselineScore": 53.73,
+        "tunedScore": 58.428,
+        "baselineTimbreCos": 0.9522,
+        "tunedTimbreCos": 0.9094,
+        "baselineF0Hz": 86.716,
+        "tunedF0Hz": 171.528,
+        "targetF0Hz": 84.975,
+        "activeRmsDbfs": -15.049,
+        "maxAbsSample": 0.775818,
+        "padSec": 0.28
+      },
+      {
+        "id": "vo_24_zeromech_engage",
+        "baselineScore": 64.148,
+        "tunedScore": 80.28,
+        "baselineTimbreCos": 0.9413,
+        "tunedTimbreCos": 0.9711,
+        "baselineF0Hz": 100.299,
+        "tunedF0Hz": 94.943,
+        "targetF0Hz": 90.809,
+        "activeRmsDbfs": -15.065,
+        "maxAbsSample": 0.79851,
+        "padSec": 0.25
+      },
+      {
+        "id": "vo_25_archarin_bloodline_strong",
+        "baselineScore": 52.229,
+        "tunedScore": 74.954,
+        "baselineTimbreCos": 0.9669,
+        "tunedTimbreCos": 0.9531,
+        "baselineF0Hz": 103.273,
+        "tunedF0Hz": 94.463,
+        "targetF0Hz": 105.017,
+        "activeRmsDbfs": -15.055,
+        "maxAbsSample": 0.698877,
+        "padSec": 0.2717
+      },
+      {
+        "id": "vo_26_siris_wha_who",
+        "baselineScore": 63.272,
+        "tunedScore": 82.004,
+        "baselineTimbreCos": 0.8374,
+        "tunedTimbreCos": 0.8961,
+        "baselineF0Hz": 111.87,
+        "tunedF0Hz": 119.117,
+        "targetF0Hz": 115.323,
+        "activeRmsDbfs": -15.037,
+        "maxAbsSample": 0.644615,
+        "padSec": 0.3114
+      },
+      {
+        "id": "vo_27_archarin_our_kin_served",
+        "baselineScore": 43.797,
+        "tunedScore": 72.073,
+        "baselineTimbreCos": 0.9681,
+        "tunedTimbreCos": 0.9399,
+        "baselineF0Hz": 84.685,
+        "tunedF0Hz": 89.222,
+        "targetF0Hz": 105.017,
+        "activeRmsDbfs": -15.054,
+        "maxAbsSample": 0.704869,
+        "padSec": 0.3854
+      },
+      {
+        "id": "vo_28_siris_who_are_you_shout",
+        "baselineScore": 62.801,
+        "tunedScore": 82.547,
+        "baselineTimbreCos": 0.8719,
+        "tunedTimbreCos": 0.908,
+        "baselineF0Hz": 117.375,
+        "tunedF0Hz": 120.28,
+        "targetF0Hz": 115.323,
+        "activeRmsDbfs": -15.027,
+        "maxAbsSample": 0.802518,
+        "padSec": 0.3941
+      },
+      {
+        "id": "vo_29_archarin_chose_to_serve",
+        "baselineScore": 41.594,
+        "tunedScore": 71.717,
+        "baselineTimbreCos": 0.9549,
+        "tunedTimbreCos": 0.9352,
+        "baselineF0Hz": 81.98,
+        "tunedF0Hz": 88.445,
+        "targetF0Hz": 105.017,
+        "activeRmsDbfs": -15.049,
+        "maxAbsSample": 0.726699,
+        "padSec": 0.3499
+      },
+      {
+        "id": "vo_30_siris_god_king_dead",
+        "baselineScore": 60.38,
+        "tunedScore": 82.539,
+        "baselineTimbreCos": 0.9118,
+        "tunedTimbreCos": 0.9214,
+        "baselineF0Hz": 101.133,
+        "tunedF0Hz": 113.934,
+        "targetF0Hz": 115.323,
+        "activeRmsDbfs": -15.034,
+        "maxAbsSample": 0.659791,
+        "padSec": 0.2386
+      },
+      {
+        "id": "vo_31_archarin_blind_fool",
+        "baselineScore": 50.164,
+        "tunedScore": 73.192,
+        "baselineTimbreCos": 0.9496,
+        "tunedTimbreCos": 0.9256,
+        "baselineF0Hz": 99.888,
+        "tunedF0Hz": 91.459,
+        "targetF0Hz": 105.017,
+        "activeRmsDbfs": -15.04,
+        "maxAbsSample": 0.82448,
+        "padSec": 0.2292
+      },
+      {
+        "id": "vo_32_archarin_master_avenge",
+        "baselineScore": 50.441,
+        "tunedScore": 71.813,
+        "baselineTimbreCos": 0.9506,
+        "tunedTimbreCos": 0.9316,
+        "baselineF0Hz": 100.545,
+        "tunedF0Hz": 88.781,
+        "targetF0Hz": 105.017,
+        "activeRmsDbfs": -15.048,
+        "maxAbsSample": 0.669131,
+        "padSec": 0.287
+      },
+      {
+        "id": "vo_33_siris_ill_be_waiting",
+        "baselineScore": 63.754,
+        "tunedScore": 81.919,
+        "baselineTimbreCos": 0.8386,
+        "tunedTimbreCos": 0.9218,
+        "baselineF0Hz": 108.376,
+        "tunedF0Hz": 119.592,
+        "targetF0Hz": 115.323,
+        "activeRmsDbfs": -15.031,
+        "maxAbsSample": 0.647841,
+        "padSec": 0.272
+      }
+    ]
+  },
+  "musicForgeAB": {
+    "model": "facebook/musicgen-stereo-small (MusicgenForConditionalGeneration + Josh Aker Orchestral Hybrid)",
+    "elapsedSec": 96.63,
+    "untunedProbeBaselineScore": 51.298,
+    "weightSweepCandidates": [
+      {
+        "guidanceScale": 2.8,
+        "condContrastAlpha": 1.1,
+        "neuralMixWeight": 0.28,
+        "probeMeanScore": 73.926
+      },
+      {
+        "guidanceScale": 3.8,
+        "condContrastAlpha": 1.22,
+        "neuralMixWeight": 0.34,
+        "probeMeanScore": 75.275
+      },
+      {
+        "guidanceScale": 4.8,
+        "condContrastAlpha": 1.32,
+        "neuralMixWeight": 0.38,
+        "probeMeanScore": 77.387
+      }
+    ],
+    "winningWeights": {
+      "guidanceScale": 4.8,
+      "encToDecProjContrastAlpha": 1.32,
+      "neuralMixWeight": 0.38
+    },
+    "tunedAll11Summary": {
+      "trackCount": 11,
+      "meanCompositeScore": 72.265,
+      "scoreDeltaOverUntuned": 20.967,
+      "meanOverallRmsDbfs": -15.39,
+      "maxAbsSampleObserved": 0.873019,
+      "maxLoopSeamJump": 0.109661
+    },
+    "tracks": [
+      {
+        "trackId": "track_01",
+        "overallRmsDbfs": -15.262,
+        "maxAbsSample": 0.726324,
+        "dcOffset": 4.1e-05,
+        "stereoWidth": 0.5101,
+        "loopSeamJump": 0.0,
+        "voPocketDipDb": 9.519,
+        "bandSpreadStdDb": 13.551,
+        "compositeScore": 84.143
+      },
+      {
+        "trackId": "track_02",
+        "overallRmsDbfs": -15.826,
+        "maxAbsSample": 0.841264,
+        "dcOffset": 1.1e-05,
+        "stereoWidth": 0.9422,
+        "loopSeamJump": 0.034267,
+        "voPocketDipDb": 18.702,
+        "bandSpreadStdDb": 18.696,
+        "compositeScore": 60.296
+      },
+      {
+        "trackId": "track_03",
+        "overallRmsDbfs": -15.081,
+        "maxAbsSample": 0.854801,
+        "dcOffset": 6.8e-05,
+        "stereoWidth": 0.3411,
+        "loopSeamJump": 0.020977,
+        "voPocketDipDb": 9.112,
+        "bandSpreadStdDb": 12.814,
+        "compositeScore": 83.137
+      },
+      {
+        "trackId": "track_04",
+        "overallRmsDbfs": -15.068,
+        "maxAbsSample": 0.870965,
+        "dcOffset": 5.2e-05,
+        "stereoWidth": 0.3437,
+        "loopSeamJump": 0.016397,
+        "voPocketDipDb": 11.305,
+        "bandSpreadStdDb": 15.78,
+        "compositeScore": 75.4
+      },
+      {
+        "trackId": "track_05",
+        "overallRmsDbfs": -15.816,
+        "maxAbsSample": 0.641997,
+        "dcOffset": 3e-06,
+        "stereoWidth": 0.6711,
+        "loopSeamJump": 0.012043,
+        "voPocketDipDb": 20.491,
+        "bandSpreadStdDb": 18.864,
+        "compositeScore": 64.018
+      },
+      {
+        "trackId": "track_06",
+        "overallRmsDbfs": -15.048,
+        "maxAbsSample": 0.706712,
+        "dcOffset": 6.4e-05,
+        "stereoWidth": 0.252,
+        "loopSeamJump": 0.028425,
+        "voPocketDipDb": 18.326,
+        "bandSpreadStdDb": 16.911,
+        "compositeScore": 69.934
+      },
+      {
+        "trackId": "track_07",
+        "overallRmsDbfs": -15.825,
+        "maxAbsSample": 0.79191,
+        "dcOffset": 2e-06,
+        "stereoWidth": 0.8362,
+        "loopSeamJump": 0.074653,
+        "voPocketDipDb": 20.053,
+        "bandSpreadStdDb": 17.796,
+        "compositeScore": 55.352
+      },
+      {
+        "trackId": "track_08",
+        "overallRmsDbfs": -15.395,
+        "maxAbsSample": 0.809493,
+        "dcOffset": 8e-05,
+        "stereoWidth": 0.4467,
+        "loopSeamJump": 0.000721,
+        "voPocketDipDb": 8.632,
+        "bandSpreadStdDb": 11.609,
+        "compositeScore": 89.104
+      },
+      {
+        "trackId": "track_09",
+        "overallRmsDbfs": -15.829,
+        "maxAbsSample": 0.6541,
+        "dcOffset": 3.5e-05,
+        "stereoWidth": 0.6807,
+        "loopSeamJump": 0.099084,
+        "voPocketDipDb": 17.023,
+        "bandSpreadStdDb": 14.817,
+        "compositeScore": 63.021
+      },
+      {
+        "trackId": "track_10",
+        "overallRmsDbfs": -15.054,
+        "maxAbsSample": 0.873019,
+        "dcOffset": 6e-06,
+        "stereoWidth": 0.3768,
+        "loopSeamJump": 0.109661,
+        "voPocketDipDb": 8.505,
+        "bandSpreadStdDb": 13.535,
+        "compositeScore": 70.081
+      },
+      {
+        "trackId": "track_11",
+        "overallRmsDbfs": -15.084,
+        "maxAbsSample": 0.859452,
+        "dcOffset": 4.2e-05,
+        "stereoWidth": 0.4651,
+        "loopSeamJump": 0.039265,
+        "voPocketDipDb": 8.489,
+        "bandSpreadStdDb": 12.561,
+        "compositeScore": 80.434
+      }
+    ]
+  },
+  "sfxForgeAB": {
+    "model": "cvssp/audioldm-s-full-v2 (AudioLDMPipeline CLAP-steered + 44.1kHz Euler-Bernoulli Hybrid)",
+    "elapsedSec": 60.14,
+    "untunedProbeBaselineScore": 69.581,
+    "weightSweepCandidates": [
+      {
+        "guidanceScale": 2.8,
+        "clapSteerBeta": 1.08,
+        "neuralSfxMix": 0.3,
+        "probeMeanScore": 83.619
+      },
+      {
+        "guidanceScale": 3.8,
+        "clapSteerBeta": 1.18,
+        "neuralSfxMix": 0.36,
+        "probeMeanScore": 82.787
+      },
+      {
+        "guidanceScale": 4.6,
+        "clapSteerBeta": 1.28,
+        "neuralSfxMix": 0.42,
+        "probeMeanScore": 83.004
+      }
+    ],
+    "winningWeights": {
+      "guidanceScale": 2.8,
+      "clapTextProjectionBeta": 1.08,
+      "neuralSfxMix": 0.3
+    },
+    "tunedAll37Summary": {
+      "cueCount": 37,
+      "meanCompositeScore": 79.945,
+      "scoreDeltaOverUntuned": 10.364,
+      "minOverallRmsDbfs": -24.691,
+      "maxAbsSampleObserved": 0.864017
+    },
+    "cues": [
+      {
+        "cueId": "slash_whoosh",
+        "overallRmsDbfs": -19.102,
+        "maxAbsSample": 0.707496,
+        "dcOffset": 8.5e-05,
+        "onsetPeakRatio": 0.88,
+        "crestDb": 16.096,
+        "highBandPresenceDb": -8.616,
+        "compositeScore": 95.445
+      },
+      {
+        "cueId": "titan_whoosh_light",
+        "overallRmsDbfs": -20.65,
+        "maxAbsSample": 0.67655,
+        "dcOffset": 0.000148,
+        "onsetPeakRatio": 0.8267,
+        "crestDb": 17.256,
+        "highBandPresenceDb": -15.91,
+        "compositeScore": 94.736
+      },
+      {
+        "cueId": "titan_whoosh_heavy",
+        "overallRmsDbfs": -17.049,
+        "maxAbsSample": 0.682192,
+        "dcOffset": 0.000667,
+        "onsetPeakRatio": 0.902,
+        "crestDb": 13.727,
+        "highBandPresenceDb": -35.659,
+        "compositeScore": 68.151
+      },
+      {
+        "cueId": "parry_clang",
+        "overallRmsDbfs": -23.043,
+        "maxAbsSample": 0.687361,
+        "dcOffset": 5.5e-05,
+        "onsetPeakRatio": 0.9644,
+        "crestDb": 19.787,
+        "highBandPresenceDb": 10.241,
+        "compositeScore": 70.06
+      },
+      {
+        "cueId": "parry_break_chord",
+        "overallRmsDbfs": -24.279,
+        "maxAbsSample": 0.752234,
+        "dcOffset": 0.000405,
+        "onsetPeakRatio": 0.7952,
+        "crestDb": 21.806,
+        "highBandPresenceDb": -17.754,
+        "compositeScore": 92.254
+      },
+      {
+        "cueId": "clash_lock_tick",
+        "overallRmsDbfs": -23.911,
+        "maxAbsSample": 0.726188,
+        "dcOffset": 6.9e-05,
+        "onsetPeakRatio": 0.9421,
+        "crestDb": 21.132,
+        "highBandPresenceDb": 3.876,
+        "compositeScore": 78.629
+      },
+      {
+        "cueId": "shield_block_thud",
+        "overallRmsDbfs": -22.365,
+        "maxAbsSample": 0.696258,
+        "dcOffset": 0.0016,
+        "onsetPeakRatio": 0.9937,
+        "crestDb": 19.221,
+        "highBandPresenceDb": -28.161,
+        "compositeScore": 78.245
+      },
+      {
+        "cueId": "shield_shatter",
+        "overallRmsDbfs": -24.591,
+        "maxAbsSample": 0.682856,
+        "dcOffset": 8.5e-05,
+        "onsetPeakRatio": 0.9265,
+        "crestDb": 21.278,
+        "highBandPresenceDb": -16.428,
+        "compositeScore": 94.039
+      },
+      {
+        "cueId": "dodge_evade",
+        "overallRmsDbfs": -19.067,
+        "maxAbsSample": 0.695578,
+        "dcOffset": 0.000137,
+        "onsetPeakRatio": 0.8947,
+        "crestDb": 15.914,
+        "highBandPresenceDb": -17.081,
+        "compositeScore": 93.16
+      },
+      {
+        "cueId": "hit_flesh_armor",
+        "overallRmsDbfs": -21.922,
+        "maxAbsSample": 0.819923,
+        "dcOffset": 0.000471,
+        "onsetPeakRatio": 0.9454,
+        "crestDb": 20.197,
+        "highBandPresenceDb": -19.027,
+        "compositeScore": 90.541
+      },
+      {
+        "cueId": "hit_huge",
+        "overallRmsDbfs": -24.583,
+        "maxAbsSample": 0.702114,
+        "dcOffset": 0.000626,
+        "onsetPeakRatio": 0.8758,
+        "crestDb": 21.511,
+        "highBandPresenceDb": -22.194,
+        "compositeScore": 86.277
+      },
+      {
+        "cueId": "hit_mega",
+        "overallRmsDbfs": -21.818,
+        "maxAbsSample": 0.717097,
+        "dcOffset": 7.7e-05,
+        "onsetPeakRatio": 0.9733,
+        "crestDb": 18.929,
+        "highBandPresenceDb": -22.718,
+        "compositeScore": 85.572
+      },
+      {
+        "cueId": "hit_ultra",
+        "overallRmsDbfs": -23.028,
+        "maxAbsSample": 0.857529,
+        "dcOffset": 0.000623,
+        "onsetPeakRatio": 0.8527,
+        "crestDb": 21.693,
+        "highBandPresenceDb": -22.018,
+        "compositeScore": 86.514
+      },
+      {
+        "cueId": "stab_pierce",
+        "overallRmsDbfs": -22.891,
+        "maxAbsSample": 0.815221,
+        "dcOffset": 0.000761,
+        "onsetPeakRatio": 0.8845,
+        "crestDb": 21.117,
+        "highBandPresenceDb": -10.85,
+        "compositeScore": 98.452
+      },
+      {
+        "cueId": "super_ready",
+        "overallRmsDbfs": -15.656,
+        "maxAbsSample": 0.854123,
+        "dcOffset": 0.000233,
+        "onsetPeakRatio": 0.7671,
+        "crestDb": 14.286,
+        "highBandPresenceDb": -19.916,
+        "compositeScore": 89.344
+      },
+      {
+        "cueId": "super_burst",
+        "overallRmsDbfs": -20.212,
+        "maxAbsSample": 0.690011,
+        "dcOffset": 1.2e-05,
+        "onsetPeakRatio": 0.1146,
+        "crestDb": 16.989,
+        "highBandPresenceDb": -28.926,
+        "compositeScore": 49.509
+      },
+      {
+        "cueId": "magic_ready",
+        "overallRmsDbfs": -16.07,
+        "maxAbsSample": 0.690035,
+        "dcOffset": 2.4e-05,
+        "onsetPeakRatio": 0.7677,
+        "crestDb": 12.847,
+        "highBandPresenceDb": 2.719,
+        "compositeScore": 80.185
+      },
+      {
+        "cueId": "magic_canvas_hum",
+        "overallRmsDbfs": -14.361,
+        "maxAbsSample": 0.693872,
+        "dcOffset": 2.1e-05,
+        "onsetPeakRatio": 0.3097,
+        "crestDb": 11.187,
+        "highBandPresenceDb": -58.23,
+        "compositeScore": 49.709
+      },
+      {
+        "cueId": "magic_cast_fire",
+        "overallRmsDbfs": -20.499,
+        "maxAbsSample": 0.696978,
+        "dcOffset": 0.000145,
+        "onsetPeakRatio": 0.8948,
+        "crestDb": 17.363,
+        "highBandPresenceDb": -30.607,
+        "compositeScore": 74.952
+      },
+      {
+        "cueId": "magic_cast_ice",
+        "overallRmsDbfs": -24.382,
+        "maxAbsSample": 0.781202,
+        "dcOffset": 6e-06,
+        "onsetPeakRatio": 0.9758,
+        "crestDb": 22.237,
+        "highBandPresenceDb": 7.706,
+        "compositeScore": 73.473
+      },
+      {
+        "cueId": "magic_cast_shock",
+        "overallRmsDbfs": -23.827,
+        "maxAbsSample": 0.70049,
+        "dcOffset": 4.7e-05,
+        "onsetPeakRatio": 0.9962,
+        "crestDb": 20.735,
+        "highBandPresenceDb": -6.644,
+        "compositeScore": 92.79
+      },
+      {
+        "cueId": "magic_cast_poison",
+        "overallRmsDbfs": -18.254,
+        "maxAbsSample": 0.717866,
+        "dcOffset": 0.000656,
+        "onsetPeakRatio": 0.8495,
+        "crestDb": 15.375,
+        "highBandPresenceDb": -30.042,
+        "compositeScore": 75.712
+      },
+      {
+        "cueId": "magic_cast_light",
+        "overallRmsDbfs": -20.053,
+        "maxAbsSample": 0.79108,
+        "dcOffset": 2.9e-05,
+        "onsetPeakRatio": 0.9061,
+        "crestDb": 18.018,
+        "highBandPresenceDb": -23.436,
+        "compositeScore": 84.605
+      },
+      {
+        "cueId": "magic_cast_dark",
+        "overallRmsDbfs": -18.159,
+        "maxAbsSample": 0.740773,
+        "dcOffset": 0.000588,
+        "onsetPeakRatio": 0.8745,
+        "crestDb": 15.553,
+        "highBandPresenceDb": -70.603,
+        "compositeScore": 65.0
+      },
+      {
+        "cueId": "magic_cast_heal",
+        "overallRmsDbfs": -17.536,
+        "maxAbsSample": 0.747548,
+        "dcOffset": 3.7e-05,
+        "onsetPeakRatio": 0.7437,
+        "crestDb": 15.009,
+        "highBandPresenceDb": -55.583,
+        "compositeScore": 65.0
+      },
+      {
+        "cueId": "magic_cast_shield",
+        "overallRmsDbfs": -22.58,
+        "maxAbsSample": 0.68742,
+        "dcOffset": 0.000287,
+        "onsetPeakRatio": 0.9142,
+        "crestDb": 19.324,
+        "highBandPresenceDb": -31.048,
+        "compositeScore": 74.358
+      },
+      {
+        "cueId": "magic_fizzle",
+        "overallRmsDbfs": -21.136,
+        "maxAbsSample": 0.680635,
+        "dcOffset": 4.8e-05,
+        "onsetPeakRatio": 0.9125,
+        "crestDb": 17.794,
+        "highBandPresenceDb": -30.905,
+        "compositeScore": 74.551
+      },
+      {
+        "cueId": "infinity_blade_swing",
+        "overallRmsDbfs": -21.886,
+        "maxAbsSample": 0.66988,
+        "dcOffset": 0.000404,
+        "onsetPeakRatio": 0.9227,
+        "crestDb": 18.406,
+        "highBandPresenceDb": -19.874,
+        "compositeScore": 89.401
+      },
+      {
+        "cueId": "balloon_of_war_squeak",
+        "overallRmsDbfs": -20.969,
+        "maxAbsSample": 0.708096,
+        "dcOffset": 0.001043,
+        "onsetPeakRatio": 0.9304,
+        "crestDb": 17.971,
+        "highBandPresenceDb": -18.245,
+        "compositeScore": 91.593
+      },
+      {
+        "cueId": "lady_finger_clack",
+        "overallRmsDbfs": -24.691,
+        "maxAbsSample": 0.648206,
+        "dcOffset": 1.4e-05,
+        "onsetPeakRatio": 0.9549,
+        "crestDb": 20.926,
+        "highBandPresenceDb": -5.832,
+        "compositeScore": 91.697
+      },
+      {
+        "cueId": "touch_of_death_chime",
+        "overallRmsDbfs": -19.82,
+        "maxAbsSample": 0.864017,
+        "dcOffset": 1.2e-05,
+        "onsetPeakRatio": 0.7904,
+        "crestDb": 18.551,
+        "highBandPresenceDb": -23.319,
+        "compositeScore": 84.763
+      },
+      {
+        "cueId": "loot_gold",
+        "overallRmsDbfs": -19.748,
+        "maxAbsSample": 0.761842,
+        "dcOffset": 0.000108,
+        "onsetPeakRatio": 0.9047,
+        "crestDb": 17.385,
+        "highBandPresenceDb": 7.879,
+        "compositeScore": 73.24
+      },
+      {
+        "cueId": "loot_chest",
+        "overallRmsDbfs": -18.71,
+        "maxAbsSample": 0.686843,
+        "dcOffset": 0.00026,
+        "onsetPeakRatio": 0.8487,
+        "crestDb": 15.448,
+        "highBandPresenceDb": -43.89,
+        "compositeScore": 65.0
+      },
+      {
+        "cueId": "loot_potion",
+        "overallRmsDbfs": -19.991,
+        "maxAbsSample": 0.679199,
+        "dcOffset": 9e-06,
+        "onsetPeakRatio": 0.9185,
+        "crestDb": 16.631,
+        "highBandPresenceDb": -40.609,
+        "compositeScore": 65.0
+      },
+      {
+        "cueId": "ui_tap",
+        "overallRmsDbfs": -21.613,
+        "maxAbsSample": 0.693378,
+        "dcOffset": 2e-06,
+        "onsetPeakRatio": 0.9763,
+        "crestDb": 18.432,
+        "highBandPresenceDb": -22.068,
+        "compositeScore": 86.448
+      },
+      {
+        "cueId": "ui_equip",
+        "overallRmsDbfs": -23.547,
+        "maxAbsSample": 0.753103,
+        "dcOffset": 1.4e-05,
+        "onsetPeakRatio": 0.9966,
+        "crestDb": 21.084,
+        "highBandPresenceDb": 11.197,
+        "compositeScore": 68.773
+      },
+      {
+        "cueId": "ui_mastered",
+        "overallRmsDbfs": -18.175,
+        "maxAbsSample": 0.781652,
+        "dcOffset": 2.5e-05,
+        "onsetPeakRatio": 0.7317,
+        "crestDb": 16.035,
+        "highBandPresenceDb": -26.282,
+        "compositeScore": 80.774
+      }
+    ]
+  }
+}

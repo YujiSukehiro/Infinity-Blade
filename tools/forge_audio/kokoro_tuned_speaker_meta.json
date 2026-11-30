@@ -1,0 +1,704 @@
+{
+  "tunedRecipes": {
+    "SIRIS_DESCENDANT": {
+      "acoustic_voices": [
+        [
+          "bm_george",
+          0.46
+        ],
+        [
+          "im_nicola",
+          0.34
+        ],
+        [
+          "am_onyx",
+          0.2
+        ]
+      ],
+      "prosody_voices": [
+        [
+          "im_nicola",
+          0.62
+        ],
+        [
+          "bm_george",
+          0.38
+        ]
+      ],
+      "lang": "it",
+      "speed": 0.94,
+      "f0_scale": 0.9964,
+      "f0_bias_hz": -3.0,
+      "n_gain": 1.12,
+      "n_bias": 0.04,
+      "formant_shift": 0.98,
+      "sub_oct_mix": 0.03,
+      "helm_hz": 1460.0,
+      "helm_db": 2.8,
+      "ring_hz": 0.0,
+      "reverb": "citadel_stone",
+      "timbre_dir_alpha": 0.28,
+      "low_chest_db": 0.16
+    },
+    "PROLOGUE_ANCESTOR": {
+      "acoustic_voices": [
+        [
+          "bm_daniel",
+          0.48
+        ],
+        [
+          "am_onyx",
+          0.28
+        ],
+        [
+          "im_nicola",
+          0.24
+        ]
+      ],
+      "prosody_voices": [
+        [
+          "bm_daniel",
+          0.58
+        ],
+        [
+          "im_nicola",
+          0.42
+        ]
+      ],
+      "lang": "it",
+      "speed": 0.9,
+      "f0_scale": 0.9328,
+      "f0_bias_hz": -4.5,
+      "n_gain": 1.14,
+      "n_bias": 0.05,
+      "formant_shift": 0.95,
+      "sub_oct_mix": 0.06,
+      "helm_hz": 1340.0,
+      "helm_db": 3.4,
+      "ring_hz": 0.0,
+      "reverb": "throne_sanctuary",
+      "timbre_dir_alpha": 0.28,
+      "low_chest_db": 1.63
+    },
+    "RAIDRIAR_GOD_KING": {
+      "acoustic_voices": [
+        [
+          "am_onyx",
+          0.58
+        ],
+        [
+          "bm_george",
+          0.26
+        ],
+        [
+          "am_fenrir",
+          0.16
+        ]
+      ],
+      "prosody_voices": [
+        [
+          "bm_george",
+          0.52
+        ],
+        [
+          "am_onyx",
+          0.48
+        ]
+      ],
+      "lang": "it",
+      "speed": 0.85,
+      "f0_scale": 0.78,
+      "f0_bias_hz": -6.0,
+      "n_gain": 1.07,
+      "n_bias": 0.06,
+      "formant_shift": 0.91,
+      "sub_oct_mix": 0.14,
+      "helm_hz": 980.0,
+      "helm_db": 4.2,
+      "ring_hz": 0.0,
+      "reverb": "throne_sanctuary",
+      "timbre_dir_alpha": 0.0,
+      "low_chest_db": 2.08
+    },
+    "EALOSEUM_KING": {
+      "acoustic_voices": [
+        [
+          "am_fenrir",
+          0.56
+        ],
+        [
+          "am_onyx",
+          0.44
+        ]
+      ],
+      "prosody_voices": [
+        [
+          "am_onyx",
+          0.55
+        ],
+        [
+          "bm_daniel",
+          0.45
+        ]
+      ],
+      "lang": "it",
+      "speed": 0.84,
+      "f0_scale": 0.71,
+      "f0_bias_hz": -7.5,
+      "n_gain": 1.16,
+      "n_bias": 0.05,
+      "formant_shift": 0.88,
+      "sub_oct_mix": 0.18,
+      "helm_hz": 860.0,
+      "helm_db": 4.5,
+      "ring_hz": 0.0,
+      "reverb": "dungeon_soul_cell",
+      "timbre_dir_alpha": 0.28,
+      "low_chest_db": 1.41
+    },
+    "KUERO_KING": {
+      "acoustic_voices": [
+        [
+          "bm_fable",
+          0.52
+        ],
+        [
+          "bm_lewis",
+          0.28
+        ],
+        [
+          "im_nicola",
+          0.2
+        ]
+      ],
+      "prosody_voices": [
+        [
+          "bm_fable",
+          0.65
+        ],
+        [
+          "im_nicola",
+          0.35
+        ]
+      ],
+      "lang": "it",
+      "speed": 0.95,
+      "f0_scale": 0.86,
+      "f0_bias_hz": -3.5,
+      "n_gain": 0.94,
+      "n_bias": -0.04,
+      "formant_shift": 0.96,
+      "sub_oct_mix": 0.06,
+      "whisper_air": 0.14,
+      "helm_hz": 1780.0,
+      "helm_db": 2.4,
+      "ring_hz": 0.0,
+      "reverb": "dungeon_soul_cell",
+      "timbre_dir_alpha": 0.0,
+      "low_chest_db": 3.05
+    },
+    "GORTOEL_GIANT": {
+      "acoustic_voices": [
+        [
+          "am_onyx",
+          0.68
+        ],
+        [
+          "am_fenrir",
+          0.32
+        ]
+      ],
+      "prosody_voices": [
+        [
+          "am_fenrir",
+          0.6
+        ],
+        [
+          "am_onyx",
+          0.4
+        ]
+      ],
+      "lang": "it",
+      "speed": 0.76,
+      "f0_scale": 0.6254,
+      "f0_bias_hz": -8.0,
+      "n_gain": 1.22,
+      "n_bias": 0.08,
+      "formant_shift": 0.8,
+      "sub_oct_mix": 0.26,
+      "growl_drive": 1.85,
+      "helm_hz": 620.0,
+      "helm_db": 4.8,
+      "ring_hz": 0.0,
+      "reverb": "dungeon_soul_cell",
+      "timbre_dir_alpha": 0.0,
+      "low_chest_db": 2.08
+    },
+    "ZERO_MECH_SYNTH": {
+      "acoustic_voices": [
+        [
+          "am_michael",
+          0.52
+        ],
+        [
+          "am_onyx",
+          0.48
+        ]
+      ],
+      "prosody_voices": [
+        [
+          "am_michael",
+          0.7
+        ],
+        [
+          "bm_daniel",
+          0.3
+        ]
+      ],
+      "lang": "it",
+      "speed": 0.9,
+      "f0_scale": 0.78,
+      "f0_bias_hz": -5.0,
+      "n_gain": 1.12,
+      "n_bias": 0.05,
+      "formant_shift": 0.93,
+      "sub_oct_mix": 0.16,
+      "helm_hz": 1160.0,
+      "helm_db": 5.8,
+      "ring_hz": 86.0,
+      "reverb": "rebirth_lab",
+      "timbre_dir_alpha": 0.0,
+      "low_chest_db": 0.93
+    },
+    "ARCHARIN_BLOOD_SLAVE": {
+      "acoustic_voices": [
+        [
+          "bm_lewis",
+          0.46
+        ],
+        [
+          "bm_daniel",
+          0.34
+        ],
+        [
+          "im_nicola",
+          0.2
+        ]
+      ],
+      "prosody_voices": [
+        [
+          "bm_lewis",
+          0.58
+        ],
+        [
+          "im_nicola",
+          0.42
+        ]
+      ],
+      "lang": "it",
+      "speed": 0.9,
+      "f0_scale": 0.9116,
+      "f0_bias_hz": -4.0,
+      "n_gain": 1.01,
+      "n_bias": 0.03,
+      "formant_shift": 0.95,
+      "sub_oct_mix": 0.08,
+      "helm_hz": 1280.0,
+      "helm_db": 3.5,
+      "ring_hz": 0.0,
+      "reverb": "rebirth_lab",
+      "timbre_dir_alpha": 0.0,
+      "low_chest_db": 1.75
+    },
+    "TITAN_KNIGHT_TAUNT": {
+      "acoustic_voices": [
+        [
+          "am_fenrir",
+          0.48
+        ],
+        [
+          "bm_george",
+          0.3
+        ],
+        [
+          "im_nicola",
+          0.22
+        ]
+      ],
+      "prosody_voices": [
+        [
+          "am_fenrir",
+          0.55
+        ],
+        [
+          "im_nicola",
+          0.45
+        ]
+      ],
+      "lang": "it",
+      "speed": 0.88,
+      "f0_scale": 0.8374,
+      "f0_bias_hz": -5.5,
+      "n_gain": 1.05,
+      "n_bias": 0.05,
+      "formant_shift": 0.91,
+      "sub_oct_mix": 0.12,
+      "helm_hz": 1020.0,
+      "helm_db": 4.4,
+      "ring_hz": 0.0,
+      "reverb": "citadel_stone",
+      "timbre_dir_alpha": 0.0,
+      "low_chest_db": 0.64
+    }
+  },
+  "searchLog": {
+    "SIRIS_DESCENDANT": {
+      "trialsEvaluated": 21,
+      "winningParams": {
+        "acousticVoices": [
+          [
+            "bm_george",
+            0.46
+          ],
+          [
+            "im_nicola",
+            0.34
+          ],
+          [
+            "am_onyx",
+            0.2
+          ]
+        ],
+        "prosodyVoices": [
+          [
+            "im_nicola",
+            0.62
+          ],
+          [
+            "bm_george",
+            0.38
+          ]
+        ],
+        "timbreManifoldAlpha": 0.28,
+        "f0Scale": 0.9964,
+        "f0BiasHz": -3.0,
+        "nGain": 1.12,
+        "nBias": 0.04,
+        "formantShift": 0.98,
+        "lowChestDb": 0.16
+      },
+      "probeBaselineScore": 61.172,
+      "probeTunedScore": 82.358,
+      "probeTimbreCosineDelta": 0.0629,
+      "probeF0ErrorDeltaSemitones": 1.511
+    },
+    "PROLOGUE_ANCESTOR": {
+      "trialsEvaluated": 21,
+      "winningParams": {
+        "acousticVoices": [
+          [
+            "bm_daniel",
+            0.48
+          ],
+          [
+            "am_onyx",
+            0.28
+          ],
+          [
+            "im_nicola",
+            0.24
+          ]
+        ],
+        "prosodyVoices": [
+          [
+            "bm_daniel",
+            0.58
+          ],
+          [
+            "im_nicola",
+            0.42
+          ]
+        ],
+        "timbreManifoldAlpha": 0.28,
+        "f0Scale": 0.9328,
+        "f0BiasHz": -4.5,
+        "nGain": 1.14,
+        "nBias": 0.05,
+        "formantShift": 0.95,
+        "lowChestDb": 1.63
+      },
+      "probeBaselineScore": 63.721,
+      "probeTunedScore": 77.05,
+      "probeTimbreCosineDelta": 0.0367,
+      "probeF0ErrorDeltaSemitones": -0.446
+    },
+    "RAIDRIAR_GOD_KING": {
+      "trialsEvaluated": 21,
+      "winningParams": {
+        "acousticVoices": [
+          [
+            "am_onyx",
+            0.58
+          ],
+          [
+            "bm_george",
+            0.26
+          ],
+          [
+            "am_fenrir",
+            0.16
+          ]
+        ],
+        "prosodyVoices": [
+          [
+            "bm_george",
+            0.52
+          ],
+          [
+            "am_onyx",
+            0.48
+          ]
+        ],
+        "timbreManifoldAlpha": 0.0,
+        "f0Scale": 0.78,
+        "f0BiasHz": -6.0,
+        "nGain": 1.07,
+        "nBias": 0.06,
+        "formantShift": 0.91,
+        "lowChestDb": 2.08
+      },
+      "probeBaselineScore": 62.349,
+      "probeTunedScore": 81.622,
+      "probeTimbreCosineDelta": -0.0057,
+      "probeF0ErrorDeltaSemitones": 2.613
+    },
+    "EALOSEUM_KING": {
+      "trialsEvaluated": 21,
+      "winningParams": {
+        "acousticVoices": [
+          [
+            "am_fenrir",
+            0.56
+          ],
+          [
+            "am_onyx",
+            0.44
+          ]
+        ],
+        "prosodyVoices": [
+          [
+            "am_onyx",
+            0.55
+          ],
+          [
+            "bm_daniel",
+            0.45
+          ]
+        ],
+        "timbreManifoldAlpha": 0.28,
+        "f0Scale": 0.71,
+        "f0BiasHz": -7.5,
+        "nGain": 1.16,
+        "nBias": 0.05,
+        "formantShift": 0.88,
+        "lowChestDb": 1.41
+      },
+      "probeBaselineScore": 61.68,
+      "probeTunedScore": 61.004,
+      "probeTimbreCosineDelta": 0.0188,
+      "probeF0ErrorDeltaSemitones": -8.203
+    },
+    "KUERO_KING": {
+      "trialsEvaluated": 21,
+      "winningParams": {
+        "acousticVoices": [
+          [
+            "bm_fable",
+            0.52
+          ],
+          [
+            "bm_lewis",
+            0.28
+          ],
+          [
+            "im_nicola",
+            0.2
+          ]
+        ],
+        "prosodyVoices": [
+          [
+            "bm_fable",
+            0.65
+          ],
+          [
+            "im_nicola",
+            0.35
+          ]
+        ],
+        "timbreManifoldAlpha": 0.0,
+        "f0Scale": 0.86,
+        "f0BiasHz": -3.5,
+        "nGain": 0.94,
+        "nBias": -0.04,
+        "formantShift": 0.96,
+        "lowChestDb": 3.05
+      },
+      "probeBaselineScore": 60.713,
+      "probeTunedScore": 71.708,
+      "probeTimbreCosineDelta": -0.0226,
+      "probeF0ErrorDeltaSemitones": 0.925
+    },
+    "GORTOEL_GIANT": {
+      "trialsEvaluated": 21,
+      "winningParams": {
+        "acousticVoices": [
+          [
+            "am_onyx",
+            0.68
+          ],
+          [
+            "am_fenrir",
+            0.32
+          ]
+        ],
+        "prosodyVoices": [
+          [
+            "am_fenrir",
+            0.6
+          ],
+          [
+            "am_onyx",
+            0.4
+          ]
+        ],
+        "timbreManifoldAlpha": 0.0,
+        "f0Scale": 0.6254,
+        "f0BiasHz": -8.0,
+        "nGain": 1.22,
+        "nBias": 0.08,
+        "formantShift": 0.8,
+        "lowChestDb": 2.08
+      },
+      "probeBaselineScore": 54.166,
+      "probeTunedScore": 59.584,
+      "probeTimbreCosineDelta": -0.0246,
+      "probeF0ErrorDeltaSemitones": -8.315
+    },
+    "ZERO_MECH_SYNTH": {
+      "trialsEvaluated": 21,
+      "winningParams": {
+        "acousticVoices": [
+          [
+            "am_michael",
+            0.52
+          ],
+          [
+            "am_onyx",
+            0.48
+          ]
+        ],
+        "prosodyVoices": [
+          [
+            "am_michael",
+            0.7
+          ],
+          [
+            "bm_daniel",
+            0.3
+          ]
+        ],
+        "timbreManifoldAlpha": 0.0,
+        "f0Scale": 0.78,
+        "f0BiasHz": -5.0,
+        "nGain": 1.12,
+        "nBias": 0.05,
+        "formantShift": 0.93,
+        "lowChestDb": 0.93
+      },
+      "probeBaselineScore": 64.87,
+      "probeTunedScore": 82.553,
+      "probeTimbreCosineDelta": 0.0307,
+      "probeF0ErrorDeltaSemitones": 1.78
+    },
+    "ARCHARIN_BLOOD_SLAVE": {
+      "trialsEvaluated": 21,
+      "winningParams": {
+        "acousticVoices": [
+          [
+            "bm_lewis",
+            0.46
+          ],
+          [
+            "bm_daniel",
+            0.34
+          ],
+          [
+            "im_nicola",
+            0.2
+          ]
+        ],
+        "prosodyVoices": [
+          [
+            "bm_lewis",
+            0.58
+          ],
+          [
+            "im_nicola",
+            0.42
+          ]
+        ],
+        "timbreManifoldAlpha": 0.0,
+        "f0Scale": 0.9116,
+        "f0BiasHz": -4.0,
+        "nGain": 1.01,
+        "nBias": 0.03,
+        "formantShift": 0.95,
+        "lowChestDb": 1.75
+      },
+      "probeBaselineScore": 66.351,
+      "probeTunedScore": 74.62,
+      "probeTimbreCosineDelta": 0.0075,
+      "probeF0ErrorDeltaSemitones": -1.629
+    },
+    "TITAN_KNIGHT_TAUNT": {
+      "trialsEvaluated": 21,
+      "winningParams": {
+        "acousticVoices": [
+          [
+            "am_fenrir",
+            0.48
+          ],
+          [
+            "bm_george",
+            0.3
+          ],
+          [
+            "im_nicola",
+            0.22
+          ]
+        ],
+        "prosodyVoices": [
+          [
+            "am_fenrir",
+            0.55
+          ],
+          [
+            "im_nicola",
+            0.45
+          ]
+        ],
+        "timbreManifoldAlpha": 0.0,
+        "f0Scale": 0.8374,
+        "f0BiasHz": -5.5,
+        "nGain": 1.05,
+        "nBias": 0.05,
+        "formantShift": 0.91,
+        "lowChestDb": 0.64
+      },
+      "probeBaselineScore": 66.062,
+      "probeTunedScore": 81.796,
+      "probeTimbreCosineDelta": 0.023,
+      "probeF0ErrorDeltaSemitones": 0.652
+    }
+  }
+}

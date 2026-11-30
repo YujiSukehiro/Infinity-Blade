@@ -41,6 +41,7 @@ import {
   formatCareerChronicle,
   auditScreenViewportCell,
   auditAll70ScreenViewportCells,
+  LOADING_TACTICAL_TIPS,
 } from "../public/js/ui/ui_manager.js";
 import {
   SPELL_GLYPH_LABELS,
@@ -52,7 +53,11 @@ import {
   COACHING_RETIRE_DEMO_COUNT,
   resolveElementalHitBadgeSpec,
 } from "../public/js/ui/combat_hud.js";
-import { EXPLORATION_ROUTE_THEMES, resolveExplorationRouteMeta } from "../public/js/ui/exploration_hud.js";
+import {
+  EXPLORATION_ROUTE_THEMES,
+  EXPLORATION_PAN_DRAG_THRESHOLD_PX,
+  resolveExplorationRouteMeta,
+} from "../public/js/ui/exploration_hud.js";
 import { toRomanNumeral } from "../public/js/ui/victory_defeat_modals.js";
 import { StoreInventoryModal, computeItemStatDeltas } from "../public/js/ui/store_inventory_modal.js";
 import { computeRespecGoldCost, computeStorePotionPrice } from "../public/js/ui/character_store_ui.js";
@@ -2758,6 +2763,156 @@ test("23. Cycle 29 Live [MOSS-ZETA 1.0x REALTIME] HUD Overlay Pill ([data-zeta-h
   assert.equal(ui.getZetaRealtimeTelemetry(), null);
   assert.equal(formatZetaOverlayText(null), "");
   assert.ok(computeZetaOverlayBox(RESPONSIVE_5_VIEWPORTS[0], "04_COMBAT_HUD").width > 0);
+
+  ui.destroy();
+});
+
+test("24. Cycle 36 Persistent ExplorationHUD Free-Pan (>=9px Drag-vs-Tap Guard, isWalkingRail Loot-Only & inFront Culling) + Ceremonial Loading Screen", async () => {
+  assert.equal(EXPLORATION_PAN_DRAG_THRESHOLD_PX, 9);
+  assert.ok(Array.isArray(LOADING_TACTICAL_TIPS) && LOADING_TACTICAL_TIPS.length >= 4);
+
+  const doc = createMockDoc();
+  const root = doc.createElement("div");
+  const ui = new UIManager({ root, audio: new WebAudioMixer(), saveSystem: new SaveSystem() });
+  const events = [];
+  ui.on("*", (action, payload) => events.push({ action, payload }));
+
+  // 1) Entry Walk (`isWalkingRail: true`) hides ENGAGE & PATH medallions while keeping LOOT mounted & interactive!
+  ui.showScreen(UI_SCREENS.EXPLORATION, { autoMusic: false });
+  const expRoot = ui.explorationHUD.el;
+  const initialPanLayer = expRoot.querySelector("[data-exp-pan-layer]");
+  const initialNotchBtn = expRoot.querySelector(".ib-top-sword-notch");
+  const initialHubBtn = expRoot.querySelector(".ib-exp-helmet-hub");
+  const initialInspBtn = expRoot.querySelector(".ib-inspect-btn");
+  assert.ok(initialPanLayer && initialNotchBtn && initialHubBtn && initialInspBtn);
+
+  ui.explorationHUD.update({
+    nodeId: "NODE_03",
+    gold: 1200,
+    level: 4,
+    isWalkingRail: true,
+    pathTargets: [{ id: "NODE_04", label: "COURTYARD", screenX: 0.50, screenY: 0.45, inFront: true }],
+    lootTargets: [
+      { id: "gold_walk_1", kind: "gold", label: "GOLD (+150G)", screenX: 0.28, screenY: 0.68, inFront: true },
+      { id: "vial_behind", kind: "potion", label: "HEALTH VIAL", screenX: 0.75, screenY: 0.70, inFront: false },
+    ],
+    titanPreview: { id: "titan_04", name: "FERAL TROLL", level: 6, screenX: 0.52, screenY: 0.48, inFront: true },
+  });
+
+  assert.equal(expRoot.querySelector('[data-nav-target="NODE_04"]'), null, "Route medallion must stay hidden during entry walk");
+  assert.equal(expRoot.querySelector('[data-hotspot-kind="engage"]'), null, "Engage reticle must stay hidden during entry walk");
+  assert.equal(expRoot.querySelector('[data-loot-id="vial_behind"]'), null, "Behind-camera loot (inFront: false) must stay hidden");
+  const goldNodeDuringWalk = expRoot.querySelector('[data-loot-id="gold_walk_1"]');
+  assert.ok(goldNodeDuringWalk, "In-front loot must stay visible & clickable during entry walk");
+
+  // 2) Persistent DOM identity across 60 Hz walk/pan updates (NO innerHTML tear-down mid-drag!)
+  ui.explorationHUD.update({
+    isWalkingRail: true,
+    lootTargets: [
+      { id: "gold_walk_1", kind: "gold", label: "GOLD (+150G)", screenX: 0.36, screenY: 0.64, inFront: true },
+      { id: "vial_behind", kind: "potion", label: "HEALTH VIAL", screenX: 0.75, screenY: 0.70, inFront: true },
+    ],
+  });
+  assert.equal(expRoot.querySelector("[data-exp-pan-layer]"), initialPanLayer, "panLayer must stay mounted across 60 Hz updates");
+  assert.equal(expRoot.querySelector(".ib-top-sword-notch"), initialNotchBtn, "Top sword notch must stay persistent");
+  assert.equal(expRoot.querySelector(".ib-exp-helmet-hub"), initialHubBtn, "Gold/LVL pill must stay persistent");
+  assert.equal(expRoot.querySelector(".ib-inspect-btn"), initialInspBtn, "Inspect button must stay persistent");
+  assert.equal(
+    expRoot.querySelector('[data-loot-id="gold_walk_1"]'),
+    goldNodeDuringWalk,
+    "Active loot hotspot element must update style.left/top in-place without recreating DOM node"
+  );
+  assert.equal(goldNodeDuringWalk.style.left, "36%");
+  assert.equal(goldNodeDuringWalk.style.top, "64%");
+  assert.ok(expRoot.querySelector('[data-loot-id="vial_behind"]'), "Revealed loot mounts when inFront flips to true");
+
+  // Clean tap on loot during walk collects it
+  goldNodeDuringWalk.dispatch("click");
+  assert.ok(events.some((e) => e.action === "COLLECT_WORLD_LOOT" && e.payload.lootId === "gold_walk_1"));
+
+  // 3) Walk arrival (`isWalkingRail: false`) reveals Engage & Path hotspots while preserving `inFront: false` culling
+  ui.explorationHUD.update({
+    isWalkingRail: false,
+    pathTargets: [
+      { id: "NODE_04", label: "COURTYARD", screenX: 0.34, screenY: 0.44, inFront: true },
+      { id: "NODE_05", label: "REAR ARCH", screenX: 0.50, screenY: 0.50, inFront: false },
+    ],
+    titanPreview: { id: "titan_04", name: "FERAL TROLL", level: 6, screenX: 0.54, screenY: 0.48, inFront: true },
+  });
+  const engageNode = expRoot.querySelector('[data-hotspot-kind="engage"]');
+  const routeNode = expRoot.querySelector('[data-nav-target="NODE_04"]');
+  assert.ok(engageNode && routeNode, "Engage & in-front route nodes appear once walk completes");
+  assert.equal(expRoot.querySelector('[data-nav-target="NODE_05"]'), null, "Behind-camera route stays culled");
+
+  // 4) >= 9px Drag starting directly on Engage hotspot pans camera & suppresses accidental ENGAGE_TITAN click!
+  events.length = 0;
+  engageNode.dispatch("pointerdown", { clientX: 400, clientY: 220, pointerId: 7 });
+  engageNode.dispatch("pointermove", { clientX: 416, clientY: 224, pointerId: 7 });
+  // Even if main.js calls explorationHUD.update() mid-drag on pointermove, panLayer & engageNode stay alive!
+  ui.explorationHUD.update({
+    titanPreview: { id: "titan_04", name: "FERAL TROLL", level: 6, screenX: 0.48, screenY: 0.48, inFront: true },
+  });
+  engageNode.dispatch("pointermove", { clientX: 438, clientY: 226, pointerId: 7 });
+  engageNode.dispatch("pointerup", { clientX: 438, clientY: 226, pointerId: 7 });
+  engageNode.dispatch("click");
+
+  const panEvents = events.filter((e) => e.action === "PAN_EXPLORATION_CAMERA");
+  assert.ok(panEvents.length >= 2, "Expected continuous PAN_EXPLORATION_CAMERA events across mid-drag HUD updates");
+  assert.equal(events.some((e) => e.action === "ENGAGE_TITAN"), false, ">=9px drag must NEVER trigger ENGAGE_TITAN on release");
+
+  // Subsequent clean < 9px tap on Engage hotspot fires ENGAGE_TITAN cleanly!
+  events.length = 0;
+  engageNode.dispatch("pointerdown", { clientX: 400, clientY: 220, pointerId: 8 });
+  engageNode.dispatch("pointermove", { clientX: 403, clientY: 221, pointerId: 8 });
+  engageNode.dispatch("pointerup", { clientX: 403, clientY: 221, pointerId: 8 });
+  engageNode.dispatch("click");
+  assert.ok(events.some((e) => e.action === "ENGAGE_TITAN" && e.payload.titanId === "titan_04"));
+
+  // 5) Ceremonial Loading Screen (`ui.setLoadingScreen`) lifecycle, 180ms fade-out & 70-cell 0 px² preservation
+  const loadingEl = root.querySelector("[data-ib-loading-screen]");
+  assert.ok(loadingEl, "Expected [data-ib-loading-screen] mounted on UI root");
+  assert.equal(loadingEl.classList.contains("is-hidden"), true);
+  assert.equal(loadingEl.style.display, "none");
+  assert.equal(loadingEl.querySelectorAll("button").length, 0);
+  assert.equal(ui.isLoadingScreenVisible(), false);
+
+  const st1 = ui.setLoadingScreen({
+    visible: true,
+    title: "THE CITADEL — PREPARING DUEL",
+    subtitle: "DARK CITADEL BRIDGE",
+    progressPct: 42,
+  });
+  assert.equal(st1.visible, true);
+  assert.equal(ui.isLoadingScreenVisible(), true);
+  assert.equal(loadingEl.classList.contains("is-hidden"), false);
+  assert.equal(loadingEl.style.display, "flex");
+  assert.equal(loadingEl.getAttribute("data-loading-visible"), "true");
+  assert.equal(loadingEl.querySelector("[data-loading-title]").textContent, "THE CITADEL — PREPARING DUEL");
+  assert.equal(loadingEl.querySelector("[data-loading-subtitle]").textContent, "DARK CITADEL BRIDGE");
+  assert.equal(loadingEl.querySelector("[data-loading-bar-fill]").style.width, "42%");
+  assert.equal(loadingEl.querySelector("[data-loading-pct]").textContent, "42%");
+  const initialTip = loadingEl.querySelector("[data-loading-tip]").textContent;
+  assert.ok(initialTip.length > 12);
+
+  // Incremental progress update keeps current tip without flickering
+  ui.setLoadingScreen({ visible: true, progressPct: 88 });
+  assert.equal(loadingEl.querySelector("[data-loading-bar-fill]").style.width, "88%");
+  assert.equal(loadingEl.querySelector("[data-loading-tip]").textContent, initialTip);
+
+  // Fade-out (`visible: false`) sets 100%, enters 180ms `.is-fading-out`, then hides cleanly
+  const stFade = ui.setLoadingScreen({ visible: false });
+  assert.equal(stFade.visible, false);
+  assert.equal(stFade.fadingOut, true);
+  assert.equal(loadingEl.classList.contains("is-fading-out"), true);
+  assert.equal(loadingEl.querySelector("[data-loading-bar-fill]").style.width, "100%");
+
+  await new Promise((r) => setTimeout(r, 210));
+  assert.equal(loadingEl.classList.contains("is-hidden"), true);
+  assert.equal(loadingEl.classList.contains("is-fading-out"), false);
+  assert.equal(loadingEl.style.display, "none");
+
+  const cells = auditAll70ScreenViewportCells(ui);
+  assert.equal(cells.filter((c) => c.ok && c.maxPairOverlapPx2 === 0).length, 70);
 
   ui.destroy();
 });

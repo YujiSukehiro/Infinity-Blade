@@ -4,6 +4,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 build/previews/
+build/audits/webkit_iphone_stress/
 build/tls/
 build/three_vendor/
 build/ai_textures/

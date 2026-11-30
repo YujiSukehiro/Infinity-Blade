@@ -1002,10 +1002,10 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.match(lanServerSrc, /\/__ib_telemetry\/latest/, 'serve_https_lan.py must expose /__ib_telemetry/latest');
 
   const swSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
-  assert.match(swSrc, /infinity-blade-ib1-pwa-v36/, 'sw.js must bump cache version to v36 so physical iPhones refresh shell without re-downloading 382.4 MiB IDB pack');
+  assert.match(swSrc, /infinity-blade-ib1-pwa-v37/, 'sw.js must bump cache version to v37 for subpath-safe GitHub Pages & unified IDB pipeline');
 });
 
-test('10. Cycle 36 Unified sw.js v36 + IndexedDB v2 Pipeline, Zero-Pinned-Blob Store, 1600ms/500ms Hanging-Socket Abort & HTTPS/?sw=1 Bootstrap Gate', async () => {
+test('10. Cycle 37 Unified sw.js v37 + IndexedDB v2 Pipeline, Zero-Pinned-Blob Store, 1600ms/500ms Hanging-Socket Abort & HTTPS/?sw=1 Bootstrap Gate', async () => {
   const swSource = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
   const htmlSource = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
   const origin = 'https://127.0.0.1:8443';
@@ -1283,7 +1283,7 @@ test('10. Cycle 36 Unified sw.js v36 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   const activateWait = [];
   swListeners.get('activate')({ waitUntil: (p) => activateWait.push(p) });
   await Promise.all(activateWait);
-  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v36'), true, 'sw.js must open infinity-blade-ib1-pwa-v36 cache');
+  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v37'), true, 'sw.js must open infinity-blade-ib1-pwa-v37 cache');
 
   const dispatchFetch = async (urlStr, init = {}) => {
     const { mode, ...rest } = init;
@@ -1500,11 +1500,11 @@ test('10. Cycle 36 Unified sw.js v36 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
       data: new Uint8Array([9, 8, 7, 6]).buffer,
     });
 
-    // When SW-controlled, bindImageElement assigns rawUrl synchronously with 0 IDB transactions & 0 Blobs
+    // When SW-controlled, bindImageElement assigns relative ./assets/... URL synchronously with 0 IDB transactions & 0 Blobs
     storeIdbSim.resetTxCount();
     const swImg = { src: '', addEventListener() {} };
     store.bindImageElement(swImg, 'assets/ui/title_logo.png');
-    assert.equal(swImg.src, 'assets/ui/title_logo.png');
+    assert.equal(swImg.src, './assets/ui/title_logo.png');
     assert.equal(storeIdbSim.getTxCount(), 0);
     assert.equal(store.getStatus().pinnedBlobCount, 0);
 
@@ -1826,4 +1826,320 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
   assert.match(auditPy, /WEBGL_lose_context/);
   assert.match(auditPy, /HangingTlsBlackholeServer/);
   void UIManager;
+});
+
+test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/infinity-blade/), .nojekyll, deploy-pages.yml & Subpath-Safe sw.js v37 + DeviceAssetStore Gate', async () => {
+  // 1) Verify static GitHub Pages deployment files (`public/.nojekyll`, `.github/workflows/deploy-pages.yml`, subpath-relative manifests & index.html)
+  const nojekyllPath = path.join(PUBLIC_DIR, '.nojekyll');
+  assert.ok(fs.existsSync(nojekyllPath), 'public/.nojekyll must exist for GitHub Pages static deployment');
+
+  const workflowPath = path.join(ROOT_DIR, '.github', 'workflows', 'deploy-pages.yml');
+  assert.ok(fs.existsSync(workflowPath), '.github/workflows/deploy-pages.yml must exist');
+  const workflowYaml = fs.readFileSync(workflowPath, 'utf8');
+  assert.match(workflowYaml, /actions\/configure-pages@v\d+/);
+  assert.match(workflowYaml, /actions\/upload-pages-artifact@v\d+/);
+  assert.match(workflowYaml, /path:\s*\.\/public/);
+  assert.match(workflowYaml, /actions\/deploy-pages@v\d+/);
+
+  const html = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+  assert.match(html, /<link\s+rel="manifest"\s+href="\.\/manifest\.webmanifest"/);
+  assert.match(html, /<link\s+rel="stylesheet"\s+href="\.\/css\/style\.css"/);
+  assert.match(html, /<script\s+type="module"\s+src="\.\/js\/main\.js"><\/script>/);
+
+  const manifestJson = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, 'manifest.json'), 'utf8'));
+  const manifestWeb = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, 'manifest.webmanifest'), 'utf8'));
+  assert.deepEqual(manifestJson, manifestWeb);
+  assert.equal(manifestJson.start_url, './');
+  assert.equal(manifestJson.scope, './');
+  assert.equal(manifestJson.icons[0].src, './assets/ui/app_icon_180.png');
+  assert.equal(manifestJson.icons[1].src, './assets/ui/app_icon_512.png');
+
+  // 2) Verify sw.js v37 under GitHub Pages project subpath `https://connor.github.io/infinity-blade/`
+  const swSource = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
+  const ghOrigin = 'https://connor.github.io';
+  const ghSubpathBase = `${ghOrigin}/infinity-blade/`;
+
+  const realVoBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a'));
+  const realGlbBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/models/equipment/wpn_43.glb'));
+  const voAb = realVoBytes.buffer.slice(realVoBytes.byteOffset, realVoBytes.byteOffset + realVoBytes.byteLength);
+  const glbAb = realGlbBytes.buffer.slice(realGlbBytes.byteOffset, realGlbBytes.byteOffset + realGlbBytes.byteLength);
+
+  // Mock IndexedDB storing canonical `"assets/..."` keys (independent of `/infinity-blade/` subpath!)
+  const idbAssetsMap = new Map([
+    [
+      'assets/models/equipment/wpn_43.glb',
+      { path: 'assets/models/equipment/wpn_43.glb', hash: 'h_glb', bytes: glbAb.byteLength, mime: 'model/gltf-binary', data: glbAb },
+    ],
+    [
+      'assets/audio/vo/vo_03_cliff_avenge_vow.m4a',
+      { path: 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a', hash: 'h_vo', bytes: voAb.byteLength, mime: 'audio/mp4', data: voAb },
+    ],
+  ]);
+  const idbMetaMap = new Map([
+    [
+      'install_state_v1',
+      {
+        key: 'install_state_v1',
+        packVersion: 'v37-gh-pages',
+        installedHashes: {
+          'assets/models/equipment/wpn_43.glb': 'h_glb',
+          'assets/audio/vo/vo_03_cliff_avenge_vow.m4a': 'h_vo',
+        },
+        manifest: {
+          packVersion: 'v37-gh-pages',
+          totalFiles: 2,
+          totalBytes: glbAb.byteLength + voAb.byteLength,
+          files: [
+            { path: 'assets/models/equipment/wpn_43.glb', hash: 'h_glb', bytes: glbAb.byteLength, mime: 'model/gltf-binary' },
+            { path: 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a', hash: 'h_vo', bytes: voAb.byteLength, mime: 'audio/mp4' },
+          ],
+        },
+      },
+    ],
+  ]);
+
+  const mockSubpathIdb = {
+    open() {
+      const db = {
+        objectStoreNames: { contains: (n) => n === 'assets' || n === 'blobs' || n === 'meta' },
+        close() {},
+        transaction(storeNames) {
+          const names = typeof storeNames === 'string' ? [storeNames] : Array.from(storeNames);
+          return {
+            objectStore(name) {
+              assert.ok(names.includes(name));
+              const map = name === 'assets' ? idbAssetsMap : name === 'meta' ? idbMetaMap : new Map();
+              return {
+                get(key) {
+                  const req = { result: undefined, onsuccess: null, onerror: null };
+                  queueMicrotask(() => {
+                    req.result = map.get(key);
+                    req.onsuccess?.({ target: req });
+                  });
+                  return req;
+                },
+              };
+            },
+          };
+        },
+      };
+      const req = { result: db, onupgradeneeded: null, onsuccess: null, onerror: null };
+      queueMicrotask(() => req.onsuccess?.({ target: req }));
+      return req;
+    },
+  };
+
+  const cacheBuckets = new Map();
+  const normalizeCacheKey = (reqOrUrl) => {
+    const raw = typeof reqOrUrl === 'string' ? reqOrUrl : reqOrUrl.url;
+    return new URL(raw, ghSubpathBase).href;
+  };
+  const mockCaches = {
+    async open(name) {
+      if (!cacheBuckets.has(name)) cacheBuckets.set(name, new Map());
+      const bucket = cacheBuckets.get(name);
+      return {
+        async put(reqOrUrl, resp) {
+          bucket.set(normalizeCacheKey(reqOrUrl), resp.clone());
+        },
+        async match(reqOrUrl) {
+          const hit = bucket.get(normalizeCacheKey(reqOrUrl));
+          return hit ? hit.clone() : undefined;
+        },
+        async keys() {
+          return [...bucket.keys()].map((u) => new Request(u));
+        },
+      };
+    },
+    async keys() {
+      return [...cacheBuckets.keys()];
+    },
+    async delete(name) {
+      return cacheBuckets.delete(name);
+    },
+  };
+
+  let online = true;
+  let netRequests = 0;
+  const mockGhFetch = async (reqOrUrl) => {
+    netRequests += 1;
+    if (!online) throw new TypeError('Simulated Offline on GitHub Pages');
+    const u = new URL(typeof reqOrUrl === 'string' ? reqOrUrl : reqOrUrl.url, ghSubpathBase);
+    assert.ok(
+      u.pathname.startsWith('/infinity-blade/'),
+      `GitHub Pages subpath fetch leaked to root origin instead of /infinity-blade/: ${u.href}`
+    );
+    const rel = u.pathname.slice('/infinity-blade/'.length) || 'index.html';
+    const diskPath = path.join(PUBLIC_DIR, rel);
+    if (!fs.existsSync(diskPath)) return new Response('Not Found', { status: 404 });
+    return new Response(fs.readFileSync(diskPath), { status: 200 });
+  };
+
+  const listeners = new Map();
+  const selfObj = {
+    location: new URL(`${ghSubpathBase}sw.js`),
+    registration: { scope: ghSubpathBase },
+    indexedDB: mockSubpathIdb,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    skipWaiting: async () => {},
+    clients: { claim: async () => {} },
+    addEventListener(type, fn) {
+      listeners.set(type, fn);
+    },
+  };
+
+  const ctx = vm.createContext({
+    self: selfObj,
+    indexedDB: mockSubpathIdb,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    caches: mockCaches,
+    fetch: mockGhFetch,
+    Request,
+    Response,
+    Headers,
+    URL,
+    Promise,
+    parseInt,
+    Number,
+    Math,
+  });
+  vm.runInContext(swSource, ctx, { filename: 'sw.js' });
+
+  const installWait = [];
+  listeners.get('install')({ waitUntil: (p) => installWait.push(p) });
+  await Promise.all(installWait);
+
+  const dispatchGhFetch = async (fullOrRelUrl, init = {}) => {
+    const { mode, ...rest } = init;
+    const req = new Request(new URL(fullOrRelUrl, ghSubpathBase).href, rest);
+    if (mode) Object.defineProperty(req, 'mode', { value: mode, configurable: true });
+    let responded = false;
+    let respPromise = null;
+    listeners.get('fetch')({
+      request: req,
+      respondWith: (p) => {
+        responded = true;
+        respPromise = p;
+      },
+      waitUntil: () => {},
+    });
+    if (!responded) return null;
+    return await respPromise;
+  };
+
+  // Switch GitHub Pages completely offline!
+  online = false;
+  netRequests = 0;
+
+  // a) Sibling repo `https://connor.github.io/other-repo/index.html` must NOT be intercepted by `/infinity-blade/sw.js`
+  const siblingResp = await dispatchGhFetch('https://connor.github.io/other-repo/index.html');
+  assert.equal(siblingResp, null, 'sw.js scoped to /infinity-blade/ must ignore sibling GitHub Pages repos');
+
+  // b) Subpath shell navigation (`https://connor.github.io/infinity-blade/?bot=zeta`) & ES module (`js/main.js`)
+  const offlineNav = await dispatchGhFetch('https://connor.github.io/infinity-blade/?bot=zeta', { mode: 'navigate' });
+  assert.equal(offlineNav.status, 200);
+  assert.match(await offlineNav.text(), /Infinity Blade/);
+
+  const offlineMain = await dispatchGhFetch('https://connor.github.io/infinity-blade/js/main.js');
+  assert.equal(offlineMain.status, 200);
+  assert.match(await offlineMain.text(), /InfinityBladeGame/);
+
+  const offlineManifest = await dispatchGhFetch('https://connor.github.io/infinity-blade/assets/asset_manifest.json');
+  assert.equal(offlineManifest.status, 200);
+  assert.equal((await offlineManifest.json()).packVersion, 'v37-gh-pages');
+
+  // c) Subpath `.glb` & HTTP 206 `.m4a` Range requests resolve canonical `"assets/..."` keys directly from IndexedDB with 0 network calls!
+  netRequests = 0;
+  const subGlb = await dispatchGhFetch('https://connor.github.io/infinity-blade/assets/models/equipment/wpn_43.glb?v=37');
+  assert.equal(subGlb.status, 200);
+  assert.equal(subGlb.headers.get('Content-Type'), 'model/gltf-binary');
+  assert.deepEqual(Buffer.from(await subGlb.arrayBuffer()), realGlbBytes);
+  assert.equal(netRequests, 0, 'Subpath IndexedDB asset hit must issue 0 network calls');
+
+  const subVoRange = await dispatchGhFetch('https://connor.github.io/infinity-blade/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+    headers: { Range: 'bytes=64-319' },
+  });
+  assert.equal(subVoRange.status, 206);
+  assert.equal(subVoRange.headers.get('Content-Type'), 'audio/mp4');
+  assert.equal(subVoRange.headers.get('Content-Range'), `bytes 64-319/${realVoBytes.length}`);
+  assert.deepEqual(Buffer.from(await subVoRange.arrayBuffer()), realVoBytes.subarray(64, 320));
+
+  const subVoSuffix = await dispatchGhFetch('https://connor.github.io/infinity-blade/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+    headers: { Range: 'bytes=-80' },
+  });
+  assert.equal(subVoSuffix.status, 206);
+  assert.deepEqual(Buffer.from(await subVoSuffix.arrayBuffer()), realVoBytes.subarray(realVoBytes.length - 80));
+
+  // 3) Verify DeviceAssetStore under `https://connor.github.io/infinity-blade/` keeps canonical `"assets/..."` keys in IDB
+  //    while resolving sync/fetch URLs relative to the app base (`./assets/...`)!
+  const { DeviceAssetStore, normalizeAssetPath, resolveRelativeAssetUrl } = await import(
+    '../public/js/engine/device_asset_store.js'
+  );
+  const origLocDesc = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  const origIdbDesc = Object.getOwnPropertyDescriptor(globalThis, 'indexedDB');
+  const origFetchDesc = Object.getOwnPropertyDescriptor(globalThis, 'fetch');
+
+  try {
+    Object.defineProperty(globalThis, 'location', {
+      configurable: true,
+      value: new URL('https://connor.github.io/infinity-blade/index.html'),
+    });
+    assert.equal(
+      normalizeAssetPath('https://connor.github.io/infinity-blade/assets/models/equipment/wpn_43.glb?v=37'),
+      'assets/models/equipment/wpn_43.glb'
+    );
+    assert.equal(
+      normalizeAssetPath('/infinity-blade/assets/ui/icons/wpn_43.webp'),
+      'assets/ui/icons/wpn_43.webp'
+    );
+    assert.equal(
+      resolveRelativeAssetUrl('assets/models/equipment/wpn_43.glb'),
+      './assets/models/equipment/wpn_43.glb'
+    );
+    assert.equal(
+      resolveRelativeAssetUrl('/assets/ui/title_logo.png'),
+      './assets/ui/title_logo.png'
+    );
+
+    Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: mockSubpathIdb });
+    const fetchedUrls = [];
+    Object.defineProperty(globalThis, 'fetch', {
+      configurable: true,
+      value: async (u) => {
+        fetchedUrls.push(String(u));
+        const resolved = new URL(String(u), ghSubpathBase);
+        assert.ok(resolved.pathname.startsWith('/infinity-blade/assets/'));
+        if (String(u).endsWith('asset_manifest.json')) {
+          return new Response(JSON.stringify(idbMetaMap.get('install_state_v1').manifest), { status: 200 });
+        }
+        return new Response(new Uint8Array([7, 7, 7, 7]), { status: 200 });
+      },
+    });
+
+    const ghStore = new DeviceAssetStore();
+    await ghStore.init();
+    assert.equal(fetchedUrls[0], './assets/asset_manifest.json', 'refreshManifest() must fetch ./assets/asset_manifest.json relative to subpath base');
+    assert.equal(ghStore.isAssetInstalled('https://connor.github.io/infinity-blade/assets/models/equipment/wpn_43.glb'), true);
+    assert.equal(ghStore.resolveAssetUrlSync('assets/ui/title_logo.png'), './assets/ui/title_logo.png');
+
+    // Installed asset reads straight from IndexedDB (`0` network fetches)
+    const beforeLen = fetchedUrls.length;
+    const hitBuf = await ghStore.fetchArrayBuffer('https://connor.github.io/infinity-blade/assets/models/equipment/wpn_43.glb');
+    assert.equal(hitBuf.byteLength, realGlbBytes.byteLength);
+    assert.equal(fetchedUrls.length, beforeLen, 'Installed subpath asset must read directly from IndexedDB');
+
+    // Uninstalled asset fetches `./assets/...` relative to `/infinity-blade/` base URL
+    await ghStore.fetchArrayBuffer('assets/ui/icons/shd_01.webp');
+    assert.equal(fetchedUrls[fetchedUrls.length - 1], './assets/ui/icons/shd_01.webp');
+  } finally {
+    if (origLocDesc) Object.defineProperty(globalThis, 'location', origLocDesc);
+    else delete globalThis.location;
+    if (origIdbDesc) Object.defineProperty(globalThis, 'indexedDB', origIdbDesc);
+    else delete globalThis.indexedDB;
+    if (origFetchDesc) Object.defineProperty(globalThis, 'fetch', origFetchDesc);
+  }
 });

@@ -317,7 +317,9 @@ export function createProceduralFallbackParsedGLB(label = 'fallback') {
     'Combo_Finish_Heavy', 'Combo_Finish_Huge', 'Combo_Finish_Mega', 'Combo_Finish_Ultra',
     'Parry_Counter_Slash', 'Super_Strike', 'Stab_Thrust', 'Dodge_Left', 'Dodge_Right',
     'Block_Idle', 'Block_Impact', 'Block_Impact_Light', 'Shield_Break_Stagger',
-    'Parry_Deflect', 'Parry_Left', 'Parry_Right', 'Stepback_Retreat',
+    'Parry_Deflect', 'Parry_Left', 'Parry_Right',
+    'Parry_R', 'Parry_UR', 'Parry_U', 'Parry_UL', 'Parry_L', 'Parry_DL', 'Parry_D', 'Parry_DR',
+    'Stepback_Retreat',
     'Titan_Shield_Bash_Kick', 'Titan_Unblockable_Sky_Cleave',
     'Attack_Shield_Bash', 'Attack_Kick_Roundhouse', 'Attack_Punch_Backhand',
     'Giant_Foot_Stomp', 'Giant_Pillar_Sweep', 'Giant_Overhead_Smash', 'Giant_Bear_Grab',
@@ -917,39 +919,63 @@ function extractSwingTravelKey(swing) {
   return 'D';
 }
 
+const TITAN_MIRRORED_DUAL_CLIPS = Object.freeze({
+  Dual_Flurry_L2R: 'Dual_Flurry_R2L',
+  Dual_Flurry_R2L: 'Dual_Flurry_L2R',
+});
+
+export const DIR_PARRY_CLIPS = Object.freeze([
+  'Parry_R',
+  'Parry_UR',
+  'Parry_U',
+  'Parry_UL',
+  'Parry_L',
+  'Parry_DL',
+  'Parry_D',
+  'Parry_DR',
+]);
+
 export function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
   if (!swing) {
-    return { candidates: ['Slash_L2R', 'Intro_Taunt'], speed: 1.0 };
+    return { candidates: ['Slash_R2L', 'Slash_L2R', 'Intro_Taunt'], speed: 1.0 };
   }
   const cat = String(swing.attackCategory || 'WEAPON_LIGHT').toUpperCase();
   const rig = dbTitan?.rigClass || dbTitan?.rig || 'RIG_A_KNIGHT';
+  const travel = extractSwingTravelKey(swing);
+  const isVerticalOverheadOrCenter = travel === 'D' || travel === 'CENTER';
   const candidates = [];
 
-  const customClip = swing.animClip || swing.dualClipName || null;
-  if (customClip) {
-    candidates.push(customClip);
+  const rawCustom = swing.animClip || swing.dualClipName || null;
+  if (rawCustom) {
+    const mirroredCustom = swing.dualClipName
+      ? TITAN_MIRRORED_DUAL_CLIPS[rawCustom] || rawCustom
+      : rawCustom;
+    candidates.push(mirroredCustom);
   }
 
-  const bigMoveCandidates = resolveTitanBigMoveCandidates(swing, dbTitan);
+  const allowBigMove =
+    (cat !== 'WEAPON_LIGHT' && cat !== 'WEAPON_HEAVY') || isVerticalOverheadOrCenter;
+  const bigMoveCandidates = allowBigMove ? resolveTitanBigMoveCandidates(swing, dbTitan) : null;
   if (bigMoveCandidates) {
     candidates.push(...bigMoveCandidates);
   } else if (cat === 'SHIELD_BASH') {
-    candidates.push('Attack_Shield_Bash', 'Titan_Shield_Bash_Kick', 'Block_Impact', 'Slash_L2R');
+    candidates.push('Attack_Shield_Bash', 'Titan_Shield_Bash_Kick', 'Block_Impact', 'Slash_U2D');
   } else if (cat === 'FOOT_STOMP') {
     candidates.push('Giant_Foot_Stomp', 'Titan_Shield_Bash_Kick', 'Attack_Kick_Roundhouse', 'Slash_U2D');
   } else if (cat === 'GRAB_BITE') {
-    candidates.push('Giant_Bear_Grab', 'Attack_Punch_Backhand', 'Combo_Finish_Heavy', 'Slash_R2L');
+    candidates.push('Giant_Bear_Grab', 'Attack_Punch_Backhand', 'Combo_Finish_Heavy', 'Slash_U2D');
   } else if (cat === 'BODY_PUNCH' || cat === 'BODY_PUNCH_SWEEP') {
-    candidates.push('Attack_Punch_Backhand', 'Combo_Finish_Heavy', 'Slash_R2L');
+    candidates.push('Attack_Punch_Backhand', 'Combo_Finish_Heavy', travel === 'L' ? 'Slash_L2R' : 'Slash_R2L');
   } else {
-    const travel = extractSwingTravelKey(swing);
-    const isFinisher = Boolean(
-      swing.isFinalChainPip ||
-      swing.triggersBlockBreakOnFinal ||
-      swing.triggersBreakOnDefense?.parry ||
-      swing.isHeavyOvercommit ||
-      (cat === 'WEAPON_HEAVY' && (travel === 'D' || travel === 'CENTER'))
-    );
+    const isFinisher =
+      isVerticalOverheadOrCenter &&
+      Boolean(
+        swing.isFinalChainPip ||
+        swing.triggersBlockBreakOnFinal ||
+        swing.triggersBreakOnDefense?.parry ||
+        swing.isHeavyOvercommit ||
+        cat === 'WEAPON_HEAVY'
+      );
     if (isFinisher) {
       if (dbTitan?.id === 'titan_07') {
         candidates.push('Raidriar_Helio_Tempest', 'GodKing_Infinity_Flurry', 'Combo_Finish_Heavy');
@@ -961,48 +987,50 @@ export function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
         candidates.push('Giant_Overhead_Smash', 'Giant_Pillar_Sweep', 'Combo_Finish_Heavy');
       } else if (rig === 'RIG_C_DUAL') {
         candidates.push('Dual_Cross_Scissor', 'Dual_Whirlwind', 'Combo_Finish_Heavy');
-      } else if (travel === 'D' || travel === 'CENTER') {
+      } else {
         candidates.push('Combo_Finish_Heavy');
       }
-    } else if (rig === 'RIG_C_DUAL' && swing.isTwinFollowup) {
+    } else if (rig === 'RIG_C_DUAL' && swing.isTwinFollowup && isVerticalOverheadOrCenter) {
       candidates.push('Dual_Cross_Scissor', 'Dual_Whirlwind');
     }
 
     switch (travel) {
       case 'R':
-        candidates.push('Slash_L2R', 'Slash_UL2DR');
+        if (rig === 'RIG_C_DUAL') candidates.push('Slash_R2L', 'Dual_Flurry_R2L', 'Slash_DR2UL');
+        else candidates.push('Slash_R2L', 'Slash_DR2UL');
         break;
       case 'L':
-        candidates.push('Slash_R2L', 'Slash_UR2DL');
+        if (rig === 'RIG_C_DUAL') candidates.push('Slash_L2R', 'Dual_Flurry_L2R', 'Slash_DL2UR');
+        else candidates.push('Slash_L2R', 'Slash_DL2UR');
         break;
       case 'D':
       case 'CENTER':
         candidates.push('Slash_U2D', 'Combo_Finish_Heavy');
         break;
       case 'U':
-        candidates.push('Slash_D2U', 'Slash_DL2UR');
+        candidates.push('Slash_D2U', 'Slash_DR2UL');
         break;
       case 'DR':
-        candidates.push('Slash_UL2DR', 'Slash_Diag_UL2DR', 'Slash_L2R');
-        break;
-      case 'DL':
         candidates.push('Slash_UR2DL', 'Slash_Diag_UR2DL', 'Slash_R2L');
         break;
+      case 'DL':
+        candidates.push('Slash_UL2DR', 'Slash_Diag_UL2DR', 'Slash_L2R');
+        break;
       case 'UR':
-        candidates.push('Slash_DL2UR', 'Slash_Diag_DL2UR', 'Slash_D2U');
+        candidates.push('Slash_DR2UL', 'Slash_Diag_DR2UL', 'Slash_D2U');
         break;
       case 'UL':
-        candidates.push('Slash_DR2UL', 'Slash_Diag_DR2UL', 'Slash_R2L');
+        candidates.push('Slash_DL2UR', 'Slash_Diag_DL2UR', 'Slash_L2R');
         break;
       default:
-        candidates.push('Slash_L2R', 'Slash_R2L');
+        candidates.push('Slash_R2L', 'Slash_L2R');
         break;
     }
   }
-  candidates.push('Slash_L2R', 'Intro_Taunt');
+  candidates.push('Slash_R2L', 'Slash_L2R', 'Intro_Taunt');
 
   let clipDur = 0.95;
-  let matchedClipName = candidates[0] || 'Slash_L2R';
+  let matchedClipName = candidates[0] || 'Slash_R2L';
   const animPool = titanInst?.animations || titanInst?.parsed?.animations || null;
   if (Array.isArray(animPool)) {
     for (const cName of candidates) {
@@ -1017,7 +1045,9 @@ export function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
     }
   }
   const apexSpec = resolveStrikeApexSpec(matchedClipName);
-  const apexFrac = clipDur > 0.80 ? apexSpec.apexFrac : 0.60;
+  const rawApexFrac =
+    matchedClipName === 'Slash_L2R' && clipDur > 0.90 ? 0.450 : apexSpec.apexFrac;
+  const apexFrac = clipDur > 0.80 ? rawApexFrac : 0.60;
   const windupSec = Math.max(0.22, swing.scaledWindupSec ?? swing.windupDurationSec ?? 0.55);
   const activeHalfLeadSec = clipDur > 0.80 ? Math.min(0.05, (swing.activeWindowSec ?? 0.0) * 0.5) : 0.0;
   const impactTargetSec = windupSec + activeHalfLeadSec;
@@ -1025,12 +1055,15 @@ export function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
   return { candidates, speed, matchedClipName, apexFrac, clipDurationSec: clipDur };
 }
 
-function resolveParryClipCandidates(evt) {
-  const sx = Number(evt?.swipeX ?? (evt?.dir != null ? DIR_VECTORS[evt.dir & 7]?.x : 0) ?? 0);
-  const fallbackSlash = evt?.dir != null ? DIR_ANIM_CLIPS[evt.dir & 7] : 'Slash_L2R';
-  if (sx < -0.25) return ['Parry_Left', 'Parry_Deflect', fallbackSlash];
-  if (sx > 0.25) return ['Parry_Right', 'Parry_Deflect', fallbackSlash];
-  return ['Parry_Deflect', 'Parry_Left', fallbackSlash];
+export function resolveParryClipCandidates(evt) {
+  const dirIdx = Number.isInteger(evt?.dir) ? (evt.dir & 7) : null;
+  const primaryOctant = dirIdx !== null ? DIR_PARRY_CLIPS[dirIdx] : null;
+  const sx = Number(evt?.swipeX ?? (dirIdx !== null ? DIR_VECTORS[dirIdx]?.x : 0) ?? 0);
+  const fallbackSlash = dirIdx !== null ? DIR_ANIM_CLIPS[dirIdx] : 'Slash_L2R';
+  const legacyParry = sx < -0.25 ? 'Parry_Left' : sx > 0.25 ? 'Parry_Right' : 'Parry_Deflect';
+  return primaryOctant
+    ? [primaryOctant, legacyParry, 'Parry_Deflect', fallbackSlash]
+    : [legacyParry, 'Parry_Deflect', fallbackSlash];
 }
 
 function enchantmentTierSymbol(tierNum = 0) {
@@ -2595,6 +2628,42 @@ export class InfinityBladeGame {
     return 'assets/textures/sky_storm_cliffs.webp';
   }
 
+  _nextLoadingTip() {
+    const tips = [
+      'Swipe directly opposite a Titan weapon swing to trigger a Parry Break.',
+      'Drag horizontally across any room to scan for Gold Bags, Potions, and Chests.',
+      'Master every equipped Weapon, Shield, Helm, Armor, and Ring to earn Stat Points.',
+      'Hold Shield to absorb unparryable punches, or Dodge perpendicular to red Guard Crushes.',
+    ];
+    this._loadingTipIdx = ((this._loadingTipIdx ?? -1) + 1) % tips.length;
+    return tips[this._loadingTipIdx];
+  }
+
+  _driveLoadingScreen(visible, { title = 'THE CITADEL', subtitle = '', progressPct = 0, tip = null } = {}) {
+    const immediate = Boolean(
+      typeof globalThis.window === 'undefined' ||
+      this.playtestBot ||
+      this.zetaHarness ||
+      this.renderer?.headlessThree
+    );
+    if (!visible) {
+      this._activeLoadingTip = null;
+      this.ui?.setLoadingScreen?.({ visible: false, title, subtitle, progressPct: 100, immediate });
+      return;
+    }
+    if (!this._activeLoadingTip) {
+      this._activeLoadingTip = tip || this._nextLoadingTip();
+    }
+    this.ui?.setLoadingScreen?.({
+      visible: true,
+      title,
+      subtitle,
+      progressPct,
+      tip: tip || this._activeLoadingTip,
+      immediate,
+    });
+  }
+
   _setTransitionLoadingPill(visible, label = 'LOADING CITADEL...', { immediate = false } = {}) {
     const doc = this.uiRoot?.ownerDocument || globalThis.document;
     if (!doc || !this.uiRoot || typeof doc.createElement !== 'function') return;
@@ -2843,6 +2912,11 @@ export class InfinityBladeGame {
   async enterTitleScreen({ skipSplash = false } = {}) {
     const navSeq = ++this._enterNodeSeq;
     this._transitionLock = true;
+    this._driveLoadingScreen(true, {
+      title: 'INFINITY BLADE',
+      subtitle: 'PREPARING CITADEL RAMPARTS',
+      progressPct: 0,
+    });
     try {
       this._closeAchievementsModal();
       this._gamepadTitleMenuIndex = 0;
@@ -2852,6 +2926,11 @@ export class InfinityBladeGame {
         ...this._collectKnightLoadoutPaths(null),
       ]);
       if (this._enterNodeSeq !== navSeq) return;
+      this._driveLoadingScreen(true, {
+        title: 'INFINITY BLADE',
+        subtitle: 'STAGING KNIGHT ARMOR & ARENA',
+        progressPct: 45,
+      });
 
       this.phase = 'TITLE';
       this.combatFSM = null;
@@ -2870,7 +2949,13 @@ export class InfinityBladeGame {
       this.renderer.camera.turntableYawDeg = 24;
       this.renderer.camera.setState(CAMERA_STATES.CHARACTER_TURNTABLE, { snap: true });
       this.renderer.camera.update(0.001);
+      this._driveLoadingScreen(true, {
+        title: 'INFINITY BLADE',
+        subtitle: 'COMPILING PBR SHADERS',
+        progressPct: 85,
+      });
       await this._finalizeSceneLoadAndWarmGPUAsync();
+      this._driveLoadingScreen(false, { progressPct: 100 });
 
       const unlockedCount = Object.keys(this.slot.unlockedAchievements || {}).length;
       if (this.ui) {
@@ -2888,6 +2973,7 @@ export class InfinityBladeGame {
     } finally {
       if (this._enterNodeSeq === navSeq) {
         this._transitionLock = false;
+        this._driveLoadingScreen(false, { progressPct: 100 });
       }
     }
   }
@@ -3039,8 +3125,15 @@ export class InfinityBladeGame {
   async enterNode(nodeId, { autoEngage = false, skipWalk = false, skipIntro = false, phase = 1 } = {}) {
     const navSeq = ++this._enterNodeSeq;
     this._transitionLock = true;
+    const nodePreview = CASTLE_NODES[nodeId] || CASTLE_NODES.NODE_01;
     const pillLabel = autoEngage ? 'PREPARING DUEL...' : 'LOADING CITADEL...';
+    const loadTitle = `${String(nodePreview.name || 'THE CITADEL').toUpperCase()} — ${autoEngage ? 'PREPARING DUEL' : 'ENTERING CHAMBER'}`;
     this._setTransitionLoadingPill(true, pillLabel, { immediate: true });
+    this._driveLoadingScreen(true, {
+      title: loadTitle,
+      subtitle: 'STREAMING CHAMBER & TITAN ASSETS',
+      progressPct: 0,
+    });
     try {
       await this._yieldBrowserPaintFrame();
       if (this._enterNodeSeq !== navSeq) return;
@@ -3049,6 +3142,7 @@ export class InfinityBladeGame {
       this.slot.currentNodeId = node.id;
       this.rebirthPhase = phase;
       this._gamepadExplorePathIndex = 0;
+      this._explorePanPauseRemainingSec = 0;
       syncSaveSlotState(this.slot);
 
       const isCleared = (this.slot.currentRun?.clearedEncounterNodes || []).includes(node.id);
@@ -3114,6 +3208,11 @@ export class InfinityBladeGame {
           : null,
       ]);
       if (this._enterNodeSeq !== navSeq) return;
+      this._driveLoadingScreen(true, {
+        title: loadTitle,
+        subtitle: 'ASSEMBLING 3D ACTORS & EQUIPMENT',
+        progressPct: 45,
+      });
 
       this._prewarmedPrologueTitan = null;
       this._syncWeaponTrailElement(null);
@@ -3176,16 +3275,28 @@ export class InfinityBladeGame {
       }
 
       if (autoEngage && this.currentEncounterSpec) {
+        this._driveLoadingScreen(true, {
+          title: loadTitle,
+          subtitle: 'COMPILING COMBAT SHADERS',
+          progressPct: 85,
+        });
         const hiddenWarmList = this._prewarmedPrologueTitan ? [this._prewarmedPrologueTitan] : [];
         await this._finalizeSceneLoadAndWarmGPUAsync({ includeHiddenActors: hiddenWarmList });
         if (this._enterNodeSeq !== navSeq) return;
+        this._driveLoadingScreen(false, { progressPct: 100 });
         await this.engageCurrentEncounter({ skipIntro });
         return;
       }
 
       this.phase = 'EXPLORATION';
       this._updateExplorationKnightPose();
+      this._driveLoadingScreen(true, {
+        title: loadTitle,
+        subtitle: 'WARMING CHAMBER SHADERS',
+        progressPct: 85,
+      });
       await this._finalizeSceneLoadAndWarmGPUAsync();
+      this._driveLoadingScreen(false, { progressPct: 100 });
       this._syncExplorationHUD();
       if (this.ui) {
         this.ui.showScreen(UI_SCREENS.EXPLORATION, { nodeId: node.id });
@@ -3194,6 +3305,7 @@ export class InfinityBladeGame {
       if (this._enterNodeSeq === navSeq) {
         this._transitionLock = false;
         this._setTransitionLoadingPill(false);
+        this._driveLoadingScreen(false, { progressPct: 100 });
       }
     }
   }
@@ -3256,15 +3368,21 @@ export class InfinityBladeGame {
   panExplorationCamera(deltaYawDeg = 0, deltaPitchDeg = 0) {
     const node = CASTLE_NODES[this.slot.currentNodeId] || CASTLE_NODES.NODE_01;
     const isWalking = Boolean(this.renderer.camera.isWalkingRail);
-    const maxYaw = isWalking
-      ? (node.panLimits?.walkYawDeg ?? 22)
-      : (node.panLimits?.idleYawDeg ?? 45);
-    const minPitch = isWalking
-      ? -(node.panLimits?.walkPitchDeg ?? 12)
-      : (node.panLimits?.idlePitchDownDeg ?? -20);
-    const maxPitch = isWalking
-      ? (node.panLimits?.walkPitchDeg ?? 12)
-      : (node.panLimits?.idlePitchUpDeg ?? 24);
+    if (isWalking && (Math.abs(deltaYawDeg) > 0.01 || Math.abs(deltaPitchDeg) > 0.01)) {
+      this._explorePanPauseRemainingSec = 0.35;
+    }
+    const rawMaxYaw = isWalking
+      ? (node.panLimits?.walkYawDeg ?? 65)
+      : (node.panLimits?.idleYawDeg ?? 65);
+    const maxYaw = Math.max(65, rawMaxYaw);
+    const minPitch = Math.min(
+      -22,
+      isWalking ? -(node.panLimits?.walkPitchDeg ?? 22) : (node.panLimits?.idlePitchDownDeg ?? -22)
+    );
+    const maxPitch = Math.max(
+      24,
+      isWalking ? (node.panLimits?.walkPitchDeg ?? 24) : (node.panLimits?.idlePitchUpDeg ?? 24)
+    );
     const cam = this.renderer.camera;
     cam.panYawDeg = Math.max(-maxYaw, Math.min(maxYaw, cam.panYawDeg + deltaYawDeg));
     cam.panPitchDeg = Math.max(minPitch, Math.min(maxPitch, cam.panPitchDeg + deltaPitchDeg));
@@ -3378,11 +3496,13 @@ export class InfinityBladeGame {
 
     const projectNorm = (pos, fallbackX = 0.5, fallbackY = 0.5) => {
       const pr = this.renderer.camera.projectToViewport(pos, W, H);
-      if (!pr.visible) return { x: fallbackX, y: fallbackY, visible: false };
+      const isInFront = Number.isFinite(pr.ndcZ) ? (pr.ndcZ >= -1.0 && pr.ndcZ <= 1.0) : Boolean(pr.visible);
+      if (!isInFront) return { x: fallbackX, y: fallbackY, visible: false, inFront: false };
       return {
         x: Math.max(0.08, Math.min(0.92, pr.x / Math.max(1, W))),
         y: Math.max(0.12, Math.min(0.88, pr.y / Math.max(1, H))),
-        visible: true,
+        visible: Boolean(pr.visible),
+        inFront: true,
       };
     };
 
@@ -3401,6 +3521,7 @@ export class InfinityBladeGame {
         label: lk.label,
         screenX: p.x,
         screenY: p.y,
+        inFront: p.inFront,
       };
     });
 
@@ -3423,6 +3544,7 @@ export class InfinityBladeGame {
           label: prop.label,
           screenX: p.x,
           screenY: p.y,
+          inFront: p.inFront,
         };
       });
 
@@ -3443,10 +3565,15 @@ export class InfinityBladeGame {
           : (dbTitan?.combatProfile?.innateImmunities || []),
         screenX: tp.x,
         screenY: tp.y,
+        inFront: tp.inFront,
       };
     }
 
     const totalPotions = (this.slot.potions?.full || 0) + (this.slot.potions?.small || 0);
+    const cam = this.renderer?.camera;
+    const hudWalkingRail = Boolean(
+      cam?.isWalkingRail && (this._rafId !== null || (cam.railProgress > 0 && cam.railProgress < 1.0))
+    );
     this.ui.explorationHUD.update({
       nodeId: node.id,
       nodeName: node.name,
@@ -3455,6 +3582,7 @@ export class InfinityBladeGame {
       unspentStatPoints: this.slot.unspentSkillPoints,
       potions: totalPotions,
       ownsInfinityBlade: Boolean(this.slot.itemProgress?.wpn_43?.owned),
+      isWalkingRail: hudWalkingRail,
       pathTargets,
       lootTargets,
       titanPreview,
@@ -3472,30 +3600,44 @@ export class InfinityBladeGame {
       const introRaidriarPos = [0.30, 0, -0.75];
 
       if (!this._prewarmedPrologueTitan) {
-        if (this.sceneActors.titan) {
-          const existingDarkKnight = this.sceneActors.titan;
-          existingDarkKnight.visible = false;
-          if (existingDarkKnight._threeRoot) {
-            existingDarkKnight._threeRoot.visible = false;
+        this._driveLoadingScreen(true, {
+          title: 'THRONE OF THE GOD KING — PREPARING DUEL',
+          subtitle: 'STAGING PROLOGUE ENCOUNTER',
+          progressPct: 45,
+        });
+        try {
+          if (this.sceneActors.titan) {
+            const existingDarkKnight = this.sceneActors.titan;
+            existingDarkKnight.visible = false;
+            if (existingDarkKnight._threeRoot) {
+              existingDarkKnight._threeRoot.visible = false;
+            }
+            this._prewarmedPrologueTitan = existingDarkKnight;
+            this.sceneActors.titan = null;
           }
-          this._prewarmedPrologueTitan = existingDarkKnight;
-          this.sceneActors.titan = null;
+          if (this.sceneActors.siris) {
+            this.sceneActors.siris.visible = true;
+            this._setKnightGearStowedOnBack(this.sceneActors.siris, false, { smoothTransferSec: 0 });
+            const sYaw = computeYawFacing(introSirisPos, introRaidriarPos);
+            this.sceneActors.siris.setTransform(
+              introSirisPos,
+              Quat.setAxisAngle(Quat.create(), [0, 1, 0], sYaw),
+              1.0
+            );
+          } else {
+            await this.spawnEquippedKnight(introSirisPos, PROLOGUE_LOADOUT, introRaidriarPos);
+          }
+          await this.spawnTitanActor('titan_07', introRaidriarPos, 0, introSirisPos);
+          this._driveLoadingScreen(true, {
+            title: 'THRONE OF THE GOD KING — PREPARING DUEL',
+            subtitle: 'COMPILING COMBAT SHADERS',
+            progressPct: 85,
+          });
+          const hiddenWarm = this._prewarmedPrologueTitan ? [this._prewarmedPrologueTitan] : [];
+          await this._finalizeSceneLoadAndWarmGPUAsync({ includeHiddenActors: hiddenWarm });
+        } finally {
+          this._driveLoadingScreen(false, { progressPct: 100 });
         }
-        if (this.sceneActors.siris) {
-          this.sceneActors.siris.visible = true;
-          this._setKnightGearStowedOnBack(this.sceneActors.siris, false, { smoothTransferSec: 0 });
-          const sYaw = computeYawFacing(introSirisPos, introRaidriarPos);
-          this.sceneActors.siris.setTransform(
-            introSirisPos,
-            Quat.setAxisAngle(Quat.create(), [0, 1, 0], sYaw),
-            1.0
-          );
-        } else {
-          await this.spawnEquippedKnight(introSirisPos, PROLOGUE_LOADOUT, introRaidriarPos);
-        }
-        await this.spawnTitanActor('titan_07', introRaidriarPos, 0, introSirisPos);
-        const hiddenWarm = this._prewarmedPrologueTitan ? [this._prewarmedPrologueTitan] : [];
-        await this._finalizeSceneLoadAndWarmGPUAsync({ includeHiddenActors: hiddenWarm });
       }
 
       playBestClip(this.sceneActors.siris, ['Intro_Taunt', 'Idle_Combat'], { loop: false });
@@ -4033,7 +4175,9 @@ export class InfinityBladeGame {
     if (titan?.activeAnim && !titan.animLoop) {
       const spec = resolveStrikeApexSpec(titan.activeAnim.name);
       const dur = Math.max(0.10, titan.activeAnim.duration || 0.60);
-      const apexFrac = dur > 0.80 ? spec.apexFrac : 0.60;
+      const rawApex =
+        titan.activeAnim.name === 'Slash_L2R' && dur > 0.90 ? 0.450 : spec.apexFrac;
+      const apexFrac = dur > 0.80 ? rawApex : 0.60;
       this._seekActorClipTime(titan, dur * apexFrac);
     }
     if (visualHitstopSec > 0 && this.renderer?.camera) {
@@ -5832,7 +5976,21 @@ export class InfinityBladeGame {
     this._closeAchievementsModal();
     this.returnScreenAfterStore = returnScreen;
     this.phase = 'STORE';
-    await this._applyStorePortraitFraming(null);
+    this._driveLoadingScreen(true, {
+      title: 'ARMORY & CHARACTER HUB',
+      subtitle: 'PREPARING KNIGHT TURNTABLE',
+      progressPct: 45,
+    });
+    try {
+      await this._applyStorePortraitFraming(null);
+      this._driveLoadingScreen(true, {
+        title: 'ARMORY & CHARACTER HUB',
+        subtitle: 'READY',
+        progressPct: 85,
+      });
+    } finally {
+      this._driveLoadingScreen(false, { progressPct: 100 });
+    }
 
     this._syncCharacterStoreUI();
     this.ui?.showScreen(UI_SCREENS.CHARACTER_STORE, { category, openOptions });
@@ -8163,34 +8321,38 @@ export class InfinityBladeGame {
       }
     } else if (this.phase === 'EXPLORATION') {
       if (this.renderer.camera.isWalkingRail) {
-        const prevProgress = this.renderer.camera.railProgress;
-        this.renderer.camera.railProgress = Math.min(
-          1.0,
-          prevProgress + dt / Math.max(0.5, this.exploreSplineDurationSec || 3.5)
-        );
-        if (this.renderer.camera.railProgress > prevProgress && dt > 0) {
-          this._exploreFootstepAccumSec += dt;
-          const FOOTSTEP_CADENCE_SEC = 0.52;
-          while (this._exploreFootstepAccumSec >= FOOTSTEP_CADENCE_SEC) {
-            this._exploreFootstepAccumSec -= FOOTSTEP_CADENCE_SEC;
-            const curNodeId = this.slot?.currentNodeId || 'NODE_01';
-            const surfaceType = resolveExplorationSurfaceType(
-              curNodeId,
-              CASTLE_NODES[curNodeId]?.zone
-            );
-            const stepIdx = this._exploreFootstepIndex;
-            this._exploreFootstepIndex += 1;
-            this._lastExplorationFootstep = {
-              surfaceType,
-              stepIdx,
-              nodeId: curNodeId,
-            };
-            this.audio?.playExplorationFootstep?.(surfaceType, stepIdx);
+        if ((this._explorePanPauseRemainingSec || 0) > 0) {
+          this._explorePanPauseRemainingSec = Math.max(0, this._explorePanPauseRemainingSec - dt);
+        } else {
+          const prevProgress = this.renderer.camera.railProgress;
+          this.renderer.camera.railProgress = Math.min(
+            1.0,
+            prevProgress + dt / Math.max(0.5, this.exploreSplineDurationSec || 3.5)
+          );
+          if (this.renderer.camera.railProgress > prevProgress && dt > 0) {
+            this._exploreFootstepAccumSec += dt;
+            const FOOTSTEP_CADENCE_SEC = 0.52;
+            while (this._exploreFootstepAccumSec >= FOOTSTEP_CADENCE_SEC) {
+              this._exploreFootstepAccumSec -= FOOTSTEP_CADENCE_SEC;
+              const curNodeId = this.slot?.currentNodeId || 'NODE_01';
+              const surfaceType = resolveExplorationSurfaceType(
+                curNodeId,
+                CASTLE_NODES[curNodeId]?.zone
+              );
+              const stepIdx = this._exploreFootstepIndex;
+              this._exploreFootstepIndex += 1;
+              this._lastExplorationFootstep = {
+                surfaceType,
+                stepIdx,
+                nodeId: curNodeId,
+              };
+              this.audio?.playExplorationFootstep?.(surfaceType, stepIdx);
+            }
           }
-        }
-        if (this.renderer.camera.railProgress >= 1.0) {
-          this.renderer.camera.isWalkingRail = false;
-          this._exploreFootstepAccumSec = 0;
+          if (this.renderer.camera.railProgress >= 1.0) {
+            this.renderer.camera.isWalkingRail = false;
+            this._exploreFootstepAccumSec = 0;
+          }
         }
         this._updateExplorationKnightPose();
         this._syncExplorationHUD();

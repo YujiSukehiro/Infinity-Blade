@@ -1,8 +1,3 @@
-/**
- * Infinity Blade I (2010, v1.0–v1.4) — 60 Hz Deterministic Enemy AI, 16 Attack Chains & Boss Scripts
- * Exclusive Owner: @enemies-bosses
- * Pure ES2024 module (zero external dependencies; synced 1:1 with `01_combat_and_controls.md` & `04_enemies_and_bosses.md`).
- */
 
 import {
   ALL_ELEMENTS,
@@ -15,10 +10,6 @@ import {
   hashStringSeed,
 } from '../data/enemies_db.js';
 
-/**
- * 8-Directional Screen-Space Swipe Sectors (`01_combat_and_controls.md` Sec 2.1):
- * +X = Right, +Y = Up in normalized screen math (`U_enemy` = direction enemy weapon/limb travels across screen).
- */
 const INV_SQRT2 = Math.SQRT1_2;
 export const PARRY_COS_THRESHOLD = Math.cos(Math.PI / 4); // cos(45°) ≈ 0.70710678
 
@@ -94,12 +85,6 @@ function swing({
   });
 }
 
-/**
- * Human Visual-Motor Fairness Floors (`QUALITY_BENCHMARK_RUBRIC.md` Pillar B & `iter_01_speed_and_human_feel.md`):
- * Guarantees every Titan strike stays genuinely readable above the 310ms human choice-reaction + gesture floor
- * (`>= 480ms` lead light / `>= 450ms` mid-flurry -> `>= 480ms` total impact, `>= 680ms` unparryable/unblockable/medium,
- * `>= 820ms` heavy windup -> `>= 900ms` total impact) even on Archarin (`1.38x`), Ealoseum (`1.35x`), and `<35% HP` Rage.
- */
 export const HUMAN_WINDUP_FLOORS_SEC = Object.freeze({
   LEAD_LIGHT: 0.48,
   CHAIN_LIGHT: 0.45,
@@ -120,7 +105,6 @@ export function computeHumanFairWindupSec(rawStrike, animSpeed = 1.0, isLeadStri
   const effSpeed = compressTitanSpeedScalar(animSpeed);
   const rawScaled = baseSec / effSpeed;
 
-  // Preserve Ice Slow (`effSpeed < 1.0`) full dilation while clamping high-speed compression to human-reactable floors
   const parryable = rawStrike?.parryable !== false;
   const unblockable = rawStrike?.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
   const cat = String(rawStrike?.attackCategory || 'WEAPON_LIGHT');
@@ -147,11 +131,7 @@ export function computeHumanFairWindupSec(rawStrike, animSpeed = 1.0, isLeadStri
   return Math.max(floorSec, rawScaled);
 }
 
-/**
- * All 16 Canonical Frame-Timed IB1 Enemy & Boss Attack Chains (`A1–A3`, `B1–B3`, `C1–C2`, `D1–D3`, `E1–E2`, `GK-1..GK-3`)
- */
 export const ATTACK_CHAINS = Object.freeze({
-  // ==================== RIG_A_KNIGHT CHAINS ====================
   A1: Object.freeze({
     id: 'A1',
     rigClass: 'RIG_A_KNIGHT',
@@ -314,7 +294,6 @@ export const ATTACK_CHAINS = Object.freeze({
     ]),
   }),
 
-  // ==================== RIG_B_BRUTE CHAINS ====================
   B1: Object.freeze({
     id: 'B1',
     rigClass: 'RIG_B_BRUTE',
@@ -504,7 +483,6 @@ export const ATTACK_CHAINS = Object.freeze({
     ]),
   }),
 
-  // ==================== RIG_C_DUAL CHAINS ====================
   C1: Object.freeze({
     id: 'C1',
     rigClass: 'RIG_C_DUAL',
@@ -656,7 +634,6 @@ export const ATTACK_CHAINS = Object.freeze({
     ]),
   }),
 
-  // ==================== RIG_D_GIANT CHAINS (WITH 1ST & 2ND DISARM STAGES) ====================
   D1: Object.freeze({
     id: 'D1',
     rigClass: 'RIG_D_GIANT',
@@ -824,7 +801,6 @@ export const ATTACK_CHAINS = Object.freeze({
     ]),
   }),
 
-  // ==================== RIG_E_MECH CHAINS ====================
   E1: Object.freeze({
     id: 'E1',
     rigClass: 'RIG_E_MECH',
@@ -958,7 +934,6 @@ export const ATTACK_CHAINS = Object.freeze({
     ]),
   }),
 
-  // ==================== RAIDRIAR (GOD KING) EXCLUSIVE CHAINS ====================
   'GK-1': Object.freeze({
     id: 'GK-1',
     rigClass: 'RIG_A_KNIGHT',
@@ -1212,10 +1187,6 @@ function hasElementCI(list, target) {
   return list.some((item) => normEl(item) === key);
 }
 
-/**
- * Evaluates IB1 blade-plane parry alignment (`|dot(U_player, U_enemy)| >= cos(45°)`).
- * For Center thrusts (`enemyVector2D == [0,0]`), horizontal left/right deflection swipes succeed.
- */
 export function isParryAngleValid(swingSpec, playerSwipeVector2D, { strictOpposingOnly = false } = {}) {
   if (!swingSpec?.parryable) return false;
   const uPlayer = normalize2D(playerSwipeVector2D);
@@ -1232,9 +1203,6 @@ export function isParryAngleValid(swingSpec, playerSwipeVector2D, { strictOpposi
   return Math.abs(dot) >= PARRY_COS_THRESHOLD;
 }
 
-/**
- * Deterministic 60 Hz Enemy AI & Boss Encounter Controller
- */
 export class EnemyAIController {
   constructor(titanOrId, options = {}) {
     this.titan = typeof titanOrId === 'string' ? getTitanById(titanOrId) : titanOrId;
@@ -1264,7 +1232,6 @@ export class EnemyAIController {
     this.openingSlashWindowSec = 0.45;
     this.aiCooldownSec = 0.55;
 
-    // Chain & Strike tracking
     this.normalChains = [...this.titan.combatProfile.normalChains];
     this.furyChains = [...this.titan.combatProfile.furyChains];
     this.activeChain = null;
@@ -1272,7 +1239,6 @@ export class EnemyAIController {
     this.parriesInCurrentChain = 0;
     this.scratchedCurrentStrike = false;
 
-    // Special Boss & Rig states
     this.disarmCount = 0;
     this.currentWeaponId = this.titan.equipment.weaponId;
     this.isEnraged = false;
@@ -1281,7 +1247,6 @@ export class EnemyAIController {
     this.prologuePlayerHitsLanded = 0;
     this.ealoseumDetectedShieldTurtle = false;
 
-    // Status & Break tracking
     this.iceSlowRemainingSec = 0;
     this.breakInfo = null;
     this.breakTimerSec = 0;
@@ -1300,9 +1265,6 @@ export class EnemyAIController {
     return Boolean(this.rig?.id === 'RIG_E_MECH' && this.isEnraged);
   }
 
-  /**
-   * Computes current playback speed scalar incorporating Bloodline, Low-HP Rage, Raidriar Phase 2, and Ice Slow.
-   */
   getEffectiveSpeedScalar() {
     const blEff = this.bloodline < 0 ? Math.abs(this.bloodline) + 6 : Math.max(1, this.bloodline);
     const bloodlineScalar = Math.min(1.42, 1.00 + 0.035 * (blEff - 1));
@@ -1338,7 +1300,6 @@ export class EnemyAIController {
     if (this.hp <= 0) return;
     const hpRatio = this.hp / this.maxHp;
 
-    // Raidriar 33% HP Mid-Fight Disarm Cutscene / Phase 2 Enrage
     if (this.titan.id === 'titan_07' && !this.midFightDisarmTriggered && hpRatio <= 0.33) {
       this.midFightDisarmTriggered = true;
       this.activeChain = null;
@@ -1364,9 +1325,6 @@ export class EnemyAIController {
     this.aiCooldownSec = 0.25;
   }
 
-  /**
-   * Diegetic `NODE_11` Raidriar `<=33% HP` Choice Handlers
-   */
   chooseJoinGodKing() {
     if (this.state !== AI_STATES.MID_FIGHT_DISARM_CHOICE) {
       return { accepted: false };
@@ -1383,9 +1341,6 @@ export class EnemyAIController {
     return { accepted: true, phase: 2, unlockedFuryChain: 'GK-3' };
   }
 
-  /**
-   * Selects next normal or Fury/Stepback attack chain using AI heuristics.
-   */
   selectNextChain() {
     let furyProb = 0.20;
     if (this.raidriarPhase === 2 || (this.titan.id === 'titan_28' && this.isEnraged)) {
@@ -1393,7 +1348,6 @@ export class EnemyAIController {
     } else if (this.isEnraged) {
       furyProb = 0.60;
     } else if (this.titan.id === 'titan_18' && this.ealoseumDetectedShieldTurtle) {
-      // Ealoseum shield-bleed pressure AI
       furyProb = 0.65;
     }
 
@@ -1479,9 +1433,6 @@ export class EnemyAIController {
     return disarmEvent;
   }
 
-  /**
-   * 1st & 2nd `RIG_D_GIANT` Weapon Disarm State Transition (`D1 -> D2 -> D3`)
-   */
   _applyGiantDisarm() {
     this.disarmCount += 1;
     const previousWeapon = this.currentWeaponId;
@@ -1507,9 +1458,6 @@ export class EnemyAIController {
     };
   }
 
-  /**
-   * Deterministic 60 Hz simulation step (`dt` in seconds).
-   */
   update(dt) {
     const events = [];
     if (dt <= 0) return events;
@@ -1575,7 +1523,6 @@ export class EnemyAIController {
       case AI_STATES.ACTIVE_STRIKE: {
         this.stateTimerSec -= dt;
         if (this.stateTimerSec <= 0) {
-          // Unanswered strike hits the player!
           const hitOutcome = this.resolveUnansweredHit();
           events.push({ type: 'PLAYER_HIT_UNDEFENDED', ...hitOutcome });
         }
@@ -1586,7 +1533,6 @@ export class EnemyAIController {
         if (this.superSlowMoRemainingSec > 0) {
           this.superSlowMoRemainingSec = Math.max(0, this.superSlowMoRemainingSec - dt);
           if (this.superSlowMoRemainingSec === 0) {
-            // Transition from 1.80s Super slow-mo into 2.50s post-Super Dizzy Stars!
             this.breakInfo = BREAK_SPECS.SUPER_DIZZY;
             this.breakTimerSec = BREAK_SPECS.SUPER_DIZZY.baseDurationSec;
             this.breakHitsLanded = 0;
@@ -1606,7 +1552,6 @@ export class EnemyAIController {
       case AI_STATES.MID_FIGHT_DISARM_CHOICE: {
         this.stateTimerSec -= dt;
         if (this.stateTimerSec <= 0) {
-          // Default to reclaiming sword if timer elapses without kneeling
           this.chooseReclaimSword();
           events.push({ type: 'RAIDRIAR_PHASE_2_AUTO_START' });
         }
@@ -1629,9 +1574,6 @@ export class EnemyAIController {
     return events;
   }
 
-  /**
-   * Resolves an unanswered enemy strike landing cleanly on the player.
-   */
   resolveUnansweredHit({ shieldResistances = [] } = {}) {
     const swingSpec = this.getCurrentSwing();
     if (!swingSpec) return { physicalDamage: 0, elementalDamage: 0, totalDamage: 0 };
@@ -1644,7 +1586,6 @@ export class EnemyAIController {
       elemDmg = this.stats.elementalPortion;
       const primaryElem = this.stats.attackElements[0];
       if (primaryElem && hasElementCI(shieldResistances, primaryElem)) {
-        // Passive 50% elemental reduction from matching resistant shield (`02` Sec 2)
         elemDmg = Math.floor(elemDmg * 0.50);
       }
       if (hasElementCI(this.stats.attackElements, 'drain') && !hasElementCI(shieldResistances, 'drain')) {
@@ -1665,10 +1606,6 @@ export class EnemyAIController {
     };
   }
 
-  /**
-   * Resolves Player Parry attempt against the current incoming strike.
-   * `timeToImpactSec`: seconds remaining before impact (`<=0` up to `-0.03s` grace).
-   */
   resolvePlayerParry(playerSwipeVector2D, timeToImpactSec = 0.10, {
     strictOpposingOnly = false,
     clashCooldownSec = 0,
@@ -1698,11 +1635,9 @@ export class EnemyAIController {
       return { outcome: 'WRONG_ANGLE_HIT', ...hit };
     }
 
-    // Valid IB1 Single-Grade Parry!
     this.parriesInCurrentChain += 1;
     const rollFn = rng ?? this.rng;
 
-    // Optional Blade Clash QTE check on heavy weapon swings (`25%-35%` roll when off cooldown)
     if (swingSpec.clashChanceOnParry > 0 && clashCooldownSec <= 0 && rollFn() < swingSpec.clashChanceOnParry) {
       this.activeChain = null;
       return {
@@ -1714,7 +1649,6 @@ export class EnemyAIController {
     }
 
     const isFinalStrike = this.strikeIndex === this.activeChain.strikes.length - 1;
-    // Raidriar GK-3 at Lv 100+ requires 2 parries inside the flurry; Lv 50 aborts on Hit 1!
     const earlyAbortAllowed = swingSpec.abortsChainOnParry
       && !(this.activeChain.id === 'GK-3' && this.stats.level >= 100 && this.parriesInCurrentChain < 2);
 
@@ -1742,7 +1676,6 @@ export class EnemyAIController {
       };
     }
 
-    // Multi-parry continuation: sparks + metallic ring + next strike in chain!
     this._advanceChainOrReset();
     return {
       outcome: 'PARRY_CONTINUE',
@@ -1753,9 +1686,6 @@ export class EnemyAIController {
     };
   }
 
-  /**
-   * Resolves Player Left/Right Dodge against the current incoming strike.
-   */
   resolvePlayerDodge(dodgeDirection) {
     const dir = String(dodgeDirection).toUpperCase();
     const swingSpec = this.getCurrentSwing();
@@ -1811,9 +1741,6 @@ export class EnemyAIController {
     };
   }
 
-  /**
-   * Resolves Player Center Shield Block against the current incoming strike.
-   */
   resolvePlayerBlock({
     playerShieldHp = 19,
     shieldResistances = [],
@@ -1830,13 +1757,11 @@ export class EnemyAIController {
       return { outcome: 'SHIELD_ALREADY_BROKEN_HIT', ...hit };
     }
 
-    // Ealoseum notes player blocking behavior to prioritize Fire+Drain chops
     if (this.titan.id === 'titan_18') {
       const lacksFireOrDrain = !hasElementCI(shieldResistances, 'fire') || !hasElementCI(shieldResistances, 'drain');
       if (lacksFireOrDrain) this.ealoseumDetectedShieldTurtle = true;
     }
 
-    // 1. Unblockable Guard-Crush Attacks (Shield Bashes, Stomps, Rams, Grabs, Crater Slams)
     if (swingSpec.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE') {
       const hit = this.resolveUnansweredHit({ shieldResistances });
       const shieldHpAfter = Math.max(0, playerShieldHp - 2);
@@ -1849,12 +1774,10 @@ export class EnemyAIController {
       };
     }
 
-    // 2. Flat Integer Shield Point Drain (`01` Sec 4.2)
     const blBonus = Math.floor(Math.max(0, bloodlineIndex) / 4);
     const divisor = hasBluntShieldMod && swingSpec.baseSwingShieldDrain >= 2 ? 2 : 1;
     const shieldDrain = Math.max(1, Math.floor((swingSpec.baseSwingShieldDrain + blBonus) / divisor));
 
-    // 3. Elemental Chip Bleed-Through (`100%` bleed for every unresisted enemy element!)
     let elementalBleedDamage = 0;
     let enemyHealed = 0;
     if (this.stats.elementalPortion > 0 && this.stats.attackElements.length > 0) {
@@ -1870,7 +1793,6 @@ export class EnemyAIController {
       }
     }
 
-    // 4. Check Shield Shatter (`Shield Broken!`)
     if (playerShieldHp - shieldDrain <= 0) {
       const overflowRatio = Math.max(0, shieldDrain - playerShieldHp) / shieldDrain;
       const basePhys = swingSpec.isChop ? this.stats.chopDmg : this.stats.slashDmg;
@@ -1925,9 +1847,6 @@ export class EnemyAIController {
     };
   }
 
-  /**
-   * Resolves Blade Clash (`TAP!`) QTE completion.
-   */
   resolveSwordClashOutcome(playerWon, { rng = null } = {}) {
     if (playerWon) {
       const rollFn = rng ?? this.rng;
@@ -1951,9 +1870,6 @@ export class EnemyAIController {
     };
   }
 
-  /**
-   * Applies a player sword attack, Stab tap, Super slash, or mid-windup Scratch.
-   */
   applyPlayerAttack({
     rawPhysDmg = 14,
     weaponElement = null,
@@ -1966,7 +1882,6 @@ export class EnemyAIController {
       return { outcome: 'ALREADY_ENDED', damageDealt: 0 };
     }
 
-    // Post-KO `FINISHING BONUS!` (`1.75s` frantic slashes)
     if (this.state === AI_STATES.FINISHING_BONUS) {
       this.finishingHitsLanded += 1;
       return {
@@ -1977,18 +1892,15 @@ export class EnemyAIController {
       };
     }
 
-    // Slashing during a Stepback Retreat whiffs ("Missed!")
     if (this.state === AI_STATES.STEPBACK_RETREAT && !isSuperSlash) {
       return { outcome: 'MISSED_STEPBACK', banner: 'Missed!', damageDealt: 0 };
     }
 
-    // Slashing a guarded Titan in Neutral Guard outside the 0.45s Opening Slash window gets blocked & countered!
     if (this.state === AI_STATES.NEUTRAL_GUARD && this.openingSlashWindowSec <= 0 && !isSuperSlash) {
       this.aiCooldownSec = 0.15; // Immediate counter-chain!
       return { outcome: 'BLOCKED_BY_TITAN_COUNTER', banner: 'Blocked!', damageDealt: 0 };
     }
 
-    // Mid-Windup `Scratch!` Check (`first 45%` of slow windups `>= 0.65s`, does NOT interrupt swing!)
     let isScratch = false;
     if (this.state === AI_STATES.WINDUP_TELEGRAPH && !isSuperSlash) {
       const swingSpec = this.getCurrentSwing();
@@ -2001,7 +1913,6 @@ export class EnemyAIController {
       }
     }
 
-    // Calculate Physical + Elemental Damage against Titan Immunities, Resistances & Vulnerabilities
     let physPortion = 0;
     if (isStab) {
       physPortion = Math.round(rawPhysDmg * 2.0);
@@ -2031,7 +1942,6 @@ export class EnemyAIController {
     const totalDamage = physPortion + elemPortion;
     this.hp = Math.max(0, this.hp - totalDamage);
 
-    // Prologue Tutorial Dark Knight: landing 1-2 counter-hits triggers Raidriar's scripted execution cutscene!
     if (this.isPrologueTutorial && !isScratch) {
       this.prologuePlayerHitsLanded += 1;
       if (this.prologuePlayerHitsLanded >= 2) {
@@ -2045,7 +1955,6 @@ export class EnemyAIController {
       }
     }
 
-    // Check KO -> Enter 1.75s `FINISHING BONUS!` (or Boss Cinematic Execution)
     if (this.hp <= 0) {
       const hasScriptedDeath = this.titan.id === 'titan_07' || this.titan.id === 'titan_28' || this.titan.id === 'titan_08';
       this.activeChain = null;
@@ -2110,7 +2019,6 @@ export class EnemyAIController {
       };
     }
 
-    // Opening Slash in first 0.45s transitions into brief flinch/combo window
     if (this.state === AI_STATES.NEUTRAL_GUARD && this.openingSlashWindowSec > 0) {
       this._enterBreakWindow(BREAK_SPECS.BLOCK_BREAK, { customDurationSec: 1.20, customMaxHits: 3 });
     }
@@ -2134,9 +2042,6 @@ export class EnemyAIController {
     };
   }
 
-  /**
-   * Case-insensitive incoming elemental multiplier helper (`'fire'` === `'Fire'`, etc.).
-   */
   _computeIncomingElementMultiplier(incomingElement) {
     const elKey = normEl(incomingElement);
     if (!elKey) return { immune: false, multiplier: 1.0 };
@@ -2157,9 +2062,6 @@ export class EnemyAIController {
     return { immune: false, multiplier: 1.0 };
   }
 
-  /**
-   * Resolves offensive Magic Spell cast against the Titan (`Fire`/`fire`, `Ice`/`ice`, `Shock`, `Poison`, `Light`, `Dark`).
-   */
   applyPlayerMagic({ spellElement, spellDamage = 150, stunDurationSec = 2.60 } = {}) {
     const elemInfo = this._computeIncomingElementMultiplier(spellElement);
     if (elemInfo.immune) {
@@ -2200,10 +2102,6 @@ export class EnemyAIController {
     };
   }
 
-  /**
-   * Activates Player Super Move (`1.80s` slow-mo free slashes + `2.50s` post-Super Dizzy Stars;
-   * triggers Giant Disarm on `RIG_D_GIANT`!).
-   */
   activatePlayerSuper() {
     const disarmEvent = this._enterBreakWindow(BREAK_SPECS.SUPER_DIZZY, {
       customDurationSec: 2.50,
@@ -2221,9 +2119,6 @@ export class EnemyAIController {
   }
 }
 
-/**
- * `NODE_18` Rebirth Chamber Back-to-Back Boss Sequence (`Zero Mech` -> Zero-Heal Transition -> `Archarin`)
- */
 export class RebirthChamberSequenceController {
   constructor({ ngPlusCycle = 0, playerState, seed = 1 } = {}) {
     this.ngPlusCycle = ngPlusCycle;
@@ -2248,16 +2143,11 @@ export class RebirthChamberSequenceController {
     });
   }
 
-  /**
-   * Transitions directly from defeated `Zero Mech` into `Archarin` with ZERO HP refill,
-   * ZERO Shield refill, and Potions locked!
-   */
   transitionAfterZeroMechVictory(endOfZeroMechPlayerState = {}) {
     if (this.stage !== 'ZERO_MECH' || this.activeController.hp > 0) {
       throw new Error('Cannot spawn Archarin before Zero Mech HP reaches 0');
     }
 
-    // Preserve exact damaged HP, Shield HP, Super Meter & Ring Cooldown (zero healing!)
     this.playerSnapshot = {
       ...this.playerSnapshot,
       ...endOfZeroMechPlayerState,

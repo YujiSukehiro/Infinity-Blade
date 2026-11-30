@@ -41,7 +41,13 @@ import {
   GLTFInstance,
   parseGLB,
 } from '../public/js/engine/gltf_loader.js';
-import { resolveTitanSwingAnimAndSpeed } from '../public/js/main.js';
+import { Mat4, Quat, Vec3 } from '../public/js/engine/math.js';
+import { CAMERA_STATES, CameraChoreographer } from '../public/js/engine/camera_rails.js';
+import {
+  DIR_PARRY_CLIPS,
+  resolveParryClipCandidates,
+  resolveTitanSwingAnimAndSpeed,
+} from '../public/js/main.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE_ROOT = path.resolve(__dirname, '..');
@@ -1718,5 +1724,162 @@ test('18. Cycle 29 Upright Spine Monotonicity & Sagittal De-Kyphosis Lock Across
   assert.ok(fs.existsSync(sheet29Path), `Missing Cycle 29 side-profile sheet: ${sheet29Path}`);
   assert.ok(fs.statSync(sheet29Path).size > 200000, 'Cycle 29 4x3 side-profile sheet PNG must be non-trivial');
 });
+
+test('19. Cycle 36 Screen-Space 8-Octant Titan-Swing-to-Parry 3D Camera Projection Alignment, 8-Octant Siris Parry & Forge V2 Weight Tuning', () => {
+  const cam = new CameraChoreographer(932 / 430);
+  const playerPos = [0, 0, 1.025];
+  const titanPos = [0, 0, -1.025];
+  cam.setCombatAnchors(playerPos, titanPos);
+  cam.setState(CAMERA_STATES.COMBAT_LOCK, { snap: true });
+  cam.update(0.016);
+
+  const loadActor = (relPath, pos, faceTarget) => {
+    const abs = path.join(WORKSPACE_ROOT, 'public', relPath);
+    const buf = fs.readFileSync(abs);
+    const parsed = parseGLB(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+    const inst = new GLTFInstance({ parsed, url: relPath });
+    const yaw = Math.atan2(faceTarget[0] - pos[0], faceTarget[2] - pos[2]);
+    inst.setTransform(pos, Quat.setAxisAngle(Quat.create(), [0, 1, 0], yaw), 1.0);
+    inst.update(0);
+    return inst;
+  };
+
+  const sampleProjectedBladeScreenVec = (inst, clipName, tStartSec, tEndSec) => {
+    const wpnIdx = inst.resolveBoneNode('WeaponMountR', 15);
+    const evalTipScreen = (tSec) => {
+      const ok = inst.playAnimation(clipName, { loop: false, speed: 1.0, restart: true, crossFade: 0 });
+      assert.equal(ok, true, `Missing clip ${clipName} on ${inst._assetRef?.url || 'actor'}`);
+      inst.animTime = tSec;
+      inst._sampleAnimation(inst.activeAnim, tSec);
+      inst.updateMatrices();
+      Mat4.fromTRS(inst.modelMatrix, inst.position, inst.rotation, inst.scale);
+      const localBoneWorld = Mat4.create();
+      Mat4.multiply(localBoneWorld, inst.modelMatrix, inst.nodeWorldMatrices[wpnIdx]);
+      const tipWorld = Vec3.transformMat4(Vec3.create(), [0, 0.85, 0], localBoneWorld);
+      return cam.projectToViewport(tipWorld, 932, 430);
+    };
+    const p0 = evalTipScreen(tStartSec);
+    const p1 = evalTipScreen(tEndSec);
+    const dx = p1.x - p0.x;
+    const dy = -(p1.y - p0.y); // viewport +Y is down; combat screen +Y is UP!
+    const len = Math.hypot(dx, dy);
+    assert.ok(len > 12.0, `${clipName} projected blade-tip sweep too short (${len.toFixed(2)}px)`);
+    return [dx / len, dy / len];
+  };
+
+  // 1) Verify all 8 screen-space trajectories on a 180°-facing Titan project into the EXACT matching 2D screen octant!
+  const titan01Inst = loadActor('assets/models/characters/titan_01.glb', titanPos, playerPos);
+  const titan01Db = getTitanById('titan_01');
+  const eightTrajectories = [
+    ['L->R', DIR_VECTORS.R, DIR_VECTORS.L, 'Slash_R2L'],
+    ['DL->UR', DIR_VECTORS.UR, DIR_VECTORS.DL, 'Slash_DR2UL'],
+    ['Down->Up', DIR_VECTORS.U, DIR_VECTORS.D, 'Slash_D2U'],
+    ['DR->UL', DIR_VECTORS.UL, DIR_VECTORS.DR, 'Slash_DL2UR'],
+    ['R->L', DIR_VECTORS.L, DIR_VECTORS.R, 'Slash_L2R'],
+    ['UR->DL', DIR_VECTORS.DL, DIR_VECTORS.UR, 'Slash_UL2DR'],
+    ['Up->Down', DIR_VECTORS.D, DIR_VECTORS.U, 'Slash_U2D'],
+    ['UL->DR', DIR_VECTORS.DR, DIR_VECTORS.UL, 'Slash_UR2DL'],
+  ];
+
+  for (const [traj, expectedEnemyVec, expectedParryVec, expectedClip] of eightTrajectories) {
+    const sw = {
+      attackCategory: traj === 'Up->Down' ? 'WEAPON_LIGHT' : 'WEAPON_HEAVY',
+      trajectory: traj,
+      parryable: true,
+      isChop: traj !== 'Up->Down',
+      isFinalChainPip: traj !== 'Up->Down', // Non-D heavies/finishers must NEVER override to vertical overhead!
+      windupDurationSec: 0.65,
+    };
+    const res = resolveTitanSwingAnimAndSpeed(sw, titan01Db, titan01Inst);
+    assert.equal(
+      res.matchedClipName,
+      expectedClip,
+      `Trajectory ${traj} on 180°-facing Titan must play ${expectedClip}, got ${res.matchedClipName}`
+    );
+    const projVec = sampleProjectedBladeScreenVec(titan01Inst, res.matchedClipName, 0.256, 0.580);
+    const dotTravel = projVec[0] * expectedEnemyVec[0] + projVec[1] * expectedEnemyVec[1];
+    const dotParry = projVec[0] * expectedParryVec[0] + projVec[1] * expectedParryVec[1];
+    assert.ok(
+      dotTravel >= 0.88,
+      `Titan ${traj} (${res.matchedClipName}) 2D screen travel [${projVec[0].toFixed(3)}, ${projVec[1].toFixed(3)}] misaligned with [${expectedEnemyVec[0].toFixed(3)}, ${expectedEnemyVec[1].toFixed(3)}] (dot=${dotTravel.toFixed(3)})`
+    );
+    assert.ok(
+      dotParry <= -0.88,
+      `Titan ${traj} (${res.matchedClipName}) must oppose canonical parry vector (dot=${dotParry.toFixed(3)})`
+    );
+  }
+
+  // Also verify GUARD_CRUSH_UNBLOCKABLE overhead heavy still routes to Titan_Unblockable_Sky_Cleave!
+  const skyCleaveRes = resolveTitanSwingAnimAndSpeed(
+    {
+      attackCategory: 'WEAPON_HEAVY',
+      blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+      trajectory: 'Up->Down',
+      isChop: true,
+      isFinalChainPip: true,
+      windupDurationSec: 0.85,
+    },
+    titan01Db,
+    titan01Inst
+  );
+  assert.equal(skyCleaveRes.matchedClipName, 'Titan_Unblockable_Sky_Cleave');
+
+  // 2) Verify 100% of horizontal/diagonal/rising parryable strikes across ALL 16 ATTACK_CHAINS match screen-octant travel!
+  const rigSampleTitans = {
+    RIG_A_KNIGHT: [getTitanById('titan_01'), titan01Inst],
+    RIG_B_BRUTE: [getTitanById('titan_09'), loadActor('assets/models/characters/titan_09.glb', titanPos, playerPos)],
+    RIG_C_DUAL: [getTitanById('titan_21'), loadActor('assets/models/characters/titan_21.glb', titanPos, playerPos)],
+    RIG_D_GIANT: [getTitanById('titan_22'), loadActor('assets/models/characters/titan_22.glb', titanPos, playerPos)],
+    RIG_E_MECH: [getTitanById('titan_26'), loadActor('assets/models/characters/titan_26.glb', titanPos, playerPos)],
+  };
+
+  let verifiedChainStrikes = 0;
+  for (const chain of Object.values(ATTACK_CHAINS)) {
+    const [dbT, instT] = rigSampleTitans[chain.rigClass] || rigSampleTitans.RIG_A_KNIGHT;
+    chain.strikes.forEach((strike, idx) => {
+      if (!strike.parryable || strike.swingTravelDir === 'CENTER' || strike.swingTravelDir === 'D') return;
+      const isFinal = idx === chain.strikes.length - 1;
+      const strikeWithFlag = isFinal ? { ...strike, isFinalChainPip: true } : strike;
+      const res = resolveTitanSwingAnimAndSpeed(strikeWithFlag, dbT, instT);
+      assert.ok(
+        res.matchedClipName.startsWith('Slash_'),
+        `${chain.id}#${strike.hitIndex} (${strike.trajectory}) must use directional Slash_*, got ${res.matchedClipName}`
+      );
+      const projVec = sampleProjectedBladeScreenVec(instT, res.matchedClipName, 0.256, 0.580);
+      const dot = projVec[0] * strike.enemyVector2D[0] + projVec[1] * strike.enemyVector2D[1];
+      assert.ok(
+        dot >= PARRY_COS_THRESHOLD,
+        `${chain.id}#${strike.hitIndex} (${strike.trajectory} -> ${res.matchedClipName}) screen dot=${dot.toFixed(3)} < ${PARRY_COS_THRESHOLD.toFixed(3)}`
+      );
+      verifiedChainStrikes += 1;
+    });
+  }
+  assert.ok(verifiedChainStrikes >= 30, `Expected >= 30 directional parryable chain strikes, verified ${verifiedChainStrikes}`);
+
+  // 3) Verify all 8 Siris directional Parry clips (`Parry_R`..`Parry_DR`) sweep along the player's exact 2D swipe octant!
+  const sirisInst = loadActor('assets/models/equipment/siris_arm_01.glb', playerPos, titanPos);
+  const octantCodes = ['R', 'UR', 'U', 'UL', 'L', 'DL', 'D', 'DR'];
+  for (let dir = 0; dir < 8; dir += 1) {
+    const cands = resolveParryClipCandidates({ dir });
+    assert.equal(cands[0], DIR_PARRY_CLIPS[dir]);
+    const parryVec2D = DIR_VECTORS[octantCodes[dir]];
+    const projSiris = sampleProjectedBladeScreenVec(sirisInst, cands[0], 0.110, 0.415);
+    const dotSiris = projSiris[0] * parryVec2D[0] + projSiris[1] * parryVec2D[1];
+    assert.ok(
+      dotSiris >= 0.80,
+      `Siris ${cands[0]} (dir=${octantCodes[dir]}) projected 2D sweep [${projSiris[0].toFixed(3)}, ${projSiris[1].toFixed(3)}] misaligned (dot=${dotSiris.toFixed(3)})`
+    );
+  }
+
+  // 4) Verify Forge V2 Weight-Tuning Benchmark report (`forge_v2_weight_tuning_report.json`)
+  const forgeV2RepPath = path.join(WORKSPACE_ROOT, 'build/audits/forge_v2_weight_tuning_report.json');
+  assert.ok(fs.existsSync(forgeV2RepPath), `Missing Forge V2 benchmark report: ${forgeV2RepPath}`);
+  const forgeV2Rep = JSON.parse(fs.readFileSync(forgeV2RepPath, 'utf8'));
+  assert.equal(forgeV2Rep.allGatesPassed, true);
+  assert.equal(forgeV2Rep.motionWeightTuning.kimodoPriors.cacheHit, true);
+  assert.ok(forgeV2Rep.motionWeightTuning.abComparison.B_kimodo_tuned.slash8OctantWorstCosine >= 0.90);
+  assert.ok(forgeV2Rep.motionWeightTuning.abComparison.B_kimodo_tuned.parry8OctantWorstCosine >= 0.85);
+});
+
 
 

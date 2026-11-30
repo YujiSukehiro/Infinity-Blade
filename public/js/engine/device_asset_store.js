@@ -5,8 +5,15 @@ const STORE_ASSETS = "assets";
 const STORE_BLOBS = "blobs";
 const STORE_META = "meta";
 const META_KEY = "install_state_v1";
-const MANIFEST_URL = "assets/asset_manifest.json";
+const MANIFEST_URL = "./assets/asset_manifest.json";
 const MANIFEST_FETCH_TIMEOUT_MS = 1600;
+
+function getAppBasePathname() {
+  const loc = globalThis.location;
+  const p = loc && typeof loc.pathname === "string" ? loc.pathname : "";
+  if (!p || p === "/") return "/";
+  return p.endsWith("/") ? p : p.replace(/\/[^/]*$/, "/");
+}
 
 export function normalizeAssetPath(rawUrl) {
   if (!rawUrl || typeof rawUrl !== "string") return "";
@@ -25,12 +32,35 @@ export function normalizeAssetPath(rawUrl) {
   if (qIdx >= 0) s = s.slice(0, qIdx);
   const hIdx = s.indexOf("#");
   if (hIdx >= 0) s = s.slice(0, hIdx);
+
+  const baseDir = getAppBasePathname();
+  if (baseDir !== "/" && s.startsWith(baseDir)) {
+    s = s.slice(baseDir.length);
+  }
   s = s.replace(/^(\.\/)+/, "").replace(/^\/+/, "");
   const assetsIdx = s.indexOf("assets/");
   if (assetsIdx > 0) {
     s = s.slice(assetsIdx);
   }
   return s;
+}
+
+export function resolveRelativeAssetUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return "";
+  const trimmed = rawUrl.trim();
+  if (
+    !trimmed ||
+    trimmed.startsWith("blob:") ||
+    trimmed.startsWith("data:") ||
+    trimmed.startsWith("procedural:")
+  ) {
+    return trimmed;
+  }
+  const norm = normalizeAssetPath(trimmed);
+  if (norm && norm.startsWith("assets/")) {
+    return `./${norm}`;
+  }
+  return trimmed;
 }
 
 function inferImageMime(normPath, recMime) {
@@ -302,7 +332,7 @@ export class DeviceAssetStore {
     if (norm && this.isServiceWorkerControlled && this.isAssetInstalled(norm)) {
       this.telemetry.deviceHits += 1;
     }
-    return rawUrl;
+    return resolveRelativeAssetUrl(rawUrl);
   }
 
   bindImageElement(imgEl, rawUrl) {
@@ -360,7 +390,7 @@ export class DeviceAssetStore {
     if (storeNames.length === 0) {
       for (const item of batch) {
         if (item.imgEl._ibBoundAssetPath === item.norm) {
-          item.imgEl.src = item.rawUrl;
+          item.imgEl.src = resolveRelativeAssetUrl(item.rawUrl);
         }
       }
       return;
@@ -372,7 +402,7 @@ export class DeviceAssetStore {
     } catch {
       for (const item of batch) {
         if (item.imgEl._ibBoundAssetPath === item.norm) {
-          item.imgEl.src = item.rawUrl;
+          item.imgEl.src = resolveRelativeAssetUrl(item.rawUrl);
         }
       }
       return;
@@ -397,7 +427,7 @@ export class DeviceAssetStore {
         if (!ab) {
           for (const t of targets) {
             if (t.imgEl._ibBoundAssetPath === norm) {
-              t.imgEl.src = t.rawUrl;
+              t.imgEl.src = resolveRelativeAssetUrl(t.rawUrl);
             }
           }
           return;
@@ -476,9 +506,10 @@ export class DeviceAssetStore {
     if (typeof globalThis.fetch !== "function") {
       throw new Error(`fetch unavailable for ${rawUrl}`);
     }
-    const resp = await fetch(rawUrl);
+    const fetchUrl = resolveRelativeAssetUrl(rawUrl);
+    const resp = await fetch(fetchUrl);
     if (!resp || !resp.ok) {
-      throw new Error(`Failed to fetch ${rawUrl}: HTTP ${resp ? resp.status : 0}`);
+      throw new Error(`Failed to fetch ${fetchUrl}: HTTP ${resp ? resp.status : 0}`);
     }
     const ab = await resp.arrayBuffer();
     this.telemetry.networkFetches += 1;
@@ -582,7 +613,7 @@ export class DeviceAssetStore {
           for (let attempt = 0; attempt <= delays.length; attempt++) {
             inFlightByWorker[workerIdx] = 0;
             try {
-              const resp = await fetch(entry.path);
+              const resp = await fetch(resolveRelativeAssetUrl(entry.path));
               if (!resp || !resp.ok) {
                 throw new Error(`HTTP ${resp ? resp.status : 0}`);
               }

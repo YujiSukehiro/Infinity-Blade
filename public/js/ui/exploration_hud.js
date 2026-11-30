@@ -1,13 +1,6 @@
-/**
- * Infinity Blade (2010, v1.0-v1.4) — Screen 03: V2 1:1 Footage-Matched Exploration HUD
- * Matched to live 2010 UE3 footage (step_356_shot_1 & step_356_shot_2):
- * - Top-center silver trapezoidal crossed-swords notch (opens Inventory / Character Hub)
- * - Compact top-right `$Gold` & `LVL` pill (+ unspent Skill Points alert badge)
- * - Bottom-right glossy 3D royal-blue spherical `!` button (`TAP TO TOGGLE INFO` — highlights loot & Titan stats)
- * - Projected 3D->2D Blue Path/Fork circles, Free Chests / Gold Bags / Potions / Obelisk, & Engage Reticle
- */
-
 import { CASTLE_NODES } from "../data/castle_graph.js";
+
+export const EXPLORATION_PAN_DRAG_THRESHOLD_PX = 9;
 
 export const EXPLORATION_ROUTE_THEMES = Object.freeze({
   BOSS: Object.freeze({ category: "BOSS", icon: "⚔️", kicker: "BOSS", cls: "is-route-boss" }),
@@ -48,8 +41,22 @@ export class ExplorationHUD {
     this.onAction = onAction;
     this.audio = audio;
     this.el = null;
+    this.panLayer = null;
+    this.hotspotHost = null;
+    this.topCenterEl = null;
+    this.notchBtn = null;
+    this.hubBtn = null;
+    this.inspBtn = null;
+    this.inspectModalEl = null;
     this.inspectOpen = false;
     this._panState = null;
+    this._lastGestureWasDrag = false;
+    this._suppressClickUntilMs = 0;
+    this._dragClearTimer = null;
+    this._hotspotMap = new Map();
+    this._lastHubSig = "";
+    this._lastInspectSig = "";
+    this._skipNextSyncInRender = false;
 
     this.state = {
       nodeId: "NODE_01",
@@ -60,6 +67,7 @@ export class ExplorationHUD {
       potions: 1,
       skeletonKeys: 0,
       ownsInfinityBlade: false,
+      isWalkingRail: false,
       pathTargets: [],
       lootTargets: [],
       titanPreview: null,
@@ -70,9 +78,68 @@ export class ExplorationHUD {
     this.el = parent.ownerDocument.createElement("section");
     this.el.className = "ib-screen ib-exploration-screen is-hidden";
     this.el.dataset.screen = "EXPLORATION";
+    this._buildStaticChrome();
     parent.appendChild(this.el);
     this._render();
     return this;
+  }
+
+  _buildStaticChrome() {
+    if (!this.el || this.panLayer) return;
+    const doc = this.el.ownerDocument;
+
+    this.panLayer = doc.createElement("div");
+    this.panLayer.className = "ib-interactive ib-exp-pan-layer";
+    this.panLayer.setAttribute("data-exp-pan-layer", "true");
+    this.panLayer.style.cssText = "position:absolute;inset:0;z-index:1;touch-action:none;";
+    this._bindPanSurface(this.panLayer, true);
+    this.el.appendChild(this.panLayer);
+
+    this.hotspotHost = doc.createElement("div");
+    this.hotspotHost.className = "ib-exp-hotspot-host";
+    this.hotspotHost.style.cssText = "position:absolute;inset:0;z-index:4;pointer-events:none;";
+    this.el.appendChild(this.hotspotHost);
+
+    this.topCenterEl = doc.createElement("div");
+    this.topCenterEl.className = "ib-exp-top-center";
+    this.notchBtn = doc.createElement("button");
+    this.notchBtn.className = "ib-top-sword-notch";
+    this.notchBtn.title = "Open Inventory & Character";
+    this.notchBtn.setAttribute("aria-label", "Open Inventory & Character");
+    this.notchBtn.innerHTML = `<svg viewBox="0 0 28 24" width="22" height="19" fill="none" stroke="#f2f8ff" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="19" x2="22" y2="4"/><line x1="7" y1="14" x2="11" y2="18"/><line x1="22" y1="19" x2="6" y2="4"/><line x1="21" y1="14" x2="17" y2="18"/></svg>`;
+    this.notchBtn.addEventListener("click", () => {
+      this.audio?.unlockAudio?.();
+      this.audio?.playSFX?.("ui_tap");
+      this.onAction("OPEN_CHARACTER_HUB", {});
+    });
+    this.topCenterEl.appendChild(this.notchBtn);
+    this.el.appendChild(this.topCenterEl);
+
+    this.hubBtn = doc.createElement("button");
+    this.hubBtn.className = "ib-exp-helmet-hub";
+    this.hubBtn.style.zIndex = "5";
+    this.hubBtn.setAttribute("aria-label", "Open Character Status and Store");
+    this.hubBtn.addEventListener("click", () => {
+      this.audio?.unlockAudio?.();
+      this.audio?.playSFX?.("ui_tap");
+      this.onAction("OPEN_CHARACTER_HUB", {});
+    });
+    this.el.appendChild(this.hubBtn);
+
+    this.inspBtn = doc.createElement("button");
+    this.inspBtn.className = "ib-inspect-btn";
+    this.inspBtn.style.zIndex = "6";
+    this.inspBtn.title = "Tap to Toggle Info";
+    this.inspBtn.setAttribute("aria-label", "Toggle Area Info");
+    this.inspBtn.setAttribute("aria-pressed", "false");
+    this.inspBtn.textContent = "!";
+    this.inspBtn.addEventListener("click", () => {
+      this.audio?.unlockAudio?.();
+      this.audio?.playSFX?.("ui_tap");
+      this.inspectOpen = !this.inspectOpen;
+      this._render();
+    });
+    this.el.appendChild(this.inspBtn);
   }
 
   show() {
@@ -83,66 +150,57 @@ export class ExplorationHUD {
 
   hide() {
     this.inspectOpen = false;
+    this._panState = null;
+    this._lastGestureWasDrag = false;
+    this._suppressClickUntilMs = 0;
+    if (this.inspectModalEl) {
+      this.inspectModalEl.remove();
+      this.inspectModalEl = null;
+      this._lastInspectSig = "";
+    }
+    if (this.inspBtn) {
+      this.inspBtn.setAttribute("aria-pressed", "false");
+    }
     if (this.el) this.el.classList.add("is-hidden");
   }
 
   update(patch = {}) {
     Object.assign(this.state, patch);
     if (this.el && !this.el.classList.contains("is-hidden")) {
-      this._render();
+      const structureChanged = this._syncDOM();
+      if (structureChanged && this._render !== ExplorationHUD.prototype._render) {
+        this._skipNextSyncInRender = true;
+        this._render();
+      }
     }
   }
 
   _render() {
-    if (!this.el) return;
+    if (!this.el) return false;
+    if (!this.panLayer) this._buildStaticChrome();
+    if (this._skipNextSyncInRender) {
+      this._skipNextSyncInRender = false;
+      return true;
+    }
+    return this._syncDOM();
+  }
+
+  _syncDOM() {
+    if (!this.el || !this.hotspotHost) return false;
     const doc = this.el.ownerDocument;
-    this.el.innerHTML = "";
+    let structureChanged = false;
 
-    // 1. Free-Look Camera Pan Layer
-    const panLayer = doc.createElement("div");
-    panLayer.className = "ib-interactive";
-    panLayer.style.cssText = "position:absolute;inset:0;z-index:1;";
-    this._bindCameraPan(panLayer);
-    this.el.appendChild(panLayer);
+    const goldNum = Number(this.state.gold || 0);
+    const lvlNum = Number(this.state.level || 1);
+    const spNum = Number(this.state.unspentStatPoints || 0);
+    const hubSig = `${goldNum}|${lvlNum}|${spNum}`;
+    if (this.hubBtn && this._lastHubSig !== hubSig) {
+      this._lastHubSig = hubSig;
+      const spHtml = spNum > 0 ? `<span class="ib-exp-sp-badge">+${spNum} SP</span>` : "";
+      this.hubBtn.innerHTML = `<span style="font-family:var(--ib-font-display);font-weight:900;font-size:0.86rem;color:#fff;"><span style="color:#eac15a;">$</span>${goldNum.toLocaleString()} <span style="color:var(--ib-text-silver);font-size:0.74rem;">• LVL ${lvlNum}</span></span>${spHtml}`;
+    }
 
-    // 2. Top-Center Silver Trapezoidal Crossed-Swords Notch (step_356_shot_1/2!)
-    const topCenter = doc.createElement("div");
-    topCenter.className = "ib-exp-top-center";
-    const notchBtn = doc.createElement("button");
-    notchBtn.className = "ib-top-sword-notch";
-    notchBtn.title = "Open Inventory & Character";
-    notchBtn.innerHTML = `<svg viewBox="0 0 28 24" width="22" height="19" fill="none" stroke="#f2f8ff" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="19" x2="22" y2="4"/><line x1="7" y1="14" x2="11" y2="18"/><line x1="22" y1="19" x2="6" y2="4"/><line x1="21" y1="14" x2="17" y2="18"/></svg>`;
-    notchBtn.addEventListener("click", () => {
-      this.audio?.unlockAudio?.();
-      this.audio?.playSFX?.("ui_tap");
-      this.onAction("OPEN_CHARACTER_HUB", {});
-    });
-    topCenter.appendChild(notchBtn);
-    this.el.appendChild(topCenter);
-
-    // 3. Compact Top-Right `$Gold • LVL` Hub Pill
-    const hubBtn = doc.createElement("button");
-    hubBtn.className = "ib-exp-helmet-hub";
-    hubBtn.style.zIndex = "5";
-    const spHtml = this.state.unspentStatPoints > 0
-      ? `<span class="ib-exp-sp-badge">+${this.state.unspentStatPoints} SP</span>`
-      : "";
-    hubBtn.innerHTML = `
-      <span style="font-family:var(--ib-font-display);font-weight:900;font-size:0.86rem;color:#fff;">
-        <span style="color:#eac15a;">$</span>${Number(this.state.gold).toLocaleString()} <span style="color:var(--ib-text-silver);font-size:0.74rem;">• LVL ${this.state.level}</span>
-      </span>
-      ${spHtml}
-    `;
-    hubBtn.addEventListener("click", () => {
-      this.audio?.unlockAudio?.();
-      this.audio?.playSFX?.("ui_tap");
-      this.onAction("OPEN_CHARACTER_HUB", {});
-    });
-    this.el.appendChild(hubBtn);
-
-    // Cycle 31 iPhone Landscape Hotspot De-Overlapper:
-    // Prevents projected 3D loot badges (`WOODEN CHEST`, `GOLD (+70G)`, `HEALTH VIAL`) from stacking on top of
-    // each other or colliding with the center Titan Engage Reticle on compact 932x430 / 667x375 iPhone screens!
+    const walking = Boolean(this.state.isWalkingRail);
     const placedHotspotBoxes = [];
     const resolveNonOverlappingPct = (rawX, rawY, halfW, halfH) => {
       let x = clampSafeX(rawX);
@@ -176,9 +234,10 @@ export class ExplorationHUD {
       return { x: +x.toFixed(2), y: +y.toFixed(2) };
     };
 
-    const preplacedEngage = this.state.titanPreview
+    const tp = this.state.titanPreview;
+    const engageVisible = Boolean(tp && !walking && tp.inFront !== false);
+    const preplacedEngage = engageVisible
       ? (() => {
-          const tp = this.state.titanPreview;
           const tx = clampSafeX(tp.screenX ?? 0.52);
           const ty = clampSafeY(tp.screenY ?? 0.48);
           placedHotspotBoxes.push({ x: tx, y: ty, halfW: 16.5, halfH: 15.5 });
@@ -186,57 +245,81 @@ export class ExplorationHUD {
         })()
       : null;
 
-    // 4. Diegetic IB1 Diamond Route Medallions (`⚔️ BOSS`, `⛩️ OBELISK`, `🛗 ELEVATOR`, `◈ ROUTE`)
-    // Keeps `.ib-world-node`, `.ib-blue-path-ring`, `[data-nav-target]`, and `[data-hotspot-kind="path"]`
-    // 100% compatible with `HumanPlaytestBot`, clamped strictly inside the safe `15%..85%` viewport zone!
-    for (const path of this.state.pathTargets || []) {
-      const routeMeta = resolveExplorationRouteMeta(path);
-      const targetId = path.targetNodeId || path.id || "";
-      const { x: px, y: py } = resolveNonOverlappingPct(path.screenX ?? 0.5, path.screenY ?? 0.52, 13.5, 11.0);
+    const activeKeys = new Set();
 
-      const node = doc.createElement("div");
-      node.className = `ib-world-node ${routeMeta.cls}`;
-      node.setAttribute("data-nav-target", targetId);
-      node.setAttribute("data-route-category", routeMeta.category);
-      node.setAttribute("data-hotspot-kind", "path");
-      node.style.left = `${px}%`;
-      node.style.top = `${py}%`;
-      node.style.zIndex = "4";
+    if (!walking) {
+      const paths = this.state.pathTargets || [];
+      for (let i = 0; i < paths.length; i += 1) {
+        const path = paths[i];
+        if (!path || path.inFront === false) continue;
+        const routeMeta = resolveExplorationRouteMeta(path);
+        const targetId = path.targetNodeId || path.id || "";
+        const baseKey = `path:${targetId || i}`;
+        const key = activeKeys.has(baseKey) ? `${baseKey}#${i}` : baseKey;
+        activeKeys.add(key);
 
-      const displayLabel = path.label || routeMeta.destinationTitle || "ADVANCE";
-      const lockHintHtml = routeMeta.lockHint
-        ? `<div class="ib-route-lock-hint">${escapeHtml(routeMeta.lockHint)}</div>`
-        : "";
+        const { x: px, y: py } = resolveNonOverlappingPct(path.screenX ?? 0.5, path.screenY ?? 0.52, 13.5, 11.0);
+        const displayLabel = path.label || routeMeta.destinationTitle || "ADVANCE";
+        const contentSig = `${routeMeta.cls}|${routeMeta.category}|${routeMeta.icon}|${routeMeta.kicker}|${displayLabel}|${routeMeta.lockHint || ""}|${targetId}`;
 
-      node.innerHTML = `
-        <div class="ib-blue-path-ring ib-diamond-medallion ${routeMeta.cls}">
-          <span class="ib-diamond-medallion-inner" aria-hidden="true">${routeMeta.icon}</span>
-        </div>
-        <div class="ib-path-plate ib-route-plate ${routeMeta.cls}">
-          <div class="ib-route-kicker">${routeMeta.icon} ${escapeHtml(routeMeta.kicker)}</div>
-          <div class="ib-route-title">${escapeHtml(displayLabel)}</div>
-          ${lockHintHtml}
-        </div>
-      `;
-      node.addEventListener("click", () => {
-        this.audio?.unlockAudio?.();
-        this.audio?.playSFX?.("ui_tap", { pan: ((path.screenX ?? 0.5) - 0.5) * 1.4 });
-        this.onAction("SELECT_PATH_NODE", { targetNodeId: targetId, category: routeMeta.category });
-      });
-      this.el.appendChild(node);
+        let entry = this._hotspotMap.get(key);
+        if (!entry) {
+          const node = doc.createElement("div");
+          node.setAttribute("role", "button");
+          node.setAttribute("tabindex", "0");
+          node.style.zIndex = "4";
+          node.style.pointerEvents = "auto";
+          entry = { el: node, contentSig: "", leftCss: "", topCss: "", data: null };
+          this._bindPanSurface(node, false);
+          node.addEventListener("click", (e) => {
+            if (this._shouldSuppressHotspotClick(e)) return;
+            const cur = entry.data;
+            if (!cur) return;
+            this.audio?.unlockAudio?.();
+            this.audio?.playSFX?.("ui_tap", { pan: ((cur.path.screenX ?? 0.5) - 0.5) * 1.4 });
+            this.onAction("SELECT_PATH_NODE", { targetNodeId: cur.targetId, category: cur.routeMeta.category });
+          });
+          this.hotspotHost.appendChild(node);
+          this._hotspotMap.set(key, entry);
+          structureChanged = true;
+        }
+        entry.data = { path, routeMeta, targetId };
+
+        if (entry.contentSig !== contentSig) {
+          entry.contentSig = contentSig;
+          entry.el.className = `ib-world-node ${routeMeta.cls}`;
+          entry.el.setAttribute("data-nav-target", targetId);
+          entry.el.setAttribute("data-route-category", routeMeta.category);
+          entry.el.setAttribute("data-hotspot-kind", "path");
+          const lockHintHtml = routeMeta.lockHint
+            ? `<div class="ib-route-lock-hint">${escapeHtml(routeMeta.lockHint)}</div>`
+            : "";
+          entry.el.innerHTML = `<div class="ib-blue-path-ring ib-diamond-medallion ${routeMeta.cls}"><span class="ib-diamond-medallion-inner" aria-hidden="true">${routeMeta.icon}</span></div><div class="ib-path-plate ib-route-plate ${routeMeta.cls}"><div class="ib-route-kicker">${routeMeta.icon} ${escapeHtml(routeMeta.kicker)}</div><div class="ib-route-title">${escapeHtml(displayLabel)}</div>${lockHintHtml}</div>`;
+        }
+
+        const leftCss = `${px}%`;
+        const topCss = `${py}%`;
+        if (entry.leftCss !== leftCss) {
+          entry.leftCss = leftCss;
+          entry.el.style.left = leftCss;
+        }
+        if (entry.topCss !== topCss) {
+          entry.topCss = topCss;
+          entry.el.style.top = topCss;
+        }
+      }
     }
 
-    // 5. World Pickups: Gold Bags, Potion Vials, Wooden/Ornate Chests (`🗝️` Key Badge) & NODE_14A Obelisk
-    for (const loot of this.state.lootTargets || []) {
-      const { x: lx, y: ly } = resolveNonOverlappingPct(loot.screenX ?? 0.3, loot.screenY ?? 0.72, 15.0, 8.0);
-      const itemEl = doc.createElement("div");
-      itemEl.className = "ib-world-node";
-      itemEl.setAttribute("data-hotspot-kind", String(loot.kind || "loot"));
-      itemEl.setAttribute("data-loot-id", String(loot.id || ""));
-      itemEl.style.left = `${lx}%`;
-      itemEl.style.top = `${ly}%`;
-      itemEl.style.zIndex = "4";
+    const loots = this.state.lootTargets || [];
+    for (let i = 0; i < loots.length; i += 1) {
+      const loot = loots[i];
+      if (!loot || loot.inFront === false) continue;
+      const lootId = String(loot.id || i);
+      const baseKey = `loot:${lootId}`;
+      const key = activeKeys.has(baseKey) ? `${baseKey}#${i}` : baseKey;
+      activeKeys.add(key);
 
+      const { x: lx, y: ly } = resolveNonOverlappingPct(loot.screenX ?? 0.3, loot.screenY ?? 0.72, 15.0, 8.0);
       const isOrnateChest =
         loot.kind === "chest" &&
         Boolean(
@@ -250,157 +333,331 @@ export class ExplorationHUD {
           (loot.requiresKey && Number(this.state.skeletonKeys ?? 0) <= 0)
       );
 
-      const badge = doc.createElement("div");
-      badge.className = "ib-loot-target";
+      let badgeText = "";
       if (loot.kind === "chest") {
         if (isOrnateChest) {
-          badge.classList.add("is-ornate-chest");
-          if (isKeyLocked) badge.classList.add("is-locked-chest");
-          badge.textContent = isKeyLocked
+          badgeText = isKeyLocked
             ? `🗝️ ${loot.label || "LOCKED ORNATE CHEST"}`
             : `🗝️ ${loot.label || "ORNATE CHEST"}`;
         } else {
-          badge.textContent = `✦ ${loot.label || "OPEN CHEST"}`;
+          badgeText = `✦ ${loot.label || "OPEN CHEST"}`;
         }
       } else if (loot.kind === "key") {
-        badge.classList.add("is-ornate-chest");
-        badge.textContent = `🗝️ ${loot.label || "SKELETON KEY"}`;
+        badgeText = `🗝️ ${loot.label || "SKELETON KEY"}`;
       } else if (loot.kind === "potion") {
-        badge.style.borderColor = "#ff7a8a";
-        badge.style.color = "#ffb8c2";
-        badge.textContent = `✦ ${loot.label || "HEALTH VIAL"}`;
+        badgeText = `✦ ${loot.label || "HEALTH VIAL"}`;
       } else if (loot.kind === "obelisk") {
-        badge.style.borderColor = "var(--ib-shield-cyan)";
-        badge.style.color = "var(--ib-shield-soft)";
-        badge.textContent = this.state.ownsInfinityBlade
+        badgeText = this.state.ownsInfinityBlade
           ? "⛩️ INSERT THE INFINITY BLADE"
           : "⛩️ ANCIENT OBELISK SLOT";
       } else {
-        badge.textContent = `✦ ${loot.label || "GOLD BAG"}`;
+        badgeText = `✦ ${loot.label || "GOLD BAG"}`;
       }
 
-      itemEl.appendChild(badge);
-      itemEl.addEventListener("click", () => {
-        this.audio?.unlockAudio?.();
-        const pan = ((loot.screenX ?? 0.5) - 0.5) * 1.5;
-        if (loot.kind === "chest" && isKeyLocked) {
-          this.audio?.playSFX?.("magic_fizzle", { pan });
-          this.onAction("LOCKED_CHEST_PROMPT", {
-            lootId: loot.id,
-            message: loot.lockMessage || "REQUIRES SKELETON KEY",
-          });
-          this.onAction("COLLECT_WORLD_LOOT", { lootId: loot.id, kind: loot.kind });
-          return;
+      const contentSig = `${loot.kind || "loot"}|${loot.id || ""}|${isOrnateChest ? 1 : 0}|${isKeyLocked ? 1 : 0}|${badgeText}`;
+
+      let entry = this._hotspotMap.get(key);
+      if (!entry) {
+        const itemEl = doc.createElement("div");
+        itemEl.className = "ib-world-node";
+        itemEl.setAttribute("role", "button");
+        itemEl.setAttribute("tabindex", "0");
+        itemEl.style.zIndex = "4";
+        itemEl.style.pointerEvents = "auto";
+        const badge = doc.createElement("div");
+        itemEl.appendChild(badge);
+        entry = { el: itemEl, badge, contentSig: "", leftCss: "", topCss: "", data: null };
+        this._bindPanSurface(itemEl, false);
+        itemEl.addEventListener("click", (e) => {
+          if (this._shouldSuppressHotspotClick(e)) return;
+          const cur = entry.data;
+          if (!cur) return;
+          this.audio?.unlockAudio?.();
+          const pan = ((cur.loot.screenX ?? 0.5) - 0.5) * 1.5;
+          if (cur.loot.kind === "chest" && cur.isKeyLocked) {
+            this.audio?.playSFX?.("magic_fizzle", { pan });
+            this.onAction("LOCKED_CHEST_PROMPT", {
+              lootId: cur.loot.id,
+              message: cur.loot.lockMessage || "REQUIRES SKELETON KEY",
+            });
+            this.onAction("COLLECT_WORLD_LOOT", { lootId: cur.loot.id, kind: cur.loot.kind });
+            return;
+          }
+          const sfxMap = { gold: "loot_gold", chest: "loot_chest", key: "ui_mastered", potion: "loot_potion", obelisk: "ui_equip" };
+          this.audio?.playSFX?.(sfxMap[cur.loot.kind] || "loot_gold", { pan });
+          this.onAction("COLLECT_WORLD_LOOT", { lootId: cur.loot.id, kind: cur.loot.kind });
+        });
+        this.hotspotHost.appendChild(itemEl);
+        this._hotspotMap.set(key, entry);
+        structureChanged = true;
+      }
+      entry.data = { loot, isKeyLocked };
+
+      if (entry.contentSig !== contentSig) {
+        entry.contentSig = contentSig;
+        entry.el.setAttribute("data-hotspot-kind", String(loot.kind || "loot"));
+        entry.el.setAttribute("data-loot-id", String(loot.id || ""));
+        const badge = entry.badge;
+        badge.className = "ib-loot-target";
+        badge.style.borderColor = "";
+        badge.style.color = "";
+        if (loot.kind === "chest" && isOrnateChest) {
+          badge.classList.add("is-ornate-chest");
+          if (isKeyLocked) badge.classList.add("is-locked-chest");
+        } else if (loot.kind === "key") {
+          badge.classList.add("is-ornate-chest");
+        } else if (loot.kind === "potion") {
+          badge.style.borderColor = "#ff7a8a";
+          badge.style.color = "#ffb8c2";
+        } else if (loot.kind === "obelisk") {
+          badge.style.borderColor = "var(--ib-shield-cyan)";
+          badge.style.color = "var(--ib-shield-soft)";
         }
-        const sfxMap = { gold: "loot_gold", chest: "loot_chest", key: "ui_mastered", potion: "loot_potion", obelisk: "ui_equip" };
-        this.audio?.playSFX?.(sfxMap[loot.kind] || "loot_gold", { pan });
-        this.onAction("COLLECT_WORLD_LOOT", { lootId: loot.id, kind: loot.kind });
-      });
-      this.el.appendChild(itemEl);
+        badge.textContent = badgeText;
+      }
+
+      const leftCss = `${lx}%`;
+      const topCss = `${ly}%`;
+      if (entry.leftCss !== leftCss) {
+        entry.leftCss = leftCss;
+        entry.el.style.left = leftCss;
+      }
+      if (entry.topCss !== topCss) {
+        entry.topCss = topCss;
+        entry.el.style.top = topCss;
+      }
     }
 
-    // 6. Waiting Titan Engage Reticle + Bottom-Right Glossy Blue Spherical `!` Info Button (step_356_shot_2!)
-    if (this.state.titanPreview) {
-      const tp = this.state.titanPreview;
+    if (engageVisible) {
+      const key = `engage:${String(tp.id || "titan")}`;
+      activeKeys.add(key);
       const tx = preplacedEngage ? preplacedEngage.tx : clampSafeX(tp.screenX ?? 0.52);
       const ty = preplacedEngage ? preplacedEngage.ty : clampSafeY(tp.screenY ?? 0.48);
+      const contentSig = `${tp.id || ""}|${tp.name || ""}|${tp.level ?? ""}`;
 
-      const engageNode = doc.createElement("div");
-      engageNode.className = "ib-world-node";
-      engageNode.setAttribute("data-hotspot-kind", "engage");
-      engageNode.style.left = `${tx}%`;
-      engageNode.style.top = `${ty}%`;
-      engageNode.style.zIndex = "5";
-      engageNode.innerHTML = `
-        <div class="ib-engage-reticle" title="Engage Titan">
-          <svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke-linecap="round">
-            <circle cx="20" cy="20" r="16" stroke="rgba(255,214,132,0.55)" stroke-width="1.2" stroke-dasharray="5 4" />
-            <line x1="10" y1="30" x2="30" y2="10" stroke="#fff6ec" stroke-width="2.8" />
-            <line x1="11" y1="23" x2="17" y2="29" stroke="#ffd27d" stroke-width="2.4" />
-            <line x1="30" y1="30" x2="10" y2="10" stroke="#fff6ec" stroke-width="2.8" />
-            <line x1="29" y1="23" x2="23" y2="29" stroke="#ffd27d" stroke-width="2.4" />
-          </svg>
-        </div>
-        <div class="ib-engage-plate">
-          ${escapeHtml(tp.name)} • LVL ${tp.level}
-        </div>
-      `;
-      engageNode.addEventListener("click", () => {
-        this.audio?.unlockAudio?.();
-        this.audio?.playSFX?.("ui_equip");
-        this.onAction("ENGAGE_TITAN", { titanId: tp.id });
-      });
-      this.el.appendChild(engageNode);
+      let entry = this._hotspotMap.get(key);
+      if (!entry) {
+        const engageNode = doc.createElement("div");
+        engageNode.className = "ib-world-node";
+        engageNode.setAttribute("data-hotspot-kind", "engage");
+        engageNode.setAttribute("role", "button");
+        engageNode.setAttribute("tabindex", "0");
+        engageNode.style.zIndex = "5";
+        engageNode.style.pointerEvents = "auto";
+        entry = { el: engageNode, contentSig: "", leftCss: "", topCss: "", data: null };
+        this._bindPanSurface(engageNode, false);
+        engageNode.addEventListener("click", (e) => {
+          if (this._shouldSuppressHotspotClick(e)) return;
+          const cur = entry.data;
+          if (!cur) return;
+          this.audio?.unlockAudio?.();
+          this.audio?.playSFX?.("ui_equip");
+          this.onAction("ENGAGE_TITAN", { titanId: cur.tp.id });
+        });
+        this.hotspotHost.appendChild(engageNode);
+        this._hotspotMap.set(key, entry);
+        structureChanged = true;
+      }
+      entry.data = { tp };
+
+      if (entry.contentSig !== contentSig) {
+        entry.contentSig = contentSig;
+        entry.el.innerHTML = `<div class="ib-engage-reticle" title="Engage Titan"><svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="16" stroke="rgba(255,214,132,0.55)" stroke-width="1.2" stroke-dasharray="5 4" /><line x1="10" y1="30" x2="30" y2="10" stroke="#fff6ec" stroke-width="2.8" /><line x1="11" y1="23" x2="17" y2="29" stroke="#ffd27d" stroke-width="2.4" /><line x1="30" y1="30" x2="10" y2="10" stroke="#fff6ec" stroke-width="2.8" /><line x1="29" y1="23" x2="23" y2="29" stroke="#ffd27d" stroke-width="2.4" /></svg></div><div class="ib-engage-plate">${escapeHtml(tp.name)} • LVL ${tp.level}</div>`;
+      }
+
+      const leftCss = `${tx}%`;
+      const topCss = `${ty}%`;
+      if (entry.leftCss !== leftCss) {
+        entry.leftCss = leftCss;
+        entry.el.style.left = leftCss;
+      }
+      if (entry.topCss !== topCss) {
+        entry.topCss = topCss;
+        entry.el.style.top = topCss;
+      }
     }
 
-    // Glossy 3D Royal-Blue `!` Info Toggle Button anchored cleanly in bottom-right corner
-    const inspBtn = doc.createElement("button");
-    inspBtn.className = "ib-inspect-btn";
-    inspBtn.style.zIndex = "6";
-    inspBtn.title = "Tap to Toggle Info";
-    inspBtn.textContent = "!";
-    inspBtn.addEventListener("click", () => {
-      this.audio?.unlockAudio?.();
-      this.audio?.playSFX?.("ui_tap");
-      this.inspectOpen = !this.inspectOpen;
-      this._render();
-    });
-    this.el.appendChild(inspBtn);
+    for (const [oldKey, oldEntry] of this._hotspotMap.entries()) {
+      if (!activeKeys.has(oldKey)) {
+        oldEntry.el.remove();
+        this._hotspotMap.delete(oldKey);
+        structureChanged = true;
+      }
+    }
+
+    if (this.inspBtn) {
+      this.inspBtn.setAttribute("aria-pressed", this.inspectOpen ? "true" : "false");
+    }
 
     if (this.inspectOpen) {
-      const tp = this.state.titanPreview;
-      const modal = doc.createElement("div");
-      modal.className = "ib-panel ib-panel-gold ib-inspect-modal";
-      modal.style.zIndex = "7";
-      if (tp) {
-        const resStr = (tp.resistances || []).length ? tp.resistances.join(", ").toUpperCase() : "NONE";
-        const immStr = (tp.immunities || []).length ? tp.immunities.join(", ").toUpperCase() : "NONE";
-        modal.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(238,196,98,0.4);padding-bottom:6px;margin-bottom:8px;">
-            <strong style="font-family:var(--ib-font-display);color:var(--ib-gold-bright);font-size:0.98rem;">${escapeHtml(tp.name)}</strong>
-            <span style="color:var(--ib-shield-soft);font-weight:800;font-size:0.84rem;">LVL ${tp.level}</span>
-          </div>
-          <div style="display:grid;gap:5px;font-size:0.8rem;">
-            <div style="display:flex;justify-content:space-between;"><span>HEALTH:</span><strong style="color:#ff6e6e;">${Number(tp.hp || 0).toLocaleString()} HP</strong></div>
-            <div style="display:flex;justify-content:space-between;"><span>ELEMENTAL ATK:</span><strong style="color:var(--ib-shield-soft);">${escapeHtml((tp.attackElement || "PHYSICAL").toUpperCase())}</strong></div>
-            <div style="display:flex;justify-content:space-between;"><span>RESIST (0.5x):</span><strong style="color:#ffb36b;">${escapeHtml(resStr)}</strong></div>
-            <div style="display:flex;justify-content:space-between;"><span>IMMUNE (0.0x):</span><strong style="color:#ff5c5c;">${escapeHtml(immStr)}</strong></div>
-          </div>
-        `;
-      } else {
-        modal.innerHTML = `
-          <div style="font-family:var(--ib-font-display);color:var(--ib-gold-bright);font-size:0.9rem;margin-bottom:4px;">
-            ${escapeHtml(this.state.nodeName || this.state.nodeId)}
-          </div>
-          <div style="font-size:0.78rem;color:var(--ib-text-silver);">
-            Drag across screen to look around for hidden Gold Bags, Health Vials, and Treasure Chests.
-          </div>
-        `;
+      const inspectSig = tp
+        ? `tp:${tp.id}|${tp.name}|${tp.level}|${tp.hp}|${tp.attackElement}|${(tp.resistances || []).join(",")}|${(tp.immunities || []).join(",")}`
+        : `room:${this.state.nodeName || this.state.nodeId}`;
+      if (!this.inspectModalEl) {
+        this.inspectModalEl = doc.createElement("div");
+        this.inspectModalEl.className = "ib-panel ib-panel-gold ib-inspect-modal";
+        this.inspectModalEl.style.zIndex = "7";
+        this.el.appendChild(this.inspectModalEl);
+        this._lastInspectSig = "";
+        structureChanged = true;
       }
-      this.el.appendChild(modal);
+      if (this._lastInspectSig !== inspectSig) {
+        this._lastInspectSig = inspectSig;
+        if (tp) {
+          const resStr = (tp.resistances || []).length ? tp.resistances.join(", ").toUpperCase() : "NONE";
+          const immStr = (tp.immunities || []).length ? tp.immunities.join(", ").toUpperCase() : "NONE";
+          this.inspectModalEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(238,196,98,0.4);padding-bottom:6px;margin-bottom:8px;"><strong style="font-family:var(--ib-font-display);color:var(--ib-gold-bright);font-size:0.98rem;">${escapeHtml(tp.name)}</strong><span style="color:var(--ib-shield-soft);font-weight:800;font-size:0.84rem;">LVL ${tp.level}</span></div><div style="display:grid;gap:5px;font-size:0.8rem;"><div style="display:flex;justify-content:space-between;"><span>HEALTH:</span><strong style="color:#ff6e6e;">${Number(tp.hp || 0).toLocaleString()} HP</strong></div><div style="display:flex;justify-content:space-between;"><span>ELEMENTAL ATK:</span><strong style="color:var(--ib-shield-soft);">${escapeHtml((tp.attackElement || "PHYSICAL").toUpperCase())}</strong></div><div style="display:flex;justify-content:space-between;"><span>RESIST (0.5x):</span><strong style="color:#ffb36b;">${escapeHtml(resStr)}</strong></div><div style="display:flex;justify-content:space-between;"><span>IMMUNE (0.0x):</span><strong style="color:#ff5c5c;">${escapeHtml(immStr)}</strong></div></div>`;
+        } else {
+          this.inspectModalEl.innerHTML = `<div style="font-family:var(--ib-font-display);color:var(--ib-gold-bright);font-size:0.9rem;margin-bottom:4px;">${escapeHtml(this.state.nodeName || this.state.nodeId)}</div><div style="font-size:0.78rem;color:var(--ib-text-silver);">Drag across screen to look around for hidden Gold Bags, Health Vials, and Treasure Chests.</div>`;
+        }
+      }
+    } else if (this.inspectModalEl) {
+      this.inspectModalEl.remove();
+      this.inspectModalEl = null;
+      this._lastInspectSig = "";
+      structureChanged = true;
     }
+
+    return structureChanged;
   }
 
-  _bindCameraPan(layer) {
-    layer.addEventListener("pointerdown", (e) => {
-      this._panState = { x: e.clientX, y: e.clientY };
+  _shouldSuppressHotspotClick(e) {
+    if (this._panState?.isDragging) {
+      e?.preventDefault?.();
+      e?.stopPropagation?.();
+      return true;
+    }
+    if (this._lastGestureWasDrag || Date.now() < (this._suppressClickUntilMs || 0)) {
+      this._lastGestureWasDrag = false;
+      this._suppressClickUntilMs = 0;
+      if (this._dragClearTimer) {
+        clearTimeout(this._dragClearTimer);
+        this._dragClearTimer = null;
+      }
+      e?.preventDefault?.();
+      e?.stopPropagation?.();
+      return true;
+    }
+    return false;
+  }
+
+  _bindPanSurface(surfaceEl, isBackgroundPanLayer = false) {
+    surfaceEl.addEventListener("pointerdown", (e) => {
+      if (e._ibExpPanHandled) return;
+      if (typeof e.button === "number" && e.button !== 0) return;
+      e._ibExpPanHandled = true;
+      const pid = e.pointerId ?? 1;
+      const cx = Number(e.clientX ?? 0);
+      const cy = Number(e.clientY ?? 0);
+      this._panState = {
+        pointerId: pid,
+        startX: cx,
+        startY: cy,
+        lastX: cx,
+        lastY: cy,
+        travelPx: 0,
+        isDragging: false,
+        isBackgroundPanLayer,
+        surfaceEl,
+      };
+      this._lastGestureWasDrag = false;
+      this._suppressClickUntilMs = 0;
+      try {
+        surfaceEl.setPointerCapture?.(pid);
+      } catch {}
     });
-    layer.addEventListener("pointermove", (e) => {
-      if (!this._panState) return;
-      const dx = e.clientX - this._panState.x;
-      const dy = e.clientY - this._panState.y;
-      this._panState.x = e.clientX;
-      this._panState.y = e.clientY;
-      this.onAction("PAN_EXPLORATION_CAMERA", { deltaYawDeg: -dx * 0.12, deltaPitchDeg: -dy * 0.08 });
+
+    surfaceEl.addEventListener("pointermove", (e) => {
+      if (e._ibExpPanHandled || !this._panState) return;
+      if (
+        e.pointerId !== undefined &&
+        this._panState.pointerId !== undefined &&
+        e.pointerId !== this._panState.pointerId
+      ) {
+        return;
+      }
+      e._ibExpPanHandled = true;
+      const cx = Number(e.clientX ?? this._panState.lastX);
+      const cy = Number(e.clientY ?? this._panState.lastY);
+      const stepDx = cx - this._panState.lastX;
+      const stepDy = cy - this._panState.lastY;
+      this._panState.lastX = cx;
+      this._panState.lastY = cy;
+      this._panState.travelPx += Math.hypot(stepDx, stepDy);
+
+      const distFromOrigin = Math.hypot(cx - this._panState.startX, cy - this._panState.startY);
+      let emitDx = stepDx;
+      let emitDy = stepDy;
+
+      if (
+        !this._panState.isDragging &&
+        (this._panState.travelPx >= EXPLORATION_PAN_DRAG_THRESHOLD_PX ||
+          distFromOrigin >= EXPLORATION_PAN_DRAG_THRESHOLD_PX)
+      ) {
+        this._panState.isDragging = true;
+        this._lastGestureWasDrag = true;
+        this._suppressClickUntilMs = Date.now() + 360;
+        if (!this._panState.isBackgroundPanLayer) {
+          emitDx = cx - this._panState.startX;
+          emitDy = cy - this._panState.startY;
+        }
+      }
+
+      if (this._panState.isDragging || this._panState.isBackgroundPanLayer) {
+        if (emitDx !== 0 || emitDy !== 0) {
+          this.onAction("PAN_EXPLORATION_CAMERA", {
+            deltaYawDeg: -emitDx * 0.14,
+            deltaPitchDeg: -emitDy * 0.09,
+            isDragging: this._panState.isDragging,
+          });
+        }
+      }
     });
-    const clear = () => { this._panState = null; };
-    layer.addEventListener("pointerup", clear);
-    layer.addEventListener("pointercancel", clear);
+
+    const endGesture = (e) => {
+      if (e?._ibExpPanHandled || !this._panState) return;
+      if (e) e._ibExpPanHandled = true;
+      const wasDrag = Boolean(this._panState.isDragging);
+      const pid = this._panState.pointerId;
+      const capEl = this._panState.surfaceEl;
+      this._panState = null;
+      try {
+        capEl?.releasePointerCapture?.(pid);
+      } catch {}
+      if (wasDrag) {
+        this._lastGestureWasDrag = true;
+        this._suppressClickUntilMs = Date.now() + 320;
+        e?.preventDefault?.();
+        e?.stopPropagation?.();
+        if (this._dragClearTimer) clearTimeout(this._dragClearTimer);
+        const timer = setTimeout(() => {
+          this._lastGestureWasDrag = false;
+        }, 320);
+        timer?.unref?.();
+        this._dragClearTimer = timer;
+      }
+    };
+
+    surfaceEl.addEventListener("pointerup", endGesture);
+    surfaceEl.addEventListener("pointercancel", endGesture);
   }
 
   destroy() {
+    if (this._dragClearTimer) {
+      clearTimeout(this._dragClearTimer);
+      this._dragClearTimer = null;
+    }
+    this._panState = null;
+    this._hotspotMap.clear();
     this.el?.remove();
     this.el = null;
+    this.panLayer = null;
+    this.hotspotHost = null;
+    this.topCenterEl = null;
+    this.notchBtn = null;
+    this.hubBtn = null;
+    this.inspBtn = null;
+    this.inspectModalEl = null;
   }
 }
 

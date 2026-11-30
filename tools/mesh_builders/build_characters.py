@@ -3380,6 +3380,14 @@ def get_clip_mapping_for_rig(
         "Parry_Deflect": ("shared", "parry_deflect_high"),
         "Parry_Left": ("shared", "parry_deflect_left"),
         "Parry_Right": ("shared", "parry_deflect_right"),
+        "Parry_R": ("shared", "v5_parry_r"),
+        "Parry_UR": ("shared", "v5_parry_ur"),
+        "Parry_U": ("shared", "v5_parry_u"),
+        "Parry_UL": ("shared", "v5_parry_ul"),
+        "Parry_L": ("shared", "v5_parry_l"),
+        "Parry_DL": ("shared", "v5_parry_dl"),
+        "Parry_D": ("shared", "v5_parry_d"),
+        "Parry_DR": ("shared", "v5_parry_dr"),
         "Parry_Counter_Slash": ("shared", "v5_parry_counter_slash"),
         "Dizzy_Stun_Open": ("shared", "v5_dizzy_stun_open"),
         "Blade_Clash_Loop": ("shared", "bind_lock_loop"),
@@ -5437,15 +5445,25 @@ def synthesize_v5_diegetic_clips_for_slug(
             wpn_rel_sp3_185=[-0.32, 0.09, 0.29], y_blade=[-0.28, 0.84, 0.46], x_edge=[0.24, -0.44, 0.86],
             pole_r=pole_r_oct, shd_rel_sp3_185=[0.31, 0.03, 0.27], pole_l=pole_l_oct,
         )
+        dR_sc_hold, dp_sc_hold = make_combat_action_pose(
+            dp_offset_185=[-0.022 * np.sign(pel_yaw_hit), dp_y_coil - 0.008, -0.044],
+            ank_l_off_185=[0.03, 0.036, 0.25], ank_r_off_185=[-0.03, 0.0, -0.24],
+            yaw_deg=yaw_coil * 1.03, pitch_deg=pitch_coil, pelvis_yaw_deg=pel_yaw_coil * 1.02,
+            torso_roll_deg=-roll_s * 0.72, head_yaw_deg=-yaw_coil * 0.45,
+            wpn_rel_sp3_185=(np.array(wpn_coil) - 0.012 * u_cut).tolist(),
+            y_blade=yb_coil, x_edge=xb_coil, pole_r=pole_r_oct,
+            shd_rel_sp3_185=[0.33, 0.00, 0.25], pole_l=pole_l_oct,
+        )
         return bake_keyframed_clip(1.02, [
-            (0.00, dR_cmb0, dp_cmb0),
-            (0.22, dR_sc, dp_sc),
-            (0.33, dR_sh, dp_sh),
-            (0.45, dR_sm, dp_sm),
-            (0.58, dR_so, dp_so),
-            (0.78, dR_sr, dp_sr),
-            (0.90, dR_fin_exhale, dp_fin_exhale),
-            (1.02, dR_cmb0, dp_cmb0),
+            (0.000, dR_cmb0, dp_cmb0),
+            (0.185, dR_sc, dp_sc),
+            (0.256, dR_sc_hold, dp_sc_hold),
+            (0.340, dR_sh, dp_sh),
+            (0.450, dR_sm, dp_sm),
+            (0.580, dR_so, dp_so),
+            (0.780, dR_sr, dp_sr),
+            (0.900, dR_fin_exhale, dp_fin_exhale),
+            (1.020, dR_cmb0, dp_cmb0),
         ], preserve_pelvis_xz=True)
 
     octant_slash_table = [
@@ -5460,6 +5478,94 @@ def synthesize_v5_diegetic_clips_for_slug(
     ]
     for oct_args in octant_slash_table:
         out_clips[oct_args[0]] = build_octant_slash_clip(*oct_args[1:])
+
+    def build_octant_parry_clip(
+        theta_scr_deg: float,
+        yaw_coil: float,
+        yaw_deflect: float,
+        pitch_deflect: float,
+        dp_y_brace: float,
+    ) -> Dict:
+        th_r = math.radians(theta_scr_deg)
+        u_cut = np.array([-math.cos(th_r), math.sin(th_r), 0.0], dtype=np.float64)
+        u_cut /= np.linalg.norm(u_cut)
+
+        def parry_blade_axes(alpha_deg: float) -> Tuple[List[float], List[float]]:
+            ar = math.radians(alpha_deg)
+            ca, sa = math.cos(ar), math.sin(ar)
+            yb = ca * fwd_z + sa * u_cut
+            xb = -sa * fwd_z + ca * u_cut
+            return yb.tolist(), xb.tolist()
+
+        yb_ch, xb_ch = parry_blade_axes(-54.0)
+        yb_mt, xb_mt = parry_blade_axes(+6.0)
+        yb_df, xb_df = parry_blade_axes(+58.0)
+
+        w_base_p = np.array([-0.13, 0.08, 0.34], dtype=np.float64)
+        wpn_ch = (w_base_p - 0.15 * u_cut).tolist()
+        wpn_mt = (w_base_p + 0.03 * u_cut + np.array([0.0, 0.01, 0.05])).tolist()
+        wpn_df = (w_base_p + 0.17 * u_cut + np.array([0.0, -0.01, 0.02])).tolist()
+        if u_cut[1] < -0.5:
+            wpn_df[1] = max(wpn_df[1], -0.01)
+        if u_cut[1] > 0.5:
+            wpn_ch[1] = max(wpn_ch[1], -0.01)
+
+        pel_c = yaw_coil * 0.45
+        pel_d = yaw_deflect * 0.48
+        roll_p = 5.5 if pel_d < 0.0 else -5.5
+        dR_pch, dp_pch = make_combat_action_pose(
+            dp_offset_185=[-0.015 * np.sign(yaw_deflect or 1.0), dp_y_brace * 0.55, -0.03],
+            ank_l_off_185=[0.03, 0.015, 0.24], ank_r_off_185=[-0.03, 0.0, -0.22],
+            yaw_deg=yaw_coil, pitch_deg=max(-6.0, pitch_deflect * 0.35), pelvis_yaw_deg=pel_c,
+            torso_roll_deg=-roll_p * 0.5, head_yaw_deg=-yaw_coil * 0.40,
+            wpn_rel_sp3_185=wpn_ch, y_blade=yb_ch, x_edge=xb_ch, pole_r=pole_r_oct,
+            shd_rel_sp3_185=[0.31, 0.02, 0.28], pole_l=pole_l_oct,
+        )
+        dR_pmt, dp_pmt = make_combat_action_pose(
+            dp_offset_185=[0.012 * np.sign(yaw_deflect or 1.0), dp_y_brace, 0.06],
+            ank_l_off_185=[0.04, 0.0, 0.31], ank_r_off_185=[-0.04, 0.0, -0.25],
+            yaw_deg=yaw_deflect * 0.58, pitch_deg=pitch_deflect * 0.75, pelvis_yaw_deg=pel_d * 0.75,
+            torso_roll_deg=roll_p * 0.65, head_yaw_deg=-yaw_deflect * 0.32,
+            wpn_rel_sp3_185=wpn_mt, y_blade=yb_mt, x_edge=xb_mt, pole_r=pole_r_oct,
+            shd_rel_sp3_185=[0.32, 0.01, 0.27], pole_l=pole_l_oct, rear_foot_pitch_deg=7.0,
+        )
+        dR_pdf, dp_pdf = make_combat_action_pose(
+            dp_offset_185=[0.020 * np.sign(yaw_deflect or 1.0), dp_y_brace * 1.06, 0.09],
+            ank_l_off_185=[0.04, 0.0, 0.32], ank_r_off_185=[-0.04, 0.0, -0.25],
+            yaw_deg=yaw_deflect, pitch_deg=pitch_deflect, pelvis_yaw_deg=pel_d,
+            torso_roll_deg=roll_p, head_yaw_deg=-yaw_deflect * 0.45,
+            wpn_rel_sp3_185=wpn_df, y_blade=yb_df, x_edge=xb_df, pole_r=pole_r_oct,
+            shd_rel_sp3_185=[0.33, -0.01, 0.24], pole_l=pole_l_oct, rear_foot_pitch_deg=9.0,
+        )
+        dR_pst, dp_pst = make_combat_action_pose(
+            dp_offset_185=[0.005 * np.sign(yaw_deflect or 1.0), -0.040, 0.02],
+            ank_l_off_185=[0.03, 0.01, 0.22], ank_r_off_185=[-0.03, 0.0, -0.20],
+            yaw_deg=yaw_deflect * 0.20, pitch_deg=4.0, pelvis_yaw_deg=pel_d * 0.20,
+            torso_roll_deg=roll_p * 0.2, head_yaw_deg=-yaw_deflect * 0.15,
+            wpn_rel_sp3_185=[-0.31, 0.09, 0.29], y_blade=[-0.28, 0.84, 0.46], x_edge=[0.24, -0.44, 0.86],
+            pole_r=pole_r_oct, shd_rel_sp3_185=[0.31, 0.03, 0.27], pole_l=pole_l_oct,
+        )
+        return bake_keyframed_clip(0.76, [
+            (0.000, dR_cmb0, dp_cmb0),
+            (0.110, dR_pch, dp_pch),
+            (0.255, dR_pmt, dp_pmt),
+            (0.415, dR_pdf, dp_pdf),
+            (0.610, dR_pst, dp_pst),
+            (0.760, dR_cmb0, dp_cmb0),
+        ], preserve_pelvis_xz=True)
+
+    octant_parry_table = [
+        ("v5_parry_r",   0.0,   +14.0, -24.0,  +8.0, -0.135),
+        ("v5_parry_ur",  45.0,  +13.0, -22.0,  +2.0, -0.125),
+        ("v5_parry_u",   90.0,  +10.0, -16.0,  -8.0, -0.115),
+        ("v5_parry_ul",  135.0, -13.0, +22.0,  +2.0, -0.125),
+        ("v5_parry_l",   180.0, -14.0, +24.0,  +8.0, -0.135),
+        ("v5_parry_dl",  225.0, -13.0, +22.0, +14.0, -0.145),
+        ("v5_parry_d",   270.0, -10.0, +18.0, +16.0, -0.150),
+        ("v5_parry_dr",  315.0, +13.0, -22.0, +14.0, -0.145),
+    ]
+    for p_args in octant_parry_table:
+        out_clips[p_args[0]] = build_octant_parry_clip(*p_args[1:])
 
     if not only_octant_slashes or include_mech_clips:
         # Cycle 21 `#315` Section 4: `RIG_E_MECH` Heavy Exo-Mech Suite (`Mech_Laser_Cannon`, `Mech_Turret_Spin`, `Mech_Jet_Leap_Slam`)!
@@ -8314,6 +8420,14 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         ("Magic_Cast_Rune", 0.56),
         ("Intro_Taunt", 0.84),
         ("Dizzy_Stun_Open", 0.66),
+        ("Parry_R", 0.26),
+        ("Parry_UR", 0.26),
+        ("Parry_U", 0.26),
+        ("Parry_UL", 0.26),
+        ("Parry_L", 0.26),
+        ("Parry_DL", 0.26),
+        ("Parry_D", 0.26),
+        ("Parry_DR", 0.26),
     )
 
     min_blade_dist = 999.0
