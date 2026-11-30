@@ -12,12 +12,29 @@
  *     cached ArrayBuffers — mandatory for iOS Safari / WebKit `.m4a` audio decoding when offline!
  */
 
-const CACHE_NAME = "infinity-blade-ib1-pwa-v34";
+const CACHE_NAME = "infinity-blade-ib1-pwa-v35";
 const LEGACY_CACHE_NAMES = [
   "infinity-blade-ib1-pwa-v1",
   "infinity-blade-ib1-pwa-v2",
   "infinity-blade-ib1-pwa-v3",
 ];
+
+const DB_NAME = "ib_device_asset_pack_v1";
+const DB_VERSION = 2;
+const STORE_ASSETS = "assets";
+const STORE_BLOBS = "blobs";
+const STORE_META = "meta";
+const META_KEY = "install_state_v1";
+const SHELL_FETCH_TIMEOUT_MS = 1600;
+const SHELL_BLACKHOLE_COOLDOWN_MS = 8000;
+const nowMs = () => (typeof Date !== "undefined" && typeof Date.now === "function" ? Date.now() : 0);
+let _blackholeUntilMs = 0;
+
+const idb = typeof indexedDB !== "undefined" ? indexedDB : self.indexedDB;
+const AbortControllerCtor =
+  typeof AbortController !== "undefined" ? AbortController : self.AbortController;
+const setTimer = typeof setTimeout !== "undefined" ? setTimeout : self.setTimeout;
+const clearTimer = typeof clearTimeout !== "undefined" ? clearTimeout : self.clearTimeout;
 
 const CORE_SHELL_ASSETS = [
   "./",
@@ -147,18 +164,246 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/**
- * Builds a spec-compliant `206 Partial Content` response from a full cached Response.
- */
-async function buildRangeResponse(request, fullResponse) {
-  const rangeHeader = request.headers.get("range");
-  if (!rangeHeader || !fullResponse) {
-    return fullResponse;
+let _dbPromise = null;
+
+function openAssetDb() {
+  if (!idb || typeof idb.open !== "function") {
+    return Promise.resolve(null);
   }
-  const arrayBuf = await fullResponse.arrayBuffer();
+  if (_dbPromise) return _dbPromise;
+
+  _dbPromise = new Promise((resolve) => {
+    let req;
+    try {
+      req = idb.open(DB_NAME, DB_VERSION);
+    } catch {
+      _dbPromise = null;
+      resolve(null);
+      return;
+    }
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_ASSETS)) {
+        db.createObjectStore(STORE_ASSETS, { keyPath: "path" });
+      }
+      if (!db.objectStoreNames.contains(STORE_BLOBS)) {
+        db.createObjectStore(STORE_BLOBS, { keyPath: "path" });
+      }
+      if (!db.objectStoreNames.contains(STORE_META)) {
+        db.createObjectStore(STORE_META, { keyPath: "key" });
+      }
+    };
+    req.onsuccess = () => {
+      const db = req.result;
+      if (!db) {
+        _dbPromise = null;
+        resolve(null);
+        return;
+      }
+      db.onversionchange = () => {
+        try {
+          db.close();
+        } catch {
+          // Ignore close error
+        }
+        _dbPromise = null;
+      };
+      db.onclose = () => {
+        _dbPromise = null;
+      };
+      db.onerror = () => {
+        _dbPromise = null;
+      };
+      resolve(db);
+    };
+    req.onerror = () => {
+      _dbPromise = null;
+      resolve(null);
+    };
+    req.onblocked = () => {
+      _dbPromise = null;
+      resolve(null);
+    };
+  });
+
+  return _dbPromise;
+}
+
+function normalizeSwAssetPath(urlObjOrStr) {
+  let pathname = "";
+  if (typeof urlObjOrStr === "string") {
+    let s = urlObjOrStr.trim();
+    try {
+      if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) {
+        pathname = new URL(s).pathname || "";
+      } else {
+        pathname = s;
+      }
+    } catch {
+      pathname = s;
+    }
+  } else if (urlObjOrStr && typeof urlObjOrStr.pathname === "string") {
+    pathname = urlObjOrStr.pathname;
+  }
+  const qIdx = pathname.indexOf("?");
+  if (qIdx >= 0) pathname = pathname.slice(0, qIdx);
+  const hIdx = pathname.indexOf("#");
+  if (hIdx >= 0) pathname = pathname.slice(0, hIdx);
+  pathname = pathname.replace(/^(\.\/)+/, "").replace(/^\/+/, "");
+  const assetsIdx = pathname.indexOf("assets/");
+  if (assetsIdx > 0) {
+    pathname = pathname.slice(assetsIdx);
+  }
+  return pathname;
+}
+
+function inferAssetMime(normPath, recMime) {
+  if (recMime && typeof recMime === "string" && recMime !== "application/octet-stream") {
+    return recMime;
+  }
+  const lower = String(normPath || "").toLowerCase();
+  if (lower.endsWith(".glb")) return "model/gltf-binary";
+  if (lower.endsWith(".gltf")) return "model/gltf+json";
+  if (lower.endsWith(".webp")) return "image/webp";
+  if (lower.endsWith(".png")) return "image/png";
+  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+  if (lower.endsWith(".svg")) return "image/svg+xml";
+  if (lower.endsWith(".m4a")) return "audio/mp4";
+  if (lower.endsWith(".mp3")) return "audio/mpeg";
+  if (lower.endsWith(".wav")) return "audio/wav";
+  if (lower.endsWith(".ogg")) return "audio/ogg";
+  if (lower.endsWith(".json")) return "application/json; charset=utf-8";
+  if (lower.endsWith(".webmanifest")) return "application/manifest+json; charset=utf-8";
+  if (lower.endsWith(".js") || lower.endsWith(".mjs")) return "text/javascript; charset=utf-8";
+  if (lower.endsWith(".css")) return "text/css; charset=utf-8";
+  if (lower.endsWith(".html")) return "text/html; charset=utf-8";
+  return "application/octet-stream";
+}
+
+function toArrayBuffer(data) {
+  if (!data) return null;
+  if (data instanceof ArrayBuffer) {
+    return data.byteLength > 0 ? data : null;
+  }
+  if (Object.prototype.toString.call(data) === "[object ArrayBuffer]") {
+    return data.byteLength > 0 ? data : null;
+  }
+  if (
+    ArrayBuffer.isView(data) ||
+    (data.buffer && typeof data.byteOffset === "number" && typeof data.byteLength === "number")
+  ) {
+    if (data.byteLength <= 0) return null;
+    return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+  }
+  return null;
+}
+
+async function readAssetRecordFromIdb(normPath) {
+  if (!normPath) return null;
+  const db = await openAssetDb();
+  if (!db || !db.objectStoreNames) return null;
+
+  const hasAssets = db.objectStoreNames.contains(STORE_ASSETS);
+  const hasBlobs = db.objectStoreNames.contains(STORE_BLOBS);
+  const storeList = [];
+  if (hasAssets) storeList.push(STORE_ASSETS);
+  if (hasBlobs) storeList.push(STORE_BLOBS);
+  if (storeList.length === 0) return null;
+
+  return new Promise((resolve) => {
+    let tx;
+    try {
+      tx = db.transaction(storeList.length === 1 ? storeList[0] : storeList, "readonly");
+    } catch {
+      _dbPromise = null;
+      resolve(null);
+      return;
+    }
+
+    const unwrapRecord = (rec) => {
+      if (!rec) return null;
+      const ab = toArrayBuffer(rec.data);
+      return ab ? { ...rec, data: ab } : null;
+    };
+
+    const queryBlobs = () => {
+      if (!hasBlobs) {
+        resolve(null);
+        return;
+      }
+      try {
+        const blobReq = tx.objectStore(STORE_BLOBS).get(normPath);
+        blobReq.onsuccess = () => resolve(unwrapRecord(blobReq.result));
+        blobReq.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    };
+
+    if (hasAssets) {
+      try {
+        const assetReq = tx.objectStore(STORE_ASSETS).get(normPath);
+        assetReq.onsuccess = () => {
+          const hit = unwrapRecord(assetReq.result);
+          if (hit) {
+            resolve(hit);
+          } else {
+            queryBlobs();
+          }
+        };
+        assetReq.onerror = () => queryBlobs();
+      } catch {
+        queryBlobs();
+      }
+    } else {
+      queryBlobs();
+    }
+  });
+}
+
+async function readCachedManifestFromIdb() {
+  const db = await openAssetDb();
+  if (!db || !db.objectStoreNames || !db.objectStoreNames.contains(STORE_META)) {
+    return null;
+  }
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(STORE_META, "readonly");
+      const req = tx.objectStore(STORE_META).get(META_KEY);
+      req.onsuccess = () => {
+        const rec = req.result;
+        if (rec && rec.manifest && typeof rec.manifest === "object") {
+          resolve(rec.manifest);
+        } else {
+          resolve(null);
+        }
+      };
+      req.onerror = () => resolve(null);
+    } catch {
+      _dbPromise = null;
+      resolve(null);
+    }
+  });
+}
+
+function buildResponseFromArrayBuffer(request, arrayBuf, contentType) {
+  const rangeHeader = request.headers.get("range");
   const total = arrayBuf.byteLength;
-  const match = /bytes=(\d*)-(\d*)/i.exec(rangeHeader);
-  if (!match) {
+  if (!rangeHeader) {
+    return new Response(arrayBuf, {
+      status: 200,
+      statusText: "OK",
+      headers: {
+        "Content-Type": contentType,
+        "Content-Length": String(total),
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=31536000",
+      },
+    });
+  }
+
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+  if (!match || (!match[1] && !match[2]) || total <= 0) {
     return new Response(null, {
       status: 416,
       statusText: "Range Not Satisfiable",
@@ -166,13 +411,24 @@ async function buildRangeResponse(request, fullResponse) {
     });
   }
 
-  let start = match[1] ? parseInt(match[1], 10) : 0;
-  let end = match[2] ? parseInt(match[2], 10) : total - 1;
+  let start = 0;
+  let end = total - 1;
   if (!match[1] && match[2]) {
     const suffixLen = parseInt(match[2], 10);
+    if (Number.isNaN(suffixLen) || suffixLen <= 0) {
+      return new Response(null, {
+        status: 416,
+        statusText: "Range Not Satisfiable",
+        headers: { "Content-Range": `bytes */${total}` },
+      });
+    }
     start = Math.max(0, total - suffixLen);
     end = total - 1;
+  } else {
+    start = parseInt(match[1], 10);
+    end = match[2] ? parseInt(match[2], 10) : total - 1;
   }
+
   if (Number.isNaN(start) || Number.isNaN(end) || start < 0 || start >= total || start > end) {
     return new Response(null, {
       status: 416,
@@ -180,9 +436,9 @@ async function buildRangeResponse(request, fullResponse) {
       headers: { "Content-Range": `bytes */${total}` },
     });
   }
+
   end = Math.min(end, total - 1);
   const sliced = arrayBuf.slice(start, end + 1);
-  const contentType = fullResponse.headers.get("Content-Type") || "audio/mp4";
 
   return new Response(sliced, {
     status: 206,
@@ -195,6 +451,70 @@ async function buildRangeResponse(request, fullResponse) {
       "Cache-Control": "public, max-age=31536000",
     },
   });
+}
+
+/**
+ * Builds a spec-compliant `206 Partial Content` response from a full cached Response.
+ */
+async function buildRangeResponse(request, fullResponse, normPath = "") {
+  const rangeHeader = request.headers.get("range");
+  if (!rangeHeader || !fullResponse) {
+    return fullResponse;
+  }
+  const arrayBuf = await fullResponse.arrayBuffer();
+  const contentType =
+    fullResponse.headers.get("Content-Type") || inferAssetMime(normPath, null) || "audio/mp4";
+  return buildResponseFromArrayBuffer(request, arrayBuf, contentType);
+}
+
+async function fetchWithTimeout(reqOrUrl, timeoutMs = SHELL_FETCH_TIMEOUT_MS, init = undefined) {
+  const hasAbort = typeof AbortControllerCtor === "function";
+  const hasSetTimer = typeof setTimer === "function";
+  if (!hasSetTimer) {
+    return init !== undefined ? fetch(reqOrUrl, init) : fetch(reqOrUrl);
+  }
+  const controller = hasAbort ? new AbortControllerCtor() : null;
+  const mergedInit = controller
+    ? init
+      ? { ...init, signal: controller.signal }
+      : { signal: controller.signal }
+    : init;
+
+  let timer = null;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimer(() => {
+      if (controller) {
+        try {
+          controller.abort();
+        } catch {
+          // Ignore abort errors
+        }
+      }
+      const abortErr = new Error(`Network timeout after ${timeoutMs}ms`);
+      abortErr.name = "AbortError";
+      reject(abortErr);
+    }, timeoutMs);
+  });
+
+  const fetchPromise = mergedInit !== undefined ? fetch(reqOrUrl, mergedInit) : fetch(reqOrUrl);
+  fetchPromise.catch(() => {});
+
+  try {
+    return await Promise.race([fetchPromise, timeoutPromise]);
+  } finally {
+    if (timer !== null && typeof clearTimer === "function") {
+      clearTimer(timer);
+    }
+  }
+}
+
+async function matchInCache(cache, req, url) {
+  return (
+    (await cache.match(req)) ||
+    (await cache.match(req.url)) ||
+    (await cache.match(url.pathname)) ||
+    (await cache.match(`.${url.pathname}`))
+  );
 }
 
 async function fetchFullAndCache(cache, cleanUrl) {
@@ -213,72 +533,97 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   const isRange = req.headers.has("range");
+  const normPath = normalizeSwAssetPath(url);
+  const isAssetPackRequest =
+    normPath.startsWith("assets/") && normPath !== "assets/asset_manifest.json";
 
   event.respondWith(
     (async () => {
-      const cache = await caches.open(CACHE_NAME);
+      // 1. Unified On-Device Asset Pipeline (`/assets/*` EXCEPT `assets/asset_manifest.json`):
+      //    IndexedDB (`assets` || legacy `blobs` in 1 readonly tx) -> CacheStorage (0 bg fetch!) -> Network
+      if (isAssetPackRequest) {
+        const idbRec = await readAssetRecordFromIdb(normPath);
+        if (idbRec && idbRec.data) {
+          const mime = inferAssetMime(normPath, idbRec.mime);
+          return buildResponseFromArrayBuffer(req, idbRec.data, mime);
+        }
 
-      // 1. iOS WebKit Audio/Media HTTP 206 Range Requests (.m4a VO, SFX, Music)
-      if (isRange) {
-        let fullResp =
-          (await cache.match(req.url)) ||
-          (await cache.match(url.pathname)) ||
-          (await cache.match(`.${url.pathname}`));
-        if (!fullResp) {
+        const cache = await caches.open(CACHE_NAME);
+        const cachedResp = await matchInCache(cache, req, url);
+        if (cachedResp) {
+          if (isRange && cachedResp.status === 200) {
+            return buildRangeResponse(req, cachedResp.clone(), normPath);
+          }
+          return cachedResp;
+        }
+
+        if (isRange) {
           try {
-            fullResp = await fetchFullAndCache(cache, req.url);
+            const fullResp = await fetchFullAndCache(cache, req.url);
+            if (fullResp && fullResp.status === 200) {
+              return buildRangeResponse(req, fullResp.clone(), normPath);
+            }
+            return fetch(req);
           } catch {
             return new Response("Offline", { status: 503 });
           }
         }
-        if (fullResp && fullResp.status === 200) {
-          return buildRangeResponse(req, fullResp.clone());
+
+        try {
+          const net = await fetch(req);
+          if (net && net.ok && net.status === 200) {
+            await cache.put(req, net.clone());
+          }
+          if (net) return net;
+        } catch {
+          // Offline fallback
         }
-        return fetch(req);
+        return new Response("Offline", { status: 503 });
       }
 
-      // 2. Network-first for HTML / ES Modules / CSS / JSON (instant dev/release freshness + offline fallback),
-      //    and Stale-While-Revalidate / Network-with-Offline-Fallback for binary .glb / .webp / .png / .m4a assets!
-      const isBinaryAsset = IMMUTABLE_BINARY_EXT_RE.test(url.pathname);
-      if (isBinaryAsset) {
-        const cachedBin =
-          (await cache.match(req)) ||
-          (await cache.match(url.pathname)) ||
-          (await cache.match(`.${url.pathname}`));
-        if (cachedBin) {
-          // Refresh silently in background if online
-          event.waitUntil(
-            fetch(req)
-              .then((net) => {
-                if (net && net.ok && net.status === 200) return cache.put(req, net.clone());
-                return undefined;
-              })
-              .catch(() => {})
-          );
-          return cachedBin;
+      // 2. Shell & Manifest Requests (`navigate`, `/`, `index.html`, `.js`, `.mjs`, `.css`, `manifest.*`, `assets/asset_manifest.json`):
+      //    Network-first with 1600ms AbortController timeout -> immediate CacheStorage / IDB meta fallback
+      //    (plus short blackhole cooldown so cascading ES module imports don't each stall 1600ms on a dead cellular socket!).
+      const cache = await caches.open(CACHE_NAME);
+      const resolveCachedShellOrManifest = async () => {
+        const hit = await matchInCache(cache, req, url);
+        if (hit) return hit;
+        if (normPath === "assets/asset_manifest.json") {
+          const idbManifest = await readCachedManifestFromIdb();
+          if (idbManifest) {
+            return new Response(JSON.stringify(idbManifest), {
+              status: 200,
+              headers: { "Content-Type": "application/json; charset=utf-8" },
+            });
+          }
         }
+        if (req.mode === "navigate") {
+          const cachedIndex = (await cache.match("./index.html")) || (await cache.match("./"));
+          if (cachedIndex) return cachedIndex;
+        }
+        return null;
+      };
+
+      if (_blackholeUntilMs > 0 && nowMs() < _blackholeUntilMs) {
+        const fastFallback = await resolveCachedShellOrManifest();
+        if (fastFallback) return fastFallback;
       }
 
       try {
-        const net = await fetch(req, isBinaryAsset ? undefined : { cache: "no-cache" });
+        const net = await fetchWithTimeout(req, SHELL_FETCH_TIMEOUT_MS, { cache: "no-cache" });
         if (net && net.ok && net.status === 200) {
+          _blackholeUntilMs = 0;
           await cache.put(req, net.clone());
           return net;
         }
       } catch {
-        // Offline fallback below
+        // Timeout (`AbortError`) or offline failure -> engage short blackhole cooldown & fall back immediately!
+        const tNow = nowMs();
+        if (tNow > 0) _blackholeUntilMs = tNow + SHELL_BLACKHOLE_COOLDOWN_MS;
       }
 
-      const cached =
-        (await cache.match(req)) ||
-        (await cache.match(url.pathname)) ||
-        (await cache.match(`.${url.pathname}`));
-      if (cached) return cached;
-
-      if (req.mode === "navigate") {
-        const cachedIndex = (await cache.match("./index.html")) || (await cache.match("./"));
-        if (cachedIndex) return cachedIndex;
-      }
+      const cachedFallback = await resolveCachedShellOrManifest();
+      if (cachedFallback) return cachedFallback;
       return new Response("Offline", { status: 503 });
     })()
   );

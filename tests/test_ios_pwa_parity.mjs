@@ -1002,5 +1002,803 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.match(lanServerSrc, /\/__ib_telemetry\/latest/, 'serve_https_lan.py must expose /__ib_telemetry/latest');
 
   const swSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
-  assert.match(swSrc, /infinity-blade-ib1-pwa-v3\d/, 'sw.js must bump cache version to v33+ so physical iPhones purge stale caches');
+  assert.match(swSrc, /infinity-blade-ib1-pwa-v35/, 'sw.js must bump cache version to v35 so physical iPhones activate unified IDB pipeline');
+});
+
+test('10. Cycle 35 Unified sw.js v35 + IndexedDB v2 Pipeline, Zero-Pinned-Blob Store, 1600ms Hanging-Socket Abort & HTTPS/?sw=1 Bootstrap Gate', async () => {
+  const swSource = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
+  const htmlSource = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+  const origin = 'https://127.0.0.1:8443';
+
+  const realVoBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a'));
+  const realGlbBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/models/equipment/wpn_43.glb'));
+  const realWebpBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/ui/icons/wpn_43.webp'));
+
+  // Helper: in-memory IndexedDB v1->v2 simulator with transaction counter
+  function createMockIndexedDB({ initialVersion = 1, preseedLegacyBlobs = new Map(), preseedMeta = new Map() } = {}) {
+    let currentVersion = initialVersion;
+    const stores = new Map();
+    if (initialVersion >= 1) {
+      stores.set('blobs', new Map(preseedLegacyBlobs));
+      stores.set('meta', new Map(preseedMeta));
+    }
+    let txCount = 0;
+    const txScopes = [];
+
+    const makeObjectStoreNames = () => ({
+      contains(name) {
+        return stores.has(name);
+      },
+    });
+
+    const dbObj = {
+      get version() {
+        return currentVersion;
+      },
+      objectStoreNames: makeObjectStoreNames(),
+      onversionchange: null,
+      onclose: null,
+      onerror: null,
+      closed: false,
+      close() {
+        this.closed = true;
+      },
+      createObjectStore(name) {
+        if (!stores.has(name)) stores.set(name, new Map());
+        return {};
+      },
+      deleteObjectStore(name) {
+        stores.delete(name);
+      },
+      transaction(storeNames, mode = 'readonly') {
+        txCount += 1;
+        const normalized =
+          typeof storeNames === 'string' ? [storeNames] : Array.from(storeNames);
+        txScopes.push({ stores: normalized, mode });
+        const tx = {
+          oncomplete: null,
+          onerror: null,
+          objectStore(name) {
+            if (!normalized.includes(name) || !stores.has(name)) {
+              throw new Error(`Store ${name} not in transaction scope ${normalized.join(',')}`);
+            }
+            const map = stores.get(name);
+            return {
+              get(key) {
+                const req = { result: undefined, onsuccess: null, onerror: null };
+                queueMicrotask(() => {
+                  req.result = map.get(key);
+                  req.onsuccess?.({ target: req });
+                });
+                return req;
+              },
+              put(val) {
+                const req = { result: undefined, onsuccess: null, onerror: null };
+                const k = name === 'meta' ? val.key : val.path;
+                queueMicrotask(() => {
+                  map.set(k, val);
+                  req.result = k;
+                  req.onsuccess?.({ target: req });
+                  tx.oncomplete?.();
+                });
+                return req;
+              },
+            };
+          },
+        };
+        return tx;
+      },
+    };
+
+    return {
+      stores,
+      getTxCount: () => txCount,
+      resetTxCount: () => {
+        txCount = 0;
+        txScopes.length = 0;
+      },
+      txScopes,
+      indexedDB: {
+        open(name, version = 1) {
+          assert.equal(name, 'ib_device_asset_pack_v1');
+          const req = { result: dbObj, onupgradeneeded: null, onsuccess: null, onerror: null, onblocked: null };
+          queueMicrotask(() => {
+            dbObj.closed = false;
+            if (version > currentVersion) {
+              const oldVersion = currentVersion;
+              currentVersion = version;
+              req.onupgradeneeded?.({ oldVersion, newVersion: version, target: req });
+            }
+            req.onsuccess?.({ target: req });
+          });
+          return req;
+        },
+      },
+    };
+  }
+
+  // 1) Test sw.js v35 reading `/assets/*` (including 206 Range `.m4a` slicing) directly from IndexedDB (`assets` + legacy `blobs`)
+  //    AND 1600ms AbortController timeout when network socket hangs for 10s!
+  const legacyVoAb = realVoBytes.buffer.slice(realVoBytes.byteOffset, realVoBytes.byteOffset + realVoBytes.byteLength);
+  const glbAb = realGlbBytes.buffer.slice(realGlbBytes.byteOffset, realGlbBytes.byteOffset + realGlbBytes.byteLength);
+  const webpAb = realWebpBytes.buffer.slice(realWebpBytes.byteOffset, realWebpBytes.byteOffset + realWebpBytes.byteLength);
+
+  const mockManifestObj = {
+    packVersion: 'v35-unit-test',
+    totalFiles: 3,
+    totalBytes: legacyVoAb.byteLength + glbAb.byteLength + webpAb.byteLength,
+    files: [
+      { path: 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a', hash: 'h_vo', bytes: legacyVoAb.byteLength, mime: 'audio/mp4' },
+      { path: 'assets/models/equipment/wpn_43.glb', hash: 'h_glb', bytes: glbAb.byteLength, mime: 'model/gltf-binary' },
+      { path: 'assets/ui/icons/wpn_43.webp', hash: 'h_webp', bytes: webpAb.byteLength, mime: 'image/webp' },
+    ],
+  };
+
+  const swIdbSim = createMockIndexedDB({
+    initialVersion: 1,
+    preseedLegacyBlobs: new Map([
+      [
+        'assets/audio/vo/vo_03_cliff_avenge_vow.m4a',
+        {
+          path: 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a',
+          hash: 'h_vo',
+          bytes: legacyVoAb.byteLength,
+          mime: 'application/octet-stream', // generic mime -> sw.js must infer `audio/mp4`!
+          data: legacyVoAb,
+        },
+      ],
+    ]),
+    preseedMeta: new Map([
+      [
+        'install_state_v1',
+        {
+          key: 'install_state_v1',
+          packVersion: 'v35-unit-test',
+          installedHashes: {
+            'assets/audio/vo/vo_03_cliff_avenge_vow.m4a': 'h_vo',
+            'assets/models/equipment/wpn_43.glb': 'h_glb',
+            'assets/ui/icons/wpn_43.webp': 'h_webp',
+          },
+          manifest: mockManifestObj,
+        },
+      ],
+    ]),
+  });
+
+  const cacheBuckets = new Map();
+  const normalizeCacheKey = (reqOrUrl) => {
+    const raw = typeof reqOrUrl === 'string' ? reqOrUrl : reqOrUrl.url;
+    return new URL(raw, `${origin}/`).href;
+  };
+  const mockCaches = {
+    async open(name) {
+      if (!cacheBuckets.has(name)) cacheBuckets.set(name, new Map());
+      const bucket = cacheBuckets.get(name);
+      return {
+        async put(reqOrUrl, resp) {
+          bucket.set(normalizeCacheKey(reqOrUrl), resp.clone());
+        },
+        async match(reqOrUrl) {
+          const hit = bucket.get(normalizeCacheKey(reqOrUrl));
+          return hit ? hit.clone() : undefined;
+        },
+        async keys() {
+          return [...bucket.keys()].map((u) => new Request(u));
+        },
+      };
+    },
+    async keys() {
+      return [...cacheBuckets.keys()];
+    },
+    async delete(name) {
+      return cacheBuckets.delete(name);
+    },
+  };
+
+  let fetchMode = 'disk'; // 'disk' | 'offline' | 'hang10s'
+  let fetchCallCount = 0;
+  let abortedHangCount = 0;
+
+  const mockSwFetch = (reqOrUrl, init = {}) => {
+    fetchCallCount += 1;
+    if (fetchMode === 'offline') {
+      return Promise.reject(new TypeError('Simulated Offline Mode'));
+    }
+    if (fetchMode === 'hang10s') {
+      return new Promise((resolve, reject) => {
+        const signal = init?.signal || (typeof reqOrUrl === 'object' ? reqOrUrl?.signal : null);
+        const hangTimer = setTimeout(() => {
+          resolve(new Response('Delayed 10s response', { status: 200 }));
+        }, 10_000);
+        if (signal) {
+          if (signal.aborted) {
+            clearTimeout(hangTimer);
+            abortedHangCount += 1;
+            const err = new Error('The operation was aborted');
+            err.name = 'AbortError';
+            reject(err);
+            return;
+          }
+          signal.addEventListener(
+            'abort',
+            () => {
+              clearTimeout(hangTimer);
+              abortedHangCount += 1;
+              const err = new Error('The operation was aborted');
+              err.name = 'AbortError';
+              reject(err);
+            },
+            { once: true }
+          );
+        }
+      });
+    }
+    const u = new URL(typeof reqOrUrl === 'string' ? reqOrUrl : reqOrUrl.url, `${origin}/`);
+    const relPath = u.pathname === '/' ? 'index.html' : u.pathname.replace(/^\/+/, '');
+    const diskPath = path.join(PUBLIC_DIR, relPath);
+    if (!fs.existsSync(diskPath)) {
+      return Promise.resolve(new Response('Not Found', { status: 404 }));
+    }
+    const bytes = fs.readFileSync(diskPath);
+    return Promise.resolve(new Response(bytes, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+  };
+
+  const swListeners = new Map();
+  const selfObj = {
+    location: new URL(`${origin}/sw.js`),
+    indexedDB: swIdbSim.indexedDB,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    skipWaiting: async () => {},
+    clients: { claim: async () => {} },
+    addEventListener(type, fn) {
+      swListeners.set(type, fn);
+    },
+  };
+
+  const swCtx = vm.createContext({
+    self: selfObj,
+    indexedDB: swIdbSim.indexedDB,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    caches: mockCaches,
+    fetch: mockSwFetch,
+    Request,
+    Response,
+    Headers,
+    URL,
+    Promise,
+    parseInt,
+    Number,
+    Math,
+  });
+  vm.runInContext(swSource, swCtx, { filename: 'sw.js' });
+
+  // Pre-cache shell on `install` & `activate`
+  const installWait = [];
+  swListeners.get('install')({ waitUntil: (p) => installWait.push(p) });
+  await Promise.all(installWait);
+  const activateWait = [];
+  swListeners.get('activate')({ waitUntil: (p) => activateWait.push(p) });
+  await Promise.all(activateWait);
+  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v35'), true, 'sw.js must open infinity-blade-ib1-pwa-v35 cache');
+
+  const dispatchFetch = async (urlStr, init = {}) => {
+    const { mode, ...rest } = init;
+    const req = new Request(new URL(urlStr, `${origin}/`).href, rest);
+    if (mode) Object.defineProperty(req, 'mode', { value: mode, configurable: true });
+    let respPromise = null;
+    const waitPromises = [];
+    swListeners.get('fetch')({
+      request: req,
+      respondWith: (p) => { respPromise = p; },
+      waitUntil: (p) => waitPromises.push(p),
+    });
+    const resp = await respPromise;
+    await Promise.all(waitPromises);
+    return resp;
+  };
+
+  // Switch offline BEFORE seeding `assets` -> verify DB upgrade v1->v2 preserved legacy `blobs` VO track!
+  fetchMode = 'offline';
+  fetchCallCount = 0;
+  swIdbSim.resetTxCount();
+
+  const legacyVoFull = await dispatchFetch('/assets/audio/vo/vo_03_cliff_avenge_vow.m4a?v=35');
+  assert.equal(legacyVoFull.status, 200);
+  assert.equal(legacyVoFull.headers.get('Content-Type'), 'audio/mp4', 'sw.js must infer audio/mp4 for .m4a when rec.mime is application/octet-stream');
+  assert.deepEqual(Buffer.from(await legacyVoFull.arrayBuffer()), realVoBytes);
+  assert.equal(fetchCallCount, 0, 'IndexedDB hit must issue 0 network fetches');
+  assert.equal(swIdbSim.stores.has('assets'), true, 'v2 upgrade must create "assets" store');
+  assert.equal(swIdbSim.stores.has('blobs'), true, 'v2 upgrade must preserve legacy "blobs" store');
+  assert.equal(swIdbSim.stores.has('meta'), true, 'v2 upgrade must preserve "meta" store');
+  assert.deepEqual(swIdbSim.txScopes[0], { stores: ['assets', 'blobs'], mode: 'readonly' }, 'sw.js must query assets || blobs in a single readonly transaction');
+
+  // Seed v2 `"assets"` store with `.glb` and `.webp` and verify direct IDB serving + HTTP 206 Range slicing
+  swIdbSim.stores.get('assets').set('assets/models/equipment/wpn_43.glb', {
+    path: 'assets/models/equipment/wpn_43.glb',
+    hash: 'h_glb',
+    bytes: glbAb.byteLength,
+    mime: 'application/octet-stream',
+    data: glbAb,
+  });
+  swIdbSim.stores.get('assets').set('assets/ui/icons/wpn_43.webp', {
+    path: 'assets/ui/icons/wpn_43.webp',
+    hash: 'h_webp',
+    bytes: webpAb.byteLength,
+    mime: 'image/webp',
+    data: webpAb,
+  });
+
+  const idbGlbResp = await dispatchFetch('/assets/models/equipment/wpn_43.glb?v=35');
+  assert.equal(idbGlbResp.status, 200);
+  assert.equal(idbGlbResp.headers.get('Content-Type'), 'model/gltf-binary');
+  assert.deepEqual(Buffer.from(await idbGlbResp.arrayBuffer()), realGlbBytes);
+
+  const idbWebpResp = await dispatchFetch('/assets/ui/icons/wpn_43.webp');
+  assert.equal(idbWebpResp.status, 200);
+  assert.equal(idbWebpResp.headers.get('Content-Type'), 'image/webp');
+  assert.deepEqual(Buffer.from(await idbWebpResp.arrayBuffer()), realWebpBytes);
+
+  // HTTP 206 Partial Content Range requests (`bytes=start-end`, `bytes=start-`, `bytes=-N`, `416`) directly from IndexedDB!
+  const idbRangeMid = await dispatchFetch('/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+    headers: { Range: 'bytes=128-639' },
+  });
+  assert.equal(idbRangeMid.status, 206);
+  assert.equal(idbRangeMid.headers.get('Content-Type'), 'audio/mp4');
+  assert.equal(idbRangeMid.headers.get('Content-Range'), `bytes 128-639/${realVoBytes.length}`);
+  assert.deepEqual(Buffer.from(await idbRangeMid.arrayBuffer()), realVoBytes.subarray(128, 640));
+
+  const idbRangeOpen = await dispatchFetch('/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+    headers: { Range: `bytes=${realVoBytes.length - 200}-` },
+  });
+  assert.equal(idbRangeOpen.status, 206);
+  assert.equal(
+    idbRangeOpen.headers.get('Content-Range'),
+    `bytes ${realVoBytes.length - 200}-${realVoBytes.length - 1}/${realVoBytes.length}`
+  );
+  assert.deepEqual(Buffer.from(await idbRangeOpen.arrayBuffer()), realVoBytes.subarray(realVoBytes.length - 200));
+
+  const idbRangeSuffix = await dispatchFetch('/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+    headers: { Range: 'bytes=-96' },
+  });
+  assert.equal(idbRangeSuffix.status, 206);
+  assert.deepEqual(Buffer.from(await idbRangeSuffix.arrayBuffer()), realVoBytes.subarray(realVoBytes.length - 96));
+
+  const idbRange416 = await dispatchFetch('/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+    headers: { Range: `bytes=${realVoBytes.length + 10}-${realVoBytes.length + 50}` },
+  });
+  assert.equal(idbRange416.status, 416);
+
+  // Verify CacheStorage hit on `/assets/ui/title_logo.png` (pre-cached in CORE_SHELL_ASSETS, not in IDB) issues 0 background fetches even when online!
+  fetchMode = 'disk';
+  fetchCallCount = 0;
+  const cachedLogoResp = await dispatchFetch('/assets/ui/title_logo.png');
+  assert.equal(cachedLogoResp.status, 200);
+  assert.equal(fetchCallCount, 0, 'CacheStorage binary hit must perform 0 background revalidation fetches');
+
+  // 2) Hanging 10s Blackhole Cellular Socket Test -> 1600ms AbortController timeout fallback to CacheStorage & IDB meta manifest!
+  fetchMode = 'hang10s';
+  abortedHangCount = 0;
+  const hangStartMs = Date.now();
+  const [hungNavResp, hungManifestResp] = await Promise.all([
+    dispatchFetch('/index.html', { mode: 'navigate' }),
+    dispatchFetch('/assets/asset_manifest.json'),
+  ]);
+  const hangElapsedMs = Date.now() - hangStartMs;
+  assert.equal(hungNavResp.status, 200, 'Hanging navigate request must fall back to CacheStorage index.html');
+  assert.equal(hungManifestResp.status, 200, 'Hanging asset_manifest.json must fall back to IndexedDB meta.manifest');
+  const fallbackManifest = await hungManifestResp.json();
+  assert.equal(fallbackManifest.packVersion, 'v35-unit-test');
+  assert.ok(
+    hangElapsedMs >= 1450 && hangElapsedMs < 2800,
+    `Expected ~1600ms AbortController timeout (well below 10s hang), took ${hangElapsedMs}ms`
+  );
+  assert.equal(abortedHangCount, 2, 'AbortController must abort both hanging shell/manifest fetches');
+
+  // 3) DeviceAssetStore v35 Zero-Pinned-Blob Invariant & Microtask Coalesced `bindImageElement` Batching
+  const { DeviceAssetStore } = await import('../public/js/engine/device_asset_store.js');
+  const origIdbDesc = Object.getOwnPropertyDescriptor(globalThis, 'indexedDB');
+  const origNavDesc = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const origFetchDesc = Object.getOwnPropertyDescriptor(globalThis, 'fetch');
+  const origCreateObjUrl = URL.createObjectURL;
+  const origRevokeObjUrl = URL.revokeObjectURL;
+
+  try {
+    const storeIdbSim = createMockIndexedDB({
+      initialVersion: 1,
+      preseedLegacyBlobs: new Map([
+        [
+          'assets/ui/title_logo.png',
+          { path: 'assets/ui/title_logo.png', hash: 'h_logo', bytes: 16, mime: 'image/png', data: new Uint8Array([1, 2, 3, 4]).buffer },
+        ],
+      ]),
+      preseedMeta: new Map([
+        [
+          'install_state_v1',
+          {
+            key: 'install_state_v1',
+            packVersion: 'v35-store-test',
+            installedHashes: {
+              'assets/ui/title_logo.png': 'h_logo',
+              'assets/ui/icons/wpn_01.webp': 'h_wpn01',
+            },
+            manifest: {
+              packVersion: 'v35-store-test',
+              totalFiles: 2,
+              totalBytes: 32,
+              files: [
+                { path: 'assets/ui/title_logo.png', hash: 'h_logo', bytes: 16, mime: 'image/png' },
+                { path: 'assets/ui/icons/wpn_01.webp', hash: 'h_wpn01', bytes: 16, mime: 'image/webp' },
+              ],
+            },
+          },
+        ],
+      ]),
+    });
+
+    Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: storeIdbSim.indexedDB });
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: { serviceWorker: { controller: { state: 'activated' } } },
+    });
+    // Simulate hanging manifest fetch during init() -> must abort in ~1600ms and preserve cached IDB manifest!
+    Object.defineProperty(globalThis, 'fetch', {
+      configurable: true,
+      value: (_url, init) =>
+        new Promise((_res, rej) => {
+          init?.signal?.addEventListener('abort', () => rej(new Error('AbortError')), { once: true });
+        }),
+    });
+
+    const store = new DeviceAssetStore();
+    assert.equal(typeof store._hydrateUiAndSkyBlobUrls, 'undefined', '_hydrateUiAndSkyBlobUrls must be completely removed');
+
+    const initT0 = Date.now();
+    const status = await store.init();
+    const initElapsed = Date.now() - initT0;
+    assert.ok(initElapsed < 2800, `refreshManifest() must time out in ~1600ms, took ${initElapsed}ms`);
+    assert.equal(status.supported, true);
+    assert.equal(status.swControlled, true);
+    assert.equal(status.pinnedBlobCount, 0, 'pinnedBlobCount must be 0 on boot');
+    assert.equal(store.objectUrlCache.size, 0, 'objectUrlCache must stay empty');
+    assert.equal(status.isFullyInstalled, true);
+
+    // Seed wpn_01 into v2 `"assets"` store
+    storeIdbSim.stores.get('assets').set('assets/ui/icons/wpn_01.webp', {
+      path: 'assets/ui/icons/wpn_01.webp',
+      hash: 'h_wpn01',
+      bytes: 16,
+      mime: 'image/webp',
+      data: new Uint8Array([9, 8, 7, 6]).buffer,
+    });
+
+    // When SW-controlled, bindImageElement assigns rawUrl synchronously with 0 IDB transactions & 0 Blobs
+    storeIdbSim.resetTxCount();
+    const swImg = { src: '', addEventListener() {} };
+    store.bindImageElement(swImg, 'assets/ui/title_logo.png');
+    assert.equal(swImg.src, 'assets/ui/title_logo.png');
+    assert.equal(storeIdbSim.getTxCount(), 0);
+    assert.equal(store.getStatus().pinnedBlobCount, 0);
+
+    // When NOT SW-controlled (plain HTTP LAN or pre-claim), concurrent bindImageElement calls coalesce into 1 readonly tx & auto-revoke!
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: { serviceWorker: { controller: null } },
+    });
+    const createdBlobs = [];
+    const revokedBlobs = [];
+    URL.createObjectURL = () => {
+      const u = `blob:https://ib1.local/temp-${createdBlobs.length + 1}`;
+      createdBlobs.push(u);
+      return u;
+    };
+    URL.revokeObjectURL = (u) => {
+      revokedBlobs.push(u);
+    };
+
+    const makeMockImg = () => {
+      const handlers = new Map();
+      return {
+        src: '',
+        addEventListener(ev, fn) {
+          handlers.set(ev, fn);
+        },
+        fire(ev) {
+          handlers.get(ev)?.();
+        },
+      };
+    };
+
+    storeIdbSim.resetTxCount();
+    const img1 = makeMockImg();
+    const img2 = makeMockImg();
+    const img3 = makeMockImg();
+    store.bindImageElement(img1, 'assets/ui/title_logo.png'); // from legacy `blobs`
+    store.bindImageElement(img2, 'assets/ui/icons/wpn_01.webp'); // from v2 `assets`
+    store.bindImageElement(img3, 'assets/ui/icons/wpn_01.webp'); // duplicate path in same microtask!
+
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(storeIdbSim.getTxCount(), 1, '3 concurrent bindImageElement calls must coalesce into 1 single readonly IDB transaction');
+    assert.equal(createdBlobs.length, 3);
+    assert.match(img1.src, /^blob:/);
+    assert.match(img2.src, /^blob:/);
+    assert.match(img3.src, /^blob:/);
+    assert.equal(store.getStatus().pinnedBlobCount, 0, 'temp blob URLs must never pin in objectUrlCache');
+
+    img1.fire('load');
+    img2.fire('load');
+    img3.fire('error');
+    assert.deepEqual(revokedBlobs.sort(), createdBlobs.slice().sort(), 'load/error listeners must revoke 100% of temporary blob URLs');
+  } finally {
+    URL.createObjectURL = origCreateObjUrl;
+    URL.revokeObjectURL = origRevokeObjUrl;
+    if (origIdbDesc) Object.defineProperty(globalThis, 'indexedDB', origIdbDesc);
+    else delete globalThis.indexedDB;
+    if (origNavDesc) Object.defineProperty(globalThis, 'navigator', origNavDesc);
+    if (origFetchDesc) Object.defineProperty(globalThis, 'fetch', origFetchDesc);
+  }
+
+  // 4) Verify index.html SW registration on HTTPS 127.0.0.1 & http://127.0.0.1?sw=1 vs purge on plain http://127.0.0.1 & ?nosw=1
+  const inlineScripts = [...htmlSource.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  assert.equal(inlineScripts.length, 1, 'Expected inline bootstrap script in public/index.html');
+  const bootstrapScript = inlineScripts[0];
+  assert.match(bootstrapScript, /ib_sw_purged_v35/);
+
+  const runIndexBootstrap = async (href, { isSecureContext = true, hadController = false } = {}) => {
+    const loc = new URL(href);
+    let registeredArgs = null;
+    let unregisteredCount = 0;
+    let reloaded = false;
+    const sessionMap = new Map();
+    const winListeners = new Map();
+
+    const nav = {
+      serviceWorker: {
+        controller: hadController ? {} : null,
+        async register(scriptUrl, opts) {
+          registeredArgs = { scriptUrl, opts: opts ? { ...opts } : opts };
+          return {};
+        },
+        async getRegistrations() {
+          return [
+            {
+              async unregister() {
+                unregisteredCount += 1;
+              },
+            },
+          ];
+        },
+      },
+    };
+    const win = {
+      innerWidth: 932,
+      isSecureContext,
+      caches: {
+        async keys() {
+          return ['old-cache'];
+        },
+        async delete() {
+          return true;
+        },
+      },
+      addEventListener(ev, fn) {
+        winListeners.set(ev, fn);
+      },
+    };
+    const bootCtx = vm.createContext({
+      document: { addEventListener() {} },
+      window: win,
+      navigator: nav,
+      caches: win.caches,
+      location: {
+        protocol: loc.protocol,
+        hostname: loc.hostname,
+        search: loc.search,
+        reload() {
+          reloaded = true;
+        },
+      },
+      sessionStorage: {
+        getItem: (k) => sessionMap.get(k) ?? null,
+        setItem: (k, v) => sessionMap.set(k, String(v)),
+      },
+      URLSearchParams,
+      Promise,
+      Boolean,
+    });
+    vm.runInContext(bootstrapScript, bootCtx, { filename: 'index.html' });
+    await new Promise((r) => setTimeout(r, 10));
+    return { registeredArgs, unregisteredCount, reloaded, sessionMap, winListeners };
+  };
+
+  // a) https://127.0.0.1:8443/ -> registers ./sw.js immediately WITHOUT waiting for window load!
+  const httpsLocal = await runIndexBootstrap('https://127.0.0.1:8443/', { isSecureContext: true });
+  assert.deepEqual(httpsLocal.registeredArgs, { scriptUrl: './sw.js', opts: { scope: './' } });
+  assert.equal(httpsLocal.unregisteredCount, 0);
+  assert.equal(httpsLocal.winListeners.has('load'), false, 'SW registration must run immediately without waiting for window load');
+
+  // b) http://127.0.0.1:8090/?sw=1 -> registers ./sw.js immediately!
+  const httpSw1 = await runIndexBootstrap('http://127.0.0.1:8090/?sw=1', { isSecureContext: true });
+  assert.deepEqual(httpSw1.registeredArgs, { scriptUrl: './sw.js', opts: { scope: './' } });
+  assert.equal(httpSw1.unregisteredCount, 0);
+
+  // c) http://127.0.0.1:8090/ (plain HTTP without ?sw=1) -> purges SW & reloads once under ib_sw_purged_v35!
+  const plainHttpLocal = await runIndexBootstrap('http://127.0.0.1:8090/', { isSecureContext: true, hadController: true });
+  assert.equal(plainHttpLocal.registeredArgs, null);
+  assert.equal(plainHttpLocal.unregisteredCount, 1);
+  assert.equal(plainHttpLocal.reloaded, true);
+  assert.equal(plainHttpLocal.sessionMap.get('ib_sw_purged_v35'), '1');
+
+  // d) https://127.0.0.1:8443/?nosw=1 -> purges SW!
+  const httpsNoSw = await runIndexBootstrap('https://127.0.0.1:8443/?nosw=1', { isSecureContext: true });
+  assert.equal(httpsNoSw.registeredArgs, null);
+  assert.equal(httpsNoSw.unregisteredCount, 1);
+});
+
+test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 MB VRAM Breakdown, ImageBitmap.close(), Portrait Guard & WebGL Context-Loss Recovery', async () => {
+  const {
+    PBRTexturePool,
+    MAX_MOBILE_RENDER_PIXELS,
+    attachImmediateBitmapCloseOnUpload,
+    buildThreeAssetFromGLBBuffer,
+    InfinityBladeRenderer,
+  } = await import('../public/js/engine/renderer_pbr.js');
+  const { InfinityBladeGame } = await import('../public/js/main.js');
+  const { UIManager } = await import('../public/js/ui/ui_manager.js');
+
+  // 1) MAX_MOBILE_RENDER_PIXELS <= 1,250,000, Mobile Nyquist Sizing (1024 hero / 512 tiled / 256 ORM) & PBRTexturePool deduplication
+  assert.equal(MAX_MOBILE_RENDER_PIXELS, 1_250_000);
+  const origCreateImageBitmap = globalThis.createImageBitmap;
+  const origFetch = globalThis.fetch;
+  const observedResizeWidths = [];
+  let liveOpenBitmaps = 0;
+
+  try {
+    globalThis.fetch = async (urlStr) => {
+      const cleanRel = String(urlStr || '').replace(/^(\.\/)+/, '').replace(/^\/+/, '').split('?')[0];
+      const diskFile = path.join(PUBLIC_DIR, cleanRel);
+      const bytes = fs.readFileSync(diskFile);
+      return new Response(bytes, { status: 200 });
+    };
+    globalThis.createImageBitmap = async (_blob, opts = {}) => {
+      const w = opts.resizeWidth || 1024;
+      const h = opts.resizeHeight || 1024;
+      if (opts.resizeWidth) observedResizeWidths.push(opts.resizeWidth);
+      liveOpenBitmaps += 1;
+      let closed = false;
+      return {
+        width: w,
+        height: h,
+        close() {
+          if (!closed) {
+            closed = true;
+            liveOpenBitmaps -= 1;
+          }
+        },
+      };
+    };
+
+    const pool = new PBRTexturePool({ mobileFastPath: true, maxUnreferenced: 0 });
+    const loadRealGlb = async (relPath) => {
+      const raw = fs.readFileSync(path.join(PUBLIC_DIR, relPath));
+      const ab = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
+      return buildThreeAssetFromGLBBuffer(ab, path.posix.dirname(relPath) + '/', relPath, {
+        mobileFastPath: true,
+        texturePool: pool,
+      });
+    };
+
+    const throneTpl = await loadRealGlb('assets/models/arenas/node_11_throne_room.glb');
+    const bridgeTpl = await loadRealGlb('assets/models/arenas/node_01_river_bridge.glb');
+    const sirisTpl = await loadRealGlb('assets/models/equipment/siris_arm_01.glb');
+    const raidriarTpl = await loadRealGlb('assets/models/characters/titan_07.glb');
+    assert.ok(throneTpl.pooledTextureKeys.size > 0, 'Arena GLB must track pooledTextureKeys');
+    assert.ok(bridgeTpl.pooledTextureKeys.size > 0, 'Second Arena GLB must track pooledTextureKeys');
+    assert.ok(sirisTpl.pooledTextureKeys.size > 0, 'Siris armor GLB must track pooledTextureKeys');
+    assert.ok(raidriarTpl.pooledTextureKeys.size > 0, 'Raidriar GLB must track pooledTextureKeys');
+    assert.ok(observedResizeWidths.includes(512), 'Mobile Nyquist sizing must decode shared tiled PBR maps at 512x512');
+    assert.ok(observedResizeWidths.includes(256), 'Mobile Nyquist sizing must decode scalar ORM maps at 256x256');
+
+    const statsBoth = pool.getStats();
+    assert.ok(
+      statsBoth.totalRefs > statsBoth.uniqueTextures,
+      `Expected PBRTexturePool to deduplicate shared PBR textures across arenas/actors (refs=${statsBoth.totalRefs}, unique=${statsBoth.uniqueTextures})`
+    );
+
+    // Simulate WebGL texImage2D upload across all pooled textures -> all ImageBitmaps must .close() immediately!
+    for (const entry of pool.entries.values()) {
+      entry.tex?.onUpdate?.(entry.tex);
+    }
+    assert.equal(liveOpenBitmaps, 0, 'All pooled ImageBitmaps must close immediately on GPU upload');
+
+    // Release bridgeTpl -> shared textures stay alive while throneTpl holds refs; unshared textures evict immediately on mobile!
+    for (const k of bridgeTpl.pooledTextureKeys) pool.release(k);
+    const statsAfterEvict = pool.getStats();
+    assert.ok(statsAfterEvict.uniqueTextures <= statsBoth.uniqueTextures);
+    assert.equal(statsAfterEvict.unreferencedCount ?? 0, 0);
+  } finally {
+    if (origCreateImageBitmap === undefined) delete globalThis.createImageBitmap;
+    else globalThis.createImageBitmap = origCreateImageBitmap;
+    if (origFetch === undefined) delete globalThis.fetch;
+    else globalThis.fetch = origFetch;
+  }
+
+  // 2) Immediate ImageBitmap.close() hook (`attachImmediateBitmapCloseOnUpload`) -> 0 CPU ImageBitmap bytes after GPU upload!
+  let bitmapClosedCount = 0;
+  const fakeBitmap = {
+    width: 1024,
+    height: 1024,
+    close() {
+      bitmapClosedCount += 1;
+    },
+  };
+  const fakeTex = {
+    version: 1,
+    source: { data: fakeBitmap, version: 1 },
+    image: fakeBitmap,
+    userData: {},
+  };
+  attachImmediateBitmapCloseOnUpload(fakeTex);
+  assert.equal(fakeTex.userData.ibBackedByImageBitmap, true);
+  assert.equal(fakeTex.userData.ibBitmapClosed, false);
+  fakeTex.onUpdate(fakeTex);
+  assert.equal(bitmapClosedCount, 1, 'onUpdate after texImage2D must immediately call ImageBitmap.close()');
+  assert.equal(fakeTex.userData.ibBitmapClosed, true);
+  assert.equal(fakeTex.source.data._ibClosedBitmap, true);
+  assert.equal(fakeTex.version, 1, 'Closing ImageBitmap must NOT bump tex.version');
+  assert.equal(fakeTex.source.version, 1, 'Closing ImageBitmap must NOT bump tex.source.version');
+
+  // 3) Headless Three.js Renderer VRAM Byte Budget (`getVramByteBreakdown() <= 135.0 MB`) + Portrait FBO Pause
+  const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 1644, height: 758 });
+  renderer.isMobileFastPath = true;
+  const bk = renderer.getVramByteBreakdown();
+  assert.ok(bk.totalMB <= 135.0 && bk.totalDecimalMB <= 135.0, `Expected <= 135 MB VRAM breakdown, got ${JSON.stringify(bk)}`);
+  assert.equal(bk.cpuImageBitmapBytes, 0);
+  assert.equal(bk.maxRenderPixels, 1_250_000);
+  assert.equal(renderer.setPortraitPaused(true), true);
+  assert.equal(renderer.getResourceTelemetry().portraitPaused, true);
+  assert.equal(renderer.setPortraitPaused(false), false);
+
+  // 4) Live Game Portrait <-> Landscape Orientation Guard + Mid-Story & Mid-Combat WebGL Context-Loss Recovery
+  const game = new InfinityBladeGame({ headless: true });
+  await game.enterNode('NODE_11', { autoEngage: false, skipWalk: true });
+  assert.equal(game.phase, 'EXPLORATION');
+  assert.ok(game.sceneActors.arena && game.sceneActors.siris);
+
+  // Recover in EXPLORATION (`NODE_11`)
+  await game._handleWebGLContextRestored();
+  assert.equal(game.phase, 'EXPLORATION');
+  assert.ok(game.sceneActors.arena && game.sceneActors.siris, 'EXPLORATION context restore must rebuild arena & Siris');
+
+  // Enter COMBAT (`NODE_11` Raidriar duel), damage Titan slightly, and verify exact HP & actor preservation across context restore!
+  await game.engageCurrentEncounter({ skipIntro: true });
+  assert.equal(game.phase, 'COMBAT');
+  assert.ok(game.combatFSM && game.sceneActors.titan);
+  game.combatFSM.titan.hp = Math.max(50, game.combatFSM.titan.hp - 77);
+  const expectedTitanHp = game.combatFSM.titan.hp;
+  const expectedPlayerHp = game.combatFSM.player.hp;
+
+  await game._handleWebGLContextRestored();
+  assert.equal(game.phase, 'COMBAT');
+  assert.ok(game.sceneActors.arena && game.sceneActors.siris && game.sceneActors.titan, 'COMBAT context restore must rebuild arena, Siris & Titan');
+  assert.equal(game.combatFSM.titan.hp, expectedTitanHp, 'COMBAT context restore must preserve exact Titan HP');
+  assert.equal(game.combatFSM.player.hp, expectedPlayerHp, 'COMBAT context restore must preserve exact Player HP');
+  const diag = game.getMobileDiagnosticsSnapshot();
+  assert.ok(diag.contextRestoredCount >= 2, `Expected contextRestoredCount >= 2, got ${diag.contextRestoredCount}`);
+  game.destroy();
+
+  // 5) Verify Audit Script (`tools/qa/audit_iphone_wifi_and_vram_stress.py`) enforces all 5 Gates cleanly
+  const auditPy = fs.readFileSync(path.join(ROOT_DIR, 'tools', 'qa', 'audit_iphone_wifi_and_vram_stress.py'), 'utf8');
+  const rendererSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'js', 'engine', 'renderer_pbr.js'), 'utf8');
+  assert.match(rendererSrc, /this\.outputPass\.needsSwap\s*=\s*false/, 'OutputPass must disable needsSwap so mobile 2x2 writeBuffer never swaps into readBuffer');
+  assert.match(auditPy, /ignore_https_errors=True/);
+  assert.match(auditPy, /iPhone OS 18_7/);
+  assert.match(auditPy, /135\.0/);
+  assert.match(auditPy, /ROTATE DEVICE TO LANDSCAPE/);
+  assert.match(auditPy, /WEBGL_lose_context/);
+  assert.match(auditPy, /HangingTlsBlackholeServer/);
+  void UIManager;
 });

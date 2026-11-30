@@ -1,26 +1,3 @@
-/**
- * V2 AAA Three.js 0.187.0 PBR + Equirectangular IBL + GTAO + UnrealBloom + SMAA + 24-Bone Mixer Renderer
- * (`public/js/engine/renderer_pbr.js`)
- *
- * Architecture:
- *  - Primary Browser / iOS WKWebView / PWA Pipeline (`Three.js 0.187.0`):
- *      * `THREE.WebGLRenderer` (`PCFSoftShadowMap` 2048x2048, `ACESFilmicToneMapping`)
- *      * `EffectComposer`: `RenderPass` -> `GTAOPass` -> `UnrealBloomPass` -> `SMAAPass` -> `OutputPass`
- *      * `THREE.PMREMGenerator` Equirectangular IBL & Skybox from the 3 seamless 2048x1024 AI zone
- *        panoramas (`sky_storm_cliffs.webp`, `sky_throne_golden.webp`, `sky_rebirth_cavern.webp`)
- *        with instant `RoomEnvironment` IBL fallback while async `.webp` panoramas stream in!
- *      * `GLTFLoader` + `upgradeToPhysicalMaterial`: upgrades all `.glb` materials to
- *        `THREE.MeshPhysicalMaterial` (`anisotropy` on forged blades, `clearcoat` on Deathless/Helio/
- *        Zero Mech plate, `sheen` on leather/cloth, plus `aoMap` wired to `_orm.webp` Red channel!)
- *      * `SkeletonUtils.clone` + `THREE.AnimationMixer` with `.crossFadeTo(..., 0.12)` pose blending
- *        and live `THREE.Bone` socket syncing (`Head`, `ShieldMount.L`, `WeaponMount.R`, back-stow `Chest`)
- *      * 3D Orbiting Golden Dizzy Stars + Halo, Wide White-Hot Core Slash Ribbons, Long White Radial
- *        Parry Lance Streaks, Flickering Zone `THREE.PointLight`s, Foot Contact Shadow blobs, and
- *        Ending B (`BEACONS`) / Ending C (`EARTH_MOON`) 3D Holograms!
- *  - Deterministic Lightweight Mock-WebGL2 Fallback:
- *      * Automatically engages when `canvas.getContext("webgl2")` returns the lightweight unit-test
- *        mock context in `tests/test_browser_webgl2_e2e.mjs` (where `getShaderPrecisionFormat` is absent).
- */
 
 import * as THREE from "../../vendor/three/build/three.module.js";
 import { GLTFLoader } from "../../vendor/three/examples/jsm/loaders/GLTFLoader.js";
@@ -97,10 +74,6 @@ function _smoothFalloff(val, inner, outer) {
   return t * t * (3.0 - 2.0 * t);
 }
 
-/**
- * Builds a procedural `64x64` soft circular Gaussian `THREE.DataTexture` (`0` alpha at all 4 borders)
- * for round hit sparks and blood droplets (eliminating sharp-edged square particles).
- */
 export function buildRadialGlowTexture(size = 64) {
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
@@ -131,10 +104,6 @@ export function buildRadialGlowTexture(size = 64) {
   return tex;
 }
 
-/**
- * Builds a procedural `64x64` razor-tapered diamond/lance `THREE.DataTexture` (`0` alpha at all 4 borders)
- * for 360° directional Parry steel sparks and velocity streaks.
- */
 export function buildStreakLanceTexture(size = 64) {
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
@@ -168,10 +137,6 @@ export function buildStreakLanceTexture(size = 64) {
   return tex;
 }
 
-/**
- * Builds a `128x64` dual-filament striated blade-feathering `THREE.DataTexture` (`gold_01_combat_finisher_flourish`):
- * blazing outer blade-tip arc + secondary inner energy filament + fine motion striations, tapering cleanly to `0` at hilt & tail.
- */
 function buildRibbonFeatherTexture(width = 128, height = 64) {
   const data = new Uint8Array(width * height * 4);
   for (let y = 0; y < height; y++) {
@@ -182,7 +147,6 @@ function buildRibbonFeatherTexture(width = 128, height = 64) {
       const u01 = (x + 0.5) / width; // 0 = hilt, 1 = blade tip
       const hiltFade = x === 0 ? 0.0 : _smoothFalloff(1.0 - u01, 0.76, 1.0);
       const tipCap = x === width - 1 ? 0.0 : _smoothFalloff(u01, 0.95, 1.0);
-      // Outer blazing tip band (u ~ 0.82) + crisp inner energy filament (u ~ 0.42) + fine longitudinal striations
       const outerArc = Math.exp(-Math.pow((u01 - 0.80) / 0.16, 2.0));
       const innerFilament = 0.58 * Math.exp(-Math.pow((u01 - 0.40) / 0.075, 2.0));
       const striation = 0.86 + 0.14 * Math.sin(u01 * Math.PI * 26.0);
@@ -203,10 +167,6 @@ function buildRibbonFeatherTexture(width = 128, height = 64) {
   return tex;
 }
 
-/**
- * Builds a `64x64` soft annular ring `THREE.DataTexture` (`0` alpha at all 4 borders)
- * for expanding radial ground shockwaves on `y = 0.03m`.
- */
 export function buildShockwaveRingTexture(size = 64) {
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
@@ -238,10 +198,6 @@ export function buildShockwaveRingTexture(size = 64) {
   return tex;
 }
 
-/**
- * Builds a `64x64` faceted octagonal coin / crystal-gem `THREE.DataTexture` (`0` alpha on all 4 borders)
- * for spinning 3D loot fountain coins & gems (`vfx.spawnLootFountain`).
- */
 export function buildCoinGemTexture(size = 64) {
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
@@ -256,7 +212,6 @@ export function buildCoinGemTexture(size = 64) {
       const u = ((x + 0.5) / size) * 2.0 - 1.0;
       const au = Math.abs(u);
       const av = Math.abs(v);
-      // Octagonal faceted coin/gem distance metric
       const octR = Math.max(au, av, (au + av) * 0.7071);
       const body = _smoothFalloff(octR, 0.74, 0.90);
       const rimSpec = 0.38 * Math.exp(-Math.pow((octR - 0.66) / 0.085, 2.0));
@@ -281,10 +236,6 @@ export function buildCoinGemTexture(size = 64) {
 let _sharedWovenLinenNormalTex = null;
 let _sharedShieldFractureTex = null;
 
-/**
- * Builds a seamless `128x128` spiderweb hairline stress-fracture `THREE.DataTexture` (`RepeatWrapping`)
- * used to illuminate glowing cracks across damaged 3D shields when `hpRatio < 0.50` (`Cycle 09`).
- */
 export function buildShieldFractureEmissiveTexture(size = 128) {
   const data = new Uint8Array(size * size * 4);
   const rayAngles = [-2.68, -1.82, -0.94, -0.18, 0.64, 1.48, 2.36];
@@ -296,7 +247,6 @@ export function buildShieldFractureEmissiveTexture(size = 128) {
       const th = Math.atan2(v, u);
       let crack = 0.0;
 
-      // 7 Jagged branching radial hairline stress-fracture veins
       for (let i = 0; i < rayAngles.length; i++) {
         const jag = 0.09 * Math.sin(r * 19.0 + i * 2.1) + 0.045 * Math.cos(r * 37.0 - i * 1.4);
         let dAng = Math.abs(Math.atan2(Math.sin(th - (rayAngles[i] + jag)), Math.cos(th - (rayAngles[i] + jag))));
@@ -304,7 +254,6 @@ export function buildShieldFractureEmissiveTexture(size = 128) {
         const vein = Math.exp(-Math.pow(arcDist / 0.022, 2.0)) * _smoothFalloff(r, 0.65, 1.15);
         crack = Math.max(crack, vein);
       }
-      // 2 Concentric stress-delamination fracture arcs
       for (const ringR of [0.36, 0.68]) {
         const wobble = 0.04 * Math.sin(th * 5.0 + ringR * 9.0);
         const ringCrack = 0.78 * Math.exp(-Math.pow((r - (ringR + wobble)) / 0.020, 2.0));
@@ -328,10 +277,6 @@ export function buildShieldFractureEmissiveTexture(size = 128) {
   return tex;
 }
 
-/**
- * Builds a seamless `128x128` interlaced warp/weft woven linen tangent-space normal `THREE.DataTexture`
- * (`RepeatWrapping`) for tattered crimson war banners & cloth draperies (`Cycle 08`).
- */
 export function buildWovenLinenNormalTexture(size = 128) {
   const data = new Uint8Array(size * size * 4);
   const threads = 16; // 16 warp x 16 weft threads per tile -> crisp over/under weave
@@ -376,10 +321,6 @@ export function buildWovenLinenNormalTexture(size = 128) {
   return tex;
 }
 
-/**
- * Evaluates a normalized `[0..1]` double-flicker storm-cloud lightning envelope (`durationSec ~ 0.44s`):
- * primary bolt leader peak (`u ~ 0.16`) + inter-stroke dip (`u ~ 0.34`) + secondary sheet-lightning pulse (`u ~ 0.54`).
- */
 export function evaluateLightningDoubleFlicker(ageSec, durationSec = 0.44) {
   if (!(ageSec > 0) || !(durationSec > 0) || ageSec >= durationSec) return 0.0;
   const u = ageSec / durationSec;
@@ -398,12 +339,6 @@ export const CANONICAL_SPINE_CHAIN = Object.freeze([
   "head",
 ]);
 
-/**
- * Cycle 29: Ensures a `THREE.AnimationClip` never leaves any canonical spine/neck/head joint
- * stranded in a stale hunched rotation from a previous clip when a partial clip omits that joint.
- * Returns a clip guaranteed to bind omitted spine joints back to the target rig's `ibBindRestQuat`
- * without mutating shared `tpl.animations` template instances.
- */
 export function ensureThreeClipSpineRestGuard(threeClip, boneByName = null, targetParsed = null) {
   if (!threeClip || !Array.isArray(threeClip.tracks)) return threeClip;
   if (!boneByName && !targetParsed) return threeClip;
@@ -476,18 +411,6 @@ export function ensureThreeClipSpineRestGuard(threeClip, boneByName = null, targ
   return guarded;
 }
 
-/**
- * Converts a parsed/retargeted `gltf_loader.js` animation clip (`samplers` + `channels`)
- * into a native `THREE.AnimationClip` bound by node name (`<boneName>.quaternion` / `.position`).
- *
- * Cycle 29 Runtime Bind-Delta Retargeting Guard:
- *  - When `options.targetParsed` & `options.sharedClipsParsed` are supplied, intercepts any raw
- *    un-retargeted shared clip so `forge_shared_clips.glb` tracks NEVER overwrite target rig
- *    spine/neck/head rest quaternions without world-space rest-pose bind-delta compensation
- *    (`W_dst(t)[b] = (W_src(t)[b] * inv(W_src_bind[b])) * W_dst_bind[b]`).
- *  - Safely unpacks `CUBICSPLINE` / `STEP` glTF samplers, resolves sanitized Three.js bone names,
- *    and applies `ensureThreeClipSpineRestGuard` for omitted spine joints.
- */
 export function parsedClipToThreeAnimationClip(parsedAnim, options = null) {
   if (!parsedAnim || !Array.isArray(parsedAnim.channels)) return null;
 
@@ -572,10 +495,6 @@ export function parsedClipToThreeAnimationClip(parsedAnim, options = null) {
   return clip;
 }
 
-/**
- * Resolves a Three.js mount/bone `Object3D` across dot-free (`WeaponMountR`) and dotted
- * (`WeaponMount.R`, sanitized by `THREE.PropertyBinding.sanitizeNodeName`!) names + `BONE_NAME_ALIASES`.
- */
 export function resolveThreeMountObject(boneByName, slotOrKey, targetBoneName = null) {
   if (!boneByName) return null;
   const tryLookup = (name) => {
@@ -740,10 +659,6 @@ function _resolveCanonicalZoneObject(zoneIdOrObj, fallbackZone = ZONE_PALETTES.Z
   return fallbackZone || ZONE_PALETTES.ZONE_A;
 }
 
-/**
- * Computes the generational Bloodline lighting/atmosphere profile (`Cycle 10`) for `bloodlineNum` and `zoneId`,
- * guaranteeing `ambientReadability >= 0.28` (`0` crushed black silhouettes across all Bloodlines incl. `-1..-10`!).
- */
 export function computeBloodlineAtmosphereProfile(bloodlineNum = 1, zoneId = "ZONE_A") {
   const bl = Number.isFinite(Number(bloodlineNum)) ? Math.trunc(Number(bloodlineNum)) : 1;
   const baseZone = _resolveCanonicalZoneObject(zoneId, ZONE_PALETTES.ZONE_A);
@@ -765,7 +680,6 @@ export function computeBloodlineAtmosphereProfile(bloodlineNum = 1, zoneId = "ZO
             : BLOODLINE_ATMOSPHERE_PRESETS.HIGH_GOLD_ZENITH;
   }
 
-  // Rotate sun azimuth by `azimuthShiftRad` & scale elevation while keeping sun above horizon (`y >= 0.24`)
   const rawSd = Vec3.normalize(Vec3.create(), baseZone.sunDir);
   const ca = Math.cos(preset.azimuthShiftRad);
   const sa = Math.sin(preset.azimuthShiftRad);
@@ -787,7 +701,6 @@ export function computeBloodlineAtmosphereProfile(bloodlineNum = 1, zoneId = "ZO
   ];
 
   let studioFillIntensity = preset.studioFillIntensity;
-  // Cycle 18 Candidate #3: +10% subterranean cyan/amber Aegis vault midtone fill in deep Dungeon & Soul-Cell rooms
   if (baseZone.id === "ZONE_D_DUNGEON") {
     hemiSkyRGB = [
       hemiSkyRGB[0] * 1.10 + 0.014,
@@ -797,7 +710,6 @@ export function computeBloodlineAtmosphereProfile(bloodlineNum = 1, zoneId = "ZO
     studioFillIntensity = preset.studioFillIntensity * 1.10;
   }
 
-  // Enforce strict minimum shadow/ambient readability >= 0.28 (zero crushed black silhouettes!)
   const calcReadability = (sky, fillInt) =>
     0.2126 * sky[0] + 0.7152 * sky[1] + 0.0722 * sky[2] + fillInt * 0.42;
   let ambientReadability = calcReadability(hemiSkyRGB, studioFillIntensity);
@@ -863,18 +775,10 @@ export function detectMobileGPUFastPath(options = {}) {
       if (nav.platform === "MacIntel" && Number(nav.maxTouchPoints || 0) > 1) return true;
     }
   } catch {
-    // Ignore restricted navigator/location environments
   }
   return false;
 }
 
-/**
- * Upgrades a `GLTFLoader` material (`MeshStandardMaterial`) to `THREE.MeshPhysicalMaterial`
- * with anisotropic forged steel highlights, Deathless/Zero-Mech clearcoat, leather/cloth sheen,
- * and ORM Red-channel cavity `aoMap` binding!
- * On `mobileFastPath` (iPhone / iPad TBDR GPUs), sets `anisotropy/clearcoat/sheen = 0` so Three.js
- * omits `#define USE_ANISOTROPY / USE_CLEARCOAT / USE_SHEEN`, cutting fragment register pressure by >60%!
- */
 export function upgradeToPhysicalMaterial(srcMat, assetHint = "", { mobileFastPath = false } = {}) {
   if (!srcMat) return new THREE.MeshPhysicalMaterial({ color: 0x9aa2ad, metalness: 0.85, roughness: 0.3 });
   if (srcMat.isMeshPhysicalMaterial && srcMat.userData?.ibUpgraded) return srcMat;
@@ -955,7 +859,6 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "", { mobileFastPa
       (srcMat.emissive && srcMat.emissive.r + srcMat.emissive.g + srcMat.emissive.b > 0.01)
   );
 
-  // Bind glTF ORM Red channel as `aoMap` even when the .glb only declared `metallicRoughnessTexture`!
   const ormMap = srcMat.aoMap || srcMat.metalnessMap || srcMat.roughnessMap || null;
   if (isWovenBanner && !srcMat.userData?.ibEmbeddedWeaveNormal) {
     if (!_sharedWovenLinenNormalTex) {
@@ -1001,9 +904,6 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "", { mobileFastPa
     }
   }
 
-  // Cycle 07 (`gold_02` Ground-Contact Dampness / Moss AO & Vertical Rain-Streak Weathering):
-  // Applies world-space ground-contact moisture darkening & mossy patina near `y = 0..1.45m` on vertical
-  // castle masonry/stone walls (skipped on sterile Rebirth Chamber lab surfaces & emissive trims).
   if (isArchitecturalStone && nameLower.includes("arenas/") && !isRebirthStage && !hasEmissive) {
     phys.customProgramCacheKey = () => "ib_arena_stone_ground_moss_puddle_v2";
     phys.onBeforeCompile = (shader) => {
@@ -1069,8 +969,6 @@ export function upgradeToPhysicalMaterial(srcMat, assetHint = "", { mobileFastPa
     phys.userData.ibGroundMossAO = true;
     phys.userData.ibWetFlagstonePuddles = true;
   } else if (!nameLower.includes("arenas/") && (isForgedBladeOrSteel || isDeathlessOrScifi)) {
-    // Cycle 14 + Cycle 21: Clamped grazing Fresnel silhouette rim polish (`<= 0.11` linear)
-    // + Damascus Gunmetal-Steel (`#5E646E`) vs Antiqued-Bronze (`#B88D4C`) two-tone craft on `siris_arm_04` & `hlm_26`!
     const isDamascusBronzeSet =
       nameLower.includes("ashen_knight") ||
       nameLower.includes("siris_arm_04") ||
@@ -1154,11 +1052,8 @@ export const CAMERA_MOTION_SCALES = Object.freeze([1.0, 0.5, 0.0]);
 export const BACK_SCABBARD_STOW_OFFSET = Object.freeze([-0.14, 0.28, -0.225]);
 export const BACK_SCABBARD_STOW_ANGLE_RAD = -2.52;
 export const ADAPTIVE_DPR_TIERS = Object.freeze([1.0, 1.25, 1.5, 2.0]);
+export const MAX_MOBILE_RENDER_PIXELS = 1_250_000;
 
-/**
- * Cycle 25: Evaluates organic multi-harmonic castle torch/brazier micro-warmth (`±6%` intensity)
- * and position micro-sway (`<= 1.2cm` radius), scaled by `motionScale` (`0.0` = 100% motionless).
- */
 export function evaluateTorchBrazierFlicker(timeSec = 0, lightIndex = 0, motionScale = 1.0) {
   const ms = clamp(Number.isFinite(motionScale) ? motionScale : 1.0, 0.0, 1.0);
   if (ms <= 1e-4) {
@@ -1200,11 +1095,6 @@ export function evaluateTorchBrazierFlicker(timeSec = 0, lightIndex = 0, motionS
   };
 }
 
-/**
- * Cycle 25: Asymmetric hysteresis DPR governor holding crisp `60+ fps` thermal stability
- * across `ADAPTIVE_DPR_TIERS = [1.0, 1.25, 1.5, 2.0]` (`>= 45` heavy frames `> 22ms` to step down,
- * `>= 90` fast frames `< 13ms` to step up, `[13ms..22ms]` deadband -> `0` oscillation thrashing).
- */
 export class AdaptiveQualityGovernor {
   constructor(maxDpr = 2.0) {
     this.tiers = ADAPTIVE_DPR_TIERS;
@@ -1273,7 +1163,6 @@ export class AdaptiveQualityGovernor {
         direction = "UP";
       }
     } else {
-      // Steady / nominal 55-76 fps deadband (`13ms <= frameMs <= 22ms`, including `<= 18ms`): lock tier with 0 thrash!
       this.consecutiveHeavyFrames = 0;
       this.consecutiveFastFrames = 0;
     }
@@ -1307,16 +1196,13 @@ let _sharedBackScabbardTemplates = null;
 function getSharedBackScabbardTemplates() {
   if (_sharedBackScabbardTemplates) return _sharedBackScabbardTemplates;
 
-  // Hollow dark oiled-leather scabbard sheath (`10` radial segs open-ended = `20` tris)
   const sleeveGeom = new THREE.CylinderGeometry(0.041, 0.033, 0.28, 10, 1, true);
   sleeveGeom.userData = { ibSharedTemplate: true, ibScabbardTemplate: true };
 
-  // Antiqued bronze scabbard throat/locket collar (`4 x 8 x 2 = 64` tris)
   const throatGeom = new THREE.TorusGeometry(0.045, 0.009, 4, 8);
   throatGeom.rotateX(Math.PI * 0.5);
   throatGeom.userData = { ibSharedTemplate: true, ibScabbardTemplate: true };
 
-  // Dark oiled-leather cross-baldric torso strap loop (`3 x 10 x 2 = 60` tris; total = `144 <= 180` tris!)
   const baldricGeom = new THREE.TorusGeometry(0.182, 0.012, 3, 10);
   baldricGeom.userData = { ibSharedTemplate: true, ibScabbardTemplate: true };
 
@@ -1362,7 +1248,6 @@ export function resolveSystemReducedMotionScale() {
       return 0.0;
     }
   } catch {
-    // Ignore matchMedia errors in headless environments
   }
   return 1.0;
 }
@@ -1460,11 +1345,6 @@ export function resolveWeaponTrailElementPalette(element) {
   return _BASE_WEAPON_TRAIL_PALETTES.DEFAULT;
 }
 
-/**
- * Cycle 19: Builds a seamless (`u = 0..1` periodic) 2:1 Equirectangular Multi-Octave Storm-Cloud
- * `THREE.DataTexture` (`512x256`) for `ZONE_STORE_STORM` (`gold_03`), filling the entire `16:9`
- * widescreen viewport edge-to-edge with churning slate-indigo cumulus clouds & silver backlit rims.
- */
 export function buildStoreStormPanoramaTexture(width = 512, height = 256) {
   const data = new Uint8Array(width * height * 4);
   const tau = Math.PI * 2.0;
@@ -1476,7 +1356,6 @@ export function buildStoreStormPanoramaTexture(width = 512, height = 256) {
     for (let x = 0; x < width; x++) {
       const u = x / width; // periodic [0, 1) -> exact integer harmonics wrap seamlessly!
       const phi = u * tau;
-      // Domain warp in periodic azimuth `phi` + elevation `v`
       const warpU = 0.14 * Math.sin(2.0 * phi + v * 5.2) + 0.07 * Math.cos(5.0 * phi - v * 9.4);
       const warpV = 0.05 * Math.cos(3.0 * phi + v * 6.8) + 0.03 * Math.sin(7.0 * phi - v * 11.2);
       const pw = phi + warpU;
@@ -1492,8 +1371,6 @@ export function buildStoreStormPanoramaTexture(width = 512, height = 256) {
       const ridge = 1.0 - Math.abs(2.0 * billow - 1.0);
       const silverRim = Math.pow(clamp(billow * 0.68 + ridge * 0.52, 0.0, 1.0), 2.3) * (0.45 + 0.55 * upperSky);
 
-      // Camera looks along -Z (`u ~ 0.5` or `0.75` depending on mapping); keep full 360° clouds active
-      // with subtle extra silver-indigo storm break behind the portrait subject
       const heroGlow = 0.72 + 0.28 * Math.cos(phi - Math.PI);
       const cloudVis = poleFade * (0.42 + 0.58 * horizonBand) * heroGlow;
 
@@ -1519,10 +1396,6 @@ export function buildStoreStormPanoramaTexture(width = 512, height = 256) {
   return tex;
 }
 
-/**
- * Cycle 16: Builds a zero-border double-concentric capillary ring `THREE.DataTexture`
- * for subtle exterior rainwater puddle drop-ripples (`y = 0.015m`).
- */
 export function buildRainwaterRippleTexture(size = 64) {
   const data = new Uint8Array(size * size * 4);
   const half = (size - 1) * 0.5;
@@ -1563,36 +1436,624 @@ export function buildRainwaterRippleTexture(size = 64) {
   return tex;
 }
 
-/**
- * Parses a binary `.glb` ArrayBuffer via `Three.js` `GLTFLoader` and upgrades all mesh primitives
- * to `THREE.MeshPhysicalMaterial` + shadow casters/receivers. Safe in Browser and Node (with polyfill).
- */
-export async function buildThreeAssetFromGLBBuffer(arrayBuffer, baseUrl = "", assetHint = "", { mobileFastPath = false } = {}) {
+const _GLTF_SAMPLER_FILTERS = {
+  9728: THREE.NearestFilter,
+  9729: THREE.LinearFilter,
+  9984: THREE.NearestMipmapNearestFilter,
+  9985: THREE.LinearMipmapNearestFilter,
+  9986: THREE.NearestMipmapLinearFilter,
+  9987: THREE.LinearMipmapLinearFilter,
+};
+
+const _GLTF_SAMPLER_WRAPPINGS = {
+  33071: THREE.ClampToEdgeWrapping,
+  33648: THREE.MirroredRepeatWrapping,
+  10497: THREE.RepeatWrapping,
+};
+
+function _fnv1a64Hex(u8) {
+  let lo = 0x84222325 >>> 0;
+  let hi = 0xcbf29ce4 >>> 0;
+  for (let i = 0; i < u8.length; i++) {
+    lo = (lo ^ u8[i]) >>> 0;
+    const pLo = lo * 0x1b3; // <= 0xffffffff * 435 < 2^41 (100% exact in IEEE-754 double)
+    const carry = Math.floor(pLo / 4294967296) >>> 0;
+    hi = (Math.imul(hi, 0x1b3) + ((lo << 8) >>> 0) + carry) >>> 0;
+    lo = pLo >>> 0;
+  }
+  return hi.toString(16).padStart(8, "0") + lo.toString(16).padStart(8, "0");
+}
+
+function _parseImageByteDimensions(u8) {
+  if (!u8 || u8.length < 24) return null;
+  if (u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4e && u8[3] === 0x47) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    return { width: dv.getUint32(16, false), height: dv.getUint32(20, false) };
+  }
+  if (
+    u8.length >= 30 &&
+    u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46 &&
+    u8[8] === 0x57 && u8[9] === 0x45 && u8[10] === 0x42 && u8[11] === 0x50
+  ) {
+    const c0 = u8[12], c1 = u8[13], c2 = u8[14], c3 = u8[15];
+    if (c0 === 0x56 && c1 === 0x50 && c2 === 0x38 && c3 === 0x20) {
+      const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      return { width: dv.getUint16(26, true) & 0x3fff, height: dv.getUint16(28, true) & 0x3fff };
+    }
+    if (c0 === 0x56 && c1 === 0x50 && c2 === 0x38 && c3 === 0x4c) {
+      const b0 = u8[21], b1 = u8[22], b2 = u8[23], b3 = u8[24];
+      return {
+        width: 1 + (((b1 & 0x3f) << 8) | b0),
+        height: 1 + (((b3 & 0x0f) << 10) | (b2 << 2) | ((b1 & 0xc0) >> 6)),
+      };
+    }
+    if (c0 === 0x56 && c1 === 0x50 && c2 === 0x38 && c3 === 0x58) {
+      return {
+        width: 1 + (u8[24] | (u8[25] << 8) | (u8[26] << 16)),
+        height: 1 + (u8[27] | (u8[28] << 8) | (u8[29] << 16)),
+      };
+    }
+  }
+  if (u8[0] === 0xff && u8[1] === 0xd8) {
+    let off = 2;
+    while (off + 9 < u8.length) {
+      if (u8[off] !== 0xff) { off++; continue; }
+      const marker = u8[off + 1];
+      if (marker === 0xc0 || marker === 0xc2) {
+        return {
+          height: (u8[off + 5] << 8) | u8[off + 6],
+          width: (u8[off + 7] << 8) | u8[off + 8],
+        };
+      }
+      if (marker === 0xd8 || marker === 0xd9) { off += 2; continue; }
+      const segLen = (u8[off + 2] << 8) | u8[off + 3];
+      if (segLen < 2) break;
+      off += 2 + segLen;
+    }
+  }
+  return null;
+}
+
+function _resolveCanonicalAssetPath(rawUri, baseUrl = "", assetHint = "") {
+  if (!rawUri || typeof rawUri !== "string") return "";
+  const trimmed = rawUri.trim();
+  if (!trimmed || trimmed.startsWith("blob:") || trimmed.startsWith("data:") || trimmed.startsWith("procedural:")) {
+    return trimmed;
+  }
+  const cleanPart = trimmed.split("?")[0].split("#")[0];
+  const stripped = cleanPart.replace(/^(\.\/)+/, "").replace(/^\/+/, "");
+  if (stripped.startsWith("assets/")) return stripped;
+
+  let dirBase = String(baseUrl || "").replace(/^(\.\/)+/, "").replace(/^\/+/, "");
+  if (!dirBase && assetHint) {
+    const cleanHint = String(assetHint).replace(/^(\.\/)+/, "").replace(/^\/+/, "");
+    const slash = cleanHint.lastIndexOf("/");
+    if (slash >= 0) dirBase = cleanHint.slice(0, slash + 1);
+  }
+  if (dirBase && !dirBase.endsWith("/")) dirBase += "/";
+
+  try {
+    const resolved = new URL(cleanPart, `http://127.0.0.1/${dirBase}`).pathname.replace(/^\/+/, "");
+    const assetsIdx = resolved.indexOf("assets/");
+    if (assetsIdx >= 0) return resolved.slice(assetsIdx);
+    if (resolved.startsWith("textures/") || resolved.startsWith("models/") || resolved.startsWith("ui/") || resolved.startsWith("audio/")) {
+      return `assets/${resolved}`;
+    }
+    return resolved;
+  } catch {
+    return stripped;
+  }
+}
+
+export function attachImmediateBitmapCloseOnUpload(tex) {
+  if (!tex) return tex;
+  const initData = tex.source?.data || tex.image || null;
+  const initW = Number(initData?.width) || Number(tex.userData?.ibDimensions?.width) || 0;
+  const initH = Number(initData?.height) || Number(tex.userData?.ibDimensions?.height) || 0;
+  const hasClose = Boolean(initData && typeof initData.close === "function");
+
+  tex.userData = {
+    ...tex.userData,
+    ibDimensions: { width: initW, height: initH },
+    ibBackedByImageBitmap: hasClose,
+    ibBitmapClosed: !hasClose,
+  };
+
+  if (!hasClose) return tex;
+
+  const prevOnUpdate = tex.onUpdate;
+  tex.onUpdate = (t) => {
+    if (typeof prevOnUpdate === "function") prevOnUpdate(t);
+    const data = t?.source?.data;
+    if (data && typeof data.close === "function") {
+      const w = Number(data.width) || Number(t.userData?.ibDimensions?.width) || initW;
+      const h = Number(data.height) || Number(t.userData?.ibDimensions?.height) || initH;
+      try {
+        data.close();
+      } catch {
+      }
+      t.userData = {
+        ...t.userData,
+        ibDimensions: { width: w, height: h },
+        ibBackedByImageBitmap: true,
+        ibBitmapClosed: true,
+      };
+      t.source.data = { width: w, height: h, _ibClosedBitmap: true };
+    }
+  };
+  return tex;
+}
+
+function _closeAndDisposeTexture(tex) {
+  if (!tex) return;
+  const data = tex.source?.data;
+  if (data && typeof data.close === "function") {
+    const w = Number(data.width) || Number(tex.userData?.ibDimensions?.width) || 0;
+    const h = Number(data.height) || Number(tex.userData?.ibDimensions?.height) || 0;
+    try {
+      data.close();
+    } catch {}
+    tex.userData = {
+      ...tex.userData,
+      ibDimensions: { width: w, height: h },
+      ibBitmapClosed: true,
+    };
+    if (tex.source) {
+      tex.source.data = { width: w, height: h, _ibClosedBitmap: true };
+    }
+  }
+  tex.dispose?.();
+}
+
+export class PBRTexturePool {
+  constructor({ mobileFastPath = false, maxUnreferenced = null } = {}) {
+    this.mobileFastPath = Boolean(mobileFastPath);
+    this.maxUnreferenced =
+      typeof maxUnreferenced === "number" ? Math.max(0, maxUnreferenced) : this.mobileFastPath ? 0 : 16;
+    this.entries = new Map();
+    this._tick = 0;
+    this.disposedTexturesCount = 0;
+  }
+
+  has(key) {
+    return this.entries.has(key);
+  }
+
+  getEntry(key) {
+    return this.entries.get(key) || null;
+  }
+
+  acquire(key, factoryFn, { incrementRef = true } = {}) {
+    let entry = this.entries.get(key);
+    if (entry) {
+      entry.lastUsedAt = ++this._tick;
+      if (incrementRef) entry.refCount += 1;
+      if (entry.tex) return Promise.resolve(entry.tex);
+      if (entry.promise) return entry.promise;
+    } else {
+      entry = {
+        key,
+        tex: null,
+        promise: null,
+        refCount: incrementRef ? 1 : 0,
+        lastUsedAt: ++this._tick,
+      };
+      this.entries.set(key, entry);
+    }
+
+    const p = Promise.resolve()
+      .then(() => factoryFn())
+      .then((tex) => {
+        if (this.entries.get(key) !== entry) {
+          if (tex) _closeAndDisposeTexture(tex);
+          return null;
+        }
+        if (!tex) {
+          this.entries.delete(key);
+          return null;
+        }
+        tex.userData = { ...tex.userData, ibPooledKey: key };
+        entry.tex = tex;
+        entry.promise = null;
+        if (entry.refCount <= 0) {
+          this._pruneUnreferenced();
+        }
+        return entry.tex || tex;
+      })
+      .catch(() => {
+        if (this.entries.get(key) === entry) {
+          this.entries.delete(key);
+        }
+        return null;
+      });
+
+    entry.promise = p;
+    return p;
+  }
+
+  release(key) {
+    const entry = this.entries.get(key);
+    if (!entry) return false;
+    entry.refCount = Math.max(0, (entry.refCount || 0) - 1);
+    if (entry.refCount <= 0) {
+      this._pruneUnreferenced();
+    }
+    return !this.entries.has(key);
+  }
+
+  releaseMany(keysIterable) {
+    if (!keysIterable) return 0;
+    for (const key of keysIterable) {
+      const entry = this.entries.get(key);
+      if (entry) {
+        entry.refCount = Math.max(0, (entry.refCount || 0) - 1);
+      }
+    }
+    return this._pruneUnreferenced();
+  }
+
+  _pruneUnreferenced() {
+    const unref = [];
+    for (const entry of this.entries.values()) {
+      if (entry.refCount <= 0 && !entry.promise) {
+        unref.push(entry);
+      }
+    }
+    if (unref.length <= this.maxUnreferenced) return 0;
+    unref.sort((a, b) => (a.lastUsedAt || 0) - (b.lastUsedAt || 0));
+    let pruned = 0;
+    while (unref.length > this.maxUnreferenced) {
+      const victim = unref.shift();
+      this.entries.delete(victim.key);
+      if (victim.tex) {
+        _closeAndDisposeTexture(victim.tex);
+        this.disposedTexturesCount += 1;
+        pruned += 1;
+      }
+    }
+    return pruned;
+  }
+
+  clear({ disposeTextures = true } = {}) {
+    for (const entry of this.entries.values()) {
+      if (entry.tex) {
+        if (disposeTextures) {
+          _closeAndDisposeTexture(entry.tex);
+          this.disposedTexturesCount += 1;
+        } else {
+          const data = entry.tex.source?.data;
+          if (data && typeof data.close === "function") {
+            try { data.close(); } catch {}
+            entry.tex.userData = { ...entry.tex.userData, ibBitmapClosed: true };
+          }
+        }
+      }
+    }
+    this.entries.clear();
+  }
+
+  getStats() {
+    let uniqueTextures = 0;
+    let totalRefs = 0;
+    let unreferencedCount = 0;
+    for (const entry of this.entries.values()) {
+      if (entry.tex) uniqueTextures += 1;
+      totalRefs += Math.max(0, entry.refCount || 0);
+      if (entry.refCount <= 0) unreferencedCount += 1;
+    }
+    return {
+      uniqueTextures,
+      totalRefs,
+      unreferencedCount,
+      disposedTexturesCount: this.disposedTexturesCount,
+    };
+  }
+}
+
+let _defaultDesktopTexturePool = null;
+let _defaultMobileTexturePool = null;
+function _getFallbackModuleTexturePool(mobileFastPath = false) {
+  if (mobileFastPath) {
+    if (!_defaultMobileTexturePool) {
+      _defaultMobileTexturePool = new PBRTexturePool({ mobileFastPath: true, maxUnreferenced: 0 });
+    }
+    return _defaultMobileTexturePool;
+  }
+  if (!_defaultDesktopTexturePool) {
+    _defaultDesktopTexturePool = new PBRTexturePool({ mobileFastPath: false, maxUnreferenced: 16 });
+  }
+  return _defaultDesktopTexturePool;
+}
+
+function _classifyGLTFTextureRole(json, textureIndex, normPath = "") {
+  let isSRGB = false;
+  let isBaseColor = false;
+  let isEmissive = false;
+  let isNormal = false;
+  let isORM = false;
+
+  for (const m of json?.materials || []) {
+    const pbr = m?.pbrMetallicRoughness;
+    if (pbr?.baseColorTexture?.index === textureIndex) {
+      isBaseColor = true;
+      isSRGB = true;
+    }
+    if (pbr?.metallicRoughnessTexture?.index === textureIndex) {
+      isORM = true;
+    }
+    if (m?.occlusionTexture?.index === textureIndex) {
+      isORM = true;
+    }
+    if (m?.normalTexture?.index === textureIndex || m?.extensions?.KHR_materials_clearcoat?.clearcoatNormalTexture?.index === textureIndex) {
+      isNormal = true;
+    }
+    if (
+      m?.emissiveTexture?.index === textureIndex ||
+      m?.extensions?.KHR_materials_sheen?.sheenColorTexture?.index === textureIndex ||
+      m?.extensions?.KHR_materials_specular?.specularColorTexture?.index === textureIndex
+    ) {
+      isEmissive = true;
+      isSRGB = true;
+    }
+  }
+
+  const pLower = String(normPath || "").toLowerCase();
+  if (pLower.includes("_orm.")) isORM = true;
+  if (pLower.includes("_normal.")) isNormal = true;
+  if (pLower.includes("_albedo.")) {
+    isBaseColor = true;
+    isSRGB = true;
+  }
+  if (pLower.includes("_emissive.")) {
+    isEmissive = true;
+    isSRGB = true;
+  }
+
+  return { isSRGB, isBaseColor, isEmissive, isNormal, isORM };
+}
+
+function _resolveMobileNyquistResizeTarget({ mobileFastPath, isEmbedded, assetHint, normPath, role, srcDims }) {
+  if (!mobileFastPath || typeof globalThis.createImageBitmap !== "function") {
+    return null;
+  }
+  const hintLower = String(assetHint || "").toLowerCase();
+  const isHeroCharOrArmor =
+    isEmbedded && (hintLower.includes("siris_arm_") || hintLower.includes("titan_"));
+
+  if (isHeroCharOrArmor && role.isBaseColor && !role.isORM && !role.isNormal) {
+    return null;
+  }
+
+  const srcMax = srcDims ? Math.max(srcDims.width || 0, srcDims.height || 0) : 0;
+
+  if (role.isORM && !role.isBaseColor && !role.isNormal && !role.isEmissive) {
+    if (srcMax > 0 && srcMax <= 256) return null;
+    return { width: 256, height: 256 };
+  }
+
+  const uriLower = String(normPath || "").toLowerCase();
+  if (
+    role.isNormal ||
+    role.isBaseColor ||
+    role.isEmissive ||
+    isEmbedded ||
+    uriLower.includes("_albedo") ||
+    uriLower.includes("_normal") ||
+    uriLower.includes("_emissive")
+  ) {
+    if (srcMax > 0 && srcMax <= 512) return null;
+    return { width: 512, height: 512 };
+  }
+
+  return null;
+}
+
+async function _decodeBytesToThreeTexture(u8, {
+  mimeType = "image/webp",
+  name = "",
+  isSRGB = false,
+  magFilter = THREE.LinearFilter,
+  minFilter = THREE.LinearMipmapLinearFilter,
+  wrapS = THREE.RepeatWrapping,
+  wrapT = THREE.RepeatWrapping,
+  resizeTarget = null,
+} = {}) {
+  const srcDims = _parseImageByteDimensions(u8);
+
+  if (typeof globalThis.createImageBitmap === "function") {
+    const blob = new Blob([u8], { type: mimeType || "image/webp" });
+    const opts = {
+      premultiplyAlpha: "none",
+      colorSpaceConversion: "none",
+    };
+    if (resizeTarget && resizeTarget.width > 0 && resizeTarget.height > 0) {
+      opts.resizeWidth = resizeTarget.width;
+      opts.resizeHeight = resizeTarget.height;
+      opts.resizeQuality = "high";
+    }
+    let bitmap = null;
+    try {
+      bitmap = await globalThis.createImageBitmap(blob, opts);
+    } catch {
+      bitmap = await globalThis.createImageBitmap(blob);
+    }
+    if (!bitmap) return null;
+    const tex = new THREE.Texture(bitmap);
+    tex.name = name || "";
+    tex.flipY = false;
+    tex.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    tex.magFilter = magFilter;
+    tex.minFilter = minFilter;
+    tex.wrapS = wrapS;
+    tex.wrapT = wrapT;
+    tex.generateMipmaps =
+      minFilter !== THREE.NearestFilter && minFilter !== THREE.LinearFilter;
+    tex.needsUpdate = true;
+    attachImmediateBitmapCloseOnUpload(tex);
+    return tex;
+  }
+
+  if (typeof globalThis.document !== "undefined" && typeof Blob !== "undefined" && typeof URL?.createObjectURL === "function") {
+    const tempUrl = URL.createObjectURL(new Blob([u8], { type: mimeType || "image/webp" }));
+    try {
+      const texLoader = new THREE.TextureLoader();
+      const tex = await new Promise((resolve, reject) => {
+        texLoader.load(tempUrl, resolve, undefined, reject);
+      });
+      tex.name = name || "";
+      tex.flipY = false;
+      tex.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      tex.magFilter = magFilter;
+      tex.minFilter = minFilter;
+      tex.wrapS = wrapS;
+      tex.wrapT = wrapT;
+      tex.generateMipmaps =
+        minFilter !== THREE.NearestFilter && minFilter !== THREE.LinearFilter;
+      tex.userData = {
+        ...tex.userData,
+        ibDimensions: {
+          width: Number(tex.image?.width) || srcDims?.width || 0,
+          height: Number(tex.image?.height) || srcDims?.height || 0,
+        },
+        ibBackedByImageBitmap: false,
+        ibBitmapClosed: true,
+      };
+      return tex;
+    } catch {
+      return null;
+    } finally {
+      try {
+        URL.revokeObjectURL(tempUrl);
+      } catch {}
+    }
+  }
+
+  return null;
+}
+
+export async function buildThreeAssetFromGLBBuffer(
+  arrayBuffer,
+  baseUrl = "",
+  assetHint = "",
+  { mobileFastPath = false, texturePool = null } = {}
+) {
   const rawBuffer = ArrayBuffer.isView(arrayBuffer)
     ? arrayBuffer.buffer.slice(arrayBuffer.byteOffset, arrayBuffer.byteOffset + arrayBuffer.byteLength)
     : arrayBuffer;
   const hadSelf = typeof globalThis.self !== "undefined";
   if (!hadSelf) globalThis.self = globalThis;
+  const activePool = texturePool || _getFallbackModuleTexturePool(mobileFastPath);
+  const pooledTextureKeys = new Set();
+  const canDecodeImages =
+    typeof globalThis.createImageBitmap === "function" || typeof globalThis.document !== "undefined";
+
   try {
     const normBase = String(baseUrl || "").replace(/^(\.\/)+/, "").replace(/^\/+/, "");
     const manager = new THREE.LoadingManager();
     manager.setURLModifier((rawUri) => {
       if (!rawUri || typeof rawUri !== "string") return rawUri;
       if (rawUri.startsWith("blob:") || rawUri.startsWith("data:")) return rawUri;
-      try {
-        const stripped = rawUri.replace(/^(\.\/)+/, "").replace(/^\/+/, "");
-        const baseOrigin = stripped.startsWith("assets/")
-          ? "https://ib.local/"
-          : `https://ib.local/${normBase}`;
-        const cleanRel = new URL(rawUri, baseOrigin).pathname.replace(/^\/+/, "");
+      const cleanRel = _resolveCanonicalAssetPath(rawUri, normBase, assetHint);
+      if (cleanRel) {
         const resolved = deviceAssetStore.resolveAssetUrlSync(cleanRel);
-        if (resolved && resolved !== cleanRel) return resolved;
-      } catch {
-        // Fall through to rawUri
+        if (resolved) return resolved;
       }
       return deviceAssetStore.resolveAssetUrlSync(rawUri);
     });
+
     const loader = new GLTFLoader(manager);
+    const poolPluginCallback = (parser) => ({
+      name: "IB_PBR_TEXTURE_POOL",
+      async loadTexture(textureIndex) {
+        if (!canDecodeImages) return null;
+        const json = parser.json || {};
+        const textureDef = json.textures?.[textureIndex];
+        if (!textureDef) return null;
+        const sourceIdx =
+          textureDef.source ?? textureDef.extensions?.EXT_texture_webp?.source;
+        const sourceDef = sourceIdx != null ? json.images?.[sourceIdx] : null;
+        if (!sourceDef) return null;
+
+        const samplers = json.samplers || [];
+        const sampler = textureDef.sampler != null ? samplers[textureDef.sampler] || {} : {};
+        const magFilter = _GLTF_SAMPLER_FILTERS[sampler.magFilter] || THREE.LinearFilter;
+        const minFilter = _GLTF_SAMPLER_FILTERS[sampler.minFilter] || THREE.LinearMipmapLinearFilter;
+        const wrapS = _GLTF_SAMPLER_WRAPPINGS[sampler.wrapS] || THREE.RepeatWrapping;
+        const wrapT = _GLTF_SAMPLER_WRAPPINGS[sampler.wrapT] || THREE.RepeatWrapping;
+
+        const isEmbedded = sourceDef.bufferView != null;
+        const normPath = !isEmbedded && sourceDef.uri
+          ? _resolveCanonicalAssetPath(sourceDef.uri, normBase, assetHint)
+          : "";
+        const role = _classifyGLTFTextureRole(json, textureIndex, normPath || sourceDef.name || "");
+        const csTag = role.isSRGB ? "srgb" : "lin";
+        const samplerSig = `${magFilter},${minFilter},${wrapS},${wrapT},${csTag}`;
+
+        let poolKey = "";
+        let embeddedBytes = null;
+        if (isEmbedded) {
+          const bv = await parser.getDependency("bufferView", sourceDef.bufferView);
+          embeddedBytes = bv instanceof Uint8Array ? bv : new Uint8Array(bv);
+          const hashHex = _fnv1a64Hex(embeddedBytes);
+          poolKey = `emb:${embeddedBytes.byteLength}:${hashHex}|s:${samplerSig}`;
+        } else if (normPath) {
+          poolKey = `uri:${normPath}|s:${samplerSig}`;
+        } else {
+          return null;
+        }
+
+        const isFirstRefInAsset = !pooledTextureKeys.has(poolKey);
+        if (isFirstRefInAsset) pooledTextureKeys.add(poolKey);
+
+        const tex = await activePool.acquire(
+          poolKey,
+          async () => {
+            let u8 = embeddedBytes;
+            if (!u8) {
+              const ab = await deviceAssetStore.fetchArrayBuffer(normPath);
+              if (!ab || ab.byteLength === 0) return null;
+              u8 = ab instanceof Uint8Array ? ab : new Uint8Array(ab);
+            }
+            const srcDims = _parseImageByteDimensions(u8);
+            const resizeTarget = _resolveMobileNyquistResizeTarget({
+              mobileFastPath,
+              isEmbedded,
+              assetHint,
+              normPath,
+              role,
+              srcDims,
+            });
+            return _decodeBytesToThreeTexture(u8, {
+              mimeType: sourceDef.mimeType || (normPath.endsWith(".png") ? "image/png" : "image/webp"),
+              name: textureDef.name || sourceDef.name || normPath || poolKey,
+              isSRGB: role.isSRGB,
+              magFilter,
+              minFilter,
+              wrapS,
+              wrapT,
+              resizeTarget,
+            });
+          },
+          { incrementRef: isFirstRefInAsset }
+        );
+
+        if (!tex) {
+          if (isFirstRefInAsset) pooledTextureKeys.delete(poolKey);
+          return null;
+        }
+        parser.associations.set(tex, { textures: textureIndex });
+        return tex;
+      },
+    });
+    loader.register(poolPluginCallback);
+    if (Array.isArray(loader.pluginCallbacks) && loader.pluginCallbacks.length > 1) {
+      const idx = loader.pluginCallbacks.indexOf(poolPluginCallback);
+      if (idx > 0) {
+        loader.pluginCallbacks.splice(idx, 1);
+        loader.pluginCallbacks.unshift(poolPluginCallback);
+      }
+    }
+
     const gltf = await loader.parseAsync(rawBuffer, baseUrl);
     const isArena = assetHint.includes("/arenas/");
     gltf.scene.traverse((obj) => {
@@ -1625,17 +2086,16 @@ export async function buildThreeAssetFromGLBBuffer(arrayBuffer, baseUrl = "", as
         obj.frustumCulled = isArena;
       }
     });
-    return { scene: gltf.scene, animations: gltf.animations || [] };
+    return {
+      scene: gltf.scene,
+      animations: gltf.animations || [],
+      pooledTextureKeys,
+    };
   } finally {
     if (!hadSelf) delete globalThis.self;
   }
 }
 
-/**
- * Builds a `128x128` Dual-Boot Grounded Contact Shadow + Stance Penumbra `THREE.DataTexture` (`Cycle 13`):
- * zero alpha on all 4 borders, two concentrated left/right sabaton-sole contact AO kernels (`±0.30` X),
- * and a soft elliptical stance penumbra anchoring boots firmly onto wet flagstones & honed marble!
- */
 export function buildContactShadowTexture(size = 128) {
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
@@ -1652,7 +2112,6 @@ export function buildContactShadowTexture(size = 128) {
       const borderFade = _smoothFalloff(Math.hypot(dx, dy), 0.84, 1.0);
       const stancePenumbra = Math.pow(Math.max(0.0, 1.0 - Math.min(1.0, r)), 2.2) * 0.52;
 
-      // Planted Left (`-0.30, +0.06`) & Right (`+0.30, -0.06`) Boot-Sole Contact AO Kernels
       const dLeft = Math.hypot((dx + 0.30) / 0.21, (dy - 0.06) / 0.30);
       const dRight = Math.hypot((dx - 0.30) / 0.21, (dy + 0.06) / 0.30);
       const bootAO = 0.78 * (Math.exp(-dLeft * dLeft * 2.35) + Math.exp(-dRight * dRight * 2.35));
@@ -1688,10 +2147,6 @@ function buildFivePointStarGeometry(outerR = 0.085, innerR = 0.036, thickness = 
   geom.center();
   return geom;
 }
-
-/* -------------------------------------------------------------------------- */
-/* Lightweight Fallback WebGL2 Helpers (for Unit-Test Mock WebGL2 Contexts)   */
-/* -------------------------------------------------------------------------- */
 
 function compileAndLink(gl, vsSrc, fsSrc, label) {
   const vs = gl.createShader(gl.VERTEX_SHADER);
@@ -1856,15 +2311,76 @@ function buildGodRayQuadVAO(gl) {
   return { vao, count: 6 };
 }
 
-/* -------------------------------------------------------------------------- */
-/* Master `InfinityBladeRenderer`                                             */
-/* -------------------------------------------------------------------------- */
+function _clampMobileRenderDimensions(rawW, rawH) {
+  let w = Math.max(2, Math.round(rawW) & ~1);
+  let h = Math.max(2, Math.round(rawH) & ~1);
+  if (w * h > MAX_MOBILE_RENDER_PIXELS) {
+    const s = Math.sqrt(MAX_MOBILE_RENDER_PIXELS / (w * h));
+    w = Math.max(2, Math.floor(w * s) & ~1);
+    h = Math.max(2, Math.floor(h * s) & ~1);
+    while (w * h > MAX_MOBILE_RENDER_PIXELS && (w > 2 || h > 2)) {
+      if (w >= h && w > 2) w -= 2;
+      else if (h > 2) h -= 2;
+      else break;
+    }
+  }
+  return [w, h];
+}
+
+function _stripUnusedParsedCPUBuffers(parsed) {
+  if (!parsed || typeof parsed !== "object") return parsed;
+  if (Array.isArray(parsed.images)) {
+    parsed.images = parsed.images.map((im) => ({
+      mimeType: im?.mimeType || "image/webp",
+      bytes: null,
+      uri: im?.uri ?? null,
+    }));
+  }
+  if (Array.isArray(parsed.meshes)) {
+    for (const mesh of parsed.meshes) {
+      for (const prim of mesh?.primitives || []) {
+        prim.positions = null;
+        prim.normals = null;
+        prim.tangents = null;
+        prim.uvs = null;
+        prim.joints = null;
+        prim.weights = null;
+        prim.indices = null;
+      }
+    }
+  }
+  const compactFloatSlice = (ta) => {
+    if (ta instanceof Float32Array && ta.buffer && ta.buffer.byteLength > ta.byteLength + 1024) {
+      return new Float32Array(ta);
+    }
+    return ta;
+  };
+  if (Array.isArray(parsed.skins)) {
+    for (const sk of parsed.skins) {
+      if (sk?.inverseBindMatrices) {
+        sk.inverseBindMatrices = compactFloatSlice(sk.inverseBindMatrices);
+      }
+    }
+  }
+  if (Array.isArray(parsed.animations)) {
+    for (const anim of parsed.animations) {
+      for (const samp of anim?.samplers || []) {
+        if (samp?.input) samp.input = compactFloatSlice(samp.input);
+        if (samp?.output) samp.output = compactFloatSlice(samp.output);
+      }
+    }
+  }
+  return parsed;
+}
 
 export class InfinityBladeRenderer {
   constructor(canvas, options = {}) {
     this.canvas = canvas;
     this.isMobileFastPath = detectMobileGPUFastPath(options);
-    // Uncompromised 2.0x Retina DPR across Desktop & Pro iPhones (with AdaptiveQualityGovernor thermal safety)
+    this.allowPortraitRender = Boolean(options.allowPortraitRender);
+    this.enableGTAO = options.enableGTAO !== false;
+    this.isPortraitPaused = false;
+    this._resizeDebounceTimer = null;
     this.maxDpr = options.maxDpr || 2.0;
     this._adaptiveQualityGovernor = new AdaptiveQualityGovernor(this.maxDpr);
     this.camera = new CameraChoreographer(16 / 9);
@@ -1875,30 +2391,30 @@ export class InfinityBladeRenderer {
     this._contextLostCount = 0;
     this._contextRestoredCount = 0;
     this._isContextLost = false;
+    this._contextRestoredListeners = new Set();
+    this._contextRecoveryPromise = null;
     this._assetUseTick = 0;
     this._evictedAssetCount = 0;
     this._lastAppliedW = 0;
     this._lastAppliedH = 0;
     this._lastAppliedAspect = 0;
+    this.texturePool = new PBRTexturePool({ mobileFastPath: this.isMobileFastPath });
+
+    this._onCanvasContextLost = (e) => {
+      e?.preventDefault?.();
+      this._isContextLost = true;
+      this._contextLostCount += 1;
+      if (this._resizeDebounceTimer != null) {
+        clearTimeout(this._resizeDebounceTimer);
+        this._resizeDebounceTimer = null;
+      }
+    };
+    this._onCanvasContextRestored = () => {
+      this._handleCanvasContextRestored();
+    };
 
     if (canvas && typeof canvas.addEventListener === "function") {
-      canvas.addEventListener(
-        "webglcontextlost",
-        (e) => {
-          e?.preventDefault?.();
-          this._isContextLost = true;
-          this._contextLostCount += 1;
-        },
-        false
-      );
-      canvas.addEventListener(
-        "webglcontextrestored",
-        () => {
-          this._isContextLost = false;
-          this._contextRestoredCount += 1;
-        },
-        false
-      );
+      canvas.addEventListener("webglcontextlost", this._onCanvasContextLost, false);
     }
 
     this.headlessThree = Boolean(options.headlessThree);
@@ -1906,8 +2422,6 @@ export class InfinityBladeRenderer {
       ? null
       : canvas.getContext("webgl2", {
           alpha: false,
-          // Hardware 4x MSAA runs directly on EffectComposer's HalfFloat render target (`samples: 4` on mobile),
-          // so the presentation canvas backbuffer stays single-sample (0 redundant fullscreen resolve!).
           antialias: false,
           depth: true,
           stencil: false,
@@ -1919,7 +2433,6 @@ export class InfinityBladeRenderer {
     }
     this.gl = gl;
 
-    // Detect real browser WebGL2 (or explicit headlessThree test harness) vs lightweight unit-test mock context
     this.useThreePipeline = Boolean(
       this.headlessThree ||
       options.forceThree ||
@@ -1951,7 +2464,6 @@ export class InfinityBladeRenderer {
     this.bloodlineAtmosphere = computeBloodlineAtmosphereProfile(1, this.activeZone);
     this.elapsedTime = 0;
 
-    // Distant Storm-Cloud Lightning Flash Controller (`ZONE_A` & `ZONE_STORE_STORM`, 9–15s interval, <= +0.35 rim/sky boost)
     this._lightningCooldown = 9.0 + Math.random() * 6.0;
     this._lightningAge = -1.0;
     this._lightningDuration = 0.44;
@@ -1965,10 +2477,16 @@ export class InfinityBladeRenderer {
       this._initMockFallbackPipeline(canvas, gl);
     }
 
+    if (canvas && typeof canvas.addEventListener === "function") {
+      canvas.addEventListener("webglcontextrestored", this._onCanvasContextRestored, false);
+    }
+
     this._resizeObserver = null;
     if (typeof globalThis.ResizeObserver === "function" && canvas && typeof canvas === "object") {
       try {
-        this._resizeObserver = new globalThis.ResizeObserver(() => this.resizeToDisplaySize());
+        this._resizeObserver = new globalThis.ResizeObserver(() =>
+          this.resizeToDisplaySize({ _fromObserver: true })
+        );
         this._resizeObserver.observe(canvas);
       } catch {
         this._resizeObserver = null;
@@ -1976,7 +2494,7 @@ export class InfinityBladeRenderer {
     }
 
     if (canvas) {
-      this.resizeToDisplaySize();
+      this.resizeToDisplaySize({ immediate: true });
     }
   }
 
@@ -2066,10 +2584,6 @@ export class InfinityBladeRenderer {
     };
   }
 
-  /* ------------------------------------------------------------------------ */
-  /* Three.js 0.187.0 AAA Pipeline Initialization                             */
-  /* ------------------------------------------------------------------------ */
-
   _initThreePipeline(canvas, gl, options) {
     this.vfx = new SlashTrailAndParticleSystem(null);
 
@@ -2092,32 +2606,36 @@ export class InfinityBladeRenderer {
     this.threeScene.fog = new THREE.FogExp2(0x4c5a68, 0.0085);
     this.threeCamera = new THREE.PerspectiveCamera(47, 16 / 9, 0.12, 280.0);
 
-    // Instant procedural RoomEnvironment IBL on frame 0 while 2K `.webp` AI panoramas stream in!
     this.pmremGenerator = new THREE.PMREMGenerator(this.threeRenderer);
     this.pmremGenerator.compileEquirectangularShader();
     const roomEnv = new RoomEnvironment();
-    this.fallbackEnvMap = this.pmremGenerator.fromScene(roomEnv, 0.04).texture;
+    this._fallbackEnvRT = this.pmremGenerator.fromScene(roomEnv, 0.04);
+    this.fallbackEnvMap = this._fallbackEnvRT.texture;
+    this.pmremGenerator._sourceTarget?.dispose?.();
+    this.pmremGenerator._sourceTarget = null;
     roomEnv.dispose();
     this.threeScene.environment = this.fallbackEnvMap;
     this.threeScene.environmentIntensity = 0.68;
     this.threeScene.background = new THREE.Color(0x182638);
 
-    this.skyPanoramaCache = new Map(); // uri -> { bgTex, envTex }
+    this.skyPanoramaCache = new Map(); // uri -> { bgTex, envTex, envRT }
     this._skyPanoramaPending = new Set();
+    this._skyPanoramaPromises = new Map();
     this._storeStormBgTex = buildStoreStormPanoramaTexture(512, 256);
     const storeEnvRT = this.pmremGenerator.fromEquirectangular(this._storeStormBgTex);
+    this.pmremGenerator._sourceTarget?.dispose?.();
+    this.pmremGenerator._sourceTarget = null;
     this.skyPanoramaCache.set("procedural://store_storm_clouds", {
       bgTex: this._storeStormBgTex,
       envTex: storeEnvRT.texture,
+      envRT: storeEnvRT,
     });
     if (this.isMobileFastPath) {
-      // On iPhone / iPad, load only the active zone sky panorama into VRAM at a time (evicting inactive zones)
       this._ensureZonePanoramaLoaded(ZONE_SKY_PANORAMAS.ZONE_A);
     } else {
       this._preloadZonePanoramas();
     }
 
-    // Crisp 2048x2048 PCFSoftShadowMap across Desktop & iPhone GPUs
     const shadowRes = 2048;
     this.sunLight = new THREE.DirectionalLight(0xfff0d4, 1.75);
     this.sunLight.castShadow = true;
@@ -2143,13 +2661,11 @@ export class InfinityBladeRenderer {
     this.threeScene.add(this.rimDirLight);
     this.threeScene.add(this.rimDirLight.target);
 
-    // Studio Front-Left Fill Light (`gold_03` 3-point Store portrait bevel sheen on dark gunmetal armors!)
     this.studioFillLight = new THREE.DirectionalLight(0xc2dcff, 0.0);
     this.studioFillLight.castShadow = false;
     this.threeScene.add(this.studioFillLight);
     this.threeScene.add(this.studioFillLight.target);
 
-    // 4 Zone Point Lights (flickering wall sconces / cloning vats) + 1 Combat Contact Flash Light
     this.threePointLights = Array.from({ length: MAX_POINT_LIGHTS }, () => {
       const pl = new THREE.PointLight(0xffaa55, 0.0, 14.0, 1.8);
       pl.castShadow = false;
@@ -2159,8 +2675,31 @@ export class InfinityBladeRenderer {
     this.flashPointLight = new THREE.PointLight(0xffcc88, 0.0, 7.5, 2.0);
     this.threeScene.add(this.flashPointLight);
 
-    // Dual Actor Foot Contact Shadow Blobs (prevents floating feet on uneven stone)
+    this._initThreeScenePoolsAndVFX();
+    this._initThreeHologramsAndGodRays();
+
+    const rawInitW = Math.max(2, (canvas.width || 960) & ~1);
+    const rawInitH = Math.max(2, (canvas.height || 540) & ~1);
+    const [initW, initH] = this.isMobileFastPath
+      ? _clampMobileRenderDimensions(
+          rawInitH > rawInitW && !this.allowPortraitRender ? 960 : rawInitW,
+          rawInitH > rawInitW && !this.allowPortraitRender ? 540 : rawInitH
+        )
+      : [rawInitW, rawInitH];
+    this._buildPostProcessingPipeline(initW, initH);
+
+    this.postFX = {
+      bloomThreshold: 1.48,
+      bloomIntensity: 0.14,
+      magicSlowMo: 0,
+      resize: () => {},
+      update: () => {},
+    };
+  }
+
+  _initThreeScenePoolsAndVFX() {
     const contactShadowTex = buildContactShadowTexture();
+    this._contactShadowTex = contactShadowTex;
     const contactMat = new THREE.MeshBasicMaterial({
       map: contactShadowTex,
       transparent: true,
@@ -2178,7 +2717,6 @@ export class InfinityBladeRenderer {
       return m;
     });
 
-    // 3D Orbiting Golden Dizzy Stars + Halo Group (`step_361_shot_4`)
     this.dizzyGroup = new THREE.Group();
     this.dizzyGroup.visible = false;
     const haloMat = new THREE.MeshBasicMaterial({
@@ -2206,7 +2744,6 @@ export class InfinityBladeRenderer {
     });
     this.threeScene.add(this.dizzyGroup);
 
-    // Dynamic 3D Slash Ribbon + Parry Streak / Spark VFX Group
     this.vfxGroup = new THREE.Group();
     this.threeScene.add(this.vfxGroup);
     this._ribbonMeshes = new Map();
@@ -2257,7 +2794,6 @@ export class InfinityBladeRenderer {
       return rm;
     });
 
-    // Cycle 16: Fixed 10-mesh pool for subtle concentric exterior rainwater puddle ripples (`y = 0.015m`, `0` dynamic allocations!)
     this._rainRippleTex = buildRainwaterRippleTexture(64);
     this._rainRipplePool = Array.from({ length: 10 }, () => {
       const rpMesh = new THREE.Mesh(
@@ -2278,7 +2814,6 @@ export class InfinityBladeRenderer {
       return rpMesh;
     });
 
-    // 3D Spell Cast Construct Pools (`shock` arc-lightning, `light` solar pillar, `shield` hex Aegis ward, `dark`/`fire` spheres)
     this._spellArcPool = Array.from({ length: 4 }, () => {
       const arcGeom = new THREE.BufferGeometry();
       arcGeom.setAttribute("position", new THREE.BufferAttribute(new Float32Array(10 * 3), 3));
@@ -2354,44 +2889,90 @@ export class InfinityBladeRenderer {
     this._spellSphereMesh.visible = false;
     this._spellSphereMesh.renderOrder = 21;
     this.vfxGroup.add(this._spellSphereMesh);
+  }
 
-    // Ending B (`BEACONS`) & Ending C (`EARTH_MOON`) 3D Hologram Group
-    this._initThreeHologramsAndGodRays();
+  _disposePostProcessingPipeline() {
+    if (this.bloomPass) {
+      this.bloomPass.dispose?.();
+      this.bloomPass = null;
+    }
+    if (this.gtaoPass) {
+      this.gtaoPass.dispose?.();
+      this.gtaoPass = null;
+    }
+    if (this.smaaPass) {
+      this.smaaPass.dispose?.();
+      this.smaaPass = null;
+    }
+    if (this.outputPass) {
+      this.outputPass.dispose?.();
+      this.outputPass = null;
+    }
+    this.renderPass = null;
+    if (this.composer) {
+      this.composer.dispose?.();
+      this.composer = null;
+    }
+  }
 
-    // Post-Processing Pipeline:
-    // - Desktop (`isMobileFastPath === false`): RenderPass -> GTAOPass -> UnrealBloomPass -> SMAAPass -> OutputPass
-    // - Mobile / iPhone TBDR (`isMobileFastPath === true`): Hardware 4x MSAA HalfFloat `EffectComposer` with
-    //   `RenderPass` -> `UnrealBloomPass` -> `OutputPass`! Preserves 100% of HDR Infinity Blade rune/brazier/corona
-    //   Bloom & hardware 4x MSAA anti-aliasing while eliminating the redundant double-skinning `GTAOPass` MRT pass
-    //   and 3-pass `SMAAPass` that caused TBDR tile synchronization tearing on iOS Safari.
-    const initW = Math.max(2, (canvas.width || 960) & ~1);
-    const initH = Math.max(2, (canvas.height || 540) & ~1);
+  _buildPostProcessingPipeline(initW, initH) {
+    this._disposePostProcessingPipeline();
+    if (!this.threeRenderer || !this.threeScene || !this.threeCamera) return;
+
     if (this.isMobileFastPath) {
-      const msaaTarget = new THREE.WebGLRenderTarget(initW, initH, {
+      const tinyWriteTarget = new THREE.WebGLRenderTarget(2, 2, {
         type: THREE.HalfFloatType,
-        samples: 4,
+        depthBuffer: false,
+        samples: 0,
       });
-      this.composer = new EffectComposer(this.threeRenderer, msaaTarget);
+      tinyWriteTarget.texture.name = "EffectComposer.rt1_tiny_unused";
+      this.composer = new EffectComposer(this.threeRenderer, tinyWriteTarget);
+      this.composer.renderTarget2?.dispose?.();
+      const mainReadTarget = new THREE.WebGLRenderTarget(initW, initH, {
+        type: THREE.HalfFloatType,
+        depthBuffer: true,
+        samples: 0,
+      });
+      mainReadTarget.texture.name = "EffectComposer.rt2_hdr";
+      this.composer.renderTarget2 = mainReadTarget;
+      this.composer.readBuffer = mainReadTarget;
+      this.composer.writeBuffer = tinyWriteTarget;
+      this.composer.swapBuffers = () => {};
+      this.composer._width = initW;
+      this.composer._height = initH;
+      this.composer._pixelRatio = 1;
+
       this.renderPass = new RenderPass(this.threeScene, this.threeCamera);
       this.composer.addPass(this.renderPass);
       this.gtaoPass = null;
-      this.bloomPass = new UnrealBloomPass(new THREE.Vector2(initW, initH), 0.14, 0.28, 1.48);
-      this.composer.addPass(this.bloomPass);
+      const bloomW = Math.max(2, initW >> 1);
+      const bloomH = Math.max(2, initH >> 1);
+      this.bloomPass = new UnrealBloomPass(new THREE.Vector2(bloomW, bloomH), 0.14, 0.28, 1.48);
+      this.composer.passes.push(this.bloomPass);
+      this.bloomPass.setSize(bloomW, bloomH);
       this.smaaPass = null;
       this.outputPass = new OutputPass();
+      this.outputPass.needsSwap = false;
       this.composer.addPass(this.outputPass);
     } else {
       this.composer = new EffectComposer(this.threeRenderer);
+      this.composer.setSize(initW, initH);
       this.renderPass = new RenderPass(this.threeScene, this.threeCamera);
       this.composer.addPass(this.renderPass);
 
       this.gtaoPass = null;
-      if (options.enableGTAO !== false) {
+      if (this.enableGTAO) {
         try {
           this.gtaoPass = new GTAOPass(this.threeScene, this.threeCamera, initW, initH);
           this.gtaoPass.output = GTAOPass.OUTPUT.Default;
           this.gtaoPass.blendIntensity = 0.76;
-          this.gtaoPass.updateGtaoMaterial({ radius: 0.42, distanceExponent: 1.6, thickness: 0.85, scale: 1.0, samples: 16 });
+          this.gtaoPass.updateGtaoMaterial({
+            radius: 0.42,
+            distanceExponent: 1.6,
+            thickness: 0.85,
+            scale: 1.0,
+            samples: 16,
+          });
           this.composer.addPass(this.gtaoPass);
         } catch {
           this.gtaoPass = null;
@@ -2407,96 +2988,166 @@ export class InfinityBladeRenderer {
       this.outputPass = new OutputPass();
       this.composer.addPass(this.outputPass);
     }
-
-    // Mirror postFX property interface for compatibility
-    this.postFX = {
-      bloomThreshold: 1.48,
-      bloomIntensity: 0.14,
-      magicSlowMo: 0,
-      resize: () => {},
-      update: () => {},
-    };
   }
 
   _ensureZonePanoramaLoaded(uri) {
-    if (!uri || uri.startsWith("procedural://") || typeof globalThis.document === "undefined") return;
-    if (this.skyPanoramaCache?.has(uri) || this._skyPanoramaPending?.has(uri)) return;
+    if (!uri || uri.startsWith("procedural://") || typeof globalThis.document === "undefined") {
+      return Promise.resolve(null);
+    }
+    if (this.skyPanoramaCache?.has(uri)) {
+      return Promise.resolve(this.skyPanoramaCache.get(uri));
+    }
     if (!this._skyPanoramaPending) this._skyPanoramaPending = new Set();
+    if (!this._skyPanoramaPromises) this._skyPanoramaPromises = new Map();
+    if (this._skyPanoramaPromises.has(uri)) {
+      return this._skyPanoramaPromises.get(uri);
+    }
     this._skyPanoramaPending.add(uri);
 
     const finalizePanorama = (tex, tempBlobUrl = null) => {
       this._skyPanoramaPending.delete(uri);
+      this._skyPanoramaPromises.delete(uri);
       if (tempBlobUrl) {
         try {
           URL.revokeObjectURL(tempBlobUrl);
         } catch {}
       }
-      if (!this.pmremGenerator || this._isContextLost) {
-        tex.dispose?.();
-        return;
+      if (!tex || !this.pmremGenerator || this._isContextLost) {
+        if (tex) _closeAndDisposeTexture(tex);
+        return null;
       }
       tex.mapping = THREE.EquirectangularReflectionMapping;
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.generateMipmaps = true;
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
-      tex.magFilter = THREE.LinearFilter;
-      tex.anisotropy = this.isMobileFastPath ? 4 : 8;
-      const envRT = this.pmremGenerator.fromEquirectangular(tex);
-      // On mobile, cap resident sky panoramas at <= 2 so zone transitions never accumulate 4K skies in VRAM!
-      if (this.isMobileFastPath && this.skyPanoramaCache.size >= 3) {
-        for (const [oldUri, oldEntry] of this.skyPanoramaCache.entries()) {
+      if (this.isMobileFastPath) {
+        tex.generateMipmaps = false;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.anisotropy = 4;
+      } else {
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.anisotropy = 8;
+      }
+      attachImmediateBitmapCloseOnUpload(tex);
+
+      if (this.isMobileFastPath && this.skyPanoramaCache) {
+        for (const [oldUri, oldEntry] of [...this.skyPanoramaCache.entries()]) {
           if (!oldUri.startsWith("procedural://") && oldUri !== uri) {
-            oldEntry.bgTex?.source?.data?.close?.();
-            oldEntry.bgTex?.dispose?.();
-            oldEntry.envTex?.dispose?.();
+            _closeAndDisposeTexture(oldEntry.bgTex);
+            if (oldEntry.envRT) oldEntry.envRT.dispose?.();
+            else oldEntry.envTex?.dispose?.();
             this.skyPanoramaCache.delete(oldUri);
-            break;
           }
         }
       }
-      this.skyPanoramaCache.set(uri, { bgTex: tex, envTex: envRT.texture });
+
+      const envRT = this.pmremGenerator.fromEquirectangular(tex);
+      if (!tex.userData?.ibBitmapClosed && this.threeRenderer?.initTexture) {
+        try {
+          this.threeRenderer.initTexture(tex);
+        } catch {}
+      }
+      this.pmremGenerator._sourceTarget?.dispose?.();
+      this.pmremGenerator._sourceTarget = null;
+
+      const entry = { bgTex: tex, envTex: envRT.texture, envRT };
+      this.skyPanoramaCache.set(uri, entry);
+      return entry;
     };
 
-    const texLoader = new THREE.TextureLoader();
-    const cachedBlobUrl = deviceAssetStore.resolveAssetUrlSync(uri);
-    if (cachedBlobUrl && cachedBlobUrl.startsWith("blob:")) {
-      texLoader.load(
-        cachedBlobUrl,
-        (tex) => finalizePanorama(tex, null),
-        undefined,
-        () => this._skyPanoramaPending?.delete(uri)
-      );
-      return;
-    }
-
-    deviceAssetStore
-      .fetchArrayBuffer(uri)
-      .then((ab) => {
-        if (!ab || typeof Blob === "undefined" || typeof URL?.createObjectURL !== "function") {
-          texLoader.load(
-            uri,
-            (tex) => finalizePanorama(tex, null),
-            undefined,
-            () => this._skyPanoramaPending?.delete(uri)
-          );
-          return;
-        }
-        const tempUrl = URL.createObjectURL(new Blob([ab], { type: "image/webp" }));
+    const loadViaTextureLoader = (srcUrl, tempBlobUrl = null) =>
+      new Promise((resolve) => {
+        const texLoader = new THREE.TextureLoader();
         texLoader.load(
-          tempUrl,
-          (tex) => finalizePanorama(tex, tempUrl),
+          srcUrl,
+          (tex) => {
+            if (tex && !tex.userData?.ibDimensions) {
+              tex.userData = {
+                ...tex.userData,
+                ibDimensions: {
+                  width: Number(tex.image?.width) || 0,
+                  height: Number(tex.image?.height) || 0,
+                },
+                ibBackedByImageBitmap: false,
+                ibBitmapClosed: true,
+              };
+            }
+            resolve(finalizePanorama(tex, tempBlobUrl));
+          },
           undefined,
           () => {
-            try {
-              URL.revokeObjectURL(tempUrl);
-            } catch {}
+            if (tempBlobUrl) {
+              try {
+                URL.revokeObjectURL(tempBlobUrl);
+              } catch {}
+            }
             this._skyPanoramaPending?.delete(uri);
+            this._skyPanoramaPromises?.delete(uri);
+            resolve(null);
           }
         );
+      });
+
+    const p = deviceAssetStore
+      .fetchArrayBuffer(uri)
+      .then(async (ab) => {
+        if (!ab || ab.byteLength === 0) {
+          this._skyPanoramaPending?.delete(uri);
+          this._skyPanoramaPromises?.delete(uri);
+          return null;
+        }
+        if (typeof globalThis.createImageBitmap === "function" && typeof Blob !== "undefined") {
+          const blob = new Blob([ab], { type: "image/webp" });
+          const baseOpts = this.isMobileFastPath
+            ? {
+                resizeWidth: 2048,
+                resizeHeight: 1024,
+                resizeQuality: "high",
+                imageOrientation: "flipY",
+                premultiplyAlpha: "none",
+                colorSpaceConversion: "none",
+              }
+            : {
+                imageOrientation: "flipY",
+                premultiplyAlpha: "none",
+                colorSpaceConversion: "none",
+              };
+          let bitmap = null;
+          try {
+            bitmap = await globalThis.createImageBitmap(blob, baseOpts);
+          } catch {
+            try {
+              const fallbackOpts = this.isMobileFastPath
+                ? { resizeWidth: 2048, resizeHeight: 1024, resizeQuality: "high" }
+                : undefined;
+              bitmap = await globalThis.createImageBitmap(blob, fallbackOpts);
+            } catch {
+              bitmap = await globalThis.createImageBitmap(blob);
+            }
+          }
+          if (bitmap) {
+            const tex = new THREE.Texture(bitmap);
+            tex.name = uri;
+            tex.flipY = false;
+            tex.needsUpdate = true;
+            return finalizePanorama(tex, null);
+          }
+        }
+        if (typeof Blob !== "undefined" && typeof URL?.createObjectURL === "function") {
+          const tempUrl = URL.createObjectURL(new Blob([ab], { type: "image/webp" }));
+          return loadViaTextureLoader(tempUrl, tempUrl);
+        }
+        return loadViaTextureLoader(uri, null);
       })
       .catch(() => {
         this._skyPanoramaPending?.delete(uri);
+        this._skyPanoramaPromises?.delete(uri);
+        return null;
       });
+
+    this._skyPanoramaPromises.set(uri, p);
+    return p;
   }
 
   _preloadZonePanoramas() {
@@ -2560,15 +3211,10 @@ export class InfinityBladeRenderer {
     });
     this.threeScene.add(this.holoGroup);
 
-    // God-ray polygon cones disabled (panorama IBL + FogExp2 handle atmospheric shafts cleanly without hard quad edges)
     this.godRayGroup = new THREE.Group();
     this.godRayGroup.visible = false;
     this.threeScene.add(this.godRayGroup);
   }
-
-  /* ------------------------------------------------------------------------ */
-  /* Lightweight Mock-WebGL2 Fallback Initialization                          */
-  /* ------------------------------------------------------------------------ */
 
   _initMockFallbackPipeline(canvas, gl) {
     this.fallbackTextures = {
@@ -2602,24 +3248,42 @@ export class InfinityBladeRenderer {
 
   dispose() {
     this.clearScene();
+    if (this._resizeDebounceTimer != null) {
+      clearTimeout(this._resizeDebounceTimer);
+      this._resizeDebounceTimer = null;
+    }
     if (this._resizeObserver) {
       this._resizeObserver.disconnect();
       this._resizeObserver = null;
     }
+    if (this.canvas && typeof this.canvas.removeEventListener === "function") {
+      if (this._onCanvasContextLost) {
+        this.canvas.removeEventListener("webglcontextlost", this._onCanvasContextLost, false);
+      }
+      if (this._onCanvasContextRestored) {
+        this.canvas.removeEventListener("webglcontextrestored", this._onCanvasContextRestored, false);
+      }
+    }
+    this._contextRestoredListeners?.clear?.();
     if (this.useThreePipeline) {
       this._radialGlowTex?.dispose();
       this._streakLanceTex?.dispose();
       this._ribbonFeatherTex?.dispose();
       this._shockwaveRingTex?.dispose();
       this._coinGemTex?.dispose();
+      this._rainRippleTex?.dispose();
+      this._contactShadowTex?.dispose();
+      this._fallbackEnvRT?.dispose?.();
       this.fallbackEnvMap?.dispose?.();
       for (const entry of this.skyPanoramaCache?.values?.() || []) {
-        entry.bgTex?.dispose?.();
-        entry.envTex?.dispose?.();
+        _closeAndDisposeTexture(entry.bgTex);
+        if (entry.envRT) entry.envRT.dispose?.();
+        else entry.envTex?.dispose?.();
       }
       this.skyPanoramaCache?.clear?.();
+      this.texturePool?.clear?.({ disposeTextures: true });
       this.pmremGenerator?.dispose();
-      this.composer?.dispose();
+      this._disposePostProcessingPipeline?.();
       this.threeRenderer?.dispose();
     }
   }
@@ -2664,23 +3328,275 @@ export class InfinityBladeRenderer {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
-  /* ------------------------------------------------------------------------ */
-  /* Public `docs/CONTRACTS.md` API                                           */
-  /* ------------------------------------------------------------------------ */
+  setPortraitPaused(paused) {
+    const next = Boolean(paused);
+    const prev = Boolean(this.isPortraitPaused);
+    this.isPortraitPaused = next;
+    if (next && this._resizeDebounceTimer != null) {
+      clearTimeout(this._resizeDebounceTimer);
+      this._resizeDebounceTimer = null;
+    } else if (prev && !next && this.canvas) {
+      this.resizeToDisplaySize({ immediate: true });
+    }
+    return this.isPortraitPaused;
+  }
 
-  resizeToDisplaySize() {
+  onContextRestored(cb) {
+    if (typeof cb !== "function") return () => {};
+    if (!this._contextRestoredListeners) this._contextRestoredListeners = new Set();
+    this._contextRestoredListeners.add(cb);
+    return () => {
+      this._contextRestoredListeners?.delete(cb);
+    };
+  }
+
+  getContextRecoveryPromise() {
+    return this._contextRecoveryPromise || Promise.resolve();
+  }
+
+  _handleCanvasContextRestored() {
+    this._isContextLost = false;
+    this._contextRestoredCount = (this._contextRestoredCount || 0) + 1;
+
+    const recovery = (async () => {
+      try {
+        if (this.useThreePipeline && !this.headlessThree) {
+          this._rebuildThreePipelineOnContextRestore();
+        }
+        for (const cb of [...(this._contextRestoredListeners || [])]) {
+          try {
+            await cb();
+          } catch {
+          }
+        }
+        if (this.useThreePipeline && !this.headlessThree && this._skyPanoramaPromises?.size > 0) {
+          const activePano = ZONE_SKY_PANORAMAS[this.activeZone?.id] || ZONE_SKY_PANORAMAS.ZONE_A;
+          const panoPromise = this._skyPanoramaPromises.get(activePano);
+          if (panoPromise) {
+            await Promise.race([panoPromise, new Promise((r) => setTimeout(r, 500))]);
+          }
+        }
+        if (this.useThreePipeline && !this.headlessThree && !this._isContextLost) {
+          this.warmSceneGPU();
+          this.renderFrame(0);
+        }
+      } catch {
+      }
+    })();
+
+    this._contextRecoveryPromise = recovery;
+    return recovery;
+  }
+
+  _detachPreLossSceneWithoutDispose() {
+    for (const inst of [...this.instances]) {
+      if (!inst) continue;
+      if (inst._threeMixer) {
+        try {
+          inst._threeMixer.stopAllAction();
+          if (inst._threeRoot) inst._threeMixer.uncacheRoot(inst._threeRoot);
+        } catch {}
+        inst._threeMixer = null;
+      }
+      inst._threeActions?.clear?.();
+      inst._threeActiveAction = null;
+      inst._onPlayAnimationHook = null;
+      inst._onAttachEquipmentHook = null;
+
+      if (inst._slotThreeRoots) {
+        for (const childRoot of inst._slotThreeRoots.values()) {
+          childRoot?.parent?.remove(childRoot);
+        }
+        inst._slotThreeRoots.clear();
+      }
+      if (inst._prevAttachedRoots) {
+        for (const oldRoot of inst._prevAttachedRoots) {
+          oldRoot?.parent?.remove(oldRoot);
+        }
+        inst._prevAttachedRoots.clear();
+      }
+      if (inst.attachments) {
+        for (const att of inst.attachments.values()) {
+          if (att?.instance) {
+            att.instance._threeRoot?.parent?.remove(att.instance._threeRoot);
+            att.instance._threeRoot = null;
+            att.instance._assetRef = null;
+          }
+        }
+      }
+      if (inst._backScabbardGroup) {
+        inst._backScabbardGroup.parent?.remove(inst._backScabbardGroup);
+        inst._backScabbardGroup = null;
+      }
+      inst._backScabbardMeta = null;
+      if (inst._threeRoot) {
+        inst._threeRoot.parent?.remove(inst._threeRoot);
+        inst._threeRoot = null;
+      }
+      inst._assetRef = null;
+    }
+
+    if (this._ribbonMeshes) {
+      for (const rm of this._ribbonMeshes.values()) {
+        this.vfxGroup?.remove(rm);
+      }
+      this._ribbonMeshes.clear();
+    }
+    this._clonedMaterials?.clear?.();
+    this.instances.clear();
+    if (this.vfx) {
+      this.vfx.trails?.clear?.();
+      if (this.vfx.particles) this.vfx.particles.length = 0;
+      if (this.vfx.shockwaves) this.vfx.shockwaves.length = 0;
+      if (this.vfx.rainRipples) this.vfx.rainRipples.length = 0;
+      if (this.vfx.spellConstructs) this.vfx.spellConstructs.length = 0;
+      this.vfx.setDizzyStars?.(null, false);
+    }
+    this._shieldDamageState?.clear?.();
+    this._bossEnrageAuras?.clear?.();
+    this._activePropOpenAnims?.clear?.();
+    this.dizzyTargetInstance = null;
+    this.hologramMode = null;
+
+    for (const blob of this.contactShadowBlobs || []) {
+      if (blob) this.threeScene?.remove(blob);
+    }
+    if (this.dizzyGroup) this.threeScene?.remove(this.dizzyGroup);
+    if (this.vfxGroup) this.threeScene?.remove(this.vfxGroup);
+    if (this.holoGroup) this.threeScene?.remove(this.holoGroup);
+    if (this.godRayGroup) this.threeScene?.remove(this.godRayGroup);
+  }
+
+  _rebuildThreePipelineOnContextRestore() {
+    if (!this.threeRenderer || !this.threeScene || !this.threeCamera) return;
+    if (this._resizeDebounceTimer != null) {
+      clearTimeout(this._resizeDebounceTimer);
+      this._resizeDebounceTimer = null;
+    }
+
+    this._detachPreLossSceneWithoutDispose();
+    this.texturePool?.clear?.({ disposeTextures: false });
+    for (const asset of this.assetCache.values()) {
+      if (asset?.threeTemplate) {
+        asset.threeTemplate.scene = null;
+        asset.threeTemplate.animations = [];
+      }
+    }
+    this.assetCache.clear();
+    _sharedBackScabbardTemplates = null;
+    _sharedWovenLinenNormalTex = null;
+    _sharedShieldFractureTex = null;
+
+    this._fallbackEnvRT = null;
+    this.fallbackEnvMap = null;
+    this.pmremGenerator = null;
+    this._storeStormBgTex = null;
+    this.skyPanoramaCache?.clear?.();
+    this._skyPanoramaPending?.clear?.();
+    this._skyPanoramaPromises?.clear?.();
+    this.threeScene.background = new THREE.Color(0x182638);
+    this.threeScene.environment = null;
+
+    this.composer = null;
+    this.bloomPass = null;
+    this.gtaoPass = null;
+    this.smaaPass = null;
+    this.outputPass = null;
+    this.renderPass = null;
+
+    this._initThreeScenePoolsAndVFX();
+    this._initThreeHologramsAndGodRays();
+
+    this.pmremGenerator = new THREE.PMREMGenerator(this.threeRenderer);
+    this.pmremGenerator.compileEquirectangularShader();
+    const roomEnv = new RoomEnvironment();
+    this._fallbackEnvRT = this.pmremGenerator.fromScene(roomEnv, 0.04);
+    this.fallbackEnvMap = this._fallbackEnvRT.texture;
+    this.pmremGenerator._sourceTarget?.dispose?.();
+    this.pmremGenerator._sourceTarget = null;
+    roomEnv.dispose();
+    this.threeScene.environment = this.fallbackEnvMap;
+
+    this._storeStormBgTex = buildStoreStormPanoramaTexture(512, 256);
+    const storeEnvRT = this.pmremGenerator.fromEquirectangular(this._storeStormBgTex);
+    this.pmremGenerator._sourceTarget?.dispose?.();
+    this.pmremGenerator._sourceTarget = null;
+    this.skyPanoramaCache.set("procedural://store_storm_clouds", {
+      bgTex: this._storeStormBgTex,
+      envTex: storeEnvRT.texture,
+      envRT: storeEnvRT,
+    });
+
+    const activePanoUri = ZONE_SKY_PANORAMAS[this.activeZone?.id] || ZONE_SKY_PANORAMAS.ZONE_A;
+    if (this.isMobileFastPath) {
+      if (activePanoUri && !activePanoUri.startsWith("procedural://")) {
+        this._ensureZonePanoramaLoaded(activePanoUri);
+      }
+    } else {
+      this._preloadZonePanoramas();
+    }
+
+    if (this.sunLight?.shadow) {
+      this.sunLight.shadow.map = null;
+      this.sunLight.shadow.needsUpdate = true;
+    }
+    if (this.threeRenderer.shadowMap) {
+      this.threeRenderer.shadowMap.needsUpdate = true;
+    }
+
+    const curW = Math.max(2, (this._lastAppliedW || this.canvas?.width || 960) & ~1);
+    const curH = Math.max(2, (this._lastAppliedH || this.canvas?.height || 540) & ~1);
+    this.threeRenderer.setPixelRatio(1);
+    this.threeRenderer.setSize(curW, curH, false);
+    this._buildPostProcessingPipeline(curW, curH);
+  }
+
+  resizeToDisplaySize(options = {}) {
+    if (!this.canvas) return;
+    const immediate = Boolean(options?.immediate);
+    const fromObserver = Boolean(options?._fromObserver);
+
+    if (fromObserver && !immediate && this.isMobileFastPath && this._lastAppliedW > 0 && typeof setTimeout === "function") {
+      if (this._resizeDebounceTimer != null) {
+        clearTimeout(this._resizeDebounceTimer);
+      }
+      this._resizeDebounceTimer = setTimeout(() => {
+        this._resizeDebounceTimer = null;
+        this.resizeToDisplaySize({ immediate: true });
+      }, 120);
+      return;
+    }
+    if (this._resizeDebounceTimer != null) {
+      clearTimeout(this._resizeDebounceTimer);
+      this._resizeDebounceTimer = null;
+    }
+
     const adaptiveCap = this._adaptiveQualityGovernor ? this._adaptiveQualityGovernor.currentDpr : this.maxDpr;
     const dpr = Math.min(globalThis.window?.devicePixelRatio || 1, this.maxDpr, adaptiveCap);
     const rect = typeof this.canvas.getBoundingClientRect === "function" ? this.canvas.getBoundingClientRect() : null;
     const cssW = (rect && rect.width > 0 ? rect.width : 0) || this.canvas.clientWidth || this.canvas.width || 960;
     const cssH = (rect && rect.height > 0 ? rect.height : 0) || this.canvas.clientHeight || this.canvas.height || 540;
-    const w = Math.max(2, Math.round(cssW * dpr) & ~1);
-    const h = Math.max(2, Math.round(cssH * dpr) & ~1);
+
+    let allowPortrait = Boolean(this.allowPortraitRender || options?.allowPortraitRender);
+    if (!allowPortrait) {
+      try {
+        const sp = new URLSearchParams(globalThis.location?.search || "");
+        if (sp.get("allow_portrait") === "1") allowPortrait = true;
+      } catch {}
+    }
+
+    if (this.isMobileFastPath && (this.isPortraitPaused || (cssH > cssW && !allowPortrait))) {
+      return;
+    }
+
+    let w = Math.max(2, Math.round(cssW * dpr) & ~1);
+    let h = Math.max(2, Math.round(cssH * dpr) & ~1);
+    if (this.isMobileFastPath && w * h > MAX_MOBILE_RENDER_PIXELS) {
+      [w, h] = _clampMobileRenderDimensions(w, h);
+    }
 
     this.camera.setViewportAspect(cssW, cssH);
 
-    // Deduplicate redundant iOS Safari safe-area / dynamic-toolbar resize events so we NEVER clear
-    // the WebGL drawing buffer to black or reallocate FBOs when pixel dimensions haven't changed!
     if (
       this._lastAppliedW === w &&
       this._lastAppliedH === h &&
@@ -2688,19 +3604,65 @@ export class InfinityBladeRenderer {
     ) {
       return;
     }
+    const sizeChanged = this._lastAppliedW !== w || this._lastAppliedH !== h;
     this._lastAppliedW = w;
     this._lastAppliedH = h;
     this._lastAppliedAspect = this.camera.aspect;
 
     if (this.useThreePipeline) {
+      if (this.headlessThree) {
+        this.threeCamera.aspect = this.camera.aspect;
+        this.threeCamera.updateProjectionMatrix();
+        return;
+      }
+
+      if (sizeChanged) {
+        if (this.isMobileFastPath) {
+          this.composer?.renderTarget2?.dispose?.();
+        } else {
+          this.composer?.readBuffer?.dispose?.();
+          this.composer?.writeBuffer?.dispose?.();
+        }
+        if (this.bloomPass) {
+          this.bloomPass.renderTargetBright?.dispose?.();
+          for (const rt of this.bloomPass.renderTargetsHorizontal || []) rt?.dispose?.();
+          for (const rt of this.bloomPass.renderTargetsVertical || []) rt?.dispose?.();
+        }
+      }
+
       this.threeRenderer.setPixelRatio(1);
       this.threeRenderer.setSize(w, h, false);
       this.threeCamera.aspect = this.camera.aspect;
       this.threeCamera.updateProjectionMatrix();
-      if (this.composer) this.composer.setSize(w, h);
-      if (this.gtaoPass) this.gtaoPass.setSize(w, h);
-      if (this.bloomPass) this.bloomPass.resolution.set(w, h);
-      if (this.smaaPass) this.smaaPass.setSize(w, h);
+
+      if (this.isMobileFastPath) {
+        if (this.composer) {
+          this.composer._width = w;
+          this.composer._height = h;
+          this.composer._pixelRatio = 1;
+          this.composer.readBuffer = this.composer.renderTarget2;
+          this.composer.writeBuffer = this.composer.renderTarget1;
+          this.composer.readBuffer?.setSize(w, h);
+          if (this.composer.writeBuffer && (this.composer.writeBuffer.width !== 2 || this.composer.writeBuffer.height !== 2)) {
+            this.composer.writeBuffer.dispose?.();
+            this.composer.writeBuffer.setSize(2, 2);
+          }
+          for (const pass of this.composer.passes || []) {
+            if (pass !== this.bloomPass) pass.setSize?.(w, h);
+          }
+        }
+        if (this.bloomPass) {
+          const bloomW = Math.max(2, w >> 1);
+          const bloomH = Math.max(2, h >> 1);
+          this.bloomPass.resolution.set(bloomW, bloomH);
+          this.bloomPass.setSize(bloomW, bloomH);
+        }
+      } else {
+        if (this.composer) this.composer.setSize(w, h);
+        if (this.gtaoPass) this.gtaoPass.setSize(w, h);
+        if (this.bloomPass) this.bloomPass.resolution.set(w, h);
+        if (this.smaaPass) this.smaaPass.setSize(w, h);
+      }
     } else {
       if (this.canvas.width !== w || this.canvas.height !== h) {
         this.canvas.width = w;
@@ -2724,16 +3686,22 @@ export class InfinityBladeRenderer {
       this.postFX.bloomThreshold = this.activeZone.bloomThreshold;
       this.postFX.bloomIntensity = this.activeZone.bloomIntensity;
       this.bloodlineAtmosphere = computeBloodlineAtmosphereProfile(this._bloodlineNum, this.activeZone);
+      if (this.isMobileFastPath && paletteKey === "ZONE_STORE_STORM") {
+        if (!this._isContextLost && this.skyPanoramaCache) {
+          for (const [oldUri, oldEntry] of [...this.skyPanoramaCache.entries()]) {
+            if (!oldUri.startsWith("procedural://")) {
+              _closeAndDisposeTexture(oldEntry.bgTex);
+              if (oldEntry.envRT) oldEntry.envRT.dispose?.();
+              else oldEntry.envTex?.dispose?.();
+              this.skyPanoramaCache.delete(oldUri);
+            }
+          }
+        }
+        this.evictUnusedAssets();
+      }
     }
   }
 
-  /**
-   * Dynamically configures generational Bloodline Time-of-Day / Blood-Eclipse lighting (`Cycle 10`):
-   *   - `1` (or `0` Prologue): Classic IB1 Golden Storm-Break (`gold_02`)
-   *   - `2`: Amber-Crimson Dusk Sunset (`0xffa860`)
-   *   - `>= 3`: Cycles `(bl - 1) % 4` (`Golden Storm -> Crimson Dusk -> Silver Moonlight Tempest -> High-Gold Zenith`)
-   *   - `< 0` (`-1..-10`): Dark Deathless Blood-Eclipse (`>= 0.28` shadow readability + heightened lightning cadence!)
-   */
   setBloodlineAtmosphere(bloodlineNum = 1, zoneId = null) {
     this._bloodlineNum = Number.isFinite(Number(bloodlineNum)) ? Math.trunc(Number(bloodlineNum)) : 1;
     if (zoneId) {
@@ -2808,7 +3776,11 @@ export class InfinityBladeRenderer {
     if (this.useThreePipeline) {
       const threeTemplate = await buildThreeAssetFromGLBBuffer(arrayBuf, baseUrl, url, {
         mobileFastPath: this.isMobileFastPath,
+        texturePool: this.texturePool,
       });
+      if (!this.headlessThree) {
+        _stripUnusedParsedCPUBuffers(parsed);
+      }
       const asset = { parsed, gpuMeshes: null, threeTemplate, url, _lastUsedAt: ++this._assetUseTick };
       this.assetCache.set(url, asset);
       return asset;
@@ -2820,28 +3792,35 @@ export class InfinityBladeRenderer {
     return uploaded;
   }
 
-  /**
-   * Cycle 33 AAA Engine Scene Pre-Warming (`warmSceneGPU`):
-   * Pre-compiles every active `MeshPhysicalMaterial` / skinned / shadow shader PSO AND uploads all
-   * embedded PBR texture mipmaps to the Metal / WebGL2 GPU while behind the scene transition curtain,
-   * eliminating Frame-1 shader compilation & texture upload stalls during gameplay!
-   */
   warmSceneGPU() {
     if (!this.useThreePipeline || !this.threeRenderer || this._isContextLost || this.headlessThree) {
       return { warmed: false, compiledPrograms: 0 };
+    }
+    if (this.isMobileFastPath) {
+      this.evictUnusedAssets();
     }
     const progsBefore = Array.isArray(this.threeRenderer.info?.programs)
       ? this.threeRenderer.info.programs.length
       : 0;
     try {
-      // Materialize Three.js scene objects for every newly spawned instance and compile all shaders + upload mipmaps
       this.renderFrame(0);
+      if (typeof this.threeRenderer.initTexture === "function") {
+        for (const entry of this.texturePool?.entries?.values?.() || []) {
+          if (entry?.tex && entry.tex.userData?.ibBitmapClosed === false) {
+            this.threeRenderer.initTexture(entry.tex);
+          }
+        }
+        for (const skyEntry of this.skyPanoramaCache?.values?.() || []) {
+          if (skyEntry?.bgTex && skyEntry.bgTex.userData?.ibBitmapClosed === false) {
+            this.threeRenderer.initTexture(skyEntry.bgTex);
+          }
+        }
+      }
       this.threeScene.updateMatrixWorld(true);
       this.threeRenderer.compile(this.threeScene, this.threeCamera);
       this.renderFrame(0);
       this._shaderWarmCount = (this._shaderWarmCount || 0) + 1;
     } catch {
-      // Never block gameplay if a driver declines pre-compile
     }
     const progsAfter = Array.isArray(this.threeRenderer.info?.programs)
       ? this.threeRenderer.info.programs.length
@@ -2870,7 +3849,10 @@ export class InfinityBladeRenderer {
       this.setSharedClipsParsed(parsed);
     }
     if (this.useThreePipeline) {
-      const threeTemplate = await buildThreeAssetFromGLBBuffer(arrayBuffer, "", key || "");
+      const threeTemplate = await buildThreeAssetFromGLBBuffer(arrayBuffer, "", key || "", {
+        mobileFastPath: this.isMobileFastPath,
+        texturePool: this.texturePool,
+      });
       const asset = { parsed, gpuMeshes: null, threeTemplate, url: key || "" };
       if (key) this.assetCache.set(key, asset);
       return asset;
@@ -2894,8 +3876,6 @@ export class InfinityBladeRenderer {
       rootObj = new THREE.Group();
     }
 
-    // Index Three.js bones/nodes by BOTH exact name AND dot-stripped name (`THREE.GLTFLoader` sanitizes `.`!)
-    // and snapshot bind-pose rest transforms BEFORE any mixer action touches the skeleton!
     const boneByName = new Map();
     rootObj.traverse((o) => {
       if (o.position && o.quaternion && o.scale) {
@@ -2957,7 +3937,6 @@ export class InfinityBladeRenderer {
       if (!inst._sharedClipsSource && this.sharedClipsParsed && inst.parsed.skins.length > 0) {
         inst.bindSharedAnimations(this.sharedClipsParsed);
       }
-      // If clip was lazily retargeted from `forge_shared_clips.glb`, materialize its guarded THREE.AnimationClip once!
       if (!actions.has(clipName)) {
         const candAnim =
           inst.activeAnim && inst.activeAnim.name === clipName
@@ -2983,7 +3962,6 @@ export class InfinityBladeRenderer {
       const nextAct = actions.get(clipName);
       const prevAct = inst._threeActiveAction;
 
-      // Stop any stale background actions so faded-out LoopOnce clips never accumulate in the mixer
       for (const a of actions.values()) {
         if (a !== prevAct && a !== nextAct) {
           a.stop();
@@ -3030,6 +4008,9 @@ export class InfinityBladeRenderer {
           inst._slotThreeRoots.delete(slot);
           inst._prevAttachedRoots?.delete(prevSlotRoot);
         }
+        if (this.isMobileFastPath && !this._isContextLost) {
+          this.evictUnusedAssets();
+        }
         return;
       }
       if (prevSlotRoot && prevSlotRoot !== entry.instance._threeRoot) {
@@ -3055,6 +4036,9 @@ export class InfinityBladeRenderer {
         inst._prevAttachedRoots.add(childRoot);
       }
       inst._threeWorldSynced = true;
+      if (this.isMobileFastPath && prevSlotRoot && !this._isContextLost) {
+        this.evictUnusedAssets();
+      }
     };
     if (inst.activeAnim) {
       triggerThreeClip(inst.activeAnim.name, {
@@ -3162,12 +4146,6 @@ export class InfinityBladeRenderer {
     return inst;
   }
 
-  /**
-   * Traverses a detached Three.js instance subtree and disposes any transient per-instance
-   * cloned materials (`ibShieldMatCloned`), per-instance dynamic geometries, and cloned
-   * `SkinnedMesh` `Skeleton` bone-textures WITHOUT ever touching `ibSharedTemplate === true`
-   * geometries/materials/skeletons inside `this.assetCache`!
-   */
   _disposeThreeSubtree(rootObj) {
     if (!rootObj || rootObj._ibDisposed || typeof rootObj.traverse !== "function") return;
     rootObj._ibDisposed = true;
@@ -3205,7 +4183,6 @@ export class InfinityBladeRenderer {
           inst._threeMixer.stopAllAction();
           if (inst._threeRoot) inst._threeMixer.uncacheRoot(inst._threeRoot);
         } catch {
-          // Ignore mixer teardown errors on partial mocks
         }
         inst._threeMixer = null;
       }
@@ -3252,13 +4229,194 @@ export class InfinityBladeRenderer {
     this._shieldDamageState?.delete(inst);
   }
 
-  /**
-   * Returns live GPU / Three.js scene resource telemetry (`Cycle 11` Zero-Leak Endurance Gate):
-   *   - `activeArenaMeshes`: active static environment & grounded prop meshes
-   *   - `activeActorMeshes`: active skinned character + attached weapon/shield/helm meshes
-   *   - `clonedMaterials`: live non-template cloned materials (e.g. `ibShieldMatCloned`)
-   *   - `disposedCount`: cumulative transient skeletons, cloned materials & dynamic geometries disposed
-   */
+  getVramByteBreakdown() {
+    const drawW = this.gl?.drawingBufferWidth || this._lastAppliedW || this.canvas?.width || 0;
+    const drawH = this.gl?.drawingBufferHeight || this._lastAppliedH || this.canvas?.height || 0;
+    const maxRenderPixels = this.isMobileFastPath ? MAX_MOBILE_RENDER_PIXELS : drawW * drawH;
+
+    let fboBytes = 0;
+    let textureBytes = 0;
+    let geometryBytes = 0;
+    let cpuImageBitmapBytes = 0;
+
+    const calcRenderTargetBytes = (rt) => {
+      if (!rt || !(rt.width > 0) || !(rt.height > 0)) return 0;
+      const texCount = Array.isArray(rt.textures) && rt.textures.length > 0 ? rt.textures.length : 1;
+      const texType = rt.texture?.type;
+      const bpp = texType === THREE.FloatType ? 16 : texType === THREE.HalfFloatType ? 8 : 4;
+      const msaaFactor = (rt.samples || 0) > 0 ? rt.samples + 1 : 1;
+      const colorB = rt.width * rt.height * bpp * texCount * msaaFactor;
+      const depthB = rt.depthBuffer ? rt.width * rt.height * 4 * msaaFactor : 0;
+      return colorB + depthB;
+    };
+
+    if (this.useThreePipeline) {
+      if (!this.headlessThree) {
+        fboBytes += drawW * drawH * 8;
+
+        const seenRTs = new Set();
+        const addRT = (rt) => {
+          if (!rt || seenRTs.has(rt)) return;
+          seenRTs.add(rt);
+          fboBytes += calcRenderTargetBytes(rt);
+        };
+        if (this.composer) {
+          addRT(this.composer.readBuffer);
+          addRT(this.composer.writeBuffer);
+        }
+        if (this.bloomPass) {
+          addRT(this.bloomPass.renderTargetBright);
+          for (const rt of this.bloomPass.renderTargetsHorizontal || []) addRT(rt);
+          for (const rt of this.bloomPass.renderTargetsVertical || []) addRT(rt);
+        }
+        if (this.gtaoPass) {
+          addRT(this.gtaoPass.gtaoRenderTarget);
+          addRT(this.gtaoPass.pdRenderTarget);
+          addRT(this.gtaoPass.normalRenderTarget);
+          addRT(this.gtaoPass.beautyRenderTarget);
+        }
+        if (this.smaaPass) {
+          addRT(this.smaaPass.edgesRT);
+          addRT(this.smaaPass.weightsRT);
+        }
+
+        if (this.shadowsEnabled && this.sunLight?.castShadow) {
+          const sw = this.sunLight.shadow?.mapSize?.width || 2048;
+          const sh = this.sunLight.shadow?.mapSize?.height || 2048;
+          fboBytes += sw * sh * 4;
+        }
+
+        const PMREM_TARGET_BYTES = 256 * 256 * 6 * 4;
+        const seenPmremTex = new Set();
+        if (this.fallbackEnvMap) {
+          seenPmremTex.add(this.fallbackEnvMap);
+          fboBytes += PMREM_TARGET_BYTES;
+        }
+        for (const skyEntry of this.skyPanoramaCache?.values?.() || []) {
+          if (skyEntry?.envTex && skyEntry.envTex !== skyEntry.bgTex && !seenPmremTex.has(skyEntry.envTex)) {
+            seenPmremTex.add(skyEntry.envTex);
+            fboBytes += PMREM_TARGET_BYTES;
+          }
+        }
+      }
+
+      const seenTexSources = new Set();
+      const visitTex = (tex) => {
+        if (!tex || tex.isRenderTargetTexture || tex.isPMREMTexture) return;
+        const dedupKey = tex.source || tex;
+        if (seenTexSources.has(dedupKey)) return;
+        seenTexSources.add(dedupKey);
+
+        const dims = tex.userData?.ibDimensions;
+        const srcData = tex.source?.data || tex.image;
+        const w = Number(dims?.width) || Number(srcData?.width) || 0;
+        const h = Number(dims?.height) || Number(srcData?.height) || 0;
+        if (w <= 0 || h <= 0) return;
+
+        const mipFactor = tex.generateMipmaps ? 4 / 3 : 1;
+        textureBytes += Math.round(w * h * 4 * mipFactor);
+
+        const isUnclosedBitmap =
+          (tex.userData?.ibBackedByImageBitmap === true && tex.userData?.ibBitmapClosed === false) ||
+          Boolean(srcData && !srcData._ibClosedBitmap && typeof srcData.close === "function");
+        if (isUnclosedBitmap) {
+          cpuImageBitmapBytes += w * h * 4;
+        }
+      };
+
+      for (const entry of this.texturePool?.entries?.values?.() || []) {
+        if (entry?.tex) visitTex(entry.tex);
+      }
+      for (const skyEntry of this.skyPanoramaCache?.values?.() || []) {
+        if (skyEntry?.bgTex) visitTex(skyEntry.bgTex);
+      }
+      for (const procTex of [
+        this._storeStormBgTex,
+        this._radialGlowTex,
+        this._streakLanceTex,
+        this._ribbonFeatherTex,
+        this._shockwaveRingTex,
+        this._coinGemTex,
+        this._rainRippleTex,
+        this._contactShadowTex,
+        _sharedWovenLinenNormalTex,
+        _sharedShieldFractureTex,
+      ]) {
+        visitTex(procTex);
+      }
+      for (const asset of this.assetCache?.values?.() || []) {
+        const tplScene = asset?.threeTemplate?.scene;
+        if (tplScene && typeof tplScene.traverse === "function") {
+          tplScene.traverse((obj) => {
+            if (!obj.isMesh) return;
+            const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+            for (const mat of mats) {
+              if (!mat) continue;
+              for (const t of [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap, mat.aoMap, mat.emissiveMap]) {
+                visitTex(t);
+              }
+            }
+          });
+        }
+      }
+
+      const seenGeoms = new Set();
+      const seenArrays = new Set();
+      const visitGeom = (geom) => {
+        if (!geom || geom.userData?._ibDisposed || seenGeoms.has(geom)) return;
+        seenGeoms.add(geom);
+        const idxArr = geom.index?.array;
+        if (idxArr && !seenArrays.has(idxArr)) {
+          seenArrays.add(idxArr);
+          geometryBytes += idxArr.byteLength || 0;
+        }
+        for (const attr of Object.values(geom.attributes || {})) {
+          const arr = attr?.array;
+          if (arr && !seenArrays.has(arr)) {
+            seenArrays.add(arr);
+            geometryBytes += arr.byteLength || 0;
+          }
+        }
+      };
+
+      for (const asset of this.assetCache?.values?.() || []) {
+        const tplScene = asset?.threeTemplate?.scene;
+        if (tplScene && typeof tplScene.traverse === "function") {
+          tplScene.traverse((obj) => {
+            if (obj.geometry) visitGeom(obj.geometry);
+          });
+        }
+      }
+      if (this.threeScene && typeof this.threeScene.traverse === "function") {
+        this.threeScene.traverse((obj) => {
+          if (obj.geometry) visitGeom(obj.geometry);
+        });
+      }
+    } else {
+      fboBytes += drawW * drawH * 8 + (this.shadowSize ? this.shadowSize * this.shadowSize * 4 : 0);
+    }
+
+    const poolStats = this.texturePool
+      ? this.texturePool.getStats()
+      : { uniqueTextures: 0, totalRefs: 0 };
+    const totalBytes = fboBytes + textureBytes + geometryBytes + cpuImageBitmapBytes;
+    const totalMB = Number((totalBytes / (1024 * 1024)).toFixed(3));
+    const totalDecimalMB = Number((totalBytes / 1_000_000).toFixed(3));
+
+    return {
+      fboBytes,
+      textureBytes,
+      geometryBytes,
+      cpuImageBitmapBytes,
+      totalBytes,
+      totalMB,
+      totalDecimalMB,
+      pooledUniqueTextures: poolStats.uniqueTextures,
+      totalPoolRefs: poolStats.totalRefs,
+      maxRenderPixels,
+    };
+  }
+
   getResourceTelemetry() {
     let activeArenaMeshes = 0;
     let activeActorMeshes = 0;
@@ -3282,7 +4440,6 @@ export class InfinityBladeRenderer {
         });
       };
 
-      // Pass 1: Skinned actors + their bone-attached equipment (`weapon`, `shield`, `offhand`, `helmet`)
       for (const inst of this.instances) {
         if (!inst || !(inst.parsed?.skins?.length > 0)) continue;
         if (inst._threeRoot) scanSubtree(inst._threeRoot, true);
@@ -3290,7 +4447,6 @@ export class InfinityBladeRenderer {
           if (att?.instance?._threeRoot) scanSubtree(att.instance._threeRoot, true);
         }
       }
-      // Pass 2: Arenas & grounded world props (`skins.length === 0`)
       for (const inst of this.instances) {
         if (!inst || inst.parsed?.skins?.length > 0) continue;
         if (inst._threeRoot) scanSubtree(inst._threeRoot, false);
@@ -3315,6 +4471,7 @@ export class InfinityBladeRenderer {
 
     const glMem = this.threeRenderer?.info?.memory || null;
     const glProgs = this.threeRenderer?.info?.programs || null;
+    const vramBreakdown = this.getVramByteBreakdown();
 
     return {
       activeArenaMeshes,
@@ -3326,61 +4483,74 @@ export class InfinityBladeRenderer {
       evictedAssetCount: this._evictedAssetCount || 0,
       activeRibbonMeshes: this._ribbonMeshes ? this._ribbonMeshes.size : 0,
       isMobileFastPath: Boolean(this.isMobileFastPath),
+      portraitPaused: Boolean(this.isPortraitPaused),
       contextLostCount: this._contextLostCount || 0,
+      contextRestoredCount: this._contextRestoredCount || 0,
+      vramBytes: vramBreakdown.totalBytes,
+      vramMB: vramBreakdown.totalMB,
+      vramBreakdown,
+      pooledUniqueTextures: vramBreakdown.pooledUniqueTextures,
+      cpuImageBitmapBytes: vramBreakdown.cpuImageBitmapBytes,
       webglGeometries: glMem ? glMem.geometries : 0,
       webglTextures: glMem ? glMem.textures : 0,
       webglPrograms: Array.isArray(glProgs) ? glProgs.length : 0,
     };
   }
 
-  /**
-   * Cycle 32 iPhone / iPad Safari VRAM & IOSurface ImageBitmap LRU Eviction:
-   * Disposes unreferenced arena `.glb`s, defeated Titan `.glb`s, defeated Titan equipment `.glb`s,
-   * and old room prop `.glb`s — including calling `ImageBitmap.close()` on embedded glTF textures —
-   * while `inUseAssets` strictly protects every live scene instance and its attached equipment!
-   * Keeps 50+ room Story marathons flat well below iOS Safari's ~380 MB Jetsam ceiling.
-   */
   evictUnusedAssets({
     maxCachedArenas = this.isMobileFastPath ? 0 : 4,
     maxCachedTitans = this.isMobileFastPath ? 0 : 5,
-    maxCachedEquipment = this.isMobileFastPath ? 4 : 18,
-    maxCachedProps = this.isMobileFastPath ? 2 : 8,
+    maxCachedCharacters = this.isMobileFastPath ? 0 : 6,
+    maxCachedEquipment = this.isMobileFastPath ? 0 : 18,
+    maxCachedProps = this.isMobileFastPath ? 0 : 8,
+    maxCachedOther = this.isMobileFastPath ? 0 : 8,
   } = {}) {
-    if (!this.assetCache || this.assetCache.size === 0) return 0;
+    if (!this.assetCache || this.assetCache.size === 0 || this._isContextLost) return 0;
 
-    // Collect every asset currently referenced by a live scene instance or its attached equipment
     const inUseAssets = new Set();
+    const inUseParsed = new Set();
     for (const inst of this.instances) {
       if (!inst) continue;
       if (inst._assetRef) inUseAssets.add(inst._assetRef);
+      if (inst.parsed) inUseParsed.add(inst.parsed);
       for (const att of inst.attachments?.values?.() || []) {
         if (att?.instance?._assetRef) inUseAssets.add(att.instance._assetRef);
+        if (att?.instance?.parsed) inUseParsed.add(att.instance.parsed);
       }
     }
 
     const unreferencedArenas = [];
     const unreferencedTitans = [];
+    const unreferencedCharacters = [];
     const unreferencedEquipment = [];
     const unreferencedProps = [];
+    const unreferencedOther = [];
     for (const [url, asset] of this.assetCache.entries()) {
-      if (!asset || inUseAssets.has(asset)) continue;
+      if (!asset || inUseAssets.has(asset) || (asset.parsed && inUseParsed.has(asset.parsed))) continue;
       const u = String(url || "");
+      if (u.includes("forge_shared_clips")) continue;
       if (u.includes("/arenas/")) {
         unreferencedArenas.push([url, asset]);
       } else if (u.includes("/titan_")) {
         unreferencedTitans.push([url, asset]);
+      } else if (u.includes("/characters/")) {
+        unreferencedCharacters.push([url, asset]);
       } else if (u.includes("/equipment/")) {
         unreferencedEquipment.push([url, asset]);
       } else if (u.includes("/props/")) {
         unreferencedProps.push([url, asset]);
+      } else {
+        unreferencedOther.push([url, asset]);
       }
     }
 
     const byOldestUse = (a, b) => (a[1]._lastUsedAt || 0) - (b[1]._lastUsedAt || 0);
     unreferencedArenas.sort(byOldestUse);
     unreferencedTitans.sort(byOldestUse);
+    unreferencedCharacters.sort(byOldestUse);
     unreferencedEquipment.sort(byOldestUse);
     unreferencedProps.sort(byOldestUse);
+    unreferencedOther.sort(byOldestUse);
 
     const toEvict = [];
     while (unreferencedArenas.length > Math.max(0, maxCachedArenas)) {
@@ -3389,19 +4559,26 @@ export class InfinityBladeRenderer {
     while (unreferencedTitans.length > Math.max(0, maxCachedTitans)) {
       toEvict.push(unreferencedTitans.shift());
     }
+    while (unreferencedCharacters.length > Math.max(0, maxCachedCharacters)) {
+      toEvict.push(unreferencedCharacters.shift());
+    }
     while (unreferencedEquipment.length > Math.max(0, maxCachedEquipment)) {
       toEvict.push(unreferencedEquipment.shift());
     }
     while (unreferencedProps.length > Math.max(0, maxCachedProps)) {
       toEvict.push(unreferencedProps.shift());
     }
+    while (unreferencedOther.length > Math.max(0, maxCachedOther)) {
+      toEvict.push(unreferencedOther.shift());
+    }
 
     let evicted = 0;
-    const disposedTexSet = new Set();
+    const disposedUnpooledTexSet = new Set();
     for (const [url, asset] of toEvict) {
       this.assetCache.delete(url);
       evicted += 1;
       this._evictedAssetCount = (this._evictedAssetCount || 0) + 1;
+      const pooledKeys = asset.threeTemplate?.pooledTextureKeys;
       const tplScene = asset.threeTemplate?.scene;
       if (tplScene && typeof tplScene.traverse === "function") {
         tplScene.traverse((obj) => {
@@ -3414,17 +4591,26 @@ export class InfinityBladeRenderer {
           for (const mat of mats) {
             if (!mat) continue;
             for (const tex of [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap, mat.aoMap, mat.emissiveMap]) {
-              if (tex && !disposedTexSet.has(tex) && tex !== _sharedWovenLinenNormalTex) {
-                disposedTexSet.add(tex);
-                try {
-                  tex.source?.data?.close?.();
-                } catch (_) {}
-                tex.dispose?.();
+              if (
+                tex &&
+                !tex.userData?.ibPooledKey &&
+                !disposedUnpooledTexSet.has(tex) &&
+                tex !== _sharedWovenLinenNormalTex &&
+                tex !== _sharedShieldFractureTex
+              ) {
+                disposedUnpooledTexSet.add(tex);
+                _closeAndDisposeTexture(tex);
               }
             }
             mat.dispose?.();
           }
         });
+      }
+      if (pooledKeys && this.texturePool) {
+        for (const key of pooledKeys) {
+          this.texturePool.release(key);
+        }
+        pooledKeys.clear();
       }
       if (asset.threeTemplate) {
         asset.threeTemplate.scene = null;
@@ -3478,11 +4664,6 @@ export class InfinityBladeRenderer {
     this.hologramMode = null;
   }
 
-  /**
-   * Cycle 15: Smoothly animates a 3D Wooden or Ornate Reliquary Chest opening (`0.58s` hinged unlatch
-   * tilt + pop lift) while firing `vfx.spawnLootFountain`, Aegis/Solar reliquary burst, and contact flash!
-   * Accepts a `GLTFInstance`, a `{ instance, position, id }` wrapper, or a string `propInstanceId` (`"chest_02"`).
-   */
   animatePropOpen(propInstanceId, propType = "wooden") {
     if (!this._activePropOpenAnims) this._activePropOpenAnims = new Map();
 
@@ -3611,18 +4792,15 @@ export class InfinityBladeRenderer {
       st.elapsed = Math.min(st.duration, st.elapsed + dt);
       const u = clamp(st.elapsed / st.duration, 0.0, 1.0);
       st.progress = u;
-      // Smooth elastic unlatch hop + backward hinge open tilt (`-0.36 rad` peak -> `-0.24 rad` settled open pose)
       const easeOut = 1.0 - Math.pow(1.0 - u, 3);
       const popBounce = Math.sin(u * Math.PI) * (1.0 - u * 0.45);
       st.liftY = 0.095 * popBounce + 0.025 * easeOut;
       st.lidTiltRad = -(0.24 * easeOut + 0.14 * popBounce);
 
-      // Compose X-axis hinge back-tilt onto baseRotation quaternion
       const halfTilt = st.lidTiltRad * 0.5;
       const sx = Math.sin(halfTilt);
       const cx = Math.cos(halfTilt);
       const [bx, by, bz, bw] = st.baseRotation;
-      // q_new = q_base * q_tiltX
       inst.rotation[0] = bw * sx + bx * cx;
       inst.rotation[1] = by * cx + bz * sx;
       inst.rotation[2] = bz * cx - by * sx;
@@ -3636,7 +4814,6 @@ export class InfinityBladeRenderer {
       inst.scale[2] = st.baseScale[2] * swell;
       Mat4.fromTRS(inst.modelMatrix, inst.position, inst.rotation, inst.scale);
 
-      // If chest has a dedicated lid child node, tilt it wide open (`-52 deg`) as well!
       if (inst._threeRoot && typeof inst._threeRoot.traverse === "function") {
         inst._threeRoot.traverse((child) => {
           const nm = String(child?.name || "").toLowerCase();
@@ -3777,7 +4954,6 @@ export class InfinityBladeRenderer {
               mat.needsUpdate = true;
             }
             if (isCritical || isShattered) {
-              // Critical `< 0.25` amber/crimson fracture warning pulse
               const sev = clamp((0.25 - ratio) / 0.25, 0.25, 1.0);
               if (mat.emissive) {
                 mat.emissive.setRGB(
@@ -3788,7 +4964,6 @@ export class InfinityBladeRenderer {
               }
               mat.emissiveIntensity = Math.max(baseEmInt, (0.95 + 0.85 * sev) * Math.max(0.55, pulseWave));
             } else {
-              // Damaged `0.25 <= hpRatio < 0.50` hairline stress-fracture pulse
               const dmg = clamp((0.50 - ratio) / 0.25, 0.15, 1.0);
               if (mat.emissive) {
                 if (isEnergy) {
@@ -3810,13 +4985,6 @@ export class InfinityBladeRenderer {
     return { shieldInst, shieldRoot, isEnergy };
   }
 
-  /**
-   * Dynamically modulates the 3D shield's battle-damage fractures & roughness (`hpRatio` in `[0..1]`):
-   *   - `hpRatio >= 0.50`: pristine repaired shield surface
-   *   - `0.25 <= hpRatio < 0.50`: glowing hairline stress-fracture emissive pulse + battle-scuff roughness shift
-   *   - `0.0 < hpRatio < 0.25`: critical amber/crimson fracture warning pulse
-   *   - transition `> 0.0 -> 0.0`: fires `vfx.spawnShieldShatterBurst(worldPos, isEnergy)` (`Cycle 09`)!
-   */
   setShieldDamageRatio(actorId = "siris", hpRatio = 1.0) {
     const ratio = clamp(Number.isFinite(hpRatio) ? hpRatio : 1.0, 0.0, 1.0);
     const stateKey = typeof actorId === "object" && actorId !== null ? actorId : String(actorId || "siris").toLowerCase();
@@ -3952,11 +5120,6 @@ export class InfinityBladeRenderer {
     });
   }
 
-  /**
-   * Cycle 17: Activates or clears a 3D Boss `<35%` Rage / Phase-2 Deathless Enrage Aura around `actorId`
-   * (`'titan'` by default) across 4 canonical palettes: `'RAGE_CRIMSON'`, `'HELIO_AEGIS'`, `'MECH_ARC'`, `'VOID_VIOLET'`.
-   * Cleanly restores materials and stops particle emission when `intensity <= 0` (`0` GPU leaks).
-   */
   setBossEnrageAura(actorId = "titan", intensity = 0.0, paletteType = "RAGE_CRIMSON") {
     if (!this._bossEnrageAuras) this._bossEnrageAuras = new Map();
     const clampedInt = clamp(Number.isFinite(intensity) ? intensity : 0.0, 0.0, 1.5);
@@ -4090,10 +5253,6 @@ export class InfinityBladeRenderer {
     };
   }
 
-  /**
-   * Cycle 23: Sets the Camera-Shake & Flash Reduced-Motion Accessibility scale (`1.0`, `0.5`, `0.0`).
-   * Passing `null` or `undefined` restores automatic OS `prefers-reduced-motion: reduce` detection.
-   */
   setReducedMotionScale(scale = null) {
     const prevScale = this.getReducedMotionScale();
     if (scale === null || scale === undefined || scale === "auto") {
@@ -4131,11 +5290,6 @@ export class InfinityBladeRenderer {
     return this._reducedMotionScale;
   }
 
-  /**
-   * Cycle 24: Mounts a lightweight (`144 <= 180` tris, pooled `ibSharedTemplate: true` geometries/materials)
-   * dark oiled-leather cross-baldric ring + hollow sheath + antiqued bronze scabbard throat/collar onto
-   * Siris's `ChestMount` aligned with the canonical `-2.52 rad` back-scabbard stow axis (`[-0.14, 0.28, -0.225]`).
-   */
   _ensureBackScabbardBracket(actorEntry = "player") {
     let inst = null;
     if (actorEntry && typeof actorEntry === "object") {
@@ -4234,10 +5388,6 @@ export class InfinityBladeRenderer {
     return inst._backScabbardGroup;
   }
 
-  /**
-   * Cycle 24: Returns live telemetry for Siris's diegetic 3D Back Scabbard Bracket on `ChestMount`,
-   * including stowed-in-throat alignment, persistent empty-scabbard combat visibility, and duplicate-weapon checks.
-   */
   getBackScabbardTelemetry(actorId = "player") {
     const inst = this._resolveActorForShieldDamage(actorId);
     if (!inst || !this.instances.has(inst)) {
@@ -4368,10 +5518,6 @@ export class InfinityBladeRenderer {
     };
   }
 
-  /**
-   * Cycle 20: Updates live 3D `RIG_D_GIANT` weapon stage (`'CLUB' -> 'PILLAR' -> 'UNARMED'`)
-   * during 2-stage weapon disarm breaks (`0` GPU leaks, instant visibility & stone-pillar heft sync).
-   */
   setTitanWeaponStage(stage = "CLUB", actorId = "titan") {
     const raw = String(stage || "CLUB").trim().toUpperCase();
     const normStage =
@@ -4409,10 +5555,6 @@ export class InfinityBladeRenderer {
     return this.titanWeaponStage || TITAN_WEAPON_STAGES.CLUB;
   }
 
-  /**
-   * Cycle 22: Configures 6-Element Sword-Slash Ribbon Tinting (`'FIRE' | 'ICE' | 'SHOCK' | 'POISON' | 'LIGHT' | 'DARK'`
-   * or `null` / `'DEFAULT'` forged steel-cyan) for active `pushBladeSample` weapon trails (`0` GPU leaks).
-   */
   setWeaponTrailElement(element = null) {
     const pal = resolveWeaponTrailElementPalette(element);
     this._weaponTrailElement = pal.id;
@@ -4424,10 +5566,6 @@ export class InfinityBladeRenderer {
     return this._weaponTrailElement || "DEFAULT";
   }
 
-  /**
-   * Cycle 25: Advances the `AdaptiveQualityGovernor` (`60+ fps` Thermal DPR Guard) with measured
-   * wall-clock `frameMs` and resizes display render targets cleanly when stepping down or up a DPR tier.
-   */
   stepAdaptiveQuality(frameMs) {
     if (!this._adaptiveQualityGovernor) {
       this._adaptiveQualityGovernor = new AdaptiveQualityGovernor(this.maxDpr || 2.0);
@@ -4447,15 +5585,6 @@ export class InfinityBladeRenderer {
     return this._adaptiveQualityGovernor.getTelemetry(devDpr);
   }
 
-  /**
-   * Cycle 29: Computes live world-space & actor-local sagittal spine posture telemetry across
-   * `pelvis -> spine_01 -> spine_02 -> spine_03 -> neck_01 -> head` (`#378` Section 2):
-   *  - `isStrictlyYMonotonic`: `pelvis.y < spine_01.y < spine_02.y < spine_03.y < neck_01.y < head.y`
-   *  - `sagittalKyphosisBowMeters`: max dorsal (`-Z`) thoracic/cervical hump deviation perpendicular
-   *    to the straight `pelvis -> head` chord in actor-local metric coordinates (`<= 0.038 * heightScale`)
-   *  - `isHeroicUpright`: strict upright knight/Titan posture lock (`true` on healthy upright poses,
-   *    `false` on dislocated neck/head rigs or hunched kyphotic spines).
-   */
   getActorSpinePostureTelemetry(actorId = "player") {
     const inst = this._resolveActorForShieldDamage(actorId);
     if (!inst || !inst.parsed) {
@@ -4581,7 +5710,6 @@ export class InfinityBladeRenderer {
       2.80
     );
 
-    // Compute sagittal straightness along `pelvis (y0, z0) -> head (y5, z5)` in actor-local metric frame (`+Y` up, `+Z` forward)
     const y0 = localSagittalPositions.pelvis[1];
     const z0 = localSagittalPositions.pelvis[2];
     const y5 = localSagittalPositions.head[1];
@@ -4595,7 +5723,6 @@ export class InfinityBladeRenderer {
     for (const midJoint of ["spine_01", "spine_02", "spine_03", "neck_01"]) {
       const yk = localSagittalPositions[midJoint][1];
       const zk = localSagittalPositions[midJoint][2];
-      // Positive when thoracic/cervical joint bows dorsally (`-Z`) behind the `pelvis -> head` chord!
       const signedDorsalBow = ((z0 - zk) * dy + (yk - y0) * dz) / chordLen;
       if (signedDorsalBow > sagittalKyphosisBowMeters) {
         sagittalKyphosisBowMeters = signedDorsalBow;
@@ -4640,10 +5767,6 @@ export class InfinityBladeRenderer {
       isHeroicUpright,
     };
   }
-
-  /* ------------------------------------------------------------------------ */
-  /* Shared Per-Frame Lighting, Contact Shadow & Dizzy Star State             */
-  /* ------------------------------------------------------------------------ */
 
   _updatePointLightsAndContacts() {
     const z = this.activeZone;
@@ -4716,14 +5839,6 @@ export class InfinityBladeRenderer {
     return effectiveZone;
   }
 
-  /* ------------------------------------------------------------------------ */
-  /* Three.js 0.187.0 Per-Frame Scene Sync & Composer Render                  */
-  /* ------------------------------------------------------------------------ */
-
-  /**
-   * Advances distant storm-horizon sheet lightning (`ZONE_A` & `ZONE_STORE_STORM` every 9–15s).
-   * Returns normalized `[0..1]` double-flicker intensity (scaled by `+0.35` in `_syncThreeSceneAndRender`).
-   */
   _stepStormLightning(rawDt, zoneId) {
     const motionScale = typeof this.getReducedMotionScale === "function" ? this.getReducedMotionScale() : (this._reducedMotionScale ?? 1.0);
     if (motionScale <= 1e-4) {
@@ -4780,11 +5895,6 @@ export class InfinityBladeRenderer {
     return this.stormLightningPulse;
   }
 
-  /**
-   * Cycle 18: Switches the 3D Store / Inventory portrait camera between `'HERO'` (waist/mid-thigh-up
-   * `gold_03` portrait framing `targetY = +1.22m`, `dist = 1.94m`, `fov = 32.5°`) and `'FULL_BODY'`
-   * (`targetY = +1.06m`, `dist = 2.68m`, `fov = 38.0°`).
-   */
   setStoreZoomMode(mode = "HERO") {
     const raw = String(mode || "HERO").trim().toUpperCase();
     const normMode =
@@ -4818,7 +5928,6 @@ export class InfinityBladeRenderer {
       (Boolean(atmo.heightenedEclipseLightning) && effectiveZone.id === "ZONE_C");
     const stormBoost = isStormZone ? clamp(this.stormLightningPulse || 0.0, 0.0, 1.0) * 0.35 : 0.0;
 
-    // 1. Sync CameraChoreographer -> THREE.PerspectiveCamera (+ Cycle 18 Store HERO / FULL_BODY zoom framing!)
     if (isStorePortrait && this._storeZoomProfile) {
       const zp = this._storeZoomProfile;
       const pRoot = this.camera.playerRoot;
@@ -4851,7 +5960,6 @@ export class InfinityBladeRenderer {
     this.threeCamera.updateProjectionMatrix();
     this.threeCamera.updateMatrixWorld();
 
-    // 2. Sync Equirectangular AI Panorama Skybox + PMREM Environment IBL (+ Cycle 19 Edge-to-Edge Store Storm Clouds!)
     const panoUri = isStorePortrait
       ? "procedural://store_storm_clouds"
       : ZONE_SKY_PANORAMAS[effectiveZone.id] || ZONE_SKY_PANORAMAS.ZONE_A;
@@ -4886,7 +5994,6 @@ export class InfinityBladeRenderer {
     );
     this.threeScene.fog.density = isStorePortrait ? 0.0015 : atmo.fogDensity;
 
-    // 3. Sync Sun Shadow Light (dynamic ±4.8m tight duel ortho frustum = 4.7mm texel density), Studio Fill, Hemisphere & Rim
     const center = Vec3.lerp(Vec3.create(), this.camera.playerRoot, this.camera.titanRoot, 0.5);
     const isColonnadeSunset = this._activeNodeId === "NODE_03B" && effectiveZone.id === "ZONE_A";
     const rawSunDir = isStorePortrait
@@ -4907,7 +6014,6 @@ export class InfinityBladeRenderer {
     }
 
     if (isStorePortrait) {
-      // Balanced 3-Point Studio Portrait Rig (`gold_03`): crisp bevel sheen on dark gunmetal armors without clipping gold/silver
       const pRoot = this.camera.playerRoot;
       this.sunLight.position.set(pRoot[0] + 2.4, pRoot[1] + 2.6, pRoot[2] + 2.9);
       this.sunLight.target.position.set(pRoot[0], pRoot[1] + 1.05, pRoot[2]);
@@ -4951,7 +6057,6 @@ export class InfinityBladeRenderer {
       );
       this.hemiLight.groundColor.setRGB(atmo.hemiGroundRGB[0], atmo.hemiGroundRGB[1], atmo.hemiGroundRGB[2]);
 
-      // Rim light positioned opposite camera/sun behind actors for crisp silhouette highlight (+0.35 storm lightning boost!)
       this.rimDirLight.position.set(center[0] - sd[0] * 9, center[1] + 2.8, center[2] - sd[2] * 9);
       this.rimDirLight.target.position.set(center[0], center[1] + 1.2, center[2]);
       this.rimDirLight.target.updateMatrixWorld();
@@ -4991,7 +6096,6 @@ export class InfinityBladeRenderer {
       this.flashPointLight.visible = false;
     }
 
-    // 4. Sync Character/Arena Instances, AnimationMixers & Bone-Attached Weapons/Shields/Helmets
     for (const inst of this.instances) {
       const rootObj = this._ensureThreeObjectForInstance(inst);
       if (!rootObj) continue;
@@ -5009,7 +6113,6 @@ export class InfinityBladeRenderer {
         inst._threeMixer.update(scaledDt);
       }
 
-      // Cycle 24: Mount Siris's persistent 3D Back Scabbard Throat/Baldric Bracket on `ChestMount`!
       if (isSkinnedActor) {
         const roleLower = String(inst.actorId || inst.role || "").toLowerCase();
         const urlLower = String(inst._assetRef?.url || "").toLowerCase();
@@ -5025,12 +6128,8 @@ export class InfinityBladeRenderer {
         }
       }
 
-      // Update actor skeleton world matrices BEFORE attachment sync so `targetBoneObj.matrixWorld`
-      // is exact for smooth world-space socket transfers (`ChestMount <-> WeaponMountR/ShieldMountL`)!
       rootObj.updateMatrixWorld(true);
 
-      // Sync modular equipment (`weapon` -> `WeaponMountR`, `shield` -> `ShieldMountL`, `offhand` -> `OffhandMountL`,
-      // `helmet` -> `HeadMount`, or `ChestMount` back-stow!) directly onto Three.js mount nodes!
       const activeAttachedRoots = new Set();
       for (const att of inst.attachments.values()) {
         const childRoot = this._syncThreeAttachmentForInstance(inst, rootObj, att);
@@ -5040,7 +6139,6 @@ export class InfinityBladeRenderer {
         }
       }
 
-      // Detach any previously attached equipment that was unequipped/disarmed/replaced
       if (inst._prevAttachedRoots) {
         for (const oldRoot of inst._prevAttachedRoots) {
           if (!activeAttachedRoots.has(oldRoot)) {
@@ -5053,7 +6151,6 @@ export class InfinityBladeRenderer {
       inst._threeWorldSynced = true;
     }
 
-    // 5. Foot Contact Shadow Blobs (yaw-aligned dual-boot AO discs scaled per fighter rig)
     for (let s = 0; s < 2; s++) {
       const fy = this._footPosFlat[s * 3 + 1];
       const blob = this.contactShadowBlobs[s];
@@ -5068,7 +6165,6 @@ export class InfinityBladeRenderer {
       }
     }
 
-    // 6. 3D Orbiting Golden Dizzy Stars + Halo (`step_361_shot_4`)
     if (this.vfx.dizzyStars.active) {
       this.dizzyGroup.visible = true;
       const dc = this.vfx.dizzyStars.center;
@@ -5084,10 +6180,8 @@ export class InfinityBladeRenderer {
       this.dizzyGroup.visible = false;
     }
 
-    // 7. Dynamic 120Hz Sword Slash Ribbons + Radial Parry Lance Streaks & Hit Particles
     this._syncThreeSlashRibbonsAndParticles();
 
-    // 8. Ending B/C 3D Holograms (polygon god-rays kept strictly hidden)
     this.godRayGroup.visible = false;
     if (this.hologramMode) {
       this.holoGroup.visible = true;
@@ -5125,7 +6219,6 @@ export class InfinityBladeRenderer {
       this.holoGroup.visible = false;
     }
 
-    // 9. Sync PostFX Bloom Threshold/Strength & Render (Full Composer on Desktop; Direct Backbuffer MSAA on Mobile!)
     if (this._isContextLost) {
       return;
     }
@@ -5145,7 +6238,6 @@ export class InfinityBladeRenderer {
   }
 
   _syncThreeSlashRibbonsAndParticles() {
-    // Update active Sword Slash Ribbons (pruning expired dynamic trail keys when > 8 to prevent unbounded map growth)
     for (const [id, mesh] of this._ribbonMeshes.entries()) {
       if (!this.vfx.trails.has(id)) {
         if (this._ribbonMeshes.size > 8) {
@@ -5213,7 +6305,6 @@ export class InfinityBladeRenderer {
         const p = pts[i];
         const age01 = clamp(p.age, 0.0, 1.0);
         const headTaper = Math.min(1.0, (1.0 - age01) * 10.0);
-        // Smooth tail width taper (`base` pulls smoothly toward `tip` as `age -> 1.0`) + smooth alpha decay
         const widthTaper = clamp(widthScale * Math.pow(Math.max(0.0, 1.0 - age01 * 0.82), 0.55) * (0.45 + 0.55 * headTaper), 0.12, 1.25);
         const bx = p.tip[0] + (p.base[0] - p.tip[0]) * widthTaper;
         const by = p.tip[1] + (p.base[1] - p.tip[1]) * widthTaper;
@@ -5233,7 +6324,6 @@ export class InfinityBladeRenderer {
       if (uvAttr) uvAttr.needsUpdate = true;
     }
 
-    // Update Expanding Ground Shockwave Rings (`y = 0.03m`)
     if (this._shockwavePool) {
       const waves = this.vfx.shockwaves || [];
       for (let i = 0; i < this._shockwavePool.length; i++) {
@@ -5254,7 +6344,6 @@ export class InfinityBladeRenderer {
       }
     }
 
-    // Cycle 16: Sync Exterior Rainwater Puddle Drop-Ripples (`y = 0.015m`, capped `<= 10`)
     if (this._rainRipplePool) {
       const ripples = this.vfx.rainRipples || [];
       for (let i = 0; i < this._rainRipplePool.length; i++) {
@@ -5276,7 +6365,6 @@ export class InfinityBladeRenderer {
       }
     }
 
-    // Update 3D Spell Cast Constructs (`shock` zig-zag arc-lightning, `light` solar pillar, `shield` hex ward, `dark`/`fire` spheres)
     if (this._spellArcPool) {
       for (const ln of this._spellArcPool) ln.visible = false;
       if (this._spellPillarMesh) this._spellPillarMesh.visible = false;
@@ -5358,7 +6446,6 @@ export class InfinityBladeRenderer {
       }
     }
 
-    // Update Radial Parry Streaks, Rising Brazier Embers & Hit Sparks Pool
     const parts = this.vfx.particles;
     const activeCount = Math.min(parts.length, this._sparkPool.length);
     for (let i = 0; i < this._sparkPool.length; i++) {
@@ -5444,10 +6531,6 @@ export class InfinityBladeRenderer {
       sm.material.opacity = clamp(p.alpha * fadeEnv, 0, 1);
     }
   }
-
-  /* ------------------------------------------------------------------------ */
-  /* Fallback Mock-WebGL2 Render Passes                                       */
-  /* ------------------------------------------------------------------------ */
 
   _collectVisibleInstances() {
     const out = [];
@@ -5671,10 +6754,6 @@ export class InfinityBladeRenderer {
     gl.depthMask(true);
     gl.enable(gl.CULL_FACE);
   }
-
-  /* ------------------------------------------------------------------------ */
-  /* Master Frame Step (`renderFrame(rawDt)`)                                 */
-  /* ------------------------------------------------------------------------ */
 
   renderFrame(rawDt) {
     const motionScale = typeof this.getReducedMotionScale === "function" ? this.getReducedMotionScale() : (this._reducedMotionScale ?? 1.0);

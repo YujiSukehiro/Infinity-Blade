@@ -1,25 +1,12 @@
-/**
- * On-Device Persistent Game Asset Store (`public/js/engine/device_asset_store.js`)
- * ================================================================================
- * Downloads and persists 100% of Infinity Blade's ~383 MiB asset pack (`arenas`, `characters`,
- * `equipment`, `props`, `textures`, `audio`, `ui`, `data`) directly onto the device's persistent
- * flash storage via `IndexedDB` (`ib_device_asset_pack_v1`).
- *
- * Why `IndexedDB` + `DeviceAssetStore` instead of relying on HTTP streaming or `ServiceWorker` alone:
- *   1. Works on 100% of iPhone / iPad contexts — including plain `http://<LAN-IP>:8090` where iOS Safari
- *      disables `ServiceWorker` and `CacheStorage` (`isSecureContext === false`), as well as HTTPS `:8443`,
- *      Home-Screen Web Apps, and native `WKWebView`.
- *   2. Automatically detects native Xcode `ibapp://` / `file://` app bundles and avoids duplicating storage.
- *   3. Once installed, every `.glb`, `.m4a`, `.webp`, and `.png` loads from local flash in ~1-3ms with
- *      ZERO runtime Wi-Fi traffic, ZERO network stalls, and incremental SHA-256 delta updates if rebuilt.
- */
 
 const DB_NAME = "ib_device_asset_pack_v1";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
+const STORE_ASSETS = "assets";
 const STORE_BLOBS = "blobs";
 const STORE_META = "meta";
 const META_KEY = "install_state_v1";
 const MANIFEST_URL = "assets/asset_manifest.json";
+const MANIFEST_FETCH_TIMEOUT_MS = 1600;
 
 export function normalizeAssetPath(rawUrl) {
   if (!rawUrl || typeof rawUrl !== "string") return "";
@@ -33,7 +20,6 @@ export function normalizeAssetPath(rawUrl) {
       s = parsed.pathname || "";
     }
   } catch {
-    // Keep relative path as-is
   }
   const qIdx = s.indexOf("?");
   if (qIdx >= 0) s = s.slice(0, qIdx);
@@ -47,6 +33,36 @@ export function normalizeAssetPath(rawUrl) {
   return s;
 }
 
+function inferImageMime(normPath, recMime) {
+  if (recMime && typeof recMime === "string" && recMime !== "application/octet-stream") {
+    return recMime;
+  }
+  const lower = String(normPath || "").toLowerCase();
+  if (lower.endsWith(".webp")) return "image/webp";
+  if (lower.endsWith(".png")) return "image/png";
+  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+  if (lower.endsWith(".svg")) return "image/svg+xml";
+  return "application/octet-stream";
+}
+
+function extractArrayBuffer(data) {
+  if (!data) return null;
+  if (data instanceof ArrayBuffer) {
+    return data.byteLength > 0 ? data : null;
+  }
+  if (Object.prototype.toString.call(data) === "[object ArrayBuffer]") {
+    return data.byteLength > 0 ? data : null;
+  }
+  if (
+    ArrayBuffer.isView(data) ||
+    (data.buffer && typeof data.byteOffset === "number" && typeof data.byteLength === "number")
+  ) {
+    if (data.byteLength <= 0) return null;
+    return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+  }
+  return null;
+}
+
 export class DeviceAssetStore {
   constructor() {
     this.db = null;
@@ -58,7 +74,9 @@ export class DeviceAssetStore {
       typeof globalThis.location !== "undefined" &&
         (globalThis.location.protocol === "ibapp:" || globalThis.location.protocol === "file:")
     );
-    this.objectUrlCache = new Map(); // normalizedPath -> blob:... URL (for synchronous <img> & sky textures)
+    this.objectUrlCache = new Map(); // Zero-pinned-Blob invariant: stays empty (`size === 0`)
+    this._pendingImageBinds = [];
+    this._imageBatchScheduled = false;
     this._installInFlight = null;
     this.telemetry = {
       deviceHits: 0,
@@ -71,6 +89,21 @@ export class DeviceAssetStore {
 
   get hasIndexedDB() {
     return Boolean(!this.isNativeBundle && typeof globalThis.indexedDB !== "undefined" && globalThis.indexedDB);
+  }
+
+  get isServiceWorkerControlled() {
+    return Boolean(globalThis.navigator?.serviceWorker?.controller);
+  }
+
+  isAssetInstalled(rawUrl) {
+    const norm = normalizeAssetPath(rawUrl);
+    if (!norm) return false;
+    if (this.isNativeBundle) return true;
+    return Boolean(
+      this.installedHashes &&
+        Object.prototype.hasOwnProperty.call(this.installedHashes, norm) &&
+        this.installedHashes[norm]
+    );
   }
 
   async init() {
@@ -89,7 +122,6 @@ export class DeviceAssetStore {
         globalThis.navigator.storage.persist().catch(() => {});
       }
     } catch {
-      // Ignore storage persistence permission errors
     }
 
     try {
@@ -97,6 +129,9 @@ export class DeviceAssetStore {
         const req = globalThis.indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = () => {
           const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_ASSETS)) {
+            db.createObjectStore(STORE_ASSETS, { keyPath: "path" });
+          }
           if (!db.objectStoreNames.contains(STORE_BLOBS)) {
             db.createObjectStore(STORE_BLOBS, { keyPath: "path" });
           }
@@ -104,15 +139,33 @@ export class DeviceAssetStore {
             db.createObjectStore(STORE_META, { keyPath: "key" });
           }
         };
-        req.onsuccess = () => resolve(req.result);
+        req.onsuccess = () => {
+          const db = req.result;
+          if (db) {
+            db.onversionchange = () => {
+              try {
+                db.close();
+              } catch {
+              }
+              this.db = null;
+              this._initPromise = null;
+            };
+            db.onclose = () => {
+              this.db = null;
+              this._initPromise = null;
+            };
+          }
+          resolve(db);
+        };
         req.onerror = () => reject(req.error || new Error("IndexedDB open failed"));
       });
 
       const savedMeta = await this._idbGet(STORE_META, META_KEY);
       if (savedMeta && typeof savedMeta === "object") {
-        this.installedHashes = savedMeta.installedHashes && typeof savedMeta.installedHashes === "object"
-          ? { ...savedMeta.installedHashes }
-          : {};
+        this.installedHashes =
+          savedMeta.installedHashes && typeof savedMeta.installedHashes === "object"
+            ? { ...savedMeta.installedHashes }
+            : {};
         this.manifest = savedMeta.manifest || null;
       }
     } catch (err) {
@@ -120,21 +173,44 @@ export class DeviceAssetStore {
       this.telemetry.lastInstallError = String(err?.message || err);
     }
 
-    // Fetch latest manifest when online (falls back cleanly to cached manifest in IndexedDB when offline!)
     await this.refreshManifest();
-
-    // Pre-hydrate synchronous `blob:` URLs for UI icons (~2.6 MB) & sky panoramas if already installed on device
-    if (this.db && Object.keys(this.installedHashes).length > 0) {
-      await this._hydrateUiAndSkyBlobUrls();
-    }
 
     return this.getStatus();
   }
 
   async refreshManifest() {
     if (typeof globalThis.fetch !== "function") return this.manifest;
+    const AbortCtor = globalThis.AbortController;
+    const setTimer = globalThis.setTimeout;
+    const clearTimer = globalThis.clearTimeout;
+    const controller = typeof AbortCtor === "function" ? new AbortCtor() : null;
+    let timer = null;
+
     try {
-      const resp = await fetch(MANIFEST_URL, { cache: "no-cache" });
+      const fetchInit = controller
+        ? { cache: "no-cache", signal: controller.signal }
+        : { cache: "no-cache" };
+      const fetchPromise = fetch(MANIFEST_URL, fetchInit);
+      fetchPromise.catch(() => {});
+
+      const resp =
+        typeof setTimer === "function"
+          ? await Promise.race([
+              fetchPromise,
+              new Promise((_, reject) => {
+                timer = setTimer(() => {
+                  try {
+                    controller?.abort();
+                  } catch {
+                  }
+                  const err = new Error("Manifest fetch timed out");
+                  err.name = "AbortError";
+                  reject(err);
+                }, MANIFEST_FETCH_TIMEOUT_MS);
+              }),
+            ])
+          : await fetchPromise;
+
       if (resp && resp.ok) {
         const fresh = await resp.json();
         if (fresh && Array.isArray(fresh.files)) {
@@ -143,7 +219,10 @@ export class DeviceAssetStore {
         }
       }
     } catch {
-      // Offline mode: keep cached `this.manifest` from IndexedDB!
+    } finally {
+      if (timer !== null && typeof clearTimer === "function") {
+        clearTimer(timer);
+      }
     }
     this._recomputeInstalledBytes();
     return this.manifest;
@@ -168,6 +247,8 @@ export class DeviceAssetStore {
       return {
         supported: true,
         isNativeBundle: true,
+        swControlled: this.isServiceWorkerControlled,
+        pinnedBlobCount: this.objectUrlCache.size,
         isFullyInstalled: true,
         installedFiles: this.manifest?.totalFiles || 0,
         totalFiles: this.manifest?.totalFiles || 0,
@@ -198,6 +279,8 @@ export class DeviceAssetStore {
     return {
       supported: Boolean(this.db),
       isNativeBundle: false,
+      swControlled: this.isServiceWorkerControlled,
+      pinnedBlobCount: this.objectUrlCache.size,
       isFullyInstalled,
       installedFiles,
       totalFiles,
@@ -210,35 +293,183 @@ export class DeviceAssetStore {
     };
   }
 
-  /**
-   * Synchronous resolver for `<img src="...">` (Shop Icons, Title Logo) & Three.js `TextureLoader`:
-   * Returns a pre-hydrated local `blob:` URL when on-device, or the original path otherwise.
-   */
   resolveAssetUrlSync(rawUrl) {
     const norm = normalizeAssetPath(rawUrl);
     if (norm && this.objectUrlCache.has(norm)) {
       this.telemetry.deviceHits += 1;
       return this.objectUrlCache.get(norm);
     }
+    if (norm && this.isServiceWorkerControlled && this.isAssetInstalled(norm)) {
+      this.telemetry.deviceHits += 1;
+    }
     return rawUrl;
   }
 
-  /**
-   * Reads a binary asset (`ArrayBuffer`) from on-device `IndexedDB` first (~1-3ms, 0 network bytes!),
-   * falling back to `fetch()` only if not yet installed on device (and caching it on-device when fetched).
-   */
+  bindImageElement(imgEl, rawUrl) {
+    if (!imgEl || !rawUrl) return;
+    const norm = normalizeAssetPath(rawUrl);
+    imgEl._ibBoundAssetPath = norm;
+
+    const canCreateRevocableBlob =
+      typeof Blob !== "undefined" &&
+      typeof URL !== "undefined" &&
+      typeof URL.createObjectURL === "function" &&
+      typeof URL.revokeObjectURL === "function" &&
+      typeof imgEl.addEventListener === "function";
+
+    if (
+      this.isServiceWorkerControlled ||
+      !this.db ||
+      !norm ||
+      !this.isAssetInstalled(norm) ||
+      !canCreateRevocableBlob
+    ) {
+      imgEl.src = this.resolveAssetUrlSync(rawUrl);
+      return;
+    }
+
+    this._pendingImageBinds.push({ imgEl, rawUrl, norm });
+    if (!this._imageBatchScheduled) {
+      this._imageBatchScheduled = true;
+      const schedule =
+        typeof queueMicrotask === "function"
+          ? queueMicrotask
+          : (fn) => Promise.resolve().then(fn);
+      schedule(() => {
+        this._flushImageBindBatch();
+      });
+    }
+  }
+
+  _flushImageBindBatch() {
+    const batch = this._pendingImageBinds;
+    this._pendingImageBinds = [];
+    this._imageBatchScheduled = false;
+    if (!batch.length) return;
+
+    if (!this.db || this.isServiceWorkerControlled) {
+      for (const item of batch) {
+        if (item.imgEl._ibBoundAssetPath === item.norm) {
+          item.imgEl.src = this.resolveAssetUrlSync(item.rawUrl);
+        }
+      }
+      return;
+    }
+
+    const storeNames = this._getReadableAssetStores();
+    if (storeNames.length === 0) {
+      for (const item of batch) {
+        if (item.imgEl._ibBoundAssetPath === item.norm) {
+          item.imgEl.src = item.rawUrl;
+        }
+      }
+      return;
+    }
+
+    let tx;
+    try {
+      tx = this.db.transaction(storeNames.length === 1 ? storeNames[0] : storeNames, "readonly");
+    } catch {
+      for (const item of batch) {
+        if (item.imgEl._ibBoundAssetPath === item.norm) {
+          item.imgEl.src = item.rawUrl;
+        }
+      }
+      return;
+    }
+
+    const hasAssets = storeNames.includes(STORE_ASSETS);
+    const hasBlobs = storeNames.includes(STORE_BLOBS);
+
+    const byNorm = new Map();
+    for (const item of batch) {
+      let list = byNorm.get(item.norm);
+      if (!list) {
+        list = [];
+        byNorm.set(item.norm, list);
+      }
+      list.push(item);
+    }
+
+    for (const [norm, targets] of byNorm.entries()) {
+      const deliver = (rec) => {
+        const ab = rec ? extractArrayBuffer(rec.data) : null;
+        if (!ab) {
+          for (const t of targets) {
+            if (t.imgEl._ibBoundAssetPath === norm) {
+              t.imgEl.src = t.rawUrl;
+            }
+          }
+          return;
+        }
+        const mime = inferImageMime(norm, rec.mime);
+        for (const t of targets) {
+          if (t.imgEl._ibBoundAssetPath !== norm) continue;
+          const blobUrl = URL.createObjectURL(new Blob([ab], { type: mime }));
+          this.telemetry.deviceHits += 1;
+          this.telemetry.bytesReadFromDevice += ab.byteLength;
+          let revoked = false;
+          const revokeOnce = () => {
+            if (revoked) return;
+            revoked = true;
+            try {
+              URL.revokeObjectURL(blobUrl);
+            } catch {
+            }
+          };
+          t.imgEl.addEventListener("load", revokeOnce, { once: true });
+          t.imgEl.addEventListener("error", revokeOnce, { once: true });
+          t.imgEl.src = blobUrl;
+        }
+      };
+
+      const queryBlobs = () => {
+        if (!hasBlobs) {
+          deliver(null);
+          return;
+        }
+        try {
+          const req = tx.objectStore(STORE_BLOBS).get(norm);
+          req.onsuccess = () => deliver(req.result || null);
+          req.onerror = () => deliver(null);
+        } catch {
+          deliver(null);
+        }
+      };
+
+      if (hasAssets) {
+        try {
+          const req = tx.objectStore(STORE_ASSETS).get(norm);
+          req.onsuccess = () => {
+            const res = req.result;
+            if (res && extractArrayBuffer(res.data)) {
+              deliver(res);
+            } else {
+              queryBlobs();
+            }
+          };
+          req.onerror = () => queryBlobs();
+        } catch {
+          queryBlobs();
+        }
+      } else {
+        queryBlobs();
+      }
+    }
+  }
+
   async fetchArrayBuffer(rawUrl) {
     const norm = normalizeAssetPath(rawUrl);
     if (this.db && norm.startsWith("assets/")) {
       try {
-        const rec = await this._idbGet(STORE_BLOBS, norm);
-        if (rec && rec.data instanceof ArrayBuffer && rec.data.byteLength > 0) {
+        const rec = await this._idbGetAsset(norm);
+        const ab = rec ? extractArrayBuffer(rec.data) : null;
+        if (ab) {
           this.telemetry.deviceHits += 1;
-          this.telemetry.bytesReadFromDevice += rec.data.byteLength;
-          return rec.data;
+          this.telemetry.bytesReadFromDevice += ab.byteLength;
+          return ab;
         }
       } catch {
-        // Fall through to network fetch if IDB read fails
       }
     }
 
@@ -252,11 +483,11 @@ export class DeviceAssetStore {
     const ab = await resp.arrayBuffer();
     this.telemetry.networkFetches += 1;
 
-    // Opportunistically persist into IndexedDB so this file never streams over Wi-Fi again!
     if (this.db && norm.startsWith("assets/") && ab.byteLength > 0) {
       const manifestEntry = this.manifest?.files?.find((f) => f.path === norm);
       const cloneForStore = ab.slice(0);
-      this._idbPut(STORE_BLOBS, {
+      const targetStore = this._getWritableAssetStore();
+      this._idbPut(targetStore, {
         path: norm,
         hash: manifestEntry?.hash || " opportunistic",
         bytes: cloneForStore.byteLength,
@@ -274,11 +505,6 @@ export class DeviceAssetStore {
     return ab;
   }
 
-  /**
-   * Downloads and installs 100% of missing/updated game assets (~383 MiB) onto the device in parallel
-   * (`concurrency = 8` over HTTP/1.1 Keep-Alive), persisting progress incrementally so interrupted
-   * installs resume instantaneously without re-downloading completed files.
-   */
   async installFullPack({ concurrency = 4, onProgress = null } = {}) {
     await this.init();
     if (this.isNativeBundle) {
@@ -344,7 +570,6 @@ export class DeviceAssetStore {
         };
 
         if (missing.length === 0) {
-          await this._hydrateUiAndSkyBlobUrls();
           emit("COMPLETE", "", true);
           return this.getStatus();
         }
@@ -399,6 +624,7 @@ export class DeviceAssetStore {
 
         let cursor = 0;
         let unsavedCount = 0;
+        const targetStore = this._getWritableAssetStore();
 
         const runWorker = async (workerIdx) => {
           while (cursor < missing.length) {
@@ -415,21 +641,13 @@ export class DeviceAssetStore {
             }
             inFlightByWorker[workerIdx] = 0;
 
-            await this._idbPut(STORE_BLOBS, {
+            await this._idbPut(targetStore, {
               path: entry.path,
               hash: entry.hash,
               bytes: ab.byteLength,
               mime: entry.mime || "application/octet-stream",
               data: ab,
             });
-
-            if (
-              (entry.path.startsWith("assets/ui/") || entry.path.startsWith("assets/textures/")) &&
-              typeof URL !== "undefined" &&
-              typeof URL.createObjectURL === "function"
-            ) {
-              this._cacheBlobUrl(entry.path, ab, entry.mime);
-            }
 
             this.installedHashes[entry.path] = entry.hash;
             this.telemetry.bytesDownloadedToDevice += ab.byteLength;
@@ -447,7 +665,6 @@ export class DeviceAssetStore {
 
         await Promise.all(Array.from({ length: workerCount }, (_, wIdx) => runWorker(wIdx)));
         await this._saveMeta();
-        await this._hydrateUiAndSkyBlobUrls();
         emit("COMPLETE", "", true);
         return this.getStatus();
       } catch (err) {
@@ -461,38 +678,51 @@ export class DeviceAssetStore {
     return this._installInFlight;
   }
 
-  _cacheBlobUrl(normPath, arrayBuf, mime = "application/octet-stream") {
-    if (typeof Blob === "undefined" || typeof URL === "undefined" || typeof URL.createObjectURL !== "function") {
-      return null;
-    }
-    const prev = this.objectUrlCache.get(normPath);
-    if (prev) return prev;
-    const blobUrl = URL.createObjectURL(new Blob([arrayBuf], { type: mime }));
-    this.objectUrlCache.set(normPath, blobUrl);
-    return blobUrl;
+  _getReadableAssetStores() {
+    if (!this.db || !this.db.objectStoreNames) return [];
+    const stores = [];
+    if (this.db.objectStoreNames.contains(STORE_ASSETS)) stores.push(STORE_ASSETS);
+    if (this.db.objectStoreNames.contains(STORE_BLOBS)) stores.push(STORE_BLOBS);
+    return stores;
   }
 
-  async _hydrateUiAndSkyBlobUrls() {
-    if (!this.db || !this.manifest || !Array.isArray(this.manifest.files)) return;
-    if (typeof Blob === "undefined" || typeof URL === "undefined" || typeof URL.createObjectURL !== "function") return;
-    const targets = this.manifest.files.filter(
-      (f) =>
-        (f.path.startsWith("assets/ui/") || f.path.startsWith("assets/textures/")) &&
-        this.installedHashes[f.path] === f.hash &&
-        !this.objectUrlCache.has(f.path)
-    );
-    await Promise.all(
-      targets.map(async (f) => {
-        try {
-          const rec = await this._idbGet(STORE_BLOBS, f.path);
-          if (rec?.data instanceof ArrayBuffer) {
-            this._cacheBlobUrl(f.path, rec.data, f.mime);
+  _getWritableAssetStore() {
+    if (this.db?.objectStoreNames?.contains(STORE_ASSETS)) return STORE_ASSETS;
+    return STORE_BLOBS;
+  }
+
+  _idbGetAsset(normPath) {
+    return new Promise((resolve, reject) => {
+      if (!this.db) return resolve(null);
+      const stores = this._getReadableAssetStores();
+      if (stores.length === 0) return resolve(null);
+
+      const tx = this.db.transaction(stores.length === 1 ? stores[0] : stores, "readonly");
+      const hasAssets = stores.includes(STORE_ASSETS);
+      const hasBlobs = stores.includes(STORE_BLOBS);
+
+      const queryBlobs = () => {
+        if (!hasBlobs) return resolve(null);
+        const blobReq = tx.objectStore(STORE_BLOBS).get(normPath);
+        blobReq.onsuccess = () => resolve(blobReq.result || null);
+        blobReq.onerror = () => reject(blobReq.error);
+      };
+
+      if (hasAssets) {
+        const assetReq = tx.objectStore(STORE_ASSETS).get(normPath);
+        assetReq.onsuccess = () => {
+          const hit = assetReq.result;
+          if (hit && extractArrayBuffer(hit.data)) {
+            resolve(hit);
+          } else {
+            queryBlobs();
           }
-        } catch {
-          // Ignore individual icon hydration error
-        }
-      })
-    );
+        };
+        assetReq.onerror = () => queryBlobs();
+      } else {
+        queryBlobs();
+      }
+    });
   }
 
   async _saveMeta() {
@@ -507,7 +737,6 @@ export class DeviceAssetStore {
         updatedAt: Date.now(),
       });
     } catch {
-      // Ignore quota / meta write failure
     }
   }
 

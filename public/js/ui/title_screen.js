@@ -143,7 +143,14 @@ export class TitleScreen {
     // Center Chiseled INFINITY BLADE Logo
     const logo = doc.createElement("img");
     logo.className = "ib-title-logo-img";
-    logo.src = deviceAssetStore.resolveAssetUrlSync("assets/ui/title_logo.png");
+    if (
+      typeof deviceAssetStore.bindImageElement === "function" &&
+      typeof logo.addEventListener === "function"
+    ) {
+      deviceAssetStore.bindImageElement(logo, "assets/ui/title_logo.png");
+    } else {
+      logo.src = deviceAssetStore.resolveAssetUrlSync("assets/ui/title_logo.png");
+    }
     logo.alt = "INFINITY BLADE";
 
     // Bottom Tap-to-Start OR Update 1.3 Mode Selector Bar

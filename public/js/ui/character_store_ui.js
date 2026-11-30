@@ -1,13 +1,3 @@
-/**
- * Infinity Blade (2010, v1.0-v1.4) — Screen 05: 1:1 Full-Bleed 3D Inventory / Store / Stats UI
- * Matched directly to live 2010 gameplay footage (step_315_shot_2_char_1345s.png):
- * - Full-bleed transparent right 58% stage showing waist-up 3D Siris (360° drag-rotatable!)
- * - Left 42% translucent horizontal-scanline INVENTORY / STORE / STATS column with
- *   vertical 3D-depth floating item carousel & bottom-left glowing `∞` filter bar
- * - Top-right `$Gold` readout, large circular glowing sapphire `✓` Equip / `$` Buy medallion,
- *   glowing ice-blue `MASTERED` / XP banner, dark stat pills (`FIRE 1`, `+2`, `LifeDrop+`),
- *   single-line `MASTER NOW`, and brushed bronze `COMPARE` / `CHARACTER` toggle!
- */
 
 import {
   buildSaveBackupRowHTML,
@@ -52,9 +42,6 @@ export function normalizeStoreQuickFilter(mode) {
   return STORE_QUICK_FILTERS.includes(raw) ? raw : "ALL";
 }
 
-/**
- * Cycle 26: Filters category items by `ALL | OWNED | UNMASTERED | ELEMENTAL`.
- */
 export function applyStoreQuickFilter(
   items = [],
   filterMode = "ALL",
@@ -95,10 +82,6 @@ export function applyStoreQuickFilter(
   });
 }
 
-/**
- * Cycle 11: Computes live per-stat comparison deltas (`+ATK`, `+HP`, `+SHD`, `+MAG`)
- * between `candidateItem` and `equippedItem` in the same slot.
- */
 export function computeItemStatDeltas(candidateItem, equippedItem = null, { colorblindMode = "NONE" } = {}) {
   if (!candidateItem) return [];
   const cbMode = normalizeColorblindMode(colorblindMode);
@@ -154,10 +137,6 @@ export function computeStorePotionPrice(ngPlusCycle = 0, potionType = "full") {
   return Math.round(base * Math.pow(1.25, Math.max(0, Math.trunc(Number(ngPlusCycle) || 0))));
 }
 
-/**
- * Cycle 25: Normalizes `careerStats` (with clean zero/derived fallbacks when omitted)
- * into a 6-cell Lifetime Bloodline Career Chronicle with WCAG AA Okabe-Ito colorblind safety.
- */
 export function formatCareerChronicle(careerStats = null, opts = {}) {
   const cs = careerStats && typeof careerStats === "object" ? careerStats : {};
   const cbMode = normalizeColorblindMode(opts.colorblindMode ?? cs.colorblindMode ?? "NONE");
@@ -201,7 +180,6 @@ export function formatCareerChronicle(careerStats = null, opts = {}) {
   }
   itemsMastered = Math.max(0, Math.min(totalItems, itemsMastered));
 
-  // Normalize endingsUnlocked (Array / Set / Object / booleans)
   const rawEndings = cs.endingsUnlocked ?? opts.endingsUnlocked ?? [];
   const endingTokens = new Set();
   if (Array.isArray(rawEndings) || rawEndings instanceof Set) {
@@ -437,7 +415,6 @@ export class CharacterStoreUI {
       return true;
     });
     if (!list.length && this.viewMode === "INVENTORY" && qFilter === "ALL") {
-      // Fallback to all items in category if player owns 0 rings yet (only under default ALL filter)
       list = (this.state.catalog || []).filter((it) => {
         const cat = it.category || it.type || it.slot;
         return this.activeCategory === "all" || cat === this.activeCategory;
@@ -494,7 +471,6 @@ export class CharacterStoreUI {
     const rail = doc.createElement("div");
     rail.className = "ib-inv-left-rail";
 
-    // 1. Header: Split $/✓ Medallion + INVENTORY / STORE / CHARACTER Title + Mode Pills
     const headerWrap = doc.createElement("div");
     headerWrap.style.cssText = "display:flex;flex-direction:column;gap:8px;";
 
@@ -520,7 +496,6 @@ export class CharacterStoreUI {
 
     topRow.append(modeOrb, titleEl);
 
-    // Quick Mode Switcher Strip (INVENTORY | STORE | STATS + SP badge)
     const modeStrip = doc.createElement("div");
     modeStrip.style.cssText = "display:flex;gap:5px;flex-wrap:wrap;";
     const modes = [
@@ -548,7 +523,6 @@ export class CharacterStoreUI {
 
     headerWrap.append(topRow, modeStrip);
 
-    // Cycle 26: 1-Tap Store Inventory Quick-Filter Pills (`ALL` / `OWNED` / `UNMASTERED` / `ELEMENTAL`)
     if (this.viewMode !== "STATS") {
       const qFilterBar = doc.createElement("div");
       qFilterBar.className = "ib-store-quick-filter-bar";
@@ -576,7 +550,6 @@ export class CharacterStoreUI {
 
     rail.appendChild(headerWrap);
 
-    // 2. Center Body: Either Character Stats Panel OR Vertical 3D-Depth Floating Item Carousel
     if (this.viewMode === "STATS") {
       rail.appendChild(this._buildStatsBody(doc));
     } else {
@@ -628,9 +601,19 @@ export class CharacterStoreUI {
 
         const thumb = doc.createElement("img");
         thumb.className = "ib-carousel-thumb";
-        thumb.src = deviceAssetStore.resolveAssetUrlSync(item.iconPath || `assets/ui/icons/${item.id}.webp`);
+        const iconUrl = item.iconPath || `assets/ui/icons/${item.id}.webp`;
+        if (
+          typeof deviceAssetStore.bindImageElement === "function" &&
+          typeof thumb.addEventListener === "function"
+        ) {
+          deviceAssetStore.bindImageElement(thumb, iconUrl);
+        } else {
+          thumb.src = deviceAssetStore.resolveAssetUrlSync(iconUrl);
+        }
         thumb.alt = item.name;
-        thumb.addEventListener("error", () => { thumb.style.visibility = "hidden"; });
+        if (typeof thumb.addEventListener === "function") {
+          thumb.addEventListener("error", () => { thumb.style.visibility = "hidden"; });
+        }
 
         const meta = doc.createElement("div");
         meta.style.cssText = "flex:1;min-width:0;";
@@ -666,7 +649,6 @@ export class CharacterStoreUI {
       rail.appendChild(carousel);
     }
 
-    // 3. Bottom-Left Infinity `∞` Category Filter Bar (`∞ All` in step_315_shot_2!)
     const filterBar = doc.createElement("div");
     filterBar.className = "ib-inv-filter-bar";
 
@@ -833,7 +815,6 @@ export class CharacterStoreUI {
       if (respecBtn.disabled) return;
       this.audio?.playSFX?.("ui_mastered");
 
-      // Show emerald "SKILL POINTS REFUNDED" toast in root `.ib-achievement-toast` if mounted
       let root = this.el;
       while (root?.parentNode) root = root.parentNode;
       const toastEl = root?.querySelector?.(".ib-achievement-toast") || null;
@@ -868,7 +849,6 @@ export class CharacterStoreUI {
     potionSection.append(potionRow, respecBtn);
     wrap.appendChild(potionSection);
 
-    // Cycle 25: Lifetime Bloodline Career Chronicle & Records Strip (`[data-career-chronicle]`)
     const chronicle = formatCareerChronicle(s.careerStats, {
       colorblindMode: s.colorblindMode || "NONE",
       masteryById: s.masteryById,
@@ -926,7 +906,6 @@ export class CharacterStoreUI {
     stage.className = "ib-inv-right-stage";
     stage.setAttribute("data-store-turntable-stage", "true");
 
-    // Full-bleed 360° Knight Turntable Drag Rotation on right 58% stage!
     stage.addEventListener("pointerdown", (e) => {
       if (e.target.closest?.("button")) return;
       this._dragX = e.clientX;
@@ -941,7 +920,6 @@ export class CharacterStoreUI {
     stage.addEventListener("pointerup", endDrag);
     stage.addEventListener("pointercancel", endDrag);
 
-    // 1. Top Row: < Return to Citadel | Potion Quick Pill | Options | $Gold Readout
     const topBar = doc.createElement("div");
     topBar.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;";
 
@@ -982,7 +960,6 @@ export class CharacterStoreUI {
     });
     navBtns.appendChild(optBtn);
 
-    // Cycle 18: Store 3D Turntable `🔍 WAIST-UP` (`HERO`) <-> `🧍 FULL ARMOR` (`FULL_BODY`) Camera Zoom Pill
     const isFullBody = s.storeZoomMode === "FULL_BODY";
     const zoomBtn = doc.createElement("button");
     zoomBtn.type = "button";
@@ -1033,12 +1010,10 @@ export class CharacterStoreUI {
     const remainingRatio = Math.max(0, 1 - mInfo.xp / Math.max(1, targetXp));
     const masterGoldCost = Math.max(100, Math.ceil(basePrice * 0.55 * remainingRatio));
 
-    // 2. Compact Bottom-Right Item Overlay (<=118px tall at 932x430 so 3D Siris is 100% unobstructed!)
     const midWrap = doc.createElement("div");
     midWrap.className = "ib-store-detail-card";
     midWrap.style.cssText = "display:flex;flex-direction:column;gap:4px;max-width:min(390px,52vw);width:100%;margin-top:auto;margin-left:auto;margin-bottom:2px;pointer-events:none;";
 
-    // Upper-Right Compact Circular Sapphire `✓` / `BUY` Medallion + Item Title Row
     const titleAndOrbRow = doc.createElement("div");
     titleAndOrbRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;";
 
@@ -1111,7 +1086,6 @@ export class CharacterStoreUI {
     orbGroup.appendChild(mainOrb);
     titleAndOrbRow.append(itemTitleBlock, orbGroup);
 
-    // Sleek 24px Gold Mastery XP Progress Bar -> Gleaming `★ MASTERED (+1 SP)` Badge (Cycle 11)!
     const mastTierSuffix = isMastered && (mInfo.masteredLevel || 1) > 1 ? ` ^${mInfo.masteredLevel}` : "";
     const mastBanner = doc.createElement("div");
     mastBanner.className = `ib-ice-mastery-banner ib-gold-mastery-bar${isMastered ? " is-mastered" : ""}`;
@@ -1127,7 +1101,6 @@ export class CharacterStoreUI {
       </div>
     `;
 
-    // Bottom Row: Inline Compact Stat Pills (`+12 ATK`, `+19 SHD`, `FIRE 1`) + 30px-tall `MASTER NOW` & `CHARACTER`
     const bottomSplit = doc.createElement("div");
     bottomSplit.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;";
 
@@ -1140,7 +1113,6 @@ export class CharacterStoreUI {
     if (st.shield) pills.push({ text: `+${st.shield} SHD`, cls: "" });
     if (st.magic) pills.push({ text: `+${st.magic} MAG`, cls: "" });
 
-    // Color-coded Elemental Attack badge (`🔥 +1 FIRE`, `⚡ +4 SHOCK`, etc.)
     const rawElemType =
       item.element && typeof item.element === "object" ? item.element.type : item.element;
     const rawElemAmt =
@@ -1151,7 +1123,6 @@ export class CharacterStoreUI {
       pills.push({ text: `${meta.icon} +${rawElemAmt} ${meta.label}`, cls: meta.cls });
     }
 
-    // Color-coded Shield Elemental Defense badges (`🛡️ ELEM DEF` + per-element ward badges)
     if (item.resistances?.length) {
       pills.push({ text: "🛡️ ELEM DEF", cls: "is-elem-def" });
       for (const r of item.resistances) {
@@ -1161,7 +1132,6 @@ export class CharacterStoreUI {
       }
     }
 
-    // Color-coded Ring Spells (`🔥 FIRE 1 • O`, `❄️ ICE 1 • ┐`, `💚 HEAL 2 • ⊔`, etc.) + Dedicated Rune Hint Strip
     let ringRuneHintEl = null;
     if (item.spells?.length) {
       const runeChipsHtml = [];
@@ -1202,7 +1172,6 @@ export class CharacterStoreUI {
       ringRuneHintEl.innerHTML = `<span class="ib-ring-rune-kicker">RUNE GUIDE:</span><span class="ib-ring-rune-chip" data-ring-spell="passive">PASSIVE TACTICAL RING (NO ACTIVE SPELLS)</span>`;
     }
 
-    // Color-coded Passive Enchantment / Perk badges (`💠 +XP%`, `🪙 +GOLD%`, `❤️ LifeDrop+`, `🎁 ItemDrop+`)
     const enchObj = item.enchantment && typeof item.enchantment === "object" ? item.enchantment : null;
     const enchLabel = enchObj?.label || (typeof item.enchantment === "string" ? item.enchantment : item.perk);
     if (enchLabel && typeof enchLabel === "string") {

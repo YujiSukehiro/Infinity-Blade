@@ -1,8 +1,3 @@
-/**
- * Infinity Blade (2010, v1.0-v1.4) — Master UI Manager & Screen Router
- * Coordinates all 9 Retina + iPhone Safe-Area UI Screens, the Portrait Rotate Guard,
- * Game Center Achievement Toasts, --dodge-scale CSS bindings, and WebAudioMixer cues.
- */
 
 import { TitleScreen } from "./title_screen.js";
 import { CutscenePlayer } from "./cutscene_player.js";
@@ -51,15 +46,8 @@ export {
 
 export const ACCESSIBILITY_STORAGE_KEY = "ib1_2010_accessibility_options";
 
-/**
- * Cycle 24: Canonical Post-Duel Combat Rank Seal Tiers (`S+` Flawless -> `C`).
- */
 export const VICTORY_RANK_SEALS = Object.freeze(["S+", "S", "A", "B", "C"]);
 
-/**
- * Cycle 29: Formats live `MOSS-Zeta` (`?bot=zeta`) real-time `1.0x` `200ms`-window telemetry
- * into a concise HUD badge string (`MOSS-ZETA 1.0x · 200ms WIN · GOAL · ACTION`).
- */
 export function formatZetaOverlayText(telemetry = null) {
   if (!telemetry || typeof telemetry !== "object") return "";
   if (telemetry.active === false || telemetry.enabled === false) return "";
@@ -128,10 +116,6 @@ export function computeZetaOverlayBox(vpSpec, screenKey = "04_COMBAT_HUD") {
   return rectBox(sl, st + 4, pillW, pillH);
 }
 
-/**
- * Normalizes a `duelReport` payload into a ceremonial Victory Rank Seal + Mastery Breakdown Chips
- * with WCAG AA Okabe-Ito colorblind palette compatibility.
- */
 export function formatVictoryDuelReport(duelReport, { colorblindMode = "NONE" } = {}) {
   if (!duelReport || typeof duelReport !== "object") return null;
   const cbMode = normalizeColorblindMode(colorblindMode);
@@ -234,9 +218,6 @@ export const UI_SCREENS = Object.freeze({
   ARENA_PVP: "ARENA_PVP",
 });
 
-/**
- * Cycle 22: Canonical 5 Real-World Responsive Form Factors (`667×375` -> `2560×1440`).
- */
 export const RESPONSIVE_5_VIEWPORTS = Object.freeze([
   Object.freeze({
     id: "IPHONE_SE_COMPACT",
@@ -290,9 +271,6 @@ export const RESPONSIVE_5_VIEWPORTS = Object.freeze([
   }),
 ]);
 
-/**
- * Canonical 14 UI Screens & Views audited across all 5 viewports (`14 × 5 = 70` cells).
- */
 export const ALL_14_SCREEN_LAYOUT_IDS = Object.freeze([
   "01_TITLE",
   "02_CUTSCENE",
@@ -326,6 +304,8 @@ export class UIManager {
     this._applyingAccessibility = false;
     this._zetaTelemetry = null;
     this.zetaPillEl = null;
+    this._portraitGuardActive = false;
+    this._allowPortraitOverride = null;
     this.accessibilityOptions = this._loadPersistedAccessibilityOptions(root);
 
     const dispatch = (action, payload) => this.emit(action, payload);
@@ -339,7 +319,6 @@ export class UIManager {
     this.arenaHUD = new ArenaPvPHUD({ onAction: dispatch, audio });
     this._lastVictorySummary = null;
 
-    // Cycle 24: Wrap `modals.showVictory` so ceremonial Post-Duel Rank Seal & Mastery Chips mount automatically
     const origShowVictory = this.modals.showVictory.bind(this.modals);
     this.modals.showVictory = (summary = {}) => {
       this._lastVictorySummary = summary;
@@ -348,7 +327,6 @@ export class UIManager {
       this.syncAccessibleSemantics();
     };
 
-    // Cycle 27: Keep semantic ARIA labels, `role="dialog"` & `aria-pressed` synced on live sub-screen re-renders
     const wrapRenderSync = (obj, methodName) => {
       if (!obj || typeof obj[methodName] !== "function") return;
       const orig = obj[methodName].bind(obj);
@@ -378,23 +356,49 @@ export class UIManager {
     this.root.classList.add("ib-ui-root");
     const doc = this.root.ownerDocument;
 
-    // Portrait Rotate Guard for iPhone / iPad
+    const allowPortrait = this._isPortraitAllowedByQuery();
     this.portraitGuard = doc.createElement("div");
-    this.portraitGuard.className = "ib-portrait-guard";
+    this.portraitGuard.className = allowPortrait
+      ? "ib-portrait-guard force-dismissed"
+      : "ib-portrait-guard";
+    this.portraitGuard.setAttribute("data-portrait-guard", "true");
+    this.portraitGuard.setAttribute("data-portrait-active", "false");
+    this.portraitGuard.setAttribute("aria-hidden", "true");
     this.portraitGuard.innerHTML = `
-      <div class="ib-rotate-glyph" aria-hidden="true"></div>
-      <div class="ib-portrait-title">ROTATE TO LANDSCAPE</div>
-      <div class="ib-portrait-sub">Infinity Blade plays in fullscreen widescreen landscape.</div>
+      <div class="ib-portrait-card">
+        <div class="ib-portrait-filigree" aria-hidden="true">
+          <span class="ib-portrait-filigree-line"></span>
+          <span class="ib-portrait-filigree-gem">◆</span>
+          <span class="ib-portrait-filigree-line is-right"></span>
+        </div>
+        <div class="ib-rotate-glyph-stage" aria-hidden="true">
+          <div class="ib-rotate-orbit-ring"></div>
+          <div class="ib-rotate-glyph">
+            <svg viewBox="0 0 96 58" width="96" height="58" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="3" y="3" width="90" height="52" rx="11" stroke="#EEC462" stroke-width="2.6" fill="rgba(9, 15, 25, 0.92)" />
+              <rect x="7" y="7" width="82" height="44" rx="7.5" stroke="rgba(107, 228, 255, 0.42)" stroke-width="1.1" />
+              <rect x="11.5" y="22.5" width="4.2" height="13" rx="2.1" fill="#FFE28C" opacity="0.88" />
+              <path d="M36 29L60 29M60 29L53 22.5M60 29L53 35.5" stroke="#6BE4FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+        <div class="ib-portrait-kicker">CITADEL WIDESCREEN PRESENTATION</div>
+        <div class="ib-portrait-title">ROTATE DEVICE TO LANDSCAPE</div>
+        <div class="ib-portrait-sub">Infinity Blade is crafted for widescreen landscape. Rotate your phone horizontally to resume.</div>
+        <div class="ib-portrait-filigree" aria-hidden="true">
+          <span class="ib-portrait-filigree-line"></span>
+          <span class="ib-portrait-filigree-gem">❖</span>
+          <span class="ib-portrait-filigree-line is-right"></span>
+        </div>
+      </div>
     `;
     this.root.appendChild(this.portraitGuard);
 
-    // Achievement Toast Host — explicitly hidden & empty by default so zero stray pill ever renders!
     this.toastEl = doc.createElement("div");
     this.toastEl.className = "ib-achievement-toast is-hidden";
     this.toastEl.style.display = "none";
     this.root.appendChild(this.toastEl);
 
-    // Cycle 29: Non-interactive `[MOSS-ZETA 1.0x REALTIME]` HUD Overlay Pill (`hidden` during normal human play!)
     this.zetaPillEl = doc.createElement("div");
     this.zetaPillEl.className = "ib-zeta-hud-pill is-hidden";
     this.zetaPillEl.setAttribute("data-zeta-hud-pill", "true");
@@ -403,7 +407,6 @@ export class UIManager {
     this.zetaPillEl.style.display = "none";
     this.root.appendChild(this.zetaPillEl);
 
-    // Mount all sub-screens
     this.titleScreen.mount(this.root);
     this.cutscenePlayer.mount(this.root);
     this.explorationHUD.mount(this.root);
@@ -412,11 +415,9 @@ export class UIManager {
     this.modals.mount(this.root);
     this.arenaHUD.mount(this.root);
 
-    // Sync slow-mo music LPF ducking automatically with Magic Rune Canvas
     this.on("OPEN_MAGIC_CANVAS", () => this.audio?.setSlowMoDucking?.(true));
     this.on("SUBMIT_MAGIC_RUNE_STROKES", () => this.audio?.setSlowMoDucking?.(false));
 
-    // Cycle 12: 5-Slot Save Backup Export & Import handlers
     this.on("EXPORT_SAVE_BACKUP", () => this.exportSaveBackup());
     this.on("IMPORT_SAVE_BACKUP", (payload) => {
       if (payload && Object.prototype.hasOwnProperty.call(payload, "json")) {
@@ -424,34 +425,28 @@ export class UIManager {
       }
     });
 
-    // Cycle 15: Locked Ornate Reliquary Chest Skeleton-Key Prompt Toast
     this.on("LOCKED_CHEST_PROMPT", (payload) => {
       this.showLockedChestToast(payload?.message || "REQUIRES SKELETON KEY");
     });
 
-    // Cycle 20: Sync Bloodline-1 Coaching Hints toggle across Store OPTIONS & Combat PAUSE
     this.on("SET_COACHING_HINTS", (payload) => {
       const enabled = Boolean(payload?.enabled);
       this.combatHUD?.update?.({ coachingHintsEnabled: enabled });
       this.characterStoreUI?.update?.({ coachingHintsEnabled: enabled });
     });
 
-    // Cycle 23: Sync AAA Accessibility & Player Comfort options across Store OPTIONS, Combat PAUSE & Cutscenes
     this.on("SET_ACCESSIBILITY_OPTIONS", (payload) => {
       if (this._applyingAccessibility) return;
       this.setAccessibilityOptions(payload || {}, { fromSubScreenEvent: true });
     });
 
-    // Cycle 27: Ensure `OPEN_ACHIEVEMENTS` & `OPEN_SAVE_SLOTS` always mount accessible `role="dialog"` modals
     this.on("OPEN_SAVE_SLOTS", (payload) => {
       this.openSaveSlotsModal(payload || {});
     });
 
     const activeWin = doc?.defaultView || (typeof window !== "undefined" ? window : null);
 
-    // Cycle 21: Bind window `gamepadconnected` / `gamepaddisconnected` events for live HUD adaptation & toast
     this._bindGamepadEvents(activeWin);
-    // Cycle 27: Bind `Escape` key overlay/modal dismissal
     this._bindEscapeEvents(activeWin);
     this.root.setAttribute?.("data-input-mode", this.inputMode);
     this._syncAccessibilityAttributes();
@@ -468,6 +463,45 @@ export class UIManager {
     this.syncAccessibleSemantics();
 
     return this;
+  }
+
+  _isPortraitAllowedByQuery() {
+    if (this._allowPortraitOverride !== null) {
+      return Boolean(this._allowPortraitOverride);
+    }
+    const win =
+      this.root?.ownerDocument?.defaultView ||
+      (typeof window !== "undefined" ? window : null);
+    const rawSearch =
+      win?.location?.search ??
+      (typeof location !== "undefined" ? location.search : "");
+    if (!rawSearch) return false;
+    try {
+      return new URLSearchParams(String(rawSearch)).get("allow_portrait") === "1";
+    } catch {
+      return String(rawSearch).includes("allow_portrait=1");
+    }
+  }
+
+  setPortraitGuardActive(active = false, { allowPortrait = undefined } = {}) {
+    if (allowPortrait !== undefined) {
+      this._allowPortraitOverride = Boolean(allowPortrait);
+    }
+    const dismissed = this._isPortraitAllowedByQuery();
+    const next = dismissed ? false : Boolean(active);
+    this._portraitGuardActive = next;
+    if (this.portraitGuard) {
+      this.portraitGuard.classList.toggle("force-dismissed", dismissed);
+      this.portraitGuard.classList.toggle("force-visible", next);
+      this.portraitGuard.setAttribute("data-portrait-active", next ? "true" : "false");
+      this.portraitGuard.setAttribute("aria-hidden", next ? "false" : "true");
+    }
+    this.root?.setAttribute?.("data-portrait-active", next ? "true" : "false");
+    return next;
+  }
+
+  isPortraitGuardActive() {
+    return Boolean(this._portraitGuardActive);
   }
 
   _loadPersistedAccessibilityOptions(rootHint = null) {
@@ -612,10 +646,6 @@ export class UIManager {
     return this.characterStoreUI?.getStoreFilter?.() || "ALL";
   }
 
-  /**
-   * Cycle 29: Updates or hides the non-interactive `[data-zeta-hud-pill]` telemetry overlay.
-   * Passing `null` / `false` / `{ active: false }` hides it completely during normal human play.
-   */
   updateZetaRealtimeOverlay(telemetry = null) {
     if (
       !telemetry ||
@@ -688,10 +718,6 @@ export class UIManager {
     return this._zetaTelemetry ? { ...this._zetaTelemetry } : null;
   }
 
-  /**
-   * Cycle 24: Mounts the ceremonial gold-embossed `[data-victory-grade]` Rank Seal + Mastery Breakdown Chips
-   * into `.ib-victory-card` whenever `duelReport` is provided (graceful no-op when omitted).
-   */
   _augmentVictoryRankSeal(summary = {}) {
     if (!this.modals?.el) return null;
     const existing = this.modals.el.querySelector("[data-victory-duel-craft]");
@@ -862,7 +888,6 @@ export class UIManager {
     const json = this.saveSystem.exportAllSlotsBundleJSON();
     this.lastExportedBackupJSON = json;
 
-    // Best-effort clipboard copy + browser `.json` file download
     try {
       globalThis.navigator?.clipboard?.writeText?.(json)?.catch?.(() => {});
     } catch {}
@@ -942,9 +967,6 @@ export class UIManager {
     }
   }
 
-  /**
-   * Transitions cleanly to any of the 9 IB1 screens and optionally cues the canonical Josh Aker music stem.
-   */
   showScreen(screenId, options = {}) {
     this._hideAllScreens();
     this.activeScreen = screenId;
@@ -1014,15 +1036,10 @@ export class UIManager {
     this.syncAccessibleSemantics();
   }
 
-  /**
-   * Cycle 27: Audits & stamps semantic ARIA landmarks (`role="dialog"`, `aria-modal="true"`),
-   * `aria-pressed` toggle states, and fallback `aria-label` accessible names across all mounted controls.
-   */
   syncAccessibleSemantics() {
     if (!this.root) return;
     this._syncControlsGuideCards();
 
-    // 1. Modal dialog landmarks (`Pause`, `Options`, `Save Slots`, `Achievements`, `Victory`, `Defeat`)
     const pauseBackdrop = this.combatHUD?.nodes?.pauseHost?.querySelector?.(".ib-modal-backdrop");
     if (pauseBackdrop) {
       pauseBackdrop.setAttribute("role", "dialog");
@@ -1069,7 +1086,6 @@ export class UIManager {
       }
     }
 
-    // 2. Sync `aria-pressed` on Arena Titan picker cards, Credits `2x FF`, & Exploration `!` inspect toggle
     const titanCards = this.arenaHUD?.el?.querySelectorAll?.("[data-pick-titan]") || [];
     for (const card of titanCards) {
       const isSel = card.classList.contains("is-selected");
@@ -1097,14 +1113,12 @@ export class UIManager {
       }
     }
 
-    // 3. Throne Choice & Exploration diegetic world nodes -> semantic keyboard focusability
     const worldNodes = this.root.querySelectorAll?.(".ib-world-node") || [];
     for (const wn of worldNodes) {
       if (!wn.getAttribute("role")) wn.setAttribute("role", "button");
       if (!wn.getAttribute("tabindex")) wn.setAttribute("tabindex", "0");
     }
 
-    // 4. Guarantee ZERO unlabeled `<button>` elements across all 14 screens
     const allButtons = this.root.querySelectorAll?.("button") || [];
     for (const btn of allButtons) {
       const existingAria = (btn.getAttribute?.("aria-label") || "").trim();
@@ -1273,7 +1287,6 @@ export class UIManager {
         this.activeScreen === UI_SCREENS.CHARACTER_STORE && Boolean(this.characterStoreUI?.optionsOpen);
 
       if (hasGameOrchestrator && !hasSaveSlotsModal && !hasStoreOptionsOpen) {
-        // Defer standard Combat Pause / Store Close / Achievements Close to `main.js` `PAUSE_TAP` so zero double-toggle occurs
         return;
       }
       const handled = this.handleEscapeKey(e);
@@ -1492,10 +1505,6 @@ function pairOverlapArea(a, b) {
   return ox * oy;
 }
 
-/**
- * Cycle 22: Mounts `screenKey` on `ui` and audits exact responsive CSS bounding boxes,
- * pairwise `0 px²` overlap, viewport containment, touch targets, and Store `>= 42%` 3D stage clearance.
- */
 export function auditScreenViewportCell(
   ui,
   screenKey,

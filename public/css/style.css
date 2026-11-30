@@ -49,7 +49,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Global hidden utility — fixes V1 stray empty toast pill! */
 .is-hidden,
 [hidden] {
   display: none !important;
@@ -103,66 +102,176 @@ body {
   cursor: pointer;
 }
 
-/* ============================================================================
- * 0. PORTRAIT ROTATE GUARD
- * ============================================================================ */
 .ib-portrait-guard {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 10100;
   display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  padding: 32px;
+  padding:
+    max(28px, calc(env(safe-area-inset-top, 0px) + 20px))
+    max(22px, calc(env(safe-area-inset-right, 0px) + 18px))
+    max(28px, calc(env(safe-area-inset-bottom, 0px) + 20px))
+    max(22px, calc(env(safe-area-inset-left, 0px) + 18px));
   text-align: center;
-  background: radial-gradient(circle at 50% 42%, #182636 0%, #06090f 78%);
+  background:
+    radial-gradient(circle at 50% 36%, rgba(30, 48, 72, 0.94) 0%, rgba(9, 14, 24, 0.98) 54%, #04060b 100%);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
   pointer-events: auto;
+  touch-action: none;
 }
 
-.ib-portrait-guard.force-visible {
+.ib-portrait-guard.force-visible:not(.force-dismissed) {
   display: flex;
 }
 
-@media (orientation: portrait) and (max-width: 920px) {
+.ib-portrait-guard.force-dismissed {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+@media (orientation: portrait) and (max-width: 950px) {
   .ib-portrait-guard:not(.force-dismissed) {
     display: flex;
   }
 }
 
-.ib-rotate-glyph {
-  width: 84px;
-  height: 52px;
-  border: 3px solid var(--ib-bevel-gold);
-  border-radius: 10px;
+.ib-portrait-card {
+  width: min(368px, 90vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 24px 26px;
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(18, 28, 42, 0.95) 0%, rgba(7, 11, 18, 0.98) 100%);
+  border: 1.5px solid rgba(238, 196, 98, 0.76);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 196, 0.32),
+    inset 0 0 32px rgba(238, 196, 98, 0.08),
+    0 22px 56px rgba(0, 0, 0, 0.88),
+    0 0 28px rgba(0, 216, 255, 0.10);
+}
+
+.ib-portrait-filigree {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  opacity: 0.92;
+}
+
+.ib-portrait-filigree-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(107, 228, 255, 0.42) 32%,
+    rgba(238, 196, 98, 0.90) 100%
+  );
+}
+
+.ib-portrait-filigree-line.is-right {
+  background: linear-gradient(
+    90deg,
+    rgba(238, 196, 98, 0.90) 0%,
+    rgba(107, 228, 255, 0.42) 68%,
+    transparent 100%
+  );
+}
+
+.ib-portrait-filigree-gem {
+  font-size: 0.72rem;
+  line-height: 1;
+  color: var(--ib-gold-bright);
+  text-shadow: 0 0 10px rgba(238, 196, 98, 0.65);
+}
+
+.ib-rotate-glyph-stage {
   position: relative;
-  box-shadow: 0 0 24px rgba(238, 196, 98, 0.35);
-  animation: ibRotateTilt 2.0s ease-in-out infinite;
+  width: 118px;
+  height: 102px;
+  display: grid;
+  place-items: center;
+  margin: 4px 0 2px;
+}
+
+.ib-rotate-orbit-ring {
+  position: absolute;
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(107, 228, 255, 0.38);
+  box-shadow: inset 0 0 18px rgba(238, 196, 98, 0.14);
+  animation: ibPortraitOrbitSpin 9s linear infinite;
+}
+
+.ib-rotate-glyph {
+  width: 96px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  filter: drop-shadow(0 0 18px rgba(238, 196, 98, 0.38));
+  animation: ibRotateTilt 2.35s cubic-bezier(0.34, 1.18, 0.64, 1) infinite;
+}
+
+.ib-rotate-glyph svg {
+  display: block;
+  width: 96px;
+  height: 58px;
 }
 
 @keyframes ibRotateTilt {
-  0%, 100% { transform: rotate(-90deg); }
-  45%, 75% { transform: rotate(0deg); }
+  0%, 14% { transform: rotate(-90deg) scale(0.95); }
+  46%, 78% { transform: rotate(0deg) scale(1.02); }
+  100% { transform: rotate(-90deg) scale(0.95); }
+}
+
+@keyframes ibPortraitOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+[data-reduced-motion-scale="0.0"] .ib-rotate-glyph,
+[data-reduced-motion-scale="0.0"] .ib-rotate-orbit-ring {
+  animation: none !important;
+  transform: rotate(0deg);
+}
+
+.ib-portrait-kicker {
+  font-family: var(--ib-font-display);
+  font-weight: 800;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ib-shield-soft);
+  opacity: 0.92;
 }
 
 .ib-portrait-title {
   font-family: var(--ib-font-display);
-  font-weight: 800;
-  font-size: 1.35rem;
-  letter-spacing: 0.1em;
+  font-weight: 900;
+  font-size: clamp(1.12rem, 4.8vw, 1.38rem);
+  letter-spacing: 0.11em;
+  line-height: 1.24;
   color: var(--ib-gold-bright);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 18px rgba(238, 196, 98, 0.28);
 }
 
 .ib-portrait-sub {
-  font-size: 0.95rem;
+  font-size: 0.90rem;
+  line-height: 1.46;
   color: var(--ib-text-silver);
-  max-width: 300px;
+  max-width: 304px;
 }
 
-/* ============================================================================
- * SHARED PANELS & BUTTONS — AAA DARK-OBSIDIAN & BRUSHED CHAMPAGNE-GOLD CRAFT
- * ============================================================================ */
 .ib-panel {
   background:
     linear-gradient(180deg, rgba(20, 30, 44, 0.90) 0%, rgba(7, 11, 18, 0.95) 100%);
@@ -255,9 +364,6 @@ body {
   pointer-events: none;
 }
 
-/* ============================================================================
- * TOP-CENTER SILVER TRAPEZOIDAL CROSSED-SWORDS NOTCH (step_177 & step_356!)
- * ============================================================================ */
 .ib-top-sword-notch {
   position: relative;
   width: 56px;
@@ -288,9 +394,6 @@ body {
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
 }
 
-/* ============================================================================
- * SCREEN 01: BOOT SPLASH & LIVE 3D TITLE SCREEN
- * ============================================================================ */
 .ib-splash-overlay {
   position: absolute;
   inset: 0;
@@ -388,9 +491,6 @@ body {
   flex-shrink: 0;
 }
 
-/* ============================================================================
- * SCREEN 02: CUTSCENE LETTERBOX & PANGEAN SUBTITLE BAR (step_315_shot_1)
- * ============================================================================ */
 .ib-letterbox-top,
 .ib-letterbox-bottom {
   position: absolute;
@@ -433,7 +533,6 @@ body {
   pointer-events: none;
 }
 
-/* Regal gold_04 Champagne-Gold & Cyan Filigree Divider Rule (`──❖──`) */
 .ib-filigree-rule {
   width: 100%;
   display: flex;
@@ -497,7 +596,6 @@ body {
   border-radius: 999px;
 }
 
-/* Cinematic Top-Left Gold-Filigree Chapter Title Plate (Cycle 04 + Cycle 13 0-Overlap Width Cap) */
 .ib-chapter-plate {
   position: absolute;
   top: calc(var(--safe-top) + 10px);
@@ -571,9 +669,6 @@ body {
   line-height: 1.2;
 }
 
-/* ============================================================================
- * SCREEN 03: EXPLORATION HUD (step_356_shot_1 & step_356_shot_2)
- * ============================================================================ */
 .ib-exp-top-center {
   position: absolute;
   top: 0;
@@ -714,7 +809,6 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 244, 200, 0.32), 0 0 16px rgba(255, 226, 140, 0.48), 0 4px 12px rgba(0, 0, 0, 0.8);
 }
 
-/* Glossy 3D Royal-Blue Spherical `!` Button in Bottom-Right (step_356_shot_2!) */
 .ib-inspect-btn {
   position: absolute;
   right: var(--safe-right);
@@ -746,9 +840,6 @@ body {
   pointer-events: auto;
 }
 
-/* ============================================================================
- * SCREEN 04: 1:1 ACTIVE COMBAT HUD (step_177, step_234, step_246, step_361)
- * ============================================================================ */
 .ib-combat-top-bridge {
   position: absolute;
   top: 0;
@@ -785,7 +876,6 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
 }
 
-/* Orange-Gold Damage-Drain Trail! */
 .ib-hp-ghost {
   position: absolute;
   top: 0;
@@ -859,7 +949,6 @@ body {
   text-transform: uppercase;
 }
 
-/* Sapphire-Blue Circular Glass Super & Magic Orbs (z-index: 30 so clicks NEVER get blocked!) */
 .ib-radial-btn {
   position: absolute;
   top: calc(var(--safe-top) + 28px);
@@ -902,7 +991,6 @@ body {
   animation: ibNodeRipple 1.15s ease-in-out infinite;
 }
 
-/* Sleek Double-Line Corner Dodge Chevrons & Metallic-Blue Shield Crest (step_177_shot_1) */
 .ib-dodge-btn {
   position: absolute;
   bottom: var(--safe-bottom);
@@ -982,7 +1070,6 @@ body {
   filter: grayscale(0.75) drop-shadow(0 0 12px rgba(224, 58, 58, 0.92));
 }
 
-/* Critical Shield Fracture HUD Glint (<25% Shield HP — Cycle 09) */
 .ib-shield-fracture-glint {
   position: absolute;
   inset: 4px 8px 6px;
@@ -1015,7 +1102,6 @@ body {
   }
 }
 
-/* Hide bottom Shield & Dodge buttons during Slow-Mo Magic Rune Cast (step_246_shot_2!) */
 .ib-combat-screen.is-magic-casting .ib-shield-btn,
 .ib-combat-screen.is-magic-casting .ib-dodge-btn {
   opacity: 0 !important;
@@ -1031,7 +1117,6 @@ body {
   margin-top: -3px;
 }
 
-/* Bold Cyan Eurostile Callouts (HUGE HIT, PARRY BREAK!, BLOCK BREAK! — step_361 & step_27) */
 .ib-callout-banner,
 .ib-combat-callout {
   position: absolute;
@@ -1077,7 +1162,6 @@ body {
   letter-spacing: 0.09em;
 }
 
-/* Dedicated Secondary Sub-Alert Pill Lane (+42px below primary callout — zero collision on SUPER READY! + HUGE HIT!) */
 .ib-combat-sub-alert {
   position: absolute;
   left: 50%;
@@ -1123,7 +1207,6 @@ body {
   color: #dceaff;
 }
 
-/* Gold-Cyan Perfect-Parry `RIPOSTE! (1.35x)` Sub-Alert Badge (Cycle 12) */
 .ib-combat-sub-alert.is-riposte {
   border-color: #ffe898;
   background: linear-gradient(90deg, rgba(8, 28, 48, 0.94) 0%, rgba(42, 30, 10, 0.96) 50%, rgba(8, 28, 48, 0.94) 100%);
@@ -1144,7 +1227,6 @@ body {
   100% { opacity: 0; transform: translateX(-50%) translateY(5px) scale(0.96); }
 }
 
-/* Slow-Mo Magic Cast-Time Countdown Bar */
 .ib-rune-timer-wrap {
   position: absolute;
   top: calc(var(--safe-top) + 36px);
@@ -1207,7 +1289,6 @@ body {
   box-shadow: 0 0 12px #48ccff;
 }
 
-/* Dual-Blade SWORD_CLASH_QTE Tug-of-War Meter & Tap-Pulse Medallion (Cycle 09) */
 .ib-clash-widget {
   position: absolute;
   left: 50%;
@@ -1372,7 +1453,6 @@ body {
   100% { opacity: 0; transform: translate(-50%, calc(-50% - 42px)) scale(0.92); }
 }
 
-/* 0.12x Slow-Mo Magic Rune Canvas + Bottom Neon-Blue Spell Guides (step_246_shot_2!) */
 .ib-rune-overlay {
   position: absolute;
   inset: 0;
@@ -1428,9 +1508,6 @@ body {
   text-shadow: 0 2px 5px #000, 0 0 10px rgba(0, 140, 255, 0.85);
 }
 
-/* ============================================================================
- * SCREEN 05: 1:1 FULL-BLEED 3D INVENTORY / STORE SCREEN (step_315_shot_2!)
- * ============================================================================ */
 .ib-store-screen,
 .ib-store-screen.turntable-passthrough {
   background: transparent !important;
@@ -1439,7 +1516,6 @@ body {
   inset: 0;
 }
 
-/* Left 40% Translucent Scanline Column (capped cleanly at 460px on desktop so >= 42%..78% 3D stage stays unobstructed!) */
 .ib-inv-left-rail {
   position: absolute;
   left: 0;
@@ -1470,7 +1546,6 @@ body {
   gap: 10px;
 }
 
-/* Split Silver/Blue $/✓ Mode Medallion from step_315_shot_2 */
 .ib-inv-mode-orb {
   width: 48px;
   height: 48px;
@@ -1496,7 +1571,6 @@ body {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
 }
 
-/* Vertical 3D-Depth Floating Item Carousel */
 .ib-inv-carousel {
   flex: 1;
   overflow-y: auto;
@@ -1554,7 +1628,6 @@ body {
   box-shadow: 0 0 10px rgba(48, 168, 255, 0.85);
 }
 
-/* Bottom-Left Single-Row Infinity `∞` Filter Bar (fits 100% on 1 row at 932x430!) */
 .ib-inv-filter-bar {
   display: flex;
   align-items: center;
@@ -1615,7 +1688,6 @@ body {
   }
 }
 
-/* Right 60%+ Full-Bleed 3D Portrait Stage & Floating Overlay */
 .ib-inv-right-stage {
   position: absolute;
   left: min(40%, 460px);
@@ -1643,7 +1715,6 @@ body {
   margin-right: 2px;
 }
 
-/* Compact Circular Glowing Sapphire ✓ Equip / $ Buy Medallion (932x430 V3.1 fit!) */
 .ib-action-orb-lg {
   width: 48px;
   height: 48px;
@@ -1674,7 +1745,6 @@ body {
   font-size: 0.82rem;
 }
 
-/* Sleek 24px Gold Mastery XP Progress Bar & Gleaming `★ MASTERED (+1 SP)` Banner (Cycle 11) */
 .ib-ice-mastery-banner,
 .ib-gold-mastery-bar {
   position: relative;
@@ -1751,7 +1821,6 @@ body {
   white-space: nowrap;
 }
 
-/* Live Stat-Delta Comparison Pills (`+14 ATK` .is-pos, `-3 SHD` .is-neg, `=0` .is-even — Cycle 11) */
 .ib-stat-delta-strip {
   display: flex;
   align-items: center;
@@ -1802,7 +1871,6 @@ body {
   color: #9fb0c4;
 }
 
-/* Inline Compact Dark Glass Stat Pills (`+12 ATK`, `+19 SHD`, `FIRE 1`, `LifeDrop+`) */
 .ib-dark-stat-stack {
   display: flex;
   flex-direction: row;
@@ -1829,7 +1897,6 @@ body {
   gap: 3px;
 }
 
-/* Color-Coded Elemental Attack, Elemental Defense & Passive Enchantment Badges (Cycle 07) */
 .ib-dark-stat-pill.is-elem-fire {
   background: linear-gradient(180deg, rgba(58, 18, 8, 0.92) 0%, rgba(28, 8, 4, 0.95) 100%);
   border-color: rgba(255, 118, 48, 0.85);
@@ -1910,9 +1977,6 @@ body {
   color: #e0c6ff;
 }
 
-/* ============================================================================
- * SCREENS 06-09: MODALS, BLOODLINE CARD & ARENA PVP HUD
- * ============================================================================ */
 .ib-modal-backdrop {
   position: absolute;
   inset: 0;
@@ -1932,7 +1996,6 @@ body {
   touch-action: pan-y;
 }
 
-/* Compact 2-Column Modal Settings Strip + Touch & Mac Controls Reference Card (Cycle 05) */
 .ib-settings-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2078,7 +2141,6 @@ body {
   box-shadow: 0 0 10px rgba(224, 58, 58, 0.38);
 }
 
-/* Beveled Metallic Mastery Progress Bar in Victory Modal */
 .ib-victory-xp-track {
   position: relative;
   height: 7px;
@@ -2104,7 +2166,6 @@ body {
   background: linear-gradient(180deg, #c94650 0%, #7c1c24 55%, #470d12 100%);
 }
 
-/* Planetary Deathless Hologram Telemetry Console (Ending B Beacons / Ending C Shattered Moon) */
 .ib-holo-reticle {
   width: 78px;
   height: 78px;
@@ -2149,7 +2210,6 @@ body {
   gap: 14px;
 }
 
-/* Translucent Night-Citadel Passthrough for "20 YEARS LATER..." Bloodline Card (final_step_366!) */
 .ib-bloodline-card-vignette {
   position: absolute;
   inset: 0;
@@ -2163,7 +2223,6 @@ body {
   text-shadow: 0 3px 14px #000, 0 0 24px rgba(0, 0, 0, 0.95);
 }
 
-/* Cutscene Bottom-Right Brushed-Silver `>>` Skip Chevron (step_356_shot_1!) */
 .ib-cutscene-ff-btn {
   position: absolute;
   right: var(--safe-right);
@@ -2248,9 +2307,6 @@ body {
   box-shadow: 0 0 18px rgba(255, 56, 56, 0.95);
 }
 
-/* ============================================================================
- * CYCLE 08: 6-TITAN ARENA 1V1 LOBBY CARDS, FURY TIERS & SURVIVOR STREAK BANNER
- * ============================================================================ */
 .ib-pvp-lobby-meta {
   display: flex;
   justify-content: space-between;
@@ -2392,7 +2448,6 @@ body {
   text-overflow: ellipsis;
 }
 
-/* Escalating Fury Tier Special Button (`[data-titan-special]`: T1 Bash -> T2 Flurry -> T3 Cataclysm) */
 .ib-titan-fury-btn {
   left: calc(var(--safe-left) + 60px);
   top: 50%;
@@ -2426,7 +2481,6 @@ body {
   box-shadow: 0 0 28px rgba(236, 72, 255, 0.96), inset 0 0 16px rgba(255, 224, 178, 0.72);
 }
 
-/* Gilded Survivor Wave Streak & Gold-Multiplier Telemetry Banner */
 .ib-survivor-streak-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2463,7 +2517,6 @@ body {
   white-space: nowrap;
 }
 
-/* Gilded Dark-Obsidian Game-Center / Xbox Style Achievement Trophy Banner (Cycle 07) */
 .ib-achievement-toast {
   position: fixed;
   top: calc(var(--safe-top) + 38px);
@@ -2539,7 +2592,6 @@ body {
   display: none !important;
 }
 
-/* Cycle 12: 5-Slot Save Backup Controls + Emerald/Crimson Validation Toast Variants */
 .ib-backup-btn-pair {
   display: inline-flex;
   align-items: center;
@@ -2600,10 +2652,6 @@ body {
   color: #ffd0d4;
 }
 
-/* ============================================================================
- * CYCLE 13: 6-ELEMENT COMBAT FLOATING BADGES, DODGE COUNTER / RESISTED SUB-ALERTS
- * & UNIFIED TOP-RIGHT CUTSCENE HUD BAR (0 px² OVERLAP ON 932x430 & 1440x900)
- * ============================================================================ */
 .ib-combat-sub-alert.is-dodge-counter {
   border-color: #6bf5c8;
   background: linear-gradient(90deg, rgba(6, 30, 26, 0.94) 0%, rgba(12, 48, 42, 0.96) 50%, rgba(6, 30, 26, 0.94) 100%);
@@ -2676,7 +2724,6 @@ body {
   box-shadow: 0 3px 9px rgba(0, 0, 0, 0.82);
 }
 
-/* Unified Top-Right Cutscene HUD Bar (`Beat k / N • Tap/Space Next • Skip`) */
 .ib-cutscene-hud-bar {
   position: absolute;
   top: calc(var(--safe-top) + 10px);
@@ -2771,10 +2818,6 @@ body {
   pointer-events: none;
 }
 
-/* ============================================================================
- * CYCLE 14: WATERMARKED MAGIC RUNE TRACING GUIDE, RADIAL SPELL COOLDOWN RING
- * & STORE MAGIC RING GLYPH HINT STRIP
- * ============================================================================ */
 .ib-rune-watermark-guide {
   position: absolute;
   left: 50%;
@@ -2912,10 +2955,6 @@ body {
   flex-shrink: 0;
 }
 
-/* ============================================================================
- * CYCLE 15: DIEGETIC IB1 DIAMOND EXPLORATION ROUTE MEDALLIONS (`⚔️ BOSS`,
- * `⛩️ OBELISK`, `🛗 ELEVATOR`) & GILDED LOCKED-CHEST KEY PROMPT TOAST
- * ============================================================================ */
 .ib-diamond-medallion {
   width: 48px;
   height: 48px;
@@ -3063,10 +3102,6 @@ body {
   color: #fff2c2;
 }
 
-/* ============================================================================
- * CYCLE 16: CEREMONIAL POST-BATTLE VICTORY TALLY, GENERATIONAL BLOODLINE SCION
- * BANNER (GOLD & NEGATIVE CRIMSON ECLIPSE) & CREDITS 2X FAST-FORWARD CONTROLS
- * ============================================================================ */
 .ib-victory-card {
   max-height: min(404px, calc(100dvh - 20px));
   overflow-y: auto;
@@ -3159,7 +3194,6 @@ body {
   box-shadow: 0 0 10px rgba(255, 218, 104, 0.72);
 }
 
-/* Generational Bloodline Scion Card & Crimson Eclipse Negative Bloodline Theme */
 .ib-pangean-filigree-glyph {
   font-size: 0.64rem;
   letter-spacing: 0.06em;
@@ -3228,7 +3262,6 @@ body {
   background: rgba(54, 8, 16, 0.75);
 }
 
-/* Ceremonial Credits Roll & Interactive 2x Fast-Forward / Return to Title Bar */
 .ib-credits-screen {
   padding: calc(var(--safe-top) + 10px) var(--safe-right) calc(var(--safe-bottom) + 10px) var(--safe-left);
   gap: 8px;
@@ -3305,9 +3338,6 @@ body {
   white-space: nowrap;
 }
 
-/* ============================================================================
- * CYCLE 17: OFFLINE SVG IPHONE / IPAD LAN PLAY CARD & BOSS ENRAGE HP BAR PULSE
- * ============================================================================ */
 .ib-lan-play-card {
   display: flex;
   align-items: center;
@@ -3372,7 +3402,6 @@ body {
   text-overflow: ellipsis;
 }
 
-/* Boss Enrage (<35% HP) Crimson-Gold Pulse on Titan HP Bar (0 px² layout shift) */
 .ib-hp-track.is-boss-enraged {
   border-color: #ffd06b;
   box-shadow:
@@ -3403,9 +3432,6 @@ body {
   }
 }
 
-/* ============================================================================
- * CYCLE 18: STORE 3D TURNTABLE `🔍 WAIST-UP` <-> `🧍 FULL ARMOR` CAMERA PILL
- * ============================================================================ */
 .ib-store-zoom-pill {
   padding: 6px 10px;
   font-size: 0.7rem;
@@ -3421,10 +3447,6 @@ body {
   color: #ffe89a;
 }
 
-/* ============================================================================
- * CYCLE 19: CHARACTER SHEET PER-POINT BONUS LABELS, `100,000 * 2^R` RESPEC
- * & POTION `X / 5` QUICK-BUY POLISH
- * ============================================================================ */
 .ib-stat-alloc-row {
   display: grid;
   grid-template-columns: 1fr auto auto;
@@ -3521,10 +3543,6 @@ body {
   cursor: not-allowed;
 }
 
-/* ============================================================================
- * CYCLE 20: DIEGETIC BLOODLINE-1 CONTEXTUAL TUTORIAL COACHING PROMPTS
- * Safe HUD Zone: `top: calc(var(--safe-top) + 116px)` (0 px² overlap on 932x430 & 1440x900)
- * ============================================================================ */
 .ib-coaching-prompt-pill {
   position: absolute;
   left: 50%;
@@ -3552,10 +3570,6 @@ body {
   pointer-events: none !important;
 }
 
-/* ============================================================================
- * CYCLE 21: DYNAMIC `TOUCH` / `KEYBOARD` / `GAMEPAD` HUD KEYCAP BADGES
- * & GOLD-TRIMMED CONTROLLER CONNECTION TOAST (`0 px²` OVERLAP)
- * ============================================================================ */
 .ib-hud-keycap-badge {
   position: absolute;
   top: 2px;
@@ -3606,11 +3620,6 @@ body {
   color: #ffe99e;
 }
 
-/* ============================================================================
- * CYCLE 22: 5-VIEWPORT × 14-SCREEN RESPONSIVE MICRO-TYPOGRAPHY & SAFE-ZONE
- * MATRIX (`667×375` iPhone SE, `932×430` iPhone 16 Pro Max, `1180×820` iPad Air,
- * `1440×900` MacBook Pro, `2560×1440` QHD 27" Desktop — 0 px² Overlap)
- * ============================================================================ */
 @media (max-height: 395px) {
   .ib-combat-callout,
   .ib-callout-banner {
@@ -3743,13 +3752,6 @@ body {
   }
 }
 
-/* ============================================================================
- * CYCLE 23: AAA ACCESSIBILITY & PLAYER COMFORT SUITE
- * - WCAG AA Okabe-Ito Colorblind HUD Palettes (`[data-colorblind-mode]`:
- *   Cyan `#56B4E9` vs Vermilion `#D55E00` / Amber `#E69F00` + `▲`/`▼` symbols)
- * - Reduced Motion (`[data-reduced-motion-scale="0.5" | "0.0"]`)
- * - Large `125%` Cutscene Subtitles (`[data-subtitle-size="LARGE"]`, 0 px² overlap)
- * ============================================================================ */
 .ib-opt-select {
   background: #101824;
   color: #ffffff;
@@ -3762,7 +3764,6 @@ body {
   max-width: 158px;
 }
 
-/* 1. Colorblind Okabe-Ito Palettes (`DEUTERANOPIA`, `PROTANOPIA`, `TRITANOPIA`) */
 .ib-ui-root[data-colorblind-mode="DEUTERANOPIA"] {
   --ib-player-hp-blue: #56B4E9;
   --ib-player-hp-hi: #9EE0FF;
@@ -3822,7 +3823,6 @@ body {
   box-shadow: 0 0 22px rgba(204, 121, 167, 0.94), inset 0 0 14px rgba(255, 255, 255, 0.72);
 }
 
-/* 2. Large `125%` Cutscene Subtitles (`[data-subtitle-size="LARGE"]`) */
 .ib-ui-root[data-subtitle-size="LARGE"] .ib-letterbox-bottom,
 .ib-ui-root[data-subtitle-size="LARGE"] .ib-subtitle-ribbon {
   width: min(780px, 78vw);
@@ -3855,7 +3855,6 @@ body {
   }
 }
 
-/* 3. Reduced Motion (`0.5` softened pulses / `0.0` zero-flash static comfort) */
 .ib-ui-root[data-reduced-motion-scale="0.5"] .ib-radial-btn.is-ready,
 .ib-ui-root[data-reduced-motion-scale="0.5"] .ib-blue-path-ring,
 .ib-ui-root[data-reduced-motion-scale="0.5"] .ib-diamond-medallion,
@@ -3876,10 +3875,6 @@ body {
   transition: none !important;
 }
 
-/* ============================================================================
- * CYCLE 24: CEREMONIAL POST-DUEL RANK SEAL (`S+ FLAWLESS` / `S` / `A` / `B` / `C`)
- * & COMPACT MASTERY BREAKDOWN CHIPS ON VICTORY MODAL (5-Viewport Zero-Overlap)
- * ============================================================================ */
 .ib-victory-rank-strip {
   display: flex;
   align-items: center;
@@ -3968,10 +3963,6 @@ body {
   }
 }
 
-/* ============================================================================
- * CYCLE 25: LIFETIME BLOODLINE CAREER CHRONICLE & RECORDS STRIP (`[data-career-chronicle]`)
- * Inside Character `STATS` Left Rail (`5`-Viewport Zero-Overlap & >= 42% 3D Turntable)
- * ============================================================================ */
 .ib-career-chronicle-card {
   margin-top: 2px;
   padding: 6px 8px;
@@ -4085,10 +4076,6 @@ body {
   }
 }
 
-/* ============================================================================
- * CYCLE 26: 1-TAP STORE INVENTORY QUICK-FILTER PILLS (`ALL` / `OWNED` /
- * `UNMASTERED` / `ELEMENTAL`) & EMPTY-FILTER FRIENDLY RECOVERY CARD
- * ============================================================================ */
 .ib-store-quick-filter-bar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -4174,10 +4161,6 @@ body {
   }
 }
 
-/* ============================================================================
- * CYCLE 27: SEMANTIC ARIA DIALOGS, SAVE SLOTS OVERLAY & CRISP GOLD `:focus-visible`
- * KEYBOARD FOCUS OUTLINES (0 px Layout Shift Across All 70 Screen-Viewport Cells)
- * ============================================================================ */
 button:focus-visible,
 .ib-btn:focus-visible,
 select:focus-visible,
@@ -4246,10 +4229,6 @@ input:focus-visible,
   color: var(--ib-gold-bright);
 }
 
-/* ============================================================================
- * CYCLE 28: 3-COLUMN `TOUCH / KEYBOARD / GAMEPAD` CONTROLS & COMBAT MOVE-LIST
- * QUICK REFERENCE (`[data-controls-guide]`) & SCROLLABLE MODAL CONTAINMENT
- * ============================================================================ */
 .ib-modal-card {
   max-height: min(88dvh, calc(100dvh - 16px));
   overflow-y: auto;
@@ -4336,10 +4315,6 @@ input:focus-visible,
   }
 }
 
-/* ============================================================================
- * CYCLE 29: SLEEK LIVE `[MOSS-ZETA 1.0x REALTIME]` HUD OVERLAY PILL
- * (`[data-zeta-hud-pill]`, Non-Interactive `pointer-events: none`, 0 px² Overlap)
- * ============================================================================ */
 .ib-zeta-hud-pill {
   position: fixed;
   top: calc(var(--safe-top) + 4px);

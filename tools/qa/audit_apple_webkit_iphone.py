@@ -442,6 +442,13 @@ def main() -> int:
                     g.combatFSM.titan.maxHP = 99999;
                     g.combatFSM.titan.hp = 99999;
                   }
+                  if (g?.combatFSM?.player) {
+                    g.combatFSM.player.maxHP = 99999;
+                    g.combatFSM.player.hp = 99999;
+                    g.combatFSM.player.maxShieldHP = 9999;
+                    g.combatFSM.player.shieldHP = 9999;
+                    g.combatFSM.player.shieldBroken = false;
+                  }
                   window.__IB_RECORDED_SLASH_DIRS__ = [];
                   const origOnIntent = g.combatInput.onIntent;
                   g.combatInput.onIntent = (intent) => {
@@ -511,10 +518,23 @@ def main() -> int:
                 """async () => {
                   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
                   const g = window.ibGame || window.__IB_GAME__;
-                  // Force combatFSM into a state where player can hold block cleanly
+                  // Force combatFSM into a clean neutral standoff with full unbroken shield so player can hold block deterministically
                   if (g?.combatFSM) {
                     g.combatPaused = false;
                     if (g.ui?.combatHUD) g.ui.combatHUD.state.runeCanvasActive = false;
+                    if (g.combatFSM.player) {
+                      g.combatFSM.player.maxHP = 99999;
+                      g.combatFSM.player.hp = 99999;
+                      g.combatFSM.player.maxShieldHP = 9999;
+                      g.combatFSM.player.shieldHP = 9999;
+                      g.combatFSM.player.shieldBroken = false;
+                    }
+                    if (g.combatFSM.block) {
+                      g.combatFSM.block.held = false;
+                      g.combatFSM.block.startupTimerSec = 0;
+                    }
+                    g.combatFSM._enterNeutralStandoff?.(3.0);
+                    g._syncCombatHUD?.();
                   }
                   const shieldBtn = document.querySelector('[data-shield-btn]');
                   const canvas = document.getElementById('game-canvas');

@@ -1,10 +1,3 @@
-/**
- * Infinity Blade (2010, v1.0-v1.4) — Master 3D Game Orchestrator (`public/js/main.js`)
- *
- * Wires all 30 ES2024 modules (`engine/*`, `combat/*`, `data/*`, `game/*`, `ui/*`, `audio/*`)
- * into a unified 60fps WebGL2 + iOS Safe-Area PWA experience AND supports deterministic
- * headless execution under `node --test tests/test_full_game_loop.mjs`.
- */
 
 import { Vec3, Quat, SpringDamper1D, clamp, lerp, intersectRaySphere } from './engine/math.js';
 import { GLTFInstance, uploadParsedGLB } from './engine/gltf_loader.js';
@@ -191,10 +184,6 @@ export {
   resolveBossEnrageAuraState,
 };
 
-/* -------------------------------------------------------------------------- */
-/* Canonical 24-Bone Fallback Parsed GLB (Headless Node & Missing-File Guard) */
-/* -------------------------------------------------------------------------- */
-
 const CANONICAL_24_BONES = Object.freeze([
   { name: 'Root', parent: -1, t: [0, 0, 0] },
   { name: 'Hips', parent: 0, t: [0, 0.96, 0] },
@@ -239,7 +228,6 @@ export function createProceduralFallbackParsedGLB(label = 'fallback') {
     if (nd.parent >= 0) nodes[nd.parent].children.push(nd.index);
   }
 
-  // Minimal valid box mesh so WebGL2 VAO upload & bounds work cleanly if needed
   const positions = new Float32Array([
     -0.25, 0.0, -0.2, 0.25, 0.0, -0.2, 0.25, 1.8, -0.2, -0.25, 1.8, -0.2,
     -0.25, 0.0, 0.2, 0.25, 0.0, 0.2, 0.25, 1.8, 0.2, -0.25, 1.8, 0.2,
@@ -404,10 +392,6 @@ export function createProceduralFallbackParsedGLB(label = 'fallback') {
   };
 }
 
-/**
- * Lightweight Headless 3D Scene Adapter mirroring `InfinityBladeRenderer` when
- * running in Node.js (`node --test`) or environments without a WebGL2 context.
- */
 export class HeadlessSceneRenderer {
   constructor(width = 960, height = 540) {
     this.width = width;
@@ -526,10 +510,6 @@ export class HeadlessSceneRenderer {
     return camStep;
   }
 }
-
-/* -------------------------------------------------------------------------- */
-/* Helpers: Cutscene Adapter, Slot Synchronization & Animation Clip Resolver  */
-/* -------------------------------------------------------------------------- */
 
 export function compileCutsceneForUI(cutsceneSpec, templateVars = {}) {
   if (!cutsceneSpec) return null;
@@ -723,10 +703,6 @@ export function normalizeCareerStats(raw = null, slot = null) {
   };
 }
 
-/**
- * Keeps `SaveSlotState` (`bloodlines.js` / `save_system.js`) and `progression_xp.js`
- * (`itemProgress`, `unlockFlags`, `currentLevelXP`, `unspentSkillPoints`) 100% synced.
- */
 export function syncSaveSlotState(slot) {
   if (!slot.itemProgress) slot.itemProgress = {};
   if (!Array.isArray(slot.ownedItems)) slot.ownedItems = [];
@@ -755,7 +731,6 @@ export function syncSaveSlotState(slot) {
     }
   }
 
-  // Bidirectional owned & XP sync
   for (const id of slot.ownedItems) {
     if (slot.itemProgress[id]) slot.itemProgress[id].owned = true;
   }
@@ -780,7 +755,6 @@ export function syncSaveSlotState(slot) {
   }
   slot.ownedItems = rebuiltOwned;
 
-  // Unlock flags sync
   slot.defeatedGodKing = Boolean(slot.defeatedGodKing || slot.unlockFlags.defeatedGodKing || slot.godKingKillsTotal > 0);
   slot.unlockFlags.defeatedGodKing = slot.defeatedGodKing;
 
@@ -843,9 +817,6 @@ function isActorPlayingOneShot(inst) {
   );
 }
 
-/**
- * Standard slab Ray-vs-AABB intersection (`t >= 0` on hit, `-1` on miss).
- */
 export function intersectRayAABB(rayOrigin, rayDir, boxMin, boxMax) {
   let tmin = 0.0;
   let tmax = Infinity;
@@ -872,10 +843,6 @@ export function intersectRayAABB(rayOrigin, rayDir, boxMin, boxMax) {
   return tmin >= 0 ? tmin : tmax >= 0 ? 0 : -1;
 }
 
-/**
- * Clamps a 3D blade segment `[segA, segB]` onto a defender's 3D hurtbox AABB `[boxMin, boxMax]`
- * so parry sparks, blood, and contact flashes ignite right on the 3D blade/armor intersection!
- */
 function clampBladeSegmentToHurtbox(segA, segB, boxMin, boxMax, out = Vec3.create()) {
   let bestDistSq = Infinity;
   let bestX = (boxMin[0] + boxMax[0]) * 0.5;
@@ -901,10 +868,6 @@ function clampBladeSegmentToHurtbox(segA, segB, boxMin, boxMax, out = Vec3.creat
   return Vec3.set(out, bestX, bestY, bestZ);
 }
 
-/**
- * Computes true sword-fighting standoff positions (`~2.05m` Knight/Dual, `~2.35m` Brute,
- * `~2.75m` Giant/Mech) centered on the room's encounter midpoint so 3D blades physically reach!
- */
 export function resolveCombatStandoffPositions(nodeId, rigClass = 'RIG_A_KNIGHT') {
   const enc = CASTLE_NODES[nodeId]?.encounter;
   const pRaw = enc?.playerCombatPos || [0, 0, 0.85];
@@ -1054,8 +1017,6 @@ export function resolveTitanSwingAnimAndSpeed(swing, dbTitan, titanInst) {
     }
   }
   const apexSpec = resolveStrikeApexSpec(matchedClipName);
-  // Use exact forward-kinematics `apexFrac` on full `.glb` clips (`> 0.80s`) so the Titan's 3D blade
-  // reaches 100% forward extension right at hurtbox impact (`0.60` on uniform `0.60s` headless fallback clips).
   const apexFrac = clipDur > 0.80 ? apexSpec.apexFrac : 0.60;
   const windupSec = Math.max(0.22, swing.scaledWindupSec ?? swing.windupDurationSec ?? 0.55);
   const activeHalfLeadSec = clipDur > 0.80 ? Math.min(0.05, (swing.activeWindowSec ?? 0.0) * 0.5) : 0.0;
@@ -1077,11 +1038,6 @@ function enchantmentTierSymbol(tierNum = 0) {
   return '+'.repeat(Math.min(4, tierNum));
 }
 
-/**
- * Resolves the canonical 6-element renderer ribbon tint (`'FIRE' | 'ICE' | 'SHOCK' | 'POISON' | 'LIGHT' | 'DARK'`)
- * for Siris's equipped weapon (or `null` for physical / unequipped blades so `renderer.setWeaponTrailElement`
- * resets cleanly to forged steel-cyan `'DEFAULT'`).
- */
 export function resolveWeaponTrailElement(weaponOrId = null) {
   if (!weaponOrId) return null;
   let rawElem = null;
@@ -1128,10 +1084,6 @@ function resolveTrailPaletteKey(weaponSpec) {
   return 'physical';
 }
 
-/**
- * Scales the inner-to-outer `[base, tip]` ribbon width by `spanScale` (`0.84x` sleek katana ->
- * `1.28x` heavy cleaver / `1.24x` Infinity Blade) while keeping `outTip` locked 1:1 to the physical 3D blade tip.
- */
 function computeScaledRibbonSegment(base, tip, spanScale = 1.0) {
   const s = clamp(spanScale, 0.72, 1.36);
   const outBase = Vec3.create(
@@ -1142,10 +1094,6 @@ function computeScaledRibbonSegment(base, tip, spanScale = 1.0) {
   return [outBase, tip];
 }
 
-/**
- * Computes `[offBaseWorld, offTipWorld]` along `+Y` of `OffhandMountL` (`offhand` attachment)
- * for 120 Hz dual-wield slash ribbons (`titan_offhand` on `RIG_C_DUAL` Titans).
- */
 function getActorOffhandBladeSegmentWorld(actor, bladeLength = 1.05) {
   const outBase = Vec3.create();
   const outTip = Vec3.create();
@@ -1168,13 +1116,6 @@ function getActorOffhandBladeSegmentWorld(actor, bladeLength = 1.05) {
   return [outBase, outTip];
 }
 
-/**
- * Computes Y-axis yaw (radians) so a `.glb` authored facing `+Z` in local space
- * turns to face `faceTarget` on the XZ plane (`yaw = atan2(dx, dz)`).
- */
-/**
- * Resolves acoustic footstep surface class (`'WOOD' | 'DUNGEON' | 'STONE'`) for Exploration splines.
- */
 export function resolveExplorationSurfaceType(nodeId, zoneId = null) {
   if (nodeId === 'NODE_02') {
     return 'WOOD';
@@ -1193,10 +1134,6 @@ function computeYawFacing(fromPos, faceTarget) {
   if (Math.hypot(dx, dz) < 1e-5) return 0;
   return Math.atan2(dx, dz);
 }
-
-/* -------------------------------------------------------------------------- */
-/* Master Game Orchestrator (`InfinityBladeGame`)                             */
-/* -------------------------------------------------------------------------- */
 
 export class InfinityBladeGame {
   constructor({
@@ -1312,7 +1249,6 @@ export class InfinityBladeGame {
       this.setAccessibilityAndInputOptions(this.accessibilityAndInput, { persist: false });
     }
 
-    // Active 3D scene handles
     this.sceneActors = {
       arena: null,
       siris: null,
@@ -1320,7 +1256,6 @@ export class InfinityBladeGame {
       worldProps: [], // [{ id, kind, position, radius, instance }]
     };
 
-    // Runtime mode state
     this.phase = 'TITLE'; // 'TITLE' | 'CUTSCENE' | 'EXPLORATION' | 'COMBAT' | 'STORE' | 'MODAL' | 'ARENA_PVP'
     this.combatPaused = false;
     this.combatFSM = null;
@@ -1337,7 +1272,6 @@ export class InfinityBladeGame {
     this._lastStoreZoomChange = null;
     this._lastImpactSubBoom = null;
 
-    // Update 1.3 Arena sessions
     this.survivorSession = null;
     this.mpMatch = null;
     this.mpUnlockedTiers = new Set([1]);
@@ -1356,7 +1290,6 @@ export class InfinityBladeGame {
     this._lastPlayableTitanAction = null;
     this._lastArenaPvpRoundResult = null;
 
-    // V4 Combat Range, Lateral Dodge (±0.46m) & Tiered Step-In Strike Lunge (+0.32m..+0.52m) Springs
     this.combatPlayerAnchor = Vec3.create(0, 0, 1.025);
     this.combatTitanAnchor = Vec3.create(0, 0, -1.025);
     this.playerLateralSpring = new SpringDamper1D(0, 0.80, 18.0);
@@ -1392,7 +1325,6 @@ export class InfinityBladeGame {
     this._pvpTitanTrailRemainSec = 0;
     this.titanLungeSpring = new SpringDamper1D(0, 0.80, 16.0);
 
-    // V5 Diegetic Unsheathe/Sheathe Transfers, Store Flourish Trails & Playtest Bot
     this._pendingGearTransfer = null; // { mode: 'UNSHEATHE' | 'SHEATHE', remainSec: number }
     this._storeTrailRemainSec = 0;
     this._pendingVictoryModal = null; // { remainSec: number, screenData: object }
@@ -1411,13 +1343,474 @@ export class InfinityBladeGame {
     };
     this.playtestBot = null;
 
+    this._bootSearchParams = null;
+    this._portraitGuardActive = false;
+    this._orientationResizeTimer = null;
+    this._unbindOrientationListeners = null;
+    this._sceneContextRestores = 0;
+    this._contextRestoreInFlight = null;
+    this._unbindContextRestored =
+      this.renderer?.onContextRestored?.(() => this._handleWebGLContextRestored()) || null;
+
     this._unbindCanvasInput = null;
     this._rafId = null;
     this._lastFrameMs = null;
 
+    this._bindOrientationListeners();
+    this._syncOrientationAndResize({ immediate: true });
+
     if (canvas && typeof canvas.addEventListener === 'function') {
       this._bindViewportAnd3DPicking(canvas);
     }
+  }
+
+  _resolveActiveWindow() {
+    return (
+      this.canvas?.ownerDocument?.defaultView ||
+      this.uiRoot?.ownerDocument?.defaultView ||
+      globalThis.window ||
+      null
+    );
+  }
+
+  _isPortraitAllowed() {
+    if (
+      this._bootSearchParams instanceof URLSearchParams &&
+      this._bootSearchParams.get('allow_portrait') === '1'
+    ) {
+      return true;
+    }
+    const win = this._resolveActiveWindow();
+    const rawSearch = win?.location?.search || globalThis.location?.search || '';
+    if (!rawSearch) return false;
+    try {
+      return new URLSearchParams(String(rawSearch)).get('allow_portrait') === '1';
+    } catch {
+      return String(rawSearch).includes('allow_portrait=1');
+    }
+  }
+
+  _isMobilePortraitViewport() {
+    if (this._isPortraitAllowed()) return false;
+    if (typeof globalThis.window === 'undefined') return false;
+    const win = this._resolveActiveWindow();
+    if (!win) return false;
+    const w = Number(win.innerWidth) || this._viewportWidth();
+    const h = Number(win.innerHeight) || this._viewportHeight();
+    if (!(w > 0 && h > 0) || h <= w) return false;
+    const maxTouch = Number(
+      win.navigator?.maxTouchPoints ?? globalThis.navigator?.maxTouchPoints ?? 0
+    );
+    const isMobile =
+      Boolean(this.renderer?.isMobileFastPath) ||
+      (maxTouch > 0 && Math.min(w, h) <= 950);
+    return isMobile;
+  }
+
+  _syncOrientationAndResize({ immediate = false } = {}) {
+    const wasPortrait = Boolean(this._portraitGuardActive);
+    const allowPortrait = this._isPortraitAllowed();
+    const isPortrait = this._isMobilePortraitViewport();
+    this._portraitGuardActive = isPortrait;
+    this.ui?.setPortraitGuardActive?.(isPortrait, { allowPortrait });
+    this.renderer?.setPortraitPaused?.(isPortrait);
+
+    if (this._orientationResizeTimer) {
+      clearTimeout(this._orientationResizeTimer);
+      this._orientationResizeTimer = null;
+    }
+
+    if (isPortrait) {
+      return { isPortrait: true, debounced: false };
+    }
+
+    const applyLandscapeResize = () => {
+      this._orientationResizeTimer = null;
+      if (this._isMobilePortraitViewport()) return;
+      this.renderer?.resizeToDisplaySize?.({ immediate: true });
+      this.combatInput?.setViewport?.(this._viewportWidth(), this._viewportHeight());
+      if (
+        typeof globalThis.window !== 'undefined' &&
+        (this.renderer?.instances?.size || 0) > 0 &&
+        !this.renderer?._isContextLost
+      ) {
+        this.renderer?.renderFrame?.(0);
+      }
+    };
+
+    if (immediate || typeof globalThis.window === 'undefined') {
+      applyLandscapeResize();
+      return { isPortrait: false, debounced: false };
+    }
+
+    if (
+      wasPortrait &&
+      typeof globalThis.window !== 'undefined' &&
+      (this.renderer?.instances?.size || 0) > 0 &&
+      !this.renderer?._isContextLost
+    ) {
+      this.renderer?.renderFrame?.(0);
+    }
+
+    this._orientationResizeTimer = setTimeout(applyLandscapeResize, 120);
+    this._orientationResizeTimer?.unref?.();
+    return { isPortrait: false, debounced: true };
+  }
+
+  _bindOrientationListeners() {
+    if (this._unbindOrientationListeners) {
+      this._unbindOrientationListeners();
+      this._unbindOrientationListeners = null;
+    }
+    const win = this._resolveActiveWindow();
+    if (!win || typeof win.addEventListener !== 'function') return;
+    const onResizeOrRotate = () => {
+      this._syncOrientationAndResize({ immediate: false });
+    };
+    win.addEventListener('resize', onResizeOrRotate);
+    win.addEventListener('orientationchange', onResizeOrRotate);
+    this._unbindOrientationListeners = () => {
+      win.removeEventListener?.('resize', onResizeOrRotate);
+      win.removeEventListener?.('orientationchange', onResizeOrRotate);
+    };
+  }
+
+  getContextRecoveryPromise() {
+    return (
+      this._contextRestoreInFlight ||
+      this.renderer?.getContextRecoveryPromise?.() ||
+      Promise.resolve()
+    );
+  }
+
+  async _handleWebGLContextRestored() {
+    const prevInFlight = this._contextRestoreInFlight;
+    const runRestore = async () => {
+      if (prevInFlight) {
+        try {
+          await prevInFlight;
+        } catch {
+        }
+      }
+      this._sceneContextRestores = (this._sceneContextRestores || 0) + 1;
+
+      const savedPhase = this.phase;
+      const prevArenaUrl = this.sceneActors?.arena?.url || null;
+      const prevStoreLoadout = this.sceneActors?.siris?._spawnedEquippedIds
+        ? { ...this.sceneActors.siris._spawnedEquippedIds }
+        : null;
+      const prevSirisPos = this.sceneActors?.siris?.position
+        ? [...this.sceneActors.siris.position]
+        : null;
+      const prevTitanPos = this.sceneActors?.titan?.position
+        ? [...this.sceneActors.titan.position]
+        : null;
+      const hadTitanBeforeLoss = Boolean(this.sceneActors?.titan);
+      const prevTitanUrl = String(this.sceneActors?.titan?.url || '');
+      const prevTitanMatch = prevTitanUrl.match(/(titan_\d+)\.glb/i);
+      const prevSceneTitanId = prevTitanMatch ? prevTitanMatch[1].toLowerCase() : null;
+
+      this.sceneActors = {
+        arena: null,
+        siris: null,
+        titan: null,
+        worldProps: [],
+      };
+      this.renderer?.clearScene?.();
+
+      if (savedPhase === 'TITLE') {
+        const titleNode = CASTLE_NODES.NODE_01;
+        await this._prefetchUrlsParallel([
+          titleNode.modelPath,
+          ...this._collectKnightLoadoutPaths(null),
+        ]);
+        this.renderer?.setZoneByNode?.('NODE_01');
+        this._syncBloodlineAtmosphere('NODE_01');
+
+        const arenaAsset = await this._safeLoadGLB(titleNode.modelPath);
+        this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
+        await this.spawnEquippedKnight([0, 0, 0.8], null, [0, 0, 1.8]);
+        if (this.sceneActors.siris) {
+          this.sceneActors.siris.visible = true;
+        }
+        this.renderer.camera.setCombatAnchors([0, 0, 0.8], [0, 0, -2.5]);
+        this.renderer.camera.setState(CAMERA_STATES.CHARACTER_TURNTABLE, { snap: true });
+        this.renderer.camera.update(0.001);
+      } else if (savedPhase === 'STORE') {
+        const storeNodeId = this.slot?.currentNodeId || 'NODE_01';
+        const storeNode = CASTLE_NODES[storeNodeId] || CASTLE_NODES.NODE_01;
+        const previewOrSlotLoadout =
+          prevStoreLoadout || this.slot?.equipped || STARTER_LOADOUT;
+
+        await this._prefetchUrlsParallel([
+          storeNode.modelPath,
+          ...this._collectKnightLoadoutPaths(previewOrSlotLoadout),
+        ]);
+        this.renderer?.setZoneByNode?.(storeNode.id);
+        this._syncBloodlineAtmosphere(storeNode.id);
+
+        const arenaAsset = await this._safeLoadGLB(storeNode.modelPath);
+        this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
+
+        const useDedicatedStoreState = Boolean(CAMERA_STATES.STORE_PORTRAIT);
+        const portraitPos = useDedicatedStoreState ? [0, 8.0, 0] : [0, 0, 0];
+        await this.spawnEquippedKnight(
+          portraitPos,
+          previewOrSlotLoadout,
+          [portraitPos[0], portraitPos[1], portraitPos[2] + 2.0]
+        );
+        const siris = this.sceneActors.siris;
+        if (siris) {
+          siris.visible = true;
+          siris._inStorePortraitStage = true;
+          siris.desiredIdleClip = 'Idle_Store_Portrait';
+          this._setKnightGearStowedOnBack(siris, false, { smoothTransferSec: 0 });
+          const yawRad = (this.storePortraitYawDeg * Math.PI) / 180;
+          const rot = Quat.setAxisAngle(Quat.create(), [0, 1, 0], yawRad);
+          siris.setTransform(portraitPos, rot, 1.0);
+          playBestClip(siris, ['Idle_Store_Portrait', 'Idle_Exploration', 'Idle_Combat'], {
+            loop: true,
+            speed: 0.75,
+            restart: true,
+          });
+        }
+        this.renderer?.setZonePalette?.('ZONE_STORE_STORM');
+        this.renderer?.setStoreZoomMode?.(this.storeZoomMode);
+        this.renderer.camera.setCombatAnchors(
+          portraitPos,
+          [portraitPos[0], portraitPos[1], portraitPos[2] + 2.5]
+        );
+        if (useDedicatedStoreState) {
+          this.renderer.camera.setState(CAMERA_STATES.STORE_PORTRAIT, { snap: true });
+        }
+        this.renderer.camera.update(0.001);
+      } else {
+        const isArenaMode =
+          savedPhase === 'ARENA_PVP' ||
+          Boolean(this.survivorSession) ||
+          Boolean(this.mpMatch);
+        const matchedPrevNode = prevArenaUrl
+          ? Object.values(CASTLE_NODES).find((n) => n.modelPath === prevArenaUrl)
+          : null;
+        const targetNodeId = isArenaMode
+          ? 'ARENA_COLISEUM'
+          : (savedPhase === 'CUTSCENE' && matchedPrevNode?.id) ||
+            this.slot?.currentNodeId ||
+            'NODE_01';
+        const node = CASTLE_NODES[targetNodeId] || CASTLE_NODES.NODE_01;
+        const arenaModelPath =
+          savedPhase === 'CUTSCENE' && prevArenaUrl ? prevArenaUrl : node.modelPath;
+        const isPrologue = node.id === 'NODE_00' && !this.slot?.prologueCompleted;
+        const knightLoadout = isPrologue
+          ? PROLOGUE_LOADOUT
+          : (this.slot?.equipped || STARTER_LOADOUT);
+
+        const activeTitanId =
+          savedPhase === 'EXPLORATION'
+            ? (this.currentEncounterSpec?.titanId || null)
+            : savedPhase === 'COMBAT' || savedPhase === 'ARENA_PVP'
+              ? (this.combatFSM?.titan?.id ||
+                  this.currentEncounterSpec?.titanId ||
+                  prevSceneTitanId ||
+                  null)
+              : hadTitanBeforeLoss
+                ? (prevSceneTitanId ||
+                    this.combatFSM?.titan?.id ||
+                    this.currentEncounterSpec?.titanId ||
+                    null)
+                : null;
+
+        const prefetchUrls = [
+          arenaModelPath,
+          ...this._collectKnightLoadoutPaths(knightLoadout),
+        ];
+        if (activeTitanId) {
+          prefetchUrls.push(...this._collectTitanLoadoutPaths(activeTitanId));
+        }
+        if (savedPhase === 'EXPLORATION') {
+          if (node.chest && !(this.slot.currentRun?.openedChests || []).includes(node.chest.id)) {
+            prefetchUrls.push(
+              node.chest.type === 'guarded_ornate'
+                ? 'assets/models/props/prop_chest_ornate.glb'
+                : 'assets/models/props/prop_chest_wooden.glb'
+            );
+          }
+          if (node.id === 'NODE_14A' && !this.slot.obeliskUnlocked) {
+            prefetchUrls.push('assets/models/props/prop_obelisk.glb');
+          }
+          const pickups = this.slot.currentRun?.spawnedPickupsByNode?.[node.id] || [];
+          for (const p of pickups) {
+            if (p.collected) continue;
+            prefetchUrls.push(
+              p.kind === 'potion'
+                ? 'assets/models/props/prop_potion_vial.glb'
+                : 'assets/models/props/prop_gold_bag.glb'
+            );
+          }
+        }
+        await this._prefetchUrlsParallel(prefetchUrls);
+
+        this.renderer?.setZoneByNode?.(node.id);
+        this._syncBloodlineAtmosphere(node.id);
+
+        const arenaAsset = await this._safeLoadGLB(arenaModelPath);
+        this.sceneActors.arena = this.renderer.spawnInstance(arenaAsset);
+
+        if (savedPhase === 'EXPLORATION') {
+          const playerPos = node.encounter?.playerCombatPos || [0, 0, 1.8];
+          const titanPos = node.encounter?.titanSpawnPos || [0, 0, -2.2];
+          await this.spawnEquippedKnight(playerPos, knightLoadout, titanPos);
+          if (activeTitanId) {
+            await this.spawnTitanActor(activeTitanId, titanPos, 0, playerPos);
+          }
+          await this._spawnNodeWorldProps(node);
+          this._updateExplorationKnightPose();
+          this._syncExplorationHUD();
+        } else if ((savedPhase === 'COMBAT' || savedPhase === 'ARENA_PVP') && this.combatFSM) {
+          const cam = this.renderer.camera;
+          const pFwd = cam?.playerForward || [0, 0, -1];
+          const pRight = cam?.playerRight || [1, 0, 0];
+          const latOffset = this.playerLateralSpring?.value || 0;
+          const pLunge = this.playerLungeSpring?.value || 0;
+          const tLunge = this.titanLungeSpring?.value || 0;
+          const spWorld = [
+            this.combatPlayerAnchor[0] + pRight[0] * latOffset + pFwd[0] * pLunge,
+            this.combatPlayerAnchor[1],
+            this.combatPlayerAnchor[2] + pRight[2] * latOffset + pFwd[2] * pLunge,
+          ];
+          const tpWorld = [
+            this.combatTitanAnchor[0] - pFwd[0] * tLunge,
+            this.combatTitanAnchor[1],
+            this.combatTitanAnchor[2] - pFwd[2] * tLunge,
+          ];
+
+          await this.spawnEquippedKnight(spWorld, knightLoadout, this.combatTitanAnchor);
+          if (this.sceneActors.siris) {
+            this._setKnightGearStowedOnBack(this.sceneActors.siris, false, { smoothTransferSec: 0 });
+          }
+          if (activeTitanId) {
+            const disarmStage = this.combatFSM.titan?.disarmStage ?? 0;
+            await this.spawnTitanActor(
+              activeTitanId,
+              tpWorld,
+              disarmStage,
+              this.combatPlayerAnchor
+            );
+          }
+
+          const fsmState = this.combatFSM.state;
+          if (fsmState === DUEL_STATES.SWORD_CLASH_QTE) {
+            playBestClip(this.sceneActors.siris, CLASH_STRAIN_CLIP_CANDIDATES, {
+              loop: true,
+              restart: true,
+            });
+            playBestClip(this.sceneActors.titan, CLASH_STRAIN_CLIP_CANDIDATES, {
+              loop: true,
+              restart: true,
+            });
+          } else if (
+            fsmState === DUEL_STATES.BREAK_STUN_WINDOW ||
+            fsmState === DUEL_STATES.STAB_OPPORTUNITY
+          ) {
+            if (this.sceneActors.titan) {
+              this.sceneActors.titan.desiredIdleClip = 'Dizzy_Stun_Open';
+              playBestClip(this.sceneActors.titan, ['Dizzy_Stun_Open', 'Parry_Staggered_Open'], {
+                loop: true,
+                restart: true,
+              });
+            }
+          } else if (this.combatFSM.block?.held && this.sceneActors.siris) {
+            this.sceneActors.siris.desiredIdleClip = 'Block_Idle';
+            playBestClip(this.sceneActors.siris, ['Block_Idle', 'Idle_Combat'], {
+              loop: true,
+              restart: true,
+            });
+          }
+
+          const liveShieldRatio =
+            this.combatFSM.player.shieldBroken || this.combatFSM.player.maxShieldHP <= 0
+              ? 0.0
+              : clamp(
+                  this.combatFSM.player.shieldHP / this.combatFSM.player.maxShieldHP,
+                  0.0,
+                  1.0
+                );
+          this._lastShieldDamageRatio = liveShieldRatio;
+          this.renderer?.setShieldDamageRatio?.('siris', liveShieldRatio);
+          this._syncBossEnrageAura();
+          this._syncWeaponTrailElement(knightLoadout?.weapon || null);
+
+          if (savedPhase === 'COMBAT') {
+            this._syncCombatHUD();
+          } else if (this.mpMatch?.playerRole === 'titan') {
+            this._syncArenaTitanHUD();
+          }
+        } else {
+          const defaultPlayerPos = node.encounter?.playerCombatPos || [0, 0, 1.8];
+          const defaultTitanPos = node.encounter?.titanSpawnPos || [0, 0, -2.2];
+          const pPos = prevSirisPos || defaultPlayerPos;
+          const tPos = prevTitanPos || defaultTitanPos;
+          await this.spawnEquippedKnight(pPos, knightLoadout, tPos);
+          if (this.sceneActors.siris) {
+            this._setKnightGearStowedOnBack(this.sceneActors.siris, false, { smoothTransferSec: 0 });
+          }
+          if (activeTitanId) {
+            await this.spawnTitanActor(activeTitanId, tPos, 0, pPos);
+          }
+          if (savedPhase === 'CUTSCENE' && this.activeCutsceneCompiled?.lines?.length) {
+            const lines = this.activeCutsceneCompiled.lines;
+            const beatIdx = Math.max(
+              0,
+              Math.min(
+                lines.length - 1,
+                this._activeCutsceneBeatIndex >= 0 ? this._activeCutsceneBeatIndex : 0
+              )
+            );
+            const beat = lines[beatIdx];
+            if (beat) {
+              this._applyCutsceneBeat(beatIdx, beat);
+            }
+          }
+        }
+      }
+
+      this.phase = savedPhase;
+      this._finalizeSceneLoadAndWarmGPU();
+      this.renderer?.renderFrame?.(1 / 60);
+      return true;
+    };
+
+    const hasRendererRecoveryPromise =
+      typeof this.renderer?.getContextRecoveryPromise === 'function';
+    const stagePromise = runRestore();
+    if (!hasRendererRecoveryPromise) {
+      const directFlight = stagePromise.finally(() => {
+        if (this._contextRestoreInFlight === directFlight) {
+          this._contextRestoreInFlight = null;
+        }
+        this._lastFrameMs = null;
+      });
+      this._contextRestoreInFlight = directFlight;
+      return directFlight;
+    }
+
+    const fullFlight = (async () => {
+      try {
+        await stagePromise;
+        await Promise.resolve();
+        const rProm = this.renderer?.getContextRecoveryPromise?.();
+        if (rProm && rProm !== fullFlight) {
+          await rProm;
+        }
+      } finally {
+        if (this._contextRestoreInFlight === fullFlight) {
+          this._contextRestoreInFlight = null;
+        }
+        this._lastFrameMs = null;
+      }
+    })();
+    this._contextRestoreInFlight = fullFlight;
+    return stagePromise;
   }
 
   _viewportWidth() {
@@ -1556,10 +1949,6 @@ export class InfinityBladeGame {
     };
   }
 
-  /* ------------------------------------------------------------------------ */
-  /* Safe 3D GLB Loader & Modular Equipment Attachment                        */
-  /* ------------------------------------------------------------------------ */
-
   async _safeLoadGLB(path) {
     try {
       return await this.renderer.loadGLBAsset(path);
@@ -1601,9 +1990,6 @@ export class InfinityBladeGame {
     ]);
 
     const siris = this.renderer.spawnInstance(armAsset);
-    // All character/armor/helmet/shield `.glb`s face `+Z` in local space:
-    // - On Title & Character/Store Turntable (camera at `+Z`): `faceTarget` is `+Z` (`yaw = 0`).
-    // - In Combat / Cutscenes / Arena (`player` at `+Z`, `titan` at `-Z`): `faceTarget` is `-Z` (`yaw = Math.PI`).
     const resolvedTarget =
       faceTarget ||
       (this.phase === 'TITLE' || this.phase === 'STORE'
@@ -1654,12 +2040,6 @@ export class InfinityBladeGame {
     }));
   }
 
-  /**
-   * 1:1 IB1 3rd-Person Exploration Back-Stow (`step_356_shot_1` & `step_356_shot_2`)
-   * with V5 zero-pop world-space `smoothTransferSec` socket handoff:
-   * - `stowed = true`: attaches Sword & Shield to `ChestMount` on Siris's back.
-   * - `stowed = false`: restores Sword & Shield to `WeaponMountR` & `ShieldMountL`.
-   */
   _setKnightGearStowedOnBack(siris, stowed, { smoothTransferSec = 0 } = {}) {
     if (!siris) return;
     const wpnAtt = siris.attachments.get('weapon');
@@ -1749,11 +2129,6 @@ export class InfinityBladeGame {
     }
   }
 
-  /**
-   * Positions Siris in 3rd-person over-the-shoulder foreground during `EXPLORATION`
-   * (`step_356_shot_1_ib1_approach_332s.png` & `step_356_shot_2_ib1_courtyard_337s.png`),
-   * walking forward along the spline with Shield & Sword stowed on his back toward the Titan!
-   */
   _updateExplorationKnightPose() {
     const siris = this.sceneActors.siris;
     if (!siris || this.phase !== 'EXPLORATION') return;
@@ -1780,7 +2155,6 @@ export class InfinityBladeGame {
     const fwdLen = Math.hypot(fwdX, fwdZ) || 1.0;
     const nx = fwdX / fwdLen;
     const nz = fwdZ / fwdLen;
-    // Right vector on XZ plane = `[ -nz, 0, nx ]`; offset `-0.46m` left + `1.65m` forward of spline eye!
     const rx = -nz;
     const rz = nx;
     const sirisPos = [
@@ -1813,8 +2187,6 @@ export class InfinityBladeGame {
     const titanAsset = await this._safeLoadGLB(modelPath);
     const titanInst = this.renderer.spawnInstance(titanAsset);
 
-    // Note: `titan_01..28.glb` already bake `dbTitan.scale` into vertex & bone coordinates,
-    // so instance transform scale must stay `1.0` (`titanScale` is passed only to `camera.setCombatAnchors`).
     const yaw = computeYawFacing(position, faceTarget);
     const rotFacePlayer = Quat.setAxisAngle(Quat.create(), [0, 1, 0], yaw);
     titanInst.setTransform(position, rotFacePlayer, 1.0);
@@ -1839,14 +2211,6 @@ export class InfinityBladeGame {
     return this._syncWeaponTrailElement(target);
   }
 
-  /**
-   * Cycle 23: Unified Accessibility & Input Comfort configurator propagating:
-   *   - `reducedMotionScale` (`1.0 | 0.5 | 0.0`) -> `renderer.setReducedMotionScale(...)` + `ui`
-   *   - `colorblindMode` (`'NONE' | 'DEUTERANOPIA' | 'PROTANOPIA' | 'TRITANOPIA'`) -> `ui`
-   *   - `subtitleSize` (`'STANDARD' | 'LARGE'`) -> `ui`
-   *   - `stickDeadzone`, `flickThreshold`, `rumbleEnabled` -> `gamepad.setDeadzone(...)`
-   *   - `swipeSensitivity` (`0.75 .. 1.50`) -> `combatInput.setSwipeSensitivity(...)`
-   */
   setAccessibilityAndInputOptions(patch = {}, { fromUI = false, persist = true } = {}) {
     if (!patch || typeof patch !== 'object') {
       return this.getAccessibilityAndInputOptions();
@@ -1960,7 +2324,6 @@ export class InfinityBladeGame {
   async _syncTitanWeaponAttachment(titanInst, dbTitan, disarmStage = 0) {
     if (!titanInst || !dbTitan) return;
 
-    // Giant 1st & 2nd Weapon Disarm `.glb` Swap (`CLUB -> PILLAR -> UNARMED`)!
     if (dbTitan.rigClass === 'RIG_D_GIANT' && dbTitan.id !== 'titan_25') {
       const weaponStage = getGiantWeaponStage(disarmStage);
       this._lastGiantWeaponStage = weaponStage;
@@ -1975,7 +2338,6 @@ export class InfinityBladeGame {
         const trunkAsset = await this._safeLoadGLB(`assets/models/equipment/${stage1Prop}.glb`);
         titanInst.attachEquipment('weapon', new GLTFInstance(trunkAsset));
       } else {
-        // Stage 2 Bare-Handed Brawler (`UNARMED`): detach weapon completely!
         titanInst.attachEquipment('weapon', null);
       }
       return;
@@ -1985,8 +2347,6 @@ export class InfinityBladeGame {
       this.renderer?.setTitanWeaponStage?.(GIANT_WEAPON_STAGES.CLUB);
     }
 
-    // Dual-Wield Acrobat / Blademaster Titans (`RIG_C_DUAL`: Assassin, Wood Jester, Plated Sorok, Kuero):
-    // Attach BOTH right-hand blade (`weapon` -> `WeaponMountR`) AND left-hand blade (`offhand` -> `OffhandMountL`)!
     if (dbTitan.rigClass === 'RIG_C_DUAL') {
       const mainWpnId = dbTitan.equipment?.weaponId || 'wpn_05';
       const offWpnId = dbTitan.equipment?.offhandWeaponId || mainWpnId;
@@ -2001,7 +2361,6 @@ export class InfinityBladeGame {
       return;
     }
 
-    // Standard armed Titans
     const wpnId = dbTitan.equipment?.weaponId;
     if (wpnId && ITEMS_BY_ID[wpnId]) {
       const wpnAsset = await this._safeLoadGLB(ITEMS_BY_ID[wpnId].modelPath);
@@ -2014,10 +2373,6 @@ export class InfinityBladeGame {
     }
   }
 
-  /* ------------------------------------------------------------------------ */
-  /* Boot, Query Params & Screen Transitions                                  */
-  /* ------------------------------------------------------------------------ */
-
   async boot({ searchParams = null } = {}) {
     const params = searchParams instanceof URLSearchParams
       ? searchParams
@@ -2026,6 +2381,8 @@ export class InfinityBladeGame {
             ? searchParams
             : (globalThis.location?.search || '')
         );
+    this._bootSearchParams = params;
+    this._syncOrientationAndResize({ immediate: true });
 
     const autostart = (params.get('autostart') || '').toLowerCase();
     const skipSplash = params.get('skip_splash') === '1' || Boolean(autostart);
@@ -2037,7 +2394,6 @@ export class InfinityBladeGame {
       params.get('human_latency') !== null ||
       params.get('skip_install') === '1';
 
-    // Initialize On-Device Persistent Game Asset Store (`IndexedDB` `ib_device_asset_pack_v1`)
     const packStatus = await deviceAssetStore.init();
     if (params.get('install') === '1') {
       await this.installGameOnDevice({ showOverlay: true });
@@ -2048,8 +2404,6 @@ export class InfinityBladeGame {
       !isAutomatedRun &&
       !autostart
     ) {
-      // Automatically download all 382.4 MB onto the iPhone's persistent storage once (with optional
-      // "PLAY WHILE INSTALLING" button so the player can either wait ~6-10s for 100% local install or jump in!)
       await this.installGameOnDevice({ showOverlay: true, allowContinueInBackground: true });
     }
 
@@ -2265,15 +2619,9 @@ export class InfinityBladeGame {
   _finalizeSceneLoadAndWarmGPU() {
     this.renderer?.evictUnusedAssets?.();
     this.renderer?.warmSceneGPU?.();
-    // Reset RAF frame clock so loading/compilation time NEVER leaks into gameplay `dt`!
     this._lastFrameMs = null;
   }
 
-  /**
-   * Downloads and persists 100% of Infinity Blade's 382.4 MiB asset pack (`538` `.glb`, `.m4a`, `.webp`, `.png` files)
-   * directly into the phone's persistent `IndexedDB` flash storage so the entire game runs locally on-device
-   * with zero runtime Wi-Fi streaming.
-   */
   async installGameOnDevice({
     concurrency = 4,
     showOverlay = true,
@@ -2432,7 +2780,6 @@ export class InfinityBladeGame {
       this._closeAchievementsModal();
       this._gamepadTitleMenuIndex = 0;
 
-      // Pre-fetch Title arena + Siris equipment BEFORE clearing the previous scene (`0` black frames on Wi-Fi!)
       await this._prefetchUrlsParallel([
         CASTLE_NODES.NODE_01.modelPath,
         ...this._collectKnightLoadoutPaths(null),
@@ -2621,10 +2968,6 @@ export class InfinityBladeGame {
     }
   }
 
-  /* ------------------------------------------------------------------------ */
-  /* Castle Exploration, 3D Spline Walk, 3D Raycast Loot & Forks              */
-  /* ------------------------------------------------------------------------ */
-
   async enterNode(nodeId, { autoEngage = false, skipWalk = false, skipIntro = false, phase = 1 } = {}) {
     const navSeq = ++this._enterNodeSeq;
     this._transitionLock = true;
@@ -2635,8 +2978,6 @@ export class InfinityBladeGame {
       this._gamepadExplorePathIndex = 0;
       syncSaveSlotState(this.slot);
 
-      // Compute encounter & prop URLs BEFORE clearing the old scene so Wi-Fi downloads happen in parallel
-      // while the previous room / modal / cutscene remains 100% visible (`0` black-screen frames!)
       const isCleared = (this.slot.currentRun?.clearedEncounterNodes || []).includes(node.id);
       const totals = computePlayerTotals(this.slot);
       const nextEncounterSpec = (!isCleared && node.encounter)
@@ -2677,7 +3018,6 @@ export class InfinityBladeGame {
       await this._prefetchUrlsParallel(prefetchUrls);
       if (this._enterNodeSeq !== navSeq) return;
 
-      // Atomic single-frame scene swap (all assets are now hot in `this.renderer.assetCache`!)
       this._syncWeaponTrailElement(null);
       this.renderer.clearScene();
       this._applyBossEnrageAura(0.0, null);
@@ -2703,10 +3043,8 @@ export class InfinityBladeGame {
         await this.spawnTitanActor(this.currentEncounterSpec.titanId, titanPos, 0, playerPos);
       }
 
-      // Spawn 3D interactive world props (Chests, Gold Bags, Potions, NODE_14A Obelisk)
       await this._spawnNodeWorldProps(node);
 
-      // Configure Exploration Camera Spline
       const spline = node.entrySpline;
       if (spline?.controlPoints?.length) {
         this.renderer.camera.setExplorationSpline(spline.controlPoints, spline.lookAtPoints);
@@ -2724,8 +3062,6 @@ export class InfinityBladeGame {
         return;
       }
 
-      // 1:1 3rd-Person Over-the-Shoulder Exploration (`step_356_shot_1/2`):
-      // Keep `siris.visible = true` with Shield & Sword stowed on his `Chest` back mounts!
       this.phase = 'EXPLORATION';
       this._updateExplorationKnightPose();
       this._finalizeSceneLoadAndWarmGPU();
@@ -2743,7 +3079,6 @@ export class InfinityBladeGame {
   async _spawnNodeWorldProps(node) {
     this.sceneActors.worldProps = [];
 
-    // 1) Fixed Room Chest
     if (node.chest && !(this.slot.currentRun?.openedChests || []).includes(node.chest.id)) {
       const chestPath = node.chest.type === 'guarded_ornate'
         ? 'assets/models/props/prop_chest_ornate.glb'
@@ -2761,7 +3096,6 @@ export class InfinityBladeGame {
       });
     }
 
-    // 2) NODE_14A Dungeon Obelisk
     if (node.id === 'NODE_14A' && !this.slot.obeliskUnlocked) {
       const obPos = node.obelisk?.position || [0, 0.8, -1.5];
       const asset = await this._safeLoadGLB('assets/models/props/prop_obelisk.glb');
@@ -2777,7 +3111,6 @@ export class InfinityBladeGame {
       });
     }
 
-    // 3) RNG Spawned Gold Bags & Health Potions
     const pickups = this.slot.currentRun?.spawnedPickupsByNode?.[node.id] || [];
     for (const p of pickups) {
       if (p.collected) continue;
@@ -2798,10 +3131,6 @@ export class InfinityBladeGame {
     }
   }
 
-  /**
-   * Applies per-room `panLimits` (`walkYawDeg` vs `idleYawDeg`, up to ±75° in `NODE_02`
-   * so tucked side chests like `chest_01` at `[-4.6, 0, -1.8]` pan cleanly into view!).
-   */
   panExplorationCamera(deltaYawDeg = 0, deltaPitchDeg = 0) {
     const node = CASTLE_NODES[this.slot.currentNodeId] || CASTLE_NODES.NODE_01;
     const isWalking = Boolean(this.renderer.camera.isWalkingRail);
@@ -2820,10 +3149,6 @@ export class InfinityBladeGame {
     this._syncExplorationHUD();
   }
 
-  /**
-   * 3D Raycast Picking (`camera.pickRay` + `intersectRayAABB` against `prop.instance.computeWorldMeshAABB()`
-   * padded by `+0.18m` touch margin) for tapping directly on 3D Chests, Gold Bags, Potion Vials & Obelisk!
-   */
   tryPickWorldProp3D(screenX, screenY, viewportW = this._viewportWidth(), viewportH = this._viewportHeight()) {
     if (this.phase !== 'EXPLORATION') return null;
     const { origin, dir } = this.renderer.camera.pickRay(screenX, screenY, viewportW, viewportH);
@@ -2902,7 +3227,6 @@ export class InfinityBladeGame {
       return res;
     }
 
-    // Gold bag, Health potion, or Skeleton Key anchor
     const res = collectWorldPickup(this.slot, nodeId, lootId);
     if (res.collected) {
       const fountainKind =
@@ -2940,7 +3264,6 @@ export class InfinityBladeGame {
       };
     };
 
-    // Outgoing Blue Path / Fork Circles (available once room's encounter is cleared, or detour links like Balcony 1!)
     const availLinks = getAvailableOutgoingLinks(node.id, {
       bloodline: this.slot.bloodline,
       ngPlusCycle: this.slot.ngPlusCycle,
@@ -2959,7 +3282,6 @@ export class InfinityBladeGame {
       };
     });
 
-    // Loot targets (skip guarded ornate chest while guard Titan is still alive!)
     const lootTargets = this.sceneActors.worldProps
       .filter((prop) => {
         if (prop.kind === 'chest' && node.chest?.type === 'guarded_ornate' && isEncounterAlive) {
@@ -3017,20 +3339,13 @@ export class InfinityBladeGame {
     });
   }
 
-  /* ------------------------------------------------------------------------ */
-  /* Engaging 3D Combat (Campaign, Bosses, Survivor & 1v1 Arena PvP)          */
-  /* ------------------------------------------------------------------------ */
-
   async engageCurrentEncounter({ skipIntro = false, preserveAllState = false } = {}) {
     if (!this.currentEncounterSpec) return null;
     const nodeId = this.slot.currentNodeId;
     const encSpec = this.currentEncounterSpec;
 
-    // Pre-fight Prologue (`NODE_00`), Throne (`NODE_11`), or Ealoseum (`NODE_17`) real-time cutscene!
     if (!skipIntro && nodeId === 'NODE_00' && !encSpec._prologueIntroPlayed) {
       encSpec._prologueIntroPlayed = true;
-      // Stage Raidriar (`titan_07` wielding `wpn_43` The Infinity Blade) opposite the Prologue Ancestor
-      // matching `step_315_shot_1_raidriar_1155s.png`, then swap to Dark Knight (`titan_17`) for tutorial!
       await this.spawnEquippedKnight([-0.30, 0, 0.40], PROLOGUE_LOADOUT, [0.30, 0, -0.75]);
       await this.spawnTitanActor('titan_07', [0.30, 0, -0.75], 0, [-0.30, 0, 0.40]);
       playBestClip(this.sceneActors.siris, ['Intro_Taunt', 'Idle_Combat'], { loop: false });
@@ -3158,8 +3473,6 @@ export class InfinityBladeGame {
       this.sceneActors.titan.setTransform(titanSpawnPos, titanRot, 1.0);
     }
 
-    // In 1v1 Play-as-Titan (`mpMatch.playerRole === 'titan'`), pass `{ rigClass, titanScale, isTitanPvp: true }`
-    // so `CameraChoreographer` frames `TITAN_PVP_STANDOFF` cleanly behind the playable Titan!
     this.renderer.camera.setCombatAnchors(playerCombatPos, titanSpawnPos, {
       rigClass,
       titanScale: isTitanRole ? (dbTitan?.scale || 1.35) : (dbTitan?.scale ?? 1.0),
@@ -3348,10 +3661,6 @@ export class InfinityBladeGame {
     return this.combatFSM;
   }
 
-  /* ------------------------------------------------------------------------ */
-  /* Real-Time 3D Animation, Camera, VFX & Audio Synchronization              */
-  /* ------------------------------------------------------------------------ */
-
   _getActorHurtboxAABB(actor, fallbackPos, scaleHint = 1.0) {
     const live = actor?.computeWorldHurtboxBounds?.();
     if (live?.min && live?.max) {
@@ -3395,10 +3704,6 @@ export class InfinityBladeGame {
     return mid;
   }
 
-  /**
-   * Deterministic CPU + Three.js `AnimationMixer` clip time seeker so 3D weapon bones,
-   * hurtboxes, and attached equipment world matrices match exact keyframe timestamps!
-   */
   _seekActorClipTime(inst, targetTimeSec) {
     if (!inst || !inst.activeAnim) return 0;
     const dur = Math.max(0.05, inst.activeAnim.duration || 0.60);
@@ -3429,13 +3734,6 @@ export class InfinityBladeGame {
     return t;
   }
 
-  /**
-   * Cycle 05 3D Blade-to-Hurtbox Apex Frame Sync (`Slash_*`, `Combo_Finish_*`, `Stab_Thrust`, `Super_Strike`):
-   *   1. Steps Siris forward into strike lunge (`targetLungeM`) immediately,
-   *   2. Starts the strike clip & pre-seeds 4 Catmull-Rom 3D slash-ribbon arc samples across `[leadFrac..apexFrac]`,
-   *   3. Leaves Siris posed right at maximum 3D blade extension (`apexFrac`) during hitstop freeze,
-   *   4. Computes exact 3D blade-to-hurtbox contact coordinates from the live apex-extended 3D sword!
-   */
   _syncPlayerStrikeApexAndContact({
     clips,
     speed = 1.20,
@@ -3488,8 +3786,6 @@ export class InfinityBladeGame {
       const paletteKey = resolveTrailPaletteKey(wpnSpec);
       const nowSec = this.renderer?.elapsedTime ?? 0;
 
-      // Pre-seed 4 Catmull-Rom 3D sword ribbon samples from `leadFrac -> apexFrac` so the full
-      // sweeping slash ribbon arc leading into the blade edge renders on Frame 0 of impact & hitstop!
       const sweepSamples = 4;
       for (let s = 0; s <= sweepSamples; s += 1) {
         const u = s / sweepSamples;
@@ -3531,10 +3827,6 @@ export class InfinityBladeGame {
     return apexContactPos;
   }
 
-  /**
-   * Syncs a Titan's active attack clip (`Raidriar_Helio_Tempest`, `ZeroMech_Hydraulic_Slam`,
-   * `Archarin_Mirror_Fury`, `Slash_*`, etc.) to its forward 3D blade apex on hurtbox/shield impact!
-   */
   _syncTitanStrikeApexAndContact(dbTitan = null, visualHitstopSec = 0) {
     const titan = this.sceneActors.titan;
     const cam = this.renderer?.camera;
@@ -3603,7 +3895,6 @@ export class InfinityBladeGame {
       dbTitan
     );
 
-    // Flush any pending `Draw_Unsheathe` handoff immediately if Siris acts or gets struck early!
     if (
       this._pendingGearTransfer?.mode === 'UNSHEATHE' &&
       (evt.type === 'PLAYER_DODGE_START' ||
@@ -3681,10 +3972,6 @@ export class InfinityBladeGame {
               : 'titan_whoosh_light'
           );
 
-          // Cycle 02 Human-Readable 3D Telegraph Windup Glints:
-          // - Unparryable (`SHIELD_BASH` / `KICK` / `PUNCH` / `GRAB` / `GUARD_CRUSH_UNBLOCKABLE`):
-          //   warm-amber/crimson warning burst at the attacking limb/shield so humans intuitively Dodge/Block!
-          // - Parryable blade swing: crisp silver-steel glint on the 3D weapon tip so humans intuitively Parry!
           const isUnblockable = sw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
           const isUnparryable = sw.parryable === false || isUnblockable;
           if (isUnparryable) {
@@ -3802,7 +4089,6 @@ export class InfinityBladeGame {
         const skidM = evt.knockbackSkidM ?? (isHeavy ? -0.28 : -0.14);
         const blockContact = this._syncTitanStrikeApexAndContact(dbTitan, isHeavy ? 0.052 : 0.036);
 
-        // Physical Shield Block-Skid Knockback (`-0.14m` light / `-0.28m` heavy) + Boot-Dust Shockwave (`0.68m`)!
         this.playerLungeHoldSec = 0;
         this.playerBlockSkidHoldSec = isHeavy ? 0.24 : 0.16;
         this.playerBlockSkidTargetM = skidM;
@@ -4226,8 +4512,6 @@ export class InfinityBladeGame {
           isFinisher,
         };
 
-        // Pose Siris at exact 3D blade-extension apex, pre-seed Catmull-Rom ribbon arc, sync hitstop,
-        // and compute 3D hurtbox contact point directly from the extended blade!
         const apexContactPos = this._syncPlayerStrikeApexAndContact({
           clips: sirisClips,
           speed: sirisClipSpeed,
@@ -4292,7 +4576,6 @@ export class InfinityBladeGame {
           };
         }
 
-        // Cycle 13 6-Element On-Hit Combat Feedback (`FIRE`, `ICE`, `SHOCK`, `POISON`, `LIGHT`, `DARK`) & `RESISTED!` Sub-Alert
         const hitElementType = evt.elementType || normalizeCombatElementType(evt.damage?.weaponElement);
         const hitElementalDamage = evt.elementalDamage ?? evt.damage?.elemHitDmg ?? 0;
         const hitElementResisted = Boolean(evt.elementResisted ?? evt.damage?.elementResisted);
@@ -4348,7 +4631,6 @@ export class InfinityBladeGame {
 
         this.renderer.vfx.spawnBloodAndArmorHit(apexContactPos, [pan, 0.2, -1], tierRank);
 
-        // Bespoke Hero & Novelty Weapon Impact Signatures (`wpn_43`, `wpn_30`, `wpn_35`)
         if (wpnWeight.specialFeedback === 'INFINITY_AEGIS') {
           this.renderer.vfx.spawnElementalBurst(apexContactPos, 'infinity');
         } else if (wpnWeight.specialFeedback === 'BALLOON_BOUNCE') {
@@ -4371,7 +4653,6 @@ export class InfinityBladeGame {
             'COMBO_FINISHER',
             tierRank >= 3 ? 1.15 : tierRank === 2 ? 1.0 : 0.85
           );
-          // Progressive finisher spark burst (`38 / 54 / 70` lances) + contact flare
           this.renderer.vfx.spawnParrySparks(
             apexContactPos,
             [pan, 0.35, 0.85],
@@ -4402,7 +4683,6 @@ export class InfinityBladeGame {
             count: 32,
           });
         } else if (!isRiposte && !isDodgeCounter) {
-          // Progressive build-up combo spark burst (`24 -> 38 -> 54` across Hits 1..4)
           this.renderer.vfx.spawnParrySparks(
             apexContactPos,
             [pan, 0.35, 0.85],
@@ -4410,7 +4690,6 @@ export class InfinityBladeGame {
           );
         }
 
-        // Cycle 18: Sub-Bass Impact Bloom (`playImpactSubBoom`) on `5-Hit ULTRA` Finishers & `1.35x RIPOSTE!` Strikes
         const subBoomTier =
           evt.subBassBloomTier ||
           resolveSubBassImpactTier({
@@ -4423,7 +4702,6 @@ export class InfinityBladeGame {
           this._triggerImpactSubBoom(subBoomTier, wpnId);
         }
 
-        // Clean progressive `COMBO` sub-callout (`2-HIT COMBO` -> `3-HIT BIG COMBO!` -> `4-HIT HUGE/MEGA` -> `5-HIT ULTRA`)
         if (
           escalation.subCalloutText &&
           !isRiposte &&
@@ -4472,8 +4750,6 @@ export class InfinityBladeGame {
           elementResisted: hitElementResisted,
         });
 
-        // Prologue Tutorial Intervention: landing 2 counter-hits on Dark Knight triggers Raidriar Execution!
-        // Note: `PLAYER_SLASH_HIT` fires right before `_applyDamageToTitan` increments `counterHitsLanded`.
         if (
           this.slot.currentNodeId === 'NODE_00' &&
           (this.combatFSM?.metrics.counterHitsLanded ?? 0) + 1 >= 2
@@ -4698,10 +4974,8 @@ export class InfinityBladeGame {
             ? (isPillarGiant ? 'WEAPON DISARMED! • UPROOTED PILLAR!' : 'WEAPON DISARMED!')
             : 'WEAPON DISARMED! • BARE-HANDED RAGE!';
 
-        // 1) Non-colliding `.ib-combat-sub-alert` pill (`Parry Break!!` stays untouched in main callout lane!)
         this.ui?.combatHUD?.showCallout?.(disarmSubText, 'gold', { subAlert: true });
 
-        // 2) Seismic `2.1m` Ground Shockwave + Steel/Splinter Spark Burst + Contact Flash + Camera Punch!
         const gPos = titan?.position || this.combatTitanAnchor || [0, 0, -1.375];
         const disarmGround = [gPos[0], (gPos[1] ?? 0) + 0.03, gPos[2]];
         const sparkOrigin = [gPos[0], (gPos[1] ?? 0) + 1.45, gPos[2] + 0.35];
@@ -4748,7 +5022,6 @@ export class InfinityBladeGame {
         const rigClass = evt.rigClass || dbTitan?.rigClass || this.combatFSM?.titan?.rig || 'RIG_A_KNIGHT';
         const deathCandidates = evt.deathClipCandidates || resolveRigDeathCollapseCandidates(rigClass);
         const schedule = evt.shockwaveSchedule || resolveRigDeathShockwaveSchedule(rigClass);
-        // Restore 1.0x camera time scale from 0.35x FINISHING_BONUS so Death_Collapse & shockwaves align in real time
         this.renderer?.camera?.setState?.(CAMERA_STATES.NEUTRAL_STANDOFF);
         playBestClip(titan, deathCandidates, { loop: false, speed: 1.0, restart: true });
 
@@ -4809,18 +5082,12 @@ export class InfinityBladeGame {
     }
   }
 
-  /* ------------------------------------------------------------------------ */
-  /* Prologue, Boss Transitions, Endings A/B/C, Victory & Defeat Handlers     */
-  /* ------------------------------------------------------------------------ */
-
   _handlePrologueCounterComplete() {
     this.combatFSM = null;
     const res = completePrologueNormal(this.slot, this._getWorldEnchantmentTiers());
     this._notifyAchievements(res.unlockedAchievements);
     this._persist();
 
-    // Enter `CUTSCENE` synchronously so `ui.activeScreen === CUTSCENE` immediately, while staging
-    // Raidriar's close-up throat-grab / glowing Infinity Blade execution (`step_315_shot_1`)!
     if (this.ui) {
       Promise.all([
         this.spawnEquippedKnight([-0.26, 0, 0.25], PROLOGUE_LOADOUT, [0.26, 0, -0.45]),
@@ -4844,8 +5111,6 @@ export class InfinityBladeGame {
             bloodline: 1,
             note: 'Padre, vego vonzé — Father, I will avenge you!',
           });
-          // Pre-stage `NODE_01` + Starter Loadout in the background while the `"20 Years Later"` card is shown,
-          // sharing one deterministic promise with `BLOODLINE_CARD_COMPLETE` so neither early nor late taps can race!
           this._bloodlineVowStagePromise = (async () => {
             await this._prefetchUrlsParallel([
               CASTLE_NODES.NODE_01.modelPath,
@@ -4892,7 +5157,6 @@ export class InfinityBladeGame {
     const nodeId = this.slot.currentNodeId;
     this.slot.superMeter = this.combatFSM?.superMeter ?? 0;
 
-    // 1. Multiplayer 1v1 Round Completion (Titan HP reached 0 -> Knight won round!)
     if (this.mpMatch) {
       this._lastDuelPerformanceReport =
         this.combatFSM?.getDuelPerformanceReport?.({ baseGold: 0 }) ?? null;
@@ -4901,7 +5165,6 @@ export class InfinityBladeGame {
       return;
     }
 
-    // 2. Single-Player Survivor Wave Completion
     if (this.survivorSession) {
       const remHP = Math.max(1, this.combatFSM?.player.hp ?? this.slot.currentHP);
       const waveRes = this.survivorSession.completeWave({
@@ -4935,10 +5198,7 @@ export class InfinityBladeGame {
       return;
     }
 
-    // 3. Rebirth Chamber (`NODE_18`) Phase 1 Zero Mech -> Immediate Zero-Heal Archarin Duel!
     if (nodeId === 'NODE_18' && this.rebirthPhase === 1) {
-      // Distribute Zero Mech XP & Gold, EXCEPT if Level-Up occurs or not, Zero Mech -> Archarin
-      // strictly preserves post-fight HP/Shield without menu/potion access (`04` Sec 6.5)!
       const postZeroHP = Math.max(1, this.combatFSM?.player.hp ?? this.slot.currentHP);
       const zeroDuelReport =
         this.combatFSM?.getDuelPerformanceReport?.({ baseGold: fsmRewards.battleGoldDrop }) ?? null;
@@ -4969,7 +5229,6 @@ export class InfinityBladeGame {
       return;
     }
 
-    // 4. Standard Campaign / Boss / Raidriar / Archarin Victory XP & Gold Distribution
     this.slot.currentHP = Math.max(1, this.combatFSM?.player.hp ?? this.slot.currentHP);
     const xpCalc = computeBattleVictoryXP({
       titanLevel: this.currentEncounterSpec?.level ?? 1,
@@ -5051,14 +5310,12 @@ export class InfinityBladeGame {
   _handleBattleDefeat(defeatEvt = {}) {
     const nodeId = this.slot.currentNodeId;
 
-    // 1. Multiplayer 1v1: Knight defeated -> Titan wins round!
     if (this.mpMatch) {
       const roundRes = this._resolveMultiplayerRoundOutcome('titan');
       this._enterMultiplayerLobbyAfterRound(roundRes);
       return;
     }
 
-    // 2. Survivor Mode Game Over -> Return to Title keeping earned Gold/XP
     if (this.survivorSession) {
       this.survivorSession.completeWave({ remainingPlayerHP: 0 });
       this.survivorSession = null;
@@ -5069,7 +5326,6 @@ export class InfinityBladeGame {
       return;
     }
 
-    // 3. Prologue Tutorial Death (`NODE_00`): allows Retry OR "Restart Castle" -> Negative Bloodline `-1`!
     this._lastPrologueCounterHits = defeatEvt.counterHitsLanded ?? 0;
     this.phase = 'MODAL';
     this.ui?.showScreen(UI_SCREENS.DEFEAT, {
@@ -5077,10 +5333,6 @@ export class InfinityBladeGame {
       isGodKing: nodeId === 'NODE_11',
     });
   }
-
-  /* ------------------------------------------------------------------------ */
-  /* Post-Victory Continuation (Ending B Beacons, Ending C Earth/Moon & Map)  */
-  /* ------------------------------------------------------------------------ */
 
   async continueAfterVictoryModal() {
     this._pendingVictoryModal = null;
@@ -5092,7 +5344,6 @@ export class InfinityBladeGame {
       this.sceneActors.titan = null;
     }
 
-    // Ending B: Raidriar Slain (`NODE_11`) -> `BEACONS` Hologram + Store Unlock `wpn_43`!
     if (nodeId === 'NODE_11') {
       const endB = completeGodKingVictory(this.slot, this._getWorldEnchantmentTiers());
       this._recordEndingUnlocked('ENDING_B');
@@ -5109,7 +5360,6 @@ export class InfinityBladeGame {
       return;
     }
 
-    // Ending C: Zero Mech + Archarin Slain (`NODE_18`) -> `EARTH_MOON` Hologram + NG+ Choice!
     if (nodeId === 'NODE_18' && this.rebirthPhase === 2) {
       const endC = completeRebirthChamberVictory(this.slot);
       this._recordEndingUnlocked('ENDING_C');
@@ -5126,7 +5376,6 @@ export class InfinityBladeGame {
       return;
     }
 
-    // Regular Castle Room or Soul Cell Boss Cleared -> Return to 3rd-Person Exploration in current room!
     this.phase = 'EXPLORATION';
     this.renderer.camera.setState(CAMERA_STATES.EXPLORATION_RAIL);
     this._updateExplorationKnightPose();
@@ -5134,14 +5383,7 @@ export class InfinityBladeGame {
     this.ui?.showScreen(UI_SCREENS.EXPLORATION, { nodeId });
   }
 
-  /* ------------------------------------------------------------------------ */
-  /* Character Sheet / 5-Tab Store / Full-Bleed Right-58% 3D Portrait         */
-  /* ------------------------------------------------------------------------ */
-
   async _applyStorePortraitFraming(equippedOverride = null, { changedSlot = null } = {}) {
-    // Place Siris elevated at `y = 8.0` so he silhouettes cleanly against the UE3 storm-cloud skybox
-    // without bridge walls behind his helmet, and frame waist-up (`[0.85m..1.83m]`) on the RIGHT 58%
-    // of the screen (`screenX ≈ 70.5%`, 1:1 with `step_315_shot_2_char_1345s.png`)!
     this._pendingGearTransfer = null;
     const useDedicatedStoreState = Boolean(CAMERA_STATES.STORE_PORTRAIT);
     const portraitPos = useDedicatedStoreState ? [0, 8.0, 0] : [0.33, 8.0, 0];
@@ -5317,9 +5559,6 @@ export class InfinityBladeGame {
     this.renderer.camera.update(0.001);
   }
 
-  /**
-   * Cycle 18: Sets or toggles the Store 3D Turntable portrait zoom mode (`'HERO'` waist-up vs `'FULL_BODY'` head-to-boots).
-   */
   setStoreZoomMode(mode = STORE_ZOOM_MODES.HERO, { source = 'API', playSfx = false, syncUI = true } = {}) {
     const raw = String(mode || STORE_ZOOM_MODES.HERO).trim().toUpperCase();
     const nextMode = raw === 'FULL_BODY' || raw === 'FULL'
@@ -5362,9 +5601,6 @@ export class InfinityBladeGame {
     return this.setStoreZoomMode(targetMode, { source, playSfx, syncUI });
   }
 
-  /**
-   * Cycle 18: Sub-Bass Impact Bloom (`playImpactSubBoom`) with graceful low-end `playSFX` fallback.
-   */
   _triggerImpactSubBoom(tier, weaponId = null) {
     const normTier = String(tier || SUB_BASS_IMPACT_TIERS.ULTRA).trim().toUpperCase().includes('RIPOSTE')
       ? SUB_BASS_IMPACT_TIERS.RIPOSTE
@@ -5551,10 +5787,6 @@ export class InfinityBladeGame {
     });
   }
 
-  /* ------------------------------------------------------------------------ */
-  /* Update 1.3 Arena Modes: Single-Player Survivor & 1v1 Play-as-Titan       */
-  /* ------------------------------------------------------------------------ */
-
   async startSurvivorMode() {
     this.mpMatch = null;
     syncSaveSlotState(this.slot);
@@ -5685,8 +5917,6 @@ export class InfinityBladeGame {
       ? Number(roundRes.winnerPayout || 0)
       : Number(roundRes.loserPayout || 0);
 
-    // Canonical Update 1.3 Comeback Stipend Gold: awards persistent campaign gold on BOTH win & defeat
-    // (plus intra-match ~25% higher `loserPayout` so trailing Titans unlock stronger tiers!)
     const roundStipend = playerWonRound ? 120 + 40 * R : 90 + 30 * R;
     const matchBonus = roundRes.matchOver
       ? roundRes.matchWinner === playerRole
@@ -5764,7 +5994,6 @@ export class InfinityBladeGame {
       return null;
     }
     const normKind = String(kind || 'GUARD').trim().toUpperCase();
-    // Voluntary guard brace or stepback evade resets attack chain pips & refreshes idle timer!
     this.arenaTitanCtrl.remainingPips = this.arenaTitanCtrl.maxPips;
     this.arenaTitanCtrl.timeSinceLastSwingSec = 0;
     this.arenaTitanCtrl.idleExhaustionRemainingSec = 4.0;
@@ -5814,18 +6043,11 @@ export class InfinityBladeGame {
     return action;
   }
 
-  /**
-   * Cycle 08 + Cycle 26 Escalating Playable-Titan Fury Tier Specials (`T1` / `T2` / `T3`):
-   *   - `T1`: Unblockable Guard-Crush Bash + `1.65m` Amber Shockwave
-   *   - `T2`: Blazing Fury Flurry (`1.30x` animation & windup speed) + `1.85m` Fiery Shockwave
-   *   - `T3`: Deathless Cataclysm Slam (`2.2m` Crimson Shockwave + Heavy `1.18` Camera Punch)!
-   */
   triggerPlayableTitanFurySpecial({ source = 'BUTTON' } = {}) {
     if (!this.arenaTitanCtrl || !this.combatFSM) return null;
     const tier = Math.max(0, Math.min(3, this.arenaTitanCtrl.furyTier ?? 0));
     if (tier < 1) return null;
 
-    // Guarantee at least 1 pip when spending earned Fury Skulls so activating Fury never silently fizzles
     if (this.arenaTitanCtrl.remainingPips <= 0) {
       this.arenaTitanCtrl.remainingPips = 1;
     }
@@ -5851,7 +6073,6 @@ export class InfinityBladeGame {
     let swings = baseSwings;
 
     if (tier === 1) {
-      // T1: Unblockable Guard-Crush Bash + Amber Shockwave!
       specialName = 'Unblockable Guard-Crush Bash';
       shockwaveRadius = 1.65;
       shockwaveColor = [1.0, 0.68, 0.18];
@@ -5877,7 +6098,6 @@ export class InfinityBladeGame {
         },
       ];
     } else if (tier === 2) {
-      // T2: Blazing Fury Flurry (`1.30x` speed)!
       specialName = 'Blazing Fury Flurry';
       shockwaveRadius = 1.85;
       shockwaveColor = [1.0, 0.48, 0.16];
@@ -5939,7 +6159,6 @@ export class InfinityBladeGame {
         },
       ];
     } else {
-      // T3: Deathless Cataclysm Slam (`2.2m` Crimson Shockwave + Heavy Camera Punch)!
       specialName = 'Deathless Cataclysm Slam';
       shockwaveRadius = 2.2;
       shockwaveColor = [1.0, 0.14, 0.22];
@@ -6122,10 +6341,6 @@ export class InfinityBladeGame {
       this._transitionLock = false;
     }
   }
-
-  /* ------------------------------------------------------------------------ */
-  /* UI Event Router (`_bindUIActions`)                                       */
-  /* ------------------------------------------------------------------------ */
 
   _bindUIActions() {
     this.ui.on('*', async (action, payload) => {
@@ -6465,7 +6680,6 @@ export class InfinityBladeGame {
           break;
         }
 
-        // Active Combat HUD bindings -> `CombatFSM` (or Playable Titan in 1v1 `ARENA_PVP`!)
         case 'DODGE_LEFT_DOWN':
           if (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan') {
             this.commandPlayableTitanDefense('EVADE', 'LEFT');
@@ -6521,7 +6735,6 @@ export class InfinityBladeGame {
           break;
         case 'SUBMIT_MAGIC_RUNE_STROKES': {
           if (!this.combatFSM) break;
-          // Convert CombatHUD's 960x640 top-left 2D canvas coordinates (`y` down) into `yUp = 640 - y`!
           const convertedStrokes = (payload.strokes || []).map((st) =>
             st.map((p) => ({ x: p.x, yUp: 640 - p.y }))
           );
@@ -6549,7 +6762,6 @@ export class InfinityBladeGame {
           await this.enterTitleScreen({ skipSplash: true });
           break;
 
-        // Modals & Choices
         case 'THRONE_CHOICE_JOIN': {
           this.combatFSM?.chooseRaidriarJoin();
           const joinRes = resolveGodKingMidFightChoice(
@@ -6634,7 +6846,6 @@ export class InfinityBladeGame {
           break;
         }
 
-        // Settings & Slot Management
         case 'SET_MUSIC_VOLUME':
           this.settings = this.saveSystem.saveGlobalSettings({ musicVolume: payload.value });
           this.audio.setMusicVolume(payload.value);
@@ -6726,7 +6937,6 @@ export class InfinityBladeGame {
           this.ui.showScreen(UI_SCREENS.CREDITS, { endingId: 'CREDITS_VIEW' });
           break;
 
-        // Update 1.3 Survivor & 1v1 Multiplayer Actions
         case 'SURVIVOR_OPEN_STORE':
           await this.openCharacterStore({ returnScreen: UI_SCREENS.ARENA_PVP });
           break;
@@ -6786,9 +6996,6 @@ export class InfinityBladeGame {
   }
 
   _bindViewportAnd3DPicking(canvas) {
-    // Bind 8-way swipe slash + tap + keyboard directly on `<canvas id="game-canvas">`
-    // (`.ib-ui-root` is `pointer-events: none` and a sibling of `canvas`, so all open-arena
-    // combat swipes/taps land directly on `canvas` while HUD buttons intercept their own taps!)
     const doc = canvas.ownerDocument || globalThis.document;
     const win = doc?.defaultView || globalThis.window;
 
@@ -6798,8 +7005,6 @@ export class InfinityBladeGame {
       this.audio?.unlockAudio?.();
       this._setLiveInputMode('KEYBOARD');
     };
-    // Capture-phase iOS Safari / WKWebView gesture hook: unlocks WebAudio & syncs TOUCH mode
-    // even when a HUD button (`Shield`, `Dodge`, `TAP SCREEN TO START`) calls `stopPropagation()`!
     const onCapturePointerOrTouch = (e) => {
       this.audio?.unlockAudio?.();
       if (e?.pointerType === 'touch' || e?.type === 'touchstart') {
@@ -6820,7 +7025,6 @@ export class InfinityBladeGame {
       }
     };
 
-    // Forward Mac keyboard & canvas intents (`Escape` Pause/Resume, `Q`/`E` Magic, Play-as-Titan PvP)
     this.combatInput.onIntent = (intent) => {
       if (!intent) return;
       if (intent.fromKeyboard || intent.fromKey || intent.fromRightMouse) {
@@ -6852,7 +7056,6 @@ export class InfinityBladeGame {
         return;
       }
 
-      // Ergonomic Mac `Q` key: triggers Super when `superMeter >= 100`, otherwise opens Magic Rune Canvas!
       if (
         intent.type === 'SUPER_TAP' &&
         intent.fallbackMagicTap &&
@@ -6890,7 +7093,6 @@ export class InfinityBladeGame {
       }
     };
 
-    // Mac Two-Finger Trackpad Scroll / Mouse Wheel: smooth Exploration pan & Store 3D turntable rotation!
     const onWheel = (e) => {
       if (this.phase === 'EXPLORATION') {
         if (e.cancelable) e.preventDefault();
@@ -6957,8 +7159,6 @@ export class InfinityBladeGame {
       this.toggleStoreZoomMode({ source: 'CANVAS_DBLCLICK', playSfx: true, syncUI: true });
     });
 
-    // Also support 3D raycast prop picking through ExplorationHUD's free-look pan layer on tap (<12px drag)
-    // AND delegated `.click()` fallback on `[data-magic-btn]` / `[data-super-btn]` / `[data-store-zoom-toggle]`!
     if (this.uiRoot && typeof this.uiRoot.addEventListener === 'function') {
       let downPt = null;
       this.uiRoot.addEventListener('pointerdown', (e) => {
@@ -7029,17 +7229,10 @@ export class InfinityBladeGame {
       });
     }
 
-    if (win && typeof win.addEventListener === 'function') {
-      win.addEventListener('resize', () => {
-        this.renderer.resizeToDisplaySize();
-        this.combatInput.setViewport(this._viewportWidth(), this._viewportHeight());
-      });
+    if (!this._unbindOrientationListeners) {
+      this._bindOrientationListeners();
     }
   }
-
-  /* ------------------------------------------------------------------------ */
-  /* Per-Frame Tick (`stepFrame(rawDt)`) & Deterministic Multi-Step Helper    */
-  /* ------------------------------------------------------------------------ */
 
   advanceTime(durationSec, stepDt = FIXED_DT) {
     let remaining = Math.max(0, Number(durationSec) || 0);
@@ -7107,7 +7300,6 @@ export class InfinityBladeGame {
         el.dispatchEvent(new PtrCtor('pointerdown', { bubbles: true, cancelable: true }));
         el.dispatchEvent(new PtrCtor('pointerup', { bubbles: true, cancelable: true }));
       } catch {
-        // Ignore synthetic event constructor mismatch
       }
     }
     if (typeof el.click === 'function') {
@@ -7159,7 +7351,6 @@ export class InfinityBladeGame {
       return now && !prev;
     };
 
-    // Continuous Right-Stick (`axes[2], axes[3]`): Exploration camera pan & Store 360° turntable!
     const rsX = Number.isFinite(axes[2]) ? axes[2] : 0;
     const rsY = Number.isFinite(axes[3]) ? axes[3] : 0;
     if (this.phase === 'EXPLORATION' && (Math.abs(rsX) >= 0.22 || Math.abs(rsY) >= 0.22)) {
@@ -7242,7 +7433,6 @@ export class InfinityBladeGame {
       }
     }
 
-    // D-Pad discrete UI navigation outside unpaused active knight combat
     const inUnpausedKnightDuel =
       (this.phase === 'COMBAT' || (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole !== 'titan')) &&
       this.combatFSM &&
@@ -7630,11 +7820,19 @@ export class InfinityBladeGame {
   stepFrame(rawDt = FIXED_DT) {
     const dt = Math.min(0.05, Math.max(0.0, rawDt));
 
-    // Cycle 21/22: Poll W3C Standard Gamepad (`Xbox` / `DualSense` / `MFi`) & UI/World navigation at 60 Hz!
+    if (
+      (this._portraitGuardActive && typeof globalThis.window !== 'undefined') ||
+      this.renderer?._isContextLost ||
+      this.renderer?.gl?.isContextLost?.() ||
+      this._contextRestoreInFlight
+    ) {
+      this._lastFrameMs = null;
+      return this.renderer?.camera?.update?.(0) || null;
+    }
+
     this.gamepad?.poll(dt);
     this._pollGamepadExtras(dt);
 
-    // V5 Diegetic Unsheathe (`0.34s`) / Sheathe (`0.55s`) world-space socket transfer timer
     if (this._pendingGearTransfer) {
       this._pendingGearTransfer.remainSec -= dt;
       if (this._pendingGearTransfer.remainSec <= 0) {
@@ -7642,7 +7840,6 @@ export class InfinityBladeGame {
       }
     }
 
-    // Cycle 12 Rig-Timed Titan Death Shockwaves (`RIG_D_GIANT` 0.58s knee-drop + 1.18s crash; `RIG_E_MECH` 1.12s reactor crash)
     if (this._pendingDeathShockwaves.length > 0) {
       if (this.phase === 'CUTSCENE' || this.phase === 'TITLE') {
         this._pendingDeathShockwaves.length = 0;
@@ -7702,7 +7899,6 @@ export class InfinityBladeGame {
       }
     }
 
-    // V5 Victory Sheathe (`0.95s`) delay before displaying Victory Summary modal
     if (this._pendingVictoryModal) {
       this._pendingVictoryModal.remainSec -= dt;
       if (this._pendingVictoryModal.remainSec <= 0) {
@@ -7710,7 +7906,6 @@ export class InfinityBladeGame {
       }
     }
 
-    // V5 Store `Equip_Weapon_Flourish` (`0.45s`) & `Draw_Unsheathe` (`0.38s`) blade trail timer
     if (this._storeTrailRemainSec > 0) {
       this._storeTrailRemainSec = Math.max(0, this._storeTrailRemainSec - dt);
       if (this.sceneActors.siris && this.phase !== 'COMBAT' && this.phase !== 'ARENA_PVP') {
@@ -7812,13 +8007,11 @@ export class InfinityBladeGame {
         this._syncMultiplayerLobbyHUD();
       }
     } else if ((this.phase === 'COMBAT' || this.phase === 'ARENA_PVP') && this.combatFSM && !this.combatPaused) {
-      // If Human-Controlled Titan PvP is active, drain player inputs for Titan & run AI Knight opponent!
       if (this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan') {
         this.combatInput.drainIntents();
         this._stepArenaAIKnight(dt);
       }
 
-      // Sync contextual Mac keyboard state (`Space` Super / Stab / Titan Fury, `Q`/`E` Magic) onto `combatInput`
       const isTitanPvpRole = this.phase === 'ARENA_PVP' && this.mpMatch?.playerRole === 'titan';
       this.combatInput.superReady = isTitanPvpRole
         ? (this.arenaTitanCtrl?.furyTier ?? 0) >= 1
@@ -7836,7 +8029,6 @@ export class InfinityBladeGame {
         return camStep;
       }
 
-      // Update Lateral Dodge (±0.46m along `playerRight`), Finisher Hitstop & Tiered Lunge (+0.32m..+0.52m) springs!
       if (this.hitstopTimerSec > 0) {
         this.hitstopTimerSec = Math.max(0, this.hitstopTimerSec - dt);
       }
@@ -7854,8 +8046,6 @@ export class InfinityBladeGame {
       const clashBalance = isClashQte
         ? clamp(this.combatFSM.clash?.meter ?? 0.50, 0.0, 1.0)
         : 0.50;
-      // Physical `SWORD_CLASH_QTE` Tug-of-War: shifts locked fighters `±0.18m` along Z (`clashBalance` 0..1)
-      // plus `14 Hz` strained muscular blade-lock micro-oscillation (`±0.016m`)!
       const clashTugShiftM = isClashQte ? (clashBalance - 0.50) * 2.0 * 0.18 : 0.0;
       const clashTremorM = isClashQte
         ? Math.sin((this.combatFSM.clash?.timerSec ?? this.renderer.elapsedTime) * Math.PI * 2.0 * 14.0) * 0.016
@@ -7875,7 +8065,6 @@ export class InfinityBladeGame {
 
       let titanLungeTarget = 0.0;
       if (isClashQte) {
-        // When Siris pushes forward (`+clashTugShiftM`), Titan is driven backward (`0.36 - clashTugShiftM`)!
         titanLungeTarget = 0.36 - clashTugShiftM;
       } else if (fsmState === DUEL_STATES.TITAN_STEPBACK) {
         titanLungeTarget = -0.42;
@@ -7917,7 +8106,6 @@ export class InfinityBladeGame {
         this.sceneActors.titan.setTransform(tpWorld, Quat.setAxisAngle(Quat.create(), [0, 1, 0], tYaw), 1.0);
       }
 
-      // Live 3D Progressive Shield Battle-Damage Ratio (`0.0 .. 1.0`) & Boss Enrage Aura (`0.0 .. 1.0`)!
       const liveShieldRatio =
         this.combatFSM.player.shieldBroken || this.combatFSM.player.maxShieldHP <= 0
           ? 0.0
@@ -7945,7 +8133,6 @@ export class InfinityBladeGame {
         };
       }
 
-      // Push 120Hz Sword Ribbon Trail samples on BOTH `siris` AND `titan` during active swings!
       const sirisAnimName = this.sceneActors.siris?.activeAnim?.name || '';
       const sirisSwingingVisual =
         this.combatFSM.slashBuffer.isSwinging() ||
@@ -8012,7 +8199,6 @@ export class InfinityBladeGame {
           titanPalette
         );
 
-        // Dual-Wield Offhand Ribbon (`titan_offhand` from `OffhandMountL` on `RIG_C_DUAL` Titans)!
         if (this.sceneActors.titan.attachments.has('offhand')) {
           const dbTitanActive = getTitanById(this.combatFSM.titan.id);
           const offWpnId = dbTitanActive?.equipment?.offhandWeaponId || dbTitanActive?.equipment?.weaponId;
@@ -8054,6 +8240,7 @@ export class InfinityBladeGame {
     const p95Ms = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
     const maxMs = sorted[sorted.length - 1];
     const resTel = this.renderer?.getResourceTelemetry?.() || {};
+    const vramBk = resTel.vramBreakdown || this.renderer?.getVramByteBreakdown?.() || null;
     return {
       ts: Date.now(),
       phase: this.phase,
@@ -8065,13 +8252,19 @@ export class InfinityBladeGame {
       emptySceneFrames: mt.emptySceneFrames || 0,
       lastAssetLoadMs: mt.lastAssetLoadMs || 0,
       isMobileFastPath: Boolean(resTel.isMobileFastPath),
+      portraitGuardActive: Boolean(this._portraitGuardActive),
       cachedAssets: resTel.cachedAssets ?? 0,
       evictedAssetCount: resTel.evictedAssetCount ?? 0,
       webglTextures: resTel.webglTextures ?? 0,
       webglGeometries: resTel.webglGeometries ?? 0,
       webglPrograms: resTel.webglPrograms ?? 0,
+      pooledUniqueTextures: resTel.pooledUniqueTextures ?? vramBk?.pooledUniqueTextures ?? 0,
+      cpuImageBitmapBytes: resTel.cpuImageBitmapBytes ?? vramBk?.cpuImageBitmapBytes ?? 0,
+      vramBytes: resTel.vramBytes ?? vramBk?.totalBytes ?? 0,
+      vramMB: resTel.vramMB ?? vramBk?.totalMB ?? 0,
       shaderWarmCount: this.renderer?._shaderWarmCount || 0,
       contextLostCount: resTel.contextLostCount ?? 0,
+      contextRestoredCount: resTel.contextRestoredCount ?? (this._sceneContextRestores || 0),
       onDevicePack: deviceAssetStore.getStatus(),
       viewport: {
         w: this._viewportWidth?.() || 0,
@@ -8091,7 +8284,6 @@ export class InfinityBladeGame {
     mt.frameMsRing.push(frameMs);
     if (mt.frameMsRing.length > 120) mt.frameMsRing.shift();
 
-    // Count any rendered gameplay/cutscene/title frame where 0 3D instances were present in the scene!
     if (
       (this.phase === 'TITLE' ||
         this.phase === 'CUTSCENE' ||
@@ -8162,7 +8354,6 @@ export class InfinityBladeGame {
       return;
     }
 
-    // Release any lingering AI shield/dodge holds once out of active Titan swing!
     if (fsm.block?.held) {
       fsm.handleIntent({ type: 'BLOCK_END' });
     }
@@ -8190,7 +8381,6 @@ export class InfinityBladeGame {
     }
 
     if (fsm.state === DUEL_STATES.TITAN_GUARD_DEFLECT) {
-      // Probe-slash into Playable Titan's raised guard -> cleanly deflected for 0 damage!
       this.aiKnightCooldownSec = 0.42;
       this._arenaAiTelemetry.guardProbesDeflected += 1;
       fsm.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
@@ -8307,7 +8497,6 @@ export class InfinityBladeGame {
       })),
     });
 
-    // Enforce high-contrast Attack Timer visibility in 1v1 Play-as-Titan HUD!
     const arenaEl = this.ui.arenaHUD?.el;
     if (arenaEl && Array.isArray(arenaEl.children) && arenaEl.children[1]) {
       const idleWrap = arenaEl.children[1];
@@ -8366,6 +8555,18 @@ export class InfinityBladeGame {
     this.stopLoop();
     this.playtestBot?.destroy?.();
     this.zetaHarness?.destroy?.();
+    if (this._orientationResizeTimer) {
+      clearTimeout(this._orientationResizeTimer);
+      this._orientationResizeTimer = null;
+    }
+    if (this._unbindOrientationListeners) {
+      this._unbindOrientationListeners();
+      this._unbindOrientationListeners = null;
+    }
+    if (this._unbindContextRestored) {
+      this._unbindContextRestored();
+      this._unbindContextRestored = null;
+    }
     if (this._unbindCanvasInput) this._unbindCanvasInput();
     this._syncWeaponTrailElement(null);
     this.gamepad?.destroy?.();
@@ -8373,10 +8574,6 @@ export class InfinityBladeGame {
     this.audio?.stopMusic(0.05);
   }
 }
-
-/* -------------------------------------------------------------------------- */
-/* Browser Auto-Boot Entrypoint (`public/index.html` -> `./js/main.js`)       */
-/* -------------------------------------------------------------------------- */
 
 export async function bootInfinityBladeBrowser(doc = globalThis.document) {
   if (!doc || !doc.body) return null;

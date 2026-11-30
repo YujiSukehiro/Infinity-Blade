@@ -73,15 +73,18 @@
       { passive: false }
     );
 
-    // Localhost / 127.0.0.1 Dev & QA Guard: immediately purge stale Service Workers & CacheStorage in local dev.
-    // On HTTPS iPhone / iPad Home-Screen PWA origins, register the network-first Range-aware v12 Service Worker.
+    // Service Worker Registration & Plain-HTTP Local Dev Guard (v35):
+    // Enabled on HTTPS origins (including https://127.0.0.1 & https://localhost) and ?sw=1.
+    // Purged only on plain http://127.0.0.1 or http://localhost (without ?sw=1), ?nosw=1, or ibapp:.
     if ("serviceWorker" in navigator) {
-      const isLocalDev =
-        location.hostname === "127.0.0.1" ||
-        location.hostname === "localhost" ||
-        location.protocol === "ibapp:" ||
-        location.search.includes("nosw=1");
-      if (isLocalDev) {
+      const swParams = new URLSearchParams(location.search);
+      const swExplicitEnable = swParams.get("sw") === "1";
+      const swExplicitDisable = swParams.get("nosw") === "1" || location.protocol === "ibapp:";
+      const isLocalHost = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+      const isPlainHttpLocalDev = isLocalHost && location.protocol !== "https:" && !swExplicitEnable;
+      const shouldPurgeSw = swExplicitDisable || isPlainHttpLocalDev;
+
+      if (shouldPurgeSw) {
         const hadController = Boolean(navigator.serviceWorker.controller);
         Promise.all([
           navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.map((r) => r.unregister()))),
@@ -90,16 +93,14 @@
             : Promise.resolve(),
         ])
           .then(() => {
-            if (hadController && !sessionStorage.getItem("ib_sw_purged_v34")) {
-              sessionStorage.setItem("ib_sw_purged_v34", "1");
+            if (hadController && !sessionStorage.getItem("ib_sw_purged_v35")) {
+              sessionStorage.setItem("ib_sw_purged_v35", "1");
               location.reload();
             }
           })
           .catch(() => {});
       } else if (window.isSecureContext) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
-        });
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
       }
     }
   </script>
