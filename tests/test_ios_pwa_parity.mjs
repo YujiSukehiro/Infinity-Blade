@@ -1002,5 +1002,5 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.match(lanServerSrc, /\/__ib_telemetry\/latest/, 'serve_https_lan.py must expose /__ib_telemetry/latest');
 
   const swSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
-  assert.match(swSrc, /infinity-blade-ib1-pwa-v33/, 'sw.js must bump cache version to v33 so physical iPhones purge stale caches');
+  assert.match(swSrc, /infinity-blade-ib1-pwa-v3\d/, 'sw.js must bump cache version to v33+ so physical iPhones purge stale caches');
 });

@@ -279,11 +279,11 @@ export class DeviceAssetStore {
    * (`concurrency = 8` over HTTP/1.1 Keep-Alive), persisting progress incrementally so interrupted
    * installs resume instantaneously without re-downloading completed files.
    */
-  async installFullPack({ concurrency = 8, onProgress = null } = {}) {
+  async installFullPack({ concurrency = 4, onProgress = null } = {}) {
     await this.init();
     if (this.isNativeBundle) {
       const st = this.getStatus();
-      onProgress?.({ ...st, phase: "COMPLETE" });
+      onProgress?.({ ...st, phase: "COMPLETE", mbPerSec: 0 });
       return st;
     }
     if (!this.db) {
@@ -307,46 +307,114 @@ export class DeviceAssetStore {
         const totalFiles = files.length;
         const totalBytes = this.manifest.totalBytes || files.reduce((acc, f) => acc + (f.bytes || 0), 0);
         let installedFiles = totalFiles - missing.length;
-        let installedBytes = files.reduce(
+        let completedInstalledBytes = files.reduce(
           (acc, f) => acc + (this.installedHashes[f.path] === f.hash ? f.bytes || 0 : 0),
           0
         );
 
-        const emit = (phase, currentFile = "") => {
-          const percent = totalBytes > 0 ? Math.min(100, Math.round((installedBytes / totalBytes) * 1000) / 10) : 100;
+        const workerCount = Math.max(1, Math.min(concurrency, Math.max(1, missing.length)));
+        const inFlightByWorker = new Float64Array(workerCount);
+        const startTimeMs = Date.now();
+        const baselineBytes = completedInstalledBytes;
+        let lastProgressEmitMs = 0;
+
+        const emit = (phase, currentFile = "", force = false) => {
+          const nowMs = Date.now();
+          if (!force && phase === "DOWNLOADING" && nowMs - lastProgressEmitMs < 75) {
+            return;
+          }
+          lastProgressEmitMs = nowMs;
+          let inFlightSum = 0;
+          for (let i = 0; i < workerCount; i++) inFlightSum += inFlightByWorker[i];
+          const liveBytes = Math.min(totalBytes, completedInstalledBytes + inFlightSum);
+          const percent = totalBytes > 0 ? Math.min(100, Math.round((liveBytes / totalBytes) * 1000) / 10) : 100;
+          const elapsedSec = Math.max(0.15, (nowMs - startTimeMs) * 0.001);
+          const deltaMb = Math.max(0, liveBytes - baselineBytes) / (1024 * 1024);
+          const mbPerSec = +(deltaMb / elapsedSec).toFixed(1);
           onProgress?.({
             phase,
             currentFile,
             installedFiles,
             totalFiles,
-            installedBytes,
+            installedBytes: liveBytes,
             totalBytes,
             percent,
+            mbPerSec,
           });
         };
 
         if (missing.length === 0) {
           await this._hydrateUiAndSkyBlobUrls();
-          emit("COMPLETE");
+          emit("COMPLETE", "", true);
           return this.getStatus();
         }
 
-        emit("DOWNLOADING", missing[0]?.path || "");
+        emit("DOWNLOADING", missing[0]?.path || "", true);
+
+        const fetchStreamingWithRetry = async (entry, workerIdx) => {
+          const delays = [250, 650, 1400, 2600];
+          let lastErr = null;
+          for (let attempt = 0; attempt <= delays.length; attempt++) {
+            inFlightByWorker[workerIdx] = 0;
+            try {
+              const resp = await fetch(entry.path);
+              if (!resp || !resp.ok) {
+                throw new Error(`HTTP ${resp ? resp.status : 0}`);
+              }
+              if (resp.body && typeof resp.body.getReader === "function") {
+                const reader = resp.body.getReader();
+                const chunks = [];
+                let received = 0;
+                while (true) {
+                  const { done, value } = await reader.read();
+                  if (done) break;
+                  if (value && value.byteLength > 0) {
+                    chunks.push(value);
+                    received += value.byteLength;
+                    inFlightByWorker[workerIdx] = entry.bytes ? Math.min(entry.bytes, received) : received;
+                    emit("DOWNLOADING", entry.path, false);
+                  }
+                }
+                const joined = new Uint8Array(received);
+                let offset = 0;
+                for (const c of chunks) {
+                  joined.set(c, offset);
+                  offset += c.byteLength;
+                }
+                return joined.buffer;
+              }
+              const ab = await resp.arrayBuffer();
+              inFlightByWorker[workerIdx] = ab.byteLength;
+              return ab;
+            } catch (err) {
+              lastErr = err;
+              inFlightByWorker[workerIdx] = 0;
+              if (attempt < delays.length) {
+                await new Promise((r) => setTimeout(r, delays[attempt]));
+              }
+            }
+          }
+          throw lastErr || new Error(`Failed downloading ${entry.path}`);
+        };
 
         let cursor = 0;
         let unsavedCount = 0;
-        const workerCount = Math.max(1, Math.min(concurrency, missing.length));
 
-        const runWorker = async () => {
+        const runWorker = async (workerIdx) => {
           while (cursor < missing.length) {
             const idx = cursor++;
             const entry = missing[idx];
             if (!entry) break;
-            const resp = await fetch(entry.path);
-            if (!resp || !resp.ok) {
-              throw new Error(`HTTP ${resp ? resp.status : 0} while downloading ${entry.path}`);
+            let ab = null;
+            try {
+              ab = await fetchStreamingWithRetry(entry, workerIdx);
+            } catch (err) {
+              this.telemetry.lastInstallError = `${entry.path}: ${String(err?.message || err)}`;
+              inFlightByWorker[workerIdx] = 0;
+              continue;
             }
-            const ab = await resp.arrayBuffer();
+            inFlightByWorker[workerIdx] = 0;
+
             await this._idbPut(STORE_BLOBS, {
               path: entry.path,
               hash: entry.hash,
@@ -366,21 +434,21 @@ export class DeviceAssetStore {
             this.installedHashes[entry.path] = entry.hash;
             this.telemetry.bytesDownloadedToDevice += ab.byteLength;
             installedFiles += 1;
-            installedBytes += entry.bytes || ab.byteLength;
+            completedInstalledBytes += entry.bytes || ab.byteLength;
             unsavedCount += 1;
 
-            if (unsavedCount >= 12) {
+            if (unsavedCount >= 10) {
               unsavedCount = 0;
               await this._saveMeta();
             }
-            emit("DOWNLOADING", entry.path);
+            emit("DOWNLOADING", entry.path, true);
           }
         };
 
-        await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+        await Promise.all(Array.from({ length: workerCount }, (_, wIdx) => runWorker(wIdx)));
         await this._saveMeta();
         await this._hydrateUiAndSkyBlobUrls();
-        emit("COMPLETE");
+        emit("COMPLETE", "", true);
         return this.getStatus();
       } catch (err) {
         this.telemetry.lastInstallError = String(err?.message || err);

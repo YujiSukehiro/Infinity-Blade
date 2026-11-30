@@ -2275,7 +2275,7 @@ export class InfinityBladeGame {
    * with zero runtime Wi-Fi streaming.
    */
   async installGameOnDevice({
-    concurrency = 8,
+    concurrency = 4,
     showOverlay = true,
     allowContinueInBackground = false,
     onProgress = null,
@@ -2285,7 +2285,21 @@ export class InfinityBladeGame {
     let barFill = null;
     let pctLabel = null;
     let subLabel = null;
+    let bgBadge = null;
     let continueEarlyResolve = null;
+
+    const ensureBgBadge = () => {
+      if (bgBadge || !doc || !this.uiRoot || typeof doc.createElement !== 'function') return bgBadge;
+      bgBadge = doc.createElement('div');
+      bgBadge.setAttribute('data-ib-bg-install-pill', 'true');
+      bgBadge.style.cssText =
+        'position:fixed;left:16px;bottom:14px;z-index:9998;pointer-events:none;' +
+        'padding:6px 12px;border-radius:999px;background:rgba(6,10,18,0.88);' +
+        'border:1px solid rgba(94,231,255,0.6);color:#d9f7ff;font-weight:800;' +
+        'font-size:11px;letter-spacing:0.06em;box-shadow:0 4px 14px rgba(0,0,0,0.6);';
+      this.uiRoot.appendChild(bgBadge);
+      return bgBadge;
+    };
 
     if (showOverlay && doc && this.uiRoot && typeof doc.createElement === 'function') {
       overlay = doc.createElement('div');
@@ -2309,7 +2323,7 @@ export class InfinityBladeGame {
       subLabel = doc.createElement('div');
       subLabel.style.cssText = 'font-size:12px;color:#b9c7dc;margin-bottom:16px;line-height:1.45;';
       subLabel.textContent =
-        'Downloading full 3D Citadel, Titans, Armors & Pangean VO onto local device storage so gameplay runs 100% on-device with zero Wi-Fi lag...';
+        'Streaming gzip-compressed 3D Citadel, Titans, Armors & Pangean VO onto local device flash so gameplay runs 100% on-device...';
 
       const track = doc.createElement('div');
       track.style.cssText =
@@ -2317,20 +2331,20 @@ export class InfinityBladeGame {
         'border:1px solid rgba(238,196,98,0.35);overflow:hidden;margin-bottom:10px;';
       barFill = doc.createElement('div');
       barFill.style.cssText =
-        'width:0%;height:100%;border-radius:999px;transition:width 90ms linear;' +
+        'width:0%;height:100%;border-radius:999px;transition:width 80ms linear;' +
         'background:linear-gradient(90deg,#d6a442,#ffe28c 55%,#5ee7ff);';
       track.appendChild(barFill);
 
       pctLabel = doc.createElement('div');
-      pctLabel.style.cssText = 'font-size:12px;font-weight:800;letter-spacing:0.06em;color:#e8f2ff;';
-      pctLabel.textContent = 'Preparing local storage...';
+      pctLabel.style.cssText = 'font-size:12px;font-weight:800;letter-spacing:0.05em;color:#e8f2ff;';
+      pctLabel.textContent = 'Connecting to asset stream...';
 
       card.append(title, subLabel, track, pctLabel);
 
       if (allowContinueInBackground) {
         const skipBtn = doc.createElement('button');
         skipBtn.type = 'button';
-        skipBtn.textContent = 'PLAY WHILE FINISHING IN BACKGROUND';
+        skipBtn.textContent = 'PLAY NOW (FINISH INSTALL IN CORNER)';
         skipBtn.style.cssText =
           'margin-top:14px;padding:8px 16px;border-radius:999px;cursor:pointer;' +
           'background:rgba(255,255,255,0.07);border:1px solid rgba(238,196,98,0.45);' +
@@ -2338,6 +2352,7 @@ export class InfinityBladeGame {
         skipBtn.addEventListener('click', () => {
           overlay?.remove?.();
           overlay = null;
+          ensureBgBadge();
           continueEarlyResolve?.();
         });
         card.appendChild(skipBtn);
@@ -2350,14 +2365,23 @@ export class InfinityBladeGame {
     const installPromise = deviceAssetStore.installFullPack({
       concurrency,
       onProgress: (p) => {
+        const curMb = ((p.installedBytes || 0) / (1024 * 1024)).toFixed(1);
+        const totMb = ((p.totalBytes || 0) / (1024 * 1024)).toFixed(1);
+        const speedStr = p.mbPerSec > 0 ? ` • ${p.mbPerSec} MB/s` : '';
         if (barFill) barFill.style.width = `${p.percent || 0}%`;
         if (pctLabel) {
-          const curMb = ((p.installedBytes || 0) / (1024 * 1024)).toFixed(1);
-          const totMb = ((p.totalBytes || 0) / (1024 * 1024)).toFixed(1);
           pctLabel.textContent =
             p.phase === 'COMPLETE'
               ? `INSTALLED ON DEVICE ✓ (${totMb} MB • ${p.totalFiles} files)`
-              : `${curMb} / ${totMb} MB • ${p.percent}% (${p.installedFiles} / ${p.totalFiles} files)`;
+              : `${curMb} / ${totMb} MB • ${p.percent}%${speedStr} (${p.installedFiles} / ${p.totalFiles} files)`;
+        }
+        if (!overlay && bgBadge) {
+          if (p.phase === 'COMPLETE') {
+            bgBadge.textContent = `✓ 100% INSTALLED ON DEVICE (${totMb} MB)`;
+            setTimeout(() => bgBadge?.remove?.(), 3500);
+          } else {
+            bgBadge.textContent = `⬇ ON-DEVICE INSTALL: ${p.percent}%${speedStr}`;
+          }
         }
         onProgress?.(p);
       },

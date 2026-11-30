@@ -12,7 +12,7 @@
  *     cached ArrayBuffers — mandatory for iOS Safari / WebKit `.m4a` audio decoding when offline!
  */
 
-const CACHE_NAME = "infinity-blade-ib1-pwa-v33";
+const CACHE_NAME = "infinity-blade-ib1-pwa-v34";
 const LEGACY_CACHE_NAMES = [
   "infinity-blade-ib1-pwa-v1",
   "infinity-blade-ib1-pwa-v2",
@@ -112,11 +112,21 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      await Promise.allSettled(
-        CORE_SHELL_ASSETS.map(async (url) => {
-          const resp = await fetch(url, { cache: "no-cache" });
-          if (resp && resp.ok && resp.status === 200) {
-            await cache.put(url, resp);
+      let cursor = 0;
+      const workerCount = Math.min(6, CORE_SHELL_ASSETS.length);
+      await Promise.all(
+        Array.from({ length: workerCount }, async () => {
+          while (cursor < CORE_SHELL_ASSETS.length) {
+            const url = CORE_SHELL_ASSETS[cursor++];
+            if (!url) break;
+            try {
+              const resp = await fetch(url, { cache: "no-cache" });
+              if (resp && resp.ok && resp.status === 200) {
+                await cache.put(url, resp);
+              }
+            } catch {
+              // Ignore transient shell pre-cache error; runtime fetch still caches on demand
+            }
           }
         })
       );
