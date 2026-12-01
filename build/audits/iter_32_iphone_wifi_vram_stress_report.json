@@ -18,12 +18,12 @@
   "gate1_httpsServiceWorkerAndInstall": {
     "sw": {
       "supported": true,
-      "scope": "https://127.0.0.1:62129/",
+      "scope": "https://127.0.0.1:56254/",
       "activeState": "activated",
       "hasController": true,
-      "controllerScriptURL": "https://127.0.0.1:62129/sw.js",
+      "controllerScriptURL": "https://127.0.0.1:56254/sw.js",
       "cacheKeys": [
-        "infinity-blade-ib1-pwa-v42"
+        "infinity-blade-ib1-pwa-v43"
       ]
     },
     "installStatus": {
@@ -32,17 +32,17 @@
       "swControlled": true,
       "pinnedBlobCount": 0,
       "isFullyInstalled": true,
-      "installedFiles": 600,
-      "totalFiles": 600,
-      "installedBytes": 429894725,
-      "totalBytes": 429894725,
+      "installedFiles": 613,
+      "totalFiles": 613,
+      "installedBytes": 430089691,
+      "totalBytes": 430089691,
       "percent": 100,
-      "packVersion": "ib1-ondevice-12d65bdd2f87",
+      "packVersion": "ib1-ondevice-ff95834d3adf",
       "deviceHits": 0,
       "networkFetches": 48
     },
-    "installTotalMiB": 410.0,
-    "installElapsedSec": 1.24,
+    "installTotalMiB": 410.2,
+    "installElapsedSec": 1.37,
     "telemetryVerified": true
   },
   "gate2b_loadingAndExplorationFreeScan": {
@@ -60,8 +60,8 @@
       "loadingVisibleAfterSettle": false,
       "sameNode": true,
       "yawBefore": 0,
-      "yawAfter": 33.6,
-      "deltaYaw": 33.6,
+      "yawAfter": -38.4,
+      "deltaYaw": -38.4,
       "phaseAfterDrag": "EXPLORATION",
       "transitionLockAfterDrag": false
     }
@@ -102,22 +102,22 @@
     "reachedWindupHold": true,
     "windupU": 0.486,
     "fsmState": "TITAN_WINDUP",
-    "activeClip": "Slash_DL2UR",
-    "swingDir": "DR->UL",
+    "activeClip": "Slash_R2L",
+    "swingDir": "L->R",
     "glintActive": true,
     "has3dStrikeArc": true,
     "glintKind": "SILVER_PARRYABLE",
     "glintIntensity": 1.2625754924139438,
     "hasTelegraphTrail": true,
     "hudParryTelegraphActive": true,
-    "hudParryLabel": "SWIPE \u2198"
+    "hudParryLabel": "SWIPE \u2190"
   },
   "gate2e_flashyCombatVfxBurst": {
-    "activeParticles": 180,
+    "activeParticles": 174,
     "activeShockwaves": 1,
     "ribbonVerts": 57,
     "hasPlayerRibbon": true,
-    "clippedWhitePixelRatio": 0,
+    "clippedWhitePixelRatio": 0.002,
     "combatVocalPlayed": true,
     "combatVocalCueId": "vox_taunt_raidriar_01",
     "mixerV2TopologyOk": true,
@@ -373,8 +373,8 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.267,
-      "stdLum": 0.1572,
+      "meanLum": 0.2677,
+      "stdLum": 0.1524,
       "step": "Landscape_1"
     },
     {
@@ -411,8 +411,8 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2626,
-      "stdLum": 0.1535,
+      "meanLum": 0.2615,
+      "stdLum": 0.1531,
       "step": "Landscape_2"
     }
   ],
@@ -420,7 +420,7 @@
     "explorationNode11": {
       "supported": true,
       "lostObserved": true,
-      "recoveryMs": 1029,
+      "recoveryMs": 990,
       "phase": "EXPLORATION",
       "hasArena": true,
       "hasSiris": true,
@@ -433,13 +433,13 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2693,
-      "stdLum": 0.1492
+      "meanLum": 0.2652,
+      "stdLum": 0.1493
     },
     "combatNode11": {
       "supported": true,
       "lostObserved": true,
-      "recoveryMs": 999,
+      "recoveryMs": 966,
       "phase": "COMBAT",
       "hasArena": true,
       "hasSiris": true,
@@ -455,12 +455,12 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2556,
-      "stdLum": 0.1486
+      "meanLum": 0.2554,
+      "stdLum": 0.1485
     }
   },
   "gate5_blackholeCellularReload": {
-    "reloadAndStoryElapsedSec": 2.772,
+    "reloadAndStoryElapsedSec": 2.758,
     "blackholeAcceptedConnections": 2,
     "blackholeTlsHandshakes": 2,
     "blackholeRequestsSeen": [

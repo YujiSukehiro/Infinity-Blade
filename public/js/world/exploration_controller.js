@@ -21,10 +21,28 @@
 import {
   CANONICAL_NODE_IDS,
   CASTLE_NODES,
+  EXPLORATION_SWIPE_PAN_GAIN,
+  POI_CATEGORIES,
   WORLD_ENCHANTMENT_BONUSES,
+  buildGuidedPoiWalkPlan,
+  computeExplorationPanDeltaFromSwipe,
   getAvailableOutgoingLinks,
+  getNodeVantagePoints,
+  getNodeVantageWaypoints,
+  getSkeletonKeyCount,
+  resolveEntryVantageSpec,
   rollChestReward,
+  sampleNodeCameraRail,
 } from '../data/castle_graph.js';
+export {
+  EXPLORATION_SWIPE_PAN_GAIN,
+  POI_CATEGORIES,
+  buildGuidedPoiWalkPlan,
+  computeExplorationPanDeltaFromSwipe,
+  getNodeVantageWaypoints,
+  getSkeletonKeyCount,
+  resolveEntryVantageSpec,
+};
 import {
   ALL_ITEMS,
   DARK_MECH_LOADOUT_IDS,
@@ -64,6 +82,89 @@ export const BRANCH_CATEGORY_EMBLEMS = Object.freeze({
 
 export const LOCKED_ORNATE_CHEST_FEEDBACK = 'REQUIRES SKELETON KEY';
 
+/**
+ * Returns unified 3D Point-of-Interest (POI) descriptors for `nodeId` across all 4 POI categories:
+ * `'VANTAGE'`, `'LOOT'`, `'ROUTE'`, and `'DUEL'`.
+ */
+export function getNodeExplorationPOIs(
+  nodeId,
+  saveSlot = {},
+  { activeVantageId = 'entry', isEncounterAlive = null } = {}
+) {
+  const node = CASTLE_NODES[nodeId];
+  if (!node) throw new Error(`Unknown castle node: ${nodeId}`);
+  const clearedSet = new Set(saveSlot?.currentRun?.clearedEncounterNodes || []);
+  const encounterAlive =
+    isEncounterAlive !== null
+      ? Boolean(isEncounterAlive)
+      : Boolean(node.encounter && !clearedSet.has(nodeId));
+
+  const pois = [];
+  for (const vp of getNodeVantageWaypoints(nodeId, { activeVantageId })) {
+    pois.push({
+      id: vp.id,
+      category: POI_CATEGORIES.VANTAGE,
+      subKind: vp.isEntryReturn ? 'entry_vantage' : 'room_vantage',
+      label: vp.label,
+      worldAnchor: [...vp.worldAnchor],
+      sirisPos: [...vp.sirisPos],
+      cameraEye: [...vp.cameraEye],
+      cameraLookAt: [...vp.cameraLookAt],
+      isUnlocked: true,
+    });
+  }
+
+  for (const pickup of getNodeInteractivePickups(nodeId, saveSlot)) {
+    if (pickup.kind === 'chest' && pickup.chestCategory === 'ornate' && encounterAlive) {
+      continue;
+    }
+    pois.push({
+      id: pickup.id,
+      category: POI_CATEGORIES.LOOT,
+      subKind: pickup.kind,
+      chestCategory: pickup.chestCategory || null,
+      label: pickup.label,
+      worldAnchor: [pickup.position[0], pickup.position[1] + 0.4, pickup.position[2]],
+      position: [...pickup.position],
+      canOpenNow: pickup.canOpenNow,
+      lockHint: pickup.lockHint || null,
+      isUnlocked: true,
+    });
+  }
+
+  const routes = getBranchRouteDescriptors(nodeId, saveSlot, { onlyUnlocked: true }).filter(
+    (rt) => !encounterAlive || rt.targetNodeId === 'NODE_03B'
+  );
+  for (const rt of routes) {
+    pois.push({
+      id: rt.targetNodeId,
+      linkId: rt.linkId,
+      category: POI_CATEGORIES.ROUTE,
+      subKind: rt.iconCategory,
+      label: rt.label,
+      destinationTitle: rt.destinationTitle,
+      worldAnchor: [...rt.worldAnchor],
+      isUnlocked: rt.isUnlocked,
+    });
+  }
+
+  if (encounterAlive && node.encounter) {
+    const tPos = node.encounter.titanSpawnPos || [0, 0, -1.2];
+    pois.push({
+      id: node.encounter.fixedTitanId || node.encounter.fixedTitanIdBL1 || node.encounter.titanPool?.[0] || 'titan',
+      category: POI_CATEGORIES.DUEL,
+      subKind: node.encounter.isBoss ? 'boss_duel' : 'titan_duel',
+      label: 'Challenge Titan',
+      worldAnchor: [tPos[0], tPos[1] + 1.35, tPos[2]],
+      titanSpawnPos: [...tPos],
+      playerCombatPos: [...(node.encounter.playerCombatPos || [0, 0, 0.85])],
+      isUnlocked: true,
+    });
+  }
+
+  return pois;
+}
+
 const BOSS_DESTINATION_NODES = new Set([
   'NODE_11',
   'NODE_15',
@@ -93,20 +194,6 @@ export function normalizeChestCategory(rawChestType) {
   const s = String(rawChestType || '').toLowerCase();
   if (s.includes('ornate')) return 'ornate';
   return 'wooden';
-}
-
-/**
- * Reads the player's current Skeleton Key inventory count (`slot.keyCount` / `slot.skeletonKeys` / `slot.keys`).
- */
-export function getSkeletonKeyCount(slot) {
-  if (!slot || typeof slot !== 'object') return 0;
-  const raw =
-    slot.keyCount ??
-    slot.skeletonKeys ??
-    (typeof slot.keys === 'number' ? slot.keys : slot.potions?.keys) ??
-    0;
-  const n = Math.trunc(Number(raw));
-  return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
 /**
@@ -639,6 +726,7 @@ export function auditCastleExplorationGraph(castleNodesJson = null) {
   const pickupAnchorIds = [];
   const branchSummary = [];
   let obeliskCount = 0;
+  let vantagePointCount = 0;
 
   for (const id of nodeIds) {
     const n = CASTLE_NODES[id];
@@ -648,6 +736,7 @@ export function auditCastleExplorationGraph(castleNodesJson = null) {
         throw new Error(`Node name mismatch on ${id}: ${jn.name} !== ${n.name}`);
       }
     }
+    vantagePointCount += (n.vantagePoints || []).length;
     if (n.chest) {
       const cat = normalizeChestCategory(n.chest.type);
       if (cat === 'ornate') ornateChestIds.push(n.chest.id);
@@ -679,6 +768,7 @@ export function auditCastleExplorationGraph(castleNodesJson = null) {
     totalPickupAnchors: pickupAnchorIds.length,
     pickupAnchorIds,
     obeliskCount,
+    vantagePointCount,
     totalOutgoingLinks: branchSummary.length,
     branches: branchSummary,
   };
@@ -911,6 +1001,14 @@ export class ExplorationController {
 
   getPickups(nodeId = this.slot?.currentNodeId) {
     return getNodeInteractivePickups(nodeId, this.slot);
+  }
+
+  getVantageWaypoints(nodeId = this.slot?.currentNodeId, options = {}) {
+    return getNodeVantageWaypoints(nodeId, options);
+  }
+
+  getExplorationPOIs(nodeId = this.slot?.currentNodeId, options = {}) {
+    return getNodeExplorationPOIs(nodeId, this.slot, options);
   }
 
   openChest(nodeId = this.slot?.currentNodeId, opts = {}) {

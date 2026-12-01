@@ -3479,9 +3479,9 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
     resolveTitanVocalArchetype,
   } = await import("../public/js/audio/sound_engine.js");
 
-  // 1) Verify exact 99 SFX manifest cues & 31 combat vocals including FERAL_ASSASSIN + EXO_MECH
-  assert.equal(Object.keys(IB1_SFX_MANIFEST).length, 99, "Expected 99 canonical SFX manifest entries");
-  assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 31, "Expected 31 combat vocal entries");
+  // 1) Verify exact 112 SFX manifest cues & 44 combat vocals including FERAL_ASSASSIN + EXO_MECH
+  assert.equal(Object.keys(IB1_SFX_MANIFEST).length, 112, "Expected 112 canonical SFX manifest entries");
+  assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 44, "Expected 44 combat vocal entries");
   assert.equal(resolveTitanVocalArchetype({ titanId: "titan_21", rigClass: "RIG_C_DUAL" }), TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
   assert.equal(resolveTitanVocalArchetype({ name: "Shadow Assassin" }), TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
   assert.equal(resolveTitanVocalArchetype({ titanId: "titan_28", rigClass: "RIG_E_MECH" }), TITAN_VOCAL_ARCHETYPES.EXO_MECH);

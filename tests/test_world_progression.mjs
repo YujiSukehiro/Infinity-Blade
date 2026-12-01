@@ -874,7 +874,7 @@ test('11. 3D Arena Prop Grounding, Wall/Column Clearance & 15%-85% Safe Viewport
   assert.ok(verifiedLinks >= 24, 'Must verify all campaign outgoing links');
 });
 
-test('12. Automated 143-File Pure-Neural Audio Mastering (33 VO + 99 SFX + 11 Music), Anti-Screech & 18-Cutscene Beat Audit', () => {
+test('12. Automated 156-File Pure-Neural Audio Mastering (33 VO + 112 SFX + 11 Music), Anti-Screech & 18-Cutscene Beat Audit', () => {
   const voDir = path.join(ROOT_DIR, 'public/assets/audio/vo');
   const sfxDir = path.join(ROOT_DIR, 'public/assets/audio/sfx');
   const musicDir = path.join(ROOT_DIR, 'public/assets/audio/music');
@@ -884,11 +884,11 @@ test('12. Automated 143-File Pure-Neural Audio Mastering (33 VO + 99 SFX + 11 Mu
   const musicFiles = fs.readdirSync(musicDir).filter((f) => f.endsWith('.m4a')).sort();
 
   assert.equal(voFiles.length, 33, 'Expected all 33 spoken Pangean VO .m4a files');
-  assert.equal(sfxFiles.length, 99, 'Expected all 99 SFX .m4a files');
+  assert.equal(sfxFiles.length, 112, 'Expected all 112 SFX .m4a files');
   assert.equal(musicFiles.length, 11, 'Expected all 11 Music stem .m4a files');
-  assert.equal(voFiles.length + sfxFiles.length + musicFiles.length, 143, 'Expected 143 total .m4a audio files');
+  assert.equal(voFiles.length + sfxFiles.length + musicFiles.length, 156, 'Expected 156 total .m4a audio files');
 
-  // Execute full 143-file PCM waveform, anti-screech & 18-cutscene beat auditor (`tools/qa/audit_audio_and_cutscenes.py`)
+  // Execute full 156-file PCM waveform, anti-screech & 18-cutscene beat auditor (`tools/qa/audit_audio_and_cutscenes.py`)
   const pyBin = fs.existsSync(path.join(ROOT_DIR, '.venv/bin/python'))
     ? path.join(ROOT_DIR, '.venv/bin/python')
     : 'python3';
@@ -897,12 +897,12 @@ test('12. Automated 143-File Pure-Neural Audio Mastering (33 VO + 99 SFX + 11 Mu
     [path.join(ROOT_DIR, 'tools/qa/audit_audio_and_cutscenes.py')],
     { cwd: ROOT_DIR, encoding: 'utf8', timeout: 45000 }
   );
-  assert.match(stdout, /files=143\/143/);
+  assert.match(stdout, /files=156\/156/);
   assert.match(stdout, /errors=0/);
 
   const reportPath = path.join(ROOT_DIR, 'build/audits/iter_06_audio_and_cutscenes_report.json');
   const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
-  assert.equal(report.totalAudioFilesAudited, 143);
+  assert.equal(report.totalAudioFilesAudited, 156);
   assert.equal(report.antiMushSpectralSummary?.allSpectralGatesPassed, true);
   assert.equal(report.antiMushSpectralSummary?.allMusicAntiScreechClean, true);
   assert.ok(report.antiMushSpectralSummary?.parryPerfectRingCrestDb >= 10.5);
@@ -3022,26 +3022,26 @@ test('19. Cycle 20 Exhaustive 22-Node Camera-Rail & 18-Cutscene 60 Hz Frame-by-F
   );
 });
 
-test('20. Cycle 22 + Cycle 41 Deep PCM Waveform & Anti-Screech Audit Across All 143/143 .m4a Files (33 VO + 99 SFX + 11 Music)', async () => {
+test('20. Cycle 22 + Cycle 42 Deep PCM Waveform & Anti-Screech Audit Across All 156/156 .m4a Files (33 VO + 112 SFX + 11 Music)', async () => {
   const { execFileSync } = await import('node:child_process');
   const reportPath = path.join(ROOT_DIR, 'build/audits/iter_06_audio_and_cutscenes_report.json');
   const pythonBin = path.join(ROOT_DIR, '.venv/bin/python');
   const auditScript = path.join(ROOT_DIR, 'tools/qa/audit_audio_and_cutscenes.py');
 
-  // Re-run only if Test 12 did not already write the 143-file report in this process
+  // Re-run only if Test 12 did not already write the 156-file report in this process
   let report = fs.existsSync(reportPath) ? JSON.parse(fs.readFileSync(reportPath, 'utf8')) : null;
-  if (!report || report.cycle !== 22 || !report.waveformMasteringSummary || report.totalAudioFilesAudited !== 143) {
+  if (!report || report.cycle !== 22 || !report.waveformMasteringSummary || report.totalAudioFilesAudited !== 156) {
     execFileSync(pythonBin, [auditScript], { cwd: ROOT_DIR, encoding: 'utf8' });
     report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
   }
 
-  assert.equal(report.totalAudioFilesAudited, 143, 'Must decode-verify all 143 .m4a files');
-  assert.deepEqual(report.countsByCategory, { vo: 33, sfx: 99, music: 11 });
+  assert.equal(report.totalAudioFilesAudited, 156, 'Must decode-verify all 156 .m4a files');
+  assert.deepEqual(report.countsByCategory, { vo: 33, sfx: 112, music: 11 });
   assert.equal(report.errorCount, 0, `Audio waveform mastering errors: ${(report.errors || []).join('; ')}`);
 
   const summary = report.waveformMasteringSummary;
   assert.ok(summary, 'Expected waveformMasteringSummary block in audit report');
-  assert.equal(summary.allAacLcValid, true, 'All 143 .m4a streams must be valid AAC-LC');
+  assert.equal(summary.allAacLcValid, true, 'All 156 .m4a streams must be valid AAC-LC');
   assert.equal(summary.clippedFilesCount, 0, 'Zero .m4a files may contain full-scale clipping bursts');
   assert.equal(summary.silentFilesCount, 0, 'Zero .m4a files may be silent (< -38.0 dBFS)');
   assert.equal(summary.dcOffsetViolationsCount, 0, 'Zero .m4a files may exceed |dcOffset| <= 0.005');
@@ -3070,7 +3070,7 @@ test('20. Cycle 22 + Cycle 41 Deep PCM Waveform & Anti-Screech Audit Across All 
     ...(report.audioMetrics.sfx || []),
     ...(report.audioMetrics.music || []),
   ];
-  assert.equal(allMetrics.length, 143);
+  assert.equal(allMetrics.length, 156);
 
   for (const m of allMetrics) {
     const label = `${m.category}/${m.file}`;

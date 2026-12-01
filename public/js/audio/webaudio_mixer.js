@@ -1,28 +1,36 @@
 import { deviceAssetStore } from "../engine/device_asset_store.js";
 import {
+ARCHETYPE_CUE_POOLS,
 COMBAT_VOCALS_CATALOG,
 COMBAT_VOCAL_COOLDOWNS,
 COMBAT_VOCAL_EVENTS,
 CombatVocalDirector,
 HEAVY_FOLEY_CUES,
+SIRIS_CUE_POOLS,
 TITAN_VOCAL_ARCHETYPES,
 getCombatVocalPreloadCueIds,
+resolveAnimationVocalEvent,
 resolveTitanVocalArchetype,
 } from "./combat_vocals.js";
 import {
 BESPOKE_WEAPON_AND_TITAN_FOLEY_CUES,
+resolveCharacterVocalProfile,
 resolvePlayerWeaponAudio,
 resolveTitanActionAudio,
 } from "./character_audio_profiles.js";
 export {
+ARCHETYPE_CUE_POOLS,
 BESPOKE_WEAPON_AND_TITAN_FOLEY_CUES,
 COMBAT_VOCALS_CATALOG,
 COMBAT_VOCAL_COOLDOWNS,
 COMBAT_VOCAL_EVENTS,
 CombatVocalDirector,
 HEAVY_FOLEY_CUES,
+SIRIS_CUE_POOLS,
 TITAN_VOCAL_ARCHETYPES,
 getCombatVocalPreloadCueIds,
+resolveAnimationVocalEvent,
+resolveCharacterVocalProfile,
 resolvePlayerWeaponAudio,
 resolveTitanActionAudio,
 resolveTitanVocalArchetype,
@@ -315,6 +323,9 @@ this.lastFootstep = null;
 this.lastCombatVocal = null;
 this.lastWeaponAudio = null;
 this.lastTitanAudio = null;
+this._lastPerfectParryAtSec = -999;
+this._lastFinisherCueAtSec = -999;
+this._lastShieldShatterAtSec = -999;
 this.combatVocalDirector = new CombatVocalDirector();
 this._initContextIfBrowser();
 }
@@ -776,6 +787,15 @@ const sidechainDb = Number(spec.sidechainDb ?? (SIDECHAIN_DUCK_CUES.has(resolved
 if (sidechainDb < 0 || SIDECHAIN_DUCK_CUES.has(resolvedCue)) {
 this.triggerSidechainDuck(resolvedCue, sidechainDb < 0 ? sidechainDb : SIDECHAIN_DUCK_DB);
 }
+const nowWallSec = performance.now() * 0.001;
+if (resolvedCue === "parry_perfect_ring") this._lastPerfectParryAtSec = nowWallSec;
+else if (resolvedCue === "hit_huge" || resolvedCue === "hit_mega" || resolvedCue === "hit_ultra") {
+this._lastFinisherCueAtSec = nowWallSec;
+} else if (resolvedCue === "shield_shatter") {
+this._lastShieldShatterAtSec = nowWallSec;
+} else if (resolvedCue === "dodge_evade" && this.inCombatMix && !opts.suppressAutoVocal) {
+this.playCombatVocal(COMBAT_VOCAL_EVENTS.SIRIS_DODGE);
+}
 if (!this.ctx) {
 return { cueId: resolvedCue, bus, pan, rate, rrStep, synthesized: true };
 }
@@ -956,6 +976,9 @@ return summary;
 resetCombatVocals() {
 this.combatVocalDirector?.reset?.();
 this.lastCombatVocal = null;
+this._lastPerfectParryAtSec = -999;
+this._lastFinisherCueAtSec = -999;
+this._lastShieldShatterAtSec = -999;
 }
 preloadCombatVocals(titanSpec = {}) {
 if (!this.ctx || typeof this.ctx.decodeAudioData !== "function") return [];
@@ -965,8 +988,23 @@ this._loadBuffer(`assets/audio/sfx/${id}.m4a`);
 }
 return cueIds;
 }
+async playAnimationVocal(clipName, opts = {}) {
+const evt = resolveAnimationVocalEvent(clipName, { isPlayer: opts.isPlayer !== false });
+if (!evt) return { played: false, skipped: true, reason: "no_vocal_for_clip", clipName };
+return this.playCombatVocal(evt, opts);
+}
 async playCombatVocal(eventType, opts = {}) {
-const decision = this.combatVocalDirector.selectCue(eventType, {
+let resolvedEvent = String(eventType || "").trim().toUpperCase();
+const nowRefSec = Number.isFinite(opts.nowSec) ? Number(opts.nowSec) : performance.now() * 0.001;
+if (!Number.isFinite(opts.nowSec)) {
+if (resolvedEvent === COMBAT_VOCAL_EVENTS.SIRIS_HEAVY_ATTACK) {
+if (nowRefSec - this._lastPerfectParryAtSec <= 0.45) resolvedEvent = COMBAT_VOCAL_EVENTS.SIRIS_RIPOSTE;
+else if (nowRefSec - this._lastFinisherCueAtSec <= 0.30) resolvedEvent = COMBAT_VOCAL_EVENTS.SIRIS_FINISHER;
+} else if (resolvedEvent === COMBAT_VOCAL_EVENTS.SIRIS_HIT && nowRefSec - this._lastShieldShatterAtSec <= 0.35) {
+resolvedEvent = COMBAT_VOCAL_EVENTS.SIRIS_STAGGER;
+}
+}
+const decision = this.combatVocalDirector.selectCue(resolvedEvent, {
 ...opts,
 voiceLineActive: Boolean(this.activeVoiceLineId),
 });
@@ -976,8 +1014,9 @@ this.lastCombatVocal = skippedSummary;
 return skippedSummary;
 }
 const { cueId, spec, pan, pitchScale, volume, isTaunt } = decision;
-const jitter = 1.0 + (Math.random() * 2 - 1) * (spec?.pitchVar ?? 0.03);
-const rate = Math.max(0.70, Math.min(1.35, Number(pitchScale || 1.0) * jitter));
+const clampedPitchVar = Math.min(0.035, Math.max(0, Number(spec?.pitchVar ?? 0.03)));
+const jitter = 1.0 + (Math.random() * 2 - 1) * clampedPitchVar;
+const rate = Math.max(0.92, Math.min(1.08, Number(pitchScale || 1.0) * jitter));
 const effVol = clamp01(volume ?? 0.92);
 if (!this.ctx) {
 const headlessSummary = { played: false, synthesized: true, rate, ...decision };

@@ -396,17 +396,17 @@ def main() -> int:
             }
             report["gate1_httpsServiceWorkerAndInstall"] = gate1
             print(
-                f"[Gate 1/5] HTTPS sw.js v42 controller={sw_info.get('hasController')} "
+                f"[Gate 1/5] HTTPS sw.js v43 controller={sw_info.get('hasController')} "
                 f"caches={sw_info.get('cacheKeys')} installed={install_status.get('installedFiles')}/"
                 f"{install_status.get('totalFiles')} ({total_mib} MiB) in {install_sec}s "
                 f"pinnedBlobCount={install_status.get('pinnedBlobCount')}",
                 flush=True,
             )
 
-            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v42" not in (sw_info.get("cacheKeys") or []):
-                failures.append(f"Gate 1 failed: expected active sw.js v42 controller & cache: {sw_info}")
+            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v43" not in (sw_info.get("cacheKeys") or []):
+                failures.append(f"Gate 1 failed: expected active sw.js v43 controller & cache: {sw_info}")
             if (
-                expected_total_files != 600
+                expected_total_files != 613
                 or not install_status.get("isFullyInstalled")
                 or install_status.get("installedFiles") != expected_total_files
                 or install_status.get("totalFiles") != expected_total_files
@@ -415,7 +415,7 @@ def main() -> int:
                 or install_status.get("pinnedBlobCount") != 0
             ):
                 failures.append(
-                    f"Gate 1 failed: expected 600/600 ({expected_total_mib} MiB), "
+                    f"Gate 1 failed: expected 613/613 ({expected_total_mib} MiB), "
                     f"swControlled=True, pinnedBlobCount=0: {install_status}"
                 )
 
@@ -1518,7 +1518,7 @@ def main() -> int:
             print(f"  FAIL: {f}", flush=True)
         return 1
     print(
-        "  ALL 5 GATES PASSED: HTTPS sw.js v42 (600/600, 0 Blobs), <=135 MB VRAM Budget, "
+        "  ALL 5 GATES PASSED: HTTPS sw.js v43 (613/613, 0 Blobs), <=135 MB VRAM Budget, "
         "Live Portrait<->Landscape Thrash, Forced WEBGL_lose_context Recovery & <3.0s 30s-Blackhole Reload!",
         flush=True,
     )

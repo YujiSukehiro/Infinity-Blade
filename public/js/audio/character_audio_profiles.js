@@ -1,6 +1,11 @@
 import { ITEMS_BY_ID } from "../data/items_db.js";
 import { TITANS_DB } from "../data/enemies_db.js";
-import { TITAN_VOCAL_ARCHETYPES, resolveTitanVocalArchetype } from "./combat_vocals.js";
+import {
+  ARCHETYPE_CUE_POOLS,
+  SIRIS_CUE_POOLS,
+  TITAN_VOCAL_ARCHETYPES,
+  resolveTitanVocalArchetype,
+} from "./combat_vocals.js";
 
 const TITANS_BY_ID = new Map((TITANS_DB || []).map((t) => [String(t.id).toLowerCase(), t]));
 
@@ -255,5 +260,26 @@ export function resolveTitanActionAudio(titanSpec = null, { isHeavy = false } = 
     hitPlayerCue: heavyKnight ? "wpn_hit_heavy_crush" : "hit_flesh_armor",
     footstepPitch: rig === "RIG_B_BRUTE" ? 0.88 : 1.0,
     vocalArchetype,
+  };
+}
+
+export function resolveCharacterVocalProfile(actorSpec = null) {
+  if (!actorSpec || actorSpec === "SIRIS" || actorSpec?.isPlayer) {
+    return {
+      archetype: "SIRIS",
+      pitchBase: 1.0,
+      maxPitchVar: 0.030,
+      pools: SIRIS_CUE_POOLS,
+    };
+  }
+  const vocalArchetype = resolveTitanVocalArchetype(
+    typeof actorSpec === "string" ? { titanId: actorSpec } : actorSpec
+  );
+  const pool = ARCHETYPE_CUE_POOLS[vocalArchetype] || ARCHETYPE_CUE_POOLS.DEATHLESS_KNIGHT;
+  return {
+    archetype: vocalArchetype,
+    pitchBase: pool.pitchBase,
+    maxPitchVar: 0.035,
+    pools: pool,
   };
 }

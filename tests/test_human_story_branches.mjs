@@ -574,6 +574,7 @@ test('Branch A (humanLatencyMs: 250): Prologue Death -> RESTART CASTLE -> Secret
   const engageOrb = bot._q('.ib-engage-reticle');
   assert.ok(engageOrb);
   bot.clickElement(bot._parentOrSelf(engageOrb));
+  game.advanceTime(2.0);
   await new Promise((r) => setTimeout(r, 15));
 
   await stepHumanConstrainedCombatUntil(
@@ -609,10 +610,11 @@ test('Branch B (humanLatencyMs: 250): Raidriar Duel to <=33% HP -> Diegetic JOIN
   const bot = new HumanPlaytestBot(game, { mountHUD: false, humanLatencyMs: 250 });
   bot._tookIntentionalChipForPotion = true;
 
-  // Click `.ib-engage-reticle` -> triggers `SCENE_04A_THRONE_CONFRONTATION_FIRST`!
+  // Click `.ib-engage-reticle` -> guided walk up to Raidriar -> triggers `SCENE_04A_THRONE_CONFRONTATION_FIRST`!
   const engageOrb = bot._q('.ib-engage-reticle');
   assert.ok(engageOrb, 'NODE_11 Throne Room must show Engage reticle');
   bot.clickElement(bot._parentOrSelf(engageOrb));
+  game.advanceTime(2.0);
   await new Promise((r) => setTimeout(r, 15));
 
   if (game.ui.activeScreen === UI_SCREENS.CUTSCENE) {
@@ -705,6 +707,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Obelisk -> 3 Soul Cells (Kuero/Go
   const obeliskBadge = bot._q('.ib-loot-target');
   assert.ok(obeliskBadge, 'NODE_14A must render interactive Ancient Obelisk prop target');
   bot.clickElement(bot._parentOrSelf(obeliskBadge));
+  game.advanceTime(2.0);
   await new Promise((r) => setTimeout(r, 15));
 
   assert.equal(game.slot.obeliskUnlocked, true, 'Tapping Obelisk with wpn_43 equipped must unlock Soul Cells');
@@ -746,15 +749,15 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Obelisk -> 3 Soul Cells (Kuero/Go
     const pathNode = findWorldNodeByText(bot, cell.pathText);
     assert.ok(pathNode, `NODE_14A must expose path ring for ${cell.pathText}`);
     bot.clickElement(pathNode);
+    game.advanceTime(2.0);
     await new Promise((r) => setTimeout(r, 20));
     assert.equal(game.slot.currentNodeId, cell.nodeId);
 
-    // Finish entry walk & click `.ib-engage-reticle` -> must trigger Boss Intro Cutscene!
-    game.renderer.camera.isWalkingRail = false;
-    game._syncExplorationHUD();
+    // Click `.ib-engage-reticle` -> guided walk to Soul Cell Boss -> triggers Boss Intro Cutscene!
     const engageOrb = bot._q('.ib-engage-reticle');
     assert.ok(engageOrb, `${cell.nodeId} must render Engage reticle`);
     bot.clickElement(bot._parentOrSelf(engageOrb));
+    game.advanceTime(2.0);
     await new Promise((r) => setTimeout(r, 15));
 
     assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE, `${cell.nodeId} must play spoken Pangean intro cutscene`);
@@ -784,6 +787,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Obelisk -> 3 Soul Cells (Kuero/Go
     const backNode = findWorldNodeByText(bot, 'OBELISK');
     assert.ok(backNode, `${cell.nodeId} must expose Return to Obelisk Chamber path ring`);
     bot.clickElement(backNode);
+    game.advanceTime(2.0);
     await new Promise((r) => setTimeout(r, 20));
     assert.equal(game.slot.currentNodeId, 'NODE_14A');
 
@@ -795,14 +799,14 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Obelisk -> 3 Soul Cells (Kuero/Go
   const rebirthPath = findWorldNodeByText(bot, 'REBIRTH CHAMBER');
   assert.ok(rebirthPath, 'Clearing all 3 Soul Cells must unlock Enter The Rebirth Chamber link on NODE_14A');
   bot.clickElement(rebirthPath);
+  game.advanceTime(2.0);
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(game.slot.currentNodeId, 'NODE_18');
 
-  game.renderer.camera.isWalkingRail = false;
-  game._syncExplorationHUD();
   const zeroEngage = bot._q('.ib-engage-reticle');
   assert.ok(zeroEngage, 'NODE_18 Phase 1 must show Engage reticle for Zero Mech');
   bot.clickElement(bot._parentOrSelf(zeroEngage));
+  game.advanceTime(2.0);
   await new Promise((r) => setTimeout(r, 15));
 
   // Verify `SCENE_08A_ZEROMECH_INTRO` plays before Phase 1 Zero Mech!

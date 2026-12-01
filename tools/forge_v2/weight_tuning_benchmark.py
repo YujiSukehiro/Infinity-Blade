@@ -577,7 +577,7 @@ def evaluate_human_posture_and_adapters() -> Dict:
     }
 
 
-def run_benchmark() -> Dict:
+def run_benchmark(write_report: bool = False) -> Dict:
     t0 = time.perf_counter()
     motion_rep = evaluate_motion_octant_alignment_and_whip()
     visual_rep = evaluate_visual_detail_weight_benchmark()
@@ -585,7 +585,7 @@ def run_benchmark() -> Dict:
 
     b_tuned = motion_rep["abComparison"]["B_kimodo_tuned"]
     report = {
-        "cycle": 39,
+        "cycle": 43,
         "pipeline": "forge_v2_kimodo408_somax_detailgen3d_trellis2_dinov2_weight_tuning",
         "elapsedSec": round(time.perf_counter() - t0, 3),
         "motionWeightTuning": motion_rep,
@@ -606,14 +606,15 @@ def run_benchmark() -> Dict:
         ),
     }
 
-    out_path = WORKSPACE / "build" / "audits" / "forge_v2_weight_tuning_report.json"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if write_report:
+        out_path = WORKSPACE / "build" / "audits" / "forge_v2_weight_tuning_report.json"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
 
 if __name__ == "__main__":
-    rep = run_benchmark()
+    rep = run_benchmark(write_report=("--write-report" in sys.argv))
     bt = rep["motionWeightTuning"]["abComparison"]["B_kimodo_tuned"]
     hp = rep["humanPostureAndAdapters"]
     print(

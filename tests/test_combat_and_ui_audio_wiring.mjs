@@ -93,8 +93,8 @@ test("1. Cycle 41 Pure Direct WebAudioMixer: zoneConvolver === null, gentle 0.78
 });
 
 test("2. Distinct Weapon Classes, Elemental Overlays & Titan Archetypes resolve to distinct neural .m4a files on disk", () => {
-  assert.equal(Object.keys(IB1_SFX_MANIFEST).length, 99, "Expected exact 99 SFX cues in IB1_SFX_MANIFEST");
-  assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 31, "Expected exact 31 combat vocal cues");
+  assert.equal(Object.keys(IB1_SFX_MANIFEST).length, 112, "Expected exact 112 SFX cues in IB1_SFX_MANIFEST");
+  assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 44, "Expected exact 44 combat vocal cues");
 
   for (const cueId of Object.keys(BESPOKE_WEAPON_AND_TITAN_FOLEY_CUES)) {
     const absPath = path.join(SFX_DIR, `${cueId}.m4a`);

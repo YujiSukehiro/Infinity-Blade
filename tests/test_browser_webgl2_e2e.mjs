@@ -708,13 +708,13 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     game.ui.emit("CUTSCENE_COMPLETE");
     assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
 
-    // 3. 3rd-Person Over-the-Shoulder Castle Exploration (`NODE_02`), Back-Stow Gear, Spline Walk & 3D Chest Raycast Pick
-    await game.enterNode("NODE_02", { skipWalk: false, autoEngage: false });
+    // 3. 3rd-Person Over-the-Shoulder Castle Exploration (`NODE_02`), Zero Auto-Walk, Guided POI Walk & 3D Chest Pick
+    await game.enterNode("NODE_02", { autoEngage: false });
     assert.equal(game.phase, "EXPLORATION");
     assert.equal(game.sceneActors.siris.visible, true, "3rd-person Exploration keeps Siris visible in foreground");
     assert.equal(game.sceneActors.siris._gearStowedOnBack, true, "Sword & Shield must stow on Siris's Chest back mounts");
-    game.advanceTime(6.0);
-    game.panExplorationCamera(-50, -10);
+    assert.equal(game.renderer.camera.isWalkingRail, false, "Siris must never auto-walk on room entry");
+    game.panExplorationCamera(-30, -6);
     game.advanceTime(0.6);
     const chest = game.sceneActors.worldProps.find((p) => p.kind === "chest");
     assert.ok(chest);

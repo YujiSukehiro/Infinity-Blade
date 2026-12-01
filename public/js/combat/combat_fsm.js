@@ -42,6 +42,8 @@ import {
   RIG_DEATH_COLLAPSE_BY_RIG,
   resolveRigDeathCollapseCandidates,
   resolveRigDeathShockwaveSchedule,
+  EXAGGERATED_CHOREOGRAPHY_PROFILES,
+  resolveExaggeratedChoreographyProfile,
 } from '../game/animation_manifest.js';
 import { ITEMS_BY_ID } from '../data/items_db.js';
 
@@ -55,6 +57,8 @@ export {
   RIG_DEATH_COLLAPSE_BY_RIG,
   resolveRigDeathCollapseCandidates,
   resolveRigDeathShockwaveSchedule,
+  EXAGGERATED_CHOREOGRAPHY_PROFILES,
+  resolveExaggeratedChoreographyProfile,
 };
 
 export const PERFECT_PARRY_RIPOSTE_SPEC = Object.freeze({
@@ -605,44 +609,121 @@ export function resolveWeaponWeightProfile(weaponOrId = {}) {
  * and pre-apex ribbon sweep lead fraction (`leadFrac`).
  */
 export const STRIKE_CLIP_APEX_SPECS = Object.freeze({
-  // 8-Way Player Directional Slashes (`siris_arm_01..09.glb`)
-  Slash_L2R: Object.freeze({ apexFrac: 0.175, leadFrac: 0.055, hitstopScale: 0.48 }),
-  Slash_R2L: Object.freeze({ apexFrac: 0.400, leadFrac: 0.285, hitstopScale: 0.48 }),
-  Slash_U2D: Object.freeze({ apexFrac: 0.383, leadFrac: 0.255, hitstopScale: 0.48 }),
-  Slash_D2U: Object.freeze({ apexFrac: 0.350, leadFrac: 0.220, hitstopScale: 0.48 }),
-  Slash_UL2DR: Object.freeze({ apexFrac: 0.475, leadFrac: 0.365, hitstopScale: 0.48 }),
-  Slash_Diag_UL2DR: Object.freeze({ apexFrac: 0.475, leadFrac: 0.365, hitstopScale: 0.48 }),
-  Slash_UR2DL: Object.freeze({ apexFrac: 0.500, leadFrac: 0.390, hitstopScale: 0.48 }),
-  Slash_Diag_UR2DL: Object.freeze({ apexFrac: 0.500, leadFrac: 0.390, hitstopScale: 0.48 }),
-  Slash_DL2UR: Object.freeze({ apexFrac: 0.400, leadFrac: 0.280, hitstopScale: 0.48 }),
-  Slash_Diag_DL2UR: Object.freeze({ apexFrac: 0.400, leadFrac: 0.280, hitstopScale: 0.48 }),
-  Slash_DR2UL: Object.freeze({ apexFrac: 0.350, leadFrac: 0.225, hitstopScale: 0.48 }),
-  Slash_Diag_DR2UL: Object.freeze({ apexFrac: 0.350, leadFrac: 0.225, hitstopScale: 0.48 }),
+  // 8-Way Player & Titan Directional Slashes (Elden Ring 0.289 chamber -> 0.436 whip apex -> 0.672 pose-hold)
+  Slash_L2R: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
+  Slash_R2L: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
+  Slash_U2D: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
+  Slash_D2U: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
+  Slash_UL2DR: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
+  Slash_Diag_UL2DR: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
+  Slash_UR2DL: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
+  Slash_Diag_UR2DL: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
+  Slash_DL2UR: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
+  Slash_Diag_DL2UR: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
+  Slash_DR2UL: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
+  Slash_Diag_DR2UL: Object.freeze({ apexFrac: 0.436, leadFrac: 0.289, overshootHoldFrac: 0.672, hitstopScale: 0.52 }),
 
-  // 3-Tier Combo Finishers, Weak-Point Stab & Super Flurry Strike
-  Combo_Finish_Huge: Object.freeze({ apexFrac: 0.350, leadFrac: 0.195, hitstopScale: 1.00 }),
-  Combo_Finish_Mega: Object.freeze({ apexFrac: 0.550, leadFrac: 0.380, hitstopScale: 1.55 }),
-  Combo_Finish_Ultra: Object.freeze({ apexFrac: 0.792, leadFrac: 0.600, hitstopScale: 2.32 }),
-  Combo_Finish_Heavy: Object.freeze({ apexFrac: 0.580, leadFrac: 0.400, hitstopScale: 1.00 }),
-  Parry_Counter_Slash: Object.freeze({ apexFrac: 0.520, leadFrac: 0.340, hitstopScale: 1.72 }),
-  Stab_Thrust: Object.freeze({ apexFrac: 0.450, leadFrac: 0.280, hitstopScale: 1.12 }),
-  Super_Strike: Object.freeze({ apexFrac: 0.167, altApexFrac: 0.850, leadFrac: 0.055, hitstopScale: 0.72 }),
-  Magic_Cast_Rune: Object.freeze({ apexFrac: 0.320, leadFrac: 0.140, hitstopScale: 0.0 }),
+  // 3-Tier Combo Finishers, Perfect-Parry Riposte, Weak-Point Stab & Super Flurry Strike
+  Combo_Finish_Huge: Object.freeze({ apexFrac: 0.350, leadFrac: 0.195, overshootHoldFrac: 0.572, hitstopScale: 1.00 }),
+  Combo_Finish_Mega: Object.freeze({ apexFrac: 0.550, leadFrac: 0.380, overshootHoldFrac: 0.699, hitstopScale: 1.55 }),
+  Combo_Finish_Ultra: Object.freeze({ apexFrac: 0.792, leadFrac: 0.600, overshootHoldFrac: 0.840, hitstopScale: 2.32 }),
+  Combo_Finish_Heavy: Object.freeze({ apexFrac: 0.580, leadFrac: 0.400, overshootHoldFrac: 0.740, hitstopScale: 1.00 }),
+  Parry_Counter_Slash: Object.freeze({ apexFrac: 0.520, leadFrac: 0.340, overshootHoldFrac: 0.740, hitstopScale: 1.72 }),
+  Stab_Thrust: Object.freeze({ apexFrac: 0.450, leadFrac: 0.280, overshootHoldFrac: 0.641, hitstopScale: 1.12 }),
+  Super_Strike: Object.freeze({ apexFrac: 0.167, altApexFrac: 0.850, leadFrac: 0.055, overshootHoldFrac: 0.890, hitstopScale: 0.72 }),
+  Magic_Cast_Rune: Object.freeze({ apexFrac: 0.320, leadFrac: 0.140, overshootHoldFrac: 0.620, hitstopScale: 0.0 }),
 
   // Deathless Boss Signature Finisher Clips & Titan Attacks (`titan_01..28.glb`)
-  Titan_Shield_Bash_Kick: Object.freeze({ apexFrac: 0.580, leadFrac: 0.406, hitstopScale: 0.95 }),
-  Titan_Unblockable_Sky_Cleave: Object.freeze({ apexFrac: 0.642, leadFrac: 0.420, hitstopScale: 1.35 }),
-  Raidriar_Helio_Tempest: Object.freeze({ apexFrac: 0.655, leadFrac: 0.480, hitstopScale: 1.25 }),
-  ZeroMech_Hydraulic_Slam: Object.freeze({ apexFrac: 0.605, leadFrac: 0.440, hitstopScale: 1.35 }),
-  Archarin_Mirror_Fury: Object.freeze({ apexFrac: 0.680, leadFrac: 0.500, hitstopScale: 1.20 }),
-  GodKing_Infinity_Flurry: Object.freeze({ apexFrac: 0.720, leadFrac: 0.560, hitstopScale: 1.20 }),
-  Giant_Overhead_Smash: Object.freeze({ apexFrac: 0.580, leadFrac: 0.400, hitstopScale: 1.30 }),
-  Giant_Pillar_Sweep: Object.freeze({ apexFrac: 0.560, leadFrac: 0.380, hitstopScale: 1.20 }),
-  Dual_Cross_Scissor: Object.freeze({ apexFrac: 0.540, leadFrac: 0.360, hitstopScale: 1.05 }),
-  Attack_Shield_Bash: Object.freeze({ apexFrac: 0.600, leadFrac: 0.420, hitstopScale: 0.90 }),
-  Attack_Kick_Roundhouse: Object.freeze({ apexFrac: 0.360, leadFrac: 0.200, hitstopScale: 0.85 }),
-  Attack_Punch_Backhand: Object.freeze({ apexFrac: 0.460, leadFrac: 0.300, hitstopScale: 0.85 }),
+  Titan_Shield_Bash_Kick: Object.freeze({ apexFrac: 0.580, leadFrac: 0.406, overshootHoldFrac: 0.725, hitstopScale: 0.95 }),
+  Titan_Unblockable_Sky_Cleave: Object.freeze({ apexFrac: 0.642, leadFrac: 0.420, overshootHoldFrac: 0.790, hitstopScale: 1.35 }),
+  Raidriar_Helio_Tempest: Object.freeze({ apexFrac: 0.655, leadFrac: 0.480, overshootHoldFrac: 0.785, hitstopScale: 1.25 }),
+  ZeroMech_Hydraulic_Slam: Object.freeze({ apexFrac: 0.605, leadFrac: 0.440, overshootHoldFrac: 0.750, hitstopScale: 1.35 }),
+  Archarin_Mirror_Fury: Object.freeze({ apexFrac: 0.680, leadFrac: 0.500, overshootHoldFrac: 0.815, hitstopScale: 1.20 }),
+  GodKing_Infinity_Flurry: Object.freeze({ apexFrac: 0.720, leadFrac: 0.560, overshootHoldFrac: 0.840, hitstopScale: 1.20 }),
+  Giant_Overhead_Smash: Object.freeze({ apexFrac: 0.580, leadFrac: 0.400, overshootHoldFrac: 0.730, hitstopScale: 1.30 }),
+  Giant_Pillar_Sweep: Object.freeze({ apexFrac: 0.560, leadFrac: 0.380, overshootHoldFrac: 0.720, hitstopScale: 1.20 }),
+  Dual_Cross_Scissor: Object.freeze({ apexFrac: 0.540, leadFrac: 0.360, overshootHoldFrac: 0.680, hitstopScale: 1.05 }),
+  Attack_Shield_Bash: Object.freeze({ apexFrac: 0.600, leadFrac: 0.420, overshootHoldFrac: 0.740, hitstopScale: 0.90 }),
+  Attack_Kick_Roundhouse: Object.freeze({ apexFrac: 0.360, leadFrac: 0.200, overshootHoldFrac: 0.560, hitstopScale: 0.85 }),
+  Attack_Punch_Backhand: Object.freeze({ apexFrac: 0.460, leadFrac: 0.300, overshootHoldFrac: 0.640, hitstopScale: 0.85 }),
 });
+
+export const LOST_ARK_ELDEN_RING_KINETIC_SPEC = Object.freeze({
+  coilVelocityMult: 0.44,
+  chamberHoldVelocityMult: 0.16,
+  whipApexVelocityMult: 2.38,
+  poseHoldVelocityMult: 0.20,
+  settleVelocityMult: 0.84,
+  riposteSlowMoSec: 0.14,
+  riposteSlowMoScale: 0.38,
+});
+
+export function computeTitanDelayedCoilCurve(windupFrac01 = 0, floorTier = 'LIGHT') {
+  const u = Math.max(0, Math.min(1, Number(windupFrac01) || 0));
+  const isHeavy = floorTier === 'UNBLOCKABLE_HEAVY';
+  const holdEnd = isHeavy ? 0.74 : floorTier === 'SHIELD_BREAK_KICK' ? 0.70 : 0.66;
+  if (u < 0.34) {
+    const k = u / 0.34;
+    return Object.freeze({
+      phase: 'COIL_GATHER',
+      tension01: +(0.30 + 0.62 * k * (2 - k)).toFixed(4),
+      playbackRateMult: +(0.82 - 0.34 * k).toFixed(4),
+    });
+  }
+  if (u <= holdEnd) {
+    const k = (u - 0.34) / Math.max(0.05, holdEnd - 0.34);
+    return Object.freeze({
+      phase: 'ELDEN_CHAMBER_HOLD',
+      tension01: +(0.92 + 0.08 * Math.sin(k * Math.PI * 0.5)).toFixed(4),
+      playbackRateMult: isHeavy ? 0.18 : 0.22,
+    });
+  }
+  const k = (u - holdEnd) / Math.max(0.05, 1 - holdEnd);
+  return Object.freeze({
+    phase: 'WHIP_IGNITION',
+    tension01: +(1.0 - 0.22 * k * k).toFixed(4),
+    playbackRateMult: +(0.45 + (isHeavy ? 2.05 : 1.85) * k * k).toFixed(4),
+  });
+}
+
+export function computeStrikeKineticFeelCurve(normFrac01 = 0, clipName = 'Slash_L2R') {
+  const u = Math.max(0, Math.min(1, Number(normFrac01) || 0));
+  const p = resolveExaggeratedChoreographyProfile(clipName);
+  const s = LOST_ARK_ELDEN_RING_KINETIC_SPEC;
+  let phase = 'GUARD_SETTLE';
+  let velocityMult = s.settleVelocityMult;
+  let overshootWeight01 = 0;
+
+  if (u <= p.coilPeakFrac) {
+    phase = 'COIL_GATHER';
+    velocityMult = s.coilVelocityMult;
+  } else if (u <= p.chamberHoldEndFrac) {
+    phase = 'CHAMBER_HOLD';
+    velocityMult = s.chamberHoldVelocityMult;
+  } else if (u <= p.overshootStartFrac) {
+    phase = 'LOST_ARK_WHIP';
+    const mid = 0.5 * (p.chamberHoldEndFrac + p.overshootStartFrac);
+    const half = Math.max(0.04, 0.5 * (p.overshootStartFrac - p.chamberHoldEndFrac));
+    const bell = Math.max(0, 1 - Math.pow((u - mid) / half, 2));
+    velocityMult = +(0.95 + (s.whipApexVelocityMult - 0.95) * bell).toFixed(4);
+    overshootWeight01 = u >= p.whipApexFrac ? +((u - p.whipApexFrac) / Math.max(0.03, p.overshootStartFrac - p.whipApexFrac)).toFixed(4) : 0;
+  } else if (u <= p.poseHoldEndFrac) {
+    phase = 'HEROIC_POSE_HOLD';
+    velocityMult = s.poseHoldVelocityMult;
+    overshootWeight01 = 1;
+  } else {
+    const k = (u - p.poseHoldEndFrac) / Math.max(0.05, 1 - p.poseHoldEndFrac);
+    overshootWeight01 = +(1 - k * k * (3 - 2 * k)).toFixed(4);
+  }
+
+  return Object.freeze({
+    phase,
+    velocityMult,
+    overshootWeight01,
+    whipToHoldContrast: +(s.whipApexVelocityMult / s.poseHoldVelocityMult).toFixed(3),
+    profile: p,
+  });
+}
 
 const DEFAULT_STRIKE_APEX_SPEC = Object.freeze({
   apexFrac: 0.420,
@@ -4113,7 +4194,17 @@ export class CombatFSM {
         ? 'Parry_Counter_Slash'
         : finisherSpec?.finisherClip || DIR_ANIM_CLIPS[dir];
     const apexSpec = resolveStrikeApexSpec(primaryClipName);
+    const kineticProfile = resolveExaggeratedChoreographyProfile(primaryClipName);
+    const kineticApexFeel = computeStrikeKineticFeelCurve(apexSpec.apexFrac, primaryClipName);
     const crescendo = computeComboCrescendoProfile(comboRes, inSuperFlurry);
+
+    if (isRiposte && !comboRes.isFinisher && !inSuperFlurry) {
+      this.worldTimeScale = LOST_ARK_ELDEN_RING_KINETIC_SPEC.riposteSlowMoScale;
+      this.microSlowMoTimerSec = Math.max(
+        this.microSlowMoTimerSec || 0,
+        LOST_ARK_ELDEN_RING_KINETIC_SPEC.riposteSlowMoSec
+      );
+    }
 
     if (isRiposte) {
       this._emit('PARRY_RIPOSTE_HIT', {
@@ -4124,6 +4215,8 @@ export class CombatFSM {
         fallbackClip: DIR_ANIM_CLIPS[dir],
         riposteMultiplier: PERFECT_PARRY_RIPOSTE_SPEC.damageMultiplier,
         hitstopSec: PERFECT_PARRY_RIPOSTE_SPEC.hitstopSec,
+        slowMoSec: LOST_ARK_ELDEN_RING_KINETIC_SPEC.riposteSlowMoSec,
+        kineticProfile,
         subAlertText: PERFECT_PARRY_RIPOSTE_SPEC.subAlertText,
         damage: dmg,
       });
@@ -4163,6 +4256,8 @@ export class CombatFSM {
       animClip: DIR_ANIM_CLIPS[dir],
       primaryClipName,
       apexSpec,
+      kineticProfile,
+      kineticApexFeel,
       crescendo,
       escalation,
       subBassBloomTier,

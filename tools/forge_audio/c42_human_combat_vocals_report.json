@@ -1,0 +1,57 @@
+{
+  "cycle": 42,
+  "version": "v43",
+  "elapsedSec": 57.21,
+  "curatedVoiceRefs": [],
+  "upgradedTaunts": [],
+  "humanCombatVocals": [
+    {
+      "id": "vox_assassin_atk_01",
+      "retries": 0,
+      "file": "vox_assassin_atk_01.m4a",
+      "durationSec": 0.4,
+      "overallRmsDbfs": -17.59,
+      "crestDb": 15.4,
+      "postAacMaxAbsSample": 0.77728,
+      "centroidHz": 1135.3,
+      "vocalCritic": {
+        "cueId": "vox_assassin_atk_01",
+        "vocalKind": "grunt",
+        "isClean": true,
+        "reason": "ok",
+        "score": 96.03,
+        "centroidHz": 1136.1,
+        "vocalBandRatio": 0.957,
+        "glottalPeriodicity": 0.2034,
+        "hi4500Ratio": 0.0034,
+        "crestDb": 15.29,
+        "decayDb": 11.12,
+        "asrTranscript": ""
+      }
+    },
+    {
+      "id": "vox_mech_atk_01",
+      "retries": 1,
+      "file": "vox_mech_atk_01.m4a",
+      "durationSec": 0.68,
+      "overallRmsDbfs": -20.1,
+      "crestDb": 17.84,
+      "postAacMaxAbsSample": 0.77059,
+      "centroidHz": 1252.4,
+      "vocalCritic": {
+        "cueId": "vox_mech_atk_01",
+        "vocalKind": "mech",
+        "isClean": true,
+        "reason": "ok",
+        "score": 105.47,
+        "centroidHz": 1252.6,
+        "vocalBandRatio": 0.7902,
+        "glottalPeriodicity": 0.388,
+        "hi4500Ratio": 0.0911,
+        "crestDb": 17.89,
+        "decayDb": 57.32,
+        "asrTranscript": ""
+      }
+    }
+  ]
+}

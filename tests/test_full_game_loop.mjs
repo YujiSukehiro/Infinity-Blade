@@ -386,17 +386,32 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
     game.sceneActors.siris.resolveBoneNode('Chest', 3)
   );
 
-  // Advance to NODE_02 (has free wooden chest_01 + RNG pickups + FORK_A!)
+  // Advance to NODE_02 (has free wooden chest_01 + RNG pickups + FORK_A + curated Vantage POIs!)
   const { advanceToCastleNode } = await import('../public/js/game/bloodlines.js');
   advanceToCastleNode(game.slot, 'NODE_02');
-  await game.enterNode('NODE_02', { skipWalk: false });
+  await game.enterNode('NODE_02');
   assert.equal(game.sceneActors.siris.visible, true);
   assert.equal(game.sceneActors.siris._gearStowedOnBack, true);
-  assert.equal(game.renderer.camera.isWalkingRail, true);
+  assert.equal(game.renderer.camera.isWalkingRail, false, 'Zero auto-walk on room entry');
+  assert.equal(game.isGuidedWalking, false);
 
-  // Advance simulation until Catmull-Rom entry spline completes walk
-  game.advanceTime((game.exploreSplineDurationSec || 5.0) + 0.25);
+  // Select a curated Room Vantage POI -> Siris walks smoothly along guided path and settles at vantage!
+  game.ui?.emit?.('SELECT_VANTAGE_POI', { vantageId: 'vp_02_gatehouse_arch' });
+  if (!game.ui) {
+    game.startGuidedPoiWalk({
+      id: 'vp_02_gatehouse_arch',
+      category: 'VANTAGE',
+      label: 'Gatehouse Alcove',
+      targetPos: [-1.90, 0.0, -1.85],
+      targetEye: [-2.50, 1.72, -0.32],
+      targetLookAt: [1.20, 1.55, -5.20],
+    });
+  }
+  assert.equal(game.isGuidedWalking, true);
+  game.advanceTime(2.0);
+  assert.equal(game.isGuidedWalking, false);
   assert.equal(game.renderer.camera.isWalkingRail, false);
+  await game.enterNode('NODE_02');
 
   // Test per-room free-look Pan (`NODE_02` idleYawDeg = 75°) + 3D Raycast Pick onto `chest_01`!
   const chestProp = game.sceneActors.worldProps.find((p) => p.kind === 'chest');

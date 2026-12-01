@@ -169,7 +169,7 @@ def extract_kimodo_kinematic_priors(hub_cache: Path = DEFAULT_HF_HUB_CACHE) -> D
     else:
         whip_gain = 1.246
 
-    exaggeration_gain = round(float(np.clip(1.65 + 0.14 * (distal_arm_disp / torso_disp), 1.85, 2.20)), 3)
+    exaggeration_gain = round(float(np.clip(1.92 + 0.16 * (distal_arm_disp / torso_disp), 2.15, 2.55)), 3)
 
     return {
         "source": f"models--nvidia--Kimodo-SOMA-SEED-v1.1/{snap.name}",
@@ -185,17 +185,19 @@ def extract_kimodo_kinematic_priors(hub_cache: Path = DEFAULT_HF_HUB_CACHE) -> D
         "denoiserInputVelToPoseGain": round(vel_to_pose_gain, 4),
         "denoiserOutputWhipGain": round(whip_gain, 4),
         "theatricalExaggerationGain": exaggeration_gain,
-        "chamberHoldDurationSec": 0.100,
-        "slashCoilPeakSec": 0.185,
-        "slashChamberReleaseSec": 0.285,
-        "slashHipLeadSec": 0.365,
-        "slashImpactApexSec": 0.450,
-        "slashFollowOverSec": 0.590,
+        "chamberHoldDurationSec": 0.125,
+        "slashCoilPeakSec": 0.170,
+        "slashChamberReleaseSec": 0.295,
+        "slashHipLeadSec": 0.355,
+        "slashImpactApexSec": 0.445,
+        "slashFollowOverSec": 0.545,
+        "slashPoseHoldEndSec": 0.685,
         "parryDurationSec": 0.760,
         "parryChamberSec": 0.110,
-        "parryImpactMeetSec": 0.255,
+        "parryImpactMeetSec": 0.245,
         "parryDeflectFollowSec": 0.415,
-        "parrySettleSec": 0.610,
+        "parryPoseHoldEndSec": 0.525,
+        "parrySettleSec": 0.640,
     }
 
 
@@ -405,27 +407,27 @@ CYCLE_36_BASELINE_EXCURSIONS = {
     },
 }
 
-# Cycle 37 Grand Theatrical 8-Octant Slash Specs (`~3.0x` wider windup & sweeping arcs):
+# Cycle 42 Elden Ring Delayed Coil + Lost Ark Explosive Whip & Pose-Hold 8-Octant Slash Specs:
 SLASH_OCTANT_SPECS: List[Tuple] = [
-    ("v5_slash_l2r",   0.0,   -130.0, +118.0, +24.0, +44.0, -24.0, -44.0,  +6.0, +18.0, -0.12, -0.20, -0.245),
-    ("v5_slash_dl2ur", 45.0,  -128.0, +118.0, +23.0, +42.0, -23.0, -42.0, +22.0,  -8.0, -0.26, -0.10, +0.015),
-    ("v5_slash_d2u",   90.0,  -126.0, +120.0, +12.0, +24.0, -12.0, -24.0, +28.0, -18.0, -0.28, -0.08, +0.055),
-    ("v5_slash_dr2ul", 135.0, -128.0, +118.0, -23.0, -42.0, +23.0, +42.0, +22.0,  -8.0, -0.26, -0.10, +0.015),
-    ("v5_slash_r2l",   180.0, -130.0, +118.0, -24.0, -44.0, +24.0, +44.0,  +6.0, +18.0, -0.12, -0.20, -0.245),
-    ("v5_slash_ur2dl", 225.0, -132.0, +118.0, -23.0, -42.0, +23.0, +42.0, -14.0, +26.0, +0.02, -0.18, -0.275),
-    ("v5_slash_u2d",   270.0, -134.0, +118.0, -12.0, -24.0, +12.0, +24.0, -22.0, +30.0, +0.06, -0.18, -0.285),
-    ("v5_slash_ul2dr", 315.0, -132.0, +118.0, +23.0, +42.0, -23.0, -42.0, -14.0, +26.0, +0.02, -0.18, -0.275),
+    ("v5_slash_l2r",   0.0,   -144.0, +136.0, +27.0, +46.0, -27.0, -46.0, +10.0, +24.0, -0.185, -0.265, -0.315),
+    ("v5_slash_dl2ur", 45.0,  -142.0, +135.0, +26.0, +45.0, -26.0, -45.0, +28.0, -11.0, -0.295, -0.145, +0.030),
+    ("v5_slash_d2u",   90.0,  -140.0, +136.0, +19.0, +38.0, -19.0, -38.0, +34.0, -24.0, -0.315, -0.115, +0.075),
+    ("v5_slash_dr2ul", 135.0, -142.0, +135.0, -26.0, -45.0, +26.0, +45.0, +28.0, -11.0, -0.295, -0.145, +0.030),
+    ("v5_slash_r2l",   180.0, -144.0, +136.0, -27.0, -46.0, +27.0, +46.0, +10.0, +24.0, -0.185, -0.265, -0.315),
+    ("v5_slash_ur2dl", 225.0, -145.0, +136.0, -26.0, -45.0, +26.0, +45.0, -20.0, +32.0, +0.035, -0.250, -0.330),
+    ("v5_slash_u2d",   270.0, -146.0, +136.0, -19.0, -38.0, +19.0, +38.0, -28.0, +36.0, +0.080, -0.255, -0.340),
+    ("v5_slash_ul2dr", 315.0, -145.0, +136.0, +26.0, +45.0, -26.0, -45.0, -20.0, +32.0, +0.035, -0.250, -0.330),
 ]
 
 PARRY_OCTANT_SPECS: List[Tuple[str, str, float, float, float, float, float]] = [
-    ("Parry_R",  "v5_parry_r",   0.0,   +24.0, -34.0,  +8.0, -0.145),
-    ("Parry_UR", "v5_parry_ur",  45.0,  +14.0, -20.0,  -6.0, -0.135),
-    ("Parry_U",  "v5_parry_u",   90.0,    0.0,   0.0, -16.0, -0.115),
-    ("Parry_UL", "v5_parry_ul",  135.0, -14.0, +20.0,  -6.0, -0.135),
-    ("Parry_L",  "v5_parry_l",   180.0, -24.0, +34.0,  +8.0, -0.145),
-    ("Parry_DL", "v5_parry_dl",  225.0, -16.0, +24.0, +16.0, -0.155),
-    ("Parry_D",  "v5_parry_d",   270.0,   0.0,   0.0, +20.0, -0.165),
-    ("Parry_DR", "v5_parry_dr",  315.0, +16.0, -24.0, +16.0, -0.155),
+    ("Parry_R",  "v5_parry_r",   0.0,   +30.0, -42.0, +11.0, -0.185),
+    ("Parry_UR", "v5_parry_ur",  45.0,  +20.0, -28.0,  -8.0, -0.175),
+    ("Parry_U",  "v5_parry_u",   90.0,    0.0,   0.0, -22.0, -0.150),
+    ("Parry_UL", "v5_parry_ul",  135.0, -20.0, +28.0,  -8.0, -0.175),
+    ("Parry_L",  "v5_parry_l",   180.0, -30.0, +42.0, +11.0, -0.185),
+    ("Parry_DL", "v5_parry_dl",  225.0, -22.0, +32.0, +20.0, -0.195),
+    ("Parry_D",  "v5_parry_d",   270.0,   0.0,   0.0, +26.0, -0.210),
+    ("Parry_DR", "v5_parry_dr",  315.0, +22.0, -32.0, +20.0, -0.195),
 ]
 
 
@@ -438,9 +440,10 @@ def get_tuned_slash_keyframes_spec(priors: Optional[Dict] = None) -> Dict[str, f
         "tHipLead": float(p["slashHipLeadSec"]),
         "tImpactApex": float(p["slashImpactApexSec"]),
         "tFollowOver": float(p["slashFollowOverSec"]),
-        "tRecover": 0.79,
-        "tExhale": 0.91,
-        "coilHoldBlend": 0.95,
+        "tPoseHoldEnd": float(p.get("slashPoseHoldEndSec", 0.685)),
+        "tRecover": 0.855,
+        "tExhale": 0.945,
+        "coilHoldBlend": 0.97,
     }
 
 
@@ -451,6 +454,7 @@ def get_tuned_parry_keyframes_spec(priors: Optional[Dict] = None) -> Dict[str, f
         "tChamber": float(p["parryChamberSec"]),
         "tMeet": float(p["parryImpactMeetSec"]),
         "tDeflect": float(p["parryDeflectFollowSec"]),
+        "tPoseHoldEnd": float(p.get("parryPoseHoldEndSec", 0.525)),
         "tSettle": float(p["parrySettleSec"]),
     }
 

@@ -1043,3 +1043,141 @@ def score_tangoflux_foley_window(
         "centroidHz": round(centroid, 1),
         "over4kRatio": round(hi_4k_ratio, 4),
     }
+
+
+SPOKEN_WORD_BLACKLIST_FOR_GRUNTS = {
+    "hi", "hello", "hey", "are", "good", "raw", "get", "out", "die", "stop", "what",
+    "yeah", "yes", "okay", "ok", "the", "you", "and", "for", "that", "this", "with",
+    "thank", "thanks", "bye", "one", "two", "three", "go", "come", "here", "look",
+}
+
+
+def score_human_combat_vocal(
+    window_stereo: np.ndarray,
+    sr: int = 44100,
+    cue_id: str = "",
+    vocal_kind: str = "grunt",
+    asr_transcript: str = "",
+) -> dict:
+    """
+    Cycle 42 Human Vocal Fold & Anti-TTS-Speech Critic:
+      - Rewards genuine `95–2,400 Hz` human vocal-tract chest/formant energy and glottal pitch periodicity.
+      - Penalizes `> 4.5 kHz` mic hiss / metallic sword-clang bleed (`hi_4500_ratio`), stationary buzzers,
+        and late cutoffs.
+      - Rejects any non-taunt grunt whose ASR transcript contains spoken conversational words
+        (eliminating `"Hyah" -> "Hi"`, `"Argh" -> "Are"`, `"Guh" -> "Good"` TTS artifacts).
+    """
+    arr = np.asarray(window_stereo, dtype=np.float64)
+    if arr.ndim == 1:
+        arr = np.stack([arr, arr], axis=-1)
+    mono = np.mean(arr, axis=1)
+    mono = mono - float(np.mean(mono))
+    pk = float(np.max(np.abs(mono)))
+    if pk < 1e-3:
+        return {"cueId": cue_id, "isClean": False, "reason": "silent", "score": -100.0, "centroidHz": 0.0}
+
+    norm = mono / pk
+    rms = float(np.sqrt(np.mean(norm ** 2) + 1e-15))
+    crest_db = 20.0 * math.log10(1.0 / rms)
+
+    n = len(norm)
+    n_front = max(64, int(0.50 * n))
+    n_tail = max(64, int(0.28 * n))
+    e_front = float(np.mean(norm[:n_front] ** 2) + 1e-15)
+    e_tail = float(np.mean(norm[-n_tail:] ** 2) + 1e-15)
+    decay_db = 10.0 * math.log10(e_front / e_tail)
+
+    spec = np.abs(np.fft.rfft(norm * np.hanning(n))) ** 2
+    freqs = np.fft.rfftfreq(n, 1.0 / sr)
+    tot = float(np.sum(spec) + 1e-18)
+    centroid = float(np.sum(freqs * spec) / tot)
+
+    vocal_band_ratio = float(np.sum(spec[(freqs >= 85.0) & (freqs <= 2600.0)]) / tot)
+    open_throat_ratio = float(np.sum(spec[(freqs >= 520.0) & (freqs <= 2400.0)]) / tot)
+    chest_band_ratio = float(np.sum(spec[(freqs >= 85.0) & (freqs <= 900.0)]) / tot)
+    hi_4500_ratio = float(np.sum(spec[freqs >= 4500.0]) / tot)
+
+    # Glottal periodicity check in 55..360 Hz
+    sos_gl = signal.butter(3, min(800.0, sr * 0.40) / (sr * 0.5), btype="low", output="sos")
+    gl = signal.sosfiltfilt(sos_gl, norm)
+    mid_slice = gl[int(0.08 * n) : max(int(0.08 * n) + 512, int(0.68 * n))]
+    glottal_r = 0.0
+    if len(mid_slice) >= 512:
+        w_gl = (mid_slice - np.mean(mid_slice)) * np.hanning(len(mid_slice))
+        nfft_ac = 1 << (2 * len(w_gl) - 1).bit_length()
+        sp_ac = np.fft.rfft(w_gl, n=nfft_ac)
+        acf = np.fft.irfft(sp_ac * np.conj(sp_ac), n=nfft_ac)[: len(w_gl)]
+        acf /= max(float(acf[0]), 1e-12)
+        lo_l = max(2, int(sr / 360.0))
+        hi_l = min(len(acf) - 1, int(sr / 50.0))
+        if hi_l > lo_l + 2:
+            glottal_r = float(np.max(acf[lo_l:hi_l]))
+
+    # Anti-speech gate on non-taunt vocals
+    words = _normalize_words(asr_transcript) if asr_transcript else []
+    spoken_hit = [w for w in words if w in SPOKEN_WORD_BLACKLIST_FOR_GRUNTS or len(w) >= 5]
+    has_spoken_word = (vocal_kind != "taunt") and (len(spoken_hit) > 0 or len(words) >= 3)
+
+    is_breath = vocal_kind == "breath"
+    is_mech = vocal_kind == "mech"
+    is_monster = vocal_kind == "monster"
+
+    hi_limit = 0.42 if is_breath else (0.34 if is_mech else 0.22)
+    min_vocal_band = 0.42 if (is_breath or is_mech) else 0.62
+
+    hiss_pen = max(0.0, hi_4500_ratio - hi_limit) * 140.0
+    thin_pen = max(0.0, min_vocal_band - vocal_band_ratio) * 90.0
+    muffled_hum_pen = (
+        max(0.0, 0.22 - open_throat_ratio) * 150.0
+        if vocal_kind in ("grunt", "mech")
+        else 0.0
+    )
+    speech_pen = 65.0 if has_spoken_word else 0.0
+    cutoff_pen = 22.0 if decay_db < 1.2 else 0.0
+
+    formant_pts = 36.0 * np.clip(vocal_band_ratio / 0.78, 0.0, 1.1)
+    glottal_pts = (
+        22.0 * np.clip(glottal_r / 0.48, 0.0, 1.15)
+        if not (is_breath or is_mech)
+        else 18.0 * np.clip(crest_db / 13.0, 0.0, 1.1)
+    )
+    chest_pts = 16.0 * np.clip(chest_band_ratio / (0.55 if is_monster else 0.35), 0.0, 1.15)
+    decay_pts = 16.0 * np.clip(decay_db / 7.5, 0.0, 1.1)
+    crest_pts = 12.0 * np.clip((crest_db - 6.5) / 9.5, 0.0, 1.1)
+
+    score = float(
+        formant_pts + glottal_pts + chest_pts + decay_pts + crest_pts
+        - hiss_pen - thin_pen - muffled_hum_pen - speech_pen - cutoff_pen
+    )
+    min_cent = 520.0 if vocal_kind in ("grunt", "mech") else (260.0 if is_monster else 600.0)
+    is_clean = (
+        (not has_spoken_word)
+        and (hi_4500_ratio <= hi_limit + 0.06)
+        and (min_cent <= centroid <= (3600.0 if is_breath else (2900.0 if is_mech else 2250.0)))
+        and (vocal_kind not in ("grunt", "mech") or open_throat_ratio >= 0.20)
+        and (score >= 52.0)
+    )
+    reason = "ok"
+    if has_spoken_word:
+        reason = f"spoken_word_detected({','.join(words[:3])})"
+    elif centroid < min_cent or (vocal_kind in ("grunt", "mech") and open_throat_ratio < 0.20):
+        reason = f"closed_mouth_hum(cent={centroid:.0f}Hz,open={open_throat_ratio:.2f})"
+    elif hi_4500_ratio > hi_limit + 0.06 or centroid > 3600.0:
+        reason = f"excess_hiss_or_clang(cent={centroid:.0f}Hz,hi4k5={hi_4500_ratio:.2f})"
+    elif score < 52.0:
+        reason = f"low_vocal_richness(score={score:.1f})"
+
+    return {
+        "cueId": cue_id,
+        "vocalKind": vocal_kind,
+        "isClean": is_clean,
+        "reason": reason,
+        "score": round(score, 2),
+        "centroidHz": round(centroid, 1),
+        "vocalBandRatio": round(vocal_band_ratio, 4),
+        "glottalPeriodicity": round(glottal_r, 4),
+        "hi4500Ratio": round(hi_4500_ratio, 4),
+        "crestDb": round(crest_db, 2),
+        "decayDb": round(decay_db, 2),
+        "asrTranscript": asr_transcript,
+    }

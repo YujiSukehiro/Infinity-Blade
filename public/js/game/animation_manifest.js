@@ -417,3 +417,144 @@ export function resolveDirectionalHitReactCandidates({
   }
   return ['Hit_React_Light', 'Hit_React'];
 }
+
+export const EXAGGERATED_CHOREOGRAPHY_PROFILES = Object.freeze({
+  OCTANT_SLASH: Object.freeze({
+    style: 'ELDEN_COIL_LOST_ARK_WHIP',
+    durationSec: 1.02,
+    coilPeakFrac: 0.167,
+    chamberHoldEndFrac: 0.289,
+    whipApexFrac: 0.436,
+    overshootStartFrac: 0.534,
+    poseHoldEndFrac: 0.672,
+    targetTorsionDeg: 70,
+    targetWhipContrast: 4.5,
+  }),
+  COMBO_HUGE: Object.freeze({
+    style: 'ELDEN_COIL_LOST_ARK_WHIP',
+    durationSec: 1.32,
+    coilPeakFrac: 0.136,
+    chamberHoldEndFrac: 0.239,
+    whipApexFrac: 0.417,
+    overshootStartFrac: 0.435,
+    poseHoldEndFrac: 0.572,
+    targetTorsionDeg: 74,
+    targetWhipContrast: 4.8,
+  }),
+  COMBO_MEGA: Object.freeze({
+    style: 'ELDEN_COIL_LOST_ARK_WHIP',
+    durationSec: 1.46,
+    coilPeakFrac: 0.116,
+    chamberHoldEndFrac: 0.199,
+    whipApexFrac: 0.55,
+    overshootStartFrac: 0.562,
+    poseHoldEndFrac: 0.699,
+    targetTorsionDeg: 118,
+    targetWhipContrast: 5.2,
+  }),
+  COMBO_ULTRA: Object.freeze({
+    style: 'ELDEN_SKYBREAKER_CRATER_SLAM',
+    durationSec: 1.62,
+    coilPeakFrac: 0.148,
+    chamberHoldEndFrac: 0.42,
+    whipApexFrac: 0.704,
+    overshootStartFrac: 0.715,
+    poseHoldEndFrac: 0.824,
+    targetTorsionDeg: 96,
+    targetWhipContrast: 5.6,
+  }),
+  PARRY_RIPOSTE: Object.freeze({
+    style: 'LOST_ARK_REVERSE_WHIP_RIPOSTE',
+    durationSec: 0.96,
+    coilPeakFrac: 0.188,
+    chamberHoldEndFrac: 0.323,
+    whipApexFrac: 0.52,
+    overshootStartFrac: 0.594,
+    poseHoldEndFrac: 0.74,
+    targetTorsionDeg: 72,
+    targetWhipContrast: 4.9,
+  }),
+  STAB_VIPER: Object.freeze({
+    style: 'ELDEN_COIL_VIPER_IMPALE',
+    durationSec: 1.38,
+    coilPeakFrac: 0.127,
+    chamberHoldEndFrac: 0.214,
+    whipApexFrac: 0.45,
+    overshootStartFrac: 0.543,
+    poseHoldEndFrac: 0.641,
+    targetTorsionDeg: 68,
+    targetWhipContrast: 4.6,
+  }),
+  OCTANT_PARRY: Object.freeze({
+    style: 'VISCERAL_STEEL_BRACE_PARRY',
+    durationSec: 0.76,
+    coilPeakFrac: 0.158,
+    chamberHoldEndFrac: 0.195,
+    whipApexFrac: 0.368,
+    overshootStartFrac: 0.546,
+    poseHoldEndFrac: 0.691,
+    targetTorsionDeg: 58,
+    targetWhipContrast: 3.8,
+  }),
+  ATHLETIC_DODGE: Object.freeze({
+    style: 'LOW_SLUNG_EVADE_BURST',
+    durationSec: 0.96,
+    coilPeakFrac: 0.156,
+    chamberHoldEndFrac: 0.21,
+    whipApexFrac: 0.354,
+    overshootStartFrac: 0.38,
+    poseHoldEndFrac: 0.625,
+    targetTorsionDeg: 44,
+    targetWhipContrast: 3.4,
+  }),
+  KINETIC_WHIPLASH: Object.freeze({
+    style: 'VISCERAL_IMPACT_WHIPLASH',
+    durationSec: 0.78,
+    coilPeakFrac: 0.06,
+    chamberHoldEndFrac: 0.08,
+    whipApexFrac: 0.26,
+    overshootStartFrac: 0.29,
+    poseHoldEndFrac: 0.45,
+    targetTorsionDeg: 62,
+    targetWhipContrast: 3.6,
+  }),
+  BOSS_SIGNATURE: Object.freeze({
+    style: 'ELDEN_SKY_HANG_LOST_ARK_SLAM',
+    durationSec: 1.68,
+    coilPeakFrac: 0.16,
+    chamberHoldEndFrac: 0.42,
+    whipApexFrac: 0.642,
+    overshootStartFrac: 0.66,
+    poseHoldEndFrac: 0.79,
+    targetTorsionDeg: 78,
+    targetWhipContrast: 5.0,
+  }),
+});
+
+export function resolveExaggeratedChoreographyProfile(clipName = '') {
+  const n = String(clipName || '').trim();
+  if (n.startsWith('Slash_')) return EXAGGERATED_CHOREOGRAPHY_PROFILES.OCTANT_SLASH;
+  if (n === 'Combo_Finish_Huge') return EXAGGERATED_CHOREOGRAPHY_PROFILES.COMBO_HUGE;
+  if (n === 'Combo_Finish_Mega') return EXAGGERATED_CHOREOGRAPHY_PROFILES.COMBO_MEGA;
+  if (n === 'Combo_Finish_Ultra') return EXAGGERATED_CHOREOGRAPHY_PROFILES.COMBO_ULTRA;
+  if (n === 'Parry_Counter_Slash') return EXAGGERATED_CHOREOGRAPHY_PROFILES.PARRY_RIPOSTE;
+  if (n === 'Stab_Thrust') return EXAGGERATED_CHOREOGRAPHY_PROFILES.STAB_VIPER;
+  if (n.startsWith('Parry_')) return EXAGGERATED_CHOREOGRAPHY_PROFILES.OCTANT_PARRY;
+  if (n.startsWith('Dodge_')) return EXAGGERATED_CHOREOGRAPHY_PROFILES.ATHLETIC_DODGE;
+  if (n.startsWith('Hit_React') || n === 'Dizzy_Stun_Open') {
+    return EXAGGERATED_CHOREOGRAPHY_PROFILES.KINETIC_WHIPLASH;
+  }
+  if (
+    n === 'Raidriar_Helio_Tempest' ||
+    n === 'ZeroMech_Hydraulic_Slam' ||
+    n === 'Archarin_Mirror_Fury' ||
+    n === 'Titan_Shield_Bash_Kick' ||
+    n === 'Titan_Unblockable_Sky_Cleave' ||
+    n === 'Giant_Overhead_Smash' ||
+    n === 'Giant_Pillar_Sweep' ||
+    n === 'Super_Strike'
+  ) {
+    return EXAGGERATED_CHOREOGRAPHY_PROFILES.BOSS_SIGNATURE;
+  }
+  return EXAGGERATED_CHOREOGRAPHY_PROFILES.OCTANT_SLASH;
+}

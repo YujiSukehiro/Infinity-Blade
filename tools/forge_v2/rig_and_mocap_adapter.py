@@ -540,19 +540,22 @@ class MoCapAnythingV2VideoAdapter:
 
     def extract_martial_torsion_priors(self) -> Dict[str, float]:
         """
-        Cycle 39 Martial-Arts Choreography Priors (`kehong/MoCapAnythingV2-weights` + HEMA/Wushu biomechanics):
-          - Deep `48°–64°` combined pelvis + thoracic spine torsion (`pelvis -> spine_01..03`)
-          - Athletic knee flexion power-drop (`-0.06m..-0.09m` on heavy cleaves while keeping pelvis X/Z locked)
-          - Dramatic `85–100ms` chambered apex coil hang-time before whip-crack release
+        Cycle 42 Elden Ring × Lost Ark Exaggerated Martial Choreography Priors:
+          - Deep `58°–76°` combined pelvis + thoracic spine torsion (`pelvis -> spine_01..03`)
+          - Athletic knee flexion power-drop (`-0.10m..-0.16m` on heavy cleaves while keeping feet grounded)
+          - Dramatic `125ms` Elden Ring chambered apex coil hang-time before explosive whip-crack release
+          - Committed `140–220ms` Lost Ark overshoot pose-hold / weight-hang before guard recovery
         """
         return {
             "cacheHit": self.cache_hit,
-            "hipLeadYawDeg": 23.5,
-            "thoracicTorsionYawDeg": 40.5,
-            "combinedCoilTorsionDeg": 64.0,
-            "heavyKneePowerDropMeters": -0.078,
-            "chamberHoldMs": 95.0,
-            "offhandCounterTorqueGain": 1.28,
+            "hipLeadYawDeg": 27.0,
+            "thoracicTorsionYawDeg": 46.0,
+            "combinedCoilTorsionDeg": 73.0,
+            "heavyKneePowerDropMeters": -0.128,
+            "chamberHoldMs": 125.0,
+            "overshootPoseHoldMs": 150.0,
+            "whipToSettleVelocityRatioTarget": 4.2,
+            "offhandCounterTorqueGain": 1.48,
         }
 
 

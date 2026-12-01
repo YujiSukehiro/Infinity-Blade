@@ -54,6 +54,7 @@ this.railPoints = [];
 this.railLooks = [];
 this.railProgress = 0;
 this.isWalkingRail = false;
+this.isGuidedWalking = false;
 this.walkTime = 0;
 this.panYawDeg = 0;
 this.panPitchDeg = 0;
@@ -152,6 +153,32 @@ setExplorationSpline(eyePoints, lookPoints) {
 this.railPoints = eyePoints.map((p) => Vec3.create(p[0], p[1], p[2]));
 this.railLooks = lookPoints.map((p) => Vec3.create(p[0], p[1], p[2]));
 this.railProgress = 0;
+this.isGuidedWalking = false;
+this.panYawDeg = 0;
+this.panPitchDeg = 0;
+this.setState(CAMERA_STATES.EXPLORATION_RAIL, { snap: true });
+}
+setExplorationVantage(eyePoint, lookPoint, { snap = true, keepPan = false } = {}) {
+const ep = Vec3.create(eyePoint[0], eyePoint[1], eyePoint[2]);
+const lp = Vec3.create(lookPoint[0], lookPoint[1], lookPoint[2]);
+this.railPoints = [Vec3.copy(Vec3.create(), ep), ep];
+this.railLooks = [Vec3.copy(Vec3.create(), lp), lp];
+this.railProgress = 1.0;
+this.isWalkingRail = false;
+this.isGuidedWalking = false;
+if (!keepPan) {
+this.panYawDeg = 0;
+this.panPitchDeg = 0;
+}
+this.setState(CAMERA_STATES.EXPLORATION_RAIL, { snap });
+}
+startGuidedExplorationWalk(eyePoints, lookPoints) {
+this.railPoints = eyePoints.map((p) => Vec3.create(p[0], p[1], p[2]));
+this.railLooks = lookPoints.map((p) => Vec3.create(p[0], p[1], p[2]));
+this.railProgress = 0;
+this.walkTime = 0;
+this.isWalkingRail = true;
+this.isGuidedWalking = true;
 this.panYawDeg = 0;
 this.panPitchDeg = 0;
 this.setState(CAMERA_STATES.EXPLORATION_RAIL, { snap: true });
@@ -327,11 +354,14 @@ return { eye, look, fov, roll };
 switch (this.state) {
 case CAMERA_STATES.EXPLORATION_RAIL: {
 fov = 50.0;
-this._evalCatmullSpline(this.railPoints, this.railProgress, eye);
-this._evalCatmullSpline(this.railLooks, this.railProgress, look);
+const rawU = clamp(this.railProgress, 0, 1);
+const evalU = this.isGuidedWalking ? rawU * rawU * (3.0 - 2.0 * rawU) : rawU;
+this._evalCatmullSpline(this.railPoints, evalU, eye);
+this._evalCatmullSpline(this.railLooks, evalU, look);
 if (this.isWalkingRail) {
-eye[1] += Math.abs(Math.sin(this.walkTime * Math.PI * 1.9)) * 0.025;
-eye[0] += Math.sin(this.walkTime * Math.PI * 0.95) * 0.012;
+const bobEnv = this.isGuidedWalking ? Math.sin(Math.PI * rawU) : 1.0;
+eye[1] += Math.abs(Math.sin(this.walkTime * Math.PI * 1.9)) * 0.025 * bobEnv;
+eye[0] += Math.sin(this.walkTime * Math.PI * 0.95) * 0.012 * bobEnv;
 }
 if (Math.abs(this.panYawDeg) > 0.01 || Math.abs(this.panPitchDeg) > 0.01) {
 const dir = Vec3.sub(Vec3.create(), look, eye);

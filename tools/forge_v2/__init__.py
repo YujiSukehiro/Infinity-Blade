@@ -25,6 +25,11 @@ from forge_v2.rig_and_mocap_adapter import (
     SOMAXAutoRigAdapter,
     get_option2_adapter_suite_status,
 )
+from forge_v2.synthesize_exaggerated_combat_clips import (
+    build_all_exaggerated_character_glbs,
+    synthesize_exaggerated_v5_clips_for_slug,
+    warp_clip_elden_lost_ark,
+)
 
 __all__ = [
     "CYCLE_36_BASELINE_EXCURSIONS",
@@ -40,6 +45,7 @@ __all__ = [
     "SOMA30_IDX",
     "SOMA30_JOINT_NAMES",
     "SOMAXAutoRigAdapter",
+    "build_all_exaggerated_character_glbs",
     "diffuse_and_cache_ib1_combat_suite",
     "extract_detailgen_trellis_visual_priors",
     "extract_kimodo_kinematic_priors",
@@ -47,4 +53,6 @@ __all__ = [
     "get_tuned_parry_keyframes_spec",
     "get_tuned_slash_keyframes_spec",
     "load_cached_kimodo_diffused_priors",
+    "synthesize_exaggerated_v5_clips_for_slug",
+    "warp_clip_elden_lost_ark",
 ]

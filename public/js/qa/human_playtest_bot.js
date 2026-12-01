@@ -1953,8 +1953,8 @@ export class HumanPlaytestBot {
       }
 
       case '05_NODE_01_EXPLORATION_AND_3D_LOOT': {
-        if (this.game.renderer.camera.isWalkingRail && this.stageElapsedSec < 4.2) {
-          // Let Siris walk along the 3rd-person spline so `Walk_Exploration` is verified!
+        if (this.game.isGuidedWalking || (this.game.renderer.camera.isWalkingRail && this.stageElapsedSec < 4.2)) {
+          // Let Siris complete his guided POI walk so `Walk_Exploration` & footsteps play out naturally!
           break;
         }
         // Toggle `!` inspect modal once
@@ -1979,7 +1979,17 @@ export class HumanPlaytestBot {
             break;
           }
         }
-        // Collect 3D world prop via Gamepad `X` (3D viewport raycast) or `<canvas>` tap!
+        // Select a curated Room Vantage POI once in NODE_01 to exercise guided walking & `Walk_Exploration`!
+        if (!this.buttonsVerified.has('explore_vantage_poi')) {
+          const vantageNode = this._q('[data-hotspot-kind="vantage"]');
+          if (vantageNode) {
+            this.clickElement(vantageNode, 'explore_vantage_poi');
+            this.cooldownSec = 0.12;
+            break;
+          }
+          this.buttonsVerified.add('explore_vantage_poi');
+        }
+        // Collect 3D world prop via Gamepad `X` or `<canvas>` tap!
         const props = this.game.sceneActors.worldProps || [];
         if (props.length > 0 && !this.buttonsVerified.has('explore_3d_loot_tap')) {
           const p = props[0];
@@ -2145,21 +2155,28 @@ export class HumanPlaytestBot {
 
       case '07_ENGAGE_UNSHEATHE_TRANSFER': {
         if (phase === 'EXPLORATION') {
+          this._combatEnteredAtStageSec = null;
+          if (this.game.isGuidedWalking) {
+            break;
+          }
           if (this.isGamepadProfile) {
             this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_titan_orb');
-            this.cooldownSec = 0.08;
+            this.cooldownSec = 0.12;
             break;
           }
           const engageOrb = this._q('.ib-engage-reticle');
           if (engageOrb) {
             this.clickElement(this._parentOrSelf(engageOrb), 'engage_titan_orb');
-            this.cooldownSec = 0.08;
+            this.cooldownSec = 0.12;
           }
           break;
         }
         if (phase === 'COMBAT') {
+          if (this._combatEnteredAtStageSec == null) {
+            this._combatEnteredAtStageSec = this.stageElapsedSec;
+          }
           // Wait through `Draw_Unsheathe` (`0.95s`) so `ChestMount -> WeaponMountR` transfer completes cleanly!
-          if (this.stageElapsedSec >= 1.05) {
+          if (this.stageElapsedSec - this._combatEnteredAtStageSec >= 1.05) {
             if (!this.animationsVerified.has('Draw_Unsheathe')) {
               this._recordAnomaly('MISSING_UNSHEATHE', 'Draw_Unsheathe was not observed on Engage');
             }
@@ -2324,6 +2341,14 @@ export class HumanPlaytestBot {
 
       case '11_PATH_FORK_TO_NEXT_ROOM': {
         if (phase === 'EXPLORATION') {
+          if (this.game.slot.currentNodeId !== 'NODE_01') {
+            this._storePhase2Step = 0;
+            this._advanceStage('12_STORE_STATS_POTION_AND_BUY_RING');
+            break;
+          }
+          if (this.game.isGuidedWalking) {
+            break;
+          }
           // Collect any post-victory unlocked chest or loot first
           const lootBadge = this._q('.ib-loot-target');
           if (lootBadge) {
@@ -2342,9 +2367,7 @@ export class HumanPlaytestBot {
             } else {
               this.clickElement(this._parentOrSelf(pathNode), 'blue_path_fork');
             }
-            this.cooldownSec = 0.35;
-            this._storePhase2Step = 0;
-            this._advanceStage('12_STORE_STATS_POTION_AND_BUY_RING');
+            this.cooldownSec = 0.15;
           }
         }
         break;
@@ -2352,24 +2375,24 @@ export class HumanPlaytestBot {
 
       case '12_STORE_STATS_POTION_AND_BUY_RING': {
         if (phase === 'EXPLORATION') {
-          if (this.game.renderer.camera.isWalkingRail && this.stageElapsedSec < 4.5) {
+          if (this.game.isGuidedWalking || (this.game.renderer.camera.isWalkingRail && this.stageElapsedSec < 4.5)) {
             break;
           }
           // Pan & pick up `chest_01` / room loot in NODE_02 so we have plenty of Gold for `rng_01` / `rng_02`!
           if (this.game.slot.currentNodeId === 'NODE_02' && !this.buttonsVerified.has('node02_pan')) {
             if (this.isGamepadProfile) {
-              this.beginHoldGamepadRightStickX(0.85, 0.24, 'node02_pan');
+              this.beginHoldGamepadRightStickX(-0.85, 0.24, 'node02_pan');
               this.cooldownSec = 0.28;
               break;
             }
             if (this.isKeyboardProfile) {
-              this.wheelCanvas({ deltaX: 180, deltaY: -30 }, 'node02_pan');
+              this.wheelCanvas({ deltaX: -140, deltaY: -30 }, 'node02_pan');
               this.cooldownSec = 0.15;
               break;
             }
             const panLayer = this._q('.ib-interactive');
             if (panLayer) {
-              this.dragElementHorizontal(panLayer, 180, 'node02_pan');
+              this.dragElementHorizontal(panLayer, -140, 'node02_pan');
               this.cooldownSec = 0.15;
               break;
             }
@@ -2543,6 +2566,9 @@ export class HumanPlaytestBot {
 
       case '13_COMBAT_MAGIC_RUNE_DRAW': {
         if (phase === 'EXPLORATION') {
+          if (this.game.isGuidedWalking) {
+            break;
+          }
           if (this.isGamepadProfile) {
             this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_titan_orb');
             this.cooldownSec = 0.25;
@@ -2664,6 +2690,9 @@ export class HumanPlaytestBot {
         }
 
         if (phase === 'EXPLORATION') {
+          if (this.game.isGuidedWalking) {
+            break;
+          }
           if (this._roomsCleared >= this.maxCampaignRooms) {
             this._advanceStage(this.includeArenaModes ? '17_RETURN_TO_TITLE_SCREEN' : '21_FINAL_TELEMETRY_AUDIT');
             break;
@@ -2798,6 +2827,9 @@ export class HumanPlaytestBot {
           break;
         }
         if (phase === 'EXPLORATION' && this.game.slot.currentNodeId === 'NODE_11') {
+          if (this.game.isGuidedWalking) {
+            break;
+          }
           if (this.isGamepadProfile) {
             this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_raidriar');
             this.cooldownSec = 0.20;

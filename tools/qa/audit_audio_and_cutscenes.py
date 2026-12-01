@@ -50,7 +50,7 @@ REPORT_PATH = WORKSPACE / "build" / "audits" / "iter_06_audio_and_cutscenes_repo
 
 EXPECTED_COUNTS = {
     "vo": 33,
-    "sfx": 99,
+    "sfx": 112,
     "music": 11,
 }
 

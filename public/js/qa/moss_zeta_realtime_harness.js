@@ -539,7 +539,7 @@ export class MossZetaRealtimeHarness {
       nodeId: g?.slot?.currentNodeId || null,
       sirisClip,
       titanClip,
-      isWalkingRail: Boolean(renderer?.camera?.isWalkingRail),
+      isWalkingRail: Boolean(renderer?.camera?.isWalkingRail || g?.isGuidedWalking),
       worldPropsCount: Array.isArray(g?.sceneActors?.worldProps)
         ? g.sceneActors.worldProps.length
         : 0,

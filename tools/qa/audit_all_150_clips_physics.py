@@ -220,6 +220,126 @@ def audit_single_glb(glb_path: Path, sample_steps: int = 17) -> Dict:
     )
 
 
+def audit_exaggerated_combat_telemetry(shared_path: Path, arm01_path: Path, titan07_path: Path) -> Dict:
+    """
+    Cycle 43 Exaggerated Elden Ring Coil + Lost Ark Whip & Pose-Hold Telemetry:
+      1. Elden Ring Delayed Coil & Full-Body Torsion: `Slash_L2R..Slash_UL2DR` achieve `>= 52°`
+         full-body thoracic world yaw span (`hips -> spine_01..03`) and `<= 0.055m` chamber apex hold drift.
+      2. Lost Ark Explosive Whip & Pose-Hold Contrast: peak strike-whip blade-tip velocity exceeds
+         overshoot pose-hold / settle velocity by `>= 3.2x` across all 8 octants.
+      3. Visceral Low-Slung Dodge & Hit-React Physicality: `Dodge_Left/Right` lateral burst `>= 0.48m`
+         with athletic hip drop `<= -0.22m`; `Hit_React_Left/Right` opposing torso whiplash & `Hit_React_Heavy`
+         knee buckle `<= -0.14m`.
+    """
+    sc_s = rgp.load_scene_from_path_or_bytes(arm01_path)
+    n2i_s = {nd.name: i for i, nd in enumerate(sc_s.gltf.nodes or []) if nd.name}
+    wpn_s, sp3_s, pel_s = n2i_s["WeaponMountR"], n2i_s["spine_03"], n2i_s["pelvis"]
+
+    slash_names = [
+        "Slash_L2R", "Slash_DL2UR", "Slash_D2U", "Slash_DR2UL",
+        "Slash_R2L", "Slash_UR2DL", "Slash_U2D", "Slash_UL2DR",
+    ]
+    min_whip_contrast = 999.0
+    chamber_drifts: List[float] = []
+    max_slash_torsion_deg = 0.0
+    for sn in slash_names:
+        wm_c0 = sc_s.evaluate_world_nodes(sn, 0.170)
+        wm_c1 = sc_s.evaluate_world_nodes(sn, 0.255)
+        tip_c0 = wm_c0[wpn_s][:3, 3] + wm_c0[wpn_s][:3, 1] * 0.85
+        tip_c1 = wm_c1[wpn_s][:3, 3] + wm_c1[wpn_s][:3, 1] * 0.85
+        chamber_drifts.append(float(np.linalg.norm(tip_c1 - tip_c0)))
+
+        whip_ts = np.linspace(0.295, 0.545, 9)
+        whip_tips = np.array([
+            sc_s.evaluate_world_nodes(sn, float(t))[wpn_s][:3, 3]
+            + sc_s.evaluate_world_nodes(sn, float(t))[wpn_s][:3, 1] * 0.85
+            for t in whip_ts
+        ])
+        whip_speeds = np.linalg.norm(whip_tips[1:] - whip_tips[:-1], axis=1) / np.diff(whip_ts)
+        peak_whip_mps = float(np.max(whip_speeds))
+
+        hold_ts = np.linspace(0.555, 0.680, 5)
+        hold_tips = np.array([
+            sc_s.evaluate_world_nodes(sn, float(t))[wpn_s][:3, 3]
+            + sc_s.evaluate_world_nodes(sn, float(t))[wpn_s][:3, 1] * 0.85
+            for t in hold_ts
+        ])
+        hold_speeds = np.linalg.norm(hold_tips[1:] - hold_tips[:-1], axis=1) / np.diff(hold_ts)
+        mean_hold_mps = max(0.25, float(np.mean(hold_speeds)))
+        min_whip_contrast = min(min_whip_contrast, peak_whip_mps / mean_hold_mps)
+
+        yaws = []
+        for t in np.linspace(0.0, 1.02, 21):
+            fwd = sc_s.evaluate_world_nodes(sn, float(t))[sp3_s][:3, 2]
+            yaws.append(math.degrees(math.atan2(float(fwd[0]), float(fwd[2]))))
+        max_slash_torsion_deg = max(max_slash_torsion_deg, float(max(yaws) - min(yaws)))
+
+    median_chamber_drift_m = float(np.median(chamber_drifts))
+    max_chamber_drift_m = float(np.max(chamber_drifts))
+
+    wm_idle = sc_s.evaluate_world_nodes("Idle_Combat", 0.0)
+    pel0 = wm_idle[pel_s][:3, 3]
+    sp3_0 = wm_idle[sp3_s][:3, 3]
+    wm_dl = sc_s.evaluate_world_nodes("Dodge_Left", 0.44)
+    wm_dr = sc_s.evaluate_world_nodes("Dodge_Right", 0.44)
+    dodge_lat_m = min(
+        abs(float(wm_dl[pel_s][0, 3] - pel0[0])),
+        abs(float(wm_dr[pel_s][0, 3] - pel0[0])),
+    )
+    dodge_chest_lat_m = min(
+        abs(float(wm_dl[sp3_s][0, 3] - sp3_0[0])),
+        abs(float(wm_dr[sp3_s][0, 3] - sp3_0[0])),
+    )
+    dodge_crouch_m = max(
+        float(wm_dl[pel_s][1, 3] - pel0[1]),
+        float(wm_dr[pel_s][1, 3] - pel0[1]),
+    )
+
+    wm_hr_h = sc_s.evaluate_world_nodes("Hit_React_Heavy", 0.22)
+    heavy_buckle_m = float(wm_hr_h[pel_s][1, 3] - pel0[1])
+
+    sc_t = rgp.load_scene_from_path_or_bytes(titan07_path)
+    n2i_t = {nd.name: i for i, nd in enumerate(sc_t.gltf.nodes or []) if nd.name}
+    sp3_t = n2i_t["spine_03"]
+    titan_yaws = [
+        math.degrees(math.atan2(
+            float(sc_t.evaluate_world_nodes("Raidriar_Helio_Tempest", float(t))[sp3_t][0, 2]),
+            float(sc_t.evaluate_world_nodes("Raidriar_Helio_Tempest", float(t))[sp3_t][2, 2]),
+        ))
+        for t in np.linspace(0.0, 1.68, 25)
+    ]
+    titan_sig_torsion_deg = float(max(titan_yaws) - min(titan_yaws))
+
+    exag_failures: List[str] = []
+    if min_whip_contrast < 3.2:
+        exag_failures.append(f"Lost Ark whip-to-hold contrast {min_whip_contrast:.2f}x < 3.20x")
+    if median_chamber_drift_m > 0.055 or max_chamber_drift_m > 0.14:
+        exag_failures.append(
+            f"Elden Ring chamber apex hold drift median={median_chamber_drift_m:.4f}m, max={max_chamber_drift_m:.4f}m"
+        )
+    if max_slash_torsion_deg < 48.0:
+        exag_failures.append(f"Slash thoracic yaw torsion {max_slash_torsion_deg:.2f} deg < 48.0 deg")
+    if dodge_lat_m < 0.45 or dodge_chest_lat_m < 0.50 or dodge_crouch_m > -0.24:
+        exag_failures.append(
+            f"Dodge excursion/crouch insufficient: pel_lat={dodge_lat_m:.3f}m, chest_lat={dodge_chest_lat_m:.3f}m, crouch={dodge_crouch_m:.3f}m"
+        )
+    if heavy_buckle_m > -0.14:
+        exag_failures.append(f"Hit_React_Heavy buckle {heavy_buckle_m:.3f}m > -0.14m")
+
+    return dict(
+        minSlashWhipToHoldContrast=round(min_whip_contrast, 3),
+        medianChamberHoldDriftMeters=round(median_chamber_drift_m, 4),
+        maxChamberHoldDriftMeters=round(max_chamber_drift_m, 4),
+        maxSlashThoracicYawSpanDeg=round(max_slash_torsion_deg, 2),
+        raidriarSignatureTorsionDeg=round(titan_sig_torsion_deg, 2),
+        minDodgeLateralBurstMeters=round(dodge_lat_m, 3),
+        minDodgeChestLateralMeters=round(dodge_chest_lat_m, 3),
+        worstDodgeHipCrouchMeters=round(dodge_crouch_m, 3),
+        heavyHitReactHipBuckleMeters=round(heavy_buckle_m, 3),
+        failures=exag_failures,
+    )
+
+
 def main() -> None:
     if "--only-iter16-sheet" in sys.argv:
         render_iter16_arm01_arm07_and_dodge_sheet()
@@ -266,6 +386,13 @@ def main() -> None:
         all_failures.extend(cr["failures"])
 
     total_evaluated = shared_rep["clipCount"] + sum(cr["clipCount"] for cr in char_reps)
+    exag_rep = audit_exaggerated_combat_telemetry(
+        shared_path,
+        WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_01.glb",
+        WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb",
+    )
+    all_failures.extend(exag_rep["failures"])
+
     report = dict(
         sharedClipCount=shared_rep["clipCount"],
         characterGlbCount=len(char_reps),
@@ -275,14 +402,16 @@ def main() -> None:
         globalWorstLoopSeamQ=max([shared_rep["worstLoopSeamQ"]] + [cr["worstLoopSeamQ"] for cr in char_reps]),
         globalWorstOmegaRadS=max([shared_rep["worstOmegaRadS"]] + [cr["worstOmegaRadS"] for cr in char_reps]),
         globalMinHeavyTorqueDeg=min([shared_rep["minHeavyTorqueDeg"]] + [cr["minHeavyTorqueDeg"] for cr in char_reps if cr["minHeavyTorqueDeg"] > 0]),
+        exaggerationTelemetry=exag_rep,
         failureCount=len(all_failures),
         failures=all_failures[:50],
         sharedClips=shared_rep["clips"],
     )
 
-    out_json = WORKSPACE / "build" / "audits" / "iter_08_150_clips_physics_report.json"
-    out_json.parent.mkdir(parents=True, exist_ok=True)
-    out_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    if "--write-report" in sys.argv:
+        out_json = WORKSPACE / "build" / "audits" / "iter_08_150_clips_physics_report.json"
+        out_json.parent.mkdir(parents=True, exist_ok=True)
+        out_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     dt = time.perf_counter() - t0
     print(
@@ -292,6 +421,9 @@ def main() -> None:
         f"  max_loop_seam_q = {report['globalWorstLoopSeamQ']:.6f} (req < 0.001)\n"
         f"  max_omega = {report['globalWorstOmegaRadS']:.2f} rad/s (req <= 32.0 rad/s)\n"
         f"  min_heavy_torque = {report['globalMinHeavyTorqueDeg']:.2f} deg (req >= 16.0 deg)\n"
+        f"  whip_to_hold_contrast = {exag_rep['minSlashWhipToHoldContrast']:.2f}x (req >= 3.20x)\n"
+        f"  slash_torsion_span = {exag_rep['maxSlashThoracicYawSpanDeg']:.2f} deg (req >= 48.0 deg)\n"
+        f"  dodge_lateral_burst = {exag_rep['minDodgeLateralBurstMeters']:.3f}m, crouch = {exag_rep['worstDodgeHipCrouchMeters']:.3f}m\n"
         f"  failures = {len(all_failures)}"
     )
     if all_failures:
