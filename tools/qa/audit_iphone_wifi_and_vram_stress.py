@@ -290,11 +290,15 @@ def main() -> int:
         wait_for_https(https_port)
         https_base = f"https://127.0.0.1:{https_port}"
         ssl_unverified = ssl._create_unverified_context()
+        loopback_opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}),
+            urllib.request.HTTPSHandler(context=ssl_unverified),
+        )
         print(f"[Gate 1/5] Started local HTTPS/1.1 PWA server on {https_base} (HTTP :{http_port})", flush=True)
 
         # Verify HTTPS ETag + 304 Not Modified while server is live
         req1 = urllib.request.Request(f"{https_base}/assets/models/props/prop_gold_bag.glb")
-        with urllib.request.urlopen(req1, timeout=10, context=ssl_unverified) as r1:
+        with loopback_opener.open(req1, timeout=10) as r1:
             etag = r1.headers.get("ETag")
             cc = r1.headers.get("Cache-Control", "")
         if not etag or "max-age=" not in cc:
@@ -306,7 +310,7 @@ def main() -> int:
             )
             status_304 = 0
             try:
-                with urllib.request.urlopen(req2, timeout=10, context=ssl_unverified) as r2:
+                with loopback_opener.open(req2, timeout=10) as r2:
                     status_304 = r2.status
             except urllib.error.HTTPError as he:
                 status_304 = he.code
@@ -375,7 +379,7 @@ def main() -> int:
                   });
                 }"""
             )
-            with urllib.request.urlopen(f"{https_base}/__ib_telemetry/latest", timeout=5, context=ssl_unverified) as tr:
+            with loopback_opener.open(f"{https_base}/__ib_telemetry/latest", timeout=5) as tr:
                 latest_tel = json.loads(tr.read().decode("utf-8"))
 
             t_install0 = time.perf_counter()
@@ -396,15 +400,15 @@ def main() -> int:
             }
             report["gate1_httpsServiceWorkerAndInstall"] = gate1
             print(
-                f"[Gate 1/5] HTTPS sw.js v43 controller={sw_info.get('hasController')} "
+                f"[Gate 1/5] HTTPS sw.js v44 controller={sw_info.get('hasController')} "
                 f"caches={sw_info.get('cacheKeys')} installed={install_status.get('installedFiles')}/"
                 f"{install_status.get('totalFiles')} ({total_mib} MiB) in {install_sec}s "
                 f"pinnedBlobCount={install_status.get('pinnedBlobCount')}",
                 flush=True,
             )
 
-            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v43" not in (sw_info.get("cacheKeys") or []):
-                failures.append(f"Gate 1 failed: expected active sw.js v43 controller & cache: {sw_info}")
+            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v44" not in (sw_info.get("cacheKeys") or []):
+                failures.append(f"Gate 1 failed: expected active sw.js v44 controller & cache: {sw_info}")
             if (
                 expected_total_files != 613
                 or not install_status.get("isFullyInstalled")
@@ -996,6 +1000,25 @@ def main() -> int:
                 """async () => {
                   const g = window.__IB_GAME__;
                   const r = g.renderer;
+                  await g.audio?.unlockAudio?.();
+                  g.audio?.resetCombatVocals?.();
+                  const vocalRes = await g.audio?.playCombatVocal?.('TITAN_TAUNT', {
+                    titanId: 'titan_07',
+                    forceTaunt: true,
+                  });
+                  const mixerV2TopologyOk = Boolean(
+                    g.audio?.uiGain &&
+                    g.audio?.zoneConvolver === null &&
+                    g.audio?.sidechainDuckGain &&
+                    typeof g.audio?.playWeaponSwing === 'function' &&
+                    typeof g.audio?.playTitanSwing === 'function'
+                  );
+                  const pprRes = await g.audio?.playSFX?.('parry_perfect_ring');
+                  const duckSnap = g.audio?.lastSidechainDuck ? { ...g.audio.lastSidechainDuck } : null;
+                  const uiEquipRes = await g.audio?.playSFX?.('ui_equip_weapon');
+                  const wpnSwingRes = await g.audio?.playWeaponSwing?.('wpn_43');
+                  const titanSwingRes = await g.audio?.playTitanSwing?.('titan_22', { isHeavy: true });
+
                   const siris = g.sceneActors?.siris;
                   const titan = g.sceneActors?.titan;
                   siris?.playAnimation?.('Parry_Counter_Slash', { loop: false, crossFade: 0 });
@@ -1021,24 +1044,6 @@ def main() -> int:
                   r.triggerContactFlash(clashPt, 1.0, 1.0, 1.0);
                   r.renderFrame(1 / 60);
                   const whiteout = window.__ibMeasureCanvasWhiteout();
-                  await g.audio?.unlockAudio?.();
-                  g.audio?.resetCombatVocals?.();
-                  const vocalRes = await g.audio?.playCombatVocal?.('TITAN_TAUNT', {
-                    titanId: 'titan_07',
-                    forceTaunt: true,
-                  });
-                  const mixerV2TopologyOk = Boolean(
-                    g.audio?.uiGain &&
-                    g.audio?.zoneConvolver === null &&
-                    g.audio?.sidechainDuckGain &&
-                    typeof g.audio?.playWeaponSwing === 'function' &&
-                    typeof g.audio?.playTitanSwing === 'function'
-                  );
-                  const pprRes = await g.audio?.playSFX?.('parry_perfect_ring');
-                  const duckSnap = g.audio?.lastSidechainDuck ? { ...g.audio.lastSidechainDuck } : null;
-                  const uiEquipRes = await g.audio?.playSFX?.('ui_equip_weapon');
-                  const wpnSwingRes = await g.audio?.playWeaponSwing?.('wpn_43');
-                  const titanSwingRes = await g.audio?.playTitanSwing?.('titan_22', { isHeavy: true });
                   const playerRibbon = r._ribbonMeshes?.get?.('player_sword') || null;
                   const ribbonVerts = playerRibbon?.geometry?.attributes?.position?.count || 0;
                   return {
@@ -1518,7 +1523,7 @@ def main() -> int:
             print(f"  FAIL: {f}", flush=True)
         return 1
     print(
-        "  ALL 5 GATES PASSED: HTTPS sw.js v43 (613/613, 0 Blobs), <=135 MB VRAM Budget, "
+        "  ALL 5 GATES PASSED: HTTPS sw.js v44 (613/613, 0 Blobs), <=135 MB VRAM Budget, "
         "Live Portrait<->Landscape Thrash, Forced WEBGL_lose_context Recovery & <3.0s 30s-Blackhole Reload!",
         flush=True,
     )

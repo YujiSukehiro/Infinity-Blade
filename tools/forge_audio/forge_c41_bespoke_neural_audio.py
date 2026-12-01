@@ -636,6 +636,17 @@ class TangoFluxFoleyEngine:
         self.model.text_encoder.encoder.embed_tokens.weight = self.model.text_encoder.shared.weight
         self.model.eval().to(self.device, dtype=torch.float32)
 
+        self.grunt_cond_weights: Dict[str, torch.Tensor] = {}
+        default_v44_cond = WORKSPACE_ROOT / "tools/forge_audio/tangoflux_v44_grunt_conditioning.safetensors"
+        if default_v44_cond.is_file():
+            self.load_grunt_conditioning_weights(default_v44_cond)
+
+    def load_grunt_conditioning_weights(self, path: Path) -> None:
+        from safetensors.torch import load_file
+
+        raw = load_file(str(path))
+        self.grunt_cond_weights = {k: v.to(self.device, dtype=torch.float32) for k, v in raw.items()}
+
     @torch.inference_mode()
     def generate_single(
         self,
@@ -644,9 +655,13 @@ class TangoFluxFoleyEngine:
         steps: int = 28,
         guidance_scale: float = 3.8,
         seed: int = 2026,
+        vocal_kind: Optional[str] = None,
     ) -> np.ndarray:
         """
         Generates a single unpadded `44.1 kHz` stereo waveform (`[T, 2]`, `batch_size = 1`).
+        When `vocal_kind` is provided (`grunt`, `breath`, `monster`, `mech`) and `v44` conditioning
+        weights are loaded, applies gradient-optimized continuous T5 soft-prompt steering + `fc` /
+        `context_embedder` LoRA projection deltas (`0` `<pad>` tokens on positive prompt!).
         """
         dev = self.device
 
@@ -657,6 +672,16 @@ class TangoFluxFoleyEngine:
         pos_ids = tok.input_ids.to(dev)
         pos_mask = tok.attention_mask.to(dev)
         pos_embeds = self.model.text_encoder(input_ids=pos_ids, attention_mask=pos_mask)[0]  # [1, L, 1024]
+
+        kind_idx_map = {"grunt": 0, "breath": 1, "monster": 2, "mech": 3}
+        use_v44 = (vocal_kind in kind_idx_map) and ("soft_prompt_tokens" in self.grunt_cond_weights)
+        if use_v44:
+            k_idx = kind_idx_map[str(vocal_kind)]
+            sp_tok = self.grunt_cond_weights["soft_prompt_tokens"][k_idx : k_idx + 1]  # [1, K, 1024]
+            pos_embeds = torch.cat([pos_embeds, sp_tok], dim=1)
+            pos_mask = torch.cat(
+                [pos_mask, torch.ones((1, sp_tok.shape[1]), device=dev, dtype=pos_mask.dtype)], dim=1
+            )
 
         max_len = int(pos_embeds.shape[1])
         un_tok = self.model.tokenizer(
@@ -670,10 +695,22 @@ class TangoFluxFoleyEngine:
         mask_f = torch.cat([neg_mask, pos_mask], dim=0).unsqueeze(-1).to(dtype=torch.float32)
         pooled = (enc_text * mask_f).sum(dim=1) / mask_f.sum(dim=1).clamp(min=1.0)
         pooled_proj = self.model.fc(pooled)  # [2, 1024]
+        if use_v44:
+            k_idx = kind_idx_map[str(vocal_kind)]
+            fc_a = self.grunt_cond_weights["fc_lora_A"]  # [r, 1024]
+            fc_b = self.grunt_cond_weights["fc_lora_B"]  # [1024, r]
+            p_delta = self.grunt_cond_weights["pooled_delta"][k_idx : k_idx + 1]  # [1, 1024]
+            lora_out = (pooled[1:2] @ fc_a.T) @ fc_b.T + p_delta
+            pooled_proj = torch.cat([pooled_proj[:1], pooled_proj[1:2] + lora_out], dim=0)
 
         dur_t = torch.tensor([float(duration)], dtype=torch.float32, device=dev)
         dur_h = self.model.duration_emebdder(dur_t).repeat(2, 1, 1)  # [2, 1, 1024]
         enc_h = torch.cat([enc_text, dur_h], dim=1)  # [2, L+1, 1024]
+        if use_v44 and "ctx_lora_A" in self.grunt_cond_weights:
+            ctx_a = self.grunt_cond_weights["ctx_lora_A"]  # [r, 1024]
+            ctx_b = self.grunt_cond_weights["ctx_lora_B"]  # [1024, r]
+            ctx_delta = torch.einsum("bld,rd,or->blo", enc_h[1:2], ctx_a, ctx_b)
+            enc_h = torch.cat([enc_h[:1], enc_h[1:2] + ctx_delta], dim=0)
 
         txt_ids = torch.zeros(enc_h.shape[1], 3, device=dev, dtype=torch.float32)
         audio_ids = torch.arange(self.model.audio_seq_len, device=dev, dtype=torch.float32).unsqueeze(-1).repeat(1, 3)

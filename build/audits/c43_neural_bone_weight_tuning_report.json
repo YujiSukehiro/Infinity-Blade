@@ -1,0 +1,788 @@
+{
+  "cycle": 43,
+  "version": "v44",
+  "pipeline": "make_it_animatable_cvpr2025_lora_plus_nvidia_somax_psd_bone_and_skin_optimization",
+  "elapsedSec": 38.93,
+  "allGatesPassed": true,
+  "sota2025_2026RiggingSurvey": {
+    "make_it_animatable_cvpr2025": {
+      "repoId": "jasongzy/Make-It-Animatable",
+      "venue": "CVPR 2025 Highlight",
+      "architecture": "24-layer 3DShape2VecSet Perceiver-IO + Coarse-to-Fine Structure Transformer + Normal-Aware Skinning",
+      "checkpointBytesApprox": 2330090627,
+      "hubDir": "models--jasongzy--Make-It-Animatable",
+      "role": "Active Primary 52-Bone Pivot & Normal-Aware Blend-Weight Backbone (LoRA + MLP fine-tuned in v44)",
+      "purePyTorch": true,
+      "cached": true,
+      "snapshot": "ca0daf6cb164f939e77bf32667513fc7558d5f98"
+    },
+    "nvidia_soma_x_2026": {
+      "repoId": "nvidia/SOMA-X",
+      "venue": "NVIDIA 2025\u20132026 Humanoid Rigging & PSD Correctives Suite",
+      "architecture": "78-Joint Sparse Pose-Space Deformation Network (W1 468x1872, W2 1872x54168, C_max=24) + v0027 Swing-Twist",
+      "checkpointBytesApprox": 118023905,
+      "hubDir": "models--nvidia--SOMA-X",
+      "role": "Active Anti-Pinch Axial Twist & Pose-Space Volume-Conservation Supervision + Armpit/Proportion Priors",
+      "purePyTorch": true,
+      "cached": true,
+      "snapshot": "f81a01796f652260ff930d5318d6c6b845a505ed"
+    },
+    "meta_mhr_2025": {
+      "repoId": "facebookresearch/MHR (bundled in nvidia/SOMA-X/MHR)",
+      "venue": "Meta Momentum Human Rig 2025",
+      "architecture": "127-Joint TorchScript Parametric Skeletal Rig + 117 Pose/Shape Corrective Blend-Shapes",
+      "checkpointBytesApprox": 698190999,
+      "hubDir": "models--nvidia--SOMA-X",
+      "role": "Active Anatomical Joint Prerotation & Cross-Sectional Reference (mhr_model_lod6.pt / lod1.pt)",
+      "purePyTorch": true,
+      "cached": true,
+      "snapshot": "f81a01796f652260ff930d5318d6c6b845a505ed"
+    },
+    "vast_ai_unirig_siggraph2025": {
+      "repoId": "VAST-AI/UniRig",
+      "venue": "SIGGRAPH 2025",
+      "architecture": "Autoregressive Bone-Tree Tokenizer + PointTransformerV3 Skinning Predictor (Articulation-XL2.0)",
+      "checkpointBytesApprox": 4997464854,
+      "hubDir": "models--VAST-AI--UniRig",
+      "role": "Drop-In Plug-and-Play Adapter Supported (`skin/articulation-xl/model.ckpt` 4.38 GB > 4 GiB cap + spconv/flash-attn CUDA deps)",
+      "purePyTorch": false,
+      "cached": false,
+      "snapshot": null
+    },
+    "seed3d_puppeteer_neurips2025": {
+      "repoId": "Seed3D/Puppeteer",
+      "venue": "NeurIPS 2025 Spotlight",
+      "architecture": "Michelangelo/3DShape2VecSet Skeleton Autoregressive Token + Depth-1 Skinning Transformer + Video Guidance",
+      "checkpointBytesApprox": 6100000000,
+      "hubDir": "models--Seed3D--Puppeteer",
+      "role": "Drop-In Plug-and-Play Adapter Supported (`skeleton` 4.4 GB + `skin` 1.7 GB; shares 3DShape2VecSet Perceiver-IO family with Make-It-Animatable)",
+      "purePyTorch": false,
+      "cached": false,
+      "snapshot": null
+    },
+    "riganything_siggraph_tog2025": {
+      "repoId": "Isabellaliu/RigAnything",
+      "venue": "ACM SIGGRAPH TOG 2025",
+      "architecture": "Template-Free Autoregressive Transformer with Diffusion-Assisted Joint Localization (`riganything_ckpt.pt`)",
+      "checkpointBytesApprox": 2395000000,
+      "hubDir": "models--Isabellaliu--RigAnything",
+      "role": "Drop-In Plug-and-Play Adapter Supported (template-free arbitrary creature topologies; IB1 uses strict 59-bone UE5 humanoid rig)",
+      "purePyTorch": false,
+      "cached": false,
+      "snapshot": null
+    },
+    "seed3d_magicarticulate_cvpr2025": {
+      "repoId": "Seed3D/MagicArticulate",
+      "venue": "CVPR 2025",
+      "architecture": "Autoregressive Sequence Bone Modeling + Functional Diffusion Skinning on Articulation-XL2.0",
+      "checkpointBytesApprox": 4600000000,
+      "hubDir": "models--Seed3D--MagicArticulate",
+      "role": "Drop-In Plug-and-Play Adapter Supported",
+      "purePyTorch": false,
+      "cached": false,
+      "snapshot": null
+    },
+    "humanrig_cvpr2025": {
+      "repoId": "jellyczd/HumanRig",
+      "venue": "CVPR 2025",
+      "architecture": "Prior-Guided Coarse-to-Fine Humanoid Point-to-Skeleton Transformer (11,434 T-pose HumanRig dataset, 39.1 GB)",
+      "checkpointBytesApprox": 1850000000,
+      "hubDir": "models--jellyczd--HumanRig",
+      "role": "Drop-In Plug-and-Play Adapter Supported",
+      "purePyTorch": true,
+      "cached": false,
+      "snapshot": null
+    }
+  },
+  "adapterSuiteStatus": {
+    "somaXAutoRig": {
+      "adapter": "SOMAXAutoRigAdapter",
+      "cacheHit": true,
+      "snapshot": "f81a01796f652260ff930d5318d6c6b845a505ed",
+      "somaJointCount": 78,
+      "hasCorrectivesModel": true,
+      "hasMetaMhrModel": true,
+      "hasTunedNeuralWeightsV44": true,
+      "tunedWeightsSafetensorsBytes": 5013456,
+      "tunedDeviceUsed": "cpu",
+      "armpitRelYBand": [
+        0.6717,
+        0.82
+      ],
+      "armpitRelXBand": [
+        0.0937,
+        0.2
+      ],
+      "heroicHeadToHeightBand": [
+        0.125,
+        0.1316
+      ],
+      "maxHelmToShoulderRatio": 0.44
+    },
+    "makeItAnimatable": {
+      "adapter": "MakeItAnimatableAdapter",
+      "venue": "CVPR 2025 Highlight",
+      "cacheHit": true,
+      "snapshot": "ca0daf6cb164f939e77bf32667513fc7558d5f98",
+      "checkpointFiles": [
+        "bw.pth",
+        "bw_normal.pth",
+        "joints.pth",
+        "joints_coarse.pth",
+        "pose.pth"
+      ],
+      "totalCheckpointBytes": 2330090627,
+      "canonicalBoneCount": 52,
+      "loraTunedWeightsReady": true,
+      "loraSafetensorsPath": "tuned_bone_skin_weights.safetensors"
+    },
+    "moCapAnythingV2": {
+      "adapter": "MoCapAnythingV2VideoAdapter",
+      "cacheHit": true,
+      "snapshot": "4b8c28e69aea9e39610264818d83153d59219bd6",
+      "checkpointBytes": 463907650
+    },
+    "meshBackends": {
+      "trellis2_4b": {
+        "repoDir": "models--microsoft--TRELLIS.2-4B",
+        "cached": true,
+        "snapshot": "af44b45f2e35a493886929c6d786e563ec68364d"
+      },
+      "detailgen3d": {
+        "repoDir": "models--VAST-AI--DetailGen3D",
+        "cached": true,
+        "snapshot": "ff2fac7768babe768bb73d03e998f80a397a3454"
+      },
+      "hunyuan3d_2_1": {
+        "repoDir": "models--tencent--Hunyuan3D-2.1",
+        "cached": false,
+        "snapshot": null
+      },
+      "triposg": {
+        "repoDir": "models--VAST-AI--TripoSG",
+        "cached": false,
+        "snapshot": null
+      }
+    },
+    "sota2025_2026RiggingBackends": {
+      "make_it_animatable_cvpr2025": {
+        "repoId": "jasongzy/Make-It-Animatable",
+        "venue": "CVPR 2025 Highlight",
+        "architecture": "24-layer 3DShape2VecSet Perceiver-IO + Coarse-to-Fine Structure Transformer + Normal-Aware Skinning",
+        "checkpointBytesApprox": 2330090627,
+        "hubDir": "models--jasongzy--Make-It-Animatable",
+        "role": "Active Primary 52-Bone Pivot & Normal-Aware Blend-Weight Backbone (LoRA + MLP fine-tuned in v44)",
+        "purePyTorch": true,
+        "cached": true,
+        "snapshot": "ca0daf6cb164f939e77bf32667513fc7558d5f98"
+      },
+      "nvidia_soma_x_2026": {
+        "repoId": "nvidia/SOMA-X",
+        "venue": "NVIDIA 2025\u20132026 Humanoid Rigging & PSD Correctives Suite",
+        "architecture": "78-Joint Sparse Pose-Space Deformation Network (W1 468x1872, W2 1872x54168, C_max=24) + v0027 Swing-Twist",
+        "checkpointBytesApprox": 118023905,
+        "hubDir": "models--nvidia--SOMA-X",
+        "role": "Active Anti-Pinch Axial Twist & Pose-Space Volume-Conservation Supervision + Armpit/Proportion Priors",
+        "purePyTorch": true,
+        "cached": true,
+        "snapshot": "f81a01796f652260ff930d5318d6c6b845a505ed"
+      },
+      "meta_mhr_2025": {
+        "repoId": "facebookresearch/MHR (bundled in nvidia/SOMA-X/MHR)",
+        "venue": "Meta Momentum Human Rig 2025",
+        "architecture": "127-Joint TorchScript Parametric Skeletal Rig + 117 Pose/Shape Corrective Blend-Shapes",
+        "checkpointBytesApprox": 698190999,
+        "hubDir": "models--nvidia--SOMA-X",
+        "role": "Active Anatomical Joint Prerotation & Cross-Sectional Reference (mhr_model_lod6.pt / lod1.pt)",
+        "purePyTorch": true,
+        "cached": true,
+        "snapshot": "f81a01796f652260ff930d5318d6c6b845a505ed"
+      },
+      "vast_ai_unirig_siggraph2025": {
+        "repoId": "VAST-AI/UniRig",
+        "venue": "SIGGRAPH 2025",
+        "architecture": "Autoregressive Bone-Tree Tokenizer + PointTransformerV3 Skinning Predictor (Articulation-XL2.0)",
+        "checkpointBytesApprox": 4997464854,
+        "hubDir": "models--VAST-AI--UniRig",
+        "role": "Drop-In Plug-and-Play Adapter Supported (`skin/articulation-xl/model.ckpt` 4.38 GB > 4 GiB cap + spconv/flash-attn CUDA deps)",
+        "purePyTorch": false,
+        "cached": false,
+        "snapshot": null
+      },
+      "seed3d_puppeteer_neurips2025": {
+        "repoId": "Seed3D/Puppeteer",
+        "venue": "NeurIPS 2025 Spotlight",
+        "architecture": "Michelangelo/3DShape2VecSet Skeleton Autoregressive Token + Depth-1 Skinning Transformer + Video Guidance",
+        "checkpointBytesApprox": 6100000000,
+        "hubDir": "models--Seed3D--Puppeteer",
+        "role": "Drop-In Plug-and-Play Adapter Supported (`skeleton` 4.4 GB + `skin` 1.7 GB; shares 3DShape2VecSet Perceiver-IO family with Make-It-Animatable)",
+        "purePyTorch": false,
+        "cached": false,
+        "snapshot": null
+      },
+      "riganything_siggraph_tog2025": {
+        "repoId": "Isabellaliu/RigAnything",
+        "venue": "ACM SIGGRAPH TOG 2025",
+        "architecture": "Template-Free Autoregressive Transformer with Diffusion-Assisted Joint Localization (`riganything_ckpt.pt`)",
+        "checkpointBytesApprox": 2395000000,
+        "hubDir": "models--Isabellaliu--RigAnything",
+        "role": "Drop-In Plug-and-Play Adapter Supported (template-free arbitrary creature topologies; IB1 uses strict 59-bone UE5 humanoid rig)",
+        "purePyTorch": false,
+        "cached": false,
+        "snapshot": null
+      },
+      "seed3d_magicarticulate_cvpr2025": {
+        "repoId": "Seed3D/MagicArticulate",
+        "venue": "CVPR 2025",
+        "architecture": "Autoregressive Sequence Bone Modeling + Functional Diffusion Skinning on Articulation-XL2.0",
+        "checkpointBytesApprox": 4600000000,
+        "hubDir": "models--Seed3D--MagicArticulate",
+        "role": "Drop-In Plug-and-Play Adapter Supported",
+        "purePyTorch": false,
+        "cached": false,
+        "snapshot": null
+      },
+      "humanrig_cvpr2025": {
+        "repoId": "jellyczd/HumanRig",
+        "venue": "CVPR 2025",
+        "architecture": "Prior-Guided Coarse-to-Fine Humanoid Point-to-Skeleton Transformer (11,434 T-pose HumanRig dataset, 39.1 GB)",
+        "checkpointBytesApprox": 1850000000,
+        "hubDir": "models--jellyczd--HumanRig",
+        "role": "Drop-In Plug-and-Play Adapter Supported",
+        "purePyTorch": true,
+        "cached": false,
+        "snapshot": null
+      }
+    }
+  },
+  "pytorchTrainingTelemetry": {
+    "version": "v44_c43_neural_bone_and_skin_lora",
+    "device": "cpu",
+    "pytorchVersion": "2.15.0",
+    "mpsAvailable": false,
+    "elapsedSec": 140.445,
+    "slugCount": 15,
+    "characterGlbCount": 37,
+    "foundationCheckpoints": {
+      "makeItAnimatableSnapshot": "ca0daf6cb164f939e77bf32667513fc7558d5f98",
+      "strictLoadedTensors": {
+        "joints_coarse.pth": 318,
+        "joints.pth": 416,
+        "bw.pth": 317,
+        "bw_normal.pth": 327
+      },
+      "somaXSnapshot": "f81a01796f652260ff930d5318d6c6b845a505ed",
+      "somaXCorrectivesGlobalStep": 45510,
+      "somaXW1Shape": [
+        468,
+        1872
+      ],
+      "somaXW2Shape": [
+        1872,
+        54168
+      ]
+    },
+    "stage1PivotOptimization": {
+      "optimizer": "AdamW",
+      "epochs": 120,
+      "initialLr": 0.0028,
+      "beforeMeanMedialPivotErrMm": 51.94,
+      "afterMeanMedialPivotErrMm": 29.903,
+      "lossCurve": [
+        {
+          "epoch": 1,
+          "totalLoss": 2.24834,
+          "meanMedialPivotErrMm": 15.374,
+          "symmetryLoss": 0.8862,
+          "postureGuardLoss": 0.0,
+          "gradNorm": 7.3064,
+          "lr": 0.0028
+        },
+        {
+          "epoch": 10,
+          "totalLoss": 1.80875,
+          "meanMedialPivotErrMm": 18.441,
+          "symmetryLoss": 0.78332,
+          "postureGuardLoss": 1e-06,
+          "gradNorm": 11.9961,
+          "lr": 0.002756
+        },
+        {
+          "epoch": 25,
+          "totalLoss": 1.36604,
+          "meanMedialPivotErrMm": 23.857,
+          "symmetryLoss": 0.6984,
+          "postureGuardLoss": 1e-06,
+          "gradNorm": 5.4176,
+          "lr": 0.002531
+        },
+        {
+          "epoch": 50,
+          "totalLoss": 1.02308,
+          "meanMedialPivotErrMm": 30.437,
+          "symmetryLoss": 0.60803,
+          "postureGuardLoss": 1e-06,
+          "gradNorm": 3.1791,
+          "lr": 0.001836
+        },
+        {
+          "epoch": 80,
+          "totalLoss": 0.89949,
+          "meanMedialPivotErrMm": 29.61,
+          "symmetryLoss": 0.52052,
+          "postureGuardLoss": 0.0,
+          "gradNorm": 1.7354,
+          "lr": 0.00085
+        },
+        {
+          "epoch": 120,
+          "totalLoss": 0.84425,
+          "meanMedialPivotErrMm": 29.903,
+          "symmetryLoss": 0.46775,
+          "postureGuardLoss": 0.0,
+          "gradNorm": 0.1488,
+          "lr": 0.0002
+        }
+      ]
+    },
+    "stage2SkinAndCorrectiveOptimization": {
+      "optimizer": "AdamW",
+      "steps": 140,
+      "initialLr": 0.0024,
+      "beforeSubgraphMeanPlateDev": 0.20851,
+      "afterSubgraphMeanPlateDev": 0.05826,
+      "beforeSubgraphMeanP99Stretch": 3.405,
+      "afterSubgraphMeanP99Stretch": 1.1452,
+      "beforeSubgraphWorstStretch": 121.434,
+      "afterSubgraphWorstStretch": 3.779,
+      "tunedSomaxTwistParams": [
+        0.66006,
+        0.62045,
+        0.54742,
+        0.5,
+        0.59443,
+        0.5,
+        0.59818,
+        0.55433
+      ],
+      "lossCurve": [
+        {
+          "step": 1,
+          "totalLoss": 0.42401,
+          "plateArapLoss": 0.10206,
+          "spikeHingeLoss": 0.19387,
+          "volumeTwistLoss": 0.14984,
+          "meanPlateStretchDeviation": 0.08069,
+          "meanP99EdgeStretch": 1.3365,
+          "worstSubgraphEdgeStretch": 6.3557,
+          "gradNorm": 0.4056,
+          "lr": 0.0024
+        },
+        {
+          "step": 10,
+          "totalLoss": 0.34087,
+          "plateArapLoss": 0.0853,
+          "spikeHingeLoss": 0.13037,
+          "volumeTwistLoss": 0.14644,
+          "meanPlateStretchDeviation": 0.07852,
+          "meanP99EdgeStretch": 1.2625,
+          "worstSubgraphEdgeStretch": 7.5237,
+          "gradNorm": 0.0886,
+          "lr": 0.002372
+        },
+        {
+          "step": 30,
+          "totalLoss": 0.25523,
+          "plateArapLoss": 0.06806,
+          "spikeHingeLoss": 0.0776,
+          "volumeTwistLoss": 0.12786,
+          "meanPlateStretchDeviation": 0.07196,
+          "meanP99EdgeStretch": 1.1988,
+          "worstSubgraphEdgeStretch": 5.8992,
+          "gradNorm": 0.0774,
+          "lr": 0.00216
+        },
+        {
+          "step": 60,
+          "totalLoss": 0.18425,
+          "plateArapLoss": 0.05368,
+          "spikeHingeLoss": 0.04587,
+          "volumeTwistLoss": 0.09816,
+          "meanPlateStretchDeviation": 0.06221,
+          "meanP99EdgeStretch": 1.1518,
+          "worstSubgraphEdgeStretch": 3.8266,
+          "gradNorm": 0.0245,
+          "lr": 0.001545
+        },
+        {
+          "step": 100,
+          "totalLoss": 0.17141,
+          "plateArapLoss": 0.05064,
+          "spikeHingeLoss": 0.04133,
+          "volumeTwistLoss": 0.09192,
+          "meanPlateStretchDeviation": 0.059,
+          "meanP99EdgeStretch": 1.1477,
+          "worstSubgraphEdgeStretch": 3.7521,
+          "gradNorm": 0.0146,
+          "lr": 0.000614
+        },
+        {
+          "step": 140,
+          "totalLoss": 0.16927,
+          "plateArapLoss": 0.05005,
+          "spikeHingeLoss": 0.04049,
+          "volumeTwistLoss": 0.09108,
+          "meanPlateStretchDeviation": 0.05826,
+          "meanP99EdgeStretch": 1.1452,
+          "worstSubgraphEdgeStretch": 3.779,
+          "gradNorm": 0.0124,
+          "lr": 0.0002
+        }
+      ]
+    },
+    "savedSafetensorsPath": "tools/forge_v2/tuned_bone_skin_weights.safetensors",
+    "savedSafetensorsMiB": 4.781
+  },
+  "physics150ClipSuiteGate": {
+    "totalClips": 3118,
+    "sharedClips": 184,
+    "characterGlbs": 37,
+    "minFootYMeters": -0.0112,
+    "maxLoopSeamQ": 0.0,
+    "maxOmegaRadS": 29.8,
+    "minHeavyTorqueDeg": 37.15,
+    "maxWaistTwistDeg": 57.5,
+    "maxSpineStepDeg": 27.98,
+    "maxHumerusTwistDeg": 60.86,
+    "maxWristBendDeg": 64.95,
+    "whipToHoldContrast": 12.71,
+    "slashTorsionSpanDeg": 150.06,
+    "failures": 0
+  },
+  "abComparisonAll37Glbs": {
+    "beforeV43": {
+      "glbCount": 37,
+      "medialPivotEccentricityMm": {
+        "mean": 40.68,
+        "median": 27.798,
+        "p90": 85.872,
+        "max": 389.908,
+        "byJointMeanMm": {
+          "calf_l": 31.6,
+          "calf_r": 33.603,
+          "clavicle_l": 65.095,
+          "clavicle_r": 61.877,
+          "foot_l": 32.238,
+          "foot_r": 27.928,
+          "lowerarm_l": 26.298,
+          "lowerarm_r": 25.066,
+          "neck_01": 44.561,
+          "pelvis": 36.056,
+          "spine_01": 42.265,
+          "spine_02": 28.035,
+          "spine_03": 66.19,
+          "thigh_l": 48.632,
+          "thigh_r": 48.444,
+          "upperarm_l": 35.344,
+          "upperarm_r": 37.327
+        }
+      },
+      "armorPlateAndGussetDeformation": {
+        "meanMetallicPlateStretchDeviation": 0.07944,
+        "meanMetallicPlateP99Stretch": 1.5797,
+        "maxMetallicPlateP99Stretch": 3.598,
+        "meanAllEdgeP99Stretch": 1.7183,
+        "maxAllEdgeP99Stretch": 2.3218,
+        "globalMaxSingleEdgeStretch": 17.7536,
+        "top8WorstActorPoses": [
+          {
+            "actor": "titan_28",
+            "pose": "Dodge_Left@0.405s",
+            "meanPlateArapDev": 0.0197,
+            "p99PlateStretch": 1.0802,
+            "p99AllEdgeStretch": 1.7969,
+            "maxEdgeStretch": 17.7536
+          },
+          {
+            "actor": "titan_09",
+            "pose": "Combo_Finish_Huge@0.312s",
+            "meanPlateArapDev": 0.1338,
+            "p99PlateStretch": 1.9347,
+            "p99AllEdgeStretch": 1.9252,
+            "maxEdgeStretch": 16.9496
+          },
+          {
+            "actor": "titan_28",
+            "pose": "Combo_Finish_Huge@0.312s",
+            "meanPlateArapDev": 0.0202,
+            "p99PlateStretch": 1.1018,
+            "p99AllEdgeStretch": 1.9123,
+            "maxEdgeStretch": 16.9491
+          },
+          {
+            "actor": "titan_09",
+            "pose": "Slash_L2R@0.17s",
+            "meanPlateArapDev": 0.1186,
+            "p99PlateStretch": 1.8157,
+            "p99AllEdgeStretch": 1.808,
+            "maxEdgeStretch": 16.7536
+          },
+          {
+            "actor": "titan_28",
+            "pose": "Slash_L2R@0.17s",
+            "meanPlateArapDev": 0.0157,
+            "p99PlateStretch": 1.1018,
+            "p99AllEdgeStretch": 1.804,
+            "maxEdgeStretch": 16.753
+          },
+          {
+            "actor": "titan_09",
+            "pose": "Dodge_Left@0.405s",
+            "meanPlateArapDev": 0.1284,
+            "p99PlateStretch": 1.8142,
+            "p99AllEdgeStretch": 1.808,
+            "maxEdgeStretch": 15.8034
+          },
+          {
+            "actor": "titan_26",
+            "pose": "Slash_L2R@0.45s",
+            "meanPlateArapDev": 0.0241,
+            "p99PlateStretch": 1.2273,
+            "p99AllEdgeStretch": 1.7356,
+            "maxEdgeStretch": 15.543
+          },
+          {
+            "actor": "titan_27",
+            "pose": "Slash_L2R@0.45s",
+            "meanPlateArapDev": 0.0242,
+            "p99PlateStretch": 1.2273,
+            "p99AllEdgeStretch": 1.7356,
+            "maxEdgeStretch": 15.543
+          }
+        ]
+      },
+      "iter08ExtremePosesSummary": {
+        "maxMacroEdgeStretchRatio": 1.7795,
+        "maxP99AllEdgeStretchRatio": 1.7795,
+        "minBladeTorsoDistMeters": 0.5748,
+        "maxOctantSlashMacroStretchRatio": 1.7215,
+        "minOctantSlashBladeTorsoMeters": 0.6034,
+        "nanMatrixCount": 0,
+        "spikeFailureCount": 0,
+        "bladeTorsoFailureCount": 0
+      }
+    },
+    "afterV44": {
+      "glbCount": 37,
+      "minUpperArmDownDot": 0.7928,
+      "maxUpperRibcageLegBoneLeak": 0.0,
+      "medialPivotEccentricityMm": {
+        "mean": 31.854,
+        "median": 19.809,
+        "p90": 71.746,
+        "max": 392.335,
+        "byJointMeanMm": {
+          "calf_l": 19.782,
+          "calf_r": 20.435,
+          "clavicle_l": 47.057,
+          "clavicle_r": 46.019,
+          "foot_l": 22.103,
+          "foot_r": 17.163,
+          "lowerarm_l": 17.249,
+          "lowerarm_r": 24.965,
+          "neck_01": 48.212,
+          "pelvis": 18.083,
+          "spine_01": 29.514,
+          "spine_02": 28.53,
+          "spine_03": 88.613,
+          "thigh_l": 20.761,
+          "thigh_r": 21.489,
+          "upperarm_l": 28.219,
+          "upperarm_r": 42.032
+        }
+      },
+      "armorPlateAndGussetDeformation": {
+        "meanMetallicPlateStretchDeviation": 0.06354,
+        "meanMetallicPlateP99Stretch": 1.3909,
+        "maxMetallicPlateP99Stretch": 2.0918,
+        "meanAllEdgeP99Stretch": 1.6152,
+        "maxAllEdgeP99Stretch": 1.9812,
+        "globalMaxSingleEdgeStretch": 12.2188,
+        "top8WorstActorPoses": [
+          {
+            "actor": "titan_19",
+            "pose": "Dodge_Left@0.405s",
+            "meanPlateArapDev": 0.0584,
+            "p99PlateStretch": 1.4004,
+            "p99AllEdgeStretch": 1.8033,
+            "maxEdgeStretch": 12.2188
+          },
+          {
+            "actor": "titan_20",
+            "pose": "Dodge_Left@0.405s",
+            "meanPlateArapDev": 0.1272,
+            "p99PlateStretch": 2.0918,
+            "p99AllEdgeStretch": 1.8756,
+            "maxEdgeStretch": 12.1799
+          },
+          {
+            "actor": "titan_19",
+            "pose": "Combo_Finish_Huge@0.312s",
+            "meanPlateArapDev": 0.0583,
+            "p99PlateStretch": 1.442,
+            "p99AllEdgeStretch": 1.7677,
+            "maxEdgeStretch": 11.5715
+          },
+          {
+            "actor": "titan_27",
+            "pose": "Combo_Finish_Huge@0.312s",
+            "meanPlateArapDev": 0.0307,
+            "p99PlateStretch": 1.4797,
+            "p99AllEdgeStretch": 1.9812,
+            "maxEdgeStretch": 11.5474
+          },
+          {
+            "actor": "titan_26",
+            "pose": "Combo_Finish_Huge@0.312s",
+            "meanPlateArapDev": 0.0306,
+            "p99PlateStretch": 1.4797,
+            "p99AllEdgeStretch": 1.9812,
+            "maxEdgeStretch": 11.5472
+          },
+          {
+            "actor": "titan_20",
+            "pose": "Slash_L2R@0.17s",
+            "meanPlateArapDev": 0.0932,
+            "p99PlateStretch": 1.984,
+            "p99AllEdgeStretch": 1.8475,
+            "maxEdgeStretch": 11.5367
+          },
+          {
+            "actor": "titan_27",
+            "pose": "Slash_L2R@0.17s",
+            "meanPlateArapDev": 0.0255,
+            "p99PlateStretch": 1.3342,
+            "p99AllEdgeStretch": 1.8991,
+            "maxEdgeStretch": 11.2283
+          },
+          {
+            "actor": "titan_26",
+            "pose": "Slash_L2R@0.17s",
+            "meanPlateArapDev": 0.0254,
+            "p99PlateStretch": 1.3342,
+            "p99AllEdgeStretch": 1.8991,
+            "maxEdgeStretch": 11.2281
+          }
+        ]
+      },
+      "iter08ExtremePosesSummary": {
+        "maxMacroEdgeStretchRatio": 1.6866,
+        "maxP99AllEdgeStretchRatio": 1.8038,
+        "minBladeTorsoDistMeters": 0.3827,
+        "maxOctantSlashMacroStretchRatio": 1.6389,
+        "minOctantSlashBladeTorsoMeters": 0.6346,
+        "nanMatrixCount": 0,
+        "spikeFailureCount": 0,
+        "bladeTorsoFailureCount": 0
+      },
+      "modularMatrixScabbardAndClearances": {
+        "totalPairingsAudited": 1116,
+        "scabbardTransfer": {
+          "maxDrawTransferCm": 0.142,
+          "maxStowTransferCm": 0.142,
+          "maxDrawRendererOffsetCm": 0.624,
+          "maxStowRendererOffsetCm": 0.627,
+          "byArmor": {
+            "arm_01": {
+              "drawTransferCm": 0.142,
+              "stowTransferCm": 0.142,
+              "drawRendererExactCm": 0.624,
+              "stowRendererExactCm": 0.627
+            },
+            "arm_02": {
+              "drawTransferCm": 0.142,
+              "stowTransferCm": 0.142,
+              "drawRendererExactCm": 0.624,
+              "stowRendererExactCm": 0.627
+            },
+            "arm_03": {
+              "drawTransferCm": 0.142,
+              "stowTransferCm": 0.142,
+              "drawRendererExactCm": 0.624,
+              "stowRendererExactCm": 0.627
+            },
+            "arm_04": {
+              "drawTransferCm": 0.142,
+              "stowTransferCm": 0.142,
+              "drawRendererExactCm": 0.624,
+              "stowRendererExactCm": 0.627
+            },
+            "arm_05": {
+              "drawTransferCm": 0.128,
+              "stowTransferCm": 0.128,
+              "drawRendererExactCm": 0.533,
+              "stowRendererExactCm": 0.541
+            },
+            "arm_06": {
+              "drawTransferCm": 0.128,
+              "stowTransferCm": 0.128,
+              "drawRendererExactCm": 0.533,
+              "stowRendererExactCm": 0.541
+            },
+            "arm_07": {
+              "drawTransferCm": 0.128,
+              "stowTransferCm": 0.128,
+              "drawRendererExactCm": 0.533,
+              "stowRendererExactCm": 0.541
+            },
+            "arm_08": {
+              "drawTransferCm": 0.128,
+              "stowTransferCm": 0.128,
+              "drawRendererExactCm": 0.533,
+              "stowRendererExactCm": 0.541
+            },
+            "arm_09": {
+              "drawTransferCm": 0.128,
+              "stowTransferCm": 0.128,
+              "drawRendererExactCm": 0.533,
+              "stowRendererExactCm": 0.541
+            }
+          }
+        },
+        "metrics": {
+          "maxHelmBaseYLocalMeters": 0.002,
+          "minPauldronClearanceMeters": 999.0,
+          "minBladeArmClearanceMeters": 0.278,
+          "maxShieldStrapZMinMeters": -0.0356,
+          "idleStorePortraitShieldCamDot": {
+            "arm_01": 0.669,
+            "arm_02": 0.669,
+            "arm_03": 0.669,
+            "arm_04": 0.669,
+            "arm_05": 0.502,
+            "arm_06": 0.502,
+            "arm_07": 0.502,
+            "arm_08": 0.502,
+            "arm_09": 0.502
+          }
+        },
+        "failureCounts": {
+          "neckGapCount": 0,
+          "pauldronCollisionCount": 0,
+          "gripOrBladeClearanceCount": 0,
+          "strapOrShoulderClearanceCount": 0,
+          "scabbardTransferFailureCount": 0,
+          "worldPropFailureCount": 0
+        }
+      }
+    },
+    "improvements": {
+      "medialPivotErrorReductionMm": 8.826,
+      "medialPivotErrorReductionPct": 21.7,
+      "metallicPlateStretchDevReductionPct": 20.02,
+      "maxMacroStretchDelta": -0.0929,
+      "globalMaxSingleEdgeStretchReductionPct": 31.18,
+      "upperRibcageLegLeakEliminated": true
+    }
+  }
+}

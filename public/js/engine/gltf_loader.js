@@ -1140,6 +1140,38 @@ export class GLTFInstance {
     return result;
   }
 
+  getBoneSkinningDiagnostics(out = null) {
+    const skin = this.parsed.skins[0] || null, joints = skin ? skin.joints : [], boneCount = joints.length;
+    if (this.parsed._maxTwistW === undefined) {
+      let maxW = 0, tMask = null;
+      for (let j = 0; j < boneCount; j++) if (/twist/i.test(this.parsed.nodes[joints[j]]?.name || "")) (tMask ||= new Uint8Array(256))[j] = 1;
+      if (tMask) for (const m of this.parsed.meshes) for (const p of m.primitives) if (p.joints && p.weights)
+        for (let i = 0; i < p.joints.length; i++) if (tMask[p.joints[i]] && p.weights[i] > maxW) maxW = p.weights[i];
+      this.parsed._maxTwistW = maxW;
+    }
+    let finiteJoints = true, twistCount = 0, twistOk = this.parsed._maxTwistW <= 1e-5;
+    for (let i = 0, lim = Math.min(boneCount, MAX_SKIN_JOINTS) * 16; i < lim; i++) if (!Number.isFinite(this.jointMatrices[i])) { finiteJoints = false; break; }
+    for (let j = 0; j < boneCount; j++) {
+      const nIdx = joints[j];
+      if (!/twist/i.test(this.parsed.nodes[nIdx]?.name || "")) continue;
+      twistCount++;
+      const q = this.localRotations[nIdx], qLen = q ? Math.hypot(q[0], q[1], q[2], q[3]) : 0;
+      if (!Number.isFinite(qLen) || Math.abs(qLen - 1) > 2e-3) twistOk = false;
+    }
+    const d = out || (this._skinDiag ||= { sockets: {} }), s = (d.sockets ||= {});
+    let sockOk = this.parsed.nodes.length > 0;
+    for (const [k, nm, fb] of [["weapon", "WeaponMountR", 15], ["shield", "ShieldMountL", 10], ["offhand", "OffhandMountL", 10], ["helmet", "HeadMount", 5], ["chest", "ChestMount", 3]]) {
+      const idx = this.resolveBoneNode(nm, fb), m = this._resolveLiveNodeWorldMatrix(idx, this._scratchMat);
+      s[k] = this.parsed.nodes[idx]?.name || null;
+      const sx = Math.hypot(m[0], m[1], m[2]), sy = Math.hypot(m[4], m[5], m[6]), sz = Math.hypot(m[8], m[9], m[10]);
+      if (!s[k] || !Number.isFinite(sx + sy + sz + m[12] + m[13] + m[14]) || sx < 1e-3 || sy < 1e-3 || sz < 1e-3) sockOk = false;
+    }
+    d.skinCount = this.parsed.skins.length; d.boneCount = boneCount; d.maxSkinJoints = MAX_SKIN_JOINTS;
+    d.finiteJointMatrices = finiteJoints; d.twistJointCount = twistCount; d.maxTwistSkinWeight = this.parsed._maxTwistW;
+    d.twistRestIntegrity = twistOk; d.socketBindValid = sockOk;
+    return d;
+  }
+
   resolveBoneNode(boneName, canonicalSkinJointIdx = 0) {
     if (this.nodeNameMap.has(boneName)) {
       return this.nodeNameMap.get(boneName);

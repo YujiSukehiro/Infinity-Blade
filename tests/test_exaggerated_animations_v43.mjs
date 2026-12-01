@@ -423,3 +423,153 @@ test('4. SOMA-X Clavicle Guardrail, 180° Parry Mirror Accuracy & FSM Lost Ark /
   assert.equal(slashEvt.kineticProfile.style, 'LOST_ARK_REVERSE_WHIP_RIPOSTE');
   assert.equal(fsm.worldTimeScale, LOST_ARK_ELDEN_RING_KINETIC_SPEC.riposteSlowMoScale);
 });
+
+test('5. Coherent 360° Whole-Body Spin, Scapulohumeral Elevation & Hard Anatomical Joint-Limit Gates', () => {
+  const getWorldRot3 = (inst, idx) => {
+    const m = inst.nodeWorldMatrices[idx];
+    const sx = Math.hypot(m[0], m[1], m[2]) || 1;
+    const sy = Math.hypot(m[4], m[5], m[6]) || 1;
+    const sz = Math.hypot(m[8], m[9], m[10]) || 1;
+    return [
+      m[0] / sx, m[4] / sy, m[8] / sz,
+      m[1] / sx, m[5] / sy, m[9] / sz,
+      m[2] / sx, m[6] / sy, m[10] / sz,
+    ];
+  };
+  const mul3 = (a, b) => [
+    a[0] * b[0] + a[1] * b[3] + a[2] * b[6], a[0] * b[1] + a[1] * b[4] + a[2] * b[7], a[0] * b[2] + a[1] * b[5] + a[2] * b[8],
+    a[3] * b[0] + a[4] * b[3] + a[5] * b[6], a[3] * b[1] + a[4] * b[4] + a[5] * b[7], a[3] * b[2] + a[4] * b[5] + a[5] * b[8],
+    a[6] * b[0] + a[7] * b[3] + a[8] * b[6], a[6] * b[1] + a[7] * b[4] + a[8] * b[7], a[6] * b[2] + a[7] * b[5] + a[8] * b[8],
+  ];
+  const tr3 = (a) => [a[0], a[3], a[6], a[1], a[4], a[7], a[2], a[5], a[8]];
+  const rotDeg3 = (a, b) => {
+    const rel = mul3(tr3(a), b);
+    const c = Math.max(-1, Math.min(1, (rel[0] + rel[4] + rel[8] - 1) * 0.5));
+    return (Math.acos(c) * 180) / Math.PI;
+  };
+  const mulVec3 = (m, v) => [
+    m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
+    m[3] * v[0] + m[4] * v[1] + m[5] * v[2],
+    m[6] * v[0] + m[7] * v[1] + m[8] * v[2],
+  ];
+  const safeShortestArc3 = (v0, v1, fb) => {
+    const n0 = Math.hypot(...v0) || 1;
+    const n1 = Math.hypot(...v1) || 1;
+    const u0 = [v0[0] / n0, v0[1] / n0, v0[2] / n0];
+    const u1 = [v1[0] / n1, v1[1] / n1, v1[2] / n1];
+    const c = Math.max(-1, Math.min(1, u0[0] * u1[0] + u0[1] * u1[1] + u0[2] * u1[2]));
+    if (c > 0.999995) return [1, 0, 0, 0, 1, 0, 0, 0, 1];
+    let ax;
+    let s;
+    if (c < -0.999) {
+      const dotFb = fb[0] * u0[0] + fb[1] * u0[1] + fb[2] * u0[2];
+      ax = [fb[0] - dotFb * u0[0], fb[1] - dotFb * u0[1], fb[2] - dotFb * u0[2]];
+      let na = Math.hypot(...ax);
+      if (na < 1e-6) {
+        ax = Math.abs(u0[0]) < 0.8 ? [0, u0[2], -u0[1]] : [-u0[2], 0, u0[0]];
+        na = Math.hypot(...ax);
+      }
+      ax = [ax[0] / na, ax[1] / na, ax[2] / na];
+      s = 0;
+    } else {
+      ax = [u0[1] * u1[2] - u0[2] * u1[1], u0[2] * u1[0] - u0[0] * u1[2], u0[0] * u1[1] - u0[1] * u1[0]];
+      s = Math.hypot(...ax);
+      ax = [ax[0] / s, ax[1] / s, ax[2] / s];
+    }
+    const K = [0, -ax[2], ax[1], ax[2], 0, -ax[0], -ax[1], ax[0], 0];
+    const K2 = mul3(K, K);
+    const kScale = c < -0.999 ? 2.0 : 1.0 - c;
+    return [
+      1 + s * K[0] + kScale * K2[0], s * K[1] + kScale * K2[1], s * K[2] + kScale * K2[2],
+      s * K[3] + kScale * K2[3], 1 + s * K[4] + kScale * K2[4], s * K[5] + kScale * K2[5],
+      s * K[6] + kScale * K2[6], s * K[7] + kScale * K2[7], 1 + s * K[8] + kScale * K2[8],
+    ];
+  };
+  const anatomicalHumerusSwingRef3 = (vFrom, vNow, rSp3Cur, rUa0, side) => {
+    const n0 = Math.hypot(...vFrom) || 1;
+    const n1 = Math.hypot(...vNow) || 1;
+    const u0 = [vFrom[0] / n0, vFrom[1] / n0, vFrom[2] / n0];
+    const u1 = [vNow[0] / n1, vNow[1] / n1, vNow[2] / n1];
+    const c = Math.max(-1, Math.min(1, u0[0] * u1[0] + u0[1] * u1[1] + u0[2] * u1[2]));
+    const fb = mulVec3(rSp3Cur, [side === 'r' ? -1 : 1, 0, 0]);
+    const rSw1 = mul3(safeShortestArc3(u0, u1, fb), rUa0);
+    if (c >= -0.25) return rSw1;
+    const fwdRaw = mulVec3(rSp3Cur, [side === 'r' ? -0.46 : 0.46, 0.14, 0.88]);
+    const nf = Math.hypot(...fwdRaw) || 1;
+    const fwdMid = [fwdRaw[0] / nf, fwdRaw[1] / nf, fwdRaw[2] / nf];
+    const rSw2 = mul3(safeShortestArc3(fwdMid, u1, fb), mul3(safeShortestArc3(u0, fwdMid, fb), rUa0));
+    if (c <= -0.65) return rSw2;
+    const tB = (-0.25 - c) / 0.4;
+    const w = tB * tB * (3 - 2 * tB);
+    const mRel = mul3(rSw2, tr3(rSw1));
+    const cTw = Math.max(-1, Math.min(1, (mRel[0] + mRel[4] + mRel[8] - 1) * 0.5));
+    const sTw = 0.5 * ((mRel[7] - mRel[5]) * u1[0] + (mRel[2] - mRel[6]) * u1[1] + (mRel[3] - mRel[1]) * u1[2]);
+    const th = w * Math.atan2(sTw, cTw);
+    const ct = Math.cos(th);
+    const st = Math.sin(th);
+    const omc = 1 - ct;
+    const [x, y, z] = u1;
+    const rTw = [
+      ct + x * x * omc, x * y * omc - z * st, x * z * omc + y * st,
+      y * x * omc + z * st, ct + y * y * omc, y * z * omc - x * st,
+      z * x * omc - y * st, z * y * omc + x * st, ct + z * z * omc,
+    ];
+    return mul3(rTw, rSw1);
+  };
+
+  const subjects = [
+    ['assets/models/characters/titan_07.glb', ['Raidriar_Helio_Tempest', 'Titan_Unblockable_Sky_Cleave', 'Archarin_Mirror_Fury', 'Slash_L2R', 'Slash_UL2DR']],
+    ['assets/models/equipment/siris_arm_06.glb', ['Combo_Finish_Mega', 'Combo_Finish_Ultra', 'Super_Strike', 'Slash_L2R', 'Dodge_Left', 'Parry_Counter_Slash']],
+    ['assets/models/characters/titan_28.glb', ['ZeroMech_Hydraulic_Slam', 'Mech_Turret_Spin', 'Titan_Unblockable_Sky_Cleave']],
+  ];
+
+  for (const [rel, clips] of subjects) {
+    const bindInst = loadGLBInstance(rel);
+    const boneNames = [
+      'pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head',
+      'clavicle_l', 'clavicle_r', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'hand_l', 'hand_r',
+    ];
+    const idx = Object.fromEntries(boneNames.map((b) => [b, findNodeByExactName(bindInst, b)]));
+    const bindRT = Object.fromEntries(boneNames.map((b) => [b, tr3(getWorldRot3(bindInst, idx[b]))]));
+    const bindR = Object.fromEntries(boneNames.map((b) => [b, getWorldRot3(bindInst, idx[b])]));
+    const bindVUa = {};
+    for (const s of ['l', 'r']) {
+      const p0 = getBoneWorldPos(bindInst, idx[`upperarm_${s}`]);
+      const p1 = getBoneWorldPos(bindInst, idx[`lowerarm_${s}`]);
+      const d = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]) || 1;
+      bindVUa[s] = [(p1[0] - p0[0]) / d, (p1[1] - p0[1]) / d, (p1[2] - p0[2]) / d];
+    }
+
+    const inst = loadGLBInstance(rel);
+    for (const clip of clips) {
+      sampleClipAt(inst, clip, 0);
+      const dur = inst.activeAnim?.duration || 1.0;
+      const steps = 28;
+      for (let i = 0; i <= steps; i++) {
+        const t = (dur * i) / steps;
+        sampleClipAt(inst, clip, t);
+        const dR = Object.fromEntries(boneNames.map((b) => [b, mul3(getWorldRot3(inst, idx[b]), bindRT[b])]));
+
+        const waistDeg = rotDeg3(dR.pelvis, dR.spine_03);
+        assert.ok(waistDeg <= 62.0, `${rel}::${clip}@${t.toFixed(2)}s waist twist ${waistDeg.toFixed(2)}° > 62.0°`);
+
+        for (const [a, b] of [['pelvis', 'spine_01'], ['spine_01', 'spine_02'], ['spine_02', 'spine_03'], ['spine_03', 'neck_01'], ['neck_01', 'head']]) {
+          const stDeg = rotDeg3(dR[a], dR[b]);
+          assert.ok(stDeg <= 32.0, `${rel}::${clip}@${t.toFixed(2)}s spine step ${a}->${b} ${stDeg.toFixed(2)}° > 32.0°`);
+        }
+
+        for (const s of ['l', 'r']) {
+          const p0 = getBoneWorldPos(inst, idx[`upperarm_${s}`]);
+          const p1 = getBoneWorldPos(inst, idx[`lowerarm_${s}`]);
+          const vn = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+          const rSw = anatomicalHumerusSwingRef3(mulVec3(dR[`clavicle_${s}`], bindVUa[s]), vn, dR.spine_03, mul3(dR[`clavicle_${s}`], bindR[`upperarm_${s}`]), s);
+          const humDeg = rotDeg3(rSw, getWorldRot3(inst, idx[`upperarm_${s}`]));
+          assert.ok(humDeg <= 82.0, `${rel}::${clip}@${t.toFixed(2)}s upperarm_${s} twist ${humDeg.toFixed(2)}° > 82.0°`);
+
+          const wrDeg = rotDeg3(dR[`lowerarm_${s}`], dR[`hand_${s}`]);
+          assert.ok(wrDeg <= 68.0, `${rel}::${clip}@${t.toFixed(2)}s hand_${s} wrist bend ${wrDeg.toFixed(2)}° > 68.0°`);
+        }
+      }
+    }
+  }
+});

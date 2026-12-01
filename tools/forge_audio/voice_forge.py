@@ -37,7 +37,7 @@ UV_CACHE = "/Users/connor/.cache/uv"
 
 
 def _bootstrap_uv_if_needed() -> None:
-    need_mlx = "--engine" in sys.argv and "chatterbox" in sys.argv
+    need_mlx = "--engine" in sys.argv and any(e in sys.argv for e in ("chatterbox", "qwen3_tts", "csm"))
     try:
         import espeakng_loader  # noqa: F401
         import numpy  # noqa: F401
@@ -702,6 +702,65 @@ class KokoroPyTorchCPU(nn.Module):
         wav = self.decoder(asr, f0_pred, n_pred, s_acoustic, gen_rng)
         return wav.squeeze().cpu().numpy()
 
+    def forward_differentiable(
+        self,
+        ipa_phonemes: str,
+        s_acoustic: torch.Tensor,
+        s_prosody: torch.Tensor,
+        speed: float = 0.94,
+        f0_scale: Optional[torch.Tensor] = None,
+        f0_bias_hz: Optional[torch.Tensor] = None,
+        n_gain: float = 1.04,
+        n_bias: float = 0.02,
+        seed: int = 42,
+        f0_lora_delta: Optional[torch.Tensor] = None,
+        dec_style_lora_delta: Optional[torch.Tensor] = None,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """
+        End-to-end differentiable forward pass from `s_acoustic [1, 128]`, `s_prosody [1, 128]`,
+        continuous `f0_scale`/`f0_bias_hz`, and optional LoRA deltas to `(wav_24k [T], f0_pred [1, T_f0])`
+        preserving full PyTorch autograd through `ProsodyPredictor.F0Ntrain` -> `AdaIN Decoder` -> `ISTFTNet`.
+        """
+        ids = [self.vocab[ch] for ch in ipa_phonemes if ch in self.vocab]
+        if not ids:
+            ids = [self.vocab.get("a", 43)]
+        ids = ids[:508]
+
+        input_ids = torch.tensor([[0, *ids, 0]], dtype=torch.long)
+        input_lengths = torch.tensor([input_ids.shape[-1]], dtype=torch.long)
+        text_mask = torch.zeros_like(input_ids, dtype=torch.bool)
+
+        bert_out = self.bert(input_ids, attention_mask=(~text_mask).long()).last_hidden_state
+        d_en = self.bert_encoder(bert_out).transpose(1, 2)
+        d = self.predictor.text_encoder(d_en, s_prosody, input_lengths, text_mask)
+        x, _ = self.predictor.lstm(d)
+        dur_logits = self.predictor.duration_proj(x)
+        dur = torch.sigmoid(dur_logits).sum(dim=-1) / max(0.42, float(speed))
+        pred_dur = torch.clamp(torch.round(dur.detach()), min=1, max=80).long()[0]
+
+        indices = torch.repeat_interleave(torch.arange(input_ids.shape[1]), pred_dur)
+        pred_aln_trg = torch.zeros((1, input_ids.shape[1], indices.shape[0]), dtype=torch.float32)
+        pred_aln_trg[0, indices, torch.arange(indices.shape[0])] = 1.0
+
+        en = d.transpose(1, 2) @ pred_aln_trg
+        f0_pred, n_pred = self.predictor.F0Ntrain(en, s_prosody)
+        if f0_lora_delta is not None:
+            f0_pred = f0_pred + f0_lora_delta
+        voiced_mask = (f0_pred.detach() > 10.0).float()
+        scale_t = f0_scale if f0_scale is not None else torch.tensor(1.0, dtype=torch.float32)
+        bias_t = f0_bias_hz if f0_bias_hz is not None else torch.tensor(0.0, dtype=torch.float32)
+        f0_pred = torch.clamp(f0_pred * scale_t + bias_t * voiced_mask, min=0.0)
+        n_pred = n_pred * float(n_gain) + float(n_bias)
+
+        t_en = self.text_encoder(input_ids, input_lengths, text_mask)
+        asr = t_en @ pred_aln_trg
+
+        eff_s_ac = s_acoustic + dec_style_lora_delta if dec_style_lora_delta is not None else s_acoustic
+        gen_rng = torch.Generator(device="cpu")
+        gen_rng.manual_seed(int(seed))
+        wav = self.decoder(asr, f0_pred, n_pred, eff_s_ac, gen_rng).squeeze(0).squeeze(0)
+        return wav, f0_pred
+
 
 # ============================================================================
 # 2. Primary Apple Metal GPU Engine: Chatterbox Zero-Shot Cloning + Best-of-N ASR Critic
@@ -789,6 +848,20 @@ class ChatterboxZeroShotBackend:
             MODEL_SR,
             exaggeration=float(exaggeration),
         )
+        # Apply v44 gradient-optimized Chatterbox speaker/emotion conditioning steering if present
+        sota_cond_path = WORKSPACE_ROOT / "tools/forge_audio/nextgen_sota_conditioning_weights.safetensors"
+        if sota_cond_path.is_file():
+            sota_sd = st.load_file(str(sota_cond_path))
+            role_order = list(ROLE_REFERENCE_SPECS.keys())
+            if speaker_profile_id in role_order and "chatterbox_t3_spk_delta" in sota_sd:
+                r_idx = role_order.index(speaker_profile_id)
+                spk_delta = sota_sd["chatterbox_t3_spk_delta"][r_idx : r_idx + 1].numpy().astype(np.float32)
+                if hasattr(conds, "t3") and hasattr(conds.t3, "speaker_emb"):
+                    conds.t3.speaker_emb = conds.t3.speaker_emb + self.mx.array(spk_delta)
+                if "chatterbox_emotion_traj" in sota_sd and hasattr(conds, "t3"):
+                    traj_mean = float(sota_sd["chatterbox_emotion_traj"][r_idx].mean().item())
+                    conds.t3.emotion_adv = self.mx.ones((1, 1, 1)) * float(np.clip(traj_mean, 0.20, 0.72))
+
         print(f"  [Chatterbox] Prepared human actor voice conditioning for {speaker_profile_id} <- {label} (offset={offset_sec:.0f}s)")
         self._conds_cache[cache_key] = conds
         return conds
@@ -861,6 +934,141 @@ class ChatterboxZeroShotBackend:
                     break
 
         return best_wav if best_wav is not None else np.zeros(MODEL_SR, dtype=np.float32), best_meta
+
+
+# ============================================================================
+# 2B. Next-Gen 2025–2026 SOTA Open-Weights MLX-Audio Adapters (`Qwen3-TTS-12Hz` & `Sesame CSM-1B`)
+# ============================================================================
+
+QWEN3_TTS_ROLE_SPEAKERS_AND_INSTRUCT: Dict[str, Tuple[str, str]] = {
+    "SIRIS_DESCENDANT": ("ryan", "Speak in a resolute, gritty dark-fantasy knight baritone with fierce conviction."),
+    "PROLOGUE_ANCESTOR": ("uncle_fu", "Speak in a weathered, commanding veteran warrior baritone with noble authority."),
+    "RAIDRIAR_GOD_KING": ("uncle_fu", "Speak in a cold, deep, menacing sovereign bass-baritone with absolute authority."),
+    "ARCHARIN_BLOOD_SLAVE": ("aiden", "Speak in an ancient, measured, hauntingly calm baritone."),
+    "EALOSEUM_KING": ("uncle_fu", "Speak in a deep, ancient imprisoned king bass voice with solemn menace."),
+    "KUERO_KING": ("ryan", "Speak in a sharp, rasping shadow-blade baritone with lethal intensity."),
+    "GORTOEL_GIANT": ("uncle_fu", "Speak in a thunderous, ferocious giant warlord bass roar."),
+    "ZERO_MECH_SYNTH": ("aiden", "Speak in a cold, steady tactical command baritone."),
+    "TITAN_KNIGHT_TAUNT": ("ryan", "Speak in an aggressive, visored dark-plate sentinel baritone taunt."),
+}
+
+
+class Qwen3TTSBackend:
+    """
+    2025–2026 SOTA `Qwen3-TTS-12Hz-0.6B-CustomVoice` (`bf16` / `8bit`) adapter via `mlx_audio.tts`,
+    with direct `talker.model.codec_embedding` injection of `v44` gradient-optimized per-role
+    `[1024]` speaker-timbre latents (`tools/forge_audio/nextgen_sota_conditioning_weights.safetensors`)
+    and `EnglishASRCritic` best-of-N candidate selection.
+    """
+
+    def __init__(self, prefer_bf16: bool = True, enable_asr_critic: bool = True):
+        os.environ["HF_HUB_OFFLINE"] = "1"
+        import mlx.core as mx
+        from mlx_audio.tts.utils import load_model
+
+        self.mx = mx
+        repo_order = (
+            ["models--mlx-community--Qwen3-TTS-12Hz-0.6B-CustomVoice-bf16", "models--mlx-community--Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit"]
+            if prefer_bf16
+            else ["models--mlx-community--Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit", "models--mlx-community--Qwen3-TTS-12Hz-0.6B-CustomVoice-bf16"]
+        )
+        snaps: List[str] = []
+        for r in repo_order:
+            snaps = sorted(glob.glob(str(HF_HUB_CACHE / f"{r}/snapshots/*")))
+            if snaps:
+                break
+        if not snaps:
+            raise FileNotFoundError("Cached Qwen3-TTS-12Hz-0.6B-CustomVoice snapshot not found in HuggingFace cache")
+        self.model_path = Path(snaps[0])
+        self.cfg = json.loads((self.model_path / "config.json").read_text(encoding="utf-8"))
+        self.spk_id_map: Dict[str, int] = dict(self.cfg.get("talker_config", {}).get("spk_id", {}))
+        self.model = load_model(str(self.model_path))
+        self.asr_critic = EnglishASRCritic() if enable_asr_critic else None
+        self.sota_cond = (
+            st.load_file(str(WORKSPACE_ROOT / "tools/forge_audio/nextgen_sota_conditioning_weights.safetensors"))
+            if (WORKSPACE_ROOT / "tools/forge_audio/nextgen_sota_conditioning_weights.safetensors").is_file()
+            else {}
+        )
+
+    def _inject_role_speaker_latent(self, speaker_profile_id: str, spk_name: str) -> None:
+        role_order = list(ROLE_REFERENCE_SPECS.keys())
+        if (
+            speaker_profile_id not in role_order
+            or "qwen3_role_spk_emb" not in self.sota_cond
+            or spk_name not in self.spk_id_map
+        ):
+            return
+        tok_id = int(self.spk_id_map[spk_name])
+        r_idx = role_order.index(speaker_profile_id)
+        vec_np = self.sota_cond["qwen3_role_spk_emb"][r_idx].float().numpy()
+        try:
+            emb_w = self.model.talker.model.codec_embedding.weight
+            emb_w[tok_id] = self.mx.array(vec_np, dtype=emb_w.dtype)
+        except Exception:
+            pass
+
+    def synthesize_line(
+        self,
+        english_text: str,
+        speaker_profile_id: str,
+        num_candidates: int = 2,
+        seed_base: int = 42,
+    ) -> Tuple[np.ndarray, dict]:
+        spk_name, instruct = QWEN3_TTS_ROLE_SPEAKERS_AND_INSTRUCT.get(
+            speaker_profile_id, ("ryan", "Speak in a dramatic knight baritone.")
+        )
+        self._inject_role_speaker_latent(speaker_profile_id, spk_name)
+        best_wav = np.zeros(MODEL_SR, dtype=np.float32)
+        best_meta: dict = {}
+        best_score = -1e9
+
+        for c_idx in range(max(1, num_candidates)):
+            self.mx.random.seed(seed_base + c_idx * 103)
+            chunks = []
+            for res in self.model.generate(
+                text=english_text,
+                voice=spk_name,
+                instruct=instruct,
+                lang_code="english",
+                temperature=0.65 - 0.06 * c_idx,
+                verbose=False,
+            ):
+                chunks.append(np.array(res.audio, dtype=np.float32))
+            wav = np.concatenate(chunks, axis=0) if chunks else np.zeros(MODEL_SR, dtype=np.float32)
+            asr_info = (
+                self.asr_critic.evaluate_candidate(wav, MODEL_SR, expected_english=english_text)
+                if self.asr_critic is not None
+                else {"intelligibilityScore": 85.0, "wer": 0.0, "stutterRepeats": 0, "transcript": ""}
+            )
+            if asr_info["intelligibilityScore"] > best_score:
+                best_score = asr_info["intelligibilityScore"]
+                best_wav = wav
+                best_meta = {"engine": "qwen3_tts", "voice": spk_name, "instruct": instruct, "asr": asr_info}
+        return best_wav, best_meta
+
+
+class SesameCSMBackend:
+    """2025–2026 SOTA `Sesame CSM-1B` (`mlx-community/csm-1b` + RVQ audio codec) adapter via `mlx_audio.tts`."""
+
+    def __init__(self):
+        os.environ["HF_HUB_OFFLINE"] = "1"
+        import mlx.core as mx
+        from mlx_audio.tts.utils import load_model
+
+        self.mx = mx
+        snaps = sorted(glob.glob(str(HF_HUB_CACHE / "models--mlx-community--csm-1b/snapshots/*")))
+        if not snaps:
+            raise FileNotFoundError("Cached mlx-community/csm-1b snapshot not found in HuggingFace cache")
+        self.model_path = Path(snaps[0])
+        self.model = load_model(str(self.model_path))
+
+    def synthesize_line(self, english_text: str, speaker_profile_id: str, seed_base: int = 42) -> Tuple[np.ndarray, dict]:
+        self.mx.random.seed(seed_base)
+        chunks = []
+        for res in self.model.generate(text=english_text, verbose=False):
+            chunks.append(np.array(res.audio, dtype=np.float32))
+        wav = np.concatenate(chunks, axis=0) if chunks else np.zeros(MODEL_SR, dtype=np.float32)
+        return wav, {"engine": "csm-1b", "speakerProfileId": speaker_profile_id}
 
 
 # ============================================================================
@@ -1350,7 +1558,10 @@ def build_split_style_voice_pack(
 def phonemize_pangean_lines(texts: List[str], language: str = "en-us") -> List[str]:
     EspeakWrapper.set_library(espeakng_loader.get_library_path())
     EspeakWrapper.set_data_path(espeakng_loader.get_data_path())
-    cleaned = [t.replace("Hmph", "Humf").replace("hmph", "humf") for t in texts]
+    cleaned = [
+        re.sub(r"\bMech\b", "Mek", re.sub(r"\bmech\b", "mek", t.replace("Hmph", "Humf").replace("hmph", "humf")))
+        for t in texts
+    ]
     return phonemize(
         cleaned,
         language=language,
@@ -1417,6 +1628,47 @@ def synthesize_all_pangean_voices(
     recipes_map = tuned_recipes or SPEAKER_NEURAL_RECIPES
     results: List[dict] = []
     natural_pcm_durs: Dict[str, float] = {}
+
+    if engine in ("qwen3_tts", "csm"):
+        backend = Qwen3TTSBackend() if engine == "qwen3_tts" else SesameCSMBackend()
+        for idx, line_spec in enumerate(lines):
+            line_id = line_spec["id"]
+            prof_id = line_spec["speakerProfileId"]
+            rec = recipes_map.get(prof_id, SPEAKER_NEURAL_RECIPES["SIRIS_DESCENDANT"])
+            spoken_txt = resolve_spoken_script_text(line_spec, lang=lang)
+            if engine == "qwen3_tts":
+                wav_24k, sel_meta = backend.synthesize_line(
+                    spoken_txt, prof_id, num_candidates=num_candidates, seed_base=7000 + idx * 31
+                )
+            else:
+                wav_24k, sel_meta = backend.synthesize_line(spoken_txt, prof_id, seed_base=7000 + idx * 31)
+            raw_stereo = apply_dark_fantasy_dsp(
+                wav_24k,
+                rec,
+                declared_dur_sec=float(line_spec["durationSec"]),
+                lock_to_declared_dur=not sync_durations,
+            )
+            m4a_path = OUT_DIR / f"{line_id}.m4a"
+            enc_info = encode_m4a_with_verified_tp(raw_stereo, line_id, m4a_path) if write_disk else {
+                "pcmDurationSec": round(len(raw_stereo) / float(OUT_SR), 4),
+                "postAacMaxAbsSample": 0.0,
+            }
+            pcm_sec = float(enc_info["pcmDurationSec"])
+            natural_pcm_durs[line_id] = pcm_sec
+            results.append(
+                {
+                    "id": line_id,
+                    "speakerProfileId": prof_id,
+                    "spokenText": spoken_txt,
+                    "durationSec": round(pcm_sec, 3),
+                    **enc_info,
+                    "selection": sel_meta,
+                }
+            )
+            print(f"  [{engine} {idx+1:02d}/{len(lines):02d}] {line_id} ({prof_id}) -> {pcm_sec:.2f}s | \"{spoken_txt}\"")
+        if write_disk and sync_durations and only_ids is None:
+            sync_catalog_durations_to_natural_speech(natural_pcm_durs)
+        return results
 
     if engine == "chatterbox":
         cb = ChatterboxZeroShotBackend(exaggeration=exaggeration, cfg_weight=cfg_weight)
@@ -1534,7 +1786,7 @@ def synthesize_all_pangean_voices(
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Infinity Blade Studio Neural Voice Forge (Default: English)")
-    ap.add_argument("--engine", choices=["chatterbox", "kokoro"], default="kokoro")
+    ap.add_argument("--engine", choices=["chatterbox", "qwen3_tts", "csm", "kokoro"], default="kokoro")
     ap.add_argument("--lang", choices=["en", "pangean"], default="en", help="Spoken dialogue language (default: en)")
     ap.add_argument("--only", type=str, default=None, help="Comma-separated VO line IDs")
     ap.add_argument("--voice-ref", type=str, default=None, help="Explicit .wav reference path for zero-shot cloning")

@@ -22,8 +22,15 @@ from forge_v2.rig_and_mocap_adapter import (
     MakeItAnimatableAdapter,
     MoCapAnythingV2VideoAdapter,
     NextGenMeshModelAdapter,
+    NextGenRiggingModelAdapter,
     SOMAXAutoRigAdapter,
     get_option2_adapter_suite_status,
+)
+from forge_v2.neural_rigging_models import (
+    MIA52_BONE_NAMES,
+    SOTA_2025_2026_RIGGING_CATALOG,
+    TUNED_WEIGHTS_SAFETENSORS,
+    load_safetensors_numpy,
 )
 from forge_v2.synthesize_exaggerated_combat_clips import (
     build_all_exaggerated_character_glbs,

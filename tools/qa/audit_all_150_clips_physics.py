@@ -86,6 +86,84 @@ def _is_death_clip(name: str) -> bool:
     return low in ("death", "death_collapse", "v5_death_collapse") or low.startswith("death_")
 
 
+def _rot_angle_deg(r0: np.ndarray, r1: np.ndarray) -> float:
+    rel = r0.T @ r1
+    return math.degrees(math.acos(float(np.clip((np.trace(rel) - 1.0) * 0.5, -1.0, 1.0))))
+
+
+def _safe_shortest_arc_mat(v0: np.ndarray, v1: np.ndarray, fb_axis: np.ndarray) -> np.ndarray:
+    u0 = v0 / max(1e-9, float(np.linalg.norm(v0)))
+    u1 = v1 / max(1e-9, float(np.linalg.norm(v1)))
+    c = float(np.clip(np.dot(u0, u1), -1.0, 1.0))
+    if c > 0.999995:
+        return np.eye(3, dtype=np.float64)
+    if c < -0.9990:
+        ax = fb_axis - float(np.dot(fb_axis, u0)) * u0
+        n_ax = float(np.linalg.norm(ax))
+        if n_ax < 1e-6:
+            orth = np.array([1.0, 0.0, 0.0]) if abs(u0[0]) < 0.8 else np.array([0.0, 0.0, 1.0])
+            ax = np.cross(u0, orth)
+            n_ax = float(np.linalg.norm(ax))
+        ax /= max(1e-9, n_ax)
+        K = np.array([[0.0, -ax[2], ax[1]], [ax[2], 0.0, -ax[0]], [-ax[1], ax[0], 0.0]])
+        return np.eye(3, dtype=np.float64) + 2.0 * (K @ K)
+    ax = np.cross(u0, u1)
+    s = float(np.linalg.norm(ax))
+    ax /= max(1e-9, s)
+    K = np.array([[0.0, -ax[2], ax[1]], [ax[2], 0.0, -ax[0]], [-ax[1], ax[0], 0.0]])
+    return np.eye(3, dtype=np.float64) + s * K + (1.0 - c) * (K @ K)
+
+
+def _anatomical_humerus_swing_ref(
+    v_from: np.ndarray,
+    v_now: np.ndarray,
+    r_sp3_cur: np.ndarray,
+    r_ua_0: np.ndarray,
+    side: str,
+) -> np.ndarray:
+    """
+    Codman-paradox-free C^1 anatomical swing reference:
+      - Low/neutral poses (`dot >= -0.25`): single-step shortest arc.
+      - Overhead / cross-chest poses (`dot < -0.25`): smoothly blends to two-step chest-forward
+        flexion (`u_from -> fwd_mid -> u_now`) so chest-forward overhead elevation is 0 deg twist
+        while upside-down backward/abducted 180 deg armpit flips measure ~160..180 deg (> 82 deg fail!).
+    """
+    u0 = v_from / max(1e-9, float(np.linalg.norm(v_from)))
+    u1 = v_now / max(1e-9, float(np.linalg.norm(v_now)))
+    c = float(np.clip(np.dot(u0, u1), -1.0, 1.0))
+    fb_ax = r_sp3_cur @ np.array([-1.0 if side == "r" else 1.0, 0.0, 0.0], dtype=np.float64)
+    r_sw1 = _safe_shortest_arc_mat(u0, u1, fb_ax) @ r_ua_0
+    if c >= -0.25:
+        return r_sw1
+    fwd_mid = r_sp3_cur @ np.array([-0.46 if side == "r" else 0.46, 0.14, 0.88], dtype=np.float64)
+    fwd_mid /= max(1e-9, float(np.linalg.norm(fwd_mid)))
+    r_sw2 = _safe_shortest_arc_mat(fwd_mid, u1, fb_ax) @ _safe_shortest_arc_mat(u0, fwd_mid, fb_ax) @ r_ua_0
+    if c <= -0.65:
+        return r_sw2
+    t_b = (-0.25 - c) / 0.40
+    w = t_b * t_b * (3.0 - 2.0 * t_b)
+    m_rel = r_sw2 @ r_sw1.T
+    c_tw = float(np.clip((float(m_rel[0, 0] + m_rel[1, 1] + m_rel[2, 2]) - 1.0) * 0.5, -1.0, 1.0))
+    s_tw = 0.5 * (
+        (float(m_rel[2, 1] - m_rel[1, 2])) * float(u1[0])
+        + (float(m_rel[0, 2] - m_rel[2, 0])) * float(u1[1])
+        + (float(m_rel[1, 0] - m_rel[0, 1])) * float(u1[2])
+    )
+    th = w * math.atan2(s_tw, c_tw)
+    ct, st = math.cos(th), math.sin(th)
+    omc = 1.0 - ct
+    x, y, z = float(u1[0]), float(u1[1]), float(u1[2])
+    r_tw = np.array(
+        [
+            [ct + x * x * omc, x * y * omc - z * st, x * z * omc + y * st],
+            [y * x * omc + z * st, ct + y * y * omc, y * z * omc - x * st],
+            [z * x * omc - y * st, z * y * omc + x * st, ct + z * z * omc],
+        ],
+        dtype=np.float64,
+    )
+    return r_tw @ r_sw1
+
+
 def audit_single_glb(glb_path: Path, sample_steps: int = 17) -> Dict:
     sc = rgp.load_scene_from_path_or_bytes(glb_path)
     g = sc.gltf
@@ -110,7 +188,26 @@ def audit_single_glb(glb_path: Path, sample_steps: int = 17) -> Dict:
     worst_seam_t = 0.0
     worst_omega = 0.0
     min_heavy_torque_deg = 999.0
+    worst_waist_twist_deg = 0.0
+    worst_spine_step_deg = 0.0
+    worst_humerus_twist_deg = 0.0
+    worst_wrist_bend_deg = 0.0
     clip_metrics: Dict[str, Dict] = {}
+
+    bind_r_T: Dict[str, np.ndarray] = {}
+    for b_nm in (
+        "pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head",
+        "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r",
+        "lowerarm_l", "lowerarm_r", "hand_l", "hand_r",
+    ):
+        if b_nm in n2i:
+            bind_r_T[b_nm] = wm_bind[n2i[b_nm]][:3, :3].astype(np.float64).T
+    bind_v_ua: Dict[str, np.ndarray] = {}
+    for side in ("l", "r"):
+        ua_k, la_k = f"upperarm_{side}", f"lowerarm_{side}"
+        if ua_k in n2i and la_k in n2i:
+            vb = (wm_bind[n2i[la_k]][:3, 3] - wm_bind[n2i[ua_k]][:3, 3]).astype(np.float64)
+            bind_v_ua[side] = vb / max(1e-9, float(np.linalg.norm(vb)))
 
     for anim in g.animations or []:
         nm = anim.name or "unnamed"
@@ -161,8 +258,9 @@ def audit_single_glb(glb_path: Path, sample_steps: int = 17) -> Dict:
             if max_sq >= 1e-3 or max_st >= 1e-3:
                 failures.append(f"{glb_path.name}::{nm} loop seam q_err={max_sq:.5f}, t_err={max_st:.5f} (>= 1e-3)")
 
-        # Evaluate world-space foot clearance (across ALL clips including Death_Collapse*!) & heavy-strike torque
-        samps = [sc.evaluate_world_nodes(nm, float(u * max(1e-4, dur))) for u in np.linspace(0.0, 1.0, sample_steps)]
+        # Evaluate world-space foot clearance, heavy-strike torque, AND 4 hard anatomical joint-limit gates!
+        n_eval = max(sample_steps, min(37, int(round(dur / 0.06)) + 1))
+        samps = [sc.evaluate_world_nodes(nm, float(u * max(1e-4, dur))) for u in np.linspace(0.0, 1.0, n_eval)]
         min_fy = 0.0
         if has_feet:
             min_fy = 999.0
@@ -181,6 +279,73 @@ def audit_single_glb(glb_path: Path, sample_steps: int = 17) -> Dict:
             worst_foot_y = min(worst_foot_y, min_fy)
             if min_fy < -0.025:
                 failures.append(f"{glb_path.name}::{nm} foot floor penetration min_foot_y={min_fy:.4f}m (< -0.025m)")
+
+        # Hard Anatomical Joint-Limit Gates across every sampled frame:
+        #   1) Waist torsion `pelvis <-> spine_03` <= 62.0 deg
+        #   2) Adjacent spine step (`pelvis->spine_01->02->03->neck_01->head`) <= 32.0 deg
+        #   3) Humerus axial twist vs clavicle swing-only frame <= 82.0 deg
+        #   4) Wrist bend `lowerarm <-> hand` <= 68.0 deg
+        clip_waist_deg = 0.0
+        clip_step_deg = 0.0
+        clip_step_pair = ""
+        clip_hum_deg = 0.0
+        clip_hum_side = ""
+        clip_wr_deg = 0.0
+        clip_wr_side = ""
+        spine_pairs = (
+            ("pelvis", "spine_01"),
+            ("spine_01", "spine_02"),
+            ("spine_02", "spine_03"),
+            ("spine_03", "neck_01"),
+            ("neck_01", "head"),
+        )
+        for wm in samps:
+            dR_m = {bn: (wm[n2i[bn]][:3, :3].astype(np.float64) @ rT) for bn, rT in bind_r_T.items()}
+            if "pelvis" in dR_m and "spine_03" in dR_m:
+                w_deg = _rot_angle_deg(dR_m["pelvis"], dR_m["spine_03"])
+                if w_deg > clip_waist_deg:
+                    clip_waist_deg = w_deg
+            for a_nm, b_nm in spine_pairs:
+                if a_nm in dR_m and b_nm in dR_m:
+                    st_deg = _rot_angle_deg(dR_m[a_nm], dR_m[b_nm])
+                    if st_deg > clip_step_deg:
+                        clip_step_deg = st_deg
+                        clip_step_pair = f"{a_nm}->{b_nm}"
+            r_sp3_cur = dR_m.get("spine_03", np.eye(3))
+            for side in ("l", "r"):
+                cl_k, ua_k, la_k, hd_k = f"clavicle_{side}", f"upperarm_{side}", f"lowerarm_{side}", f"hand_{side}"
+                if side in bind_v_ua and cl_k in dR_m and ua_k in n2i and la_k in n2i:
+                    v_n = (wm[n2i[la_k]][:3, 3] - wm[n2i[ua_k]][:3, 3]).astype(np.float64)
+                    r_ua_b = wm_bind[n2i[ua_k]][:3, :3].astype(np.float64)
+                    r_sw = _anatomical_humerus_swing_ref(
+                        dR_m[cl_k] @ bind_v_ua[side],
+                        v_n,
+                        r_sp3_cur,
+                        dR_m[cl_k] @ r_ua_b,
+                        side,
+                    )
+                    h_deg = _rot_angle_deg(r_sw, wm[n2i[ua_k]][:3, :3].astype(np.float64))
+                    if h_deg > clip_hum_deg:
+                        clip_hum_deg = h_deg
+                        clip_hum_side = side
+                if la_k in dR_m and hd_k in dR_m:
+                    wr_d = _rot_angle_deg(dR_m[la_k], dR_m[hd_k])
+                    if wr_d > clip_wr_deg:
+                        clip_wr_deg = wr_d
+                        clip_wr_side = side
+
+        worst_waist_twist_deg = max(worst_waist_twist_deg, clip_waist_deg)
+        worst_spine_step_deg = max(worst_spine_step_deg, clip_step_deg)
+        worst_humerus_twist_deg = max(worst_humerus_twist_deg, clip_hum_deg)
+        worst_wrist_bend_deg = max(worst_wrist_bend_deg, clip_wr_deg)
+        if clip_waist_deg > 62.0:
+            failures.append(f"{glb_path.name}::{nm} anatomical waist twist {clip_waist_deg:.2f}° > 62.0°")
+        if clip_step_deg > 32.0:
+            failures.append(f"{glb_path.name}::{nm} anatomical spine step {clip_step_deg:.2f}° on {clip_step_pair} > 32.0°")
+        if clip_hum_deg > 82.0:
+            failures.append(f"{glb_path.name}::{nm} anatomical humerus twist {clip_hum_deg:.2f}° ({clip_hum_side}) > 82.0°")
+        if clip_wr_deg > 68.0:
+            failures.append(f"{glb_path.name}::{nm} anatomical wrist bend {clip_wr_deg:.2f}° ({clip_wr_side}) > 68.0°")
 
         torque_deg = None
         if nm in HEAVY_STRIKE_NAMES and "spine_03" in n2i:
@@ -205,6 +370,10 @@ def audit_single_glb(glb_path: Path, sample_steps: int = 17) -> Dict:
             minFootY=round(min_fy, 4),
             loopSeamQ=round(max_sq, 6) if nm in LOOP_CLIP_NAMES else None,
             heavySpineTorqueDeg=torque_deg,
+            maxWaistTwistDeg=round(clip_waist_deg, 2),
+            maxSpineStepDeg=round(clip_step_deg, 2),
+            maxHumerusTwistDeg=round(clip_hum_deg, 2),
+            maxWristBendDeg=round(clip_wr_deg, 2),
         )
 
     return dict(
@@ -215,6 +384,10 @@ def audit_single_glb(glb_path: Path, sample_steps: int = 17) -> Dict:
         worstLoopSeamT=round(worst_seam_t, 6),
         worstOmegaRadS=round(worst_omega, 3),
         minHeavyTorqueDeg=round(min_heavy_torque_deg if min_heavy_torque_deg < 900.0 else 0.0, 2),
+        maxWaistTwistDeg=round(worst_waist_twist_deg, 2),
+        maxSpineStepDeg=round(worst_spine_step_deg, 2),
+        maxHumerusTwistDeg=round(worst_humerus_twist_deg, 2),
+        maxWristBendDeg=round(worst_wrist_bend_deg, 2),
         failures=failures,
         clips=clip_metrics if glb_path.name == "forge_shared_clips.glb" else None,
     )
@@ -402,6 +575,10 @@ def main() -> None:
         globalWorstLoopSeamQ=max([shared_rep["worstLoopSeamQ"]] + [cr["worstLoopSeamQ"] for cr in char_reps]),
         globalWorstOmegaRadS=max([shared_rep["worstOmegaRadS"]] + [cr["worstOmegaRadS"] for cr in char_reps]),
         globalMinHeavyTorqueDeg=min([shared_rep["minHeavyTorqueDeg"]] + [cr["minHeavyTorqueDeg"] for cr in char_reps if cr["minHeavyTorqueDeg"] > 0]),
+        globalMaxWaistTwistDeg=max([shared_rep["maxWaistTwistDeg"]] + [cr["maxWaistTwistDeg"] for cr in char_reps]),
+        globalMaxSpineStepDeg=max([shared_rep["maxSpineStepDeg"]] + [cr["maxSpineStepDeg"] for cr in char_reps]),
+        globalMaxHumerusTwistDeg=max([shared_rep["maxHumerusTwistDeg"]] + [cr["maxHumerusTwistDeg"] for cr in char_reps]),
+        globalMaxWristBendDeg=max([shared_rep["maxWristBendDeg"]] + [cr["maxWristBendDeg"] for cr in char_reps]),
         exaggerationTelemetry=exag_rep,
         failureCount=len(all_failures),
         failures=all_failures[:50],
@@ -421,6 +598,10 @@ def main() -> None:
         f"  max_loop_seam_q = {report['globalWorstLoopSeamQ']:.6f} (req < 0.001)\n"
         f"  max_omega = {report['globalWorstOmegaRadS']:.2f} rad/s (req <= 32.0 rad/s)\n"
         f"  min_heavy_torque = {report['globalMinHeavyTorqueDeg']:.2f} deg (req >= 16.0 deg)\n"
+        f"  max_waist_twist = {report['globalMaxWaistTwistDeg']:.2f} deg (req <= 62.0 deg)\n"
+        f"  max_spine_step = {report['globalMaxSpineStepDeg']:.2f} deg (req <= 32.0 deg)\n"
+        f"  max_humerus_twist = {report['globalMaxHumerusTwistDeg']:.2f} deg (req <= 82.0 deg)\n"
+        f"  max_wrist_bend = {report['globalMaxWristBendDeg']:.2f} deg (req <= 68.0 deg)\n"
         f"  whip_to_hold_contrast = {exag_rep['minSlashWhipToHoldContrast']:.2f}x (req >= 3.20x)\n"
         f"  slash_torsion_span = {exag_rep['maxSlashThoracicYawSpanDeg']:.2f} deg (req >= 48.0 deg)\n"
         f"  dodge_lateral_burst = {exag_rep['minDodgeLateralBurstMeters']:.3f}m, crouch = {exag_rep['worstDodgeHipCrouchMeters']:.3f}m\n"

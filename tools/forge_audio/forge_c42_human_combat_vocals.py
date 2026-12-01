@@ -766,6 +766,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     steps=int(args.steps),
                     guidance_scale=3.8,
                     seed=cur_seed,
+                    vocal_kind=kind,
                 )
                 seg, _ = extract_clean_human_vocal_event(raw_st, tdur, cid, vocal_kind=kind)
                 hyp = asr_critic.transcribe(seg, SR) if kind != "mech" else ""

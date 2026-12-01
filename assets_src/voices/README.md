@@ -16,18 +16,21 @@ Drop 1 or more clean mono/stereo `.wav` (or `.mp3` / `.flac` / `.m4a`, `6s–30s
 | `assets_src/voices/zero_mech/` | `ZERO_MECH_SYNTH` | Zero Mech Tactical Chassis (synthesized armored vocoder) | `Blaidd_Elden_Ring_xtts_fineTune/ref.wav` |
 | `assets_src/voices/titan/` | `TITAN_KNIGHT_TAUNT` | Citadel Titan Sentinel (visored dark-plate knight) | `Blaidd_Elden_Ring_xtts_fineTune/ref.wav` |
 
-## One-Command Synthesis & Zero-Shot Cloning
+## One-Command Synthesis, SOTA 2026 Models & Neural Weight Optimization (`v44`)
 
-1. **Weight-Tuned `Kokoro-82M-bf16` Backend (100% CPU/Metal Offline, Default):**
-   Extracts acoustic target descriptors (F0 median/IQR, Harmonic-to-Noise Ratio, 4-band spectral tilt & formant envelope, speaking rate) from any `.wav` in `assets_src/voices/<role>/` (falling back to cached dark-fantasy `.wav` references) and optimizes split `[510, 128]` acoustic-timbre + `[510, 128]` prosody/duration style vectors plus F0/prosody predictor scales:
+1. **Cycle 43 (`v44`) End-to-End Neural Voice & Grunt Weight Optimizer (`tools/forge_audio/train_voice_and_grunt_weights.py`):**
+   Curates all 9 canonical role actor references (`siris`, `father`, `raidriar`, `worker`, `ealoseum`, `kuero`, `gortoel`, `zero_mech`, `titan`) and runs genuine PyTorch `AdamW` backpropagation across:
+   - **Stage A**: `Kokoro-82M-bf16` `[510, 1, 256]` style-prosody embeddings + rank-8 LoRA adapters via end-to-end `24 kHz` waveform STFT & `ProsodyPredictor` loss (`kokoro_tuned_speaker_weights.safetensors`, `kokoro_v44_lora_weights.safetensors`).
+   - **Stage B**: `Qwen3-TTS-12Hz-0.6B-CustomVoice` (`[9, 1024]` speaker latents) + `Chatterbox-8bit` (`[9, 256]` speaker deltas & 3-phase exaggeration trajectories) (`nextgen_sota_conditioning_weights.safetensors`).
+   - **Stage C**: `declare-lab/TangoFlux` (`Flan-T5-Large -> MMDiT -> AutoencoderOobleck` `44.1 kHz` stereo) continuous soft-prompt steering & rank-8 LoRA (`tangoflux_v44_grunt_conditioning.safetensors`).
    ```bash
-   python3 tools/forge_audio/voice_forge.py --engine kokoro --tune-weights
+   python3 tools/forge_audio/train_voice_and_grunt_weights.py
    ```
 
-2. **Zero-Shot `Chatterbox` Neural Voice Cloning Backend (`mlx-community/chatterbox-8bit` + `S3TokenizerV2` on Apple Metal GPU):**
-   Directly clones the speaker identity & prosodic emotion from `assets_src/voices/<role>/*.wav` (or `--voice-ref <path.wav>`) across all 33 canonical Pangean lines, followed by dark-fantasy visor resonance, stone-hall reflections, and closed-loop `-15.0 dBFS` / `0`-clipping AAC-LC mastering:
+2. **Multi-Engine Campaign Voice Forge (`chatterbox`, `qwen3_tts`, `csm`, `kokoro`):**
    ```bash
    python3 tools/forge_audio/voice_forge.py --engine chatterbox --exaggeration 0.42 --cfg-weight 0.55
-   # Or override with a single custom reference .wav:
-   python3 tools/forge_audio/voice_forge.py --engine chatterbox --voice-ref assets_src/voices/raidriar/my_king.wav --only vo_08_raidriar_cycle
+   python3 tools/forge_audio/voice_forge.py --engine qwen3_tts
+   python3 tools/forge_audio/voice_forge.py --engine csm
+   python3 tools/forge_audio/voice_forge.py --engine kokoro --tune-weights
    ```

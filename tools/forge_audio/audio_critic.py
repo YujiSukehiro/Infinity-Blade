@@ -1121,9 +1121,10 @@ def score_human_combat_vocal(
     is_breath = vocal_kind == "breath"
     is_mech = vocal_kind == "mech"
     is_monster = vocal_kind == "monster"
+    is_taunt = vocal_kind == "taunt"
 
-    hi_limit = 0.42 if is_breath else (0.34 if is_mech else 0.22)
-    min_vocal_band = 0.42 if (is_breath or is_mech) else 0.62
+    hi_limit = 0.42 if (is_breath or is_taunt) else (0.34 if is_mech else 0.22)
+    min_vocal_band = 0.42 if (is_breath or is_mech or is_taunt) else 0.62
 
     hiss_pen = max(0.0, hi_4500_ratio - hi_limit) * 140.0
     thin_pen = max(0.0, min_vocal_band - vocal_band_ratio) * 90.0
@@ -1153,7 +1154,7 @@ def score_human_combat_vocal(
     is_clean = (
         (not has_spoken_word)
         and (hi_4500_ratio <= hi_limit + 0.06)
-        and (min_cent <= centroid <= (3600.0 if is_breath else (2900.0 if is_mech else 2250.0)))
+        and (min_cent <= centroid <= (3600.0 if (is_breath or is_taunt) else (2900.0 if is_mech else 2250.0)))
         and (vocal_kind not in ("grunt", "mech") or open_throat_ratio >= 0.20)
         and (score >= 52.0)
     )

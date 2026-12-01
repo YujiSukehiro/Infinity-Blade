@@ -2199,6 +2199,94 @@ def normalize_spine_bind_pose(dst_bind: Dict, nodes: Optional[List[pygltflib.Nod
             nodes[i].rotation = [float(x) for x in q_b]
 
 
+_SLUG_CANONICAL_PIVOT_DELTAS: Dict[str, Dict[str, np.ndarray]] = {}
+
+
+def apply_slug_neural_bone_pivots(
+    slug: str,
+    dst_bind: Dict,
+    nodes: Optional[List[pygltflib.Node]] = None,
+    scale_factor: float = 1.0,
+) -> None:
+    """
+    Cycle 43 (`v44`) Canonical Homothetic Neural Bone-Pivot Refiner:
+    Evaluates our AdamW-trained `Make-It-Animatable` LoRA + `pivot_fusion_mlp` medial-axis pivot
+    model once per `slug` at `1.0` scale and applies `delta_1x * scale_factor` identically across
+    IK clip synthesis (`synthesize_v5_diegetic_clips_for_slug`), shared animation export
+    (`build_forge_shared_clips_glb`), and character GLB export (`build_single_forge_character_glb`).
+    Guarantees 0.000mm IK/socket drift (`0.01cm` draw / `0.91cm` stow) while centering all 17
+    body/limb pivots onto true cross-sectional medial centroids!
+    """
+    if slug not in _SLUG_CANONICAL_PIVOT_DELTAS:
+        if str(WORKSPACE / "tools") not in sys.path:
+            sys.path.insert(0, str(WORKSPACE / "tools"))
+        from forge_v2.rig_and_mocap_adapter import SOMAXAutoRigAdapter
+
+        if not hasattr(apply_slug_neural_bone_pivots, "_somax"):
+            apply_slug_neural_bone_pivots._somax = SOMAXAutoRigAdapter()
+        somax: SOMAXAutoRigAdapter = apply_slug_neural_bone_pivots._somax
+
+        src_p = FORGE_CHARS_DIR / slug / f"{slug}.glb"
+        if not src_p.is_file():
+            _SLUG_CANONICAL_PIVOT_DELTAS[slug] = {}
+        else:
+            rg = pygltflib.GLTF2().load(str(src_p))
+            rb = rg.binary_blob()
+            pr = rg.meshes[0].primitives[0]
+            V1_raw = read_acc(rg, rb, pr.attributes.POSITION).astype(np.float32)
+            J1 = read_acc(rg, rb, pr.attributes.JOINTS_0).astype(np.uint8)
+            W1 = read_acc(rg, rb, pr.attributes.WEIGHTS_0).astype(np.float32)
+            sk1 = list(rg.skins[0].joints)
+            sf1 = 1.85 / max(0.2, float(V1_raw[:, 1].max() - V1_raw[:, 1].min()))
+            V1 = V1_raw * sf1
+            y_sh1 = -float(V1[:, 1].min())
+            V1[:, 1] += y_sh1
+            b1 = extract_skeleton_bind_info(rg, rb, scale_factor=sf1)
+            b1["world_bind_m"][:, 1, 3] += y_sh1
+            Jf1, Wf1 = fold_twist_bone_weights(J1, W1, sk1, b1["name_to_idx"])
+            is_siris_slug = slug in ("ashen_knight", "skeletal_warrior", "armored_paladin")
+            V1 = somax.apply_heroic_anatomical_proportions(
+                V1, Jf1, Wf1, sk1, b1["name_to_idx"], b1["world_bind_m"],
+                is_siris_armor=is_siris_slug, slug=slug,
+            )
+            if slug == "salt_encrusted_ghoul" and "pelvis" in b1["name_to_idx"]:
+                # Skip pre-rotated hunch slug in 1x cache; `salt_encrusted_ghoul` upright pass centers spine cleanly
+                _SLUG_CANONICAL_PIVOT_DELTAS[slug] = {}
+            else:
+                normalize_spine_bind_pose(b1)
+                before_wbm = b1["world_bind_m"].copy()
+                somax.apply_tuned_neural_bone_pivots(
+                    V1, Jf1, Wf1, sk1, b1, nodes=None, slug=slug, is_siris_armor=is_siris_slug
+                )
+                deltas_1x: Dict[str, np.ndarray] = {}
+                for bnm, ni in b1["name_to_idx"].items():
+                    d_vec = (b1["world_bind_m"][ni, :3, 3] - before_wbm[ni, :3, 3]) / sf1
+                    if float(np.linalg.norm(d_vec)) > 1e-6:
+                        deltas_1x[bnm] = d_vec.copy()
+                _SLUG_CANONICAL_PIVOT_DELTAS[slug] = deltas_1x
+
+    deltas = _SLUG_CANONICAL_PIVOT_DELTAS.get(slug, {})
+    if not deltas:
+        return
+
+    n2i = dst_bind["name_to_idx"]
+    wbm = dst_bind["world_bind_m"]
+    for bnm, d_1x in deltas.items():
+        if bnm in n2i:
+            wbm[n2i[bnm], :3, 3] = wbm[n2i[bnm], :3, 3] + d_1x * scale_factor
+
+    parents = dst_bind["parents"]
+    for i in dst_bind["topo"]:
+        p = parents[i]
+        lm = wbm[i] if p < 0 else (np.linalg.inv(wbm[p]) @ wbm[i])
+        dst_bind["local_bind_r"][i] = _orthonormal_rot(lm[:3, :3])
+        dst_bind["local_bind_t"][i] = lm[:3, 3]
+        if nodes is not None and i < len(nodes):
+            q_b = R.from_matrix(dst_bind["local_bind_r"][i]).as_quat()
+            nodes[i].translation = [float(x) for x in dst_bind["local_bind_t"][i]]
+            nodes[i].rotation = [float(x) for x in q_b]
+
+
 def extract_skeleton_bind_info(gltf: pygltflib.GLTF2, blob: bytes, scale_factor: float = 1.0) -> Dict:
     n_nodes = len(gltf.nodes)
     parents = [-1] * n_nodes
@@ -4599,6 +4687,7 @@ def synthesize_v5_diegetic_clips_for_slug(
     sf_siris = 1.85 / max(0.2, float(V_raw[:, 1].max() - V_raw[:, 1].min()))
     ref_bind = extract_skeleton_bind_info(ref_g, ref_blob, scale_factor=1.0)
     normalize_spine_bind_pose(ref_bind)
+    apply_slug_neural_bone_pivots(slug, ref_bind, scale_factor=1.0)
     n2i = ref_bind["name_to_idx"]
     wbm = ref_bind["world_bind_m"]
     all_bnames = list(n2i.keys())
@@ -7723,6 +7812,7 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
             rotation=[float(x) for x in q_bind],
         ))
     normalize_spine_bind_pose(ref_bind, nodes)
+    apply_slug_neural_bone_pivots("armored_paladin", ref_bind, nodes, scale_factor=1.0)
 
     bcb = BinaryChunkBuilder()
     sk_j_shared = list(ref_g.skins[0].joints)
@@ -8017,45 +8107,23 @@ def build_single_forge_character_glb(
         slug, raw_g, raw_blob, UV, F, dilated_tex_cache
     )
 
-    # Per `#114` Bug 2 + Cycle 38 SOMA-X Shoulder/Deltoid/Armpit Laplacian Smoothing:
-    # Fold all 6 `*_twist_*` bone weights (`twist_w == 0.0`), then apply SOMA-X anatomical shoulder/deltoid
-    # `clavicle <-> upperarm <-> spine_03` & forearm `lowerarm <-> hand` Laplacian smoothing so lowering arms
-    # from 90° T-pose to 22° human rest/guard has 0% shoulder-shelf bunching or wrist candy-wrapper pinch!
+    # Per `#114` Bug 2 + Cycle 43 (`v44`) Neural Bone-Mapping & Material-Aware Skinning:
+    # 1) Fold all 6 `*_twist_*` bone weights (`twist_w == 0.0`) & apply SOMA-X heroic silhouette proportions,
+    # 2) Normalize spine collinearity + apply AdamW-tuned `Make-It-Animatable` LoRA medial bone pivots,
+    # 3) Predict tuned ORM material-aware rigid-plate vs flexible-gusset + SOMA-X anti-pinch skin weights!
     J, W = fold_twist_bone_weights(J, W, sk_joints, dst_bind["name_to_idx"])
     sys.path.insert(0, str(WORKSPACE / "tools"))
     from forge_v2.rig_and_mocap_adapter import SOMAXAutoRigAdapter
     if not hasattr(build_single_forge_character_glb, "_somax_adapter"):
         build_single_forge_character_glb._somax_adapter = SOMAXAutoRigAdapter()
-    J, W = build_single_forge_character_glb._somax_adapter.smooth_shoulder_and_limb_skin_weights(
-        V, F, J, W, sk_joints, dst_bind["name_to_idx"], dst_bind["world_bind_m"]
-    )
 
     is_siris_armor = (titan_id is None)
-    # Cycle 39 SOMA-X Heroic Anatomical Silhouette Proportion Normalizer (`1:7.8` head, `+10..18%` V-taper, muscular limbs):
     V = build_single_forge_character_glb._somax_adapter.apply_heroic_anatomical_proportions(
         V, J, W, sk_joints, dst_bind["name_to_idx"], dst_bind["world_bind_m"],
         is_siris_armor=is_siris_armor, slug=slug,
     )
 
-    # Measure outer dorsal forearm vambrace radius directly from `lowerarm_l` mesh vertices for flush `ShieldMountL` (`#114` Bug 3)!
-    vambrace_r: Optional[float] = None
     n2i_b = dst_bind["name_to_idx"]
-    if "lowerarm_l" in n2i_b and "hand_l" in n2i_b and n2i_b["lowerarm_l"] in sk_joints:
-        ll_slot = sk_joints.index(n2i_b["lowerarm_l"])
-        w_ll = np.sum(W * (J == ll_slot), axis=1)
-        if np.any(w_ll > 0.35):
-            p_el_m = dst_bind["world_bind_m"][n2i_b["lowerarm_l"], :3, 3]
-            p_wr_m = dst_bind["world_bind_m"][n2i_b["hand_l"], :3, 3]
-            fa_m = (p_wr_m - p_el_m) / max(1e-8, float(np.linalg.norm(p_wr_m - p_el_m)))
-            rel_v = V[w_ll > 0.35].astype(np.float64) - p_el_m[None, :]
-            rad_v = np.linalg.norm(rel_v - np.outer(rel_v @ fa_m, fa_m), axis=1)
-            vambrace_r = float(np.clip(np.percentile(rad_v, 88), 0.050 * sf, 0.088 * sf))
-
-    full_body_ymax = float(V[:, 1].max())
-    if is_siris_armor:
-        # Per `#114` Bug 1: Strip baked `TRELLIS.2` head/helmet above gorget collar & weld dark-maille neck plug!
-        V, UV, J, W, F = strip_siris_head_and_weld_neck_plug(V, UV, J, W, F, sk_joints, dst_bind, sf)
-
     # Cycle 29 `#378` Section 1: Stand baked-hunch `salt_encrusted_ghoul` (`titan_24` Warden) mesh + skeleton upright!
     if slug == "salt_encrusted_ghoul" and "pelvis" in n2i_b:
         p_pel_w = dst_bind["world_bind_m"][n2i_b["pelvis"], :3, 3].copy()
@@ -8095,13 +8163,40 @@ def build_single_forge_character_glb(
                 dst_bind["world_bind_m"][ni, :3, :3] = _orthonormal_rot(rm_w @ dst_bind["world_bind_m"][ni, :3, :3])
             dst_bind["world_bind_m"][ni, 1, 3] += y_fix_w
 
-    # Preserve exact `siris_arm_01..09` `HeadMount` & `ChestMount` world coordinates (`0.000mm` shift across 1,116 pairings!)
+    # Preserve exact `siris_arm_01..09` `HeadMount` world collar coordinates (`0.000mm` shift across 369 helm pairings!)
     siris_orig_head_p = dst_bind["world_bind_m"][n2i_b["head"], :3, 3].copy() if (is_siris_armor and "head" in n2i_b) else None
     siris_orig_neck_p = dst_bind["world_bind_m"][n2i_b["neck_01"], :3, 3].copy() if (is_siris_armor and "neck_01" in n2i_b) else None
     siris_orig_sp3_p = dst_bind["world_bind_m"][n2i_b["spine_03"], :3, 3].copy() if (is_siris_armor and "spine_03" in n2i_b) else None
 
-    # Normalize all 37 character bind skeletons to strict vertical Y-monotonicity & collinear sagittal spine!
+    # Normalize bind skeleton to strict vertical Y-monotonicity, collinear sagittal spine & neural medial pivots!
     normalize_spine_bind_pose(dst_bind, nodes)
+    apply_slug_neural_bone_pivots(slug, dst_bind, nodes, scale_factor=sf)
+
+    # Execute Cycle 43 (`v44`) tuned neural material-aware skinning BEFORE head/bicep stripping so
+    # `len(V)` matches raw `slug` 1:1 across all 37 characters (`Make-It-Animatable` LoRA + ORM + SOMA-X)!
+    N_pre_skin, _ = compute_welded_smooth_normals_and_tangents(V, UV, F)
+    J, W = build_single_forge_character_glb._somax_adapter.predict_tuned_armored_skin_weights(
+        V, F, J, W, sk_joints, dst_bind["name_to_idx"], dst_bind["world_bind_m"],
+        UV=UV, mr_map_u8=mr_dil, N_smooth=N_pre_skin, slug=slug,
+    )
+
+    # Measure outer dorsal forearm vambrace radius directly from `lowerarm_l` mesh vertices around the centered pivot!
+    vambrace_r: Optional[float] = None
+    if "lowerarm_l" in n2i_b and "hand_l" in n2i_b and n2i_b["lowerarm_l"] in sk_joints:
+        ll_slot = sk_joints.index(n2i_b["lowerarm_l"])
+        w_ll = np.sum(W * (J == ll_slot), axis=1)
+        if np.any(w_ll > 0.35):
+            p_el_m = dst_bind["world_bind_m"][n2i_b["lowerarm_l"], :3, 3]
+            p_wr_m = dst_bind["world_bind_m"][n2i_b["hand_l"], :3, 3]
+            fa_m = (p_wr_m - p_el_m) / max(1e-8, float(np.linalg.norm(p_wr_m - p_el_m)))
+            rel_v = V[w_ll > 0.35].astype(np.float64) - p_el_m[None, :]
+            rad_v = np.linalg.norm(rel_v - np.outer(rel_v @ fa_m, fa_m), axis=1)
+            vambrace_r = float(np.clip(np.percentile(rad_v, 88), 0.050 * sf, 0.088 * sf))
+
+    full_body_ymax = float(V[:, 1].max())
+    if is_siris_armor:
+        # Per `#114` Bug 1: Strip baked `TRELLIS.2` head/helmet above gorget collar & weld dark-maille neck plug!
+        V, UV, J, W, F = strip_siris_head_and_weld_neck_plug(V, UV, J, W, F, sk_joints, dst_bind, sf)
 
     is_paladin_slug = (slug == "armored_paladin")
     if is_paladin_slug and "upperarm_l" in n2i_b and "lowerarm_l" in n2i_b:

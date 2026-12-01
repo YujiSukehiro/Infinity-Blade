@@ -263,6 +263,15 @@ export function resolveTitanActionAudio(titanSpec = null, { isHeavy = false } = 
   };
 }
 
+export const NEXTGEN_VOICE_PIPELINE_V44 = Object.freeze({
+  version: "v44",
+  supportedEngines: Object.freeze(["chatterbox", "qwen3_tts", "csm", "kokoro"]),
+  gruntEngine: "tangoflux-v44-lora",
+  roleCount: 9,
+  voxCueCount: 44,
+  voCueCount: 33,
+});
+
 export function resolveCharacterVocalProfile(actorSpec = null) {
   if (!actorSpec || actorSpec === "SIRIS" || actorSpec?.isPlayer) {
     return {
