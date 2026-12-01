@@ -42,8 +42,8 @@
         "drawingBufferWidth": 1644,
         "drawingBufferHeight": 758,
         "nonBlackSamples64": 64,
-        "meanLum": 0.2124,
-        "stdLum": 0.1244,
+        "meanLum": 0.2134,
+        "stdLum": 0.1232,
         "glErrorCode": 0
       },
       "canvasStatsCombat": {
@@ -52,8 +52,8 @@
         "drawingBufferWidth": 1644,
         "drawingBufferHeight": 758,
         "nonBlackSamples64": 64,
-        "meanLum": 0.223,
-        "stdLum": 0.1403,
+        "meanLum": 0.2238,
+        "stdLum": 0.1356,
         "glErrorCode": 0
       },
       "webglMetalTelemetry": {
@@ -65,21 +65,21 @@
         "unmaskedVendor": "Apple Inc.",
         "unmaskedRenderer": "Apple GPU",
         "glslVersion": "WebGL GLSL ES 3.00",
-        "shaderCompileCount": 788,
+        "shaderCompileCount": 790,
         "shaderErrors": [],
         "shaderWarnings": [],
-        "programLinkCount": 394,
+        "programLinkCount": 395,
         "programErrors": [],
         "glErrors": [],
         "contextLostCount": 0,
         "touchEventsSeen": 0,
-        "pointerTouchEventsSeen": 837
+        "pointerTouchEventsSeen": 852
       },
       "stage22TouchBotSummary": {
         "stage": "22_COMPLETE",
         "errors": 0,
-        "buttonsClicked": 67,
-        "animationsVerified": 74
+        "buttonsClicked": 65,
+        "animationsVerified": 71
       }
     },
     {
@@ -99,8 +99,8 @@
         "drawingBufferWidth": 1334,
         "drawingBufferHeight": 750,
         "nonBlackSamples64": 64,
-        "meanLum": 0.2197,
-        "stdLum": 0.1276,
+        "meanLum": 0.2607,
+        "stdLum": 0.1465,
         "glErrorCode": 0
       },
       "seExplorationOverlap": {

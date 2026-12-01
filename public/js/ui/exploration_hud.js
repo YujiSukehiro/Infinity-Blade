@@ -109,7 +109,7 @@ export class ExplorationHUD {
     this.notchBtn.innerHTML = `<svg viewBox="0 0 28 24" width="22" height="19" fill="none" stroke="#f2f8ff" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="19" x2="22" y2="4"/><line x1="7" y1="14" x2="11" y2="18"/><line x1="22" y1="19" x2="6" y2="4"/><line x1="21" y1="14" x2="17" y2="18"/></svg>`;
     this.notchBtn.addEventListener("click", () => {
       this.audio?.unlockAudio?.();
-      this.audio?.playSFX?.("ui_tap");
+      this.audio?.playSFX?.("ui_modal_open");
       this.onAction("OPEN_CHARACTER_HUB", {});
     });
     this.topCenterEl.appendChild(this.notchBtn);
@@ -121,7 +121,7 @@ export class ExplorationHUD {
     this.hubBtn.setAttribute("aria-label", "Open Character Status and Store");
     this.hubBtn.addEventListener("click", () => {
       this.audio?.unlockAudio?.();
-      this.audio?.playSFX?.("ui_tap");
+      this.audio?.playSFX?.("ui_modal_open");
       this.onAction("OPEN_CHARACTER_HUB", {});
     });
     this.el.appendChild(this.hubBtn);
@@ -135,8 +135,8 @@ export class ExplorationHUD {
     this.inspBtn.textContent = "!";
     this.inspBtn.addEventListener("click", () => {
       this.audio?.unlockAudio?.();
-      this.audio?.playSFX?.("ui_tap");
       this.inspectOpen = !this.inspectOpen;
+      this.audio?.playSFX?.(this.inspectOpen ? "ui_modal_open" : "ui_modal_close");
       this._render();
     });
     this.el.appendChild(this.inspBtn);
@@ -276,7 +276,7 @@ export class ExplorationHUD {
             const cur = entry.data;
             if (!cur) return;
             this.audio?.unlockAudio?.();
-            this.audio?.playSFX?.("ui_tap", { pan: ((cur.path.screenX ?? 0.5) - 0.5) * 1.4 });
+            this.audio?.playSFX?.("ui_card_select", { pan: ((cur.path.screenX ?? 0.5) - 0.5) * 1.4 });
             this.onAction("SELECT_PATH_NODE", { targetNodeId: cur.targetId, category: cur.routeMeta.category });
           });
           this.hotspotHost.appendChild(node);
@@ -383,7 +383,7 @@ export class ExplorationHUD {
             this.onAction("COLLECT_WORLD_LOOT", { lootId: cur.loot.id, kind: cur.loot.kind });
             return;
           }
-          const sfxMap = { gold: "loot_gold", chest: "loot_chest", key: "ui_mastered", potion: "loot_potion", obelisk: "ui_equip" };
+          const sfxMap = { gold: "loot_gold", chest: "loot_chest", key: "ui_mastered", potion: "loot_potion", obelisk: "ui_equip_weapon" };
           this.audio?.playSFX?.(sfxMap[cur.loot.kind] || "loot_gold", { pan });
           this.onAction("COLLECT_WORLD_LOOT", { lootId: cur.loot.id, kind: cur.loot.kind });
         });
@@ -451,7 +451,7 @@ export class ExplorationHUD {
           const cur = entry.data;
           if (!cur) return;
           this.audio?.unlockAudio?.();
-          this.audio?.playSFX?.("ui_equip");
+          this.audio?.playSFX?.("ui_engage_duel", { pan: ((cur.tp.screenX ?? 0.5) - 0.5) * 1.2 });
           this.onAction("ENGAGE_TITAN", { titanId: cur.tp.id });
         });
         this.hotspotHost.appendChild(engageNode);

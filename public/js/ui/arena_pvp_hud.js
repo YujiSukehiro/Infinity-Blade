@@ -190,11 +190,11 @@ export class ArenaPvPHUD {
       </div>
     `;
     wrap.querySelector("[data-surv-store]")?.addEventListener("click", () => {
-      this.audio?.playSFX?.("ui_tap");
+      this.audio?.playSFX?.("ui_modal_open");
       this.onAction("SURVIVOR_OPEN_STORE", {});
     });
     wrap.querySelector("[data-surv-next]")?.addEventListener("click", () => {
-      this.audio?.playSFX?.("ui_equip");
+      this.audio?.playSFX?.("ui_engage_duel");
       this.hide();
       this.onAction("SURVIVOR_NEXT_WAVE", { nextWave: wave + 1 });
     });
@@ -260,7 +260,7 @@ export class ArenaPvPHUD {
     wrap.querySelectorAll("[data-pick-titan]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const tid = btn.getAttribute("data-pick-titan");
-        this.audio?.playSFX?.("ui_tap");
+        this.audio?.playSFX?.("ui_card_select");
         this.selectedTitanId = tid;
         this.state.selectedTitanId = tid;
         this.onAction("ARENA_SELECT_TITAN", { titanId: tid });
@@ -268,13 +268,13 @@ export class ArenaPvPHUD {
       });
     });
     wrap.querySelector("[data-toggle-role]")?.addEventListener("click", () => {
-      this.audio?.playSFX?.("ui_tap");
+      this.audio?.playSFX?.("ui_tab_switch");
       this.state.playerRole = this.state.playerRole === "TITAN" ? "KNIGHT" : "TITAN";
       this.onAction("ARENA_SWITCH_ROLE", { role: this.state.playerRole });
       this._render();
     });
     wrap.querySelector("[data-start-round]")?.addEventListener("click", () => {
-      this.audio?.playSFX?.("ui_equip");
+      this.audio?.playSFX?.("ui_engage_duel");
       this.onAction("ARENA_START_ROUND", { role: this.state.playerRole, titanId: this.state.selectedTitanId });
     });
 
@@ -344,6 +344,11 @@ export class ArenaPvPHUD {
     rail.querySelector("[data-titan-slider]")?.addEventListener("input", (e) => {
       const val = Number(e.target.value);
       s.speedPowerSlider = val;
+      const now = Date.now();
+      if (now - (this._lastSliderTickMs || 0) >= 75) {
+        this._lastSliderTickMs = now;
+        this.audio?.playSFX?.("ui_card_select", { volume: 0.45 });
+      }
       this.onAction("TITAN_SET_SPEED_POWER", { value: val });
     });
 
@@ -388,7 +393,7 @@ export class ArenaPvPHUD {
         const now = Date.now();
         if (now - this._lastSkullTapMs < 120) return;
         this._lastSkullTapMs = now;
-        this.audio?.playSFX?.("ui_equip");
+        this.audio?.playSFX?.("ui_stat_upgrade");
         this.onAction("TITAN_TAP_FURY_SKULL", { skullId: sk.id });
       };
       skEl.addEventListener("pointerdown", tapSkull);

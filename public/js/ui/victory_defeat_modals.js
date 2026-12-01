@@ -211,7 +211,7 @@ export class VictoryDefeatModals {
         ? `LEVEL UP! (+2 SKILL PTS) — ALLOCATE (${d.unspentStatPoints || 2})`
         : `ALLOCATE SKILL POINTS (${d.unspentStatPoints})`;
       lvBtn.addEventListener("click", () => {
-        this.audio?.playSFX?.("ui_equip");
+        this.audio?.playSFX?.("ui_stat_upgrade");
         this.hide();
         this.onAction("VICTORY_OPEN_STATS", {});
       });
@@ -219,7 +219,7 @@ export class VictoryDefeatModals {
     }
 
     backdrop.querySelector("[data-continue]")?.addEventListener("click", () => {
-      this.audio?.playSFX?.("ui_tap");
+      this.audio?.playSFX?.("ui_modal_close");
       this.hide();
       this.onAction("VICTORY_CONTINUE", {});
     });
@@ -259,7 +259,7 @@ export class VictoryDefeatModals {
       retryBtn.className = "ib-btn ib-btn-cyan";
       retryBtn.textContent = "RESTART BATTLE";
       retryBtn.addEventListener("click", () => {
-        this.audio?.playSFX?.("ui_tap");
+        this.audio?.playSFX?.("ui_engage_duel");
         this.hide();
         this.onAction("DEFEAT_RESTART_BATTLE", {});
       });
@@ -270,7 +270,7 @@ export class VictoryDefeatModals {
     nextBlBtn.className = "ib-btn ib-btn-gold";
     nextBlBtn.textContent = isPrologueTutorial ? "RESTART CASTLE" : "SAVE & NEXT BLOODLINE";
     nextBlBtn.addEventListener("click", () => {
-      this.audio?.playSFX?.("ui_equip");
+      this.audio?.playSFX?.("ui_modal_open");
       this.hide();
       this.onAction(isPrologueTutorial ? "PROLOGUE_ENTER_NEGATIVE_BLOODLINE" : "DEFEAT_NEXT_BLOODLINE", {});
     });
@@ -333,7 +333,7 @@ export class VictoryDefeatModals {
       <button class="ib-btn ${isNegative ? "ib-btn-crimson" : "ib-btn-gold"}" data-begin-bl style="margin-top:4px;">ENTER THE CITADEL &gt;</button>
     `;
     blackout.querySelector("[data-begin-bl]")?.addEventListener("click", () => {
-      this.audio?.playSFX?.("ui_equip");
+      this.audio?.playSFX?.("ui_engage_duel");
       this.hide();
       this.onAction("BLOODLINE_CARD_COMPLETE", { bloodline: blNum });
     });
@@ -365,7 +365,7 @@ export class VictoryDefeatModals {
       </div>
     `;
     joinNode.addEventListener("click", () => {
-      this.audio?.playSFX?.("ui_equip");
+      this.audio?.playSFX?.("ui_modal_open");
       this.hide();
       this.onAction("THRONE_CHOICE_JOIN", {});
     });
@@ -471,7 +471,7 @@ export class VictoryDefeatModals {
       </div>
     `;
     backdrop.querySelector("[data-cont-bl]")?.addEventListener("click", () => {
-      this.audio?.playSFX?.("ui_tap");
+      this.audio?.playSFX?.("ui_modal_close");
       this.hide();
       this.onAction("HOLOGRAM_PROCEED_NEXT_BLOODLINE", { endingId });
     });

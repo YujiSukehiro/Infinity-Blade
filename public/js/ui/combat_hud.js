@@ -795,7 +795,7 @@ const holdResetters = [];
 this._releaseAllHolds = () => {
 for (const reset of holdResetters) reset();
 };
-const bindHoldControl = (btn, { downAction, upAction, sfx = null, pan = 0, activeClass = "is-active" }) => {
+const bindHoldControl = (btn, { downAction, upAction, sfx = null, upSfx = null, pan = 0, activeClass = "is-active" }) => {
 let isHeld = false;
 let activePointerId = null;
 let activeTouchId = null;
@@ -859,6 +859,7 @@ return;
 }
 e?.preventDefault?.();
 if (!requireHeld) e?.stopPropagation?.();
+const wasHeld = isHeld;
 const pid = activePointerId;
 isHeld = false;
 activePointerId = null;
@@ -869,6 +870,7 @@ try {
 btn.releasePointerCapture?.(pid);
 } catch (_) {}
 }
+if (wasHeld && upSfx) this.audio?.playSFX?.(upSfx, { pan });
 this.onAction(upAction, {});
 };
 const onDirectRelease = (e) => releaseHold(e, { requireHeld: true });
@@ -915,6 +917,8 @@ activeClass: "is-active",
 bindHoldControl(this.nodes.shieldBtn, {
 downAction: "BLOCK_DOWN",
 upAction: "BLOCK_UP",
+sfx: "shield_raise",
+upSfx: "shield_release",
 activeClass: "is-blocking",
 });
 const triggerSuper = (e) => {
@@ -943,8 +947,8 @@ this.nodes.magicBtn.addEventListener("pointerdown", triggerMagic);
 this.nodes.magicBtn.addEventListener("click", triggerMagic);
 this.nodes.pauseBtn.addEventListener("click", (e) => {
 e.stopPropagation();
-this.audio?.playSFX?.("ui_tap");
 this.pauseModalOpen = !this.pauseModalOpen;
+this.audio?.playSFX?.(this.pauseModalOpen ? "ui_modal_open" : "ui_modal_close");
 this.onAction(this.pauseModalOpen ? "PAUSE_COMBAT" : "RESUME_COMBAT", {});
 this._syncDOM();
 });
@@ -1541,55 +1545,66 @@ modal.innerHTML = `
         </div>
       </div>
     `;
+const tickSliderFoley = () => {
+const now = Date.now();
+if (now - (this._lastSliderTickMs || 0) >= 75) {
+this._lastSliderTickMs = now;
+this.audio?.playSFX?.("ui_card_select", { volume: 0.45 });
+}
+};
 modal.querySelector("[data-opt-music]")?.addEventListener("input", (e) => {
 const v = Number(e.target.value);
 this.state.musicVolume = v;
 this.audio?.setMusicVolume?.(v);
+tickSliderFoley();
 this.onAction("SET_MUSIC_VOLUME", { value: v });
 });
 modal.querySelector("[data-opt-sfx]")?.addEventListener("input", (e) => {
 const v = Number(e.target.value);
 this.state.sfxVolume = v;
 this.audio?.setSFXVolume?.(v);
+tickSliderFoley();
 this.onAction("SET_SFX_VOLUME", { value: v });
 });
 modal.querySelector("[data-opt-dodge]")?.addEventListener("input", (e) => {
 const v = Number(e.target.value);
+tickSliderFoley();
 this.update({ dodgeScale: v });
 this.onAction("SET_DODGE_BUTTON_SCALE", { value: v });
 });
 modal.querySelector("[data-opt-coaching]")?.addEventListener("change", (e) => {
 const enabled = e?.target?.checked !== undefined ? Boolean(e.target.checked) : !this.state.coachingHintsEnabled;
+this.audio?.playSFX?.("ui_tab_switch");
 this.update({ coachingHintsEnabled: enabled });
 this.onAction("SET_COACHING_HINTS", { enabled });
 });
 modal.querySelector("[data-opt-colorblind]")?.addEventListener("change", (e) => {
 const colorblindMode = normalizeColorblindMode(e?.target?.value);
-this.audio?.playSFX?.("ui_tap");
+this.audio?.playSFX?.("ui_tab_switch");
 this.update({ colorblindMode });
 this.onAction("SET_ACCESSIBILITY_OPTIONS", { colorblindMode });
 });
 modal.querySelector("[data-opt-reduced-motion]")?.addEventListener("change", (e) => {
 const reducedMotionScale = normalizeReducedMotionScale(e?.target?.value, 1.0);
-this.audio?.playSFX?.("ui_tap");
+this.audio?.playSFX?.("ui_tab_switch");
 this.update({ reducedMotionScale });
 this.onAction("SET_ACCESSIBILITY_OPTIONS", { reducedMotionScale });
 });
 modal.querySelector("[data-opt-subtitle-size]")?.addEventListener("change", (e) => {
 const subtitleSize = normalizeSubtitleSize(e?.target?.value);
-this.audio?.playSFX?.("ui_tap");
+this.audio?.playSFX?.("ui_tab_switch");
 this.update({ subtitleSize });
 this.onAction("SET_ACCESSIBILITY_OPTIONS", { subtitleSize });
 });
 modal.querySelector("[data-resume]")?.addEventListener("click", () => {
 this.pauseModalOpen = false;
-this.audio?.playSFX?.("ui_tap");
+this.audio?.playSFX?.("ui_modal_close");
 this.onAction("RESUME_COMBAT", {});
 this._syncDOM();
 });
 modal.querySelector("[data-title]")?.addEventListener("click", () => {
 this.pauseModalOpen = false;
-this.audio?.playSFX?.("ui_tap");
+this.audio?.playSFX?.("ui_back");
 this.onAction("RETURN_TO_TITLE", {});
 });
 this.nodes.pauseHost.appendChild(modal);

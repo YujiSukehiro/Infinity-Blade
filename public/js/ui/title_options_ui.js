@@ -37,13 +37,13 @@ export function bindSaveBackupControls(containerEl, { onAction = () => {}, audio
 
   expBtn?.addEventListener("click", (e) => {
     e?.stopPropagation?.();
-    audio?.playSFX?.("ui_equip");
+    audio?.playSFX?.("ui_modal_close");
     onAction("EXPORT_SAVE_BACKUP", {});
   });
 
   impBtn?.addEventListener("click", (e) => {
     e?.stopPropagation?.();
-    audio?.playSFX?.("ui_tap");
+    audio?.playSFX?.("ui_modal_open");
     const directJson =
       e?.json ??
       e?.detail?.json ??
@@ -224,7 +224,7 @@ export function mountSaveSlotsModal(
     btn.setAttribute("aria-label", sl.label || `Save Slot ${slotNum}`);
     btn.textContent = sl.label || `Slot ${slotNum}`;
     btn.addEventListener("click", () => {
-      audio?.playSFX?.("ui_equip");
+      audio?.playSFX?.("ui_card_select");
       onSelectSlot(slotNum);
     });
     list.appendChild(btn);
@@ -243,7 +243,7 @@ export function mountSaveSlotsModal(
   closeBtn.setAttribute("aria-label", "Close Save Slots Dialog");
   closeBtn.textContent = "CLOSE";
   closeBtn.addEventListener("click", () => {
-    audio?.playSFX?.("ui_tap");
+    audio?.playSFX?.("ui_modal_close");
     onClose();
   });
   footer.append(backupRow, closeBtn);

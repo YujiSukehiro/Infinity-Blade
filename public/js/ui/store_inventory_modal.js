@@ -10,4 +10,5 @@ export {
   STORE_CATEGORIES,
   ELEMENT_BADGE_META,
   computeItemStatDeltas,
+  resolveEquipFoleyCue,
 } from "./character_store_ui.js";

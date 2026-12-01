@@ -3462,3 +3462,172 @@ test("Cycle 39: AgXToneMapping (0.90), soft-knee sun compression, clamped irradi
 
   renderer.dispose();
 });
+
+test("Cycle 40 WebAudioMixer v2: dry uiGain, 26ms pre-delay zoneConvolver IRs, 4ms Sekiro sidechain ducking, -3.5 dB combat ambience & 4-step round-robin", async () => {
+  const {
+    AMBIENCE_COMBAT_DUCK_GAIN,
+    SIDECHAIN_ATTACK_SEC,
+    SIDECHAIN_DUCK_GAIN,
+    SIDECHAIN_RELEASE_SEC,
+    WebAudioMixer,
+    ZONE_REVERB_PRESETS,
+    resolveEquipFoleyCue,
+  } = await import("../public/js/audio/webaudio_mixer.js");
+
+  const makeParam = (initVal = 1.0) => {
+    const events = [];
+    return {
+      value: initVal,
+      events,
+      cancelScheduledValues(t) { events.push(["cancel", t]); },
+      setValueAtTime(v, t) { this.value = v; events.push(["set", v, t]); },
+      linearRampToValueAtTime(v, t) { this.value = v; events.push(["linRamp", v, t]); },
+      setTargetAtTime(v, t, tc) { this.value = v; events.push(["target", v, t, tc]); },
+    };
+  };
+  const makeNode = (kind, extra = {}) => {
+    const connections = [];
+    return {
+      kind,
+      connections,
+      connect(dest) { connections.push(dest); return dest; },
+      disconnect() {},
+      ...extra,
+    };
+  };
+
+  const prevAudioCtx = globalThis.AudioContext;
+  class MockWebAudioContextV2 {
+    constructor() {
+      this.sampleRate = 44100;
+      this.currentTime = 2.5;
+      this.state = "running";
+      this.destination = makeNode("destination");
+    }
+    createGain() { return makeNode("gain", { gain: makeParam(1.0) }); }
+    createBiquadFilter() {
+      return makeNode("biquad", {
+        type: "lowpass",
+        frequency: makeParam(1000),
+        Q: makeParam(0.707),
+        gain: makeParam(0),
+      });
+    }
+    createDynamicsCompressor() {
+      return makeNode("compressor", {
+        threshold: makeParam(-24),
+        knee: makeParam(30),
+        ratio: makeParam(12),
+        attack: makeParam(0.003),
+        release: makeParam(0.25),
+      });
+    }
+    createConvolver() { return makeNode("convolver", { buffer: null }); }
+    createStereoPanner() { return makeNode("panner", { pan: makeParam(0) }); }
+    createBuffer(channels, length, sr) {
+      const chData = Array.from({ length: channels }, () => new Float32Array(length));
+      return {
+        numberOfChannels: channels,
+        length,
+        sampleRate: sr,
+        duration: length / sr,
+        getChannelData(c) { return chData[c]; },
+      };
+    }
+    createBufferSource() {
+      return makeNode("bufferSource", {
+        buffer: null,
+        loop: false,
+        playbackRate: makeParam(1.0),
+        start() {},
+        stop() {},
+      });
+    }
+    createOscillator() {
+      return makeNode("oscillator", {
+        type: "sine",
+        frequency: makeParam(220),
+        start() {},
+        stop() {},
+      });
+    }
+    async resume() { this.state = "running"; }
+  }
+
+  globalThis.AudioContext = MockWebAudioContextV2;
+  try {
+    const mixer = new WebAudioMixer({ musicVolume: 0.8, sfxVolume: 0.9, voVolume: 1.0 });
+    assert.ok(mixer.uiGain && mixer.sfxGain && mixer.zoneConvolver && mixer.sidechainDuckGain && mixer.masterCompressor);
+    // 1) uiGain routes 100% dry directly to masterCompressor (bypasses reverbSendGain & sidechainDuckGain)
+    assert.deepEqual(mixer.uiGain.connections, [mixer.masterCompressor]);
+    assert.ok(mixer.sfxGain.connections.includes(mixer.reverbSendGain));
+
+    // 2) All 3 zone reverb IRs have exact 26ms pre-delay silence followed by non-zero stereo early reflections
+    for (const zoneId of Object.keys(ZONE_REVERB_PRESETS)) {
+      const ir = mixer._getOrBuildReverbImpulse(zoneId);
+      const preSamples = Math.floor(44100 * 0.026);
+      assert.equal(ir.numberOfChannels, 2);
+      const ch0 = ir.getChannelData(0);
+      const ch1 = ir.getChannelData(1);
+      let preMax = 0;
+      for (let i = 0; i < preSamples; i++) preMax = Math.max(preMax, Math.abs(ch0[i]), Math.abs(ch1[i]));
+      assert.equal(preMax, 0, `${zoneId} must have strict 0.0 silence across 26ms pre-delay`);
+      let postEnergy = 0;
+      for (let i = preSamples; i < ch0.length; i++) postEnergy += ch0[i] * ch0[i] + ch1[i] * ch1[i];
+      assert.ok(postEnergy > 0.01, `${zoneId} reverb tail must have non-zero stereo energy`);
+    }
+
+    // 3) 4ms Sekiro Sonic Vacuum sidechain ducking on parry_perfect_ring & hit_ultra (0.52 dip, 165ms release)
+    const fakeBuf = mixer.ctx.createBuffer(2, 4410, 44100);
+    mixer.bufferCache.set("assets/audio/sfx/parry_perfect_ring.m4a", fakeBuf);
+    mixer.bufferCache.set("assets/audio/sfx/hit_ultra.m4a", fakeBuf);
+    mixer.bufferCache.set("assets/audio/sfx/ui_equip_weapon.m4a", fakeBuf);
+
+    const pprRes = await mixer.playSFX("parry_perfect_ring");
+    assert.equal(pprRes.synthesized, false);
+    assert.equal(pprRes.bus, "combat");
+    assert.equal(mixer.lastSidechainDuck?.cueId, "parry_perfect_ring");
+    assert.equal(mixer.lastSidechainDuck?.targetScalar, SIDECHAIN_DUCK_GAIN);
+    assert.equal(mixer.lastSidechainDuck?.attackSec, SIDECHAIN_ATTACK_SEC);
+    assert.equal(mixer.lastSidechainDuck?.releaseSec, SIDECHAIN_RELEASE_SEC);
+    const duckEvents = mixer.sidechainDuckGain.gain.events;
+    assert.ok(duckEvents.some(([op, v, t]) => op === "linRamp" && Math.abs(v - 0.52) < 1e-6 && Math.abs(t - 2.504) < 1e-6));
+
+    mixer.ctx.currentTime = 4.0;
+    await mixer.playSFX("hit_ultra");
+    assert.equal(mixer.lastSidechainDuck?.cueId, "hit_ultra");
+    assert.equal(mixer.lastSidechainDuck?.targetScalar, 0.52);
+
+    // 4) -3.5 dB (0.6683x) active combat ambience attenuation
+    const expMix = mixer.setCombatMixState(false);
+    const cmbMix = mixer.setCombatMixState(true);
+    assert.equal(cmbMix.ambienceDuckDb, -3.5);
+    assert.ok(
+      Math.abs(cmbMix.effectiveAmbienceGain / expMix.effectiveAmbienceGain - AMBIENCE_COMBAT_DUCK_GAIN) < 1e-4
+    );
+
+    // 5) Slot-specific equip foley & 4-step anti-machine-gun round-robin variation
+    assert.equal(resolveEquipFoleyCue("weapon"), "ui_equip_weapon");
+    assert.equal(resolveEquipFoleyCue("shield"), "ui_equip_shield");
+    assert.equal(resolveEquipFoleyCue("armor"), "ui_equip_armor");
+    assert.equal(resolveEquipFoleyCue("helmet"), "ui_equip_armor");
+    assert.equal(resolveEquipFoleyCue("ring"), "ui_equip_ring");
+
+    const rrSteps = [];
+    const tilts = [];
+    const rates = [];
+    for (let i = 0; i < 4; i++) {
+      const r = await mixer.playSFX("ui_equip_weapon");
+      assert.equal(r.bus, "ui");
+      assert.equal(r.synthesized, false);
+      rrSteps.push(r.rrStep);
+      tilts.push(r.shelfTiltDb);
+      rates.push(r.rate);
+    }
+    assert.deepEqual(rrSteps, [0, 1, 2, 3]);
+    assert.equal(new Set(tilts).size, 4, "4-step round-robin must apply 4 distinct high-shelf tilts");
+    assert.ok(new Set(rates.map((x) => x.toFixed(4))).size >= 3, "Consecutive UI cues must vary playbackRate");
+  } finally {
+    globalThis.AudioContext = prevAudioCtx;
+  }
+});

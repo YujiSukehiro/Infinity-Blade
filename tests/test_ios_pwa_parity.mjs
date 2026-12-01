@@ -164,7 +164,7 @@ test('3. sw.js CORE_SHELL_ASSETS & Full public/ Tree Coverage (156 Icons, 22 Are
   assert.equal(arenas.length, 22, 'Expected all 22 Citadel & Coliseum arena .glb stages');
   assert.equal(titans.length, 28, 'Expected all 28 bespoke Titan .glb models');
   assert.equal(sirisArmors.length, 9, 'Expected all 9 Siris armor .glb rigs');
-  assert.ok(audioTracks.length >= 81, 'Expected >= 81 .m4a VO/SFX/Music/Vocal audio tracks');
+  assert.ok(audioTracks.length >= 113, `Expected >= 113 .m4a VO/SFX/Music/Vocal audio tracks, got ${audioTracks.length}`);
 });
 
 test('4. Live sw.js Execution: Install Pre-Cache, Stale Purge, Network-First Dev/Offline Fallback & iOS HTTP 206 Range Slicing', async () => {
@@ -1002,11 +1002,11 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.match(lanServerSrc, /\/__ib_telemetry\/latest/, 'serve_https_lan.py must expose /__ib_telemetry/latest');
 
   const swSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
-  assert.match(swSrc, /infinity-blade-ib1-pwa-v40/, 'sw.js must bump cache version to v40 for subpath-safe GitHub Pages & delta-update IDB pipeline');
-  assert.match(swSrc, /"infinity-blade-ib1-pwa-v39"/, 'sw.js LEGACY_CACHE_NAMES must retain v39');
+  assert.match(swSrc, /infinity-blade-ib1-pwa-v41/, 'sw.js must bump cache version to v41 for subpath-safe GitHub Pages & delta-update IDB pipeline');
+  assert.match(swSrc, /"infinity-blade-ib1-pwa-v40"/, 'sw.js LEGACY_CACHE_NAMES must retain v40');
 });
 
-test('10. Cycle 39 Unified sw.js v40 + IndexedDB v2 Pipeline, Zero-Pinned-Blob Store, 1600ms/500ms Hanging-Socket Abort & HTTPS/?sw=1 Bootstrap Gate', async () => {
+test('10. Cycle 40 Unified sw.js v41 + IndexedDB v2 Pipeline, Zero-Pinned-Blob Store, 1600ms/500ms Hanging-Socket Abort & HTTPS/?sw=1 Bootstrap Gate', async () => {
   const swSource = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
   const htmlSource = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
   const origin = 'https://127.0.0.1:8443';
@@ -1284,7 +1284,7 @@ test('10. Cycle 39 Unified sw.js v40 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   const activateWait = [];
   swListeners.get('activate')({ waitUntil: (p) => activateWait.push(p) });
   await Promise.all(activateWait);
-  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v40'), true, 'sw.js must open infinity-blade-ib1-pwa-v40 cache');
+  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v41'), true, 'sw.js must open infinity-blade-ib1-pwa-v41 cache');
 
   const dispatchFetch = async (urlStr, init = {}) => {
     const { mode, ...rest } = init;
@@ -1571,7 +1571,7 @@ test('10. Cycle 39 Unified sw.js v40 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   const inlineScripts = [...htmlSource.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   assert.equal(inlineScripts.length, 1, 'Expected inline bootstrap script in public/index.html');
   const bootstrapScript = inlineScripts[0];
-  assert.match(bootstrapScript, /ib_sw_purged_v40/);
+  assert.match(bootstrapScript, /ib_sw_purged_v41/);
 
   const runIndexBootstrap = async (href, { isSecureContext = true, hadController = false } = {}) => {
     const loc = new URL(href);
@@ -1657,12 +1657,12 @@ test('10. Cycle 39 Unified sw.js v40 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   });
   assert.equal(httpSw1.unregisteredCount, 0);
 
-  // c) http://127.0.0.1:8090/ (plain HTTP without ?sw=1) -> purges SW & reloads once under ib_sw_purged_v40!
+  // c) http://127.0.0.1:8090/ (plain HTTP without ?sw=1) -> purges SW & reloads once under ib_sw_purged_v41!
   const plainHttpLocal = await runIndexBootstrap('http://127.0.0.1:8090/', { isSecureContext: true, hadController: true });
   assert.equal(plainHttpLocal.registeredArgs, null);
   assert.equal(plainHttpLocal.unregisteredCount, 1);
   assert.equal(plainHttpLocal.reloaded, true);
-  assert.equal(plainHttpLocal.sessionMap.get('ib_sw_purged_v40'), '1');
+  assert.equal(plainHttpLocal.sessionMap.get('ib_sw_purged_v41'), '1');
 
   // d) https://127.0.0.1:8443/?nosw=1 -> purges SW!
   const httpsNoSw = await runIndexBootstrap('https://127.0.0.1:8443/?nosw=1', { isSecureContext: true });

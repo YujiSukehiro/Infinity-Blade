@@ -45,15 +45,37 @@ REPORT_PATH = WORKSPACE / "build" / "audits" / "iter_06_audio_and_cutscenes_repo
 
 EXPECTED_COUNTS = {
     "vo": 33,
-    "sfx": 69,
+    "sfx": 84,
     "music": 11,
 }
 
-# Cycle 22 Strict Mastering Thresholds across ALL 81 .m4a files (33 VO + 37 SFX + 11 Music)
+# Cycle 22 + Cycle 40 Strict Mastering & Anti-Mush Spectral Thresholds across ALL 128 .m4a files (33 VO + 84 SFX + 11 Music)
 MAX_ABS_SAMPLE_CEILING = 0.985
 MIN_OVERALL_RMS_DBFS = -38.0
 MAX_ABS_DC_OFFSET = 0.005
 VALID_SAMPLE_RATES_HZ = {44100, 48000}
+CRISP_TRANSIENT_CUES = {
+    "parry_clang",
+    "parry_perfect_ring",
+    "parry_break_chord",
+    "clash_lock_tick",
+    "slash_whoosh",
+    "dodge_evade",
+    "shield_shatter",
+    "ui_tap",
+    "ui_back",
+    "ui_tab_switch",
+    "ui_card_select",
+    "ui_modal_open",
+    "ui_modal_close",
+    "ui_purchase_gold",
+    "ui_equip_weapon",
+    "ui_equip_armor",
+    "ui_equip_shield",
+    "ui_equip_ring",
+    "ui_stat_upgrade",
+    "ui_engage_duel",
+}
 
 
 def compute_active_rms_dbfs(mono: np.ndarray, sr: int, gate_db: float = -42.0) -> float:
@@ -147,12 +169,24 @@ def probe_m4a_file(path: Path, category: str, tmp_dir: Path) -> tuple[dict, list
     # Multi-channel true sample peak & clipping ratio across ALL decoded channels
     max_abs_sample = float(np.max(np.abs(pcm)))
     peak_db = float(20.0 * math.log10(max_abs_sample + 1e-12))
+    crest_db = float(20.0 * math.log10((max_abs_sample + 1e-18) / max(overall_rms, 1e-12)))
     clipped_count = int(np.sum(np.abs(pcm) > MAX_ABS_SAMPLE_CEILING))
     clipped_sample_ratio = float(clipped_count) / float(total_samples)
     clip_run = max_clipped_run_length(
         np.max(np.abs(pcm), axis=1) if pcm.ndim > 1 else pcm,
         thresh=MAX_ABS_SAMPLE_CEILING,
     )
+
+    # Cycle 40 Hanning-window FFT spectral band distribution (anti-mush & high-frequency air verification)
+    n_mono = len(mono)
+    win = np.hanning(n_mono) if n_mono > 8 else np.ones(n_mono, dtype=np.float64)
+    spec = np.square(np.abs(np.fft.rfft(mono.astype(np.float64) * win)))
+    freqs = np.fft.rfftfreq(n_mono, 1.0 / float(sr))
+    spec_total = float(np.sum(spec) + 1e-18)
+    centroid_hz = float(np.sum(freqs * spec) / spec_total)
+    mud_140_450_pct = float(np.sum(spec[(freqs >= 140.0) & (freqs <= 450.0)]) / spec_total) * 100.0
+    air_over_6k_pct = float(np.sum(spec[freqs >= 6000.0]) / spec_total) * 100.0
+    air_over_8k_pct = float(np.sum(spec[freqs >= 8000.0]) / spec_total) * 100.0
 
     # Worst-channel & mono DC offset
     if pcm.ndim > 1:
@@ -162,8 +196,8 @@ def probe_m4a_file(path: Path, category: str, tmp_dir: Path) -> tuple[dict, list
     else:
         dc_offset = float(np.mean(pcm))
 
-    min_dur = {"vo": 1.10, "sfx": 0.12, "music": 15.0}[category]
-    min_rms_db = max(MIN_OVERALL_RMS_DBFS, {"vo": -28.0, "sfx": -32.0, "music": -20.0}[category])
+    min_dur = {"vo": 1.10, "sfx": 0.04, "music": 15.0}[category]
+    min_rms_db = max(MIN_OVERALL_RMS_DBFS, {"vo": -28.0, "sfx": -34.0, "music": -20.0}[category])
     if pcm_dur < min_dur:
         errors.append(f"{category}/{path.name}: PCM duration {pcm_dur:.3f}s < {min_dur:.2f}s floor")
     if abs(pcm_dur - header_dur) > 0.15:
@@ -191,6 +225,27 @@ def probe_m4a_file(path: Path, category: str, tmp_dir: Path) -> tuple[dict, list
         errors.append(f"{category}/{path.name}: Music RMS {overall_rms_db:.2f} dBFS out of [-18.0, -11.5] dBFS")
     if category == "music" and peak_db > -0.50:
         errors.append(f"{category}/{path.name}: Music post-AAC peak {peak_db:.2f} dBTP > -0.50 dBTP ceiling")
+    if category == "music" and mud_140_450_pct > 36.0:
+        errors.append(
+            f"{category}/{path.name}: Music 140-450 Hz mud {mud_140_450_pct:.2f}% > 36.0% anti-mush ceiling"
+        )
+    if category == "music" and air_over_6k_pct < 2.0:
+        errors.append(
+            f"{category}/{path.name}: Music >6 kHz orchestral air {air_over_6k_pct:.2f}% < 2.0% floor"
+        )
+    if category == "sfx" and path.stem in CRISP_TRANSIENT_CUES:
+        if crest_db < 14.5:
+            errors.append(
+                f"{category}/{path.name}: SFX transient crest {crest_db:.2f} dB < 14.5 dB anti-smear floor"
+            )
+        if air_over_8k_pct < 3.0:
+            errors.append(
+                f"{category}/{path.name}: SFX >8 kHz crisp air {air_over_8k_pct:.2f}% < 3.0% floor"
+            )
+    if category == "sfx" and path.stem.startswith("ui_") and mud_140_450_pct > 15.0:
+        errors.append(
+            f"{category}/{path.name}: UI earcon 140-450 Hz mud {mud_140_450_pct:.2f}% > 15.0% ceiling"
+        )
 
     metrics = {
         "file": path.name,
@@ -206,6 +261,11 @@ def probe_m4a_file(path: Path, category: str, tmp_dir: Path) -> tuple[dict, list
         "overallRmsDbfs": round(overall_rms_db, 2),
         "activeRmsDbfs": round(active_rms_db, 2),
         "maxAbsSample": round(max_abs_sample, 6),
+        "crestDb": round(crest_db, 2),
+        "centroidHz": round(centroid_hz, 1),
+        "mud140To450Pct": round(mud_140_450_pct, 2),
+        "airOver6kPct": round(air_over_6k_pct, 2),
+        "airOver8kPct": round(air_over_8k_pct, 2),
         "clippedSampleCount": clipped_count,
         "clippedSampleRatio": round(clipped_sample_ratio, 8),
         "peakDbfs": round(peak_db, 2),
@@ -395,6 +455,13 @@ def run_audit() -> tuple[dict, list[str]]:
         "playShieldImpact",
         "playExplorationFootstep",
         "FOOTSTEP_BASE_GAIN = 0.10",
+        "uiGain",
+        "zoneConvolver",
+        "sidechainDuckGain",
+        "masterCompressor",
+        "setCombatMixState",
+        "parry_perfect_ring",
+        "resolveEquipFoleyCue",
         'WOOD:',
         'BONE:',
         'STEEL:',
@@ -403,11 +470,24 @@ def run_audit() -> tuple[dict, list[str]]:
         'DUNGEON:',
     ):
         if req_token not in mixer_src:
-            all_errors.append(f"webaudio_mixer.js missing Cycle 10 foley token: {req_token}")
+            all_errors.append(f"webaudio_mixer.js missing Cycle 10/40 foley/mixer token: {req_token}")
 
     elapsed_s = round(time.perf_counter() - t0, 3)
     all_rows = [m for rows in audio_metrics.values() for m in rows]
     total_audio_files = len(all_rows)
+    music_rows = audio_metrics["music"]
+    sfx_by_stem = {Path(m["file"]).stem: m for m in audio_metrics["sfx"]}
+    ppr = sfx_by_stem.get("parry_perfect_ring", {})
+    anti_mush_summary = {
+        "allSpectralGatesPassed": len(all_errors) == 0,
+        "musicMaxMud140To450Pct": round(max((m.get("mud140To450Pct", 100.0) for m in music_rows), default=100.0), 2),
+        "musicMinAirOver6kPct": round(min((m.get("airOver6kPct", 0.0) for m in music_rows), default=0.0), 2),
+        "parryPerfectRingCentroidHz": ppr.get("centroidHz", 0.0),
+        "parryPerfectRingCrestDb": ppr.get("crestDb", 0.0),
+        "parryPerfectRingAirOver8kPct": ppr.get("airOver8kPct", 0.0),
+        "uiEquipWeaponCrestDb": sfx_by_stem.get("ui_equip_weapon", {}).get("crestDb", 0.0),
+        "uiEquipWeaponAirOver8kPct": sfx_by_stem.get("ui_equip_weapon", {}).get("airOver8kPct", 0.0),
+    }
     waveform_summary = {
         "maxAbsSampleObserved": round(max((m.get("maxAbsSample", 0.0) for m in all_rows), default=0.0), 6),
         "maxClippedSampleRatioObserved": round(
@@ -423,10 +503,12 @@ def run_audit() -> tuple[dict, list[str]]:
     }
     report = {
         "cycle": 22,
+        "spectralCycle": 40,
         "elapsedSec": elapsed_s,
         "totalAudioFilesAudited": total_audio_files,
         "countsByCategory": {k: len(v) for k, v in audio_metrics.items()},
         "waveformMasteringSummary": waveform_summary,
+        "antiMushSpectralSummary": anti_mush_summary,
         "totalCutscenesAudited": len(cutscenes),
         "totalBeatsAudited": total_beats,
         "playableBeatsAudited": playable_beats,

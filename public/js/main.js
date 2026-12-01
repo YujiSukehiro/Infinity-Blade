@@ -4,7 +4,7 @@ import { CAMERA_STATES, CameraChoreographer } from './engine/camera_rails.js';
 import { InfinityBladeRenderer } from './engine/renderer_pbr.js';
 import { deviceAssetStore } from './engine/device_asset_store.js';
 import { UIManager, UI_SCREENS } from './ui/ui_manager.js';
-import { WebAudioMixer, resolveIB1MusicTrack } from './audio/webaudio_mixer.js';
+import { WebAudioMixer, resolveIB1MusicTrack, resolveEquipFoleyCue } from './audio/webaudio_mixer.js';
 import {
  ALL_ITEMS,
  ITEMS_BY_ID,
@@ -2059,13 +2059,13 @@ export class InfinityBladeGame {
   if (mode === 'UNSHEATHE') {
    this._setKnightGearStowedOnBack(siris, false, { smoothTransferSec: transferSec });
    this.renderer?.vfx?.clearTrail?.('player_sword');
-   this.audio.playSFX('ui_equip');
+   this.audio.playSFX('ui_equip_weapon');
    this.audio.playSFX('slash_whoosh', { weaponId: this.slot.equipped?.weapon || 'wpn_01' });
    this._storeTrailRemainSec = Math.max(this._storeTrailRemainSec, 0.38);
    this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.22);
   } else if (mode === 'SHEATHE') {
    this._setKnightGearStowedOnBack(siris, true, { smoothTransferSec: transferSec });
-   this.audio.playSFX('ui_equip');
+   this.audio.playSFX('ui_equip_weapon', { pitchScale: 0.92, volume: 0.85 });
   }
  }
  _flushPendingVictoryModal() {
@@ -4391,6 +4391,7 @@ export class InfinityBladeGame {
    }
    case 'PERFECT_PARRY': {
     this._perfectParryRumbleBattleTime = evt.battleTimeSec ?? -1;
+    this.audio?.playSFX?.('parry_perfect_ring', { weaponId: wpnId });
     this.gamepad?.triggerRumble?.('PERFECT_PARRY', 1.0);
     break;
    }
@@ -4532,6 +4533,10 @@ export class InfinityBladeGame {
      });
     } else if (b.includes('Parry Break')) {
      tone = 'gold';
+     this.audio?.playSFX?.('parry_perfect_ring', {
+      pitchScale: wpnWeightBanner.sfxPitchScale,
+      weaponId: wpnId,
+     });
      this.audio.playSFX('parry_break_chord', {
       pitchScale: wpnWeightBanner.sfxPitchScale,
       weaponId: wpnId,
@@ -4754,6 +4759,10 @@ export class InfinityBladeGame {
       'riposte',
       { subAlert: true }
      );
+     this.audio?.playSFX?.('parry_perfect_ring', {
+      pitchScale: 1.04 * (wpnWeight.sfxPitchScale ?? 1.0),
+      weaponId: wpnId,
+     });
      this.audio.playSFX('parry_break_chord', {
       pitchScale: 1.08 * (wpnWeight.sfxPitchScale ?? 1.0),
       weaponId: wpnId,
@@ -5638,7 +5647,7 @@ export class InfinityBladeGame {
   this._syncExplorationHUD();
   this.ui?.showScreen(UI_SCREENS.EXPLORATION, { nodeId });
  }
- async _applyStorePortraitFraming(equippedOverride = null, { changedSlot = null } = {}) {
+ async _applyStorePortraitFraming(equippedOverride = null, { changedSlot = null, suppressEquipSfx = false } = {}) {
   this._pendingGearTransfer = null;
   const useDedicatedStoreState = Boolean(CAMERA_STATES.STORE_PORTRAIT);
   const portraitPos = useDedicatedStoreState ? [0, 8.0, 0] : [0.33, 8.0, 0];
@@ -5754,7 +5763,7 @@ export class InfinityBladeGame {
      restart: true,
      crossFade: 0.10,
     });
-    this.audio.playSFX('ui_equip');
+    if (!suppressEquipSfx) this.audio.playSFX(resolveEquipFoleyCue('armor'));
    } else if (detectedSlot === 'helmet') {
     playBestClip(siris, ['Equip_Helm_Check', 'Intro_Taunt', 'Idle_Store_Portrait'], {
      loop: false,
@@ -5762,6 +5771,7 @@ export class InfinityBladeGame {
      restart: true,
      crossFade: 0.10,
     });
+    if (!suppressEquipSfx) this.audio.playSFX(resolveEquipFoleyCue('helmet'));
    } else if (detectedSlot === 'ring') {
     playBestClip(siris, ['Equip_Ring_Check', 'Magic_Cast_Rune', 'Idle_Store_Portrait'], {
      loop: false,
@@ -5819,7 +5829,7 @@ export class InfinityBladeGame {
    this.renderer?.camera?.update?.(0.001);
   }
   if (playSfx) {
-   this.audio?.playSFX?.('ui_tap');
+   this.audio?.playSFX?.('ui_tab_switch');
   }
   if (this.ui?.characterStoreUI?.state) {
    this.ui.characterStoreUI.state.storeZoomMode = nextMode;
@@ -5962,12 +5972,12 @@ export class InfinityBladeGame {
   `;
   const closeBtn = backdrop.querySelector('[data-ach-close]');
   closeBtn?.addEventListener('click', () => {
-   this.audio?.playSFX?.('ui_tap');
+   this.audio?.playSFX?.('ui_modal_close');
    this._closeAchievementsModal();
   });
   backdrop.addEventListener('click', (e) => {
    if (e.target === backdrop) {
-    this.audio?.playSFX?.('ui_tap');
+    this.audio?.playSFX?.('ui_modal_close');
     this._closeAchievementsModal();
    }
   });
@@ -6804,7 +6814,8 @@ export class InfinityBladeGame {
       }
       this.syncEquippedWeaponTrail();
       this._persist();
-      await this._applyStorePortraitFraming(null, { changedSlot: slotKey });
+      if (!this.ui) this.audio?.playSFX?.('ui_purchase_gold');
+      await this._applyStorePortraitFraming(null, { changedSlot: slotKey, suppressEquipSfx: true });
       this._syncCharacterStoreUI();
      }
      break;
@@ -6813,6 +6824,7 @@ export class InfinityBladeGame {
      syncSaveSlotState(this.slot);
      const res = sellInventoryItem(this.slot, payload.itemId);
      if (res.ok) {
+      if (!this.ui) this.audio?.playSFX?.('ui_purchase_gold');
       this.syncEquippedWeaponTrail();
       this._persist();
       await this._applyStorePortraitFraming(null);
@@ -6826,10 +6838,11 @@ export class InfinityBladeGame {
      const slotKey = itemSpec?.slot || itemSpec?.category || payload.category || null;
      const res = equipItem(this.slot, payload.itemId, { fullHealOnArmorChange: false });
      if (res.ok) {
+      if (!this.ui) this.audio?.playSFX?.(resolveEquipFoleyCue(slotKey));
       this.syncEquippedWeaponTrail();
       this._persist();
       if (this.phase === 'STORE') {
-       await this._applyStorePortraitFraming(null, { changedSlot: slotKey });
+       await this._applyStorePortraitFraming(null, { changedSlot: slotKey, suppressEquipSfx: true });
        this._syncCharacterStoreUI();
       }
      }
@@ -6839,6 +6852,7 @@ export class InfinityBladeGame {
      syncSaveSlotState(this.slot);
      const res = masterItemWithGold(this.slot, payload.itemId);
      if (res.ok) {
+      if (!this.ui) this.audio?.playSFX?.('ui_mastered');
       if (this.survivorSession && res.levelUpSummary.fullHealTriggered) {
        this.survivorSession.persistentHP = res.levelUpSummary.maxHP;
       }
@@ -6851,6 +6865,7 @@ export class InfinityBladeGame {
      syncSaveSlotState(this.slot);
      const res = allocateSkillPoint(this.slot, payload.stat, 1);
      if (res.ok) {
+      if (!this.ui) this.audio?.playSFX?.('ui_stat_upgrade');
       if (this.survivorSession && payload.stat === 'health') {
        this.survivorSession.applyMaxHPUpgradeDelta(res.totals.maxHP, false);
       }
@@ -7238,7 +7253,7 @@ export class InfinityBladeGame {
       return;
      }
      this.combatPaused = !this.combatPaused;
-     this.audio?.playSFX?.('ui_tap');
+     this.audio?.playSFX?.(this.combatPaused ? 'ui_modal_open' : 'ui_modal_close');
      if (this.ui?.combatHUD) {
       this.ui.combatHUD.pauseModalOpen = this.combatPaused;
       this.ui.combatHUD._syncDOM?.();
@@ -7962,7 +7977,7 @@ export class InfinityBladeGame {
      this.openCharacterStore({ returnScreen: UI_SCREENS.EXPLORATION });
     } else if ((this.phase === 'COMBAT' || this.phase === 'ARENA_PVP') && this.combatFSM) {
      this.combatPaused = !this.combatPaused;
-     this.audio?.playSFX?.('ui_tap');
+     this.audio?.playSFX?.(this.combatPaused ? 'ui_modal_open' : 'ui_modal_close');
      if (this.ui?.combatHUD) {
       this.ui.combatHUD.pauseModalOpen = this.combatPaused;
       this.ui.combatHUD._syncDOM?.();

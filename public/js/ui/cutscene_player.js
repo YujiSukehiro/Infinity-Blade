@@ -159,7 +159,7 @@ export class CutscenePlayer {
       if (this.mode !== "CUTSCENE" || !this.el || this.el.classList.contains("is-hidden")) return;
       if (e.code === "Space" || e.key === " ") {
         e.preventDefault?.();
-        this.audio?.playSFX?.("ui_tap");
+        this.audio?.playSFX?.("ui_card_select");
         this.advanceBeat();
       }
     };
@@ -234,7 +234,7 @@ export class CutscenePlayer {
     ffBtn.setAttribute("data-credits-ff", "true");
     ffBtn.textContent = "2x FAST-FORWARD";
     ffBtn.addEventListener("click", () => {
-      this.audio?.playSFX?.("ui_tap");
+      this.audio?.playSFX?.("ui_tab_switch");
       this.creditsSpeed = this.creditsSpeed === 2 ? 1 : 2;
       const track = wrap.querySelector("[data-credits-track]");
       if (track) {
@@ -252,7 +252,7 @@ export class CutscenePlayer {
     contBtn.setAttribute("data-credits-continue", "true");
     contBtn.textContent = endingId === "ENDING_C" ? "PROCEED TO POST-GAME / NEWGAME+ >" : "CONTINUE BLOODLINE >";
     contBtn.addEventListener("click", () => {
-      this.audio?.playSFX?.("ui_equip");
+      this.audio?.playSFX?.("ui_engage_duel");
       this.hide();
       this.onAction("CREDITS_COMPLETE", { endingId });
     });
@@ -263,7 +263,7 @@ export class CutscenePlayer {
     titleBtn.setAttribute("data-credits-title", "true");
     titleBtn.textContent = "RETURN TO TITLE";
     titleBtn.addEventListener("click", () => {
-      this.audio?.playSFX?.("ui_tap");
+      this.audio?.playSFX?.("ui_back");
       this.hide();
       this.onAction("CREDITS_RETURN_TO_TITLE", { endingId });
       this.onAction("RETURN_TO_TITLE", { from: "CREDITS", endingId });
@@ -429,7 +429,7 @@ export class CutscenePlayer {
     nextBtn.textContent = "Tap/Space Next";
     nextBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      this.audio?.playSFX?.("ui_tap");
+      this.audio?.playSFX?.("ui_card_select");
       this.advanceBeat();
     });
 
@@ -458,7 +458,7 @@ export class CutscenePlayer {
       if (this._holdTimer) clearTimeout(this._holdTimer);
       this._holdTimer = setTimeout(() => {
         this._holdTimer = null;
-        this.audio?.playSFX?.("ui_tap");
+        this.audio?.playSFX?.("ui_modal_close");
         this._finishScene(true);
       }, 420);
     });
@@ -467,7 +467,7 @@ export class CutscenePlayer {
     ffBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       clearHold();
-      this.audio?.playSFX?.("ui_tap");
+      this.audio?.playSFX?.("ui_modal_close");
       this._finishScene(true);
     });
     this._ffBtn = ffBtn;

@@ -97,6 +97,7 @@ export class TitleScreen {
       `;
       splash.addEventListener("pointerdown", () => {
         this.audio?.unlockAudio?.();
+        this.audio?.playSFX?.("ui_tap");
         this.splashDone = true;
         this._clearSplashTimers();
         this._render();
@@ -117,7 +118,7 @@ export class TitleScreen {
     achBtn.textContent = `ACHIEVEMENTS (${this.state.unlockedAchievementCount}/${this.state.totalAchievements})`;
     achBtn.addEventListener("click", () => {
       this.audio?.unlockAudio?.();
-      this.audio?.playSFX?.("ui_tap");
+      this.audio?.playSFX?.("ui_modal_open");
       this.onAction("OPEN_ACHIEVEMENTS", {});
     });
 
@@ -127,7 +128,7 @@ export class TitleScreen {
     slotBadge.textContent = `SLOT ${this.state.activeSlot}: BL ${this.state.bloodline}${ngTag} • LVL ${this.state.level}`;
     slotBadge.addEventListener("click", () => {
       this.audio?.unlockAudio?.();
-      this.audio?.playSFX?.("ui_tap");
+      this.audio?.playSFX?.("ui_card_select");
       this.onAction("CYCLE_SAVE_SLOT", {});
     });
 
@@ -177,7 +178,7 @@ export class TitleScreen {
       `;
       tapStart.addEventListener("click", () => {
         this.audio?.unlockAudio?.();
-        this.audio?.playSFX?.("ui_equip");
+        this.audio?.playSFX?.("ui_engage_duel");
         this.modeSelectExpanded = true;
         this._render();
       });
@@ -211,7 +212,7 @@ export class TitleScreen {
         b.innerHTML = `${m.svg}<span>${escapeHtml(m.label)}</span>`;
         b.addEventListener("click", () => {
           this.audio?.unlockAudio?.();
-          this.audio?.playSFX?.("ui_equip");
+          this.audio?.playSFX?.("ui_engage_duel");
           this.onAction(m.id, { slot: this.state.activeSlot });
         });
         modeBar.appendChild(b);
