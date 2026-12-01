@@ -10,11 +10,16 @@ SIRIS_HEAVY_ATTACK: "SIRIS_HEAVY_ATTACK",
 SIRIS_HIT: "SIRIS_HIT",
 });
 export const TITAN_VOCAL_ARCHETYPES = Object.freeze({
-GOD_KING: "GOD_KING",
-KNIGHT: "KNIGHT",
-BRUTE: "BRUTE",
+RAIDRIAR: "RAIDRIAR",
+DEATHLESS_KNIGHT: "DEATHLESS_KNIGHT",
+COLOSSUS_BRUTE: "COLOSSUS_BRUTE",
+FERAL_ASSASSIN: "FERAL_ASSASSIN",
+EXO_MECH: "EXO_MECH",
 MONSTER: "MONSTER",
-MECH: "MECH",
+GOD_KING: "RAIDRIAR",
+KNIGHT: "DEATHLESS_KNIGHT",
+BRUTE: "COLOSSUS_BRUTE",
+MECH: "EXO_MECH",
 });
 export const COMBAT_VOCAL_COOLDOWNS = Object.freeze({
 titanGruntSec: 1.15,
@@ -313,6 +318,36 @@ pitchVar: 0.05,
 priority: 0.92,
 defaultPan: -0.18,
 }),
+vox_assassin_atk_01: Object.freeze({
+id: "vox_assassin_atk_01",
+category: "titan_attack",
+archetype: TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN,
+isTaunt: false,
+baseGain: 0.89,
+pitchVar: 0.03,
+priority: 0.90,
+defaultPan: 0.14,
+}),
+vox_assassin_hit_01: Object.freeze({
+id: "vox_assassin_hit_01",
+category: "titan_hit",
+archetype: TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN,
+isTaunt: false,
+baseGain: 0.90,
+pitchVar: 0.03,
+priority: 0.91,
+defaultPan: 0.14,
+}),
+vox_mech_hit_01: Object.freeze({
+id: "vox_mech_hit_01",
+category: "titan_hit",
+archetype: TITAN_VOCAL_ARCHETYPES.EXO_MECH,
+isTaunt: false,
+baseGain: 0.92,
+pitchVar: 0.03,
+priority: 0.92,
+defaultPan: 0.14,
+}),
 });
 export const HEAVY_FOLEY_CUES = Object.freeze({
 shield_block_steel: Object.freeze({ pitchVar: 0.05, priority: 0.94, kind: "block", bus: "combat", sidechainDb: 0 }),
@@ -321,7 +356,6 @@ footstep_stone: Object.freeze({ pitchVar: 0.06, priority: 0.72, kind: "footstep_
 footstep_wood: Object.freeze({ pitchVar: 0.06, priority: 0.72, kind: "footstep_wood", bus: "world", sidechainDb: 0 }),
 });
 const MONSTER_TITAN_IDS = new Set([
-"titan_09",
 "titan_14",
 "titan_15",
 "titan_22",
@@ -337,25 +371,37 @@ const BRUTE_WARLORD_TITAN_IDS = new Set([
 "titan_16",
 "titan_18",
 ]);
+const ASSASSIN_TITAN_IDS = new Set([
+"titan_02",
+"titan_06",
+"titan_19",
+"titan_20",
+"titan_21",
+]);
 const MECH_TITAN_IDS = new Set([
+"titan_09",
 "titan_26",
 "titan_27",
 "titan_28",
 ]);
-export function resolveTitanVocalArchetype({ titanId = null, rigClass = null, archetype = null } = {}) {
+export function resolveTitanVocalArchetype({ titanId = null, rigClass = null, name = null, archetype = null } = {}) {
 if (archetype && TITAN_VOCAL_ARCHETYPES[String(archetype).toUpperCase()]) {
 return TITAN_VOCAL_ARCHETYPES[String(archetype).toUpperCase()];
 }
 const tid = String(titanId || "").trim().toLowerCase();
 const rig = String(rigClass || "").trim().toUpperCase();
-if (tid === "titan_07") return TITAN_VOCAL_ARCHETYPES.GOD_KING;
-if (MECH_TITAN_IDS.has(tid) || rig === "RIG_E_MECH") return TITAN_VOCAL_ARCHETYPES.MECH;
+const nm = String(name || "").trim().toLowerCase();
+if (tid === "titan_07" || nm.includes("raidriar") || nm.includes("god king")) return TITAN_VOCAL_ARCHETYPES.RAIDRIAR;
+if (MECH_TITAN_IDS.has(tid) || rig === "RIG_E_MECH" || /\b(mech|golem|automaton)\b/.test(nm)) return TITAN_VOCAL_ARCHETYPES.EXO_MECH;
+if (ASSASSIN_TITAN_IDS.has(tid) || rig === "RIG_C_DUAL" || /(kuero|lizardman|sorok|archer|queen|assassin|jester|rogue)/.test(nm)) {
+return TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN;
+}
 if (MONSTER_TITAN_IDS.has(tid) || rig === "RIG_D_GIANT") return TITAN_VOCAL_ARCHETYPES.MONSTER;
-if (BRUTE_WARLORD_TITAN_IDS.has(tid) || rig === "RIG_B_BRUTE") return TITAN_VOCAL_ARCHETYPES.BRUTE;
-return TITAN_VOCAL_ARCHETYPES.KNIGHT;
+if (BRUTE_WARLORD_TITAN_IDS.has(tid) || rig === "RIG_B_BRUTE" || /(brute|colossus|gortoel)/.test(nm)) return TITAN_VOCAL_ARCHETYPES.COLOSSUS_BRUTE;
+return TITAN_VOCAL_ARCHETYPES.DEATHLESS_KNIGHT;
 }
 const ARCHETYPE_CUE_POOLS = Object.freeze({
-[TITAN_VOCAL_ARCHETYPES.GOD_KING]: Object.freeze({
+[TITAN_VOCAL_ARCHETYPES.RAIDRIAR]: Object.freeze({
 taunt: ["vox_taunt_raidriar_01", "vox_taunt_raidriar_02", "vox_taunt_raidriar_03", "vox_taunt_raidriar_04"],
 attack: ["vox_raidriar_atk_01", "vox_raidriar_atk_02", "vox_knight_atk_03"],
 heavyAttack: ["vox_raidriar_atk_02", "vox_raidriar_atk_01"],
@@ -363,7 +409,7 @@ hit: ["vox_titan_hit_03", "vox_titan_hit_02"],
 stagger: ["vox_titan_stagger_01", "vox_titan_hit_03"],
 pitchBase: 0.98,
 }),
-[TITAN_VOCAL_ARCHETYPES.KNIGHT]: Object.freeze({
+[TITAN_VOCAL_ARCHETYPES.DEATHLESS_KNIGHT]: Object.freeze({
 taunt: ["vox_taunt_knight_01", "vox_taunt_knight_02", "vox_taunt_knight_03", "vox_taunt_knight_04"],
 attack: ["vox_knight_atk_01", "vox_knight_atk_02", "vox_knight_atk_03"],
 heavyAttack: ["vox_knight_atk_03", "vox_knight_atk_02"],
@@ -371,7 +417,15 @@ hit: ["vox_titan_hit_01", "vox_titan_hit_02", "vox_titan_hit_03"],
 stagger: ["vox_titan_stagger_01", "vox_titan_hit_02"],
 pitchBase: 1.0,
 }),
-[TITAN_VOCAL_ARCHETYPES.BRUTE]: Object.freeze({
+[TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN]: Object.freeze({
+taunt: ["vox_taunt_knight_01", "vox_taunt_knight_02", "vox_assassin_atk_01"],
+attack: ["vox_assassin_atk_01", "vox_knight_atk_01", "vox_knight_atk_02"],
+heavyAttack: ["vox_assassin_atk_01", "vox_knight_atk_03"],
+hit: ["vox_assassin_hit_01", "vox_titan_hit_01"],
+stagger: ["vox_assassin_hit_01", "vox_titan_stagger_01"],
+pitchBase: 1.03,
+}),
+[TITAN_VOCAL_ARCHETYPES.COLOSSUS_BRUTE]: Object.freeze({
 taunt: ["vox_taunt_brute_01", "vox_taunt_brute_02", "vox_taunt_knight_04"],
 attack: ["vox_knight_atk_03", "vox_monster_roar_01", "vox_knight_atk_02"],
 heavyAttack: ["vox_monster_roar_01", "vox_monster_roar_02"],
@@ -387,12 +441,12 @@ hit: ["vox_monster_hit_01", "vox_monster_hit_02"],
 stagger: ["vox_monster_hit_02", "vox_monster_roar_02"],
 pitchBase: 0.88,
 }),
-[TITAN_VOCAL_ARCHETYPES.MECH]: Object.freeze({
+[TITAN_VOCAL_ARCHETYPES.EXO_MECH]: Object.freeze({
 taunt: ["vox_mech_atk_01", "vox_monster_roar_02"],
 attack: ["vox_mech_atk_01", "vox_monster_roar_01"],
 heavyAttack: ["vox_mech_atk_01", "vox_monster_roar_02"],
-hit: ["vox_monster_hit_01", "vox_titan_hit_03"],
-stagger: ["vox_monster_hit_02", "vox_mech_atk_01"],
+hit: ["vox_mech_hit_01", "vox_monster_hit_01"],
+stagger: ["vox_mech_hit_01", "vox_monster_hit_02"],
 pitchBase: 0.86,
 }),
 });

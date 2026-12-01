@@ -871,3 +871,175 @@ def decode_m4a_via_afconvert(m4a_path: Path, sr: int = 44100) -> np.ndarray:
         )
         pcm, _ = sf.read(str(wav_out), dtype="float32", always_2d=True)
         return pcm
+
+
+# ============================================================================
+# Cycle 41 Pure Neural Critics (`MusicGen` Anti-Screech & `TangoFlux` Natural Foley)
+# ============================================================================
+
+def evaluate_musicgen_anti_screech(stereo_wav: np.ndarray, sr: int = 32000) -> dict:
+    """
+    Cycle 41 Anti-Screech / Anti-Stuck-Token Critic for float32 CPU `MusicGen-Stereo-Medium`:
+      1. Frame-by-frame (`0.5s` window, `0.25s` hop) narrowband peak-to-median power ratio in `1.5–8.0 kHz`:
+         flags stationary tonal screeching / feedback whistles (`spike_ratio > 95` sustained across `>= 4` frames).
+      2. Silence collapse / stuck-token drop check (`active_ratio < 0.65` or `rms < 1e-4`).
+      3. High-band (`> 5.5 kHz`) runaway energy check (`hi_ratio > 0.55` indicates whistling artifact).
+    """
+    arr = np.asarray(stereo_wav, dtype=np.float64)
+    if arr.ndim == 2 and arr.shape[0] == 2 and arr.shape[1] > 2:
+        arr = arr.T
+    mono = np.mean(arr, axis=1) if arr.ndim > 1 else arr
+    mono = np.nan_to_num(mono, nan=0.0, posinf=0.0, neginf=0.0)
+    mono = mono - float(np.mean(mono))
+
+    rms = float(np.sqrt(np.mean(mono ** 2) + 1e-18))
+    if rms < 5e-4 or len(mono) < sr * 2:
+        return {
+            "isClean": False,
+            "reason": "silence_collapse",
+            "maxNarrowbandSpikeRatio": 999.0,
+            "persistentSpikeFrames": 99,
+            "activeFrameRatio": 0.0,
+            "qualityScore": 0.0,
+        }
+
+    win = max(512, int(0.50 * sr))
+    hop = max(256, int(0.25 * sr))
+    freqs = np.fft.rfftfreq(win, 1.0 / sr)
+    screech_mask = (freqs >= 1500.0) & (freqs <= min(8000.0, sr * 0.46))
+    hann = np.hanning(win)
+
+    spike_ratios: List[float] = []
+    bin_shares: List[float] = []
+    peak_bins: List[int] = []
+    frame_dbs: List[float] = []
+    hi_energy_ratios: List[float] = []
+
+    for i0 in range(0, len(mono) - win + 1, hop):
+        seg = mono[i0 : i0 + win]
+        f_rms = float(np.sqrt(np.mean(seg ** 2) + 1e-18))
+        frame_dbs.append(20.0 * math.log10(f_rms))
+        if f_rms < rms * 0.08:
+            continue
+        spec = np.abs(np.fft.rfft(seg * hann)) ** 2
+        tot_e = float(np.sum(spec) + 1e-18)
+        hi_e = float(np.sum(spec[freqs >= 5500.0]) / tot_e)
+        hi_energy_ratios.append(hi_e)
+
+        band_spec = spec[screech_mask]
+        if len(band_spec) > 16:
+            mx_idx = int(np.argmax(band_spec))
+            mx = float(band_spec[mx_idx])
+            mx_share = mx / tot_e
+            bin_shares.append(mx_share)
+            peak_bins.append(mx_idx)
+            # Energy-weighted narrowband prominence: real KV-cache screeches concentrate >8-40% of total power
+            # into a single stationary 1.5-8.0 kHz whistle bin, whereas pitched orchestral harmonics carry <2.5%.
+            half_w = min(len(band_spec) // 3, max(12, int(250.0 / max(1.0, sr / float(win)))))
+            lo_b = max(0, mx_idx - half_w)
+            hi_b = min(len(band_spec), mx_idx + half_w + 1)
+            local_mean = float(np.mean(band_spec[lo_b:hi_b]) + 1e-18)
+            eff_spike = (mx / local_mean) * (mx_share / 0.04)
+            spike_ratios.append(eff_spike)
+
+    peak_db = max(frame_dbs) if frame_dbs else -90.0
+    active_ratio = float(sum(1 for d in frame_dbs if d >= peak_db - 28.0)) / max(1, len(frame_dbs))
+    p90_spike = float(np.percentile(spike_ratios, 90)) if spike_ratios else 0.0
+    max_spike = float(max(spike_ratios)) if spike_ratios else 0.0
+    p90_bin_share = float(np.percentile(bin_shares, 90)) if bin_shares else 0.0
+    stuck_frames = sum(
+        1
+        for b0, b1, sh in zip(peak_bins, peak_bins[1:], bin_shares[1:])
+        if abs(b1 - b0) <= 2 and sh > 0.06
+    )
+    persistent_spikes = max(stuck_frames, sum(1 for r in spike_ratios if r > 110.0))
+    mean_hi_ratio = float(np.mean(hi_energy_ratios)) if hi_energy_ratios else 0.0
+
+    is_clean = True
+    reason = "ok"
+    if active_ratio < 0.60:
+        is_clean = False
+        reason = f"dropout_collapse(active={active_ratio:.2f})"
+    elif stuck_frames >= 6 or p90_bin_share > 0.10 or persistent_spikes >= 6 or p90_spike > 135.0:
+        is_clean = False
+        reason = f"narrowband_screech(p90Spike={p90_spike:.1f},p90Share={p90_bin_share:.3f},stuck={stuck_frames})"
+    elif mean_hi_ratio > 0.52:
+        is_clean = False
+        reason = f"ultrasonic_whistle(hiRatio={mean_hi_ratio:.2f})"
+
+    score = (
+        100.0
+        - min(45.0, max(0.0, p90_spike - 25.0) * 0.45)
+        - (40.0 if not is_clean else 0.0)
+        + 10.0 * active_ratio
+    )
+    return {
+        "isClean": is_clean,
+        "reason": reason,
+        "maxNarrowbandSpikeRatio": round(max_spike, 2),
+        "p90NarrowbandSpikeRatio": round(p90_spike, 2),
+        "persistentSpikeFrames": int(persistent_spikes),
+        "activeFrameRatio": round(active_ratio, 3),
+        "meanHighBandRatio": round(mean_hi_ratio, 4),
+        "qualityScore": round(float(np.clip(score, 0.0, 100.0)), 2),
+    }
+
+
+def score_tangoflux_foley_window(
+    window_stereo: np.ndarray,
+    sr: int = 44100,
+    cue_id: str = "",
+) -> dict:
+    """
+    Scores an extracted `44.1 kHz` stereo `TangoFlux` natural foley event window (`[T, 2]`),
+    rewarding crisp natural onset, organic broadband `44.1 kHz` acoustic detail, natural decay,
+    and penalizing speech babble, dead silence, or stationary buzzers.
+    """
+    arr = np.asarray(window_stereo, dtype=np.float64)
+    if arr.ndim == 1:
+        arr = np.stack([arr, arr], axis=-1)
+    mono = np.mean(arr, axis=1)
+    mono = mono - float(np.mean(mono))
+    pk = float(np.max(np.abs(mono)))
+    if pk < 1e-4:
+        return {"cueId": cue_id, "score": -100.0, "crestDb": 0.0, "centroidHz": 0.0}
+
+    norm = mono / pk
+    rms = float(np.sqrt(np.mean(norm ** 2) + 1e-15))
+    crest_db = 20.0 * math.log10(1.0 / rms)
+
+    # Energy concentration in front 40% vs back 35% (ensures single clean foley event, not late cut-off)
+    n = len(norm)
+    n_front = max(64, int(0.40 * n))
+    n_tail = max(64, int(0.35 * n))
+    e_front = float(np.mean(norm[:n_front] ** 2) + 1e-15)
+    e_tail = float(np.mean(norm[-n_tail:] ** 2) + 1e-15)
+    decay_db = 10.0 * math.log10(e_front / e_tail)
+
+    spec = np.abs(np.fft.rfft(norm * np.hanning(n))) ** 2
+    freqs = np.fft.rfftfreq(n, 1.0 / sr)
+    tot = float(np.sum(spec) + 1e-18)
+    centroid = float(np.sum(freqs * spec) / tot)
+    hi_4k_ratio = float(np.sum(spec[freqs >= 4000.0]) / tot)
+
+    base_cand = score_pure_neural_sfx_candidate(norm, sr, cue_id)
+    is_sustained = cue_id in ("magic_canvas_hum",)
+    decay_bonus = 20.0 * np.clip(decay_db / 9.0, -0.5, 1.0) if not is_sustained else 12.0
+    clarity_bonus = 18.0 * np.clip(hi_4k_ratio / 0.12, 0.0, 1.2)
+    crest_bonus = 20.0 * np.clip((crest_db - 7.0) / 10.0, 0.0, 1.2)
+
+    total_score = (
+        0.45 * base_cand["candidateScore"]
+        + decay_bonus
+        + clarity_bonus
+        + crest_bonus
+        - base_cand["speechBabblePenalty"] * 0.5
+    )
+    return {
+        "cueId": cue_id,
+        "score": round(float(total_score), 2),
+        "crestDb": round(crest_db, 2),
+        "decayDb": round(decay_db, 2),
+        "centroidHz": round(centroid, 1),
+        "over4kRatio": round(hi_4k_ratio, 4),
+    }

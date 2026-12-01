@@ -2059,14 +2059,39 @@ export class InfinityBladeGame {
   if (mode === 'UNSHEATHE') {
    this._setKnightGearStowedOnBack(siris, false, { smoothTransferSec: transferSec });
    this.renderer?.vfx?.clearTrail?.('player_sword');
+   const eqWpnId = this.slot.equipped?.weapon || 'wpn_01';
    this.audio.playSFX('ui_equip_weapon');
-   this.audio.playSFX('slash_whoosh', { weaponId: this.slot.equipped?.weapon || 'wpn_01' });
+   this._playWeaponSwingAudio(ITEMS_BY_ID[eqWpnId] || eqWpnId, { weaponId: eqWpnId });
    this._storeTrailRemainSec = Math.max(this._storeTrailRemainSec, 0.38);
    this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.22);
   } else if (mode === 'SHEATHE') {
    this._setKnightGearStowedOnBack(siris, true, { smoothTransferSec: transferSec });
    this.audio.playSFX('ui_equip_weapon', { pitchScale: 0.92, volume: 0.85 });
   }
+ }
+ _playWeaponSwingAudio(weaponItem, opts = {}) {
+  if (typeof this.audio?.playWeaponSwing === 'function') {
+   return this.audio.playWeaponSwing(weaponItem, opts);
+  }
+  return this.audio?.playSFX?.('slash_whoosh', opts);
+ }
+ _playWeaponHitAudio(weaponItem, opts = {}) {
+  if (typeof this.audio?.playWeaponHit === 'function') {
+   return this.audio.playWeaponHit(weaponItem, opts);
+  }
+  return this.audio?.playSFX?.(opts.finisherCue || 'hit_flesh_armor', opts);
+ }
+ _playTitanSwingAudio(titanSpec, opts = {}) {
+  if (typeof this.audio?.playTitanSwing === 'function') {
+   return this.audio.playTitanSwing(titanSpec, opts);
+  }
+  return this.audio?.playSFX?.(opts.isHeavy ? 'titan_whoosh_heavy' : 'titan_whoosh_light', opts);
+ }
+ _playTitanHitPlayerAudio(titanSpec, opts = {}) {
+  if (typeof this.audio?.playTitanHitPlayer === 'function') {
+   return this.audio.playTitanHitPlayer(titanSpec, opts);
+  }
+  return this.audio?.playSFX?.('hit_flesh_armor', opts);
  }
  _flushPendingVictoryModal() {
   if (!this._pendingVictoryModal) return;
@@ -4191,13 +4216,10 @@ export class InfinityBladeGame {
       playedClip: titan?.activeAnim?.name || null,
       speed,
      };
-     this.audio.playSFX(
-      sw.attackCategory === 'WEAPON_HEAVY'
-       ? 'titan_whoosh_heavy'
-       : 'titan_whoosh_light'
-     );
+     const isHeavyTitanSw = sw.attackCategory === 'WEAPON_HEAVY' || Boolean(sw.isChop);
+     this._playTitanSwingAudio(dbTitan, { isHeavy: isHeavyTitanSw });
      this.audio?.playCombatVocal?.(
-      sw.attackCategory === 'WEAPON_HEAVY' || sw.isChop ? 'TITAN_HEAVY_ATTACK' : 'TITAN_ATTACK',
+      isHeavyTitanSw ? 'TITAN_HEAVY_ATTACK' : 'TITAN_ATTACK',
       { titanId: dbTitan?.id, rigClass: dbTitan?.rigClass }
      );
      const isUnblockable = sw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
@@ -4463,10 +4485,11 @@ export class InfinityBladeGame {
    case 'PLAYER_WHIFF_SLASH': {
     this.renderer?.vfx?.clearTrail?.('player_sword');
     this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.20);
+    const wpnObjWhiff = ITEMS_BY_ID[wpnId] || wpnId;
     const wpnWeightWhiff = resolveWeaponWeightProfile(ITEMS_BY_ID[wpnId]);
     const pan = (DIR_VECTORS[(evt.dir ?? 0) & 7]?.x || 0) * 0.55;
     const whiffClip = evt.animClip || DIR_ANIM_CLIPS[(evt.dir ?? 0) & 7] || 'Slash_L2R';
-    this.audio.playSFX('slash_whoosh', {
+    this._playWeaponSwingAudio(wpnObjWhiff, {
      pan,
      weaponId: wpnId,
      pitchScale: wpnWeightWhiff.sfxPitchScale,
@@ -4483,8 +4506,9 @@ export class InfinityBladeGame {
     this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.24);
     const pan = (DIR_VECTORS[evt.dir]?.x || 0) * 0.65;
     const finClip = evt.animClip || DIR_ANIM_CLIPS[evt.dir & 7] || 'Slash_L2R';
-    this.audio.playSFX('slash_whoosh', { pan, weaponId: wpnId });
-    this.audio.playSFX('hit_flesh_armor', { pan, weaponId: wpnId });
+    const wpnObjFin = ITEMS_BY_ID[wpnId] || wpnId;
+    this._playWeaponSwingAudio(wpnObjFin, { pan, weaponId: wpnId });
+    this._playWeaponHitAudio(wpnObjFin, { pan, weaponId: wpnId });
     playBestClip(siris, [finClip, 'Slash_L2R'], {
      loop: false,
      speed: 1.50,
@@ -4622,8 +4646,8 @@ export class InfinityBladeGame {
       wpnWeight: wpnWeightBanner,
       dbTitan,
      });
-     this.audio.playSFX('slash_whoosh', { weaponId: wpnId });
-     this.audio.playSFX('hit_flesh_armor', { weaponId: wpnId });
+     this._playWeaponSwingAudio(scrSpec || wpnId, { weaponId: wpnId });
+     this._playWeaponHitAudio(scrSpec || wpnId, { weaponId: wpnId });
      this.renderer.vfx.spawnParrySparks(scrContact, [0, 1, 0], 18);
      if (evt.damage) {
       this.ui?.combatHUD.showDamageNumber(evt.damage, { element: evt.weaponElement });
@@ -4632,7 +4656,7 @@ export class InfinityBladeGame {
      tone = 'silver';
      this.playerLungeHoldSec = Math.max(this.playerLungeHoldSec, 0.20);
      const missClip = evt.animClip || DIR_ANIM_CLIPS[(evt.dir ?? 0) & 7] || 'Slash_L2R';
-     this.audio.playSFX('slash_whoosh', { weaponId: wpnId });
+     this._playWeaponSwingAudio(ITEMS_BY_ID[wpnId] || wpnId, { weaponId: wpnId });
      playBestClip(siris, [missClip, 'Slash_L2R'], { loop: false, speed: 1.30, restart: true });
     } else if (b === 'HUGE HIT!') {
      this.audio.playSFX('hit_huge');
@@ -4708,12 +4732,12 @@ export class InfinityBladeGame {
     const effectivePitchScale = +(
      (wpnWeight.sfxPitchScale ?? 1.0) * (crescendo.pitchMult ?? 1.0)
     ).toFixed(4);
-    this.audio.playSFX('slash_whoosh', {
+    this._playWeaponSwingAudio(wpnSpecHit || wpnId, {
      pan,
      weaponId: wpnId,
      pitchScale: effectivePitchScale,
     });
-    this.audio.playSFX('hit_flesh_armor', {
+    this._playWeaponHitAudio(wpnSpecHit || wpnId, {
      pan,
      weaponId: wpnId,
      pitchScale: effectivePitchScale,
@@ -5016,8 +5040,6 @@ export class InfinityBladeGame {
     break;
    }
    case 'PLAYER_HIT': {
-    this.audio.playSFX('hit_flesh_armor');
-    this.audio?.playCombatVocal?.('SIRIS_HIT');
     const hitSw = this.combatFSM?.currentSwing;
     const isHeavyTitanImpact = Boolean(
      evt.isHeavy ||
@@ -5027,6 +5049,8 @@ export class InfinityBladeGame {
         hitSw.attackCategory === 'GRAB_BITE' ||
         hitSw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE'))
     );
+    this._playTitanHitPlayerAudio(dbTitan, { isHeavy: isHeavyTitanImpact });
+    this.audio?.playCombatVocal?.('SIRIS_HIT');
     const titanHitContact = this._syncTitanStrikeApexAndContact(
      dbTitan,
      isHeavyTitanImpact ? 0.058 : 0.032
@@ -5747,7 +5771,8 @@ export class InfinityBladeGame {
      crossFade: 0.10,
     });
     this._storeTrailRemainSec = Math.max(this._storeTrailRemainSec, 0.45);
-    this.audio.playSFX('slash_whoosh', { weaponId: eq.weapon || 'wpn_01' });
+    const storeWpnId = eq.weapon || 'wpn_01';
+    this._playWeaponSwingAudio(ITEMS_BY_ID[storeWpnId] || storeWpnId, { weaponId: storeWpnId });
    } else if (detectedSlot === 'shield') {
     playBestClip(siris, ['Equip_Shield_Brace', 'Block_Idle', 'Idle_Store_Portrait'], {
      loop: false,
@@ -8040,7 +8065,7 @@ export class InfinityBladeGame {
        this.audio?.playSFX?.('shield_shatter', { pitchScale: 0.74 });
       } else if (beat.kind === 'GIANT_FINAL_CRASH') {
        this.renderer?.triggerContactFlash?.(groundPos);
-       this.audio?.playSFX?.('titan_whoosh_heavy', { pitchScale: 0.68 });
+       this.audio?.playSFX?.('titan_hit_colossus', { pitchScale: 0.88 });
       } else {
        this.audio?.playSFX?.('shield_block_thud', { pitchScale: 0.76 });
       }

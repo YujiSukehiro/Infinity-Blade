@@ -349,11 +349,11 @@ test('2. All 156 Studio Shop Icons (.webp), 73 V2 PBR & Panorama Maps (.webp), T
   }
 });
 
-test('3. All 128 Mastered AAC .m4a Audio Files (11 OST + 84 SFX + 33 Pangean VO) match manifests and are non-silent', () => {
+test('3. All 143 Mastered AAC .m4a Audio Files (11 OST + 99 SFX + 33 Pangean VO) match manifests and are non-silent', () => {
   const musicIds = Object.keys(IB1_MUSIC_TRACKS);
   const sfxIds = Object.keys(IB1_SFX_MANIFEST);
   assert.equal(musicIds.length, 11);
-  assert.equal(sfxIds.length, 84);
+  assert.equal(sfxIds.length, 99);
 
   for (const id of musicIds) {
     assertValidM4A(`assets/audio/music/${id}.m4a`, 50_000);
@@ -660,7 +660,7 @@ test('6. Case-Sensitive Disk Asset-Graph Referential Integrity & Cold-Boot Shell
   assert.ok(countExt('.glb', 'assets/models/') >= 215, 'Expected >= 215 binary .glb models with exact casing');
   assert.equal(countExt('.webp', 'assets/ui/icons/'), 156, 'Expected 156 .webp shop icons');
   assert.equal(countExt('.webp', 'assets/textures/'), 73, 'Expected 73 .webp PBR & sky panorama textures');
-  assert.equal(countExt('.m4a', 'assets/audio/'), 128, 'Expected 128 .m4a AAC audio files');
+  assert.equal(countExt('.m4a', 'assets/audio/'), 143, 'Expected 143 .m4a AAC audio files');
   assert.equal(countExt('.png', 'assets/ui/'), 6, 'Expected 6 retina UI .png assets');
   assert.ok(countExt('.json', 'assets/') >= 6, 'Expected >= 6 .json asset/data manifests');
   assert.ok(countExt('.css', 'css/') >= 1, 'Expected >= 1 .css stylesheet');

@@ -385,11 +385,20 @@ def main() -> int:
                     phase: g?.phase,
                     ctxState: g?.audio?.ctx?.state || 'none',
                     unlocked: Boolean(g?.audio?.unlocked),
+                    zoneConvolverIsNull: Boolean(g?.audio && g.audio.zoneConvolver === null),
+                    hasBespokeWeaponAndTitanAudio: Boolean(
+                      typeof g?.audio?.playWeaponSwing === 'function' &&
+                      typeof g?.audio?.playTitanSwing === 'function'
+                    ),
                   };
                 }"""
             )
-            if audio_after["ctxState"] not in ("running", "none"):
-                failures.append(f"WebKit AudioContext failed to unlock to 'running' on touch tap: {audio_after}")
+            if (
+                audio_after["ctxState"] not in ("running", "none")
+                or not audio_after.get("zoneConvolverIsNull")
+                or not audio_after.get("hasBespokeWeaponAndTitanAudio")
+            ):
+                failures.append(f"WebKit AudioContext or Cycle 41 direct mixer check failed: {audio_after}")
 
             # Advance past Title/Cutscene into Live Combat so we can test real iOS Touch Swipes, Multi-Touch Hold, Magic & Stab!
             page.evaluate(

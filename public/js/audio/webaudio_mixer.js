@@ -9,7 +9,13 @@ TITAN_VOCAL_ARCHETYPES,
 getCombatVocalPreloadCueIds,
 resolveTitanVocalArchetype,
 } from "./combat_vocals.js";
+import {
+BESPOKE_WEAPON_AND_TITAN_FOLEY_CUES,
+resolvePlayerWeaponAudio,
+resolveTitanActionAudio,
+} from "./character_audio_profiles.js";
 export {
+BESPOKE_WEAPON_AND_TITAN_FOLEY_CUES,
 COMBAT_VOCALS_CATALOG,
 COMBAT_VOCAL_COOLDOWNS,
 COMBAT_VOCAL_EVENTS,
@@ -17,6 +23,8 @@ CombatVocalDirector,
 HEAVY_FOLEY_CUES,
 TITAN_VOCAL_ARCHETYPES,
 getCombatVocalPreloadCueIds,
+resolvePlayerWeaponAudio,
+resolveTitanActionAudio,
 resolveTitanVocalArchetype,
 };
 export const IB1_MUSIC_TRACKS = Object.freeze({
@@ -32,69 +40,64 @@ track_09: { id: "track_09", title: "The Tower", bpm: 68, loop: true, url: "asset
 track_10: { id: "track_10", title: "Dark Knight", bpm: 128, loop: true, url: "assets/audio/music/track_10.m4a", baseHz: 98.00 },
 track_11: { id: "track_11", title: "They'll Be Coming for You Now", bpm: 130, loop: true, url: "assets/audio/music/track_11.m4a", baseHz: 73.42 },
 });
-export const SIDECHAIN_DUCK_GAIN = 0.52;
-export const SIDECHAIN_DUCK_DB = -5.7;
-export const SIDECHAIN_ATTACK_SEC = 0.004;
-export const SIDECHAIN_RELEASE_SEC = 0.165;
+export const SIDECHAIN_DUCK_GAIN = 0.78;
+export const SIDECHAIN_DUCK_DB = -2.2;
+export const SIDECHAIN_ATTACK_SEC = 0.008;
+export const SIDECHAIN_RELEASE_SEC = 0.140;
 export const SIDECHAIN_DUCK_CUES = Object.freeze(
 new Set([
-"parry_clang",
 "parry_perfect_ring",
 "parry_break_chord",
-"hit_huge",
-"hit_mega",
 "hit_ultra",
-"stab_pierce",
 "shield_shatter",
-"super_burst",
 ])
 );
 export const IB1_SFX_MANIFEST = Object.freeze({
-slash_whoosh: { pitchVar: 0.08, priority: 0.85, kind: "whoosh", bus: "combat", sidechainDb: 0 },
-titan_whoosh_light: { pitchVar: 0.06, priority: 0.88, kind: "whoosh_light", bus: "combat", sidechainDb: 0 },
-titan_whoosh_heavy: { pitchVar: 0.05, priority: 0.90, kind: "whoosh_heavy", bus: "combat", sidechainDb: 0 },
-parry_clang: { pitchVar: 0.07, priority: 1.00, kind: "parry", bus: "combat", sidechainDb: -5.7 },
-parry_perfect_ring: { pitchVar: 0.03, priority: 1.00, kind: "parry", bus: "combat", sidechainDb: -5.7 },
-parry_break_chord: { pitchVar: 0.02, priority: 1.00, kind: "break_chord", bus: "combat", sidechainDb: -5.7 },
-clash_lock_tick: { pitchVar: 0.04, priority: 1.00, kind: "clash", bus: "combat", sidechainDb: 0 },
-shield_block_thud: { pitchVar: 0.06, priority: 0.92, kind: "block", bus: "combat", sidechainDb: 0 },
-shield_shatter: { pitchVar: 0.00, priority: 1.00, kind: "shatter", bus: "combat", sidechainDb: -5.7 },
-shield_raise: { pitchVar: 0.04, priority: 0.84, kind: "shield_raise", bus: "combat", sidechainDb: 0 },
-shield_release: { pitchVar: 0.04, priority: 0.78, kind: "shield_release", bus: "combat", sidechainDb: 0 },
-dodge_evade: { pitchVar: 0.05, priority: 0.85, kind: "dodge", bus: "combat", sidechainDb: 0 },
-hit_flesh_armor: { pitchVar: 0.08, priority: 0.90, kind: "hit", bus: "combat", sidechainDb: 0 },
-hit_huge: { pitchVar: 0.03, priority: 1.00, kind: "finisher_1", bus: "combat", sidechainDb: -5.7 },
-hit_mega: { pitchVar: 0.03, priority: 1.00, kind: "finisher_2", bus: "combat", sidechainDb: -5.7 },
-hit_ultra: { pitchVar: 0.02, priority: 1.00, kind: "finisher_3", bus: "combat", sidechainDb: -5.7 },
-stab_pierce: { pitchVar: 0.04, priority: 0.98, kind: "stab", bus: "combat", sidechainDb: -5.7 },
+slash_whoosh: { pitchVar: 0.03, priority: 0.85, kind: "whoosh", bus: "combat", sidechainDb: 0 },
+titan_whoosh_light: { pitchVar: 0.03, priority: 0.88, kind: "whoosh_light", bus: "combat", sidechainDb: 0 },
+titan_whoosh_heavy: { pitchVar: 0.03, priority: 0.90, kind: "whoosh_heavy", bus: "combat", sidechainDb: 0 },
+parry_clang: { pitchVar: 0.03, priority: 1.00, kind: "parry", bus: "combat", sidechainDb: 0 },
+parry_perfect_ring: { pitchVar: 0.025, priority: 1.00, kind: "parry", bus: "combat", sidechainDb: -2.2 },
+parry_break_chord: { pitchVar: 0.02, priority: 1.00, kind: "break_chord", bus: "combat", sidechainDb: -2.2 },
+clash_lock_tick: { pitchVar: 0.03, priority: 1.00, kind: "clash", bus: "combat", sidechainDb: 0 },
+shield_block_thud: { pitchVar: 0.03, priority: 0.92, kind: "block", bus: "combat", sidechainDb: 0 },
+shield_shatter: { pitchVar: 0.00, priority: 1.00, kind: "shatter", bus: "combat", sidechainDb: -2.2 },
+shield_raise: { pitchVar: 0.03, priority: 0.84, kind: "shield_raise", bus: "combat", sidechainDb: 0 },
+shield_release: { pitchVar: 0.03, priority: 0.78, kind: "shield_release", bus: "combat", sidechainDb: 0 },
+dodge_evade: { pitchVar: 0.03, priority: 0.85, kind: "dodge", bus: "combat", sidechainDb: 0 },
+hit_flesh_armor: { pitchVar: 0.03, priority: 0.90, kind: "hit", bus: "combat", sidechainDb: 0 },
+hit_huge: { pitchVar: 0.025, priority: 1.00, kind: "finisher_1", bus: "combat", sidechainDb: 0 },
+hit_mega: { pitchVar: 0.025, priority: 1.00, kind: "finisher_2", bus: "combat", sidechainDb: 0 },
+hit_ultra: { pitchVar: 0.02, priority: 1.00, kind: "finisher_3", bus: "combat", sidechainDb: -2.2 },
+stab_pierce: { pitchVar: 0.03, priority: 0.98, kind: "stab", bus: "combat", sidechainDb: 0 },
 super_ready: { pitchVar: 0.00, priority: 0.88, kind: "chime_high", bus: "combat", sidechainDb: 0 },
-super_burst: { pitchVar: 0.00, priority: 1.00, kind: "super_burst", bus: "combat", sidechainDb: -5.7 },
+super_burst: { pitchVar: 0.00, priority: 1.00, kind: "super_burst", bus: "combat", sidechainDb: 0 },
 magic_ready: { pitchVar: 0.00, priority: 0.86, kind: "chime_magic", bus: "combat", sidechainDb: 0 },
 magic_canvas_hum: { pitchVar: 0.02, priority: 0.85, kind: "magic_hum", bus: "combat", sidechainDb: 0 },
-magic_cast_fire: { pitchVar: 0.03, priority: 0.98, kind: "cast_fire", bus: "combat", sidechainDb: 0 },
-magic_cast_ice: { pitchVar: 0.03, priority: 0.98, kind: "cast_ice", bus: "combat", sidechainDb: 0 },
-magic_cast_shock: { pitchVar: 0.03, priority: 0.98, kind: "cast_shock", bus: "combat", sidechainDb: 0 },
-magic_cast_poison: { pitchVar: 0.03, priority: 0.98, kind: "cast_poison", bus: "combat", sidechainDb: 0 },
-magic_cast_light: { pitchVar: 0.03, priority: 0.98, kind: "cast_light", bus: "combat", sidechainDb: 0 },
-magic_cast_dark: { pitchVar: 0.03, priority: 0.98, kind: "cast_dark", bus: "combat", sidechainDb: 0 },
-magic_cast_heal: { pitchVar: 0.03, priority: 0.98, kind: "cast_heal", bus: "combat", sidechainDb: 0 },
-magic_cast_shield: { pitchVar: 0.03, priority: 0.98, kind: "cast_shield", bus: "combat", sidechainDb: 0 },
+magic_cast_fire: { pitchVar: 0.025, priority: 0.98, kind: "cast_fire", bus: "combat", sidechainDb: 0 },
+magic_cast_ice: { pitchVar: 0.025, priority: 0.98, kind: "cast_ice", bus: "combat", sidechainDb: 0 },
+magic_cast_shock: { pitchVar: 0.025, priority: 0.98, kind: "cast_shock", bus: "combat", sidechainDb: 0 },
+magic_cast_poison: { pitchVar: 0.025, priority: 0.98, kind: "cast_poison", bus: "combat", sidechainDb: 0 },
+magic_cast_light: { pitchVar: 0.025, priority: 0.98, kind: "cast_light", bus: "combat", sidechainDb: 0 },
+magic_cast_dark: { pitchVar: 0.025, priority: 0.98, kind: "cast_dark", bus: "combat", sidechainDb: 0 },
+magic_cast_heal: { pitchVar: 0.025, priority: 0.98, kind: "cast_heal", bus: "combat", sidechainDb: 0 },
+magic_cast_shield: { pitchVar: 0.025, priority: 0.98, kind: "cast_shield", bus: "combat", sidechainDb: 0 },
 magic_fizzle: { pitchVar: 0.00, priority: 0.75, kind: "fizzle", bus: "combat", sidechainDb: 0 },
-infinity_blade_swing: { pitchVar: 0.05, priority: 0.90, kind: "ib_plasma", bus: "combat", sidechainDb: 0 },
-balloon_of_war_squeak: { pitchVar: 0.10, priority: 0.88, kind: "balloon", bus: "combat", sidechainDb: 0 },
-lady_finger_clack: { pitchVar: 0.08, priority: 0.88, kind: "bone_clack", bus: "combat", sidechainDb: 0 },
-touch_of_death_chime: { pitchVar: 0.04, priority: 0.88, kind: "dark_whisper", bus: "combat", sidechainDb: 0 },
-loot_gold: { pitchVar: 0.04, priority: 0.80, kind: "gold", bus: "world", sidechainDb: 0 },
+infinity_blade_swing: { pitchVar: 0.03, priority: 0.90, kind: "ib_plasma", bus: "combat", sidechainDb: 0 },
+balloon_of_war_squeak: { pitchVar: 0.03, priority: 0.88, kind: "balloon", bus: "combat", sidechainDb: 0 },
+lady_finger_clack: { pitchVar: 0.03, priority: 0.88, kind: "bone_clack", bus: "combat", sidechainDb: 0 },
+touch_of_death_chime: { pitchVar: 0.03, priority: 0.88, kind: "dark_whisper", bus: "combat", sidechainDb: 0 },
+loot_gold: { pitchVar: 0.03, priority: 0.80, kind: "gold", bus: "world", sidechainDb: 0 },
 loot_chest: { pitchVar: 0.02, priority: 0.85, kind: "chest", bus: "world", sidechainDb: 0 },
-loot_potion: { pitchVar: 0.03, priority: 0.82, kind: "potion", bus: "world", sidechainDb: 0 },
-ui_tap: { pitchVar: 0.03, priority: 0.82, kind: "ui_tap", bus: "ui", sidechainDb: 0 },
+loot_potion: { pitchVar: 0.025, priority: 0.82, kind: "potion", bus: "world", sidechainDb: 0 },
+ui_tap: { pitchVar: 0.025, priority: 0.82, kind: "ui_tap", bus: "ui", sidechainDb: 0 },
 ui_back: { pitchVar: 0.025, priority: 0.82, kind: "ui_back", bus: "ui", sidechainDb: 0 },
-ui_tab_switch: { pitchVar: 0.03, priority: 0.82, kind: "ui_tab", bus: "ui", sidechainDb: 0 },
-ui_card_select: { pitchVar: 0.035, priority: 0.80, kind: "ui_card", bus: "ui", sidechainDb: 0 },
+ui_tab_switch: { pitchVar: 0.025, priority: 0.82, kind: "ui_tab", bus: "ui", sidechainDb: 0 },
+ui_card_select: { pitchVar: 0.025, priority: 0.80, kind: "ui_card", bus: "ui", sidechainDb: 0 },
 ui_modal_open: { pitchVar: 0.02, priority: 0.86, kind: "ui_modal_open", bus: "ui", sidechainDb: 0 },
 ui_modal_close: { pitchVar: 0.02, priority: 0.85, kind: "ui_modal_close", bus: "ui", sidechainDb: 0 },
 ui_purchase_gold: { pitchVar: 0.025, priority: 0.92, kind: "gold", bus: "ui", sidechainDb: 0 },
-ui_equip: { pitchVar: 0.03, priority: 0.85, kind: "ui_equip", bus: "ui", sidechainDb: 0 },
+ui_equip: { pitchVar: 0.025, priority: 0.85, kind: "ui_equip", bus: "ui", sidechainDb: 0 },
 ui_equip_weapon: { pitchVar: 0.025, priority: 0.90, kind: "ui_equip_weapon", bus: "ui", sidechainDb: 0 },
 ui_equip_armor: { pitchVar: 0.025, priority: 0.89, kind: "ui_equip_armor", bus: "ui", sidechainDb: 0 },
 ui_equip_shield: { pitchVar: 0.025, priority: 0.89, kind: "ui_equip_shield", bus: "ui", sidechainDb: 0 },
@@ -103,6 +106,7 @@ ui_stat_upgrade: { pitchVar: 0.02, priority: 0.94, kind: "mastered", bus: "ui", 
 ui_engage_duel: { pitchVar: 0.015, priority: 0.98, kind: "engage_duel", bus: "ui", sidechainDb: 0 },
 ui_mastered: { pitchVar: 0.00, priority: 0.96, kind: "mastered", bus: "ui", sidechainDb: 0 },
 ...HEAVY_FOLEY_CUES,
+...BESPOKE_WEAPON_AND_TITAN_FOLEY_CUES,
 ...Object.fromEntries(
 Object.values(COMBAT_VOCALS_CATALOG).map((v) => [
 v.id,
@@ -161,34 +165,7 @@ return "track_05";
 }
 export const AMBIENCE_BASE_GAIN = 0.0631;
 export const AMBIENCE_COMBAT_DUCK_GAIN = 0.6683;
-export const ZONE_REVERB_PRESETS = Object.freeze({
-citadel_wind: Object.freeze({
-id: "citadel_wind",
-durationSec: 0.38,
-preDelaySec: 0.026,
-highpassHz: 280,
-dampHz: 7500,
-decayExp: 2.9,
-}),
-dungeon_braziers: Object.freeze({
-id: "dungeon_braziers",
-durationSec: 0.72,
-preDelaySec: 0.026,
-highpassHz: 280,
-dampHz: 7500,
-decayExp: 2.35,
-}),
-astral_hall: Object.freeze({
-id: "astral_hall",
-durationSec: 0.98,
-preDelaySec: 0.026,
-highpassHz: 280,
-dampHz: 7500,
-decayExp: 1.95,
-}),
-});
-const RR_PITCH_OFFSETS = [-0.82, 0.56, -0.32, 0.88];
-const RR_SHELF_DB_STEPS = [-1.6, 1.15, -0.75, 1.6];
+const RR_PITCH_OFFSETS = [-0.85, 0.55, -0.30, 0.88];
 export const FOOTSTEP_BASE_GAIN = 0.10;
 export const VOICE_DUCK_GAIN = 0.3981;
 export const VOICE_DUCK_ATTACK_SEC = 0.055;
@@ -328,11 +305,16 @@ nodesDisposed: 0,
 };
 this.ambienceState = null;
 this._proceduralAmbBuffers = new Map();
-this._reverbImpulseCache = new Map();
 this._foleyNoiseBuf = null;
+this.zoneConvolver = null;
+this.reverbSendGain = null;
+this.musicMudFilter = null;
+this.ambienceMudFilter = null;
 this.lastShieldFoley = null;
 this.lastFootstep = null;
 this.lastCombatVocal = null;
+this.lastWeaponAudio = null;
+this.lastTitanAudio = null;
 this.combatVocalDirector = new CombatVocalDirector();
 this._initContextIfBrowser();
 }
@@ -344,92 +326,32 @@ this.ctx = new AudioCtx();
 this.masterGain = this.ctx.createGain();
 this.masterGain.gain.value = 1.0;
 this.masterGain.connect(this.ctx.destination);
-let busSumTarget = this.masterGain;
-if (typeof this.ctx.createDynamicsCompressor === "function") {
-const comp = this.ctx.createDynamicsCompressor();
-if (comp.threshold) comp.threshold.value = -5.5;
-if (comp.knee) comp.knee.value = 8.0;
-if (comp.ratio) comp.ratio.value = 3.2;
-if (comp.attack) comp.attack.value = 0.003;
-if (comp.release) comp.release.value = 0.14;
-comp.connect(this.masterGain);
-this.masterCompressor = comp;
-busSumTarget = comp;
-}
 this.uiGain = this.ctx.createGain();
 this.uiGain.gain.value = this.sfxVolume;
-this.uiGain.connect(busSumTarget);
+this.uiGain.connect(this.masterGain);
 this.musicFilter = this.ctx.createBiquadFilter();
 this.musicFilter.type = "lowpass";
 this.musicFilter.frequency.value = 20000;
 this.musicFilter.Q.value = 0.707;
-this.musicMudFilter = this.ctx.createBiquadFilter();
-this.musicMudFilter.type = "peaking";
-this.musicMudFilter.frequency.value = 285;
-this.musicMudFilter.Q.value = 1.1;
-if (this.musicMudFilter.gain) this.musicMudFilter.gain.value = -3.2;
 this.sidechainDuckGain = this.ctx.createGain();
 this.sidechainDuckGain.gain.value = 1.0;
 this.musicGain = this.ctx.createGain();
 this.musicGain.gain.value = this.musicVolume;
-this.musicFilter.connect(this.musicMudFilter);
-this.musicMudFilter.connect(this.sidechainDuckGain);
+this.musicFilter.connect(this.sidechainDuckGain);
 this.sidechainDuckGain.connect(this.musicGain);
-this.musicGain.connect(busSumTarget);
+this.musicGain.connect(this.masterGain);
 this.sfxGain = this.ctx.createGain();
 this.sfxGain.gain.value = this.sfxVolume;
-this.sfxGain.connect(busSumTarget);
+this.sfxGain.connect(this.masterGain);
 this.voGain = this.ctx.createGain();
 this.voGain.gain.value = this.voVolume;
-this.voGain.connect(busSumTarget);
+this.voGain.connect(this.masterGain);
 this.combatVocalGain = this.ctx.createGain();
 this.combatVocalGain.gain.value = this.voVolume;
-this.combatVocalGain.connect(busSumTarget);
-if (typeof this.ctx.createConvolver === "function") {
-this.reverbHighpass = this.ctx.createBiquadFilter();
-this.reverbHighpass.type = "highpass";
-this.reverbHighpass.frequency.value = 280;
-this.reverbHighpass.Q.value = 0.707;
-this.reverbLowpass = this.ctx.createBiquadFilter();
-this.reverbLowpass.type = "lowpass";
-this.reverbLowpass.frequency.value = 7500;
-this.reverbLowpass.Q.value = 0.707;
-this.zoneConvolver = this.ctx.createConvolver();
-const initIr = this._getOrBuildReverbImpulse("citadel_wind");
-if (initIr) this.zoneConvolver.buffer = initIr;
-this.reverbReturnGain = this.ctx.createGain();
-this.reverbReturnGain.gain.value = 1.0;
-this.reverbSendGain = this.ctx.createGain();
-this.reverbSendGain.gain.value = 0.15;
-this.vocalReverbSendGain = this.ctx.createGain();
-this.vocalReverbSendGain.gain.value = 0.16;
-this.voReverbSendGain = this.ctx.createGain();
-this.voReverbSendGain.gain.value = 0.10;
-this.sfxGain.connect(this.reverbSendGain);
-this.combatVocalGain.connect(this.vocalReverbSendGain);
-this.voGain.connect(this.voReverbSendGain);
-this.reverbSendGain.connect(this.reverbHighpass);
-this.vocalReverbSendGain.connect(this.reverbHighpass);
-this.voReverbSendGain.connect(this.reverbHighpass);
-this.reverbHighpass.connect(this.reverbLowpass);
-this.reverbLowpass.connect(this.zoneConvolver);
-this.zoneConvolver.connect(this.reverbReturnGain);
-this.reverbReturnGain.connect(busSumTarget);
-}
-this.ambienceHighpass = this.ctx.createBiquadFilter();
-this.ambienceHighpass.type = "highpass";
-this.ambienceHighpass.frequency.value = 135;
-this.ambienceHighpass.Q.value = 0.707;
-this.ambienceMudFilter = this.ctx.createBiquadFilter();
-this.ambienceMudFilter.type = "peaking";
-this.ambienceMudFilter.frequency.value = 260;
-this.ambienceMudFilter.Q.value = 1.15;
-if (this.ambienceMudFilter.gain) this.ambienceMudFilter.gain.value = -4.0;
+this.combatVocalGain.connect(this.masterGain);
 this.ambienceGain = this.ctx.createGain();
 this.ambienceGain.gain.value = AMBIENCE_BASE_GAIN * (this.musicVolume > 0.01 ? 1.0 : 0.0);
-this.ambienceHighpass.connect(this.ambienceMudFilter);
-this.ambienceMudFilter.connect(this.ambienceGain);
-this.ambienceGain.connect(busSumTarget);
+this.ambienceGain.connect(this.masterGain);
 } catch {
 this.ctx = null;
 }
@@ -454,9 +376,15 @@ src.start(0);
 }
 }
 this.unlocked = this.ctx.state === "running";
-if (this.unlocked && !this._coreFoleyPreloaded && typeof this.ctx.decodeAudioData === "function") {
+if (this.unlocked) {
+this.preloadCoreSFX();
+}
+return this.unlocked;
+}
+preloadCoreSFX() {
+if (!this.ctx || this._coreFoleyPreloaded || typeof this.ctx.decodeAudioData !== "function") return [];
 this._coreFoleyPreloaded = true;
-for (const cue of [
+const cues = [
 "ui_tap",
 "ui_back",
 "ui_tab_switch",
@@ -469,6 +397,10 @@ for (const cue of [
 "parry_clang",
 "parry_perfect_ring",
 "slash_whoosh",
+"wpn_swing_light",
+"wpn_swing_heavy",
+"wpn_hit_slash_light",
+"wpn_hit_heavy_crush",
 "dodge_evade",
 "footstep_stone",
 "footstep_wood",
@@ -476,11 +408,11 @@ for (const cue of [
 "shield_block_wood",
 "shield_block_thud",
 "hit_flesh_armor",
-]) {
+];
+for (const cue of cues) {
 this._loadBuffer(`assets/audio/sfx/${cue}.m4a`);
 }
-}
-return this.unlocked;
+return cues;
 }
 _computeBusScalars() {
 const slowScalar = this.slowMoDucked ? 0.50 : 1.0;
@@ -837,22 +769,21 @@ const pan = Math.max(-0.85, Math.min(0.85, Number(opts.pan ?? 0)));
 const vol = clamp01(opts.volume ?? 1.0);
 const rrStep = (this._cueRoundRobin.get(resolvedCue) ?? 0) & 3;
 this._cueRoundRobin.set(resolvedCue, (rrStep + 1) & 3);
-const pSpan = spec.pitchVar > 0 ? spec.pitchVar : (bus === "ui" ? 0.014 : 0.0);
-const rrPitchDelta = pSpan * RR_PITCH_OFFSETS[rrStep] + pSpan * 0.14 * (Math.random() * 2 - 1);
+const pSpan = Math.min(0.03, spec.pitchVar > 0 ? spec.pitchVar : (bus === "ui" ? 0.015 : 0.0));
+const rrPitchDelta = pSpan * RR_PITCH_OFFSETS[rrStep] + pSpan * 0.12 * (Math.random() * 2 - 1);
 const rate = Math.max(0.5, Math.min(2.0, (opts.pitchScale ?? 1.0) * (1.0 + rrPitchDelta)));
-const shelfTiltDb = RR_SHELF_DB_STEPS[rrStep];
 const sidechainDb = Number(spec.sidechainDb ?? (SIDECHAIN_DUCK_CUES.has(resolvedCue) ? SIDECHAIN_DUCK_DB : 0));
 if (sidechainDb < 0 || SIDECHAIN_DUCK_CUES.has(resolvedCue)) {
 this.triggerSidechainDuck(resolvedCue, sidechainDb < 0 ? sidechainDb : SIDECHAIN_DUCK_DB);
 }
 if (!this.ctx) {
-return { cueId: resolvedCue, bus, pan, rate, rrStep, shelfTiltDb, synthesized: true };
+return { cueId: resolvedCue, bus, pan, rate, rrStep, synthesized: true };
 }
 this._pruneVoices();
 const relUrl = `assets/audio/sfx/${resolvedCue}.m4a`;
 const buf = await this._loadBuffer(relUrl);
 const targetBus = bus === "ui" ? (this.uiGain || this.sfxGain) : this.sfxGain;
-const outNode = this._makePanAndGain(pan, vol, targetBus, shelfTiltDb);
+const outNode = this._makePanAndGain(pan, vol, targetBus);
 if (buf) {
 const src = this.ctx.createBufferSource();
 src.buffer = buf;
@@ -860,10 +791,53 @@ src.playbackRate.value = rate;
 src.connect(outNode.entry);
 src.start(this.ctx.currentTime);
 this._trackVoice(src, spec.priority, this.ctx.currentTime + buf.duration / rate);
-return { cueId: resolvedCue, bus, pan, rate, rrStep, shelfTiltDb, synthesized: false };
+return { cueId: resolvedCue, bus, pan, rate, rrStep, synthesized: false };
 }
 this._synthesizeSFX(spec.kind, outNode.entry, rate);
-return { cueId: resolvedCue, bus, pan, rate, rrStep, shelfTiltDb, synthesized: true };
+return { cueId: resolvedCue, bus, pan, rate, rrStep, synthesized: true };
+}
+async playWeaponSwing(weaponItem, opts = {}) {
+const profile = resolvePlayerWeaponAudio(weaponItem);
+const res = await this.playSFX(profile.swingCue, {
+...opts,
+weaponId: profile.weaponId || opts.weaponId,
+});
+this.lastWeaponAudio = { action: "swing", ...profile, cuePlayed: res.cueId };
+return { ...res, profile };
+}
+async playWeaponHit(weaponItem, opts = {}) {
+const profile = resolvePlayerWeaponAudio(weaponItem);
+const primaryCue = opts.finisherCue || profile.hitCue;
+const res = await this.playSFX(primaryCue, {
+...opts,
+weaponId: profile.weaponId || opts.weaponId,
+});
+if (profile.elementalCue && !opts.suppressElemental) {
+this.playSFX(profile.elementalCue, {
+pan: opts.pan ?? 0,
+volume: clamp01((opts.volume ?? 1.0) * 0.78),
+});
+}
+this.lastWeaponAudio = { action: "hit", ...profile, cuePlayed: res.cueId };
+return { ...res, profile };
+}
+async playTitanSwing(titanSpec, opts = {}) {
+const profile = resolveTitanActionAudio(titanSpec, { isHeavy: Boolean(opts.isHeavy) });
+const res = await this.playSFX(profile.swingCue, {
+...opts,
+pan: opts.pan ?? 0.12,
+});
+this.lastTitanAudio = { action: "swing", ...profile, cuePlayed: res.cueId };
+return { ...res, profile };
+}
+async playTitanHitPlayer(titanSpec, opts = {}) {
+const profile = resolveTitanActionAudio(titanSpec, { isHeavy: Boolean(opts.isHeavy) });
+const res = await this.playSFX(profile.hitPlayerCue, {
+...opts,
+pan: opts.pan ?? -0.08,
+});
+this.lastTitanAudio = { action: "hitPlayer", ...profile, cuePlayed: res.cueId };
+return { ...res, profile };
 }
 async playMaterialShieldBlock(materialClass = "STEEL", isHeavy = false, opts = {}) {
 const rawKey = String(materialClass || "STEEL").trim().toUpperCase();
@@ -943,11 +917,6 @@ synthesized = false;
 this._pruneVoices();
 const now = this.ctx.currentTime;
 const out = this._makePanAndGain(pan, gainLinear * 1.45, this.sfxGain);
-const lpf = this.ctx.createBiquadFilter();
-lpf.type = "lowpass";
-lpf.frequency.value = (profile.lowpassHz || 2100) * pitchScale;
-lpf.Q.value = 0.75;
-lpf.connect(out.entry);
 const spawnStepBuf = (t0, ampScale, rateScale = 1.0) => {
 const src = this.ctx.createBufferSource();
 const tapGain = this.ctx.createGain();
@@ -956,7 +925,7 @@ src.buffer = cachedBuf;
 src.playbackRate.value = r;
 tapGain.gain.value = ampScale;
 src.connect(tapGain);
-tapGain.connect(lpf);
+tapGain.connect(out.entry);
 src.start(t0);
 this._trackVoice(src, 0.72, t0 + cachedBuf.duration / r);
 };
@@ -1200,14 +1169,6 @@ this.setVoiceDuckingActive(false);
 }
 setAmbienceZone(zoneId, { fadeSec = 0.90 } = {}) {
 const resolved = IB1_AMBIENCE_ZONES[zoneId] ? zoneId : "citadel_wind";
-if (this.ctx && this.zoneConvolver) {
-const ir = this._getOrBuildReverbImpulse(resolved);
-if (ir && this.zoneConvolver.buffer !== ir) {
-try {
-this.zoneConvolver.buffer = ir;
-} catch {}
-}
-}
 if (this.currentAmbienceZone === resolved && this.ambienceState) return true;
 this.stopAmbience(fadeSec * 0.65);
 this.currentAmbienceZone = resolved;
@@ -1216,7 +1177,7 @@ const now = this.ctx.currentTime ?? 0;
 const layerGain = this.ctx.createGain();
 layerGain.gain?.setValueAtTime?.(0.0001, now);
 layerGain.gain?.linearRampToValueAtTime?.(1.0, now + Math.max(0.08, fadeSec));
-layerGain.connect?.(this.ambienceHighpass || this.ambienceGain);
+layerGain.connect?.(this.ambienceGain);
 const nodes = [];
 const loopBuf = this._getOrBuildAmbienceBuffer(resolved);
 if (loopBuf) {
@@ -1327,69 +1288,15 @@ data[k] = data[k] * a + data[len - xf + k] * (1.0 - a);
 this._proceduralAmbBuffers.set(zoneId, buf);
 return buf;
 }
-_getOrBuildReverbImpulse(zoneId = "citadel_wind") {
-if (!this.ctx || typeof this.ctx.createBuffer !== "function") return null;
-const resolved = ZONE_REVERB_PRESETS[zoneId] ? zoneId : "citadel_wind";
-if (this._reverbImpulseCache?.has(resolved)) return this._reverbImpulseCache.get(resolved);
-const preset = ZONE_REVERB_PRESETS[resolved];
-const sr = this.ctx.sampleRate || 44100;
-const totalLen = Math.max(64, Math.floor(sr * preset.durationSec));
-const preDelaySamples = Math.min(totalLen - 8, Math.floor(sr * preset.preDelaySec));
-const buf = this.ctx.createBuffer(2, totalLen, sr);
-const hpAlpha = Math.exp((-2 * Math.PI * preset.highpassHz) / sr);
-const lpAlpha = 1.0 - Math.exp((-2 * Math.PI * preset.dampHz) / sr);
-const earlyTapsMs =
-resolved === "citadel_wind"
-? [[29, 0.42], [41, -0.34], [57, 0.24], [74, -0.18]]
-: resolved === "dungeon_braziers"
-? [[31, 0.46], [47, -0.38], [68, 0.29], [93, -0.22]]
-: [[33, 0.44], [52, -0.36], [79, 0.30], [112, -0.24]];
-for (let ch = 0; ch < 2; ch++) {
-const data = buf.getChannelData(ch);
-if (data.length < totalLen) continue;
-let seed = (resolved === "astral_hall" ? 49157 : resolved === "dungeon_braziers" ? 24593 : 12289) + ch * 7919;
-let prevX = 0;
-let hpState = 0;
-let lpState = 0;
-const tailSpan = Math.max(1, totalLen - preDelaySamples);
-for (let i = preDelaySamples; i < totalLen; i++) {
-seed = (seed * 1664525 + 1013904223) >>> 0;
-const white = (seed / 0xffffffff) * 2.0 - 1.0;
-const u = (i - preDelaySamples) / tailSpan;
-const env = Math.pow(1.0 - u, preset.decayExp) * 0.48;
-const raw = white * env;
-hpState = hpAlpha * (hpState + raw - prevX);
-prevX = raw;
-lpState += lpAlpha * (hpState - lpState);
-data[i] = lpState;
-}
-for (const [ms, amp] of earlyTapsMs) {
-const idx = Math.floor((ms + ch * 2.3) * 0.001 * sr);
-if (idx >= preDelaySamples && idx < totalLen) {
-data[idx] += (ch === 1 ? -amp : amp) * 0.55;
-}
-}
-}
-this._reverbImpulseCache?.set(resolved, buf);
-return buf;
-}
-_makePanAndGain(pan, vol, destBus, shelfTiltDb = 0) {
+_makePanAndGain(pan, vol, destBus) {
 const outTarget = destBus || this.sfxGain || this.masterGain;
 const g = this.ctx.createGain();
 g.gain.value = vol;
 let entry = g;
-if (shelfTiltDb !== 0 && typeof this.ctx.createBiquadFilter === "function") {
-const tilt = this.ctx.createBiquadFilter();
-tilt.type = "highshelf";
-tilt.frequency.value = 4500;
-if (tilt.gain) tilt.gain.value = shelfTiltDb;
-tilt.connect(g);
-entry = tilt;
-}
 if (typeof this.ctx.createStereoPanner === "function") {
 const p = this.ctx.createStereoPanner();
 p.pan.value = pan;
-p.connect(entry);
+p.connect(g);
 entry = p;
 }
 if (outTarget) g.connect(outTarget);

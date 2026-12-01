@@ -3463,16 +3463,56 @@ test("Cycle 39: AgXToneMapping (0.90), soft-knee sun compression, clamped irradi
   renderer.dispose();
 });
 
-test("Cycle 40 WebAudioMixer v2: dry uiGain, 26ms pre-delay zoneConvolver IRs, 4ms Sekiro sidechain ducking, -3.5 dB combat ambience & 4-step round-robin", async () => {
+test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -2.2dB gentle sidechain) & 99-Cue Bespoke Weapon/Titan Audio Profiles", async () => {
   const {
     AMBIENCE_COMBAT_DUCK_GAIN,
+    COMBAT_VOCALS_CATALOG,
+    IB1_SFX_MANIFEST,
     SIDECHAIN_ATTACK_SEC,
     SIDECHAIN_DUCK_GAIN,
     SIDECHAIN_RELEASE_SEC,
+    TITAN_VOCAL_ARCHETYPES,
     WebAudioMixer,
-    ZONE_REVERB_PRESETS,
     resolveEquipFoleyCue,
-  } = await import("../public/js/audio/webaudio_mixer.js");
+    resolvePlayerWeaponAudio,
+    resolveTitanActionAudio,
+    resolveTitanVocalArchetype,
+  } = await import("../public/js/audio/sound_engine.js");
+
+  // 1) Verify exact 99 SFX manifest cues & 31 combat vocals including FERAL_ASSASSIN + EXO_MECH
+  assert.equal(Object.keys(IB1_SFX_MANIFEST).length, 99, "Expected 99 canonical SFX manifest entries");
+  assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 31, "Expected 31 combat vocal entries");
+  assert.equal(resolveTitanVocalArchetype({ titanId: "titan_21", rigClass: "RIG_C_DUAL" }), TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
+  assert.equal(resolveTitanVocalArchetype({ name: "Shadow Assassin" }), TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
+  assert.equal(resolveTitanVocalArchetype({ titanId: "titan_28", rigClass: "RIG_E_MECH" }), TITAN_VOCAL_ARCHETYPES.EXO_MECH);
+  assert.equal(resolveTitanVocalArchetype({ titanId: "titan_07" }), TITAN_VOCAL_ARCHETYPES.RAIDRIAR);
+
+  // 2) Verify bespoke weapon-class & elemental resolvers + Titan archetype action resolvers
+  assert.equal(resolvePlayerWeaponAudio("wpn_43").swingCue, "infinity_blade_swing");
+  assert.equal(resolvePlayerWeaponAudio("wpn_30").swingCue, "balloon_of_war_squeak");
+  assert.equal(resolvePlayerWeaponAudio("wpn_20").swingCue, "lady_finger_clack");
+  assert.equal(resolvePlayerWeaponAudio("wpn_35").swingCue, "touch_of_death_chime");
+  const lightWpn = resolvePlayerWeaponAudio("wpn_19"); // Thorneblade rapier
+  assert.equal(lightWpn.swingCue, "wpn_swing_light");
+  assert.equal(lightWpn.hitCue, "wpn_hit_slash_light");
+  const heavyWpn = resolvePlayerWeaponAudio("wpn_10"); // Claymourn heavy broadsword
+  assert.equal(heavyWpn.swingCue, "wpn_swing_heavy");
+  assert.equal(heavyWpn.hitCue, "wpn_hit_heavy_crush");
+  const stdWpn = resolvePlayerWeaponAudio("wpn_01"); // Steel Sword
+  assert.equal(stdWpn.swingCue, "slash_whoosh");
+  assert.equal(stdWpn.hitCue, "hit_flesh_armor");
+  assert.equal(resolvePlayerWeaponAudio("wpn_04").elementalCue, "wpn_elem_fire");
+  assert.equal(resolvePlayerWeaponAudio("wpn_17").elementalCue, "wpn_elem_ice");
+  assert.equal(resolvePlayerWeaponAudio("wpn_07").elementalCue, "wpn_elem_shock");
+
+  assert.equal(resolveTitanActionAudio("titan_07", { isHeavy: true }).swingCue, "infinity_blade_swing");
+  assert.equal(resolveTitanActionAudio("titan_07", { isHeavy: false }).swingCue, "titan_whoosh_heavy");
+  assert.equal(resolveTitanActionAudio("titan_25").swingCue, "titan_swing_colossus");
+  assert.equal(resolveTitanActionAudio("titan_25").hitPlayerCue, "titan_hit_colossus");
+  assert.equal(resolveTitanActionAudio("titan_21").swingCue, "titan_swing_assassin");
+  assert.equal(resolveTitanActionAudio("titan_28").swingCue, "titan_swing_mech");
+  assert.equal(resolveTitanActionAudio("titan_09").hitPlayerCue, "titan_hit_mech");
+  assert.equal(resolveTitanActionAudio("titan_01", { isHeavy: false }).swingCue, "titan_whoosh_light");
 
   const makeParam = (initVal = 1.0) => {
     const events = [];
@@ -3497,7 +3537,7 @@ test("Cycle 40 WebAudioMixer v2: dry uiGain, 26ms pre-delay zoneConvolver IRs, 4
   };
 
   const prevAudioCtx = globalThis.AudioContext;
-  class MockWebAudioContextV2 {
+  class MockCleanAudioContext {
     constructor() {
       this.sampleRate = 44100;
       this.currentTime = 2.5;
@@ -3513,16 +3553,7 @@ test("Cycle 40 WebAudioMixer v2: dry uiGain, 26ms pre-delay zoneConvolver IRs, 4
         gain: makeParam(0),
       });
     }
-    createDynamicsCompressor() {
-      return makeNode("compressor", {
-        threshold: makeParam(-24),
-        knee: makeParam(30),
-        ratio: makeParam(12),
-        attack: makeParam(0.003),
-        release: makeParam(0.25),
-      });
-    }
-    createConvolver() { return makeNode("convolver", { buffer: null }); }
+    createConvolver() { throw new Error("zoneConvolver must never be created!"); }
     createStereoPanner() { return makeNode("panner", { pan: makeParam(0) }); }
     createBuffer(channels, length, sr) {
       const chData = Array.from({ length: channels }, () => new Float32Array(length));
@@ -3554,79 +3585,73 @@ test("Cycle 40 WebAudioMixer v2: dry uiGain, 26ms pre-delay zoneConvolver IRs, 4
     async resume() { this.state = "running"; }
   }
 
-  globalThis.AudioContext = MockWebAudioContextV2;
+  globalThis.AudioContext = MockCleanAudioContext;
   try {
     const mixer = new WebAudioMixer({ musicVolume: 0.8, sfxVolume: 0.9, voVolume: 1.0 });
-    assert.ok(mixer.uiGain && mixer.sfxGain && mixer.zoneConvolver && mixer.sidechainDuckGain && mixer.masterCompressor);
-    // 1) uiGain routes 100% dry directly to masterCompressor (bypasses reverbSendGain & sidechainDuckGain)
-    assert.deepEqual(mixer.uiGain.connections, [mixer.masterCompressor]);
-    assert.ok(mixer.sfxGain.connections.includes(mixer.reverbSendGain));
 
-    // 2) All 3 zone reverb IRs have exact 26ms pre-delay silence followed by non-zero stereo early reflections
-    for (const zoneId of Object.keys(ZONE_REVERB_PRESETS)) {
-      const ir = mixer._getOrBuildReverbImpulse(zoneId);
-      const preSamples = Math.floor(44100 * 0.026);
-      assert.equal(ir.numberOfChannels, 2);
-      const ch0 = ir.getChannelData(0);
-      const ch1 = ir.getChannelData(1);
-      let preMax = 0;
-      for (let i = 0; i < preSamples; i++) preMax = Math.max(preMax, Math.abs(ch0[i]), Math.abs(ch1[i]));
-      assert.equal(preMax, 0, `${zoneId} must have strict 0.0 silence across 26ms pre-delay`);
-      let postEnergy = 0;
-      for (let i = preSamples; i < ch0.length; i++) postEnergy += ch0[i] * ch0[i] + ch1[i] * ch1[i];
-      assert.ok(postEnergy > 0.01, `${zoneId} reverb tail must have non-zero stereo energy`);
+    // 3) Zero fake bathroom reverb & 100% clean direct routing to masterGain!
+    assert.equal(mixer.zoneConvolver, null, "zoneConvolver fake reverb must be null");
+    assert.equal(mixer.reverbSendGain, null, "reverbSendGain must be null");
+    assert.equal(mixer.musicMudFilter, null, "musicMudFilter must be null");
+    assert.equal(mixer.ambienceMudFilter, null, "ambienceMudFilter must be null");
+    assert.deepEqual(mixer.uiGain.connections, [mixer.masterGain]);
+    assert.deepEqual(mixer.sfxGain.connections, [mixer.masterGain]);
+    assert.deepEqual(mixer.voGain.connections, [mixer.masterGain]);
+    assert.deepEqual(mixer.combatVocalGain.connections, [mixer.masterGain]);
+    assert.deepEqual(mixer.musicFilter.connections, [mixer.sidechainDuckGain]);
+    assert.deepEqual(mixer.sidechainDuckGain.connections, [mixer.musicGain]);
+    assert.deepEqual(mixer.musicGain.connections, [mixer.masterGain]);
+
+    // 4) Gentle -2.2 dB (0.78x, 8ms attack / 140ms release) musical micro-pocket ONLY on climax cues
+    const fakeBuf = mixer.ctx.createBuffer(2, 4410, 44100);
+    for (const c of ["parry_clang", "parry_perfect_ring", "hit_ultra", "ui_equip_weapon", "wpn_swing_heavy", "wpn_hit_heavy_crush", "wpn_elem_fire", "titan_swing_colossus"]) {
+      mixer.bufferCache.set(`assets/audio/sfx/${c}.m4a`, fakeBuf);
     }
 
-    // 3) 4ms Sekiro Sonic Vacuum sidechain ducking on parry_perfect_ring & hit_ultra (0.52 dip, 165ms release)
-    const fakeBuf = mixer.ctx.createBuffer(2, 4410, 44100);
-    mixer.bufferCache.set("assets/audio/sfx/parry_perfect_ring.m4a", fakeBuf);
-    mixer.bufferCache.set("assets/audio/sfx/hit_ultra.m4a", fakeBuf);
-    mixer.bufferCache.set("assets/audio/sfx/ui_equip_weapon.m4a", fakeBuf);
+    await mixer.playSFX("parry_clang");
+    assert.equal(mixer.lastSidechainDuck, null, "Normal parry_clang must not pump music");
 
     const pprRes = await mixer.playSFX("parry_perfect_ring");
     assert.equal(pprRes.synthesized, false);
     assert.equal(pprRes.bus, "combat");
     assert.equal(mixer.lastSidechainDuck?.cueId, "parry_perfect_ring");
     assert.equal(mixer.lastSidechainDuck?.targetScalar, SIDECHAIN_DUCK_GAIN);
-    assert.equal(mixer.lastSidechainDuck?.attackSec, SIDECHAIN_ATTACK_SEC);
-    assert.equal(mixer.lastSidechainDuck?.releaseSec, SIDECHAIN_RELEASE_SEC);
+    assert.equal(SIDECHAIN_DUCK_GAIN, 0.78);
+    assert.equal(SIDECHAIN_ATTACK_SEC, 0.008);
+    assert.equal(SIDECHAIN_RELEASE_SEC, 0.140);
     const duckEvents = mixer.sidechainDuckGain.gain.events;
-    assert.ok(duckEvents.some(([op, v, t]) => op === "linRamp" && Math.abs(v - 0.52) < 1e-6 && Math.abs(t - 2.504) < 1e-6));
+    assert.ok(duckEvents.some(([op, v, t]) => op === "linRamp" && Math.abs(v - 0.78) < 1e-6 && Math.abs(t - 2.508) < 1e-6));
 
-    mixer.ctx.currentTime = 4.0;
-    await mixer.playSFX("hit_ultra");
-    assert.equal(mixer.lastSidechainDuck?.cueId, "hit_ultra");
-    assert.equal(mixer.lastSidechainDuck?.targetScalar, 0.52);
+    // 5) Convenience weapon & Titan playback helpers + subtle <=3% pitch round-robin without shelf filter coloration
+    const swRes = await mixer.playWeaponSwing("wpn_44"); // Dragoor Blade (heavy + fire)
+    assert.equal(swRes.cueId, "wpn_swing_heavy");
+    const hitRes = await mixer.playWeaponHit("wpn_44");
+    assert.equal(hitRes.cueId, "wpn_hit_heavy_crush");
+    assert.equal(hitRes.profile.elementalCue, "wpn_elem_fire");
+    const titRes = await mixer.playTitanSwing("titan_25");
+    assert.equal(titRes.cueId, "titan_swing_colossus");
 
-    // 4) -3.5 dB (0.6683x) active combat ambience attenuation
     const expMix = mixer.setCombatMixState(false);
     const cmbMix = mixer.setCombatMixState(true);
-    assert.equal(cmbMix.ambienceDuckDb, -3.5);
-    assert.ok(
-      Math.abs(cmbMix.effectiveAmbienceGain / expMix.effectiveAmbienceGain - AMBIENCE_COMBAT_DUCK_GAIN) < 1e-4
-    );
+    assert.ok(Math.abs(cmbMix.effectiveAmbienceGain / expMix.effectiveAmbienceGain - AMBIENCE_COMBAT_DUCK_GAIN) < 1e-4);
 
-    // 5) Slot-specific equip foley & 4-step anti-machine-gun round-robin variation
     assert.equal(resolveEquipFoleyCue("weapon"), "ui_equip_weapon");
     assert.equal(resolveEquipFoleyCue("shield"), "ui_equip_shield");
     assert.equal(resolveEquipFoleyCue("armor"), "ui_equip_armor");
-    assert.equal(resolveEquipFoleyCue("helmet"), "ui_equip_armor");
     assert.equal(resolveEquipFoleyCue("ring"), "ui_equip_ring");
 
     const rrSteps = [];
-    const tilts = [];
     const rates = [];
     for (let i = 0; i < 4; i++) {
       const r = await mixer.playSFX("ui_equip_weapon");
       assert.equal(r.bus, "ui");
-      assert.equal(r.synthesized, false);
+      assert.equal(r.shelfTiltDb, undefined, "Must not apply highshelf filter coloration");
+      assert.ok(Math.abs(r.rate - 1.0) <= 0.031, `Pitch variation must stay within +-3%, got ${r.rate}`);
       rrSteps.push(r.rrStep);
-      tilts.push(r.shelfTiltDb);
       rates.push(r.rate);
     }
     assert.deepEqual(rrSteps, [0, 1, 2, 3]);
-    assert.equal(new Set(tilts).size, 4, "4-step round-robin must apply 4 distinct high-shelf tilts");
-    assert.ok(new Set(rates.map((x) => x.toFixed(4))).size >= 3, "Consecutive UI cues must vary playbackRate");
+    assert.ok(new Set(rates.map((x) => x.toFixed(4))).size >= 3);
   } finally {
     globalThis.AudioContext = prevAudioCtx;
   }

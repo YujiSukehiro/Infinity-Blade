@@ -12,7 +12,7 @@
  *     cached ArrayBuffers — mandatory for iOS Safari / WebKit `.m4a` audio decoding when offline!
  */
 
-const CACHE_NAME = "infinity-blade-ib1-pwa-v41";
+const CACHE_NAME = "infinity-blade-ib1-pwa-v42";
 const LEGACY_CACHE_NAMES = [
   "infinity-blade-ib1-pwa-v1",
   "infinity-blade-ib1-pwa-v2",
@@ -21,6 +21,7 @@ const LEGACY_CACHE_NAMES = [
   "infinity-blade-ib1-pwa-v38",
   "infinity-blade-ib1-pwa-v39",
   "infinity-blade-ib1-pwa-v40",
+  "infinity-blade-ib1-pwa-v41",
 ];
 
 const DB_NAME = "ib_device_asset_pack_v1";
@@ -70,6 +71,7 @@ const CORE_SHELL_ASSETS = [
   "./vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
   "./vendor/three/examples/jsm/utils/SkeletonUtils.js",
   "./js/main.js",
+  "./js/audio/character_audio_profiles.js",
   "./js/audio/combat_vocals.js",
   "./js/audio/sound_engine.js",
   "./js/audio/webaudio_mixer.js",

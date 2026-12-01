@@ -18,12 +18,12 @@
   "gate1_httpsServiceWorkerAndInstall": {
     "sw": {
       "supported": true,
-      "scope": "https://127.0.0.1:57070/",
+      "scope": "https://127.0.0.1:62129/",
       "activeState": "activated",
       "hasController": true,
-      "controllerScriptURL": "https://127.0.0.1:57070/sw.js",
+      "controllerScriptURL": "https://127.0.0.1:62129/sw.js",
       "cacheKeys": [
-        "infinity-blade-ib1-pwa-v41"
+        "infinity-blade-ib1-pwa-v42"
       ]
     },
     "installStatus": {
@@ -32,17 +32,17 @@
       "swControlled": true,
       "pinnedBlobCount": 0,
       "isFullyInstalled": true,
-      "installedFiles": 585,
-      "totalFiles": 585,
-      "installedBytes": 429670102,
-      "totalBytes": 429670102,
+      "installedFiles": 600,
+      "totalFiles": 600,
+      "installedBytes": 429894725,
+      "totalBytes": 429894725,
       "percent": 100,
-      "packVersion": "ib1-ondevice-23f4c6f33f8e",
+      "packVersion": "ib1-ondevice-12d65bdd2f87",
       "deviceHits": 0,
       "networkFetches": 48
     },
-    "installTotalMiB": 409.8,
-    "installElapsedSec": 1.47,
+    "installTotalMiB": 410.0,
+    "installElapsedSec": 1.24,
     "telemetryVerified": true
   },
   "gate2b_loadingAndExplorationFreeScan": {
@@ -102,30 +102,33 @@
     "reachedWindupHold": true,
     "windupU": 0.486,
     "fsmState": "TITAN_WINDUP",
-    "activeClip": "Slash_R2L",
-    "swingDir": "L->R",
+    "activeClip": "Slash_DL2UR",
+    "swingDir": "DR->UL",
     "glintActive": true,
     "has3dStrikeArc": true,
     "glintKind": "SILVER_PARRYABLE",
     "glintIntensity": 1.2625754924139438,
     "hasTelegraphTrail": true,
     "hudParryTelegraphActive": true,
-    "hudParryLabel": "SWIPE \u2190"
+    "hudParryLabel": "SWIPE \u2198"
   },
   "gate2e_flashyCombatVfxBurst": {
-    "activeParticles": 178,
+    "activeParticles": 180,
     "activeShockwaves": 1,
     "ribbonVerts": 57,
     "hasPlayerRibbon": true,
-    "clippedWhitePixelRatio": 0.0005,
+    "clippedWhitePixelRatio": 0,
     "combatVocalPlayed": true,
     "combatVocalCueId": "vox_taunt_raidriar_01",
     "mixerV2TopologyOk": true,
+    "zoneConvolverIsNull": true,
     "parryPerfectRingDecoded": true,
-    "sidechainDuckTargetScalar": 0.52,
-    "sidechainDuckAttackSec": 0.004,
+    "sidechainDuckTargetScalar": 0.78,
+    "sidechainDuckAttackSec": 0.008,
     "uiEquipBus": "ui",
-    "uiEquipDecoded": true
+    "uiEquipDecoded": true,
+    "bespokeWeaponDecoded": true,
+    "bespokeTitanDecoded": true
   },
   "gate2_vramByteBudget": {
     "peakTotalMB": 122.008,
@@ -185,7 +188,7 @@
         "pooledUniqueTextures": 54,
         "totalPoolRefs": 101,
         "maxRenderPixels": 1250000,
-        "prologueCutsceneToCombatMs": 18,
+        "prologueCutsceneToCombatMs": 10,
         "prologueContinuity": {
           "bothMountedInCutscene": true,
           "sameDarkKnightInstance": true,
@@ -370,8 +373,8 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2732,
-      "stdLum": 0.1639,
+      "meanLum": 0.267,
+      "stdLum": 0.1572,
       "step": "Landscape_1"
     },
     {
@@ -408,8 +411,8 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2607,
-      "stdLum": 0.1531,
+      "meanLum": 0.2626,
+      "stdLum": 0.1535,
       "step": "Landscape_2"
     }
   ],
@@ -417,7 +420,7 @@
     "explorationNode11": {
       "supported": true,
       "lostObserved": true,
-      "recoveryMs": 1051,
+      "recoveryMs": 1029,
       "phase": "EXPLORATION",
       "hasArena": true,
       "hasSiris": true,
@@ -430,13 +433,13 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2653,
+      "meanLum": 0.2693,
       "stdLum": 0.1492
     },
     "combatNode11": {
       "supported": true,
       "lostObserved": true,
-      "recoveryMs": 1017,
+      "recoveryMs": 999,
       "phase": "COMBAT",
       "hasArena": true,
       "hasSiris": true,
@@ -452,12 +455,12 @@
       "composerReadW": 1644,
       "composerReadDepth": true,
       "nonBlackPixelRatio": 1,
-      "meanLum": 0.2554,
-      "stdLum": 0.1483
+      "meanLum": 0.2556,
+      "stdLum": 0.1486
     }
   },
   "gate5_blackholeCellularReload": {
-    "reloadAndStoryElapsedSec": 2.782,
+    "reloadAndStoryElapsedSec": 2.772,
     "blackholeAcceptedConnections": 2,
     "blackholeTlsHandshakes": 2,
     "blackholeRequestsSeen": [
@@ -483,10 +486,10 @@
     },
     "audio206AndDecode": {
       "rangeStatus": 206,
-      "contentRange": "bytes 0-4095/64969",
+      "contentRange": "bytes 0-4095/62675",
       "rangeSliceBytes": 4096,
       "voDecodedSec": 2.69,
-      "musicDecodedSec": 20.53
+      "musicDecodedSec": 20.2
     }
   },
   "consoleAndPageErrors": []

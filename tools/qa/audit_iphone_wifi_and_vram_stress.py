@@ -396,17 +396,17 @@ def main() -> int:
             }
             report["gate1_httpsServiceWorkerAndInstall"] = gate1
             print(
-                f"[Gate 1/5] HTTPS sw.js v41 controller={sw_info.get('hasController')} "
+                f"[Gate 1/5] HTTPS sw.js v42 controller={sw_info.get('hasController')} "
                 f"caches={sw_info.get('cacheKeys')} installed={install_status.get('installedFiles')}/"
                 f"{install_status.get('totalFiles')} ({total_mib} MiB) in {install_sec}s "
                 f"pinnedBlobCount={install_status.get('pinnedBlobCount')}",
                 flush=True,
             )
 
-            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v41" not in (sw_info.get("cacheKeys") or []):
-                failures.append(f"Gate 1 failed: expected active sw.js v41 controller & cache: {sw_info}")
+            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v42" not in (sw_info.get("cacheKeys") or []):
+                failures.append(f"Gate 1 failed: expected active sw.js v42 controller & cache: {sw_info}")
             if (
-                expected_total_files != 585
+                expected_total_files != 600
                 or not install_status.get("isFullyInstalled")
                 or install_status.get("installedFiles") != expected_total_files
                 or install_status.get("totalFiles") != expected_total_files
@@ -415,7 +415,7 @@ def main() -> int:
                 or install_status.get("pinnedBlobCount") != 0
             ):
                 failures.append(
-                    f"Gate 1 failed: expected 585/585 ({expected_total_mib} MiB), "
+                    f"Gate 1 failed: expected 600/600 ({expected_total_mib} MiB), "
                     f"swControlled=True, pinnedBlobCount=0: {install_status}"
                 )
 
@@ -1029,13 +1029,16 @@ def main() -> int:
                   });
                   const mixerV2TopologyOk = Boolean(
                     g.audio?.uiGain &&
-                    g.audio?.zoneConvolver &&
+                    g.audio?.zoneConvolver === null &&
                     g.audio?.sidechainDuckGain &&
-                    g.audio?.masterCompressor
+                    typeof g.audio?.playWeaponSwing === 'function' &&
+                    typeof g.audio?.playTitanSwing === 'function'
                   );
                   const pprRes = await g.audio?.playSFX?.('parry_perfect_ring');
                   const duckSnap = g.audio?.lastSidechainDuck ? { ...g.audio.lastSidechainDuck } : null;
                   const uiEquipRes = await g.audio?.playSFX?.('ui_equip_weapon');
+                  const wpnSwingRes = await g.audio?.playWeaponSwing?.('wpn_43');
+                  const titanSwingRes = await g.audio?.playTitanSwing?.('titan_22', { isHeavy: true });
                   const playerRibbon = r._ribbonMeshes?.get?.('player_sword') || null;
                   const ribbonVerts = playerRibbon?.geometry?.attributes?.position?.count || 0;
                   return {
@@ -1047,11 +1050,14 @@ def main() -> int:
                     combatVocalPlayed: Boolean(vocalRes?.played && vocalRes?.synthesized === false),
                     combatVocalCueId: vocalRes?.cueId || null,
                     mixerV2TopologyOk,
+                    zoneConvolverIsNull: Boolean(g.audio && g.audio.zoneConvolver === null),
                     parryPerfectRingDecoded: Boolean(pprRes && pprRes.synthesized === false),
                     sidechainDuckTargetScalar: duckSnap?.targetScalar ?? null,
                     sidechainDuckAttackSec: duckSnap?.attackSec ?? null,
                     uiEquipBus: uiEquipRes?.bus ?? null,
                     uiEquipDecoded: Boolean(uiEquipRes && uiEquipRes.synthesized === false),
+                    bespokeWeaponDecoded: Boolean(wpnSwingRes && wpnSwingRes.synthesized === false),
+                    bespokeTitanDecoded: Boolean(titanSwingRes && titanSwingRes.synthesized === false),
                   };
                 }"""
             )
@@ -1076,13 +1082,16 @@ def main() -> int:
                 or vfx_burst_check.get("clippedWhitePixelRatio", 1.0) >= 0.015
                 or not vfx_burst_check.get("combatVocalPlayed")
                 or not vfx_burst_check.get("mixerV2TopologyOk")
+                or not vfx_burst_check.get("zoneConvolverIsNull")
                 or not vfx_burst_check.get("parryPerfectRingDecoded")
-                or vfx_burst_check.get("sidechainDuckTargetScalar") != 0.52
-                or vfx_burst_check.get("sidechainDuckAttackSec") != 0.004
+                or vfx_burst_check.get("sidechainDuckTargetScalar") != 0.78
+                or vfx_burst_check.get("sidechainDuckAttackSec") != 0.008
                 or vfx_burst_check.get("uiEquipBus") != "ui"
                 or not vfx_burst_check.get("uiEquipDecoded")
+                or not vfx_burst_check.get("bespokeWeaponDecoded")
+                or not vfx_burst_check.get("bespokeTitanDecoded")
             ):
-                failures.append(f"Cycle 40 Gate 2E VFX / anti-whiteout / WebAudioMixer v2 gate failed: {vfx_burst_check}")
+                failures.append(f"Cycle 41 Gate 2E VFX / anti-whiteout / direct neural WebAudioMixer gate failed: {vfx_burst_check}")
 
             peak_mib = max(c["totalMB"] for c in gate2_transitions)
             peak_dec_mb = max(c["totalDecimalMB"] for c in gate2_transitions)
@@ -1509,7 +1518,7 @@ def main() -> int:
             print(f"  FAIL: {f}", flush=True)
         return 1
     print(
-        "  ALL 5 GATES PASSED: HTTPS sw.js v41 (585/585, 0 Blobs), <=135 MB VRAM Budget, "
+        "  ALL 5 GATES PASSED: HTTPS sw.js v42 (600/600, 0 Blobs), <=135 MB VRAM Budget, "
         "Live Portrait<->Landscape Thrash, Forced WEBGL_lose_context Recovery & <3.0s 30s-Blackhole Reload!",
         flush=True,
     )

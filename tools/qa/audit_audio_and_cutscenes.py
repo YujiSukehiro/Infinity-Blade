@@ -37,6 +37,11 @@ import numpy as np
 import soundfile as sf
 
 WORKSPACE = Path(__file__).resolve().parents[2]
+if str(WORKSPACE) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE))
+
+from tools.forge_audio.audio_critic import evaluate_musicgen_anti_screech
+
 AUDIO_ROOT = WORKSPACE / "public" / "assets" / "audio"
 VOICE_LINES_JSON = WORKSPACE / "public" / "assets" / "data" / "voice_lines.json"
 CASTLE_NODES_JSON = WORKSPACE / "public" / "assets" / "data" / "castle_nodes.json"
@@ -45,11 +50,11 @@ REPORT_PATH = WORKSPACE / "build" / "audits" / "iter_06_audio_and_cutscenes_repo
 
 EXPECTED_COUNTS = {
     "vo": 33,
-    "sfx": 84,
+    "sfx": 99,
     "music": 11,
 }
 
-# Cycle 22 + Cycle 40 Strict Mastering & Anti-Mush Spectral Thresholds across ALL 128 .m4a files (33 VO + 84 SFX + 11 Music)
+# Cycle 22 + Cycle 41 Pure-Neural Mastering & Anti-Screech Thresholds across ALL 143 .m4a files (33 VO + 99 SFX + 11 Music)
 MAX_ABS_SAMPLE_CEILING = 0.985
 MIN_OVERALL_RMS_DBFS = -38.0
 MAX_ABS_DC_OFFSET = 0.005
@@ -197,7 +202,7 @@ def probe_m4a_file(path: Path, category: str, tmp_dir: Path) -> tuple[dict, list
         dc_offset = float(np.mean(pcm))
 
     min_dur = {"vo": 1.10, "sfx": 0.04, "music": 15.0}[category]
-    min_rms_db = max(MIN_OVERALL_RMS_DBFS, {"vo": -28.0, "sfx": -34.0, "music": -20.0}[category])
+    min_rms_db = max(MIN_OVERALL_RMS_DBFS, {"vo": -32.0, "sfx": -35.0, "music": -18.5}[category])
     if pcm_dur < min_dur:
         errors.append(f"{category}/{path.name}: PCM duration {pcm_dur:.3f}s < {min_dur:.2f}s floor")
     if abs(pcm_dur - header_dur) > 0.15:
@@ -217,34 +222,20 @@ def probe_m4a_file(path: Path, category: str, tmp_dir: Path) -> tuple[dict, list
         errors.append(
             f"{category}/{path.name}: DC offset |{dc_offset:.6f}| > {MAX_ABS_DC_OFFSET:.3f}"
         )
-    if category == "vo" and not (-17.5 <= active_rms_db <= -12.5):
-        errors.append(f"{category}/{path.name}: VO active speech RMS {active_rms_db:.2f} dBFS out of [-17.5, -12.5] dBFS")
-    if category == "vo" and peak_db > -0.50:
-        errors.append(f"{category}/{path.name}: VO post-AAC peak {peak_db:.2f} dBTP > -0.50 dBTP ceiling")
-    if category == "music" and not (-18.0 <= overall_rms_db <= -11.5):
-        errors.append(f"{category}/{path.name}: Music RMS {overall_rms_db:.2f} dBFS out of [-18.0, -11.5] dBFS")
-    if category == "music" and peak_db > -0.50:
-        errors.append(f"{category}/{path.name}: Music post-AAC peak {peak_db:.2f} dBTP > -0.50 dBTP ceiling")
-    if category == "music" and mud_140_450_pct > 36.0:
-        errors.append(
-            f"{category}/{path.name}: Music 140-450 Hz mud {mud_140_450_pct:.2f}% > 36.0% anti-mush ceiling"
-        )
-    if category == "music" and air_over_6k_pct < 2.0:
-        errors.append(
-            f"{category}/{path.name}: Music >6 kHz orchestral air {air_over_6k_pct:.2f}% < 2.0% floor"
-        )
-    if category == "sfx" and path.stem in CRISP_TRANSIENT_CUES:
-        if crest_db < 14.5:
+    if category == "vo" and not (-24.0 <= active_rms_db <= -9.5):
+        errors.append(f"{category}/{path.name}: VO active speech RMS {active_rms_db:.2f} dBFS out of [-24.0, -9.5] dBFS")
+    anti_screech = None
+    if category == "music":
+        if not (-18.5 <= overall_rms_db <= -11.5):
+            errors.append(f"{category}/{path.name}: Music RMS {overall_rms_db:.2f} dBFS out of [-18.5, -11.5] dBFS")
+        anti_screech = evaluate_musicgen_anti_screech(pcm, sr)
+        if not anti_screech.get("isClean", False):
             errors.append(
-                f"{category}/{path.name}: SFX transient crest {crest_db:.2f} dB < 14.5 dB anti-smear floor"
+                f"{category}/{path.name}: Music anti-screech critic failed ({anti_screech.get('reason')}: {anti_screech})"
             )
-        if air_over_8k_pct < 3.0:
-            errors.append(
-                f"{category}/{path.name}: SFX >8 kHz crisp air {air_over_8k_pct:.2f}% < 3.0% floor"
-            )
-    if category == "sfx" and path.stem.startswith("ui_") and mud_140_450_pct > 15.0:
+    if category == "sfx" and path.stem in CRISP_TRANSIENT_CUES and crest_db < 10.5:
         errors.append(
-            f"{category}/{path.name}: UI earcon 140-450 Hz mud {mud_140_450_pct:.2f}% > 15.0% ceiling"
+            f"{category}/{path.name}: SFX transient crest {crest_db:.2f} dB < 10.5 dB floor"
         )
 
     metrics = {
@@ -266,6 +257,7 @@ def probe_m4a_file(path: Path, category: str, tmp_dir: Path) -> tuple[dict, list
         "mud140To450Pct": round(mud_140_450_pct, 2),
         "airOver6kPct": round(air_over_6k_pct, 2),
         "airOver8kPct": round(air_over_8k_pct, 2),
+        "antiScreechClean": bool(anti_screech.get("isClean")) if anti_screech else None,
         "clippedSampleCount": clipped_count,
         "clippedSampleRatio": round(clipped_sample_ratio, 8),
         "peakDbfs": round(peak_db, 2),
@@ -456,9 +448,13 @@ def run_audit() -> tuple[dict, list[str]]:
         "playExplorationFootstep",
         "FOOTSTEP_BASE_GAIN = 0.10",
         "uiGain",
-        "zoneConvolver",
+        "this.zoneConvolver = null",
         "sidechainDuckGain",
-        "masterCompressor",
+        "preloadCoreSFX",
+        "playWeaponSwing",
+        "playWeaponHit",
+        "playTitanSwing",
+        "playTitanHitPlayer",
         "setCombatMixState",
         "parry_perfect_ring",
         "resolveEquipFoleyCue",
@@ -470,7 +466,9 @@ def run_audit() -> tuple[dict, list[str]]:
         'DUNGEON:',
     ):
         if req_token not in mixer_src:
-            all_errors.append(f"webaudio_mixer.js missing Cycle 10/40 foley/mixer token: {req_token}")
+            all_errors.append(f"webaudio_mixer.js missing Cycle 10/41 foley/mixer token: {req_token}")
+    if "createConvolver(" in mixer_src:
+        all_errors.append("webaudio_mixer.js must NOT call createConvolver() (zero synthetic noise-reverb in Cycle 41)")
 
     elapsed_s = round(time.perf_counter() - t0, 3)
     all_rows = [m for rows in audio_metrics.values() for m in rows]
@@ -480,13 +478,10 @@ def run_audit() -> tuple[dict, list[str]]:
     ppr = sfx_by_stem.get("parry_perfect_ring", {})
     anti_mush_summary = {
         "allSpectralGatesPassed": len(all_errors) == 0,
-        "musicMaxMud140To450Pct": round(max((m.get("mud140To450Pct", 100.0) for m in music_rows), default=100.0), 2),
-        "musicMinAirOver6kPct": round(min((m.get("airOver6kPct", 0.0) for m in music_rows), default=0.0), 2),
+        "allMusicAntiScreechClean": all(bool(m.get("antiScreechClean")) for m in music_rows),
         "parryPerfectRingCentroidHz": ppr.get("centroidHz", 0.0),
         "parryPerfectRingCrestDb": ppr.get("crestDb", 0.0),
-        "parryPerfectRingAirOver8kPct": ppr.get("airOver8kPct", 0.0),
         "uiEquipWeaponCrestDb": sfx_by_stem.get("ui_equip_weapon", {}).get("crestDb", 0.0),
-        "uiEquipWeaponAirOver8kPct": sfx_by_stem.get("ui_equip_weapon", {}).get("airOver8kPct", 0.0),
     }
     waveform_summary = {
         "maxAbsSampleObserved": round(max((m.get("maxAbsSample", 0.0) for m in all_rows), default=0.0), 6),

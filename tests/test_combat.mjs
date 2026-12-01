@@ -1548,10 +1548,11 @@ test('Cycle 07 Musical 5-Hit Combo Crescendo Tempo/Pitch & Dramatic Giant Weapon
   fsm.titan.maxHP = 99999;
   fsm.titan.hp = 99999;
 
+  const SWING_CUES = new Set(['slash_whoosh', 'wpn_swing_light', 'wpn_swing_heavy', 'infinity_blade_swing']);
   const whooshPitches = [];
   const origPlaySfx = game.audio.playSFX.bind(game.audio);
   game.audio.playSFX = (id, opts = {}) => {
-    if (id === 'slash_whoosh' && typeof opts.pitchScale === 'number') {
+    if (SWING_CUES.has(id) && typeof opts.pitchScale === 'number') {
       whooshPitches.push(opts.pitchScale);
     }
     return origPlaySfx(id, opts);

@@ -1,0 +1,1519 @@
+{
+  "cycle": 41,
+  "version": "v42",
+  "pureNeural": true,
+  "batchSize": 1,
+  "unpaddedT5Prompts": true,
+  "sfxPurePeakNormalization": true,
+  "syntheticOscillators": 0,
+  "tanhDistortionExciters": 0,
+  "artificialReverb": 0,
+  "elapsedSec": 17.3,
+  "counts": {
+    "sfx": 99,
+    "vo": 33,
+    "music": 11,
+    "totalM4a": 143
+  },
+  "earAuditWavsDir": "/tmp/c41_ear_audit_wavs",
+  "earAuditWavs": [
+    "/tmp/c41_ear_audit_wavs/vo_01_prologue_challenge.wav",
+    "/tmp/c41_ear_audit_wavs/vo_08_raidriar_cycle.wav",
+    "/tmp/c41_ear_audit_wavs/vox_taunt_raidriar_01.wav",
+    "/tmp/c41_ear_audit_wavs/vox_assassin_atk_01.wav",
+    "/tmp/c41_ear_audit_wavs/vox_mech_hit_01.wav",
+    "/tmp/c41_ear_audit_wavs/parry_clang.wav",
+    "/tmp/c41_ear_audit_wavs/parry_perfect_ring.wav",
+    "/tmp/c41_ear_audit_wavs/wpn_swing_light.wav",
+    "/tmp/c41_ear_audit_wavs/wpn_swing_heavy.wav",
+    "/tmp/c41_ear_audit_wavs/titan_hit_colossus.wav",
+    "/tmp/c41_ear_audit_wavs/ui_tap.wav",
+    "/tmp/c41_ear_audit_wavs/ui_equip_weapon.wav",
+    "/tmp/c41_ear_audit_wavs/ui_purchase_gold.wav",
+    "/tmp/c41_ear_audit_wavs/ui_engage_duel.wav",
+    "/tmp/c41_ear_audit_wavs/track_01.wav",
+    "/tmp/c41_ear_audit_wavs/track_04.wav",
+    "/tmp/c41_ear_audit_wavs/track_11.wav"
+  ],
+  "restoredFrom4e5cabe": {
+    "restoredVo": 33,
+    "restoredVox": 28
+  },
+  "tangoFluxFoley68": [
+    {
+      "id": "parry_clang",
+      "retries": 0,
+      "file": "parry_clang.m4a",
+      "durationSec": 0.68,
+      "overallRmsDbfs": -19.42,
+      "crestDb": 17.19,
+      "postAacMaxAbsSample": 0.77273,
+      "centroidHz": 4632.6,
+      "critic": {
+        "cueId": "parry_clang",
+        "score": 124.95,
+        "crestDb": 17.24,
+        "decayDb": 83.3,
+        "centroidHz": 4628.5,
+        "over4kRatio": 0.7878
+      }
+    },
+    {
+      "id": "parry_perfect_ring",
+      "retries": 1,
+      "file": "parry_perfect_ring.m4a",
+      "durationSec": 0.78,
+      "overallRmsDbfs": -18.77,
+      "crestDb": 16.88,
+      "postAacMaxAbsSample": 0.80441,
+      "centroidHz": 4223.8,
+      "critic": {
+        "cueId": "parry_perfect_ring",
+        "score": 123.82,
+        "crestDb": 16.81,
+        "decayDb": 33.72,
+        "centroidHz": 4227.0,
+        "over4kRatio": 0.72
+      }
+    },
+    {
+      "id": "parry_break_chord",
+      "retries": 0,
+      "file": "parry_break_chord.m4a",
+      "durationSec": 0.96,
+      "overallRmsDbfs": -19.11,
+      "crestDb": 17.1,
+      "postAacMaxAbsSample": 0.79383,
+      "centroidHz": 3075.3,
+      "critic": {
+        "cueId": "parry_break_chord",
+        "score": 106.86,
+        "crestDb": 17.15,
+        "decayDb": 43.54,
+        "centroidHz": 3072.7,
+        "over4kRatio": 0.5142
+      }
+    },
+    {
+      "id": "clash_lock_tick",
+      "retries": 0,
+      "file": "clash_lock_tick.m4a",
+      "durationSec": 0.36,
+      "overallRmsDbfs": -23.19,
+      "crestDb": 20.8,
+      "postAacMaxAbsSample": 0.75912,
+      "centroidHz": 3677.9,
+      "critic": {
+        "cueId": "clash_lock_tick",
+        "score": 109.71,
+        "crestDb": 20.67,
+        "decayDb": 70.43,
+        "centroidHz": 3655.1,
+        "over4kRatio": 0.4592
+      }
+    },
+    {
+      "id": "shield_block_steel",
+      "retries": 0,
+      "file": "shield_block_steel.m4a",
+      "durationSec": 0.56,
+      "overallRmsDbfs": -18.99,
+      "crestDb": 16.86,
+      "postAacMaxAbsSample": 0.78275,
+      "centroidHz": 3683.1,
+      "critic": {
+        "cueId": "shield_block_steel",
+        "score": 105.13,
+        "crestDb": 16.78,
+        "decayDb": 10.66,
+        "centroidHz": 3680.9,
+        "over4kRatio": 0.4173
+      }
+    },
+    {
+      "id": "shield_block_thud",
+      "retries": 0,
+      "file": "shield_block_thud.m4a",
+      "durationSec": 0.54,
+      "overallRmsDbfs": -18.36,
+      "crestDb": 16.1,
+      "postAacMaxAbsSample": 0.77084,
+      "centroidHz": 200.3,
+      "critic": {
+        "cueId": "shield_block_thud",
+        "score": 63.51,
+        "crestDb": 16.2,
+        "decayDb": 28.83,
+        "centroidHz": 201.4,
+        "over4kRatio": 0.0056
+      }
+    },
+    {
+      "id": "shield_block_wood",
+      "retries": 0,
+      "file": "shield_block_wood.m4a",
+      "durationSec": 0.52,
+      "overallRmsDbfs": -22.73,
+      "crestDb": 20.65,
+      "postAacMaxAbsSample": 0.78688,
+      "centroidHz": 2251.3,
+      "critic": {
+        "cueId": "shield_block_wood",
+        "score": 109.74,
+        "crestDb": 20.54,
+        "decayDb": 21.75,
+        "centroidHz": 2239.0,
+        "over4kRatio": 0.2118
+      }
+    },
+    {
+      "id": "shield_shatter",
+      "retries": 0,
+      "file": "shield_shatter.m4a",
+      "durationSec": 0.96,
+      "overallRmsDbfs": -21.26,
+      "crestDb": 18.98,
+      "postAacMaxAbsSample": 0.76867,
+      "centroidHz": 1599.5,
+      "critic": {
+        "cueId": "shield_shatter",
+        "score": 109.28,
+        "crestDb": 19.25,
+        "decayDb": 10.94,
+        "centroidHz": 1604.5,
+        "over4kRatio": 0.2436
+      }
+    },
+    {
+      "id": "shield_raise",
+      "retries": 0,
+      "file": "shield_raise.m4a",
+      "durationSec": 0.28,
+      "overallRmsDbfs": -19.38,
+      "crestDb": 16.04,
+      "postAacMaxAbsSample": 0.68078,
+      "centroidHz": 4577.8,
+      "critic": {
+        "cueId": "shield_raise",
+        "score": 82.54,
+        "crestDb": 15.98,
+        "decayDb": 3.73,
+        "centroidHz": 4578.6,
+        "over4kRatio": 0.6118
+      }
+    },
+    {
+      "id": "shield_release",
+      "retries": 0,
+      "file": "shield_release.m4a",
+      "durationSec": 0.22,
+      "overallRmsDbfs": -22.3,
+      "crestDb": 18.69,
+      "postAacMaxAbsSample": 0.65981,
+      "centroidHz": 5057.1,
+      "critic": {
+        "cueId": "shield_release",
+        "score": 108.76,
+        "crestDb": 18.65,
+        "decayDb": 21.16,
+        "centroidHz": 5053.5,
+        "over4kRatio": 0.775
+      }
+    },
+    {
+      "id": "slash_whoosh",
+      "retries": 1,
+      "file": "slash_whoosh.m4a",
+      "durationSec": 0.44,
+      "overallRmsDbfs": -15.33,
+      "crestDb": 12.94,
+      "postAacMaxAbsSample": 0.75913,
+      "centroidHz": 170.2,
+      "critic": {
+        "cueId": "slash_whoosh",
+        "score": 57.53,
+        "crestDb": 12.92,
+        "decayDb": 12.04,
+        "centroidHz": 170.2,
+        "over4kRatio": 0.0
+      }
+    },
+    {
+      "id": "wpn_swing_light",
+      "retries": 0,
+      "file": "wpn_swing_light.m4a",
+      "durationSec": 0.36,
+      "overallRmsDbfs": -17.23,
+      "crestDb": 14.77,
+      "postAacMaxAbsSample": 0.75369,
+      "centroidHz": 4519.5,
+      "critic": {
+        "cueId": "wpn_swing_light",
+        "score": 97.26,
+        "crestDb": 14.78,
+        "decayDb": 12.65,
+        "centroidHz": 4522.3,
+        "over4kRatio": 0.6388
+      }
+    },
+    {
+      "id": "wpn_swing_heavy",
+      "retries": 0,
+      "file": "wpn_swing_heavy.m4a",
+      "durationSec": 0.66,
+      "overallRmsDbfs": -19.42,
+      "crestDb": 17.1,
+      "postAacMaxAbsSample": 0.76511,
+      "centroidHz": 2993.5,
+      "critic": {
+        "cueId": "wpn_swing_heavy",
+        "score": 106.2,
+        "crestDb": 17.23,
+        "decayDb": 25.72,
+        "centroidHz": 2992.8,
+        "over4kRatio": 0.3924
+      }
+    },
+    {
+      "id": "infinity_blade_swing",
+      "retries": 0,
+      "file": "infinity_blade_swing.m4a",
+      "durationSec": 0.54,
+      "overallRmsDbfs": -18.15,
+      "crestDb": 15.78,
+      "postAacMaxAbsSample": 0.76078,
+      "centroidHz": 2709.8,
+      "critic": {
+        "cueId": "infinity_blade_swing",
+        "score": 101.36,
+        "crestDb": 15.93,
+        "decayDb": 14.49,
+        "centroidHz": 2710.5,
+        "over4kRatio": 0.2377
+      }
+    },
+    {
+      "id": "titan_whoosh_light",
+      "retries": 0,
+      "file": "titan_whoosh_light.m4a",
+      "durationSec": 0.5,
+      "overallRmsDbfs": -20.45,
+      "crestDb": 17.91,
+      "postAacMaxAbsSample": 0.74627,
+      "centroidHz": 4945.3,
+      "critic": {
+        "cueId": "titan_whoosh_light",
+        "score": 105.33,
+        "crestDb": 17.22,
+        "decayDb": 12.8,
+        "centroidHz": 4938.1,
+        "over4kRatio": 0.7317
+      }
+    },
+    {
+      "id": "titan_whoosh_heavy",
+      "retries": 0,
+      "file": "titan_whoosh_heavy.m4a",
+      "durationSec": 0.74,
+      "overallRmsDbfs": -13.92,
+      "crestDb": 11.79,
+      "postAacMaxAbsSample": 0.78301,
+      "centroidHz": 2284.3,
+      "critic": {
+        "cueId": "titan_whoosh_heavy",
+        "score": 59.26,
+        "crestDb": 11.73,
+        "decayDb": 2.54,
+        "centroidHz": 2287.9,
+        "over4kRatio": 0.2741
+      }
+    },
+    {
+      "id": "dodge_evade",
+      "retries": 0,
+      "file": "dodge_evade.m4a",
+      "durationSec": 0.34,
+      "overallRmsDbfs": -23.36,
+      "crestDb": 20.74,
+      "postAacMaxAbsSample": 0.73986,
+      "centroidHz": 6076.4,
+      "critic": {
+        "cueId": "dodge_evade",
+        "score": 104.64,
+        "crestDb": 20.71,
+        "decayDb": 8.82,
+        "centroidHz": 6076.2,
+        "over4kRatio": 0.8472
+      }
+    },
+    {
+      "id": "footstep_stone",
+      "retries": 0,
+      "file": "footstep_stone.m4a",
+      "durationSec": 0.34,
+      "overallRmsDbfs": -23.9,
+      "crestDb": 20.51,
+      "postAacMaxAbsSample": 0.67699,
+      "centroidHz": 581.7,
+      "critic": {
+        "cueId": "footstep_stone",
+        "score": 89.43,
+        "crestDb": 20.55,
+        "decayDb": 9.54,
+        "centroidHz": 584.0,
+        "over4kRatio": 0.0192
+      }
+    },
+    {
+      "id": "footstep_wood",
+      "retries": 0,
+      "file": "footstep_wood.m4a",
+      "durationSec": 0.36,
+      "overallRmsDbfs": -17.0,
+      "crestDb": 13.62,
+      "postAacMaxAbsSample": 0.67734,
+      "centroidHz": 502.5,
+      "critic": {
+        "cueId": "footstep_wood",
+        "score": 67.19,
+        "crestDb": 13.64,
+        "decayDb": 9.03,
+        "centroidHz": 507.1,
+        "over4kRatio": 0.029
+      }
+    },
+    {
+      "id": "balloon_of_war_squeak",
+      "retries": 0,
+      "file": "balloon_of_war_squeak.m4a",
+      "durationSec": 0.34,
+      "overallRmsDbfs": -21.71,
+      "crestDb": 19.01,
+      "postAacMaxAbsSample": 0.7325,
+      "centroidHz": 979.4,
+      "critic": {
+        "cueId": "balloon_of_war_squeak",
+        "score": 94.83,
+        "crestDb": 19.03,
+        "decayDb": 9.92,
+        "centroidHz": 982.5,
+        "over4kRatio": 0.0389
+      }
+    },
+    {
+      "id": "titan_swing_colossus",
+      "retries": 0,
+      "file": "titan_swing_colossus.m4a",
+      "durationSec": 0.84,
+      "overallRmsDbfs": -19.05,
+      "crestDb": 16.67,
+      "postAacMaxAbsSample": 0.75979,
+      "centroidHz": 273.8,
+      "critic": {
+        "cueId": "titan_swing_colossus",
+        "score": 73.33,
+        "crestDb": 16.84,
+        "decayDb": 10.43,
+        "centroidHz": 274.0,
+        "over4kRatio": 0.0023
+      }
+    },
+    {
+      "id": "titan_hit_colossus",
+      "retries": 0,
+      "file": "titan_hit_colossus.m4a",
+      "durationSec": 0.96,
+      "overallRmsDbfs": -18.24,
+      "crestDb": 16.2,
+      "postAacMaxAbsSample": 0.79111,
+      "centroidHz": 548.5,
+      "critic": {
+        "cueId": "titan_hit_colossus",
+        "score": 78.27,
+        "crestDb": 16.28,
+        "decayDb": 14.18,
+        "centroidHz": 549.1,
+        "over4kRatio": 0.0024
+      }
+    },
+    {
+      "id": "titan_swing_assassin",
+      "retries": 0,
+      "file": "titan_swing_assassin.m4a",
+      "durationSec": 0.34,
+      "overallRmsDbfs": -19.81,
+      "crestDb": 17.21,
+      "postAacMaxAbsSample": 0.74099,
+      "centroidHz": 5828.1,
+      "critic": {
+        "cueId": "titan_swing_assassin",
+        "score": 107.32,
+        "crestDb": 17.36,
+        "decayDb": 52.38,
+        "centroidHz": 5828.2,
+        "over4kRatio": 0.9212
+      }
+    },
+    {
+      "id": "titan_swing_mech",
+      "retries": 0,
+      "file": "titan_swing_mech.m4a",
+      "durationSec": 0.58,
+      "overallRmsDbfs": -16.83,
+      "crestDb": 14.1,
+      "postAacMaxAbsSample": 0.73014,
+      "centroidHz": 1445.7,
+      "critic": {
+        "cueId": "titan_swing_mech",
+        "score": 70.29,
+        "crestDb": 14.64,
+        "decayDb": 3.76,
+        "centroidHz": 1447.1,
+        "over4kRatio": 0.0946
+      }
+    },
+    {
+      "id": "titan_hit_mech",
+      "retries": 0,
+      "file": "titan_hit_mech.m4a",
+      "durationSec": 0.64,
+      "overallRmsDbfs": -13.65,
+      "crestDb": 11.68,
+      "postAacMaxAbsSample": 0.79708,
+      "centroidHz": 3887.7,
+      "critic": {
+        "cueId": "titan_hit_mech",
+        "score": 81.56,
+        "crestDb": 11.42,
+        "decayDb": 9.64,
+        "centroidHz": 3880.7,
+        "over4kRatio": 0.5139
+      }
+    },
+    {
+      "id": "hit_flesh_armor",
+      "retries": 0,
+      "file": "hit_flesh_armor.m4a",
+      "durationSec": 0.52,
+      "overallRmsDbfs": -21.07,
+      "crestDb": 18.93,
+      "postAacMaxAbsSample": 0.78163,
+      "centroidHz": 3899.7,
+      "critic": {
+        "cueId": "hit_flesh_armor",
+        "score": 107.87,
+        "crestDb": 18.86,
+        "decayDb": 21.19,
+        "centroidHz": 3896.8,
+        "over4kRatio": 0.4687
+      }
+    },
+    {
+      "id": "wpn_hit_slash_light",
+      "retries": 0,
+      "file": "wpn_hit_slash_light.m4a",
+      "durationSec": 0.42,
+      "overallRmsDbfs": -21.41,
+      "crestDb": 19.15,
+      "postAacMaxAbsSample": 0.77132,
+      "centroidHz": 5098.1,
+      "critic": {
+        "cueId": "wpn_hit_slash_light",
+        "score": 86.85,
+        "crestDb": 19.22,
+        "decayDb": 7.01,
+        "centroidHz": 5096.5,
+        "over4kRatio": 0.8282
+      }
+    },
+    {
+      "id": "wpn_hit_heavy_crush",
+      "retries": 0,
+      "file": "wpn_hit_heavy_crush.m4a",
+      "durationSec": 0.72,
+      "overallRmsDbfs": -22.11,
+      "crestDb": 20.35,
+      "postAacMaxAbsSample": 0.81659,
+      "centroidHz": 249.7,
+      "critic": {
+        "cueId": "wpn_hit_heavy_crush",
+        "score": 77.07,
+        "crestDb": 20.13,
+        "decayDb": 17.8,
+        "centroidHz": 250.2,
+        "over4kRatio": 0.0081
+      }
+    },
+    {
+      "id": "hit_huge",
+      "retries": 0,
+      "file": "hit_huge.m4a",
+      "durationSec": 0.78,
+      "overallRmsDbfs": -18.5,
+      "crestDb": 16.57,
+      "postAacMaxAbsSample": 0.80126,
+      "centroidHz": 3747.2,
+      "critic": {
+        "cueId": "hit_huge",
+        "score": 105.3,
+        "crestDb": 16.53,
+        "decayDb": 34.09,
+        "centroidHz": 3747.2,
+        "over4kRatio": 0.5017
+      }
+    },
+    {
+      "id": "hit_mega",
+      "retries": 0,
+      "file": "hit_mega.m4a",
+      "durationSec": 0.92,
+      "overallRmsDbfs": -11.94,
+      "crestDb": 10.09,
+      "postAacMaxAbsSample": 0.80848,
+      "centroidHz": 805.8,
+      "critic": {
+        "cueId": "hit_mega",
+        "score": 38.3,
+        "crestDb": 9.93,
+        "decayDb": 3.0,
+        "centroidHz": 815.6,
+        "over4kRatio": 0.0285
+      }
+    },
+    {
+      "id": "hit_ultra",
+      "retries": 0,
+      "file": "hit_ultra.m4a",
+      "durationSec": 1.14,
+      "overallRmsDbfs": -17.35,
+      "crestDb": 15.41,
+      "postAacMaxAbsSample": 0.79963,
+      "centroidHz": 3471.4,
+      "critic": {
+        "cueId": "hit_ultra",
+        "score": 101.19,
+        "crestDb": 15.38,
+        "decayDb": 16.06,
+        "centroidHz": 3469.8,
+        "over4kRatio": 0.491
+      }
+    },
+    {
+      "id": "stab_pierce",
+      "retries": 0,
+      "file": "stab_pierce.m4a",
+      "durationSec": 0.6,
+      "overallRmsDbfs": -19.72,
+      "crestDb": 17.21,
+      "postAacMaxAbsSample": 0.74873,
+      "centroidHz": 5318.3,
+      "critic": {
+        "cueId": "stab_pierce",
+        "score": 88.25,
+        "crestDb": 17.49,
+        "decayDb": 5.59,
+        "centroidHz": 5333.0,
+        "over4kRatio": 0.6919
+      }
+    },
+    {
+      "id": "wpn_elem_fire",
+      "retries": 0,
+      "file": "wpn_elem_fire.m4a",
+      "durationSec": 0.62,
+      "overallRmsDbfs": -12.54,
+      "crestDb": 10.33,
+      "postAacMaxAbsSample": 0.77534,
+      "centroidHz": 120.6,
+      "critic": {
+        "cueId": "wpn_elem_fire",
+        "score": 36.6,
+        "crestDb": 10.37,
+        "decayDb": 7.95,
+        "centroidHz": 120.7,
+        "over4kRatio": 0.0002
+      }
+    },
+    {
+      "id": "wpn_elem_ice",
+      "retries": 0,
+      "file": "wpn_elem_ice.m4a",
+      "durationSec": 0.58,
+      "overallRmsDbfs": -28.04,
+      "crestDb": 25.8,
+      "postAacMaxAbsSample": 0.77265,
+      "centroidHz": 4833.1,
+      "critic": {
+        "cueId": "wpn_elem_ice",
+        "score": 109.81,
+        "crestDb": 25.78,
+        "decayDb": 9.24,
+        "centroidHz": 4832.8,
+        "over4kRatio": 0.751
+      }
+    },
+    {
+      "id": "wpn_elem_shock",
+      "retries": 0,
+      "file": "wpn_elem_shock.m4a",
+      "durationSec": 0.56,
+      "overallRmsDbfs": -30.41,
+      "crestDb": 28.15,
+      "postAacMaxAbsSample": 0.7715,
+      "centroidHz": 3632.7,
+      "critic": {
+        "cueId": "wpn_elem_shock",
+        "score": 110.53,
+        "crestDb": 28.11,
+        "decayDb": 98.86,
+        "centroidHz": 3634.4,
+        "over4kRatio": 0.4201
+      }
+    },
+    {
+      "id": "lady_finger_clack",
+      "retries": 0,
+      "file": "lady_finger_clack.m4a",
+      "durationSec": 0.44,
+      "overallRmsDbfs": -23.15,
+      "crestDb": 20.69,
+      "postAacMaxAbsSample": 0.75369,
+      "centroidHz": 4079.5,
+      "critic": {
+        "cueId": "lady_finger_clack",
+        "score": 109.15,
+        "crestDb": 20.71,
+        "decayDb": 16.7,
+        "centroidHz": 4082.9,
+        "over4kRatio": 0.5478
+      }
+    },
+    {
+      "id": "touch_of_death_chime",
+      "retries": 0,
+      "file": "touch_of_death_chime.m4a",
+      "durationSec": 0.74,
+      "overallRmsDbfs": -14.71,
+      "crestDb": 12.3,
+      "postAacMaxAbsSample": 0.75778,
+      "centroidHz": 1069.1,
+      "critic": {
+        "cueId": "touch_of_death_chime",
+        "score": 47.1,
+        "crestDb": 12.31,
+        "decayDb": 5.57,
+        "centroidHz": 1069.1,
+        "over4kRatio": 0.0002
+      }
+    },
+    {
+      "id": "super_ready",
+      "retries": 0,
+      "file": "super_ready.m4a",
+      "durationSec": 0.78,
+      "overallRmsDbfs": -14.87,
+      "crestDb": 12.46,
+      "postAacMaxAbsSample": 0.75726,
+      "centroidHz": 892.7,
+      "critic": {
+        "cueId": "super_ready",
+        "score": 48.52,
+        "crestDb": 12.46,
+        "decayDb": 4.6,
+        "centroidHz": 892.8,
+        "over4kRatio": 0.0027
+      }
+    },
+    {
+      "id": "super_burst",
+      "retries": 0,
+      "file": "super_burst.m4a",
+      "durationSec": 1.18,
+      "overallRmsDbfs": -13.63,
+      "crestDb": 11.99,
+      "postAacMaxAbsSample": 0.82857,
+      "centroidHz": 733.1,
+      "critic": {
+        "cueId": "super_burst",
+        "score": 46.1,
+        "crestDb": 11.63,
+        "decayDb": 3.1,
+        "centroidHz": 734.1,
+        "over4kRatio": 0.0286
+      }
+    },
+    {
+      "id": "magic_ready",
+      "retries": 0,
+      "file": "magic_ready.m4a",
+      "durationSec": 0.76,
+      "overallRmsDbfs": -14.96,
+      "crestDb": 12.58,
+      "postAacMaxAbsSample": 0.76027,
+      "centroidHz": 2459.0,
+      "critic": {
+        "cueId": "magic_ready",
+        "score": 72.36,
+        "crestDb": 12.55,
+        "decayDb": 7.25,
+        "centroidHz": 2457.7,
+        "over4kRatio": 0.1272
+      }
+    },
+    {
+      "id": "magic_canvas_hum",
+      "retries": 0,
+      "file": "magic_canvas_hum.m4a",
+      "durationSec": 1.8,
+      "overallRmsDbfs": -15.55,
+      "crestDb": 12.19,
+      "postAacMaxAbsSample": 0.67974,
+      "centroidHz": 783.4,
+      "critic": {
+        "cueId": "magic_canvas_hum",
+        "score": 49.8,
+        "crestDb": 12.19,
+        "decayDb": 0.62,
+        "centroidHz": 783.7,
+        "over4kRatio": 0.0056
+      }
+    },
+    {
+      "id": "magic_cast_fire",
+      "retries": 0,
+      "file": "magic_cast_fire.m4a",
+      "durationSec": 0.96,
+      "overallRmsDbfs": -14.35,
+      "crestDb": 12.23,
+      "postAacMaxAbsSample": 0.78333,
+      "centroidHz": 247.3,
+      "critic": {
+        "cueId": "magic_cast_fire",
+        "score": 42.32,
+        "crestDb": 12.17,
+        "decayDb": 5.21,
+        "centroidHz": 247.5,
+        "over4kRatio": 0.0009
+      }
+    },
+    {
+      "id": "magic_cast_ice",
+      "retries": 0,
+      "file": "magic_cast_ice.m4a",
+      "durationSec": 0.96,
+      "overallRmsDbfs": -20.66,
+      "crestDb": 18.51,
+      "postAacMaxAbsSample": 0.78081,
+      "centroidHz": 4547.0,
+      "critic": {
+        "cueId": "magic_cast_ice",
+        "score": 109.14,
+        "crestDb": 18.47,
+        "decayDb": 70.11,
+        "centroidHz": 4543.7,
+        "over4kRatio": 0.6297
+      }
+    },
+    {
+      "id": "magic_cast_shock",
+      "retries": 1,
+      "file": "magic_cast_shock.m4a",
+      "durationSec": 0.96,
+      "overallRmsDbfs": -10.12,
+      "crestDb": 8.02,
+      "postAacMaxAbsSample": 0.78497,
+      "centroidHz": 358.7,
+      "critic": {
+        "cueId": "magic_cast_shock",
+        "score": 39.72,
+        "crestDb": 7.93,
+        "decayDb": 7.02,
+        "centroidHz": 359.2,
+        "over4kRatio": 0.0019
+      }
+    },
+    {
+      "id": "magic_cast_poison",
+      "retries": 0,
+      "file": "magic_cast_poison.m4a",
+      "durationSec": 0.96,
+      "overallRmsDbfs": -23.35,
+      "crestDb": 21.09,
+      "postAacMaxAbsSample": 0.77087,
+      "centroidHz": 2374.6,
+      "critic": {
+        "cueId": "magic_cast_poison",
+        "score": 110.26,
+        "crestDb": 21.17,
+        "decayDb": 10.49,
+        "centroidHz": 2378.3,
+        "over4kRatio": 0.2624
+      }
+    },
+    {
+      "id": "magic_cast_light",
+      "retries": 0,
+      "file": "magic_cast_light.m4a",
+      "durationSec": 0.96,
+      "overallRmsDbfs": -15.99,
+      "crestDb": 13.84,
+      "postAacMaxAbsSample": 0.78028,
+      "centroidHz": 1310.6,
+      "critic": {
+        "cueId": "magic_cast_light",
+        "score": 55.81,
+        "crestDb": 13.82,
+        "decayDb": 6.07,
+        "centroidHz": 1310.1,
+        "over4kRatio": 0.0135
+      }
+    },
+    {
+      "id": "magic_cast_dark",
+      "retries": 1,
+      "file": "magic_cast_dark.m4a",
+      "durationSec": 0.96,
+      "overallRmsDbfs": -14.91,
+      "crestDb": 12.53,
+      "postAacMaxAbsSample": 0.76066,
+      "centroidHz": 157.1,
+      "critic": {
+        "cueId": "magic_cast_dark",
+        "score": 41.55,
+        "crestDb": 12.71,
+        "decayDb": 6.4,
+        "centroidHz": 157.0,
+        "over4kRatio": 0.0019
+      }
+    },
+    {
+      "id": "magic_cast_heal",
+      "retries": 0,
+      "file": "magic_cast_heal.m4a",
+      "durationSec": 0.96,
+      "overallRmsDbfs": -10.91,
+      "crestDb": 8.54,
+      "postAacMaxAbsSample": 0.76136,
+      "centroidHz": 162.8,
+      "critic": {
+        "cueId": "magic_cast_heal",
+        "score": 27.36,
+        "crestDb": 8.52,
+        "decayDb": 4.32,
+        "centroidHz": 163.0,
+        "over4kRatio": 0.0
+      }
+    },
+    {
+      "id": "magic_cast_shield",
+      "retries": 0,
+      "file": "magic_cast_shield.m4a",
+      "durationSec": 0.96,
+      "overallRmsDbfs": -18.67,
+      "crestDb": 16.51,
+      "postAacMaxAbsSample": 0.77964,
+      "centroidHz": 1386.8,
+      "critic": {
+        "cueId": "magic_cast_shield",
+        "score": 82.05,
+        "crestDb": 16.5,
+        "decayDb": 11.29,
+        "centroidHz": 1387.4,
+        "over4kRatio": 0.0
+      }
+    },
+    {
+      "id": "magic_fizzle",
+      "retries": 0,
+      "file": "magic_fizzle.m4a",
+      "durationSec": 0.44,
+      "overallRmsDbfs": -30.01,
+      "crestDb": 27.22,
+      "postAacMaxAbsSample": 0.72566,
+      "centroidHz": 1560.9,
+      "critic": {
+        "cueId": "magic_fizzle",
+        "score": 85.49,
+        "crestDb": 27.11,
+        "decayDb": 7.45,
+        "centroidHz": 1561.8,
+        "over4kRatio": 0.0101
+      }
+    },
+    {
+      "id": "loot_gold",
+      "retries": 0,
+      "file": "loot_gold.m4a",
+      "durationSec": 0.58,
+      "overallRmsDbfs": -21.81,
+      "crestDb": 18.22,
+      "postAacMaxAbsSample": 0.66108,
+      "centroidHz": 1948.6,
+      "critic": {
+        "cueId": "loot_gold",
+        "score": 76.98,
+        "crestDb": 18.2,
+        "decayDb": 2.37,
+        "centroidHz": 2204.8,
+        "over4kRatio": 0.3334
+      }
+    },
+    {
+      "id": "loot_chest",
+      "retries": 0,
+      "file": "loot_chest.m4a",
+      "durationSec": 0.9,
+      "overallRmsDbfs": -23.59,
+      "crestDb": 22.16,
+      "postAacMaxAbsSample": 0.84827,
+      "centroidHz": 1448.2,
+      "critic": {
+        "cueId": "loot_chest",
+        "score": 104.68,
+        "crestDb": 21.39,
+        "decayDb": 17.75,
+        "centroidHz": 1447.1,
+        "over4kRatio": 0.1099
+      }
+    },
+    {
+      "id": "loot_potion",
+      "retries": 0,
+      "file": "loot_potion.m4a",
+      "durationSec": 0.55,
+      "overallRmsDbfs": -18.64,
+      "crestDb": 16.25,
+      "postAacMaxAbsSample": 0.75953,
+      "centroidHz": 871.6,
+      "critic": {
+        "cueId": "loot_potion",
+        "score": 73.99,
+        "crestDb": 16.23,
+        "decayDb": 7.62,
+        "centroidHz": 875.7,
+        "over4kRatio": 0.0552
+      }
+    },
+    {
+      "id": "ui_tap",
+      "retries": 0,
+      "file": "ui_tap.m4a",
+      "durationSec": 0.16,
+      "overallRmsDbfs": -21.38,
+      "crestDb": 18.03,
+      "postAacMaxAbsSample": 0.67963,
+      "centroidHz": 1693.9,
+      "critic": {
+        "cueId": "ui_tap",
+        "score": 89.31,
+        "crestDb": 18.01,
+        "decayDb": 13.72,
+        "centroidHz": 1692.4,
+        "over4kRatio": 0.0239
+      }
+    },
+    {
+      "id": "ui_back",
+      "retries": 0,
+      "file": "ui_back.m4a",
+      "durationSec": 0.18,
+      "overallRmsDbfs": -28.16,
+      "crestDb": 24.8,
+      "postAacMaxAbsSample": 0.67935,
+      "centroidHz": 1242.5,
+      "critic": {
+        "cueId": "ui_back",
+        "score": 94.74,
+        "crestDb": 24.62,
+        "decayDb": 17.57,
+        "centroidHz": 1250.6,
+        "over4kRatio": 0.0397
+      }
+    },
+    {
+      "id": "ui_tab_switch",
+      "retries": 0,
+      "file": "ui_tab_switch.m4a",
+      "durationSec": 0.18,
+      "overallRmsDbfs": -23.43,
+      "crestDb": 20.2,
+      "postAacMaxAbsSample": 0.68893,
+      "centroidHz": 2522.7,
+      "critic": {
+        "cueId": "ui_tab_switch",
+        "score": 107.67,
+        "crestDb": 20.0,
+        "decayDb": 13.1,
+        "centroidHz": 2516.4,
+        "over4kRatio": 0.1653
+      }
+    },
+    {
+      "id": "ui_card_select",
+      "retries": 0,
+      "file": "ui_card_select.m4a",
+      "durationSec": 0.16,
+      "overallRmsDbfs": -21.39,
+      "crestDb": 18.16,
+      "postAacMaxAbsSample": 0.68957,
+      "centroidHz": 1312.5,
+      "critic": {
+        "cueId": "ui_card_select",
+        "score": 91.12,
+        "crestDb": 18.01,
+        "decayDb": 22.79,
+        "centroidHz": 1320.3,
+        "over4kRatio": 0.0992
+      }
+    },
+    {
+      "id": "ui_modal_open",
+      "retries": 0,
+      "file": "ui_modal_open.m4a",
+      "durationSec": 0.22,
+      "overallRmsDbfs": -23.23,
+      "crestDb": 20.6,
+      "postAacMaxAbsSample": 0.73826,
+      "centroidHz": 1398.6,
+      "critic": {
+        "cueId": "ui_modal_open",
+        "score": 107.53,
+        "crestDb": 20.45,
+        "decayDb": 18.99,
+        "centroidHz": 1400.0,
+        "over4kRatio": 0.1311
+      }
+    },
+    {
+      "id": "ui_modal_close",
+      "retries": 0,
+      "file": "ui_modal_close.m4a",
+      "durationSec": 0.2,
+      "overallRmsDbfs": -24.17,
+      "crestDb": 21.05,
+      "postAacMaxAbsSample": 0.69787,
+      "centroidHz": 2359.4,
+      "critic": {
+        "cueId": "ui_modal_close",
+        "score": 102.58,
+        "crestDb": 21.14,
+        "decayDb": 28.59,
+        "centroidHz": 2359.0,
+        "over4kRatio": 0.0988
+      }
+    },
+    {
+      "id": "ui_purchase_gold",
+      "retries": 0,
+      "file": "ui_purchase_gold.m4a",
+      "durationSec": 0.42,
+      "overallRmsDbfs": -18.79,
+      "crestDb": 16.36,
+      "postAacMaxAbsSample": 0.75596,
+      "centroidHz": 1977.8,
+      "critic": {
+        "cueId": "ui_purchase_gold",
+        "score": 90.32,
+        "crestDb": 16.35,
+        "decayDb": 12.28,
+        "centroidHz": 1986.9,
+        "over4kRatio": 0.2498
+      }
+    },
+    {
+      "id": "ui_equip",
+      "retries": 0,
+      "file": "ui_equip.m4a",
+      "durationSec": 0.36,
+      "overallRmsDbfs": -23.08,
+      "crestDb": 20.66,
+      "postAacMaxAbsSample": 0.75696,
+      "centroidHz": 4406.3,
+      "critic": {
+        "cueId": "ui_equip",
+        "score": 110.08,
+        "crestDb": 20.63,
+        "decayDb": 25.09,
+        "centroidHz": 4406.8,
+        "over4kRatio": 0.5812
+      }
+    },
+    {
+      "id": "ui_equip_weapon",
+      "retries": 0,
+      "file": "ui_equip_weapon.m4a",
+      "durationSec": 0.38,
+      "overallRmsDbfs": -22.07,
+      "crestDb": 19.87,
+      "postAacMaxAbsSample": 0.77641,
+      "centroidHz": 1657.1,
+      "critic": {
+        "cueId": "ui_equip_weapon",
+        "score": 106.98,
+        "crestDb": 19.86,
+        "decayDb": 28.99,
+        "centroidHz": 1659.0,
+        "over4kRatio": 0.161
+      }
+    },
+    {
+      "id": "ui_equip_armor",
+      "retries": 0,
+      "file": "ui_equip_armor.m4a",
+      "durationSec": 0.35,
+      "overallRmsDbfs": -22.72,
+      "crestDb": 20.64,
+      "postAacMaxAbsSample": 0.78704,
+      "centroidHz": 1554.1,
+      "critic": {
+        "cueId": "ui_equip_armor",
+        "score": 107.63,
+        "crestDb": 20.34,
+        "decayDb": 19.42,
+        "centroidHz": 1552.1,
+        "over4kRatio": 0.1777
+      }
+    },
+    {
+      "id": "ui_equip_shield",
+      "retries": 0,
+      "file": "ui_equip_shield.m4a",
+      "durationSec": 0.32,
+      "overallRmsDbfs": -20.63,
+      "crestDb": 18.22,
+      "postAacMaxAbsSample": 0.75764,
+      "centroidHz": 5768.8,
+      "critic": {
+        "cueId": "ui_equip_shield",
+        "score": 96.09,
+        "crestDb": 18.22,
+        "decayDb": 5.97,
+        "centroidHz": 5769.0,
+        "over4kRatio": 0.9145
+      }
+    },
+    {
+      "id": "ui_equip_ring",
+      "retries": 0,
+      "file": "ui_equip_ring.m4a",
+      "durationSec": 0.35,
+      "overallRmsDbfs": -26.31,
+      "crestDb": 23.65,
+      "postAacMaxAbsSample": 0.73666,
+      "centroidHz": 4628.1,
+      "critic": {
+        "cueId": "ui_equip_ring",
+        "score": 102.5,
+        "crestDb": 23.65,
+        "decayDb": 10.89,
+        "centroidHz": 4624.7,
+        "over4kRatio": 0.8105
+      }
+    },
+    {
+      "id": "ui_stat_upgrade",
+      "retries": 0,
+      "file": "ui_stat_upgrade.m4a",
+      "durationSec": 0.45,
+      "overallRmsDbfs": -20.14,
+      "crestDb": 17.3,
+      "postAacMaxAbsSample": 0.72159,
+      "centroidHz": 1826.3,
+      "critic": {
+        "cueId": "ui_stat_upgrade",
+        "score": 94.54,
+        "crestDb": 17.66,
+        "decayDb": 34.08,
+        "centroidHz": 1823.8,
+        "over4kRatio": 0.0695
+      }
+    },
+    {
+      "id": "ui_mastered",
+      "retries": 0,
+      "file": "ui_mastered.m4a",
+      "durationSec": 0.78,
+      "overallRmsDbfs": -15.91,
+      "crestDb": 13.77,
+      "postAacMaxAbsSample": 0.78143,
+      "centroidHz": 1515.1,
+      "critic": {
+        "cueId": "ui_mastered",
+        "score": 52.87,
+        "crestDb": 13.73,
+        "decayDb": 4.54,
+        "centroidHz": 1515.3,
+        "over4kRatio": 0.0052
+      }
+    },
+    {
+      "id": "ui_engage_duel",
+      "retries": 0,
+      "file": "ui_engage_duel.m4a",
+      "durationSec": 0.65,
+      "overallRmsDbfs": -18.56,
+      "crestDb": 16.23,
+      "postAacMaxAbsSample": 0.76474,
+      "centroidHz": 4972.3,
+      "critic": {
+        "cueId": "ui_engage_duel",
+        "score": 89.22,
+        "crestDb": 16.34,
+        "decayDb": 6.78,
+        "centroidHz": 4971.7,
+        "over4kRatio": 0.8119
+      }
+    }
+  ],
+  "newArchetypeVocals3": [
+    {
+      "id": "vox_assassin_atk_01",
+      "file": "vox_assassin_atk_01.m4a",
+      "durationSec": 0.46,
+      "overallRmsDbfs": -22.22,
+      "crestDb": 20.14,
+      "postAacMaxAbsSample": 0.7869,
+      "centroidHz": 4551.0
+    },
+    {
+      "id": "vox_assassin_hit_01",
+      "file": "vox_assassin_hit_01.m4a",
+      "durationSec": 0.48,
+      "overallRmsDbfs": -24.78,
+      "crestDb": 22.23,
+      "postAacMaxAbsSample": 0.74506,
+      "centroidHz": 539.5
+    },
+    {
+      "id": "vox_mech_hit_01",
+      "file": "vox_mech_hit_01.m4a",
+      "durationSec": 0.68,
+      "overallRmsDbfs": -20.54,
+      "crestDb": 18.49,
+      "postAacMaxAbsSample": 0.79027,
+      "centroidHz": 2973.6
+    }
+  ],
+  "tangoFluxMusic11": [
+    {
+      "id": "track_01",
+      "loop": false,
+      "retries": 2,
+      "file": "track_01.m4a",
+      "durationSec": 20.0,
+      "overallRmsDbfs": -15.28,
+      "postAacMaxAbsSample": 0.81395,
+      "centroidHz": 507.5,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 30.86,
+        "p90NarrowbandSpikeRatio": 11.39,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0007,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "id": "track_02",
+      "loop": true,
+      "retries": 2,
+      "file": "track_02.m4a",
+      "durationSec": 18.7,
+      "overallRmsDbfs": -15.21,
+      "postAacMaxAbsSample": 0.77909,
+      "centroidHz": 661.6,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 139.27,
+        "p90NarrowbandSpikeRatio": 26.18,
+        "persistentSpikeFrames": 2,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0003,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "id": "track_03",
+      "loop": true,
+      "retries": 2,
+      "file": "track_03.m4a",
+      "durationSec": 18.7,
+      "overallRmsDbfs": -14.81,
+      "postAacMaxAbsSample": 0.72545,
+      "centroidHz": 355.2,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 84.61,
+        "p90NarrowbandSpikeRatio": 33.07,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0012,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "id": "track_04",
+      "loop": true,
+      "retries": 2,
+      "file": "track_04.m4a",
+      "durationSec": 19.2,
+      "overallRmsDbfs": -14.81,
+      "postAacMaxAbsSample": 0.65948,
+      "centroidHz": 376.5,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 25.42,
+        "p90NarrowbandSpikeRatio": 11.29,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0011,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "id": "track_05",
+      "loop": true,
+      "retries": 2,
+      "file": "track_05.m4a",
+      "durationSec": 18.7,
+      "overallRmsDbfs": -15.41,
+      "postAacMaxAbsSample": 0.7,
+      "centroidHz": 488.1,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 18.07,
+        "p90NarrowbandSpikeRatio": 9.85,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0001,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "id": "track_06",
+      "loop": true,
+      "retries": 2,
+      "file": "track_06.m4a",
+      "durationSec": 18.7,
+      "overallRmsDbfs": -14.81,
+      "postAacMaxAbsSample": 0.77338,
+      "centroidHz": 419.6,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 23.71,
+        "p90NarrowbandSpikeRatio": 6.44,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0021,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "id": "track_07",
+      "loop": true,
+      "retries": 2,
+      "file": "track_07.m4a",
+      "durationSec": 18.7,
+      "overallRmsDbfs": -15.4,
+      "postAacMaxAbsSample": 0.64984,
+      "centroidHz": 421.1,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 28.81,
+        "p90NarrowbandSpikeRatio": 6.05,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0006,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "id": "track_08",
+      "loop": true,
+      "retries": 2,
+      "file": "track_08.m4a",
+      "durationSec": 19.7,
+      "overallRmsDbfs": -14.61,
+      "postAacMaxAbsSample": 0.72723,
+      "centroidHz": 299.4,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 42.66,
+        "p90NarrowbandSpikeRatio": 9.06,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0007,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "id": "track_09",
+      "loop": true,
+      "retries": 2,
+      "file": "track_09.m4a",
+      "durationSec": 18.7,
+      "overallRmsDbfs": -15.21,
+      "postAacMaxAbsSample": 0.64171,
+      "centroidHz": 558.0,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 15.75,
+        "p90NarrowbandSpikeRatio": 10.27,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0002,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "id": "track_10",
+      "loop": true,
+      "retries": 2,
+      "file": "track_10.m4a",
+      "durationSec": 19.7,
+      "overallRmsDbfs": -14.61,
+      "postAacMaxAbsSample": 0.69686,
+      "centroidHz": 282.1,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 31.94,
+        "p90NarrowbandSpikeRatio": 7.75,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0017,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "id": "track_11",
+      "loop": true,
+      "retries": 2,
+      "file": "track_11.m4a",
+      "durationSec": 20.2,
+      "overallRmsDbfs": -14.51,
+      "postAacMaxAbsSample": 0.67317,
+      "centroidHz": 305.1,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 23.43,
+        "p90NarrowbandSpikeRatio": 2.29,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0004,
+        "qualityScore": 100.0
+      }
+    }
+  ]
+}
