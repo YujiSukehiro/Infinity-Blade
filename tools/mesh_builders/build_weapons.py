@@ -2660,12 +2660,18 @@ def main() -> None:
     weapons = catalog["weapons"]
     assert len(weapons) == 54, f"Expected 54 weapons, got {len(weapons)}"
 
+    from forge_v3_meshes.forge_hero_gear import BLADE_SPECS, build_neural_blade
     EQUIP_OUT_DIR.mkdir(parents=True, exist_ok=True)
     total_tris = 0
     for item in weapons:
-        builder = build_parametric_weapon(item)
-        out_p = EQUIP_OUT_DIR / f"{item['id']}.glb"
-        total_tris += builder.export_glb(out_p)
+        wid = item["id"]
+        if wid in BLADE_SPECS:
+            info = build_neural_blade(wid)
+            total_tris += int(info["tris"])
+        else:
+            builder = build_parametric_weapon(item)
+            out_p = EQUIP_OUT_DIR / f"{wid}.glb"
+            total_tris += builder.export_glb(out_p)
 
     for gid, gbuilder in build_giant_backup_weapons():
         total_tris += gbuilder.export_glb(EQUIP_OUT_DIR / f"{gid}.glb")

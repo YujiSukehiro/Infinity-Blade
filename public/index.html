@@ -73,11 +73,11 @@
       { passive: false }
     );
 
-    // Service Worker Registration & Plain-HTTP Local Dev Guard (v46):
+    // Service Worker Registration & Plain-HTTP Local Dev Guard (v47):
     // Enabled on HTTPS origins (including GitHub Pages, https://127.0.0.1 & https://localhost) and ?sw=1.
     // Purged only on plain http://127.0.0.1 or http://localhost (without ?sw=1), ?nosw=1, or ibapp:.
     if ("serviceWorker" in navigator) {
-      const PURGE_KEY = 'ib_sw_purged_v46';
+      const PURGE_KEY = 'ib_sw_purged_v47';
       const swParams = new URLSearchParams(location.search);
       const swExplicitEnable = swParams.get("sw") === "1";
       const swExplicitDisable = swParams.get("nosw") === "1" || location.protocol === "ibapp:";

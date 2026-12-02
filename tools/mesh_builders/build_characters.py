@@ -2066,17 +2066,9 @@ def build_boss_silhouette_kit(
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
 
     elif titan_id == "titan_17":
-        # The Dark Knight: Real `hollow_warden` horned Deathless knight helm + Twin Upward-Swept Obsidian Great-Horns & Pauldrons!
-        for sx in (-1.0, 1.0):
-            p_hb = np.array([hx + sx * rx_h * 0.68, hy0 + 0.72 * hh, hz + 0.01 * hs], dtype=np.float64)
-            add_curved_horn(
-                p_hb,
-                dirs=[[sx * 0.36, 0.84, 0.40], [sx * 0.22, 0.92, 0.32], [sx * 0.06, 0.96, 0.26], [-sx * 0.06, 0.97, 0.22]],
-                lens=[0.085 * hs, 0.095 * hs, 0.095 * hs, 0.055 * hs],
-                r0=0.030 * hs,
-                horn_uv=uv_plate,
-            )
-        add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
+        # v47 Cleanup: Removed obsolete bolted-on `add_shoulder_pauldrons` & duplicate box-cones (`hollow_warden`
+        # carries native `TRELLIS.2` Gothic pauldrons & swept horns, baked via `forge_v3_meshes.forge_hero_characters`).
+        pass
 
     elif titan_id == "titan_18":
         # Ealoseum: Real sculpted `the_foreman` Deathless warlord head + Gilded Winged-Crown Diadem + Pauldrons + Core!
@@ -8457,13 +8449,13 @@ TITAN_FORGE_MAPPING: Dict[str, Dict] = {
     ),
     "titan_08": dict(slug="hollow_warden",        tint="#7C92B0", strength=0.38, desat=0.20, ceramic=False, bright=1.02, contrast=1.10, metal=0.72, rough=0.78),
     "titan_09": dict(
-        slug="sentinel_prime", tint="#3A3532", strength=0.38, desat=0.20, ceramic=False,
+        slug="armored_paladin", tint="#3A3532", strength=0.38, desat=0.20, ceramic=False,
         two_tone_spec=dict(
-            base_rgb=[0.14, 0.145, 0.16], crown_rgb=[0.26, 0.27, 0.30], trim_rgb=[0.52, 0.39, 0.21],
-            maille_rgb=[0.048, 0.050, 0.058], field_rough=0.31, trim_rough=0.26, rough_floor=0.24,
-            field_metal=0.88, trim_metal=0.92, warm_buckle_w=0.45,
+            base_rgb=[0.16, 0.16, 0.17], crown_rgb=[0.28, 0.28, 0.30], trim_rgb=[0.48, 0.38, 0.24],
+            maille_rgb=[0.055, 0.056, 0.062], field_rough=0.46, trim_rough=0.40, rough_floor=0.38,
+            field_metal=0.84, trim_metal=0.88, warm_buckle_w=0.45, include_cuisse_rim=True,
         ),
-        bright=0.98, contrast=1.10, metal=0.88, rough=0.32,
+        bright=0.98, contrast=1.10, metal=0.84, rough=0.46,
     ),
     "titan_10": dict(slug="armored_paladin",      tint="#386CB8", strength=0.42, desat=0.22, ceramic=False, bright=0.98, contrast=1.10, metal=0.72, rough=0.80),
     "titan_11": dict(slug="armored_paladin",      tint="#A63426", strength=0.42, desat=0.22, ceramic=False, bright=0.96, contrast=1.10, metal=0.72, rough=0.80),
@@ -8751,7 +8743,8 @@ def build_single_forge_character_glb(
     #     Cybernetic Exo-Visor Helm, Twin Shoulder Capacitor/Vent Pods & Segmented Hydraulic Sabaton Boots!
     is_raidriar = (titan_id == "titan_07" and "head" in dst_bind["name_to_idx"])
     is_zeromech = (titan_id == "titan_28" and "spine_01" in dst_bind["name_to_idx"])
-    is_darkmech = (titan_id == "titan_09" and "spine_01" in dst_bind["name_to_idx"])
+    # v47 Cleanup: Disabled obsolete sci-fi `is_darkmech` (`build_mech_exo_armor_kit`) on medieval `titan_09` Horned Guardian!
+    is_darkmech = False
     custom_boss_swatch: Optional[Tuple[int, int, Dict]] = None
     swatch_64_rc: Optional[Tuple[int, int]] = None
     boss_swatch_block_rc: Optional[Tuple[int, int]] = None
@@ -8786,7 +8779,7 @@ def build_single_forge_character_glb(
         extra_kits.append(build_mech_exo_armor_kit(
             V, J, W, sk_joints, dst_bind, is_dark_mech=True, uv_plate_64=uv_plate_64, uv_metal=uv_met_d, uv_glow=uv_glw_d
         ))
-    elif titan_id in BOSS_KIT_SWATCHES and "head" in dst_bind["name_to_idx"]:
+    elif titan_id in BOSS_KIT_SWATCHES and titan_id not in ("titan_09", "titan_17") and "head" in dst_bind["name_to_idx"]:
         b_cfg = BOSS_KIT_SWATCHES[titan_id]
         br0, bc0, uvp, uvm, uvg = find_empty_uv_swatch_block(uv_occ_kits)
         custom_boss_swatch = (br0, bc0, b_cfg)
@@ -9817,6 +9810,14 @@ def main() -> None:
     from forge_v2.synthesize_exaggerated_combat_clips import build_all_exaggerated_character_glbs
 
     summary = build_all_exaggerated_character_glbs(only_ids=args.only_ids)
+
+    # Upgrade v47 Prologue + River Bridge hero characters with high-poly neural sculpt raycast baking & HY-Motion weight transfer!
+    from forge_v3_meshes.forge_hero_characters import HERO_CHAR_CONFIGS, rebuild_single_hero_character
+    v47_map = {"arm_01": "siris_arm_01", "arm_05": "siris_arm_05", "titan_07": "titan_07", "titan_09": "titan_09", "titan_17": "titan_17"}
+    target_cids = {v47_map[k] for k in (only_set or v47_map.keys()) if k in v47_map}
+    for hcfg in HERO_CHAR_CONFIGS:
+        if hcfg["char_id"] in target_cids:
+            rebuild_single_hero_character(hcfg)
 
     if args.icons:
         render_armor_shop_icons()

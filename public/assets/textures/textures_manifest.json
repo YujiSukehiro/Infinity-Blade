@@ -1,7 +1,7 @@
 {
   "env_bricks": {
-    "category": "ai_photoreal_pbr",
-    "source": "ai/gothic_ashlar_masonry_chiseled_v3",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/flux2_klein_4b_circular_vae",
     "resolution": [
       1024,
       1024
@@ -12,8 +12,8 @@
     "emissive": null
   },
   "env_courtyard_stone": {
-    "category": "ai_photoreal_pbr",
-    "source": "ai/courtyard_flagstone_paving_wet_v4",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/ai_flagstone_flux2_circular_vae",
     "resolution": [
       1024,
       1024
@@ -48,8 +48,8 @@
     "emissive": null
   },
   "mat_forged_steel": {
-    "category": "ai_photoreal_pbr",
-    "source": "ai/ib1_ornate_armor_trim_steel",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/flux2_circular_vae_forged_steel",
     "resolution": [
       1024,
       1024
@@ -72,8 +72,8 @@
     "emissive": "assets/textures/mat_deathless_gold_platinum_emissive.webp"
   },
   "mat_royal_gold_filigree": {
-    "category": "ai_photoreal_pbr",
-    "source": "ai/deathless_gold_filigree_chased_v3",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/flux2_circular_vae_gold_filigree",
     "resolution": [
       1024,
       1024
@@ -96,8 +96,8 @@
     "emissive": "assets/textures/mat_aegis_infinity_emissive.webp"
   },
   "env_bridge_stone": {
-    "category": "environment_scan",
-    "source": "AmbientCG/PavingStones127_V2",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/photogrammetry_2k_paving119_flux2_vae",
     "resolution": [
       1024,
       1024
@@ -108,8 +108,8 @@
     "emissive": null
   },
   "env_vault_plaster": {
-    "category": "environment_scan",
-    "source": "AmbientCG/Plaster001_V2",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/flux2_klein_4b_circular_vae",
     "resolution": [
       1024,
       1024
@@ -120,8 +120,8 @@
     "emissive": null
   },
   "env_roof_slate": {
-    "category": "environment_scan",
-    "source": "AmbientCG/RoofingTiles003_V2",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/photogrammetry_2k_slate_flux2_vae",
     "resolution": [
       1024,
       1024
@@ -132,8 +132,8 @@
     "emissive": null
   },
   "env_heavy_wood": {
-    "category": "environment_scan",
-    "source": "AmbientCG/Wood051_V2",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/photogrammetry_2k_oak_flux2_vae",
     "resolution": [
       1024,
       1024
@@ -144,8 +144,8 @@
     "emissive": null
   },
   "env_planks": {
-    "category": "environment_scan",
-    "source": "AmbientCG/Planks037A_V2",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/photogrammetry_2k_planks_flux2_vae",
     "resolution": [
       1024,
       1024
@@ -156,8 +156,8 @@
     "emissive": null
   },
   "env_courtyard_grass": {
-    "category": "environment_scan",
-    "source": "AmbientCG/Grass004_V2",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/photogrammetry_2k_turf_flux2_vae",
     "resolution": [
       1024,
       1024
@@ -168,8 +168,8 @@
     "emissive": null
   },
   "env_ruin_ground": {
-    "category": "environment_scan",
-    "source": "AmbientCG/Ground103_V2",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/photogrammetry_2k_ruin_flux2_vae",
     "resolution": [
       1024,
       1024
@@ -180,8 +180,8 @@
     "emissive": null
   },
   "mat_damascene_steel": {
-    "category": "procedural_pbr",
-    "source": "procedural_ib1_v2_1024",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/flux2_circular_vae_damascus_steel",
     "resolution": [
       1024,
       1024
@@ -192,8 +192,8 @@
     "emissive": null
   },
   "mat_dark_obsidian": {
-    "category": "procedural_pbr",
-    "source": "procedural_ib1_v2_1024",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/flux2_circular_vae_obsidian",
     "resolution": [
       1024,
       1024
@@ -204,8 +204,8 @@
     "emissive": "assets/textures/mat_dark_obsidian_emissive.webp"
   },
   "mat_aged_leather_mail": {
-    "category": "procedural_pbr",
-    "source": "procedural_ib1_v2_1024",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/flux2_circular_vae_aged_leather",
     "resolution": [
       1024,
       1024
@@ -216,8 +216,8 @@
     "emissive": null
   },
   "mat_bone_chitin": {
-    "category": "procedural_pbr",
-    "source": "procedural_ib1_v2_1024",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/flux2_circular_vae_bone_chitin",
     "resolution": [
       1024,
       1024
@@ -228,8 +228,8 @@
     "emissive": null
   },
   "mat_scifi_rebirth_ceramic": {
-    "category": "procedural_pbr",
-    "source": "procedural_ib1_v2_1024",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/flux2_circular_vae_rebirth_ceramic",
     "resolution": [
       1024,
       1024
@@ -252,8 +252,8 @@
     "emissive": "assets/textures/mat_industrial_vat_emissive.webp"
   },
   "mat_weathered_bronze": {
-    "category": "procedural_pbr",
-    "source": "procedural_ib1_v2_1024",
+    "category": "neural_flux2_pbr_v47",
+    "source": "black-forest-labs/FLUX.2-klein-4B/flux2_circular_vae_weathered_bronze",
     "resolution": [
       1024,
       1024

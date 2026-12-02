@@ -217,14 +217,14 @@ export const VOICE_LINES = Object.freeze({
     'PROLOGUE_ANCESTOR',
     'Dei Rex! Tua tirania finire hodie!',
     '', // Original v1.0 opening challenge is un-subtitled atmospheric Pangean
-    2.51
+    4.59
   ),
   vo_02_prologue_sacrifice_whisper: createVoiceLine(
     'vo_02_prologue_sacrifice_whisper',
     'RAIDRIAR_GOD_KING',
     'Sacra... nondum...',
     '', // Raidriar's cold whisper over the fallen ancestor before "20 Years Later"
-    3.1
+    5.61
   ),
 
   // Scene 2: Iconic Generational Cliffside Vow ("Padre, vego vonzé")
@@ -233,7 +233,7 @@ export const VOICE_LINES = Object.freeze({
     'SIRIS_DESCENDANT',
     'Padre, vego vonzé.',
     'Father, I will avenge you.',
-    2.27
+    5.09
   ),
 
   // Scene 3: Humanoid Castle Titan Pre-Fight Taunts
@@ -242,28 +242,28 @@ export const VOICE_LINES = Object.freeze({
     'TITAN_KNIGHT_TAUNT',
     'Alia viktima pro Domino!',
     'Another lamb for the Master!',
-    2.18
+    4.18
   ),
   vo_05_titan_taunt_stones: createVoiceLine(
     'vo_05_titan_taunt_stones',
     'TITAN_KNIGHT_TAUNT',
     'Tua sanguis lavare haec petra.',
     'Your blood will stain these stones.',
-    2.34
+    4.01
   ),
   vo_06_titan_taunt_mortal: createVoiceLine(
     'vo_06_titan_taunt_mortal',
     'TITAN_KNIGHT_TAUNT',
     'Nulla mortalis transire!',
     'No mortal passes here!',
-    2.3
+    1.95
   ),
   vo_07_titan_taunt_die: createVoiceLine(
     'vo_07_titan_taunt_die',
     'TITAN_KNIGHT_TAUNT',
     'Veni, parvus eques — morire!',
     'Come then, little knight — die!',
-    2.43
+    3.56
   ),
 
   // Scene 4A: Throne Room Confrontation (First God King Kill Run, K == 0)
@@ -528,7 +528,7 @@ export const CUTSCENES = Object.freeze({
     beats: [
       {
         kind: 'camera_crane',
-        durationSec: 2.8,
+        durationSec: 1.6,
         from: [0.0, 5.4, 11.2],
         to: [-1.15, 1.20, 3.35],
         eyeFrom: [0.0, 5.4, 11.2],
@@ -557,7 +557,7 @@ export const CUTSCENES = Object.freeze({
         kind: 'gesture',
         actor: 'titan_07',
         anim: 'Raidriar_TwoFingerBeckon',
-        durationSec: 1.4,
+        durationSec: 1.2,
         eyeFrom: [-0.62, 1.24, -0.15],
         eyeTo: [-0.42, 1.30, -0.55],
         lookAt: [0.0, 1.56, -2.20],
@@ -583,7 +583,7 @@ export const CUTSCENES = Object.freeze({
       {
         kind: 'action',
         anim: 'Ancestor_ChargeThrone_DisarmedByRaidriar',
-        durationSec: 2.4,
+        durationSec: 1.2,
         eyeFrom: [-1.45, 1.28, 1.65],
         eyeTo: [-1.05, 1.18, 1.05],
         lookAt: [0.0, 1.25, -0.20],
@@ -595,7 +595,7 @@ export const CUTSCENES = Object.freeze({
         kind: 'action',
         anim: 'Raidriar_ImpaleWithInfinityBlade',
         vfx: 'ib_rings_flare_cyan',
-        durationSec: 2.2,
+        durationSec: 1.2,
         eyeFrom: [1.18, 1.22, 0.65],
         eyeTo: [0.82, 1.28, 0.35],
         lookAt: [0.0, 1.28, -0.35],
@@ -630,7 +630,7 @@ export const CUTSCENES = Object.freeze({
     beats: [
       {
         kind: 'camera_orbit',
-        durationSec: 2.2,
+        durationSec: 1.7,
         from: [-1.85, 1.38, -0.45],
         to: [-1.15, 1.48, 0.15],
         eyeFrom: [-1.85, 1.38, -0.45],
@@ -644,7 +644,7 @@ export const CUTSCENES = Object.freeze({
       {
         kind: 'action',
         anim: 'Siris_DonEquippedHelmetAndDrawSword',
-        durationSec: 1.8,
+        durationSec: 1.4,
         eyeFrom: [0.82, 1.52, -0.25],
         eyeTo: [0.62, 1.48, 0.22],
         lookAt: [0.0, 1.50, 1.80],

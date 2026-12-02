@@ -655,9 +655,9 @@
         "sheetsAudited": 5,
         "totalCellsAudited": 105,
         "liveCellsAudited": 101,
-        "overallMeanQualityScore100": 97.14,
-        "meanVitPatchSaliencyScore100": 87.6,
-        "meanHighlightShadowSeparationL": 61.39,
+        "overallMeanQualityScore100": 97.2,
+        "meanVitPatchSaliencyScore100": 87.61,
+        "meanHighlightShadowSeparationL": 61.67,
         "maxSurfaceHighlightClipPct": 0.762,
         "highlightClipGateMaxPct": 1.2,
         "allCellsPassHighlightClipGate": true
@@ -665,10 +665,10 @@
       "vitAttentionAndSeparationSummary": {
         "dinov2LargeViTL14Loaded": true,
         "dinov3ViTL16RegistersLoaded": true,
-        "meanVitPatchSaliencyScore100": 87.45,
-        "meanForegroundFocusRatio": 2.8314,
-        "meanHighlightShadowSeparationL": 61.53,
-        "meanSpecularToShadowRatioDb": 9.6,
+        "meanVitPatchSaliencyScore100": 87.46,
+        "meanForegroundFocusRatio": 2.8279,
+        "meanHighlightShadowSeparationL": 61.63,
+        "meanSpecularToShadowRatioDb": 9.65,
         "lowestSaliencyLiveCells": [
           {
             "cellId": "siris_12_signature_actions::Signature_Action_09",

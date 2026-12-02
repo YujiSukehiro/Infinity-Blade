@@ -4108,11 +4108,21 @@ def main() -> None:
     EQUIP_OUT_DIR.mkdir(parents=True, exist_ok=True)
     total_tris = 0
 
+    from forge_v3_meshes.forge_hero_gear import SHIELD_SPECS, build_neural_helm, build_neural_shield
+    v47_helms = {"hlm_01", "hlm_22"}
     for shd in shields:
-        shd_b = normalize_shield_forearm_scale(build_parametric_shield(shd), shd["visualRecipe"]["shieldShape"])
-        total_tris += shd_b.export_glb(EQUIP_OUT_DIR / f"{shd['id']}.glb")
+        sid = shd["id"]
+        if sid in SHIELD_SPECS:
+            total_tris += int(build_neural_shield(sid)["tris"])
+        else:
+            shd_b = normalize_shield_forearm_scale(build_parametric_shield(shd), shd["visualRecipe"]["shieldShape"])
+            total_tris += shd_b.export_glb(EQUIP_OUT_DIR / f"{sid}.glb")
     for hlm in helmets:
-        total_tris += build_parametric_helmet(hlm).export_glb(EQUIP_OUT_DIR / f"{hlm['id']}.glb")
+        hid = hlm["id"]
+        if hid in v47_helms:
+            total_tris += int(build_neural_helm(hid)["tris"])
+        else:
+            total_tris += build_parametric_helmet(hlm).export_glb(EQUIP_OUT_DIR / f"{hid}.glb")
     for hv in holiday_variants:
         total_tris += build_holiday_skin_helm(hv).export_glb(EQUIP_OUT_DIR / f"{hv['id']}.glb")
     for rng in rings:

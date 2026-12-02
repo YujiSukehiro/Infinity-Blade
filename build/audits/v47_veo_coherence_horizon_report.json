@@ -1,0 +1,1433 @@
+{
+  "version": "v47-coherence-horizon-1.0",
+  "elapsedSec": 25.62,
+  "empiricalSummary": {
+    "clipsProfiled": 15,
+    "clipsWithMidClipHallucination": 0,
+    "clipsCleanFull8s": 15,
+    "minHallucinationOnsetSec": null,
+    "medianHallucinationOnsetSec": null,
+    "meanHallucinationOnsetSec": null,
+    "minHallucinationOnsetFrame24fps": null,
+    "medianHallucinationOnsetFrame24fps": null,
+    "enforcedMaxGoldWindowSec": 4.8,
+    "enforcedMaxGoldWindowFrames24fps": 115,
+    "preOnsetSafetyMarginSec": 0.35,
+    "detectorThresholds": {
+      "shotBoundaryBhattacharyya": 0.4,
+      "shotBoundaryFlashReturn": 0.25,
+      "weaponSpikeFlowP99": 26.0,
+      "weaponSpikeZ": 6.5,
+      "weaponSpikeTileRatio": 8.5,
+      "identitySignals": "advisory only (not used for onset)"
+    },
+    "v1VsV2Comparison": {
+      "v1OpenEndedClips": 7,
+      "v1DriftedClips": 0,
+      "v1DriftRatePct": 0.0,
+      "v1MedianOnsetSec": null,
+      "v2FirstLastLockedClips": 8,
+      "v2DriftedClips": 0,
+      "v2DriftRatePct": 0.0,
+      "v2MasteredFramesPastOnset": 0
+    },
+    "manualLabelAgreement": {
+      "scoredClips": 12,
+      "truePositives": 0,
+      "falsePositives": 0,
+      "falseNegatives": 3,
+      "trueNegatives": 9,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rows": [
+        {
+          "file": "Armored_sovereign_descends_marbl__48c21a02.mp4",
+          "manualOnsetSec": null,
+          "detectedOnsetSec": null,
+          "verdict": "true_negative",
+          "note": "clean"
+        },
+        {
+          "file": "God_King_Raidriar_descends_steps_ea5107bc.mp4",
+          "manualOnsetSec": 5.75,
+          "detectedOnsetSec": null,
+          "verdict": "false_negative",
+          "note": "closed visor morphs into open mouth/face ~5.75-6.0s"
+        },
+        {
+          "file": "God_King_stabbing_kneeling_knight_49b64163.mp4",
+          "manualOnsetSec": 1.4,
+          "detectedOnsetSec": null,
+          "verdict": "false_negative",
+          "note": "scene jumps between ~1.0s and ~1.5s; later gore morph ~6.5s"
+        },
+        {
+          "file": "Knight_confronting_king_in_thron__54970348.mp4",
+          "manualOnsetSec": 4.9,
+          "detectedOnsetSec": null,
+          "verdict": "false_negative",
+          "note": "camera/actor jump between 4.5s and 5.0s"
+        },
+        {
+          "file": "Knight_confronts_king_on_throne_1b757388.mp4",
+          "manualOnsetSec": null,
+          "detectedOnsetSec": null,
+          "verdict": "true_negative",
+          "note": "clean (camera moves past knight ~3.5-4.0s)"
+        },
+        {
+          "file": "Knight_gasps_to_son_f2d51c72.mp4",
+          "manualOnsetSec": null,
+          "detectedOnsetSec": null,
+          "verdict": "true_negative",
+          "note": "clean (scripted lightning ~1.8-2.3s)"
+        },
+        {
+          "file": "Knight_raising_greatsword_078f4f91.mp4",
+          "manualOnsetSec": null,
+          "detectedOnsetSec": null,
+          "verdict": "true_negative",
+          "note": "clean"
+        },
+        {
+          "file": "Knight_shouting_at_king_a5bddfd7.mp4",
+          "manualOnsetSec": null,
+          "detectedOnsetSec": null,
+          "verdict": "true_negative",
+          "note": "clean"
+        },
+        {
+          "file": "Knight_speaks_on_wet_stairs_cfdc6fe1.mp4",
+          "manualOnsetSec": null,
+          "detectedOnsetSec": null,
+          "verdict": "true_negative",
+          "note": "clean (lightning flashes)"
+        },
+        {
+          "file": "Knight_vowing_revenge_before_for__37520119.mp4",
+          "manualOnsetSec": null,
+          "detectedOnsetSec": null,
+          "verdict": "true_negative",
+          "note": "clean"
+        },
+        {
+          "file": "Two_armored_knights_bracing_guards_ed1ecae7.mp4",
+          "manualOnsetSec": null,
+          "detectedOnsetSec": null,
+          "verdict": "true_negative",
+          "note": "clean"
+        },
+        {
+          "file": "Wounded_knight_in_armor_kneeling_96741077.mp4",
+          "manualOnsetSec": null,
+          "detectedOnsetSec": null,
+          "verdict": "true_negative",
+          "note": "cyan chest burst ~4.0s is scripted VFX"
+        }
+      ],
+      "caveat": "Labels come from one reviewer's 0.5s contact strips; small sample (n<=15). Not a validated benchmark.",
+      "finding": "Veo in-shot jumps keep the scene palette, so H/S histogram distance cannot separate them: the labeled 54970348 jump peaks at ~0.13 (about 2x clip median) while scripted lightning in clean clips reaches ~0.22. Until a structural/semantic detector is validated on more labeled clips, the hard MAX_GOLD_WINDOW_SEC cap plus human review is the only reliable protection."
+    },
+    "keyFinding": "Detector (shot-boundary + weapon-spike only) flagged 0/7 open-ended v1 clips (median onset Nones) and 0/8 First+Last / 4s-chained clips. Against manual labels: precision 0.00, recall 0.00 (TP=0, FP=0, FN=3, TN=9). Mastered cutscenes: 0 frames past detected onset; gate passed."
+  },
+  "rawClipProfiles": [
+    {
+      "file": "Armored_sovereign_descends_marbl__48c21a02.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Armored_sovereign_descends_marbl__48c21a02.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 190,
+      "durationSec": 7.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 7.9167,
+      "recommendedGoldCutSec": 3.9368,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 11.598,
+        "p95FlowAccelP99": 6.342,
+        "maxWeaponTileSpike": 24.945,
+        "maxJumpCutScore": 0.0022,
+        "maxShotBoundaryBhattacharyya": 0.1167,
+        "maxDinoHeadDrift": 0.399,
+        "maxVisorMorphScore": 0.0
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -20.18,
+        "speechSpansSec": [
+          [
+            0.1,
+            0.78
+          ],
+          [
+            1.78,
+            2.0
+          ],
+          [
+            2.38,
+            3.08
+          ],
+          [
+            4.02,
+            5.14
+          ],
+          [
+            5.96,
+            7.92
+          ]
+        ],
+        "phraseValleysSec": [
+          0.8882,
+          1.1316,
+          1.6737,
+          2.0297,
+          2.2718,
+          3.3696,
+          3.6297,
+          3.9368,
+          5.7413
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [],
+      "advisoryFirstIdentitySec": null
+    },
+    {
+      "file": "God_King_Raidriar_descends_steps_ea5107bc.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/God_King_Raidriar_descends_steps_ea5107bc.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 190,
+      "durationSec": 7.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 7.9167,
+      "recommendedGoldCutSec": 4.6107,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 7.038,
+        "p95FlowAccelP99": 3.862,
+        "maxWeaponTileSpike": 16.432,
+        "maxJumpCutScore": 0.0108,
+        "maxShotBoundaryBhattacharyya": 0.1418,
+        "maxDinoHeadDrift": 0.6986,
+        "maxVisorMorphScore": 1.0338
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -19.75,
+        "speechSpansSec": [
+          [
+            1.66,
+            2.84
+          ],
+          [
+            2.9,
+            3.12
+          ],
+          [
+            4.82,
+            5.0
+          ],
+          [
+            5.14,
+            5.68
+          ],
+          [
+            6.02,
+            6.8
+          ],
+          [
+            7.22,
+            7.92
+          ]
+        ],
+        "phraseValleysSec": [
+          0.1515,
+          0.6682,
+          1.1366,
+          1.5654,
+          2.8742,
+          3.2091,
+          3.4507,
+          3.7126,
+          4.0502,
+          4.6107,
+          5.0496,
+          5.9088,
+          6.9275
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [
+        {
+          "frame": 37,
+          "sec": 1.5417,
+          "kind": "visor_or_armor_identity_morph"
+        },
+        {
+          "frame": 38,
+          "sec": 1.5833,
+          "kind": "visor_or_armor_identity_morph"
+        },
+        {
+          "frame": 39,
+          "sec": 1.625,
+          "kind": "visor_or_armor_identity_morph"
+        },
+        {
+          "frame": 40,
+          "sec": 1.6667,
+          "kind": "visor_or_armor_identity_morph"
+        },
+        {
+          "frame": 41,
+          "sec": 1.7083,
+          "kind": "visor_or_armor_identity_morph"
+        },
+        {
+          "frame": 42,
+          "sec": 1.75,
+          "kind": "visor_or_armor_identity_morph"
+        }
+      ],
+      "advisoryFirstIdentitySec": 1.5417
+    },
+    {
+      "file": "God_King_stabbing_kneeling_knight_49b64163.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/God_King_stabbing_kneeling_knight_49b64163.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 190,
+      "durationSec": 7.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 7.9167,
+      "recommendedGoldCutSec": 4.2699,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 18.818,
+        "p95FlowAccelP99": 11.438,
+        "maxWeaponTileSpike": 36.639,
+        "maxJumpCutScore": 0.0244,
+        "maxShotBoundaryBhattacharyya": 0.1764,
+        "maxDinoHeadDrift": 0.6304,
+        "maxVisorMorphScore": 0.0
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -19.15,
+        "speechSpansSec": [
+          [
+            0.28,
+            2.7
+          ],
+          [
+            2.78,
+            3.04
+          ],
+          [
+            3.14,
+            3.24
+          ],
+          [
+            3.58,
+            4.2
+          ],
+          [
+            4.5,
+            4.62
+          ],
+          [
+            4.86,
+            5.06
+          ],
+          [
+            5.26,
+            6.08
+          ],
+          [
+            6.16,
+            7.92
+          ]
+        ],
+        "phraseValleysSec": [
+          3.5456,
+          4.2699,
+          4.8098,
+          5.0913
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [],
+      "advisoryFirstIdentitySec": null
+    },
+    {
+      "file": "Knight_confronting_king_in_thron__54970348.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Knight_confronting_king_in_thron__54970348.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 190,
+      "durationSec": 7.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 7.9167,
+      "recommendedGoldCutSec": 4.5115,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 15.854,
+        "p95FlowAccelP99": 4.772,
+        "maxWeaponTileSpike": 20.559,
+        "maxJumpCutScore": 0.1403,
+        "maxShotBoundaryBhattacharyya": 0.1292,
+        "maxDinoHeadDrift": 0.634,
+        "maxVisorMorphScore": 0.0
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -21.11,
+        "speechSpansSec": [
+          [
+            0.06,
+            0.26
+          ],
+          [
+            0.46,
+            0.68
+          ],
+          [
+            1.46,
+            1.64
+          ],
+          [
+            1.8,
+            2.52
+          ],
+          [
+            2.86,
+            3.3
+          ],
+          [
+            3.74,
+            4.48
+          ],
+          [
+            4.56,
+            4.96
+          ],
+          [
+            5.02,
+            5.26
+          ],
+          [
+            5.34,
+            5.52
+          ],
+          [
+            5.76,
+            5.84
+          ],
+          [
+            6.02,
+            6.16
+          ],
+          [
+            6.36,
+            6.48
+          ],
+          [
+            6.7,
+            7.16
+          ],
+          [
+            7.26,
+            7.56
+          ],
+          [
+            7.58,
+            7.92
+          ]
+        ],
+        "phraseValleysSec": [
+          0.3085,
+          1.212,
+          1.6901,
+          2.6302,
+          3.4749,
+          4.5115,
+          5.3137,
+          5.6908,
+          6.2315,
+          6.5326,
+          7.2093
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [],
+      "advisoryFirstIdentitySec": null
+    },
+    {
+      "file": "Knight_confronts_king_on_throne_1a1e9325.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Knight_confronts_king_on_throne_1a1e9325.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 190,
+      "durationSec": 7.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 7.9167,
+      "recommendedGoldCutSec": 4.8,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 23.687,
+        "p95FlowAccelP99": 11.454,
+        "maxWeaponTileSpike": 35.161,
+        "maxJumpCutScore": 0.0156,
+        "maxShotBoundaryBhattacharyya": 0.1592,
+        "maxDinoHeadDrift": 0.7563,
+        "maxVisorMorphScore": 0.0
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -20.71,
+        "speechSpansSec": [
+          [
+            0.0,
+            0.22
+          ],
+          [
+            0.54,
+            0.84
+          ],
+          [
+            1.88,
+            2.2
+          ],
+          [
+            2.44,
+            3.04
+          ],
+          [
+            3.28,
+            3.66
+          ],
+          [
+            4.06,
+            4.82
+          ],
+          [
+            5.18,
+            5.34
+          ],
+          [
+            5.98,
+            7.92
+          ]
+        ],
+        "phraseValleysSec": [
+          0.3914,
+          1.193,
+          1.812,
+          2.2521,
+          3.1879,
+          3.8227,
+          5.0082,
+          5.4282,
+          5.8087
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [],
+      "advisoryFirstIdentitySec": null
+    },
+    {
+      "file": "Knight_confronts_king_on_throne_1b757388.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Knight_confronts_king_on_throne_1b757388.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 190,
+      "durationSec": 7.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 7.9167,
+      "recommendedGoldCutSec": 3.9702,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 18.361,
+        "p95FlowAccelP99": 7.955,
+        "maxWeaponTileSpike": 35.687,
+        "maxJumpCutScore": 0.0034,
+        "maxShotBoundaryBhattacharyya": 0.1502,
+        "maxDinoHeadDrift": 0.4632,
+        "maxVisorMorphScore": 0.0
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -16.71,
+        "speechSpansSec": [
+          [
+            0.0,
+            0.46
+          ],
+          [
+            0.68,
+            0.92
+          ],
+          [
+            0.94,
+            1.04
+          ],
+          [
+            2.5,
+            2.8
+          ],
+          [
+            3.04,
+            3.68
+          ],
+          [
+            4.06,
+            4.54
+          ],
+          [
+            4.96,
+            5.06
+          ],
+          [
+            5.14,
+            5.68
+          ],
+          [
+            6.84,
+            7.84
+          ]
+        ],
+        "phraseValleysSec": [
+          0.5517,
+          1.5273,
+          1.7684,
+          2.2937,
+          2.8305,
+          3.9702,
+          4.8693,
+          6.215,
+          6.5673
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [],
+      "advisoryFirstIdentitySec": null
+    },
+    {
+      "file": "Knight_gasps_to_son_f2d51c72.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Knight_gasps_to_son_f2d51c72.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 94,
+      "durationSec": 3.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 3.9167,
+      "recommendedGoldCutSec": 3.7708,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 8.804,
+        "p95FlowAccelP99": 5.827,
+        "maxWeaponTileSpike": 11.803,
+        "maxJumpCutScore": 0.0479,
+        "maxShotBoundaryBhattacharyya": 0.2202,
+        "maxDinoHeadDrift": 0.5589,
+        "maxVisorMorphScore": 0.0
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -22.36,
+        "speechSpansSec": [
+          [
+            0.0,
+            0.74
+          ],
+          [
+            0.84,
+            1.12
+          ],
+          [
+            1.14,
+            1.26
+          ],
+          [
+            1.48,
+            1.62
+          ],
+          [
+            1.82,
+            2.6
+          ],
+          [
+            2.86,
+            3.0
+          ],
+          [
+            3.06,
+            3.34
+          ],
+          [
+            3.46,
+            3.64
+          ]
+        ],
+        "phraseValleysSec": [
+          0.8146,
+          1.3058,
+          1.7487,
+          2.7854,
+          3.0303,
+          3.4111,
+          3.7708
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [],
+      "advisoryFirstIdentitySec": null
+    },
+    {
+      "file": "Knight_makes_vow_with_sword_68d1044d.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Knight_makes_vow_with_sword_68d1044d.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 190,
+      "durationSec": 7.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 7.9167,
+      "recommendedGoldCutSec": 4.4688,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 17.242,
+        "p95FlowAccelP99": 10.064,
+        "maxWeaponTileSpike": 23.893,
+        "maxJumpCutScore": 0.0156,
+        "maxShotBoundaryBhattacharyya": 0.0909,
+        "maxDinoHeadDrift": 0.8736,
+        "maxVisorMorphScore": 0.0
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -26.35,
+        "speechSpansSec": [
+          [
+            0.3,
+            2.5
+          ],
+          [
+            2.98,
+            3.14
+          ],
+          [
+            3.22,
+            3.34
+          ],
+          [
+            3.74,
+            3.96
+          ],
+          [
+            4.02,
+            4.18
+          ],
+          [
+            5.48,
+            5.94
+          ],
+          [
+            6.0,
+            6.5
+          ],
+          [
+            7.24,
+            7.92
+          ]
+        ],
+        "phraseValleysSec": [
+          2.589,
+          2.8308,
+          3.3713,
+          3.6326,
+          3.9902,
+          4.4688,
+          4.8095,
+          5.1288,
+          5.4323,
+          5.9693,
+          6.6309,
+          6.9303
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [],
+      "advisoryFirstIdentitySec": null
+    },
+    {
+      "file": "Knight_raising_greatsword_078f4f91.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Knight_raising_greatsword_078f4f91.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 94,
+      "durationSec": 3.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 3.9167,
+      "recommendedGoldCutSec": 3.2889,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 10.947,
+        "p95FlowAccelP99": 5.872,
+        "maxWeaponTileSpike": 19.469,
+        "maxJumpCutScore": 0.0072,
+        "maxShotBoundaryBhattacharyya": 0.1095,
+        "maxDinoHeadDrift": 0.3692,
+        "maxVisorMorphScore": 0.0
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -17.29,
+        "speechSpansSec": [
+          [
+            0.0,
+            1.74
+          ],
+          [
+            1.78,
+            1.86
+          ],
+          [
+            2.06,
+            2.26
+          ],
+          [
+            3.46,
+            3.92
+          ]
+        ],
+        "phraseValleysSec": [
+          1.9029,
+          2.3364,
+          2.6294,
+          3.0074,
+          3.2889
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [],
+      "advisoryFirstIdentitySec": null
+    },
+    {
+      "file": "Knight_shouting_at_king_a5bddfd7.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Knight_shouting_at_king_a5bddfd7.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 94,
+      "durationSec": 3.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 3.9167,
+      "recommendedGoldCutSec": 3.6894,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 4.705,
+        "p95FlowAccelP99": 2.392,
+        "maxWeaponTileSpike": 16.423,
+        "maxJumpCutScore": 0.0029,
+        "maxShotBoundaryBhattacharyya": 0.0808,
+        "maxDinoHeadDrift": 0.4236,
+        "maxVisorMorphScore": 0.0
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -20.29,
+        "speechSpansSec": [
+          [
+            0.0,
+            0.84
+          ],
+          [
+            0.88,
+            1.14
+          ],
+          [
+            1.64,
+            1.94
+          ],
+          [
+            2.16,
+            2.76
+          ],
+          [
+            2.82,
+            3.04
+          ],
+          [
+            3.74,
+            3.92
+          ]
+        ],
+        "phraseValleysSec": [
+          1.4167,
+          2.0542,
+          2.7907,
+          3.07,
+          3.448,
+          3.6894
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [],
+      "advisoryFirstIdentitySec": null
+    },
+    {
+      "file": "Knight_speaks_on_wet_stairs_cfdc6fe1.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Knight_speaks_on_wet_stairs_cfdc6fe1.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 94,
+      "durationSec": 3.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 3.9167,
+      "recommendedGoldCutSec": 3.9167,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 15.48,
+        "p95FlowAccelP99": 2.582,
+        "maxWeaponTileSpike": 16.782,
+        "maxJumpCutScore": 0.0174,
+        "maxShotBoundaryBhattacharyya": 0.1999,
+        "maxDinoHeadDrift": 0.4773,
+        "maxVisorMorphScore": 0.0
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -22.26,
+        "speechSpansSec": [
+          [
+            0.16,
+            0.74
+          ],
+          [
+            1.12,
+            1.22
+          ],
+          [
+            1.64,
+            3.92
+          ]
+        ],
+        "phraseValleysSec": [
+          0.1333,
+          0.7877,
+          1.5703
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [],
+      "advisoryFirstIdentitySec": null
+    },
+    {
+      "file": "Knight_vowing_revenge_before_for__37520119.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Knight_vowing_revenge_before_for__37520119.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 190,
+      "durationSec": 7.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 7.9167,
+      "recommendedGoldCutSec": 4.612,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 10.261,
+        "p95FlowAccelP99": 5.992,
+        "maxWeaponTileSpike": 21.479,
+        "maxJumpCutScore": 0.0032,
+        "maxShotBoundaryBhattacharyya": 0.183,
+        "maxDinoHeadDrift": 0.2773,
+        "maxVisorMorphScore": 0.0
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -21.8,
+        "speechSpansSec": [
+          [
+            0.0,
+            3.12
+          ],
+          [
+            3.4,
+            3.88
+          ],
+          [
+            3.9,
+            4.2
+          ],
+          [
+            4.3,
+            4.5
+          ],
+          [
+            4.84,
+            5.16
+          ],
+          [
+            5.36,
+            5.82
+          ],
+          [
+            6.72,
+            7.82
+          ]
+        ],
+        "phraseValleysSec": [
+          4.2518,
+          4.612,
+          5.2309,
+          5.9141,
+          6.5966
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [],
+      "advisoryFirstIdentitySec": null
+    },
+    {
+      "file": "Knights_fighting_in_dark_cathedral_9117a66d.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Knights_fighting_in_dark_cathedral_9117a66d.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 190,
+      "durationSec": 7.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 7.9167,
+      "recommendedGoldCutSec": 4.8,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 6.668,
+        "p95FlowAccelP99": 4.225,
+        "maxWeaponTileSpike": 15.845,
+        "maxJumpCutScore": 0.0015,
+        "maxShotBoundaryBhattacharyya": 0.0921,
+        "maxDinoHeadDrift": 0.0931,
+        "maxVisorMorphScore": 0.0
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -14.9,
+        "speechSpansSec": [
+          [
+            0.0,
+            1.14
+          ],
+          [
+            1.2,
+            1.32
+          ],
+          [
+            1.34,
+            1.46
+          ],
+          [
+            1.48,
+            5.88
+          ],
+          [
+            5.92,
+            7.58
+          ]
+        ],
+        "phraseValleysSec": [
+          7.7688
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [],
+      "advisoryFirstIdentitySec": null
+    },
+    {
+      "file": "Two_armored_knights_bracing_guards_ed1ecae7.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Two_armored_knights_bracing_guards_ed1ecae7.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 190,
+      "durationSec": 7.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 7.9167,
+      "recommendedGoldCutSec": 4.8,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 9.117,
+        "p95FlowAccelP99": 4.603,
+        "maxWeaponTileSpike": 20.515,
+        "maxJumpCutScore": 0.0043,
+        "maxShotBoundaryBhattacharyya": 0.0736,
+        "maxDinoHeadDrift": 0.1737,
+        "maxVisorMorphScore": 0.0
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -11.96,
+        "speechSpansSec": [
+          [
+            0.0,
+            1.06
+          ],
+          [
+            1.26,
+            1.6
+          ],
+          [
+            1.7,
+            2.72
+          ],
+          [
+            2.76,
+            2.9
+          ],
+          [
+            3.28,
+            3.62
+          ],
+          [
+            3.66,
+            5.5
+          ],
+          [
+            5.54,
+            5.64
+          ],
+          [
+            5.8,
+            6.9
+          ],
+          [
+            7.32,
+            7.46
+          ],
+          [
+            7.56,
+            7.7
+          ],
+          [
+            7.8,
+            7.92
+          ]
+        ],
+        "phraseValleysSec": [
+          3.1259,
+          5.7602,
+          7.2362,
+          7.7903
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [],
+      "advisoryFirstIdentitySec": null
+    },
+    {
+      "file": "Wounded_knight_in_armor_kneeling_96741077.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Wounded_knight_in_armor_kneeling_96741077.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "totalFrames": 190,
+      "durationSec": 7.9167,
+      "dinoV3Active": true,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "onsetReason": "none_within_clip",
+      "safePreOnsetCeilingSec": 7.9167,
+      "recommendedGoldCutSec": 4.8,
+      "summaryMetrics": {
+        "maxFlowAccelP99": 5.754,
+        "p95FlowAccelP99": 4.175,
+        "maxWeaponTileSpike": 16.092,
+        "maxJumpCutScore": 0.0029,
+        "maxShotBoundaryBhattacharyya": 0.1443,
+        "maxDinoHeadDrift": 0.5288,
+        "maxVisorMorphScore": 0.5987
+      },
+      "speechCadence": {
+        "hasAudio": true,
+        "overallRmsDbfs": -24.79,
+        "speechSpansSec": [
+          [
+            0.4,
+            0.78
+          ],
+          [
+            1.1,
+            1.8
+          ],
+          [
+            1.96,
+            3.24
+          ],
+          [
+            3.42,
+            3.52
+          ],
+          [
+            3.56,
+            6.84
+          ],
+          [
+            6.86,
+            7.92
+          ]
+        ],
+        "phraseValleysSec": [
+          0.0877,
+          0.8068
+        ]
+      },
+      "detectedAnomalyEvents": [],
+      "advisoryIdentityEvents": [
+        {
+          "frame": 147,
+          "sec": 6.125,
+          "kind": "visor_or_armor_identity_morph"
+        },
+        {
+          "frame": 148,
+          "sec": 6.1667,
+          "kind": "visor_or_armor_identity_morph"
+        },
+        {
+          "frame": 149,
+          "sec": 6.2083,
+          "kind": "visor_or_armor_identity_morph"
+        },
+        {
+          "frame": 150,
+          "sec": 6.25,
+          "kind": "visor_or_armor_identity_morph"
+        },
+        {
+          "frame": 151,
+          "sec": 6.2917,
+          "kind": "visor_or_armor_identity_morph"
+        },
+        {
+          "frame": 152,
+          "sec": 6.3333,
+          "kind": "visor_or_armor_identity_morph"
+        }
+      ],
+      "advisoryFirstIdentitySec": 6.125
+    }
+  ],
+  "preHorizonRelayAnchors": [
+    {
+      "sourceClip": "Knight_confronts_king_on_throne_1a1e9325.mp4",
+      "startSec": 0.0,
+      "cutSec": 4.8,
+      "segmentDurationSec": 4.8,
+      "startFrame": 0,
+      "cutFrame": 115,
+      "anchorFrame": 115,
+      "anchorLaplacianSharpness": 1603.06,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "framesPastHallucinationOnset": 0,
+      "goldSegmentMp4": "build/v47_forge_plates/relay_anchors/scene_01_prologue_intro_shot00_gold.mp4",
+      "anchorNextPng": "build/v47_forge_plates/relay_anchors/scene_01_prologue_intro_shot00_anchor_next.png",
+      "stagedUploadPng": null,
+      "nextShotConditioning": {
+        "sceneId": "SCENE_01_PROLOGUE_INTRO",
+        "nextShotIndex": 1,
+        "firstFrameAnchorPng": "build/v47_forge_plates/relay_anchors/scene_01_prologue_intro_shot00_anchor_next.png",
+        "maxBridgeDurationSec": 4.8,
+        "qwenMultipleAnglesLoRA": {
+          "cachedLocally": true,
+          "loraSnapshotPath": "/Users/connor/.cache/huggingface/hub/models--fal--Qwen-Image-Edit-2511-Multiple-Angles-LoRA/snapshots/e3066224ab74263f4a5b6179cd1a3b0a15577e44",
+          "prompt": "<sks> right side view eye-level shot medium shot, Dark Knight steps down cathedral stairs raising blackened greatsword into guard opposite silver knight",
+          "azimuthDeltaDeg": 90.0,
+          "elevationDeltaDeg": 0.0,
+          "distanceScale": 0.85
+        },
+        "flowFirstLastFrameRelay": {
+          "mode": "Veo 3.1 - Quality (First + Last Frame)",
+          "firstFrameUpload": "build/v47_forge_plates/relay_anchors/scene_01_prologue_intro_shot00_anchor_next.png",
+          "nanoBananaEndFramePrompt": "Exact same armored character, closed helmet visor, and dark-fantasy cathedral/bridge lighting as reference image; right side view, eye-level shot, medium shot. Dark Knight steps down cathedral stairs raising blackened greatsword into guard opposite silver knight",
+          "singleAtomicActionRule": "Strictly 1 physical action <= 4.8s bounded between First Frame and Last Frame."
+        }
+      }
+    },
+    {
+      "sourceClip": "God_King_Raidriar_descends_steps_ea5107bc.mp4",
+      "startSec": 0.0,
+      "cutSec": 4.6107,
+      "segmentDurationSec": 4.6107,
+      "startFrame": 0,
+      "cutFrame": 111,
+      "anchorFrame": 110,
+      "anchorLaplacianSharpness": 2575.24,
+      "hallucinationOnsetFrame": null,
+      "hallucinationOnsetSec": null,
+      "framesPastHallucinationOnset": 0,
+      "goldSegmentMp4": "build/v47_forge_plates/relay_anchors/scene_01_execution_shot00_gold.mp4",
+      "anchorNextPng": "build/v47_forge_plates/relay_anchors/scene_01_execution_shot00_anchor_next.png",
+      "stagedUploadPng": null,
+      "nextShotConditioning": {
+        "sceneId": "SCENE_01_EXECUTION",
+        "nextShotIndex": 1,
+        "firstFrameAnchorPng": "build/v47_forge_plates/relay_anchors/scene_01_execution_shot00_anchor_next.png",
+        "maxBridgeDurationSec": 4.8,
+        "qwenMultipleAnglesLoRA": {
+          "cachedLocally": true,
+          "loraSnapshotPath": "/Users/connor/.cache/huggingface/hub/models--fal--Qwen-Image-Edit-2511-Multiple-Angles-LoRA/snapshots/e3066224ab74263f4a5b6179cd1a3b0a15577e44",
+          "prompt": "<sks> back view eye-level shot medium shot, Reverse angle on wounded silver knight kneeling in pouring cathedral rain with glowing cyan chest wound",
+          "azimuthDeltaDeg": 180.0,
+          "elevationDeltaDeg": -8.0,
+          "distanceScale": 0.9
+        },
+        "flowFirstLastFrameRelay": {
+          "mode": "Veo 3.1 - Quality (First + Last Frame)",
+          "firstFrameUpload": "build/v47_forge_plates/relay_anchors/scene_01_execution_shot00_anchor_next.png",
+          "nanoBananaEndFramePrompt": "Exact same armored character, closed helmet visor, and dark-fantasy cathedral/bridge lighting as reference image; back view, eye-level shot, medium shot. Reverse angle on wounded silver knight kneeling in pouring cathedral rain with glowing cyan chest wound",
+          "singleAtomicActionRule": "Strictly 1 physical action <= 4.8s bounded between First Frame and Last Frame."
+        }
+      }
+    }
+  ],
+  "masteredCutscenesGate": {
+    "passed": true,
+    "totalFramesPastHallucinationOnset": 0,
+    "errors": [],
+    "masteredScenes": [
+      {
+        "sceneId": "SCENE_01_PROLOGUE_INTRO",
+        "masterMp4": "/Users/connor/Coding/Personal/Games/Infinity Blade/public/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4",
+        "durationSec": 7.9167,
+        "totalFrames": 190,
+        "editorialCutTimesSec": [
+          0.1667,
+          4.0833
+        ],
+        "shots": [
+          {
+            "sourceFile": "Knight_shouting_at_king_a5bddfd7.mp4",
+            "videoStartSec": 0.0,
+            "videoEndSec": 3.9167,
+            "videoEndFrame": 94,
+            "rawHallucinationOnsetFrame": null,
+            "rawHallucinationOnsetSec": null,
+            "preOnsetMarginSec": null,
+            "framesPastHallucinationOnset": 0
+          },
+          {
+            "sourceFile": "Knight_raising_greatsword_078f4f91.mp4",
+            "videoStartSec": 0.0417,
+            "videoEndSec": 3.9167,
+            "videoEndFrame": 94,
+            "rawHallucinationOnsetFrame": null,
+            "rawHallucinationOnsetSec": null,
+            "preOnsetMarginSec": null,
+            "framesPastHallucinationOnset": 0
+          }
+        ],
+        "directMasterScanOnsetFrame": null,
+        "directMasterScanOnsetReason": "none_within_clip",
+        "framesPastHallucinationOnset": 0,
+        "passed": true
+      },
+      {
+        "sceneId": "SCENE_01_EXECUTION",
+        "masterMp4": "/Users/connor/Coding/Personal/Games/Infinity Blade/public/assets/video/cutscenes/SCENE_01_EXECUTION.mp4",
+        "durationSec": 8.4167,
+        "totalFrames": 202,
+        "editorialCutTimesSec": [
+          3.9167
+        ],
+        "shots": [
+          {
+            "sourceFile": "Knight_speaks_on_wet_stairs_cfdc6fe1.mp4",
+            "videoStartSec": 0.0,
+            "videoEndSec": 3.9167,
+            "videoEndFrame": 94,
+            "rawHallucinationOnsetFrame": null,
+            "rawHallucinationOnsetSec": null,
+            "preOnsetMarginSec": null,
+            "framesPastHallucinationOnset": 0
+          },
+          {
+            "sourceFile": "Knight_gasps_to_son_f2d51c72.mp4",
+            "videoStartSec": 0.0,
+            "videoEndSec": 3.9167,
+            "videoEndFrame": 94,
+            "rawHallucinationOnsetFrame": null,
+            "rawHallucinationOnsetSec": null,
+            "preOnsetMarginSec": null,
+            "framesPastHallucinationOnset": 0
+          }
+        ],
+        "directMasterScanOnsetFrame": null,
+        "directMasterScanOnsetReason": "none_within_clip",
+        "framesPastHallucinationOnset": 0,
+        "passed": true
+      },
+      {
+        "sceneId": "SCENE_02_BLOODLINE_VOW",
+        "masterMp4": "/Users/connor/Coding/Personal/Games/Infinity Blade/public/assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4",
+        "durationSec": 8.5,
+        "totalFrames": 204,
+        "editorialCutTimesSec": [],
+        "shots": [
+          {
+            "sourceFile": "Knight_vowing_revenge_before_for__37520119.mp4",
+            "videoStartSec": 0.0,
+            "videoEndSec": 7.917,
+            "videoEndFrame": 190,
+            "rawHallucinationOnsetFrame": null,
+            "rawHallucinationOnsetSec": null,
+            "preOnsetMarginSec": null,
+            "framesPastHallucinationOnset": 0
+          }
+        ],
+        "directMasterScanOnsetFrame": null,
+        "directMasterScanOnsetReason": "none_within_clip",
+        "framesPastHallucinationOnset": 0,
+        "passed": true
+      }
+    ]
+  }
+}

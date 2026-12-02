@@ -915,12 +915,11 @@ def extract_melodic_prosody_metrics(pcm: np.ndarray, sr: int = 44100) -> dict:
     win_len = int(0.045 * sr)
     hop_len = int(0.015 * sr)
     hop_sec = hop_len / float(sr)
-    min_lag = max(2, int(sr / 245.0))
-    max_lag = min(win_len - 2, int(sr / 58.0))
+    min_lag = max(2, int(sr / 330.0))
+    max_lag = min(win_len - 2, int(sr / 52.0))
 
-    # Bandpass strictly to male vocal-fold fundamental band (55..255 Hz) so F1 vowel formants (350..750 Hz)
-    # never cause false 2*F0 octave jumps on whispered/raspy voices!
-    sos_f0 = signal.butter(4, [52.0 / (sr * 0.5), 255.0 / (sr * 0.5)], btype="band", output="sos")
+    # Bandpass across full dramatic male vocal-fold range (50..335 Hz: sub-bass whisper to full-lung warrior belt)
+    sos_f0 = signal.butter(4, [50.0 / (sr * 0.5), 335.0 / (sr * 0.5)], btype="band", output="sos")
     glottal = signal.sosfiltfilt(sos_f0, norm)
     hann = np.hanning(win_len)
 
@@ -935,7 +934,7 @@ def extract_melodic_prosody_metrics(pcm: np.ndarray, sr: int = 44100) -> dict:
         frames_idx.append(s0)
         frame_rms.append(float(np.sqrt(np.mean(fr * fr) + 1e-16)))
 
-    rms_gate = max(1e-3, float(np.max(frame_rms)) * 0.15)
+    rms_gate = max(1e-3, float(np.max(frame_rms)) * 0.065)
     active_dbs = [20.0 * math.log10(r + 1e-12) for r in frame_rms if r >= rms_gate]
     energy_std_db = float(np.std(active_dbs)) if len(active_dbs) >= 3 else 0.0
     energy_span_db = (
@@ -980,11 +979,8 @@ def extract_melodic_prosody_metrics(pcm: np.ndarray, sr: int = 44100) -> dict:
         cands = []
         for p_rel in peaks:
             lag = min_lag + int(p_rel)
-            strength = float(acf[lag])
-            # Penalize 2nd-harmonic half-period candidates (2*F0) when true fundamental (double lag) is strong
-            double_l = lag * 2
-            if double_l <= max_lag and float(acf[double_l]) >= strength * 0.80:
-                strength *= 0.72
+            # Boersma (1993) Praat shortest-period preference prevents 2*T / 3*T subharmonic lock on high belt/shouts
+            strength = float(acf[lag]) - 0.075 * math.log2(max(1.0, lag / float(min_lag)))
             if 0 < lag < win_len - 1:
                 y0, y1, y2 = acf[lag - 1], acf[lag], acf[lag + 1]
                 denom = y0 - 2.0 * y1 + y2
@@ -992,7 +988,7 @@ def extract_melodic_prosody_metrics(pcm: np.ndarray, sr: int = 44100) -> dict:
             else:
                 delta = 0.0
             hz = float(sr) / max(1.0, lag + delta)
-            if 58.0 <= hz <= 245.0:
+            if 52.0 <= hz <= 330.0:
                 cands.append((hz, strength))
         if cands:
             cands.sort(key=lambda x: -x[1])
@@ -1006,19 +1002,19 @@ def extract_melodic_prosody_metrics(pcm: np.ndarray, sr: int = 44100) -> dict:
         dp_cost = [[1e9] * len(c) for c in voiced_cands]
         dp_back = [[0] * len(c) for c in voiced_cands]
         for j, (hz_0, st_0) in enumerate(voiced_cands[0]):
-            reg_pen = 0.18 * abs(12.0 * math.log2(hz_0 / anchor_hz))
-            dp_cost[0][j] = -3.0 * st_0 + reg_pen
+            reg_pen = 0.03 * abs(12.0 * math.log2(hz_0 / anchor_hz))
+            dp_cost[0][j] = -4.5 * st_0 + reg_pen
         for t_i in range(1, m_len):
             dt = max(hop_sec, voiced_times[t_i] - voiced_times[t_i - 1])
-            pause_scale = 0.45 if dt > 0.18 else 1.0
+            pause_scale = 0.35 if dt > 0.12 else 1.0
             for j, (hz_cur, st_cur) in enumerate(voiced_cands[t_i]):
-                reg_pen = 0.18 * abs(12.0 * math.log2(hz_cur / anchor_hz))
-                node_c = -3.0 * st_cur + reg_pen
+                reg_pen = 0.03 * abs(12.0 * math.log2(hz_cur / anchor_hz))
+                node_c = -4.5 * st_cur + reg_pen
                 best_c = 1e9
                 best_k = 0
                 for k, (hz_prev, _) in enumerate(voiced_cands[t_i - 1]):
                     jump_st = abs(12.0 * math.log2(hz_cur / hz_prev))
-                    trans_c = pause_scale * (0.42 * jump_st + (2.8 * (jump_st - 3.5) if jump_st > 3.5 else 0.0))
+                    trans_c = pause_scale * (0.12 * jump_st + (0.45 * (jump_st - 6.0) if jump_st > 6.0 else 0.0))
                     tot_c = dp_cost[t_i - 1][k] + trans_c + node_c
                     if tot_c < best_c:
                         best_c = tot_c

@@ -1,0 +1,78 @@
+{
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "device": "cpu",
+  "circular_conv2d_patched": 55,
+  "supersample_pipeline": "1024_flux2_circular_vae -> 2048_intrinsic_height_scharr -> 1024_lanczos_webp",
+  "materials_forged": 3,
+  "manifest_set_count": 22,
+  "total_webp_count": 73,
+  "total_elapsed_sec": 80.61,
+  "materials": {
+    "env_vault_plaster": {
+      "mode": "flux2_klein_4b_circular_vae",
+      "elapsed_sec": 28.05,
+      "ao_min_max": [
+        0.089,
+        0.999
+      ],
+      "rough_min_max": [
+        0.094,
+        0.446
+      ],
+      "metal_min_max": [
+        0.03,
+        0.36
+      ],
+      "seam": {
+        "dx_wrap": 0.03329,
+        "dy_wrap": 0.04655,
+        "seam_to_interior_ratio_x": 0.966,
+        "seam_to_interior_ratio_y": 1.186
+      }
+    },
+    "mat_forged_steel": {
+      "mode": "flux2_circular_vae_forged_steel",
+      "elapsed_sec": 26.51,
+      "ao_min_max": [
+        0.088,
+        1.0
+      ],
+      "rough_min_max": [
+        0.166,
+        0.559
+      ],
+      "metal_min_max": [
+        0.778,
+        0.97
+      ],
+      "seam": {
+        "dx_wrap": 0.02303,
+        "dy_wrap": 0.02024,
+        "seam_to_interior_ratio_x": 1.022,
+        "seam_to_interior_ratio_y": 1.115
+      }
+    },
+    "mat_dark_obsidian": {
+      "mode": "flux2_circular_vae_obsidian",
+      "elapsed_sec": 25.92,
+      "ao_min_max": [
+        0.088,
+        1.0
+      ],
+      "rough_min_max": [
+        0.09,
+        0.42
+      ],
+      "metal_min_max": [
+        0.721,
+        0.94
+      ],
+      "seam": {
+        "dx_wrap": 0.02337,
+        "dy_wrap": 0.02461,
+        "seam_to_interior_ratio_x": 1.209,
+        "seam_to_interior_ratio_y": 1.125
+      }
+    }
+  }
+}

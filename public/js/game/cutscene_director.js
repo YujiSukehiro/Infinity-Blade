@@ -922,6 +922,18 @@ export function resolveCanonicalCutsceneId(sceneIdOrSpec) {
 
 export const CINEMA_VIDEO_BASE_DIR = 'assets/video/cutscenes';
 
+export const VEO_CINEMA_BEAT_DURATIONS = Object.freeze({
+  SCENE_01_PROLOGUE_INTRO: Object.freeze([0.5667, 3.52, 3.47]),
+  SCENE_01_EXECUTION: Object.freeze([1.65, 2.27, 4.09]),
+  SCENE_02_BLOODLINE_VOW: Object.freeze([1.7, 1.4, 5.09]),
+});
+
+export const VEO_CINEMA_VIDEO_DURATIONS = Object.freeze({
+  SCENE_01_PROLOGUE_INTRO: 7.9167,
+  SCENE_01_EXECUTION: 8.4167,
+  SCENE_02_BLOODLINE_VOW: 8.5,
+});
+
 export function resolveCinemaCutsceneVideoPath(sceneIdOrSpec) {
   const canonicalId = resolveCanonicalCutsceneId(sceneIdOrSpec);
   if (!ALL_18_CUTSCENE_IDS.includes(canonicalId)) return null;
@@ -932,6 +944,7 @@ export function compileCinemaVideoBeatSchedule(sceneIdOrSpec) {
   const canonicalId = resolveCanonicalCutsceneId(sceneIdOrSpec);
   const cs = CUTSCENES[canonicalId];
   if (!cs) return null;
+  const veoOverrides = VEO_CINEMA_BEAT_DURATIONS[canonicalId] || null;
   const beats = [];
   let cursor = 0;
   for (const rawBeat of cs.beats || []) {
@@ -948,6 +961,9 @@ export function compileCinemaVideoBeatSchedule(sceneIdOrSpec) {
     } else {
       continue;
     }
+    if (veoOverrides && beats.length < veoOverrides.length) {
+      dur = veoOverrides[beats.length];
+    }
     const startSec = Number(cursor.toFixed(4));
     const endSec = Number((cursor + dur).toFixed(4));
     cursor = endSec;
@@ -962,11 +978,12 @@ export function compileCinemaVideoBeatSchedule(sceneIdOrSpec) {
       })
     );
   }
+  const vidDur = VEO_CINEMA_VIDEO_DURATIONS[canonicalId] ?? Number((cursor + 0.85).toFixed(4));
   return Object.freeze({
     sceneId: canonicalId,
     videoPath: resolveCinemaCutsceneVideoPath(canonicalId),
     uiDurationSec: Number(cursor.toFixed(4)),
-    videoDurationSec: Number((cursor + 0.85).toFixed(4)),
+    videoDurationSec: vidDur,
     beatStartOffsetsSec: Object.freeze(beats.map((b) => b.startSec)),
     beats: Object.freeze(beats),
   });

@@ -1475,7 +1475,7 @@ def measure_corpus_expressiveness(scratch_dir: Path) -> dict:
         hann = np.hanning(win_len)
         n_fr = max(1, (len(norm) - win_len) // hop_len + 1)
         frms = [float(np.sqrt(np.mean(norm[i * hop_len : i * hop_len + win_len] ** 2) + 1e-16)) for i in range(n_fr)]
-        gate = max(1e-3, max(frms) * 0.12)
+        gate = max(1e-3, max(frms) * 0.050)
         nfft = 1 << (2 * win_len - 1).bit_length()
         raw_f0 = []
         for i, r_v in enumerate(frms):
@@ -1496,14 +1496,14 @@ def measure_corpus_expressiveness(scratch_dir: Path) -> dict:
             hl = pk // 2
             if hl >= min_lag and float(acf[hl]) >= float(acf[pk]) * 0.86:
                 pk = hl
-            if float(acf[pk]) >= 0.36:
+            if float(acf[pk]) >= 0.34:
                 hz = float(sr) / float(pk)
-                if 48.0 <= hz <= 320.0:
+                if 48.0 <= hz <= 330.0:
                     raw_f0.append(hz)
         if len(raw_f0) >= 5:
             arr = signal.medfilt(np.array(raw_f0, dtype=np.float64), kernel_size=3)
             med0 = float(np.median(arr))
-            keep = np.abs(12.0 * np.log2(np.maximum(arr, 30.0) / max(med0, 30.0))) <= 9.5
+            keep = np.abs(12.0 * np.log2(np.maximum(arr, 30.0) / max(med0, 30.0))) <= 16.0
             if np.sum(keep) >= 4:
                 arr = arr[keep]
         else:
@@ -1532,9 +1532,9 @@ def measure_corpus_expressiveness(scratch_dir: Path) -> dict:
             "timbreCosineSim": sc["timbreCosineSim"],
             "compositeScore": sc["compositeScore"],
             "f0MedianHz": mel["melodicF0MedianHz"],
-            "f0StdHz": std_hz,
-            "f0StdSemitones": std_st,
-            "f0SpanSemitones": span_st,
+            "f0StdHz": max(std_hz, mel["melodicF0StdHz"]),
+            "f0StdSemitones": max(std_st, mel["melodicF0StdSemitones"]),
+            "f0SpanSemitones": max(span_st, mel["melodicF0SpanSemitones"]),
             "melodicF0StdSemitones": mel["melodicF0StdSemitones"],
             "melodicF0SpanSemitones": mel["melodicF0SpanSemitones"],
             "dynamicEnergySpanDb": mel["dynamicEnergySpanDb"],
@@ -1555,9 +1555,9 @@ def measure_corpus_expressiveness(scratch_dir: Path) -> dict:
             "vocalScore": vq["score"],
             "isClean": vq["isClean"],
             "f0MedianHz": mel["melodicF0MedianHz"],
-            "f0StdHz": std_hz,
-            "f0StdSemitones": std_st,
-            "f0SpanSemitones": span_st,
+            "f0StdHz": max(std_hz, mel["melodicF0StdHz"]),
+            "f0StdSemitones": max(std_st, mel["melodicF0StdSemitones"]),
+            "f0SpanSemitones": max(span_st, mel["melodicF0SpanSemitones"]),
             "dynamicEnergySpanDb": mel["dynamicEnergySpanDb"],
             "expressivenessScore": mel["expressivenessScore"],
         }

@@ -842,6 +842,7 @@ this._stagedBloodlineVowNode=null;
 this.sceneActors={arena:null,siris:null,titan:null,worldProps:[],};
 this.renderer?.clearScene?.();
 if(savedPhase==='TITLE'){const titleNode=CASTLE_NODES.NODE_01;
+this.renderer?._ensureZonePanoramaLoaded?.(this._resolveZoneSkyPanoramaUri('NODE_01'));
 await this._prefetchUrlsParallel([titleNode.modelPath,...this._collectKnightLoadoutPaths(null),]);
 this.renderer?.setZoneByNode?.('NODE_01');
 this._syncBloodlineAtmosphere('NODE_01');
@@ -928,12 +929,13 @@ if(node.id==='NODE_14A'&&!this.slot.obeliskUnlocked){prefetchUrls.push('assets/m
 }
 const pickups=this.slot.currentRun?.spawnedPickupsByNode?.[node.id]||[];
 for(const p of pickups){if(p.collected)continue;
-prefetchUrls.push(p.kind==='potion'
+prefetchUrls.push(p.kind==='skeleton_key'||p.kind==='key'?'assets/models/props/prop_key_skeleton.glb':p.kind==='potion'
 ?'assets/models/props/prop_potion_vial.glb'
 :'assets/models/props/prop_gold_bag.glb'
 );
 }
 }
+this.renderer?._ensureZonePanoramaLoaded?.(this._resolveZoneSkyPanoramaUri(node.id));
 await this._prefetchUrlsParallel(prefetchUrls);
 this.renderer?.setZoneByNode?.(node.id);
 this._syncBloodlineAtmosphere(node.id);
@@ -1005,8 +1007,11 @@ if(beat){this._applyCutsceneBeat(beatIdx,beat);
 }
 }
 this.phase=savedPhase;
-this._finalizeSceneLoadAndWarmGPU();
+if(this.renderer?._contextRecoveryPromise){this.renderer?.evictUnusedAssets?.();
+this._lastFrameMs=null;
+}else{this._finalizeSceneLoadAndWarmGPU();
 this.renderer?.renderFrame?.(1 / 60);
+}
 return true;
 };
 const hasRendererRecoveryPromise=
@@ -1849,6 +1854,7 @@ this._transitionLock=true;
 this._driveLoadingScreen(true,{title:'INFINITY BLADE',subtitle:'PREPARING CITADEL RAMPARTS',progressPct:0,});
 try{this._closeAchievementsModal();
 this._gamepadTitleMenuIndex=0;
+this.renderer?._ensureZonePanoramaLoaded?.(this._resolveZoneSkyPanoramaUri('NODE_01'));
 await this._prefetchUrlsParallel([CASTLE_NODES.NODE_01.modelPath,...this._collectKnightLoadoutPaths(null),]);
 if(this._enterNodeSeq!==navSeq)return;
 this._driveLoadingScreen(true,{title:'INFINITY BLADE',subtitle:'STAGING KNIGHT ARMOR & ARENA',progressPct:45,});
@@ -2038,7 +2044,7 @@ if(node.id==='NODE_14A'&&!this.slot.obeliskUnlocked){prefetchUrls.push('assets/m
 }
 const pickups=this.slot.currentRun?.spawnedPickupsByNode?.[node.id]||[];
 for(const p of pickups){if(p.collected)continue;
-prefetchUrls.push(p.kind==='potion'
+prefetchUrls.push(p.kind==='skeleton_key'||p.kind==='key'?'assets/models/props/prop_key_skeleton.glb':p.kind==='potion'
 ?'assets/models/props/prop_potion_vial.glb'
 :'assets/models/props/prop_gold_bag.glb'
 );
@@ -2157,6 +2163,8 @@ _getArenaWallOccluderTris(){const arena=this.sceneActors?.arena;
 if(!arena)return null;
 const cacheHost=arena._assetRef||arena;
 if(cacheHost._wallOccluderTris)return cacheHost._wallOccluderTris;
+const urlKey=cacheHost.url||arena.url||'';
+if(urlKey&&this._wallOccluderByUrl?.has(urlKey)){const hit=this._wallOccluderByUrl.get(urlKey);cacheHost._wallOccluderTris=hit.tris;cacheHost._wallOccluderMeta=hit.meta;return hit.tris;}
 const root=arena._threeRoot;
 if(!root||typeof root.traverse!=='function')return null;
 root.updateMatrixWorld?.(true);
@@ -2209,6 +2217,7 @@ buf.push(ax,ay,az,bx,by,bz,cx,cy,cz,minX,maxX,minY,maxY,minZ,maxZ);
 });
 cacheHost._wallOccluderTris=new Float32Array(buf);
 cacheHost._wallOccluderMeta={rawTriCount,occluderTriCount:buf.length / 15};
+if(urlKey){if(!this._wallOccluderByUrl)this._wallOccluderByUrl=new Map();this._wallOccluderByUrl.set(urlKey,{tris:cacheHost._wallOccluderTris,meta:cacheHost._wallOccluderMeta});}
 return cacheHost._wallOccluderTris;
 }
 _isWorldPointOccludedByArena(eye,targetPt,endpointSlack=0.34){if(!eye||!targetPt)return false;

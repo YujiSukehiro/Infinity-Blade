@@ -1,0 +1,16 @@
+{
+  "version": "v47_neural_3d_slice",
+  "priors": {
+    "trellis2_1024_loaded": true,
+    "detailgen3d_loaded": true,
+    "xy_normal_gain": 1.35
+  },
+  "showcase": {
+    "showcasePath": "/Users/connor/.gemini/antigravity/brain/73cce270-fa1d-4e78-a3c5-5bea882d43bd/v47_neural_3d_slice_showcase.png",
+    "resolution": [
+      1920,
+      1080
+    ]
+  },
+  "elapsedSec": 13.72
+}

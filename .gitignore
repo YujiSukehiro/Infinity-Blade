@@ -9,6 +9,7 @@ build/tls/
 build/three_vendor/
 build/ai_textures/
 build/forge_raw/
+build/v47_forge_plates/
 build/fc_cache/
 build/*.npz
 

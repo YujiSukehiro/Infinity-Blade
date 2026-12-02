@@ -1923,28 +1923,43 @@ test('20. Cycle 37 Chamber-Preserving Windup Pacing (<=1.38x Speed Cap) & Forged
     assert.equal(typeof img.bufferView, 'number');
   }
 
-  const shellMat = h01Json.materials.find((m) => m.name === 'hlm_01_Shell');
-  const trimMat = h01Json.materials.find((m) => m.name === 'hlm_01_Trim');
-  const visorMat = h01Json.materials.find((m) => m.name === 'hlm_01_DarkVisor');
-  assert.ok(shellMat && trimMat && visorMat, 'Expected Shell, Trim, and DarkVisor materials on hlm_01');
+  const unifiedNeuralMat = h01Json.materials.find((m) => String(m.name || '').endsWith('_neural_pbr'));
+  if (unifiedNeuralMat) {
+    assert.ok(
+      unifiedNeuralMat.pbrMetallicRoughness?.baseColorTexture &&
+        unifiedNeuralMat.pbrMetallicRoughness?.metallicRoughnessTexture &&
+        unifiedNeuralMat.normalTexture &&
+        unifiedNeuralMat.occlusionTexture,
+      'v47 neural-baked hlm_01 must wire baseColor, metallicRoughness, normal, and occlusion WebP maps'
+    );
+  } else {
+    const shellMat = h01Json.materials.find((m) => m.name === 'hlm_01_Shell');
+    const trimMat = h01Json.materials.find((m) => m.name === 'hlm_01_Trim');
+    const visorMat = h01Json.materials.find((m) => m.name === 'hlm_01_DarkVisor');
+    assert.ok(shellMat && trimMat && visorMat, 'Expected Shell, Trim, and DarkVisor materials on hlm_01');
 
-  const [sr, sg, sb] = shellMat.pbrMetallicRoughness.baseColorFactor;
-  const shellLum = 0.2126 * sr + 0.7152 * sg + 0.0722 * sb;
-  assert.ok(shellLum >= 0.20 && shellLum <= 0.30, `hlm_01 shell must be dark weathered gunmetal (~0.24), got lum=${shellLum.toFixed(3)}`);
-  assert.ok(shellMat.pbrMetallicRoughness.baseColorTexture && shellMat.pbrMetallicRoughness.metallicRoughnessTexture && shellMat.normalTexture);
+    const [sr, sg, sb] = shellMat.pbrMetallicRoughness.baseColorFactor;
+    const shellLum = 0.2126 * sr + 0.7152 * sg + 0.0722 * sb;
+    assert.ok(shellLum >= 0.20 && shellLum <= 0.30, `hlm_01 shell must be dark weathered gunmetal (~0.24), got lum=${shellLum.toFixed(3)}`);
+    assert.ok(shellMat.pbrMetallicRoughness.baseColorTexture && shellMat.pbrMetallicRoughness.metallicRoughnessTexture && shellMat.normalTexture);
 
-  const [tr, tg, tb] = trimMat.pbrMetallicRoughness.baseColorFactor;
-  assert.ok(tr > tg && tg > tb && tr >= 0.55, `hlm_01 trim must be warm aged bronze, got [${tr}, ${tg}, ${tb}]`);
+    const [tr, tg, tb] = trimMat.pbrMetallicRoughness.baseColorFactor;
+    assert.ok(tr > tg && tg > tb && tr >= 0.55, `hlm_01 trim must be warm aged bronze, got [${tr}, ${tg}, ${tb}]`);
 
-  const [vr, vg, vb] = visorMat.pbrMetallicRoughness.baseColorFactor;
-  assert.ok(vr < 0.03 && vg < 0.03 && vb < 0.03, 'hlm_01 visor cavity AO must be deep pitch-black');
+    const [vr, vg, vb] = visorMat.pbrMetallicRoughness.baseColorFactor;
+    assert.ok(vr < 0.03 && vg < 0.03 && vb < 0.03, 'hlm_01 visor cavity AO must be deep pitch-black');
+  }
 
   for (let i = 1; i <= 31; i += 1) {
     const hid = `hlm_${String(i).padStart(2, '0')}`;
     const p = path.join(WORKSPACE_ROOT, `public/assets/models/equipment/${hid}.glb`);
     assert.ok(fs.existsSync(p), `Missing ${hid}.glb`);
     const gltf = readGlbJson(p);
-    assert.ok(gltf.meshes?.[0]?.primitives?.length >= 3, `${hid}.glb must have multi-material primitives`);
+    const isNeuralBaked = gltf.materials?.some((m) => String(m.name || '').endsWith('_neural_pbr'));
+    assert.ok(
+      isNeuralBaked ? gltf.meshes?.[0]?.primitives?.length >= 1 : gltf.meshes?.[0]?.primitives?.length >= 3,
+      `${hid}.glb must have valid baked or multi-material primitives`
+    );
   }
 });
 

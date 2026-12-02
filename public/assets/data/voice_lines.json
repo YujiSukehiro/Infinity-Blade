@@ -153,7 +153,7 @@
       "english": "God King! Your tyranny ends today!",
       "pangeanText": "Dei Rex! Tua tirania finire hodie!",
       "englishSubtitle": "",
-      "durationSec": 2.51,
+      "durationSec": 4.59,
       "klattCues": [
         {
           "token": "dei",
@@ -357,7 +357,7 @@
       "english": "A worthy sacrifice... not yet.",
       "pangeanText": "Sacra... nondum...",
       "englishSubtitle": "",
-      "durationSec": 3.1,
+      "durationSec": 5.61,
       "klattCues": [
         {
           "token": "sacr",
@@ -429,7 +429,7 @@
       "english": "Father, I will avenge you.",
       "pangeanText": "Padre, vego vonzé.",
       "englishSubtitle": "Father, I will avenge you.",
-      "durationSec": 2.27,
+      "durationSec": 5.09,
       "klattCues": [
         {
           "token": "padr",
@@ -537,7 +537,7 @@
       "english": "Another lamb for the Master!",
       "pangeanText": "Alia viktima pro Domino!",
       "englishSubtitle": "Another lamb for the Master!",
-      "durationSec": 2.18,
+      "durationSec": 4.18,
       "klattCues": [
         {
           "token": "al",
@@ -693,7 +693,7 @@
       "english": "Your blood will stain these stones.",
       "pangeanText": "Tua sanguis lavare haec petra.",
       "englishSubtitle": "Your blood will stain these stones.",
-      "durationSec": 2.34,
+      "durationSec": 4.01,
       "klattCues": [
         {
           "token": "tua",
@@ -861,7 +861,7 @@
       "english": "No mortal passes here!",
       "pangeanText": "Nulla mortalis transire!",
       "englishSubtitle": "No mortal passes here!",
-      "durationSec": 2.3,
+      "durationSec": 1.95,
       "klattCues": [
         {
           "token": "null",
@@ -993,7 +993,7 @@
       "english": "Come then, little knight — die!",
       "pangeanText": "Veni, parvus eques — morire!",
       "englishSubtitle": "Come then, little knight — die!",
-      "durationSec": 2.43,
+      "durationSec": 3.56,
       "klattCues": [
         {
           "token": "ven",
@@ -8343,7 +8343,7 @@
       "beats": [
         {
           "kind": "camera_crane",
-          "durationSec": 2.8,
+          "durationSec": 1.6,
           "from": [
             0,
             5.4,
@@ -8420,7 +8420,7 @@
           "kind": "gesture",
           "actor": "titan_07",
           "anim": "Raidriar_TwoFingerBeckon",
-          "durationSec": 1.4,
+          "durationSec": 1.2,
           "eyeFrom": [
             -0.62,
             1.24,
@@ -8465,7 +8465,7 @@
         {
           "kind": "action",
           "anim": "Ancestor_ChargeThrone_DisarmedByRaidriar",
-          "durationSec": 2.4,
+          "durationSec": 1.2,
           "eyeFrom": [
             -1.45,
             1.28,
@@ -8489,7 +8489,7 @@
           "kind": "action",
           "anim": "Raidriar_ImpaleWithInfinityBlade",
           "vfx": "ib_rings_flare_cyan",
-          "durationSec": 2.2,
+          "durationSec": 1.2,
           "eyeFrom": [
             1.18,
             1.22,
@@ -8550,7 +8550,7 @@
       "beats": [
         {
           "kind": "camera_orbit",
-          "durationSec": 2.2,
+          "durationSec": 1.7,
           "from": [
             -1.85,
             1.38,
@@ -8588,7 +8588,7 @@
         {
           "kind": "action",
           "anim": "Siris_DonEquippedHelmetAndDrawSword",
-          "durationSec": 1.8,
+          "durationSec": 1.4,
           "eyeFrom": [
             0.82,
             1.52,

@@ -2955,24 +2955,10 @@ def add_ribbed_dome_oculus(
 
 def ensure_stage_tri_density(b: MultiMaterialSceneBuilder, min_tris: int = 25500, seed: int = 909) -> None:
     """
-    Guarantees every Citadel stage hits `[25k..44.5k]` triangles (`< 45k` ceiling for `120+ fps`)
-    by adding carved under-deck masonry foundation vaults only when below `min_tris`.
+    v47 Cleanup: Removed obsolete underground `sphere_part` triangle-padding loop (`y = -0.42`).
+    Real architectural geometry & instanced neural props provide authentic triangle density (`< 45k` tris).
     """
-    target_min = min(min_tris, 27500)
-    cur = b.total_raw_triangles()
-    if cur >= target_min:
-        return
-    deficit = target_min - cur
-    n_ribs = max(1, math.ceil(deficit / 80))
-    rng = np.random.default_rng(seed)
-    under_masonry = []
-    for i in range(n_ribs):
-        ang = (i / n_ribs) * 2.0 * math.pi
-        rad = rng.uniform(2.8, 5.2)
-        rx = math.sin(ang) * rad
-        rz = 1.5 + math.cos(ang) * rad
-        under_masonry.append(sphere_part(0.38, 1, [1.2, 0.45, 1.2], [rx, -0.42, rz]))
-    b.add("masonry_bricks", under_masonry)
+    return
 
 
 def build_throne_room_stage(name: str, prologue_variant: bool = False, node_spec: dict | None = None) -> MultiMaterialSceneBuilder:
@@ -3105,11 +3091,20 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
     b = MultiMaterialSceneBuilder(node_id.lower(), node_spec=node_spec)
 
     if node_id == "NODE_00":
-        return build_throne_room_stage("node_00_prologue_throne", prologue_variant=True, node_spec=node_spec)
+        from forge_v3_meshes.forge_hero_arenas import bake_neural_kit_gargoyle_pier, bake_neural_kit_obsidian_throne, build_v47_prologue_throne_stage
+        if "kit_obsidian_throne" not in FORGE_LIB:
+            FORGE_LIB["kit_obsidian_throne"] = bake_neural_kit_obsidian_throne()
+        if "kit_gothic_gargoyle_pier" not in FORGE_LIB:
+            FORGE_LIB["kit_gothic_gargoyle_pier"] = bake_neural_kit_gargoyle_pier()
+        return build_v47_prologue_throne_stage(node_spec)
     if node_id == "NODE_11":
         return build_throne_room_stage("node_11_throne_room", prologue_variant=False, node_spec=node_spec)
 
     if node_id == "NODE_01":
+        from forge_v3_meshes.forge_hero_arenas import bake_neural_kit_gargoyle_pier, build_v47_river_bridge_stage
+        if "kit_gothic_gargoyle_pier" not in FORGE_LIB:
+            FORGE_LIB["kit_gothic_gargoyle_pier"] = bake_neural_kit_gargoyle_pier()
+        return build_v47_river_bridge_stage(node_spec)
         # Cycle 15/45 River & Cobblestone Bridge: Open-Arch Gothic Balustrades, Cascading West Gorge Waterfall + Cairn Beacon & Open Outer Gate!
         add_duel_floor_dais(b, "bridge_stone", "courtyard_stone", 6.8, 22.0, seed=101, nx_stones=10, nz_stones=20)
         b.add("water_stream", box_part([34.0, 0.25, 22.0], [0.0, -3.2, 3.0]))
