@@ -400,15 +400,15 @@ def main() -> int:
             }
             report["gate1_httpsServiceWorkerAndInstall"] = gate1
             print(
-                f"[Gate 1/5] HTTPS sw.js v45 controller={sw_info.get('hasController')} "
+                f"[Gate 1/5] HTTPS sw.js v46 controller={sw_info.get('hasController')} "
                 f"caches={sw_info.get('cacheKeys')} installed={install_status.get('installedFiles')}/"
                 f"{install_status.get('totalFiles')} ({total_mib} MiB) in {install_sec}s "
                 f"pinnedBlobCount={install_status.get('pinnedBlobCount')}",
                 flush=True,
             )
 
-            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v45" not in (sw_info.get("cacheKeys") or []):
-                failures.append(f"Gate 1 failed: expected active sw.js v45 controller & cache: {sw_info}")
+            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v46" not in (sw_info.get("cacheKeys") or []):
+                failures.append(f"Gate 1 failed: expected active sw.js v46 controller & cache: {sw_info}")
             if (
                 expected_total_files != 631
                 or not install_status.get("isFullyInstalled")
@@ -518,18 +518,16 @@ def main() -> int:
                   // 1. Title
                   checkpoints.push(await recordCheckpoint('1_Title'));
 
-                  // 2. Prologue (NODE_00 Duel) + Dual Raidriar/DarkKnight Continuity + Instant Cutscene->Combat (<150ms) + Zero Contact-Flash Shader Recompile
+                  // 2. Prologue (NODE_00 Duel) + 1v1 Dark Knight Continuity + Instant Cutscene->Combat (<150ms) + Zero Contact-Flash Shader Recompile
                   g.ui.emit('START_CAMPAIGN', {});
                   await waitUntil(() => !g._transitionLock && g.phase !== 'TITLE', 20000, 'Prologue start');
-                  const cutsceneRaidriarRef = g.sceneActors?.titan || null;
-                  const cutsceneDarkKnightRef = g._prewarmedPrologueTitan || null;
-                  const bothMountedInCutscene = Boolean(
-                    cutsceneRaidriarRef &&
+                  const cutsceneDarkKnightRef = g.sceneActors?.titan || null;
+                  const darkKnightMountedInCutscene = Boolean(
                     cutsceneDarkKnightRef &&
-                    cutsceneRaidriarRef.visible !== false &&
                     cutsceneDarkKnightRef.visible !== false &&
-                    r.instances.has(cutsceneRaidriarRef) &&
-                    r.instances.has(cutsceneDarkKnightRef)
+                    r.instances.has(cutsceneDarkKnightRef) &&
+                    g._prewarmedPrologueTitan === null &&
+                    g._prologueThroneObserver === null
                   );
                   let prologueCutsceneToCombatMs = 0;
                   if (g.phase === 'CUTSCENE') {
@@ -539,16 +537,14 @@ def main() -> int:
                     prologueCutsceneToCombatMs = Number((performance.now() - tFight0).toFixed(2));
                   }
                   const combatDarkKnightRef = g.sceneActors?.titan || null;
-                  const combatRaidriarObserverRef = g._prologueThroneObserver || null;
+                  const titanInstanceCount = [...r.instances].filter((inst) =>
+                    /titan_\d+/.test(String(inst?.url || inst?._assetRef?.url || ''))
+                  ).length;
                   const prologueContinuity = {
-                    bothMountedInCutscene,
+                    darkKnightMountedInCutscene,
                     sameDarkKnightInstance: Boolean(cutsceneDarkKnightRef && combatDarkKnightRef === cutsceneDarkKnightRef),
-                    sameRaidriarObserverInstance: Boolean(
-                      cutsceneRaidriarRef &&
-                      combatRaidriarObserverRef === cutsceneRaidriarRef &&
-                      combatRaidriarObserverRef.visible !== false &&
-                      r.instances.has(combatRaidriarObserverRef)
-                    ),
+                    singleTitanInNode00: titanInstanceCount === 1 && g._prologueThroneObserver === null,
+                    championCallout: String(g._lastPrologueChampionCallout || ''),
                   };
                   const prologueCkpt = await recordCheckpoint('2_Prologue');
                   const progsBeforePrologueFlash = r.threeRenderer?.info?.programs?.length || 0;
@@ -577,11 +573,12 @@ def main() -> int:
             page.screenshot(path=str(shot_1c_prologue))
             prologue_cont = (gate2_transitions[-1].get("prologueContinuity") or {}) if gate2_transitions else {}
             if (
-                not prologue_cont.get("bothMountedInCutscene")
+                not prologue_cont.get("darkKnightMountedInCutscene")
                 or not prologue_cont.get("sameDarkKnightInstance")
-                or not prologue_cont.get("sameRaidriarObserverInstance")
+                or not prologue_cont.get("singleTitanInNode00")
+                or "THE DARK KNIGHT" not in prologue_cont.get("championCallout", "")
             ):
-                failures.append(f"Prologue NODE_00 Raidriar + Dark Knight actor continuity check failed: {prologue_cont}")
+                failures.append(f"Prologue NODE_00 1v1 Dark Knight actor continuity check failed: {prologue_cont}")
 
             gate2_vow_and_node01 = page.evaluate(
                 """async () => {
@@ -1537,7 +1534,7 @@ def main() -> int:
             print(f"  FAIL: {f}", flush=True)
         return 1
     print(
-        "  ALL 5 GATES PASSED: HTTPS sw.js v45 (631/631, 0 Blobs), <=135 MB VRAM Budget, "
+        "  ALL 5 GATES PASSED: HTTPS sw.js v46 (631/631, 0 Blobs), <=135 MB VRAM Budget, "
         "Live Portrait<->Landscape Thrash, Forced WEBGL_lose_context Recovery & <3.0s 30s-Blackhole Reload!",
         flush=True,
     )

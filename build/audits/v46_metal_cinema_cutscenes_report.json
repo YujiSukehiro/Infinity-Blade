@@ -1,0 +1,414 @@
+{
+  "version": "v45-cinema-2.0-native-skeleton",
+  "cinemaEngineVersion": "v46-apple-metal-threejs-pbr",
+  "gpuBackend": {
+    "vendor": "Apple Inc.",
+    "renderer": "Apple GPU",
+    "glsl": "WebGL GLSL ES 3.00"
+  },
+  "renderResolution": [
+    1920,
+    1080
+  ],
+  "outputResolution": [
+    1280,
+    720
+  ],
+  "fps": 30,
+  "sceneCount": 18,
+  "totalSizeMiB": 58.253,
+  "elapsedSec": 235.99,
+  "sharedRetargetFallbackCount": 0,
+  "nativeClipHits": 109,
+  "clipsUsed": [
+    "siris_arm_05.glb:Walk_Exploration",
+    "titan_07.glb:Cutscene_Throne_Command",
+    "titan_17.glb:Idle_Combat",
+    "siris_arm_05.glb:Cutscene_March_Challenge",
+    "siris_arm_05.glb:Idle_Combat",
+    "titan_17.glb:Cutscene_Champion_Step_Down",
+    "siris_arm_05.glb:Cutscene_Kneel_Wounded",
+    "titan_07.glb:Walk_Exploration",
+    "titan_17.glb:Death_Collapse",
+    "titan_07.glb:Cutscene_Execute_Impale",
+    "siris_arm_05.glb:Cutscene_Impaled_Collapse",
+    "siris_arm_01.glb:Cutscene_Vow_Oath",
+    "siris_arm_01.glb:Walk_Exploration",
+    "siris_arm_03.glb:Cutscene_Impaled_Collapse",
+    "titan_15.glb:Combo_Finish_Heavy",
+    "siris_arm_04.glb:idle_marshal_stand",
+    "siris_arm_04.glb:Cutscene_March_Challenge",
+    "siris_arm_04.glb:Idle_Combat",
+    "titan_07.glb:Raidriar_Blade_Skyward",
+    "siris_arm_04.glb:Cutscene_Kneel_Wounded",
+    "siris_arm_04.glb:Cutscene_Impaled_Collapse",
+    "siris_arm_04.glb:Cutscene_Disarmed_Stumble_Kneel",
+    "titan_07.glb:Attack_Shield_Bash",
+    "titan_07.glb:Cutscene_Offer_Hand",
+    "siris_arm_04.glb:Cutscene_Kneel_Fealty",
+    "siris_arm_04.glb:Cutscene_Reclaim_Sword_Rise",
+    "siris_arm_04.glb:Equip_Weapon_Flourish",
+    "titan_07.glb:Idle_Combat",
+    "siris_arm_04.glb:Cutscene_Execute_Impale",
+    "titan_07.glb:Cutscene_Kneel_Wounded",
+    "siris_arm_04.glb:Walk_Exploration",
+    "titan_07.glb:Cutscene_Impaled_Collapse",
+    "siris_arm_04.glb:Cutscene_Awe_Hologram",
+    "titan_07.glb:Death_Collapse",
+    "siris_arm_06.glb:Cutscene_Plunge_Obelisk",
+    "siris_arm_06.glb:Cutscene_Awe_Hologram",
+    "siris_arm_06.glb:Draw_Unsheathe",
+    "titan_21.glb:Cutscene_Break_Chains_Roar",
+    "siris_arm_06.glb:Idle_Combat",
+    "titan_21.glb:Dual_Cross_Scissor",
+    "siris_arm_06.glb:Block_Idle",
+    "titan_25.glb:Cutscene_Break_Chains_Roar",
+    "siris_arm_06.glb:Equip_Shield_Brace",
+    "titan_25.glb:Giant_Foot_Stomp",
+    "siris_arm_06.glb:idle_marshal_stand",
+    "titan_18.glb:Cutscene_Champion_Step_Down",
+    "siris_arm_06.glb:Stepback_Retreat",
+    "titan_18.glb:idle_marshal_stand",
+    "titan_18.glb:Intro_Taunt_Ealoseum",
+    "titan_28.glb:Cutscene_Break_Chains_Roar",
+    "titan_28.glb:Cutscene_Champion_Step_Down",
+    "titan_08.glb:Cutscene_Pod_Awaken",
+    "titan_28.glb:Death_Collapse",
+    "titan_08.glb:idle_marshal_stand",
+    "siris_arm_06.glb:talk_nod_listen",
+    "titan_08.glb:talk_explain",
+    "siris_arm_06.glb:talk_emphatic",
+    "titan_08.glb:Equip_Weapon_Flourish",
+    "siris_arm_06.glb:Cutscene_March_Challenge",
+    "titan_08.glb:Idle_Combat",
+    "titan_08.glb:Intro_Taunt",
+    "siris_arm_06.glb:Cutscene_Execute_Impale",
+    "titan_08.glb:Cutscene_Kneel_Wounded",
+    "titan_08.glb:Cutscene_Impaled_Collapse",
+    "siris_arm_06.glb:Sheathe_Stow",
+    "titan_08.glb:Death_Collapse"
+  ],
+  "consoleErrors": [],
+  "scenes": [
+    {
+      "sceneId": "SCENE_01_PROLOGUE_INTRO",
+      "uiDurationSec": 6.71,
+      "totalDurationSec": 8.36,
+      "beatStartOffsetsSec": [
+        0,
+        2.8,
+        5.31
+      ],
+      "beatCount": 3,
+      "videoPath": "assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4",
+      "bytes": 2749116,
+      "sizeMiB": 2.622,
+      "fps": 30,
+      "frames": 251,
+      "videoDurationSec": 8.367,
+      "midpointLuma": 0.1368
+    },
+    {
+      "sceneId": "SCENE_01_EXECUTION",
+      "uiDurationSec": 7.7,
+      "totalDurationSec": 9.35,
+      "beatStartOffsetsSec": [
+        0,
+        2.4,
+        4.6
+      ],
+      "beatCount": 3,
+      "videoPath": "assets/video/cutscenes/SCENE_01_EXECUTION.mp4",
+      "bytes": 3053526,
+      "sizeMiB": 2.912,
+      "fps": 30,
+      "frames": 281,
+      "videoDurationSec": 9.367,
+      "midpointLuma": 0.159
+    },
+    {
+      "sceneId": "SCENE_02_BLOODLINE_VOW",
+      "uiDurationSec": 6.27,
+      "totalDurationSec": 7.92,
+      "beatStartOffsetsSec": [
+        0,
+        2.2,
+        4
+      ],
+      "beatCount": 3,
+      "videoPath": "assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4",
+      "bytes": 2554485,
+      "sizeMiB": 2.436,
+      "fps": 30,
+      "frames": 238,
+      "videoDurationSec": 7.933,
+      "midpointLuma": 0.0716
+    },
+    {
+      "sceneId": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
+      "uiDurationSec": 2.6,
+      "totalDurationSec": 4.25,
+      "beatStartOffsetsSec": [
+        0
+      ],
+      "beatCount": 1,
+      "videoPath": "assets/video/cutscenes/SCENE_03_PLAYER_DEATH_MIDCASTLE.mp4",
+      "bytes": 1455603,
+      "sizeMiB": 1.388,
+      "fps": 30,
+      "frames": 128,
+      "videoDurationSec": 4.267,
+      "midpointLuma": 0.1002
+    },
+    {
+      "sceneId": "SCENE_04A_THRONE_CONFRONTATION_FIRST",
+      "uiDurationSec": 12.41,
+      "totalDurationSec": 14.06,
+      "beatStartOffsetsSec": [
+        0,
+        6.06,
+        8.94
+      ],
+      "beatCount": 3,
+      "videoPath": "assets/video/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4",
+      "bytes": 4448125,
+      "sizeMiB": 4.242,
+      "fps": 30,
+      "frames": 422,
+      "videoDurationSec": 14.067,
+      "midpointLuma": 0.1678
+    },
+    {
+      "sceneId": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
+      "uiDurationSec": 7.68,
+      "totalDurationSec": 9.33,
+      "beatStartOffsetsSec": [
+        0,
+        2.78
+      ],
+      "beatCount": 2,
+      "videoPath": "assets/video/cutscenes/SCENE_04B_THRONE_CONFRONTATION_REBORN.mp4",
+      "bytes": 3009217,
+      "sizeMiB": 2.87,
+      "fps": 30,
+      "frames": 280,
+      "videoDurationSec": 9.333,
+      "midpointLuma": 0.128
+    },
+    {
+      "sceneId": "SCENE_04C_THRONE_PLAYER_DEFEAT",
+      "uiDurationSec": 8.06,
+      "totalDurationSec": 9.71,
+      "beatStartOffsetsSec": [
+        0,
+        2.3
+      ],
+      "beatCount": 2,
+      "videoPath": "assets/video/cutscenes/SCENE_04C_THRONE_PLAYER_DEFEAT.mp4",
+      "bytes": 3119007,
+      "sizeMiB": 2.975,
+      "fps": 30,
+      "frames": 291,
+      "videoDurationSec": 9.7,
+      "midpointLuma": 0.1701
+    },
+    {
+      "sceneId": "SCENE_05_JOIN_ME_DISARM_PROMPT",
+      "uiDurationSec": 5.95,
+      "totalDurationSec": 7.8,
+      "beatStartOffsetsSec": [
+        0,
+        2
+      ],
+      "beatCount": 2,
+      "videoPath": "assets/video/cutscenes/SCENE_05_JOIN_ME_DISARM_PROMPT.mp4",
+      "bytes": 2554937,
+      "sizeMiB": 2.437,
+      "fps": 30,
+      "frames": 234,
+      "videoDurationSec": 7.8,
+      "midpointLuma": 0.1794
+    },
+    {
+      "sceneId": "SCENE_05A_ENDING_A_COMPLIANCE",
+      "uiDurationSec": 10.96,
+      "totalDurationSec": 12.61,
+      "beatStartOffsetsSec": [
+        0,
+        2.8
+      ],
+      "beatCount": 2,
+      "videoPath": "assets/video/cutscenes/SCENE_05A_ENDING_A_COMPLIANCE.mp4",
+      "bytes": 3996333,
+      "sizeMiB": 3.811,
+      "fps": 30,
+      "frames": 378,
+      "videoDurationSec": 12.6,
+      "midpointLuma": 0.123
+    },
+    {
+      "sceneId": "SCENE_05B_REFUSE_JOIN_PHASE_2",
+      "uiDurationSec": 6.28,
+      "totalDurationSec": 7.93,
+      "beatStartOffsetsSec": [
+        0,
+        1.3,
+        3.74
+      ],
+      "beatCount": 3,
+      "videoPath": "assets/video/cutscenes/SCENE_05B_REFUSE_JOIN_PHASE_2.mp4",
+      "bytes": 2597449,
+      "sizeMiB": 2.477,
+      "fps": 30,
+      "frames": 238,
+      "videoDurationSec": 7.933,
+      "midpointLuma": 0.12
+    },
+    {
+      "sceneId": "SCENE_06_ENDING_B_USURPER",
+      "uiDurationSec": 9.05,
+      "totalDurationSec": 10.7,
+      "beatStartOffsetsSec": [
+        0,
+        2.8,
+        6.25
+      ],
+      "beatCount": 3,
+      "videoPath": "assets/video/cutscenes/SCENE_06_ENDING_B_USURPER.mp4",
+      "bytes": 3419759,
+      "sizeMiB": 3.261,
+      "fps": 30,
+      "frames": 321,
+      "videoDurationSec": 10.7,
+      "midpointLuma": 0.1207
+    },
+    {
+      "sceneId": "SCENE_07A_OBELISK_ACTIVATE",
+      "uiDurationSec": 5,
+      "totalDurationSec": 6.65,
+      "beatStartOffsetsSec": [
+        0,
+        2.8
+      ],
+      "beatCount": 2,
+      "videoPath": "assets/video/cutscenes/SCENE_07A_OBELISK_ACTIVATE.mp4",
+      "bytes": 2187784,
+      "sizeMiB": 2.086,
+      "fps": 30,
+      "frames": 200,
+      "videoDurationSec": 6.667,
+      "midpointLuma": 0.1182
+    },
+    {
+      "sceneId": "SCENE_07B_KUERO_INTRO",
+      "uiDurationSec": 3.7,
+      "totalDurationSec": 5.35,
+      "beatStartOffsetsSec": [
+        0,
+        1.4
+      ],
+      "beatCount": 2,
+      "videoPath": "assets/video/cutscenes/SCENE_07B_KUERO_INTRO.mp4",
+      "bytes": 1829838,
+      "sizeMiB": 1.745,
+      "fps": 30,
+      "frames": 161,
+      "videoDurationSec": 5.367,
+      "midpointLuma": 0.0916
+    },
+    {
+      "sceneId": "SCENE_07C_GORTOEL_INTRO",
+      "uiDurationSec": 3.5,
+      "totalDurationSec": 5.15,
+      "beatStartOffsetsSec": [
+        0,
+        1.5
+      ],
+      "beatCount": 2,
+      "videoPath": "assets/video/cutscenes/SCENE_07C_GORTOEL_INTRO.mp4",
+      "bytes": 1750877,
+      "sizeMiB": 1.67,
+      "fps": 30,
+      "frames": 155,
+      "videoDurationSec": 5.167,
+      "midpointLuma": 0.0974
+    },
+    {
+      "sceneId": "SCENE_07D_EALOSEUM",
+      "uiDurationSec": 13.54,
+      "totalDurationSec": 15.19,
+      "beatStartOffsetsSec": [
+        0,
+        2.55,
+        5.26
+      ],
+      "beatCount": 3,
+      "videoPath": "assets/video/cutscenes/SCENE_07D_EALOSEUM.mp4",
+      "bytes": 4713037,
+      "sizeMiB": 4.495,
+      "fps": 30,
+      "frames": 456,
+      "videoDurationSec": 15.2,
+      "midpointLuma": 0.0681
+    },
+    {
+      "sceneId": "SCENE_08A_ZEROMECH_INTRO",
+      "uiDurationSec": 5.13,
+      "totalDurationSec": 6.78,
+      "beatStartOffsetsSec": [
+        0,
+        1.5
+      ],
+      "beatCount": 2,
+      "videoPath": "assets/video/cutscenes/SCENE_08A_ZEROMECH_INTRO.mp4",
+      "bytes": 2202591,
+      "sizeMiB": 2.101,
+      "fps": 30,
+      "frames": 203,
+      "videoDurationSec": 6.767,
+      "midpointLuma": 0.0846
+    },
+    {
+      "sceneId": "SCENE_08B_ARCHARIN_REVEAL",
+      "uiDurationSec": 35.43,
+      "totalDurationSec": 37.08,
+      "beatStartOffsetsSec": [
+        0,
+        2.8,
+        7.75,
+        9.75,
+        17.13,
+        19.13,
+        27.52,
+        31.13
+      ],
+      "beatCount": 8,
+      "videoPath": "assets/video/cutscenes/SCENE_08B_ARCHARIN_REVEAL.mp4",
+      "bytes": 11236186,
+      "sizeMiB": 10.716,
+      "fps": 30,
+      "frames": 1112,
+      "videoDurationSec": 37.067,
+      "midpointLuma": 0.1297
+    },
+    {
+      "sceneId": "SCENE_08C_EARTH_MOON_HOLOGRAM",
+      "uiDurationSec": 11.77,
+      "totalDurationSec": 13.42,
+      "beatStartOffsetsSec": [
+        0,
+        2.6,
+        6.61,
+        8.97
+      ],
+      "beatCount": 4,
+      "videoPath": "assets/video/cutscenes/SCENE_08C_EARTH_MOON_HOLOGRAM.mp4",
+      "bytes": 4203334,
+      "sizeMiB": 4.009,
+      "fps": 30,
+      "frames": 403,
+      "videoDurationSec": 13.433,
+      "midpointLuma": 0.1186
+    }
+  ]
+}

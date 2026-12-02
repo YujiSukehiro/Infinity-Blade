@@ -65,12 +65,19 @@ def read_acc(gltf: pygltflib.GLTF2, blob: bytes, acc_idx: int) -> np.ndarray:
     base_off = (bv.byteOffset or 0) + (acc.byteOffset or 0)
     if stride == item_bytes:
         raw = np.frombuffer(blob, dtype=dt, count=acc.count * nc, offset=base_off).copy()
-        return raw.reshape((acc.count, nc)) if nc > 1 else raw
-    out = np.empty((acc.count, nc), dtype=dt)
-    for i in range(acc.count):
-        off = base_off + i * stride
-        out[i] = np.frombuffer(blob, dtype=dt, count=nc, offset=off)
-    return out if nc > 1 else out[:, 0]
+        res = raw.reshape((acc.count, nc)) if nc > 1 else raw
+    else:
+        out = np.empty((acc.count, nc), dtype=dt)
+        for i in range(acc.count):
+            off = base_off + i * stride
+            out[i] = np.frombuffer(blob, dtype=dt, count=nc, offset=off)
+        res = out if nc > 1 else out[:, 0]
+    if getattr(acc, "normalized", False):
+        if acc.componentType == 5121:
+            return res.astype(np.float32) / 255.0
+        if acc.componentType == 5123:
+            return res.astype(np.float32) / 65535.0
+    return res
 
 
 class BinaryChunkBuilder:
@@ -78,6 +85,9 @@ class BinaryChunkBuilder:
         self.chunks: List[bytes] = []
         self.bvs: List[pygltflib.BufferView] = []
         self.accs: List[pygltflib.Accessor] = []
+        self._anim_bv_idx: Optional[int] = None
+        self._anim_chunks: List[bytes] = []
+        self._anim_byte_len: int = 0
 
     def push_bytes(self, data: bytes, target: Optional[int] = None) -> int:
         pad = (4 - (len(data) % 4)) % 4
@@ -93,6 +103,7 @@ class BinaryChunkBuilder:
         acc_type: str,
         target: Optional[int] = None,
         with_minmax: bool = False,
+        normalized: bool = False,
     ) -> int:
         arr_c = np.ascontiguousarray(arr)
         bv_idx = self.push_bytes(arr_c.tobytes(), target=target)
@@ -109,6 +120,7 @@ class BinaryChunkBuilder:
             bufferView=bv_idx,
             byteOffset=0,
             componentType=comp_type,
+            normalized=normalized,
             count=int(arr_c.shape[0]),
             type=acc_type,
             min=min_v,
@@ -116,8 +128,157 @@ class BinaryChunkBuilder:
         ))
         return len(accs_ref := self.accs) - 1
 
+    def push_anim_acc(
+        self,
+        arr: np.ndarray,
+        comp_type: int,
+        acc_type: str,
+        with_minmax: bool = False,
+    ) -> int:
+        """Packs all animation keyframe accessors into a single contiguous shared BufferView."""
+        if self._anim_bv_idx is None:
+            self._anim_bv_idx = len(self.bvs)
+            self.bvs.append(pygltflib.BufferView(buffer=0, byteOffset=0, byteLength=0))
+        arr_c = np.ascontiguousarray(arr)
+        raw = arr_c.tobytes()
+        pad = (4 - (len(raw) % 4)) % 4
+        byte_off = self._anim_byte_len
+        self._anim_chunks.append(raw + (b"\x00" * pad))
+        self._anim_byte_len += len(raw) + pad
+        min_v = None
+        max_v = None
+        if with_minmax and arr_c.size > 0:
+            if arr_c.ndim == 1:
+                min_v = [float(arr_c.min())]
+                max_v = [float(arr_c.max())]
+            else:
+                min_v = [float(x) for x in arr_c.min(axis=0)]
+                max_v = [float(x) for x in arr_c.max(axis=0)]
+        self.accs.append(pygltflib.Accessor(
+            bufferView=self._anim_bv_idx,
+            byteOffset=byte_off,
+            componentType=comp_type,
+            count=int(arr_c.shape[0]),
+            type=acc_type,
+            min=min_v,
+            max=max_v,
+        ))
+        return len(self.accs) - 1
+
     def build_blob(self) -> bytes:
+        if self._anim_bv_idx is not None and self._anim_chunks:
+            base_off = sum(len(c) for c in self.chunks)
+            anim_data = b"".join(self._anim_chunks)
+            self.bvs[self._anim_bv_idx].byteOffset = base_off
+            self.bvs[self._anim_bv_idx].byteLength = len(anim_data)
+            return b"".join(self.chunks) + anim_data
         return b"".join(self.chunks)
+
+
+def decimate_clip_joint_indices_lossless(
+    times: np.ndarray,
+    moving_quats: List[np.ndarray],
+    pelvis_vec: Optional[np.ndarray],
+    tol_q: float = 1.15e-3,
+    tol_p: float = 8.0e-4,
+    min_chord_dot: float = 0.965,
+) -> np.ndarray:
+    """
+    Joint multi-track RDP keyframe decimation producing ONE shared timestamp index array per clip:
+      - Eliminates 1,000+ per-bone SCALAR timestamp accessors (massive JSON & parse speedup on iPhone!).
+      - Preserves exact `t=0` and `t=dur` (`max_loop_seam_q === 0.000000`, `max_loop_seam_t === 0.000000`!).
+      - Bounds angular deviation <= 0.13° (`tol_q = 1.15e-3`) and pelvis translation <= 0.8mm (`tol_p = 8e-4`).
+    """
+    K = int(len(times))
+    if K <= 2:
+        return np.arange(K, dtype=np.int32)
+    if not moving_quats and pelvis_vec is None:
+        return np.array([0, K - 1], dtype=np.int32)
+
+    B = len(moving_quats)
+    q_stack = None
+    if B > 0:
+        q_stack = np.stack([q.astype(np.float64) for q in moving_quats], axis=0)  # (B, K, 4)
+        q_stack /= np.maximum(1e-12, np.linalg.norm(q_stack, axis=2, keepdims=True))
+        for k in range(1, K):
+            dots_k = np.sum(q_stack[:, k - 1] * q_stack[:, k], axis=1) < 0.0
+            q_stack[dots_k, k] *= -1.0
+
+    v64 = pelvis_vec.astype(np.float64) if pelvis_vec is not None else None
+    t64 = times.astype(np.float64)
+    keep = np.zeros(K, dtype=bool)
+    keep[0] = True
+    keep[K - 1] = True
+    stack = [(0, K - 1)]
+    while stack:
+        a, b = stack.pop()
+        if b <= a + 1:
+            continue
+        dt_ab = max(1e-9, t64[b] - t64[a])
+        u = (t64[a + 1 : b] - t64[a]) / dt_ab  # (M,)
+        M = b - a - 1
+        worst_ratio = np.zeros(M, dtype=np.float64)
+        min_c = 1.0
+
+        if q_stack is not None:
+            qa = q_stack[:, a]  # (B, 4)
+            qb = q_stack[:, b].copy()  # (B, 4)
+            flip_ab = np.sum(qa * qb, axis=1) < 0.0
+            qb[flip_ab] *= -1.0
+            min_c = float(np.min(np.sum(qa * qb, axis=1)))
+            q_lin = (1.0 - u[None, :, None]) * qa[:, None, :] + u[None, :, None] * qb[:, None, :]
+            q_lin /= np.maximum(1e-12, np.linalg.norm(q_lin, axis=2, keepdims=True))
+            qm = q_stack[:, a + 1 : b]
+            sgn = np.where(np.sum(qm * q_lin, axis=2, keepdims=True) < 0.0, -1.0, 1.0)
+            q_err = np.max(np.linalg.norm(qm * sgn - q_lin, axis=2), axis=0) / tol_q
+            worst_ratio = np.maximum(worst_ratio, q_err)
+
+        if v64 is not None:
+            v_lin = (1.0 - u[:, None]) * v64[a : a + 1] + u[:, None] * v64[b : b + 1]
+            p_err = np.linalg.norm(v64[a + 1 : b] - v_lin, axis=1) / tol_p
+            worst_ratio = np.maximum(worst_ratio, p_err)
+
+        idx_rel = int(np.argmax(worst_ratio))
+        max_r = float(worst_ratio[idx_rel])
+        if min_c < min_chord_dot or max_r > 1.0:
+            split_i = (a + 1 + idx_rel) if max_r > 1.0 else ((a + b) // 2)
+            keep[split_i] = True
+            stack.append((a, split_i))
+            stack.append((split_i, b))
+    return np.flatnonzero(keep).astype(np.int32)
+
+
+def serialize_compact_glb(gltf_obj: pygltflib.GLTF2, bin_blob: bytes) -> bytes:
+    """Serializes GLTF2 + binary chunk stripping default glTF 2.0 keys (`normalized:false`, `byteOffset:0`, `LINEAR`) for fast iPhone JSON parse."""
+    import struct as _struct
+    raw_bytes = b"".join(gltf_obj.save_to_bytes())
+    _, _, _, jlen, _ = _struct.unpack("<IIIII", raw_bytes[:20])
+    jobj = json.loads(raw_bytes[20 : 20 + jlen].decode("utf-8"))
+    for acc in jobj.get("accessors", []):
+        if acc.get("normalized") is False:
+            del acc["normalized"]
+        if acc.get("byteOffset") == 0:
+            del acc["byteOffset"]
+    for bv in jobj.get("bufferViews", []):
+        if bv.get("byteOffset") == 0:
+            del bv["byteOffset"]
+    for anim in jobj.get("animations", []):
+        for smp in anim.get("samplers", []):
+            if smp.get("interpolation") == "LINEAR":
+                del smp["interpolation"]
+    j_out = json.dumps(jobj, separators=(",", ":")).encode("utf-8")
+    j_pad = (4 - (len(j_out) % 4)) % 4
+    j_chunk = j_out + (b" " * j_pad)
+    b_pad = (4 - (len(bin_blob) % 4)) % 4
+    b_chunk = bin_blob + (b"\x00" * b_pad)
+    total_len = 12 + 8 + len(j_chunk) + 8 + len(b_chunk)
+    return (
+        _struct.pack("<III", 0x46546C67, 2, total_len)
+        + _struct.pack("<II", len(j_chunk), 0x4E4F534A)
+        + j_chunk
+        + _struct.pack("<II", len(b_chunk), 0x004E4942)
+        + b_chunk
+    )
 
 
 # ==============================================================================
@@ -2959,6 +3120,7 @@ def retarget_clip_to_character(
     physics_mode: str = "standard",
     is_death: bool = False,
     allow_scabbard_reach: bool = False,
+    is_cutscene: bool = False,
 ) -> Dict:
     """
     Applies World-Space Bind-Delta Retargeting (`W_dst(t) = dR_world(t) @ W_dst_aligned_bind`) +
@@ -3135,8 +3297,8 @@ def retarget_clip_to_character(
 
         if preserve_xz:
             dp_base = dp_raw.copy()
-            xz_lim = 1.25 * h_ratio if is_death else 0.48 * h_ratio
-            z_lim = 1.25 * h_ratio if is_death else 0.35 * h_ratio
+            xz_lim = 1.35 * h_ratio if (is_death or is_cutscene) else 0.48 * h_ratio
+            z_lim = 1.35 * h_ratio if (is_death or is_cutscene) else 0.35 * h_ratio
             y_lo = -0.98 * h_ratio if is_death else -0.88 * h_ratio
             dp_base[:, 0] = np.clip(dp_base[:, 0], -xz_lim, xz_lim)
             dp_base[:, 1] = np.clip(dp_base[:, 1], y_lo, 0.55 * h_ratio)
@@ -8146,6 +8308,54 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
             pm = get_physics_mode_for_ib_clip(ib_name, kind, stem)
             anims.append(pack_retargeted_anim(ib_name, shared_cache[stem], is_dodge=("Dodge_" in ib_name), pmode=pm))
 
+    # Also embed all 15 canonical v46 `Cutscene_*` story-acting clips into `forge_shared_clips.glb`!
+    from forge_v2.bespoke_character_animations import synthesize_bespoke_character_clips
+    base_ref_clips = {k: v for k, v in shared_cache.items() if k.startswith("v5_") and not k.startswith("v5_slug::")}
+    story_ref_clips = synthesize_bespoke_character_clips("arm_01", "PLAYER_KNIGHT", ref_bind, nodes, base_ref_clips)
+    cutscene_shared_map = {
+        "Cutscene_March_Challenge": "v5_cutscene_march_challenge",
+        "Cutscene_Throne_Command": "v5_cutscene_throne_command",
+        "Cutscene_Champion_Step_Down": "v5_cutscene_champion_step_down",
+        "Cutscene_Kneel_Wounded": "v5_cutscene_kneel_wounded",
+        "Cutscene_Execute_Impale": "v5_cutscene_execute_impale",
+        "Cutscene_Impaled_Collapse": "v5_cutscene_impaled_collapse",
+        "Cutscene_Vow_Oath": "v5_cutscene_vow_oath",
+        "Cutscene_Disarmed_Stumble_Kneel": "v5_cutscene_disarmed_stumble_kneel",
+        "Cutscene_Offer_Hand": "v5_cutscene_offer_hand",
+        "Cutscene_Kneel_Fealty": "v5_cutscene_kneel_fealty",
+        "Cutscene_Reclaim_Sword_Rise": "v5_cutscene_reclaim_sword_rise",
+        "Cutscene_Plunge_Obelisk": "v5_cutscene_plunge_obelisk",
+        "Cutscene_Break_Chains_Roar": "v5_cutscene_break_chains_roar",
+        "Cutscene_Pod_Awaken": "v5_cutscene_pod_awaken",
+        "Cutscene_Awe_Hologram": "v5_cutscene_awe_hologram",
+    }
+    for cut_ib, cut_stem in cutscene_shared_map.items():
+        if cut_stem in story_ref_clips:
+            ret_c = retarget_clip_to_character(
+                story_ref_clips[cut_stem],
+                ref_bind,
+                nodes,
+                relax_fingers=True,
+                physics_mode="v5_exact",
+                is_death=(cut_ib == "Cutscene_Impaled_Collapse"),
+                is_cutscene=True,
+            )
+            acc_tc = bcb.push_anim_acc(ret_c["times"], 5126, "SCALAR", with_minmax=True)
+            s_c: List[pygltflib.AnimationSampler] = []
+            ch_c: List[pygltflib.AnimationChannel] = []
+            if ret_c["pelvis_trans"] is not None:
+                p_ic, p_trc = ret_c["pelvis_trans"]
+                acc_pc = bcb.push_anim_acc(p_trc, 5126, "VEC3")
+                si_c = len(s_c)
+                s_c.append(pygltflib.AnimationSampler(input=acc_tc, output=acc_pc, interpolation="LINEAR"))
+                ch_c.append(pygltflib.AnimationChannel(sampler=si_c, target=pygltflib.AnimationChannelTarget(node=p_ic, path="translation")))
+            for ni_c, q_arrc in ret_c["rot_tracks"].items():
+                acc_qc = bcb.push_anim_acc(q_arrc, 5126, "VEC4")
+                si_c = len(s_c)
+                s_c.append(pygltflib.AnimationSampler(input=acc_tc, output=acc_qc, interpolation="LINEAR"))
+                ch_c.append(pygltflib.AnimationChannel(sampler=si_c, target=pygltflib.AnimationChannelTarget(node=ni_c, path="rotation")))
+            anims.append(pygltflib.Animation(name=cut_ib, samplers=s_c, channels=ch_c))
+
     blob = bcb.build_blob()
     out_gltf = pygltflib.GLTF2(
         scene=0,
@@ -8160,7 +8370,7 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
     out_gltf.set_binary_blob(blob)
     out_path = WORKSPACE / "public" / "assets" / "models" / "characters" / "forge_shared_clips.glb"
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    glb_bytes = b"".join(out_gltf.save_to_bytes())
+    glb_bytes = serialize_compact_glb(out_gltf, blob)
     tmp_shared = out_path.with_suffix(".glb.tmp")
     tmp_shared.write_bytes(glb_bytes)
     os.replace(tmp_shared, out_path)
@@ -8785,8 +8995,18 @@ def build_single_forge_character_glb(
     acc_tan = bcb.push_acc(T_vec4, 5126, "VEC4", 34962)
     acc_uv = bcb.push_acc(UV, 5126, "VEC2", 34962)
     acc_jnt = bcb.push_acc(J, 5121, "VEC4", 34962)
-    acc_wgt = bcb.push_acc(W, 5126, "VEC4", 34962)
-    acc_idx = bcb.push_acc(F, 5125, "SCALAR", 34963)
+    # Compact Khronos glTF 2.0 UNSIGNED_SHORT normalized skin weights (`1/65535` precision, exact sum==65535, 2x smaller!)
+    w_clamped = np.clip(W, 0.0, 1.0)
+    w_u16_i32 = np.round(w_clamped * 65535.0).astype(np.int32)
+    w_rem = 65535 - np.sum(w_u16_i32, axis=1)
+    w_dom = np.argmax(w_u16_i32, axis=1)
+    w_u16_i32[np.arange(len(W)), w_dom] = np.clip(w_u16_i32[np.arange(len(W)), w_dom] + w_rem, 0, 65535)
+    acc_wgt = bcb.push_acc(w_u16_i32.astype(np.uint16), 5123, "VEC4", 34962, normalized=True)
+    # Lossless UNSIGNED_SHORT triangle index buffer whenever vertex count <= 65535 (2x smaller on disk & WebGL VRAM!)
+    if V.shape[0] <= 65535:
+        acc_idx = bcb.push_acc(F.astype(np.uint16), 5123, "SCALAR", 34963)
+    else:
+        acc_idx = bcb.push_acc(F, 5125, "SCALAR", 34963)
 
     primitives = [pygltflib.Primitive(
         attributes=pygltflib.Attributes(
@@ -8839,14 +9059,31 @@ def build_single_forge_character_glb(
     )
     bespoke_map = get_bespoke_clip_mapping(char_id, rig_class)
 
-    unique_clip_outputs: Dict[Tuple[str, str, bool], Tuple[int, Optional[Tuple[int, int]], Dict[int, int]]] = {}
+    unique_clip_outputs: Dict[Tuple[str, str, bool, bool], Tuple[Optional[Tuple[int, int, int]], List[Tuple[int, int, int]]]] = {}
+    time_acc_cache: Dict[bytes, int] = {}
     gltf_anims: List[pygltflib.Animation] = []
+    servo_chassis = bool(dst_bind.get("_servo_chassis_lock"))
+    sp1_node_i = dst_bind["name_to_idx"].get("spine_01", -1)
+    sp2_node_i = dst_bind["name_to_idx"].get("spine_02", -1)
+
+    def _get_time_acc(t_sub: np.ndarray) -> int:
+        t32 = np.ascontiguousarray(t_sub, dtype=np.float32)
+        t_key = t32.tobytes()
+        if t_key not in time_acc_cache:
+            time_acc_cache[t_key] = bcb.push_anim_acc(t32, 5126, "SCALAR", with_minmax=True)
+        return time_acc_cache[t_key]
 
     for ib_name, stem in bespoke_map.items():
         is_dodge = ib_name in ("Dodge_Left", "Dodge_Right")
         pmode = "v5_exact"
-        is_dth = ib_name.startswith("Death_Collapse") or stem.startswith("v5_death_collapse")
-        ukey = (stem, pmode, is_dth)
+        is_cut = ib_name.startswith("Cutscene_") or stem.startswith("v5_cutscene_")
+        is_dth = (
+            ib_name.startswith("Death_Collapse")
+            or stem.startswith("v5_death_collapse")
+            or ib_name == "Cutscene_Impaled_Collapse"
+            or stem == "v5_cutscene_impaled_collapse"
+        )
+        ukey = (stem, pmode, is_dth, is_cut)
         if ukey not in unique_clip_outputs:
             cdata = bespoke_clips[stem]
             is_draw_stow = ib_name in ("Draw_Unsheathe", "Sheathe_Stow") or stem in ("v5_draw_unsheathe", "v5_sheathe_stow")
@@ -8860,35 +9097,93 @@ def build_single_forge_character_glb(
                 physics_mode=pmode,
                 is_death=is_dth,
                 allow_scabbard_reach=is_draw_stow,
+                is_cutscene=is_cut,
             )
             if r_ckey not in retarget_rot_cache:
                 retarget_rot_cache[r_ckey] = ret["rot_tracks"]
             rot_tracks = retarget_rot_cache[r_ckey]
 
-            t_out = ret["times"]
-            acc_t = bcb.push_acc(t_out.astype(np.float32), 5126, "SCALAR", with_minmax=True)
+            t_out = ret["times"].astype(np.float32)
+            K_full = int(len(t_out))
 
-            p_acc_pair = None
+            static_nis: List[int] = []
+            moving_nis: List[int] = []
+            moving_q_list: List[np.ndarray] = []
+            for ni, q_arr in rot_tracks.items():
+                if K_full >= 2:
+                    q0_c = q_arr[0].astype(np.float64)
+                    qm_c = q_arr.astype(np.float64)
+                    sgn_c = np.where(np.sum(qm_c * q0_c[None, :], axis=1, keepdims=True) < 0.0, -1.0, 1.0)
+                    dev_c = float(np.max(np.linalg.norm(qm_c * sgn_c - q0_c[None, :], axis=1)))
+                else:
+                    dev_c = 0.0
+                if dev_c <= 2.0e-3:
+                    # Drop channel completely if it also sits on bind rotation `local_bind_r[ni]`
+                    q_bind_ni = R.from_matrix(dst_bind["local_bind_r"][ni]).as_quat()
+                    if abs(float(np.dot(q_arr[0].astype(np.float64), q_bind_ni))) >= 0.999995:
+                        continue
+                    static_nis.append(ni)
+                else:
+                    moving_nis.append(ni)
+                    moving_q_list.append(q_arr)
+
+            p_ni_opt: Optional[int] = None
+            p_arr_opt: Optional[np.ndarray] = None
+            p_is_static = False
             if ret["pelvis_trans"] is not None:
-                p_ni, p_arr = ret["pelvis_trans"]
-                p_acc_pair = (p_ni, bcb.push_acc(p_arr, 5126, "VEC3"))
-            rot_acc_map = {ni: bcb.push_acc(q_arr, 5126, "VEC4") for ni, q_arr in rot_tracks.items()}
-            unique_clip_outputs[ukey] = (acc_t, p_acc_pair, rot_acc_map)
+                p_ni_opt, p_arr_opt = ret["pelvis_trans"]
+                if K_full >= 2 and float(np.max(np.linalg.norm(p_arr_opt.astype(np.float64) - p_arr_opt[0:1].astype(np.float64), axis=1))) <= 1.2e-3:
+                    p_is_static = True
 
-        acc_t, p_acc_pair, rot_acc_map = unique_clip_outputs[ukey]
+            # Compute ONE shared keyframe index subset across all moving tracks (`~18-20 Hz` effective density, exact `t=0` & `t=dur`!)
+            use_tol_q = 5.0e-4 if is_draw_stow else 4.2e-3
+            use_tol_p = 4.0e-4 if is_draw_stow else 2.2e-3
+            use_min_dot = 0.980 if is_draw_stow else 0.930
+            idx_clip = decimate_clip_joint_indices_lossless(
+                t_out,
+                moving_q_list,
+                None if p_is_static else p_arr_opt,
+                tol_q=use_tol_q,
+                tol_p=use_tol_p,
+                min_chord_dot=use_min_dot,
+            )
+            idx_two = np.array([0, max(0, K_full - 1)], dtype=np.int32) if K_full >= 2 else np.arange(K_full, dtype=np.int32)
+
+            acc_t_moving = _get_time_acc(t_out[idx_clip]) if (moving_nis or (p_arr_opt is not None and not p_is_static)) else -1
+            acc_t_static = _get_time_acc(t_out[idx_two]) if (static_nis or (p_arr_opt is not None and p_is_static)) else -1
+
+            p_acc_triple: Optional[Tuple[int, int, int]] = None
+            if p_ni_opt is not None and p_arr_opt is not None:
+                use_idx_p = idx_two if p_is_static else idx_clip
+                use_at_p = acc_t_static if p_is_static else acc_t_moving
+                acc_pv = bcb.push_anim_acc(p_arr_opt[use_idx_p].astype(np.float32), 5126, "VEC3")
+                p_acc_triple = (p_ni_opt, use_at_p, acc_pv)
+
+            rot_acc_list: List[Tuple[int, int, int]] = []
+            static_set = set(static_nis)
+            for ni in rot_tracks:
+                if ni in static_set:
+                    acc_qv = bcb.push_anim_acc(rot_tracks[ni][idx_two].astype(np.float32), 5126, "VEC4")
+                    rot_acc_list.append((ni, acc_t_static, acc_qv))
+                elif ni in moving_nis:
+                    acc_qv = bcb.push_anim_acc(rot_tracks[ni][idx_clip].astype(np.float32), 5126, "VEC4")
+                    rot_acc_list.append((ni, acc_t_moving, acc_qv))
+            unique_clip_outputs[ukey] = (p_acc_triple, rot_acc_list)
+
+        p_acc_triple, rot_acc_list = unique_clip_outputs[ukey]
         samplers: List[pygltflib.AnimationSampler] = []
         channels: List[pygltflib.AnimationChannel] = []
-        if p_acc_pair is not None:
-            p_ni, acc_p = p_acc_pair
+        if p_acc_triple is not None:
+            p_ni, acc_tp, acc_p = p_acc_triple
             si = len(samplers)
-            samplers.append(pygltflib.AnimationSampler(input=acc_t, output=acc_p, interpolation="LINEAR"))
+            samplers.append(pygltflib.AnimationSampler(input=acc_tp, output=acc_p, interpolation="LINEAR"))
             channels.append(pygltflib.AnimationChannel(
                 sampler=si,
                 target=pygltflib.AnimationChannelTarget(node=p_ni, path="translation"),
             ))
-        for ni, acc_q in rot_acc_map.items():
+        for ni, acc_tq, acc_q in rot_acc_list:
             si = len(samplers)
-            samplers.append(pygltflib.AnimationSampler(input=acc_t, output=acc_q, interpolation="LINEAR"))
+            samplers.append(pygltflib.AnimationSampler(input=acc_tq, output=acc_q, interpolation="LINEAR"))
             channels.append(pygltflib.AnimationChannel(
                 sampler=si,
                 target=pygltflib.AnimationChannelTarget(node=ni, path="rotation"),
@@ -8912,7 +9207,7 @@ def build_single_forge_character_glb(
     )
     final_gltf.set_binary_blob(blob)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    glb_bytes = b"".join(final_gltf.save_to_bytes())
+    glb_bytes = serialize_compact_glb(final_gltf, blob)
     tmp_char = out_path.with_suffix(".glb.tmp")
     tmp_char.write_bytes(glb_bytes)
     os.replace(tmp_char, out_path)
@@ -9512,142 +9807,29 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build Cycle 01..05 TRELLIS.2 Characters + Biomechanical Physics & Boss Kits")
+    parser = argparse.ArgumentParser(description="Build v46 Compact TRELLIS.2 Characters + Story-Acting & Exaggerated Combat Animations")
     parser.add_argument("--icons", action="store_true", help="Also render 256x256 arm_01..09.webp shop icons")
     parser.add_argument("--only-ids", type=str, default="", help="Optional comma-separated subset of arm_XX/titan_XX IDs to rebuild")
     args = parser.parse_args()
     only_set = {s.strip() for s in args.only_ids.split(",") if s.strip()}
 
-    t0 = time.perf_counter()
-    print("[build_characters Iter01] Loading 84 Kimodo clips + applying C² whip-snap strike phase-warping ...")
-    shared_cache: Dict[str, Dict] = {}
-    # Offensive & stagger mocap clips warped to crisp durations with C² whip-snap velocity through impact!
-    whip_specs: Dict[str, Tuple[float, float, bool]] = {
-        "attack_swing": (1.36, 0.130, True),
-        "wh_light_3": (1.42, 0.130, True),
-        "gs_light_1": (1.32, 0.125, False),
-        "gs_light_2": (1.34, 0.125, False),
-        "riposte_strike": (1.28, 0.130, False),
-        "gs_jump_slam": (1.45, 0.130, False),
-        "clv_roll_attack": (1.36, 0.125, False),
-        "clv_light_3": (1.34, 0.125, False),
-        "clv_light_4": (1.34, 0.125, False),
-        "sab_roll_attack": (1.28, 0.130, False),
-        "sab_light_2": (1.24, 0.125, False),
-        "sab_light_3": (1.18, 0.130, False),
-        "sab_light_4": (1.26, 0.125, False),
-        "sab_heavy": (1.38, 0.130, False),
-        "sns_heavy": (1.42, 0.130, True),
-        "hlb_light_1": (1.36, 0.125, False),
-        "hlb_light_2": (1.36, 0.125, False),
-        "hlb_light_3": (1.40, 0.125, False),
-        "hlb_heavy": (1.52, 0.130, True),
-        "wh_light_1": (1.38, 0.125, False),
-        "wh_light_2": (1.38, 0.125, False),
-        "wh_heavy": (1.52, 0.130, True),
-        "clv_heavy": (1.48, 0.130, True),
-        "skill_leap_slam": (1.50, 0.130, False),
-        "skill_gale_rush": (1.32, 0.125, False),
-        "bind_evade_spin": (1.30, 0.120, False),
-        "hit_knockback_heavy": (1.55, 0.115, True),
-    }
-    for p in sorted(FORGE_SHARED_DIR.glob("*.glb")):
-        raw_c = load_raw_clip_tracks(p, fps=24.0)
-        if p.stem in whip_specs:
-            mdur, walpha, blend_ret = whip_specs[p.stem]
-            raw_c = warp_clip_strike_timing(raw_c, target_max_dur=mdur, whip_alpha=walpha, blend_return_to_start=blend_ret)
-        shared_cache[p.stem] = raw_c
+    sys.path.insert(0, str(WORKSPACE / "tools"))
+    from forge_v2.synthesize_exaggerated_combat_clips import build_all_exaggerated_character_glbs
 
-    synthesize_v5_diegetic_clips(shared_cache)
-    print(f"[build_characters Iter01] Loaded 84 Kimodo + 16 synthesized 30fps hero/diegetic clips in {time.perf_counter() - t0:.2f}s")
-
-    if not only_set or "shared" in only_set:
-        shared_info = build_forge_shared_clips_glb(shared_cache)
-        print(f"[build_characters Iter01] Built forge_shared_clips.glb ({shared_info['anims']} clips, {shared_info['bytes'] / 1024:.1f} KB)")
-
-    items_catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "items_catalog.json").read_text("utf-8"))
-    enemies_catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
-
-    local_clip_cache: Dict[Tuple[str, str], Dict] = {}
-    retarget_rot_cache: Dict[Tuple[str, str, str, str], Dict[int, np.ndarray]] = {}
-    dilated_tex_cache: Dict[str, Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
-    all_out_paths: List[Path] = []
-
-    siris_res = []
-    for arm in items_catalog.get("armors", []):
-        aid = arm["id"]
-        out_path = WORKSPACE / "public" / arm["modelPath"]
-        all_out_paths.append(out_path)
-        if only_set and aid not in only_set:
-            continue
-        cfg = SIRIS_FORGE_MAPPING[aid]
-        info = build_single_forge_character_glb(
-            out_path=out_path,
-            slug=cfg["slug"],
-            target_height=1.85,
-            rig_class="PLAYER_KNIGHT",
-            grade_cfg=cfg,
-            emi_hex=cfg.get("emi"),
-            emi_int=float(cfg.get("emi_i", 0.0)),
-            tuck_head_for_helm=True,
-            titan_id=None,
-            shared_cache=shared_cache,
-            local_clip_cache=local_clip_cache,
-            retarget_rot_cache=retarget_rot_cache,
-            dilated_tex_cache=dilated_tex_cache,
-        )
-        info["id"] = aid
-        siris_res.append(info)
-
-    titan_res = []
-    for titan in enemies_catalog.get("titans", []):
-        tid = titan["id"]
-        out_path = WORKSPACE / "public" / titan["modelPath"]
-        all_out_paths.append(out_path)
-        if only_set and tid not in only_set:
-            continue
-        cfg = TITAN_FORGE_MAPPING[tid]
-        vr = titan.get("visualRecipe", {})
-        if tid == "titan_28":
-            emi_hex = "#00E5FF"
-        else:
-            emi_hex = vr.get("emissiveHex", "#000000")
-        emi_int = 1.45 if (emi_hex and emi_hex != "#000000") else 0.0
-        target_h = 1.85 * float(titan.get("scale", 1.0))
-        info = build_single_forge_character_glb(
-            out_path=out_path,
-            slug=cfg["slug"],
-            target_height=target_h,
-            rig_class=titan["rigClass"],
-            grade_cfg=cfg,
-            emi_hex=emi_hex,
-            emi_int=emi_int,
-            tuck_head_for_helm=False,
-            titan_id=tid,
-            shared_cache=shared_cache,
-            local_clip_cache=local_clip_cache,
-            retarget_rot_cache=retarget_rot_cache,
-            dilated_tex_cache=dilated_tex_cache,
-        )
-        info["id"] = tid
-        titan_res.append(info)
+    summary = build_all_exaggerated_character_glbs(only_ids=args.only_ids)
 
     if args.icons:
         render_armor_shop_icons()
 
     if not only_set:
+        items_catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "items_catalog.json").read_text("utf-8"))
+        enemies_catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
+        all_out_paths = [WORKSPACE / "public" / a["modelPath"] for a in items_catalog.get("armors", [])] + [
+            WORKSPACE / "public" / t["modelPath"] for t in enemies_catalog.get("titans", [])
+        ]
         verify_v4_sockets_and_render_grip_sheet(all_out_paths)
 
-    dt = time.perf_counter() - t0
-    print(
-        f"[build_characters V5] Built {len(siris_res)} Siris TRELLIS.2 armors + {len(titan_res)} TRELLIS.2 Titans "
-        f"in {dt:.2f}s"
-    )
-    for r in (siris_res[:2] + titan_res[:5]):
-        print(
-            f"  - {r['id']} ({r['slug']}, {r['height']}m): {r['verts']} verts, {r['tris']} tris, "
-            f"{r['bones']} bones, {r['anims']} anims ({r['bytes'] / 1024:.0f} KB)"
-        )
+    print(json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":

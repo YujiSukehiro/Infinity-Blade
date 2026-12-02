@@ -655,9 +655,9 @@
         "sheetsAudited": 5,
         "totalCellsAudited": 105,
         "liveCellsAudited": 101,
-        "overallMeanQualityScore100": 97.24,
-        "meanVitPatchSaliencyScore100": 87.16,
-        "meanHighlightShadowSeparationL": 59.97,
+        "overallMeanQualityScore100": 97.14,
+        "meanVitPatchSaliencyScore100": 87.6,
+        "meanHighlightShadowSeparationL": 61.39,
         "maxSurfaceHighlightClipPct": 0.762,
         "highlightClipGateMaxPct": 1.2,
         "allCellsPassHighlightClipGate": true
@@ -665,18 +665,11 @@
       "vitAttentionAndSeparationSummary": {
         "dinov2LargeViTL14Loaded": true,
         "dinov3ViTL16RegistersLoaded": true,
-        "meanVitPatchSaliencyScore100": 87.3,
-        "meanForegroundFocusRatio": 2.8222,
-        "meanHighlightShadowSeparationL": 61.02,
-        "meanSpecularToShadowRatioDb": 9.02,
+        "meanVitPatchSaliencyScore100": 87.45,
+        "meanForegroundFocusRatio": 2.8314,
+        "meanHighlightShadowSeparationL": 61.53,
+        "meanSpecularToShadowRatioDb": 9.6,
         "lowestSaliencyLiveCells": [
-          {
-            "cellId": "all_18_cutscenes::Cutscene_17",
-            "vitPatchSaliencyScore100": 72.21,
-            "vitForegroundFocusRatio": 0.7741,
-            "highlightShadowSeparationL": 77.5,
-            "qualityScore100": 100.0
-          },
           {
             "cellId": "siris_12_signature_actions::Signature_Action_09",
             "vitPatchSaliencyScore100": 73.13,
@@ -711,6 +704,13 @@
             "vitForegroundFocusRatio": 2.4769,
             "highlightShadowSeparationL": 50.32,
             "qualityScore100": 95.07
+          },
+          {
+            "cellId": "siris_12_signature_actions::Signature_Action_04",
+            "vitPatchSaliencyScore100": 75.25,
+            "vitForegroundFocusRatio": 2.6357,
+            "highlightShadowSeparationL": 55.27,
+            "qualityScore100": 93.16
           }
         ]
       },

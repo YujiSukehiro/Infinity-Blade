@@ -35,6 +35,9 @@ const _tmpLocalMat=new THREE.Matrix4();
 const _sparkLocalX=new THREE.Vector3();
 const _sparkLocalY=new THREE.Vector3();
 const _sparkStreakDir=new THREE.Vector3();
+const _tmpFallbackBgColor=new THREE.Color();
+const _tmpLightCenter=Vec3.create();
+const _tmpSunDirNorm=Vec3.create();
 function _smoothFalloff(val,inner,outer){if(val>=outer)return 0.0;
 if(val<=inner)return 1.0;
 const t=(outer-val)/ Math.max(1e-6,outer-inner);
@@ -2934,7 +2937,7 @@ for(const m of this._clonedMaterials||[]){if(m&&!m.userData?._ibDisposed)liveClo
 const glMem=this.threeRenderer?.info?.memory||null;
 const glProgs=this.threeRenderer?.info?.programs||null;
 const vramBreakdown=this.getVramByteBreakdown();
-return{activeArenaMeshes,activeActorMeshes,clonedMaterials:liveClonedMats.size,disposedCount:this._disposedCount||0,activeInstances:this.instances.size,cachedAssets:this.assetCache.size,evictedAssetCount:this._evictedAssetCount||0,activeRibbonMeshes:this._ribbonMeshes?this._ribbonMeshes.size:0,isMobileFastPath:Boolean(this.isMobileFastPath),portraitPaused:Boolean(this.isPortraitPaused),contextLostCount:this._contextLostCount||0,contextRestoredCount:this._contextRestoredCount||0,vramBytes:vramBreakdown.totalBytes,vramMB:vramBreakdown.totalMB,vramBreakdown,pooledUniqueTextures:vramBreakdown.pooledUniqueTextures,cpuImageBitmapBytes:vramBreakdown.cpuImageBitmapBytes,webglGeometries:glMem?glMem.geometries:0,webglTextures:glMem?glMem.textures:0,webglPrograms:Array.isArray(glProgs)?glProgs.length:0,};
+return{activeArenaMeshes,activeActorMeshes,clonedMaterials:liveClonedMats.size,disposedCount:this._disposedCount||0,activeInstances:this.instances.size,cachedAssets:this.assetCache.size,evictedAssetCount:this._evictedAssetCount||0,activeRibbonMeshes:this._ribbonMeshes?this._ribbonMeshes.size:0,renderFrameCount:this._renderFrameCount||0,isMobileFastPath:Boolean(this.isMobileFastPath),portraitPaused:Boolean(this.isPortraitPaused),contextLostCount:this._contextLostCount||0,contextRestoredCount:this._contextRestoredCount||0,vramBytes:vramBreakdown.totalBytes,vramMB:vramBreakdown.totalMB,vramBreakdown,pooledUniqueTextures:vramBreakdown.pooledUniqueTextures,cpuImageBitmapBytes:vramBreakdown.cpuImageBitmapBytes,webglGeometries:glMem?glMem.geometries:0,webglTextures:glMem?glMem.textures:0,webglPrograms:Array.isArray(glProgs)?glProgs.length:0,};
 }
 evictUnusedAssets({maxCachedArenas=this.isMobileFastPath?0:4,maxCachedTitans=this.isMobileFastPath?0:5,maxCachedCharacters=this.isMobileFastPath?0:6,maxCachedEquipment=this.isMobileFastPath?0:18,maxCachedProps=this.isMobileFastPath?0:8,maxCachedOther=this.isMobileFastPath?0:8,extraRetainedInstances=[],}={}){if(!this.assetCache||this.assetCache.size===0||this._isContextLost)return 0;
 const inUseAssets=new Set();
@@ -4079,7 +4082,7 @@ this.threeScene.environment=panoEntry.envTex||this.fallbackEnvMap;
 this.threeScene.backgroundBlurriness=isStorePortrait?0.006:0.008;
 this.threeScene.backgroundIntensity=(isStorePortrait?1.04:effectiveZone.id.startsWith("ZONE_D")?0.68:0.82)*bgScale+stormBoost*0.42;
 this.threeScene.environmentIntensity=(isStorePortrait?0.92:0.62)*envScale+stormBoost*0.62;
-}else{this.threeScene.background=new THREE.Color(atmo.fogColorRGB[0]*0.78+stormBoost*0.24,atmo.fogColorRGB[1]*0.78+stormBoost*0.28,atmo.fogColorRGB[2]*0.78+stormBoost*0.36
+}else{this.threeScene.background=_tmpFallbackBgColor.setRGB(atmo.fogColorRGB[0]*0.78+stormBoost*0.24,atmo.fogColorRGB[1]*0.78+stormBoost*0.28,atmo.fogColorRGB[2]*0.78+stormBoost*0.36
 );
 this.threeScene.environment=this.fallbackEnvMap;
 this.threeScene.environmentIntensity=(isStorePortrait?0.88:0.58)*envScale+stormBoost*0.62;
@@ -4087,14 +4090,14 @@ this.threeScene.environmentIntensity=(isStorePortrait?0.88:0.58)*envScale+stormB
 this.threeScene.fog.color.setRGB((isStorePortrait?effectiveZone.fogColor[0]:atmo.fogColorRGB[0])+stormBoost*0.14,(isStorePortrait?effectiveZone.fogColor[1]:atmo.fogColorRGB[1])+stormBoost*0.17,(isStorePortrait?effectiveZone.fogColor[2]:atmo.fogColorRGB[2])+stormBoost*0.22
 );
 this.threeScene.fog.density=isStorePortrait?0.0015:atmo.fogDensity;
-const center=Vec3.lerp(Vec3.create(),this.camera.playerRoot,this.camera.titanRoot,0.5);
+const center=Vec3.lerp(_tmpLightCenter,this.camera.playerRoot,this.camera.titanRoot,0.5);
 const isColonnadeSunset=this._activeNodeId==="NODE_03B"&&effectiveZone.id==="ZONE_A";
 const rawSunDir=isStorePortrait
 ?effectiveZone.sunDir
 :isColonnadeSunset
 ?[0.72,0.26,-0.64]
 :atmo.sunDir;
-const sd=Vec3.normalize(Vec3.create(),rawSunDir);
+const sd=Vec3.normalize(_tmpSunDirNorm,rawSunDir);
 const desiredHalfExtent=this.camera.state===CAMERA_STATES.EXPLORATION_RAIL?8.5:4.8;
 if(this._shadowHalfExtent!==desiredHalfExtent){this._shadowHalfExtent=desiredHalfExtent;
 const sc=this.sunLight.shadow.camera;
@@ -4190,7 +4193,11 @@ if(shouldMountBackScabbard&&(inst.attachments.has("weapon")||inst._backScabbardG
 }
 }
 rootObj.updateMatrixWorld(true);
-const activeAttachedRoots=new Set();
+let activeAttachedRoots=inst._scratchActiveRoots;
+if(!activeAttachedRoots){activeAttachedRoots=new Set();
+inst._scratchActiveRoots=activeAttachedRoots;
+}else{activeAttachedRoots.clear();
+}
 for(const att of inst.attachments.values()){const childRoot=this._syncThreeAttachmentForInstance(inst,rootObj,att);
 if(childRoot){activeAttachedRoots.add(childRoot);
 inst._slotThreeRoots?.set(att.slot,childRoot);
@@ -4200,8 +4207,10 @@ if(inst._prevAttachedRoots){for(const oldRoot of inst._prevAttachedRoots){if(!ac
 this._disposeThreeSubtree?.(oldRoot);
 }
 }
+inst._prevAttachedRoots.clear();
+for(const r of activeAttachedRoots)inst._prevAttachedRoots.add(r);
+}else{inst._prevAttachedRoots=new Set(activeAttachedRoots);
 }
-inst._prevAttachedRoots=activeAttachedRoots;
 inst._threeWorldSynced=true;
 }
 for(let s=0;s<2;s++){const fy=this._footPosFlat[s*3+1];
@@ -4760,7 +4769,8 @@ gl.disable(gl.BLEND);
 gl.depthMask(true);
 gl.enable(gl.CULL_FACE);
 }
-renderFrame(rawDt){const motionScale=typeof this.getReducedMotionScale==="function"?this.getReducedMotionScale():(this._reducedMotionScale??1.0);
+renderFrame(rawDt){this._renderFrameCount=(this._renderFrameCount||0)+1;
+const motionScale=typeof this.getReducedMotionScale==="function"?this.getReducedMotionScale():(this._reducedMotionScale??1.0);
 if(motionScale<=1e-4){this.camera.trauma=0;
 }
 const camStep=this.camera.update(rawDt);

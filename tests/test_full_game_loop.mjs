@@ -1621,7 +1621,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
   game.destroy();
 });
 
-test('8. Cycle 37 Zero-Swap Prologue (titan_07 + titan_17 Dual Staging), English Bloodline Vow -> NODE_01 Continuity & Live Titan Windup Blade-Glint', async () => {
+test('8. Cycle 45 1v1 Dark Knight Prologue (titan_17 Champion Staging), English Bloodline Vow -> NODE_01 Continuity & Live Titan Windup Blade-Glint', async () => {
   const { canvas, uiRoot } = createMockDOM();
   const game = new InfinityBladeGame({
     canvas,
@@ -1632,28 +1632,26 @@ test('8. Cycle 37 Zero-Swap Prologue (titan_07 + titan_17 Dual Staging), English
   await game.boot({ searchParams: '?skip_splash=1' });
   assert.equal(game.phase, 'TITLE');
 
-  // 1) Start Campaign -> Prologue Intro (`SCENE_01_PROLOGUE_INTRO`) stages BOTH Raidriar (`titan_07`) AND Dark Knight (`titan_17`) visibly from frame 1!
+  // 1) Start Campaign -> Prologue Intro (`SCENE_01_PROLOGUE_INTRO`) stages strictly 1 Titan (`titan_17` Dark Knight) with zero dual-boss floor observer!
   game.ui.emit('START_CAMPAIGN', {});
   await new Promise((r) => setTimeout(r, 40));
   assert.equal(game.phase, 'CUTSCENE');
   assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_01_PROLOGUE_INTRO');
 
-  const raidriarIntro = game.sceneActors.titan;
-  const darkKnightIntro = game._prewarmedPrologueTitan;
+  const darkKnightIntro = game.sceneActors.titan;
   const ancestorSiris = game.sceneActors.siris;
-  assert.ok(raidriarIntro && darkKnightIntro && ancestorSiris, 'Both Raidriar and Dark Knight must be staged in SCENE_01_PROLOGUE_INTRO');
-  assert.equal(raidriarIntro.visible, true, 'Raidriar must be visible by the throne during SCENE_01');
-  assert.equal(darkKnightIntro.visible, true, 'Dark Knight champion must be visible from frame 1 during SCENE_01');
-  assert.match(String(raidriarIntro._assetRef?.url || raidriarIntro.url || ''), /titan_07/);
+  assert.ok(darkKnightIntro && ancestorSiris, 'Dark Knight and Ancestor Siris must be staged in SCENE_01_PROLOGUE_INTRO');
+  assert.equal(game._prewarmedPrologueTitan, null, 'Dual-boss _prewarmedPrologueTitan floor staging must be null');
+  assert.equal(game._prologueThroneObserver, null, 'Dual-boss _prologueThroneObserver floor staging must be null');
+  assert.equal(darkKnightIntro.visible, true, 'Dark Knight champion must be visible from frame 1');
   assert.match(String(darkKnightIntro._assetRef?.url || darkKnightIntro.url || ''), /titan_17/);
 
-  // 2) Complete `SCENE_01_PROLOGUE_INTRO` -> Dark Knight steps forward (EXACT same instance) while Raidriar watches from the throne!
+  // 2) Complete `SCENE_01_PROLOGUE_INTRO` -> Dark Knight enters 1v1 combat (EXACT same instance) with clear champion callout!
   game.ui.emit('CUTSCENE_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 40));
   assert.equal(game.phase, 'COMBAT');
   assert.equal(game.sceneActors.titan, darkKnightIntro, 'Combat Titan must be the exact same Dark Knight instance seen in SCENE_01');
-  assert.equal(game._prologueThroneObserver, raidriarIntro, 'Raidriar must remain visible in the background observing the Prologue duel');
-  assert.equal(game._prologueThroneObserver.visible, true);
+  assert.equal(game._prologueThroneObserver, null, 'No Raidriar floor observer behind Dark Knight in NODE_00 combat');
 
   // 3) Step into `DUEL_STATES.TITAN_WINDUP` and verify live diegetic steel blade-glint + early (`u >= 0.12`) `titan_sword` arc ribbon!
   let sawWindupGlint = false;
@@ -1675,15 +1673,14 @@ test('8. Cycle 37 Zero-Swap Prologue (titan_07 + titan_17 Dual Staging), English
   assert.equal(sawWindupGlint, true, 'Expected active diegetic Titan blade-glint during TITAN_WINDUP');
   assert.equal(sawEarlyTitanRibbon, true, 'Expected honed-steel titan_sword arc ribbon during TITAN_WINDUP');
 
-  // 4) Land 2 counter-hits -> `SCENE_01_EXECUTION` reuses `raidriarIntro` (`_prologueThroneObserver`) and removes `darkKnightIntro`!
+  // 4) Land 2 counter-hits -> `SCENE_01_EXECUTION` removes `darkKnightIntro` cleanly and plays execution cinema!
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   game.combatFSM.slashBuffer.reset();
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(game.phase, 'CUTSCENE');
-  assert.equal(game.sceneActors.titan, raidriarIntro, 'Prologue execution must reuse the throne Raidriar instance without model pop');
-  assert.equal(game.renderer.instances.has(darkKnightIntro), false, 'Dark Knight must be cleanly removed when Raidriar steps forward');
+  assert.equal(game.renderer.instances.has(darkKnightIntro), false, 'Defeated Dark Knight must be cleanly removed when SCENE_01_EXECUTION plays');
 
   // 5) Complete `SCENE_01_EXECUTION` -> Bloodline Card displays pure English `"Father, I will avenge you."` + `SCENE_02 -> NODE_01` preserves exact actors!
   game.ui.emit('CUTSCENE_COMPLETE', {});

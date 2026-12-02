@@ -74,19 +74,51 @@ const UNIVERSAL_REQUIRED_CLIPS = [
   'Slash_UL2DR', 'Slash_Diag_UL2DR', 'Slash_UR2DL', 'Slash_Diag_UR2DL',
   'Slash_DL2UR', 'Slash_Diag_DL2UR', 'Slash_DR2UL', 'Slash_Diag_DR2UL',
   'Combo_Finish_Heavy', 'Combo_Finish_Huge', 'Combo_Finish_Mega', 'Combo_Finish_Ultra',
-  'Super_Strike', 'Super_Activation', 'Stab_Thrust', 'Attack_Stab',
+  'Super_Strike', 'Stab_Thrust', 'Attack_Stab',
   'Dodge_Left', 'Dodge_Right', 'Dodge_Stepback', 'Stepback_Retreat',
   'Block_Idle', 'Block_Impact', 'Block_Impact_Light', 'Shield_Break_Stagger',
   'Parry_Deflect', 'Parry_Left', 'Parry_Right',
-  'Parry_R', 'Parry_UR', 'Parry_U', 'Parry_UL', 'Parry_L', 'Parry_DL', 'Parry_D', 'Parry_DR',
   'Parry_Counter_Slash', 'Parry_Staggered_Open',
   'Dizzy_Stun_Open', 'Blade_Clash_Loop', 'Clash_Strain_Loop', 'Magic_Cast_Rune',
   'Hit_React', 'Hit_React_Light', 'Hit_React_Left', 'Hit_React_Right', 'Hit_React_Heavy',
   'Attack_Shield_Bash', 'Attack_Kick_Roundhouse', 'Attack_Punch_Backhand',
-  'Draw_Unsheathe', 'Sheathe_Stow',
-  'Equip_Weapon_Flourish', 'Equip_Shield_Brace', 'Equip_Armor_Flex', 'Equip_Helm_Check', 'Equip_Ring_Check',
-  'Use_Potion_Drink', 'Death_Collapse',
+  'Equip_Weapon_Flourish', 'Death_Collapse',
 ];
+
+const SIRIS_PLAYER_CLIPS = [
+  'Super_Activation',
+  'Parry_R', 'Parry_UR', 'Parry_U', 'Parry_UL', 'Parry_L', 'Parry_DL', 'Parry_D', 'Parry_DR',
+  'Draw_Unsheathe', 'Sheathe_Stow',
+  'Equip_Shield_Brace', 'Equip_Armor_Flex', 'Equip_Helm_Check', 'Equip_Ring_Check',
+  'Use_Potion_Drink',
+];
+
+const SIRIS_STORY_CUTSCENE_CLIPS = [
+  'Cutscene_March_Challenge',
+  'Cutscene_Kneel_Wounded',
+  'Cutscene_Execute_Impale',
+  'Cutscene_Impaled_Collapse',
+  'Cutscene_Vow_Oath',
+  'Cutscene_Disarmed_Stumble_Kneel',
+  'Cutscene_Kneel_Fealty',
+  'Cutscene_Reclaim_Sword_Rise',
+  'Cutscene_Plunge_Obelisk',
+  'Cutscene_Awe_Hologram',
+];
+
+const TITAN_STORY_CUTSCENE_MAP = {
+  titan_07: [
+    'Cutscene_Throne_Command', 'Cutscene_Champion_Step_Down', 'Cutscene_Kneel_Wounded',
+    'Cutscene_Execute_Impale', 'Cutscene_Impaled_Collapse', 'Cutscene_Offer_Hand',
+    'Raidriar_Helio_Tempest', 'Raidriar_Blade_Skyward', 'GodKing_Infinity_Flurry', 'Intro_Taunt_Raidriar',
+  ],
+  titan_08: ['Cutscene_Pod_Awaken', 'Cutscene_Kneel_Wounded', 'Cutscene_Impaled_Collapse', 'Archarin_Mirror_Fury'],
+  titan_17: ['Cutscene_Champion_Step_Down', 'Cutscene_Impaled_Collapse'],
+  titan_18: ['Cutscene_Throne_Command', 'Cutscene_Champion_Step_Down', 'Cutscene_Offer_Hand', 'Intro_Taunt_Ealoseum'],
+  titan_21: ['Cutscene_Break_Chains_Roar', 'Intro_Taunt_Kuero'],
+  titan_25: ['Cutscene_Break_Chains_Roar', 'Intro_Taunt_Gortoel'],
+  titan_28: ['Cutscene_Champion_Step_Down', 'Cutscene_Break_Chains_Roar', 'Intro_Taunt_ZeroMech'],
+};
 
 const DUAL_CLIPS = [
   'Dual_Cross_Scissor', 'Dual_Whirlwind', 'Dual_Flurry_L2R', 'Dual_Flurry_R2L', 'Jester_Owl_Spin_Flip',
@@ -94,15 +126,15 @@ const DUAL_CLIPS = [
 
 test('1. All 37 character GLBs embed 100% of combat, weapon-class & cutscene clips natively (sharedRetargetFallbackCount === 0)', () => {
   const sharedParsed = loadParsedGLB('assets/models/characters/forge_shared_clips.glb');
-  assert.ok(sharedParsed.animations.length >= 150, 'Legacy shared bank stays intact on disk');
+  assert.ok(sharedParsed.animations.length >= 165, 'Shared bank embeds >=165 clips including all 15 v46 Cutscene_* clips');
 
-  // 1A. All 9 Siris armors (including Dual-Wield & Cutscene Acting clips)
+  // 1A. All 9 Siris armors (including Dual-Wield & all 10 Siris/Ausar Cutscene Acting clips)
   for (const arm of ARMORS) {
     const parsed = loadParsedGLB(arm.modelPath);
     const inst = new GLTFInstance(parsed);
     inst.bindSharedAnimations(sharedParsed);
 
-    const needed = [...UNIVERSAL_REQUIRED_CLIPS, ...DUAL_CLIPS, 'Death_Collapse_Knight'];
+    const needed = [...UNIVERSAL_REQUIRED_CLIPS, ...SIRIS_PLAYER_CLIPS, ...SIRIS_STORY_CUTSCENE_CLIPS, ...DUAL_CLIPS, 'Death_Collapse_Knight'];
     for (const clipName of needed) {
       assert.ok(
         inst.nativeClipNames.has(clipName),
@@ -114,26 +146,37 @@ test('1. All 37 character GLBs embed 100% of combat, weapon-class & cutscene cli
       assert.equal(tel.activeClipIsNative, true, `${arm.id}::${clipName} fell back to shared retargeting!`);
       assert.equal(tel.sharedRetargetFallbackCount, 0, `${arm.id} had shared fallback on ${clipName}`);
     }
+    assert.equal(inst.nativeClipNames.has('Mech_Turret_Spin'), false, `${arm.id} must not bloat with Mech_Turret_Spin`);
+    assert.equal(inst.nativeClipNames.has('Giant_Pillar_Sweep'), false, `${arm.id} must not bloat with Giant_Pillar_Sweep`);
   }
 
-  // 1B. All 28 Titans (including rig-specific Giant/Dual/Mech & Boss Intro/Signature clips)
+  // 1B. All 28 Titans (including rig-specific Giant/Dual/Mech & Boss Intro/Signature/Story-Acting clips, zero cross-rig bloat!)
   for (const titan of TITANS_DB) {
     const parsed = loadParsedGLB(titan.modelPath);
     const inst = new GLTFInstance(parsed);
     inst.bindSharedAnimations(sharedParsed);
 
     const needed = [...UNIVERSAL_REQUIRED_CLIPS, 'Titan_Shield_Bash_Kick', 'Titan_Unblockable_Sky_Cleave'];
-    if (titan.rigClass === 'RIG_C_DUAL' || titan.id === 'titan_02' || titan.id === 'titan_15') {
+    if (titan.rigClass === 'RIG_C_DUAL' || titan.id === 'titan_02' || titan.id === 'titan_08' || titan.id === 'titan_15') {
       needed.push(...DUAL_CLIPS);
+    } else {
+      assert.equal(inst.nativeClipNames.has('Dual_Whirlwind'), false, `${titan.id} (${titan.rigClass}) must prune unused Dual_Whirlwind`);
     }
-    if (titan.rigClass === 'RIG_D_GIANT' || titan.id === 'titan_25') {
+    if (titan.rigClass === 'RIG_D_GIANT') {
       needed.push('Giant_Foot_Stomp', 'Giant_Pillar_Sweep', 'Giant_Overhead_Smash', 'Giant_Bear_Grab', 'Giant_Weapon_Drop_1', 'Giant_Weapon_Drop_2');
+    } else {
+      assert.equal(inst.nativeClipNames.has('Giant_Pillar_Sweep'), false, `${titan.id} (${titan.rigClass}) must prune unused Giant_Pillar_Sweep`);
     }
     if (titan.rigClass === 'RIG_E_MECH') {
-      needed.push('Mech_Turret_Spin', 'Mech_Laser_Cannon', 'Mech_Jet_Leap_Slam');
+      needed.push('Mech_Turret_Spin', 'Mech_Laser_Cannon', 'Mech_Jet_Leap_Slam', 'ZeroMech_Hydraulic_Slam');
+    } else {
+      assert.equal(inst.nativeClipNames.has('Mech_Turret_Spin'), false, `${titan.id} (${titan.rigClass}) must prune unused Mech_Turret_Spin`);
     }
     if (titan.bespokeMotionProfile?.signatureFinisherClip) {
       needed.push(titan.bespokeMotionProfile.signatureFinisherClip);
+    }
+    if (TITAN_STORY_CUTSCENE_MAP[titan.id]) {
+      needed.push(...TITAN_STORY_CUTSCENE_MAP[titan.id]);
     }
 
     for (const clipName of needed) {
@@ -377,9 +420,138 @@ test('4. Human Reaction Fairness Windup Floors (>=420/520/620ms), Cold-Boot JS C
     `Cold-boot app shell (${totalColdBytes} B) must stay strictly < 2,097,152 B (2.000 MiB)`
   );
 
-  // Character GLB byte-size sanity (compact embedded tracks, well within <= 135 MB active duel VRAM)
+  // Compact v46 Character GLB byte-size gate (pruned cross-rig bloat + lossless keyframe decimation <= 3.35 MiB per GLB!)
+  let totalCharBytes = 0;
+  for (const arm of ARMORS) {
+    const st = fs.statSync(path.join(PUBLIC_DIR, arm.modelPath));
+    totalCharBytes += st.size;
+    assert.ok(st.size < 3.35 * 1024 * 1024, `${arm.id} GLB (${(st.size / 1048576).toFixed(2)} MiB) exceeds 3.35 MiB v46 compact budget`);
+  }
   for (const t of TITANS_DB) {
     const st = fs.statSync(path.join(PUBLIC_DIR, t.modelPath));
-    assert.ok(st.size < 8.5 * 1024 * 1024, `${t.id} GLB (${(st.size / 1048576).toFixed(2)} MiB) exceeds 8.5 MiB budget`);
+    totalCharBytes += st.size;
+    assert.ok(st.size < 3.35 * 1024 * 1024, `${t.id} GLB (${(st.size / 1048576).toFixed(2)} MiB) exceeds 3.35 MiB v46 compact budget`);
   }
+  assert.ok(totalCharBytes < 112 * 1024 * 1024, `Total 37 character GLBs (${(totalCharBytes / 1048576).toFixed(2)} MiB) must stay < 112 MiB`);
+});
+
+test('5. v46 Expressive Physical Story-Acting Cutscene Clips (15 clips) exhibit genuine hip/knee/spine/arm/gaze choreography', () => {
+  const sampleAt = (inst, clipName, tSec) => {
+    assert.equal(inst.playAnimation(clipName, { loop: false, crossFade: 0 }), true, `Missing clip ${clipName}`);
+    inst.animTime = tSec;
+    inst._sampleAnimation(inst.activeAnim, tSec);
+    inst.updateMatrices();
+  };
+
+  // 5A. Siris / Ausar Story-Acting Clips (`siris_arm_01` & `siris_arm_05`)
+  const siris = new GLTFInstance(loadParsedGLB('assets/models/equipment/siris_arm_01.glb'));
+  siris.update(0);
+  const sPel = siris.nodeNameMap.get('pelvis');
+  const sHd = siris.nodeNameMap.get('head');
+  const sHl = siris.nodeNameMap.get('hand_l');
+  const sHr = siris.nodeNameMap.get('hand_r');
+  const sWpn = siris.resolveBoneNode('WeaponMountR', 15);
+  const bindPelYS = getNodePos(siris, sPel)[1];
+
+  // Cutscene_March_Challenge: strides forward >= 0.55m & points sword upward
+  sampleAt(siris, 'Cutscene_March_Challenge', 0.0);
+  const mcZ0 = getNodePos(siris, sPel)[2];
+  sampleAt(siris, 'Cutscene_March_Challenge', 1.64);
+  const mcZ1 = getNodePos(siris, sPel)[2];
+  const mcWpnM = siris.nodeWorldMatrices[sWpn];
+  assert.ok(mcZ1 - mcZ0 >= 0.55, `Cutscene_March_Challenge forward march (${(mcZ1 - mcZ0).toFixed(3)}m) < 0.55m`);
+  assert.ok(mcWpnM[5] >= 0.45 && mcWpnM[6] >= 0.70, `Cutscene_March_Challenge sword must point forward-upward (+Y=[${mcWpnM[4].toFixed(2)},${mcWpnM[5].toFixed(2)},${mcWpnM[6].toFixed(2)}])`);
+
+  // Cutscene_Kneel_Wounded: pelvis drops -0.49m..-0.41m cleanly + upward gaze >= +15°
+  sampleAt(siris, 'Cutscene_Kneel_Wounded', 1.48);
+  const kwDrop = getNodePos(siris, sPel)[1] - bindPelYS;
+  const kwHdR = getWorldRot3(siris, sHd);
+  const kwGazeDeg = (Math.asin(Math.max(-1, Math.min(1, kwHdR[5]))) * 180) / Math.PI;
+  assert.ok(kwDrop <= -0.41 && kwDrop >= -0.49, `Cutscene_Kneel_Wounded pelvis drop (${kwDrop.toFixed(3)}m) must be in [-0.49, -0.41]m`);
+  assert.ok(kwGazeDeg >= 15.0, `Cutscene_Kneel_Wounded upward gaze (${kwGazeDeg.toFixed(1)}°) < 15.0°`);
+
+  // Cutscene_Vow_Oath: starts kneeling, rises >= 0.38m holding sword vertically before visor
+  sampleAt(siris, 'Cutscene_Vow_Oath', 0.0);
+  const voY0 = getNodePos(siris, sPel)[1];
+  sampleAt(siris, 'Cutscene_Vow_Oath', 1.82);
+  const voY1 = getNodePos(siris, sPel)[1];
+  assert.ok(voY1 - voY0 >= 0.38, `Cutscene_Vow_Oath kneeling-to-standing rise (${(voY1 - voY0).toFixed(3)}m) < 0.38m`);
+  assert.ok(siris.nodeWorldMatrices[sWpn][5] >= 0.90, 'Cutscene_Vow_Oath sword must be held vertically before visor');
+
+  // Cutscene_Disarmed_Stumble_Kneel & Cutscene_Kneel_Fealty & Cutscene_Reclaim_Sword_Rise
+  sampleAt(siris, 'Cutscene_Disarmed_Stumble_Kneel', 0.0);
+  const dsZ0 = getNodePos(siris, sPel)[2];
+  sampleAt(siris, 'Cutscene_Disarmed_Stumble_Kneel', 1.86);
+  const dsZ1 = getNodePos(siris, sPel)[2];
+  assert.ok(dsZ1 - dsZ0 <= -0.40, `Cutscene_Disarmed_Stumble_Kneel backward recoil (${(dsZ1 - dsZ0).toFixed(3)}m) > -0.40m`);
+
+  sampleAt(siris, 'Cutscene_Kneel_Fealty', 2.40);
+  const kfHdR = getWorldRot3(siris, sHd);
+  const kfGazeDeg = (Math.asin(Math.max(-1, Math.min(1, kfHdR[5]))) * 180) / Math.PI;
+  assert.ok(kfGazeDeg <= -25.0, `Cutscene_Kneel_Fealty head bow (${kfGazeDeg.toFixed(1)}°) must bow <= -25°`);
+
+  sampleAt(siris, 'Cutscene_Reclaim_Sword_Rise', 0.58);
+  const rsHandY = getNodePos(siris, sHr)[1];
+  sampleAt(siris, 'Cutscene_Reclaim_Sword_Rise', 1.68);
+  const rsRiseY = getNodePos(siris, sPel)[1];
+  assert.ok(rsHandY <= 0.45, `Cutscene_Reclaim_Sword_Rise floor reach hand_r.y (${rsHandY.toFixed(3)}m) > 0.45m`);
+  assert.ok(rsRiseY >= bindPelYS - 0.05, 'Cutscene_Reclaim_Sword_Rise must surge back to full standing height');
+
+  // Cutscene_Plunge_Obelisk & Cutscene_Awe_Hologram
+  sampleAt(siris, 'Cutscene_Plunge_Obelisk', 1.36);
+  const poApexY = getNodePos(siris, sWpn)[1];
+  assert.ok(siris.nodeWorldMatrices[sWpn][5] <= -0.85, 'Cutscene_Plunge_Obelisk blade must point vertically tip-down');
+  sampleAt(siris, 'Cutscene_Plunge_Obelisk', 1.82);
+  const poLowY = getNodePos(siris, sWpn)[1];
+  assert.ok(poApexY - poLowY >= 0.65, `Cutscene_Plunge_Obelisk vertical plunge (${(poApexY - poLowY).toFixed(3)}m) < 0.65m`);
+
+  sampleAt(siris, 'Cutscene_Awe_Hologram', 2.18);
+  const ahHdR = getWorldRot3(siris, sHd);
+  const ahGazeDeg = (Math.asin(Math.max(-1, Math.min(1, ahHdR[5]))) * 180) / Math.PI;
+  assert.ok(ahGazeDeg >= 18.0 && ahGazeDeg <= 25.5, `Cutscene_Awe_Hologram gaze elevation (${ahGazeDeg.toFixed(2)}°) must be in [18°, 25.5°]`);
+
+  // 5B. Raidriar (`titan_07`), Dark Knight (`titan_17`), Archarin (`titan_08`), Gortoel (`titan_25`)
+  const raidriar = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_07.glb'));
+  raidriar.update(0);
+  const rPel = raidriar.nodeNameMap.get('pelvis');
+  const rHl = raidriar.nodeNameMap.get('hand_l');
+  const rWpn = raidriar.resolveBoneNode('WeaponMountR', 15);
+
+  sampleAt(raidriar, 'Cutscene_Throne_Command', 1.42);
+  assert.ok(getNodePos(raidriar, rHl)[2] - getNodePos(raidriar, rPel)[2] >= 0.40, 'Cutscene_Throne_Command must sweep left hand forward');
+
+  sampleAt(raidriar, 'Cutscene_Offer_Hand', 1.50);
+  assert.ok(getNodePos(raidriar, rHl)[2] - getNodePos(raidriar, rPel)[2] >= 0.45, 'Cutscene_Offer_Hand must extend open left hand forward');
+
+  sampleAt(raidriar, 'Cutscene_Execute_Impale', 1.18);
+  const eiApexY = getNodePos(raidriar, rWpn)[1];
+  sampleAt(raidriar, 'Cutscene_Execute_Impale', 1.54);
+  const eiLowY = getNodePos(raidriar, rWpn)[1];
+  assert.ok(eiApexY - eiLowY >= 0.68, `Cutscene_Execute_Impale downward impale (${(eiApexY - eiLowY).toFixed(3)}m) < 0.68m`);
+
+  sampleAt(raidriar, 'Cutscene_Impaled_Collapse', 2.50);
+  assert.ok(getNodePos(raidriar, rPel)[1] <= 0.36, 'Cutscene_Impaled_Collapse must slump down onto the flagstones');
+
+  const darkKnight = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_17.glb'));
+  sampleAt(darkKnight, 'Cutscene_Champion_Step_Down', 0.0);
+  const dkZ0 = getNodePos(darkKnight, darkKnight.nodeNameMap.get('pelvis'))[2];
+  sampleAt(darkKnight, 'Cutscene_Champion_Step_Down', 1.34);
+  const dkZ1 = getNodePos(darkKnight, darkKnight.nodeNameMap.get('pelvis'))[2];
+  assert.ok(dkZ1 - dkZ0 >= 0.50, `Cutscene_Champion_Step_Down forward step (${(dkZ1 - dkZ0).toFixed(3)}m) < 0.50m`);
+
+  const gortoel = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_25.glb'));
+  const gHl = gortoel.nodeNameMap.get('hand_l');
+  const gHr = gortoel.nodeNameMap.get('hand_r');
+  sampleAt(gortoel, 'Cutscene_Break_Chains_Roar', 0.0);
+  const span0 = Math.abs(getNodePos(gortoel, gHl)[0] - getNodePos(gortoel, gHr)[0]);
+  sampleAt(gortoel, 'Cutscene_Break_Chains_Roar', 1.18);
+  const span1 = Math.abs(getNodePos(gortoel, gHl)[0] - getNodePos(gortoel, gHr)[0]);
+  assert.ok(span1 - span0 >= 1.40, `Gortoel Cutscene_Break_Chains_Roar chain-snap wingspan delta (${(span1 - span0).toFixed(2)}m) < 1.40m`);
+
+  const archarin = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_08.glb'));
+  sampleAt(archarin, 'Cutscene_Pod_Awaken', 0.0);
+  const paZ0 = getNodePos(archarin, archarin.nodeNameMap.get('pelvis'))[2];
+  sampleAt(archarin, 'Cutscene_Pod_Awaken', 1.66);
+  const paZ1 = getNodePos(archarin, archarin.nodeNameMap.get('pelvis'))[2];
+  assert.ok(paZ1 - paZ0 >= 0.42, `Archarin Cutscene_Pod_Awaken step forward (${(paZ1 - paZ0).toFixed(3)}m) < 0.42m`);
 });

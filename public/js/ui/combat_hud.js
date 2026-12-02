@@ -532,10 +532,12 @@ sub.classList.add("is-silver");
 sub.textContent = text;
 this._activeSubAlert = sub;
 this.nodes.fxLayer.appendChild(sub);
-setTimeout(() => {
+const subDurMs = Math.max(400, Number(opts?.durationMs) || 940);
+const subTimer = setTimeout(() => {
 sub.remove();
 if (this._activeSubAlert === sub) this._activeSubAlert = null;
-}, 940);
+}, subDurMs);
+subTimer?.unref?.();
 return;
 }
 if (this._activeMainCallout) {
@@ -676,90 +678,79 @@ this.nodes.shieldBtn.classList.add("is-impact");
 setTimeout(() => this.nodes?.shieldBtn?.classList.remove("is-impact"), 160);
 }
 _buildDOM() {
-this.el.innerHTML = `
-      <div class="ib-combat-top-bridge">
-        <div class="ib-hp-wing-left">
-          <div class="ib-hp-num-left" data-player-num>600</div>
-          <div class="ib-hp-track" data-player-track>
-            <div class="ib-hp-ghost" data-player-ghost style="left:0;width:100%;"></div>
-            <div class="ib-hp-fill-player" data-player-fill style="width:100%;"></div>
-          </div>
-        </div>
-
-        <button class="ib-top-sword-notch ib-pause-medallion" data-pause-btn aria-label="Pause">
-          <svg viewBox="0 0 28 24" width="22" height="19" fill="none" stroke="#f2f8ff" stroke-width="2.2" stroke-linecap="round">
-            <line x1="6" y1="19" x2="22" y2="4" /><line x1="7" y1="14" x2="11" y2="18" />
-            <line x1="22" y1="19" x2="6" y2="4" /><line x1="21" y1="14" x2="17" y2="18" />
-          </svg>
-        </button>
-
-        <div class="ib-hp-wing-right" data-titan-wing>
-          <div class="ib-hp-num-right" data-titan-num>500</div>
-          <div class="ib-hp-track" data-titan-track>
-            <div class="ib-hp-ghost" data-titan-ghost style="right:0;width:100%;"></div>
-            <div class="ib-hp-fill-titan" data-titan-fill style="width:100%;"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="ib-titan-meta-strip" data-titan-meta></div>
-
-      <button type="button" class="ib-radial-btn ib-radial-super" data-super-btn title="Super Attack (Q)">
-        <span class="ib-hud-keycap-badge" data-hud-badge="super">TAP</span>
-        <svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#e4f6ff" stroke-width="2.8" stroke-linecap="round" style="position:relative;z-index:2;">
-          <line x1="9" y1="26" x2="17" y2="10" />
-          <line x1="15" y1="26" x2="23" y2="10" />
-          <line x1="21" y1="26" x2="29" y2="10" />
-        </svg>
-      </button>
-
-      <button type="button" class="ib-radial-btn ib-radial-magic" data-magic-btn title="Cast Magic (E)">
-        <span class="ib-hud-keycap-badge" data-hud-badge="magic">TAP</span>
-        <svg class="ib-magic-cooldown-ring" data-magic-cooldown-ring viewBox="0 0 56 56" fill="none" aria-hidden="true">
-          <circle class="ib-magic-cd-track" cx="28" cy="28" r="24" stroke-width="3" />
-          <circle class="ib-magic-cd-arc" data-magic-cd-arc cx="28" cy="28" r="24" stroke-width="3.2" stroke-dasharray="150.8" stroke-dashoffset="0" />
-        </svg>
-        <svg class="ib-magic-glyph-icon" viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="#e4f6ff" stroke-width="2.4" stroke-linecap="round" style="position:relative;z-index:2;margin-bottom:4px;">
-          <circle cx="18" cy="18" r="5.5" />
-          <line x1="18" y1="5" x2="18" y2="10" /><line x1="18" y1="26" x2="18" y2="31" />
-          <line x1="5" y1="18" x2="10" y2="18" /><line x1="26" y1="18" x2="31" y2="18" />
-          <line x1="9" y1="9" x2="12.5" y2="12.5" /><line x1="23.5" y1="23.5" x2="27" y2="27" />
-          <line x1="27" y1="9" x2="23.5" y2="12.5" /><line x1="12.5" y1="23.5" x2="9" y2="27" />
-        </svg>
-        <span class="ib-magic-cooldown-sec" data-magic-cooldown-sec>READY</span>
-      </button>
-
-      <div class="ib-dodge-btn ib-dodge-left" data-dodge-left title="Dodge Left (A)">
-        <span class="ib-hud-keycap-badge" data-hud-badge="dodgeLeft">TAP</span>
-        <svg viewBox="0 0 48 64" width="42" height="54" fill="none" stroke="currentColor" stroke-width="3.2">
-          <polyline points="30,8 12,32 30,56" />
-          <polyline points="40,12 24,32 40,52" opacity="0.7" />
-        </svg>
-      </div>
-
-      <div class="ib-shield-btn" data-shield-btn title="Hold Shield Block (Space)">
-        <span class="ib-hud-keycap-badge" data-hud-badge="shield">HOLD</span>
-        <svg class="ib-shield-fracture-glint" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <path d="M18 10 L28 24 L21 34 L33 49 L29 58" stroke="#ff9a3c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M47 13 L36 27 L44 37 L33 49" stroke="#ff5252" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M28 24 L36 27" stroke="#ffe29a" stroke-width="1.5" stroke-linecap="round" />
-        </svg>
-        <span class="ib-shield-num" data-shield-num>19</span>
-      </div>
-
-      <div class="ib-dodge-btn ib-dodge-right" data-dodge-right title="Dodge Right (D)">
-        <span class="ib-hud-keycap-badge" data-hud-badge="dodgeRight">TAP</span>
-        <svg viewBox="0 0 48 64" width="42" height="54" fill="none" stroke="currentColor" stroke-width="3.2">
-          <polyline points="18,8 36,32 18,56" />
-          <polyline points="8,12 24,32 8,52" opacity="0.7" />
-        </svg>
-      </div>
-
-      <div data-contextual-layer style="position:absolute;inset:0;pointer-events:none;z-index:22;"></div>
-      <div data-fx-layer style="position:absolute;inset:0;pointer-events:none;z-index:23;"></div>
-      <div data-rune-host></div>
-      <div data-pause-host></div>
-    `;
+this.el.innerHTML = `<div class="ib-combat-top-bridge">
+<div class="ib-hp-wing-left">
+<div class="ib-hp-num-left" data-player-num>600</div>
+<div class="ib-hp-track" data-player-track>
+<div class="ib-hp-ghost" data-player-ghost style="left:0;width:100%;"></div>
+<div class="ib-hp-fill-player" data-player-fill style="width:100%;"></div>
+</div>
+</div>
+<button class="ib-top-sword-notch ib-pause-medallion" data-pause-btn aria-label="Pause">
+<svg viewBox="0 0 28 24" width="22" height="19" fill="none" stroke="#f2f8ff" stroke-width="2.2" stroke-linecap="round">
+<line x1="6" y1="19" x2="22" y2="4" /><line x1="7" y1="14" x2="11" y2="18" />
+<line x1="22" y1="19" x2="6" y2="4" /><line x1="21" y1="14" x2="17" y2="18" />
+</svg>
+</button>
+<div class="ib-hp-wing-right" data-titan-wing>
+<div class="ib-hp-num-right" data-titan-num>500</div>
+<div class="ib-hp-track" data-titan-track>
+<div class="ib-hp-ghost" data-titan-ghost style="right:0;width:100%;"></div>
+<div class="ib-hp-fill-titan" data-titan-fill style="width:100%;"></div>
+</div>
+</div>
+</div>
+<div class="ib-titan-meta-strip" data-titan-meta></div>
+<button type="button" class="ib-radial-btn ib-radial-super" data-super-btn title="Super Attack (Q)">
+<span class="ib-hud-keycap-badge" data-hud-badge="super">TAP</span>
+<svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#e4f6ff" stroke-width="2.8" stroke-linecap="round" style="position:relative;z-index:2;">
+<line x1="9" y1="26" x2="17" y2="10" />
+<line x1="15" y1="26" x2="23" y2="10" />
+<line x1="21" y1="26" x2="29" y2="10" />
+</svg>
+</button>
+<button type="button" class="ib-radial-btn ib-radial-magic" data-magic-btn title="Cast Magic (E)">
+<span class="ib-hud-keycap-badge" data-hud-badge="magic">TAP</span>
+<svg class="ib-magic-cooldown-ring" data-magic-cooldown-ring viewBox="0 0 56 56" fill="none" aria-hidden="true">
+<circle class="ib-magic-cd-track" cx="28" cy="28" r="24" stroke-width="3" />
+<circle class="ib-magic-cd-arc" data-magic-cd-arc cx="28" cy="28" r="24" stroke-width="3.2" stroke-dasharray="150.8" stroke-dashoffset="0" />
+</svg>
+<svg class="ib-magic-glyph-icon" viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="#e4f6ff" stroke-width="2.4" stroke-linecap="round" style="position:relative;z-index:2;margin-bottom:4px;">
+<circle cx="18" cy="18" r="5.5" />
+<line x1="18" y1="5" x2="18" y2="10" /><line x1="18" y1="26" x2="18" y2="31" />
+<line x1="5" y1="18" x2="10" y2="18" /><line x1="26" y1="18" x2="31" y2="18" />
+<line x1="9" y1="9" x2="12.5" y2="12.5" /><line x1="23.5" y1="23.5" x2="27" y2="27" />
+<line x1="27" y1="9" x2="23.5" y2="12.5" /><line x1="12.5" y1="23.5" x2="9" y2="27" />
+</svg>
+<span class="ib-magic-cooldown-sec" data-magic-cooldown-sec>READY</span>
+</button>
+<div class="ib-dodge-btn ib-dodge-left" data-dodge-left title="Dodge Left (A)">
+<span class="ib-hud-keycap-badge" data-hud-badge="dodgeLeft">TAP</span>
+<svg viewBox="0 0 48 64" width="42" height="54" fill="none" stroke="currentColor" stroke-width="3.2">
+<polyline points="30,8 12,32 30,56" />
+<polyline points="40,12 24,32 40,52" opacity="0.7" />
+</svg>
+</div>
+<div class="ib-shield-btn" data-shield-btn title="Hold Shield Block (Space)">
+<span class="ib-hud-keycap-badge" data-hud-badge="shield">HOLD</span>
+<svg class="ib-shield-fracture-glint" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+<path d="M18 10 L28 24 L21 34 L33 49 L29 58" stroke="#ff9a3c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M47 13 L36 27 L44 37 L33 49" stroke="#ff5252" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M28 24 L36 27" stroke="#ffe29a" stroke-width="1.5" stroke-linecap="round" />
+</svg>
+<span class="ib-shield-num" data-shield-num>19</span>
+</div>
+<div class="ib-dodge-btn ib-dodge-right" data-dodge-right title="Dodge Right (D)">
+<span class="ib-hud-keycap-badge" data-hud-badge="dodgeRight">TAP</span>
+<svg viewBox="0 0 48 64" width="42" height="54" fill="none" stroke="currentColor" stroke-width="3.2">
+<polyline points="18,8 36,32 18,56" />
+<polyline points="8,12 24,32 8,52" opacity="0.7" />
+</svg>
+</div>
+<div data-contextual-layer style="position:absolute;inset:0;pointer-events:none;z-index:22;"></div>
+<div data-fx-layer style="position:absolute;inset:0;pointer-events:none;z-index:23;"></div>
+<div data-rune-host></div>
+<div data-pause-host></div>`;
 const q = (sel) => this.el.querySelector(sel);
 this.nodes = {
 playerGhost: q("[data-player-ghost]"),
@@ -1463,88 +1454,58 @@ const subSize = normalizeSubtitleSize(this.state.subtitleSize);
 const modal = doc.createElement("div");
 modal.className = "ib-modal-backdrop";
 modal.style.zIndex = "40";
-modal.innerHTML = `
-      <div class="ib-panel ib-panel-gold ib-modal-card" style="max-width:650px;">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-          <div style="font-family:var(--ib-font-display);font-weight:900;font-size:1.1rem;color:var(--ib-gold-bright);letter-spacing:0.08em;">
-            COMBAT PAUSED
-          </div>
-          <div style="font-size:0.7rem;color:var(--ib-text-silver);">
-            Equipment swapping &amp; Potions are locked during active duels.
-          </div>
-        </div>
-        <div class="ib-settings-grid">
-          <label class="ib-settings-row">
-            <span>MUSIC VOLUME</span>
-            <input type="range" min="0" max="1" step="0.05" value="${this.state.musicVolume}" data-opt-music />
-          </label>
-          <label class="ib-settings-row">
-            <span>FX VOLUME</span>
-            <input type="range" min="0" max="1" step="0.05" value="${this.state.sfxVolume}" data-opt-sfx />
-          </label>
-          <label class="ib-settings-row">
-            <span>DODGE SIZE (${this.state.dodgeScale.toFixed(2)}x)</span>
-            <input type="range" min="0.75" max="1.50" step="0.05" value="${this.state.dodgeScale}" data-opt-dodge style="width:140px;" />
-          </label>
-          <label class="ib-settings-row">
-            <span>COACHING HINTS (BL1)</span>
-            <input type="checkbox" ${this.state.coachingHintsEnabled ? "checked" : ""} data-opt-coaching />
-          </label>
-          <label class="ib-settings-row">
-            <span>COLORBLIND HUD</span>
-            <select data-opt-colorblind class="ib-opt-select">
-              <option value="NONE" ${cbMode === "NONE" ? "selected" : ""}>Off (Default)</option>
-              <option value="DEUTERANOPIA" ${cbMode === "DEUTERANOPIA" ? "selected" : ""}>Deuteranopia</option>
-              <option value="PROTANOPIA" ${cbMode === "PROTANOPIA" ? "selected" : ""}>Protanopia</option>
-              <option value="TRITANOPIA" ${cbMode === "TRITANOPIA" ? "selected" : ""}>Tritanopia</option>
-            </select>
-          </label>
-          <label class="ib-settings-row">
-            <span>CAMERA MOTION</span>
-            <select data-opt-reduced-motion class="ib-opt-select">
-              <option value="1.0" ${motionStr === "1.0" ? "selected" : ""}>100% (Full)</option>
-              <option value="0.5" ${motionStr === "0.5" ? "selected" : ""}>50% (Reduced)</option>
-              <option value="0.0" ${motionStr === "0.0" ? "selected" : ""}>0% (Off)</option>
-            </select>
-          </label>
-          <label class="ib-settings-row" style="grid-column: 1 / -1;">
-            <span>SUBTITLE SIZE</span>
-            <select data-opt-subtitle-size class="ib-opt-select">
-              <option value="STANDARD" ${subSize === "STANDARD" ? "selected" : ""}>Standard (100%)</option>
-              <option value="LARGE" ${subSize === "LARGE" ? "selected" : ""}>Large (125%)</option>
-            </select>
-          </label>
-        </div>
-        <div class="ib-controls-ref-card" data-controls-ref>
-          <div class="ib-controls-ref-header">
-            <span>TOUCH &amp; MAC CONTROLS REFERENCE</span>
-            <span style="color:var(--ib-shield-soft);font-size:0.62rem;">ESC TO RESUME</span>
-          </div>
-          <div class="ib-controls-ref-cols">
-            <div class="ib-controls-col is-touch">
-              <div class="ib-controls-col-title">iPhone Touch</div>
-              <div class="ib-control-pair"><span class="ib-kbd">8-Way Swipe</span><span class="ib-control-action">Slash &amp; Parry</span></div>
-              <div class="ib-control-pair"><span class="ib-kbd">Hold &lt; / &gt;</span><span class="ib-control-action">Dodge Left / Right</span></div>
-              <div class="ib-control-pair"><span class="ib-kbd">Hold Shield</span><span class="ib-control-action">Center Shield Block</span></div>
-              <div class="ib-control-pair"><span class="ib-kbd">Tap /// • ✶</span><span class="ib-control-action">Super • Draw Rune</span></div>
-              <div class="ib-control-pair"><span class="ib-kbd">Tap Ring • Drag</span><span class="ib-control-action">Stab/Clash • Pan/Turn</span></div>
-            </div>
-            <div class="ib-controls-col is-mac">
-              <div class="ib-controls-col-title">Mac Keyboard &amp; Trackpad</div>
-              <div class="ib-control-pair"><span class="ib-kbd">Left-Drag</span><span class="ib-control-action">8-Way Slash/Parry</span></div>
-              <div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">A</span><span class="ib-kbd">D</span></span><span class="ib-control-action">Dodge Left / Right</span></div>
-              <div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">Shift</span><span class="ib-kbd">Right-Click</span></span><span class="ib-control-action">Hold Block</span></div>
-              <div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">Space</span><span class="ib-kbd">E</span></span><span class="ib-control-action">Super/Stab/Clash • Magic</span></div>
-              <div class="ib-control-pair"><span class="ib-kbd">Two-Finger Scroll</span><span class="ib-control-action">Pan / Turntable</span></div>
-            </div>
-          </div>
-        </div>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <button class="ib-btn ib-btn-gold" style="padding:7px 16px;font-size:0.78rem;" data-resume>RESUME DUEL</button>
-          <button class="ib-btn" style="padding:7px 16px;font-size:0.78rem;" data-title>EXIT TO TITLE</button>
-        </div>
-      </div>
-    `;
+modal.innerHTML = `<div class="ib-panel ib-panel-gold ib-modal-card" style="max-width:650px;">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+<div style="font-family:var(--ib-font-display);font-weight:900;font-size:1.1rem;color:var(--ib-gold-bright);letter-spacing:0.08em;">COMBAT PAUSED</div>
+<div style="font-size:0.7rem;color:var(--ib-text-silver);">Equipment swapping &amp; Potions are locked during active duels.</div>
+</div>
+<div class="ib-settings-grid">
+<label class="ib-settings-row"><span>MUSIC VOLUME</span><input type="range" min="0" max="1" step="0.05" value="${this.state.musicVolume}" data-opt-music /></label>
+<label class="ib-settings-row"><span>FX VOLUME</span><input type="range" min="0" max="1" step="0.05" value="${this.state.sfxVolume}" data-opt-sfx /></label>
+<label class="ib-settings-row"><span>DODGE SIZE (${this.state.dodgeScale.toFixed(2)}x)</span><input type="range" min="0.75" max="1.50" step="0.05" value="${this.state.dodgeScale}" data-opt-dodge style="width:140px;" /></label>
+<label class="ib-settings-row"><span>COACHING HINTS (BL1)</span><input type="checkbox" ${this.state.coachingHintsEnabled ? "checked" : ""} data-opt-coaching /></label>
+<label class="ib-settings-row"><span>COLORBLIND HUD</span><select data-opt-colorblind class="ib-opt-select">
+<option value="NONE" ${cbMode === "NONE" ? "selected" : ""}>Off (Default)</option>
+<option value="DEUTERANOPIA" ${cbMode === "DEUTERANOPIA" ? "selected" : ""}>Deuteranopia</option>
+<option value="PROTANOPIA" ${cbMode === "PROTANOPIA" ? "selected" : ""}>Protanopia</option>
+<option value="TRITANOPIA" ${cbMode === "TRITANOPIA" ? "selected" : ""}>Tritanopia</option>
+</select></label>
+<label class="ib-settings-row"><span>CAMERA MOTION</span><select data-opt-reduced-motion class="ib-opt-select">
+<option value="1.0" ${motionStr === "1.0" ? "selected" : ""}>100% (Full)</option>
+<option value="0.5" ${motionStr === "0.5" ? "selected" : ""}>50% (Reduced)</option>
+<option value="0.0" ${motionStr === "0.0" ? "selected" : ""}>0% (Off)</option>
+</select></label>
+<label class="ib-settings-row" style="grid-column: 1 / -1;"><span>SUBTITLE SIZE</span><select data-opt-subtitle-size class="ib-opt-select">
+<option value="STANDARD" ${subSize === "STANDARD" ? "selected" : ""}>Standard (100%)</option>
+<option value="LARGE" ${subSize === "LARGE" ? "selected" : ""}>Large (125%)</option>
+</select></label>
+</div>
+<div class="ib-controls-ref-card" data-controls-ref>
+<div class="ib-controls-ref-header"><span>TOUCH &amp; MAC CONTROLS REFERENCE</span><span style="color:var(--ib-shield-soft);font-size:0.62rem;">ESC TO RESUME</span></div>
+<div class="ib-controls-ref-cols">
+<div class="ib-controls-col is-touch">
+<div class="ib-controls-col-title">iPhone Touch</div>
+<div class="ib-control-pair"><span class="ib-kbd">8-Way Swipe</span><span class="ib-control-action">Slash &amp; Parry</span></div>
+<div class="ib-control-pair"><span class="ib-kbd">Hold &lt; / &gt;</span><span class="ib-control-action">Dodge Left / Right</span></div>
+<div class="ib-control-pair"><span class="ib-kbd">Hold Shield</span><span class="ib-control-action">Center Shield Block</span></div>
+<div class="ib-control-pair"><span class="ib-kbd">Tap /// • ✶</span><span class="ib-control-action">Super • Draw Rune</span></div>
+<div class="ib-control-pair"><span class="ib-kbd">Tap Ring • Drag</span><span class="ib-control-action">Stab/Clash • Pan/Turn</span></div>
+</div>
+<div class="ib-controls-col is-mac">
+<div class="ib-controls-col-title">Mac Keyboard &amp; Trackpad</div>
+<div class="ib-control-pair"><span class="ib-kbd">Left-Drag</span><span class="ib-control-action">8-Way Slash/Parry</span></div>
+<div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">A</span><span class="ib-kbd">D</span></span><span class="ib-control-action">Dodge Left / Right</span></div>
+<div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">Shift</span><span class="ib-kbd">Right-Click</span></span><span class="ib-control-action">Hold Block</span></div>
+<div class="ib-control-pair"><span class="ib-kbd-group"><span class="ib-kbd">Space</span><span class="ib-kbd">E</span></span><span class="ib-control-action">Super/Stab/Clash • Magic</span></div>
+<div class="ib-control-pair"><span class="ib-kbd">Two-Finger Scroll</span><span class="ib-control-action">Pan / Turntable</span></div>
+</div>
+</div>
+</div>
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+<button class="ib-btn ib-btn-gold" style="padding:7px 16px;font-size:0.78rem;" data-resume>RESUME DUEL</button>
+<button class="ib-btn" style="padding:7px 16px;font-size:0.78rem;" data-title>EXIT TO TITLE</button>
+</div>
+</div>`;
 const tickSliderFoley = () => {
 const now = Date.now();
 if (now - (this._lastSliderTickMs || 0) >= 75) {

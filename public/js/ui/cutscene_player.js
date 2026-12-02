@@ -103,6 +103,8 @@ export class CutscenePlayer {
   this._holdTimer = null;
   this._activeBlobUrl = null;
   this._videoToken = 0;
+  this._videoErrored = false;
+  this._pendingSeekSec = null;
   this.activeScene = null;
   this.beatStartOffsets = [0];
   this.lineIndex = 0;
@@ -117,8 +119,23 @@ export class CutscenePlayer {
   this.el = parent.ownerDocument.createElement("section");
   this.el.className = "ib-screen ib-cutscene-screen is-hidden";
   this.el.dataset.screen = "CUTSCENE";
+  this.el.style.backgroundColor = "#05080f";
   parent.appendChild(this.el);
   return this;
+ }
+
+ isVideoCoveringViewport() {
+  const v = this._videoEl;
+  return Boolean(
+   this.mode === "CUTSCENE" &&
+    this.el &&
+    !this.el.classList.contains("is-hidden") &&
+    v &&
+    !this._videoErrored &&
+    !v.error &&
+    v.style?.opacity !== "0" &&
+    Number(v.readyState) >= 2
+  );
  }
 
  playScene(rawScene) {
@@ -159,8 +176,11 @@ export class CutscenePlayer {
   const doc = this.el.ownerDocument;
   this.el.innerHTML = "";
   const token = ++this._videoToken;
+  this._videoErrored = false;
+  this._pendingSeekSec = null;
   const canonicalId = resolveCinemaVideoSceneId(this.activeScene?.id);
   const relVideoPath = this.activeScene?.videoUrl || (canonicalId ? `assets/video/cutscenes/${canonicalId}.mp4` : "");
+  this.el.style.backgroundColor = relVideoPath ? "#05080f" : "transparent";
 
   if (relVideoPath) {
    const vid = doc.createElement("video");
@@ -177,9 +197,20 @@ export class CutscenePlayer {
    vid.playsInline = true;
    vid.preload = "auto";
    vid.style.cssText =
-    "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#04070d;pointer-events:none;z-index:1;transition:opacity 0.18s ease;";
+    "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#05080f;pointer-events:none;z-index:1;opacity:1;transition:opacity 0.14s ease;";
+   vid.addEventListener?.("loadedmetadata", () => {
+    if (this._videoEl === vid && this._pendingSeekSec !== null) {
+     const s = this._pendingSeekSec;
+     this._pendingSeekSec = null;
+     try { vid.currentTime = s; } catch {}
+    }
+   });
    vid.addEventListener?.("error", () => {
-    if (this._videoEl === vid) vid.style.opacity = "0";
+    if (this._videoEl === vid) {
+     this._videoErrored = true;
+     vid.style.opacity = "0";
+     if (this.el) this.el.style.backgroundColor = "transparent";
+    }
    });
 
    const store = this.assetStore || deviceAssetStore;
@@ -235,7 +266,14 @@ export class CutscenePlayer {
   if (!vid) return;
   const clampedSec = Math.max(0, Number(targetSec) || 0);
   try { vid.playbackRate = this.playbackSpeed || 1; } catch {}
-  try { if (typeof vid.currentTime === "number" || vid.currentTime === undefined) vid.currentTime = clampedSec; } catch {}
+  if (clampedSec > 0 || Number(vid.currentTime) > 0.05) {
+   if (typeof vid.readyState === "number" && vid.readyState < 1 && clampedSec > 0) {
+    this._pendingSeekSec = clampedSec;
+   }
+   try { if (typeof vid.currentTime === "number" || vid.currentTime === undefined) vid.currentTime = clampedSec; } catch {}
+  } else {
+   this._pendingSeekSec = null;
+  }
   try {
    const p = vid.play?.();
    if (p && typeof p.catch === "function") p.catch(() => {});
@@ -244,6 +282,8 @@ export class CutscenePlayer {
 
  _releaseVideo() {
   this._videoToken += 1;
+  this._videoErrored = false;
+  this._pendingSeekSec = null;
   if (this._videoEl) {
    try {
     this._videoEl.pause?.();

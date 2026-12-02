@@ -66,6 +66,24 @@ export const RAIDRIAR_BLADE_SKYWARD_FALLBACKS = Object.freeze([
   'Magic_Cast_Rune',
 ]);
 
+export const CUTSCENE_STORY_ACTING_CLIPS = Object.freeze([
+  'Cutscene_March_Challenge',
+  'Cutscene_Throne_Command',
+  'Cutscene_Champion_Step_Down',
+  'Cutscene_Kneel_Wounded',
+  'Cutscene_Execute_Impale',
+  'Cutscene_Impaled_Collapse',
+  'Cutscene_Vow_Oath',
+  'Cutscene_Disarmed_Stumble_Kneel',
+  'Cutscene_Offer_Hand',
+  'Cutscene_Kneel_Fealty',
+  'Cutscene_Reclaim_Sword_Rise',
+  'Cutscene_Plunge_Obelisk',
+  'Cutscene_Break_Chains_Roar',
+  'Cutscene_Pod_Awaken',
+  'Cutscene_Awe_Hologram',
+]);
+
 export const CUTSCENE_LIGHTING_MOODS = Object.freeze({
   STORM_TEMPEST_CLIMAX: Object.freeze({
     id: 'STORM_TEMPEST_CLIMAX',

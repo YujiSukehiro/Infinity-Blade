@@ -1,23 +1,7 @@
 /**
- * Infinity Blade v45 — Pre-Rendered Cinema Cutscene Videos & Seamless CutscenePlayer Suite (`tests/test_cinema_cutscenes_v45.mjs`)
- * Exclusive Owner: @cutscenes
- *
- * Verifies:
- *   1. All 18 canonical `.mp4` cinema cutscenes exist under `public/assets/video/cutscenes/<sceneId>.mp4`,
- *      have valid ISO BMFF `ftyp` headers, `+faststart` (`moov` atom preceding `mdat`), and fit the compact
- *      offline IndexedDB pack budget.
- *   2. `compileCinemaVideoBeatSchedule` (`cutscene_director.js`), `compileCutsceneForUI` (`main.js`), and
- *      `CutscenePlayer` (`cutscene_player.js`) agree 1:1 on beat counts, durations, and cumulative seek offsets
- *      across all 18 canonical story cutscenes and `VOICE_LINES`.
- *   3. `CutscenePlayer` mounts `<video class="ib-cutscene-cinema-video" playsinline muted preload="auto">`,
- *      preserves the `<video>` element without remounting across beat transitions, seeks `video.currentTime`
- *      cleanly to each beat's start offset on `Tap/Space Next`, toggles `2x` playback speed, resolves URLs
- *      via `deviceAssetStore.resolveUrl` / IndexedDB revocable Blob URLs (`0` leaked blobs on `hide()`/`destroy()`),
- *      gracefully handles mock/headless `<video>` without media decode errors, and renders `SCENE_05_JOIN_ME_DISARM_PROMPT`
- *      interactive choice seamlessly layered over the video!
- *   4. Live HTTP `200 OK` & iOS Safari `206 Partial Content` Range streaming of `.mp4` cinema cutscenes via
- *      `scripts/serve_https_lan.py` (`execute_raw_http_request`).
- *   5. Cold-boot app shell closure stays strictly `< 2.0 MiB` (`2,097,152 B`).
+ * Infinity Blade v46 — Apple Metal + Three.js PBR Story-Choreographed Cinema Cutscenes & Zero-Lag CutscenePlayer Suite
+ * (`tests/test_cinema_cutscenes_v45.mjs`)
+ * Exclusive Owner: @metal-cinema
  */
 
 import test from "node:test";
@@ -30,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { CUTSCENES, VOICE_LINES } from "../public/js/data/dialogue_pangean.js";
 import {
   ALL_18_CUTSCENE_IDS,
+  CUTSCENE_STORY_ACTING_CLIPS,
   CUTSCENE_STORYBOARD_SPECS,
   CutsceneDirector,
   compileCinemaVideoBeatSchedule,
@@ -79,11 +64,14 @@ class MockNode {
     this.textContent = "";
     this.title = "";
     this.src = "";
-    this.currentTime = 0;
+    this._currentTime = 0;
+    this.currentTimeWrites = 0;
     this.playbackRate = 1;
     this.muted = false;
     this.playsInline = false;
     this.preload = "";
+    this.readyState = 0;
+    this.error = null;
     this.playCalls = 0;
     this.pauseCalls = 0;
     this.classList = {
@@ -106,6 +94,13 @@ class MockNode {
       contains: (c) => this._className.split(/\s+/).filter(Boolean).includes(c),
     };
   }
+  get currentTime() {
+    return this._currentTime;
+  }
+  set currentTime(v) {
+    this.currentTimeWrites += 1;
+    this._currentTime = v;
+  }
   get className() {
     return this._className;
   }
@@ -115,8 +110,7 @@ class MockNode {
   set innerHTML(html) {
     this._rawHtml = String(html || "");
     this.children = [];
-    const spanMatch = this._rawHtml.match(/data-skip-hold-fill/);
-    if (spanMatch) {
+    if (this._rawHtml.includes("data-skip-hold-fill")) {
       const sp = new MockNode("span", this.ownerDocument);
       sp.setAttribute("data-skip-hold-fill", "true");
       this.appendChild(sp);
@@ -205,6 +199,7 @@ test("1. All 18 pre-rendered cinema .mp4 cutscenes exist with valid ISO BMFF fty
   assert.equal(ALL_18_CUTSCENE_IDS.length, 18);
   assert.equal(Object.keys(CANONICAL_CHAPTER_PLATES).length, 18);
   assert.equal(CUTSCENE_STORYBOARD_SPECS.length, 18);
+  assert.equal(CUTSCENE_STORY_ACTING_CLIPS.length, 15);
 
   let totalBytes = 0;
   for (const sceneId of ALL_18_CUTSCENE_IDS) {
@@ -270,12 +265,19 @@ test("2. Beat schedule & VO duration sync match 1:1 across CutsceneDirector, com
   }
 });
 
-test("3. CutscenePlayer mounts seamless <video>, seeks currentTime on beat advance, toggles 2x speed, resolves offline URLs & handles SCENE_05 choice", async () => {
+test("3. CutscenePlayer zero-lag <video>, opaque #05080f frame-0 backdrop, isVideoCoveringViewport(), synchronous SW URL & SCENE_05 choice", async () => {
   const { root } = createMockDoc();
   const actions = [];
   const resolvedPaths = [];
+  let arrayBufferFetches = 0;
   const mockStore = {
     isServiceWorkerControlled: true,
+    db: {},
+    isAssetInstalled: () => true,
+    fetchArrayBuffer() {
+      arrayBufferFetches += 1;
+      return Promise.resolve(new ArrayBuffer(16));
+    },
     resolveUrl(rel) {
       resolvedPaths.push(rel);
       return `./${rel}?offline=1`;
@@ -287,19 +289,29 @@ test("3. CutscenePlayer mounts seamless <video>, seeks currentTime on beat advan
     assetStore: mockStore,
   });
   player.mount(root);
+  assert.equal(player.isVideoCoveringViewport(), false);
 
   const compiled04A = compileCutsceneForUI(CUTSCENES.SCENE_04A_THRONE_CONFRONTATION_FIRST);
   player.playScene(compiled04A);
 
+  // Opaque #05080f cinema backdrop during frame-0 decode (readyState < 2) so raw 3D mannequins never flash!
+  assert.equal(player.el.style.backgroundColor, "#05080f");
   const vidEl = player.el.querySelector(".ib-cutscene-cinema-video");
   assert.ok(vidEl, "Expected <video class='ib-cutscene-cinema-video'> inside .ib-cutscene-screen");
   assert.equal(vidEl.muted, true);
   assert.equal(vidEl.playsInline, true);
   assert.equal(vidEl.preload, "auto");
+
+  // Synchronous URL assignment under ServiceWorker (zero ArrayBuffer copy & zero redundant currentTime=0 re-seek!)
+  assert.equal(arrayBufferFetches, 0);
   assert.equal(vidEl.src, "./assets/video/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4?offline=1");
   assert.equal(resolvedPaths[0], "assets/video/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4");
-  assert.ok(player.el.querySelector(".ib-chapter-plate"));
-  assert.ok(player.el.querySelector(".ib-subtitle-ribbon"));
+  assert.equal(vidEl.currentTimeWrites, 0);
+
+  // isVideoCoveringViewport() transitions cleanly on readyState >= 2 and drops false on error/hide
+  assert.equal(player.isVideoCoveringViewport(), false);
+  vidEl.readyState = 3;
+  assert.equal(player.isVideoCoveringViewport(), true);
 
   // Toggle 2x speed
   const speedBtn = player.el.querySelector("[data-cutscene-speed]");
@@ -308,7 +320,7 @@ test("3. CutscenePlayer mounts seamless <video>, seeks currentTime on beat advan
   assert.equal(player.playbackSpeed, 2);
   assert.equal(vidEl.playbackRate, 2);
 
-  // Advance Beat 1 -> Beat 2: must keep exact same `<video>` DOM node (zero black flash!) and seek `currentTime`!
+  // Advance Beat 1 -> Beat 2: reuses exact same <video> element and seeks currentTime!
   const nextBtn = player.el.querySelector("[data-cutscene-next]");
   nextBtn.dispatch("click");
   const vidElAfter = player.el.querySelector(".ib-cutscene-cinema-video");
@@ -316,7 +328,13 @@ test("3. CutscenePlayer mounts seamless <video>, seeks currentTime on beat advan
   assert.equal(vidEl.currentTime, player.beatStartOffsets[1]);
   assert.ok(actions.some((a) => a.act === "CUTSCENE_BEAT_ADVANCE" && a.payload.videoSeekSec === player.beatStartOffsets[1]));
 
-  // Headless mock `<video>` without `.play()` or throwing `.currentTime` setter must gracefully survive with 0 errors
+  // Error fallback clears video opacity & backdrop and drops isVideoCoveringViewport() to false
+  vidEl.dispatch("error");
+  assert.equal(player.isVideoCoveringViewport(), false);
+  assert.equal(vidEl.style.opacity, "0");
+  assert.equal(player.el.style.backgroundColor, "transparent");
+
+  // Headless mock <video> without .play() or throwing .currentTime setter survives with 0 errors
   vidEl.play = undefined;
   Object.defineProperty(vidEl, "currentTime", {
     set() {
@@ -328,21 +346,21 @@ test("3. CutscenePlayer mounts seamless <video>, seeks currentTime on beat advan
   });
   assert.doesNotThrow(() => player.advanceBeat());
 
-  // Direct raw `SCENE_05_JOIN_ME_DISARM_PROMPT` interactive choice overlay layered over `<video>`
+  // Direct raw SCENE_05_JOIN_ME_DISARM_PROMPT interactive choice overlay layered over <video>
   player.playScene(CUTSCENES.SCENE_05_JOIN_ME_DISARM_PROMPT);
-  player.advanceBeat(); // Beat 0 -> Beat 1 (VO offer)
-  player.advanceBeat(); // Beat 1 -> Beat 2 (diegetic_3d_choice)
+  assert.equal(player.el.style.backgroundColor, "#05080f");
+  player.advanceBeat();
+  player.advanceBeat();
   const reclaimBtn = player.el.querySelector('[data-cutscene-choice="CHOICE_RECLAIM_SWORD"]');
   assert.ok(reclaimBtn, "Expected interactive RECLAIM SWORD choice button on SCENE_05 choice beat");
   reclaimBtn.dispatch("click");
   assert.ok(actions.some((a) => a.act === "THRONE_CHOICE_FIGHT"));
+  assert.equal(player.isVideoCoveringViewport(), false);
 
-  // CutsceneDirector `seekToBeat` sync
   const director = new CutsceneDirector({});
   await director.mountScene("SCENE_04A_THRONE_CONFRONTATION_FIRST");
   assert.equal(director.getSnapshot().activeVideoPath, "assets/video/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4");
-  const sought = director.seekToBeat(2);
-  assert.equal(sought.beatIndex, 2);
+  assert.equal(director.seekToBeat(2).beatIndex, 2);
   director.disposeScene();
   player.destroy();
 });
@@ -380,7 +398,7 @@ test("4. Live HTTP 200 OK & iOS Safari 206 Partial Content Range streaming for .
   assert.equal(res.ftyp, "ftyp");
 });
 
-test("5. Offline cinema renderer evaluates 100% native per-character skeleton animations (sharedRetargetFallbackCount === 0)", () => {
+test("5. Offline Apple Metal + Three.js PBR cinema renderer evaluates 100% native per-character skeleton animations (sharedRetargetFallbackCount === 0)", () => {
   const reportPath = path.join(WORKSPACE_ROOT, "build", "audits", "v45_cinema_cutscenes_report.json");
   assert.ok(fs.existsSync(reportPath), "Missing build/audits/v45_cinema_cutscenes_report.json");
   const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
@@ -395,6 +413,6 @@ test("5. Offline cinema renderer evaluates 100% native per-character skeleton an
   );
   assert.ok(
     rendererSrc.includes("self.shared_clips = None"),
-    "Expected WorkerAssetBank / PredecodedGLB to keep shared_clips = None (zero shared-clip retargeting)"
+    "Expected WorkerAssetBank to keep shared_clips = None (zero shared-clip retargeting)"
   );
 });

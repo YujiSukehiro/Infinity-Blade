@@ -238,7 +238,6 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
         "Combo_Finish_Mega": cmb_mega,
         "Combo_Finish_Ultra": "v5_combo_finish_ultra",
         "Super_Strike": sup_strk,
-        "Super_Activation": "v5_super_activation",
         "Stab_Thrust": "v5_stab_thrust",
         "Attack_Stab": "v5_stab_thrust",
         "Dodge_Left": "v5_dodge_left",
@@ -252,14 +251,6 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
         "Parry_Deflect": "v5_bespoke_parry_deflect",
         "Parry_Left": "v5_bespoke_parry_left",
         "Parry_Right": "v5_bespoke_parry_right",
-        "Parry_R": "v5_parry_r",
-        "Parry_UR": "v5_parry_ur",
-        "Parry_U": "v5_parry_u",
-        "Parry_UL": "v5_parry_ul",
-        "Parry_L": "v5_parry_l",
-        "Parry_DL": "v5_parry_dl",
-        "Parry_D": "v5_parry_d",
-        "Parry_DR": "v5_parry_dr",
         "Parry_Counter_Slash": "v5_parry_counter_slash",
         "Parry_Staggered_Open": "v5_bespoke_parry_staggered_open",
         "Dizzy_Stun_Open": "v5_dizzy_stun_open",
@@ -274,18 +265,43 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
         "Attack_Shield_Bash": "v5_bespoke_shield_bash",
         "Attack_Kick_Roundhouse": "v5_bespoke_kick_roundhouse",
         "Attack_Punch_Backhand": "v5_bespoke_punch_backhand",
-        "Draw_Unsheathe": "v5_draw_unsheathe",
-        "Sheathe_Stow": "v5_sheathe_stow",
         "Equip_Weapon_Flourish": "v5_equip_weapon_flourish",
-        "Equip_Shield_Brace": "v5_equip_shield_brace",
-        "Equip_Armor_Flex": "v5_equip_armor_flex",
-        "Equip_Helm_Check": "v5_equip_helm_check",
-        "Equip_Ring_Check": "v5_equip_ring_check",
-        "Use_Potion_Drink": "v5_use_potion_drink",
     }
 
-    # Native Dual-Wield suite embedded on ALL Siris armors (`combat_fsm.js:168` dual weapons!) AND Dual/Stalker Titans
-    if is_siris or rig_class == "RIG_C_DUAL" or char_id in ("titan_02", "titan_15"):
+    if is_siris:
+        # Siris-only player scabbard, store gear inspection, potion, super activation, 8-way octant parries & story acting!
+        m.update({
+            "Super_Activation": "v5_super_activation",
+            "Parry_R": "v5_parry_r",
+            "Parry_UR": "v5_parry_ur",
+            "Parry_U": "v5_parry_u",
+            "Parry_UL": "v5_parry_ul",
+            "Parry_L": "v5_parry_l",
+            "Parry_DL": "v5_parry_dl",
+            "Parry_D": "v5_parry_d",
+            "Parry_DR": "v5_parry_dr",
+            "Draw_Unsheathe": "v5_draw_unsheathe",
+            "Sheathe_Stow": "v5_sheathe_stow",
+            "Equip_Shield_Brace": "v5_equip_shield_brace",
+            "Equip_Armor_Flex": "v5_equip_armor_flex",
+            "Equip_Helm_Check": "v5_equip_helm_check",
+            "Equip_Ring_Check": "v5_equip_ring_check",
+            "Use_Potion_Drink": "v5_use_potion_drink",
+            # v46 Expressive Story-Acting Cutscene Clips (Siris & Ausar)
+            "Cutscene_March_Challenge": "v5_cutscene_march_challenge",
+            "Cutscene_Kneel_Wounded": "v5_cutscene_kneel_wounded",
+            "Cutscene_Execute_Impale": "v5_cutscene_execute_impale",
+            "Cutscene_Impaled_Collapse": "v5_cutscene_impaled_collapse",
+            "Cutscene_Vow_Oath": "v5_cutscene_vow_oath",
+            "Cutscene_Disarmed_Stumble_Kneel": "v5_cutscene_disarmed_stumble_kneel",
+            "Cutscene_Kneel_Fealty": "v5_cutscene_kneel_fealty",
+            "Cutscene_Reclaim_Sword_Rise": "v5_cutscene_reclaim_sword_rise",
+            "Cutscene_Plunge_Obelisk": "v5_cutscene_plunge_obelisk",
+            "Cutscene_Awe_Hologram": "v5_cutscene_awe_hologram",
+        })
+
+    # Native Dual-Wield suite embedded on ALL Siris armors (`combat_fsm.js:168` dual weapons!) AND Dual/Stalker/Archarin Titans
+    if is_siris or rig_class == "RIG_C_DUAL" or char_id in ("titan_02", "titan_08", "titan_15"):
         m["Dual_Cross_Scissor"] = "v5_dual_cross_scissor"
         m["Dual_Whirlwind"] = "v5_dual_whirlwind" if spec["allow_spin_360"] else "v5_bespoke_grounded_whirlwind"
         m["Dual_Flurry_L2R"] = "v5_dual_flurry_l2r"
@@ -293,7 +309,10 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
         m["Jester_Owl_Spin_Flip"] = "v5_dual_owl_spin_flip"
 
     if not is_siris:
-        if rig_class == "RIG_D_GIANT" or char_id == "titan_25":
+        m["Titan_Shield_Bash_Kick"] = "v5_titan_shield_bash_kick"
+        m["Titan_Unblockable_Sky_Cleave"] = "v5_titan_unblockable_sky_cleave"
+
+        if rig_class == "RIG_D_GIANT":
             m["Giant_Foot_Stomp"] = "v5_giant_foot_stomp"
             m["Giant_Pillar_Sweep"] = "v5_giant_pillar_sweep"
             m["Giant_Overhead_Smash"] = "v5_giant_overhead_smash"
@@ -304,34 +323,54 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             m["Mech_Turret_Spin"] = "v5_bespoke_mech_turret_sweep"
             m["Mech_Laser_Cannon"] = "v5_mech_laser_cannon"
             m["Mech_Jet_Leap_Slam"] = "v5_mech_jet_leap_slam"
+            m["ZeroMech_Hydraulic_Slam"] = "v5_zeromech_hydraulic_slam"
 
-        m["GodKing_Infinity_Flurry"] = "v5_raidriar_helio_tempest" if spec["allow_spin_360"] else "v5_bespoke_sovereign_wrath"
-        m["Raidriar_Helio_Tempest"] = "v5_raidriar_helio_tempest" if spec["allow_spin_360"] else "v5_bespoke_grounded_super"
-        m["Raidriar_Blade_Skyward"] = "v5_raidriar_blade_skyward"
-        m["ZeroMech_Hydraulic_Slam"] = "v5_zeromech_hydraulic_slam"
-        m["Archarin_Mirror_Fury"] = "v5_archarin_mirror_fury"
-        m["Titan_Shield_Bash_Kick"] = "v5_titan_shield_bash_kick"
-        m["Titan_Unblockable_Sky_Cleave"] = "v5_titan_unblockable_sky_cleave"
-        m["Intro_Taunt_Raidriar"] = "v5_intro_taunt_raidriar"
-        m["Intro_Taunt_ZeroMech"] = "v5_intro_taunt_zeromech"
-        m["Intro_Taunt_Gortoel"] = "v5_intro_taunt_gortoel"
-        m["Intro_Taunt_Kuero"] = "v5_intro_taunt_kuero"
-        m["Intro_Taunt_Ealoseum"] = "v5_intro_taunt_ealoseum"
-        m["Boss_Intro_Raidriar"] = "v5_intro_taunt_raidriar"
-        m["Boss_Intro_ZeroMech"] = "v5_intro_taunt_zeromech"
-        m["Boss_Intro_Gortoel"] = "v5_intro_taunt_gortoel"
-        m["Boss_Intro_Kuero"] = "v5_intro_taunt_kuero"
-        m["Boss_Intro_Ealoseum"] = "v5_intro_taunt_ealoseum"
-
-        boss_intro_map = {
-            "titan_07": "v5_intro_taunt_raidriar",
-            "titan_18": "v5_intro_taunt_ealoseum",
-            "titan_21": "v5_intro_taunt_kuero",
-            "titan_25": "v5_intro_taunt_gortoel",
-            "titan_28": "v5_intro_taunt_zeromech",
-        }
-        if char_id in boss_intro_map:
-            m["Intro_Taunt"] = boss_intro_map[char_id]
+        if char_id == "titan_07":  # Raidriar, The God King
+            m["GodKing_Infinity_Flurry"] = "v5_raidriar_helio_tempest"
+            m["Raidriar_Helio_Tempest"] = "v5_raidriar_helio_tempest"
+            m["Raidriar_Blade_Skyward"] = "v5_raidriar_blade_skyward"
+            m["Archarin_Mirror_Fury"] = "v5_archarin_mirror_fury"
+            m["Intro_Taunt_Raidriar"] = "v5_intro_taunt_raidriar"
+            m["Boss_Intro_Raidriar"] = "v5_intro_taunt_raidriar"
+            m["Intro_Taunt"] = "v5_intro_taunt_raidriar"
+            m["Cutscene_Throne_Command"] = "v5_cutscene_throne_command"
+            m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
+            m["Cutscene_Kneel_Wounded"] = "v5_cutscene_kneel_wounded"
+            m["Cutscene_Execute_Impale"] = "v5_cutscene_execute_impale"
+            m["Cutscene_Impaled_Collapse"] = "v5_cutscene_impaled_collapse"
+            m["Cutscene_Offer_Hand"] = "v5_cutscene_offer_hand"
+        elif char_id == "titan_08":  # Archarin
+            m["Archarin_Mirror_Fury"] = "v5_archarin_mirror_fury"
+            m["Cutscene_Pod_Awaken"] = "v5_cutscene_pod_awaken"
+            m["Cutscene_Kneel_Wounded"] = "v5_cutscene_kneel_wounded"
+            m["Cutscene_Impaled_Collapse"] = "v5_cutscene_impaled_collapse"
+            m["Cutscene_March_Challenge"] = "v5_cutscene_march_challenge"
+        elif char_id == "titan_17":  # The Dark Knight (Prologue Champion)
+            m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
+            m["Cutscene_Impaled_Collapse"] = "v5_cutscene_impaled_collapse"
+        elif char_id == "titan_18":  # Ealoseum
+            m["Intro_Taunt_Ealoseum"] = "v5_intro_taunt_ealoseum"
+            m["Boss_Intro_Ealoseum"] = "v5_intro_taunt_ealoseum"
+            m["Intro_Taunt"] = "v5_intro_taunt_ealoseum"
+            m["Cutscene_Throne_Command"] = "v5_cutscene_throne_command"
+            m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
+            m["Cutscene_Offer_Hand"] = "v5_cutscene_offer_hand"
+        elif char_id == "titan_21":  # Kuero
+            m["Intro_Taunt_Kuero"] = "v5_intro_taunt_kuero"
+            m["Boss_Intro_Kuero"] = "v5_intro_taunt_kuero"
+            m["Intro_Taunt"] = "v5_intro_taunt_kuero"
+            m["Cutscene_Break_Chains_Roar"] = "v5_cutscene_break_chains_roar"
+        elif char_id == "titan_25":  # Gortoel
+            m["Intro_Taunt_Gortoel"] = "v5_intro_taunt_gortoel"
+            m["Boss_Intro_Gortoel"] = "v5_intro_taunt_gortoel"
+            m["Intro_Taunt"] = "v5_intro_taunt_gortoel"
+            m["Cutscene_Break_Chains_Roar"] = "v5_cutscene_break_chains_roar"
+        elif char_id == "titan_28":  # Zero Mech
+            m["Intro_Taunt_ZeroMech"] = "v5_intro_taunt_zeromech"
+            m["Boss_Intro_ZeroMech"] = "v5_intro_taunt_zeromech"
+            m["Intro_Taunt"] = "v5_intro_taunt_zeromech"
+            m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
+            m["Cutscene_Break_Chains_Roar"] = "v5_cutscene_break_chains_roar"
 
     rig_death_map = {
         "PLAYER_KNIGHT": ("Death_Collapse_Knight", "v5_death_collapse_knight"),
@@ -462,14 +501,14 @@ def synthesize_bespoke_character_clips(
                 ).as_matrix()
 
         sp3_yaw = pel_yaw + dy
-        # Keep cervical steps bounded `<= 18°` per joint
-        hy_rel = float(np.clip(head_yaw_world - sp3_yaw, -24.0, 24.0))
-        hp_rel = float(np.clip(head_pitch_extra, -16.0, 16.0))
-        hr_rel = float(np.clip(head_roll_extra, -12.0, 12.0))
+        # Keep cervical steps bounded `<= 16°` per joint (`0.48` on neck_01, `1.00` on head)
+        hy_rel = float(np.clip(head_yaw_world - sp3_yaw, -26.0, 26.0))
+        hp_rel = float(np.clip(head_pitch_extra, -26.0, 26.0))
+        hr_rel = float(np.clip(head_roll_extra, -14.0, 14.0))
         if "neck_01" in dR:
             dR["neck_01"] = R.from_euler(
                 "yxz",
-                [sp3_yaw + 0.48 * hy_rel, collinear_pitch * 0.98 + 0.45 * hp_rel, torso_roll * 0.50 + 0.45 * hr_rel],
+                [sp3_yaw + 0.48 * hy_rel, collinear_pitch * 0.98 + 0.48 * hp_rel, torso_roll * 0.50 + 0.48 * hr_rel],
                 degrees=True,
             ).as_matrix()
         if "head" in dR:
@@ -626,6 +665,8 @@ def synthesize_bespoke_character_clips(
         head_roll: float = 0.0,
         ank_l_185: Optional[List[float]] = None,
         ank_r_185: Optional[List[float]] = None,
+        pk_l_override: Optional[List[float]] = None,
+        pk_r_override: Optional[List[float]] = None,
         wpn_185: Optional[List[float]] = None,
         y_blade: Optional[List[float]] = None,
         x_edge: Optional[List[float]] = None,
@@ -634,6 +675,10 @@ def synthesize_bespoke_character_clips(
         pole_l: List[float] = [0.30, -0.92, -0.24],
         z_shd: List[float] = [0.44, 0.08, 0.894],
         dual_l_override: Optional[Tuple[List[float], List[float], List[float]]] = None,
+        hand_l_free_185: Optional[List[float]] = None,
+        two_hand_grip: bool = False,
+        clav_depress: float = -13.0,
+        clav_protract: float = 5.0,
         foot_pitch_l: float = 0.0,
         foot_pitch_r: float = 0.0,
         enforce_idle_down_dot: float = 0.0,
@@ -647,6 +692,8 @@ def synthesize_bespoke_character_clips(
             head_yaw_world=head_yaw,
             head_pitch_extra=head_pitch,
             head_roll_extra=head_roll,
+            clav_depress=clav_depress,
+            clav_protract=clav_protract,
         )
         wx = spec["width_x"]
         sz = spec["split_z"]
@@ -660,8 +707,12 @@ def synthesize_bespoke_character_clips(
         ar_base[1] = max(ar_base[1], p_ank_r_bind[1] - 0.002)
 
         yc = float(np.clip(pel_yaw, -36.0, 36.0))
-        pk_l = R.from_euler("y", yc * 0.5, degrees=True).as_matrix() @ np.array([0.22, 0.14, 0.96])
-        pk_r = R.from_euler("y", yc * 0.5, degrees=True).as_matrix() @ np.array([-0.26, 0.14, 0.95])
+        pk_l = np.array(pk_l_override, dtype=np.float64) if pk_l_override is not None else (
+            R.from_euler("y", yc * 0.5, degrees=True).as_matrix() @ np.array([0.22, 0.14, 0.96])
+        )
+        pk_r = np.array(pk_r_override, dtype=np.float64) if pk_r_override is not None else (
+            R.from_euler("y", yc * 0.5, degrees=True).as_matrix() @ np.array([-0.26, 0.14, 0.95])
+        )
         solve_leg_ik(dR, dp, "l", al_base, pk_l, foot_pitch=foot_pitch_l, foot_yaw=yc * 0.30)
         solve_leg_ik(dR, dp, "r", ar_base, pk_r, foot_pitch=foot_pitch_r, foot_yaw=yc * 0.72)
 
@@ -670,10 +721,19 @@ def synthesize_bespoke_character_clips(
         w_rel = wpn_185 if wpn_185 is not None else spec["wpn_rel"]
         yb = y_blade if y_blade is not None else spec["y_blade"]
         xe = x_edge if x_edge is not None else spec["x_edge"]
-        p_hr, r_hr = sword_hand_from_mount(p_sp3 + np.array(w_rel, dtype=np.float64) * hs, yb, xe, use_offhand=False)
+        p_wpn_w = p_sp3 + np.array(w_rel, dtype=np.float64) * hs
+        p_hr, r_hr = sword_hand_from_mount(p_wpn_w, yb, xe, use_offhand=False)
         solve_arm_ik(dR, dp, "r", p_hr, np.array(pole_r, dtype=np.float64), r_hd_w=r_hr, enforce_down_dot=enforce_idle_down_dot)
 
-        if dual_l_override is not None or (spec["is_dual"] and shd_185 is None):
+        if two_hand_grip:
+            yb_u = np.array(yb, dtype=np.float64)
+            yb_u /= max(1e-9, float(np.linalg.norm(yb_u)))
+            p_pommel_l = p_hr - yb_u * (0.095 * hs) + np.array([0.045, 0.0, 0.015], dtype=np.float64) * hs
+            solve_arm_ik(dR, dp, "l", p_pommel_l, np.array(pole_l, dtype=np.float64), enforce_down_dot=0.0)
+        elif hand_l_free_185 is not None:
+            p_hl_free = p_sp3 + np.array(hand_l_free_185, dtype=np.float64) * hs
+            solve_arm_ik(dR, dp, "l", p_hl_free, np.array(pole_l, dtype=np.float64), enforce_down_dot=enforce_idle_down_dot)
+        elif dual_l_override is not None or (spec["is_dual"] and shd_185 is None):
             ol_rel, ol_yb, ol_xe = dual_l_override if dual_l_override is not None else (spec["off_rel"], spec["y_off"], spec["x_off"])
             p_hl, r_hl = sword_hand_from_mount(p_sp3 + np.array(ol_rel, dtype=np.float64) * hs, ol_yb, ol_xe, use_offhand=True)
             solve_arm_ik(dR, dp, "l", p_hl, np.array(pole_l, dtype=np.float64), r_hd_w=r_hl, enforce_down_dot=enforce_idle_down_dot)
@@ -1442,6 +1502,672 @@ def synthesize_bespoke_character_clips(
         ])
 
     # --------------------------------------------------------------------------
+    # 6B. v46 Expressive Physical Story-Acting Cutscene Clips (`Cutscene_*`)
+    #     Solved natively on `dst_bind` with full-body hip/knee/spine/arm/gaze acting!
+    # --------------------------------------------------------------------------
+    needed_stems = set(get_bespoke_clip_mapping(char_id, rig_class).values())
+    build_all_story = (char_id == "arm_01")  # Also expose complete story bank for shared audit if needed
+    pk_kneel_l = [0.16, 0.86, 0.48]
+    pk_kneel_r = [-0.10, -0.58, 0.81]
+
+    # 1) `Cutscene_March_Challenge` (Purposeful 2-stride march -> planted halt -> sword pointed forward-upward at dais!)
+    if build_all_story or "v5_cutscene_march_challenge" in needed_stems:
+        dR_mc0, dp_mc0 = make_character_pose(
+            dp_185=[0.02, -0.035, -0.42],
+            pel_yaw=-8.0, chest_yaw=6.0, pitch=2.5, roll=1.5, head_yaw=0.0, head_pitch=-10.0,
+            ank_l_185=[0.0, 0.004, -0.16], ank_r_185=[0.0, 0.012, -0.66],
+            wpn_185=[-0.26, -0.32, 0.16], y_blade=[0.14, 0.56, 0.82], x_edge=[0.44, -0.74, 0.51],
+            shd_185=[0.26, -0.24, 0.22], foot_pitch_l=-6.0, foot_pitch_r=12.0,
+        )
+        dR_mc1, dp_mc1 = make_character_pose(
+            dp_185=[-0.02, -0.045, -0.16],
+            pel_yaw=8.0, chest_yaw=-8.0, pitch=3.5, roll=-1.8, head_yaw=0.0, head_pitch=-12.0,
+            ank_l_185=[0.0, 0.012, -0.40], ank_r_185=[0.0, 0.004, 0.10],
+            wpn_185=[-0.24, -0.20, 0.24], y_blade=[0.16, 0.72, 0.68], x_edge=[0.44, -0.62, 0.65],
+            shd_185=[0.26, -0.20, 0.24], foot_pitch_l=12.0, foot_pitch_r=-6.0,
+        )
+        dR_mc2, dp_mc2 = make_character_pose(
+            dp_185=[0.01, -0.085, 0.08],
+            pel_yaw=14.0, chest_yaw=22.0, pitch=2.0, roll=-3.0, head_yaw=2.0, head_pitch=-14.0,
+            ank_l_185=[0.03, 0.0, 0.34], ank_r_185=[-0.03, 0.0, -0.22],
+            wpn_185=[-0.28, 0.02, 0.22], y_blade=[0.28, 0.84, 0.46], x_edge=[0.46, -0.46, 0.76],
+            shd_185=[0.26, -0.14, 0.28],
+        )
+        dR_mc3, dp_mc3 = make_character_pose(
+            dp_185=[0.0, -0.135, 0.22],
+            pel_yaw=-20.0, chest_yaw=-28.0, pitch=9.0, roll=4.0, head_yaw=0.0, head_pitch=-23.0,
+            ank_l_185=[0.03, 0.0, 0.40], ank_r_185=[-0.04, 0.0, -0.24],
+            wpn_185=[-0.06, 0.26, 0.50], y_blade=[0.04, 0.56, 0.83], x_edge=[0.42, -0.76, 0.50],
+            pole_r=[-0.52, -0.72, 0.20], shd_185=[0.28, -0.14, 0.24], clav_depress=-6.0, foot_pitch_r=10.0,
+        )
+        dR_mc4, dp_mc4 = make_character_pose(
+            dp_185=[0.0, -0.115, 0.23],
+            pel_yaw=-19.0, chest_yaw=-26.0, pitch=8.0, roll=3.5, head_yaw=0.0, head_pitch=-22.0,
+            ank_l_185=[0.03, 0.0, 0.40], ank_r_185=[-0.04, 0.0, -0.24],
+            wpn_185=[-0.05, 0.28, 0.52], y_blade=[0.04, 0.58, 0.81], x_edge=[0.42, -0.74, 0.52],
+            pole_r=[-0.52, -0.72, 0.20], shd_185=[0.28, -0.13, 0.25], clav_depress=-6.0, foot_pitch_r=10.0,
+        )
+        out_clips["v5_cutscene_march_challenge"] = bake_native_clip(3.10, [
+            (0.00, dR_mc0, dp_mc0),
+            (0.56, dR_mc1, dp_mc1),
+            (1.12, dR_mc2, dp_mc2),
+            (1.64, dR_mc3, dp_mc3),
+            (2.38, dR_mc4, dp_mc4),
+            (3.10, dR_mc3, dp_mc3),
+        ])
+
+    # 2) `Cutscene_Throne_Command` (Imperious high-dais sovereign gaze down -> dismissive left-hand wave ordering Dark Knight!)
+    if build_all_story or "v5_cutscene_throne_command" in needed_stems:
+        dR_tc0, dp_tc0 = make_character_pose(
+            dp_185=[0.0, -0.015, 0.0],
+            pel_yaw=-12.0, chest_yaw=-4.0, pitch=-3.0, head_yaw=0.0, head_pitch=18.0,
+            ank_l_185=[0.02, 0.0, 0.08], ank_r_185=[-0.02, 0.0, -0.08],
+            wpn_185=[-0.24, -0.26, 0.22], y_blade=[0.10, 0.90, 0.42], x_edge=[0.44, -0.40, 0.80],
+            hand_l_free_185=[0.26, -0.28, 0.16], pole_l=[0.36, -0.88, -0.24],
+        )
+        dR_tc1, dp_tc1 = make_character_pose(
+            dp_185=[0.0, -0.010, 0.01],
+            pel_yaw=-10.0, chest_yaw=6.0, pitch=-3.5, head_yaw=8.0, head_pitch=17.0, head_roll=2.5,
+            ank_l_185=[0.02, 0.0, 0.08], ank_r_185=[-0.02, 0.0, -0.08],
+            wpn_185=[-0.24, -0.25, 0.22], y_blade=[0.10, 0.91, 0.40], x_edge=[0.44, -0.40, 0.80],
+            hand_l_free_185=[0.14, 0.12, 0.38], pole_l=[0.52, -0.78, -0.18], clav_depress=-7.0,
+        )
+        dR_tc2, dp_tc2 = make_character_pose(
+            dp_185=[0.0, -0.012, 0.03],
+            pel_yaw=-6.0, chest_yaw=-14.0, pitch=-2.0, head_yaw=-3.0, head_pitch=19.0, head_roll=-2.0,
+            ank_l_185=[0.02, 0.0, 0.10], ank_r_185=[-0.02, 0.0, -0.08],
+            wpn_185=[-0.25, -0.26, 0.20], y_blade=[0.10, 0.90, 0.42], x_edge=[0.44, -0.40, 0.80],
+            hand_l_free_185=[0.42, 0.16, 0.46], pole_l=[0.58, -0.72, -0.22], clav_depress=-5.0,
+        )
+        dR_tc3, dp_tc3 = make_character_pose(
+            dp_185=[0.0, -0.015, 0.02],
+            pel_yaw=-10.0, chest_yaw=-4.0, pitch=-3.0, head_yaw=0.0, head_pitch=17.5,
+            ank_l_185=[0.02, 0.0, 0.08], ank_r_185=[-0.02, 0.0, -0.08],
+            wpn_185=[-0.22, -0.24, 0.24], y_blade=[0.08, 0.92, 0.38], x_edge=[0.44, -0.38, 0.81],
+            hand_l_free_185=[0.22, -0.22, 0.24], pole_l=[0.38, -0.86, -0.22],
+        )
+        out_clips["v5_cutscene_throne_command"] = bake_native_clip(3.20, [
+            (0.00, dR_tc0, dp_tc0),
+            (0.75, dR_tc1, dp_tc1),
+            (1.42, dR_tc2, dp_tc2),
+            (2.08, dR_tc2, dp_tc2),
+            (3.20, dR_tc3, dp_tc3),
+        ])
+
+    # 3) `Cutscene_Champion_Step_Down` (Heavy menacing stride down -> greatsword chest salute -> dread-knight guard!)
+    if build_all_story or "v5_cutscene_champion_step_down" in needed_stems:
+        dR_cs0, dp_cs0 = make_character_pose(
+            dp_185=[0.0, 0.01, -0.36],
+            pel_yaw=-6.0, chest_yaw=0.0, pitch=0.0, head_yaw=0.0, head_pitch=8.0,
+            ank_l_185=[0.0, 0.0, -0.28], ank_r_185=[0.0, 0.0, -0.44],
+            wpn_185=[-0.14, 0.04, 0.32], y_blade=[0.08, 0.96, 0.26], x_edge=[0.42, -0.26, 0.87],
+            shd_185=[0.26, -0.18, 0.26],
+        )
+        dR_cs1, dp_cs1 = make_character_pose(
+            dp_185=[-0.03, -0.07, -0.08],
+            pel_yaw=12.0, chest_yaw=22.0, pitch=3.0, roll=-2.5, head_yaw=0.0, head_pitch=4.0,
+            ank_l_185=[0.0, 0.01, -0.24], ank_r_185=[-0.02, 0.004, 0.14],
+            wpn_185=[0.06, 0.24, 0.32], y_blade=[0.46, 0.83, 0.31], x_edge=[-0.42, 0.44, 0.79],
+            pole_r=[-0.62, -0.58, 0.36], shd_185=[0.28, -0.12, 0.28], clav_depress=-6.0,
+        )
+        dR_cs2, dp_cs2 = make_character_pose(
+            dp_185=[0.02, -0.14, 0.16],
+            pel_yaw=-20.0, chest_yaw=-34.0, pitch=7.5, roll=5.0, head_yaw=0.0, head_pitch=2.0,
+            ank_l_185=[0.04, 0.0, 0.34], ank_r_185=[-0.04, 0.0, -0.20],
+            wpn_185=[-0.44, -0.08, 0.26], y_blade=[-0.72, 0.42, 0.55], x_edge=[0.46, -0.18, 0.87],
+            pole_r=[-0.68, -0.62, -0.18], shd_185=[0.30, -0.10, 0.28], foot_pitch_r=10.0,
+        )
+        dR_cs3, dp_cs3 = make_character_pose(
+            dp_185=[0.0, hd0 - 0.015, 0.14],
+            pel_yaw=py0, chest_yaw=cy0, pitch=sp0 + 1.5, head_yaw=0.0, head_pitch=hp0,
+            ank_l_185=[0.02, 0.0, 0.30], ank_r_185=[-0.02, 0.0, -0.16],
+            wpn_185=spec["wpn_rel"], y_blade=spec["y_blade"], x_edge=spec["x_edge"],
+            shd_185=spec["shd_rel"],
+        )
+        out_clips["v5_cutscene_champion_step_down"] = bake_native_clip(2.85, [
+            (0.00, dR_cs0, dp_cs0),
+            (0.64, dR_cs1, dp_cs1),
+            (1.34, dR_cs2, dp_cs2),
+            (2.08, dR_cs3, dp_cs3),
+            (2.85, dR_cs3, dp_cs3),
+        ])
+
+    # 4) `Cutscene_Kneel_Wounded` (Drops cleanly onto one knee `-0.45m..-0.47m`, heaving chest, upward defiant gaze!)
+    if build_all_story or "v5_cutscene_kneel_wounded" in needed_stems:
+        dR_kw0, dp_kw0 = make_character_pose(
+            dp_185=[0.0, -0.14, 0.02],
+            pel_yaw=-8.0, chest_yaw=-4.0, pitch=12.0, roll=3.0, head_yaw=0.0, head_pitch=-6.0,
+            ank_l_185=[0.02, 0.0, 0.28], ank_r_185=[-0.02, 0.0, -0.26],
+            wpn_185=[-0.28, -0.30, 0.18], y_blade=[-0.16, 0.46, 0.87], x_edge=[0.46, -0.74, 0.49],
+            hand_l_free_185=[0.10, -0.10, 0.28], pole_l=[0.42, -0.84, -0.18],
+        )
+        dR_kw1, dp_kw1 = make_character_pose(
+            dp_185=[0.0, -0.435, -0.02],
+            pel_yaw=-6.0, chest_yaw=-2.0, pitch=14.0, roll=3.5, head_yaw=0.0, head_pitch=-16.0, head_roll=3.0,
+            ank_l_185=[0.02, 0.004, 0.36], ank_r_185=[-0.02, 0.055, -0.42],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.28, -0.24, 0.20], y_blade=[-0.16, 0.56, 0.81], x_edge=[0.46, -0.70, 0.54],
+            hand_l_free_185=[0.16, -0.22, 0.34], pole_l=[0.44, -0.82, -0.12],
+        )
+        dR_kw2, dp_kw2 = make_character_pose(
+            dp_185=[0.0, -0.415, -0.01],
+            pel_yaw=-5.0, chest_yaw=0.0, pitch=5.0, roll=2.0, head_yaw=2.0, head_pitch=-25.0, head_roll=3.5,
+            ank_l_185=[0.02, 0.004, 0.36], ank_r_185=[-0.02, 0.055, -0.42],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.27, -0.22, 0.22], y_blade=[-0.14, 0.60, 0.79], x_edge=[0.46, -0.68, 0.57],
+            hand_l_free_185=[0.12, -0.14, 0.32], pole_l=[0.44, -0.82, -0.14],
+        )
+        dR_kw3, dp_kw3 = make_character_pose(
+            dp_185=[0.0, -0.435, -0.02],
+            pel_yaw=-6.0, chest_yaw=-2.0, pitch=9.0, roll=2.5, head_yaw=-1.5, head_pitch=-25.5, head_roll=2.5,
+            ank_l_185=[0.02, 0.004, 0.36], ank_r_185=[-0.02, 0.055, -0.42],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.28, -0.24, 0.20], y_blade=[-0.15, 0.58, 0.80], x_edge=[0.46, -0.70, 0.54],
+            hand_l_free_185=[0.15, -0.20, 0.33], pole_l=[0.44, -0.82, -0.14],
+        )
+        out_clips["v5_cutscene_kneel_wounded"] = bake_native_clip(3.20, [
+            (0.00, dR_kw0, dp_kw0),
+            (0.68, dR_kw1, dp_kw1),
+            (1.48, dR_kw2, dp_kw2),
+            (2.32, dR_kw3, dp_kw3),
+            (3.20, dR_kw2, dp_kw2),
+        ])
+
+    # 5) `Cutscene_Execute_Impale` (Two-handed overhead Infinity Blade raise -> apex pause -> downward impale -> wrench back!)
+    if build_all_story or "v5_cutscene_execute_impale" in needed_stems:
+        dR_ei0, dp_ei0 = make_character_pose(
+            dp_185=[0.0, -0.03, -0.06],
+            pel_yaw=-10.0, chest_yaw=-4.0, pitch=-1.5, head_yaw=0.0, head_pitch=14.0,
+            ank_l_185=[0.02, 0.0, 0.16], ank_r_185=[-0.02, 0.0, -0.20],
+            wpn_185=[-0.12, -0.08, 0.34], y_blade=[0.08, 0.88, 0.47], x_edge=[0.44, -0.44, 0.78],
+            pole_r=[-0.52, -0.78, -0.10], pole_l=[0.52, -0.78, -0.10], two_hand_grip=True,
+        )
+        dR_ei1, dp_ei1 = make_character_pose(
+            dp_185=[0.0, 0.02, -0.08],
+            pel_yaw=6.0, chest_yaw=12.0, pitch=-8.5, head_yaw=0.0, head_pitch=18.0,
+            ank_l_185=[0.03, 0.0, 0.18], ank_r_185=[-0.03, 0.0, -0.24],
+            wpn_185=[-0.03, 0.48, 0.24], y_blade=[0.04, 0.80, -0.60], x_edge=[0.24, 0.56, 0.79],
+            pole_r=[-0.78, -0.14, 0.48], pole_l=[0.78, -0.14, 0.48], two_hand_grip=True, clav_depress=-2.0,
+        )
+        dR_ei2, dp_ei2 = make_character_pose(
+            dp_185=[0.0, 0.03, -0.09],
+            pel_yaw=7.0, chest_yaw=14.0, pitch=-9.5, head_yaw=0.0, head_pitch=19.0,
+            ank_l_185=[0.03, 0.0, 0.18], ank_r_185=[-0.03, 0.0, -0.24],
+            wpn_185=[-0.02, 0.52, 0.22], y_blade=[0.04, 0.78, -0.62], x_edge=[0.24, 0.58, 0.78],
+            pole_r=[-0.78, -0.10, 0.50], pole_l=[0.78, -0.10, 0.50], two_hand_grip=True, clav_depress=-1.5,
+        )
+        dR_ei3, dp_ei3 = make_character_pose(
+            dp_185=[0.0, -0.23, 0.24],
+            pel_yaw=-12.0, chest_yaw=-18.0, pitch=19.5, roll=5.0, head_yaw=0.0, head_pitch=8.0,
+            ank_l_185=[0.04, 0.0, 0.42], ank_r_185=[-0.04, 0.0, -0.28],
+            wpn_185=[-0.03, -0.22, 0.42], y_blade=[0.02, -0.58, 0.81], x_edge=[0.28, 0.78, 0.56],
+            pole_r=[-0.68, -0.42, 0.36], pole_l=[0.68, -0.42, 0.36], two_hand_grip=True, foot_pitch_r=13.0,
+        )
+        dR_ei4, dp_ei4 = make_character_pose(
+            dp_185=[0.0, -0.07, 0.04],
+            pel_yaw=-20.0, chest_yaw=-30.0, pitch=-3.0, roll=4.0, head_yaw=0.0, head_pitch=15.0,
+            ank_l_185=[0.03, 0.0, 0.28], ank_r_185=[-0.03, 0.0, -0.24],
+            wpn_185=[-0.34, -0.08, 0.22], y_blade=[-0.38, 0.36, 0.85], x_edge=[0.46, -0.68, 0.57],
+            hand_l_free_185=[0.28, -0.14, 0.24], pole_l=[0.42, -0.84, -0.18],
+        )
+        dR_ei5, dp_ei5 = make_character_pose(
+            dp_185=[0.0, -0.035, 0.02],
+            pel_yaw=-14.0, chest_yaw=-8.0, pitch=1.5, head_yaw=0.0, head_pitch=17.0,
+            ank_l_185=[0.02, 0.0, 0.22], ank_r_185=[-0.02, 0.0, -0.20],
+            wpn_185=[-0.28, -0.26, 0.20], y_blade=[-0.12, 0.52, 0.85], x_edge=[0.46, -0.74, 0.49],
+            hand_l_free_185=[0.26, -0.24, 0.20], pole_l=[0.38, -0.88, -0.22],
+        )
+        out_clips["v5_cutscene_execute_impale"] = bake_native_clip(3.10, [
+            (0.00, dR_ei0, dp_ei0),
+            (0.72, dR_ei1, dp_ei1),
+            (1.18, dR_ei2, dp_ei2),
+            (1.54, dR_ei3, dp_ei3),
+            (2.10, dR_ei3, dp_ei3),
+            (2.62, dR_ei4, dp_ei4),
+            (3.10, dR_ei5, dp_ei5),
+        ])
+
+    # 6) `Cutscene_Impaled_Collapse` (Kneeling start -> chest arches sharply back on impact -> slumps onto flagstones!)
+    if build_all_story or "v5_cutscene_impaled_collapse" in needed_stems:
+        dR_ic0, dp_ic0 = make_character_pose(
+            dp_185=[0.0, -0.435, -0.01],
+            pel_yaw=-5.0, chest_yaw=-1.0, pitch=6.0, roll=2.0, head_yaw=0.0, head_pitch=-22.0,
+            ank_l_185=[0.02, 0.004, 0.36], ank_r_185=[-0.02, 0.055, -0.42],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.28, -0.24, 0.20], y_blade=[-0.16, 0.56, 0.81], x_edge=[0.46, -0.70, 0.54],
+            hand_l_free_185=[0.14, -0.18, 0.32], pole_l=[0.44, -0.82, -0.14],
+        )
+        dR_ic1, dp_ic1 = make_character_pose(
+            dp_185=[0.0, -0.395, -0.10],
+            pel_yaw=4.0, chest_yaw=8.0, pitch=-18.0, roll=-8.0, head_yaw=6.0, head_pitch=-20.0, head_roll=-6.0,
+            ank_l_185=[0.02, 0.004, 0.36], ank_r_185=[-0.02, 0.055, -0.42],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.46, 0.04, 0.10], y_blade=[-0.78, 0.36, 0.51], x_edge=[0.44, -0.28, 0.85],
+            hand_l_free_185=[0.44, 0.06, 0.12], pole_l=[0.62, -0.72, -0.28], clav_depress=-6.0,
+        )
+        dR_ic2, dp_ic2 = make_character_pose(
+            dp_185=[0.01, -0.42, -0.07],
+            pel_yaw=2.0, chest_yaw=4.0, pitch=-10.0, roll=-4.0, head_yaw=3.0, head_pitch=-12.0,
+            ank_l_185=[0.02, 0.004, 0.36], ank_r_185=[-0.02, 0.055, -0.42],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.36, -0.12, 0.18], y_blade=[-0.54, 0.42, 0.73], x_edge=[0.46, -0.52, 0.72],
+            hand_l_free_185=[0.10, -0.04, 0.28], pole_l=[0.48, -0.78, -0.18],
+        )
+        dR_ic3, dp_ic3 = make_character_pose(
+            dp_185=[0.08, -0.58, 0.12],
+            pel_yaw=-14.0, chest_yaw=-22.0, pitch=46.0, roll=20.0, head_yaw=-8.0, head_pitch=16.0,
+            ank_l_185=[0.04, 0.02, 0.16], ank_r_185=[-0.04, 0.05, -0.48],
+            pk_l_override=[0.24, 0.65, 0.72], pk_r_override=pk_kneel_r, foot_pitch_r=22.0,
+            wpn_185=[-0.32, -0.16, 0.28], y_blade=[-0.42, 0.24, 0.87], x_edge=[0.48, -0.74, 0.47],
+            hand_l_free_185=[0.26, -0.16, 0.32], pole_l=[0.52, -0.78, -0.12],
+        )
+        dR_ic4, dp_ic4 = make_character_pose(
+            dp_185=[0.16, -0.76, 0.26],
+            pel_yaw=-22.0, chest_yaw=-28.0, pitch=76.0, roll=34.0, head_yaw=-12.0, head_pitch=14.0, head_roll=8.0,
+            ank_l_185=[0.08, 0.05, -0.38], ank_r_185=[-0.08, 0.05, -0.52],
+            pk_l_override=[0.35, 0.30, 0.88], pk_r_override=[-0.35, 0.20, 0.91], foot_pitch_l=18.0, foot_pitch_r=22.0,
+            wpn_185=[-0.36, -0.12, 0.26], y_blade=[-0.58, 0.16, 0.80], x_edge=[0.48, -0.76, 0.44],
+            hand_l_free_185=[0.32, -0.14, 0.28], pole_l=[0.58, -0.74, -0.12],
+        )
+        out_clips["v5_cutscene_impaled_collapse"] = bake_native_clip(3.20, [
+            (0.00, dR_ic0, dp_ic0),
+            (0.30, dR_ic1, dp_ic1),
+            (0.78, dR_ic2, dp_ic2),
+            (1.48, dR_ic3, dp_ic3),
+            (2.28, dR_ic4, dp_ic4),
+            (3.20, dR_ic4, dp_ic4),
+        ])
+
+    # 7) `Cutscene_Vow_Oath` (Starts on one knee holding sword -> rises steadily lifting hilt to visor in oath -> ready stance!)
+    if build_all_story or "v5_cutscene_vow_oath" in needed_stems:
+        dR_vo0, dp_vo0 = make_character_pose(
+            dp_185=[0.0, -0.435, 0.0],
+            pel_yaw=0.0, chest_yaw=0.0, pitch=9.5, head_yaw=0.0, head_pitch=15.0,
+            ank_l_185=[0.02, 0.004, 0.36], ank_r_185=[-0.02, 0.055, -0.42],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.02, -0.08, 0.34], y_blade=[0.0, 0.98, 0.18], x_edge=[0.0, -0.18, 0.98],
+            pole_r=[-0.58, -0.72, 0.12], pole_l=[0.58, -0.72, 0.12], two_hand_grip=True,
+        )
+        dR_vo1, dp_vo1 = make_character_pose(
+            dp_185=[0.0, -0.415, 0.02],
+            pel_yaw=0.0, chest_yaw=0.0, pitch=3.5, head_yaw=0.0, head_pitch=-4.0,
+            ank_l_185=[0.02, 0.004, 0.36], ank_r_185=[-0.02, 0.055, -0.42],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.02, 0.08, 0.32], y_blade=[0.0, 0.99, 0.12], x_edge=[0.0, -0.12, 0.99],
+            pole_r=[-0.64, -0.62, 0.22], pole_l=[0.64, -0.62, 0.22], two_hand_grip=True, clav_depress=-8.0,
+        )
+        dR_vo2, dp_vo2 = make_character_pose(
+            dp_185=[0.0, -0.015, 0.08],
+            pel_yaw=0.0, chest_yaw=0.0, pitch=-2.0, head_yaw=0.0, head_pitch=-5.0,
+            ank_l_185=[0.02, 0.0, 0.18], ank_r_185=[-0.02, 0.0, -0.12],
+            wpn_185=[-0.02, 0.18, 0.32], y_blade=[0.0, 0.995, 0.08], x_edge=[0.0, -0.08, 0.995],
+            pole_r=[-0.68, -0.54, 0.28], pole_l=[0.68, -0.54, 0.28], two_hand_grip=True, clav_depress=-6.0,
+        )
+        dR_vo3, dp_vo3 = make_character_pose(
+            dp_185=[0.0, hd0, 0.16],
+            pel_yaw=py0, chest_yaw=cy0, pitch=sp0, head_yaw=0.0, head_pitch=hp0,
+            ank_l_185=[0.0, 0.0, 0.26], ank_r_185=[0.0, 0.0, -0.16],
+            wpn_185=spec["wpn_rel"], y_blade=spec["y_blade"], x_edge=spec["x_edge"],
+            shd_185=spec["shd_rel"],
+        )
+        out_clips["v5_cutscene_vow_oath"] = bake_native_clip(3.40, [
+            (0.00, dR_vo0, dp_vo0),
+            (0.85, dR_vo1, dp_vo1),
+            (1.82, dR_vo2, dp_vo2),
+            (2.42, dR_vo2, dp_vo2),
+            (3.40, dR_vo3, dp_vo3),
+        ])
+
+    # 8) `Cutscene_Disarmed_Stumble_Kneel` (Parry recoil -> right hand flung open -> drops to knee -> glances at fallen sword -> looks up!)
+    if build_all_story or "v5_cutscene_disarmed_stumble_kneel" in needed_stems:
+        dR_ds0, dp_ds0 = make_character_pose(
+            dp_185=[0.0, -0.12, 0.14],
+            pel_yaw=-14.0, chest_yaw=-8.0, pitch=10.0, head_yaw=0.0, head_pitch=-4.0,
+            ank_l_185=[0.02, 0.0, 0.30], ank_r_185=[-0.02, 0.0, -0.12],
+            wpn_185=[-0.10, 0.06, 0.38], y_blade=[0.24, 0.88, 0.41], x_edge=[0.46, -0.42, 0.78],
+            shd_185=[0.20, -0.02, 0.34],
+        )
+        dR_ds1, dp_ds1 = make_character_pose(
+            dp_185=[0.04, -0.16, -0.14],
+            pel_yaw=18.0, chest_yaw=34.0, pitch=-11.5, roll=-9.5, head_yaw=12.0, head_pitch=-8.0,
+            ank_l_185=[0.04, 0.02, 0.14], ank_r_185=[-0.04, 0.0, -0.44],
+            wpn_185=[-0.50, 0.10, 0.12], y_blade=[-0.82, 0.34, 0.46], x_edge=[0.42, -0.24, 0.87],
+            pole_r=[-0.64, -0.68, -0.24], shd_185=[0.38, 0.04, 0.18], clav_depress=-6.0,
+        )
+        dR_ds2, dp_ds2 = make_character_pose(
+            dp_185=[0.02, -0.435, -0.32],
+            pel_yaw=6.0, chest_yaw=10.0, pitch=12.0, roll=3.0, head_yaw=4.0, head_pitch=6.0,
+            ank_l_185=[0.03, 0.004, 0.06], ank_r_185=[-0.03, 0.055, -0.72],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.34, -0.20, 0.24], y_blade=[-0.36, 0.48, 0.80], x_edge=[0.46, -0.66, 0.60],
+            hand_l_free_185=[0.20, -0.18, 0.30], pole_l=[0.44, -0.82, -0.16],
+        )
+        dR_ds3, dp_ds3 = make_character_pose(
+            dp_185=[0.02, -0.435, -0.32],
+            pel_yaw=-6.0, chest_yaw=-14.0, pitch=11.0, roll=4.0, head_yaw=-24.0, head_pitch=16.0, head_roll=-4.0,
+            ank_l_185=[0.03, 0.004, 0.06], ank_r_185=[-0.03, 0.055, -0.72],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.32, -0.26, 0.28], y_blade=[-0.28, 0.42, 0.86], x_edge=[0.46, -0.72, 0.52],
+            hand_l_free_185=[0.18, -0.20, 0.32], pole_l=[0.44, -0.82, -0.16],
+        )
+        dR_ds4, dp_ds4 = make_character_pose(
+            dp_185=[0.02, -0.425, -0.32],
+            pel_yaw=-4.0, chest_yaw=-2.0, pitch=6.0, roll=2.0, head_yaw=0.0, head_pitch=-22.0, head_roll=2.0,
+            ank_l_185=[0.03, 0.004, 0.06], ank_r_185=[-0.03, 0.055, -0.72],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.32, -0.22, 0.24], y_blade=[-0.28, 0.48, 0.83], x_edge=[0.46, -0.68, 0.57],
+            hand_l_free_185=[0.18, -0.18, 0.32], pole_l=[0.44, -0.82, -0.16],
+        )
+        out_clips["v5_cutscene_disarmed_stumble_kneel"] = bake_native_clip(3.10, [
+            (0.00, dR_ds0, dp_ds0),
+            (0.38, dR_ds1, dp_ds1),
+            (1.06, dR_ds2, dp_ds2),
+            (1.86, dR_ds3, dp_ds3),
+            (2.56, dR_ds4, dp_ds4),
+            (3.10, dR_ds4, dp_ds4),
+        ])
+
+    # 9) `Cutscene_Offer_Hand` (Lowers sword calmly to right side & extends left arm/open palm forward at chest height!)
+    if build_all_story or "v5_cutscene_offer_hand" in needed_stems:
+        dR_oh0, dp_oh0 = make_character_pose(
+            dp_185=[0.0, -0.035, 0.0],
+            pel_yaw=-16.0, chest_yaw=-6.0, pitch=1.5, head_yaw=0.0, head_pitch=10.0,
+            ank_l_185=[0.02, 0.0, 0.14], ank_r_185=[-0.02, 0.0, -0.14],
+            wpn_185=[-0.20, -0.12, 0.32], y_blade=[0.12, 0.88, 0.46], x_edge=[0.44, -0.42, 0.79],
+            hand_l_free_185=[0.26, -0.18, 0.24], pole_l=[0.38, -0.86, -0.22],
+        )
+        dR_oh1, dp_oh1 = make_character_pose(
+            dp_185=[0.0, -0.02, 0.12],
+            pel_yaw=6.0, chest_yaw=12.0, pitch=-1.0, head_yaw=2.0, head_pitch=13.0,
+            ank_l_185=[0.02, 0.0, 0.26], ank_r_185=[-0.02, 0.0, -0.10],
+            wpn_185=[-0.32, -0.34, 0.14], y_blade=[-0.12, 0.46, 0.88], x_edge=[0.46, -0.76, 0.46],
+            hand_l_free_185=[0.20, -0.10, 0.34], pole_l=[0.44, -0.82, -0.18],
+        )
+        dR_oh2, dp_oh2 = make_character_pose(
+            dp_185=[0.0, -0.02, 0.18],
+            pel_yaw=10.0, chest_yaw=18.0, pitch=3.5, head_yaw=3.0, head_pitch=14.5, head_roll=2.0,
+            ank_l_185=[0.02, 0.0, 0.28], ank_r_185=[-0.02, 0.0, -0.08],
+            wpn_185=[-0.33, -0.36, 0.12], y_blade=[-0.14, 0.44, 0.89], x_edge=[0.46, -0.76, 0.45],
+            hand_l_free_185=[0.08, -0.02, 0.54], pole_l=[0.46, -0.80, -0.14], clav_depress=-7.0,
+        )
+        dR_oh3, dp_oh3 = make_character_pose(
+            dp_185=[0.0, -0.015, 0.18],
+            pel_yaw=10.0, chest_yaw=19.0, pitch=3.0, head_yaw=2.0, head_pitch=14.0, head_roll=1.5,
+            ank_l_185=[0.02, 0.0, 0.28], ank_r_185=[-0.02, 0.0, -0.08],
+            wpn_185=[-0.33, -0.36, 0.12], y_blade=[-0.14, 0.44, 0.89], x_edge=[0.46, -0.76, 0.45],
+            hand_l_free_185=[0.07, -0.01, 0.55], pole_l=[0.46, -0.80, -0.14], clav_depress=-7.0,
+        )
+        out_clips["v5_cutscene_offer_hand"] = bake_native_clip(3.00, [
+            (0.00, dR_oh0, dp_oh0),
+            (0.72, dR_oh1, dp_oh1),
+            (1.48, dR_oh2, dp_oh2),
+            (2.25, dR_oh3, dp_oh3),
+            (3.00, dR_oh2, dp_oh2),
+        ])
+
+    # 10) `Cutscene_Kneel_Fealty` (Steps forward -> sinks onto one knee -> bows head & torso deeply in submission!)
+    if build_all_story or "v5_cutscene_kneel_fealty" in needed_stems:
+        dR_kf0, dp_kf0 = make_character_pose(
+            dp_185=[0.0, -0.03, -0.14],
+            pel_yaw=-6.0, chest_yaw=-2.0, pitch=2.5, head_yaw=0.0, head_pitch=8.0,
+            ank_l_185=[0.02, 0.0, 0.06], ank_r_185=[-0.02, 0.0, -0.26],
+            wpn_185=[-0.26, -0.32, 0.16], y_blade=[0.06, 0.48, 0.87], x_edge=[0.46, -0.76, 0.46],
+            shd_185=[0.26, -0.28, 0.18],
+        )
+        dR_kf1, dp_kf1 = make_character_pose(
+            dp_185=[0.0, -0.07, 0.06],
+            pel_yaw=-4.0, chest_yaw=0.0, pitch=6.5, head_yaw=0.0, head_pitch=13.0,
+            ank_l_185=[0.02, 0.0, 0.36], ank_r_185=[-0.02, 0.0, -0.22],
+            wpn_185=[-0.25, -0.30, 0.18], y_blade=[0.04, 0.44, 0.90], x_edge=[0.46, -0.78, 0.42],
+            shd_185=[0.25, -0.26, 0.20],
+        )
+        dR_kf2, dp_kf2 = make_character_pose(
+            dp_185=[0.0, -0.435, 0.08],
+            pel_yaw=-2.0, chest_yaw=0.0, pitch=14.0, head_yaw=0.0, head_pitch=18.0,
+            ank_l_185=[0.02, 0.004, 0.42], ank_r_185=[-0.02, 0.055, -0.36],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.24, -0.28, 0.22], y_blade=[-0.08, 0.38, 0.92], x_edge=[0.46, -0.80, 0.38],
+            hand_l_free_185=[0.14, -0.22, 0.34], pole_l=[0.44, -0.82, -0.14],
+        )
+        dR_kf3, dp_kf3 = make_character_pose(
+            dp_185=[0.0, -0.445, 0.08],
+            pel_yaw=0.0, chest_yaw=0.0, pitch=18.5, head_yaw=0.0, head_pitch=22.0,
+            ank_l_185=[0.02, 0.004, 0.42], ank_r_185=[-0.02, 0.055, -0.36],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.24, -0.28, 0.22], y_blade=[-0.08, 0.36, 0.93], x_edge=[0.46, -0.80, 0.38],
+            hand_l_free_185=[0.14, -0.22, 0.34], pole_l=[0.44, -0.82, -0.14],
+        )
+        out_clips["v5_cutscene_kneel_fealty"] = bake_native_clip(3.10, [
+            (0.00, dR_kf0, dp_kf0),
+            (0.72, dR_kf1, dp_kf1),
+            (1.62, dR_kf2, dp_kf2),
+            (2.38, dR_kf3, dp_kf3),
+            (3.10, dR_kf3, dp_kf3),
+        ])
+
+    # 11) `Cutscene_Reclaim_Sword_Rise` (Lunges down to floor snatching sword -> surges upward sweeping into defiant guard!)
+    if build_all_story or "v5_cutscene_reclaim_sword_rise" in needed_stems:
+        dR_rs0, dp_rs0 = make_character_pose(
+            dp_185=[0.02, -0.430, -0.16],
+            pel_yaw=-4.0, chest_yaw=-2.0, pitch=8.0, head_yaw=-10.0, head_pitch=10.0,
+            ank_l_185=[0.03, 0.004, 0.22], ank_r_185=[-0.03, 0.055, -0.54],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.28, -0.20, 0.24], y_blade=[-0.24, 0.48, 0.84], x_edge=[0.46, -0.68, 0.57],
+            hand_l_free_185=[0.18, -0.18, 0.30], pole_l=[0.44, -0.82, -0.16],
+        )
+        dR_rs1, dp_rs1 = make_character_pose(
+            dp_185=[-0.06, -0.46, 0.08],
+            pel_yaw=-18.0, chest_yaw=-32.0, pitch=36.0, roll=8.0, head_yaw=-14.0, head_pitch=16.0,
+            ank_l_185=[0.03, 0.004, 0.38], ank_r_185=[-0.03, 0.055, -0.38],
+            pk_l_override=pk_kneel_l, pk_r_override=pk_kneel_r, foot_pitch_l=0.0, foot_pitch_r=24.0,
+            wpn_185=[-0.16, -0.66, 0.26], y_blade=[0.58, -0.18, 0.79], x_edge=[-0.52, -0.78, 0.35],
+            pole_r=[-0.58, -0.64, -0.18], shd_185=[0.28, -0.18, 0.22], clav_depress=-16.0,
+        )
+        dR_rs2, dp_rs2 = make_character_pose(
+            dp_185=[-0.03, -0.30, 0.10],
+            pel_yaw=-22.0, chest_yaw=-36.0, pitch=14.0, roll=5.0, head_yaw=-4.0, head_pitch=2.0,
+            ank_l_185=[0.03, 0.0, 0.36], ank_r_185=[-0.03, 0.02, -0.28],
+            wpn_185=[-0.24, -0.28, 0.32], y_blade=[0.52, 0.46, 0.72], x_edge=[-0.36, 0.80, -0.48],
+            shd_185=[0.28, -0.12, 0.26], foot_pitch_r=14.0,
+        )
+        dR_rs3, dp_rs3 = make_character_pose(
+            dp_185=[0.02, 0.01, 0.18],
+            pel_yaw=16.0, chest_yaw=30.0, pitch=-4.0, roll=-5.0, head_yaw=2.0, head_pitch=-8.0,
+            ank_l_185=[0.03, 0.0, 0.34], ank_r_185=[-0.03, 0.0, -0.18],
+            wpn_185=[0.16, 0.26, 0.36], y_blade=[0.56, 0.74, 0.37], x_edge=[-0.46, 0.54, -0.70],
+            pole_r=[-0.64, -0.58, 0.32], shd_185=[0.28, -0.08, 0.28], clav_depress=-6.0,
+        )
+        dR_rs4, dp_rs4 = make_character_pose(
+            dp_185=[0.0, hd0 - 0.02, 0.16],
+            pel_yaw=py0, chest_yaw=cy0, pitch=sp0 + 1.5, head_yaw=0.0, head_pitch=hp0,
+            ank_l_185=[0.02, 0.0, 0.30], ank_r_185=[-0.02, 0.0, -0.16],
+            wpn_185=spec["wpn_rel"], y_blade=spec["y_blade"], x_edge=spec["x_edge"],
+            shd_185=spec["shd_rel"],
+        )
+        out_clips["v5_cutscene_reclaim_sword_rise"] = bake_native_clip(2.95, [
+            (0.00, dR_rs0, dp_rs0),
+            (0.58, dR_rs1, dp_rs1),
+            (1.04, dR_rs2, dp_rs2),
+            (1.68, dR_rs3, dp_rs3),
+            (2.34, dR_rs4, dp_rs4),
+            (2.95, dR_rs4, dp_rs4),
+        ])
+
+    # 12) `Cutscene_Plunge_Obelisk` (Raises Infinity Blade vertically overhead tip-down in 2 hands -> drives straight down into Obelisk!)
+    if build_all_story or "v5_cutscene_plunge_obelisk" in needed_stems:
+        dR_po0, dp_po0 = make_character_pose(
+            dp_185=[0.0, -0.03, -0.08],
+            pel_yaw=-6.0, chest_yaw=-2.0, pitch=2.0, head_yaw=0.0, head_pitch=6.0,
+            ank_l_185=[0.02, 0.0, 0.14], ank_r_185=[-0.02, 0.0, -0.18],
+            wpn_185=[-0.08, -0.06, 0.34], y_blade=[0.04, 0.88, 0.47], x_edge=[0.44, -0.44, 0.78],
+            pole_r=[-0.54, -0.76, -0.08], pole_l=[0.54, -0.76, -0.08], two_hand_grip=True,
+        )
+        dR_po1, dp_po1 = make_character_pose(
+            dp_185=[0.0, 0.04, 0.04],
+            pel_yaw=0.0, chest_yaw=0.0, pitch=-7.5, head_yaw=0.0, head_pitch=-10.0,
+            ank_l_185=[0.03, 0.0, 0.20], ank_r_185=[-0.03, 0.0, -0.14],
+            wpn_185=[-0.02, 0.54, 0.32], y_blade=[0.0, -0.97, 0.24], x_edge=[0.14, 0.24, 0.96],
+            pole_r=[-0.86, 0.22, 0.42], pole_l=[0.86, 0.22, 0.42], two_hand_grip=True, clav_depress=-1.5,
+        )
+        dR_po2, dp_po2 = make_character_pose(
+            dp_185=[0.0, 0.05, 0.04],
+            pel_yaw=0.0, chest_yaw=0.0, pitch=-5.5, head_yaw=0.0, head_pitch=14.0,
+            ank_l_185=[0.03, 0.0, 0.20], ank_r_185=[-0.03, 0.0, -0.14],
+            wpn_185=[-0.02, 0.58, 0.32], y_blade=[0.0, -0.98, 0.20], x_edge=[0.14, 0.20, 0.97],
+            pole_r=[-0.86, 0.26, 0.42], pole_l=[0.86, 0.26, 0.42], two_hand_grip=True, clav_depress=-1.0,
+        )
+        dR_po3, dp_po3 = make_character_pose(
+            dp_185=[0.0, -0.36, 0.16],
+            pel_yaw=0.0, chest_yaw=0.0, pitch=18.0, head_yaw=0.0, head_pitch=12.0,
+            ank_l_185=[0.05, 0.0, 0.32], ank_r_185=[-0.05, 0.0, -0.22],
+            wpn_185=[-0.02, 0.04, 0.36], y_blade=[0.0, -0.98, 0.20], x_edge=[0.16, 0.20, 0.97],
+            pole_r=[-0.88, 0.44, 0.22], pole_l=[0.88, 0.44, 0.22], two_hand_grip=True, clav_depress=-2.0, foot_pitch_r=12.0,
+        )
+        dR_po4, dp_po4 = make_character_pose(
+            dp_185=[0.0, -0.30, 0.15],
+            pel_yaw=0.0, chest_yaw=0.0, pitch=6.0, head_yaw=0.0, head_pitch=-16.0,
+            ank_l_185=[0.05, 0.0, 0.32], ank_r_185=[-0.05, 0.0, -0.22],
+            wpn_185=[-0.02, 0.06, 0.36], y_blade=[0.0, -0.98, 0.20], x_edge=[0.16, 0.20, 0.97],
+            pole_r=[-0.88, 0.42, 0.22], pole_l=[0.88, 0.42, 0.22], two_hand_grip=True, clav_depress=-2.0, foot_pitch_r=12.0,
+        )
+        out_clips["v5_cutscene_plunge_obelisk"] = bake_native_clip(3.20, [
+            (0.00, dR_po0, dp_po0),
+            (0.82, dR_po1, dp_po1),
+            (1.36, dR_po2, dp_po2),
+            (1.82, dR_po3, dp_po3),
+            (2.50, dR_po4, dp_po4),
+            (3.20, dR_po4, dp_po4),
+        ])
+
+    # 13) `Cutscene_Break_Chains_Roar` (Arms crossed/bound -> strains -> wrenches arms wide apart snapping chains in primal roar!)
+    if build_all_story or "v5_cutscene_break_chains_roar" in needed_stems:
+        dR_bc0, dp_bc0 = make_character_pose(
+            dp_185=[0.0, hd0 - 0.14, -0.04],
+            pel_yaw=0.0, chest_yaw=0.0, pitch=min(30.0, sp0 + 13.0), head_yaw=0.0, head_pitch=16.0,
+            ank_l_185=[0.04, 0.0, 0.16], ank_r_185=[-0.04, 0.0, -0.18],
+            wpn_185=[0.10, -0.12, 0.32], y_blade=[0.68, 0.44, 0.58], x_edge=[-0.42, 0.84, -0.34],
+            pole_r=[-0.62, -0.68, 0.18], hand_l_free_185=[-0.10, -0.10, 0.35], pole_l=[0.62, -0.68, 0.18],
+        )
+        dR_bc1, dp_bc1 = make_character_pose(
+            dp_185=[0.0, hd0 - 0.18, -0.02],
+            pel_yaw=6.0, chest_yaw=-8.0, pitch=min(32.0, sp0 + 15.0), head_yaw=-6.0, head_pitch=12.0,
+            ank_l_185=[0.04, 0.0, 0.18], ank_r_185=[-0.04, 0.0, -0.20],
+            wpn_185=[-0.06, -0.06, 0.36], y_blade=[0.42, 0.62, 0.66], x_edge=[-0.38, 0.76, -0.52],
+            pole_r=[-0.68, -0.62, 0.18], hand_l_free_185=[0.06, -0.04, 0.36], pole_l=[0.68, -0.62, 0.18],
+        )
+        dR_bc2, dp_bc2 = make_character_pose(
+            dp_185=[0.0, hd0 + 0.05, 0.12],
+            pel_yaw=0.0, chest_yaw=0.0, pitch=max(-13.0, sp0 - 20.0), head_yaw=4.0, head_pitch=-22.0,
+            ank_l_185=[0.06, 0.0, 0.26], ank_r_185=[-0.06, 0.0, -0.20],
+            wpn_185=[-0.54, 0.14, -0.02], y_blade=[-0.80, 0.50, 0.33], x_edge=[0.44, 0.32, 0.84],
+            pole_r=[-0.64, -0.66, -0.34], hand_l_free_185=[0.54, 0.14, -0.02], pole_l=[0.64, -0.66, -0.34], clav_depress=-4.0,
+        )
+        dR_bc3, dp_bc3 = make_character_pose(
+            dp_185=[0.0, hd0 + 0.04, 0.14],
+            pel_yaw=-4.0, chest_yaw=6.0, pitch=max(-11.0, sp0 - 18.0), head_yaw=-8.0, head_pitch=-20.0,
+            ank_l_185=[0.06, 0.0, 0.26], ank_r_185=[-0.06, 0.0, -0.20],
+            wpn_185=[-0.56, 0.12, 0.0], y_blade=[-0.82, 0.48, 0.31], x_edge=[0.44, 0.32, 0.84],
+            pole_r=[-0.64, -0.66, -0.34], hand_l_free_185=[0.56, 0.12, 0.0], pole_l=[0.64, -0.66, -0.34], clav_depress=-4.0,
+        )
+        dR_bc4, dp_bc4 = make_character_pose(
+            dp_185=[0.0, hd0 - 0.03, 0.14],
+            pel_yaw=py0, chest_yaw=cy0, pitch=sp0 + 2.0, head_yaw=0.0, head_pitch=hp0,
+            ank_l_185=[0.04, 0.0, 0.26], ank_r_185=[-0.04, 0.0, -0.18],
+            wpn_185=spec["wpn_rel"], y_blade=spec["y_blade"], x_edge=spec["x_edge"],
+            shd_185=spec["shd_rel"],
+        )
+        out_clips["v5_cutscene_break_chains_roar"] = bake_native_clip(3.10, [
+            (0.00, dR_bc0, dp_bc0),
+            (0.65, dR_bc1, dp_bc1),
+            (1.18, dR_bc2, dp_bc2),
+            (1.86, dR_bc3, dp_bc3),
+            (2.55, dR_bc4, dp_bc4),
+            (3.10, dR_bc4, dp_bc4),
+        ])
+
+    # 14) `Cutscene_Pod_Awaken` (Steps out of cryo-stasis -> inspects reborn hands/gauntlets -> raises cold gaze toward Siris!)
+    if build_all_story or "v5_cutscene_pod_awaken" in needed_stems:
+        dR_pa0, dp_pa0 = make_character_pose(
+            dp_185=[0.0, 0.015, -0.34],
+            pel_yaw=0.0, chest_yaw=0.0, pitch=4.0, head_yaw=0.0, head_pitch=18.0,
+            ank_l_185=[-0.03, 0.0, -0.34], ank_r_185=[0.03, 0.0, -0.34],
+            wpn_185=[-0.32, -0.36, 0.08], y_blade=[-0.12, 0.36, 0.92], x_edge=[0.46, -0.80, 0.38],
+            hand_l_free_185=[0.32, -0.36, 0.08], pole_l=[0.36, -0.90, -0.22],
+        )
+        dR_pa1, dp_pa1 = make_character_pose(
+            dp_185=[0.0, -0.04, -0.04],
+            pel_yaw=-6.0, chest_yaw=4.0, pitch=5.5, head_yaw=0.0, head_pitch=15.0,
+            ank_l_185=[0.02, 0.0, 0.16], ank_r_185=[-0.02, 0.01, -0.26],
+            wpn_185=[-0.26, -0.22, 0.22], y_blade=[0.08, 0.64, 0.76], x_edge=[0.46, -0.66, 0.60],
+            hand_l_free_185=[0.26, -0.22, 0.22], pole_l=[0.42, -0.84, -0.18], foot_pitch_r=10.0,
+        )
+        dR_pa2, dp_pa2 = make_character_pose(
+            dp_185=[0.0, -0.03, 0.14],
+            pel_yaw=-4.0, chest_yaw=2.0, pitch=8.0, head_yaw=7.0, head_pitch=18.5, head_roll=3.0,
+            ank_l_185=[0.02, 0.0, 0.20], ank_r_185=[-0.02, 0.0, 0.06],
+            wpn_185=[-0.16, -0.02, 0.36], y_blade=[0.22, 0.86, 0.46], x_edge=[0.46, -0.44, 0.77],
+            hand_l_free_185=[0.16, -0.02, 0.36], pole_l=[0.50, -0.78, -0.14],
+        )
+        dR_pa3, dp_pa3 = make_character_pose(
+            dp_185=[0.0, -0.03, 0.14],
+            pel_yaw=-4.0, chest_yaw=-2.0, pitch=7.0, head_yaw=-8.0, head_pitch=16.0, head_roll=-3.0,
+            ank_l_185=[0.02, 0.0, 0.20], ank_r_185=[-0.02, 0.0, 0.06],
+            wpn_185=[-0.20, -0.04, 0.38], y_blade=[0.16, 0.84, 0.52], x_edge=[0.46, -0.48, 0.75],
+            hand_l_free_185=[0.20, -0.04, 0.38], pole_l=[0.50, -0.78, -0.14],
+        )
+        dR_pa4, dp_pa4 = make_character_pose(
+            dp_185=[0.0, hd0, 0.16],
+            pel_yaw=py0, chest_yaw=cy0, pitch=sp0, head_yaw=0.0, head_pitch=-3.0,
+            ank_l_185=[0.02, 0.0, 0.28], ank_r_185=[-0.02, 0.0, -0.10],
+            wpn_185=spec["wpn_rel"], y_blade=spec["y_blade"], x_edge=spec["x_edge"],
+            shd_185=spec["shd_rel"],
+        )
+        out_clips["v5_cutscene_pod_awaken"] = bake_native_clip(3.40, [
+            (0.00, dR_pa0, dp_pa0),
+            (0.86, dR_pa1, dp_pa1),
+            (1.66, dR_pa2, dp_pa2),
+            (2.38, dR_pa3, dp_pa3),
+            (3.40, dR_pa4, dp_pa4),
+        ])
+
+    # 15) `Cutscene_Awe_Hologram` (Lowers weapon slowly to side & tilts head/chest upward `+20°..23°` in awe at Earth & Moon!)
+    if build_all_story or "v5_cutscene_awe_hologram" in needed_stems:
+        dR_ah0, dp_ah0 = make_character_pose(
+            dp_185=[0.0, -0.04, -0.16],
+            pel_yaw=-10.0, chest_yaw=-4.0, pitch=2.0, head_yaw=0.0, head_pitch=-4.0,
+            ank_l_185=[0.0, 0.0, -0.10], ank_r_185=[0.0, 0.0, -0.22],
+            wpn_185=[-0.24, -0.24, 0.22], y_blade=[0.16, 0.72, 0.68], x_edge=[0.46, -0.62, 0.63],
+            shd_185=[0.26, -0.24, 0.20],
+        )
+        dR_ah1, dp_ah1 = make_character_pose(
+            dp_185=[0.0, -0.02, 0.06],
+            pel_yaw=-4.0, chest_yaw=0.0, pitch=-6.5, head_yaw=-8.0, head_pitch=-14.0, head_roll=-2.0,
+            ank_l_185=[0.02, 0.0, 0.16], ank_r_185=[-0.02, 0.0, -0.06],
+            wpn_185=[-0.30, -0.40, 0.10], y_blade=[0.06, 0.34, 0.94], x_edge=[0.46, -0.82, 0.34],
+            hand_l_free_185=[0.28, -0.34, 0.16], pole_l=[0.38, -0.88, -0.22],
+        )
+        dR_ah2, dp_ah2 = make_character_pose(
+            dp_185=[0.0, -0.015, 0.08],
+            pel_yaw=-2.0, chest_yaw=2.0, pitch=-9.5, head_yaw=10.0, head_pitch=-13.8, head_roll=2.5,
+            ank_l_185=[0.02, 0.0, 0.16], ank_r_185=[-0.02, 0.0, -0.06],
+            wpn_185=[-0.31, -0.42, 0.08], y_blade=[0.04, 0.30, 0.95], x_edge=[0.46, -0.84, 0.29],
+            hand_l_free_185=[0.26, -0.24, 0.24], pole_l=[0.40, -0.86, -0.20],
+        )
+        dR_ah3, dp_ah3 = make_character_pose(
+            dp_185=[0.0, -0.018, 0.08],
+            pel_yaw=-2.0, chest_yaw=1.0, pitch=-9.0, head_yaw=3.0, head_pitch=-13.5, head_roll=1.0,
+            ank_l_185=[0.02, 0.0, 0.16], ank_r_185=[-0.02, 0.0, -0.06],
+            wpn_185=[-0.31, -0.42, 0.08], y_blade=[0.04, 0.30, 0.95], x_edge=[0.46, -0.84, 0.29],
+            hand_l_free_185=[0.27, -0.28, 0.20], pole_l=[0.38, -0.88, -0.22],
+        )
+        out_clips["v5_cutscene_awe_hologram"] = bake_native_clip(3.50, [
+            (0.00, dR_ah0, dp_ah0),
+            (0.95, dR_ah1, dp_ah1),
+            (2.18, dR_ah2, dp_ah2),
+            (3.50, dR_ah3, dp_ah3),
+        ])
+
+    # --------------------------------------------------------------------------
     # 7. Re-anchor & Tailor Existing Titan Combat Clips onto Bespoke `Idle_Combat`
     #    - Zero transition pop (`t=0` and `t=T` match `dR_cmb0, dp_cmb0`)
     #    - Preserves 100% of mid-swing `[0.22s..0.70s]` 2D octant parry vectors & boss drops!
@@ -1464,6 +2190,10 @@ def synthesize_bespoke_character_clips(
             "v5_draw_unsheathe",
             "v5_sheathe_stow",
         }
+        # Never overwrite start/end story-acting poses on `v5_cutscene_*` clips (only apply servo_lock below if needed!)
+        for sk_nm in out_clips:
+            if sk_nm.startswith("v5_cutscene_"):
+                skip_reanchor.add(sk_nm)
         # Deepen `Giant_Overhead_Smash` `@0.56s` coil relative to crouched monster `dp_cmb0` so `dY <= -0.22m <= -0.15m`!
         if "v5_giant_overhead_smash" in out_clips:
             gos = out_clips["v5_giant_overhead_smash"]

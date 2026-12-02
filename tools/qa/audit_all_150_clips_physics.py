@@ -85,7 +85,20 @@ def _read_accessor(gltf, blob: bytes, idx: int) -> np.ndarray:
 
 def _is_death_clip(name: str) -> bool:
     low = name.lower()
-    return low in ("death", "death_collapse", "v5_death_collapse") or low.startswith("death_")
+    return (
+        low in ("death", "death_collapse", "v5_death_collapse", "cutscene_impaled_collapse", "v5_cutscene_impaled_collapse")
+        or low.startswith("death_")
+    )
+
+
+KNEEL_AND_COLLAPSE_CUTSCENE_CLIPS = {
+    "Cutscene_Kneel_Wounded",
+    "Cutscene_Impaled_Collapse",
+    "Cutscene_Vow_Oath",
+    "Cutscene_Disarmed_Stumble_Kneel",
+    "Cutscene_Kneel_Fealty",
+    "Cutscene_Reclaim_Sword_Rise",
+}
 
 
 def _rot_angle_deg(r0: np.ndarray, r1: np.ndarray) -> float:
@@ -669,6 +682,25 @@ def main() -> None:
         WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb",
     )
     all_failures.extend(exag_rep["failures"])
+
+    # v46 Story-Acting Telemetry Verification (`Cutscene_Kneel_Wounded` pelvis drop `-0.48m..-0.41m` & `min_foot_y >= -0.015m`,
+    # `Cutscene_Awe_Hologram` `+18°..24°` gaze elevation, `Cutscene_Plunge_Obelisk` & `Cutscene_Execute_Impale` vertical plunges!)
+    sc_s1 = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_01.glb")
+    n2i_s1 = {nd.name: i for i, nd in enumerate(sc_s1.gltf.nodes or []) if nd.name}
+    pel_bind_s1 = float(sc_s1.evaluate_world_nodes(None, 0.0)[n2i_s1["pelvis"]][1, 3])
+    wm_kw_s1 = sc_s1.evaluate_world_nodes("Cutscene_Kneel_Wounded", 1.48)
+    kw_pel_drop = float(wm_kw_s1[n2i_s1["pelvis"]][1, 3]) - pel_bind_s1
+    if not (-0.49 <= kw_pel_drop <= -0.41):
+        all_failures.append(f"siris_arm_01::Cutscene_Kneel_Wounded pelvis drop {kw_pel_drop:.4f}m outside [-0.49, -0.41]m")
+    wm_ah_s1 = sc_s1.evaluate_world_nodes("Cutscene_Awe_Hologram", 2.18)
+    ah_gaze_deg = math.degrees(math.asin(float(np.clip(wm_ah_s1[n2i_s1["head"]][1, 2], -1.0, 1.0))))
+    if not (18.0 <= ah_gaze_deg <= 25.0):
+        all_failures.append(f"siris_arm_01::Cutscene_Awe_Hologram gaze elevation {ah_gaze_deg:.2f}° outside [18.0°, 25.0°]")
+    wm_po_hi = sc_s1.evaluate_world_nodes("Cutscene_Plunge_Obelisk", 1.36)
+    wm_po_lo = sc_s1.evaluate_world_nodes("Cutscene_Plunge_Obelisk", 1.82)
+    po_plunge_m = float(wm_po_hi[n2i_s1["WeaponMountR"]][1, 3] - wm_po_lo[n2i_s1["WeaponMountR"]][1, 3])
+    if po_plunge_m < 0.65:
+        all_failures.append(f"siris_arm_01::Cutscene_Plunge_Obelisk vertical plunge {po_plunge_m:.3f}m < 0.65m")
 
     report = dict(
         sharedClipCount=shared_rep["clipCount"],

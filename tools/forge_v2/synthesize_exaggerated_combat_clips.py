@@ -2601,6 +2601,7 @@ def _retarget_clip_anatomical_exaggerated(
     physics_mode: str = "standard",
     is_death: bool = False,
     allow_scabbard_reach: bool = False,
+    is_cutscene: bool = False,
 ) -> Dict:
     """
     Wraps `retarget_clip_to_character` with hard human anatomical joint-limit enforcement across all
@@ -2615,6 +2616,7 @@ def _retarget_clip_anatomical_exaggerated(
         physics_mode=physics_mode,
         is_death=is_death,
         allow_scabbard_reach=allow_scabbard_reach,
+        is_cutscene=is_cutscene,
     )
     t_arr = ret["times"]
     K = len(t_arr)
