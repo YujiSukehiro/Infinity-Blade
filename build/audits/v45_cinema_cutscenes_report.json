@@ -1,0 +1,426 @@
+{
+  "version": "v45-cinema-2.0-native-skeleton",
+  "sceneCount": 18,
+  "sharedRetargetFallbackCount": 0,
+  "fps": 24,
+  "resolution": [
+    1280,
+    720
+  ],
+  "ssaaScale": 1.25,
+  "totalBytes": 32603134,
+  "totalMiB": 31.09,
+  "elapsedSec": 846.46,
+  "scenes": [
+    {
+      "sceneId": "SCENE_01_PROLOGUE_INTRO",
+      "chapterTitle": "PROLOGUE \u2022 THE SACRIFICE",
+      "videoPath": "assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4",
+      "bytes": 1434749,
+      "sizeMiB": 1.368,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 196,
+      "uiDurationSec": 6.71,
+      "videoDurationSec": 8.16,
+      "beatCount": 3,
+      "beatStartOffsetsSec": [
+        0.0,
+        2.8,
+        5.31
+      ],
+      "meanLuma": 0.4177,
+      "renderSec": 669.01
+    },
+    {
+      "sceneId": "SCENE_01_EXECUTION",
+      "chapterTitle": "THE FALL OF AUSAR",
+      "videoPath": "assets/video/cutscenes/SCENE_01_EXECUTION.mp4",
+      "bytes": 1594784,
+      "sizeMiB": 1.521,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 220,
+      "uiDurationSec": 7.7,
+      "videoDurationSec": 9.15,
+      "beatCount": 3,
+      "beatStartOffsetsSec": [
+        0.0,
+        2.4,
+        4.6
+      ],
+      "meanLuma": 0.407,
+      "renderSec": 648.4
+    },
+    {
+      "sceneId": "SCENE_02_BLOODLINE_VOW",
+      "chapterTitle": "THE BLOODLINE AWAKENS",
+      "videoPath": "assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4",
+      "bytes": 1347200,
+      "sizeMiB": 1.285,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 186,
+      "uiDurationSec": 6.27,
+      "videoDurationSec": 7.72,
+      "beatCount": 3,
+      "beatStartOffsetsSec": [
+        0.0,
+        2.2,
+        4.0
+      ],
+      "meanLuma": 0.4189,
+      "renderSec": 696.22
+    },
+    {
+      "sceneId": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
+      "chapterTitle": "A BLOODLINE BROKEN",
+      "videoPath": "assets/video/cutscenes/SCENE_03_PLAYER_DEATH_MIDCASTLE.mp4",
+      "bytes": 717782,
+      "sizeMiB": 0.685,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 98,
+      "uiDurationSec": 2.6,
+      "videoDurationSec": 4.05,
+      "beatCount": 1,
+      "beatStartOffsetsSec": [
+        0.0
+      ],
+      "meanLuma": 0.3048,
+      "renderSec": 133.5
+    },
+    {
+      "sceneId": "SCENE_04A_THRONE_CONFRONTATION_FIRST",
+      "chapterTitle": "THE THRONE OF THE GOD KING",
+      "videoPath": "assets/video/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4",
+      "bytes": 2408831,
+      "sizeMiB": 2.297,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 333,
+      "uiDurationSec": 12.41,
+      "videoDurationSec": 13.86,
+      "beatCount": 3,
+      "beatStartOffsetsSec": [
+        0.0,
+        6.06,
+        8.94
+      ],
+      "meanLuma": 0.4328,
+      "renderSec": 403.53
+    },
+    {
+      "sceneId": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
+      "chapterTitle": "THE DEATHLESS SOVEREIGN",
+      "videoPath": "assets/video/cutscenes/SCENE_04B_THRONE_CONFRONTATION_REBORN.mp4",
+      "bytes": 1590998,
+      "sizeMiB": 1.517,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 220,
+      "uiDurationSec": 7.68,
+      "videoDurationSec": 9.13,
+      "beatCount": 2,
+      "beatStartOffsetsSec": [
+        0.0,
+        2.78
+      ],
+      "meanLuma": 0.4325,
+      "renderSec": 678.62
+    },
+    {
+      "sceneId": "SCENE_04C_THRONE_PLAYER_DEFEAT",
+      "chapterTitle": "THE CYCLE ENDURES",
+      "videoPath": "assets/video/cutscenes/SCENE_04C_THRONE_PLAYER_DEFEAT.mp4",
+      "bytes": 1641020,
+      "sizeMiB": 1.565,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 229,
+      "uiDurationSec": 8.06,
+      "videoDurationSec": 9.51,
+      "beatCount": 2,
+      "beatStartOffsetsSec": [
+        0.0,
+        2.3
+      ],
+      "meanLuma": 0.4056,
+      "renderSec": 632.02
+    },
+    {
+      "sceneId": "SCENE_05_JOIN_ME_DISARM_PROMPT",
+      "chapterTitle": "THE SOVEREIGN'S GAMBIT",
+      "videoPath": "assets/video/cutscenes/SCENE_05_JOIN_ME_DISARM_PROMPT.mp4",
+      "bytes": 1328353,
+      "sizeMiB": 1.267,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 178,
+      "uiDurationSec": 5.95,
+      "videoDurationSec": 7.4,
+      "beatCount": 2,
+      "beatStartOffsetsSec": [
+        0.0,
+        2.0
+      ],
+      "meanLuma": 0.4612,
+      "renderSec": 743.65
+    },
+    {
+      "sceneId": "SCENE_05A_ENDING_A_COMPLIANCE",
+      "chapterTitle": "ENDING A \u2022 CHAMPION OF THE THRONE",
+      "videoPath": "assets/video/cutscenes/SCENE_05A_ENDING_A_COMPLIANCE.mp4",
+      "bytes": 2156863,
+      "sizeMiB": 2.057,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 298,
+      "uiDurationSec": 10.96,
+      "videoDurationSec": 12.41,
+      "beatCount": 2,
+      "beatStartOffsetsSec": [
+        0.0,
+        2.8
+      ],
+      "meanLuma": 0.4445,
+      "renderSec": 427.51
+    },
+    {
+      "sceneId": "SCENE_05B_REFUSE_JOIN_PHASE_2",
+      "chapterTitle": "DEFIANCE OF THE SACRIFICE",
+      "videoPath": "assets/video/cutscenes/SCENE_05B_REFUSE_JOIN_PHASE_2.mp4",
+      "bytes": 1358200,
+      "sizeMiB": 1.295,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 186,
+      "uiDurationSec": 6.28,
+      "videoDurationSec": 7.73,
+      "beatCount": 3,
+      "beatStartOffsetsSec": [
+        0.0,
+        1.3,
+        3.74
+      ],
+      "meanLuma": 0.406,
+      "renderSec": 658.75
+    },
+    {
+      "sceneId": "SCENE_06_ENDING_B_USURPER",
+      "chapterTitle": "ENDING B \u2022 THE USURPER",
+      "videoPath": "assets/video/cutscenes/SCENE_06_ENDING_B_USURPER.mp4",
+      "bytes": 1821150,
+      "sizeMiB": 1.737,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 252,
+      "uiDurationSec": 9.05,
+      "videoDurationSec": 10.5,
+      "beatCount": 3,
+      "beatStartOffsetsSec": [
+        0.0,
+        2.8,
+        6.25
+      ],
+      "meanLuma": 0.4938,
+      "renderSec": 393.19
+    },
+    {
+      "sceneId": "SCENE_07A_OBELISK_ACTIVATE",
+      "chapterTitle": "THE SUBTERRANEAN SEAL",
+      "videoPath": "assets/video/cutscenes/SCENE_07A_OBELISK_ACTIVATE.mp4",
+      "bytes": 1163253,
+      "sizeMiB": 1.109,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 155,
+      "uiDurationSec": 5.0,
+      "videoDurationSec": 6.45,
+      "beatCount": 2,
+      "beatStartOffsetsSec": [
+        0.0,
+        2.8
+      ],
+      "meanLuma": 0.2643,
+      "renderSec": 197.3
+    },
+    {
+      "sceneId": "SCENE_07B_KUERO_INTRO",
+      "chapterTitle": "SOUL CELL I \u2022 KUERO",
+      "videoPath": "assets/video/cutscenes/SCENE_07B_KUERO_INTRO.mp4",
+      "bytes": 969162,
+      "sizeMiB": 0.924,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 124,
+      "uiDurationSec": 3.7,
+      "videoDurationSec": 5.15,
+      "beatCount": 2,
+      "beatStartOffsetsSec": [
+        0.0,
+        1.4
+      ],
+      "meanLuma": 0.1483,
+      "renderSec": 160.87
+    },
+    {
+      "sceneId": "SCENE_07C_GORTOEL_INTRO",
+      "chapterTitle": "SOUL CELL II \u2022 GORTOEL",
+      "videoPath": "assets/video/cutscenes/SCENE_07C_GORTOEL_INTRO.mp4",
+      "bytes": 890925,
+      "sizeMiB": 0.85,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 119,
+      "uiDurationSec": 3.5,
+      "videoDurationSec": 4.95,
+      "beatCount": 2,
+      "beatStartOffsetsSec": [
+        0.0,
+        1.5
+      ],
+      "meanLuma": 0.1572,
+      "renderSec": 158.09
+    },
+    {
+      "sceneId": "SCENE_07D_EALOSEUM",
+      "chapterTitle": "SOUL CELL III \u2022 EALOSEUM",
+      "videoPath": "assets/video/cutscenes/SCENE_07D_EALOSEUM.mp4",
+      "bytes": 2593895,
+      "sizeMiB": 2.474,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 360,
+      "uiDurationSec": 13.54,
+      "videoDurationSec": 14.99,
+      "beatCount": 3,
+      "beatStartOffsetsSec": [
+        0.0,
+        2.55,
+        5.26
+      ],
+      "meanLuma": 0.2235,
+      "renderSec": 214.67
+    },
+    {
+      "sceneId": "SCENE_08A_ZEROMECH_INTRO",
+      "chapterTitle": "THE REBIRTH CHAMBER",
+      "videoPath": "assets/video/cutscenes/SCENE_08A_ZEROMECH_INTRO.mp4",
+      "bytes": 1212589,
+      "sizeMiB": 1.156,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 158,
+      "uiDurationSec": 5.13,
+      "videoDurationSec": 6.58,
+      "beatCount": 2,
+      "beatStartOffsetsSec": [
+        0.0,
+        1.5
+      ],
+      "meanLuma": 0.2411,
+      "renderSec": 220.72
+    },
+    {
+      "sceneId": "SCENE_08B_ARCHARIN_REVEAL",
+      "chapterTitle": "BLOOD OF THE ANCESTOR",
+      "videoPath": "assets/video/cutscenes/SCENE_08B_ARCHARIN_REVEAL.mp4",
+      "bytes": 6174837,
+      "sizeMiB": 5.889,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 886,
+      "uiDurationSec": 35.43,
+      "videoDurationSec": 36.88,
+      "beatCount": 8,
+      "beatStartOffsetsSec": [
+        0.0,
+        2.8,
+        7.75,
+        9.75,
+        17.13,
+        19.13,
+        27.52,
+        31.13
+      ],
+      "meanLuma": 0.3044,
+      "renderSec": 233.07
+    },
+    {
+      "sceneId": "SCENE_08C_EARTH_MOON_HOLOGRAM",
+      "chapterTitle": "ENDING C \u2022 AWAKENING",
+      "videoPath": "assets/video/cutscenes/SCENE_08C_EARTH_MOON_HOLOGRAM.mp4",
+      "bytes": 2198543,
+      "sizeMiB": 2.097,
+      "fps": 24,
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 318,
+      "uiDurationSec": 11.77,
+      "videoDurationSec": 13.22,
+      "beatCount": 4,
+      "beatStartOffsetsSec": [
+        0.0,
+        2.6,
+        6.61,
+        8.97
+      ],
+      "meanLuma": 0.3604,
+      "renderSec": 454.11
+    }
+  ]
+}

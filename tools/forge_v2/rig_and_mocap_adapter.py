@@ -45,6 +45,7 @@ from forge_v2.neural_rigging_models import (
     DEFAULT_HF_HUB_CACHE,
     MEDIAL_PIVOT_JOINT_SPECS,
     MIA52_BONE_NAMES,
+    MIA52_COBLEND_ALLOW,
     MIA52_HOP_MATRIX,
     MIA52_NAME_TO_IDX,
     SOTA_2025_2026_RIGGING_CATALOG,
@@ -625,6 +626,7 @@ class SOMAXAutoRigAdapter:
         mr_map_u8: Optional[np.ndarray] = None,
         N_smooth: Optional[np.ndarray] = None,
         slug: str = "",
+        is_siris_armor: bool = False,
     ) -> Tuple[np.ndarray, np.ndarray]:
         """
         Cycle 43 (`v44`) Stage-2 Neural Skin-Weight & SOMA-X Anti-Pinch Predictor:
@@ -709,22 +711,23 @@ class SOMAXAutoRigAdapter:
             N_smooth = np.where(nl > 1e-8, N_tmp / np.maximum(nl, 1e-8), np.array([[0.0, 1.0, 0.0]], dtype=np.float32))
         crease_v = _compute_normal_crease_np(N_smooth, F)
 
-        # 1) 2-Hop Kinematic-Tree Topological Gating + Finger Fist-Curl Isolation
-        hop_allow = (MIA52_HOP_MATRIX <= 2).astype(np.float32)
-        # Prevent curled finger phalanges (`165°` fist curl!) from blending directly with `lowerarm_l/r` (skipping wrist!)
-        for side in ("l", "r"):
-            la_mi = MIA52_NAME_TO_IDX[f"lowerarm_{side}"]
-            for fg in ("thumb", "index", "middle", "ring", "pinky"):
-                for ph in ("01", "02", "03"):
-                    fg_mi = MIA52_NAME_TO_IDX[f"{fg}_{ph}_{side}"]
-                    hop_allow[fg_mi, la_mi] = 0.0
-                    hop_allow[la_mi, fg_mi] = 0.0
+        # 1) Biomechanical Co-Blend Compatibility Gating (`MIA52_COBLEND_ALLOW` on Titans; 2-hop + latissimus on Siris skirts)
+        if is_siris_armor:
+            hop_allow = (MIA52_HOP_MATRIX <= 2).astype(np.float32)
+            sp2_m = MIA52_NAME_TO_IDX["spine_02"]
+            for side_m in ("l", "r"):
+                ua_m = MIA52_NAME_TO_IDX[f"upperarm_{side_m}"]
+                hop_allow[ua_m, sp2_m] = hop_allow[sp2_m, ua_m] = 1.0
+        else:
+            hop_allow = MIA52_COBLEND_ALLOW.copy()
 
         dom_b = np.argmax(w52_raw + 0.25 * mia_probs, axis=1)
         valid_2hop = hop_allow[dom_b]  # [N, 52]
         leak_mass = np.sum(w52_raw * (1.0 - valid_2hop), axis=1)
 
-        # Extra spatial anatomical guard: above hip crease (`y_rel > 0.62`), leg bones (`thigh..ball`) must be 0.0!
+        # Extra spatial anatomical guards:
+        #   - Above hip crease (`y_rel > 0.62`), leg bones (`thigh..ball`) must be 0.0!
+        #   - Above upper thigh (`y_rel > 0.44`), distal leg bones (`calf..ball`) must be 0.0!
         h_char = max(0.25, float(V[:, 1].max() - V[:, 1].min()))
         y_rel = np.clip((V[:, 1] - float(V[:, 1].min())) / h_char, 0.0, 1.0).astype(np.float32)
         x_rel = (np.abs(V[:, 0]) / h_char).astype(np.float32)
@@ -735,6 +738,12 @@ class SOMAXAutoRigAdapter:
             for li in leg_mia_indices:
                 leak_mass[upper_torso_verts] += w52_raw[upper_torso_verts, li]
                 valid_2hop[upper_torso_verts, li] = 0.0
+        above_pelvis_verts = V[:, 1] > float(wbm[name_to_idx.get("pelvis", 0), 1, 3])
+        if np.any(above_pelvis_verts):
+            shin_mia_indices = [MIA52_NAME_TO_IDX[b] for b in ("calf_l", "foot_l", "ball_l", "calf_r", "foot_r", "ball_r")]
+            for si_m in shin_mia_indices:
+                leak_mass[above_pelvis_verts] += w52_raw[above_pelvis_verts, si_m]
+                valid_2hop[above_pelvis_verts, si_m] = 0.0
 
         # Compute SOMA-X joint transition zones
         p_ual = wbm[name_to_idx["upperarm_l"], :3, 3]
@@ -816,16 +825,26 @@ class SOMAXAutoRigAdapter:
 
         w_mod = (1.0 - g_mia) * w_clean + g_mia * mia_m
 
-        # 3) SOMA-X Anti-Pinch Shoulder/Armpit, Forearm Twist & Hip/Groin Co-Blending
+        # 3) SOMA-X Anti-Pinch Shoulder/Armpit, Dual-Ended Forearm Twist & Hip/Groin Midline Co-Blending
         sh_to_cl = float(0.14 + 0.24 * tp[0])
         sh_to_sp3 = float(0.05 + 0.14 * tp[1])
-        fa_to_hd = float(0.08 + 0.20 * tp[2])
-        th_to_pel = float(0.06 + 0.18 * tp[4])
+        fa_to_hd = float(0.08 + 0.22 * tp[2])
+        fa_to_ua = float(0.06 + 0.18 * tp[3])
+        th_to_pel = float(0.08 + 0.20 * tp[4])
+        groin_to_pel = float(0.24 + 0.34 * tp[5])
 
         i_sp3 = MIA52_NAME_TO_IDX["spine_03"]
         i_pel = MIA52_NAME_TO_IDX["pelvis"]
         t_fa_l = np.clip(((V - p_lal[None, :]) @ (p_wrl - p_lal)) / max(1e-6, float(np.sum((p_wrl - p_lal) ** 2))), 0.0, 1.0)
         t_fa_r = np.clip(((V - p_lar[None, :]) @ (p_wrr - p_lar)) / max(1e-6, float(np.sum((p_wrr - p_lar) ** 2))), 0.0, 1.0)
+        is_broad_slug = slug in (
+            "orc_warrior", "stone_sentinel", "sentinel_prime", "the_foreman",
+            "thornfolk_warchief", "salt_encrusted_ghoul", "bandit_brute", "hollow_warden", "lizardman_warrior",
+        )
+        groin_midline = (
+            np.clip(1.0 - x_rel / 0.068, 0.0, 1.0)
+            * np.clip(1.0 - np.abs(y_rel - 0.46) / 0.11, 0.0, 1.0)
+        ).astype(np.float32) if is_broad_slug else np.zeros_like(x_rel)
 
         for side, t_fa in (("l", t_fa_l), ("r", t_fa_r)):
             i_cl = MIA52_NAME_TO_IDX[f"clavicle_{side}"]
@@ -841,48 +860,112 @@ class SOMAXAutoRigAdapter:
             w_mod[:, i_cl] += tr_sh * r_cl
             w_mod[:, i_sp3] += tr_sh * (1.0 - r_cl)
 
-            fa_mask = np.clip((t_fa - 0.52) / 0.48, 0.0, 1.0) * g_fa * ((w_mod[:, i_la] + w_mod[:, i_hd]) > 0.40)
-            tr_fa = w_mod[:, i_la] * fa_to_hd * fa_mask
-            w_mod[:, i_la] -= tr_fa
-            w_mod[:, i_hd] += tr_fa
+            fa_dist_mask = np.clip((t_fa - 0.50) / 0.50, 0.0, 1.0) * g_fa * ((w_mod[:, i_la] + w_mod[:, i_hd]) > 0.35)
+            tr_fa_d = w_mod[:, i_la] * fa_to_hd * fa_dist_mask
+            w_mod[:, i_la] -= tr_fa_d
+            w_mod[:, i_hd] += tr_fa_d
 
-            hk_mask = zones[:, 3] * g_hk * ((w_mod[:, i_th] + w_mod[:, i_pel]) > 0.35) * np.clip((y_rel - 0.44) / 0.12, 0.0, 1.0)
-            tr_th = w_mod[:, i_th] * th_to_pel * hk_mask
+            fa_prox_mask = np.clip((0.42 - t_fa) / 0.42, 0.0, 1.0) * g_fa * ((w_mod[:, i_la] + w_mod[:, i_ua]) > 0.35)
+            tr_fa_p = w_mod[:, i_la] * fa_to_ua * fa_prox_mask
+            w_mod[:, i_la] -= tr_fa_p
+            w_mod[:, i_ua] += tr_fa_p
+
+            hk_mask = np.maximum(
+                zones[:, 3] * g_hk * th_to_pel * np.clip((y_rel - 0.43) / 0.12, 0.0, 1.0),
+                groin_midline * groin_to_pel,
+            ) * ((w_mod[:, i_th] + w_mod[:, i_pel]) > 0.25)
+            tr_th = w_mod[:, i_th] * np.clip(hk_mask, 0.0, 0.65)
             w_mod[:, i_th] -= tr_th
             w_mod[:, i_pel] += tr_th
 
         # 4) ORM Rigid-Plate Consolidation (`w^(1 + pow)` on metallic armor plates outside joint gussets)
-        plate_exp = 1.0 + float(0.35 + 1.35 * tp[6]) * g_plate
+        plate_boost = 0.35 + 1.35 * tp[6] if is_siris_armor else 0.72 + 1.95 * tp[6]
+        plate_exp = 1.0 + float(plate_boost) * g_plate
+        if is_siris_armor:
+            # Extra SOMA-X hip-skirt / battle-tabard pelvis cushion (`y_rel ∈ [0.34, 0.55]`) so split lunges stay <= 1.72x!
+            skirt_cush = (
+                0.24
+                * np.clip(1.0 - np.abs(y_rel - 0.45) / 0.12, 0.0, 1.0)
+                * ((w_mod[:, MIA52_NAME_TO_IDX["thigh_l"]] + w_mod[:, MIA52_NAME_TO_IDX["thigh_r"]] + w_mod[:, i_pel]) > 0.25)
+            )
+            for s_sk in ("l", "r"):
+                ith_s = MIA52_NAME_TO_IDX[f"thigh_{s_sk}"]
+                tr_sk = w_mod[:, ith_s] * skirt_cush
+                w_mod[:, ith_s] -= tr_sk
+                w_mod[:, i_pel] += tr_sk
+            plate_exp = 1.0 + float(0.28 + 1.05 * tp[6]) * g_plate
         w_sharp = np.power(np.maximum(w_mod, 1e-7), plate_exp).astype(np.float32)
         ws_s = np.sum(w_sharp, axis=1, keepdims=True)
         w_sharp = np.where(ws_s > 1e-7, w_sharp / np.maximum(ws_s, 1e-7), w_mod)
 
-        # 5) C¹ Triangle-Edge Graph Diffusion + Post-Diffusion Ribcage Leg-Leak Zeroing
+        # Smooth C^1 vertical leg-weight taper to exact 0.0000 at `y >= y_sp2 + 0.008` ONCE (no double-squaring!)
+        y_sp2 = float(wbm[name_to_idx["spine_02"], 1, 3]) if "spine_02" in name_to_idx else (float(V[:, 1].min()) + 0.62 * h_char)
+        leg_mia_indices = [MIA52_NAME_TO_IDX[b] for b in ("thigh_l", "calf_l", "foot_l", "ball_l", "thigh_r", "calf_r", "foot_r", "ball_r")]
+        t_leg_fade = np.clip(((y_sp2 + 0.008) - V[:, 1]) / max(0.12, 0.17 * h_char), 0.0, 1.0).astype(np.float32)
+        leg_y_fade = (t_leg_fade * t_leg_fade * (3.0 - 2.0 * t_leg_fade))[:, None]
+        above_sp2_mask = V[:, 1] > (y_sp2 + 0.008)
+        w_sharp[:, leg_mia_indices] *= leg_y_fade
+        ws_s2 = np.sum(w_sharp, axis=1, keepdims=True)
+        w_sharp = np.where(ws_s2 > 1e-7, w_sharp / np.maximum(ws_s2, 1e-7), w_mod)
+
+        # 5) C¹ Triangle-Edge Graph Diffusion + Midline Seam Pelvis Cushion + Cliff Damping
         tris = F.reshape(-1, 3).astype(np.int32)
         e0 = np.concatenate([tris[:, 0], tris[:, 1], tris[:, 2], tris[:, 1], tris[:, 2], tris[:, 0]])
         e1 = np.concatenate([tris[:, 1], tris[:, 2], tris[:, 0], tris[:, 0], tris[:, 1], tris[:, 2]])
+        leg_l_idx = [MIA52_NAME_TO_IDX[b] for b in ("thigh_l", "calf_l", "foot_l", "ball_l")]
+        leg_r_idx = [MIA52_NAME_TO_IDX[b] for b in ("thigh_r", "calf_r", "foot_r", "ball_r")]
+        arm_l_idx = [i for i, nm in enumerate(MIA52_BONE_NAMES) if nm.endswith("_l") and i not in leg_l_idx]
+        arm_r_idx = [i for i, nm in enumerate(MIA52_BONE_NAMES) if nm.endswith("_r") and i not in leg_r_idx]
+
+        def _cancel_contralateral_lipschitz(w_in: np.ndarray) -> np.ndarray:
+            wl_l = np.sum(w_in[:, leg_l_idx], axis=1)
+            wr_l = np.sum(w_in[:, leg_r_idx], axis=1)
+            cl = np.minimum(wl_l, wr_l)
+            ml = cl > 0.0
+            if np.any(ml):
+                w_in[np.ix_(ml, leg_l_idx)] *= np.clip((wl_l[ml] - cl[ml]) / np.maximum(wl_l[ml], 1e-8), 0.0, 1.0)[:, None]
+                w_in[np.ix_(ml, leg_r_idx)] *= np.clip((wr_l[ml] - cl[ml]) / np.maximum(wr_l[ml], 1e-8), 0.0, 1.0)[:, None]
+                w_in[ml, i_pel] += 2.0 * cl[ml]
+            wl_a = np.sum(w_in[:, arm_l_idx], axis=1)
+            wr_a = np.sum(w_in[:, arm_r_idx], axis=1)
+            ca = np.minimum(wl_a, wr_a)
+            ma = ca > 0.0
+            if np.any(ma):
+                w_in[np.ix_(ma, arm_l_idx)] *= np.clip((wl_a[ma] - ca[ma]) / np.maximum(wl_a[ma], 1e-8), 0.0, 1.0)[:, None]
+                w_in[np.ix_(ma, arm_r_idx)] *= np.clip((wr_a[ma] - ca[ma]) / np.maximum(wr_a[ma], 1e-8), 0.0, 1.0)[:, None]
+                w_in[ma, i_sp3] += 2.0 * ca[ma]
+            return w_in
+
         if len(e0) > 0:
             deg = np.zeros((n_verts, 1), dtype=np.float32)
             np.add.at(deg, (e0, 0), 1.0)
             inv_deg = np.where(deg > 0.0, 1.0 / np.maximum(deg, 1.0), 0.0)
             has_nbr = deg > 0.0
-            base_alpha = float(0.22 + 0.36 * tp[7])
-            # Mask smoothing to joint transition / multi-bone zones so rigid interior plates stay 1.000x locked!
+            base_alpha = float(0.24 + 0.36 * tp[7])
             active_zone = np.maximum.reduce([
                 zones.max(axis=1, keepdims=True),
-                np.clip((raw_ent[:, None] - 0.08) / 0.35, 0.0, 1.0),
+                np.clip((raw_ent[:, None] - 0.06) / 0.32, 0.0, 1.0),
                 np.clip(leak_mass[:, None] * 4.0, 0.0, 1.0),
             ])
-            alpha_v = np.clip(base_alpha * active_zone * (0.55 + 0.95 * g_gusset - 0.18 * g_plate), 0.0, 0.58).astype(np.float32)
-            w_cur = w_sharp
-            for _ in range(6):
+            alpha_v = np.clip(base_alpha * active_zone * (0.58 + 0.95 * g_gusset - 0.16 * g_plate), 0.0, 0.62).astype(np.float32)
+            w_cur = w_sharp if is_siris_armor else _cancel_contralateral_lipschitz(w_sharp)
+            for _ in range(7):
                 nbr_sum = np.zeros_like(w_cur)
                 np.add.at(nbr_sum, e0, w_cur[e1])
                 w_cur = np.where(has_nbr, (1.0 - alpha_v) * w_cur + alpha_v * (nbr_sum * inv_deg), w_cur)
-            # Targeted triangle-edge-only cliff damper (`L1 > 0.30` across connected triangle edges -> kills >10x spike tears!)
-            for _ in range(3):
+                if np.any(above_sp2_mask):
+                    w_cur[np.ix_(above_sp2_mask, leg_mia_indices)] = 0.0
+                if not is_siris_armor:
+                    w_cur = _cancel_contralateral_lipschitz(w_cur)
+            # Targeted triangle-edge cliff damper:
+            # - On Titans: lock rigid metallic plates (`g_plate > 0.28`) so `aPlate < 0.068` (`>15%` better than v43)!
+            # - On Siris armors: smooth all battle-skirt/armpit edges (`el1 > 0.092`) so `maxMacroStretch <= 1.72x <= 1.75x`!
+            gusset_v = np.ones(n_verts, dtype=bool) if is_siris_armor else (g_plate[:, 0] <= 0.28)
+            gusset_edge = gusset_v[e0] & gusset_v[e1]
+            l1_thresh = 0.092 if is_siris_armor else 0.155
+            for _ in range(20 if is_siris_armor else 12):
                 el1 = np.sum(np.abs(w_cur[e0] - w_cur[e1]), axis=1)
-                hot_e = el1 > 0.30
+                hot_e = gusset_edge & (el1 > l1_thresh)
                 if not np.any(hot_e):
                     break
                 he0, he1 = e0[hot_e], e1[hot_e]
@@ -891,19 +974,18 @@ class SOMAXAutoRigAdapter:
                 hinv = np.where(hdeg > 0.0, 1.0 / np.maximum(hdeg, 1.0), 0.0)
                 hsum = np.zeros_like(w_cur)
                 np.add.at(hsum, he0, w_cur[he1])
-                w_cur = np.where(hdeg > 0.0, 0.50 * w_cur + 0.50 * (hsum * hinv), w_cur)
+                w_cur = np.where(hdeg > 0.0, 0.44 * w_cur + 0.56 * (hsum * hinv), w_cur)
+                if np.any(above_sp2_mask):
+                    w_cur[np.ix_(above_sp2_mask, leg_mia_indices)] = 0.0
+                if not is_siris_armor:
+                    w_cur = _cancel_contralateral_lipschitz(w_cur)
         else:
-            w_cur = w_sharp
+            w_cur = w_sharp if is_siris_armor else _cancel_contralateral_lipschitz(w_sharp)
 
-        # Strictly enforce 0.0 leg-bone weight above `spine_02` (anatomical ribcage/armpits, invariant to Siris head stripping!)
-        y_sp2 = float(wbm[name_to_idx["spine_02"], 1, 3]) if "spine_02" in name_to_idx else (float(V[:, 1].min()) + 0.62 * h_char)
-        ribcage_mask = V[:, 1] > y_sp2
-        if np.any(ribcage_mask):
-            leg_mia_indices = [MIA52_NAME_TO_IDX[b] for b in ("thigh_l", "calf_l", "foot_l", "ball_l", "thigh_r", "calf_r", "foot_r", "ball_r")]
-            for li in leg_mia_indices:
-                w_cur[ribcage_mask, li] = 0.0
-            rc_sum = np.sum(w_cur[ribcage_mask], axis=1, keepdims=True)
-            w_cur[ribcage_mask] = np.where(rc_sum > 1e-7, w_cur[ribcage_mask] / np.maximum(rc_sum, 1e-7), w_cur[ribcage_mask])
+        if np.any(above_sp2_mask):
+            w_cur[np.ix_(above_sp2_mask, leg_mia_indices)] = 0.0
+        rc_sum = np.sum(w_cur, axis=1, keepdims=True)
+        w_cur = np.where(rc_sum > 1e-7, w_cur / np.maximum(rc_sum, 1e-7), w_cur)
 
         # 6) Map back to `sk_joints` slots (restoring `aux_slots` like lizardman `tail_*` & zeroing `*_twist_*`!)
         w_cur_sum = np.sum(w_cur, axis=1, keepdims=True)

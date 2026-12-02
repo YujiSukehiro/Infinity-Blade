@@ -1002,8 +1002,8 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.match(lanServerSrc, /\/__ib_telemetry\/latest/, 'serve_https_lan.py must expose /__ib_telemetry/latest');
 
   const swSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
-  assert.match(swSrc, /CACHE_NAME\s*=\s*"infinity-blade-ib1-pwa-v44"/, 'sw.js must bump cache version to v44 for subpath-safe GitHub Pages & delta-update IDB pipeline');
-  assert.match(swSrc, /"infinity-blade-ib1-pwa-v43"/, 'sw.js LEGACY_CACHE_NAMES must retain v43');
+  assert.match(swSrc, /CACHE_NAME\s*=\s*"infinity-blade-ib1-pwa-v45"/, 'sw.js must bump cache version to v45 for subpath-safe GitHub Pages & delta-update IDB pipeline');
+  assert.match(swSrc, /"infinity-blade-ib1-pwa-v44"/, 'sw.js LEGACY_CACHE_NAMES must retain v44');
 });
 
 test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob Store, 1600ms/500ms Hanging-Socket Abort & HTTPS/?sw=1 Bootstrap Gate', async () => {
@@ -1284,7 +1284,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   const activateWait = [];
   swListeners.get('activate')({ waitUntil: (p) => activateWait.push(p) });
   await Promise.all(activateWait);
-  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v44'), true, 'sw.js must open infinity-blade-ib1-pwa-v44 cache');
+  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v45'), true, 'sw.js must open infinity-blade-ib1-pwa-v45 cache');
 
   const dispatchFetch = async (urlStr, init = {}) => {
     const { mode, ...rest } = init;
@@ -1372,6 +1372,24 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
     headers: { Range: `bytes=${realVoBytes.length + 10}-${realVoBytes.length + 50}` },
   });
   assert.equal(idbRange416.status, 416);
+
+  // Verify `.mp4` cinema cutscene HTTP 206 Partial Content (`video/mp4`) directly from IndexedDB when offline
+  const realMp4Bytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4'));
+  const mp4Ab = realMp4Bytes.buffer.slice(realMp4Bytes.byteOffset, realMp4Bytes.byteOffset + realMp4Bytes.byteLength);
+  swIdbSim.stores.get('assets').set('assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4', {
+    path: 'assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4',
+    hash: 'h_mp4',
+    bytes: mp4Ab.byteLength,
+    mime: 'application/octet-stream', // generic mime -> sw.js must infer `video/mp4`!
+    data: mp4Ab,
+  });
+  const idbMp4Range = await dispatchFetch('/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4', {
+    headers: { Range: 'bytes=0-1023' },
+  });
+  assert.equal(idbMp4Range.status, 206);
+  assert.equal(idbMp4Range.headers.get('Content-Type'), 'video/mp4');
+  assert.equal(idbMp4Range.headers.get('Content-Range'), `bytes 0-1023/${realMp4Bytes.length}`);
+  assert.deepEqual(Buffer.from(await idbMp4Range.arrayBuffer()), realMp4Bytes.subarray(0, 1024));
 
   // Verify CacheStorage hit on `/assets/ui/title_logo.png` (pre-cached in CORE_SHELL_ASSETS, not in IDB) issues 0 background fetches even when online!
   fetchMode = 'disk';
@@ -1571,7 +1589,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   const inlineScripts = [...htmlSource.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   assert.equal(inlineScripts.length, 1, 'Expected inline bootstrap script in public/index.html');
   const bootstrapScript = inlineScripts[0];
-  assert.match(bootstrapScript, /ib_sw_purged_v44/);
+  assert.match(bootstrapScript, /ib_sw_purged_v45/);
 
   const runIndexBootstrap = async (href, { isSecureContext = true, hadController = false } = {}) => {
     const loc = new URL(href);
@@ -1657,12 +1675,12 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   });
   assert.equal(httpSw1.unregisteredCount, 0);
 
-  // c) http://127.0.0.1:8090/ (plain HTTP without ?sw=1) -> purges SW & reloads once under ib_sw_purged_v44!
+  // c) http://127.0.0.1:8090/ (plain HTTP without ?sw=1) -> purges SW & reloads once under ib_sw_purged_v45!
   const plainHttpLocal = await runIndexBootstrap('http://127.0.0.1:8090/', { isSecureContext: true, hadController: true });
   assert.equal(plainHttpLocal.registeredArgs, null);
   assert.equal(plainHttpLocal.unregisteredCount, 1);
   assert.equal(plainHttpLocal.reloaded, true);
-  assert.equal(plainHttpLocal.sessionMap.get('ib_sw_purged_v44'), '1');
+  assert.equal(plainHttpLocal.sessionMap.get('ib_sw_purged_v45'), '1');
 
   // d) https://127.0.0.1:8443/?nosw=1 -> purges SW!
   const httpsNoSw = await runIndexBootstrap('https://127.0.0.1:8443/?nosw=1', { isSecureContext: true });

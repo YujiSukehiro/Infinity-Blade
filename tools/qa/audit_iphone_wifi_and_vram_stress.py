@@ -400,17 +400,17 @@ def main() -> int:
             }
             report["gate1_httpsServiceWorkerAndInstall"] = gate1
             print(
-                f"[Gate 1/5] HTTPS sw.js v44 controller={sw_info.get('hasController')} "
+                f"[Gate 1/5] HTTPS sw.js v45 controller={sw_info.get('hasController')} "
                 f"caches={sw_info.get('cacheKeys')} installed={install_status.get('installedFiles')}/"
                 f"{install_status.get('totalFiles')} ({total_mib} MiB) in {install_sec}s "
                 f"pinnedBlobCount={install_status.get('pinnedBlobCount')}",
                 flush=True,
             )
 
-            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v44" not in (sw_info.get("cacheKeys") or []):
-                failures.append(f"Gate 1 failed: expected active sw.js v44 controller & cache: {sw_info}")
+            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v45" not in (sw_info.get("cacheKeys") or []):
+                failures.append(f"Gate 1 failed: expected active sw.js v45 controller & cache: {sw_info}")
             if (
-                expected_total_files != 613
+                expected_total_files != 631
                 or not install_status.get("isFullyInstalled")
                 or install_status.get("installedFiles") != expected_total_files
                 or install_status.get("totalFiles") != expected_total_files
@@ -419,7 +419,7 @@ def main() -> int:
                 or install_status.get("pinnedBlobCount") != 0
             ):
                 failures.append(
-                    f"Gate 1 failed: expected 613/613 ({expected_total_mib} MiB), "
+                    f"Gate 1 failed: expected 631/631 ({expected_total_mib} MiB), "
                     f"swControlled=True, pinnedBlobCount=0: {install_status}"
                 )
 
@@ -1407,7 +1407,7 @@ def main() -> int:
             )
             reload_and_story_sec = round(time.perf_counter() - t_blackhole0, 3)
 
-            # Verify HTTP 206 Partial Content .m4a slicing & WebAudio decode purely from sw.js + IndexedDB while blackhole stalls!
+            # Verify HTTP 206 Partial Content .m4a & .mp4 slicing & WebAudio decode purely from sw.js + IndexedDB while blackhole stalls!
             blackhole_audio = page.evaluate(
                 """async () => {
                   const g = window.__IB_GAME__;
@@ -1415,12 +1415,20 @@ def main() -> int:
                     headers: { Range: 'bytes=0-4095' },
                   });
                   const rangeSliceBytes = (await rangeResp.arrayBuffer()).byteLength;
+                  const mp4RangeResp = await fetch('assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4', {
+                    headers: { Range: 'bytes=0-4095' },
+                  });
+                  const mp4SliceBytes = (await mp4RangeResp.arrayBuffer()).byteLength;
                   const voBuf = await g.audio._loadBuffer('assets/audio/vo/vo_01_prologue_challenge.m4a');
                   const musBuf = await g.audio._loadBuffer('assets/audio/music/track_11.m4a');
                   return {
                     rangeStatus: rangeResp.status,
                     contentRange: rangeResp.headers.get('Content-Range'),
                     rangeSliceBytes,
+                    mp4RangeStatus: mp4RangeResp.status,
+                    mp4ContentType: mp4RangeResp.headers.get('Content-Type'),
+                    mp4SliceBytes,
+                    sharedRetargetFallbackCount: g.renderer?.sharedRetargetFallbackCount ?? -1,
                     voDecodedSec: voBuf ? Number(voBuf.duration.toFixed(2)) : 0,
                     musicDecodedSec: musBuf ? Number(musBuf.duration.toFixed(2)) : 0,
                   };
@@ -1439,7 +1447,9 @@ def main() -> int:
             print(
                 f"[Gate 5/5] 30s Blackhole TLS Reload -> Title -> NODE_01 Story finished in {reload_and_story_sec}s (< 3.0s)! "
                 f"stalledSocketsAccepted={blackhole_srv.accepted_connections}, "
-                f"audio206={blackhole_audio['rangeStatus']} (VO={blackhole_audio['voDecodedSec']}s, Music={blackhole_audio['musicDecodedSec']}s), "
+                f"audio206={blackhole_audio['rangeStatus']} mp4_206={blackhole_audio['mp4RangeStatus']} "
+                f"sharedFallback={blackhole_audio['sharedRetargetFallbackCount']} "
+                f"(VO={blackhole_audio['voDecodedSec']}s, Music={blackhole_audio['musicDecodedSec']}s), "
                 f"nonBlack={blackhole_story['nonBlackPixelRatio']}",
                 flush=True,
             )
@@ -1460,10 +1470,14 @@ def main() -> int:
             if (
                 blackhole_audio.get("rangeStatus") != 206
                 or blackhole_audio.get("rangeSliceBytes") != 4096
+                or blackhole_audio.get("mp4RangeStatus") != 206
+                or blackhole_audio.get("mp4ContentType") != "video/mp4"
+                or blackhole_audio.get("mp4SliceBytes") != 4096
+                or blackhole_audio.get("sharedRetargetFallbackCount") != 0
                 or blackhole_audio.get("voDecodedSec", 0) <= 0
                 or blackhole_audio.get("musicDecodedSec", 0) <= 0
             ):
-                failures.append(f"Gate 5 blackhole 206 Range or WebAudio decode failed: {blackhole_audio}")
+                failures.append(f"Gate 5 blackhole 206 Range / MP4 / native-anim / WebAudio decode failed: {blackhole_audio}")
 
             real_errors = [
                 e
@@ -1523,7 +1537,7 @@ def main() -> int:
             print(f"  FAIL: {f}", flush=True)
         return 1
     print(
-        "  ALL 5 GATES PASSED: HTTPS sw.js v44 (613/613, 0 Blobs), <=135 MB VRAM Budget, "
+        "  ALL 5 GATES PASSED: HTTPS sw.js v45 (631/631, 0 Blobs), <=135 MB VRAM Budget, "
         "Live Portrait<->Landscape Thrash, Forced WEBGL_lose_context Recovery & <3.0s 30s-Blackhole Reload!",
         flush=True,
     )

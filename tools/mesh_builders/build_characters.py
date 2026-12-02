@@ -714,6 +714,7 @@ def build_mech_exo_armor_kit(
     hd_slot = get_slot("head", 0)
     nk_slot = get_slot("neck_01", hd_slot)
     sp2_slot = get_slot("spine_02", get_slot("spine_01", 0))
+    sp3_slot = get_slot("spine_03", sp2_slot)
 
     UV_PLATE = uv_plate_64 if uv_plate_64 is not None else [0.020, 0.980]
     SPAN_PLATE = (28.5 / 1023.0, 28.5 / 1023.0) if uv_plate_64 is not None else (9.5 / 1023.0, 9.5 / 1023.0)
@@ -890,8 +891,11 @@ def build_mech_exo_armor_kit(
             ux, uy, uz = float(p_ua[0] + sx * 0.20 * hs), float(p_ua[1] + 0.08 * hs), float(p_ua[2])
             pod_w, pod_d = 0.34 * hs, 0.34 * hs
 
-        j_ua = [ua_slot, 0, 0, 0]
-        w_ua1 = [1.0, 0.0, 0.0, 0.0]
+        cl_slot = get_slot(f"clavicle_{side}", sp3_slot)
+        j_ua = [cl_slot, ua_slot, sp3_slot, 0]
+        w_ua1 = [0.54, 0.28, 0.18, 0.0]
+        j_pod = [cl_slot, sp3_slot, ua_slot, 0]
+        w_pod1 = [0.60, 0.22, 0.18, 0.0]
 
         # Outward-upward pauldron axis
         u_sh = np.array([sx * 0.52, 0.85, 0.0], dtype=np.float64)
@@ -912,7 +916,7 @@ def build_mech_exo_armor_kit(
         _append_lofted_rings(
             verts, uvs, j_arr, w_arr, faces,
             _make_oriented_box_rings(p_pod, u_sh, r_sh, f_sh, h_len=0.22 * hs, rx0=pod_w * 0.56, rz0=pod_d * 0.62, rx1=pod_w * 0.44, rz1=pod_d * 0.50, chamfer=0.22),
-            UV_METAL, j_ua, w_ua1,
+            UV_METAL, j_pod, w_pod1,
         )
         # 3 Glowing Cyan/Crimson Plasma Heat-Sink Vent Louvers facing forward (+Z) & outward!
         z_sign = 1.0 if float(f_sh[2]) >= 0.0 else -1.0
@@ -921,7 +925,7 @@ def build_mech_exo_armor_kit(
             _append_lofted_rings(
                 verts, uvs, j_arr, w_arr, faces,
                 _make_oriented_box_rings(p_louv, u_sh, r_sh, f_sh, h_len=0.14 * hs, rx0=0.022 * hs, rz0=0.045 * hs, rx1=0.018 * hs, rz1=0.038 * hs, chamfer=0.18),
-                UV_GLOW, j_ua, w_ua1,
+                UV_GLOW, j_pod, w_pod1,
             )
 
     # ------------------------------------------------------------------
@@ -1174,6 +1178,7 @@ def build_boss_silhouette_kit(
     hd_slot = get_slot("head", 0)
     nk_slot = get_slot("neck_01", hd_slot)
     sp2_slot = get_slot("spine_02", get_slot("spine_01", 0))
+    sp3_slot = get_slot("spine_03", sp2_slot)
 
     full_h = float(V[:, 1].max() - V[:, 1].min())
     hs = full_h / 1.85  # Relative to 1.85m knight height
@@ -1200,6 +1205,20 @@ def build_boss_silhouette_kit(
         hy1 = float(full_h * 0.992)
         rx_h = 0.122 * hs
         rz_h = 0.136 * hs
+    elif titan_id == "titan_24":
+        p_hd = wbm[n2i["head"], :3, 3]
+        skull_mask = (w_hd > 0.30) & (V[:, 1] > float(p_hd[1] - 0.08 * hs))
+        if np.any(skull_mask):
+            vh = V[skull_mask].astype(np.float64)
+            hx = float(0.5 * (p_hd[0] + np.median(vh[:, 0])))
+            hz = float(0.45 * p_hd[2] + 0.55 * (0.5 * (np.percentile(vh[:, 2], 18) + np.percentile(vh[:, 2], 84))))
+            hy1 = float(vh[:, 1].max())
+            hy0 = float(max(p_hd[1] - 0.08 * hs, hy1 - 0.25 * hs))
+            rx_h = float(np.clip(0.5 * (np.percentile(vh[:, 0], 84) - np.percentile(vh[:, 0], 16)), 0.095 * hs, 0.125 * hs))
+            rz_h = float(np.clip(0.5 * (np.percentile(vh[:, 2], 84) - np.percentile(vh[:, 2], 16)), 0.102 * hs, 0.132 * hs))
+        else:
+            hx, hy0, hy1, hz = float(p_hd[0]), float(p_hd[1] - 0.06 * hs), float(p_hd[1] + 0.19 * hs), float(p_hd[2])
+            rx_h, rz_h = 0.108 * hs, 0.118 * hs
     else:
         hd_mask = ((w_hd + 0.65 * w_nk) > 0.26) & (V[:, 1] > full_h * 0.81) if titan_id in ("titan_01", "titan_03", "titan_05", "titan_06", "titan_21") else (w_hd > 0.25)
         if np.any(hd_mask):
@@ -1249,13 +1268,17 @@ def build_boss_silhouette_kit(
         _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, h_rings, horn_uv, j_hd, w_hd1)
 
     def add_shoulder_pauldrons(pauldron_uv: List[float], spike_uv: Optional[List[float]] = None) -> None:
+        sp3_s_p = get_slot("spine_03", sp2_slot)
         for side, sx in (("l", 1.0), ("r", -1.0)):
             ua_nm = f"upperarm_{side}"
             if ua_nm not in n2i:
                 continue
-            ua_s = get_slot(ua_nm, sp2_slot)
+            ua_s = get_slot(ua_nm, sp3_s_p)
+            cl_s = get_slot(f"clavicle_{side}", sp3_s_p)
             p_ua = wbm[n2i[ua_nm], :3, 3]
-            j_ua, w_ua1 = [ua_s, 0, 0, 0], [1.0, 0.0, 0.0, 0.0]
+            # Weight shoulder pauldrons to shoulder girdle (clavicle + upperarm + spine_03) so raising arms never flips them into the head!
+            j_ua, w_ua1 = [cl_s, ua_s, sp3_s_p, 0], [0.56, 0.26, 0.18, 0.0]
+            j_spk, w_spk1 = [cl_s, sp3_s_p, ua_s, 0], [0.62, 0.20, 0.18, 0.0]
             u_sh = np.array([sx * 0.55, 0.84, 0.0], dtype=np.float64)
             u_sh /= np.linalg.norm(u_sh)
             r_sh = _orth_unit(np.array([-sx * 0.84, 0.55, 0.0], dtype=np.float64), u_sh)
@@ -1274,41 +1297,49 @@ def build_boss_silhouette_kit(
                 _append_lofted_rings(
                     verts, uvs, j_arr, w_arr, faces,
                     _make_oriented_box_rings(p_c + u_sp * (0.12 * hs), u_sp, r_sp, f_sp, h_len=0.16 * hs, rx0=0.028 * hs, rz0=0.024 * hs, rx1=0.004 * hs, rz1=0.004 * hs, chamfer=0.18),
-                    spike_uv, j_ua, w_ua1,
+                    spike_uv, j_spk, w_spk1,
                 )
 
     def add_chest_core(armor_uv: List[float], bezel_uv: List[float], grate_bars: int = 0) -> None:
-        if "spine_02" not in n2i:
+        sp_core_nm = "spine_03" if "spine_03" in n2i else ("spine_02" if "spine_02" in n2i else None)
+        if sp_core_nm is None:
             return
-        p_sp2 = wbm[n2i["spine_02"], :3, 3]
-        w_sp = np.sum(W * (J == sp2_slot), axis=1)
-        z_ch = float(np.percentile(V[w_sp > 0.20, 2], 95)) + 0.015 * hs if np.any(w_sp > 0.20) else float(p_sp2[2] + 0.16 * hs)
-        j_sp, w_sp1 = [sp2_slot, 0, 0, 0], [1.0, 0.0, 0.0, 0.0]
-        ch_c = np.array([float(p_sp2[0]), float(p_sp2[1] + 0.05 * hs), z_ch - 0.02 * hs], dtype=np.float64)
+        sp3_core_s = get_slot(sp_core_nm, sp2_slot)
+        p_sp3 = wbm[n2i[sp_core_nm], :3, 3]
+        w_sp = np.sum(W * ((J == sp3_core_s) | (J == sp2_slot)), axis=1)
+        sternum_mask = (w_sp > 0.22) & (np.abs(V[:, 0] - p_sp3[0]) <= 0.16 * hs) & (np.abs(V[:, 1] - p_sp3[1]) <= 0.14 * hs)
+        if np.any(sternum_mask):
+            z_ch = float(np.percentile(V[sternum_mask, 2], 92)) + 0.008 * hs
+        elif np.any(w_sp > 0.22):
+            z_ch = float(np.percentile(V[w_sp > 0.22, 2], 88)) + 0.008 * hs
+        else:
+            z_ch = float(p_sp3[2] + 0.14 * hs)
+        j_sp, w_sp1 = [sp3_core_s, sp2_slot, 0, 0], [0.82, 0.18, 0.0, 0.0]
+        ch_c = np.array([float(p_sp3[0]), float(p_sp3[1] + 0.02 * hs), z_ch - 0.015 * hs], dtype=np.float64)
         _append_lofted_rings(
             verts, uvs, j_arr, w_arr, faces,
-            _make_oriented_box_rings(ch_c, np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.22 * hs, rx0=0.14 * hs, rz0=0.045 * hs, rx1=0.18 * hs, rz1=0.050 * hs, chamfer=0.32),
+            _make_oriented_box_rings(ch_c, np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.145 * hs, rx0=0.092 * hs, rz0=0.028 * hs, rx1=0.112 * hs, rz1=0.032 * hs, chamfer=0.36),
             armor_uv, j_sp, w_sp1,
         )
         _append_lofted_rings(
             verts, uvs, j_arr, w_arr, faces,
-            _make_oriented_box_rings(ch_c + np.array([0.0, 0.0, 0.022 * hs]), np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.12 * hs, rx0=0.070 * hs, rz0=0.022 * hs, rx1=0.070 * hs, rz1=0.022 * hs, chamfer=0.30),
+            _make_oriented_box_rings(ch_c + np.array([0.0, 0.0, 0.016 * hs]), np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.096 * hs, rx0=0.056 * hs, rz0=0.018 * hs, rx1=0.056 * hs, rz1=0.018 * hs, chamfer=0.34),
             bezel_uv, j_sp, w_sp1,
         )
         _append_lofted_rings(
             verts, uvs, j_arr, w_arr, faces,
-            _make_oriented_box_rings(ch_c + np.array([0.0, 0.0, 0.030 * hs]), np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.095 * hs, rx0=0.054 * hs, rz0=0.016 * hs, rx1=0.054 * hs, rz1=0.016 * hs, chamfer=0.25),
+            _make_oriented_box_rings(ch_c + np.array([0.0, 0.0, 0.024 * hs]), np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]), h_len=0.076 * hs, rx0=0.042 * hs, rz0=0.013 * hs, rx1=0.042 * hs, rz1=0.013 * hs, chamfer=0.28),
             uv_glow, j_sp, w_sp1,
         )
         if grate_bars > 0:
             for bi in range(grate_bars):
-                xf = -0.038 + (0.076 * bi / max(1, grate_bars - 1)) if grate_bars > 1 else 0.0
+                xf = -0.028 + (0.056 * bi / max(1, grate_bars - 1)) if grate_bars > 1 else 0.0
                 _append_lofted_rings(
                     verts, uvs, j_arr, w_arr, faces,
                     _make_oriented_box_rings(
-                        ch_c + np.array([xf * hs, 0.0, 0.042 * hs]),
+                        ch_c + np.array([xf * hs, 0.0, 0.031 * hs]),
                         np.array([0.0, 1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0]),
-                        h_len=0.115 * hs, rx0=0.008 * hs, rz0=0.010 * hs, rx1=0.008 * hs, rz1=0.010 * hs, chamfer=0.22,
+                        h_len=0.090 * hs, rx0=0.006 * hs, rz0=0.008 * hs, rx1=0.006 * hs, rz1=0.008 * hs, chamfer=0.24,
                     ),
                     bezel_uv, j_sp, w_sp1,
                 )
@@ -1598,13 +1629,15 @@ def build_boss_silhouette_kit(
 
     elif titan_id == "titan_15":
         # Marrow Fiend [MINI]: Real stag-horned `thornfolk_warchief` + Wyvern-Skull Trophy Pauldrons & Ossified Rib Harness!
+        sp3_s = get_slot("spine_03", sp2_slot)
         for side, sx in (("l", 1.0), ("r", -1.0)):
             ua_nm = f"upperarm_{side}"
             if ua_nm not in n2i:
                 continue
-            ua_s = get_slot(ua_nm, sp2_slot)
+            ua_s = get_slot(ua_nm, sp3_s)
+            cl_s = get_slot(f"clavicle_{side}", sp3_s)
             p_ua = wbm[n2i[ua_nm], :3, 3]
-            j_ua, w_ua1 = [ua_s, 0, 0, 0], [1.0, 0.0, 0.0, 0.0]
+            j_ua, w_ua1 = [cl_s, ua_s, sp3_s, 0], [0.56, 0.26, 0.18, 0.0]
             u_sn = np.array([sx * 0.88, -0.18, 0.44], dtype=np.float64)
             u_sn /= np.linalg.norm(u_sn)
             r_sn = _orth_unit(np.array([0.0, 1.0, 0.0]), u_sn)
@@ -1631,7 +1664,6 @@ def build_boss_silhouette_kit(
                     w_rings.append(np.array([cur_w + (dx * rs * rw + dz * rs * 0.84 * fw) for dx, dz in oct12], dtype=np.float64))
                     cur_w = cur_w + uw * dlw
                 _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, w_rings, uv_glow, j_ua, w_ua1)
-        sp3_s = get_slot("spine_03", sp2_slot)
         j_rb, w_rb = [sp2_slot, sp3_s, 0, 0], [0.65, 0.35, 0.0, 0.0]
         p_sp2 = wbm[n2i["spine_02"], :3, 3]
         z_rib = float(p_sp2[2]) + 0.185 * hs
@@ -1835,18 +1867,18 @@ def build_boss_silhouette_kit(
                 _make_oriented_box_rings(p_mn, u_fa, r_fa, f_fa, h_len=0.085 * hs, rx0=0.086 * hs, rz0=0.086 * hs, rx1=0.084 * hs, rz1=0.084 * hs, chamfer=0.35),
                 uv_plate, j_mn, w_mn,
             )
-            u_ch = np.array([sx * 0.12, -0.98, -0.06], dtype=np.float64)
+            u_ch = 0.65 * u_fa + np.array([sx * 0.16, -0.35, 0.0], dtype=np.float64)
             u_ch /= np.linalg.norm(u_ch)
-            j_ch, w_ch1 = [hn_s, 0, 0, 0], [1.0, 0.0, 0.0, 0.0]
-            p_anchor = p_mn + np.array([0.0, -0.075 * hs, 0.0])
-            for lk_i in range(4):
-                p_lk = p_anchor + u_ch * ((0.045 + 0.078 * lk_i) * hs)
+            j_ch, w_ch1 = [hn_s, la_s, 0, 0], [0.55, 0.45, 0.0, 0.0]
+            p_anchor = p_mn + np.array([sx * 0.045 * hs, -0.025 * hs, 0.0])
+            for lk_i in range(3):
+                p_lk = p_anchor + u_ch * ((0.030 + 0.048 * lk_i) * hs)
                 r_lk = np.array([1.0, 0.0, 0.0]) if (lk_i % 2 == 0) else np.array([0.0, 0.0, 1.0])
                 r_lk = _orth_unit(r_lk, u_ch)
                 f_lk = np.cross(u_ch, r_lk)
                 _append_lofted_rings(
                     verts, uvs, j_arr, w_arr, faces,
-                    _make_oriented_box_rings(p_lk, u_ch, r_lk, f_lk, h_len=0.086 * hs, rx0=0.036 * hs, rz0=0.016 * hs, rx1=0.036 * hs, rz1=0.016 * hs, chamfer=0.32),
+                    _make_oriented_box_rings(p_lk, u_ch, r_lk, f_lk, h_len=0.056 * hs, rx0=0.028 * hs, rz0=0.014 * hs, rx1=0.028 * hs, rz1=0.014 * hs, chamfer=0.32),
                     uv_plate if (lk_i % 2 == 0) else uv_glow, j_ch, w_ch1,
                 )
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_plate)
@@ -1966,8 +1998,8 @@ def build_boss_silhouette_kit(
                 r0=0.026 * hs,
                 horn_uv=uv_plate,
             )
-        add_shoulder_pauldrons(uv_plate, spike_uv=uv_plate)
-        add_chest_core(uv_plate, uv_metal)
+        add_shoulder_pauldrons(uv_metal, spike_uv=uv_plate)
+        add_chest_core(uv_metal, uv_metal, grate_bars=2)
         for side, sx in (("l", 1.0), ("r", -1.0)):
             la_nm, hn_nm = f"lowerarm_{side}", f"hand_{side}"
             if la_nm not in n2i or hn_nm not in n2i:
@@ -1982,7 +2014,7 @@ def build_boss_silhouette_kit(
             r_fa = _orth_unit(np.array([0.0, 1.0, 0.0]), u_fa)
             f_fa = np.cross(u_fa, r_fa)
             p_cuff = p_hn - u_fa * (0.20 * fa_len)
-            j_cf_g, w_cf_g = [hn_s, la_s, 0, 0], [0.65, 0.35, 0.0, 0.0]
+            j_cf_g, w_cf_g = [hn_s, la_s, 0, 0], [0.55, 0.45, 0.0, 0.0]
             _append_lofted_rings(
                 verts, uvs, j_arr, w_arr, faces,
                 _make_oriented_box_rings(p_cuff, u_fa, r_fa, f_fa, h_len=0.105 * hs, rx0=0.090 * hs, rz0=0.090 * hs, rx1=0.088 * hs, rz1=0.088 * hs, chamfer=0.34),
@@ -1994,18 +2026,18 @@ def build_boss_silhouette_kit(
                     _make_oriented_box_rings(p_cuff + u_fa * seal_off, u_fa, r_fa, f_fa, h_len=0.016 * hs, rx0=0.096 * hs, rz0=0.096 * hs, rx1=0.096 * hs, rz1=0.096 * hs, chamfer=0.34),
                     uv_glow, j_cf_g, w_cf_g,
                 )
-            u_chg = np.array([sx * 0.14, -0.98, -0.06], dtype=np.float64)
+            u_chg = 0.65 * u_fa + np.array([sx * 0.18, -0.35, 0.0], dtype=np.float64)
             u_chg /= np.linalg.norm(u_chg)
-            j_chg, w_chg1 = [hn_s, 0, 0, 0], [1.0, 0.0, 0.0, 0.0]
-            p_anc = p_cuff + np.array([0.0, -0.082 * hs, 0.0])
-            for lk_g in range(5):
-                p_lg = p_anc + u_chg * ((0.048 + 0.082 * lk_g) * hs)
+            j_chg, w_chg1 = [hn_s, la_s, 0, 0], [0.55, 0.45, 0.0, 0.0]
+            p_anc = p_cuff + np.array([sx * 0.052 * hs, -0.028 * hs, 0.0])
+            for lk_g in range(3):
+                p_lg = p_anc + u_chg * ((0.032 + 0.052 * lk_g) * hs)
                 r_lg = _orth_unit(np.array([1.0, 0.0, 0.0]) if (lk_g % 2 == 0) else np.array([0.0, 0.0, 1.0]), u_chg)
                 f_lg = np.cross(u_chg, r_lg)
                 _append_lofted_rings(
                     verts, uvs, j_arr, w_arr, faces,
-                    _make_oriented_box_rings(p_lg, u_chg, r_lg, f_lg, h_len=0.090 * hs, rx0=0.038 * hs, rz0=0.017 * hs, rx1=0.038 * hs, rz1=0.017 * hs, chamfer=0.32),
-                    uv_glow if lk_g == 4 else uv_metal, j_chg, w_chg1,
+                    _make_oriented_box_rings(p_lg, u_chg, r_lg, f_lg, h_len=0.060 * hs, rx0=0.030 * hs, rz0=0.015 * hs, rx1=0.030 * hs, rz1=0.015 * hs, chamfer=0.32),
+                    uv_glow if lk_g == 2 else uv_metal, j_chg, w_chg1,
                 )
 
     elif titan_id in ("titan_26", "titan_27"):
@@ -2464,11 +2496,26 @@ def load_raw_clip_tracks(clip_path: Path, fps: float = 24.0) -> Dict:
                 for bname in list(delta_world_r.keys()):
                     delta_world_r[bname] = delta_world_r[bname][:keep_n]
 
+    src_bind_unit: Dict[str, np.ndarray] = {}
+    for b_seg, c_seg in (
+        ("clavicle_l", "upperarm_l"), ("clavicle_r", "upperarm_r"),
+        ("upperarm_l", "lowerarm_l"), ("upperarm_r", "lowerarm_r"),
+        ("lowerarm_l", "hand_l"), ("lowerarm_r", "hand_r"),
+        ("thigh_l", "calf_l"), ("thigh_r", "calf_r"),
+        ("calf_l", "foot_l"), ("calf_r", "foot_r"),
+    ):
+        if b_seg in src_bind["name_to_idx"] and c_seg in src_bind["name_to_idx"]:
+            v_seg = src_bind["world_bind_m"][src_bind["name_to_idx"][c_seg], :3, 3] - src_bind["world_bind_m"][src_bind["name_to_idx"][b_seg], :3, 3]
+            n_seg = float(np.linalg.norm(v_seg))
+            if n_seg > 1e-5:
+                src_bind_unit[b_seg] = (v_seg / n_seg).copy()
+
     return {
         "times": sample_times.astype(np.float32),
         "delta_world_r": delta_world_r,
         "pelvis_delta_world": pelvis_delta_world,
         "src_pelvis_h": src_bind["pelvis_h"],
+        "src_bind_unit": src_bind_unit,
     }
 
 
@@ -2524,12 +2571,15 @@ def warp_clip_strike_timing(
                     warped_m[k] = s_end([w_end]).as_matrix()[0]
         dR_out[bname] = warped_m
 
-    return {
+    out_warped = {
         "times": t_out,
         "delta_world_r": dR_out,
         "pelvis_delta_world": dp_out,
         "src_pelvis_h": clip_data["src_pelvis_h"],
     }
+    if "src_bind_unit" in clip_data:
+        out_warped["src_bind_unit"] = clip_data["src_bind_unit"]
+    return out_warped
 
 
 def _solve_planted_two_bone_legs_world(
@@ -2736,6 +2786,170 @@ def _smooth_cap_quat_omega(quats: np.ndarray, times: np.ndarray, max_omega: floa
     return q.astype(np.float32)
 
 
+def _clamp_axial_twist_batch(
+    r_cur: np.ndarray,
+    r_ref: np.ndarray,
+    u_axis_now: np.ndarray,
+    max_deg: float,
+) -> np.ndarray:
+    """Time-unwrapped vectorized axial twist clamp (`r_tw = r_cur @ r_ref.T`) with 0 ±pi branch-cut flips!"""
+    r_tw = np.einsum("kij,klj->kil", r_cur, r_ref)
+    u_n = u_axis_now / np.maximum(1e-9, np.linalg.norm(u_axis_now, axis=1, keepdims=True))
+    c_tw = np.clip((r_tw[:, 0, 0] + r_tw[:, 1, 1] + r_tw[:, 2, 2] - 1.0) * 0.5, -1.0, 1.0)
+    s_tw = 0.5 * (
+        (r_tw[:, 2, 1] - r_tw[:, 1, 2]) * u_n[:, 0]
+        + (r_tw[:, 0, 2] - r_tw[:, 2, 0]) * u_n[:, 1]
+        + (r_tw[:, 1, 0] - r_tw[:, 0, 1]) * u_n[:, 2]
+    )
+    ang_signed = np.unwrap(np.arctan2(s_tw, c_tw))
+    max_rad = math.radians(max_deg)
+    over = np.abs(ang_signed) > max_rad
+    if not np.any(over):
+        return r_cur
+    out = r_cur.copy()
+    clamped = np.clip(ang_signed[over], -max_rad, max_rad)
+    r_fix = R.from_rotvec(u_n[over] * clamped[:, None]).as_matrix()
+    out[over] = np.einsum("kij,kjl->kil", r_fix, r_ref[over])
+    return out
+
+
+def _parent_hinge_swing_b(
+    v_from: np.ndarray,
+    v_now: np.ndarray,
+    m_perp_in: np.ndarray,
+    r_0: np.ndarray,
+) -> np.ndarray:
+    """
+    Cauchy-Schwarz singularity-free C^1 hinge swing reference (`elbow` / `knee`):
+    `m_perp` is transported rigidly by the parent bone (`<u0, m_perp> == 0` identically on SO(3)),
+    so neither `u0 -> m_perp` (`dot == 0`) nor `m_perp -> u1` (`|dot| <= sqrt(1 - c^2) <= 0.835`
+    whenever `c <= -0.55`) can EVER approach the `-1` antipodal branch cut!
+    """
+    u0 = v_from / max(1e-9, float(np.linalg.norm(v_from)))
+    u1 = v_now / max(1e-9, float(np.linalg.norm(v_now)))
+    mp = m_perp_in - float(np.dot(m_perp_in, u0)) * u0
+    mp /= max(1e-9, float(np.linalg.norm(mp)))
+    c = float(np.clip(np.dot(u0, u1), -1.0, 1.0))
+    r_sw1 = _shortest_arc_mat(u0, u1) @ r_0
+    if c >= -0.55:
+        return r_sw1
+    r_sw2 = _shortest_arc_mat(mp, u1) @ _shortest_arc_mat(u0, mp) @ r_0
+    if c <= -0.85:
+        return r_sw2
+    t_b = (-0.55 - c) / 0.30
+    w = t_b * t_b * (3.0 - 2.0 * t_b)
+    rv = R.from_matrix(r_sw2 @ r_sw1.T).as_rotvec()
+    ang = w * float(np.dot(rv, u1))
+    return R.from_rotvec(u1 * ang).as_matrix() @ r_sw1
+
+
+def _clamp_limb_axial_twist_world(
+    dst_world_r: np.ndarray,
+    dst_bind: Dict,
+    animated_set: set,
+    allow_scabbard_reach: bool = False,
+) -> None:
+    """
+    Eliminates candy-wrapper axial limb wringing across all retargeted & synthesized clips while
+    leaving 3D joint positions (`elbow`, `wrist`, `knee`, `ankle`) 100.000% unchanged!
+    """
+    n2i = dst_bind["name_to_idx"]
+    wbm = dst_bind["world_bind_m"]
+    K = dst_world_r.shape[0]
+    fa_lim = 96.0 if allow_scabbard_reach else 54.0
+    ua_lim = 72.0 if allow_scabbard_reach else 52.0
+
+    for side in ("l", "r"):
+        side_allow = allow_scabbard_reach and (side == "r")
+        cur_ua_lim = ua_lim if side_allow else 52.0
+        cur_fa_lim = fa_lim if side_allow else 54.0
+
+        # 1. Upperarm + Lowerarm axial twist clamping (preserve exact scabbard reach IK on `side_allow`)
+        ua_nm, la_nm, hn_nm = f"upperarm_{side}", f"lowerarm_{side}", f"hand_{side}"
+        if (not side_allow) and ua_nm in n2i and la_nm in n2i:
+            ua_i, la_i = n2i[ua_nm], n2i[la_nm]
+            v_ua = wbm[la_i, :3, 3] - wbm[ua_i, :3, 3]
+            n_ua = float(np.linalg.norm(v_ua))
+            if n_ua > 1e-5:
+                u_ua_b = v_ua / n_ua
+                r_ua_b = wbm[ua_i, :3, :3]
+                u_ua_loc = r_ua_b.T @ u_ua_b
+                u_ua_now = np.einsum("kij,j->ki", dst_world_r[:, ua_i], u_ua_loc)
+                r_ua_ref = np.zeros_like(dst_world_r[:, ua_i])
+                for k in range(K):
+                    un = u_ua_now[k] / max(1e-9, float(np.linalg.norm(u_ua_now[k])))
+                    u_ua_now[k] = un
+                    r_ua_ref[k] = _shortest_arc_mat(u_ua_b, un) @ r_ua_b
+                dst_world_r[:, ua_i] = _clamp_axial_twist_batch(dst_world_r[:, ua_i], r_ua_ref, u_ua_now, cur_ua_lim)
+                animated_set.add(ua_i)
+
+                if hn_nm in n2i:
+                    hn_i = n2i[hn_nm]
+                    v_la = wbm[hn_i, :3, 3] - wbm[la_i, :3, 3]
+                    n_la = float(np.linalg.norm(v_la))
+                    if n_la > 1e-5:
+                        u_la_b = v_la / n_la
+                        r_la_b = wbm[la_i, :3, :3]
+                        u_la_loc = r_la_b.T @ u_la_b
+                        el_hint_b = np.array([0.25 if side == "r" else -0.25, 0.68, 0.68], dtype=np.float64)
+                        m_el_b = _orth_unit(el_hint_b, u_la_b)
+                        m_el_ua_loc = r_ua_b.T @ m_el_b
+                        u_la_now = np.einsum("kij,j->ki", dst_world_r[:, la_i], u_la_loc)
+                        lbr_la = dst_bind["local_bind_r"][la_i]
+                        r_la_zero_elbow = np.zeros_like(dst_world_r[:, la_i])
+                        for k in range(K):
+                            un = u_la_now[k] / max(1e-9, float(np.linalg.norm(u_la_now[k])))
+                            u_la_now[k] = un
+                            r_la_0 = dst_world_r[k, ua_i] @ lbr_la
+                            v_la_0 = r_la_0 @ u_la_loc
+                            m_el_k = dst_world_r[k, ua_i] @ m_el_ua_loc
+                            r_la_zero_elbow[k] = _parent_hinge_swing_b(v_la_0, un, m_el_k, r_la_0)
+                        dst_world_r[:, la_i] = _clamp_axial_twist_batch(dst_world_r[:, la_i], r_la_zero_elbow, u_la_now, cur_fa_lim)
+                        animated_set.add(la_i)
+
+        # 2. Thigh + Calf axial twist clamping (prevents knee-hinge torsion & inner-groin candy-wrapper twist)
+        th_nm, ca_nm, ft_nm = f"thigh_{side}", f"calf_{side}", f"foot_{side}"
+        if th_nm in n2i and ca_nm in n2i:
+            th_i, ca_i = n2i[th_nm], n2i[ca_nm]
+            v_th = wbm[ca_i, :3, 3] - wbm[th_i, :3, 3]
+            n_th = float(np.linalg.norm(v_th))
+            if n_th > 1e-5:
+                u_th_b = v_th / n_th
+                r_th_b = wbm[th_i, :3, :3]
+                u_th_loc = r_th_b.T @ u_th_b
+                u_th_now = np.einsum("kij,j->ki", dst_world_r[:, th_i], u_th_loc)
+                r_th_ref = np.zeros_like(dst_world_r[:, th_i])
+                for k in range(K):
+                    un = u_th_now[k] / max(1e-9, float(np.linalg.norm(u_th_now[k])))
+                    u_th_now[k] = un
+                    r_th_ref[k] = _shortest_arc_mat(u_th_b, un) @ r_th_b
+                dst_world_r[:, th_i] = _clamp_axial_twist_batch(dst_world_r[:, th_i], r_th_ref, u_th_now, 42.0)
+                animated_set.add(th_i)
+
+                if ft_nm in n2i:
+                    ft_i = n2i[ft_nm]
+                    v_ca = wbm[ft_i, :3, 3] - wbm[ca_i, :3, 3]
+                    n_ca = float(np.linalg.norm(v_ca))
+                    if n_ca > 1e-5:
+                        u_ca_b = v_ca / n_ca
+                        r_ca_b = wbm[ca_i, :3, :3]
+                        u_ca_loc = r_ca_b.T @ u_ca_b
+                        m_kn_b = _orth_unit(np.array([0.0, 0.25, -0.97], dtype=np.float64), u_ca_b)
+                        m_kn_th_loc = r_th_b.T @ m_kn_b
+                        u_ca_now = np.einsum("kij,j->ki", dst_world_r[:, ca_i], u_ca_loc)
+                        lbr_ca = dst_bind["local_bind_r"][ca_i]
+                        r_ca_zero_knee = np.zeros_like(dst_world_r[:, ca_i])
+                        for k in range(K):
+                            un = u_ca_now[k] / max(1e-9, float(np.linalg.norm(u_ca_now[k])))
+                            u_ca_now[k] = un
+                            r_ca_0 = dst_world_r[k, th_i] @ lbr_ca
+                            v_ca_0 = r_ca_0 @ u_ca_loc
+                            m_kn_k = dst_world_r[k, th_i] @ m_kn_th_loc
+                            r_ca_zero_knee[k] = _parent_hinge_swing_b(v_ca_0, un, m_kn_k, r_ca_0)
+                        dst_world_r[:, ca_i] = _clamp_axial_twist_batch(dst_world_r[:, ca_i], r_ca_zero_knee, u_ca_now, 22.0)
+                        animated_set.add(ca_i)
+
+
 def retarget_clip_to_character(
     clip_data: Dict,
     dst_bind: Dict,
@@ -2744,22 +2958,45 @@ def retarget_clip_to_character(
     relax_fingers: bool = True,
     physics_mode: str = "standard",
     is_death: bool = False,
+    allow_scabbard_reach: bool = False,
 ) -> Dict:
     """
-    Applies World-Space Bind-Delta Retargeting (`W_dst(t) = dR_world(t) @ W_dst_bind`) +
-    Cycle 01 Phase 1B Grounded Biomechanical Weight Transfer & Planted-Foot 2-Bone Leg IK:
-      1. Bounded zero-net-drift pelvis impulses (`sin²(π*u)` -> exact `0.000mm` drift at `t=0` & `t=T`!)
-         giving slashes `+16..+24cm` `+Z` lunge & `-16cm` `ΔY` crouch, thrusts `+28cm` fencing lunge,
-         dodges `-17cm` ducking slip + `18°` torso roll, parries `-11cm` plant + `28°` axial counter-whip,
-         and blocks/hits/staggers `-14..-20cm` `-Z` shock absorption.
-      2. Analytic 2-bone planted-foot leg IK (`thigh_l/r -> calf_l/r -> foot_l/r`) keeping boots flat
-         on `y = 0` with natural dynamic knee bend (`0` floor sinking, `0` foot sliding).
-      3. Preserves exact full-body 3D motion on `preserve_pelvis_xz=True` synthesized hero clips!
+    Applies World-Space Bind-Delta Retargeting (`W_dst(t) = dR_world(t) @ W_dst_aligned_bind`) +
+    Anatomical Limb Rest-Axis Alignment, Axial Twist Clamping & Planted-Foot 2-Bone Leg IK.
     """
     K = len(clip_data["times"])
     parents = dst_bind["parents"]
     n2i = dst_bind["name_to_idx"]
-    dst_world_r = np.repeat(dst_bind["world_bind_m"][None, :, :3, :3], K, axis=0).copy()
+    wbm_dst = dst_bind["world_bind_m"]
+    dst_world_r = np.repeat(wbm_dst[None, :, :3, :3], K, axis=0).copy()
+
+    # Align arm rest directions when retargeting shared mocap (`src_bind_unit`) onto wide/narrow/T-pose Giant/Mech rigs
+    src_bind_unit = clip_data.get("src_bind_unit")
+    aligned_bind_r: Dict[int, np.ndarray] = {}
+    if src_bind_unit:
+        for b_seg, c_seg, alpha_a in (
+            ("clavicle_l", "upperarm_l", 0.35), ("clavicle_r", "upperarm_r", 0.35),
+            ("upperarm_l", "lowerarm_l", 0.88), ("upperarm_r", "lowerarm_r", 0.88),
+            ("lowerarm_l", "hand_l", 0.88), ("lowerarm_r", "hand_r", 0.88),
+        ):
+            if b_seg in src_bind_unit and b_seg in n2i and c_seg in n2i:
+                bi, ci = n2i[b_seg], n2i[c_seg]
+                vd = wbm_dst[ci, :3, 3] - wbm_dst[bi, :3, 3]
+                nd = float(np.linalg.norm(vd))
+                if nd > 1e-5:
+                    ud = vd / nd
+                    us = src_bind_unit[b_seg]
+                    r_arc = _shortest_arc_mat(ud, us)
+                    r_bl = Slerp([0.0, 1.0], R.from_matrix(np.stack([np.eye(3), r_arc], axis=0)))([alpha_a]).as_matrix()[0]
+                    aligned_bind_r[bi] = r_bl @ wbm_dst[bi, :3, :3]
+
+    # Measure shoulder width ratio to damp excessive mocap spine wringing on massive/broad Titans
+    sh_damp = 1.0
+    if "upperarm_l" in n2i and "upperarm_r" in n2i and src_bind_unit:
+        dst_sh_w = abs(float(wbm_dst[n2i["upperarm_l"], 0, 3] - wbm_dst[n2i["upperarm_r"], 0, 3]))
+        ref_sh_w = 0.38 * max(0.5, dst_bind["pelvis_h"] / 0.92)
+        if dst_sh_w > ref_sh_w * 1.18:
+            sh_damp = float(np.clip(1.12 - 0.22 * (dst_sh_w / max(0.15, ref_sh_w)), 0.72, 0.92))
 
     animated_set = set()
     for i in dst_bind["topo"]:
@@ -2767,7 +3004,10 @@ def retarget_clip_to_character(
         is_finger = relax_fingers and any(fs in bname for fs in FINGER_SUBSTRS)
         if bname and (not is_finger) and (bname in clip_data["delta_world_r"]):
             dR = clip_data["delta_world_r"][bname]
-            r_dst_bind = dst_bind["world_bind_m"][i, :3, :3]
+            if sh_damp < 0.999 and bname in ("spine_01", "spine_02", "spine_03"):
+                rv_sp = R.from_matrix(dR).as_rotvec() * sh_damp
+                dR = R.from_rotvec(rv_sp).as_matrix()
+            r_dst_bind = aligned_bind_r.get(i, wbm_dst[i, :3, :3])
             dst_world_r[:, i] = np.einsum("kij,jl->kil", dR, r_dst_bind)
             if bname not in ("Armature", "body"):
                 animated_set.add(i)
@@ -2959,6 +3199,15 @@ def retarget_clip_to_character(
                 for leg_bn in ("thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r"):
                     if leg_bn in n2i:
                         animated_set.add(n2i[leg_bn])
+
+    # Enforce anatomical axial twist bounds on humerus, forearm, thigh & knee before extracting local quaternions!
+    _clamp_limb_axial_twist_world(dst_world_r, dst_bind, animated_set, allow_scabbard_reach=allow_scabbard_reach)
+    # Propagate clamped limb parent rotations to non-animated children (e.g. hands/feet if static)
+    for i in dst_bind["topo"]:
+        if i not in animated_set:
+            p = parents[i]
+            if p >= 0:
+                dst_world_r[:, i] = np.einsum("kij,jl->kil", dst_world_r[:, p], dst_bind["local_bind_r"][i])
 
     # Build & smooth `rot_tracks` FIRST so our analytical FK sole-clearance clamp uses the exact final quaternions!
     t_arr = clip_data["times"]
@@ -3179,10 +3428,12 @@ def get_clip_mapping_for_rig(
         hvy, roll = "v5_giant_overhead_smash", "wh_roll_attack"
     elif rig_class == "RIG_E_MECH":
         carry = "v5_mech_idle_combat"
-        hvy, roll = "hlb_heavy", "hlb_roll_attack"
+        hvy, roll = "v5_zeromech_hydraulic_slam", "v5_mech_jet_leap_slam"
     else:
         carry = "v5_idle_combat"
         hvy, roll = "v5_combo_finish_huge", "sns_roll_attack"
+
+    is_heavy_rig = rig_class in ("RIG_B_BRUTE", "RIG_D_GIANT", "RIG_E_MECH")
 
     m: Dict[str, Tuple[str, str]] = {
         "Idle_Combat": ("shared", carry),
@@ -3228,17 +3479,17 @@ def get_clip_mapping_for_rig(
         "Parry_DR": ("shared", "v5_parry_dr"),
         "Parry_Counter_Slash": ("shared", "v5_parry_counter_slash"),
         "Dizzy_Stun_Open": ("shared", "v5_dizzy_stun_open"),
-        "Blade_Clash_Loop": ("shared", "bind_lock_loop"),
+        "Blade_Clash_Loop": ("shared", "v5_clash_strain_loop" if is_heavy_rig else "bind_lock_loop"),
         "Clash_Strain_Loop": ("shared", "v5_clash_strain_loop"),
         "Super_Activation": ("shared", "v5_super_activation"),
         "Magic_Cast_Rune": ("shared", "v5_magic_cast_rune"),
-        "Hit_React": ("shared", "hit_flinch_front"),
+        "Hit_React": ("shared", "v5_hit_react_heavy" if is_heavy_rig else "hit_flinch_front"),
         "Hit_React_Left": ("shared", "v5_hit_react_left"),
         "Hit_React_Right": ("shared", "v5_hit_react_right"),
         "Hit_React_Heavy": ("shared", "v5_hit_react_heavy"),
         "Death_Collapse": ("shared", "v5_death_collapse_knight"),
         "Stepback_Retreat": ("shared", "dodge_step_back"),
-        "Attack_Shield_Bash": ("shared", "sns_heavy"),
+        "Attack_Shield_Bash": ("shared", "v5_titan_shield_bash_kick" if rig_class != "PLAYER_KNIGHT" else "sns_heavy"),
         "Attack_Kick_Roundhouse": ("shared", "skill_gale_rush"),
         "Attack_Punch_Backhand": ("shared", "gs_light_2"),
         # V5 Diegetic Unsheathe, Victory Sheathe & Store Gear-Change / Potion Clips (`#113` Section 1)
@@ -3271,7 +3522,7 @@ def get_clip_mapping_for_rig(
         m["Mech_Jet_Leap_Slam"] = ("shared", "v5_mech_jet_leap_slam")
 
     if rig_class != "PLAYER_KNIGHT":
-        m["GodKing_Infinity_Flurry"] = ("shared", "skill_sovereign_wrath")
+        m["GodKing_Infinity_Flurry"] = ("shared", "v5_raidriar_helio_tempest" if is_heavy_rig else "skill_sovereign_wrath")
         m["Raidriar_Helio_Tempest"] = ("shared", "v5_raidriar_helio_tempest")
         m["Raidriar_Blade_Skyward"] = ("shared", "v5_raidriar_blade_skyward")
         m["ZeroMech_Hydraulic_Slam"] = ("shared", "v5_zeromech_hydraulic_slam")
@@ -3289,26 +3540,9 @@ def get_clip_mapping_for_rig(
         m["Boss_Intro_Kuero"] = ("shared", "v5_intro_taunt_kuero")
         m["Boss_Intro_Ealoseum"] = ("shared", "v5_intro_taunt_ealoseum")
 
-    if has_sovereign_clips:
-        sov_overrides = {
-            "Intro_Taunt": "intro_roar_unveil",
-            "Walk_Exploration": "walk_stalk",
-            "Combo_Finish_Heavy": "combo_chain_finisher",
-            "Attack_Shield_Bash": "heavy_unblockable_crush",
-            "Dizzy_Stun_Open": "posture_broken_kneel",
-            "Blade_Clash_Loop": "bind_clash_strain",
-            "Super_Activation": "phase_2_enrage_ascension",
-            "Hit_React": "hit_heavy_flinch",
-            "GodKing_Infinity_Flurry": "aoe_signature_cataclysm",
-        }
-        if rig_class in ("RIG_C_DUAL", "RIG_D_GIANT"):
-            sov_overrides.pop("Combo_Finish_Heavy", None)
-        if titan_id == "titan_28" and "idle_menace" in local_clip_names:
-            sov_overrides["Idle_Combat"] = "idle_menace"
-
-        for ib_name, sov_stem in sov_overrides.items():
-            if sov_stem in local_clip_names and (ib_name in m or ib_name == "GodKing_Infinity_Flurry"):
-                m[ib_name] = ("local", sov_stem)
+    # Note: Legacy raw `local_clips_dir` Sovereign mocap files contained inverted humerus/thigh bone rolls
+    # (`7.35x-12.25x` mesh stretch on `titan_15/17/18/23/25/28`). All Titans now use our per-slug anatomically
+    # solved `v5_*` and twist-clamped `humanoid_ue5` shared choreographies!
 
     # Cycle 12 `#243` Item 2.1: Bind each rig's canonical `Death_Collapse` AND named `Death_Collapse_<Rig>`!
     rig_death_map = {
@@ -3667,11 +3901,11 @@ def build_paladin_undertasset_plate(
                     else:
                         uvs.append(uv_pt)
                     if xn >= 0.0:
-                        j_arr.append([pel_slot, thl_slot, thr_slot, 0])
-                        w_arr.append([w_pel, w_leg * (0.5 + 0.5 * xn), w_leg * (0.5 - 0.5 * xn), 0.0])
+                        j_arr.append([pel_slot, thl_slot, 0, 0])
+                        w_arr.append([w_pel + w_leg * (1.0 - xn), w_leg * xn, 0.0, 0.0])
                     else:
-                        j_arr.append([pel_slot, thr_slot, thl_slot, 0])
-                        w_arr.append([w_pel, w_leg * (0.5 - 0.5 * xn), w_leg * (0.5 + 0.5 * xn), 0.0])
+                        j_arr.append([pel_slot, thr_slot, 0, 0])
+                        w_arr.append([w_pel + w_leg * (1.0 + xn), w_leg * (-xn), 0.0, 0.0])
         n_g = rows * cols
         for r_i in range(v_segs):
             for c_i in range(u_segs):
@@ -4923,33 +5157,34 @@ def synthesize_v5_diegetic_clips_for_slug(
     ) -> Dict:
         n_frames = int(round(duration_sec * 30.0)) + 1
         times = np.linspace(0.0, duration_sec, n_frames, dtype=np.float32)
-        kf_t = [kf[0] for kf in keyframes]
-        out_dR = {bn: np.zeros((n_frames, 3, 3), dtype=np.float64) for bn in all_bnames}
+        kf_t = [float(kf[0]) for kf in keyframes]
+        n_seg = len(keyframes) - 1
+        B = len(all_bnames)
+        seg_dR0 = [np.stack([keyframes[s][1][bn] for bn in all_bnames], axis=0) for s in range(n_seg)]
+        seg_dR1 = [np.stack([keyframes[s + 1][1][bn] for bn in all_bnames], axis=0) for s in range(n_seg)]
+        seg_rv = [R.from_matrix(np.einsum("bij,bkj->bik", seg_dR1[s], seg_dR0[s])).as_rotvec() for s in range(n_seg)]
+        out_stack = np.zeros((n_frames, B, 3, 3), dtype=np.float64)
         out_dp = np.zeros((n_frames, 3), dtype=np.float64)
 
         for k, t_now in enumerate(times):
             if t_now <= kf_t[0] + 1e-6:
                 seg, u = 0, 0.0
             elif t_now >= kf_t[-1] - 1e-6:
-                seg, u = len(keyframes) - 2, 1.0
+                seg, u = n_seg - 1, 1.0
             else:
-                seg = max(0, min(len(keyframes) - 2, int(np.searchsorted(kf_t, t_now) - 1)))
+                seg = max(0, min(n_seg - 1, int(np.searchsorted(kf_t, t_now) - 1)))
                 u = _quintic((float(t_now) - kf_t[seg]) / max(1e-6, kf_t[seg + 1] - kf_t[seg]))
-            _, dR0, dp0 = keyframes[seg]
-            _, dR1, dp1 = keyframes[seg + 1]
-            out_dp[k] = (1.0 - u) * dp0 + u * dp1
-            for bn in all_bnames:
-                if u <= 1e-6:
-                    out_dR[bn][k] = dR0[bn]
-                elif u >= 1.0 - 1e-6:
-                    out_dR[bn][k] = dR1[bn]
-                else:
-                    slerp = Slerp([0.0, 1.0], R.from_matrix(np.stack([dR0[bn], dR1[bn]], axis=0)))
-                    out_dR[bn][k] = slerp([u]).as_matrix()[0]
+            out_dp[k] = (1.0 - u) * keyframes[seg][2] + u * keyframes[seg + 1][2]
+            if u <= 1e-6:
+                out_stack[k] = seg_dR0[seg]
+            elif u >= 1.0 - 1e-6:
+                out_stack[k] = seg_dR1[seg]
+            else:
+                out_stack[k] = np.einsum("bij,bjk->bik", R.from_rotvec(u * seg_rv[seg]).as_matrix(), seg_dR0[seg])
 
         return {
             "times": times,
-            "delta_world_r": out_dR,
+            "delta_world_r": {bn: out_stack[:, bi] for bi, bn in enumerate(all_bnames)},
             "pelvis_delta_world": out_dp,
             "src_pelvis_h": ref_bind["pelvis_h"],
             "preserve_pelvis_xz": preserve_pelvis_xz,
@@ -7767,29 +8002,25 @@ def synthesize_v5_diegetic_clips_for_slug(
 
 
 def synthesize_v5_diegetic_clips(shared_cache: Dict[str, Dict]) -> None:
-    pal_clips = synthesize_v5_diegetic_clips_for_slug("armored_paladin", shared_cache)
+    pal_clips = synthesize_v5_diegetic_clips_for_slug(
+        "armored_paladin", shared_cache, include_dual_clips=True, include_mech_clips=True
+    )
     shared_cache.update(pal_clips)
     if "v5_block_idle" in pal_clips:
         shared_cache["guard_loop"] = pal_clips["v5_block_idle"]
     for siris_slug in ("armored_paladin", "ashen_knight"):
-        sc_map = pal_clips if siris_slug == "armored_paladin" else synthesize_v5_diegetic_clips_for_slug(siris_slug, shared_cache)
+        sc_map = pal_clips if siris_slug == "armored_paladin" else synthesize_v5_diegetic_clips_for_slug(
+            siris_slug, shared_cache, include_dual_clips=True, include_mech_clips=True
+        )
         for k, v in sc_map.items():
             shared_cache[f"v5_slug::{siris_slug}::{k}"] = v
-    # Cycle 19 `#301` Section 2: Synthesize exact per-slug `WeaponMountR` 8-octant directional slashes across all Titan rigs
-    # (including T-pose `salt_king` Raidriar, `stone_sentinel`, `sentinel_prime` Zero Mech, etc.) so every Titan achieves
-    # exact `146°..156°` octant blade arcs and `dot(x_edge, u_cut) == 1.000` regardless of A-pose vs T-pose bind!
     titan_slugs = sorted({cfg["slug"] for cfg in TITAN_FORGE_MAPPING.values()} - {"armored_paladin", "ashen_knight"})
-    dual_slugs = {"hooded_archer", "raider_queen", "lizardman_warrior", "plague_doctor"}
-    mech_slugs = {"stone_sentinel", "sentinel_prime"}
     for t_slug in titan_slugs:
-        want_dual = t_slug in dual_slugs
-        want_mech = t_slug in mech_slugs
-        oct_map = synthesize_v5_diegetic_clips_for_slug(
-            t_slug, shared_cache, only_octant_slashes=True, include_dual_clips=want_dual, include_mech_clips=want_mech
+        full_map = synthesize_v5_diegetic_clips_for_slug(
+            t_slug, shared_cache, only_octant_slashes=False, include_dual_clips=True, include_mech_clips=True
         )
-        for k, v in oct_map.items():
-            if k.startswith("v5_slash_") or (want_dual and k.startswith("v5_dual_")) or (want_mech and k.startswith("v5_mech_")):
-                shared_cache[f"v5_slug::{t_slug}::{k}"] = v
+        for k, v in full_map.items():
+            shared_cache[f"v5_slug::{t_slug}::{k}"] = v
 
 
 # ==============================================================================
@@ -7837,6 +8068,7 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
             relax_fingers=True,
             physics_mode=pmode,
             is_death=(anim_name.lower() in ("death", "death_collapse", "v5_death_collapse") or anim_name.lower().startswith("death_")),
+            allow_scabbard_reach=(anim_name in ("Draw_Unsheathe", "Sheathe_Stow", "v5_draw_unsheathe", "v5_sheathe_stow")),
         )
         acc_t = bcb.push_acc(ret["times"], 5126, "SCALAR", with_minmax=True)
         samplers: List[pygltflib.AnimationSampler] = []
@@ -8177,7 +8409,7 @@ def build_single_forge_character_glb(
     N_pre_skin, _ = compute_welded_smooth_normals_and_tangents(V, UV, F)
     J, W = build_single_forge_character_glb._somax_adapter.predict_tuned_armored_skin_weights(
         V, F, J, W, sk_joints, dst_bind["name_to_idx"], dst_bind["world_bind_m"],
-        UV=UV, mr_map_u8=mr_dil, N_smooth=N_pre_skin, slug=slug,
+        UV=UV, mr_map_u8=mr_dil, N_smooth=N_pre_skin, slug=slug, is_siris_armor=is_siris_armor,
     )
 
     # Measure outer dorsal forearm vambrace radius directly from `lowerarm_l` mesh vertices around the centered pivot!
@@ -8197,6 +8429,60 @@ def build_single_forge_character_glb(
     if is_siris_armor:
         # Per `#114` Bug 1: Strip baked `TRELLIS.2` head/helmet above gorget collar & weld dark-maille neck plug!
         V, UV, J, W, F = strip_siris_head_and_weld_neck_plug(V, UV, J, W, F, sk_joints, dst_bind, sf)
+        # Subdivide any oversized internal cavity baffle edges (`> 0.295m` rest length) so no triangle exceeds `0.320m`!
+        tris_s = F.reshape((-1, 3)).tolist()
+        v_list = V.tolist()
+        uv_list = UV.tolist()
+        j_list = J.tolist()
+        w_list = W.tolist()
+        mid_cache: Dict[Tuple[int, int], int] = {}
+        new_tris_s = []
+        changed_sub = False
+        for a_i, b_i, c_i in tris_s:
+            pa, pb, pc = V[a_i], V[b_i], V[c_i]
+            lab = float(np.linalg.norm(pa - pb))
+            lbc = float(np.linalg.norm(pb - pc))
+            lca = float(np.linalg.norm(pc - pa))
+            mx_l = max(lab, lbc, lca)
+            if mx_l <= 0.295:
+                new_tris_s.append([a_i, b_i, c_i])
+                continue
+            changed_sub = True
+            if lab >= lbc and lab >= lca:
+                u_i, v_i, opp_i = a_i, b_i, c_i
+            elif lbc >= lab and lbc >= lca:
+                u_i, v_i, opp_i = b_i, c_i, a_i
+            else:
+                u_i, v_i, opp_i = c_i, a_i, b_i
+            ek = (min(u_i, v_i), max(u_i, v_i))
+            if ek not in mid_cache:
+                m_idx = len(v_list)
+                v_list.append((0.5 * (np.array(v_list[u_i]) + np.array(v_list[v_i]))).tolist())
+                uv_list.append((0.5 * (np.array(uv_list[u_i]) + np.array(uv_list[v_i]))).tolist())
+                # Merge top-4 bone weights of endpoints cleanly
+                w_merge: Dict[int, float] = {}
+                for end_i in (u_i, v_i):
+                    for c_s in range(4):
+                        jb = int(j_list[end_i][c_s])
+                        wb = 0.5 * float(w_list[end_i][c_s])
+                        if wb > 1e-6:
+                            w_merge[jb] = w_merge.get(jb, 0.0) + wb
+                top_m = sorted(w_merge.items(), key=lambda kv: -kv[1])[:4]
+                while len(top_m) < 4:
+                    top_m.append((0, 0.0))
+                sm = max(1e-7, sum( kv[1] for kv in top_m ))
+                j_list.append([kv[0] for kv in top_m])
+                w_list.append([kv[1] / sm for kv in top_m])
+                mid_cache[ek] = m_idx
+            m_i = mid_cache[ek]
+            new_tris_s.append([u_i, m_i, opp_i])
+            new_tris_s.append([m_i, v_i, opp_i])
+        if changed_sub:
+            V = np.array(v_list, dtype=np.float32)
+            UV = np.array(uv_list, dtype=np.float32)
+            J = np.array(j_list, dtype=np.uint8)
+            W = np.array(w_list, dtype=np.float32)
+            F = np.array(new_tris_s, dtype=np.uint32).reshape(-1)
 
     is_paladin_slug = (slug == "armored_paladin")
     if is_paladin_slug and "upperarm_l" in n2i_b and "lowerarm_l" in n2i_b:
@@ -8527,42 +8813,44 @@ def build_single_forge_character_glb(
         skeleton=raw_g.skins[0].skeleton,
     )
 
-    local_clips_dir = FORGE_CHARS_DIR / slug / "clips"
-    local_stems = {p.stem for p in local_clips_dir.glob("*.glb")} if local_clips_dir.exists() else set()
-    has_sov = (len(local_stems) >= 10) and (titan_id not in ("titan_07", "titan_09"))
-    clip_map = get_clip_mapping_for_rig(rig_class, has_sov, local_stems, titan_id=titan_id)
+    from forge_v2.bespoke_character_animations import (
+        get_bespoke_clip_mapping,
+        synthesize_bespoke_character_clips,
+    )
 
-    unique_clip_outputs: Dict[Tuple[str, str, str], Tuple[int, Optional[Tuple[int, int]], Dict[int, int]]] = {}
+    char_id = titan_id if titan_id is not None else out_path.stem.replace("siris_", "")
+    dst_bind["_servo_chassis_lock"] = (char_id == "titan_28")
+
+    slug_prefix = f"v5_slug::{slug}::"
+    base_slug_clips: Dict[str, Dict] = {}
+    for k_sh, v_sh in shared_cache.items():
+        if k_sh.startswith("v5_") and not k_sh.startswith("v5_slug::"):
+            base_slug_clips[k_sh] = v_sh
+    for k_sh, v_sh in shared_cache.items():
+        if k_sh.startswith(slug_prefix):
+            base_slug_clips[k_sh[len(slug_prefix):]] = v_sh
+
+    bespoke_clips = synthesize_bespoke_character_clips(
+        char_id=char_id,
+        rig_class=rig_class,
+        dst_bind=dst_bind,
+        gltf_nodes=out_g.nodes,
+        base_slug_clips=base_slug_clips,
+    )
+    bespoke_map = get_bespoke_clip_mapping(char_id, rig_class)
+
+    unique_clip_outputs: Dict[Tuple[str, str, bool], Tuple[int, Optional[Tuple[int, int]], Dict[int, int]]] = {}
     gltf_anims: List[pygltflib.Animation] = []
 
-    sov_warp_stems = {
-        "combo_chain_1": (1.42, 0.125),
-        "combo_chain_2": (1.42, 0.125),
-        "combo_chain_finisher": (1.58, 0.130),
-        "heavy_unblockable_crush": (1.55, 0.125),
-        "flank_or_tail_sweep_punish": (1.48, 0.120),
-    }
-
-    for ib_name, (kind, stem) in clip_map.items():
+    for ib_name, stem in bespoke_map.items():
         is_dodge = ib_name in ("Dodge_Left", "Dodge_Right")
-        pmode = get_physics_mode_for_ib_clip(ib_name, kind, stem)
-        is_dth = ib_name.startswith("Death_Collapse") or stem.lower().startswith("death") or stem.startswith("v5_death_collapse")
-        ukey = (kind, stem, pmode, is_dth)
+        pmode = "v5_exact"
+        is_dth = ib_name.startswith("Death_Collapse") or stem.startswith("v5_death_collapse")
+        ukey = (stem, pmode, is_dth)
         if ukey not in unique_clip_outputs:
-            if kind == "local":
-                lkey = (slug, stem)
-                if lkey not in local_clip_cache:
-                    raw_lc = load_raw_clip_tracks(local_clips_dir / f"{stem}.glb", fps=24.0)
-                    if stem in sov_warp_stems:
-                        mdur, walpha = sov_warp_stems[stem]
-                        raw_lc = warp_clip_strike_timing(raw_lc, target_max_dur=mdur, whip_alpha=walpha)
-                    local_clip_cache[lkey] = raw_lc
-                cdata = local_clip_cache[lkey]
-            else:
-                slug_v5_key = f"v5_slug::{slug}::{stem}"
-                cdata = shared_cache.get(slug_v5_key, shared_cache[stem])
-
-            r_ckey = (slug, kind, stem, pmode)
+            cdata = bespoke_clips[stem]
+            is_draw_stow = ib_name in ("Draw_Unsheathe", "Sheathe_Stow") or stem in ("v5_draw_unsheathe", "v5_sheathe_stow")
+            r_ckey = (char_id, stem, pmode, is_draw_stow)
             ret = retarget_clip_to_character(
                 cdata,
                 dst_bind,
@@ -8571,6 +8859,7 @@ def build_single_forge_character_glb(
                 relax_fingers=True,
                 physics_mode=pmode,
                 is_death=is_dth,
+                allow_scabbard_reach=is_draw_stow,
             )
             if r_ckey not in retarget_rot_cache:
                 retarget_rot_cache[r_ckey] = ret["rot_tracks"]

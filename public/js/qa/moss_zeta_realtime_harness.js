@@ -1205,27 +1205,41 @@ export class MossZetaRealtimeHarness {
         break;
       }
       case 'TAP_PROP_3D': {
-        const props = this.game?.sceneActors?.worldProps || [];
+        const props = (this.game?.sceneActors?.worldProps || []).filter(
+          (pr) => !(pr.kind === 'chest' && pr.requiresKey && (this.game?.slot?.keyCount || 0) <= 0)
+        );
         const canvas = this.game?.canvas;
-        if (props.length > 0 && canvas) {
+        const panLayer = this._q('[data-exp-pan-layer]') || canvas;
+        if (props.length > 0 && panLayer) {
           const p = props[0];
           const W = this.game._viewportWidth();
           const H = this.game._viewportHeight();
           const proj = this.game.renderer.camera.projectToViewport(
-            [p.position[0], p.position[1] + 0.35, p.position[2]],
+            [p.position[0], p.position[1] + 0.28, p.position[2]],
             W,
             H
           );
-          if (proj.visible) {
-            const rect = canvas.getBoundingClientRect?.() || { left: 0, top: 0 };
+          if (proj.visible && proj.x >= W * 0.04 && proj.x <= W * 0.96 && proj.y >= H * 0.05 && proj.y <= H * 0.95) {
+            const rect = (canvas || panLayer).getBoundingClientRect?.() || { left: 0, top: 0 };
             const cx = rect.left + proj.x;
             const cy = rect.top + proj.y;
-            canvas.dispatchEvent?.(
+            panLayer.dispatchEvent?.(
               this._makePointerEvent('pointerdown', { clientX: cx, clientY: cy, pointerId: 33, timeStamp: nowMs })
             );
-            canvas.dispatchEvent?.(
+            panLayer.dispatchEvent?.(
               this._makePointerEvent('pointerup', { clientX: cx, clientY: cy, pointerId: 33, timeStamp: nowMs + 10 })
             );
+          } else {
+            const cam = this.game.renderer.camera;
+            const dotRight =
+              (p.position[0] - cam.eye[0]) * cam.camRight[0] +
+              (p.position[2] - cam.eye[2]) * cam.camRight[2];
+            const deltaX = dotRight >= 0 ? 120 : -120;
+            const { x, y } = this._elementCenter(panLayer);
+            panLayer.dispatchEvent?.(
+              this._makePointerEvent('pointerdown', { clientX: x, clientY: y, pointerId: 34, timeStamp: nowMs })
+            );
+            win._state = { el: panLayer, startX: x, endX: x + deltaX, y, pointerId: 34, active: true };
           }
         }
         break;

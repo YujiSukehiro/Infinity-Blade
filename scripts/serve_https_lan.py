@@ -60,7 +60,7 @@ MIME_TYPES: dict[str, str] = {
     ".svg": "image/svg+xml",
     ".ico": "image/x-icon",
     ".m4a": "audio/mp4",
-    ".mp4": "audio/mp4",
+    ".mp4": "video/mp4",
     ".mp3": "audio/mpeg",
     ".wav": "audio/wav",
     ".ogg": "audio/ogg",
@@ -321,7 +321,7 @@ class InfinityBladeRangeHandler(BaseHTTPRequestHandler):
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Access-Control-Allow-Origin", "*")
         ext = target.suffix.lower() if target is not None else ""
-        if ext in (".glb", ".webp", ".png", ".jpg", ".jpeg", ".m4a", ".wav"):
+        if ext in (".glb", ".webp", ".png", ".jpg", ".jpeg", ".m4a", ".mp4", ".wav"):
             self.send_header("Cache-Control", "public, max-age=300, must-revalidate")
         else:
             self.send_header("Cache-Control", "no-cache")

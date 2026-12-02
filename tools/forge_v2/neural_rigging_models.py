@@ -208,6 +208,42 @@ def compute_mia52_hop_matrix() -> np.ndarray:
 MIA52_HOP_MATRIX: np.ndarray = compute_mia52_hop_matrix()
 
 
+def compute_mia52_coblend_allow_matrix() -> np.ndarray:
+    """
+    Computes biomechanical 2-hop co-blend compatibility `[52, 52]` in `{0.0, 1.0}`:
+      - Preserves all `<= 2` ipsilateral kinematic-tree hops (so C¹ armpit/hip/collar gussets stay tear-free)
+      - Strictly forbids contralateral `_l <-> _r` limb co-blending (`thigh_l <-> thigh_r`, etc.)
+      - Strictly forbids finger phalanges <-> `lowerarm_l/r`.
+    """
+    allow = (MIA52_HOP_MATRIX <= 2).astype(np.float32)
+    # Allow anatomical latissimus dorsi / armpit crease co-blending (`upperarm_l/r <-> spine_02`)
+    sp2_i = MIA52_NAME_TO_IDX["spine_02"]
+    for side in ("l", "r"):
+        ua_i = MIA52_NAME_TO_IDX[f"upperarm_{side}"]
+        allow[ua_i, sp2_i] = allow[sp2_i, ua_i] = 1.0
+    n = len(MIA52_BONE_NAMES)
+    for i in range(n):
+        ni = MIA52_BONE_NAMES[i]
+        il, ir = ni.endswith("_l"), ni.endswith("_r")
+        for j in range(n):
+            if i == j:
+                continue
+            nj = MIA52_BONE_NAMES[j]
+            if (il and nj.endswith("_r")) or (ir and nj.endswith("_l")):
+                allow[i, j] = 0.0
+
+    for side in ("l", "r"):
+        la_i = MIA52_NAME_TO_IDX[f"lowerarm_{side}"]
+        for fg in ("thumb", "index", "middle", "ring", "pinky"):
+            for ph in ("01", "02", "03"):
+                fg_i = MIA52_NAME_TO_IDX[f"{fg}_{ph}_{side}"]
+                allow[fg_i, la_i] = allow[la_i, fg_i] = 0.0
+    return allow
+
+
+MIA52_COBLEND_ALLOW: np.ndarray = compute_mia52_coblend_allow_matrix()
+
+
 def latest_hf_snapshot(hub_cache: Path, repo_dir: str) -> Optional[Path]:
     snaps = sorted(glob.glob(str(hub_cache / repo_dir / "snapshots" / "*")))
     for s in reversed(snaps):

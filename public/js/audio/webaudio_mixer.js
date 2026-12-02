@@ -14,6 +14,7 @@ resolveTitanVocalArchetype,
 } from "./combat_vocals.js";
 import {
 BESPOKE_WEAPON_AND_TITAN_FOLEY_CUES,
+EXPRESSIVE_VOICE_PIPELINE_V45,
 NEXTGEN_VOICE_PIPELINE_V44,
 resolveCharacterVocalProfile,
 resolvePlayerWeaponAudio,
@@ -26,6 +27,7 @@ COMBAT_VOCALS_CATALOG,
 COMBAT_VOCAL_COOLDOWNS,
 COMBAT_VOCAL_EVENTS,
 CombatVocalDirector,
+EXPRESSIVE_VOICE_PIPELINE_V45,
 HEAVY_FOLEY_CUES,
 NEXTGEN_VOICE_PIPELINE_V44,
 SIRIS_CUE_POOLS,
@@ -771,7 +773,7 @@ else if (opts.weaponId === "wpn_20") resolvedCue = "lady_finger_clack";
 else if (opts.weaponId === "wpn_35") resolvedCue = "touch_of_death_chime";
 }
 const spec = IB1_SFX_MANIFEST[resolvedCue] || {
-pitchVar: 0.04,
+pitchVar: 0.03,
 priority: 0.80,
 kind: "ui_tap",
 bus: String(resolvedCue).startsWith("ui_") ? "ui" : "combat",
@@ -1154,7 +1156,7 @@ const now = this.ctx.currentTime;
 if (buf) {
 const src = this.ctx.createBufferSource();
 src.buffer = buf;
-src.playbackRate.value = pitchScale;
+src.playbackRate.value = Math.max(0.965, Math.min(1.035, Number(pitchScale || 1.0)));
 src.connect(this.voGain);
 this._activeVoiceSrc = src;
 src.onended = () => {

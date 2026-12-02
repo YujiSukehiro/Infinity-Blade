@@ -33,6 +33,22 @@ sys.path.insert(0, str(WORKSPACE / "tools" / "mesh_builders"))
 
 import build_arenas as ba
 
+ba.MATERIAL_PRESETS["leather_pouch_rich"] = {
+    "tex_set": "mat_aged_leather_mail",
+    "baseColorFactor": [0.68, 0.42, 0.22, 1.0],
+    "metallicFactor": 0.08,
+    "roughnessFactor": 0.56,
+    "uv_scale": 1.45,
+}
+ba.MATERIAL_PRESETS["gold_coin_gleam"] = {
+    "tex_set": "mat_royal_gold_filigree",
+    "baseColorFactor": [1.0, 0.86, 0.44, 1.0],
+    "metallicFactor": 0.96,
+    "roughnessFactor": 0.16,
+    "emissiveFactor": [0.46, 0.32, 0.07],
+    "uv_scale": 0.95,
+}
+
 
 def make_faceted_flask_shell(r_max: float, y_bot: float, y_top: float, n_sides: int = 12) -> trimesh.Trimesh:
     """Lofts a crisp 12-faceted alchemical crystal potion flask body (`y_bot .. y_top`)."""
@@ -59,94 +75,96 @@ def make_faceted_flask_shell(r_max: float, y_bot: float, y_top: float, n_sides: 
 
 def build_upgraded_potion_vial() -> ba.MultiMaterialSceneBuilder:
     b = ba.MultiMaterialSceneBuilder("prop_potion_vial")
-    # Stepped gilded pedestal foot (`y = 0.000..0.048`)
+    # Stepped gilded pedestal foot + subtle diegetic Aegis crystal base glint ring (`y = 0.000..0.056`)
     b.add("royal_gold", [
-        ba.cyl_part(0.132, 0.026, 12, [0.0, 0.013, 0.0]),
-        ba.cyl_part(0.108, 0.024, 12, [0.0, 0.036, 0.0]),
+        ba.cyl_part(0.162, 0.030, 14, [0.0, 0.015, 0.0]),
+        ba.cyl_part(0.132, 0.028, 14, [0.0, 0.042, 0.0]),
     ])
-    # Gleaming 12-faceted ruby healing elixir bulb + clear crystal glass neck & flared lip!
+    b.add("aegis_cyan_glow", ba.torus_part(0.225, 0.009, 24, 6, [0.0, 0.010, 0.0], axis="y"))
+    # Gleaming 12-faceted ruby healing elixir bulb (`1.22x` bolder silhouette for 3D map discovery!) + crystal glass neck
     b.add("potion_ruby_elixir", [
-        make_faceted_flask_shell(0.168, 0.044, 0.376, n_sides=12),
+        make_faceted_flask_shell(0.206, 0.052, 0.445, n_sides=12),
     ])
     b.add("crystal_glass", [
-        ba.cyl_part(0.056, 0.145, 12, [0.0, 0.435, 0.0]),
-        ba.torus_part(0.068, 0.012, 18, 8, [0.0, 0.502, 0.0], axis="y"),
+        ba.cyl_part(0.068, 0.165, 12, [0.0, 0.512, 0.0]),
+        ba.torus_part(0.082, 0.015, 18, 8, [0.0, 0.592, 0.0], axis="y"),
     ])
-    # 6 Effervescent Healing Aegis Micro-Bubbles rising along the upper bulb meniscus & crystal neck!
+    # Effervescent Healing Aegis Micro-Bubbles + subtle floating glint motes around shoulder!
     for bx_p, by_p, bz_p, br_p in [
-        (0.042, 0.395, 0.038, 0.014), (-0.044, 0.415, 0.036, 0.012), (0.036, 0.440, -0.040, 0.011),
-        (-0.038, 0.462, -0.036, 0.010), (0.118, 0.295, 0.095, 0.015), (-0.112, 0.275, 0.102, 0.014),
+        (0.050, 0.465, 0.044, 0.017), (-0.052, 0.490, 0.042, 0.015), (0.042, 0.520, -0.046, 0.014),
+        (-0.044, 0.548, -0.042, 0.013), (0.142, 0.345, 0.114, 0.018), (-0.136, 0.320, 0.122, 0.017),
     ]:
         b.add("aegis_cyan_glow", ba.sphere_part(br_p, 1, [1.0, 1.0, 1.0], [bx_p, by_p, bz_p]))
 
-    # Ornate 4-Strap Filigreed Royal-Gold Alchemical Cage + Equatorial Medallions!
-    b.add("royal_gold", [
-        ba.torus_part(0.173, 0.015, 24, 8, [0.0, 0.212, 0.0], axis="y"),
-        ba.torus_part(0.072, 0.014, 20, 8, [0.0, 0.378, 0.0], axis="y"),
-        ba.torus_part(0.171, 0.013, 24, 8, [0.0, 0.212, 0.0], axis="z"),
-        ba.torus_part(0.171, 0.013, 24, 8, [0.0, 0.212, 0.0], axis="x"),
+    # Ornate 4-Strap Filigreed Brass/Gold Alchemical Cage + Equatorial Medallions!
+    b.add("gold_coin_gleam", [
+        ba.torus_part(0.212, 0.018, 24, 8, [0.0, 0.252, 0.0], axis="y"),
+        ba.torus_part(0.088, 0.016, 20, 8, [0.0, 0.448, 0.0], axis="y"),
+        ba.torus_part(0.210, 0.015, 24, 8, [0.0, 0.252, 0.0], axis="z"),
+        ba.torus_part(0.210, 0.015, 24, 8, [0.0, 0.252, 0.0], axis="x"),
     ])
     for ca_m in (0.0, math.pi * 0.5, math.pi, math.pi * 1.5):
-        b.add("royal_gold", ba.cyl_part(0.028, 0.016, 12, [0.174 * math.cos(ca_m), 0.212, 0.174 * math.sin(ca_m)], axis="z" if abs(math.sin(ca_m)) > 0.5 else "x"))
-        b.add("aegis_cyan_glow", ba.sphere_part(0.014, 1, [1.0, 1.0, 1.0], [0.182 * math.cos(ca_m), 0.212, 0.182 * math.sin(ca_m)]))
+        b.add("gold_coin_gleam", ba.cyl_part(0.034, 0.020, 12, [0.214 * math.cos(ca_m), 0.252, 0.214 * math.sin(ca_m)], axis="z" if abs(math.sin(ca_m)) > 0.5 else "x"))
+        b.add("aegis_cyan_glow", ba.sphere_part(0.017, 1, [1.0, 1.0, 1.0], [0.224 * math.cos(ca_m), 0.252, 0.224 * math.sin(ca_m)]))
 
     # Tapered Natural Cork Stopper + Stamped Golden Wax-Cap Finial!
-    b.add("heavy_wood", ba.frustum_part(0.088, 0.088, 0.106, 0.106, 0.078, [0.0, 0.495, 0.0]))
-    b.add("royal_gold", [
-        ba.cyl_part(0.056, 0.016, 16, [0.0, 0.576, 0.0]),
-        ba.cone_part(0.028, 0.036, 8, [0.0, 0.584, 0.0]),
+    b.add("heavy_wood", ba.frustum_part(0.104, 0.104, 0.124, 0.124, 0.088, [0.0, 0.584, 0.0]))
+    b.add("gold_coin_gleam", [
+        ba.cyl_part(0.066, 0.018, 16, [0.0, 0.676, 0.0]),
+        ba.cone_part(0.034, 0.044, 8, [0.0, 0.686, 0.0]),
     ])
     return ba.ground_builder_to_zero_y(b)
 
 
 def build_upgraded_gold_bag() -> ba.MultiMaterialSceneBuilder:
     b = ba.MultiMaterialSceneBuilder("prop_gold_bag")
-    # Sculpted 12-rib pleated leather/burlap sack body + vertical stitched seam welts!
-    b.add("burlap_canvas", [
-        ba.sphere_part(0.26, 3, [1.14, 0.86, 1.08], [0.0, 0.224, 0.0]),
-        ba.sphere_part(0.17, 2, [1.12, 0.92, 1.04], [0.045, 0.278, 0.035]),
+    # Rich Stitched Leather Treasure Sack (`1.22x` bolder silhouette!) + spilled gleaming 24k coin stacks!
+    b.add("leather_pouch_rich", [
+        ba.sphere_part(0.31, 3, [1.16, 0.88, 1.10], [0.0, 0.268, 0.0]),
+        ba.sphere_part(0.20, 2, [1.14, 0.94, 1.06], [0.052, 0.332, 0.042]),
     ])
     for si_g in range(8):
         sa_g = si_g * math.pi / 4.0
-        b.add("burlap_canvas", ba.sphere_part(0.14, 2, [0.42, 1.18, 0.85], [0.165 * math.cos(sa_g), 0.225, 0.165 * math.sin(sa_g)]))
+        b.add("leather_pouch_rich", ba.sphere_part(0.168, 2, [0.44, 1.20, 0.86], [0.198 * math.cos(sa_g), 0.270, 0.198 * math.sin(sa_g)]))
     for weld_a in (0.0, math.pi):
-        b.add("heavy_wood", ba.torus_part(0.255, 0.009, 24, 6, [0.0, 0.225, 0.0], axis="x" if weld_a == 0.0 else "z"))
+        b.add("royal_gold", ba.torus_part(0.305, 0.011, 24, 6, [0.0, 0.270, 0.0], axis="x" if weld_a == 0.0 else "z"))
 
-    # Cinched Double-Braided Drawstring + 2 Dangling Knotted Cord Tassels!
-    b.add("heavy_wood", [
-        ba.torus_part(0.112, 0.024, 24, 10, [0.0, 0.398, 0.0], axis="y"),
-        ba.torus_part(0.106, 0.018, 24, 10, [0.0, 0.428, 0.0], axis="y"),
-        ba.cyl_part(0.014, 0.135, 10, [0.135, 0.345, 0.065], rot_z=-0.42),
-        ba.cyl_part(0.014, 0.115, 10, [0.118, 0.355, 0.095], rot_x=+0.38),
-        ba.sphere_part(0.022, 1, [1.0, 1.2, 1.0], [0.162, 0.282, 0.065]),
-        ba.sphere_part(0.022, 1, [1.0, 1.2, 1.0], [0.118, 0.298, 0.118]),
+    # Cinched Double-Braided Gilded Drawstring + 2 Dangling Knotted Cord Tassels!
+    b.add("gold_coin_gleam", [
+        ba.torus_part(0.136, 0.028, 24, 10, [0.0, 0.476, 0.0], axis="y"),
+        ba.torus_part(0.128, 0.021, 24, 10, [0.0, 0.512, 0.0], axis="y"),
+        ba.cyl_part(0.016, 0.160, 10, [0.162, 0.412, 0.078], rot_z=-0.42),
+        ba.cyl_part(0.016, 0.138, 10, [0.142, 0.425, 0.114], rot_x=+0.38),
+        ba.sphere_part(0.026, 1, [1.0, 1.2, 1.0], [0.194, 0.338, 0.078]),
+        ba.sphere_part(0.026, 1, [1.0, 1.2, 1.0], [0.142, 0.356, 0.142]),
     ])
 
-    # Ruffled 12-pleat sack neck + overflowing mound of 22 embossed 24k Gold Coins!
-    b.add("burlap_canvas", ba.torus_part(0.118, 0.034, 24, 10, [0.0, 0.468, 0.0], axis="y"))
+    # Ruffled 12-pleat leather sack neck + overflowing mound of 28 embossed 24k Gold Coins!
+    b.add("leather_pouch_rich", ba.torus_part(0.142, 0.040, 24, 10, [0.0, 0.558, 0.0], axis="y"))
     for pleat_i in range(12):
         ca = pleat_i * (math.pi / 6.0)
-        b.add("burlap_canvas", ba.sphere_part(0.046, 2, [1.05, 1.22, 0.68], [math.cos(ca) * 0.108, 0.488, math.sin(ca) * 0.108]))
+        b.add("leather_pouch_rich", ba.sphere_part(0.055, 2, [1.05, 1.24, 0.68], [math.cos(ca) * 0.130, 0.582, math.sin(ca) * 0.130]))
 
-    b.add("royal_gold", ba.sphere_part(0.094, 2, [1.06, 0.46, 1.06], [0.0, 0.474, 0.0]))
+    b.add("gold_coin_gleam", ba.sphere_part(0.116, 2, [1.08, 0.48, 1.08], [0.0, 0.568, 0.0]))
     coin_specs = [
-        # Tilted coins overflowing at the pouch mouth
-        (0.0, 0.508, 0.0, 0.18, 0.08), (0.044, 0.500, 0.030, -0.35, 0.24),
-        (-0.042, 0.500, -0.024, 0.32, -0.22), (0.016, 0.504, -0.044, -0.24, -0.30),
-        (-0.032, 0.496, 0.038, 0.28, 0.32), (0.052, 0.492, -0.012, -0.40, 0.12),
-        # Stacked & spilled coins around the base (`y >= 0.010`)
-        (0.24, 0.012, 0.16, 0.0, 0.0), (0.245, 0.032, 0.155, 0.04, 0.02), (0.238, 0.052, 0.162, -0.03, 0.04),
-        (0.30, 0.012, 0.04, 0.0, 0.0), (0.26, 0.024, 0.09, 0.38, -0.18),
-        (-0.22, 0.012, 0.18, 0.0, 0.0), (-0.225, 0.032, 0.175, 0.02, -0.03),
-        (-0.27, 0.012, 0.08, 0.0, 0.0), (0.06, 0.012, 0.28, 0.0, 0.0), (0.065, 0.032, 0.276, 0.05, 0.0),
-        (0.14, 0.012, -0.22, 0.0, 0.0), (-0.16, 0.012, -0.20, 0.0, 0.0),
-        (0.20, 0.012, 0.24, 0.0, 0.0), (-0.08, 0.012, 0.26, 0.0, 0.0),
-        (0.28, 0.012, -0.10, 0.0, 0.0), (-0.24, 0.012, -0.08, 0.0, 0.0),
+        # Overflowing gleaming coins at the pouch mouth
+        (0.0, 0.610, 0.0, 0.18, 0.08), (0.054, 0.600, 0.036, -0.35, 0.24),
+        (-0.052, 0.600, -0.030, 0.32, -0.22), (0.020, 0.605, -0.054, -0.24, -0.30),
+        (-0.038, 0.595, 0.046, 0.28, 0.32), (0.064, 0.590, -0.015, -0.40, 0.12),
+        # Rich spilled coin stacks & tumbled coins around the base (`y >= 0.012`)
+        (0.28, 0.014, 0.19, 0.0, 0.0), (0.285, 0.036, 0.185, 0.04, 0.02), (0.278, 0.058, 0.192, -0.03, 0.04), (0.282, 0.080, 0.188, 0.02, -0.02),
+        (0.35, 0.014, 0.05, 0.0, 0.0), (0.31, 0.030, 0.11, 0.42, -0.20),
+        (-0.26, 0.014, 0.21, 0.0, 0.0), (-0.265, 0.036, 0.205, 0.02, -0.03), (-0.258, 0.058, 0.212, -0.04, 0.02),
+        (-0.32, 0.014, 0.09, 0.0, 0.0), (0.07, 0.014, 0.33, 0.0, 0.0), (0.075, 0.036, 0.326, 0.05, 0.0), (0.072, 0.058, 0.330, -0.02, 0.04),
+        (0.17, 0.014, -0.26, 0.0, 0.0), (-0.19, 0.014, -0.24, 0.0, 0.0),
+        (0.23, 0.014, 0.28, 0.0, 0.0), (-0.10, 0.014, 0.31, 0.0, 0.0), (-0.14, 0.028, 0.26, -0.36, 0.22),
+        (0.33, 0.014, -0.12, 0.0, 0.0), (-0.29, 0.014, -0.10, 0.0, 0.0),
+        (0.0, 0.014, 0.38, 0.0, 0.0), (-0.21, 0.014, 0.30, 0.0, 0.0),
     ]
     for cx, cy, cz, rx_c, rz_c in coin_specs:
-        b.add("royal_gold", [
-            ba.cyl_part(0.046, 0.016, 20, [cx, cy, cz], rot_x=rx_c, rot_z=rz_c),
-            ba.torus_part(0.044, 0.0045, 18, 6, [cx, cy, cz], axis="y", rot_x=rx_c, rot_z=rz_c),
+        b.add("gold_coin_gleam", [
+            ba.cyl_part(0.054, 0.018, 20, [cx, cy, cz], rot_x=rx_c, rot_z=rz_c),
+            ba.torus_part(0.052, 0.005, 18, 6, [cx, cy, cz], axis="y", rot_x=rx_c, rot_z=rz_c),
         ])
     return ba.ground_builder_to_zero_y(b)
 

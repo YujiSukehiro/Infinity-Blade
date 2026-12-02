@@ -126,6 +126,41 @@ def _anatomical_humerus_swing_mat(
     return _rodrigues_unit(u1, w * math.atan2(s_tw, c_tw)) @ r_sw1
 
 
+def _parent_hinge_swing_mat(
+    v_from: np.ndarray,
+    v_now: np.ndarray,
+    m_perp_in: np.ndarray,
+    r_0: np.ndarray,
+) -> np.ndarray:
+    """
+    Cauchy-Schwarz singularity-free C^1 hinge swing reference (`elbow` / `knee`):
+    `m_perp_in` is transported rigidly by the parent bone (`<u0, mp> == 0` identically on SO(3)),
+    guaranteeing zero antipodal branch-cut singularities across all 360-deg parent orientations!
+    """
+    u0 = v_from / max(1e-9, float(np.linalg.norm(v_from)))
+    u1 = v_now / max(1e-9, float(np.linalg.norm(v_now)))
+    mp = m_perp_in - float(np.dot(m_perp_in, u0)) * u0
+    mp /= max(1e-9, float(np.linalg.norm(mp)))
+    fb_ax = np.cross(u0, mp)
+    c = float(np.clip(np.dot(u0, u1), -1.0, 1.0))
+    r_sw1 = _fast_safe_arc_mat(u0, u1, fb_ax) @ r_0
+    if c >= -0.55:
+        return r_sw1
+    r_sw2 = _fast_safe_arc_mat(mp, u1, fb_ax) @ _fast_safe_arc_mat(u0, mp, fb_ax) @ r_0
+    if c <= -0.85:
+        return r_sw2
+    t_b = (-0.55 - c) / 0.30
+    w = t_b * t_b * (3.0 - 2.0 * t_b)
+    m_rel = r_sw2 @ r_sw1.T
+    c_tw = float(np.clip((float(m_rel[0, 0] + m_rel[1, 1] + m_rel[2, 2]) - 1.0) * 0.5, -1.0, 1.0))
+    s_tw = 0.5 * (
+        (float(m_rel[2, 1] - m_rel[1, 2])) * float(u1[0])
+        + (float(m_rel[0, 2] - m_rel[2, 0])) * float(u1[1])
+        + (float(m_rel[1, 0] - m_rel[0, 1])) * float(u1[2])
+    )
+    return _rodrigues_unit(u1, w * math.atan2(s_tw, c_tw)) @ r_sw1
+
+
 def _clamp_axial_twist_around_u(r_cur: np.ndarray, r_ref: np.ndarray, u_axis: np.ndarray, max_deg: float) -> np.ndarray:
     m_rel = r_cur @ r_ref.T
     c_tw = float(np.clip((float(m_rel[0, 0] + m_rel[1, 1] + m_rel[2, 2]) - 1.0) * 0.5, -1.0, 1.0))
@@ -247,12 +282,15 @@ def warp_clip_elden_lost_ark(
                     warped_m[k] = s_end([w_end]).as_matrix()[0]
         dR_out[bname] = warped_m
 
-    return {
+    out_w = {
         "times": t_out,
         "delta_world_r": dR_out,
         "pelvis_delta_world": dp_out,
         "src_pelvis_h": clip_data["src_pelvis_h"],
     }
+    if "src_bind_unit" in clip_data:
+        out_w["src_bind_unit"] = clip_data["src_bind_unit"]
+    return out_w
 
 
 def synthesize_exaggerated_v5_clips_for_slug(
@@ -297,6 +335,18 @@ def synthesize_exaggerated_v5_clips_for_slug(
     wbm = ref_bind["world_bind_m"]
     all_bnames = list(n2i.keys())
     inv_sf = 1.0 / sf_siris
+    sh_w_185 = (
+        abs(float(wbm[n2i["upperarm_l"], 0, 3] - wbm[n2i["upperarm_r"], 0, 3])) * sf_siris
+        if ("upperarm_l" in n2i and "upperarm_r" in n2i)
+        else 0.40
+    )
+    is_colossal_slug = slug in (
+        "orc_warrior", "stone_sentinel", "sentinel_prime",
+        "the_foreman", "thornfolk_warchief", "salt_encrusted_ghoul",
+    )
+    is_brute_slug = slug in ("bandit_brute", "hollow_warden", "undead_colossus")
+    colossal_torsion_damp = 0.76 if is_colossal_slug else (0.86 if is_brute_slug else 1.0)
+    chest_z_pad_185 = max(0.0, (sh_w_185 - 0.42) * 0.28) if (is_colossal_slug or is_brute_slug) else 0.0
 
     # Calibrated `WeaponMountR` & `OffhandMountL` local references matching `inject_calibrated_sockets`
     p_wr_r = wbm[n2i["hand_r"], :3, 3]
@@ -533,8 +583,8 @@ def synthesize_exaggerated_v5_clips_for_slug(
         r_hand_world: Optional[np.ndarray] = None,
         wrist_roll_deg: float = 0.0,
         max_reach_frac: float = 0.965,
-        max_forearm_twist_deg: float = 105.0,
-        forearm_twist_share: float = 0.78,
+        max_forearm_twist_deg: float = 58.0,
+        forearm_twist_share: float = 0.62,
         allow_high_elbow_pole: bool = False,
         min_elbow_deg: Optional[float] = None,
     ) -> None:
@@ -595,17 +645,38 @@ def synthesize_exaggerated_v5_clips_for_slug(
         v_ua_now = (p_el_now - p_s) / L1
         v_la_now = (p_wr_now - p_el_now) / L2
 
-        # (b) Codman-Safe C^1 Humerus Swing Orientation (`0 deg` twist relative to chest-forward swing!)
+        # (b) Codman-Safe C^1 Humerus Swing + Glenohumeral Roll Sharing (`<= 28 deg`) so the elbow hinge
+        # aligns naturally with the hand/blade plane instead of dumping 150+ deg corkscrew into `lowerarm`!
         dR_cl = dR_pose.get(cl_n, np.eye(3))
         v_from = dR_cl @ v_ua_b
         R_ua_0 = dR_cl @ wbm[ua_i, :3, :3]
-        fb_ax = R_sp3_cur @ np.array([-1.0 if side == "r" else 1.0, 0.0, 0.0], dtype=np.float64)
-        R_ua_now = _anatomical_humerus_swing_mat(v_from, v_ua_now, R_sp3_cur, R_ua_0, side)
+        el_hint_b = np.array([0.25 if side == "r" else -0.25, 0.68, 0.68], dtype=np.float64)
+        m_el_b = bc._orth_unit(el_hint_b, v_la_b)
+        R_ua_sw = _anatomical_humerus_swing_mat(v_from, v_ua_now, R_sp3_cur, R_ua_0, side)
+        R_ua_now = R_ua_sw
+        if r_hand_world is not None and not allow_high_elbow_pole:
+            dR_ua_sw = R_ua_sw @ wbm[ua_i, :3, :3].T
+            R_la_sw0 = _parent_hinge_swing_mat(dR_ua_sw @ v_la_b, v_la_now, dR_ua_sw @ m_el_b, dR_ua_sw @ wbm[la_i, :3, :3])
+            dR_la_sw0 = R_la_sw0 @ wbm[la_i, :3, :3].T
+            dR_hd_w0 = r_hand_world @ wbm[hd_i, :3, :3].T
+            q_wh0 = R.from_matrix(dR_hd_w0 @ dR_la_sw0.T).as_quat()
+            p_la0 = float(np.dot(q_wh0[:3], v_la_now)) * v_la_now
+            q_tw0 = np.array([p_la0[0], p_la0[1], p_la0[2], q_wh0[3]], dtype=np.float64)
+            nq0 = float(np.linalg.norm(q_tw0))
+            if nq0 > 1e-8:
+                q_tw0 /= nq0
+                ang0 = 2.0 * math.atan2(float(np.dot(q_tw0[:3], v_la_now)), q_tw0[3])
+                if ang0 > math.pi:
+                    ang0 -= 2.0 * math.pi
+                elif ang0 < -math.pi:
+                    ang0 += 2.0 * math.pi
+                hum_share = float(np.clip(ang0 * 0.30, math.radians(-28.0), math.radians(28.0)))
+                R_ua_now = R.from_rotvec(v_ua_now * hum_share).as_matrix() @ R_ua_sw
         dR_ua = R_ua_now @ wbm[ua_i, :3, :3].T
 
-        # (c) Forearm Pronation/Supination Sharing + Anatomical Wrist Bend Clamp (`<= 56 deg`)
+        # (c) Forearm Pronation/Supination Sharing (`<= 52 deg`) + Anatomical Wrist Bend Clamp (`<= 56 deg`)
         R_la_0 = dR_ua @ wbm[la_i, :3, :3]
-        R_la_base = _safe_shortest_arc(dR_ua @ v_la_b, v_la_now, fb_ax) @ R_la_0
+        R_la_base = _parent_hinge_swing_mat(dR_ua @ v_la_b, v_la_now, dR_ua @ m_el_b, R_la_0)
         if abs(wrist_roll_deg) > 1e-3:
             R_la_base = R.from_rotvec(v_la_now * math.radians(wrist_roll_deg)).as_matrix() @ R_la_base
 
@@ -711,7 +782,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
             p_cur /= np.linalg.norm(p_cur)
             p_tgt /= np.linalg.norm(p_tgt)
             ang = math.atan2(float(np.dot(v_la, np.cross(p_cur, p_tgt))), float(np.clip(np.dot(p_cur, p_tgt), -1.0, 1.0)))
-            ang = float(np.clip(ang, math.radians(-85.0), math.radians(85.0)))
+            ang = float(np.clip(ang, math.radians(-38.0), math.radians(38.0)))
             R_la_rolled = R.from_rotvec(v_la * ang).as_matrix() @ R_la_cur
             dR_pose["lowerarm_l"] = R_la_rolled @ wbm[ll_i_b, :3, :3].T
             dR_pose["hand_l"] = dR_pose["lowerarm_l"]
@@ -741,18 +812,28 @@ def synthesize_exaggerated_v5_clips_for_slug(
         sp3_bi = b_idx_map.get("spine_03", -1)
         arm_twist_specs = []
         for s_ch in ("l", "r"):
-            cl_k, ua_k, la_k = f"clavicle_{s_ch}", f"upperarm_{s_ch}", f"lowerarm_{s_ch}"
-            if cl_k in b_idx_map and ua_k in b_idx_map and la_k in n2i:
-                ua_ni, la_ni = n2i[ua_k], n2i[la_k]
+            cl_k, ua_k, la_k, hd_k = f"clavicle_{s_ch}", f"upperarm_{s_ch}", f"lowerarm_{s_ch}", f"hand_{s_ch}"
+            if cl_k in b_idx_map and ua_k in b_idx_map and la_k in b_idx_map and la_k in n2i and hd_k in n2i:
+                ua_ni, la_ni, hd_ni = n2i[ua_k], n2i[la_k], n2i[hd_k]
                 vb = wbm[la_ni, :3, 3] - wbm[ua_ni, :3, 3]
                 vb_u = vb / max(1e-8, float(np.linalg.norm(vb)))
+                v_la_b = wbm[hd_ni, :3, 3] - wbm[la_ni, :3, 3]
+                v_la_u = v_la_b / max(1e-8, float(np.linalg.norm(v_la_b)))
+                m_el_b = bc._orth_unit(np.array([0.25 if s_ch == "r" else -0.25, 0.68, 0.68], dtype=np.float64), v_la_u)
                 arm_twist_specs.append((
                     s_ch,
                     b_idx_map[cl_k],
                     b_idx_map[ua_k],
+                    b_idx_map[la_k],
+                    b_idx_map.get(hd_k, -1),
                     vb_u,
+                    v_la_u,
+                    m_el_b,
                     ref_bind["local_bind_t"][la_ni],
+                    ref_bind["local_bind_t"][hd_ni],
                     wbm[ua_ni, :3, :3],
+                    wbm[la_ni, :3, :3],
+                    ref_bind["local_bind_r"][la_ni],
                 ))
 
         seg_dR0 = [np.stack([keyframes[s][1][bn] for bn in all_bnames], axis=0) for s in range(n_seg)]
@@ -789,18 +870,29 @@ def synthesize_exaggerated_v5_clips_for_slug(
                 m_b = seg_dR1[seg].copy()
             else:
                 m_b = np.einsum("bij,bjk->bik", R.from_rotvec(u * seg_rv[seg]).as_matrix(), seg_dR0[seg])
-                # Keep interpolated humerus axial twist smooth & bounded (`<= 42 deg`) across every sub-keyframe
-                # so cross-chest -> overhead sweeps never pass near the antipodal twist singularity!
-                if sp3_bi >= 0:
-                    dR_sp3_k = m_b[sp3_bi]
-                    for s_ch, cl_bi, ua_bi, vb_u, lbt_la, r_ua_b in arm_twist_specs:
-                        dR_cl_k = m_b[cl_bi]
-                        R_ua_k = m_b[ua_bi] @ r_ua_b
-                        v_n = R_ua_k @ lbt_la
+            # Keep humerus (`<= 42 deg`), forearm (`<= 52 deg`), and wrist (`<= 56 deg`) smooth & bounded across
+            # ALL frames `k = 0..n_frames-1` (both exact keyframes AND interpolated sub-keyframes)!
+            if sp3_bi >= 0 and (1e-6 < u < 1.0 - 1e-6 or k not in (0, n_frames - 1) or float(np.linalg.norm(keyframes[0][1]["lowerarm_r"] - keyframes[-1][1]["lowerarm_r"])) > 1e-4):
+                dR_sp3_k = m_b[sp3_bi]
+                for s_ch, cl_bi, ua_bi, la_bi, hd_bi, vb_u, v_la_u, m_el_b, lbt_la, lbt_hd, r_ua_b, r_la_b, lbr_la in arm_twist_specs:
+                    dR_cl_k = m_b[cl_bi]
+                    R_ua_k = m_b[ua_bi] @ r_ua_b
+                    v_n = R_ua_k @ lbt_la
+                    if 1e-6 < u < 1.0 - 1e-6:
                         R_sw_k = _anatomical_humerus_swing_mat(dR_cl_k @ vb_u, v_n, dR_sp3_k, dR_cl_k @ r_ua_b, s_ch)
                         R_ua_fix = _clamp_axial_twist_around_u(R_ua_k, R_sw_k, v_n, 42.0)
                         if R_ua_fix is not R_ua_k:
                             m_b[ua_bi] = R_ua_fix @ r_ua_b.T
+                            R_ua_k = R_ua_fix
+                    R_la_k = m_b[la_bi] @ r_la_b
+                    v_la_n = R_la_k @ lbt_hd
+                    R_la_0k = R_ua_k @ lbr_la
+                    R_la_sw = _parent_hinge_swing_mat(m_b[ua_bi] @ v_la_u, v_la_n, m_b[ua_bi] @ m_el_b, R_la_0k)
+                    R_la_fix = _clamp_axial_twist_around_u(R_la_k, R_la_sw, v_la_n, 64.0 if s_ch == "r" else 44.0)
+                    if R_la_fix is not R_la_k:
+                        m_b[la_bi] = R_la_fix @ r_la_b.T
+                        if hd_bi >= 0 and _rot_angle_deg(m_b[la_bi], m_b[hd_bi]) > 58.0:
+                            m_b[hd_bi] = _clamp_rel_delta_deg(m_b[hd_bi], m_b[la_bi], 58.0)
             if r_wb_all is not None:
                 out_dp[k] = r_wb_all[k] @ dp_k
                 out_stack[k] = m_b
@@ -842,13 +934,16 @@ def synthesize_exaggerated_v5_clips_for_slug(
         whole_body_yaw_deg: float = 0.0,
     ) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
         dp_p = dp_exp0 + np.array(dp_offset_185, dtype=np.float64) * inv_sf
+        eff_yaw = yaw_deg * colossal_torsion_damp
+        eff_pel_yaw = pelvis_yaw_deg * colossal_torsion_damp
+        eff_roll = torso_roll_deg * colossal_torsion_damp
         dR_p = apply_torso_head_twist(
             dR_act0,
-            yaw_deg=yaw_deg,
+            yaw_deg=eff_yaw,
             pitch_deg=pitch_deg,
-            pelvis_yaw_deg=pelvis_yaw_deg,
+            pelvis_yaw_deg=eff_pel_yaw,
             pelvis_pitch_deg=pelvis_pitch_deg,
-            torso_roll_deg=torso_roll_deg,
+            torso_roll_deg=eff_roll,
             head_yaw_deg=head_yaw_deg,
             head_pitch_deg=head_pitch_deg,
             head_roll_deg=head_roll_deg,
@@ -858,13 +953,24 @@ def synthesize_exaggerated_v5_clips_for_slug(
         ank_r = p_ank_r_floor + np.array(ank_r_off_185, dtype=np.float64) * inv_sf
         ank_l[1] = max(ank_l[1], p_ank_l_floor[1] - 0.003)
         ank_r[1] = max(ank_r[1], p_ank_r_floor[1] - 0.003)
-        yaw_clamp = float(np.clip(pelvis_yaw_deg, -36.0, 36.0))
+        yaw_clamp = float(np.clip(eff_pel_yaw, -32.0, 32.0))
         pole_kl = R.from_euler("y", yaw_clamp, degrees=True).as_matrix() @ np.array([0.18, 0.15, 1.0])
         pole_kr = R.from_euler("y", yaw_clamp, degrees=True).as_matrix() @ np.array([-0.18, 0.15, 1.0])
         solve_leg_ik_into_pose(dR_p, dp_p, "l", ank_l, pole_kl, foot_yaw_deg=yaw_clamp * 0.5)
         solve_leg_ik_into_pose(dR_p, dp_p, "r", ank_r, pole_kr, foot_pitch_deg=rear_foot_pitch_deg, foot_yaw_deg=yaw_clamp * 0.5)
         fk_p = eval_fk_positions(dR_p, dp_p)
-        p_wpn = fk_p[n2i["spine_03"]] + np.array(wpn_rel_sp3_185, dtype=np.float64) * inv_sf
+        wpn_rel_adj = np.array(wpn_rel_sp3_185, dtype=np.float64)
+        shd_rel_adj = np.array(shd_rel_sp3_185, dtype=np.float64)
+        if chest_z_pad_185 > 1e-4:
+            # Give broad-chested Giants & Mechs natural pectoral/pauldron clearance on cross-body & guard poses!
+            if wpn_rel_adj[0] > -0.18:
+                wpn_rel_adj[2] += chest_z_pad_185
+            if wpn_rel_adj[0] < -0.10:
+                wpn_rel_adj[0] -= 0.35 * chest_z_pad_185
+            if shd_rel_adj[0] > 0.10:
+                shd_rel_adj[0] += 0.35 * chest_z_pad_185
+            shd_rel_adj[2] += 0.65 * chest_z_pad_185
+        p_wpn = fk_p[n2i["spine_03"]] + wpn_rel_adj * inv_sf
         p_wr, r_wr = build_sword_hand_target(
             p_wpn,
             np.array(y_blade, dtype=np.float64),
@@ -875,7 +981,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
         solve_left_shield_arm_ik(
             dR_p,
             dp_p,
-            fk_p[n2i["spine_03"]] + np.array(shd_rel_sp3_185, dtype=np.float64) * inv_sf,
+            fk_p[n2i["spine_03"]] + shd_rel_adj * inv_sf,
             np.array(pole_l, dtype=np.float64),
             z_shd_tgt,
         )
@@ -1322,7 +1428,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
         def parry_blade_axes(alpha_deg: float) -> Tuple[List[float], List[float]]:
             ar = math.radians(alpha_deg)
             ca, sa = math.cos(ar), math.sin(ar)
-            z_cone = ca if ca >= 0.0 else max(-0.28, ca * 0.45)
+            z_cone = ca if ca >= 0.0 else 0.55
             yb = z_cone * fwd_z + sa * u_cut
             yb /= max(1e-8, float(np.linalg.norm(yb)))
             xb = bc._orth_unit(-sa * fwd_z + ca * u_cut, yb)
@@ -1339,6 +1445,8 @@ def synthesize_exaggerated_v5_clips_for_slug(
 
         w_base_p = np.array([-0.15, 0.10, 0.26], dtype=np.float64)
         wpn_ch = (w_base_p - 0.52 * u_cut).tolist()
+        if u_cut[0] > 0.5:
+            wpn_ch[2] += 0.26
         wpn_mt = (w_base_p + 0.05 * u_cut + np.array([0.0, 0.01, 0.16])).tolist()
         wpn_df = (w_base_p + 0.56 * u_cut + np.array([0.0, -0.01, 0.03])).tolist()
         if u_cut[1] < -0.5:
@@ -1410,6 +1518,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
 
     for _ib_p, p_stem, *p_rest in PARRY_OCTANT_SPECS:
         out_clips[p_stem] = build_exaggerated_octant_parry_clip(*p_rest)
+        out_clips[p_stem]["_clip_tag"] = p_stem
 
     # ==========================================================================
     # 3. Exaggerated Siris Combo Finishers, Riposte, Super & Stab
@@ -2491,13 +2600,11 @@ def _retarget_clip_anatomical_exaggerated(
     relax_fingers: bool = True,
     physics_mode: str = "standard",
     is_death: bool = False,
+    allow_scabbard_reach: bool = False,
 ) -> Dict:
     """
     Wraps `retarget_clip_to_character` with hard human anatomical joint-limit enforcement across all
-    3,118 clips (`forge_shared_clips.glb`, `siris_arm_01..09.glb`, `titan_01..28.glb`) so neither raw
-    mocap spikes nor legacy diegetic clips can ever exceed waist (`<= 62 deg`), spine-step (`<= 32 deg`),
-    humerus axial twist (`<= 82 deg`), or wrist bend (`<= 68 deg`), while keeping `Idle_Combat`,
-    `Idle_Store_Portrait` (`41.8 deg` sword), and `Draw_Unsheathe`/`Sheathe_Stow` scabbard handoff exact!
+    3,118 clips (`forge_shared_clips.glb`, `siris_arm_01..09.glb`, `titan_01..28.glb`).
     """
     ret = _ORIG_RETARGET(
         clip_data,
@@ -2507,6 +2614,7 @@ def _retarget_clip_anatomical_exaggerated(
         relax_fingers=relax_fingers,
         physics_mode=physics_mode,
         is_death=is_death,
+        allow_scabbard_reach=allow_scabbard_reach,
     )
     t_arr = ret["times"]
     K = len(t_arr)
@@ -2570,6 +2678,45 @@ def _retarget_clip_anatomical_exaggerated(
                 if _rot_angle_deg(R_sw, wr[k, ua_i]) > 54.0:
                     needs_fix = True
                     break
+                hd_i = n2i[hd_n]
+                v_la_b_chk = wbm[hd_i, :3, 3] - wbm[la_i, :3, 3]
+                v_la_b_u_chk = v_la_b_chk / max(1e-6, float(np.linalg.norm(v_la_b_chk)))
+                m_el_b_chk = bc._orth_unit(np.array([0.25 if side == "r" else -0.25, 0.68, 0.68], dtype=np.float64), v_la_b_u_chk)
+                v_la_n_chk = wr[k, la_i] @ lbt[hd_i]
+                R_la_sw_chk = _parent_hinge_swing_mat(
+                    dR_cache[ua_n][k] @ v_la_b_u_chk, v_la_n_chk, dR_cache[ua_n][k] @ m_el_b_chk, wr[k, ua_i] @ dst_bind["local_bind_r"][la_i]
+                )
+                fa_tw_lim_chk = 76.0 if (clip_tag in ("draw_unsheathe", "sheathe_stow") and side == "r") else 33.0
+                if _rot_angle_deg(R_la_sw_chk, wr[k, la_i]) > fa_tw_lim_chk:
+                    needs_fix = True
+                    break
+                th_n_c, ca_n_c, ft_n_c = f"thigh_{side}", f"calf_{side}", f"foot_{side}"
+                if all(x in n2i for x in (th_n_c, ca_n_c, ft_n_c)):
+                    th_ic, ca_ic, ft_ic = n2i[th_n_c], n2i[ca_n_c], n2i[ft_n_c]
+                    v_ca_bc = wbm[ft_ic, :3, 3] - wbm[ca_ic, :3, 3]
+                    v_ca_bu = v_ca_bc / max(1e-6, float(np.linalg.norm(v_ca_bc)))
+                    m_kn_bc = bc._orth_unit(np.array([0.0, 0.25, -0.97], dtype=np.float64), v_ca_bu)
+                    dR_th_c = wr[k, th_ic] @ wbm[th_ic, :3, :3].T
+                    v_ca_nc = wr[k, ca_ic] @ lbt[ft_ic]
+                    r_ca_swc = _parent_hinge_swing_mat(dR_th_c @ v_ca_bu, v_ca_nc, dR_th_c @ m_kn_bc, wr[k, th_ic] @ dst_bind["local_bind_r"][ca_ic])
+                    if _rot_angle_deg(r_ca_swc, wr[k, ca_ic]) > 16.0:
+                        needs_fix = True
+                        break
+                if k + 1 < K:
+                    qm_ua = wr[k, ua_i] + wr[k + 1, ua_i]
+                    u_u, _, vt_u = np.linalg.svd(qm_ua)
+                    R_ua_mid = u_u @ vt_u
+                    qm_la = wr[k, la_i] + wr[k + 1, la_i]
+                    u_l, _, vt_l = np.linalg.svd(qm_la)
+                    R_la_mid = u_l @ vt_l
+                    dR_ua_mid = R_ua_mid @ wbm[ua_i, :3, :3].T
+                    v_la_mid = R_la_mid @ lbt[hd_i]
+                    R_la_sw_mid = _parent_hinge_swing_mat(
+                        dR_ua_mid @ v_la_b_u_chk, v_la_mid, dR_ua_mid @ m_el_b_chk, R_ua_mid @ dst_bind["local_bind_r"][la_i]
+                    )
+                    if _rot_angle_deg(R_la_sw_mid, R_la_mid) > fa_tw_lim_chk + 6.0:
+                        needs_fix = True
+                        break
                 if _rot_angle_deg(dR_cache[la_n][k], dR_cache[hd_n][k]) > wr_lim_check:
                     needs_fix = True
                     break
@@ -2633,8 +2780,13 @@ def _retarget_clip_anatomical_exaggerated(
             rv_c = rv_tot * (math.radians(57.5) / float(np.linalg.norm(rv_tot))) if tot_deg > 57.5 else rv_tot
             d_sp3_new = R.from_rotvec(rv_c).as_matrix() @ d_pel
             d_shift = d_sp3_new @ d_sp3.T
-            dR_cache["spine_01"][k] = R.from_rotvec(0.34 * rv_c).as_matrix() @ d_pel
-            dR_cache["spine_02"][k] = R.from_rotvec(0.68 * rv_c).as_matrix() @ d_pel
+            if dst_bind.get("_servo_chassis_lock"):
+                r_half_c = R.from_rotvec(0.50 * rv_c).as_matrix() @ d_pel
+                dR_cache["spine_01"][k] = r_half_c.copy()
+                dR_cache["spine_02"][k] = r_half_c.copy()
+            else:
+                dR_cache["spine_01"][k] = R.from_rotvec(0.34 * rv_c).as_matrix() @ d_pel
+                dR_cache["spine_02"][k] = R.from_rotvec(0.68 * rv_c).as_matrix() @ d_pel
             dR_cache["spine_03"][k] = d_sp3_new
             dR_cache["neck_01"][k] = d_shift @ dR_cache["neck_01"][k]
             dR_cache["head"][k] = d_shift @ dR_cache["head"][k]
@@ -2693,9 +2845,25 @@ def _retarget_clip_anatomical_exaggerated(
                 dR_cache[ua_n][k] = wr[k, ua_i] @ wbm[ua_i, :3, :3].T
                 touched_names.update((ua_n, la_n, hd_n))
 
+            # Forearm axial twist clamp (`<= 52 deg` right, `<= 36 deg` left; preserve exact scabbard draw/stow & Parry_*)!
+            is_ds_r_loop = (clip_tag in ("draw_unsheathe", "sheathe_stow") and side == "r")
+            is_parry_r = (("parry" in clip_tag) and side == "r")
+            if not is_ds_r_loop:
+                v_la_n = wr[k, la_i] @ lbt[hd_i]
+                m_el_b = bc._orth_unit(np.array([0.25 if side == "r" else -0.25, 0.68, 0.68], dtype=np.float64), v_la_b_u)
+                R_la_sw = _parent_hinge_swing_mat(
+                    dR_cache[ua_n][k] @ v_la_b_u, v_la_n, dR_cache[ua_n][k] @ m_el_b, wr[k, ua_i] @ dst_bind["local_bind_r"][la_i]
+                )
+                fa_lim_deg = 64.0 if is_parry_r else (48.0 if side == "r" else 36.0)
+                R_la_clamped = _clamp_axial_twist_around_u(wr[k, la_i], R_la_sw, v_la_n, fa_lim_deg)
+                if R_la_clamped is not wr[k, la_i]:
+                    wr[k, la_i] = R_la_clamped
+                    dR_cache[la_n][k] = wr[k, la_i] @ wbm[la_i, :3, :3].T
+                    touched_names.update((la_n, hd_n))
+
             cur_wr_deg = _rot_angle_deg(dR_cache[la_n][k], dR_cache[hd_n][k])
             if side == "l":
-                # Preserve `lowerarm_l` (`ShieldMountL`!) 100% unchanged and clamp `hand_l` wrist bend <= 58 deg
+                # Clamp `hand_l` wrist bend <= 58 deg
                 if cur_wr_deg > 58.0:
                     dR_cache[hd_n][k] = _clamp_rel_delta_deg(dR_cache[hd_n][k], dR_cache[la_n][k], 58.0)
                     wr[k, hd_i] = dR_cache[hd_n][k] @ wbm[hd_i, :3, :3]
@@ -2733,7 +2901,7 @@ def _retarget_clip_anatomical_exaggerated(
                 wr[k, la_i] = dR_cache[la_n][k] @ wbm[la_i, :3, :3]
                 touched_names.update((ua_n, la_n, hd_n))
             elif cur_wr_deg > 58.0:
-                # Share forearm pronation/supination around `v_la` (0.000m wrist shift!) then clamp residual wrist bend <= 58 deg
+                # Share forearm pronation/supination around `v_la` within `fa_lim_deg` (0.000m wrist shift!) then clamp wrist bend <= 58 deg
                 v_la_c = wr[k, la_i] @ lbt[hd_i]
                 v_la_u = v_la_c / max(1e-8, float(np.linalg.norm(v_la_c)))
                 q_wh = R.from_matrix(dR_cache[hd_n][k] @ dR_cache[la_n][k].T).as_quat()
@@ -2747,43 +2915,204 @@ def _retarget_clip_anatomical_exaggerated(
                         ang_p -= 2.0 * math.pi
                     elif ang_p < -math.pi:
                         ang_p += 2.0 * math.pi
-                    phi_c = float(np.clip(ang_p * 0.78, math.radians(-105.0), math.radians(105.0)))
-                    wr[k, la_i] = R.from_rotvec(v_la_u * phi_c).as_matrix() @ wr[k, la_i]
+                    phi_c = float(np.clip(ang_p * 0.62, math.radians(-58.0), math.radians(58.0)))
+                    R_la_try = R.from_rotvec(v_la_u * phi_c).as_matrix() @ wr[k, la_i]
+                    wr[k, la_i] = _clamp_axial_twist_around_u(R_la_try, R_la_sw, v_la_n, fa_lim_deg)
                     dR_cache[la_n][k] = wr[k, la_i] @ wbm[la_i, :3, :3].T
                 if _rot_angle_deg(dR_cache[la_n][k], dR_cache[hd_n][k]) > 58.0:
                     dR_cache[hd_n][k] = _clamp_rel_delta_deg(dR_cache[hd_n][k], dR_cache[la_n][k], 58.0)
                     wr[k, hd_i] = dR_cache[hd_n][k] @ wbm[hd_i, :3, :3]
                 touched_names.update((la_n, hd_n))
 
-    if not touched_names:
-        return ret
-
-    # Re-pack local quaternion tracks for touched upper-body joints with loop-seam & omega preservation
-    rebuild_order = ("spine_01", "spine_02", "spine_03", "neck_01", "head", *upper_arm_names)
     new_tracks = dict(rot_tracks)
-    for jn in rebuild_order:
-        if jn not in n2i:
-            continue
-        ni = n2i[jn]
-        par = parents[ni]
-        par_nm = gltf_nodes[par].name if par >= 0 else ""
-        if jn not in touched_names and par_nm not in touched_names:
-            continue
-        loc_m = wr[:, ni] if par < 0 else np.einsum("kji,kjl->kil", wr[:, par], wr[:, ni])
-        quats = R.from_matrix(loc_m).as_quat().astype(np.float32)
-        for k in range(1, K):
-            if float(np.dot(quats[k - 1], quats[k])) < 0.0:
-                quats[k] = -quats[k]
-        if is_loop_clip and K >= 2:
-            quats[-1] = quats[0].copy()
-        quats = _smooth_cap_quat_omega_exaggerated(quats, t_arr, max_omega=29.6)
-        if is_loop_clip and K >= 2:
-            quats[-1] = quats[0].copy()
-        new_tracks[ni] = quats
+    if touched_names:
+        # Re-pack local quaternion tracks for touched upper-body joints with loop-seam & omega preservation
+        rebuild_order = ("spine_01", "spine_02", "spine_03", "neck_01", "head", *upper_arm_names)
+        for jn in rebuild_order:
+            if jn not in n2i:
+                continue
+            ni = n2i[jn]
+            par = parents[ni]
+            par_nm = gltf_nodes[par].name if par >= 0 else ""
+            if jn not in touched_names and par_nm not in touched_names:
+                continue
+            loc_m = wr[:, ni] if par < 0 else np.einsum("kji,kjl->kil", wr[:, par], wr[:, ni])
+            quats = R.from_matrix(loc_m).as_quat().astype(np.float32)
+            for k in range(1, K):
+                if float(np.dot(quats[k - 1], quats[k])) < 0.0:
+                    quats[k] = -quats[k]
+            if is_loop_clip and K >= 2:
+                quats[-1] = quats[0].copy()
+            quats = _smooth_cap_quat_omega_exaggerated(quats, t_arr, max_omega=29.6)
+            if is_loop_clip and K >= 2:
+                quats[-1] = quats[0].copy()
+            new_tracks[ni] = quats
+
+    # Post-omega forearm/knee twist & wrist-bend lock on ALL clips so parent/child omega smoothing never introduces spikes!
+    pel_out = ret["pelvis_trans"]
+    for _pass_up in range(3):
+        wr_post = np.zeros((K, N, 3, 3), dtype=np.float64)
+        for ni_p in dst_bind["topo"]:
+            par_p = parents[ni_p]
+            lm_p = R.from_quat(new_tracks[ni_p]).as_matrix() if ni_p in new_tracks else np.repeat(lbr[ni_p][None, :, :], K, axis=0)
+            wr_post[:, ni_p] = lm_p if par_p < 0 else np.einsum("kij,kjl->kil", wr_post[:, par_p], lm_p)
+
+        for side in ("l", "r"):
+            th_n, ca_n, ft_n = f"thigh_{side}", f"calf_{side}", f"foot_{side}"
+            if all(x in n2i for x in (th_n, ca_n, ft_n)):
+                th_i, ca_i, ft_i = n2i[th_n], n2i[ca_n], n2i[ft_n]
+                v_ca_b = wbm[ft_i, :3, 3] - wbm[ca_i, :3, 3]
+                v_ca_b_u = v_ca_b / max(1e-6, float(np.linalg.norm(v_ca_b)))
+                m_kn_b = bc._orth_unit(np.array([0.0, 0.25, -0.97], dtype=np.float64), v_ca_b_u)
+                r_ca_sw_seq = np.zeros((K, 3, 3), dtype=np.float64)
+                v_ca_n_seq = np.zeros((K, 3), dtype=np.float64)
+                for k in range(K):
+                    r_th_k = wr_post[k, th_i]
+                    dR_th_k = r_th_k @ wbm[th_i, :3, :3].T
+                    v_ca_nk = wr_post[k, ca_i] @ lbt[ft_i]
+                    v_ca_n_seq[k] = v_ca_nk
+                    r_ca_sw_seq[k] = _parent_hinge_swing_mat(dR_th_k @ v_ca_b_u, v_ca_nk, dR_th_k @ m_kn_b, r_th_k @ lbr[ca_i])
+                wr_ca_fix = bc._clamp_axial_twist_batch(wr_post[:, ca_i], r_ca_sw_seq, v_ca_n_seq, 16.0)
+                if wr_ca_fix is not wr_post[:, ca_i]:
+                    wr_post[:, ca_i] = wr_ca_fix
+                    qc = R.from_matrix(np.einsum("kji,kjl->kil", wr_post[:, th_i], wr_post[:, ca_i])).as_quat().astype(np.float32)
+                    for k in range(1, K):
+                        if float(np.dot(qc[k - 1], qc[k])) < 0.0:
+                            qc[k] = -qc[k]
+                    if is_loop_clip and K >= 2:
+                        qc[-1] = qc[0].copy()
+                    new_tracks[ca_i] = _smooth_cap_quat_omega_exaggerated(qc, t_arr, max_omega=29.8)
+                    wr_post[:, ca_i] = np.einsum("kij,kjl->kil", wr_post[:, th_i], R.from_quat(new_tracks[ca_i]).as_matrix())
+                    qf = R.from_matrix(np.einsum("kji,kjl->kil", wr_post[:, ca_i], wr_post[:, ft_i])).as_quat().astype(np.float32)
+                    for k in range(1, K):
+                        if float(np.dot(qf[k - 1], qf[k])) < 0.0:
+                            qf[k] = -qf[k]
+                    if is_loop_clip and K >= 2:
+                        qf[-1] = qf[0].copy()
+                    new_tracks[ft_i] = _smooth_cap_quat_omega_exaggerated(qf, t_arr, max_omega=29.8)
+
+            ua_n, la_n, hd_n = f"upperarm_{side}", f"lowerarm_{side}", f"hand_{side}"
+            if not all(x in n2i for x in (ua_n, la_n, hd_n)):
+                continue
+            is_ds_r = (clip_tag in ("draw_unsheathe", "sheathe_stow") and side == "r")
+            if is_ds_r:
+                # Preserve exact 2-bone scabbard throat alignment (`<= 0.45cm <= 1.20cm`) on Draw_Unsheathe / Sheathe_Stow!
+                continue
+            ua_i, la_i, hd_i = n2i[ua_n], n2i[la_n], n2i[hd_n]
+            v_la_b = wbm[hd_i, :3, 3] - wbm[la_i, :3, 3]
+            v_la_b_u = v_la_b / max(1e-6, float(np.linalg.norm(v_la_b)))
+            m_el_b = bc._orth_unit(np.array([0.25 if side == "r" else -0.25, 0.68, 0.68], dtype=np.float64), v_la_b_u)
+            is_parry_r = (("parry" in clip_tag) and side == "r")
+            fa_lim_p = 52.0 if is_parry_r else (40.0 if side == "r" else 32.0)
+            wr_lim_p = 65.5 if clip_tag == "idle_store_portrait" else 58.0
+            r_la_sw_seq = np.zeros((K, 3, 3), dtype=np.float64)
+            v_la_n_seq = np.zeros((K, 3), dtype=np.float64)
+            for k in range(K):
+                r_ua_k = wr_post[k, ua_i]
+                dR_ua_k = r_ua_k @ wbm[ua_i, :3, :3].T
+                v_la_nk = wr_post[k, la_i] @ lbt[hd_i]
+                v_la_n_seq[k] = v_la_nk
+                r_la_sw_seq[k] = _parent_hinge_swing_mat(dR_ua_k @ v_la_b_u, v_la_nk, dR_ua_k @ m_el_b, r_ua_k @ lbr[la_i])
+            wr_la_fix = bc._clamp_axial_twist_batch(wr_post[:, la_i], r_la_sw_seq, v_la_n_seq, fa_lim_p)
+            hd_dirty = False
+            if wr_la_fix is not wr_post[:, la_i]:
+                wr_post[:, la_i] = wr_la_fix
+                ql = R.from_matrix(np.einsum("kji,kjl->kil", wr_post[:, ua_i], wr_post[:, la_i])).as_quat().astype(np.float32)
+                for k in range(1, K):
+                    if float(np.dot(ql[k - 1], ql[k])) < 0.0:
+                        ql[k] = -ql[k]
+                if is_loop_clip and K >= 2:
+                    ql[-1] = ql[0].copy()
+                new_tracks[la_i] = _smooth_cap_quat_omega_exaggerated(ql, t_arr, max_omega=29.8)
+                wr_post[:, la_i] = np.einsum("kij,kjl->kil", wr_post[:, ua_i], R.from_quat(new_tracks[la_i]).as_matrix())
+                hd_dirty = True
+            for k in range(K):
+                dR_la_k = wr_post[k, la_i] @ wbm[la_i, :3, :3].T
+                dR_hd_k = wr_post[k, hd_i] @ wbm[hd_i, :3, :3].T
+                if _rot_angle_deg(dR_la_k, dR_hd_k) > wr_lim_p:
+                    dR_hd_k = _clamp_rel_delta_deg(dR_hd_k, dR_la_k, wr_lim_p)
+                    wr_post[k, hd_i] = dR_hd_k @ wbm[hd_i, :3, :3]
+                    hd_dirty = True
+            if hd_dirty:
+                qh = R.from_matrix(np.einsum("kji,kjl->kil", wr_post[:, la_i], wr_post[:, hd_i])).as_quat().astype(np.float32)
+                for k in range(1, K):
+                    if float(np.dot(qh[k - 1], qh[k])) < 0.0:
+                        qh[k] = -qh[k]
+                if is_loop_clip and K >= 2:
+                    qh[-1] = qh[0].copy()
+                new_tracks[hd_i] = _smooth_cap_quat_omega_exaggerated(qh, t_arr, max_omega=29.8)
+                wr_post[:, hd_i] = np.einsum("kij,kjl->kil", wr_post[:, la_i], R.from_quat(new_tracks[hd_i]).as_matrix())
+
+        # Check midpoint `(k + 0.5)` linear quaternion interpolation bow on forearm twist; if > 56 deg, 2x upsample clip!
+        if _pass_up < 2 and K >= 2 and clip_tag not in ("draw_unsheathe", "sheathe_stow"):
+            need_upsample = False
+            for side in ("l", "r"):
+                ua_n, la_n, hd_n = f"upperarm_{side}", f"lowerarm_{side}", f"hand_{side}"
+                if not all(x in n2i for x in (ua_n, la_n, hd_n)):
+                    continue
+                ua_i, la_i, hd_i = n2i[ua_n], n2i[la_n], n2i[hd_n]
+                v_la_b = wbm[hd_i, :3, 3] - wbm[la_i, :3, 3]
+                v_la_b_u = v_la_b / max(1e-6, float(np.linalg.norm(v_la_b)))
+                m_el_b = bc._orth_unit(np.array([0.25 if side == "r" else -0.25, 0.68, 0.68], dtype=np.float64), v_la_b_u)
+                for k in range(K - 1):
+                    # Exact GLTF linear quaternion midpoint evaluation along kinematic chain up to lowerarm
+                    wm_mid: Dict[int, np.ndarray] = {}
+                    for ni_m in dst_bind["topo"]:
+                        pm = parents[ni_m]
+                        if ni_m in new_tracks:
+                            q0, q1 = new_tracks[ni_m][k].astype(np.float64), new_tracks[ni_m][k + 1].astype(np.float64)
+                            if float(np.dot(q0, q1)) < 0.0:
+                                q1 = -q1
+                            qm = 0.5 * (q0 + q1)
+                            qm /= max(1e-12, float(np.linalg.norm(qm)))
+                            lm_m = R.from_quat(qm).as_matrix()
+                        else:
+                            lm_m = lbr[ni_m]
+                        wm_mid[ni_m] = lm_m if pm < 0 else (wm_mid[pm] @ lm_m)
+                        if ni_m == la_i:
+                            break
+                    r_ua_m = wm_mid[ua_i]
+                    r_la_m = wm_mid[la_i]
+                    dR_ua_m = r_ua_m @ wbm[ua_i, :3, :3].T
+                    v_la_m = r_la_m @ lbt[hd_i]
+                    r_sw_m = _parent_hinge_swing_mat(dR_ua_m @ v_la_b_u, v_la_m, dR_ua_m @ m_el_b, r_ua_m @ lbr[la_i])
+                    if _rot_angle_deg(r_sw_m, r_la_m) > 56.0:
+                        need_upsample = True
+                        break
+                if need_upsample:
+                    break
+            if not need_upsample:
+                break
+            K2 = 2 * K - 1
+            t_up = np.empty(K2, dtype=np.float32)
+            t_up[0::2] = t_arr
+            t_up[1::2] = 0.5 * (t_arr[:-1] + t_arr[1:])
+            t_arr = t_up
+            if pel_out is not None:
+                p_idx_o, p_tr_o = pel_out
+                p_up = np.empty((K2, 3), dtype=np.float32)
+                p_up[0::2] = p_tr_o
+                p_up[1::2] = 0.5 * (p_tr_o[:-1] + p_tr_o[1:])
+                pel_out = (p_idx_o, p_up)
+            up_tracks: Dict[int, np.ndarray] = {}
+            for ni_t, qt in new_tracks.items():
+                qup = np.empty((K2, 4), dtype=np.float32)
+                qup[0::2] = qt
+                q_a, q_b = qt[:-1].astype(np.float64), qt[1:].astype(np.float64)
+                flip_m = np.sum(q_a * q_b, axis=1) < 0.0
+                q_b = np.where(flip_m[:, None], -q_b, q_b)
+                qm = 0.5 * (q_a + q_b)
+                qm /= np.maximum(1e-12, np.linalg.norm(qm, axis=1, keepdims=True))
+                qup[1::2] = qm.astype(np.float32)
+                up_tracks[ni_t] = qup
+            new_tracks = up_tracks
+            K = K2
+        else:
+            break
 
     return {
-        "times": ret["times"],
-        "pelvis_trans": ret["pelvis_trans"],
+        "times": t_arr,
+        "pelvis_trans": pel_out,
         "rot_tracks": new_tracks,
     }
 

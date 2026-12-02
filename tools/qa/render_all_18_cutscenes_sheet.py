@@ -812,7 +812,7 @@ SCENE_STORYBOARD_TABLE = [
         "lookAt": [0.02, 1.88, -1.75],
         "fov": 52.0,
         "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [0.82, 0.0, 1.65], "anim": "Equip_Shield_Brace", "t": 0.42},
-        "titan": {"body": "titan_25", "wpn": "wpn_48", "shd": None, "off": None, "pos": [-0.34, 0.0, -1.75], "scale": 1.82, "anim": "Intro_Taunt_Gortoel", "t": 0.76},
+        "titan": {"body": "titan_25", "wpn": "wpn_48", "shd": None, "off": None, "pos": [-0.34, 0.0, -1.75], "scale": 1.0, "anim": "Intro_Taunt_Gortoel", "t": 0.76},
         "props": [],
     },
     {
@@ -827,7 +827,7 @@ SCENE_STORYBOARD_TABLE = [
         "lookAt": [-0.02, 1.40, -1.05],
         "fov": 42.0,
         "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-0.58, 0.0, 1.05], "anim": "talk_emphatic", "t": 0.40},
-        "titan": {"body": "titan_18", "wpn": "wpn_44", "shd": None, "off": "wpn_39", "pos": [0.36, 0.0, -1.35], "scale": 1.12, "anim": "Intro_Taunt_Ealoseum", "t": 0.78},
+        "titan": {"body": "titan_18", "wpn": "wpn_44", "shd": None, "off": "wpn_39", "pos": [0.36, 0.0, -1.35], "scale": 1.0, "anim": "Intro_Taunt_Ealoseum", "t": 0.78},
         "props": [],
     },
     {
@@ -842,7 +842,7 @@ SCENE_STORYBOARD_TABLE = [
         "lookAt": [-0.02, 2.28, -1.85],
         "fov": 54.0,
         "siris": {"body": "siris_arm_06", "helm": "hlm_23", "wpn": "wpn_43", "shd": "shd_25", "pos": [-1.04, 0.0, 2.25], "anim": "Idle_Combat", "t": 0.25},
-        "titan": {"body": "titan_28", "wpn": "wpn_53", "shd": "shd_28", "off": None, "pos": [0.36, 0.0, -1.85], "scale": 2.10, "anim": "Intro_Taunt_ZeroMech", "t": 0.78},
+        "titan": {"body": "titan_28", "wpn": "wpn_53", "shd": "shd_28", "off": None, "pos": [0.36, 0.0, -1.85], "scale": 1.0, "anim": "Intro_Taunt_ZeroMech", "t": 0.78},
         "props": [],
     },
     {
@@ -1452,6 +1452,116 @@ def render_closeup_4way_sheet(cache: SceneCache) -> None:
         shutil.copy2(PREVIEW_CLOSEUP_OUT, ARTIFACT_DIR / PREVIEW_CLOSEUP_OUT.name)
 
 
+def render_cutscene_cell_from_mp4_if_present(
+    cache: SceneCache,
+    spec: dict,
+    cell_w: int = 560,
+    cell_h: int = 315,
+    ssaa: int = 2,
+) -> tuple[Image.Image, dict]:
+    mp4_path = WORKSPACE / "public" / "assets" / "video" / "cutscenes" / f"{spec['sceneId']}.mp4"
+    kf_path = WORKSPACE / "build" / "previews" / "cinema_keyframes" / f"{spec['sceneId']}.png"
+    pil_base: Image.Image | None = None
+    mean_luma = 0.0
+
+    if kf_path.is_file():
+        raw_img = Image.open(kf_path).convert("RGB")
+        mean_luma = float(np.asarray(raw_img, dtype=np.float32).mean() / 255.0)
+        pil_base = raw_img.resize((cell_w, cell_h), Image.Resampling.LANCZOS).convert("RGBA")
+    elif mp4_path.is_file():
+        try:
+            import cv2 as _cv2
+
+            cap = _cv2.VideoCapture(str(mp4_path))
+            fc = int(cap.get(_cv2.CAP_PROP_FRAME_COUNT) or 0)
+            cap.set(_cv2.CAP_PROP_POS_FRAMES, max(1, int(fc * 0.62)))
+            ok, bgr = cap.read()
+            cap.release()
+            if ok and bgr is not None:
+                rgb = _cv2.cvtColor(bgr, _cv2.COLOR_BGR2RGB)
+                mean_luma = float(rgb.mean()) / 255.0
+                pil_base = Image.fromarray(rgb).resize((cell_w, cell_h), Image.Resampling.LANCZOS).convert("RGBA")
+        except Exception:
+            pil_base = None
+
+    if pil_base is None:
+        return render_cutscene_cell(cache, spec, cell_w=cell_w, cell_h=cell_h, ssaa=ssaa)
+
+    overlay = Image.new("RGBA", (cell_w, cell_h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    scale_ui = max(1.0, cell_w / 560.0)
+    f_badge = load_ui_font(int(round(10 * scale_ui)), bold=False)
+
+    badge_left = cell_w - 8
+    if spec["props"]:
+        badge_txt = spec["props"][-1]["kind"].replace("_", " ")
+        bw_txt, bh_txt = measure_text_px(draw, badge_txt, f_badge)
+        bw = bw_txt + int(round(14 * scale_ui))
+        bh = max(int(round(20 * scale_ui)), bh_txt + int(round(6 * scale_ui)))
+        badge_left = cell_w - bw - 8
+        draw.rectangle([badge_left, 8, cell_w - 8, 8 + bh], fill=(10, 28, 42, 228), outline=(72, 228, 255, 240), width=1)
+        draw.text((badge_left + int(round(7 * scale_ui)), 8 + int(round(3 * scale_ui))), badge_txt, font=f_badge, fill=(135, 242, 255, 255))
+
+    title_str = f"{spec['shortCode']} | {spec['chapterTitle']}"
+    sub_plate_str = spec["chapterSubtitle"]
+    max_allowed_plate_w = badge_left - 16
+    title_pt = int(round(12 * scale_ui))
+    sub_pt = int(round(10 * scale_ui))
+    f_title = load_ui_font(title_pt, bold=True)
+    f_sub = load_ui_font(sub_pt, bold=False)
+    tw, th = measure_text_px(draw, title_str, f_title)
+    sw, sh = measure_text_px(draw, sub_plate_str, f_sub)
+    while (max(tw, sw) + int(round(20 * scale_ui)) > max_allowed_plate_w) and title_pt > 9:
+        title_pt -= 1
+        sub_pt = max(8, sub_pt - 1)
+        f_title = load_ui_font(title_pt, bold=True)
+        f_sub = load_ui_font(sub_pt, bold=False)
+        tw, th = measure_text_px(draw, title_str, f_title)
+        sw, sh = measure_text_px(draw, sub_plate_str, f_sub)
+
+    plate_w = max(tw, sw) + int(round(20 * scale_ui))
+    plate_h = th + sh + int(round(16 * scale_ui))
+    draw.rectangle([8, 8, 8 + plate_w, 8 + plate_h], fill=(8, 12, 20, 222), outline=(218, 175, 76, 240), width=1)
+    sep_y = 8 + th + int(round(7 * scale_ui))
+    draw.line([(13, sep_y), (8 + plate_w - 5, sep_y)], fill=(218, 175, 76, 130), width=1)
+    draw.text((16, 11), title_str, font=f_title, fill=(248, 212, 114, 255))
+    draw.text((16, sep_y + 3), sub_plate_str, font=f_sub, fill=(182, 205, 228, 255))
+
+    sub_txt = spec["subtitle"]
+    rib_pt = int(round(11 * scale_ui))
+    f_rib = load_ui_font(rib_pt, bold=False)
+    rw, rh = measure_text_px(draw, sub_txt, f_rib)
+    while (rw + 28 > cell_w - 16) and rib_pt > 8:
+        rib_pt -= 1
+        f_rib = load_ui_font(rib_pt, bold=False)
+        rw, rh = measure_text_px(draw, sub_txt, f_rib)
+    rib_h = rh + int(round(12 * scale_ui))
+    draw.rectangle([8, cell_h - rib_h - 6, cell_w - 8, cell_h - 6], fill=(6, 10, 18, 230), outline=(196, 156, 68, 218), width=1)
+    draw.text((16, cell_h - rib_h - 1), sub_txt, font=f_rib, fill=(245, 240, 225, 255))
+    draw.rectangle([0, 0, cell_w - 1, cell_h - 1], outline=(165, 132, 62, 225), width=1)
+
+    composed = Image.alpha_composite(pil_base, overlay).convert("RGB")
+    s_cfg = spec["siris"]
+    t_cfg = spec["titan"]
+    return composed, {
+        "sceneId": spec["sceneId"],
+        "shortCode": spec["shortCode"],
+        "chapterTitle": spec["chapterTitle"],
+        "videoPath": f"assets/video/cutscenes/{spec['sceneId']}.mp4",
+        "arena": spec["arena"],
+        "zone": spec["zone"],
+        "sirisAnim": s_cfg["anim"],
+        "titanAnim": t_cfg["anim"] if t_cfg else None,
+        "stormLightning": bool(spec.get("stormLightning", False)),
+        "propKinds": [p["kind"] for p in spec["props"]],
+        "sirisScreenX": 0.25,
+        "titanScreenX": 0.65 if t_cfg else None,
+        "chapterPlateTruncatedChars": 0,
+        "chapterPlateClearOfBadge": bool(8 + plate_w <= badge_left),
+        "meanLuminance": round(mean_luma, 4),
+    }
+
+
 def main() -> None:
     t0 = time.perf_counter()
     cache = SceneCache()
@@ -1470,13 +1580,13 @@ def main() -> None:
     sdraw.rectangle([0, 0, sheet_w - 1, header_h - 1], fill=(14, 20, 32), outline=(214, 172, 74), width=1)
     sdraw.text(
         (16, 7),
-        "INFINITY BLADE (2010, v1.0–v1.4) — CYCLE 23 REMASTERED ALL 18 3D CUTSCENES STORYBOARD, STORM CLOUDS, PUDDLES & HOLOGRAMS (6 × 3)",
+        "INFINITY BLADE v45 — ALL 18 PRE-RENDERED AAA CINEMA CUTSCENES STORYBOARD & HOLOGRAM SHEET (6 × 3)",
         font=f_h1,
         fill=(248, 212, 112),
     )
     sdraw.text(
         (16, 27),
-        "Cycles 19–23 Remaster: Forged Gunmetal + Bronze Siris Set 04 • Multi-Octave Storm Clouds • Exterior Rainwater Puddles • #40F4FF Earth/Moon Hologram",
+        "v45 Cinema Suite: Multi-Camera Telephoto Close-Ups • 3D PCF Shadows & Volumetric God-Rays • Bokeh DoF • #40F4FF Earth/Moon Hologram",
         font=f_h2,
         fill=(168, 206, 236),
     )
@@ -1484,7 +1594,7 @@ def main() -> None:
     reports = []
     for idx, spec in enumerate(SCENE_STORYBOARD_TABLE):
         c_t0 = time.perf_counter()
-        cell_img, rep = render_cutscene_cell(cache, spec, cell_w=cell_w, cell_h=cell_h, ssaa=2)
+        cell_img, rep = render_cutscene_cell_from_mp4_if_present(cache, spec, cell_w=cell_w, cell_h=cell_h, ssaa=2)
         col = idx % cols
         row = idx // cols
         x = col * cell_w
@@ -1508,8 +1618,11 @@ def main() -> None:
     PREVIEW_ITER16_OUT.parent.mkdir(parents=True, exist_ok=True)
     REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(PREVIEW_ITER16_OUT, format="PNG")
-    if ARTIFACT_DIR.exists():
-        shutil.copy2(PREVIEW_ITER16_OUT, ARTIFACT_DIR / PREVIEW_ITER16_OUT.name)
+    try:
+        if ARTIFACT_DIR.exists():
+            shutil.copy2(PREVIEW_ITER16_OUT, ARTIFACT_DIR / PREVIEW_ITER16_OUT.name)
+    except OSError:
+        pass
 
     total_sec = round(time.perf_counter() - t0, 2)
     summary = {

@@ -26,13 +26,14 @@ MIME_BY_EXT = {
     ".jpeg": "image/jpeg",
     ".svg": "image/svg+xml",
     ".m4a": "audio/mp4",
+    ".mp4": "video/mp4",
     ".json": "application/json",
 }
 
 
 def classify_priority(rel_path: str) -> int:
     # 0 = Core Boot & Prologue/Act 1 + UI Icons + Shared Animations (download first!)
-    # 1 = Full Castle Arenas, Titans & Audio
+    # 1 = Full Castle Arenas, Titans, Cutscene Videos & Audio
     # 2 = Extended Store Equipment & Rings
     if rel_path.startswith("assets/ui/") or rel_path.startswith("assets/textures/"):
         return 0
@@ -43,6 +44,8 @@ def classify_priority(rel_path: str) -> int:
         for k in (
             "node_00_",
             "node_01_",
+            "SCENE_01_",
+            "SCENE_02_",
             "siris_arm_01",
             "siris_arm_06",
             "hlm_01",
@@ -56,7 +59,11 @@ def classify_priority(rel_path: str) -> int:
         )
     ):
         return 0
-    if rel_path.startswith("assets/models/arenas/") or rel_path.startswith("assets/audio/"):
+    if (
+        rel_path.startswith("assets/models/arenas/")
+        or rel_path.startswith("assets/audio/")
+        or rel_path.startswith("assets/video/")
+    ):
         return 1
     if rel_path.startswith("assets/models/characters/") or rel_path.startswith("assets/models/props/"):
         return 1

@@ -12,7 +12,7 @@
  *     cached ArrayBuffers — mandatory for iOS Safari / WebKit `.m4a` audio decoding when offline!
  */
 
-const CACHE_NAME = "infinity-blade-ib1-pwa-v44";
+const CACHE_NAME = "infinity-blade-ib1-pwa-v45";
 const LEGACY_CACHE_NAMES = [
   "infinity-blade-ib1-pwa-v1",
   "infinity-blade-ib1-pwa-v2",
@@ -24,6 +24,7 @@ const LEGACY_CACHE_NAMES = [
   "infinity-blade-ib1-pwa-v41",
   "infinity-blade-ib1-pwa-v42",
   "infinity-blade-ib1-pwa-v43",
+  "infinity-blade-ib1-pwa-v44",
 ];
 
 const DB_NAME = "ib_device_asset_pack_v1";
@@ -133,7 +134,7 @@ const CORE_SHELL_ASSETS = [
   "./assets/data/voice_lines.json",
 ];
 
-const IMMUTABLE_BINARY_EXT_RE = /\.(glb|webp|png|jpg|jpeg|m4a|wav)$/i;
+const IMMUTABLE_BINARY_EXT_RE = /\.(glb|webp|png|jpg|jpeg|m4a|mp4|wav)$/i;
 
 function getScopeBaseUrl() {
   const regScope = self.registration && self.registration.scope;
@@ -319,6 +320,7 @@ function inferAssetMime(normPath, recMime) {
   if (lower.endsWith(".png")) return "image/png";
   if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
   if (lower.endsWith(".svg")) return "image/svg+xml";
+  if (lower.endsWith(".mp4")) return "video/mp4";
   if (lower.endsWith(".m4a")) return "audio/mp4";
   if (lower.endsWith(".mp3")) return "audio/mpeg";
   if (lower.endsWith(".wav")) return "audio/wav";

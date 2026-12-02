@@ -153,7 +153,7 @@
       "english": "God King! Your tyranny ends today!",
       "pangeanText": "Dei Rex! Tua tirania finire hodie!",
       "englishSubtitle": "",
-      "durationSec": 2.96,
+      "durationSec": 2.51,
       "klattCues": [
         {
           "token": "dei",
@@ -357,7 +357,7 @@
       "english": "A worthy sacrifice... not yet.",
       "pangeanText": "Sacra... nondum...",
       "englishSubtitle": "",
-      "durationSec": 2.92,
+      "durationSec": 3.1,
       "klattCues": [
         {
           "token": "sacr",
@@ -429,7 +429,7 @@
       "english": "Father, I will avenge you.",
       "pangeanText": "Padre, vego vonzé.",
       "englishSubtitle": "Father, I will avenge you.",
-      "durationSec": 2.76,
+      "durationSec": 2.27,
       "klattCues": [
         {
           "token": "padr",
@@ -537,7 +537,7 @@
       "english": "Another lamb for the Master!",
       "pangeanText": "Alia viktima pro Domino!",
       "englishSubtitle": "Another lamb for the Master!",
-      "durationSec": 1.97,
+      "durationSec": 2.18,
       "klattCues": [
         {
           "token": "al",
@@ -693,7 +693,7 @@
       "english": "Your blood will stain these stones.",
       "pangeanText": "Tua sanguis lavare haec petra.",
       "englishSubtitle": "Your blood will stain these stones.",
-      "durationSec": 3.12,
+      "durationSec": 2.34,
       "klattCues": [
         {
           "token": "tua",
@@ -861,7 +861,7 @@
       "english": "No mortal passes here!",
       "pangeanText": "Nulla mortalis transire!",
       "englishSubtitle": "No mortal passes here!",
-      "durationSec": 2.28,
+      "durationSec": 2.3,
       "klattCues": [
         {
           "token": "null",
@@ -993,7 +993,7 @@
       "english": "Come then, little knight — die!",
       "pangeanText": "Veni, parvus eques — morire!",
       "englishSubtitle": "Come then, little knight — die!",
-      "durationSec": 2.64,
+      "durationSec": 2.43,
       "klattCues": [
         {
           "token": "ven",
@@ -1149,7 +1149,7 @@
       "english": "So, the cycle continues. Your bloodline has grown strong... yet you remain mortal.",
       "pangeanText": "Ita... circulus manet. Sanguis crevit, sed mortalis es.",
       "englishSubtitle": "So, the cycle continues. Your bloodline has grown strong... yet you remain mortal.",
-      "durationSec": 5.7,
+      "durationSec": 6.06,
       "klattCues": [
         {
           "token": "it",
@@ -1437,7 +1437,7 @@
       "english": "Today your reign ends, God King!",
       "pangeanText": "Hodie tua vita finire, Dei Rex!",
       "englishSubtitle": "Today your reign ends, God King!",
-      "durationSec": 3.48,
+      "durationSec": 2.88,
       "klattCues": [
         {
           "token": "hod",
@@ -1629,7 +1629,7 @@
       "english": "It is not for one such as you to kill a god. Come!",
       "pangeanText": "Non est tibi occidere deum. Veni!",
       "englishSubtitle": "It is not for one such as you to kill a god. Come!",
-      "durationSec": 3.86,
+      "durationSec": 3.47,
       "klattCues": [
         {
           "token": "non",
@@ -1833,7 +1833,7 @@
       "english": "How?! I killed you with my own hands!",
       "pangeanText": "Quomodo?! Te occidi!",
       "englishSubtitle": "How?! I killed you with my own hands!",
-      "durationSec": 3.23,
+      "durationSec": 2.78,
       "klattCues": [
         {
           "token": "quom",
@@ -1953,7 +1953,7 @@
       "english": "Foolish mortal. Death cannot hold me! Now return what belongs to me!",
       "pangeanText": "Stulto mortalis. Ego sum Inmortis! Redde mihi Gladiam meam!",
       "englishSubtitle": "Foolish mortal. Death cannot hold me! Now return what belongs to me!",
-      "durationSec": 4.42,
+      "durationSec": 4.9,
       "klattCues": [
         {
           "token": "stult",
@@ -2277,7 +2277,7 @@
       "english": "The same end as your ancestors before you. Perhaps the next generation will prove worthy...",
       "pangeanText": "Idem finis... sicut patres tui. Proxima generatio fortasse...",
       "englishSubtitle": "The same end as your ancestors before you. Perhaps the next generation will prove worthy...",
-      "durationSec": 6.16,
+      "durationSec": 5.76,
       "klattCues": [
         {
           "token": "id",
@@ -2601,7 +2601,7 @@
       "english": "Wait! You have proven your worth. Join me — serve at my side!",
       "pangeanText": "Mane! Virtutem tuam probasti. Junge me — servi mihi!",
       "englishSubtitle": "Wait! You have proven your worth. Join me — serve at my side!",
-      "durationSec": 4.43,
+      "durationSec": 3.95,
       "klattCues": [
         {
           "token": "man",
@@ -2889,7 +2889,7 @@
       "english": "I was once a mortal, much like you. But there are things out there... worse than me. To fight them, I need a strong champion by my side.",
       "pangeanText": "Olim mortalis fui, sicut tu. Sed sunt hostes extra... multo pejores quam ego. Ad pugnandum eos, mihi opus est campione forti.",
       "englishSubtitle": "I was once a mortal, much like you. But there are things out there... worse than me. To fight them, I need a strong champion by my side.",
-      "durationSec": 7.47,
+      "durationSec": 8.16,
       "klattCues": [
         {
           "token": "ol",
@@ -3597,7 +3597,7 @@
       "english": "Never! I will only see you dead!",
       "pangeanText": "Numquam! Pro patre meo!",
       "englishSubtitle": "Never! I will only see you dead!",
-      "durationSec": 3.03,
+      "durationSec": 2.44,
       "klattCues": [
         {
           "token": "numq",
@@ -3717,7 +3717,7 @@
       "english": "Then die like all the rest!",
       "pangeanText": "Ergo morire sicut ceteri!",
       "englishSubtitle": "Then die like all the rest!",
-      "durationSec": 2.23,
+      "durationSec": 2.54,
       "klattCues": [
         {
           "token": "erg",
@@ -3885,7 +3885,7 @@
       "english": "To the victor go the spoils. We will meet again.",
       "pangeanText": "Victori spolia... Nos iterum videbimus...",
       "englishSubtitle": "To the victor go the spoils. We will meet again.",
-      "durationSec": 3,
+      "durationSec": 3.45,
       "klattCues": [
         {
           "token": "vict",
@@ -4101,7 +4101,7 @@
       "english": "Freedom... bought in blood!",
       "pangeanText": "Libertas... per sanguinem!",
       "englishSubtitle": "",
-      "durationSec": 2.34,
+      "durationSec": 2.3,
       "klattCues": [
         {
           "token": "lib",
@@ -4221,7 +4221,7 @@
       "english": "Crush the mortal!",
       "pangeanText": "Groaaargh mor-talis!",
       "englishSubtitle": "",
-      "durationSec": 1.94,
+      "durationSec": 1.93,
       "klattCues": [
         {
           "token": "groaaargh",
@@ -4293,7 +4293,7 @@
       "english": "He's found a way, hasn't he?",
       "pangeanText": "Ille viam invenit, nonne?",
       "englishSubtitle": "He's found a way, hasn't he?",
-      "durationSec": 2.25,
+      "durationSec": 2.55,
       "klattCues": [
         {
           "token": "ill",
@@ -4437,7 +4437,7 @@
       "english": "Who are you? Why are you imprisoned here?",
       "pangeanText": "Quis es tu? Cur hic clausus es?",
       "englishSubtitle": "Who are you? Why are you imprisoned here?",
-      "durationSec": 3.52,
+      "durationSec": 2.71,
       "klattCues": [
         {
           "token": "quis",
@@ -4617,7 +4617,7 @@
       "english": "The blade you hold - do you know what it means? What it's capable of? No - I see you are merely a puppet. Come then — it is time for one of us to truly die.",
       "pangeanText": "Gladia quam tenes — scisne quid significet? Quid possit? Non... video te tantum pupam esse. Veni igitur — tempus est uni nostrum vere morire.",
       "englishSubtitle": "The blade you hold - do you know what it means? What it's capable of? No - I see you are merely a puppet. Come then — it is time for one of us to truly die.",
-      "durationSec": 6.85,
+      "durationSec": 8.28,
       "klattCues": [
         {
           "token": "glad",
@@ -5385,7 +5385,7 @@
       "english": "Zero Mech protocol active. Eliminate target.",
       "pangeanText": "Systema Zero activum. Exterminare.",
       "englishSubtitle": "",
-      "durationSec": 4.76,
+      "durationSec": 3.63,
       "klattCues": [
         {
           "token": "system",
@@ -5577,7 +5577,7 @@
       "english": "Heh - the bloodline has indeed grown strong. You are most impressive.",
       "pangeanText": "Heh — sanguis vere fortis crevit. Admirabilis es.",
       "englishSubtitle": "Heh - the bloodline has indeed grown strong. You are most impressive.",
-      "durationSec": 4.14,
+      "durationSec": 4.95,
       "klattCues": [
         {
           "token": "heh",
@@ -5841,7 +5841,7 @@
       "english": "Wha... Who are you?",
       "pangeanText": "Quid... Quis es tu?",
       "englishSubtitle": "Wha... Who are you?",
-      "durationSec": 2.12,
+      "durationSec": 1.85,
       "klattCues": [
         {
           "token": "quid",
@@ -5937,7 +5937,7 @@
       "english": "Our kin have served the God King well. We have tempered the Blade, and proven its power by killing the Deathless imprisoned here.",
       "pangeanText": "Nostra stirps Domino bene servivit. Gladiam temperavimus, et potestatem ejus probavimus occidendo Inmortes hic clausos.",
       "englishSubtitle": "Our kin have served the God King well. We have tempered the Blade, and proven its power by killing the Deathless imprisoned here.",
-      "durationSec": 6.3,
+      "durationSec": 7.38,
       "klattCues": [
         {
           "token": "nostr",
@@ -6585,7 +6585,7 @@
       "english": "WHO ARE YOU!",
       "pangeanText": "QUIS ES TU!",
       "englishSubtitle": "WHO ARE YOU!",
-      "durationSec": 2.93,
+      "durationSec": 1.7,
       "klattCues": [
         {
           "token": "quis",
@@ -6657,7 +6657,7 @@
       "english": "I was... chosen. Offered a choice. I chose to serve - to taste immortality, to unlock the power of the sword and return it to our Master.",
       "pangeanText": "Electus fui. Optio data est. Elegi servire — gustare inmortalitatem, aperire potestatem gladiae et reddere Domino nostro.",
       "englishSubtitle": "I was... chosen. Offered a choice. I chose to serve - to taste immortality, to unlock the power of the sword and return it to our Master.",
-      "durationSec": 6.92,
+      "durationSec": 8.39,
       "klattCues": [
         {
           "token": "el",
@@ -7365,7 +7365,7 @@
       "english": "The God King is dead - killed by this very blade!",
       "pangeanText": "Dei Rex mortuus est — occisus hac ipsa gladia!",
       "englishSubtitle": "The God King is dead - killed by this very blade!",
-      "durationSec": 3.92,
+      "durationSec": 3.61,
       "klattCues": [
         {
           "token": "dei",
@@ -7617,7 +7617,7 @@
       "english": "Hmph. You are a fool, blind to the truth of the world around you.",
       "pangeanText": "Hmph. Stultus es, caecus veritati mundi circum te.",
       "englishSubtitle": "Hmph. You are a fool, blind to the truth of the world around you.",
-      "durationSec": 4.15,
+      "durationSec": 4.3,
       "klattCues": [
         {
           "token": "hmph",
@@ -7893,7 +7893,7 @@
       "english": "My Master... will avenge me... He lives even now...",
       "pangeanText": "Dominus meus... me vindicabit... Ille jam renatus est...",
       "englishSubtitle": "My Master... will avenge me... He lives even now...",
-      "durationSec": 2.67,
+      "durationSec": 4.01,
       "klattCues": [
         {
           "token": "dom",
@@ -8181,7 +8181,7 @@
       "english": "Tell him I'll be waiting.",
       "pangeanText": "Dic illi... ego exspectabo.",
       "englishSubtitle": "Tell him I'll be waiting.",
-      "durationSec": 2,
+      "durationSec": 2.36,
       "klattCues": [
         {
           "token": "dic",

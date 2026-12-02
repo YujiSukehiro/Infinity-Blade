@@ -718,10 +718,29 @@ export class HumanPlaytestBot {
     const rect = canvas.getBoundingClientRect?.() || { left: 0, top: 0 };
     const cx = rect.left + screenX;
     const cy = rect.top + screenY;
-    canvas.dispatchEvent?.(this._makePointerEvent('pointerdown', { clientX: cx, clientY: cy, pointerId: 5 }));
-    canvas.dispatchEvent?.(this._makePointerEvent('pointerup', { clientX: cx, clientY: cy, pointerId: 5 }));
+    const panLayer = this._q('[data-exp-pan-layer]');
+    const targetSurface = this.game.phase === 'EXPLORATION' && panLayer ? panLayer : canvas;
+    targetSurface.dispatchEvent?.(this._makePointerEvent('pointerdown', { clientX: cx, clientY: cy, pointerId: 5 }));
+    targetSurface.dispatchEvent?.(this._makePointerEvent('pointerup', { clientX: cx, clientY: cy, pointerId: 5 }));
     if (verifyKey) this.buttonsVerified.add(verifyKey);
     return true;
+  }
+
+  _panExplorationTowardPoint(worldPt) {
+    const cam = this.game?.renderer?.camera;
+    if (!cam || !worldPt) return false;
+    const dx = worldPt[0] - cam.eye[0];
+    const dz = worldPt[2] - cam.eye[2];
+    const dotRight = dx * cam.camRight[0] + dz * cam.camRight[2];
+    const dirSign = dotRight >= 0 ? 1 : -1;
+    if (this.isGamepadProfile) {
+      return this.beginHoldGamepadRightStickX(dirSign * 0.85, 0.22, 'explore_pan_look');
+    }
+    if (this.isKeyboardProfile) {
+      return this.beginHoldKey(dirSign > 0 ? 'ArrowRight' : 'ArrowLeft', dirSign > 0 ? 'ArrowRight' : 'ArrowLeft', 0.22, 'explore_pan_look');
+    }
+    const panLayer = this._q('[data-exp-pan-layer]') || this.game.canvas;
+    return this.dragElementHorizontal(panLayer, dirSign * 145, 'explore_pan_look');
   }
 
   /* ------------------------------------------------------------------------ */
@@ -1979,6 +1998,44 @@ export class HumanPlaytestBot {
             break;
           }
         }
+        // Collect 3D world prop via Gamepad `X` or diegetic 3D viewport tap (panning to spot it if off-axis)!
+        const props = (this.game.sceneActors.worldProps || []).filter(
+          (pr) => !(pr.kind === 'chest' && pr.requiresKey && (this.game.slot?.keyCount || 0) <= 0)
+        );
+        if (props.length > 0 && !this.buttonsVerified.has('explore_3d_loot_tap')) {
+          const p = props[0];
+          const W = this.game._viewportWidth();
+          const H = this.game._viewportHeight();
+          const proj = this.game.renderer.camera.projectToViewport(
+            [p.position[0], p.position[1] + 0.28, p.position[2]],
+            W,
+            H
+          );
+          const inView =
+            proj.visible &&
+            proj.x >= W * 0.05 &&
+            proj.x <= W * 0.95 &&
+            proj.y >= H * 0.06 &&
+            proj.y <= H * 0.94;
+          if (inView) {
+            if (this.isGamepadProfile) {
+              this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'explore_3d_loot_tap');
+            } else {
+              this.tapCanvas(proj.x, proj.y, 'explore_3d_loot_tap');
+            }
+            this.cooldownSec = 0.14;
+            break;
+          }
+          const returnEntryVp = this._q('[data-vantage-id="entry"]');
+          if (returnEntryVp && Math.abs(this.game.renderer.camera.panYawDeg || 0) > 45) {
+            this.clickElement(returnEntryVp, 'explore_return_entry');
+            this.cooldownSec = 0.14;
+            break;
+          }
+          this._panExplorationTowardPoint(p.position);
+          this.cooldownSec = 0.24;
+          break;
+        }
         // Select a curated Room Vantage POI once in NODE_01 to exercise guided walking & `Walk_Exploration`!
         if (!this.buttonsVerified.has('explore_vantage_poi')) {
           const vantageNode = this._q('[data-hotspot-kind="vantage"]');
@@ -1989,29 +2046,8 @@ export class HumanPlaytestBot {
           }
           this.buttonsVerified.add('explore_vantage_poi');
         }
-        // Collect 3D world prop via Gamepad `X` or `<canvas>` tap!
-        const props = this.game.sceneActors.worldProps || [];
-        if (props.length > 0 && !this.buttonsVerified.has('explore_3d_loot_tap')) {
-          const p = props[0];
-          const W = this.game._viewportWidth();
-          const H = this.game._viewportHeight();
-          const proj = this.game.renderer.camera.projectToViewport(
-            [p.position[0], p.position[1] + 0.35, p.position[2]],
-            W,
-            H
-          );
-          if (proj.visible) {
-            if (this.isGamepadProfile) {
-              this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'explore_3d_loot_tap');
-            } else {
-              this.tapCanvas(proj.x, proj.y, 'explore_3d_loot_tap');
-            }
-            this.cooldownSec = 0.12;
-            break;
-          }
-        }
         // Collect any remaining visible HUD loot badges in NODE_01
-        const lootBadge = this._q('.ib-loot-target');
+        const lootBadge = this._q('.ib-loot-target:not(.is-locked-chest)');
         if (lootBadge) {
           if (this.isGamepadProfile) {
             this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'explore_loot_badge');
@@ -2168,7 +2204,16 @@ export class HumanPlaytestBot {
           if (engageOrb) {
             this.clickElement(this._parentOrSelf(engageOrb), 'engage_titan_orb');
             this.cooldownSec = 0.12;
+            break;
           }
+          const returnEntryVp = this._q('[data-vantage-id="entry"]');
+          if (returnEntryVp) {
+            this.clickElement(returnEntryVp, 'explore_return_entry');
+            this.cooldownSec = 0.14;
+            break;
+          }
+          this._panExplorationTowardPoint([0, 1.2, -2.2]);
+          this.cooldownSec = 0.22;
           break;
         }
         if (phase === 'COMBAT') {
@@ -2350,7 +2395,7 @@ export class HumanPlaytestBot {
             break;
           }
           // Collect any post-victory unlocked chest or loot first
-          const lootBadge = this._q('.ib-loot-target');
+          const lootBadge = this._q('.ib-loot-target:not(.is-locked-chest)');
           if (lootBadge) {
             if (this.isGamepadProfile) {
               this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'explore_loot_badge');
@@ -2368,6 +2413,15 @@ export class HumanPlaytestBot {
               this.clickElement(this._parentOrSelf(pathNode), 'blue_path_fork');
             }
             this.cooldownSec = 0.15;
+            break;
+          }
+          const returnEntryVp = this._q('[data-vantage-id="entry"]');
+          if (returnEntryVp) {
+            this.clickElement(returnEntryVp, 'explore_return_entry');
+            this.cooldownSec = 0.14;
+          } else {
+            this._panExplorationTowardPoint([0, 1.4, -6.5]);
+            this.cooldownSec = 0.22;
           }
         }
         break;

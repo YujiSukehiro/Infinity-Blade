@@ -246,6 +246,112 @@ export const ELEMENT_OPPOSITES = Object.freeze({
 
 export const ALL_ELEMENTS = Object.freeze(['Fire', 'Ice', 'Shock', 'Poison', 'Light', 'Dark', 'Drain']);
 
+export const TITAN_ANIMATION_ARCHETYPES = Object.freeze({
+  SOVEREIGN_DUELIST: Object.freeze({
+    id: 'SOVEREIGN_DUELIST',
+    name: 'Regal Sovereign Duelist',
+    allowSpin360: true,
+    servoChassisLock: false,
+    gaitStyle: 'aristocratic_measured_stride',
+  }),
+  SILENT_BLADEMASTER: Object.freeze({
+    id: 'SILENT_BLADEMASTER',
+    name: 'Silent Coiled Blademaster',
+    allowSpin360: true,
+    servoChassisLock: false,
+    gaitStyle: 'suriashi_gliding_step',
+  }),
+  PREDATORY_STALKER: Object.freeze({
+    id: 'PREDATORY_STALKER',
+    name: 'Crouched Predatory Stalker',
+    allowSpin360: true,
+    servoChassisLock: false,
+    gaitStyle: 'low_prowling_stalk',
+  }),
+  BASTION_EXECUTIONER: Object.freeze({
+    id: 'BASTION_EXECUTIONER',
+    name: 'Armored Bastion & Executioner',
+    allowSpin360: true,
+    servoChassisLock: false,
+    gaitStyle: 'grounded_plate_march',
+  }),
+  HULKING_BRUTE_JAILER: Object.freeze({
+    id: 'HULKING_BRUTE_JAILER',
+    name: 'Hulking Brute & Jailer',
+    allowSpin360: false,
+    servoChassisLock: false,
+    gaitStyle: 'lumbering_brawler_stomp',
+  }),
+  PRIMAL_MONSTER: Object.freeze({
+    id: 'PRIMAL_MONSTER',
+    name: 'Hunched Primal Monster',
+    allowSpin360: false,
+    servoChassisLock: false,
+    gaitStyle: 'simian_knuckle_prowl',
+  }),
+  MONOLITHIC_CONSTRUCT: Object.freeze({
+    id: 'MONOLITHIC_CONSTRUCT',
+    name: 'Monolithic Stone/Iron Construct',
+    allowSpin360: false,
+    servoChassisLock: false,
+    gaitStyle: 'ponderous_piston_tread',
+  }),
+  CYBERNETIC_MECHA: Object.freeze({
+    id: 'CYBERNETIC_MECHA',
+    name: 'Hydraulic Cybernetic Mecha',
+    allowSpin360: false,
+    servoChassisLock: true,
+    gaitStyle: 'quantized_servo_actuation',
+  }),
+});
+
+function mkProf(archetype, stanceStyle, posturePitchDeg, stanceYawDeg, stanceWidthScalar, crouchDepthMeters, signatureFinisherClip, allowSpinOverride = null) {
+  const arch = TITAN_ANIMATION_ARCHETYPES[archetype];
+  return Object.freeze({
+    archetype,
+    stanceStyle,
+    gaitStyle: arch.gaitStyle,
+    allowSpin360: allowSpinOverride == null ? arch.allowSpin360 : Boolean(allowSpinOverride),
+    servoChassisLock: arch.servoChassisLock,
+    posturePitchDeg,
+    stanceYawDeg,
+    stanceWidthScalar,
+    crouchDepthMeters,
+    signatureFinisherClip,
+  });
+}
+
+export const BESPOKE_TITAN_PROFILES = Object.freeze({
+  titan_01: mkProf('BASTION_EXECUTIONER', 'phalanx_heater_guard', 4.5, -26, 1.04, 0.062, 'Combo_Finish_Heavy'),
+  titan_02: mkProf('PREDATORY_STALKER', 'viper_low_ambush', 13.5, -34, 1.18, 0.135, 'Dual_Cross_Scissor'),
+  titan_03: mkProf('BASTION_EXECUTIONER', 'gilded_vanguard_cleaver', 3.0, -20, 1.10, 0.052, 'Combo_Finish_Huge'),
+  titan_04: mkProf('SILENT_BLADEMASTER', 'chudan_centerline_poise', 2.2, -32, 1.08, 0.078, 'Combo_Finish_Mega'),
+  titan_05: mkProf('BASTION_EXECUTIONER', 'citadel_watch_wall', 5.5, -24, 1.08, 0.068, 'Titan_Shield_Bash_Kick', false),
+  titan_06: mkProf('BASTION_EXECUTIONER', 'skirmisher_loose_brawler', 8.5, -30, 1.14, 0.095, 'Combo_Finish_Heavy'),
+  titan_07: mkProf('SOVEREIGN_DUELIST', 'godking_regal_high_point', -2.5, -22, 0.98, 0.032, 'Raidriar_Helio_Tempest'),
+  titan_08: mkProf('SOVEREIGN_DUELIST', 'scion_mirror_fencer', -1.0, -25, 1.02, 0.044, 'Archarin_Mirror_Fury'),
+  titan_09: mkProf('HULKING_BRUTE_JAILER', 'horned_ram_bulwark', 9.5, -16, 1.26, 0.088, 'Titan_Unblockable_Sky_Cleave', false),
+  titan_10: mkProf('BASTION_EXECUTIONER', 'cerulean_tower_phalanx', 4.0, -22, 1.12, 0.064, 'Titan_Shield_Bash_Kick', false),
+  titan_11: mkProf('BASTION_EXECUTIONER', 'crimson_reaver_wrath', 7.2, -18, 1.16, 0.076, 'Titan_Unblockable_Sky_Cleave', false),
+  titan_12: mkProf('SILENT_BLADEMASTER', 'glacial_zanshin_ward', 1.5, -29, 1.05, 0.066, 'Combo_Finish_Huge'),
+  titan_13: mkProf('BASTION_EXECUTIONER', 'verdant_oak_bastion', 5.8, -21, 1.15, 0.074, 'Titan_Shield_Bash_Kick', false),
+  titan_14: mkProf('HULKING_BRUTE_JAILER', 'pit_brawler_haymaker', 12.0, -14, 1.30, 0.108, 'Combo_Finish_Heavy', false),
+  titan_15: mkProf('PREDATORY_STALKER', 'ossuary_feral_hunch', 16.5, -28, 1.24, 0.148, 'Dual_Flurry_L2R'),
+  titan_16: mkProf('BASTION_EXECUTIONER', 'necrotic_headsman_heft', 8.0, -15, 1.18, 0.082, 'Titan_Unblockable_Sky_Cleave', false),
+  titan_17: mkProf('SOVEREIGN_DUELIST', 'obsidian_dread_sentinel', -1.5, -19, 1.06, 0.038, 'Titan_Unblockable_Sky_Cleave'),
+  titan_18: mkProf('SOVEREIGN_DUELIST', 'deathless_imperial_command', -3.0, -21, 1.04, 0.035, 'Titan_Unblockable_Sky_Cleave'),
+  titan_19: mkProf('PREDATORY_STALKER', 'acrobatic_jester_cocked', 14.5, -36, 1.22, 0.142, 'Jester_Owl_Spin_Flip'),
+  titan_20: mkProf('PREDATORY_STALKER', 'reptilian_coiled_raptor', 17.5, -31, 1.26, 0.155, 'Dual_Cross_Scissor'),
+  titan_21: mkProf('SILENT_BLADEMASTER', 'kuero_iaijutsu_coil', 3.5, -35, 1.14, 0.092, 'Dual_Cross_Scissor'),
+  titan_22: mkProf('PRIMAL_MONSTER', 'feral_troll_ape_hunch', 18.5, -12, 1.34, 0.145, 'Giant_Overhead_Smash', false),
+  titan_23: mkProf('PRIMAL_MONSTER', 'colossal_butcher_slouch', 15.5, -14, 1.30, 0.128, 'Giant_Pillar_Sweep', false),
+  titan_24: mkProf('HULKING_BRUTE_JAILER', 'chained_jailer_drag', 11.5, -15, 1.28, 0.112, 'Giant_Overhead_Smash', false),
+  titan_25: mkProf('PRIMAL_MONSTER', 'gortoel_abyssal_behemoth', 19.5, -11, 1.36, 0.152, 'Giant_Overhead_Smash', false),
+  titan_26: mkProf('MONOLITHIC_CONSTRUCT', 'iron_monolith_sentinel', 4.5, -10, 1.28, 0.058, 'Mech_Jet_Leap_Slam', false),
+  titan_27: mkProf('MONOLITHIC_CONSTRUCT', 'gilded_colossus_anvil', 3.2, -9, 1.30, 0.052, 'Mech_Jet_Leap_Slam', false),
+  titan_28: mkProf('CYBERNETIC_MECHA', 'zeromech_servo_turret', 2.0, -8, 1.26, 0.048, 'ZeroMech_Hydraulic_Slam', false),
+});
+
 /**
  * Complete 28-entry Canonical IB1 Bestiary (`titan_01` .. `titan_28`)
  */
@@ -1658,7 +1764,11 @@ export const TITANS_DB = Object.freeze([
       voiceProfile: 'zero_mech_synthesized_pa',
     },
   },
-]);
+].map((t) => Object.freeze({
+  ...t,
+  animationArchetype: BESPOKE_TITAN_PROFILES[t.id].archetype,
+  bespokeMotionProfile: BESPOKE_TITAN_PROFILES[t.id],
+})));
 
 export const TITANS_BY_ID = Object.freeze(
   Object.fromEntries(TITANS_DB.map((t) => [t.id, t]))
@@ -1936,6 +2046,8 @@ export function computeEnemyStats(titanOrId, {
       parriesRequired: 1,
       disarmable: false,
       maxDisarms: 0,
+      animationArchetype: titan.animationArchetype,
+      bespokeMotionProfile: titan.bespokeMotionProfile,
       paletteTier,
     };
   }
@@ -1977,6 +2089,8 @@ export function computeEnemyStats(titanOrId, {
       parriesRequired: gkLevel >= 150 ? 4 : 3,
       disarmable: false,
       maxDisarms: 0,
+      animationArchetype: titan.animationArchetype,
+      bespokeMotionProfile: titan.bespokeMotionProfile,
       paletteTier: BLOODLINE_PALETTE_TIERS[3],
     };
   }
@@ -2014,6 +2128,8 @@ export function computeEnemyStats(titanOrId, {
       parriesRequired: 3,
       disarmable: false,
       maxDisarms: 0,
+      animationArchetype: titan.animationArchetype,
+      bespokeMotionProfile: titan.bespokeMotionProfile,
       paletteTier: BLOODLINE_PALETTE_TIERS[3],
     };
   }
@@ -2056,6 +2172,8 @@ export function computeEnemyStats(titanOrId, {
       disarmable: false,
       maxDisarms: 0,
       guaranteedDropItemId: titan.combatProfile.guaranteedDropItemId ?? null,
+      animationArchetype: titan.animationArchetype,
+      bespokeMotionProfile: titan.bespokeMotionProfile,
       paletteTier: BLOODLINE_PALETTE_TIERS[3],
     };
   }
@@ -2153,6 +2271,8 @@ export function computeEnemyStats(titanOrId, {
     parriesRequired,
     disarmable: Boolean(titan.combatProfile.disarmable),
     maxDisarms: titan.combatProfile.maxDisarms ?? (titan.combatProfile.disarmable ? 2 : 0),
+    animationArchetype: titan.animationArchetype,
+    bespokeMotionProfile: titan.bespokeMotionProfile,
     paletteTier,
   };
 }

@@ -98,10 +98,10 @@ export const COMBAT_VOCALS_CATALOG = Object.freeze({
 });
 
 export const HEAVY_FOLEY_CUES = Object.freeze({
-  shield_block_steel: Object.freeze({ pitchVar: 0.05, priority: 0.94, kind: "block", bus: "combat", sidechainDb: 0 }),
-  shield_block_wood: Object.freeze({ pitchVar: 0.06, priority: 0.92, kind: "block", bus: "combat", sidechainDb: 0 }),
-  footstep_stone: Object.freeze({ pitchVar: 0.06, priority: 0.72, kind: "footstep_stone", bus: "world", sidechainDb: 0 }),
-  footstep_wood: Object.freeze({ pitchVar: 0.06, priority: 0.72, kind: "footstep_wood", bus: "world", sidechainDb: 0 }),
+  shield_block_steel: Object.freeze({ pitchVar: 0.03, priority: 0.94, kind: "block", bus: "combat", sidechainDb: 0 }),
+  shield_block_wood: Object.freeze({ pitchVar: 0.035, priority: 0.92, kind: "block", bus: "combat", sidechainDb: 0 }),
+  footstep_stone: Object.freeze({ pitchVar: 0.035, priority: 0.72, kind: "footstep_stone", bus: "world", sidechainDb: 0 }),
+  footstep_wood: Object.freeze({ pitchVar: 0.035, priority: 0.72, kind: "footstep_wood", bus: "world", sidechainDb: 0 }),
 });
 
 const MONSTER_TITAN_IDS = new Set(["titan_14", "titan_15", "titan_22", "titan_23", "titan_24", "titan_25"]);

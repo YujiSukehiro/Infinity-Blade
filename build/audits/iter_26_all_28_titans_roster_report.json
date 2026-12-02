@@ -12,14 +12,14 @@
     1536
   ],
   "ssaa": 2,
-  "minFootYMeters": 0.005,
+  "minFootYMeters": 0.0033,
   "minPbrTextureCount": 3,
   "dualWieldEquippedCount": 3,
   "shieldEquippedCount": 19,
   "weaponEquippedCount": 28,
   "failures": [],
   "previewPath": "build/previews/iter06_all_28_titans_roster.png",
-  "elapsedSec": 30.9,
+  "elapsedSec": 27.81,
   "titans": [
     {
       "id": "titan_01",
@@ -31,14 +31,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_10",
       "pbrTextureCount": 3,
-      "heightMeters": 1.8101,
-      "minFootYMeters": 0.0375,
+      "heightMeters": 1.8219,
+      "minFootYMeters": 0.0236,
       "triangles": {
-        "body": 24942,
+        "body": 25144,
         "weapon": 7024,
         "offhand": 0,
         "shield": 12418,
-        "totalEquipped": 44384
+        "totalEquipped": 44586
       }
     },
     {
@@ -51,14 +51,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_09",
       "pbrTextureCount": 3,
-      "heightMeters": 1.7947,
-      "minFootYMeters": 0.0108,
+      "heightMeters": 1.7378,
+      "minFootYMeters": 0.0136,
       "triangles": {
-        "body": 26654,
+        "body": 26582,
         "weapon": 5684,
         "offhand": 0,
         "shield": 12546,
-        "totalEquipped": 44884
+        "totalEquipped": 44812
       }
     },
     {
@@ -71,14 +71,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_16",
       "pbrTextureCount": 3,
-      "heightMeters": 1.9718,
-      "minFootYMeters": 0.0311,
+      "heightMeters": 1.9441,
+      "minFootYMeters": 0.024,
       "triangles": {
-        "body": 25328,
+        "body": 25128,
         "weapon": 8058,
         "offhand": 0,
         "shield": 12442,
-        "totalEquipped": 45828
+        "totalEquipped": 45628
       }
     },
     {
@@ -91,8 +91,8 @@
       "offhandWeaponId": null,
       "shieldId": "shd_23",
       "pbrTextureCount": 4,
-      "heightMeters": 1.8712,
-      "minFootYMeters": 0.0301,
+      "heightMeters": 1.8679,
+      "minFootYMeters": 0.0245,
       "triangles": {
         "body": 25000,
         "weapon": 5504,
@@ -111,14 +111,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_15",
       "pbrTextureCount": 3,
-      "heightMeters": 1.8445,
-      "minFootYMeters": 0.0536,
+      "heightMeters": 1.8317,
+      "minFootYMeters": 0.0532,
       "triangles": {
-        "body": 25248,
+        "body": 24281,
         "weapon": 7168,
         "offhand": 0,
         "shield": 12646,
-        "totalEquipped": 45062
+        "totalEquipped": 44095
       }
     },
     {
@@ -131,14 +131,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_07",
       "pbrTextureCount": 3,
-      "heightMeters": 1.8082,
-      "minFootYMeters": 0.005,
+      "heightMeters": 1.724,
+      "minFootYMeters": 0.0142,
       "triangles": {
-        "body": 25304,
+        "body": 25064,
         "weapon": 7350,
         "offhand": 0,
         "shield": 12342,
-        "totalEquipped": 44996
+        "totalEquipped": 44756
       }
     },
     {
@@ -151,14 +151,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_12",
       "pbrTextureCount": 4,
-      "heightMeters": 2.2066,
-      "minFootYMeters": 0.0164,
+      "heightMeters": 2.0809,
+      "minFootYMeters": 0.0563,
       "triangles": {
-        "body": 25782,
+        "body": 25625,
         "weapon": 24074,
         "offhand": 0,
         "shield": 9686,
-        "totalEquipped": 59542
+        "totalEquipped": 59385
       }
     },
     {
@@ -171,14 +171,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_28",
       "pbrTextureCount": 4,
-      "heightMeters": 2.0204,
-      "minFootYMeters": 0.0524,
+      "heightMeters": 1.9718,
+      "minFootYMeters": 0.0456,
       "triangles": {
-        "body": 25376,
+        "body": 25160,
         "weapon": 7024,
         "offhand": 0,
         "shield": 12006,
-        "totalEquipped": 44406
+        "totalEquipped": 44190
       }
     },
     {
@@ -190,15 +190,15 @@
       "weaponId": "wpn_22",
       "offhandWeaponId": null,
       "shieldId": "shd_03",
-      "pbrTextureCount": 3,
-      "heightMeters": 2.3576,
-      "minFootYMeters": 0.079,
+      "pbrTextureCount": 4,
+      "heightMeters": 2.4336,
+      "minFootYMeters": 0.0824,
       "triangles": {
-        "body": 26126,
+        "body": 26336,
         "weapon": 7258,
         "offhand": 0,
         "shield": 12638,
-        "totalEquipped": 46022
+        "totalEquipped": 46232
       }
     },
     {
@@ -211,14 +211,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_06",
       "pbrTextureCount": 4,
-      "heightMeters": 2.3738,
-      "minFootYMeters": 0.072,
+      "heightMeters": 2.3705,
+      "minFootYMeters": 0.0689,
       "triangles": {
-        "body": 24214,
+        "body": 24257,
         "weapon": 7048,
         "offhand": 0,
         "shield": 12718,
-        "totalEquipped": 43980
+        "totalEquipped": 44023
       }
     },
     {
@@ -231,14 +231,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_06",
       "pbrTextureCount": 4,
-      "heightMeters": 2.3738,
-      "minFootYMeters": 0.072,
+      "heightMeters": 2.3705,
+      "minFootYMeters": 0.0689,
       "triangles": {
-        "body": 24214,
+        "body": 24257,
         "weapon": 5684,
         "offhand": 0,
         "shield": 12718,
-        "totalEquipped": 42616
+        "totalEquipped": 42659
       }
     },
     {
@@ -251,14 +251,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_06",
       "pbrTextureCount": 4,
-      "heightMeters": 2.3738,
-      "minFootYMeters": 0.072,
+      "heightMeters": 2.3705,
+      "minFootYMeters": 0.0689,
       "triangles": {
-        "body": 24214,
+        "body": 24257,
         "weapon": 7020,
         "offhand": 0,
         "shield": 12718,
-        "totalEquipped": 43952
+        "totalEquipped": 43995
       }
     },
     {
@@ -271,14 +271,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_06",
       "pbrTextureCount": 4,
-      "heightMeters": 2.3738,
-      "minFootYMeters": 0.072,
+      "heightMeters": 2.3705,
+      "minFootYMeters": 0.0689,
       "triangles": {
-        "body": 24214,
+        "body": 24257,
         "weapon": 7128,
         "offhand": 0,
         "shield": 12718,
-        "totalEquipped": 44060
+        "totalEquipped": 44103
       }
     },
     {
@@ -291,14 +291,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_02",
       "pbrTextureCount": 3,
-      "heightMeters": 2.4255,
-      "minFootYMeters": 0.0366,
+      "heightMeters": 2.3742,
+      "minFootYMeters": 0.0142,
       "triangles": {
-        "body": 28296,
+        "body": 28080,
         "weapon": 7650,
         "offhand": 0,
         "shield": 12422,
-        "totalEquipped": 48368
+        "totalEquipped": 48152
       }
     },
     {
@@ -311,14 +311,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_05",
       "pbrTextureCount": 3,
-      "heightMeters": 2.4179,
-      "minFootYMeters": 0.0574,
+      "heightMeters": 2.3982,
+      "minFootYMeters": 0.0645,
       "triangles": {
-        "body": 25512,
+        "body": 25704,
         "weapon": 5340,
         "offhand": 0,
         "shield": 16006,
-        "totalEquipped": 46858
+        "totalEquipped": 47050
       }
     },
     {
@@ -331,8 +331,8 @@
       "offhandWeaponId": null,
       "shieldId": "shd_19",
       "pbrTextureCount": 4,
-      "heightMeters": 2.6627,
-      "minFootYMeters": 0.0902,
+      "heightMeters": 2.6259,
+      "minFootYMeters": 0.0672,
       "triangles": {
         "body": 25646,
         "weapon": 7128,
@@ -351,14 +351,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_04",
       "pbrTextureCount": 4,
-      "heightMeters": 2.6593,
-      "minFootYMeters": 0.0724,
+      "heightMeters": 2.6944,
+      "minFootYMeters": 0.0629,
       "triangles": {
-        "body": 25248,
+        "body": 25320,
         "weapon": 7620,
         "offhand": 0,
         "shield": 12334,
-        "totalEquipped": 45202
+        "totalEquipped": 45274
       }
     },
     {
@@ -371,14 +371,14 @@
       "offhandWeaponId": null,
       "shieldId": "shd_27",
       "pbrTextureCount": 4,
-      "heightMeters": 2.7762,
-      "minFootYMeters": 0.0911,
+      "heightMeters": 2.7391,
+      "minFootYMeters": 0.0687,
       "triangles": {
-        "body": 25632,
+        "body": 25440,
         "weapon": 7008,
         "offhand": 0,
         "shield": 11974,
-        "totalEquipped": 44614
+        "totalEquipped": 44422
       }
     },
     {
@@ -391,14 +391,14 @@
       "offhandWeaponId": "wpn_26",
       "shieldId": null,
       "pbrTextureCount": 3,
-      "heightMeters": 2.2774,
+      "heightMeters": 2.2925,
       "minFootYMeters": 0.0621,
       "triangles": {
-        "body": 25760,
+        "body": 25640,
         "weapon": 7032,
         "offhand": 7032,
         "shield": 0,
-        "totalEquipped": 39824
+        "totalEquipped": 39704
       }
     },
     {
@@ -411,8 +411,8 @@
       "offhandWeaponId": "wpn_46",
       "shieldId": null,
       "pbrTextureCount": 3,
-      "heightMeters": 2.4277,
-      "minFootYMeters": 0.2225,
+      "heightMeters": 2.4191,
+      "minFootYMeters": 0.2103,
       "triangles": {
         "body": 25512,
         "weapon": 8098,
@@ -431,14 +431,14 @@
       "offhandWeaponId": "wpn_45",
       "shieldId": null,
       "pbrTextureCount": 4,
-      "heightMeters": 2.0895,
-      "minFootYMeters": 0.0464,
+      "heightMeters": 2.0174,
+      "minFootYMeters": 0.0033,
       "triangles": {
-        "body": 24804,
+        "body": 25192,
         "weapon": 8058,
         "offhand": 7578,
         "shield": 0,
-        "totalEquipped": 40440
+        "totalEquipped": 40828
       }
     },
     {
@@ -451,14 +451,14 @@
       "offhandWeaponId": null,
       "shieldId": null,
       "pbrTextureCount": 3,
-      "heightMeters": 3.5641,
-      "minFootYMeters": 0.206,
+      "heightMeters": 3.547,
+      "minFootYMeters": 0.1347,
       "triangles": {
-        "body": 24522,
+        "body": 24554,
         "weapon": 9238,
         "offhand": 0,
         "shield": 0,
-        "totalEquipped": 33760
+        "totalEquipped": 33792
       }
     },
     {
@@ -471,14 +471,14 @@
       "offhandWeaponId": null,
       "shieldId": null,
       "pbrTextureCount": 4,
-      "heightMeters": 3.7072,
-      "minFootYMeters": 0.1384,
+      "heightMeters": 3.7012,
+      "minFootYMeters": 0.0985,
       "triangles": {
-        "body": 25472,
+        "body": 25312,
         "weapon": 8058,
         "offhand": 0,
         "shield": 0,
-        "totalEquipped": 33530
+        "totalEquipped": 33370
       }
     },
     {
@@ -491,14 +491,14 @@
       "offhandWeaponId": null,
       "shieldId": null,
       "pbrTextureCount": 4,
-      "heightMeters": 4.0209,
-      "minFootYMeters": 0.1635,
+      "heightMeters": 3.8739,
+      "minFootYMeters": 0.1028,
       "triangles": {
-        "body": 25848,
+        "body": 25456,
         "weapon": 8384,
         "offhand": 0,
         "shield": 0,
-        "totalEquipped": 34232
+        "totalEquipped": 33840
       }
     },
     {
@@ -511,14 +511,14 @@
       "offhandWeaponId": null,
       "shieldId": null,
       "pbrTextureCount": 4,
-      "heightMeters": 4.2882,
-      "minFootYMeters": 0.0974,
+      "heightMeters": 4.2603,
+      "minFootYMeters": 0.1062,
       "triangles": {
-        "body": 25944,
+        "body": 25976,
         "weapon": 3632,
         "offhand": 0,
         "shield": 0,
-        "totalEquipped": 29576
+        "totalEquipped": 29608
       }
     },
     {
@@ -531,14 +531,14 @@
       "offhandWeaponId": null,
       "shieldId": null,
       "pbrTextureCount": 4,
-      "heightMeters": 3.3945,
-      "minFootYMeters": 0.279,
+      "heightMeters": 3.3281,
+      "minFootYMeters": 0.1523,
       "triangles": {
-        "body": 26320,
+        "body": 25968,
         "weapon": 8888,
         "offhand": 0,
         "shield": 0,
-        "totalEquipped": 35208
+        "totalEquipped": 34856
       }
     },
     {
@@ -551,14 +551,14 @@
       "offhandWeaponId": null,
       "shieldId": null,
       "pbrTextureCount": 4,
-      "heightMeters": 3.4838,
-      "minFootYMeters": 0.2863,
+      "heightMeters": 3.4157,
+      "minFootYMeters": 0.1563,
       "triangles": {
-        "body": 26320,
+        "body": 25968,
         "weapon": 7896,
         "offhand": 0,
         "shield": 0,
-        "totalEquipped": 34216
+        "totalEquipped": 33864
       }
     },
     {
@@ -571,8 +571,8 @@
       "offhandWeaponId": null,
       "shieldId": "shd_28",
       "pbrTextureCount": 4,
-      "heightMeters": 4.208,
-      "minFootYMeters": 0.1308,
+      "heightMeters": 3.8842,
+      "minFootYMeters": 0.1365,
       "triangles": {
         "body": 27126,
         "weapon": 6054,

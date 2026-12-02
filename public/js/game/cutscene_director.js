@@ -897,8 +897,61 @@ export function resolveCanonicalCutsceneId(sceneIdOrSpec) {
   const rawId = typeof sceneIdOrSpec === 'string' ? sceneIdOrSpec : sceneIdOrSpec?.id || '';
   if (CUTSCENES[rawId]) return rawId;
   if (PREFIX_ALIASES[rawId]) return PREFIX_ALIASES[rawId];
+  if (rawId === 'SCENE_VOW') return 'SCENE_02_BLOODLINE_VOW';
   const matched = ALL_18_CUTSCENE_IDS.find((id) => id.startsWith(rawId));
   return matched || rawId;
+}
+
+export const CINEMA_VIDEO_BASE_DIR = 'assets/video/cutscenes';
+
+export function resolveCinemaCutsceneVideoPath(sceneIdOrSpec) {
+  const canonicalId = resolveCanonicalCutsceneId(sceneIdOrSpec);
+  if (!ALL_18_CUTSCENE_IDS.includes(canonicalId)) return null;
+  return `${CINEMA_VIDEO_BASE_DIR}/${canonicalId}.mp4`;
+}
+
+export function compileCinemaVideoBeatSchedule(sceneIdOrSpec) {
+  const canonicalId = resolveCanonicalCutsceneId(sceneIdOrSpec);
+  const cs = CUTSCENES[canonicalId];
+  if (!cs) return null;
+  const beats = [];
+  let cursor = 0;
+  for (const rawBeat of cs.beats || []) {
+    const kind = rawBeat.kind;
+    let dur = 0;
+    if (kind === 'dialogue' && rawBeat.voiceLineId && VOICE_LINES[rawBeat.voiceLineId]) {
+      dur = Math.max(2.0, Number(VOICE_LINES[rawBeat.voiceLineId].durationSec) || 3.0);
+    } else if (kind === 'camera_crane' || kind === 'camera_orbit') {
+      dur = Math.max(1.6, Number(rawBeat.durationSec) || 2.2);
+    } else if (kind === 'gesture' && (Number(rawBeat.durationSec) || 0) > 0) {
+      dur = Math.max(1.2, Number(rawBeat.durationSec));
+    } else if (kind === 'action' && (Number(rawBeat.durationSec) || 0) > 0) {
+      dur = Math.min(2.8, Math.max(1.1, Number(rawBeat.durationSec)));
+    } else {
+      continue;
+    }
+    const startSec = Number(cursor.toFixed(4));
+    const endSec = Number((cursor + dur).toFixed(4));
+    cursor = endSec;
+    beats.push(
+      Object.freeze({
+        beatIndex: beats.length,
+        kind,
+        voiceLineId: rawBeat.voiceLineId || null,
+        startSec,
+        endSec,
+        durationSec: Number(dur.toFixed(4)),
+      })
+    );
+  }
+  return Object.freeze({
+    sceneId: canonicalId,
+    videoPath: resolveCinemaCutsceneVideoPath(canonicalId),
+    uiDurationSec: Number(cursor.toFixed(4)),
+    videoDurationSec: Number((cursor + 0.85).toFixed(4)),
+    beatStartOffsetsSec: Object.freeze(beats.map((b) => b.startSec)),
+    beats: Object.freeze(beats),
+  });
 }
 
 export function getCutsceneStageProps(sceneIdOrSpec) {
@@ -1026,7 +1079,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         weaponModel: 'assets/models/equipment/wpn_48.glb',
         shieldModel: null,
         offhandModel: null,
-        scale: 1.82,
+        scale: 1.0,
       };
     } else if (sceneId === 'SCENE_07D_EALOSEUM') {
       titanActor = {
@@ -1035,7 +1088,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         weaponModel: 'assets/models/equipment/wpn_44.glb',
         shieldModel: null,
         offhandModel: 'assets/models/equipment/wpn_39.glb',
-        scale: 1.12,
+        scale: 1.0,
       };
     } else if (sceneId === 'SCENE_08A_ZEROMECH_INTRO') {
       titanActor = {
@@ -1044,7 +1097,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         weaponModel: 'assets/models/equipment/wpn_53.glb',
         shieldModel: 'assets/models/equipment/shd_28.glb',
         offhandModel: null,
-        scale: 2.10,
+        scale: 1.0,
       };
     } else if (sceneId === 'SCENE_08B_ARCHARIN_REVEAL' || sceneId === 'SCENE_08C_EARTH_MOON_HOLOGRAM') {
       titanActor = {
@@ -1053,13 +1106,14 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         weaponModel: 'assets/models/equipment/wpn_41.glb',
         shieldModel: null,
         offhandModel: 'assets/models/equipment/wpn_42.glb',
-        scale: 1.05,
+        scale: 1.0,
       };
     }
 
     return Object.freeze({
       storyboardIndex: index + 1,
       sceneId,
+      videoPath: `${CINEMA_VIDEO_BASE_DIR}/${sceneId}.mp4`,
       nodeId: effectiveNodeId,
       arenaModelPath: node.modelPath,
       lightingZoneId: node.lightingZoneId,
@@ -1696,6 +1750,7 @@ export class CutsceneDirector {
     const descriptors = getCutsceneStageProps(canonicalId);
 
     this.activeSceneId = canonicalId;
+    this.activeVideoPath = resolveCinemaCutsceneVideoPath(canonicalId);
     this.elapsedSec = 0;
     this.activeTimeline = compileCutsceneBeatTimeline(canonicalId);
     this.activeBeatIndex = -1;
@@ -1996,6 +2051,7 @@ export class CutsceneDirector {
     }
 
     this.activeSceneId = null;
+    this.activeVideoPath = null;
     this.elapsedSec = 0;
     this.activeTimeline = null;
     this.activeBeatIndex = -1;
@@ -2011,9 +2067,23 @@ export class CutsceneDirector {
     this.activeBeamState = null;
   }
 
+  seekToBeat(beatIndex) {
+    if (!this.activeTimeline || !Array.isArray(this.activeTimeline.beats)) return this.getSnapshot();
+    const clampedIdx = Math.max(0, Math.min(this.activeTimeline.beats.length - 1, Number(beatIndex) || 0));
+    const targetBeat = this.activeTimeline.beats[clampedIdx];
+    if (targetBeat) {
+      this.elapsedSec = targetBeat.startSec;
+      this._enterBeat(targetBeat);
+      this._evaluateBeatCamera(targetBeat, 0.0);
+      this._evaluateBeatLighting(targetBeat, 0.0, 0.0);
+    }
+    return this.getSnapshot();
+  }
+
   getSnapshot() {
     return {
       activeSceneId: this.activeSceneId,
+      activeVideoPath: this.activeVideoPath || null,
       elapsedSec: this.elapsedSec,
       beatIndex: this.activeBeatIndex,
       beatCount: this.activeTimeline ? this.activeTimeline.beatCount : 0,
@@ -2107,6 +2177,14 @@ export class CutsceneDirector {
       }
       return res;
     };
+
+    if (typeof game.ui?.on === 'function') {
+      game.ui.on('CUTSCENE_BEAT_ADVANCE', (payload) => {
+        if (game.phase === 'CUTSCENE' && payload && Number.isFinite(payload.beatIndex)) {
+          director.seekToBeat(payload.beatIndex);
+        }
+      });
+    }
 
     return director;
   }

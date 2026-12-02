@@ -272,6 +272,17 @@ export const NEXTGEN_VOICE_PIPELINE_V44 = Object.freeze({
   voCueCount: 33,
 });
 
+export const EXPRESSIVE_VOICE_PIPELINE_V45 = Object.freeze({
+  version: "v45",
+  prosodyWeights: "kokoro_v45_expressive_weights.safetensors",
+  llmConditioningWeights: "nextgen_sota_conditioning_weights.safetensors",
+  emotionModes: 7,
+  roleCount: 9,
+  voCueCount: 33,
+  spokenTauntCount: 10,
+  maxPitchVar: 0.035,
+});
+
 export function resolveCharacterVocalProfile(actorSpec = null) {
   if (!actorSpec || actorSpec === "SIRIS" || actorSpec?.isPlayer) {
     return {

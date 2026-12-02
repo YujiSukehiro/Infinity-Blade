@@ -41,10 +41,27 @@ import argparse
 import io
 import json
 import math
+import os
+import subprocess
 import sys
 import time
 from pathlib import Path
 from typing import Dict, List, Tuple
+
+try:
+    import torch  # noqa: F401
+except ModuleNotFoundError:
+    if os.environ.get("IB_FORGE_UV_BOOTSTRAPPED") != "1":
+        uv_bin = str(Path.home() / ".local" / "bin" / "uv")
+        if Path(uv_bin).is_file():
+            env = dict(os.environ, IB_FORGE_UV_BOOTSTRAPPED="1")
+            cmd = [
+                uv_bin, "run", "--offline", "--no-project", "--python", "3.11",
+                "--with", "torch", "--with", "safetensors", "--with", "scipy",
+                "--with", "numpy", "--with", "pillow", "--with", "pygltflib",
+                "python", str(Path(__file__).resolve()), *sys.argv[1:],
+            ]
+            raise SystemExit(subprocess.call(cmd, env=env))
 
 import numpy as np
 import pygltflib
@@ -64,6 +81,7 @@ from forge_v2.neural_rigging_models import (  # noqa: E402
     DEFAULT_HF_HUB_CACHE,
     MEDIAL_PIVOT_JOINT_SPECS,
     MIA52_BONE_NAMES,
+    MIA52_COBLEND_ALLOW,
     MIA52_HOP_MATRIX,
     MIA52_NAME_TO_IDX,
     TUNED_WEIGHTS_SAFETENSORS,
@@ -659,16 +677,22 @@ def apply_differentiable_skin_pipeline_torch(
     mia_masked = mia_masked / torch.clamp(mia_masked.sum(dim=-1, keepdim=True), min=1e-6)
     w_fused = (1.0 - g_mia) * w_clean + g_mia * mia_masked
 
-    # 2) SOMA-X anti-pinch shoulder/armpit, forearm twist & hip/thigh co-blending (100% out-of-place for autograd!)
+    # 2) SOMA-X anti-pinch shoulder/armpit, dual-ended forearm twist & hip/groin midline co-blending (100% out-of-place for autograd!)
     tp = torch.sigmoid(tuner.somax_twist_params)
     sh_to_cl = 0.14 + 0.24 * tp[0]
     sh_to_sp3 = 0.05 + 0.14 * tp[1]
-    fa_to_hd = 0.08 + 0.20 * tp[2]
-    th_to_pel = 0.06 + 0.18 * tp[4]
+    fa_to_hd = 0.08 + 0.22 * tp[2]
+    fa_to_ua = 0.06 + 0.18 * tp[3]
+    th_to_pel = 0.08 + 0.20 * tp[4]
+    groin_to_pel = 0.24 + 0.34 * tp[5]
 
     i_sp3 = MIA52_NAME_TO_IDX["spine_03"]
     i_pel = MIA52_NAME_TO_IDX["pelvis"]
     cols_delta: Dict[int, torch.Tensor] = {}
+    groin_midline = (
+        torch.clamp(1.0 - rec["xyz_rel"][:, 0] / 0.068, 0.0, 1.0)
+        * torch.clamp(1.0 - torch.abs(rec["xyz_rel"][:, 1] - 0.46) / 0.11, 0.0, 1.0)
+    )
 
     def _accum_col(idx_c: int, val: torch.Tensor) -> None:
         cols_delta[idx_c] = cols_delta[idx_c] + val if idx_c in cols_delta else val
@@ -688,13 +712,21 @@ def apply_differentiable_skin_pipeline_torch(
         _accum_col(i_sp3, tr_sh * (1.0 - r_cl))
 
         t_fa = rec["t_fa_lr"][:, side_i]
-        fa_mask = torch.clamp((t_fa - 0.52) / 0.48, 0.0, 1.0) * g_fa * ((w_fused[:, i_la] + w_fused[:, i_hd]) > 0.40).float()
-        tr_fa = w_fused[:, i_la] * fa_to_hd * fa_mask
-        _accum_col(i_la, -tr_fa)
-        _accum_col(i_hd, tr_fa)
+        fa_dist_mask = torch.clamp((t_fa - 0.50) / 0.50, 0.0, 1.0) * g_fa * ((w_fused[:, i_la] + w_fused[:, i_hd]) > 0.35).float()
+        tr_fa_d = w_fused[:, i_la] * fa_to_hd * fa_dist_mask
+        _accum_col(i_la, -tr_fa_d)
+        _accum_col(i_hd, tr_fa_d)
 
-        hk_mask = rec["zones"][:, 3] * g_hk * ((w_fused[:, i_th] + w_fused[:, i_pel]) > 0.35).float() * torch.clamp((rec["xyz_rel"][:, 1] - 0.44) / 0.12, 0.0, 1.0)
-        tr_th = w_fused[:, i_th] * th_to_pel * hk_mask
+        fa_prox_mask = torch.clamp((0.42 - t_fa) / 0.42, 0.0, 1.0) * g_fa * ((w_fused[:, i_la] + w_fused[:, i_ua]) > 0.35).float()
+        tr_fa_p = w_fused[:, i_la] * fa_to_ua * fa_prox_mask
+        _accum_col(i_la, -tr_fa_p)
+        _accum_col(i_ua, tr_fa_p)
+
+        hk_mask = torch.maximum(
+            rec["zones"][:, 3] * g_hk * th_to_pel * torch.clamp((rec["xyz_rel"][:, 1] - 0.43) / 0.12, 0.0, 1.0),
+            groin_midline * groin_to_pel,
+        ) * ((w_fused[:, i_th] + w_fused[:, i_pel]) > 0.25).float()
+        tr_th = w_fused[:, i_th] * torch.clamp(hk_mask, 0.0, 0.65)
         _accum_col(i_th, -tr_th)
         _accum_col(i_pel, tr_th)
 
@@ -729,11 +761,22 @@ def apply_differentiable_skin_pipeline_torch(
         nbr_sum.scatter_add_(0, e0[:, None].expand(-1, 52), w_cur[e1])
         w_cur = (1.0 - alpha_v) * w_cur + alpha_v * (nbr_sum * inv_deg)
 
-    # 5) Straight-Through Estimator (STE) Top-4 Projection (`sum == 1.0` exact forward, smooth gradients backward!)
-    top4_vals, top4_idx = torch.topk(w_cur, k=4, dim=-1)
-    w_hard = torch.zeros_like(w_cur).scatter(-1, top4_idx, top4_vals)
+    # 5) Post-Diffusion Pairwise 4-Clique Compatibility Gate + Straight-Through Estimator (STE) Top-4 Projection
+    post_dom = torch.argmax(w_cur, dim=-1)
+    w_cur_gated = w_cur * hop_allow_mask[post_dom]
+    top4_vals, top4_idx = torch.topk(w_cur_gated, k=4, dim=-1)
+    b0, b1, b2, b3 = top4_idx[:, 0], top4_idx[:, 1], top4_idx[:, 2], top4_idx[:, 3]
+    c1 = hop_allow_mask[b0, b1]
+    c2 = hop_allow_mask[b0, b2] * torch.where(top4_vals[:, 1] * c1 > 1e-6, hop_allow_mask[b1, b2], torch.ones_like(c1))
+    c3 = (
+        hop_allow_mask[b0, b3]
+        * torch.where(top4_vals[:, 1] * c1 > 1e-6, hop_allow_mask[b1, b3], torch.ones_like(c1))
+        * torch.where(top4_vals[:, 2] * c2 > 1e-6, hop_allow_mask[b2, b3], torch.ones_like(c1))
+    )
+    clique_vals = torch.stack([top4_vals[:, 0], top4_vals[:, 1] * c1, top4_vals[:, 2] * c2, top4_vals[:, 3] * c3], dim=-1)
+    w_hard = torch.zeros_like(w_cur).scatter(-1, top4_idx, clique_vals)
     w_hard = w_hard / torch.clamp(w_hard.sum(dim=-1, keepdim=True), min=1e-7)
-    w_ste = w_cur + (w_hard - w_cur).detach()
+    w_ste = w_cur_gated + (w_hard - w_cur_gated).detach()
     w_ste = w_ste / torch.clamp(w_ste.sum(dim=-1, keepdim=True), min=1e-7)
 
     return w_ste, {
@@ -781,13 +824,29 @@ def compute_multiterm_lbs_losses_torch(
     loss_spike_hinge = torch.mean(F.relu(torch.abs(stretch_dev) - 0.24) ** 2) * 28.0
 
     rv0, rv1, rv2 = V_rest[F_tris[:, 0]], V_rest[F_tris[:, 1]], V_rest[F_tris[:, 2]]
-    rest_area = 0.5 * torch.linalg.norm(torch.cross(rv1 - rv0, rv2 - rv0, dim=-1), dim=-1)
+    rest_cross = torch.cross(rv1 - rv0, rv2 - rv0, dim=-1)
+    rest_area = 0.5 * torch.linalg.norm(rest_cross, dim=-1)
     valid_t = rest_area > 1e-6
     pv0, pv1, pv2 = V_posed[:, F_tris[:, 0]], V_posed[:, F_tris[:, 1]], V_posed[:, F_tris[:, 2]]
-    posed_area = 0.5 * torch.linalg.norm(torch.cross(pv1 - pv0, pv2 - pv0, dim=-1), dim=-1)
+    posed_cross = torch.cross(pv1 - pv0, pv2 - pv0, dim=-1)
+    posed_area = 0.5 * torch.linalg.norm(posed_cross, dim=-1)
     area_rat = posed_area[:, valid_t] / torch.clamp(rest_area[valid_t][None, :], min=1e-7)
     tri_metal = (rec["metal"][F_tris[valid_t, 0]] + rec["metal"][F_tris[valid_t, 1]] + rec["metal"][F_tris[valid_t, 2]]) / 3.0
     loss_area_arap = torch.mean((1.0 + 4.0 * tri_metal[None, :]) * ((area_rat - 1.0) ** 2))
+
+    # v45 Candy-Wrapper Triangle Area-Collapse & Dihedral Normal-Inversion Anti-Fold Losses!
+    loss_candy_collapse = torch.mean(F.relu(0.58 - area_rat) ** 2) * 22.0
+    if torch.any(valid_t):
+        n_rest_u = rest_cross[valid_t] / torch.clamp(2.0 * rest_area[valid_t, None], min=1e-7)
+        n_posed_u = posed_cross[:, valid_t] / torch.clamp(2.0 * posed_area[:, valid_t, None], min=1e-7)
+        tri_top1 = torch.argmax(w52[F_tris[valid_t, 0]], dim=-1)
+        R_tri = P_mats[:, tri_top1, :3, :3]  # [P, T_val, 3, 3]
+        n_ref = torch.einsum("ptij,tj->pti", R_tri, n_rest_u)
+        n_ref = n_ref / torch.clamp(torch.linalg.norm(n_ref, dim=-1, keepdim=True), min=1e-7)
+        cos_norm_agree = torch.sum(n_posed_u * n_ref, dim=-1)
+        loss_normal_fold = torch.mean(F.relu(0.22 - cos_norm_agree) ** 2) * 18.0
+    else:
+        loss_normal_fold = torch.zeros((), device=V_rest.device)
 
     # 2) Volume-Preserving Axial Twist & SOMA-X Anti-Pinch Radial Conservation Loss (on last pose = 150° axial twist!)
     V_twist = V_posed[-1]  # [N, 3]
@@ -812,11 +871,20 @@ def compute_multiterm_lbs_losses_torch(
     loss_gusset_c1 = torch.mean((0.35 + 1.5 * gusset_e)[:, None] * ((w52[e0] - w52[e1]) ** 2)) * 6.0
     loss_mia_prior = torch.mean((aux["w_fused"] - rec["w52_raw"]) ** 2) * 0.45
 
-    total = loss_edge_arap + loss_spike_hinge + 0.45 * loss_area_arap + 0.85 * loss_volume_twist + loss_gusset_c1 + loss_mia_prior
+    total = (
+        loss_edge_arap
+        + loss_spike_hinge
+        + 0.45 * loss_area_arap
+        + loss_candy_collapse
+        + loss_normal_fold
+        + 0.85 * loss_volume_twist
+        + loss_gusset_c1
+        + loss_mia_prior
+    )
     return {
         "total": total,
         "plateArap": loss_edge_arap + 0.45 * loss_area_arap,
-        "spikeHinge": loss_spike_hinge,
+        "spikeHinge": loss_spike_hinge + loss_candy_collapse + loss_normal_fold,
         "volumeTwist": loss_volume_twist,
         "gussetC1": loss_gusset_c1,
         "maxEdgeRatio": torch.max(ratios).detach(),
@@ -971,15 +1039,19 @@ def run_neural_bone_and_skin_training(
         0.10 + 1.5 * sh_amp,
         0.00 + 1.2 * sh_amp,
         0.05 + 1.5 * fa_amp,
-        0.00,
+        0.05 + 1.2 * fa_amp,
         0.05 + 1.2 * th_amp,
-        0.00,
+        0.18 + 1.5 * th_amp,
         0.35,
         0.10,
     ], dtype=torch.float32, device=device)
 
     skin_tuner = MIASkinAndSOMAXTuner(models["bwNet"], models["bwNormalNet"], soma_init, rank=16).to(device)
-    hop_allow_t = torch.from_numpy((MIA52_HOP_MATRIX <= 2).astype(np.float32)).to(device)
+    hop_allow_t = torch.from_numpy(MIA52_COBLEND_ALLOW.astype(np.float32)).to(device)
+    colossal_slugs = {
+        "orc_warrior", "stone_sentinel", "sentinel_prime", "the_foreman",
+        "thornfolk_warchief", "salt_encrusted_ghoul", "bandit_brute", "hollow_warden", "lizardman_warrior",
+    }
 
     # Measure pre-training (`v43` raw/untuned) extreme-pose LBS baseline on the exact same subgraphs!
     with torch.no_grad():
@@ -1017,10 +1089,13 @@ def run_neural_bone_and_skin_training(
         max_rat = 0.0
         sum_pdev = 0.0
 
+        w_sum_rec = 0.0
         for rec in slug_records:
             w52_pred, aux = apply_differentiable_skin_pipeline_torch(skin_tuner, rec, hop_allow_t)
             losses = compute_multiterm_lbs_losses_torch(w52_pred, aux, rec)
-            tot_s = tot_s + losses["total"]
+            rw = 1.45 if rec["slug"] in colossal_slugs else 1.0
+            tot_s = tot_s + rw * losses["total"]
+            w_sum_rec += rw
             sum_arap += float(losses["plateArap"].item())
             sum_spike += float(losses["spikeHinge"].item())
             sum_vol += float(losses["volumeTwist"].item())
@@ -1029,7 +1104,7 @@ def run_neural_bone_and_skin_training(
             sum_pdev += float(losses["meanPlateDev"].item())
 
         n_rec = len(slug_records)
-        tot_s = tot_s / n_rec
+        tot_s = tot_s / max(1.0, w_sum_rec)
         tot_s.backward()
         grad_norm_s = float(torch.nn.utils.clip_grad_norm_(skin_tuner.parameters(), max_norm=2.5).item())
         opt_s.step()

@@ -848,19 +848,25 @@ class ChatterboxZeroShotBackend:
             MODEL_SR,
             exaggeration=float(exaggeration),
         )
-        # Apply v44 gradient-optimized Chatterbox speaker/emotion conditioning steering if present
+        # Apply v44/v45 gradient-optimized Chatterbox T3 LLM speaker/emotion weights if present
         sota_cond_path = WORKSPACE_ROOT / "tools/forge_audio/nextgen_sota_conditioning_weights.safetensors"
         if sota_cond_path.is_file():
             sota_sd = st.load_file(str(sota_cond_path))
             role_order = list(ROLE_REFERENCE_SPECS.keys())
+            if "chatterbox_emotion_adv_fc_tuned" in sota_sd and hasattr(self.model, "t3"):
+                try:
+                    fc_w = sota_sd["chatterbox_emotion_adv_fc_tuned"].numpy().astype(np.float32)
+                    self.model.t3.cond_enc.emotion_adv_fc.weight = self.mx.array(fc_w)
+                except Exception:
+                    pass
             if speaker_profile_id in role_order and "chatterbox_t3_spk_delta" in sota_sd:
                 r_idx = role_order.index(speaker_profile_id)
                 spk_delta = sota_sd["chatterbox_t3_spk_delta"][r_idx : r_idx + 1].numpy().astype(np.float32)
                 if hasattr(conds, "t3") and hasattr(conds.t3, "speaker_emb"):
                     conds.t3.speaker_emb = conds.t3.speaker_emb + self.mx.array(spk_delta)
                 if "chatterbox_emotion_traj" in sota_sd and hasattr(conds, "t3"):
-                    traj_mean = float(sota_sd["chatterbox_emotion_traj"][r_idx].mean().item())
-                    conds.t3.emotion_adv = self.mx.ones((1, 1, 1)) * float(np.clip(traj_mean, 0.20, 0.72))
+                    traj_peak = float(sota_sd["chatterbox_emotion_traj"][r_idx].max().item())
+                    conds.t3.emotion_adv = self.mx.ones((1, 1, 1)) * float(np.clip(max(exaggeration, traj_peak), 0.32, 0.88))
 
         print(f"  [Chatterbox] Prepared human actor voice conditioning for {speaker_profile_id} <- {label} (offset={offset_sec:.0f}s)")
         self._conds_cache[cache_key] = conds
@@ -1262,20 +1268,14 @@ def _measure_active_speech_rms_db(stereo: np.ndarray, sr: int = OUT_SR) -> float
 
 
 def _soft_limit_stereo(x: np.ndarray, ceiling_db: float, sr: int = OUT_SR) -> np.ndarray:
+    """Pure linear lookahead true-peak envelope limiter (ZERO nonlinear wave-shaping or oscillators)."""
     ceiling = 10.0 ** (ceiling_db / 20.0)
     out = x.copy()
-    knee = ceiling * 0.75
-    mag = np.abs(out)
-    over = mag > knee
-    if np.any(over):
-        span = ceiling * 0.96 - knee
-        out[over] = np.sign(out[over]) * (knee + span * np.tanh((mag[over] - knee) / max(span, 1e-6)))
-
     up = signal.resample_poly(out, 4, 1, axis=0)
     pk_base = np.max(np.max(np.abs(up), axis=1)[: len(out) * 4].reshape(len(out), 4), axis=1)
-    need_g = np.minimum(1.0, (ceiling * 0.985) / np.maximum(pk_base, 1e-12))
-    g_min = minimum_filter1d(need_g, size=max(9, int(0.012 * sr)), mode="nearest")
-    g_smooth = np.clip(uniform_filter1d(g_min, size=max(17, int(0.035 * sr)), mode="nearest"), 0.0, 1.0)
+    need_g = np.minimum(1.0, (ceiling * 0.982) / np.maximum(pk_base, 1e-12))
+    g_min = minimum_filter1d(need_g, size=max(9, int(0.014 * sr)), mode="nearest")
+    g_smooth = np.clip(uniform_filter1d(g_min, size=max(19, int(0.042 * sr)), mode="nearest"), 0.0, 1.0)
     out = out * g_smooth[:, None]
     up_chk = signal.resample_poly(out, 4, 1, axis=0)
     tp = float(np.max(np.abs(up_chk)))
@@ -1292,11 +1292,11 @@ def broadcast_master_vo(
 ) -> np.ndarray:
     """
     Transparent AAA Studio Broadcast Vocal Mastering Chain (ZERO harsh resonant filters):
-      1. 70 Hz subsonic cleanup HPF
-      2. Gentle broad studio condenser EQ (+1.2 dB @ 190 Hz chest warmth, +1.5 dB @ 2.8 kHz
-         English diction clarity, -1.0 dB @ 6.8 kHz smooth sibilance control)
-      3. Gentle 2.4:1 optical-style syllabic vocal leveler
-      4. Iterative -15.0 dBFS active-speech normalization under True-Peak limiter
+      1. 68 Hz subsonic cleanup HPF
+      2. Gentle broad studio condenser EQ (+1.3 dB @ 185 Hz chest warmth, +1.6 dB @ 2.85 kHz
+         English diction clarity, -0.9 dB @ 6.9 kHz smooth sibilance control)
+      3. Ultra-transparent 1.35:1 dynamic vocal rider preserving dramatic swells & breath life
+      4. Iterative -15.0 dBFS active-speech normalization under pure linear True-Peak limiter
     """
     x = np.nan_to_num(stereo.astype(np.float64), nan=0.0, posinf=0.0, neginf=0.0)
     x = x - np.mean(x, axis=0, keepdims=True)
@@ -1304,14 +1304,14 @@ def broadcast_master_vo(
     if pk0 > 1e-9:
         x = x / pk0
 
-    sos_hp = signal.butter(2, 70.0 / (sr * 0.5), btype="high", output="sos")
+    sos_hp = signal.butter(2, 46.0 / (sr * 0.5), btype="high", output="sos")
     x = signal.sosfiltfilt(sos_hp, x, axis=0)
 
-    for fc, q, gdb in [(190.0, 0.85, 1.2), (2800.0, 0.90, 1.5), (6800.0, 1.10, -1.0)]:
+    for fc, q, gdb in [(88.0, 0.85, 2.2), (178.0, 1.15, -1.2), (2850.0, 0.88, 1.4), (6900.0, 1.10, -0.9)]:
         b_eq, a_eq = _peaking_biquad(fc, q, gdb, sr=sr)
         x = signal.filtfilt(b_eq, a_eq, x, axis=0)
 
-    # Gentle 2.4:1 optical vocal leveler (preserves natural human breath & micro-dynamics!)
+    # Ultra-transparent 1.35:1 vocal rider (preserves dramatic stressed-syllable crescendos & micro-dynamics!)
     win_65 = max(16, int(0.065 * sr))
     kernel_65 = np.ones(win_65, dtype=np.float64) / float(win_65)
     mean_sq = np.maximum(0.0, np.convolve(np.mean(x ** 2, axis=1), kernel_65, mode="same"))
@@ -1319,9 +1319,9 @@ def broadcast_master_vo(
     shift_db = -14.5 - float(np.percentile(env_db, 88))
     x *= 10.0 ** (shift_db / 20.0)
     env_db = env_db + shift_db
-    over_db = np.maximum(0.0, env_db - (-20.0))
-    comp_db = -over_db * (1.0 - 1.0 / 2.4)
-    win_45 = max(16, int(0.045 * sr))
+    over_db = np.maximum(0.0, env_db - (-14.5))
+    comp_db = -over_db * (1.0 - 1.0 / 1.35)
+    win_45 = max(16, int(0.055 * sr))
     comp_gain = 10.0 ** (np.convolve(comp_db, np.ones(win_45) / win_45, mode="same") / 20.0)
     x = x * comp_gain[:, None]
 
@@ -1370,7 +1370,7 @@ def apply_dark_fantasy_dsp(
 
     chest_db = float(recipe.get("low_chest_db", 0.0))
     if abs(chest_db) > 0.05:
-        b_ch, a_ch = _peaking_biquad(155.0, 0.80, min(2.4, chest_db), sr=OUT_SR)
+        b_ch, a_ch = _peaking_biquad(86.0, 0.82, min(2.6, chest_db), sr=OUT_SR)
         mono = signal.filtfilt(b_ch, a_ch, mono)
 
     tail_pad_sec = 0.22

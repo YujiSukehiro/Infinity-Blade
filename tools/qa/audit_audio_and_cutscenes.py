@@ -36,6 +36,11 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+try:
+    import cv2
+except ImportError:
+    cv2 = None
+
 WORKSPACE = Path(__file__).resolve().parents[2]
 if str(WORKSPACE) not in sys.path:
     sys.path.insert(0, str(WORKSPACE))
@@ -43,6 +48,8 @@ if str(WORKSPACE) not in sys.path:
 from tools.forge_audio.audio_critic import evaluate_musicgen_anti_screech
 
 AUDIO_ROOT = WORKSPACE / "public" / "assets" / "audio"
+VIDEO_CUTSCENES_DIR = WORKSPACE / "public" / "assets" / "video" / "cutscenes"
+CUTSCENE_PLAYER_JS = WORKSPACE / "public" / "js" / "ui" / "cutscene_player.js"
 VOICE_LINES_JSON = WORKSPACE / "public" / "assets" / "data" / "voice_lines.json"
 CASTLE_NODES_JSON = WORKSPACE / "public" / "assets" / "data" / "castle_nodes.json"
 SHARED_CLIPS_GLB = WORKSPACE / "public" / "assets" / "models" / "characters" / "forge_shared_clips.glb"
@@ -268,11 +275,111 @@ def probe_m4a_file(path: Path, category: str, tmp_dir: Path) -> tuple[dict, list
     return metrics, errors
 
 
-def load_shared_clip_names(glb_path: Path) -> set[str]:
+def parse_mp4_top_level_boxes(raw: bytes) -> list[tuple[str, int]]:
+    boxes: list[tuple[str, int]] = []
+    off = 0
+    n = len(raw)
+    while off + 8 <= n:
+        sz = int.from_bytes(raw[off : off + 4], "big")
+        btype = raw[off + 4 : off + 8].decode("latin1", errors="replace")
+        boxes.append((btype, off))
+        if sz == 1:
+            if off + 16 > n:
+                break
+            sz = int.from_bytes(raw[off + 8 : off + 16], "big")
+        elif sz == 0:
+            break
+        if sz < 8:
+            break
+        off += sz
+    return boxes
+
+
+def probe_cutscene_mp4(sid: str, mp4_path: Path, expected_ui_dur: float) -> tuple[dict, list[str]]:
+    errs: list[str] = []
+    if not mp4_path.is_file() or mp4_path.stat().st_size < 4096:
+        return {"id": sid, "valid": False}, [f"video/{sid}.mp4: missing or truncated .mp4 file"]
+
+    raw = mp4_path.read_bytes()
+    size_b = len(raw)
+    size_mib = round(size_b / (1024 * 1024), 3)
+    if raw[4:8] != b"ftyp":
+        errs.append(f"video/{sid}.mp4: invalid ISO BMFF ftyp header")
+    boxes = parse_mp4_top_level_boxes(raw)
+    moov_off = next((o for t, o in boxes if t == "moov"), -1)
+    mdat_off = next((o for t, o in boxes if t == "mdat"), -1)
+    faststart = moov_off >= 0 and mdat_off >= 0 and moov_off < mdat_off
+    if not faststart:
+        errs.append(f"video/{sid}.mp4: missing +faststart atom order (moov={moov_off}, mdat={mdat_off})")
+
+    width, height, fps, frame_count, vid_dur, mid_luma = 0, 0, 0.0, 0, 0.0, 0.0
+    if cv2 is not None:
+        cap = cv2.VideoCapture(str(mp4_path))
+        if not cap.isOpened():
+            errs.append(f"video/{sid}.mp4: OpenCV VideoCapture failed to open H.264 stream")
+        else:
+            width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+            height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+            fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
+            frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+            vid_dur = (frame_count / fps) if fps > 0.1 else 0.0
+            mid_idx = max(1, frame_count // 2)
+            cap.set(cv2.CAP_PROP_POS_FRAMES, mid_idx)
+            ok, bgr = cap.read()
+            cap.release()
+            if not ok or bgr is None:
+                errs.append(f"video/{sid}.mp4: failed decoding midpoint frame {mid_idx}/{frame_count}")
+            else:
+                mid_luma = float(bgr.mean()) / 255.0
+                if not (0.06 <= mid_luma <= 0.88):
+                    errs.append(f"video/{sid}.mp4: abnormal midpoint luminance {mid_luma:.4f} outside [0.06, 0.88]")
+            if (width, height) != (1280, 720):
+                errs.append(f"video/{sid}.mp4: expected 1280x720 resolution, got {width}x{height}")
+            if not (23.5 <= fps <= 30.5):
+                errs.append(f"video/{sid}.mp4: expected 24..30 fps, got {fps:.2f}")
+            if vid_dur + 0.05 < expected_ui_dur + 0.25:
+                errs.append(
+                    f"video/{sid}.mp4: video duration {vid_dur:.2f}s shorter than UI timeline + 0.25s margin ({expected_ui_dur + 0.25:.2f}s)"
+                )
+
+    return (
+        {
+            "id": sid,
+            "file": mp4_path.name,
+            "bytes": size_b,
+            "sizeMiB": size_mib,
+            "faststart": faststart,
+            "resolution": [width, height],
+            "fps": round(fps, 2),
+            "frames": frame_count,
+            "videoDurationSec": round(vid_dur, 3),
+            "uiTimelineDurationSec": round(expected_ui_dur, 3),
+            "tailMarginSec": round(vid_dur - expected_ui_dur, 3),
+            "midpointLuma": round(mid_luma, 4),
+            "valid": len(errs) == 0,
+        },
+        errs,
+    )
+
+
+def load_glb_clip_names(glb_path: Path) -> set[str]:
+    if not glb_path.is_file():
+        return set()
     raw = glb_path.read_bytes()
     json_len = int.from_bytes(raw[12:16], "little")
     gltf_json = json.loads(raw[20 : 20 + json_len].decode("utf-8"))
-    return {a.get("name", "") for a in gltf_json.get("animations", [])}
+    return {a.get("name", "") for a in gltf_json.get("animations", []) if a.get("name")}
+
+
+def load_character_clip_catalog() -> set[str]:
+    char_dir = WORKSPACE / "public" / "assets" / "models" / "characters"
+    equip_dir = WORKSPACE / "public" / "assets" / "models" / "equipment"
+    names: set[str] = set()
+    for p in sorted(equip_dir.glob("siris_arm_*.glb")) + sorted(char_dir.glob("titan_*.glb")):
+        names |= load_glb_clip_names(p)
+    if SHARED_CLIPS_GLB.is_file():
+        names |= load_glb_clip_names(SHARED_CLIPS_GLB)
+    return names
 
 
 def run_audit() -> tuple[dict, list[str]]:
@@ -284,7 +391,7 @@ def run_audit() -> tuple[dict, list[str]]:
     voice_lines = voice_catalog["voiceLines"]
     cutscenes = voice_catalog["cutscenes"]
     castle_nodes = castle_catalog["nodes"]
-    shared_clips = load_shared_clip_names(SHARED_CLIPS_GLB)
+    shared_clips = load_character_clip_catalog()
 
     audio_metrics: dict[str, list[dict]] = {"vo": [], "sfx": [], "music": []}
     vo_pcm_dur_by_id: dict[str, float] = {}
@@ -436,6 +543,35 @@ def run_audit() -> tuple[dict, list[str]]:
             }
         )
 
+    # 4b. Verify all 18 Pre-Rendered Cinema Cutscene `.mp4` Videos & `CutscenePlayer` `<video>` Layer (v45)
+    cinema_video_rows = []
+    for sid, sc in cutscenes.items():
+        ui_dur = 0.0
+        for beat in sc.get("beats", []):
+            bk = beat.get("kind")
+            vid = beat.get("voiceLineId")
+            if bk == "dialogue" and vid in voice_lines:
+                ui_dur += max(2.0, float(voice_lines[vid].get("durationSec", 3.0)))
+            elif bk in ("camera_crane", "camera_orbit"):
+                ui_dur += max(1.6, float(beat.get("durationSec", 2.2)))
+            elif bk == "gesture" and float(beat.get("durationSec", 0.0) or 0.0) > 0:
+                ui_dur += max(1.2, float(beat["durationSec"]))
+            elif bk == "action" and float(beat.get("durationSec", 0.0) or 0.0) > 0:
+                ui_dur += min(2.8, max(1.1, float(beat["durationSec"])))
+        mp4_path = VIDEO_CUTSCENES_DIR / f"{sid}.mp4"
+        v_meta, v_errs = probe_cutscene_mp4(sid, mp4_path, ui_dur)
+        cinema_video_rows.append(v_meta)
+        all_errors.extend(v_errs)
+
+    total_video_mib = round(sum(r.get("sizeMiB", 0.0) for r in cinema_video_rows), 2)
+    if total_video_mib > 60.0:
+        all_errors.append(f"Cinema MP4 pack {total_video_mib:.2f} MiB exceeds 60.0 MiB offline pack ceiling")
+
+    cp_src = CUTSCENE_PLAYER_JS.read_text(encoding="utf-8") if CUTSCENE_PLAYER_JS.is_file() else ""
+    for req_cp in ("ib-cutscene-cinema-video", "playsinline", "preload", "currentTime"):
+        if req_cp not in cp_src:
+            all_errors.append(f"cutscene_player.js missing v45 cinema video token: {req_cp}")
+
     # 5. Verify Cycle 10 Sound Engine (`sound_engine.js` / `webaudio_mixer.js`) Material Shield Foley & Footsteps
     sound_engine_js = WORKSPACE / "public" / "js" / "audio" / "sound_engine.js"
     mixer_js = WORKSPACE / "public" / "js" / "audio" / "webaudio_mixer.js"
@@ -505,6 +641,8 @@ def run_audit() -> tuple[dict, list[str]]:
         "waveformMasteringSummary": waveform_summary,
         "antiMushSpectralSummary": anti_mush_summary,
         "totalCutscenesAudited": len(cutscenes),
+        "totalCinemaVideosAudited": len(cinema_video_rows),
+        "totalCinemaVideosMiB": total_video_mib,
         "totalBeatsAudited": total_beats,
         "playableBeatsAudited": playable_beats,
         "dialogueBeatsAudited": dialogue_beats,
@@ -512,6 +650,7 @@ def run_audit() -> tuple[dict, list[str]]:
         "errors": all_errors,
         "voDurationSync": vo_sync_rows,
         "cutscenes": cutscene_summaries,
+        "cinemaVideos": cinema_video_rows,
         "audioMetrics": audio_metrics,
     }
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)

@@ -1,14 +1,23 @@
 
 import {
   ALL_ELEMENTS,
+  BESPOKE_TITAN_PROFILES,
   ELEMENT_OPPOSITES,
   RIG_CLASSES,
   STAB_SOCKETS,
+  TITAN_ANIMATION_ARCHETYPES,
   computeEnemyStats,
   createSeededRng,
   getTitanById,
   hashStringSeed,
 } from '../data/enemies_db.js';
+
+export { BESPOKE_TITAN_PROFILES, TITAN_ANIMATION_ARCHETYPES };
+
+export function resolveTitanBespokeMotionProfile(titanOrId) {
+  const id = typeof titanOrId === 'string' ? titanOrId : titanOrId?.id || titanOrId?.titanId;
+  return (id && BESPOKE_TITAN_PROFILES[id]) || BESPOKE_TITAN_PROFILES.titan_01;
+}
 
 const INV_SQRT2 = Math.SQRT1_2;
 export const PARRY_COS_THRESHOLD = Math.cos(Math.PI / 4); // cos(45°) ≈ 0.70710678
@@ -1255,6 +1264,11 @@ export class EnemyAIController {
     this.activeStabPrompt = null;
     this.superSlowMoRemainingSec = 0;
     this.finishingHitsLanded = 0;
+    this.bespokeMotionProfile = resolveTitanBespokeMotionProfile(this.titan);
+  }
+
+  getBespokeMotionProfile() {
+    return this.bespokeMotionProfile;
   }
 
   get lowHpRageThreshold() {

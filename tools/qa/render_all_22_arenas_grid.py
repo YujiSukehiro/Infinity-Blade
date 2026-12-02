@@ -574,11 +574,39 @@ def render_arena_cell(
     return np.clip(srgb * 255.0, 0, 255).astype(np.uint8)
 
 
+def _make_yaw_trs(pos: list[float], target_xz: tuple[float, float] = (0.0, -1.5)) -> np.ndarray:
+    dx = target_xz[0] - float(pos[0])
+    dz = target_xz[1] - float(pos[2])
+    yaw = math.atan2(dx, dz)
+    cy, sy = math.cos(yaw), math.sin(yaw)
+    m = np.eye(4, dtype=np.float32)
+    m[0, 0], m[0, 2] = cy, sy
+    m[2, 0], m[2, 2] = -sy, cy
+    m[0, 3], m[1, 3], m[2, 3] = float(pos[0]), float(pos[1]), float(pos[2])
+    return m
+
+
 def main() -> None:
     t0 = time.perf_counter()
+    out_override = None
+    for a_idx, arg in enumerate(sys.argv[1:], start=1):
+        if arg == "--out" and a_idx < len(sys.argv) - 1:
+            out_override = Path(sys.argv[a_idx + 1])
     catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "castle_nodes.json").read_text("utf-8"))
     nodes: dict = catalog["nodes"]
     assert len(nodes) == 22, f"Expected 22 canonical arena nodes, got {len(nodes)}"
+
+    prop_raw_cache: dict[str, list[dict]] = {}
+    for pk, prel in [
+        ("gold", "assets/models/props/prop_gold_bag.glb"),
+        ("potion", "assets/models/props/prop_potion_vial.glb"),
+        ("wooden", "assets/models/props/prop_chest_wooden.glb"),
+        ("ornate", "assets/models/props/prop_chest_ornate.glb"),
+        ("obelisk", "assets/models/props/prop_obelisk.glb"),
+    ]:
+        pscene = load_scene_from_path_or_bytes(WORKSPACE / "public" / prel)
+        pdcs, _, _ = pscene.collect_posed_drawcalls(None, 0.0)
+        prop_raw_cache[pk] = pdcs
 
     cell_w, cell_h = 448, 268
     cols, rows = 6, 4
@@ -592,6 +620,16 @@ def main() -> None:
         raw_dcs, _, _ = scene.collect_posed_drawcalls(None, 0.0)
         assert 25000 <= scene.total_tris < 45000, f"{node_id} tris out of [25k, 45k) bounds: {scene.total_tris}"
         dcs = transform_drawcalls(raw_dcs, np.eye(4, dtype=np.float32), rim_strength=0.10)
+        chest = node_spec.get("chest")
+        if chest and chest.get("position"):
+            ck = "ornate" if "ornate" in str(chest.get("type", "")) else "wooden"
+            dcs = dcs + transform_drawcalls(prop_raw_cache[ck], _make_yaw_trs(chest["position"]), rim_strength=0.14)
+        obelisk = node_spec.get("obelisk")
+        if obelisk and obelisk.get("position"):
+            dcs = dcs + transform_drawcalls(prop_raw_cache["obelisk"], _make_yaw_trs(obelisk["position"], (0.0, 2.0)), rim_strength=0.14)
+        for p_idx, pa in enumerate(node_spec.get("pickupAnchors") or []):
+            pk = "potion" if p_idx % 2 == 1 else "gold"
+            dcs = dcs + transform_drawcalls(prop_raw_cache[pk], _make_yaw_trs(pa["position"]), rim_strength=0.16)
         scene_cache[node_id] = (dcs, scene.total_tris)
 
         zone_key = node_spec.get("zone", "ZONE_A_EXTERIOR")
@@ -651,13 +689,13 @@ def main() -> None:
     min_t = min(t for _, t in scene_cache.values())
     max_t = max(t for _, t in scene_cache.values())
     footer = (
-        f"CYCLE 23 REMASTERED MASTER 22-ARENA CONTACT SHEET (6x4) | Golden-Hour NODE_03B Sunset & Rainwater Puddles, Open Bridge Balustrades, Vault Fill & QIP Pods | "
+        f"CYCLE 45 COHESIVE 22-ARENA & DIEGETIC 3D LOOT CONTACT SHEET (6x4) | Open Gothic Portals, 42 Landmark Vantages & Plinth-Grounded 3D Gold/Vials/Chests | "
         f"Tri Range: {min_t:,} to {max_t:,} tris (100% < 45,000 Budget)"
     )
     fy = rows * cell_h + 10
     draw.text((16, fy), footer, fill=(165, 228, 255))
 
-    out_path = WORKSPACE / "build" / "previews" / "iter12_all_22_arenas_grid.png"
+    out_path = out_override or (WORKSPACE / "build" / "previews" / "iter12_all_22_arenas_grid.png")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out_path, format="PNG")
     dt = time.perf_counter() - t0

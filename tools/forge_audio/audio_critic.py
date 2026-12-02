@@ -26,6 +26,7 @@ from __future__ import annotations
 import glob
 import inspect
 import math
+import os
 import re
 import subprocess
 import tempfile
@@ -861,9 +862,15 @@ def score_sfx_cue(pcm_stereo: np.ndarray, sr: int, cue_id: str) -> dict:
     }
 
 
-def decode_m4a_via_afconvert(m4a_path: Path, sr: int = 44100) -> np.ndarray:
-    with tempfile.TemporaryDirectory() as td:
-        wav_out = Path(td) / "chk.wav"
+def decode_m4a_via_afconvert(
+    m4a_path: Path,
+    sr: int = 44100,
+    scratch_dir: Optional[Path] = None,
+) -> np.ndarray:
+    base_tmp = Path(scratch_dir) if scratch_dir is not None else (WORKSPACE_ROOT / "build/audio_tmp/af_dec")
+    base_tmp.mkdir(parents=True, exist_ok=True)
+    wav_out = base_tmp / f"dec_{m4a_path.stem}_{os.getpid() if 'os' in globals() else 0}.wav"
+    try:
         subprocess.run(
             [AFCONVERT_BIN, "-f", "WAVE", "-d", f"LEF32@{sr}", str(m4a_path), str(wav_out)],
             check=True,
@@ -871,6 +878,199 @@ def decode_m4a_via_afconvert(m4a_path: Path, sr: int = 44100) -> np.ndarray:
         )
         pcm, _ = sf.read(str(wav_out), dtype="float32", always_2d=True)
         return pcm
+    finally:
+        wav_out.unlink(missing_ok=True)
+
+
+def extract_melodic_prosody_metrics(pcm: np.ndarray, sr: int = 44100) -> dict:
+    """
+    Cycle 45 Continuity-Regularized Viterbi Melodic Pitch Contour & Dynamic Tone Critic:
+      - Eliminates false 12-semitone vocal-fry / octave-halving jumps via dynamic-programming
+        pitch path tracking over candidate harmonic lags (`52..310 Hz`) so whispered monotone
+        delivery cannot fake high F0 std via subharmonic fry.
+      - Quantifies true human-perceived pitch excursion (`melodicF0StdHz`, `melodicF0StdSemitones`,
+        `melodicF0SpanSemitones`), pitch inflection velocity (`pitchInflectionStPerSec`),
+        and dynamic tonal energy contour (`dynamicEnergyStdDb`, `dynamicEnergySpanDb`).
+    """
+    arr = np.asarray(pcm, dtype=np.float64)
+    mono = np.mean(arr, axis=1) if arr.ndim > 1 else arr
+    mono = mono - float(np.mean(mono))
+    dur_sec = len(mono) / float(sr) if sr > 0 else 0.0
+    max_abs = float(np.max(np.abs(arr))) if arr.size else 0.0
+    if len(mono) < int(0.10 * sr) or max_abs < 1e-6:
+        return {
+            "durationSec": round(dur_sec, 4),
+            "maxAbsSample": round(max_abs, 6),
+            "melodicF0MedianHz": 100.0,
+            "melodicF0StdHz": 0.0,
+            "melodicF0StdSemitones": 0.0,
+            "melodicF0SpanSemitones": 0.0,
+            "pitchInflectionStPerSec": 0.0,
+            "dynamicEnergyStdDb": 0.0,
+            "dynamicEnergySpanDb": 0.0,
+            "expressivenessScore": 0.0,
+        }
+
+    norm = mono / max_abs
+    win_len = int(0.045 * sr)
+    hop_len = int(0.015 * sr)
+    hop_sec = hop_len / float(sr)
+    min_lag = max(2, int(sr / 245.0))
+    max_lag = min(win_len - 2, int(sr / 58.0))
+
+    # Bandpass strictly to male vocal-fold fundamental band (55..255 Hz) so F1 vowel formants (350..750 Hz)
+    # never cause false 2*F0 octave jumps on whispered/raspy voices!
+    sos_f0 = signal.butter(4, [52.0 / (sr * 0.5), 255.0 / (sr * 0.5)], btype="band", output="sos")
+    glottal = signal.sosfiltfilt(sos_f0, norm)
+    hann = np.hanning(win_len)
+
+    n_frames = max(1, (len(norm) - win_len) // hop_len + 1)
+    frame_rms = []
+    frames_idx = []
+    for i in range(n_frames):
+        s0 = i * hop_len
+        fr = norm[s0 : s0 + win_len]
+        if len(fr) < win_len:
+            fr = np.pad(fr, (0, win_len - len(fr)))
+        frames_idx.append(s0)
+        frame_rms.append(float(np.sqrt(np.mean(fr * fr) + 1e-16)))
+
+    rms_gate = max(1e-3, float(np.max(frame_rms)) * 0.15)
+    active_dbs = [20.0 * math.log10(r + 1e-12) for r in frame_rms if r >= rms_gate]
+    energy_std_db = float(np.std(active_dbs)) if len(active_dbs) >= 3 else 0.0
+    energy_span_db = (
+        float(np.percentile(active_dbs, 92) - np.percentile(active_dbs, 8))
+        if len(active_dbs) >= 4
+        else 0.0
+    )
+
+    # Extract candidate F0 hypotheses per voiced frame in [58..245 Hz]
+    voiced_cands: List[List[Tuple[float, float]]] = []
+    voiced_times: List[float] = []
+    prelim_hz: List[float] = []
+    nfft = 1 << (2 * win_len - 1).bit_length()
+    sp_win = np.fft.rfft(hann, n=nfft)
+    acf_win = np.fft.irfft(sp_win * np.conj(sp_win), n=nfft)[:win_len]
+    acf_win = np.maximum(acf_win / max(float(acf_win[0]), 1e-12), 0.25)
+
+    for s0, r_val in zip(frames_idx, frame_rms):
+        if r_val < rms_gate:
+            continue
+        g_fr = glottal[s0 : s0 + win_len]
+        if len(g_fr) < win_len:
+            g_fr = np.pad(g_fr, (0, win_len - len(g_fr)))
+        w_fr = (g_fr - np.mean(g_fr)) * hann
+        if float(np.sum(w_fr * w_fr)) < 1e-12:
+            continue
+        sp = np.fft.rfft(w_fr, n=nfft)
+        raw_acf = np.fft.irfft(sp * np.conj(sp), n=nfft)[:win_len]
+        raw_acf /= max(float(raw_acf[0]), 1e-12)
+        # Boersma (1993) Praat window-lag normalization removes 2*F0 bias against deep 65-95 Hz bass voices
+        acf = np.clip(raw_acf / acf_win, -1.0, 1.0)
+        seg = acf[min_lag : max_lag + 1]
+        if len(seg) < 5:
+            continue
+        peaks, _ = signal.find_peaks(seg, height=0.40, distance=max(3, min_lag // 2))
+        if len(peaks) == 0:
+            pk = int(np.argmax(seg))
+            if float(seg[pk]) >= 0.40:
+                peaks = np.array([pk])
+        if len(peaks) == 0:
+            continue
+        cands = []
+        for p_rel in peaks:
+            lag = min_lag + int(p_rel)
+            strength = float(acf[lag])
+            # Penalize 2nd-harmonic half-period candidates (2*F0) when true fundamental (double lag) is strong
+            double_l = lag * 2
+            if double_l <= max_lag and float(acf[double_l]) >= strength * 0.80:
+                strength *= 0.72
+            if 0 < lag < win_len - 1:
+                y0, y1, y2 = acf[lag - 1], acf[lag], acf[lag + 1]
+                denom = y0 - 2.0 * y1 + y2
+                delta = float(np.clip(0.5 * (y0 - y2) / denom if abs(denom) > 1e-9 else 0.0, -0.5, 0.5))
+            else:
+                delta = 0.0
+            hz = float(sr) / max(1.0, lag + delta)
+            if 58.0 <= hz <= 245.0:
+                cands.append((hz, strength))
+        if cands:
+            cands.sort(key=lambda x: -x[1])
+            voiced_cands.append(cands[:3])
+            voiced_times.append(s0 / float(sr))
+            prelim_hz.append(cands[0][0])
+
+    if len(voiced_cands) >= 4:
+        anchor_hz = float(np.median(prelim_hz))
+        m_len = len(voiced_cands)
+        dp_cost = [[1e9] * len(c) for c in voiced_cands]
+        dp_back = [[0] * len(c) for c in voiced_cands]
+        for j, (hz_0, st_0) in enumerate(voiced_cands[0]):
+            reg_pen = 0.18 * abs(12.0 * math.log2(hz_0 / anchor_hz))
+            dp_cost[0][j] = -3.0 * st_0 + reg_pen
+        for t_i in range(1, m_len):
+            dt = max(hop_sec, voiced_times[t_i] - voiced_times[t_i - 1])
+            pause_scale = 0.45 if dt > 0.18 else 1.0
+            for j, (hz_cur, st_cur) in enumerate(voiced_cands[t_i]):
+                reg_pen = 0.18 * abs(12.0 * math.log2(hz_cur / anchor_hz))
+                node_c = -3.0 * st_cur + reg_pen
+                best_c = 1e9
+                best_k = 0
+                for k, (hz_prev, _) in enumerate(voiced_cands[t_i - 1]):
+                    jump_st = abs(12.0 * math.log2(hz_cur / hz_prev))
+                    trans_c = pause_scale * (0.42 * jump_st + (2.8 * (jump_st - 3.5) if jump_st > 3.5 else 0.0))
+                    tot_c = dp_cost[t_i - 1][k] + trans_c + node_c
+                    if tot_c < best_c:
+                        best_c = tot_c
+                        best_k = k
+                dp_cost[t_i][j] = best_c
+                dp_back[t_i][j] = best_k
+
+        path_idx = int(np.argmin(dp_cost[-1]))
+        f0_track = [0.0] * m_len
+        for t_i in range(m_len - 1, -1, -1):
+            f0_track[t_i] = voiced_cands[t_i][path_idx][0]
+            path_idx = dp_back[t_i][path_idx]
+        f0_arr = signal.medfilt(np.array(f0_track, dtype=np.float64), kernel_size=3)
+    elif len(voiced_cands) >= 1:
+        f0_arr = np.array([c[0][0] for c in voiced_cands], dtype=np.float64)
+    else:
+        f0_arr = np.array([100.0], dtype=np.float64)
+
+    f0_med = float(np.median(f0_arr))
+    f0_std_hz = float(np.std(f0_arr))
+    st_arr = 12.0 * np.log2(np.maximum(f0_arr, 35.0) / max(f0_med, 35.0))
+    f0_std_st = float(np.std(st_arr))
+    f0_span_st = float(np.percentile(st_arr, 95) - np.percentile(st_arr, 5)) if len(st_arr) >= 4 else 0.0
+
+    # Smooth 3-frame melodic slope (semitones/sec) across contiguous voiced segments
+    inflect_rates = []
+    for i in range(1, len(st_arr)):
+        dt = voiced_times[i] - voiced_times[i - 1]
+        if 0.005 <= dt <= 0.045:
+            inflect_rates.append(abs(float(st_arr[i] - st_arr[i - 1])) / dt)
+    inflect_st_per_s = float(np.mean(inflect_rates)) if inflect_rates else 0.0
+
+    # Un-saturated [0..100] expressiveness composite calibrated to dramatic human stage acting:
+    # Monotone TTS ~ 35-55; conversational audiobook ~ 55-68; expressive dramatic voice acting ~ 74-94
+    pitch_life_pts = 36.0 * np.clip(f0_std_st / 4.2, 0.0, 1.0)
+    span_pts = 26.0 * np.clip(f0_span_st / 13.5, 0.0, 1.0)
+    inflect_pts = 18.0 * np.clip(inflect_st_per_s / 38.0, 0.0, 1.0)
+    energy_pts = 20.0 * np.clip(energy_span_db / 16.5, 0.0, 1.0)
+    exp_score = float(np.clip(pitch_life_pts + span_pts + inflect_pts + energy_pts, 0.0, 100.0))
+
+    return {
+        "durationSec": round(dur_sec, 4),
+        "maxAbsSample": round(max_abs, 6),
+        "melodicF0MedianHz": round(f0_med, 2),
+        "melodicF0StdHz": round(f0_std_hz, 2),
+        "melodicF0StdSemitones": round(f0_std_st, 3),
+        "melodicF0SpanSemitones": round(f0_span_st, 3),
+        "pitchInflectionStPerSec": round(inflect_st_per_s, 2),
+        "dynamicEnergyStdDb": round(energy_std_db, 3),
+        "dynamicEnergySpanDb": round(energy_span_db, 3),
+        "expressivenessScore": round(exp_score, 2),
+    }
 
 
 # ============================================================================
@@ -1150,7 +1350,7 @@ def score_human_combat_vocal(
         formant_pts + glottal_pts + chest_pts + decay_pts + crest_pts
         - hiss_pen - thin_pen - muffled_hum_pen - speech_pen - cutoff_pen
     )
-    min_cent = 520.0 if vocal_kind in ("grunt", "mech") else (260.0 if is_monster else 600.0)
+    min_cent = 520.0 if vocal_kind in ("grunt", "mech") else (260.0 if is_monster else (380.0 if is_taunt else 600.0))
     is_clean = (
         (not has_spoken_word)
         and (hi_4500_ratio <= hi_limit + 0.06)

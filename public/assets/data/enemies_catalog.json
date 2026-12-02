@@ -488,6 +488,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "knight_raspy_mid"
+      },
+      "animationArchetype": "BASTION_EXECUTIONER",
+      "bespokeMotionProfile": {
+        "archetype": "BASTION_EXECUTIONER",
+        "stanceStyle": "phalanx_heater_guard",
+        "gaitStyle": "grounded_plate_march",
+        "allowSpin360": true,
+        "servoChassisLock": false,
+        "posturePitchDeg": 4.5,
+        "stanceYawDeg": -26,
+        "stanceWidthScalar": 1.04,
+        "crouchDepthMeters": 0.062,
+        "signatureFinisherClip": "Combo_Finish_Heavy"
       }
     },
     {
@@ -557,6 +570,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "assassin_hiss_high"
+      },
+      "animationArchetype": "PREDATORY_STALKER",
+      "bespokeMotionProfile": {
+        "archetype": "PREDATORY_STALKER",
+        "stanceStyle": "viper_low_ambush",
+        "gaitStyle": "low_prowling_stalk",
+        "allowSpin360": true,
+        "servoChassisLock": false,
+        "posturePitchDeg": 13.5,
+        "stanceYawDeg": -34,
+        "stanceWidthScalar": 1.18,
+        "crouchDepthMeters": 0.135,
+        "signatureFinisherClip": "Dual_Cross_Scissor"
       }
     },
     {
@@ -624,6 +650,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "knight_baritone"
+      },
+      "animationArchetype": "BASTION_EXECUTIONER",
+      "bespokeMotionProfile": {
+        "archetype": "BASTION_EXECUTIONER",
+        "stanceStyle": "gilded_vanguard_cleaver",
+        "gaitStyle": "grounded_plate_march",
+        "allowSpin360": true,
+        "servoChassisLock": false,
+        "posturePitchDeg": 3,
+        "stanceYawDeg": -20,
+        "stanceWidthScalar": 1.1,
+        "crouchDepthMeters": 0.052,
+        "signatureFinisherClip": "Combo_Finish_Huge"
       }
     },
     {
@@ -694,6 +733,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "deathless_guard_filtered"
+      },
+      "animationArchetype": "SILENT_BLADEMASTER",
+      "bespokeMotionProfile": {
+        "archetype": "SILENT_BLADEMASTER",
+        "stanceStyle": "chudan_centerline_poise",
+        "gaitStyle": "suriashi_gliding_step",
+        "allowSpin360": true,
+        "servoChassisLock": false,
+        "posturePitchDeg": 2.2,
+        "stanceYawDeg": -32,
+        "stanceWidthScalar": 1.08,
+        "crouchDepthMeters": 0.078,
+        "signatureFinisherClip": "Combo_Finish_Mega"
       }
     },
     {
@@ -763,6 +815,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "knight_baritone"
+      },
+      "animationArchetype": "BASTION_EXECUTIONER",
+      "bespokeMotionProfile": {
+        "archetype": "BASTION_EXECUTIONER",
+        "stanceStyle": "citadel_watch_wall",
+        "gaitStyle": "grounded_plate_march",
+        "allowSpin360": false,
+        "servoChassisLock": false,
+        "posturePitchDeg": 5.5,
+        "stanceYawDeg": -24,
+        "stanceWidthScalar": 1.08,
+        "crouchDepthMeters": 0.068,
+        "signatureFinisherClip": "Titan_Shield_Bash_Kick"
       }
     },
     {
@@ -831,6 +896,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "knight_raspy_mid"
+      },
+      "animationArchetype": "BASTION_EXECUTIONER",
+      "bespokeMotionProfile": {
+        "archetype": "BASTION_EXECUTIONER",
+        "stanceStyle": "skirmisher_loose_brawler",
+        "gaitStyle": "grounded_plate_march",
+        "allowSpin360": true,
+        "servoChassisLock": false,
+        "posturePitchDeg": 8.5,
+        "stanceYawDeg": -30,
+        "stanceWidthScalar": 1.14,
+        "crouchDepthMeters": 0.095,
+        "signatureFinisherClip": "Combo_Finish_Heavy"
       }
     },
     {
@@ -900,6 +978,19 @@
         "guaranteedDropItemId": null,
         "unlocksStoreItemId": "wpn_43",
         "voiceProfile": "raidriar_regal_pangean"
+      },
+      "animationArchetype": "SOVEREIGN_DUELIST",
+      "bespokeMotionProfile": {
+        "archetype": "SOVEREIGN_DUELIST",
+        "stanceStyle": "godking_regal_high_point",
+        "gaitStyle": "aristocratic_measured_stride",
+        "allowSpin360": true,
+        "servoChassisLock": false,
+        "posturePitchDeg": -2.5,
+        "stanceYawDeg": -22,
+        "stanceWidthScalar": 0.98,
+        "crouchDepthMeters": 0.032,
+        "signatureFinisherClip": "Raidriar_Helio_Tempest"
       }
     },
     {
@@ -971,6 +1062,19 @@
         "minMirrorSlashDmg": 950,
         "guaranteedDropItemId": null,
         "voiceProfile": "archarin_mocking_pangean"
+      },
+      "animationArchetype": "SOVEREIGN_DUELIST",
+      "bespokeMotionProfile": {
+        "archetype": "SOVEREIGN_DUELIST",
+        "stanceStyle": "scion_mirror_fencer",
+        "gaitStyle": "aristocratic_measured_stride",
+        "allowSpin360": true,
+        "servoChassisLock": false,
+        "posturePitchDeg": -1,
+        "stanceYawDeg": -25,
+        "stanceWidthScalar": 1.02,
+        "crouchDepthMeters": 0.044,
+        "signatureFinisherClip": "Archarin_Mirror_Fury"
       }
     },
     {
@@ -1031,6 +1135,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "brute_roar_deep"
+      },
+      "animationArchetype": "HULKING_BRUTE_JAILER",
+      "bespokeMotionProfile": {
+        "archetype": "HULKING_BRUTE_JAILER",
+        "stanceStyle": "horned_ram_bulwark",
+        "gaitStyle": "lumbering_brawler_stomp",
+        "allowSpin360": false,
+        "servoChassisLock": false,
+        "posturePitchDeg": 9.5,
+        "stanceYawDeg": -16,
+        "stanceWidthScalar": 1.26,
+        "crouchDepthMeters": 0.088,
+        "signatureFinisherClip": "Titan_Unblockable_Sky_Cleave"
       }
     },
     {
@@ -1097,6 +1214,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "paladin_electronic_vocoder"
+      },
+      "animationArchetype": "BASTION_EXECUTIONER",
+      "bespokeMotionProfile": {
+        "archetype": "BASTION_EXECUTIONER",
+        "stanceStyle": "cerulean_tower_phalanx",
+        "gaitStyle": "grounded_plate_march",
+        "allowSpin360": false,
+        "servoChassisLock": false,
+        "posturePitchDeg": 4,
+        "stanceYawDeg": -22,
+        "stanceWidthScalar": 1.12,
+        "crouchDepthMeters": 0.064,
+        "signatureFinisherClip": "Titan_Shield_Bash_Kick"
       }
     },
     {
@@ -1165,6 +1295,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "paladin_furnace_growl"
+      },
+      "animationArchetype": "BASTION_EXECUTIONER",
+      "bespokeMotionProfile": {
+        "archetype": "BASTION_EXECUTIONER",
+        "stanceStyle": "crimson_reaver_wrath",
+        "gaitStyle": "grounded_plate_march",
+        "allowSpin360": false,
+        "servoChassisLock": false,
+        "posturePitchDeg": 7.2,
+        "stanceYawDeg": -18,
+        "stanceWidthScalar": 1.16,
+        "crouchDepthMeters": 0.076,
+        "signatureFinisherClip": "Titan_Unblockable_Sky_Cleave"
       }
     },
     {
@@ -1235,6 +1378,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "paladin_echo_chill"
+      },
+      "animationArchetype": "SILENT_BLADEMASTER",
+      "bespokeMotionProfile": {
+        "archetype": "SILENT_BLADEMASTER",
+        "stanceStyle": "glacial_zanshin_ward",
+        "gaitStyle": "suriashi_gliding_step",
+        "allowSpin360": true,
+        "servoChassisLock": false,
+        "posturePitchDeg": 1.5,
+        "stanceYawDeg": -29,
+        "stanceWidthScalar": 1.05,
+        "crouchDepthMeters": 0.066,
+        "signatureFinisherClip": "Combo_Finish_Huge"
       }
     },
     {
@@ -1303,6 +1459,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "paladin_gurgle_low"
+      },
+      "animationArchetype": "BASTION_EXECUTIONER",
+      "bespokeMotionProfile": {
+        "archetype": "BASTION_EXECUTIONER",
+        "stanceStyle": "verdant_oak_bastion",
+        "gaitStyle": "grounded_plate_march",
+        "allowSpin360": false,
+        "servoChassisLock": false,
+        "posturePitchDeg": 5.8,
+        "stanceYawDeg": -21,
+        "stanceWidthScalar": 1.15,
+        "crouchDepthMeters": 0.074,
+        "signatureFinisherClip": "Titan_Shield_Bash_Kick"
       }
     },
     {
@@ -1366,6 +1535,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "brute_roar_deep"
+      },
+      "animationArchetype": "HULKING_BRUTE_JAILER",
+      "bespokeMotionProfile": {
+        "archetype": "HULKING_BRUTE_JAILER",
+        "stanceStyle": "pit_brawler_haymaker",
+        "gaitStyle": "lumbering_brawler_stomp",
+        "allowSpin360": false,
+        "servoChassisLock": false,
+        "posturePitchDeg": 12,
+        "stanceYawDeg": -14,
+        "stanceWidthScalar": 1.3,
+        "crouchDepthMeters": 0.108,
+        "signatureFinisherClip": "Combo_Finish_Heavy"
       }
     },
     {
@@ -1431,6 +1613,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "marrow_fiend_banshee"
+      },
+      "animationArchetype": "PREDATORY_STALKER",
+      "bespokeMotionProfile": {
+        "archetype": "PREDATORY_STALKER",
+        "stanceStyle": "ossuary_feral_hunch",
+        "gaitStyle": "low_prowling_stalk",
+        "allowSpin360": true,
+        "servoChassisLock": false,
+        "posturePitchDeg": 16.5,
+        "stanceYawDeg": -28,
+        "stanceWidthScalar": 1.24,
+        "crouchDepthMeters": 0.148,
+        "signatureFinisherClip": "Dual_Flurry_L2R"
       }
     },
     {
@@ -1496,6 +1691,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "berserker_snarl_deep"
+      },
+      "animationArchetype": "BASTION_EXECUTIONER",
+      "bespokeMotionProfile": {
+        "archetype": "BASTION_EXECUTIONER",
+        "stanceStyle": "necrotic_headsman_heft",
+        "gaitStyle": "grounded_plate_march",
+        "allowSpin360": false,
+        "servoChassisLock": false,
+        "posturePitchDeg": 8,
+        "stanceYawDeg": -15,
+        "stanceWidthScalar": 1.18,
+        "crouchDepthMeters": 0.082,
+        "signatureFinisherClip": "Titan_Unblockable_Sky_Cleave"
       }
     },
     {
@@ -1562,6 +1770,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "dark_knight_hollow_bass"
+      },
+      "animationArchetype": "SOVEREIGN_DUELIST",
+      "bespokeMotionProfile": {
+        "archetype": "SOVEREIGN_DUELIST",
+        "stanceStyle": "obsidian_dread_sentinel",
+        "gaitStyle": "aristocratic_measured_stride",
+        "allowSpin360": true,
+        "servoChassisLock": false,
+        "posturePitchDeg": -1.5,
+        "stanceYawDeg": -19,
+        "stanceWidthScalar": 1.06,
+        "crouchDepthMeters": 0.038,
+        "signatureFinisherClip": "Titan_Unblockable_Sky_Cleave"
       }
     },
     {
@@ -1635,6 +1856,19 @@
         "ngPlusLevelStep": 100,
         "guaranteedDropItemId": "wpn_44",
         "voiceProfile": "ealoseum_booming_pangean"
+      },
+      "animationArchetype": "SOVEREIGN_DUELIST",
+      "bespokeMotionProfile": {
+        "archetype": "SOVEREIGN_DUELIST",
+        "stanceStyle": "deathless_imperial_command",
+        "gaitStyle": "aristocratic_measured_stride",
+        "allowSpin360": true,
+        "servoChassisLock": false,
+        "posturePitchDeg": -3,
+        "stanceYawDeg": -21,
+        "stanceWidthScalar": 1.04,
+        "crouchDepthMeters": 0.035,
+        "signatureFinisherClip": "Titan_Unblockable_Sky_Cleave"
       }
     },
     {
@@ -1701,6 +1935,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "wood_jester_manic_giggle"
+      },
+      "animationArchetype": "PREDATORY_STALKER",
+      "bespokeMotionProfile": {
+        "archetype": "PREDATORY_STALKER",
+        "stanceStyle": "acrobatic_jester_cocked",
+        "gaitStyle": "low_prowling_stalk",
+        "allowSpin360": true,
+        "servoChassisLock": false,
+        "posturePitchDeg": 14.5,
+        "stanceYawDeg": -36,
+        "stanceWidthScalar": 1.22,
+        "crouchDepthMeters": 0.142,
+        "signatureFinisherClip": "Jester_Owl_Spin_Flip"
       }
     },
     {
@@ -1766,6 +2013,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "sorok_chitter_rasp"
+      },
+      "animationArchetype": "PREDATORY_STALKER",
+      "bespokeMotionProfile": {
+        "archetype": "PREDATORY_STALKER",
+        "stanceStyle": "reptilian_coiled_raptor",
+        "gaitStyle": "low_prowling_stalk",
+        "allowSpin360": true,
+        "servoChassisLock": false,
+        "posturePitchDeg": 17.5,
+        "stanceYawDeg": -31,
+        "stanceWidthScalar": 1.26,
+        "crouchDepthMeters": 0.155,
+        "signatureFinisherClip": "Dual_Cross_Scissor"
       }
     },
     {
@@ -1835,6 +2095,19 @@
         "ngPlusLevelStep": 100,
         "guaranteedDropItemId": "rng_17",
         "voiceProfile": "kuero_whisper_pangean"
+      },
+      "animationArchetype": "SILENT_BLADEMASTER",
+      "bespokeMotionProfile": {
+        "archetype": "SILENT_BLADEMASTER",
+        "stanceStyle": "kuero_iaijutsu_coil",
+        "gaitStyle": "suriashi_gliding_step",
+        "allowSpin360": true,
+        "servoChassisLock": false,
+        "posturePitchDeg": 3.5,
+        "stanceYawDeg": -35,
+        "stanceWidthScalar": 1.14,
+        "crouchDepthMeters": 0.092,
+        "signatureFinisherClip": "Dual_Cross_Scissor"
       }
     },
     {
@@ -1901,6 +2174,19 @@
         "maxDisarms": 2,
         "guaranteedDropItemId": null,
         "voiceProfile": "troll_bellow_subbass"
+      },
+      "animationArchetype": "PRIMAL_MONSTER",
+      "bespokeMotionProfile": {
+        "archetype": "PRIMAL_MONSTER",
+        "stanceStyle": "feral_troll_ape_hunch",
+        "gaitStyle": "simian_knuckle_prowl",
+        "allowSpin360": false,
+        "servoChassisLock": false,
+        "posturePitchDeg": 18.5,
+        "stanceYawDeg": -12,
+        "stanceWidthScalar": 1.34,
+        "crouchDepthMeters": 0.145,
+        "signatureFinisherClip": "Giant_Overhead_Smash"
       }
     },
     {
@@ -1970,6 +2256,19 @@
         "maxDisarms": 2,
         "guaranteedDropItemId": null,
         "voiceProfile": "giant_groan_deep"
+      },
+      "animationArchetype": "PRIMAL_MONSTER",
+      "bespokeMotionProfile": {
+        "archetype": "PRIMAL_MONSTER",
+        "stanceStyle": "colossal_butcher_slouch",
+        "gaitStyle": "simian_knuckle_prowl",
+        "allowSpin360": false,
+        "servoChassisLock": false,
+        "posturePitchDeg": 15.5,
+        "stanceYawDeg": -14,
+        "stanceWidthScalar": 1.3,
+        "crouchDepthMeters": 0.128,
+        "signatureFinisherClip": "Giant_Pillar_Sweep"
       }
     },
     {
@@ -2041,6 +2340,19 @@
         "maxDisarms": 2,
         "guaranteedDropItemId": null,
         "voiceProfile": "troll_bellow_subbass"
+      },
+      "animationArchetype": "HULKING_BRUTE_JAILER",
+      "bespokeMotionProfile": {
+        "archetype": "HULKING_BRUTE_JAILER",
+        "stanceStyle": "chained_jailer_drag",
+        "gaitStyle": "lumbering_brawler_stomp",
+        "allowSpin360": false,
+        "servoChassisLock": false,
+        "posturePitchDeg": 11.5,
+        "stanceYawDeg": -15,
+        "stanceWidthScalar": 1.28,
+        "crouchDepthMeters": 0.112,
+        "signatureFinisherClip": "Giant_Overhead_Smash"
       }
     },
     {
@@ -2109,6 +2421,19 @@
         "ngPlusLevelStep": 100,
         "guaranteedDropItemId": "shd_25",
         "voiceProfile": "gortoel_earthshaking_roar"
+      },
+      "animationArchetype": "PRIMAL_MONSTER",
+      "bespokeMotionProfile": {
+        "archetype": "PRIMAL_MONSTER",
+        "stanceStyle": "gortoel_abyssal_behemoth",
+        "gaitStyle": "simian_knuckle_prowl",
+        "allowSpin360": false,
+        "servoChassisLock": false,
+        "posturePitchDeg": 19.5,
+        "stanceYawDeg": -11,
+        "stanceWidthScalar": 1.36,
+        "crouchDepthMeters": 0.152,
+        "signatureFinisherClip": "Giant_Overhead_Smash"
       }
     },
     {
@@ -2176,6 +2501,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "golem_hydraulic_servo"
+      },
+      "animationArchetype": "MONOLITHIC_CONSTRUCT",
+      "bespokeMotionProfile": {
+        "archetype": "MONOLITHIC_CONSTRUCT",
+        "stanceStyle": "iron_monolith_sentinel",
+        "gaitStyle": "ponderous_piston_tread",
+        "allowSpin360": false,
+        "servoChassisLock": false,
+        "posturePitchDeg": 4.5,
+        "stanceYawDeg": -10,
+        "stanceWidthScalar": 1.28,
+        "crouchDepthMeters": 0.058,
+        "signatureFinisherClip": "Mech_Jet_Leap_Slam"
       }
     },
     {
@@ -2241,6 +2579,19 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "voiceProfile": "golem_hydraulic_servo"
+      },
+      "animationArchetype": "MONOLITHIC_CONSTRUCT",
+      "bespokeMotionProfile": {
+        "archetype": "MONOLITHIC_CONSTRUCT",
+        "stanceStyle": "gilded_colossus_anvil",
+        "gaitStyle": "ponderous_piston_tread",
+        "allowSpin360": false,
+        "servoChassisLock": false,
+        "posturePitchDeg": 3.2,
+        "stanceYawDeg": -9,
+        "stanceWidthScalar": 1.3,
+        "crouchDepthMeters": 0.052,
+        "signatureFinisherClip": "Mech_Jet_Leap_Slam"
       }
     },
     {
@@ -2328,6 +2679,19 @@
           "rng_22"
         ],
         "voiceProfile": "zero_mech_synthesized_pa"
+      },
+      "animationArchetype": "CYBERNETIC_MECHA",
+      "bespokeMotionProfile": {
+        "archetype": "CYBERNETIC_MECHA",
+        "stanceStyle": "zeromech_servo_turret",
+        "gaitStyle": "quantized_servo_actuation",
+        "allowSpin360": false,
+        "servoChassisLock": true,
+        "posturePitchDeg": 2,
+        "stanceYawDeg": -8,
+        "stanceWidthScalar": 1.26,
+        "crouchDepthMeters": 0.048,
+        "signatureFinisherClip": "ZeroMech_Hydraulic_Slam"
       }
     }
   ],
@@ -4836,5 +5200,63 @@
       "speedScalar": 1.4,
       "specialPerk": "Shock (+15) & Infinity Flurry"
     }
-  ]
+  ],
+  "animationArchetypes": {
+    "SOVEREIGN_DUELIST": {
+      "id": "SOVEREIGN_DUELIST",
+      "name": "Regal Sovereign Duelist",
+      "allowSpin360": true,
+      "servoChassisLock": false,
+      "gaitStyle": "aristocratic_measured_stride"
+    },
+    "SILENT_BLADEMASTER": {
+      "id": "SILENT_BLADEMASTER",
+      "name": "Silent Coiled Blademaster",
+      "allowSpin360": true,
+      "servoChassisLock": false,
+      "gaitStyle": "suriashi_gliding_step"
+    },
+    "PREDATORY_STALKER": {
+      "id": "PREDATORY_STALKER",
+      "name": "Crouched Predatory Stalker",
+      "allowSpin360": true,
+      "servoChassisLock": false,
+      "gaitStyle": "low_prowling_stalk"
+    },
+    "BASTION_EXECUTIONER": {
+      "id": "BASTION_EXECUTIONER",
+      "name": "Armored Bastion & Executioner",
+      "allowSpin360": true,
+      "servoChassisLock": false,
+      "gaitStyle": "grounded_plate_march"
+    },
+    "HULKING_BRUTE_JAILER": {
+      "id": "HULKING_BRUTE_JAILER",
+      "name": "Hulking Brute & Jailer",
+      "allowSpin360": false,
+      "servoChassisLock": false,
+      "gaitStyle": "lumbering_brawler_stomp"
+    },
+    "PRIMAL_MONSTER": {
+      "id": "PRIMAL_MONSTER",
+      "name": "Hunched Primal Monster",
+      "allowSpin360": false,
+      "servoChassisLock": false,
+      "gaitStyle": "simian_knuckle_prowl"
+    },
+    "MONOLITHIC_CONSTRUCT": {
+      "id": "MONOLITHIC_CONSTRUCT",
+      "name": "Monolithic Stone/Iron Construct",
+      "allowSpin360": false,
+      "servoChassisLock": false,
+      "gaitStyle": "ponderous_piston_tread"
+    },
+    "CYBERNETIC_MECHA": {
+      "id": "CYBERNETIC_MECHA",
+      "name": "Hydraulic Cybernetic Mecha",
+      "allowSpin360": false,
+      "servoChassisLock": true,
+      "gaitStyle": "quantized_servo_actuation"
+    }
+  }
 }
