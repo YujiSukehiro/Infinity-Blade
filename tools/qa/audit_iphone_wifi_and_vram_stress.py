@@ -400,15 +400,15 @@ def main() -> int:
             }
             report["gate1_httpsServiceWorkerAndInstall"] = gate1
             print(
-                f"[Gate 1/5] HTTPS sw.js v47 controller={sw_info.get('hasController')} "
+                f"[Gate 1/5] HTTPS sw.js v48 controller={sw_info.get('hasController')} "
                 f"caches={sw_info.get('cacheKeys')} installed={install_status.get('installedFiles')}/"
                 f"{install_status.get('totalFiles')} ({total_mib} MiB) in {install_sec}s "
                 f"pinnedBlobCount={install_status.get('pinnedBlobCount')}",
                 flush=True,
             )
 
-            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v47" not in (sw_info.get("cacheKeys") or []):
-                failures.append(f"Gate 1 failed: expected active sw.js v47 controller & cache: {sw_info}")
+            if not sw_info.get("hasController") or "infinity-blade-ib1-pwa-v48" not in (sw_info.get("cacheKeys") or []):
+                failures.append(f"Gate 1 failed: expected active sw.js v48 controller & cache: {sw_info}")
             if (
                 expected_total_files != 631
                 or not install_status.get("isFullyInstalled")

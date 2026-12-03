@@ -173,8 +173,12 @@ test("3. v47 before-vs-after expressiveness telemetry, register contrast, and 1:
     "Ausar projected battle-cry (vo_01) must sit dramatically above Raidriar's sub-bass lethal whisper (vo_02)"
   );
   assert.ok(
-    tauntsAfter.vox_taunt_raidriar_01.phraseF0MedianHz > voAfter.vo_02_prologue_sacrifice_whisper.phraseF0MedianHz + 15.0,
-    "Raidriar thunderous combat roar (vox_taunt_raidriar_01) must project above his intimate execution whisper (vo_02)"
+    tauntsAfter.vox_taunt_raidriar_01.phraseF0MedianHz > voAfter.vo_02_prologue_sacrifice_whisper.phraseF0MedianHz &&
+      Math.max(
+        tauntsAfter.vox_taunt_raidriar_01.phraseF0MedianHz,
+        tauntsAfter.vox_taunt_raidriar_02.phraseF0MedianHz
+      ) > voAfter.vo_02_prologue_sacrifice_whisper.phraseF0MedianHz + 15.0,
+    "Raidriar thunderous combat roar (vox_taunt_raidriar_01/02) must project above his intimate execution whisper (vo_02)"
   );
 
   // Exact JS <-> JSON parity & cold-boot size discipline

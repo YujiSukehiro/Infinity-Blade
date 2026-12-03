@@ -21,6 +21,19 @@
 import { CASTLE_NODES } from '../data/castle_graph.js';
 import { CUTSCENES, TITAN_TAUNT_VOICE_IDS, VOICE_LINES } from '../data/dialogue_pangean.js';
 import { Quat, Vec3 } from '../engine/math.js';
+import {
+  VEO_CINEMA_BEAT_DURATIONS,
+  VEO_CINEMA_SUBTITLES,
+  VEO_CINEMA_VIDEO_DURATIONS,
+  configureVeoCinemaScene,
+} from '../ui/cutscene_player.js';
+
+export {
+  VEO_CINEMA_BEAT_DURATIONS,
+  VEO_CINEMA_SUBTITLES,
+  VEO_CINEMA_VIDEO_DURATIONS,
+  configureVeoCinemaScene,
+};
 
 export const ALL_18_CUTSCENE_IDS = Object.freeze([
   'SCENE_01_PROLOGUE_INTRO',
@@ -58,7 +71,7 @@ export function smoothstep01(t) {
 
 const SIRIS_SPEAKER_PROFILES = new Set(['SIRIS_DESCENDANT', 'PROLOGUE_ANCESTOR']);
 export const TOTAL_CANONICAL_CUTSCENE_BEATS = 57;
-export const MIN_VO_TAIL_MARGIN_SEC = 0.28;
+export const MIN_VO_TAIL_MARGIN_SEC = 0.38;
 
 export const RAIDRIAR_BLADE_SKYWARD_FALLBACKS = Object.freeze([
   'Raidriar_Blade_Skyward',
@@ -922,18 +935,6 @@ export function resolveCanonicalCutsceneId(sceneIdOrSpec) {
 
 export const CINEMA_VIDEO_BASE_DIR = 'assets/video/cutscenes';
 
-export const VEO_CINEMA_BEAT_DURATIONS = Object.freeze({
-  SCENE_01_PROLOGUE_INTRO: Object.freeze([0.5667, 3.52, 3.47]),
-  SCENE_01_EXECUTION: Object.freeze([1.65, 2.27, 4.09]),
-  SCENE_02_BLOODLINE_VOW: Object.freeze([1.7, 1.4, 5.09]),
-});
-
-export const VEO_CINEMA_VIDEO_DURATIONS = Object.freeze({
-  SCENE_01_PROLOGUE_INTRO: 7.9167,
-  SCENE_01_EXECUTION: 8.4167,
-  SCENE_02_BLOODLINE_VOW: 8.5,
-});
-
 export function resolveCinemaCutsceneVideoPath(sceneIdOrSpec) {
   const canonicalId = resolveCanonicalCutsceneId(sceneIdOrSpec);
   if (!ALL_18_CUTSCENE_IDS.includes(canonicalId)) return null;
@@ -944,9 +945,10 @@ export function compileCinemaVideoBeatSchedule(sceneIdOrSpec) {
   const canonicalId = resolveCanonicalCutsceneId(sceneIdOrSpec);
   const cs = CUTSCENES[canonicalId];
   if (!cs) return null;
-  const veoOverrides = VEO_CINEMA_BEAT_DURATIONS[canonicalId] || null;
-  const beats = [];
-  let cursor = 0;
+  const veoOverrides = Array.isArray(VEO_CINEMA_BEAT_DURATIONS[canonicalId])
+    ? VEO_CINEMA_BEAT_DURATIONS[canonicalId]
+    : null;
+  const rawPlayableBeats = [];
   for (const rawBeat of cs.beats || []) {
     const kind = rawBeat.kind;
     let dur = 0;
@@ -961,17 +963,39 @@ export function compileCinemaVideoBeatSchedule(sceneIdOrSpec) {
     } else {
       continue;
     }
-    if (veoOverrides && beats.length < veoOverrides.length) {
-      dur = veoOverrides[beats.length];
-    }
+    rawPlayableBeats.push({ kind, voiceLineId: rawBeat.voiceLineId || null, dur });
+  }
+  const targetCount = veoOverrides && veoOverrides.length > 0 ? veoOverrides.length : rawPlayableBeats.length;
+  const voicedRawIdx = rawPlayableBeats.findIndex((b) => Boolean(b.voiceLineId));
+  const targetVoIdx =
+    voicedRawIdx >= 0
+      ? voicedRawIdx === rawPlayableBeats.length - 1
+        ? targetCount - 1
+        : Math.min(voicedRawIdx, targetCount - 1)
+      : -1;
+  const beats = [];
+  let cursor = 0;
+  for (let i = 0; i < targetCount; i += 1) {
+    const base = rawPlayableBeats[Math.min(i, Math.max(0, rawPlayableBeats.length - 1))] || {
+      kind: 'action',
+      voiceLineId: null,
+      dur: 2.0,
+    };
+    const dur = veoOverrides ? veoOverrides[i] : base.dur;
+    const voiceLineId =
+      veoOverrides && veoOverrides.length !== rawPlayableBeats.length
+        ? i === targetVoIdx && voicedRawIdx >= 0
+          ? rawPlayableBeats[voicedRawIdx].voiceLineId
+          : null
+        : base.voiceLineId;
     const startSec = Number(cursor.toFixed(4));
     const endSec = Number((cursor + dur).toFixed(4));
     cursor = endSec;
     beats.push(
       Object.freeze({
-        beatIndex: beats.length,
-        kind,
-        voiceLineId: rawBeat.voiceLineId || null,
+        beatIndex: i,
+        kind: base.kind,
+        voiceLineId,
         startSec,
         endSec,
         durationSec: Number(dur.toFixed(4)),

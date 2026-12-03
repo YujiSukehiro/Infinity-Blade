@@ -1,0 +1,2362 @@
+{
+  "version": "v48-veo-soundstage-1.0",
+  "track": "veo-audio-master",
+  "pureVeoSoundstageZeroOscillators": true,
+  "zeroSyntheticReverb": true,
+  "sampleRateHz": 44100,
+  "microFadeMs": 8.0,
+  "sfxMaxTruePeakCeiling": 0.78,
+  "voMaxTruePeakCeiling": 0.85,
+  "voTargetActiveRmsDbfs": -15.0,
+  "musicLoopCrossfadeSec": 1.8,
+  "elapsedSec": 5.83,
+  "cutscenesMastered": [
+    {
+      "sceneId": "SCENE_01_PROLOGUE_INTRO",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4",
+      "sizeBytes": 5521535,
+      "sizeMiB": 5.266,
+      "totalFrames": 837,
+      "fps": 24,
+      "videoDurationSec": 34.8751,
+      "postAacMaxAbsSample": 0.799787,
+      "activeRmsDbfs": -18.86,
+      "beatStartOffsetsSec": [
+        0.0,
+        10.2917,
+        20.0834,
+        25.0834,
+        31.1251
+      ],
+      "beatDurationsSec": [
+        10.2917,
+        9.7917,
+        5.0,
+        6.0417,
+        3.75
+      ],
+      "editorialCutTimesSec": [
+        10.2917,
+        20.0834,
+        25.0834,
+        31.1251
+      ],
+      "shots": [
+        {
+          "shotIndex": 0,
+          "label": "lore_0a",
+          "startSec": 0.0,
+          "endSec": 10.2917,
+          "durationSec": 10.2917,
+          "speaker": "",
+          "subtitle": "For ages untold, the immortal Deathless have ruled mankind from the Dark Citadel."
+        },
+        {
+          "shotIndex": 1,
+          "label": "lore_0b",
+          "startSec": 10.2917,
+          "endSec": 20.0834,
+          "durationSec": 9.7917,
+          "speaker": "",
+          "subtitle": "Above them all sits the God King \u2014 until one lone mortal dares to break the cycle."
+        },
+        {
+          "shotIndex": 2,
+          "label": "intro_1a",
+          "startSec": 20.0834,
+          "endSec": 25.0834,
+          "durationSec": 5.0,
+          "speaker": "Ausar",
+          "subtitle": "God King! Your tyranny ends today!"
+        },
+        {
+          "shotIndex": 3,
+          "label": "intro_1c",
+          "startSec": 25.0834,
+          "endSec": 31.1251,
+          "durationSec": 6.0417,
+          "speaker": "Raidriar",
+          "subtitle": "Pathetic mortal. Dark Knight \u2014 break him!"
+        },
+        {
+          "shotIndex": 4,
+          "label": "intro_1d",
+          "startSec": 31.1251,
+          "endSec": 34.8751,
+          "durationSec": 3.75,
+          "speaker": "",
+          "subtitle": ""
+        }
+      ]
+    },
+    {
+      "sceneId": "SCENE_01_EXECUTION",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_01_EXECUTION.mp4",
+      "sizeBytes": 2612112,
+      "sizeMiB": 2.491,
+      "totalFrames": 369,
+      "fps": 24,
+      "videoDurationSec": 15.375,
+      "postAacMaxAbsSample": 0.812382,
+      "activeRmsDbfs": -19.07,
+      "beatStartOffsetsSec": [
+        0.0,
+        3.0,
+        7.125,
+        10.625
+      ],
+      "beatDurationsSec": [
+        3.0,
+        4.125,
+        3.5,
+        4.75
+      ],
+      "editorialCutTimesSec": [
+        3.0,
+        7.125,
+        10.625
+      ],
+      "shots": [
+        {
+          "shotIndex": 0,
+          "label": "exec_2a",
+          "startSec": 0.0,
+          "endSec": 3.0,
+          "durationSec": 3.0,
+          "speaker": "",
+          "subtitle": ""
+        },
+        {
+          "shotIndex": 1,
+          "label": "exec_2b",
+          "startSec": 3.0,
+          "endSec": 7.125,
+          "durationSec": 4.125,
+          "speaker": "Raidriar",
+          "subtitle": "Enough! Leave him to me!"
+        },
+        {
+          "shotIndex": 2,
+          "label": "exec_2c",
+          "startSec": 7.125,
+          "endSec": 10.625,
+          "durationSec": 3.5,
+          "speaker": "Raidriar",
+          "subtitle": "Brave... yet foolish."
+        },
+        {
+          "shotIndex": 3,
+          "label": "exec_2d",
+          "startSec": 10.625,
+          "endSec": 15.375,
+          "durationSec": 4.75,
+          "speaker": "Ausar",
+          "subtitle": "My son... avenge us!"
+        }
+      ]
+    },
+    {
+      "sceneId": "SCENE_02_BLOODLINE_VOW",
+      "outputMp4": "public/assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4",
+      "sizeBytes": 1398333,
+      "sizeMiB": 1.334,
+      "totalFrames": 216,
+      "fps": 24,
+      "videoDurationSec": 9.0,
+      "postAacMaxAbsSample": 0.798585,
+      "activeRmsDbfs": -18.06,
+      "beatStartOffsetsSec": [
+        0.0,
+        2.25,
+        4.5
+      ],
+      "beatDurationsSec": [
+        2.25,
+        2.25,
+        4.5
+      ],
+      "editorialCutTimesSec": [
+        2.25,
+        4.5
+      ],
+      "shots": [
+        {
+          "shotIndex": 0,
+          "label": "vow_1",
+          "startSec": 0.0,
+          "endSec": 2.25,
+          "durationSec": 2.25,
+          "speaker": "",
+          "subtitle": ""
+        },
+        {
+          "shotIndex": 1,
+          "label": "vow_2",
+          "startSec": 2.25,
+          "endSec": 4.5,
+          "durationSec": 2.25,
+          "speaker": "",
+          "subtitle": ""
+        },
+        {
+          "shotIndex": 2,
+          "label": "vow_3",
+          "startSec": 4.5,
+          "endSec": 9.0,
+          "durationSec": 4.5,
+          "speaker": "Siris",
+          "subtitle": "Father... I will avenge you."
+        }
+      ]
+    }
+  ],
+  "sfxAndVocalsMasteredCount": 112,
+  "voMasteredCount": 33,
+  "musicMasteredCount": 11,
+  "sfxAndVocals": [
+    {
+      "file": "balloon_of_war_squeak.m4a",
+      "sizeBytes": 9664,
+      "pcmDurationSec": 0.34,
+      "postAacMaxAbsSample": 0.730275,
+      "overallRmsDbfs": -21.71,
+      "crestDb": 18.98,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.9839,
+        "glottalPeak": 0.2579,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "clash_lock_tick.m4a",
+      "sizeBytes": 12451,
+      "pcmDurationSec": 0.4501,
+      "postAacMaxAbsSample": 0.710675,
+      "overallRmsDbfs": -20.1,
+      "crestDb": 17.14,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.1663,
+        "glottalPeak": 0.3803,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "dodge_evade.m4a",
+      "sizeBytes": 14254,
+      "pcmDurationSec": 0.5378,
+      "postAacMaxAbsSample": 0.707492,
+      "overallRmsDbfs": -15.78,
+      "crestDb": 12.78,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.5447,
+        "glottalPeak": 0.2788,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "footstep_stone.m4a",
+      "sizeBytes": 10848,
+      "pcmDurationSec": 0.3954,
+      "postAacMaxAbsSample": 0.679807,
+      "overallRmsDbfs": -14.65,
+      "crestDb": 11.29,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.3778,
+        "glottalPeak": 0.2013,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "footstep_wood.m4a",
+      "sizeBytes": 10203,
+      "pcmDurationSec": 0.36,
+      "postAacMaxAbsSample": 0.677345,
+      "overallRmsDbfs": -17.0,
+      "crestDb": 13.62,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.1248,
+        "glottalPeak": 0.2845,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "hit_flesh_armor.m4a",
+      "sizeBytes": 17379,
+      "pcmDurationSec": 0.6756,
+      "postAacMaxAbsSample": 0.747982,
+      "overallRmsDbfs": -15.38,
+      "crestDb": 12.86,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.1425,
+        "glottalPeak": 0.229,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "hit_huge.m4a",
+      "sizeBytes": 24047,
+      "pcmDurationSec": 0.9399,
+      "postAacMaxAbsSample": 0.720583,
+      "overallRmsDbfs": -16.78,
+      "crestDb": 13.93,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0132,
+        "syllabicModRatio": 0.1701,
+        "glottalPeak": 0.2575,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "hit_mega.m4a",
+      "sizeBytes": 17886,
+      "pcmDurationSec": 0.7084,
+      "postAacMaxAbsSample": 0.733733,
+      "overallRmsDbfs": -17.58,
+      "crestDb": 14.89,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.0312,
+        "glottalPeak": 0.2736,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "hit_ultra.m4a",
+      "sizeBytes": 29025,
+      "pcmDurationSec": 1.1595,
+      "postAacMaxAbsSample": 0.743854,
+      "overallRmsDbfs": -15.38,
+      "crestDb": 12.81,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.4432,
+        "glottalPeak": 0.2369,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "infinity_blade_swing.m4a",
+      "sizeBytes": 12624,
+      "pcmDurationSec": 0.4815,
+      "postAacMaxAbsSample": 0.725918,
+      "overallRmsDbfs": -17.59,
+      "crestDb": 14.81,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0323,
+        "syllabicModRatio": 0.53,
+        "glottalPeak": 0.2785,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "lady_finger_clack.m4a",
+      "sizeBytes": 11826,
+      "pcmDurationSec": 0.44,
+      "postAacMaxAbsSample": 0.753658,
+      "overallRmsDbfs": -23.15,
+      "crestDb": 20.69,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.0766,
+        "glottalPeak": 0.2605,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "loot_chest.m4a",
+      "sizeBytes": 29846,
+      "pcmDurationSec": 1.1863,
+      "postAacMaxAbsSample": 0.751387,
+      "overallRmsDbfs": -14.88,
+      "crestDb": 12.4,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0104,
+        "syllabicModRatio": 0.1783,
+        "glottalPeak": 0.2231,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "loot_gold.m4a",
+      "sizeBytes": 37978,
+      "pcmDurationSec": 1.429,
+      "postAacMaxAbsSample": 0.74669,
+      "overallRmsDbfs": -30.79,
+      "crestDb": 28.25,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.3186,
+        "glottalPeak": 0.3097,
+        "syllablePeaks": 3
+      }
+    },
+    {
+      "file": "loot_potion.m4a",
+      "sizeBytes": 14563,
+      "pcmDurationSec": 0.55,
+      "postAacMaxAbsSample": 0.759534,
+      "overallRmsDbfs": -18.64,
+      "crestDb": 16.25,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.1053,
+        "syllabicModRatio": 0.4247,
+        "glottalPeak": 0.3648,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "magic_canvas_hum.m4a",
+      "sizeBytes": 44858,
+      "pcmDurationSec": 1.8,
+      "postAacMaxAbsSample": 0.679737,
+      "overallRmsDbfs": -15.55,
+      "crestDb": 12.19,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.4069,
+        "syllabicModRatio": 0.5275,
+        "glottalPeak": 0.4819,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "magic_cast_dark.m4a",
+      "sizeBytes": 24919,
+      "pcmDurationSec": 0.96,
+      "postAacMaxAbsSample": 0.760656,
+      "overallRmsDbfs": -14.91,
+      "crestDb": 12.53,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.2481,
+        "glottalPeak": 0.2442,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "magic_cast_fire.m4a",
+      "sizeBytes": 40934,
+      "pcmDurationSec": 1.6119,
+      "postAacMaxAbsSample": 0.719584,
+      "overallRmsDbfs": -22.44,
+      "crestDb": 19.58,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0182,
+        "syllabicModRatio": 0.3916,
+        "glottalPeak": 0.2779,
+        "syllablePeaks": 2
+      }
+    },
+    {
+      "file": "magic_cast_heal.m4a",
+      "sizeBytes": 24308,
+      "pcmDurationSec": 0.96,
+      "postAacMaxAbsSample": 0.761363,
+      "overallRmsDbfs": -10.91,
+      "crestDb": 8.54,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0137,
+        "syllabicModRatio": 0.627,
+        "glottalPeak": 0.3195,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "magic_cast_ice.m4a",
+      "sizeBytes": 31940,
+      "pcmDurationSec": 1.2546,
+      "postAacMaxAbsSample": 0.741864,
+      "overallRmsDbfs": -20.82,
+      "crestDb": 18.22,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0606,
+        "syllabicModRatio": 0.0707,
+        "glottalPeak": 0.3401,
+        "syllablePeaks": 2
+      }
+    },
+    {
+      "file": "magic_cast_light.m4a",
+      "sizeBytes": 24399,
+      "pcmDurationSec": 0.96,
+      "postAacMaxAbsSample": 0.740544,
+      "overallRmsDbfs": -16.45,
+      "crestDb": 13.84,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.1127,
+        "syllabicModRatio": 0.106,
+        "glottalPeak": 0.422,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "magic_cast_poison.m4a",
+      "sizeBytes": 24411,
+      "pcmDurationSec": 0.96,
+      "postAacMaxAbsSample": 0.770872,
+      "overallRmsDbfs": -23.35,
+      "crestDb": 21.09,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.4167,
+        "syllabicModRatio": 0.0384,
+        "glottalPeak": 0.5086,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "magic_cast_shield.m4a",
+      "sizeBytes": 23799,
+      "pcmDurationSec": 0.96,
+      "postAacMaxAbsSample": 0.779643,
+      "overallRmsDbfs": -18.67,
+      "crestDb": 16.51,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.1923,
+        "syllabicModRatio": 0.0972,
+        "glottalPeak": 0.3858,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "magic_cast_shock.m4a",
+      "sizeBytes": 39143,
+      "pcmDurationSec": 1.5762,
+      "postAacMaxAbsSample": 0.718383,
+      "overallRmsDbfs": -17.63,
+      "crestDb": 14.76,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.3751,
+        "glottalPeak": 0.2601,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "magic_fizzle.m4a",
+      "sizeBytes": 11234,
+      "pcmDurationSec": 0.44,
+      "postAacMaxAbsSample": 0.725605,
+      "overallRmsDbfs": -30.01,
+      "crestDb": 27.22,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.2888,
+        "glottalPeak": 0.2668,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "magic_ready.m4a",
+      "sizeBytes": 19651,
+      "pcmDurationSec": 0.76,
+      "postAacMaxAbsSample": 0.759687,
+      "overallRmsDbfs": -14.96,
+      "crestDb": 12.57,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.2963,
+        "syllabicModRatio": 0.1239,
+        "glottalPeak": 0.5234,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "parry_break_chord.m4a",
+      "sizeBytes": 26938,
+      "pcmDurationSec": 1.0563,
+      "postAacMaxAbsSample": 0.740384,
+      "overallRmsDbfs": -18.61,
+      "crestDb": 16.0,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.222,
+        "glottalPeak": 0.2263,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "parry_clang.m4a",
+      "sizeBytes": 21349,
+      "pcmDurationSec": 0.7983,
+      "postAacMaxAbsSample": 0.753558,
+      "overallRmsDbfs": -22.94,
+      "crestDb": 20.48,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0417,
+        "syllabicModRatio": 0.0753,
+        "glottalPeak": 0.3313,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "parry_perfect_ring.m4a",
+      "sizeBytes": 23306,
+      "pcmDurationSec": 0.9,
+      "postAacMaxAbsSample": 0.736508,
+      "overallRmsDbfs": -18.88,
+      "crestDb": 16.23,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.1268,
+        "glottalPeak": 0.2297,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "shield_block_steel.m4a",
+      "sizeBytes": 13251,
+      "pcmDurationSec": 0.5077,
+      "postAacMaxAbsSample": 0.758466,
+      "overallRmsDbfs": -19.39,
+      "crestDb": 16.99,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.04,
+        "syllabicModRatio": 0.4349,
+        "glottalPeak": 0.3033,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "shield_block_thud.m4a",
+      "sizeBytes": 18370,
+      "pcmDurationSec": 0.7276,
+      "postAacMaxAbsSample": 0.733855,
+      "overallRmsDbfs": -16.46,
+      "crestDb": 13.78,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.1365,
+        "glottalPeak": 0.2172,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "shield_block_wood.m4a",
+      "sizeBytes": 16381,
+      "pcmDurationSec": 0.6215,
+      "postAacMaxAbsSample": 0.745479,
+      "overallRmsDbfs": -14.74,
+      "crestDb": 12.19,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0204,
+        "syllabicModRatio": 0.3334,
+        "glottalPeak": 0.2667,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "shield_raise.m4a",
+      "sizeBytes": 10418,
+      "pcmDurationSec": 0.3917,
+      "postAacMaxAbsSample": 0.671977,
+      "overallRmsDbfs": -16.06,
+      "crestDb": 12.6,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.5226,
+        "glottalPeak": 0.1878,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "shield_release.m4a",
+      "sizeBytes": 6432,
+      "pcmDurationSec": 0.22,
+      "postAacMaxAbsSample": 0.659799,
+      "overallRmsDbfs": -22.3,
+      "crestDb": 18.69,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.0,
+        "glottalPeak": 0.4139,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "shield_shatter.m4a",
+      "sizeBytes": 15744,
+      "pcmDurationSec": 0.6276,
+      "postAacMaxAbsSample": 0.676733,
+      "overallRmsDbfs": -17.78,
+      "crestDb": 14.39,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.04,
+        "syllabicModRatio": 0.3436,
+        "glottalPeak": 0.2884,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "slash_whoosh.m4a",
+      "sizeBytes": 13947,
+      "pcmDurationSec": 0.55,
+      "postAacMaxAbsSample": 0.74195,
+      "overallRmsDbfs": -17.45,
+      "crestDb": 14.86,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0465,
+        "syllabicModRatio": 0.1897,
+        "glottalPeak": 0.3143,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "stab_pierce.m4a",
+      "sizeBytes": 15653,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.748726,
+      "overallRmsDbfs": -19.72,
+      "crestDb": 17.21,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.5667,
+        "glottalPeak": 0.2226,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "super_burst.m4a",
+      "sizeBytes": 30124,
+      "pcmDurationSec": 1.18,
+      "postAacMaxAbsSample": 0.648932,
+      "overallRmsDbfs": -14.3,
+      "crestDb": 10.55,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.3314,
+        "glottalPeak": 0.31,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "super_ready.m4a",
+      "sizeBytes": 19993,
+      "pcmDurationSec": 0.78,
+      "postAacMaxAbsSample": 0.757148,
+      "overallRmsDbfs": -14.87,
+      "crestDb": 12.46,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.0968,
+        "glottalPeak": 0.2612,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "titan_hit_colossus.m4a",
+      "sizeBytes": 28364,
+      "pcmDurationSec": 1.1639,
+      "postAacMaxAbsSample": 0.739787,
+      "overallRmsDbfs": -17.92,
+      "crestDb": 15.3,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0278,
+        "syllabicModRatio": 0.0646,
+        "glottalPeak": 0.2501,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "titan_hit_mech.m4a",
+      "sizeBytes": 16883,
+      "pcmDurationSec": 0.64,
+      "postAacMaxAbsSample": 0.751317,
+      "overallRmsDbfs": -14.33,
+      "crestDb": 11.85,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0244,
+        "syllabicModRatio": 0.2527,
+        "glottalPeak": 0.3282,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "titan_swing_assassin.m4a",
+      "sizeBytes": 6544,
+      "pcmDurationSec": 0.34,
+      "postAacMaxAbsSample": 0.74099,
+      "overallRmsDbfs": -19.81,
+      "crestDb": 17.21,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.9442,
+        "glottalPeak": 0.286,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "titan_swing_colossus.m4a",
+      "sizeBytes": 24376,
+      "pcmDurationSec": 0.9412,
+      "postAacMaxAbsSample": 0.756517,
+      "overallRmsDbfs": -16.52,
+      "crestDb": 14.1,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0132,
+        "syllabicModRatio": 0.2277,
+        "glottalPeak": 0.2402,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "titan_swing_mech.m4a",
+      "sizeBytes": 15190,
+      "pcmDurationSec": 0.58,
+      "postAacMaxAbsSample": 0.729906,
+      "overallRmsDbfs": -16.83,
+      "crestDb": 14.09,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.3517,
+        "glottalPeak": 0.2657,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "titan_whoosh_heavy.m4a",
+      "sizeBytes": 20602,
+      "pcmDurationSec": 0.8108,
+      "postAacMaxAbsSample": 0.725555,
+      "overallRmsDbfs": -16.37,
+      "crestDb": 13.59,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.1896,
+        "glottalPeak": 0.228,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "titan_whoosh_light.m4a",
+      "sizeBytes": 13462,
+      "pcmDurationSec": 0.5,
+      "postAacMaxAbsSample": 0.74627,
+      "overallRmsDbfs": -20.45,
+      "crestDb": 17.91,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.2878,
+        "glottalPeak": 0.2147,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "touch_of_death_chime.m4a",
+      "sizeBytes": 18894,
+      "pcmDurationSec": 0.74,
+      "postAacMaxAbsSample": 0.757783,
+      "overallRmsDbfs": -14.71,
+      "crestDb": 12.3,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.6481,
+        "syllabicModRatio": 0.5644,
+        "glottalPeak": 0.6159,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "ui_back.m4a",
+      "sizeBytes": 5682,
+      "pcmDurationSec": 0.18,
+      "postAacMaxAbsSample": 0.679339,
+      "overallRmsDbfs": -28.16,
+      "crestDb": 24.8,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.0,
+        "glottalPeak": 0.1842,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "ui_card_select.m4a",
+      "sizeBytes": 5015,
+      "pcmDurationSec": 0.16,
+      "postAacMaxAbsSample": 0.689255,
+      "overallRmsDbfs": -21.39,
+      "crestDb": 18.16,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.0,
+        "glottalPeak": 0.0
+      }
+    },
+    {
+      "file": "ui_engage_duel.m4a",
+      "sizeBytes": 16796,
+      "pcmDurationSec": 0.65,
+      "postAacMaxAbsSample": 0.764743,
+      "overallRmsDbfs": -18.56,
+      "crestDb": 16.23,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.6241,
+        "glottalPeak": 0.2488,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "ui_equip.m4a",
+      "sizeBytes": 9716,
+      "pcmDurationSec": 0.36,
+      "postAacMaxAbsSample": 0.756964,
+      "overallRmsDbfs": -23.08,
+      "crestDb": 20.66,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.1555,
+        "glottalPeak": 0.246,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "ui_equip_armor.m4a",
+      "sizeBytes": 13160,
+      "pcmDurationSec": 0.492,
+      "postAacMaxAbsSample": 0.729741,
+      "overallRmsDbfs": -14.59,
+      "crestDb": 11.85,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.1887,
+        "glottalPeak": 0.2756,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "ui_equip_ring.m4a",
+      "sizeBytes": 9528,
+      "pcmDurationSec": 0.35,
+      "postAacMaxAbsSample": 0.736363,
+      "overallRmsDbfs": -26.31,
+      "crestDb": 23.65,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.4795,
+        "glottalPeak": 0.3108,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "ui_equip_shield.m4a",
+      "sizeBytes": 9194,
+      "pcmDurationSec": 0.32,
+      "postAacMaxAbsSample": 0.75762,
+      "overallRmsDbfs": -20.63,
+      "crestDb": 18.22,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.8769,
+        "glottalPeak": 0.2931,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "ui_equip_weapon.m4a",
+      "sizeBytes": 11488,
+      "pcmDurationSec": 0.4373,
+      "postAacMaxAbsSample": 0.722697,
+      "overallRmsDbfs": -17.38,
+      "crestDb": 14.56,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.037,
+        "syllabicModRatio": 0.5309,
+        "glottalPeak": 0.2813,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "ui_mastered.m4a",
+      "sizeBytes": 20005,
+      "pcmDurationSec": 0.78,
+      "postAacMaxAbsSample": 0.734227,
+      "overallRmsDbfs": -16.39,
+      "crestDb": 13.71,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.193,
+        "syllabicModRatio": 0.3551,
+        "glottalPeak": 0.4081,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "ui_modal_close.m4a",
+      "sizeBytes": 6197,
+      "pcmDurationSec": 0.2,
+      "postAacMaxAbsSample": 0.697868,
+      "overallRmsDbfs": -24.17,
+      "crestDb": 21.05,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.0,
+        "glottalPeak": 0.1868,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "ui_modal_open.m4a",
+      "sizeBytes": 6517,
+      "pcmDurationSec": 0.22,
+      "postAacMaxAbsSample": 0.737435,
+      "overallRmsDbfs": -23.23,
+      "crestDb": 20.59,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.0,
+        "glottalPeak": 0.3002,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "ui_purchase_gold.m4a",
+      "sizeBytes": 14392,
+      "pcmDurationSec": 0.5715,
+      "postAacMaxAbsSample": 0.70472,
+      "overallRmsDbfs": -23.85,
+      "crestDb": 20.81,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.15,
+        "syllabicModRatio": 0.1037,
+        "glottalPeak": 0.383,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "ui_stat_upgrade.m4a",
+      "sizeBytes": 11835,
+      "pcmDurationSec": 0.45,
+      "postAacMaxAbsSample": 0.721586,
+      "overallRmsDbfs": -20.14,
+      "crestDb": 17.3,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.25,
+        "syllabicModRatio": 0.0755,
+        "glottalPeak": 0.3934,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "ui_tab_switch.m4a",
+      "sizeBytes": 5829,
+      "pcmDurationSec": 0.18,
+      "postAacMaxAbsSample": 0.68893,
+      "overallRmsDbfs": -23.43,
+      "crestDb": 20.2,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.0,
+        "glottalPeak": 0.4492,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "ui_tap.m4a",
+      "sizeBytes": 5043,
+      "pcmDurationSec": 0.16,
+      "postAacMaxAbsSample": 0.679555,
+      "overallRmsDbfs": -21.38,
+      "crestDb": 18.03,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.0,
+        "glottalPeak": 0.0
+      }
+    },
+    {
+      "file": "vox_assassin_atk_01.m4a",
+      "sizeBytes": 10991,
+      "pcmDurationSec": 0.4,
+      "postAacMaxAbsSample": 0.777281,
+      "overallRmsDbfs": -17.59,
+      "crestDb": 15.4,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0385,
+        "syllabicModRatio": 0.1189,
+        "glottalPeak": 0.3145,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "vox_assassin_atk_02.m4a",
+      "sizeBytes": 10916,
+      "pcmDurationSec": 0.4,
+      "postAacMaxAbsSample": 0.755819,
+      "overallRmsDbfs": -14.24,
+      "crestDb": 11.81,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.6071,
+        "syllabicModRatio": 0.6395,
+        "glottalPeak": 0.6611,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "vox_assassin_hit_01.m4a",
+      "sizeBytes": 11303,
+      "pcmDurationSec": 0.42,
+      "postAacMaxAbsSample": 0.772345,
+      "overallRmsDbfs": -19.3,
+      "crestDb": 17.05,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.3129,
+        "glottalPeak": 0.2635,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_assassin_hit_02.m4a",
+      "sizeBytes": 12867,
+      "pcmDurationSec": 0.48,
+      "postAacMaxAbsSample": 0.767472,
+      "overallRmsDbfs": -12.17,
+      "crestDb": 9.87,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.6176,
+        "syllabicModRatio": 0.297,
+        "glottalPeak": 0.7483,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "vox_brute_atk_01.m4a",
+      "sizeBytes": 29470,
+      "pcmDurationSec": 0.9387,
+      "postAacMaxAbsSample": 0.752433,
+      "overallRmsDbfs": -17.14,
+      "crestDb": 14.67,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.04,
+        "syllabicModRatio": 0.1666,
+        "glottalPeak": 0.2998,
+        "syllablePeaks": 2
+      }
+    },
+    {
+      "file": "vox_brute_atk_02.m4a",
+      "sizeBytes": 30534,
+      "pcmDurationSec": 0.911,
+      "postAacMaxAbsSample": 0.755755,
+      "overallRmsDbfs": -20.64,
+      "crestDb": 18.21,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.1562,
+        "syllabicModRatio": 0.5233,
+        "glottalPeak": 0.2766,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_brute_hit_01.m4a",
+      "sizeBytes": 14715,
+      "pcmDurationSec": 0.58,
+      "postAacMaxAbsSample": 0.778466,
+      "overallRmsDbfs": -20.02,
+      "crestDb": 17.85,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.0733,
+        "glottalPeak": 0.2921,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "vox_knight_atk_01.m4a",
+      "sizeBytes": 12394,
+      "pcmDurationSec": 0.46,
+      "postAacMaxAbsSample": 0.765819,
+      "overallRmsDbfs": -19.43,
+      "crestDb": 17.11,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.191,
+        "glottalPeak": 0.3316,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "vox_knight_atk_02.m4a",
+      "sizeBytes": 30144,
+      "pcmDurationSec": 0.9737,
+      "postAacMaxAbsSample": 0.748757,
+      "overallRmsDbfs": -15.27,
+      "crestDb": 12.76,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.3684,
+        "syllabicModRatio": 0.1746,
+        "glottalPeak": 0.4993,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_knight_atk_03.m4a",
+      "sizeBytes": 15280,
+      "pcmDurationSec": 0.58,
+      "postAacMaxAbsSample": 0.7736,
+      "overallRmsDbfs": -15.99,
+      "crestDb": 13.76,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.175,
+        "syllabicModRatio": 0.1151,
+        "glottalPeak": 0.4029,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "vox_knight_stagger_01.m4a",
+      "sizeBytes": 19825,
+      "pcmDurationSec": 0.6024,
+      "postAacMaxAbsSample": 0.740612,
+      "overallRmsDbfs": -21.55,
+      "crestDb": 18.94,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.1579,
+        "syllabicModRatio": 0.4121,
+        "glottalPeak": 0.3006,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_mech_atk_01.m4a",
+      "sizeBytes": 8066,
+      "pcmDurationSec": 0.68,
+      "postAacMaxAbsSample": 0.770589,
+      "overallRmsDbfs": -20.1,
+      "crestDb": 17.84,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.1,
+        "syllabicModRatio": 0.1358,
+        "glottalPeak": 0.3864,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "vox_mech_hit_01.m4a",
+      "sizeBytes": 17270,
+      "pcmDurationSec": 0.66,
+      "postAacMaxAbsSample": 0.779107,
+      "overallRmsDbfs": -15.33,
+      "crestDb": 13.17,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.087,
+        "syllabicModRatio": 0.3393,
+        "glottalPeak": 0.4001,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "vox_monster_hit_01.m4a",
+      "sizeBytes": 16472,
+      "pcmDurationSec": 0.62,
+      "postAacMaxAbsSample": 0.778733,
+      "overallRmsDbfs": -14.58,
+      "crestDb": 12.41,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0889,
+        "syllabicModRatio": 0.3766,
+        "glottalPeak": 0.3085,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "vox_monster_hit_02.m4a",
+      "sizeBytes": 20134,
+      "pcmDurationSec": 0.8,
+      "postAacMaxAbsSample": 0.777367,
+      "overallRmsDbfs": -15.12,
+      "crestDb": 12.93,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.6341,
+        "syllabicModRatio": 0.0227,
+        "glottalPeak": 0.6525,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "vox_monster_roar_01.m4a",
+      "sizeBytes": 53764,
+      "pcmDurationSec": 1.7044,
+      "postAacMaxAbsSample": 0.749097,
+      "overallRmsDbfs": -13.65,
+      "crestDb": 11.14,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.0687,
+        "glottalPeak": 0.246,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_monster_roar_02.m4a",
+      "sizeBytes": 22459,
+      "pcmDurationSec": 0.88,
+      "postAacMaxAbsSample": 0.77626,
+      "overallRmsDbfs": -12.02,
+      "crestDb": 9.82,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.5,
+        "syllabicModRatio": 0.332,
+        "glottalPeak": 0.5606,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "vox_raidriar_atk_01.m4a",
+      "sizeBytes": 14730,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.754266,
+      "overallRmsDbfs": -17.04,
+      "crestDb": 14.59,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.5185,
+        "syllabicModRatio": 0.285,
+        "glottalPeak": 0.5816,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_raidriar_atk_02.m4a",
+      "sizeBytes": 14642,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.599202,
+      "overallRmsDbfs": -16.27,
+      "crestDb": 11.83,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.6522,
+        "syllabicModRatio": 0.2725,
+        "glottalPeak": 0.6732,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_raidriar_heavy_01.m4a",
+      "sizeBytes": 28118,
+      "pcmDurationSec": 1.12,
+      "postAacMaxAbsSample": 0.740805,
+      "overallRmsDbfs": -17.09,
+      "crestDb": 14.49,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0612,
+        "syllabicModRatio": 0.0812,
+        "glottalPeak": 0.2815,
+        "syllablePeaks": 2
+      }
+    },
+    {
+      "file": "vox_siris_atk_01.m4a",
+      "sizeBytes": 34902,
+      "pcmDurationSec": 1.4,
+      "postAacMaxAbsSample": 0.737928,
+      "overallRmsDbfs": -16.11,
+      "crestDb": 13.47,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.1739,
+        "syllabicModRatio": 0.2866,
+        "glottalPeak": 0.3454,
+        "syllablePeaks": 3
+      }
+    },
+    {
+      "file": "vox_siris_atk_02.m4a",
+      "sizeBytes": 10786,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.573192,
+      "overallRmsDbfs": -19.77,
+      "crestDb": 14.94,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.8571,
+        "syllabicModRatio": 0.438,
+        "glottalPeak": 0.7471,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_siris_atk_03.m4a",
+      "sizeBytes": 30068,
+      "pcmDurationSec": 1.225,
+      "postAacMaxAbsSample": 0.735536,
+      "overallRmsDbfs": -18.29,
+      "crestDb": 15.62,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.5714,
+        "syllabicModRatio": 0.0369,
+        "glottalPeak": 0.6207,
+        "syllablePeaks": 2
+      }
+    },
+    {
+      "file": "vox_siris_dodge_01.m4a",
+      "sizeBytes": 14860,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.614065,
+      "overallRmsDbfs": -17.34,
+      "crestDb": 13.1,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.8462,
+        "syllabicModRatio": 0.6072,
+        "glottalPeak": 0.7622,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_siris_dodge_02.m4a",
+      "sizeBytes": 10774,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.677904,
+      "overallRmsDbfs": -19.78,
+      "crestDb": 16.4,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.6364,
+        "syllabicModRatio": 0.2919,
+        "glottalPeak": 0.5815,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_siris_heavy_01.m4a",
+      "sizeBytes": 25921,
+      "pcmDurationSec": 1.04,
+      "postAacMaxAbsSample": 0.587645,
+      "overallRmsDbfs": -16.16,
+      "crestDb": 11.54,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.7308,
+        "syllabicModRatio": 0.0222,
+        "glottalPeak": 0.8158,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_siris_hit_01.m4a",
+      "sizeBytes": 12962,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.642678,
+      "overallRmsDbfs": -19.78,
+      "crestDb": 15.94,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 1.0,
+        "syllabicModRatio": 0.3913,
+        "glottalPeak": 0.7947,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_siris_hit_02.m4a",
+      "sizeBytes": 13426,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.766317,
+      "overallRmsDbfs": -18.31,
+      "crestDb": 16.0,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.7143,
+        "syllabicModRatio": 0.3988,
+        "glottalPeak": 0.6355,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_siris_riposte_01.m4a",
+      "sizeBytes": 27771,
+      "pcmDurationSec": 1.115,
+      "postAacMaxAbsSample": 0.649657,
+      "overallRmsDbfs": -17.71,
+      "crestDb": 13.96,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.4103,
+        "syllabicModRatio": 0.4235,
+        "glottalPeak": 0.5149,
+        "syllablePeaks": 4
+      }
+    },
+    {
+      "file": "vox_siris_stagger_01.m4a",
+      "sizeBytes": 60130,
+      "pcmDurationSec": 2.45,
+      "postAacMaxAbsSample": 0.739662,
+      "overallRmsDbfs": -20.77,
+      "crestDb": 18.15,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.38,
+        "syllabicModRatio": 0.1461,
+        "glottalPeak": 0.4174,
+        "syllablePeaks": 5
+      }
+    },
+    {
+      "file": "vox_taunt_brute_01.m4a",
+      "sizeBytes": 67956,
+      "pcmDurationSec": 2.767,
+      "postAacMaxAbsSample": 0.740567,
+      "overallRmsDbfs": -17.35,
+      "crestDb": 14.74,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0091,
+        "syllabicModRatio": 0.3354,
+        "glottalPeak": 0.2805,
+        "syllablePeaks": 5
+      }
+    },
+    {
+      "file": "vox_taunt_brute_02.m4a",
+      "sizeBytes": 63920,
+      "pcmDurationSec": 2.652,
+      "postAacMaxAbsSample": 0.739234,
+      "overallRmsDbfs": -18.49,
+      "crestDb": 15.86,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.7786,
+        "syllabicModRatio": 0.4415,
+        "glottalPeak": 0.7681,
+        "syllablePeaks": 4
+      }
+    },
+    {
+      "file": "vox_taunt_knight_01.m4a",
+      "sizeBytes": 31301,
+      "pcmDurationSec": 1.2889,
+      "postAacMaxAbsSample": 0.734645,
+      "overallRmsDbfs": -18.27,
+      "crestDb": 15.59,
+      "speechBleed": {
+        "hasSpeechBleed": true,
+        "voicedFrameRatio": 0.9273,
+        "syllabicModRatio": 0.8327,
+        "glottalPeak": 0.8813,
+        "syllablePeaks": 3
+      }
+    },
+    {
+      "file": "vox_taunt_knight_02.m4a",
+      "sizeBytes": 65597,
+      "pcmDurationSec": 2.712,
+      "postAacMaxAbsSample": 0.740124,
+      "overallRmsDbfs": -17.49,
+      "crestDb": 14.87,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.9931,
+        "syllabicModRatio": 0.0978,
+        "glottalPeak": 0.7934,
+        "syllablePeaks": 5
+      }
+    },
+    {
+      "file": "vox_taunt_knight_03.m4a",
+      "sizeBytes": 61157,
+      "pcmDurationSec": 2.4372,
+      "postAacMaxAbsSample": 0.741485,
+      "overallRmsDbfs": -17.52,
+      "crestDb": 14.92,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.9297,
+        "syllabicModRatio": 0.344,
+        "glottalPeak": 0.8409,
+        "syllablePeaks": 5
+      }
+    },
+    {
+      "file": "vox_taunt_knight_04.m4a",
+      "sizeBytes": 30096,
+      "pcmDurationSec": 1.26,
+      "postAacMaxAbsSample": 0.74052,
+      "overallRmsDbfs": -21.2,
+      "crestDb": 18.59,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.973,
+        "syllabicModRatio": 0.2903,
+        "glottalPeak": 0.9057,
+        "syllablePeaks": 3
+      }
+    },
+    {
+      "file": "vox_taunt_raidriar_01.m4a",
+      "sizeBytes": 75820,
+      "pcmDurationSec": 3.1,
+      "postAacMaxAbsSample": 0.765638,
+      "overallRmsDbfs": -15.86,
+      "crestDb": 13.54,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0979,
+        "syllabicModRatio": 0.3797,
+        "glottalPeak": 0.3677,
+        "syllablePeaks": 8
+      }
+    },
+    {
+      "file": "vox_taunt_raidriar_02.m4a",
+      "sizeBytes": 74718,
+      "pcmDurationSec": 3.03,
+      "postAacMaxAbsSample": 0.746889,
+      "overallRmsDbfs": -16.38,
+      "crestDb": 13.84,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0308,
+        "syllabicModRatio": 0.4267,
+        "glottalPeak": 0.2891,
+        "syllablePeaks": 7
+      }
+    },
+    {
+      "file": "vox_taunt_raidriar_03.m4a",
+      "sizeBytes": 51742,
+      "pcmDurationSec": 2.1,
+      "postAacMaxAbsSample": 0.739996,
+      "overallRmsDbfs": -16.8,
+      "crestDb": 14.19,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.2608,
+        "glottalPeak": 0.2437,
+        "syllablePeaks": 5
+      }
+    },
+    {
+      "file": "vox_taunt_raidriar_04.m4a",
+      "sizeBytes": 58879,
+      "pcmDurationSec": 2.39,
+      "postAacMaxAbsSample": 0.745679,
+      "overallRmsDbfs": -16.38,
+      "crestDb": 13.83,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0444,
+        "syllabicModRatio": 0.2663,
+        "glottalPeak": 0.3715,
+        "syllablePeaks": 5
+      }
+    },
+    {
+      "file": "vox_titan_hit_01.m4a",
+      "sizeBytes": 12418,
+      "pcmDurationSec": 0.45,
+      "postAacMaxAbsSample": 0.773555,
+      "overallRmsDbfs": -19.44,
+      "crestDb": 17.21,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.1579,
+        "syllabicModRatio": 0.5201,
+        "glottalPeak": 0.4401,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_titan_hit_02.m4a",
+      "sizeBytes": 13431,
+      "pcmDurationSec": 0.5,
+      "postAacMaxAbsSample": 0.742998,
+      "overallRmsDbfs": -15.78,
+      "crestDb": 13.2,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.3714,
+        "syllabicModRatio": 0.5364,
+        "glottalPeak": 0.3963,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "vox_titan_hit_03.m4a",
+      "sizeBytes": 13595,
+      "pcmDurationSec": 0.52,
+      "postAacMaxAbsSample": 0.771653,
+      "overallRmsDbfs": -21.5,
+      "crestDb": 19.25,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.1538,
+        "syllabicModRatio": 0.828,
+        "glottalPeak": 0.3606,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "vox_titan_stagger_01.m4a",
+      "sizeBytes": 17959,
+      "pcmDurationSec": 0.7,
+      "postAacMaxAbsSample": 0.776926,
+      "overallRmsDbfs": -19.96,
+      "crestDb": 17.77,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.35,
+        "syllabicModRatio": 0.0135,
+        "glottalPeak": 0.4599,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "wpn_elem_fire.m4a",
+      "sizeBytes": 24183,
+      "pcmDurationSec": 0.9223,
+      "postAacMaxAbsSample": 0.742218,
+      "overallRmsDbfs": -21.79,
+      "crestDb": 19.2,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.037,
+        "syllabicModRatio": 0.1586,
+        "glottalPeak": 0.32,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "wpn_elem_ice.m4a",
+      "sizeBytes": 20830,
+      "pcmDurationSec": 0.7812,
+      "postAacMaxAbsSample": 0.744693,
+      "overallRmsDbfs": -18.84,
+      "crestDb": 16.28,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0606,
+        "syllabicModRatio": 0.14,
+        "glottalPeak": 0.3393,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "wpn_elem_shock.m4a",
+      "sizeBytes": 20414,
+      "pcmDurationSec": 0.7866,
+      "postAacMaxAbsSample": 0.736206,
+      "overallRmsDbfs": -14.94,
+      "crestDb": 12.28,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.0698,
+        "glottalPeak": 0.2676,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "wpn_hit_heavy_crush.m4a",
+      "sizeBytes": 18938,
+      "pcmDurationSec": 0.7322,
+      "postAacMaxAbsSample": 0.735454,
+      "overallRmsDbfs": -15.46,
+      "crestDb": 12.79,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.7298,
+        "glottalPeak": 0.2261,
+        "syllablePeaks": 1
+      }
+    },
+    {
+      "file": "wpn_hit_slash_light.m4a",
+      "sizeBytes": 12354,
+      "pcmDurationSec": 0.4867,
+      "postAacMaxAbsSample": 0.721637,
+      "overallRmsDbfs": -19.78,
+      "crestDb": 16.95,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0741,
+        "syllabicModRatio": 0.2751,
+        "glottalPeak": 0.5212,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "wpn_swing_heavy.m4a",
+      "sizeBytes": 20740,
+      "pcmDurationSec": 0.7955,
+      "postAacMaxAbsSample": 0.74536,
+      "overallRmsDbfs": -17.04,
+      "crestDb": 14.48,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.1136,
+        "syllabicModRatio": 0.0103,
+        "glottalPeak": 0.3228,
+        "syllablePeaks": 0
+      }
+    },
+    {
+      "file": "wpn_swing_light.m4a",
+      "sizeBytes": 13187,
+      "pcmDurationSec": 0.5,
+      "postAacMaxAbsSample": 0.745624,
+      "overallRmsDbfs": -13.52,
+      "crestDb": 10.97,
+      "speechBleed": {
+        "hasSpeechBleed": false,
+        "voicedFrameRatio": 0.0,
+        "syllabicModRatio": 0.1966,
+        "glottalPeak": 0.1957,
+        "syllablePeaks": 0
+      }
+    }
+  ],
+  "voLines": [
+    {
+      "file": "vo_01_prologue_challenge.m4a",
+      "sizeBytes": 112709,
+      "pcmDurationSec": 4.625,
+      "postAacMaxAbsSample": 0.838412,
+      "activeRmsDbfs": -15.27,
+      "overallRmsDbfs": -15.96
+    },
+    {
+      "file": "vo_02_prologue_sacrifice_whisper.m4a",
+      "sizeBytes": 92998,
+      "pcmDurationSec": 3.795,
+      "postAacMaxAbsSample": 0.811768,
+      "activeRmsDbfs": -15.78,
+      "overallRmsDbfs": -16.66
+    },
+    {
+      "file": "vo_03_cliff_avenge_vow.m4a",
+      "sizeBytes": 96827,
+      "pcmDurationSec": 3.975,
+      "postAacMaxAbsSample": 0.658119,
+      "activeRmsDbfs": -15.01,
+      "overallRmsDbfs": -18.21
+    },
+    {
+      "file": "vo_04_titan_taunt_lamb.m4a",
+      "sizeBytes": 91617,
+      "pcmDurationSec": 3.88,
+      "postAacMaxAbsSample": 0.742012,
+      "activeRmsDbfs": -15.11,
+      "overallRmsDbfs": -15.88
+    },
+    {
+      "file": "vo_05_titan_taunt_stones.m4a",
+      "sizeBytes": 57312,
+      "pcmDurationSec": 2.3014,
+      "postAacMaxAbsSample": 0.806516,
+      "activeRmsDbfs": -15.35,
+      "overallRmsDbfs": -15.35
+    },
+    {
+      "file": "vo_06_titan_taunt_mortal.m4a",
+      "sizeBytes": 61844,
+      "pcmDurationSec": 2.4372,
+      "postAacMaxAbsSample": 0.811675,
+      "activeRmsDbfs": -15.59,
+      "overallRmsDbfs": -15.66
+    },
+    {
+      "file": "vo_07_titan_taunt_die.m4a",
+      "sizeBytes": 129669,
+      "pcmDurationSec": 5.3023,
+      "postAacMaxAbsSample": 0.806477,
+      "activeRmsDbfs": -15.37,
+      "overallRmsDbfs": -15.37
+    },
+    {
+      "file": "vo_08_raidriar_cycle.m4a",
+      "sizeBytes": 237137,
+      "pcmDurationSec": 9.7,
+      "postAacMaxAbsSample": 0.813921,
+      "activeRmsDbfs": -15.67,
+      "overallRmsDbfs": -16.29
+    },
+    {
+      "file": "vo_09_siris_reign_ends.m4a",
+      "sizeBytes": 78245,
+      "pcmDurationSec": 3.18,
+      "postAacMaxAbsSample": 0.723861,
+      "activeRmsDbfs": -14.92,
+      "overallRmsDbfs": -16.14
+    },
+    {
+      "file": "vo_10_raidriar_kill_a_god.m4a",
+      "sizeBytes": 143482,
+      "pcmDurationSec": 5.86,
+      "postAacMaxAbsSample": 0.81807,
+      "activeRmsDbfs": -15.06,
+      "overallRmsDbfs": -15.98
+    },
+    {
+      "file": "vo_11_siris_how_killed_you.m4a",
+      "sizeBytes": 94449,
+      "pcmDurationSec": 3.87,
+      "postAacMaxAbsSample": 0.770579,
+      "activeRmsDbfs": -14.92,
+      "overallRmsDbfs": -16.99
+    },
+    {
+      "file": "vo_12_raidriar_death_cannot_hold.m4a",
+      "sizeBytes": 186895,
+      "pcmDurationSec": 7.68,
+      "postAacMaxAbsSample": 0.819763,
+      "activeRmsDbfs": -16.16,
+      "overallRmsDbfs": -16.85
+    },
+    {
+      "file": "vo_13_raidriar_ancestors_end.m4a",
+      "sizeBytes": 186281,
+      "pcmDurationSec": 7.62,
+      "postAacMaxAbsSample": 0.839876,
+      "activeRmsDbfs": -15.19,
+      "overallRmsDbfs": -15.78
+    },
+    {
+      "file": "vo_14_raidriar_join_me_offer.m4a",
+      "sizeBytes": 164477,
+      "pcmDurationSec": 6.75,
+      "postAacMaxAbsSample": 0.835493,
+      "activeRmsDbfs": -15.09,
+      "overallRmsDbfs": -16.99
+    },
+    {
+      "file": "vo_15_raidriar_ending_a_champion.m4a",
+      "sizeBytes": 363136,
+      "pcmDurationSec": 14.975,
+      "postAacMaxAbsSample": 0.816392,
+      "activeRmsDbfs": -15.74,
+      "overallRmsDbfs": -16.72
+    },
+    {
+      "file": "vo_16_siris_refuse_join.m4a",
+      "sizeBytes": 76522,
+      "pcmDurationSec": 3.14,
+      "postAacMaxAbsSample": 0.748277,
+      "activeRmsDbfs": -15.01,
+      "overallRmsDbfs": -17.07
+    },
+    {
+      "file": "vo_17_raidriar_then_die.m4a",
+      "sizeBytes": 72660,
+      "pcmDurationSec": 2.94,
+      "postAacMaxAbsSample": 0.822279,
+      "activeRmsDbfs": -16.1,
+      "overallRmsDbfs": -16.8
+    },
+    {
+      "file": "vo_18_raidriar_victor_spoils.m4a",
+      "sizeBytes": 150862,
+      "pcmDurationSec": 6.17,
+      "postAacMaxAbsSample": 0.813314,
+      "activeRmsDbfs": -16.19,
+      "overallRmsDbfs": -17.56
+    },
+    {
+      "file": "vo_19_kuero_warcry.m4a",
+      "sizeBytes": 61844,
+      "pcmDurationSec": 2.4372,
+      "postAacMaxAbsSample": 0.811675,
+      "activeRmsDbfs": -15.59,
+      "overallRmsDbfs": -15.66
+    },
+    {
+      "file": "vo_20_gortoel_roar.m4a",
+      "sizeBytes": 68003,
+      "pcmDurationSec": 2.767,
+      "postAacMaxAbsSample": 0.818563,
+      "activeRmsDbfs": -15.05,
+      "overallRmsDbfs": -15.08
+    },
+    {
+      "file": "vo_21_ealoseum_found_a_way.m4a",
+      "sizeBytes": 70137,
+      "pcmDurationSec": 2.8577,
+      "postAacMaxAbsSample": 0.819301,
+      "activeRmsDbfs": -15.06,
+      "overallRmsDbfs": -15.07
+    },
+    {
+      "file": "vo_22_siris_who_imprisoned.m4a",
+      "sizeBytes": 71305,
+      "pcmDurationSec": 2.91,
+      "postAacMaxAbsSample": 0.719269,
+      "activeRmsDbfs": -15.01,
+      "overallRmsDbfs": -17.22
+    },
+    {
+      "file": "vo_23_ealoseum_puppet_truly_die.m4a",
+      "sizeBytes": 193180,
+      "pcmDurationSec": 7.963,
+      "postAacMaxAbsSample": 0.75701,
+      "activeRmsDbfs": -15.01,
+      "overallRmsDbfs": -15.76
+    },
+    {
+      "file": "vo_24_zeromech_engage.m4a",
+      "sizeBytes": 78865,
+      "pcmDurationSec": 3.3128,
+      "postAacMaxAbsSample": 0.751356,
+      "activeRmsDbfs": -15.32,
+      "overallRmsDbfs": -16.21
+    },
+    {
+      "file": "vo_25_archarin_bloodline_strong.m4a",
+      "sizeBytes": 109567,
+      "pcmDurationSec": 4.5965,
+      "postAacMaxAbsSample": 0.754774,
+      "activeRmsDbfs": -15.18,
+      "overallRmsDbfs": -15.89
+    },
+    {
+      "file": "vo_26_siris_wha_who.m4a",
+      "sizeBytes": 61250,
+      "pcmDurationSec": 2.5,
+      "postAacMaxAbsSample": 0.803446,
+      "activeRmsDbfs": -15.02,
+      "overallRmsDbfs": -18.58
+    },
+    {
+      "file": "vo_27_archarin_our_kin_served.m4a",
+      "sizeBytes": 139679,
+      "pcmDurationSec": 5.6853,
+      "postAacMaxAbsSample": 0.808243,
+      "activeRmsDbfs": -15.33,
+      "overallRmsDbfs": -15.36
+    },
+    {
+      "file": "vo_28_siris_who_are_you_shout.m4a",
+      "sizeBytes": 27206,
+      "pcmDurationSec": 1.25,
+      "postAacMaxAbsSample": 0.496976,
+      "activeRmsDbfs": -15.0,
+      "overallRmsDbfs": -18.19
+    },
+    {
+      "file": "vo_29_archarin_chose_to_serve.m4a",
+      "sizeBytes": 196297,
+      "pcmDurationSec": 8.0923,
+      "postAacMaxAbsSample": 0.755339,
+      "activeRmsDbfs": -15.2,
+      "overallRmsDbfs": -15.92
+    },
+    {
+      "file": "vo_30_siris_god_king_dead.m4a",
+      "sizeBytes": 103371,
+      "pcmDurationSec": 4.19,
+      "postAacMaxAbsSample": 0.703644,
+      "activeRmsDbfs": -15.01,
+      "overallRmsDbfs": -16.54
+    },
+    {
+      "file": "vo_31_archarin_blind_fool.m4a",
+      "sizeBytes": 91377,
+      "pcmDurationSec": 3.8866,
+      "postAacMaxAbsSample": 0.750655,
+      "activeRmsDbfs": -15.23,
+      "overallRmsDbfs": -16.01
+    },
+    {
+      "file": "vo_32_archarin_master_avenge.m4a",
+      "sizeBytes": 87712,
+      "pcmDurationSec": 3.714,
+      "postAacMaxAbsSample": 0.754209,
+      "activeRmsDbfs": -15.17,
+      "overallRmsDbfs": -16.4
+    },
+    {
+      "file": "vo_33_siris_ill_be_waiting.m4a",
+      "sizeBytes": 52373,
+      "pcmDurationSec": 2.13,
+      "postAacMaxAbsSample": 0.829543,
+      "activeRmsDbfs": -15.17,
+      "overallRmsDbfs": -17.15
+    }
+  ],
+  "musicStems": [
+    {
+      "file": "track_01.m4a",
+      "sizeBytes": 495954,
+      "pcmDurationSec": 20.4564,
+      "postAacMaxAbsSample": 0.793651,
+      "overallRmsDbfs": -15.32,
+      "loopCrossfadeSec": 0.0,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 7.93,
+        "p90NarrowbandSpikeRatio": 2.98,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0001,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "file": "track_02.m4a",
+      "sizeBytes": 575369,
+      "pcmDurationSec": 23.6943,
+      "postAacMaxAbsSample": 0.810786,
+      "overallRmsDbfs": -15.21,
+      "loopCrossfadeSec": 1.8,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 8.99,
+        "p90NarrowbandSpikeRatio": 3.24,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0001,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "file": "track_03.m4a",
+      "sizeBytes": 475586,
+      "pcmDurationSec": 19.4898,
+      "postAacMaxAbsSample": 0.80863,
+      "overallRmsDbfs": -15.65,
+      "loopCrossfadeSec": 1.8,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 3.54,
+        "p90NarrowbandSpikeRatio": 1.16,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0056,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "file": "track_04.m4a",
+      "sizeBytes": 494870,
+      "pcmDurationSec": 20.3333,
+      "postAacMaxAbsSample": 0.81462,
+      "overallRmsDbfs": -15.71,
+      "loopCrossfadeSec": 1.8,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 5.26,
+        "p90NarrowbandSpikeRatio": 0.78,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0057,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "file": "track_05.m4a",
+      "sizeBytes": 561667,
+      "pcmDurationSec": 23.1296,
+      "postAacMaxAbsSample": 0.807717,
+      "overallRmsDbfs": -15.27,
+      "loopCrossfadeSec": 1.8,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 9.05,
+        "p90NarrowbandSpikeRatio": 2.72,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0001,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "file": "track_06.m4a",
+      "sizeBytes": 532494,
+      "pcmDurationSec": 21.8371,
+      "postAacMaxAbsSample": 0.816665,
+      "overallRmsDbfs": -15.51,
+      "loopCrossfadeSec": 1.8,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 5.6,
+        "p90NarrowbandSpikeRatio": 0.44,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0062,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "file": "track_07.m4a",
+      "sizeBytes": 484626,
+      "pcmDurationSec": 20.0149,
+      "postAacMaxAbsSample": 0.81169,
+      "overallRmsDbfs": -15.29,
+      "loopCrossfadeSec": 1.8,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 8.4,
+        "p90NarrowbandSpikeRatio": 2.76,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0001,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "file": "track_08.m4a",
+      "sizeBytes": 487473,
+      "pcmDurationSec": 20.0508,
+      "postAacMaxAbsSample": 0.825215,
+      "overallRmsDbfs": -15.35,
+      "loopCrossfadeSec": 1.8,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 8.77,
+        "p90NarrowbandSpikeRatio": 0.9,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0053,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "file": "track_09.m4a",
+      "sizeBytes": 492218,
+      "pcmDurationSec": 20.2832,
+      "postAacMaxAbsSample": 0.807861,
+      "overallRmsDbfs": -15.39,
+      "loopCrossfadeSec": 1.8,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 8.76,
+        "p90NarrowbandSpikeRatio": 2.55,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0001,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "file": "track_10.m4a",
+      "sizeBytes": 477342,
+      "pcmDurationSec": 19.7,
+      "postAacMaxAbsSample": 0.696862,
+      "overallRmsDbfs": -14.61,
+      "loopCrossfadeSec": 1.8,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 31.94,
+        "p90NarrowbandSpikeRatio": 7.75,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0017,
+        "qualityScore": 100.0
+      }
+    },
+    {
+      "file": "track_11.m4a",
+      "sizeBytes": 490039,
+      "pcmDurationSec": 20.2,
+      "postAacMaxAbsSample": 0.673165,
+      "overallRmsDbfs": -14.51,
+      "loopCrossfadeSec": 1.8,
+      "antiScreech": {
+        "isClean": true,
+        "reason": "ok",
+        "maxNarrowbandSpikeRatio": 23.43,
+        "p90NarrowbandSpikeRatio": 2.29,
+        "persistentSpikeFrames": 0,
+        "activeFrameRatio": 1.0,
+        "meanHighBandRatio": 0.0004,
+        "qualityScore": 100.0
+      }
+    }
+  ]
+}

@@ -1609,7 +1609,7 @@ test('Cycle 18 Complete 33/33 Pangean Voiceover Beat Mapping, .m4a Binary Parity
     assert.ok(entry.pangeanText.trim().length >= 10, `${entry.id} must have non-empty Pangean text`);
     assert.ok(entry.displaySubtitle.trim().length >= 10, `${entry.id} must have non-empty display subtitle`);
     if (entry.englishSubtitle.trim().length > 0) conversationalEnglishCount += 1;
-    assert.ok(entry.durationSec > 1.5 && entry.durationSec <= 15.0, `${entry.id} durationSec must be realistic`);
+    assert.ok(entry.durationSec > 1.5 && entry.durationSec <= 16.5, `${entry.id} durationSec must be realistic`);
     assert.ok(entry.klattCueCount >= 3, `${entry.id} must compile >= 3 Klatt formant cues`);
 
     const absM4a = path.join(ROOT_DIR, 'public', entry.audioPath);

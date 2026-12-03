@@ -1,0 +1,769 @@
+{
+  "version": "v48-aistudio-golden-1.0",
+  "track": "voice-slicer-master",
+  "pureStudioAudioZeroOscillators": true,
+  "zeroSyntheticReverb": true,
+  "sampleRateHz": 44100,
+  "fadeInMs": 15.0,
+  "fadeOutMs": 35.0,
+  "voTargetActiveRmsDbfs": -15.0,
+  "voMaxPostAacPeak": 0.85,
+  "voxMaxPostAacPeak": 0.78,
+  "elapsedSec": 2.18,
+  "mastersAudited": [
+    {
+      "masterFile": "chronicler_prologue_2lines_master.wav",
+      "speaker": "CHRONICLER",
+      "sourceSampleRateHz": 24000,
+      "durationSec": 20.57,
+      "segmentCount": 2,
+      "detectedSilenceGapCount": 5,
+      "dpSuggestedSplitsSec": [
+        10.355
+      ],
+      "boundarySilenceChecks": [
+        {
+          "cutSec": 10.35,
+          "boundaryRmsDbfs": -60.31
+        }
+      ]
+    },
+    {
+      "masterFile": "ausar_prologue_2lines_master.wav",
+      "speaker": "AUSAR",
+      "sourceSampleRateHz": 24000,
+      "durationSec": 9.56,
+      "segmentCount": 2,
+      "detectedSilenceGapCount": 6,
+      "dpSuggestedSplitsSec": [
+        4.815
+      ],
+      "boundarySilenceChecks": [
+        {
+          "cutSec": 4.81,
+          "boundaryRmsDbfs": -61.23
+        }
+      ]
+    },
+    {
+      "masterFile": "raidriar_prologue_3lines_master.wav",
+      "speaker": "RAIDRIAR",
+      "sourceSampleRateHz": 24000,
+      "durationSec": 14.51,
+      "segmentCount": 3,
+      "detectedSilenceGapCount": 8,
+      "dpSuggestedSplitsSec": [
+        6.18,
+        10.84
+      ],
+      "boundarySilenceChecks": [
+        {
+          "cutSec": 6.175,
+          "boundaryRmsDbfs": -75.39
+        },
+        {
+          "cutSec": 10.865,
+          "boundaryRmsDbfs": -73.74
+        }
+      ]
+    },
+    {
+      "masterFile": "siris_campaign_all_master.wav",
+      "speaker": "SIRIS",
+      "sourceSampleRateHz": 24000,
+      "durationSec": 31.92,
+      "segmentCount": 9,
+      "detectedSilenceGapCount": 18,
+      "dpSuggestedSplitsSec": [
+        4.12,
+        7.855,
+        12.54,
+        16.285,
+        19.82,
+        22.86,
+        24.31,
+        29.07
+      ],
+      "boundarySilenceChecks": [
+        {
+          "cutSec": 4.075,
+          "boundaryRmsDbfs": -65.93
+        },
+        {
+          "cutSec": 7.9,
+          "boundaryRmsDbfs": -64.69
+        },
+        {
+          "cutSec": 12.55,
+          "boundaryRmsDbfs": -65.46
+        },
+        {
+          "cutSec": 16.3,
+          "boundaryRmsDbfs": -67.12
+        },
+        {
+          "cutSec": 19.85,
+          "boundaryRmsDbfs": -70.88
+        },
+        {
+          "cutSec": 22.875,
+          "boundaryRmsDbfs": -68.25
+        },
+        {
+          "cutSec": 24.4,
+          "boundaryRmsDbfs": -68.66
+        },
+        {
+          "cutSec": 29.1,
+          "boundaryRmsDbfs": -70.14
+        }
+      ]
+    },
+    {
+      "masterFile": "raidriar_campaign_part1_master.wav",
+      "speaker": "RAIDRIAR",
+      "sourceSampleRateHz": 24000,
+      "durationSec": 45.99,
+      "segmentCount": 6,
+      "detectedSilenceGapCount": 18,
+      "dpSuggestedSplitsSec": [
+        4.085,
+        14.42,
+        21.09,
+        29.665,
+        38.405
+      ],
+      "boundarySilenceChecks": [
+        {
+          "cutSec": 4.1,
+          "boundaryRmsDbfs": -78.29
+        },
+        {
+          "cutSec": 14.45,
+          "boundaryRmsDbfs": -67.32
+        },
+        {
+          "cutSec": 21.15,
+          "boundaryRmsDbfs": -66.51
+        },
+        {
+          "cutSec": 29.7,
+          "boundaryRmsDbfs": -56.23
+        },
+        {
+          "cutSec": 38.45,
+          "boundaryRmsDbfs": -75.35
+        }
+      ]
+    },
+    {
+      "masterFile": "raidriar_campaign_part2_master.wav",
+      "speaker": "RAIDRIAR",
+      "sourceSampleRateHz": 24000,
+      "durationSec": 41.98,
+      "segmentCount": 10,
+      "detectedSilenceGapCount": 19,
+      "dpSuggestedSplitsSec": [
+        15.3,
+        18.7,
+        25.275,
+        28.865,
+        32.515,
+        35.23,
+        38.215,
+        39.3,
+        40.37
+      ],
+      "boundarySilenceChecks": [
+        {
+          "cutSec": 15.325,
+          "boundaryRmsDbfs": -78.91
+        },
+        {
+          "cutSec": 18.725,
+          "boundaryRmsDbfs": -79.56
+        },
+        {
+          "cutSec": 25.275,
+          "boundaryRmsDbfs": -78.01
+        },
+        {
+          "cutSec": 28.875,
+          "boundaryRmsDbfs": -73.08
+        },
+        {
+          "cutSec": 32.525,
+          "boundaryRmsDbfs": -75.28
+        },
+        {
+          "cutSec": 35.225,
+          "boundaryRmsDbfs": -76.13
+        },
+        {
+          "cutSec": 38.225,
+          "boundaryRmsDbfs": -75.14
+        },
+        {
+          "cutSec": 39.325,
+          "boundaryRmsDbfs": -57.6
+        },
+        {
+          "cutSec": 40.375,
+          "boundaryRmsDbfs": -69.89
+        }
+      ]
+    },
+    {
+      "masterFile": "siris_combat_vox_master.wav",
+      "speaker": "SIRIS",
+      "sourceSampleRateHz": 24000,
+      "durationSec": 17.77,
+      "segmentCount": 10,
+      "detectedSilenceGapCount": 19,
+      "dpSuggestedSplitsSec": [
+        1.465,
+        2.25,
+        3.895,
+        6.43,
+        8.16,
+        9.44,
+        10.38,
+        11.315,
+        12.27
+      ],
+      "boundarySilenceChecks": [
+        {
+          "cutSec": 1.425,
+          "boundaryRmsDbfs": -66.45
+        },
+        {
+          "cutSec": 2.3,
+          "boundaryRmsDbfs": -55.86
+        },
+        {
+          "cutSec": 3.9,
+          "boundaryRmsDbfs": -64.52
+        },
+        {
+          "cutSec": 6.09,
+          "boundaryRmsDbfs": -37.33
+        },
+        {
+          "cutSec": 8.2,
+          "boundaryRmsDbfs": -67.06
+        },
+        {
+          "cutSec": 9.5,
+          "boundaryRmsDbfs": -68.03
+        },
+        {
+          "cutSec": 10.425,
+          "boundaryRmsDbfs": -63.59
+        },
+        {
+          "cutSec": 12.71,
+          "boundaryRmsDbfs": -58.78
+        },
+        {
+          "cutSec": 14.95,
+          "boundaryRmsDbfs": -63.35
+        }
+      ]
+    }
+  ],
+  "cutsceneWavs": [
+    {
+      "file": "lore_0a.wav",
+      "durationSec": 9.915,
+      "peakAbs": 0.84998,
+      "activeRmsDbfs": -20.26,
+      "overallRmsDbfs": -21.08,
+      "sizeBytes": 1749052,
+      "sourceMaster": "chronicler_prologue_2lines_master.wav",
+      "transcript": "For ages untold, the immortal Deathless have ruled mankind from the Dark Citadel."
+    },
+    {
+      "file": "lore_0b.wav",
+      "durationSec": 9.41,
+      "peakAbs": 0.84998,
+      "activeRmsDbfs": -20.86,
+      "overallRmsDbfs": -22.18,
+      "sizeBytes": 1659968,
+      "sourceMaster": "chronicler_prologue_2lines_master.wav",
+      "transcript": "Above them all sits the God King \u2014 until one lone mortal dares to break the cycle."
+    },
+    {
+      "file": "intro_1a.wav",
+      "durationSec": 4.625,
+      "peakAbs": 0.85001,
+      "activeRmsDbfs": -16.84,
+      "overallRmsDbfs": -18.18,
+      "sizeBytes": 815896,
+      "sourceMaster": "ausar_prologue_2lines_master.wav",
+      "transcript": "God King! Your tyranny ends today!"
+    },
+    {
+      "file": "exec_2d.wav",
+      "durationSec": 4.28,
+      "peakAbs": 0.84998,
+      "activeRmsDbfs": -22.21,
+      "overallRmsDbfs": -24.9,
+      "sizeBytes": 755036,
+      "sourceMaster": "ausar_prologue_2lines_master.wav",
+      "transcript": "(gasp, heavy breath) My son... avenge us!"
+    },
+    {
+      "file": "intro_1c.wav",
+      "durationSec": 5.675,
+      "peakAbs": 0.84998,
+      "activeRmsDbfs": -18.8,
+      "overallRmsDbfs": -20.32,
+      "sizeBytes": 1001116,
+      "sourceMaster": "raidriar_prologue_3lines_master.wav",
+      "transcript": "Pathetic mortal. Dark Knight \u2014 break him!"
+    },
+    {
+      "file": "exec_2b.wav",
+      "durationSec": 3.72,
+      "peakAbs": 0.84998,
+      "activeRmsDbfs": -20.05,
+      "overallRmsDbfs": -21.21,
+      "sizeBytes": 656252,
+      "sourceMaster": "raidriar_prologue_3lines_master.wav",
+      "transcript": "Enough! Leave him to me!"
+    },
+    {
+      "file": "exec_2c.wav",
+      "durationSec": 3.07,
+      "peakAbs": 0.84998,
+      "activeRmsDbfs": -19.46,
+      "overallRmsDbfs": -20.44,
+      "sizeBytes": 541592,
+      "sourceMaster": "raidriar_prologue_3lines_master.wav",
+      "transcript": "Brave... yet foolish."
+    },
+    {
+      "file": "vow_3.wav",
+      "durationSec": 3.975,
+      "peakAbs": 0.55588,
+      "activeRmsDbfs": -16.32,
+      "overallRmsDbfs": -19.64,
+      "sizeBytes": 701236,
+      "sourceMaster": "siris_campaign_all_master.wav",
+      "transcript": "Father... I will avenge you."
+    }
+  ],
+  "voMastered": [
+    {
+      "file": "vo_01_prologue_challenge.m4a",
+      "sizeBytes": 112709,
+      "pcmDurationSec": 4.625,
+      "postAacMaxAbsSample": 0.838412,
+      "activeRmsDbfs": -15.27,
+      "overallRmsDbfs": -15.96,
+      "lineId": "vo_01_prologue_challenge",
+      "sourceMaster": "ausar_prologue_2lines_master.wav",
+      "transcript": "God King! Your tyranny ends today!"
+    },
+    {
+      "file": "vo_03_cliff_avenge_vow.m4a",
+      "sizeBytes": 96827,
+      "pcmDurationSec": 3.975,
+      "postAacMaxAbsSample": 0.658119,
+      "activeRmsDbfs": -15.01,
+      "overallRmsDbfs": -18.21,
+      "lineId": "vo_03_cliff_avenge_vow",
+      "sourceMaster": "siris_campaign_all_master.wav",
+      "transcript": "Father... I will avenge you."
+    },
+    {
+      "file": "vo_09_siris_reign_ends.m4a",
+      "sizeBytes": 78245,
+      "pcmDurationSec": 3.18,
+      "postAacMaxAbsSample": 0.723861,
+      "activeRmsDbfs": -14.92,
+      "overallRmsDbfs": -16.14,
+      "lineId": "vo_09_siris_reign_ends",
+      "sourceMaster": "siris_campaign_all_master.wav",
+      "transcript": "Today your reign ends, God King!"
+    },
+    {
+      "file": "vo_11_siris_how_killed_you.m4a",
+      "sizeBytes": 94449,
+      "pcmDurationSec": 3.87,
+      "postAacMaxAbsSample": 0.770579,
+      "activeRmsDbfs": -14.92,
+      "overallRmsDbfs": -16.99,
+      "lineId": "vo_11_siris_how_killed_you",
+      "sourceMaster": "siris_campaign_all_master.wav",
+      "transcript": "(gasp) How?! I killed you with my own hands!"
+    },
+    {
+      "file": "vo_16_siris_refuse_join.m4a",
+      "sizeBytes": 76522,
+      "pcmDurationSec": 3.14,
+      "postAacMaxAbsSample": 0.748277,
+      "activeRmsDbfs": -15.01,
+      "overallRmsDbfs": -17.07,
+      "lineId": "vo_16_siris_refuse_join",
+      "sourceMaster": "siris_campaign_all_master.wav",
+      "transcript": "Never! I will only see you dead!"
+    },
+    {
+      "file": "vo_22_siris_who_imprisoned.m4a",
+      "sizeBytes": 71305,
+      "pcmDurationSec": 2.91,
+      "postAacMaxAbsSample": 0.719269,
+      "activeRmsDbfs": -15.01,
+      "overallRmsDbfs": -17.22,
+      "lineId": "vo_22_siris_who_imprisoned",
+      "sourceMaster": "siris_campaign_all_master.wav",
+      "transcript": "Who are you? Why are you imprisoned here?"
+    },
+    {
+      "file": "vo_26_siris_wha_who.m4a",
+      "sizeBytes": 61250,
+      "pcmDurationSec": 2.5,
+      "postAacMaxAbsSample": 0.803446,
+      "activeRmsDbfs": -15.02,
+      "overallRmsDbfs": -18.58,
+      "lineId": "vo_26_siris_wha_who",
+      "sourceMaster": "siris_campaign_all_master.wav",
+      "transcript": "(gasp) Wha... Who are you?"
+    },
+    {
+      "file": "vo_28_siris_who_are_you_shout.m4a",
+      "sizeBytes": 27206,
+      "pcmDurationSec": 1.25,
+      "postAacMaxAbsSample": 0.496976,
+      "activeRmsDbfs": -15.0,
+      "overallRmsDbfs": -18.19,
+      "lineId": "vo_28_siris_who_are_you_shout",
+      "sourceMaster": "siris_campaign_all_master.wav",
+      "transcript": "WHO ARE YOU?!"
+    },
+    {
+      "file": "vo_30_siris_god_king_dead.m4a",
+      "sizeBytes": 103371,
+      "pcmDurationSec": 4.19,
+      "postAacMaxAbsSample": 0.703644,
+      "activeRmsDbfs": -15.01,
+      "overallRmsDbfs": -16.54,
+      "lineId": "vo_30_siris_god_king_dead",
+      "sourceMaster": "siris_campaign_all_master.wav",
+      "transcript": "The God King is dead \u2014 killed by this very blade!"
+    },
+    {
+      "file": "vo_33_siris_ill_be_waiting.m4a",
+      "sizeBytes": 52373,
+      "pcmDurationSec": 2.13,
+      "postAacMaxAbsSample": 0.829543,
+      "activeRmsDbfs": -15.17,
+      "overallRmsDbfs": -17.15,
+      "lineId": "vo_33_siris_ill_be_waiting",
+      "sourceMaster": "siris_campaign_all_master.wav",
+      "transcript": "Tell him... I'll be waiting."
+    },
+    {
+      "file": "vo_02_prologue_sacrifice_whisper.m4a",
+      "sizeBytes": 92998,
+      "pcmDurationSec": 3.795,
+      "postAacMaxAbsSample": 0.811768,
+      "activeRmsDbfs": -15.78,
+      "overallRmsDbfs": -16.66,
+      "lineId": "vo_02_prologue_sacrifice_whisper",
+      "sourceMaster": "raidriar_campaign_part1_master.wav",
+      "transcript": "A worthy sacrifice... not yet."
+    },
+    {
+      "file": "vo_08_raidriar_cycle.m4a",
+      "sizeBytes": 237137,
+      "pcmDurationSec": 9.7,
+      "postAacMaxAbsSample": 0.813921,
+      "activeRmsDbfs": -15.67,
+      "overallRmsDbfs": -16.29,
+      "lineId": "vo_08_raidriar_cycle",
+      "sourceMaster": "raidriar_campaign_part1_master.wav",
+      "transcript": "So, the cycle continues. Your bloodline has grown strong... yet you remain mortal."
+    },
+    {
+      "file": "vo_10_raidriar_kill_a_god.m4a",
+      "sizeBytes": 143482,
+      "pcmDurationSec": 5.86,
+      "postAacMaxAbsSample": 0.81807,
+      "activeRmsDbfs": -15.06,
+      "overallRmsDbfs": -15.98,
+      "lineId": "vo_10_raidriar_kill_a_god",
+      "sourceMaster": "raidriar_campaign_part1_master.wav",
+      "transcript": "It is not for one such as you to kill a god. Come!"
+    },
+    {
+      "file": "vo_12_raidriar_death_cannot_hold.m4a",
+      "sizeBytes": 186895,
+      "pcmDurationSec": 7.68,
+      "postAacMaxAbsSample": 0.819763,
+      "activeRmsDbfs": -16.16,
+      "overallRmsDbfs": -16.85,
+      "lineId": "vo_12_raidriar_death_cannot_hold",
+      "sourceMaster": "raidriar_campaign_part1_master.wav",
+      "transcript": "Foolish mortal. Death cannot hold me! Now return what belongs to me!"
+    },
+    {
+      "file": "vo_13_raidriar_ancestors_end.m4a",
+      "sizeBytes": 186281,
+      "pcmDurationSec": 7.62,
+      "postAacMaxAbsSample": 0.839876,
+      "activeRmsDbfs": -15.19,
+      "overallRmsDbfs": -15.78,
+      "lineId": "vo_13_raidriar_ancestors_end",
+      "sourceMaster": "raidriar_campaign_part1_master.wav",
+      "transcript": "The same end as your ancestors before you. Perhaps the next generation will prove worthy..."
+    },
+    {
+      "file": "vo_14_raidriar_join_me_offer.m4a",
+      "sizeBytes": 164477,
+      "pcmDurationSec": 6.75,
+      "postAacMaxAbsSample": 0.835493,
+      "activeRmsDbfs": -15.09,
+      "overallRmsDbfs": -16.99,
+      "lineId": "vo_14_raidriar_join_me_offer",
+      "sourceMaster": "raidriar_campaign_part1_master.wav",
+      "transcript": "Wait! You have proven your worth. Join me \u2014 serve at my side!"
+    },
+    {
+      "file": "vo_15_raidriar_ending_a_champion.m4a",
+      "sizeBytes": 363136,
+      "pcmDurationSec": 14.975,
+      "postAacMaxAbsSample": 0.816392,
+      "activeRmsDbfs": -15.74,
+      "overallRmsDbfs": -16.72,
+      "lineId": "vo_15_raidriar_ending_a_champion",
+      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "transcript": "I was once a mortal, much like you. But there are things out there... worse than me. To fight them, I need a strong champion by my side."
+    },
+    {
+      "file": "vo_17_raidriar_then_die.m4a",
+      "sizeBytes": 72660,
+      "pcmDurationSec": 2.94,
+      "postAacMaxAbsSample": 0.822279,
+      "activeRmsDbfs": -16.1,
+      "overallRmsDbfs": -16.8,
+      "lineId": "vo_17_raidriar_then_die",
+      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "transcript": "Then die like all the rest!"
+    },
+    {
+      "file": "vo_18_raidriar_victor_spoils.m4a",
+      "sizeBytes": 150862,
+      "pcmDurationSec": 6.17,
+      "postAacMaxAbsSample": 0.813314,
+      "activeRmsDbfs": -16.19,
+      "overallRmsDbfs": -17.56,
+      "lineId": "vo_18_raidriar_victor_spoils",
+      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "transcript": "To the victor go the spoils. We will meet again."
+    }
+  ],
+  "voxMastered": [
+    {
+      "file": "vox_taunt_raidriar_01.m4a",
+      "sizeBytes": 75820,
+      "pcmDurationSec": 3.1,
+      "postAacMaxAbsSample": 0.765638,
+      "activeRmsDbfs": -15.42,
+      "overallRmsDbfs": -15.86,
+      "cueId": "vox_taunt_raidriar_01",
+      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "transcript": "Kneel before the God King!"
+    },
+    {
+      "file": "vox_taunt_raidriar_02.m4a",
+      "sizeBytes": 74718,
+      "pcmDurationSec": 3.03,
+      "postAacMaxAbsSample": 0.746889,
+      "activeRmsDbfs": -16.26,
+      "overallRmsDbfs": -16.38,
+      "cueId": "vox_taunt_raidriar_02",
+      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "transcript": "Your bloodline ends here!"
+    },
+    {
+      "file": "vox_taunt_raidriar_03.m4a",
+      "sizeBytes": 51742,
+      "pcmDurationSec": 2.1,
+      "postAacMaxAbsSample": 0.739996,
+      "activeRmsDbfs": -16.01,
+      "overallRmsDbfs": -16.8,
+      "cueId": "vox_taunt_raidriar_03",
+      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "transcript": "Predictable, mortal!"
+    },
+    {
+      "file": "vox_taunt_raidriar_04.m4a",
+      "sizeBytes": 58879,
+      "pcmDurationSec": 2.39,
+      "postAacMaxAbsSample": 0.745679,
+      "activeRmsDbfs": -16.12,
+      "overallRmsDbfs": -16.38,
+      "cueId": "vox_taunt_raidriar_04",
+      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "transcript": "Face the Infinity Blade!"
+    },
+    {
+      "file": "vox_raidriar_atk_01.m4a",
+      "sizeBytes": 14730,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.754266,
+      "activeRmsDbfs": -15.8,
+      "overallRmsDbfs": -17.04,
+      "cueId": "vox_raidriar_atk_01",
+      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "transcript": "Hah!"
+    },
+    {
+      "file": "vox_raidriar_atk_02.m4a",
+      "sizeBytes": 14642,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.599202,
+      "activeRmsDbfs": -15.03,
+      "overallRmsDbfs": -16.27,
+      "cueId": "vox_raidriar_atk_02",
+      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "transcript": "Hyah!"
+    },
+    {
+      "file": "vox_raidriar_heavy_01.m4a",
+      "sizeBytes": 28118,
+      "pcmDurationSec": 1.12,
+      "postAacMaxAbsSample": 0.740805,
+      "activeRmsDbfs": -16.81,
+      "overallRmsDbfs": -17.09,
+      "cueId": "vox_raidriar_heavy_01",
+      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "transcript": "FALL!"
+    },
+    {
+      "file": "vox_siris_atk_01.m4a",
+      "sizeBytes": 34902,
+      "pcmDurationSec": 1.4,
+      "postAacMaxAbsSample": 0.737928,
+      "activeRmsDbfs": -15.96,
+      "overallRmsDbfs": -16.11,
+      "cueId": "vox_siris_atk_01",
+      "sourceMaster": "siris_combat_vox_master.wav",
+      "transcript": "Nnh-hah!"
+    },
+    {
+      "file": "vox_siris_atk_02.m4a",
+      "sizeBytes": 10786,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.573192,
+      "activeRmsDbfs": -15.0,
+      "overallRmsDbfs": -19.77,
+      "cueId": "vox_siris_atk_02",
+      "sourceMaster": "siris_combat_vox_master.wav",
+      "transcript": "Hyuh!"
+    },
+    {
+      "file": "vox_siris_atk_03.m4a",
+      "sizeBytes": 30068,
+      "pcmDurationSec": 1.225,
+      "postAacMaxAbsSample": 0.735536,
+      "activeRmsDbfs": -17.19,
+      "overallRmsDbfs": -18.29,
+      "cueId": "vox_siris_atk_03",
+      "sourceMaster": "siris_combat_vox_master.wav",
+      "transcript": "Hah!"
+    },
+    {
+      "file": "vox_siris_heavy_01.m4a",
+      "sizeBytes": 25921,
+      "pcmDurationSec": 1.04,
+      "postAacMaxAbsSample": 0.587645,
+      "activeRmsDbfs": -15.02,
+      "overallRmsDbfs": -16.16,
+      "cueId": "vox_siris_heavy_01",
+      "sourceMaster": "siris_combat_vox_master.wav",
+      "transcript": "Raaagh!"
+    },
+    {
+      "file": "vox_siris_riposte_01.m4a",
+      "sizeBytes": 27771,
+      "pcmDurationSec": 1.115,
+      "postAacMaxAbsSample": 0.649657,
+      "activeRmsDbfs": -15.02,
+      "overallRmsDbfs": -17.71,
+      "cueId": "vox_siris_riposte_01",
+      "sourceMaster": "siris_combat_vox_master.wav",
+      "transcript": "Take this!"
+    },
+    {
+      "file": "vox_siris_dodge_01.m4a",
+      "sizeBytes": 14860,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.614065,
+      "activeRmsDbfs": -15.0,
+      "overallRmsDbfs": -17.34,
+      "cueId": "vox_siris_dodge_01",
+      "sourceMaster": "siris_combat_vox_master.wav",
+      "transcript": "Huh!"
+    },
+    {
+      "file": "vox_siris_dodge_02.m4a",
+      "sizeBytes": 10774,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.677904,
+      "activeRmsDbfs": -15.01,
+      "overallRmsDbfs": -19.78,
+      "cueId": "vox_siris_dodge_02",
+      "sourceMaster": "siris_combat_vox_master.wav",
+      "transcript": "Nuh!"
+    },
+    {
+      "file": "vox_siris_hit_01.m4a",
+      "sizeBytes": 12962,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.642678,
+      "activeRmsDbfs": -15.01,
+      "overallRmsDbfs": -19.78,
+      "cueId": "vox_siris_hit_01",
+      "sourceMaster": "siris_combat_vox_master.wav",
+      "transcript": "Guh!"
+    },
+    {
+      "file": "vox_siris_hit_02.m4a",
+      "sizeBytes": 13426,
+      "pcmDurationSec": 0.6,
+      "postAacMaxAbsSample": 0.766317,
+      "activeRmsDbfs": -15.3,
+      "overallRmsDbfs": -18.31,
+      "cueId": "vox_siris_hit_02",
+      "sourceMaster": "siris_combat_vox_master.wav",
+      "transcript": "Gah!"
+    },
+    {
+      "file": "vox_siris_stagger_01.m4a",
+      "sizeBytes": 60130,
+      "pcmDurationSec": 2.45,
+      "postAacMaxAbsSample": 0.739662,
+      "activeRmsDbfs": -19.31,
+      "overallRmsDbfs": -20.77,
+      "cueId": "vox_siris_stagger_01",
+      "sourceMaster": "siris_combat_vox_master.wav",
+      "transcript": "Ugh... nngh!"
+    }
+  ],
+  "durationSync": {
+    "updatedVoCount": 7,
+    "changes": [
+      "vo_05_titan_taunt_stones: 4.01s -> 2.62s (pcm=2.301s)",
+      "vo_06_titan_taunt_mortal: 1.95s -> 2.76s (pcm=2.437s)",
+      "vo_07_titan_taunt_die: 3.56s -> 5.62s (pcm=5.302s)",
+      "vo_19_kuero_warcry: 2.30s -> 2.76s (pcm=2.437s)",
+      "vo_20_gortoel_roar: 1.93s -> 3.09s (pcm=2.767s)",
+      "vo_21_ealoseum_found_a_way: 2.55s -> 3.18s (pcm=2.858s)",
+      "vo_27_archarin_our_kin_served: 7.38s -> 6.01s (pcm=5.685s)"
+    ],
+    "dialogueJsBytes": 42764
+  }
+}

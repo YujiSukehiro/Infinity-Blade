@@ -883,6 +883,63 @@ export const BOSS_ENRAGE_AURA_PALETTES = Object.freeze({
   RAGE_CRIMSON: 'RAGE_CRIMSON',
 });
 
+export const PROLOGUE_ENRAGE_OVERDRIVE_CHAIN = Object.freeze([
+  Object.freeze({
+    moveName: 'Enraged Crimson Forehand Cleave',
+    animClip: 'Slash_UL2DR',
+    attackCategory: 'WEAPON_LIGHT',
+    trajectory: 'UL -> DR',
+    windupDurationSec: 0.56,
+    enrageAnimSpeed: 1.48,
+    parryable: false,
+    blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+    shattersShieldOnBlock: true,
+    isPrologueEnrageStrike: true,
+    enrageStrikeIndex: 1,
+    damageMultiplier: 1.55,
+    shieldDrainPoints: 99,
+    validDodges: Object.freeze(['LEFT']),
+    triggersBreakOnDefense: Object.freeze({ parry: false, dodge: false, block: false }),
+  }),
+  Object.freeze({
+    moveName: 'Enraged Reverse Greatsword Sweep',
+    animClip: 'Slash_R2L',
+    attackCategory: 'WEAPON_LIGHT',
+    trajectory: 'R -> L',
+    windupDurationSec: 0.54,
+    enrageAnimSpeed: 1.56,
+    parryable: false,
+    blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+    shattersShieldOnBlock: true,
+    isPrologueEnrageStrike: true,
+    enrageStrikeIndex: 2,
+    damageMultiplier: 1.75,
+    shieldDrainPoints: 99,
+    validDodges: Object.freeze(['RIGHT']),
+    triggersBreakOnDefense: Object.freeze({ parry: false, dodge: false, block: false }),
+  }),
+  Object.freeze({
+    moveName: 'Unstoppable Sovereign Disarm Cleave',
+    animClip: 'Combo_Finish_Heavy',
+    attackCategory: 'WEAPON_HEAVY',
+    trajectory: 'Up -> Down',
+    windupDurationSec: 0.64,
+    enrageAnimSpeed: 1.65,
+    isChop: true,
+    isFinalChainPip: true,
+    parryable: false,
+    blockBehavior: 'GUARD_CRUSH_UNBLOCKABLE',
+    shattersShieldOnBlock: true,
+    isPrologueEnrageStrike: true,
+    isUnstoppableDisarmCleave: true,
+    enrageStrikeIndex: 3,
+    damageMultiplier: 2.40,
+    shieldDrainPoints: 99,
+    validDodges: Object.freeze([]),
+    triggersBreakOnDefense: Object.freeze({ parry: false, dodge: false, block: false }),
+  }),
+]);
+
 export function resolveBossEnrageAuraState(titan = {}, fsmState = null) {
   if (
     !titan ||
@@ -895,6 +952,13 @@ export function resolveBossEnrageAuraState(titan = {}, fsmState = null) {
     fsmState === DUEL_STATES.PLAYER_DEFEAT
   ) {
     return Object.freeze({ intensity: 0.0, palette: null });
+  }
+
+  if (titan.prologueEnrageOverdrive) {
+    return Object.freeze({
+      intensity: 1.0,
+      palette: BOSS_ENRAGE_AURA_PALETTES.RAGE_CRIMSON,
+    });
   }
 
   const hpRatio = Math.max(0, Math.min(1, titan.hp / titan.maxHP));
@@ -2063,9 +2127,16 @@ export class CombatFSM {
         undisarmable: Boolean(titanSpec.undisarmable || titanSpec.id === 'titan_25'),
       }),
       speedScalar: titanSpec.speedScalar ?? 1.0,
+      minHP: titanSpec.minHP ?? 0,
+      prologueEnrageOverdrive: false,
       chains: titanSpec.chains ?? null,
       introTauntCandidates: resolveBossIntroTauntCandidates(titanSpec.id ?? 'titan_09'),
     };
+    this.prologueEnrageActive = false;
+    this.prologueEnrageElapsedSec = 0;
+    this.prologueEnrageSwingsResolved = 0;
+    this.prologueDisarmTriggered = false;
+    this.forcePlayablePrologueEnrage = Boolean(opts.forcePlayablePrologueEnrage);
 
     this.magicController.configureRing(this.player.ring, this.player.magicStat);
     if (opts.preserveAllState && opts.previousMagicCooldownSec !== undefined) {
@@ -2275,16 +2346,76 @@ export class CombatFSM {
   }
 
   _enterNeutralStandoff(decisionDelaySec = null) {
-    const isEnraged = this.titan.hp <= 0.35 * this.titan.maxHP;
-    const defaultDelay = isEnraged
-      ? 0.25
-      : 0.35 + 0.55 * this.rng();
+    if (this.prologueDisarmTriggered) {
+      return;
+    }
+    const isEnraged = this.prologueEnrageActive || this.titan.hp <= 0.35 * this.titan.maxHP;
+    const defaultDelay = this.prologueEnrageActive
+      ? 0.14
+      : isEnraged
+        ? 0.25
+        : 0.35 + 0.55 * this.rng();
     this.activeChain = [];
     this.chainIndex = 0;
     this.currentSwing = null;
     this.parriesLandedInChain = 0;
     this.slashBuffer.reset();
     this._enterState(DUEL_STATES.NEUTRAL_STANDOFF, decisionDelaySec ?? defaultDelay);
+  }
+
+  enterPrologueEnrageOverdrive() {
+    if (this.prologueEnrageActive) return false;
+    this.prologueEnrageActive = true;
+    this.prologueEnrageElapsedSec = 0;
+    this.prologueEnrageSwingsResolved = 0;
+    this.prologueDisarmTriggered = false;
+    this.titan.prologueEnrageOverdrive = true;
+    this.titan.minHP = 1;
+    this.titan.hp = Math.max(1, this.titan.hp);
+    this.titan.speedScalar = Math.max(1.52, (this.titan.speedScalar || 1.0) * 1.48);
+    this.slashBuffer.reset();
+    this.comboTracker.resetChain();
+    this.hitstopTimerSec = 0;
+    this.microSlowMoTimerSec = 0;
+    this.worldTimeScale = 1.0;
+    this._clearDodge('PROLOGUE_ENRAGE');
+    this._emit('PROLOGUE_DARK_KNIGHT_ENRAGE', {
+      titanId: this.titan.id,
+      titanHP: this.titan.hp,
+      banner: 'DARK KNIGHT ENRAGED — UNSTOPPABLE FURY!',
+    });
+    this.startTitanChain(PROLOGUE_ENRAGE_OVERDRIVE_CHAIN);
+    return true;
+  }
+
+  _triggerPrologueDisarmClimax(reason = 'UNSTOPPABLE_DISARM_CLEAVE') {
+    if (this.prologueDisarmTriggered) return false;
+    this.prologueDisarmTriggered = true;
+    this.player.hp = 1;
+    if (this.player.shieldHP > 0 || !this.player.shieldBroken) {
+      this.player.shieldHP = 0;
+      this.player.shieldBroken = true;
+      if (this.block.held) {
+        this.block.held = false;
+        this._emit('PLAYER_BLOCK_END', { reason: 'SHIELD_BROKEN' });
+      }
+    }
+    this.slashBuffer.reset();
+    this._clearDodge('PROLOGUE_DISARM');
+    this.activeChain = [];
+    this.currentSwing = null;
+    this.hitstopTimerSec = 0.35;
+    this._enterState(DUEL_STATES.PLAYER_HIT_STAGGER, 0.85);
+    this._emit('PROLOGUE_DISARM_CLIMAX', {
+      reason,
+      playerHP: 1,
+      titanHP: this.titan.hp,
+      enrageSwings: this.prologueEnrageSwingsResolved,
+      enrageDurationSec: +this.prologueEnrageElapsedSec.toFixed(3),
+      hitstopSec: 0.35,
+      callout: 'DISARMED!',
+    });
+    return true;
   }
 
   _addSuper(amountBase) {
@@ -2357,6 +2488,9 @@ export class CombatFSM {
   }
 
   _buildDefaultTitanChain() {
+    if (this.prologueEnrageActive) {
+      return PROLOGUE_ENRAGE_OVERDRIVE_CHAIN;
+    }
     if (typeof this.enemyChainProvider === 'function') {
       const custom = this.enemyChainProvider(this.titan, this);
       if (Array.isArray(custom) && custom.length > 0) return custom;
@@ -2697,8 +2831,9 @@ export class CombatFSM {
       this._emit('BANNER_CALLOUT', { banner: 'IMMUNE!', source });
     }
 
-    const actualDealt = Math.max(0, Math.min(this.titan.hp, totalDmg));
-    this.titan.hp = Math.max(0, this.titan.hp - totalDmg);
+    const minTitanHP = Math.max(0, Number(this.titan.minHP) || 0);
+    const actualDealt = Math.max(0, Math.min(Math.max(0, this.titan.hp - minTitanHP), totalDmg));
+    this.titan.hp = Math.max(minTitanHP, this.titan.hp - totalDmg);
     this.metrics.counterHitsLanded += 1;
 
     // Weapon `Drain` passive life-steal (`100%` of actual Drain elem damage dealt heals Siris!)
@@ -2802,6 +2937,9 @@ export class CombatFSM {
   }
 
   _enterBreakWindow(breakKey, customDurationSec = null, customMaxHits = null, opts = {}) {
+    if (this.prologueEnrageActive) {
+      return;
+    }
     const spec = BREAK_SPECS[breakKey] || BREAK_SPECS.PARRY_BREAK;
     const dur = customDurationSec ?? spec.durationSec;
     const maxHits = customMaxHits ?? spec.maxHits;
@@ -2945,8 +3083,19 @@ export class CombatFSM {
       finalElemDmg = Math.floor(finalElemDmg * 0.5);
     }
 
-    const totalDmg = Math.max(1, Math.floor(physDmg) + Math.floor(finalElemDmg));
-    this.player.hp = Math.max(0, this.player.hp - totalDmg);
+    const rawTotalDmg = Math.max(1, Math.floor(physDmg) + Math.floor(finalElemDmg));
+    const sw = this.currentSwing;
+    const wouldDisarmInPrologue =
+      this.prologueEnrageActive &&
+      (this.player.hp - rawTotalDmg <= 1 ||
+        Boolean(sw?.isUnstoppableDisarmCleave) ||
+        this.prologueEnrageSwingsResolved >= 3);
+    const totalDmg = wouldDisarmInPrologue
+      ? Math.max(1, this.player.hp - 1)
+      : rawTotalDmg;
+    this.player.hp = wouldDisarmInPrologue
+      ? 1
+      : Math.max(0, this.player.hp - totalDmg);
     this.metrics.damageTakenHP += totalDmg;
     this.metrics.damageTaken += totalDmg;
     this.metrics.hitsTaken += 1;
@@ -2967,7 +3116,6 @@ export class CombatFSM {
     this.dodge.phase = 'NONE';
     this.dodge.held = false;
 
-    const sw = this.currentSwing;
     let incomingDirX = 0;
     let incomingDirY = -1;
     if (sw) {
@@ -2978,7 +3126,8 @@ export class CombatFSM {
       }
     }
     const isHeavy = Boolean(
-      reason === 'CLASH_LOSS' ||
+      wouldDisarmInPrologue ||
+        reason === 'CLASH_LOSS' ||
         reason === 'UNBLOCKABLE_GUARD_CRUSH' ||
         sw?.isChop ||
         sw?.isHeavySlam ||
@@ -2999,6 +3148,13 @@ export class CombatFSM {
       isHeavy,
     });
 
+    if (wouldDisarmInPrologue) {
+      this._triggerPrologueDisarmClimax(
+        sw?.isUnstoppableDisarmCleave ? 'UNSTOPPABLE_DISARM_CLEAVE' : 'LETHAL_ENRAGE_BLOW'
+      );
+      return;
+    }
+
     if (this.player.hp <= 0) {
       this._emit('BATTLE_DEFEAT', {
         counterHitsLanded: this.metrics.counterHitsLanded,
@@ -3015,6 +3171,10 @@ export class CombatFSM {
     if (!swing) {
       this._advanceChainOrNeutral();
       return;
+    }
+
+    if (this.prologueEnrageActive && swing.isPrologueEnrageStrike) {
+      this.prologueEnrageSwingsResolved += 1;
     }
 
     const dmgMult = swing.damageMultiplier ?? (swing.isChop ? 2.0 : 1.0);
@@ -3076,8 +3236,9 @@ export class CombatFSM {
 
     if (isBlockingReady) {
       if (swing.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE') {
-        // Unblockable attack crushes guard, deals 100% full damage, and deducts 2 ShieldHP!
-        this.player.shieldHP = Math.max(0, this.player.shieldHP - 2);
+        // Unblockable attack crushes guard, deals 100% full damage, and deducts 2 ShieldHP (or shatters outright in Prologue Enrage)!
+        const drainPts = swing.shattersShieldOnBlock ? this.player.shieldHP : 2;
+        this.player.shieldHP = Math.max(0, this.player.shieldHP - Math.max(2, drainPts));
         if (this.player.shieldHP === 0) {
           this.player.shieldBroken = true;
           if (this.block.held) {
@@ -4320,6 +4481,21 @@ export class CombatFSM {
     }
 
     const rawInputDt = dtRealSec;
+
+    if (this.prologueDisarmTriggered) {
+      if (this.hitstopTimerSec > 0) {
+        this.hitstopTimerSec = Math.max(0, this.hitstopTimerSec - dtRealSec);
+      }
+      return this.getSnapshot();
+    }
+
+    if (this.prologueEnrageActive && !this.prologueDisarmTriggered) {
+      this.prologueEnrageElapsedSec += rawInputDt;
+      if (this.prologueEnrageElapsedSec >= 5.0) {
+        this._triggerPrologueDisarmClimax('ENRAGE_DURATION_CAP');
+        return this.getSnapshot();
+      }
+    }
 
     // Hitstop freeze (`50ms` Parry / `90ms` Parry Break / `100ms` Riposte / `55/90/135ms` HUGE/MEGA/ULTRA finishers)
     // Note: advance `slashBuffer` on real-time input clock so hitstop never drops follow-up combo swipes!

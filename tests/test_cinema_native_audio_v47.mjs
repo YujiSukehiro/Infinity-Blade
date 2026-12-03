@@ -313,8 +313,11 @@ test("4. Native Veo 3.1 subtitles show the spoken English lines; fallback restor
   const execCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01_EXECUTION);
   player.playScene(execCompiled);
   assert.equal(player.isNativeVideoAudioActive(), true);
-  assert.equal(findSubtitle(player), "Raidriar: Brave... yet foolish.");
+  assert.equal(findSubtitle(player), "");
   player.advanceBeat();
+  assert.equal(findSubtitle(player), "Raidriar: Enough! Leave him to me!");
+  player.advanceBeat();
+  assert.equal(findSubtitle(player), "Raidriar: Brave... yet foolish.");
   player.advanceBeat();
   assert.equal(findSubtitle(player), "Ausar: My son... avenge us!");
 
@@ -322,7 +325,7 @@ test("4. Native Veo 3.1 subtitles show the spoken English lines; fallback restor
   const vid = player.el.querySelector(".ib-cutscene-cinema-video");
   vid.audioTracks = [];
   vid.dispatch("loadedmetadata");
-  const original = execCompiled.lines[2];
+  const original = execCompiled.lines[3];
   assert.equal(findSubtitle(player), original.english || original.pangean);
   player.destroy();
 
@@ -332,6 +335,6 @@ test("4. Native Veo 3.1 subtitles show the spoken English lines; fallback restor
   vowPlayer.playScene(compileCutsceneForUI(CUTSCENES.SCENE_02_BLOODLINE_VOW));
   vowPlayer.advanceBeat();
   vowPlayer.advanceBeat();
-  assert.equal(findSubtitle(vowPlayer), "Siris: I will avenge you, Father.");
+  assert.equal(findSubtitle(vowPlayer), "Siris: Father... I will avenge you.");
   vowPlayer.destroy();
 });

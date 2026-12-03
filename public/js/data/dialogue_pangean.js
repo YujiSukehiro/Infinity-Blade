@@ -217,14 +217,14 @@ export const VOICE_LINES = Object.freeze({
     'PROLOGUE_ANCESTOR',
     'Dei Rex! Tua tirania finire hodie!',
     '', // Original v1.0 opening challenge is un-subtitled atmospheric Pangean
-    4.59
+    4.95
   ),
   vo_02_prologue_sacrifice_whisper: createVoiceLine(
     'vo_02_prologue_sacrifice_whisper',
     'RAIDRIAR_GOD_KING',
     'Sacra... nondum...',
     '', // Raidriar's cold whisper over the fallen ancestor before "20 Years Later"
-    5.61
+    4.12
   ),
 
   // Scene 2: Iconic Generational Cliffside Vow ("Padre, vego vonzé")
@@ -233,7 +233,7 @@ export const VOICE_LINES = Object.freeze({
     'SIRIS_DESCENDANT',
     'Padre, vego vonzé.',
     'Father, I will avenge you.',
-    5.09
+    4.3
   ),
 
   // Scene 3: Humanoid Castle Titan Pre-Fight Taunts
@@ -249,21 +249,21 @@ export const VOICE_LINES = Object.freeze({
     'TITAN_KNIGHT_TAUNT',
     'Tua sanguis lavare haec petra.',
     'Your blood will stain these stones.',
-    4.01
+    2.62
   ),
   vo_06_titan_taunt_mortal: createVoiceLine(
     'vo_06_titan_taunt_mortal',
     'TITAN_KNIGHT_TAUNT',
     'Nulla mortalis transire!',
     'No mortal passes here!',
-    1.95
+    2.76
   ),
   vo_07_titan_taunt_die: createVoiceLine(
     'vo_07_titan_taunt_die',
     'TITAN_KNIGHT_TAUNT',
     'Veni, parvus eques — morire!',
     'Come then, little knight — die!',
-    3.56
+    5.62
   ),
 
   // Scene 4A: Throne Room Confrontation (First God King Kill Run, K == 0)
@@ -272,21 +272,21 @@ export const VOICE_LINES = Object.freeze({
     'RAIDRIAR_GOD_KING',
     'Ita... circulus manet. Sanguis crevit, sed mortalis es.',
     'So, the cycle continues. Your bloodline has grown strong... yet you remain mortal.',
-    6.06
+    10.02
   ),
   vo_09_siris_reign_ends: createVoiceLine(
     'vo_09_siris_reign_ends',
     'SIRIS_DESCENDANT',
     'Hodie tua vita finire, Dei Rex!',
     'Today your reign ends, God King!',
-    2.88
+    3.5
   ),
   vo_10_raidriar_kill_a_god: createVoiceLine(
     'vo_10_raidriar_kill_a_god',
     'RAIDRIAR_GOD_KING',
     'Non est tibi occidere deum. Veni!',
     'It is not for one such as you to kill a god. Come!',
-    3.47
+    6.18
   ),
 
   // Scene 4B: Throne Room Return Confrontation (Raidriar Reborn, K >= 1)
@@ -295,14 +295,14 @@ export const VOICE_LINES = Object.freeze({
     'SIRIS_DESCENDANT',
     'Quomodo?! Te occidi!',
     'How?! I killed you with my own hands!',
-    2.78
+    4.19
   ),
   vo_12_raidriar_death_cannot_hold: createVoiceLine(
     'vo_12_raidriar_death_cannot_hold',
     'RAIDRIAR_GOD_KING',
     'Stulto mortalis. Ego sum Inmortis! Redde mihi Gladiam meam!',
     'Foolish mortal. Death cannot hold me! Now return what belongs to me!',
-    4.9
+    8.0
   ),
 
   // Scene 4C: Player Defeated by Raidriar in Throne Room
@@ -311,7 +311,7 @@ export const VOICE_LINES = Object.freeze({
     'RAIDRIAR_GOD_KING',
     'Idem finis... sicut patres tui. Proxima generatio fortasse...',
     'The same end as your ancestors before you. Perhaps the next generation will prove worthy...',
-    5.76
+    7.94
   ),
 
   // Scene 5: Mid-Fight "Join Me" Disarm Choice (<= 33% God King HP) & Ending A ("Not In Kansas")
@@ -320,28 +320,28 @@ export const VOICE_LINES = Object.freeze({
     'RAIDRIAR_GOD_KING',
     'Mane! Virtutem tuam probasti. Junge me — servi mihi!',
     'Wait! You have proven your worth. Join me — serve at my side!',
-    3.95
+    7.07
   ),
   vo_15_raidriar_ending_a_champion: createVoiceLine(
     'vo_15_raidriar_ending_a_champion',
     'RAIDRIAR_GOD_KING',
     'Olim mortalis fui, sicut tu. Sed sunt hostes extra... multo pejores quam ego. Ad pugnandum eos, mihi opus est campione forti.',
     'I was once a mortal, much like you. But there are things out there... worse than me. To fight them, I need a strong champion by my side.',
-    8.16
+    15.3
   ),
   vo_16_siris_refuse_join: createVoiceLine(
     'vo_16_siris_refuse_join',
     'SIRIS_DESCENDANT',
     'Numquam! Pro patre meo!',
     'Never! I will only see you dead!',
-    2.44
+    3.46
   ),
   vo_17_raidriar_then_die: createVoiceLine(
     'vo_17_raidriar_then_die',
     'RAIDRIAR_GOD_KING',
     'Ergo morire sicut ceteri!',
     'Then die like all the rest!',
-    2.54
+    3.26
   ),
 
   // Scene 6: Slaying the God King & Ending B ("Now Stay Down!")
@@ -350,7 +350,7 @@ export const VOICE_LINES = Object.freeze({
     'RAIDRIAR_GOD_KING',
     'Victori spolia... Nos iterum videbimus...',
     'To the victor go the spoils. We will meet again.',
-    3.45
+    6.49
   ),
 
   // Scene 7: Dungeon Soul Cells (Kuero, Gortoel, and Verbatim Ealoseum Dialogue)
@@ -359,28 +359,28 @@ export const VOICE_LINES = Object.freeze({
     'KUERO_KING',
     'Libertas... per sanguinem!',
     '', // Kuero's rasping Pangean battle hiss (no conversational subtitle)
-    2.3
+    2.76
   ),
   vo_20_gortoel_roar: createVoiceLine(
     'vo_20_gortoel_roar',
     'GORTOEL_GIANT',
     'Groaaargh mor-talis!',
     '', // Gortoel's feral giant roar
-    1.93
+    3.09
   ),
   vo_21_ealoseum_found_a_way: createVoiceLine(
     'vo_21_ealoseum_found_a_way',
     'EALOSEUM_KING',
     'Ille viam invenit, nonne?',
     "He's found a way, hasn't he?",
-    2.55
+    3.18
   ),
   vo_22_siris_who_imprisoned: createVoiceLine(
     'vo_22_siris_who_imprisoned',
     'SIRIS_DESCENDANT',
     'Quis es tu? Cur hic clausus es?',
     'Who are you? Why are you imprisoned here?',
-    2.71
+    3.23
   ),
   vo_23_ealoseum_puppet_truly_die: createVoiceLine(
     'vo_23_ealoseum_puppet_truly_die',
@@ -410,21 +410,21 @@ export const VOICE_LINES = Object.freeze({
     'SIRIS_DESCENDANT',
     'Quid... Quis es tu?',
     'Wha... Who are you?',
-    1.85
+    2.82
   ),
   vo_27_archarin_our_kin_served: createVoiceLine(
     'vo_27_archarin_our_kin_served',
     'ARCHARIN_BLOOD_SLAVE',
     'Nostra stirps Domino bene servivit. Gladiam temperavimus, et potestatem ejus probavimus occidendo Inmortes hic clausos.',
     'Our kin have served the God King well. We have tempered the Blade, and proven its power by killing the Deathless imprisoned here.',
-    7.38
+    6.01
   ),
   vo_28_siris_who_are_you_shout: createVoiceLine(
     'vo_28_siris_who_are_you_shout',
     'SIRIS_DESCENDANT',
     'QUIS ES TU!',
     'WHO ARE YOU!',
-    1.7
+    1.57
   ),
   vo_29_archarin_chose_to_serve: createVoiceLine(
     'vo_29_archarin_chose_to_serve',
@@ -438,7 +438,7 @@ export const VOICE_LINES = Object.freeze({
     'SIRIS_DESCENDANT',
     'Dei Rex mortuus est — occisus hac ipsa gladia!',
     'The God King is dead - killed by this very blade!',
-    3.61
+    4.51
   ),
   vo_31_archarin_blind_fool: createVoiceLine(
     'vo_31_archarin_blind_fool',
@@ -459,7 +459,7 @@ export const VOICE_LINES = Object.freeze({
     'SIRIS_DESCENDANT',
     'Dic illi... ego exspectabo.',
     "Tell him I'll be waiting.",
-    2.36
+    2.45
   )
 });
 

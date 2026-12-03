@@ -695,7 +695,7 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
       "Achievements modal must render on OPEN_ACHIEVEMENTS"
     );
 
-    // 2. Boot Prologue (`?autostart=prologue`) -> 2 Counter-Hits -> Execution Cutscene -> 20 Years Later Card
+    // 2. Boot Prologue (`?autostart=prologue`) -> 2 Counter-Hits -> Playable Dark Knight Enrage -> Execution Cutscene -> 20 Years Later Card
     await game.boot({ searchParams: "?autostart=prologue" });
     assert.equal(game.slot.currentNodeId, "NODE_00");
     assert.equal(game.phase, "COMBAT");
@@ -704,6 +704,13 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     game.combatFSM.handleIntent({ type: "SLASH_SWIPE", dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
     game.combatFSM.slashBuffer.reset();
     game.combatFSM.handleIntent({ type: "SLASH_SWIPE", dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
+    assert.equal(game.combatFSM.prologueEnrageActive, true);
+    let enrageGuard = 0;
+    while (game.ui.activeScreen !== UI_SCREENS.CUTSCENE && enrageGuard < 120) {
+      game.advanceTime(0.05);
+      harness.stepRafFrames(1);
+      enrageGuard += 1;
+    }
     assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE);
     game.ui.emit("CUTSCENE_COMPLETE");
     assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);

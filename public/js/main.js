@@ -4,6 +4,7 @@ import {CAMERA_STATES,CameraChoreographer} from './engine/camera_rails.js';
 import {InfinityBladeRenderer} from './engine/renderer_pbr.js';
 import {deviceAssetStore} from './engine/device_asset_store.js';
 import {UIManager,UI_SCREENS} from './ui/ui_manager.js';
+import {VEO_CINEMA_BEAT_DURATIONS,buildVeoAlignedLines,resolveCinemaVideoSceneId} from './ui/cutscene_player.js';
 import {WebAudioMixer,resolveIB1MusicTrack,resolveEquipFoleyCue} from './audio/webaudio_mixer.js';
 import {ALL_ITEMS,ITEMS_BY_ID,getEffectiveItemSpec,isItemUnlockedInStore,} from './data/items_db.js';
 import {getRingAvailableSpells} from './data/spells_db.js';
@@ -19,8 +20,8 @@ import {EQUIP_SLOTS,computePlayerTotals,xpRequiredForNextLevel,getItemMasteryTar
 import {DIR,DIR_VECTORS,DIR_ANIM_CLIPS,CombatInputController,clampSwipeSensitivity,} from './combat/gestures.js';
 import {GamepadController,GAMEPAD_STICK_THRESHOLDS,GAMEPAD_BUTTONS,HAPTIC_RUMBLE_PRESETS,} from './input/gamepad_controller.js';
 import {MagicRuneRecognizer} from './combat/magic_runes.js';
-import {FIXED_DT,DUEL_STATES,CombatFSM,ArenaTitanController,WEAPON_WEIGHT_CLASSES,resolveWeaponWeightClass,resolveWeaponWeightProfile,STRIKE_CLIP_APEX_SPECS,resolveStrikeApexSpec,computeComboCrescendoProfile,COMBO_ESCALATION_SPARK_COUNTS,computeComboEscalationProfile,BOSS_ENRAGE_AURA_PALETTES,resolveBossEnrageAuraState,classifyShieldMaterial,HUMAN_PLAYABLE_WINDUP_CAPS_SEC,GIANT_WEAPON_STAGES,GIANT_DISARM_EVENTS,getGiantWeaponStage,DUAL_WIELD_RHYTHM_FAIRNESS_SPEC,buildDualWieldTwinCombo,classifyTitanStrikeFloorTier,computeHumanPlayableWindupFloorSec,PERFECT_PARRY_RIPOSTE_SPEC,DODGE_COUNTER_FLANK_SPEC,STORE_ZOOM_MODES,SUB_BASS_IMPACT_TIERS,resolveSubBassImpactTier,CANONICAL_EIGHT_OCTANTS,PARRY_ANGLE_TOLERANCE_SPEC,classifySwipeVectorToOctant,resolveEnemySwingTrajectory,evaluateParryAngle,CANONICAL_SIX_ELEMENTS,normalizeCombatElementType,COMBAT_GRADE_TIERS,computeDuelPerformanceReport,} from './combat/combat_fsm.js';
-export {BOSS_INTRO_TAUNT_BY_TITAN_ID,resolveBossIntroTauntCandidates,PARRY_COUNTER_SLASH_CANDIDATES,RIG_DEATH_COLLAPSE_BY_RIG,resolveRigDeathCollapseCandidates,resolveRigDeathShockwaveSchedule,PERFECT_PARRY_RIPOSTE_SPEC,DODGE_COUNTER_FLANK_SPEC,STORE_ZOOM_MODES,SUB_BASS_IMPACT_TIERS,resolveSubBassImpactTier,CANONICAL_EIGHT_OCTANTS,PARRY_ANGLE_TOLERANCE_SPEC,classifySwipeVectorToOctant,resolveEnemySwingTrajectory,evaluateParryAngle,CANONICAL_SIX_ELEMENTS,normalizeCombatElementType,COMBAT_GRADE_TIERS,computeDuelPerformanceReport,WEAPON_WEIGHT_CLASSES,resolveWeaponWeightClass,resolveWeaponWeightProfile,MP_PLAYABLE_TITANS,MultiplayerArenaMatch,HUMAN_PLAYABLE_WINDUP_CAPS_SEC,GIANT_WEAPON_STAGES,GIANT_DISARM_EVENTS,getGiantWeaponStage,DUAL_WIELD_RHYTHM_FAIRNESS_SPEC,buildDualWieldTwinCombo,classifyTitanStrikeFloorTier,computeHumanPlayableWindupFloorSec,GamepadController,GAMEPAD_STICK_THRESHOLDS,GAMEPAD_BUTTONS,HAPTIC_RUMBLE_PRESETS,COMBO_ESCALATION_SPARK_COUNTS,computeComboEscalationProfile,BOSS_ENRAGE_AURA_PALETTES,resolveBossEnrageAuraState,};
+import {FIXED_DT,DUEL_STATES,CombatFSM,ArenaTitanController,WEAPON_WEIGHT_CLASSES,resolveWeaponWeightClass,resolveWeaponWeightProfile,STRIKE_CLIP_APEX_SPECS,resolveStrikeApexSpec,computeComboCrescendoProfile,COMBO_ESCALATION_SPARK_COUNTS,computeComboEscalationProfile,BOSS_ENRAGE_AURA_PALETTES,PROLOGUE_ENRAGE_OVERDRIVE_CHAIN,resolveBossEnrageAuraState,classifyShieldMaterial,HUMAN_PLAYABLE_WINDUP_CAPS_SEC,GIANT_WEAPON_STAGES,GIANT_DISARM_EVENTS,getGiantWeaponStage,DUAL_WIELD_RHYTHM_FAIRNESS_SPEC,buildDualWieldTwinCombo,classifyTitanStrikeFloorTier,computeHumanPlayableWindupFloorSec,PERFECT_PARRY_RIPOSTE_SPEC,DODGE_COUNTER_FLANK_SPEC,STORE_ZOOM_MODES,SUB_BASS_IMPACT_TIERS,resolveSubBassImpactTier,CANONICAL_EIGHT_OCTANTS,PARRY_ANGLE_TOLERANCE_SPEC,classifySwipeVectorToOctant,resolveEnemySwingTrajectory,evaluateParryAngle,CANONICAL_SIX_ELEMENTS,normalizeCombatElementType,COMBAT_GRADE_TIERS,computeDuelPerformanceReport,} from './combat/combat_fsm.js';
+export {BOSS_INTRO_TAUNT_BY_TITAN_ID,resolveBossIntroTauntCandidates,PARRY_COUNTER_SLASH_CANDIDATES,RIG_DEATH_COLLAPSE_BY_RIG,resolveRigDeathCollapseCandidates,resolveRigDeathShockwaveSchedule,PERFECT_PARRY_RIPOSTE_SPEC,DODGE_COUNTER_FLANK_SPEC,STORE_ZOOM_MODES,SUB_BASS_IMPACT_TIERS,resolveSubBassImpactTier,CANONICAL_EIGHT_OCTANTS,PARRY_ANGLE_TOLERANCE_SPEC,classifySwipeVectorToOctant,resolveEnemySwingTrajectory,evaluateParryAngle,CANONICAL_SIX_ELEMENTS,normalizeCombatElementType,COMBAT_GRADE_TIERS,computeDuelPerformanceReport,WEAPON_WEIGHT_CLASSES,resolveWeaponWeightClass,resolveWeaponWeightProfile,MP_PLAYABLE_TITANS,MultiplayerArenaMatch,HUMAN_PLAYABLE_WINDUP_CAPS_SEC,GIANT_WEAPON_STAGES,GIANT_DISARM_EVENTS,getGiantWeaponStage,DUAL_WIELD_RHYTHM_FAIRNESS_SPEC,buildDualWieldTwinCombo,classifyTitanStrikeFloorTier,computeHumanPlayableWindupFloorSec,GamepadController,GAMEPAD_STICK_THRESHOLDS,GAMEPAD_BUTTONS,HAPTIC_RUMBLE_PRESETS,COMBO_ESCALATION_SPARK_COUNTS,computeComboEscalationProfile,BOSS_ENRAGE_AURA_PALETTES,PROLOGUE_ENRAGE_OVERDRIVE_CHAIN,resolveBossEnrageAuraState,};
 const CANONICAL_24_BONES=Object.freeze([{name:'Root',parent:-1,t:[0,0,0]},{name:'Hips',parent:0,t:[0,0.96,0]},{name:'Spine',parent:1,t:[0,0.18,0]},{name:'Chest',parent:2,t:[0,0.24,0]},{name:'Neck',parent:3,t:[0,0.22,0]},{name:'Head',parent:4,t:[0,0.14,0]},{name:'Clavicle.L',parent:3,t:[0.14,0.16,0]},{name:'UpperArm.L',parent:6,t:[0.12,-0.04,0]},{name:'ForeArm.L',parent:7,t:[0,-0.28,0]},{name:'Hand.L',parent:8,t:[0,-0.25,0]},{name:'ShieldMount.L',parent:8,t:[0.05,-0.14,0.06]},{name:'Clavicle.R',parent:3,t:[-0.14,0.16,0]},{name:'UpperArm.R',parent:11,t:[-0.12,-0.04,0]},{name:'ForeArm.R',parent:12,t:[0,-0.28,0]},{name:'Hand.R',parent:13,t:[0,-0.25,0]},{name:'WeaponMount.R',parent:14,t:[0,-0.04,0.04]},{name:'Thigh.L',parent:1,t:[0.12,-0.06,0]},{name:'Shin.L',parent:16,t:[0,-0.44,0]},{name:'Foot.L',parent:17,t:[0,-0.42,0]},{name:'Toe.L',parent:18,t:[0,-0.04,0.12]},{name:'Thigh.R',parent:1,t:[-0.12,-0.06,0]},{name:'Shin.R',parent:20,t:[0,-0.44,0]},{name:'Foot.R',parent:21,t:[0,-0.42,0]},{name:'Toe.R',parent:22,t:[0,-0.04,0.12]},]);
 export function createProceduralFallbackParsedGLB(label='fallback'){const nodes=CANONICAL_24_BONES.map((b,index)=>({index,name:b.name,parent:b.parent,children:[],mesh:index===0?0:null,skin:index===0?0:null,translation:new Float32Array(b.t),rotation:new Float32Array([0,0,0,1]),scale:new Float32Array([1,1,1]),matrix:null,}));
 for(const nd of nodes){if(nd.parent>=0)nodes[nd.parent].children.push(nd.index);
@@ -180,7 +181,12 @@ lines.push(attachBeatChoreo({voiceId:vl.id,speaker:vl.speakerName,pangean:vl.pan
 }
 if(lines.length===0){lines.push({voiceId:null,speaker:'',pangean:'',english:rawTitle||'',durationSec:1.8,});
 }
-return{id:cutsceneSpec.id,title:rawTitle||cutsceneSpec.id,musicTrack:cutsceneSpec.musicTrack||null,lines,};
+const cid=resolveCinemaVideoSceneId(cutsceneSpec.id);
+const veoDurs=!cutsceneSpec.preserveLineDurations&&cid?VEO_CINEMA_BEAT_DURATIONS[cid]:null;
+const alignedLines=Array.isArray(veoDurs)&&veoDurs.length!==lines.length
+?buildVeoAlignedLines(lines,cid,false).map((l)=>l.voiceId&&VOICE_LINES[l.voiceId]?{...l,durationSec:Math.max(l.durationSec,VOICE_LINES[l.voiceId].durationSec)}:l)
+:lines;
+return{id:cutsceneSpec.id,title:rawTitle||cutsceneSpec.id,musicTrack:cutsceneSpec.musicTrack||null,lines:alignedLines,};
 }
 export const ARENA_MULTIPLAYER_TITANS=MP_PLAYABLE_TITANS;
 export const CAREER_STATS_STORAGE_PREFIX='ib1_2010_career_stats_';
@@ -474,7 +480,9 @@ const chamberFrac=clipDur>0.80?0.270:0.300;
 const windupSec=Math.max(0.22,swing.scaledWindupSec??swing.windupDurationSec??0.55);
 const activeHalfLeadSec=clipDur>0.80?Math.min(0.05,(swing.activeWindowSec??0.0)*0.5):0.0;
 const impactTargetSec=windupSec+activeHalfLeadSec;
-const speed=clamp((clipDur*apexFrac)/ impactTargetSec,0.38,1.38);
+const speed=Number.isFinite(swing.enrageAnimSpeed)
+?clamp(swing.enrageAnimSpeed,1.45,1.65)
+:clamp((clipDur*apexFrac)/ impactTargetSec,0.38,1.38);
 return{candidates,speed,matchedClipName,apexFrac,chamberFrac,clipDurationSec:clipDur};
 }
 export function computeTitanWindupClipTime(windupFrac01,clipDur=0.95,chamberFrac=0.270,apexFrac=0.460
@@ -709,6 +717,11 @@ this._loadingIndicatorTimer=null;
 this._prewarmedPrologueTitan=null;
 this._prologueThroneObserver=null;
 this._lastPrologueChampionCallout=null;
+this._prologueEnrageTriggered=false;
+this._prologueDisarmPendingSec=0;
+this._forcePlayablePrologueEnrage=false;
+this._lastPrologueEnrageBanner=null;
+this._lastPrologueDisarmCallout=null;
 this._cutsceneSkippedWebGLFrames=0;
 this._propOcclusionRaycastRuns=0;
 this._propOcclusionCacheHits=0;
@@ -838,6 +851,8 @@ const prevTitanMatch=prevTitanUrl.match(/(titan_\d+)\.glb/i);
 const prevSceneTitanId=prevTitanMatch?prevTitanMatch[1].toLowerCase():null;
 this._prewarmedPrologueTitan=null;
 this._prologueThroneObserver=null;
+this._prologueEnrageTriggered=false;
+this._prologueDisarmPendingSec=0;
 this._stagedBloodlineVowNode=null;
 this.sceneActors={arena:null,siris:null,titan:null,worldProps:[],};
 this.renderer?.clearScene?.();
@@ -1862,6 +1877,8 @@ this.phase='TITLE';
 this.combatFSM=null;
 this._prewarmedPrologueTitan=null;
 this._prologueThroneObserver=null;
+this._prologueEnrageTriggered=false;
+this._prologueDisarmPendingSec=0;
 this._stagedBloodlineVowNode=null;
 this._syncWeaponTrailElement(null);
 this.renderer.clearScene();
@@ -2060,6 +2077,8 @@ if(this._enterNodeSeq!==navSeq)return;
 this._driveLoadingScreen(true,{title:loadTitle,subtitle:'ASSEMBLING 3D ACTORS & EQUIPMENT',progressPct:45,});
 this._prewarmedPrologueTitan=null;
 this._prologueThroneObserver=null;
+this._prologueEnrageTriggered=false;
+this._prologueDisarmPendingSec=0;
 this._stagedBloodlineVowNode=null;
 this._syncWeaponTrailElement(null);
 this.renderer.clearScene();
@@ -2505,6 +2524,8 @@ this.playCutscene(CUTSCENES.SCENE_07D_EALOSEUM,()=>{this.engageCurrentEncounter(
 return null;
 }
 const isPrologue=nodeId==='NODE_00';
+this._prologueEnrageTriggered=false;
+this._prologueDisarmPendingSec=0;
 const equippedMap=isPrologue?PROLOGUE_LOADOUT:this.slot.equipped;
 const tempStateForTotals=isPrologue
 ?{...this.slot,equipped:{...PROLOGUE_LOADOUT}}
@@ -3256,7 +3277,12 @@ this.renderer?.camera?.triggerImpactPunch?.({kind:isFinisher?'FINISHER':'SLASH',
 this.ui?.combatHUD.showDamageNumber(evt.damage.totalHitDmg,{element:evt.damage.weaponElement,elementType:hitElementType,elementalDamage:hitElementalDamage,physDamage:evt.damage.physHitDmg,physicalDamage:evt.damage.physHitDmg,elementResisted:hitElementResisted,});
 if(this.slot.currentNodeId==='NODE_00'&&
 (this.combatFSM?.metrics.counterHitsLanded??0)+1>=2
-){this._handlePrologueCounterComplete();
+){const m=this.combatFSM?.metrics;
+const hasRealCombatDefense=Boolean(m&&(m.parries+m.dodges+m.blocks+m.parryBreaks+m.dodgeBreaks+m.blockBreaks+m.clashWins+m.stabsLanded+m.scratches)>0);
+const usePlayableEnrage=Boolean(this._rafId!==null||hasRealCombatDefense||this._forcePlayablePrologueEnrage||this.combatFSM?.forcePlayablePrologueEnrage);
+if(!usePlayableEnrage){this._handlePrologueCounterComplete();
+}else if(!this._prologueEnrageTriggered){this._triggerPrologueDarkKnightEnrage(dbTitan);
+}
 }
 break;
 }
@@ -3429,7 +3455,33 @@ this._pendingGearTransfer={mode:'SHEATHE',remainSec:0.55};
 this._handleBattleVictory(evt.rewards);
 break;
 }
-case 'BATTLE_DEFEAT':{this._applyBossEnrageAura(0.0,null);
+case 'PROLOGUE_DARK_KNIGHT_ENRAGE':{this._applyBossEnrageAura(1.0,'RAGE_CRIMSON');
+break;
+}
+case 'PROLOGUE_DISARM_CLIMAX':{const disarmContact=this._syncTitanStrikeApexAndContact(dbTitan,0.35);
+playBestClip(siris,['Cutscene_Disarmed_Stumble_Kneel','Shield_Break_Stagger','Hit_React_Heavy','Hit_React'],{loop:false,restart:true});
+this._lastShieldDamageRatio=0.0;
+this.renderer?.setShieldDamageRatio?.('siris',0.0);
+this.renderer?.vfx?.spawnParrySparks?.(disarmContact,[0,0.55,0.85],76,{clashRing:true,ringRadius:2.10,accent:'crimson'});
+this.renderer?.triggerContactFlash?.(disarmContact);
+const disGround=[disarmContact[0],(siris?.position?.[1]??0)+0.03,disarmContact[2]];
+this._groundShockwavesTriggered+=1;
+this.renderer?.vfx?.spawnGroundShockwave?.(disGround,{radius:2.15,color:[1.0,0.22,0.22],count:44});
+this.renderer?.camera?.triggerImpactPunch?.({kind:'PROLOGUE_DISARM_CLIMAX',slashVector:[0,-1],dirX:0,strength:0.95,intensity:0.95});
+this.gamepad?.triggerRumble?.('COMBO_FINISHER',1.20);
+this.audio?.playSFX?.('shield_shatter');
+this.audio?.playSFX?.('parry_break_chord',{pitchScale:0.82});
+this.audio?.playCombatVocal?.('SIRIS_STAGGER',{bypassCooldown:true});
+this._lastPrologueDisarmCallout='DISARMED!';
+this.ui?.combatHUD?.showCallout?.('DISARMED!','crimson',{subAlert:true,durationMs:1400});
+this._syncCombatHUD();
+this._prologueDisarmPendingSec=0.35;
+break;
+}
+case 'BATTLE_DEFEAT':{if(this.slot?.currentNodeId==='NODE_00'&&this._prologueEnrageTriggered){this._handlePrologueCounterComplete();
+break;
+}
+this._applyBossEnrageAura(0.0,null);
 playBestClip(siris,['Death_Collapse'],{loop:false});
 this._handleBattleDefeat(evt);
 break;
@@ -3438,7 +3490,30 @@ default:
 break;
 }
 }
-_handlePrologueCounterComplete(){this.combatFSM=null;
+_triggerPrologueDarkKnightEnrage(dbTitan=null){if(this._prologueEnrageTriggered)return false;
+this._prologueEnrageTriggered=true;
+this._applyBossEnrageAura(1.0,'RAGE_CRIMSON');
+const titan=this.sceneActors.titan;
+const tPos=titan?.position||this.combatTitanAnchor||[0,0,-1.25];
+const roarGround=[tPos[0],(tPos[1]??0)+0.03,tPos[2]];
+this._groundShockwavesTriggered+=1;
+this.renderer?.vfx?.spawnGroundShockwave?.(roarGround,{radius:2.35,color:[1.0,0.18,0.22],count:48});
+this.renderer?.vfx?.spawnElementalBurst?.([tPos[0],(tPos[1]??0)+1.28,tPos[2]],'drain');
+this.renderer?.triggerContactFlash?.([tPos[0],(tPos[1]??0)+1.28,tPos[2]]);
+this.renderer?.camera?.triggerImpactPunch?.({kind:'PROLOGUE_ENRAGE_ROAR',slashVector:[0,-1],dirX:0,strength:0.92,intensity:0.92});
+this.gamepad?.triggerRumble?.('COMBO_FINISHER',1.15);
+this.audio?.playCombatVocal?.('TITAN_ENRAGE',{titanId:dbTitan?.id||'titan_17',rigClass:dbTitan?.rigClass||'RIG_A_KNIGHT',forceTaunt:true,bypassCooldown:true});
+this.audio?.playSFX?.('titan_swing_colossus',{pitchScale:0.92});
+const banner='DARK KNIGHT ENRAGED — UNSTOPPABLE FURY!';
+this._lastPrologueEnrageBanner=banner;
+this.ui?.combatHUD?.showCallout?.(banner,'crimson',{subAlert:true,durationMs:3200});
+this.combatFSM?.enterPrologueEnrageOverdrive?.();
+return true;
+}
+_handlePrologueCounterComplete(){this._prologueDisarmPendingSec=0;
+this._prologueEnrageTriggered=false;
+this._applyBossEnrageAura(0.0,null);
+this.combatFSM=null;
 this.renderer?.setTitanBladeGlint?.(false);
 this.renderer?.camera?.setTitanWindupHint?.(null);
 const res=completePrologueNormal(this.slot,this._getWorldEnchantmentTiers());
@@ -5288,6 +5363,11 @@ this._pendingDeathShockwaves=this._pendingDeathShockwaves.filter((b)=>!b._done);
 }
 if(this._pendingVictoryModal){this._pendingVictoryModal.remainSec-=dt;
 if(this._pendingVictoryModal.remainSec<=0){this._flushPendingVictoryModal();
+}
+}
+if(this._prologueDisarmPendingSec>0){this._prologueDisarmPendingSec-=dt;
+if(this._prologueDisarmPendingSec<=1e-6){this._prologueDisarmPendingSec=0;
+this._handlePrologueCounterComplete();
 }
 }
 if(this._storeTrailRemainSec>0){this._storeTrailRemainSec=Math.max(0,this._storeTrailRemainSec-dt);
