@@ -648,10 +648,10 @@ test('3. CutscenePlayer pauses beat timers while <video> buffers over Wi-Fi, loc
 });
 
 /* -------------------------------------------------------------------------- */
-/* 4. Non-Veo Cutscenes (SCENE_03..SCENE_08C) 100% WebAudio VO & >=0.35s Tail */
+/* 4. All 18 Cutscenes Enrolled in Native Master + >=0.35s VO Tail Margin     */
 /* -------------------------------------------------------------------------- */
 
-test('4. All 15 non-Veo cutscenes (SCENE_03..SCENE_08C) keep _nativeAudioActive=false, fire 100% of VOICE_LINES, and enforce >=0.35s VO tail margin', async () => {
+test('4. All 18 cutscenes (SCENE_01..SCENE_08C) activate native master audio, enforce >=0.35s VO tail margin, and preserve opt-out WebAudio VO hold', async () => {
   assert.ok(
     MIN_VO_TAIL_MARGIN_SEC >= 0.35,
     `Expected MIN_VO_TAIL_MARGIN_SEC >= 0.35s, got ${MIN_VO_TAIL_MARGIN_SEC}`
@@ -661,16 +661,17 @@ test('4. All 15 non-Veo cutscenes (SCENE_03..SCENE_08C) keep _nativeAudioActive=
     `Expected CUTSCENE_VO_TAIL_MARGIN_SEC >= 0.35s, got ${CUTSCENE_VO_TAIL_MARGIN_SEC}`
   );
 
-  const nonVeoScenes = ALL_18_CUTSCENE_IDS.filter((id) => !NATIVE_AUDIO_VIDEO_SCENES.has(id));
-  assert.equal(nonVeoScenes.length, 15);
+  assert.equal(NATIVE_AUDIO_VIDEO_SCENES.size, 18);
+  const phaseBScenes = ALL_18_CUTSCENE_IDS.slice(3);
+  assert.equal(phaseBScenes.length, 15);
 
-  let totalExpectedVoBeats = 0;
-  const playedVoIds = [];
+  let totalDialogueBeats = 0;
 
-  for (const sceneId of nonVeoScenes) {
+  for (const sceneId of phaseBScenes) {
     const tl = compileCutsceneBeatTimeline(sceneId);
     for (const beat of tl.beats) {
       if (beat.kind === 'dialogue' && beat.voiceLineId) {
+        totalDialogueBeats += 1;
         assert.ok(
           beat.voTailMarginSec + 1e-6 >= 0.35,
           `${sceneId} beat ${beat.beatIndex} (${beat.voiceLineId}) tail margin ${beat.voTailMarginSec}s < 0.35s`
@@ -680,15 +681,26 @@ test('4. All 15 non-Veo cutscenes (SCENE_03..SCENE_08C) keep _nativeAudioActive=
 
     const { uiRoot } = createMockDOM();
     const sceneVoCalls = [];
+    const masterStarts = [];
     const mockAudio = {
       isMuted: false,
       masterVolume: 1.0,
       voVolume: 1.0,
+      cutsceneMasterGain: { gain: { value: 1.0 } },
       activeVoiceLineId: null,
       _activeVoiceSrc: null,
+      startSceneMaster(id, opts) {
+        masterStarts.push({ id, opts });
+        return true;
+      },
+      syncSceneMasterToVideo() {
+        return { action: 'HOLD', driftMs: 0, rate: 1 };
+      },
+      stopSceneMaster() {
+        return true;
+      },
       playVoiceLine(id, opts) {
         sceneVoCalls.push({ id, opts });
-        playedVoIds.push(id);
         this.activeVoiceLineId = id;
       },
       stopVoiceLine() {
@@ -702,39 +714,26 @@ test('4. All 15 non-Veo cutscenes (SCENE_03..SCENE_08C) keep _nativeAudioActive=
     const player = new CutscenePlayer({ audio: mockAudio });
     player.mount(uiRoot);
     const compiled = compileCutsceneForUI(CUTSCENES[sceneId], { yearsLater: 20, bloodline: 2 });
-    const expectedIds = compiled.lines.map((l) => l.voiceId).filter(Boolean);
-    totalExpectedVoBeats += expectedIds.length;
 
     player.playScene(compiled);
-    assert.equal(player._nativeAudioActive, false, `${sceneId} must keep _nativeAudioActive strictly false`);
-    assert.equal(player.isNativeVideoAudioActive(), false);
+    assert.equal(player._nativeAudioActive, true, `${sceneId} must activate continuous native master audio`);
+    assert.equal(player.isNativeVideoAudioActive(), true);
     const vid = player.el.querySelector('.ib-cutscene-cinema-video');
-    assert.equal(vid.muted, true, `${sceneId} <video> must remain muted so WebAudio VO plays cleanly`);
+    assert.equal(vid.muted, true, `${sceneId} <video> must remain muted while sceneMaster drives audio`);
+    assert.equal(masterStarts.length, 1);
+    assert.equal(masterStarts[0].id, sceneId);
 
     while (player.lineIndex + 1 < compiled.lines.length) {
       player.advanceBeat();
-      assert.equal(player._nativeAudioActive, false);
+      assert.equal(player._nativeAudioActive, true);
     }
-
-    assert.deepEqual(
-      sceneVoCalls.map((c) => c.id),
-      expectedIds,
-      `${sceneId} must invoke audio.playVoiceLine on 100% of voiced dialogue beats`
-    );
-    for (const call of sceneVoCalls) {
-      const vlDur = VOICE_LINES[call.id]?.durationSec ?? 0;
-      assert.ok(
-        (call.opts?.durationHintSec ?? 0) + 1e-6 >= vlDur + 0.35,
-        `${sceneId} (${call.id}) durationHintSec must include >=0.35s tail margin`
-      );
-    }
+    assert.equal(sceneVoCalls.length, 0, `${sceneId} must suppress duplicate single-line playVoiceLine`);
     player.destroy();
   }
 
-  assert.ok(totalExpectedVoBeats >= 25, `Expected >=25 non-Veo cutscene VO beats, verified ${totalExpectedVoBeats}`);
-  assert.equal(playedVoIds.length, totalExpectedVoBeats);
+  assert.ok(totalDialogueBeats >= 25, `Expected >=25 Phase B cutscene dialogue beats, verified ${totalDialogueBeats}`);
 
-  // Verify active WebAudio _activeVoiceSrc protection prevents auto-timer from chopping off a still-speaking VO buffer!
+  // Verify explicit opt-out (`hasNativeVideoAudio: false`) still honors active WebAudio `_activeVoiceSrc` hold!
   const { uiRoot: holdRoot } = createMockDOM();
   let completed = false;
   const slowWifiAudio = {
@@ -763,15 +762,11 @@ test('4. All 15 non-Veo cutscenes (SCENE_03..SCENE_08C) keep _nativeAudioActive=
   holdPlayer.mount(holdRoot);
   holdPlayer.playScene({
     id: 'SCENE_04C_THRONE_PLAYER_DEFEAT',
-    lines: [{ voiceId: 'vo_06_titan_taunt_mortal', speaker: 'Raidriar', pangean: 'Test', english: 'Test', durationSec: 0.30 }],
-  });
-  // Wait for nominal beat timer (~2.33s for vo_06 1.95s + 0.38s tail) — let's test custom voiceId without catalog override for fast 320ms check:
-  holdPlayer.playScene({
-    id: 'SCENE_04C_THRONE_PLAYER_DEFEAT',
+    hasNativeVideoAudio: false,
     lines: [{ voiceId: 'custom_wifi_vo', speaker: 'Raidriar', pangean: 'Test', english: 'Test', durationSec: 0.31 }],
   });
   await new Promise((r) => setTimeout(r, 420));
-  assert.equal(completed, false, 'Must NOT chop off non-Veo cutscene while WebAudio _activeVoiceSrc is still speaking');
+  assert.equal(completed, false, 'Must NOT chop off opt-out cutscene while WebAudio _activeVoiceSrc is still speaking');
 
   // Now WebAudio buffer finishes speaking -> scene completes cleanly within ~60ms!
   slowWifiAudio.activeVoiceLineId = null;

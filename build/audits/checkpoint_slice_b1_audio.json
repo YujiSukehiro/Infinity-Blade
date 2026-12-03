@@ -1,0 +1,3083 @@
+{
+  "version": "v49-phase-b-slice-b1",
+  "slice": "B1",
+  "owner": "google-pipeline",
+  "steps": {
+    "vo_dedup_and_timbre": {
+      "gatePassed": true,
+      "outputs": {
+        "public/assets/audio/vo/vo_06_titan_taunt_mortal.m4a": "d0d7d5fb3691154c24b7d16281fb15c2154af4d393f43a49449ea938004a5000",
+        "public/assets/audio/vo/vo_21_ealoseum_found_a_way.m4a": "077d480857551e80613beabe5cfa4afe642a1afab33d137bff948a7be64bc5bb",
+        "public/assets/audio/vo/vo_27_archarin_our_kin_served.m4a": "65b8e0cd75e2c94486f5a781f804bccf172b44f01c91a0763de81e5a41e88bda"
+      },
+      "details": {
+        "vo_06_titan_taunt_mortal": {
+          "linearScale": 1.0,
+          "postAacPeakAfconvert": 0.784637,
+          "postAacPeakFfmpeg": 0.784884,
+          "clippedSamples": 0,
+          "decodedDurationSec": 2.756,
+          "activeRmsDbfs": -15.35,
+          "centroidHz": 2497.8,
+          "faststart": true,
+          "source": "Armored_knight_confronts_God_King_faef3b0d.mp4 [4.98..7.72s]",
+          "declaredDurationSec": 2.76,
+          "md5": "e02d2b4525c0236ec7a4f79869438b6f",
+          "vo19Md5": "bd0c2e4fd79d88fe9657a0a32a0fd20d",
+          "distinctFromVo19": true
+        },
+        "vo_21_ealoseum_found_a_way": {
+          "linearScale": 1.0,
+          "postAacPeakAfconvert": 0.785773,
+          "postAacPeakFfmpeg": 0.784091,
+          "clippedSamples": 0,
+          "decodedDurationSec": 2.8577,
+          "activeRmsDbfs": -15.07,
+          "centroidHz": 2258.9,
+          "faststart": true,
+          "pairedVo23CentroidHz": 1721.1
+        },
+        "vo_27_archarin_our_kin_served": {
+          "linearScale": 1.0,
+          "postAacPeakAfconvert": 0.784336,
+          "postAacPeakFfmpeg": 0.78308,
+          "clippedSamples": 0,
+          "decodedDurationSec": 5.6853,
+          "activeRmsDbfs": -15.1,
+          "centroidHz": 1756.4,
+          "faststart": true,
+          "pairedVo25CentroidHz": 1668.9
+        }
+      },
+      "completedAt": "2026-12-03T00:41:06-0700"
+    },
+    "scene_SCENE_03_PLAYER_DEATH_MIDCASTLE": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_03_PLAYER_DEATH_MIDCASTLE.wav": "f53c0e85ccd25d4cfa2c7978d96eb2499f079c4de3324e76432ba54cc019a12c",
+        "public/assets/audio/cutscenes/SCENE_03_PLAYER_DEATH_MIDCASTLE.m4a": "0a2d490fd6f7c6b1f8f6913a56ae09adc6594679419bcd1ff9fe9dd4fdb5c17c"
+      },
+      "details": {
+        "sceneId": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
+        "fps": 30,
+        "frames": 105,
+        "samples": 154350,
+        "durationSec": 3.5,
+        "zoneBed": "COURTYARD_STORM",
+        "scoreMode": "gothic",
+        "hasDialogue": false,
+        "voicePlacements": [],
+        "foleyEvents": [
+          {
+            "label": "finisher_slash",
+            "cue": "slash_heavy",
+            "targetSec": 0.18,
+            "align": "onset",
+            "placedStartSec": 0.1793,
+            "transientAtSec": 0.18,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.1087,
+              "syllabicModRatio": 0.0093,
+              "glottalPeak": 0.289,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "sword_fall_clatter",
+            "cue": "sword_drop_clatter",
+            "targetSec": 0.95,
+            "align": "onset",
+            "placedStartSec": 0.9488,
+            "transientAtSec": 0.95,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.023,
+              "syllabicModRatio": 0.1464,
+              "glottalPeak": 0.2628,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "blade_skitter_spark",
+            "cue": "steel_parry_ring",
+            "targetSec": 1.19,
+            "align": "peak",
+            "placedStartSec": 0.8997,
+            "transientAtSec": 1.19,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0435,
+              "syllabicModRatio": 0.0769,
+              "glottalPeak": 0.3003,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "body_collapse_thud",
+            "cue": "body_collapse_thud",
+            "targetSec": 1.62,
+            "align": "peak",
+            "placedStartSec": 1.6087,
+            "transientAtSec": 1.62,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1398,
+              "glottalPeak": 0.2139,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "storm_mourning_roll",
+            "cue": "thunder_rumble",
+            "targetSec": 2.15,
+            "align": "onset",
+            "placedStartSec": 2.1483,
+            "transientAtSec": 2.15,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0161,
+              "syllabicModRatio": 0.3586,
+              "glottalPeak": 0.2472,
+              "syllablePeaks": 1
+            }
+          }
+        ],
+        "flashThunderPairs": [],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Rain_falls_on_empty_stairs_2604455e.mp4",
+            "window": [
+              0.08,
+              3.78
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.3674,
+              "glottalPeak": 0.2744,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "source": "Lightning_flashes_behind_obsidia__e151359b.mp4",
+            "window": [
+              1.35,
+              3.85
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0098,
+              "syllabicModRatio": 0.26,
+              "glottalPeak": 0.2776,
+              "syllablePeaks": 1
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.4623,
+          "syllabicModRatio": 0.4481,
+          "glottalPeak": 0.5491,
+          "syllablePeaks": 4
+        },
+        "voiceActiveRmsDbfs": null,
+        "foleyBaseRmsDbfs": -19.5,
+        "scoreUnduckedRmsDbfs": -20.5,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_03_PLAYER_DEATH_MIDCASTLE.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_03_PLAYER_DEATH_MIDCASTLE.m4a",
+        "wavSamples": 154350,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -17.78,
+        "m4aLinearScale": 1.0,
+        "m4aPostAacPeakAfconvert": 0.767194,
+        "m4aPostAacPeakFfmpeg": 0.767194,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 3.5,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:41:07-0700"
+    },
+    "scene_SCENE_04A_THRONE_CONFRONTATION_FIRST": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_04A_THRONE_CONFRONTATION_FIRST.wav": "53f4595a40e2dd82fd5e95471f2ff6dd2140161be7e9e4946f0637963076e28a",
+        "public/assets/audio/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.m4a": "02b348661611e1ba5162fc04b57b358e259a242ccf351584b5a5e0f69f68fde1"
+      },
+      "details": {
+        "sceneId": "SCENE_04A_THRONE_CONFRONTATION_FIRST",
+        "fps": 30,
+        "frames": 625,
+        "samples": 918750,
+        "durationSec": 20.8333,
+        "zoneBed": "SANCTUARY_STORM",
+        "scoreMode": "hybrid_boss",
+        "hasDialogue": true,
+        "voicePlacements": [
+          {
+            "voId": "vo_08_raidriar_cycle",
+            "beatWindowSec": [
+              0.0,
+              10.4
+            ],
+            "placedSec": 0.05,
+            "firstVoicedSec": 0.6048,
+            "endSec": 9.75,
+            "durationSec": 9.7,
+            "activeRmsDbfs": -14.78,
+            "linePeak": 0.7975
+          },
+          {
+            "voId": "vo_09_siris_reign_ends",
+            "beatWindowSec": [
+              10.4,
+              14.28
+            ],
+            "placedSec": 10.235,
+            "firstVoicedSec": 10.397,
+            "endSec": 13.415,
+            "durationSec": 3.18,
+            "activeRmsDbfs": -14.5,
+            "linePeak": 0.7603
+          },
+          {
+            "voId": "vo_10_raidriar_kill_a_god",
+            "beatWindowSec": [
+              14.28,
+              20.8333
+            ],
+            "placedSec": 14.1524,
+            "firstVoicedSec": 14.225,
+            "endSec": 20.0124,
+            "durationSec": 5.86,
+            "activeRmsDbfs": -14.61,
+            "linePeak": 0.7789
+          }
+        ],
+        "foleyEvents": [
+          {
+            "label": "throne_sovereign_shift",
+            "cue": "sovereign_step",
+            "targetSec": 0.35,
+            "align": "onset",
+            "placedStartSec": 0.3481,
+            "transientAtSec": 0.35,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5932,
+              "glottalPeak": 0.2079,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "thunder_flash_1",
+            "cue": "thunder_crack",
+            "targetSec": 1.67,
+            "align": "peak",
+            "placedStartSec": 1.5585,
+            "transientAtSec": 1.67,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.3772,
+              "glottalPeak": 0.2438,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "siris_defiant_draw_jcut",
+            "cue": "sword_draw_shing",
+            "targetSec": 10.19,
+            "align": "onset",
+            "placedStartSec": 10.1768,
+            "transientAtSec": 10.19,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.536,
+              "glottalPeak": 0.2928,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "raidriar_dais_step_jcut",
+            "cue": "boots_step_pair",
+            "targetSec": 14.07,
+            "align": "onset",
+            "placedStartSec": 14.0674,
+            "transientAtSec": 14.07,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1962,
+              "glottalPeak": 0.196,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "thunder_flash_2",
+            "cue": "thunder_crack",
+            "targetSec": 15.937,
+            "align": "peak",
+            "placedStartSec": 15.8255,
+            "transientAtSec": 15.937,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.3772,
+              "glottalPeak": 0.2438,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "infinity_blade_qip_ignite",
+            "cue": "qip_surge_charge",
+            "targetSec": 16.117,
+            "align": "peak",
+            "placedStartSec": 16.0134,
+            "transientAtSec": 16.117,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0312,
+              "syllabicModRatio": 0.071,
+              "glottalPeak": 0.2846,
+              "syllablePeaks": 2
+            }
+          },
+          {
+            "label": "pre_duel_guard_jcut",
+            "cue": "sword_raise_shift",
+            "targetSec": 20.25,
+            "align": "onset",
+            "placedStartSec": 20.249,
+            "transientAtSec": 20.25,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5911,
+              "glottalPeak": 0.2796,
+              "syllablePeaks": 0
+            }
+          }
+        ],
+        "flashThunderPairs": [
+          {
+            "flashPeakSec": 1.54,
+            "thunderTargetSec": 1.67,
+            "deltaMs": 130.0
+          },
+          {
+            "flashPeakSec": 15.807,
+            "thunderTargetSec": 15.937,
+            "deltaMs": 130.0
+          }
+        ],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Rain_falls_on_empty_stairs_2604455e.mp4",
+            "window": [
+              0.08,
+              3.78
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.3674,
+              "glottalPeak": 0.2744,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "source": "Lightning_flashes_behind_obsidia__e151359b.mp4",
+            "window": [
+              1.35,
+              3.85
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0098,
+              "syllabicModRatio": 0.26,
+              "glottalPeak": 0.2776,
+              "syllablePeaks": 1
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.2331,
+          "syllabicModRatio": 0.3797,
+          "glottalPeak": 0.4179,
+          "syllablePeaks": 9
+        },
+        "voiceActiveRmsDbfs": -14.69,
+        "foleyBaseRmsDbfs": -21.0,
+        "scoreUnduckedRmsDbfs": -22.0,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_04A_THRONE_CONFRONTATION_FIRST.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.m4a",
+        "wavSamples": 918750,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -15.43,
+        "m4aLinearScale": 0.87857,
+        "m4aPostAacPeakAfconvert": 0.76862,
+        "m4aPostAacPeakFfmpeg": 0.76862,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 20.8333,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:41:35-0700"
+    },
+    "scene_SCENE_04B_THRONE_CONFRONTATION_REBORN": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_04B_THRONE_CONFRONTATION_REBORN.wav": "168b7318feb60f982fc2a0245d21e3b2620d6f58fa3e6f7e241322f19052946e",
+        "public/assets/audio/cutscenes/SCENE_04B_THRONE_CONFRONTATION_REBORN.m4a": "fb36c78cea9662e12e0534b7df9e2004c8441a62bfabe19a8dc0b5b0796a4eb8"
+      },
+      "details": {
+        "sceneId": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
+        "fps": 30,
+        "frames": 389,
+        "samples": 571830,
+        "durationSec": 12.9667,
+        "zoneBed": "SANCTUARY_GOLDEN",
+        "scoreMode": "hybrid_boss",
+        "hasDialogue": true,
+        "voicePlacements": [
+          {
+            "voId": "vo_11_siris_how_killed_you",
+            "beatWindowSec": [
+              0.0,
+              4.57
+            ],
+            "placedSec": 0.05,
+            "firstVoicedSec": 0.8575,
+            "endSec": 3.92,
+            "durationSec": 3.87,
+            "activeRmsDbfs": -14.5,
+            "linePeak": 0.7622
+          },
+          {
+            "voId": "vo_12_raidriar_death_cannot_hold",
+            "beatWindowSec": [
+              4.57,
+              12.9667
+            ],
+            "placedSec": 4.4489,
+            "firstVoicedSec": 4.515,
+            "endSec": 12.1289,
+            "durationSec": 7.68,
+            "activeRmsDbfs": -14.81,
+            "linePeak": 0.8019
+          }
+        ],
+        "foleyEvents": [
+          {
+            "label": "reborn_dais_steps",
+            "cue": "boots_step_pair",
+            "targetSec": 0.2,
+            "align": "onset",
+            "placedStartSec": 0.1974,
+            "transientAtSec": 0.2,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1962,
+              "glottalPeak": 0.196,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "raidriar_turn_jcut",
+            "cue": "sovereign_step",
+            "targetSec": 4.36,
+            "align": "onset",
+            "placedStartSec": 4.3581,
+            "transientAtSec": 4.36,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5932,
+              "glottalPeak": 0.2079,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "thunder_flash_reborn",
+            "cue": "thunder_crack",
+            "targetSec": 6.879,
+            "align": "peak",
+            "placedStartSec": 6.7675,
+            "transientAtSec": 6.879,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.3772,
+              "glottalPeak": 0.2438,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "duel_ready_shing_jcut",
+            "cue": "sword_draw_shing",
+            "targetSec": 12.35,
+            "align": "onset",
+            "placedStartSec": 12.3368,
+            "transientAtSec": 12.35,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.536,
+              "glottalPeak": 0.2928,
+              "syllablePeaks": 1
+            }
+          }
+        ],
+        "flashThunderPairs": [
+          {
+            "flashPeakSec": 6.749,
+            "thunderTargetSec": 6.879,
+            "deltaMs": 130.0
+          }
+        ],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Lightning_flashes_behind_obsidia__e151359b.mp4",
+            "window": [
+              1.35,
+              3.85
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0098,
+              "syllabicModRatio": 0.26,
+              "glottalPeak": 0.2776,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "source": "Rain_falls_on_empty_stairs_2604455e.mp4",
+            "window": [
+              0.08,
+              3.78
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.3674,
+              "glottalPeak": 0.2744,
+              "syllablePeaks": 0
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.2331,
+          "syllabicModRatio": 0.3797,
+          "glottalPeak": 0.4179,
+          "syllablePeaks": 9
+        },
+        "voiceActiveRmsDbfs": -14.75,
+        "foleyBaseRmsDbfs": -21.0,
+        "scoreUnduckedRmsDbfs": -22.0,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_04B_THRONE_CONFRONTATION_REBORN.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_04B_THRONE_CONFRONTATION_REBORN.m4a",
+        "wavSamples": 571830,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -15.65,
+        "m4aLinearScale": 1.0,
+        "m4aPostAacPeakAfconvert": 0.81351,
+        "m4aPostAacPeakFfmpeg": 0.81351,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 12.9667,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:41:52-0700"
+    },
+    "scene_SCENE_04C_THRONE_PLAYER_DEFEAT": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_04C_THRONE_PLAYER_DEFEAT.wav": "c0d6ca804266a34710ece02a4f578a1353b26e0f5fee9982674bbd99b81b2f13",
+        "public/assets/audio/cutscenes/SCENE_04C_THRONE_PLAYER_DEFEAT.m4a": "5bc9c1b32d366140a8d1ba40ed3a0a1a193c25dc3d02eaf03e23e4e9f784d004"
+      },
+      "details": {
+        "sceneId": "SCENE_04C_THRONE_PLAYER_DEFEAT",
+        "fps": 30,
+        "frames": 349,
+        "samples": 513030,
+        "durationSec": 11.6333,
+        "zoneBed": "SANCTUARY_STORM",
+        "scoreMode": "gothic",
+        "hasDialogue": true,
+        "voicePlacements": [
+          {
+            "voId": "vo_13_raidriar_ancestors_end",
+            "beatWindowSec": [
+              2.3,
+              11.6333
+            ],
+            "placedSec": 2.2197,
+            "firstVoicedSec": 2.245,
+            "endSec": 9.8397,
+            "durationSec": 7.62,
+            "activeRmsDbfs": -14.81,
+            "linePeak": 0.7967
+          }
+        ],
+        "foleyEvents": [
+          {
+            "label": "thrust_windup",
+            "cue": "slash_whoosh",
+            "targetSec": 0.35,
+            "align": "onset",
+            "placedStartSec": 0.349,
+            "transientAtSec": 0.35,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0976,
+              "syllabicModRatio": 0.1896,
+              "glottalPeak": 0.3464,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "qip_impale_stab",
+            "cue": "impale_stab",
+            "targetSec": 1.265,
+            "align": "peak",
+            "placedStartSec": 0.6499,
+            "transientAtSec": 1.265,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0351,
+              "syllabicModRatio": 0.3801,
+              "glottalPeak": 0.2521,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "qip_impale_shockwave",
+            "cue": "qip_burst_discharge",
+            "targetSec": 1.288,
+            "align": "peak",
+            "placedStartSec": 0.9951,
+            "transientAtSec": 1.288,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.2882,
+              "glottalPeak": 0.2468,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "siris_kneel_collapse",
+            "cue": "body_collapse_thud",
+            "targetSec": 1.82,
+            "align": "peak",
+            "placedStartSec": 1.8087,
+            "transientAtSec": 1.82,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1398,
+              "glottalPeak": 0.2139,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "raidriar_step_over_jcut",
+            "cue": "sovereign_step",
+            "targetSec": 2.09,
+            "align": "onset",
+            "placedStartSec": 2.0881,
+            "transientAtSec": 2.09,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5932,
+              "glottalPeak": 0.2079,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "cycle_thunder_tail",
+            "cue": "thunder_rumble",
+            "targetSec": 10.25,
+            "align": "onset",
+            "placedStartSec": 10.2483,
+            "transientAtSec": 10.25,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0161,
+              "syllabicModRatio": 0.3586,
+              "glottalPeak": 0.2472,
+              "syllablePeaks": 1
+            }
+          }
+        ],
+        "flashThunderPairs": [],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Rain_falls_on_empty_stairs_2604455e.mp4",
+            "window": [
+              0.08,
+              3.78
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.3674,
+              "glottalPeak": 0.2744,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "source": "Lightning_flashes_behind_obsidia__e151359b.mp4",
+            "window": [
+              1.35,
+              3.85
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0098,
+              "syllabicModRatio": 0.26,
+              "glottalPeak": 0.2776,
+              "syllablePeaks": 1
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.4623,
+          "syllabicModRatio": 0.4481,
+          "glottalPeak": 0.5491,
+          "syllablePeaks": 4
+        },
+        "voiceActiveRmsDbfs": -14.84,
+        "foleyBaseRmsDbfs": -21.0,
+        "scoreUnduckedRmsDbfs": -22.0,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_04C_THRONE_PLAYER_DEFEAT.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_04C_THRONE_PLAYER_DEFEAT.m4a",
+        "wavSamples": 513030,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -15.98,
+        "m4aLinearScale": 1.0,
+        "m4aPostAacPeakAfconvert": 0.794402,
+        "m4aPostAacPeakFfmpeg": 0.793499,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 11.6333,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:42:06-0700"
+    },
+    "scene_SCENE_05_JOIN_ME_DISARM_PROMPT": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_05_JOIN_ME_DISARM_PROMPT.wav": "75370ae4c099403a8f0e6d5f349feeb867a7bdbef6e39204606f0a937bf5d9e1",
+        "public/assets/audio/cutscenes/SCENE_05_JOIN_ME_DISARM_PROMPT.m4a": "3b2ea75d924792ddf531162dd85470c594f8d131ff414fc04307d99591065bfb"
+      },
+      "details": {
+        "sceneId": "SCENE_05_JOIN_ME_DISARM_PROMPT",
+        "fps": 30,
+        "frames": 338,
+        "samples": 496860,
+        "durationSec": 11.2667,
+        "zoneBed": "SANCTUARY_GOLDEN",
+        "scoreMode": "gothic",
+        "hasDialogue": true,
+        "voicePlacements": [
+          {
+            "voId": "vo_14_raidriar_join_me_offer",
+            "beatWindowSec": [
+              2.0,
+              11.2667
+            ],
+            "placedSec": 1.8899,
+            "firstVoicedSec": 1.945,
+            "endSec": 8.6399,
+            "durationSec": 6.75,
+            "activeRmsDbfs": -14.73,
+            "linePeak": 0.7844
+          }
+        ],
+        "foleyEvents": [
+          {
+            "label": "shield_bash_disarm",
+            "cue": "shield_bash_crush",
+            "targetSec": 0.1,
+            "align": "peak",
+            "placedStartSec": 0.0147,
+            "transientAtSec": 0.1,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5373,
+              "glottalPeak": 0.2104,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "disarmed_sword_tumble",
+            "cue": "sword_drop_clatter",
+            "targetSec": 0.52,
+            "align": "onset",
+            "placedStartSec": 0.5188,
+            "transientAtSec": 0.52,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.023,
+              "syllabicModRatio": 0.1464,
+              "glottalPeak": 0.2628,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "disarmed_sword_skitter",
+            "cue": "sword_spin_skitter",
+            "targetSec": 1.16,
+            "align": "peak",
+            "placedStartSec": 1.095,
+            "transientAtSec": 1.16,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0862,
+              "syllabicModRatio": 0.0688,
+              "glottalPeak": 0.3141,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "raidriar_offer_step_jcut",
+            "cue": "sovereign_step",
+            "targetSec": 1.79,
+            "align": "onset",
+            "placedStartSec": 1.7881,
+            "transientAtSec": 1.79,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5932,
+              "glottalPeak": 0.2079,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "fallen_blade_glint_hum",
+            "cue": "qip_surge_charge",
+            "targetSec": 9.35,
+            "align": "onset",
+            "placedStartSec": 9.3008,
+            "transientAtSec": 9.35,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0312,
+              "syllabicModRatio": 0.071,
+              "glottalPeak": 0.2846,
+              "syllablePeaks": 2
+            }
+          }
+        ],
+        "flashThunderPairs": [],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Lightning_flashes_behind_obsidia__e151359b.mp4",
+            "window": [
+              1.35,
+              3.85
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0098,
+              "syllabicModRatio": 0.26,
+              "glottalPeak": 0.2776,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "source": "Rain_falls_on_empty_stairs_2604455e.mp4",
+            "window": [
+              0.08,
+              3.78
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.3674,
+              "glottalPeak": 0.2744,
+              "syllablePeaks": 0
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.4623,
+          "syllabicModRatio": 0.4481,
+          "glottalPeak": 0.5491,
+          "syllablePeaks": 4
+        },
+        "voiceActiveRmsDbfs": -14.73,
+        "foleyBaseRmsDbfs": -21.0,
+        "scoreUnduckedRmsDbfs": -22.0,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_05_JOIN_ME_DISARM_PROMPT.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_05_JOIN_ME_DISARM_PROMPT.m4a",
+        "wavSamples": 496860,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -16.47,
+        "m4aLinearScale": 1.0,
+        "m4aPostAacPeakAfconvert": 0.78651,
+        "m4aPostAacPeakFfmpeg": 0.786574,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 11.2667,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:42:18-0700"
+    },
+    "scene_SCENE_05A_ENDING_A_COMPLIANCE": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_05A_ENDING_A_COMPLIANCE.wav": "509851b0b9a3cd6dd80e80c9dda3db5dba5db5e1e1105390edb35e28fb5a6979",
+        "public/assets/audio/cutscenes/SCENE_05A_ENDING_A_COMPLIANCE.m4a": "61cd69fda7a37374e06130466b677a91078525667750e5dbebee1ac053fe2b42"
+      },
+      "details": {
+        "sceneId": "SCENE_05A_ENDING_A_COMPLIANCE",
+        "fps": 30,
+        "frames": 614,
+        "samples": 902580,
+        "durationSec": 20.4667,
+        "zoneBed": "SANCTUARY_GOLDEN",
+        "scoreMode": "gothic",
+        "hasDialogue": true,
+        "voicePlacements": [
+          {
+            "voId": "vo_15_raidriar_ending_a_champion",
+            "beatWindowSec": [
+              2.8,
+              20.4667
+            ],
+            "placedSec": 2.7446,
+            "firstVoicedSec": 2.745,
+            "endSec": 17.7196,
+            "durationSec": 14.975,
+            "activeRmsDbfs": -15.0,
+            "linePeak": 0.8097
+          }
+        ],
+        "foleyEvents": [
+          {
+            "label": "sheathe_abandon_lock",
+            "cue": "hilt_lock",
+            "targetSec": 0.38,
+            "align": "peak",
+            "placedStartSec": 0.313,
+            "transientAtSec": 0.38,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1818,
+              "glottalPeak": 0.3295,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "approach_throne_boots",
+            "cue": "boots_step_pair",
+            "targetSec": 0.95,
+            "align": "onset",
+            "placedStartSec": 0.9474,
+            "transientAtSec": 0.95,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1962,
+              "glottalPeak": 0.196,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "fealty_kneel_armor",
+            "cue": "armor_brace_kneel",
+            "targetSec": 2.18,
+            "align": "peak",
+            "placedStartSec": 2.0581,
+            "transientAtSec": 2.18,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1809,
+              "glottalPeak": 0.2506,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "sovereign_anoint_jcut",
+            "cue": "sovereign_step",
+            "targetSec": 2.59,
+            "align": "onset",
+            "placedStartSec": 2.5881,
+            "transientAtSec": 2.59,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5932,
+              "glottalPeak": 0.2079,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "dominion_rumble_close",
+            "cue": "thunder_rumble",
+            "targetSec": 18.2,
+            "align": "onset",
+            "placedStartSec": 18.1983,
+            "transientAtSec": 18.2,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0161,
+              "syllabicModRatio": 0.3586,
+              "glottalPeak": 0.2472,
+              "syllablePeaks": 1
+            }
+          }
+        ],
+        "flashThunderPairs": [],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Lightning_flashes_behind_obsidia__e151359b.mp4",
+            "window": [
+              1.35,
+              3.85
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0098,
+              "syllabicModRatio": 0.26,
+              "glottalPeak": 0.2776,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "source": "Rain_falls_on_empty_stairs_2604455e.mp4",
+            "window": [
+              0.08,
+              3.78
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.3674,
+              "glottalPeak": 0.2744,
+              "syllablePeaks": 0
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.4623,
+          "syllabicModRatio": 0.4481,
+          "glottalPeak": 0.5491,
+          "syllablePeaks": 4
+        },
+        "voiceActiveRmsDbfs": -15.02,
+        "foleyBaseRmsDbfs": -21.0,
+        "scoreUnduckedRmsDbfs": -22.0,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_05A_ENDING_A_COMPLIANCE.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_05A_ENDING_A_COMPLIANCE.m4a",
+        "wavSamples": 902580,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -16.06,
+        "m4aLinearScale": 1.0,
+        "m4aPostAacPeakAfconvert": 0.799669,
+        "m4aPostAacPeakFfmpeg": 0.818698,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 20.4667,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:42:43-0700"
+    },
+    "scene_SCENE_05B_REFUSE_JOIN_PHASE_2": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_05B_REFUSE_JOIN_PHASE_2.wav": "e84497ae2c174a8d31d344f2e767ed53ff376307aaab344d6e67018d97924f72",
+        "public/assets/audio/cutscenes/SCENE_05B_REFUSE_JOIN_PHASE_2.m4a": "6b70d2ce476c4299cfdc472c7dd9183e9638739a264c5b08484b435cf8841a31"
+      },
+      "details": {
+        "sceneId": "SCENE_05B_REFUSE_JOIN_PHASE_2",
+        "fps": 30,
+        "frames": 263,
+        "samples": 386610,
+        "durationSec": 8.7667,
+        "zoneBed": "SANCTUARY_STORM",
+        "scoreMode": "boss",
+        "hasDialogue": true,
+        "voicePlacements": [
+          {
+            "voId": "vo_16_siris_refuse_join",
+            "beatWindowSec": [
+              1.3,
+              5.14
+            ],
+            "placedSec": 1.1767,
+            "firstVoicedSec": 1.245,
+            "endSec": 4.3167,
+            "durationSec": 3.14,
+            "activeRmsDbfs": -14.5,
+            "linePeak": 0.7614
+          },
+          {
+            "voId": "vo_17_raidriar_then_die",
+            "beatWindowSec": [
+              5.14,
+              8.7667
+            ],
+            "placedSec": 4.975,
+            "firstVoicedSec": 5.1533,
+            "endSec": 7.915,
+            "durationSec": 2.94,
+            "activeRmsDbfs": -14.86,
+            "linePeak": 0.8052
+          }
+        ],
+        "foleyEvents": [
+          {
+            "label": "reclaim_blade_spark",
+            "cue": "steel_parry_ring",
+            "targetSec": 0.39,
+            "align": "peak",
+            "placedStartSec": 0.0997,
+            "transientAtSec": 0.39,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0435,
+              "syllabicModRatio": 0.0769,
+              "glottalPeak": 0.3003,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "reclaim_blade_shing",
+            "cue": "sword_draw_shing",
+            "targetSec": 0.56,
+            "align": "onset",
+            "placedStartSec": 0.5468,
+            "transientAtSec": 0.56,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.536,
+              "glottalPeak": 0.2928,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "defiance_plant_jcut",
+            "cue": "armor_brace_kneel",
+            "targetSec": 1.09,
+            "align": "onset",
+            "placedStartSec": 1.0888,
+            "transientAtSec": 1.09,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1809,
+              "glottalPeak": 0.2506,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "raidriar_wrath_guard_jcut",
+            "cue": "sword_raise_shift",
+            "targetSec": 4.93,
+            "align": "onset",
+            "placedStartSec": 4.929,
+            "transientAtSec": 4.93,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5911,
+              "glottalPeak": 0.2796,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "thunder_flash_phase2",
+            "cue": "thunder_crack",
+            "targetSec": 5.936,
+            "align": "peak",
+            "placedStartSec": 5.8245,
+            "transientAtSec": 5.936,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.3772,
+              "glottalPeak": 0.2438,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "phase2_qip_eruption",
+            "cue": "qip_burst_discharge",
+            "targetSec": 5.945,
+            "align": "peak",
+            "placedStartSec": 5.652,
+            "transientAtSec": 5.945,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.2882,
+              "glottalPeak": 0.2468,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "phase2_shockwave",
+            "cue": "cathedral_shock",
+            "targetSec": 6.014,
+            "align": "peak",
+            "placedStartSec": 5.5404,
+            "transientAtSec": 6.014,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0145,
+              "syllabicModRatio": 0.2314,
+              "glottalPeak": 0.2591,
+              "syllablePeaks": 0
+            }
+          }
+        ],
+        "flashThunderPairs": [
+          {
+            "flashPeakSec": 5.806,
+            "thunderTargetSec": 5.936,
+            "deltaMs": 130.0
+          }
+        ],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Rain_falls_on_empty_stairs_2604455e.mp4",
+            "window": [
+              0.08,
+              3.78
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.3674,
+              "glottalPeak": 0.2744,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "source": "Lightning_flashes_behind_obsidia__e151359b.mp4",
+            "window": [
+              1.35,
+              3.85
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0098,
+              "syllabicModRatio": 0.26,
+              "glottalPeak": 0.2776,
+              "syllablePeaks": 1
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.019,
+          "syllabicModRatio": 0.1593,
+          "glottalPeak": 0.2915,
+          "syllablePeaks": 7
+        },
+        "voiceActiveRmsDbfs": -14.84,
+        "foleyBaseRmsDbfs": -21.0,
+        "scoreUnduckedRmsDbfs": -22.0,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_05B_REFUSE_JOIN_PHASE_2.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_05B_REFUSE_JOIN_PHASE_2.m4a",
+        "wavSamples": 386610,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -16.65,
+        "m4aLinearScale": 1.0,
+        "m4aPostAacPeakAfconvert": 0.786598,
+        "m4aPostAacPeakFfmpeg": 0.786598,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 8.7667,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:42:54-0700"
+    },
+    "scene_SCENE_06_ENDING_B_USURPER": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_06_ENDING_B_USURPER.wav": "fab60d364eb3bd0dc8f2a0d7c1f1adb932d77b07f34fbbecd1e0b56f891230b2",
+        "public/assets/audio/cutscenes/SCENE_06_ENDING_B_USURPER.m4a": "b484be10448f5749117c9ce097bcb127854bffcac7858af2cd1b31a63a8ce5de"
+      },
+      "details": {
+        "sceneId": "SCENE_06_ENDING_B_USURPER",
+        "fps": 30,
+        "frames": 488,
+        "samples": 717360,
+        "durationSec": 16.2667,
+        "zoneBed": "SANCTUARY_GOLDEN",
+        "scoreMode": "awakening_swell",
+        "hasDialogue": true,
+        "voicePlacements": [
+          {
+            "voId": "vo_18_raidriar_victor_spoils",
+            "beatWindowSec": [
+              2.9,
+              9.77
+            ],
+            "placedSec": 2.7474,
+            "firstVoicedSec": 2.845,
+            "endSec": 8.9174,
+            "durationSec": 6.17,
+            "activeRmsDbfs": -15.24,
+            "linePeak": 0.8281
+          }
+        ],
+        "foleyEvents": [
+          {
+            "label": "usurper_plunge_whoosh",
+            "cue": "slash_whoosh",
+            "targetSec": 0.55,
+            "align": "onset",
+            "placedStartSec": 0.549,
+            "transientAtSec": 0.55,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0976,
+              "syllabicModRatio": 0.1896,
+              "glottalPeak": 0.3464,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "raidriar_impale_hit",
+            "cue": "impale_stab",
+            "targetSec": 1.595,
+            "align": "peak",
+            "placedStartSec": 0.9799,
+            "transientAtSec": 1.595,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0351,
+              "syllabicModRatio": 0.3801,
+              "glottalPeak": 0.2521,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "raidriar_qip_shockwave",
+            "cue": "qip_burst_discharge",
+            "targetSec": 1.624,
+            "align": "peak",
+            "placedStartSec": 1.331,
+            "transientAtSec": 1.624,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.2882,
+              "glottalPeak": 0.2468,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "dying_king_brace_jcut",
+            "cue": "armor_brace_kneel",
+            "targetSec": 2.69,
+            "align": "onset",
+            "placedStartSec": 2.6888,
+            "transientAtSec": 2.69,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1809,
+              "glottalPeak": 0.2506,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "pedestal_walk_jcut",
+            "cue": "boots_step_pair",
+            "targetSec": 9.56,
+            "align": "onset",
+            "placedStartSec": 9.5574,
+            "transientAtSec": 9.56,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1962,
+              "glottalPeak": 0.196,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "console_blade_slot",
+            "cue": "hilt_lock",
+            "targetSec": 9.82,
+            "align": "peak",
+            "placedStartSec": 9.753,
+            "transientAtSec": 9.82,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1818,
+              "glottalPeak": 0.3295,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "beacons_qip_awaken",
+            "cue": "qip_surge_charge",
+            "targetSec": 10.29,
+            "align": "peak",
+            "placedStartSec": 10.1864,
+            "transientAtSec": 10.29,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0312,
+              "syllabicModRatio": 0.071,
+              "glottalPeak": 0.2846,
+              "syllablePeaks": 2
+            }
+          },
+          {
+            "label": "beacons_holo_resonance",
+            "cue": "holo_resonance_tail",
+            "targetSec": 11.6,
+            "align": "onset",
+            "placedStartSec": 11.5214,
+            "transientAtSec": 11.6,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.323,
+              "glottalPeak": 0.3158,
+              "syllablePeaks": 3
+            }
+          },
+          {
+            "label": "orbital_beacon_rumble",
+            "cue": "thunder_rumble",
+            "targetSec": 13.2,
+            "align": "onset",
+            "placedStartSec": 13.1983,
+            "transientAtSec": 13.2,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0161,
+              "syllabicModRatio": 0.3586,
+              "glottalPeak": 0.2472,
+              "syllablePeaks": 1
+            }
+          }
+        ],
+        "flashThunderPairs": [],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Lightning_flashes_behind_obsidia__e151359b.mp4",
+            "window": [
+              1.35,
+              3.85
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0098,
+              "syllabicModRatio": 0.26,
+              "glottalPeak": 0.2776,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "source": "Rain_falls_on_empty_stairs_2604455e.mp4",
+            "window": [
+              0.08,
+              3.78
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.3674,
+              "glottalPeak": 0.2744,
+              "syllablePeaks": 0
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.4623,
+          "syllabicModRatio": 0.4481,
+          "glottalPeak": 0.5491,
+          "syllablePeaks": 4
+        },
+        "voiceActiveRmsDbfs": -15.2,
+        "foleyBaseRmsDbfs": -21.0,
+        "scoreUnduckedRmsDbfs": -20.9,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_06_ENDING_B_USURPER.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_06_ENDING_B_USURPER.m4a",
+        "wavSamples": 717360,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -17.08,
+        "m4aLinearScale": 0.94329,
+        "m4aPostAacPeakAfconvert": 0.743653,
+        "m4aPostAacPeakFfmpeg": 0.743962,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 16.2667,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:43:11-0700"
+    },
+    "scene_SCENE_07A_OBELISK_ACTIVATE": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_07A_OBELISK_ACTIVATE.wav": "83240afefe7681d46b5ddb7d22a80668f5d93607896a70e836494eda25b0e4bb",
+        "public/assets/audio/cutscenes/SCENE_07A_OBELISK_ACTIVATE.m4a": "aa73bc3409a75750bf04f63a09122f94f679c312f594877215ac8c0f2d44434b"
+      },
+      "details": {
+        "sceneId": "SCENE_07A_OBELISK_ACTIVATE",
+        "fps": 30,
+        "frames": 150,
+        "samples": 220500,
+        "durationSec": 5.0,
+        "zoneBed": "DUNGEON_STONE",
+        "scoreMode": "gothic",
+        "hasDialogue": false,
+        "voicePlacements": [],
+        "foleyEvents": [
+          {
+            "label": "plinth_approach_boots",
+            "cue": "boots_step_pair",
+            "targetSec": 0.32,
+            "align": "onset",
+            "placedStartSec": 0.3174,
+            "transientAtSec": 0.32,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1962,
+              "glottalPeak": 0.196,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "raise_infinity_blade",
+            "cue": "sword_raise_shift",
+            "targetSec": 1.02,
+            "align": "onset",
+            "placedStartSec": 1.019,
+            "transientAtSec": 1.02,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5911,
+              "glottalPeak": 0.2796,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "obelisk_slot_lock",
+            "cue": "hilt_lock",
+            "targetSec": 1.55,
+            "align": "peak",
+            "placedStartSec": 1.483,
+            "transientAtSec": 1.55,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1818,
+              "glottalPeak": 0.3295,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "obelisk_qip_eruption",
+            "cue": "qip_burst_discharge",
+            "targetSec": 1.568,
+            "align": "peak",
+            "placedStartSec": 1.2751,
+            "transientAtSec": 1.568,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.2882,
+              "glottalPeak": 0.2468,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "obelisk_shockwave",
+            "cue": "cathedral_shock",
+            "targetSec": 1.596,
+            "align": "peak",
+            "placedStartSec": 1.1224,
+            "transientAtSec": 1.596,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0145,
+              "syllabicModRatio": 0.2314,
+              "glottalPeak": 0.2591,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "conduit_surge_jcut",
+            "cue": "qip_surge_charge",
+            "targetSec": 2.59,
+            "align": "onset",
+            "placedStartSec": 2.5408,
+            "transientAtSec": 2.59,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0312,
+              "syllabicModRatio": 0.071,
+              "glottalPeak": 0.2846,
+              "syllablePeaks": 2
+            }
+          },
+          {
+            "label": "soul_seals_unseal_doors",
+            "cue": "stone_doors_heavy",
+            "targetSec": 3.15,
+            "align": "onset",
+            "placedStartSec": 3.1455,
+            "transientAtSec": 3.15,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0102,
+              "syllabicModRatio": 0.2604,
+              "glottalPeak": 0.2494,
+              "syllablePeaks": 1
+            }
+          }
+        ],
+        "flashThunderPairs": [],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Knight_steps_inside_castle_637cf4b3.mp4",
+            "window": [
+              1.38,
+              3.82
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.1525,
+              "syllabicModRatio": 0.2915,
+              "glottalPeak": 0.4249,
+              "syllablePeaks": 4
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.4623,
+          "syllabicModRatio": 0.4481,
+          "glottalPeak": 0.5491,
+          "syllablePeaks": 4
+        },
+        "voiceActiveRmsDbfs": null,
+        "foleyBaseRmsDbfs": -19.5,
+        "scoreUnduckedRmsDbfs": -20.5,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_07A_OBELISK_ACTIVATE.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_07A_OBELISK_ACTIVATE.m4a",
+        "wavSamples": 220500,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -18.01,
+        "m4aLinearScale": 1.0,
+        "m4aPostAacPeakAfconvert": 0.805999,
+        "m4aPostAacPeakFfmpeg": 0.819743,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 5.0,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:43:11-0700"
+    },
+    "scene_SCENE_07B_KUERO_INTRO": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_07B_KUERO_INTRO.wav": "9a21e92a9018bd746c1d1e2f4479f5b127c019548ae4240e73e85bbe992202ce",
+        "public/assets/audio/cutscenes/SCENE_07B_KUERO_INTRO.m4a": "c661086d8f6778c9f3f1dd5d4137218ae8f5f91f79e6631315c8b41bc5258abb"
+      },
+      "details": {
+        "sceneId": "SCENE_07B_KUERO_INTRO",
+        "fps": 30,
+        "frames": 136,
+        "samples": 199920,
+        "durationSec": 4.5333,
+        "zoneBed": "DUNGEON_STONE",
+        "scoreMode": "boss",
+        "hasDialogue": true,
+        "voicePlacements": [
+          {
+            "voId": "vo_19_kuero_warcry",
+            "beatWindowSec": [
+              1.4,
+              4.5333
+            ],
+            "placedSec": 1.2931,
+            "firstVoicedSec": 1.345,
+            "endSec": 3.7303,
+            "durationSec": 2.4372,
+            "activeRmsDbfs": -14.52,
+            "linePeak": 0.767
+          }
+        ],
+        "foleyEvents": [
+          {
+            "label": "first_seal_qip_shatter",
+            "cue": "qip_seal_shatter",
+            "targetSec": 0.49,
+            "align": "peak",
+            "placedStartSec": 0.0,
+            "transientAtSec": 0.49,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0179,
+              "syllabicModRatio": 0.373,
+              "glottalPeak": 0.2703,
+              "syllablePeaks": 2
+            }
+          },
+          {
+            "label": "first_seal_shockwave",
+            "cue": "cathedral_shock",
+            "targetSec": 0.504,
+            "align": "peak",
+            "placedStartSec": 0.0304,
+            "transientAtSec": 0.504,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0145,
+              "syllabicModRatio": 0.2314,
+              "glottalPeak": 0.2591,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "kuero_twin_draw_jcut",
+            "cue": "sword_draw_shing",
+            "targetSec": 1.19,
+            "align": "onset",
+            "placedStartSec": 1.1768,
+            "transientAtSec": 1.19,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.536,
+              "glottalPeak": 0.2928,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "kuero_katana_cross",
+            "cue": "blade_clash_twin",
+            "targetSec": 1.42,
+            "align": "peak",
+            "placedStartSec": 1.2129,
+            "transientAtSec": 1.42,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.3296,
+              "glottalPeak": 0.2833,
+              "syllablePeaks": 1
+            }
+          }
+        ],
+        "flashThunderPairs": [],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Knight_steps_inside_castle_637cf4b3.mp4",
+            "window": [
+              1.38,
+              3.82
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.1525,
+              "syllabicModRatio": 0.2915,
+              "glottalPeak": 0.4249,
+              "syllablePeaks": 4
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.019,
+          "syllabicModRatio": 0.1593,
+          "glottalPeak": 0.2915,
+          "syllablePeaks": 7
+        },
+        "voiceActiveRmsDbfs": -14.52,
+        "foleyBaseRmsDbfs": -21.0,
+        "scoreUnduckedRmsDbfs": -22.0,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_07B_KUERO_INTRO.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_07B_KUERO_INTRO.m4a",
+        "wavSamples": 199920,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -15.96,
+        "m4aLinearScale": 1.0,
+        "m4aPostAacPeakAfconvert": 0.826151,
+        "m4aPostAacPeakFfmpeg": 0.826151,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 4.5333,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:43:16-0700"
+    },
+    "scene_SCENE_07C_GORTOEL_INTRO": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_07C_GORTOEL_INTRO.wav": "00952227cfc990c6e8b5bc37bf4cd81beec042f7f8810b02ffaee0f0d7f50ccb",
+        "public/assets/audio/cutscenes/SCENE_07C_GORTOEL_INTRO.m4a": "fff8a6a8493400b315e25a2142a3bf7293930c8b9c11422c68f0fbcded52bda2"
+      },
+      "details": {
+        "sceneId": "SCENE_07C_GORTOEL_INTRO",
+        "fps": 30,
+        "frames": 149,
+        "samples": 219030,
+        "durationSec": 4.9667,
+        "zoneBed": "DUNGEON_STONE",
+        "scoreMode": "boss",
+        "hasDialogue": true,
+        "voicePlacements": [
+          {
+            "voId": "vo_20_gortoel_roar",
+            "beatWindowSec": [
+              1.5,
+              4.9667
+            ],
+            "placedSec": 1.4413,
+            "firstVoicedSec": 1.445,
+            "endSec": 4.2083,
+            "durationSec": 2.767,
+            "activeRmsDbfs": -14.57,
+            "linePeak": 0.775
+          }
+        ],
+        "foleyEvents": [
+          {
+            "label": "shackle_chains_snap",
+            "cue": "chain_metallic_snap",
+            "targetSec": 0.72,
+            "align": "peak",
+            "placedStartSec": 0.6322,
+            "transientAtSec": 0.72,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1053,
+              "glottalPeak": 0.2373,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "qip_chain_shatter",
+            "cue": "qip_seal_shatter",
+            "targetSec": 0.725,
+            "align": "peak",
+            "placedStartSec": 0.0,
+            "transientAtSec": 0.725,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0179,
+              "syllabicModRatio": 0.373,
+              "glottalPeak": 0.2703,
+              "syllablePeaks": 2
+            }
+          },
+          {
+            "label": "colossus_wrench_jcut",
+            "cue": "armor_brace_kneel",
+            "targetSec": 1.29,
+            "align": "onset",
+            "placedStartSec": 1.2888,
+            "transientAtSec": 1.29,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1809,
+              "glottalPeak": 0.2506,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "colossus_ground_stomp",
+            "cue": "heavy_stomp_impact",
+            "targetSec": 2.957,
+            "align": "peak",
+            "placedStartSec": 2.7644,
+            "transientAtSec": 2.957,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.026,
+              "syllabicModRatio": 0.1708,
+              "glottalPeak": 0.2688,
+              "syllablePeaks": 0
+            }
+          }
+        ],
+        "flashThunderPairs": [],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Knight_steps_inside_castle_637cf4b3.mp4",
+            "window": [
+              1.38,
+              3.82
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.1525,
+              "syllabicModRatio": 0.2915,
+              "glottalPeak": 0.4249,
+              "syllablePeaks": 4
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.019,
+          "syllabicModRatio": 0.1593,
+          "glottalPeak": 0.2915,
+          "syllablePeaks": 7
+        },
+        "voiceActiveRmsDbfs": -14.65,
+        "foleyBaseRmsDbfs": -21.0,
+        "scoreUnduckedRmsDbfs": -22.0,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_07C_GORTOEL_INTRO.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_07C_GORTOEL_INTRO.m4a",
+        "wavSamples": 219030,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -15.98,
+        "m4aLinearScale": 1.0,
+        "m4aPostAacPeakAfconvert": 0.790707,
+        "m4aPostAacPeakFfmpeg": 0.790707,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 4.9667,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:43:22-0700"
+    },
+    "scene_SCENE_07D_EALOSEUM": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_07D_EALOSEUM.wav": "75df3d570b608321734b3cadced90b4230478979b73f9044f322dc1b68d53a27",
+        "public/assets/audio/cutscenes/SCENE_07D_EALOSEUM.m4a": "66cd664bc1c433b1d4738380ca8270ee66159ac327751717a14b7d5d2787717e"
+      },
+      "details": {
+        "sceneId": "SCENE_07D_EALOSEUM",
+        "fps": 30,
+        "frames": 475,
+        "samples": 698250,
+        "durationSec": 15.8333,
+        "zoneBed": "DUNGEON_STONE",
+        "scoreMode": "hybrid_boss",
+        "hasDialogue": true,
+        "voicePlacements": [
+          {
+            "voId": "vo_21_ealoseum_found_a_way",
+            "beatWindowSec": [
+              0.0,
+              3.56
+            ],
+            "placedSec": 0.05,
+            "firstVoicedSec": 0.1319,
+            "endSec": 2.9077,
+            "durationSec": 2.8577,
+            "activeRmsDbfs": -14.56,
+            "linePeak": 0.769
+          },
+          {
+            "voId": "vo_22_siris_who_imprisoned",
+            "beatWindowSec": [
+              3.56,
+              7.17
+            ],
+            "placedSec": 3.4057,
+            "firstVoicedSec": 3.505,
+            "endSec": 6.3157,
+            "durationSec": 2.91,
+            "activeRmsDbfs": -14.5,
+            "linePeak": 0.7603
+          },
+          {
+            "voId": "vo_23_ealoseum_puppet_truly_die",
+            "beatWindowSec": [
+              7.17,
+              15.8333
+            ],
+            "placedSec": 7.0702,
+            "firstVoicedSec": 7.115,
+            "endSec": 15.0332,
+            "durationSec": 7.963,
+            "activeRmsDbfs": -14.5,
+            "linePeak": 0.7634
+          }
+        ],
+        "foleyEvents": [
+          {
+            "label": "ealoseum_cell_step",
+            "cue": "sovereign_step",
+            "targetSec": 0.24,
+            "align": "onset",
+            "placedStartSec": 0.2381,
+            "transientAtSec": 0.24,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5932,
+              "glottalPeak": 0.2079,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "siris_guard_step_jcut",
+            "cue": "boots_step_pair",
+            "targetSec": 3.35,
+            "align": "onset",
+            "placedStartSec": 3.3474,
+            "transientAtSec": 3.35,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1962,
+              "glottalPeak": 0.196,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "ealoseum_advance_jcut",
+            "cue": "sovereign_step",
+            "targetSec": 6.96,
+            "align": "onset",
+            "placedStartSec": 6.9581,
+            "transientAtSec": 6.96,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5932,
+              "glottalPeak": 0.2079,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "ealoseum_dual_draw",
+            "cue": "sword_draw_shing",
+            "targetSec": 12.539,
+            "align": "peak",
+            "placedStartSec": 12.35,
+            "transientAtSec": 12.539,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.536,
+              "glottalPeak": 0.2928,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "ealoseum_qip_flare",
+            "cue": "qip_surge_charge",
+            "targetSec": 12.545,
+            "align": "peak",
+            "placedStartSec": 12.4414,
+            "transientAtSec": 12.545,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0312,
+              "syllabicModRatio": 0.071,
+              "glottalPeak": 0.2846,
+              "syllablePeaks": 2
+            }
+          }
+        ],
+        "flashThunderPairs": [],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Knight_steps_inside_castle_637cf4b3.mp4",
+            "window": [
+              1.38,
+              3.82
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.1525,
+              "syllabicModRatio": 0.2915,
+              "glottalPeak": 0.4249,
+              "syllablePeaks": 4
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.2331,
+          "syllabicModRatio": 0.3797,
+          "glottalPeak": 0.4179,
+          "syllablePeaks": 9
+        },
+        "voiceActiveRmsDbfs": -14.56,
+        "foleyBaseRmsDbfs": -21.0,
+        "scoreUnduckedRmsDbfs": -22.0,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_07D_EALOSEUM.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_07D_EALOSEUM.m4a",
+        "wavSamples": 698250,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -15.47,
+        "m4aLinearScale": 1.0,
+        "m4aPostAacPeakAfconvert": 0.793241,
+        "m4aPostAacPeakFfmpeg": 0.793241,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 15.8333,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:43:42-0700"
+    },
+    "scene_SCENE_08A_ZEROMECH_INTRO": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_08A_ZEROMECH_INTRO.wav": "6658358b86905b27aca4c443e38af0581c45ba9a3924d91d0b83aeaf086c4ccc",
+        "public/assets/audio/cutscenes/SCENE_08A_ZEROMECH_INTRO.m4a": "a1a3edcd8dc3b395adc31d71d30689052d559e66c836fa7668fefcbad55c5433"
+      },
+      "details": {
+        "sceneId": "SCENE_08A_ZEROMECH_INTRO",
+        "fps": 30,
+        "frames": 165,
+        "samples": 242550,
+        "durationSec": 5.5,
+        "zoneBed": "REBIRTH_LAB",
+        "scoreMode": "boss",
+        "hasDialogue": true,
+        "voicePlacements": [
+          {
+            "voId": "vo_24_zeromech_engage",
+            "beatWindowSec": [
+              1.5,
+              5.5
+            ],
+            "placedSec": 1.3727,
+            "firstVoicedSec": 1.445,
+            "endSec": 4.6855,
+            "durationSec": 3.3128,
+            "activeRmsDbfs": -14.55,
+            "linePeak": 0.7695
+          }
+        ],
+        "foleyEvents": [
+          {
+            "label": "mech_reactor_boot",
+            "cue": "qip_surge_charge",
+            "targetSec": 0.375,
+            "align": "peak",
+            "placedStartSec": 0.2714,
+            "transientAtSec": 0.375,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0312,
+              "syllabicModRatio": 0.071,
+              "glottalPeak": 0.2846,
+              "syllablePeaks": 2
+            }
+          },
+          {
+            "label": "chassis_hydraulic_lock",
+            "cue": "shield_bash_crush",
+            "targetSec": 0.95,
+            "align": "peak",
+            "placedStartSec": 0.8647,
+            "transientAtSec": 0.95,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5373,
+              "glottalPeak": 0.2104,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "servo_weapon_arm_jcut",
+            "cue": "chain_metallic_snap",
+            "targetSec": 1.29,
+            "align": "onset",
+            "placedStartSec": 1.2844,
+            "transientAtSec": 1.29,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1053,
+              "glottalPeak": 0.2373,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "mech_heavy_stomp",
+            "cue": "heavy_stomp_impact",
+            "targetSec": 3.585,
+            "align": "peak",
+            "placedStartSec": 3.3924,
+            "transientAtSec": 3.585,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.026,
+              "syllabicModRatio": 0.1708,
+              "glottalPeak": 0.2688,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "mech_stomp_shockwave",
+            "cue": "cathedral_shock",
+            "targetSec": 3.59,
+            "align": "peak",
+            "placedStartSec": 3.1164,
+            "transientAtSec": 3.59,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0145,
+              "syllabicModRatio": 0.2314,
+              "glottalPeak": 0.2591,
+              "syllablePeaks": 0
+            }
+          }
+        ],
+        "flashThunderPairs": [],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Creating_sound_effects_for_sword_6bb3cdf4.mp4",
+            "window": [
+              6.48,
+              7.9
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.323,
+              "glottalPeak": 0.3157,
+              "syllablePeaks": 3
+            }
+          },
+          {
+            "source": "Knight_steps_inside_castle_637cf4b3.mp4",
+            "window": [
+              1.38,
+              3.82
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.1525,
+              "syllabicModRatio": 0.2915,
+              "glottalPeak": 0.4249,
+              "syllablePeaks": 4
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.019,
+          "syllabicModRatio": 0.1593,
+          "glottalPeak": 0.2915,
+          "syllablePeaks": 7
+        },
+        "voiceActiveRmsDbfs": -14.71,
+        "foleyBaseRmsDbfs": -21.0,
+        "scoreUnduckedRmsDbfs": -22.0,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_08A_ZEROMECH_INTRO.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_08A_ZEROMECH_INTRO.m4a",
+        "wavSamples": 242550,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -16.47,
+        "m4aLinearScale": 1.0,
+        "m4aPostAacPeakAfconvert": 0.78123,
+        "m4aPostAacPeakFfmpeg": 0.781051,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 5.5,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:43:49-0700"
+    },
+    "scene_SCENE_08B_ARCHARIN_REVEAL": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_08B_ARCHARIN_REVEAL.wav": "f3dd7211b61ab08f3215f9ea5387138c60e0de3649f56e177ca7aad31660bf3b",
+        "public/assets/audio/cutscenes/SCENE_08B_ARCHARIN_REVEAL.m4a": "28372f86fe909c8cb9071891212ed327d06ec9d9456dd610feee977fca3b86fe"
+      },
+      "details": {
+        "sceneId": "SCENE_08B_ARCHARIN_REVEAL",
+        "fps": 30,
+        "frames": 1140,
+        "samples": 1675800,
+        "durationSec": 38.0,
+        "zoneBed": "REBIRTH_LAB",
+        "scoreMode": "hybrid_boss",
+        "hasDialogue": true,
+        "voicePlacements": [
+          {
+            "voId": "vo_25_archarin_bloodline_strong",
+            "beatWindowSec": [
+              2.8,
+              8.13
+            ],
+            "placedSec": 2.6683,
+            "firstVoicedSec": 2.745,
+            "endSec": 7.2648,
+            "durationSec": 4.5965,
+            "activeRmsDbfs": -14.52,
+            "linePeak": 0.7652
+          },
+          {
+            "voId": "vo_26_siris_wha_who",
+            "beatWindowSec": [
+              8.13,
+              11.33
+            ],
+            "placedSec": 7.965,
+            "firstVoicedSec": 8.0935,
+            "endSec": 10.465,
+            "durationSec": 2.5,
+            "activeRmsDbfs": -14.8,
+            "linePeak": 0.7719
+          },
+          {
+            "voId": "vo_27_archarin_our_kin_served",
+            "beatWindowSec": [
+              11.33,
+              17.72
+            ],
+            "placedSec": 11.165,
+            "firstVoicedSec": 11.4865,
+            "endSec": 16.8503,
+            "durationSec": 5.6853,
+            "activeRmsDbfs": -14.58,
+            "linePeak": 0.7737
+          },
+          {
+            "voId": "vo_28_siris_who_are_you_shout",
+            "beatWindowSec": [
+              17.72,
+              19.67
+            ],
+            "placedSec": 17.555,
+            "firstVoicedSec": 17.7577,
+            "endSec": 18.805,
+            "durationSec": 1.25,
+            "activeRmsDbfs": -14.5,
+            "linePeak": 0.5287
+          },
+          {
+            "voId": "vo_29_archarin_chose_to_serve",
+            "beatWindowSec": [
+              19.67,
+              28.44
+            ],
+            "placedSec": 19.5575,
+            "firstVoicedSec": 19.615,
+            "endSec": 27.6498,
+            "durationSec": 8.0923,
+            "activeRmsDbfs": -14.53,
+            "linePeak": 0.7669
+          },
+          {
+            "voId": "vo_30_siris_god_king_dead",
+            "beatWindowSec": [
+              28.44,
+              33.33
+            ],
+            "placedSec": 28.275,
+            "firstVoicedSec": 28.3862,
+            "endSec": 32.465,
+            "durationSec": 4.19,
+            "activeRmsDbfs": -14.5,
+            "linePeak": 0.7487
+          },
+          {
+            "voId": "vo_31_archarin_blind_fool",
+            "beatWindowSec": [
+              33.33,
+              38.0
+            ],
+            "placedSec": 33.2002,
+            "firstVoicedSec": 33.275,
+            "endSec": 37.0868,
+            "durationSec": 3.8866,
+            "activeRmsDbfs": -14.52,
+            "linePeak": 0.7669
+          }
+        ],
+        "foleyEvents": [
+          {
+            "label": "mech_core_collapse",
+            "cue": "qip_burst_discharge",
+            "targetSec": 0.336,
+            "align": "peak",
+            "placedStartSec": 0.0431,
+            "transientAtSec": 0.336,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.2882,
+              "glottalPeak": 0.2468,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "mech_wreck_thud",
+            "cue": "body_collapse_thud",
+            "targetSec": 0.88,
+            "align": "peak",
+            "placedStartSec": 0.8687,
+            "transientAtSec": 0.88,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1398,
+              "glottalPeak": 0.2139,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "cryo_pod_unseal",
+            "cue": "stone_doors_heavy",
+            "targetSec": 1.45,
+            "align": "onset",
+            "placedStartSec": 1.4455,
+            "transientAtSec": 1.45,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0102,
+              "syllabicModRatio": 0.2604,
+              "glottalPeak": 0.2494,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "archarin_emerge_jcut",
+            "cue": "sovereign_step",
+            "targetSec": 2.59,
+            "align": "onset",
+            "placedStartSec": 2.5881,
+            "transientAtSec": 2.59,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5932,
+              "glottalPeak": 0.2079,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "siris_recoil_jcut",
+            "cue": "armor_brace_kneel",
+            "targetSec": 7.92,
+            "align": "onset",
+            "placedStartSec": 7.9188,
+            "transientAtSec": 7.92,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1809,
+              "glottalPeak": 0.2506,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "archarin_pace_jcut",
+            "cue": "boots_step_pair",
+            "targetSec": 11.12,
+            "align": "onset",
+            "placedStartSec": 11.1174,
+            "transientAtSec": 11.12,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1962,
+              "glottalPeak": 0.196,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "siris_grip_hilt_jcut",
+            "cue": "sword_raise_shift",
+            "targetSec": 17.51,
+            "align": "onset",
+            "placedStartSec": 17.509,
+            "transientAtSec": 17.51,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5911,
+              "glottalPeak": 0.2796,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "archarin_turn_jcut",
+            "cue": "sovereign_step",
+            "targetSec": 19.46,
+            "align": "onset",
+            "placedStartSec": 19.4581,
+            "transientAtSec": 19.46,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5932,
+              "glottalPeak": 0.2079,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "archarin_scissor_clash",
+            "cue": "blade_clash_twin",
+            "targetSec": 21.249,
+            "align": "peak",
+            "placedStartSec": 21.0419,
+            "transientAtSec": 21.249,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.3296,
+              "glottalPeak": 0.2833,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "archarin_scissor_shing",
+            "cue": "sword_draw_shing",
+            "targetSec": 21.255,
+            "align": "onset",
+            "placedStartSec": 21.2418,
+            "transientAtSec": 21.255,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.536,
+              "glottalPeak": 0.2928,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "siris_step_forward_jcut",
+            "cue": "boots_step_pair",
+            "targetSec": 28.23,
+            "align": "onset",
+            "placedStartSec": 28.2274,
+            "transientAtSec": 28.23,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1962,
+              "glottalPeak": 0.196,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "archarin_guard_jcut",
+            "cue": "sword_raise_shift",
+            "targetSec": 33.12,
+            "align": "onset",
+            "placedStartSec": 33.119,
+            "transientAtSec": 33.12,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5911,
+              "glottalPeak": 0.2796,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "final_duel_lunge_jcut",
+            "cue": "slash_whoosh",
+            "targetSec": 37.35,
+            "align": "onset",
+            "placedStartSec": 37.349,
+            "transientAtSec": 37.35,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0976,
+              "syllabicModRatio": 0.1896,
+              "glottalPeak": 0.3464,
+              "syllablePeaks": 0
+            }
+          }
+        ],
+        "flashThunderPairs": [],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Creating_sound_effects_for_sword_6bb3cdf4.mp4",
+            "window": [
+              6.48,
+              7.9
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.323,
+              "glottalPeak": 0.3157,
+              "syllablePeaks": 3
+            }
+          },
+          {
+            "source": "Knight_steps_inside_castle_637cf4b3.mp4",
+            "window": [
+              1.38,
+              3.82
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.1525,
+              "syllabicModRatio": 0.2915,
+              "glottalPeak": 0.4249,
+              "syllablePeaks": 4
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.2331,
+          "syllabicModRatio": 0.3797,
+          "glottalPeak": 0.4179,
+          "syllablePeaks": 9
+        },
+        "voiceActiveRmsDbfs": -14.55,
+        "foleyBaseRmsDbfs": -21.0,
+        "scoreUnduckedRmsDbfs": -22.0,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_08B_ARCHARIN_REVEAL.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_08B_ARCHARIN_REVEAL.m4a",
+        "wavSamples": 1675800,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -15.59,
+        "m4aLinearScale": 1.0,
+        "m4aPostAacPeakAfconvert": 0.793501,
+        "m4aPostAacPeakFfmpeg": 0.795284,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 38.0,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:44:34-0700"
+    },
+    "scene_SCENE_08C_EARTH_MOON_HOLOGRAM": {
+      "gatePassed": true,
+      "outputs": {
+        "build/forge_raw/phase_b_audio_masters/SCENE_08C_EARTH_MOON_HOLOGRAM.wav": "40d71483efd3dee25f18e91bdb41ea7bd44f9c6e2161081169685e0d16998b64",
+        "public/assets/audio/cutscenes/SCENE_08C_EARTH_MOON_HOLOGRAM.m4a": "bd457e95fa9416da148f9b202820618bc0b825655a2ba8cc24158467222d84d2"
+      },
+      "details": {
+        "sceneId": "SCENE_08C_EARTH_MOON_HOLOGRAM",
+        "fps": 30,
+        "frames": 520,
+        "samples": 764400,
+        "durationSec": 17.3333,
+        "zoneBed": "REBIRTH_AWAKENING",
+        "scoreMode": "awakening_swell",
+        "hasDialogue": true,
+        "voicePlacements": [
+          {
+            "voId": "vo_32_archarin_master_avenge",
+            "beatWindowSec": [
+              2.6,
+              6.99
+            ],
+            "placedSec": 2.5146,
+            "firstVoicedSec": 2.545,
+            "endSec": 6.2287,
+            "durationSec": 3.714,
+            "activeRmsDbfs": -14.54,
+            "linePeak": 0.77
+          },
+          {
+            "voId": "vo_33_siris_ill_be_waiting",
+            "beatWindowSec": [
+              6.99,
+              9.82
+            ],
+            "placedSec": 6.9002,
+            "firstVoicedSec": 6.935,
+            "endSec": 9.0302,
+            "durationSec": 2.13,
+            "activeRmsDbfs": -14.73,
+            "linePeak": 0.7907
+          }
+        ],
+        "foleyEvents": [
+          {
+            "label": "awakening_impale_stab",
+            "cue": "impale_stab",
+            "targetSec": 1.404,
+            "align": "peak",
+            "placedStartSec": 0.7889,
+            "transientAtSec": 1.404,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0351,
+              "syllabicModRatio": 0.3801,
+              "glottalPeak": 0.2521,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "awakening_qip_shockwave",
+            "cue": "qip_burst_discharge",
+            "targetSec": 1.43,
+            "align": "peak",
+            "placedStartSec": 1.1371,
+            "transientAtSec": 1.43,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.2882,
+              "glottalPeak": 0.2468,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "archarin_fall_jcut",
+            "cue": "body_collapse_thud",
+            "targetSec": 2.39,
+            "align": "onset",
+            "placedStartSec": 2.3872,
+            "transientAtSec": 2.39,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1398,
+              "glottalPeak": 0.2139,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "siris_stand_jcut",
+            "cue": "boots_step_pair",
+            "targetSec": 6.78,
+            "align": "onset",
+            "placedStartSec": 6.7774,
+            "transientAtSec": 6.78,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1962,
+              "glottalPeak": 0.196,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "siris_prepare_blade",
+            "cue": "sword_raise_shift",
+            "targetSec": 9.35,
+            "align": "onset",
+            "placedStartSec": 9.349,
+            "transientAtSec": 9.35,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5911,
+              "glottalPeak": 0.2796,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "console_walk_jcut",
+            "cue": "sovereign_step",
+            "targetSec": 9.61,
+            "align": "onset",
+            "placedStartSec": 9.6081,
+            "transientAtSec": 9.61,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.5932,
+              "glottalPeak": 0.2079,
+              "syllablePeaks": 0
+            }
+          },
+          {
+            "label": "rebirth_console_blade_lock",
+            "cue": "hilt_lock",
+            "targetSec": 9.85,
+            "align": "peak",
+            "placedStartSec": 9.783,
+            "transientAtSec": 9.85,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.1818,
+              "glottalPeak": 0.3295,
+              "syllablePeaks": 1
+            }
+          },
+          {
+            "label": "earth_moon_holo_ignite",
+            "cue": "qip_surge_charge",
+            "targetSec": 10.195,
+            "align": "peak",
+            "placedStartSec": 10.0914,
+            "transientAtSec": 10.195,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0312,
+              "syllabicModRatio": 0.071,
+              "glottalPeak": 0.2846,
+              "syllablePeaks": 2
+            }
+          },
+          {
+            "label": "orbital_holo_hum_1",
+            "cue": "holo_resonance_tail",
+            "targetSec": 11.4,
+            "align": "onset",
+            "placedStartSec": 11.3214,
+            "transientAtSec": 11.4,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.323,
+              "glottalPeak": 0.3158,
+              "syllablePeaks": 3
+            }
+          },
+          {
+            "label": "orbital_holo_hum_2",
+            "cue": "holo_resonance_tail",
+            "targetSec": 13.4,
+            "align": "onset",
+            "placedStartSec": 13.3214,
+            "transientAtSec": 13.4,
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.323,
+              "glottalPeak": 0.3158,
+              "syllablePeaks": 3
+            }
+          }
+        ],
+        "flashThunderPairs": [],
+        "bedSpeechBleedChecks": [
+          {
+            "source": "Creating_sound_effects_for_sword_6bb3cdf4.mp4",
+            "window": [
+              6.48,
+              7.9
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0,
+              "syllabicModRatio": 0.323,
+              "glottalPeak": 0.3157,
+              "syllablePeaks": 3
+            }
+          },
+          {
+            "source": "Lightning_flashes_behind_obsidia__e151359b.mp4",
+            "window": [
+              1.35,
+              3.85
+            ],
+            "speechBleed": {
+              "hasSpeechBleed": false,
+              "voicedFrameRatio": 0.0098,
+              "syllabicModRatio": 0.26,
+              "glottalPeak": 0.2776,
+              "syllablePeaks": 1
+            }
+          }
+        ],
+        "scoreSpeechBleed": {
+          "hasSpeechBleed": false,
+          "voicedFrameRatio": 0.4623,
+          "syllabicModRatio": 0.4481,
+          "glottalPeak": 0.5491,
+          "syllablePeaks": 4
+        },
+        "voiceActiveRmsDbfs": -14.55,
+        "foleyBaseRmsDbfs": -21.0,
+        "scoreUnduckedRmsDbfs": -20.77,
+        "purity": {
+          "oscillators": 0,
+          "waveShapers": 0,
+          "hardClip": 0,
+          "syntheticReverb": 0,
+          "rawVeoSpeechBleed": 0
+        },
+        "wav": "build/forge_raw/phase_b_audio_masters/SCENE_08C_EARTH_MOON_HOLOGRAM.wav",
+        "m4a": "public/assets/audio/cutscenes/SCENE_08C_EARTH_MOON_HOLOGRAM.m4a",
+        "wavSamples": 764400,
+        "wavPeak": 0.77502,
+        "masterRmsDbfs": -17.21,
+        "m4aLinearScale": 0.90427,
+        "m4aPostAacPeakAfconvert": 0.771049,
+        "m4aPostAacPeakFfmpeg": 0.772937,
+        "m4aClippedSamples": 0,
+        "m4aDecodedDurationSec": 17.3333,
+        "m4aFaststart": true,
+        "gateB1": {
+          "passed": true,
+          "failures": []
+        }
+      },
+      "completedAt": "2026-12-03T00:44:51-0700"
+    }
+  },
+  "updatedAt": "2026-12-03T00:45:39-0700",
+  "gateB1": {
+    "passed": true,
+    "checkedAt": "2026-12-03T00:45:39-0700",
+    "vo06DistinctFromVo19": true,
+    "maxPostAacPeak": 0.826151,
+    "totalVerifiedFiles": 33,
+    "missingSteps": []
+  },
+  "status": "done"
+}

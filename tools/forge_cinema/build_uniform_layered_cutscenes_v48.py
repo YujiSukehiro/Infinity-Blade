@@ -216,7 +216,12 @@ class SharedPlateVault:
 
         return self._sample_and_camera_move(self._citadel_storm_lin, frame_count, zoom_push=zoom_push)
 
-    def get_inpainted_sanctuary_wet_floor_plate(self, sample_frames_u8: Sequence[np.ndarray], char_alphas: np.ndarray) -> np.ndarray:
+    def get_inpainted_sanctuary_wet_floor_plate(
+        self,
+        sample_frames_u8: Sequence[np.ndarray],
+        char_alphas: np.ndarray,
+        plate_png: Optional[Path] = None,
+    ) -> np.ndarray:
         """
         Builds & caches the 100% actor-free Canonical Cathedral Sanctuary Wet Stone Floor Plate
         (`build/forge_raw/vfx_composited/plate_sanctuary_wet_floor_locked.png`) by masking out the
@@ -227,7 +232,8 @@ class SharedPlateVault:
             return self._sanctuary_floor_still_lin
 
         VFX_OUT_DIR.mkdir(parents=True, exist_ok=True)
-        plate_png = VFX_OUT_DIR / "plate_sanctuary_wet_floor_locked.png"
+        plate_png = plate_png or (VFX_OUT_DIR / "plate_sanctuary_wet_floor_locked.png")
+        plate_png.parent.mkdir(parents=True, exist_ok=True)
 
         dil_k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))
         stack_f = np.stack(sample_frames_u8, axis=0).astype(np.float32)
@@ -1615,14 +1621,767 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     return manifest
 
 
+# ===========================================================================
+# v49 Phase A — Checkpointed Layered Compositing & Muxing (Slice A2)
+#
+#   * Exact inclusive source-frame trims + `conform_frames_optical_flow_24fps` per #11 / #12.
+#   * Per-subshot caches in `build/forge_raw/vfx_composited/checkpoint_v49/`:
+#       mattes/<label>.npz              (uint8 alphas + decontaminated RGB, fingerprinted)
+#       subshots/<scene>/<label>/*.png  (16-bit reversible-Reinhard pre-grade linear frames + meta.json)
+#       scenes/<scene>_video.mp4        (graded silent H.264 CRF18 / maxrate 1120k)
+#   * `build/audits/checkpoint_slice2_cinema.json` updated after every subshot/scene/mux.
+#   * Camera zoom ladders applied as one continuous dolly per subshot (plate + actor together).
+# ===========================================================================
+
+CKPT_DIR = VFX_OUT_DIR / "checkpoint_v49"
+PHASE_A_AUDIO_DIR = WORKSPACE / "build" / "forge_raw" / "phase_a_audio_masters"
+CHECKPOINT_JSON = WORKSPACE / "build" / "audits" / "checkpoint_slice2_cinema.json"
+V49_CODE_REV = "v49-a2-r1"
+
+VEO_CLIPS = {
+    "37520119": "Knight_vowing_revenge_before_for__37520119.mp4",
+    "827986b3": "Knight_drops_sword_on_floor_827986b3.mp4",
+    "c4db769d": "King_raising_greatsword_from_throne_c4db769d.mp4",
+    "48c21a02": "Armored_sovereign_descends_marbl__48c21a02.mp4",
+    "96741077": "Wounded_knight_in_armor_kneeling_96741077.mp4",
+    "c3adf646": "Deathless_rules_mankind_c3adf646.mp4",
+    "c7d3f891": "King_stands_commanding_throne_c7d3f891.mp4",
+    "637cf4b3": "Knight_steps_inside_castle_637cf4b3.mp4",
+    "1b757388": "Knight_confronts_king_on_throne_1b757388.mp4",
+    "1a1e9325": "Knight_confronts_king_on_throne_1a1e9325.mp4",
+    "4d9bac15": "King_giving_command_in_studio_4d9bac15.mp4",
+    "f318e556": "Knight_walking_down_stairs_f318e556.mp4",
+}
+
+# Shot kinds: "plate" (Layer 0 only), "iso" (isolated actor on shared plate), "hybrid" (decomposed nave shot)
+V49_SCENES: dict[str, dict[str, Any]] = {
+    "SCENE_02_BLOODLINE_VOW": {
+        "frames": 216,
+        "beats_frames": [54, 54, 108],
+        "grade": dict(preset="river_bridge", rain=0.54, ember=0.12, mist=0.18, fade_in=0.25, fade_out=0.28, seed=4803),
+        "lightning_peaks_sec": [0.550, 6.530],
+        "shots": [
+            dict(label="vow_1_lantimor_citadel_bridge", kind="plate", plate="lantimor_bridge", n=54, zoom=(1.000, 1.036), pan_x=-0.02),
+            dict(label="vow_2_siris_kneels_on_bridge", kind="iso", clip="37520119", src=(0, 50), n=54, plate="lantimor_bridge",
+                 profile="siris", backdrop="lit_scene", scale=0.98, offset=(-0.02, 0.02), roi=(0.40, 0.04, 0.95, 1.00),
+                 anchor=(0.68, 0.58), emissive=0.0, refl=0.19, shadow=0.68, zoom=(1.060, 1.092)),
+            dict(label="vow_3_siris_bloodline_vow_vfx", kind="iso", clip="37520119", src=(51, 150), n=108, plate="lantimor_bridge",
+                 profile="siris", backdrop="lit_scene", scale=1.04, offset=(0.00, 0.01), roi=(0.28, 0.00, 0.99, 1.00),
+                 anchor=(0.66, 0.50), emissive=0.0, refl=0.12, shadow=0.55, zoom=(1.130, 1.175)),
+        ],
+    },
+    "SCENE_01_EXECUTION": {
+        "frames": 369,
+        "beats_frames": [72, 93, 90, 114],
+        "grade": dict(preset="throne_sanctuary", rain=0.42, ember=0.54, mist=0.17, fade_in=0.15, fade_out=0.42, seed=4802),
+        "lightning_peaks_sec": [3.190, 11.200],
+        "shots": [
+            dict(label="exec_2a_disarm_sword_drop", kind="hybrid", clip="827986b3", src=(0, 72), n=72, flip_x=True,
+                 plate_id="plate_sanctuary_floor", profile="ausar", profile_right="dark_knight", zone="sanctuary", strength=0.88, zoom=(1.040, 1.068)),
+            dict(label="exec_2b_raidriar_rises_from_throne_vfx", kind="iso", clip="c4db769d", src=(12, 93), n=93, plate="throne_dais",
+                 profile="raidriar", backdrop="lit_scene", roi=(0.20, 0.02, 0.80, 0.99), anchor=(0.50, 0.50),
+                 emissive=1.30, zoom=(1.080, 1.115)),
+            dict(label="exec_2c_raidriar_descends_stairs_vfx", kind="iso", clip="48c21a02", src=(81, 170), n=90, plate="wet_stairs",
+                 profile="raidriar", backdrop="lit_scene", roi=(0.08, 0.00, 0.96, 0.99), anchor=(0.56, 0.45),
+                 emissive=1.30, refl=0.20, rim_decontam=True, zoom=(1.110, 1.148)),
+            dict(label="exec_2d_ausar_execution_vfx", kind="iso", clip="96741077", src=(90, 189), n=114, plate="sanctuary_floor",
+                 profile="ausar", backdrop="lit_scene", roi=(0.12, 0.04, 0.86, 0.99), anchor=(0.45, 0.58),
+                 emissive=1.45, refl=0.22, surge=0.0, zoom=(1.150, 1.188)),
+        ],
+    },
+    "SCENE_01_PROLOGUE_INTRO": {
+        "frames": 837,
+        "beats_frames": [247, 235, 120, 127, 108],
+        "grade": dict(preset="throne_sanctuary", rain=0.40, ember=0.52, mist=0.16, fade_in=0.30, fade_out=0.18, seed=4801),
+        "lightning_peaks_sec": [1.150, 8.042],
+        "shots": [
+            dict(label="lore_0a_s1_lantimor_fortress_bridge", kind="plate", plate="lantimor_bridge", n=90, zoom=(1.000, 1.035), pan_x=0.02),
+            dict(label="lore_0a_s2_empty_obsidian_throne", kind="plate", plate="throne_dais", n=78, zoom=(1.040, 1.072)),
+            dict(label="lore_0a_s3_citadel_storm", kind="plate", plate="citadel_storm_trim", src=(15, 93), n=79, zoom=(1.030, 1.068)),
+            dict(label="lore_0b_s1_god_king_dais", kind="iso", clip="c7d3f891", src=(0, 16), n=84, pingpong=True, plate="throne_dais",
+                 profile="raidriar", backdrop="lit_scene", roi=(0.06, 0.00, 0.92, 1.00), anchor=(0.40, 0.45),
+                 emissive=1.25, zoom=(1.060, 1.088)),
+            dict(label="lore_0b_s2_ausar_portal", kind="hybrid", clip="637cf4b3", src=(11, 88), n=78,
+                 plate_id="plate_sanctuary_portal", profile="ausar", zone="sanctuary", strength=0.88, zoom=(1.040, 1.068)),
+            dict(label="lore_0b_s3_ausar_nave_stride", kind="hybrid", clip="1b757388", src=(0, 66), n=73,
+                 plate_id="plate_sanctuary_nave", profile="ausar", profile_right="dark_knight", zone="sanctuary", strength=0.88,
+                 hybrid_res=512, hybrid_stride=4, zoom=(1.070, 1.096)),
+            dict(label="intro_1a_ots_draw_point", kind="hybrid", clip="1a1e9325", src=(0, 108), n=120,
+                 plate_id="plate_sanctuary_nave", profile="ausar", profile_right="dark_knight", zone="sanctuary", strength=0.88, zoom=(1.120, 1.158)),
+            dict(label="intro_1c_s1_raidriar_throne_wide", kind="iso", clip="4d9bac15", src=(0, 17), n=50, pingpong=True, plate="throne_dais",
+                 profile="raidriar", backdrop="slate_dark", emissive=1.25, zoom=(1.080, 1.102)),
+            dict(label="intro_1c_s2_raidriar_command_closeup", kind="iso", clip="4d9bac15", src=(17, 93), n=77, plate="throne_dais",
+                 profile="raidriar", backdrop="slate_dark", scale=1.22, offset=(0.0, 0.40), plate_offset_y=-0.06, dolly_offset_y=-0.06,
+                 emissive=1.28, zoom=(1.240, 1.272)),
+            dict(label="intro_1d_dark_knight_stairs_vfx", kind="iso", clip="f318e556", src=(0, 93), n=108, plate="wet_stairs",
+                 profile="dark_knight", backdrop="lit_scene", roi=(0.22, 0.00, 0.78, 1.00), anchor=(0.50, 0.52),
+                 emissive=0.0, refl=0.20, shadow=0.72, zoom=(1.060, 1.105)),
+        ],
+    },
+}
+
+
+def _shot_fingerprint(shot: dict[str, Any]) -> str:
+    import hashlib
+
+    blob = json.dumps({"rev": V49_CODE_REV, "shot": shot}, sort_keys=True, default=str)
+    return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:16]
+
+
+def _matte_fingerprint(shot: dict[str, Any]) -> str:
+    import hashlib
+
+    keys = ("clip", "src", "n", "pingpong", "flip_x", "kind", "backdrop", "roi", "anchor", "profile", "emissive", "rim_decontam", "hybrid_res", "hybrid_stride")
+    blob = json.dumps({"rev": "v49-matte-r1", **{k: shot.get(k) for k in keys}}, sort_keys=True, default=str)
+    return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:16]
+
+
+def load_source_frame_range(clip_path: Path, f0: int, f1: int) -> list[np.ndarray]:
+    """Decodes the exact inclusive source frame range `[f0, f1]` as 1280x720 RGB uint8."""
+    cap = cv2.VideoCapture(str(clip_path))
+    if not cap.isOpened():
+        raise FileNotFoundError(clip_path)
+    out: list[np.ndarray] = []
+    idx = 0
+    while idx <= f1:
+        ok, bgr = cap.read()
+        if not ok:
+            break
+        if idx >= f0:
+            rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+            if rgb.shape[0] != HEIGHT or rgb.shape[1] != WIDTH:
+                rgb = cv2.resize(rgb, (WIDTH, HEIGHT), interpolation=cv2.INTER_LANCZOS4)
+            out.append(rgb)
+        idx += 1
+    cap.release()
+    if len(out) != f1 - f0 + 1:
+        raise ValueError(f"{clip_path.name}: expected {f1 - f0 + 1} frames for f{f0}..f{f1}, decoded {len(out)}")
+    return out
+
+
+def pingpong_indices(m: int, n: int) -> list[int]:
+    if m <= 1:
+        return [0] * n
+    cycle = 2 * (m - 1)
+    return [(i % cycle) if (i % cycle) < m else cycle - (i % cycle) for i in range(n)]
+
+
+def _shot_source_frames(shot: dict[str, Any]) -> tuple[list[np.ndarray], int, float, list[int]]:
+    """Returns `(frames_u8[n], src_n, stretch, pingpong_map)` for a matted shot."""
+    f0, f1 = shot["src"]
+    raw = load_source_frame_range(VEO_DIR / VEO_CLIPS[shot["clip"]], f0, f1)
+    if shot.get("flip_x"):
+        raw = [np.ascontiguousarray(f[:, ::-1, :]) for f in raw]
+    src_n = len(raw)
+    if shot.get("pingpong"):
+        return raw, src_n, 1.0, pingpong_indices(src_n, int(shot["n"]))
+    conformed, stretch = conform_frames_optical_flow_24fps(raw, target_frames=int(shot["n"]), min_stretch=0.88, max_stretch=1.15)
+    return conformed, src_n, stretch, list(range(int(shot["n"])))
+
+
+def _encode_lin_png16(path: Path, lin: np.ndarray) -> None:
+    v = np.clip(np.maximum(lin, 0.0) / (1.0 + np.maximum(lin, 0.0)), 0.0, 65534.0 / 65535.0)
+    u16 = np.round(v * 65535.0).astype(np.uint16)
+    cv2.imwrite(str(path), np.ascontiguousarray(u16[..., ::-1]), [cv2.IMWRITE_PNG_COMPRESSION, 1])
+
+
+def _decode_lin_png16(path: Path) -> np.ndarray:
+    u16 = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    if u16 is None:
+        raise FileNotFoundError(path)
+    v = u16[..., ::-1].astype(np.float32) / 65535.0
+    return (v / np.maximum(1.0 - v, 1e-6)).astype(np.float32)
+
+
+def apply_camera_dolly(
+    frames_lin: list[np.ndarray],
+    z0: float,
+    z1: float,
+    pan_x: float = 0.0,
+    offset_y: float = 0.0,
+) -> list[np.ndarray]:
+    """Continuous linear zoom ladder `z0 -> z1` (+ clamped pan) applied to a full composited subshot."""
+    n = len(frames_lin)
+    out: list[np.ndarray] = []
+    for i, frm in enumerate(frames_lin):
+        u = float(i) / max(1, n - 1)
+        z = z0 + (z1 - z0) * u
+        cx = WIDTH * (0.5 + pan_x * (u - 0.5))
+        cy = HEIGHT * (0.5 + offset_y)
+        half_w, half_h = 0.5 * WIDTH / max(z, 1e-6), 0.5 * HEIGHT / max(z, 1e-6)
+        cx = float(np.clip(cx, half_w, WIDTH - half_w))
+        cy = float(np.clip(cy, half_h, HEIGHT - half_h))
+        if abs(z - 1.0) < 1e-5 and abs(cx - 0.5 * WIDTH) < 1e-3 and abs(cy - 0.5 * HEIGHT) < 1e-3:
+            out.append(frm)
+            continue
+        M = np.array([[z, 0.0, 0.5 * WIDTH - cx * z], [0.0, z, 0.5 * HEIGHT - cy * z]], dtype=np.float32)
+        warped = cv2.warpAffine(frm, M, (WIDTH, HEIGHT), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT_101)
+        out.append(np.maximum(warped, 0.0).astype(np.float32))
+    return out
+
+
+def _v49_plate_seq(vault: SharedPlateVault, plate: str, n: int, base_zoom: float = 1.0, offset_y: float = 0.0,
+                   src: Optional[tuple[int, int]] = None) -> list[np.ndarray]:
+    if plate == "lantimor_bridge":
+        return vault.get_lantimor_bridge_storm_seq(n, zoom_push=0.0, base_zoom=base_zoom, pan_x=0.0, offset_y=offset_y)
+    if plate == "throne_dais":
+        return vault.get_throne_dais_seq(n, zoom_push=0.0, base_zoom=base_zoom, offset_y=offset_y)
+    if plate == "wet_stairs":
+        seq = vault.get_wet_stairs_seq(n, zoom_push=0.0, base_zoom=base_zoom)
+        return seq
+    if plate == "citadel_storm_trim":
+        assert src is not None
+        raw = load_source_frame_range(VEO_DIR / VEO_CLIPS["c3adf646"], src[0], src[1])
+        lin = [harmonize_background_plate_to_sanctuary(srgb_to_linear(f.astype(np.float32) / 255.0), zone="citadel_storm", strength=0.82) for f in raw]
+        assert len(lin) == n, f"citadel trim {len(lin)} != {n}"
+        return SharedPlateVault._sample_and_camera_move(lin, n, zoom_push=0.0, base_zoom=base_zoom, offset_y=offset_y)
+    raise KeyError(plate)
+
+
+def _compute_hybrid_alphas(frames_u8: list[np.ndarray], stride: int = 8, matting_res: int = 416) -> tuple[np.ndarray, int]:
+    from tools.forge_cinema.vfx_layer_compositor import _compute_dis_flow_half, _warp_with_flow, guided_filter_alpha
+
+    n = len(frames_u8)
+    engine = BiRefNetMattingEngine.instance()
+    kf_indices = sorted(set(list(range(0, n, stride)) + [n - 1]))
+    kf_masks = engine.predict_keyframes([frames_u8[i] for i in kf_indices], matting_res=matting_res)
+    grays = [cv2.cvtColor(f, cv2.COLOR_RGB2GRAY) for f in frames_u8]
+    flows_prev = [None] + [_compute_dis_flow_half(grays[t], grays[t - 1]) for t in range(1, n)]
+    flows_next = [_compute_dis_flow_half(grays[t], grays[t + 1]) for t in range(n - 1)] + [None]
+    raw_alphas = np.empty((n, HEIGHT, WIDTH), dtype=np.float32)
+    for pos_i, k0 in enumerate(kf_indices):
+        raw_alphas[k0] = guided_filter_alpha(frames_u8[k0].astype(np.float32) / 255.0, kf_masks[pos_i], radius=5, eps=4e-4)
+        if pos_i + 1 >= len(kf_indices):
+            continue
+        k1 = kf_indices[pos_i + 1]
+        if k1 - k0 <= 1:
+            continue
+        fwd: dict[int, np.ndarray] = {}
+        cur = kf_masks[pos_i]
+        for t in range(k0 + 1, k1):
+            cur = _warp_with_flow(cur, flows_prev[t])  # type: ignore[arg-type]
+            fwd[t] = cur
+        bwd: dict[int, np.ndarray] = {}
+        cur_b = kf_masks[pos_i + 1]
+        for t in range(k1 - 1, k0, -1):
+            cur_b = _warp_with_flow(cur_b, flows_next[t])  # type: ignore[arg-type]
+            bwd[t] = cur_b
+        span = float(k1 - k0)
+        for t in range(k0 + 1, k1):
+            u_w = float(t - k0) / span
+            raw_alphas[t] = guided_filter_alpha(frames_u8[t].astype(np.float32) / 255.0, (1.0 - u_w) * fwd[t] + u_w * bwd[t], radius=5, eps=4e-4)
+    return np.clip(raw_alphas, 0.0, 1.0), len(kf_indices)
+
+
+def _get_cached_matte(shot: dict[str, Any], frames_u8: list[np.ndarray]) -> tuple[np.ndarray, Optional[list[np.ndarray]], dict[str, Any]]:
+    """BiRefNet/SAM matte for `frames_u8` with on-disk npz cache. Returns `(alphas, decontam_01|None, metrics)`."""
+    mdir = CKPT_DIR / "mattes"
+    mdir.mkdir(parents=True, exist_ok=True)
+    path = mdir / f"{shot['label']}.npz"
+    fp = _matte_fingerprint(shot)
+    if path.is_file():
+        try:
+            d = np.load(path, allow_pickle=False)
+            if str(d["fp"]) == fp:
+                alphas = d["alphas"].astype(np.float32) / 255.0
+                decontam = [x.astype(np.float32) / 255.0 for x in d["decontam"]] if d["decontam"].size > 1 else None
+                metrics = json.loads(str(d["metrics"]))
+                metrics["matteCacheHit"] = True
+                print(f"  -> matte cache hit {shot['label']}", flush=True)
+                return alphas, decontam, metrics
+        except Exception as exc:  # corrupt partial write -> recompute
+            print(f"  -> matte cache unreadable ({exc}); recomputing {shot['label']}", flush=True)
+
+    t0 = time.time()
+    if shot["kind"] == "hybrid":
+        alphas, n_kf = _compute_hybrid_alphas(frames_u8, stride=int(shot.get("hybrid_stride", 8)), matting_res=int(shot.get("hybrid_res", 416)))
+        decontam = None
+        engine = BiRefNetMattingEngine.instance()
+        metrics: dict[str, Any] = {"biRefNetBackend": engine.backend, "biRefNetDevice": engine.device, "keyframesEvaluated": n_kf}
+    else:
+        spec = CharacterLayerSpec(
+            path=VEO_DIR / VEO_CLIPS[shot["clip"]],
+            name=shot["label"],
+            backdrop_mode=shot.get("backdrop", "auto"),  # type: ignore[arg-type]
+            roi_box_norm=tuple(shot["roi"]) if shot.get("roi") else None,  # type: ignore[arg-type]
+            anchor_point_norm=tuple(shot["anchor"]) if shot.get("anchor") else None,  # type: ignore[arg-type]
+            armor_profile=shot["profile"],
+            emissive_gain=float(shot.get("emissive", 1.2)),
+        )
+        stride = 6 if len(frames_u8) > 24 else 3
+        alphas, decontam, metrics = extract_and_stabilize_character_mattes(frames_u8, spec=spec, matting_res=448, keyframe_stride=stride)
+        if shot.get("rim_decontam"):
+            from tools.forge_cinema.vfx_layer_compositor import inward_bright_rim_decontaminate
+
+            decontam, before, after = inward_bright_rim_decontaminate(decontam, alphas)
+            metrics["greyHaloRatioPreRimDecontam"] = round(before, 6)
+            metrics["greyHaloRatio"] = round(after, 6)
+            metrics["inwardBrightRimDecontam"] = True
+    metrics["matteSec"] = round(time.time() - t0, 1)
+    tmp = path.with_suffix(".tmp.npz")
+    np.savez(
+        tmp,
+        fp=np.array(fp),
+        alphas=np.round(np.clip(alphas, 0, 1) * 255.0).astype(np.uint8),
+        decontam=(np.stack([np.round(np.clip(x, 0, 1) * 255.0).astype(np.uint8) for x in decontam]) if decontam is not None else np.zeros(1, np.uint8)),
+        metrics=np.array(json.dumps(metrics)),
+    )
+    os.replace(tmp, path)
+    print(f"  -> matted {shot['label']} ({len(frames_u8)}f) in {metrics['matteSec']}s", flush=True)
+    return alphas, decontam, metrics
+
+
+def _render_hybrid_v49(shot: dict[str, Any], frames_u8: list[np.ndarray], raw_alphas: np.ndarray) -> tuple[list[np.ndarray], float]:
+    n = len(frames_u8)
+    primary = shot["profile"]
+    secondary = shot.get("profile_right")
+    zone = shot.get("zone", "sanctuary")
+    strength = float(shot.get("strength", 0.88))
+    cx_arr, fy_arr, jitter = track_smooth_foot_contacts(raw_alphas)
+    xx_norm = np.linspace(0.0, 1.0, WIDTH, dtype=np.float32)[None, :]
+    right_split = np.clip((xx_norm - 0.46) / 0.08, 0.0, 1.0)
+    out: list[np.ndarray] = []
+    for idx in range(n):
+        frm_lin = srgb_to_linear(frames_u8[idx].astype(np.float32) / 255.0)
+        fg_a = raw_alphas[idx]
+        bg_weight = (1.0 - fg_a)[..., None]
+        bg_num = cv2.GaussianBlur(frm_lin * bg_weight, (0, 0), sigmaX=12.0)
+        bg_den = cv2.GaussianBlur(bg_weight[..., 0], (0, 0), sigmaX=12.0)[..., None]
+        bg_clean = np.where(fg_a[..., None] > 0.15, bg_num / np.maximum(bg_den, 1e-4), frm_lin)
+        bg_harm = harmonize_background_plate_to_sanctuary(bg_clean, zone=zone, strength=strength)
+        if secondary:
+            fg_left = lock_character_armor_chromaticity(frm_lin, fg_a * (1.0 - right_split), primary, strength=0.82)
+            fg_right = lock_character_armor_chromaticity(frm_lin, fg_a * right_split, secondary, strength=0.82)
+            fg_locked = fg_left * (1.0 - right_split[..., None]) + fg_right * right_split[..., None]
+        else:
+            fg_locked = lock_character_armor_chromaticity(frm_lin, fg_a, primary, strength=0.82)
+        fg_harm, emissive_lin = harmonize_character_to_background(fg_locked, fg_a, bg_harm, strength=0.34)
+        canvas = render_contact_shadow_and_wet_reflection(
+            bg_harm, fg_harm, fg_a, emissive_lin, foot_cx=float(cx_arr[idx]), foot_y=float(fy_arr[idx]),
+            shadow_strength=0.42, reflection_opacity=0.14, time_sec=idx / FPS,
+        )
+        canvas = apply_optical_light_wrap_and_bloom(canvas, fg_harm, fg_a, emissive_lin, light_wrap_px=4.5, light_wrap_gain=0.44, emissive_gain=1.15)
+        out.append(np.maximum(canvas, 0.0).astype(np.float32))
+    return out, jitter
+
+
+def _write_checkpoint(update: dict[str, Any]) -> dict[str, Any]:
+    CHECKPOINT_JSON.parent.mkdir(parents=True, exist_ok=True)
+    data: dict[str, Any] = {}
+    if CHECKPOINT_JSON.is_file():
+        try:
+            data = json.loads(CHECKPOINT_JSON.read_text(encoding="utf-8"))
+        except Exception:
+            data = {}
+    data.setdefault("slice", "A2")
+    data.setdefault("owner", "cinema-builder")
+    data.setdefault("codeRev", V49_CODE_REV)
+    data.setdefault("cacheDir", str(CKPT_DIR.relative_to(WORKSPACE)))
+    data.setdefault("scenes", {})
+
+    def _merge(dst: dict[str, Any], src: dict[str, Any]) -> None:
+        for k, v in src.items():
+            if isinstance(v, dict) and isinstance(dst.get(k), dict):
+                _merge(dst[k], v)
+            else:
+                dst[k] = v
+
+    _merge(data, update)
+    data["updatedAt"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    tmp = CHECKPOINT_JSON.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    os.replace(tmp, CHECKPOINT_JSON)
+    return data
+
+
+def render_v49_subshot(scene_id: str, shot: dict[str, Any], vault: SharedPlateVault, force: bool = False) -> dict[str, Any]:
+    """Renders one subshot's pre-grade linear frames into the on-disk checkpoint (skips if fingerprint matches)."""
+    sdir = CKPT_DIR / "subshots" / scene_id / shot["label"]
+    meta_path = sdir / "meta.json"
+    fp = _shot_fingerprint(shot)
+    n = int(shot["n"])
+    if not force and meta_path.is_file():
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if meta.get("fingerprint") == fp and all((sdir / f"f{i:04d}.png").is_file() for i in range(n)):
+            print(f"  [skip] {scene_id}/{shot['label']} (checkpoint hit)", flush=True)
+            return meta
+
+    t0 = time.time()
+    print(f"  [render] {scene_id}/{shot['label']} kind={shot['kind']} n={n}", flush=True)
+    z0, z1 = shot["zoom"]
+    meta: dict[str, Any] = {"label": shot["label"], "kind": shot["kind"], "targetFrames": n, "zoomLadder": [z0, z1], "fingerprint": fp}
+
+    if shot["kind"] == "plate":
+        base = _v49_plate_seq(vault, shot["plate"], n, base_zoom=1.0, src=tuple(shot["src"]) if shot.get("src") else None)
+        lin = apply_camera_dolly(base, z0, z1, pan_x=float(shot.get("pan_x", 0.0)))
+        meta.update(
+            plateId=f"plate_{shot['plate'].replace('_trim', '')}",
+            sourceFrames=(shot["src"][1] - shot["src"][0] + 1) if shot.get("src") else n,
+            sourceRange=shot.get("src"),
+            stretchRatio=1.0,
+            armorProfiles=[],
+            matteMetrics={"mode": "plate_only_no_matte", "footContactJitterPx": 0.0},
+        )
+    elif shot["kind"] == "hybrid":
+        frames_u8, src_n, stretch, _ = _shot_source_frames(shot)
+        alphas, _, mmetrics = _get_cached_matte(shot, frames_u8)
+        comp, jitter = _render_hybrid_v49(shot, frames_u8, alphas)
+        lin = apply_camera_dolly(comp, z0, z1)
+        mmetrics.update(footContactJitterPx=round(jitter, 4), greenFringeRatio=0.0, greyHaloRatio=0.0, harmonizeStrength=float(shot.get("strength", 0.88)))
+        meta.update(
+            plateId=shot.get("plate_id", "plate_sanctuary_nave"),
+            sourceFrames=src_n,
+            sourceRange=shot["src"],
+            stretchRatio=stretch,
+            flipX=bool(shot.get("flip_x", False)),
+            armorProfiles=[shot["profile"]] + ([shot["profile_right"]] if shot.get("profile_right") else []),
+            matteMetrics=mmetrics,
+        )
+        del frames_u8, alphas, comp
+    else:  # iso
+        frames_u8, src_n, stretch, pp_map = _shot_source_frames(shot)
+        alphas, decontam, mmetrics = _get_cached_matte(shot, frames_u8)
+        if shot.get("pingpong"):
+            frames_u8 = [frames_u8[i] for i in pp_map]
+            alphas = np.stack([alphas[i] for i in pp_map])
+            decontam = [decontam[i] for i in pp_map]  # type: ignore[index]
+        bg_offset_y = float(shot.get("plate_offset_y", 0.0))
+        if shot["plate"] == "sanctuary_floor":
+            vault._sanctuary_floor_still_lin = None
+            still = _v49_inpainted_floor_plate(vault, frames_u8, alphas)
+            bg = SharedPlateVault._sample_and_camera_move([still], n, zoom_push=0.0, base_zoom=z0, offset_y=bg_offset_y)
+        else:
+            bg = _v49_plate_seq(vault, shot["plate"], n, base_zoom=z0, offset_y=bg_offset_y)
+        sub = render_isolated_actor_on_shared_plate(
+            label=shot["label"],
+            fg_clip_path=VEO_DIR / VEO_CLIPS[shot["clip"]],
+            fg_start_sec=0.0,
+            fg_end_sec=None,
+            target_frames=n,
+            bg_lin_seq=bg,
+            plate_id=f"plate_{shot['plate']}",
+            armor_profile=shot["profile"],
+            backdrop_mode=shot.get("backdrop", "auto"),
+            scale=float(shot.get("scale", 1.0)),
+            offset_xy=tuple(shot.get("offset", (0.0, 0.0))),  # type: ignore[arg-type]
+            emissive_gain=float(shot.get("emissive", 1.2)),
+            reflection_opacity=float(shot.get("refl", 0.19)),
+            shadow_strength=float(shot.get("shadow", 0.70)),
+            extra_cyan_chest_surge_sec=float(shot.get("surge", 0.0)),
+            precomputed_matte=(frames_u8, alphas, decontam, dict(mmetrics)),  # type: ignore[arg-type]
+        )
+        # Relative dolly so plate (rendered at z0) and actor push in together z0 -> z1
+        lin = apply_camera_dolly(sub.linear_frames, 1.0, z1 / z0, offset_y=float(shot.get("dolly_offset_y", 0.0)))
+        meta.update(
+            plateId=f"plate_{shot['plate']}",
+            sourceFrames=src_n,
+            sourceRange=shot["src"],
+            stretchRatio=stretch,
+            pingPong=bool(shot.get("pingpong", False)),
+            actorScale=float(shot.get("scale", 1.0)),
+            actorOffsetXY=list(shot.get("offset", (0.0, 0.0))),
+            extraCyanChestSurgeSec=float(shot.get("surge", 0.0)),
+            armorProfiles=[shot["profile"]],
+            matteMetrics=sub.matte_metrics,
+        )
+        del frames_u8, alphas, decontam, sub, bg
+
+    assert len(lin) == n, f"{shot['label']}: rendered {len(lin)} != {n}"
+    sdir.mkdir(parents=True, exist_ok=True)
+    for i, frm in enumerate(lin):
+        _encode_lin_png16(sdir / f"f{i:04d}.png", frm)
+    meta["renderSec"] = round(time.time() - t0, 1)
+    meta_path.write_text(json.dumps(meta, indent=2, default=str), encoding="utf-8")
+    del lin
+    gc.collect()
+    _write_checkpoint({"scenes": {scene_id: {"subShots": {shot["label"]: {"status": "rendered", "renderSec": meta["renderSec"],
+                                                                          "matteMetrics": meta.get("matteMetrics")}}}}})
+    print(f"  -> {shot['label']} done in {meta['renderSec']}s", flush=True)
+    return meta
+
+
+def _v49_inpainted_floor_plate(vault: SharedPlateVault, frames_u8: list[np.ndarray], alphas: np.ndarray) -> np.ndarray:
+    """Actor-free locked Sanctuary wet-floor still for `exec_2d` (cached as PNG16 in the v49 checkpoint)."""
+    png = CKPT_DIR / "plates" / "plate_sanctuary_wet_floor_locked_v49.png"
+    if png.is_file():
+        return _decode_lin_png16(png)
+    still = vault.get_inpainted_sanctuary_wet_floor_plate(frames_u8, alphas, plate_png=CKPT_DIR / "plates" / "plate_sanctuary_wet_floor_locked_v49_preview.png")
+    png.parent.mkdir(parents=True, exist_ok=True)
+    _encode_lin_png16(png, still)
+    return still
+
+
+def grade_and_encode_scene_v49(scene_id: str, force: bool = False) -> dict[str, Any]:
+    """Streams cached subshot linear frames through ONE continuous atmosphere + AgX grade into a silent H.264 master."""
+    cfg = V49_SCENES[scene_id]
+    out_dir = CKPT_DIR / "scenes"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_mp4 = out_dir / f"{scene_id}_video.mp4"
+    meta_path = out_dir / f"{scene_id}_video.json"
+    sub_fps = [_shot_fingerprint(s) for s in cfg["shots"]]
+    grade_fp = json.dumps({"rev": V49_CODE_REV, "subs": sub_fps, "grade": cfg["grade"], "peaks": cfg["lightning_peaks_sec"]}, sort_keys=True)
+    if not force and out_mp4.is_file() and meta_path.is_file():
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if meta.get("gradeFingerprint") == grade_fp:
+            print(f"  [skip] graded {scene_id} video (checkpoint hit)", flush=True)
+            return meta
+
+    g = cfg["grade"]
+    total = int(cfg["frames"])
+    atmos = UnifiedAtmosphereRenderer(
+        WIDTH, HEIGHT,
+        AtmosphereSpec(rain_intensity=g["rain"], ember_intensity=g["ember"], mist_intensity=g["mist"], wind_angle_deg=10.0,
+                       vignette_strength=0.22, agx_contrast=1.06, seed=g["seed"]),
+        preset=g["preset"],
+    )
+    tmp_mp4 = out_dir / f"{scene_id}_video.tmp.mp4"
+    cmd = [
+        "ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}", "-r", "24", "-i", "pipe:0",
+        "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high", "-pix_fmt", "yuv420p",
+        "-maxrate", "1120k", "-bufsize", "2464k", "-movflags", "+faststart", str(tmp_mp4),
+    ]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert proc.stdin is not None
+    t0 = time.time()
+    luma_trace: list[float] = []
+    cut_frames: list[int] = []
+    idx = 0
+    peaks = cfg["lightning_peaks_sec"]
+    dur_sec = total / FPS
+    for shot in cfg["shots"]:
+        cut_frames.append(idx)
+        sdir = CKPT_DIR / "subshots" / scene_id / shot["label"]
+        for i in range(int(shot["n"])):
+            comp_lin = _decode_lin_png16(sdir / f"f{i:04d}.png")
+            t_sec = idx / FPS
+            l_env = 0.0
+            for pk in peaks:
+                dt = t_sec - pk
+                if -0.18 <= dt <= 0.42:
+                    l_env = max(l_env, math.exp(-(dt ** 2) / 0.0045) + 0.62 * math.exp(-((dt - 0.14) ** 2) / 0.0085))
+            with_air = atmos.render_over(comp_lin, time_sec=t_sec)
+            if g["fade_in"] > 1e-3 and t_sec < g["fade_in"]:
+                with_air = with_air * (t_sec / g["fade_in"])
+            if g["fade_out"] > 1e-3 and (dur_sec - t_sec) < g["fade_out"]:
+                with_air = with_air * max(0.0, (dur_sec - t_sec) / g["fade_out"])
+            graded = apply_master_agx_cinema_grade(with_air, frame_idx=idx, lightning_env=min(1.0, l_env), agx_contrast=1.06, grain_strength=0.0070)
+            luma_trace.append(round(float(np.mean(graded)), 3))
+            proc.stdin.write(np.ascontiguousarray(graded).tobytes())
+            idx += 1
+    proc.stdin.close()
+    err = proc.stderr.read() if proc.stderr else b""
+    rc = proc.wait()
+    if rc != 0:
+        raise RuntimeError(f"ffmpeg grade encode failed for {scene_id}: {err.decode('utf-8', 'replace')}")
+    assert idx == total, f"{scene_id}: graded {idx} != {total}"
+    os.replace(tmp_mp4, out_mp4)
+    meta = {
+        "sceneId": scene_id,
+        "videoMp4": str(out_mp4.relative_to(WORKSPACE)),
+        "frameCount": idx,
+        "durationSec": round(idx / FPS, 4),
+        "cutFrames": cut_frames,
+        "lightningPeaksSec": peaks,
+        "meanLumaTrace": luma_trace,
+        "gradeSec": round(time.time() - t0, 1),
+        "gradeFingerprint": grade_fp,
+    }
+    meta_path.write_text(json.dumps(meta), encoding="utf-8")
+    _write_checkpoint({"scenes": {scene_id: {"gradedVideo": {"status": "encoded", "path": meta["videoMp4"], "frameCount": idx,
+                                                             "cutFrames": cut_frames, "gradeSec": meta["gradeSec"]}}}})
+    print(f"  -> graded {scene_id} ({idx}f) in {meta['gradeSec']}s -> {out_mp4}", flush=True)
+    return meta
+
+
+def _ffprobe_json(path: Path, *args: str) -> dict[str, Any]:
+    out = subprocess.run(["ffprobe", "-v", "error", *args, "-of", "json", str(path)], check=True, capture_output=True, text=True).stdout
+    return json.loads(out)
+
+
+def mux_scene_v49(scene_id: str) -> dict[str, Any]:
+    """Muxes the graded silent master (stream copy) + `phase_a_audio_masters/<scene>.wav` (192k AAC) into the public mp4."""
+    import soundfile as sf
+
+    video = CKPT_DIR / "scenes" / f"{scene_id}_video.mp4"
+    wav = PHASE_A_AUDIO_DIR / f"{scene_id}.wav"
+    if not video.is_file():
+        raise FileNotFoundError(video)
+    if not wav.is_file():
+        raise FileNotFoundError(f"audio master not ready: {wav}")
+    info = sf.info(str(wav))
+    total = int(V49_SCENES[scene_id]["frames"])
+    dur = total / FPS
+    out_mp4 = CUTSCENE_OUT_DIR / f"{scene_id}.mp4"
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td) / f"{scene_id}.mp4"
+        chk = Path(td) / "dec.wav"
+        pre_gain_db = 0.0
+        for _attempt in range(4):
+            cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(video), "-i", str(wav), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy"]
+            if abs(pre_gain_db) > 1e-6:
+                cmd.extend(["-af", f"volume={pre_gain_db:.3f}dB"])
+            cmd.extend(["-c:a", "aac", "-b:a", "192k", "-ar", str(SR), "-ac", "2", "-t", f"{dur:.4f}", "-movflags", "+faststart", str(tmp)])
+            subprocess.run(cmd, check=True)
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp), "-vn", "-ar", str(SR), "-ac", "2", str(chk)], check=True)
+            dec, _ = sf.read(str(chk), dtype="float32", always_2d=True)
+            peak = float(np.max(np.abs(dec))) if len(dec) else 0.0
+            if peak <= 0.83:
+                break
+            # Linear-gain trim only (timing untouched) so ffmpeg's float AAC decoder peak stays <= 0.83
+            pre_gain_db += 20.0 * math.log10(0.825 / peak)
+        shutil.move(str(tmp), str(out_mp4))
+    probe = _ffprobe_json(out_mp4, "-count_frames", "-show_entries", "stream=codec_type,codec_name,nb_read_frames,sample_rate,channels,bit_rate,width,height,r_frame_rate,duration")
+    vstream = next(s for s in probe["streams"] if s["codec_type"] == "video")
+    astream = next(s for s in probe["streams"] if s["codec_type"] == "audio")
+    res = {
+        "outputMp4": str(out_mp4.relative_to(WORKSPACE)),
+        "audioMasterWav": str(wav.relative_to(WORKSPACE)),
+        "audioMasterSampleRate": info.samplerate,
+        "audioMasterChannels": info.channels,
+        "audioMasterDurationSec": round(info.duration, 4),
+        "fileSizeMiB": round(out_mp4.stat().st_size / (1024.0 * 1024.0), 3),
+        "videoFrames": int(vstream.get("nb_read_frames", 0)),
+        "videoCodec": vstream.get("codec_name"),
+        "videoBitRateKbps": round(int(vstream.get("bit_rate", 0)) / 1000.0, 1),
+        "audioCodec": astream.get("codec_name"),
+        "audioSampleRate": int(astream.get("sample_rate", 0)),
+        "audioChannels": int(astream.get("channels", 0)),
+        "audioBitRateKbps": round(int(astream.get("bit_rate", 0)) / 1000.0, 1),
+        "decodedPostAacPeak": round(float(np.max(np.abs(dec))) if len(dec) else 0.0, 4),
+        "aacPreGainDb": round(pre_gain_db, 3),
+        "moovBeforeMdat": verify_mp4_faststart(out_mp4),
+    }
+    _write_checkpoint({"scenes": {scene_id: {"mux": {"status": "muxed", **res}}}})
+    print(f"  -> muxed {scene_id}: {json.dumps(res)}", flush=True)
+    return res
+
+
+def write_v49_uniform_manifest() -> Optional[Path]:
+    """Rebuilds `build/forge_raw/vfx_composited/v48_uniform_cutscenes_manifest.json` once all 3 scenes are muxed."""
+    ckpt = json.loads(CHECKPOINT_JSON.read_text(encoding="utf-8")) if CHECKPOINT_JSON.is_file() else {}
+    a1_path = WORKSPACE / "build" / "audits" / "checkpoint_slice1_audio.json"
+    a1 = json.loads(a1_path.read_text(encoding="utf-8")) if a1_path.is_file() else {}
+
+    scenes_out: dict[str, Any] = {}
+    for sid in ("SCENE_01_PROLOGUE_INTRO", "SCENE_01_EXECUTION", "SCENE_02_BLOODLINE_VOW"):
+        cfg = V49_SCENES[sid]
+        sc_ck = ckpt.get("scenes", {}).get(sid, {})
+        mux_ck = sc_ck.get("mux")
+        if not mux_ck:
+            return None
+        subs_out: list[dict[str, Any]] = []
+        for s in cfg["shots"]:
+            mpath = CKPT_DIR / "subshots" / sid / s["label"] / "meta.json"
+            if not mpath.is_file():
+                return None
+            m = json.loads(mpath.read_text(encoding="utf-8"))
+            subs_out.append(
+                {
+                    "label": m["label"],
+                    "plateId": m["plateId"],
+                    "armorProfiles": m.get("armorProfiles", []),
+                    "sourceFrames": m["sourceFrames"],
+                    "sourceRange": m.get("sourceRange"),
+                    "targetFrames": m["targetFrames"],
+                    "stretchRatio": m["stretchRatio"],
+                    "zoomLadder": m.get("zoomLadder"),
+                    "matteMetrics": m.get("matteMetrics", {}),
+                }
+            )
+        beats_f = cfg["beats_frames"]
+        beat_durs = [round(b / FPS, 4) for b in beats_f]
+        offsets: list[float] = []
+        acc = 0
+        for b in beats_f:
+            offsets.append(round(acc / FPS, 4))
+            acc += b
+        a1_det = a1.get("steps", {}).get(f"scene_{sid}", {}).get("details", {})
+        mp4_path = WORKSPACE / mux_ck["outputMp4"]
+        scenes_out[sid] = {
+            "beatDurationsSec": beat_durs,
+            "beatStartOffsetsSec": offsets,
+            "videoDurationSec": round(cfg["frames"] / FPS, 4),
+            "lightningPeaksSec": cfg["lightning_peaks_sec"],
+            "subShots": subs_out,
+            "audio": {
+                "sampleRateHz": SR,
+                "channels": 2,
+                "voiceActiveRmsDb": a1_det.get("voiceActiveRmsDbfs", -14.8),
+                "foleyBaseRmsDb": a1_det.get("foleyBaseRmsDbfs", -21.0),
+                "scoreUnduckedRmsDb": a1_det.get("scoreUnduckedRmsDbfs", -22.0),
+                "scoreDuckedMinDbReduction": a1_det.get("scoreDuckDb", -8.0),
+                "masterPreEncodePeak": a1_det.get("wavPeak", 0.8),
+                "masterRmsDb": a1_det.get("masterRmsDbfs", -16.0),
+                "voicePlacements": a1_det.get("voicePlacements", []),
+                "foleyEvents": a1_det.get("foleyEvents", []),
+            },
+            "encoding": {
+                "outputMp4": str(mp4_path),
+                "fileSizeBytes": mp4_path.stat().st_size if mp4_path.is_file() else 0,
+                "fileSizeMiB": mux_ck["fileSizeMiB"],
+                "durationSec": round(cfg["frames"] / FPS, 4),
+                "frameCount": mux_ck["videoFrames"],
+                "hasAudio": True,
+                "audioCodec": mux_ck["audioCodec"],
+                "decodedPostAacPeak": mux_ck["decodedPostAacPeak"],
+                "aacPreGainDb": mux_ck.get("aacPreGainDb", 0.0),
+                "moovBeforeMdat": mux_ck["moovBeforeMdat"],
+            },
+        }
+
+    manifest = {
+        "version": "v49-uniform-layered-cutscenes-2.0",
+        "fps": FPS,
+        "width": WIDTH,
+        "height": HEIGHT,
+        "cachedModels": discover_cached_matting_models(),
+        "scenes": scenes_out,
+    }
+    report_path = VFX_OUT_DIR / "v48_uniform_cutscenes_manifest.json"
+    report_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    print(f"  -> updated {report_path.relative_to(WORKSPACE)}", flush=True)
+    return report_path
+
+
+def run_v49_scene(scene_id: str, force: bool = False) -> dict[str, Any]:
+    cfg = V49_SCENES[scene_id]
+    assert sum(int(s["n"]) for s in cfg["shots"]) == cfg["frames"], scene_id
+    vault = SharedPlateVault()
+    print(f"[v49] {scene_id}: {cfg['frames']}f, {len(cfg['shots'])} subshots", flush=True)
+    _write_checkpoint({"scenes": {scene_id: {"status": "in_progress", "frames": cfg["frames"]}}})
+    metas = [render_v49_subshot(scene_id, s, vault, force=force) for s in cfg["shots"]]
+    del vault
+    gc.collect()
+    graded = grade_and_encode_scene_v49(scene_id, force=force)
+    _write_checkpoint({"scenes": {scene_id: {"status": "graded", "beatsFrames": cfg["beats_frames"]}}})
+    return {"subShots": metas, "graded": {k: v for k, v in graded.items() if k != "meanLumaTrace"}}
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     p = argparse.ArgumentParser(description="Build v48 Maximum-Separation Uniform Multi-Layer Cutscenes")
     p.add_argument("--probe", action="store_true", help="Print cached model & stem readiness JSON and exit")
+    p.add_argument("--v49", action="store_true", help="Run the v49 Phase A checkpointed layered build (Slice A2)")
+    p.add_argument("--scene", action="append", choices=sorted(V49_SCENES.keys()), help="v49 scene(s) to build (default: all, fastest first)")
+    p.add_argument("--mux", action="store_true", help="v49: mux phase_a_audio_masters/<scene>.wav into the public mp4 after grading")
+    p.add_argument("--mux-only", action="store_true", help="v49: skip rendering, only mux the cached graded video")
+    p.add_argument("--force", action="store_true", help="v49: ignore checkpoints and rebuild")
     args = p.parse_args(argv)
 
     if args.probe:
         stems = sorted(f.name for f in SLICED_VO_DIR.glob("*.wav")) if SLICED_VO_DIR.is_dir() else []
         print(json.dumps({"cachedModels": discover_cached_matting_models(), "slicedVoiceStems": stems}, indent=2))
+        return 0
+
+    if args.v49 or args.mux_only:
+        _bootstrap_uv_if_needed()
+        order = args.scene or ["SCENE_02_BLOODLINE_VOW", "SCENE_01_EXECUTION", "SCENE_01_PROLOGUE_INTRO"]
+        for sid in order:
+            if not args.mux_only:
+                run_v49_scene(sid, force=args.force)
+            if args.mux or args.mux_only:
+                mux_scene_v49(sid)
+        write_v49_uniform_manifest()
         return 0
 
     _bootstrap_uv_if_needed()

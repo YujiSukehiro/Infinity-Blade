@@ -45,6 +45,8 @@ SHOWCASE_V46_OUT = WORKSPACE / "build" / "previews" / "v46_metal_story_cutscenes
 BEATS_SHEET_OUT = WORKSPACE / "build" / "previews" / "v46_story_beats_progression_sheet.png"
 REPORT_V45_OUT = WORKSPACE / "build" / "audits" / "v45_cinema_cutscenes_report.json"
 REPORT_V46_OUT = WORKSPACE / "build" / "audits" / "v46_metal_cinema_cutscenes_report.json"
+PHASE_B_VIDEO_ONLY_DIR = WORKSPACE / "build" / "forge_raw" / "phase_b_video_only"
+PHASE_B_CKPT_OUT = WORKSPACE / "build" / "audits" / "checkpoint_slice_b2_cinema.json"
 
 FFMPEG_BIN = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
 
@@ -165,13 +167,15 @@ class CinemaPipeState:
                 "-c:v",
                 "libx264",
                 "-preset",
-                "fast",
+                "medium",
                 "-crf",
                 "19",
+                "-profile:v",
+                "high",
                 "-maxrate",
-                "2400k",
+                "2150k",
                 "-bufsize",
-                "4800k",
+                "4300k",
                 "-pix_fmt",
                 "yuv420p",
                 "-g",
@@ -228,6 +232,9 @@ class CinemaPipeState:
                 raise RuntimeError(f"ffmpeg failed on {sid}: {stderr_bytes.decode('utf-8', errors='replace')}")
 
             os.replace(self.tmp_mp4, self.final_mp4)
+            if sid not in ("SCENE_01_PROLOGUE_INTRO", "SCENE_01_EXECUTION", "SCENE_02_BLOODLINE_VOW"):
+                PHASE_B_VIDEO_ONLY_DIR.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(self.final_mp4, PHASE_B_VIDEO_ONLY_DIR / f"{sid}.mp4")
             size_bytes = self.final_mp4.stat().st_size
             mid_rgb = self.captured_samples.get(sid, {}).get("mid")
             mid_luma = float(mid_rgb.mean() / 255.0) if mid_rgb is not None else 0.0
@@ -457,6 +464,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Render v46 Apple Metal + Three.js PBR Cinema Cutscenes")
     parser.add_argument("--scenes", nargs="*", default=None, help="Subset of scene IDs (defaults to all 18)")
     parser.add_argument("--fps", type=int, default=30, help="Target frame rate (default: 30)")
+    parser.add_argument("--resume", action="store_true", help="Skip scenes already rendered & recorded in checkpoint_slice_b2_cinema.json")
     parser.add_argument("--showcase-copy", type=str, default=None, help="Optional extra path to save 6x3 showcase PNG")
     parser.add_argument("--subset-sheet", type=str, default=None, help="Optional path to save start/mid/climax sheet for subset")
     args = parser.parse_args()
@@ -499,7 +507,22 @@ def main() -> int:
                 flush=True,
             )
 
+            ckpt_data: dict = {"slice": "B2", "owner": "cinema-builder", "renderedVideoOnly": {}, "muxed": {}}
+            if PHASE_B_CKPT_OUT.is_file():
+                try:
+                    ckpt_data = json.loads(PHASE_B_CKPT_OUT.read_text(encoding="utf-8"))
+                except Exception:
+                    pass
+            ckpt_data.setdefault("renderedVideoOnly", {})
+            ckpt_data.setdefault("muxed", {})
+
             for idx, sid in enumerate(target_scenes, 1):
+                cached_vo = PHASE_B_VIDEO_ONLY_DIR / f"{sid}.mp4"
+                if args.resume and sid in ckpt_data["renderedVideoOnly"] and cached_vo.is_file():
+                    prev_res = ckpt_data["renderedVideoOnly"][sid]
+                    scene_results.append(prev_res)
+                    print(f"  [{idx:02d}/{len(target_scenes):02d}] {sid:36s} -> [skip checkpoint hit] {prev_res.get('frames')}f", flush=True)
+                    continue
                 st = time.perf_counter()
                 res = page.evaluate(
                     "async ({ sid, fps }) => await window.__CINEMA_STUDIO__.renderSceneToServer(sid, fps)",
@@ -510,6 +533,10 @@ def main() -> int:
                 dt = time.perf_counter() - st
                 eff_fps = res["frames"] / max(0.01, dt)
                 scene_results.append(res)
+                ckpt_data["renderedVideoOnly"][sid] = res
+                ckpt_data["updatedAt"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+                PHASE_B_CKPT_OUT.parent.mkdir(parents=True, exist_ok=True)
+                PHASE_B_CKPT_OUT.write_text(json.dumps(ckpt_data, indent=2) + "\n", encoding="utf-8")
                 print(
                     f"  [{idx:02d}/{len(target_scenes):02d}] {sid:36s} -> {res['frames']:4d}f ({res['videoDurationSec']:5.2f}s @ {res['fps']}fps) | "
                     f"{res['sizeMiB']:5.2f} MiB | luma={res['midpointLuma']:.3f} | {dt:.2f}s ({eff_fps:.1f} fps)",
@@ -526,6 +553,10 @@ def main() -> int:
                   };
                 }"""
             )
+            ckpt_data["studioTelemetry"] = studio_telemetry
+            ckpt_data["gpuBackend"] = gpu_info
+            ckpt_data["consoleErrors"] = console_errors
+            PHASE_B_CKPT_OUT.write_text(json.dumps(ckpt_data, indent=2) + "\n", encoding="utf-8")
             page.close()
             context.close()
             browser.close()

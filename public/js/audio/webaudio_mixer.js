@@ -281,6 +281,22 @@ if (trackId === "track_11") return "astral_hall";
 if (trackId === "track_07" || trackId === "track_08") return "dungeon_braziers";
 return "citadel_wind";
 }
+export const CUTSCENE_MASTER_AUDIO_DIR = "assets/audio/cutscenes";
+export const CUTSCENE_VIDEO_DIR = "assets/video/cutscenes";
+// Phase A clock slave: the continuous scene master follows <video>.currentTime.
+// |drift| <= holdSec: run at playbackSpeed. holdSec < |drift| <= maxDriftSec: trim rate in [trimMin..trimMax].
+// |drift| > maxDriftSec for reanchorFrames frames (or seek / speed change): equal-power re-anchor crossfade.
+export const SCENE_CLOCK_SYNC_SPEC = Object.freeze({
+holdSec: 0.008,
+maxDriftSec: 0.035,
+trimGain: 1.65,
+trimMin: 0.97,
+trimMax: 1.03,
+reanchorFrames: 2,
+reanchorCrossfadeSec: 0.015,
+pauseRampSec: 0.012,
+endGuardSec: 0.02,
+});
 export class WebAudioMixer {
 constructor(options = {}) {
 this.basePath = options.basePath ?? "";
@@ -331,6 +347,19 @@ this._lastPerfectParryAtSec = -999;
 this._lastFinisherCueAtSec = -999;
 this._lastShieldShatterAtSec = -999;
 this.combatVocalDirector = new CombatVocalDirector();
+this.sceneMaster = null;
+this._sceneMasterUrls = new Map();
+this.sceneMasterTelemetry = {
+loads: 0,
+sourceBySceneId: {},
+starts: 0,
+pauses: 0,
+trims: 0,
+reanchors: 0,
+lastAction: null,
+lastDriftMs: 0,
+maxAbsDriftMs: 0,
+};
 this._initContextIfBrowser();
 }
 _initContextIfBrowser() {
@@ -367,6 +396,9 @@ this.combatVocalGain.connect(this.masterGain);
 this.ambienceGain = this.ctx.createGain();
 this.ambienceGain.gain.value = AMBIENCE_BASE_GAIN * (this.musicVolume > 0.01 ? 1.0 : 0.0);
 this.ambienceGain.connect(this.masterGain);
+this.cutsceneMasterGain = this.ctx.createGain();
+this.cutsceneMasterGain.gain.value = this._computeCutsceneMasterVolume();
+this.cutsceneMasterGain.connect(this.masterGain);
 } catch {
 this.ctx = null;
 }
@@ -503,6 +535,29 @@ if (this.ambienceGain) {
 this.ambienceGain.gain.setTargetAtTime(effectiveAmbienceGain, this.ctx.currentTime, 0.06);
 }
 }
+this._refreshCutsceneMasterGain();
+}
+setVoiceVolume(vol) {
+this.voVolume = clamp01(vol);
+if (this.ctx) {
+const now = this.ctx.currentTime ?? 0;
+try {
+this.voGain?.gain?.setTargetAtTime?.(this.voVolume, now, 0.03);
+} catch {}
+try {
+this.combatVocalGain?.gain?.setTargetAtTime?.(this.voVolume, now, 0.03);
+} catch {}
+}
+this._refreshCutsceneMasterGain();
+}
+_computeCutsceneMasterVolume() {
+return clamp01(Math.max(this.voVolume, this.musicVolume * 0.5));
+}
+_refreshCutsceneMasterGain(rampSec = 0.04) {
+if (!this.ctx || !this.cutsceneMasterGain?.gain) return;
+try {
+this.cutsceneMasterGain.gain.setTargetAtTime?.(this._computeCutsceneMasterVolume(), this.ctx.currentTime ?? 0, rampSec);
+} catch {}
 }
 setSFXVolume(vol) {
 this.sfxVolume = clamp01(vol);
@@ -675,7 +730,7 @@ const combatTracks = new Set(["track_03", "track_04", "track_06", "track_08", "t
 const resolvedCombat = inCombat !== null ? Boolean(inCombat) : combatTracks.has(trackId);
 this.setCombatMixState(resolvedCombat, fadeSec);
 this.setAmbienceZone(resolveIB1AmbienceZone({ zone, nodeId, trackId }), { fadeSec });
-if (this.currentTrackId === trackId && this.musicState && !this.musicState._disposed) {
+if (this.currentTrackId === trackId && ((this.musicState && !this.musicState._disposed) || !this.ctx)) {
 this.musicTelemetry.seamlessContinuations += 1;
 return true;
 }
@@ -700,7 +755,18 @@ src.loop = spec.loop;
 src.connect(trackGain);
 src.start(now);
 this.musicTelemetry.nodesCreated += 1;
-this.musicState = { trackId, gain: trackGain, nodes: [src], _disposed: false, cleanupTimer: null };
+const musicStateObj = { trackId, gain: trackGain, nodes: [src], _disposed: false, cleanupTimer: null };
+this.musicState = musicStateObj;
+if (!spec.loop) {
+// One-shot stems (track_01) must not leave a dead "current" track behind, or a later
+// playMusic(sameTrack) hits the seamless-continuation early return on an ended source.
+src.onended = () => {
+if (this.musicState !== musicStateObj) return;
+this.musicState = null;
+if (this.currentTrackId === trackId) this.currentTrackId = null;
+this._disposeMusicStateImmediate(musicStateObj);
+};
+}
 } else {
 const osc1 = this.ctx.createOscillator();
 const osc2 = this.ctx.createOscillator();
@@ -1209,6 +1275,251 @@ this._activeVoiceSrc = null;
 if (this.voiceDuckingActive) {
 this.setVoiceDuckingActive(false);
 }
+}
+resolveSceneMasterUrls(sceneId) {
+const id = String(sceneId || "").trim();
+return {
+primary: `${CUTSCENE_MASTER_AUDIO_DIR}/${id}.m4a`,
+fallback: `${CUTSCENE_VIDEO_DIR}/${id}.mp4`,
+};
+}
+getSceneMasterBuffer(sceneId) {
+const url = this._sceneMasterUrls.get(String(sceneId || "").trim());
+return url ? this.bufferCache.get(url) || null : null;
+}
+async loadSceneMasterBuffer(sceneId) {
+const id = String(sceneId || "").trim();
+if (!id || !this.ctx || typeof this.ctx.decodeAudioData !== "function") return null;
+const cached = this.getSceneMasterBuffer(id);
+if (cached) return cached;
+const { primary, fallback } = this.resolveSceneMasterUrls(id);
+let relUrl = primary;
+let source = "m4a";
+let buf = await this._loadBuffer(primary);
+if (!buf) {
+// Until Slice A1 stages assets/audio/cutscenes/*.m4a, decode the mixed AAC track of the cinema .mp4 itself.
+relUrl = fallback;
+source = "mp4";
+buf = await this._loadBuffer(fallback);
+}
+if (!buf) {
+this.sceneMasterTelemetry.sourceBySceneId[id] = "missing";
+return null;
+}
+const resolvedUrl = this._resolveAssetUrl(relUrl);
+this._sceneMasterUrls.set(id, resolvedUrl);
+if (!this.bufferCache.has(resolvedUrl)) {
+this.bufferCache.set(resolvedUrl, buf);
+}
+this.sceneMasterTelemetry.loads += 1;
+this.sceneMasterTelemetry.sourceBySceneId[id] = source;
+return buf;
+}
+prewarmSceneMaster(sceneId) {
+return this.loadSceneMasterBuffer(sceneId).catch(() => null);
+}
+prewarmMusicTrack(trackId) {
+const spec = IB1_MUSIC_TRACKS[trackId];
+if (!spec || !this.ctx) return Promise.resolve(null);
+return this._loadBuffer(spec.url).catch(() => null);
+}
+armSceneMaster(sceneId, { headFadeSec = SCENE_CLOCK_SYNC_SPEC.pauseRampSec } = {}) {
+const id = String(sceneId || "").trim();
+if (!this.ctx || !id) return false;
+const buffer = this.getSceneMasterBuffer(id);
+if (!buffer) return false;
+const prev = this.sceneMaster;
+if (prev?.voice) this._retireSceneMasterVoice(prev.voice, SCENE_CLOCK_SYNC_SPEC.reanchorCrossfadeSec, true);
+this.sceneMaster = {
+sceneId: id,
+buffer,
+voice: null,
+anchorCtxSec: this.ctx.currentTime ?? 0,
+anchorBufSec: 0,
+rate: 1,
+baseSpeed: 1,
+headFadeSec: Math.max(SCENE_CLOCK_SYNC_SPEC.pauseRampSec, Number(headFadeSec) || 0),
+everStarted: false,
+overDriftFrames: 0,
+};
+return true;
+}
+startSceneMaster(sceneId, { offsetSec = 0, playbackRate = 1, fadeInSec = null } = {}) {
+const id = String(sceneId || "").trim();
+if (!this.ctx) return false;
+if (this.sceneMaster?.sceneId !== id && !this.armSceneMaster(id)) return false;
+const sm = this.sceneMaster;
+if (!sm) return false;
+if (sm.voice) this._retireSceneMasterVoice(sm.voice, SCENE_CLOCK_SYNC_SPEC.reanchorCrossfadeSec, true);
+const fade = fadeInSec ?? (sm.everStarted ? SCENE_CLOCK_SYNC_SPEC.pauseRampSec : sm.headFadeSec);
+this._startSceneMasterVoice(sm, offsetSec, playbackRate, fade, false);
+this._recordSceneSync("STARTED", 0);
+return true;
+}
+getSceneMasterPositionSec(nowCtxSec = this.ctx?.currentTime ?? 0) {
+const sm = this.sceneMaster;
+if (!sm || !sm.voice) return null;
+return sm.anchorBufSec + (nowCtxSec - sm.anchorCtxSec) * sm.rate;
+}
+isSceneMasterPlaying(sceneId = null) {
+const sm = this.sceneMaster;
+return Boolean(sm && sm.voice && (!sceneId || sm.sceneId === sceneId));
+}
+syncSceneMasterToVideo(videoTimeSec, { sceneId = null, playbackSpeed = 1, isPlaying = true, forceReanchor = false } = {}) {
+const sm = this.sceneMaster;
+if (!this.ctx || !sm || (sceneId && sm.sceneId !== sceneId)) return { action: "NO_MASTER", driftMs: null, rate: null };
+const spec = SCENE_CLOCK_SYNC_SPEC;
+const now = this.ctx.currentTime ?? 0;
+const speed = Math.max(0.25, Math.min(4, Number(playbackSpeed) || 1));
+const vt = Math.max(0, Number(videoTimeSec) || 0);
+if (!isPlaying) {
+if (sm.voice) {
+this._retireSceneMasterVoice(sm.voice, spec.pauseRampSec, false);
+sm.voice = null;
+sm.overDriftFrames = 0;
+this.sceneMasterTelemetry.pauses += 1;
+return this._recordSceneSync("PAUSED", null);
+}
+return this._recordSceneSync("IDLE", null);
+}
+if (vt >= sm.buffer.duration - spec.endGuardSec) {
+return this._recordSceneSync("END", null);
+}
+if (!sm.voice) {
+const resumed = sm.everStarted;
+this._startSceneMasterVoice(sm, vt, speed, resumed ? spec.pauseRampSec : sm.headFadeSec, false);
+return this._recordSceneSync(resumed ? "RESUMED" : "STARTED", 0);
+}
+const pos = sm.anchorBufSec + (now - sm.anchorCtxSec) * sm.rate;
+const drift = pos - vt;
+const absDrift = Math.abs(drift);
+const speedChanged = Math.abs(sm.baseSpeed - speed) > 1e-6;
+sm.overDriftFrames = absDrift > spec.maxDriftSec ? sm.overDriftFrames + 1 : 0;
+if (forceReanchor || speedChanged || sm.overDriftFrames >= spec.reanchorFrames) {
+const old = sm.voice;
+this._retireSceneMasterVoice(old, spec.reanchorCrossfadeSec, true);
+this._startSceneMasterVoice(sm, vt, speed, spec.reanchorCrossfadeSec, true);
+sm.overDriftFrames = 0;
+this.sceneMasterTelemetry.reanchors += 1;
+return this._recordSceneSync("REANCHORED", drift);
+}
+if (absDrift > spec.holdSec && absDrift <= spec.maxDriftSec) {
+const trim = Math.max(spec.trimMin, Math.min(spec.trimMax, 1 - spec.trimGain * drift));
+this._setSceneMasterRate(sm, speed * trim, pos, now);
+this.sceneMasterTelemetry.trims += 1;
+return this._recordSceneSync("TRIM", drift);
+}
+if (absDrift <= spec.holdSec && Math.abs(sm.rate - speed) > 1e-6) {
+this._setSceneMasterRate(sm, speed, pos, now);
+}
+return this._recordSceneSync(absDrift > spec.maxDriftSec ? "DRIFT_PENDING" : "HOLD", drift);
+}
+stopSceneMaster(fadeOutSec = 0.28, { release = false } = {}) {
+const sm = this.sceneMaster;
+if (!sm) return false;
+this.sceneMaster = null;
+if (sm.voice && this.ctx) {
+this._retireSceneMasterVoice(sm.voice, Math.max(0.005, Number(fadeOutSec) || 0), true);
+}
+if (release) {
+const url = this._sceneMasterUrls.get(sm.sceneId);
+if (url) this.bufferCache.delete(url);
+this._sceneMasterUrls.delete(sm.sceneId);
+}
+if (!this.activeVoiceLineId && this.voiceDuckingActive) {
+this.setVoiceDuckingActive(false);
+}
+this._recordSceneSync("STOPPED", null);
+return true;
+}
+_startSceneMasterVoice(sm, offsetSec, playbackSpeed, fadeInSec, equalPower = false) {
+const now = this.ctx.currentTime ?? 0;
+const rate = Math.max(0.25, Math.min(4, Number(playbackSpeed) || 1));
+const maxOffset = Math.max(0, sm.buffer.duration - SCENE_CLOCK_SYNC_SPEC.endGuardSec);
+const offset = Math.max(0, Math.min(maxOffset, Number(offsetSec) || 0));
+const src = this.ctx.createBufferSource();
+src.buffer = sm.buffer;
+if (src.playbackRate && "value" in src.playbackRate) src.playbackRate.value = rate;
+const gain = this.ctx.createGain();
+src.connect(gain);
+gain.connect(this.cutsceneMasterGain || this.masterGain || this.ctx.destination);
+this._rampGainParam(gain.gain, 0, 1, now, Math.max(0.001, Number(fadeInSec) || 0.001), equalPower);
+src.start(now, offset);
+sm.voice = { src, gain, startedCtxSec: now, offsetSec: offset };
+sm.anchorCtxSec = now;
+sm.anchorBufSec = offset;
+sm.rate = rate;
+sm.baseSpeed = rate;
+sm.everStarted = true;
+this.sceneMasterTelemetry.starts += 1;
+if (!this.voiceDuckingActive) this.setVoiceDuckingActive(true);
+return sm.voice;
+}
+_retireSceneMasterVoice(voice, fadeSec, equalPower = false) {
+if (!voice || !this.ctx) return;
+const now = this.ctx.currentTime ?? 0;
+const dur = Math.max(0.001, Number(fadeSec) || 0.001);
+this._rampGainParam(voice.gain?.gain, 1, 0, now, dur, equalPower);
+try {
+voice.src.stop(now + dur + 0.005);
+} catch {}
+const timer = setTimeout(() => {
+try {
+voice.src.disconnect?.();
+} catch {}
+try {
+voice.gain?.disconnect?.();
+} catch {}
+}, Math.ceil((dur + 0.05) * 1000));
+timer?.unref?.();
+}
+_setSceneMasterRate(sm, rate, posSec, nowCtxSec) {
+sm.anchorBufSec = posSec;
+sm.anchorCtxSec = nowCtxSec;
+sm.rate = rate;
+const pr = sm.voice?.src?.playbackRate;
+if (!pr) return;
+try {
+if (typeof pr.setValueAtTime === "function") {
+pr.cancelScheduledValues?.(nowCtxSec);
+pr.setValueAtTime(rate, nowCtxSec);
+} else {
+pr.value = rate;
+}
+} catch {}
+}
+_rampGainParam(param, fromVal, toVal, startSec, durSec, equalPower = false) {
+if (!param) return;
+const dur = Math.max(0.001, Number(durSec) || 0.001);
+try {
+param.cancelScheduledValues?.(startSec);
+if (equalPower && typeof param.setValueCurveAtTime === "function") {
+const n = 16;
+const curve = new Float32Array(n);
+const rising = toVal > fromVal;
+for (let i = 0; i < n; i++) {
+const u = i / (n - 1);
+curve[i] = rising
+? fromVal + (toVal - fromVal) * Math.sin(u * Math.PI * 0.5)
+: toVal + (fromVal - toVal) * Math.cos(u * Math.PI * 0.5);
+}
+param.setValueCurveAtTime(curve, startSec, dur);
+return;
+}
+param.setValueAtTime?.(Math.max(0.0001, fromVal), startSec);
+param.linearRampToValueAtTime?.(Math.max(0, toVal), startSec + dur);
+} catch {}
+}
+_recordSceneSync(action, driftSec) {
+const tel = this.sceneMasterTelemetry;
+tel.lastAction = action;
+let driftMs = null;
+if (Number.isFinite(driftSec)) {
+driftMs = +(driftSec * 1000).toFixed(3);
+tel.lastDriftMs = driftMs;
+tel.maxAbsDriftMs = Math.max(tel.maxAbsDriftMs, Math.abs(driftMs));
+}
+return { action, driftMs, rate: this.sceneMaster?.rate ?? null };
 }
 setAmbienceZone(zoneId, { fadeSec = 0.90 } = {}) {
 const resolved = IB1_AMBIENCE_ZONES[zoneId] ? zoneId : "citadel_wind";

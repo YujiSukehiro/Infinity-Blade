@@ -1,0 +1,98 @@
+{
+  "version": "v49-phase-a-slice-a3",
+  "slice": "A3",
+  "owner": "runtime-auditor",
+  "completedAt": "2026-12-02T23:53:00-07:00",
+  "gatePassed": true,
+  "canonicalBeatDurationsSec": {
+    "SCENE_01_PROLOGUE_INTRO": [10.2917, 9.7917, 5.0, 5.2917, 4.5],
+    "SCENE_01_EXECUTION": [3.0, 3.875, 3.75, 4.75],
+    "SCENE_02_BLOODLINE_VOW": [2.25, 2.25, 4.5]
+  },
+  "canonicalVideoDurationsSec": {
+    "SCENE_01_PROLOGUE_INTRO": 34.875,
+    "SCENE_01_EXECUTION": 15.375,
+    "SCENE_02_BLOODLINE_VOW": 9.0
+  },
+  "sceneClockSyncSpec": {
+    "holdSec": 0.008,
+    "maxDriftSec": 0.035,
+    "trimGain": 1.65,
+    "trimMin": 0.97,
+    "trimMax": 1.03,
+    "reanchorFrames": 2,
+    "reanchorCrossfadeSec": 0.015,
+    "pauseRampSec": 0.012,
+    "endGuardSec": 0.02
+  },
+  "cinemaAudioTransitions": {
+    "SCENE_01_PROLOGUE_INTRO": {
+      "headFadeSec": 0.18,
+      "tailFadeSec": 0.28,
+      "leadInSec": 0.25,
+      "nextTrackId": "track_10",
+      "nextFadeSec": 0.25,
+      "nextNodeId": "NODE_00",
+      "nextInCombat": true
+    },
+    "SCENE_01_EXECUTION": {
+      "headFadeSec": 0.2,
+      "tailFadeSec": 0.32,
+      "leadInSec": 0.32,
+      "nextTrackId": "track_02",
+      "nextFadeSec": 0.45,
+      "nextZone": "citadel_wind",
+      "nextInCombat": false
+    },
+    "SCENE_02_BLOODLINE_VOW": {
+      "headFadeSec": 0.25,
+      "tailFadeSec": 0.25,
+      "leadInSec": 0.25,
+      "nextTrackId": "track_05",
+      "nextFadeSec": 0.65,
+      "nextNodeId": "NODE_01",
+      "nextInCombat": false
+    }
+  },
+  "tutorialContinuity": {
+    "node00Prewarm": ["SCENE_01_PROLOGUE_INTRO", "track_10"],
+    "enragePrewarm": ["SCENE_01_EXECUTION", "track_02"],
+    "prologueDisarmPendingSec": 0.8,
+    "prologueDisarmExecutionJCutAtSec": 0.6,
+    "prologueDisarmExecutionJCutFadeSec": 0.2,
+    "bloodlineCardStagePrewarm": ["SCENE_02_BLOODLINE_VOW", "track_05"],
+    "node01AfterBloodlineVow": {
+      "reuseStagedScene": true,
+      "skipWalk": false
+    }
+  },
+  "serviceWorkerRangeCache": {
+    "hotRangeTtlMs": 12000,
+    "coldRangePassthrough206": true,
+    "cacheNameUntouched": "infinity-blade-ib1-pwa-v48"
+  },
+  "outputs": {
+    "public/js/audio/webaudio_mixer.js": "126b044468a33445b7ce836ecdc5772d3ca1d22d94f4ae270125a083528eedd7",
+    "public/js/ui/cutscene_player.js": "c4e517391dde1396f15ba4cef80af22c858c053d3e2ddef8ef6fa30616ebcc92",
+    "public/js/game/cutscene_director.js": "6811e51d56c8a945fb926c8cbc294278eafae6bb11e12afbf1af8e526c75645f",
+    "public/js/main.js": "9d874a1db3c2bd3d8f7dc915148351e8c0da081ab4b8acef74b8520a24e95b3a",
+    "public/sw.js": "126c3576fd9c6a722499cfa6485013fb735951cfc316225b3e740d197dfdeb0c",
+    "tests/test_phase_a_cinema_sync_v49.mjs": "67f9a7883f076a0b9caaea77f9e6ff7499cba20b27f2adba11e71119af3161db",
+    "tests/test_cinema_native_audio_v47.mjs": "6df93f0f1724373677cad3fcf5be25b59f4b8c85e45531d39d74528a19eb6538",
+    "tests/test_layered_cutscenes_v48.mjs": "ceef3ad83f882bd22185c714c1c7a5eea023877a298de7a9b4c12de755636e7b",
+    "tests/test_prologue_enrage_and_cutscene_sync_v48.mjs": "a81e991ffe1a79f619d9cf6df2a6d2883df2413985fd10e8400fa41ae7630535"
+  },
+  "verification": {
+    "targetedCutsceneAndStorySuites": {
+      "passed": 35,
+      "failed": 0
+    },
+    "fullWorkspaceTestSuite": {
+      "total": 298,
+      "passed": 297,
+      "pendingGateA4ManifestCountSync": [
+        "tests/test_asset_integrity.mjs:663 (156 -> 159 .m4a count after Slice A1 added public/assets/audio/cutscenes/*.m4a)"
+      ]
+    }
+  }
+}

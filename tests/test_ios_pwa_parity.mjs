@@ -1002,8 +1002,8 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.match(lanServerSrc, /\/__ib_telemetry\/latest/, 'serve_https_lan.py must expose /__ib_telemetry/latest');
 
   const swSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
-  assert.match(swSrc, /CACHE_NAME\s*=\s*"infinity-blade-ib1-pwa-v48"/, 'sw.js must bump cache version to v48 for subpath-safe GitHub Pages & delta-update IDB pipeline');
-  assert.match(swSrc, /"infinity-blade-ib1-pwa-v47"/, 'sw.js LEGACY_CACHE_NAMES must retain v47');
+  assert.match(swSrc, /CACHE_NAME\s*=\s*"infinity-blade-ib1-pwa-v50"/, 'sw.js must bump cache version to v50 for full-game 18-scene clock-slaved cinema & hot 206 Range cache');
+  assert.match(swSrc, /"infinity-blade-ib1-pwa-v49"/, 'sw.js LEGACY_CACHE_NAMES must retain v49');
 });
 
 test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob Store, 1600ms/500ms Hanging-Socket Abort & HTTPS/?sw=1 Bootstrap Gate', async () => {
@@ -1284,7 +1284,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   const activateWait = [];
   swListeners.get('activate')({ waitUntil: (p) => activateWait.push(p) });
   await Promise.all(activateWait);
-  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v48'), true, 'sw.js must open infinity-blade-ib1-pwa-v48 cache');
+  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v50'), true, 'sw.js must open infinity-blade-ib1-pwa-v50 cache');
 
   const dispatchFetch = async (urlStr, init = {}) => {
     const { mode, ...rest } = init;

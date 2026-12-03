@@ -1,0 +1,155 @@
+{
+  "version": "v49-phase-a-verified-1.0",
+  "phase": "Phase A \u2014 Tutorial Unification",
+  "verifier": "tutorial-verifier",
+  "verifiedAt": "2026-12-03T00:14:50-0700",
+  "allGatesPassed": true,
+  "assetManifest": {
+    "packVersion": "ib1-ondevice-54657acbacda",
+    "totalFiles": 634,
+    "totalMiB": 446.58,
+    "swCacheName": "infinity-blade-ib1-pwa-v49"
+  },
+  "gates": {
+    "A1_audioPurityAndPeaks": {
+      "passed": true,
+      "pureStudioAudioZeroOscillators": true,
+      "zeroSyntheticReverb": true,
+      "zeroRawVeoSpeechBleed": true,
+      "maxPostAacPeakAcrossAll8Files": 0.8285,
+      "files": {
+        "public/assets/audio/cutscenes/SCENE_01_PROLOGUE_INTRO.m4a": {
+          "durationSec": 34.875,
+          "postAacPeak": 0.8151,
+          "rmsDbfs": -15.59,
+          "faststartMoovBeforeMdat": true,
+          "pass": true
+        },
+        "public/assets/audio/cutscenes/SCENE_01_EXECUTION.m4a": {
+          "durationSec": 15.375,
+          "postAacPeak": 0.7873,
+          "rmsDbfs": -16.35,
+          "faststartMoovBeforeMdat": true,
+          "pass": true
+        },
+        "public/assets/audio/cutscenes/SCENE_02_BLOODLINE_VOW.m4a": {
+          "durationSec": 9.0,
+          "postAacPeak": 0.7971,
+          "rmsDbfs": -17.41,
+          "faststartMoovBeforeMdat": true,
+          "pass": true
+        },
+        "public/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4": {
+          "durationSec": 34.875,
+          "postAacPeak": 0.8161,
+          "rmsDbfs": -15.59,
+          "faststartMoovBeforeMdat": true,
+          "pass": true
+        },
+        "public/assets/video/cutscenes/SCENE_01_EXECUTION.mp4": {
+          "durationSec": 15.375,
+          "postAacPeak": 0.8129,
+          "rmsDbfs": -16.01,
+          "faststartMoovBeforeMdat": true,
+          "pass": true
+        },
+        "public/assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4": {
+          "durationSec": 9.0,
+          "postAacPeak": 0.8285,
+          "rmsDbfs": -17.4,
+          "faststartMoovBeforeMdat": true,
+          "pass": true
+        },
+        "public/assets/audio/music/track_10.m4a": {
+          "durationSec": 19.6224,
+          "postAacPeak": 0.8206,
+          "rmsDbfs": -14.39,
+          "faststartMoovBeforeMdat": true,
+          "pass": true
+        },
+        "public/assets/audio/music/track_11.m4a": {
+          "durationSec": 21.7276,
+          "postAacPeak": 0.7976,
+          "rmsDbfs": -14.33,
+          "faststartMoovBeforeMdat": true,
+          "pass": true
+        }
+      }
+    },
+    "A2_actionSyllableAndFlashSync": {
+      "passed": true,
+      "voCrossCorrChecksPassed": 18,
+      "maxVoStartPlacementErrorMs": 3.3,
+      "gateA2Summary": {
+        "passed": true,
+        "failures": 0,
+        "syllableApexPairs": 18,
+        "flashThunderPairs": 7,
+        "jlCutLeads": 13
+      }
+    },
+    "A3_layerUniformityAndOptics": {
+      "passed": true,
+      "sceneFrames": {
+        "SCENE_01_PROLOGUE_INTRO": 837,
+        "SCENE_01_EXECUTION": 369,
+        "SCENE_02_BLOODLINE_VOW": 216
+      },
+      "maxFootContactJitterPx": {
+        "SCENE_01_PROLOGUE_INTRO": 0.7792,
+        "SCENE_01_EXECUTION": 0.8196,
+        "SCENE_02_BLOODLINE_VOW": 0.3641
+      },
+      "maxGreyHaloRatio": 0.0,
+      "sameAxisZoomResets": 0,
+      "exec2dSingleNativeCyanEruptionOnly": true
+    },
+    "A4_runtimeClockSlaveAndTestSuites": {
+      "passed": true,
+      "nodeTestSuitesTotal": 298,
+      "nodeTestSuitesPassed": 298,
+      "nodeTestSuitesFailed": 0,
+      "clockSlaveSpec": {
+        "holdSec": 0.008,
+        "maxDriftSec": 0.035,
+        "trimGain": 1.65,
+        "trimMin": 0.97,
+        "trimMax": 1.03,
+        "reanchorFrames": 2,
+        "reanchorCrossfadeSec": 0.015,
+        "pauseRampSec": 0.012,
+        "endGuardSec": 0.02
+      },
+      "videoAlwaysMutedOnNativeScenes": true,
+      "subtitlesUnconditionalZeroNullLeaks": true
+    },
+    "A5_tutorialTransitionContinuity": {
+      "pass": true,
+      "maxBelowMinus50dbfsGapMs": 0.0,
+      "min10msRmsDbfsAtHandoffs": {
+        "Title_to_Intro": -30.44,
+        "Intro_to_NODE00_track10": -31.26,
+        "Disarm_to_Execution": -26.63,
+        "Execution_to_BloodlineCard": -28.64,
+        "BloodlineCard_to_Vow": -27.39,
+        "Vow_to_NODE01_track05": -32.62
+      }
+    }
+  },
+  "sha256": {
+    "public/assets/audio/cutscenes/SCENE_01_PROLOGUE_INTRO.m4a": "4e1ff46282237605770ec377e786be93e5e2993182d3e4cacdeebbe4673fc037",
+    "public/assets/audio/cutscenes/SCENE_01_EXECUTION.m4a": "eee6849acf71ebe57475211cf3af43f2f2ac776a266df888d514be851d6f136c",
+    "public/assets/audio/cutscenes/SCENE_02_BLOODLINE_VOW.m4a": "d71bd934e01f8ecf99a6582e6b8c182a2e0308a21befc57c84dcccee0d5786de",
+    "public/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4": "2c2fa3b2968768b081d199c9d90a5d2b607029f017930419352d88c0552a9fb2",
+    "public/assets/video/cutscenes/SCENE_01_EXECUTION.mp4": "b4a4a16303dcb3e51e4beca5fcba8384dda639ad51f0dc220419ae80e6109a0f",
+    "public/assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4": "93e778d5f97c4cbff9fd3cc8a498b46e347167076410be3f9ed1aea0c02787f4",
+    "public/assets/audio/music/track_10.m4a": "9eba93147c51d9c030a4b80e0d4fd3ebca83f109b54689f775d060034c9bc8fa",
+    "public/assets/audio/music/track_11.m4a": "800882ad8e08428f8e194e4af3e75a7fe6ffac8a54431a0e73b0d364bce50b3c",
+    "public/assets/asset_manifest.json": "8816c82322b8476844f581fb1fcbbe28669a690a3f8bc89c032d85c067541b8f",
+    "public/sw.js": "f3e3308e1f925d52b7cc767b88c004a13160b5ea9af495fcd24050dc0d58794b",
+    "public/js/audio/webaudio_mixer.js": "126b044468a33445b7ce836ecdc5772d3ca1d22d94f4ae270125a083528eedd7",
+    "public/js/ui/cutscene_player.js": "c4e517391dde1396f15ba4cef80af22c858c053d3e2ddef8ef6fa30616ebcc92",
+    "public/js/game/cutscene_director.js": "6811e51d56c8a945fb926c8cbc294278eafae6bb11e12afbf1af8e526c75645f",
+    "public/js/main.js": "9d874a1db3c2bd3d8f7dc915148351e8c0da081ab4b8acef74b8520a24e95b3a"
+  }
+}

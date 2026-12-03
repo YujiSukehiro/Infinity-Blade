@@ -1486,14 +1486,14 @@ export const SCENE_CHOREOGRAPHY = {
         id: "throne_console_pedestal",
         kind: "CONSOLE_PEDESTAL",
         pos: [0.0, 0.03, -1.65],
-        bladeAppearAtSec: 6.35,
+        bladeAppearAtSec: 9.82,
       },
       {
         id: "citadel_beacons_globe",
         kind: "BEACONS_HOLOGRAM_3D",
         pos: [0.0, 2.08, -1.65],
         radius: 0.72,
-        appearAtSec: 6.30,
+        appearAtSec: 9.77,
       },
     ],
     beats: [
@@ -1727,14 +1727,14 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1 (2.30s + 1.65s hold): Kuero crosses twin katanas ("Libertas... per sanguinem!")
+        // Beat 1 (3.14s): Kuero crosses twin katanas ("Libertas... per sanguinem!")
         camera: {
           eyeFrom: [0.85, 1.36, 0.55],
           eyeTo: [0.64, 1.42, 0.25],
           lookFrom: [0.08, 1.42, -1.32],
           lookTo: [0.08, 1.46, -1.22],
-          fovFrom: 43,
-          fovTo: 40,
+          fovFrom: 39,
+          fovTo: 36,
         },
         actors: {
           siris: {
@@ -2442,14 +2442,14 @@ export const SCENE_CHOREOGRAPHY = {
         id: "rebirth_holo_console",
         kind: "CONSOLE_PEDESTAL",
         pos: [0.0, 0.06, -1.45],
-        bladeAppearAtSec: 8.95,
+        bladeAppearAtSec: 9.85,
       },
       {
         id: "earth_shattered_moon_hologram",
         kind: "EARTH_MOON_HOLOGRAM_3D",
         pos: [0.0, 2.02, -1.45],
         radius: 0.68,
-        appearAtSec: 8.90,
+        appearAtSec: 9.82,
       },
     ],
     beats: [

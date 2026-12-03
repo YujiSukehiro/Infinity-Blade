@@ -4,14 +4,14 @@ import {CAMERA_STATES,CameraChoreographer} from './engine/camera_rails.js';
 import {InfinityBladeRenderer} from './engine/renderer_pbr.js';
 import {deviceAssetStore} from './engine/device_asset_store.js';
 import {UIManager,UI_SCREENS} from './ui/ui_manager.js';
-import {VEO_CINEMA_BEAT_DURATIONS,buildVeoAlignedLines,resolveCinemaVideoSceneId} from './ui/cutscene_player.js';
-import {WebAudioMixer,resolveIB1MusicTrack,resolveEquipFoleyCue} from './audio/webaudio_mixer.js';
+import {CINEMA_AUDIO_TRANSITIONS,CUTSCENE_VO_TAIL_MARGIN_SEC,VEO_CINEMA_BEAT_DURATIONS,buildVeoAlignedLines,hasNativeCinemaAudio,resolveCinemaVideoSceneId} from './ui/cutscene_player.js';
+import {WebAudioMixer,resolveIB1AmbienceZone,resolveIB1MusicTrack,resolveEquipFoleyCue} from './audio/webaudio_mixer.js';
 import {ALL_ITEMS,ITEMS_BY_ID,getEffectiveItemSpec,isItemUnlockedInStore,} from './data/items_db.js';
 import {getRingAvailableSpells} from './data/spells_db.js';
 import {getTitanById,STAB_SOCKETS} from './data/enemies_db.js';
 import {ATTACK_CHAINS} from './combat/enemy_ai.js';
 import {CASTLE_NODES,POI_CATEGORIES,buildGuidedPoiWalkPlan,evaluateCatmullRom3D,getAvailableOutgoingLinks,getNodeVantageWaypoints,getSkeletonKeyCount,resolveEntryVantageSpec,} from './data/castle_graph.js';
-import {CUTSCENES,VOICE_LINES,formatGenerationalCard} from './data/dialogue_pangean.js';
+import {CUTSCENES,VOICE_LINES,formatGenerationalCard,selectThroneConfrontationCutscene} from './data/dialogue_pangean.js';
 import {ALL_ACHIEVEMENT_IDS,ACHIEVEMENTS_DB,evaluateAndUnlockAchievements,} from './game/achievements.js';
 import {SaveSystem,STARTER_LOADOUT,PROLOGUE_LOADOUT,} from './game/save_system.js';
 import {beginCastleRun,completePrologueNormal,triggerNegativeBloodlineFromPrologue,restartBloodlineOne,computeNodeEncounterSpec,advanceToCastleNode,collectWorldPickup,openCastleChest,activateObeliskInDungeon,recordNodeVictory,handlePlayerDeath,resolveGodKingMidFightChoice,completeGodKingVictory,completeRebirthChamberVictory,continueCurrentCycleAfterArcharin,startNewGamePlus as startBloodlineNewGamePlus,SurvivorArenaSession,MultiplayerArenaMatch,ARENA_PLAYABLE_TITANS,MP_PLAYABLE_TITANS,} from './game/bloodlines.js';
@@ -163,30 +163,42 @@ const rawTitle=cutsceneSpec.titleCard
 .replace('{BLOODLINE}',String(templateVars.bloodline??1))
 :'');
 const attachBeatChoreo=(obj,beat)=>({...obj,eyeFrom:beat.eyeFrom||beat.from||null,eyeTo:beat.eyeTo||beat.to||null,lookAt:beat.lookAt||null,fov:beat.fov||null,sirisAnim:beat.sirisAnim||null,titanAnim:beat.titanAnim||null,sirisPos:beat.sirisPos||null,titanPos:beat.titanPos||null,vfx:beat.vfx||null,});
-const lines=[];
-for(const beat of cutsceneSpec.beats||[]){if(beat.kind==='dialogue'&&beat.voiceLineId&&VOICE_LINES[beat.voiceLineId]){const vl=VOICE_LINES[beat.voiceLineId];
-lines.push(attachBeatChoreo({voiceId:vl.id,speaker:vl.speakerName,pangean:vl.pangeanText,english:vl.englishSubtitle,durationSec:Math.max(2.0,vl.durationSec??3.0),anim:beat.anim||null,},beat
-)
-);
-}else if(beat.kind==='camera_crane'||beat.kind==='camera_orbit'){lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:rawTitle.replace(/\n/g,' — '),durationSec:Math.max(1.6,beat.durationSec??2.2),},beat
-)
-);
-}else if(beat.kind==='gesture'&&(beat.durationSec??0)>0){lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:lines.length>0?lines[lines.length-1].english:rawTitle,durationSec:Math.max(1.2,beat.durationSec),actor:beat.actor||null,anim:beat.anim||null,},beat
-)
-);
-}else if(beat.kind==='action'&&(beat.durationSec??0)>0){lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:rawTitle.replace(/\n/g,' — '),durationSec:Math.min(2.8,Math.max(1.1,beat.durationSec)),anim:beat.anim||null,},beat
-)
-);
-}
-}
-if(lines.length===0){lines.push({voiceId:null,speaker:'',pangean:'',english:rawTitle||'',durationSec:1.8,});
-}
 const cid=resolveCinemaVideoSceneId(cutsceneSpec.id);
 const veoDurs=!cutsceneSpec.preserveLineDurations&&cid?VEO_CINEMA_BEAT_DURATIONS[cid]:null;
-const alignedLines=Array.isArray(veoDurs)&&veoDurs.length!==lines.length
-?buildVeoAlignedLines(lines,cid,false).map((l)=>l.voiceId&&VOICE_LINES[l.voiceId]?{...l,durationSec:Math.max(l.durationSec,VOICE_LINES[l.voiceId].durationSec)}:l)
+const hasVeoOverride=Array.isArray(veoDurs)&&veoDurs.length>0;
+const lines=[];
+for(const beat of cutsceneSpec.beats||[]){if(beat.kind==='dialogue'&&beat.voiceLineId&&VOICE_LINES[beat.voiceLineId]){const vl=VOICE_LINES[beat.voiceLineId];
+const cueOff=typeof beat.cueOffsetSec==='number'&&Number.isFinite(beat.cueOffsetSec)?Math.max(0,beat.cueOffsetSec):0;
+const dur=hasVeoOverride?Math.max(2.0,vl.durationSec??3.0):Number((cueOff+(vl.durationSec??3.0)+CUTSCENE_VO_TAIL_MARGIN_SEC).toFixed(4));
+lines.push(attachBeatChoreo({voiceId:vl.id,speaker:vl.speakerName,pangean:vl.pangeanText,english:vl.englishSubtitle,durationSec:dur,anim:beat.anim||null,},beat
+)
+);
+}else if(beat.kind==='diegetic_3d_choice'&&Array.isArray(beat.choices)){const prev=lines[lines.length-1];
+lines.push(attachBeatChoreo({voiceId:null,speaker:prev?.speaker||'',pangean:prev?.pangean||'',english:prev?.english||'Choose your destiny',durationSec:1.8,choices:beat.choices,},beat
+)
+);
+}else if(beat.kind==='camera_crane'||beat.kind==='camera_orbit'){lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:'',durationSec:Math.max(1.6,beat.durationSec??2.2),},beat
+)
+);
+}else if(beat.kind==='gesture'&&(beat.durationSec??0)>0){lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:'',durationSec:Math.max(1.2,beat.durationSec),actor:beat.actor||null,anim:beat.anim||null,},beat
+)
+);
+}else if(beat.kind==='action'&&(beat.durationSec??0)>0){const isEarthMoon=cid==='SCENE_08C_EARTH_MOON_HOLOGRAM'&&beat.anim==='PostCredits_EmptyRaidriarPod_ActivateEarthShatteredMoonHologram';
+lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:isEarthMoon?'Look at what he guards...':'',durationSec:Math.max(1.1,beat.durationSec),anim:beat.anim||null,},beat
+)
+);
+}else if(beat.kind==='fade_black'){lines.push(attachBeatChoreo({voiceId:null,speaker:'',pangean:'',english:'',durationSec:Math.max(0.5,beat.durationSec??1.0),},beat
+)
+);
+}
+}
+if(lines.length===0){lines.push({voiceId:null,speaker:'',pangean:'',english:'',durationSec:1.8,});
+}
+const allowNative=hasNativeCinemaAudio(cutsceneSpec);
+const alignedLines=cid
+?buildVeoAlignedLines(lines,cid,Boolean(cutsceneSpec.preserveLineDurations),allowNative).map((l)=>l.voiceId&&VOICE_LINES[l.voiceId]?{...l,durationSec:Math.max(l.durationSec,VOICE_LINES[l.voiceId].durationSec)}:l)
 :lines;
-return{id:cutsceneSpec.id,title:rawTitle||cutsceneSpec.id,musicTrack:cutsceneSpec.musicTrack||null,lines:alignedLines,};
+return{id:cutsceneSpec.id,title:rawTitle||cutsceneSpec.id,musicTrack:cutsceneSpec.musicTrack||null,...(typeof cutsceneSpec.hasNativeVideoAudio==='boolean'?{hasNativeVideoAudio:cutsceneSpec.hasNativeVideoAudio}:{}),lines:alignedLines,};
 }
 export const ARENA_MULTIPLAYER_TITANS=MP_PLAYABLE_TITANS;
 export const CAREER_STATS_STORAGE_PREFIX='ib1_2010_career_stats_';
@@ -1963,6 +1975,40 @@ if(typeof cp.isVideoCoveringViewport==='function'){return Boolean(cp.isVideoCove
 const vid=cp._videoEl;
 return Boolean(vid&&!vid.error&&Number(vid.readyState||0)>=2&&vid.style?.opacity!=='0'&&!cp.el?.classList?.contains?.('is-hidden'));
 }
+_prewarmCutsceneMedia(sceneId,{musicTrackId=null}={}){const cid=resolveCinemaVideoSceneId(sceneId)||String(sceneId||'').trim();
+const tasks=[];
+if(cid&&typeof this.audio?.prewarmSceneMaster==='function'){tasks.push(this.audio.prewarmSceneMaster(cid));
+}
+if(musicTrackId&&typeof this.audio?.prewarmMusicTrack==='function'){tasks.push(this.audio.prewarmMusicTrack(musicTrackId));
+}
+if(cid&&typeof globalThis.window!=='undefined'&&this.renderer?.useThreePipeline&&!this.renderer?.headlessThree&&typeof deviceAssetStore?.fetchArrayBuffer==='function'){tasks.push(deviceAssetStore.fetchArrayBuffer(`assets/video/cutscenes/${cid}.mp4`).catch(()=>null));
+}
+return Promise.all(tasks);
+}
+_prewarmNodeStoryAudio(nodeId){const nid=String(nodeId||'').trim();
+const jobs=[];
+if(nid==='NODE_00'&&!this.slot?.prologueCompleted){jobs.push(this._prewarmCutsceneMedia('SCENE_01_PROLOGUE_INTRO',{musicTrackId:'track_10'}));
+}else if(nid==='NODE_10'){const throneCs=selectThroneConfrontationCutscene({godKingKills:this.slot?.godKingKillsTotal||0,equippedWeaponId:this.slot?.equipped?.weapon||'wpn_01',});
+jobs.push(this._prewarmCutsceneMedia(throneCs?.id||'SCENE_04A_THRONE_CONFRONTATION_FIRST',{musicTrackId:'track_10'}));
+if(typeof this.audio?.prewarmMusicTrack==='function'){jobs.push(this.audio.prewarmMusicTrack('track_11'));
+}
+}else if(nid==='NODE_11'){const throneCs=selectThroneConfrontationCutscene({godKingKills:this.slot?.godKingKillsTotal||0,equippedWeaponId:this.slot?.equipped?.weapon||'wpn_01',});
+jobs.push(this._prewarmCutsceneMedia(throneCs?.id||'SCENE_04A_THRONE_CONFRONTATION_FIRST',{musicTrackId:'track_11'}));
+jobs.push(this._prewarmCutsceneMedia('SCENE_04C_THRONE_PLAYER_DEFEAT',{musicTrackId:'track_02'}));
+jobs.push(this._prewarmCutsceneMedia('SCENE_05_JOIN_ME_DISARM_PROMPT'));
+}else if(nid==='NODE_14A'){if(!this.slot?.obeliskUnlocked){jobs.push(this._prewarmCutsceneMedia('SCENE_07A_OBELISK_ACTIVATE',{musicTrackId:'track_07'}));
+}else{if(typeof this.audio?.prewarmMusicTrack==='function'){jobs.push(this.audio.prewarmMusicTrack('track_06'),this.audio.prewarmMusicTrack('track_08'));
+}
+}
+}else if(nid==='NODE_15'){jobs.push(this._prewarmCutsceneMedia('SCENE_07B_KUERO_INTRO',{musicTrackId:'track_06'}));
+}else if(nid==='NODE_16'){jobs.push(this._prewarmCutsceneMedia('SCENE_07C_GORTOEL_INTRO',{musicTrackId:'track_08'}));
+}else if(nid==='NODE_17'){jobs.push(this._prewarmCutsceneMedia('SCENE_07D_EALOSEUM',{musicTrackId:'track_08'}));
+}else if(nid==='NODE_18'){jobs.push(this._prewarmCutsceneMedia('SCENE_08A_ZEROMECH_INTRO',{musicTrackId:'track_08'}));
+jobs.push(this._prewarmCutsceneMedia('SCENE_08B_ARCHARIN_REVEAL',{musicTrackId:'track_11'}));
+jobs.push(this._prewarmCutsceneMedia('SCENE_08C_EARTH_MOON_HOLOGRAM'));
+}
+return Promise.all(jobs);
+}
 playCutscene(cutsceneSpec,onComplete,cameraShot=null){this._closeAchievementsModal();
 this.phase='CUTSCENE';
 if(this.sceneActors.siris){this.sceneActors.siris.visible=true;
@@ -1988,9 +2034,18 @@ this.renderer.camera.setState(CAMERA_STATES.CUTSCENE_SHOT,{snap:true});
 }else{this.renderer.camera.setState(CAMERA_STATES.CUTSCENE_SHOT,{snap:false});
 }
 this.renderer.camera.update(0.001);
-if(compiled?.musicTrack){this.audio.playMusic(compiled.musicTrack);
+const isNativeCinema=hasNativeCinemaAudio(compiled);
+if(isNativeCinema){const cid=resolveCinemaVideoSceneId(compiled?.id);
+const trans=cid?CINEMA_AUDIO_TRANSITIONS[cid]:null;
+const sceneNodeId=CUTSCENES[cid]?.nodeId||this.slot?.currentNodeId||'NODE_01';
+const keepZone=resolveIB1AmbienceZone({zone:trans?.nextZone||null,nodeId:sceneNodeId});
+this.audio?.setCombatMixState?.(false,0.25);
+this.audio?.setAmbienceZone?.(keepZone,{fadeSec:0.25});
+if(this.audio?.currentTrackId){this.audio.stopMusic(trans?.headFadeSec??0.25);
 }
-if(this.ui){this.ui.showScreen(UI_SCREENS.CUTSCENE,{scene:compiled,autoMusic:!compiled?.musicTrack,});
+}else if(compiled?.musicTrack){this.audio.playMusic(compiled.musicTrack);
+}
+if(this.ui){this.ui.showScreen(UI_SCREENS.CUTSCENE,{scene:compiled,autoMusic:!isNativeCinema&&!compiled?.musicTrack,});
 }else if(this.postCutsceneCallback){this._restorePreCutsceneActorTransforms();
 const cb=this.postCutsceneCallback;
 this.postCutsceneCallback=null;
@@ -2050,6 +2105,7 @@ if(this.ui){this.ui.showScreen(UI_SCREENS.EXPLORATION,{nodeId:node.id});
 return;
 }
 const prefetchUrls=[node.modelPath,...this._collectKnightLoadoutPaths(node.id==='NODE_00'?PROLOGUE_LOADOUT:null),];
+this._prewarmNodeStoryAudio(node.id);
 if(nextEncounterSpec){prefetchUrls.push(...this._collectTitanLoadoutPaths(nextEncounterSpec.titanId));
 }
 if(node.chest&&!(this.slot.currentRun?.openedChests||[]).includes(node.chest.id)){prefetchUrls.push(node.chest.type==='guarded_ornate'
@@ -3475,7 +3531,8 @@ this.audio?.playCombatVocal?.('SIRIS_STAGGER',{bypassCooldown:true});
 this._lastPrologueDisarmCallout='DISARMED!';
 this.ui?.combatHUD?.showCallout?.('DISARMED!','crimson',{subAlert:true,durationMs:1400});
 this._syncCombatHUD();
-this._prologueDisarmPendingSec=0.35;
+this._prologueDisarmPendingSec=0.80;
+this._prologueDisarmJCutFired=false;
 break;
 }
 case 'BATTLE_DEFEAT':{if(this.slot?.currentNodeId==='NODE_00'&&this._prologueEnrageTriggered){this._handlePrologueCounterComplete();
@@ -3492,6 +3549,7 @@ break;
 }
 _triggerPrologueDarkKnightEnrage(dbTitan=null){if(this._prologueEnrageTriggered)return false;
 this._prologueEnrageTriggered=true;
+this._prewarmCutsceneMedia('SCENE_01_EXECUTION',{musicTrackId:'track_02'});
 this._applyBossEnrageAura(1.0,'RAGE_CRIMSON');
 const titan=this.sceneActors.titan;
 const tPos=titan?.position||this.combatTitanAnchor||[0,0,-1.25];
@@ -3541,7 +3599,8 @@ playBestClip(this.sceneActors.titan,['Cutscene_Execute_Impale','Slash_U2D','Intr
 }
 this.playCutscene(res.executionCutscene,()=>{if(this.ui){this._pendingBloodlineVow=res.nextBloodlineIntro||CUTSCENES.SCENE_02_BLOODLINE_VOW;
 this.phase='MODAL';
-this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD,{yearsLater:res.generationalCard.yearsLater,bloodline:1,note:'Father, I will avenge you.',});
+this.audio?.playMusic?.('track_02',{fadeSec:0.45,zone:'citadel_wind',inCombat:false});
+this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD,{yearsLater:res.generationalCard.yearsLater,bloodline:1,note:'Father, I will avenge you.',autoMusic:false,});
 const vowStageSeq=this._enterNodeSeq;
 this._bloodlineVowStagePromise=(async()=>{const n1=CASTLE_NODES.NODE_01;
 const eq=this.slot.equipped||STARTER_LOADOUT;
@@ -3549,7 +3608,10 @@ const vowTotals=computePlayerTotals(this.slot);
 const vowEnc=n1.encounter
 ?computeNodeEncounterSpec('NODE_01',this.slot,{playerMaxHP:vowTotals.maxHP,playerBaseSlashDmg:vowTotals.rawPhysicalDamage,phase:1,})
 :null;
-await this._prefetchUrlsParallel([n1.modelPath,...this._collectKnightLoadoutPaths(eq),...(vowEnc?this._collectTitanLoadoutPaths(vowEnc.titanId):[]),]);
+await Promise.all([
+this._prefetchUrlsParallel([n1.modelPath,...this._collectKnightLoadoutPaths(eq),...(vowEnc?this._collectTitanLoadoutPaths(vowEnc.titanId):[]),]),
+this._prewarmCutsceneMedia('SCENE_02_BLOODLINE_VOW',{musicTrackId:'track_05'}),
+]);
 if(this._enterNodeSeq===vowStageSeq&&this.phase==='MODAL'){this._prewarmedPrologueTitan=null;
 this._prologueThroneObserver=null;
 this.renderer.clearScene();
@@ -3578,6 +3640,11 @@ await this._finalizeSceneLoadAndWarmGPUAsync();
 );
 }
 _showDiegeticThroneChoice(){this.phase='MODAL';
+this._prewarmCutsceneMedia('SCENE_05_JOIN_ME_DISARM_PROMPT',{musicTrackId:'track_11'});
+this._prewarmCutsceneMedia('SCENE_05A_ENDING_A_COMPLIANCE');
+this._prewarmCutsceneMedia('SCENE_05B_REFUSE_JOIN_PHASE_2');
+this.audio?.setCombatMixState?.(false,0.25);
+this.audio?.setAmbienceZone?.('astral_hall',{fadeSec:0.25});
 const W=this._viewportWidth();
 const H=this._viewportHeight();
 const raidPos=this.renderer.camera.projectToViewport([0,1.5,-2.0],W,H);
@@ -3622,6 +3689,10 @@ this._persist();
 this.rebirthPhase=2;
 const totals=computePlayerTotals(this.slot);
 this.currentEncounterSpec=computeNodeEncounterSpec('NODE_18',this.slot,{playerMaxHP:totals.maxHP,playerBaseSlashDmg:totals.rawPhysicalDamage,phase:2,});
+this.audio?.setCombatMixState?.(false,0.22);
+this.audio?.setAmbienceZone?.('astral_hall',{fadeSec:0.25});
+this.audio?.stopMusic?.(0.25);
+this.audio?.startSceneMaster?.('SCENE_08B_ARCHARIN_REVEAL',{offsetSec:0,playbackRate:1,fadeInSec:0.22});
 await this.spawnTitanActor('titan_08',CASTLE_NODES.NODE_18.encounter.titanSpawnPos,0,CASTLE_NODES.NODE_18.encounter.playerCombatPos
 );
 this.playCutscene(CUTSCENES.SCENE_08B_ARCHARIN_REVEAL,()=>{this.engageCurrentEncounter({skipIntro:true,preserveAllState:true});
@@ -3645,6 +3716,9 @@ if(nodeVictoryInfo.droppedItemId){grantFreeItemDrop(this.slot,nodeVictoryInfo.dr
 this._recordDuelCareerVictory(duelReport);
 this._notifyAchievements(nodeVictoryInfo.unlockedAchievements);
 this._persist();
+if(nodeId==='NODE_11'){this._prewarmCutsceneMedia('SCENE_06_ENDING_B_USURPER',{musicTrackId:'track_11'});
+}else if(nodeId==='NODE_18'&&this.rebirthPhase===2){this._prewarmCutsceneMedia('SCENE_08C_EARTH_MOON_HOLOGRAM',{musicTrackId:'track_11'});
+}
 const slotResults=dist.slotBreakdown.map((sb)=>({slot:sb.slot,itemName:ITEMS_BY_ID[sb.itemId]?.name||sb.itemId,xpGained:sb.absorbedXP,wastedXp:sb.discardedXP,pct:Math.round((sb.xpAfter / Math.max(1,sb.targetXP))*100),wasAlreadyMastered:sb.status==='discarded_mastered',justMastered:sb.newlyMastered,}));
 const screenData={baseXp:xpCalc.baseBattleXP,totalXp:xpCalc.totalXP,characterXpGained:dist.characterXPGained,baseGoldEarned,flawlessBonusGold,goldEarned,duelReport,modifiers:{speed:xpCalc.modifiers.speed,finishing:xpCalc.modifiers.finishing,shield:xpCalc.modifiers.shieldRemaining,super:xpCalc.modifiers.superUsed,magic:xpCalc.modifiers.magicUsed,},slotResults,newlyMasteredIds:dist.newlyMasteredIds,leveledUp:dist.levelUpSummary.levelsGained>0,unspentStatPoints:this.slot.unspentSkillPoints,};
 if(this.ui&&this._pendingGearTransfer?.mode==='SHEATHE'){this.phase='VICTORY_SHEATHE';
@@ -3666,6 +3740,9 @@ this._persist();
 this.phase='MODAL';
 this.ui?.showScreen(UI_SCREENS.DEFEAT,{isPrologueTutorial:false,isGodKing:false});
 return;
+}
+if(nodeId&&nodeId!=='NODE_00'){this._prewarmCutsceneMedia(nodeId==='NODE_11'?'SCENE_04C_THRONE_PLAYER_DEFEAT':'SCENE_03_PLAYER_DEATH_MIDCASTLE',{musicTrackId:'track_02'});
+this._prewarmCutsceneMedia('SCENE_02_BLOODLINE_VOW',{musicTrackId:'track_05'});
 }
 this._lastPrologueCounterHits=defeatEvt.counterHitsLanded??0;
 this.phase='MODAL';
@@ -4213,6 +4290,18 @@ break;
 case 'OPEN_ACHIEVEMENTS':
 this.openAchievementsModal();
 break;
+case 'CUTSCENE_BEAT_ADVANCE':{if(Number.isFinite(payload?.videoSeekSec)){this.cutsceneElapsedSec=Math.max(0,Number(payload.videoSeekSec));
+}
+break;
+}
+case 'CUTSCENE_PLAYBACK_SPEED':{this._cutscenePlaybackSpeed=payload?.speed===2?2:1;
+break;
+}
+case 'CUTSCENE_AUDIO_TAIL':{if(payload?.nextTrackId){this._lastCutsceneTailHandoff={...payload,triggeredAt:this.cutsceneElapsedSec};
+this.audio?.playMusic?.(payload.nextTrackId,{fadeSec:payload.nextFadeSec??0.30,nodeId:payload.nextNodeId||null,zone:payload.nextZone||null,inCombat:Boolean(payload.nextInCombat),});
+}
+break;
+}
 case 'CUTSCENE_COMPLETE':{this._restorePreCutsceneActorTransforms();
 const cb=this.postCutsceneCallback;
 this.postCutsceneCallback=null;
@@ -4266,7 +4355,10 @@ const vowTotals=computePlayerTotals(this.slot);
 const vowEnc=n1.encounter
 ?computeNodeEncounterSpec('NODE_01',this.slot,{playerMaxHP:vowTotals.maxHP,playerBaseSlashDmg:vowTotals.rawPhysicalDamage,phase:1,})
 :null;
-await this._prefetchUrlsParallel([n1.modelPath,...this._collectKnightLoadoutPaths(eq),...(vowEnc?this._collectTitanLoadoutPaths(vowEnc.titanId):[]),]);
+await Promise.all([
+this._prefetchUrlsParallel([n1.modelPath,...this._collectKnightLoadoutPaths(eq),...(vowEnc?this._collectTitanLoadoutPaths(vowEnc.titanId):[]),]),
+this._prewarmCutsceneMedia('SCENE_02_BLOODLINE_VOW',{musicTrackId:'track_05'}),
+]);
 this._prewarmedPrologueTitan=null;
 this._prologueThroneObserver=null;
 this.renderer.clearScene();
@@ -4287,10 +4379,10 @@ this.renderer.evictUnusedAssets?.();
 }finally{this._transitionLock=false;
 this._setTransitionLoadingPill(false);
 }
-this.playCutscene(vowScene,async()=>{await this.enterNode('NODE_01',{reuseStagedScene:true});
+this.playCutscene(vowScene,async()=>{await this.enterNode('NODE_01',{reuseStagedScene:true,skipWalk:false});
 },{eye:[-0.85,1.55,3.65],target:[0.0,1.42,1.80],fov:40.0,}
 );
-}else{await this.enterNode('NODE_01');
+}else{await this.enterNode('NODE_01',{skipWalk:false});
 }
 break;
 }
@@ -5366,7 +5458,14 @@ if(this._pendingVictoryModal.remainSec<=0){this._flushPendingVictoryModal();
 }
 }
 if(this._prologueDisarmPendingSec>0){this._prologueDisarmPendingSec-=dt;
+if(!this._prologueDisarmJCutFired&&this._prologueDisarmPendingSec<=0.20){this._prologueDisarmJCutFired=true;
+this.audio?.stopMusic?.(0.30);
+this.audio?.setCombatMixState?.(false,0.20);
+this.audio?.setAmbienceZone?.('astral_hall',{fadeSec:0.20});
+this.audio?.startSceneMaster?.('SCENE_01_EXECUTION',{offsetSec:0,playbackRate:1,fadeInSec:0.20});
+}
 if(this._prologueDisarmPendingSec<=1e-6){this._prologueDisarmPendingSec=0;
+this._prologueDisarmJCutFired=false;
 this._handlePrologueCounterComplete();
 }
 }
@@ -5391,7 +5490,17 @@ if(this.renderer?.camera?.titanWindupHint?.active){this.renderer.camera.setTitan
 }
 const skip3DCutsceneRender=this._rafId!==null&&this.isCutsceneVideoCoveringViewport();
 if(this.phase==='TITLE'){this.renderer.camera.turntableYawDeg+=dt*10.0;
-}else if(this.phase==='CUTSCENE'){this.cutsceneElapsedSec+=dt;
+}else if(this.phase==='CUTSCENE'){const cp=this.ui?.cutscenePlayer;
+const vid=cp?._videoEl;
+const spd=Math.max(1,cp?.playbackSpeed||this._cutscenePlaybackSpeed||1);
+if(cp?._isVideoClockSyncSupported?.(vid)){if(!vid.paused&&!cp._gestureGatePending){this.cutsceneElapsedSec=Math.max(0,Number(vid.currentTime)||0);
+}else if(Number.isFinite(vid?.currentTime)&&vid.currentTime>0){this.cutsceneElapsedSec=Number(vid.currentTime);
+}
+if(this._rafId===null)cp.stepClockSync?.(false);
+}else if(!cp?._gestureGatePending){if(Number.isFinite(vid?.currentTime)&&vid.currentTime>0&&Math.abs(Number(vid.currentTime)-this.cutsceneElapsedSec)>0.05){this.cutsceneElapsedSec=Number(vid.currentTime);
+}else{this.cutsceneElapsedSec+=dt*spd;
+}
+}
 const lines=this.activeCutsceneCompiled?.lines||[];
 let acc=0;
 for(let i=0;i<lines.length;i+=1){const beat=lines[i];

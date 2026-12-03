@@ -16,7 +16,7 @@
   ],
   "fps": 30,
   "sceneCount": 18,
-  "totalSizeMiB": 58.253,
+  "totalSizeMiB": 55.895,
   "elapsedSec": 235.99,
   "sharedRetargetFallbackCount": 0,
   "nativeClipHits": 109,
@@ -146,269 +146,284 @@
     },
     {
       "sceneId": "SCENE_03_PLAYER_DEATH_MIDCASTLE",
-      "uiDurationSec": 2.6,
-      "totalDurationSec": 4.25,
+      "uiDurationSec": 3.5,
+      "totalDurationSec": 3.5,
       "beatStartOffsetsSec": [
         0
       ],
       "beatCount": 1,
       "videoPath": "assets/video/cutscenes/SCENE_03_PLAYER_DEATH_MIDCASTLE.mp4",
-      "bytes": 1455603,
-      "sizeMiB": 1.388,
+      "bytes": 1097266,
+      "sizeMiB": 1.046,
       "fps": 30,
-      "frames": 128,
-      "videoDurationSec": 4.267,
-      "midpointLuma": 0.1002
+      "frames": 105,
+      "videoDurationSec": 3.5,
+      "midpointLuma": 0.099,
+      "hasAudio": true
     },
     {
       "sceneId": "SCENE_04A_THRONE_CONFRONTATION_FIRST",
-      "uiDurationSec": 12.41,
-      "totalDurationSec": 14.06,
+      "uiDurationSec": 20.8333,
+      "totalDurationSec": 20.8333,
       "beatStartOffsetsSec": [
         0,
-        6.06,
-        8.94
+        10.4,
+        14.28
       ],
       "beatCount": 3,
       "videoPath": "assets/video/cutscenes/SCENE_04A_THRONE_CONFRONTATION_FIRST.mp4",
-      "bytes": 4448125,
-      "sizeMiB": 4.242,
+      "bytes": 4505644,
+      "sizeMiB": 4.297,
       "fps": 30,
-      "frames": 422,
-      "videoDurationSec": 14.067,
-      "midpointLuma": 0.1678
+      "frames": 625,
+      "videoDurationSec": 20.8333,
+      "midpointLuma": 0.1177,
+      "hasAudio": true
     },
     {
       "sceneId": "SCENE_04B_THRONE_CONFRONTATION_REBORN",
-      "uiDurationSec": 7.68,
-      "totalDurationSec": 9.33,
+      "uiDurationSec": 12.9667,
+      "totalDurationSec": 12.9667,
       "beatStartOffsetsSec": [
         0,
-        2.78
+        4.57
       ],
       "beatCount": 2,
       "videoPath": "assets/video/cutscenes/SCENE_04B_THRONE_CONFRONTATION_REBORN.mp4",
-      "bytes": 3009217,
-      "sizeMiB": 2.87,
+      "bytes": 3763028,
+      "sizeMiB": 3.589,
       "fps": 30,
-      "frames": 280,
-      "videoDurationSec": 9.333,
-      "midpointLuma": 0.128
+      "frames": 389,
+      "videoDurationSec": 12.9667,
+      "midpointLuma": 0.1401,
+      "hasAudio": true
     },
     {
       "sceneId": "SCENE_04C_THRONE_PLAYER_DEFEAT",
-      "uiDurationSec": 8.06,
-      "totalDurationSec": 9.71,
+      "uiDurationSec": 11.6333,
+      "totalDurationSec": 11.6333,
       "beatStartOffsetsSec": [
         0,
         2.3
       ],
       "beatCount": 2,
       "videoPath": "assets/video/cutscenes/SCENE_04C_THRONE_PLAYER_DEFEAT.mp4",
-      "bytes": 3119007,
-      "sizeMiB": 2.975,
+      "bytes": 3405962,
+      "sizeMiB": 3.248,
       "fps": 30,
-      "frames": 291,
-      "videoDurationSec": 9.7,
-      "midpointLuma": 0.1701
+      "frames": 349,
+      "videoDurationSec": 11.6333,
+      "midpointLuma": 0.1669,
+      "hasAudio": true
     },
     {
       "sceneId": "SCENE_05_JOIN_ME_DISARM_PROMPT",
-      "uiDurationSec": 5.95,
-      "totalDurationSec": 7.8,
+      "uiDurationSec": 11.2667,
+      "totalDurationSec": 11.2667,
       "beatStartOffsetsSec": [
         0,
         2
       ],
       "beatCount": 2,
       "videoPath": "assets/video/cutscenes/SCENE_05_JOIN_ME_DISARM_PROMPT.mp4",
-      "bytes": 2554937,
-      "sizeMiB": 2.437,
+      "bytes": 3281943,
+      "sizeMiB": 3.13,
       "fps": 30,
-      "frames": 234,
-      "videoDurationSec": 7.8,
-      "midpointLuma": 0.1794
+      "frames": 338,
+      "videoDurationSec": 11.2667,
+      "midpointLuma": 0.1794,
+      "hasAudio": true
     },
     {
       "sceneId": "SCENE_05A_ENDING_A_COMPLIANCE",
-      "uiDurationSec": 10.96,
-      "totalDurationSec": 12.61,
+      "uiDurationSec": 20.4667,
+      "totalDurationSec": 20.4667,
       "beatStartOffsetsSec": [
         0,
         2.8
       ],
       "beatCount": 2,
       "videoPath": "assets/video/cutscenes/SCENE_05A_ENDING_A_COMPLIANCE.mp4",
-      "bytes": 3996333,
-      "sizeMiB": 3.811,
+      "bytes": 4431839,
+      "sizeMiB": 4.227,
       "fps": 30,
-      "frames": 378,
-      "videoDurationSec": 12.6,
-      "midpointLuma": 0.123
+      "frames": 614,
+      "videoDurationSec": 20.4667,
+      "midpointLuma": 0.121,
+      "hasAudio": true
     },
     {
       "sceneId": "SCENE_05B_REFUSE_JOIN_PHASE_2",
-      "uiDurationSec": 6.28,
-      "totalDurationSec": 7.93,
+      "uiDurationSec": 8.7667,
+      "totalDurationSec": 8.7667,
       "beatStartOffsetsSec": [
         0,
         1.3,
-        3.74
+        5.14
       ],
       "beatCount": 3,
       "videoPath": "assets/video/cutscenes/SCENE_05B_REFUSE_JOIN_PHASE_2.mp4",
-      "bytes": 2597449,
+      "bytes": 2597569,
       "sizeMiB": 2.477,
       "fps": 30,
-      "frames": 238,
-      "videoDurationSec": 7.933,
-      "midpointLuma": 0.12
+      "frames": 263,
+      "videoDurationSec": 8.7667,
+      "midpointLuma": 0.1027,
+      "hasAudio": true
     },
     {
       "sceneId": "SCENE_06_ENDING_B_USURPER",
-      "uiDurationSec": 9.05,
-      "totalDurationSec": 10.7,
+      "uiDurationSec": 16.2667,
+      "totalDurationSec": 16.2667,
       "beatStartOffsetsSec": [
         0,
-        2.8,
-        6.25
+        2.9,
+        9.77
       ],
       "beatCount": 3,
       "videoPath": "assets/video/cutscenes/SCENE_06_ENDING_B_USURPER.mp4",
-      "bytes": 3419759,
-      "sizeMiB": 3.261,
+      "bytes": 3552065,
+      "sizeMiB": 3.388,
       "fps": 30,
-      "frames": 321,
-      "videoDurationSec": 10.7,
-      "midpointLuma": 0.1207
+      "frames": 488,
+      "videoDurationSec": 16.2667,
+      "midpointLuma": 0.1164,
+      "hasAudio": true
     },
     {
       "sceneId": "SCENE_07A_OBELISK_ACTIVATE",
-      "uiDurationSec": 5,
-      "totalDurationSec": 6.65,
+      "uiDurationSec": 5.3,
+      "totalDurationSec": 5.3,
       "beatStartOffsetsSec": [
         0,
         2.8
       ],
       "beatCount": 2,
       "videoPath": "assets/video/cutscenes/SCENE_07A_OBELISK_ACTIVATE.mp4",
-      "bytes": 2187784,
-      "sizeMiB": 2.086,
+      "bytes": 1616050,
+      "sizeMiB": 1.541,
       "fps": 30,
-      "frames": 200,
-      "videoDurationSec": 6.667,
-      "midpointLuma": 0.1182
+      "frames": 159,
+      "videoDurationSec": 5.3,
+      "midpointLuma": 0.1898,
+      "hasAudio": true
     },
     {
       "sceneId": "SCENE_07B_KUERO_INTRO",
-      "uiDurationSec": 3.7,
-      "totalDurationSec": 5.35,
+      "uiDurationSec": 4.5333,
+      "totalDurationSec": 4.5333,
       "beatStartOffsetsSec": [
         0,
         1.4
       ],
       "beatCount": 2,
       "videoPath": "assets/video/cutscenes/SCENE_07B_KUERO_INTRO.mp4",
-      "bytes": 1829838,
-      "sizeMiB": 1.745,
+      "bytes": 1392571,
+      "sizeMiB": 1.328,
       "fps": 30,
-      "frames": 161,
-      "videoDurationSec": 5.367,
-      "midpointLuma": 0.0916
+      "frames": 136,
+      "videoDurationSec": 4.5333,
+      "midpointLuma": 0.0811,
+      "hasAudio": true
     },
     {
       "sceneId": "SCENE_07C_GORTOEL_INTRO",
-      "uiDurationSec": 3.5,
-      "totalDurationSec": 5.15,
+      "uiDurationSec": 4.9667,
+      "totalDurationSec": 4.9667,
       "beatStartOffsetsSec": [
         0,
         1.5
       ],
       "beatCount": 2,
       "videoPath": "assets/video/cutscenes/SCENE_07C_GORTOEL_INTRO.mp4",
-      "bytes": 1750877,
-      "sizeMiB": 1.67,
+      "bytes": 1531933,
+      "sizeMiB": 1.461,
       "fps": 30,
-      "frames": 155,
-      "videoDurationSec": 5.167,
-      "midpointLuma": 0.0974
+      "frames": 149,
+      "videoDurationSec": 4.9667,
+      "midpointLuma": 0.0864,
+      "hasAudio": true
     },
     {
       "sceneId": "SCENE_07D_EALOSEUM",
-      "uiDurationSec": 13.54,
-      "totalDurationSec": 15.19,
+      "uiDurationSec": 15.8333,
+      "totalDurationSec": 15.8333,
       "beatStartOffsetsSec": [
         0,
-        2.55,
-        5.26
+        3.56,
+        7.17
       ],
       "beatCount": 3,
       "videoPath": "assets/video/cutscenes/SCENE_07D_EALOSEUM.mp4",
-      "bytes": 4713037,
-      "sizeMiB": 4.495,
+      "bytes": 4508778,
+      "sizeMiB": 4.3,
       "fps": 30,
-      "frames": 456,
-      "videoDurationSec": 15.2,
-      "midpointLuma": 0.0681
+      "frames": 475,
+      "videoDurationSec": 15.8333,
+      "midpointLuma": 0.1379,
+      "hasAudio": true
     },
     {
       "sceneId": "SCENE_08A_ZEROMECH_INTRO",
-      "uiDurationSec": 5.13,
-      "totalDurationSec": 6.78,
+      "uiDurationSec": 5.5,
+      "totalDurationSec": 5.5,
       "beatStartOffsetsSec": [
         0,
         1.5
       ],
       "beatCount": 2,
       "videoPath": "assets/video/cutscenes/SCENE_08A_ZEROMECH_INTRO.mp4",
-      "bytes": 2202591,
-      "sizeMiB": 2.101,
+      "bytes": 1668143,
+      "sizeMiB": 1.591,
       "fps": 30,
-      "frames": 203,
-      "videoDurationSec": 6.767,
-      "midpointLuma": 0.0846
+      "frames": 165,
+      "videoDurationSec": 5.5,
+      "midpointLuma": 0.0662,
+      "hasAudio": true
     },
     {
       "sceneId": "SCENE_08B_ARCHARIN_REVEAL",
-      "uiDurationSec": 35.43,
-      "totalDurationSec": 37.08,
+      "uiDurationSec": 38.0,
+      "totalDurationSec": 38.0,
       "beatStartOffsetsSec": [
         0,
         2.8,
-        7.75,
-        9.75,
-        17.13,
-        19.13,
-        27.52,
-        31.13
+        8.13,
+        11.33,
+        17.72,
+        19.67,
+        28.44,
+        33.33
       ],
       "beatCount": 8,
       "videoPath": "assets/video/cutscenes/SCENE_08B_ARCHARIN_REVEAL.mp4",
-      "bytes": 11236186,
-      "sizeMiB": 10.716,
+      "bytes": 8044966,
+      "sizeMiB": 7.672,
       "fps": 30,
-      "frames": 1112,
-      "videoDurationSec": 37.067,
-      "midpointLuma": 0.1297
+      "frames": 1140,
+      "videoDurationSec": 38.0,
+      "midpointLuma": 0.1088,
+      "hasAudio": true
     },
     {
       "sceneId": "SCENE_08C_EARTH_MOON_HOLOGRAM",
-      "uiDurationSec": 11.77,
-      "totalDurationSec": 13.42,
+      "uiDurationSec": 17.3333,
+      "totalDurationSec": 17.3333,
       "beatStartOffsetsSec": [
         0,
         2.6,
-        6.61,
-        8.97
+        6.99,
+        9.82
       ],
       "beatCount": 4,
       "videoPath": "assets/video/cutscenes/SCENE_08C_EARTH_MOON_HOLOGRAM.mp4",
-      "bytes": 4203334,
-      "sizeMiB": 4.009,
+      "bytes": 3752686,
+      "sizeMiB": 3.579,
       "fps": 30,
-      "frames": 403,
-      "videoDurationSec": 13.433,
-      "midpointLuma": 0.1186
+      "frames": 520,
+      "videoDurationSec": 17.3333,
+      "midpointLuma": 0.099,
+      "hasAudio": true
     }
   ]
 }

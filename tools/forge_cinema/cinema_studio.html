@@ -44,6 +44,7 @@
       buildWovenLinenNormalTexture,
     } from "/js/engine/renderer_pbr.js";
     import {
+      compileCutsceneBeatTimeline,
       compileCinemaVideoBeatSchedule,
       CITADEL_BEACON_PINS,
       isHologramContinentLatLon,
@@ -1191,11 +1192,45 @@
         this._clearStage();
         const choreo = SCENE_CHOREOGRAPHY[sceneId];
         if (!choreo) throw new Error(`Missing SCENE_CHOREOGRAPHY for ${sceneId}`);
-        const sched = compileCinemaVideoBeatSchedule(sceneId);
+        const isPhaseAVeo = sceneId === "SCENE_01_PROLOGUE_INTRO" || sceneId === "SCENE_01_EXECUTION" || sceneId === "SCENE_02_BLOODLINE_VOW";
+        let sched;
+        if (isPhaseAVeo) {
+          sched = compileCinemaVideoBeatSchedule(sceneId);
+          this.totalDurationSec = Number(sched.videoDurationSec.toFixed(4));
+        } else {
+          // Phase B v49: Lock 1:1 to `compileCutsceneBeatTimeline(sceneId)` (`expectedFrames = round(totalDurationSec * 30)`).
+          // Filter non-visual marker beats (`fade_black`, `diegetic_3d_choice`, `roll_credits`) and pack contiguous visual
+          // spans so camera/actor `rawU` never jumps backward at a trailing marker beat.
+          const tl = compileCutsceneBeatTimeline(sceneId);
+          const visualKinds = new Set(["dialogue", "action", "gesture", "camera_crane", "camera_orbit"]);
+          const rawVisual = tl.beats.filter((b) => visualKinds.has(b.kind));
+          const beats = [];
+          for (let i = 0; i < rawVisual.length; i++) {
+            const b = rawVisual[i];
+            const prevEnd = i === 0 ? 0 : beats[i - 1].endSec;
+            const startSec = i === 0 ? 0 : prevEnd;
+            const endSec = i === rawVisual.length - 1 ? tl.totalDurationSec : rawVisual[i + 1].startSec > b.endSec && i + 1 === rawVisual.length - 1 ? b.endSec : b.endSec;
+            beats.push({
+              beatIndex: i,
+              kind: b.kind,
+              voiceLineId: b.voiceLineId || null,
+              startSec: Number(startSec.toFixed(4)),
+              endSec: Number(endSec.toFixed(4)),
+              durationSec: Number((endSec - startSec).toFixed(4)),
+            });
+          }
+          sched = {
+            sceneId,
+            uiDurationSec: Number(tl.totalDurationSec.toFixed(4)),
+            videoDurationSec: Number(tl.totalDurationSec.toFixed(4)),
+            beatStartOffsetsSec: beats.map((b) => b.startSec),
+            beats,
+          };
+          this.totalDurationSec = Number(tl.totalDurationSec.toFixed(4));
+        }
         this.activeSceneId = sceneId;
         this.activeChoreo = choreo;
         this.activeSchedule = sched;
-        this.totalDurationSec = Number((sched.uiDurationSec + (choreo.tailHoldSec || 1.65)).toFixed(4));
 
         const preset = LIGHTING_PRESETS[choreo.lighting] || LIGHTING_PRESETS.THRONE_STORM;
         this._applyLightingPreset(choreo.lighting);

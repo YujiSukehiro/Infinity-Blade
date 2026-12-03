@@ -154,11 +154,15 @@ function createTestEnv({ rejectUnmutedPlay = false, audioOpts = {} } = {}) {
   };
   const root = doc.createElement("div");
   const voCalls = [];
+  const masterStarts = [];
+  const masterSyncs = [];
   const duckHistory = [];
+  const cutsceneMasterGain = { gain: { value: 1 } };
   const audio = {
     isMuted: false,
     voVolume: 0.8,
     masterVolume: 0.75,
+    cutsceneMasterGain,
     activeVoiceLineId: null,
     voiceDuckingActive: false,
     ...audioOpts,
@@ -171,36 +175,50 @@ function createTestEnv({ rejectUnmutedPlay = false, audioOpts = {} } = {}) {
       this.activeVoiceLineId = null;
       this.setVoiceDuckingActive(false);
     },
+    startSceneMaster(sceneId, opts) {
+      masterStarts.push({ sceneId, opts });
+      this.setVoiceDuckingActive(true);
+      return true;
+    },
+    syncSceneMasterToVideo(sec, opts) {
+      masterSyncs.push({ sec, opts });
+      return { action: opts?.forceReanchor ? "REANCHORED" : "HOLD", driftMs: 0, rate: opts?.playbackSpeed ?? 1 };
+    },
+    stopSceneMaster() {
+      return true;
+    },
     setVoiceDuckingActive(active) {
       this.voiceDuckingActive = Boolean(active);
       duckHistory.push(this.voiceDuckingActive);
     },
     playSFX() {},
   };
-  return { doc, root, audio, voCalls, duckHistory };
+  return { doc, root, audio, voCalls, masterStarts, masterSyncs, duckHistory };
 }
 
-test("1. NATIVE_AUDIO_VIDEO_SCENES allowlist covers Prologue + Bloodline Vow and preserves muted default on remaining 15 scenes", () => {
-  assert.deepEqual(
-    [...NATIVE_AUDIO_VIDEO_SCENES],
-    ["SCENE_01_PROLOGUE_INTRO", "SCENE_01_EXECUTION", "SCENE_02_BLOODLINE_VOW"]
-  );
+test("1. NATIVE_AUDIO_VIDEO_SCENES allowlist covers all 18 canonical cutscenes and honors explicit hasNativeVideoAudio overrides", () => {
+  assert.equal(NATIVE_AUDIO_VIDEO_SCENES.size, 18);
+  assert.deepEqual([...NATIVE_AUDIO_VIDEO_SCENES].sort(), Object.keys(CANONICAL_CHAPTER_PLATES).sort());
   assert.equal(hasNativeCinemaAudio("SCENE_01_PROLOGUE_INTRO"), true);
   assert.equal(hasNativeCinemaAudio("SCENE_01"), true);
   assert.equal(hasNativeCinemaAudio("SCENE_01_EXECUTION"), true);
   assert.equal(hasNativeCinemaAudio("SCENE_02_BLOODLINE_VOW"), true);
   assert.equal(hasNativeCinemaAudio("SCENE_VOW"), true);
+  assert.equal(hasNativeCinemaAudio("SCENE_04_THRONE_CONFRONTATION"), true);
+  assert.equal(hasNativeCinemaAudio("SCENE_08C"), true);
 
   for (const sid of Object.keys(CANONICAL_CHAPTER_PLATES)) {
-    const expected = NATIVE_AUDIO_VIDEO_SCENES.has(sid);
-    assert.equal(hasNativeCinemaAudio(sid), expected, `Mismatch for ${sid}`);
+    assert.equal(hasNativeCinemaAudio(sid), true, `Expected native master audio for ${sid}`);
   }
-  assert.equal(hasNativeCinemaAudio({ id: "SCENE_04A_THRONE_CONFRONTATION_FIRST", hasNativeVideoAudio: true }), true);
+  assert.equal(hasNativeCinemaAudio("CUSTOM_INLINE_SCENE"), false);
+  assert.equal(hasNativeCinemaAudio({ id: "CUSTOM_INLINE_SCENE", hasNativeVideoAudio: true }), true);
   assert.equal(hasNativeCinemaAudio({ id: "SCENE_01_PROLOGUE_INTRO", hasNativeVideoAudio: false }), false);
 });
 
-test("2. Native Veo 3.1 scenes play unmuted synced to master*VO volume, duck background music, and suppress duplicate playVoiceLine", () => {
-  const { root, audio, voCalls } = createTestEnv({ audioOpts: { voVolume: 0.8, masterVolume: 0.75 } });
+test("2. Native scenes keep <video> muted, route continuous master audio via cutsceneMasterGain, duck background music, and suppress duplicate playVoiceLine", () => {
+  const { root, audio, voCalls, masterStarts, masterSyncs } = createTestEnv({
+    audioOpts: { voVolume: 0.8, masterVolume: 0.75 },
+  });
   const player = new CutscenePlayer({ audio });
   player.mount(root);
 
@@ -209,91 +227,75 @@ test("2. Native Veo 3.1 scenes play unmuted synced to master*VO volume, duck bac
 
   const vid = player.el.querySelector(".ib-cutscene-cinema-video");
   assert.ok(vid);
-  assert.equal(vid.muted, false, "Prologue Veo 3.1 <video> must play unmuted when audio is unlocked");
-  assert.equal(vid.defaultMuted, false);
-  assert.ok(Math.abs(vid.volume - 0.6) < 1e-4, `Expected volume 0.8 * 0.75 = 0.6, got ${vid.volume}`);
+  assert.equal(vid.muted, true, "Prologue Veo 3.1 <video> must stay muted while WebAudio sceneMaster drives continuous audio");
+  assert.equal(vid.defaultMuted, true);
+  assert.ok(
+    Math.abs(audio.cutsceneMasterGain.gain.value - 0.6) < 1e-4,
+    `Expected cutsceneMasterGain 0.8 * 0.75 = 0.6, got ${audio.cutsceneMasterGain.gain.value}`
+  );
   assert.equal(player.isNativeVideoAudioActive(), true);
-  assert.equal(audio.voiceDuckingActive, true, "Background WebAudio music must duck under native Veo 3.1 cinema audio");
-  assert.equal(voCalls.length, 0, "Duplicate WebAudio playVoiceLine must be suppressed when native video audio is active");
+  assert.equal(masterStarts.length, 1);
+  assert.equal(masterStarts[0].sceneId, "SCENE_01_PROLOGUE_INTRO");
+  assert.equal(audio.voiceDuckingActive, true, "Background WebAudio music must duck under continuous cinema master");
+  assert.equal(voCalls.length, 0, "Duplicate single-line playVoiceLine must be suppressed when native scene master is active");
 
-  // Advancing to Beat 2 keeps native <video> audio active and still suppresses duplicate WebAudio VO
+  // Advancing to Beat 2 keeps <video> muted, re-anchors sceneMaster to beatStartOffsets[1], and suppresses single-line VO
   player.advanceBeat();
   assert.equal(player.isNativeVideoAudioActive(), true);
-  assert.equal(vid.muted, false);
+  assert.equal(vid.muted, true);
   assert.equal(voCalls.length, 0);
+  assert.ok(masterSyncs.some((s) => s.opts?.forceReanchor === true && Math.abs(s.sec - 10.292) < 0.01));
   assert.equal(audio.voiceDuckingActive, true);
 
-  // Non-native scene (e.g. SCENE_04A) plays muted <video> and triggers normal WebAudio playVoiceLine
-  const throneCompiled = compileCutsceneForUI(CUTSCENES.SCENE_04A_THRONE_CONFRONTATION_FIRST);
-  player.playScene(throneCompiled);
+  // Explicit opt-out (`hasNativeVideoAudio: false`) plays muted <video> and triggers normal WebAudio playVoiceLine
+  const throneOptOut = compileCutsceneForUI({
+    ...CUTSCENES.SCENE_04A_THRONE_CONFRONTATION_FIRST,
+    hasNativeVideoAudio: false,
+  });
+  player.playScene(throneOptOut);
   const throneVid = player.el.querySelector(".ib-cutscene-cinema-video");
   assert.equal(throneVid.muted, true);
   assert.equal(player.isNativeVideoAudioActive(), false);
-  assert.ok(voCalls.length >= 1, "Non-native scene must invoke audio.playVoiceLine normally");
+  assert.ok(voCalls.length >= 1, "Opt-out non-native scene must invoke audio.playVoiceLine normally");
 
   player.hide();
   assert.equal(audio.voiceDuckingActive, false);
   player.destroy();
 });
 
-test("3. Automatic fallback to vid.muted=true + audio.playVoiceLine when iOS autoplay rejects unmuted <video> or MP4 has 0 audio tracks", async () => {
-  // Case A: iOS Safari blocks unmuted <video>.play() before user gesture -> falls back to muted play + WebAudio VO
+test("3. Always-muted <video> never triggers NotAllowedError or transient audioTracks.length===0 fallback, and avoids half-baked single-line VO", async () => {
+  // Case A: Browser configured to reject unmuted <video>.play() succeeds on try 1 because <video> is always muted!
   const envBlocked = createTestEnv({ rejectUnmutedPlay: true });
   const playerBlocked = new CutscenePlayer({ audio: envBlocked.audio });
   playerBlocked.mount(envBlocked.root);
 
-  playerBlocked.playScene({
-    id: "SCENE_01_PROLOGUE_INTRO",
-    lines: [{ voiceId: "vo_01_raidriar_sacrifice", speaker: "Raidriar", pangean: "Test", english: "Test", durationSec: 3.0 }],
-  });
+  const introCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01_PROLOGUE_INTRO);
+  playerBlocked.playScene(introCompiled);
   const vidBlocked = playerBlocked.el.querySelector(".ib-cutscene-cinema-video");
   await new Promise((r) => setTimeout(r, 15));
 
-  assert.equal(vidBlocked.playCalls.length, 2, "Expected initial unmuted play() attempt followed by muted retry");
-  assert.equal(vidBlocked.playCalls[0].muted, false);
-  assert.equal(vidBlocked.playCalls[1].muted, true);
+  assert.equal(vidBlocked.playCalls.length, 1, "Muted <video> must play cleanly on the first attempt with zero NotAllowedError retry");
+  assert.equal(vidBlocked.playCalls[0].muted, true);
   assert.equal(vidBlocked.muted, true);
-  assert.equal(playerBlocked.isNativeVideoAudioActive(), false);
-  assert.equal(envBlocked.voCalls.length, 1, "Fallback on voiced Beat 0 must immediately fire WebAudio playVoiceLine");
-
-  // Also verify fallback on unvoiced crane/action Beat 0 (SCENE_01_EXECUTION) releases ducking cleanly, then plays first voiced beat
-  const execCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01_EXECUTION);
-  playerBlocked.playScene(execCompiled);
-  await new Promise((r) => setTimeout(r, 15));
-  assert.equal(envBlocked.audio.voiceDuckingActive, false);
-  while (
-    playerBlocked.lineIndex < execCompiled.lines.length - 1 &&
-    !execCompiled.lines[playerBlocked.lineIndex]?.voiceId
-  ) {
-    playerBlocked.advanceBeat();
-  }
-  assert.equal(envBlocked.voCalls.length, 2, "Advancing to first voiced beat after fallback must play WebAudio VO");
+  assert.equal(playerBlocked.isNativeVideoAudioActive(), true);
+  assert.equal(envBlocked.voCalls.length, 0, "Must NEVER degrade into broken single-line playVoiceLine fallback");
   playerBlocked.destroy();
 
-  // Case B: Safari/WebKit loadedmetadata reports audioTracks.length === 0 (video-only MP4) -> falls back to WebAudio VO
+  // Case B: Safari/WebKit transient loadedmetadata audioTracks.length === 0 does NOT kill WebAudio sceneMaster!
   const envSilentTrack = createTestEnv();
   const playerSilentTrack = new CutscenePlayer({ audio: envSilentTrack.audio });
   playerSilentTrack.mount(envSilentTrack.root);
   const vowCompiled = compileCutsceneForUI(CUTSCENES.SCENE_02_BLOODLINE_VOW);
   playerSilentTrack.playScene(vowCompiled);
   const vidVow = playerSilentTrack.el.querySelector(".ib-cutscene-cinema-video");
-  assert.equal(vidVow.muted, false);
-  assert.equal(envSilentTrack.voCalls.length, 0);
-
   vidVow.audioTracks = [];
   vidVow.dispatch("loadedmetadata");
   assert.equal(vidVow.muted, true);
-  assert.equal(playerSilentTrack.isNativeVideoAudioActive(), false);
-  while (
-    playerSilentTrack.lineIndex < vowCompiled.lines.length - 1 &&
-    !vowCompiled.lines[playerSilentTrack.lineIndex]?.voiceId
-  ) {
-    playerSilentTrack.advanceBeat();
-  }
-  assert.equal(envSilentTrack.voCalls.length, 1, "0-audio-track MP4 must fall back to WebAudio VO on voiced beat");
+  assert.equal(playerSilentTrack.isNativeVideoAudioActive(), true, "WebAudio sceneMaster stays active regardless of WebKit audioTracks race");
+  assert.equal(envSilentTrack.voCalls.length, 0);
   playerSilentTrack.destroy();
 
-  // Case C: Muted mixer (`audio.isMuted = true`) keeps <video> muted from frame 0 and runs normal VO path
+  // Case C: Muted mixer (`audio.isMuted = true`) suppresses sceneMaster cleanly while keeping <video> muted
   const envMuted = createTestEnv({ audioOpts: { isMuted: true } });
   const playerMuted = new CutscenePlayer({ audio: envMuted.audio });
   playerMuted.mount(envMuted.root);
@@ -301,18 +303,19 @@ test("3. Automatic fallback to vid.muted=true + audio.playVoiceLine when iOS aut
   const vidMuted = playerMuted.el.querySelector(".ib-cutscene-cinema-video");
   assert.equal(vidMuted.muted, true);
   assert.equal(playerMuted.isNativeVideoAudioActive(), false);
+  assert.equal(envMuted.masterStarts.length, 0);
   playerMuted.destroy();
 });
 
-test("4. Native Veo 3.1 subtitles show the spoken English lines; fallback restores the WebAudio VO subtitle", async () => {
+test("4. VEO_CINEMA_SUBTITLES render unconditionally across all beats (even when muted or after loadedmetadata) with zero null title-card leaks", () => {
   const findSubtitle = (player) => player.el.querySelector(".ib-subtitle-text")?.textContent ?? null;
 
-  const env = createTestEnv();
+  const env = createTestEnv({ audioOpts: { isMuted: true } });
   const player = new CutscenePlayer({ audio: env.audio });
   player.mount(env.root);
   const execCompiled = compileCutsceneForUI(CUTSCENES.SCENE_01_EXECUTION);
   player.playScene(execCompiled);
-  assert.equal(player.isNativeVideoAudioActive(), true);
+  assert.equal(player.isNativeVideoAudioActive(), false);
   assert.equal(findSubtitle(player), "");
   player.advanceBeat();
   assert.equal(findSubtitle(player), "Raidriar: Enough! Leave him to me!");
@@ -321,19 +324,19 @@ test("4. Native Veo 3.1 subtitles show the spoken English lines; fallback restor
   player.advanceBeat();
   assert.equal(findSubtitle(player), "Ausar: My son... avenge us!");
 
-  // Simulate a 0-audio-track MP4: fallback must re-render with the original VO subtitle
   const vid = player.el.querySelector(".ib-cutscene-cinema-video");
   vid.audioTracks = [];
   vid.dispatch("loadedmetadata");
-  const original = execCompiled.lines[3];
-  assert.equal(findSubtitle(player), original.english || original.pangean);
+  assert.equal(findSubtitle(player), "Ausar: My son... avenge us!", "VEO_CINEMA_SUBTITLES must never vanish on loadedmetadata or mute");
   player.destroy();
 
   const envVow = createTestEnv();
   const vowPlayer = new CutscenePlayer({ audio: envVow.audio });
   vowPlayer.mount(envVow.root);
   vowPlayer.playScene(compileCutsceneForUI(CUTSCENES.SCENE_02_BLOODLINE_VOW));
+  assert.equal(findSubtitle(vowPlayer), "", "Beat 0 of SCENE_02_BLOODLINE_VOW must be clean empty string, never leaking title card");
   vowPlayer.advanceBeat();
+  assert.equal(findSubtitle(vowPlayer), "", "Beat 1 of SCENE_02_BLOODLINE_VOW must be clean empty string");
   vowPlayer.advanceBeat();
   assert.equal(findSubtitle(vowPlayer), "Siris: Father... I will avenge you.");
   vowPlayer.destroy();

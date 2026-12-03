@@ -22,6 +22,7 @@ import { CASTLE_NODES } from '../data/castle_graph.js';
 import { CUTSCENES, TITAN_TAUNT_VOICE_IDS, VOICE_LINES } from '../data/dialogue_pangean.js';
 import { Quat, Vec3 } from '../engine/math.js';
 import {
+  NATIVE_AUDIO_VIDEO_SCENES,
   VEO_CINEMA_BEAT_DURATIONS,
   VEO_CINEMA_SUBTITLES,
   VEO_CINEMA_VIDEO_DURATIONS,
@@ -953,41 +954,56 @@ export function compileCinemaVideoBeatSchedule(sceneIdOrSpec) {
     const kind = rawBeat.kind;
     let dur = 0;
     if (kind === 'dialogue' && rawBeat.voiceLineId && VOICE_LINES[rawBeat.voiceLineId]) {
-      dur = Math.max(2.0, Number(VOICE_LINES[rawBeat.voiceLineId].durationSec) || 3.0);
+      const cueOff = typeof rawBeat.cueOffsetSec === 'number' && Number.isFinite(rawBeat.cueOffsetSec) ? Math.max(0, rawBeat.cueOffsetSec) : 0;
+      dur = veoOverrides
+        ? Math.max(2.0, Number(VOICE_LINES[rawBeat.voiceLineId].durationSec) || 3.0)
+        : Number((cueOff + (Number(VOICE_LINES[rawBeat.voiceLineId].durationSec) || 3.0) + MIN_VO_TAIL_MARGIN_SEC).toFixed(4));
+    } else if (kind === 'diegetic_3d_choice' && Array.isArray(rawBeat.choices)) {
+      dur = 1.8;
     } else if (kind === 'camera_crane' || kind === 'camera_orbit') {
       dur = Math.max(1.6, Number(rawBeat.durationSec) || 2.2);
     } else if (kind === 'gesture' && (Number(rawBeat.durationSec) || 0) > 0) {
       dur = Math.max(1.2, Number(rawBeat.durationSec));
     } else if (kind === 'action' && (Number(rawBeat.durationSec) || 0) > 0) {
-      dur = Math.min(2.8, Math.max(1.1, Number(rawBeat.durationSec)));
+      dur = Math.max(1.1, Number(rawBeat.durationSec));
+    } else if (kind === 'fade_black') {
+      dur = Math.max(0.5, Number(rawBeat.durationSec) || 1.0);
     } else {
       continue;
     }
-    rawPlayableBeats.push({ kind, voiceLineId: rawBeat.voiceLineId || null, dur });
+    rawPlayableBeats.push({
+      kind,
+      anim: rawBeat.anim || null,
+      voiceLineId: rawBeat.voiceLineId || null,
+      dur,
+    });
   }
   const targetCount = veoOverrides && veoOverrides.length > 0 ? veoOverrides.length : rawPlayableBeats.length;
-  const voicedRawIdx = rawPlayableBeats.findIndex((b) => Boolean(b.voiceLineId));
-  const targetVoIdx =
-    voicedRawIdx >= 0
-      ? voicedRawIdx === rawPlayableBeats.length - 1
-        ? targetCount - 1
-        : Math.min(voicedRawIdx, targetCount - 1)
-      : -1;
+  const isNativeMaster = NATIVE_AUDIO_VIDEO_SCENES.has(canonicalId);
+  const veoSubs = Array.isArray(VEO_CINEMA_SUBTITLES[canonicalId]) ? VEO_CINEMA_SUBTITLES[canonicalId] : null;
   const beats = [];
   let cursor = 0;
   for (let i = 0; i < targetCount; i += 1) {
     const base = rawPlayableBeats[Math.min(i, Math.max(0, rawPlayableBeats.length - 1))] || {
       kind: 'action',
+      anim: null,
       voiceLineId: null,
       dur: 2.0,
     };
     const dur = veoOverrides ? veoOverrides[i] : base.dur;
-    const voiceLineId =
-      veoOverrides && veoOverrides.length !== rawPlayableBeats.length
-        ? i === targetVoIdx && voicedRawIdx >= 0
-          ? rawPlayableBeats[voicedRawIdx].voiceLineId
-          : null
-        : base.voiceLineId;
+    const rawVoiceId = veoOverrides && veoOverrides.length !== rawPlayableBeats.length && i >= rawPlayableBeats.length
+      ? null
+      : base.voiceLineId;
+    const voiceLineId = isNativeMaster ? null : rawVoiceId;
+    const vSub = veoSubs && i < veoSubs.length ? (veoSubs[i] ?? { e: '' }) : null;
+    const isEarthMoonReveal =
+      canonicalId === 'SCENE_08C_EARTH_MOON_HOLOGRAM' &&
+      base.anim === 'PostCredits_EmptyRaidriarPod_ActivateEarthShatteredMoonHologram';
+    const subtitle = vSub
+      ? (vSub.e ? (vSub.s ? `${vSub.s}: ${vSub.e}` : vSub.e) : '')
+      : isEarthMoonReveal
+        ? 'Look at what he guards...'
+        : (rawVoiceId && VOICE_LINES[rawVoiceId] ? (VOICE_LINES[rawVoiceId].englishSubtitle || VOICE_LINES[rawVoiceId].pangeanText || '') : '');
     const startSec = Number(cursor.toFixed(4));
     const endSec = Number((cursor + dur).toFixed(4));
     cursor = endSec;
@@ -996,6 +1012,7 @@ export function compileCinemaVideoBeatSchedule(sceneIdOrSpec) {
         beatIndex: i,
         kind: base.kind,
         voiceLineId,
+        subtitle,
         startSec,
         endSec,
         durationSec: Number(dur.toFixed(4)),
@@ -1498,13 +1515,23 @@ export class CutsceneDirector {
     this.totalMountedCount = 0;
     this.totalDisposedCount = 0;
     this._mountToken = 0;
+    this._attachedGame = null;
+  }
+
+  _isNativeSceneMasterOwningAudio(sceneId = this.activeSceneId) {
+    const g = this._attachedGame;
+    if (!g?.ui?.cutscenePlayer) return false;
+    if (g.ui.cutscenePlayer.isNativeVideoAudioActive?.()) return true;
+    return Boolean(sceneId && NATIVE_AUDIO_VIDEO_SCENES.has(sceneId) && !g.audio?.isMuted && !g.audio?.muted);
   }
 
   _setVoiceDucking(isActive, reason = 'BEAT', voiceLineId = null) {
     const next = Boolean(isActive);
     if (this.voiceDuckingActive === next && reason !== 'FORCE_RELEASE') return;
     this.voiceDuckingActive = next;
-    this.audio?.setVoiceDuckingActive?.(next);
+    if (!this._isNativeSceneMasterOwningAudio()) {
+      this.audio?.setVoiceDuckingActive?.(next);
+    }
     this.voiceDuckingTransitions.push({
       active: next,
       reason,
@@ -1609,7 +1636,9 @@ export class CutsceneDirector {
     if (beatSpec.voiceLineId) {
       this.activeVoiceLineId = beatSpec.voiceLineId;
       this._setVoiceDucking(true, 'BEAT_ENTER', beatSpec.voiceLineId);
-      this.audio?.playVoiceLine?.(beatSpec.voiceLineId);
+      if (!this._isNativeSceneMasterOwningAudio()) {
+        this.audio?.playVoiceLine?.(beatSpec.voiceLineId);
+      }
       this.voicePlaybackLog.push({
         sceneId: this.activeSceneId,
         beatIndex: beatSpec.beatIndex,
@@ -2101,7 +2130,9 @@ export class CutsceneDirector {
     if (this.voiceDuckingActive || this.activeVoiceLineId) {
       const prevVo = this.activeVoiceLineId;
       this.activeVoiceLineId = null;
-      this.audio?.stopVoiceLine?.();
+      if (!this._isNativeSceneMasterOwningAudio()) {
+        this.audio?.stopVoiceLine?.();
+      }
       this._setVoiceDucking(false, 'DISPOSE_SCENE', prevVo);
     }
 
@@ -2209,6 +2240,7 @@ export class CutsceneDirector {
       actors: game.sceneActors || null,
       onBeatActing: opts.onBeatActing || null,
     });
+    director._attachedGame = game;
     game.cutsceneDirector = director;
 
     const origPlayCutscene = game.playCutscene.bind(game);

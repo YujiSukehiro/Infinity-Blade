@@ -12,7 +12,7 @@
  *     cached ArrayBuffers — mandatory for iOS Safari / WebKit `.m4a` audio decoding when offline!
  */
 
-const CACHE_NAME = "infinity-blade-ib1-pwa-v48";
+const CACHE_NAME = "infinity-blade-ib1-pwa-v50";
 const LEGACY_CACHE_NAMES = [
   "infinity-blade-ib1-pwa-v1",
   "infinity-blade-ib1-pwa-v2",
@@ -28,6 +28,8 @@ const LEGACY_CACHE_NAMES = [
   "infinity-blade-ib1-pwa-v45",
   "infinity-blade-ib1-pwa-v46",
   "infinity-blade-ib1-pwa-v47",
+  "infinity-blade-ib1-pwa-v48",
+  "infinity-blade-ib1-pwa-v49",
 ];
 
 const DB_NAME = "ib_device_asset_pack_v1";
@@ -523,17 +525,45 @@ function buildResponseFromArrayBuffer(request, arrayBuf, contentType) {
   });
 }
 
+const HOT_RANGE_TTL_MS = 12000;
+let _hotRangeEntry = null;
+
+function getHotRangeSlice(request, normPath) {
+  if (!_hotRangeEntry || !normPath || _hotRangeEntry.normPath !== normPath) return null;
+  const tNow = nowMs();
+  if (tNow > 0 && tNow >= _hotRangeEntry.expiresAt) {
+    _hotRangeEntry = null;
+    return null;
+  }
+  return buildResponseFromArrayBuffer(request, _hotRangeEntry.arrayBuf, _hotRangeEntry.contentType);
+}
+
+function setHotRangeEntry(normPath, arrayBuf, contentType) {
+  if (!normPath || !arrayBuf || !(arrayBuf.byteLength > 0)) return;
+  const tNow = nowMs();
+  _hotRangeEntry = {
+    normPath,
+    arrayBuf,
+    contentType: contentType || inferAssetMime(normPath, null),
+    expiresAt: (tNow > 0 ? tNow : 0) + HOT_RANGE_TTL_MS,
+  };
+}
+
 /**
- * Builds a spec-compliant `206 Partial Content` response from a full cached Response.
+ * Builds a spec-compliant `206 Partial Content` response from a full cached Response,
+ * memoizing the single hot ArrayBuffer for 12s so sequential WebKit Range probes slice in O(1).
  */
 async function buildRangeResponse(request, fullResponse, normPath = "") {
   const rangeHeader = request.headers.get("range");
   if (!rangeHeader || !fullResponse) {
     return fullResponse;
   }
+  const hotHit = getHotRangeSlice(request, normPath);
+  if (hotHit) return hotHit;
   const arrayBuf = await fullResponse.arrayBuffer();
   const contentType =
     fullResponse.headers.get("Content-Type") || inferAssetMime(normPath, null) || "audio/mp4";
+  setHotRangeEntry(normPath, arrayBuf, contentType);
   return buildResponseFromArrayBuffer(request, arrayBuf, contentType);
 }
 
@@ -648,6 +678,10 @@ self.addEventListener("fetch", (event) => {
       //    IndexedDB (`assets` || legacy `blobs` in 1 readonly tx, verifying hash freshness against manifest!)
       //    -> CacheStorage (0 bg fetch!) -> Network
       if (isAssetPackRequest) {
+        if (isRange) {
+          const hotResp = getHotRangeSlice(req, normPath);
+          if (hotResp) return hotResp;
+        }
         const idbRec = await readAssetRecordFromIdb(normPath);
         if (idbRec && idbRec.data) {
           await ensureManifestHashesLoaded();
@@ -660,6 +694,7 @@ self.addEventListener("fetch", (event) => {
           );
           const mime = inferAssetMime(normPath, idbRec.mime);
           if (!isStaleIdbRecord) {
+            if (isRange) setHotRangeEntry(normPath, idbRec.data, mime);
             return buildResponseFromArrayBuffer(req, idbRec.data, mime);
           }
           // Asset hash changed in updated `asset_manifest.json`: fetch fresh from network when online,
@@ -696,14 +731,22 @@ self.addEventListener("fetch", (event) => {
 
         if (isRange) {
           try {
-            const fullResp = await fetchFullAndCache(cache, req.url);
-            if (fullResp && fullResp.status === 200) {
-              return buildRangeResponse(req, fullResp.clone(), normPath);
+            const netRangeResp = await fetch(req);
+            if (netRangeResp && (netRangeResp.status === 206 || netRangeResp.ok)) {
+              if (typeof event.waitUntil === "function") {
+                event.waitUntil(fetchFullAndCache(cache, req.url).catch(() => {}));
+              } else {
+                fetchFullAndCache(cache, req.url).catch(() => {});
+              }
+              if (netRangeResp.status === 200) {
+                return buildRangeResponse(req, netRangeResp.clone(), normPath);
+              }
+              return netRangeResp;
             }
-            return fetch(req);
           } catch {
             return new Response("Offline", { status: 503 });
           }
+          return new Response("Offline", { status: 503 });
         }
 
         try {

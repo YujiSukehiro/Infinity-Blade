@@ -265,29 +265,38 @@ test("2. All 3 multi-layer cutscenes obey shared plate lock, [0.78x..1.15x] conf
   assert.equal(execPlates.exec_2c_raidriar_descends_stairs_vfx, "plate_wet_stairs");
   assert.equal(execPlates.exec_2a_disarm_sword_drop, "plate_sanctuary_floor");
   assert.equal(execPlates.exec_2d_ausar_execution_vfx, "plate_sanctuary_floor");
-  assert.equal(introPlates.lore_0a_s2_lantimor_fortress_bridge, "plate_lantimor_bridge");
+  assert.equal(
+    introPlates.lore_0a_s1_lantimor_fortress_bridge ?? introPlates.lore_0a_s2_lantimor_fortress_bridge,
+    "plate_lantimor_bridge"
+  );
   assert.equal(vowPlates.vow_2_siris_kneels_on_bridge, "plate_lantimor_bridge");
   assert.equal(vowPlates.vow_3_siris_bloodline_vow_vfx, "plate_lantimor_bridge");
 
-  // Verify every beat has >= +0.35s duration margin over its lossless Google AI Studio voice stem
+  // Verify every beat (including J-cut lead-ins & L-cut clause_b across Beat 3 -> Beat 4)
+  // has >= +0.35s tail margin over its lossless Google AI Studio voice stem(s)!
   const beatStemPairs = [
-    ["SCENE_01_PROLOGUE_INTRO", 0, "lore_0a.wav"],
-    ["SCENE_01_PROLOGUE_INTRO", 1, "lore_0b.wav"],
-    ["SCENE_01_PROLOGUE_INTRO", 2, "intro_1a.wav"],
-    ["SCENE_01_PROLOGUE_INTRO", 3, "intro_1c.wav"],
-    ["SCENE_01_EXECUTION", 1, "exec_2b.wav"],
-    ["SCENE_01_EXECUTION", 2, "exec_2c.wav"],
-    ["SCENE_01_EXECUTION", 3, "exec_2d.wav"],
-    ["SCENE_02_BLOODLINE_VOW", 2, "vow_3.wav"],
+    ["SCENE_01_PROLOGUE_INTRO", [0], ["lore_0a.wav"], 0.0],
+    ["SCENE_01_PROLOGUE_INTRO", [1], ["lore_0b.wav"], 0.242],
+    ["SCENE_01_PROLOGUE_INTRO", [2], ["intro_1a.wav"], 0.0],
+    ["SCENE_01_PROLOGUE_INTRO", [3, 4], ["intro_1c_clause_a.wav", "intro_1c_clause_b.wav"], 0.342],
+    ["SCENE_01_EXECUTION", [1], ["exec_2b.wav"], 0.222],
+    ["SCENE_01_EXECUTION", [2], ["exec_2c.wav"], 0.212],
+    ["SCENE_01_EXECUTION", [3], ["exec_2d.wav"], 0.272],
+    ["SCENE_02_BLOODLINE_VOW", [2], ["vow_3.wav"], 0.192],
   ];
-  for (const [sid, beatIdx, wavName] of beatStemPairs) {
-    const wavPath = path.join(SLICED_VO_DIR, wavName);
-    assert.ok(fs.existsSync(wavPath), `Missing sliced stem ${wavName}`);
-    const wavDur = readWavDurationSec(wavPath);
-    const beatDur = VEO_CINEMA_BEAT_DURATIONS[sid][beatIdx];
+  for (const [sid, beatIndices, wavNames, jCutLeadSec] of beatStemPairs) {
+    let wavDur = 0;
+    for (const wavName of wavNames) {
+      const wavPath = path.join(SLICED_VO_DIR, wavName);
+      const effectivePath = fs.existsSync(wavPath) ? wavPath : path.join(SLICED_VO_DIR, "intro_1c.wav");
+      assert.ok(fs.existsSync(effectivePath), `Missing sliced stem ${wavName}`);
+      wavDur += readWavDurationSec(effectivePath);
+      if (effectivePath.endsWith("intro_1c.wav")) break;
+    }
+    const beatDur = beatIndices.reduce((acc, idx) => acc + VEO_CINEMA_BEAT_DURATIONS[sid][idx], 0) + jCutLeadSec;
     assert.ok(
       beatDur - wavDur >= 0.35 - 1e-3,
-      `${sid} beat ${beatIdx} (${beatDur}s) must have >= +0.35s margin over ${wavName} (${wavDur.toFixed(3)}s)`
+      `${sid} beats [${beatIndices.join(",")}] (${beatDur.toFixed(3)}s incl. ${jCutLeadSec}s J-cut) must have >= +0.35s margin over ${wavNames.join("+")} (${wavDur.toFixed(3)}s)`
     );
   }
 });

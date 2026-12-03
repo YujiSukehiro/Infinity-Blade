@@ -660,7 +660,23 @@ test('6. Case-Sensitive Disk Asset-Graph Referential Integrity & Cold-Boot Shell
   assert.ok(countExt('.glb', 'assets/models/') >= 215, 'Expected >= 215 binary .glb models with exact casing');
   assert.equal(countExt('.webp', 'assets/ui/icons/'), 156, 'Expected 156 .webp shop icons');
   assert.equal(countExt('.webp', 'assets/textures/'), 73, 'Expected 73 .webp PBR & sky panorama textures');
-  assert.equal(countExt('.m4a', 'assets/audio/'), 156, 'Expected 156 .m4a AAC audio files');
+  assert.equal(countExt('.m4a', 'assets/audio/'), 174, 'Expected 174 .m4a AAC audio files (33 VO + 112 SFX + 11 Music + 18 Cutscene Masters)');
+  assert.equal(countExt('.m4a', 'assets/audio/cutscenes/'), 18, 'Expected 18 continuous cutscene master .m4a files');
+  assert.equal(countExt('.mp4', 'assets/video/cutscenes/'), 18, 'Expected 18 cinema cutscene .mp4 files');
+  {
+    const mp4RelPaths = [...exactDiskFiles.keys()].filter((p) => p.startsWith('assets/video/cutscenes/') && p.endsWith('.mp4'));
+    let totalMp4Bytes = 0;
+    for (const relMp4 of mp4RelPaths) {
+      const buf = fs.readFileSync(path.join(PUBLIC_DIR, relMp4));
+      totalMp4Bytes += buf.byteLength;
+      const moovIdx = buf.indexOf('moov');
+      const mdatIdx = buf.indexOf('mdat');
+      assert.ok(moovIdx > 0 && mdatIdx > moovIdx, `Expected +faststart (moov < mdat) in ${relMp4}`);
+      assert.ok(buf.indexOf('mp4a') > 0 && buf.indexOf('soun') > 0, `Expected muxed AAC audio track (hasAudio: true) in ${relMp4}`);
+    }
+    const totalMp4MiB = totalMp4Bytes / (1024 * 1024);
+    assert.ok(totalMp4MiB <= 60.0, `Expected 18-MP4 pack <= 60.0 MiB, got ${totalMp4MiB.toFixed(3)} MiB`);
+  }
   assert.equal(countExt('.png', 'assets/ui/'), 6, 'Expected 6 retina UI .png assets');
   assert.ok(countExt('.json', 'assets/') >= 6, 'Expected >= 6 .json asset/data manifests');
   assert.ok(countExt('.css', 'css/') >= 1, 'Expected >= 1 .css stylesheet');

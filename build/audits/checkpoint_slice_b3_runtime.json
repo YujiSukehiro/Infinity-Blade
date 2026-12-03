@@ -1,0 +1,63 @@
+{
+  "version": "v49-phase-b-slice-b3",
+  "slice": "B3",
+  "owner": "runtime-auditor",
+  "completedAt": "2026-12-03T01:07:30-07:00",
+  "gatePassed": true,
+  "enrolledNativeAudioScenes": [
+    "SCENE_01_PROLOGUE_INTRO",
+    "SCENE_01_EXECUTION",
+    "SCENE_02_BLOODLINE_VOW",
+    "SCENE_03_PLAYER_DEATH_MIDCASTLE",
+    "SCENE_04A_THRONE_CONFRONTATION_FIRST",
+    "SCENE_04B_THRONE_CONFRONTATION_REBORN",
+    "SCENE_04C_THRONE_PLAYER_DEFEAT",
+    "SCENE_05_JOIN_ME_DISARM_PROMPT",
+    "SCENE_05A_ENDING_A_COMPLIANCE",
+    "SCENE_05B_REFUSE_JOIN_PHASE_2",
+    "SCENE_06_ENDING_B_USURPER",
+    "SCENE_07A_OBELISK_ACTIVATE",
+    "SCENE_07B_KUERO_INTRO",
+    "SCENE_07C_GORTOEL_INTRO",
+    "SCENE_07D_EALOSEUM",
+    "SCENE_08A_ZEROMECH_INTRO",
+    "SCENE_08B_ARCHARIN_REVEAL",
+    "SCENE_08C_EARTH_MOON_HOLOGRAM"
+  ],
+  "nodeStoryPrewarms": {
+    "NODE_00": ["SCENE_01_PROLOGUE_INTRO", "track_10"],
+    "NODE_10": ["SCENE_04A_THRONE_CONFRONTATION_FIRST|SCENE_04B_THRONE_CONFRONTATION_REBORN", "track_10", "track_11"],
+    "NODE_11": ["SCENE_04A|04B", "SCENE_04C_THRONE_PLAYER_DEFEAT", "SCENE_05_JOIN_ME_DISARM_PROMPT", "track_11", "track_02"],
+    "NODE_14A": ["SCENE_07A_OBELISK_ACTIVATE", "track_07", "track_06", "track_08"],
+    "NODE_15": ["SCENE_07B_KUERO_INTRO", "track_06"],
+    "NODE_16": ["SCENE_07C_GORTOEL_INTRO", "track_08"],
+    "NODE_17": ["SCENE_07D_EALOSEUM", "track_08"],
+    "NODE_18": ["SCENE_08A_ZEROMECH_INTRO", "SCENE_08B_ARCHARIN_REVEAL", "SCENE_08C_EARTH_MOON_HOLOGRAM", "track_08", "track_11"]
+  },
+  "interactiveChoiceAndSubtitleParity": {
+    "scene05ChoiceLock": true,
+    "scene05ChoiceStopMasterFadeSec": 0.22,
+    "pureActionEmptySubtitles": true,
+    "scene08cHologramSubtitle": "Look at what he guards...",
+    "attachedCutsceneDirectorDuplicateVoSuppressed": true
+  },
+  "outputs": {
+    "public/js/audio/webaudio_mixer.js": "750378264a87ee10c60d94e5071eb62fdd8e074d652e69f92b8dbac986e500f9",
+    "public/js/ui/cutscene_player.js": "a26fcf34750c709ea43c3e39535c57058b31b40869258d18f8db39fd0f5426a2",
+    "public/js/game/cutscene_director.js": "0cf5db70e615acd001fc2c6a2c4ea5e87abd88ea8b198b4eb146163d696c77ed",
+    "public/js/main.js": "a70c76aec2d22ec314dc5baed2bb9a70dcc08005b341d6376852bdf6900392f0",
+    "tests/test_phase_b_full_game_cinema_v49.mjs": "26662f096240c81c7d3e5a55463248a43192a8bb589fcd509b4ae56fb8066fa4",
+    "tests/test_cinema_native_audio_v47.mjs": "080d38efd3a479ed44dde0a73cf27d3dfd34fb93a5183fb48e16d759185eb19a",
+    "tests/test_prologue_enrage_and_cutscene_sync_v48.mjs": "70aca83cc0efacbce3cd26d70a40ca44acb1b7c0bb39ddd09823d9cfccb4dd9a"
+  },
+  "verification": {
+    "phaseBCinemaAndStorySuites": {
+      "passed": 44,
+      "failed": 0
+    },
+    "allRuntimeJsUiCombatE2ESuites": {
+      "passed": 299,
+      "failed": 0
+    }
+  }
+}

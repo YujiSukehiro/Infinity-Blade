@@ -1,0 +1,815 @@
+{
+  "slice": "A2",
+  "owner": "cinema-builder",
+  "codeRev": "v49-a2-r1",
+  "cacheDir": "build/forge_raw/vfx_composited/checkpoint_v49",
+  "scenes": {
+    "SCENE_02_BLOODLINE_VOW": {
+      "status": "graded",
+      "frames": 216,
+      "subShots": {
+        "vow_1_lantimor_citadel_bridge": {
+          "status": "rendered",
+          "renderSec": 12.1,
+          "matteMetrics": {
+            "mode": "plate_only_no_matte",
+            "footContactJitterPx": 0.0
+          }
+        },
+        "vow_2_siris_kneels_on_bridge": {
+          "status": "rendered",
+          "renderSec": 20.1,
+          "matteMetrics": {
+            "backdropModeUsed": "lit_scene",
+            "biRefNetBackend": "inproc_birefnet_cpu_float32",
+            "biRefNetDevice": "cpu",
+            "keyframesEvaluated": 10,
+            "alphaFlickerMad": 0.00125,
+            "greenFringeRatio": 0.0,
+            "greyHaloRatio": 0.0,
+            "matteSec": 19.1,
+            "matteCacheHit": true,
+            "footContactJitterPx": 0.3641
+          }
+        },
+        "vow_3_siris_bloodline_vow_vfx": {
+          "status": "rendered",
+          "renderSec": 35.7,
+          "matteMetrics": {
+            "backdropModeUsed": "lit_scene",
+            "biRefNetBackend": "inproc_birefnet_cpu_float32",
+            "biRefNetDevice": "cpu",
+            "keyframesEvaluated": 19,
+            "alphaFlickerMad": 0.0015,
+            "greenFringeRatio": 0.0,
+            "greyHaloRatio": 0.0,
+            "matteSec": 35.1,
+            "matteCacheHit": true,
+            "footContactJitterPx": 0.1925
+          }
+        }
+      },
+      "gradedVideo": {
+        "status": "encoded",
+        "path": "build/forge_raw/vfx_composited/checkpoint_v49/scenes/SCENE_02_BLOODLINE_VOW_video.mp4",
+        "frameCount": 216,
+        "cutFrames": [
+          0,
+          54,
+          108
+        ],
+        "gradeSec": 61.9
+      },
+      "beatsFrames": [
+        54,
+        54,
+        108
+      ],
+      "mux": {
+        "status": "muxed",
+        "outputMp4": "public/assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4",
+        "audioMasterWav": "build/forge_raw/phase_a_audio_masters/SCENE_02_BLOODLINE_VOW.wav",
+        "audioMasterSampleRate": 44100,
+        "audioMasterChannels": 2,
+        "audioMasterDurationSec": 9.0,
+        "fileSizeMiB": 1.324,
+        "videoFrames": 216,
+        "videoCodec": "h264",
+        "videoBitRateKbps": 1031.9,
+        "audioCodec": "aac",
+        "audioSampleRate": 44100,
+        "audioChannels": 2,
+        "audioBitRateKbps": 194.7,
+        "decodedPostAacPeak": 0.8285,
+        "aacPreGainDb": 0.0,
+        "moovBeforeMdat": true
+      }
+    },
+    "SCENE_01_EXECUTION": {
+      "status": "graded",
+      "frames": 369,
+      "subShots": {
+        "exec_2a_disarm_sword_drop": {
+          "status": "rendered",
+          "renderSec": 50.1,
+          "matteMetrics": {
+            "biRefNetBackend": "inproc_birefnet_cpu_float32",
+            "biRefNetDevice": "cpu",
+            "keyframesEvaluated": 10,
+            "matteSec": 13.3,
+            "footContactJitterPx": 0.7416,
+            "greenFringeRatio": 0.0,
+            "greyHaloRatio": 0.0,
+            "harmonizeStrength": 0.88
+          }
+        },
+        "exec_2b_raidriar_rises_from_throne_vfx": {
+          "status": "rendered",
+          "renderSec": 103.4,
+          "matteMetrics": {
+            "backdropModeUsed": "lit_scene",
+            "biRefNetBackend": "inproc_birefnet_cpu_float32",
+            "biRefNetDevice": "cpu",
+            "keyframesEvaluated": 17,
+            "alphaFlickerMad": 0.00102,
+            "greenFringeRatio": 2e-05,
+            "greyHaloRatioPreRimDecontam": 0.00228,
+            "greyHaloRatio": 0.0,
+            "matteSec": 52.2,
+            "footContactJitterPx": 0.0873
+          }
+        },
+        "exec_2c_raidriar_descends_stairs_vfx": {
+          "status": "rendered",
+          "renderSec": 107.4,
+          "matteMetrics": {
+            "backdropModeUsed": "lit_scene",
+            "biRefNetBackend": "inproc_birefnet_cpu_float32",
+            "biRefNetDevice": "cpu",
+            "keyframesEvaluated": 16,
+            "alphaFlickerMad": 0.00196,
+            "greenFringeRatio": 0.00313,
+            "greyHaloRatioPreRimDecontam": 0.0,
+            "greyHaloRatio": 0.0,
+            "inwardBrightRimDecontam": true,
+            "matteSec": 59.3,
+            "footContactJitterPx": 0.8196
+          }
+        },
+        "exec_2d_ausar_execution_vfx": {
+          "status": "rendered",
+          "renderSec": 128.5,
+          "matteMetrics": {
+            "backdropModeUsed": "lit_scene",
+            "biRefNetBackend": "inproc_birefnet_cpu_float32",
+            "biRefNetDevice": "cpu",
+            "keyframesEvaluated": 20,
+            "alphaFlickerMad": 0.00379,
+            "greenFringeRatio": 0.00155,
+            "greyHaloRatioPreRimDecontam": 0.00026,
+            "greyHaloRatio": 0.0,
+            "matteSec": 62.4,
+            "footContactJitterPx": 0.5522
+          }
+        }
+      },
+      "gradedVideo": {
+        "status": "encoded",
+        "path": "build/forge_raw/vfx_composited/checkpoint_v49/scenes/SCENE_01_EXECUTION_video.mp4",
+        "frameCount": 369,
+        "cutFrames": [
+          0,
+          72,
+          165,
+          255
+        ],
+        "gradeSec": 106.3
+      },
+      "beatsFrames": [
+        72,
+        93,
+        90,
+        114
+      ],
+      "mux": {
+        "status": "muxed",
+        "outputMp4": "public/assets/video/cutscenes/SCENE_01_EXECUTION.mp4",
+        "audioMasterWav": "build/forge_raw/phase_a_audio_masters/SCENE_01_EXECUTION.wav",
+        "audioMasterSampleRate": 44100,
+        "audioMasterChannels": 2,
+        "audioMasterDurationSec": 15.375,
+        "fileSizeMiB": 2.426,
+        "videoFrames": 369,
+        "videoCodec": "h264",
+        "videoBitRateKbps": 1119.9,
+        "audioCodec": "aac",
+        "audioSampleRate": 44100,
+        "audioChannels": 2,
+        "audioBitRateKbps": 196.5,
+        "decodedPostAacPeak": 0.8129,
+        "aacPreGainDb": 0.0,
+        "moovBeforeMdat": true
+      }
+    },
+    "SCENE_01_PROLOGUE_INTRO": {
+      "status": "graded",
+      "frames": 837,
+      "subShots": {
+        "lore_0a_s1_lantimor_fortress_bridge": {
+          "status": "rendered",
+          "renderSec": 17.1,
+          "matteMetrics": {
+            "mode": "plate_only_no_matte",
+            "footContactJitterPx": 0.0
+          }
+        },
+        "lore_0a_s2_empty_obsidian_throne": {
+          "status": "rendered",
+          "renderSec": 14.0,
+          "matteMetrics": {
+            "mode": "plate_only_no_matte",
+            "footContactJitterPx": 0.0
+          }
+        },
+        "lore_0a_s3_citadel_storm": {
+          "status": "rendered",
+          "renderSec": 12.6,
+          "matteMetrics": {
+            "mode": "plate_only_no_matte",
+            "footContactJitterPx": 0.0
+          }
+        },
+        "lore_0b_s1_god_king_dais": {
+          "status": "rendered",
+          "renderSec": 52.6,
+          "matteMetrics": {
+            "backdropModeUsed": "lit_scene",
+            "biRefNetBackend": "inproc_birefnet_cpu_float32",
+            "biRefNetDevice": "cpu",
+            "keyframesEvaluated": 7,
+            "alphaFlickerMad": 0.00114,
+            "greenFringeRatio": 0.00016,
+            "greyHaloRatioPreRimDecontam": 0.00386,
+            "greyHaloRatio": 0.0,
+            "matteSec": 13.9,
+            "footContactJitterPx": 0.0335
+          }
+        },
+        "lore_0b_s2_ausar_portal": {
+          "status": "rendered",
+          "renderSec": 58.9,
+          "matteMetrics": {
+            "biRefNetBackend": "inproc_birefnet_cpu_float32",
+            "biRefNetDevice": "cpu",
+            "keyframesEvaluated": 11,
+            "matteSec": 13.2,
+            "footContactJitterPx": 0.7792,
+            "greenFringeRatio": 0.0,
+            "greyHaloRatio": 0.0,
+            "harmonizeStrength": 0.88
+          }
+        },
+        "lore_0b_s3_ausar_nave_stride": {
+          "status": "rendered",
+          "renderSec": 77.1,
+          "matteMetrics": {
+            "biRefNetBackend": "inproc_birefnet_cpu_float32",
+            "biRefNetDevice": "cpu",
+            "keyframesEvaluated": 19,
+            "matteSec": 46.7,
+            "footContactJitterPx": 0.034,
+            "greenFringeRatio": 0.0,
+            "greyHaloRatio": 0.0,
+            "harmonizeStrength": 0.88
+          }
+        },
+        "intro_1a_ots_draw_point": {
+          "status": "rendered",
+          "renderSec": 78.2,
+          "matteMetrics": {
+            "biRefNetBackend": "inproc_birefnet_cpu_float32",
+            "biRefNetDevice": "cpu",
+            "keyframesEvaluated": 16,
+            "matteSec": 19.3,
+            "footContactJitterPx": 0.3042,
+            "greenFringeRatio": 0.0,
+            "greyHaloRatio": 0.0,
+            "harmonizeStrength": 0.88
+          }
+        },
+        "intro_1c_s1_raidriar_throne_wide": {
+          "status": "rendered",
+          "renderSec": 41.5,
+          "matteMetrics": {
+            "backdropModeUsed": "slate_dark",
+            "biRefNetBackend": "inproc_birefnet_cpu_float32",
+            "biRefNetDevice": "cpu",
+            "keyframesEvaluated": 7,
+            "alphaFlickerMad": 0.00124,
+            "greenFringeRatio": 5e-05,
+            "greyHaloRatioPreRimDecontam": 0.00157,
+            "greyHaloRatio": 0.0,
+            "matteSec": 16.0,
+            "footContactJitterPx": 0.0766
+          }
+        },
+        "intro_1c_s2_raidriar_command_closeup": {
+          "status": "rendered",
+          "renderSec": 86.9,
+          "matteMetrics": {
+            "backdropModeUsed": "slate_dark",
+            "biRefNetBackend": "inproc_birefnet_cpu_float32",
+            "biRefNetDevice": "cpu",
+            "keyframesEvaluated": 14,
+            "alphaFlickerMad": 0.00128,
+            "greenFringeRatio": 2e-05,
+            "greyHaloRatioPreRimDecontam": 0.0023,
+            "greyHaloRatio": 0.0,
+            "matteSec": 46.2,
+            "footContactJitterPx": 0.012
+          }
+        },
+        "intro_1d_dark_knight_stairs_vfx": {
+          "status": "rendered",
+          "renderSec": 85.1,
+          "matteMetrics": {
+            "backdropModeUsed": "lit_scene",
+            "biRefNetBackend": "inproc_birefnet_cpu_float32",
+            "biRefNetDevice": "cpu",
+            "keyframesEvaluated": 19,
+            "alphaFlickerMad": 0.00125,
+            "greenFringeRatio": 0.0,
+            "greyHaloRatioPreRimDecontam": 0.00055,
+            "greyHaloRatio": 0.0,
+            "matteSec": 44.5,
+            "footContactJitterPx": 0.6156
+          }
+        }
+      },
+      "gradedVideo": {
+        "status": "encoded",
+        "path": "build/forge_raw/vfx_composited/checkpoint_v49/scenes/SCENE_01_PROLOGUE_INTRO_video.mp4",
+        "frameCount": 837,
+        "cutFrames": [
+          0,
+          90,
+          168,
+          247,
+          331,
+          409,
+          482,
+          602,
+          652,
+          729
+        ],
+        "gradeSec": 235.6
+      },
+      "beatsFrames": [
+        247,
+        235,
+        120,
+        127,
+        108
+      ],
+      "mux": {
+        "status": "muxed",
+        "outputMp4": "public/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4",
+        "audioMasterWav": "build/forge_raw/phase_a_audio_masters/SCENE_01_PROLOGUE_INTRO.wav",
+        "audioMasterSampleRate": 44100,
+        "audioMasterChannels": 2,
+        "audioMasterDurationSec": 34.875,
+        "fileSizeMiB": 5.271,
+        "videoFrames": 837,
+        "videoCodec": "h264",
+        "videoBitRateKbps": 1061.8,
+        "audioCodec": "aac",
+        "audioSampleRate": 44100,
+        "audioChannels": 2,
+        "audioBitRateKbps": 199.4,
+        "decodedPostAacPeak": 0.8161,
+        "aacPreGainDb": 0.0,
+        "moovBeforeMdat": true
+      }
+    }
+  },
+  "updatedAt": "2026-12-03T00:08:35-0700",
+  "status": "done",
+  "outputs": {
+    "public/assets/video/cutscenes/SCENE_02_BLOODLINE_VOW.mp4": {
+      "sha256": "93e778d5f97c4cbff9fd3cc8a498b46e347167076410be3f9ed1aea0c02787f4",
+      "sizeBytes": 1388787
+    },
+    "public/assets/video/cutscenes/SCENE_01_EXECUTION.mp4": {
+      "sha256": "b4a4a16303dcb3e51e4beca5fcba8384dda639ad51f0dc220419ae80e6109a0f",
+      "sizeBytes": 2543906
+    },
+    "public/assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4": {
+      "sha256": "2c2fa3b2968768b081d199c9d90a5d2b607029f017930419352d88c0552a9fb2",
+      "sizeBytes": 5527069
+    },
+    "build/forge_raw/vfx_composited/v48_uniform_cutscenes_manifest.json": {
+      "sha256": "9eb321f0066ba59680bd259bd0bee68da67a6411f441f1d3b7208fff9270df07",
+      "sizeBytes": 34423
+    }
+  },
+  "gateA2": {
+    "passed": true,
+    "failures": [],
+    "syllableApexPairs": [
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "pair": "0a-3 CIT- <-> bolt2",
+        "syllableSec": 9.112,
+        "apexSec": 9.125,
+        "deltaMs": -13.0,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "pair": "0b-3 CY-cle <-> guard_lift",
+        "syllableSec": 18.822,
+        "apexSec": 18.8144,
+        "deltaMs": 7.57,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "pair": "1a ENDS <-> slash_end",
+        "syllableSec": 23.345,
+        "apexSec": 23.3429,
+        "deltaMs": 2.05,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "pair": "1a to-DAY <-> point_lock",
+        "syllableSec": 24.095,
+        "apexSec": 24.0775,
+        "deltaMs": 17.49,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "pair": "1c-2 Dark <-> arm_lift",
+        "syllableSec": 28.1253,
+        "apexSec": 28.0834,
+        "deltaMs": 41.93,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "pair": "1c-2 KNIGHT <-> open_palm",
+        "syllableSec": 28.5853,
+        "apexSec": 28.625,
+        "deltaMs": -39.73,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "pair": "1c-2 BREAK <-> fist_chop",
+        "syllableSec": 29.6353,
+        "apexSec": 29.6667,
+        "deltaMs": -31.4,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "pair": "2a crush_sfx <-> spark",
+        "syllableSec": 0.82,
+        "apexSec": 0.8423,
+        "deltaMs": -22.3,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "pair": "2b -NOUGH <-> slam",
+        "syllableSec": 3.16,
+        "apexSec": 3.1893,
+        "deltaMs": -29.3,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "pair": "2b LEAVE <-> push",
+        "syllableSec": 4.59,
+        "apexSec": 4.5617,
+        "deltaMs": 28.27,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "pair": "2b HIM <-> torso",
+        "syllableSec": 5.1,
+        "apexSec": 5.1296,
+        "deltaMs": -29.63,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "pair": "2b ME! <-> blade_lock",
+        "syllableSec": 5.42,
+        "apexSec": 5.4136,
+        "deltaMs": 6.42,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "pair": "2c FOO-lish <-> shoulder_cock",
+        "syllableSec": 8.795,
+        "apexSec": 8.7917,
+        "deltaMs": 3.33,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "pair": "2d gasp <-> native_cyan_erupt",
+        "syllableSec": 11.185,
+        "apexSec": 11.1957,
+        "deltaMs": -10.71,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "pair": "2d My_SON <-> head_bow",
+        "syllableSec": 12.515,
+        "apexSec": 12.5274,
+        "deltaMs": -12.36,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_02_BLOODLINE_VOW",
+        "pair": "v3 FA-ther <-> cut_f108",
+        "syllableSec": 4.49,
+        "apexSec": 4.5,
+        "deltaMs": -10.0,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_02_BLOODLINE_VOW",
+        "pair": "v3 a-VENGE <-> grip_f096",
+        "syllableSec": 6.53,
+        "apexSec": 6.5265,
+        "deltaMs": 3.48,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_02_BLOODLINE_VOW",
+        "pair": "v3 YOU <-> visor_lock_f102",
+        "syllableSec": 6.8,
+        "apexSec": 6.7967,
+        "deltaMs": 3.28,
+        "ok": true
+      }
+    ],
+    "flashThunderPairs": [
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "flashSec": 1.15,
+        "thunderSec": 1.28,
+        "lagMs": 130.0,
+        "flashVisibleInMp4": true,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "flashSec": 8.042,
+        "thunderSec": 8.172,
+        "lagMs": 130.0,
+        "flashVisibleInMp4": true,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "flashSec": 9.125,
+        "thunderSec": 9.255,
+        "lagMs": 130.0,
+        "flashVisibleInMp4": true,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "flashSec": 3.19,
+        "thunderSec": 3.32,
+        "lagMs": 130.0,
+        "flashVisibleInMp4": true,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "flashSec": 11.2,
+        "thunderSec": 11.33,
+        "lagMs": 130.0,
+        "flashVisibleInMp4": true,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_02_BLOODLINE_VOW",
+        "flashSec": 0.55,
+        "thunderSec": 0.68,
+        "lagMs": 130.0,
+        "flashVisibleInMp4": true,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_02_BLOODLINE_VOW",
+        "flashSec": 6.53,
+        "thunderSec": 6.66,
+        "lagMs": 130.0,
+        "flashVisibleInMp4": true,
+        "ok": true
+      }
+    ],
+    "jlCutLeads": [
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "cut": "0a-1->0a-2 rumble J",
+        "leadMs": 200.0,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "cut": "0a-3->0b-1 VO J",
+        "leadMs": 199.7,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "cut": "0b-1->0b-2 boot J",
+        "leadMs": 199.7,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "cut": "0b-3->1a draw J",
+        "leadMs": 200.3,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "cut": "1a->1c-1 ClauseA VO J",
+        "leadMs": 180.0,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "cut": "1c-2->1d him! VO L",
+        "leadMs": 280.3,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_PROLOGUE_INTRO",
+        "cut": "1c-2->1d boot J",
+        "leadMs": 220.0,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "cut": "2a->2b VO J",
+        "leadMs": 180.0,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "cut": "2b->2c VO J",
+        "leadMs": 180.0,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "cut": "2b->2c boot J",
+        "leadMs": 200.0,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "cut": "2c->2d VO intake J",
+        "leadMs": 150.0,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_01_EXECUTION",
+        "cut": "2c->2d cyan SFX J",
+        "leadMs": 220.0,
+        "ok": true
+      },
+      {
+        "scene": "SCENE_02_BLOODLINE_VOW",
+        "cut": "v2->v3 VO J",
+        "leadMs": 180.0,
+        "ok": true
+      }
+    ]
+  },
+  "gateA3": {
+    "scenes": {
+      "SCENE_01_PROLOGUE_INTRO": {
+        "decodedFrames": 837,
+        "expectedFrames": 837,
+        "decodedAudioDurSec": 34.875,
+        "expectedDurSec": 34.875,
+        "decodedPostAacPeak": 0.8161,
+        "moovBeforeMdat": true,
+        "maxFootContactJitterPx": 0.7792,
+        "maxGreyHaloRatio": 0.0,
+        "stretchRange": [
+          1.0,
+          1.1489
+        ],
+        "sameAxisZoomResets": [],
+        "zoomLadders": [
+          [
+            1.0,
+            1.035
+          ],
+          [
+            1.04,
+            1.072
+          ],
+          [
+            1.03,
+            1.068
+          ],
+          [
+            1.06,
+            1.088
+          ],
+          [
+            1.04,
+            1.068
+          ],
+          [
+            1.07,
+            1.096
+          ],
+          [
+            1.12,
+            1.158
+          ],
+          [
+            1.08,
+            1.102
+          ],
+          [
+            1.24,
+            1.272
+          ],
+          [
+            1.06,
+            1.105
+          ]
+        ]
+      },
+      "SCENE_01_EXECUTION": {
+        "decodedFrames": 369,
+        "expectedFrames": 369,
+        "decodedAudioDurSec": 15.375,
+        "expectedDurSec": 15.375,
+        "decodedPostAacPeak": 0.8129,
+        "moovBeforeMdat": true,
+        "maxFootContactJitterPx": 0.8196,
+        "maxGreyHaloRatio": 0.0,
+        "stretchRange": [
+          0.9863,
+          1.14
+        ],
+        "sameAxisZoomResets": [],
+        "zoomLadders": [
+          [
+            1.04,
+            1.068
+          ],
+          [
+            1.08,
+            1.115
+          ],
+          [
+            1.11,
+            1.148
+          ],
+          [
+            1.15,
+            1.188
+          ]
+        ]
+      },
+      "SCENE_02_BLOODLINE_VOW": {
+        "decodedFrames": 216,
+        "expectedFrames": 216,
+        "decodedAudioDurSec": 9.0,
+        "expectedDurSec": 9.0,
+        "decodedPostAacPeak": 0.8285,
+        "moovBeforeMdat": true,
+        "maxFootContactJitterPx": 0.3641,
+        "maxGreyHaloRatio": 0.0,
+        "stretchRange": [
+          1.0,
+          1.08
+        ],
+        "sameAxisZoomResets": [],
+        "zoomLadders": [
+          [
+            1.0,
+            1.036
+          ],
+          [
+            1.06,
+            1.092
+          ],
+          [
+            1.13,
+            1.175
+          ]
+        ]
+      }
+    },
+    "passed": true,
+    "failures": [],
+    "exec2dNativeCyanEruption": {
+      "peakFrame": 255,
+      "peakSec": 10.625,
+      "peakCyan99": 0.6537,
+      "lateMaxAfter13_5s": 0.2625,
+      "singleEruptionOnly": true
+    }
+  }
+}

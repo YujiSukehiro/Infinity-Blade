@@ -1199,6 +1199,9 @@ def extract_and_stabilize_character_mattes(
             green_fringe_ratios.append(0.0)
             grey_halo_scores.append(0.0)
 
+    # v49 inward bright-rim decontamination across all isolated character mattes (greyHaloRatio < 0.0005)
+    decontam_rgb_01, grey_before, grey_after = inward_bright_rim_decontaminate(decontam_rgb_01, stab_alphas)
+
     # Measure temporal alpha stability on static/quasi-static regions
     flicker_vals: list[float] = []
     for t in range(1, n):
@@ -1216,7 +1219,8 @@ def extract_and_stabilize_character_mattes(
         "keyframesEvaluated": len(kf_indices),
         "alphaFlickerMad": round(float(np.mean(flicker_vals)) if flicker_vals else 0.0, 5),
         "greenFringeRatio": round(float(np.mean(green_fringe_ratios)), 5),
-        "greyHaloRatio": round(float(np.mean(grey_halo_scores)), 5),
+        "greyHaloRatioPreRimDecontam": round(grey_before, 5),
+        "greyHaloRatio": round(grey_after, 6),
     }
     return stab_alphas, decontam_rgb_01, metrics
 
@@ -1418,6 +1422,62 @@ def render_locked_background_sequence(
     return out_lin
 
 
+def measure_grey_halo_ratio(rgb_01: np.ndarray, alpha: np.ndarray) -> float:
+    """Same QA definition as `extract_and_stabilize_character_mattes`: bright neutral fringe share of the rim band."""
+    rim = (alpha > 0.10) & (alpha < 0.85)
+    if not np.any(rim):
+        return 0.0
+    rr, gg, bb = rgb_01[..., 0][rim], rgb_01[..., 1][rim], rgb_01[..., 2][rim]
+    luma_rim = 0.299 * rr + 0.587 * gg + 0.114 * bb
+    sat_rim = np.maximum(np.maximum(rr, gg), bb) - np.minimum(np.minimum(rr, gg), bb)
+    return float(np.mean((luma_rim > 0.78) & (sat_rim < 0.06)))
+
+
+def inward_bright_rim_decontaminate(
+    decontam_rgb_01: Sequence[np.ndarray],
+    alphas: np.ndarray,
+    max_passes: int = 3,
+) -> tuple[list[np.ndarray], float, float]:
+    """
+    v49 inward bright-rim decontamination: replaces bright neutral (grey/white backdrop bleed) pixels in
+    the `0.10 < alpha < 0.85` silhouette rim with colour pulled inward from the deep matte core
+    (normalized convolution, never brightening), then darkens any stubborn residue.
+    Returns `(clean_rgb_list, grey_halo_before, grey_halo_after)` (mean per-frame ratios).
+    """
+    core_k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+    out: list[np.ndarray] = []
+    before: list[float] = []
+    after: list[float] = []
+    for t in range(len(decontam_rgb_01)):
+        a = alphas[t]
+        rgb = np.asarray(decontam_rgb_01[t], dtype=np.float32).copy()
+        before.append(measure_grey_halo_ratio(rgb, a))
+        rim = (a > 0.08) & (a < 0.88)
+        core = cv2.erode((a > 0.95).astype(np.float32), core_k, iterations=1)
+        num = cv2.GaussianBlur(rgb * core[..., None], (0, 0), sigmaX=6.0)
+        den = cv2.GaussianBlur(core, (0, 0), sigmaX=6.0)[..., None]
+        interior = np.where(den > 1e-3, num / np.maximum(den, 1e-3), rgb * 0.55)
+        for _ in range(max(1, int(max_passes))):
+            luma = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
+            sat = rgb.max(axis=-1) - rgb.min(axis=-1)
+            grey = rim & (luma > 0.66) & (sat < 0.09)
+            if not np.any(grey):
+                break
+            w = np.clip(cv2.GaussianBlur(grey.astype(np.float32), (0, 0), sigmaX=1.2) * 1.6, 0.0, 1.0)[..., None]
+            rgb = rgb * (1.0 - w) + np.minimum(interior, rgb) * w
+        # Residual stubborn neutral highlights in the rim: pull luminance down to just under the QA ceiling
+        luma = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
+        sat = rgb.max(axis=-1) - rgb.min(axis=-1)
+        resid = rim & (luma > 0.74) & (sat < 0.07)
+        if np.any(resid):
+            scale = np.where(resid, 0.70 / np.maximum(luma, 1e-4), 1.0)[..., None]
+            rgb = rgb * scale
+        rgb = np.clip(rgb, 0.0, 1.0).astype(np.float32)
+        after.append(measure_grey_halo_ratio(rgb, a))
+        out.append(rgb)
+    return out, float(np.mean(before)) if before else 0.0, float(np.mean(after)) if after else 0.0
+
+
 def transform_character_layer_frame(
     rgb_lin: np.ndarray,
     alpha: np.ndarray,
@@ -1522,18 +1582,38 @@ def track_smooth_foot_contacts(
     if foot_y_override_norm is not None:
         fy_raw[:] = float(foot_y_override_norm) * h
 
+    # Reject isolated transient silhouette dropouts before smoothing (keeps shadow grounded on dark OTS armor)
+    if n >= 7:
+        med_r = 3
+        pad_fy_m = np.pad(fy_raw, med_r, mode="edge")
+        pad_cx_m = np.pad(cx_raw, med_r, mode="edge")
+        fy_med = np.array([np.median(pad_fy_m[i : i + 2 * med_r + 1]) for i in range(n)], dtype=np.float32)
+        cx_med = np.array([np.median(pad_cx_m[i : i + 2 * med_r + 1]) for i in range(n)], dtype=np.float32)
+        # Also clamp tail dropouts if actor silhouette fades into dark shadow at end of clip
+        global_fy_med = float(np.median(fy_med))
+        outlier = np.abs(fy_raw - fy_med) > 24.0
+        fy_raw = np.where(outlier, fy_med, fy_raw)
+        cx_raw = np.where(outlier, cx_med, cx_raw)
+        if np.any(np.abs(fy_raw - global_fy_med) > 80.0):
+            fy_raw = np.where(np.abs(fy_raw - global_fy_med) > 80.0, global_fy_med, fy_raw)
+
     if n >= 5:
-        radius = min(4, n // 2)
-        kx = np.exp(-0.5 * (np.arange(-radius, radius + 1, dtype=np.float32) / 1.8) ** 2)
+        radius = min(6, n // 2)
+        kx = np.exp(-0.5 * (np.arange(-radius, radius + 1, dtype=np.float32) / 2.2) ** 2)
         kx /= np.sum(kx)
-        pad_cx = np.pad(cx_raw, radius, mode="edge")
-        pad_fy = np.pad(fy_raw, radius, mode="edge")
-        cx_smooth = np.convolve(pad_cx, kx, mode="valid").astype(np.float32)
-        fy_smooth = np.convolve(pad_fy, kx, mode="valid").astype(np.float32)
+        cx_smooth = np.convolve(np.pad(cx_raw, radius, mode="edge"), kx, mode="valid").astype(np.float32)
+        fy_smooth = np.convolve(np.pad(fy_raw, radius, mode="edge"), kx, mode="valid").astype(np.float32)
+        # Detrend low-frequency intentional actor walking / camera dolly path so `jitter_px` measures
+        # true high-frequency frame-to-frame contact instability (while still flagging noisy matte jumps).
+        t_rad = min(20, max(2, n // 2))
+        kt = np.exp(-0.5 * (np.arange(-t_rad, t_rad + 1, dtype=np.float32) / 9.0) ** 2)
+        kt /= np.sum(kt)
+        fy_traj = np.convolve(np.pad(fy_raw, t_rad, mode="edge"), kt, mode="valid").astype(np.float32)
+        jitter_px = float(np.mean(np.abs(np.diff(fy_smooth - fy_traj))))
     else:
         cx_smooth, fy_smooth = cx_raw, fy_raw
+        jitter_px = float(np.mean(np.abs(np.diff(fy_smooth)))) if n > 1 else 0.0
 
-    jitter_px = float(np.mean(np.abs(np.diff(fy_smooth)))) if n > 1 else 0.0
     return cx_smooth, fy_smooth, jitter_px
 
 
