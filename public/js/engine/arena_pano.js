@@ -9,6 +9,7 @@
 //   *_cube*.webp  3x2 cube atlases (px nx py / ny pz nz): the front layer and the in-painted "behind" layer
 //   *_hi*.webp    high-resolution gnomonic window of the forward view for both layers
 //   ibl.jpg       small equirect for image-based lighting of the characters
+// index.json also carries, per arena, floor slots for the world props (props.slots, see assignPanoPropSlots).
 // Texturing is purely projective: the vertex shader emits (position - capturePoint) and a 3x3-projected window
 // coordinate, the fragment shader does one cube lookup and one divide. Alpha is stored offset so RGB survives
 // pre-multiplying decoders: front A = 0.25 + 0.75 * solid, behind A = 1 - 0.75 * occluder.
@@ -244,6 +245,40 @@ export function makeCameraHook(env, placement) {
   };
 }
 
+/**
+ * World props (chest, gold, potions, keys) on the arena's walkable floor. `slots` are arena-frame floor points from
+ * index.json (arenas.<id>.props.slots, written by tools/ebbsworn_arenas/sync_arenas.py from the arena's own mesh, best
+ * first): [x, y, z, large]. Each prop takes the first unused slot that is
+ *   - large enough when it can be (a prop with `large` takes a slot flagged large if one is free, else any slot),
+ *   - at least `lineClearM` from the hero -> foe segment (extended 0.6 m past both fighters), so it is off the duel line,
+ *   - at least `sepM` from every prop already placed.
+ * Large props are placed first. Returns one game-space [x, y, z] (or null when no slot is left) per prop, in order.
+ */
+export function assignPanoPropSlots(slots, placement, { playerPos, foePos, props = [], lineClearM = 0.85, sepM = 0.9 } = {}) {
+  const out = props.map(() => null);
+  if (!Array.isArray(slots) || !slots.length || !placement) return out;
+  const P = playerPos || [0, 0, 0.85], F = foePos || [0, 0, -1.2];
+  const ax = F[0] - P[0], az = F[2] - P[2], len = Math.hypot(ax, az) || 1, ux = ax / len, uz = az / len;
+  const lineDist = (x, z) => {
+    const t = Math.min(len + 0.6, Math.max(-0.6, (x - P[0]) * ux + (z - P[2]) * uz));
+    return Math.hypot(x - (P[0] + ux * t), z - (P[2] + uz * t));
+  };
+  const game = slots.filter((s) => Array.isArray(s) && s.length >= 3 && s.slice(0, 3).every(Number.isFinite))
+    .map((s) => ({ pos: placement.toGame([s[0], s[1], s[2]]), large: Boolean(s[3]), used: false }))
+    .filter((s) => lineDist(s.pos[0], s.pos[2]) >= lineClearM);
+  const placed = [];
+  const order = props.map((p, i) => i).sort((a, b) => Number(Boolean(props[b]?.large)) - Number(Boolean(props[a]?.large)));
+  for (const i of order) {
+    const free = (s) => !s.used && placed.every((q) => Math.hypot(q[0] - s.pos[0], q[2] - s.pos[2]) >= sepM);
+    const slot = (props[i]?.large && game.find((s) => s.large && free(s))) || game.find(free);
+    if (!slot) continue;
+    slot.used = true;
+    out[i] = [slot.pos[0], slot.pos[1], slot.pos[2]];
+    placed.push(out[i]);
+  }
+  return out;
+}
+
 // AgX exactly as three.js applies it (tonemapping_pars_fragment), in JS, plus its inverse: the reference for the
 // shader's invAgx and for the test that the round trip is the identity.
 const m3 = (c0, c1, c2) => new THREE.Matrix3().set(c0[0], c1[0], c2[0], c0[1], c1[1], c2[1], c0[2], c1[2], c2[2]);   // from GLSL columns
@@ -416,6 +451,7 @@ export class PanoArena {
   place({ playerPos, foePos, layout } = {}) {
     const env = this.env, pl = computePanoPlacement(env, { playerPos, foePos, layout });
     this.placement = pl;
+    this._playerPos = playerPos || [0, 0, 0.85]; this._foePos = foePos || [0, 0, -1.2];
     this.group.position.set(pl.tx, 0, pl.tz); this.group.rotation.set(0, pl.yaw, 0); this.group.updateMatrix(); this.group.updateMatrixWorld(true);
     this.cameraHook = makeCameraHook(env, pl);
     const P = playerPos || [0, 0, 0.85], F = foePos || [0, 0, -1.2];
@@ -428,6 +464,10 @@ export class PanoArena {
     pl.dirToGame(lightDirection(K.azDeg, K.elDeg), this._key);
     if (R) pl.dirToGame(lightDirection(R.azDeg, R.elDeg), this._rim);
     return pl;
+  }
+  /** Game-space floor positions for world props (see assignPanoPropSlots); null entries keep their node anchor. */
+  propPositions(props) {
+    return assignPanoPropSlots(this.propSlots || [], this.placement, { playerPos: this._playerPos, foePos: this._foePos, props });
   }
   /**
    * Per-frame: overrides what the zone palette just set on the renderer's lights, fog, background and environment.

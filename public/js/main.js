@@ -2226,12 +2226,19 @@ this._driveLoadingScreen(false,{progressPct:100});
 }
 async _spawnNodeWorldProps(node,navSeq=undefined){if(navSeq!==undefined&&this._enterNodeSeq!==navSeq)return;
 this.sceneActors.worldProps=[];
+/* In a panorama arena the node's anchors (authored for the GLB room) float or sit behind projected walls: props go to the
+   arena's own floor slots instead (index.json props.slots, arena_pano.js assignPanoPropSlots). */
+const showChest=Boolean(node.chest&&!(this.slot.currentRun?.openedChests||[]).includes(node.chest.id));
+const livePickups=(this.slot.currentRun?.spawnedPickupsByNode?.[node.id]||[]).filter((p)=>!p.collected);
+const panoSlots=this.renderer?.getPanoPropPositions?.([...(showChest?[{large:true}]:[]),...livePickups.map(()=>({large:false}))])||null;
+const chestPos=(showChest&&panoSlots?.[0])||node.chest?.position;
+const pickupPos=new Map(livePickups.map((p,i)=>[p,panoSlots?.[i+(showChest?1:0)]||p.position]));
 const orientPropTowardRoom=(inst,pos)=>{if(!inst||!Array.isArray(pos))return;
 const yaw=computeYawFacing(pos,[0,pos[1]||0,-1.5]);
 const rot=Quat.setAxisAngle(Quat.create(),[0,1,0],yaw);
 inst.setTransform(pos,rot,1.0);
 };
-if(node.chest&&!(this.slot.currentRun?.openedChests||[]).includes(node.chest.id)){const isOrnate=
+if(showChest){const isOrnate=
 node.chest.type==='guarded_ornate'||String(node.chest.type||'').includes('ornate');
 const chestPath=isOrnate
 ?'assets/models/props/prop_chest_ornate.glb'
@@ -2239,9 +2246,9 @@ const chestPath=isOrnate
 const asset=await this._safeLoadGLB(chestPath);
 if(navSeq!==undefined&&this._enterNodeSeq!==navSeq)return;
 const inst=this.renderer.spawnInstance(asset);
-orientPropTowardRoom(inst,node.chest.position);
+orientPropTowardRoom(inst,chestPos);
 this.renderer?.attachLootGlintHalo?.(inst,'chest');
-this.sceneActors.worldProps.push({id:node.chest.id,kind:'chest',chestType:isOrnate?'guarded_ornate':'free_wooden',requiresKey:isOrnate,label:isOrnate?'ORNATE CHEST':'WOODEN CHEST',position:node.chest.position,radius:0.95,instance:inst,});
+this.sceneActors.worldProps.push({id:node.chest.id,kind:'chest',chestType:isOrnate?'guarded_ornate':'free_wooden',requiresKey:isOrnate,label:isOrnate?'ORNATE CHEST':'WOODEN CHEST',position:chestPos,radius:0.95,instance:inst,});
 }
 if(node.id==='NODE_14A'&&!this.slot.tideDoorOpen){const obPos=node.tide_door?.position||[0,0.8,-1.5];
 const asset=await this._safeLoadGLB('assets/models/props/prop_tide_lock.glb');
@@ -2251,8 +2258,7 @@ inst.setTransform(obPos);
 this.renderer?.attachLootGlintHalo?.(inst,'tide_door');
 this.sceneActors.worldProps.push({id:'tide_door_14a',kind:'tide_door',label:'THE TIDE DOOR',position:obPos,radius:1.15,instance:inst,});
 }
-const pickups=this.slot.currentRun?.spawnedPickupsByNode?.[node.id]||[];
-for(const p of pickups){if(p.collected)continue;
+for(const p of livePickups){const pos=pickupPos.get(p);
 const isKey=p.kind==='skeleton_key'||p.kind==='key';
 const isPotion=p.kind==='potion';
 const propKind=isKey?'key':isPotion?'potion':'gold';
@@ -2264,9 +2270,9 @@ const propPath=isKey
 const asset=await this._safeLoadGLB(propPath);
 if(navSeq!==undefined&&this._enterNodeSeq!==navSeq)return;
 const inst=this.renderer.spawnInstance(asset);
-orientPropTowardRoom(inst,p.position);
+orientPropTowardRoom(inst,pos);
 this.renderer?.attachLootGlintHalo?.(inst,propKind);
-this.sceneActors.worldProps.push({id:p.anchorId,kind:propKind,label:isKey?'SKELETON KEY':isPotion?'HEALTH VIAL':`GOLD (+${p.goldAmount}G)`,position:p.position,radius:0.75,instance:inst,});
+this.sceneActors.worldProps.push({id:p.anchorId,kind:propKind,label:isKey?'SKELETON KEY':isPotion?'HEALTH VIAL':`GOLD (+${p.goldAmount}G)`,position:pos,radius:0.75,instance:inst,});
 }
 }
 _getArenaWallOccluderTris(){const arena=this.sceneActors?.arena;

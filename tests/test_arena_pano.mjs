@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import {
   PANO_VS, PANO_FS, PANO_ARENA_ROOT, PANO_LAYOUTS, SHOULDER_CAMERA_RIGHT_M, SHOULDER_CAMERA_BACK_M,
   parsePanoMesh, panoFarPlane, resolvePanoArenaId, computePanoPlacement, clampToSafeVolume, makeCameraHook, lightDirection,
-  agxToneMap, agxInverse, loadPanoArenaIndex, _resetPanoArenaIndexForTests,
+  agxToneMap, agxInverse, loadPanoArenaIndex, _resetPanoArenaIndexForTests, assignPanoPropSlots,
 } from '../public/js/engine/arena_pano.js';
 import { EbbRenderer } from '../public/js/engine/renderer_pbr.js';
 import { CameraChoreographer } from '../public/js/engine/camera_rails.js';
@@ -221,4 +221,45 @@ test('7. per-node switch: panorama arena when mapped and loadable, the old GLB o
   assert.match(rsrc, /clearScene\(\)\{this\.clearPanoArena\(\);/, 'clearScene takes the panorama arena out');
   assert.match(rsrc, /if\(this\._panoArena\)\{this\._panoArena\.applyFrame\(this,/, 'per-frame light / fog / environment override');
   assert.match(rsrc, /gp\._overrideVisibility=\(\)=>\{ov\(\);const a=this\._panoArena;/, 'plates are left out of the GTAO pre-pass');
+});
+
+test('8. every arena carries floor slots for world props, and each mapped node can place its chest and pickups on them', () => {
+  for (const id of arenaIds) {
+    const env = envOf(id), sv = env.safeCameraVolume;
+    const slots = INDEX.arenas[id].props?.slots;
+    assert.ok(Array.isArray(slots) && slots.length >= 3, `${id}: index.json props.slots missing or too few (${slots?.length})`);
+    for (const s of slots) {
+      assert.equal(s.length, 4, `${id}: slot is [x, y, z, large]`);
+      assert.ok(Math.abs(s[1]) <= 0.3, `${id}: slot ${s} is not on the floor plane`);
+      assert.ok(s[2] < sv.min[2], `${id}: slot ${s} is not in front of the safe camera volume`);
+      // seen from an eye on the volume's front face, within the view cone the generator uses
+      const cx = (sv.min[0] + sv.max[0]) / 2, dx = s[0] - cx, dz = sv.min[2] - s[2];
+      assert.ok(Math.abs(Math.atan2(dx, dz)) <= (32 * Math.PI) / 180 + 1e-6 && Math.hypot(dx, dz) <= 5.5 + 1e-6, `${id}: slot ${s} outside the view cone`);
+    }
+  }
+  for (const [nodeId, id] of Object.entries(INDEX.nodes)) {
+    const node = nodeById.get(nodeId), enc = node.encounter || {};
+    const env = envOf(id), pl = computePanoPlacement(env, { playerPos: enc.playerCombatPos, foePos: enc.foeSpawnPos });
+    const props = [...(node.chest ? [{ large: true }] : []), ...(node.pickupAnchors || []).map(() => ({ large: false }))];
+    const pos = assignPanoPropSlots(INDEX.arenas[id].props.slots, pl, { playerPos: enc.playerCombatPos, foePos: enc.foeSpawnPos, props });
+    const placed = pos.filter(Boolean);
+    assert.ok(placed.length >= Math.min(props.length, 2), `${nodeId}: only ${placed.length} of ${props.length} props found a slot`);
+    for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) {
+      assert.ok(Math.hypot(placed[i][0] - placed[j][0], placed[i][2] - placed[j][2]) >= 0.9 - 1e-9, `${nodeId}: props overlap`);
+    }
+  }
+});
+
+test('9. assignPanoPropSlots: large props first and on large slots when free, off the duel line, apart, null when out of slots', () => {
+  const ident = { toGame: (p) => [p[0], p[1], p[2]] };
+  const P = [0, 0, 0], F = [0, 0, -2.5];
+  const slots = [[0, 0, -1, true], [1.2, 0, -1, false], [-1.2, 0, -1.2, true], [1.5, 0, -1.4, true], [-1.3, 0.05, -3, false]];
+  const out = assignPanoPropSlots(slots, ident, { playerPos: P, foePos: F, props: [{ large: false }, { large: true }, { large: false }, { large: false }] });
+  assert.deepEqual(out[1], [-1.2, 0, -1.2], 'chest takes the first large slot that is off the line');
+  assert.deepEqual(out[0], [1.2, 0, -1], 'the on-line slot [0, 0, -1] is skipped');
+  assert.deepEqual(out[2], [-1.3, 0.05, -3], '[1.5, 0, -1.4] is too close to [1.2, 0, -1]');
+  assert.equal(out[3], null);
+  assert.deepEqual(assignPanoPropSlots([[1.5, 0, -1, false]], ident, { playerPos: P, foePos: F, props: [{ large: true }] }), [[1.5, 0, -1]], 'no large slot: a chest still gets a floor slot');
+  assert.deepEqual(assignPanoPropSlots([], ident, { props: [{}] }), [null]);
+  assert.deepEqual(assignPanoPropSlots(slots, null, { props: [{}] }), [null]);
 });

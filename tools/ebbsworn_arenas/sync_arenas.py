@@ -12,10 +12,17 @@ and every file named in env.layers (the cube atlases, the hi-res windows, their 
 Previews, src/ and logs stay behind.
 
 Output: public/assets/arenas/<id>/... and public/assets/arenas/index.json:
-    {"version": 1, "layout": "shoulder", "arenas": {"<id>": {"name": ..., "nodes": [...], "bytes": N}}, "nodes": {"NODE_01": "<id>"}}
+    {"version": 1, "layout": "shoulder",
+     "arenas": {"<id>": {"name": ..., "nodes": [...], "bytes": N, "props": {"mesh": sha16, "rules": N, "slots": [[x, y, z, large], ...]}}},
+     "nodes": {"NODE_01": "<id>"}}
+props.slots are floor points for the world props (gold, chests, potions, keys), computed from the arena's own mesh by
+tools/ebbsworn_arenas/prop_slots.py (walkable, cleanly projected, seen from the safe camera volume) and recomputed only
+when mesh.bin or the slot rules (prop_slots.RULES_VERSION) change.
 The game (public/js/engine/arena_pano.js) uses the panorama arena for a node listed under "nodes" and the old GLB
 for every other node. Re-run this whenever the arenas are rebuilt; it only rewrites files whose bytes changed.
 """
+from __future__ import annotations
+
 import argparse
 import hashlib
 import json
@@ -25,6 +32,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 OUT_DIR = REPO_ROOT / "public" / "assets" / "arenas"
 
 # Arena id -> climb nodes (docs/ORIGINAL_GAME_BIBLE.md section 6; node names in public/assets/data/castle_nodes.json).
@@ -105,14 +113,26 @@ def plan(src: Path):
     return arenas, skipped
 
 
+def prop_slots(a: dict, prev: dict | None) -> dict:
+    """arenas.<id>.props for index.json: floor slots for world props (prop_slots.py), keyed to the mesh they came from."""
+    mesh_path = a["dir"] / a["env"]["mesh"].get("file", "mesh.bin")
+    from prop_slots import RULES_VERSION, compute_prop_slots  # noqa: PLC0415 - numpy is imported only to compute
+    key = sha(mesh_path)[:16]
+    if prev and prev.get("mesh") == key and prev.get("rules") == RULES_VERSION and isinstance(prev.get("slots"), list):
+        return prev                              # same mesh and rules: keep the slots (and any hand edits to them)
+    return {"mesh": key, "rules": RULES_VERSION, "slots": compute_prop_slots(a["env"], mesh_path.read_bytes())["slots"]}
+
+
 def build_index(arenas, out_dir: Path, existing: dict) -> dict:
     index = {"version": 1, "layout": existing.get("layout", "shoulder"), "arenas": {}, "nodes": {}}
     for aid, a in arenas.items():
         nodes = NODE_MAP.get(aid, [])
         row = {"name": a["env"].get("name", aid), "nodes": nodes, "bytes": sum((a["dir"] / n).stat().st_size for n in a["files"])}
-        prev_layout = (existing.get("arenas", {}).get(aid) or {}).get("layout")
+        prev_row = existing.get("arenas", {}).get(aid) or {}
+        prev_layout = prev_row.get("layout")
         if prev_layout:
             row["layout"] = prev_layout          # a hand-set per-arena layout survives a re-sync
+        row["props"] = prop_slots(a, prev_row.get("props"))
         index["arenas"][aid] = row
         for n in nodes:
             index["nodes"][n] = aid
