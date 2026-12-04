@@ -10,6 +10,7 @@ import {
   PANO_VS, PANO_FS, PANO_ARENA_ROOT, PANO_LAYOUTS, SHOULDER_CAMERA_RIGHT_M, SHOULDER_CAMERA_BACK_M,
   parsePanoMesh, panoFarPlane, resolvePanoArenaId, computePanoPlacement, clampToSafeVolume, makeCameraHook, lightDirection,
   agxToneMap, agxInverse, loadPanoArenaIndex, _resetPanoArenaIndexForTests, assignPanoPropSlots,
+  computePanoDuelFraming, FRAMING_HERO_FOE_DEG,
 } from '../public/js/engine/arena_pano.js';
 import { EbbRenderer } from '../public/js/engine/renderer_pbr.js';
 import { CameraChoreographer } from '../public/js/engine/camera_rails.js';
@@ -110,10 +111,12 @@ test('3. shoulder placement lays the arena view along hero -> foe and keeps the 
       // the game's over-the-shoulder camera home lands inside the safe volume (x and z)
       const sv = env.safeCameraVolume, h = pl.homeEyeArena;
       assert.ok(h[0] >= sv.min[0] - 1e-9 && h[0] <= sv.max[0] + 1e-9 && h[2] >= sv.min[2] - 1e-9 && h[2] <= sv.max[2] + 1e-9, `${id}: camera home inside the safe volume`);
-      // and it is where camera_rails puts the neutral duel camera: right of and just behind the hero
+      // and it is where camera_rails puts the neutral duel camera (camera.panoFraming = pl.framing): right of and behind the hero
       const f = [fg[0] / Math.hypot(...fg), fg[1] / Math.hypot(...fg)], r = [-f[1], f[0]];
-      assert.ok(near(pl.homeEyeGame[0], playerPos[0] + r[0] * SHOULDER_CAMERA_RIGHT_M - f[0] * SHOULDER_CAMERA_BACK_M, 1e-9));
-      assert.ok(near(pl.homeEyeGame[2], playerPos[2] + r[1] * SHOULDER_CAMERA_RIGHT_M - f[1] * SHOULDER_CAMERA_BACK_M, 1e-9));
+      const fr = computePanoDuelFraming(env, { sep: Math.hypot(...fg) });
+      assert.deepEqual(pl.framing, fr);
+      assert.ok(near(pl.homeEyeGame[0], playerPos[0] + r[0] * fr.rightM - f[0] * fr.backM, 1e-9));
+      assert.ok(near(pl.homeEyeGame[2], playerPos[2] + r[1] * fr.rightM - f[1] * fr.backM, 1e-9));
       // the fighters stand in front of the arena camera, on the floor the arena cleared for the duel (or nearer)
       const heroA = pl.toArena(playerPos), foeA = pl.toArena(foePos);
       const fwd = [cam.lookAt[0] - cam.pos[0], cam.lookAt[2] - cam.pos[2]], fl = Math.hypot(...fwd);
@@ -123,6 +126,24 @@ test('3. shoulder placement lays the arena view along hero -> foe and keeps the 
       assert.ok(along(foeA) <= toCentre + env.duel.radius + 1e-6, `${id}: foe is not beyond the duel circle`);
     }
   }
+});
+
+test('3b. fight framing comes from each arena\'s measurements: camera backed off the hero, hero left of the foe, both inside the duel circle', () => {
+  const sep = 2.05;
+  for (const id of arenaIds) {
+    const env = envOf(id);
+    const fr = computePanoDuelFraming(env, { sep });
+    assert.ok(fr.backM >= 0.85 && fr.backM > SHOULDER_CAMERA_BACK_M * 3, `${id}: camera stands well behind the hero (${fr.backM} m)`);
+    const heroDeg = Math.atan(fr.rightM / fr.backM) * 180 / Math.PI, foeDeg = Math.atan(fr.rightM / (fr.backM + sep)) * 180 / Math.PI;
+    assert.ok(heroDeg - foeDeg >= FRAMING_HERO_FOE_DEG - 0.5, `${id}: hero sits ${(heroDeg - foeDeg).toFixed(1)} deg left of the foe`);
+    assert.ok(heroDeg <= 40, `${id}: hero is not a wall at the frame edge (${heroDeg.toFixed(1)} deg)`);
+    assert.ok(fr.eyeY >= 1.5 && fr.eyeY <= env.safeCameraVolume.max[1], `${id}: over-the-shoulder eye height inside the volume`);
+    const pl = computePanoPlacement(env, { playerPos: [0, 0, 0.85], foePos: [0, 0, -1.2] });
+    const mid = pl.toArena([0, 0, -0.175]), C = env.duel.center;
+    assert.ok(Math.hypot(mid[0] - C[0], mid[2] - C[2]) + sep / 2 <= env.duel.radius + 0.05, `${id}: both fighters inside the ${env.duel.radius} m duel circle`);
+  }
+  // the tight 2 m Gallery of Bells cannot back off as far as the 3 m Shingle
+  assert.ok(computePanoDuelFraming(envOf('gallery_of_bells')).backM < computePanoDuelFraming(envOf('shingle')).backM);
 });
 
 test('4. duel placement puts hero and foe on env.duel.hero / env.duel.enemy and drives the camera from env.duel.camera', () => {

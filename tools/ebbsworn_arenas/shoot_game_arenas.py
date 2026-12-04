@@ -62,6 +62,8 @@ def main() -> int:
     ap.add_argument("--settle", type=float, default=3.0)
     ap.add_argument("--extra", default="")
     ap.add_argument("--perf-sec", type=float, default=3.0, help="seconds of frame timing per node")
+    ap.add_argument("--hold", action="store_true", help="freeze the duel's fight logic once it starts (no foe attacks), so a "
+                    "level-1 test hero is not killed by a late-game boss before the shot; rendering and idles keep running")
     a = ap.parse_args()
     try:
         from playwright.sync_api import sync_playwright
@@ -97,7 +99,7 @@ def main() -> int:
             logs.clear()
             err = None
             try:
-                pg.evaluate("(id) => { const g = window.ebGame || window.__EB_GAME__; return g.enterNode(id, { autoEngage: true, skipIntro: true }).then(() => true); }", node)
+                pg.evaluate("(a) => { const g = window.ebGame || window.__EB_GAME__; return g.enterNode(a.id, { autoEngage: true, skipIntro: true }).then(() => { if (a.hold) g.combatPaused = true; if (a.hold && g.slot) g.slot.currentHP = g.slot.maxHP; return true; }); }", {"id": node, "hold": a.hold})
             except Exception as exc:  # noqa: BLE001 - reported, the run goes on
                 err = str(exc)
             pg.wait_for_timeout(int(a.settle * 1000))

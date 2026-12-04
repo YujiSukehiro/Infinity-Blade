@@ -60,6 +60,7 @@ this.panYawDeg = 0;
 this.panPitchDeg = 0;
 this.explorationThirdPerson = false;
 this.turntableYawDeg = 18.0;
+this.panoFraming = null;
 this.storeRightBias = null;
 this.cutsceneEye = Vec3.create(0.45, 1.48, 0.65);
 this.cutsceneTarget = Vec3.create(0, 1.38, -1.6);
@@ -324,10 +325,12 @@ const yaw = Math.atan2(fx, fz);
 return { position: outPos, yaw };
 }
 _computeStateDesired() {
-const baseFov = this.isGiantRig ? 56.0 : 53.5;
-const eyeYBase = this.isGiantRig ? 0.94 : 1.38;
-const backBase = this.isGiantRig ? -0.48 : -0.26;
-const rightBase = this.isGiantRig ? 0.74 : 0.66;
+// Panorama arenas set `panoFraming` from their own measurements (arena_pano.js computePanoDuelFraming).
+const pf = this.panoFraming;
+const baseFov = pf ? (this.isGiantRig ? Math.max(pf.fovDeg, 56.0) : pf.fovDeg) : (this.isGiantRig ? 56.0 : 53.5);
+const eyeYBase = pf ? (this.isGiantRig ? Math.min(pf.eyeY, 1.2) : pf.eyeY) : (this.isGiantRig ? 0.94 : 1.38);
+const backBase = pf ? -(this.isGiantRig ? Math.max(pf.backM, 0.48) : pf.backM) : (this.isGiantRig ? -0.48 : -0.26);
+const rightBase = pf ? (this.isGiantRig ? Math.max(pf.rightM, 0.6) : pf.rightM) : (this.isGiantRig ? 0.74 : 0.66);
 const lookBiasLeft = -0.12;
 const sternum = Vec3.create(
 this.foeRoot[0] + this.playerRight[0] * lookBiasLeft,

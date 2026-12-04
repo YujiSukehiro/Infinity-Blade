@@ -411,14 +411,14 @@ const layout=opts.layout||query?.get("panoLayout")||index.arenas[id]?.layout||in
 arena.place({playerPos:opts.playerPos,foePos:opts.foePos,layout});arena.propSlots=index.arenas[id]?.props?.slots||[];
 this.threeScene.add(arena.group);this.threeScene.add(arena.catcher);
 this._panoSaved={hemiIntensity:this.hemiLight.intensity,far:this.threeCamera.far};
-this._panoArena=arena;if(this.camera)this.camera.panoCameraHook=arena.cameraHook;
+this._panoArena=arena;if(this.camera){this.camera.panoCameraHook=arena.cameraHook;this.camera.panoFraming=arena.placement.framing||null;}
 return{isPanoArena:true,panoArenaId:id,panoUrl:`${PANO_ARENA_ROOT}/${id}/env.json`,layout:arena.placement.layout};}
 catch(err){console.warn(`[pano arena] ${id}: ${err?.message||err}; using the GLB arena`);this.clearPanoArena();return null;}}
 /* Take the panorama arena out of the scene and give the zone palette its lights back. GPU resources stay cached for
    the next visit to the same node unless `dispose` is set. */
 clearPanoArena(dispose=false){const arena=this._panoArena;
 if(arena){arena.group.parent?.remove(arena.group);arena.catcher.parent?.remove(arena.catcher);this._panoArena=null;
-if(this.camera)this.camera.panoCameraHook=null;
+if(this.camera){this.camera.panoCameraHook=null;this.camera.panoFraming=null;}
 const saved=this._panoSaved;this._panoSaved=null;
 if(saved){this.hemiLight.intensity=saved.hemiIntensity;if(this.threeCamera.far!==saved.far){this.threeCamera.far=saved.far;this.threeCamera.updateProjectionMatrix();}}
 this.threeScene.environmentRotation?.set(0,0,0);this._shadowHalfExtent=-1;}

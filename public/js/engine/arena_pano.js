@@ -167,6 +167,50 @@ export function lightDirection(azDeg, elDeg) {              // env.json conventi
 }
 
 /**
+ * Fight-camera framing for an arena, from its own measurements (env.metric, env.duel, env.safeCameraVolume):
+ *   back    how far behind the hero the camera stands: 0.35 x duel radius + 0.35 (1.4 m on a 3 m circle, 1.05 m on
+ *           a 2 m one), never further than the authored camera's distance to the duel centre allows (centre distance
+ *           - half the fighter separation), and short enough that, with the camera home clamped into the safe
+ *           volume, both fighters stay inside the duel circle
+ *   right   shoulder offset solved so the hero sits FRAMING_HERO_FOE_DEG to the left of the foe on screen: she reads
+ *           as a figure on the left third and never covers the foe's swing (all 8 parry directions stay visible)
+ *   eye     over the shoulder: the measured eye height (metric.eyeFromCues, else the authored camera height) raised
+ *           to at least 1.5 m + 0.15, kept inside the safe volume's height
+ *   fov     a little wider when the camera cannot back off (tight arenas)
+ * The old fixed shoulder camera (0.66 m right, 0.26 m back, 1.38 m up) is what produced a hero filling the left third.
+ */
+export const FRAMING_HERO_FOE_DEG = 17;
+export function computePanoDuelFraming(env, { sep = 2.05 } = {}) {
+  const duel = env?.duel || {}, C = duel.center || [0, 0, -4.5], cam = duel.camera || { pos: [0, 1.5, 0.3], lookAt: C, fovDeg: 52 };
+  const m = env?.metric || {};
+  const R = Number.isFinite(duel.radius) ? duel.radius : 3.0;
+  const centreDist = Math.hypot(cam.pos[0] - C[0], cam.pos[2] - C[2]);
+  const eyeM = Number.isFinite(m.eyeFromCues) ? m.eyeFromCues : (cam.pos[1] ?? 1.5);
+  const sv = env?.safeCameraVolume;
+  const fA = hDir(cam.pos, cam.lookAt || C, [0, -1]);
+  let hiBack = Infinity;   // furthest the camera home can sit behind the duel centre inside the safe volume
+  if (sv) {
+    const corners = [];
+    for (const x of [sv.min[0], sv.max[0]]) for (const z of [sv.min[2], sv.max[2]]) corners.push(-((x - C[0]) * fA[0] + (z - C[2]) * fA[1]));
+    hiBack = Math.max(...corners) - SAFE_MARGIN_M;
+  }
+  let back = Math.min(0.35 * R + 0.35, Math.max(0.85, centreDist - sep / 2));
+  for (let i = 0; i < 40; i++) {
+    const camBack = Math.min(hiBack, back + sep / 2);
+    if (Math.abs(camBack - (back + sep / 2)) + sep / 2 <= 0.95 * R || back <= 0.85) break;
+    back -= 0.05;
+  }
+  back = Math.max(0.85, Math.min(1.5, back));
+  const want = FRAMING_HERO_FOE_DEG * D2R;
+  let right = 0.45;
+  for (; right < 0.95; right += 0.01) if (Math.atan(right / back) - Math.atan(right / (back + sep)) >= want) break;
+  const yTop = sv ? sv.max[1] - 0.1 : 2.0;
+  const eyeY = Math.min(yTop, Math.min(1.8, Math.max(1.55, Math.max(eyeM, 1.5) + 0.15)));
+  const fovDeg = back < 1.1 ? 58 : back < 1.3 ? 55 : 53.5;
+  return { backM: +back.toFixed(3), rightM: +right.toFixed(3), eyeY: +eyeY.toFixed(3), fovDeg, eyeM: +eyeM.toFixed(3), radiusM: R, centreDistM: +centreDist.toFixed(3) };
+}
+
+/**
  * Rigid placement of an arena around the game's duel: yaw about +Y, then translation.
  *   shoulder (default): the arena's own camera direction is laid along the hero -> foe axis, and the game's
  *     over-the-shoulder camera home is put as close to the duel circle as the safe camera volume allows.
@@ -181,8 +225,10 @@ export function computePanoPlacement(env, { playerPos, foePos, layout = "shoulde
   const mid = [(P[0] + F[0]) / 2, (P[2] + F[2]) / 2];
   const sep = Math.hypot(F[0] - P[0], F[2] - P[2]);
   const duel = env.duel, C = duel.center, cam = duel.camera;
-  const homeEyeGame = [P[0] + rG[0] * SHOULDER_CAMERA_RIGHT_M - fG[0] * SHOULDER_CAMERA_BACK_M, 0,
-    P[2] + rG[1] * SHOULDER_CAMERA_RIGHT_M - fG[1] * SHOULDER_CAMERA_BACK_M];
+  const framing = layout === "duel" ? null : computePanoDuelFraming(env, { sep });
+  const camRight = framing ? framing.rightM : SHOULDER_CAMERA_RIGHT_M, camBack = framing ? framing.backM : SHOULDER_CAMERA_BACK_M;
+  const homeEyeGame = [P[0] + rG[0] * camRight - fG[0] * camBack, 0,
+    P[2] + rG[1] * camRight - fG[1] * camBack];
   let yaw, anchorA, anchorG;
   if (layout === "duel") {
     const fA = hDir(duel.hero, duel.enemy, [1, 0]);
@@ -192,11 +238,11 @@ export function computePanoPlacement(env, { playerPos, foePos, layout = "shoulde
     const fA = hDir(cam.pos, cam.lookAt, [0, -1]);
     const rA = [-fA[1], fA[0]];
     yaw = heading(fG[0], fG[1]) - heading(fA[0], fA[1]);
-    const back = SHOULDER_CAMERA_BACK_M + sep / 2;
+    const back = camBack + sep / 2;
     const sv = env.safeCameraVolume;
     const clampAxis = (v, lo, hi) => (hi - lo > 2 * SAFE_MARGIN_M ? Math.min(hi - SAFE_MARGIN_M, Math.max(lo + SAFE_MARGIN_M, v)) : (lo + hi) / 2);
-    anchorA = [clampAxis(C[0] - fA[0] * back + rA[0] * SHOULDER_CAMERA_RIGHT_M, sv.min[0], sv.max[0]),
-      clampAxis(C[2] - fA[1] * back + rA[1] * SHOULDER_CAMERA_RIGHT_M, sv.min[2], sv.max[2])];
+    anchorA = [clampAxis(C[0] - fA[0] * back + rA[0] * camRight, sv.min[0], sv.max[0]),
+      clampAxis(C[2] - fA[1] * back + rA[1] * camRight, sv.min[2], sv.max[2])];
     anchorG = [homeEyeGame[0], homeEyeGame[2]];
   }
   const c = Math.cos(yaw), s = Math.sin(yaw);
@@ -205,7 +251,7 @@ export function computePanoPlacement(env, { playerPos, foePos, layout = "shoulde
   const toGame = (p, out = [0, 0, 0]) => { const x = p[0], z = p[2]; out[0] = x * c + z * s + tx; out[1] = p[1]; out[2] = -x * s + z * c + tz; return out; };
   const toArena = (p, out = [0, 0, 0]) => { const x = p[0] - tx, z = p[2] - tz; out[0] = x * c - z * s; out[1] = p[1]; out[2] = x * s + z * c; return out; };
   const dirToGame = (d, out = [0, 0, 0]) => { const x = d[0], z = d[2]; out[0] = x * c + z * s; out[1] = d[1]; out[2] = -x * s + z * c; return out; };
-  return { layout: layout === "duel" ? "duel" : "shoulder", yaw, tx, tz, homeEyeGame, homeEyeArena: toArena(homeEyeGame), toGame, toArena, dirToGame };
+  return { layout: layout === "duel" ? "duel" : "shoulder", yaw, tx, tz, homeEyeGame, homeEyeArena: toArena(homeEyeGame), toGame, toArena, dirToGame, framing };
 }
 
 /** Clamp an arena-space point into env.safeCameraVolume in place. Returns true when it moved. */
