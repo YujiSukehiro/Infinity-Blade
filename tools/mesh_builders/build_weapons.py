@@ -478,7 +478,7 @@ def build_sculpted_hilt(
     grip_style: str = "leather_cord",
 ) -> tuple[list[trimesh.Trimesh], list[trimesh.Trimesh], list[trimesh.Trimesh]]:
     """
-    1:1 UE3 Sword Hilt (`step_315_shot_2_char_1345s.png` & `step_356_shot_2`):
+    1:1 Sword Hilt (`step_315_shot_2_char_1345s.png` & `step_356_shot_2`):
       - Tightly bound 18-rib leather cord grip with deep recessed wrap grooves & central riser ring.
       - Recessed coin/wheel pommel with chamfered outer rim, sunken medallion, and riveted peen block.
       - Sculpted tapered octagonal quillons + central pointed triangular Ecusson / Blade Langet cusp!
@@ -640,7 +640,7 @@ def build_sculpted_hilt(
         peen.apply_translation([0.0, y_pom - 0.040, 0.0])
         trim_parts.append(peen)
 
-    # 3. Sculpted UE3 Crossguard + Iconic Pointed Triangular Ecusson / Blade Langet (`step_315_shot_2`!)
+    # 3. Sculpted Crossguard + Iconic Pointed Triangular Ecusson / Blade Langet (`step_315_shot_2`!)
     half_gw = guard_width * 0.5
     if guard_style != "circular_tsuba":
         # Octagonal sculpted center cross-block (`ecusson` body)
@@ -953,7 +953,7 @@ def build_sculpted_hilt(
 def build_dead_reckoning(item: dict) -> MultiMatGLBBuilder:
     """
     Exact 1:1 geometric reconstruction of Dead Reckoning (`wpn_43`) verified against
-    `step_42.png`, `step_44.png`, and `spec_05_infinity_blade_and_god_king_ortho.png`:
+    `step_42.png` and `step_44.png`:
       1. Broad forged platinum-silver Lamp Court double-edged blade (NOT a lightsaber!) widening ~10 inches
          above the keyhole ring before tapering smoothly to a sharp point at Y = 1.28m.
       2. Recessed bronzed-titanium inner circuitry channel pierced by 6 TRUE 3D through-holes:
@@ -2628,7 +2628,7 @@ def render_weapon_icons_and_sheets(render_icons: bool, preview_tag: str | None) 
             wid = f"wpn_{i:02d}"
             scene = rprev.load_scene_from_path_or_bytes(EQUIP_OUT_DIR / f"{wid}.glb")
             dcs, _, _ = scene.collect_posed_drawcalls(None, 0.0)
-            # Frame sword along 38° diagonal across 256x256 shop card just like Chair's Ebbsworn store icons!
+            # Frame sword along 38° diagonal across 256x256 shop card for the store icons!
             diag_dcs = []
             bmin = np.array([1e9, 1e9, 1e9], dtype=np.float32)
             bmax = np.array([-1e9, -1e9, -1e9], dtype=np.float32)

@@ -1432,7 +1432,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
             # Speech-free steel clash & falling sword clatter on wet sanctuary flagstones
             (0.02, VEO_DIR / "Knight_drops_sword_on_floor_827986b3.mp4", 0.02, 1.56, 1.15),
             (1.38, VEO_DIR / "Broadsword_swings_and_sword_parries_ad449f3a.mp4", 1.38, 1.55, 0.92),
-            # the Keeper rising off Throne w/ Ebbsworn energy ring + lightning
+            # the Keeper rising off Throne w/ blade energy ring + lightning
             (exec_offsets[1] + 0.15, VEO_DIR / "Creating_sound_effects_for_sword_6bb3cdf4.mp4", 4.28, 1.15, 0.65),
             (exec_offsets[1] + 0.25, VEO_DIR / "Lightning_flashes_behind_obsidia__e151359b.mp4", 0.04, 1.20, 0.55),
             # the Keeper descending wet marble stairs

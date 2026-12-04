@@ -5460,7 +5460,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         if jn in dR_act0:
             dR_act0[jn] = R.from_euler("yxz", eul_yxz, degrees=True).as_matrix()
 
-    # Cycle 38 Authentic Bladed HEMA / UE3 Sword-and-Shield Guard (`dR_cmb0`):
+    # Cycle 38 Authentic Bladed HEMA / Sword-and-Shield Guard (`dR_cmb0`):
     #   - Pelvis turned `-28°` (left shield side forward, right sword hip coiled back) with progressive spine counter-coil
     #     and eyes locked straight onto opponent (`head` `+2.0°`), keeping sagittal `(Y, Z)` spine chord straight (`bow < 0.008m`)!
     #   - Clavicles depressed `-13.5°` downward + `+6°` forward protraction (0% T-pose shoulders!).

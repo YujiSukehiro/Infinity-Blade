@@ -16,10 +16,10 @@
       "targetF0Hz": 115.173
     },
     "WREN_MATE": {
-      "dropInFolder": "assets_src/voices/father/",
+      "dropInFolder": "assets_src/voices/mate/",
       "referenceSources": [
         {
-          "label": "user:father/actor_ref_morgan_freeman.wav",
+          "label": "user:mate/actor_ref_morgan_freeman.wav",
           "offsetSec": 0.0,
           "weight": 1.0,
           "f0MedianHz": 124.102,
@@ -42,10 +42,10 @@
       "targetF0Hz": 84.808
     },
     "CANTOR_VOICE": {
-      "dropInFolder": "assets_src/voices/worker/",
+      "dropInFolder": "assets_src/voices/cantor/",
       "referenceSources": [
         {
-          "label": "user:worker/actor_ref_gandalf.wav",
+          "label": "user:cantor/actor_ref_gandalf.wav",
           "offsetSec": 0.0,
           "weight": 1.0,
           "f0MedianHz": 104.162,

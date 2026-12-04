@@ -4,7 +4,7 @@
 **Benchmark Plates Inspected**:
 - `docs/reference_standards/gold_04_cutscene_throne_and_ui.jpg` (Lantern astronomical ring arch, elevated dais the Keeper raising glowing cyan *Dead Reckoning*, foreground Renn silhouette, and **regal dark-obsidian tapered subtitle ribbon with champagne-gold/cyan diamond filigree rules**)
 - `docs/reference_standards/gold_01_combat_finisher_flourish.jpg` (Heroic combat readability, dual white-gold/cyan slash arc, unobstructed viewport framing)
-- 2010 UE3 Reference Frames (`step_315_shot_1_keeper_1155s.png`, `step_315_shot_2_char_1345s.png`, `step_177_shot_1_combat_378s.png`, `step_246_shot_2_magic_rune_2.png`, `step_356_shot_1_game_approach_332s.png`, `step_356_shot_2_game_courtyard_337s.png`)
+- Reference Frames (`step_315_shot_1_keeper_1155s.png`, `step_315_shot_2_char_1345s.png`, `step_177_shot_1_combat_378s.png`, `step_246_shot_2_magic_rune_2.png`, `step_356_shot_1_game_approach_332s.png`, `step_356_shot_2_game_courtyard_337s.png`)
 
 ---
 
@@ -34,7 +34,7 @@
 
 Audited across `public/css/style.css` (`1,349` lines) and `public/js/ui/*.js` (`7` modules routing `12` `UI_SCREENS` + `2` Arena sub-screens = **14 distinct UI screens**):
 
-1. **Screen 01a — Boot Splash (`title_screen.js`)**: `ChAIR ENTERTAINMENT` -> `EPIC GAMES` tap-skippable fade. Clean at both viewports.
+1. **Screen 01a — Boot Splash (`title_screen.js`)**: studio splash, tap-skippable fade. Clean at both viewports.
 2. **Screen 01b — Live 3D Title Screen & Mode Bar (`title_screen.js`)**: Top `ACHIEVEMENTS (X/15)` & `SLOT X: BL Y • LVL Z`, center `title_logo.png`, bottom `TAP SCREEN TO START` -> `SOLO CAMPAIGN` / `SURVIVOR ARENA` / `MULTIPLAYER 1v1`.
    - *Cycle 01 Polish*: Refine `.eb-title-logo-img` max-height at `932x430` (`max-height: 28dvh`) and give buttons subtle dark-obsidian + brushed champagne-gold inner hairline bevels matching `gold_04`.
 3. **Screen 02 — Cutscene Subtitle Ribbon & Skip HUD (`cutscene_player.js`, `style.css`)**:

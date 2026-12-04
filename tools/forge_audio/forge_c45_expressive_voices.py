@@ -151,10 +151,10 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "wet": 0.06,
         "reverb": "garrow_stone",
         "human_double": False,
-        "probe_text": "Two hundred and twelve. Start again. Today your reign ends, Keeper!",
+        "probe_text": "Two hundred and twelve went down on your bearing. I answer for them.",
     },
     "WREN_MATE": {
-        "ref_wav": "assets_src/voices/father/actor_ref_morgan_freeman.wav",
+        "ref_wav": "assets_src/voices/mate/actor_ref_morgan_freeman.wav",
         "acoustic_voices": [("am_adam", 0.42), ("bm_daniel", 0.34), ("am_onyx", 0.24)],
         "prosody_voices": [("am_fenrir", 0.46), ("bm_fable", 0.34), ("am_puck", 0.20)],
         "espeak_lang": "en-us",
@@ -166,7 +166,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "wet": 0.07,
         "reverb": "throne_sanctuary",
         "human_double": False,
-        "probe_text": "Pilot. The chart shows nothing on that bearing.",
+        "probe_text": "Pilot. The chart shows nothing on that bearing. Nothing at all.",
     },
     "KEEPER_VOICE": {
         "ref_wav": "assets_src/voices/keeper/actor_ref_death.wav",
@@ -181,7 +181,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "wet": 0.08,
         "reverb": "throne_sanctuary",
         "human_double": False,
-        "probe_text": "It is not for one such as you to kill a god! Come!",
+        "probe_text": "The sea was always going to have them. I only choose where. Eyes to the light!",
     },
     "BRINER_VOICE": {
         "ref_wav": "assets_src/voices/briner/actor_ref_gandalf.wav",
@@ -196,7 +196,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "wet": 0.08,
         "reverb": "dungeon_throat_vault",
         "human_double": False,
-        "probe_text": "Come then, it is time for one of us to truly die.",
+        "probe_text": "What the Court can't sell, I keep in salt. The sea doesn't give back, and neither do I.",
     },
     "TALLYWIFE_VOICE": {
         "ref_wav": "assets_src/voices/tallywife/actor_ref_attenborough.wav",
@@ -211,7 +211,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "wet": 0.07,
         "reverb": "dungeon_throat_vault",
         "human_double": False,
-        "probe_text": "Freedom, bought in blood!",
+        "probe_text": "Lot two-thirteen. One pilot, water-damaged. Do I hear an opening bid?",
     },
     "WINDLASS_VOICE": {
         "ref_wav": "assets_src/voices/windlass/actor_ref_john_butler.wav",
@@ -226,7 +226,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "wet": 0.08,
         "reverb": "dungeon_throat_vault",
         "human_double": False,
-        "probe_text": "Crush the mortal! I will crush your bones!",
+        "probe_text": "Ebb... flood... ebb... I will crush your bones!",
     },
     "BELLMAN_VOICE": {
         "ref_wav": "assets_src/voices/bellman/actor_ref_blaidd.wav",
@@ -241,10 +241,10 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "wet": 0.06,
         "reverb": "root_vault_lab",
         "human_double": True,
-        "probe_text": "Zero Mek protocol active. Eliminate target!",
+        "probe_text": "Nine bells. Nine bells. Nine bells.",
     },
     "CANTOR_VOICE": {
-        "ref_wav": "assets_src/voices/worker/actor_ref_gandalf.wav",
+        "ref_wav": "assets_src/voices/cantor/actor_ref_gandalf.wav",
         "acoustic_voices": [("bm_lewis", 0.46), ("bm_daniel", 0.30), ("im_nicola", 0.24)],
         "prosody_voices": [("bm_fable", 0.48), ("bm_lewis", 0.32), ("bm_george", 0.20)],
         "espeak_lang": "en-gb",
@@ -256,7 +256,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "wet": 0.07,
         "reverb": "root_vault_lab",
         "human_double": False,
-        "probe_text": "Our kin have served the Keeper well.",
+        "probe_text": "A true eye, pilot. You held your course all the way down.",
     },
     "WRECKER_BARK": {
         "ref_wav": "assets_src/voices/foe/actor_ref_blaidd.wav",
@@ -271,7 +271,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "wet": 0.07,
         "reverb": "garrow_stone",
         "human_double": False,
-        "probe_text": "You cannot break the Lamp Court! Stand and fight!",
+        "probe_text": "Wreck-taker! Come on, wreck-taker! Stand and fight!",
     },
 }
 
@@ -281,7 +281,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
 DRAMATIC_VO_33_SPECS: Dict[str, dict] = {
     "vo_01_mate_chart_shows_nothing": {
         "emotion": "DEFIANT_CHALLENGE",
-        "script": "Pilot. The chart shows nothing on that bearing.",
+        "script": "Pilot. The chart shows nothing on that bearing. Nothing at all.",
         "f0_hz": 114.0, "speed": 0.91, "contour_gain": 1.62, "climax_pos": 0.64, "end_lift_st": 0.0, "chest_drive": 0.48, "exag": 0.72,
     },
     "vo_02_reeve_sea_collects": {
@@ -291,7 +291,7 @@ DRAMATIC_VO_33_SPECS: Dict[str, dict] = {
     },
     "vo_03_renn_two_hundred_twelve": {
         "emotion": "SOLEMN_VOW",
-        "script": "Father... I will avenge you!",
+        "script": "Two hundred and twelve. Start again.",
         "f0_hz": 119.0, "speed": 0.89, "contour_gain": 1.64, "climax_pos": 0.66, "end_lift_st": 0.0, "chest_drive": 0.42, "exag": 0.68,
     },
     "vo_04_wrecker_bark_wreck_taker": {
@@ -301,7 +301,7 @@ DRAMATIC_VO_33_SPECS: Dict[str, dict] = {
     },
     "vo_05_wrecker_bark_flood_coming": {
         "emotion": "SOVEREIGN_DISDAIN",
-        "script": "Your blood will stain these stones!",
+        "script": "Flood's coming! The sea sinks you.",
         "f0_hz": 100.0, "speed": 0.91, "contour_gain": 1.60, "climax_pos": 0.62, "end_lift_st": 0.0, "chest_drive": 0.44, "exag": 0.68,
     },
     "vo_06_wrecker_bark_no_name": {
@@ -311,22 +311,22 @@ DRAMATIC_VO_33_SPECS: Dict[str, dict] = {
     },
     "vo_07_wrecker_bark_come_drowned": {
         "emotion": "WRATHFUL_THUNDER",
-        "script": "Come then, little knight... die!",
+        "script": "Come, drowned one — give back the salt, give back the blade, and sink!",
         "f0_hz": 103.0, "speed": 0.89, "contour_gain": 1.66, "climax_pos": 0.72, "end_lift_st": 0.0, "chest_drive": 0.56, "exag": 0.78,
     },
     "vo_08_keeper_youre_early": {
         "emotion": "SOVEREIGN_DISDAIN",
-        "script": "So... the cycle continues. Your ebb has grown strong, yet you remain mortal.",
+        "script": "Come in, drowned one. Have you counted right? You're early. The sea usually takes longer to send the bill.",
         "f0_hz": 88.0, "speed": 0.91, "contour_gain": 1.58, "climax_pos": 0.56, "end_lift_st": -1.2, "chest_drive": 0.36, "exag": 0.64,
     },
     "vo_09_renn_steering_at_you": {
         "emotion": "DEFIANT_CHALLENGE",
-        "script": "Today your reign ends, Keeper!",
+        "script": "I steered by you. Now I'm steering at you.",
         "f0_hz": 120.0, "speed": 0.91, "contour_gain": 1.64, "climax_pos": 0.58, "end_lift_st": 0.0, "chest_drive": 0.52, "exag": 0.76,
     },
     "vo_10_keeper_choose_where": {
         "emotion": "WRATHFUL_THUNDER",
-        "script": "It is not for one such as you to kill a god! Come!",
+        "script": "The sea was always going to have them. I only choose where. Eyes to the light!",
         "f0_hz": 103.0, "speed": 0.91, "contour_gain": 1.68, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.60, "exag": 0.84,
     },
     "vo_11_renn_marl_is_dead": {
@@ -336,17 +336,17 @@ DRAMATIC_VO_33_SPECS: Dict[str, dict] = {
     },
     "vo_12_keeper_light_isnt": {
         "emotion": "WRATHFUL_THUNDER",
-        "script": "Foolish mortal! Death cannot hold me! Now return what belongs to me!",
+        "script": "Marl's dead. The Light isn't. What did you think you were killing? A keeper. There is always another keeper.",
         "f0_hz": 91.0, "speed": 0.92, "contour_gain": 1.62, "climax_pos": 0.48, "end_lift_st": 0.0, "chest_drive": 0.54, "exag": 0.78,
     },
     "vo_13_keeper_not_one_ship": {
         "emotion": "SOVEREIGN_DISDAIN",
-        "script": "The same end as your ancestors before you. Perhaps the next generation will prove worthy.",
+        "script": "Not one ship I didn't weep for. Not one I'd give back. Down you go — the ebb will hand you up again.",
         "f0_hz": 87.0, "speed": 0.92, "contour_gain": 1.58, "climax_pos": 0.62, "end_lift_st": -0.8, "chest_drive": 0.34, "exag": 0.62,
     },
     "vo_14_keeper_want_trimming": {
         "emotion": "TACTICAL_COMMAND",
-        "script": "Wait! You have proven your worth. Join me, serve at my side!",
+        "script": "It'll want trimming by morning. Somebody will. Tend it, or break it.",
         "f0_hz": 92.0, "speed": 0.91, "contour_gain": 1.60, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.48, "exag": 0.72,
     },
     "vo_15_keeper_false_light_true_light": {
@@ -361,12 +361,12 @@ DRAMATIC_VO_33_SPECS: Dict[str, dict] = {
     },
     "vo_17_keeper_hands_off_light": {
         "emotion": "WRATHFUL_THUNDER",
-        "script": "Then die, like all the rest!",
+        "script": "Hands off the Light! Back to the sea, drowned one!",
         "f0_hz": 97.0, "speed": 0.90, "contour_gain": 1.72, "climax_pos": 0.38, "end_lift_st": 0.0, "chest_drive": 0.62, "exag": 0.86,
     },
     "vo_18_keeper_look_down": {
         "emotion": "SOLEMN_VOW",
-        "script": "To the victor go the spoils... We will meet again.",
+        "script": "Break the lens... the Light does not sink. Look down, drowned one. Look below.",
         "f0_hz": 85.0, "speed": 0.89, "contour_gain": 1.58, "climax_pos": 0.40, "end_lift_st": -0.6, "chest_drive": 0.34, "exag": 0.62,
     },
     "vo_19_tallywife_lot_213": {
@@ -391,17 +391,17 @@ DRAMATIC_VO_33_SPECS: Dict[str, dict] = {
     },
     "vo_23_briner_kept_in_salt": {
         "emotion": "ANCIENT_MENACE",
-        "script": "The blade you hold, do you know what it means? What it's capable of? No... I see you are merely a puppet. Come then, it is time for one of us to truly die.",
+        "script": "What the Court can't sell, I keep in salt. The sea doesn't give back, and neither do I. That shard has seen you, and you can't count what it saw. Come on, then — one of us goes in the cask.",
         "f0_hz": 89.0, "speed": 0.99, "contour_gain": 1.62, "climax_pos": 0.44, "end_lift_st": 0.0, "chest_drive": 0.44, "exag": 0.70,
     },
     "vo_24_bellman_nine_bells": {
         "emotion": "TACTICAL_COMMAND",
-        "script": "Zero Mek protocol active. Eliminate target!",
+        "script": "Nine bells.",
         "f0_hz": 98.0, "speed": 0.91, "contour_gain": 1.56, "climax_pos": 0.70, "end_lift_st": 0.0, "chest_drive": 0.48, "exag": 0.60,
     },
     "vo_25_cantor_true_eye": {
         "emotion": "ANCIENT_MENACE",
-        "script": "Heh... the ebb has indeed grown strong. You are most impressive.",
+        "script": "A true eye, pilot. You held your course all the way down.",
         "f0_hz": 102.0, "speed": 0.91, "contour_gain": 1.60, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.40, "exag": 0.68,
     },
     "vo_26_renn_what_is_it": {
@@ -411,27 +411,27 @@ DRAMATIC_VO_33_SPECS: Dict[str, dict] = {
     },
     "vo_27_cantor_where_its_feeding": {
         "emotion": "ANCIENT_MENACE",
-        "script": "Our kin have served the Keeper well. We have tempered the Blade, and proven its power by killing the Lamp Court imprisoned here.",
+        "script": "We don't lure ships. We only tell you where it's feeding. The Court built its house around the mouth.",
         "f0_hz": 99.0, "speed": 1.00, "contour_gain": 1.60, "climax_pos": 0.56, "end_lift_st": 0.0, "chest_drive": 0.40, "exag": 0.66,
     },
     "vo_28_renn_name_it": {
         "emotion": "WRATHFUL_THUNDER",
-        "script": "Who are you?!",
+        "script": "Give it a name.",
         "f0_hz": 130.0, "speed": 0.86, "contour_gain": 1.72, "climax_pos": 0.68, "end_lift_st": 2.4, "chest_drive": 0.62, "exag": 0.88,
     },
     "vo_29_cantor_sing_the_bearing": {
         "emotion": "ANCIENT_MENACE",
-        "script": "I was... chosen. Offered a choice! I chose to serve, to taste immortality, to unlock the power of the sword and return it to our Master!",
+        "script": "It has no name. It is an eye, and the sea is its hand. I sing it the bearing it wants, and it gives the Reach slack water in return. An honest debt.",
         "f0_hz": 101.0, "speed": 1.01, "contour_gain": 1.64, "climax_pos": 0.62, "end_lift_st": 0.0, "chest_drive": 0.46, "exag": 0.72,
     },
     "vo_30_renn_answer_for_them": {
         "emotion": "DEFIANT_CHALLENGE",
-        "script": "the Keeper is dead! Killed by this very blade!",
+        "script": "Two hundred and twelve went down on your bearing. I answer for them.",
         "f0_hz": 120.0, "speed": 0.93, "contour_gain": 1.66, "climax_pos": 0.46, "end_lift_st": 0.0, "chest_drive": 0.54, "exag": 0.78,
     },
     "vo_31_cantor_read_the_flags": {
         "emotion": "SOVEREIGN_DISDAIN",
-        "script": "Humf! You are a fool, blind to the truth of the world around you.",
+        "script": "Then read my flags, pilot. Some of them are true.",
         "f0_hz": 100.0, "speed": 0.98, "contour_gain": 1.62, "climax_pos": 0.48, "end_lift_st": 0.0, "chest_drive": 0.44, "exag": 0.70,
     },
     "vo_32_cantor_another_light": {
@@ -441,7 +441,7 @@ DRAMATIC_VO_33_SPECS: Dict[str, dict] = {
     },
     "vo_33_renn_then_ill_walk": {
         "emotion": "SOLEMN_VOW",
-        "script": "Tell him... I'll be waiting.",
+        "script": "Then I'll walk.",
         "f0_hz": 112.0, "speed": 0.87, "contour_gain": 1.64, "climax_pos": 0.60, "end_lift_st": -1.0, "chest_drive": 0.38, "exag": 0.66,
     },
 }
@@ -462,7 +462,7 @@ DRAMATIC_TAUNT_10_SPECS: List[dict] = [
     },
     {
         "id": "vox_taunt_keeper_04", "role": "KEEPER_VOICE", "emotion": "WRATHFUL_THUNDER",
-        "script": "Face Ebbsworn!", "f0_hz": 93.0, "speed": 0.89, "contour_gain": 1.64, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.60,
+        "script": "Face Dead Reckoning!", "f0_hz": 93.0, "speed": 0.89, "contour_gain": 1.64, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.60,
     },
     {
         "id": "vox_taunt_knight_01", "role": "WRECKER_BARK", "emotion": "DEFIANT_CHALLENGE",
@@ -741,13 +741,13 @@ def train_stage1_expressive_prosody_predictor(model, raw_voices: dict, steps: in
     )
 
     probes = [
-        ("WRATHFUL_THUNDER", "It is not for one such as you to kill a god! Come!", "en-us", "bm_lewis", 4.8, 1.85),
+        ("WRATHFUL_THUNDER", "Hands off the Light! Back to the sea, drowned one!", "en-us", "bm_lewis", 4.8, 1.85),
         ("DEFIANT_CHALLENGE", "Pilot. The chart shows nothing on that bearing.", "en-us", "bm_fable", 4.5, 1.70),
-        ("SOVEREIGN_DISDAIN", "So, the cycle continues. Yet you remain mortal.", "en-gb", "bm_lewis", 3.9, 1.45),
-        ("SOLEMN_VOW", "Two hundred and twelve. Start again. Tell him I'll be waiting.", "en-gb", "bm_fable", 4.1, 1.50),
-        ("SHOCKED_CONFRONTATION", "How?! I killed you with my own hands! Who are you?!", "en-gb", "am_fenrir", 4.9, 1.80),
-        ("ANCIENT_MENACE", "I chose to serve, to taste immortality and return it to our Master!", "en-gb", "bm_fable", 4.3, 1.60),
-        ("TACTICAL_COMMAND", "Wait! Join me, serve at my side! Eliminate target!", "en-us", "am_fenrir", 4.0, 1.55),
+        ("SOVEREIGN_DISDAIN", "Come in, drowned one. You're early.", "en-gb", "bm_lewis", 3.9, 1.45),
+        ("SOLEMN_VOW", "Two hundred and twelve. Start again.", "en-gb", "bm_fable", 4.1, 1.50),
+        ("SHOCKED_CONFRONTATION", "Marl is dead. I put her down myself. That stalk. What is it?", "en-gb", "am_fenrir", 4.9, 1.80),
+        ("ANCIENT_MENACE", "I sing it the bearing it wants, and it gives the Reach slack water in return.", "en-gb", "bm_fable", 4.3, 1.60),
+        ("TACTICAL_COMMAND", "Tend it, or break it. Nine bells.", "en-us", "am_fenrir", 4.0, 1.55),
     ]
     cached_inputs = []
     for emo_name, txt, lg, vp, tgt_st_std, tgt_n_std in probes:

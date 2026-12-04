@@ -3,7 +3,7 @@
 24-Bone Skeletal Rig & V2 Biomechanical Motion-Matched Animation Library (`tools/rig_and_animate.py`)
 Exclusive Owner: @enemies-bosses
 
-V2 Overhaul — 1:1 Parity with 2010 iOS Unreal Engine 3 Gameplay Footage:
+V2 Overhaul — Gameplay-feel overhaul:
   - Canonical 24-bone hierarchy (`BONE_NAMES` 0..23 matching `docs/CONTRACTS.md` Sec 2:
     `5:Head`, `10:ShieldMount.L`, `15:WeaponMount.R`, Stab sockets `5,3,6,12,2,17`).
   - Motion-matched `Idle_Combat` (`step_177_shot_1_combat_378s.png`):
@@ -16,7 +16,7 @@ V2 Overhaul — 1:1 Parity with 2010 iOS Unreal Engine 3 Gameplay Footage:
     & Lunge -> Hit-Stop Follow-Through -> Chamber Recovery` matching `step_361_shot_4_game_combo_4.png`).
   - Face-clutching `Dizzy_Stun_Open` (`step_234_shot_1_blue_stab_circle_1.png`), athletic lunge
     `Parry_Deflect` (`step_201_shot_4_troll_super_4_533s.png`), deep slip-weave `Dodge_Left/Right`,
-    sliding `Block_Impact`, and 5-stage UE3 `Death_Collapse`.
+    sliding `Block_Impact`, and 5-stage `Death_Collapse`.
 """
 from __future__ import annotations
 
@@ -175,7 +175,7 @@ class RigSkeletonSpec:
 
 def build_skeleton_spec(rig_id: str, total_scale: float = 1.0) -> RigSkeletonSpec:
     """
-    Constructs heroic UE3 anatomical 24-bone world/local bind poses for a character facing +Z
+    Constructs heroic anatomical 24-bone world/local bind poses for a character facing +Z
     (-X = Character Right / Sword side; +X = Character Left / Shield side; +Y = Up).
     """
     presets = {
@@ -340,7 +340,7 @@ def _make_pose_helper(skel: RigSkeletonSpec):
 
 def _guard_pose(skel: RigSkeletonSpec, style: str = "sword_shield") -> Dict[str, Tuple]:
     """
-    1:1 UE3 Motion-Matched Ebbsworn Combat Ready Stance (`step_177_shot_1_combat_378s.png`):
+    1:1 Motion-Matched Ebbsworn Combat Ready Stance (`step_177_shot_1_combat_378s.png`):
       - Player (`PLAYER_KNIGHT`) & Sword-Shield Knights coil into an athletic three-quarter
         shield-lead crouch (`hips dy = -0.115m`, knees bent `26°–32°`, cumulative torso yaw `-50°`
         so the Left shield shoulder leads forward toward `+Z` showing interior shield straps to
@@ -499,7 +499,7 @@ def build_animation_specifications(skel: RigSkeletonSpec, foe_id: str | None = N
         "poses": [exp_idle0, exp_idle1, exp_idle0],
     })
 
-    # 3. Intro_Taunt (dramatic UE3 chest-open challenge roar & blade flourish)
+    # 3. Intro_Taunt (dramatic chest-open challenge roar & blade flourish)
     taunt_coil = _merge_pose(g, {
         "hips_pos": (0.0, -0.14, -0.03),
         "Spine": (14.0, -18.0, 0.0),
@@ -935,7 +935,7 @@ def build_animation_specifications(skel: RigSkeletonSpec, foe_id: str | None = N
     clips.append({"name": "Super_Activation", "times": [0.0, 0.22, 0.56, 0.82], "poses": [g, sup_roar, sup_roar, g]})
     clips.append({"name": "Magic_Cast_Rune", "times": [0.0, 0.18, 0.56, 0.82], "poses": [g, mag_cast, mag_cast, g]})
 
-    # 29 & 30. Hit_React & 5-Stage UE3 Death_Collapse
+    # 29 & 30. Hit_React & 5-Stage Death_Collapse
     hit_r = _merge_pose(g, {
         "hips_pos": (0.0, -0.10, -0.15),
         "Hips": (-6.0, -12.0, 4.0), "Spine": (-16.0, 18.0, 8.0), "Chest": (-20.0, 28.0, 12.0), "Head": (-26.0, -20.0, 14.0),

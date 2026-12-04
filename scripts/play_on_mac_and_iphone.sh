@@ -29,7 +29,7 @@ LAN_URL="http://${LAN_IP}:${PORT}"
 HTTPS_URL="https://${LAN_IP}:${HTTPS_PORT}"
 
 echo "========================================================================"
-echo "  DEAD RECKONING (2010, v1.0-v1.4) — MAC & IPHONE FULLSCREEN LAUNCHER"
+echo "  EBBSWORN — MAC & IPHONE FULLSCREEN LAUNCHER"
 echo "========================================================================"
 echo "  1. Play on this Mac (Chrome / Safari):"
 echo "     -> http://localhost:${PORT}"

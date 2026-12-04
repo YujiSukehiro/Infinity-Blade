@@ -56,7 +56,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "cfg_weight": 0.55,
     },
     "WREN_MATE": {
-        "folder": "father",
+        "folder": "mate",
         "refs": [("morgan_freeman", 1.0)],
         "offset_sec": 0.0,
         "target_f0_hz": 112.0,
@@ -74,7 +74,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "cfg_weight": 0.58,
     },
     "CANTOR_VOICE": {
-        "folder": "worker",
+        "folder": "cantor",
         "refs": [("gandalf", 1.0)],
         "offset_sec": 0.0,
         "target_f0_hz": 102.0,

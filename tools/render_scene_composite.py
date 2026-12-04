@@ -1201,7 +1201,7 @@ def render_master_live_plate(
         warped_mid = ndimage.map_coordinates(mid_fbm, coords, order=1, mode="nearest")
         warped_fine = ndimage.map_coordinates(fine_fbm, coords, order=1, mode="nearest")
 
-        # Pure volumetric cumulus FBM billows (no spidery `1 - |2f - 1|` crease veins — authentic soft UE3 storm clouds!)
+        # Pure volumetric cumulus FBM billows (no spidery `1 - |2f - 1|` crease veins — authentic soft storm clouds!)
         cloud_density = np.clip(
             0.56 * warped_macro + 0.30 * warped_mid + 0.14 * warped_fine,
             0.0,
@@ -1318,7 +1318,7 @@ def render_master_live_plate(
     srgb = np.power(np.clip(mapped, 0.0, 1.0), 1.0 / 2.2)
     if ssaa > 1:
         srgb = srgb.reshape((out_h, ssaa, out_w, ssaa, 3)).mean(axis=(1, 3))
-    # UE3 post-SSAA micro-relief crispness pass (restores 1px chainmail/filigree/rune edge definition softened by 2x2 box filter)
+    # post-SSAA micro-relief crispness pass (restores 1px chainmail/filigree/rune edge definition softened by 2x2 box filter)
     detail_gain = 0.96 if is_studio_portrait else 0.58
     srgb_blur = ndimage.gaussian_filter(srgb, sigma=(0.95, 0.95, 0.0))
     srgb_sharp = np.clip(srgb + detail_gain * (srgb - srgb_blur), 0.0, 0.974)

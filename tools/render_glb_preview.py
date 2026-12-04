@@ -8,7 +8,7 @@ rigged knights/bosses with animated poses, or modular castle stages) on pure App
 M5 Pro CPU using LLVM-compiled Numba (`@njit`) Z-buffer rasterization with:
   - Perspective-correct UV interpolation & bilinear texture sampling
   - Tangent-space Normal Mapping + glTF ORM (R=AO, G=Roughness, B=Metallic)
-  - Cook-Torrance GGX specular + Analytic Stack Cubemap + UE3 Fresnel Rim-Light
+  - Cook-Torrance GGX specular + Analytic Stack Cubemap + Fresnel Rim-Light
   - HDR Emissive + Dual-Scale Gaussian Bloom + ACES Filmic Tonemapping (2x2 SSAA)
   - 24-Bone Linear-Blend Skinning + Quaternion Slerp Animation Keyframe evaluation!
 
@@ -461,7 +461,7 @@ def rasterize_drawcall(
                 env_g = (0.18 + 0.46 * hemi_r + 0.80 * arch_band) * (1.0 - rough * 0.62) * ao
                 env_b = (0.25 + 0.52 * hemi_r + 0.72 * arch_band) * (1.0 - rough * 0.62) * ao
 
-                # UE3 MobileRimLighting
+                # MobileRimLighting
                 rim_mask = ((1.0 - ndotv) ** 3.0) * min(1.0, max(0.0, 0.35 + 0.65 * (1.0 - ndotl)))
                 rim_str = 0.82 * (0.4 + 0.6 * metal)
 

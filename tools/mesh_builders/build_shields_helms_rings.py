@@ -1721,7 +1721,7 @@ def build_parametric_shield(item: dict) -> MultiMatGLBBuilder:
 def build_helio_helm(item: dict) -> MultiMatGLBBuilder:
     """
     Hero Helmet `hlm_23` (*Lens Hood* — The Keeper of the False Light):
-    Exact 1:1 match to `step_50.png` and `spec_05_infinity_blade_and_god_king_ortho.png`:
+    Exact 1:1 match to `step_50.png`:
       - Pure smooth brushed champagne-gold clearcoat (`tex_set=None` so ZERO horizontal normal-map grid lines appear!).
       - Neck collar & chin apex raised to `yMin = -0.0020m` (`chin y = +0.004m`) so it never grazes high gorgets!
       - Five graduated sharp crown spires rising seamlessly from the brow & temples (tall central spire + flanking spires).
@@ -1918,7 +1918,7 @@ def build_base_knight_helm_shell(
     mat_sec: MatSpec | None = None,
 ) -> None:
     """
-    1:1 UE3 Medieval-SciFi Visored Close-Helm / Sallet / Barbute (`step_315_shot_2_char_1345s.png` & `step_177_shot_1`):
+    1:1 Medieval-SciFi Visored Close-Helm / Sallet / Barbute (`step_315_shot_2_char_1345s.png` & `step_177_shot_1`):
       - Anatomical tapered cranial vault with raised sagittal keel ridge (`x=0`) & forged sagittal bronze comb,
         scalloped parietal temple plates, sculpted barbute/sallet cheek-plates with bronze borders & rivets,
         articulated 3-lame rear lobster-tail nape guard with bronze trim bands, deep visor-slit cavity AO shroud,
@@ -3923,7 +3923,7 @@ def render_shr_icons_and_sheets(
 
         if preview_tag == "iter06":
             # Render Cycle 06 `iter06_fierce_leviathan_osseous_sheet.png` (`1536x1024` = `2 rows x 3 cols` of `512x512` @ `2x SSAA`)!
-            # Row 1: `shd_25` (*Leviathan Scale*) Front Close-Up | `shd_25` 3/4 Angle | Equipped on Renn `Helio + Ebbsworn` Store Portrait!
+            # Row 1: `shd_25` (*Leviathan Scale*) Front Close-Up | `shd_25` 3/4 Angle | Equipped on Renn `Helio + Dead Reckoning` Store Portrait!
             # Row 2: `shd_05` (*Osseous*) Front Close-Up      | `shd_05` 3/4 Angle | Equipped on Renn `Night + Tarred Cowl + Leviathan Tooth`!
             from PIL import ImageDraw
 

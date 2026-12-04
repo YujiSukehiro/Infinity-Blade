@@ -32,9 +32,9 @@ test("1. Next-Gen v44 pipeline metadata, 9 curated actor voice directories, and 
 
   const requiredRoleDirs = [
     "hero",
-    "father",
+    "mate",
     "keeper",
-    "worker",
+    "cantor",
     "briner",
     "tallywife",
     "windlass",

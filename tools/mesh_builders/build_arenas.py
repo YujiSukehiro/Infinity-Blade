@@ -1080,7 +1080,7 @@ def catenary_cable_mesh(p0: list[float], p1: list[float], sag: float = 0.55, rad
 
 
 # ---------------------------------------------------------------------------
-# High-Detail Architectural & Environmental Builders (Matched to 2010 UE3 Video)
+# High-Detail Architectural & Environmental Builders
 # ---------------------------------------------------------------------------
 def build_beveled_flagstones(
     width: float,
@@ -1517,7 +1517,7 @@ def add_zone_pointlight_braziers(b: "MultiMaterialSceneBuilder", node_id: str) -
 
 def add_iron_wall_sconce(b: "MultiMaterialSceneBuilder", x: float, y: float, z: float, yaw: float = 0.0, scale: float = 1.0) -> None:
     """
-    Sculpts the exact 2010 UE3 tapered 4-rib wrought-iron cage wall sconce with glowing
+    Sculpts the tapered 4-rib wrought-iron cage wall sconce with glowing
     warm-white diffuser lantern (`step_315_shot_1_keeper_1155s.png` & `step_356_shot_1`)!
     """
     s = scale
@@ -1635,7 +1635,7 @@ def add_bull_relief_gate_portal(
     with_passage: bool = True,
 ) -> None:
     """
-    Assembles the iconic 2010 UE3 Stack Gatehouse Portal (`gold_02_citadel_sky_architecture.jpg`):
+    Assembles the Stack Gatehouse Portal (`gold_02_citadel_sky_architecture.jpg`):
       - OpenCASCADE B-Rep 3-stepped pointed Gothic archivolt wall + blind flanking arcades + corbel cornice
       - When `ajar=True`, swings twin bronze-studded wrought-iron Minotaur gate leaves open (`±66 deg`)
         on heavy hinge pintles, revealing a real vaulted stone passage beyond (`0` solid-wall route blocks!).
@@ -1818,7 +1818,7 @@ def build_displaced_cliff_ring(
 
 
 def add_garrow_castle_keep_tower(b: "MultiMaterialSceneBuilder", x: float, y: float, z: float, radius: float = 2.4, height: float = 12.5, octagonal: bool = False) -> None:
-    """Sculpts a multi-story UE3 Garrow Stack Stack stone keep tower with 2-tier Gothic lancet windows, corbelled machicolations & slate spire (`gold_02`!)."""
+    """Sculpts a multi-story Garrow Stack Stack stone keep tower with 2-tier Gothic lancet windows, corbelled machicolations & slate spire (`gold_02`!)."""
     secs = 8 if octagonal else 18
     stone = [
         cyl_part(radius * 1.16, 2.0, secs, [x, y + 1.0, z]),
@@ -2841,7 +2841,7 @@ def add_ashlar_pilaster_wall(
     with_sconces: bool = True,
     skip_z_ranges: tuple[tuple[float, float], ...] = (),
 ) -> None:
-    """Builds a sculpted UE3 ashlar stone wall with pilasters, recessed blind Gothic arches, and optional open archway bays (`skip_z_ranges`)!"""
+    """Builds a sculpted ashlar stone wall with pilasters, recessed blind Gothic arches, and optional open archway bays (`skip_z_ranges`)!"""
     length = abs(z_end - z_start)
     z0 = min(z_start, z_end)
     n_bays = max(2, int(round(length / 4.0)))
@@ -4444,7 +4444,7 @@ def main() -> None:
             built_summary.append(("PROP", fname, v_cnt, t_cnt, out_path.stat().st_size))
 
     dt = time.perf_counter() - t0
-    print(f"[build_arenas Cycle 12] Built {len(built_summary)} FreeCAD B-Rep + UE3 GLB assets in {dt:.2f}s:")
+    print(f"[build_arenas Cycle 12] Built {len(built_summary)} FreeCAD B-Rep + GLB assets in {dt:.2f}s:")
     for tag, name, vc, tc, sz in built_summary:
         print(f"  - {tag:15s} | {name:34s} | {vc:6d} verts | {tc:6d} tris | {sz/1024:7.1f} KB")
 

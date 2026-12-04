@@ -538,7 +538,7 @@ export class MagicRuneRecognizer {
         isUnfinishedSingleSlash = true;
       }
 
-      // A) ICE: Straight vertical line `|` OR Official Ebbsworn hooked corner `┐` (`Right -> Down` through top-right vertex!)
+      // A) ICE: Straight vertical line `|` OR hooked corner `┐` (`Right -> Down` through top-right vertex!)
       if (aspect < 0.31 && straightness >= 0.80) {
         scores.ice = 0.97;
       } else if (

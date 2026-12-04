@@ -12,7 +12,7 @@
  *        with Latitude/Longitude Meridians & **8 Crimson-Gold Lamp Court Stack Beacon Pins** (`FLOOR_GLOW`).
  *      - `SCENE_07A` (*Tide Door Unlock*): Plunged *Dead Reckoning* (`wpn_43.glb`) in `prop_tide_lock.glb` + glowing cyan/gold
  *        activation beam column & radial floor veins in `NODE_14A`.
- *      - `SCENE_08C` (*Ending: The Root — The True Awakening*): Iconic 2010 Ebbsworn **Translucent Sapphire Ocean (`opacity: 0.24`) +
+ *      - `SCENE_08C` (*Ending: The Root — The True Awakening*): **Translucent Sapphire Ocean (`opacity: 0.24`) +
  *        Raised `#40F4FF` 3D Continents (Americas, Eurasia, Africa, Australia) + Glowing Meridian Wireframe Rings +
  *        Scarred crescent with Dark Crater Scar & 9 Orbiting Glowing Debris Shards** (`COAST_LIGHT`,
  *        `"Another light, further up the coast..."`).

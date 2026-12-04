@@ -308,15 +308,15 @@ def curate_all_9_role_voice_references() -> Dict[str, str]:
 # ============================================================================
 
 ROLE_TRAINING_PROBES: Dict[str, str] = {
-    "HERO_PILOT": "Two hundred and twelve. Start again. Today your reign ends!",
-    "WREN_MATE": "Pilot. The chart shows nothing on that bearing.",
-    "KEEPER_VOICE": "Eyes to the Light! Predictable, pilot!",
-    "CANTOR_VOICE": "Our kin have served the Keeper well.",
-    "BRINER_VOICE": "Come then, it is time for one of us to truly die.",
-    "TALLYWIFE_VOICE": "Freedom, bought in blood!",
-    "WINDLASS_VOICE": "Crush the mortal! I will crush your bones!",
-    "BELLMAN_VOICE": "Bellman protocol active. Eliminate target.",
-    "WRECKER_BARK": "You cannot break the Lamp Court! Stand and fight!",
+    "HERO_PILOT": "Two hundred and twelve went down on your bearing. I answer for them.",
+    "WREN_MATE": "Pilot. The chart shows nothing on that bearing. Nothing at all.",
+    "KEEPER_VOICE": "The sea was always going to have them. I only choose where. Eyes to the light!",
+    "CANTOR_VOICE": "A true eye, pilot. You held your course all the way down.",
+    "BRINER_VOICE": "What the Court can't sell, I keep in salt. The sea doesn't give back, and neither do I.",
+    "TALLYWIFE_VOICE": "Lot two-thirteen. One pilot, water-damaged. Do I hear an opening bid?",
+    "WINDLASS_VOICE": "Ebb... flood... ebb... I will crush your bones!",
+    "BELLMAN_VOICE": "Nine bells. Nine bells. Nine bells.",
+    "WRECKER_BARK": "Wreck-taker! Come on, wreck-taker! Stand and fight!",
 }
 
 
@@ -963,7 +963,7 @@ V44_TAUNT_CANDIDATE_SPECS: List[dict] = [
         "f0_scale_mul": 1.00,
         "f0_bias_add": 0.0,
         "peak_target": 0.78,
-        "v43Issue": "Initial 'K' of 'Kneel' and final 'g' of 'King' clipped; closed_mouth_hum(cent=579Hz)",
+        "v43Issue": "Initial and final consonants clipped; closed_mouth_hum(cent=579Hz)",
     },
     {
         "id": "vox_taunt_keeper_03",
@@ -978,12 +978,12 @@ V44_TAUNT_CANDIDATE_SPECS: List[dict] = [
     {
         "id": "vox_taunt_keeper_04",
         "role": "KEEPER_VOICE",
-        "text": "Face Ebbsworn!",
+        "text": "Face Dead Reckoning!",
         "speed": 0.90,
         "f0_scale_mul": 1.00,
         "f0_bias_add": 0.0,
         "peak_target": 0.78,
-        "v43Issue": "Truncated final syllable ('Face the Infinity Bla-')",
+        "v43Issue": "Truncated final syllable",
     },
     {
         "id": "vox_taunt_knight_03",
@@ -1182,7 +1182,7 @@ def stage_ab_candidates(staging_dir: Path, tf_eng=None, skip_grunts: bool = Fals
             b_eq, a_eq = _peaking_biquad(fc, q_val, gdb, sr=SR)
             w44 = signal.filtfilt(b_eq, a_eq, w44)
 
-        # Preserve 100% of initial & final consonants ('K' in Kneel, 'tal' in mortal, 'de' in Blade, 'ss' in Lamp Court)!
+        # Preserve 100% of initial & final consonants (first and last phoneme of every taunt)!
         win = int(0.010 * SR)
         nf = max(1, len(w44) // win)
         frms = np.sqrt(np.mean(w44[: nf * win].reshape(nf, win) ** 2, axis=1) + 1e-16)

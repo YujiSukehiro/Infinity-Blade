@@ -104,7 +104,7 @@ def optimize_kokoro_speaker_weights(
         role_targets, _ = extract_all_role_target_profiles()
 
     baritone_dir = compute_dark_baritone_manifold_direction(raw_voices)
-    probe_ipa = phonemize_skerrant_lines(["Two hundred and twelve. Start again. Today your reign ends!"], language="en-gb")[0]
+    probe_ipa = phonemize_skerrant_lines(["Two hundred and twelve went down on your bearing. I answer for them."], language="en-gb")[0]
 
     tuned_packs: Dict[str, torch.Tensor] = {}
     tuned_recipes: Dict[str, dict] = {}

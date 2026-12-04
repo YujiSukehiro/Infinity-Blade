@@ -764,7 +764,7 @@ def render_atmosphere_cell(
     if ssaa > 1:
         srgb = srgb.reshape((cell_h, ssaa, cell_w, ssaa, 3)).mean(axis=(1, 3))
 
-    # Shadow-preserving UE3 micro-relief sharpness with strict <= 0.972 highlight ceiling (0% surface blowout!)
+    # Shadow-preserving micro-relief sharpness with strict <= 0.972 highlight ceiling (0% surface blowout!)
     srgb_lift = np.clip(np.power(np.clip(srgb, 0.0, 1.0), 0.94) * 1.03, 0.0, 0.972)
     srgb_blur = ndimage.gaussian_filter(srgb_lift, sigma=(0.90, 0.90, 0.0))
     srgb = np.clip(srgb_lift + 0.28 * (srgb_lift - srgb_blur), 0.0, 0.972)
@@ -847,7 +847,7 @@ def main() -> None:
     sdraw.rectangle([0, 0, sheet_w - 1, header_h - 1], fill=(14, 20, 32), outline=(214, 172, 74), width=1)
     sdraw.text(
         (18, 8),
-        "DEAD RECKONING (2010, v1.0–v1.4) — CYCLE 26 GENERATIONAL EBB SKY & EXTERIOR ATMOSPHERES SHOWCASE (2 × 2 @ 2x SSAA)",
+        "EBBSWORN — CYCLE 26 GENERATIONAL EBB SKY & EXTERIOR ATMOSPHERES SHOWCASE (2 × 2 @ 2x SSAA)",
         font=f_h1,
         fill=(248, 212, 112),
     )

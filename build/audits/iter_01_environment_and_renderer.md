@@ -46,7 +46,7 @@ All 22 `.glb` stages meet `uint16` chunking (`<= 18,000` tris/primitive), `27.5k
 
 **Renderer / Lighting Bottlenecks (`public/js/engine/renderer_pbr.js`)**:
 1. **Muted Wet-Stone Speculars (`build_textures.py:248–259` & `renderer_pbr.js:316–343`)**:
-   - `env_courtyard_stone` ORM minimum roughness is `0.23` (not mirror-wet `0.06`), and `upgradeToPhysicalMaterial()` assigns `clearcoat: 0.0` and `envMapIntensity: 0.60` to all arena materials. In 2010 UE3 *Dead Reckoning*, rainwater puddles in `NODE_01..NODE_05` and polished marble veins in `NODE_10..NODE_11` catch bright sky/torch reflections against matte `0.88` weathered limestone!
+   - `env_courtyard_stone` ORM minimum roughness is `0.23` (not mirror-wet `0.06`), and `upgradeToPhysicalMaterial()` assigns `clearcoat: 0.0` and `envMapIntensity: 0.60` to all arena materials. In *Dead Reckoning*, rainwater puddles in `NODE_01..NODE_05` and polished marble veins in `NODE_10..NODE_11` catch bright sky/torch reflections against matte `0.88` weathered limestone!
 2. **Shadow Map Texel Density (`renderer_pbr.js:702–710`)**:
    - `sunLight.shadow.camera` is fixed at `[-8, +8]` (`16m × 16m`) over `2048 × 2048` = `128 px/m` (`7.8mm` texels) with `normalBias = 0.018`. During `2.05m–2.75m` close-quarters duels, `70%` of the shadow map is wasted outside the duel ring! Tightening the shadow ortho frustum dynamically to `±4.8m` (`9.6m × 9.6m`) in `COMBAT` / `CUTSCENE` boosts shadow resolution by **`+67%` (`213 px/m` = `4.7mm` texels)** at **zero GPU cost**!
 3. **GTAO & Crevice Contrast (`renderer_pbr.js:818`)**:
@@ -56,7 +56,7 @@ All 22 `.glb` stages meet `uint16` chunking (`<= 18,000` tris/primitive), `27.5k
 
 ### 1.4 Dynamic Combat Camera Punch Audit (`public/js/engine/camera_rails.js`)
 1. **Zero Velocity Impulse on Hits & Parries (`camera_rails.js:185–208`)**:
-   - `PARRY_SUCCESS`, `PARRY_BREAK`, and `COMBO_EXECUTION` only change spring *targets* (`fov = baseFov - 3.5`), which `fovSpring` (`ω = 14`) eases over `~220ms` — missing the crisp visceral UE3 impact snap on the frame steel meets steel.
+   - `PARRY_SUCCESS`, `PARRY_BREAK`, and `COMBO_EXECUTION` only change spring *targets* (`fov = baseFov - 3.5`), which `fovSpring` (`ω = 14`) eases over `~220ms` — missing the crisp visceral impact snap on the frame steel meets steel.
 2. **Identical Finisher Framing Across `HUGE` / `MEGA` / `ULTRA` (`camera_rails.js:200–203, 360–366`)**:
    - All combo finishers trigger the exact same `slowMoTimer = 0.18, slowMoScale = 0.30, trauma = 0.42` with no tier escalation (`3-hit HUGE` vs `4-hit MEGA` vs `5-hit ULTRA`) and no slash-direction lateral camera sway.
 3. **2-Step Static `SUPER_SEQUENCE` (`camera_rails.js:383–391`)**:

@@ -4,9 +4,9 @@
   "totalTrainingAndStagingSec": 467.78,
   "curatedActorReferences": {
     "HERO_PILOT": "assets_src/voices/hero/actor_ref_blaidd.wav",
-    "WREN_MATE": "assets_src/voices/father/actor_ref_morgan_freeman.wav",
+    "WREN_MATE": "assets_src/voices/mate/actor_ref_morgan_freeman.wav",
     "KEEPER_VOICE": "assets_src/voices/keeper/actor_ref_death.wav",
-    "CANTOR_VOICE": "assets_src/voices/worker/actor_ref_gandalf.wav",
+    "CANTOR_VOICE": "assets_src/voices/cantor/actor_ref_gandalf.wav",
     "BRINER_VOICE": "assets_src/voices/briner/actor_ref_gandalf.wav",
     "TALLYWIFE_VOICE": "assets_src/voices/tallywife/actor_ref_attenborough.wav",
     "WINDLASS_VOICE": "assets_src/voices/windlass/actor_ref_john_butler.wav",

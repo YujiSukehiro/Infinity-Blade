@@ -1498,7 +1498,7 @@ export const SCENE_CHOREOGRAPHY = {
     ],
     beats: [
       {
-        // Beat 0 (2.80s): Defeated the Keeper kneels wounded; Renn seizes Ebbsworn & strikes him down!
+        // Beat 0 (2.80s): Defeated the Keeper kneels wounded; Renn seizes Dead Reckoning & strikes him down!
         camera: {
           eyeFrom: [1.58, 1.06, 0.92],
           eyeTo: [1.25, 1.18, 0.58],

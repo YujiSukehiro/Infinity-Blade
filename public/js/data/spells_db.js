@@ -280,7 +280,7 @@ function normalizeElementList(list) {
 }
 
 /**
- * Official Epic Games Manual rule:
+ * Design rule:
  * Renn starts at BaseMagic = 10 (1.00x); every point above 10 adds +1% potency (uncapped).
  */
 export function computeSpellMultiplier(totalMagicStat) {

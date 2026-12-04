@@ -55,75 +55,70 @@ INGREDIENT_SPECS: List[Dict] = [
         "filename": "ref_wren.png",
         "seed": 4701,
         "prompt": (
-            "Cinematic 16:9 photorealistic dark fantasy film still in the style of Demon's Souls PS5 Remake "
-            "and Elden Ring, medium shot of Renn the fallen Ancestor warrior-king wearing ornate battle-scarred "
-            "dark silver-steel and tarnished bronze fluted Gothic Adamant plate armor with a fierce horned samurai-knight "
-            "crest visor helm, intricate acid-etched filigree, dents and scratches on real forged metal, gripping a "
-            "jagged dark-steel saw-backed broadsword and emblazoned iron heater shield, standing defiant inside a "
-            "vaulted stone Gothic throne room with warm torchlight and golden storm-light shafts, 85mm cinema lens, "
-            "shallow depth of field, ultra-detailed micro-surface metal wear, zero cartoon, zero text"
+            "Cinematic 16:9 painterly-realist maritime folk-gothic film still, overcast teal coastal light, wet "
+            "surfaces, salt crust, medium shot on the night deck of the merchant ship Patient Wren, a ship's mate "
+            "in a wet wool watch coat and sou'wester holding a storm lantern over a paper chart, a steady yellow "
+            "light far off on the wrong bearing, rain on tarred timber, hemp rigging, 85mm lens, shallow depth of "
+            "field, no armor, no weapons, zero text"
         ),
     },
     {
         "filename": "ref_hero.png",
         "seed": 4702,
         "prompt": (
-            "Cinematic 16:9 photorealistic dark fantasy film still in the style of Demon's Souls PS5 Remake "
-            "and Elden Ring, medium heroic shot of Renn, a young medieval knight scion wearing weathered forged "
-            "gunmetal-iron breastplate and articulated gothic pauldrons over dark riveted leather brigandine with "
-            "aged bronze trim and an iconic fluted steel close-helm with a narrow horizontal visor slit and brass "
-            "brow band, holding a forged steel broadsword with central fuller groove and an iron-rimmed weathered oak "
-            "round shield, standing on a misty ancient stone arch bridge before a towering dark stone garrow, "
-            "overcast mountain light, 50mm cinema prime lens, ultra-realistic metal and leather textures, zero text"
+            "Cinematic 16:9 painterly-realist maritime folk-gothic film still, overcast teal coastal light, wet "
+            "surfaces, salt crust, medium shot of a weathered woman navigator about forty, cropped hair grey at "
+            "the temples, face visible under a brim, knee-length tar-black oilskin coat with a high storm collar, "
+            "cork life-vest worn as a breastplate, an inked list of names on one bare forearm, rope-soled boots, "
+            "brass sounding-lead at the hip, carrying a ship's cutlass and a hatch-cover shield with a rope grip, "
+            "basalt sea-stack behind, no plate armor, no cape, zero text"
         ),
     },
     {
         "filename": "ref_keeper.png",
         "seed": 4703,
         "prompt": (
-            "Cinematic 16:9 photorealistic dark fantasy film still in the style of Demon's Souls PS5 Remake "
-            "and Elden Ring, imposing low-angle medium shot of the Keeper the immortal Keeper, tall aristocratic "
-            "sovereign clad in masterwork brushed platinum-silver and royal gold-filigree Gothic plate armor with "
-            "layered fluted pauldrons and a regal crown-helm of swept golden solar spires over a stern silver mask "
-            "visor, holding the legendary Dead Reckoning—a bifurcated twin-pronged platinum relic greatsword with "
-            "glowing cyan rune channels along its split fuller—inside a monumental black-obsidian Gothic throne room "
-            "with golden storm clouds behind a giant stone halo arch, dramatic chiaroscuro rim lighting, 8k photorealism, zero text"
+            "Cinematic 16:9 painterly-realist maritime folk-gothic film still, overcast teal coastal light, wet "
+            "surfaces, salt crust, low-angle medium shot of a tall gaunt lighthouse keeper at work in a lantern "
+            "room, a lens-crown of prism segments worn as a wide collar and brow throwing moving bars of tallow- "
+            "yellow light, burn-gold oilskin mantle scorched at the hem hiding the face, asbestos-white cloth "
+            "gloves, holding a lamplighter's pole ending in a hooked bell-shaped snuffer and a hand-held bullseye "
+            "lens, clean geometric lamp glass and brass behind, no throne, no plate armor, zero text"
         ),
     },
     {
         "filename": "ref_reeve.png",
         "seed": 4704,
         "prompt": (
-            "Cinematic 16:9 photorealistic dark fantasy film still in the style of Demon's Souls PS5 Remake "
-            "and Elden Ring, intimidating medium full shot of the Shingle Reeve champion clad in heavy blackened-obsidian "
-            "fluted Gothic plate armor with sharp layered spaulders, engraved dark steel cuirass, battle-worn scratches, "
-            "and a menacing black steel close-helm crowned with two swept curved obsidian demon horns and a faint "
-            "smoldering ember glow inside the narrow eye-slit, wielding a dark forged greatsword and iron shield on "
-            "wet chiselled flagstone floor lit by flickering wrought-iron fire braziers, ultra-realistic dark metal reflections, zero text"
+            "Cinematic 16:9 painterly-realist maritime folk-gothic film still, overcast teal coastal light, wet "
+            "surfaces, salt crust, medium full shot of a wide, low boarding master on a shingle beach, a carved "
+            "wooden ship's figurehead of a woman with flaking blue and gilt paint strapped across his left "
+            "shoulder as a pauldron, mantle of coiled tarred rope, bare tattooed forearms, carrying an anchor- "
+            "fluke maul and a hatch-cover shield bound in chain, tar black and red-lead rust, wreck timbers "
+            "behind, no plate armor, no horns, zero text"
         ),
     },
     {
         "filename": "ref_throne_room.png",
         "seed": 4705,
         "prompt": (
-            "Cinematic 16:9 photorealistic dark fantasy environment wide shot in the style of Demon's Souls PS5 Remake "
-            "and Elden Ring, monumental open-air Gothic Stack Lantern high above golden storm clouds, featuring "
-            "a colossal carved black-obsidian monolithic Throne on a stepped stone dais framed by a giant circular "
-            "weathered stone halo arch and jagged gothic spires, eroded carved stone gargoyle piers, towering ribbed "
-            "stone colonnades, crimson tattered banners, flickering wrought-iron fire braziers casting warm orange "
-            "reflections across damp chiselled limestone flagstones, empty arena with no people, architectural photography, 24mm lens, zero text"
+            "Cinematic 16:9 painterly-realist maritime folk-gothic environment wide shot, overcast teal coastal "
+            "light, wet surfaces, salt crust, the lantern room at the top of a basalt sea-stack, a great rotating "
+            "lens of prism segments on a brass carriage, precise clean geometry unlike the wreck-built stack "
+            "below, stern-light windows, a narrow rotating gallery walkway, whale-oil reservoir and trimming "
+            "tools, night beams sweeping over black water, the only warm tallow-yellow light in the frame, no "
+            "throne, no statues, zero text"
         ),
     },
     {
         "filename": "ref_river_bridge.png",
         "seed": 4706,
         "prompt": (
-            "Cinematic 16:9 photorealistic dark fantasy environment wide shot in the style of Demon's Souls PS5 Remake "
-            "and Elden Ring, ancient weathered mossy stone arch bridge with chipped carved stone parapets and eroded "
-            "pilasters spanning a misty rushing mountain river gorge, gnarled dead cliffside trees and jagged wet slate "
-            "boulders on the banks, leading directly toward the colossal looming stone curtain walls and iron portcullis "
-            "gatehouse of Garrow Stack dark medieval castle under brooding silver-blue storm clouds, wet uneven flagstones, "
-            "empty scene with no people, 24mm cinema lens, ultra-detailed stone masonry, zero text"
+            "Cinematic 16:9 painterly-realist maritime folk-gothic environment wide shot, overcast teal coastal "
+            "light, wet surfaces, salt crust, a tidal causeway of hexagonal basalt columns leading to a sea-stack "
+            "built over with ship hulls, ribs and masts put to second use, kelp and standing water between the "
+            "columns, patched sailcloth awnings, hemp rope handlines, low grey cloud, no castle, no carved stone "
+            "parapets, zero text"
         ),
     },
 ]
@@ -135,53 +130,55 @@ TURNAROUND_SPECS: List[Dict] = [
         "id": "hero_arm_01",
         "seed": 4801,
         "prompt": (
-            "Orthographic front-facing 3D character asset turnaround sheet of a medieval dark-fantasy knight suit of "
-            "armor on a solid flat neutral mid-gray #808080 studio background, symmetric A-pose, forged dark gunmetal-iron "
-            "fluted breastplate, articulated layered gothic pauldrons with aged bronze filigree borders, riveted dark "
-            "leather brigandine tassets, steel vambraces and articulated greaves, crisp chiselled bevels, weathered "
-            "battle scratches, even diffused studio lighting, isolated object, no weapon, no cape, no floor shadow"
+            "Orthographic front-facing 3D character asset turnaround sheet of a navigator's working rig: knee- "
+            "length tar-black oilskin over wet wool, cork life-vest laced on as a breastplate, one bare forearm, "
+            "rope-soled boots, sand and seawater staining, layered and tied rather than forged on a solid flat "
+            "neutral mid-gray #808080 studio background, symmetric A-pose, full body, even studio light, no plate "
+            "armor, no gold, no glowing tech, zero text"
         ),
     },
     {
         "id": "hero_arm_05",
         "seed": 4802,
         "prompt": (
-            "Orthographic front-facing 3D character asset turnaround of ornate ancestral Adamant Gothic plate armor "
-            "on a solid flat neutral mid-gray #808080 studio background, symmetric A-pose, brushed damascus silver-steel "
-            "cuirass with deeply engraved golden-bronze relief scrollwork, tiered gothic cathedral spaulders, scalloped "
-            "steel fauld and fluted greaves, battle-worn realism, Demon's Souls Remake PBR metal material, isolated object, no weapon, no floor shadow"
+            "Orthographic front-facing 3D character asset turnaround of the same navigator's rig grown over with "
+            "frosted sea-glass plates on the collar and shield arm, teal translucency, white salt crust on the "
+            "seams and knuckles, verdigris on the buckles, scavenged copper plates laced over cork and rope, "
+            "asymmetric with one protected shoulder on a solid flat neutral mid-gray #808080 studio background, "
+            "symmetric A-pose, full body, even studio light, no plate armor, no gold, no glowing tech, zero text"
         ),
     },
     {
         "id": "foe_07",
         "seed": 4803,
         "prompt": (
-            "Orthographic front-facing 3D character asset turnaround of the Keeper sovereign Gothic plate "
-            "armor on a solid flat neutral mid-gray #808080 studio background, symmetric A-pose, tall aristocratic proportions, "
-            "mirror-brushed platinum-silver plate armor inlaid with deep royal-gold filigree reliefs, ornate swept "
-            "golden solar-spire crown integrated into a stern silver knight face-mask visor, layered winged gothic pauldrons, "
-            "articulated sabatons and gauntlets, even studio lighting, isolated object, no weapon, no floor shadow"
+            "Orthographic front-facing 3D character asset turnaround of a tall gaunt lighthouse keeper: lens- "
+            "crown of prism segments as a wide collar and brow, burn-gold oilskin mantle scorched at the hem with "
+            "the hood hiding the face, asbestos-white cloth gloves, long lamplighter's snuffer pole on a solid "
+            "flat neutral mid-gray #808080 studio background, symmetric A-pose, full body, even studio light, no "
+            "plate armor, no gold, no glowing tech, zero text"
         ),
     },
     {
         "id": "foe_17",
         "seed": 4804,
         "prompt": (
-            "Orthographic front-facing 3D character asset turnaround of the Shingle Reeve champion armor on a solid flat "
-            "neutral mid-gray #808080 studio background, symmetric A-pose, heavy blackened-obsidian fluted Gothic plate "
-            "armor, razor-edged layered gothic pauldrons with subtle dark-iron ridges, engraved breastplate plastron, "
-            "visored black armet knight helm with two organically curved ribbed obsidian demon horns, weathered dark steel "
-            "scratches, even studio lighting, isolated object, no weapon, no floor shadow"
+            "Orthographic front-facing 3D character asset turnaround of a wide, low boarding master: flaking "
+            "blue-and-gilt wooden figurehead strapped across the left shoulder, mantle of coiled tarred rope, "
+            "bare tattooed forearms, chain-bound hatch-cover shield, anchor-fluke maul, tar black and red-lead "
+            "rust on a solid flat neutral mid-gray #808080 studio background, symmetric A-pose, full body, even "
+            "studio light, no plate armor, no gold, no glowing tech, zero text"
         ),
     },
     {
         "id": "foe_09",
         "seed": 4805,
         "prompt": (
-            "Orthographic front-facing 3D character asset turnaround of the Figurehead-Bearer colossus brute armor on a "
-            "solid flat neutral mid-gray #808080 studio background, symmetric wide A-pose, hulking heavy-forged dark cast-iron "
-            "and corroded bronze siege-plate cuirass, massive riveted iron pauldrons with carved ram-skull reliefs, "
-            "brutal iron war-helm with two thick ridged curved ram horns, battle-dented heavy metal, even studio lighting, isolated object, no weapon, no floor shadow"
+            "Orthographic front-facing 3D character asset turnaround of a hulking wrecker carrying a ship's "
+            "figurehead on a shoulder yoke, layered oilskin, cork and rope with scavenged verdigris copper plates "
+            "laced on one side, barnacled leather, heavy capstan-bar club, wide stance on a solid flat neutral "
+            "mid-gray #808080 studio background, symmetric A-pose, full body, even studio light, no plate armor, "
+            "no gold, no glowing tech, zero text"
         ),
     },
     # Hero Weapons (vertical +Y blade upward, centered on flat #808080 gray)
@@ -189,31 +186,33 @@ TURNAROUND_SPECS: List[Dict] = [
         "id": "wpn_43",
         "seed": 4811,
         "prompt": (
-            "Orthographic straight-on front product render of Dead Reckoning legendary relic greatsword pointing "
-            "straight vertically upward on a solid flat neutral mid-gray #808080 studio background, symmetrical bifurcated "
-            "twin-pronged brushed platinum-silver blade with an elongated central cutout ring, intricate bronze-gold "
-            "ancient Skerrant circuitry relief and glowing cyan energy rune inlays along the fuller, sculpted angular "
-            "platinum crossguard and dark leather-wrapped grip with ring pommel, razor-sharp chiselled bevels, isolated 3D game asset, no shadow"
+            "Orthographic straight-on front product render of Dead Reckoning, an old ship's officer's sword "
+            "pointing straight vertically upward: plain straight blade engraved with compass bearings and "
+            "sounding marks, brass guard shaped like a pair of dividers, a small lens of lamp glass set in the "
+            "pommel, salt-pitted steel, tarred cord grip on a solid flat neutral mid-gray #808080 studio "
+            "background, even studio light, ultra-detailed worn surfaces, no gold filigree, no glowing tech, zero "
+            "text"
         ),
     },
     {
         "id": "wpn_22",
         "seed": 4812,
         "prompt": (
-            "Orthographic straight-on front product render of Grapnel dark-fantasy gothic broadsword pointing straight "
-            "vertically upward on a solid flat neutral mid-gray #808080 studio background, forged Damascus gunmetal-steel "
-            "blade with serrated talon-notched spine, deep fuller groove with tarnished bronze rune engravings, fierce "
-            "sculpted iron dragon-claw crossguard, braided dark leather hilt and clawed iron pommel, Demon's Souls Remake realism, isolated asset, no shadow"
+            "Orthographic straight-on front product render of Grapnel, a boarding weapon pointing straight "
+            "vertically upward: three-fluke iron grappling hook forged onto a short ash haft, a coil of tarred "
+            "hemp line whipped below the head, red-lead rust and worn bright edges on a solid flat neutral mid- "
+            "gray #808080 studio background, even studio light, ultra-detailed worn surfaces, no gold filigree, "
+            "no glowing tech, zero text"
         ),
     },
     {
         "id": "wpn_01",
         "seed": 4813,
         "prompt": (
-            "Orthographic straight-on front product render of a masterwork medieval knight Steel Broadsword pointing "
-            "straight vertically upward on a solid flat neutral mid-gray #808080 studio background, honed high-carbon "
-            "forged steel double-edged blade with crisp central fuller groove and subtle battle nicks, engraved aged-bronze "
-            "cruciform crossguard, cord-wrapped dark oxblood leather grip, octagonal bevelled wheel pommel, photorealistic PBR metal, isolated asset, no shadow"
+            "Orthographic straight-on front product render of a plain ship's cutlass pointing straight vertically "
+            "upward: short broad single-edged blade, blackened iron shell guard, cord-wrapped grip, sea rust "
+            "along the spine, an honest working blade on a solid flat neutral mid-gray #808080 studio background, "
+            "even studio light, ultra-detailed worn surfaces, no gold filigree, no glowing tech, zero text"
         ),
     },
     # Hero Shields (front face +Z toward camera, centered on #808080 gray)
@@ -221,30 +220,32 @@ TURNAROUND_SPECS: List[Dict] = [
         "id": "shd_01",
         "seed": 4814,
         "prompt": (
-            "Orthographic straight-on front view of a weathered medieval Wooden Round Targe Shield centered on a solid "
-            "flat neutral mid-gray #808080 studio background, thick hand-hewn aged oak planks with deep woodgrain cracks "
-            "and battle axe gouges, heavy hammered dark-iron rim band with forged pyramid rivets, domed central forged-iron "
-            "umbo boss with Celtic-Gothic knotwork relief engraving, photorealistic Demon's Souls Remake PBR asset, isolated, no shadow"
+            "Orthographic straight-on front view of a hatch-cover shield centered: a square ship's hatch cover of "
+            "tarred oak planks with iron strapping, a rope grip spliced through two holes, chalk tally marks and "
+            "a gouge from a boathook on a solid flat neutral mid-gray #808080 studio background, even studio "
+            "light, ultra-detailed worn surfaces, no gold filigree, no glowing tech, zero text"
         ),
     },
     {
         "id": "shd_12",
         "seed": 4815,
         "prompt": (
-            "Orthographic straight-on front view of Sunstorm ornate Lamp Court royal solar round shield centered on a "
-            "solid flat neutral mid-gray #808080 studio background, pierced radial spokes of chiselled antique gold and "
-            "brushed platinum filigree over dark obsidian steel backing, intricate high-relief Gothic sun-rays and "
-            "luminous cyan Aegis crystal core set in the central boss, photorealistic PBR metal game asset, isolated, no shadow"
+            "Orthographic straight-on front view of Sunstorm, a round shield made from a lighthouse reflector "
+            "dish centered: beaten copper bowl with a polished tin face gone cloudy, radial ribs, a ring of "
+            "rivets, verdigris at the rim, rope carrying loop on a solid flat neutral mid-gray #808080 studio "
+            "background, even studio light, ultra-detailed worn surfaces, no gold filigree, no glowing tech, zero "
+            "text"
         ),
     },
     {
         "id": "shd_18",
         "seed": 4816,
         "prompt": (
-            "Orthographic straight-on front view of Ensign Board royal ancestral heater kite shield centered on a solid "
-            "flat neutral mid-gray #808080 studio background, heavy forged dark-steel curved knight shield framed in "
-            "bevelled antique-gold border trim with raised high-relief Gothic heraldic eagle-and-sword crest in the center, "
-            "realistic sword dents and weathered patina, Demon's Souls Remake PBR metal, isolated asset, no shadow"
+            "Orthographic straight-on front view of Ensign Board, a tall shield made from a ship's painted name- "
+            "board centered: curved plank with a weathered carved ship's name and flaking oxblood and salt-white "
+            "paint, iron edge strap, sailcloth-wrapped grip bar on a solid flat neutral mid-gray #808080 studio "
+            "background, even studio light, ultra-detailed worn surfaces, no gold filigree, no glowing tech, zero "
+            "text"
         ),
     },
     # Hero Helms (front orthographic view centered on #808080 gray)
@@ -252,20 +253,20 @@ TURNAROUND_SPECS: List[Dict] = [
         "id": "hlm_01",
         "seed": 4817,
         "prompt": (
-            "Orthographic straight-on front view of a medieval Gothic fluted Steel Close-Helm knight helmet centered on "
-            "a solid flat neutral mid-gray #808080 studio background, forged brushed steel skullcap with raised central "
-            "comb ridge, hinged bevelled visor with crisp horizontal ocular slit and vertical forged breathing vents, "
-            "engraved aged-brass brow band and articulated gorget lames, realistic metal wear, isolated 3D asset, no shadow"
+            "Orthographic straight-on front view of a navigator's watch cap and storm brim centered: knitted wet "
+            "wool cap under a tarred oilskin brim with a chin tie, salt stains, a brass pin shaped like a "
+            "sounding lead on a solid flat neutral mid-gray #808080 studio background, even studio light, ultra- "
+            "detailed worn surfaces, no gold filigree, no glowing tech, zero text"
         ),
     },
     {
         "id": "hlm_22",
         "seed": 4818,
         "prompt": (
-            "Orthographic straight-on front view of Crab Shell ornate dark-fantasy blademaster knight war-helm centered on a "
-            "solid flat neutral mid-gray #808080 studio background, blackened Damascus steel close-visor helmet with "
-            "swept gilded bronze crescent crest horns, sculpted Demon's Souls Gothic cheek-plates, narrow shadowed visor "
-            "slit, layered neck guard lames and intricate gold relief trim, photorealistic PBR metal, isolated asset, no shadow"
+            "Orthographic straight-on front view of Crab Shell, a wrecker's hood centered: a diving-dome "
+            "faceplate of riveted copper with one round porthole, crab-carapace cheek pieces laced on with hemp, "
+            "barnacles and verdigris on a solid flat neutral mid-gray #808080 studio background, even studio "
+            "light, ultra-detailed worn surfaces, no gold filigree, no glowing tech, zero text"
         ),
     },
     # Modular Arena Sculptural Relief Plates (for node_00_prologue_throne & node_01_river_bridge high-poly baking)
@@ -273,20 +274,21 @@ TURNAROUND_SPECS: List[Dict] = [
         "id": "kit_obsidian_throne",
         "seed": 4821,
         "prompt": (
-            "Orthographic straight-on front view of a monolithic Gothic Obsidian Throne monument centered on a solid "
-            "flat neutral mid-gray #808080 studio background, carved black volcanic obsidian and dark granite high-backed "
-            "sovereign throne with sharp gothic cathedral spires, deeply carved bas-relief skulls and filigree arches, "
-            "inlaid tarnished royal gold veins, chipped ancient stone edges, Elden Ring architectural sculpture, isolated asset, no shadow"
+            "Orthographic straight-on front view of a lamp keeper's work station centered: a brass oil reservoir "
+            "and wick-trimming bench built against a basalt column, a tall three-legged stool, racks of lamp "
+            "glass and prism segments, a logbook on a chain, no throne, no carving on a solid flat neutral mid- "
+            "gray #808080 studio background, even studio light, ultra-detailed worn surfaces, no gold filigree, "
+            "no glowing tech, zero text"
         ),
     },
     {
         "id": "kit_gothic_gargoyle_pier",
         "seed": 4822,
         "prompt": (
-            "Orthographic straight-on front view of an eroded medieval Gothic carved limestone cathedral pier and "
-            "crouching winged stone gargoyle corbel sculpture centered on a solid flat neutral mid-gray #808080 studio "
-            "background, deeply chiselled blind tracery, clustered colonnette shafts, weathered moss in crevices, cracked "
-            "ancient ashlar stone relief, Demon's Souls PS5 Remake architectural sculpture, isolated asset, no shadow"
+            "Orthographic straight-on front view of a wreck-built pier centered: a hexagonal basalt column "
+            "sistered with a curved oak hull rib and iron knees, a ship's figurehead lashed on as a bracket, kelp "
+            "at the foot, hemp lashings and tar on a solid flat neutral mid-gray #808080 studio background, even "
+            "studio light, ultra-detailed worn surfaces, no gold filigree, no glowing tech, zero text"
         ),
     },
 ]

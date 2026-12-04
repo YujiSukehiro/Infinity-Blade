@@ -38,7 +38,7 @@
           "baseF0Hz": 118.0
         },
         "WREN_MATE": {
-          "referenceWav": "assets_src/voices/father/actor_ref_morgan_freeman.wav",
+          "referenceWav": "assets_src/voices/mate/actor_ref_morgan_freeman.wav",
           "gradientSteps": 18,
           "initialLoss": 0.88779,
           "finalLoss": 0.15723,
@@ -92,7 +92,7 @@
           "baseF0Hz": 98.0
         },
         "CANTOR_VOICE": {
-          "referenceWav": "assets_src/voices/worker/actor_ref_gandalf.wav",
+          "referenceWav": "assets_src/voices/cantor/actor_ref_gandalf.wav",
           "gradientSteps": 18,
           "initialLoss": 0.61674,
           "finalLoss": 0.37086,

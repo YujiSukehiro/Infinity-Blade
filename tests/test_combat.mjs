@@ -1,5 +1,5 @@
 /**
- * Exhaustive Unit & Integration Test Suite for the(2010, v1.0-v1.4) Combat Engine
+ * Exhaustive Unit & Integration Test Suite for the Combat Engine
  * Run with: `node --test tests/test_combat.mjs`
  */
 

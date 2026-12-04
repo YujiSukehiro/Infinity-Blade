@@ -117,7 +117,7 @@ MASTER_SPECS: List[Dict[str, Any]] = [
                 "voxId": None,
                 "startSec": 0.00,
                 "endSec": 4.80,
-                "transcript": "Pilot. The chart shows nothing on that bearing.",
+                "transcript": "Pilot. The chart shows nothing on that bearing. Nothing at all.",
             },
             {
                 "id": "exec_2d",
@@ -183,7 +183,7 @@ MASTER_SPECS: List[Dict[str, Any]] = [
                 "voxId": None,
                 "startSec": 4.15,
                 "endSec": 7.80,
-                "transcript": "Today your reign ends, Keeper!",
+                "transcript": "I steered by you. Now I'm steering at you.",
             },
             {
                 "id": "vo_11_renn_marl_is_dead",
@@ -192,7 +192,7 @@ MASTER_SPECS: List[Dict[str, Any]] = [
                 "voxId": None,
                 "startSec": 8.00,
                 "endSec": 12.50,
-                "transcript": "(gasp) How?! I killed you with my own hands!",
+                "transcript": "Marl is dead. I put her down myself.",
             },
             {
                 "id": "vo_16_renn_its_warm",
@@ -219,7 +219,7 @@ MASTER_SPECS: List[Dict[str, Any]] = [
                 "voxId": None,
                 "startSec": 19.95,
                 "endSec": 22.85,
-                "transcript": "(gasp) Wha... Who are you?",
+                "transcript": "That stalk. What is it?",
             },
             {
                 "id": "vo_28_renn_name_it",
@@ -228,7 +228,7 @@ MASTER_SPECS: List[Dict[str, Any]] = [
                 "voxId": None,
                 "startSec": 22.90,
                 "endSec": 24.35,
-                "transcript": "WHO ARE YOU?!",
+                "transcript": "Give it a name.",
             },
             {
                 "id": "vo_30_renn_answer_for_them",
@@ -237,7 +237,7 @@ MASTER_SPECS: List[Dict[str, Any]] = [
                 "voxId": None,
                 "startSec": 24.45,
                 "endSec": 29.05,
-                "transcript": "the Keeper is dead — killed by this very blade!",
+                "transcript": "Two hundred and twelve went down on your bearing. I answer for them.",
             },
             {
                 "id": "vo_33_renn_then_ill_walk",
@@ -246,7 +246,7 @@ MASTER_SPECS: List[Dict[str, Any]] = [
                 "voxId": None,
                 "startSec": 29.15,
                 "endSec": 31.92,
-                "transcript": "Tell him... I'll be waiting.",
+                "transcript": "Then I'll walk.",
             },
         ],
     },
@@ -375,7 +375,7 @@ MASTER_SPECS: List[Dict[str, Any]] = [
                 "voxId": "vox_taunt_keeper_04",
                 "startSec": 35.25,
                 "endSec": 38.20,
-                "transcript": "Face Ebbsworn!",
+                "transcript": "Face Dead Reckoning!",
             },
             {
                 "id": "vox_keeper_atk_01",
