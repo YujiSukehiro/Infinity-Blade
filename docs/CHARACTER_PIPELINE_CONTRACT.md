@@ -197,6 +197,7 @@ any of them.
 | `segments[].bone` | the bone the weapon is rigid to, normally `hand_r` / `hand_l` |
 | `base`, `tip` | metres, in that bone's local (rest) frame; the blade runs base -> tip, 0.1 to 4 m long |
 | `mesh` | `item`: the game attaches the fighter's `enemies_db` weapon item (the hero's equipped weapon) and lays its +Y along the segment with its origin on the segment's axis nearest the socket (`computeDeclaredWeaponGrip`). `baked`: nothing is attached; the body counts as armed (`hasWeaponSegment`) and the segment is the blade. |
+| `shield` (optional) | the shield plane the clips were made around: `{ bone, center, normal, up, width, height }` in that forearm bone's local frame (normal = the face, looking away from the bone). A shield item attached to the shield socket is placed with its origin on `center`, its +Z along `normal` and its +Y along `up` (`computeDeclaredShieldGrip`); stowed elsewhere (the back) it keeps the old placement. `install_character.py` fits it to the forge's `kind: "shield"` plate capsules. |
 | `disarm` | `drop` (default for `item`): giant disarm stages swap / remove the item as for the shipped rigs. `stagger` (default for `baked`): the fighter plays `Dizzy_Stun_Open` / `Shield_Break_Stagger`, nothing drops, it stays armed (`_presentBodyWeaponDisarm`). |
 
 Engine API (`gltf_loader.js`): `parsed.weaponDecl`, `getDeclaredWeaponSegment(slot)`, `getDeclaredWeaponSegmentWorld(slot)`,

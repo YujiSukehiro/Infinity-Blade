@@ -169,3 +169,27 @@ test("the starter weapon (wpn_01, Ship's Cutlass) is sized to the hero body's an
   const tipY = Math.max(...W.meshes.flatMap((m) => m.primitives.map((pr) => pr.boundsMax?.[1] ?? pr.maxY ?? -Infinity)), W.boundsMax?.[1] ?? -Infinity);
   assert.ok(Math.abs(tipY - gripToTip) < 0.08, `wpn_01 reaches ${tipY.toFixed(3)} m from the grip, the hero's clips swing ${gripToTip.toFixed(3)} m`);
 });
+
+test("the hero's shield item sits on the body's declared shield plane (the forearm pose its clips were made around)", () => {
+  const P = readGlb(HERO_CAST_BODY.modelPath);
+  const sh = P.weaponDecl?.shield;
+  assert.ok(sh, 'hero body declares a shield plane (asset.extras.weapons.shield)');
+  const body = new GLTFInstance(P);
+  body.attachEquipment('shield', new GLTFInstance(readGlb('assets/models/equipment/shd_01.glb')));
+  body.updateMatrices();
+  const att = body.attachments.get('shield');
+  assert.ok(att.gripMatrix, 'shield item gets the declared placement');
+  // the item's +Z (its face) in the forearm bone's frame equals the declared outward normal
+  const mount = P.nodes[att.boneNodeIndex];
+  const r = mount.parent === sh.boneNode ? mount.rotation : [0, 0, 0, 1];
+  const g = att.gripQuaternion;
+  const rot = (q, v) => { const [x, y, z, w] = q; const ix = w * v[0] + y * v[2] - z * v[1], iy = w * v[1] + z * v[0] - x * v[2], iz = w * v[2] + x * v[1] - y * v[0], iw = -x * v[0] - y * v[1] - z * v[2];
+    return [ix * w + iw * -x + iy * -z - iz * -y, iy * w + iw * -y + iz * -x - ix * -z, iz * w + iw * -z + ix * -y - iy * -x]; };
+  const face = rot(r, rot(g, [0, 0, 1]));
+  const dot = face[0] * sh.normal[0] + face[1] * sh.normal[1] + face[2] * sh.normal[2];
+  assert.ok(dot > 0.999, `shield face along the declared normal (dot ${dot.toFixed(4)})`);
+  // stowed on the back (a mount that is not the forearm) keeps the old placement
+  const chest = P.nodes.findIndex((n) => n.name === 'ChestMount' || n.name === 'spine_03');
+  body.attachEquipment('shield', new GLTFInstance(readGlb('assets/models/equipment/shd_01.glb')), chest);
+  assert.equal(body.attachments.get('shield').gripMatrix, null);
+});

@@ -152,7 +152,40 @@ def weapon_declaration(js, weapons_json: Path | None, spec_length: float | None,
     if not segs:
         return {}
     disarm = disarm or ("stagger" if mesh == "baked" else "drop")
-    return {"version": 1, "mesh": mesh, "disarm": disarm, "source": source, "segments": segs}
+    out = {"version": 1, "mesh": mesh, "disarm": disarm, "source": source, "segments": segs}
+    shield = shield_declaration(weapons_json, names) if weapons_json else None
+    if shield:
+        out["shield"] = shield
+    return out
+
+
+def shield_declaration(weapons_json: Path, names: dict) -> dict | None:
+    """The shield plane the clips were animated with, from the forge's `kind: "shield"` plate capsules (points on the
+    shield face, rigid to one forearm bone): centre = mean of the plates, normal = the plates' least-spread axis turned
+    away from the bone's axis (the face looks outward), up = the bone's +Y (toward the hand) projected onto the plane,
+    width / height = the plates' spread across / along it. Null when the file has no shield plates."""
+    import numpy as np  # noqa: PLC0415
+    caps = [c for c in json.loads(weapons_json.read_text()).get("capsules", []) if c.get("kind") == "shield"]
+    bones = {c.get("bone") for c in caps}
+    if len(caps) < 3 or len(bones) != 1 or next(iter(bones)) not in names:
+        return None
+    pts = np.array([c["p0"] for c in caps] + [c["p1"] for c in caps], dtype=np.float64)
+    ctr = pts.mean(axis=0)
+    _, _, vt = np.linalg.svd(pts - ctr)
+    n = vt[2] / np.linalg.norm(vt[2])
+    off = ctr.copy()
+    off[1] = 0.0  # the bone's axis is its +Y: the face looks away from it
+    if float(n @ off) < 0:
+        n = -n
+    up = np.array([0.0, 1.0, 0.0]) - n * n[1]
+    if np.linalg.norm(up) < 1e-3:
+        return None
+    up /= np.linalg.norm(up)
+    across = np.cross(up, n)
+    rad = max(float(c.get("radius", 0.02)) for c in caps)
+    return {"bone": next(iter(bones)), "center": [round(float(x), 5) for x in ctr], "normal": [round(float(x), 5) for x in n],
+            "up": [round(float(x), 5) for x in up],
+            "width": round(float(np.ptp((pts - ctr) @ across)) + 2 * rad, 4), "height": round(float(np.ptp((pts - ctr) @ up)) + 2 * rad, 4)}
 
 
 def inject_extras(glb: Path, extras: dict) -> None:
