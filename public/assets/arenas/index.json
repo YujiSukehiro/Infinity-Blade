@@ -839,6 +839,7 @@
   "shingle": {
    "name": "The Shingle",
    "nodes": [
+    "NODE_00",
     "NODE_01"
    ],
    "bytes": 4034176,
@@ -1034,6 +1035,7 @@
  },
  "nodes": {
   "ARENA_DRY_DOCK": "dry_dock",
+  "NODE_00": "shingle",
   "NODE_01": "shingle",
   "NODE_02": "causeway",
   "NODE_04": "figurehead_yard",

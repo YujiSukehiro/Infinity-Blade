@@ -8613,6 +8613,102 @@
           "foeAnim": "Death_Collapse"
         }
       ]
+    },
+    "SCENE_02C_HER_BELL": {
+      "id": "SCENE_02C_HER_BELL",
+      "nodeId": "NODE_08",
+      "titleCard": null,
+      "chapterTitle": "HER BELL",
+      "chapterSubtitle": "THE GALLERY OF BELLS",
+      "musicTrack": "track_05",
+      "usesPlayerEquippedGear": true,
+      "skippable": true,
+      "beats": [
+        {
+          "kind": "action",
+          "anim": null,
+          "durationSec": 7,
+          "eyeFrom": [
+            2.4,
+            1.9,
+            3.5500000000000003
+          ],
+          "eyeTo": [
+            1.6,
+            1.8,
+            2.85
+          ],
+          "lookAt": [
+            0,
+            1.6,
+            -2.5999999999999996
+          ],
+          "fov": 46,
+          "heroPos": [
+            0,
+            0,
+            0.85
+          ],
+          "heroAnim": null,
+          "foeAnim": null
+        },
+        {
+          "kind": "action",
+          "anim": null,
+          "durationSec": 6,
+          "eyeFrom": [
+            -1.3,
+            1.5,
+            1.75
+          ],
+          "eyeTo": [
+            -0.8,
+            1.55,
+            1.45
+          ],
+          "lookAt": [
+            0,
+            1.5,
+            -1.2
+          ],
+          "fov": 38,
+          "heroPos": [
+            0,
+            0,
+            0.85
+          ],
+          "heroAnim": null,
+          "foeAnim": null
+        },
+        {
+          "kind": "action",
+          "anim": null,
+          "durationSec": 6,
+          "eyeFrom": [
+            0.9,
+            1.3,
+            2.05
+          ],
+          "eyeTo": [
+            0.5,
+            1.45,
+            1.75
+          ],
+          "lookAt": [
+            0,
+            1.7,
+            -3.2
+          ],
+          "fov": 42,
+          "heroPos": [
+            0,
+            0,
+            0.85
+          ],
+          "heroAnim": null,
+          "foeAnim": null
+        }
+      ]
     }
   }
 }

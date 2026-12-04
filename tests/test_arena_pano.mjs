@@ -55,7 +55,9 @@ test('1. index.json maps real climb nodes to arenas whose runtime files are on d
     assert.deepEqual(extra, [], `${id}: nothing but runtime files`);
   }
   // nodes with no arena keep their GLB
-  assert.equal(resolvePanoArenaId(INDEX, 'NODE_00'), null);
+  assert.equal(resolvePanoArenaId(INDEX, 'NODE_03A'), null);
+  // the prologue duel (NODE_00) is staged on the Shingle, like NODE_01 (bible: the Reeve's fight on the beach)
+  assert.equal(resolvePanoArenaId(INDEX, 'NODE_00'), 'shingle');
   assert.equal(resolvePanoArenaId(null, 'NODE_01'), null);
   assert.equal(resolvePanoArenaId({ nodes: { NODE_01: 'ghost' }, arenas: {} }, 'NODE_01'), null);
 });

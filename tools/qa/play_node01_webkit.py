@@ -34,7 +34,7 @@ UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.
       "Version/18.0 Mobile/15E148 Safari/604.1")
 ARROWS = {"→": (1, 0), "↗": (1, -1), "↑": (0, -1), "↖": (-1, -1), "←": (-1, 0), "↙": (-1, 1), "↓": (0, 1), "↘": (1, 1)}
 # buttons a player presses to move the story on, in order of preference
-ADVANCE = ["CONTINUE", "SAVE & NEXT EBB", "NEXT EBB", "BEGIN", "RISE", "ENTER", "OK", "CLOSE", "DONE", "TAP TO CONTINUE", "RESTART BATTLE"]
+ADVANCE = ["CONTINUE", "SAVE & NEXT EBB", "NEXT EBB", "BEGIN", "RISE", "ENTER", "OK", "CLOSE", "DONE", "TAP TO CONTINUE", "RESTART BATTLE", "< RETURN", "RETURN"]
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -67,7 +67,14 @@ SNAP_JS = r"""() => {
     // wind-up timing a player reads off the foe's body; only used to choose *when* to answer the on-screen prompt
     swing: f && f.currentSwing ? { id: f.chainIndex + ':' + (f.currentSwing.moveName || ''), windup: +(f.currentSwing.scaledWindupSec || 0.55).toFixed(3),
       elapsed: +(f.swingElapsedSec || 0).toFixed(3), lead: +(f.currentSwing.lateWindupParryLeadSec || 0.38).toFixed(3) } : null,
-    cutBeat: (document.body.innerText.match(/BEAT (\d+) \/ (\d+)/) || []).slice(1).map(Number) };
+    cutBeat: (document.body.innerText.match(/BEAT (\d+) \/ (\d+)/) || []).slice(1).map(Number),
+    cine: (() => { const cp = g && g.ui && g.ui.cutscenePlayer; if (!cp || !cp.activeScene) return null; const v = cp._videoEl; const au = cp.audio;
+      return { id: cp.activeScene.id || null, video: v ? (v.currentSrc || v.src || '').split('/').slice(-1)[0] : null,
+        videoT: v ? +v.currentTime.toFixed(2) : null, videoDur: v && isFinite(v.duration) ? +v.duration.toFixed(2) : null, videoPaused: v ? v.paused : null,
+        videoErr: Boolean(cp._videoErrored), nativeAudio: Boolean(cp._nativeAudioActive),
+        masterPlaying: au && au.isSceneMasterPlaying ? Boolean(au.isSceneMasterPlaying()) : null,
+        masterPos: au && au.getSceneMasterPositionSec ? +(+au.getSceneMasterPositionSec() || 0).toFixed(2) : null,
+        ctx: au && au.ctx ? au.ctx.state : null }; })() };
 }"""
 
 FRAMES_JS = """(ms) => new Promise((res) => { const t = []; let last = performance.now(); const end = last + ms;
@@ -90,6 +97,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=ROOT / "build" / "previews" / "playable")
     ap.add_argument("--max-min", type=float, default=12.0)
     ap.add_argument("--watch-first-cutscene-sec", type=float, default=12.0)
+    ap.add_argument("--watch-cutscene-sec", type=float, default=4.0, help="watch later cutscenes this long (media check) before Skip")
     ap.add_argument("--query", default="fresh=1")
     ap.add_argument("--until", choices=("node01", "node02"), default="node02")
     ap.add_argument("--seed", type=int, default=7)
@@ -175,7 +183,7 @@ def main() -> int:
 
             last_phase, fight, cut_seen, cut_started = None, None, 0, None
             last_attack, acted_prompt, prompt_since = 0.0, None, 0.0
-            node01_won, goal = False, None
+            node01_won, goal, won_nodes = False, None, set()
             deadline = t0 + a.max_min * 60
             idle_since = time.time()
             while time.time() < deadline:
@@ -191,6 +199,8 @@ def main() -> int:
                         fight["parryRate"] = round(parries / max(1, fight["parrySwipes"]), 2)
                         rep["fights"].append(fight)
                         log(f"fight over at {fight['node']}", won=fight["won"], parries=parries, parrySwipes=fight["parrySwipes"], hits=ev.get("PLAYER_HIT", 0))
+                        if fight["won"]:
+                            won_nodes.add(fight["node"])
                         if fight["node"] == "NODE_01" and fight["won"]:
                             node01_won = True
                             if a.until == "node01":
@@ -214,12 +224,17 @@ def main() -> int:
                     break
                 if ph == "CUTSCENE":
                     beat = snap["cutBeat"]
-                    if cut_seen == 1 and time.time() - cut_started < a.watch_first_cutscene_sec:
-                        if beat and (not rep["cutscenes"] or rep["cutscenes"][-1].get("beat") != beat):
-                            rep["cutscenes"].append({"n": cut_seen, "node": node, "beat": beat, "t": round(time.time() - t0, 1)})
+                    watch = a.watch_first_cutscene_sec if cut_seen == 1 else a.watch_cutscene_sec
+                    if time.time() - cut_started < watch:
+                        last = rep["cutscenes"][-1] if rep["cutscenes"] else {}
+                        if (beat and last.get("beat") != beat) or (snap["cine"] and last.get("n") == cut_seen and (snap["cine"] or {}).get("id") != (last.get("cine") or {}).get("id")) or last.get("n") != cut_seen:
+                            rep["cutscenes"].append({"n": cut_seen, "node": node, "beat": beat, "cine": snap["cine"], "t": round(time.time() - t0, 1)})
+                        else:
+                            last["cine"] = snap["cine"]
                         pg.wait_for_timeout(250)
                         continue
-                    rep["cutscenes"].append({"n": cut_seen, "node": node, "beat": beat, "skipped": True, "t": round(time.time() - t0, 1)})
+                    rep["cutscenes"].append({"n": cut_seen, "node": node, "beat": beat, "cine": snap["cine"], "skipped": True, "t": round(time.time() - t0, 1)})
+                    log("skip cutscene", scene=(snap["cine"] or {}).get("id"), media=snap["cine"])
                     if not click_text(snap, "SKIP"):
                         tap(466, 215)
                     pg.wait_for_timeout(900)
@@ -272,10 +287,13 @@ def main() -> int:
                 if ph == "EXPLORATION":
                     # engage the node's fight: tap the foe marker (its label carries the level), else any route forward
                     lvl = [bt for bt in snap["buttons"] if "LVL" in bt["t"].upper() and not bt["t"].lstrip().startswith("$")]
-                    marker = pg.evaluate("() => { const e = [...document.querySelectorAll('div, span, button')].find((x) => /\\u2022 LVL \\d+/.test(x.textContent || '') && !/^\\s*\\$/.test(x.textContent || '') && x.children.length < 3 && x.getBoundingClientRect().width > 0 && x.getBoundingClientRect().width < 400); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, e.textContent.trim().slice(0, 60)]; }")
+                    marker = pg.evaluate("() => { const e = [...document.querySelectorAll('div, span, button')].find((x) => /\\u2022 LVL \\d+/.test(x.textContent || '') && !/^\\s*\\$/.test(x.textContent || '') && !/^\\s*\\$/.test((x.closest('button, .eb-btn, [role=button]') || {}).textContent || '') && !/^\\s*\\u2022/.test(x.textContent || '') && x.children.length < 3 && x.getBoundingClientRect().width > 0 && x.getBoundingClientRect().width < 400); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, e.textContent.trim().slice(0, 60)]; }")
                     if time.time() - idle_since > 4:
                         route = [bt for bt in snap["buttons"] if "ROUTE" in bt["t"].upper()]
-                        if marker:
+                        if route and node in won_nodes:
+                            log("tap route", label=route[0]["t"])
+                            tap(route[0]["x"], route[0]["y"])
+                        elif marker:
                             log("tap foe marker", label=marker[2])
                             tap(marker[0], marker[1])
                         elif lvl:
