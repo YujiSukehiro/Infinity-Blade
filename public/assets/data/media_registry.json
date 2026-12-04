@@ -240,31 +240,33 @@
     "file": "assets/video/cutscenes/SCENE_01B_BOARDING.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_01B_BOARDING.m4a",
     "nativeAudio": true,
-    "durationSec": 15.375
+    "durationSec": 24.9167
    },
    "shots": [
     {
-     "durationSec": 3,
+     "durationSec": 5.0,
      "subtitle": {
       "e": ""
      }
     },
     {
-     "durationSec": 3.875,
+     "durationSec": 6.0,
      "subtitle": {
       "s": "Shingle Reeve",
-      "e": "Wreck-taker! Over the rail!"
+      "e": "Wreck-taker!",
+      "c": "Brask grep!"
      }
     },
     {
-     "durationSec": 3.75,
+     "durationSec": 6.0,
      "subtitle": {
       "s": "Shingle Reeve",
-      "e": "The sea collects its debt."
+      "e": "The sea collects its debt.",
+      "c": "Esk harr korr."
      }
     },
     {
-     "durationSec": 4.75,
+     "durationSec": 7.9167,
      "subtitle": {
       "s": "Mate",
       "e": "Pilot... keep the roll!"
@@ -298,7 +300,7 @@
      {
       "kind": "action",
       "anim": "Renn_ShovedAcrossTiltingDeck",
-      "durationSec": 1.2,
+      "durationSec": 5.0,
       "eyeFrom": [
        -1.45,
        1.28,
@@ -322,7 +324,7 @@
       "kind": "action",
       "anim": "Reeve_HookPilotOverSide",
       "vfx": "hook_chain_spark",
-      "durationSec": 1.2,
+      "durationSec": 6.0,
       "eyeFrom": [
        1.18,
        1.22,
@@ -363,14 +365,44 @@
       ],
       "fov": 34,
       "heroAnim": "Death_Collapse",
-      "foeAnim": "talk_explain"
+      "foeAnim": "talk_explain",
+      "durationSec": 6.0
      },
      {
       "kind": "fade_black",
-      "durationSec": 1
+      "durationSec": 7.9167
      }
     ]
-   }
+   },
+   "cuts": [
+    5.0,
+    6.0,
+    6.0,
+    7.9167
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 5.0,
+     "s": "Shingle Reeve",
+     "e": "Wreck-taker!",
+     "c": "Brask grep!"
+    },
+    {
+     "atSec": 11.0,
+     "s": "Shingle Reeve",
+     "e": "The sea collects its debt.",
+     "c": "Esk harr korr."
+    },
+    {
+     "atSec": 17.0,
+     "s": "Mate",
+     "e": "Pilot... keep the roll!"
+    }
+   ]
   },
   "SCENE_02_FIRST_EBB": {
    "id": "SCENE_02_FIRST_EBB",
@@ -382,23 +414,23 @@
     "file": "assets/video/cutscenes/SCENE_02_FIRST_EBB.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_02_FIRST_EBB.m4a",
     "nativeAudio": true,
-    "durationSec": 9
+    "durationSec": 19.0
    },
    "shots": [
     {
-     "durationSec": 2.25,
+     "durationSec": 6.0,
      "subtitle": {
       "e": ""
      }
     },
     {
-     "durationSec": 2.25,
+     "durationSec": 6.0,
      "subtitle": {
       "e": ""
      }
     },
     {
-     "durationSec": 4.5,
+     "durationSec": 7.0,
      "subtitle": {
       "s": "Renn",
       "e": "Two hundred and twelve. Start again."
@@ -431,7 +463,7 @@
     "beats": [
      {
       "kind": "camera_orbit",
-      "durationSec": 1.7,
+      "durationSec": 6.0,
       "from": [
        -1.85,
        1.38,
@@ -469,7 +501,7 @@
      {
       "kind": "action",
       "anim": "Renn_ReadMusterRollAndStand",
-      "durationSec": 1.4,
+      "durationSec": 6.0,
       "eyeFrom": [
        0.82,
        1.52,
@@ -520,10 +552,27 @@
        1.8
       ],
       "heroAnim": "skill_sovereign_wrath",
-      "foeAnim": null
+      "foeAnim": null,
+      "durationSec": 7.0
      }
     ]
-   }
+   },
+   "cuts": [
+    6.0,
+    6.0,
+    7.0
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 12.0,
+     "s": "Renn",
+     "e": "Two hundred and twelve. Start again."
+    }
+   ]
   },
   "SCENE_03_THE_FLOOD": {
    "id": "SCENE_03_THE_FLOOD",
@@ -535,9 +584,28 @@
     "file": "assets/video/cutscenes/SCENE_03_THE_FLOOD.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_03_THE_FLOOD.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 18.0
    },
-   "shots": null,
+   "shots": [
+    {
+     "durationSec": 5.0,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 7.0,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 6.0,
+     "subtitle": {
+      "e": ""
+     }
+    }
+   ],
    "cantBeatIndex": null,
    "audioTransition": {
     "headFadeSec": 0.22,
@@ -564,8 +632,31 @@
     "beats": [
      {
       "kind": "action",
+      "anim": "TideBell_TollsOnTheStack",
+      "durationSec": 5.0,
+      "eyeFrom": [
+       0.0,
+       1.62,
+       2.6
+      ],
+      "eyeTo": [
+       0.0,
+       1.9,
+       3.35
+      ],
+      "lookAt": [
+       0.0,
+       2.4,
+       -3.0
+      ],
+      "fov": 44,
+      "heroAnim": "idle_marshal_stand",
+      "foeAnim": null
+     },
+     {
+      "kind": "action",
       "anim": "Renn_OvertakenByFloodOnStair",
-      "durationSec": 2.6,
+      "durationSec": 7.0,
       "eyeFrom": [
        1.38,
        1.06,
@@ -586,11 +677,41 @@
       "foeAnim": "Combo_Finish_Heavy"
      },
      {
-      "kind": "fade_black",
-      "durationSec": 0.9
+      "kind": "action",
+      "anim": "Renn_WakesAtTideLine_SecondNameDried",
+      "durationSec": 6.0,
+      "eyeFrom": [
+       0.92,
+       0.72,
+       1.62
+      ],
+      "eyeTo": [
+       0.62,
+       0.62,
+       1.22
+      ],
+      "lookAt": [
+       0.0,
+       0.32,
+       0.62
+      ],
+      "fov": 36,
+      "heroAnim": "idle_marshal_stand",
+      "foeAnim": null
      }
     ]
-   }
+   },
+   "cuts": [
+    5.0,
+    7.0,
+    6.0
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    }
+   ]
   },
   "SCENE_04A_LANTERN_FIRST": {
    "id": "SCENE_04A_LANTERN_FIRST",
@@ -602,10 +723,40 @@
     "file": "assets/video/cutscenes/SCENE_04A_LANTERN_FIRST.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_04A_LANTERN_FIRST.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 31.0
    },
-   "shots": null,
-   "cantBeatIndex": null,
+   "shots": [
+    {
+     "durationSec": 7.0,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 12.0,
+     "subtitle": {
+      "s": "Keeper",
+      "e": "Come in, drowned one. Have you counted right?",
+      "c": "Ve, drenn. Thu tal hael?"
+     }
+    },
+    {
+     "durationSec": 5.0,
+     "subtitle": {
+      "s": "Renn",
+      "e": "I steered by you. Now I'm steering at you."
+     }
+    },
+    {
+     "durationSec": 7.0,
+     "subtitle": {
+      "s": "Keeper",
+      "e": "The sea was always going to have them. I only choose where. Eyes to the light!",
+      "c": "Harr grep kesh-en. Mi tal skar. Orn lum!"
+     }
+    }
+   ],
+   "cantBeatIndex": 1,
    "audioTransition": {
     "headFadeSec": 0.22,
     "tailFadeSec": 0.28,
@@ -624,15 +775,48 @@
     "nodeId": "NODE_11",
     "titleCard": null,
     "chapterTitle": "THE LANTERN",
-    "chapterSubtitle": "THE WATCH ROOM — SABETH MARL, KEEPER OF THE FALSE LIGHT",
+    "chapterSubtitle": "SABETH MARL, KEEPER OF THE FALSE LIGHT",
     "musicTrack": "track_11",
     "usesPlayerEquippedGear": true,
     "skippable": true,
     "beats": [
      {
+      "kind": "action",
+      "anim": "Keeper_TrimWickBackTurned",
+      "durationSec": 7.0,
+      "eyeFrom": [
+       -1.888,
+       0.864,
+       8.12
+      ],
+      "eyeTo": [
+       -1.408,
+       0.992,
+       7.16
+      ],
+      "lookAt": [
+       0,
+       1.82,
+       -4.6
+      ],
+      "fov": 46,
+      "heroAnim": "idle_marshal_stand",
+      "foeAnim": "idle_marshal_stand",
+      "heroPos": [
+       -0.45,
+       0,
+       1.8
+      ],
+      "foePos": [
+       0,
+       0.95,
+       -4.85
+      ]
+     },
+     {
       "kind": "dialogue",
       "voiceLineId": "vo_08_keeper_youre_early",
-      "anim": "Keeper_TrimWickBackTurned",
+      "anim": "Keeper_TurnFromTheWick",
       "eyeFrom": [
        -1.18,
        1.16,
@@ -660,7 +844,8 @@
        -4.85
       ],
       "heroAnim": "idle_marshal_stand",
-      "foeAnim": "skill_sovereign_wrath"
+      "foeAnim": "skill_sovereign_wrath",
+      "durationSec": 12.0
      },
      {
       "kind": "dialogue",
@@ -693,7 +878,8 @@
        -3.2
       ],
       "heroAnim": "Draw_Unsheathe",
-      "foeAnim": "idle_marshal_stand"
+      "foeAnim": "idle_marshal_stand",
+      "durationSec": 5.0
      },
      {
       "kind": "dialogue",
@@ -726,10 +912,47 @@
        -1.2
       ],
       "heroAnim": "Idle_Combat",
-      "foeAnim": "Equip_Weapon_Flourish"
+      "foeAnim": "Equip_Weapon_Flourish",
+      "durationSec": 7.0
      }
     ]
-   }
+   },
+   "cuts": [
+    7.0,
+    6.0,
+    6.0,
+    5.0,
+    7.0
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 7.0,
+     "s": "Keeper",
+     "e": "Come in, drowned one. Have you counted right?",
+     "c": "Ve, drenn. Thu tal hael?"
+    },
+    {
+     "atSec": 13.0,
+     "s": "Keeper",
+     "e": "You're early. The sea usually takes longer to send the bill.",
+     "c": "Ve thu na-thol. Harr esk korr na-ve."
+    },
+    {
+     "atSec": 19.0,
+     "s": "Renn",
+     "e": "I steered by you. Now I'm steering at you."
+    },
+    {
+     "atSec": 24.0,
+     "s": "Keeper",
+     "e": "The sea was always going to have them. I only choose where. Eyes to the light!",
+     "c": "Harr grep kesh-en. Mi tal skar. Orn lum!"
+    }
+   ]
   },
   "SCENE_04B_LANTERN_NEW_KEEPER": {
    "id": "SCENE_04B_LANTERN_NEW_KEEPER",
@@ -741,10 +964,31 @@
     "file": "assets/video/cutscenes/SCENE_04B_LANTERN_NEW_KEEPER.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_04B_LANTERN_NEW_KEEPER.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 18.9167
    },
-   "shots": null,
-   "cantBeatIndex": null,
+   "shots": [
+    {
+     "durationSec": 5.9,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 4.6,
+     "subtitle": {
+      "s": "Renn",
+      "e": "Marl is dead. I put her down myself."
+     }
+    },
+    {
+     "durationSec": 8.4167,
+     "subtitle": {
+      "s": "Renn",
+      "e": "Marl is dead. I put her down myself."
+     }
+    }
+   ],
+   "cantBeatIndex": 2,
    "audioTransition": {
     "headFadeSec": 0.22,
     "tailFadeSec": 0.28,
@@ -763,11 +1007,34 @@
     "nodeId": "NODE_11",
     "titleCard": null,
     "chapterTitle": "A DIFFERENT KEEPER",
-    "chapterSubtitle": "THE LANTERN — THE MANTLE HAS PASSED",
+    "chapterSubtitle": "THE MANTLE HAS PASSED",
     "musicTrack": "track_11",
     "usesPlayerEquippedGear": true,
     "skippable": true,
     "beats": [
+     {
+      "kind": "action",
+      "anim": "Renn_ClimbIntoLanternRoom_NewKeeperAtTheWick",
+      "durationSec": 5.9,
+      "eyeFrom": [
+       1.216,
+       1.644,
+       -2.03
+      ],
+      "eyeTo": [
+       0.896,
+       1.58,
+       -1.39
+      ],
+      "lookAt": [
+       0,
+       1.48,
+       0.85
+      ],
+      "fov": 39,
+      "heroAnim": "idle_marshal_stand",
+      "foeAnim": "idle_marshal_stand"
+     },
      {
       "kind": "dialogue",
       "voiceLineId": "vo_11_renn_marl_is_dead",
@@ -789,7 +1056,8 @@
       ],
       "fov": 35,
       "heroAnim": "Stepback_Retreat",
-      "foeAnim": "idle_marshal_stand"
+      "foeAnim": "idle_marshal_stand",
+      "durationSec": 4.6
      },
      {
       "kind": "dialogue",
@@ -812,10 +1080,33 @@
       ],
       "fov": 36,
       "heroAnim": "Idle_Combat",
-      "foeAnim": "skill_sovereign_wrath"
+      "foeAnim": "skill_sovereign_wrath",
+      "durationSec": 8.4167
      }
     ]
-   }
+   },
+   "cuts": [
+    6.0,
+    5.0,
+    7.9167
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 5.9,
+     "s": "Renn",
+     "e": "Marl is dead. I put her down myself."
+    },
+    {
+     "atSec": 11.0,
+     "s": "Keeper",
+     "e": "Marl's dead. The Light isn't. What did you think you were killing? A keeper. There is always another keeper.",
+     "c": "Marl dreth. Lum na-dreth. Thu sket lum? Na, thu sket varn. Varn ve, varn ve."
+    }
+   ]
   },
   "SCENE_04C_BLEACHED": {
    "id": "SCENE_04C_BLEACHED",
@@ -827,10 +1118,25 @@
     "file": "assets/video/cutscenes/SCENE_04C_BLEACHED.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_04C_BLEACHED.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 19.9167
    },
-   "shots": null,
-   "cantBeatIndex": null,
+   "shots": [
+    {
+     "durationSec": 2.5,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 17.4167,
+     "subtitle": {
+      "s": "Keeper",
+      "e": "Not one ship I didn't weep for. Not one I'd give back.",
+      "c": "Na-esk mi kesh. Dreth, drenn."
+     }
+    }
+   ],
+   "cantBeatIndex": 1,
    "audioTransition": {
     "headFadeSec": 0.22,
     "tailFadeSec": 0.28,
@@ -857,7 +1163,7 @@
      {
       "kind": "action",
       "anim": "Keeper_TurnBullseyeBleachPilot",
-      "durationSec": 2.3,
+      "durationSec": 2.5,
       "eyeFrom": [
        1.55,
        1.26,
@@ -898,14 +1204,38 @@
       ],
       "fov": 35,
       "heroAnim": "Death_Collapse",
-      "foeAnim": "talk_explain"
-     },
-     {
-      "kind": "fade_black",
-      "durationSec": 1
+      "foeAnim": "talk_explain",
+      "durationSec": 17.4167
      }
     ]
-   }
+   },
+   "cuts": [
+    7.9167,
+    6.0,
+    6.0
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 2.5,
+     "s": "Keeper",
+     "e": "Not one ship I didn't weep for. Not one I'd give back.",
+     "c": "Na-esk mi kesh. Dreth, drenn."
+    },
+    {
+     "atSec": 7.9167,
+     "e": ""
+    },
+    {
+     "atSec": 14.4167,
+     "s": "Keeper",
+     "e": "Down you go — the ebb will hand you up again.",
+     "c": "Vask grep thu, thol esk thu."
+    }
+   ]
   },
   "SCENE_05_THE_LENS": {
    "id": "SCENE_05_THE_LENS",
@@ -917,10 +1247,31 @@
     "file": "assets/video/cutscenes/SCENE_05_THE_LENS.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_05_THE_LENS.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 20.9167
    },
-   "shots": null,
-   "cantBeatIndex": null,
+   "shots": [
+    {
+     "durationSec": 6.0,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 7.9167,
+     "subtitle": {
+      "s": "Keeper",
+      "e": "It'll want trimming by morning. Somebody will. Tend it, or break it.",
+      "c": "Lum korr varn. Varn dreth, varn ve. Grep lum... na-grep lum."
+     }
+    },
+    {
+     "durationSec": 7.0,
+     "subtitle": {
+      "e": ""
+     }
+    }
+   ],
+   "cantBeatIndex": 1,
    "audioTransition": {
     "headFadeSec": 0.22,
     "tailFadeSec": 0.22,
@@ -939,7 +1290,7 @@
     "nodeId": "NODE_11",
     "titleCard": null,
     "chapterTitle": "THE LENS",
-    "chapterSubtitle": "THE LIGHT DIMS AND WAITS — TEND OR BREAK",
+    "chapterSubtitle": "TEND OR BREAK",
     "musicTrack": "track_11",
     "usesPlayerEquippedGear": true,
     "skippable": false,
@@ -947,7 +1298,7 @@
      {
       "kind": "action",
       "anim": "Keeper_FallsLensCrownRollsFree",
-      "durationSec": 2,
+      "durationSec": 6.0,
       "eyeFrom": [
        1.45,
        1.34,
@@ -988,7 +1339,8 @@
       ],
       "fov": 40,
       "heroAnim": "Dizzy_Stun_Open",
-      "foeAnim": "talk_explain"
+      "foeAnim": "talk_explain",
+      "durationSec": 7.9167
      },
      {
       "kind": "diegetic_3d_choice",
@@ -1016,7 +1368,28 @@
       ]
      }
     ]
-   }
+   },
+   "cuts": [
+    6.0,
+    7.9167,
+    7.0
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 6.0,
+     "s": "Keeper",
+     "e": "It'll want trimming by morning. Somebody will. Tend it, or break it.",
+     "c": "Lum korr varn. Varn dreth, varn ve. Grep lum... na-grep lum."
+    },
+    {
+     "atSec": 13.9167,
+     "e": ""
+    }
+   ]
   },
   "SCENE_05A_ENDING_TEND": {
    "id": "SCENE_05A_ENDING_TEND",
@@ -1028,10 +1401,31 @@
     "file": "assets/video/cutscenes/SCENE_05A_ENDING_TEND.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_05A_ENDING_TEND.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 27.9167
    },
-   "shots": null,
-   "cantBeatIndex": null,
+   "shots": [
+    {
+     "durationSec": 1.5,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 18.5,
+     "subtitle": {
+      "s": "Keeper",
+      "e": "False light, true light: light. Lift the crown.",
+      "c": "Lum valm, lum hael, lum. Grep orn-dol."
+     }
+    },
+    {
+     "durationSec": 7.9167,
+     "subtitle": {
+      "e": ""
+     }
+    }
+   ],
+   "cantBeatIndex": 1,
    "audioTransition": {
     "headFadeSec": 0.22,
     "tailFadeSec": 0.28,
@@ -1059,7 +1453,7 @@
      {
       "kind": "action",
       "anim": "Renn_LiftLensCrown",
-      "durationSec": 2.8,
+      "durationSec": 1.5,
       "eyeFrom": [
        0.88,
        1.36,
@@ -1100,14 +1494,72 @@
       ],
       "fov": 43,
       "heroAnim": "talk_nod_listen",
-      "foeAnim": "talk_explain"
+      "foeAnim": "talk_explain",
+      "durationSec": 18.5
+     },
+     {
+      "kind": "action",
+      "anim": "Dawn_StackLit_ShipTurnsTowardIt",
+      "durationSec": 7.9167,
+      "eyeFrom": [
+       -1.04,
+       1.484,
+       3.68
+      ],
+      "eyeTo": [
+       -0.56,
+       2.492,
+       6.24
+      ],
+      "lookAt": [
+       0,
+       1.48,
+       -1.2
+      ],
+      "fov": 47,
+      "heroAnim": "idle_marshal_stand",
+      "foeAnim": null
      },
      {
       "kind": "roll_credits",
       "endingCode": "ENDING_TEND"
      }
     ]
-   }
+   },
+   "cuts": [
+    6.0,
+    7.0,
+    7.0,
+    7.9167
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 1.5,
+     "s": "Keeper",
+     "e": "False light, true light: light. Lift the crown.",
+     "c": "Lum valm, lum hael, lum. Grep orn-dol."
+    },
+    {
+     "atSec": 6.0,
+     "s": "Keeper",
+     "e": "There — a ship is already altering course toward you.",
+     "c": "Kesh ve harr."
+    },
+    {
+     "atSec": 13.0,
+     "s": "Keeper",
+     "e": "Count them as they come, Keeper. You won't need the names any more.",
+     "c": "Tal thu kesh-en, varn. Na-nem thu."
+    },
+    {
+     "atSec": 20.0,
+     "e": ""
+    }
+   ]
   },
   "SCENE_05B_BREAK_PHASE_2": {
    "id": "SCENE_05B_BREAK_PHASE_2",
@@ -1119,10 +1571,32 @@
     "file": "assets/video/cutscenes/SCENE_05B_BREAK_PHASE_2.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_05B_BREAK_PHASE_2.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 17.0
    },
-   "shots": null,
-   "cantBeatIndex": null,
+   "shots": [
+    {
+     "durationSec": 3.0,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 8.0,
+     "subtitle": {
+      "s": "Renn",
+      "e": "It's warm. Of course it's warm."
+     }
+    },
+    {
+     "durationSec": 6.0,
+     "subtitle": {
+      "s": "Keeper",
+      "e": "Hands off the Light! Back to the sea, drowned one!",
+      "c": "Na-grep lum! Esk harr, drenn!"
+     }
+    }
+   ],
+   "cantBeatIndex": 2,
    "audioTransition": {
     "headFadeSec": 0.22,
     "tailFadeSec": 0.26,
@@ -1149,7 +1623,7 @@
      {
       "kind": "action",
       "anim": "Renn_TurnBladeOnTheLens",
-      "durationSec": 1.3,
+      "durationSec": 3.0,
       "eyeFrom": [
        -1.05,
        0.96,
@@ -1190,7 +1664,8 @@
       ],
       "fov": 36,
       "heroAnim": "Equip_Weapon_Flourish",
-      "foeAnim": "Idle_Combat"
+      "foeAnim": "Idle_Combat",
+      "durationSec": 8.0
      },
      {
       "kind": "dialogue",
@@ -1213,10 +1688,37 @@
       ],
       "fov": 34,
       "heroAnim": "Idle_Combat",
-      "foeAnim": "Keeper_Lens_Flurry"
+      "foeAnim": "Keeper_Lens_Flurry",
+      "durationSec": 6.0
      }
     ]
-   }
+   },
+   "cuts": [
+    6.0,
+    5.0,
+    6.0
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 3.0,
+     "s": "Renn",
+     "e": "It's warm. Of course it's warm."
+    },
+    {
+     "atSec": 6.0,
+     "e": ""
+    },
+    {
+     "atSec": 11.0,
+     "s": "Keeper",
+     "e": "Hands off the Light! Back to the sea, drowned one!",
+     "c": "Na-grep lum! Esk harr, drenn!"
+    }
+   ]
   },
   "SCENE_06_ENDING_BREAK": {
    "id": "SCENE_06_ENDING_BREAK",
@@ -1228,10 +1730,37 @@
     "file": "assets/video/cutscenes/SCENE_06_ENDING_BREAK.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_06_ENDING_BREAK.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 27.9167
    },
-   "shots": null,
-   "cantBeatIndex": null,
+   "shots": [
+    {
+     "durationSec": 6.0,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 7.0,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 7.0,
+     "subtitle": {
+      "s": "Keeper",
+      "e": "Break the lens... the Light does not sink. Look down, drowned one. Look below.",
+      "c": "Sket lum... lum na-dreth. Orn skar, drenn. Orn thol."
+     }
+    },
+    {
+     "durationSec": 7.9167,
+     "subtitle": {
+      "e": ""
+     }
+    }
+   ],
+   "cantBeatIndex": 2,
    "audioTransition": {
     "headFadeSec": 0.24,
     "tailFadeSec": 0.28,
@@ -1250,7 +1779,7 @@
     "nodeId": "NODE_11",
     "titleCard": null,
     "chapterTitle": "ENDING: BREAK",
-    "chapterSubtitle": "DEAD RECKONING — LIGHT THROUGH THE FLOORBOARDS",
+    "chapterSubtitle": "LIGHT THROUGH THE FLOORBOARDS",
     "musicTrack": "track_11",
     "usesPlayerEquippedGear": true,
     "skippable": true,
@@ -1261,7 +1790,7 @@
       "kind": "action",
       "anim": "Renn_DriveBladeIntoLens",
       "vfx": "lens_splinter_burst",
-      "durationSec": 2.9,
+      "durationSec": 6.0,
       "eyeFrom": [
        1.35,
        1.28,
@@ -1279,6 +1808,29 @@
       ],
       "fov": 38,
       "heroAnim": "Stab_Thrust",
+      "foeAnim": "Hit_React"
+     },
+     {
+      "kind": "action",
+      "anim": "PrismSplinter_BreaksFromLensAndFalls",
+      "durationSec": 7.0,
+      "eyeFrom": [
+       2.16,
+       1.392,
+       1.07
+      ],
+      "eyeTo": [
+       1.36,
+       1.488,
+       0.59
+      ],
+      "lookAt": [
+       0,
+       1.26,
+       -0.85
+      ],
+      "fov": 34,
+      "heroAnim": "idle_marshal_stand",
       "foeAnim": "Hit_React"
      },
      {
@@ -1302,12 +1854,13 @@
       ],
       "fov": 35,
       "heroAnim": "idle_marshal_stand",
-      "foeAnim": "Death_Collapse"
+      "foeAnim": "Death_Collapse",
+      "durationSec": 7.0
      },
      {
       "kind": "action",
       "anim": "Renn_TakePrismShard_LightThroughFloorboards",
-      "durationSec": 4.5,
+      "durationSec": 7.9167,
       "eyeFrom": [
        0,
        1.78,
@@ -1332,7 +1885,29 @@
       "endingCode": "ENDING_BREAK"
      }
     ]
-   }
+   },
+   "cuts": [
+    6.0,
+    7.0,
+    7.0,
+    7.9167
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 13.0,
+     "s": "Keeper",
+     "e": "Break the lens... the Light does not sink. Look down, drowned one. Look below.",
+     "c": "Sket lum... lum na-dreth. Orn skar, drenn. Orn thol."
+    },
+    {
+     "atSec": 20.0,
+     "e": ""
+    }
+   ]
   },
   "SCENE_07A_TIDE_DOOR": {
    "id": "SCENE_07A_TIDE_DOOR",
@@ -1344,9 +1919,22 @@
     "file": "assets/video/cutscenes/SCENE_07A_TIDE_DOOR.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_07A_TIDE_DOOR.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 14.9167
    },
-   "shots": null,
+   "shots": [
+    {
+     "durationSec": 7.9167,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 7.0,
+     "subtitle": {
+      "e": ""
+     }
+    }
+   ],
    "cantBeatIndex": null,
    "audioTransition": {
     "headFadeSec": 0.22,
@@ -1374,32 +1962,8 @@
     "beats": [
      {
       "kind": "action",
-      "anim": "Renn_FitShardToTideDoor",
-      "vfx": "tide_door_weed_part",
-      "durationSec": 2.8,
-      "eyeFrom": [
-       1.25,
-       1.28,
-       -0.35
-      ],
-      "eyeTo": [
-       0.85,
-       1.36,
-       0.15
-      ],
-      "lookAt": [
-       0,
-       1.25,
-       -1.5
-      ],
-      "fov": 40,
-      "heroAnim": "Stab_Thrust",
-      "foeAnim": null
-     },
-     {
-      "kind": "action",
-      "anim": "TideDoor_GroanOpenToTheThroat",
-      "durationSec": 2.2,
+      "anim": "LowestTide_SeaDrawsBackFromTheStack",
+      "durationSec": 7.9167,
       "eyeFrom": [
        0,
        1.85,
@@ -1418,9 +1982,43 @@
       "fov": 46,
       "heroAnim": "Magic_Cast_Rune",
       "foeAnim": null
+     },
+     {
+      "kind": "action",
+      "anim": "Renn_FitShardToTideDoor",
+      "vfx": "tide_door_weed_part",
+      "durationSec": 7.0,
+      "eyeFrom": [
+       1.25,
+       1.28,
+       -0.35
+      ],
+      "eyeTo": [
+       0.85,
+       1.36,
+       0.15
+      ],
+      "lookAt": [
+       0,
+       1.25,
+       -1.5
+      ],
+      "fov": 40,
+      "heroAnim": "Stab_Thrust",
+      "foeAnim": null
      }
     ]
-   }
+   },
+   "cuts": [
+    7.9167,
+    7.0
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    }
+   ]
   },
   "SCENE_07B_TALLYWIFE": {
    "id": "SCENE_07B_TALLYWIFE",
@@ -1432,10 +2030,25 @@
     "file": "assets/video/cutscenes/SCENE_07B_TALLYWIFE.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_07B_TALLYWIFE.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 12.0
    },
-   "shots": null,
-   "cantBeatIndex": null,
+   "shots": [
+    {
+     "durationSec": 6.0,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 6.0,
+     "subtitle": {
+      "s": "Tallywife",
+      "e": "Lot two-thirteen. One pilot, water-damaged. Do I hear an opening bid?",
+      "c": "Tal: drenn varn, harr sal. Korr?"
+     }
+    }
+   ],
+   "cantBeatIndex": 1,
    "audioTransition": {
     "headFadeSec": 0.22,
     "tailFadeSec": 0.26,
@@ -1462,7 +2075,7 @@
      {
       "kind": "action",
       "anim": "Tallywife_LookUpFromLedger",
-      "durationSec": 1.4,
+      "durationSec": 6.0,
       "eyeFrom": [
        -1.05,
        1.32,
@@ -1503,10 +2116,27 @@
       ],
       "fov": 35,
       "heroAnim": "Idle_Combat",
-      "foeAnim": "Intro_Taunt"
+      "foeAnim": "Intro_Taunt",
+      "durationSec": 6.0
      }
     ]
-   }
+   },
+   "cuts": [
+    6.0,
+    6.0
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 6.0,
+     "s": "Tallywife",
+     "e": "Lot two-thirteen. One pilot, water-damaged. Do I hear an opening bid?",
+     "c": "Tal: drenn varn, harr sal. Korr?"
+    }
+   ]
   },
   "SCENE_07C_WINDLASS": {
    "id": "SCENE_07C_WINDLASS",
@@ -1518,10 +2148,25 @@
     "file": "assets/video/cutscenes/SCENE_07C_WINDLASS.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_07C_WINDLASS.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 13.0
    },
-   "shots": null,
-   "cantBeatIndex": null,
+   "shots": [
+    {
+     "durationSec": 7.0,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 6.0,
+     "subtitle": {
+      "s": "Hob Capstan",
+      "e": "Ebb... flood... ebb...",
+      "c": "Thol... vask... thol..."
+     }
+    }
+   ],
+   "cantBeatIndex": 1,
    "audioTransition": {
     "headFadeSec": 0.22,
     "tailFadeSec": 0.26,
@@ -1548,7 +2193,7 @@
      {
       "kind": "action",
       "anim": "Windlass_LetGoTheWinch",
-      "durationSec": 1.5,
+      "durationSec": 7.0,
       "eyeFrom": [
        1.05,
        0.84,
@@ -1589,10 +2234,27 @@
       ],
       "fov": 44,
       "heroAnim": "Equip_Shield_Brace",
-      "foeAnim": "Giant_Bear_Grab"
+      "foeAnim": "Giant_Bear_Grab",
+      "durationSec": 6.0
      }
     ]
-   }
+   },
+   "cuts": [
+    7.0,
+    6.0
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 7.0,
+     "s": "Hob Capstan",
+     "e": "Ebb... flood... ebb...",
+     "c": "Thol... vask... thol..."
+    }
+   ]
   },
   "SCENE_07D_BRINER": {
    "id": "SCENE_07D_BRINER",
@@ -1604,10 +2266,33 @@
     "file": "assets/video/cutscenes/SCENE_07D_BRINER.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_07D_BRINER.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 18.9167
    },
-   "shots": null,
-   "cantBeatIndex": null,
+   "shots": [
+    {
+     "durationSec": 6.0,
+     "subtitle": {
+      "s": "Briner",
+      "e": "You're carrying a piece of it, aren't you?",
+      "c": "Thu grep sket lum, na?"
+     }
+    },
+    {
+     "durationSec": 4.25,
+     "subtitle": {
+      "s": "Renn",
+      "e": "What are you keeping down here?"
+     }
+    },
+    {
+     "durationSec": 8.6667,
+     "subtitle": {
+      "s": "Renn",
+      "e": "What are you keeping down here?"
+     }
+    }
+   ],
+   "cantBeatIndex": 2,
    "audioTransition": {
     "headFadeSec": 0.22,
     "tailFadeSec": 0.28,
@@ -1652,7 +2337,8 @@
       ],
       "fov": 39,
       "heroAnim": "idle_marshal_stand",
-      "foeAnim": "talk_explain"
+      "foeAnim": "talk_explain",
+      "durationSec": 6.0
      },
      {
       "kind": "dialogue",
@@ -1675,7 +2361,8 @@
       ],
       "fov": 36,
       "heroAnim": "talk_emphatic",
-      "foeAnim": "idle_marshal_stand"
+      "foeAnim": "idle_marshal_stand",
+      "durationSec": 4.25
      },
      {
       "kind": "dialogue",
@@ -1698,10 +2385,35 @@
       ],
       "fov": 35,
       "heroAnim": "Draw_Unsheathe",
-      "foeAnim": "skill_sovereign_wrath"
+      "foeAnim": "skill_sovereign_wrath",
+      "durationSec": 8.6667
      }
     ]
-   }
+   },
+   "cuts": [
+    6.0,
+    5.0,
+    7.9167
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "s": "Briner",
+     "e": "You're carrying a piece of it, aren't you?",
+     "c": "Thu grep sket lum, na?"
+    },
+    {
+     "atSec": 6.0,
+     "s": "Renn",
+     "e": "What are you keeping down here?"
+    },
+    {
+     "atSec": 11.0,
+     "s": "Briner",
+     "e": "What the Court can't sell, I keep in salt. The sea doesn't give back, and neither do I. Come on, then — one of us goes in the cask.",
+     "c": "Sal grep drenn-en. Harr na-esk, mi na-esk. Ve, drenn. Dreth thu, dreth mi."
+    }
+   ]
   },
   "SCENE_08A_BELLMAN": {
    "id": "SCENE_08A_BELLMAN",
@@ -1713,10 +2425,24 @@
     "file": "assets/video/cutscenes/SCENE_08A_BELLMAN.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_08A_BELLMAN.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 13.9167
    },
-   "shots": null,
-   "cantBeatIndex": null,
+   "shots": [
+    {
+     "durationSec": 6.0,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 7.9167,
+     "subtitle": {
+      "s": "Fathom Nine",
+      "e": "(nine bells)"
+     }
+    }
+   ],
+   "cantBeatIndex": 1,
    "audioTransition": {
     "headFadeSec": 0.22,
     "tailFadeSec": 0.26,
@@ -1743,7 +2469,7 @@
      {
       "kind": "action",
       "anim": "Bellman_BellowsFillPortholeLights",
-      "durationSec": 1.5,
+      "durationSec": 6.0,
       "eyeFrom": [
        -1.35,
        0.96,
@@ -1784,10 +2510,26 @@
       ],
       "fov": 40,
       "heroAnim": "Idle_Combat",
-      "foeAnim": "Intro_Taunt"
+      "foeAnim": "Intro_Taunt",
+      "durationSec": 7.9167
      }
     ]
-   }
+   },
+   "cuts": [
+    6.0,
+    7.9167
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 6.0,
+     "s": "Fathom Nine",
+     "e": "(nine bells)"
+    }
+   ]
   },
   "SCENE_08B_THE_ROOT": {
    "id": "SCENE_08B_THE_ROOT",
@@ -1799,10 +2541,68 @@
     "file": "assets/video/cutscenes/SCENE_08B_THE_ROOT.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_08B_THE_ROOT.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 37.6667
    },
-   "shots": null,
-   "cantBeatIndex": null,
+   "shots": [
+    {
+     "durationSec": 1.1,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 5.4,
+     "subtitle": {
+      "s": "Cantor",
+      "e": "A true eye, pilot. You held your course all the way down.",
+      "c": "Hael orn, varn. Thu ve skar-thol."
+     }
+    },
+    {
+     "durationSec": 3.25,
+     "subtitle": {
+      "s": "Cantor",
+      "e": "A true eye, pilot. You held your course all the way down.",
+      "c": "Hael orn, varn. Thu ve skar-thol."
+     }
+    },
+    {
+     "durationSec": 6.4401,
+     "subtitle": {
+      "s": "Renn",
+      "e": "That stalk. What is it?"
+     }
+    },
+    {
+     "durationSec": 2.0,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 8.82,
+     "subtitle": {
+      "s": "Renn",
+      "e": "Give it a name."
+     }
+    },
+    {
+     "durationSec": 4.94,
+     "subtitle": {
+      "s": "Renn",
+      "e": "Two hundred and twelve went down on your bearing. I answer for them."
+     }
+    },
+    {
+     "durationSec": 5.7167,
+     "subtitle": {
+      "s": "Cantor",
+      "e": "Then read my flags, pilot. Some of them are true.",
+      "c": "Orn mi grep-en, varn. Hael... valm."
+     }
+    }
+   ],
+   "cantBeatIndex": 1,
    "audioTransition": {
     "headFadeSec": 0.22,
     "tailFadeSec": 0.28,
@@ -1829,7 +2629,7 @@
      {
       "kind": "action",
       "anim": "Bellman_FallsSilent_CantorLowersFlags",
-      "durationSec": 2.8,
+      "durationSec": 1.1,
       "eyeFrom": [
        -1.22,
        1.24,
@@ -1870,7 +2670,8 @@
       ],
       "fov": 35,
       "heroAnim": "idle_marshal_stand",
-      "foeAnim": "talk_explain"
+      "foeAnim": "talk_explain",
+      "durationSec": 5.4
      },
      {
       "kind": "dialogue",
@@ -1893,7 +2694,8 @@
       ],
       "fov": 35,
       "heroAnim": "Stepback_Retreat",
-      "foeAnim": "idle_marshal_stand"
+      "foeAnim": "idle_marshal_stand",
+      "durationSec": 3.25
      },
      {
       "kind": "dialogue",
@@ -1916,7 +2718,8 @@
       ],
       "fov": 44,
       "heroAnim": "talk_nod_listen",
-      "foeAnim": "talk_explain"
+      "foeAnim": "talk_explain",
+      "durationSec": 6.4401
      },
      {
       "kind": "dialogue",
@@ -1939,7 +2742,8 @@
       ],
       "fov": 33,
       "heroAnim": "talk_emphatic",
-      "foeAnim": "idle_marshal_stand"
+      "foeAnim": "idle_marshal_stand",
+      "durationSec": 2.0
      },
      {
       "kind": "dialogue",
@@ -1962,7 +2766,8 @@
       ],
       "fov": 36,
       "heroAnim": "Idle_Combat",
-      "foeAnim": "Dual_Cross_Scissor"
+      "foeAnim": "Dual_Cross_Scissor",
+      "durationSec": 8.82
      },
      {
       "kind": "dialogue",
@@ -1985,7 +2790,8 @@
       ],
       "fov": 35,
       "heroAnim": "Equip_Weapon_Flourish",
-      "foeAnim": "Idle_Combat"
+      "foeAnim": "Idle_Combat",
+      "durationSec": 4.94
      },
      {
       "kind": "dialogue",
@@ -2008,10 +2814,73 @@
       ],
       "fov": 34,
       "heroAnim": "Idle_Combat",
-      "foeAnim": "Intro_Taunt"
+      "foeAnim": "Intro_Taunt",
+      "durationSec": 5.7167
      }
     ]
-   }
+   },
+   "cuts": [
+    7.9167,
+    7.9167,
+    7.9167,
+    7.9167,
+    6.0
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 1.1,
+     "s": "Cantor",
+     "e": "A true eye, pilot. You held your course all the way down.",
+     "c": "Hael orn, varn. Thu ve skar-thol."
+    },
+    {
+     "atSec": 7.9167,
+     "s": "Renn",
+     "e": "That stalk. What is it?"
+    },
+    {
+     "atSec": 10.3167,
+     "s": "Cantor",
+     "e": "We don't lure ships. We only tell you where it's feeding.",
+     "c": "Na-ve mi kesh-en. Mi tal skar: lum grep."
+    },
+    {
+     "atSec": 15.8334,
+     "e": ""
+    },
+    {
+     "atSec": 18.1334,
+     "s": "Renn",
+     "e": "Give it a name."
+    },
+    {
+     "atSec": 20.4334,
+     "s": "Cantor",
+     "e": "It has no name. It is an eye, and the sea is its hand.",
+     "c": "Na-nem lum. Lum orn, harr grep."
+    },
+    {
+     "atSec": 23.7501,
+     "s": "Cantor",
+     "e": "I sing it the bearing it wants, and it gives the Reach slack water in return. An honest debt.",
+     "c": "Mi dol lum: mi tal, lum esk. Hael korr."
+    },
+    {
+     "atSec": 26.8501,
+     "s": "Renn",
+     "e": "Two hundred and twelve went down on your bearing. I answer for them."
+    },
+    {
+     "atSec": 31.6668,
+     "s": "Cantor",
+     "e": "Then read my flags, pilot. Some of them are true.",
+     "c": "Orn mi grep-en, varn. Hael... valm."
+    }
+   ]
   },
   "SCENE_08C_DAWN_CAUSEWAY": {
    "id": "SCENE_08C_DAWN_CAUSEWAY",
@@ -2023,10 +2892,38 @@
     "file": "assets/video/cutscenes/SCENE_08C_DAWN_CAUSEWAY.mp4",
     "masterAudio": "assets/audio/cutscenes/SCENE_08C_DAWN_CAUSEWAY.m4a",
     "nativeAudio": true,
-    "durationSec": null
+    "durationSec": 34.8333
    },
-   "shots": null,
-   "cantBeatIndex": null,
+   "shots": [
+    {
+     "durationSec": 2.0,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 11.9167,
+     "subtitle": {
+      "s": "Cantor",
+      "e": "Cut it, then... there is always another light, further up the coast...",
+      "c": "Sket lum... skar-harr lum ve..."
+     }
+    },
+    {
+     "durationSec": 13.9167,
+     "subtitle": {
+      "s": "Renn",
+      "e": "Then I'll walk."
+     }
+    },
+    {
+     "durationSec": 7.0,
+     "subtitle": {
+      "e": "Another light, further up the coast..."
+     }
+    }
+   ],
+   "cantBeatIndex": 1,
    "audioTransition": {
     "headFadeSec": 0.24,
     "tailFadeSec": 0.28,
@@ -2056,7 +2953,7 @@
       "kind": "action",
       "anim": "Renn_CutTheStalk_GlowSinks",
       "vfx": "stalk_glow_sink",
-      "durationSec": 2.6,
+      "durationSec": 2.0,
       "eyeFrom": [
        1.32,
        1.28,
@@ -2097,7 +2994,8 @@
       ],
       "fov": 35,
       "heroAnim": "idle_marshal_stand",
-      "foeAnim": "Death_Collapse"
+      "foeAnim": "Death_Collapse",
+      "durationSec": 11.9167
      },
      {
       "kind": "dialogue",
@@ -2120,7 +3018,8 @@
       ],
       "fov": 35,
       "heroAnim": "Sheathe_Stow",
-      "foeAnim": "Death_Collapse"
+      "foeAnim": "Death_Collapse",
+      "durationSec": 13.9167
      },
      {
       "kind": "roll_credits",
@@ -2129,7 +3028,7 @@
      {
       "kind": "action",
       "anim": "PostCredits_DawnCauseway_AnotherLightUpTheCoast",
-      "durationSec": 5.5,
+      "durationSec": 7.0,
       "eyeFrom": [
        0,
        1.62,
@@ -2150,7 +3049,43 @@
       "foeAnim": "Death_Collapse"
      }
     ]
-   }
+   },
+   "cuts": [
+    7.9167,
+    6.0,
+    6.0,
+    7.9167,
+    7.0
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 2.0,
+     "s": "Cantor",
+     "e": "Cut it, then... there is always another light, further up the coast...",
+     "c": "Sket lum... skar-harr lum ve..."
+    },
+    {
+     "atSec": 7.9167,
+     "e": ""
+    },
+    {
+     "atSec": 13.9167,
+     "s": "Renn",
+     "e": "Then I'll walk."
+    },
+    {
+     "atSec": 19.9167,
+     "e": ""
+    },
+    {
+     "atSec": 27.8334,
+     "e": "Another light, further up the coast..."
+    }
+   ]
   },
   "SCENE_02C_HER_BELL": {
    "id": "SCENE_02C_HER_BELL",
@@ -2285,6 +3220,149 @@
        -3.2
       ],
       "fov": 42,
+      "heroPos": [
+       0,
+       0,
+       0.85
+      ],
+      "heroAnim": null,
+      "foeAnim": null
+     }
+    ]
+   },
+   "cuts": [
+    7.0,
+    6.0,
+    6.0
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 7.0,
+     "e": ""
+    },
+    {
+     "atSec": 13.0,
+     "e": ""
+    }
+   ]
+  },
+  "SCENE_02B_FIGUREHEAD_YARD": {
+   "id": "SCENE_02B_FIGUREHEAD_YARD",
+   "video": {
+    "file": "assets/video/cutscenes/SCENE_02B_FIGUREHEAD_YARD.mp4",
+    "masterAudio": "assets/audio/cutscenes/SCENE_02B_FIGUREHEAD_YARD.m4a",
+    "nativeAudio": true,
+    "durationSec": 14.9167
+   },
+   "cuts": [
+    7.9167,
+    7.0
+   ],
+   "shots": [
+    {
+     "durationSec": 7.9167,
+     "subtitle": {
+      "e": ""
+     }
+    },
+    {
+     "durationSec": 7.0,
+     "subtitle": {
+      "e": ""
+     }
+    }
+   ],
+   "subtitleCues": [
+    {
+     "atSec": 0.0,
+     "e": ""
+    },
+    {
+     "atSec": 7.9167,
+     "e": ""
+    }
+   ],
+   "plate": {
+    "chapterTitle": "FIGUREHEAD YARD",
+    "chapterSubtitle": "THE STOLEN FACES"
+   },
+   "cantBeatIndex": null,
+   "audioTransition": {
+    "headFadeSec": 0.22,
+    "tailFadeSec": 0.26,
+    "leadInSec": 0.25,
+    "nextTrackId": null,
+    "nextFadeSec": 0.3,
+    "nextNodeId": null,
+    "nextZone": null,
+    "nextInCombat": false
+   },
+   "trigger": {
+    "type": "PRE_FIGHT",
+    "nodeId": "NODE_04"
+   },
+   "spec": {
+    "id": "SCENE_02B_FIGUREHEAD_YARD",
+    "nodeId": "NODE_04",
+    "titleCard": null,
+    "chapterTitle": "FIGUREHEAD YARD",
+    "chapterSubtitle": "THE STOLEN FACES",
+    "musicTrack": "track_05",
+    "usesPlayerEquippedGear": true,
+    "skippable": true,
+    "beats": [
+     {
+      "kind": "action",
+      "anim": "Renn_WalkUnderTheStolenFaces",
+      "durationSec": 7.9167,
+      "eyeFrom": [
+       2.2,
+       1.4,
+       3.4
+      ],
+      "eyeTo": [
+       1.4,
+       1.6,
+       2.6
+      ],
+      "lookAt": [
+       0,
+       2.4,
+       -2.8
+      ],
+      "fov": 48,
+      "heroPos": [
+       0,
+       0,
+       0.85
+      ],
+      "heroAnim": null,
+      "foeAnim": null
+     },
+     {
+      "kind": "action",
+      "anim": "Renn_TouchTheWrensFigurehead",
+      "durationSec": 7.0,
+      "eyeFrom": [
+       -0.9,
+       1.7,
+       1.5
+      ],
+      "eyeTo": [
+       -0.6,
+       1.75,
+       1.25
+      ],
+      "lookAt": [
+       0,
+       1.9,
+       -1.4
+      ],
+      "fov": 36,
       "heroPos": [
        0,
        0,

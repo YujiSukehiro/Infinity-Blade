@@ -245,9 +245,12 @@ test(
       const catalog = JSON.parse(fs.readFileSync(path.join(pub, 'assets/data/voice_lines.json'), 'utf8'));
       assert.ok(catalog.voiceLines.vo_t1_new_line && catalog.cutscenes.SCENE_T1_NEW);
       const manifest = JSON.parse(fs.readFileSync(path.join(pub, 'assets/asset_manifest.json'), 'utf8'));
-      for (const rel of ['assets/data/media_registry.json', 'assets/video/cutscenes/SCENE_T1_NEW.mp4', 'assets/audio/vo/vo_t1_new_line.m4a']) {
+      for (const rel of ['assets/data/media_registry.json', 'assets/audio/vo/vo_t1_new_line.m4a']) {
         assert.ok(manifest.files.some((f) => f.path === rel), `asset manifest lists ${rel}`);
       }
+      // cutscene films are streamed on demand: listed with a hash under onDemand, never in the precached files
+      assert.ok((manifest.onDemand || []).some((f) => f.path === 'assets/video/cutscenes/SCENE_T1_NEW.mp4' && /^[0-9a-f]{16}$/.test(f.hash)), 'film listed as on-demand media');
+      assert.ok(!manifest.files.some((f) => f.path === 'assets/video/cutscenes/SCENE_T1_NEW.mp4'), 'film is not precached');
 
       // a second run changes nothing
       const again = spawnSync('python3', [path.join(ROOT, 'tools/google_import/ingest.py'), '--shotlist', shotlist, '--inbox', inbox, '--out-root', pub, '--json'], {

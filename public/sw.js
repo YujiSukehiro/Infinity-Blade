@@ -214,7 +214,9 @@ let _manifestHashesInitPromise = null;
 function ingestManifestJson(manifestObj) {
   if (!manifestObj || !Array.isArray(manifestObj.files)) return;
   const map = new Map();
-  for (const f of manifestObj.files) {
+  // on-demand films (`onDemand`) are never precached, but a copy kept after streaming is still checked against its hash
+  const onDemand = Array.isArray(manifestObj.onDemand) ? manifestObj.onDemand : [];
+  for (const f of [...manifestObj.files, ...onDemand]) {
     if (f && typeof f.path === "string" && typeof f.hash === "string") {
       map.set(f.path, f.hash);
     }

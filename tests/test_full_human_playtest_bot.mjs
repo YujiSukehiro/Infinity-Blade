@@ -690,6 +690,8 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
       isBoss: false,
     };
     await bossGame.spawnFoeActor('foe_22', [0, 0, -2.2], 0);
+    // NODE_04 is borrowed as the disarm arena; its one-time Figurehead Yard story scene (PRE_FIGHT) is not under test
+    (bossGame._registryCutscenesSeenThisSession ||= new Set()).add('SCENE_02B_FIGUREHEAD_YARD');
     await bossGame.engageCurrentEncounter({ skipIntro: false });
     for (let f = 0; f < 65; f += 1) bossGame.stepFrame(DT_60HZ);
     assert.equal(bossGame.sceneActors.hero._gearStowedOnBack, false);

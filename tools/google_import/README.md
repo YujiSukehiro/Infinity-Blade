@@ -56,7 +56,15 @@ What the game should know about a file beyond its bytes (all optional; ingest co
 `scenes` is keyed by scene id: `title`, `chapterTitle`, `chapterSubtitle` (the chapter plate), `nodeId`, `musicTrack`,
 `titleCard`, `trigger` (`{"type": "PRE_FIGHT", "nodeId": "NODE_05"}`, `{"type": "MANUAL"}` or `{"type": "ENGINE"}`),
 `audioTransition` (`headFadeSec`, `tailFadeSec`, `leadInSec`, `nextTrackId`, `nextFadeSec`, `nextNodeId`, `nextZone`,
-`nextInCombat`), `cantBeatIndex` (index of the shot that carries the Skerrant line), and free-text `bible` / `summary`.
+`nextInCombat`), `cantBeatIndex` (index of the story beat that carries the Skerrant line), and free-text `bible` / `summary`.
+
+Two optional scene fields decouple the story from the cuts (a cut is one generated shot; a beat is one step of the
+scene the player can skip to, and its dialogue line):
+
+| field | meaning |
+| --- | --- |
+| `beats` | `[{"at": [shot, offsetSec]}, ...]` (shot is 1-based; the first beat must be at `[1, 0]`): where each story beat starts in the cut film. One beat may span several cuts, and a long cut may hold several beats. Without it there is one beat per shot. When the scene already has a staged `spec`, the number of beats must equal its playable beats (dialogue with a voice line, choice, camera move, gesture/action with a duration, fade) or ingest refuses; each playable beat's `durationSec` is then set to its beat's length, and a dialogue beat must be at least as long as its voice line + 0.38 s. |
+| `subtitles` | `[{"at": [shot, offsetSec], "s": "Speaker", "e": "English", "c": "Skerrant"}, ...]`: timed subtitles on the film clock, independent of beats (`"e": ""` clears the line). Without it each shot's `subtitle` shows from the shot's start. All spoken lines must be in here when the scene has no voice files. |
 
 ## Matching downloads to entries
 
@@ -73,7 +81,7 @@ anything starting with `_` are ignored. `--archive` moves ingested sources to `<
 
 | kind | file | format |
 | --- | --- | --- |
-| scene video | `assets/video/cutscenes/<scene>.mp4` | H.264 High@3.1 yuv420p 1280x720 (letterboxed if not 16:9), 24/25/30 fps, 1 s GOP + keyframe at every cut, `+faststart`, AAC-LC 44.1 kHz stereo 144k |
+| scene video | `assets/video/cutscenes/<scene>.mp4` | H.264 High@3.1 yuv420p 1280x720 (letterboxed if not 16:9), 24/25/30 fps, CRF 20 capped at 3.7 Mbit/s (`VIDEO_SPEC` in `gi_lib.py`; changing it rebuilds every scene), 1 s GOP + keyframe at every cut, `+faststart`, AAC-LC 44.1 kHz stereo 144k |
 | scene master audio | `assets/audio/cutscenes/<scene>.m4a` | AAC-LC 44.1 kHz stereo 192k, same length as the video, -16 dBFS RMS, peak <= 0.83. The game mutes the `<video>` and plays this. |
 | `vo` | `assets/audio/vo/<id>.m4a` | AAC-LC 44.1 kHz stereo 192k, silence trimmed, speech -15 dBFS RMS, peak <= 0.85 |
 | `sfx` | `assets/audio/sfx/<id>.m4a` | same container, silence trimmed, peak-normalised to 0.78 |
@@ -82,9 +90,13 @@ anything starting with `_` are ignored. `--archive` moves ingested sources to `<
 Levels are plain dBFS RMS / sample peak (what `tools/qa/audit_audio_and_cutscenes.py` measures), re-checked on
 the decoded AAC. A video download is fine as the source for any audio kind; only its audio track is used.
 
-Then `assets/asset_manifest.json` is rebuilt with the same algorithm as `tools/build_asset_manifest.py`. That
-manifest is what makes media available offline: the app installs every listed file into IndexedDB and the
-service worker re-fetches a file when its hash changes. `sw.js` does not need a cache-name bump for media.
+Then `assets/asset_manifest.json` is rebuilt by `tools/build_asset_manifest.py`. Its `files` list is the precached
+offline pack: the app installs every listed file into IndexedDB and the service worker re-fetches a file when its
+hash changes. Cutscene films (`assets/video/`) are **on-demand** media instead: listed under `onDemand` (with
+`onDemandFiles` / `onDemandBytes`) and never installed eagerly. The player streams a film when its scene starts
+(`<path>?v=<hash>`, so a new take is never served stale), the service worker keeps the copy it streamed, and a film
+that cannot load (offline, never streamed) skips its scene (or jumps to its story choice). `totalBytes` and
+`packVersion` cover the precached pack only. `sw.js` does not need a cache-name bump for media.
 
 Re-running is a no-op: an entry is skipped while its source bytes, its shot-list recipe and its output files
 are unchanged (`state.json` in the work dir). Drop a new take in the inbox and only that entry, and for a shot
@@ -98,7 +110,7 @@ manifest. `ingest.py` writes to it, so **a new id plays with no code edit**:
 
 | section | row | written by ingest |
 | --- | --- | --- |
-| `cutscenes.<scene>` | `plate{chapterTitle,chapterSubtitle}`, `video{file,masterAudio,nativeAudio,durationSec}`, `shots[{durationSec,subtitle{s?,e}}]`, `cantBeatIndex`, `audioTransition`, `trigger{type,nodeId?}`, `spec` (the staged scene: `nodeId`, `musicTrack`, `beats`) | measured video length, one `shots` row per shot with its real cut length and subtitle, plate/trigger/transition from `scenes`. An existing scene keeps its `spec`; a new scene gets one idle beat per shot. |
+| `cutscenes.<scene>` | `plate{chapterTitle,chapterSubtitle}`, `video{file,masterAudio,nativeAudio,durationSec}`, `shots[{durationSec,subtitle{s?,e,c?}}]` (one row per story beat), `cuts[sec]` (measured cut lengths), `subtitleCues[{atSec,s?,e,c?}]` (timed subtitles), `cantBeatIndex`, `audioTransition`, `trigger{type,nodeId?}`, `spec` (the staged scene: `nodeId`, `musicTrack`, `beats`) | measured video length, one `shots` row per story beat (its length in the cut film and the subtitle at its start), `cuts` and `subtitleCues`, plate/trigger/transition from `scenes`. An existing scene keeps its `spec`; a new scene gets one idle beat per shot. |
 | `voiceLines.<id>` | `speakerProfileId`, `cantText`, `englishSubtitle`, `durationSec`, `file` | `durationSec` = measured length + 0.30 s (inside the audio auditor's window), text fields from the entry |
 | `music.<id>` | `title`, `bpm`, `loop`, `url`, `baseHz` | from the entry, defaults 90 bpm / 73.42 Hz |
 | `sfx.<id>` | `pitchVar`, `priority`, `kind`, `bus`, `sidechainDb` | defaults merged with `mixer` |

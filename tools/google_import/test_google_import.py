@@ -232,14 +232,19 @@ class ManifestTests(unittest.TestCase):
             mine = (root / "assets" / "asset_manifest.json").read_text(encoding="utf-8")
             self.assertEqual(mine, reference)
             self.assertTrue(res["wrote"])
-            self.assertEqual(res["totalFiles"], 7)
+            # cutscene films are on-demand media: listed with their hash under onDemand, never precached
+            self.assertEqual(res["totalFiles"], 5)
+            self.assertEqual(res["onDemandFiles"], 2)
             m = json.loads(mine)
             by = {f["path"]: f for f in m["files"]}
+            od = {f["path"]: f for f in m["onDemand"]}
             self.assertNotIn("assets/asset_manifest.json", by)
             self.assertNotIn("assets/.hidden", by)
-            self.assertEqual(by["assets/video/cutscenes/cs_intro.mp4"]["mime"], "video/mp4")
-            self.assertEqual(by["assets/video/cutscenes/cs_intro.mp4"]["priority"], 1)
-            self.assertEqual(by["assets/video/cutscenes/SCENE_01_PROLOGUE_INTRO.mp4"]["priority"], 0)
+            self.assertFalse(any(p.startswith("assets/video/") for p in by))
+            self.assertEqual(od["assets/video/cutscenes/cs_intro.mp4"]["mime"], "video/mp4")
+            self.assertEqual(od["assets/video/cutscenes/cs_intro.mp4"]["hash"], gi.sha256_file(root / "assets/video/cutscenes/cs_intro.mp4")[:16])
+            self.assertEqual(m["onDemandBytes"], len(b"video-bytes") + len(b"prologue"))
+            self.assertEqual(m["totalBytes"], sum(f["bytes"] for f in m["files"]))
             self.assertEqual(by["assets/audio/sfx/sfx_a.m4a"]["mime"], "audio/mp4")
             self.assertEqual([f["priority"] for f in m["files"]], sorted(f["priority"] for f in m["files"]))
 
@@ -398,8 +403,10 @@ class EndToEndTests(unittest.TestCase):
         paths = {f["path"]: f for f in manifest["files"]}
         self.assertEqual(sorted(paths), [
             "assets/audio/cutscenes/cs_t.m4a", "assets/audio/music/music_t_01.m4a", "assets/audio/sfx/sfx_t_01.m4a",
-            "assets/audio/vo/vo_t_01.m4a", "assets/data/media_registry.json", "assets/video/cutscenes/cs_t.mp4"])
-        self.assertEqual(paths["assets/video/cutscenes/cs_t.mp4"]["hash"], gi.sha256_file(mp4)[:16])
+            "assets/audio/vo/vo_t_01.m4a", "assets/data/media_registry.json"])
+        streamed = {f["path"]: f for f in manifest["onDemand"]}
+        self.assertEqual(sorted(streamed), ["assets/video/cutscenes/cs_t.mp4"])
+        self.assertEqual(streamed["assets/video/cutscenes/cs_t.mp4"]["hash"], gi.sha256_file(mp4)[:16])
         # Everything that arrived is registered, with measured durations, so the game can play it with no code edit.
         reg = json.loads((self.out / gi.REGISTRY_REL).read_text())
         self.assertTrue(rep["registry"]["created"])

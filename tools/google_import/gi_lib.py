@@ -68,8 +68,8 @@ VIDEO_SPEC = {
     "height": 720,
     "allowedFps": (24, 25, 30),
     "fallbackFps": 30,
-    "crf": 21,
-    "maxrateKbps": 2050,
+    "crf": 20,
+    "maxrateKbps": 3700,
     "muxAudioKbps": 144,
     "hevcCrf": 25,
 }
@@ -298,11 +298,32 @@ def normalize_scene_meta(raw: Any) -> Dict[str, Dict[str, Any]]:
             errors.append(f"{where}: audioTransition may only set {', '.join(TRANSITION_KEYS)}")
         cbi = meta.get("cantBeatIndex")
         if cbi is not None and (not isinstance(cbi, int) or isinstance(cbi, bool) or cbi < 0):
-            errors.append(f"{where}: cantBeatIndex must be a shot index >= 0")
+            errors.append(f"{where}: cantBeatIndex must be a beat index >= 0")
+        for key in ("beats", "subtitles"):
+            rows = meta.get(key)
+            if rows is None:
+                continue
+            if not isinstance(rows, list) or not rows:
+                errors.append(f"{where}: {key} must be a non-empty list")
+                continue
+            for i, row in enumerate(rows):
+                if not isinstance(row, dict) or not _is_shot_pos(row.get("at")):
+                    errors.append(f"{where}.{key}[{i}]: needs \"at\": [shot order (1-based), seconds into that shot >= 0]")
+                elif key == "subtitles" and (not isinstance(row.get("e", ""), str) or not isinstance(row.get("s", ""), str)
+                                             or not isinstance(row.get("c", ""), str)):
+                    errors.append(f"{where}.{key}[{i}]: s, e and c must be strings")
+        if isinstance(meta.get("beats"), list) and meta["beats"] and _is_shot_pos(meta["beats"][0].get("at")) \
+                and tuple(meta["beats"][0]["at"]) != (1, 0):
+            errors.append(f"{where}.beats[0] must start the scene: \"at\": [1, 0]")
         out[sid] = dict(meta)
     if errors:
         raise ShotlistError("invalid shot list:\n  - " + "\n  - ".join(errors))
     return out
+
+
+def _is_shot_pos(at: Any) -> bool:
+    return (isinstance(at, list) and len(at) == 2 and isinstance(at[0], int) and not isinstance(at[0], bool) and at[0] >= 1
+            and isinstance(at[1], (int, float)) and not isinstance(at[1], bool) and at[1] >= 0)
 
 
 def load_scene_meta(path: Path) -> Dict[str, Dict[str, Any]]:
@@ -590,7 +611,7 @@ def entry_status(entry: Dict[str, Any], state: Dict[str, Any], out_root: Path, s
 
 
 def scene_fingerprint(shots: Sequence[Dict[str, Any]], state: Dict[str, Any], codec: Optional[str] = None) -> Optional[str]:
-    """Hash of every shot's source bytes + recipe, or None while a shot is still missing."""
+    """Hash of every shot's source bytes + recipe + the encoder settings, or None while a shot is still missing."""
     parts = []
     for s in shots:
         st = state["entries"].get(s["id"])
@@ -600,7 +621,7 @@ def scene_fingerprint(shots: Sequence[Dict[str, Any]], state: Dict[str, Any], co
     if codec is None:
         sc = state["scenes"].get(shots[0]["scene"]) or {}
         codec = sc.get("codec", "h264")
-    return hashlib.sha1(json.dumps([RECIPE_VERSION, codec, parts]).encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha1(json.dumps([RECIPE_VERSION, codec, VIDEO_SPEC, parts], sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -621,40 +642,13 @@ def _build_asset_manifest_module():
 
 
 def build_manifest(out_root: Path) -> Dict[str, Any]:
-    bam = _build_asset_manifest_module()
-    assets = out_root / "assets"
-    manifest_path = assets / "asset_manifest.json"
-    entries = []
-    total = 0
-    overall = hashlib.sha256()
-    for abs_file in sorted(assets.rglob("*")):
-        if not abs_file.is_file() or abs_file.name.startswith(".") or abs_file == manifest_path:
-            continue
-        rel = abs_file.relative_to(out_root).as_posix()
-        size = abs_file.stat().st_size
-        file_hash = sha256_file(abs_file)[:16]
-        overall.update(f"{rel}:{size}:{file_hash}\n".encode("utf-8"))
-        total += size
-        entries.append({
-            "path": rel,
-            "bytes": size,
-            "hash": file_hash,
-            "mime": bam.MIME_BY_EXT.get(abs_file.suffix.lower(), "application/octet-stream"),
-            "priority": bam.classify_priority(rel),
-        })
-    entries.sort(key=lambda e: (e["priority"], e["path"]))
-    return {
-        "packVersion": f"ebb-ondevice-{overall.hexdigest()[:12]}",
-        "totalFiles": len(entries),
-        "totalBytes": total,
-        "totalMiB": round(total / (1024 * 1024), 2),
-        "files": entries,
-    }
+    """Same manifest as tools/build_asset_manifest.py (one implementation): precached `files` plus `onDemand` films."""
+    return _build_asset_manifest_module().build_manifest(out_root)
 
 
 def manifest_diff(old: Optional[Dict[str, Any]], new: Dict[str, Any]) -> Dict[str, List[str]]:
-    o = {f["path"]: f["hash"] for f in (old or {}).get("files", [])}
-    n = {f["path"]: f["hash"] for f in new.get("files", [])}
+    o = {f["path"]: f["hash"] for f in (old or {}).get("files", []) + (old or {}).get("onDemand", [])}
+    n = {f["path"]: f["hash"] for f in new.get("files", []) + new.get("onDemand", [])}
     return {
         "added": sorted(p for p in n if p not in o),
         "changed": sorted(p for p in n if p in o and o[p] != n[p]),
@@ -680,7 +674,8 @@ def write_manifest(out_root: Path) -> Dict[str, Any]:
         tmp.write_text(text, encoding="utf-8")
         os.replace(tmp, path)
         wrote = True
-    return {"packVersion": new["packVersion"], "totalFiles": new["totalFiles"], "wrote": wrote, **diff}
+    return {"packVersion": new["packVersion"], "totalFiles": new["totalFiles"], "onDemandFiles": new.get("onDemandFiles", 0),
+            "wrote": wrote, **diff}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -690,7 +685,8 @@ def write_manifest(out_root: Path) -> Dict[str, Any]:
 
 REGISTRY_REL = "assets/data/media_registry.json"
 REGISTRY_SCHEMA_VERSION = 1
-VO_DURATION_PAD_SEC = 0.30  # registry durationSec = file length + this (the audio auditor allows [-0.06, +0.75])
+VO_DURATION_PAD_SEC = 0.30
+VO_TAIL_MARGIN_SEC = 0.38  # MIN_VO_TAIL_MARGIN_SEC in cutscene_director.js: a dialogue beat lasts at least its line + this  # registry durationSec = file length + this (the audio auditor allows [-0.06, +0.75])
 DEFAULT_SFX_ROW = {"pitchVar": 0.03, "priority": 0.8, "kind": "sfx", "bus": "combat", "sidechainDb": 0}
 DEFAULT_MUSIC_BPM = 90
 DEFAULT_MUSIC_BASE_HZ = 73.42
@@ -761,8 +757,61 @@ def _subtitle_row(sub: Any) -> Dict[str, str]:
         if sub.get("s"):
             row["s"] = sub["s"]
         row["e"] = sub.get("e", "")
+        if sub.get("c"):
+            row["c"] = sub["c"]  # the words as spoken (Skerrant), shown above the English
         return row
     return {"e": ""}
+
+
+# beats that become a line of the compiled scene (compileCutsceneForUI): the timeline rows map onto these 1:1
+def _ui_playable_beats(spec: Dict[str, Any], voice_lines: Dict[str, Any]) -> List[Dict[str, Any]]:
+    out = []
+    for b in spec.get("beats") or []:
+        k = b.get("kind")
+        if (k == "dialogue" and b.get("voiceLineId") in voice_lines) or (k == "diegetic_3d_choice" and isinstance(b.get("choices"), list)) \
+                or k in ("camera_crane", "camera_orbit", "fade_black") or (k in ("gesture", "action") and (b.get("durationSec") or 0) > 0):
+            out.append(b)
+    return out
+
+
+def scene_timeline(meta: Dict[str, Any], shots: Sequence[Dict[str, Any]], durs: Sequence[float]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """(beat rows, subtitle cues) of a built scene in video time. Beat rows: the story beats laid over the cuts,
+    from scenes.<id>.beats (a beat may start inside a shot and run across cuts) or one per shot. Cues: timed
+    subtitles from scenes.<id>.subtitles, else each shot's subtitle at its cut. A row's subtitle is the cue
+    showing when the beat starts."""
+    starts = [0.0]
+    for d in durs[:-1]:
+        starts.append(starts[-1] + d)
+    total = round(sum(durs), 4)
+
+    def abs_time(at: Sequence[Any], what: str) -> float:
+        shot, off = int(at[0]), float(at[1])
+        if shot > len(durs) or off >= durs[shot - 1] + 1e-6:
+            raise MediaError(f"{what}: [{shot}, {off}] is outside the scene ({len(durs)} shots, shot lengths {list(durs)})")
+        return round(starts[shot - 1] + off, 4)
+
+    if meta.get("subtitles"):
+        cues = [{"atSec": abs_time(c["at"], "subtitles"), **_subtitle_row(c)} for c in meta["subtitles"]]
+    else:
+        cues = [{"atSec": round(st, 4), **_subtitle_row(sh.get("subtitle"))} for st, sh in zip(starts, shots)]
+    cues.sort(key=lambda c: c["atSec"])
+
+    def cue_at(t: float) -> Dict[str, str]:
+        cur = {"e": ""}
+        for c in cues:
+            if c["atSec"] <= t + 1e-6:
+                cur = {k: v for k, v in c.items() if k != "atSec"}
+        return cur
+
+    if meta.get("beats"):
+        bstarts = [abs_time(b["at"], "beats") for b in meta["beats"]]
+        if any(b2 <= b1 for b1, b2 in zip(bstarts, bstarts[1:])):
+            raise MediaError(f"beats must start in increasing order, got {bstarts}")
+        bounds = bstarts + [total]
+        rows = [{"durationSec": round(b2 - b1, 4), "startSec": b1, "subtitle": cue_at(b1)} for b1, b2 in zip(bounds, bounds[1:])]
+    else:
+        rows = [{"durationSec": round(d, 4), "startSec": round(st, 4), "subtitle": cue_at(st)} for st, d in zip(starts, durs)]
+    return rows, cues
 
 
 def _title_from_id(scene: str) -> str:
@@ -833,13 +882,16 @@ def plan_registry_updates(
         durs = [round(float(d), 4) for d in st["shotDurationsSec"]]
         cs["video"] = {"file": video_dest, "masterAudio": master_dest_for(video_dest), "nativeAudio": True,
                        "durationSec": round(float(st["durationSec"]), 4)}
-        cs["shots"] = [{"durationSec": d, "subtitle": _subtitle_row(sh.get("subtitle"))} for sh, d in zip(shots, durs)]
+        rows, cues = scene_timeline(meta, shots, durs)
+        cs["cuts"] = durs
+        cs["shots"] = [{"durationSec": r["durationSec"], "subtitle": r["subtitle"]} for r in rows]
+        cs["subtitleCues"] = cues
         plate = dict(cs.get("plate") or {})
         plate["chapterTitle"] = meta.get("chapterTitle") or plate.get("chapterTitle") or _title_from_id(scene)
         plate["chapterSubtitle"] = meta.get("chapterSubtitle") if meta.get("chapterSubtitle") is not None else plate.get("chapterSubtitle", "")
         cs["plate"] = plate
         cbi = meta.get("cantBeatIndex", cs.get("cantBeatIndex"))
-        cs["cantBeatIndex"] = cbi if isinstance(cbi, int) and 0 <= cbi < len(shots) else None
+        cs["cantBeatIndex"] = cbi if isinstance(cbi, int) and 0 <= cbi < len(rows) else None
         cs["audioTransition"] = {**DEFAULT_TRANSITION, **(cs.get("audioTransition") or {}), **(meta.get("audioTransition") or {})}
         if meta.get("trigger"):
             cs["trigger"] = dict(meta["trigger"])
@@ -857,9 +909,25 @@ def plan_registry_updates(
                 "musicTrack": meta.get("musicTrack"),
                 "usesPlayerEquippedGear": True,
                 "skippable": True,
-                "beats": [{"kind": "action", "anim": None, "durationSec": d} for d in durs],
+                "beats": [{"kind": "action", "anim": None, "durationSec": r["durationSec"]} for r in rows],
             }
         else:
+            # The staged scene and the film share one beat structure: playable beat i spans timeline row i, so the
+            # 3D timeline, the compiled lines and the video schedule agree. A dialogue beat must be long enough
+            # for its voice line plus the tail margin, or the 3D timeline would outrun the film.
+            playable = _ui_playable_beats(spec, reg.get("voiceLines", {}))
+            if meta.get("beats") or len(playable) == len(rows):
+                if len(playable) != len(rows):
+                    raise MediaError(f"scene {scene}: the shot list lays {len(rows)} beats over the cuts but spec has "
+                                     f"{len(playable)} playable beats; edit scenes.{scene}.beats or the spec")
+                for b, r in zip(playable, rows):
+                    if b.get("kind") == "diegetic_3d_choice":
+                        continue
+                    vl = reg.get("voiceLines", {}).get(b.get("voiceLineId") or "")
+                    if vl and r["durationSec"] + 1e-6 < float(vl.get("durationSec") or 0) + VO_TAIL_MARGIN_SEC:
+                        raise MediaError(f"scene {scene}: beat {b.get('voiceLineId')} gets {r['durationSec']} s of film, "
+                                         f"shorter than its line ({vl.get('durationSec')} s) + {VO_TAIL_MARGIN_SEC} s")
+                    b["durationSec"] = r["durationSec"]
             for key in ("nodeId", "titleCard", "musicTrack"):
                 if meta.get(key) is not None:
                     spec[key] = meta[key]

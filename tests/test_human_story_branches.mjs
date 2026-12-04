@@ -1372,15 +1372,18 @@ test('Cycle 14 Keeper_Blade_Skyward Challenge Staging, Climactic Storm Lightning
   assert.equal(tlPrologue.beats[2].foeClip, 'Keeper_Blade_Skyward');
   assert.deepEqual(tlPrologue.beats[2].foeClipFallbacks, KEEPER_BLADE_SKYWARD_FALLBACKS);
 
+  // The Flow cuts of 04A / 04B open on a silent establishing beat (the Keeper trimming the wick; Renn climbing into
+  // the lantern room), so the challenge beats sit one later than in the old storyboard.
   const tlThrone = compileCutsceneBeatTimeline('SCENE_04_THRONE_CONFRONTATION');
-  assert.equal(tlThrone.beats[0].foeClip, 'Keeper_Blade_Skyward');
-  assert.equal(tlThrone.beats[0].thematicCue, 'YOUR_EBB_ENDS_HERE');
-  assert.deepEqual(tlThrone.beats[0].foeClipFallbacks, KEEPER_BLADE_SKYWARD_FALLBACKS);
-  assert.equal(tlThrone.beats[2].foeClip, 'Keeper_Blade_Skyward');
+  assert.equal(tlThrone.beats[0].voiceLineId, null);
+  assert.equal(tlThrone.beats[1].foeClip, 'Keeper_Blade_Skyward');
+  assert.equal(tlThrone.beats[1].thematicCue, 'YOUR_EBB_ENDS_HERE');
+  assert.deepEqual(tlThrone.beats[1].foeClipFallbacks, KEEPER_BLADE_SKYWARD_FALLBACKS);
+  assert.equal(tlThrone.beats[3].foeClip, 'Keeper_Blade_Skyward');
 
   const tlReborn = compileCutsceneBeatTimeline('SCENE_04B_LANTERN_NEW_KEEPER');
-  assert.equal(tlReborn.beats[1].foeClip, 'Keeper_Blade_Skyward');
-  assert.deepEqual(tlReborn.beats[1].foeClipFallbacks, KEEPER_BLADE_SKYWARD_FALLBACKS);
+  assert.equal(tlReborn.beats[2].foeClip, 'Keeper_Blade_Skyward');
+  assert.deepEqual(tlReborn.beats[2].foeClipFallbacks, KEEPER_BLADE_SKYWARD_FALLBACKS);
 
   const tlLensPrompt = compileCutsceneBeatTimeline('SCENE_05_THE_LENS_CHOICE');
   assert.equal(tlLensPrompt.beats[2].foeClip, 'Keeper_Blade_Skyward');
@@ -1405,6 +1408,7 @@ test('Cycle 14 Keeper_Blade_Skyward Challenge Staging, Climactic Storm Lightning
     };
     const fallbackDirector = new CutsceneDirector({ actors: { hero: null, foe: foeActor } });
     await fallbackDirector.mountScene('SCENE_04A_LANTERN_FIRST');
+    fallbackDirector.seekToBeat(1); // the challenge beat (beat 0 is the silent establishing shot)
     assert.equal(foeActor.lastDirectedClip, 'Keeper_Blade_Skyward');
     assert.equal(foeActor.lastResolvedClip, expectedResolved);
     fallbackDirector.disposeScene();

@@ -764,6 +764,9 @@ test('4. All 18 cutscenes (SCENE_01..SCENE_08C) activate native master audio, en
   holdPlayer.playScene({
     id: 'SCENE_04C_BLEACHED',
     hasNativeVideoAudio: false,
+    // 04C now has a cut film whose beats would replace the line timing; this check is about the VO hold, so the
+    // scene keeps its own 0.31 s line.
+    preserveLineDurations: true,
     lines: [{ voiceId: 'custom_wifi_vo', speaker: 'the Keeper', skerrant: 'Test', english: 'Test', durationSec: 0.31 }],
   });
   await new Promise((r) => setTimeout(r, 420));

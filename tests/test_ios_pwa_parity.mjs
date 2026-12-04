@@ -985,7 +985,7 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   const assetManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   assert.ok(assetManifest.totalFiles >= 530, `Expected >= 530 asset files in asset_manifest.json, got ${assetManifest.totalFiles}`);
   assert.ok(assetManifest.totalMiB >= 350, `Expected >= 350 MiB total asset pack, got ${assetManifest.totalMiB}`);
-  for (const entry of assetManifest.files) {
+  for (const entry of [...assetManifest.files, ...(assetManifest.onDemand || [])]) {
     assert.ok(fs.existsSync(path.join(PUBLIC_DIR, entry.path)), `Manifest entry missing on disk: ${entry.path}`);
   }
 

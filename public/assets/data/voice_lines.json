@@ -7229,7 +7229,7 @@
         {
           "kind": "action",
           "anim": "Renn_ShovedAcrossTiltingDeck",
-          "durationSec": 1.2,
+          "durationSec": 5,
           "eyeFrom": [
             -1.45,
             1.28,
@@ -7253,7 +7253,7 @@
           "kind": "action",
           "anim": "Reeve_HookPilotOverSide",
           "vfx": "hook_chain_spark",
-          "durationSec": 1.2,
+          "durationSec": 6,
           "eyeFrom": [
             1.18,
             1.22,
@@ -7294,11 +7294,12 @@
           ],
           "fov": 34,
           "heroAnim": "Death_Collapse",
-          "foeAnim": "talk_explain"
+          "foeAnim": "talk_explain",
+          "durationSec": 6
         },
         {
           "kind": "fade_black",
-          "durationSec": 1
+          "durationSec": 7.9167
         }
       ]
     },
@@ -7314,7 +7315,7 @@
       "beats": [
         {
           "kind": "camera_orbit",
-          "durationSec": 1.7,
+          "durationSec": 6,
           "from": [
             -1.85,
             1.38,
@@ -7352,7 +7353,7 @@
         {
           "kind": "action",
           "anim": "Renn_ReadMusterRollAndStand",
-          "durationSec": 1.4,
+          "durationSec": 6,
           "eyeFrom": [
             0.82,
             1.52,
@@ -7403,7 +7404,8 @@
             1.8
           ],
           "heroAnim": "skill_sovereign_wrath",
-          "foeAnim": null
+          "foeAnim": null,
+          "durationSec": 7
         }
       ]
     },
@@ -7419,8 +7421,31 @@
       "beats": [
         {
           "kind": "action",
+          "anim": "TideBell_TollsOnTheStack",
+          "durationSec": 5,
+          "eyeFrom": [
+            0,
+            1.62,
+            2.6
+          ],
+          "eyeTo": [
+            0,
+            1.9,
+            3.35
+          ],
+          "lookAt": [
+            0,
+            2.4,
+            -3
+          ],
+          "fov": 44,
+          "heroAnim": "idle_marshal_stand",
+          "foeAnim": null
+        },
+        {
+          "kind": "action",
           "anim": "Renn_OvertakenByFloodOnStair",
-          "durationSec": 2.6,
+          "durationSec": 7,
           "eyeFrom": [
             1.38,
             1.06,
@@ -7441,8 +7466,27 @@
           "foeAnim": "Combo_Finish_Heavy"
         },
         {
-          "kind": "fade_black",
-          "durationSec": 0.9
+          "kind": "action",
+          "anim": "Renn_WakesAtTideLine_SecondNameDried",
+          "durationSec": 6,
+          "eyeFrom": [
+            0.92,
+            0.72,
+            1.62
+          ],
+          "eyeTo": [
+            0.62,
+            0.62,
+            1.22
+          ],
+          "lookAt": [
+            0,
+            0.32,
+            0.62
+          ],
+          "fov": 36,
+          "heroAnim": "idle_marshal_stand",
+          "foeAnim": null
         }
       ]
     },
@@ -7451,15 +7495,48 @@
       "nodeId": "NODE_11",
       "titleCard": null,
       "chapterTitle": "THE LANTERN",
-      "chapterSubtitle": "THE WATCH ROOM — SABETH MARL, KEEPER OF THE FALSE LIGHT",
+      "chapterSubtitle": "SABETH MARL, KEEPER OF THE FALSE LIGHT",
       "musicTrack": "track_11",
       "usesPlayerEquippedGear": true,
       "skippable": true,
       "beats": [
         {
+          "kind": "action",
+          "anim": "Keeper_TrimWickBackTurned",
+          "durationSec": 7,
+          "eyeFrom": [
+            -1.888,
+            0.864,
+            8.12
+          ],
+          "eyeTo": [
+            -1.408,
+            0.992,
+            7.16
+          ],
+          "lookAt": [
+            0,
+            1.82,
+            -4.6
+          ],
+          "fov": 46,
+          "heroAnim": "idle_marshal_stand",
+          "foeAnim": "idle_marshal_stand",
+          "heroPos": [
+            -0.45,
+            0,
+            1.8
+          ],
+          "foePos": [
+            0,
+            0.95,
+            -4.85
+          ]
+        },
+        {
           "kind": "dialogue",
           "voiceLineId": "vo_08_keeper_youre_early",
-          "anim": "Keeper_TrimWickBackTurned",
+          "anim": "Keeper_TurnFromTheWick",
           "eyeFrom": [
             -1.18,
             1.16,
@@ -7487,7 +7564,8 @@
             -4.85
           ],
           "heroAnim": "idle_marshal_stand",
-          "foeAnim": "skill_sovereign_wrath"
+          "foeAnim": "skill_sovereign_wrath",
+          "durationSec": 12
         },
         {
           "kind": "dialogue",
@@ -7520,7 +7598,8 @@
             -3.2
           ],
           "heroAnim": "Draw_Unsheathe",
-          "foeAnim": "idle_marshal_stand"
+          "foeAnim": "idle_marshal_stand",
+          "durationSec": 5
         },
         {
           "kind": "dialogue",
@@ -7553,7 +7632,8 @@
             -1.2
           ],
           "heroAnim": "Idle_Combat",
-          "foeAnim": "Equip_Weapon_Flourish"
+          "foeAnim": "Equip_Weapon_Flourish",
+          "durationSec": 7
         }
       ]
     },
@@ -7562,11 +7642,34 @@
       "nodeId": "NODE_11",
       "titleCard": null,
       "chapterTitle": "A DIFFERENT KEEPER",
-      "chapterSubtitle": "THE LANTERN — THE MANTLE HAS PASSED",
+      "chapterSubtitle": "THE MANTLE HAS PASSED",
       "musicTrack": "track_11",
       "usesPlayerEquippedGear": true,
       "skippable": true,
       "beats": [
+        {
+          "kind": "action",
+          "anim": "Renn_ClimbIntoLanternRoom_NewKeeperAtTheWick",
+          "durationSec": 5.9,
+          "eyeFrom": [
+            1.216,
+            1.644,
+            -2.03
+          ],
+          "eyeTo": [
+            0.896,
+            1.58,
+            -1.39
+          ],
+          "lookAt": [
+            0,
+            1.48,
+            0.85
+          ],
+          "fov": 39,
+          "heroAnim": "idle_marshal_stand",
+          "foeAnim": "idle_marshal_stand"
+        },
         {
           "kind": "dialogue",
           "voiceLineId": "vo_11_renn_marl_is_dead",
@@ -7588,7 +7691,8 @@
           ],
           "fov": 35,
           "heroAnim": "Stepback_Retreat",
-          "foeAnim": "idle_marshal_stand"
+          "foeAnim": "idle_marshal_stand",
+          "durationSec": 4.6
         },
         {
           "kind": "dialogue",
@@ -7611,7 +7715,8 @@
           ],
           "fov": 36,
           "heroAnim": "Idle_Combat",
-          "foeAnim": "skill_sovereign_wrath"
+          "foeAnim": "skill_sovereign_wrath",
+          "durationSec": 8.4167
         }
       ]
     },
@@ -7628,7 +7733,7 @@
         {
           "kind": "action",
           "anim": "Keeper_TurnBullseyeBleachPilot",
-          "durationSec": 2.3,
+          "durationSec": 2.5,
           "eyeFrom": [
             1.55,
             1.26,
@@ -7669,11 +7774,8 @@
           ],
           "fov": 35,
           "heroAnim": "Death_Collapse",
-          "foeAnim": "talk_explain"
-        },
-        {
-          "kind": "fade_black",
-          "durationSec": 1
+          "foeAnim": "talk_explain",
+          "durationSec": 17.4167
         }
       ]
     },
@@ -7682,7 +7784,7 @@
       "nodeId": "NODE_11",
       "titleCard": null,
       "chapterTitle": "THE LENS",
-      "chapterSubtitle": "THE LIGHT DIMS AND WAITS — TEND OR BREAK",
+      "chapterSubtitle": "TEND OR BREAK",
       "musicTrack": "track_11",
       "usesPlayerEquippedGear": true,
       "skippable": false,
@@ -7690,7 +7792,7 @@
         {
           "kind": "action",
           "anim": "Keeper_FallsLensCrownRollsFree",
-          "durationSec": 2,
+          "durationSec": 6,
           "eyeFrom": [
             1.45,
             1.34,
@@ -7731,7 +7833,8 @@
           ],
           "fov": 40,
           "heroAnim": "Dizzy_Stun_Open",
-          "foeAnim": "talk_explain"
+          "foeAnim": "talk_explain",
+          "durationSec": 7.9167
         },
         {
           "kind": "diegetic_3d_choice",
@@ -7774,7 +7877,7 @@
         {
           "kind": "action",
           "anim": "Renn_LiftLensCrown",
-          "durationSec": 2.8,
+          "durationSec": 1.5,
           "eyeFrom": [
             0.88,
             1.36,
@@ -7815,7 +7918,31 @@
           ],
           "fov": 43,
           "heroAnim": "talk_nod_listen",
-          "foeAnim": "talk_explain"
+          "foeAnim": "talk_explain",
+          "durationSec": 18.5
+        },
+        {
+          "kind": "action",
+          "anim": "Dawn_StackLit_ShipTurnsTowardIt",
+          "durationSec": 7.9167,
+          "eyeFrom": [
+            -1.04,
+            1.484,
+            3.68
+          ],
+          "eyeTo": [
+            -0.56,
+            2.492,
+            6.24
+          ],
+          "lookAt": [
+            0,
+            1.48,
+            -1.2
+          ],
+          "fov": 47,
+          "heroAnim": "idle_marshal_stand",
+          "foeAnim": null
         },
         {
           "kind": "roll_credits",
@@ -7836,7 +7963,7 @@
         {
           "kind": "action",
           "anim": "Renn_TurnBladeOnTheLens",
-          "durationSec": 1.3,
+          "durationSec": 3,
           "eyeFrom": [
             -1.05,
             0.96,
@@ -7877,7 +8004,8 @@
           ],
           "fov": 36,
           "heroAnim": "Equip_Weapon_Flourish",
-          "foeAnim": "Idle_Combat"
+          "foeAnim": "Idle_Combat",
+          "durationSec": 8
         },
         {
           "kind": "dialogue",
@@ -7900,7 +8028,8 @@
           ],
           "fov": 34,
           "heroAnim": "Idle_Combat",
-          "foeAnim": "Keeper_Lens_Flurry"
+          "foeAnim": "Keeper_Lens_Flurry",
+          "durationSec": 6
         }
       ]
     },
@@ -7909,7 +8038,7 @@
       "nodeId": "NODE_11",
       "titleCard": null,
       "chapterTitle": "ENDING: BREAK",
-      "chapterSubtitle": "DEAD RECKONING — LIGHT THROUGH THE FLOORBOARDS",
+      "chapterSubtitle": "LIGHT THROUGH THE FLOORBOARDS",
       "musicTrack": "track_11",
       "usesPlayerEquippedGear": true,
       "skippable": true,
@@ -7920,7 +8049,7 @@
           "kind": "action",
           "anim": "Renn_DriveBladeIntoLens",
           "vfx": "lens_splinter_burst",
-          "durationSec": 2.9,
+          "durationSec": 6,
           "eyeFrom": [
             1.35,
             1.28,
@@ -7938,6 +8067,29 @@
           ],
           "fov": 38,
           "heroAnim": "Stab_Thrust",
+          "foeAnim": "Hit_React"
+        },
+        {
+          "kind": "action",
+          "anim": "PrismSplinter_BreaksFromLensAndFalls",
+          "durationSec": 7,
+          "eyeFrom": [
+            2.16,
+            1.392,
+            1.07
+          ],
+          "eyeTo": [
+            1.36,
+            1.488,
+            0.59
+          ],
+          "lookAt": [
+            0,
+            1.26,
+            -0.85
+          ],
+          "fov": 34,
+          "heroAnim": "idle_marshal_stand",
           "foeAnim": "Hit_React"
         },
         {
@@ -7961,12 +8113,13 @@
           ],
           "fov": 35,
           "heroAnim": "idle_marshal_stand",
-          "foeAnim": "Death_Collapse"
+          "foeAnim": "Death_Collapse",
+          "durationSec": 7
         },
         {
           "kind": "action",
           "anim": "Renn_TakePrismShard_LightThroughFloorboards",
-          "durationSec": 4.5,
+          "durationSec": 7.9167,
           "eyeFrom": [
             0,
             1.78,
@@ -8005,32 +8158,8 @@
       "beats": [
         {
           "kind": "action",
-          "anim": "Renn_FitShardToTideDoor",
-          "vfx": "tide_door_weed_part",
-          "durationSec": 2.8,
-          "eyeFrom": [
-            1.25,
-            1.28,
-            -0.35
-          ],
-          "eyeTo": [
-            0.85,
-            1.36,
-            0.15
-          ],
-          "lookAt": [
-            0,
-            1.25,
-            -1.5
-          ],
-          "fov": 40,
-          "heroAnim": "Stab_Thrust",
-          "foeAnim": null
-        },
-        {
-          "kind": "action",
-          "anim": "TideDoor_GroanOpenToTheThroat",
-          "durationSec": 2.2,
+          "anim": "LowestTide_SeaDrawsBackFromTheStack",
+          "durationSec": 7.9167,
           "eyeFrom": [
             0,
             1.85,
@@ -8049,6 +8178,30 @@
           "fov": 46,
           "heroAnim": "Magic_Cast_Rune",
           "foeAnim": null
+        },
+        {
+          "kind": "action",
+          "anim": "Renn_FitShardToTideDoor",
+          "vfx": "tide_door_weed_part",
+          "durationSec": 7,
+          "eyeFrom": [
+            1.25,
+            1.28,
+            -0.35
+          ],
+          "eyeTo": [
+            0.85,
+            1.36,
+            0.15
+          ],
+          "lookAt": [
+            0,
+            1.25,
+            -1.5
+          ],
+          "fov": 40,
+          "heroAnim": "Stab_Thrust",
+          "foeAnim": null
         }
       ]
     },
@@ -8065,7 +8218,7 @@
         {
           "kind": "action",
           "anim": "Tallywife_LookUpFromLedger",
-          "durationSec": 1.4,
+          "durationSec": 6,
           "eyeFrom": [
             -1.05,
             1.32,
@@ -8106,7 +8259,8 @@
           ],
           "fov": 35,
           "heroAnim": "Idle_Combat",
-          "foeAnim": "Intro_Taunt"
+          "foeAnim": "Intro_Taunt",
+          "durationSec": 6
         }
       ]
     },
@@ -8123,7 +8277,7 @@
         {
           "kind": "action",
           "anim": "Windlass_LetGoTheWinch",
-          "durationSec": 1.5,
+          "durationSec": 7,
           "eyeFrom": [
             1.05,
             0.84,
@@ -8164,7 +8318,8 @@
           ],
           "fov": 44,
           "heroAnim": "Equip_Shield_Brace",
-          "foeAnim": "Giant_Bear_Grab"
+          "foeAnim": "Giant_Bear_Grab",
+          "durationSec": 6
         }
       ]
     },
@@ -8199,7 +8354,8 @@
           ],
           "fov": 39,
           "heroAnim": "idle_marshal_stand",
-          "foeAnim": "talk_explain"
+          "foeAnim": "talk_explain",
+          "durationSec": 6
         },
         {
           "kind": "dialogue",
@@ -8222,7 +8378,8 @@
           ],
           "fov": 36,
           "heroAnim": "talk_emphatic",
-          "foeAnim": "idle_marshal_stand"
+          "foeAnim": "idle_marshal_stand",
+          "durationSec": 4.25
         },
         {
           "kind": "dialogue",
@@ -8245,7 +8402,8 @@
           ],
           "fov": 35,
           "heroAnim": "Draw_Unsheathe",
-          "foeAnim": "skill_sovereign_wrath"
+          "foeAnim": "skill_sovereign_wrath",
+          "durationSec": 8.6667
         }
       ]
     },
@@ -8262,7 +8420,7 @@
         {
           "kind": "action",
           "anim": "Bellman_BellowsFillPortholeLights",
-          "durationSec": 1.5,
+          "durationSec": 6,
           "eyeFrom": [
             -1.35,
             0.96,
@@ -8303,7 +8461,8 @@
           ],
           "fov": 40,
           "heroAnim": "Idle_Combat",
-          "foeAnim": "Intro_Taunt"
+          "foeAnim": "Intro_Taunt",
+          "durationSec": 7.9167
         }
       ]
     },
@@ -8320,7 +8479,7 @@
         {
           "kind": "action",
           "anim": "Bellman_FallsSilent_CantorLowersFlags",
-          "durationSec": 2.8,
+          "durationSec": 1.1,
           "eyeFrom": [
             -1.22,
             1.24,
@@ -8361,7 +8520,8 @@
           ],
           "fov": 35,
           "heroAnim": "idle_marshal_stand",
-          "foeAnim": "talk_explain"
+          "foeAnim": "talk_explain",
+          "durationSec": 5.4
         },
         {
           "kind": "dialogue",
@@ -8384,7 +8544,8 @@
           ],
           "fov": 35,
           "heroAnim": "Stepback_Retreat",
-          "foeAnim": "idle_marshal_stand"
+          "foeAnim": "idle_marshal_stand",
+          "durationSec": 3.25
         },
         {
           "kind": "dialogue",
@@ -8407,7 +8568,8 @@
           ],
           "fov": 44,
           "heroAnim": "talk_nod_listen",
-          "foeAnim": "talk_explain"
+          "foeAnim": "talk_explain",
+          "durationSec": 6.4401
         },
         {
           "kind": "dialogue",
@@ -8430,7 +8592,8 @@
           ],
           "fov": 33,
           "heroAnim": "talk_emphatic",
-          "foeAnim": "idle_marshal_stand"
+          "foeAnim": "idle_marshal_stand",
+          "durationSec": 2
         },
         {
           "kind": "dialogue",
@@ -8453,7 +8616,8 @@
           ],
           "fov": 36,
           "heroAnim": "Idle_Combat",
-          "foeAnim": "Dual_Cross_Scissor"
+          "foeAnim": "Dual_Cross_Scissor",
+          "durationSec": 8.82
         },
         {
           "kind": "dialogue",
@@ -8476,7 +8640,8 @@
           ],
           "fov": 35,
           "heroAnim": "Equip_Weapon_Flourish",
-          "foeAnim": "Idle_Combat"
+          "foeAnim": "Idle_Combat",
+          "durationSec": 4.94
         },
         {
           "kind": "dialogue",
@@ -8499,7 +8664,8 @@
           ],
           "fov": 34,
           "heroAnim": "Idle_Combat",
-          "foeAnim": "Intro_Taunt"
+          "foeAnim": "Intro_Taunt",
+          "durationSec": 5.7167
         }
       ]
     },
@@ -8519,7 +8685,7 @@
           "kind": "action",
           "anim": "Renn_CutTheStalk_GlowSinks",
           "vfx": "stalk_glow_sink",
-          "durationSec": 2.6,
+          "durationSec": 2,
           "eyeFrom": [
             1.32,
             1.28,
@@ -8560,7 +8726,8 @@
           ],
           "fov": 35,
           "heroAnim": "idle_marshal_stand",
-          "foeAnim": "Death_Collapse"
+          "foeAnim": "Death_Collapse",
+          "durationSec": 11.9167
         },
         {
           "kind": "dialogue",
@@ -8583,7 +8750,8 @@
           ],
           "fov": 35,
           "heroAnim": "Sheathe_Stow",
-          "foeAnim": "Death_Collapse"
+          "foeAnim": "Death_Collapse",
+          "durationSec": 13.9167
         },
         {
           "kind": "roll_credits",
@@ -8592,7 +8760,7 @@
         {
           "kind": "action",
           "anim": "PostCredits_DawnCauseway_AnotherLightUpTheCoast",
-          "durationSec": 5.5,
+          "durationSec": 7,
           "eyeFrom": [
             0,
             1.62,
@@ -8700,6 +8868,74 @@
             -3.2
           ],
           "fov": 42,
+          "heroPos": [
+            0,
+            0,
+            0.85
+          ],
+          "heroAnim": null,
+          "foeAnim": null
+        }
+      ]
+    },
+    "SCENE_02B_FIGUREHEAD_YARD": {
+      "id": "SCENE_02B_FIGUREHEAD_YARD",
+      "nodeId": "NODE_04",
+      "titleCard": null,
+      "chapterTitle": "FIGUREHEAD YARD",
+      "chapterSubtitle": "THE STOLEN FACES",
+      "musicTrack": "track_05",
+      "usesPlayerEquippedGear": true,
+      "skippable": true,
+      "beats": [
+        {
+          "kind": "action",
+          "anim": "Renn_WalkUnderTheStolenFaces",
+          "durationSec": 7.9167,
+          "eyeFrom": [
+            2.2,
+            1.4,
+            3.4
+          ],
+          "eyeTo": [
+            1.4,
+            1.6,
+            2.6
+          ],
+          "lookAt": [
+            0,
+            2.4,
+            -2.8
+          ],
+          "fov": 48,
+          "heroPos": [
+            0,
+            0,
+            0.85
+          ],
+          "heroAnim": null,
+          "foeAnim": null
+        },
+        {
+          "kind": "action",
+          "anim": "Renn_TouchTheWrensFigurehead",
+          "durationSec": 7,
+          "eyeFrom": [
+            -0.9,
+            1.7,
+            1.5
+          ],
+          "eyeTo": [
+            -0.6,
+            1.75,
+            1.25
+          ],
+          "lookAt": [
+            0,
+            1.9,
+            -1.4
+          ],
+          "fov": 36,
           "heroPos": [
             0,
             0,

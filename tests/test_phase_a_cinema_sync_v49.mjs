@@ -348,11 +348,12 @@ function createMockDOM(viewportW = 932, viewportH = 430) {
 
 test("1. Canonical Phase A beat durations, offsets & VEO_CINEMA_SUBTITLES match 1:1 with zero voicedIdx->targetVoIdx corruption", () => {
   assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS.SCENE_01_FALSE_LIGHT, [10.2917, 9.7917, 5.0, 5.2917, 4.5]);
-  assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS.SCENE_01B_BOARDING, [3.0, 3.875, 3.75, 4.75]);
-  assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS.SCENE_02_FIRST_EBB, [2.25, 2.25, 4.5]);
+  // 01B / 02 are the Flow cuts (one beat per measured shot); the prologue keeps its original film.
+  assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS.SCENE_01B_BOARDING, [5.0, 6.0, 6.0, 7.9167]);
+  assert.deepEqual(VEO_CINEMA_BEAT_DURATIONS.SCENE_02_FIRST_EBB, [6.0, 6.0, 7.0]);
   assert.equal(VEO_CINEMA_VIDEO_DURATIONS.SCENE_01_FALSE_LIGHT, 34.875);
-  assert.equal(VEO_CINEMA_VIDEO_DURATIONS.SCENE_01B_BOARDING, 15.375);
-  assert.equal(VEO_CINEMA_VIDEO_DURATIONS.SCENE_02_FIRST_EBB, 9.0);
+  assert.equal(VEO_CINEMA_VIDEO_DURATIONS.SCENE_01B_BOARDING, 24.9167);
+  assert.equal(VEO_CINEMA_VIDEO_DURATIONS.SCENE_02_FIRST_EBB, 19.0);
 
   assert.deepEqual(VEO_CINEMA_SUBTITLES.SCENE_02_FIRST_EBB, [
     { e: "" },
@@ -366,11 +367,11 @@ test("1. Canonical Phase A beat durations, offsets & VEO_CINEMA_SUBTITLES match 
   assert.ok(introSched.beats.every((b) => b.voiceLineId === null), "Native scene beats must never inherit single-line voiceLineId");
 
   const execSched = compileCinemaVideoBeatSchedule("SCENE_01B_BOARDING");
-  assert.deepEqual(execSched.beatStartOffsetsSec, [0, 3, 6.875, 10.625]);
+  assert.deepEqual(execSched.beatStartOffsetsSec, [0, 5, 11, 17]);
   assert.ok(execSched.beats.every((b) => b.voiceLineId === null));
 
   const vowSched = compileCinemaVideoBeatSchedule("SCENE_02_FIRST_EBB");
-  assert.deepEqual(vowSched.beatStartOffsetsSec, [0, 2.25, 4.5]);
+  assert.deepEqual(vowSched.beatStartOffsetsSec, [0, 6, 12]);
   assert.ok(vowSched.beats.every((b) => b.voiceLineId === null));
 
   for (const sid of ["SCENE_01_FALSE_LIGHT", "SCENE_01B_BOARDING", "SCENE_02_FIRST_EBB"]) {

@@ -520,7 +520,8 @@ export class DeviceAssetStore {
     this.telemetry.networkFetches += 1;
 
     if (this.db && norm.startsWith("assets/") && ab.byteLength > 0) {
-      const manifestEntry = this.manifest?.files?.find((f) => f.path === norm);
+      const manifestEntry =
+        this.manifest?.files?.find((f) => f.path === norm) || this.manifest?.onDemand?.find((f) => f.path === norm);
       const cloneForStore = ab.slice(0);
       const targetStore = this._getWritableAssetStore();
       this._idbPut(targetStore, {

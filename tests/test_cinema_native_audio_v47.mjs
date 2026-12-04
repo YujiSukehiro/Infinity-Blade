@@ -257,6 +257,8 @@ test("2. Native scenes keep <video> muted, route continuous master audio via cut
   const throneVid = player.el.querySelector(".eb-cutscene-cinema-video");
   assert.equal(throneVid.muted, true);
   assert.equal(player.isNativeVideoAudioActive(), false);
+  // 04A's cut opens on a silent establishing beat; the Keeper's first line is beat 2
+  player.advanceBeat();
   assert.ok(voCalls.length >= 1, "Opt-out non-native scene must invoke audio.playVoiceLine normally");
 
   player.hide();
@@ -319,7 +321,8 @@ test("4. VEO_CINEMA_SUBTITLES render unconditionally across all beats (even when
   assert.equal(player.isNativeVideoAudioActive(), false);
   assert.equal(findSubtitle(player), "");
   player.advanceBeat();
-  assert.equal(findSubtitle(player), "Shingle Reeve: Wreck-taker! Over the rail!");
+  // the Flow cut of 01B speaks only "Wreck-taker!" on this shot (subtitles carry exactly the spoken line)
+  assert.equal(findSubtitle(player), "Shingle Reeve: Wreck-taker!");
   player.advanceBeat();
   assert.equal(findSubtitle(player), "Shingle Reeve: The sea collects its debt.");
   player.advanceBeat();

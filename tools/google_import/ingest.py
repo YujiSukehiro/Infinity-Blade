@@ -361,7 +361,7 @@ def print_report(report: Dict[str, Any], args: argparse.Namespace) -> None:
         if man["wouldTouch"]:
             print(f"{tag}would rebuild {args.out_root / 'assets' / 'asset_manifest.json'} for: {', '.join(man['wouldTouch'])}")
     elif man:
-        print(f"asset_manifest.json: {man['totalFiles']} files, pack {man['packVersion']} "
+        print(f"asset_manifest.json: {man['totalFiles']} precached + {man.get('onDemandFiles', 0)} on-demand files, pack {man['packVersion']} "
               f"(+{len(man['added'])} added, {len(man['changed'])} changed, {len(man['removed'])} removed"
               f"{'' if man['wrote'] else ', already current'})")
     regrep = report.get("registry")

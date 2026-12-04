@@ -16,6 +16,9 @@ export const CUTSCENE_VO_TAIL_MARGIN_SEC=0.38;
 export const VEO_CINEMA_BEAT_DURATIONS=REGISTRY_TABLES.beatDurations;
 export const VEO_CINEMA_VIDEO_DURATIONS=REGISTRY_TABLES.videoDurations;
 export const VEO_CINEMA_SUBTITLES=REGISTRY_TABLES.subtitles;
+// cutscenes.<id>.subtitleCues -> timed subtitles in film time ({atSec,s?,e,c?}; c = the words as spoken in Skerrant).
+// A beat can run across cuts; the line on screen follows the film clock, not the beat boundary.
+export const VEO_CINEMA_SUBTITLE_CUES=REGISTRY_TABLES.subtitleCues;
 // Phase A + Phase B audio handoffs across all 18 native scenes. headFadeSec: master fade-in on start.
 // tailFadeSec: master fade-out before the last frame. leadInSec: when CUTSCENE_AUDIO_TAIL fires so the
 // next music bed (nextTrackId) overlaps the cinema tail instead of starting after a hard cut.
@@ -54,7 +57,11 @@ if(baked){
 line.voiceId=null;
 const sub=subs?(subs[i]||{e:""}):null;
 const keepVoMeta=Boolean(srcVoiced&&i===skerrantBeatIdx);
-if(sub){
+if(sub&&veoDurs.length===src.length){
+// one film beat per staged beat: each beat keeps its own line's script (speaker, Skerrant, English)
+if(!base.skerrant&&!base.english){line.speaker=sub.s||"";line.english=sub.e||"";}
+}
+else if(sub){
 line.speaker=sub.s||(keepVoMeta?srcVoiced.speaker||"":"");
 line.skerrant=keepVoMeta?(srcVoiced.skerrant||""):"";
 line.english=(keepVoMeta&&srcVoiced.english)?srcVoiced.english:(sub.e||"");
@@ -218,9 +225,15 @@ if(!this._gestureGatePending)this._advanceLineSchedule();
 }
 _resolveVideoUrl(relPath){
 const store=this.assetStore||deviceAssetStore;
-if(typeof store?.resolveUrl==="function")return store.resolveUrl(relPath);
-if(typeof store?.resolveAssetUrlSync==="function")return store.resolveAssetUrlSync(relPath);
-return resolveRelativeAssetUrl(relPath);
+let url;
+if(typeof store?.resolveUrl==="function")url=store.resolveUrl(relPath);
+else if(typeof store?.resolveAssetUrlSync==="function")url=store.resolveAssetUrlSync(relPath);
+else url=resolveRelativeAssetUrl(relPath);
+// on-demand films (asset_manifest.json "onDemand") are requested as <path>?v=<hash>: the service worker keeps a
+// streamed film once watched, and a re-ingested film gets a new URL instead of the stale copy
+const od=Array.isArray(store?.manifest?.onDemand)?store.manifest.onDemand.find((f)=>f.path===relPath):null;
+if(od?.hash&&typeof url==="string"&&!url.startsWith("blob:")&&!url.includes("?"))url=`${url}?v=${od.hash}`;
+return url;
 }
 _waitForVideoReady(vid,token){
 if(!vid)return Promise.resolve();
@@ -263,6 +276,7 @@ const tick=()=>{
 this._clockSyncRafId=null;
 if(this.mode!=="CUTSCENE"||!this._videoEl||this._videoErrored)return;
 this.stepClockSync(false);
+this._refreshSubtitleCue();
 if(this.mode==="CUTSCENE"&&this._videoEl&&!this._videoErrored){
 this._clockSyncRafId=win.requestAnimationFrame(tick);
 }
@@ -425,7 +439,8 @@ if(this._videoEl===vid){
 this._videoErrored=true;this._videoBuffering=false;vid.style.opacity="0";
 if(this.el)this.el.style.backgroundColor="transparent";
 if(this._nativeAudioActive){this._nativeAudioActive=false;this.audio?.stopSceneMaster?.(0.1);}
-if(this.mode==="CUTSCENE"&&!this._lineTimer&&!this._gestureGatePending)this._scheduleBeatTimerOnly();
+// films are streamed on demand (not in the offline pack): if one cannot load, skip the scene back to play
+this._skipForUnavailableMedia("video_error");
 }
 });
 this._gestureGatePending=this._requiresAudioGestureGate();
@@ -804,7 +819,7 @@ chapterTitle,chapterSubtitle}
 _renderCutsceneLine(){
 if(!this.el)return;
 if(!this._overlayHost)this._mountCinemaStage();const host=this._overlayHost||this.el;const doc=this.el.ownerDocument;const baseLine=(this.activeScene?.lines||[])[this.lineIndex]||{
-skerrant:"",english:""};const canonicalId=resolveCinemaVideoSceneId(this.activeScene?.id);const rawVeoSubs=canonicalId&&!this.activeScene?.preserveLineDurations?VEO_CINEMA_SUBTITLES[canonicalId]:null;const vSubs=Array.isArray(rawVeoSubs)&&rawVeoSubs.length===(this.activeScene?.lines||[]).length?rawVeoSubs:null;const vSub=vSubs?(vSubs[this.lineIndex]??{e:""}):null;const line=vSub?{...baseLine,speaker:"",skerrant:"",english:vSub.e?(vSub.s?`${vSub.s}: ${vSub.e}`:vSub.e):""}:baseLine;host.innerHTML="";const catcher=doc.createElement("div");
+skerrant:"",english:""};const canonicalId=resolveCinemaVideoSceneId(this.activeScene?.id);const rawVeoSubs=canonicalId&&!this.activeScene?.preserveLineDurations?VEO_CINEMA_SUBTITLES[canonicalId]:null;const vSubs=Array.isArray(rawVeoSubs)&&rawVeoSubs.length===(this.activeScene?.lines||[]).length?rawVeoSubs:null;const vSub=vSubs?this._currentSubtitleRow(canonicalId,vSubs):null;this._shownCueKey=vSub?JSON.stringify(vSub):null;const line=vSub?{...baseLine,speaker:"",skerrant:vSub.c||"",english:vSub.e?(vSub.s?`${vSub.s}: ${vSub.e}`:vSub.e):""}:baseLine;host.innerHTML="";const catcher=doc.createElement("div");
 catcher.className="eb-interactive";
 catcher.style.cssText="position:absolute;inset:0;z-index:20;pointer-events:auto;";
 catcher.addEventListener("pointerdown",()=>{
@@ -848,26 +863,8 @@ return rule;
 botBar.className="eb-letterbox-bottom eb-subtitle-ribbon";
 botBar.setAttribute("data-subtitle-ribbon","true");
 botBar.style.zIndex="24";
-if(line.skerrant||line.english){
-botBar.appendChild(makeFiligreeRule());
-if(line.skerrant){
-const pEl=doc.createElement("div");
-pEl.className="eb-subtitle-skerrant";
-pEl.textContent=line.speaker?`${line.speaker}: "${line.skerrant}"`:`"${line.skerrant}"`;
-botBar.appendChild(pEl);
-}
-const eEl=doc.createElement("div");
-eEl.className="eb-subtitle-text";
-eEl.textContent=line.english||line.skerrant||"";
-botBar.appendChild(eEl);
-botBar.appendChild(makeFiligreeRule());
-}
-else{
-botBar.style.background="transparent";const eEl=doc.createElement("div");
-eEl.className="eb-subtitle-text";
-eEl.textContent="";
-botBar.appendChild(eEl);
-}
+this._subtitleRibbonEl=botBar;this._subtitleBaseLine=baseLine;if(this._cueBeatIdx!==this.lineIndex){this._cueBeatIdx=this.lineIndex;this._cueTimerSec=null;}this._scheduleSubtitleCueTimer();
+this._fillSubtitleRibbon(botBar,line,doc);
 const totalBeats=Math.max(1,(this.activeScene?.lines||[]).length);const beatNum=Math.min(totalBeats,this.lineIndex+1);const hudBar=doc.createElement("div");
 hudBar.className=`eb-cutscene-hud-bar${this.skipVisible ? " is-revealed" : ""}`;
 hudBar.setAttribute("data-cutscene-hud-bar","true");const beatBadge=doc.createElement("span");
@@ -924,6 +921,102 @@ choiceWrap.appendChild(btn);
 host.appendChild(choiceWrap);
 }
 }
+_fillSubtitleRibbon(botBar,line,doc){
+const makeFiligreeRule=()=>{
+const rule=doc.createElement("div");
+rule.className="eb-filigree-rule";
+rule.setAttribute("aria-hidden","true");
+rule.innerHTML=`<span class="eb-filigree-line"></span><svg class="eb-filigree-diamond" viewBox="0 0 20 10" fill="none"><path d="M2 5 L10 1 L18 5 L10 9 Z" stroke="#eec462" stroke-width="1.2" fill="rgba(107,228,255,0.32)"/></svg><span class="eb-filigree-line is-right"></span>`;
+return rule;
+};
+botBar.innerHTML="";
+if(line.skerrant||line.english){
+botBar.style.background="";
+botBar.appendChild(makeFiligreeRule());
+if(line.skerrant){
+const pEl=doc.createElement("div");
+pEl.className="eb-subtitle-skerrant";
+pEl.textContent=line.speaker?`${line.speaker}: "${line.skerrant}"`:`"${line.skerrant}"`;
+botBar.appendChild(pEl);
+}
+const eEl=doc.createElement("div");
+eEl.className="eb-subtitle-text";
+eEl.textContent=line.english||line.skerrant||"";
+botBar.appendChild(eEl);
+botBar.appendChild(makeFiligreeRule());
+}
+else{
+botBar.style.background="transparent";const eEl=doc.createElement("div");
+eEl.className="eb-subtitle-text";
+eEl.textContent="";
+botBar.appendChild(eEl);
+}
+}
+/** Film time used to pick the subtitle cue: the <video> clock while it plays inside the current beat, else the cue timer's position, else the beat start. */
+_subtitleClockSec(){
+const start=this.beatStartOffsets[this.lineIndex]||0;
+const end=this.beatStartOffsets[this.lineIndex+1]??Math.max(start,this.totalPlannedDurationSec||start);
+const vid=this._videoEl;
+if(vid&&!this._videoErrored&&this._videoClockActive&&Number.isFinite(vid.currentTime)){
+const t=Number(vid.currentTime);
+if(t>=start-0.05&&t<=end+0.05)return t;
+}
+const tt=this._cueTimerSec;
+return Number.isFinite(tt)&&tt>=start&&tt<=end?tt:start;
+}
+/** The subtitle on screen now: the timed cue at the film clock when the scene has cues, else the beat's row. */
+_currentSubtitleRow(canonicalId,vSubs){
+const row=vSubs[this.lineIndex]??{e:""};
+const cues=canonicalId?VEO_CINEMA_SUBTITLE_CUES[canonicalId]:null;
+if(!Array.isArray(cues)||cues.length===0||this.activeScene?.preserveLineDurations)return row;
+const t=this._subtitleClockSec();
+let cur={e:""};
+for(const c of cues){if(Number(c.atSec)<=t+1e-3)cur=c;else break;}
+const out={e:cur.e||""};if(cur.s)out.s=cur.s;if(cur.c)out.c=cur.c;
+return out;
+}
+/** Swap the subtitle ribbon in place when the film clock crosses a cue (no re-render of the HUD or plates). */
+_refreshSubtitleCue(){
+if(this.mode!=="CUTSCENE"||!this._subtitleRibbonEl||!this.el)return;
+const canonicalId=resolveCinemaVideoSceneId(this.activeScene?.id);
+const cues=canonicalId?VEO_CINEMA_SUBTITLE_CUES[canonicalId]:null;
+const rawVeoSubs=canonicalId&&!this.activeScene?.preserveLineDurations?VEO_CINEMA_SUBTITLES[canonicalId]:null;
+if(!Array.isArray(cues)||!Array.isArray(rawVeoSubs)||rawVeoSubs.length!==(this.activeScene?.lines||[]).length)return;
+const vSub=this._currentSubtitleRow(canonicalId,rawVeoSubs);
+const key=JSON.stringify(vSub);
+if(key===this._shownCueKey)return;
+this._shownCueKey=key;
+const base=this._subtitleBaseLine||{};
+this._fillSubtitleRibbon(this._subtitleRibbonEl,{...base,speaker:"",skerrant:vSub.c||"",english:vSub.e?(vSub.s?`${vSub.s}: ${vSub.e}`:vSub.e):""},this.el.ownerDocument);
+}
+/** Without a running film clock (headless, film unavailable) step the cues on a timer from the beat start. */
+_scheduleSubtitleCueTimer(){
+if(this._cueTimer){clearTimeout(this._cueTimer);this._cueTimer=null;}
+const canonicalId=resolveCinemaVideoSceneId(this.activeScene?.id);
+const cues=canonicalId?VEO_CINEMA_SUBTITLE_CUES[canonicalId]:null;
+if(!Array.isArray(cues)||cues.length===0||this.mode!=="CUTSCENE")return;
+const start=this.beatStartOffsets[this.lineIndex]||0;
+const end=this.beatStartOffsets[this.lineIndex+1]??(this.totalPlannedDurationSec||start);
+const now=Number.isFinite(this._cueTimerSec)&&this._cueTimerSec>=start&&this._cueTimerSec<end?this._cueTimerSec:start;
+const next=cues.find((c)=>Number(c.atSec)>now+1e-3&&Number(c.atSec)<end-1e-3);
+if(!next)return;
+const beatIdx=this.lineIndex;
+this._cueTimer=setTimeout(()=>{
+this._cueTimer=null;
+if(this.mode!=="CUTSCENE"||this.lineIndex!==beatIdx)return;
+this._cueTimerSec=Number(next.atSec);
+this._refreshSubtitleCue();
+this._scheduleSubtitleCueTimer();
+},Math.max(16,(Number(next.atSec)-now)*1000/Math.max(0.25,this.playbackSpeed||1)));
+}
+/** The film could not be loaded (offline and never streamed, or broken): end the scene cleanly instead of
+ *  playing it blind. A scene with a story choice jumps to its choice so the branch is still taken. */
+_skipForUnavailableMedia(reason="video_error"){
+if(this.mode!=="CUTSCENE"||!this.activeScene)return;
+this.lastMediaFailure={sceneId:this.activeScene.id||null,reason,path:this._videoEl?.getAttribute?.("data-video-path")||null};
+if(this._lockOntoChoiceBeatIfPresent())return;
+this._finishScene(true);
+}
 _revealSkipPill(){
 this.skipVisible=true;this._hudBar?.classList?.add("is-revealed");
 if(this._ffBtn)this._ffBtn.classList.add("is-revealed");
@@ -953,6 +1046,8 @@ if(this._skipHideTimer)clearTimeout(this._skipHideTimer);
 if(this._holdTimer)clearTimeout(this._holdTimer);
 if(this._videoSafetyTimer)clearTimeout(this._videoSafetyTimer);
 if(this._voTailTimer)clearTimeout(this._voTailTimer);
+if(this._cueTimer)clearTimeout(this._cueTimer);
+this._cueTimer=null;this._cueTimerSec=null;this._cueBeatIdx=null;
 this._lineTimer=null;this._skipHideTimer=null;this._holdTimer=null;this._videoSafetyTimer=null;this._voTailTimer=null;this._pausedBeatRemainMs=null;
 }
 destroy(){

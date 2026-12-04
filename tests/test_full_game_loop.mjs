@@ -1318,6 +1318,9 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
       game.ui.emit('ROTATE_KNIGHT_TURNTABLE', { deltaRad: 0.45 });
     } else if (frame === 1160) {
       await game.enterNode('NODE_04', { skipWalk: true });
+      // NODE_04 is used here as a duel arena; its one-time Figurehead Yard story scene (PRE_FIGHT) is not the subject
+      // of the soak, so count it as already seen this session (it would otherwise hold the duel behind the film).
+      (game._registryCutscenesSeenThisSession ||= new Set()).add('SCENE_02B_FIGUREHEAD_YARD');
       await game.engageCurrentEncounter({ skipIntro: false });
       game.combatFSM.foe.maxHP = 50_000;
       game.combatFSM.foe.hp = 50_000;

@@ -2,9 +2,15 @@
 """
 Builds deterministic `public/assets/asset_manifest.json` indexing every game asset file
 in `public/assets/` (`arenas`, `characters`, `equipment`, `props`, `textures`, `audio`, `ui`, `data`)
-so `DeviceAssetStore` (`public/js/engine/device_asset_store.js`) can download and verify 100% of
-the ~383 MiB game pack onto persistent on-device storage (`IndexedDB`) once, eliminating runtime
-Wi-Fi streaming completely.
+so `DeviceAssetStore` (`public/js/engine/device_asset_store.js`) can download and verify the game pack
+onto persistent on-device storage (`IndexedDB`) once.
+
+Cutscene films (`assets/video/`) are on-demand media: they are listed under `onDemand` (path, bytes, hash, mime)
+and NOT in `files`, so neither the device installer nor the service worker downloads them up front. The cutscene
+player streams a film when its scene plays (HTTP Range through the service worker, which keeps a copy once it has
+been watched) and asks for it as `<path>?v=<hash>` so an updated film is never served from a stale cache.
+`totalFiles` / `totalBytes` / `totalMiB` describe the precached pack only; `onDemandFiles` / `onDemandBytes` /
+`onDemandMiB` the streamed media.
 """
 
 from __future__ import annotations
@@ -70,46 +76,70 @@ def classify_priority(rel_path: str) -> int:
     return 2
 
 
-def main() -> int:
-    entries = []
-    total_bytes = 0
+ON_DEMAND_PREFIXES = ("assets/video/",)
+
+
+def is_on_demand(rel_path: str) -> bool:
+    """Streamed when played, never precached (cutscene films)."""
+    return rel_path.startswith(ON_DEMAND_PREFIXES)
+
+
+def _sha16(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()[:16]
+
+
+def build_manifest(public_dir: Path) -> dict:
+    """The manifest dict for every file under <public_dir>/assets (except the manifest itself and dotfiles)."""
+    assets_dir = public_dir / "assets"
+    manifest_path = assets_dir / "asset_manifest.json"
+    entries, on_demand = [], []
+    total_bytes = on_demand_bytes = 0
     overall_hasher = hashlib.sha256()
 
-    for abs_file in sorted(ASSETS_DIR.rglob("*")):
+    for abs_file in sorted(assets_dir.rglob("*")):
         if not abs_file.is_file():
             continue
-        if abs_file.name.startswith(".") or abs_file == MANIFEST_PATH:
+        if abs_file.name.startswith(".") or abs_file == manifest_path:
             continue
-        rel = abs_file.relative_to(PUBLIC_DIR).as_posix()
-        data = abs_file.read_bytes()
-        size = len(data)
-        file_hash = hashlib.sha256(data).hexdigest()[:16]
+        rel = abs_file.relative_to(public_dir).as_posix()
+        size = abs_file.stat().st_size
+        file_hash = _sha16(abs_file)
+        mime = MIME_BY_EXT.get(abs_file.suffix.lower(), "application/octet-stream")
+        if is_on_demand(rel):
+            on_demand_bytes += size
+            on_demand.append({"path": rel, "bytes": size, "hash": file_hash, "mime": mime})
+            continue
         overall_hasher.update(f"{rel}:{size}:{file_hash}\n".encode("utf-8"))
         total_bytes += size
-        entries.append(
-            {
-                "path": rel,
-                "bytes": size,
-                "hash": file_hash,
-                "mime": MIME_BY_EXT.get(abs_file.suffix.lower(), "application/octet-stream"),
-                "priority": classify_priority(rel),
-            }
-        )
+        entries.append({"path": rel, "bytes": size, "hash": file_hash, "mime": mime, "priority": classify_priority(rel)})
 
     # Sort by priority (0 -> 1 -> 2), then path so core gameplay assets arrive first during install
     entries.sort(key=lambda e: (e["priority"], e["path"]))
 
-    manifest = {
+    return {
         "packVersion": f"ebb-ondevice-{overall_hasher.hexdigest()[:12]}",
         "totalFiles": len(entries),
         "totalBytes": total_bytes,
         "totalMiB": round(total_bytes / (1024 * 1024), 2),
         "files": entries,
+        "onDemandFiles": len(on_demand),
+        "onDemandBytes": on_demand_bytes,
+        "onDemandMiB": round(on_demand_bytes / (1024 * 1024), 2),
+        "onDemand": on_demand,
     }
+
+
+def main() -> int:
+    manifest = build_manifest(PUBLIC_DIR)
     MANIFEST_PATH.write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf-8")
     print(
         f"[build_asset_manifest] Wrote {MANIFEST_PATH.relative_to(ROOT)}: "
-        f"{manifest['totalFiles']} files, {manifest['totalMiB']} MiB ({manifest['packVersion']})"
+        f"{manifest['totalFiles']} precached files, {manifest['totalMiB']} MiB ({manifest['packVersion']}); "
+        f"{manifest['onDemandFiles']} on-demand files, {manifest['onDemandMiB']} MiB"
     )
     return 0
 

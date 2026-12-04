@@ -333,9 +333,13 @@ test("2. UIManager mounts all 14 Ebbsworn screens/views, Store badges, Arena 6-F
     },
   });
   const csHtml = ui.cutscenePlayer.el.allHtmlText();
-  assert.match(csHtml, /eb-filigree-rule/);
   assert.match(csHtml, /eb-chapter-plate/);
   assert.match(csHtml, /THE LANTERN/);
+  // 04A's film opens on a silent establishing beat (no subtitle); the filigree ribbon carries the Keeper's line on beat 2.
+  ui.cutscenePlayer.advanceBeat();
+  const csHtmlBeat2 = ui.cutscenePlayer.el.allHtmlText();
+  assert.match(csHtmlBeat2, /eb-filigree-rule/);
+  assert.match(csHtmlBeat2, /Come in, drowned one/);
   assert.match(csHtml, /eb-cutscene-ff-btn/);
 
   // Screen 3: Exploration HUD
@@ -842,7 +846,8 @@ test("7. Cycle 13 6-Element Floating Damage Badges (+Elem / RESISTED), .is-dodge
   assert.ok(csRoot.querySelector(".eb-chapter-plate"));
   assert.ok(csRoot.querySelector(".eb-subtitle-ribbon"));
   assert.ok(csRoot.querySelector(".eb-cutscene-hud-bar"));
-  assert.match(csRoot.querySelector("[data-cutscene-beat]").allHtmlText(), /Beat 1 \/ 3/);
+  // the beat pill counts the film's story beats (04A's Flow cut has 4), not the caller's line count
+  assert.match(csRoot.querySelector("[data-cutscene-beat]").allHtmlText(), /Beat 1 \/ 4/);
   assert.match(csRoot.querySelector("[data-cutscene-next]").allHtmlText(), /Tap\/Space Next/);
   assert.match(csRoot.querySelector(".eb-cutscene-ff-btn").allHtmlText(), /Skip/);
 
@@ -876,9 +881,9 @@ test("7. Cycle 13 6-Element Floating Damage Badges (+Elem / RESISTED), .is-dodge
     }
   }
 
-  // Click Tap/Space Next -> advances Beat 1/3 -> Beat 2/3
+  // Click Tap/Space Next -> advances Beat 1/4 -> Beat 2/4
   csRoot.querySelector("[data-cutscene-next]").dispatch("click");
-  assert.match(csRoot.querySelector("[data-cutscene-beat]").allHtmlText(), /Beat 2 \/ 3/);
+  assert.match(csRoot.querySelector("[data-cutscene-beat]").allHtmlText(), /Beat 2 \/ 4/);
   assert.ok(events.some((e) => e.action === "CUTSCENE_BEAT_ADVANCE" && e.payload.beatIndex === 1));
 
   // Click Skip (.eb-cutscene-ff-btn) -> emits CUTSCENE_COMPLETE (skipped: true)

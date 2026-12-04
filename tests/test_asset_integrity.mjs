@@ -675,8 +675,18 @@ test('6. Case-Sensitive Disk Asset-Graph Referential Integrity & Cold-Boot Shell
       assert.ok(moovIdx > 0 && mdatIdx > moovIdx, `Expected +faststart (moov < mdat) in ${relMp4}`);
       assert.ok(buf.indexOf('mp4a') > 0 && buf.indexOf('soun') > 0, `Expected muxed AAC audio track (hasAudio: true) in ${relMp4}`);
     }
+    // Films are on-demand media (streamed, never precached): their cap is 200 MiB. The precached cutscene pack
+    // (scene master audio, and any video that would be precached) keeps its 60 MiB cap.
     const totalMp4MiB = totalMp4Bytes / (1024 * 1024);
-    assert.ok(totalMp4MiB <= 60.0, `Expected 18-MP4 pack <= 60.0 MiB, got ${totalMp4MiB.toFixed(3)} MiB`);
+    assert.ok(totalMp4MiB <= 200.0, `Expected on-demand cutscene films <= 200.0 MiB, got ${totalMp4MiB.toFixed(3)} MiB`);
+    const manifest = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, 'assets', 'asset_manifest.json'), 'utf8'));
+    const precachedCutsceneMiB = manifest.files
+      .filter((f) => f.path.startsWith('assets/video/') || f.path.startsWith('assets/audio/cutscenes/'))
+      .reduce((n, f) => n + f.bytes, 0) / (1024 * 1024);
+    assert.ok(precachedCutsceneMiB <= 60.0, `Expected precached cutscene pack <= 60.0 MiB, got ${precachedCutsceneMiB.toFixed(3)} MiB`);
+    for (const relMp4 of mp4RelPaths) {
+      assert.ok((manifest.onDemand || []).some((f) => f.path === relMp4), `${relMp4} must be on-demand media in asset_manifest.json`);
+    }
   }
   assert.equal(countExt('.png', 'assets/ui/'), 6, 'Expected 6 retina UI .png assets');
   assert.ok(countExt('.json', 'assets/') >= 6, 'Expected >= 6 .json asset/data manifests');

@@ -78,6 +78,14 @@ export function validateMediaRegistry(reg) {
       if (!Array.isArray(cs.shots) || cs.shots.length === 0) problems.push(`cutscene ${id}: shots must be null or a non-empty array`);
       else if (cs.shots.some((s) => !(Number(s?.durationSec) > 0))) problems.push(`cutscene ${id}: every shot needs durationSec > 0`);
     }
+    if (cs.subtitleCues != null) {
+      const cues = cs.subtitleCues;
+      if (!Array.isArray(cues) || cues.some((c) => !(Number(c?.atSec) >= 0) || typeof (c.e ?? '') !== 'string')) {
+        problems.push(`cutscene ${id}: subtitleCues must be [{ atSec >= 0, e, s?, c? }]`);
+      } else if (cues.some((c, i) => i > 0 && Number(c.atSec) < Number(cues[i - 1].atSec))) {
+        problems.push(`cutscene ${id}: subtitleCues must be sorted by atSec`);
+      }
+    }
     const trig = cs.trigger?.type || 'ENGINE';
     if (!CUTSCENE_TRIGGER_TYPES.includes(trig)) problems.push(`cutscene ${id}: unknown trigger type ${trig}`);
     if (trig === 'PRE_FIGHT' && !cs.trigger.nodeId) problems.push(`cutscene ${id}: trigger ${trig} needs nodeId`);
@@ -143,6 +151,7 @@ export function buildCutscenePlayerTables(reg = MEDIA_REGISTRY) {
   const subtitles = {};
   const transitions = {};
   const cantBeatIndex = {};
+  const subtitleCues = {};
   for (const id of getAllCutsceneIds(reg)) {
     const cs = reg.cutscenes[id];
     plates[id] = { chapterTitle: cs.plate.chapterTitle, chapterSubtitle: cs.plate.chapterSubtitle ?? '' };
@@ -154,6 +163,8 @@ export function buildCutscenePlayerTables(reg = MEDIA_REGISTRY) {
     if (Number.isFinite(cs.video?.durationSec) && cs.video.durationSec > 0) videoDurations[id] = Number(cs.video.durationSec);
     transitions[id] = Object.freeze({ ...DEFAULT_AUDIO_TRANSITION, ...(cs.audioTransition || {}) });
     if (Number.isInteger(cs.cantBeatIndex)) cantBeatIndex[id] = cs.cantBeatIndex;
+    // timed subtitles in film time: a beat may run across cuts, and the line on screen follows the film
+    if (Array.isArray(cs.subtitleCues) && cs.subtitleCues.length > 0) subtitleCues[id] = clone(cs.subtitleCues);
   }
   return {
     plates,
@@ -163,6 +174,7 @@ export function buildCutscenePlayerTables(reg = MEDIA_REGISTRY) {
     subtitles,
     transitions,
     cantBeatIndex,
+    subtitleCues,
     aliases: { ...(reg.cutsceneAliases || {}) },
   };
 }

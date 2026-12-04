@@ -216,7 +216,8 @@ test("1. All 18 pre-rendered cinema .mp4 cutscenes exist with valid ISO BMFF fty
     assert.ok(fs.existsSync(fullPath), `Missing pre-rendered cinema MP4: ${relPath}`);
     const buf = fs.readFileSync(fullPath);
     assert.ok(buf.byteLength >= 150_000, `Unexpectedly tiny MP4 (${buf.byteLength}B): ${relPath}`);
-    assert.ok(buf.byteLength <= 15 * 1024 * 1024, `MP4 exceeds 15 MiB per-file budget: ${relPath}`);
+    // Films are streamed on demand (never precached), so the per-file cap is about one streamed download, not the pack.
+    assert.ok(buf.byteLength <= 24 * 1024 * 1024, `MP4 exceeds 24 MiB per-film streaming budget: ${relPath}`);
     assert.equal(buf.toString("latin1", 4, 8), "ftyp", `Invalid ISO BMFF ftyp box in ${relPath}`);
 
     const boxes = parseMp4TopLevelBoxes(buf);
@@ -231,7 +232,33 @@ test("1. All 18 pre-rendered cinema .mp4 cutscenes exist with valid ISO BMFF fty
   }
 
   const totalMiB = totalBytes / (1024 * 1024);
-  assert.ok(totalMiB >= 10.0 && totalMiB <= 60.0, `Expected 18-MP4 pack in [10, 60] MiB, got ${totalMiB.toFixed(2)} MiB`);
+  assert.ok(totalMiB >= 10.0, `Expected the 18 cutscene films to total >= 10 MiB, got ${totalMiB.toFixed(2)} MiB`);
+
+  // Budgets: the precached offline pack and the on-demand (streamed) media are measured separately.
+  //   - cutscene media inside the precached pack (manifest `files`): <= 60 MiB
+  //   - on-demand media (manifest `onDemand`, every cutscene film): <= 200 MiB
+  const manifest = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, "assets", "asset_manifest.json"), "utf8"));
+  const MiB = 1024 * 1024;
+  const precached = new Map(manifest.files.map((f) => [f.path, f]));
+  const onDemand = new Map((manifest.onDemand || []).map((f) => [f.path, f]));
+  for (const sceneId of ALL_18_CUTSCENE_IDS) {
+    const relPath = resolveCinemaCutsceneVideoPath(sceneId);
+    assert.ok(onDemand.has(relPath), `${relPath} must be listed as on-demand media in asset_manifest.json`);
+    assert.ok(!precached.has(relPath), `${relPath} must not be in the precached offline pack`);
+    assert.match(onDemand.get(relPath).hash || "", /^[0-9a-f]{16}$/, `${relPath} needs a content hash for cache busting`);
+  }
+  for (const f of precached.values()) {
+    assert.ok(!f.path.startsWith("assets/video/"), `Video ${f.path} must be streamed on demand, not precached`);
+  }
+  const precachedCutsceneBytes = [...precached.values()]
+    .filter((f) => f.path.startsWith("assets/audio/cutscenes/") || f.path.startsWith("assets/video/"))
+    .reduce((n, f) => n + f.bytes, 0);
+  assert.ok(precachedCutsceneBytes / MiB <= 60.0, `Precached cutscene pack exceeds 60 MiB: ${(precachedCutsceneBytes / MiB).toFixed(2)} MiB`);
+  const onDemandBytes = [...onDemand.values()].reduce((n, f) => n + f.bytes, 0);
+  assert.equal(manifest.onDemandBytes, onDemandBytes);
+  assert.equal(manifest.onDemandFiles, onDemand.size);
+  assert.ok(onDemandBytes / MiB <= 200.0, `On-demand media exceeds 200 MiB: ${(onDemandBytes / MiB).toFixed(2)} MiB`);
+  assert.equal(manifest.totalBytes, [...precached.values()].reduce((n, f) => n + f.bytes, 0), "totalBytes counts the precached pack only");
 });
 
 test("2. Beat schedule & VO duration sync match 1:1 across CutsceneDirector, compileCutsceneForUI, and CutscenePlayer", () => {
@@ -334,6 +361,13 @@ test("3. CutscenePlayer zero-lag <video>, opaque #05080f frame-0 backdrop, isVid
   assert.equal(player.isVideoCoveringViewport(), false);
   assert.equal(vidEl.style.opacity, "0");
   assert.equal(player.el.style.backgroundColor, "transparent");
+  // Films are streamed on demand (not in the offline pack): a film that cannot load skips the scene back to play
+  // instead of running its beats over a blank frame.
+  assert.deepEqual(player.lastMediaFailure, { sceneId: "SCENE_04A_LANTERN_FIRST", reason: "video_error", path: player.lastMediaFailure.path });
+  assert.ok(
+    actions.some((a) => a.act === "CUTSCENE_COMPLETE" && a.payload.sceneId === "SCENE_04A_LANTERN_FIRST" && a.payload.skipped === true),
+    "A cutscene whose film fails to load must complete (skipped) instead of hanging"
+  );
 
   // Headless mock <video> without .play() or throwing .currentTime setter survives with 0 errors
   vidEl.play = undefined;

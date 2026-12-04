@@ -12,18 +12,79 @@
       "bible": "8.2 Boarding",
       "summary": "The hull strikes. Wreckers come over the rail in the dark; the Shingle Reeve hooks Renn over the side and she sinks past the lanterns of older wrecks.",
       "nodeId": "NODE_00",
-      "musicTrack": "track_01"
+      "musicTrack": "track_01",
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            2,
+            0
+          ],
+          "e": "Wreck-taker!",
+          "s": "Shingle Reeve",
+          "c": "Brask grep!"
+        },
+        {
+          "at": [
+            3,
+            0
+          ],
+          "e": "The sea collects its debt.",
+          "s": "Shingle Reeve",
+          "c": "Esk harr korr."
+        },
+        {
+          "at": [
+            4,
+            0
+          ],
+          "e": "Pilot... keep the roll!",
+          "s": "Mate"
+        }
+      ]
     },
     "SCENE_02_FIRST_EBB": {
       "bible": "8.3 First Ebb",
       "summary": "She wakes on the Shingle at slack water. The muster roll is inked on her arm and running wet; one name dries hard. She reads the total aloud and stands.",
       "nodeId": "NODE_01",
-      "musicTrack": "track_01"
+      "musicTrack": "track_01",
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            3,
+            0
+          ],
+          "e": "Two hundred and twelve. Start again.",
+          "s": "Renn"
+        }
+      ]
     },
     "SCENE_03_THE_FLOOD": {
       "bible": "8.4 The Flood (on any defeat)",
       "summary": "The tide bell tolls. Water climbs the stair behind her faster than she can. The same beach, next ebb; another name has dried.",
-      "musicTrack": "track_02"
+      "musicTrack": "track_02",
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        }
+      ]
     },
     "SCENE_02B_FIGUREHEAD_YARD": {
       "bible": "8.5 Figurehead Yard",
@@ -56,97 +117,745 @@
       "summary": "The Keeper is trimming the wick with her back turned. She picks up the Snuffer without hurry.",
       "nodeId": "NODE_11",
       "musicTrack": "track_11",
-      "cantBeatIndex": 1
+      "cantBeatIndex": 1,
+      "beats": [
+        {
+          "at": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": [
+            2,
+            0
+          ]
+        },
+        {
+          "at": [
+            4,
+            0
+          ]
+        },
+        {
+          "at": [
+            5,
+            0
+          ]
+        }
+      ],
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            2,
+            0
+          ],
+          "e": "Come in, drowned one. Have you counted right?",
+          "s": "Keeper",
+          "c": "Ve, drenn. Thu tal hael?"
+        },
+        {
+          "at": [
+            3,
+            0
+          ],
+          "e": "You're early. The sea usually takes longer to send the bill.",
+          "s": "Keeper",
+          "c": "Ve thu na-thol. Harr esk korr na-ve."
+        },
+        {
+          "at": [
+            4,
+            0
+          ],
+          "e": "I steered by you. Now I'm steering at you.",
+          "s": "Renn"
+        },
+        {
+          "at": [
+            5,
+            0
+          ],
+          "e": "The sea was always going to have them. I only choose where. Eyes to the light!",
+          "s": "Keeper",
+          "c": "Harr grep kesh-en. Mi tal skar. Orn lum!"
+        }
+      ]
     },
     "SCENE_04B_LANTERN_NEW_KEEPER": {
       "bible": "8.8 A Different Keeper (later ebbs)",
       "summary": "A new person under the same lens-crown.",
       "nodeId": "NODE_11",
       "musicTrack": "track_11",
-      "cantBeatIndex": 2
+      "cantBeatIndex": 2,
+      "beats": [
+        {
+          "at": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": [
+            1,
+            5.9
+          ]
+        },
+        {
+          "at": [
+            2,
+            4.5
+          ]
+        }
+      ],
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            1,
+            5.9
+          ],
+          "e": "Marl is dead. I put her down myself.",
+          "s": "Renn"
+        },
+        {
+          "at": [
+            3,
+            0
+          ],
+          "e": "Marl's dead. The Light isn't. What did you think you were killing? A keeper. There is always another keeper.",
+          "s": "Keeper",
+          "c": "Marl dreth. Lum na-dreth. Thu sket lum? Na, thu sket varn. Varn ve, varn ve."
+        }
+      ]
     },
     "SCENE_04C_BLEACHED": {
       "bible": "8.9 Bleached (defeat at the top)",
       "summary": "The Keeper turns the bullseye on her. She whitens to salt from the hands inward and is swept off the gallery into the flood.",
       "nodeId": "NODE_11",
       "musicTrack": "track_02",
-      "cantBeatIndex": 0
+      "cantBeatIndex": 1,
+      "beats": [
+        {
+          "at": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": [
+            1,
+            2.5
+          ]
+        }
+      ],
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            1,
+            2.5
+          ],
+          "e": "Not one ship I didn't weep for. Not one I'd give back.",
+          "s": "Keeper",
+          "c": "Na-esk mi kesh. Dreth, drenn."
+        },
+        {
+          "at": [
+            2,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            3,
+            0.5
+          ],
+          "e": "Down you go — the ebb will hand you up again.",
+          "s": "Keeper",
+          "c": "Vask grep thu, thol esk thu."
+        }
+      ]
     },
     "SCENE_05_THE_LENS": {
       "bible": "8.10 The Lens (victory; choice)",
       "summary": "The Keeper falls. The lens-crown rolls to Renn's feet, warm. The Light dims and waits. Prompt: TEND or BREAK.",
       "nodeId": "NODE_11",
       "musicTrack": "track_11",
-      "cantBeatIndex": 1
+      "cantBeatIndex": 1,
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            2,
+            0
+          ],
+          "e": "It'll want trimming by morning. Somebody will. Tend it, or break it.",
+          "s": "Keeper",
+          "c": "Lum korr varn. Varn dreth, varn ve. Grep lum... na-grep lum."
+        },
+        {
+          "at": [
+            3,
+            0
+          ],
+          "e": ""
+        }
+      ]
     },
     "SCENE_05A_ENDING_TEND": {
       "bible": "8.11 Ending: Tend",
       "summary": "She lifts the crown. Far out, a ship alters course toward her. The names on her arm fade to blank skin.",
       "nodeId": "NODE_11",
       "musicTrack": "track_11",
-      "cantBeatIndex": 0
+      "cantBeatIndex": 1,
+      "beats": [
+        {
+          "at": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": [
+            1,
+            1.5
+          ]
+        },
+        {
+          "at": [
+            4,
+            0
+          ]
+        }
+      ],
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            1,
+            1.5
+          ],
+          "e": "False light, true light: light. Lift the crown.",
+          "s": "Keeper",
+          "c": "Lum valm, lum hael, lum. Grep orn-dol."
+        },
+        {
+          "at": [
+            2,
+            0
+          ],
+          "e": "There — a ship is already altering course toward you.",
+          "s": "Keeper",
+          "c": "Kesh ve harr."
+        },
+        {
+          "at": [
+            3,
+            0
+          ],
+          "e": "Count them as they come, Keeper. You won't need the names any more.",
+          "s": "Keeper",
+          "c": "Tal thu kesh-en, varn. Na-nem thu."
+        },
+        {
+          "at": [
+            4,
+            0
+          ],
+          "e": ""
+        }
+      ]
     },
     "SCENE_05B_BREAK_PHASE_2": {
       "bible": "Between 8.10 and 8.12: the Keeper defends the lamp",
       "summary": "Renn chooses to break the lens; the Keeper gets up to stop her.",
       "nodeId": "NODE_11",
       "musicTrack": "track_11",
-      "cantBeatIndex": 2
+      "cantBeatIndex": 2,
+      "beats": [
+        {
+          "at": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": [
+            1,
+            3.0
+          ]
+        },
+        {
+          "at": [
+            3,
+            0
+          ]
+        }
+      ],
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            1,
+            3.0
+          ],
+          "e": "It's warm. Of course it's warm.",
+          "s": "Renn"
+        },
+        {
+          "at": [
+            2,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            3,
+            0
+          ],
+          "e": "Hands off the Light! Back to the sea, drowned one!",
+          "s": "Keeper",
+          "c": "Na-grep lum! Esk harr, drenn!"
+        }
+      ]
     },
     "SCENE_06_ENDING_BREAK": {
       "bible": "8.12 Ending: Break",
       "summary": "She drives her blade into the lens. A prism splinters off into her hand: the sword Dead Reckoning. The room goes dark, but light still comes up through the floorboards. Far below, a door groans.",
       "nodeId": "NODE_11",
       "musicTrack": "track_11",
-      "cantBeatIndex": 2
+      "cantBeatIndex": 2,
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            3,
+            0
+          ],
+          "e": "Break the lens... the Light does not sink. Look down, drowned one. Look below.",
+          "s": "Keeper",
+          "c": "Sket lum... lum na-dreth. Orn skar, drenn. Orn thol."
+        },
+        {
+          "at": [
+            4,
+            0
+          ],
+          "e": ""
+        }
+      ]
     },
     "SCENE_07A_TIDE_DOOR": {
       "bible": "8.13 The Tide Door and the Officers Below (1 of 4)",
       "summary": "Lowest ebb exposes the bronze door; the shard fits.",
       "nodeId": "NODE_14A",
-      "musicTrack": "track_07"
+      "musicTrack": "track_07",
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        }
+      ]
     },
     "SCENE_07B_TALLYWIFE": {
       "bible": "8.13 The Tide Door and the Officers Below (2 of 4)",
       "summary": "The Tallywife, still counting.",
       "nodeId": "NODE_15",
       "musicTrack": "track_08",
-      "cantBeatIndex": 1
+      "cantBeatIndex": 1,
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            2,
+            0
+          ],
+          "e": "Lot two-thirteen. One pilot, water-damaged. Do I hear an opening bid?",
+          "s": "Tallywife",
+          "c": "Tal: drenn varn, harr sal. Korr?"
+        }
+      ]
     },
     "SCENE_07C_WINDLASS": {
       "bible": "8.13 The Tide Door and the Officers Below (3 of 4)",
       "summary": "Hob Capstan, still turning the winch.",
       "nodeId": "NODE_16",
       "musicTrack": "track_08",
-      "cantBeatIndex": 1
+      "cantBeatIndex": 1,
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            2,
+            0
+          ],
+          "e": "Ebb... flood... ebb...",
+          "s": "Hob Capstan",
+          "c": "Thol... vask... thol..."
+        }
+      ]
     },
     "SCENE_07D_BRINER": {
       "bible": "Bible section 5 (archetype 9) and section 6: the Brine Cistern",
       "summary": "The Briner keeps in salt what the Court cannot sell.",
       "nodeId": "NODE_17",
       "musicTrack": "track_08",
-      "cantBeatIndex": 2
+      "cantBeatIndex": 2,
+      "beats": [
+        {
+          "at": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": [
+            2,
+            0
+          ]
+        },
+        {
+          "at": [
+            2,
+            4.25
+          ]
+        }
+      ],
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": "You're carrying a piece of it, aren't you?",
+          "s": "Briner",
+          "c": "Thu grep sket lum, na?"
+        },
+        {
+          "at": [
+            2,
+            0
+          ],
+          "e": "What are you keeping down here?",
+          "s": "Renn"
+        },
+        {
+          "at": [
+            3,
+            0
+          ],
+          "e": "What the Court can't sell, I keep in salt. The sea doesn't give back, and neither do I. Come on, then — one of us goes in the cask.",
+          "s": "Briner",
+          "c": "Sal grep drenn-en. Harr na-esk, mi na-esk. Ve, drenn. Dreth thu, dreth mi."
+        }
+      ]
     },
     "SCENE_08A_BELLMAN": {
       "bible": "8.13 The Tide Door and the Officers Below (4 of 4)",
       "summary": "Fathom Nine: a bell strikes nine in the dark.",
       "nodeId": "NODE_18",
       "musicTrack": "track_08",
-      "cantBeatIndex": 1
+      "cantBeatIndex": 1,
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            2,
+            0
+          ],
+          "e": "(nine bells)",
+          "s": "Fathom Nine"
+        }
+      ]
     },
     "SCENE_08B_THE_ROOT": {
       "bible": "8.14 The Root (true ending, part 1)",
       "summary": "The Cantor stands in black water beside the glowing stalk and tells Renn what the Light is.",
       "nodeId": "NODE_18",
       "musicTrack": "track_11",
-      "cantBeatIndex": 0
+      "cantBeatIndex": 1,
+      "beats": [
+        {
+          "at": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": [
+            1,
+            1.1
+          ]
+        },
+        {
+          "at": [
+            1,
+            6.5
+          ]
+        },
+        {
+          "at": [
+            2,
+            1.8333
+          ]
+        },
+        {
+          "at": [
+            3,
+            0.3567
+          ]
+        },
+        {
+          "at": [
+            3,
+            2.3567
+          ]
+        },
+        {
+          "at": [
+            4,
+            3.26
+          ]
+        },
+        {
+          "at": [
+            5,
+            0.2833
+          ]
+        }
+      ],
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            1,
+            1.1
+          ],
+          "e": "A true eye, pilot. You held your course all the way down.",
+          "s": "Cantor",
+          "c": "Hael orn, varn. Thu ve skar-thol."
+        },
+        {
+          "at": [
+            2,
+            0
+          ],
+          "e": "That stalk. What is it?",
+          "s": "Renn"
+        },
+        {
+          "at": [
+            2,
+            2.4
+          ],
+          "e": "We don't lure ships. We only tell you where it's feeding.",
+          "s": "Cantor",
+          "c": "Na-ve mi kesh-en. Mi tal skar: lum grep."
+        },
+        {
+          "at": [
+            3,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            3,
+            2.3
+          ],
+          "e": "Give it a name.",
+          "s": "Renn"
+        },
+        {
+          "at": [
+            3,
+            4.6
+          ],
+          "e": "It has no name. It is an eye, and the sea is its hand.",
+          "s": "Cantor",
+          "c": "Na-nem lum. Lum orn, harr grep."
+        },
+        {
+          "at": [
+            4,
+            0
+          ],
+          "e": "I sing it the bearing it wants, and it gives the Reach slack water in return. An honest debt.",
+          "s": "Cantor",
+          "c": "Mi dol lum: mi tal, lum esk. Hael korr."
+        },
+        {
+          "at": [
+            4,
+            3.1
+          ],
+          "e": "Two hundred and twelve went down on your bearing. I answer for them.",
+          "s": "Renn"
+        },
+        {
+          "at": [
+            5,
+            0
+          ],
+          "e": "Then read my flags, pilot. Some of them are true.",
+          "s": "Cantor",
+          "c": "Orn mi grep-en, varn. Hael... valm."
+        }
+      ]
     },
     "SCENE_08C_DAWN_CAUSEWAY": {
       "bible": "8.14 The Root (true ending, part 2)",
       "summary": "Renn cuts the stalk; the glow sinks; something vast turns away. Dawn. The tide does not come back for her. She walks the causeway to the mainland, arm bare. Last shot: further up the coast, another steady light.",
       "nodeId": "NODE_18",
       "musicTrack": "track_11",
-      "cantBeatIndex": 0
+      "cantBeatIndex": 1,
+      "beats": [
+        {
+          "at": [
+            1,
+            0
+          ]
+        },
+        {
+          "at": [
+            1,
+            2.0
+          ]
+        },
+        {
+          "at": [
+            3,
+            0
+          ]
+        },
+        {
+          "at": [
+            5,
+            0
+          ]
+        }
+      ],
+      "subtitles": [
+        {
+          "at": [
+            1,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            1,
+            2.0
+          ],
+          "e": "Cut it, then... there is always another light, further up the coast...",
+          "s": "Cantor",
+          "c": "Sket lum... skar-harr lum ve..."
+        },
+        {
+          "at": [
+            2,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            3,
+            0
+          ],
+          "e": "Then I'll walk.",
+          "s": "Renn"
+        },
+        {
+          "at": [
+            4,
+            0
+          ],
+          "e": ""
+        },
+        {
+          "at": [
+            5,
+            0
+          ],
+          "e": "Another light, further up the coast..."
+        }
+      ]
     }
   },
   "entries": [
@@ -243,7 +952,7 @@
       "dest": "assets/video/cutscenes/SCENE_01B_BOARDING.mp4",
       "subtitle": {
         "s": "Shingle Reeve",
-        "e": "Wreck-taker! Over the rail!"
+        "e": "Wreck-taker!"
       },
       "voiceLines": [
         "vo_04_wrecker_bark_wreck_taker"
@@ -501,7 +1210,10 @@
       "subtitle": {
         "s": "Keeper",
         "e": "You're early. The sea usually takes longer to send the bill."
-      }
+      },
+      "voiceLines": [
+        "vo_08_keeper_youre_early"
+      ]
     },
     {
       "id": "SCENE_04A_LANTERN_FIRST_shot04",
@@ -642,7 +1354,10 @@
       "subtitle": {
         "s": "Keeper",
         "e": "Down you go — the ebb will hand you up again."
-      }
+      },
+      "voiceLines": [
+        "vo_13_keeper_not_one_ship"
+      ]
     },
     {
       "id": "SCENE_05_THE_LENS_shot01",
@@ -726,7 +1441,10 @@
       "subtitle": {
         "s": "Keeper",
         "e": "There — a ship is already altering course toward you."
-      }
+      },
+      "voiceLines": [
+        "vo_15_keeper_false_light_true_light"
+      ]
     },
     {
       "id": "SCENE_05A_ENDING_TEND_shot03",
@@ -742,7 +1460,10 @@
       "subtitle": {
         "s": "Keeper",
         "e": "Count them as they come, Keeper. You won't need the names any more."
-      }
+      },
+      "voiceLines": [
+        "vo_15_keeper_false_light_true_light"
+      ]
     },
     {
       "id": "SCENE_05A_ENDING_TEND_shot04",
@@ -1025,7 +1746,7 @@
       "dest": "assets/video/cutscenes/SCENE_07D_BRINER.mp4",
       "subtitle": {
         "s": "Briner",
-        "e": "What the Court can't sell, I keep in salt. Come on, then — one of us goes in the cask."
+        "e": "What the Court can't sell, I keep in salt. The sea doesn't give back, and neither do I. Come on, then — one of us goes in the cask."
       },
       "voiceLines": [
         "vo_23_briner_kept_in_salt"
@@ -1096,8 +1817,8 @@
       "audio": "native",
       "dest": "assets/video/cutscenes/SCENE_08B_THE_ROOT.mp4",
       "subtitle": {
-        "s": "Cantor",
-        "e": "We don't lure ships. We only tell you where it's feeding."
+        "s": "Renn",
+        "e": "That stalk. What is it? — Cantor: We don't lure ships. We only tell you where it's feeding."
       },
       "voiceLines": [
         "vo_26_renn_what_is_it",
@@ -1116,8 +1837,8 @@
       "audio": "native",
       "dest": "assets/video/cutscenes/SCENE_08B_THE_ROOT.mp4",
       "subtitle": {
-        "s": "Cantor",
-        "e": "It has no name. It is an eye, and the sea is its hand."
+        "s": "Renn",
+        "e": "Give it a name. — Cantor: It has no name. It is an eye, and the sea is its hand."
       },
       "voiceLines": [
         "vo_28_renn_name_it",
@@ -1136,10 +1857,11 @@
       "audio": "native",
       "dest": "assets/video/cutscenes/SCENE_08B_THE_ROOT.mp4",
       "subtitle": {
-        "s": "Renn",
-        "e": "Two hundred and twelve went down on your bearing. I answer for them."
+        "s": "Cantor",
+        "e": "I sing it the bearing it wants, and it gives the Reach slack water in return. An honest debt. — Renn: Two hundred and twelve went down on your bearing. I answer for them."
       },
       "voiceLines": [
+        "vo_29_cantor_sing_the_bearing",
         "vo_30_renn_answer_for_them"
       ]
     },
