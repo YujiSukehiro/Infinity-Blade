@@ -1086,7 +1086,7 @@ export class UIManager {
     this.audio.transitionMusicForState({
      screen: screenId,
      nodeId: options.nodeId || this.explorationHUD.state.nodeId,
-     titanId: options.titanId || null,
+     foeId: options.foeId || null,
      rigClass: options.rigClass || null,
      isMiniboss: Boolean(options.isMiniboss),
     });
@@ -1094,7 +1094,7 @@ export class UIManager {
     const trackId = resolveIB1MusicTrack({
      screen: screenId,
      nodeId: options.nodeId || this.explorationHUD.state.nodeId,
-     titanId: options.titanId || null,
+     foeId: options.foeId || null,
      rigClass: options.rigClass || null,
     });
     this.audio.playMusic(trackId);
@@ -1187,8 +1187,8 @@ export class UIManager {
     slotsModal.setAttribute("aria-label", "5-Slot Ebb Save Selector");
    }
   }
-  const titanCards = this.arenaHUD?.el?.querySelectorAll?.("[data-pick-titan]") || [];
-  for (const card of titanCards) {
+  const foeCards = this.arenaHUD?.el?.querySelectorAll?.("[data-pick-foe]") || [];
+  for (const card of foeCards) {
    const isSel = card.classList.contains("is-selected");
    card.setAttribute("aria-pressed", isSel ? "true" : "false");
   }
@@ -1678,7 +1678,7 @@ export function auditScreenViewportCell(
    namedBoxes = [
     ["playerWing", rectBox(sl, st + 4, W * 0.5 - 34 - sl, 18)],
     ["pauseNotch", rectBox(W * 0.5 - 28, st, 56, isCompact ? 36 : 40)],
-    ["titanWing", rectBox(W * 0.5 + 34, st + 4, W - sr - (W * 0.5 + 34), 18)],
+    ["foeWing", rectBox(W * 0.5 + 34, st + 4, W - sr - (W * 0.5 + 34), 18)],
     ["superOrb", rectBox(sl, st + (isCompact ? 24 : 28), orbSz, orbSz)],
     ["magicOrb", rectBox(W - sr - orbSz, st + (isCompact ? 24 : 28), orbSz, orbSz)],
     ["mainCallout", rectBox(W * 0.5 - 120, callTop, 240, isCompact ? 26 : 34)],
@@ -1913,7 +1913,7 @@ export function auditScreenViewportCell(
   }
   case "14_ARENA_PVP_AND_CREDITS": {
    ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "MP_LOBBY", arenaGold: 2400, autoMusic: false });
-   const pvpCards = ui.arenaHUD.el.querySelectorAll("[data-pick-titan]").length;
+   const pvpCards = ui.arenaHUD.el.querySelectorAll("[data-pick-foe]").length;
    ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_ROOT", subtitle: "THE TRUE AWAKENING", autoMusic: false });
    mountedNodeCount = pvpCards + ui.cutscenePlayer.el.querySelectorAll("button").length;
    const cx = W * 0.5;

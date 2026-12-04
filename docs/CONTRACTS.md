@@ -124,7 +124,7 @@ const { worldTimeScale, hitstopActive } = renderer.renderFrame(rawDt);
 ```
 
 ### 4.2 `CameraChoreographer` (`renderer.camera`, `public/js/engine/camera_rails.js`)
-- `renderer.camera.setCombatAnchors(playerPos, titanPos, { rigClass, titanScale })`: Automatically switches neutral FOV between `44°` (`RIG_A/B/C`) and `50°` (`RIG_D_GIANT` / `RIG_E_MECH`).
+- `renderer.camera.setCombatAnchors(playerPos, foePos, { rigClass, foeScale })`: Automatically switches neutral FOV between `44°` (`RIG_A/B/C`) and `50°` (`RIG_D_GIANT` / `RIG_E_MECH`).
 - `renderer.camera.setState(CAMERA_STATES.PARRY_BREAK, { focusPoint, shieldDrain, shieldBroken, comboHit, isFinisher })`: Drives spring-damped (`ζ=0.78, ω=14`) camera framing, Dutch roll (`±5.5°` dodge, `-8°` shield break), `50ms` (`Parry!`) / `90ms` (`Parry Break!!`) hitstop freeze, `0.30x` finisher slow-mo, `0.12x` `MagicRuneCanvas` slow-mo, and `0.35x` `FinishingBonusPhase`.
 - `renderer.camera.setExplorationSpline(eyePoints, lookPoints)` + `renderer.camera.panExploration(dYawDeg, dPitchDeg)` (`±35°` yaw, `±20°` pitch).
 - `renderer.camera.projectToViewport(worldPos, cssWidth, cssHeight)` -> `{ x, y, ndcZ, visible }` (for HUD `Stab!` reticles & Lantern diegetic circles).

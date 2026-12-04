@@ -510,7 +510,7 @@ def audit_single_glb(glb_path: Path, sample_steps: int = 17) -> Dict:
     )
 
 
-def audit_exaggerated_combat_telemetry(shared_path: Path, arm01_path: Path, titan07_path: Path) -> Dict:
+def audit_exaggerated_combat_telemetry(shared_path: Path, arm01_path: Path, foe07_path: Path) -> Dict:
     """
     Cycle 43 Exaggerated Elden Ring Coil + Lost Ark Whip & Pose-Hold Telemetry:
       1. Elden Ring Delayed Coil & Full-Body Torsion: `Slash_L2R..Slash_UL2DR` achieve `>= 52°`
@@ -588,17 +588,17 @@ def audit_exaggerated_combat_telemetry(shared_path: Path, arm01_path: Path, tita
     wm_hr_h = sc_s.evaluate_world_nodes("Hit_React_Heavy", 0.22)
     heavy_buckle_m = float(wm_hr_h[pel_s][1, 3] - pel0[1])
 
-    sc_t = rgp.load_scene_from_path_or_bytes(titan07_path)
+    sc_t = rgp.load_scene_from_path_or_bytes(foe07_path)
     n2i_t = {nd.name: i for i, nd in enumerate(sc_t.gltf.nodes or []) if nd.name}
     sp3_t = n2i_t["spine_03"]
-    titan_yaws = [
+    foe_yaws = [
         math.degrees(math.atan2(
             float(sc_t.evaluate_world_nodes("Keeper_Helio_Tempest", float(t))[sp3_t][0, 2]),
             float(sc_t.evaluate_world_nodes("Keeper_Helio_Tempest", float(t))[sp3_t][2, 2]),
         ))
         for t in np.linspace(0.0, 1.68, 25)
     ]
-    titan_sig_torsion_deg = float(max(titan_yaws) - min(titan_yaws))
+    foe_sig_torsion_deg = float(max(foe_yaws) - min(foe_yaws))
 
     exag_failures: List[str] = []
     if min_whip_contrast < 3.2:
@@ -621,7 +621,7 @@ def audit_exaggerated_combat_telemetry(shared_path: Path, arm01_path: Path, tita
         medianChamberHoldDriftMeters=round(median_chamber_drift_m, 4),
         maxChamberHoldDriftMeters=round(max_chamber_drift_m, 4),
         maxSlashThoracicYawSpanDeg=round(max_slash_torsion_deg, 2),
-        raidriarSignatureTorsionDeg=round(titan_sig_torsion_deg, 2),
+        raidriarSignatureTorsionDeg=round(foe_sig_torsion_deg, 2),
         minDodgeLateralBurstMeters=round(dodge_lat_m, 3),
         minDodgeChestLateralMeters=round(dodge_chest_lat_m, 3),
         worstDodgeHipCrouchMeters=round(dodge_crouch_m, 3),
@@ -650,7 +650,7 @@ def main() -> None:
         render_iter21_boss_big_moves_and_zeromech_sheet()
         return
     if "--only-iter22-sheet" in sys.argv:
-        render_iter22_28titans_active_apex_reach_sheet()
+        render_iter22_28foes_active_apex_reach_sheet()
         return
     if "--only-iter24-sheet" in sys.argv:
         render_iter24_hero_12_signature_actions_sheet()
@@ -661,16 +661,16 @@ def main() -> None:
     t0 = time.perf_counter()
     shared_path = WORKSPACE / "public" / "assets" / "models" / "characters" / "forge_shared_clips.glb"
     arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
-    titan_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "characters").glob("titan_*.glb"))
+    foe_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "characters").glob("titan_*.glb"))
 
     assert shared_path.exists(), f"Missing {shared_path}"
     assert len(arm_paths) == 9, f"Expected 9 Renn armors, found {len(arm_paths)}"
-    assert len(titan_paths) == 28, f"Expected 28 Wreckers, found {len(titan_paths)}"
+    assert len(foe_paths) == 28, f"Expected 28 Wreckers, found {len(foe_paths)}"
 
     shared_rep = audit_single_glb(shared_path, sample_steps=21)
     assert shared_rep["clipCount"] >= 150, f"Expected >= 150 clips in forge_shared_clips.glb, found {shared_rep['clipCount']}"
 
-    char_reps = [audit_single_glb(p, sample_steps=13) for p in (arm_paths + titan_paths)]
+    char_reps = [audit_single_glb(p, sample_steps=13) for p in (arm_paths + foe_paths)]
     all_failures = list(shared_rep["failures"])
     for cr in char_reps:
         all_failures.extend(cr["failures"])
@@ -775,7 +775,7 @@ def main() -> None:
     if "--render-iter21-sheet" in sys.argv:
         render_iter21_boss_big_moves_and_zeromech_sheet()
     if "--render-iter22-sheet" in sys.argv:
-        render_iter22_28titans_active_apex_reach_sheet()
+        render_iter22_28foes_active_apex_reach_sheet()
     if "--render-iter24-sheet" in sys.argv:
         render_iter24_hero_12_signature_actions_sheet()
     if "--render-iter29-sheet" in sys.argv:
@@ -808,7 +808,7 @@ def render_iter09_monsters_and_recoil_sheet() -> None:
 
     t0 = time.perf_counter()
     catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
-    by_id = {t["id"]: t for t in catalog.get("titans", [])}
+    by_id = {t["id"]: t for t in catalog.get("foes", [])}
     eq_cache: Dict[str, List[Dict]] = {}
     fallbacks = {"prop_skeleton_pillar": "wpn_giant_pillar", "prop_stone_pillar": "wpn_giant_pillar", "prop_tree_trunk": "wpn_giant_club"}
 
@@ -827,10 +827,10 @@ def render_iter09_monsters_and_recoil_sheet() -> None:
             eq_cache[mid] = dcs_e
         return eq_cache[mid]
 
-    def render_titan_cell(tid: str, anim: str, t_sec: float, yaw: float = 16.0, zoom: float = 1.16) -> np.ndarray:
-        titan = by_id[tid]
-        eq = titan.get("equipment", {}) or {}
-        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+    def render_foe_cell(tid: str, anim: str, t_sec: float, yaw: float = 16.0, zoom: float = 1.16) -> np.ndarray:
+        foe = by_id[tid]
+        eq = foe.get("equipment", {}) or {}
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / foe["modelPath"])
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
         wm = sc.evaluate_world_nodes(anim, t_sec)
@@ -877,18 +877,18 @@ def render_iter09_monsters_and_recoil_sheet() -> None:
     assert pel_dy_h < -0.10, f"Hit_React_Heavy knee buckle too shallow: pel_dy={pel_dy_h:.3f}m"
 
     top_row = [
-        render_titan_cell("titan_14", "Idle_Combat", 0.25, yaw=16.0, zoom=1.18),
-        render_titan_cell("titan_16", "Idle_Combat", 0.25, yaw=14.0, zoom=1.18),
-        render_titan_cell("titan_19", "Idle_Combat", 0.25, yaw=16.0, zoom=1.18),
-        render_titan_cell("titan_22", "Idle_Combat", 0.25, yaw=18.0, zoom=1.14),
-        render_titan_cell("titan_24", "Idle_Combat", 0.25, yaw=16.0, zoom=1.16),
+        render_foe_cell("titan_14", "Idle_Combat", 0.25, yaw=16.0, zoom=1.18),
+        render_foe_cell("titan_16", "Idle_Combat", 0.25, yaw=14.0, zoom=1.18),
+        render_foe_cell("titan_19", "Idle_Combat", 0.25, yaw=16.0, zoom=1.18),
+        render_foe_cell("titan_22", "Idle_Combat", 0.25, yaw=18.0, zoom=1.14),
+        render_foe_cell("titan_24", "Idle_Combat", 0.25, yaw=16.0, zoom=1.16),
     ]
     bot_row = [
         render_hero_cell("Hit_React_Left", 0.22, yaw=6.0),
         render_hero_cell("Hit_React_Right", 0.22, yaw=-6.0),
-        render_titan_cell("titan_09", "Hit_React_Heavy", 0.24, yaw=22.0, zoom=1.14),
+        render_foe_cell("titan_09", "Hit_React_Heavy", 0.24, yaw=22.0, zoom=1.14),
         render_hero_cell("Clash_Strain_Loop", 0.28, yaw=24.0),
-        render_titan_cell("titan_22", "Hit_React_Left", 0.22, yaw=10.0, zoom=1.12),
+        render_foe_cell("titan_22", "Hit_React_Left", 0.22, yaw=10.0, zoom=1.12),
     ]
     labels = [
         "1. #14 Brute — Gladiator Jaw-Guard, Studded Half-Helm & Spiked Pauldron",
@@ -925,7 +925,7 @@ def render_iter10_final4_and_super_sheet() -> None:
 
     t0 = time.perf_counter()
     catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
-    by_id = {t["id"]: t for t in catalog.get("titans", [])}
+    by_id = {t["id"]: t for t in catalog.get("foes", [])}
     eq_cache: Dict[str, List[Dict]] = {}
     fallbacks = {"prop_skeleton_pillar": "wpn_giant_pillar", "prop_stone_pillar": "wpn_giant_pillar", "prop_tree_trunk": "wpn_giant_club"}
 
@@ -944,10 +944,10 @@ def render_iter10_final4_and_super_sheet() -> None:
             eq_cache[mid] = dcs_e
         return eq_cache[mid]
 
-    def render_titan_cell(tid: str, anim: str = "Idle_Combat", t_sec: float = 0.25, yaw: float = 16.0, zoom: float = 1.18) -> np.ndarray:
-        titan = by_id[tid]
-        eq = titan.get("equipment", {}) or {}
-        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+    def render_foe_cell(tid: str, anim: str = "Idle_Combat", t_sec: float = 0.25, yaw: float = 16.0, zoom: float = 1.18) -> np.ndarray:
+        foe = by_id[tid]
+        eq = foe.get("equipment", {}) or {}
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / foe["modelPath"])
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
         wm = sc.evaluate_world_nodes(anim, t_sec)
@@ -995,10 +995,10 @@ def render_iter10_final4_and_super_sheet() -> None:
     assert wpn_up_y >= 0.78, f"Magic_Cast_Rune sword skyward channel y-axis={wpn_up_y:.3f} < 0.78!"
 
     top_row = [
-        render_titan_cell("titan_02", yaw=16.0, zoom=1.20),
-        render_titan_cell("titan_15", yaw=16.0, zoom=1.18),
-        render_titan_cell("titan_20", yaw=26.0, zoom=1.18),
-        render_titan_cell("titan_25", yaw=16.0, zoom=1.15),
+        render_foe_cell("titan_02", yaw=16.0, zoom=1.20),
+        render_foe_cell("titan_15", yaw=16.0, zoom=1.18),
+        render_foe_cell("titan_20", yaw=26.0, zoom=1.18),
+        render_foe_cell("titan_25", yaw=16.0, zoom=1.15),
     ]
     bot_row = [
         render_hero_cell("Super_Strike", 0.90, yaw=24.0),
@@ -1039,7 +1039,7 @@ def render_iter11_boss_intros_and_stab_sheet() -> None:
 
     t0 = time.perf_counter()
     catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
-    by_id = {t["id"]: t for t in catalog.get("titans", [])}
+    by_id = {t["id"]: t for t in catalog.get("foes", [])}
     eq_cache: Dict[str, List[Dict]] = {}
     fallbacks = {"prop_skeleton_pillar": "wpn_giant_pillar", "prop_stone_pillar": "wpn_giant_pillar", "prop_tree_trunk": "wpn_giant_club"}
 
@@ -1058,10 +1058,10 @@ def render_iter11_boss_intros_and_stab_sheet() -> None:
             eq_cache[mid] = dcs_e
         return eq_cache[mid]
 
-    def render_titan_cell(tid: str, anim: str, t_sec: float, yaw: float = 16.0, zoom: float = 1.14, w: int = 512) -> np.ndarray:
-        titan = by_id[tid]
-        eq = titan.get("equipment", {}) or {}
-        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+    def render_foe_cell(tid: str, anim: str, t_sec: float, yaw: float = 16.0, zoom: float = 1.14, w: int = 512) -> np.ndarray:
+        foe = by_id[tid]
+        eq = foe.get("equipment", {}) or {}
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / foe["modelPath"])
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
         wm = sc.evaluate_world_nodes(anim, t_sec)
@@ -1108,14 +1108,14 @@ def render_iter11_boss_intros_and_stab_sheet() -> None:
         f"Stab_Thrust lunge/pronation check failed: lead_step_z={lead_step_z:.3f}m, pronation={pronation_deg:.1f}° (req >= 42°)"
     )
 
-    kuero_half = render_titan_cell("titan_21", "Intro_Taunt_Tallywife", 0.96, yaw=14.0, zoom=1.18, w=256)
-    ealo_half = render_titan_cell("titan_18", "Intro_Taunt_Briner", 1.24, yaw=14.0, zoom=1.14, w=256)
+    kuero_half = render_foe_cell("titan_21", "Intro_Taunt_Tallywife", 0.96, yaw=14.0, zoom=1.18, w=256)
+    ealo_half = render_foe_cell("titan_18", "Intro_Taunt_Briner", 1.24, yaw=14.0, zoom=1.14, w=256)
     cell_4 = np.concatenate([kuero_half, ealo_half], axis=1)
 
     top_row = [
-        render_titan_cell("titan_07", "Intro_Taunt_Keeper", 0.80, yaw=12.0, zoom=1.18),
-        render_titan_cell("titan_28", "Intro_Taunt_Bellman", 1.32, yaw=16.0, zoom=1.12),
-        render_titan_cell("titan_25", "Intro_Taunt_Windlass", 1.04, yaw=14.0, zoom=1.10),
+        render_foe_cell("titan_07", "Intro_Taunt_Keeper", 0.80, yaw=12.0, zoom=1.18),
+        render_foe_cell("titan_28", "Intro_Taunt_Bellman", 1.32, yaw=16.0, zoom=1.12),
+        render_foe_cell("titan_25", "Intro_Taunt_Windlass", 1.04, yaw=14.0, zoom=1.10),
         cell_4,
     ]
     bot_row = [
@@ -1158,7 +1158,7 @@ def render_iter12_parry_riposte_and_5rig_deaths_sheet() -> None:
 
     t0 = time.perf_counter()
     catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
-    by_id = {t["id"]: t for t in catalog.get("titans", [])}
+    by_id = {t["id"]: t for t in catalog.get("foes", [])}
     eq_cache: Dict[str, List[Dict]] = {}
     fallbacks = {"prop_skeleton_pillar": "wpn_giant_pillar", "prop_stone_pillar": "wpn_giant_pillar", "prop_tree_trunk": "wpn_giant_club"}
 
@@ -1263,10 +1263,10 @@ def render_iter12_parry_riposte_and_5rig_deaths_sheet() -> None:
         fmax = np.array([0.92, 2.20, 0.90], dtype=np.float32)
         return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=8.0, zoom=1.12, ssaa=2)
 
-    def render_titan_half(tid: str, anim: str, t_sec: float, yaw: float = 28.0, pitch: float = 14.0, zoom: float = 1.08) -> np.ndarray:
-        titan = by_id[tid]
-        eq = titan.get("equipment", {}) or {}
-        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+    def render_foe_half(tid: str, anim: str, t_sec: float, yaw: float = 28.0, pitch: float = 14.0, zoom: float = 1.08) -> np.ndarray:
+        foe = by_id[tid]
+        eq = foe.get("equipment", {}) or {}
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / foe["modelPath"])
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
         wm = sc.evaluate_world_nodes(anim, t_sec)
@@ -1284,24 +1284,24 @@ def render_iter12_parry_riposte_and_5rig_deaths_sheet() -> None:
         return rgp.render_single_view(all_dcs, fmin, fmax, 256, 512, yaw_deg=yaw, pitch_deg=pitch, zoom=zoom, ssaa=2)
 
     cell_knight = np.concatenate([
-        render_titan_half("titan_07", "Death_Collapse_Knight", 0.74, yaw=22.0, pitch=12.0, zoom=1.10),
-        render_titan_half("titan_07", "Death_Collapse_Knight", 1.55, yaw=18.0, pitch=24.0, zoom=1.06),
+        render_foe_half("titan_07", "Death_Collapse_Knight", 0.74, yaw=22.0, pitch=12.0, zoom=1.10),
+        render_foe_half("titan_07", "Death_Collapse_Knight", 1.55, yaw=18.0, pitch=24.0, zoom=1.06),
     ], axis=1)
     cell_brute = np.concatenate([
-        render_titan_half("titan_18", "Death_Collapse_Brute", 0.36, yaw=20.0, pitch=10.0, zoom=1.10),
-        render_titan_half("titan_18", "Death_Collapse_Brute", 1.35, yaw=52.0, pitch=24.0, zoom=1.06),
+        render_foe_half("titan_18", "Death_Collapse_Brute", 0.36, yaw=20.0, pitch=10.0, zoom=1.10),
+        render_foe_half("titan_18", "Death_Collapse_Brute", 1.35, yaw=52.0, pitch=24.0, zoom=1.06),
     ], axis=1)
     cell_dual = np.concatenate([
-        render_titan_half("titan_21", "Death_Collapse_Dual", 0.38, yaw=24.0, pitch=12.0, zoom=1.10),
-        render_titan_half("titan_21", "Death_Collapse_Dual", 1.35, yaw=36.0, pitch=26.0, zoom=1.06),
+        render_foe_half("titan_21", "Death_Collapse_Dual", 0.38, yaw=24.0, pitch=12.0, zoom=1.10),
+        render_foe_half("titan_21", "Death_Collapse_Dual", 1.35, yaw=36.0, pitch=26.0, zoom=1.06),
     ], axis=1)
     cell_giant = np.concatenate([
-        render_titan_half("titan_25", "Death_Collapse_Giant", 0.58, yaw=24.0, pitch=12.0, zoom=1.10),
-        render_titan_half("titan_25", "Death_Collapse_Giant", 1.18, yaw=54.0, pitch=24.0, zoom=1.06),
+        render_foe_half("titan_25", "Death_Collapse_Giant", 0.58, yaw=24.0, pitch=12.0, zoom=1.10),
+        render_foe_half("titan_25", "Death_Collapse_Giant", 1.18, yaw=54.0, pitch=24.0, zoom=1.06),
     ], axis=1)
     cell_mech = np.concatenate([
-        render_titan_half("titan_28", "Death_Collapse_Mech", 0.40, yaw=18.0, pitch=10.0, zoom=1.10),
-        render_titan_half("titan_28", "Death_Collapse_Mech", 1.12, yaw=56.0, pitch=24.0, zoom=1.06),
+        render_foe_half("titan_28", "Death_Collapse_Mech", 0.40, yaw=18.0, pitch=10.0, zoom=1.10),
+        render_foe_half("titan_28", "Death_Collapse_Mech", 1.12, yaw=56.0, pitch=24.0, zoom=1.06),
     ], axis=1)
 
     top_row = [
@@ -1762,7 +1762,7 @@ def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
          & `siris_arm_05` (#D8BE74 champagne-gold filigree trim over sea-emerald adamant, `r_min >= 0.26`, `rSpan >= 0.30`).
       2. `Foe_Shield_Bash_Kick` (`1.38s`, `>= 520ms` coil -> `+0.44m` Spartan boot-kick / shield barge) &
          `Foe_Unblockable_Sky_Cleave` (`1.62s`, `>= 42 deg` hip-shoulder torque + `+18cm` hop @ `0.68s` -> `-26cm` slam)
-         embedded across all 28 Titans (`titan_01..28.glb`) + `forge_shared_clips.glb`!
+         embedded across all 28 Foes (`titan_01..28.glb`) + `forge_shared_clips.glb`!
     """
     import io
     import pygltflib
@@ -1770,7 +1770,7 @@ def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
 
     t0 = time.perf_counter()
     catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
-    by_id = {t["id"]: t for t in catalog.get("titans", [])}
+    by_id = {t["id"]: t for t in catalog.get("foes", [])}
     eq_cache: Dict[str, List[Dict]] = {}
     fallbacks = {"prop_skeleton_pillar": "wpn_giant_pillar", "prop_stone_pillar": "wpn_giant_pillar", "prop_tree_trunk": "wpn_giant_club"}
 
@@ -1860,10 +1860,10 @@ def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
         fmax = np.array([0.60, 1.96, 0.50], dtype=np.float32)
         return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=5.0, zoom=1.18, ssaa=2)
 
-    def render_titan_action(tid: str, anim: str, t_sec: float, yaw: float = 34.0, w: int = 512) -> np.ndarray:
-        titan = by_id[tid]
-        eq = titan.get("equipment", {}) or {}
-        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+    def render_foe_action(tid: str, anim: str, t_sec: float, yaw: float = 34.0, w: int = 512) -> np.ndarray:
+        foe = by_id[tid]
+        eq = foe.get("equipment", {}) or {}
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / foe["modelPath"])
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls(anim, t_sec)
         wm = sc.evaluate_world_nodes(anim, t_sec)
@@ -1881,16 +1881,16 @@ def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
         return rgp.render_single_view(all_dcs, fmin, fmax, w, 512, yaw_deg=yaw, pitch_deg=8.0, zoom=1.10, ssaa=2)
 
     cell_kick_09 = np.concatenate([
-        render_titan_action("titan_09", "Foe_Shield_Bash_Kick", 0.56, yaw=36.0, w=256),
-        render_titan_action("titan_09", "Foe_Shield_Bash_Kick", 0.78, yaw=52.0, w=256),
+        render_foe_action("titan_09", "Foe_Shield_Bash_Kick", 0.56, yaw=36.0, w=256),
+        render_foe_action("titan_09", "Foe_Shield_Bash_Kick", 0.78, yaw=52.0, w=256),
     ], axis=1)
     cell_sky_18 = np.concatenate([
-        render_titan_action("titan_18", "Foe_Unblockable_Sky_Cleave", 0.68, yaw=26.0, w=256),
-        render_titan_action("titan_18", "Foe_Unblockable_Sky_Cleave", 0.98, yaw=34.0, w=256),
+        render_foe_action("titan_18", "Foe_Unblockable_Sky_Cleave", 0.68, yaw=26.0, w=256),
+        render_foe_action("titan_18", "Foe_Unblockable_Sky_Cleave", 0.98, yaw=34.0, w=256),
     ], axis=1)
     cell_sky_giant_mech = np.concatenate([
-        render_titan_action("titan_25", "Foe_Unblockable_Sky_Cleave", 0.68, yaw=24.0, w=256),
-        render_titan_action("titan_28", "Foe_Unblockable_Sky_Cleave", 0.98, yaw=32.0, w=256),
+        render_foe_action("titan_25", "Foe_Unblockable_Sky_Cleave", 0.68, yaw=24.0, w=256),
+        render_foe_action("titan_28", "Foe_Unblockable_Sky_Cleave", 0.98, yaw=32.0, w=256),
     ], axis=1)
 
     top_row = [
@@ -1901,7 +1901,7 @@ def render_iter15_twotone_armors_and_titan_bigmoves_sheet() -> None:
     ]
     bot_row = [
         cell_kick_09,
-        render_titan_action("titan_07", "Foe_Shield_Bash_Kick", 0.78, yaw=54.0, w=512),
+        render_foe_action("titan_07", "Foe_Shield_Bash_Kick", 0.78, yaw=54.0, w=512),
         cell_sky_18,
         cell_sky_giant_mech,
     ]
@@ -2663,7 +2663,7 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
 
     t0 = time.perf_counter()
     catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
-    by_id = {t["id"]: t for t in catalog.get("titans", [])}
+    by_id = {t["id"]: t for t in catalog.get("foes", [])}
     eq_cache: Dict[str, List[Dict]] = {}
     fallbacks = {
         "prop_skeleton_pillar": "wpn_giant_pillar",
@@ -2689,7 +2689,7 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
     # ------------------------------------------------------------------
     # 1. Quantitative Audit: `RIG_C_DUAL` + `#02 Assassin` Twin-Blade Arcs & 0 Self-Torso Clipping!
     # ------------------------------------------------------------------
-    dual_titans = [
+    dual_foes = [
         ("titan_02", "wpn_08", "wpn_08"),  # #02 Assassin (dual daggers/short-blades)
         ("titan_19", "wpn_26", "wpn_26"),  # #19 Rigger (twin Maul of the Maud Ellory blades)
         ("titan_20", "wpn_46", "wpn_46"),  # #20 Flenser (twin Leviathan claws)
@@ -2712,7 +2712,7 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
         u = float(np.clip(np.dot(pt - a, ab) / denom, 0.0, 1.0))
         return float(np.linalg.norm(pt - (a + u * ab)))
 
-    for tid, _, _ in dual_titans:
+    for tid, _, _ in dual_foes:
         gp = WORKSPACE / "public" / by_id[tid]["modelPath"]
         sc = rgp.load_scene_from_path_or_bytes(gp)
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
@@ -2831,10 +2831,10 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
         t_apex: float,
         yaw: float = 10.0,
     ) -> np.ndarray:
-        titan = by_id[tid]
-        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+        foe = by_id[tid]
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / foe["modelPath"])
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
-        h = float(titan.get("heightMeters", 2.0))
+        h = float(foe.get("heightMeters", 2.0))
         fmin = np.array([-h * 0.62, -0.02, -h * 0.46], dtype=np.float32)
         fmax = np.array([h * 0.62, h * 1.24, h * 0.50], dtype=np.float32)
 
@@ -2864,10 +2864,10 @@ def render_iter20_dual_wield_and_giant_disarm_sheet() -> None:
         yaw: float = 22.0,
         w_px: int = 512,
     ) -> np.ndarray:
-        titan = by_id[tid]
-        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+        foe = by_id[tid]
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / foe["modelPath"])
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
-        h = float(titan.get("heightMeters", 3.5))
+        h = float(foe.get("heightMeters", 3.5))
         body_dcs, _, _ = sc.collect_posed_drawcalls(cname, ts)
         wm = sc.evaluate_world_nodes(cname, ts)
         dcs = list(body_dcs)
@@ -2947,7 +2947,7 @@ def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
 
     t0 = time.perf_counter()
     catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
-    by_id = {t["id"]: t for t in catalog.get("titans", [])}
+    by_id = {t["id"]: t for t in catalog.get("foes", [])}
     eq_cache: Dict[str, List[Dict]] = {}
     fallbacks = {
         "prop_skeleton_pillar": "wpn_giant_pillar",
@@ -3042,11 +3042,11 @@ def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
         t_main: float,
         yaw: float = 16.0,
     ) -> np.ndarray:
-        titan = by_id[tid]
-        eq = titan.get("equipment", {}) or {}
-        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+        foe = by_id[tid]
+        eq = foe.get("equipment", {}) or {}
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / foe["modelPath"])
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
-        h = 1.85 * float(titan.get("scale", 1.20))
+        h = 1.85 * float(foe.get("scale", 1.20))
         top_pad = 1.46 if cname in ("Mech_Jet_Leap_Slam", "Boss_Intro_Windlass", "Combo_Finish_Ultra") else 1.26
         rx = h * (0.72 if tid in ("titan_07", "titan_08", "titan_21") else 0.62)
         fmin = np.array([-rx, -0.04, -h * 0.52], dtype=np.float32)
@@ -3121,22 +3121,22 @@ def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
     )
 
 
-def render_iter22_28titans_active_apex_reach_sheet() -> None:
+def render_iter22_28foes_active_apex_reach_sheet() -> None:
     """
     Cycle 22 (`#324` Section 5):
-      1. Mounts ALL `28 / 28` Titans (`titan_01..28.glb`) with their canonical `enemies_db.js` weapon (`wpn_*` / `prop_*`)
+      1. Mounts ALL `28 / 28` Foes (`titan_01..28.glb`) with their canonical `enemies_db.js` weapon (`wpn_*` / `prop_*`)
          + offhand (`OffhandMountL`) + shield (`shd_*`) at their primary active-swing impact apex.
       2. Quantitatively verifies forward offensive reach toward the player (`+Z` forward extension `>= 0.45m * h_scale`
          ahead of pelvis, `0` backward away-from-player swings, `min_foot_y >= -0.025m`).
-      3. Renders a crisp `7 x 4` (`28`-cell, `2688 x 1536` @ `2x SSAA`) PBR All-28-Titans Impact-Apex & Offensive Reach
-         Sheet (`build/previews/iter22_28titans_active_apex_reach_sheet.png`).
+      3. Renders a crisp `7 x 4` (`28`-cell, `2688 x 1536` @ `2x SSAA`) PBR All-28-Foes Impact-Apex & Offensive Reach
+         Sheet (`build/previews/iter22_28foes_active_apex_reach_sheet.png`).
     """
     from PIL import Image, ImageDraw
 
     t0 = time.perf_counter()
     catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
-    titans = sorted(catalog.get("titans", []), key=lambda x: int(x["index"]))
-    assert len(titans) == 28, f"Expected 28 Wreckers, found {len(titans)}"
+    foes = sorted(catalog.get("foes", []), key=lambda x: int(x["index"]))
+    assert len(foes) == 28, f"Expected 28 Wreckers, found {len(foes)}"
 
     eq_cache: Dict[str, List[Dict]] = {}
     eq_len_cache: Dict[str, float] = {}
@@ -3202,12 +3202,12 @@ def render_iter22_28titans_active_apex_reach_sheet() -> None:
     cells: List[np.ndarray] = []
     cell_meta: List[Tuple[int, str, str, float]] = []
 
-    for titan in titans:
-        tid = titan["id"]
-        idx = int(titan["index"])
+    for foe in foes:
+        tid = foe["id"]
+        idx = int(foe["index"])
         cname, t_apex, yaw = apex_specs[tid]
-        eq = titan.get("equipment", {}) or {}
-        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+        eq = foe.get("equipment", {}) or {}
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / foe["modelPath"])
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         anms = {a.name for a in (sc.gltf.animations or [])}
         assert cname in anms, f"{tid}.glb missing primary strike clip {cname}!"
@@ -3258,12 +3258,12 @@ def render_iter22_28titans_active_apex_reach_sheet() -> None:
         max_reach_norm = max(max_reach_norm, reach_norm)
         min_foot_y_all = min(min_foot_y_all, fy)
 
-        h_m = 1.85 * float(titan.get("scale", 1.15))
+        h_m = 1.85 * float(foe.get("scale", 1.15))
         fmin = np.array([-h_m * 0.56, -0.02, -h_m * 0.42], dtype=np.float32)
         fmax = np.array([h_m * 0.56, h_m * 1.12, h_m * 0.62], dtype=np.float32)
         im_cell = rgp.render_single_view(dcs, fmin, fmax, cell_px, cell_px, yaw_deg=yaw, pitch_deg=8.0, zoom=1.24, ssaa=2)
         cells.append(im_cell)
-        cell_meta.append((idx, titan["name"], cname, reach_norm))
+        cell_meta.append((idx, foe["name"], cname, reach_norm))
 
     assert backward_swings == 0, f"Detected {backward_swings} backward away-from-player swings!"
 
@@ -3284,7 +3284,7 @@ def render_iter22_28titans_active_apex_reach_sheet() -> None:
         x0, y0 = c * cell_px + 6, r * cell_px + 6
         short_n = tname.replace(", the Keeper", "").replace("The ", "")
         short_c = (
-            cname.replace("Titan_Unblockable_", "")
+            cname.replace("Foe_Unblockable_", "")
             .replace("ZeroMech_", "")
             .replace("Archarin_", "")
             .replace("Giant_", "")
@@ -3295,11 +3295,11 @@ def render_iter22_28titans_active_apex_reach_sheet() -> None:
         draw.text((x0, y0), lbl1, fill=(255, 214, 102) if idx in boss_indices else (210, 238, 255))
         draw.text((x0, y0 + 14), lbl2, fill=(116, 232, 184))
 
-    out_png = WORKSPACE / "build" / "previews" / "iter22_28titans_active_apex_reach_sheet.png"
+    out_png = WORKSPACE / "build" / "previews" / "iter22_28foes_active_apex_reach_sheet.png"
     out_png.parent.mkdir(parents=True, exist_ok=True)
     pil.save(out_png, format="PNG")
     print(
-        f"[render_iter22_28titans_active_apex_reach_sheet] Saved {out_png} "
+        f"[render_iter22_28foes_active_apex_reach_sheet] Saved {out_png} "
         f"(28/28 Wreckers, min_reach={min_reach_norm:.3f}x, max_reach={max_reach_norm:.3f}x, "
         f"backward_swings={backward_swings}, min_foot_y={min_foot_y_all:.4f}m) in {time.perf_counter() - t0:.2f}s"
     )
@@ -3574,9 +3574,9 @@ def render_iter29_upright_spine_side_profile_sheet() -> None:
 
     t0 = time.perf_counter()
     arm_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "equipment").glob("siris_arm_*.glb"))
-    titan_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "characters").glob("titan_*.glb"))
-    all_char_paths = arm_paths + titan_paths
-    assert len(arm_paths) == 9 and len(titan_paths) == 28, f"Expected 9+28=37 character GLBs, got {len(all_char_paths)}"
+    foe_paths = sorted((WORKSPACE / "public" / "assets" / "models" / "characters").glob("titan_*.glb"))
+    all_char_paths = arm_paths + foe_paths
+    assert len(arm_paths) == 9 and len(foe_paths) == 28, f"Expected 9+28=37 character GLBs, got {len(all_char_paths)}"
 
     chain_names = ("pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head")
     upright_clips = ("Idle_Exploration", "Idle_Store_Portrait", "Walk_Exploration")

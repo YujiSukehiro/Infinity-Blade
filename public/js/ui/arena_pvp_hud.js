@@ -13,7 +13,7 @@
  *    - Damage-Popping Red Fury Skulls on Wrecker body + Tier 1-3 Unparryable Fury Attack Button!
  */
 
-export const TITAN_ARCHETYPE_META = Object.freeze({
+export const FOE_ARCHETYPE_META = Object.freeze({
   titan_01: {
     shortName: "Shingle-Picker",
     tierLabel: "TIER 1",
@@ -70,15 +70,15 @@ export class ArenaPvPHUD {
     this._lastSkullTapMs = 0;
 
     this.state = {
-      subMode: "TITAN_COMBAT", // 'SURVIVOR_BANNER' | 'MP_LOBBY' | 'TITAN_COMBAT'
+      subMode: "FOE_COMBAT", // 'SURVIVOR_BANNER' | 'MP_LOBBY' | 'FOE_COMBAT'
       waveNumber: 1,
       goldMultiplier: null,
       knightWins: 0,
-      titanWins: 0,
-      playerRole: "TITAN", // 'TITAN' | 'KNIGHT'
+      foeWins: 0,
+      playerRole: "FOE", // 'FOE' | 'KNIGHT'
       lobbyCountdownSec: 15,
       arenaGold: 500,
-      playableTitans: [
+      playableFoes: [
         { id: "titan_01", name: "Shingle-Picker (Tier 1)", cost: 0 },
         { id: "titan_09", name: "Figurehead-Bearer (Tier 2)", cost: 300 },
         { id: "titan_11", name: "Flare Brute (Tier 3)", cost: 700 },
@@ -86,11 +86,11 @@ export class ArenaPvPHUD {
         { id: "titan_17", name: "The Shingle Reeve (Tier 5)", cost: 1800 },
         { id: "titan_26", name: "Lamp-Engine (Tier 6)", cost: 2600 },
       ],
-      selectedTitanId: "titan_01",
+      selectedFoeId: "titan_01",
       knightHP: 1200,
       knightMaxHP: 1200,
-      titanHP: 2400,
-      titanMaxHP: 2400,
+      foeHP: 2400,
+      foeMaxHP: 2400,
       speedPowerSlider: 0.50, // 0.0 Fast .. 1.0 Heavy
       chainPipsRemaining: 4,
       chainPipsMax: 5,
@@ -142,7 +142,7 @@ export class ArenaPvPHUD {
       this._renderMultiplayerLobby(doc);
       return;
     }
-    this._renderHumanTitanHUD(doc);
+    this._renderHumanFoeHUD(doc);
   }
 
   _renderSurvivorBetweenWave(doc) {
@@ -206,10 +206,10 @@ export class ArenaPvPHUD {
     const wrap = doc.createElement("div");
     wrap.className = "ib-modal-backdrop";
 
-    const titanCards = (s.playableTitans || [])
+    const foeCards = (s.playableFoes || [])
       .map((t, idx) => {
-        const sel = t.id === s.selectedTitanId;
-        const meta = TITAN_ARCHETYPE_META[t.id] || null;
+        const sel = t.id === s.selectedFoeId;
+        const meta = FOE_ARCHETYPE_META[t.id] || null;
         const cleanName = String(t.name || t.id).replace(/\s*\(Tier\s*\d+\)\s*/i, "").trim();
         const tierMatch = String(t.name || "").match(/Tier\s*(\d+)/i);
         const tierLabel = meta?.tierLabel || (tierMatch ? `TIER ${tierMatch[1]}` : `TIER ${idx + 1}`);
@@ -218,7 +218,7 @@ export class ArenaPvPHUD {
         const isFree = Number(t.cost || 0) <= 0;
         const costText = isFree ? (idx === 0 ? "FREE" : "UNLOCKED") : `฿${Number(t.cost).toLocaleString()}`;
         return `
-          <button type="button" class="ib-pvp-titan-card${sel ? " is-selected" : ""}" data-pick-titan="${escapeHtml(t.id)}">
+          <button type="button" class="ib-pvp-foe-card${sel ? " is-selected" : ""}" data-pick-foe="${escapeHtml(t.id)}">
             <div class="ib-pvp-card-top">
               <span class="ib-pvp-crest-wrap">
                 <span class="ib-pvp-crest-orb" aria-hidden="true">${crestSvg}</span>
@@ -240,55 +240,55 @@ export class ArenaPvPHUD {
             ARENA 1v1 • FIRST TO 4 WINS
           </strong>
           <span style="font-family:var(--ib-font-display);color:var(--ib-shield-soft);font-weight:900;font-size:0.82rem;">
-            KNIGHT ${s.knightWins} — ${s.titanWins} TITAN • ${s.lobbyCountdownSec}s
+            KNIGHT ${s.knightWins} — ${s.foeWins} FOE • ${s.lobbyCountdownSec}s
           </span>
         </div>
         <div class="ib-pvp-lobby-meta">
           <span>ACTIVE ROLE: <strong style="color:#fff;letter-spacing:0.05em;">PLAY AS ${escapeHtml(s.playerRole)}</strong></span>
           <span style="font-family:var(--ib-font-display);font-weight:900;color:var(--ib-gold-bright);">COMEBACK GOLD: ฿ ${Number(s.arenaGold).toLocaleString()}</span>
         </div>
-        <div class="ib-pvp-titan-grid">
-          ${titanCards}
+        <div class="ib-pvp-foe-grid">
+          ${foeCards}
         </div>
         <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
-          <button class="ib-btn" style="padding:7px 13px;font-size:0.74rem;" data-toggle-role>SWITCH ROLE (KNIGHT / TITAN)</button>
+          <button class="ib-btn" style="padding:7px 13px;font-size:0.74rem;" data-toggle-role>SWITCH ROLE (KNIGHT / FOE)</button>
           <button class="ib-btn ib-btn-cyan" style="padding:7px 18px;font-size:0.78rem;" data-start-round>FIGHT ROUND &gt;</button>
         </div>
       </div>
     `;
 
-    wrap.querySelectorAll("[data-pick-titan]").forEach((btn) => {
+    wrap.querySelectorAll("[data-pick-foe]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const tid = btn.getAttribute("data-pick-titan");
+        const tid = btn.getAttribute("data-pick-foe");
         this.audio?.playSFX?.("ui_card_select");
-        this.selectedTitanId = tid;
-        this.state.selectedTitanId = tid;
-        this.onAction("ARENA_SELECT_TITAN", { titanId: tid });
+        this.selectedFoeId = tid;
+        this.state.selectedFoeId = tid;
+        this.onAction("ARENA_SELECT_FOE", { foeId: tid });
         this._render();
       });
     });
     wrap.querySelector("[data-toggle-role]")?.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_tab_switch");
-      this.state.playerRole = this.state.playerRole === "TITAN" ? "KNIGHT" : "TITAN";
+      this.state.playerRole = this.state.playerRole === "FOE" ? "KNIGHT" : "FOE";
       this.onAction("ARENA_SWITCH_ROLE", { role: this.state.playerRole });
       this._render();
     });
     wrap.querySelector("[data-start-round]")?.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_engage_duel");
-      this.onAction("ARENA_START_ROUND", { role: this.state.playerRole, titanId: this.state.selectedTitanId });
+      this.onAction("ARENA_START_ROUND", { role: this.state.playerRole, foeId: this.state.selectedFoeId });
     });
 
     this.el.appendChild(wrap);
   }
 
-  _renderHumanTitanHUD(doc) {
+  _renderHumanFoeHUD(doc) {
     const s = this.state;
 
     // Top Bridge: Knight HP (Blue Left) vs Human-Controlled Wrecker HP (Red Right) + Score
     const topBridge = doc.createElement("div");
     topBridge.className = "ib-combat-top-bridge";
     const kPct = Math.max(0, Math.min(100, (s.knightHP / Math.max(1, s.knightMaxHP)) * 100));
-    const tPct = Math.max(0, Math.min(100, (s.titanHP / Math.max(1, s.titanMaxHP)) * 100));
+    const tPct = Math.max(0, Math.min(100, (s.foeHP / Math.max(1, s.foeMaxHP)) * 100));
     topBridge.innerHTML = `
       <div class="ib-hp-wing-left">
         <div class="ib-hp-num-left">${Math.ceil(s.knightHP)}</div>
@@ -297,12 +297,12 @@ export class ArenaPvPHUD {
         </div>
       </div>
       <div class="ib-top-sword-notch" style="width:68px;font-family:var(--ib-font-display);font-weight:900;font-size:0.84rem;color:#fff;">
-        <span>${s.knightWins} - ${s.titanWins}</span>
+        <span>${s.knightWins} - ${s.foeWins}</span>
       </div>
       <div class="ib-hp-wing-right">
-        <div class="ib-hp-num-right">${Math.ceil(s.titanHP)}</div>
+        <div class="ib-hp-num-right">${Math.ceil(s.foeHP)}</div>
         <div class="ib-hp-track">
-          <div class="ib-hp-fill-titan" style="width:${tPct.toFixed(1)}%;"></div>
+          <div class="ib-hp-fill-foe" style="width:${tPct.toFixed(1)}%;"></div>
         </div>
       </div>
     `;
@@ -334,14 +334,14 @@ export class ArenaPvPHUD {
 
     // Left Edge Vertical Speed / Power Slider (Top = Heavy 1.0, Bottom = Fast 0.0)
     const rail = doc.createElement("div");
-    rail.className = "ib-titan-speed-rail";
+    rail.className = "ib-foe-speed-rail";
     rail.innerHTML = `
       <span style="font-size:0.6rem;font-weight:800;color:var(--ib-gold-bright);">HEAVY</span>
       <input type="range" min="0" max="1" step="0.05" value="${s.speedPowerSlider}"
-             data-titan-slider style="writing-mode:vertical-lr;direction:rtl;height:130px;" />
+             data-foe-slider style="writing-mode:vertical-lr;direction:rtl;height:130px;" />
       <span style="font-size:0.6rem;font-weight:800;color:var(--ib-shield-soft);">FAST</span>
     `;
-    rail.querySelector("[data-titan-slider]")?.addEventListener("input", (e) => {
+    rail.querySelector("[data-foe-slider]")?.addEventListener("input", (e) => {
       const val = Number(e.target.value);
       s.speedPowerSlider = val;
       const now = Date.now();
@@ -349,16 +349,16 @@ export class ArenaPvPHUD {
         this._lastSliderTickMs = now;
         this.audio?.playSFX?.("ui_card_select", { volume: 0.45 });
       }
-      this.onAction("TITAN_SET_SPEED_POWER", { value: val });
+      this.onAction("FOE_SET_SPEED_POWER", { value: val });
     });
 
-    // Fury Attack Skull Button (`[data-titan-special]` Tier 1-3 Unparryable Special) beside Left Slider
+    // Fury Attack Skull Button (`[data-foe-special]` Tier 1-3 Unparryable Special) beside Left Slider
     const tierClamped = Math.max(0, Math.min(3, Number(s.furyTier) || 0));
     const skullSvg = `<svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="#ffd6d6" stroke-width="2" stroke-linejoin="round" style="pointer-events:none;"><path d="M14 4 C8.5 4 5 8 5 13 C5 16.5 6.8 18.8 9 20 V23 H19 V20 C21.2 18.8 23 16.5 23 13 C23 8 19.5 4 14 4 Z"/><circle cx="10.5" cy="13" r="1.8" fill="#ffd6d6"/><circle cx="17.5" cy="13" r="1.8" fill="#ffd6d6"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="16" y1="20" x2="16" y2="23"/></svg>`;
     const furyBtn = doc.createElement("button");
     furyBtn.type = "button";
-    furyBtn.className = `ib-radial-btn ib-titan-fury-btn${tierClamped >= 1 ? ` is-ready is-tier-${tierClamped}` : ""}`;
-    furyBtn.setAttribute("data-titan-special", "1");
+    furyBtn.className = `ib-radial-btn ib-foe-fury-btn${tierClamped >= 1 ? ` is-ready is-tier-${tierClamped}` : ""}`;
+    furyBtn.setAttribute("data-foe-special", "1");
     furyBtn.title = tierClamped >= 1 ? `Unleash ${FURY_TIER_LABELS[tierClamped]} (Space)` : "Collect Fury Skulls to Charge";
     furyBtn.innerHTML = `
       <div style="text-align:center;line-height:1.05;display:flex;flex-direction:column;align-items:center;pointer-events:none;">
@@ -373,7 +373,7 @@ export class ArenaPvPHUD {
       this._lastFuryTriggerMs = now;
       if (this.state.furyTier >= 1) {
         this.audio?.playSFX?.("super_burst");
-        this.onAction("TITAN_TRIGGER_FURY_COMBO", { tier: this.state.furyTier });
+        this.onAction("FOE_TRIGGER_FURY_COMBO", { tier: this.state.furyTier });
       }
     };
     furyBtn.addEventListener("pointerdown", fireFurySpecial);
@@ -394,7 +394,7 @@ export class ArenaPvPHUD {
         if (now - this._lastSkullTapMs < 120) return;
         this._lastSkullTapMs = now;
         this.audio?.playSFX?.("ui_stat_upgrade");
-        this.onAction("TITAN_TAP_FURY_SKULL", { skullId: sk.id });
+        this.onAction("FOE_TAP_FURY_SKULL", { skullId: sk.id });
       };
       skEl.addEventListener("pointerdown", tapSkull);
       skEl.addEventListener("click", tapSkull);

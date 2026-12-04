@@ -9,7 +9,7 @@ import { Mat4, Quat, Vec3 } from '../public/js/engine/math.js';
 import { CAMERA_STATES, CameraChoreographer } from '../public/js/engine/camera_rails.js';
 import { DIR, DIR_ANIM_CLIPS } from '../public/js/combat/gestures.js';
 import { DIR_VECTORS } from '../public/js/combat/enemy_ai.js';
-import { getTitanById } from '../public/js/data/enemies_db.js';
+import { getFoeById } from '../public/js/data/enemies_db.js';
 import {
   EXAGGERATED_CHOREOGRAPHY_PROFILES,
   resolveExaggeratedChoreographyProfile,
@@ -26,10 +26,10 @@ import {
   STRIKE_CLIP_APEX_SPECS,
   computeHumanPlayableWindupFloorSec,
   computeStrikeKineticFeelCurve,
-  computeTitanDelayedCoilCurve,
+  computeFoeDelayedCoilCurve,
   resolveStrikeApexSpec,
 } from '../public/js/combat/combat_fsm.js';
-import { resolveTitanSwingAnimAndSpeed } from '../public/js/main.js';
+import { resolveFoeSwingAnimAndSpeed } from '../public/js/main.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE_ROOT = path.resolve(__dirname, '..');
@@ -141,23 +141,23 @@ test('1. Elden Ring Delayed Coil, Deep Knee Drop & Full-Body Torsion Across Renn
   );
 
   // Verify Wrecker signature strikes (the Keeper, Bellman, the Cantor, Shield-Bash Kick, Sky Cleave)
-  const titanChecks = [
+  const foeChecks = [
     ['assets/models/characters/titan_07.glb', 'Keeper_Helio_Tempest', 1.68, -0.20],
     ['assets/models/characters/titan_28.glb', 'Bellman_Hydraulic_Slam', 1.82, -0.18],
     ['assets/models/characters/titan_08.glb', 'Cantor_Mirror_Fury', 1.62, -0.18],
     ['assets/models/characters/titan_01.glb', 'Foe_Shield_Bash_Kick', 1.38, -0.14],
     ['assets/models/characters/titan_01.glb', 'Foe_Unblockable_Sky_Cleave', 1.62, -0.22],
   ];
-  for (const [glbPath, clip, dur, reqDrop] of titanChecks) {
-    const titan = loadGLBInstance(glbPath);
-    const tPel = findNodeByExactName(titan, 'pelvis');
-    sampleClipAt(titan, 'Idle_Combat', 0.0);
-    const basePelY = getBoneWorldPos(titan, tPel)[1];
+  for (const [glbPath, clip, dur, reqDrop] of foeChecks) {
+    const foe = loadGLBInstance(glbPath);
+    const tPel = findNodeByExactName(foe, 'pelvis');
+    sampleClipAt(foe, 'Idle_Combat', 0.0);
+    const basePelY = getBoneWorldPos(foe, tPel)[1];
     let minY = 999;
     let maxY = -999;
     for (let i = 0; i <= 24; i++) {
-      sampleClipAt(titan, clip, (dur * i) / 24);
-      const y = getBoneWorldPos(titan, tPel)[1];
+      sampleClipAt(foe, clip, (dur * i) / 24);
+      const y = getBoneWorldPos(foe, tPel)[1];
       minY = Math.min(minY, y);
       maxY = Math.max(maxY, y);
     }
@@ -337,18 +337,18 @@ test('4. SOMA-X Clavicle Guardrail, 180° Parry Mirror Accuracy & FSM Lost Ark /
   // 2) 180° Wrecker swing-to-parry screen projection mirror accuracy across all 8 octants
   const cam = new CameraChoreographer(932 / 430);
   const playerPos = [0, 0, 1.16];
-  const titanPos = [0, 0, -1.16];
-  cam.setCombatAnchors(playerPos, titanPos);
+  const foePos = [0, 0, -1.16];
+  cam.setCombatAnchors(playerPos, foePos);
   cam.setState(CAMERA_STATES.COMBAT_LOCK, { snap: true });
   cam.update(0.016);
-  const titan = loadGLBInstance('assets/models/characters/titan_07.glb', titanPos, 0);
-  const titanDb = getTitanById('titan_07');
-  const wpnIdx = findNodeByExactName(titan, 'WeaponMountR');
+  const foe = loadGLBInstance('assets/models/characters/titan_07.glb', foePos, 0);
+  const foeDb = getFoeById('titan_07');
+  const wpnIdx = findNodeByExactName(foe, 'WeaponMountR');
 
   const projTip = (clip, tSec) => {
-    sampleClipAt(titan, clip, tSec);
-    Mat4.fromTRS(titan.modelMatrix, titan.position, titan.rotation, titan.scale);
-    const bw = Mat4.multiply(Mat4.create(), titan.modelMatrix, titan.nodeWorldMatrices[wpnIdx]);
+    sampleClipAt(foe, clip, tSec);
+    Mat4.fromTRS(foe.modelMatrix, foe.position, foe.rotation, foe.scale);
+    const bw = Mat4.multiply(Mat4.create(), foe.modelMatrix, foe.nodeWorldMatrices[wpnIdx]);
     const tw = Vec3.transformMat4(Vec3.create(), [0, 0.85, 0], bw);
     return cam.projectToViewport(tw, 932, 430);
   };
@@ -361,7 +361,7 @@ test('4. SOMA-X Clavicle Guardrail, 180° Parry Mirror Accuracy & FSM Lost Ark /
     ['UL->DR', DIR_VECTORS.DR, DIR_VECTORS.UL],
     ['DR->UL', DIR_VECTORS.UL, DIR_VECTORS.DR],
   ]) {
-    const res = resolveTitanSwingAnimAndSpeed({ attackCategory: 'WEAPON_LIGHT', trajectory: traj, parryable: true, windupDurationSec: 0.6 }, titanDb, titan);
+    const res = resolveFoeSwingAnimAndSpeed({ attackCategory: 'WEAPON_LIGHT', trajectory: traj, parryable: true, windupDurationSec: 0.6 }, foeDb, foe);
     const p0 = projTip(res.matchedClipName, 0.256);
     const p1 = projTip(res.matchedClipName, 0.580);
     const dx = p1.x - p0.x;
@@ -389,8 +389,8 @@ test('4. SOMA-X Clavicle Guardrail, 180° Parry Mirror Accuracy & FSM Lost Ark /
   assert.ok(EXAGGERATED_CHOREOGRAPHY_PROFILES.OCTANT_SLASH.targetWhipContrast >= 4.0);
   assert.equal(resolveExaggeratedChoreographyProfile('Combo_Finish_Ultra').style, 'ELDEN_SKYBREAKER_CRATER_SLAM');
 
-  const coilHold = computeTitanDelayedCoilCurve(0.52, 'UNBLOCKABLE_HEAVY');
-  const whipIgnite = computeTitanDelayedCoilCurve(1.0, 'UNBLOCKABLE_HEAVY');
+  const coilHold = computeFoeDelayedCoilCurve(0.52, 'UNBLOCKABLE_HEAVY');
+  const whipIgnite = computeFoeDelayedCoilCurve(1.0, 'UNBLOCKABLE_HEAVY');
   assert.equal(coilHold.phase, 'ELDEN_CHAMBER_HOLD');
   assert.ok(coilHold.tension01 >= 0.92 && coilHold.playbackRateMult <= 0.22);
   assert.equal(whipIgnite.phase, 'WHIP_IGNITION');
@@ -409,7 +409,7 @@ test('4. SOMA-X Clavicle Guardrail, 180° Parry Mirror Accuracy & FSM Lost Ark /
   const events = [];
   const fsm = new CombatFSM({
     bloodlineIndex: 3,
-    titan: getTitanById('titan_07'),
+    foe: getFoeById('titan_07'),
     onEvent: (evt) => events.push(evt),
   });
   fsm._enterBreakWindow('PARRY_BREAK', 2.35, 5, { armPerfectParryRiposte: true, parryDir: DIR.R, windowPhase: 'ACTIVE_SWING' });

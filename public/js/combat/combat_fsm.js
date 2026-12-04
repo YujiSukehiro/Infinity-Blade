@@ -33,12 +33,12 @@ import {
   MagicCastController,
 } from './magic_runes.js';
 import {
-  BOSS_INTRO_TAUNT_BY_TITAN_ID,
+  BOSS_INTRO_TAUNT_BY_FOE_ID,
   resolveBossIntroTauntCandidates,
   PARRY_COUNTER_SLASH_CANDIDATES,
-  TITAN_SHIELD_BASH_KICK_CANDIDATES,
-  TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,
-  resolveTitanBigMoveCandidates,
+  FOE_SHIELD_BASH_KICK_CANDIDATES,
+  FOE_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,
+  resolveFoeBigMoveCandidates,
   RIG_DEATH_COLLAPSE_BY_RIG,
   resolveRigDeathCollapseCandidates,
   resolveRigDeathShockwaveSchedule,
@@ -48,12 +48,12 @@ import {
 import { ITEMS_BY_ID } from '../data/items_db.js';
 
 export {
-  BOSS_INTRO_TAUNT_BY_TITAN_ID,
+  BOSS_INTRO_TAUNT_BY_FOE_ID,
   resolveBossIntroTauntCandidates,
   PARRY_COUNTER_SLASH_CANDIDATES,
-  TITAN_SHIELD_BASH_KICK_CANDIDATES,
-  TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,
-  resolveTitanBigMoveCandidates,
+  FOE_SHIELD_BASH_KICK_CANDIDATES,
+  FOE_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,
+  resolveFoeBigMoveCandidates,
   RIG_DEATH_COLLAPSE_BY_RIG,
   resolveRigDeathCollapseCandidates,
   resolveRigDeathShockwaveSchedule,
@@ -143,17 +143,17 @@ export const GIANT_DISARM_EVENTS = Object.freeze({
   STAGE_2: 'GIANT_DISARM_STAGE_2',
 });
 
-export function getGiantWeaponStage(disarmStageOrTitan = 0) {
-  if (disarmStageOrTitan && typeof disarmStageOrTitan === 'object') {
-    if (disarmStageOrTitan.undisarmable || disarmStageOrTitan.id === 'titan_25') {
+export function getGiantWeaponStage(disarmStageOrFoe = 0) {
+  if (disarmStageOrFoe && typeof disarmStageOrFoe === 'object') {
+    if (disarmStageOrFoe.undisarmable || disarmStageOrFoe.id === 'titan_25') {
       return GIANT_WEAPON_STAGES.CLUB;
     }
-    const st = Number(disarmStageOrTitan.disarmStage ?? 0);
+    const st = Number(disarmStageOrFoe.disarmStage ?? 0);
     if (st >= 2) return GIANT_WEAPON_STAGES.UNARMED;
     if (st === 1) return GIANT_WEAPON_STAGES.PILLAR;
     return GIANT_WEAPON_STAGES.CLUB;
   }
-  const st = Number(disarmStageOrTitan ?? 0);
+  const st = Number(disarmStageOrFoe ?? 0);
   if (st >= 2) return GIANT_WEAPON_STAGES.UNARMED;
   if (st === 1) return GIANT_WEAPON_STAGES.PILLAR;
   return GIANT_WEAPON_STAGES.CLUB;
@@ -203,7 +203,7 @@ export function buildDualWieldTwinCombo(clipName = 'Dual_Cross_Scissor', opts = 
   ];
 }
 
-export function classifyTitanStrikeFloorTier(rawStrike = {}) {
+export function classifyFoeStrikeFloorTier(rawStrike = {}) {
   const cat = String(rawStrike?.attackCategory || 'WEAPON_LIGHT').toUpperCase();
   const unblockable = rawStrike?.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
   const parryable = rawStrike?.parryable !== false;
@@ -248,7 +248,7 @@ export function computeHumanPlayableWindupFloorSec(
   rawStrike = {},
   { isFirstStrike = false, isArenaPvp = false, rigClass = null } = {}
 ) {
-  const tier = classifyTitanStrikeFloorTier(rawStrike);
+  const tier = classifyFoeStrikeFloorTier(rawStrike);
   const cat = String(rawStrike?.attackCategory || 'WEAPON_LIGHT').toUpperCase();
   const parryable = rawStrike?.parryable !== false;
   const unblockable = rawStrike?.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE';
@@ -309,10 +309,10 @@ export const DUEL_STATES = Object.freeze({
   PRE_COMBAT_INSPECT: 'PRE_COMBAT_INSPECT',
   ENGAGE_INTRO: 'ENGAGE_INTRO',
   NEUTRAL_STANDOFF: 'NEUTRAL_STANDOFF',
-  TITAN_GUARD_DEFLECT: 'TITAN_GUARD_DEFLECT',
-  TITAN_STEPBACK: 'TITAN_STEPBACK',
-  TITAN_WINDUP: 'TITAN_WINDUP',
-  TITAN_ACTIVE_SWING: 'TITAN_ACTIVE_SWING',
+  FOE_GUARD_DEFLECT: 'FOE_GUARD_DEFLECT',
+  FOE_STEPBACK: 'FOE_STEPBACK',
+  FOE_WINDUP: 'FOE_WINDUP',
+  FOE_ACTIVE_SWING: 'FOE_ACTIVE_SWING',
   PLAYER_HIT_STAGGER: 'PLAYER_HIT_STAGGER',
   SWORD_CLASH_QTE: 'SWORD_CLASH_QTE',
   STAB_OPPORTUNITY: 'STAB_OPPORTUNITY',
@@ -345,7 +345,7 @@ export const BREAK_SPECS = Object.freeze({
   MAGIC_STUN: Object.freeze({ banner: 'Shock Stun!', durationSec: 2.20, maxHits: 5 }),
 });
 
-export const ARENA_TITAN_TIERS = Object.freeze([
+export const ARENA_FOE_TIERS = Object.freeze([
   Object.freeze({ tier: 1, id: 'titan_09', name: 'Figurehead-Bearer', rig: 'RIG_B_BRUTE', attackBonus: 25, chopElement: null, chopElemBonus: 0, maxPips: 3, speedScalar: 1.00 }),
   Object.freeze({ tier: 2, id: 'titan_22', name: 'Tide-Ox', rig: 'RIG_D_GIANT', attackBonus: 35, chopElement: null, chopElemBonus: 0, unblockableFinisher: true, maxPips: 3, speedScalar: 0.95 }),
   Object.freeze({ tier: 3, id: 'titan_26', name: 'Lamp-Engine', rig: 'RIG_E_MECH', attackBonus: 50, chopElement: null, chopElemBonus: 0, unblockableRam: true, maxPips: 4, speedScalar: 1.00 }),
@@ -658,7 +658,7 @@ export const LOST_ARK_ELDEN_RING_KINETIC_SPEC = Object.freeze({
   riposteSlowMoScale: 0.38,
 });
 
-export function computeTitanDelayedCoilCurve(windupFrac01 = 0, floorTier = 'LIGHT') {
+export function computeFoeDelayedCoilCurve(windupFrac01 = 0, floorTier = 'LIGHT') {
   const u = Math.max(0, Math.min(1, Number(windupFrac01) || 0));
   const isHeavy = floorTier === 'UNBLOCKABLE_HEAVY';
   const holdEnd = isHeavy ? 0.74 : floorTier === 'SHIELD_BREAK_KICK' ? 0.70 : 0.66;
@@ -940,13 +940,13 @@ export const PROLOGUE_ENRAGE_OVERDRIVE_CHAIN = Object.freeze([
   }),
 ]);
 
-export function resolveBossEnrageAuraState(titan = {}, fsmState = null) {
+export function resolveBossEnrageAuraState(foe = {}, fsmState = null) {
   if (
-    !titan ||
-    !Number.isFinite(titan.hp) ||
-    !Number.isFinite(titan.maxHP) ||
-    titan.hp <= 0 ||
-    titan.maxHP <= 0 ||
+    !foe ||
+    !Number.isFinite(foe.hp) ||
+    !Number.isFinite(foe.maxHP) ||
+    foe.hp <= 0 ||
+    foe.maxHP <= 0 ||
     fsmState === DUEL_STATES.FINISHING_BONUS_PHASE ||
     fsmState === DUEL_STATES.VICTORY_SUMMARY ||
     fsmState === DUEL_STATES.PLAYER_DEFEAT
@@ -954,17 +954,17 @@ export function resolveBossEnrageAuraState(titan = {}, fsmState = null) {
     return Object.freeze({ intensity: 0.0, palette: null });
   }
 
-  if (titan.prologueEnrageOverdrive) {
+  if (foe.prologueEnrageOverdrive) {
     return Object.freeze({
       intensity: 1.0,
       palette: BOSS_ENRAGE_AURA_PALETTES.RAGE_CRIMSON,
     });
   }
 
-  const hpRatio = Math.max(0, Math.min(1, titan.hp / titan.maxHP));
-  const titanId = String(titan.id || '').trim();
+  const hpRatio = Math.max(0, Math.min(1, foe.hp / foe.maxHP));
+  const foeId = String(foe.id || '').trim();
 
-  if ((titanId === 'titan_07' || titan.isRaidriar) && titan.raidriarPhase2) {
+  if ((foeId === 'titan_07' || foe.isRaidriar) && foe.raidriarPhase2) {
     const t = 1.0 - Math.min(1.0, hpRatio / 0.35);
     return Object.freeze({
       intensity: +Math.min(1.0, Math.max(0.78, 0.78 + 0.22 * t)).toFixed(4),
@@ -972,7 +972,7 @@ export function resolveBossEnrageAuraState(titan = {}, fsmState = null) {
     });
   }
 
-  if (titanId === 'titan_28' && hpRatio < 0.50) {
+  if (foeId === 'titan_28' && hpRatio < 0.50) {
     const t = (0.50 - hpRatio) / 0.50;
     return Object.freeze({
       intensity: +Math.min(1.0, Math.max(0.68, 0.68 + 0.32 * t)).toFixed(4),
@@ -980,7 +980,7 @@ export function resolveBossEnrageAuraState(titan = {}, fsmState = null) {
     });
   }
 
-  if ((titanId === 'titan_08' || titan.isArcharin) && hpRatio < 0.50) {
+  if ((foeId === 'titan_08' || foe.isArcharin) && hpRatio < 0.50) {
     const t = (0.50 - hpRatio) / 0.50;
     return Object.freeze({
       intensity: +Math.min(1.0, Math.max(0.68, 0.68 + 0.32 * t)).toFixed(4),
@@ -1436,40 +1436,40 @@ export function isValidParryVector(playerSwipeVec, swingSpec = {}, strictOpposin
 /**
  * Compute Elemental Affinity Multiplier `M_elem` (`2.0x` Weak, `1.0x` Neutral, `0.5x` Resist, `0.0x` Immune).
  */
-export function computeTitanElementMultiplier(element, titan = {}) {
+export function computeFoeElementMultiplier(element, foe = {}) {
   if (!element) return 0.0;
   const elem = String(element).toLowerCase();
 
   // the Keeper Lv 100+ is 100% IMMUNE to ALL Magic & Elemental damage!
-  if (titan.immuneToAllElements || (titan.isRaidriar && (titan.level ?? 50) >= 100)) {
+  if (foe.immuneToAllElements || (foe.isRaidriar && (foe.level ?? 50) >= 100)) {
     return 0.0;
   }
   // Construct immunity: Lamp-Engine / Buoy-Walker / Bellman immune to Poison & Drain (and Bellman to Ice/Shock)
-  const immunities = (titan.immunities || []).map((e) => String(e).toLowerCase());
+  const immunities = (foe.immunities || []).map((e) => String(e).toLowerCase());
   if (immunities.includes(elem) || immunities.includes('all')) {
     return 0.0;
   }
 
-  const weaknesses = (titan.weaknesses || []).map((e) => String(e).toLowerCase());
+  const weaknesses = (foe.weaknesses || []).map((e) => String(e).toLowerCase());
   if (weaknesses.includes(elem)) {
     // Allow explicit override (e.g. the Windlass 1.5x or standard 2.0x)
-    if (titan.weaknessMultipliers && typeof titan.weaknessMultipliers[elem] === 'number') {
-      return titan.weaknessMultipliers[elem];
+    if (foe.weaknessMultipliers && typeof foe.weaknessMultipliers[elem] === 'number') {
+      return foe.weaknessMultipliers[elem];
     }
     return 2.0;
   }
 
-  const resistances = (titan.resistances || []).map((e) => String(e).toLowerCase());
+  const resistances = (foe.resistances || []).map((e) => String(e).toLowerCase());
   if (resistances.includes(elem)) {
     return 0.5;
   }
 
   // Automatic opposing innate element rule (`Fire <-> Ice`, `Shock <-> Poison`, `Light <-> Dark`)
-  const titanInnate = String(titan.innateElement || '').toLowerCase();
-  if (titanInnate && ELEMENT_OPPOSITES[elem] === titanInnate) {
+  const foeInnate = String(foe.innateElement || '').toLowerCase();
+  if (foeInnate && ELEMENT_OPPOSITES[elem] === foeInnate) {
     return 2.0;
   }
-  if (titanInnate && titanInnate === elem) {
+  if (foeInnate && foeInnate === elem) {
     return 0.5;
   }
 
@@ -1494,7 +1494,7 @@ export function computeFlatShieldDrain(
  * Compute Ebbsworn Post-Battle Victory XP & Canonical `1/N` Equipped-Slot Mastery Split (`01` Sec 7.3 & `02` Sec 6.1).
  */
 export function computeVictoryRewards({
-  titanLevel = 1,
+  foeLevel = 1,
   battleDurationSec = 20,
   overkillHits = 0,
   maxComboTierReached = 0, // 0=None, 1=Huge, 2=Mega, 3=Ultra
@@ -1506,7 +1506,7 @@ export function computeVictoryRewards({
   goldPlusBonus = 0.0,
   equippedItems = [], // Array of 4 (no Ring) or 5 items: { slot, id, name, masteryXP, masteryTargetXP, xpGainMultiplier }
 }) {
-  const L = Math.max(1, titanLevel);
+  const L = Math.max(1, foeLevel);
   const baseBattleXP = 75 + 35 * L;
 
   const bSpeed =
@@ -1763,15 +1763,15 @@ export function computeDuelPerformanceReport(metrics = {}) {
  *   - `4.0s` Idle Exhaustion Timer -> forces Wrecker self-Dizzy if turtling
  *   - Damage-popping Fury Skulls when Knight hits stunned Wrecker (`-0.12s` stun shave + Fury Tier 1..3)
  */
-export class ArenaTitanController {
-  constructor(titanTierNumber = 1, rng = Math.random) {
+export class ArenaFoeController {
+  constructor(foeTierNumber = 1, rng = Math.random) {
     this.rng = rng;
-    this.selectTier(titanTierNumber);
+    this.selectTier(foeTierNumber);
   }
 
-  selectTier(titanTierNumber = 1) {
-    const idx = Math.max(0, Math.min(ARENA_TITAN_TIERS.length - 1, titanTierNumber - 1));
-    this.tierSpec = ARENA_TITAN_TIERS[idx];
+  selectTier(foeTierNumber = 1) {
+    const idx = Math.max(0, Math.min(ARENA_FOE_TIERS.length - 1, foeTierNumber - 1));
+    this.tierSpec = ARENA_FOE_TIERS[idx];
     this.resetRound();
   }
 
@@ -1830,7 +1830,7 @@ export class ArenaTitanController {
   }
 
   /**
-   * Build a `TitanSwingSpec` from a human Wrecker's 8-directional swipe + current Slider setting.
+   * Build a `FoeSwingSpec` from a human Wrecker's 8-directional swipe + current Slider setting.
    */
   commandSwipeAttack(dir8) {
     if (this.remainingPips <= 0) return null;
@@ -1949,9 +1949,9 @@ export class ArenaTitanController {
   }
 
   /**
-   * Update Wrecker timers while in neutral/between-swings (`isTitanNeutral`) or stunned (`isTitanStunned`).
+   * Update Wrecker timers while in neutral/between-swings (`isFoeNeutral`) or stunned (`isFoeStunned`).
    */
-  update(dt, { isTitanNeutral = false } = {}) {
+  update(dt, { isFoeNeutral = false } = {}) {
     // Tick active Fury Skulls
     for (let i = this.activeSkulls.length - 1; i >= 0; i -= 1) {
       this.activeSkulls[i].remainingSec -= dt;
@@ -1960,7 +1960,7 @@ export class ArenaTitanController {
       }
     }
 
-    if (isTitanNeutral) {
+    if (isFoeNeutral) {
       this.timeSinceLastSwingSec += dt;
       // Pausing 0.85s mid-chain voluntarily resets Chain Pips before exhausting the final pip!
       if (this.remainingPips < this.maxPips && this.timeSinceLastSwingSec >= 0.85) {
@@ -2008,7 +2008,7 @@ export class CombatFSM {
       });
 
     this.superMeter = options.initialSuperMeter ?? 0; // Persists across battles in a Ebb!
-    this.initBattle(options.playerSpec, options.titanSpec, { autoEngage: false });
+    this.initBattle(options.playerSpec, options.foeSpec, { autoEngage: false });
   }
 
   _emit(type, detail = {}) {
@@ -2030,7 +2030,7 @@ export class CombatFSM {
    *   - Survival Mode (`PlayerHP` persists unless Armor upgraded, `ShieldHP` resets 100%)
    *   - Bellman -> the Cantor (`preserveAllState: true` = zero heal, zero shield refill!)
    */
-  initBattle(playerSpec = {}, titanSpec = {}, opts = {}) {
+  initBattle(playerSpec = {}, foeSpec = {}, opts = {}) {
     const baseHealth = playerSpec.baseHealth ?? 2;
     const gearHealth = playerSpec.gearHealth ?? 8;
     const allocatedHealth = playerSpec.allocatedHealth ?? 0;
@@ -2088,49 +2088,49 @@ export class CombatFSM {
     };
 
     // the Cantor mirror-stat support (`04` Sec 6.6)
-    const isArcharin = Boolean(titanSpec.isArcharin || titanSpec.id === 'titan_08');
-    const titanMaxHP = isArcharin
+    const isArcharin = Boolean(foeSpec.isArcharin || foeSpec.id === 'titan_08');
+    const foeMaxHP = isArcharin
       ? Math.max(12000, this.player.maxHP)
-      : titanSpec.maxHP ?? 360;
-    const titanSlashDmg = isArcharin
+      : foeSpec.maxHP ?? 360;
+    const foeSlashDmg = isArcharin
       ? Math.max(950, Math.round(1.15 * this.player.attackStat))
-      : titanSpec.slashDamage ?? 35;
+      : foeSpec.slashDamage ?? 35;
 
-    this.titan = {
-      id: titanSpec.id ?? 'titan_09',
-      name: titanSpec.name ?? 'Figurehead-Bearer',
-      level: titanSpec.level ?? 1,
-      rig: titanSpec.rig ?? 'RIG_B_BRUTE',
-      maxHP: titanMaxHP,
-      hp: titanSpec.currentHP ?? titanMaxHP,
-      slashDamage: titanSlashDmg,
-      elementalType: titanSpec.elementalType ? String(titanSpec.elementalType).toLowerCase() : null,
-      elementalDamage: titanSpec.elementalDamage ?? (isArcharin ? Math.round(titanSlashDmg * 0.45) : 0),
-      innateElement: titanSpec.innateElement ? String(titanSpec.innateElement).toLowerCase() : null,
-      immunities: titanSpec.immunities ?? [],
-      resistances: titanSpec.resistances ?? [],
-      weaknesses: titanSpec.weaknesses ?? [],
-      weaknessMultipliers: titanSpec.weaknessMultipliers ?? null,
-      isRaidriar: Boolean(titanSpec.isRaidriar || titanSpec.id === 'titan_07'),
-      isFirstRaidriarKillRun: Boolean(titanSpec.isFirstRaidriarKillRun),
+    this.foe = {
+      id: foeSpec.id ?? 'titan_09',
+      name: foeSpec.name ?? 'Figurehead-Bearer',
+      level: foeSpec.level ?? 1,
+      rig: foeSpec.rig ?? 'RIG_B_BRUTE',
+      maxHP: foeMaxHP,
+      hp: foeSpec.currentHP ?? foeMaxHP,
+      slashDamage: foeSlashDmg,
+      elementalType: foeSpec.elementalType ? String(foeSpec.elementalType).toLowerCase() : null,
+      elementalDamage: foeSpec.elementalDamage ?? (isArcharin ? Math.round(foeSlashDmg * 0.45) : 0),
+      innateElement: foeSpec.innateElement ? String(foeSpec.innateElement).toLowerCase() : null,
+      immunities: foeSpec.immunities ?? [],
+      resistances: foeSpec.resistances ?? [],
+      weaknesses: foeSpec.weaknesses ?? [],
+      weaknessMultipliers: foeSpec.weaknessMultipliers ?? null,
+      isRaidriar: Boolean(foeSpec.isRaidriar || foeSpec.id === 'titan_07'),
+      isFirstRaidriarKillRun: Boolean(foeSpec.isFirstRaidriarKillRun),
       raidriarChoiceTriggered: false,
       raidriarPhase2: false,
-      immuneToAllElements: Boolean(titanSpec.immuneToAllElements),
-      isFastBoss: Boolean(titanSpec.isFastBoss || titanSpec.rig === 'RIG_C_DUAL'),
-      parriesRequiredToBreak: titanSpec.parriesRequiredToBreak ?? 1,
-      disarmStage: titanSpec.disarmStage ?? 0, // For RIG_D_GIANT: 0=CLUB, 1=PILLAR, 2=UNARMED
-      undisarmable: Boolean(titanSpec.undisarmable || titanSpec.id === 'titan_25'), // the Windlass
-      hpGatedDisarmOnly: Boolean(titanSpec.hpGatedDisarmOnly),
+      immuneToAllElements: Boolean(foeSpec.immuneToAllElements),
+      isFastBoss: Boolean(foeSpec.isFastBoss || foeSpec.rig === 'RIG_C_DUAL'),
+      parriesRequiredToBreak: foeSpec.parriesRequiredToBreak ?? 1,
+      disarmStage: foeSpec.disarmStage ?? 0, // For RIG_D_GIANT: 0=CLUB, 1=PILLAR, 2=UNARMED
+      undisarmable: Boolean(foeSpec.undisarmable || foeSpec.id === 'titan_25'), // the Windlass
+      hpGatedDisarmOnly: Boolean(foeSpec.hpGatedDisarmOnly),
       weaponStage: getGiantWeaponStage({
-        id: titanSpec.id ?? 'titan_09',
-        disarmStage: titanSpec.disarmStage ?? 0,
-        undisarmable: Boolean(titanSpec.undisarmable || titanSpec.id === 'titan_25'),
+        id: foeSpec.id ?? 'titan_09',
+        disarmStage: foeSpec.disarmStage ?? 0,
+        undisarmable: Boolean(foeSpec.undisarmable || foeSpec.id === 'titan_25'),
       }),
-      speedScalar: titanSpec.speedScalar ?? 1.0,
-      minHP: titanSpec.minHP ?? 0,
+      speedScalar: foeSpec.speedScalar ?? 1.0,
+      minHP: foeSpec.minHP ?? 0,
       prologueEnrageOverdrive: false,
-      chains: titanSpec.chains ?? null,
-      introTauntCandidates: resolveBossIntroTauntCandidates(titanSpec.id ?? 'titan_09'),
+      chains: foeSpec.chains ?? null,
+      introTauntCandidates: resolveBossIntroTauntCandidates(foeSpec.id ?? 'titan_09'),
     };
     this.prologueEnrageActive = false;
     this.prologueEnrageElapsedSec = 0;
@@ -2243,9 +2243,9 @@ export class CombatFSM {
     this.duelPerformanceReport = null;
     this.endingTriggered = null;
 
-    this.arenaTitanController =
+    this.arenaFoeController =
       this.mode === 'ARENA_PVP'
-        ? opts.arenaTitanController ?? new ArenaTitanController(opts.arenaTitanTier ?? 1, this.rng)
+        ? opts.arenaFoeController ?? new ArenaFoeController(opts.arenaFoeTier ?? 1, this.rng)
         : null;
 
     if (opts.autoEngage) {
@@ -2268,11 +2268,11 @@ export class CombatFSM {
 
   engageCombat(skipIntro = false) {
     const introCandidates =
-      this.titan.introTauntCandidates || resolveBossIntroTauntCandidates(this.titan.id);
-    const hasBespokeBossIntro = Boolean(BOSS_INTRO_TAUNT_BY_TITAN_ID[this.titan.id]);
+      this.foe.introTauntCandidates || resolveBossIntroTauntCandidates(this.foe.id);
+    const hasBespokeBossIntro = Boolean(BOSS_INTRO_TAUNT_BY_FOE_ID[this.foe.id]);
     if (!skipIntro || hasBespokeBossIntro) {
       this._emit('BOSS_INTRO_TAUNT', {
-        titanId: this.titan.id,
+        foeId: this.foe.id,
         candidates: introCandidates,
         primaryClip: introCandidates[0] || 'Intro_Taunt',
         hasBespokeBossIntro,
@@ -2316,7 +2316,7 @@ export class CombatFSM {
     }
 
     if (
-      nextState === DUEL_STATES.TITAN_WINDUP ||
+      nextState === DUEL_STATES.FOE_WINDUP ||
       nextState === DUEL_STATES.PLAYER_HIT_STAGGER
     ) {
       // Ensure no lingering combo slash lockout ever blocks defensive Dodge/Parry on incoming strikes!
@@ -2349,7 +2349,7 @@ export class CombatFSM {
     if (this.prologueDisarmTriggered) {
       return;
     }
-    const isEnraged = this.prologueEnrageActive || this.titan.hp <= 0.35 * this.titan.maxHP;
+    const isEnraged = this.prologueEnrageActive || this.foe.hp <= 0.35 * this.foe.maxHP;
     const defaultDelay = this.prologueEnrageActive
       ? 0.14
       : isEnraged
@@ -2369,10 +2369,10 @@ export class CombatFSM {
     this.prologueEnrageElapsedSec = 0;
     this.prologueEnrageSwingsResolved = 0;
     this.prologueDisarmTriggered = false;
-    this.titan.prologueEnrageOverdrive = true;
-    this.titan.minHP = 1;
-    this.titan.hp = Math.max(1, this.titan.hp);
-    this.titan.speedScalar = Math.max(1.52, (this.titan.speedScalar || 1.0) * 1.48);
+    this.foe.prologueEnrageOverdrive = true;
+    this.foe.minHP = 1;
+    this.foe.hp = Math.max(1, this.foe.hp);
+    this.foe.speedScalar = Math.max(1.52, (this.foe.speedScalar || 1.0) * 1.48);
     this.slashBuffer.reset();
     this.comboTracker.resetChain();
     this.hitstopTimerSec = 0;
@@ -2380,11 +2380,11 @@ export class CombatFSM {
     this.worldTimeScale = 1.0;
     this._clearDodge('PROLOGUE_ENRAGE');
     this._emit('PROLOGUE_DARK_KNIGHT_ENRAGE', {
-      titanId: this.titan.id,
-      titanHP: this.titan.hp,
+      foeId: this.foe.id,
+      foeHP: this.foe.hp,
       banner: 'THE REEVE IS ROUSED — UNSTOPPABLE FURY!',
     });
-    this.startTitanChain(PROLOGUE_ENRAGE_OVERDRIVE_CHAIN);
+    this.startFoeChain(PROLOGUE_ENRAGE_OVERDRIVE_CHAIN);
     return true;
   }
 
@@ -2409,7 +2409,7 @@ export class CombatFSM {
     this._emit('PROLOGUE_DISARM_CLIMAX', {
       reason,
       playerHP: 1,
-      titanHP: this.titan.hp,
+      foeHP: this.foe.hp,
       enrageSwings: this.prologueEnrageSwingsResolved,
       enrageDurationSec: +this.prologueEnrageElapsedSec.toFixed(3),
       hitstopSec: 0.35,
@@ -2428,16 +2428,16 @@ export class CombatFSM {
     }
   }
 
-  _computeEffectiveTitanAnimSpeed() {
+  _computeEffectiveFoeAnimSpeed() {
     const rawBL = Number.isFinite(this.bloodlineIndex) ? Math.abs(this.bloodlineIndex) : 1;
     const waveEqBL = this.survivorWave > 0 ? Math.ceil(this.survivorWave / 2) : 1;
     const bl = Math.max(1, rawBL, waveEqBL);
     const blScalar = Math.min(1.42, 1.0 + 0.035 * (bl - 1));
-    const rageScalar = this.titan.hp <= 0.35 * this.titan.maxHP ? 1.15 : 1.0;
-    const phase2Scalar = this.titan.raidriarPhase2 ? 1.20 : 1.0;
+    const rageScalar = this.foe.hp <= 0.35 * this.foe.maxHP ? 1.15 : 1.0;
+    const phase2Scalar = this.foe.raidriarPhase2 ? 1.20 : 1.0;
     const baseSpeed =
-      Number.isFinite(this.titan.speedScalar) && this.titan.speedScalar > 0
-        ? this.titan.speedScalar
+      Number.isFinite(this.foe.speedScalar) && this.foe.speedScalar > 0
+        ? this.foe.speedScalar
         : 1.0;
     const rawPreChill = Math.min(1.60, baseSpeed * blScalar * rageScalar * phase2Scalar);
     const compressedPreChill =
@@ -2447,31 +2447,31 @@ export class CombatFSM {
   }
 
   getGiantWeaponStage() {
-    return getGiantWeaponStage(this.titan);
+    return getGiantWeaponStage(this.foe);
   }
 
   _triggerGiantDisarmTransition(targetStage, triggerSource = 'PARRY_BREAK') {
     if (
-      !this.titan ||
-      this.titan.rig !== 'RIG_D_GIANT' ||
-      this.titan.undisarmable ||
-      targetStage <= this.titan.disarmStage ||
+      !this.foe ||
+      this.foe.rig !== 'RIG_D_GIANT' ||
+      this.foe.undisarmable ||
+      targetStage <= this.foe.disarmStage ||
       targetStage > 2
     ) {
       return null;
     }
-    const prevDisarmStage = this.titan.disarmStage;
-    this.titan.disarmStage = targetStage;
+    const prevDisarmStage = this.foe.disarmStage;
+    this.foe.disarmStage = targetStage;
     const weaponStage = this.getGiantWeaponStage();
-    this.titan.weaponStage = weaponStage;
+    this.foe.weaponStage = weaponStage;
     const backupWeaponKind =
       targetStage === 1
-        ? (this.titan.id === 'titan_24' ? 'UPROOTED_PILLAR' : 'UPROOTED_TRUNK')
+        ? (this.foe.id === 'titan_24' ? 'UPROOTED_PILLAR' : 'UPROOTED_TRUNK')
         : 'BARE_HANDS';
     const stageEvent =
       targetStage === 1 ? GIANT_DISARM_EVENTS.STAGE_1 : GIANT_DISARM_EVENTS.STAGE_2;
     const disarmPayload = {
-      titanId: this.titan.id,
+      foeId: this.foe.id,
       prevDisarmStage,
       newDisarmStage: targetStage,
       weaponStage,
@@ -2487,20 +2487,20 @@ export class CombatFSM {
     return disarmPayload;
   }
 
-  _buildDefaultTitanChain() {
+  _buildDefaultFoeChain() {
     if (this.prologueEnrageActive) {
       return PROLOGUE_ENRAGE_OVERDRIVE_CHAIN;
     }
     if (typeof this.enemyChainProvider === 'function') {
-      const custom = this.enemyChainProvider(this.titan, this);
+      const custom = this.enemyChainProvider(this.foe, this);
       if (Array.isArray(custom) && custom.length > 0) return custom;
     }
-    if (Array.isArray(this.titan.chains) && this.titan.chains.length > 0) {
-      if (this.titan.rig === 'RIG_D_GIANT') {
-        const effectiveStage = this.titan.undisarmable
+    if (Array.isArray(this.foe.chains) && this.foe.chains.length > 0) {
+      if (this.foe.rig === 'RIG_D_GIANT') {
+        const effectiveStage = this.foe.undisarmable
           ? 0
-          : Math.min(2, Math.max(0, this.titan.disarmStage || 0));
-        const stageChains = this.titan.chains.filter(
+          : Math.min(2, Math.max(0, this.foe.disarmStage || 0));
+        const stageChains = this.foe.chains.filter(
           (c) => typeof c?.disarmStage === 'number' && c.disarmStage === effectiveStage
         );
         if (stageChains.length > 0) {
@@ -2508,14 +2508,14 @@ export class CombatFSM {
           return stageChains[idx];
         }
       } else {
-        const idx = Math.floor(this.rng() * this.titan.chains.length) % this.titan.chains.length;
-        return this.titan.chains[idx];
+        const idx = Math.floor(this.rng() * this.foe.chains.length) % this.foe.chains.length;
+        return this.foe.chains[idx];
       }
     }
 
     // Built-in canonical fallback chains per Rig Class (including Giant Disarm stages D1 -> D2 -> D3)
-    if (this.titan.rig === 'RIG_D_GIANT') {
-      if (this.titan.disarmStage >= 2 && !this.titan.undisarmable) {
+    if (this.foe.rig === 'RIG_D_GIANT') {
+      if (this.foe.disarmStage >= 2 && !this.foe.undisarmable) {
         // Stage 2 (`UNARMED`): Bare-Handed Dodge-Only Heavy Slams (`>= 620ms` windup floors!)
         return [
           {
@@ -2547,7 +2547,7 @@ export class CombatFSM {
           },
         ];
       }
-      if (this.titan.disarmStage === 1 && !this.titan.undisarmable) {
+      if (this.foe.disarmStage === 1 && !this.foe.undisarmable) {
         // Stage 1 (`PILLAR`): Stone Pillar / Tree-Trunk Bash and Slam
         return [
           { isStepback: true, windupDurationSec: 0.50, moveName: 'Lumbering Stepback' },
@@ -2674,7 +2674,7 @@ export class CombatFSM {
    * Explicitly launch a specific Wrecker chain (accepts either a raw Array of swings
    * OR an `ATTACK_CHAINS` object `{ isFuryStepback, stepbackMs, strikes }` from `enemy_ai.js`).
    */
-  startTitanChain(chainInput) {
+  startFoeChain(chainInput) {
     let swingsArray = null;
     if (Array.isArray(chainInput)) {
       swingsArray = chainInput.slice();
@@ -2703,13 +2703,13 @@ export class CombatFSM {
     }
 
     const raw = this.activeChain[this.chainIndex];
-    const animSpeed = this._computeEffectiveTitanAnimSpeed();
+    const animSpeed = this._computeEffectiveFoeAnimSpeed();
 
     if (raw.isStepback) {
       const dur = (raw.windupDurationSec ?? 0.40) / animSpeed;
       this.currentSwing = raw;
       this.swingElapsedSec = 0;
-      this._enterState(DUEL_STATES.TITAN_STEPBACK, dur);
+      this._enterState(DUEL_STATES.FOE_STEPBACK, dur);
       return;
     }
 
@@ -2728,9 +2728,9 @@ export class CombatFSM {
     let minWindupFloor = computeHumanPlayableWindupFloorSec(raw, {
       isFirstStrike,
       isArenaPvp: Boolean(raw.isArenaPvpSwipe),
-      rigClass: this.titan.rig,
+      rigClass: this.foe.rig,
     });
-    if (this.titan.rig === 'RIG_C_DUAL') {
+    if (this.foe.rig === 'RIG_C_DUAL') {
       minWindupFloor = Math.max(
         minWindupFloor,
         isFirstStrike
@@ -2739,7 +2739,7 @@ export class CombatFSM {
       );
     }
     if (
-      this.titan.rig === 'RIG_D_GIANT' &&
+      this.foe.rig === 'RIG_D_GIANT' &&
       raw.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE'
     ) {
       minWindupFloor = Math.max(
@@ -2747,10 +2747,10 @@ export class CombatFSM {
         HUMAN_PLAYABLE_WINDUP_CAPS_SEC.UNBLOCKABLE_HEAVY_MIN_SEC
       );
     }
-    const floorTier = classifyTitanStrikeFloorTier(raw);
+    const floorTier = classifyFoeStrikeFloorTier(raw);
 
     const scaledWindup = Math.max(minWindupFloor, rawScaledWindup);
-    const parryLead = (this.titan.isFastBoss ? 0.20 : 0.24) / Math.max(1.0, animSpeed * 0.85);
+    const parryLead = (this.foe.isFastBoss ? 0.20 : 0.24) / Math.max(1.0, animSpeed * 0.85);
     const lateWindupParryLeadSec = Math.max(0.38, Math.min(0.48, scaledWindup * 0.52));
     const activeWindowWidth = parryLead + 0.03;
     const windupBeforeParry = Math.max(0.05, scaledWindup - parryLead);
@@ -2770,7 +2770,7 @@ export class CombatFSM {
     };
     this.swingElapsedSec = 0;
     this.scratchedCurrentSwing = false;
-    this._enterState(DUEL_STATES.TITAN_WINDUP, windupBeforeParry);
+    this._enterState(DUEL_STATES.FOE_WINDUP, windupBeforeParry);
   }
 
   _advanceChainOrNeutral() {
@@ -2800,7 +2800,7 @@ export class CombatFSM {
     const wpnElemBonus = Number(wpn.elementBonus ?? 0);
 
     if (wpnElem && wpnElemBonus > 0 && elemMultiplier > 0) {
-      const mElem = computeTitanElementMultiplier(wpnElem, this.titan);
+      const mElem = computeFoeElementMultiplier(wpnElem, this.foe);
       elementMultiplier = mElem;
       if (mElem === 0) {
         wasImmune = true;
@@ -2826,14 +2826,14 @@ export class CombatFSM {
     };
   }
 
-  _applyDamageToTitan(totalDmg, { weaponElement = null, elemHitDmg = 0, wasImmune = false, source = 'SLASH' } = {}) {
+  _applyDamageToFoe(totalDmg, { weaponElement = null, elemHitDmg = 0, wasImmune = false, source = 'SLASH' } = {}) {
     if (wasImmune) {
       this._emit('BANNER_CALLOUT', { banner: 'IMMUNE!', source });
     }
 
-    const minTitanHP = Math.max(0, Number(this.titan.minHP) || 0);
-    const actualDealt = Math.max(0, Math.min(Math.max(0, this.titan.hp - minTitanHP), totalDmg));
-    this.titan.hp = Math.max(minTitanHP, this.titan.hp - totalDmg);
+    const minFoeHP = Math.max(0, Number(this.foe.minHP) || 0);
+    const actualDealt = Math.max(0, Math.min(Math.max(0, this.foe.hp - minFoeHP), totalDmg));
+    this.foe.hp = Math.max(minFoeHP, this.foe.hp - totalDmg);
     this.metrics.counterHitsLanded += 1;
 
     // Weapon `Drain` passive life-steal (`100%` of actual Drain elem damage dealt heals Renn!)
@@ -2844,8 +2844,8 @@ export class CombatFSM {
     }
 
     // Arena PvP: spawn floating Fury Skulls on Wrecker screen when Knight hits stunned Wrecker!
-    if (this.arenaTitanController && source === 'SLASH') {
-      this.arenaTitanController.spawnDamageSkull(
+    if (this.arenaFoeController && source === 'SLASH') {
+      this.arenaFoeController.spawnDamageSkull(
         this.input.viewportWidth,
         this.input.viewportHeight
       );
@@ -2853,41 +2853,41 @@ export class CombatFSM {
 
     // Check the Keeper <= 33% HP Mid-Fight Disarm Choice (`04` Sec 6.3 & `03` Sec 4.2)
     if (
-      this.titan.isRaidriar &&
-      !this.titan.raidriarPhase2 &&
-      this.titan.hp > 0 &&
-      this.titan.hp <= 0.33 * this.titan.maxHP
+      this.foe.isRaidriar &&
+      !this.foe.raidriarPhase2 &&
+      this.foe.hp > 0 &&
+      this.foe.hp <= 0.33 * this.foe.maxHP
     ) {
-      if (this.titan.isFirstRaidriarKillRun && !this.titan.raidriarChoiceTriggered) {
-        this.titan.raidriarChoiceTriggered = true;
+      if (this.foe.isFirstRaidriarKillRun && !this.foe.raidriarChoiceTriggered) {
+        this.foe.raidriarChoiceTriggered = true;
         this.slashBuffer.reset();
         this._enterState(DUEL_STATES.KEEPER_LENS_CHOICE, 8.0);
         return { killed: false, raidriarChoice: true };
       }
-      this.titan.raidriarPhase2 = true;
-      this._emit('RAIDRIAR_PHASE_2_ENRAGE', { titanHP: this.titan.hp });
+      this.foe.raidriarPhase2 = true;
+      this._emit('RAIDRIAR_PHASE_2_ENRAGE', { foeHP: this.foe.hp });
     }
 
     // Check Giant (`RIG_D_GIANT`) `<= 66%` (`PILLAR`) & `<= 33%` (`UNARMED`) HP Stagger-Break Disarm Thresholds!
     if (
-      this.titan.rig === 'RIG_D_GIANT' &&
-      !this.titan.undisarmable &&
-      this.titan.hp > 0 &&
-      this.titan.disarmStage < 2 &&
+      this.foe.rig === 'RIG_D_GIANT' &&
+      !this.foe.undisarmable &&
+      this.foe.hp > 0 &&
+      this.foe.disarmStage < 2 &&
       (this.state === DUEL_STATES.BREAK_STUN_WINDOW ||
         this.state === DUEL_STATES.STAB_OPPORTUNITY ||
         this.state === DUEL_STATES.SUPER_SEQUENCE ||
         source === 'MAGIC')
     ) {
-      const hpFrac = this.titan.hp / Math.max(1, this.titan.maxHP);
-      if (this.titan.disarmStage === 0 && hpFrac <= 0.66) {
+      const hpFrac = this.foe.hp / Math.max(1, this.foe.maxHP);
+      if (this.foe.disarmStage === 0 && hpFrac <= 0.66) {
         this._triggerGiantDisarmTransition(1, 'HP_66_STAGGER_BREAK');
-      } else if (this.titan.disarmStage === 1 && hpFrac <= 0.33) {
+      } else if (this.foe.disarmStage === 1 && hpFrac <= 0.33) {
         this._triggerGiantDisarmTransition(2, 'HP_33_STAGGER_BREAK');
       }
     }
 
-    if (this.titan.hp <= 0) {
+    if (this.foe.hp <= 0) {
       this._enterFinishingBonusPhase();
       return { killed: true };
     }
@@ -2909,7 +2909,7 @@ export class CombatFSM {
 
   chooseBreakTheLens() {
     if (this.state !== DUEL_STATES.KEEPER_LENS_CHOICE) return false;
-    this.titan.raidriarPhase2 = true;
+    this.foe.raidriarPhase2 = true;
     this._emit('LENS_BREAK_CHOSEN', {});
     this._enterNeutralStandoff(0.35);
     return true;
@@ -2978,24 +2978,24 @@ export class CombatFSM {
 
     // Giant 1st (`CLUB -> PILLAR`) & 2nd (`PILLAR -> UNARMED`) Weapon Disarm (`RIG_D_GIANT` except the Windlass `undisarmable`)
     if (
-      this.titan.rig === 'RIG_D_GIANT' &&
-      !this.titan.undisarmable &&
-      this.titan.disarmStage < 2
+      this.foe.rig === 'RIG_D_GIANT' &&
+      !this.foe.undisarmable &&
+      this.foe.disarmStage < 2
     ) {
-      const hpFrac = this.titan.hp / Math.max(1, this.titan.maxHP);
+      const hpFrac = this.foe.hp / Math.max(1, this.foe.maxHP);
       if (breakKey === 'PARRY_BREAK' || breakKey === 'SUPER_DIZZY') {
-        if (this.titan.hpGatedDisarmOnly) {
-          if (this.titan.disarmStage === 0 && hpFrac <= 0.66) {
+        if (this.foe.hpGatedDisarmOnly) {
+          if (this.foe.disarmStage === 0 && hpFrac <= 0.66) {
             this._triggerGiantDisarmTransition(1, breakKey);
-          } else if (this.titan.disarmStage === 1 && hpFrac <= 0.33) {
+          } else if (this.foe.disarmStage === 1 && hpFrac <= 0.33) {
             this._triggerGiantDisarmTransition(2, breakKey);
           }
         } else {
-          this._triggerGiantDisarmTransition(this.titan.disarmStage + 1, breakKey);
+          this._triggerGiantDisarmTransition(this.foe.disarmStage + 1, breakKey);
         }
-      } else if (this.titan.disarmStage === 0 && hpFrac <= 0.66) {
+      } else if (this.foe.disarmStage === 0 && hpFrac <= 0.66) {
         this._triggerGiantDisarmTransition(1, `HP_66_${breakKey}`);
-      } else if (this.titan.disarmStage === 1 && hpFrac <= 0.33) {
+      } else if (this.foe.disarmStage === 1 && hpFrac <= 0.33) {
         this._triggerGiantDisarmTransition(2, `HP_33_${breakKey}`);
       }
     }
@@ -3004,7 +3004,7 @@ export class CombatFSM {
   }
 
   _enterFinishingBonusPhase() {
-    this.titan.hp = 0;
+    this.foe.hp = 0;
     this.hitstopTimerSec = 0;
     this.metrics.finishingCooldownSec = 0;
     this._emit('BANNER_CALLOUT', { banner: 'FINISHING BONUS!' });
@@ -3040,7 +3040,7 @@ export class CombatFSM {
   _finalizeVictory() {
     this.worldTimeScale = 1.0;
     this.victoryRewards = computeVictoryRewards({
-      titanLevel: this.titan.level,
+      foeLevel: this.foe.level,
       battleDurationSec: this.battleTimeSec,
       overkillHits: this.metrics.overkillHits,
       maxComboTierReached: this.comboTracker.maxComboTierReached,
@@ -3055,11 +3055,11 @@ export class CombatFSM {
     this.duelPerformanceReport = this.getDuelPerformanceReport({
       baseGold: this.victoryRewards.battleGoldDrop,
     });
-    const deathClipCandidates = resolveRigDeathCollapseCandidates(this.titan.rig);
-    const shockwaveSchedule = resolveRigDeathShockwaveSchedule(this.titan.rig);
-    this._emit('TITAN_DEFEATED', {
-      titanId: this.titan.id,
-      rigClass: this.titan.rig,
+    const deathClipCandidates = resolveRigDeathCollapseCandidates(this.foe.rig);
+    const shockwaveSchedule = resolveRigDeathShockwaveSchedule(this.foe.rig);
+    this._emit('FOE_DEFEATED', {
+      foeId: this.foe.id,
+      rigClass: this.foe.rig,
       deathClipCandidates,
       shockwaveSchedule,
     });
@@ -3072,7 +3072,7 @@ export class CombatFSM {
     this._enterState(DUEL_STATES.VICTORY_SUMMARY, 0);
   }
 
-  _applyTitanHitToPlayer(physDmg, elemDmg, elemType, reason) {
+  _applyFoeHitToPlayer(physDmg, elemDmg, elemType, reason) {
     let finalElemDmg = elemDmg;
     // Shield passive elemental resistance reduces unblocked elemental damage by 50% (`00` Sec 4.2)
     if (
@@ -3104,11 +3104,11 @@ export class CombatFSM {
     this._addSuper(35.0 * (totalDmg / Math.max(1, this.player.maxHP)));
 
     // Enemy LifeDrain (Shingle Reeve `50%`, the Briner / Bellman `100%` of Drain portion)
-    if (String(elemType).toLowerCase() === 'drain' && finalElemDmg > 0 && this.titan.hp > 0) {
-      const drainScale = this.titan.id === 'titan_17' ? 0.5 : 1.0;
+    if (String(elemType).toLowerCase() === 'drain' && finalElemDmg > 0 && this.foe.hp > 0) {
+      const drainScale = this.foe.id === 'titan_17' ? 0.5 : 1.0;
       const healAmt = Math.floor(finalElemDmg * drainScale);
-      this.titan.hp = Math.min(this.titan.maxHP, this.titan.hp + healAmt);
-      this._emit('TITAN_DRAIN_HEAL', { amount: healAmt, titanHP: this.titan.hp });
+      this.foe.hp = Math.min(this.foe.maxHP, this.foe.hp + healAmt);
+      this._emit('FOE_DRAIN_HEAL', { amount: healAmt, foeHP: this.foe.hp });
     }
 
     // Cancel any active player slash or dodge
@@ -3178,9 +3178,9 @@ export class CombatFSM {
     }
 
     const dmgMult = swing.damageMultiplier ?? (swing.isChop ? 2.0 : 1.0);
-    const rawPhys = this.titan.slashDamage * dmgMult;
-    const elemType = swing.bonusElement ?? this.titan.elementalType;
-    const rawElem = (this.titan.elementalDamage ?? 0) + (swing.bonusElementDamage ?? 0);
+    const rawPhys = this.foe.slashDamage * dmgMult;
+    const elemType = swing.bonusElement ?? this.foe.elementalType;
+    const rawElem = (this.foe.elementalDamage ?? 0) + (swing.bonusElementDamage ?? 0);
     const isFinalInChain =
       Boolean(swing.isFinalChainPip) || this.chainIndex >= this.activeChain.length - 1;
 
@@ -3223,7 +3223,7 @@ export class CombatFSM {
       }
 
       // Wrong dodge direction or undodgeable tracking punch -> Clipped!
-      this._applyTitanHitToPlayer(rawPhys, rawElem, elemType, 'DODGE_CLIPPED');
+      this._applyFoeHitToPlayer(rawPhys, rawElem, elemType, 'DODGE_CLIPPED');
       return;
     }
 
@@ -3247,7 +3247,7 @@ export class CombatFSM {
           }
           this._emit('BANNER_CALLOUT', { banner: 'Shield Broken!' });
         }
-        this._applyTitanHitToPlayer(rawPhys, rawElem, elemType, 'UNBLOCKABLE_GUARD_CRUSH');
+        this._applyFoeHitToPlayer(rawPhys, rawElem, elemType, 'UNBLOCKABLE_GUARD_CRUSH');
         return;
       }
 
@@ -3285,7 +3285,7 @@ export class CombatFSM {
           this.metrics.damageTaken += totalBreakBleed;
           this._addSuper(35.0 * (totalBreakBleed / Math.max(1, this.player.maxHP)));
           if (String(elemType).toLowerCase() === 'drain' && elemBleed > 0) {
-            this.titan.hp = Math.min(this.titan.maxHP, this.titan.hp + elemBleed);
+            this.foe.hp = Math.min(this.foe.maxHP, this.foe.hp + elemBleed);
           }
           if (this.player.hp <= 0) {
             this._emit('BATTLE_DEFEAT', { counterHitsLanded: this.metrics.counterHitsLanded });
@@ -3307,8 +3307,8 @@ export class CombatFSM {
         this.metrics.damageTakenHP += elemBleed;
         this.metrics.damageTaken += elemBleed;
         if (String(elemType).toLowerCase() === 'drain') {
-          const drainScale = this.titan.id === 'titan_17' ? 0.5 : 1.0;
-          this.titan.hp = Math.min(this.titan.maxHP, this.titan.hp + Math.floor(elemBleed * drainScale));
+          const drainScale = this.foe.id === 'titan_17' ? 0.5 : 1.0;
+          this.foe.hp = Math.min(this.foe.maxHP, this.foe.hp + Math.floor(elemBleed * drainScale));
         }
         this._emit('ELEMENTAL_SHIELD_BLEED', {
           element: elemType,
@@ -3349,7 +3349,7 @@ export class CombatFSM {
         this.metrics.blockBreaks += 1;
         this._enterBreakWindow(
           'BLOCK_BREAK',
-          this.titan.isFastBoss
+          this.foe.isFastBoss
             ? BREAK_SPECS.BLOCK_BREAK.fastBossSec
             : BREAK_SPECS.BLOCK_BREAK.durationSec,
           BREAK_SPECS.BLOCK_BREAK.maxHits
@@ -3367,7 +3367,7 @@ export class CombatFSM {
     }
 
     // 3. Unprotected or in dodge recovery -> Direct Hit!
-    this._applyTitanHitToPlayer(rawPhys, rawElem, elemType, 'UNPROTECTED');
+    this._applyFoeHitToPlayer(rawPhys, rawElem, elemType, 'UNPROTECTED');
   }
 
   /* ------------------------------------------------------------------------ */
@@ -3737,7 +3737,7 @@ export class CombatFSM {
 
     // Offensive Elemental Spell (`fire`, `ice`, `shock`, `poison`, `light`, `dark`)
     const spellElement = def.element || res.spellId;
-    const mElem = computeTitanElementMultiplier(spellElement, this.titan);
+    const mElem = computeFoeElementMultiplier(spellElement, this.foe);
     if (mElem === 0) {
       this._emit('BANNER_CALLOUT', { banner: 'IMMUNE!', source: 'MAGIC', spellId: res.spellId });
       const immunePayload = {
@@ -3810,7 +3810,7 @@ export class CombatFSM {
     this._emit('MAGIC_CAST', castPayload);
     this._emit('MAGIC_CAST_SUCCESS', castPayload);
 
-    const killCheck = this._applyDamageToTitan(upfrontDmg, { source: 'MAGIC' });
+    const killCheck = this._applyDamageToFoe(upfrontDmg, { source: 'MAGIC' });
     if (killCheck.killed || killCheck.raidriarChoice) {
       this._pendingMagicStun = null;
     } else {
@@ -3864,10 +3864,10 @@ export class CombatFSM {
   _resolveClashLoss() {
     this.clashCooldownSec = 18.0;
     this.metrics.clashLosses += 1;
-    const rawPhys = 1.25 * this.titan.slashDamage;
-    const rawElem = this.titan.elementalDamage ?? 0;
+    const rawPhys = 1.25 * this.foe.slashDamage;
+    const rawElem = this.foe.elementalDamage ?? 0;
     this._emit('SWORD_CLASH_LOSS', {});
-    this._applyTitanHitToPlayer(rawPhys, rawElem, this.titan.elementalType, 'CLASH_LOSS');
+    this._applyFoeHitToPlayer(rawPhys, rawElem, this.foe.elementalType, 'CLASH_LOSS');
   }
 
   _onStabTap(intent) {
@@ -3891,7 +3891,7 @@ export class CombatFSM {
 
     // Official Ebbsworn Stab rule: 2.0x Raw Physical ONLY (`0.0x` weapon elemental)
     const dmg = this._calculatePlayerSlashDamage(2.0, 0.0);
-    const killCheck = this._applyDamageToTitan(dmg.physHitDmg, { source: 'STAB' });
+    const killCheck = this._applyDamageToFoe(dmg.physHitDmg, { source: 'STAB' });
     if (killCheck.killed || killCheck.raidriarChoice) return;
 
     if (hitInfo.sequenceComplete) {
@@ -3928,7 +3928,7 @@ export class CombatFSM {
     }
 
     // 2. Active Enemy Swing -> PARRY CHECK (`PERFECT_PARRY` window)!
-    if (this.state === DUEL_STATES.TITAN_ACTIVE_SWING && this.currentSwing) {
+    if (this.state === DUEL_STATES.FOE_ACTIVE_SWING && this.currentSwing) {
       const parryEval = evaluateParryAngle(swipeVec, this.currentSwing, {
         strictOpposingOnly: this.strictOpposingParryOnly,
       });
@@ -3959,7 +3959,7 @@ export class CombatFSM {
     }
 
     // 3. Wrecker Wind-Up -> `Scratch!` chip, Generous Late-Windup Parry Lead Window (`NORMAL_PARRY`), or Whiff!
-    if (this.state === DUEL_STATES.TITAN_WINDUP && this.currentSwing) {
+    if (this.state === DUEL_STATES.FOE_WINDUP && this.currentSwing) {
       const totalWindup = this.currentSwing.scaledWindupSec;
       const elapsedInSwing = this.swingElapsedSec;
       const remainingToImpact = totalWindup - elapsedInSwing;
@@ -3977,7 +3977,7 @@ export class CombatFSM {
           dir,
           animClip: DIR_ANIM_CLIPS[dir],
         });
-        this._applyDamageToTitan(dmg.totalHitDmg, {
+        this._applyDamageToFoe(dmg.totalHitDmg, {
           weaponElement: dmg.weaponElement,
           elemHitDmg: dmg.elemHitDmg,
           wasImmune: dmg.wasImmune,
@@ -4037,7 +4037,7 @@ export class CombatFSM {
     }
 
     // 4. Wrecker Stepback Retreat -> `"Missed!"`
-    if (this.state === DUEL_STATES.TITAN_STEPBACK) {
+    if (this.state === DUEL_STATES.FOE_STEPBACK) {
       this._emit('BANNER_CALLOUT', {
         banner: 'Missed!',
         dir,
@@ -4048,17 +4048,17 @@ export class CombatFSM {
 
     // 5. Neutral Guarded Wrecker -> Deflected (`0` damage) + immediate `0.15s` counter-chain!
     if (this.state === DUEL_STATES.NEUTRAL_STANDOFF) {
-      this._emit('TITAN_GUARD_DEFLECTED', {
+      this._emit('FOE_GUARD_DEFLECTED', {
         dir,
         animClip: DIR_ANIM_CLIPS[dir],
         damage: 0,
       });
-      this._enterState(DUEL_STATES.TITAN_GUARD_DEFLECT, 0.15);
+      this._enterState(DUEL_STATES.FOE_GUARD_DEFLECT, 0.15);
       return;
     }
 
-    if (this.state === DUEL_STATES.TITAN_GUARD_DEFLECT) {
-      this._emit('TITAN_GUARD_DEFLECTED', {
+    if (this.state === DUEL_STATES.FOE_GUARD_DEFLECT) {
+      this._emit('FOE_GUARD_DEFLECTED', {
         dir,
         animClip: DIR_ANIM_CLIPS[dir],
         damage: 0,
@@ -4133,7 +4133,7 @@ export class CombatFSM {
       // Human-calibrated Clash pushback (`3.40–4.92 taps/sec` across Lv 1–200, strictly `<= 5.5 taps/sec`)
       this.clash.pushDecayRate = Math.max(
         0.20,
-        Math.min(0.38, 0.20 + 0.0009 * this.titan.level)
+        Math.min(0.38, 0.20 + 0.0009 * this.foe.level)
       );
       this._enterState(DUEL_STATES.SWORD_CLASH_QTE, 3.60);
       return;
@@ -4145,7 +4145,7 @@ export class CombatFSM {
       Boolean(swing.isFinalChainPip) || this.chainIndex >= this.activeChain.length - 1;
     const explicitInterrupt =
       Boolean(swing.abortsChainOnParry) || Boolean(swing.triggersBreakOnDefense?.parry);
-    const metParryQuota = this.parriesLandedInChain >= this.titan.parriesRequiredToBreak;
+    const metParryQuota = this.parriesLandedInChain >= this.foe.parriesRequiredToBreak;
 
     if (explicitInterrupt || (isFinalInChain && metParryQuota) || (metParryQuota && isFinalInChain)) {
       this.metrics.parryBreaks += 1;
@@ -4153,7 +4153,7 @@ export class CombatFSM {
       const isHeavyOvercommit = Boolean(
         swing.isHeavyOvercommit ||
         swing.attackCategory === 'WEAPON_HEAVY' ||
-        this.titan.rig === 'RIG_D_GIANT'
+        this.foe.rig === 'RIG_D_GIANT'
       );
 
       this._emit('PLAYER_PARRY_SUCCESS', {
@@ -4227,7 +4227,7 @@ export class CombatFSM {
       swipeX,
       parryClip,
       parriesLandedInChain: this.parriesLandedInChain,
-      parriesRequired: this.titan.parriesRequiredToBreak,
+      parriesRequired: this.foe.parriesRequiredToBreak,
     });
     this._advanceChainOrNeutral();
   }
@@ -4441,7 +4441,7 @@ export class CombatFSM {
       trail: this.player.trailProfile,
     });
 
-    const killCheck = this._applyDamageToTitan(dmg.totalHitDmg, {
+    const killCheck = this._applyDamageToFoe(dmg.totalHitDmg, {
       weaponElement: dmg.weaponElement,
       elemHitDmg: dmg.elemHitDmg,
       wasImmune: dmg.wasImmune,
@@ -4545,7 +4545,7 @@ export class CombatFSM {
     for (let i = this.activeDots.length - 1; i >= 0; i -= 1) {
       const dot = this.activeDots[i];
       dot.tickTimerSec -= dtWorld;
-      if (dot.tickTimerSec <= 0 && this.titan.hp > 0 && this.state !== DUEL_STATES.FINISHING_BONUS_PHASE) {
+      if (dot.tickTimerSec <= 0 && this.foe.hp > 0 && this.state !== DUEL_STATES.FINISHING_BONUS_PHASE) {
         dot.tickTimerSec += 1.0;
         dot.ticksRemaining -= 1;
         this._emit('DOT_TICK', {
@@ -4553,7 +4553,7 @@ export class CombatFSM {
           element: dot.element,
           damage: dot.dmgPerTick,
         });
-        const killCheck = this._applyDamageToTitan(dot.dmgPerTick, { source: 'DOT' });
+        const killCheck = this._applyDamageToFoe(dot.dmgPerTick, { source: 'DOT' });
         if (killCheck.killed) return this.getSnapshot();
         if (dot.ticksRemaining <= 0) {
           this.activeDots.splice(i, 1);
@@ -4611,12 +4611,12 @@ export class CombatFSM {
     }
 
     // Update Arena PvP Wrecker Controller if active
-    if (this.arenaTitanController) {
-      const pvpRes = this.arenaTitanController.update(dtRealSec, {
-        isTitanNeutral: this.state === DUEL_STATES.NEUTRAL_STANDOFF,
+    if (this.arenaFoeController) {
+      const pvpRes = this.arenaFoeController.update(dtRealSec, {
+        isFoeNeutral: this.state === DUEL_STATES.NEUTRAL_STANDOFF,
       });
       if (pvpRes.selfDizzyTriggered && this.state === DUEL_STATES.NEUTRAL_STANDOFF) {
-        this._emit('TITAN_IDLE_SELF_DIZZY', {});
+        this._emit('FOE_IDLE_SELF_DIZZY', {});
         this._enterBreakWindow('DODGE_BREAK', 2.0, 4, { skipDodgeCounter: true });
         return this.getSnapshot();
       }
@@ -4639,24 +4639,24 @@ export class CombatFSM {
         }
         this.stateTimerSec -= dtWorld;
         if (this.stateTimerSec <= 0) {
-          this.startTitanChain(this._buildDefaultTitanChain());
+          this.startFoeChain(this._buildDefaultFoeChain());
         }
         break;
       }
 
-      case DUEL_STATES.TITAN_GUARD_DEFLECT: {
+      case DUEL_STATES.FOE_GUARD_DEFLECT: {
         this.stateTimerSec -= dtWorld;
         if (this.stateTimerSec <= 0) {
           if (this.mode === 'ARENA_PVP') {
             this._enterNeutralStandoff(4.0);
           } else {
-            this.startTitanChain(this._buildDefaultTitanChain());
+            this.startFoeChain(this._buildDefaultFoeChain());
           }
         }
         break;
       }
 
-      case DUEL_STATES.TITAN_STEPBACK: {
+      case DUEL_STATES.FOE_STEPBACK: {
         this.stateTimerSec -= dtWorld;
         if (this.stateTimerSec <= 0) {
           this._advanceChainOrNeutral();
@@ -4664,13 +4664,13 @@ export class CombatFSM {
         break;
       }
 
-      case DUEL_STATES.TITAN_WINDUP: {
+      case DUEL_STATES.FOE_WINDUP: {
         this.swingElapsedSec += dtWorld;
         this.stateTimerSec -= dtWorld;
         if (this.stateTimerSec <= 0) {
           if (this.currentSwing) {
             this._enterState(
-              DUEL_STATES.TITAN_ACTIVE_SWING,
+              DUEL_STATES.FOE_ACTIVE_SWING,
               this.currentSwing.activeWindowSec
             );
           } else {
@@ -4680,7 +4680,7 @@ export class CombatFSM {
         break;
       }
 
-      case DUEL_STATES.TITAN_ACTIVE_SWING: {
+      case DUEL_STATES.FOE_ACTIVE_SWING: {
         this.swingElapsedSec += dtWorld;
         this.stateTimerSec -= dtWorld;
         if (this.stateTimerSec <= 0) {
@@ -4808,7 +4808,7 @@ export class CombatFSM {
       case DUEL_STATES.MAGIC_CAST_EFFECT: {
         this.stateTimerSec -= dtRealSec;
         if (this.stateTimerSec <= 0) {
-          if (this._pendingMagicStun && this.titan.hp > 0) {
+          if (this._pendingMagicStun && this.foe.hp > 0) {
             const pendingStun = this._pendingMagicStun;
             this._pendingMagicStun = null;
             this._enterBreakWindow(
@@ -4879,19 +4879,19 @@ export class CombatFSM {
       magicProgress: this.magicController.getMeterProgress(),
       magicCanvasOpen: this.magicController.canvasOpen,
       magicStrokes: this.magicController.strokes,
-      titanHP: this.titan.hp,
-      maxTitanHP: this.titan.maxHP,
-      titanHPBarHex: '#D92B20', // Canonical Ebbsworn crimson-red Enemy HP bar
-      titanName: this.titan.name,
-      titanLevel: this.titan.level,
+      foeHP: this.foe.hp,
+      maxFoeHP: this.foe.maxHP,
+      foeHPBarHex: '#D92B20', // Canonical Ebbsworn crimson-red Enemy HP bar
+      foeName: this.foe.name,
+      foeLevel: this.foe.level,
       giantWeaponStage: this.getGiantWeaponStage(),
-      titanChilled: this.chillRemainingSec > 0,
-      titanShockStunned: Boolean(
+      foeChilled: this.chillRemainingSec > 0,
+      foeShockStunned: Boolean(
         this._pendingMagicStun ||
           (this.state === DUEL_STATES.BREAK_STUN_WINDOW && this.activeBreakKey === 'MAGIC_STUN')
       ),
       activeBreakKey: this.activeBreakKey,
-      bossEnrageAura: resolveBossEnrageAuraState(this.titan, this.state),
+      bossEnrageAura: resolveBossEnrageAuraState(this.foe, this.state),
       dodge: { ...this.dodge },
       blocking: this.block.held && !this.player.shieldBroken,
       stabReticle: this.stabManager.getVisualState(),

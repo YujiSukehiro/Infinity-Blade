@@ -31,7 +31,7 @@ import {
   resolveThreeMountObject,
 } from '../public/js/engine/renderer_pbr.js';
 import { ALL_ITEMS, ARMORS, HOLIDAY_HELM_VARIANTS } from '../public/js/data/items_db.js';
-import { TITANS_DB } from '../public/js/data/enemies_db.js';
+import { FOES_DB } from '../public/js/data/enemies_db.js';
 import { CASTLE_NODES } from '../public/js/data/castle_graph.js';
 import { IB1_MUSIC_TRACKS, IB1_SFX_MANIFEST } from '../public/js/audio/webaudio_mixer.js';
 
@@ -256,33 +256,33 @@ test('1. All 215 V3 .glb Models (37 1024^3 TRELLIS.2 Characters + 125-Clip Kimod
   }
 
   // C) All 28 Canonical TRELLIS.2 Wreckers & Bosses (52..128-bone humanoid_ue5 skin + zero twist weights + sockets + clips)
-  assert.equal(TITANS_DB.length, 28);
+  assert.equal(FOES_DB.length, 28);
   const requiredCoreClips = ['Idle_Combat', 'Slash_L2R', 'Dizzy_Stun_Open'];
-  for (const titan of TITANS_DB) {
-    const parsed = readGLBFile(titan.modelPath);
-    assert.ok(parsed.skins.length >= 1, `Missing skin on ${titan.modelPath}`);
-    assertZeroTwistBoneWeights(parsed, titan.modelPath);
+  for (const foe of FOES_DB) {
+    const parsed = readGLBFile(foe.modelPath);
+    assert.ok(parsed.skins.length >= 1, `Missing skin on ${foe.modelPath}`);
+    assertZeroTwistBoneWeights(parsed, foe.modelPath);
     const jointCount = parsed.skins[0].joints.length;
     assert.ok(
       jointCount >= 52 && jointCount <= 128,
-      `Expected 52..128 humanoid_ue5 joints (MAX_SKIN_JOINTS=128) on V3 TRELLIS.2 ${titan.modelPath}, got ${jointCount}`
+      `Expected 52..128 humanoid_ue5 joints (MAX_SKIN_JOINTS=128) on V3 TRELLIS.2 ${foe.modelPath}, got ${jointCount}`
     );
     assert.ok(
       parsed.animations.length >= 30,
-      `Expected >=30 pre-retargeted combat clips embedded in ${titan.modelPath}, got ${parsed.animations.length}`
+      `Expected >=30 pre-retargeted combat clips embedded in ${foe.modelPath}, got ${parsed.animations.length}`
     );
     const nodeNames = new Set((parsed.nodes || []).map((n) => n.name));
     for (const sock of requiredSockets) {
       assert.ok(
         nodeNames.has(sock),
-        `Missing calibrated socket "${sock}" on V3 Wrecker ${titan.modelPath}`
+        `Missing calibrated socket "${sock}" on V3 Wrecker ${foe.modelPath}`
       );
     }
     const inst = new GLTFInstance({ parsed, gpuMeshes: null });
     for (const clip of requiredCoreClips) {
       assert.ok(
         inst.playAnimation(clip) || sharedClipNames.has(clip),
-        `Missing required clip "${clip}" on ${titan.modelPath}`
+        `Missing required clip "${clip}" on ${foe.modelPath}`
       );
     }
   }
@@ -498,7 +498,7 @@ function pointToSegmentDist3D(p, a, b) {
 test('5. V4 37-GLB THREE.GLTFLoader + SkeletonUtils.clone Zero-Fallback Socket Audit & 7-Pose Blade/Shield 3D Clearance', async () => {
   const charEntries = [
     ...ARMORS.map((a) => ({ id: a.id, rel: a.modelPath, isHero: true })),
-    ...TITANS_DB.map((t) => ({ id: t.id, rel: t.modelPath, isHero: false })),
+    ...FOES_DB.map((t) => ({ id: t.id, rel: t.modelPath, isHero: false })),
   ];
   assert.equal(charEntries.length, 37);
 

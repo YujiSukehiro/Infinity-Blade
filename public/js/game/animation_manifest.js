@@ -63,35 +63,35 @@ export const ANIMATION_MANIFEST = Object.freeze({
   }),
   Intro_Taunt_Keeper: Object.freeze({
     name: 'Intro_Taunt_Keeper',
-    titanId: 'titan_07',
+    foeId: 'titan_07',
     durationSec: 1.52,
     loop: false,
     fallbacks: Object.freeze(['Intro_Taunt_Keeper', 'Intro_Taunt', 'Idle_Combat']),
   }),
   Intro_Taunt_Bellman: Object.freeze({
     name: 'Intro_Taunt_Bellman',
-    titanId: 'titan_28',
+    foeId: 'titan_28',
     durationSec: 1.56,
     loop: false,
     fallbacks: Object.freeze(['Intro_Taunt_Bellman', 'Intro_Taunt', 'Idle_Combat']),
   }),
   Intro_Taunt_Windlass: Object.freeze({
     name: 'Intro_Taunt_Windlass',
-    titanId: 'titan_25',
+    foeId: 'titan_25',
     durationSec: 1.50,
     loop: false,
     fallbacks: Object.freeze(['Intro_Taunt_Windlass', 'Intro_Taunt', 'Idle_Combat']),
   }),
   Intro_Taunt_Tallywife: Object.freeze({
     name: 'Intro_Taunt_Tallywife',
-    titanId: 'titan_21',
+    foeId: 'titan_21',
     durationSec: 1.46,
     loop: false,
     fallbacks: Object.freeze(['Intro_Taunt_Tallywife', 'Intro_Taunt', 'Idle_Combat']),
   }),
   Intro_Taunt_Briner: Object.freeze({
     name: 'Intro_Taunt_Briner',
-    titanId: 'titan_18',
+    foeId: 'titan_18',
     durationSec: 1.50,
     loop: false,
     fallbacks: Object.freeze(['Intro_Taunt_Briner', 'Intro_Taunt', 'Idle_Combat']),
@@ -181,8 +181,8 @@ export const ANIMATION_MANIFEST = Object.freeze({
 
 export const CLASH_STRAIN_CLIP_CANDIDATES = ANIMATION_MANIFEST.Clash_Strain_Loop.fallbacks;
 export const PARRY_COUNTER_SLASH_CANDIDATES = ANIMATION_MANIFEST.Parry_Counter_Slash.fallbacks;
-export const TITAN_SHIELD_BASH_KICK_CANDIDATES = ANIMATION_MANIFEST.Foe_Shield_Bash_Kick.fallbacks;
-export const TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES =
+export const FOE_SHIELD_BASH_KICK_CANDIDATES = ANIMATION_MANIFEST.Foe_Shield_Bash_Kick.fallbacks;
+export const FOE_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES =
   ANIMATION_MANIFEST.Foe_Unblockable_Sky_Cleave.fallbacks;
 
 /**
@@ -191,11 +191,11 @@ export const TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES =
  * `GUARD_CRUSH_UNBLOCKABLE` overhead heavies) with rig-aware graceful fallbacks, or `null`
  * when standard directional/signature routing applies.
  */
-export function resolveTitanBigMoveCandidates(swing = {}, dbTitan = {}) {
+export function resolveFoeBigMoveCandidates(swing = {}, dbFoe = {}) {
   if (!swing) return null;
   const cat = String(swing.attackCategory || 'WEAPON_LIGHT').toUpperCase();
-  const rig = String(dbTitan?.rigClass || dbTitan?.rig || 'RIG_A_KNIGHT').trim();
-  const titanId = String(dbTitan?.id || '').trim();
+  const rig = String(dbFoe?.rigClass || dbFoe?.rig || 'RIG_A_KNIGHT').trim();
+  const foeId = String(dbFoe?.id || '').trim();
 
   if (cat === 'BODY_KICK' || cat === 'BODY_KICK_STOMP') {
     return ['Foe_Shield_Bash_Kick', 'Attack_Kick_Roundhouse', 'Giant_Foot_Stomp', 'Slash_R2L'];
@@ -234,7 +234,7 @@ export function resolveTitanBigMoveCandidates(swing = {}, dbTitan = {}) {
 
   if (isUnblockable && cat === 'WEAPON_HEAVY' && isOverheadOrCenter && isClimacticFinisher) {
     // Preserve bespoke primary signatures on the 3 unique story bosses while chaining Sky_Cleave fallback
-    if (titanId === 'titan_07') {
+    if (foeId === 'titan_07') {
       return [
         'Keeper_Helio_Tempest',
         'Foe_Unblockable_Sky_Cleave',
@@ -243,7 +243,7 @@ export function resolveTitanBigMoveCandidates(swing = {}, dbTitan = {}) {
         'Slash_U2D',
       ];
     }
-    if (titanId === 'titan_28') {
+    if (foeId === 'titan_28') {
       return [
         'Bellman_Hydraulic_Slam',
         'Foe_Unblockable_Sky_Cleave',
@@ -251,7 +251,7 @@ export function resolveTitanBigMoveCandidates(swing = {}, dbTitan = {}) {
         'Slash_U2D',
       ];
     }
-    if (titanId === 'titan_08') {
+    if (foeId === 'titan_08') {
       return [
         'Cantor_Mirror_Fury',
         'Foe_Unblockable_Sky_Cleave',
@@ -299,11 +299,11 @@ export const RIG_DEATH_COLLAPSE_BY_RIG = Object.freeze({
   RIG_E_MECH: 'Death_Collapse_Mech',
 });
 
-export function resolveRigDeathCollapseCandidates(rigOrTitan) {
+export function resolveRigDeathCollapseCandidates(rigOrFoe) {
   const rigKey = String(
-    typeof rigOrTitan === 'string'
-      ? rigOrTitan
-      : rigOrTitan?.rigClass || rigOrTitan?.rig || ''
+    typeof rigOrFoe === 'string'
+      ? rigOrFoe
+      : rigOrFoe?.rigClass || rigOrFoe?.rig || ''
   ).trim();
   const clipName = RIG_DEATH_COLLAPSE_BY_RIG[rigKey];
   if (clipName && ANIMATION_MANIFEST[clipName]) {
@@ -312,11 +312,11 @@ export function resolveRigDeathCollapseCandidates(rigOrTitan) {
   return ANIMATION_MANIFEST.Death_Collapse.fallbacks;
 }
 
-export function resolveRigDeathShockwaveSchedule(rigOrTitan) {
+export function resolveRigDeathShockwaveSchedule(rigOrFoe) {
   const rigKey = String(
-    typeof rigOrTitan === 'string'
-      ? rigOrTitan
-      : rigOrTitan?.rigClass || rigOrTitan?.rig || ''
+    typeof rigOrFoe === 'string'
+      ? rigOrFoe
+      : rigOrFoe?.rigClass || rigOrFoe?.rig || ''
   ).trim();
   if (rigKey === 'RIG_D_GIANT') {
     return [
@@ -353,7 +353,7 @@ export function resolveRigDeathShockwaveSchedule(rigOrTitan) {
   return [];
 }
 
-export const BOSS_INTRO_TAUNT_BY_TITAN_ID = Object.freeze({
+export const BOSS_INTRO_TAUNT_BY_FOE_ID = Object.freeze({
   titan_07: 'Intro_Taunt_Keeper',
   titan_28: 'Intro_Taunt_Bellman',
   titan_25: 'Intro_Taunt_Windlass',
@@ -366,13 +366,13 @@ export const BOSS_INTRO_TAUNT_BY_TITAN_ID = Object.freeze({
  * prioritizing the 5 bespoke Cycle 11 Deathless/Mech intros with graceful fallback to
  * `'Intro_Taunt'` and `'Idle_Combat'`.
  */
-export function resolveBossIntroTauntCandidates(titanOrId) {
-  const titanId = String(
-    typeof titanOrId === 'string'
-      ? titanOrId
-      : titanOrId?.id || titanOrId?.titanId || ''
+export function resolveBossIntroTauntCandidates(foeOrId) {
+  const foeId = String(
+    typeof foeOrId === 'string'
+      ? foeOrId
+      : foeOrId?.id || foeOrId?.foeId || ''
   ).trim();
-  const bespokeClip = BOSS_INTRO_TAUNT_BY_TITAN_ID[titanId];
+  const bespokeClip = BOSS_INTRO_TAUNT_BY_FOE_ID[foeId];
   if (bespokeClip && ANIMATION_MANIFEST[bespokeClip]) {
     return ANIMATION_MANIFEST[bespokeClip].fallbacks;
   }

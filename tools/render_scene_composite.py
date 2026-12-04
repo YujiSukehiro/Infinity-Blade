@@ -718,9 +718,9 @@ def render_gameplay_composite(
     arena_rel: str | None,
     zone_key: str,
     player_pos: list[float],
-    titan_pos: list[float],
+    foe_pos: list[float],
     hero_spec: dict,
-    titan_spec: dict | None = None,
+    foe_spec: dict | None = None,
     is_giant: bool = False,
     is_store_portrait: bool = False,
     out_w: int = 1280,
@@ -737,7 +737,7 @@ def render_gameplay_composite(
     hero_dcs, hero_y = spawn_actor_with_gear(
         body_rel=hero_spec["body"],
         pos=player_pos,
-        face_target=None if is_store_portrait else titan_pos,
+        face_target=None if is_store_portrait else foe_pos,
         yaw_override_rad=math.radians(-22.0) if is_store_portrait else None,
         scale=1.0,
         anim_name=hero_spec.get("anim", "Idle_Combat"),
@@ -747,23 +747,23 @@ def render_gameplay_composite(
         helm_rel=hero_spec.get("helm"),
     )
 
-    titan_dcs, titan_y = ([], (0.0, 0.0))
-    if titan_spec:
-        titan_dcs, titan_y = spawn_actor_with_gear(
-            body_rel=titan_spec["body"],
-            pos=titan_pos,
+    foe_dcs, foe_y = ([], (0.0, 0.0))
+    if foe_spec:
+        foe_dcs, foe_y = spawn_actor_with_gear(
+            body_rel=foe_spec["body"],
+            pos=foe_pos,
             face_target=player_pos,
             scale=1.0,
-            anim_name=titan_spec.get("anim", "Idle_Combat"),
-            anim_time=titan_spec.get("time", 0.0),
-            weapon_rel=titan_spec.get("weapon"),
-            shield_rel=titan_spec.get("shield"),
-            offhand_rel=titan_spec.get("offhand"),
+            anim_name=foe_spec.get("anim", "Idle_Combat"),
+            anim_time=foe_spec.get("time", 0.0),
+            weapon_rel=foe_spec.get("weapon"),
+            shield_rel=foe_spec.get("shield"),
+            offhand_rel=foe_spec.get("offhand"),
             helm_rel=None,
         )
 
     p_root = np.array(player_pos, dtype=np.float32)
-    t_root = np.array(titan_pos, dtype=np.float32)
+    t_root = np.array(foe_pos, dtype=np.float32)
 
     if is_store_portrait:
         # Exact V3.1 `STORE_PORTRAIT` framing (`camera_rails.js`): Renn upper-right w/ full crown headroom
@@ -783,7 +783,7 @@ def render_gameplay_composite(
         back_m = -1.85 if is_giant else -1.68
         right_m = 0.86 if is_giant else 0.78
         look_bias = -0.14 if is_giant else -0.20
-        t_scale = titan_spec["scale"] if titan_spec else 1.0
+        t_scale = foe_spec["scale"] if foe_spec else 1.0
         sternum_h = 1.95 if is_giant else min(1.62, max(1.18, 1.18 * t_scale))
 
         cam_pos = p_root + right_p * right_m + np.array([0.0, eye_y, 0.0], dtype=np.float32) + fwd_p * back_m
@@ -820,9 +820,9 @@ def render_gameplay_composite(
     zbuf = np.full((H, W), np.inf, dtype=np.float32)
 
     foot_a = np.array([p_root[0], p_root[1], p_root[2]], dtype=np.float32)
-    foot_b = np.array([t_root[0], t_root[1], t_root[2]], dtype=np.float32) if titan_spec else np.array([0.0, -999.0, 0.0], dtype=np.float32)
+    foot_b = np.array([t_root[0], t_root[1], t_root[2]], dtype=np.float32) if foe_spec else np.array([0.0, -999.0, 0.0], dtype=np.float32)
 
-    for group_dcs, nclip in [(arena_dcs, 0.95), (hero_dcs, 0.12), (titan_dcs, 0.12)]:
+    for group_dcs, nclip in [(arena_dcs, 0.95), (hero_dcs, 0.12), (foe_dcs, 0.12)]:
         for dc in group_dcs:
             v_cam = np.ascontiguousarray((dc["v_world"] - cam_pos) @ view_rot.T, dtype=np.float32)
             m = dc["mat"]
@@ -881,22 +881,22 @@ def render_gameplay_composite(
     pil = Image.fromarray(np.clip(srgb * 255.0, 0, 255).astype(np.uint8))
     draw = ImageDraw.Draw(pil)
     info = f"{caption} | FOV={fov_deg:.0f}deg | HeroY=[{hero_y[0]:.2f},{hero_y[1]:.2f}m]"
-    if titan_spec:
-        info += f" | TitanY=[{titan_y[0]:.2f},{titan_y[1]:.2f}m]"
+    if foe_spec:
+        info += f" | FoeY=[{foe_y[0]:.2f},{foe_y[1]:.2f}m]"
     draw.rectangle([12, out_h - 28, min(out_w - 12, 24 + len(info) * 6), out_h - 8], fill=(8, 13, 20))
     draw.text((18, out_h - 24), info, fill=(238, 196, 98))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     pil.save(out_path, format="PNG")
     dt = time.perf_counter() - t0
-    print(f"[render_scene_composite] {out_path.name} rendered in {dt:.2f}s | HeroY={hero_y} | TitanY={titan_y}")
-    return {"hero_y": hero_y, "titan_y": titan_y}
+    print(f"[render_scene_composite] {out_path.name} rendered in {dt:.2f}s | HeroY={hero_y} | FoeY={foe_y}")
+    return {"hero_y": hero_y, "foe_y": foe_y}
 
 
 def load_node_combat_anchors(
     node_id: str,
     default_player: list[float],
-    default_titan: list[float],
+    default_foe: list[float],
 ) -> tuple[list[float], list[float]]:
     nodes_path = WORKSPACE / "public" / "assets" / "data" / "castle_nodes.json"
     if nodes_path.exists():
@@ -907,11 +907,11 @@ def load_node_combat_anchors(
                 for nd in nodes:
                     if nd.get("id") == node_id:
                         p = nd.get("playerCombatPos") or default_player
-                        t = nd.get("titanSpawnPos") or default_titan
+                        t = nd.get("foeSpawnPos") or default_foe
                         return list(p), list(t)
         except Exception:
             pass
-    return list(default_player), list(default_titan)
+    return list(default_player), list(default_foe)
 
 
 def _stamp_finisher_slash_arc_and_sparks_hdr(fb_hdr: np.ndarray, zbuf: np.ndarray, cam_pos: np.ndarray, view_rot: np.ndarray, fov_scale: float) -> None:
@@ -1071,7 +1071,7 @@ def render_master_live_plate(
     look_target: np.ndarray,
     fov_deg: float,
     hero_spec: dict | None = None,
-    titan_spec: dict | None = None,
+    foe_spec: dict | None = None,
     out_w: int = 1920,
     out_h: int = 1080,
     ssaa: int = 2,
@@ -1106,24 +1106,24 @@ def render_master_live_plate(
         if arena_rel:
             foot_a = np.array(hero_spec["pos"], dtype=np.float32)
 
-    titan_dcs = []
+    foe_dcs = []
     foot_b = np.array([0.0, -999.0, 0.0], dtype=np.float32)
-    if titan_spec:
-        titan_dcs, _ = spawn_actor_with_gear(
-            body_rel=titan_spec["body"],
-            pos=titan_spec["pos"],
-            face_target=titan_spec.get("face_target"),
-            yaw_override_rad=titan_spec.get("yaw"),
-            scale=titan_spec.get("scale", 1.0),
-            anim_name=titan_spec.get("anim", "Idle_Combat"),
-            anim_time=titan_spec.get("time", 0.0),
-            weapon_rel=titan_spec.get("weapon"),
-            shield_rel=titan_spec.get("shield"),
-            offhand_rel=titan_spec.get("offhand"),
-            weapon_cyan_charge=bool(titan_spec.get("weapon_cyan_charge", False)),
+    if foe_spec:
+        foe_dcs, _ = spawn_actor_with_gear(
+            body_rel=foe_spec["body"],
+            pos=foe_spec["pos"],
+            face_target=foe_spec.get("face_target"),
+            yaw_override_rad=foe_spec.get("yaw"),
+            scale=foe_spec.get("scale", 1.0),
+            anim_name=foe_spec.get("anim", "Idle_Combat"),
+            anim_time=foe_spec.get("time", 0.0),
+            weapon_rel=foe_spec.get("weapon"),
+            shield_rel=foe_spec.get("shield"),
+            offhand_rel=foe_spec.get("offhand"),
+            weapon_cyan_charge=bool(foe_spec.get("weapon_cyan_charge", False)),
         )
         if arena_rel:
-            foot_b = np.array(titan_spec["pos"], dtype=np.float32)
+            foot_b = np.array(foe_spec["pos"], dtype=np.float32)
 
     W, H = out_w * ssaa, out_h * ssaa
     fov_scale = 1.0 / math.tan(math.radians(fov_deg * 0.5))
@@ -1242,7 +1242,7 @@ def render_master_live_plate(
     zbuf = np.full((H, W), np.inf, dtype=np.float32)
     solid_zero = make_solid_tex((0.0, 0.0, 0.0, 1.0))
 
-    for group_dcs, nclip in [(arena_dcs, 0.65), (hero_dcs, 0.12), (titan_dcs, 0.12)]:
+    for group_dcs, nclip in [(arena_dcs, 0.65), (hero_dcs, 0.12), (foe_dcs, 0.12)]:
         for dc in group_dcs:
             v_cam = np.ascontiguousarray((dc["v_world"] - cam_pos) @ view_rot.T, dtype=np.float32)
             m = dc["mat"]
@@ -1377,7 +1377,7 @@ def main() -> None:
             "anim": "Stab_Thrust",
             "time": 0.52,
         },
-        titan_spec={
+        foe_spec={
             "body": "assets/models/characters/titan_09.glb",
             "weapon": "assets/models/equipment/wpn_48.glb",
             "pos": [-0.66, 0.0, -1.22],
@@ -1475,7 +1475,7 @@ def main() -> None:
             "anim": "Idle_Combat",
             "time": 0.20,
         },
-        titan_spec={
+        foe_spec={
             "body": "assets/models/characters/titan_07.glb",
             "weapon": "assets/models/equipment/wpn_43.glb",
             "pos": [0.28, 0.24, -2.32],

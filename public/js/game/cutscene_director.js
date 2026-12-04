@@ -19,7 +19,7 @@
  */
 
 import { CASTLE_NODES } from '../data/castle_graph.js';
-import { CUTSCENES, TITAN_TAUNT_VOICE_IDS, VOICE_LINES } from '../data/dialogue_pangean.js';
+import { CUTSCENES, FOE_TAUNT_VOICE_IDS, VOICE_LINES } from '../data/dialogue_pangean.js';
 import { Quat, Vec3 } from '../engine/math.js';
 import {
   NATIVE_AUDIO_VIDEO_SCENES,
@@ -217,7 +217,7 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
     // Resolve Speaker vs Listener acting hooks for every single beat
     let speakerActor = 'hero';
     if (vl) {
-      speakerActor = HERO_SPEAKER_PROFILES.has(vl.speakerProfileId) ? 'hero' : 'titan';
+      speakerActor = HERO_SPEAKER_PROFILES.has(vl.speakerProfileId) ? 'hero' : 'foe';
     } else if (
       beat.actor === 'titan_07' ||
       String(beat.anim || '').startsWith('Raidriar_') ||
@@ -226,92 +226,92 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       String(beat.anim || '').startsWith('ZeroMech_') ||
       String(beat.anim || '').startsWith('Archarin_')
     ) {
-      speakerActor = 'titan';
+      speakerActor = 'foe';
     }
 
     let heroClip = beat.heroAnim || 'idle_marshal_stand';
-    let titanClip = beat.titanAnim || 'idle_marshal_stand';
+    let foeClip = beat.foeAnim || 'idle_marshal_stand';
     let useRaidriarSkywardChallenge = false;
 
     // Cycle 14: Route the Keeper's iconic Throne challenge beats + expressive boss/story beats
     if (canonicalId === 'SCENE_01_FALSE_LIGHT' && (beatIndex === 0 || beatIndex === 2)) {
-      speakerActor = 'titan';
-      titanClip = 'Keeper_Blade_Skyward';
+      speakerActor = 'foe';
+      foeClip = 'Keeper_Blade_Skyward';
       useRaidriarSkywardChallenge = true;
     } else if (canonicalId === 'SCENE_01_FALSE_LIGHT' && beatIndex === 1) {
       speakerActor = 'hero';
-      titanClip = 'Keeper_Blade_Skyward';
+      foeClip = 'Keeper_Blade_Skyward';
       useRaidriarSkywardChallenge = true;
     } else if (
       canonicalId === 'SCENE_04A_LANTERN_FIRST' &&
       (beat.voiceLineId === 'vo_08_keeper_youre_early' || beat.voiceLineId === 'vo_10_keeper_choose_where')
     ) {
-      speakerActor = 'titan';
-      titanClip = 'Keeper_Blade_Skyward';
+      speakerActor = 'foe';
+      foeClip = 'Keeper_Blade_Skyward';
       useRaidriarSkywardChallenge = true;
     } else if (canonicalId === 'SCENE_04B_LANTERN_NEW_KEEPER' && beat.voiceLineId === 'vo_12_keeper_light_isnt') {
-      speakerActor = 'titan';
-      titanClip = 'Keeper_Blade_Skyward';
+      speakerActor = 'foe';
+      foeClip = 'Keeper_Blade_Skyward';
       useRaidriarSkywardChallenge = true;
     } else if (beat.voiceLineId === 'vo_14_keeper_want_trimming') {
-      speakerActor = 'titan';
-      titanClip = 'talk_explain';
+      speakerActor = 'foe';
+      foeClip = 'talk_explain';
       heroClip = 'Dizzy_Stun_Open';
     } else if (beat.voiceLineId === 'vo_16_renn_its_warm') {
       speakerActor = 'hero';
       heroClip = 'Equip_Weapon_Flourish';
-      titanClip = 'Idle_Combat';
+      foeClip = 'Idle_Combat';
     } else if (beat.voiceLineId === 'vo_17_keeper_hands_off_light') {
       // "Hands off the Light! Back to the sea, drowned one!" (`SCENE_05B_BREAK_PHASE_2` Beat 2)
-      speakerActor = 'titan';
-      titanClip = 'Keeper_Blade_Skyward';
+      speakerActor = 'foe';
+      foeClip = 'Keeper_Blade_Skyward';
       heroClip = 'Idle_Combat';
       useRaidriarSkywardChallenge = true;
     } else if (canonicalId === 'SCENE_07B_TALLYWIFE' && beatIndex === 1) {
-      speakerActor = 'titan';
-      titanClip = 'Intro_Taunt_Tallywife';
+      speakerActor = 'foe';
+      foeClip = 'Intro_Taunt_Tallywife';
       heroClip = 'Idle_Combat';
     } else if (canonicalId === 'SCENE_07C_WINDLASS' && beatIndex === 1) {
-      speakerActor = 'titan';
-      titanClip = 'Intro_Taunt_Windlass';
+      speakerActor = 'foe';
+      foeClip = 'Intro_Taunt_Windlass';
       heroClip = 'Equip_Shield_Brace';
     } else if (canonicalId === 'SCENE_07D_BRINER' && beatIndex === 2) {
-      speakerActor = 'titan';
-      titanClip = 'Intro_Taunt_Briner';
+      speakerActor = 'foe';
+      foeClip = 'Intro_Taunt_Briner';
       heroClip = 'Draw_Unsheathe';
     } else if (canonicalId === 'SCENE_08A_BELLMAN' && beatIndex === 0) {
-      speakerActor = 'titan';
-      titanClip = 'Intro_Taunt_Bellman';
+      speakerActor = 'foe';
+      foeClip = 'Intro_Taunt_Bellman';
       heroClip = 'Draw_Unsheathe';
     } else if (canonicalId === 'SCENE_08C_DAWN_CAUSEWAY' && beatIndex === cs.beats.length - 1) {
       speakerActor = 'hero';
       heroClip = 'talk_explain'; // Gazing & gesturing toward the far coast light ("Another light, further up the coast...")
-      titanClip = 'Death_Collapse';
+      foeClip = 'Death_Collapse';
     } else if (beat.kind === 'diegetic_3d_choice') {
-      speakerActor = 'titan';
-      titanClip = 'Keeper_Blade_Skyward';
+      speakerActor = 'foe';
+      foeClip = 'Keeper_Blade_Skyward';
       heroClip = 'Dizzy_Stun_Open';
       useRaidriarSkywardChallenge = true;
     } else if (beat.kind === 'fade_black') {
       heroClip = 'Death_Collapse';
-      titanClip = 'idle_marshal_stand';
+      foeClip = 'idle_marshal_stand';
     } else if (beat.kind === 'roll_credits') {
       heroClip = 'idle_marshal_stand';
-      titanClip = canonicalId === 'SCENE_05A_ENDING_TEND' ? 'idle_marshal_stand' : 'Death_Collapse';
+      foeClip = canonicalId === 'SCENE_05A_ENDING_TEND' ? 'idle_marshal_stand' : 'Death_Collapse';
     }
 
     const heroClipFallbacks = Object.freeze(
       heroClip === 'Idle_Combat' ? ['Idle_Combat'] : [heroClip, 'Idle_Combat']
     );
-    const titanClipFallbacks = useRaidriarSkywardChallenge
+    const foeClipFallbacks = useRaidriarSkywardChallenge
       ? RAIDRIAR_BLADE_SKYWARD_FALLBACKS
-      : String(titanClip).startsWith('Intro_Taunt_')
-        ? Object.freeze([titanClip, 'Intro_Taunt', 'Idle_Combat'])
-        : Object.freeze(titanClip === 'Idle_Combat' ? ['Idle_Combat'] : [titanClip, 'Idle_Combat']);
+      : String(foeClip).startsWith('Intro_Taunt_')
+        ? Object.freeze([foeClip, 'Intro_Taunt', 'Idle_Combat'])
+        : Object.freeze(foeClip === 'Idle_Combat' ? ['Idle_Combat'] : [foeClip, 'Idle_Combat']);
 
-    const speakerGestureClip = speakerActor === 'hero' ? heroClip : titanClip;
-    const listenerIdleClip = speakerActor === 'hero' ? titanClip : heroClip;
-    const speakerClipFallbacks = speakerActor === 'hero' ? heroClipFallbacks : titanClipFallbacks;
+    const speakerGestureClip = speakerActor === 'hero' ? heroClip : foeClip;
+    const listenerIdleClip = speakerActor === 'hero' ? foeClip : heroClip;
+    const speakerClipFallbacks = speakerActor === 'hero' ? heroClipFallbacks : foeClipFallbacks;
 
     // Cycle 14: Beat-Synced Cutscene Lighting Moods & Storm Lightning Flash Triggers!
     let beatLightingMood = 'THRONE_COBALT_STORM';
@@ -395,14 +395,14 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       fovBreathAmplitudeDeg,
       fovBreathSign,
       speakerActor,
-      listenerActor: speakerActor === 'hero' ? 'titan' : 'hero',
+      listenerActor: speakerActor === 'hero' ? 'foe' : 'hero',
       speakerGestureClip,
       listenerIdleClip,
       speakerClipFallbacks,
       heroClip,
-      titanClip,
+      foeClip,
       heroClipFallbacks,
-      titanClipFallbacks,
+      foeClipFallbacks,
       beatLightingMood,
       stormFlashTrigger,
       stormFlashDurationSec: stormFlashTrigger ? 0.46 : 0.0,
@@ -485,7 +485,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([-0.06, 1.34, -0.95]),
     fov: 43,
     heroPos: Object.freeze([-0.62, 0.0, 1.28]),
-    titanPos: Object.freeze([0.36, 0.0, -1.55]),
+    foePos: Object.freeze([0.36, 0.0, -1.55]),
   }),
   SCENE_01B_BOARDING: Object.freeze({
     otsSide: 'PROFILE_WIDE',
@@ -493,7 +493,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([0.0, 1.18, -0.35]),
     fov: 40,
     heroPos: Object.freeze([-0.10, 0.0, 0.42]),
-    titanPos: Object.freeze([0.12, 0.0, -0.95]),
+    foePos: Object.freeze([0.12, 0.0, -0.95]),
   }),
   SCENE_02_FIRST_EBB: Object.freeze({
     otsSide: 'LEFT_THIRD',
@@ -501,7 +501,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([0.22, 4.65, -14.5]),
     fov: 52,
     heroPos: Object.freeze([-0.95, 0.0, 5.20]),
-    titanPos: null,
+    foePos: null,
   }),
   SCENE_03_THE_FLOOD: Object.freeze({
     otsSide: 'LEFT_THIRD',
@@ -509,7 +509,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([-0.04, 1.18, -0.75]),
     fov: 42,
     heroPos: Object.freeze([-0.54, 0.0, 0.85]),
-    titanPos: Object.freeze([0.34, 0.0, -1.05]),
+    foePos: Object.freeze([0.34, 0.0, -1.05]),
   }),
   SCENE_04A_LANTERN_FIRST: Object.freeze({
     otsSide: 'LEFT_THIRD',
@@ -517,7 +517,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([-0.04, 1.32, -0.95]),
     fov: 43,
     heroPos: Object.freeze([-0.64, 0.0, 1.25]),
-    titanPos: Object.freeze([0.40, 0.0, -1.55]),
+    foePos: Object.freeze([0.40, 0.0, -1.55]),
   }),
   SCENE_04B_LANTERN_NEW_KEEPER: Object.freeze({
     otsSide: 'RIGHT_THIRD',
@@ -525,7 +525,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([0.04, 1.32, -0.92]),
     fov: 43,
     heroPos: Object.freeze([0.64, 0.0, 1.22]),
-    titanPos: Object.freeze([-0.40, 0.0, -1.50]),
+    foePos: Object.freeze([-0.40, 0.0, -1.50]),
   }),
   SCENE_04C_BLEACHED: Object.freeze({
     otsSide: 'LEFT_THIRD',
@@ -533,7 +533,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([-0.02, 1.22, -0.85]),
     fov: 42,
     heroPos: Object.freeze([-0.58, 0.0, 0.92]),
-    titanPos: Object.freeze([0.38, 0.0, -1.25]),
+    foePos: Object.freeze([0.38, 0.0, -1.25]),
   }),
   SCENE_05_THE_LENS: Object.freeze({
     otsSide: 'LEFT_THIRD',
@@ -541,7 +541,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([0.02, 1.16, -0.78]),
     fov: 43,
     heroPos: Object.freeze([-0.64, 0.0, 1.15]),
-    titanPos: Object.freeze([0.42, 0.0, -1.35]),
+    foePos: Object.freeze([0.42, 0.0, -1.35]),
   }),
   SCENE_05A_ENDING_TEND: Object.freeze({
     otsSide: 'RIGHT_THIRD',
@@ -549,7 +549,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([0.02, 1.28, -0.85]),
     fov: 43,
     heroPos: Object.freeze([0.62, 0.0, 1.12]),
-    titanPos: Object.freeze([-0.38, 0.0, -1.32]),
+    foePos: Object.freeze([-0.38, 0.0, -1.32]),
   }),
   SCENE_05B_BREAK_PHASE_2: Object.freeze({
     otsSide: 'LEFT_THIRD',
@@ -557,7 +557,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([0.0, 1.26, -0.82]),
     fov: 42,
     heroPos: Object.freeze([-0.62, 0.0, 1.12]),
-    titanPos: Object.freeze([0.40, 0.0, -1.32]),
+    foePos: Object.freeze([0.40, 0.0, -1.32]),
   }),
   SCENE_06_ENDING_BREAK: Object.freeze({
     otsSide: 'LEFT_THIRD',
@@ -565,7 +565,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([0.04, 1.62, -1.25]),
     fov: 45,
     heroPos: Object.freeze([-0.68, 0.0, 1.15]),
-    titanPos: Object.freeze([0.76, 0.0, -1.05]),
+    foePos: Object.freeze([0.76, 0.0, -1.05]),
   }),
   SCENE_07A_TIDE_DOOR: Object.freeze({
     otsSide: 'RIGHT_THIRD',
@@ -573,7 +573,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([-0.04, 1.42, -1.50]),
     fov: 46,
     heroPos: Object.freeze([0.64, 0.22, -0.15]),
-    titanPos: null,
+    foePos: null,
   }),
   SCENE_07B_TALLYWIFE: Object.freeze({
     otsSide: 'LEFT_THIRD',
@@ -581,7 +581,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([-0.02, 1.34, -0.95]),
     fov: 42,
     heroPos: Object.freeze([-0.58, 0.0, 1.05]),
-    titanPos: Object.freeze([0.34, 0.0, -1.30]),
+    foePos: Object.freeze([0.34, 0.0, -1.30]),
   }),
   SCENE_07C_WINDLASS: Object.freeze({
     otsSide: 'RIGHT_THIRD',
@@ -589,7 +589,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([0.04, 1.82, -1.55]),
     fov: 47,
     heroPos: Object.freeze([0.64, 0.0, 1.18]),
-    titanPos: Object.freeze([-0.34, 0.0, -1.68]),
+    foePos: Object.freeze([-0.34, 0.0, -1.68]),
   }),
   SCENE_07D_BRINER: Object.freeze({
     otsSide: 'LEFT_THIRD',
@@ -597,7 +597,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([-0.02, 1.40, -1.05]),
     fov: 42,
     heroPos: Object.freeze([-0.58, 0.0, 1.05]),
-    titanPos: Object.freeze([0.36, 0.0, -1.35]),
+    foePos: Object.freeze([0.36, 0.0, -1.35]),
   }),
   SCENE_08A_BELLMAN: Object.freeze({
     otsSide: 'LEFT_THIRD',
@@ -605,7 +605,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([-0.02, 1.95, -1.55]),
     fov: 48,
     heroPos: Object.freeze([-0.66, 0.0, 1.22]),
-    titanPos: Object.freeze([0.34, 0.0, -1.68]),
+    foePos: Object.freeze([0.34, 0.0, -1.68]),
   }),
   SCENE_08B_THE_ROOT: Object.freeze({
     otsSide: 'RIGHT_THIRD',
@@ -613,7 +613,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([0.02, 1.38, -1.10]),
     fov: 42,
     heroPos: Object.freeze([0.60, 0.0, 1.08]),
-    titanPos: Object.freeze([-0.36, 0.0, -1.42]),
+    foePos: Object.freeze([-0.36, 0.0, -1.42]),
   }),
   SCENE_08C_DAWN_CAUSEWAY: Object.freeze({
     otsSide: 'LEFT_THIRD',
@@ -621,7 +621,7 @@ export const CUTSCENE_OTS_CINEMATOGRAPHY = Object.freeze({
     lookAt: Object.freeze([0.16, 1.72, -0.75]),
     fov: 47,
     heroPos: Object.freeze([-0.82, 0.0, 0.78]),
-    titanPos: Object.freeze([1.08, 0.0, -0.35]),
+    foePos: Object.freeze([1.08, 0.0, -0.35]),
   }),
 });
 
@@ -1037,7 +1037,7 @@ export function getCutsceneStageProps(sceneIdOrSpec) {
 
 /**
  * Complete 18-scene storyboard manifest (`SCENE_01..08C`) pairing every canonical cutscene
- * with its Rule-of-Thirds OTS camera, 3D arena `.glb`, lighting zone, Hero/Titan panoply, and 3D stage props.
+ * with its Rule-of-Thirds OTS camera, 3D arena `.glb`, lighting zone, Hero/Foe panoply, and 3D stage props.
  */
 export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
   ALL_18_CUTSCENE_IDS.map((sceneId, index) => {
@@ -1114,7 +1114,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       };
     }
 
-    let titanActor = null;
+    let foeActor = null;
     if (
       sceneId === 'SCENE_01_FALSE_LIGHT' ||
       sceneId === 'SCENE_01B_BOARDING' ||
@@ -1122,8 +1122,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       sceneId.startsWith('SCENE_05') ||
       sceneId === 'SCENE_06_ENDING_BREAK'
     ) {
-      titanActor = {
-        titanId: 'titan_07',
+      foeActor = {
+        foeId: 'titan_07',
         bodyModel: 'assets/models/characters/titan_07.glb',
         weaponModel: 'assets/models/equipment/wpn_43.glb',
         shieldModel: 'assets/models/equipment/shd_12.glb',
@@ -1131,8 +1131,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         scale: 1.08,
       };
     } else if (sceneId === 'SCENE_03_THE_FLOOD') {
-      titanActor = {
-        titanId: 'titan_15',
+      foeActor = {
+        foeId: 'titan_15',
         bodyModel: 'assets/models/characters/titan_15.glb',
         weaponModel: 'assets/models/equipment/wpn_15.glb',
         shieldModel: 'assets/models/equipment/shd_05.glb',
@@ -1140,8 +1140,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         scale: 1.28,
       };
     } else if (sceneId === 'SCENE_07B_TALLYWIFE') {
-      titanActor = {
-        titanId: 'titan_21',
+      foeActor = {
+        foeId: 'titan_21',
         bodyModel: 'assets/models/characters/titan_21.glb',
         weaponModel: 'assets/models/equipment/wpn_36.glb',
         shieldModel: null,
@@ -1149,8 +1149,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         scale: 1.06,
       };
     } else if (sceneId === 'SCENE_07C_WINDLASS') {
-      titanActor = {
-        titanId: 'titan_25',
+      foeActor = {
+        foeId: 'titan_25',
         bodyModel: 'assets/models/characters/titan_25.glb',
         weaponModel: 'assets/models/equipment/wpn_48.glb',
         shieldModel: null,
@@ -1158,8 +1158,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         scale: 1.0,
       };
     } else if (sceneId === 'SCENE_07D_BRINER') {
-      titanActor = {
-        titanId: 'titan_18',
+      foeActor = {
+        foeId: 'titan_18',
         bodyModel: 'assets/models/characters/titan_18.glb',
         weaponModel: 'assets/models/equipment/wpn_44.glb',
         shieldModel: null,
@@ -1167,8 +1167,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         scale: 1.0,
       };
     } else if (sceneId === 'SCENE_08A_BELLMAN') {
-      titanActor = {
-        titanId: 'titan_28',
+      foeActor = {
+        foeId: 'titan_28',
         bodyModel: 'assets/models/characters/titan_28.glb',
         weaponModel: 'assets/models/equipment/wpn_53.glb',
         shieldModel: 'assets/models/equipment/shd_28.glb',
@@ -1176,8 +1176,8 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
         scale: 1.0,
       };
     } else if (sceneId === 'SCENE_08B_THE_ROOT' || sceneId === 'SCENE_08C_DAWN_CAUSEWAY') {
-      titanActor = {
-        titanId: 'titan_08',
+      foeActor = {
+        foeId: 'titan_08',
         bodyModel: 'assets/models/characters/titan_08.glb',
         weaponModel: 'assets/models/equipment/wpn_41.glb',
         shieldModel: null,
@@ -1200,7 +1200,7 @@ export const CUTSCENE_STORYBOARD_SPECS = Object.freeze(
       keyframeBeat: keyBeat,
       otsCamera: otsSpec,
       heroGear: Object.freeze(heroGear),
-      titanActor: titanActor ? Object.freeze(titanActor) : null,
+      foeActor: foeActor ? Object.freeze(foeActor) : null,
       stageProps,
     });
   })
@@ -1431,7 +1431,7 @@ export function auditAll33VoiceLinesCatalog(voiceLinesJson = null) {
     }
   }
 
-  const tauntSet = new Set(TITAN_TAUNT_VOICE_IDS);
+  const tauntSet = new Set(FOE_TAUNT_VOICE_IDS);
   const unmappedIds = [];
   const entries = voiceIds.map((id) => {
     const vl = VOICE_LINES[id];
@@ -1484,7 +1484,7 @@ export class CutsceneDirector {
     this.assetLoader = assetLoader;
     this.threeScene = threeScene;
     this.threeLib = threeLib;
-    this.actors = actors || { hero: null, titan: null };
+    this.actors = actors || { hero: null, foe: null };
     this.onBeatActing = onBeatActing;
     this.onLightingUpdate = onLightingUpdate;
 
@@ -1669,9 +1669,9 @@ export class CutsceneDirector {
       listenerIdleClip: beatSpec.listenerIdleClip,
       speakerClipFallbacks: beatSpec.speakerClipFallbacks,
       heroClip: beatSpec.heroClip,
-      titanClip: beatSpec.titanClip,
+      foeClip: beatSpec.foeClip,
       heroClipFallbacks: beatSpec.heroClipFallbacks,
-      titanClipFallbacks: beatSpec.titanClipFallbacks,
+      foeClipFallbacks: beatSpec.foeClipFallbacks,
       beatLightingMood: this.beatLightingMood,
       stormFlashTrigger: this.stormFlashTrigger,
       timestampSec: Number(this.elapsedSec.toFixed(4)),
@@ -1680,7 +1680,7 @@ export class CutsceneDirector {
     this.beatTransitionLog.push(evt);
 
     this._triggerActorClip(this.actors?.hero, beatSpec.heroClip, beatSpec.heroClipFallbacks);
-    this._triggerActorClip(this.actors?.titan, beatSpec.titanClip, beatSpec.titanClipFallbacks);
+    this._triggerActorClip(this.actors?.foe, beatSpec.foeClip, beatSpec.foeClipFallbacks);
     if (typeof this.onBeatActing === 'function') {
       this.onBeatActing(evt);
     }

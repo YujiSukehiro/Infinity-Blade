@@ -39,7 +39,7 @@ test("1. Next-Gen v44 pipeline metadata, 9 curated actor voice directories, and 
     "kuero",
     "gortoel",
     "zero_mech",
-    "titan",
+    "foe",
   ];
   for (const dirName of requiredRoleDirs) {
     const absDir = path.join(VOICES_SRC_DIR, dirName);
@@ -65,9 +65,9 @@ test("1. Next-Gen v44 pipeline metadata, 9 curated actor voice directories, and 
     assert.ok(fs.statSync(voxFile).size >= 4000, `Combat vocal file unexpectedly small: ${cid}.m4a`);
   }
 
-  const prof = resolveCharacterVocalProfile({ titanId: "titan_07" });
+  const prof = resolveCharacterVocalProfile({ foeId: "titan_07" });
   assert.equal(prof.archetype, "RAIDRIAR");
-  assert.ok(getCombatVocalPreloadCueIds({ titanId: "titan_07" }).includes("vox_taunt_raidriar_03"));
+  assert.ok(getCombatVocalPreloadCueIds({ foeId: "titan_07" }).includes("vox_taunt_raidriar_03"));
 });
 
 test("2. Genuine PyTorch neural weight checkpoints (.safetensors) and zero-oscillator optimizer source audit", () => {

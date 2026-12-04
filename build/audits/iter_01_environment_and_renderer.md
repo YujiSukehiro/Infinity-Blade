@@ -72,7 +72,7 @@ All 22 `.glb` stages meet `uint16` chunking (`<= 18,000` tris/primitive), `27.5k
      - `PARRY_BREAK`: `fovSpring.impulse(-95)`, `posSpring.impulse` forward `+1.6m/s`, `90ms` hitstop + `0.38` trauma.
      - `COMBO_EXECUTION`: directional micro-sway along `slashVector` + escalating finisher tiers (`HUGE`: `0.16s @ 0.34x`, `fov 37°`; `MEGA`: `0.22s @ 0.26x`, `fov 35°`, `roll ±3.5°`; `ULTRA`: `0.28s @ 0.20x`, `fov 33°`, `roll ±5.0°`, heroic low-angle tilt).
      - `SUPER_SEQUENCE`: smooth 3-beat interpolated orbital arc (`0.0–0.42s` coil pull-back -> `0.42–1.55s` `28°` shoulder orbit -> `1.55–2.25s` tight impact zoom).
-   - Preserve 100% of existing `NeutralStandoff` (`47°`/`52°`), `StorePortrait` (`38°`), and `TitanPvpStandoff` (`54°`) frame-0 snap coordinates so all `63/63` tests stay green.
+   - Preserve 100% of existing `NeutralStandoff` (`47°`/`52°`), `StorePortrait` (`38°`), and `FoePvpStandoff` (`54°`) frame-0 snap coordinates so all `63/63` tests stay green.
 2. **Renderer Shadow Frustum Tightening, Wet-Floor Clearcoat & GTAO Depth (`public/js/engine/renderer_pbr.js`)**:
    - Dynamically tighten `sunLight.shadow.camera` ortho bounds in `_syncThreeSceneAndRender` to `±4.8m` (`bias = -0.00024, normalBias = 0.009, radius = 2.0`) during combat/turntable/cutscenes (`+67%` shadow sharpness) and `±8.5m` during `EXPLORATION_RAIL`.
    - Upgrade `upgradeToPhysicalMaterial()` to detect arena stone/marble floors (`env_courtyard_stone`, `env_bridge_stone`, `env_vault_plaster`, `scifi_rebirth`) and enable subtle rainwater/polish `clearcoat: 0.26, clearcoatRoughness: 0.14, envMapIntensity: 0.84`.

@@ -692,7 +692,7 @@
             "qualityScore100": 92.03
           },
           {
-            "cellId": "all_28_titans::Titan_01",
+            "cellId": "all_28_foes::Foe_01",
             "vitPatchSaliencyScore100": 74.7,
             "vitForegroundFocusRatio": 2.8317,
             "highlightShadowSeparationL": 66.81,
@@ -754,7 +754,7 @@
           "meanHighlightShadowSeparationL": 52.61,
           "maxSurfaceHighlightClipPct": 0.762
         },
-        "all_28_titans": {
+        "all_28_foes": {
           "file": "iter06_all_28_titans_roster.png",
           "resolution": [
             2688,

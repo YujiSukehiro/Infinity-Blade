@@ -22,7 +22,7 @@ import {
 
 import {
   CUTSCENES,
-  TITAN_TAUNT_VOICE_IDS,
+  FOE_TAUNT_VOICE_IDS,
   VALID_CUTSCENE_SHARED_CLIPS,
   VOICE_LINES,
   VOICE_LINES_CATALOG,
@@ -54,8 +54,8 @@ import {
 } from '../public/js/game/save_system.js';
 
 import {
-  ARENA_PLAYABLE_TITANS,
-  MP_PLAYABLE_TITANS,
+  ARENA_PLAYABLE_FOES,
+  MP_PLAYABLE_FOES,
   MultiplayerArenaMatch,
   SurvivorArenaSession,
   activateObeliskInDungeon,
@@ -115,7 +115,7 @@ test('1. Stack Node Graph & castle_nodes.json 1:1 structural & canonical ID inte
     'track_01', 'track_02', 'track_03', 'track_04', 'track_05',
     'track_06', 'track_07', 'track_08', 'track_09', 'track_10', 'track_11'
   ]);
-  const validTitans = new Set(
+  const validFoes = new Set(
     Array.from({ length: 28 }, (_, i) => `titan_${String(i + 1).padStart(2, '0')}`)
   );
 
@@ -142,11 +142,11 @@ test('1. Stack Node Graph & castle_nodes.json 1:1 structural & canonical ID inte
       seenAnchorIds.add(anchor.id);
     }
     if (node.encounter) {
-      for (const tid of node.encounter.titanPool) {
-        assert.ok(validTitans.has(tid), `Invalid Wrecker ID ${tid} in ${nodeId}`);
+      for (const tid of node.encounter.foePool) {
+        assert.ok(validFoes.has(tid), `Invalid Wrecker ID ${tid} in ${nodeId}`);
       }
-      if (node.encounter.fixedTitanId) {
-        assert.ok(validTitans.has(node.encounter.fixedTitanId));
+      if (node.encounter.fixedFoeId) {
+        assert.ok(validFoes.has(node.encounter.fixedFoeId));
       }
     }
   }
@@ -198,7 +198,7 @@ test('3. Skerrant screenplay, verbatim canonical lines & Klatt formant voice_lin
 
   // Every voice line must have valid Klatt formant synthesis trajectories & audio path
   assert.equal(Object.keys(VOICE_LINES).length, 33);
-  assert.equal(TITAN_TAUNT_VOICE_IDS.length, 4);
+  assert.equal(FOE_TAUNT_VOICE_IDS.length, 4);
   for (const line of Object.values(VOICE_LINES)) {
     assert.ok(VOICE_PROFILES[line.speakerProfileId]);
     assert.match(line.audioPath, /^assets\/audio\/vo\/vo_\d+_[a-z0-9_]+\.m4a$/);
@@ -220,7 +220,7 @@ test('4. Prologue -> Ebb 1 starter stats, forks, and Elevator infinite grind loo
   assert.equal(slot.currentNodeId, 'NODE_00');
 
   const prologueSpec = computeNodeEncounterSpec('NODE_00', slot);
-  assert.equal(prologueSpec.titanId, 'titan_17');
+  assert.equal(prologueSpec.foeId, 'titan_17');
   assert.equal(prologueSpec.isTutorial, true);
 
   const res = completePrologueNormal(slot);
@@ -235,7 +235,7 @@ test('4. Prologue -> Ebb 1 starter stats, forks, and Elevator infinite grind loo
 
   // Ebb 1 Fight #1 on NODE_01 MUST be Level 1 Figurehead-Bearer (titan_09)
   const e1Spec = computeNodeEncounterSpec('NODE_01', slot);
-  assert.equal(e1Spec.titanId, 'titan_09');
+  assert.equal(e1Spec.foeId, 'titan_09');
   assert.equal(e1Spec.level, 1);
 
   // Fork A on Ebb 1: Stone Well (NODE_12) MUST be locked; only NODE_03A available
@@ -290,8 +290,8 @@ test('5. Secret Spring Tides (-1 to -10), Drowned Bellman unlock, and Restart at
   assert.ok(slot.unlockedAchievements.ach_sounding_taken);
 
   // In Ebb -1, regular castle Wreckers scale immediately to Level 51+!
-  const negTitanSpec = computeNodeEncounterSpec('NODE_01', slot);
-  assert.ok(negTitanSpec.level >= 51, `Expected Lv >= 51 in BL -1, got ${negTitanSpec.level}`);
+  const negFoeSpec = computeNodeEncounterSpec('NODE_01', slot);
+  assert.ok(negFoeSpec.level >= 51, `Expected Lv >= 51 in BL -1, got ${negFoeSpec.level}`);
 
   // Progress down from Ebb -1 to Ebb -10
   for (let step = 0; step < 9; step++) {
@@ -477,7 +477,7 @@ test('7. Throat Tide Door, Throat vaults (Leviathan Drops), Zero-Heal the Cantor
   // Now NODE_18 (The Root) blast door is open!
   advanceToCastleNode(slot, 'NODE_18');
   const zeroMechSpec = computeNodeEncounterSpec('NODE_18', slot, { phase: 1 });
-  assert.equal(zeroMechSpec.titanId, 'titan_28');
+  assert.equal(zeroMechSpec.foeId, 'titan_28');
   assert.equal(zeroMechSpec.level, 200);
   assert.equal(zeroMechSpec.zeroHealTransition, true);
 
@@ -486,7 +486,7 @@ test('7. Throat Tide Door, Throat vaults (Leviathan Drops), Zero-Heal the Cantor
     playerMaxHP: 15600,
     playerBaseSlashDmg: 1000
   });
-  assert.equal(archarinSpec.titanId, 'titan_08');
+  assert.equal(archarinSpec.foeId, 'titan_08');
   assert.equal(archarinSpec.maxHP, 15600, 'the Cantor must mirror 100% of Player MaxHP');
   assert.equal(archarinSpec.slashDamage, 1150, 'the Cantor deals 1.15x Player BaseSlashDmg');
   assert.equal(archarinSpec.zeroHealTransition, true);
@@ -505,8 +505,8 @@ test('7. Throat Tide Door, Throat vaults (Leviathan Drops), Zero-Heal the Cantor
   assert.deepEqual(slot.ownedItems, STARTER_OWNED_ITEMS);
   assert.equal(ngRes.masteryTargetMultiplier, 2);
 
-  const ngTitan1 = computeNodeEncounterSpec('NODE_01', slot);
-  assert.ok(ngTitan1.level >= 51, `Expected NG+ NODE_01 Wrecker Lv >= 51, got ${ngTitan1.level}`);
+  const ngFoe1 = computeNodeEncounterSpec('NODE_01', slot);
+  assert.ok(ngFoe1.level >= 51, `Expected NG+ NODE_01 Wrecker Lv >= 51, got ${ngFoe1.level}`);
   assert.equal(computeNodeEncounterSpec('NODE_15', slot).level, 150, 'the Tallywife scales +100 per NG+');
   assert.equal(computeNodeEncounterSpec('NODE_17', slot).level, 250, 'the Briner scales +100 per NG+');
 
@@ -534,24 +534,24 @@ test('8. Update 1.3 Arena Modes (Survivor zero-auto-heal & 1v1 Multiplayer Comeb
   assert.ok(slot.unlockedAchievements.ach_dry_dock_standing);
 
   // Multiplayer 1v1 Match: Best-of-7 (First to 4), Comeback Gold > Winner Gold, 6 Wrecker tiers
-  assert.equal(ARENA_PLAYABLE_TITANS.length, 6);
-  const mp = new MultiplayerArenaMatch(slot, { playerRole: 'titan' });
+  assert.equal(ARENA_PLAYABLE_FOES.length, 6);
+  const mp = new MultiplayerArenaMatch(slot, { playerRole: 'foe' });
   assert.equal(mp.stabCirclesEnabled, false);
 
   const r1 = mp.recordRoundResult('knight'); // Wrecker loses R1 -> gets higher comeback gold!
   assert.ok(r1.loserPayout > r1.winnerPayout);
-  assert.equal(mp.titanGold, 500 + r1.loserPayout);
+  assert.equal(mp.foeGold, 500 + r1.loserPayout);
 
-  const tierUnlock = mp.unlockTitanTier(2);
+  const tierUnlock = mp.unlockFoeTier(2);
   assert.equal(tierUnlock.unlocked, true);
-  assert.equal(mp.getActivePlayableTitanSpec().titanId, ARENA_PLAYABLE_TITANS[1].titanId);
+  assert.equal(mp.getActivePlayableFoeSpec().foeId, ARENA_PLAYABLE_FOES[1].foeId);
 
-  mp.recordRoundResult('titan');
-  mp.recordRoundResult('titan');
-  mp.recordRoundResult('titan');
-  const finalRound = mp.recordRoundResult('titan');
+  mp.recordRoundResult('foe');
+  mp.recordRoundResult('foe');
+  mp.recordRoundResult('foe');
+  const finalRound = mp.recordRoundResult('foe');
   assert.equal(finalRound.matchOver, true);
-  assert.equal(finalRound.matchWinner, 'titan');
+  assert.equal(finalRound.matchWinner, 'foe');
   assert.ok(slot.unlockedAchievements.ach_wreckers_bane);
 
   // Persist & reload across all 5 slots + clamp global settings
@@ -624,7 +624,7 @@ test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Ve
 
     const nodeEnc = scene.nodeId ? CASTLE_NODES[scene.nodeId]?.encounter : null;
     const defaultHeroPos = nodeEnc?.playerCombatPos || [0, 0, 0.85];
-    const defaultTitanPos = nodeEnc?.titanSpawnPos || [0, 0, -1.20];
+    const defaultFoePos = nodeEnc?.foeSpawnPos || [0, 0, -1.20];
 
     for (const beat of playableBeats) {
       assert.equal(beat.eyeFrom?.length, 3, `${scene.id} beat (${beat.kind}) missing 3D eyeFrom`);
@@ -634,8 +634,8 @@ test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Ve
       if (beat.heroAnim !== null && beat.heroAnim !== undefined) {
         assert.ok(actualSharedClips.has(beat.heroAnim), `${scene.id} heroAnim '${beat.heroAnim}' missing in forge_shared_clips.glb`);
       }
-      if (beat.titanAnim !== null && beat.titanAnim !== undefined) {
-        assert.ok(actualSharedClips.has(beat.titanAnim), `${scene.id} titanAnim '${beat.titanAnim}' missing in forge_shared_clips.glb`);
+      if (beat.foeAnim !== null && beat.foeAnim !== undefined) {
+        assert.ok(actualSharedClips.has(beat.foeAnim), `${scene.id} foeAnim '${beat.foeAnim}' missing in forge_shared_clips.glb`);
       }
 
       // Strict front / 3/4-profile speaker framing audit (zero back-of-head dialogue shots!)
@@ -643,7 +643,7 @@ test('10. All 18 Cutscenes Camera Choreography, forge_shared_clips.glb Binary Ve
         const vl = VOICE_LINES[beat.voiceLineId];
         const isHeroSpeaker = heroSpeakerProfiles.has(vl.speakerProfileId);
         const sPos = beat.heroPos || defaultHeroPos;
-        const tPos = beat.titanPos || defaultTitanPos;
+        const tPos = beat.foePos || defaultFoePos;
         const speakerPos = isHeroSpeaker ? sPos : tPos;
         // Renn faces -Z toward Wrecker; Wrecker faces +Z toward Renn
         const fwdX = isHeroSpeaker ? (tPos[0] - sPos[0]) : (sPos[0] - tPos[0]);
@@ -1089,7 +1089,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
     return origToast(title, points);
   };
 
-  const slayActiveTitanWithComboStabAndMagic = async ({ useCombo = false, useStab = false, useMagic = false } = {}) => {
+  const slayActiveFoeWithComboStabAndMagic = async ({ useCombo = false, useStab = false, useMagic = false } = {}) => {
     if (useMagic && game.combatFSM?.magicController?.isReady?.()) {
       game.combatFSM.handleIntent({ type: 'MAGIC_TAP' });
       const res = game.combatFSM.magicController._finalizeEvaluation({
@@ -1107,15 +1107,15 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
     game.combatFSM._enterBreakWindow('PARRY_BREAK', 4.5, 6);
     if (useCombo) {
       // Execute 5-hit ULTRA combo chain before lethal blow
-      game.combatFSM.titan.hp = 999999;
+      game.combatFSM.foe.hp = 999999;
       for (const d of [DIR.L, DIR.R, DIR.U, DIR.D]) {
         game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: d, vector: DIR_VECTORS[d] });
         game.advanceTime(0.28);
       }
-      game.combatFSM.titan.hp = 1;
+      game.combatFSM.foe.hp = 1;
       game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
     } else {
-      game.combatFSM.titan.hp = 1;
+      game.combatFSM.foe.hp = 1;
       game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
     }
     game.advanceTime(2.85); // Complete 1.75s Finishing Bonus + 0.95s Victory Sheathe
@@ -1123,7 +1123,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
 
   // 1) Secret Spring Tide -1 (`ach_sounding_taken`) -> -10 (`ach_below_the_waterline`)
   await game.enterNode('NODE_00', { autoEngage: true, skipIntro: true });
-  game.combatFSM._applyTitanHitToPlayer(9999, 0, null, 'PROLOGUE_FAIL');
+  game.combatFSM._applyFoeHitToPlayer(9999, 0, null, 'PROLOGUE_FAIL');
   game.ui.emit('PROLOGUE_ENTER_NEGATIVE_BLOODLINE', {});
   await new Promise((r) => setTimeout(r, 15));
   assert.ok(game.slot.unlockedAchievements.ach_sounding_taken, '1/15 Howd You Do That?');
@@ -1183,7 +1183,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
 
     if (CASTLE_NODES[nid].encounter) {
       await game.engageCurrentEncounter({ skipIntro: true });
-      await slayActiveTitanWithComboStabAndMagic({
+      await slayActiveFoeWithComboStabAndMagic({
         useCombo: nid === 'NODE_01',
         useStab: nid === 'NODE_02',
         useMagic: nid === 'NODE_04'
@@ -1218,7 +1218,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   // 5) 5x Keeper Kills (`ach_lens_breaker`)
   while ((game.slot.godKingKillsTotal ?? 0) < 5) {
     await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
-    await slayActiveTitanWithComboStabAndMagic();
+    await slayActiveFoeWithComboStabAndMagic();
     await game.continueAfterVictoryModal();
     game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
   }
@@ -1236,19 +1236,19 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
 
   for (const cellNode of ['NODE_15', 'NODE_16', 'NODE_17']) {
     await game.enterNode(cellNode, { autoEngage: true, skipIntro: true });
-    await slayActiveTitanWithComboStabAndMagic();
+    await slayActiveFoeWithComboStabAndMagic();
     await game.continueAfterVictoryModal();
   }
   assert.ok(game.slot.unlockedAchievements.ach_officers_below, '11/15 King Slayer');
 
   await game.enterNode('NODE_18', { autoEngage: true, skipIntro: true });
-  await slayActiveTitanWithComboStabAndMagic(); // Phase 1 Bellman -> Phase 2 the Cantor cutscene
+  await slayActiveFoeWithComboStabAndMagic(); // Phase 1 Bellman -> Phase 2 the Cantor cutscene
   await new Promise((r) => setTimeout(r, 20));
   if (game.phase === 'CUTSCENE') {
     game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
     await new Promise((r) => setTimeout(r, 20));
   }
-  await slayActiveTitanWithComboStabAndMagic(); // Phase 2 the Cantor
+  await slayActiveFoeWithComboStabAndMagic(); // Phase 2 the Cantor
   await game.continueAfterVictoryModal();
   assert.ok(game.slot.unlockedAchievements.ach_all_hands_answered, '12/15 All Good Things...');
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
@@ -1272,17 +1272,17 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
     if (w > 1) {
       await game._launchNextSurvivorWave();
     }
-    await slayActiveTitanWithComboStabAndMagic();
+    await slayActiveFoeWithComboStabAndMagic();
   }
   assert.ok(game.slot.unlockedAchievements.ach_dry_dock_standing, '14/15 Survivor');
 
   // 9) 1v1 Multiplayer 4-Round Match Win (`ach_wreckers_bane`)
-  await game.startMultiplayerMode({ autoStartRoundAsTitan: true });
+  await game.startMultiplayerMode({ autoStartRoundAsFoe: true });
   for (let r = 1; r <= 4; r++) {
     if (r > 1) {
       await game._launchMultiplayerRound();
     }
-    game.combatFSM._applyTitanHitToPlayer(99999, 0, null, 'TITAN_WIN_ROUND');
+    game.combatFSM._applyFoeHitToPlayer(99999, 0, null, 'FOE_WIN_ROUND');
     await new Promise((res) => setTimeout(res, 10));
   }
   assert.ok(game.slot.unlockedAchievements.ach_wreckers_bane, '15/15 Wrecker Master');
@@ -1302,7 +1302,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   game.destroy();
 });
 
-test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor Heal, Scaling, ach_dry_dock_standing) & 6-Titan 1v1 Multiplayer Lifecycle', async () => {
+test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor Heal, Scaling, ach_dry_dock_standing) & 6-Foe 1v1 Multiplayer Lifecycle', async () => {
   const { InfinityBladeGame } = await import('../public/js/main.js');
   const { DIR, DIR_VECTORS } = await import('../public/js/combat/gestures.js');
   const { DUEL_STATES } = await import('../public/js/combat/combat_fsm.js');
@@ -1474,9 +1474,9 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
     return { game, uiRoot, toasts };
   };
 
-  const slayActiveWaveTitan = (game) => {
+  const slayActiveWaveFoe = (game) => {
     game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.5, 4);
-    game.combatFSM.titan.hp = 1;
+    game.combatFSM.foe.hp = 1;
     game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
     game.advanceTime(2.85);
   };
@@ -1549,7 +1549,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
         assert.ok(game.combatFSM.superMeter >= 0.64, 'Super Meter must carry forward across Survivor waves');
       }
       const goldBefore = game.slot.gold;
-      slayActiveWaveTitan(game);
+      slayActiveWaveFoe(game);
       await new Promise((r) => setTimeout(r, 5));
 
       const expectedWaveGold = Math.round((45 + 26 * expectedWaveSpec.level) * (isMilestone ? 1.5 : 1.0));
@@ -1573,7 +1573,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
       const lvlBefore = game.slot.level;
       const goldBefore = game.slot.gold;
 
-      slayActiveWaveTitan(game);
+      slayActiveWaveFoe(game);
       await new Promise((r) => setTimeout(r, 5));
 
       const expectedWaveGold = Math.round(45 + 26 * expectedWaveSpec.level);
@@ -1594,7 +1594,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
       // Wave 7: Take damage -> verify inter-wave Store weapon buy does NOT heal, while Armor buy DOES 100% heal!
       game.combatFSM.player.hp = 290;
       const goldBefore = game.slot.gold;
-      slayActiveWaveTitan(game);
+      slayActiveWaveFoe(game);
       await new Promise((r) => setTimeout(r, 5));
 
       const expectedWaveGold = Math.round(45 + 26 * expectedWaveSpec.level);
@@ -1649,7 +1649,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
       }
 
       const goldBefore = game.slot.gold;
-      slayActiveWaveTitan(game);
+      slayActiveWaveFoe(game);
       await new Promise((r) => setTimeout(r, 5));
 
       const expectedWaveGold = Math.round((45 + 26 * expectedWaveSpec.level) * (isMilestone ? 1.5 : 1.0));
@@ -1707,76 +1707,76 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
   game.destroy();
 
   /* ========================================================================
-   * PART B: 6-Titan 1v1 Multiplayer Round Lifecycle, Fury Skulls & Comeback Gold
+   * PART B: 6-Foe 1v1 Multiplayer Round Lifecycle, Fury Skulls & Comeback Gold
    * ======================================================================== */
   const { game: mpGame, uiRoot: mpUiRoot, toasts: mpToasts } = await createHeadlessGameHarness(2028);
   completePrologueNormal(mpGame.slot);
 
-  // 1) Verify canonical Cycle 08 6-Titan playable roster integrity (`MP_PLAYABLE_TITANS`)
-  assert.equal(MP_PLAYABLE_TITANS.length, 6, '1v1 Multiplayer must expose all 6 iconic playable Wreckers');
+  // 1) Verify canonical Cycle 08 6-Foe playable roster integrity (`MP_PLAYABLE_FOES`)
+  assert.equal(MP_PLAYABLE_FOES.length, 6, '1v1 Multiplayer must expose all 6 iconic playable Wreckers');
   assert.deepEqual(
-    MP_PLAYABLE_TITANS.map((t) => t.titanId),
+    MP_PLAYABLE_FOES.map((t) => t.foeId),
     ['titan_01', 'titan_09', 'titan_11', 'titan_14', 'titan_17', 'titan_26'],
-    'MP_PLAYABLE_TITANS must expose Shingle-Picker, Figurehead-Bearer, Flare Brute, Brute, the Shingle Reeve, and Lamp-Engine'
+    'MP_PLAYABLE_FOES must expose Shingle-Picker, Figurehead-Bearer, Flare Brute, Brute, the Shingle Reeve, and Lamp-Engine'
   );
-  assert.deepEqual(MP_PLAYABLE_TITANS.map((t) => t.tier), [1, 2, 3, 4, 5, 6], 'Playable Wrecker tiers must be 1..6');
-  assert.equal(MP_PLAYABLE_TITANS[0].unlockGold, 0, 'Tier 1 Shingle-Picker (titan_01) must be unlocked free (0 Gold)');
+  assert.deepEqual(MP_PLAYABLE_FOES.map((t) => t.tier), [1, 2, 3, 4, 5, 6], 'Playable Wrecker tiers must be 1..6');
+  assert.equal(MP_PLAYABLE_FOES[0].unlockGold, 0, 'Tier 1 Shingle-Picker (titan_01) must be unlocked free (0 Gold)');
 
   // 2) Boot Multiplayer Lobby & test selecting + spawning ALL 6 Playable Wreckers!
   await mpGame.startMultiplayerMode();
   assert.equal(mpGame.phase, 'ARENA_PVP');
   assert.equal(mpGame.mpMatch.stabCirclesEnabled, false, 'Stab circles must be disabled in 1v1 Multiplayer');
 
-  const lobbyButtons = mpUiRoot.querySelectorAll('[data-pick-titan]');
-  assert.equal(lobbyButtons.length, 6, 'MP_LOBBY must render all 6 [data-pick-titan] cards');
+  const lobbyButtons = mpUiRoot.querySelectorAll('[data-pick-foe]');
+  assert.equal(lobbyButtons.length, 6, 'MP_LOBBY must render all 6 [data-pick-foe] cards');
   assert.deepEqual(
-    lobbyButtons.map((b) => b.getAttribute('data-pick-titan')),
+    lobbyButtons.map((b) => b.getAttribute('data-pick-foe')),
     ['titan_01', 'titan_09', 'titan_11', 'titan_14', 'titan_17', 'titan_26']
   );
 
-  mpGame.mpMatch.titanGold = 50000;
-  for (const titanSpec of MP_PLAYABLE_TITANS) {
-    mpGame.ui.emit('ARENA_SELECT_TITAN', { titanId: titanSpec.titanId });
+  mpGame.mpMatch.foeGold = 50000;
+  for (const foeSpec of MP_PLAYABLE_FOES) {
+    mpGame.ui.emit('ARENA_SELECT_FOE', { foeId: foeSpec.foeId });
     assert.equal(
-      mpGame.mpMatch.getActivePlayableTitanSpec().titanId,
-      titanSpec.titanId,
-      `ARENA_SELECT_TITAN must select ${titanSpec.titanId} (Tier ${titanSpec.tier})`
+      mpGame.mpMatch.getActivePlayableFoeSpec().foeId,
+      foeSpec.foeId,
+      `ARENA_SELECT_FOE must select ${foeSpec.foeId} (Tier ${foeSpec.tier})`
     );
     assert.ok(
-      mpGame.mpMatch.unlockedTitanIds.has(titanSpec.titanId),
-      `${titanSpec.titanId} must be recorded in mpMatch.unlockedTitanIds`
+      mpGame.mpMatch.unlockedFoeIds.has(foeSpec.foeId),
+      `${foeSpec.foeId} must be recorded in mpMatch.unlockedFoeIds`
     );
-    assert.ok(mpGame.mpUnlockedTiers.has(titanSpec.tier), `Tier ${titanSpec.tier} must be recorded in mpUnlockedTiers`);
+    assert.ok(mpGame.mpUnlockedTiers.has(foeSpec.tier), `Tier ${foeSpec.tier} must be recorded in mpUnlockedTiers`);
 
-    mpGame.ui.emit('ARENA_START_ROUND', { role: 'TITAN', titanId: titanSpec.titanId });
+    mpGame.ui.emit('ARENA_START_ROUND', { role: 'FOE', foeId: foeSpec.foeId });
     await new Promise((r) => setTimeout(r, 15));
 
     assert.equal(mpGame.slot.currentNodeId, 'ARENA_COLISEUM');
     assert.equal(mpGame.phase, 'ARENA_PVP');
     assert.equal(mpGame.combatFSM.mode, 'ARENA_PVP');
     assert.equal(
-      mpGame.combatFSM.titan.id,
-      titanSpec.titanId,
-      `Round spawn must instantiate authentic ${titanSpec.titanId} (${titanSpec.name})`
+      mpGame.combatFSM.foe.id,
+      foeSpec.foeId,
+      `Round spawn must instantiate authentic ${foeSpec.foeId} (${foeSpec.name})`
     );
-    assert.ok(mpGame.sceneActors.titan, `3D GLB actor must be spawned for ${titanSpec.titanId}`);
-    assert.ok(mpGame.arenaTitanCtrl, `ArenaTitanController must be active for ${titanSpec.titanId}`);
+    assert.ok(mpGame.sceneActors.foe, `3D GLB actor must be spawned for ${foeSpec.foeId}`);
+    assert.ok(mpGame.arenaFoeCtrl, `ArenaFoeController must be active for ${foeSpec.foeId}`);
   }
 
   // 3) Verify Fury Skull accrual, stun-window shaving (-0.12s/skull), and escalating T1 / T2 / T3 Fury Specials!
   for (const targetTier of [1, 2, 3]) {
-    mpGame.arenaTitanCtrl.resetRound();
+    mpGame.arenaFoeCtrl.resetRound();
     mpGame.combatFSM._enterState(DUEL_STATES.BREAK_STUN_WINDOW, 3.0);
     const initialStun = mpGame.combatFSM.stateTimerSec;
     const skullsNeeded = targetTier * 3;
 
     for (let s = 0; s < skullsNeeded; s++) {
-      const sk = mpGame.arenaTitanCtrl.spawnDamageSkull(1440, 900);
-      mpGame.ui.emit('TITAN_TAP_FURY_SKULL', { skullId: sk.id });
+      const sk = mpGame.arenaFoeCtrl.spawnDamageSkull(1440, 900);
+      mpGame.ui.emit('FOE_TAP_FURY_SKULL', { skullId: sk.id });
     }
 
-    assert.equal(mpGame.arenaTitanCtrl.furyPoints, skullsNeeded, `Popping ${skullsNeeded} skulls must accrue ${skullsNeeded} furyPoints`);
-    assert.equal(mpGame.arenaTitanCtrl.furyTier, targetTier, `${skullsNeeded} furyPoints must reach Fury Tier T${targetTier}`);
+    assert.equal(mpGame.arenaFoeCtrl.furyPoints, skullsNeeded, `Popping ${skullsNeeded} skulls must accrue ${skullsNeeded} furyPoints`);
+    assert.equal(mpGame.arenaFoeCtrl.furyTier, targetTier, `${skullsNeeded} furyPoints must reach Fury Tier T${targetTier}`);
     assert.ok(
       mpGame.combatFSM.stateTimerSec < initialStun - (skullsNeeded * 0.12 - 0.02),
       `Popping ${skullsNeeded} Fury Skulls must shave Wrecker stun duration`
@@ -1784,11 +1784,11 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
 
     // Return to NEUTRAL_STANDOFF and unleash Fury Tier Special (`T1` / `T2` / `T3`)!
     mpGame.combatFSM._enterState(DUEL_STATES.NEUTRAL_STANDOFF, 0);
-    mpGame.ui.emit('TITAN_TRIGGER_FURY_COMBO', { tier: targetTier });
-    assert.equal(mpGame.arenaTitanCtrl.furyTier, 0, `Triggering T${targetTier} Fury Special must consume Fury charge`);
+    mpGame.ui.emit('FOE_TRIGGER_FURY_COMBO', { tier: targetTier });
+    assert.equal(mpGame.arenaFoeCtrl.furyTier, 0, `Triggering T${targetTier} Fury Special must consume Fury charge`);
     assert.equal(
       mpGame.combatFSM.state,
-      DUEL_STATES.TITAN_WINDUP,
+      DUEL_STATES.FOE_WINDUP,
       `Triggering T${targetTier} Fury Special must launch active Wrecker attack chain`
     );
     assert.ok(
@@ -1802,49 +1802,49 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
   await mpGame.startMultiplayerMode();
   assert.equal(mpGame.mpMatch.round, 1);
   assert.equal(mpGame.mpMatch.knightWins, 0);
-  assert.equal(mpGame.mpMatch.titanWins, 0);
+  assert.equal(mpGame.mpMatch.foeWins, 0);
   assert.equal(mpGame.mpMatch.knightGold, 500);
-  assert.equal(mpGame.mpMatch.titanGold, 500);
+  assert.equal(mpGame.mpMatch.foeGold, 500);
 
   // Rounds 1 & 2: Knight wins -> Wrecker (loser) receives ~25% HIGHER Comeback Gold (`500 + 440*R > 400 + 350*R`)!
   for (let r = 1; r <= 2; r++) {
     const kGoldBefore = mpGame.mpMatch.knightGold;
-    const tGoldBefore = mpGame.mpMatch.titanGold;
+    const tGoldBefore = mpGame.mpMatch.foeGold;
     await mpGame._launchMultiplayerRound();
-    slayActiveWaveTitan(mpGame);
+    slayActiveWaveFoe(mpGame);
     await new Promise((res) => setTimeout(res, 15));
 
     const kEarned = mpGame.mpMatch.knightGold - kGoldBefore;
-    const tEarned = mpGame.mpMatch.titanGold - tGoldBefore;
+    const tEarned = mpGame.mpMatch.foeGold - tGoldBefore;
     assert.equal(kEarned, 400 + 350 * r, `Round ${r} Knight winner payout mismatch`);
     assert.equal(tEarned, 500 + 440 * r, `Round ${r} Wrecker Comeback Gold loser payout mismatch`);
     assert.ok(tEarned > kEarned * 1.24, `Round ${r} Comeback Gold (${tEarned}) must exceed Winner Gold (${kEarned}) by ~25%`);
     assert.equal(mpGame.mpMatch.knightWins, r);
-    assert.equal(mpGame.mpMatch.titanWins, 0);
+    assert.equal(mpGame.mpMatch.foeWins, 0);
     assert.equal(mpGame.phase, 'ARENA_PVP', `After Round ${r}, match must return to inter-round MP_LOBBY`);
   }
 
-  // Spend Comeback Gold in Lobby before Round 3 to unlock Tier 2 & Tier 4 playable Wreckers from `MP_PLAYABLE_TITANS`!
-  assert.ok(mpGame.mpMatch.titanGold > mpGame.mpMatch.knightGold, 'Trailing Wrecker must hold more total Arena Gold than leading Knight');
-  const comebackSpec = MP_PLAYABLE_TITANS[3]; // Tier 4 Brute (1250 Gold — affordable via Comeback Gold!)
-  mpGame.ui.emit('ARENA_SELECT_TITAN', { titanId: comebackSpec.titanId });
-  assert.equal(mpGame.mpMatch.getActivePlayableTitanSpec().titanId, comebackSpec.titanId);
+  // Spend Comeback Gold in Lobby before Round 3 to unlock Tier 2 & Tier 4 playable Wreckers from `MP_PLAYABLE_FOES`!
+  assert.ok(mpGame.mpMatch.foeGold > mpGame.mpMatch.knightGold, 'Trailing Wrecker must hold more total Arena Gold than leading Knight');
+  const comebackSpec = MP_PLAYABLE_FOES[3]; // Tier 4 Brute (1250 Gold — affordable via Comeback Gold!)
+  mpGame.ui.emit('ARENA_SELECT_FOE', { foeId: comebackSpec.foeId });
+  assert.equal(mpGame.mpMatch.getActivePlayableFoeSpec().foeId, comebackSpec.foeId);
 
   // Rounds 3, 4, 5, 6: Wrecker stages a 4-round reverse-sweep comeback (`0-2 -> 4-2`) -> unlocks `ach_wreckers_bane`!
   for (let r = 3; r <= 6; r++) {
     const kGoldBefore = mpGame.mpMatch.knightGold;
-    const tGoldBefore = mpGame.mpMatch.titanGold;
+    const tGoldBefore = mpGame.mpMatch.foeGold;
     await mpGame._launchMultiplayerRound();
-    assert.equal(mpGame.combatFSM.titan.id, comebackSpec.titanId);
+    assert.equal(mpGame.combatFSM.foe.id, comebackSpec.foeId);
 
     if (r < 6) {
       assert.ok(!mpGame.slot.unlockedAchievements.ach_wreckers_bane, `ach_wreckers_bane must not unlock before 4th Wrecker round win (R${r})`);
     }
 
-    mpGame.combatFSM._applyTitanHitToPlayer(99999, 0, null, `TITAN_COMEBACK_R${r}`);
+    mpGame.combatFSM._applyFoeHitToPlayer(99999, 0, null, `FOE_COMEBACK_R${r}`);
     await new Promise((res) => setTimeout(res, 15));
 
-    const tEarned = mpGame.mpMatch.titanGold - tGoldBefore;
+    const tEarned = mpGame.mpMatch.foeGold - tGoldBefore;
     const kEarned = mpGame.mpMatch.knightGold - kGoldBefore;
     assert.equal(tEarned, 400 + 350 * r, `Round ${r} Wrecker winner payout mismatch`);
     assert.equal(kEarned, 500 + 440 * r, `Round ${r} Knight Comeback Gold loser payout mismatch`);
@@ -1852,8 +1852,8 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
   }
 
   assert.equal(mpGame.mpMatch.knightWins, 2);
-  assert.equal(mpGame.mpMatch.titanWins, 4, 'First-to-4 wins ends the Best-of-7 match at 4-2');
-  assert.equal(mpGame.mpMatch.matchWinner, 'titan');
+  assert.equal(mpGame.mpMatch.foeWins, 4, 'First-to-4 wins ends the Best-of-7 match at 4-2');
+  assert.equal(mpGame.mpMatch.matchWinner, 'foe');
   assert.equal(mpGame.slot.multiplayerMatchesWon, 1);
   assert.ok(mpGame.slot.unlockedAchievements.ach_wreckers_bane, 'Winning 4 rounds as Wrecker MUST unlock ach_wreckers_bane');
   assert.ok(mpToasts.some((t) => t.title === 'Wrecker\'s Bane'), 'Winning 1v1 match must fire live Wrecker\'s Bane toast');
@@ -1943,7 +1943,7 @@ test('15. Cycle 11 50-Bloodline Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-
     // Simulate genuine battle XP & gold accrual on every ebb
     const xpRes = distributeBattleXPToLoadout(slot0, 850 + bl * 120);
     const goldDrop = computeBattleGoldDrop({
-      titanLevel: enc06.level,
+      foeLevel: enc06.level,
       bloodline: bl,
       ngPlusCycle: slot0.ngPlusCycle,
     });
@@ -2656,7 +2656,7 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   assert.equal(ownedFinal.length, 146, `Expected 146/146 canonical items owned simultaneously, got ${ownedFinal.length}`);
 });
 
-test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue -> BL -10 -> Endings A/B/C -> NG+ Item^2 -> 15-Wave Survivor -> 6-Titan PvP: 15/15 Achievements & 18/18 Cutscenes)', async () => {
+test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue -> BL -10 -> Endings A/B/C -> NG+ Item^2 -> 15-Wave Survivor -> 6-Foe PvP: 15/15 Achievements & 18/18 Cutscenes)', async () => {
   const { ALL_18_CUTSCENE_IDS, CutsceneDirector } = await import('../public/js/game/cutscene_director.js');
   const { buyStoreItem } = await import('../public/js/game/progression_xp.js');
   const {
@@ -2871,7 +2871,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   slot = checkpointSaveRoundTrip(slot, 'Checkpoint 5: Post-NewGame+ Item^2');
 
   /* ========================================================================
-   * PHASE 4: 15-Wave Arena Survivor (`ach_dry_dock_standing`) & 6-Titan 1v1 PvP (`ach_wreckers_bane`)
+   * PHASE 4: 15-Wave Arena Survivor (`ach_dry_dock_standing`) & 6-Foe 1v1 PvP (`ach_wreckers_bane`)
    * ======================================================================== */
   const survivor = new SurvivorArenaSession(slot, { seed: 1919 });
   let runningHP = survivor.persistentHP;
@@ -2888,15 +2888,15 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   assert.equal(slot.bestSurvivorWave, 15);
   assert.ok(slot.unlockedAchievements.ach_dry_dock_standing, '14/15 Survivor');
 
-  // 1v1 Multiplayer Match exercising all 6 Playable Wreckers (`MP_PLAYABLE_TITANS`) & winning 4-2 (`ach_wreckers_bane`)!
+  // 1v1 Multiplayer Match exercising all 6 Playable Wreckers (`MP_PLAYABLE_FOES`) & winning 4-2 (`ach_wreckers_bane`)!
   const mpMatch = new MultiplayerArenaMatch(slot, { playerRole: 'knight' });
-  assert.equal(mpMatch.getPlayableTitans().length, 6);
-  mpMatch.titanGold = 25_000;
-  for (const pt of MP_PLAYABLE_TITANS) {
-    const sel = mpMatch.selectPlayableTitan(pt.titanId);
-    assert.equal(sel.unlocked && sel.selected, true, `Playable Wrecker ${pt.titanId} must unlock & select in PvP`);
+  assert.equal(mpMatch.getPlayableFoes().length, 6);
+  mpMatch.foeGold = 25_000;
+  for (const pt of MP_PLAYABLE_FOES) {
+    const sel = mpMatch.selectPlayableFoe(pt.foeId);
+    assert.equal(sel.unlocked && sel.selected, true, `Playable Wrecker ${pt.foeId} must unlock & select in PvP`);
   }
-  for (const roundWinner of ['knight', 'titan', 'knight', 'titan', 'knight', 'knight']) {
+  for (const roundWinner of ['knight', 'foe', 'knight', 'foe', 'knight', 'knight']) {
     mpMatch.recordRoundResult(roundWinner);
   }
   assert.equal(mpMatch.matchWinner, 'knight');

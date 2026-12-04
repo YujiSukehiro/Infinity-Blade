@@ -239,8 +239,8 @@
         "encounterIndex": 0,
         "isTutorial": true,
         "isBoss": true,
-        "fixedTitanId": "titan_17",
-        "titanPool": [
+        "fixedFoeId": "titan_17",
+        "foePool": [
           "titan_17"
         ],
         "baseLevelBL1": 20,
@@ -249,7 +249,7 @@
           0,
           0.85
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.2
@@ -381,9 +381,9 @@
         "encounterIndex": 1,
         "isTutorial": false,
         "isBoss": false,
-        "fixedTitanIdBL1": "titan_09",
-        "fixedTitanId": null,
-        "titanPool": [
+        "fixedFoeIdBL1": "titan_09",
+        "fixedFoeId": null,
+        "foePool": [
           "titan_09",
           "titan_01",
           "titan_06"
@@ -394,7 +394,7 @@
           0,
           0.85
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.2
@@ -572,8 +572,8 @@
         "encounterIndex": 2,
         "isTutorial": false,
         "isBoss": false,
-        "fixedTitanId": null,
-        "titanPool": [
+        "fixedFoeId": null,
+        "foePool": [
           "titan_01",
           "titan_14",
           "titan_19",
@@ -585,7 +585,7 @@
           0,
           0.85
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.2
@@ -943,8 +943,8 @@
         "encounterIndex": 3,
         "isTutorial": false,
         "isBoss": false,
-        "fixedTitanId": null,
-        "titanPool": [
+        "fixedFoeId": null,
+        "foePool": [
           "titan_02",
           "titan_03",
           "titan_01"
@@ -955,7 +955,7 @@
           0,
           0.85
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.2
@@ -1133,8 +1133,8 @@
         "encounterIndex": 4,
         "isTutorial": false,
         "isBoss": false,
-        "fixedTitanId": null,
-        "titanPool": [
+        "fixedFoeId": null,
+        "foePool": [
           "titan_10",
           "titan_11",
           "titan_05",
@@ -1146,7 +1146,7 @@
           0,
           0.98
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.37
@@ -1344,8 +1344,8 @@
         "encounterIndex": 5,
         "isTutorial": false,
         "isBoss": false,
-        "fixedTitanId": null,
-        "titanPool": [
+        "fixedFoeId": null,
+        "foePool": [
           "titan_20",
           "titan_15",
           "titan_11",
@@ -1357,7 +1357,7 @@
           0,
           0.85
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.2
@@ -1547,8 +1547,8 @@
         "encounterIndex": 6,
         "isTutorial": false,
         "isBoss": false,
-        "fixedTitanId": null,
-        "titanPool": [
+        "fixedFoeId": null,
+        "foePool": [
           "titan_22",
           "titan_24",
           "titan_26"
@@ -1559,7 +1559,7 @@
           0,
           1.1
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.65
@@ -1748,8 +1748,8 @@
         "encounterIndex": 7,
         "isTutorial": false,
         "isBoss": false,
-        "fixedTitanId": null,
-        "titanPool": [
+        "fixedFoeId": null,
+        "foePool": [
           "titan_09",
           "titan_04",
           "titan_15"
@@ -1760,7 +1760,7 @@
           0,
           0.85
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.2
@@ -1927,8 +1927,8 @@
         "encounterIndex": 8,
         "isTutorial": false,
         "isBoss": false,
-        "fixedTitanId": null,
-        "titanPool": [
+        "fixedFoeId": null,
+        "foePool": [
           "titan_12",
           "titan_10",
           "titan_04",
@@ -1941,7 +1941,7 @@
           0,
           0.85
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.2
@@ -2118,8 +2118,8 @@
         "encounterIndex": 9,
         "isTutorial": false,
         "isBoss": false,
-        "fixedTitanId": null,
-        "titanPool": [
+        "fixedFoeId": null,
+        "foePool": [
           "titan_26",
           "titan_27",
           "titan_24",
@@ -2131,7 +2131,7 @@
           0,
           1.1
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.65
@@ -2331,8 +2331,8 @@
         "encounterIndex": 10,
         "isTutorial": false,
         "isBoss": true,
-        "fixedTitanId": "titan_17",
-        "titanPool": [
+        "fixedFoeId": "titan_17",
+        "foePool": [
           "titan_17"
         ],
         "baseLevelBL1": 12,
@@ -2341,7 +2341,7 @@
           0,
           0.98
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.37
@@ -2519,8 +2519,8 @@
         "encounterIndex": 11,
         "isTutorial": false,
         "isBoss": true,
-        "fixedTitanId": "titan_07",
-        "titanPool": [
+        "fixedFoeId": "titan_07",
+        "foePool": [
           "titan_07"
         ],
         "baseLevelBL1": 50,
@@ -2550,7 +2550,7 @@
           0,
           0.85
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.2
@@ -2704,8 +2704,8 @@
         "encounterIndex": 12,
         "isTutorial": false,
         "isBoss": false,
-        "fixedTitanId": null,
-        "titanPool": [
+        "fixedFoeId": null,
+        "foePool": [
           "titan_26",
           "titan_23",
           "titan_24"
@@ -2716,7 +2716,7 @@
           0,
           1.1
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.65
@@ -2883,8 +2883,8 @@
         "encounterIndex": 13,
         "isTutorial": false,
         "isBoss": false,
-        "fixedTitanId": null,
-        "titanPool": [
+        "fixedFoeId": null,
+        "foePool": [
           "titan_19",
           "titan_20"
         ],
@@ -2894,7 +2894,7 @@
           0,
           0.85
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.2
@@ -3285,8 +3285,8 @@
         "encounterIndex": 14,
         "isTutorial": false,
         "isBoss": false,
-        "fixedTitanId": null,
-        "titanPool": [
+        "fixedFoeId": null,
+        "foePool": [
           "titan_23",
           "titan_13",
           "titan_05"
@@ -3297,7 +3297,7 @@
           0,
           0.85
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.2
@@ -3454,8 +3454,8 @@
         "isTutorial": false,
         "isBoss": true,
         "soulCellKey": "kuero",
-        "fixedTitanId": "titan_21",
-        "titanPool": [
+        "fixedFoeId": "titan_21",
+        "foePool": [
           "titan_21"
         ],
         "baseLevelBL1": 50,
@@ -3466,7 +3466,7 @@
           0,
           0.85
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.2
@@ -3565,7 +3565,7 @@
         "radiusM": 12,
         "heightM": 18,
         "features": [
-          "snapped_titan_chains",
+          "snapped_foe_chains",
           "scorched_qip_emitters",
           "cracked_megalith_slabs"
         ]
@@ -3623,8 +3623,8 @@
         "isTutorial": false,
         "isBoss": true,
         "soulCellKey": "gortoel",
-        "fixedTitanId": "titan_25",
-        "titanPool": [
+        "fixedFoeId": "titan_25",
+        "foePool": [
           "titan_25"
         ],
         "baseLevelBL1": 100,
@@ -3635,7 +3635,7 @@
           0,
           1.1
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.65
@@ -3657,7 +3657,7 @@
       "pickupAnchors": [],
       "vantagePoints": [
         {
-          "id": "vp_16_titan_chains",
+          "id": "vp_16_foe_chains",
           "label": "Snapped Chain Post",
           "panHint": "West post framing the snapped yoke chains & the broken windlass drum",
           "worldAnchor": [
@@ -3792,8 +3792,8 @@
         "isTutorial": false,
         "isBoss": true,
         "soulCellKey": "ealoseum",
-        "fixedTitanId": "titan_18",
-        "titanPool": [
+        "fixedFoeId": "titan_18",
+        "foePool": [
           "titan_18"
         ],
         "baseLevelBL1": 150,
@@ -3804,7 +3804,7 @@
           0,
           0.98
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.37
@@ -3974,13 +3974,13 @@
         "encounterIndex": 18,
         "isTutorial": false,
         "isBoss": true,
-        "fixedTitanId": "titan_28",
-        "phase2TitanId": "titan_08",
+        "fixedFoeId": "titan_28",
+        "phase2FoeId": "titan_08",
         "zeroHealTransition": true,
         "preFightCutsceneId": "SCENE_08A_BELLMAN",
         "phase2CutsceneId": "SCENE_08B_THE_ROOT",
         "victoryCutsceneId": "SCENE_08C_DAWN_CAUSEWAY",
-        "titanPool": [
+        "foePool": [
           "titan_28"
         ],
         "baseLevelBL1": 200,
@@ -3989,7 +3989,7 @@
           0,
           1.1
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.65
@@ -4123,8 +4123,8 @@
         "isTutorial": false,
         "isBoss": false,
         "isArenaMode": true,
-        "fixedTitanId": null,
-        "titanPool": [
+        "fixedFoeId": null,
+        "foePool": [
           "titan_01",
           "titan_06",
           "titan_09",
@@ -4163,7 +4163,7 @@
           0,
           0.98
         ],
-        "titanSpawnPos": [
+        "foeSpawnPos": [
           0,
           0,
           -1.37

@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 import { parseGLB, GLTFInstance } from '../public/js/engine/gltf_loader.js';
 import { ARMORS } from '../public/js/data/items_db.js';
-import { TITANS_DB } from '../public/js/data/enemies_db.js';
+import { FOES_DB } from '../public/js/data/enemies_db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE_ROOT = path.resolve(__dirname, '..');
@@ -36,7 +36,7 @@ const PY_BIN = fs.existsSync(path.join(WORKSPACE_ROOT, '.venv/bin/python'))
 test('1. GLTFInstance.getBoneSkinningDiagnostics() verifies all 37 rigged characters, zero-alloc reuse & fault detection', () => {
   const all37 = [
     ...ARMORS.map((a) => ({ id: a.id, rel: a.modelPath })),
-    ...TITANS_DB.map((t) => ({ id: t.id, rel: t.modelPath })),
+    ...FOES_DB.map((t) => ({ id: t.id, rel: t.modelPath })),
   ];
   assert.equal(all37.length, 37);
 
@@ -113,7 +113,7 @@ assert vit["meanForegroundFocusRatio"] >= 1.5
 assert vit["meanHighlightShadowSeparationL"] >= 45.0
 assert vit["meanSpecularToShadowRatioDb"] >= 8.0
 
-sample_cell = rep["sheets"]["all_28_titans"]["cells"][0]
+sample_cell = rep["sheets"]["all_28_foes"]["cells"][0]
 for k in ("highlightShadowSeparationL", "specularToShadowRatioDb", "vitPatchSaliencyScore100", "vitForegroundFocusRatio", "vitAttentionEntropyBits"):
     assert k in sample_cell, f"Missing v44 cell metric {k}"
 

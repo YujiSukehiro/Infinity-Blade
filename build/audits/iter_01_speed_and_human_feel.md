@@ -41,7 +41,7 @@ To guarantee every Wrecker duel is genuinely readable by skill rather than rote 
 ### 2.1 Speed Scalar Compounding Problem (`enemies_db.js` × `combat_fsm.js`)
 
 In [combat_fsm.js](file:///Users/connor/Coding/Personal/Games/Infinity%20Blade/public/js/combat/combat_fsm.js#L1021-L1035), `scaledWindupSec` divides `strike.windupDurationSec` by `speedScalar`, where `speedScalar` multiplies:
-1. `titan.speed` from [enemies_db.js](file:///Users/connor/Coding/Personal/Games/Infinity%20Blade/public/js/data/enemies_db.js): up to **`1.38x`** (`titan_08` the Cantor), **`1.35x`** (`titan_18` the Briner), **`1.25x`** (`titan_21` the Tallywife), **`1.22x`** (`titan_04` Iron Guard), **`1.20x`** (`titan_20` Plated Sorok, `titan_28` Bellman), **`1.18x`** (`titan_07` the Keeper, `titan_19` Wood Jester).
+1. `foe.speed` from [enemies_db.js](file:///Users/connor/Coding/Personal/Games/Infinity%20Blade/public/js/data/enemies_db.js): up to **`1.38x`** (`titan_08` the Cantor), **`1.35x`** (`titan_18` the Briner), **`1.25x`** (`titan_21` the Tallywife), **`1.22x`** (`titan_04` Iron Guard), **`1.20x`** (`titan_20` Plated Sorok, `titan_28` Bellman), **`1.18x`** (`titan_07` the Keeper, `titan_19` Wood Jester).
 2. Ebb / NG+ speed scaling (`+2%` per Rebirth up to `+16%`).
 3. Low-HP `< 35%` Enrage multiplier (`1.15x` in `enemy_ai.js`).
 
@@ -49,7 +49,7 @@ Without a **post-scaling human fairness floor**, `the Cantor` (`1.38x * 1.15x = 
 
 ### 2.2 Complete Strike-by-Strike Violations Table (`< 480ms` Light / `< 680ms` Unparryable-or-Medium / `< 900ms` Heavy)
 
-Note: `activeSec` in `combat_fsm.js:1032` is `clamp(scaledWindupSec * 0.36, 0.14, 0.28)`, and `impactProgress` occurs partway into `TITAN_ACTIVE_SWING` (`+30ms–50ms` after `scaledWindupSec`). `parryOpenMs` below shows when the current `0.36s` late-windup parry window opens (`max(0, scaledWindupMs - 360)`).
+Note: `activeSec` in `combat_fsm.js:1032` is `clamp(scaledWindupSec * 0.36, 0.14, 0.28)`, and `impactProgress` occurs partway into `FOE_ACTIVE_SWING` (`+30ms–50ms` after `scaledWindupSec`). `parryOpenMs` below shows when the current `0.36s` late-windup parry window opens (`max(0, scaledWindupMs - 360)`).
 
 | Chain | Hit # | Move Name | Category & Defense Rules | Base Windup (`1.0x`) | Boss (`1.20x–1.38x`) | Boss Enraged (`<35% HP`) | Audit Verdict & Issue | Recalibrated Base Windup | Enforced Floor (`scaledWindupSec`) |
 | --- | :---: | --- | --- | ---: | ---: | ---: | --- | ---: | ---: |
@@ -98,7 +98,7 @@ Note: `activeSec` in `combat_fsm.js:1032` is `clamp(scaledWindupSec * 0.36, 0.14
 
 ### 2.3 Architectural Fix — Dual-Layer Calibration (`enemy_ai.js` + `combat_fsm.js`)
 
-1. **Base Chain Rebalancing ([public/js/combat/enemy_ai.js](file:///Users/connor/Coding/Personal/Games/Infinity%20Blade/public/js/combat/enemy_ai.js)):** Update the raw `windupDurationSec` values per the table above AND cap `speedScalar` multiplication so `titan.speed * rage * ngPlus` uses diminishing-returns compression above `1.12x` (`effectiveSpeed = 1.0 + Math.min(0.28, (rawSpeed - 1.0) * 0.62)`).
+1. **Base Chain Rebalancing ([public/js/combat/enemy_ai.js](file:///Users/connor/Coding/Personal/Games/Infinity%20Blade/public/js/combat/enemy_ai.js)):** Update the raw `windupDurationSec` values per the table above AND cap `speedScalar` multiplication so `foe.speed * rage * ngPlus` uses diminishing-returns compression above `1.12x` (`effectiveSpeed = 1.0 + Math.min(0.28, (rawSpeed - 1.0) * 0.62)`).
 2. **Hard Human-Fairness Clamp ([public/js/combat/combat_fsm.js](file:///Users/connor/Coding/Personal/Games/Infinity%20Blade/public/js/combat/combat_fsm.js#L1021-L1035)):** Inside `_loadCurrentChainSwing()`, enforce category-aware minimum `scaledWindupSec` floors regardless of Bloodline/Boss/Arena slider scalar:
    - **Unparryable or Unblockable (`!strike.parryable || strike.blockBehavior === 'GUARD_CRUSH_UNBLOCKABLE'`):** `scaledWindupSec >= 0.68s` (`680ms` minimum so humans ALWAYS have `430ms` after `250ms` visual recognition to abort Parry and press Dodge/Block!).
    - **Lead Light / Medium Strike (`strikeIndex === 0`, `WEAPON_LIGHT`):** `scaledWindupSec >= 0.48s` (`480ms` + `160ms` active = `510ms+` to impact).
@@ -110,7 +110,7 @@ Note: `activeSec` in `combat_fsm.js:1032` is `clamp(scaledWindupSec * 0.36, 0.14
 ## 3. Defensive Triad & QTE Timing Audit (`Parry`, `Dodge`, `Clash`, `Stab`, `Magic`)
 
 ### 3.1 Parry Window & Trajectory Readability ([combat_fsm.js](file:///Users/connor/Coding/Personal/Games/Infinity%20Blade/public/js/combat/combat_fsm.js#L1029-L1035) & `L1110-L1165`)
-- **Current State:** Late-windup parry lead is `0.36s` before `TITAN_ACTIVE_SWING`, plus `activeSec` (`0.14s–0.28s`). However, on a `0.92s` Delayed Overhead Heavy slam, a human who reads the overhead raise at `t = 0.38s` and swipes at `t = 0.48s` (`0.44s` before `active`) currently triggers `TITAN_GUARD_DEFLECTED` or whiffs early because `remaining = 0.44s > 0.36s`!
+- **Current State:** Late-windup parry lead is `0.36s` before `FOE_ACTIVE_SWING`, plus `activeSec` (`0.14s–0.28s`). However, on a `0.92s` Delayed Overhead Heavy slam, a human who reads the overhead raise at `t = 0.38s` and swipes at `t = 0.48s` (`0.44s` before `active`) currently triggers `FOE_GUARD_DEFLECTED` or whiffs early because `remaining = 0.44s > 0.36s`!
 - **Phase 1B Fix:**
   - Set `lateWindupParryLeadSec = Math.max(0.38, scaledWindupSec * 0.52)` (capped at `0.48s` on delayed heavies), with **Perfect Parry** (`Great Parry!`) awarded within `[scaledWindupSec - 0.14s, scaledWindupSec + activeSec * 0.55]`.
   - Keep angle tolerance generous (`cos >= 0.50`, i.e., `±60°` around exact opposing vector, and perpendicular `±90°` accepted as standard `Parry!` on `WEAPON_LIGHT`), matching 2010 iOS *Dead Reckoning* touch forgiveness.
@@ -125,7 +125,7 @@ Note: `activeSec` in `combat_fsm.js:1032` is `clamp(scaledWindupSec * 0.36, 0.14
     - **Lv 100+ (`decay = 0.680`):** **`10.45 taps/sec`** (trackpad/mouse discomfort, impossible single-thumb mobile rate).
 - **Phase 1B Recalibrated Formula:**
   - Raise tap impulse: `CLASH_TAP_GAIN = 0.118` (up from `0.085`).
-  - Lower & flatten decay curve: `pushDecayRate = clamp(0.20 + 0.0009 * this.titan.level, 0.20, 0.38)` `/sec`, duration `3.60s`.
+  - Lower & flatten decay curve: `pushDecayRate = clamp(0.20 + 0.0009 * this.foe.level, 0.20, 0.38)` `/sec`, duration `3.60s`.
   - **Resulting Human Tap Rates (to win cleanly in `2.5s`):**
     - **Lv 1 (`decay = 0.201`):** `(0.50 + 0.502) / (0.118 * 2.5) =` **`3.40 taps/sec`** (effortless tutorial/Act I feel).
     - **Lv 50 (`decay = 0.245`):** **`3.77 taps/sec`**.
@@ -162,7 +162,7 @@ To turn `HumanPlaytestBot` from a frame-zero omniscient state reader into a **tr
 Instead of reacting on the first frame `fsm.state` or `fsm.currentSwing` changes, `HumanPlaytestBot` records the exact `totalSimulatedSec` timestamp when each discrete visual stimulus first became observable on screen:
 
 1. **New Wrecker Swing Stimulus (`_swingStimulusKey = "${fsm.chainId}:${fsm.chainStrikeIndex}:${fsm.metrics.swingsStarted}"`):**
-   - On first frame seeing a new `TITAN_WINDUP` swing: record `_swingFirstSeenAt = this.totalSimulatedSec`.
+   - On first frame seeing a new `FOE_WINDUP` swing: record `_swingFirstSeenAt = this.totalSimulatedSec`.
    - **Hard Gate:** While `(this.totalSimulatedSec - this._swingFirstSeenAt) < this.humanLatencySec` (`0.250s`), `_stepTacticalCombat()` **MUST NOT** issue any Parry swipe, Dodge hold, or reactive Shield press!
    - Furthermore, add **`0.055s` swipe execution duration** (dispatching `pointerdown` at `t`, `pointermove` across `3` frames, and `pointerup` at `t + 0.050s` in real frame time rather than instantaneously in a single `onFrame` tick when `humanLatencyMs > 0`!).
    - **Automatic Fairness Anomaly Audit:** If a Wrecker strike impacts (`PLAYER_HIT`) *before* `humanLatencySec + 0.060s` (`310ms`) has elapsed since `_swingFirstSeenAt`, record a hard telemetry anomaly: `UNREACTABLE_STRIKE (${sw.moveName}: ${Math.round(elapsedMs)}ms < 310ms)`.

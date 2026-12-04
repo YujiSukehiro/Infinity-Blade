@@ -71,7 +71,7 @@
       "leftDownDot": 0.9487,
       "rightDownDot": 0.945
     },
-    "titanArms": {
+    "foeArms": {
       "leftDownDot": 0.9567,
       "rightDownDot": 0.9657
     },
@@ -85,7 +85,7 @@
       "crownNy": -1.012,
       "bootsNy": 2.7731
     },
-    "titanSpan": {
+    "foeSpan": {
       "centerNx": 0.5197,
       "pelvisNy": 0.5514,
       "pelvisVisible": true,
@@ -101,7 +101,7 @@
   "gate2c_grandWindupAndBladeGlint": {
     "reachedWindupHold": true,
     "windupU": 0.486,
-    "fsmState": "TITAN_WINDUP",
+    "fsmState": "FOE_WINDUP",
     "activeClip": "Slash_R2L",
     "swingDir": "L->R",
     "glintActive": true,
@@ -128,7 +128,7 @@
     "uiEquipBus": "ui",
     "uiEquipDecoded": true,
     "bespokeWeaponDecoded": true,
-    "bespokeTitanDecoded": true
+    "bespokeFoeDecoded": true
   },
   "gate2_vramByteBudget": {
     "peakTotalMB": 118.464,
@@ -192,7 +192,7 @@
         "prologueContinuity": {
           "darkKnightMountedInCutscene": true,
           "sameDarkKnightInstance": true,
-          "singleTitanInNode00": true,
+          "singleFoeInNode00": true,
           "championCallout": "THE SHINGLE REEVE \u2014 KEEPER'S CHAMPION"
         },
         "programsBeforeFlash": 90,
@@ -444,7 +444,7 @@
       "phase": "COMBAT",
       "hasArena": true,
       "hasHero": true,
-      "hasTitan": true,
+      "hasFoe": true,
       "hudShieldVisible": true,
       "hpPreserved": true,
       "contextRestoredCount": 2,

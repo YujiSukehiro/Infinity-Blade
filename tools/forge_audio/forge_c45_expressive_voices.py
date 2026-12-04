@@ -259,7 +259,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "probe_text": "Our kin have served the Keeper well.",
     },
     "WRECKER_BARK": {
-        "ref_wav": "assets_src/voices/titan/actor_ref_blaidd.wav",
+        "ref_wav": "assets_src/voices/foe/actor_ref_blaidd.wav",
         "acoustic_voices": [("am_fenrir", 0.42), ("bm_lewis", 0.34), ("bm_george", 0.24)],
         "prosody_voices": [("am_fenrir", 0.46), ("bm_fable", 0.34), ("bm_lewis", 0.20)],
         "espeak_lang": "en-gb",

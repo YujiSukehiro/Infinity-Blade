@@ -11,7 +11,7 @@ canonical iPhone landscape hardware profiles:
 
 Verifies:
   - 0 WebGL2 / Metal vertex or fragment shader compile/link errors or GL_INVALID_* errors
-    across all PBR arenas, 24-bone skinned knights/Titans, skyboxes, rainwater puddles,
+    across all PBR arenas, 24-bone skinned knights/Foes, skyboxes, rainwater puddles,
     ibGroundMossAO custom shader chunks, and 6-element slash ribbons
   - Non-black 3D WebGL2 framebuffer pixels (verifies Metal actually rendered 3D geometry)
   - Real iOS TouchEvent + PointerEvent (pointerType='touch') dispatch across:
@@ -386,9 +386,9 @@ def main() -> int:
                     ctxState: g?.audio?.ctx?.state || 'none',
                     unlocked: Boolean(g?.audio?.unlocked),
                     zoneConvolverIsNull: Boolean(g?.audio && g.audio.zoneConvolver === null),
-                    hasBespokeWeaponAndTitanAudio: Boolean(
+                    hasBespokeWeaponAndFoeAudio: Boolean(
                       typeof g?.audio?.playWeaponSwing === 'function' &&
-                      typeof g?.audio?.playTitanSwing === 'function'
+                      typeof g?.audio?.playFoeSwing === 'function'
                     ),
                   };
                 }"""
@@ -396,7 +396,7 @@ def main() -> int:
             if (
                 audio_after["ctxState"] not in ("running", "none")
                 or not audio_after.get("zoneConvolverIsNull")
-                or not audio_after.get("hasBespokeWeaponAndTitanAudio")
+                or not audio_after.get("hasBespokeWeaponAndFoeAudio")
             ):
                 failures.append(f"WebKit AudioContext or Cycle 41 direct mixer check failed: {audio_after}")
 
@@ -426,7 +426,7 @@ def main() -> int:
                       continue;
                     }
                     if (g.phase === 'EXPLORATION') {
-                      const engageBtn = document.querySelector('[data-engage-titan], .ib-engage-hotspot, .ib-hotspot-btn');
+                      const engageBtn = document.querySelector('[data-engage-foe], .ib-engage-hotspot, .ib-hotspot-btn');
                       if (engageBtn) engageBtn.click();
                       else g._enterCombatForCurrentNode?.();
                       await sleep(220);
@@ -447,9 +447,9 @@ def main() -> int:
             page.evaluate(
                 """() => {
                   const g = window.ibGame || window.__IB_GAME__;
-                  if (g?.combatFSM?.titan) {
-                    g.combatFSM.titan.maxHP = 99999;
-                    g.combatFSM.titan.hp = 99999;
+                  if (g?.combatFSM?.foe) {
+                    g.combatFSM.foe.maxHP = 99999;
+                    g.combatFSM.foe.hp = 99999;
                   }
                   if (g?.combatFSM?.player) {
                     g.combatFSM.player.maxHP = 99999;

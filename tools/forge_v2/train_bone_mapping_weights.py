@@ -13,7 +13,7 @@ Loads cached PyTorch foundation rigging & pose-corrective checkpoints from Huggi
 
 Runs genuine `torch.optim.AdamW` + CosineAnnealingLR gradient descent on Apple Metal (`mps` when
 available, multi-core `cpu` fallback) across all 22 character mesh topologies spanning all `37`
-Ebbsworn Hero (`siris_arm_01..09`) & Titan (`titan_01..28`) 3D characters under Cycle 42's
+Ebbsworn Hero (`siris_arm_01..09`) & Foe (`titan_01..28`) 3D characters under Cycle 42's
 extreme *Elden Ring* (`150°` coil) & *Lost Ark* (`3.3m` whip, `+0.43m -> -0.34m` skybreaker,
 `±0.54m` low dodge, heavy block) poses:
   - **Stage 1 (Bone-Mapping Pivot LoRA + Medial Projection Head — 120 AdamW epochs)**:
@@ -301,9 +301,9 @@ def extract_dataset_and_neural_latents(
         slug_to_actor_glbs.setdefault(slug, []).append(
             (f"siris_{aid}", WORKSPACE / "public" / arm["modelPath"], True, 1.85)
         )
-    for tit in enemies_cat["titans"]:
+    for tit in enemies_cat["foes"]:
         tid = tit["id"]
-        slug = bc.TITAN_FORGE_MAPPING[tid]["slug"]
+        slug = bc.FOE_FORGE_MAPPING[tid]["slug"]
         th = 1.85 * float(tit.get("scale", 1.0))
         slug_to_actor_glbs.setdefault(slug, []).append(
             (tid, WORKSPACE / "public" / tit["modelPath"], False, th)

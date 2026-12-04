@@ -61,7 +61,7 @@ ATMO_PANEL_SPECS = [
             "shield": "assets/models/equipment/shd_04.glb",
             "helm": "assets/models/equipment/hlm_01.glb",
         },
-        "titan": {
+        "foe": {
             "body": "assets/models/characters/titan_03.glb",
             "weapon": "assets/models/equipment/wpn_10.glb",
             "shield": "assets/models/equipment/shd_02.glb",
@@ -90,7 +90,7 @@ ATMO_PANEL_SPECS = [
             "shield": "assets/models/equipment/shd_14.glb",
             "helm": "assets/models/equipment/hlm_26.glb",
         },
-        "titan": {
+        "foe": {
             "body": "assets/models/characters/titan_09.glb",
             "weapon": "assets/models/equipment/wpn_15.glb",
             "shield": "assets/models/equipment/shd_09.glb",
@@ -119,7 +119,7 @@ ATMO_PANEL_SPECS = [
             "shield": "assets/models/equipment/shd_25.glb",
             "helm": "assets/models/equipment/hlm_23.glb",
         },
-        "titan": {
+        "foe": {
             "body": "assets/models/characters/titan_07.glb",
             "weapon": "assets/models/equipment/wpn_43.glb",
             "shield": "assets/models/equipment/shd_12.glb",
@@ -148,7 +148,7 @@ ATMO_PANEL_SPECS = [
             "shield": "assets/models/equipment/shd_29.glb",
             "helm": "assets/models/equipment/hlm_29.glb",
         },
-        "titan": {
+        "foe": {
             "body": "assets/models/characters/titan_17.glb",
             "weapon": "assets/models/equipment/wpn_44.glb",
             "shield": "assets/models/equipment/shd_19.glb",
@@ -200,15 +200,15 @@ def render_bloodline_panel(spec: dict, pano_cache: dict[str, np.ndarray], out_w:
         shield_rel=spec["hero"]["shield"],
         helm_rel=spec["hero"]["helm"],
     )
-    titan_dcs, _ = spawn_actor_with_gear(
-        body_rel=spec["titan"]["body"],
+    foe_dcs, _ = spawn_actor_with_gear(
+        body_rel=spec["foe"]["body"],
         pos=t_pos,
         face_target=p_pos,
         scale=1.06,
         anim_name="Idle_Combat",
         anim_time=0.25,
-        weapon_rel=spec["titan"]["weapon"],
-        shield_rel=spec["titan"]["shield"],
+        weapon_rel=spec["foe"]["weapon"],
+        shield_rel=spec["foe"]["shield"],
     )
 
     p_root = np.array(p_pos, dtype=np.float32)
@@ -249,7 +249,7 @@ def render_bloodline_panel(spec: dict, pano_cache: dict[str, np.ndarray], out_w:
     foot_b = np.array(t_pos, dtype=np.float32)
     solid_zero = make_solid_tex((0.0, 0.0, 0.0, 1.0))
 
-    for group_dcs, nclip in [(arena_dcs, 0.85), (hero_dcs, 0.12), (titan_dcs, 0.12)]:
+    for group_dcs, nclip in [(arena_dcs, 0.85), (hero_dcs, 0.12), (foe_dcs, 0.12)]:
         for dc in group_dcs:
             v_cam = np.ascontiguousarray((dc["v_world"] - cam_pos) @ view_rot.T, dtype=np.float32)
             m = dc["mat"]

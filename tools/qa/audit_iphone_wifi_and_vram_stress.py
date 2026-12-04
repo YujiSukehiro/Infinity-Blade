@@ -17,7 +17,7 @@ Closes every blind spot in real Apple WebKit + Metal (`iPhone 15 Pro Max`, `932x
             losses, `0` black frames (`nonBlackPixelRatio >= 0.70`), and peak `totalMB <= 135.0`.
   - Gate 4: Forced hardware `WEBGL_lose_context.loseContext()` -> `restoreContext()` mid-Story (`EXPLORATION`
             `NODE_11`) AND mid-`COMBAT` (`NODE_11` the Keeper duel), recovering in `< 1.5s` with `0` black frames
-            (`nonBlackPixelRatio >= 0.65`, `meanLum > 0.03`) and intact `hero` + `titan` + `arena` + HUD!
+            (`nonBlackPixelRatio >= 0.65`, `meanLum > 0.03`) and intact `hero` + `foe` + `arena` + HUD!
   - Gate 5: Hanging `30s` TLS Blackhole Cellular Socket Server on the exact same `<https_port>` after killing
             `serve_https_lan.py` — full cold `page.reload()` -> Title -> Solo Campaign Story transition + `206`
             `.m4a` VO/Music decode completing in `< 3.0s` (`0` hung requests, `0` black frames)!
@@ -521,12 +521,12 @@ def main() -> int:
                   // 2. Prologue (NODE_00 Duel) + 1v1 Shingle Reeve Continuity + Instant Cutscene->Combat (<150ms) + Zero Contact-Flash Shader Recompile
                   g.ui.emit('START_CAMPAIGN', {});
                   await waitUntil(() => !g._transitionLock && g.phase !== 'TITLE', 20000, 'Prologue start');
-                  const cutsceneDarkKnightRef = g.sceneActors?.titan || null;
+                  const cutsceneDarkKnightRef = g.sceneActors?.foe || null;
                   const darkKnightMountedInCutscene = Boolean(
                     cutsceneDarkKnightRef &&
                     cutsceneDarkKnightRef.visible !== false &&
                     r.instances.has(cutsceneDarkKnightRef) &&
-                    g._prewarmedPrologueTitan === null &&
+                    g._prewarmedPrologueFoe === null &&
                     g._prologueThroneObserver === null
                   );
                   let prologueCutsceneToCombatMs = 0;
@@ -536,14 +536,14 @@ def main() -> int:
                     await waitUntil(() => !g._transitionLock && g.phase === 'COMBAT', 20000, 'Prologue combat');
                     prologueCutsceneToCombatMs = Number((performance.now() - tFight0).toFixed(2));
                   }
-                  const combatDarkKnightRef = g.sceneActors?.titan || null;
-                  const titanInstanceCount = [...r.instances].filter((inst) =>
+                  const combatDarkKnightRef = g.sceneActors?.foe || null;
+                  const foeInstanceCount = [...r.instances].filter((inst) =>
                     /titan_\d+/.test(String(inst?.url || inst?._assetRef?.url || ''))
                   ).length;
                   const prologueContinuity = {
                     darkKnightMountedInCutscene,
                     sameDarkKnightInstance: Boolean(cutsceneDarkKnightRef && combatDarkKnightRef === cutsceneDarkKnightRef),
-                    singleTitanInNode00: titanInstanceCount === 1 && g._prologueThroneObserver === null,
+                    singleFoeInNode00: foeInstanceCount === 1 && g._prologueThroneObserver === null,
                     championCallout: String(g._lastPrologueChampionCallout || ''),
                   };
                   const prologueCkpt = await recordCheckpoint('2_Prologue');
@@ -575,7 +575,7 @@ def main() -> int:
             if (
                 not prologue_cont.get("darkKnightMountedInCutscene")
                 or not prologue_cont.get("sameDarkKnightInstance")
-                or not prologue_cont.get("singleTitanInNode00")
+                or not prologue_cont.get("singleFoeInNode00")
                 or "THE SHINGLE REEVE" not in prologue_cont.get("championCallout", "")
             ):
                 failures.append(f"Prologue NODE_00 1v1 Shingle Reeve actor continuity check failed: {prologue_cont}")
@@ -824,7 +824,7 @@ def main() -> int:
                   g.combatFSM._enterNeutralStandoff(3.0);
                   r.camera.setState('NEUTRAL_STANDOFF', { snap: true });
                   g.sceneActors.hero?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
-                  g.sceneActors.titan?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
+                  g.sceneActors.foe?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
                   g.stepFrame(1 / 60);
                   r.renderFrame(1 / 60);
 
@@ -893,19 +893,19 @@ def main() -> int:
                   };
 
                   const heroArms = measureArmDownDots(g.sceneActors.hero);
-                  const titanArms = measureArmDownDots(g.sceneActors.titan);
+                  const foeArms = measureArmDownDots(g.sceneActors.foe);
                   const heroSpan = projectActorSpan(g.sceneActors.hero, 1.15);
-                  const titanSpan = projectActorSpan(g.sceneActors.titan, 1.18);
+                  const foeSpan = projectActorSpan(g.sceneActors.foe, 1.18);
                   const scabbardVisible = Boolean(g.sceneActors.hero?._backScabbardGroup?.visible);
                   const whiteout = window.__ibMeasureCanvasWhiteout();
                   return {
                     heroArms,
-                    titanArms,
+                    foeArms,
                     scabbardHiddenInCombat: !scabbardVisible,
                     heroSpan,
-                    titanSpan,
-                    silhouetteClearanceNx: Number((titanSpan.minNx - heroSpan.maxNx).toFixed(4)),
-                    centerSeparationNx: Number((titanSpan.centerNx - heroSpan.maxNx).toFixed(4)),
+                    foeSpan,
+                    silhouetteClearanceNx: Number((foeSpan.minNx - heroSpan.maxNx).toFixed(4)),
+                    centerSeparationNx: Number((foeSpan.centerNx - heroSpan.maxNx).toFixed(4)),
                     clippedWhitePixelRatio: whiteout.clippedWhitePixelRatio,
                   };
                 }"""
@@ -913,9 +913,9 @@ def main() -> int:
             page.screenshot(path=str(shot_1e_framing))
             report["gate2d_humanPostureAndUnobstructedFraming"] = posture_and_framing
             s_arms = posture_and_framing.get("heroArms") or {}
-            t_arms = posture_and_framing.get("titanArms") or {}
+            t_arms = posture_and_framing.get("foeArms") or {}
             s_span = posture_and_framing.get("heroSpan") or {}
-            t_span = posture_and_framing.get("titanSpan") or {}
+            t_span = posture_and_framing.get("foeSpan") or {}
             if (
                 s_arms.get("leftDownDot", -1) < 0.78
                 or s_arms.get("rightDownDot", -1) < 0.78
@@ -932,7 +932,7 @@ def main() -> int:
             ):
                 failures.append(f"Cycle 39 tight OTS posture / framing / anti-whiteout gate failed: {posture_and_framing}")
 
-            # Advance the Keeper duel into TITAN_WINDUP (u ~ 0.55) to verify grand chamber hold + 3D & HUD directional parry arc!
+            # Advance the Keeper duel into FOE_WINDUP (u ~ 0.55) to verify grand chamber hold + 3D & HUD directional parry arc!
             windup_glint_check = page.evaluate(
                 """() => {
                   const g = window.__IB_GAME__;
@@ -941,7 +941,7 @@ def main() -> int:
                   let windupU = 0;
                   for (let step = 0; step < 360; step += 1) {
                     g.stepFrame(1 / 60);
-                    if (g.combatFSM?.state === 'TITAN_WINDUP' && g.combatFSM.currentSwing) {
+                    if (g.combatFSM?.state === 'FOE_WINDUP' && g.combatFSM.currentSwing) {
                       const sw = g.combatFSM.currentSwing;
                       const totalW = Math.max(
                         0.16,
@@ -955,9 +955,9 @@ def main() -> int:
                     }
                   }
                   r.renderFrame(1 / 60);
-                  const glint = r.getTitanBladeGlintState?.() || null;
-                  const hasTelegraphTrail = Boolean(r.vfx?.trails?.has?.('titan_sword'));
-                  const activeClip = g.sceneActors?.titan?.activeAnim?.name || null;
+                  const glint = r.getFoeBladeGlintState?.() || null;
+                  const hasTelegraphTrail = Boolean(r.vfx?.trails?.has?.('foe_sword'));
+                  const activeClip = g.sceneActors?.foe?.activeAnim?.name || null;
                   const ptEl = document.querySelector('[data-parry-telegraph]');
                   const ptCs = ptEl ? window.getComputedStyle(ptEl) : null;
                   const ptLabel = (ptEl?.querySelector('[data-parry-telegraph-label]')?.textContent || '').trim();
@@ -990,7 +990,7 @@ def main() -> int:
                 or not windup_glint_check.get("hasTelegraphTrail")
                 or windup_glint_check.get("activeClip") in (None, "Idle_Combat")
             ):
-                failures.append(f"Cycle 39 grand TITAN_WINDUP + 3D/HUD directional parry arc check failed: {windup_glint_check}")
+                failures.append(f"Cycle 39 grand FOE_WINDUP + 3D/HUD directional parry arc check failed: {windup_glint_check}")
 
             # Cycle 39 + Cycle 40 Gate 2E: Crescent Plasma Blade-Wake + Sparks + Shockwave + Anti-Whiteout + WebAudioMixer v2!
             vfx_burst_check = page.evaluate(
@@ -999,8 +999,8 @@ def main() -> int:
                   const r = g.renderer;
                   await g.audio?.unlockAudio?.();
                   g.audio?.resetCombatVocals?.();
-                  const vocalRes = await g.audio?.playCombatVocal?.('TITAN_TAUNT', {
-                    titanId: 'titan_07',
+                  const vocalRes = await g.audio?.playCombatVocal?.('FOE_TAUNT', {
+                    foeId: 'titan_07',
                     forceTaunt: true,
                   });
                   const mixerV2TopologyOk = Boolean(
@@ -1008,20 +1008,20 @@ def main() -> int:
                     g.audio?.zoneConvolver === null &&
                     g.audio?.sidechainDuckGain &&
                     typeof g.audio?.playWeaponSwing === 'function' &&
-                    typeof g.audio?.playTitanSwing === 'function'
+                    typeof g.audio?.playFoeSwing === 'function'
                   );
                   const pprRes = await g.audio?.playSFX?.('parry_perfect_ring');
                   const duckSnap = g.audio?.lastSidechainDuck ? { ...g.audio.lastSidechainDuck } : null;
                   const uiEquipRes = await g.audio?.playSFX?.('ui_equip_weapon');
                   const wpnSwingRes = await g.audio?.playWeaponSwing?.('wpn_43');
-                  const titanSwingRes = await g.audio?.playTitanSwing?.('titan_22', { isHeavy: true });
+                  const foeSwingRes = await g.audio?.playFoeSwing?.('titan_22', { isHeavy: true });
 
                   const hero = g.sceneActors?.hero;
-                  const titan = g.sceneActors?.titan;
+                  const foe = g.sceneActors?.foe;
                   hero?.playAnimation?.('Parry_Counter_Slash', { loop: false, crossFade: 0 });
-                  titan?.playAnimation?.('Parry_Staggered_Open', { loop: false, crossFade: 0 });
+                  foe?.playAnimation?.('Parry_Staggered_Open', { loop: false, crossFade: 0 });
                   g._seekActorClipTime?.(hero, 0.44);
-                  g._seekActorClipTime?.(titan, 0.24);
+                  g._seekActorClipTime?.(foe, 0.24);
                   const clashPt = [0.04, 1.32, -0.46];
                   const tNow = r.elapsedTime || 1.0;
                   r.vfx.clearTrail('player_sword');
@@ -1059,7 +1059,7 @@ def main() -> int:
                     uiEquipBus: uiEquipRes?.bus ?? null,
                     uiEquipDecoded: Boolean(uiEquipRes && uiEquipRes.synthesized === false),
                     bespokeWeaponDecoded: Boolean(wpnSwingRes && wpnSwingRes.synthesized === false),
-                    bespokeTitanDecoded: Boolean(titanSwingRes && titanSwingRes.synthesized === false),
+                    bespokeFoeDecoded: Boolean(foeSwingRes && foeSwingRes.synthesized === false),
                   };
                 }"""
             )
@@ -1070,7 +1070,7 @@ def main() -> int:
                   g.renderer?.vfx?.clearTrail?.('player_sword');
                   g.combatFSM?._enterNeutralStandoff?.(2.0);
                   g.sceneActors?.hero?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
-                  g.sceneActors?.titan?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
+                  g.sceneActors?.foe?.playAnimation?.('Idle_Combat', { loop: true, crossFade: 0 });
                   g.stepFrame(1 / 60);
                   g.renderer?.renderFrame?.(1 / 60);
                 }"""
@@ -1091,7 +1091,7 @@ def main() -> int:
                 or vfx_burst_check.get("uiEquipBus") != "ui"
                 or not vfx_burst_check.get("uiEquipDecoded")
                 or not vfx_burst_check.get("bespokeWeaponDecoded")
-                or not vfx_burst_check.get("bespokeTitanDecoded")
+                or not vfx_burst_check.get("bespokeFoeDecoded")
             ):
                 failures.append(f"Cycle 41 Gate 2E VFX / anti-whiteout / direct neural WebAudioMixer gate failed: {vfx_burst_check}")
 
@@ -1274,11 +1274,11 @@ def main() -> int:
                   const g = window.__IB_GAME__;
                   await g.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
                   g.stepFrame(1 / 60);
-                  if (g.combatFSM?.titan) {
-                    g.combatFSM.titan.hp = Math.max(250, g.combatFSM.titan.hp);
+                  if (g.combatFSM?.foe) {
+                    g.combatFSM.foe.hp = Math.max(250, g.combatFSM.foe.hp);
                   }
                   const prePlayerHP = g.combatFSM?.player?.hp || 0;
-                  const preTitanHP = g.combatFSM?.titan?.hp || 0;
+                  const preFoeHP = g.combatFSM?.foe?.hp || 0;
 
                   const gl = g.renderer.gl;
                   const loseExt = gl.getExtension('WEBGL_lose_context');
@@ -1313,9 +1313,9 @@ def main() -> int:
                     phase: g.phase,
                     hasArena: Boolean(g.sceneActors.arena),
                     hasHero: Boolean(g.sceneActors.hero),
-                    hasTitan: Boolean(g.sceneActors.titan),
+                    hasFoe: Boolean(g.sceneActors.foe),
                     hudShieldVisible,
-                    hpPreserved: g.combatFSM?.player?.hp === prePlayerHP && g.combatFSM?.titan?.hp === preTitanHP,
+                    hpPreserved: g.combatFSM?.player?.hp === prePlayerHP && g.combatFSM?.foe?.hp === preFoeHP,
                     contextRestoredCount: snap.contextRestoredCount,
                     totalMB: bk.totalMB,
                     cpuImageBitmapBytes: bk.cpuImageBitmapBytes,
@@ -1355,7 +1355,7 @@ def main() -> int:
                     failures.append(f"Gate 4 {label} WEBGL_lose_context recovery failed: {res}")
             if (
                 loss_combat.get("contextRestoredCount", 0) < 2
-                or not loss_combat.get("hasTitan")
+                or not loss_combat.get("hasFoe")
                 or not loss_combat.get("hudShieldVisible")
                 or not loss_combat.get("hpPreserved")
             ):

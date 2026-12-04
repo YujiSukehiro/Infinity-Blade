@@ -309,8 +309,8 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
         m["Jester_Owl_Spin_Flip"] = "v5_dual_owl_spin_flip"
 
     if not is_hero:
-        m["Foe_Shield_Bash_Kick"] = "v5_titan_shield_bash_kick"
-        m["Foe_Unblockable_Sky_Cleave"] = "v5_titan_unblockable_sky_cleave"
+        m["Foe_Shield_Bash_Kick"] = "v5_foe_shield_bash_kick"
+        m["Foe_Unblockable_Sky_Cleave"] = "v5_foe_unblockable_sky_cleave"
 
         if rig_class == "RIG_D_GIANT":
             m["Giant_Foot_Stomp"] = "v5_giant_foot_stomp"
@@ -1437,7 +1437,7 @@ def synthesize_bespoke_character_clips(
             (1.52, dR_anchor0, dp_anchor0),
         ])
 
-        # Bespoke per-Titan `Combo_Finish_Heavy` (`v5_bespoke_combo_heavy`)
+        # Bespoke per-Foe `Combo_Finish_Heavy` (`v5_bespoke_combo_heavy`)
         hstyle = spec["heavy_style"]
         if hstyle == "sovereign":
             # Regal lunging high-arc execution sweep

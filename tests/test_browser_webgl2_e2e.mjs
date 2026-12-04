@@ -808,7 +808,7 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     // 6. the Keeper Lantern (`?autostart=throne`, NODE_11) -> <=33% HP Choice -> Ending: Tend & Ending: Break (`FLOOR_GLOW` hologram)
     await game.boot({ searchParams: "?autostart=throne" });
     harness.stepRafFrames(2);
-    game.combatFSM.titan.isFirstRaidriarKillRun = true;
+    game.combatFSM.foe.isFirstRaidriarKillRun = true;
     game._showDiegeticThroneChoice();
     assert.equal(game.ui.activeScreen, UI_SCREENS.LENS_CHOICE);
 
@@ -816,7 +816,7 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     game.ui.emit("LENS_CHOICE_BREAK");
     if (game.ui.activeScreen === UI_SCREENS.CUTSCENE) game.ui.emit("CUTSCENE_COMPLETE");
     game.combatFSM._enterBreakWindow("PARRY_BREAK", 4.0, 5);
-    game.combatFSM.titan.hp = 1;
+    game.combatFSM.foe.hp = 1;
     game.combatFSM.handleIntent({ type: "SLASH_SWIPE", dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
     game.advanceTime(1.85);
     await new Promise((r) => setTimeout(r, 20));
@@ -838,23 +838,23 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     await game.boot({ searchParams: "?autostart=rebirth" });
     assert.equal(game.slot.currentNodeId, "NODE_18");
     assert.equal(
-      game.sceneActors.titan.scale[1],
+      game.sceneActors.foe.scale[1],
       1.0,
       "Wrecker .glb already bakes canonical height scale; runtime instance scale must be 1.0"
     );
     harness.stepRafFrames(2);
     game.combatFSM._enterBreakWindow("PARRY_BREAK", 4.0, 5);
-    game.combatFSM.titan.hp = 1;
+    game.combatFSM.foe.hp = 1;
     game.combatFSM.handleIntent({ type: "SLASH_SWIPE", dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
     game.advanceTime(1.85);
     await new Promise((r) => setTimeout(r, 25));
     if (game.ui.activeScreen === UI_SCREENS.CUTSCENE) game.ui.emit("CUTSCENE_COMPLETE");
     await new Promise((r) => setTimeout(r, 25));
-    assert.equal(game.combatFSM.titan.id, "titan_08", "Bellman defeat must immediately spawn the Cantor");
+    assert.equal(game.combatFSM.foe.id, "titan_08", "Bellman defeat must immediately spawn the Cantor");
 
     // Slay the Cantor -> Ending: The Root `COAST_LIGHT` hologram!
     game.combatFSM._enterBreakWindow("PARRY_BREAK", 4.0, 5);
-    game.combatFSM.titan.hp = 1;
+    game.combatFSM.foe.hp = 1;
     game.combatFSM.handleIntent({ type: "SLASH_SWIPE", dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
     game.advanceTime(1.85);
     await new Promise((r) => setTimeout(r, 25));
@@ -870,13 +870,13 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     assert.ok(game.survivorSession);
     harness.stepRafFrames(3);
 
-    // 9. Update 1.3 1v1 Play-as-Titan Mode (`?autostart=pvp`)
+    // 9. Update 1.3 1v1 Play-as-Foe Mode (`?autostart=pvp`)
     await game.boot({ searchParams: "?autostart=pvp" });
     assert.equal(game.phase, "ARENA_PVP");
-    assert.ok(game.arenaTitanCtrl);
-    game.ui.emit("TITAN_SET_SPEED_POWER", { value: 0.75 });
-    const titanSwing = game.arenaTitanCtrl.commandSwipeAttack(DIR.L);
-    if (titanSwing) game.combatFSM.startTitanChain([titanSwing]);
+    assert.ok(game.arenaFoeCtrl);
+    game.ui.emit("FOE_SET_SPEED_POWER", { value: 0.75 });
+    const foeSwing = game.arenaFoeCtrl.commandSwipeAttack(DIR.L);
+    if (foeSwing) game.combatFSM.startFoeChain([foeSwing]);
     harness.stepRafFrames(4);
 
     // Final hard assertions on GPU & real-GLB integrity

@@ -64,7 +64,7 @@
   5. Throat Ebbsworn Tide Door (`NODE_13`) -> 3 Lamp Court Throat vaults (`the Tallywife`, `the Windlass`, `the Briner` intros & duels),
   6. Lantern (`NODE_11`): the Keeper taunt -> Phase 1 duel -> `<= 33% HP` Disarm Cutscene -> Diegetic 3D Choice (**Ending: Tend**: Tap the Keeper `TEND` vs **Ending: Break**: Tap Fallen Sword -> Phase 2 duel -> the Keeper execution -> `FLOOR_GLOW` planetary hologram -> Credits -> Store Dead Reckoning unlock),
   7. Root (`NODE_18`): Dead Reckoning pedestal unlock -> `Bellman` reveal & duel -> Zero-Heal `the Cantor` reveal & duel -> Ancestor lineage twist -> **Ending: The Root** `COAST_LIGHT` shattered moon hologram -> New Game+ vs Continue Cycle,
-  8. `v1.2` Survivor Arena waves & `v1.3` 1v1 Play-as-Titan Arena PvP.
+  8. `v1.2` Survivor Arena waves & `v1.3` 1v1 Play-as-Foe Arena PvP.
 
 ---
 

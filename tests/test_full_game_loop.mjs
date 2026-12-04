@@ -7,7 +7,7 @@
  *   4. Character/Store (`Screen 05`): Buy, Equip (`attachEquipment` live 3D `.glb` swap), Instant Gold Mastery, Stat Alloc, Out-of-Combat Potion
  *   5. Full 3D Combat: Combos, Sword Trails (`#FF5A1F` vs `#00D8FF` `wpn_43`), Parry/Shield/Magic/Super, 1st & 2nd Giant Weapon Disarm `.glb` Swap
  *   6. Bosses & Endings: the Keeper `<=33% HP` Diegetic Choice -> Ending: Tend & Ending: Break (`FLOOR_GLOW`), Throat vaults (`Leviathan` drops), `Bellman -> the Cantor` Zero-Heal Mirror Duel -> Ending: The Root (`COAST_LIGHT`) -> `NewGame+`
- *   7. Update 1.3 Arena Modes: Single-Player Survivor (HP persistence + Armor Full-Heal) & 1v1 Play-as-Titan PvP
+ *   7. Update 1.3 Arena Modes: Single-Player Survivor (HP persistence + Armor Full-Heal) & 1v1 Play-as-Foe PvP
  *   8. Full UIManager DOM Wiring (`bootInfinityBladeBrowser`, `SUBMIT_MAGIC_RUNE_STROKES` Y-inversion, Store/Character actions & Ending: Tend flow)
  */
 
@@ -320,14 +320,14 @@ test('Title boot, Skerrant Cutscene compiler ("Two hundred and twelve. Start aga
   assert.equal(game.slot.currentNodeId, 'NODE_00');
   assert.equal(game.phase, 'COMBAT');
   assert.equal(game.sceneActors.hero.visible, true);
-  // In Combat (`player` at `+Z`, `titan` at `-Z`):
+  // In Combat (`player` at `+Z`, `foe` at `-Z`):
   // - Renn rotates `Math.PI` around Y (`|y| ≈ 1, |w| ≈ 0`) to face `-Z` toward Wrecker!
   // - Wrecker keeps `0` yaw (`|w| ≈ 1, |y| ≈ 0`) to face `+Z` toward Renn nose-to-nose!
   assert.ok(Math.abs(game.sceneActors.hero.rotation[1]) > 0.99, 'Renn must face -Z toward Wrecker in Combat');
-  assert.ok(Math.abs(game.sceneActors.titan.rotation[3]) > 0.99, 'Wrecker must face +Z toward Renn in Combat');
+  assert.ok(Math.abs(game.sceneActors.foe.rotation[3]) > 0.99, 'Wrecker must face +Z toward Renn in Combat');
 
   // Let Shingle Reeve kill Renn without landing any counter-hits
-  game.combatFSM._applyTitanHitToPlayer(9999, 0, null, 'TUTORIAL_FAIL');
+  game.combatFSM._applyFoeHitToPlayer(9999, 0, null, 'TUTORIAL_FAIL');
   assert.equal(game.combatFSM.state, DUEL_STATES.PLAYER_DEFEAT);
 
   // Trigger "Restart Stack" -> Spring Tide -1 wearing loaned Drowned Bellman set!
@@ -364,7 +364,7 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
 
   // Defeat Figurehead-Bearer in NODE_01 & verify Sword Ribbon Trail sampling during active slash
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
-  game.combatFSM.titan.hp = 10;
+  game.combatFSM.foe.hp = 10;
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   assert.equal(game.combatFSM.state, DUEL_STATES.FINISHING_BONUS_PHASE);
   game.advanceTime(1.85); // Complete 1.75s Finishing Bonus in 60Hz steps!
@@ -462,7 +462,7 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
   // Test Giant (`titan_22` Tide-Ox) 1st & 2nd Weapon Disarm `.glb` attachment swap + `infinity` sword trail!
   game.currentEncounterSpec = {
     nodeId: 'NODE_04',
-    titanId: 'titan_22',
+    foeId: 'titan_22',
     level: 15,
     maxHP: 9000,
     slashDamage: 90,
@@ -470,16 +470,16 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
     animRate: 1.0,
     isBoss: false,
   };
-  await game.spawnTitanActor('titan_22', [0, 0, -2.2], 0);
-  assert.equal(game.sceneActors.titan.attachments.has('weapon'), true);
+  await game.spawnFoeActor('titan_22', [0, 0, -2.2], 0);
+  assert.equal(game.sceneActors.foe.attachments.has('weapon'), true);
   await game.engageCurrentEncounter({ skipIntro: true });
 
   // 1st Parry Break -> swaps 1H club to 2H `wpn_giant_trunk.glb` & samples `infinity` sword ribbon trail!
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 2.95, 6);
   await new Promise((r) => setTimeout(r, 5));
-  assert.equal(game.combatFSM.titan.disarmStage, 1);
+  assert.equal(game.combatFSM.foe.disarmStage, 1);
   assert.ok(
-    game.sceneActors.titan.attachments.get('weapon').instance.parsed.label.includes('wpn_giant_trunk')
+    game.sceneActors.foe.attachments.get('weapon').instance.parsed.label.includes('wpn_giant_trunk')
   );
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   game.stepFrame(FIXED_DT);
@@ -488,8 +488,8 @@ test('Spline Walk, 3D Raycast Pickup/Chest Taps, Store 3D Equipment Swap & Giant
   // 2nd Parry Break -> detaches weapon completely (`Bare-Handed Brawler`)!
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 2.95, 6);
   await new Promise((r) => setTimeout(r, 5));
-  assert.equal(game.combatFSM.titan.disarmStage, 2);
-  assert.equal(game.sceneActors.titan.attachments.has('weapon'), false);
+  assert.equal(game.combatFSM.foe.disarmStage, 2);
+  assert.equal(game.sceneActors.foe.attachments.has('weapon'), false);
 });
 
 test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the Cantor Ending: The Root (COAST_LIGHT) & Arena Modes', async () => {
@@ -501,13 +501,13 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
 
   // Drop the Keeper to <= 33% HP -> Diegetic Throne Choice -> Reclaim Sword -> Defeat the Keeper!
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-  game.combatFSM.titan.hp = Math.floor(game.combatFSM.titan.maxHP * 0.30);
+  game.combatFSM.foe.hp = Math.floor(game.combatFSM.foe.maxHP * 0.30);
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   assert.equal(game.combatFSM.state, DUEL_STATES.KEEPER_LENS_CHOICE);
   game.combatFSM.chooseBreakTheLens();
 
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-  game.combatFSM.titan.hp = 10;
+  game.combatFSM.foe.hp = 10;
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
   game.advanceTime(1.85); // Complete 1.75s Finishing Bonus
   await game.continueAfterVictoryModal();
@@ -524,7 +524,7 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
   syncSaveSlotState(gameCell.slot);
   await gameCell.enterNode('NODE_15', { autoEngage: true, skipIntro: true });
   gameCell.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-  gameCell.combatFSM.titan.hp = 10;
+  gameCell.combatFSM.foe.hp = 10;
   gameCell.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   gameCell.advanceTime(1.85);
   assert.equal(gameCell.slot.soulCellsCleared.kuero, true);
@@ -533,44 +533,44 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
   // 3) Root (`NODE_18`): Bellman -> Zero-Heal Mirror-Stat the Cantor -> Ending: The Root (`COAST_LIGHT`)!
   const gameRebirth = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
   await gameRebirth.boot({ searchParams: '?autostart=rebirth' });
-  assert.equal(gameRebirth.combatFSM.titan.id, 'titan_28'); // Phase 1: Bellman
-  assert.deepEqual([...gameRebirth.sceneActors.titan.scale], [1, 1, 1]); // Baked .glb scale must not double-scale!
+  assert.equal(gameRebirth.combatFSM.foe.id, 'titan_28'); // Phase 1: Bellman
+  assert.deepEqual([...gameRebirth.sceneActors.foe.scale], [1, 1, 1]); // Baked .glb scale must not double-scale!
   assert.equal(gameRebirth.renderer.camera.isGiantRig, true); // Camera still widens FOV to 50° for Giants/Mechs!
 
   // Damage Renn to 777 HP & 5 Shield, then slay Bellman -> must preserve 777 HP & 5 Shield into the Cantor!
   gameRebirth.combatFSM.player.hp = 777;
   gameRebirth.combatFSM.player.shieldHP = 5;
   gameRebirth.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-  gameRebirth.combatFSM.titan.hp = 10;
+  gameRebirth.combatFSM.foe.hp = 10;
   gameRebirth.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   gameRebirth.advanceTime(1.85); // Triggers immediate the Cantor Phase 2 transition!
   await new Promise((r) => setTimeout(r, 15));
 
   assert.equal(gameRebirth.rebirthPhase, 2);
-  assert.equal(gameRebirth.combatFSM.titan.id, 'titan_08'); // Phase 2: the Cantor
+  assert.equal(gameRebirth.combatFSM.foe.id, 'titan_08'); // Phase 2: the Cantor
   assert.equal(gameRebirth.combatFSM.player.hp, 777); // Zero post-fight heal!
   assert.equal(gameRebirth.combatFSM.player.shieldHP, 5); // Zero shield refill!
   assert.equal(
-    gameRebirth.combatFSM.titan.maxHP,
+    gameRebirth.combatFSM.foe.maxHP,
     Math.max(12000, gameRebirth.combatFSM.player.maxHP)
   );
 
   // Defeat the Cantor -> Ending: The Root (`COAST_LIGHT` hologram + `newGamePlusEligible`)!
   gameRebirth.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-  gameRebirth.combatFSM.titan.hp = 10;
+  gameRebirth.combatFSM.foe.hp = 10;
   gameRebirth.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
   gameRebirth.advanceTime(1.85);
   await gameRebirth.continueAfterVictoryModal();
   assert.equal(gameRebirth.renderer.hologramMode, 'COAST_LIGHT');
   assert.equal(gameRebirth.slot.newGamePlusEligible, true);
 
-  // 4) Update 1.3 Survivor Mode & 1v1 Play-as-Titan Mode QA Autostart
+  // 4) Update 1.3 Survivor Mode & 1v1 Play-as-Foe Mode QA Autostart
   const gameSurv = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
   await gameSurv.boot({ searchParams: '?autostart=survivor' });
   assert.ok(gameSurv.survivorSession);
   gameSurv.combatFSM.player.hp = 333;
   gameSurv.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-  gameSurv.combatFSM.titan.hp = 5;
+  gameSurv.combatFSM.foe.hp = 5;
   gameSurv.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   gameSurv.advanceTime(1.85);
   await new Promise((r) => setTimeout(r, 10));
@@ -579,22 +579,22 @@ test('the Keeper Ending: Break (BEACONS Hologram), Throat vaults, Bellman -> the
   const gamePvP = new InfinityBladeGame({ storageBackend: makeMemoryStorage(), rng: () => 0.5 });
   await gamePvP.boot({ searchParams: '?autostart=pvp' });
   assert.equal(gamePvP.phase, 'ARENA_PVP');
-  assert.ok(gamePvP.arenaTitanCtrl);
-  assert.equal(gamePvP.renderer.camera.isTitanPvp, true);
-  assert.ok(gamePvP.renderer.camera.titanScale > 1.0 || gamePvP.renderer.camera.titanScale === 1.0);
-  // Camera must frame BEHIND the Wrecker (`z < titanPos.z = -2.2`) looking `+Z` toward AI Knight!
+  assert.ok(gamePvP.arenaFoeCtrl);
+  assert.equal(gamePvP.renderer.camera.isFoePvp, true);
+  assert.ok(gamePvP.renderer.camera.foeScale > 1.0 || gamePvP.renderer.camera.foeScale === 1.0);
+  // Camera must frame BEHIND the Wrecker (`z < foePos.z = -2.2`) looking `+Z` toward AI Knight!
   assert.ok(
-    gamePvP.renderer.camera.eye[2] < gamePvP.sceneActors.titan.position[2],
-    `PvP Play-as-Titan camera must sit behind Wrecker at -Z (eye.z=${gamePvP.renderer.camera.eye[2]})`
+    gamePvP.renderer.camera.eye[2] < gamePvP.sceneActors.foe.position[2],
+    `PvP Play-as-Foe camera must sit behind Wrecker at -Z (eye.z=${gamePvP.renderer.camera.eye[2]})`
   );
-  const sw = gamePvP.arenaTitanCtrl.commandSwipeAttack(DIR.R);
-  gamePvP.combatFSM.startTitanChain([sw]);
+  const sw = gamePvP.arenaFoeCtrl.commandSwipeAttack(DIR.R);
+  gamePvP.combatFSM.startFoeChain([sw]);
   gamePvP.stepFrame(FIXED_DT);
-  assert.equal(gamePvP.combatFSM.state, DUEL_STATES.TITAN_WINDUP);
+  assert.equal(gamePvP.combatFSM.state, DUEL_STATES.FOE_WINDUP);
 
   // Verify Round 1 -> Round 2 transition in 1v1 Multiplayer!
-  gamePvP.combatFSM._applyTitanHitToPlayer(99999, 0, null, 'TITAN_KO_KNIGHT');
-  assert.equal(gamePvP.mpMatch.titanWins, 1);
+  gamePvP.combatFSM._applyFoeHitToPlayer(99999, 0, null, 'FOE_KO_KNIGHT');
+  assert.equal(gamePvP.mpMatch.foeWins, 1);
   assert.equal(gamePvP.mpMatch.round, 2);
   assert.equal(gamePvP.mpLobbyCountdownSec, 15.0);
   await gamePvP._launchMultiplayerRound();
@@ -643,7 +643,7 @@ test('Full UIManager DOM mounting (`index.html` IDs), Magic Rune Y-inversion, St
   proGame.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(proGame.phase, 'COMBAT');
-  assert.equal(proGame.combatFSM.titan.id, 'titan_17');
+  assert.equal(proGame.combatFSM.foe.id, 'titan_17');
   // Land 2 counter-hits -> the Keeper Execution Cutscene -> `"The First Ebb"` Card -> `"Two hundred and twelve. Start again."` -> `NODE_01`!
   proGame.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
   proGame.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
@@ -700,7 +700,7 @@ test('Full UIManager DOM mounting (`index.html` IDs), Magic Rune Y-inversion, St
 
   // Trigger the Keeper `<=33% HP` Diegetic Throne Choice -> `LENS_CHOICE_TEND` -> Ending: Tend!
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-  game.combatFSM.titan.hp = Math.floor(game.combatFSM.titan.maxHP * 0.28);
+  game.combatFSM.foe.hp = Math.floor(game.combatFSM.foe.maxHP * 0.28);
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   assert.equal(game.ui.activeScreen, UI_SCREENS.LENS_CHOICE);
 
@@ -751,13 +751,13 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
   await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
 
   const hero = game.sceneActors.hero;
-  const titan = game.sceneActors.titan;
-  assert.ok(hero && titan);
+  const foe = game.sceneActors.foe;
+  assert.ok(hero && foe);
 
   // 1) True sword-fighting standoff separation (~2.32m for RIG_A_KNIGHT unobstructed full-body Wrecker framing!)
   const knightSep = Math.hypot(
-    hero.position[0] - titan.position[0],
-    hero.position[2] - titan.position[2]
+    hero.position[0] - foe.position[0],
+    hero.position[2] - foe.position[2]
   );
   assert.ok(
     Math.abs(knightSep - 2.32) < 0.08,
@@ -802,13 +802,13 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
   game.combatFSM.slashBuffer.reset();
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   assert.equal(hero.activeAnim?.name, 'Slash_R2L');
-  assert.equal(titan.activeAnim?.name, 'Block_Impact_Light');
+  assert.equal(foe.activeAnim?.name, 'Block_Impact_Light');
   assert.deepEqual(lastCallout, { text: 'Deflected!', tone: 'silver' });
   game.ui = null;
   game.advanceTime(0.08);
   assert.ok(
     hero.position[2] < baseZ - 0.08,
-    `Active strike lunge must step Renn forward toward Titan (-Z) (got dz=${(hero.position[2] - baseZ).toFixed(3)}m)`
+    `Active strike lunge must step Renn forward toward Foe (-Z) (got dz=${(hero.position[2] - baseZ).toFixed(3)}m)`
   );
   assert.ok(
     game.renderer.vfx.trails.has('player_sword'),
@@ -817,7 +817,7 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
 
   // 5) Directional & Tempo-Synced Wrecker Windup (`Attack_Shield_Bash` + `Slash_U2D`) + Wrecker 120Hz Sword Trail
   //    + Non-interrupting `NEUTRAL_STANDOFF` while one-shot clip is mid-arc!
-  game.combatFSM.startTitanChain([
+  game.combatFSM.startFoeChain([
     {
       moveName: 'Slow Heavy Chop',
       attackCategory: 'WEAPON_HEAVY',
@@ -828,14 +828,14 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
       triggersBreakOnDefense: { parry: true, dodge: true, block: false },
     },
   ]);
-  const slowSpeed = titan.animSpeed;
+  const slowSpeed = foe.animSpeed;
   game.advanceTime(0.40); // Advance past 35% windup backswing into forward blade arc!
   assert.ok(
-    game.renderer.vfx.trails.has('titan_sword'),
-    'Active Wrecker weapon slash must emit 120Hz titan_sword ribbon trail samples!'
+    game.renderer.vfx.trails.has('foe_sword'),
+    'Active Wrecker weapon slash must emit 120Hz foe_sword ribbon trail samples!'
   );
 
-  game.combatFSM.startTitanChain([
+  game.combatFSM.startFoeChain([
     {
       moveName: 'Shield Slam',
       attackCategory: 'SHIELD_BASH',
@@ -846,10 +846,10 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
       triggersBreakOnDefense: { parry: false, dodge: true, block: false },
     },
   ]);
-  assert.equal(titan.activeAnim?.name, 'Attack_Shield_Bash');
+  assert.equal(foe.activeAnim?.name, 'Attack_Shield_Bash');
   assert.ok(
-    titan.animSpeed > slowSpeed,
-    `Fast 0.24s windup must tempo-scale Wrecker clip faster than 0.90s heavy chop (${titan.animSpeed} vs ${slowSpeed})`
+    foe.animSpeed > slowSpeed,
+    `Fast 0.24s windup must tempo-scale Wrecker clip faster than 0.90s heavy chop (${foe.animSpeed} vs ${slowSpeed})`
   );
 
   // Verify `STATE_CHANGED -> NEUTRAL_STANDOFF` does NOT cut off an active Renn one-shot clip!
@@ -860,12 +860,12 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
   assert.equal(hero.activeAnim?.name, 'Slash_U2D', 'NEUTRAL_STANDOFF must let active one-shot finish its arc!');
 
   // 6) 3D Hurtbox Contact Point Clamping (`_compute3DContactPoint`) & Camera-Facing Stab Reticle (`>= 48px`)
-  const contact = game._compute3DContactPoint('player_to_titan');
-  const titanBox = game._getActorHurtboxAABB(titan, game.combatTitanAnchor, 1.0);
+  const contact = game._compute3DContactPoint('player_to_foe');
+  const foeBox = game._getActorHurtboxAABB(foe, game.combatFoeAnchor, 1.0);
   assert.ok(
-    contact[0] >= titanBox.min[0] - 1e-4 && contact[0] <= titanBox.max[0] + 1e-4 &&
-    contact[1] >= titanBox.min[1] - 1e-4 && contact[1] <= titanBox.max[1] + 1e-4 &&
-    contact[2] >= titanBox.min[2] - 1e-4 && contact[2] <= titanBox.max[2] + 1e-4,
+    contact[0] >= foeBox.min[0] - 1e-4 && contact[0] <= foeBox.max[0] + 1e-4 &&
+    contact[1] >= foeBox.min[1] - 1e-4 && contact[1] <= foeBox.max[1] + 1e-4 &&
+    contact[2] >= foeBox.min[2] - 1e-4 && contact[2] <= foeBox.max[2] + 1e-4,
     '3D contact spark position must lie cleanly inside/on the defender 3D hurtbox AABB!'
   );
   game.combatFSM.stabManager.spawnSequence([{ socket: 'chest' }], 1.0);
@@ -876,18 +876,18 @@ test('V4 Sword-Fighting Range (2.05m-2.75m), Dodge/Lunge Springs, Full-Arc Clips
 
   // 7) Dual-Wield `RIG_C_DUAL` (`titan_21` the Tallywife) attaches BOTH `'weapon'` AND `'offhand'` (`OffhandMountL`)!
   await game.enterNode('NODE_15', { autoEngage: true, skipIntro: true });
-  assert.equal(game.sceneActors.titan.attachments.has('weapon'), true);
+  assert.equal(game.sceneActors.foe.attachments.has('weapon'), true);
   assert.equal(
-    game.sceneActors.titan.attachments.has('offhand'),
+    game.sceneActors.foe.attachments.has('offhand'),
     true,
-    'RIG_C_DUAL Titans (the Tallywife / Rigger / Assassin) must mount a second blade on OffhandMountL!'
+    'RIG_C_DUAL Foes (the Tallywife / Rigger / Assassin) must mount a second blade on OffhandMountL!'
   );
 
   // 8) Giant (`NODE_18` Bellman `RIG_E_MECH`) uses ~2.75m standoff separation!
   await game.enterNode('NODE_18', { autoEngage: true, skipIntro: true });
   const mechSep = Math.hypot(
-    game.sceneActors.hero.position[0] - game.sceneActors.titan.position[0],
-    game.sceneActors.hero.position[2] - game.sceneActors.titan.position[2]
+    game.sceneActors.hero.position[0] - game.sceneActors.foe.position[0],
+    game.sceneActors.hero.position[2] - game.sceneActors.foe.position[2]
   );
   assert.ok(
     Math.abs(mechSep - 2.75) < 0.08,
@@ -921,12 +921,12 @@ test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear An
 
   // Slay Wrecker -> `BATTLE_VICTORY` triggers `Death_Collapse` on Wrecker + `Sheathe_Stow` (`0.55s` transfer -> `0.95s` Victory Modal)!
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-  game.combatFSM.titan.hp = 5;
+  game.combatFSM.foe.hp = 5;
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   game.advanceTime(1.80); // Complete 1.75s Finishing Bonus -> enters `VICTORY_SHEATHE`!
   assert.equal(game.phase, 'VICTORY_SHEATHE');
   assert.equal(game.sceneActors.hero.activeAnim?.name, 'Sheathe_Stow');
-  assert.equal(game.sceneActors.titan.activeAnim?.name, 'Death_Collapse');
+  assert.equal(game.sceneActors.foe.activeAnim?.name, 'Death_Collapse');
   assert.equal(game.sceneActors.hero._gearStowedOnBack, false, 'Sword starts Sheathe_Stow in hand');
   game.advanceTime(0.60); // Cross 0.55s sheathe apex -> gear transfers onto `ChestMount`!
   assert.equal(game.sceneActors.hero._gearStowedOnBack, true);
@@ -1015,7 +1015,7 @@ test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear An
   assert.ok(report.socketTransitionsVerified.includes('WeaponMountR->ChestMount'));
   assert.ok(report.animationsVerified.includes('Use_Potion_Drink'));
   assert.ok(report.buttonsVerified.includes('survivor_arena'));
-  assert.ok(report.buttonsVerified.includes('multiplayer_1v1_titan'));
+  assert.ok(report.buttonsVerified.includes('multiplayer_1v1_foe'));
   botGame.destroy();
 
   // 4) Physiological `?bot=human&human_latency=250&fresh=1` Constrained Playthrough (`250ms` visual RT + `5.13 taps/s` Clash)!
@@ -1244,8 +1244,8 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
           Number.isFinite(fsm.player.hp) &&
           Number.isFinite(fsm.player.maxHP) &&
           Number.isFinite(fsm.player.shieldHP) &&
-          Number.isFinite(fsm.titan.hp) &&
-          Number.isFinite(fsm.titan.maxHP),
+          Number.isFinite(fsm.foe.hp) &&
+          Number.isFinite(fsm.foe.maxHP),
         `Frame ${f}: non-finite CombatFSM stat/timer`
       );
     }
@@ -1270,7 +1270,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
     if (frame === 20) {
       await game.engageCurrentEncounter({ skipIntro: true });
       game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-      game.combatFSM.titan.hp = 10;
+      game.combatFSM.foe.hp = 10;
       game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
       combatCoverage.slashes += 1;
     } else if (frame === 210) {
@@ -1319,19 +1319,19 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
     } else if (frame === 1160) {
       await game.enterNode('NODE_04', { skipWalk: true });
       await game.engageCurrentEncounter({ skipIntro: false });
-      game.combatFSM.titan.maxHP = 50_000;
-      game.combatFSM.titan.hp = 50_000;
+      game.combatFSM.foe.maxHP = 50_000;
+      game.combatFSM.foe.hp = 50_000;
       game.combatFSM.stateTimerSec = 20.0;
       await game.audio.transitionMusicForState({
         screen: 'COMBAT',
         nodeId: 'NODE_04',
-        titanId: game.combatFSM.titan.id,
+        foeId: game.combatFSM.foe.id,
         fadeSec: 0.02,
       });
     } else if (frame === 1260) {
       // 1) Shield Block vs Wrecker weapon strike
       game.combatFSM.handleIntent({ type: 'BLOCK_START' });
-      game.combatFSM.startTitanChain([
+      game.combatFSM.startFoeChain([
         {
           moveName: 'Soak Guard Strike',
           attackCategory: 'WEAPON_LIGHT',
@@ -1347,7 +1347,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
       game.combatFSM.handleIntent({ type: 'BLOCK_END' });
       combatCoverage.blocks = game.combatFSM.metrics.blocks;
       // 2) Left & Right Dodges -> DODGE_BREAK + 4-hit directional slash chain
-      game.combatFSM.startTitanChain([
+      game.combatFSM.startFoeChain([
         {
           moveName: 'Soak Shield Bash',
           attackCategory: 'SHIELD_BASH',
@@ -1378,7 +1378,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
     } else if (frame === 1560) {
       // 3) Real Directional Parry -> PARRY_BREAK -> 5-Hit ULTRA Combo
       game.combatFSM.clashCooldownSec = 10.0; // Hold clash for dedicated step 5
-      game.combatFSM.startTitanChain([
+      game.combatFSM.startFoeChain([
         {
           moveName: 'Soak Overhead Cleave',
           attackCategory: 'WEAPON_HEAVY',
@@ -1415,7 +1415,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
       // 5) Sword Clash QTE (`clashChanceOnParry: 1.0`) -> Rapid `TAP_SWORD_CLASH` Win!
       game.combatFSM._enterNeutralStandoff(5.0);
       game.combatFSM.clashCooldownSec = 0;
-      game.combatFSM.startTitanChain([
+      game.combatFSM.startFoeChain([
         {
           moveName: 'Soak Clash Heavy',
           attackCategory: 'WEAPON_HEAVY',
@@ -1461,7 +1461,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
     } else if (frame === 2480) {
       // 8) Finish NODE_04 Wrecker -> 1.75s Finishing Bonus + 0.95s Victory Sheathe -> Victory Modal!
       game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-      game.combatFSM.titan.hp = 10;
+      game.combatFSM.foe.hp = 10;
       game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
     } else if (frame === 2700) {
       await game.continueAfterVictoryModal();
@@ -1480,7 +1480,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
     else if (frame === 4100) {
       await game.enterNode('NODE_03B', { autoEngage: true, skipIntro: true });
       combatCoverage.roomsVisited.add('NODE_03B');
-      game.combatFSM._applyTitanHitToPlayer(999_999, 0, null, 'SOAK_REBIRTH');
+      game.combatFSM._applyFoeHitToPlayer(999_999, 0, null, 'SOAK_REBIRTH');
     } else if (frame === 4160) {
       combatCoverage.cutscenesPlayed += 1;
       game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
@@ -1504,14 +1504,14 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
       await game.audio.transitionMusicForState({
         screen: 'COMBAT',
         nodeId: 'ARENA_COLISEUM',
-        titanId: game.combatFSM.titan.id,
+        foeId: game.combatFSM.foe.id,
         fadeSec: 0.02,
       });
     } else if (frame === 5950 || frame === 7050 || frame === 8150) {
       // Slay current Survivor wave Wrecker -> Finishing Bonus -> Wave Banner
       if (game.combatFSM) {
         game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-        game.combatFSM.titan.hp = 10;
+        game.combatFSM.foe.hp = 10;
         game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
         combatCoverage.slashes += 1;
         combatCoverage.survivorWavesCleared += 1;
@@ -1533,7 +1533,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
       game.mpMatch = null;
       await game.enterNode('NODE_01', { autoEngage: true, skipIntro: true });
       game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-      game.combatFSM.titan.hp = 10;
+      game.combatFSM.foe.hp = 10;
       game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
       combatCoverage.slashes += 1;
     } else if (frame === 9120) {
@@ -1638,10 +1638,10 @@ test('8. Cycle 45 1v1 Shingle Reeve Prologue (titan_17 Champion Staging), Englis
   assert.equal(game.phase, 'CUTSCENE');
   assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_01_FALSE_LIGHT');
 
-  const darkKnightIntro = game.sceneActors.titan;
+  const darkKnightIntro = game.sceneActors.foe;
   const ancestorHero = game.sceneActors.hero;
   assert.ok(darkKnightIntro && ancestorHero, 'Shingle Reeve and Ancestor Renn must be staged in SCENE_01_FALSE_LIGHT');
-  assert.equal(game._prewarmedPrologueTitan, null, 'Dual-boss _prewarmedPrologueTitan floor staging must be null');
+  assert.equal(game._prewarmedPrologueFoe, null, 'Dual-boss _prewarmedPrologueFoe floor staging must be null');
   assert.equal(game._prologueThroneObserver, null, 'Dual-boss _prologueThroneObserver floor staging must be null');
   assert.equal(darkKnightIntro.visible, true, 'Shingle Reeve champion must be visible from frame 1');
   assert.match(String(darkKnightIntro._assetRef?.url || darkKnightIntro.url || ''), /titan_17/);
@@ -1650,28 +1650,28 @@ test('8. Cycle 45 1v1 Shingle Reeve Prologue (titan_17 Champion Staging), Englis
   game.ui.emit('CUTSCENE_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 40));
   assert.equal(game.phase, 'COMBAT');
-  assert.equal(game.sceneActors.titan, darkKnightIntro, 'Combat Wrecker must be the exact same Shingle Reeve instance seen in SCENE_01');
+  assert.equal(game.sceneActors.foe, darkKnightIntro, 'Combat Wrecker must be the exact same Shingle Reeve instance seen in SCENE_01');
   assert.equal(game._prologueThroneObserver, null, 'No the Keeper floor observer behind Shingle Reeve in NODE_00 combat');
 
-  // 3) Step into `DUEL_STATES.TITAN_WINDUP` and verify live diegetic steel blade-glint + early (`u >= 0.12`) `titan_sword` arc ribbon!
+  // 3) Step into `DUEL_STATES.FOE_WINDUP` and verify live diegetic steel blade-glint + early (`u >= 0.12`) `foe_sword` arc ribbon!
   let sawWindupGlint = false;
-  let sawEarlyTitanRibbon = false;
+  let sawEarlyFoeRibbon = false;
   for (let f = 0; f < 240; f += 1) {
     game.stepFrame(FIXED_DT);
-    if (game.combatFSM?.state === DUEL_STATES.TITAN_WINDUP) {
-      const glint = game.renderer.getTitanBladeGlintState();
+    if (game.combatFSM?.state === DUEL_STATES.FOE_WINDUP) {
+      const glint = game.renderer.getFoeBladeGlintState();
       if (glint?.active && glint.phase === 'WINDUP') {
         sawWindupGlint = true;
       }
-      const trail = game.renderer.vfx.trails.get('titan_sword');
+      const trail = game.renderer.vfx.trails.get('foe_sword');
       if (trail && trail.samples.length >= 2 && trail.paletteKey === 'steel_telegraph') {
-        sawEarlyTitanRibbon = true;
+        sawEarlyFoeRibbon = true;
       }
-      if (sawWindupGlint && sawEarlyTitanRibbon) break;
+      if (sawWindupGlint && sawEarlyFoeRibbon) break;
     }
   }
-  assert.equal(sawWindupGlint, true, 'Expected active diegetic Wrecker blade-glint during TITAN_WINDUP');
-  assert.equal(sawEarlyTitanRibbon, true, 'Expected honed-steel titan_sword arc ribbon during TITAN_WINDUP');
+  assert.equal(sawWindupGlint, true, 'Expected active diegetic Wrecker blade-glint during FOE_WINDUP');
+  assert.equal(sawEarlyFoeRibbon, true, 'Expected honed-steel foe_sword arc ribbon during FOE_WINDUP');
 
   // 4) Land 2 counter-hits -> `SCENE_01B_BOARDING` removes `darkKnightIntro` cleanly and plays execution cinema!
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
@@ -1696,9 +1696,9 @@ test('8. Cycle 45 1v1 Shingle Reeve Prologue (titan_17 Champion Staging), Englis
     await game._bloodlineVowStagePromise;
   }
   const stagedHeroBeforeVow = game.sceneActors.hero;
-  const stagedTitanBeforeVow = game.sceneActors.titan;
+  const stagedFoeBeforeVow = game.sceneActors.foe;
   const stagedArenaBeforeVow = game.sceneActors.arena;
-  assert.ok(stagedHeroBeforeVow && stagedTitanBeforeVow && stagedArenaBeforeVow, 'NODE_01 actors must be pre-staged before SCENE_02_FIRST_EBB');
+  assert.ok(stagedHeroBeforeVow && stagedFoeBeforeVow && stagedArenaBeforeVow, 'NODE_01 actors must be pre-staged before SCENE_02_FIRST_EBB');
 
   game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 25));
@@ -1710,7 +1710,7 @@ test('8. Cycle 45 1v1 Shingle Reeve Prologue (titan_17 Champion Staging), Englis
   assert.equal(game.phase, 'EXPLORATION');
   assert.equal(game.slot.currentNodeId, 'NODE_01');
   assert.equal(game.sceneActors.hero, stagedHeroBeforeVow, 'Renn model must NOT swap or respawn after SCENE_02_FIRST_EBB');
-  assert.equal(game.sceneActors.titan, stagedTitanBeforeVow, 'NODE_01 Wrecker must NOT pop or respawn after SCENE_02_FIRST_EBB');
+  assert.equal(game.sceneActors.foe, stagedFoeBeforeVow, 'NODE_01 Wrecker must NOT pop or respawn after SCENE_02_FIRST_EBB');
   assert.equal(game.sceneActors.arena, stagedArenaBeforeVow, 'NODE_01 Arena must NOT rebuild after SCENE_02_FIRST_EBB');
 
   game.destroy();

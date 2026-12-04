@@ -366,24 +366,24 @@ test("vfx_trails.js: 120Hz Catmull-Rom sword trails (#FF5A1F default vs #00D8FF 
   assert.equal(vfx.trails.has("hero"), false, "Expired slash ribbon samples must auto-prune");
 });
 
-test("camera_rails.js: Cycle 39 932x430 tight over-the-right-shoulder standoff (53.5°/56° FOV), StorePortrait, TitanPvP, Parry hitstop & Magic 0.12x slow-mo", () => {
+test("camera_rails.js: Cycle 39 932x430 tight over-the-right-shoulder standoff (53.5°/56° FOV), StorePortrait, FoePvP, Parry hitstop & Magic 0.12x slow-mo", () => {
   const cam = new CameraChoreographer(932 / 430);
-  cam.setCombatAnchors([0, 0, 1.16], [0, 0, -1.16], { rigClass: "RIG_A_KNIGHT", titanScale: 1.0 });
+  cam.setCombatAnchors([0, 0, 1.16], [0, 0, -1.16], { rigClass: "RIG_A_KNIGHT", foeScale: 1.0 });
   cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
   assert.ok(Math.abs(cam.fovSpring.value - 53.5) < 1e-3);
 
   // Renn torso sits at far left edge (nx <= 0.14), pelvis/legs below frustum (ny > 1.0), Wrecker commands center stage [0.48..0.55]!
   const heroScreen = cam.projectToViewport([0, 1.15, 1.16], 932, 430);
   const heroPelvis = cam.projectToViewport([0, 0.96, 1.16], 932, 430);
-  const titanScreen = cam.projectToViewport([0, 1.18, -1.16], 932, 430);
+  const foeScreen = cam.projectToViewport([0, 1.18, -1.16], 932, 430);
   const heroNx = heroScreen.x / 932;
-  const titanNx = titanScreen.x / 932;
+  const foeNx = foeScreen.x / 932;
   assert.ok(heroNx <= 0.14, `Expected Renn over-the-shoulder edge <= 0.14, got ${heroNx}`);
   assert.ok(heroPelvis.y / 430 > 1.0 && heroPelvis.visible === false, "Renn hips/pelvis must stay below/outside the frustum");
-  assert.ok(titanNx >= 0.48 && titanNx <= 0.56, `Expected Wrecker commanding center stage [0.48..0.56], got ${titanNx}`);
+  assert.ok(foeNx >= 0.48 && foeNx <= 0.56, `Expected Wrecker commanding center stage [0.48..0.56], got ${foeNx}`);
 
   // Giant rig auto-widens NeutralStandoff FOV to 56° and drops to low-angle upward tilt (eye.y=0.94 -> target.y=1.88)
-  cam.setCombatAnchors([0, 0, 2.3], [0, 0, -2.9], { rigClass: "RIG_D_GIANT", titanScale: 2.05 });
+  cam.setCombatAnchors([0, 0, 2.3], [0, 0, -2.9], { rigClass: "RIG_D_GIANT", foeScale: 2.05 });
   cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
   assert.ok(Math.abs(cam.fovSpring.value - 56.0) < 1e-3);
   assert.ok(cam.eye[1] < 1.0 && cam.target[1] > 1.85, "Giant/Mech camera must tilt upward from low eye height");
@@ -841,13 +841,13 @@ test("V5.1 VFX Polish: Zero-border spark/lance DataTextures, 360deg camera-align
 
   // 2. Verify cross-swing gap/distance break in pushBladeSample & single-sample stale ribbon hiding
   const vfx = new SlashTrailAndParticleSystem(null);
-  vfx.pushBladeSample("titan_sword", [0, 1.0, 0], [0, 2.1, 0], 1.00, "physical");
-  vfx.pushBladeSample("titan_sword", [0.3, 1.0, 0], [0.5, 2.0, 0], 1.02, "physical");
-  assert.equal(vfx.trails.get("titan_sword").samples.length, 2);
+  vfx.pushBladeSample("foe_sword", [0, 1.0, 0], [0, 2.1, 0], 1.00, "physical");
+  vfx.pushBladeSample("foe_sword", [0.3, 1.0, 0], [0.5, 2.0, 0], 1.02, "physical");
+  assert.equal(vfx.trails.get("foe_sword").samples.length, 2);
 
   // Separate swing 0.35s later (> 0.12s) or > 1.05m jump MUST reset trail instead of bridging!
-  vfx.pushBladeSample("titan_sword", [-1.2, 1.0, 0], [-1.8, 2.0, 0], 1.40, "physical");
-  assert.equal(vfx.trails.get("titan_sword").samples.length, 1, "Cross-swing sample must clear stale samples");
+  vfx.pushBladeSample("foe_sword", [-1.2, 1.0, 0], [-1.8, 2.0, 0], 1.40, "physical");
+  assert.equal(vfx.trails.get("foe_sword").samples.length, 1, "Cross-swing sample must clear stale samples");
 
   // 3. Verify _syncThreeSlashRibbonsAndParticles hides single-sample stale meshes AND aligns 360deg Parry lances
   const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
@@ -869,14 +869,14 @@ test("V5.1 VFX Polish: Zero-border spark/lance DataTextures, 360deg camera-align
     return sm;
   });
 
-  // Pre-seed a visible ribbon mesh, then run sync when titan_sword has only 1 sample -> must hide!
+  // Pre-seed a visible ribbon mesh, then run sync when foe_sword has only 1 sample -> must hide!
   const fakeRibbonMesh = new THREE.Mesh(sparkGeom, new THREE.MeshBasicMaterial());
   fakeRibbonMesh.visible = true;
   const mockCtx = {
     vfx,
     threeCamera,
     vfxGroup,
-    _ribbonMeshes: new Map([["titan_sword", fakeRibbonMesh]]),
+    _ribbonMeshes: new Map([["foe_sword", fakeRibbonMesh]]),
     _radialGlowTex: radialTex,
     _streakLanceTex: lanceTex,
     _ribbonFeatherTex: radialTex,
@@ -973,7 +973,7 @@ test("Cycle 01 Phase 1B: 4096x2048 sky panoramas, wet-floor clearcoat, triggerIm
 
   // 3. Verify triggerImpactPunch velocity impulse & escalating HUGE -> MEGA -> ULTRA finisher camera push-ins
   const cam = new CameraChoreographer(932 / 430);
-  cam.setCombatAnchors([0, 0, 1.15], [0, 0, -1.10], { rigClass: "RIG_A_KNIGHT", titanScale: 1.0 });
+  cam.setCombatAnchors([0, 0, 1.15], [0, 0, -1.10], { rigClass: "RIG_A_KNIGHT", foeScale: 1.0 });
   cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
   const fovBefore = cam.fovSpring.value;
   cam.triggerImpactPunch({ kind: "slash", slashVector: [1, -0.4], finisherTier: "MEGA", strength: 1.0 });
@@ -1290,7 +1290,7 @@ test("Cycle 05: 8-Element 3D spawnSpellCastEffect choreography & 20-flute broken
   const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
   const vfx = new SlashTrailAndParticleSystem(null);
   const heroPos = [0, 0, 1.15];
-  const titanPos = [0, 1.25, -1.10];
+  const foePos = [0, 1.25, -1.10];
 
   // 1. Verify all 8 canonical Ebbsworn spells produce distinct 3D constructs, particles & shockwaves
   const allSpells = ["fire", "ice", "shock", "poison", "light", "dark", "heal", "shield"];
@@ -1298,7 +1298,7 @@ test("Cycle 05: 8-Element 3D spawnSpellCastEffect choreography & 20-flute broken
     vfx.particles.length = 0;
     vfx.shockwaves.length = 0;
     vfx.spellConstructs.length = 0;
-    vfx.spawnSpellCastEffect(sp, heroPos, titanPos);
+    vfx.spawnSpellCastEffect(sp, heroPos, foePos);
 
     assert.ok(vfx.particles.length >= 20, `Expected >= 20 particles for spell "${sp}", got ${vfx.particles.length}`);
     assert.ok(vfx.shockwaves.length >= 1, `Expected >= 1 shockwave/halo ring for spell "${sp}"`);
@@ -1312,10 +1312,10 @@ test("Cycle 05: 8-Element 3D spawnSpellCastEffect choreography & 20-flute broken
     } else if (sp === "dark") {
       assert.ok(vfx.spellConstructs.some((c) => c.kind === "void_sphere"), "Dark spell must spawn 3D void implosion sphere");
       const darkVoid0 = vfx.particles.filter((p) => p.spellId === "dark");
-      const meanR0 = darkVoid0.reduce((s, p) => s + Math.hypot(p.x - titanPos[0], p.y - titanPos[1], p.z - titanPos[2]), 0) / darkVoid0.length;
+      const meanR0 = darkVoid0.reduce((s, p) => s + Math.hypot(p.x - foePos[0], p.y - foePos[1], p.z - foePos[2]), 0) / darkVoid0.length;
       vfx.update(0.15, 0.15);
       const darkVoid1 = vfx.particles.filter((p) => p.spellId === "dark");
-      const meanR1 = darkVoid1.reduce((s, p) => s + Math.hypot(p.x - titanPos[0], p.y - titanPos[1], p.z - titanPos[2]), 0) / darkVoid1.length;
+      const meanR1 = darkVoid1.reduce((s, p) => s + Math.hypot(p.x - foePos[0], p.y - foePos[1], p.z - foePos[2]), 0) / darkVoid1.length;
       assert.ok(meanR1 < meanR0 - 0.35, `Dark void particles must implode inward toward target (${meanR0} -> ${meanR1})`);
     } else if (sp === "heal") {
       const s0 = vfx.particles.filter((p) => p.helixStrand === 0);
@@ -1672,7 +1672,7 @@ test("Cycle 10: Generational Ebb Atmospheres (setBloodlineAtmosphere, >=0.28 sha
   assert.ok(pulse > 0.0, "ZONE_C Throne Peak must trigger distant eclipse lightning when bloodline < 0");
 });
 
-test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor GPU zero-leak endurance gate (getResourceTelemetry)", async () => {
+test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Foe / 9-Armor GPU zero-leak endurance gate (getResourceTelemetry)", async () => {
   const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
 
   // 1. Verify exact 73 .webp texture count preserved & Stack hero normal maps exist with non-empty byte sizes
@@ -1713,7 +1713,7 @@ test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor G
     return renderer.loadGLBFromArrayBuffer(relPath, buf);
   };
 
-  const titanRels = Array.from({ length: 28 }, (_, i) => `assets/models/characters/titan_${String(i + 1).padStart(2, "0")}.glb`);
+  const foeRels = Array.from({ length: 28 }, (_, i) => `assets/models/characters/titan_${String(i + 1).padStart(2, "0")}.glb`);
   const armorRels = Array.from({ length: 9 }, (_, i) => `assets/models/equipment/siris_arm_${String(i + 1).padStart(2, "0")}.glb`);
   const weaponRels = [
     "assets/models/equipment/wpn_01.glb",
@@ -1754,7 +1754,7 @@ test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor G
     assert.equal(afterClear.clonedMaterials, 0, `Room ${roomIdx} clearScene must dispose all clonedMaterials`);
 
     const arenaRel = `assets/models/arenas/${arenaFiles[roomIdx % arenaFiles.length]}`;
-    const titanRel = titanRels[roomIdx % titanRels.length];
+    const foeRel = foeRels[roomIdx % foeRels.length];
     const armorRel = armorRels[roomIdx % armorRels.length];
     const wpnRel = weaponRels[roomIdx % weaponRels.length];
     const shdRelA = shieldRels[roomIdx % shieldRels.length];
@@ -1763,10 +1763,10 @@ test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor G
     const propRelA = propRels[roomIdx % propRels.length];
     const propRelB = propRels[(roomIdx + 2) % propRels.length];
 
-    const [arenaAsset, titanAsset, armorAsset, wpnAsset, shdAssetA, shdAssetB, hlmAsset, propAssetA, propAssetB] =
+    const [arenaAsset, foeAsset, armorAsset, wpnAsset, shdAssetA, shdAssetB, hlmAsset, propAssetA, propAssetB] =
       await Promise.all([
         loadCached(arenaRel),
-        loadCached(titanRel),
+        loadCached(foeRel),
         loadCached(armorRel),
         loadCached(wpnRel),
         loadCached(shdRelA),
@@ -1789,11 +1789,11 @@ test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Titan / 9-Armor G
     hero.attachEquipment("shield", new GLTFInstance(shdAssetA));
     hero.attachEquipment("helmet", new GLTFInstance(hlmAsset));
 
-    const titan = renderer.spawnInstance(titanAsset);
-    titan.setTransform([0, 0, -1.8]);
-    titan.attachEquipment("weapon", new GLTFInstance(wpnAsset));
+    const foe = renderer.spawnInstance(foeAsset);
+    foe.setTransform([0, 0, -1.8]);
+    foe.attachEquipment("weapon", new GLTFInstance(wpnAsset));
     if (roomIdx % 3 === 0) {
-      titan.attachEquipment("offhand", new GLTFInstance(wpnAsset));
+      foe.attachEquipment("offhand", new GLTFInstance(wpnAsset));
     }
 
     // Trigger shield fracture (<0.50) to force per-instance material cloning (`ibShieldMatCloned`)
@@ -2148,7 +2148,7 @@ test("Cycle 17: 3D Boss Enrage Auras across all 4 palettes (RAGE_CRIMSON, HELIO_
     const buf = fs.readFileSync(path.join(WORKSPACE, "public", relPath));
     return renderer.loadGLBFromArrayBuffer(relPath, buf);
   };
-  const [heroAsset, titanAsset] = await Promise.all([
+  const [heroAsset, foeAsset] = await Promise.all([
     loadAsset("assets/models/equipment/siris_arm_01.glb"),
     loadAsset("assets/models/characters/titan_28.glb"),
   ]);
@@ -2157,15 +2157,15 @@ test("Cycle 17: 3D Boss Enrage Auras across all 4 palettes (RAGE_CRIMSON, HELIO_
   hero.actorId = "hero";
   hero.setTransform([0, 0, 1.15]);
 
-  const titan = renderer.spawnInstance(titanAsset);
-  titan.actorId = "titan";
-  titan.setTransform([0, 0, -1.35]);
+  const foe = renderer.spawnInstance(foeAsset);
+  foe.actorId = "foe";
+  foe.setTransform([0, 0, -1.35]);
 
-  // 1. Exercise all 4 canonical Boss Enrage Aura palettes on 'titan'
+  // 1. Exercise all 4 canonical Boss Enrage Aura palettes on 'foe'
   for (const palette of ["RAGE_CRIMSON", "HELIO_AEGIS", "MECH_ARC", "VOID_VIOLET"]) {
     renderer.vfx.particles.length = 0;
     renderer.vfx.spellConstructs.length = 0;
-    const res = renderer.setBossEnrageAura("titan", 0.92, palette);
+    const res = renderer.setBossEnrageAura("foe", 0.92, palette);
     assert.equal(res.active, true);
     assert.equal(res.palette, palette);
     assert.equal(res.actorMatched, true);
@@ -2175,8 +2175,8 @@ test("Cycle 17: 3D Boss Enrage Auras across all 4 palettes (RAGE_CRIMSON, HELIO_
     }
     const auraWisps = renderer.vfx.particles.filter((p) => p.isEnrageAura && p.auraPalette === palette);
     assert.ok(auraWisps.length >= 4 && auraWisps.length <= 24, `Expected 4..24 ${palette} enrage wisps, got ${auraWisps.length}`);
-    assert.equal(titan.enrageAuraState.active, true);
-    assert.equal(titan.enrageAuraState.palette, palette);
+    assert.equal(foe.enrageAuraState.active, true);
+    assert.equal(foe.enrageAuraState.palette, palette);
 
     if (palette === "MECH_ARC") {
       assert.ok(
@@ -2187,14 +2187,14 @@ test("Cycle 17: 3D Boss Enrage Auras across all 4 palettes (RAGE_CRIMSON, HELIO_
   }
 
   // 2. Verify intensity === 0 cleanly resets enrage state & purges active aura wisps
-  const offRes = renderer.setBossEnrageAura("titan", 0.0, "RAGE_CRIMSON");
+  const offRes = renderer.setBossEnrageAura("foe", 0.0, "RAGE_CRIMSON");
   assert.equal(offRes.active, false);
   assert.equal(offRes.intensity, 0.0);
-  assert.equal(titan.enrageAuraState.active, false);
+  assert.equal(foe.enrageAuraState.active, false);
   assert.equal(renderer.vfx.particles.filter((p) => p.isEnrageAura).length, 0);
 
   // 3. Re-enable enrage, then clearScene() -> must dispose 100% of cloned enrage materials (`0` GPU leaks!)
-  renderer.setBossEnrageAura("titan", 1.0, "HELIO_AEGIS");
+  renderer.setBossEnrageAura("foe", 1.0, "HELIO_AEGIS");
   renderer.renderFrame(1 / 60);
   assert.ok(renderer.getResourceTelemetry().clonedMaterials >= 1, "Active enrage pulse must clone per-actor materials without mutating shared templates");
   renderer.clearScene();
@@ -2332,10 +2332,10 @@ test("Cycle 19: Edge-to-edge 16:9 ZONE_STORE_STORM storm-cloud skybox & Blind Vi
   );
 });
 
-test("Cycle 20: NODE_03B wet flagstone sunset puddle reflections, setTitanWeaponStage & All 4 Gold Plates >= 89.4 / >= 96.0 critic gates", async () => {
+test("Cycle 20: NODE_03B wet flagstone sunset puddle reflections, setFoeWeaponStage & All 4 Gold Plates >= 89.4 / >= 96.0 critic gates", async () => {
   const {
     InfinityBladeRenderer,
-    TITAN_WEAPON_STAGES,
+    FOE_WEAPON_STAGES,
     upgradeToPhysicalMaterial,
   } = await import("../public/js/engine/renderer_pbr.js");
 
@@ -2346,7 +2346,7 @@ test("Cycle 20: NODE_03B wet flagstone sunset puddle reflections, setTitanWeapon
   );
   assert.equal(stoneMat.userData.ibWetFlagstonePuddles, true, "Arena stone must enable wet flagstone puddle specular reflections");
 
-  // 2. Verify NODE_03B right-arch golden-hour directional sun orientation & setTitanWeaponStage (CLUB -> PILLAR -> UNARMED)
+  // 2. Verify NODE_03B right-arch golden-hour directional sun orientation & setFoeWeaponStage (CLUB -> PILLAR -> UNARMED)
   const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
   renderer.setZoneByNode("NODE_03B");
   assert.equal(renderer._activeNodeId, "NODE_03B");
@@ -2356,25 +2356,25 @@ test("Cycle 20: NODE_03B wet flagstone sunset puddle reflections, setTitanWeapon
     `NODE_03B sunLight (${renderer.sunLight.position.toArray()}) must shine through the +X/-Z right colonnade arches`
   );
 
-  assert.equal(TITAN_WEAPON_STAGES.CLUB, "CLUB");
-  assert.equal(TITAN_WEAPON_STAGES.PILLAR, "PILLAR");
-  assert.equal(TITAN_WEAPON_STAGES.UNARMED, "UNARMED");
+  assert.equal(FOE_WEAPON_STAGES.CLUB, "CLUB");
+  assert.equal(FOE_WEAPON_STAGES.PILLAR, "PILLAR");
+  assert.equal(FOE_WEAPON_STAGES.UNARMED, "UNARMED");
   const mockWpnInst = { visible: true, scale: [1, 1, 1], _threeRoot: new THREE.Group() };
-  const mockTitan = {
+  const mockFoe = {
     visible: true,
     parsed: { skins: [{}] },
     _assetRef: { url: "assets/models/characters/titan_23.glb" },
     attachments: new Map([["weapon", { instance: mockWpnInst }]]),
     _slotThreeRoots: new Map([["weapon", mockWpnInst._threeRoot]]),
   };
-  renderer.instances.add(mockTitan);
-  assert.equal(renderer.setTitanWeaponStage("PILLAR"), "PILLAR");
+  renderer.instances.add(mockFoe);
+  assert.equal(renderer.setFoeWeaponStage("PILLAR"), "PILLAR");
   assert.equal(mockWpnInst.visible, true);
   assert.ok(Math.abs(mockWpnInst.scale[0] - 1.14) < 1e-5, "PILLAR stage must apply 1.14x heavy stone-pillar heft scale");
-  assert.equal(renderer.setTitanWeaponStage("UNARMED"), "UNARMED");
+  assert.equal(renderer.setFoeWeaponStage("UNARMED"), "UNARMED");
   assert.equal(mockWpnInst.visible, false, "UNARMED stage must hide disarmed Giant weapon");
   assert.equal(mockWpnInst._threeRoot.visible, false);
-  assert.equal(renderer.setTitanWeaponStage("CLUB"), "CLUB");
+  assert.equal(renderer.setFoeWeaponStage("CLUB"), "CLUB");
   assert.equal(mockWpnInst.visible, true);
 
   // 3. Verify Cycle 20 Blind Visual Critic gates: Plate 02 >= 90.0, ALL 4 Live Plates >= 89.4, overallMeanQualityScore100 >= 96.0!
@@ -2439,7 +2439,7 @@ test("Cycle 21: Damascus steel (#5E646E) vs antiqued bronze (#B88D4C) Plate 03 (
     return renderer.loadGLBFromArrayBuffer(relPath, fs.readFileSync(path.join(WORKSPACE, "public", relPath)));
   };
 
-  const [arenaA, arenaC, arm01, arm04, titan07, wpn43, shd04, hlm26] = await Promise.all([
+  const [arenaA, arenaC, arm01, arm04, foe07, wpn43, shd04, hlm26] = await Promise.all([
     loadCached("assets/models/arenas/node_03b_balcony_1.glb"),
     loadCached("assets/models/arenas/node_11_throne_room.glb"),
     loadCached("assets/models/equipment/siris_arm_01.glb"),
@@ -2469,10 +2469,10 @@ test("Cycle 21: Damascus steel (#5E646E) vs antiqued bronze (#B88D4C) Plate 03 (
     hero.attachEquipment("helmet", new GLTFInstance(hlm26));
     hero.playAnimation("Idle_Combat", { loop: true, crossFade: 0 });
 
-    const titan = renderer.spawnInstance(titan07);
-    titan.setTransform([0, 0, -1.15]);
-    titan.attachEquipment("weapon", new GLTFInstance(wpn43));
-    titan.playAnimation("Idle_Combat", { loop: true, crossFade: 0 });
+    const foe = renderer.spawnInstance(foe07);
+    foe.setTransform([0, 0, -1.15]);
+    foe.attachEquipment("weapon", new GLTFInstance(wpn43));
+    foe.playAnimation("Idle_Combat", { loop: true, crossFade: 0 });
   };
 
   spawnDuelRoom(0);
@@ -2508,7 +2508,7 @@ test("Cycle 21: Damascus steel (#5E646E) vs antiqued bronze (#B88D4C) Plate 03 (
     }
     if (frame % 120 === 0) {
       const auraPal = auraKeys[(frame / 120) % auraKeys.length];
-      renderer.setBossEnrageAura("titan", frame % 240 === 0 ? 0.0 : 0.95, auraPal);
+      renderer.setBossEnrageAura("foe", frame % 240 === 0 ? 0.0 : 0.95, auraPal);
       renderer.setShieldDamageRatio("player", (frame % 360) / 360);
     }
 
@@ -2596,15 +2596,15 @@ test("Cycle 22: 6-Element Sword-Slash Ribbon Tinting (setWeaponTrailElement) & d
     for (let s = 0; s < 5; s++) {
       const t = renderer.elapsedTime + 0.25 - (4 - s) * 0.042;
       renderer.vfx.pushBladeSample("player_sword", [s * 0.12, 1.0, 0.8], [s * 0.12, 1.8, 0.5], t, "physical");
-      renderer.vfx.pushBladeSample("titan_sword", [-s * 0.12, 1.1, -0.8], [-s * 0.12, 1.9, -0.5], t, "physical");
+      renderer.vfx.pushBladeSample("foe_sword", [-s * 0.12, 1.1, -0.8], [-s * 0.12, 1.9, -0.5], t, "physical");
     }
     renderer.elapsedTime += 0.25;
     renderer.renderFrame(1 / 60);
 
     const playerMesh = renderer._ribbonMeshes.get("player_sword");
-    const titanMesh = renderer._ribbonMeshes.get("titan_sword");
+    const foeMesh = renderer._ribbonMeshes.get("foe_sword");
     assert.ok(playerMesh && playerMesh.visible, `Player slash ribbon must be visible for element ${el}`);
-    assert.ok(titanMesh && titanMesh.visible, `Wrecker slash ribbon must stay visible for element ${el}`);
+    assert.ok(foeMesh && foeMesh.visible, `Wrecker slash ribbon must stay visible for element ${el}`);
 
     const colAttr = playerMesh.geometry.attributes.position && playerMesh.geometry.attributes.color;
     const posAttr = playerMesh.geometry.attributes.position;
@@ -3107,7 +3107,7 @@ test("Cycle 28: Expanded 11-Sheet / 285-Cell Blind Perceptual Quality Critic Aud
     gold_vs_live_4plates: 8,
     all_18_cutscenes: 18,
     all_22_arenas: 24,
-    all_28_titans: 28,
+    all_28_foes: 28,
     hero_9armors_turntable: 27,
     all_41_helms_equipped: 42,
     all_54_wpns_29_shields_equipped: 84,
@@ -3255,7 +3255,7 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
   }
 
   // Verify `titan_07` (the Keeper), `titan_09` (Figurehead-Bearer), and the other repaired ForgeV2 Wreckers (`14, 21, 26, 27`)!
-  const titanChecks = [
+  const foeChecks = [
     "assets/models/characters/titan_07.glb",
     "assets/models/characters/titan_09.glb",
     "assets/models/characters/titan_14.glb",
@@ -3264,17 +3264,17 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
     "assets/models/characters/titan_27.glb",
   ];
 
-  for (const relUrl of titanChecks) {
+  for (const relUrl of foeChecks) {
     const buf = fs.readFileSync(path.join(WORKSPACE, "public", relUrl)).buffer;
     const asset = await renderer.loadGLBFromArrayBuffer(relUrl, buf);
-    const titanInst = renderer.spawnInstance(asset);
-    titanInst.actorId = "titan";
-    titanInst.setTransform([0, 0, -1.85], [0, 0, 0, 1], 1.0);
+    const foeInst = renderer.spawnInstance(asset);
+    foeInst.actorId = "foe";
+    foeInst.setTransform([0, 0, -1.85], [0, 0, 0, 1], 1.0);
 
     for (const clipName of ["Idle_Combat", "Idle_Exploration"]) {
-      const ok = titanInst.playAnimation(clipName, { loop: true, crossFade: 0 });
+      const ok = foeInst.playAnimation(clipName, { loop: true, crossFade: 0 });
       assert.equal(ok, true, `Expected ${clipName} playable on ${relUrl}`);
-      const tel = renderer.getActorSpinePostureTelemetry("titan");
+      const tel = renderer.getActorSpinePostureTelemetry("foe");
       assert.equal(tel.actorMatched, true);
       assert.equal(tel.jointsFound, 6, `${relUrl} [${clipName}] missing spine joints`);
       assert.equal(
@@ -3303,17 +3303,17 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
 
     // 3. Negative detector sanity check on the final Wrecker instance: synthetic severe dorsal hunch MUST trip `isHeroicUpright === false`!
     if (relUrl.endsWith("titan_09.glb")) {
-      const sp2Bone = titanInst._threeBoneByName.get("spine_02");
-      const neckBone = titanInst._threeBoneByName.get("neck_01");
+      const sp2Bone = foeInst._threeBoneByName.get("spine_02");
+      const neckBone = foeInst._threeBoneByName.get("neck_01");
       sp2Bone.position.z -= 0.14;
       neckBone.position.z -= 0.16;
-      titanInst._threeWorldSynced = true;
-      const hunchedTel = renderer.getActorSpinePostureTelemetry("titan");
+      foeInst._threeWorldSynced = true;
+      const hunchedTel = renderer.getActorSpinePostureTelemetry("foe");
       assert.equal(hunchedTel.isHeroicUpright, false, "Detector must flag synthetic -15cm dorsal hunch as non-upright");
       assert.ok(hunchedTel.sagittalKyphosisBowMeters > hunchedTel.maxAllowedKyphosisBowMeters);
     }
 
-    renderer.removeInstance(titanInst);
+    renderer.removeInstance(foeInst);
   }
 
   const resTel = renderer.getResourceTelemetry();
@@ -3321,24 +3321,24 @@ test("Cycle 29: Runtime Bind-Delta Retargeting Guard & getActorSpinePostureTelem
   renderer.dispose();
 });
 
-test("Cycle 38: Dynamic setTitanWindupHint camera tracking, 3-band HDR weapon ribbons, 48-72 gravity-bouncing sparks (restitution 0.45) & 3D clash shockwave rings", async () => {
+test("Cycle 38: Dynamic setFoeWindupHint camera tracking, 3-band HDR weapon ribbons, 48-72 gravity-bouncing sparks (restitution 0.45) & 3D clash shockwave rings", async () => {
   const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
 
   // 1. Verify dynamic windup camera tracking (+2.6 deg FOV breath, +-0.20m lateral & +0.14m overhead look bias)
   const cam = new CameraChoreographer(932 / 430);
-  cam.setCombatAnchors([0, 0, 1.16], [0, 0, -1.16], { rigClass: "RIG_A_KNIGHT", titanScale: 1.0 });
+  cam.setCombatAnchors([0, 0, 1.16], [0, 0, -1.16], { rigClass: "RIG_A_KNIGHT", foeScale: 1.0 });
   cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
   const baseFov = cam.fovSpring.value;
   const baseLookX = cam.target[0];
   const baseLookY = cam.target[1];
 
-  cam.setTitanWindupHint({ active: true, weight: 1.0, dirX: 1.0, dirY: 1.0, phase: "WINDUP" });
+  cam.setFoeWindupHint({ active: true, weight: 1.0, dirX: 1.0, dirY: 1.0, phase: "WINDUP" });
   for (let f = 0; f < 45; f += 1) cam.update(1 / 60);
   assert.ok(Math.abs((cam.fovSpring.value - baseFov) - 2.6) < 0.08, `Expected +2.6 deg windup FOV breath, got ${cam.fovSpring.value - baseFov}`);
   assert.ok(Math.abs((cam.target[0] - baseLookX) - 0.20) < 0.02, `Expected +0.20m lateral look tracking, got ${cam.target[0] - baseLookX}`);
   assert.ok(Math.abs((cam.target[1] - baseLookY) - 0.14) < 0.02, `Expected +0.14m overhead look tracking, got ${cam.target[1] - baseLookY}`);
 
-  cam.setTitanWindupHint(null);
+  cam.setFoeWindupHint(null);
   for (let f = 0; f < 45; f += 1) cam.update(1 / 60);
   assert.ok(Math.abs(cam.fovSpring.value - baseFov) < 0.08);
 
@@ -3407,7 +3407,7 @@ test("Cycle 39: AgXToneMapping (0.90), soft-knee sun compression, clamped irradi
   assert.ok(renderer.flashPointLight.intensity <= 1.10, `Expected flashPointLight <= 1.10, got ${renderer.flashPointLight.intensity}`);
 
   // 3. Verify 3D curved incoming strike-plane arc + arrowhead (Ice-Cyan #38E8FF, Amber #FF9E2C, Crimson #FF2A3C)
-  renderer.setTitanBladeGlint(true, {
+  renderer.setFoeBladeGlint(true, {
     base: [0.15, 1.35, -1.05],
     tip: [-0.45, 1.35, -0.95],
     swingDir: [-1, 0],
@@ -3417,7 +3417,7 @@ test("Cycle 39: AgXToneMapping (0.90), soft-knee sun compression, clamped irradi
     phase: "WINDUP",
   });
   renderer.renderFrame(1 / 60);
-  const bgState = renderer.getTitanBladeGlintState();
+  const bgState = renderer.getFoeBladeGlintState();
   assert.deepEqual(bgState.swingDir, [-1, 0]);
   assert.deepEqual(bgState.parryDir, [1, 0]);
   assert.ok(Math.abs(bgState.windupU - 0.75) < 1e-6);
@@ -3463,7 +3463,7 @@ test("Cycle 39: AgXToneMapping (0.90), soft-knee sun compression, clamped irradi
   renderer.dispose();
 });
 
-test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -2.2dB gentle sidechain) & 99-Cue Bespoke Weapon/Titan Audio Profiles", async () => {
+test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -2.2dB gentle sidechain) & 99-Cue Bespoke Weapon/Foe Audio Profiles", async () => {
   const {
     AMBIENCE_COMBAT_DUCK_GAIN,
     COMBAT_VOCALS_CATALOG,
@@ -3471,21 +3471,21 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
     SIDECHAIN_ATTACK_SEC,
     SIDECHAIN_DUCK_GAIN,
     SIDECHAIN_RELEASE_SEC,
-    TITAN_VOCAL_ARCHETYPES,
+    FOE_VOCAL_ARCHETYPES,
     WebAudioMixer,
     resolveEquipFoleyCue,
     resolvePlayerWeaponAudio,
-    resolveTitanActionAudio,
-    resolveTitanVocalArchetype,
+    resolveFoeActionAudio,
+    resolveFoeVocalArchetype,
   } = await import("../public/js/audio/sound_engine.js");
 
   // 1) Verify exact 112 SFX manifest cues & 44 combat vocals including FERAL_ASSASSIN + EXO_MECH
   assert.equal(Object.keys(IB1_SFX_MANIFEST).length, 112, "Expected 112 canonical SFX manifest entries");
   assert.equal(Object.keys(COMBAT_VOCALS_CATALOG).length, 44, "Expected 44 combat vocal entries");
-  assert.equal(resolveTitanVocalArchetype({ titanId: "titan_21", rigClass: "RIG_C_DUAL" }), TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
-  assert.equal(resolveTitanVocalArchetype({ name: "Shadow Assassin" }), TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
-  assert.equal(resolveTitanVocalArchetype({ titanId: "titan_28", rigClass: "RIG_E_MECH" }), TITAN_VOCAL_ARCHETYPES.EXO_MECH);
-  assert.equal(resolveTitanVocalArchetype({ titanId: "titan_07" }), TITAN_VOCAL_ARCHETYPES.RAIDRIAR);
+  assert.equal(resolveFoeVocalArchetype({ foeId: "titan_21", rigClass: "RIG_C_DUAL" }), FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
+  assert.equal(resolveFoeVocalArchetype({ name: "Shadow Assassin" }), FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
+  assert.equal(resolveFoeVocalArchetype({ foeId: "titan_28", rigClass: "RIG_E_MECH" }), FOE_VOCAL_ARCHETYPES.EXO_MECH);
+  assert.equal(resolveFoeVocalArchetype({ foeId: "titan_07" }), FOE_VOCAL_ARCHETYPES.RAIDRIAR);
 
   // 2) Verify bespoke weapon-class & elemental resolvers + Wrecker archetype action resolvers
   assert.equal(resolvePlayerWeaponAudio("wpn_43").swingCue, "infinity_blade_swing");
@@ -3505,14 +3505,14 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
   assert.equal(resolvePlayerWeaponAudio("wpn_17").elementalCue, "wpn_elem_ice");
   assert.equal(resolvePlayerWeaponAudio("wpn_07").elementalCue, "wpn_elem_shock");
 
-  assert.equal(resolveTitanActionAudio("titan_07", { isHeavy: true }).swingCue, "infinity_blade_swing");
-  assert.equal(resolveTitanActionAudio("titan_07", { isHeavy: false }).swingCue, "titan_whoosh_heavy");
-  assert.equal(resolveTitanActionAudio("titan_25").swingCue, "titan_swing_colossus");
-  assert.equal(resolveTitanActionAudio("titan_25").hitPlayerCue, "titan_hit_colossus");
-  assert.equal(resolveTitanActionAudio("titan_21").swingCue, "titan_swing_assassin");
-  assert.equal(resolveTitanActionAudio("titan_28").swingCue, "titan_swing_mech");
-  assert.equal(resolveTitanActionAudio("titan_09").hitPlayerCue, "titan_hit_mech");
-  assert.equal(resolveTitanActionAudio("titan_01", { isHeavy: false }).swingCue, "titan_whoosh_light");
+  assert.equal(resolveFoeActionAudio("titan_07", { isHeavy: true }).swingCue, "infinity_blade_swing");
+  assert.equal(resolveFoeActionAudio("titan_07", { isHeavy: false }).swingCue, "titan_whoosh_heavy");
+  assert.equal(resolveFoeActionAudio("titan_25").swingCue, "titan_swing_colossus");
+  assert.equal(resolveFoeActionAudio("titan_25").hitPlayerCue, "titan_hit_colossus");
+  assert.equal(resolveFoeActionAudio("titan_21").swingCue, "titan_swing_assassin");
+  assert.equal(resolveFoeActionAudio("titan_28").swingCue, "titan_swing_mech");
+  assert.equal(resolveFoeActionAudio("titan_09").hitPlayerCue, "titan_hit_mech");
+  assert.equal(resolveFoeActionAudio("titan_01", { isHeavy: false }).swingCue, "titan_whoosh_light");
 
   const makeParam = (initVal = 1.0) => {
     const events = [];
@@ -3628,7 +3628,7 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
     const hitRes = await mixer.playWeaponHit("wpn_44");
     assert.equal(hitRes.cueId, "wpn_hit_heavy_crush");
     assert.equal(hitRes.profile.elementalCue, "wpn_elem_fire");
-    const titRes = await mixer.playTitanSwing("titan_25");
+    const titRes = await mixer.playFoeSwing("titan_25");
     assert.equal(titRes.cueId, "titan_swing_colossus");
 
     const expMix = mixer.setCombatMixState(false);

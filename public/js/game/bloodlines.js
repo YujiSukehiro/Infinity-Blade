@@ -27,25 +27,25 @@ import {
 /**
  * Canonical 6 Playable Multiplayer Arena Wrecker Tiers (04_enemies_and_bosses.md Sec 7.2)
  */
-export const ARENA_PLAYABLE_TITANS = Object.freeze([
-  { tier: 1, titanId: 'titan_09', name: 'Figurehead-Bearer', rig: 'RIG_B_BRUTE', unlockGold: 0, attackBonus: 25, maxChainDots: 3, speedScalar: 1.00, chopElement: null },
-  { tier: 2, titanId: 'titan_22', name: 'Tide-Ox', rig: 'RIG_D_GIANT', unlockGold: 650, attackBonus: 35, maxChainDots: 3, speedScalar: 0.95, chopElement: 'unblockable_stomp' },
-  { tier: 3, titanId: 'titan_26', name: 'Lamp-Engine', rig: 'RIG_E_MECH', unlockGold: 1350, attackBonus: 50, maxChainDots: 4, speedScalar: 1.00, chopElement: 'unblockable_ram' },
-  { tier: 4, titanId: 'titan_02', name: 'Assassin', rig: 'RIG_A_KNIGHT', unlockGold: 2100, attackBonus: 40, maxChainDots: 4, speedScalar: 1.20, chopElement: 'shock_5' },
-  { tier: 5, titanId: 'titan_04', name: 'Iron Guard', rig: 'RIG_A_KNIGHT', unlockGold: 3000, attackBonus: 50, maxChainDots: 5, speedScalar: 1.30, chopElement: 'shock_10' },
-  { tier: 6, titanId: 'titan_07', name: 'The Keeper', rig: 'RIG_A_KNIGHT', unlockGold: 4200, attackBonus: 60, maxChainDots: 6, speedScalar: 1.40, chopElement: 'shock_15_flurry' }
+export const ARENA_PLAYABLE_FOES = Object.freeze([
+  { tier: 1, foeId: 'titan_09', name: 'Figurehead-Bearer', rig: 'RIG_B_BRUTE', unlockGold: 0, attackBonus: 25, maxChainDots: 3, speedScalar: 1.00, chopElement: null },
+  { tier: 2, foeId: 'titan_22', name: 'Tide-Ox', rig: 'RIG_D_GIANT', unlockGold: 650, attackBonus: 35, maxChainDots: 3, speedScalar: 0.95, chopElement: 'unblockable_stomp' },
+  { tier: 3, foeId: 'titan_26', name: 'Lamp-Engine', rig: 'RIG_E_MECH', unlockGold: 1350, attackBonus: 50, maxChainDots: 4, speedScalar: 1.00, chopElement: 'unblockable_ram' },
+  { tier: 4, foeId: 'titan_02', name: 'Assassin', rig: 'RIG_A_KNIGHT', unlockGold: 2100, attackBonus: 40, maxChainDots: 4, speedScalar: 1.20, chopElement: 'shock_5' },
+  { tier: 5, foeId: 'titan_04', name: 'Iron Guard', rig: 'RIG_A_KNIGHT', unlockGold: 3000, attackBonus: 50, maxChainDots: 5, speedScalar: 1.30, chopElement: 'shock_10' },
+  { tier: 6, foeId: 'titan_07', name: 'The Keeper', rig: 'RIG_A_KNIGHT', unlockGold: 4200, attackBonus: 60, maxChainDots: 6, speedScalar: 1.40, chopElement: 'shock_15_flurry' }
 ]);
 
 /**
- * Cycle 08 6-Titan Playable 1v1 Multiplayer Lobby Roster (`MP_PLAYABLE_TITANS`):
- * Keeps `titan_01` (*Shingle-Picker*) first (`unlockGold: 0`) for 100% `[data-pick-titan="titan_01"]`
+ * Cycle 08 6-Foe Playable 1v1 Multiplayer Lobby Roster (`MP_PLAYABLE_FOES`):
+ * Keeps `titan_01` (*Shingle-Picker*) first (`unlockGold: 0`) for 100% `[data-pick-foe="titan_01"]`
  * `HumanPlaytestBot` compatibility, followed by *Figurehead-Bearer*, *Flare Brute*, *Brute*,
- * *the Shingle Reeve*, and *Lamp-Engine* — each spawning its authentic `.glb` + canonical `TITANS_DB` gear!
+ * *the Shingle Reeve*, and *Lamp-Engine* — each spawning its authentic `.glb` + canonical `FOES_DB` gear!
  */
-export const MP_PLAYABLE_TITANS = Object.freeze([
+export const MP_PLAYABLE_FOES = Object.freeze([
   Object.freeze({
     tier: 1,
-    titanId: 'titan_01',
+    foeId: 'titan_01',
     name: 'Shingle-Picker',
     rig: 'RIG_A_KNIGHT',
     archetype: 'Knight',
@@ -59,7 +59,7 @@ export const MP_PLAYABLE_TITANS = Object.freeze([
   }),
   Object.freeze({
     tier: 2,
-    titanId: 'titan_09',
+    foeId: 'titan_09',
     name: 'Figurehead-Bearer',
     rig: 'RIG_B_BRUTE',
     archetype: 'Brute',
@@ -73,7 +73,7 @@ export const MP_PLAYABLE_TITANS = Object.freeze([
   }),
   Object.freeze({
     tier: 3,
-    titanId: 'titan_11',
+    foeId: 'titan_11',
     name: 'Flare Brute',
     rig: 'RIG_B_BRUTE',
     archetype: 'Paladin',
@@ -87,7 +87,7 @@ export const MP_PLAYABLE_TITANS = Object.freeze([
   }),
   Object.freeze({
     tier: 4,
-    titanId: 'titan_14',
+    foeId: 'titan_14',
     name: 'Brute',
     rig: 'RIG_B_BRUTE',
     archetype: 'Berserker',
@@ -101,7 +101,7 @@ export const MP_PLAYABLE_TITANS = Object.freeze([
   }),
   Object.freeze({
     tier: 5,
-    titanId: 'titan_17',
+    foeId: 'titan_17',
     name: 'Brannoch Tole, the Shingle Reeve',
     rig: 'RIG_A_KNIGHT',
     archetype: 'Lamp Court',
@@ -115,7 +115,7 @@ export const MP_PLAYABLE_TITANS = Object.freeze([
   }),
   Object.freeze({
     tier: 6,
-    titanId: 'titan_26',
+    foeId: 'titan_26',
     name: 'Lamp-Engine',
     rig: 'RIG_E_MECH',
     archetype: 'Construct',
@@ -264,7 +264,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
   if (nodeId === 'NODE_00') {
     return {
       nodeId,
-      titanId: 'titan_17',
+      foeId: 'titan_17',
       level: 20,
       maxHP: 900,
       slashDamage: 15,
@@ -288,7 +288,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
 
     return {
       nodeId,
-      titanId: 'titan_07',
+      foeId: 'titan_07',
       level,
       maxHP,
       slashDamage,
@@ -312,7 +312,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
     const hpMult = 1 + 0.85 * C;
     return {
       nodeId,
-      titanId: enc.fixedTitanId,
+      foeId: enc.fixedFoeId,
       soulCellKey: enc.soulCellKey,
       level,
       maxHP: Math.round(baseHPMap[nodeId] * hpMult),
@@ -333,7 +333,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
       return {
         nodeId,
         phase: 2,
-        titanId: 'titan_08', // the Cantor
+        foeId: 'titan_08', // the Cantor
         level,
         maxHP: Math.max(12000, Math.round(1.00 * playerMaxHP)),
         slashDamage: Math.max(950, Math.round(1.15 * playerBaseSlashDmg)),
@@ -349,7 +349,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
     return {
       nodeId,
       phase: 1,
-      titanId: 'titan_28', // Bellman
+      foeId: 'titan_28', // Bellman
       level,
       maxHP: Math.round(52000 * (1 + 0.80 * C)),
       slashDamage: Math.round(24 + 5.5 * level),
@@ -373,16 +373,16 @@ export function computeNodeEncounterSpec(nodeId, slot, {
     level = enc.baseLevelBL1 + 8 * (B - 1) + 50 * C + jitter;
   }
 
-  let titanId = enc.fixedTitanId;
-  if (!titanId && B === 1 && C === 0 && enc.fixedTitanIdBL1) {
-    titanId = enc.fixedTitanIdBL1; // Figurehead-Bearer fixed on Ebb 1 Fight #1
+  let foeId = enc.fixedFoeId;
+  if (!foeId && B === 1 && C === 0 && enc.fixedFoeIdBL1) {
+    foeId = enc.fixedFoeIdBL1; // Figurehead-Bearer fixed on Ebb 1 Fight #1
   }
-  if (!titanId) {
-    const pool = enc.titanPool.filter((id) => id !== 'titan_16' || B >= 3 || C >= 1); // Hatchwarden appears BL3+
-    titanId = pool[Math.floor(randomFn() * pool.length)] || enc.titanPool[0];
+  if (!foeId) {
+    const pool = enc.foePool.filter((id) => id !== 'titan_16' || B >= 3 || C >= 1); // Hatchwarden appears BL3+
+    foeId = pool[Math.floor(randomFn() * pool.length)] || enc.foePool[0];
   }
 
-  const isGiantOrGolem = ['titan_22', 'titan_23', 'titan_24', 'titan_26', 'titan_27'].includes(titanId);
+  const isGiantOrGolem = ['titan_22', 'titan_23', 'titan_24', 'titan_26', 'titan_27'].includes(foeId);
   const hpArchetypeMult = nodeId === 'NODE_10' ? 1.45 : (isGiantOrGolem ? 1.35 : 1.0);
   const atkArchetypeMult = isGiantOrGolem ? 1.25 : 1.0;
 
@@ -393,7 +393,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
 
   return {
     nodeId,
-    titanId,
+    foeId,
     level,
     maxHP,
     slashDamage,
@@ -767,7 +767,7 @@ export function startNewGamePlus(slot) {
     gold: slot.gold,
     ownedItems: [...slot.ownedItems],
     masteryTargetMultiplier: slot.ngPlusCycle + 1,
-    baselineCastleTitanFloorLevel: 50 * slot.ngPlusCycle + 1,
+    baselineCastleFoeFloorLevel: 50 * slot.ngPlusCycle + 1,
     darkMechStoreAvailable: Boolean(slot.darkMechUnlocked),
     ngPlusStoreItemsUnlocked: ['wpn_51', 'wpn_53', 'shd_28', 'hlm_30', 'arm_08', 'rng_21', 'rng_22'].concat(
       slot.ngPlusCycle >= 2 ? ['wpn_52'] : [],
@@ -803,12 +803,12 @@ export class SurvivorArenaSession {
     const level = baseStart + 3 * (W - 1) + bonusSteps;
     const isMilestoneBoss = W % 5 === 0;
     const coliseum = CASTLE_NODES.ARENA_COLISEUM.encounter;
-    const pool = isMilestoneBoss ? coliseum.milestoneBossPool : coliseum.titanPool;
-    const titanId = pool[Math.floor(this.rng() * pool.length)];
+    const pool = isMilestoneBoss ? coliseum.milestoneBossPool : coliseum.foePool;
+    const foeId = pool[Math.floor(this.rng() * pool.length)];
 
     return {
       wave: W,
-      titanId,
+      foeId,
       level,
       isMilestoneBoss,
       maxHP: Math.round((120 + 50 * level + 0.65 * level * level) * (isMilestoneBoss ? 1.35 : 1.0)),
@@ -872,75 +872,75 @@ export class SurvivorArenaSession {
 export class MultiplayerArenaMatch {
   constructor(slot, { playerRole = 'knight' } = {}) {
     this.slot = slot;
-    this.playerRole = playerRole; // 'knight' | 'titan'
+    this.playerRole = playerRole; // 'knight' | 'foe'
     this.round = 1;
     this.knightWins = 0;
-    this.titanWins = 0;
+    this.foeWins = 0;
     this.knightGold = 500;
-    this.titanGold = 500;
-    this.selectedTitanTier = 1;
-    this.selectedTitanId = MP_PLAYABLE_TITANS[0].titanId; // 'titan_01' (Shingle-Picker)
-    this.unlockedTitanIds = new Set([MP_PLAYABLE_TITANS[0].titanId]);
-    this._activeTitanSpec = MP_PLAYABLE_TITANS[0];
+    this.foeGold = 500;
+    this.selectedFoeTier = 1;
+    this.selectedFoeId = MP_PLAYABLE_FOES[0].foeId; // 'titan_01' (Shingle-Picker)
+    this.unlockedFoeIds = new Set([MP_PLAYABLE_FOES[0].foeId]);
+    this._activeFoeSpec = MP_PLAYABLE_FOES[0];
     this.shopDurationSec = 15;
     this.stabCirclesEnabled = false; // Disabled in Ebbsworn Multiplayer for fairness
     this.matchWinner = null;
   }
 
-  getPlayableTitans() {
-    return MP_PLAYABLE_TITANS;
+  getPlayableFoes() {
+    return MP_PLAYABLE_FOES;
   }
 
-  getActivePlayableTitanSpec() {
+  getActivePlayableFoeSpec() {
     return (
-      this._activeTitanSpec ||
-      MP_PLAYABLE_TITANS.find((t) => t.titanId === this.selectedTitanId) ||
-      ARENA_PLAYABLE_TITANS.find((t) => t.tier === this.selectedTitanTier) ||
-      MP_PLAYABLE_TITANS[0]
+      this._activeFoeSpec ||
+      MP_PLAYABLE_FOES.find((t) => t.foeId === this.selectedFoeId) ||
+      ARENA_PLAYABLE_FOES.find((t) => t.tier === this.selectedFoeTier) ||
+      MP_PLAYABLE_FOES[0]
     );
   }
 
-  selectPlayableTitan(titanId) {
+  selectPlayableFoe(foeId) {
     const target =
-      MP_PLAYABLE_TITANS.find((t) => t.titanId === titanId) ||
-      ARENA_PLAYABLE_TITANS.find((t) => t.titanId === titanId);
+      MP_PLAYABLE_FOES.find((t) => t.foeId === foeId) ||
+      ARENA_PLAYABLE_FOES.find((t) => t.foeId === foeId);
     if (!target) {
-      return { unlocked: false, selected: false, reason: 'UNKNOWN_TITAN' };
+      return { unlocked: false, selected: false, reason: 'UNKNOWN_FOE' };
     }
-    if (this.unlockedTitanIds.has(target.titanId) || target.unlockGold === 0) {
-      this.unlockedTitanIds.add(target.titanId);
-      this.selectedTitanId = target.titanId;
-      this.selectedTitanTier = target.tier;
-      this._activeTitanSpec = target;
-      return { unlocked: true, selected: true, titanSpec: target, remainingTitanGold: this.titanGold };
+    if (this.unlockedFoeIds.has(target.foeId) || target.unlockGold === 0) {
+      this.unlockedFoeIds.add(target.foeId);
+      this.selectedFoeId = target.foeId;
+      this.selectedFoeTier = target.tier;
+      this._activeFoeSpec = target;
+      return { unlocked: true, selected: true, foeSpec: target, remainingFoeGold: this.foeGold };
     }
-    if (this.titanGold < target.unlockGold) {
+    if (this.foeGold < target.unlockGold) {
       return { unlocked: false, selected: false, reason: 'INSUFFICIENT_GOLD' };
     }
-    this.titanGold -= target.unlockGold;
-    this.unlockedTitanIds.add(target.titanId);
-    this.selectedTitanId = target.titanId;
-    this.selectedTitanTier = target.tier;
-    this._activeTitanSpec = target;
-    return { unlocked: true, selected: true, titanSpec: target, remainingTitanGold: this.titanGold };
+    this.foeGold -= target.unlockGold;
+    this.unlockedFoeIds.add(target.foeId);
+    this.selectedFoeId = target.foeId;
+    this.selectedFoeTier = target.tier;
+    this._activeFoeSpec = target;
+    return { unlocked: true, selected: true, foeSpec: target, remainingFoeGold: this.foeGold };
   }
 
-  unlockTitanTier(tierNumber) {
-    const target = ARENA_PLAYABLE_TITANS.find((t) => t.tier === tierNumber);
+  unlockFoeTier(tierNumber) {
+    const target = ARENA_PLAYABLE_FOES.find((t) => t.tier === tierNumber);
     if (!target) throw new Error(`Unknown playable Wrecker tier: ${tierNumber}`);
-    if (this.titanGold < target.unlockGold) {
+    if (this.foeGold < target.unlockGold) {
       return { unlocked: false, reason: 'INSUFFICIENT_GOLD' };
     }
-    this.titanGold -= target.unlockGold;
-    this.selectedTitanTier = tierNumber;
-    this.selectedTitanId = target.titanId;
-    this.unlockedTitanIds.add(target.titanId);
-    this._activeTitanSpec = target;
-    return { unlocked: true, titanSpec: target, remainingTitanGold: this.titanGold };
+    this.foeGold -= target.unlockGold;
+    this.selectedFoeTier = tierNumber;
+    this.selectedFoeId = target.foeId;
+    this.unlockedFoeIds.add(target.foeId);
+    this._activeFoeSpec = target;
+    return { unlocked: true, foeSpec: target, remainingFoeGold: this.foeGold };
   }
 
   /**
-   * Resolves Round R ('knight' or 'titan' win):
+   * Resolves Round R ('knight' or 'foe' win):
    * Comeback Mechanic: Round LOSER receives ~25% MORE Gold than Round WINNER!
    */
   recordRoundResult(winnerRole) {
@@ -954,16 +954,16 @@ export class MultiplayerArenaMatch {
     if (winnerRole === 'knight') {
       this.knightWins += 1;
       this.knightGold += winnerPayout;
-      this.titanGold += loserPayout;
+      this.foeGold += loserPayout;
     } else {
-      this.titanWins += 1;
-      this.titanGold += winnerPayout;
+      this.foeWins += 1;
+      this.foeGold += winnerPayout;
       this.knightGold += loserPayout;
     }
 
     let unlockedAchievements = [];
-    if (this.knightWins >= 4 || this.titanWins >= 4) {
-      this.matchWinner = this.knightWins >= 4 ? 'knight' : 'titan';
+    if (this.knightWins >= 4 || this.foeWins >= 4) {
+      this.matchWinner = this.knightWins >= 4 ? 'knight' : 'foe';
       if (this.matchWinner === this.playerRole && this.slot) {
         this.slot.multiplayerMatchesWon = (this.slot.multiplayerMatchesWon ?? 0) + 1;
         unlockedAchievements = evaluateAndUnlockAchievements(this.slot, {
@@ -980,7 +980,7 @@ export class MultiplayerArenaMatch {
       winnerPayout,
       loserPayout,
       knightWins: this.knightWins,
-      titanWins: this.titanWins,
+      foeWins: this.foeWins,
       matchOver: Boolean(this.matchWinner),
       matchWinner: this.matchWinner,
       nextRound: this.matchWinner ? null : this.round,

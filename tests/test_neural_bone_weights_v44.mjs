@@ -145,9 +145,9 @@ test('3. All 37 Character/Armor GLBs: Zero Cross-Limb Leakage, Zero Twist Weight
 
   const allPaths = [
     ...itemsCatalog.armors.map((a) => a.modelPath),
-    ...enemiesCatalog.titans.map((t) => t.modelPath),
+    ...enemiesCatalog.foes.map((t) => t.modelPath),
   ];
-  assert.equal(allPaths.length, 37, 'Expected 9 Renn armors + 28 Titans = 37 rigged GLBs');
+  assert.equal(allPaths.length, 37, 'Expected 9 Renn armors + 28 Foes = 37 rigged GLBs');
 
   for (const rel of allPaths) {
     const inst = loadGLBInstance(rel);

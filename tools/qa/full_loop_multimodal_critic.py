@@ -498,8 +498,8 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
     errors: list[str] = []
 
     armor_paths = [EQUIP_DIR / f"siris_arm_{i:02d}.glb" for i in range(1, 10)]
-    titan_paths = [CHAR_DIR / f"titan_{i:02d}.glb" for i in range(1, 29)]
-    all_37_paths = armor_paths + titan_paths
+    foe_paths = [CHAR_DIR / f"titan_{i:02d}.glb" for i in range(1, 29)]
+    all_37_paths = armor_paths + foe_paths
     required_sockets = ("WeaponMountR", "ShieldMountL", "OffhandMountL", "HeadMount", "ChestMount")
 
     # 1) Audit all 37 character/armor GLBs for rest-pose, twist-joint weight isolation & 5-socket calibration

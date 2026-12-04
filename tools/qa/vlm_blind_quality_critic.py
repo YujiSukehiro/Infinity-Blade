@@ -628,7 +628,7 @@ CORE_SHEET_SPECS = [
         "labels": [f"Arena_Cell_{i + 1:02d}" for i in range(24)],
     },
     {
-        "key": "all_28_titans",
+        "key": "all_28_foes",
         "file": "iter06_all_28_titans_roster.png",
         "fallbackFile": None,
         "cols": 7,
@@ -637,7 +637,7 @@ CORE_SHEET_SPECS = [
         "header_h": 0,
         "footer_h": 32,
         "vfx_cells": {6, 26, 27},
-        "labels": [f"Titan_{i + 1:02d}" for i in range(28)],
+        "labels": [f"Foe_{i + 1:02d}" for i in range(28)],
     },
     {
         "key": "hero_9armors_turntable",

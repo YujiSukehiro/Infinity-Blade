@@ -27,7 +27,7 @@ MAGIC_RUNE_CANVAS: "MagicRuneCanvas",
 FINISHING_BONUS: "FinishingBonusPhase",
 CHARACTER_TURNTABLE: "CharacterTurntable",
 STORE_PORTRAIT: "StorePortrait",
-TITAN_PVP_STANDOFF: "TitanPvpStandoff",
+FOE_PVP_STANDOFF: "FoePvpStandoff",
 CUTSCENE_SHOT: "CutsceneShot",
 };
 export class CameraChoreographer {
@@ -44,12 +44,12 @@ this.rollSpring = new SpringDamper1D(0.0, 0.78, 16.0);
 this.playerRoot = Vec3.create(0, 0, 1.16);
 this.playerForward = Vec3.create(0, 0, -1);
 this.playerRight = Vec3.create(1, 0, 0);
-this.titanRoot = Vec3.create(0, 0, -1.16);
-this.titanScale = 1.0;
-this.titanSternumHeight = 1.02;
+this.foeRoot = Vec3.create(0, 0, -1.16);
+this.foeScale = 1.0;
+this.foeSternumHeight = 1.02;
 this.isGiantRig = false;
-this.isTitanPvp = false;
-this.titanWindupHint = { active: false, weight: 0.0, dirX: 0.0, dirY: 0.0, phase: "NONE" };
+this.isFoePvp = false;
+this.foeWindupHint = { active: false, weight: 0.0, dirX: 0.0, dirY: 0.0, phase: "NONE" };
 this.railPoints = [];
 this.railLooks = [];
 this.railProgress = 0;
@@ -91,8 +91,8 @@ setViewportAspect(width, height) {
 this.aspect = Math.max(0.25, width / Math.max(1, height));
 }
 _updateBasis() {
-const dx = this.titanRoot[0] - this.playerRoot[0];
-const dz = this.titanRoot[2] - this.playerRoot[2];
+const dx = this.foeRoot[0] - this.playerRoot[0];
+const dz = this.foeRoot[2] - this.playerRoot[2];
 const len = Math.hypot(dx, dz);
 if (len > 1e-4) {
 this.playerForward[0] = dx / len;
@@ -104,36 +104,36 @@ Vec3.set(this.playerForward, 0, 0, -1);
 Vec3.cross(this.playerRight, this.playerForward, [0, 1, 0]);
 Vec3.normalize(this.playerRight, this.playerRight);
 }
-setCombatAnchors(playerPos, titanPos, { rigClass = "RIG_A_KNIGHT", titanScale = 1.0, isTitanPvp = false } = {}) {
+setCombatAnchors(playerPos, foePos, { rigClass = "RIG_A_KNIGHT", foeScale = 1.0, isFoePvp = false } = {}) {
 Vec3.copy(this.playerRoot, playerPos);
-Vec3.copy(this.titanRoot, titanPos);
-this.titanScale = titanScale || 1.0;
-this.isGiantRig = rigClass === "RIG_D_GIANT" || rigClass === "RIG_E_MECH" || this.titanScale >= 1.7;
-this.titanSternumHeight = this.isGiantRig ? 1.88 : clamp(1.02 * this.titanScale, 1.02, 1.48);
-this.isTitanPvp = Boolean(isTitanPvp);
+Vec3.copy(this.foeRoot, foePos);
+this.foeScale = foeScale || 1.0;
+this.isGiantRig = rigClass === "RIG_D_GIANT" || rigClass === "RIG_E_MECH" || this.foeScale >= 1.7;
+this.foeSternumHeight = this.isGiantRig ? 1.88 : clamp(1.02 * this.foeScale, 1.02, 1.48);
+this.isFoePvp = Boolean(isFoePvp);
 this._updateBasis();
 }
-setPvpPerspective(isTitanPlayer) {
-this.isTitanPvp = Boolean(isTitanPlayer);
+setPvpPerspective(isFoePlayer) {
+this.isFoePvp = Boolean(isFoePlayer);
 }
-setTitanWindupHint(hint = null) {
+setFoeWindupHint(hint = null) {
 if (!hint || !hint.active) {
-this.titanWindupHint.active = false;
-this.titanWindupHint.weight = 0.0;
-this.titanWindupHint.dirX = 0.0;
-this.titanWindupHint.dirY = 0.0;
-this.titanWindupHint.phase = "NONE";
-return this.titanWindupHint;
+this.foeWindupHint.active = false;
+this.foeWindupHint.weight = 0.0;
+this.foeWindupHint.dirX = 0.0;
+this.foeWindupHint.dirY = 0.0;
+this.foeWindupHint.phase = "NONE";
+return this.foeWindupHint;
 }
-this.titanWindupHint.active = true;
-this.titanWindupHint.weight = clamp(Number(hint.weight ?? 1.0), 0.0, 1.0);
-this.titanWindupHint.dirX = clamp(Number(hint.dirX ?? 0.0), -1.0, 1.0);
-this.titanWindupHint.dirY = clamp(Number(hint.dirY ?? 0.0), -1.0, 1.0);
-this.titanWindupHint.phase = String(hint.phase || "WINDUP");
-return this.titanWindupHint;
+this.foeWindupHint.active = true;
+this.foeWindupHint.weight = clamp(Number(hint.weight ?? 1.0), 0.0, 1.0);
+this.foeWindupHint.dirX = clamp(Number(hint.dirX ?? 0.0), -1.0, 1.0);
+this.foeWindupHint.dirY = clamp(Number(hint.dirY ?? 0.0), -1.0, 1.0);
+this.foeWindupHint.phase = String(hint.phase || "WINDUP");
+return this.foeWindupHint;
 }
-getTitanWindupHint() {
-return { ...this.titanWindupHint };
+getFoeWindupHint() {
+return { ...this.foeWindupHint };
 }
 _playerRelativeToWorld(rightM, upM, forwardOrBackM, out = Vec3.create()) {
 out[0] = this.playerRoot[0] + this.playerRight[0] * rightM + this.playerForward[0] * forwardOrBackM;
@@ -141,12 +141,12 @@ out[1] = this.playerRoot[1] + upM;
 out[2] = this.playerRoot[2] + this.playerRight[2] * rightM + this.playerForward[2] * forwardOrBackM;
 return out;
 }
-_titanRelativeToWorld(rightM, upM, forwardOrBackM, out = Vec3.create()) {
+_foeRelativeToWorld(rightM, upM, forwardOrBackM, out = Vec3.create()) {
 const tfx = -this.playerForward[0], tfz = -this.playerForward[2];
 const trx = -this.playerRight[0], trz = -this.playerRight[2];
-out[0] = this.titanRoot[0] + trx * rightM + tfx * forwardOrBackM;
-out[1] = this.titanRoot[1] + upM;
-out[2] = this.titanRoot[2] + trz * rightM + tfz * forwardOrBackM;
+out[0] = this.foeRoot[0] + trx * rightM + tfx * forwardOrBackM;
+out[1] = this.foeRoot[1] + upM;
+out[2] = this.foeRoot[2] + trz * rightM + tfz * forwardOrBackM;
 return out;
 }
 setExplorationSpline(eyePoints, lookPoints) {
@@ -330,9 +330,9 @@ const backBase = this.isGiantRig ? -0.48 : -0.26;
 const rightBase = this.isGiantRig ? 0.74 : 0.66;
 const lookBiasLeft = -0.12;
 const sternum = Vec3.create(
-this.titanRoot[0] + this.playerRight[0] * lookBiasLeft,
-this.titanRoot[1] + this.titanSternumHeight,
-this.titanRoot[2] + this.playerRight[2] * lookBiasLeft
+this.foeRoot[0] + this.playerRight[0] * lookBiasLeft,
+this.foeRoot[1] + this.foeSternumHeight,
+this.foeRoot[2] + this.playerRight[2] * lookBiasLeft
 );
 const eye = Vec3.create();
 const look = Vec3.copy(Vec3.create(), sternum);
@@ -340,14 +340,14 @@ let fov = baseFov;
 let roll = 0.0;
 let allowWindupTracking = false;
 if (
-(this.isTitanPvp && (this.state === CAMERA_STATES.NEUTRAL_STANDOFF || this.state === CAMERA_STATES.ENGAGE_INTRO)) ||
-this.state === CAMERA_STATES.TITAN_PVP_STANDOFF
+(this.isFoePvp && (this.state === CAMERA_STATES.NEUTRAL_STANDOFF || this.state === CAMERA_STATES.ENGAGE_INTRO)) ||
+this.state === CAMERA_STATES.FOE_PVP_STANDOFF
 ) {
-const sc = clamp(this.titanScale, 1.15, 2.25);
+const sc = clamp(this.foeScale, 1.15, 2.25);
 fov = 54.0;
-this._titanRelativeToWorld(1.18 * sc, 1.72 * sc, -2.95 * sc, eye);
+this._foeRelativeToWorld(1.18 * sc, 1.72 * sc, -2.95 * sc, eye);
 look[0] = this.playerRoot[0];
-look[1] = Math.max(this.playerRoot[1] + 1.45, this.titanRoot[1] + 1.15 * sc);
+look[1] = Math.max(this.playerRoot[1] + 1.45, this.foeRoot[1] + 1.15 * sc);
 look[2] = this.playerRoot[2];
 return { eye, look, fov, roll };
 }
@@ -449,7 +449,7 @@ break;
 case CAMERA_STATES.SWORD_CLASH_QTE: {
 fov = 42.0;
 this._playerRelativeToWorld(0.76, 1.32, -0.58, eye);
-Vec3.lerp(look, this.playerRoot, this.titanRoot, 0.52);
+Vec3.lerp(look, this.playerRoot, this.foeRoot, 0.52);
 look[1] += 1.18;
 break;
 }
@@ -529,12 +529,12 @@ allowWindupTracking = true;
 break;
 }
 }
-if (allowWindupTracking && this.titanWindupHint?.active && this.titanWindupHint.weight > 0.001) {
-const hw = clamp(this.titanWindupHint.weight, 0.0, 1.0);
-const latBias = clamp(this.titanWindupHint.dirX, -1.0, 1.0) * 0.20 * hw;
+if (allowWindupTracking && this.foeWindupHint?.active && this.foeWindupHint.weight > 0.001) {
+const hw = clamp(this.foeWindupHint.weight, 0.0, 1.0);
+const latBias = clamp(this.foeWindupHint.dirX, -1.0, 1.0) * 0.20 * hw;
 const overBias =
 clamp(
-Math.max(0.0, this.titanWindupHint.dirY) * 0.14 + (1.0 - Math.abs(this.titanWindupHint.dirY)) * 0.04,
+Math.max(0.0, this.foeWindupHint.dirY) * 0.14 + (1.0 - Math.abs(this.foeWindupHint.dirY)) * 0.04,
 0.0,
 0.14
 ) * hw;

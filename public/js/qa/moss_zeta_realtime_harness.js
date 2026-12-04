@@ -425,7 +425,7 @@ export class MossZetaRealtimeHarness {
         goal = 'EXPLORE_SWEEP_ROOM_LOOT';
         instruction = 'Collect visible 3D gold bags, potions, and unlocked chests';
       } else if (obs.hasEngageOrb) {
-        goal = obs.nodeId === 'NODE_11' ? 'BOSS_ENGAGE_GOD_KING' : 'EXPLORE_ENGAGE_TITAN';
+        goal = obs.nodeId === 'NODE_11' ? 'BOSS_ENGAGE_GOD_KING' : 'EXPLORE_ENGAGE_FOE';
         instruction = 'Tap Engage reticle to draw blade at 1.0x real-time';
       } else {
         goal = 'EXPLORE_ASCEND_CITADEL_ROUTE';
@@ -514,12 +514,12 @@ export class MossZetaRealtimeHarness {
     this.lastFlashIntensity = flashIntensity;
 
     const heroClip = g?.sceneActors?.hero?.activeAnim?.name || null;
-    const titanClip = g?.sceneActors?.titan?.activeAnim?.name || null;
+    const foeClip = g?.sceneActors?.foe?.activeAnim?.name || null;
 
     const combatState = fsm?.state || null;
     const sw =
       fsm &&
-      (combatState === DUEL_STATES.TITAN_WINDUP || combatState === DUEL_STATES.TITAN_ACTIVE_SWING)
+      (combatState === DUEL_STATES.FOE_WINDUP || combatState === DUEL_STATES.FOE_ACTIVE_SWING)
         ? fsm.currentSwing
         : null;
     const hpRatio = fsm
@@ -538,7 +538,7 @@ export class MossZetaRealtimeHarness {
       combatPaused: Boolean(g?.combatPaused),
       nodeId: g?.slot?.currentNodeId || null,
       heroClip,
-      titanClip,
+      foeClip,
       isWalkingRail: Boolean(renderer?.camera?.isWalkingRail || g?.isGuidedWalking),
       worldPropsCount: Array.isArray(g?.sceneActors?.worldProps)
         ? g.sceneActors.worldProps.length
@@ -551,8 +551,8 @@ export class MossZetaRealtimeHarness {
       shieldRatio,
       shieldHP: fsm ? Number(fsm.player.shieldHP || 0) : 10,
       combatState,
-      isEnemyWindingUp: combatState === DUEL_STATES.TITAN_WINDUP,
-      isEnemyActiveSwing: combatState === DUEL_STATES.TITAN_ACTIVE_SWING,
+      isEnemyWindingUp: combatState === DUEL_STATES.FOE_WINDUP,
+      isEnemyActiveSwing: combatState === DUEL_STATES.FOE_ACTIVE_SWING,
       swingTrajectory: sw ? String(sw.trajectory || '') : '',
       swingTravelDir: typeof sw?.swingTravelDir === 'number' ? sw.swingTravelDir : null,
       swingParryable: Boolean(sw?.parryable),
@@ -572,7 +572,7 @@ export class MossZetaRealtimeHarness {
         fsm &&
           fsm.magicController?.hasCastableSpells?.() &&
           fsm.magicController.isReady() &&
-          !fsm.titan?.immuneToAllElements
+          !fsm.foe?.immuneToAllElements
       ),
       allowedSpellId: fsm?.magicController?.getAllowedSpellIds?.()?.[0] || 'fire',
       hasSplash: Boolean(this._q('.ib-splash-overlay')),
@@ -877,7 +877,7 @@ export class MossZetaRealtimeHarness {
         return {
           kind: 'TAP_ENGAGE_ORB',
           category: 'EXPLORE',
-          label: 'ENGAGE_TITAN',
+          label: 'ENGAGE_FOE',
           payload: {},
         };
       }

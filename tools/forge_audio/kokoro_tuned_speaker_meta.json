@@ -107,10 +107,10 @@
       "targetF0Hz": 110.673
     },
     "WRECKER_BARK": {
-      "dropInFolder": "assets_src/voices/titan/",
+      "dropInFolder": "assets_src/voices/foe/",
       "referenceSources": [
         {
-          "label": "user:titan/actor_ref_blaidd.wav",
+          "label": "user:foe/actor_ref_blaidd.wav",
           "offsetSec": 0.0,
           "weight": 1.0,
           "f0MedianHz": 114.496,

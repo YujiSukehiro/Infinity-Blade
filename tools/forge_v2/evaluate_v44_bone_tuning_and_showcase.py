@@ -596,7 +596,7 @@ def render_overhead_and_spin_anatomy_sheet(out_png: Path) -> None:
         ("5. Renn Combo_Finish_Mega @ 0.64s (360d Tornado)", WORKSPACE / "public/assets/models/equipment/siris_arm_06.glb", "Combo_Finish_Mega", 0.640, -18.0, 8.0, ("hlm_26", "wpn_43", "shd_25")),
         ("6. Renn Combo_Finish_Ultra @ 0.62s (Skybreaker Leap)", WORKSPACE / "public/assets/models/equipment/siris_arm_05.glb", "Combo_Finish_Ultra", 0.620, -20.0, 8.0, ("hlm_22", "wpn_45", "shd_18")),
         ("7. Renn Super_Strike @ 1.13s (Vortex Launch)", WORKSPACE / "public/assets/models/equipment/siris_arm_06.glb", "Super_Strike", 1.130, -18.0, 8.0, ("hlm_26", "wpn_43", "shd_25")),
-        ("8. Titan_01 Unblockable_Sky_Cleave @ 0.63s (Sky Hang)", WORKSPACE / "public/assets/models/characters/titan_01.glb", "Foe_Unblockable_Sky_Cleave", 0.630, -20.0, 8.0, (None, "wpn_09", "shd_10")),
+        ("8. Foe_01 Unblockable_Sky_Cleave @ 0.63s (Sky Hang)", WORKSPACE / "public/assets/models/characters/titan_01.glb", "Foe_Unblockable_Sky_Cleave", 0.630, -20.0, 8.0, (None, "wpn_09", "shd_10")),
     ]
 
     CELL_W, CELL_H = 550, 558

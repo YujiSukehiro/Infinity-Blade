@@ -2071,7 +2071,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
         wpn_rel_sp3_185=[-0.40, 0.06, 0.18], y_blade=[-0.38, 0.80, 0.46], x_edge=[0.22, -0.46, 0.86],
         shd_rel_sp3_185=[0.28, 0.04, 0.34], rear_foot_pitch_deg=12.0,
     )
-    out_clips["v5_titan_shield_bash_kick"] = bake_keyframed_clip(
+    out_clips["v5_foe_shield_bash_kick"] = bake_keyframed_clip(
         1.38,
         [
             (0.00, dR_cmb0, dp_cmb0),
@@ -2116,7 +2116,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
         wpn_rel_sp3_185=[-0.32, 0.18, 0.26], y_blade=[-0.26, 0.84, 0.47], x_edge=[0.18, -0.47, 0.86],
         shd_rel_sp3_185=[0.34, 0.04, 0.24],
     )
-    out_clips["v5_titan_unblockable_sky_cleave"] = bake_keyframed_clip(
+    out_clips["v5_foe_unblockable_sky_cleave"] = bake_keyframed_clip(
         1.62,
         [
             (0.00, dR_cmb0, dp_cmb0),
@@ -2512,8 +2512,8 @@ def synthesize_exaggerated_v5_clips_for_slug(
             "v5_raidriar_helio_tempest",
             "v5_zeromech_hydraulic_slam",
             "v5_archarin_mirror_fury",
-            "v5_titan_shield_bash_kick",
-            "v5_titan_unblockable_sky_cleave",
+            "v5_foe_shield_bash_kick",
+            "v5_foe_unblockable_sky_cleave",
             "v5_giant_overhead_smash",
             "v5_giant_pillar_sweep",
             "v5_dodge_",
@@ -3206,7 +3206,7 @@ def build_all_exaggerated_character_glbs(only_ids: str = "") -> Dict:
                 emi_hex=cfg.get("emi"),
                 emi_int=float(cfg.get("emi_i", 0.0)),
                 tuck_head_for_helm=True,
-                titan_id=None,
+                foe_id=None,
                 shared_cache=shared_cache,
                 local_clip_cache=local_clip_cache,
                 retarget_rot_cache=retarget_rot_cache,
@@ -3215,40 +3215,40 @@ def build_all_exaggerated_character_glbs(only_ids: str = "") -> Dict:
             info["id"] = aid
             hero_res.append(info)
 
-        titan_res = []
-        for titan in enemies_catalog.get("titans", []):
-            tid = titan["id"]
+        foe_res = []
+        for foe in enemies_catalog.get("foes", []):
+            tid = foe["id"]
             if only_set and tid not in only_set:
                 continue
-            out_path = WORKSPACE / "public" / titan["modelPath"]
-            cfg = bc.TITAN_FORGE_MAPPING[tid]
-            vr = titan.get("visualRecipe", {})
+            out_path = WORKSPACE / "public" / foe["modelPath"]
+            cfg = bc.FOE_FORGE_MAPPING[tid]
+            vr = foe.get("visualRecipe", {})
             emi_hex = "#00E5FF" if tid == "titan_28" else vr.get("emissiveHex", "#000000")
             emi_int = 1.45 if (emi_hex and emi_hex != "#000000") else 0.0
-            target_h = 1.85 * float(titan.get("scale", 1.0))
+            target_h = 1.85 * float(foe.get("scale", 1.0))
             info = bc.build_single_forge_character_glb(
                 out_path=out_path,
                 slug=cfg["slug"],
                 target_height=target_h,
-                rig_class=titan["rigClass"],
+                rig_class=foe["rigClass"],
                 grade_cfg=cfg,
                 emi_hex=emi_hex,
                 emi_int=emi_int,
                 tuck_head_for_helm=False,
-                titan_id=tid,
+                foe_id=tid,
                 shared_cache=shared_cache,
                 local_clip_cache=local_clip_cache,
                 retarget_rot_cache=retarget_rot_cache,
                 dilated_tex_cache=dilated_tex_cache,
             )
             info["id"] = tid
-            titan_res.append(info)
+            foe_res.append(info)
 
         return {
             "elapsedSec": round(time.perf_counter() - t0, 2),
             "sharedInfo": shared_info,
             "heroBuilt": len(hero_res),
-            "titansBuilt": len(titan_res),
+            "foesBuilt": len(foe_res),
         }
     finally:
         bc.synthesize_v5_diegetic_clips_for_slug = _ORIG_SYNTH_FOR_SLUG

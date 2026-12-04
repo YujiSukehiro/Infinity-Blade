@@ -131,9 +131,9 @@ export function formatCareerChronicle(careerStats = null, opts = {}) {
 const cs = careerStats && typeof careerStats === "object" ? careerStats : {};
 const cbMode = normalizeColorblindMode(opts.colorblindMode ?? cs.colorblindMode ?? "NONE");
 const cbPal = resolveColorblindPalette(cbMode);
-const titansSlain = Math.max(
+const foesSlain = Math.max(
 0,
-Math.trunc(Number(cs.titansSlain ?? cs.enemiesDefeated ?? opts.titansSlain ?? 0) || 0)
+Math.trunc(Number(cs.foesSlain ?? cs.enemiesDefeated ?? opts.foesSlain ?? 0) || 0)
 );
 const flawlessDuels = Math.max(
 0,
@@ -219,10 +219,10 @@ const completeAccent = cbMode === "NONE" ? "#8EFFBE" : cbPal.playerHp;
 const amberAccent = cbMode === "NONE" ? "#F4CB6E" : "#E69F00";
 const cells = [
 {
-key: "titans-slain",
+key: "foes-slain",
 kicker: "WRECKERS SLAIN",
-value: titansSlain.toLocaleString("en-US"),
-summaryText: `WRECKERS SLAIN ${titansSlain.toLocaleString("en-US")}`,
+value: foesSlain.toLocaleString("en-US"),
+summaryText: `WRECKERS SLAIN ${foesSlain.toLocaleString("en-US")}`,
 color: goldAccent,
 },
 {
@@ -263,7 +263,7 @@ color: achievementsUnlocked >= totalAchievements ? completeAccent : goldAccent,
 ];
 return {
 colorblindMode: cbMode,
-titansSlain,
+foesSlain,
 flawlessDuels,
 highestComboChain,
 itemsMastered,

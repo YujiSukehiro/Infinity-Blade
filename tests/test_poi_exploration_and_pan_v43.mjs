@@ -618,7 +618,7 @@ test('4. Camera Pan matches directional swipe (Right->Right, Left->Left, Up->Up,
       gold: 8450,
       level: 7,
       isWalkingRail: false,
-      titanPreview: { id: 'titan_01', name: 'SHINGLE REEVE', level: 4, screenX: 0.50, screenY: 0.49, inFront: true },
+      foePreview: { id: 'titan_01', name: 'SHINGLE REEVE', level: 4, screenX: 0.50, screenY: 0.49, inFront: true },
       vantageTargets: [
         { id: 'vp_left', label: 'Stern-Gate Alcove', screenX: 0.46, screenY: 0.51, inFront: true },
         { id: 'vp_right', label: 'Tide Well Overlook', screenX: 0.54, screenY: 0.51, inFront: true },
@@ -661,7 +661,7 @@ test('4. Camera Pan matches directional swipe (Right->Right, Left->Left, Up->Up,
 
 test('5. Cycle 39 Combat OTS framing constants (rightBase=0.66, eyeYBase=1.38, backBase=-0.26, baseFov=53.5) remain 100% untouched', () => {
   const cam = new CameraChoreographer(16 / 9);
-  cam.setCombatAnchors([0, 0, 1.0], [0, 0, -1.0], { rigClass: 'RIG_A_KNIGHT', titanScale: 1.0 });
+  cam.setCombatAnchors([0, 0, 1.0], [0, 0, -1.0], { rigClass: 'RIG_A_KNIGHT', foeScale: 1.0 });
   cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
   assert.ok(Math.abs(cam.fovSpring.value - 53.5) < 1e-4, `Expected baseFov=53.5, got ${cam.fovSpring.value}`);
   // Player at [0,0,1] facing [0,0,-1] -> playerForward=[0,0,-1], playerRight=[1,0,0]

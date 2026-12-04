@@ -37,7 +37,7 @@ this._lastHubSig="";
 this._lastGuidedSig="";
 this._lastInspectSig="";
 this._skipNextSyncInRender=false;
-this.state={nodeId:"NODE_01",nodeName:"The Shingle",gold:0,level:1,unspentStatPoints:0,potions:1,skeletonKeys:0,ownsInfinityBlade:false,isWalkingRail:false,activeVantageId:"entry",activeGuidedPoi:null,vantageTargets:[],pathTargets:[],lootTargets:[],titanPreview:null,};
+this.state={nodeId:"NODE_01",nodeName:"The Shingle",gold:0,level:1,unspentStatPoints:0,potions:1,skeletonKeys:0,ownsInfinityBlade:false,isWalkingRail:false,activeVantageId:"entry",activeGuidedPoi:null,vantageTargets:[],pathTargets:[],lootTargets:[],foePreview:null,};
 }
 mount(parent){this.el=parent.ownerDocument.createElement("section");
 this.el.className="ib-screen ib-exploration-screen is-hidden";
@@ -254,7 +254,7 @@ if(!moved)break;
 placedHotspotBoxes.push({x,y,halfW,halfH});
 return{x:+x.toFixed(2),y:+y.toFixed(2)};
 };
-const tp=this.state.titanPreview;
+const tp=this.state.foePreview;
 const isEngageGuidedDest=Boolean(guidedPoi&&guidedPoi.category==="DUEL");
 const engageVisible=Boolean(tp&&(!walking||isEngageGuidedDest)&&tp.inFront!==false);
 const preplacedEngage=engageVisible
@@ -491,7 +491,7 @@ if(entry.topCss!==topCss){entry.topCss=topCss;
 entry.el.style.top=topCss;
 }
 }
-if(engageVisible){const key=`engage:${String(tp.id || "titan")}`;
+if(engageVisible){const key=`engage:${String(tp.id || "foe")}`;
 activeKeys.add(key);
 const tx=preplacedEngage?preplacedEngage.tx:clampSafeX(tp.screenX??0.52);
 const ty=preplacedEngage?preplacedEngage.ty:clampSafeY(tp.screenY??0.48);
@@ -515,7 +515,7 @@ this.onAction("COMPLETE_GUIDED_WALK",{targetId:cur.tp.id,category:"DUEL"});
 return;
 }
 this.audio?.playSFX?.("ui_engage_duel",{pan:((cur.tp.screenX??0.5)-0.5)*1.2});
-this.onAction("ENGAGE_TITAN",{titanId:cur.tp.id,poiGuided:true});
+this.onAction("ENGAGE_FOE",{foeId:cur.tp.id,poiGuided:true});
 });
 this.hotspotHost.appendChild(engageNode);
 this._hotspotMap.set(key,entry);
@@ -525,7 +525,7 @@ entry.data={tp,isEngageGuidedDest};
 if(entry.contentSig!==contentSig){entry.contentSig=contentSig;
 entry.el.className=`ib-world-node${isEngageGuidedDest ? " is-guided-destination" : ""}`;
 entry.el.setAttribute("data-world-poi","DUEL");
-entry.el.setAttribute("data-hotspot-id",String(tp.id||"titan"));
+entry.el.setAttribute("data-hotspot-id",String(tp.id||"foe"));
 entry.el.setAttribute("aria-label",`Challenge ${tp.name} Level ${tp.level}`);
 entry.el.innerHTML=`<div class="ib-engage-reticle" title="Engage Wrecker"><svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="16" stroke="rgba(255,214,132,0.55)" stroke-width="1.2" stroke-dasharray="5 4" /><line x1="10" y1="30" x2="30" y2="10" stroke="#fff6ec" stroke-width="2.8" /><line x1="11" y1="23" x2="17" y2="29" stroke="#ffd27d" stroke-width="2.4" /><line x1="30" y1="30" x2="10" y2="10" stroke="#fff6ec" stroke-width="2.8" /><line x1="29" y1="23" x2="23" y2="29" stroke="#ffd27d" stroke-width="2.4" /></svg></div><div class="ib-engage-plate">${escapeHtml(tp.name)} • LVL ${tp.level}</div>`;
 }

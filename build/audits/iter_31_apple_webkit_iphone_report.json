@@ -18,7 +18,7 @@
         "ctxState": "running",
         "unlocked": true,
         "zoneConvolverIsNull": true,
-        "hasBespokeWeaponAndTitanAudio": true
+        "hasBespokeWeaponAndFoeAudio": true
       },
       "http206AudioSlices": 0,
       "octantTouchSwipesCount": 9,

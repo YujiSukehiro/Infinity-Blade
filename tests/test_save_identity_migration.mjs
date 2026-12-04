@@ -102,7 +102,7 @@ test('3. A schema-2 save from before the rename loads through SaveSystem with it
 
 test('4. Legacy career stats and exported backups translate value-by-value', () => {
   const career = migrateLegacyIdentityTokens(JSON.parse(OLD_CAREER_JSON));
-  assert.equal(career.titansSlain, 7);
+  assert.equal(career.foesSlain, 7);
   assert.deepEqual(career.endingsUnlocked, ['ENDING_BREAK']);
 
   const saves = new SaveSystem(makeBackend());

@@ -217,10 +217,10 @@ test('8 Castable Spells (Tiers 1-6), Oppositions, Cooldowns & the Keeper Lv 100+
 
   // Elemental oppositions (Fire <-> Ice = 2.0x)
   assert.equal(ELEMENT_OPPOSITIONS.fire, 'ice');
-  const fireVsIceTitan = evaluateSpellCast('fire', 3, 60, { innateElement: 'ice' });
+  const fireVsIceFoe = evaluateSpellCast('fire', 3, 60, { innateElement: 'ice' });
   // Base Fire 3 = 350, Magic 60 -> 1.5x, Weak -> 2.0x => 1050 instant damage
-  assert.equal(fireVsIceTitan.instantDamage, 1050);
-  assert.equal(fireVsIceTitan.totalDamage, 1050);
+  assert.equal(fireVsIceFoe.instantDamage, 1050);
+  assert.equal(fireVsIceFoe.totalDamage, 1050);
 
   // Poison 6 DoT: Base = 1200, Magic 10 -> 1.0x: 35% instant (420) + 8 ticks * 12.5% (150) = 1620 total (135%)
   const poison6 = evaluateSpellCast('poison', 6, 10);
@@ -243,7 +243,7 @@ test('8 Castable Spells (Tiers 1-6), Oppositions, Cooldowns & the Keeper Lv 100+
   const immuneCast = evaluateSpellCast('dark', 6, 150, { magicImmune: true });
   assert.equal(immuneCast.isImmune, true);
   assert.equal(immuneCast.totalDamage, 0);
-  assert.equal(immuneCast.interruptsTitan, false);
+  assert.equal(immuneCast.interruptsFoe, false);
 
   const raidriarImmuneCast = evaluateSpellCast('Fire', 5, 120, { immuneToAllMagicAndElements: true });
   assert.equal(raidriarImmuneCast.isImmune, true);
@@ -291,7 +291,7 @@ test('Starter Level 1 stats (+60 HP/pt), Strike Multipliers, Stab, & Shield Blee
     totalAttack: 50,
     weaponElement: { type: 'fire', amount: 40 },
     moveType: 'ultra',
-    titanProfile: { innateElement: 'ice' },
+    foeProfile: { innateElement: 'ice' },
   });
   assert.equal(ultra.physicalDamage, 150);
   assert.equal(ultra.elementalDamage, 80);
@@ -446,7 +446,7 @@ test('Store Buy/Sell Lock, Armor Full-Heal, Stat Respec (100,000 * 2^R), Potions
 
   // Verify Victory XP, Shield restore, & Gold drop helpers
   const vicXP = computeBattleVictoryXP({
-    titanLevel: 10,
+    foeLevel: 10,
     battleDurationSec: 12,
     overkillHits: 10,
     maxComboTierReached: 3,
@@ -462,7 +462,7 @@ test('Store Buy/Sell Lock, Armor Full-Heal, Stat Respec (100,000 * 2^R), Potions
 
   state.currentShieldHP = 0;
   assert.equal(restoreShieldBetweenBattles(state), 19);
-  assert.ok(computeBattleGoldDrop({ titanLevel: 5, bloodline: 1 }) >= 75);
+  assert.ok(computeBattleGoldDrop({ foeLevel: 5, bloodline: 1 }) >= 75);
   assert.equal(computeWorldGoldBagValue({ uniformBase: 45, bloodline: 1 }), 45);
   assert.equal(xpRequiredForNextLevel(1), 500);
   assert.equal(cumulativeXPForLevel(3), 500 + 765);
@@ -616,8 +616,8 @@ test('Test 7: Strict RPG Economy & NG+ Progression Monotonicity (Lv 1..200, Resp
 
   for (let cyc = 0; cyc < 2; cyc += 1) {
     assert.ok(
-      computeBattleGoldDrop({ titanLevel: 50, bloodline: 5, ngPlusCycle: cyc + 1 })
-        >= computeBattleGoldDrop({ titanLevel: 50, bloodline: 5, ngPlusCycle: cyc }),
+      computeBattleGoldDrop({ foeLevel: 50, bloodline: 5, ngPlusCycle: cyc + 1 })
+        >= computeBattleGoldDrop({ foeLevel: 50, bloodline: 5, ngPlusCycle: cyc }),
     );
     assert.ok(
       computeWorldGoldBagValue({ uniformBase: 50, bloodline: 5, ngPlusCycle: cyc + 1 })
@@ -627,7 +627,7 @@ test('Test 7: Strict RPG Economy & NG+ Progression Monotonicity (Lv 1..200, Resp
 
   let prevGoldDrop = 0;
   for (const tLvl of [1, 10, 25, 50, 100, 150, 200]) {
-    const gd = computeBattleGoldDrop({ titanLevel: tLvl, bloodline: 5, ngPlusCycle: 2 });
+    const gd = computeBattleGoldDrop({ foeLevel: tLvl, bloodline: 5, ngPlusCycle: 2 });
     assert.ok(Number.isSafeInteger(gd) && gd > prevGoldDrop, `Wrecker Lv ${tLvl} gold drop ${gd} must exceed ${prevGoldDrop}`);
     prevGoldDrop = gd;
   }
@@ -758,7 +758,7 @@ test('Test 9: Master 156-Icon Contact Sheet Lock & 6x6x23 Elemental Offense / Sh
         totalAttack: 50,
         weaponElement: { type: offElem, amount: 100 },
         moveType: 'normal',
-        titanProfile: { innateElement: defElem },
+        foeProfile: { innateElement: defElem },
       });
       assert.equal(vsInnate.elementalMultiplier, isWeakness ? 2.0 : 1.0);
       assert.equal(vsInnate.elementalDamage, isWeakness ? 200 : 100);
@@ -767,7 +767,7 @@ test('Test 9: Master 156-Icon Contact Sheet Lock & 6x6x23 Elemental Offense / Sh
         totalAttack: 50,
         weaponElement: { type: offElem, amount: 100 },
         moveType: 'normal',
-        titanProfile: { innateResistances: [defElem] },
+        foeProfile: { innateResistances: [defElem] },
       });
       assert.equal(vsResist.elementalMultiplier, isSameElem ? 0.5 : 1.0);
       assert.equal(vsResist.elementalDamage, isSameElem ? 50 : 100);
@@ -776,7 +776,7 @@ test('Test 9: Master 156-Icon Contact Sheet Lock & 6x6x23 Elemental Offense / Sh
         totalAttack: 50,
         weaponElement: { type: offElem, amount: 100 },
         moveType: 'normal',
-        titanProfile: { innateImmunities: [defElem] },
+        foeProfile: { innateImmunities: [defElem] },
       });
       assert.equal(vsImmune.elementalMultiplier, isSameElem ? 0.0 : 1.0);
       assert.equal(vsImmune.elementalDamage, isSameElem ? 0 : 100);

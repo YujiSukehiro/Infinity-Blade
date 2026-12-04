@@ -1,5 +1,5 @@
 /**
- * Ebbsworn — Complete 28-Titan & Boss Database
+ * Ebbsworn — Complete 28-Foe & Boss Database
  * Exclusive Owner: @enemies-bosses
  * Pure ES2024 module (zero external dependencies; browser WebGL2 + Node test compatible).
  */
@@ -206,7 +206,7 @@ export const BLOODLINE_PALETTE_TIERS = Object.freeze([
   },
 ]);
 
-export const PROCEDURAL_TITAN_NAMES = Object.freeze({
+export const PROCEDURAL_FOE_NAMES = Object.freeze({
   // Skerrant given names (the wreckers' cant: short, hard, wet; stress on the first syllable).
   personalNames: [
     'Hesk', 'Dunnock', 'Aske', 'Vorrel', 'Thamm', 'Skaila', 'Orrin', 'Brask',
@@ -249,7 +249,7 @@ export const ELEMENT_OPPOSITES = Object.freeze({
 
 export const ALL_ELEMENTS = Object.freeze(['Fire', 'Ice', 'Shock', 'Poison', 'Light', 'Dark', 'Drain']);
 
-export const TITAN_ANIMATION_ARCHETYPES = Object.freeze({
+export const FOE_ANIMATION_ARCHETYPES = Object.freeze({
   SOVEREIGN_DUELIST: Object.freeze({
     id: 'SOVEREIGN_DUELIST',
     name: 'Long-Reach Lamp Duelist',
@@ -309,7 +309,7 @@ export const TITAN_ANIMATION_ARCHETYPES = Object.freeze({
 });
 
 function mkProf(archetype, stanceStyle, posturePitchDeg, stanceYawDeg, stanceWidthScalar, crouchDepthMeters, signatureFinisherClip, allowSpinOverride = null) {
-  const arch = TITAN_ANIMATION_ARCHETYPES[archetype];
+  const arch = FOE_ANIMATION_ARCHETYPES[archetype];
   return Object.freeze({
     archetype,
     stanceStyle,
@@ -324,7 +324,7 @@ function mkProf(archetype, stanceStyle, posturePitchDeg, stanceYawDeg, stanceWid
   });
 }
 
-export const BESPOKE_TITAN_PROFILES = Object.freeze({
+export const BESPOKE_FOE_PROFILES = Object.freeze({
   titan_01: mkProf('BASTION_EXECUTIONER', 'phalanx_heater_guard', 4.5, -26, 1.04, 0.062, 'Combo_Finish_Heavy'),
   titan_02: mkProf('PREDATORY_STALKER', 'viper_low_ambush', 13.5, -34, 1.18, 0.135, 'Dual_Cross_Scissor'),
   titan_03: mkProf('BASTION_EXECUTIONER', 'gilded_vanguard_cleaver', 3.0, -20, 1.10, 0.052, 'Combo_Finish_Huge'),
@@ -358,7 +358,7 @@ export const BESPOKE_TITAN_PROFILES = Object.freeze({
 /**
  * Complete 28-entry Canonical Ebbsworn Bestiary (`titan_01` .. `titan_28`)
  */
-export const TITANS_DB = Object.freeze([
+export const FOES_DB = Object.freeze([
   // ==================== CLASS A: RIG_A_KNIGHT (8) ====================
   {
     id: 'titan_01',
@@ -1769,21 +1769,21 @@ export const TITANS_DB = Object.freeze([
   },
 ].map((t) => Object.freeze({
   ...t,
-  animationArchetype: BESPOKE_TITAN_PROFILES[t.id].archetype,
-  bespokeMotionProfile: BESPOKE_TITAN_PROFILES[t.id],
+  animationArchetype: BESPOKE_FOE_PROFILES[t.id].archetype,
+  bespokeMotionProfile: BESPOKE_FOE_PROFILES[t.id],
 })));
 
-export const TITANS_BY_ID = Object.freeze(
-  Object.fromEntries(TITANS_DB.map((t) => [t.id, t]))
+export const FOES_BY_ID = Object.freeze(
+  Object.fromEntries(FOES_DB.map((t) => [t.id, t]))
 );
 
 /**
  * Update 1.3 Asynchronous / Pass-and-Play Arena Multiplayer Playable Wrecker Chart (6 Tiers)
  */
-export const ARENA_MULTIPLAYER_TITANS = Object.freeze([
+export const ARENA_MULTIPLAYER_FOES = Object.freeze([
   {
     tier: 1,
-    titanId: 'titan_09',
+    foeId: 'titan_09',
     name: 'Figurehead-Bearer',
     rigClass: 'RIG_B_BRUTE',
     unlockCostGold: 0,
@@ -1798,7 +1798,7 @@ export const ARENA_MULTIPLAYER_TITANS = Object.freeze([
   },
   {
     tier: 2,
-    titanId: 'titan_22',
+    foeId: 'titan_22',
     name: 'Tide-Ox',
     rigClass: 'RIG_D_GIANT',
     unlockCostGold: 5000,
@@ -1813,7 +1813,7 @@ export const ARENA_MULTIPLAYER_TITANS = Object.freeze([
   },
   {
     tier: 3,
-    titanId: 'titan_26',
+    foeId: 'titan_26',
     name: 'Lamp-Engine',
     rigClass: 'RIG_E_MECH',
     unlockCostGold: 15000,
@@ -1828,7 +1828,7 @@ export const ARENA_MULTIPLAYER_TITANS = Object.freeze([
   },
   {
     tier: 4,
-    titanId: 'titan_02',
+    foeId: 'titan_02',
     name: 'Gaffman',
     rigClass: 'RIG_A_KNIGHT',
     unlockCostGold: 35000,
@@ -1843,7 +1843,7 @@ export const ARENA_MULTIPLAYER_TITANS = Object.freeze([
   },
   {
     tier: 5,
-    titanId: 'titan_04',
+    foeId: 'titan_04',
     name: 'Chainwarden',
     rigClass: 'RIG_A_KNIGHT',
     unlockCostGold: 75000,
@@ -1858,7 +1858,7 @@ export const ARENA_MULTIPLAYER_TITANS = Object.freeze([
   },
   {
     tier: 6,
-    titanId: 'titan_07',
+    foeId: 'titan_07',
     name: 'The Keeper',
     rigClass: 'RIG_A_KNIGHT',
     unlockCostGold: 150000,
@@ -1896,16 +1896,16 @@ export function hashStringSeed(str) {
   return h >>> 0;
 }
 
-export function getTitanById(titanId) {
-  const titan = TITANS_BY_ID[titanId];
-  if (!titan) {
-    throw new Error(`Unknown Ebbsworn Wrecker ID: "${titanId}"`);
+export function getFoeById(foeId) {
+  const foe = FOES_BY_ID[foeId];
+  if (!foe) {
+    throw new Error(`Unknown Ebbsworn Wrecker ID: "${foeId}"`);
   }
-  return titan;
+  return foe;
 }
 
-export function getTitansByRig(rigClass) {
-  return TITANS_DB.filter((t) => t.rigClass === rigClass);
+export function getFoesByRig(rigClass) {
+  return FOES_DB.filter((t) => t.rigClass === rigClass);
 }
 
 export function getPaletteTierForBloodline(bloodline = 1, ngPlusCycle = 0) {
@@ -1924,41 +1924,41 @@ export function getPaletteTierForBloodline(bloodline = 1, ngPlusCycle = 0) {
  * Generates authentic Ebbsworn Pre-Combat Inspection display name & title.
  * Story bosses always keep their exact canonical names.
  */
-export function generateTitanDisplayName(titanOrId, { seed = 1, bloodline = 1, nodeId = 'NODE_01' } = {}) {
-  const titan = typeof titanOrId === 'string' ? getTitanById(titanOrId) : titanOrId;
-  if (titan.isBoss) {
-    return titan.name;
+export function generateFoeDisplayName(foeOrId, { seed = 1, bloodline = 1, nodeId = 'NODE_01' } = {}) {
+  const foe = typeof foeOrId === 'string' ? getFoeById(foeOrId) : foeOrId;
+  if (foe.isBoss) {
+    return foe.name;
   }
   // Ebb 1 Bridge Fight #1 canonically introduces "Figurehead-Bearer" or Skerrant name
-  const combinedSeed = hashStringSeed(`${titan.id}:${bloodline}:${nodeId}:${seed}`);
+  const combinedSeed = hashStringSeed(`${foe.id}:${bloodline}:${nodeId}:${seed}`);
   const rng = createSeededRng(combinedSeed);
-  const { personalNames, prefixes, epithets } = PROCEDURAL_TITAN_NAMES;
+  const { personalNames, prefixes, epithets } = PROCEDURAL_FOE_NAMES;
   const personal = personalNames[Math.floor(rng() * personalNames.length)];
   if (rng() < 0.65) {
     const epithet = epithets[Math.floor(rng() * epithets.length)];
-    return `${titan.name} ${personal} ${epithet}`;
+    return `${foe.name} ${personal} ${epithet}`;
   }
   const prefix = prefixes[Math.floor(rng() * prefixes.length)];
-  return `${prefix} ${titan.name} ${personal}`;
+  return `${prefix} ${foe.name} ${personal}`;
 }
 
 /**
  * Returns the canonical Ebbsworn enemy spawn pool for a given Garrow Stack node.
  */
 export function getSpawnPoolForNode(nodeId, { bloodline = 1, ngPlusCycle = 0 } = {}) {
-  if (nodeId === 'NODE_00') return [TITANS_BY_ID.titan_17];
+  if (nodeId === 'NODE_00') return [FOES_BY_ID.titan_17];
   if (nodeId === 'NODE_01' && bloodline === 1 && ngPlusCycle === 0) {
-    return [TITANS_BY_ID.titan_09]; // Fixed Level 1 Figurehead-Bearer on BL1 Bridge
+    return [FOES_BY_ID.titan_09]; // Fixed Level 1 Figurehead-Bearer on BL1 Bridge
   }
-  if (nodeId === 'NODE_10') return [TITANS_BY_ID.titan_17]; // Pre-Throne Shingle Reeve
-  if (nodeId === 'NODE_11') return [TITANS_BY_ID.titan_07]; // The Keeper of the False Light
-  if (nodeId === 'NODE_15') return [TITANS_BY_ID.titan_21]; // the Tallywife
-  if (nodeId === 'NODE_16') return [TITANS_BY_ID.titan_25]; // the Windlass
-  if (nodeId === 'NODE_17') return [TITANS_BY_ID.titan_18]; // the Briner
-  if (nodeId === 'NODE_18') return [TITANS_BY_ID.titan_28, TITANS_BY_ID.titan_08]; // Bellman -> the Cantor
+  if (nodeId === 'NODE_10') return [FOES_BY_ID.titan_17]; // Pre-Throne Shingle Reeve
+  if (nodeId === 'NODE_11') return [FOES_BY_ID.titan_07]; // The Keeper of the False Light
+  if (nodeId === 'NODE_15') return [FOES_BY_ID.titan_21]; // the Tallywife
+  if (nodeId === 'NODE_16') return [FOES_BY_ID.titan_25]; // the Windlass
+  if (nodeId === 'NODE_17') return [FOES_BY_ID.titan_18]; // the Briner
+  if (nodeId === 'NODE_18') return [FOES_BY_ID.titan_28, FOES_BY_ID.titan_08]; // Bellman -> the Cantor
   if (nodeId === 'NODE_03A' || nodeId === 'NODE_14A') return []; // Hub inspection nodes
 
-  const matching = TITANS_DB.filter(
+  const matching = FOES_DB.filter(
     (t) => !t.isBoss && t.spawnNodes.includes(nodeId)
   );
   // Ballast-Bearer & Hatchwarden & Dual-Wielders unlock cleanly from BL2+ (while still available in full roster)
@@ -2010,7 +2010,7 @@ export function computeRegularEnemyLevel({
  * Computes complete combat stats, elemental profile, speed scalar, and rewards metadata
  * for any of the 28 Ebbsworn Wreckers or Bosses.
  */
-export function computeEnemyStats(titanOrId, {
+export function computeEnemyStats(foeOrId, {
   level = null,
   bloodline = 1,
   encounterIndex = 1,
@@ -2020,19 +2020,19 @@ export function computeEnemyStats(titanOrId, {
   playerStats = null,
   seed = 1,
 } = {}) {
-  const titan = typeof titanOrId === 'string' ? getTitanById(titanOrId) : titanOrId;
-  const rig = RIG_CLASSES[titan.rigClass];
-  const rng = createSeededRng(hashStringSeed(`${titan.id}:${bloodline}:${encounterIndex}:${ngPlusCycle}:${seed}`));
+  const foe = typeof foeOrId === 'string' ? getFoeById(foeOrId) : foeOrId;
+  const rig = RIG_CLASSES[foe.rigClass];
+  const rng = createSeededRng(hashStringSeed(`${foe.id}:${bloodline}:${encounterIndex}:${ngPlusCycle}:${seed}`));
   const paletteTier = getPaletteTierForBloodline(bloodline, ngPlusCycle);
 
   // 1. Prologue Shingle Reeve Tutorial Override (`NODE_00`)
-  if (titan.id === 'titan_17' && isPrologueTutorial) {
+  if (foe.id === 'titan_17' && isPrologueTutorial) {
     return {
-      titanId: titan.id,
-      name: titan.name,
-      displayName: titan.name,
-      rigClass: titan.rigClass,
-      scale: titan.scale,
+      foeId: foe.id,
+      name: foe.name,
+      displayName: foe.name,
+      rigClass: foe.rigClass,
+      scale: foe.scale,
       isBoss: true,
       isPrologueTutorial: true,
       level: 20,
@@ -2049,14 +2049,14 @@ export function computeEnemyStats(titanOrId, {
       parriesRequired: 1,
       disarmable: false,
       maxDisarms: 0,
-      animationArchetype: titan.animationArchetype,
-      bespokeMotionProfile: titan.bespokeMotionProfile,
+      animationArchetype: foe.animationArchetype,
+      bespokeMotionProfile: foe.bespokeMotionProfile,
       paletteTier,
     };
   }
 
   // 2. The Keeper of the False Light (`titan_07`) Milestone Scaling
-  if (titan.id === 'titan_07') {
+  if (foe.id === 'titan_07') {
     const killMilestone = Math.max(1, (godKingKills || 0) + 1 + (ngPlusCycle || 0));
     const gkLevel = level ?? (50 * killMilestone);
     const k = gkLevel / 50;
@@ -2069,11 +2069,11 @@ export function computeEnemyStats(titanOrId, {
     const immuneAll = gkLevel >= 100;
 
     return {
-      titanId: titan.id,
-      name: titan.name,
-      displayName: titan.name,
-      rigClass: titan.rigClass,
-      scale: titan.scale,
+      foeId: foe.id,
+      name: foe.name,
+      displayName: foe.name,
+      rigClass: foe.rigClass,
+      scale: foe.scale,
       isBoss: true,
       isPrologueTutorial: false,
       level: gkLevel,
@@ -2082,7 +2082,7 @@ export function computeEnemyStats(titanOrId, {
       chopDmg: slashDmg * 2,
       elementalPortion: Math.round(0.35 * slashDmg),
       attackElements: ['Light', 'Fire'],
-      resistances: immuneAll ? [...ALL_ELEMENTS] : [...titan.combatProfile.innateResistances],
+      resistances: immuneAll ? [...ALL_ELEMENTS] : [...foe.combatProfile.innateResistances],
       immunities: immuneAll ? [...ALL_ELEMENTS] : [],
       vulnerableElements: [],
       immuneToAllMagicAndElements: immuneAll,
@@ -2092,14 +2092,14 @@ export function computeEnemyStats(titanOrId, {
       parriesRequired: gkLevel >= 150 ? 4 : 3,
       disarmable: false,
       maxDisarms: 0,
-      animationArchetype: titan.animationArchetype,
-      bespokeMotionProfile: titan.bespokeMotionProfile,
+      animationArchetype: foe.animationArchetype,
+      bespokeMotionProfile: foe.bespokeMotionProfile,
       paletteTier: BLOODLINE_PALETTE_TIERS[3],
     };
   }
 
   // 3. the Cantor (`titan_08`) Dynamic 1:1 Player Mirror-Stat Formula
-  if (titan.id === 'titan_08') {
+  if (foe.id === 'titan_08') {
     const pMaxHp = playerStats?.maxHp ?? 12000;
     const pSlash = playerStats?.baseSlashDmg ?? 850;
     const pLevel = playerStats?.level ?? 150;
@@ -2109,11 +2109,11 @@ export function computeEnemyStats(titanOrId, {
     const elemPortion = Math.round(0.45 * slashDmg); // 45% Dark damage
 
     return {
-      titanId: titan.id,
-      name: titan.name,
-      displayName: titan.name,
-      rigClass: titan.rigClass,
-      scale: titan.scale,
+      foeId: foe.id,
+      name: foe.name,
+      displayName: foe.name,
+      rigClass: foe.rigClass,
+      scale: foe.scale,
       isBoss: true,
       isPrologueTutorial: false,
       mirrorsPlayerStats: true,
@@ -2123,39 +2123,39 @@ export function computeEnemyStats(titanOrId, {
       chopDmg: slashDmg * 2,
       elementalPortion: elemPortion,
       attackElements: ['Dark'],
-      resistances: [...titan.combatProfile.innateResistances],
+      resistances: [...foe.combatProfile.innateResistances],
       immunities: [],
       vulnerableElements: ['Light'],
       immuneToAllMagicAndElements: false,
-      speedScalar: titan.combatProfile.speedScalar,
+      speedScalar: foe.combatProfile.speedScalar,
       parriesRequired: 3,
       disarmable: false,
       maxDisarms: 0,
-      animationArchetype: titan.animationArchetype,
-      bespokeMotionProfile: titan.bespokeMotionProfile,
+      animationArchetype: foe.animationArchetype,
+      bespokeMotionProfile: foe.bespokeMotionProfile,
       paletteTier: BLOODLINE_PALETTE_TIERS[3],
     };
   }
 
   // 4. Throat Throat officers & Bellman (`titan_21`, `titan_25`, `titan_18`, `titan_28`)
-  if (titan.combatProfile.baseBossLevel) {
-    const ngStep = (titan.combatProfile.ngPlusLevelStep || 100) * Math.max(0, ngPlusCycle);
-    const bossLv = level ?? (titan.combatProfile.baseBossLevel + ngStep);
-    const lvRatio = bossLv / titan.combatProfile.baseBossLevel;
-    const maxHp = Math.round(titan.combatProfile.baseBossHp * Math.pow(lvRatio, 1.45));
+  if (foe.combatProfile.baseBossLevel) {
+    const ngStep = (foe.combatProfile.ngPlusLevelStep || 100) * Math.max(0, ngPlusCycle);
+    const bossLv = level ?? (foe.combatProfile.baseBossLevel + ngStep);
+    const lvRatio = bossLv / foe.combatProfile.baseBossLevel;
+    const maxHp = Math.round(foe.combatProfile.baseBossHp * Math.pow(lvRatio, 1.45));
     const slashDmg = Math.round(
       rig.atkMult * (18 + 7.5 * bossLv + 0.08 * bossLv * bossLv)
     );
     const attackElements = [];
-    if (titan.combatProfile.baseElement) attackElements.push(titan.combatProfile.baseElement);
-    if (titan.combatProfile.secondaryElement) attackElements.push(titan.combatProfile.secondaryElement);
+    if (foe.combatProfile.baseElement) attackElements.push(foe.combatProfile.baseElement);
+    if (foe.combatProfile.secondaryElement) attackElements.push(foe.combatProfile.secondaryElement);
 
     return {
-      titanId: titan.id,
-      name: titan.name,
-      displayName: titan.name,
-      rigClass: titan.rigClass,
-      scale: titan.scale,
+      foeId: foe.id,
+      name: foe.name,
+      displayName: foe.name,
+      rigClass: foe.rigClass,
+      scale: foe.scale,
       isBoss: true,
       isPrologueTutorial: false,
       level: bossLv,
@@ -2164,19 +2164,19 @@ export function computeEnemyStats(titanOrId, {
       chopDmg: slashDmg * 2,
       elementalPortion: attackElements.length > 0 ? Math.round(0.35 * slashDmg) : 0,
       attackElements,
-      drainHealRatio: titan.combatProfile.drainHealRatio ?? (attackElements.includes('Drain') ? 0.50 : 0),
-      resistances: [...titan.combatProfile.innateResistances],
-      immunities: [...titan.combatProfile.innateImmunities],
-      vulnerableElements: [...titan.combatProfile.vulnerableElements],
-      fireVulnerabilityMultiplier: titan.combatProfile.fireVulnerabilityMultiplier ?? null,
+      drainHealRatio: foe.combatProfile.drainHealRatio ?? (attackElements.includes('Drain') ? 0.50 : 0),
+      resistances: [...foe.combatProfile.innateResistances],
+      immunities: [...foe.combatProfile.innateImmunities],
+      vulnerableElements: [...foe.combatProfile.vulnerableElements],
+      fireVulnerabilityMultiplier: foe.combatProfile.fireVulnerabilityMultiplier ?? null,
       immuneToAllMagicAndElements: false,
-      speedScalar: titan.combatProfile.speedScalar,
-      parriesRequired: titan.combatProfile.parriesRequiredBase,
+      speedScalar: foe.combatProfile.speedScalar,
+      parriesRequired: foe.combatProfile.parriesRequiredBase,
       disarmable: false,
       maxDisarms: 0,
-      guaranteedDropItemId: titan.combatProfile.guaranteedDropItemId ?? null,
-      animationArchetype: titan.animationArchetype,
-      bespokeMotionProfile: titan.bespokeMotionProfile,
+      guaranteedDropItemId: foe.combatProfile.guaranteedDropItemId ?? null,
+      animationArchetype: foe.animationArchetype,
+      bespokeMotionProfile: foe.bespokeMotionProfile,
       paletteTier: BLOODLINE_PALETTE_TIERS[3],
     };
   }
@@ -2184,7 +2184,7 @@ export function computeEnemyStats(titanOrId, {
   // 5. Standard Regular Wreckers, Mini-Bosses & Gatekeeper Shingle Reeve (`titan_17`)
   let resolvedLevel = level;
   if (resolvedLevel == null) {
-    if (titan.id === 'titan_17') {
+    if (foe.id === 'titan_17') {
       const raidriarCap = 50 + 50 * Math.max(0, godKingKills) + 50 * Math.max(0, ngPlusCycle);
       resolvedLevel = bloodline === 1 && godKingKills === 0 && ngPlusCycle === 0
         ? 12
@@ -2197,13 +2197,13 @@ export function computeEnemyStats(titanOrId, {
         ngPlusCycle,
         rng,
       });
-      if (titan.isMiniBoss && resolvedLevel > 1) {
+      if (foe.isMiniBoss && resolvedLevel > 1) {
         resolvedLevel += 2;
       }
     }
   }
 
-  const bossStatBoost = titan.id === 'titan_17' ? 1.15 : 1.00;
+  const bossStatBoost = foe.id === 'titan_17' ? 1.15 : 1.00;
   const maxHp = Math.round(
     bossStatBoost * rig.hpMult * (220 + 68 * resolvedLevel + 0.85 * resolvedLevel * resolvedLevel)
   );
@@ -2213,20 +2213,20 @@ export function computeEnemyStats(titanOrId, {
 
   // Elemental Attack & Resistance / Immunity Scaling by Ebb Tier
   const attackElements = [];
-  if (titan.combatProfile.baseElement) {
-    attackElements.push(titan.combatProfile.baseElement);
+  if (foe.combatProfile.baseElement) {
+    attackElements.push(foe.combatProfile.baseElement);
   } else if (rng() < paletteTier.elementalAttackChance) {
     const rolled = paletteTier.elementPool[Math.floor(rng() * paletteTier.elementPool.length)];
     attackElements.push(rolled);
   }
-  if (titan.combatProfile.secondaryElement && !attackElements.includes(titan.combatProfile.secondaryElement)) {
-    attackElements.push(titan.combatProfile.secondaryElement);
+  if (foe.combatProfile.secondaryElement && !attackElements.includes(foe.combatProfile.secondaryElement)) {
+    attackElements.push(foe.combatProfile.secondaryElement);
   }
 
-  const immunities = [...titan.combatProfile.innateImmunities];
-  const resistances = [...titan.combatProfile.innateResistances];
+  const immunities = [...foe.combatProfile.innateImmunities];
+  const resistances = [...foe.combatProfile.innateResistances];
   const candidateDefPool = ALL_ELEMENTS.filter(
-    (el) => !titan.combatProfile.vulnerableElements.includes(el)
+    (el) => !foe.combatProfile.vulnerableElements.includes(el)
   );
 
   while (immunities.length < paletteTier.immunityCount && candidateDefPool.length > 0) {
@@ -2241,23 +2241,23 @@ export function computeEnemyStats(titanOrId, {
   }
 
   // Parries required scales with level & rig class
-  let parriesRequired = titan.combatProfile.parriesRequiredBase;
-  if (titan.rigClass === 'RIG_A_KNIGHT') {
+  let parriesRequired = foe.combatProfile.parriesRequiredBase;
+  if (foe.rigClass === 'RIG_A_KNIGHT') {
     if (resolvedLevel <= 5 && bloodline === 1) parriesRequired = 1;
     else if (resolvedLevel < 50) parriesRequired = 2;
     else parriesRequired = 3;
-  } else if (titan.rigClass === 'RIG_B_BRUTE') {
+  } else if (foe.rigClass === 'RIG_B_BRUTE') {
     parriesRequired = resolvedLevel <= 20 ? Math.max(2, parriesRequired) : 3;
   }
 
   return {
-    titanId: titan.id,
-    name: titan.name,
-    displayName: generateTitanDisplayName(titan, { seed, bloodline, nodeId: `ENC_${encounterIndex}` }),
-    rigClass: titan.rigClass,
-    scale: titan.scale,
-    isBoss: titan.isBoss,
-    isMiniBoss: titan.isMiniBoss,
+    foeId: foe.id,
+    name: foe.name,
+    displayName: generateFoeDisplayName(foe, { seed, bloodline, nodeId: `ENC_${encounterIndex}` }),
+    rigClass: foe.rigClass,
+    scale: foe.scale,
+    isBoss: foe.isBoss,
+    isMiniBoss: foe.isMiniBoss,
     isPrologueTutorial: false,
     level: resolvedLevel,
     maxHp,
@@ -2265,17 +2265,17 @@ export function computeEnemyStats(titanOrId, {
     chopDmg: slashDmg * 2,
     elementalPortion: attackElements.length > 0 ? Math.round(0.35 * slashDmg) : 0,
     attackElements,
-    drainHealRatio: titan.combatProfile.drainHealRatio ?? (attackElements.includes('Drain') ? 0.50 : 0),
+    drainHealRatio: foe.combatProfile.drainHealRatio ?? (attackElements.includes('Drain') ? 0.50 : 0),
     resistances,
     immunities,
-    vulnerableElements: [...titan.combatProfile.vulnerableElements],
+    vulnerableElements: [...foe.combatProfile.vulnerableElements],
     immuneToAllMagicAndElements: false,
-    speedScalar: titan.combatProfile.speedScalar,
+    speedScalar: foe.combatProfile.speedScalar,
     parriesRequired,
-    disarmable: Boolean(titan.combatProfile.disarmable),
-    maxDisarms: titan.combatProfile.maxDisarms ?? (titan.combatProfile.disarmable ? 2 : 0),
-    animationArchetype: titan.animationArchetype,
-    bespokeMotionProfile: titan.bespokeMotionProfile,
+    disarmable: Boolean(foe.combatProfile.disarmable),
+    maxDisarms: foe.combatProfile.maxDisarms ?? (foe.combatProfile.disarmable ? 2 : 0),
+    animationArchetype: foe.animationArchetype,
+    bespokeMotionProfile: foe.bespokeMotionProfile,
     paletteTier,
   };
 }

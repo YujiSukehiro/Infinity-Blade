@@ -119,7 +119,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "cfg_weight": 0.62,
     },
     "WRECKER_BARK": {
-        "folder": "titan",
+        "folder": "foe",
         "refs": [("blaidd", 0.75), ("death", 0.25)],
         "offset_sec": 0.0,
         "target_f0_hz": 102.0,

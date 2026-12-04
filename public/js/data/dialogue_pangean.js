@@ -463,7 +463,7 @@ export const VOICE_LINES = Object.freeze({
   )
 });
 
-export const TITAN_TAUNT_VOICE_IDS = Object.freeze([
+export const FOE_TAUNT_VOICE_IDS = Object.freeze([
   'vo_04_wrecker_bark_wreck_taker',
   'vo_05_wrecker_bark_flood_coming',
   'vo_06_wrecker_bark_no_name',
@@ -511,7 +511,7 @@ export const VALID_CUTSCENE_SHARED_CLIPS = Object.freeze([
 /**
  * Complete Real-Time In-Armor Cutscene Manifest (18 Directed Scenes across Nodes 00..18)
  * Every playable beat specifies shot/reverse-shot 3D camera rails (`eyeFrom`, `eyeTo`, `lookAt`, `fov`)
- * and verified `forge_shared_clips.glb` animations (`heroAnim`, `titanAnim`).
+ * and verified `forge_shared_clips.glb` animations (`heroAnim`, `foeAnim`).
  * Note: usesPlayerEquippedGear = true on all post-prologue scenes so cutscenes
  * always render Renn's exact active Sword, Shield, Helmet, and Armor in real time!
  */
@@ -536,9 +536,9 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.85, -3.20],
         fov: 42,
         heroPos: [-0.45, 0.0, 1.80],
-        titanPos: [0.0, 0.95, -4.85],
+        foePos: [0.0, 0.95, -4.85],
         heroAnim: 'Walk_Exploration',
-        titanAnim: 'skill_sovereign_wrath'
+        foeAnim: 'skill_sovereign_wrath'
       },
       {
         kind: 'dialogue',
@@ -549,9 +549,9 @@ export const CUTSCENES = Object.freeze({
         lookAt: [-0.25, 1.48, 1.80],
         fov: 36,
         heroPos: [-0.25, 0.0, 1.80],
-        titanPos: [0.0, 0.95, -4.85],
+        foePos: [0.0, 0.95, -4.85],
         heroAnim: 'Draw_Unsheathe',
-        titanAnim: 'idle_marshal_stand'
+        foeAnim: 'idle_marshal_stand'
       },
       {
         kind: 'gesture',
@@ -563,9 +563,9 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.56, -2.20],
         fov: 35,
         heroPos: [0.0, 0.0, 1.80],
-        titanPos: [0.0, 0.0, -2.20],
+        foePos: [0.0, 0.0, -2.20],
         heroAnim: 'Idle_Combat',
-        titanAnim: 'Intro_Taunt'
+        foeAnim: 'Intro_Taunt'
       }
     ]
   },
@@ -589,7 +589,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.25, -0.20],
         fov: 40,
         heroAnim: 'Shield_Break_Stagger',
-        titanAnim: 'Attack_Shield_Bash'
+        foeAnim: 'Attack_Shield_Bash'
       },
       {
         kind: 'action',
@@ -601,7 +601,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.28, -0.35],
         fov: 36,
         heroAnim: 'Dizzy_Stun_Open',
-        titanAnim: 'Stab_Thrust'
+        foeAnim: 'Stab_Thrust'
       },
       {
         kind: 'dialogue',
@@ -612,7 +612,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.46, -1.20],
         fov: 34,
         heroAnim: 'Death_Collapse',
-        titanAnim: 'talk_explain'
+        foeAnim: 'talk_explain'
       },
       { kind: 'fade_black', durationSec: 1.0 }
     ]
@@ -639,7 +639,7 @@ export const CUTSCENES = Object.freeze({
         fov: 42,
         heroPos: [0.0, 0.0, 1.80],
         heroAnim: 'Idle_Exploration',
-        titanAnim: null
+        foeAnim: null
       },
       {
         kind: 'action',
@@ -651,7 +651,7 @@ export const CUTSCENES = Object.freeze({
         fov: 36,
         heroPos: [0.0, 0.0, 1.80],
         heroAnim: 'Equip_Helm_Check',
-        titanAnim: null
+        foeAnim: null
       },
       {
         kind: 'dialogue',
@@ -663,7 +663,7 @@ export const CUTSCENES = Object.freeze({
         fov: 40,
         heroPos: [0.0, 0.0, 1.80],
         heroAnim: 'skill_sovereign_wrath',
-        titanAnim: null
+        foeAnim: null
       }
     ]
   },
@@ -687,7 +687,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 0.96, 0.65],
         fov: 38,
         heroAnim: 'Death_Collapse',
-        titanAnim: 'Combo_Finish_Heavy'
+        foeAnim: 'Combo_Finish_Heavy'
       },
       { kind: 'fade_black', durationSec: 0.9 }
     ]
@@ -713,9 +713,9 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.82, -4.60],
         fov: 42,
         heroPos: [-0.45, 0.0, 1.80],
-        titanPos: [0.0, 0.95, -4.85],
+        foePos: [0.0, 0.95, -4.85],
         heroAnim: 'idle_marshal_stand',
-        titanAnim: 'skill_sovereign_wrath'
+        foeAnim: 'skill_sovereign_wrath'
       },
       {
         kind: 'dialogue',
@@ -726,9 +726,9 @@ export const CUTSCENES = Object.freeze({
         lookAt: [-0.15, 1.48, 1.80],
         fov: 36,
         heroPos: [-0.15, 0.0, 1.80],
-        titanPos: [0.0, 0.45, -3.20],
+        foePos: [0.0, 0.45, -3.20],
         heroAnim: 'Draw_Unsheathe',
-        titanAnim: 'idle_marshal_stand'
+        foeAnim: 'idle_marshal_stand'
       },
       {
         kind: 'dialogue',
@@ -739,9 +739,9 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.52, -1.20],
         fov: 35,
         heroPos: [0.0, 0.0, 0.85],
-        titanPos: [0.0, 0.0, -1.20],
+        foePos: [0.0, 0.0, -1.20],
         heroAnim: 'Idle_Combat',
-        titanAnim: 'Equip_Weapon_Flourish'
+        foeAnim: 'Equip_Weapon_Flourish'
       }
     ]
   },
@@ -765,7 +765,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.48, 0.85],
         fov: 35,
         heroAnim: 'Stepback_Retreat',
-        titanAnim: 'idle_marshal_stand'
+        foeAnim: 'idle_marshal_stand'
       },
       {
         kind: 'dialogue',
@@ -776,7 +776,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.54, -1.20],
         fov: 36,
         heroAnim: 'Idle_Combat',
-        titanAnim: 'skill_sovereign_wrath'
+        foeAnim: 'skill_sovereign_wrath'
       }
     ]
   },
@@ -800,7 +800,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.18, 0.15],
         fov: 38,
         heroAnim: 'Shield_Break_Stagger',
-        titanAnim: 'Stab_Thrust'
+        foeAnim: 'Stab_Thrust'
       },
       {
         kind: 'dialogue',
@@ -811,7 +811,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.48, -1.20],
         fov: 35,
         heroAnim: 'Death_Collapse',
-        titanAnim: 'talk_explain'
+        foeAnim: 'talk_explain'
       },
       { kind: 'fade_black', durationSec: 1.0 }
     ]
@@ -836,7 +836,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.22, -0.15],
         fov: 40,
         heroAnim: 'Shield_Break_Stagger',
-        titanAnim: 'Attack_Shield_Bash'
+        foeAnim: 'Attack_Shield_Bash'
       },
       {
         kind: 'dialogue',
@@ -847,7 +847,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.42, -1.20],
         fov: 40,
         heroAnim: 'Dizzy_Stun_Open',
-        titanAnim: 'talk_explain'
+        foeAnim: 'talk_explain'
       },
       {
         kind: 'diegetic_3d_choice',
@@ -879,7 +879,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.32, 0.85],
         fov: 39,
         heroAnim: 'Sheathe_Stow',
-        titanAnim: 'idle_marshal_stand'
+        foeAnim: 'idle_marshal_stand'
       },
       {
         kind: 'dialogue',
@@ -890,7 +890,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.48, -1.20],
         fov: 43,
         heroAnim: 'talk_nod_listen',
-        titanAnim: 'talk_explain'
+        foeAnim: 'talk_explain'
       },
       { kind: 'roll_credits', endingCode: 'ENDING_TEND' }
     ]
@@ -915,7 +915,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.18, 0.85],
         fov: 40,
         heroAnim: 'Dodge_Left',
-        titanAnim: 'idle_marshal_stand'
+        foeAnim: 'idle_marshal_stand'
       },
       {
         kind: 'dialogue',
@@ -926,7 +926,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.46, 0.85],
         fov: 36,
         heroAnim: 'Equip_Weapon_Flourish',
-        titanAnim: 'Idle_Combat'
+        foeAnim: 'Idle_Combat'
       },
       {
         kind: 'dialogue',
@@ -937,7 +937,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.54, -1.20],
         fov: 34,
         heroAnim: 'Idle_Combat',
-        titanAnim: 'Keeper_Lens_Flurry'
+        foeAnim: 'Keeper_Lens_Flurry'
       }
     ]
   },
@@ -964,7 +964,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.26, -0.85],
         fov: 38,
         heroAnim: 'Stab_Thrust',
-        titanAnim: 'Hit_React'
+        foeAnim: 'Hit_React'
       },
       {
         kind: 'dialogue',
@@ -975,7 +975,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.18, -1.20],
         fov: 35,
         heroAnim: 'idle_marshal_stand',
-        titanAnim: 'Death_Collapse'
+        foeAnim: 'Death_Collapse'
       },
       {
         kind: 'action',
@@ -986,7 +986,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.85, -2.00],
         fov: 46,
         heroAnim: 'skill_sovereign_wrath',
-        titanAnim: 'Death_Collapse'
+        foeAnim: 'Death_Collapse'
       },
       { kind: 'roll_credits', endingCode: 'ENDING_BREAK' }
     ]
@@ -1013,7 +1013,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.25, -1.50],
         fov: 40,
         heroAnim: 'Stab_Thrust',
-        titanAnim: null
+        foeAnim: null
       },
       {
         kind: 'action',
@@ -1024,7 +1024,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.45, -3.50],
         fov: 46,
         heroAnim: 'Magic_Cast_Rune',
-        titanAnim: null
+        foeAnim: null
       }
     ]
   },
@@ -1048,7 +1048,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.48, -1.20],
         fov: 40,
         heroAnim: 'Draw_Unsheathe',
-        titanAnim: 'idle_marshal_stand'
+        foeAnim: 'idle_marshal_stand'
       },
       {
         kind: 'dialogue',
@@ -1059,7 +1059,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.52, -1.20],
         fov: 35,
         heroAnim: 'Idle_Combat',
-        titanAnim: 'Intro_Taunt'
+        foeAnim: 'Intro_Taunt'
       }
     ]
   },
@@ -1083,7 +1083,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 2.05, -1.65],
         fov: 45,
         heroAnim: 'Block_Idle',
-        titanAnim: 'Giant_Foot_Stomp'
+        foeAnim: 'Giant_Foot_Stomp'
       },
       {
         kind: 'dialogue',
@@ -1094,7 +1094,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 2.15, -1.65],
         fov: 44,
         heroAnim: 'Equip_Shield_Brace',
-        titanAnim: 'Giant_Bear_Grab'
+        foeAnim: 'Giant_Bear_Grab'
       }
     ]
   },
@@ -1118,7 +1118,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.56, -1.37],
         fov: 39,
         heroAnim: 'idle_marshal_stand',
-        titanAnim: 'talk_explain'
+        foeAnim: 'talk_explain'
       },
       {
         kind: 'dialogue',
@@ -1129,7 +1129,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.48, 0.98],
         fov: 36,
         heroAnim: 'talk_emphatic',
-        titanAnim: 'idle_marshal_stand'
+        foeAnim: 'idle_marshal_stand'
       },
       {
         kind: 'dialogue',
@@ -1140,7 +1140,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.58, -1.37],
         fov: 35,
         heroAnim: 'Draw_Unsheathe',
-        titanAnim: 'skill_sovereign_wrath'
+        foeAnim: 'skill_sovereign_wrath'
       }
     ]
   },
@@ -1164,7 +1164,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 2.10, -1.65],
         fov: 44,
         heroAnim: 'Draw_Unsheathe',
-        titanAnim: 'Mech_Turret_Spin'
+        foeAnim: 'Mech_Turret_Spin'
       },
       {
         kind: 'dialogue',
@@ -1175,7 +1175,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 2.15, -1.65],
         fov: 40,
         heroAnim: 'Idle_Combat',
-        titanAnim: 'Intro_Taunt'
+        foeAnim: 'Intro_Taunt'
       }
     ]
   },
@@ -1199,7 +1199,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.50, -1.65],
         fov: 41,
         heroAnim: 'idle_marshal_stand',
-        titanAnim: 'idle_relaxed'
+        foeAnim: 'idle_relaxed'
       },
       {
         kind: 'dialogue',
@@ -1210,7 +1210,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.50, -1.65],
         fov: 35,
         heroAnim: 'idle_marshal_stand',
-        titanAnim: 'talk_explain'
+        foeAnim: 'talk_explain'
       },
       {
         kind: 'dialogue',
@@ -1221,7 +1221,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.48, 1.10],
         fov: 35,
         heroAnim: 'Stepback_Retreat',
-        titanAnim: 'idle_marshal_stand'
+        foeAnim: 'idle_marshal_stand'
       },
       {
         kind: 'dialogue',
@@ -1233,7 +1233,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.52, -1.65],
         fov: 44,
         heroAnim: 'talk_nod_listen',
-        titanAnim: 'talk_explain'
+        foeAnim: 'talk_explain'
       },
       {
         kind: 'dialogue',
@@ -1244,7 +1244,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.50, 1.10],
         fov: 33,
         heroAnim: 'talk_emphatic',
-        titanAnim: 'idle_marshal_stand'
+        foeAnim: 'idle_marshal_stand'
       },
       {
         kind: 'dialogue',
@@ -1255,7 +1255,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.50, -1.65],
         fov: 36,
         heroAnim: 'Idle_Combat',
-        titanAnim: 'Dual_Cross_Scissor'
+        foeAnim: 'Dual_Cross_Scissor'
       },
       {
         kind: 'dialogue',
@@ -1266,7 +1266,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.48, 1.10],
         fov: 35,
         heroAnim: 'Equip_Weapon_Flourish',
-        titanAnim: 'Idle_Combat'
+        foeAnim: 'Idle_Combat'
       },
       {
         kind: 'dialogue',
@@ -1277,7 +1277,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.52, -1.65],
         fov: 34,
         heroAnim: 'Idle_Combat',
-        titanAnim: 'Intro_Taunt'
+        foeAnim: 'Intro_Taunt'
       }
     ]
   },
@@ -1304,7 +1304,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.25, -1.15],
         fov: 38,
         heroAnim: 'Stab_Thrust',
-        titanAnim: 'Hit_React'
+        foeAnim: 'Hit_React'
       },
       {
         kind: 'dialogue',
@@ -1315,7 +1315,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.08, -1.30],
         fov: 35,
         heroAnim: 'idle_marshal_stand',
-        titanAnim: 'Death_Collapse'
+        foeAnim: 'Death_Collapse'
       },
       {
         kind: 'dialogue',
@@ -1326,7 +1326,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.48, 0.78],
         fov: 35,
         heroAnim: 'Sheathe_Stow',
-        titanAnim: 'Death_Collapse'
+        foeAnim: 'Death_Collapse'
       },
       { kind: 'roll_credits', endingCode: 'ENDING_ROOT' },
       {
@@ -1338,7 +1338,7 @@ export const CUTSCENES = Object.freeze({
         lookAt: [0.0, 1.95, -2.50],
         fov: 46,
         heroAnim: 'idle_marshal_stand',
-        titanAnim: 'Death_Collapse'
+        foeAnim: 'Death_Collapse'
       }
     ]
   }

@@ -315,7 +315,7 @@ def main() -> None:
         "PILLAR 06",
         "100% PLAYABLE STORY, 18 CUTSCENES & 33 PANGEAN VOS",
         f"BLIND CRITIC: {overall_critic:.2f}/100",
-        f"6/6 Story Routes (Endings A/B/C, BL -1..-10, NG+0..5, 15-Wave Survivor & 6-Titan PvP) • Plate 04: {plate_scores[4]:.2f}/100",
+        f"6/6 Story Routes (Endings A/B/C, BL -1..-10, NG+0..5, 15-Wave Survivor & 6-Foe PvP) • Plate 04: {plate_scores[4]:.2f}/100",
     )
 
     cells = [

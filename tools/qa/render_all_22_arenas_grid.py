@@ -436,9 +436,9 @@ def resolve_canonical_arena_camera(node_id: str, node_spec: dict) -> tuple[np.nd
     c_pts = spline.get("controlPoints") or []
     l_pts = spline.get("lookAtPoints") or []
 
-    if enc and enc.get("playerCombatPos") and enc.get("titanSpawnPos"):
+    if enc and enc.get("playerCombatPos") and enc.get("foeSpawnPos"):
         p_root = np.array(enc["playerCombatPos"], dtype=np.float32)
-        t_root = np.array(enc["titanSpawnPos"], dtype=np.float32)
+        t_root = np.array(enc["foeSpawnPos"], dtype=np.float32)
         fwd = t_root - p_root
         fwd[1] = 0.0
         fwd /= np.linalg.norm(fwd) + 1e-8

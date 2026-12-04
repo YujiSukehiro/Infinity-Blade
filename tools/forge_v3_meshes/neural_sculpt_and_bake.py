@@ -100,7 +100,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
             arena_rel="assets/models/arenas/node_00_prologue_throne.glb",
             zone_key="ZONE_C",
             player_pos=[0.0, 0.0, 1.85],
-            titan_pos=[0.0, 0.0, -2.15],
+            foe_pos=[0.0, 0.0, -2.15],
             hero_spec={
                 "body": "assets/models/equipment/siris_arm_05.glb",
                 "helm": "assets/models/equipment/hlm_22.glb",
@@ -109,7 +109,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
                 "anim": "Idle_Combat",
                 "time": 0.0,
             },
-            titan_spec={
+            foe_spec={
                 "body": "assets/models/characters/titan_17.glb",
                 "weapon": "assets/models/equipment/wpn_22.glb",
                 "shield": "assets/models/equipment/shd_18.glb",
@@ -131,7 +131,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
             arena_rel="assets/models/arenas/node_01_river_bridge.glb",
             zone_key="ZONE_A",
             player_pos=[0.0, 0.0, 2.85],
-            titan_pos=[0.0, 0.0, -1.85],
+            foe_pos=[0.0, 0.0, -1.85],
             hero_spec={
                 "body": "assets/models/equipment/siris_arm_01.glb",
                 "helm": "assets/models/equipment/hlm_01.glb",
@@ -140,7 +140,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
                 "anim": "Idle_Combat",
                 "time": 0.0,
             },
-            titan_spec={
+            foe_spec={
                 "body": "assets/models/characters/titan_09.glb",
                 "weapon": "assets/models/equipment/wpn_01.glb",
                 "shield": None,

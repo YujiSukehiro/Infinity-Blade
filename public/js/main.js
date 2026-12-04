@@ -8,20 +8,20 @@ import {CINEMA_AUDIO_TRANSITIONS,CUTSCENE_VO_TAIL_MARGIN_SEC,VEO_CINEMA_BEAT_DUR
 import {WebAudioMixer,resolveIB1AmbienceZone,resolveIB1MusicTrack,resolveEquipFoleyCue} from './audio/webaudio_mixer.js';
 import {ALL_ITEMS,ITEMS_BY_ID,getEffectiveItemSpec,isItemUnlockedInStore,} from './data/items_db.js';
 import {getRingAvailableSpells} from './data/spells_db.js';
-import {getTitanById,STAB_SOCKETS} from './data/enemies_db.js';
+import {getFoeById,STAB_SOCKETS} from './data/enemies_db.js';
 import {ATTACK_CHAINS} from './combat/enemy_ai.js';
 import {CASTLE_NODES,POI_CATEGORIES,buildGuidedPoiWalkPlan,evaluateCatmullRom3D,getAvailableOutgoingLinks,getNodeVantageWaypoints,getSkeletonKeyCount,resolveEntryVantageSpec,} from './data/castle_graph.js';
 import {CUTSCENES,VOICE_LINES,formatGenerationalCard,selectThroneConfrontationCutscene} from './data/dialogue_pangean.js';
 import {ALL_ACHIEVEMENT_IDS,ACHIEVEMENTS_DB,evaluateAndUnlockAchievements,} from './game/achievements.js';
 import {SaveSystem,STARTER_LOADOUT,PROLOGUE_LOADOUT,CAREER_STATS_STORAGE_PREFIX,migrateLegacyIdentityTokens} from './game/save_system.js';
-import {beginCastleRun,completePrologueNormal,triggerNegativeBloodlineFromPrologue,restartBloodlineOne,computeNodeEncounterSpec,advanceToCastleNode,collectWorldPickup,openCastleChest,activateObeliskInDungeon,recordNodeVictory,handlePlayerDeath,resolveGodKingMidFightChoice,completeGodKingVictory,completeRebirthChamberVictory,continueCurrentCycleAfterArcharin,startNewGamePlus as startBloodlineNewGamePlus,SurvivorArenaSession,MultiplayerArenaMatch,ARENA_PLAYABLE_TITANS,MP_PLAYABLE_TITANS,} from './game/bloodlines.js';
-import {ANIMATION_MANIFEST,CLASH_STRAIN_CLIP_CANDIDATES,PARRY_COUNTER_SLASH_CANDIDATES,TITAN_SHIELD_BASH_KICK_CANDIDATES,TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,resolveTitanBigMoveCandidates,RIG_DEATH_COLLAPSE_BY_RIG,resolveRigDeathCollapseCandidates,resolveRigDeathShockwaveSchedule,BOSS_INTRO_TAUNT_BY_TITAN_ID,resolveBossIntroTauntCandidates,resolveDirectionalHitReactCandidates,} from './game/animation_manifest.js';
+import {beginCastleRun,completePrologueNormal,triggerNegativeBloodlineFromPrologue,restartBloodlineOne,computeNodeEncounterSpec,advanceToCastleNode,collectWorldPickup,openCastleChest,activateObeliskInDungeon,recordNodeVictory,handlePlayerDeath,resolveGodKingMidFightChoice,completeGodKingVictory,completeRebirthChamberVictory,continueCurrentCycleAfterArcharin,startNewGamePlus as startBloodlineNewGamePlus,SurvivorArenaSession,MultiplayerArenaMatch,ARENA_PLAYABLE_FOES,MP_PLAYABLE_FOES,} from './game/bloodlines.js';
+import {ANIMATION_MANIFEST,CLASH_STRAIN_CLIP_CANDIDATES,PARRY_COUNTER_SLASH_CANDIDATES,FOE_SHIELD_BASH_KICK_CANDIDATES,FOE_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,resolveFoeBigMoveCandidates,RIG_DEATH_COLLAPSE_BY_RIG,resolveRigDeathCollapseCandidates,resolveRigDeathShockwaveSchedule,BOSS_INTRO_TAUNT_BY_FOE_ID,resolveBossIntroTauntCandidates,resolveDirectionalHitReactCandidates,} from './game/animation_manifest.js';
 import {EQUIP_SLOTS,computePlayerTotals,xpRequiredForNextLevel,getItemMasteryTargetXP,isItemMasteredInCycle,computeBattleVictoryXP,distributeBattleXPToLoadout,masterItemWithGold,equipItem,buyStoreItem,sellInventoryItem,grantFreeItemDrop,allocateSkillPoint,resetAllocatedStats,useHealthPotion,restoreShieldBetweenBattles,computeBattleGoldDrop,} from './game/progression_xp.js';
 import {DIR,DIR_VECTORS,DIR_ANIM_CLIPS,CombatInputController,clampSwipeSensitivity,} from './combat/gestures.js';
 import {GamepadController,GAMEPAD_STICK_THRESHOLDS,GAMEPAD_BUTTONS,HAPTIC_RUMBLE_PRESETS,} from './input/gamepad_controller.js';
 import {MagicRuneRecognizer} from './combat/magic_runes.js';
-import {FIXED_DT,DUEL_STATES,CombatFSM,ArenaTitanController,WEAPON_WEIGHT_CLASSES,resolveWeaponWeightClass,resolveWeaponWeightProfile,STRIKE_CLIP_APEX_SPECS,resolveStrikeApexSpec,computeComboCrescendoProfile,COMBO_ESCALATION_SPARK_COUNTS,computeComboEscalationProfile,BOSS_ENRAGE_AURA_PALETTES,PROLOGUE_ENRAGE_OVERDRIVE_CHAIN,resolveBossEnrageAuraState,classifyShieldMaterial,HUMAN_PLAYABLE_WINDUP_CAPS_SEC,GIANT_WEAPON_STAGES,GIANT_DISARM_EVENTS,getGiantWeaponStage,DUAL_WIELD_RHYTHM_FAIRNESS_SPEC,buildDualWieldTwinCombo,classifyTitanStrikeFloorTier,computeHumanPlayableWindupFloorSec,PERFECT_PARRY_RIPOSTE_SPEC,DODGE_COUNTER_FLANK_SPEC,STORE_ZOOM_MODES,SUB_BASS_IMPACT_TIERS,resolveSubBassImpactTier,CANONICAL_EIGHT_OCTANTS,PARRY_ANGLE_TOLERANCE_SPEC,classifySwipeVectorToOctant,resolveEnemySwingTrajectory,evaluateParryAngle,CANONICAL_SIX_ELEMENTS,normalizeCombatElementType,COMBAT_GRADE_TIERS,computeDuelPerformanceReport,} from './combat/combat_fsm.js';
-export {BOSS_INTRO_TAUNT_BY_TITAN_ID,resolveBossIntroTauntCandidates,PARRY_COUNTER_SLASH_CANDIDATES,RIG_DEATH_COLLAPSE_BY_RIG,resolveRigDeathCollapseCandidates,resolveRigDeathShockwaveSchedule,PERFECT_PARRY_RIPOSTE_SPEC,DODGE_COUNTER_FLANK_SPEC,STORE_ZOOM_MODES,SUB_BASS_IMPACT_TIERS,resolveSubBassImpactTier,CANONICAL_EIGHT_OCTANTS,PARRY_ANGLE_TOLERANCE_SPEC,classifySwipeVectorToOctant,resolveEnemySwingTrajectory,evaluateParryAngle,CANONICAL_SIX_ELEMENTS,normalizeCombatElementType,COMBAT_GRADE_TIERS,computeDuelPerformanceReport,WEAPON_WEIGHT_CLASSES,resolveWeaponWeightClass,resolveWeaponWeightProfile,MP_PLAYABLE_TITANS,MultiplayerArenaMatch,HUMAN_PLAYABLE_WINDUP_CAPS_SEC,GIANT_WEAPON_STAGES,GIANT_DISARM_EVENTS,getGiantWeaponStage,DUAL_WIELD_RHYTHM_FAIRNESS_SPEC,buildDualWieldTwinCombo,classifyTitanStrikeFloorTier,computeHumanPlayableWindupFloorSec,GamepadController,GAMEPAD_STICK_THRESHOLDS,GAMEPAD_BUTTONS,HAPTIC_RUMBLE_PRESETS,COMBO_ESCALATION_SPARK_COUNTS,computeComboEscalationProfile,BOSS_ENRAGE_AURA_PALETTES,PROLOGUE_ENRAGE_OVERDRIVE_CHAIN,resolveBossEnrageAuraState,};
+import {FIXED_DT,DUEL_STATES,CombatFSM,ArenaFoeController,WEAPON_WEIGHT_CLASSES,resolveWeaponWeightClass,resolveWeaponWeightProfile,STRIKE_CLIP_APEX_SPECS,resolveStrikeApexSpec,computeComboCrescendoProfile,COMBO_ESCALATION_SPARK_COUNTS,computeComboEscalationProfile,BOSS_ENRAGE_AURA_PALETTES,PROLOGUE_ENRAGE_OVERDRIVE_CHAIN,resolveBossEnrageAuraState,classifyShieldMaterial,HUMAN_PLAYABLE_WINDUP_CAPS_SEC,GIANT_WEAPON_STAGES,GIANT_DISARM_EVENTS,getGiantWeaponStage,DUAL_WIELD_RHYTHM_FAIRNESS_SPEC,buildDualWieldTwinCombo,classifyFoeStrikeFloorTier,computeHumanPlayableWindupFloorSec,PERFECT_PARRY_RIPOSTE_SPEC,DODGE_COUNTER_FLANK_SPEC,STORE_ZOOM_MODES,SUB_BASS_IMPACT_TIERS,resolveSubBassImpactTier,CANONICAL_EIGHT_OCTANTS,PARRY_ANGLE_TOLERANCE_SPEC,classifySwipeVectorToOctant,resolveEnemySwingTrajectory,evaluateParryAngle,CANONICAL_SIX_ELEMENTS,normalizeCombatElementType,COMBAT_GRADE_TIERS,computeDuelPerformanceReport,} from './combat/combat_fsm.js';
+export {BOSS_INTRO_TAUNT_BY_FOE_ID,resolveBossIntroTauntCandidates,PARRY_COUNTER_SLASH_CANDIDATES,RIG_DEATH_COLLAPSE_BY_RIG,resolveRigDeathCollapseCandidates,resolveRigDeathShockwaveSchedule,PERFECT_PARRY_RIPOSTE_SPEC,DODGE_COUNTER_FLANK_SPEC,STORE_ZOOM_MODES,SUB_BASS_IMPACT_TIERS,resolveSubBassImpactTier,CANONICAL_EIGHT_OCTANTS,PARRY_ANGLE_TOLERANCE_SPEC,classifySwipeVectorToOctant,resolveEnemySwingTrajectory,evaluateParryAngle,CANONICAL_SIX_ELEMENTS,normalizeCombatElementType,COMBAT_GRADE_TIERS,computeDuelPerformanceReport,WEAPON_WEIGHT_CLASSES,resolveWeaponWeightClass,resolveWeaponWeightProfile,MP_PLAYABLE_FOES,MultiplayerArenaMatch,HUMAN_PLAYABLE_WINDUP_CAPS_SEC,GIANT_WEAPON_STAGES,GIANT_DISARM_EVENTS,getGiantWeaponStage,DUAL_WIELD_RHYTHM_FAIRNESS_SPEC,buildDualWieldTwinCombo,classifyFoeStrikeFloorTier,computeHumanPlayableWindupFloorSec,GamepadController,GAMEPAD_STICK_THRESHOLDS,GAMEPAD_BUTTONS,HAPTIC_RUMBLE_PRESETS,COMBO_ESCALATION_SPARK_COUNTS,computeComboEscalationProfile,BOSS_ENRAGE_AURA_PALETTES,PROLOGUE_ENRAGE_OVERDRIVE_CHAIN,resolveBossEnrageAuraState,};
 const CANONICAL_24_BONES=Object.freeze([{name:'Root',parent:-1,t:[0,0,0]},{name:'Hips',parent:0,t:[0,0.96,0]},{name:'Spine',parent:1,t:[0,0.18,0]},{name:'Chest',parent:2,t:[0,0.24,0]},{name:'Neck',parent:3,t:[0,0.22,0]},{name:'Head',parent:4,t:[0,0.14,0]},{name:'Clavicle.L',parent:3,t:[0.14,0.16,0]},{name:'UpperArm.L',parent:6,t:[0.12,-0.04,0]},{name:'ForeArm.L',parent:7,t:[0,-0.28,0]},{name:'Hand.L',parent:8,t:[0,-0.25,0]},{name:'ShieldMount.L',parent:8,t:[0.05,-0.14,0.06]},{name:'Clavicle.R',parent:3,t:[-0.14,0.16,0]},{name:'UpperArm.R',parent:11,t:[-0.12,-0.04,0]},{name:'ForeArm.R',parent:12,t:[0,-0.28,0]},{name:'Hand.R',parent:13,t:[0,-0.25,0]},{name:'WeaponMount.R',parent:14,t:[0,-0.04,0.04]},{name:'Thigh.L',parent:1,t:[0.12,-0.06,0]},{name:'Shin.L',parent:16,t:[0,-0.44,0]},{name:'Foot.L',parent:17,t:[0,-0.42,0]},{name:'Toe.L',parent:18,t:[0,-0.04,0.12]},{name:'Thigh.R',parent:1,t:[-0.12,-0.06,0]},{name:'Shin.R',parent:20,t:[0,-0.44,0]},{name:'Foot.R',parent:21,t:[0,-0.42,0]},{name:'Toe.R',parent:22,t:[0,-0.04,0.12]},]);
 export function createProceduralFallbackParsedGLB(label='fallback'){const nodes=CANONICAL_24_BONES.map((b,index)=>({index,name:b.name,parent:b.parent,children:[],mesh:index===0?0:null,skin:index===0?0:null,translation:new Float32Array(b.t),rotation:new Float32Array([0,0,0,1]),scale:new Float32Array([1,1,1]),matrix:null,}));
 for(const nd of nodes){if(nd.parent>=0)nodes[nd.parent].children.push(nd.index);
@@ -67,8 +67,8 @@ else this.vfx.trails.clear();
 },spawnParrySparks:()=>{},spawnBloodAndArmorHit:()=>{},spawnShieldShatter:()=>{},spawnElementalBurst:()=>{},spawnElementalHitBurst:()=>{},spawnSpellCastEffect:()=>{},spawnGroundShockwave:()=>{},spawnClashShockwave:()=>{},spawnLootFountain:()=>{},spawnClashGrindSparks:()=>{},};
 }
 setShieldDamageRatio(){}
-setTitanWeaponStage(stage='CLUB'){const norm=String(stage||'CLUB').trim().toUpperCase();
-this.titanWeaponStage=norm;
+setFoeWeaponStage(stage='CLUB'){const norm=String(stage||'CLUB').trim().toUpperCase();
+this.foeWeaponStage=norm;
 return norm;
 }
 setWeaponTrailElement(element=null){const norm=resolveWeaponTrailElement(element)||'DEFAULT';
@@ -101,7 +101,7 @@ resizeToDisplaySize(){}
 setZoneByNode(nodeId){this.activeZoneNode=nodeId;}
 setZonePalette(){}
 triggerContactFlash(){}
-setTitanBladeGlint(active=false,opts={}){if(!this._bladeGlintState){this._bladeGlintState={active:false,pos:[0,0,0],intensity:0,kind:'SILVER_PARRYABLE',phase:'NONE'};
+setFoeBladeGlint(active=false,opts={}){if(!this._bladeGlintState){this._bladeGlintState={active:false,pos:[0,0,0],intensity:0,kind:'SILVER_PARRYABLE',phase:'NONE'};
 }
 if(!active){this._bladeGlintState.active=false;
 this._bladeGlintState.intensity=0;
@@ -114,7 +114,7 @@ const f=0.82;
 this._bladeGlintState={active:true,base:[...base],tip:[...tip],pos:opts.pos?[...opts.pos]:[base[0]+(tip[0]-base[0])*f,base[1]+(tip[1]-base[1])*f,base[2]+(tip[2]-base[2])*f],intensity:Number(opts.intensity??1.0),kind:String(opts.kind||'SILVER_PARRYABLE'),phase:String(opts.phase||'WINDUP'),};
 return this._bladeGlintState;
 }
-getTitanBladeGlintState(){return this._bladeGlintState?{...this._bladeGlintState,pos:[...this._bladeGlintState.pos]}:null;
+getFoeBladeGlintState(){return this._bladeGlintState?{...this._bladeGlintState,pos:[...this._bladeGlintState.pos]}:null;
 }
 async loadGLBAsset(url){if(this.assetCache.has(url))return this.assetCache.get(url);
 const parsed=createProceduralFallbackParsedGLB(url);
@@ -137,8 +137,8 @@ clearScene(){this.instances.clear();
 this.vfx.trails.clear();
 this.hologramMode=null;
 this._weaponTrailElement='DEFAULT';
-this.setTitanBladeGlint(false);
-this.camera?.setTitanWindupHint?.(null);
+this.setFoeBladeGlint(false);
+this.camera?.setFoeWindupHint?.(null);
 }
 renderFrame(rawDt){this._renderFrameCount=(this._renderFrameCount||0)+1;
 const camStep=this.camera.update(rawDt);
@@ -162,7 +162,7 @@ const rawTitle=cutsceneSpec.titleCard
 .replace('{TIDES}',String(templateVars.yearsLater??20))
 .replace('{EBB}',String(templateVars.bloodline??1))
 :'');
-const attachBeatChoreo=(obj,beat)=>({...obj,eyeFrom:beat.eyeFrom||beat.from||null,eyeTo:beat.eyeTo||beat.to||null,lookAt:beat.lookAt||null,fov:beat.fov||null,heroAnim:beat.heroAnim||null,titanAnim:beat.titanAnim||null,heroPos:beat.heroPos||null,titanPos:beat.titanPos||null,vfx:beat.vfx||null,});
+const attachBeatChoreo=(obj,beat)=>({...obj,eyeFrom:beat.eyeFrom||beat.from||null,eyeTo:beat.eyeTo||beat.to||null,lookAt:beat.lookAt||null,fov:beat.fov||null,heroAnim:beat.heroAnim||null,foeAnim:beat.foeAnim||null,heroPos:beat.heroPos||null,foePos:beat.foePos||null,vfx:beat.vfx||null,});
 const cid=resolveCinemaVideoSceneId(cutsceneSpec.id);
 const veoDurs=!cutsceneSpec.preserveLineDurations&&cid?VEO_CINEMA_BEAT_DURATIONS[cid]:null;
 const hasVeoOverride=Array.isArray(veoDurs)&&veoDurs.length>0;
@@ -200,13 +200,13 @@ const alignedLines=cid
 :lines;
 return{id:cutsceneSpec.id,title:rawTitle||cutsceneSpec.id,musicTrack:cutsceneSpec.musicTrack||null,...(typeof cutsceneSpec.hasNativeVideoAudio==='boolean'?{hasNativeVideoAudio:cutsceneSpec.hasNativeVideoAudio}:{}),lines:alignedLines,};
 }
-export const ARENA_MULTIPLAYER_TITANS=MP_PLAYABLE_TITANS;
+export const ARENA_MULTIPLAYER_FOES=MP_PLAYABLE_FOES;
 export {CAREER_STATS_STORAGE_PREFIX};
 export function normalizeCareerStats(raw=null,slot=null){const src=raw&&typeof raw==='object'?raw:{};
 const toNonNegInt=(v,fb=0)=>{const n=Number(v);
 return Number.isFinite(n)?Math.max(0,Math.trunc(n)):fb;
 };
-const titansSlain=toNonNegInt(src.titansSlain??src.enemiesDefeated,0);
+const foesSlain=toNonNegInt(src.foesSlain??src.enemiesDefeated,0);
 const flawlessVictories=Math.max(toNonNegInt(src.flawlessVictories,0),toNonNegInt(src.flawlessDuels,0)
 );
 const highestComboChain=toNonNegInt(src.highestComboChain??src.maxComboChain,0);
@@ -248,7 +248,7 @@ achievementsUnlocked=Math.max(achievementsUnlocked,achCnt);
 }
 const totalAchievements=ALL_ACHIEVEMENT_IDS.length;
 achievementsUnlocked=Math.min(totalAchievements,achievementsUnlocked);
-return{titansSlain,flawlessVictories,flawlessDuels:flawlessVictories,highestComboChain,endingsUnlocked,survivorBestWave,itemsMastered,totalItems,achievementsUnlocked,totalAchievements,};
+return{foesSlain,flawlessVictories,flawlessDuels:flawlessVictories,highestComboChain,endingsUnlocked,survivorBestWave,itemsMastered,totalItems,achievementsUnlocked,totalAchievements,};
 }
 export function syncSaveSlotState(slot){if(!slot.itemProgress)slot.itemProgress={};
 if(!Array.isArray(slot.ownedItems))slot.ownedItems=[];
@@ -370,7 +370,7 @@ return Vec3.set(out,bestX,bestY,bestZ);
 }
 export function resolveCombatStandoffPositions(nodeId,rigClass='RIG_A_KNIGHT'){const enc=CASTLE_NODES[nodeId]?.encounter;
 const pRaw=enc?.playerCombatPos||[0,0,0.85];
-const tRaw=enc?.titanSpawnPos||[0,0,-1.20];
+const tRaw=enc?.foeSpawnPos||[0,0,-1.20];
 const midX=(pRaw[0]+tRaw[0])*0.5;
 const midY=(pRaw[1]+tRaw[1])*0.5;
 const midZ=(pRaw[2]+tRaw[2])*0.5;
@@ -379,7 +379,7 @@ if(rigClass==='RIG_D_GIANT'||rigClass==='RIG_E_MECH'){separation=2.75;
 }else if(rigClass==='RIG_B_BRUTE'){separation=2.52;
 }
 const signZ=pRaw[2]>=tRaw[2]?1.0:-1.0;
-return{playerPos:[midX,midY,midZ+signZ*(separation*0.5)],titanPos:[midX,midY,midZ-signZ*(separation*0.5)],separation,};
+return{playerPos:[midX,midY,midZ+signZ*(separation*0.5)],foePos:[midX,midY,midZ-signZ*(separation*0.5)],separation,};
 }
 const DIR_NUM_TO_TRAVEL_KEY=['R','UR','U','UL','L','DL','D','DR'];
 function extractSwingTravelKey(swing){if(!swing)return 'L';
@@ -400,24 +400,24 @@ return rhs;
 }
 return 'D';
 }
-const TITAN_MIRRORED_DUAL_CLIPS=Object.freeze({Dual_Flurry_L2R:'Dual_Flurry_R2L',Dual_Flurry_R2L:'Dual_Flurry_L2R',});
+const FOE_MIRRORED_DUAL_CLIPS=Object.freeze({Dual_Flurry_L2R:'Dual_Flurry_R2L',Dual_Flurry_R2L:'Dual_Flurry_L2R',});
 export const DIR_PARRY_CLIPS=Object.freeze(['Parry_R','Parry_UR','Parry_U','Parry_UL','Parry_L','Parry_DL','Parry_D','Parry_DR',]);
-export function resolveTitanSwingAnimAndSpeed(swing,dbTitan,titanInst){if(!swing){return{candidates:['Slash_R2L','Slash_L2R','Intro_Taunt'],speed:1.0};
+export function resolveFoeSwingAnimAndSpeed(swing,dbFoe,foeInst){if(!swing){return{candidates:['Slash_R2L','Slash_L2R','Intro_Taunt'],speed:1.0};
 }
 const cat=String(swing.attackCategory||'WEAPON_LIGHT').toUpperCase();
-const rig=dbTitan?.rigClass||dbTitan?.rig||'RIG_A_KNIGHT';
+const rig=dbFoe?.rigClass||dbFoe?.rig||'RIG_A_KNIGHT';
 const travel=extractSwingTravelKey(swing);
 const isVerticalOverheadOrCenter=travel==='D'||travel==='CENTER';
 const candidates=[];
 const rawCustom=swing.animClip||swing.dualClipName||null;
 if(rawCustom){const mirroredCustom=swing.dualClipName
-?TITAN_MIRRORED_DUAL_CLIPS[rawCustom]||rawCustom
+?FOE_MIRRORED_DUAL_CLIPS[rawCustom]||rawCustom
 :rawCustom;
 candidates.push(mirroredCustom);
 }
 const allowBigMove=
 (cat!=='WEAPON_LIGHT'&&cat!=='WEAPON_HEAVY')||isVerticalOverheadOrCenter;
-const bigMoveCandidates=allowBigMove?resolveTitanBigMoveCandidates(swing,dbTitan):null;
+const bigMoveCandidates=allowBigMove?resolveFoeBigMoveCandidates(swing,dbFoe):null;
 if(bigMoveCandidates){candidates.push(...bigMoveCandidates);
 }else if(cat==='SHIELD_BASH'){candidates.push('Attack_Shield_Bash','Foe_Shield_Bash_Kick','Block_Impact','Slash_U2D');
 }else if(cat==='FOOT_STOMP'){candidates.push('Giant_Foot_Stomp','Foe_Shield_Bash_Kick','Attack_Kick_Roundhouse','Slash_U2D');
@@ -431,9 +431,9 @@ swing.triggersBreakOnDefense?.parry||
 swing.isHeavyOvercommit||
 cat==='WEAPON_HEAVY'
 );
-if(isFinisher){if(dbTitan?.id==='titan_07'){candidates.push('Keeper_Helio_Tempest','Keeper_Lens_Flurry','Combo_Finish_Heavy');
-}else if(dbTitan?.id==='titan_28'||rig==='RIG_E_MECH'){candidates.push('Bellman_Hydraulic_Slam','Combo_Finish_Heavy','Slash_U2D');
-}else if(dbTitan?.id==='titan_08'){candidates.push('Cantor_Mirror_Fury','Combo_Finish_Ultra','Combo_Finish_Heavy');
+if(isFinisher){if(dbFoe?.id==='titan_07'){candidates.push('Keeper_Helio_Tempest','Keeper_Lens_Flurry','Combo_Finish_Heavy');
+}else if(dbFoe?.id==='titan_28'||rig==='RIG_E_MECH'){candidates.push('Bellman_Hydraulic_Slam','Combo_Finish_Heavy','Slash_U2D');
+}else if(dbFoe?.id==='titan_08'){candidates.push('Cantor_Mirror_Fury','Combo_Finish_Ultra','Combo_Finish_Heavy');
 }else if(rig==='RIG_D_GIANT'){candidates.push('Giant_Overhead_Smash','Giant_Pillar_Sweep','Combo_Finish_Heavy');
 }else if(rig==='RIG_C_DUAL'){candidates.push('Dual_Cross_Scissor','Dual_Whirlwind','Combo_Finish_Heavy');
 }else{candidates.push('Combo_Finish_Heavy');
@@ -475,7 +475,7 @@ break;
 candidates.push('Slash_R2L','Slash_L2R','Intro_Taunt');
 let clipDur=0.95;
 let matchedClipName=candidates[0]||'Slash_R2L';
-const animPool=titanInst?.animations||titanInst?.parsed?.animations||null;
+const animPool=foeInst?.animations||foeInst?.parsed?.animations||null;
 if(Array.isArray(animPool)){for(const cName of candidates){const found=animPool.find((a)=>a.name===cName||a.name===cName.replace('_Diag_','_')
 );
 if(found&&found.duration>0.1){clipDur=found.duration;
@@ -497,7 +497,7 @@ const speed=Number.isFinite(swing.enrageAnimSpeed)
 :clamp((clipDur*apexFrac)/ impactTargetSec,0.38,1.38);
 return{candidates,speed,matchedClipName,apexFrac,chamberFrac,clipDurationSec:clipDur};
 }
-export function computeTitanWindupClipTime(windupFrac01,clipDur=0.95,chamberFrac=0.270,apexFrac=0.460
+export function computeFoeWindupClipTime(windupFrac01,clipDur=0.95,chamberFrac=0.270,apexFrac=0.460
 ){const u=clamp(Number(windupFrac01)||0,0.0,1.0);
 const safeDur=Math.max(0.20,Number(clipDur)||0.95);
 const cFrac=clamp(chamberFrac,0.16,Math.max(0.18,apexFrac-0.10));
@@ -652,7 +652,7 @@ return res;
 this._bindUIActions();
 this.setAccessibilityAndInputOptions(this.accessibilityAndInput,{persist:false});
 }
-this.sceneActors={arena:null,hero:null,titan:null,worldProps:[],//[{id,kind,position,radius,instance}]
+this.sceneActors={arena:null,hero:null,foe:null,worldProps:[],//[{id,kind,position,radius,instance}]
 };
 this.phase='TITLE';// 'TITLE'|'CUTSCENE'|'EXPLORATION'|'COMBAT'|'STORE'|'MODAL'|'ARENA_PVP'
 this.combatPaused=false;
@@ -673,14 +673,14 @@ this.survivorSession=null;
 this.mpMatch=null;
 this.mpUnlockedTiers=new Set([1]);
 this.mpLobbyCountdownSec=0;
-this.arenaTitanCtrl=null;
+this.arenaFoeCtrl=null;
 this.aiKnightCooldownSec=0.65;
 this.aiKnightMagicCooldownSec=1.25;
 this._arenaAiTelemetry={parriesAttempted:0,dodgesAttempted:0,blocksAttempted:0,magicCasts:0,comboHitsAttempted:0,guardProbesDeflected:0,};
-this._lastPlayableTitanAction=null;
+this._lastPlayableFoeAction=null;
 this._lastArenaPvpRoundResult=null;
 this.combatPlayerAnchor=Vec3.create(0,0,1.025);
-this.combatTitanAnchor=Vec3.create(0,0,-1.025);
+this.combatFoeAnchor=Vec3.create(0,0,-1.025);
 this.playerLateralSpring=new SpringDamper1D(0,0.80,18.0);
 this.playerLungeSpring=new SpringDamper1D(0,0.82,20.0);
 this.playerLungeHoldSec=0;
@@ -689,14 +689,14 @@ this.playerBlockSkidHoldSec=0;
 this.playerBlockSkidTargetM=-0.14;
 this.hitstopTimerSec=0;
 this._lastTelegraphGlint=null;
-this._activeTitanTelegraph=null;
+this._activeFoeTelegraph=null;
 this._lastStrikeApexSync=null;
 this._lastSpellCastVfx=null;
 this._lastShieldBlockSkid=null;
 this._lastParryMissedAngle=null;
 this._lastComboCrescendo=null;
 this._lastGiantDisarmSpectacle=null;
-this._lastTitanFurySpecial=null;
+this._lastFoeFurySpecial=null;
 this._lastDirectionalHitReact=null;
 this._lastShieldDamageRatio=1.0;
 this._lastClashTugTelemetry=null;
@@ -705,7 +705,7 @@ this._lastBossIntroTaunt=null;
 this._lastParryRiposte=null;
 this._lastDodgeCounter=null;
 this._lastElementalHitFeedback=null;
-this._lastTitanDeathCollapse=null;
+this._lastFoeDeathCollapse=null;
 this._pendingDeathShockwaves=[];
 this._deathShockwavesFired=[];
 this._exploreFootstepAccumSec=0;
@@ -717,8 +717,8 @@ this._explorationHeroPos=null;
 this._explorationHeroFaceTarget=null;
 this._lastGuidedPoiArrival=null;
 this._groundShockwavesTriggered=0;
-this._pvpTitanTrailRemainSec=0;
-this.titanLungeSpring=new SpringDamper1D(0,0.80,16.0);
+this._pvpFoeTrailRemainSec=0;
+this.foeLungeSpring=new SpringDamper1D(0,0.80,16.0);
 this._pendingGearTransfer=null;//{mode:'UNSHEATHE'|'SHEATHE',remainSec:number}
 this._storeTrailRemainSec=0;
 this._pendingVictoryModal=null;//{remainSec:number,screenData:object}
@@ -726,7 +726,7 @@ this._lastDuelPerformanceReport=null;
 this._transitionLock=false;
 this._enterNodeSeq=0;
 this._loadingIndicatorTimer=null;
-this._prewarmedPrologueTitan=null;
+this._prewarmedPrologueFoe=null;
 this._prologueThroneObserver=null;
 this._lastPrologueChampionCallout=null;
 this._prologueEnrageTriggered=false;
@@ -854,19 +854,19 @@ const prevStoreLoadout=this.sceneActors?.hero?._spawnedEquippedIds
 const prevHeroPos=this.sceneActors?.hero?.position
 ?[...this.sceneActors.hero.position]
 :null;
-const prevTitanPos=this.sceneActors?.titan?.position
-?[...this.sceneActors.titan.position]
+const prevFoePos=this.sceneActors?.foe?.position
+?[...this.sceneActors.foe.position]
 :null;
-const hadTitanBeforeLoss=Boolean(this.sceneActors?.titan);
-const prevTitanUrl=String(this.sceneActors?.titan?.url||'');
-const prevTitanMatch=prevTitanUrl.match(/(titan_\d+)\.glb/i);
-const prevSceneTitanId=prevTitanMatch?prevTitanMatch[1].toLowerCase():null;
-this._prewarmedPrologueTitan=null;
+const hadFoeBeforeLoss=Boolean(this.sceneActors?.foe);
+const prevFoeUrl=String(this.sceneActors?.foe?.url||'');
+const prevFoeMatch=prevFoeUrl.match(/(titan_\d+)\.glb/i);
+const prevSceneFoeId=prevFoeMatch?prevFoeMatch[1].toLowerCase():null;
+this._prewarmedPrologueFoe=null;
 this._prologueThroneObserver=null;
 this._prologueEnrageTriggered=false;
 this._prologueDisarmPendingSec=0;
 this._stagedBloodlineVowNode=null;
-this.sceneActors={arena:null,hero:null,titan:null,worldProps:[],};
+this.sceneActors={arena:null,hero:null,foe:null,worldProps:[],};
 this.renderer?.clearScene?.();
 if(savedPhase==='TITLE'){const titleNode=CASTLE_NODES.NODE_01;
 this.renderer?._ensureZonePanoramaLoaded?.(this._resolveZoneSkyPanoramaUri('NODE_01'));
@@ -930,22 +930,22 @@ const isPrologue=node.id==='NODE_00'&&!this.slot?.prologueCompleted;
 const knightLoadout=isPrologue
 ?PROLOGUE_LOADOUT
 :(this.slot?.equipped||STARTER_LOADOUT);
-const activeTitanId=
+const activeFoeId=
 savedPhase==='EXPLORATION'
-?(this.currentEncounterSpec?.titanId||null)
+?(this.currentEncounterSpec?.foeId||null)
 :savedPhase==='COMBAT'||savedPhase==='ARENA_PVP'
-?(this.combatFSM?.titan?.id||
-this.currentEncounterSpec?.titanId||
-prevSceneTitanId||
+?(this.combatFSM?.foe?.id||
+this.currentEncounterSpec?.foeId||
+prevSceneFoeId||
 null)
-:hadTitanBeforeLoss
-?(prevSceneTitanId||
-this.combatFSM?.titan?.id||
-this.currentEncounterSpec?.titanId||
+:hadFoeBeforeLoss
+?(prevSceneFoeId||
+this.combatFSM?.foe?.id||
+this.currentEncounterSpec?.foeId||
 null)
 :null;
 const prefetchUrls=[arenaModelPath,...this._collectKnightLoadoutPaths(knightLoadout),];
-if(activeTitanId){prefetchUrls.push(...this._collectTitanLoadoutPaths(activeTitanId));
+if(activeFoeId){prefetchUrls.push(...this._collectFoeLoadoutPaths(activeFoeId));
 }
 if(savedPhase==='EXPLORATION'){if(node.chest&&!(this.slot.currentRun?.openedChests||[]).includes(node.chest.id)){prefetchUrls.push(node.chest.type==='guarded_ornate'
 ?'assets/models/props/prop_chest_ornate.glb'
@@ -969,9 +969,9 @@ this._syncBloodlineAtmosphere(node.id);
 const arenaAsset=await this._safeLoadGLB(arenaModelPath);
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 if(savedPhase==='EXPLORATION'){const playerPos=node.encounter?.playerCombatPos||[0,0,1.8];
-const titanPos=node.encounter?.titanSpawnPos||[0,0,-2.2];
-await this.spawnEquippedKnight(playerPos,knightLoadout,titanPos);
-if(activeTitanId){await this.spawnTitanActor(activeTitanId,titanPos,0,playerPos);
+const foePos=node.encounter?.foeSpawnPos||[0,0,-2.2];
+await this.spawnEquippedKnight(playerPos,knightLoadout,foePos);
+if(activeFoeId){await this.spawnFoeActor(activeFoeId,foePos,0,playerPos);
 }
 await this._spawnNodeWorldProps(node);
 this._updateExplorationKnightPose();
@@ -981,23 +981,23 @@ const pFwd=cam?.playerForward||[0,0,-1];
 const pRight=cam?.playerRight||[1,0,0];
 const latOffset=this.playerLateralSpring?.value||0;
 const pLunge=this.playerLungeSpring?.value||0;
-const tLunge=this.titanLungeSpring?.value||0;
+const tLunge=this.foeLungeSpring?.value||0;
 const spWorld=[this.combatPlayerAnchor[0]+pRight[0]*latOffset+pFwd[0]*pLunge,this.combatPlayerAnchor[1],this.combatPlayerAnchor[2]+pRight[2]*latOffset+pFwd[2]*pLunge,];
-const tpWorld=[this.combatTitanAnchor[0]-pFwd[0]*tLunge,this.combatTitanAnchor[1],this.combatTitanAnchor[2]-pFwd[2]*tLunge,];
-await this.spawnEquippedKnight(spWorld,knightLoadout,this.combatTitanAnchor);
+const tpWorld=[this.combatFoeAnchor[0]-pFwd[0]*tLunge,this.combatFoeAnchor[1],this.combatFoeAnchor[2]-pFwd[2]*tLunge,];
+await this.spawnEquippedKnight(spWorld,knightLoadout,this.combatFoeAnchor);
 if(this.sceneActors.hero){this._setKnightGearStowedOnBack(this.sceneActors.hero,false,{smoothTransferSec:0});
 }
-if(activeTitanId){const disarmStage=this.combatFSM.titan?.disarmStage??0;
-await this.spawnTitanActor(activeTitanId,tpWorld,disarmStage,this.combatPlayerAnchor
+if(activeFoeId){const disarmStage=this.combatFSM.foe?.disarmStage??0;
+await this.spawnFoeActor(activeFoeId,tpWorld,disarmStage,this.combatPlayerAnchor
 );
 }
 const fsmState=this.combatFSM.state;
 if(fsmState===DUEL_STATES.SWORD_CLASH_QTE){playBestClip(this.sceneActors.hero,CLASH_STRAIN_CLIP_CANDIDATES,{loop:true,restart:true,});
-playBestClip(this.sceneActors.titan,CLASH_STRAIN_CLIP_CANDIDATES,{loop:true,restart:true,});
+playBestClip(this.sceneActors.foe,CLASH_STRAIN_CLIP_CANDIDATES,{loop:true,restart:true,});
 }else if(fsmState===DUEL_STATES.BREAK_STUN_WINDOW||
 fsmState===DUEL_STATES.STAB_OPPORTUNITY
-){if(this.sceneActors.titan){this.sceneActors.titan.desiredIdleClip='Dizzy_Stun_Open';
-playBestClip(this.sceneActors.titan,['Dizzy_Stun_Open','Parry_Staggered_Open'],{loop:true,restart:true,});
+){if(this.sceneActors.foe){this.sceneActors.foe.desiredIdleClip='Dizzy_Stun_Open';
+playBestClip(this.sceneActors.foe,['Dizzy_Stun_Open','Parry_Staggered_Open'],{loop:true,restart:true,});
 }
 }else if(this.combatFSM.block?.held&&this.sceneActors.hero){this.sceneActors.hero.desiredIdleClip='Block_Idle';
 playBestClip(this.sceneActors.hero,['Block_Idle','Idle_Combat'],{loop:true,restart:true,});
@@ -1012,16 +1012,16 @@ this.renderer?.setShieldDamageRatio?.('hero',liveShieldRatio);
 this._syncBossEnrageAura();
 this._syncWeaponTrailElement(knightLoadout?.weapon||null);
 if(savedPhase==='COMBAT'){this._syncCombatHUD();
-}else if(this.mpMatch?.playerRole==='titan'){this._syncArenaTitanHUD();
+}else if(this.mpMatch?.playerRole==='foe'){this._syncArenaFoeHUD();
 }
 }else{const defaultPlayerPos=node.encounter?.playerCombatPos||[0,0,1.8];
-const defaultTitanPos=node.encounter?.titanSpawnPos||[0,0,-2.2];
+const defaultFoePos=node.encounter?.foeSpawnPos||[0,0,-2.2];
 const pPos=prevHeroPos||defaultPlayerPos;
-const tPos=prevTitanPos||defaultTitanPos;
+const tPos=prevFoePos||defaultFoePos;
 await this.spawnEquippedKnight(pPos,knightLoadout,tPos);
 if(this.sceneActors.hero){this._setKnightGearStowedOnBack(this.sceneActors.hero,false,{smoothTransferSec:0});
 }
-if(activeTitanId){await this.spawnTitanActor(activeTitanId,tPos,0,pPos);
+if(activeFoeId){await this.spawnFoeActor(activeFoeId,tPos,0,pPos);
 }
 if(savedPhase==='CUTSCENE'&&this.activeCutsceneCompiled?.lines?.length){const lines=this.activeCutsceneCompiled.lines;
 const beatIdx=Math.max(0,Math.min(lines.length-1,this._activeCutsceneBeatIndex>=0?this._activeCutsceneBeatIndex:0
@@ -1080,7 +1080,7 @@ if(raw){persisted=migrateLegacyIdentityTokens(JSON.parse(raw));
 }
 }catch{}
 const cur=slot?.careerStats&&typeof slot.careerStats==='object'?slot.careerStats:{};
-const mergedRaw={titansSlain:Math.max(Number(persisted?.titansSlain||0),Number(cur.titansSlain||0)),flawlessVictories:Math.max(Number(persisted?.flawlessVictories??persisted?.flawlessDuels??0),Number(cur.flawlessVictories??cur.flawlessDuels??0)
+const mergedRaw={foesSlain:Math.max(Number(persisted?.foesSlain||0),Number(cur.foesSlain||0)),flawlessVictories:Math.max(Number(persisted?.flawlessVictories??persisted?.flawlessDuels??0),Number(cur.flawlessVictories??cur.flawlessDuels??0)
 ),highestComboChain:Math.max(Number(persisted?.highestComboChain||0),Number(cur.highestComboChain||0)
 ),survivorBestWave:Math.max(Number(persisted?.survivorBestWave||0),Number(cur.survivorBestWave||0),Number(slot?.bestSurvivorWave||0)
 ),endingsUnlocked:[...(Array.isArray(persisted?.endingsUnlocked)?persisted.endingsUnlocked:[]),...(Array.isArray(cur.endingsUnlocked)?cur.endingsUnlocked:[]),],};
@@ -1103,7 +1103,7 @@ return normalized;
 getCareerStats(){return this._loadCareerStatsForSlot(this.activeSlotIndex,this.slot);
 }
 _recordDuelCareerVictory(duelReport=null){const cs=this._loadCareerStatsForSlot(this.activeSlotIndex,this.slot);
-cs.titansSlain+=1;
+cs.foesSlain+=1;
 if(duelReport?.flawlessVictory){cs.flawlessVictories+=1;
 cs.flawlessDuels=cs.flawlessVictories;
 }
@@ -1268,11 +1268,11 @@ _playWeaponHitAudio(weaponItem,opts={}){if(typeof this.audio?.playWeaponHit==='f
 }
 return this.audio?.playSFX?.(opts.finisherCue||'hit_flesh_armor',opts);
 }
-_playTitanSwingAudio(titanSpec,opts={}){if(typeof this.audio?.playTitanSwing==='function'){return this.audio.playTitanSwing(titanSpec,opts);
+_playFoeSwingAudio(foeSpec,opts={}){if(typeof this.audio?.playFoeSwing==='function'){return this.audio.playFoeSwing(foeSpec,opts);
 }
 return this.audio?.playSFX?.(opts.isHeavy?'titan_whoosh_heavy':'titan_whoosh_light',opts);
 }
-_playTitanHitPlayerAudio(titanSpec,opts={}){if(typeof this.audio?.playTitanHitPlayer==='function'){return this.audio.playTitanHitPlayer(titanSpec,opts);
+_playFoeHitPlayerAudio(foeSpec,opts={}){if(typeof this.audio?.playFoeHitPlayer==='function'){return this.audio.playFoeHitPlayer(foeSpec,opts);
 }
 return this.audio?.playSFX?.('hit_flesh_armor',opts);
 }
@@ -1303,10 +1303,10 @@ activeId!=='entry'
 const spec=matchedVp||resolveEntryVantageSpec(node.id);
 this._activeVantageId=matchedVp?matchedVp.id:'entry';
 this._explorationHeroPos=[...spec.heroPos];
-const titanPos=node.encounter?.titanSpawnPos||[0,0,-2.2];
+const foePos=node.encounter?.foeSpawnPos||[0,0,-2.2];
 this._explorationHeroFaceTarget=
 this.currentEncounterSpec&&this._activeVantageId==='entry'
-?[...titanPos]
+?[...foePos]
 :[spec.cameraLookAt[0],0.0,spec.cameraLookAt[2]];
 this.renderer.camera.setExplorationVantage(spec.cameraEye,spec.cameraLookAt,{snap,keepPan});
 }
@@ -1361,7 +1361,7 @@ if(!hero._gearStowedOnBack){this._setKnightGearStowedOnBack(hero,true);
 }
 const cam=this.renderer.camera;
 const node=CASTLE_NODES[this.slot.currentNodeId]||CASTLE_NODES.NODE_01;
-const titanPos=node.encounter?.titanSpawnPos||[0,0,-2.2];
+const foePos=node.encounter?.foeSpawnPos||[0,0,-2.2];
 const gw=this._activeGuidedWalk;
 if(gw&&gw.plan?.heroPoints?.length>=2){const uRaw=clamp(cam.railProgress,0,1);
 const u=uRaw*uRaw*(3.0-2.0*uRaw);
@@ -1381,7 +1381,7 @@ playBestClip(hero,['Walk_Exploration','Idle_Exploration','Idle_Combat'],{loop:tr
 return;
 }
 let baseEye=[0,1.70,2.2];
-let baseLook=titanPos;
+let baseLook=foePos;
 if(cam.railPoints?.length>0&&typeof cam._evalCatmullSpline==='function'){baseEye=cam._evalCatmullSpline(cam.railPoints,cam.railProgress,Vec3.create());
 if(cam.railLooks?.length>0){baseLook=cam._evalCatmullSpline(cam.railLooks,cam.railProgress,Vec3.create());
 }
@@ -1391,7 +1391,7 @@ let faceTarget;
 if(!cam.isWalkingRail&&Array.isArray(this._explorationHeroPos)){heroPos=[...this._explorationHeroPos];
 faceTarget=
 this._explorationHeroFaceTarget||
-(this.currentEncounterSpec?titanPos:[baseLook[0],0,baseLook[2]]);
+(this.currentEncounterSpec?foePos:[baseLook[0],0,baseLook[2]]);
 }else{const fwdX=baseLook[0]-baseEye[0];
 const fwdZ=baseLook[2]-baseEye[2];
 const fwdLen=Math.hypot(fwdX,fwdZ)||1.0;
@@ -1401,7 +1401,7 @@ const rx=-nz;
 const rz=nx;
 heroPos=[baseEye[0]+nx*1.65-rx*0.46,0.0,baseEye[2]+nz*1.65-rz*0.46,];
 this._explorationHeroPos=[...heroPos];
-faceTarget=this.currentEncounterSpec?titanPos:[baseLook[0],0,baseLook[2]];
+faceTarget=this.currentEncounterSpec?foePos:[baseLook[0],0,baseLook[2]];
 }
 const yaw=computeYawFacing(heroPos,faceTarget);
 const rot=Quat.setAxisAngle(Quat.create(),[0,1,0],yaw);
@@ -1411,25 +1411,25 @@ playBestClip(hero,cam.isWalkingRail
 :['Idle_Exploration','Idle_Combat'],{loop:true,speed:1.0,restart:false}
 );
 }
-async _spawnAdditionalTitanInstance(titanId,position=[0,0,-2.2],disarmStage=0,faceTarget=[0,0,1.8]){const dbTitan=getTitanById(titanId)||getTitanById('titan_09');
-const modelPath=dbTitan?.modelPath||`assets/models/characters/${titanId}.glb`;
-const titanAsset=await this._safeLoadGLB(modelPath);
-const titanInst=this.renderer.spawnInstance(titanAsset);
-titanInst.titanId=titanId;
-if(!titanInst.url)titanInst.url=titanAsset?.url||modelPath;
+async _spawnAdditionalFoeInstance(foeId,position=[0,0,-2.2],disarmStage=0,faceTarget=[0,0,1.8]){const dbFoe=getFoeById(foeId)||getFoeById('titan_09');
+const modelPath=dbFoe?.modelPath||`assets/models/characters/${foeId}.glb`;
+const foeAsset=await this._safeLoadGLB(modelPath);
+const foeInst=this.renderer.spawnInstance(foeAsset);
+foeInst.foeId=foeId;
+if(!foeInst.url)foeInst.url=foeAsset?.url||modelPath;
 const yaw=computeYawFacing(position,faceTarget);
 const rotFacePlayer=Quat.setAxisAngle(Quat.create(),[0,1,0],yaw);
-titanInst.setTransform(position,rotFacePlayer,1.0);
-await this._syncTitanWeaponAttachment(titanInst,dbTitan,disarmStage);
-playBestClip(titanInst,['Idle_Combat']);
-return titanInst;
+foeInst.setTransform(position,rotFacePlayer,1.0);
+await this._syncFoeWeaponAttachment(foeInst,dbFoe,disarmStage);
+playBestClip(foeInst,['Idle_Combat']);
+return foeInst;
 }
-async spawnTitanActor(titanId,position=[0,0,-2.2],disarmStage=0,faceTarget=[0,0,1.8]){if(this.sceneActors.titan){this.renderer.removeInstance(this.sceneActors.titan);
-this.sceneActors.titan=null;
+async spawnFoeActor(foeId,position=[0,0,-2.2],disarmStage=0,faceTarget=[0,0,1.8]){if(this.sceneActors.foe){this.renderer.removeInstance(this.sceneActors.foe);
+this.sceneActors.foe=null;
 }
-const titanInst=await this._spawnAdditionalTitanInstance(titanId,position,disarmStage,faceTarget);
-this.sceneActors.titan=titanInst;
-return titanInst;
+const foeInst=await this._spawnAdditionalFoeInstance(foeId,position,disarmStage,faceTarget);
+this.sceneActors.foe=foeInst;
+return foeInst;
 }
 _syncWeaponTrailElement(weaponOrId=null){const elem=resolveWeaponTrailElement(weaponOrId);
 const applied=this.renderer?.setWeaponTrailElement?.(elem);
@@ -1497,40 +1497,40 @@ if(this.combatFSM&&typeof this.combatFSM.getDuelPerformanceReport==='function'){
 }
 return null;
 }
-async _syncTitanWeaponAttachment(titanInst,dbTitan,disarmStage=0){if(!titanInst||!dbTitan)return;
-if(dbTitan.rigClass==='RIG_D_GIANT'&&dbTitan.id!=='titan_25'){const weaponStage=getGiantWeaponStage(disarmStage);
+async _syncFoeWeaponAttachment(foeInst,dbFoe,disarmStage=0){if(!foeInst||!dbFoe)return;
+if(dbFoe.rigClass==='RIG_D_GIANT'&&dbFoe.id!=='titan_25'){const weaponStage=getGiantWeaponStage(disarmStage);
 this._lastGiantWeaponStage=weaponStage;
-this.renderer?.setTitanWeaponStage?.(weaponStage);
-if(disarmStage===0){const wpnId=dbTitan.equipment?.weaponId||'wpn_giant_club';
+this.renderer?.setFoeWeaponStage?.(weaponStage);
+if(disarmStage===0){const wpnId=dbFoe.equipment?.weaponId||'wpn_giant_club';
 const wpnPath=ITEMS_BY_ID[wpnId]?.modelPath||`assets/models/equipment/${wpnId}.glb`;
 const wpnAsset=await this._safeLoadGLB(wpnPath);
-titanInst.attachEquipment('weapon',new GLTFInstance(wpnAsset));
-}else if(disarmStage===1){const stage1Prop=dbTitan.id==='titan_24'?'wpn_giant_pillar':'wpn_giant_trunk';
+foeInst.attachEquipment('weapon',new GLTFInstance(wpnAsset));
+}else if(disarmStage===1){const stage1Prop=dbFoe.id==='titan_24'?'wpn_giant_pillar':'wpn_giant_trunk';
 const trunkAsset=await this._safeLoadGLB(`assets/models/equipment/${stage1Prop}.glb`);
-titanInst.attachEquipment('weapon',new GLTFInstance(trunkAsset));
-}else{titanInst.attachEquipment('weapon',null);
+foeInst.attachEquipment('weapon',new GLTFInstance(trunkAsset));
+}else{foeInst.attachEquipment('weapon',null);
 }
 return;
 }
-if(dbTitan.rigClass==='RIG_D_GIANT'&&dbTitan.id==='titan_25'){this._lastGiantWeaponStage=GIANT_WEAPON_STAGES.CLUB;
-this.renderer?.setTitanWeaponStage?.(GIANT_WEAPON_STAGES.CLUB);
+if(dbFoe.rigClass==='RIG_D_GIANT'&&dbFoe.id==='titan_25'){this._lastGiantWeaponStage=GIANT_WEAPON_STAGES.CLUB;
+this.renderer?.setFoeWeaponStage?.(GIANT_WEAPON_STAGES.CLUB);
 }
-if(dbTitan.rigClass==='RIG_C_DUAL'){const mainWpnId=dbTitan.equipment?.weaponId||'wpn_05';
-const offWpnId=dbTitan.equipment?.offhandWeaponId||mainWpnId;
+if(dbFoe.rigClass==='RIG_C_DUAL'){const mainWpnId=dbFoe.equipment?.weaponId||'wpn_05';
+const offWpnId=dbFoe.equipment?.offhandWeaponId||mainWpnId;
 const mainPath=ITEMS_BY_ID[mainWpnId]?.modelPath||`assets/models/equipment/${mainWpnId}.glb`;
 const offPath=ITEMS_BY_ID[offWpnId]?.modelPath||`assets/models/equipment/${offWpnId}.glb`;
 const[mainAsset,offAsset]=await Promise.all([this._safeLoadGLB(mainPath),this._safeLoadGLB(offPath),]);
-titanInst.attachEquipment('weapon',new GLTFInstance(mainAsset));
-titanInst.attachEquipment('offhand',new GLTFInstance(offAsset));
+foeInst.attachEquipment('weapon',new GLTFInstance(mainAsset));
+foeInst.attachEquipment('offhand',new GLTFInstance(offAsset));
 return;
 }
-const wpnId=dbTitan.equipment?.weaponId;
+const wpnId=dbFoe.equipment?.weaponId;
 if(wpnId&&ITEMS_BY_ID[wpnId]){const wpnAsset=await this._safeLoadGLB(ITEMS_BY_ID[wpnId].modelPath);
-titanInst.attachEquipment('weapon',new GLTFInstance(wpnAsset));
+foeInst.attachEquipment('weapon',new GLTFInstance(wpnAsset));
 }
-const shdId=dbTitan.equipment?.shieldId;
+const shdId=dbFoe.equipment?.shieldId;
 if(shdId&&ITEMS_BY_ID[shdId]){const shdAsset=await this._safeLoadGLB(ITEMS_BY_ID[shdId].modelPath);
-titanInst.attachEquipment('shield',new GLTFInstance(shdAsset));
+foeInst.attachEquipment('shield',new GLTFInstance(shdAsset));
 }
 }
 async boot({searchParams=null}={}){const params=searchParams instanceof URLSearchParams
@@ -1593,7 +1593,7 @@ this._persist();
 await this.enterNode('NODE_01',{autoEngage:false,skipWalk:true});
 await this.openCharacterStore();
 }else if(autostart==='survivor'){await this.startSurvivorMode();
-}else if(autostart==='pvp'){await this.startMultiplayerMode({autoStartRoundAsTitan:true});
+}else if(autostart==='pvp'){await this.startMultiplayerMode({autoStartRoundAsFoe:true});
 }else{await this.enterTitleScreen({skipSplash});
 }
 if(typeof globalThis.window!=='undefined'){globalThis.window.__IB_GAME__=this;
@@ -1669,10 +1669,10 @@ const shdSpec=getEffectiveItemSpec(eq.shield||'shd_01');
 const hlmSpec=getEffectiveItemSpec(eq.helmet||'hlm_01');
 return[armSpec?.modelPath||`assets/models/equipment/siris_${eq.armor || 'arm_01'}.glb`,wpnSpec?.modelPath||`assets/models/equipment/${eq.weapon || 'wpn_01'}.glb`,shdSpec?.modelPath||`assets/models/equipment/${eq.shield || 'shd_01'}.glb`,hlmSpec?.modelPath||`assets/models/equipment/${eq.helmet || 'hlm_01'}.glb`,];
 }
-_collectTitanLoadoutPaths(titanId){if(!titanId)return[];
-const dbTitan=getTitanById(titanId)||getTitanById('titan_09');
-const urls=[dbTitan?.modelPath||`assets/models/characters/${titanId}.glb`];
-const eq=dbTitan?.equipment||{};
+_collectFoeLoadoutPaths(foeId){if(!foeId)return[];
+const dbFoe=getFoeById(foeId)||getFoeById('titan_09');
+const urls=[dbFoe?.modelPath||`assets/models/characters/${foeId}.glb`];
+const eq=dbFoe?.equipment||{};
 for(const itemId of[eq.weaponId,eq.offhandWeaponId,eq.shieldId]){if(!itemId)continue;
 const spec=getEffectiveItemSpec(itemId)||ITEMS_BY_ID[itemId];
 if(spec?.modelPath)urls.push(spec.modelPath);
@@ -1887,7 +1887,7 @@ if(this._enterNodeSeq!==navSeq)return;
 this._driveLoadingScreen(true,{title:'EBBSWORN',subtitle:'LAYING OUT OILSKIN & DECK',progressPct:45,});
 this.phase='TITLE';
 this.combatFSM=null;
-this._prewarmedPrologueTitan=null;
+this._prewarmedPrologueFoe=null;
 this._prologueThroneObserver=null;
 this._prologueEnrageTriggered=false;
 this._prologueDisarmPendingSec=0;
@@ -1919,7 +1919,7 @@ this._driveLoadingScreen(false,{progressPct:100});
 _applyCutsceneBeat(beatIdx,beat){this._activeCutsceneBeatIndex=beatIdx;
 if(!beat)return;
 const hero=this.sceneActors.hero;
-const titan=this.sceneActors.titan;
+const foe=this.sceneActors.foe;
 const isLoopClip=(name)=>
 Boolean(name)&&
 (name.startsWith('Idle_')||
@@ -1928,25 +1928,25 @@ name==='Walk_Exploration'||
 name==='Block_Idle'||
 name==='Dizzy_Stun_Open'||
 name.startsWith('talk_'));
-if(hero&&beat.heroPos){const opp=beat.titanPos||titan?.position||[0,0,-2.2];
+if(hero&&beat.heroPos){const opp=beat.foePos||foe?.position||[0,0,-2.2];
 const yaw=Math.atan2(opp[0]-beat.heroPos[0],opp[2]-beat.heroPos[2]);
 const rot=Quat.setAxisAngle(Quat.create(),[0,1,0],yaw);
 hero.setTransform(beat.heroPos,rot,1.0);
 }
-if(titan&&beat.titanPos){const opp=beat.heroPos||hero?.position||[0,0,1.8];
-const yaw=Math.atan2(opp[0]-beat.titanPos[0],opp[2]-beat.titanPos[2]);
+if(foe&&beat.foePos){const opp=beat.heroPos||hero?.position||[0,0,1.8];
+const yaw=Math.atan2(opp[0]-beat.foePos[0],opp[2]-beat.foePos[2]);
 const rot=Quat.setAxisAngle(Quat.create(),[0,1,0],yaw);
-titan.setTransform(beat.titanPos,rot,1.0);
+foe.setTransform(beat.foePos,rot,1.0);
 }
 if(hero&&beat.heroAnim){const loop=isLoopClip(beat.heroAnim);
 hero.desiredIdleClip=loop?beat.heroAnim:'Idle_Combat';
 playBestClip(hero,[beat.heroAnim,'Idle_Combat'],{loop,speed:1.0,restart:true,crossFade:0.12,});
 }
-if(titan&&beat.titanAnim){const loop=isLoopClip(beat.titanAnim);
-titan.desiredIdleClip=loop?beat.titanAnim:'Idle_Combat';
-playBestClip(titan,[beat.titanAnim,'Idle_Combat'],{loop,speed:1.0,restart:true,crossFade:0.12,});
+if(foe&&beat.foeAnim){const loop=isLoopClip(beat.foeAnim);
+foe.desiredIdleClip=loop?beat.foeAnim:'Idle_Combat';
+playBestClip(foe,[beat.foeAnim,'Idle_Combat'],{loop,speed:1.0,restart:true,crossFade:0.12,});
 }
-if(beat.vfx){const fxAnchor=titan?[titan.position[0],titan.position[1]+1.35,titan.position[2]]:[0,1.35,-1.2];
+if(beat.vfx){const fxAnchor=foe?[foe.position[0],foe.position[1]+1.35,foe.position[2]]:[0,1.35,-1.2];
 this.renderer?.vfx?.spawnElementalBurst?.(fxAnchor,'ice',32);
 }
 if(beat.eyeFrom){Vec3.copy(this.renderer.camera.cutsceneEye,beat.eyeFrom);
@@ -1959,13 +1959,13 @@ if(beat.eyeFrom||beat.lookAt||beat.fov){this.renderer.camera.setState(CAMERA_STA
 }
 }
 _restorePreCutsceneActorTransforms(){const hero=this.sceneActors.hero;
-const titan=this.sceneActors.titan;
+const foe=this.sceneActors.foe;
 if(hero&&this._preCutsceneHeroPose){hero.setTransform(this._preCutsceneHeroPose.pos,this._preCutsceneHeroPose.rot,1.0);
 }
-if(titan&&this._preCutsceneTitanPose){titan.setTransform(this._preCutsceneTitanPose.pos,this._preCutsceneTitanPose.rot,1.0);
+if(foe&&this._preCutsceneFoePose){foe.setTransform(this._preCutsceneFoePose.pos,this._preCutsceneFoePose.rot,1.0);
 }
 this._preCutsceneHeroPose=null;
-this._preCutsceneTitanPose=null;
+this._preCutsceneFoePose=null;
 }
 isCutsceneVideoCoveringViewport(){if(this.phase!=='CUTSCENE')return false;
 const cp=this.ui?.cutscenePlayer;
@@ -2016,8 +2016,8 @@ this._setKnightGearStowedOnBack(this.sceneActors.hero,false);
 this._preCutsceneHeroPose={pos:[...this.sceneActors.hero.position],rot:[...this.sceneActors.hero.rotation],};
 }else{this._preCutsceneHeroPose=null;
 }
-if(this.sceneActors.titan){this._preCutsceneTitanPose={pos:[...this.sceneActors.titan.position],rot:[...this.sceneActors.titan.rotation],};
-}else{this._preCutsceneTitanPose=null;
+if(this.sceneActors.foe){this._preCutsceneFoePose={pos:[...this.sceneActors.foe.position],rot:[...this.sceneActors.foe.rotation],};
+}else{this._preCutsceneFoePose=null;
 }
 this.postCutsceneCallback=onComplete||null;
 const genCard=formatGenerationalCard(this.slot.bloodline||1,this.rng);
@@ -2026,7 +2026,7 @@ this.activeCutsceneCompiled=compiled;
 this.cutsceneElapsedSec=0;
 this._activeCutsceneBeatIndex=-1;
 const firstBeat=compiled?.lines?.[0]||null;
-if(firstBeat&&(firstBeat.eyeFrom||firstBeat.heroAnim||firstBeat.titanAnim)){this._applyCutsceneBeat(0,firstBeat);
+if(firstBeat&&(firstBeat.eyeFrom||firstBeat.heroAnim||firstBeat.foeAnim)){this._applyCutsceneBeat(0,firstBeat);
 }else if(cameraShot){if(cameraShot.eye)Vec3.copy(this.renderer.camera.cutsceneEye,cameraShot.eye);
 if(cameraShot.target)Vec3.copy(this.renderer.camera.cutsceneTarget,cameraShot.target);
 if(cameraShot.fov)this.renderer.camera.cutsceneFov=cameraShot.fov;
@@ -2084,7 +2084,7 @@ const totals=computePlayerTotals(this.slot);
 const nextEncounterSpec=(!isCleared&&node.encounter)
 ?computeNodeEncounterSpec(node.id,this.slot,{playerMaxHP:totals.maxHP,playerBaseSlashDmg:totals.rawPhysicalDamage,phase,})
 :null;
-if(canReuseBloodlineStage&&(!nextEncounterSpec||this.sceneActors.titan)){this._stagedBloodlineVowNode=null;
+if(canReuseBloodlineStage&&(!nextEncounterSpec||this.sceneActors.foe)){this._stagedBloodlineVowNode=null;
 this.currentEncounterSpec=nextEncounterSpec;
 this._exploreFootstepAccumSec=0;
 this._exploreFootstepIndex=0;
@@ -2106,7 +2106,7 @@ return;
 }
 const prefetchUrls=[node.modelPath,...this._collectKnightLoadoutPaths(node.id==='NODE_00'?PROLOGUE_LOADOUT:null),];
 this._prewarmNodeStoryAudio(node.id);
-if(nextEncounterSpec){prefetchUrls.push(...this._collectTitanLoadoutPaths(nextEncounterSpec.titanId));
+if(nextEncounterSpec){prefetchUrls.push(...this._collectFoeLoadoutPaths(nextEncounterSpec.foeId));
 }
 if(node.chest&&!(this.slot.currentRun?.openedChests||[]).includes(node.chest.id)){prefetchUrls.push(node.chest.type==='guarded_ornate'
 ?'assets/models/props/prop_chest_ornate.glb'
@@ -2131,7 +2131,7 @@ t?.unref?.();
 :null,]);
 if(this._enterNodeSeq!==navSeq)return;
 this._driveLoadingScreen(true,{title:loadTitle,subtitle:'ASSEMBLING 3D ACTORS & EQUIPMENT',progressPct:45,});
-this._prewarmedPrologueTitan=null;
+this._prewarmedPrologueFoe=null;
 this._prologueThroneObserver=null;
 this._prologueEnrageTriggered=false;
 this._prologueDisarmPendingSec=0;
@@ -2147,14 +2147,14 @@ this.sceneActors.worldProps=[];
 const arenaAsset=await this._safeLoadGLB(node.modelPath);
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 const playerPos=node.encounter?.playerCombatPos||[0,0,1.8];
-const titanPos=node.encounter?.titanSpawnPos||[0,0,-2.2];
+const foePos=node.encounter?.foeSpawnPos||[0,0,-2.2];
 this.currentEncounterSpec=nextEncounterSpec;
-await this.spawnEquippedKnight(playerPos,node.id==='NODE_00'?PROLOGUE_LOADOUT:null,titanPos
+await this.spawnEquippedKnight(playerPos,node.id==='NODE_00'?PROLOGUE_LOADOUT:null,foePos
 );
 if(autoEngage&&this.sceneActors.hero){this._setKnightGearStowedOnBack(this.sceneActors.hero,false,{smoothTransferSec:0});
 }
 if(this._enterNodeSeq!==navSeq)return;
-if(this.currentEncounterSpec){await this.spawnTitanActor(this.currentEncounterSpec.titanId,titanPos,0,playerPos);
+if(this.currentEncounterSpec){await this.spawnFoeActor(this.currentEncounterSpec.foeId,foePos,0,playerPos);
 if(this._enterNodeSeq!==navSeq)return;
 }
 await this._spawnNodeWorldProps(node,navSeq);
@@ -2511,13 +2511,13 @@ if(inst?._lootGlintGroup){inst._lootGlintGroup.visible=Boolean(inst.visible&&p.i
 }
 return{id:prop.id,kind:prop.kind,chestType:prop.chestType||null,requiresKey:Boolean(prop.requiresKey),label:prop.label,screenX:p.x,screenY:p.y,inFront:p.inFront,diegetic3D:isDiegeticPickup,diegetic3DChest:prop.kind==='chest',};
 });
-let titanPreview=null;
-if(this.currentEncounterSpec){const dbTitan=getTitanById(this.currentEncounterSpec.titanId)||getTitanById('titan_09');
-const tSpawn=node.encounter?.titanSpawnPos||[0,0,-2.2];
+let foePreview=null;
+if(this.currentEncounterSpec){const dbFoe=getFoeById(this.currentEncounterSpec.foeId)||getFoeById('titan_09');
+const tSpawn=node.encounter?.foeSpawnPos||[0,0,-2.2];
 const tp=projectNorm([tSpawn[0],tSpawn[1]+1.35,tSpawn[2]],0.50,0.48,0.35);
-titanPreview={id:this.currentEncounterSpec.titanId,name:dbTitan?.name||'Wrecker',level:Math.max(1,Number(this.currentEncounterSpec.level)||1),hp:this.currentEncounterSpec.maxHP,attackElement:dbTitan?.combatProfile?.innateElements?.[0]||'Physical',resistances:dbTitan?.combatProfile?.innateResistances||[],immunities:this.currentEncounterSpec.magicAndElementalImmune
+foePreview={id:this.currentEncounterSpec.foeId,name:dbFoe?.name||'Wrecker',level:Math.max(1,Number(this.currentEncounterSpec.level)||1),hp:this.currentEncounterSpec.maxHP,attackElement:dbFoe?.combatProfile?.innateElements?.[0]||'Physical',resistances:dbFoe?.combatProfile?.innateResistances||[],immunities:this.currentEncounterSpec.magicAndElementalImmune
 ?['ALL MAGIC & ELEMENTS']
-:(dbTitan?.combatProfile?.innateImmunities||[]),screenX:tp.x,screenY:tp.y,inFront:tp.inFront,};
+:(dbFoe?.combatProfile?.innateImmunities||[]),screenX:tp.x,screenY:tp.y,inFront:tp.inFront,};
 }
 const vantageWaypoints=getNodeVantageWaypoints(node.id,{activeVantageId:this._activeVantageId||'entry',});
 const vantageTargets=vantageWaypoints.map((vp,idx)=>{const p=projectNorm(vp.worldAnchor,idx%2===0?0.25:0.75,0.62,0.35);
@@ -2531,18 +2531,18 @@ const hudWalkingRail=Boolean(this._activeGuidedWalk||
 );
 this.ui.explorationHUD.update({nodeId:node.id,nodeName:node.name,gold:this.slot.gold,level:this.slot.level,unspentStatPoints:this.slot.unspentSkillPoints,potions:totalPotions,skeletonKeys:getSkeletonKeyCount(this.slot),ownsInfinityBlade:Boolean(this.slot.itemProgress?.wpn_43?.owned),isWalkingRail:hudWalkingRail,activeVantageId:this._activeVantageId||'entry',activeGuidedPoi:this._activeGuidedWalk
 ?{id:this._activeGuidedWalk.id,category:this._activeGuidedWalk.category,label:this._activeGuidedWalk.label,progress:clamp(cam?.railProgress??0,0,1),}
-:null,vantageTargets,pathTargets,lootTargets,titanPreview,});
+:null,vantageTargets,pathTargets,lootTargets,foePreview,});
 }
 async engageCurrentEncounter({skipIntro=false,preserveAllState=false}={}){if(!this.currentEncounterSpec)return null;
 const nodeId=this.slot.currentNodeId;
 const encSpec=this.currentEncounterSpec;
 if(!skipIntro&&nodeId==='NODE_00'&&!encSpec._prologueIntroPlayed){encSpec._prologueIntroPlayed=true;
-this._prewarmedPrologueTitan=null;
+this._prewarmedPrologueFoe=null;
 this._prologueThroneObserver=null;
 const pPos=CASTLE_NODES.NODE_00.encounter.playerCombatPos;
-const tPos=CASTLE_NODES.NODE_00.encounter.titanSpawnPos;
-const dkId=encSpec.titanId||'titan_17';
-if(!this.sceneActors.hero||!this.sceneActors.titan||this.sceneActors.titan.titanId!==dkId){this._driveLoadingScreen(true,{title:'THE LANTERN — PREPARING DUEL',subtitle:'STAGING PROLOGUE ENCOUNTER',progressPct:55,});
+const tPos=CASTLE_NODES.NODE_00.encounter.foeSpawnPos;
+const dkId=encSpec.foeId||'titan_17';
+if(!this.sceneActors.hero||!this.sceneActors.foe||this.sceneActors.foe.foeId!==dkId){this._driveLoadingScreen(true,{title:'THE LANTERN — PREPARING DUEL',subtitle:'STAGING PROLOGUE ENCOUNTER',progressPct:55,});
 try{if(this.sceneActors.hero){this.sceneActors.hero.visible=true;
 this._setKnightGearStowedOnBack(this.sceneActors.hero,false,{smoothTransferSec:0});
 const sYaw=computeYawFacing(pPos,tPos);
@@ -2550,7 +2550,7 @@ this.sceneActors.hero.setTransform(pPos,Quat.setAxisAngle(Quat.create(),[0,1,0],
 }else{await this.spawnEquippedKnight(pPos,PROLOGUE_LOADOUT,tPos);
 if(this.sceneActors.hero)this._setKnightGearStowedOnBack(this.sceneActors.hero,false,{smoothTransferSec:0});
 }
-if(!this.sceneActors.titan||this.sceneActors.titan.titanId!==dkId){await this.spawnTitanActor(dkId,tPos,0,pPos);
+if(!this.sceneActors.foe||this.sceneActors.foe.foeId!==dkId){await this.spawnFoeActor(dkId,tPos,0,pPos);
 }
 await this._finalizeSceneLoadAndWarmGPUAsync();
 }finally{this._driveLoadingScreen(false,{progressPct:100});
@@ -2560,9 +2560,9 @@ if(this.sceneActors.hero){this.sceneActors.hero.visible=true;
 this._setKnightGearStowedOnBack(this.sceneActors.hero,false,{smoothTransferSec:0});
 playBestClip(this.sceneActors.hero,['Intro_Taunt','Idle_Combat'],{loop:false});
 }
-if(this.sceneActors.titan){this.sceneActors.titan.visible=true;
-if(this.sceneActors.titan._threeRoot)this.sceneActors.titan._threeRoot.visible=true;
-playBestClip(this.sceneActors.titan,['Cutscene_Champion_Step_Down','Intro_Taunt','Idle_Combat'],{loop:false});
+if(this.sceneActors.foe){this.sceneActors.foe.visible=true;
+if(this.sceneActors.foe._threeRoot)this.sceneActors.foe._threeRoot.visible=true;
+playBestClip(this.sceneActors.foe,['Cutscene_Champion_Step_Down','Intro_Taunt','Idle_Combat'],{loop:false});
 }
 this.playCutscene(CUTSCENES.SCENE_01_FALSE_LIGHT,async()=>{await this.engageCurrentEncounter({skipIntro:true,preserveAllState});
 },{eye:[0.22,1.50,1.58],target:[0.0,1.46,-0.32],fov:36.0,}
@@ -2593,7 +2593,7 @@ const wpnSpec=totals.resolvedGear.weapon||ITEMS_BY_ID.wpn_01;
 this._syncWeaponTrailElement(equippedMap?.weapon?wpnSpec:null);
 const ringSpec=
 totals.resolvedGear.ring||
-(this.mpMatch&&this.mpMatch.playerRole==='titan'?ITEMS_BY_ID.rng_05:null);
+(this.mpMatch&&this.mpMatch.playerRole==='foe'?ITEMS_BY_ID.rng_05:null);
 const normalizedRingSpells=Array.isArray(ringSpec?.spells)
 ?ringSpec.spells
 .map((s)=>{const id=String(s.spellId||s.spell||s.id||'').toLowerCase();
@@ -2604,54 +2604,54 @@ return id?{id,tier:Number(s.tier??s.level??1)}:null;
 const ringControllerSpec=ringSpec&&normalizedRingSpells.length>0
 ?{id:ringSpec.id,name:ringSpec.name,baseCooldownSec:ringSpec.baseCooldownSec,spells:normalizedRingSpells,}
 :null;
-const dbTitan=getTitanById(encSpec.titanId)||getTitanById('titan_09');
-const rigClass=dbTitan?.rigClass||'RIG_A_KNIGHT';
-const rawChainIds=[...(dbTitan?.combatProfile?.normalChains||['A1']),...(dbTitan?.combatProfile?.furyChains||[]),...(rigClass==='RIG_D_GIANT'&&encSpec.titanId!=='titan_25'?['D1','D2','D3']:[]),];
+const dbFoe=getFoeById(encSpec.foeId)||getFoeById('titan_09');
+const rigClass=dbFoe?.rigClass||'RIG_A_KNIGHT';
+const rawChainIds=[...(dbFoe?.combatProfile?.normalChains||['A1']),...(dbFoe?.combatProfile?.furyChains||[]),...(rigClass==='RIG_D_GIANT'&&encSpec.foeId!=='titan_25'?['D1','D2','D3']:[]),];
 const chainIds=[...new Set(rawChainIds)];
 const resolvedChains=chainIds
 .map((cid)=>ATTACK_CHAINS[cid])
 .filter(Boolean);
 const elemType=encSpec.darkElementRatio
 ?'dark'
-:(dbTitan?.combatProfile?.innateElements?.[0]||null);
+:(dbFoe?.combatProfile?.innateElements?.[0]||null);
 const elemDmg=encSpec.darkElementRatio
 ?Math.round(encSpec.slashDamage*encSpec.darkElementRatio)
 :Math.round(encSpec.slashDamage*0.30*(elemType?1:0));
 const standoff=resolveCombatStandoffPositions(nodeId,rigClass);
 const playerCombatPos=standoff.playerPos;
-const titanSpawnPos=standoff.titanPos;
+const foeSpawnPos=standoff.foePos;
 Vec3.copy(this.combatPlayerAnchor,playerCombatPos);
-Vec3.copy(this.combatTitanAnchor,titanSpawnPos);
+Vec3.copy(this.combatFoeAnchor,foeSpawnPos);
 this.playerLateralSpring.snap(0);
 this.playerLungeSpring.snap(0);
 this.playerLungeHoldSec=0;
-this.titanLungeSpring.snap(0);
+this.foeLungeSpring.snap(0);
 this._pendingVictoryModal=null;
 if(this._pendingGearTransfer?.mode==='SHEATHE'){this._flushPendingGearTransfer({immediate:true});
 }
 const wasGearStowedOnEngage=Boolean(this.sceneActors.hero?._gearStowedOnBack);
-const isTitanRole=Boolean(this.mpMatch&&this.mpMatch.playerRole==='titan');
-const shouldPlayUnsheathe=!skipIntro&&wasGearStowedOnEngage&&!isTitanRole;
+const isFoeRole=Boolean(this.mpMatch&&this.mpMatch.playerRole==='foe');
+const shouldPlayUnsheathe=!skipIntro&&wasGearStowedOnEngage&&!isFoeRole;
 if(this.sceneActors.hero){this.sceneActors.hero.visible=true;
 this.sceneActors.hero._inStorePortraitStage=false;
 this.sceneActors.hero.desiredIdleClip='Idle_Combat';
 if(!shouldPlayUnsheathe){this._pendingGearTransfer=null;
 this._setKnightGearStowedOnBack(this.sceneActors.hero,false,{smoothTransferSec:0});
 }
-const heroYaw=computeYawFacing(playerCombatPos,titanSpawnPos);
+const heroYaw=computeYawFacing(playerCombatPos,foeSpawnPos);
 const heroRot=Quat.setAxisAngle(Quat.create(),[0,1,0],heroYaw);
 this.sceneActors.hero.setTransform(playerCombatPos,heroRot,1.0);
 }
-if(this.sceneActors.titan){this.sceneActors.titan.visible=true;
-this.sceneActors.titan.desiredIdleClip='Idle_Combat';
-const titanYaw=computeYawFacing(titanSpawnPos,playerCombatPos);
-const titanRot=Quat.setAxisAngle(Quat.create(),[0,1,0],titanYaw);
-this.sceneActors.titan.setTransform(titanSpawnPos,titanRot,1.0);
+if(this.sceneActors.foe){this.sceneActors.foe.visible=true;
+this.sceneActors.foe.desiredIdleClip='Idle_Combat';
+const foeYaw=computeYawFacing(foeSpawnPos,playerCombatPos);
+const foeRot=Quat.setAxisAngle(Quat.create(),[0,1,0],foeYaw);
+this.sceneActors.foe.setTransform(foeSpawnPos,foeRot,1.0);
 }
-this.renderer.camera.setCombatAnchors(playerCombatPos,titanSpawnPos,{rigClass,titanScale:isTitanRole?(dbTitan?.scale||1.35):(dbTitan?.scale??1.0),isTitanPvp:isTitanRole,});
+this.renderer.camera.setCombatAnchors(playerCombatPos,foeSpawnPos,{rigClass,foeScale:isFoeRole?(dbFoe?.scale||1.35):(dbFoe?.scale??1.0),isFoePvp:isFoeRole,});
 const prevFSM=this.combatFSM;
 this._lastDuelPerformanceReport=null;
-this.combatFSM=new CombatFSM({rng:this.rng,strictOpposingParryOnly:this.settings.allowColinearParry===true?false:true,mode:this.survivorSession?'SURVIVAL':(this.mpMatch?'ARENA_PVP':'CAMPAIGN'),bloodlineIndex:this.slot.bloodline||1,survivorWave:this.survivorSession?.wave??0,initialSuperMeter:isPrologue?0:(this.slot.superMeter??0),inputController:this.combatInput,onEvent:(evt)=>this._onCombatEvent(evt,dbTitan),playerSpec:{maxHP:isPrologue?600:totals.maxHP,currentHP:preserveAllState&&prevFSM
+this.combatFSM=new CombatFSM({rng:this.rng,strictOpposingParryOnly:this.settings.allowColinearParry===true?false:true,mode:this.survivorSession?'SURVIVAL':(this.mpMatch?'ARENA_PVP':'CAMPAIGN'),bloodlineIndex:this.slot.bloodline||1,survivorWave:this.survivorSession?.wave??0,initialSuperMeter:isPrologue?0:(this.slot.superMeter??0),inputController:this.combatInput,onEvent:(evt)=>this._onCombatEvent(evt,dbFoe),playerSpec:{maxHP:isPrologue?600:totals.maxHP,currentHP:preserveAllState&&prevFSM
 ?prevFSM.player.hp
 :(isPrologue?600:(this.survivorSession?this.survivorSession.persistentHP:this.slot.currentHP)),totalAttackStat:totals.rawPhysicalDamage,weapon:{id:wpnSpec.id,name:wpnSpec.name,element:wpnSpec.element?.type||null,elementBonus:wpnSpec.element?.amount||0,audioProfile:wpnSpec.audioProfile,visualRecipe:wpnSpec.visualRecipe,},totalShieldStat:totals.maxShieldHP,shieldResistances:totals.shieldResistances,hasBluntShieldMod:totals.resolvedGear.shield?.id==='shd_02',totalMagicStat:totals.totalStats.magic,ring:ringControllerSpec,xpGearMultiplier:totals.enchantments.xpGlobalMultiplier,goldPlusBonus:totals.enchantments.goldBonus,equippedItems:EQUIP_SLOTS
 .filter((sl)=>Boolean(equippedMap[sl]))
@@ -2659,7 +2659,7 @@ this.combatFSM=new CombatFSM({rng:this.rng,strictOpposingParryOnly:this.settings
 const rec=this.slot.itemProgress[id]||{xp:0,masteredCycle:-1};
 const targetXP=getItemMasteryTargetXP(id,this.slot.ngPlusCycle);
 return{slot:sl,id,name:ITEMS_BY_ID[id]?.name||id,masteryXP:isItemMasteredInCycle(this.slot,id)?targetXP:rec.xp,masteryTargetXP:targetXP,xpGainMultiplier:totals.enchantments.slotXpGainMultipliers[sl]??1.0,};
-}),},titanSpec:{id:encSpec.titanId,name:dbTitan?.name||'Wrecker',level:encSpec.level,rig:rigClass,maxHP:encSpec.maxHP,slashDamage:encSpec.slashDamage,elementalType:elemType,elementalDamage:elemDmg,immunities:dbTitan?.combatProfile?.innateImmunities||[],resistances:dbTitan?.combatProfile?.innateResistances||[],weaknesses:dbTitan?.combatProfile?.vulnerableElements||[],weaknessMultipliers:encSpec.titanId==='titan_25'?{fire:1.5}:null,isRaidriar:encSpec.titanId==='titan_07',isFirstRaidriarKillRun:Boolean(encSpec.midFightLensChoiceAtHPFraction),immuneToAllElements:Boolean(encSpec.magicAndElementalImmune),isArcharin:encSpec.titanId==='titan_08',parriesRequiredToBreak:dbTitan?.combatProfile?.baseParriesToBreak??2,undisarmable:encSpec.titanId==='titan_25',speedScalar:encSpec.animRate??1.0,chains:resolvedChains.length>0?resolvedChains:null,},});
+}),},foeSpec:{id:encSpec.foeId,name:dbFoe?.name||'Wrecker',level:encSpec.level,rig:rigClass,maxHP:encSpec.maxHP,slashDamage:encSpec.slashDamage,elementalType:elemType,elementalDamage:elemDmg,immunities:dbFoe?.combatProfile?.innateImmunities||[],resistances:dbFoe?.combatProfile?.innateResistances||[],weaknesses:dbFoe?.combatProfile?.vulnerableElements||[],weaknessMultipliers:encSpec.foeId==='titan_25'?{fire:1.5}:null,isRaidriar:encSpec.foeId==='titan_07',isFirstRaidriarKillRun:Boolean(encSpec.midFightLensChoiceAtHPFraction),immuneToAllElements:Boolean(encSpec.magicAndElementalImmune),isArcharin:encSpec.foeId==='titan_08',parriesRequiredToBreak:dbFoe?.combatProfile?.baseParriesToBreak??2,undisarmable:encSpec.foeId==='titan_25',speedScalar:encSpec.animRate??1.0,chains:resolvedChains.length>0?resolvedChains:null,},});
 if(preserveAllState&&prevFSM){this.combatFSM.player.hp=prevFSM.player.hp;
 this.combatFSM.player.shieldHP=prevFSM.player.shieldHP;
 this.combatFSM.player.shieldBroken=prevFSM.player.shieldBroken;
@@ -2670,44 +2670,44 @@ this.combatInput.drainIntents();
 this.combatInput.stabTestCallback=(x,yUp,bullseyeOnly)=>
 this.combatFSM?.stabManager.hitTest(x,yUp,bullseyeOnly)??false;
 this.combatPaused=false;
-this._activeTitanTelegraph=null;
+this._activeFoeTelegraph=null;
 this.audio?.resetCombatVocals?.();
-this.audio?.preloadCombatVocals?.({titanId:dbTitan?.id,rigClass});
+this.audio?.preloadCombatVocals?.({foeId:dbFoe?.id,rigClass});
 this.combatFSM.engageCombat(skipIntro);
-this.audio?.playCombatVocal?.('TITAN_TAUNT',{titanId:dbTitan?.id,rigClass});
+this.audio?.playCombatVocal?.('FOE_TAUNT',{foeId:dbFoe?.id,rigClass});
 if(this.sceneActors.hero){if(shouldPlayUnsheathe){this.sceneActors.hero.desiredIdleClip='Idle_Combat';
 playBestClip(this.sceneActors.hero,['Draw_Unsheathe','Intro_Taunt','Idle_Combat'],{loop:false,speed:1.0,restart:true,crossFade:0.08,});
 this._pendingGearTransfer={mode:'UNSHEATHE',remainSec:0.34};
 }else{playBestClip(this.sceneActors.hero,['Idle_Combat'],{loop:true,speed:1.0,restart:false,});
 }
 }
-if(this.sceneActors.titan){const introCandidates=resolveBossIntroTauntCandidates(encSpec.titanId);
-const hasBespokeBossIntro=Boolean(BOSS_INTRO_TAUNT_BY_TITAN_ID[encSpec.titanId]);
-if(!skipIntro||hasBespokeBossIntro){this.sceneActors.titan.desiredIdleClip='Idle_Combat';
-playBestClip(this.sceneActors.titan,introCandidates,{loop:false,speed:1.0,restart:true,});
-this._lastBossIntroTaunt={titanId:encSpec.titanId,candidates:[...introCandidates],playedClip:this.sceneActors.titan.activeAnim?.name||null,hasBespokeBossIntro,};
-}else{playBestClip(this.sceneActors.titan,['Idle_Combat'],{loop:true,speed:1.0,restart:false,});
+if(this.sceneActors.foe){const introCandidates=resolveBossIntroTauntCandidates(encSpec.foeId);
+const hasBespokeBossIntro=Boolean(BOSS_INTRO_TAUNT_BY_FOE_ID[encSpec.foeId]);
+if(!skipIntro||hasBespokeBossIntro){this.sceneActors.foe.desiredIdleClip='Idle_Combat';
+playBestClip(this.sceneActors.foe,introCandidates,{loop:false,speed:1.0,restart:true,});
+this._lastBossIntroTaunt={foeId:encSpec.foeId,candidates:[...introCandidates],playedClip:this.sceneActors.foe.activeAnim?.name||null,hasBespokeBossIntro,};
+}else{playBestClip(this.sceneActors.foe,['Idle_Combat'],{loop:true,speed:1.0,restart:false,});
 }
 }
-this.renderer.camera.setState(isTitanRole
-?(CAMERA_STATES.TITAN_PVP_STANDOFF||CAMERA_STATES.NEUTRAL_STANDOFF)
-:(skipIntro?CAMERA_STATES.NEUTRAL_STANDOFF:CAMERA_STATES.ENGAGE_INTRO),{snap:skipIntro||isTitanRole}
+this.renderer.camera.setState(isFoeRole
+?(CAMERA_STATES.FOE_PVP_STANDOFF||CAMERA_STATES.NEUTRAL_STANDOFF)
+:(skipIntro?CAMERA_STATES.NEUTRAL_STANDOFF:CAMERA_STATES.ENGAGE_INTRO),{snap:skipIntro||isFoeRole}
 );
 this.renderer.camera.update(0.001);
-if(this.mpMatch&&this.mpMatch.playerRole==='titan'){this.phase='ARENA_PVP';
-const activePvpSpec=this.mpMatch.getActivePlayableTitanSpec();
-this.arenaTitanCtrl=new ArenaTitanController(activePvpSpec?.tier||this.mpMatch.selectedTitanTier,this.rng);
-if(activePvpSpec){this.arenaTitanCtrl.tierSpec=Object.freeze({tier:activePvpSpec.tier??1,id:activePvpSpec.titanId||encSpec.titanId,name:activePvpSpec.name||dbTitan?.name||'Wrecker',rig:dbTitan?.rigClass||activePvpSpec.rig||'RIG_A_KNIGHT',attackBonus:activePvpSpec.attackBonus??25,chopElement:activePvpSpec.chopElement||null,chopElemBonus:activePvpSpec.chopElemBonus||0,unblockableFinisher:Boolean(activePvpSpec.unblockableFinisher),maxPips:activePvpSpec.maxChainDots||3,speedScalar:activePvpSpec.speedScalar||1.0,});
-this.arenaTitanCtrl.resetRound();
+if(this.mpMatch&&this.mpMatch.playerRole==='foe'){this.phase='ARENA_PVP';
+const activePvpSpec=this.mpMatch.getActivePlayableFoeSpec();
+this.arenaFoeCtrl=new ArenaFoeController(activePvpSpec?.tier||this.mpMatch.selectedFoeTier,this.rng);
+if(activePvpSpec){this.arenaFoeCtrl.tierSpec=Object.freeze({tier:activePvpSpec.tier??1,id:activePvpSpec.foeId||encSpec.foeId,name:activePvpSpec.name||dbFoe?.name||'Wrecker',rig:dbFoe?.rigClass||activePvpSpec.rig||'RIG_A_KNIGHT',attackBonus:activePvpSpec.attackBonus??25,chopElement:activePvpSpec.chopElement||null,chopElemBonus:activePvpSpec.chopElemBonus||0,unblockableFinisher:Boolean(activePvpSpec.unblockableFinisher),maxPips:activePvpSpec.maxChainDots||3,speedScalar:activePvpSpec.speedScalar||1.0,});
+this.arenaFoeCtrl.resetRound();
 }
 this.combatFSM.mode='ARENA_PVP';
-this.combatFSM.arenaTitanController=this.arenaTitanCtrl;
-this.ui?.showScreen(UI_SCREENS.ARENA_PVP,{subMode:'TITAN_COMBAT',titanId:encSpec.titanId,});
-this._syncArenaTitanHUD();
+this.combatFSM.arenaFoeController=this.arenaFoeCtrl;
+this.ui?.showScreen(UI_SCREENS.ARENA_PVP,{subMode:'FOE_COMBAT',foeId:encSpec.foeId,});
+this._syncArenaFoeHUD();
 }else{this.phase='COMBAT';
 this._syncCombatHUD();
-this.ui?.showScreen(UI_SCREENS.COMBAT,{nodeId,titanId:encSpec.titanId,rigClass,});
-if(isPrologue&&encSpec.titanId==='titan_17'){const calloutText="THE SHINGLE REEVE — BOARDING MASTER";
+this.ui?.showScreen(UI_SCREENS.COMBAT,{nodeId,foeId:encSpec.foeId,rigClass,});
+if(isPrologue&&encSpec.foeId==='titan_17'){const calloutText="THE SHINGLE REEVE — BOARDING MASTER";
 this._lastPrologueChampionCallout=calloutText;
 this.ui?.combatHUD?.showCallout?.(calloutText,'gold',{subAlert:true,durationMs:2800});
 }
@@ -2728,21 +2728,21 @@ const hw=0.36*scaleHint;
 const h=1.82*scaleHint;
 return{min:[pos[0]-hw,pos[1]+0.12,pos[2]-hw],max:[pos[0]+hw,pos[1]+h,pos[2]+hw],center:[pos[0],pos[1]+h*0.52,pos[2]],radius:hw*1.4,};
 }
-_compute3DContactPoint(mode='player_to_titan',dbTitan=null){const hero=this.sceneActors.hero;
-const titan=this.sceneActors.titan;
-if(mode==='titan_to_player'&&titan){const defBox=this._getActorHurtboxAABB(hero,this.combatPlayerAnchor,1.0);
-const[bBase,bTip]=titan.getWeaponBladeSegmentWorld(1.35);
+_compute3DContactPoint(mode='player_to_foe',dbFoe=null){const hero=this.sceneActors.hero;
+const foe=this.sceneActors.foe;
+if(mode==='foe_to_player'&&foe){const defBox=this._getActorHurtboxAABB(hero,this.combatPlayerAnchor,1.0);
+const[bBase,bTip]=foe.getWeaponBladeSegmentWorld(1.35);
 return clampBladeSegmentToHurtbox(bBase,bTip,defBox.min,defBox.max);
 }
 if(hero){const wpnSpec=ITEMS_BY_ID[this.slot.equipped?.weapon||'wpn_01'];
 const bladeLen=wpnSpec?.visualRecipe?.length??1.15;
 const[bBase,bTip]=hero.getWeaponBladeSegmentWorld(bladeLen);
-const tid=dbTitan?.id||this.combatFSM?.titan?.id||this.currentEncounterSpec?.titanId||null;
-const tScale=dbTitan?.scale??(tid?getTitanById(tid)?.scale:1.0)??1.0;
-const defBox=this._getActorHurtboxAABB(titan,this.combatTitanAnchor,tScale);
+const tid=dbFoe?.id||this.combatFSM?.foe?.id||this.currentEncounterSpec?.foeId||null;
+const tScale=dbFoe?.scale??(tid?getFoeById(tid)?.scale:1.0)??1.0;
+const defBox=this._getActorHurtboxAABB(foe,this.combatFoeAnchor,tScale);
 return clampBladeSegmentToHurtbox(bBase,bTip,defBox.min,defBox.max);
 }
-const mid=Vec3.lerp(Vec3.create(),this.renderer.camera.playerRoot,this.renderer.camera.titanRoot,0.55
+const mid=Vec3.lerp(Vec3.create(),this.renderer.camera.playerRoot,this.renderer.camera.foeRoot,0.55
 );
 mid[1]+=1.25;
 return mid;
@@ -2770,7 +2770,7 @@ if(typeof this.renderer?._syncThreeAttachmentForInstance==='function'){for(const
 }
 return t;
 }
-_syncPlayerStrikeApexAndContact({clips,speed=1.20,lungeTargetM=0.44,lungeHoldSec=0.28,visualHitstopSec=0.028,wpnSpec=null,wpnWeight=null,dbTitan=null,useAltApex=false,}={}){const hero=this.sceneActors.hero;
+_syncPlayerStrikeApexAndContact({clips,speed=1.20,lungeTargetM=0.44,lungeHoldSec=0.28,visualHitstopSec=0.028,wpnSpec=null,wpnWeight=null,dbFoe=null,useAltApex=false,}={}){const hero=this.sceneActors.hero;
 this.playerBlockSkidHoldSec=0;
 this.playerLungeHoldSec=Math.max(this.playerLungeHoldSec,lungeHoldSec);
 this.playerLungePeakM=lungeTargetM;
@@ -2782,7 +2782,7 @@ const pRight=cam.playerRight||[1,0,0];
 const latOffset=this.playerLateralSpring?.value||0;
 const pLunge=this.playerLungeSpring.value;
 const sp=[this.combatPlayerAnchor[0]+pRight[0]*latOffset+pFwd[0]*pLunge,this.combatPlayerAnchor[1],this.combatPlayerAnchor[2]+pRight[2]*latOffset+pFwd[2]*pLunge,];
-const sYaw=computeYawFacing(this.combatPlayerAnchor,this.combatTitanAnchor);
+const sYaw=computeYawFacing(this.combatPlayerAnchor,this.combatFoeAnchor);
 hero.setTransform(sp,Quat.setAxisAngle(Quat.create(),[0,1,0],sYaw),1.0);
 }
 playBestClip(hero,clips,{loop:false,speed,restart:true,crossFade:0.04});
@@ -2816,59 +2816,59 @@ if(this.renderer?.camera){this.renderer.camera.hitstopRemaining=Math.max(this.re
 );
 }
 }
-const apexContactPos=this._compute3DContactPoint('player_to_titan',dbTitan);
+const apexContactPos=this._compute3DContactPoint('player_to_foe',dbFoe);
 this._lastStrikeApexSync={actor:'hero',clipName:hero?.activeAnim?.name||null,apexFrac,animTimeSec,lungeM:this.playerLungeSpring.value,bladeTipWorld,contactPos:[apexContactPos[0],apexContactPos[1],apexContactPos[2]],hitstopSec:visualHitstopSec,};
 return apexContactPos;
 }
-_syncTitanStrikeApexAndContact(dbTitan=null,visualHitstopSec=0){const titan=this.sceneActors.titan;
+_syncFoeStrikeApexAndContact(dbFoe=null,visualHitstopSec=0){const foe=this.sceneActors.foe;
 const cam=this.renderer?.camera;
-if(titan&&cam){this.titanLungeSpring.target=Math.max(this.titanLungeSpring.target,0.42);
-this.titanLungeSpring.value=Math.max(this.titanLungeSpring.value,0.38);
+if(foe&&cam){this.foeLungeSpring.target=Math.max(this.foeLungeSpring.target,0.42);
+this.foeLungeSpring.value=Math.max(this.foeLungeSpring.value,0.38);
 const pFwd=cam.playerForward||[0,0,-1];
-const tp=[this.combatTitanAnchor[0]-pFwd[0]*this.titanLungeSpring.value,this.combatTitanAnchor[1],this.combatTitanAnchor[2]-pFwd[2]*this.titanLungeSpring.value,];
-const tYaw=computeYawFacing(this.combatTitanAnchor,this.combatPlayerAnchor);
-titan.setTransform(tp,Quat.setAxisAngle(Quat.create(),[0,1,0],tYaw),1.0);
+const tp=[this.combatFoeAnchor[0]-pFwd[0]*this.foeLungeSpring.value,this.combatFoeAnchor[1],this.combatFoeAnchor[2]-pFwd[2]*this.foeLungeSpring.value,];
+const tYaw=computeYawFacing(this.combatFoeAnchor,this.combatPlayerAnchor);
+foe.setTransform(tp,Quat.setAxisAngle(Quat.create(),[0,1,0],tYaw),1.0);
 }
-if(titan?.activeAnim&&!titan.animLoop){const spec=resolveStrikeApexSpec(titan.activeAnim.name);
-const dur=Math.max(0.10,titan.activeAnim.duration||0.60);
+if(foe?.activeAnim&&!foe.animLoop){const spec=resolveStrikeApexSpec(foe.activeAnim.name);
+const dur=Math.max(0.10,foe.activeAnim.duration||0.60);
 const rawApex=
-titan.activeAnim.name==='Slash_L2R'&&dur>0.90?0.450:spec.apexFrac;
+foe.activeAnim.name==='Slash_L2R'&&dur>0.90?0.450:spec.apexFrac;
 const apexFrac=dur>0.80?rawApex:0.60;
-this._seekActorClipTime(titan,dur*apexFrac);
+this._seekActorClipTime(foe,dur*apexFrac);
 }
 if(visualHitstopSec>0&&this.renderer?.camera){this.hitstopTimerSec=Math.max(this.hitstopTimerSec,visualHitstopSec);
 this.renderer.camera.hitstopRemaining=Math.max(this.renderer.camera.hitstopRemaining||0,visualHitstopSec
 );
 }
-return this._compute3DContactPoint('titan_to_player',dbTitan);
+return this._compute3DContactPoint('foe_to_player',dbFoe);
 }
 _applyBossEnrageAura(intensity=0.0,palette=null){const safeIntensity=Number.isFinite(intensity)&&intensity>0?+intensity.toFixed(4):0.0;
 const safePalette=safeIntensity>0?palette:null;
-this._lastBossEnrageAura={actorId:'titan',intensity:safeIntensity,palette:safePalette,};
-this.renderer?.setBossEnrageAura?.('titan',safeIntensity,safePalette);
+this._lastBossEnrageAura={actorId:'foe',intensity:safeIntensity,palette:safePalette,};
+this.renderer?.setBossEnrageAura?.('foe',safeIntensity,safePalette);
 }
-_syncBossEnrageAura(){if(!this.combatFSM||!this.sceneActors?.titan){this._applyBossEnrageAura(0.0,null);
+_syncBossEnrageAura(){if(!this.combatFSM||!this.sceneActors?.foe){this._applyBossEnrageAura(0.0,null);
 return;
 }
-const{intensity,palette}=resolveBossEnrageAuraState(this.combatFSM.titan,this.combatFSM.state
+const{intensity,palette}=resolveBossEnrageAuraState(this.combatFSM.foe,this.combatFSM.state
 );
 this._applyBossEnrageAura(intensity,palette);
 }
-_onCombatEvent(evt,dbTitan){const hero=this.sceneActors.hero;
-const titan=this.sceneActors.titan;
+_onCombatEvent(evt,dbFoe){const hero=this.sceneActors.hero;
+const foe=this.sceneActors.foe;
 const wpnId=this.slot.equipped?.weapon||'wpn_01';
-const isTitanStrikeEvt=
+const isFoeStrikeEvt=
 evt.type==='PLAYER_HIT'||
 (evt.type==='BANNER_CALLOUT'&&
 (String(evt.banner||'').includes('Blocked')||
 String(evt.banner||'').includes('Shield Broken')));
-const contactPos=this._compute3DContactPoint(isTitanStrikeEvt?'titan_to_player':'player_to_titan',dbTitan
+const contactPos=this._compute3DContactPoint(isFoeStrikeEvt?'foe_to_player':'player_to_foe',dbFoe
 );
 if(this._pendingGearTransfer?.mode==='UNSHEATHE'&&
 (evt.type==='PLAYER_DODGE_START'||
 evt.type==='PLAYER_BLOCK_START'||
 evt.type==='PLAYER_PARRY_SUCCESS'||
-evt.type==='TITAN_GUARD_DEFLECTED'||
+evt.type==='FOE_GUARD_DEFLECTED'||
 evt.type==='PLAYER_WHIFF_SLASH'||
 evt.type==='PLAYER_SLASH_HIT'||
 evt.type==='PLAYER_HIT'||
@@ -2878,80 +2878,80 @@ evt.to===DUEL_STATES.SUPER_SEQUENCE||
 evt.to===DUEL_STATES.SWORD_CLASH_QTE)))
 ){this._flushPendingGearTransfer({immediate:false});
 }
-switch(evt.type){case 'BOSS_INTRO_TAUNT':{if(titan){const introCands=
-evt.candidates||resolveBossIntroTauntCandidates(evt.titanId||dbTitan?.id);
-titan.desiredIdleClip='Idle_Combat';
-playBestClip(titan,introCands,{loop:false,speed:1.0,restart:true});
-this._lastBossIntroTaunt={titanId:evt.titanId||dbTitan?.id||null,candidates:[...introCands],playedClip:titan.activeAnim?.name||null,hasBespokeBossIntro:Boolean(evt.hasBespokeBossIntro),};
+switch(evt.type){case 'BOSS_INTRO_TAUNT':{if(foe){const introCands=
+evt.candidates||resolveBossIntroTauntCandidates(evt.foeId||dbFoe?.id);
+foe.desiredIdleClip='Idle_Combat';
+playBestClip(foe,introCands,{loop:false,speed:1.0,restart:true});
+this._lastBossIntroTaunt={foeId:evt.foeId||dbFoe?.id||null,candidates:[...introCands],playedClip:foe.activeAnim?.name||null,hasBespokeBossIntro:Boolean(evt.hasBespokeBossIntro),};
 }
 break;
 }
-case 'STATE_CHANGED':{if(evt.to===DUEL_STATES.TITAN_WINDUP&&this.combatFSM?.currentSwing){this.renderer?.vfx?.clearTrail?.('titan_sword');
-this.renderer?.vfx?.clearTrail?.('titan_offhand');
+case 'STATE_CHANGED':{if(evt.to===DUEL_STATES.FOE_WINDUP&&this.combatFSM?.currentSwing){this.renderer?.vfx?.clearTrail?.('foe_sword');
+this.renderer?.vfx?.clearTrail?.('foe_offhand');
 const sw=this.combatFSM.currentSwing;
-if(sw.isArenaPvpSwipe||(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan')){this._pvpTitanTrailRemainSec=Math.max(this._pvpTitanTrailRemainSec,(sw.scaledWindupSec||0.50)+0.28
+if(sw.isArenaPvpSwipe||(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe')){this._pvpFoeTrailRemainSec=Math.max(this._pvpFoeTrailRemainSec,(sw.scaledWindupSec||0.50)+0.28
 );
-const sliderVal=sw.speedPowerSlider??this.arenaTitanCtrl?.speedPowerSlider??0;
-if(sliderVal>=0.65){const tAnchor=titan?.position||this.combatTitanAnchor||[0,0,-1.5];
+const sliderVal=sw.speedPowerSlider??this.arenaFoeCtrl?.speedPowerSlider??0;
+if(sliderVal>=0.65){const tAnchor=foe?.position||this.combatFoeAnchor||[0,0,-1.5];
 const pvpSlamGround=[tAnchor[0],(tAnchor[1]??0)+0.03,tAnchor[2]+0.65];
 this._groundShockwavesTriggered+=1;
 this.renderer?.vfx?.spawnGroundShockwave?.(pvpSlamGround,{radius:1.95,color:[1.0,0.56,0.22],count:36,});
 }
 }
-const{candidates,speed,matchedClipName}=resolveTitanSwingAnimAndSpeed(sw,dbTitan,titan
+const{candidates,speed,matchedClipName}=resolveFoeSwingAnimAndSpeed(sw,dbFoe,foe
 );
-playBestClip(titan,candidates,{loop:false,speed,restart:true});
-this._lastTitanSwingRouting={swingName:sw.moveName||sw.name||'Strike',attackCategory:sw.attackCategory||'WEAPON_LIGHT',blockBehavior:sw.blockBehavior||'BLOCKABLE',candidates:[...candidates],matchedClipName,playedClip:titan?.activeAnim?.name||null,speed,};
-const isHeavyTitanSw=sw.attackCategory==='WEAPON_HEAVY'||Boolean(sw.isChop);
-this._playTitanSwingAudio(dbTitan,{isHeavy:isHeavyTitanSw});
-this.audio?.playCombatVocal?.(isHeavyTitanSw?'TITAN_HEAVY_ATTACK':'TITAN_ATTACK',{titanId:dbTitan?.id,rigClass:dbTitan?.rigClass}
+playBestClip(foe,candidates,{loop:false,speed,restart:true});
+this._lastFoeSwingRouting={swingName:sw.moveName||sw.name||'Strike',attackCategory:sw.attackCategory||'WEAPON_LIGHT',blockBehavior:sw.blockBehavior||'BLOCKABLE',candidates:[...candidates],matchedClipName,playedClip:foe?.activeAnim?.name||null,speed,};
+const isHeavyFoeSw=sw.attackCategory==='WEAPON_HEAVY'||Boolean(sw.isChop);
+this._playFoeSwingAudio(dbFoe,{isHeavy:isHeavyFoeSw});
+this.audio?.playCombatVocal?.(isHeavyFoeSw?'FOE_HEAVY_ATTACK':'FOE_ATTACK',{foeId:dbFoe?.id,rigClass:dbFoe?.rigClass}
 );
 const isUnblockable=sw.blockBehavior==='GUARD_CRUSH_UNBLOCKABLE';
 const isUnparryable=sw.parryable===false||isUnblockable;
 if(isUnparryable){const isKick=String(sw.attackCategory||'').includes('KICK');
-const tPos=titan?.position||this.combatTitanAnchor||[0,0,-1.05];
+const tPos=foe?.position||this.combatFoeAnchor||[0,0,-1.05];
 const glintPos=[tPos[0],tPos[1]+(isKick?0.58:1.34),tPos[2]+0.36];
 this.renderer?.vfx?.spawnElementalBurst?.(glintPos,isUnblockable?'drain':'fire');
 this.renderer?.triggerContactFlash?.(glintPos);
 this._lastTelegraphGlint={kind:isUnblockable?'CRIMSON_UNBLOCKABLE':'AMBER_UNPARRYABLE',pos:glintPos,swingName:sw.name||sw.moveName||'Strike',};
-}else{const[,bladeTip]=titan?.getWeaponBladeSegmentWorld?.(1.30)||[contactPos,contactPos];
+}else{const[,bladeTip]=foe?.getWeaponBladeSegmentWorld?.(1.30)||[contactPos,contactPos];
 const glintPos=bladeTip||contactPos;
 this.renderer?.vfx?.spawnParrySparks?.(glintPos,[0,0.65,0.75],12);
 this._lastTelegraphGlint={kind:'SILVER_PARRYABLE',pos:glintPos,swingName:sw.name||sw.moveName||'Strike',};
 }
-}else if(evt.to===DUEL_STATES.TITAN_STEPBACK){playBestClip(titan,['Stepback_Retreat','Dodge_Left','Idle_Combat'],{loop:false,speed:1.15,restart:true,});
-}else if(evt.to===DUEL_STATES.BREAK_STUN_WINDOW){this._activeTitanTelegraph=null;
-this.audio?.playCombatVocal?.('TITAN_STAGGER',{titanId:dbTitan?.id,rigClass:dbTitan?.rigClass});
-if(titan)titan.desiredIdleClip='Dizzy_Stun_Open';
-playBestClip(titan,['Dizzy_Stun_Open','Parry_Staggered_Open'],{loop:true,speed:1.0,restart:true});
+}else if(evt.to===DUEL_STATES.FOE_STEPBACK){playBestClip(foe,['Stepback_Retreat','Dodge_Left','Idle_Combat'],{loop:false,speed:1.15,restart:true,});
+}else if(evt.to===DUEL_STATES.BREAK_STUN_WINDOW){this._activeFoeTelegraph=null;
+this.audio?.playCombatVocal?.('FOE_STAGGER',{foeId:dbFoe?.id,rigClass:dbFoe?.rigClass});
+if(foe)foe.desiredIdleClip='Dizzy_Stun_Open';
+playBestClip(foe,['Dizzy_Stun_Open','Parry_Staggered_Open'],{loop:true,speed:1.0,restart:true});
 this.renderer.camera.setState(CAMERA_STATES.PARRY_BREAK);
-}else if(evt.to===DUEL_STATES.SWORD_CLASH_QTE){this._activeTitanTelegraph=null;
+}else if(evt.to===DUEL_STATES.SWORD_CLASH_QTE){this._activeFoeTelegraph=null;
 playBestClip(hero,CLASH_STRAIN_CLIP_CANDIDATES,{loop:true,restart:true});
-playBestClip(titan,CLASH_STRAIN_CLIP_CANDIDATES,{loop:true,restart:true});
+playBestClip(foe,CLASH_STRAIN_CLIP_CANDIDATES,{loop:true,restart:true});
 this.renderer.camera.setState(CAMERA_STATES.SWORD_CLASH_QTE);
 this.audio.playSFX('clash_lock_tick');
-}else if(evt.to===DUEL_STATES.STAB_OPPORTUNITY){this._activeTitanTelegraph=null;
+}else if(evt.to===DUEL_STATES.STAB_OPPORTUNITY){this._activeFoeTelegraph=null;
 this.renderer.camera.setState(CAMERA_STATES.STAB_OPPORTUNITY,{focusPoint:contactPos});
-}else if(evt.to===DUEL_STATES.MAGIC_RUNE_CANVAS){this._activeTitanTelegraph=null;
+}else if(evt.to===DUEL_STATES.MAGIC_RUNE_CANVAS){this._activeFoeTelegraph=null;
 this.renderer.camera.setState(CAMERA_STATES.MAGIC_RUNE_CANVAS);
 this.audio.setSlowMoDucking(true);
 this._syncCombatHUD();
 }else if(evt.from===DUEL_STATES.MAGIC_RUNE_CANVAS){this.audio.setSlowMoDucking(false);
 this._syncCombatHUD();
-}else if(evt.to===DUEL_STATES.FINISHING_BONUS_PHASE){this._activeTitanTelegraph=null;
+}else if(evt.to===DUEL_STATES.FINISHING_BONUS_PHASE){this._activeFoeTelegraph=null;
 this.renderer.camera.setState(CAMERA_STATES.FINISHING_BONUS);
-}else if(evt.to===DUEL_STATES.NEUTRAL_STANDOFF){this._activeTitanTelegraph=null;
-this.audio?.playCombatVocal?.('TITAN_TAUNT',{titanId:dbTitan?.id,rigClass:dbTitan?.rigClass});
+}else if(evt.to===DUEL_STATES.NEUTRAL_STANDOFF){this._activeFoeTelegraph=null;
+this.audio?.playCombatVocal?.('FOE_TAUNT',{foeId:dbFoe?.id,rigClass:dbFoe?.rigClass});
 const desiredHeroIdle=this.combatFSM?.block?.held?'Block_Idle':'Idle_Combat';
 if(hero)hero.desiredIdleClip=desiredHeroIdle;
-if(titan)titan.desiredIdleClip='Idle_Combat';
+if(foe)foe.desiredIdleClip='Idle_Combat';
 if(!isActorPlayingOneShot(hero)){playBestClip(hero,[desiredHeroIdle,'Idle_Combat'],{loop:true,speed:1.0,restart:false});
 }
-if(!isActorPlayingOneShot(titan)){playBestClip(titan,['Idle_Combat'],{loop:true,speed:1.0,restart:false});
+if(!isActorPlayingOneShot(foe)){playBestClip(foe,['Idle_Combat'],{loop:true,speed:1.0,restart:false});
 }
-const isTitanPvpNow=Boolean(this.mpMatch&&this.mpMatch.playerRole==='titan');
-this.renderer.camera.setState(isTitanPvpNow
-?(CAMERA_STATES.TITAN_PVP_STANDOFF||CAMERA_STATES.NEUTRAL_STANDOFF)
+const isFoePvpNow=Boolean(this.mpMatch&&this.mpMatch.playerRole==='foe');
+this.renderer.camera.setState(isFoePvpNow
+?(CAMERA_STATES.FOE_PVP_STANDOFF||CAMERA_STATES.NEUTRAL_STANDOFF)
 :CAMERA_STATES.NEUTRAL_STANDOFF
 );
 }else if(evt.to===DUEL_STATES.KEEPER_LENS_CHOICE){this._showDiegeticThroneChoice();
@@ -2978,7 +2978,7 @@ break;
 }
 case 'SHIELD_BLOCKED':{const isHeavy=Boolean(evt.isHeavy);
 const skidM=evt.knockbackSkidM??(isHeavy?-0.28:-0.14);
-const blockContact=this._syncTitanStrikeApexAndContact(dbTitan,isHeavy?0.052:0.036);
+const blockContact=this._syncFoeStrikeApexAndContact(dbFoe,isHeavy?0.052:0.036);
 this.playerLungeHoldSec=0;
 this.playerBlockSkidHoldSec=isHeavy?0.24:0.16;
 this.playerBlockSkidTargetM=skidM;
@@ -2991,7 +2991,7 @@ const pRight=cam.playerRight||[1,0,0];
 const latOffset=this.playerLateralSpring?.value||0;
 const pSkid=this.playerLungeSpring.value;
 const sp=[this.combatPlayerAnchor[0]+pRight[0]*latOffset+pFwd[0]*pSkid,this.combatPlayerAnchor[1],this.combatPlayerAnchor[2]+pRight[2]*latOffset+pFwd[2]*pSkid,];
-const sYaw=computeYawFacing(this.combatPlayerAnchor,this.combatTitanAnchor);
+const sYaw=computeYawFacing(this.combatPlayerAnchor,this.combatFoeAnchor);
 hero.setTransform(sp,Quat.setAxisAngle(Quat.create(),[0,1,0],sYaw),1.0);
 }
 const footAnchor=hero?.position||this.combatPlayerAnchor||[0,0,1.025];
@@ -3051,13 +3051,13 @@ this.gamepad?.triggerRumble?.('PERFECT_PARRY',1.0);
 playBestClip(hero,resolveParryClipCandidates(evt),{loop:false,speed:1.20,restart:true,});
 break;
 }
-case 'TITAN_GUARD_DEFLECTED':{this.renderer?.vfx?.clearTrail?.('player_sword');
+case 'FOE_GUARD_DEFLECTED':{this.renderer?.vfx?.clearTrail?.('player_sword');
 this.playerLungeHoldSec=Math.max(this.playerLungeHoldSec,0.24);
 const wpnSpecDef=ITEMS_BY_ID[wpnId];
 const wpnWeightDef=resolveWeaponWeightProfile(wpnSpecDef);
 const deflectClip=evt.animClip||DIR_ANIM_CLIPS[evt.dir&7]||'Slash_L2R';
 playBestClip(hero,[deflectClip,'Slash_L2R'],{loop:false,speed:1.35*wpnWeightDef.clipSpeedScale,restart:true,});
-playBestClip(titan,['Block_Impact_Light','Block_Impact','Parry_Deflect'],{loop:false,speed:1.15,restart:true,});
+playBestClip(foe,['Block_Impact_Light','Block_Impact','Parry_Deflect'],{loop:false,speed:1.15,restart:true,});
 this.audio.playSFX('parry_clang',{pitchScale:wpnWeightDef.sfxPitchScale,weaponId:wpnId});
 this.renderer.vfx.spawnParrySparks(contactPos,[0,1,0],26);
 if(wpnWeightDef.specialFeedback==='INFINITY_AEGIS'){this.renderer.vfx.spawnElementalBurst(contactPos,'infinity');
@@ -3084,7 +3084,7 @@ const wpnObjFin=ITEMS_BY_ID[wpnId]||wpnId;
 this._playWeaponSwingAudio(wpnObjFin,{pan,weaponId:wpnId});
 this._playWeaponHitAudio(wpnObjFin,{pan,weaponId:wpnId});
 playBestClip(hero,[finClip,'Slash_L2R'],{loop:false,speed:1.50,restart:true,});
-playBestClip(titan,['Hit_React','Hit_React_Light'],{loop:false,speed:1.25,restart:true,});
+playBestClip(foe,['Hit_React','Hit_React_Light'],{loop:false,speed:1.25,restart:true,});
 this.renderer.vfx.spawnBloodAndArmorHit(contactPos,[pan,0.2,-1],2);
 if(evt.damage){this.ui?.combatHUD.showDamageNumber(evt.damage,{element:evt.weaponElement});
 }
@@ -3110,7 +3110,7 @@ this.audio.playSFX('parry_break_chord',{pitchScale:wpnWeightBanner.sfxPitchScale
 const isInfBreak=wpnWeightBanner.specialFeedback==='INFINITY_AEGIS';
 this.renderer.vfx.spawnParrySparks(contactPos,[0,1,0],isInfBreak?72:64,{clashRing:true,ringRadius:1.85,accent:isInfBreak?'cyan':'gold'}
 );
-const breakGround=[contactPos[0],(titan?.position?.[1]??0)+0.03,contactPos[2]];
+const breakGround=[contactPos[0],(foe?.position?.[1]??0)+0.03,contactPos[2]];
 this._groundShockwavesTriggered+=1;
 this.renderer?.vfx?.spawnGroundShockwave?.(breakGround,{radius:1.75,color:isInfBreak?[0.25,0.92,1.0]:[1.0,0.84,0.38],count:30,});
 if(isInfBreak){this.renderer.vfx.spawnElementalBurst(contactPos,'infinity');
@@ -3131,7 +3131,7 @@ this._groundShockwavesTriggered+=1;
 this.renderer?.vfx?.spawnGroundShockwave?.(slamGround,{radius:1.85,color:[1.0,0.58,0.24],count:34,});
 }
 }else if(b.includes('Blocked')){tone='silver';
-if(!evt.fromShieldBlocked){const blockContact=this._syncTitanStrikeApexAndContact(dbTitan,0.036);
+if(!evt.fromShieldBlocked){const blockContact=this._syncFoeStrikeApexAndContact(dbFoe,0.036);
 this.audio.playSFX('shield_block_thud');
 this.ui?.combatHUD.flashShieldImpact();
 playBestClip(hero,['Block_Impact'],{loop:false,restart:true});
@@ -3139,7 +3139,7 @@ this.renderer.vfx.spawnParrySparks(blockContact,[0,0.5,0.85],20);
 this.renderer.camera.setState(CAMERA_STATES.BLOCK_IMPACT,{shieldDrain:1,shieldBroken:false});
 }
 }else if(b.includes('Shield Broken')){tone='crimson';
-const breakContact=this._syncTitanStrikeApexAndContact(dbTitan,0.075);
+const breakContact=this._syncFoeStrikeApexAndContact(dbFoe,0.075);
 this._lastShieldDamageRatio=0.0;
 this.renderer?.setShieldDamageRatio?.('hero',0.0);
 this.audio.playSFX('shield_shatter');
@@ -3152,7 +3152,7 @@ this.gamepad?.triggerRumble?.('SHIELD_SHATTERED',1.0);
 this.renderer?.vfx?.clearTrail?.('player_sword');
 const scrClip=evt.animClip||DIR_ANIM_CLIPS[(evt.dir??0)&7]||'Slash_L2R';
 const scrSpec=ITEMS_BY_ID[wpnId];
-const scrContact=this._syncPlayerStrikeApexAndContact({clips:[scrClip,'Slash_L2R'],speed:1.35*wpnWeightBanner.clipSpeedScale,lungeTargetM:0.28,lungeHoldSec:0.22,visualHitstopSec:0.022,wpnSpec:scrSpec,wpnWeight:wpnWeightBanner,dbTitan,});
+const scrContact=this._syncPlayerStrikeApexAndContact({clips:[scrClip,'Slash_L2R'],speed:1.35*wpnWeightBanner.clipSpeedScale,lungeTargetM:0.28,lungeHoldSec:0.22,visualHitstopSec:0.022,wpnSpec:scrSpec,wpnWeight:wpnWeightBanner,dbFoe,});
 this._playWeaponSwingAudio(scrSpec||wpnId,{weaponId:wpnId});
 this._playWeaponHitAudio(scrSpec||wpnId,{weaponId:wpnId});
 this.renderer.vfx.spawnParrySparks(scrContact,[0,1,0],18);
@@ -3171,10 +3171,10 @@ this.audio?.playAnimationVocal?.(missClip,{isPlayer:true});
 this.renderer?.vfx?.clearTrail?.('player_sword');
 const stabWpnSpec=ITEMS_BY_ID[wpnId];
 const stabHitstop=+((wpnWeightBanner.baseHitstopSec??0.058)*1.12).toFixed(3);
-const stabContact=this._syncPlayerStrikeApexAndContact({clips:['Stab_Thrust'],speed:1.15*wpnWeightBanner.clipSpeedScale,lungeTargetM:0.38,lungeHoldSec:0.30,visualHitstopSec:stabHitstop,wpnSpec:stabWpnSpec,wpnWeight:wpnWeightBanner,dbTitan,});
+const stabContact=this._syncPlayerStrikeApexAndContact({clips:['Stab_Thrust'],speed:1.15*wpnWeightBanner.clipSpeedScale,lungeTargetM:0.38,lungeHoldSec:0.30,visualHitstopSec:stabHitstop,wpnSpec:stabWpnSpec,wpnWeight:wpnWeightBanner,dbFoe,});
 this.audio.playSFX('stab_pierce');
 this.audio?.playCombatVocal?.('HERO_HEAVY_ATTACK');
-this.audio?.playCombatVocal?.('TITAN_STAGGER',{titanId:dbTitan?.id,rigClass:dbTitan?.rigClass});
+this.audio?.playCombatVocal?.('FOE_STAGGER',{foeId:dbFoe?.id,rigClass:dbFoe?.rigClass});
 this.renderer.vfx.spawnParrySparks(stabContact,[0,0.35,0.92],34);
 this.renderer.vfx.spawnBloodAndArmorHit(stabContact,[0,0.2,-1],2);
 this.renderer.triggerContactFlash(stabContact);
@@ -3236,13 +3236,13 @@ const baseClipSpd=evt.inSuperFlurry
 const heroClipSpeed=
 baseClipSpd*(wpnWeight.clipSpeedScale??1.0)*(crescendo.animSpeedMult??1.0);
 this._lastComboCrescendo={hitNumber:crescendo.hitNumber,animSpeedMult:crescendo.animSpeedMult,pitchMult:crescendo.pitchMult,effectiveClipSpeed:heroClipSpeed,effectivePitchScale,isFinisher,};
-const apexContactPos=this._syncPlayerStrikeApexAndContact({clips:heroClips,speed:heroClipSpeed,lungeTargetM,lungeHoldSec,visualHitstopSec,wpnSpec:wpnSpecHit,wpnWeight,dbTitan,useAltApex:Boolean(evt.inSuperFlurry&&(evt.combo?.hitNumber??1)%2===0),});
+const apexContactPos=this._syncPlayerStrikeApexAndContact({clips:heroClips,speed:heroClipSpeed,lungeTargetM,lungeHoldSec,visualHitstopSec,wpnSpec:wpnSpecHit,wpnWeight,dbFoe,useAltApex:Boolean(evt.inSuperFlurry&&(evt.combo?.hitNumber??1)%2===0),});
 if(isRiposte){this.ui?.combatHUD?.showCallout?.(PERFECT_PARRY_RIPOSTE_SPEC.subAlertText,'riposte',{subAlert:true}
 );
 this.audio?.playSFX?.('parry_perfect_ring',{pitchScale:1.04*(wpnWeight.sfxPitchScale??1.0),weaponId:wpnId,});
 this.audio.playSFX('parry_break_chord',{pitchScale:1.08*(wpnWeight.sfxPitchScale??1.0),weaponId:wpnId,});
 this.renderer.vfx.spawnParrySparks(apexContactPos,[pan,0.45,0.85],64,{clashRing:true,ringRadius:1.65,accent:'cyan',});
-const ripGround=[apexContactPos[0],(titan?.position?.[1]??0)+0.03,apexContactPos[2]];
+const ripGround=[apexContactPos[0],(foe?.position?.[1]??0)+0.03,apexContactPos[2]];
 this._groundShockwavesTriggered+=1;
 this.renderer?.vfx?.spawnGroundShockwave?.(ripGround,{radius:1.55,color:[0.38,0.92,1.0],count:26,});
 this.renderer.triggerContactFlash(apexContactPos);
@@ -3252,7 +3252,7 @@ this._lastParryRiposte={dir:evt.dir,playedClip:hero?.activeAnim?.name||null,ripo
 }else if(isDodgeCounter){this.ui?.combatHUD?.showCallout?.(DODGE_COUNTER_FLANK_SPEC.subAlertText,'dodge-counter',{subAlert:true}
 );
 this.renderer.vfx.spawnParrySparks(apexContactPos,[pan,0.40,0.80],52,{clashRing:true,ringRadius:1.42,accent:'cyan',});
-const dodgeGround=[apexContactPos[0],(titan?.position?.[1]??0)+0.03,apexContactPos[2]];
+const dodgeGround=[apexContactPos[0],(foe?.position?.[1]??0)+0.03,apexContactPos[2]];
 this._groundShockwavesTriggered+=1;
 this.renderer?.vfx?.spawnGroundShockwave?.(dodgeGround,{radius:1.32,color:[0.35,0.94,0.96],count:22,});
 const dodgeCounterStrength=0.52*(wpnWeight.cameraImpulseScale??1.0);
@@ -3269,26 +3269,26 @@ if(hitElementResisted){this.ui?.combatHUD?.showCallout?.('RESISTED!','silver',{s
 this._lastElementalHitFeedback={elementType:hitElementType,elementalDamage:hitElementalDamage,elementResisted:hitElementResisted,hitWorldPos:[apexContactPos[0],apexContactPos[1],apexContactPos[2]],};
 }
 const slashVecForRecoil=DIR_VECTORS[evt.dir]||{x:0,y:0};
-const isHeavyTitanRecoil=Boolean((isFinisher&&tierRank>=2)||
+const isHeavyFoeRecoil=Boolean((isFinisher&&tierRank>=2)||
 evt.inSuperFlurry||
 wpnWeight.weightClass==='HEAVY'
 );
-const titanRecoilCandidates=resolveDirectionalHitReactCandidates({slashDirX:slashVecForRecoil.x??0,slashDirY:slashVecForRecoil.y??0,isHeavy:isHeavyTitanRecoil,});
-playBestClip(titan,titanRecoilCandidates,{loop:false,speed:isHeavyTitanRecoil?(tierRank>=3?0.86:0.94):1.0,restart:true,});
-if(this.titanLungeSpring){this.titanLungeSpring.vel-=
-(isHeavyTitanRecoil?(tierRank>=3?2.4:1.4):0.45)*wpnWeight.cameraImpulseScale;
+const foeRecoilCandidates=resolveDirectionalHitReactCandidates({slashDirX:slashVecForRecoil.x??0,slashDirY:slashVecForRecoil.y??0,isHeavy:isHeavyFoeRecoil,});
+playBestClip(foe,foeRecoilCandidates,{loop:false,speed:isHeavyFoeRecoil?(tierRank>=3?0.86:0.94):1.0,restart:true,});
+if(this.foeLungeSpring){this.foeLungeSpring.vel-=
+(isHeavyFoeRecoil?(tierRank>=3?2.4:1.4):0.45)*wpnWeight.cameraImpulseScale;
 }
-this._lastDirectionalHitReact={defender:'titan',candidates:titanRecoilCandidates,playedClip:titan?.activeAnim?.name||null,slashDirX:slashVecForRecoil.x??0,slashDirY:slashVecForRecoil.y??0,isHeavy:isHeavyTitanRecoil,};
+this._lastDirectionalHitReact={defender:'foe',candidates:foeRecoilCandidates,playedClip:foe?.activeAnim?.name||null,slashDirX:slashVecForRecoil.x??0,slashDirY:slashVecForRecoil.y??0,isHeavy:isHeavyFoeRecoil,};
 this.audio?.playCombatVocal?.(isFinisher||isRiposte?'HERO_HEAVY_ATTACK':'HERO_ATTACK');
-this.audio?.playCombatVocal?.(isHeavyTitanRecoil?'TITAN_STAGGER':'TITAN_HIT',{titanId:dbTitan?.id,rigClass:dbTitan?.rigClass}
+this.audio?.playCombatVocal?.(isHeavyFoeRecoil?'FOE_STAGGER':'FOE_HIT',{foeId:dbFoe?.id,rigClass:dbFoe?.rigClass}
 );
 this.renderer.vfx.spawnBloodAndArmorHit(apexContactPos,[pan,0.2,-1],tierRank);
 if(wpnWeight.specialFeedback==='INFINITY_AEGIS'){this.renderer.vfx.spawnElementalBurst(apexContactPos,'infinity');
 }else if(wpnWeight.specialFeedback==='BALLOON_BOUNCE'){this.renderer.vfx.spawnElementalBurst(apexContactPos,'rainbow');
-if(this.titanLungeSpring)this.titanLungeSpring.vel-=0.85;
+if(this.foeLungeSpring)this.foeLungeSpring.vel-=0.85;
 if(isFinisher)this.ui?.combatHUD.showCallout('SQUEAK!','cyan');
 }else if(wpnWeight.specialFeedback==='FINGER_POKE'){this.renderer.vfx.spawnElementalBurst(apexContactPos,'drain');
-const pokeGround=[apexContactPos[0],(titan?.position?.[1]??0)+0.03,apexContactPos[2]];
+const pokeGround=[apexContactPos[0],(foe?.position?.[1]??0)+0.03,apexContactPos[2]];
 this._groundShockwavesTriggered+=1;
 this.renderer?.vfx?.spawnGroundShockwave?.(pokeGround,{radius:isFinisher?1.80:1.15,color:[1.0,0.55,0.35],count:isFinisher?34:18,});
 }
@@ -3299,14 +3299,14 @@ this.renderer.vfx.spawnParrySparks(apexContactPos,[pan,0.35,0.85],finSpec.sparkC
 this.renderer.triggerContactFlash(apexContactPos);
 if(tierRank>=3){this.renderer.vfx.spawnElementalBurst(apexContactPos,evt.damage.weaponElement||'infinity');
 }
-if(tierRank>=2){const groundPos=[apexContactPos[0],(titan?.position?.[1]??0)+0.03,apexContactPos[2]];
+if(tierRank>=2){const groundPos=[apexContactPos[0],(foe?.position?.[1]??0)+0.03,apexContactPos[2]];
 this._groundShockwavesTriggered+=1;
 this.renderer?.vfx?.spawnGroundShockwave?.(groundPos,{radius:tierRank>=3?2.15:1.45,color:tierRank>=3?[1.0,0.86,0.42]:[0.55,0.90,1.0],count:tierRank>=3?44:28,});
 }
 }else if(evt.inSuperFlurry){this.gamepad?.triggerRumble?.('SUPER_STRIKE',1.0);
 this.renderer.vfx.spawnParrySparks(apexContactPos,[pan,0.35,0.85],36);
 this.renderer.triggerContactFlash(apexContactPos);
-const superGround=[apexContactPos[0],(titan?.position?.[1]??0)+0.03,apexContactPos[2]];
+const superGround=[apexContactPos[0],(foe?.position?.[1]??0)+0.03,apexContactPos[2]];
 this._groundShockwavesTriggered+=1;
 this.renderer?.vfx?.spawnGroundShockwave?.(superGround,{radius:1.65,color:[0.35,0.92,1.0],count:32,});
 }else if(!isRiposte&&!isDodgeCounter){this.renderer.vfx.spawnParrySparks(apexContactPos,[pan,0.35,0.85],escalation.sparkCount
@@ -3337,29 +3337,29 @@ if(this.slot.currentNodeId==='NODE_00'&&
 const hasRealCombatDefense=Boolean(m&&(m.parries+m.dodges+m.blocks+m.parryBreaks+m.dodgeBreaks+m.blockBreaks+m.clashWins+m.stabsLanded+m.scratches)>0);
 const usePlayableEnrage=Boolean(this._rafId!==null||hasRealCombatDefense||this._forcePlayablePrologueEnrage||this.combatFSM?.forcePlayablePrologueEnrage);
 if(!usePlayableEnrage){this._handlePrologueCounterComplete();
-}else if(!this._prologueEnrageTriggered){this._triggerPrologueDarkKnightEnrage(dbTitan);
+}else if(!this._prologueEnrageTriggered){this._triggerPrologueDarkKnightEnrage(dbFoe);
 }
 }
 break;
 }
 case 'PLAYER_HIT':{const hitSw=this.combatFSM?.currentSwing;
-const isHeavyTitanImpact=Boolean(evt.isHeavy||
+const isHeavyFoeImpact=Boolean(evt.isHeavy||
 (hitSw&&
 (hitSw.isChop||
 hitSw.attackCategory==='WEAPON_HEAVY'||
 hitSw.attackCategory==='GRAB_BITE'||
 hitSw.blockBehavior==='GUARD_CRUSH_UNBLOCKABLE'))
 );
-this._playTitanHitPlayerAudio(dbTitan,{isHeavy:isHeavyTitanImpact});
+this._playFoeHitPlayerAudio(dbFoe,{isHeavy:isHeavyFoeImpact});
 this.audio?.playCombatVocal?.('HERO_HIT');
-const titanHitContact=this._syncTitanStrikeApexAndContact(dbTitan,isHeavyTitanImpact?0.058:0.032
+const foeHitContact=this._syncFoeStrikeApexAndContact(dbFoe,isHeavyFoeImpact?0.058:0.032
 );
-const heroRecoilCandidates=resolveDirectionalHitReactCandidates({slashDirX:evt.incomingDirX??0,slashDirY:evt.incomingDirY??-1,isHeavy:isHeavyTitanImpact,});
+const heroRecoilCandidates=resolveDirectionalHitReactCandidates({slashDirX:evt.incomingDirX??0,slashDirY:evt.incomingDirY??-1,isHeavy:isHeavyFoeImpact,});
 playBestClip(hero,heroRecoilCandidates,{loop:false,restart:true});
-this._lastDirectionalHitReact={defender:'hero',candidates:heroRecoilCandidates,playedClip:hero?.activeAnim?.name||null,slashDirX:evt.incomingDirX??0,slashDirY:evt.incomingDirY??-1,isHeavy:isHeavyTitanImpact,};
-this.renderer.vfx.spawnBloodAndArmorHit(titanHitContact,[0,0.2,1],isHeavyTitanImpact?2:1);
-if(isHeavyTitanImpact){this.renderer.triggerContactFlash(titanHitContact);
-const slamGround=[titanHitContact[0],(hero?.position?.[1]??0)+0.03,titanHitContact[2]];
+this._lastDirectionalHitReact={defender:'hero',candidates:heroRecoilCandidates,playedClip:hero?.activeAnim?.name||null,slashDirX:evt.incomingDirX??0,slashDirY:evt.incomingDirY??-1,isHeavy:isHeavyFoeImpact,};
+this.renderer.vfx.spawnBloodAndArmorHit(foeHitContact,[0,0.2,1],isHeavyFoeImpact?2:1);
+if(isHeavyFoeImpact){this.renderer.triggerContactFlash(foeHitContact);
+const slamGround=[foeHitContact[0],(hero?.position?.[1]??0)+0.03,foeHitContact[2]];
 this._groundShockwavesTriggered+=1;
 this.renderer?.vfx?.spawnGroundShockwave?.(slamGround,{radius:1.90,color:[1.0,0.45,0.20],count:38,});
 }
@@ -3389,31 +3389,31 @@ this._seekActorClipTime(hero,(hero.activeAnim.duration||0.95)*castApex.apexFrac)
 const pFwd=this.renderer?.camera?.playerForward||[0,0,-1];
 const sPos=hero?.position||this.combatPlayerAnchor||[0,0,1.025];
 const heroCastOrigin=[sPos[0]+pFwd[0]*(isSelfSpell?0.0:0.24),(sPos[1]??0)+1.15,sPos[2]+pFwd[2]*(isSelfSpell?0.0:0.24),];
-const tid=dbTitan?.id||this.combatFSM?.titan?.id||this.currentEncounterSpec?.titanId||null;
-const tScale=dbTitan?.scale??(tid?getTitanById(tid)?.scale:1.0)??1.0;
-const tPos=titan?.position||this.combatTitanAnchor||[0,0,-1.025];
-let titanChestPos=[tPos[0],(tPos[1]??0)+1.28*tScale,tPos[2]];
-if(typeof titan?.getSocketWorldPosition==='function'){const chestPt=titan.getSocketWorldPosition('chest',STAB_SOCKETS.chest?.localOffset||[0,0.05,0.16]
+const tid=dbFoe?.id||this.combatFSM?.foe?.id||this.currentEncounterSpec?.foeId||null;
+const tScale=dbFoe?.scale??(tid?getFoeById(tid)?.scale:1.0)??1.0;
+const tPos=foe?.position||this.combatFoeAnchor||[0,0,-1.025];
+let foeChestPos=[tPos[0],(tPos[1]??0)+1.28*tScale,tPos[2]];
+if(typeof foe?.getSocketWorldPosition==='function'){const chestPt=foe.getSocketWorldPosition('chest',STAB_SOCKETS.chest?.localOffset||[0,0.05,0.16]
 );
-if(chestPt){titanChestPos=[chestPt[0],chestPt[1],chestPt[2]];
+if(chestPt){foeChestPos=[chestPt[0],chestPt[1],chestPt[2]];
 }
 }
-if(typeof this.renderer?.vfx?.spawnSpellCastEffect==='function'){this.renderer.vfx.spawnSpellCastEffect(spellId,heroCastOrigin,titanChestPos);
-}else{this.renderer?.vfx?.spawnElementalBurst?.(isSelfSpell?heroCastOrigin:titanChestPos,spellId
+if(typeof this.renderer?.vfx?.spawnSpellCastEffect==='function'){this.renderer.vfx.spawnSpellCastEffect(spellId,heroCastOrigin,foeChestPos);
+}else{this.renderer?.vfx?.spawnElementalBurst?.(isSelfSpell?heroCastOrigin:foeChestPos,spellId
 );
 }
-this.renderer?.triggerContactFlash?.(isSelfSpell?heroCastOrigin:titanChestPos);
-this._lastSpellCastVfx={spellId,heroCastOrigin,titanChestPos,wasImmune:Boolean(evt.wasImmune),shockStunTriggered:Boolean(evt.shockStunTriggered),};
+this.renderer?.triggerContactFlash?.(isSelfSpell?heroCastOrigin:foeChestPos);
+this._lastSpellCastVfx={spellId,heroCastOrigin,foeChestPos,wasImmune:Boolean(evt.wasImmune),shockStunTriggered:Boolean(evt.shockStunTriggered),};
 if(evt.wasImmune){this.audio.playSFX('parry_clang',{weaponId:wpnId});
-if(titan){playBestClip(titan,['Block_Impact_Light','Block_Impact','Parry_Deflect'],{loop:false,restart:true,});
+if(foe){playBestClip(foe,['Block_Impact_Light','Block_Impact','Parry_Deflect'],{loop:false,restart:true,});
 }
 const immuneElem=normalizeCombatElementType(evt.element||spellId);
-if(immuneElem){this.renderer?.vfx?.spawnElementalHitBurst?.(titanChestPos,immuneElem,true);
+if(immuneElem){this.renderer?.vfx?.spawnElementalHitBurst?.(foeChestPos,immuneElem,true);
 }
 this.ui?.combatHUD?.showCallout?.('IMMUNE!','silver',{subAlert:true});
-}else if(!isSelfSpell&&titan){if(evt.shockStunTriggered){titan.desiredIdleClip='Dizzy_Stun_Open';
-playBestClip(titan,['Dizzy_Stun_Open','Hit_React'],{loop:true,restart:true});
-}else{playBestClip(titan,['Hit_React','Hit_React_Light'],{loop:false,restart:true});
+}else if(!isSelfSpell&&foe){if(evt.shockStunTriggered){foe.desiredIdleClip='Dizzy_Stun_Open';
+playBestClip(foe,['Dizzy_Stun_Open','Hit_React'],{loop:true,restart:true});
+}else{playBestClip(foe,['Hit_React','Hit_React_Light'],{loop:false,restart:true});
 }
 }
 if(spellId==='shield'){const maxShd=Math.max(1,evt.maxShieldHP??this.combatFSM?.player?.maxShieldHP??1);
@@ -3444,8 +3444,8 @@ case 'GIANT_DISARM_STAGE_2':{if(evt.emittedStageCompanion)break;
 const fallbackStage=evt.type==='GIANT_DISARM_STAGE_1'?1:2;
 const wStage=evt.weaponStage||getGiantWeaponStage(fallbackStage);
 this._lastGiantWeaponStage=wStage;
-this.renderer?.setTitanWeaponStage?.(wStage);
-this._syncTitanWeaponAttachment(this.sceneActors.titan,dbTitan,fallbackStage);
+this.renderer?.setFoeWeaponStage?.(wStage);
+this._syncFoeWeaponAttachment(this.sceneActors.foe,dbFoe,fallbackStage);
 break;
 }
 case 'GIANT_DISARM_STAGE':
@@ -3454,15 +3454,15 @@ case 'GIANT_WEAPON_DISARMED':{if(evt.type==='GIANT_WEAPON_DISARMED'&&evt.emitted
 const stage=evt.newDisarmStage??1;
 const weaponStage=evt.weaponStage||getGiantWeaponStage(stage);
 this._lastGiantWeaponStage=weaponStage;
-this.renderer?.setTitanWeaponStage?.(weaponStage);
-const resolvedTitanId=dbTitan?.id||evt.titanId||this.combatFSM?.titan?.id||'';
-const isPillarGiant=resolvedTitanId==='titan_24'||evt.backupWeaponKind==='UPROOTED_PILLAR';
+this.renderer?.setFoeWeaponStage?.(weaponStage);
+const resolvedFoeId=dbFoe?.id||evt.foeId||this.combatFSM?.foe?.id||'';
+const isPillarGiant=resolvedFoeId==='titan_24'||evt.backupWeaponKind==='UPROOTED_PILLAR';
 const disarmSubText=
 stage===1
 ?(isPillarGiant?'WEAPON DISARMED! • UPROOTED PILLAR!':'WEAPON DISARMED!')
 :'WEAPON DISARMED! • BARE-HANDED RAGE!';
 this.ui?.combatHUD?.showCallout?.(disarmSubText,'gold',{subAlert:true});
-const gPos=titan?.position||this.combatTitanAnchor||[0,0,-1.375];
+const gPos=foe?.position||this.combatFoeAnchor||[0,0,-1.375];
 const disarmGround=[gPos[0],(gPos[1]??0)+0.03,gPos[2]];
 const sparkOrigin=[gPos[0],(gPos[1]??0)+1.45,gPos[2]+0.35];
 this._groundShockwavesTriggered+=1;
@@ -3473,32 +3473,32 @@ this.renderer?.triggerContactFlash?.(sparkOrigin,4.8,3.4,1.5);
 this.audio.playSFX('shield_shatter');
 const punchStrength=stage===1?0.92:1.08;
 this.renderer?.camera?.triggerImpactPunch?.({kind:'GIANT_DISARM',dirX:stage===1?-0.6:0.6,slashVector:[stage===1?-0.6:0.6,0.35],strength:punchStrength,intensity:punchStrength,});
-this._lastGiantDisarmSpectacle={titanId:resolvedTitanId,stage,subAlertText:disarmSubText,shockwaveRadius:2.1,punchStrength,};
-this._syncTitanWeaponAttachment(this.sceneActors.titan,dbTitan,stage);
+this._lastGiantDisarmSpectacle={foeId:resolvedFoeId,stage,subAlertText:disarmSubText,shockwaveRadius:2.1,punchStrength,};
+this._syncFoeWeaponAttachment(this.sceneActors.foe,dbFoe,stage);
 break;
 }
 case 'RAIDRIAR_PHASE_2_ENRAGE':
 case 'LENS_BREAK_CHOSEN':{this._syncBossEnrageAura();
-this.audio?.playCombatVocal?.('TITAN_TAUNT',{titanId:dbTitan?.id,rigClass:dbTitan?.rigClass});
+this.audio?.playCombatVocal?.('FOE_TAUNT',{foeId:dbFoe?.id,rigClass:dbFoe?.rigClass});
 break;
 }
-case 'TITAN_DEFEATED':{this._applyBossEnrageAura(0.0,null);
-const rigClass=evt.rigClass||dbTitan?.rigClass||this.combatFSM?.titan?.rig||'RIG_A_KNIGHT';
+case 'FOE_DEFEATED':{this._applyBossEnrageAura(0.0,null);
+const rigClass=evt.rigClass||dbFoe?.rigClass||this.combatFSM?.foe?.rig||'RIG_A_KNIGHT';
 const deathCandidates=evt.deathClipCandidates||resolveRigDeathCollapseCandidates(rigClass);
 const schedule=evt.shockwaveSchedule||resolveRigDeathShockwaveSchedule(rigClass);
 this.renderer?.camera?.setState?.(CAMERA_STATES.NEUTRAL_STANDOFF);
-playBestClip(titan,deathCandidates,{loop:false,speed:1.0,restart:true});
-const anchorPos=titan?.position?[...titan.position]:[...this.combatTitanAnchor];
-this._pendingDeathShockwaves=schedule.map((beat)=>({...beat,remainSec:beat.delaySec,anchorPos,titanId:evt.titanId||dbTitan?.id||this.combatFSM?.titan?.id||null,arenaRef:this.sceneActors.arena,}));
-this._lastTitanDeathCollapse={titanId:evt.titanId||dbTitan?.id||null,rigClass,candidates:[...deathCandidates],playedClip:titan?.activeAnim?.name||null,scheduledBeats:schedule.map((b)=>({delaySec:b.delaySec,kind:b.kind})),};
+playBestClip(foe,deathCandidates,{loop:false,speed:1.0,restart:true});
+const anchorPos=foe?.position?[...foe.position]:[...this.combatFoeAnchor];
+this._pendingDeathShockwaves=schedule.map((beat)=>({...beat,remainSec:beat.delaySec,anchorPos,foeId:evt.foeId||dbFoe?.id||this.combatFSM?.foe?.id||null,arenaRef:this.sceneActors.arena,}));
+this._lastFoeDeathCollapse={foeId:evt.foeId||dbFoe?.id||null,rigClass,candidates:[...deathCandidates],playedClip:foe?.activeAnim?.name||null,scheduledBeats:schedule.map((b)=>({delaySec:b.delaySec,kind:b.kind})),};
 break;
 }
 case 'BATTLE_VICTORY':{this._applyBossEnrageAura(0.0,null);
 this._flushPendingGearTransfer({immediate:true});
-if(!this._lastTitanDeathCollapse||this._lastTitanDeathCollapse.titanId!==(dbTitan?.id||this.combatFSM?.titan?.id||null)){const rigClass=dbTitan?.rigClass||this.combatFSM?.titan?.rig||'RIG_A_KNIGHT';
+if(!this._lastFoeDeathCollapse||this._lastFoeDeathCollapse.foeId!==(dbFoe?.id||this.combatFSM?.foe?.id||null)){const rigClass=dbFoe?.rigClass||this.combatFSM?.foe?.rig||'RIG_A_KNIGHT';
 const deathCandidates=evt.deathClipCandidates||resolveRigDeathCollapseCandidates(rigClass);
 this.renderer?.camera?.setState?.(CAMERA_STATES.NEUTRAL_STANDOFF);
-playBestClip(titan,deathCandidates,{loop:false,speed:1.0,restart:true});
+playBestClip(foe,deathCandidates,{loop:false,speed:1.0,restart:true});
 }
 const isCampaignExplorationVictory=
 !this.mpMatch&&
@@ -3514,7 +3514,7 @@ break;
 case 'PROLOGUE_DARK_KNIGHT_ENRAGE':{this._applyBossEnrageAura(1.0,'RAGE_CRIMSON');
 break;
 }
-case 'PROLOGUE_DISARM_CLIMAX':{const disarmContact=this._syncTitanStrikeApexAndContact(dbTitan,0.35);
+case 'PROLOGUE_DISARM_CLIMAX':{const disarmContact=this._syncFoeStrikeApexAndContact(dbFoe,0.35);
 playBestClip(hero,['Cutscene_Disarmed_Stumble_Kneel','Shield_Break_Stagger','Hit_React_Heavy','Hit_React'],{loop:false,restart:true});
 this._lastShieldDamageRatio=0.0;
 this.renderer?.setShieldDamageRatio?.('hero',0.0);
@@ -3547,12 +3547,12 @@ default:
 break;
 }
 }
-_triggerPrologueDarkKnightEnrage(dbTitan=null){if(this._prologueEnrageTriggered)return false;
+_triggerPrologueDarkKnightEnrage(dbFoe=null){if(this._prologueEnrageTriggered)return false;
 this._prologueEnrageTriggered=true;
 this._prewarmCutsceneMedia('SCENE_01B_BOARDING',{musicTrackId:'track_02'});
 this._applyBossEnrageAura(1.0,'RAGE_CRIMSON');
-const titan=this.sceneActors.titan;
-const tPos=titan?.position||this.combatTitanAnchor||[0,0,-1.25];
+const foe=this.sceneActors.foe;
+const tPos=foe?.position||this.combatFoeAnchor||[0,0,-1.25];
 const roarGround=[tPos[0],(tPos[1]??0)+0.03,tPos[2]];
 this._groundShockwavesTriggered+=1;
 this.renderer?.vfx?.spawnGroundShockwave?.(roarGround,{radius:2.35,color:[1.0,0.18,0.22],count:48});
@@ -3560,7 +3560,7 @@ this.renderer?.vfx?.spawnElementalBurst?.([tPos[0],(tPos[1]??0)+1.28,tPos[2]],'d
 this.renderer?.triggerContactFlash?.([tPos[0],(tPos[1]??0)+1.28,tPos[2]]);
 this.renderer?.camera?.triggerImpactPunch?.({kind:'PROLOGUE_ENRAGE_ROAR',slashVector:[0,-1],dirX:0,strength:0.92,intensity:0.92});
 this.gamepad?.triggerRumble?.('COMBO_FINISHER',1.15);
-this.audio?.playCombatVocal?.('TITAN_ENRAGE',{titanId:dbTitan?.id||'titan_17',rigClass:dbTitan?.rigClass||'RIG_A_KNIGHT',forceTaunt:true,bypassCooldown:true});
+this.audio?.playCombatVocal?.('FOE_ENRAGE',{foeId:dbFoe?.id||'titan_17',rigClass:dbFoe?.rigClass||'RIG_A_KNIGHT',forceTaunt:true,bypassCooldown:true});
 this.audio?.playSFX?.('titan_swing_colossus',{pitchScale:0.92});
 const banner='THE REEVE IS ROUSED — UNSTOPPABLE FURY!';
 this._lastPrologueEnrageBanner=banner;
@@ -3572,15 +3572,15 @@ _handlePrologueCounterComplete(){this._prologueDisarmPendingSec=0;
 this._prologueEnrageTriggered=false;
 this._applyBossEnrageAura(0.0,null);
 this.combatFSM=null;
-this.renderer?.setTitanBladeGlint?.(false);
-this.renderer?.camera?.setTitanWindupHint?.(null);
+this.renderer?.setFoeBladeGlint?.(false);
+this.renderer?.camera?.setFoeWindupHint?.(null);
 const res=completePrologueNormal(this.slot,this._getWorldEnchantmentTiers());
 this._notifyAchievements(res.unlockedAchievements);
 this._persist();
-this._prewarmedPrologueTitan=null;
+this._prewarmedPrologueFoe=null;
 this._prologueThroneObserver=null;
-if(this.ui){if(this.sceneActors.titan){this.renderer.removeInstance(this.sceneActors.titan);
-this.sceneActors.titan=null;
+if(this.ui){if(this.sceneActors.foe){this.renderer.removeInstance(this.sceneActors.foe);
+this.sceneActors.foe=null;
 }
 const hasBrowserCinemaVideo=Boolean(this.ui?.cutscenePlayer&&this.renderer?.useThreePipeline&&!this.renderer?.headlessThree);
 if(!hasBrowserCinemaVideo){const execHeroPos=[-0.26,0,0.25];
@@ -3590,9 +3590,9 @@ const heroTask=this.sceneActors.hero
 this.sceneActors.hero.setTransform(execHeroPos,Quat.setAxisAngle(Quat.create(),[0,1,0],sYaw),1.0);
 })
 :this.spawnEquippedKnight(execHeroPos,PROLOGUE_LOADOUT,execRaidPos);
-const raidTask=this.spawnTitanActor('titan_07',execRaidPos,0,execHeroPos);
+const raidTask=this.spawnFoeActor('titan_07',execRaidPos,0,execHeroPos);
 Promise.all([heroTask,raidTask]).then(()=>{if(this.phase==='CUTSCENE'){playBestClip(this.sceneActors.hero,['Cutscene_Impaled_Collapse','Hit_React','Death_Collapse'],{loop:false});
-playBestClip(this.sceneActors.titan,['Cutscene_Execute_Impale','Slash_U2D','Intro_Taunt'],{loop:false});
+playBestClip(this.sceneActors.foe,['Cutscene_Execute_Impale','Slash_U2D','Intro_Taunt'],{loop:false});
 }
 });
 }
@@ -3609,23 +3609,23 @@ const vowEnc=n1.encounter
 ?computeNodeEncounterSpec('NODE_01',this.slot,{playerMaxHP:vowTotals.maxHP,playerBaseSlashDmg:vowTotals.rawPhysicalDamage,phase:1,})
 :null;
 await Promise.all([
-this._prefetchUrlsParallel([n1.modelPath,...this._collectKnightLoadoutPaths(eq),...(vowEnc?this._collectTitanLoadoutPaths(vowEnc.titanId):[]),]),
+this._prefetchUrlsParallel([n1.modelPath,...this._collectKnightLoadoutPaths(eq),...(vowEnc?this._collectFoeLoadoutPaths(vowEnc.foeId):[]),]),
 this._prewarmCutsceneMedia('SCENE_02_FIRST_EBB',{musicTrackId:'track_05'}),
 ]);
-if(this._enterNodeSeq===vowStageSeq&&this.phase==='MODAL'){this._prewarmedPrologueTitan=null;
+if(this._enterNodeSeq===vowStageSeq&&this.phase==='MODAL'){this._prewarmedPrologueFoe=null;
 this._prologueThroneObserver=null;
 this.renderer.clearScene();
 this.renderer.setZoneByNode('NODE_01');
 this._syncBloodlineAtmosphere('NODE_01');
 const pPos=n1.encounter?.playerCombatPos||[0,0,1.8];
-const tPos=n1.encounter?.titanSpawnPos||[0,0,-2.2];
+const tPos=n1.encounter?.foeSpawnPos||[0,0,-2.2];
 const arenaAsset=await this._safeLoadGLB(n1.modelPath);
 if(this._enterNodeSeq!==vowStageSeq)return;
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 await this.spawnEquippedKnight(pPos,eq,tPos);
 if(this._enterNodeSeq!==vowStageSeq)return;
 this.currentEncounterSpec=vowEnc;
-if(vowEnc){await this.spawnTitanActor(vowEnc.titanId,tPos,0,pPos);
+if(vowEnc){await this.spawnFoeActor(vowEnc.foeId,tPos,0,pPos);
 if(this._enterNodeSeq!==vowStageSeq)return;
 }
 await this._spawnNodeWorldProps(n1,vowStageSeq);
@@ -3693,16 +3693,16 @@ this.audio?.setCombatMixState?.(false,0.22);
 this.audio?.setAmbienceZone?.('astral_hall',{fadeSec:0.25});
 this.audio?.stopMusic?.(0.25);
 this.audio?.startSceneMaster?.('SCENE_08B_THE_ROOT',{offsetSec:0,playbackRate:1,fadeInSec:0.22});
-await this.spawnTitanActor('titan_08',CASTLE_NODES.NODE_18.encounter.titanSpawnPos,0,CASTLE_NODES.NODE_18.encounter.playerCombatPos
+await this.spawnFoeActor('titan_08',CASTLE_NODES.NODE_18.encounter.foeSpawnPos,0,CASTLE_NODES.NODE_18.encounter.playerCombatPos
 );
 this.playCutscene(CUTSCENES.SCENE_08B_THE_ROOT,()=>{this.engageCurrentEncounter({skipIntro:true,preserveAllState:true});
 });
 return;
 }
 this.slot.currentHP=Math.max(1,this.combatFSM?.player.hp??this.slot.currentHP);
-const xpCalc=computeBattleVictoryXP({titanLevel:this.currentEncounterSpec?.level??1,battleDurationSec:this.combatFSM?.battleTimeSec??20,overkillHits:this.combatFSM?.metrics.overkillHits??0,maxComboTierReached:this.combatFSM?.comboTracker.maxComboTierReached??0,shieldHPEnd:this.combatFSM?.player.shieldHP??19,maxShieldHP:this.combatFSM?.player.maxShieldHP??19,supersUsed:this.combatFSM?.metrics.supersUsed??0,spellsCast:this.combatFSM?.metrics.magicsUsed??0,xpBonusMultiplier:fsmRewards.xpGearMultiplier??1.0,});
+const xpCalc=computeBattleVictoryXP({foeLevel:this.currentEncounterSpec?.level??1,battleDurationSec:this.combatFSM?.battleTimeSec??20,overkillHits:this.combatFSM?.metrics.overkillHits??0,maxComboTierReached:this.combatFSM?.comboTracker.maxComboTierReached??0,shieldHPEnd:this.combatFSM?.player.shieldHP??19,maxShieldHP:this.combatFSM?.player.maxShieldHP??19,supersUsed:this.combatFSM?.metrics.supersUsed??0,spellsCast:this.combatFSM?.metrics.magicsUsed??0,xpBonusMultiplier:fsmRewards.xpGearMultiplier??1.0,});
 const dist=distributeBattleXPToLoadout(this.slot,xpCalc.totalXP);
-const baseGoldEarned=computeBattleGoldDrop({titanLevel:this.currentEncounterSpec?.level??1,overkillHits:this.combatFSM?.metrics.overkillHits??0,bloodline:this.slot.bloodline,ngPlusCycle:this.slot.ngPlusCycle,goldPlusBonus:computePlayerTotals(this.slot).enchantments.goldBonus,});
+const baseGoldEarned=computeBattleGoldDrop({foeLevel:this.currentEncounterSpec?.level??1,overkillHits:this.combatFSM?.metrics.overkillHits??0,bloodline:this.slot.bloodline,ngPlusCycle:this.slot.ngPlusCycle,goldPlusBonus:computePlayerTotals(this.slot).enchantments.goldBonus,});
 const duelReport=this.combatFSM
 ?this.combatFSM.getDuelPerformanceReport({baseGold:baseGoldEarned})
 :computeDuelPerformanceReport({baseGold:baseGoldEarned});
@@ -3729,7 +3729,7 @@ if(this.ui){this.ui.showScreen(UI_SCREENS.VICTORY,screenData);
 }
 }
 _handleBattleDefeat(defeatEvt={}){const nodeId=this.slot.currentNodeId;
-if(this.mpMatch){const roundRes=this._resolveMultiplayerRoundOutcome('titan');
+if(this.mpMatch){const roundRes=this._resolveMultiplayerRoundOutcome('foe');
 this._enterMultiplayerLobbyAfterRound(roundRes);
 return;
 }
@@ -3752,8 +3752,8 @@ async continueAfterVictoryModal(){this._pendingVictoryModal=null;
 this._flushPendingGearTransfer({immediate:true});
 const nodeId=this.slot.currentNodeId;
 this.currentEncounterSpec=null;
-if(this.sceneActors.titan){this.renderer.removeInstance(this.sceneActors.titan);
-this.sceneActors.titan=null;
+if(this.sceneActors.foe){this.renderer.removeInstance(this.sceneActors.foe);
+this.sceneActors.foe=null;
 }
 if(nodeId==='NODE_11'){const endB=completeGodKingVictory(this.slot,this._getWorldEnchantmentTiers());
 this._recordEndingUnlocked('ENDING_BREAK');
@@ -4028,7 +4028,7 @@ async _launchNextSurvivorWave(){if(!this.survivorSession)return;
 const navSeq=++this._enterNodeSeq;
 this._transitionLock=true;
 try{const waveSpec=this.survivorSession.getCurrentWaveSpec();
-await this._prefetchUrlsParallel([CASTLE_NODES.ARENA_COLISEUM.modelPath,...this._collectKnightLoadoutPaths(null),...this._collectTitanLoadoutPaths(waveSpec.titanId),]);
+await this._prefetchUrlsParallel([CASTLE_NODES.ARENA_COLISEUM.modelPath,...this._collectKnightLoadoutPaths(null),...this._collectFoeLoadoutPaths(waveSpec.foeId),]);
 if(this._enterNodeSeq!==navSeq||!this.survivorSession)return;
 this.slot.currentNodeId='ARENA_COLISEUM';
 this._syncWeaponTrailElement(null);
@@ -4038,22 +4038,22 @@ this._syncBloodlineAtmosphere('ARENA_COLISEUM');
 const arenaAsset=await this._safeLoadGLB(CASTLE_NODES.ARENA_COLISEUM.modelPath);
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 await this.spawnEquippedKnight([0,0,1.8],null,[0,0,-2.2]);
-await this.spawnTitanActor(waveSpec.titanId,[0,0,-2.2],0,[0,0,1.8]);
+await this.spawnFoeActor(waveSpec.foeId,[0,0,-2.2],0,[0,0,1.8]);
 this.renderer.evictUnusedAssets?.();
 const survivorWaveRate=Math.min(1.36,+(1.04+0.014*Math.max(0,(waveSpec.wave??1)-1)).toFixed(3)
 );
-this.currentEncounterSpec={nodeId:'ARENA_COLISEUM',titanId:waveSpec.titanId,level:waveSpec.level,maxHP:waveSpec.maxHP,slashDamage:waveSpec.slashDamage,shieldDrain:2,animRate:survivorWaveRate,isBoss:waveSpec.isMilestoneBoss,magicAndElementalImmune:false,};
+this.currentEncounterSpec={nodeId:'ARENA_COLISEUM',foeId:waveSpec.foeId,level:waveSpec.level,maxHP:waveSpec.maxHP,slashDamage:waveSpec.slashDamage,shieldDrain:2,animRate:survivorWaveRate,isBoss:waveSpec.isMilestoneBoss,magicAndElementalImmune:false,};
 await this.engageCurrentEncounter({skipIntro:true});
 }finally{if(this._enterNodeSeq===navSeq){this._transitionLock=false;
 }
 }
 }
-async startMultiplayerMode({autoStartRoundAsTitan=false}={}){this.survivorSession=null;
+async startMultiplayerMode({autoStartRoundAsFoe=false}={}){this.survivorSession=null;
 syncSaveSlotState(this.slot);
-this.mpMatch=new MultiplayerArenaMatch(this.slot,{playerRole:'titan'});
+this.mpMatch=new MultiplayerArenaMatch(this.slot,{playerRole:'foe'});
 this.mpUnlockedTiers=new Set([1]);
 this.mpLobbyCountdownSec=0;
-if(autoStartRoundAsTitan){await this._launchMultiplayerRound();
+if(autoStartRoundAsFoe){await this._launchMultiplayerRound();
 return;
 }
 this.mpLobbyCountdownSec=15.0;
@@ -4061,7 +4061,7 @@ this.phase='ARENA_PVP';
 this._syncMultiplayerLobbyHUD();
 }
 async _enterMultiplayerLobbyAfterRound(roundRes){this.combatFSM=null;
-this.arenaTitanCtrl=null;
+this.arenaFoeCtrl=null;
 if(!this.mpMatch||roundRes?.matchOver){this.mpLobbyCountdownSec=0;
 await this.enterTitleScreen({skipSplash:true});
 return;
@@ -4071,17 +4071,17 @@ this.phase='ARENA_PVP';
 this._syncMultiplayerLobbyHUD();
 }
 _syncMultiplayerLobbyHUD(){if(!this.ui||!this.mpMatch)return;
-const activeSpec=this.mpMatch.getActivePlayableTitanSpec();
-const roleUpper=this.mpMatch.playerRole==='knight'?'KNIGHT':'TITAN';
+const activeSpec=this.mpMatch.getActivePlayableFoeSpec();
+const roleUpper=this.mpMatch.playerRole==='knight'?'KNIGHT':'FOE';
 const arenaGold=this.mpMatch.playerRole==='knight'
 ?this.mpMatch.knightGold
-:this.mpMatch.titanGold;
-this.ui.showScreen(UI_SCREENS.ARENA_PVP,{subMode:'MP_LOBBY',roundNumber:this.mpMatch.round,playerRole:roleUpper,knightWins:this.mpMatch.knightWins,titanWins:this.mpMatch.titanWins,lobbyCountdownSec:Math.max(0,Math.ceil(this.mpLobbyCountdownSec||15)),arenaGold,playableTitans:MP_PLAYABLE_TITANS.map((t)=>{const isUnlocked=this.mpMatch.unlockedTitanIds.has(t.titanId)||t.unlockGold===0;
-return{id:t.titanId,titanId:t.titanId,tier:t.tier,rig:t.rig,archetype:t.archetype,shortName:t.name,name:`${t.name} (Tier ${t.tier})`,cost:isUnlocked?0:t.unlockGold,unlocked:isUnlocked,};
-}),selectedTitanId:activeSpec.titanId,});
+:this.mpMatch.foeGold;
+this.ui.showScreen(UI_SCREENS.ARENA_PVP,{subMode:'MP_LOBBY',roundNumber:this.mpMatch.round,playerRole:roleUpper,knightWins:this.mpMatch.knightWins,foeWins:this.mpMatch.foeWins,lobbyCountdownSec:Math.max(0,Math.ceil(this.mpLobbyCountdownSec||15)),arenaGold,playableFoes:MP_PLAYABLE_FOES.map((t)=>{const isUnlocked=this.mpMatch.unlockedFoeIds.has(t.foeId)||t.unlockGold===0;
+return{id:t.foeId,foeId:t.foeId,tier:t.tier,rig:t.rig,archetype:t.archetype,shortName:t.name,name:`${t.name} (Tier ${t.tier})`,cost:isUnlocked?0:t.unlockGold,unlocked:isUnlocked,};
+}),selectedFoeId:activeSpec.foeId,});
 }
 _resolveMultiplayerRoundOutcome(winnerRole){if(!this.mpMatch)return null;
-const playerRole=this.mpMatch.playerRole==='knight'?'knight':'titan';
+const playerRole=this.mpMatch.playerRole==='knight'?'knight':'foe';
 const roundRes=this.mpMatch.recordRoundResult(winnerRole);
 const R=Math.max(1,Number(roundRes.roundResolved||this.mpMatch.round||1));
 const playerWonRound=roundRes.winnerRole===playerRole;
@@ -4106,75 +4106,75 @@ getLastArenaPvpRoundResult(){return this._lastArenaPvpRoundResult;
 }
 getArenaAiTelemetry(){return{...this._arenaAiTelemetry};
 }
-commandPlayableTitanSlash(dir8){if(this.phase!=='ARENA_PVP'||
-this.mpMatch?.playerRole!=='titan'||
-!this.arenaTitanCtrl||
+commandPlayableFoeSlash(dir8){if(this.phase!=='ARENA_PVP'||
+this.mpMatch?.playerRole!=='foe'||
+!this.arenaFoeCtrl||
 !this.combatFSM
 ){return null;
 }
 if(this.combatFSM.state!==DUEL_STATES.NEUTRAL_STANDOFF&&
-this.combatFSM.state!==DUEL_STATES.TITAN_GUARD_DEFLECT
+this.combatFSM.state!==DUEL_STATES.FOE_GUARD_DEFLECT
 ){return null;
 }
-const sw=this.arenaTitanCtrl.commandSwipeAttack(dir8);
+const sw=this.arenaFoeCtrl.commandSwipeAttack(dir8);
 if(!sw)return null;
-this.combatFSM.startTitanChain([sw]);
-this._lastPlayableTitanAction={kind:sw.isChop?'HEAVY_CHOP':'LIGHT_SLASH',dir:dir8&7,speedPowerSlider:this.arenaTitanCtrl.speedPowerSlider,damageMultiplier:sw.damageMultiplier,blockBehavior:sw.blockBehavior,swing:sw,};
-this._syncArenaTitanHUD();
+this.combatFSM.startFoeChain([sw]);
+this._lastPlayableFoeAction={kind:sw.isChop?'HEAVY_CHOP':'LIGHT_SLASH',dir:dir8&7,speedPowerSlider:this.arenaFoeCtrl.speedPowerSlider,damageMultiplier:sw.damageMultiplier,blockBehavior:sw.blockBehavior,swing:sw,};
+this._syncArenaFoeHUD();
 return sw;
 }
-commandPlayableTitanDefense(kind='GUARD',side='BACK'){if(this.phase!=='ARENA_PVP'||
-this.mpMatch?.playerRole!=='titan'||
-!this.arenaTitanCtrl||
+commandPlayableFoeDefense(kind='GUARD',side='BACK'){if(this.phase!=='ARENA_PVP'||
+this.mpMatch?.playerRole!=='foe'||
+!this.arenaFoeCtrl||
 !this.combatFSM
 ){return null;
 }
 if(this.combatFSM.state!==DUEL_STATES.NEUTRAL_STANDOFF&&
-this.combatFSM.state!==DUEL_STATES.TITAN_GUARD_DEFLECT
+this.combatFSM.state!==DUEL_STATES.FOE_GUARD_DEFLECT
 ){return null;
 }
 const normKind=String(kind||'GUARD').trim().toUpperCase();
-this.arenaTitanCtrl.remainingPips=this.arenaTitanCtrl.maxPips;
-this.arenaTitanCtrl.timeSinceLastSwingSec=0;
-this.arenaTitanCtrl.idleExhaustionRemainingSec=4.0;
+this.arenaFoeCtrl.remainingPips=this.arenaFoeCtrl.maxPips;
+this.arenaFoeCtrl.timeSinceLastSwingSec=0;
+this.arenaFoeCtrl.idleExhaustionRemainingSec=4.0;
 if(normKind==='EVADE'||normKind==='DODGE'||normKind==='STEPBACK'){const durationSec=0.42;
 this.combatFSM.activeChain=[];
 this.combatFSM.chainIndex=0;
 this.combatFSM.currentSwing=null;
-this.combatFSM._enterState(DUEL_STATES.TITAN_STEPBACK,durationSec);
-if(this.sceneActors.titan){playBestClip(this.sceneActors.titan,['Dodge_Stepback','Stepback','Idle_Combat'],{loop:false,speed:1.05,restart:true,});
+this.combatFSM._enterState(DUEL_STATES.FOE_STEPBACK,durationSec);
+if(this.sceneActors.foe){playBestClip(this.sceneActors.foe,['Dodge_Stepback','Stepback','Idle_Combat'],{loop:false,speed:1.05,restart:true,});
 }
 const action={kind:'EVADE',side:String(side||'BACK').toUpperCase(),durationSec,};
-this._lastPlayableTitanAction=action;
-this._syncArenaTitanHUD();
+this._lastPlayableFoeAction=action;
+this._syncArenaFoeHUD();
 return action;
 }
 const durationSec=0.55;
 this.combatFSM.activeChain=[];
 this.combatFSM.chainIndex=0;
 this.combatFSM.currentSwing=null;
-this.combatFSM._enterState(DUEL_STATES.TITAN_GUARD_DEFLECT,durationSec);
-if(this.sceneActors.titan){playBestClip(this.sceneActors.titan,['Block_Idle','Parry_Deflect','Idle_Combat'],{loop:false,speed:1.0,restart:true,});
+this.combatFSM._enterState(DUEL_STATES.FOE_GUARD_DEFLECT,durationSec);
+if(this.sceneActors.foe){playBestClip(this.sceneActors.foe,['Block_Idle','Parry_Deflect','Idle_Combat'],{loop:false,speed:1.0,restart:true,});
 }
 const action={kind:'GUARD',side:'CENTER',durationSec,};
-this._lastPlayableTitanAction=action;
-this._syncArenaTitanHUD();
+this._lastPlayableFoeAction=action;
+this._syncArenaFoeHUD();
 return action;
 }
-triggerPlayableTitanFurySpecial({source='BUTTON'}={}){if(!this.arenaTitanCtrl||!this.combatFSM)return null;
-const tier=Math.max(0,Math.min(3,this.arenaTitanCtrl.furyTier??0));
+triggerPlayableFoeFurySpecial({source='BUTTON'}={}){if(!this.arenaFoeCtrl||!this.combatFSM)return null;
+const tier=Math.max(0,Math.min(3,this.arenaFoeCtrl.furyTier??0));
 if(tier<1)return null;
-if(this.arenaTitanCtrl.remainingPips<=0){this.arenaTitanCtrl.remainingPips=1;
+if(this.arenaFoeCtrl.remainingPips<=0){this.arenaFoeCtrl.remainingPips=1;
 }
-const baseSwings=this.arenaTitanCtrl.activateFuryChain();
+const baseSwings=this.arenaFoeCtrl.activateFuryChain();
 if(!baseSwings||baseSwings.length===0)return null;
 this.combatInput.superReady=false;
-const tierSpec=this.arenaTitanCtrl.tierSpec||{};
+const tierSpec=this.arenaFoeCtrl.tierSpec||{};
 const speedScalar=tierSpec.speedScalar||1.0;
 const elem=tierSpec.chopElement||null;
 const elemBonus=tierSpec.chopElemBonus||0;
-const titanActor=this.sceneActors.titan;
-const tPos=titanActor?.position||this.combatTitanAnchor||[0,0,-1.2];
+const foeActor=this.sceneActors.foe;
+const tPos=foeActor?.position||this.combatFoeAnchor||[0,0,-1.2];
 const tGround=[tPos[0],(tPos[1]??0)+0.03,tPos[2]];
 const tSparkPos=[tPos[0],(tPos[1]??0)+1.35,tPos[2]+0.35];
 let specialName='Fury Guard-Crush Bash';
@@ -4206,7 +4206,7 @@ speedMultiplier=1.22;
 punchStrength=1.18;
 swings=[{moveName:'Spring Tide Cataclysm Cleave 1',attackCategory:'WEAPON_HEAVY',trajectory:'R -> L',windupDurationSec:0.54 / speedScalar,scratchable:false,parryable:false,blockBehavior:'BLOCKABLE',shieldDrainPoints:3,validDodges:['RIGHT'],damageMultiplier:1.35,bonusElement:elem||'drain',bonusElementDamage:Math.max(15,elemBonus),triggersBreakOnDefense:{parry:false,dodge:false,block:false},isFinalChainPip:false,},{moveName:'Spring Tide Cataclysm Bash 2',attackCategory:'SHIELD_BASH',trajectory:'Center',windupDurationSec:0.64 / speedScalar,scratchable:false,parryable:false,blockBehavior:'GUARD_CRUSH_UNBLOCKABLE',shieldDrainPoints:3,validDodges:['LEFT','RIGHT'],damageMultiplier:1.45,bonusElement:elem||'drain',bonusElementDamage:Math.max(15,elemBonus),triggersBreakOnDefense:{parry:false,dodge:false,block:false},isFinalChainPip:false,},{moveName:'Spring Tide Cataclysm Overhead Slam',attackCategory:'WEAPON_HEAVY',isChop:true,isHeavyOvercommit:true,trajectory:'Up -> Down',windupDurationSec:0.82 / speedScalar,scratchable:false,parryable:false,blockBehavior:'GUARD_CRUSH_UNBLOCKABLE',shieldDrainPoints:4,validDodges:['LEFT','RIGHT'],damageMultiplier:1.85,bonusElement:elem||'drain',bonusElementDamage:Math.max(22,elemBonus),triggersBreakOnDefense:{parry:false,dodge:true,block:false},isFinalChainPip:true,},];
 }
-this._pvpTitanTrailRemainSec=Math.max(this._pvpTitanTrailRemainSec,1.45);
+this._pvpFoeTrailRemainSec=Math.max(this._pvpFoeTrailRemainSec,1.45);
 this._groundShockwavesTriggered+=1;
 this.renderer?.vfx?.spawnGroundShockwave?.(tGround,{radius:shockwaveRadius,color:shockwaveColor,count:shockwaveCount,duration:tier>=3?0.52:0.40,});
 this.renderer?.vfx?.spawnParrySparks?.(tSparkPos,[0,0.65,0.75],tier*20);
@@ -4214,52 +4214,52 @@ if(tier>=3){this.renderer?.vfx?.spawnElementalBurst?.(tSparkPos,'drain');
 this.renderer?.triggerContactFlash?.(tSparkPos,4.8,1.1,1.4);
 }
 this.audio?.playSFX?.('super_burst');
-this.renderer?.camera?.triggerImpactPunch?.({kind:`TITAN_FURY_T${tier}`,dirX:0,slashVector:[0,-1],strength:punchStrength,intensity:punchStrength,});
-this.combatFSM.startTitanChain(swings);
-if(tier===2&&titanActor){titanActor.animSpeed=Math.max(titanActor.animSpeed||1.0,1.30);
+this.renderer?.camera?.triggerImpactPunch?.({kind:`FOE_FURY_T${tier}`,dirX:0,slashVector:[0,-1],strength:punchStrength,intensity:punchStrength,});
+this.combatFSM.startFoeChain(swings);
+if(tier===2&&foeActor){foeActor.animSpeed=Math.max(foeActor.animSpeed||1.0,1.30);
 }
-const baseSlashDmg=Number(this.combatFSM.titan?.slashDamage||65);
+const baseSlashDmg=Number(this.combatFSM.foe?.slashDamage||65);
 const totalDamageMultiplier=+swings
 .reduce((acc,sw)=>acc+Number(sw.damageMultiplier||1.0),0)
 .toFixed(4);
 const totalElemBonus=swings.reduce((acc,sw)=>acc+Number(sw.bonusElementDamage||0),0
 );
 const estimatedRawDamage=Math.round(baseSlashDmg*totalDamageMultiplier+totalElemBonus);
-const summary={tier,source,specialName,titanId:tierSpec.id||this.combatFSM.titan?.id||null,swingCount:swings.length,totalDamageMultiplier,estimatedRawDamage,shockwaveRadius,speedMultiplier,punchStrength,};
-this._lastTitanFurySpecial=summary;
-this._syncArenaTitanHUD();
+const summary={tier,source,specialName,foeId:tierSpec.id||this.combatFSM.foe?.id||null,swingCount:swings.length,totalDamageMultiplier,estimatedRawDamage,shockwaveRadius,speedMultiplier,punchStrength,};
+this._lastFoeFurySpecial=summary;
+this._syncArenaFoeHUD();
 return summary;
 }
 async _launchMultiplayerRound(){if(!this.mpMatch)return;
 this._transitionLock=true;
 try{this.mpLobbyCountdownSec=0;
-const titanTierSpec=this.mpMatch.getActivePlayableTitanSpec();
-await this._prefetchUrlsParallel([CASTLE_NODES.ARENA_COLISEUM.modelPath,...this._collectKnightLoadoutPaths(null),...this._collectTitanLoadoutPaths(titanTierSpec.titanId),]);
+const foeTierSpec=this.mpMatch.getActivePlayableFoeSpec();
+await this._prefetchUrlsParallel([CASTLE_NODES.ARENA_COLISEUM.modelPath,...this._collectKnightLoadoutPaths(null),...this._collectFoeLoadoutPaths(foeTierSpec.foeId),]);
 this.slot.currentNodeId='ARENA_COLISEUM';
 this.combatFSM=null;
-this.arenaTitanCtrl=null;
+this.arenaFoeCtrl=null;
 this.sceneActors.arena=null;
 this.sceneActors.hero=null;
-this.sceneActors.titan=null;
+this.sceneActors.foe=null;
 this._syncWeaponTrailElement(null);
 this.renderer.clearScene();
 this.renderer.setZoneByNode('ARENA_COLISEUM');
 this._syncBloodlineAtmosphere('ARENA_COLISEUM');
 const arenaAsset=await this._safeLoadGLB(CASTLE_NODES.ARENA_COLISEUM.modelPath);
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
-const titanSpec=getTitanById(titanTierSpec.titanId)||getTitanById('titan_01');
-const rigClass=titanSpec?.rigClass||titanTierSpec.rig||'RIG_A_KNIGHT';
+const foeSpec=getFoeById(foeTierSpec.foeId)||getFoeById('titan_01');
+const rigClass=foeSpec?.rigClass||foeTierSpec.rig||'RIG_A_KNIGHT';
 const standoff=resolveCombatStandoffPositions('ARENA_COLISEUM',rigClass);
-await this.spawnEquippedKnight(standoff.playerPos,null,standoff.titanPos);
-await this.spawnTitanActor(titanTierSpec.titanId,standoff.titanPos,0,standoff.playerPos);
+await this.spawnEquippedKnight(standoff.playerPos,null,standoff.foePos);
+await this.spawnFoeActor(foeTierSpec.foeId,standoff.foePos,0,standoff.playerPos);
 this.renderer.evictUnusedAssets?.();
-const isTitanRole=this.mpMatch.playerRole==='titan';
-this.renderer.camera.setCombatAnchors(standoff.playerPos,standoff.titanPos,{rigClass,titanScale:titanSpec?.scale||1.0,isTitanPvp:isTitanRole,});
-this.currentEncounterSpec={nodeId:'ARENA_COLISEUM',titanId:titanTierSpec.titanId,level:12+this.mpMatch.round*6,maxHP:1400+titanTierSpec.tier*350,slashDamage:45+titanTierSpec.attackBonus,elementalType:titanTierSpec.chopElement||null,elementalDamage:titanTierSpec.chopElemBonus||0,shieldDrain:2,animRate:titanTierSpec.speedScalar,isBoss:true,magicAndElementalImmune:false,};
+const isFoeRole=this.mpMatch.playerRole==='foe';
+this.renderer.camera.setCombatAnchors(standoff.playerPos,standoff.foePos,{rigClass,foeScale:foeSpec?.scale||1.0,isFoePvp:isFoeRole,});
+this.currentEncounterSpec={nodeId:'ARENA_COLISEUM',foeId:foeTierSpec.foeId,level:12+this.mpMatch.round*6,maxHP:1400+foeTierSpec.tier*350,slashDamage:45+foeTierSpec.attackBonus,elementalType:foeTierSpec.chopElement||null,elementalDamage:foeTierSpec.chopElemBonus||0,shieldDrain:2,animRate:foeTierSpec.speedScalar,isBoss:true,magicAndElementalImmune:false,};
 this.aiKnightCooldownSec=0.55;
 this.aiKnightMagicCooldownSec=1.15;
 this._arenaAiTelemetry={parriesAttempted:0,dodgesAttempted:0,blocksAttempted:0,magicCasts:0,comboHitsAttempted:0,guardProbesDeflected:0,};
-this._lastPlayableTitanAction=null;
+this._lastPlayableFoeAction=null;
 await this.engageCurrentEncounter({skipIntro:true});
 }finally{this._transitionLock=false;
 }
@@ -4356,21 +4356,21 @@ const vowEnc=n1.encounter
 ?computeNodeEncounterSpec('NODE_01',this.slot,{playerMaxHP:vowTotals.maxHP,playerBaseSlashDmg:vowTotals.rawPhysicalDamage,phase:1,})
 :null;
 await Promise.all([
-this._prefetchUrlsParallel([n1.modelPath,...this._collectKnightLoadoutPaths(eq),...(vowEnc?this._collectTitanLoadoutPaths(vowEnc.titanId):[]),]),
+this._prefetchUrlsParallel([n1.modelPath,...this._collectKnightLoadoutPaths(eq),...(vowEnc?this._collectFoeLoadoutPaths(vowEnc.foeId):[]),]),
 this._prewarmCutsceneMedia('SCENE_02_FIRST_EBB',{musicTrackId:'track_05'}),
 ]);
-this._prewarmedPrologueTitan=null;
+this._prewarmedPrologueFoe=null;
 this._prologueThroneObserver=null;
 this.renderer.clearScene();
 this.renderer.setZoneByNode('NODE_01');
 this._syncBloodlineAtmosphere('NODE_01');
 const pPos=n1.encounter?.playerCombatPos||[0,0,1.8];
-const tPos=n1.encounter?.titanSpawnPos||[0,0,-2.2];
+const tPos=n1.encounter?.foeSpawnPos||[0,0,-2.2];
 const arenaAsset=await this._safeLoadGLB(n1.modelPath);
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 await this.spawnEquippedKnight(pPos,eq,tPos);
 this.currentEncounterSpec=vowEnc;
-if(vowEnc){await this.spawnTitanActor(vowEnc.titanId,tPos,0,pPos);
+if(vowEnc){await this.spawnFoeActor(vowEnc.foeId,tPos,0,pPos);
 }
 await this._spawnNodeWorldProps(n1);
 this._stagedBloodlineVowNode='NODE_01';
@@ -4453,15 +4453,15 @@ case 'COLLECT_WORLD_LOOT':{if(payload?.poiGuided&&this.phase==='EXPLORATION'){aw
 }
 break;
 }
-case 'ENGAGE_TITAN':{if(!this.currentEncounterSpec)break;
+case 'ENGAGE_FOE':{if(!this.currentEncounterSpec)break;
 if(this._activeGuidedWalk?.category===POI_CATEGORIES.DUEL){await this.completeGuidedPoiWalk();
 break;
 }
 if(payload?.poiGuided&&this.phase==='EXPLORATION'){const curNodeId=this.slot?.currentNodeId||'NODE_01';
-const dbTitan=getTitanById(this.currentEncounterSpec.titanId)||getTitanById('titan_09');
-const standoff=resolveCombatStandoffPositions(curNodeId,dbTitan?.rigClass||'RIG_A_KNIGHT'
+const dbFoe=getFoeById(this.currentEncounterSpec.foeId)||getFoeById('titan_09');
+const standoff=resolveCombatStandoffPositions(curNodeId,dbFoe?.rigClass||'RIG_A_KNIGHT'
 );
-this.startGuidedPoiWalk({id:this.currentEncounterSpec.titanId,category:POI_CATEGORIES.DUEL,label:dbTitan?.name?`CHALLENGE ${dbTitan.name}`:'CHALLENGE WRECKER',targetPos:standoff.titanPos,standoffPos:standoff.playerPos,onArrive:async()=>{await this.engageCurrentEncounter();
+this.startGuidedPoiWalk({id:this.currentEncounterSpec.foeId,category:POI_CATEGORIES.DUEL,label:dbFoe?.name?`CHALLENGE ${dbFoe.name}`:'CHALLENGE WRECKER',targetPos:standoff.foePos,standoffPos:standoff.playerPos,onArrive:async()=>{await this.engageCurrentEncounter();
 },});
 break;
 }
@@ -4583,42 +4583,42 @@ this._syncCharacterStoreUI();
 break;
 }
 case 'DODGE_LEFT_DOWN':
-if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan'){this.commandPlayableTitanDefense('EVADE','LEFT');
+if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe'){this.commandPlayableFoeDefense('EVADE','LEFT');
 }else{this.combatFSM?.handleIntent({type:'DODGE_START',side:'LEFT'});
 }
 break;
 case 'DODGE_LEFT_UP':
-if(!(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan')){this.combatFSM?.handleIntent({type:'DODGE_END',side:'LEFT'});
+if(!(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe')){this.combatFSM?.handleIntent({type:'DODGE_END',side:'LEFT'});
 }
 break;
 case 'DODGE_RIGHT_DOWN':
-if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan'){this.commandPlayableTitanDefense('EVADE','RIGHT');
+if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe'){this.commandPlayableFoeDefense('EVADE','RIGHT');
 }else{this.combatFSM?.handleIntent({type:'DODGE_START',side:'RIGHT'});
 }
 break;
 case 'DODGE_RIGHT_UP':
-if(!(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan')){this.combatFSM?.handleIntent({type:'DODGE_END',side:'RIGHT'});
+if(!(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe')){this.combatFSM?.handleIntent({type:'DODGE_END',side:'RIGHT'});
 }
 break;
 case 'BLOCK_DOWN':
-if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan'){this.commandPlayableTitanDefense('GUARD','CENTER');
+if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe'){this.commandPlayableFoeDefense('GUARD','CENTER');
 }else{this.combatFSM?.handleIntent({type:'BLOCK_START'});
 }
 break;
 case 'BLOCK_UP':
-if(!(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan')){this.combatFSM?.handleIntent({type:'BLOCK_END'});
+if(!(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe')){this.combatFSM?.handleIntent({type:'BLOCK_END'});
 }
 break;
 case 'TRIGGER_SUPER':
-if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan'){this.triggerPlayableTitanFurySpecial({source:'HUD_SUPER_BTN'});
+if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe'){this.triggerPlayableFoeFurySpecial({source:'HUD_SUPER_BTN'});
 }else{this.combatFSM?.handleIntent({type:'SUPER_TAP'});
 }
 break;
-case 'TITAN_GUARD':
-this.commandPlayableTitanDefense('GUARD','CENTER');
+case 'FOE_GUARD':
+this.commandPlayableFoeDefense('GUARD','CENTER');
 break;
-case 'TITAN_EVADE':
-this.commandPlayableTitanDefense('EVADE',payload?.side||'BACK');
+case 'FOE_EVADE':
+this.commandPlayableFoeDefense('EVADE',payload?.side||'BACK');
 break;
 case 'OPEN_MAGIC_CANVAS':
 this.combatFSM?.handleIntent({type:'MAGIC_TAP'});
@@ -4666,7 +4666,7 @@ case 'LENS_CHOICE_BREAK':{const refRes=resolveGodKingMidFightChoice(this.slot,'C
 );
 this.playCutscene(refRes.cutscene,()=>{this.combatFSM?.chooseBreakTheLens();
 this.phase='COMBAT';
-this.ui.showScreen(UI_SCREENS.COMBAT,{nodeId:'NODE_11',titanId:'titan_07',});
+this.ui.showScreen(UI_SCREENS.COMBAT,{nodeId:'NODE_11',foeId:'titan_07',});
 });
 break;
 }
@@ -4776,9 +4776,9 @@ break;
 case 'SURVIVOR_NEXT_WAVE':
 await this._launchNextSurvivorWave();
 break;
-case 'ARENA_SELECT_TITAN':{if(this.mpMatch){const selRes=this.mpMatch.selectPlayableTitan(payload.titanId);
-if(selRes.unlocked&&selRes.titanSpec){this.mpUnlockedTiers.add(selRes.titanSpec.tier);
-const legacySpec=ARENA_PLAYABLE_TITANS.find((t)=>t.titanId===payload.titanId);
+case 'ARENA_SELECT_FOE':{if(this.mpMatch){const selRes=this.mpMatch.selectPlayableFoe(payload.foeId);
+if(selRes.unlocked&&selRes.foeSpec){this.mpUnlockedTiers.add(selRes.foeSpec.tier);
+const legacySpec=ARENA_PLAYABLE_FOES.find((t)=>t.foeId===payload.foeId);
 if(legacySpec){this.mpUnlockedTiers.add(legacySpec.tier);
 }
 }
@@ -4786,7 +4786,7 @@ this._syncMultiplayerLobbyHUD();
 }
 break;
 }
-case 'ARENA_SWITCH_ROLE':{if(this.mpMatch){this.mpMatch.playerRole=String(payload.role||'TITAN').toLowerCase();
+case 'ARENA_SWITCH_ROLE':{if(this.mpMatch){this.mpMatch.playerRole=String(payload.role||'FOE').toLowerCase();
 this._syncMultiplayerLobbyHUD();
 }
 break;
@@ -4794,17 +4794,17 @@ break;
 case 'ARENA_START_ROUND':
 await this._launchMultiplayerRound();
 break;
-case 'TITAN_SET_SPEED_POWER':
-this.arenaTitanCtrl?.setSlider(payload.value);
+case 'FOE_SET_SPEED_POWER':
+this.arenaFoeCtrl?.setSlider(payload.value);
 break;
-case 'TITAN_SPECIAL':
-case 'TITAN_ACTIVATE_SPECIAL':
-case 'TITAN_TRIGGER_FURY_COMBO':{this.triggerPlayableTitanFurySpecial({source:action});
+case 'FOE_SPECIAL':
+case 'FOE_ACTIVATE_SPECIAL':
+case 'FOE_TRIGGER_FURY_COMBO':{this.triggerPlayableFoeFurySpecial({source:action});
 break;
 }
-case 'TITAN_TAP_FURY_SKULL':{if(this.arenaTitanCtrl&&this.combatFSM){const sk=this.arenaTitanCtrl.activeSkulls.find((s)=>s.id===payload.skullId);
-if(sk){const pop=this.arenaTitanCtrl.tapSkull(sk.x,sk.yUp);
-this.combatInput.superReady=(this.arenaTitanCtrl.furyTier??0)>=1;
+case 'FOE_TAP_FURY_SKULL':{if(this.arenaFoeCtrl&&this.combatFSM){const sk=this.arenaFoeCtrl.activeSkulls.find((s)=>s.id===payload.skullId);
+if(sk){const pop=this.arenaFoeCtrl.tapSkull(sk.x,sk.yUp);
+this.combatInput.superReady=(this.arenaFoeCtrl.furyTier??0)>=1;
 if(pop.popped&&this.combatFSM.state===DUEL_STATES.BREAK_STUN_WINDOW){this.combatFSM.stateTimerSec=Math.max(0.1,this.combatFSM.stateTimerSec-pop.stunReductionSec);
 }
 }
@@ -4866,18 +4866,18 @@ this.combatFSM.superMeter<100&&
 this.combatFSM.magicController?.isReady?.()
 ){intent.type='MAGIC_TAP';
 }
-if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan'&&this.arenaTitanCtrl){if(intent.type==='SUPER_TAP'||
+if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe'&&this.arenaFoeCtrl){if(intent.type==='SUPER_TAP'||
 (intent.type==='BLOCK_START'&&this.combatInput.heldKeys?.has?.('Space'))
-){this.triggerPlayableTitanFurySpecial({source:'SPACE_KEY'});
+){this.triggerPlayableFoeFurySpecial({source:'SPACE_KEY'});
 return;
 }
-if(intent.type==='SLASH_SWIPE'){this.commandPlayableTitanSlash(intent.dir);
+if(intent.type==='SLASH_SWIPE'){this.commandPlayableFoeSlash(intent.dir);
 return;
 }
-if(intent.type==='BLOCK_START'){this.commandPlayableTitanDefense('GUARD','CENTER');
+if(intent.type==='BLOCK_START'){this.commandPlayableFoeDefense('GUARD','CENTER');
 return;
 }
-if(intent.type==='DODGE_START'){this.commandPlayableTitanDefense('EVADE',intent.side||'BACK');
+if(intent.type==='DODGE_START'){this.commandPlayableFoeDefense('EVADE',intent.side||'BACK');
 return;
 }
 if(intent.type==='BLOCK_END'||intent.type==='DODGE_END'){return;
@@ -4941,7 +4941,7 @@ this.toggleStoreZoomMode({source:'CANVAS_DBLCLICK',playSfx:true,syncUI:true});
 });
 if(this.uiRoot&&typeof this.uiRoot.addEventListener==='function'){let downPt=null;
 this.uiRoot.addEventListener('pointerdown',(e)=>{this.audio.unlockAudio();
-if(this.phase==='ARENA_PVP'&&e.target?.closest?.('[data-titan-special]')){this.triggerPlayableTitanFurySpecial({source:'DOM_SPECIAL_BTN'});
+if(this.phase==='ARENA_PVP'&&e.target?.closest?.('[data-foe-special]')){this.triggerPlayableFoeFurySpecial({source:'DOM_SPECIAL_BTN'});
 return;
 }
 if(this.phase==='EXPLORATION'){downPt={x:e.clientX,y:e.clientY,target:e.target};
@@ -4965,7 +4965,7 @@ if(e)e._ibStoreZoomHandled=true;
 this.toggleStoreZoomMode({source:'DOM_ZOOM_TOGGLE',playSfx:true,syncUI:true});
 return;
 }
-if(this.phase==='ARENA_PVP'&&e.target?.closest?.('[data-titan-special]')){this.triggerPlayableTitanFurySpecial({source:'DOM_SPECIAL_CLICK'});
+if(this.phase==='ARENA_PVP'&&e.target?.closest?.('[data-foe-special]')){this.triggerPlayableFoeFurySpecial({source:'DOM_SPECIAL_CLICK'});
 return;
 }
 if(this.phase!=='COMBAT'||!this.combatFSM)return;
@@ -5138,7 +5138,7 @@ return;
 }
 }
 const inUnpausedKnightDuel=
-(this.phase==='COMBAT'||(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole!=='titan'))&&
+(this.phase==='COMBAT'||(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole!=='foe'))&&
 this.combatFSM&&
 !this.combatPaused;
 if(inUnpausedKnightDuel)return;
@@ -5167,24 +5167,24 @@ const nextIdx=(curIdx+delta+cards.length)%cards.length;
 cards[nextIdx]?.click?.();
 }
 }else if(this.phase==='ARENA_PVP'){const subMode=this.ui?.arenaHUD?.state?.subMode;
-if(subMode==='MP_LOBBY'&&(leftEdge||rightEdge)){const picks=this._queryVisibleGamepadAll('[data-pick-titan]');
-if(picks.length>0){const curTitanId=this.mpMatch?.getActivePlayableTitanSpec?.()?.titanId;
-let idx=picks.findIndex((b)=>(b.dataset?.pickTitan||b.getAttribute?.('data-pick-titan'))===curTitanId
+if(subMode==='MP_LOBBY'&&(leftEdge||rightEdge)){const picks=this._queryVisibleGamepadAll('[data-pick-foe]');
+if(picks.length>0){const curFoeId=this.mpMatch?.getActivePlayableFoeSpec?.()?.foeId;
+let idx=picks.findIndex((b)=>(b.dataset?.pickFoe||b.getAttribute?.('data-pick-foe'))===curFoeId
 );
 if(idx<0)idx=0;
 const nextPick=picks[(idx+delta+picks.length)%picks.length];
 nextPick?.click?.();
 }
-}else if(this.mpMatch?.playerRole==='titan'&&(upEdge||downEdge)){const slider=this._queryVisibleGamepad('[data-titan-slider]');
-const curVal=Number(this.arenaTitanCtrl?.speedPowerSlider??0.5);
+}else if(this.mpMatch?.playerRole==='foe'&&(upEdge||downEdge)){const slider=this._queryVisibleGamepad('[data-foe-slider]');
+const curVal=Number(this.arenaFoeCtrl?.speedPowerSlider??0.5);
 const nextVal=Math.max(0,Math.min(1,+(curVal+(upEdge?0.30:-0.30)).toFixed(2)));
 if(slider){slider.value=String(nextVal);
 const EventCtor=slider.ownerDocument?.defaultView?.Event||globalThis.Event;
 if(typeof EventCtor==='function'){slider.dispatchEvent?.(new EventCtor('input',{bubbles:true}));
 slider.dispatchEvent?.(new EventCtor('change',{bubbles:true}));
-}else{this.arenaTitanCtrl?.setSlider?.(nextVal);
+}else{this.arenaFoeCtrl?.setSlider?.(nextVal);
 }
-}else{this.arenaTitanCtrl?.setSlider?.(nextVal);
+}else{this.arenaFoeCtrl?.setSlider?.(nextVal);
 }
 }
 }
@@ -5194,7 +5194,7 @@ _handleGamepadAction(act){if(!act)return;
 this.audio?.unlockAudio?.();
 this._setLiveInputMode('GAMEPAD');
 const activeScreen=this.ui?.activeScreen||null;
-switch(act.type){case 'SLASH_SWIPE':{if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan'&&this.arenaTitanCtrl){this.commandPlayableTitanSlash(act.dir);
+switch(act.type){case 'SLASH_SWIPE':{if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe'&&this.arenaFoeCtrl){this.commandPlayableFoeSlash(act.dir);
 return;
 }
 if((this.phase==='COMBAT'||this.phase==='ARENA_PVP')&&this.combatFSM&&!this.combatPaused){this.combatFSM.handleIntent(act);
@@ -5204,7 +5204,7 @@ break;
 case 'BLOCK_START':{if(this.phase==='STORE'&&act.source==='GAMEPAD_LB'){this._cycleStoreTabByDelta(-1);
 return;
 }
-if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan'&&this.arenaTitanCtrl){this.commandPlayableTitanDefense('GUARD','CENTER');
+if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe'&&this.arenaFoeCtrl){this.commandPlayableFoeDefense('GUARD','CENTER');
 return;
 }
 if((this.phase==='COMBAT'||this.phase==='ARENA_PVP')&&this.combatFSM&&!this.combatPaused){this.combatFSM.handleIntent(act);
@@ -5213,7 +5213,7 @@ break;
 }
 case 'BLOCK_END':
 case 'DODGE_START':
-case 'DODGE_END':{if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan'&&this.arenaTitanCtrl){if(act.type==='DODGE_START'){this.commandPlayableTitanDefense('EVADE',act.side||'BACK');
+case 'DODGE_END':{if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe'&&this.arenaFoeCtrl){if(act.type==='DODGE_START'){this.commandPlayableFoeDefense('EVADE',act.side||'BACK');
 }
 return;
 }
@@ -5248,7 +5248,7 @@ if(swordBtn)this._activateGamepadDOMTarget(swordBtn);
 else this.ui?.emit?.('LENS_CHOICE_BREAK',{});
 return;
 }
-if((this.phase==='COMBAT'||this.phase==='ARENA_PVP')&&this.combatFSM&&!this.combatPaused){if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan'){const skullEl=this._queryVisibleGamepad('.ib-fury-skull-pop');
+if((this.phase==='COMBAT'||this.phase==='ARENA_PVP')&&this.combatFSM&&!this.combatPaused){if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe'){const skullEl=this._queryVisibleGamepad('.ib-fury-skull-pop');
 if(skullEl){skullEl.click();
 return;
 }
@@ -5325,7 +5325,7 @@ return;
 }
 const engageOrb=this._queryVisibleGamepad('.ib-engage-reticle');
 if(engageOrb){this._activateGamepadDOMTarget(engageOrb.parentElement||engageOrb.parentNode||engageOrb);
-}else if(this.currentEncounterSpec){this.ui?.emit?.('ENGAGE_TITAN',{titanId:this.currentEncounterSpec.titanId,poiGuided:true,});
+}else if(this.currentEncounterSpec){this.ui?.emit?.('ENGAGE_FOE',{foeId:this.currentEncounterSpec.foeId,poiGuided:true,});
 }else{const pathBadges=this._queryVisibleGamepadAll('.ib-world-node').filter((n)=>
 Boolean(n.querySelector?.('.ib-blue-path-ring'))
 );
@@ -5356,7 +5356,7 @@ if(achBtn)achBtn.click();
 else this.openAchievementsModal();
 return;
 }
-if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan'){this.triggerPlayableTitanFurySpecial({source:act.source||'GAMEPAD_SUPER'});
+if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe'){this.triggerPlayableFoeFurySpecial({source:act.source||'GAMEPAD_SUPER'});
 return;
 }
 if((this.phase==='COMBAT'||this.phase==='ARENA_PVP')&&this.combatFSM&&!this.combatPaused){if(this.combatFSM.activateSuper()){this._syncCombatHUD();
@@ -5434,7 +5434,7 @@ continue;
 }
 beat.remainSec-=dt;
 if(beat.remainSec<=1e-6&&!beat._done){beat._done=true;
-const livePos=this.sceneActors.titan?.position||beat.anchorPos||[0,0,-1.375];
+const livePos=this.sceneActors.foe?.position||beat.anchorPos||[0,0,-1.375];
 const groundPos=[livePos[0],(livePos[1]??0)+0.03,livePos[2]];
 this._groundShockwavesTriggered+=1;
 this.renderer?.vfx?.spawnGroundShockwave?.(groundPos,{radius:beat.radiusM,color:beat.color||[1.0,0.58,0.28],count:beat.punchStrength>=0.95?52:32,duration:beat.punchStrength>=0.95?0.50:0.40,});
@@ -5447,7 +5447,7 @@ this.audio?.playSFX?.('titan_hit_colossus',{pitchScale:0.88});
 }else{this.audio?.playSFX?.('shield_block_thud',{pitchScale:0.76});
 }
 this.renderer?.camera?.triggerImpactPunch?.({kind:beat.kind,dirX:0,slashVector:[0,-1],strength:beat.punchStrength,intensity:beat.punchStrength,});
-this._deathShockwavesFired.push({kind:beat.kind,rigClass:beat.rigClass,titanId:beat.titanId,delaySec:beat.delaySec,radiusM:beat.radiusM,punchStrength:beat.punchStrength,groundPos,elapsedTime:this.renderer?.elapsedTime??0,});
+this._deathShockwavesFired.push({kind:beat.kind,rigClass:beat.rigClass,foeId:beat.foeId,delaySec:beat.delaySec,radiusM:beat.radiusM,punchStrength:beat.punchStrength,groundPos,elapsedTime:this.renderer?.elapsedTime??0,});
 }
 }
 this._pendingDeathShockwaves=this._pendingDeathShockwaves.filter((b)=>!b._done);
@@ -5483,9 +5483,9 @@ this.renderer.vfx.pushBladeSample('player_sword',base,tip,this.renderer.elapsedT
 }
 if(this.phase!=='COMBAT'&&this.phase!=='ARENA_PVP'){if((this._lastBossEnrageAura?.intensity??0)>0){this._applyBossEnrageAura(0.0,null);
 }
-if(this.renderer?._bladeGlintState?.active){this.renderer.setTitanBladeGlint?.(false);
+if(this.renderer?._bladeGlintState?.active){this.renderer.setFoeBladeGlint?.(false);
 }
-if(this.renderer?.camera?.titanWindupHint?.active){this.renderer.camera.setTitanWindupHint?.(null);
+if(this.renderer?.camera?.foeWindupHint?.active){this.renderer.camera.setFoeWindupHint?.(null);
 }
 }
 const skip3DCutsceneRender=this._rafId!==null&&this.isCutsceneVideoCoveringViewport();
@@ -5571,12 +5571,12 @@ const nextCeil=Math.ceil(this.mpLobbyCountdownSec);
 if(this.mpLobbyCountdownSec<=0){this._launchMultiplayerRound();
 }else if(nextCeil!==prevCeil){this._syncMultiplayerLobbyHUD();
 }
-}else if((this.phase==='COMBAT'||this.phase==='ARENA_PVP')&&this.combatFSM&&!this.combatPaused){if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan'){this.combatInput.drainIntents();
+}else if((this.phase==='COMBAT'||this.phase==='ARENA_PVP')&&this.combatFSM&&!this.combatPaused){if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe'){this.combatInput.drainIntents();
 this._stepArenaAIKnight(dt);
 }
-const isTitanPvpRole=this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan';
-this.combatInput.superReady=isTitanPvpRole
-?(this.arenaTitanCtrl?.furyTier??0)>=1
+const isFoePvpRole=this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe';
+this.combatInput.superReady=isFoePvpRole
+?(this.arenaFoeCtrl?.furyTier??0)>=1
 :this.combatFSM.superMeter>=100;
 this.combatInput.stabActive=this.combatFSM.state===DUEL_STATES.STAB_OPPORTUNITY;
 this.combatInput.magicEquipped=Boolean(this.combatFSM.magicController?.hasCastableSpells?.()
@@ -5615,31 +5615,31 @@ isClashQte
 ?0.32
 :0.0;
 this.playerLungeSpring.target=heroLungeTarget;
-let titanLungeTarget=0.0;
-if(isClashQte){titanLungeTarget=0.36-clashTugShiftM;
-}else if(fsmState===DUEL_STATES.TITAN_STEPBACK){titanLungeTarget=-0.42;
-}else if(fsmState===DUEL_STATES.TITAN_ACTIVE_SWING||
-(fsmState===DUEL_STATES.TITAN_WINDUP&&
+let foeLungeTarget=0.0;
+if(isClashQte){foeLungeTarget=0.36-clashTugShiftM;
+}else if(fsmState===DUEL_STATES.FOE_STEPBACK){foeLungeTarget=-0.42;
+}else if(fsmState===DUEL_STATES.FOE_ACTIVE_SWING||
+(fsmState===DUEL_STATES.FOE_WINDUP&&
 this.combatFSM.currentSwing&&
 this.combatFSM.swingElapsedSec>=0.45*(this.combatFSM.currentSwing.scaledWindupSec||0.55))
-){titanLungeTarget=0.30;
+){foeLungeTarget=0.30;
 }
-this.titanLungeSpring.target=titanLungeTarget;
+this.foeLungeSpring.target=foeLungeTarget;
 const latOffset=this.playerLateralSpring.step(dt);
 const pLunge=this.playerLungeSpring.step(dt)+clashTremorM;
-const tLunge=this.titanLungeSpring.step(dt)-clashTremorM;
+const tLunge=this.foeLungeSpring.step(dt)-clashTremorM;
 const cam=this.renderer.camera;
 const pFwd=cam.playerForward;
 const pRight=cam.playerRight;
 let spWorld=null;
 let tpWorld=null;
 if(this.sceneActors.hero){spWorld=[this.combatPlayerAnchor[0]+pRight[0]*latOffset+pFwd[0]*pLunge,this.combatPlayerAnchor[1],this.combatPlayerAnchor[2]+pRight[2]*latOffset+pFwd[2]*pLunge,];
-const sYaw=computeYawFacing(this.combatPlayerAnchor,this.combatTitanAnchor);
+const sYaw=computeYawFacing(this.combatPlayerAnchor,this.combatFoeAnchor);
 this.sceneActors.hero.setTransform(spWorld,Quat.setAxisAngle(Quat.create(),[0,1,0],sYaw),1.0);
 }
-if(this.sceneActors.titan){tpWorld=[this.combatTitanAnchor[0]-pFwd[0]*tLunge,this.combatTitanAnchor[1],this.combatTitanAnchor[2]-pFwd[2]*tLunge,];
-const tYaw=computeYawFacing(this.combatTitanAnchor,this.combatPlayerAnchor);
-this.sceneActors.titan.setTransform(tpWorld,Quat.setAxisAngle(Quat.create(),[0,1,0],tYaw),1.0);
+if(this.sceneActors.foe){tpWorld=[this.combatFoeAnchor[0]-pFwd[0]*tLunge,this.combatFoeAnchor[1],this.combatFoeAnchor[2]-pFwd[2]*tLunge,];
+const tYaw=computeYawFacing(this.combatFoeAnchor,this.combatPlayerAnchor);
+this.sceneActors.foe.setTransform(tpWorld,Quat.setAxisAngle(Quat.create(),[0,1,0],tYaw),1.0);
 }
 const liveShieldRatio=
 this.combatFSM.player.shieldBroken||this.combatFSM.player.maxShieldHP<=0
@@ -5649,10 +5649,10 @@ this._lastShieldDamageRatio=liveShieldRatio;
 this.renderer?.setShieldDamageRatio?.('hero',liveShieldRatio);
 this._syncBossEnrageAura();
 if(isClashQte){const sRef=spWorld||this.combatPlayerAnchor;
-const tRef=tpWorld||this.combatTitanAnchor;
+const tRef=tpWorld||this.combatFoeAnchor;
 const clashMidpoint=[(sRef[0]+tRef[0])*0.5,Math.max(sRef[1],tRef[1])+1.28,(sRef[2]+tRef[2])*0.5+clashTremorM*0.5,];
 this.renderer?.vfx?.spawnClashGrindSparks?.(clashMidpoint,clashBalance,dt);
-this._lastClashTugTelemetry={clashBalance,clashTugShiftM,clashTremorM,clashMidpoint,heroZ:spWorld?spWorld[2]:null,titanZ:tpWorld?tpWorld[2]:null,};
+this._lastClashTugTelemetry={clashBalance,clashTugShiftM,clashTremorM,clashMidpoint,heroZ:spWorld?spWorld[2]:null,foeZ:tpWorld?tpWorld[2]:null,};
 }
 const heroAnimName=this.sceneActors.hero?.activeAnim?.name||'';
 const heroSwingingVisual=
@@ -5676,75 +5676,75 @@ const[scaledBase,scaledTip]=computeScaledRibbonSegment(rawBase,rawTip,wpnWeight.
 this.renderer.vfx.pushBladeSample('player_sword',scaledBase,scaledTip,this.renderer.elapsedTime,resolveTrailPaletteKey(wpnSpec)
 );
 }
-if(this._pvpTitanTrailRemainSec>0){this._pvpTitanTrailRemainSec=Math.max(0,this._pvpTitanTrailRemainSec-dt);
+if(this._pvpFoeTrailRemainSec>0){this._pvpFoeTrailRemainSec=Math.max(0,this._pvpFoeTrailRemainSec-dt);
 }
-const isTitanWindup=fsmState===DUEL_STATES.TITAN_WINDUP;
-const isTitanActiveSwing=
-fsmState===DUEL_STATES.TITAN_ACTIVE_SWING||
-Boolean(DUEL_STATES.TITAN_SWING&&fsmState===DUEL_STATES.TITAN_SWING);
+const isFoeWindup=fsmState===DUEL_STATES.FOE_WINDUP;
+const isFoeActiveSwing=
+fsmState===DUEL_STATES.FOE_ACTIVE_SWING||
+Boolean(DUEL_STATES.FOE_SWING&&fsmState===DUEL_STATES.FOE_SWING);
 const curSw=this.combatFSM.currentSwing;
 const windupPhaseDur=Math.max(0.16,curSw?.windupPhaseSec||(curSw?.scaledWindupSec?curSw.scaledWindupSec*0.56:0)||curSw?.windupDurationSec||0.36
 );
-const windupU=isTitanWindup&&curSw?clamp(this.combatFSM.swingElapsedSec / windupPhaseDur,0.0,1.0):0.0;
-if((isTitanWindup||isTitanActiveSwing)&&curSw&&!isTitanPvpRole){const travelKey=extractSwingTravelKey(curSw);
+const windupU=isFoeWindup&&curSw?clamp(this.combatFSM.swingElapsedSec / windupPhaseDur,0.0,1.0):0.0;
+if((isFoeWindup||isFoeActiveSwing)&&curSw&&!isFoePvpRole){const travelKey=extractSwingTravelKey(curSw);
 const ev=curSw.enemyVector2D||null;
 const fallbackVec=DIR_VECTORS[DIR[travelKey]??0]||{x:0,y:-1};
 const evX=ev?(ev[0]??0):(fallbackVec.x??0);
 const evY=ev?(ev[1]??0):(fallbackVec.y??0);
-const sweepBlend=isTitanActiveSwing?0.85:(-0.85+1.15*windupU);
+const sweepBlend=isFoeActiveSwing?0.85:(-0.85+1.15*windupU);
 const hintDirX=clamp(evX*sweepBlend,-1.0,1.0);
-const hintDirY=clamp(isTitanActiveSwing?Math.max(0.15,evY):Math.max(-evY,Math.abs(evY)*0.45),-1.0,1.0
+const hintDirY=clamp(isFoeActiveSwing?Math.max(0.15,evY):Math.max(-evY,Math.abs(evY)*0.45),-1.0,1.0
 );
-const hintWeight=isTitanActiveSwing
+const hintWeight=isFoeActiveSwing
 ?1.0
 :clamp(0.35+0.65*Math.sin(Math.min(1.0,windupU*1.25)*Math.PI*0.5),0.0,1.0);
-this.renderer?.camera?.setTitanWindupHint?.({active:true,weight:hintWeight,dirX:hintDirX,dirY:hintDirY,phase:isTitanActiveSwing?'SWING':'WINDUP',});
-}else if(this.renderer?.camera?.titanWindupHint?.active){this.renderer.camera.setTitanWindupHint?.(null);
+this.renderer?.camera?.setFoeWindupHint?.({active:true,weight:hintWeight,dirX:hintDirX,dirY:hintDirY,phase:isFoeActiveSwing?'SWING':'WINDUP',});
+}else if(this.renderer?.camera?.foeWindupHint?.active){this.renderer.camera.setFoeWindupHint?.(null);
 }
-if(isTitanWindup&&curSw&&!isTitanPvpRole&&this.sceneActors.titan){if(!this.sceneActors.titan.activeAnim||this.sceneActors.titan.animLoop){const dbTitanWindup=getTitanById(this.combatFSM.titan.id);
-const{candidates,speed}=resolveTitanSwingAnimAndSpeed(curSw,dbTitanWindup,this.sceneActors.titan);
-playBestClip(this.sceneActors.titan,candidates,{loop:false,speed,restart:true});
+if(isFoeWindup&&curSw&&!isFoePvpRole&&this.sceneActors.foe){if(!this.sceneActors.foe.activeAnim||this.sceneActors.foe.animLoop){const dbFoeWindup=getFoeById(this.combatFSM.foe.id);
+const{candidates,speed}=resolveFoeSwingAnimAndSpeed(curSw,dbFoeWindup,this.sceneActors.foe);
+playBestClip(this.sceneActors.foe,candidates,{loop:false,speed,restart:true});
 }
-if(this.sceneActors.titan.activeAnim&&
-!this.sceneActors.titan.animLoop&&
-(this.sceneActors.titan.activeAnim.duration||0)>0.70
-){const tAnim=this.sceneActors.titan.activeAnim;
+if(this.sceneActors.foe.activeAnim&&
+!this.sceneActors.foe.animLoop&&
+(this.sceneActors.foe.activeAnim.duration||0)>0.70
+){const tAnim=this.sceneActors.foe.activeAnim;
 const tDur=tAnim.duration||0.95;
 const aSpec=resolveStrikeApexSpec(tAnim.name);
 const rawApex=tAnim.name==='Slash_L2R'&&tDur>0.90?0.450:aSpec.apexFrac;
-const tChamberTime=computeTitanWindupClipTime(windupU,tDur,0.270,rawApex);
-this._seekActorClipTime(this.sceneActors.titan,tChamberTime);
+const tChamberTime=computeFoeWindupClipTime(windupU,tDur,0.270,rawApex);
+this._seekActorClipTime(this.sceneActors.foe,tChamberTime);
 }
 }
-const isTitanPvpSwinging=
+const isFoePvpSwinging=
 this.phase==='ARENA_PVP'&&
-this.mpMatch?.playerRole==='titan'&&
-(isTitanWindup||isTitanActiveSwing||this._pvpTitanTrailRemainSec>0);
-const titanSwingingVisual=
-this.sceneActors.titan&&
-this.sceneActors.titan.attachments.has('weapon')&&
-(isTitanPvpSwinging||
-isTitanActiveSwing||
-(isTitanWindup&&curSw&&windupU>=0.12));
-if(titanSwingingVisual){const isUnblockableSw=curSw?.blockBehavior==='GUARD_CRUSH_UNBLOCKABLE';
+this.mpMatch?.playerRole==='foe'&&
+(isFoeWindup||isFoeActiveSwing||this._pvpFoeTrailRemainSec>0);
+const foeSwingingVisual=
+this.sceneActors.foe&&
+this.sceneActors.foe.attachments.has('weapon')&&
+(isFoePvpSwinging||
+isFoeActiveSwing||
+(isFoeWindup&&curSw&&windupU>=0.12));
+if(foeSwingingVisual){const isUnblockableSw=curSw?.blockBehavior==='GUARD_CRUSH_UNBLOCKABLE';
 const isUnparryableSw=curSw?.parryable===false||isUnblockableSw;
-const titanElem=this.combatFSM.titan.elementalType;
-const titanPalette=isUnblockableSw
+const foeElem=this.combatFSM.foe.elementalType;
+const foePalette=isUnblockableSw
 ?'crimson_crush'
-:this.combatFSM.titan.id==='titan_07'
+:this.combatFSM.foe.id==='titan_07'
 ?'infinity'
-:titanElem&&['fire','ice','shock','poison','light','dark','drain'].includes(titanElem)
-?titanElem
+:foeElem&&['fire','ice','shock','poison','light','dark','drain'].includes(foeElem)
+?foeElem
 :'steel_telegraph';
-const[tBase,tTip]=this.sceneActors.titan.getWeaponBladeSegmentWorld(1.32);
-this.renderer.vfx.pushBladeSample('titan_sword',tBase,tTip,this.renderer.elapsedTime,titanPalette
+const[tBase,tTip]=this.sceneActors.foe.getWeaponBladeSegmentWorld(1.32);
+this.renderer.vfx.pushBladeSample('foe_sword',tBase,tTip,this.renderer.elapsedTime,foePalette
 );
 const glintKind=isUnblockableSw
 ?'CRIMSON_UNBLOCKABLE'
 :isUnparryableSw
 ?'AMBER_UNPARRYABLE'
 :'SILVER_PARRYABLE';
-const glintIntensity=isTitanActiveSwing
+const glintIntensity=isFoeActiveSwing
 ?1.25
 :0.55+0.72*Math.sin(clamp((windupU-0.10)/ 0.85,0.0,1.0)*Math.PI);
 const swKey=extractSwingTravelKey(curSw);
@@ -5752,28 +5752,28 @@ const swEv=curSw?.enemyVector2D||null;
 const swFallback=DIR_VECTORS[DIR[swKey]??0]||{x:0,y:-1};
 const swX=swEv?(swEv[0]??0):(swFallback.x??0);
 const swY=swEv?(swEv[1]??0):(swFallback.y??0);
-const swPhase=isTitanActiveSwing?'SWING':'WINDUP';
-const swU=isTitanActiveSwing?1.0:windupU;
-this.renderer?.setTitanBladeGlint?.(true,{base:tBase,tip:tTip,swingDir:[swX,swY],parryDir:[-swX,-swY],windupU:swU,intensity:glintIntensity,kind:glintKind,phase:swPhase,});
-this._activeTitanTelegraph=
-!isTitanPvpRole&&(isTitanWindup||isTitanActiveSwing)&&curSw
+const swPhase=isFoeActiveSwing?'SWING':'WINDUP';
+const swU=isFoeActiveSwing?1.0:windupU;
+this.renderer?.setFoeBladeGlint?.(true,{base:tBase,tip:tTip,swingDir:[swX,swY],parryDir:[-swX,-swY],windupU:swU,intensity:glintIntensity,kind:glintKind,phase:swPhase,});
+this._activeFoeTelegraph=
+!isFoePvpRole&&(isFoeWindup||isFoeActiveSwing)&&curSw
 ?{active:true,swingDirX:swX,swingDirY:swY,parryDirX:-swX,parryDirY:-swY,kind:glintKind,windupU:swU,phase:swPhase,}
 :null;
-if(this.sceneActors.titan.attachments.has('offhand')){const dbTitanActive=getTitanById(this.combatFSM.titan.id);
-const offWpnId=dbTitanActive?.equipment?.offhandWeaponId||dbTitanActive?.equipment?.weaponId;
+if(this.sceneActors.foe.attachments.has('offhand')){const dbFoeActive=getFoeById(this.combatFSM.foe.id);
+const offWpnId=dbFoeActive?.equipment?.offhandWeaponId||dbFoeActive?.equipment?.weaponId;
 const offWpnSpec=offWpnId?ITEMS_BY_ID[offWpnId]:null;
 const offLen=offWpnSpec?.visualRecipe?.length??1.05;
-const offPalette=offWpnSpec?resolveTrailPaletteKey(offWpnSpec):titanPalette;
-const[offBase,offTip]=getActorOffhandBladeSegmentWorld(this.sceneActors.titan,offLen);
-this.renderer.vfx.pushBladeSample('titan_offhand',offBase,offTip,this.renderer.elapsedTime,offPalette
+const offPalette=offWpnSpec?resolveTrailPaletteKey(offWpnSpec):foePalette;
+const[offBase,offTip]=getActorOffhandBladeSegmentWorld(this.sceneActors.foe,offLen);
+this.renderer.vfx.pushBladeSample('foe_offhand',offBase,offTip,this.renderer.elapsedTime,offPalette
 );
 }
-}else{this._activeTitanTelegraph=null;
-this.renderer?.setTitanBladeGlint?.(false);
+}else{this._activeFoeTelegraph=null;
+this.renderer?.setFoeBladeGlint?.(false);
 }
 this._projectActiveStabReticle();
 if(this.phase==='COMBAT'){this._syncCombatHUD();
-}else if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='titan'){this._syncArenaTitanHUD();
+}else if(this.phase==='ARENA_PVP'&&this.mpMatch?.playerRole==='foe'){this._syncArenaFoeHUD();
 }
 }
 if(skip3DCutsceneRender){this._cutsceneSkippedWebGLFrames=(this._cutsceneSkippedWebGLFrames||0)+1;
@@ -5831,7 +5831,7 @@ this.aiKnightCooldownSec-=dt;
 this.aiKnightMagicCooldownSec=Math.max(0,(this.aiKnightMagicCooldownSec??0)-dt);
 if(this.aiKnightCooldownSec>0)return;
 const fsm=this.combatFSM;
-if(fsm.state===DUEL_STATES.TITAN_ACTIVE_SWING&&fsm.currentSwing){this.aiKnightCooldownSec=0.28;
+if(fsm.state===DUEL_STATES.FOE_ACTIVE_SWING&&fsm.currentSwing){this.aiKnightCooldownSec=0.28;
 const sw=fsm.currentSwing;
 const roll=this.rng();
 if(sw.parryable&&roll<0.38){const parsedSw=resolveEnemySwingTrajectory(sw);
@@ -5866,7 +5866,7 @@ this._arenaAiTelemetry.comboHitsAttempted+=1;
 fsm.handleIntent({type:'SLASH_SWIPE',dir:pick,vector:DIR_VECTORS[pick]});
 return;
 }
-if(fsm.state===DUEL_STATES.TITAN_GUARD_DEFLECT){this.aiKnightCooldownSec=0.42;
+if(fsm.state===DUEL_STATES.FOE_GUARD_DEFLECT){this.aiKnightCooldownSec=0.42;
 this._arenaAiTelemetry.guardProbesDeflected+=1;
 fsm.handleIntent({type:'SLASH_SWIPE',dir:DIR.R,vector:DIR_VECTORS[DIR.R]});
 return;
@@ -5882,13 +5882,13 @@ this.aiKnightCooldownSec=0.55;
 }
 }
 }
-_projectActiveStabReticle(){if(!this.combatFSM||!this.sceneActors.titan)return null;
+_projectActiveStabReticle(){if(!this.combatFSM||!this.sceneActors.foe)return null;
 const snap=this.combatFSM.getSnapshot();
 if(!snap.stabReticle)return null;
 const W=this._viewportWidth();
 const H=this._viewportHeight();
 const sockSpec=STAB_SOCKETS[snap.stabReticle.socket]||STAB_SOCKETS.chest;
-const worldPt=this.sceneActors.titan.getSocketWorldPosition(snap.stabReticle.socket,sockSpec.localOffset
+const worldPt=this.sceneActors.foe.getSocketWorldPosition(snap.stabReticle.socket,sockSpec.localOffset
 );
 const toCam=Vec3.sub(Vec3.create(),this.renderer.camera.eye,worldPt);
 if(Vec3.length(toCam)>1e-4){Vec3.normalize(toCam,toCam);
@@ -5906,19 +5906,19 @@ return{id:snap.stabReticle.socket,screenX:sx,screenY:sy,remainingPct:1.0-snap.st
 _syncCombatHUD(){if(!this.ui||!this.combatFSM)return;
 const snap=this.combatFSM.getSnapshot();
 const stabHud=this._projectActiveStabReticle();
-const isPrologueDarkKnight=this.slot?.currentNodeId==='NODE_00'&&this.combatFSM.titan.id==='titan_17';
-const hudTitanName=isPrologueDarkKnight
+const isPrologueDarkKnight=this.slot?.currentNodeId==='NODE_00'&&this.combatFSM.foe.id==='titan_17';
+const hudFoeName=isPrologueDarkKnight
 ?"THE SHINGLE REEVE — BOARDING MASTER"
-:snap.titanName.toUpperCase();
-this.ui.combatHUD.update({playerHP:snap.playerHP,playerMaxHP:snap.maxPlayerHP,titanName:hudTitanName,titanLevel:snap.titanLevel,titanHP:snap.titanHP,titanMaxHP:snap.maxTitanHP,titanAttackElement:this.combatFSM.titan.elementalType,titanResistances:this.combatFSM.titan.resistances,titanImmunities:this.combatFSM.titan.immuneToAllElements
+:snap.foeName.toUpperCase();
+this.ui.combatHUD.update({playerHP:snap.playerHP,playerMaxHP:snap.maxPlayerHP,foeName:hudFoeName,foeLevel:snap.foeLevel,foeHP:snap.foeHP,foeMaxHP:snap.maxFoeHP,foeAttackElement:this.combatFSM.foe.elementalType,foeResistances:this.combatFSM.foe.resistances,foeImmunities:this.combatFSM.foe.immuneToAllElements
 ?['ALL']
-:this.combatFSM.titan.immunities,shieldHP:snap.shieldHP,maxShieldHP:snap.maxShieldHP,shieldRatio:snap.shieldRatio,isBlocking:snap.blocking,shieldBroken:snap.shieldBroken,superPct:snap.superMeter,hasMagicRing:this.combatFSM.magicController.hasCastableSpells(),magicPct:snap.magicProgress*100,equippedRingSpells:this.combatFSM.magicController.getEquippedRingSpells(),stabReticle:stabHud,clashMeter:snap.clashMeter,clashBalance:snap.clashBalance,runeCanvasActive:snap.magicCanvasOpen,titanTelegraph:this._activeTitanTelegraph,});
+:this.combatFSM.foe.immunities,shieldHP:snap.shieldHP,maxShieldHP:snap.maxShieldHP,shieldRatio:snap.shieldRatio,isBlocking:snap.blocking,shieldBroken:snap.shieldBroken,superPct:snap.superMeter,hasMagicRing:this.combatFSM.magicController.hasCastableSpells(),magicPct:snap.magicProgress*100,equippedRingSpells:this.combatFSM.magicController.getEquippedRingSpells(),stabReticle:stabHud,clashMeter:snap.clashMeter,clashBalance:snap.clashBalance,runeCanvasActive:snap.magicCanvasOpen,foeTelegraph:this._activeFoeTelegraph,});
 }
-_syncArenaTitanHUD(){if(!this.ui||!this.combatFSM||!this.arenaTitanCtrl)return;
+_syncArenaFoeHUD(){if(!this.ui||!this.combatFSM||!this.arenaFoeCtrl)return;
 const W=this._viewportWidth();
 const H=this._viewportHeight();
-const remSec=this.arenaTitanCtrl.idleExhaustionRemainingSec;
-this.ui.arenaHUD.update({subMode:'TITAN_COMBAT',knightWins:this.mpMatch?.knightWins??0,titanWins:this.mpMatch?.titanWins??0,knightHP:this.combatFSM.player.hp,knightMaxHP:this.combatFSM.player.maxHP,titanHP:this.combatFSM.titan.hp,titanMaxHP:this.combatFSM.titan.maxHP,speedPowerSlider:this.arenaTitanCtrl.speedPowerSlider,chainPipsRemaining:this.arenaTitanCtrl.remainingPips,chainPipsMax:this.arenaTitanCtrl.maxPips,idleTimerRemainingSec:remSec,idleTimerMaxSec:4.0,furyTier:this.arenaTitanCtrl.furyTier,furyChargePct:Math.min(100,(this.arenaTitanCtrl.furyPoints / 3)*100),activeFurySkulls:this.arenaTitanCtrl.activeSkulls.map((sk)=>({id:sk.id,screenX:sk.x / Math.max(1,W),screenY:1.0-sk.yUp / Math.max(1,H),})),});
+const remSec=this.arenaFoeCtrl.idleExhaustionRemainingSec;
+this.ui.arenaHUD.update({subMode:'FOE_COMBAT',knightWins:this.mpMatch?.knightWins??0,foeWins:this.mpMatch?.foeWins??0,knightHP:this.combatFSM.player.hp,knightMaxHP:this.combatFSM.player.maxHP,foeHP:this.combatFSM.foe.hp,foeMaxHP:this.combatFSM.foe.maxHP,speedPowerSlider:this.arenaFoeCtrl.speedPowerSlider,chainPipsRemaining:this.arenaFoeCtrl.remainingPips,chainPipsMax:this.arenaFoeCtrl.maxPips,idleTimerRemainingSec:remSec,idleTimerMaxSec:4.0,furyTier:this.arenaFoeCtrl.furyTier,furyChargePct:Math.min(100,(this.arenaFoeCtrl.furyPoints / 3)*100),activeFurySkulls:this.arenaFoeCtrl.activeSkulls.map((sk)=>({id:sk.id,screenX:sk.x / Math.max(1,W),screenY:1.0-sk.yUp / Math.max(1,H),})),});
 const arenaEl=this.ui.arenaHUD?.el;
 if(arenaEl&&Array.isArray(arenaEl.children)&&arenaEl.children[1]){const idleWrap=arenaEl.children[1];
 const isUrgent=remSec<=1.5;

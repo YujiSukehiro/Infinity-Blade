@@ -71,7 +71,7 @@
         "minQualityScore100": 89.24,
         "maxSurfaceHighlightClipPct": 0.762
       },
-      "all_28_titans": {
+      "all_28_foes": {
         "file": "iter06_all_28_titans_roster.png",
         "resolution": [
           2688,
@@ -4025,7 +4025,7 @@
       "qualityScore100": 92.11
     },
     {
-      "cellId": "all_28_titans::Titan_06",
+      "cellId": "all_28_foes::Foe_06",
       "roiShape": [
         368,
         304
@@ -5131,7 +5131,7 @@
         }
       ]
     },
-    "all_28_titans": {
+    "all_28_foes": {
       "file": "iter06_all_28_titans_roster.png",
       "resolution": [
         2688,
@@ -5143,7 +5143,7 @@
       "maxSurfaceHighlightClipPct": 0.0018,
       "cells": [
         {
-          "cellId": "all_28_titans::Titan_01",
+          "cellId": "all_28_foes::Foe_01",
           "roiShape": [
             368,
             304
@@ -5163,7 +5163,7 @@
           "qualityScore100": 95.02
         },
         {
-          "cellId": "all_28_titans::Titan_02",
+          "cellId": "all_28_foes::Foe_02",
           "roiShape": [
             368,
             304
@@ -5183,7 +5183,7 @@
           "qualityScore100": 94.83
         },
         {
-          "cellId": "all_28_titans::Titan_03",
+          "cellId": "all_28_foes::Foe_03",
           "roiShape": [
             368,
             304
@@ -5203,7 +5203,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "all_28_titans::Titan_04",
+          "cellId": "all_28_foes::Foe_04",
           "roiShape": [
             368,
             304
@@ -5223,7 +5223,7 @@
           "qualityScore100": 99.41
         },
         {
-          "cellId": "all_28_titans::Titan_05",
+          "cellId": "all_28_foes::Foe_05",
           "roiShape": [
             368,
             304
@@ -5243,7 +5243,7 @@
           "qualityScore100": 92.93
         },
         {
-          "cellId": "all_28_titans::Titan_06",
+          "cellId": "all_28_foes::Foe_06",
           "roiShape": [
             368,
             304
@@ -5263,7 +5263,7 @@
           "qualityScore100": 92.36
         },
         {
-          "cellId": "all_28_titans::Titan_07",
+          "cellId": "all_28_foes::Foe_07",
           "roiShape": [
             368,
             304
@@ -5283,7 +5283,7 @@
           "qualityScore100": 96.03
         },
         {
-          "cellId": "all_28_titans::Titan_08",
+          "cellId": "all_28_foes::Foe_08",
           "roiShape": [
             368,
             304
@@ -5303,7 +5303,7 @@
           "qualityScore100": 97.5
         },
         {
-          "cellId": "all_28_titans::Titan_09",
+          "cellId": "all_28_foes::Foe_09",
           "roiShape": [
             368,
             304
@@ -5323,7 +5323,7 @@
           "qualityScore100": 94.69
         },
         {
-          "cellId": "all_28_titans::Titan_10",
+          "cellId": "all_28_foes::Foe_10",
           "roiShape": [
             368,
             304
@@ -5343,7 +5343,7 @@
           "qualityScore100": 96.92
         },
         {
-          "cellId": "all_28_titans::Titan_11",
+          "cellId": "all_28_foes::Foe_11",
           "roiShape": [
             368,
             304
@@ -5363,7 +5363,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "all_28_titans::Titan_12",
+          "cellId": "all_28_foes::Foe_12",
           "roiShape": [
             368,
             304
@@ -5383,7 +5383,7 @@
           "qualityScore100": 95.84
         },
         {
-          "cellId": "all_28_titans::Titan_13",
+          "cellId": "all_28_foes::Foe_13",
           "roiShape": [
             368,
             304
@@ -5403,7 +5403,7 @@
           "qualityScore100": 98.03
         },
         {
-          "cellId": "all_28_titans::Titan_14",
+          "cellId": "all_28_foes::Foe_14",
           "roiShape": [
             368,
             304
@@ -5423,7 +5423,7 @@
           "qualityScore100": 94.45
         },
         {
-          "cellId": "all_28_titans::Titan_15",
+          "cellId": "all_28_foes::Foe_15",
           "roiShape": [
             368,
             304
@@ -5443,7 +5443,7 @@
           "qualityScore100": 96.84
         },
         {
-          "cellId": "all_28_titans::Titan_16",
+          "cellId": "all_28_foes::Foe_16",
           "roiShape": [
             368,
             304
@@ -5463,7 +5463,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "all_28_titans::Titan_17",
+          "cellId": "all_28_foes::Foe_17",
           "roiShape": [
             368,
             304
@@ -5483,7 +5483,7 @@
           "qualityScore100": 94.8
         },
         {
-          "cellId": "all_28_titans::Titan_18",
+          "cellId": "all_28_foes::Foe_18",
           "roiShape": [
             368,
             304
@@ -5503,7 +5503,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "all_28_titans::Titan_19",
+          "cellId": "all_28_foes::Foe_19",
           "roiShape": [
             368,
             304
@@ -5523,7 +5523,7 @@
           "qualityScore100": 99.47
         },
         {
-          "cellId": "all_28_titans::Titan_20",
+          "cellId": "all_28_foes::Foe_20",
           "roiShape": [
             368,
             304
@@ -5543,7 +5543,7 @@
           "qualityScore100": 95.81
         },
         {
-          "cellId": "all_28_titans::Titan_21",
+          "cellId": "all_28_foes::Foe_21",
           "roiShape": [
             368,
             304
@@ -5563,7 +5563,7 @@
           "qualityScore100": 96.45
         },
         {
-          "cellId": "all_28_titans::Titan_22",
+          "cellId": "all_28_foes::Foe_22",
           "roiShape": [
             368,
             304
@@ -5583,7 +5583,7 @@
           "qualityScore100": 95.46
         },
         {
-          "cellId": "all_28_titans::Titan_23",
+          "cellId": "all_28_foes::Foe_23",
           "roiShape": [
             368,
             304
@@ -5603,7 +5603,7 @@
           "qualityScore100": 94.36
         },
         {
-          "cellId": "all_28_titans::Titan_24",
+          "cellId": "all_28_foes::Foe_24",
           "roiShape": [
             368,
             304
@@ -5623,7 +5623,7 @@
           "qualityScore100": 94.65
         },
         {
-          "cellId": "all_28_titans::Titan_25",
+          "cellId": "all_28_foes::Foe_25",
           "roiShape": [
             368,
             304
@@ -5643,7 +5643,7 @@
           "qualityScore100": 97.84
         },
         {
-          "cellId": "all_28_titans::Titan_26",
+          "cellId": "all_28_foes::Foe_26",
           "roiShape": [
             368,
             304
@@ -5663,7 +5663,7 @@
           "qualityScore100": 95.43
         },
         {
-          "cellId": "all_28_titans::Titan_27",
+          "cellId": "all_28_foes::Foe_27",
           "roiShape": [
             368,
             304
@@ -5683,7 +5683,7 @@
           "qualityScore100": 100.0
         },
         {
-          "cellId": "all_28_titans::Titan_28",
+          "cellId": "all_28_foes::Foe_28",
           "roiShape": [
             368,
             304

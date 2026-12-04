@@ -60,7 +60,7 @@ def _transform_equip_dcs(dcs: List[Dict], world_mat: np.ndarray) -> List[Dict]:
 def main() -> None:
     t0 = time.perf_counter()
     catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
-    by_id = {t["id"]: t for t in catalog.get("titans", [])}
+    by_id = {t["id"]: t for t in catalog.get("foes", [])}
     equip_cache: Dict[str, List[Dict]] = {}
 
     def get_equip_dcs(item_id: Optional[str]) -> Optional[List[Dict]]:
@@ -91,9 +91,9 @@ def main() -> None:
 
     cells = []
     for tid, bust_only, yaw, pitch, zoom, _ in specs:
-        titan = by_id[tid]
-        eq = titan.get("equipment", {}) or {}
-        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / titan["modelPath"])
+        foe = by_id[tid]
+        eq = foe.get("equipment", {}) or {}
+        sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / foe["modelPath"])
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         body_dcs, _, _ = sc.collect_posed_drawcalls("Idle_Combat", 0.25)
         wm = sc.evaluate_world_nodes("Idle_Combat", 0.25)

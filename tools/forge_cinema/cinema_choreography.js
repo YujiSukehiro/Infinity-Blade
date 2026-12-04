@@ -831,7 +831,7 @@ export const SCENE_CHOREOGRAPHY = {
     actors: [
       { ...HERO_MIDCASTLE, wpn: null },
       {
-        id: "titan",
+        id: "foe",
         body: "/assets/models/characters/titan_15.glb",
         wpn: "/assets/models/equipment/wpn_15.glb",
         shd: "/assets/models/equipment/shd_05.glb",
@@ -872,7 +872,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.05, 0.98],
           },
-          titan: {
+          foe: {
             posFrom: [0.24, 0.14, -1.18],
             posTo: [0.20, 0.14, -0.92],
             snapFloor: true,

@@ -1,15 +1,15 @@
 import { ITEMS_BY_ID } from "../data/items_db.js";
-import { TITANS_DB } from "../data/enemies_db.js";
+import { FOES_DB } from "../data/enemies_db.js";
 import {
   ARCHETYPE_CUE_POOLS,
   HERO_CUE_POOLS,
-  TITAN_VOCAL_ARCHETYPES,
-  resolveTitanVocalArchetype,
+  FOE_VOCAL_ARCHETYPES,
+  resolveFoeVocalArchetype,
 } from "./combat_vocals.js";
 
-const TITANS_BY_ID = new Map((TITANS_DB || []).map((t) => [String(t.id).toLowerCase(), t]));
+const FOES_BY_ID = new Map((FOES_DB || []).map((t) => [String(t.id).toLowerCase(), t]));
 
-export const BESPOKE_WEAPON_AND_TITAN_FOLEY_CUES = Object.freeze({
+export const BESPOKE_WEAPON_AND_FOE_FOLEY_CUES = Object.freeze({
   wpn_swing_light: Object.freeze({ pitchVar: 0.03, priority: 0.86, kind: "whoosh", bus: "combat", sidechainDb: 0 }),
   wpn_swing_heavy: Object.freeze({ pitchVar: 0.03, priority: 0.89, kind: "whoosh_heavy", bus: "combat", sidechainDb: 0 }),
   wpn_hit_slash_light: Object.freeze({ pitchVar: 0.03, priority: 0.90, kind: "hit", bus: "combat", sidechainDb: 0 }),
@@ -165,36 +165,36 @@ export function resolvePlayerWeaponAudio(weaponItem = null) {
   };
 }
 
-export function resolveTitanActionAudio(titanSpec = null, { isHeavy = false } = {}) {
-  let resolved = titanSpec;
-  if (typeof titanSpec === "string") {
-    const tid = titanSpec.trim().toLowerCase();
-    resolved = TITANS_BY_ID.get(tid) || { id: tid };
-  } else if (titanSpec && typeof titanSpec === "object") {
-    const tid = String(titanSpec.id || titanSpec.titanId || "").trim().toLowerCase();
-    const dbT = tid ? TITANS_BY_ID.get(tid) : null;
-    resolved = dbT ? { ...dbT, ...titanSpec } : titanSpec;
+export function resolveFoeActionAudio(foeSpec = null, { isHeavy = false } = {}) {
+  let resolved = foeSpec;
+  if (typeof foeSpec === "string") {
+    const tid = foeSpec.trim().toLowerCase();
+    resolved = FOES_BY_ID.get(tid) || { id: tid };
+  } else if (foeSpec && typeof foeSpec === "object") {
+    const tid = String(foeSpec.id || foeSpec.foeId || "").trim().toLowerCase();
+    const dbT = tid ? FOES_BY_ID.get(tid) : null;
+    resolved = dbT ? { ...dbT, ...foeSpec } : foeSpec;
   } else {
     resolved = {};
   }
 
-  const tid = String(resolved.id || resolved.titanId || "").trim().toLowerCase();
+  const tid = String(resolved.id || resolved.foeId || "").trim().toLowerCase();
   const rig = String(resolved.rigClass || "").trim().toUpperCase();
   const name = String(resolved.name || resolved.archetype || "").toLowerCase();
-  const vocalArchetype = resolveTitanVocalArchetype({
-    titanId: tid,
+  const vocalArchetype = resolveFoeVocalArchetype({
+    foeId: tid,
     rigClass: rig,
     name,
     archetype: resolved.vocalArchetype || null,
   });
 
-  if (tid === "titan_07" || vocalArchetype === TITAN_VOCAL_ARCHETYPES.RAIDRIAR) {
+  if (tid === "titan_07" || vocalArchetype === FOE_VOCAL_ARCHETYPES.RAIDRIAR) {
     return {
-      titanId: tid || "titan_07",
+      foeId: tid || "titan_07",
       swingCue: isHeavy ? "infinity_blade_swing" : "titan_whoosh_heavy",
       hitPlayerCue: "wpn_hit_heavy_crush",
       footstepPitch: 0.94,
-      vocalArchetype: TITAN_VOCAL_ARCHETYPES.RAIDRIAR,
+      vocalArchetype: FOE_VOCAL_ARCHETYPES.RAIDRIAR,
     };
   }
 
@@ -204,15 +204,15 @@ export function resolveTitanActionAudio(titanSpec = null, { isHeavy = false } = 
     tid === "titan_26" ||
     tid === "titan_27" ||
     tid === "titan_09" ||
-    vocalArchetype === TITAN_VOCAL_ARCHETYPES.EXO_MECH ||
+    vocalArchetype === FOE_VOCAL_ARCHETYPES.EXO_MECH ||
     /\b(mech|golem|automaton|zero)\b/.test(name)
   ) {
     return {
-      titanId: tid || null,
+      foeId: tid || null,
       swingCue: "titan_swing_mech",
       hitPlayerCue: "titan_hit_mech",
       footstepPitch: 0.76,
-      vocalArchetype: TITAN_VOCAL_ARCHETYPES.EXO_MECH,
+      vocalArchetype: FOE_VOCAL_ARCHETYPES.EXO_MECH,
     };
   }
 
@@ -226,7 +226,7 @@ export function resolveTitanActionAudio(titanSpec = null, { isHeavy = false } = 
     /\b(colossus|gortoel|foreman|stone_sentinel|giant|troll|executioner|warden)\b/.test(name)
   ) {
     return {
-      titanId: tid || null,
+      foeId: tid || null,
       swingCue: "titan_swing_colossus",
       hitPlayerCue: "titan_hit_colossus",
       footstepPitch: 0.72,
@@ -241,21 +241,21 @@ export function resolveTitanActionAudio(titanSpec = null, { isHeavy = false } = 
     tid === "titan_19" ||
     tid === "titan_20" ||
     tid === "titan_21" ||
-    vocalArchetype === TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN ||
+    vocalArchetype === FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN ||
     /(assassin|kuero|lizardman|sorok|raider_queen|queen|archer|jester|rogue)/.test(name)
   ) {
     return {
-      titanId: tid || null,
+      foeId: tid || null,
       swingCue: "titan_swing_assassin",
       hitPlayerCue: "wpn_hit_slash_light",
       footstepPitch: 1.14,
-      vocalArchetype: TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN,
+      vocalArchetype: FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN,
     };
   }
 
   const heavyKnight = Boolean(isHeavy || rig === "RIG_B_BRUTE");
   return {
-    titanId: tid || null,
+    foeId: tid || null,
     swingCue: heavyKnight ? "titan_whoosh_heavy" : "titan_whoosh_light",
     hitPlayerCue: heavyKnight ? "wpn_hit_heavy_crush" : "hit_flesh_armor",
     footstepPitch: rig === "RIG_B_BRUTE" ? 0.88 : 1.0,
@@ -292,8 +292,8 @@ export function resolveCharacterVocalProfile(actorSpec = null) {
       pools: HERO_CUE_POOLS,
     };
   }
-  const vocalArchetype = resolveTitanVocalArchetype(
-    typeof actorSpec === "string" ? { titanId: actorSpec } : actorSpec
+  const vocalArchetype = resolveFoeVocalArchetype(
+    typeof actorSpec === "string" ? { foeId: actorSpec } : actorSpec
   );
   const pool = ARCHETYPE_CUE_POOLS[vocalArchetype] || ARCHETYPE_CUE_POOLS.DEATHLESS_KNIGHT;
   return {

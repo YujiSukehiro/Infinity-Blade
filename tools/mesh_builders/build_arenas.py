@@ -1124,7 +1124,7 @@ def build_beveled_flagstones(
             bz = dz * rng.uniform(0.45, 0.485)
             tx = bx * 0.87
             tz = bz * 0.87
-            # Subtle center flatness in immediate duel foot-zone so Hero/Titan feet never float or clip
+            # Subtle center flatness in immediate duel foot-zone so Hero/Foe feet never float or clip
             dist_duel = math.hypot(cx, cz - 0.5)
             relief_scale = 0.25 if dist_duel < 2.8 else 1.0
             h_top = y_base + 0.048 + rng.uniform(-0.016, 0.024) * relief_scale

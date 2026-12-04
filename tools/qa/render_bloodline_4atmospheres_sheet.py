@@ -491,7 +491,7 @@ PANEL_SPECS = [
             "t": 0.18,
             "twoTone04": True,
         },
-        "titan": {
+        "foe": {
             "body": "assets/models/characters/titan_03.glb",
             "weapon": "assets/models/equipment/wpn_10.glb",
             "shield": "assets/models/equipment/shd_02.glb",
@@ -535,7 +535,7 @@ PANEL_SPECS = [
             "anim": "Idle_Combat",
             "t": 0.22,
         },
-        "titan": {
+        "foe": {
             "body": "assets/models/characters/titan_09.glb",
             "weapon": "assets/models/equipment/wpn_15.glb",
             "shield": "assets/models/equipment/shd_09.glb",
@@ -579,7 +579,7 @@ PANEL_SPECS = [
             "anim": "Idle_Combat",
             "t": 0.15,
         },
-        "titan": {
+        "foe": {
             "body": "assets/models/characters/titan_21.glb",
             "weapon": "assets/models/equipment/wpn_36.glb",
             "shield": None,
@@ -623,7 +623,7 @@ PANEL_SPECS = [
             "anim": "Idle_Combat",
             "t": 0.20,
         },
-        "titan": {
+        "foe": {
             "body": "assets/models/characters/titan_17.glb",
             "weapon": "assets/models/equipment/wpn_44.glb",
             "shield": "assets/models/equipment/shd_19.glb",
@@ -654,7 +654,7 @@ def render_atmosphere_cell(
     arena_dcs = arena_cache[arena_rel]
 
     s_cfg = spec["hero"]
-    t_cfg = spec["titan"]
+    t_cfg = spec["foe"]
     s_pos = s_cfg["pos"]
     t_pos = t_cfg["pos"]
 
@@ -672,7 +672,7 @@ def render_atmosphere_cell(
     if s_cfg.get("twoTone04"):
         apply_cycle22_hero_arm04_two_tone_dcs(hero_dcs)
 
-    titan_dcs, _ = spawn_actor_with_gear(
+    foe_dcs, _ = spawn_actor_with_gear(
         body_rel=t_cfg["body"],
         pos=t_pos,
         face_target=s_pos,
@@ -708,7 +708,7 @@ def render_atmosphere_cell(
     foot_b = np.array(t_pos, dtype=np.float32)
     solid_zero = make_solid_tex((0.0, 0.0, 0.0, 1.0))
 
-    for group_dcs, nclip, is_arena in [(arena_dcs, 0.55, True), (hero_dcs, 0.12, False), (titan_dcs, 0.12, False)]:
+    for group_dcs, nclip, is_arena in [(arena_dcs, 0.55, True), (hero_dcs, 0.12, False), (foe_dcs, 0.12, False)]:
         for dc in group_dcs:
             v_cam = np.ascontiguousarray((dc["v_world"] - cam_pos) @ view_rot.T, dtype=np.float32)
             m = dc["mat"]

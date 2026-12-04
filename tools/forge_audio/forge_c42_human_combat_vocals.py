@@ -572,7 +572,7 @@ def curate_clean_voice_references() -> List[str]:
     role_map = [
         ("hero", "blaidd", 0.0, 5.8),
         ("raidriar", "death", 0.0, 7.0),
-        ("titan", "blaidd", 0.0, 5.8),
+        ("foe", "blaidd", 0.0, 5.8),
         ("father", "morgan_freeman", 0.0, 8.0),
         ("worker", "gandalf", 0.0, 8.0),
     ]

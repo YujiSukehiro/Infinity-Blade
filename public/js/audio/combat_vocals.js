@@ -1,10 +1,10 @@
 export const COMBAT_VOCAL_EVENTS = Object.freeze({
-  TITAN_TAUNT: "TITAN_TAUNT",
-  TITAN_ENGAGE: "TITAN_ENGAGE",
-  TITAN_ATTACK: "TITAN_ATTACK",
-  TITAN_HEAVY_ATTACK: "TITAN_HEAVY_ATTACK",
-  TITAN_HIT: "TITAN_HIT",
-  TITAN_STAGGER: "TITAN_STAGGER",
+  FOE_TAUNT: "FOE_TAUNT",
+  FOE_ENGAGE: "FOE_ENGAGE",
+  FOE_ATTACK: "FOE_ATTACK",
+  FOE_HEAVY_ATTACK: "FOE_HEAVY_ATTACK",
+  FOE_HIT: "FOE_HIT",
+  FOE_STAGGER: "FOE_STAGGER",
   HERO_ATTACK: "HERO_ATTACK",
   HERO_HEAVY_ATTACK: "HERO_HEAVY_ATTACK",
   HERO_FINISHER: "HERO_FINISHER",
@@ -14,7 +14,7 @@ export const COMBAT_VOCAL_EVENTS = Object.freeze({
   HERO_STAGGER: "HERO_STAGGER",
 });
 
-export const TITAN_VOCAL_ARCHETYPES = Object.freeze({
+export const FOE_VOCAL_ARCHETYPES = Object.freeze({
   RAIDRIAR: "RAIDRIAR",
   DEATHLESS_KNIGHT: "DEATHLESS_KNIGHT",
   COLOSSUS_BRUTE: "COLOSSUS_BRUTE",
@@ -28,10 +28,10 @@ export const TITAN_VOCAL_ARCHETYPES = Object.freeze({
 });
 
 export const COMBAT_VOCAL_COOLDOWNS = Object.freeze({
-  titanGruntSec: 1.05,
+  foeGruntSec: 1.05,
   heroGruntSec: 0.92,
   heroDodgeSec: 0.68,
-  titanTauntSec: 7.50,
+  foeTauntSec: 7.50,
   hitAfterAttackGraceSec: 0.28,
 });
 
@@ -60,30 +60,30 @@ export const COMBAT_VOCALS_CATALOG = Object.freeze({
   vox_taunt_brute_01: _mkVox("vox_taunt_brute_01", "taunt", "COLOSSUS_BRUTE", 0.96, 0.020, 0.96, 0.12, "I will crush your bones!"),
   vox_taunt_brute_02: _mkVox("vox_taunt_brute_02", "taunt", "COLOSSUS_BRUTE", 0.96, 0.020, 0.96, 0.12, "Bleed for the Stack!"),
 
-  vox_knight_atk_01: _mkVox("vox_knight_atk_01", "titan_attack", "DEATHLESS_KNIGHT", 0.87, 0.030, 0.88, 0.14),
-  vox_knight_atk_02: _mkVox("vox_knight_atk_02", "titan_attack", "DEATHLESS_KNIGHT", 0.88, 0.030, 0.88, 0.14),
-  vox_knight_atk_03: _mkVox("vox_knight_atk_03", "titan_attack", "DEATHLESS_KNIGHT", 0.90, 0.030, 0.90, 0.14),
-  vox_raidriar_atk_01: _mkVox("vox_raidriar_atk_01", "titan_attack", "RAIDRIAR", 0.90, 0.025, 0.92, 0.12),
-  vox_raidriar_atk_02: _mkVox("vox_raidriar_atk_02", "titan_attack", "RAIDRIAR", 0.92, 0.025, 0.92, 0.12),
-  vox_raidriar_heavy_01: _mkVox("vox_raidriar_heavy_01", "titan_attack", "RAIDRIAR", 0.94, 0.025, 0.94, 0.12),
-  vox_brute_atk_01: _mkVox("vox_brute_atk_01", "titan_attack", "COLOSSUS_BRUTE", 0.91, 0.030, 0.91, 0.14),
-  vox_brute_atk_02: _mkVox("vox_brute_atk_02", "titan_attack", "COLOSSUS_BRUTE", 0.94, 0.030, 0.93, 0.14),
-  vox_brute_hit_01: _mkVox("vox_brute_hit_01", "titan_hit", "COLOSSUS_BRUTE", 0.92, 0.030, 0.92, 0.14),
-  vox_assassin_atk_01: _mkVox("vox_assassin_atk_01", "titan_attack", "FERAL_ASSASSIN", 0.89, 0.030, 0.90, 0.14),
-  vox_assassin_atk_02: _mkVox("vox_assassin_atk_02", "titan_attack", "FERAL_ASSASSIN", 0.90, 0.030, 0.90, 0.14),
-  vox_assassin_hit_01: _mkVox("vox_assassin_hit_01", "titan_hit", "FERAL_ASSASSIN", 0.90, 0.030, 0.91, 0.14),
-  vox_assassin_hit_02: _mkVox("vox_assassin_hit_02", "titan_stagger", "FERAL_ASSASSIN", 0.92, 0.030, 0.93, 0.14),
-  vox_monster_roar_01: _mkVox("vox_monster_roar_01", "titan_attack", "MONSTER", 0.92, 0.035, 0.92, 0.14),
-  vox_monster_roar_02: _mkVox("vox_monster_roar_02", "titan_attack", "MONSTER", 0.94, 0.035, 0.93, 0.14),
-  vox_monster_hit_01: _mkVox("vox_monster_hit_01", "titan_hit", "MONSTER", 0.92, 0.035, 0.91, 0.14),
-  vox_monster_hit_02: _mkVox("vox_monster_hit_02", "titan_stagger", "MONSTER", 0.95, 0.030, 0.94, 0.14),
-  vox_mech_atk_01: _mkVox("vox_mech_atk_01", "titan_attack", "EXO_MECH", 0.90, 0.025, 0.91, 0.14),
-  vox_mech_hit_01: _mkVox("vox_mech_hit_01", "titan_hit", "EXO_MECH", 0.92, 0.025, 0.92, 0.14),
-  vox_titan_hit_01: _mkVox("vox_titan_hit_01", "titan_hit", "DEATHLESS_KNIGHT", 0.87, 0.030, 0.89, 0.14),
-  vox_titan_hit_02: _mkVox("vox_titan_hit_02", "titan_hit", "DEATHLESS_KNIGHT", 0.89, 0.030, 0.89, 0.14),
-  vox_titan_hit_03: _mkVox("vox_titan_hit_03", "titan_hit", "RAIDRIAR", 0.90, 0.030, 0.90, 0.12),
-  vox_titan_stagger_01: _mkVox("vox_titan_stagger_01", "titan_stagger", "DEATHLESS_KNIGHT", 0.94, 0.030, 0.94, 0.12),
-  vox_knight_stagger_01: _mkVox("vox_knight_stagger_01", "titan_stagger", "DEATHLESS_KNIGHT", 0.93, 0.030, 0.94, 0.12),
+  vox_knight_atk_01: _mkVox("vox_knight_atk_01", "foe_attack", "DEATHLESS_KNIGHT", 0.87, 0.030, 0.88, 0.14),
+  vox_knight_atk_02: _mkVox("vox_knight_atk_02", "foe_attack", "DEATHLESS_KNIGHT", 0.88, 0.030, 0.88, 0.14),
+  vox_knight_atk_03: _mkVox("vox_knight_atk_03", "foe_attack", "DEATHLESS_KNIGHT", 0.90, 0.030, 0.90, 0.14),
+  vox_raidriar_atk_01: _mkVox("vox_raidriar_atk_01", "foe_attack", "RAIDRIAR", 0.90, 0.025, 0.92, 0.12),
+  vox_raidriar_atk_02: _mkVox("vox_raidriar_atk_02", "foe_attack", "RAIDRIAR", 0.92, 0.025, 0.92, 0.12),
+  vox_raidriar_heavy_01: _mkVox("vox_raidriar_heavy_01", "foe_attack", "RAIDRIAR", 0.94, 0.025, 0.94, 0.12),
+  vox_brute_atk_01: _mkVox("vox_brute_atk_01", "foe_attack", "COLOSSUS_BRUTE", 0.91, 0.030, 0.91, 0.14),
+  vox_brute_atk_02: _mkVox("vox_brute_atk_02", "foe_attack", "COLOSSUS_BRUTE", 0.94, 0.030, 0.93, 0.14),
+  vox_brute_hit_01: _mkVox("vox_brute_hit_01", "foe_hit", "COLOSSUS_BRUTE", 0.92, 0.030, 0.92, 0.14),
+  vox_assassin_atk_01: _mkVox("vox_assassin_atk_01", "foe_attack", "FERAL_ASSASSIN", 0.89, 0.030, 0.90, 0.14),
+  vox_assassin_atk_02: _mkVox("vox_assassin_atk_02", "foe_attack", "FERAL_ASSASSIN", 0.90, 0.030, 0.90, 0.14),
+  vox_assassin_hit_01: _mkVox("vox_assassin_hit_01", "foe_hit", "FERAL_ASSASSIN", 0.90, 0.030, 0.91, 0.14),
+  vox_assassin_hit_02: _mkVox("vox_assassin_hit_02", "foe_stagger", "FERAL_ASSASSIN", 0.92, 0.030, 0.93, 0.14),
+  vox_monster_roar_01: _mkVox("vox_monster_roar_01", "foe_attack", "MONSTER", 0.92, 0.035, 0.92, 0.14),
+  vox_monster_roar_02: _mkVox("vox_monster_roar_02", "foe_attack", "MONSTER", 0.94, 0.035, 0.93, 0.14),
+  vox_monster_hit_01: _mkVox("vox_monster_hit_01", "foe_hit", "MONSTER", 0.92, 0.035, 0.91, 0.14),
+  vox_monster_hit_02: _mkVox("vox_monster_hit_02", "foe_stagger", "MONSTER", 0.95, 0.030, 0.94, 0.14),
+  vox_mech_atk_01: _mkVox("vox_mech_atk_01", "foe_attack", "EXO_MECH", 0.90, 0.025, 0.91, 0.14),
+  vox_mech_hit_01: _mkVox("vox_mech_hit_01", "foe_hit", "EXO_MECH", 0.92, 0.025, 0.92, 0.14),
+  vox_titan_hit_01: _mkVox("vox_titan_hit_01", "foe_hit", "DEATHLESS_KNIGHT", 0.87, 0.030, 0.89, 0.14),
+  vox_titan_hit_02: _mkVox("vox_titan_hit_02", "foe_hit", "DEATHLESS_KNIGHT", 0.89, 0.030, 0.89, 0.14),
+  vox_titan_hit_03: _mkVox("vox_titan_hit_03", "foe_hit", "RAIDRIAR", 0.90, 0.030, 0.90, 0.12),
+  vox_titan_stagger_01: _mkVox("vox_titan_stagger_01", "foe_stagger", "DEATHLESS_KNIGHT", 0.94, 0.030, 0.94, 0.12),
+  vox_knight_stagger_01: _mkVox("vox_knight_stagger_01", "foe_stagger", "DEATHLESS_KNIGHT", 0.93, 0.030, 0.94, 0.12),
 
   vox_siris_atk_01: _mkVox("vox_siris_atk_01", "hero_attack", "HERO", 0.83, 0.030, 0.87, -0.18),
   vox_siris_atk_02: _mkVox("vox_siris_atk_02", "hero_attack", "HERO", 0.85, 0.030, 0.88, -0.18),
@@ -104,30 +104,30 @@ export const HEAVY_FOLEY_CUES = Object.freeze({
   footstep_wood: Object.freeze({ pitchVar: 0.035, priority: 0.72, kind: "footstep_wood", bus: "world", sidechainDb: 0 }),
 });
 
-const MONSTER_TITAN_IDS = new Set(["titan_14", "titan_15", "titan_22", "titan_23", "titan_24", "titan_25"]);
-const BRUTE_WARLORD_TITAN_IDS = new Set(["titan_10", "titan_11", "titan_12", "titan_13", "titan_16", "titan_18"]);
-const ASSASSIN_TITAN_IDS = new Set(["titan_02", "titan_06", "titan_19", "titan_20", "titan_21"]);
-const MECH_TITAN_IDS = new Set(["titan_09", "titan_26", "titan_27", "titan_28"]);
+const MONSTER_FOE_IDS = new Set(["titan_14", "titan_15", "titan_22", "titan_23", "titan_24", "titan_25"]);
+const BRUTE_WARLORD_FOE_IDS = new Set(["titan_10", "titan_11", "titan_12", "titan_13", "titan_16", "titan_18"]);
+const ASSASSIN_FOE_IDS = new Set(["titan_02", "titan_06", "titan_19", "titan_20", "titan_21"]);
+const MECH_FOE_IDS = new Set(["titan_09", "titan_26", "titan_27", "titan_28"]);
 
-export function resolveTitanVocalArchetype({ titanId = null, rigClass = null, name = null, archetype = null } = {}) {
-  if (archetype && TITAN_VOCAL_ARCHETYPES[String(archetype).toUpperCase()]) {
-    return TITAN_VOCAL_ARCHETYPES[String(archetype).toUpperCase()];
+export function resolveFoeVocalArchetype({ foeId = null, rigClass = null, name = null, archetype = null } = {}) {
+  if (archetype && FOE_VOCAL_ARCHETYPES[String(archetype).toUpperCase()]) {
+    return FOE_VOCAL_ARCHETYPES[String(archetype).toUpperCase()];
   }
-  const tid = String(titanId || "").trim().toLowerCase();
+  const tid = String(foeId || "").trim().toLowerCase();
   const rig = String(rigClass || "").trim().toUpperCase();
   const nm = String(name || "").trim().toLowerCase();
-  if (tid === "titan_07" || nm.includes("raidriar") || nm.includes("god king")) return TITAN_VOCAL_ARCHETYPES.RAIDRIAR;
-  if (MECH_TITAN_IDS.has(tid) || rig === "RIG_E_MECH" || /\b(mech|golem|automaton)\b/.test(nm)) return TITAN_VOCAL_ARCHETYPES.EXO_MECH;
-  if (ASSASSIN_TITAN_IDS.has(tid) || rig === "RIG_C_DUAL" || /(kuero|lizardman|sorok|archer|queen|assassin|jester|rogue)/.test(nm)) {
-    return TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN;
+  if (tid === "titan_07" || nm.includes("raidriar") || nm.includes("god king")) return FOE_VOCAL_ARCHETYPES.RAIDRIAR;
+  if (MECH_FOE_IDS.has(tid) || rig === "RIG_E_MECH" || /\b(mech|golem|automaton)\b/.test(nm)) return FOE_VOCAL_ARCHETYPES.EXO_MECH;
+  if (ASSASSIN_FOE_IDS.has(tid) || rig === "RIG_C_DUAL" || /(kuero|lizardman|sorok|archer|queen|assassin|jester|rogue)/.test(nm)) {
+    return FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN;
   }
-  if (MONSTER_TITAN_IDS.has(tid) || rig === "RIG_D_GIANT") return TITAN_VOCAL_ARCHETYPES.MONSTER;
-  if (BRUTE_WARLORD_TITAN_IDS.has(tid) || rig === "RIG_B_BRUTE" || /(brute|colossus|gortoel)/.test(nm)) return TITAN_VOCAL_ARCHETYPES.COLOSSUS_BRUTE;
-  return TITAN_VOCAL_ARCHETYPES.DEATHLESS_KNIGHT;
+  if (MONSTER_FOE_IDS.has(tid) || rig === "RIG_D_GIANT") return FOE_VOCAL_ARCHETYPES.MONSTER;
+  if (BRUTE_WARLORD_FOE_IDS.has(tid) || rig === "RIG_B_BRUTE" || /(brute|colossus|gortoel)/.test(nm)) return FOE_VOCAL_ARCHETYPES.COLOSSUS_BRUTE;
+  return FOE_VOCAL_ARCHETYPES.DEATHLESS_KNIGHT;
 }
 
 export const ARCHETYPE_CUE_POOLS = Object.freeze({
-  [TITAN_VOCAL_ARCHETYPES.RAIDRIAR]: Object.freeze({
+  [FOE_VOCAL_ARCHETYPES.RAIDRIAR]: Object.freeze({
     taunt: ["vox_taunt_raidriar_01", "vox_taunt_raidriar_02", "vox_taunt_raidriar_03", "vox_taunt_raidriar_04"],
     attack: ["vox_raidriar_atk_01", "vox_raidriar_atk_02", "vox_knight_atk_02"],
     heavyAttack: ["vox_raidriar_heavy_01", "vox_raidriar_atk_02", "vox_raidriar_atk_01"],
@@ -135,7 +135,7 @@ export const ARCHETYPE_CUE_POOLS = Object.freeze({
     stagger: ["vox_titan_stagger_01", "vox_knight_stagger_01", "vox_titan_hit_03"],
     pitchBase: 0.99,
   }),
-  [TITAN_VOCAL_ARCHETYPES.DEATHLESS_KNIGHT]: Object.freeze({
+  [FOE_VOCAL_ARCHETYPES.DEATHLESS_KNIGHT]: Object.freeze({
     taunt: ["vox_taunt_knight_01", "vox_taunt_knight_02", "vox_taunt_knight_03", "vox_taunt_knight_04"],
     attack: ["vox_knight_atk_01", "vox_knight_atk_02", "vox_knight_atk_03"],
     heavyAttack: ["vox_knight_atk_03", "vox_raidriar_heavy_01", "vox_knight_atk_02"],
@@ -143,7 +143,7 @@ export const ARCHETYPE_CUE_POOLS = Object.freeze({
     stagger: ["vox_titan_stagger_01", "vox_knight_stagger_01"],
     pitchBase: 1.00,
   }),
-  [TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN]: Object.freeze({
+  [FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN]: Object.freeze({
     taunt: ["vox_taunt_knight_01", "vox_taunt_knight_02", "vox_assassin_atk_01"],
     attack: ["vox_assassin_atk_01", "vox_assassin_atk_02", "vox_knight_atk_01"],
     heavyAttack: ["vox_assassin_atk_02", "vox_assassin_atk_01"],
@@ -151,7 +151,7 @@ export const ARCHETYPE_CUE_POOLS = Object.freeze({
     stagger: ["vox_assassin_hit_02", "vox_assassin_hit_01"],
     pitchBase: 1.02,
   }),
-  [TITAN_VOCAL_ARCHETYPES.COLOSSUS_BRUTE]: Object.freeze({
+  [FOE_VOCAL_ARCHETYPES.COLOSSUS_BRUTE]: Object.freeze({
     taunt: ["vox_taunt_brute_01", "vox_taunt_brute_02", "vox_taunt_knight_04"],
     attack: ["vox_brute_atk_01", "vox_brute_atk_02", "vox_knight_atk_03"],
     heavyAttack: ["vox_brute_atk_02", "vox_brute_atk_01", "vox_monster_roar_01"],
@@ -159,7 +159,7 @@ export const ARCHETYPE_CUE_POOLS = Object.freeze({
     stagger: ["vox_titan_stagger_01", "vox_brute_hit_01", "vox_knight_stagger_01"],
     pitchBase: 0.98,
   }),
-  [TITAN_VOCAL_ARCHETYPES.MONSTER]: Object.freeze({
+  [FOE_VOCAL_ARCHETYPES.MONSTER]: Object.freeze({
     taunt: ["vox_monster_roar_02", "vox_monster_roar_01", "vox_taunt_brute_01"],
     attack: ["vox_monster_roar_01", "vox_monster_roar_02", "vox_brute_atk_02"],
     heavyAttack: ["vox_monster_roar_02", "vox_monster_roar_01"],
@@ -167,7 +167,7 @@ export const ARCHETYPE_CUE_POOLS = Object.freeze({
     stagger: ["vox_monster_hit_02", "vox_monster_roar_02"],
     pitchBase: 0.97,
   }),
-  [TITAN_VOCAL_ARCHETYPES.EXO_MECH]: Object.freeze({
+  [FOE_VOCAL_ARCHETYPES.EXO_MECH]: Object.freeze({
     taunt: ["vox_mech_atk_01", "vox_monster_roar_02"],
     attack: ["vox_mech_atk_01", "vox_brute_atk_01"],
     heavyAttack: ["vox_mech_atk_01", "vox_monster_roar_02"],
@@ -192,23 +192,23 @@ export function resolveAnimationVocalEvent(clipName, { isPlayer = true } = {}) {
   if (!raw) return null;
   if (/^Dodge_/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_DODGE : null;
   if (/^Combo_Finish_|Finisher|Stab/i.test(raw)) {
-    return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_FINISHER : COMBAT_VOCAL_EVENTS.TITAN_HEAVY_ATTACK;
+    return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_FINISHER : COMBAT_VOCAL_EVENTS.FOE_HEAVY_ATTACK;
   }
-  if (/Riposte/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_RIPOSTE : COMBAT_VOCAL_EVENTS.TITAN_STAGGER;
+  if (/Riposte/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_RIPOSTE : COMBAT_VOCAL_EVENTS.FOE_STAGGER;
   if (/Dizzy_Stun|Parry_Staggered|Hit_React_Heavy|Guard_Crush/i.test(raw)) {
-    return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_STAGGER : COMBAT_VOCAL_EVENTS.TITAN_STAGGER;
+    return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_STAGGER : COMBAT_VOCAL_EVENTS.FOE_STAGGER;
   }
-  if (/^Hit_React/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_HIT : COMBAT_VOCAL_EVENTS.TITAN_HIT;
+  if (/^Hit_React/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_HIT : COMBAT_VOCAL_EVENTS.FOE_HIT;
   if (/Helio_Tempest|Hydraulic_Slam|Mirror_Fury|Sky_Cleave|Shield_Bash|Heavy/i.test(raw)) {
-    return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_HEAVY_ATTACK : COMBAT_VOCAL_EVENTS.TITAN_HEAVY_ATTACK;
+    return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_HEAVY_ATTACK : COMBAT_VOCAL_EVENTS.FOE_HEAVY_ATTACK;
   }
-  if (/^Slash_/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_ATTACK : COMBAT_VOCAL_EVENTS.TITAN_ATTACK;
-  if (/^Intro_Taunt/i.test(raw)) return isPlayer ? null : COMBAT_VOCAL_EVENTS.TITAN_TAUNT;
+  if (/^Slash_/i.test(raw)) return isPlayer ? COMBAT_VOCAL_EVENTS.HERO_ATTACK : COMBAT_VOCAL_EVENTS.FOE_ATTACK;
+  if (/^Intro_Taunt/i.test(raw)) return isPlayer ? null : COMBAT_VOCAL_EVENTS.FOE_TAUNT;
   return null;
 }
 
-export function getCombatVocalPreloadCueIds(titanSpec = {}) {
-  const arch = resolveTitanVocalArchetype(titanSpec);
+export function getCombatVocalPreloadCueIds(foeSpec = {}) {
+  const arch = resolveFoeVocalArchetype(foeSpec);
   const pool = ARCHETYPE_CUE_POOLS[arch] || ARCHETYPE_CUE_POOLS.DEATHLESS_KNIGHT;
   return [
     ...new Set([
@@ -238,18 +238,18 @@ const HERO_EVENTS_SET = new Set([
 
 export class CombatVocalDirector {
   constructor(cooldowns = {}) {
-    this.titanGruntCooldownSec = Number(cooldowns.titanGruntSec ?? COMBAT_VOCAL_COOLDOWNS.titanGruntSec);
+    this.foeGruntCooldownSec = Number(cooldowns.foeGruntSec ?? COMBAT_VOCAL_COOLDOWNS.foeGruntSec);
     this.heroGruntCooldownSec = Number(cooldowns.heroGruntSec ?? COMBAT_VOCAL_COOLDOWNS.heroGruntSec);
     this.heroDodgeCooldownSec = Number(cooldowns.heroDodgeSec ?? COMBAT_VOCAL_COOLDOWNS.heroDodgeSec);
-    this.titanTauntCooldownSec = Number(cooldowns.titanTauntSec ?? COMBAT_VOCAL_COOLDOWNS.titanTauntSec);
+    this.foeTauntCooldownSec = Number(cooldowns.foeTauntSec ?? COMBAT_VOCAL_COOLDOWNS.foeTauntSec);
     this.reset();
   }
 
   reset() {
-    this.lastTitanGruntTime = -999;
+    this.lastFoeGruntTime = -999;
     this.lastHeroGruntTime = -999;
     this.lastHeroDodgeTime = -999;
-    this.lastTitanTauntTime = -999;
+    this.lastFoeTauntTime = -999;
     this.activeTauntUntilTime = -999;
     this._cursors = new Map();
     this._lastPickedByPool = new Map();
@@ -332,32 +332,32 @@ export class CombatVocalDirector {
       };
     }
 
-    const arch = resolveTitanVocalArchetype(opts);
+    const arch = resolveFoeVocalArchetype(opts);
     const archPool = ARCHETYPE_CUE_POOLS[arch] || ARCHETYPE_CUE_POOLS.DEATHLESS_KNIGHT;
     const wantsTaunt =
-      normEvent === COMBAT_VOCAL_EVENTS.TITAN_TAUNT ||
-      normEvent === COMBAT_VOCAL_EVENTS.TITAN_ENGAGE ||
+      normEvent === COMBAT_VOCAL_EVENTS.FOE_TAUNT ||
+      normEvent === COMBAT_VOCAL_EVENTS.FOE_ENGAGE ||
       forceTaunt;
 
     if (wantsTaunt) {
       if (voiceLineActive) {
         return { skipped: true, reason: "cutscene_vo_active", eventType: normEvent, archetype: arch };
       }
-      if (!bypassCooldown && !forceTaunt && nowSec - this.lastTitanTauntTime < this.titanTauntCooldownSec) {
-        return { skipped: true, reason: "titan_taunt_cooldown", eventType: normEvent, archetype: arch };
+      if (!bypassCooldown && !forceTaunt && nowSec - this.lastFoeTauntTime < this.foeTauntCooldownSec) {
+        return { skipped: true, reason: "foe_taunt_cooldown", eventType: normEvent, archetype: arch };
       }
       if (nowSec < this.activeTauntUntilTime && !forceTaunt) {
         return { skipped: true, reason: "taunt_already_playing", eventType: normEvent, archetype: arch };
       }
-      const tid = String(opts.titanId || "").toLowerCase();
+      const tid = String(opts.foeId || "").toLowerCase();
       const pureBeast = tid === "titan_09" || tid === "titan_15" || tid === "titan_22";
       const tauntList = pureBeast
         ? archPool.taunt.filter((id) => !COMBAT_VOCALS_CATALOG[id]?.isTaunt)
         : archPool.taunt;
       const cueId = this._pickNextFromPool(`${arch}:taunt:${pureBeast ? "beast" : "full"}`, tauntList);
       const spec = COMBAT_VOCALS_CATALOG[cueId];
-      this.lastTitanTauntTime = nowSec;
-      this.lastTitanGruntTime = nowSec;
+      this.lastFoeTauntTime = nowSec;
+      this.lastFoeGruntTime = nowSec;
       this.activeTauntUntilTime = nowSec + (spec?.isTaunt ? 2.15 : 1.05);
       return {
         skipped: false,
@@ -373,24 +373,24 @@ export class CombatVocalDirector {
       };
     }
 
-    const isStagger = normEvent === COMBAT_VOCAL_EVENTS.TITAN_STAGGER;
-    const isHit = normEvent === COMBAT_VOCAL_EVENTS.TITAN_HIT || isStagger;
+    const isStagger = normEvent === COMBAT_VOCAL_EVENTS.FOE_STAGGER;
+    const isHit = normEvent === COMBAT_VOCAL_EVENTS.FOE_HIT || isStagger;
     if (!isStagger && nowSec < this.activeTauntUntilTime - 0.25) {
       return { skipped: true, reason: "taunt_speaking_priority", eventType: normEvent, archetype: arch };
     }
-    const minGap = isStagger ? 0.35 : isHit ? this.titanGruntCooldownSec * 0.65 : this.titanGruntCooldownSec;
-    if (!bypassCooldown && nowSec - this.lastTitanGruntTime < minGap) {
-      return { skipped: true, reason: "titan_grunt_cooldown", eventType: normEvent, archetype: arch };
+    const minGap = isStagger ? 0.35 : isHit ? this.foeGruntCooldownSec * 0.65 : this.foeGruntCooldownSec;
+    if (!bypassCooldown && nowSec - this.lastFoeGruntTime < minGap) {
+      return { skipped: true, reason: "foe_grunt_cooldown", eventType: normEvent, archetype: arch };
     }
 
     let poolField = "attack";
     if (isStagger) poolField = "stagger";
     else if (isHit) poolField = "hit";
-    else if (normEvent === COMBAT_VOCAL_EVENTS.TITAN_HEAVY_ATTACK) poolField = "heavyAttack";
+    else if (normEvent === COMBAT_VOCAL_EVENTS.FOE_HEAVY_ATTACK) poolField = "heavyAttack";
 
     const cueId = this._pickNextFromPool(`${arch}:${poolField}`, archPool[poolField]);
     const spec = COMBAT_VOCALS_CATALOG[cueId];
-    this.lastTitanGruntTime = nowSec;
+    this.lastFoeGruntTime = nowSec;
     return {
       skipped: false,
       cueId,

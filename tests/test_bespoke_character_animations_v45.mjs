@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url';
 
 import { parseGLB, GLTFInstance } from '../public/js/engine/gltf_loader.js';
 import {
-  BESPOKE_TITAN_PROFILES,
-  TITAN_ANIMATION_ARCHETYPES,
-  TITANS_DB,
+  BESPOKE_FOE_PROFILES,
+  FOE_ANIMATION_ARCHETYPES,
+  FOES_DB,
   computeEnemyStats,
 } from '../public/js/data/enemies_db.js';
 import {
@@ -16,7 +16,7 @@ import {
   EnemyAIController,
   HUMAN_WINDUP_FLOORS_SEC,
   computeHumanFairWindupSec,
-  resolveTitanBespokeMotionProfile,
+  resolveFoeBespokeMotionProfile,
 } from '../public/js/combat/enemy_ai.js';
 import { ARMORS } from '../public/js/data/items_db.js';
 
@@ -106,7 +106,7 @@ const HERO_STORY_CUTSCENE_CLIPS = [
   'Cutscene_Awe_Hologram',
 ];
 
-const TITAN_STORY_CUTSCENE_MAP = {
+const FOE_STORY_CUTSCENE_MAP = {
   titan_07: [
     'Cutscene_Throne_Command', 'Cutscene_Champion_Step_Down', 'Cutscene_Kneel_Wounded',
     'Cutscene_Execute_Impale', 'Cutscene_Impaled_Collapse', 'Cutscene_Offer_Hand',
@@ -151,57 +151,57 @@ test('1. All 37 character GLBs embed 100% of combat, weapon-class & cutscene cli
   }
 
   // 1B. All 28 Wreckers (including rig-specific Giant/Dual/Mech & Boss Intro/Signature/Story-Acting clips, zero cross-rig bloat!)
-  for (const titan of TITANS_DB) {
-    const parsed = loadParsedGLB(titan.modelPath);
+  for (const foe of FOES_DB) {
+    const parsed = loadParsedGLB(foe.modelPath);
     const inst = new GLTFInstance(parsed);
     inst.bindSharedAnimations(sharedParsed);
 
     const needed = [...UNIVERSAL_REQUIRED_CLIPS, 'Foe_Shield_Bash_Kick', 'Foe_Unblockable_Sky_Cleave'];
-    if (titan.rigClass === 'RIG_C_DUAL' || titan.id === 'titan_02' || titan.id === 'titan_08' || titan.id === 'titan_15') {
+    if (foe.rigClass === 'RIG_C_DUAL' || foe.id === 'titan_02' || foe.id === 'titan_08' || foe.id === 'titan_15') {
       needed.push(...DUAL_CLIPS);
     } else {
-      assert.equal(inst.nativeClipNames.has('Dual_Whirlwind'), false, `${titan.id} (${titan.rigClass}) must prune unused Dual_Whirlwind`);
+      assert.equal(inst.nativeClipNames.has('Dual_Whirlwind'), false, `${foe.id} (${foe.rigClass}) must prune unused Dual_Whirlwind`);
     }
-    if (titan.rigClass === 'RIG_D_GIANT') {
+    if (foe.rigClass === 'RIG_D_GIANT') {
       needed.push('Giant_Foot_Stomp', 'Giant_Pillar_Sweep', 'Giant_Overhead_Smash', 'Giant_Bear_Grab', 'Giant_Weapon_Drop_1', 'Giant_Weapon_Drop_2');
     } else {
-      assert.equal(inst.nativeClipNames.has('Giant_Pillar_Sweep'), false, `${titan.id} (${titan.rigClass}) must prune unused Giant_Pillar_Sweep`);
+      assert.equal(inst.nativeClipNames.has('Giant_Pillar_Sweep'), false, `${foe.id} (${foe.rigClass}) must prune unused Giant_Pillar_Sweep`);
     }
-    if (titan.rigClass === 'RIG_E_MECH') {
+    if (foe.rigClass === 'RIG_E_MECH') {
       needed.push('Mech_Turret_Spin', 'Mech_Laser_Cannon', 'Mech_Jet_Leap_Slam', 'Bellman_Hydraulic_Slam');
     } else {
-      assert.equal(inst.nativeClipNames.has('Mech_Turret_Spin'), false, `${titan.id} (${titan.rigClass}) must prune unused Mech_Turret_Spin`);
+      assert.equal(inst.nativeClipNames.has('Mech_Turret_Spin'), false, `${foe.id} (${foe.rigClass}) must prune unused Mech_Turret_Spin`);
     }
-    if (titan.bespokeMotionProfile?.signatureFinisherClip) {
-      needed.push(titan.bespokeMotionProfile.signatureFinisherClip);
+    if (foe.bespokeMotionProfile?.signatureFinisherClip) {
+      needed.push(foe.bespokeMotionProfile.signatureFinisherClip);
     }
-    if (TITAN_STORY_CUTSCENE_MAP[titan.id]) {
-      needed.push(...TITAN_STORY_CUTSCENE_MAP[titan.id]);
+    if (FOE_STORY_CUTSCENE_MAP[foe.id]) {
+      needed.push(...FOE_STORY_CUTSCENE_MAP[foe.id]);
     }
 
     for (const clipName of needed) {
       assert.ok(
         inst.nativeClipNames.has(clipName),
-        `${titan.id} (${titan.name}) must natively embed ${clipName}`
+        `${foe.id} (${foe.name}) must natively embed ${clipName}`
       );
       const ok = inst.playAnimation(clipName, { loop: false, crossFade: 0 });
-      assert.equal(ok, true, `${titan.id} failed to play ${clipName}`);
+      assert.equal(ok, true, `${foe.id} failed to play ${clipName}`);
       inst.update(0.08);
       const tel = inst.getAnimationSourceTelemetry();
-      assert.equal(tel.activeClipIsNative, true, `${titan.id}::${clipName} was not native!`);
-      assert.equal(tel.sharedRetargetFallbackCount, 0, `${titan.id} fell back to shared clips: ${tel.sharedFallbackClips.join(',')}`);
+      assert.equal(tel.activeClipIsNative, true, `${foe.id}::${clipName} was not native!`);
+      assert.equal(tel.sharedRetargetFallbackCount, 0, `${foe.id} fell back to shared clips: ${tel.sharedFallbackClips.join(',')}`);
     }
   }
 });
 
 test('2. 8 Distinct Wrecker Martial Archetypes & Pairwise Non-Identical Per-Character Stances and Strikes', () => {
-  assert.equal(Object.keys(TITAN_ANIMATION_ARCHETYPES).length, 8);
-  assert.equal(Object.keys(BESPOKE_TITAN_PROFILES).length, 28);
+  assert.equal(Object.keys(FOE_ANIMATION_ARCHETYPES).length, 8);
+  assert.equal(Object.keys(BESPOKE_FOE_PROFILES).length, 28);
 
   const seenArchetypes = new Set();
   const seenStanceStyles = new Set();
-  for (const t of TITANS_DB) {
-    assert.ok(t.animationArchetype && TITAN_ANIMATION_ARCHETYPES[t.animationArchetype], `${t.id} missing valid animationArchetype`);
+  for (const t of FOES_DB) {
+    assert.ok(t.animationArchetype && FOE_ANIMATION_ARCHETYPES[t.animationArchetype], `${t.id} missing valid animationArchetype`);
     assert.ok(t.bespokeMotionProfile, `${t.id} missing bespokeMotionProfile`);
     seenArchetypes.add(t.animationArchetype);
     seenStanceStyles.add(t.bespokeMotionProfile.stanceStyle);
@@ -209,14 +209,14 @@ test('2. 8 Distinct Wrecker Martial Archetypes & Pairwise Non-Identical Per-Char
     const stats = computeEnemyStats(t.id, { bloodline: 2, seed: 7 });
     assert.equal(stats.animationArchetype, t.animationArchetype);
     const ai = new EnemyAIController(t.id, { bloodline: 2, seed: 7 });
-    assert.deepEqual(ai.getBespokeMotionProfile(), resolveTitanBespokeMotionProfile(t.id));
+    assert.deepEqual(ai.getBespokeMotionProfile(), resolveFoeBespokeMotionProfile(t.id));
   }
-  assert.equal(seenArchetypes.size, 8, 'All 8 martial archetypes must be represented across TITANS_DB');
+  assert.equal(seenArchetypes.size, 8, 'All 8 martial archetypes must be represented across FOES_DB');
   assert.equal(seenStanceStyles.size, 28, 'Every one of the 28 Wreckers must have its own unique stanceStyle');
 
   // Measure actual GLB posed silhouettes on Idle_Combat, Walk_Exploration, and Combo_Finish_Heavy
   const metricsById = {};
-  for (const t of TITANS_DB) {
+  for (const t of FOES_DB) {
     const parsed = loadParsedGLB(t.modelPath);
     const bindInst = new GLTFInstance(parsed);
     bindInst.update(0);
@@ -309,12 +309,12 @@ test('2. 8 Distinct Wrecker Martial Archetypes & Pairwise Non-Identical Per-Char
 });
 
 test('3. Grounded Brute/Monster/Construct/Mecha Wreckers have ZERO 360° ballerina spins & Bellman locks thoracic chassis', () => {
-  const groundedTitans = TITANS_DB.filter((t) => !t.bespokeMotionProfile.allowSpin360);
-  assert.ok(groundedTitans.length >= 14, `Expected >=14 grounded non-spinning Wreckers, got ${groundedTitans.length}`);
+  const groundedFoes = FOES_DB.filter((t) => !t.bespokeMotionProfile.allowSpin360);
+  assert.ok(groundedFoes.length >= 14, `Expected >=14 grounded non-spinning Wreckers, got ${groundedFoes.length}`);
 
   const checkedClips = ['Slash_L2R', 'Combo_Finish_Heavy', 'Combo_Finish_Huge', 'Combo_Finish_Mega', 'Super_Strike'];
-  for (const titan of groundedTitans) {
-    const parsed = loadParsedGLB(titan.modelPath);
+  for (const foe of groundedFoes) {
+    const parsed = loadParsedGLB(foe.modelPath);
     const inst = new GLTFInstance(parsed);
     const pelIdx = inst.nodeNameMap.get('pelvis');
 
@@ -347,7 +347,7 @@ test('3. Grounded Brute/Monster/Construct/Mecha Wreckers have ZERO 360° balleri
       const yawSpan = maxYaw - minYaw;
       assert.ok(
         yawSpan < 145.0,
-        `Grounded Wrecker ${titan.id} (${titan.animationArchetype}) spun ${yawSpan.toFixed(1)}° (>=145°) during ${clipName}!`
+        `Grounded Wrecker ${foe.id} (${foe.animationArchetype}) spun ${yawSpan.toFixed(1)}° (>=145°) during ${clipName}!`
       );
     }
   }
@@ -427,7 +427,7 @@ test('4. Human Reaction Fairness Windup Floors (>=420/520/620ms), Cold-Boot JS C
     totalCharBytes += st.size;
     assert.ok(st.size < 3.35 * 1024 * 1024, `${arm.id} GLB (${(st.size / 1048576).toFixed(2)} MiB) exceeds 3.35 MiB v46 compact budget`);
   }
-  for (const t of TITANS_DB) {
+  for (const t of FOES_DB) {
     const st = fs.statSync(path.join(PUBLIC_DIR, t.modelPath));
     totalCharBytes += st.size;
     assert.ok(st.size < 3.35 * 1024 * 1024, `${t.id} GLB (${(st.size / 1048576).toFixed(2)} MiB) exceeds 3.35 MiB v46 compact budget`);

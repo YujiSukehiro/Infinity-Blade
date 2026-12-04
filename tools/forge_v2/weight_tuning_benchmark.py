@@ -160,7 +160,7 @@ def evaluate_motion_octant_alignment_and_whip() -> Dict:
     """
     Evaluates all 8 `Slash_*` and all 8 `Parry_*` clips in `siris_arm_01.glb` / `forge_shared_clips.glb`,
     computing Before (Cycle 36) vs After (Cycle 37) 2D screen-space sword excursion in both meters and
-    `932x430` `COMBAT_LOCK` viewport pixels (`fov=46°`, Titan/Hero combat distance `~2.45m` -> `~198.4 px/m`).
+    `932x430` `COMBAT_LOCK` viewport pixels (`fov=46°`, Foe/Hero combat distance `~2.45m` -> `~198.4 px/m`).
     """
     hero_path = WORKSPACE / "public" / "assets" / "models" / "equipment" / "siris_arm_01.glb"
     sc = rgp.load_scene_from_path_or_bytes(hero_path)

@@ -11,7 +11,7 @@
     "TALLYWIFE_VOICE": "assets_src/voices/kuero/actor_ref_attenborough.wav",
     "WINDLASS_VOICE": "assets_src/voices/gortoel/actor_ref_john_butler.wav",
     "BELLMAN_VOICE": "assets_src/voices/zero_mech/actor_ref_blaidd.wav",
-    "WRECKER_BARK": "assets_src/voices/titan/actor_ref_blaidd.wav"
+    "WRECKER_BARK": "assets_src/voices/foe/actor_ref_blaidd.wav"
   },
   "sota2026Survey": [
     {

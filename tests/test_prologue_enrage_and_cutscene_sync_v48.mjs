@@ -329,13 +329,13 @@ test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Shingle 
       const r = fsm.stabManager.activeReticle;
       fsm.handleIntent({ type: 'STAB_KEY_TAP', x: r.x, yUp: r.yUp });
     } else if (
-      (fsm.state === DUEL_STATES.TITAN_WINDUP || fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) &&
+      (fsm.state === DUEL_STATES.FOE_WINDUP || fsm.state === DUEL_STATES.FOE_ACTIVE_SWING) &&
       fsm.currentSwing &&
       fsm.currentSwing !== handledSwing
     ) {
       const sw = fsm.currentSwing;
       const rem = (sw.scaledWindupSec || 0.55) - fsm.swingElapsedSec;
-      if (sw.parryable !== false && fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) {
+      if (sw.parryable !== false && fsm.state === DUEL_STATES.FOE_ACTIVE_SWING) {
         const pDir = chooseParryDir(sw);
         fsm.handleIntent({ type: 'SLASH_SWIPE', dir: pDir, vector: DIR_VECTORS[pDir] });
         handledSwing = sw;
@@ -359,17 +359,17 @@ test('1. Landing 2 real parry counter-hits in NODE_00 triggers Playable Shingle 
   assert.equal(game.phase, 'COMBAT', 'NODE_00 must stay in live playable COMBAT when Enrage Overdrive begins');
   assert.equal(game._prologueEnrageTriggered, true);
   assert.equal(game.combatFSM.prologueEnrageActive, true);
-  assert.equal(game.combatFSM.titan.minHP, 1, 'Enraged Shingle Reeve must have minHP = 1');
+  assert.equal(game.combatFSM.foe.minHP, 1, 'Enraged Shingle Reeve must have minHP = 1');
   assert.equal(game._lastBossEnrageAura?.intensity, 1.0);
   assert.equal(game._lastBossEnrageAura?.palette, 'RAGE_CRIMSON');
   assert.equal(game._lastPrologueEnrageBanner, 'THE REEVE IS ROUSED — UNSTOPPABLE FURY!');
   assert.ok(game._groundShockwavesTriggered > shockwavesBeforeEnrage, 'Enrage roar must spawn a ground shockwave');
-  assert.ok(vocalLog.includes('TITAN_ENRAGE'), 'Enrage roar must fire TITAN_ENRAGE vocal');
+  assert.ok(vocalLog.includes('FOE_ENRAGE'), 'Enrage roar must fire FOE_ENRAGE vocal');
   assert.ok(sfxLog.includes('titan_swing_colossus'), 'Enrage roar must fire titan_swing_colossus SFX');
 
   // Verify Shingle Reeve is unkillable & stagger-immune during Enrage Overdrive
-  game.combatFSM._applyDamageToTitan(999_999, { source: 'SLASH' });
-  assert.ok(game.combatFSM.titan.hp >= 1, 'Enraged Shingle Reeve must remain unkillable (hp >= 1)');
+  game.combatFSM._applyDamageToFoe(999_999, { source: 'SLASH' });
+  assert.ok(game.combatFSM.foe.hp >= 1, 'Enraged Shingle Reeve must remain unkillable (hp >= 1)');
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
   assert.notEqual(game.combatFSM.state, DUEL_STATES.BREAK_STUN_WINDOW, 'Enraged Shingle Reeve must be stagger-immune');
 
@@ -432,7 +432,7 @@ test('2. God-tier player dodging first 2 enraged swings still gets overwhelmed &
   });
   await preGame.boot({ searchParams: '?autostart=prologue' });
   assert.equal(preGame._prologueEnrageTriggered, false);
-  preGame.combatFSM._applyTitanHitToPlayer(9999, 0, null, 'PRE_ENRAGE_TEST');
+  preGame.combatFSM._applyFoeHitToPlayer(9999, 0, null, 'PRE_ENRAGE_TEST');
   assert.equal(preGame.combatFSM.state, DUEL_STATES.PLAYER_DEFEAT);
   assert.equal(preGame.ui.activeScreen, UI_SCREENS.DEFEAT);
   preGame.destroy();
@@ -462,13 +462,13 @@ test('2. God-tier player dodging first 2 enraged swings still gets overwhelmed &
     const fsm = game.combatFSM;
     if (
       fsm &&
-      (fsm.state === DUEL_STATES.TITAN_WINDUP || fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) &&
+      (fsm.state === DUEL_STATES.FOE_WINDUP || fsm.state === DUEL_STATES.FOE_ACTIVE_SWING) &&
       fsm.currentSwing &&
       fsm.currentSwing !== lastDodgedSwing
     ) {
       const sw = fsm.currentSwing;
       const rem = (sw.scaledWindupSec || 0.55) - fsm.swingElapsedSec;
-      if (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || rem <= 0.25) {
+      if (fsm.state === DUEL_STATES.FOE_ACTIVE_SWING || rem <= 0.25) {
         // Attempt dodge even on Swing 3 (god-tier player mashing dodge!)
         const trySide = sw.validDodges?.[0] || 'LEFT';
         fsm.handleIntent({ type: 'DODGE_START', side: trySide });

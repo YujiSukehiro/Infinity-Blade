@@ -329,7 +329,7 @@
       "immunityCount": 2
     }
   ],
-  "proceduralTitanNames": {
+  "proceduralFoeNames": {
     "personalNames": [
       "Hesk",
       "Dunnock",
@@ -422,7 +422,7 @@
     "Dark",
     "Drain"
   ],
-  "titans": [
+  "foes": [
     {
       "id": "titan_01",
       "index": 1,
@@ -5109,10 +5109,10 @@
       "maxHits": 5
     }
   },
-  "arenaMultiplayerTitans": [
+  "arenaMultiplayerFoes": [
     {
       "tier": 1,
-      "titanId": "titan_09",
+      "foeId": "titan_09",
       "name": "Figurehead-Bearer",
       "rigClass": "RIG_B_BRUTE",
       "unlockCostGold": 0,
@@ -5127,7 +5127,7 @@
     },
     {
       "tier": 2,
-      "titanId": "titan_22",
+      "foeId": "titan_22",
       "name": "Tide-Ox",
       "rigClass": "RIG_D_GIANT",
       "unlockCostGold": 5000,
@@ -5142,7 +5142,7 @@
     },
     {
       "tier": 3,
-      "titanId": "titan_26",
+      "foeId": "titan_26",
       "name": "Lamp-Engine",
       "rigClass": "RIG_E_MECH",
       "unlockCostGold": 15000,
@@ -5157,7 +5157,7 @@
     },
     {
       "tier": 4,
-      "titanId": "titan_02",
+      "foeId": "titan_02",
       "name": "Gaffman",
       "rigClass": "RIG_A_KNIGHT",
       "unlockCostGold": 35000,
@@ -5172,7 +5172,7 @@
     },
     {
       "tier": 5,
-      "titanId": "titan_04",
+      "foeId": "titan_04",
       "name": "Chainwarden",
       "rigClass": "RIG_A_KNIGHT",
       "unlockCostGold": 75000,
@@ -5187,7 +5187,7 @@
     },
     {
       "tier": 6,
-      "titanId": "titan_07",
+      "foeId": "titan_07",
       "name": "The Keeper",
       "rigClass": "RIG_A_KNIGHT",
       "unlockCostGold": 150000,

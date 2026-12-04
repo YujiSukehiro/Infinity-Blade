@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Cycle 26 Remastered Full 28-Titan Equipped Roster Visual Auditor (`tools/qa/render_all_28_titans_roster.py`)
+Cycle 26 Remastered Full 28-Foe Equipped Roster Visual Auditor (`tools/qa/render_all_28_titans_roster.py`)
 
 Renders a 7x4 (2688x1536, 384x384 per cell @ 2x2 SSAA) labeled 3D portrait contact sheet of ALL 28
-Titans (`titan_01..28.glb`) in `Idle_Combat` wearing their canonical weapons, shields, and offhand
-twin blades from `public/assets/data/enemies_catalog.json` (`TITANS_DB`), showcasing Cycle 08-25
+Foes (`titan_01..28.glb`) in `Idle_Combat` wearing their canonical weapons, shields, and offhand
+twin blades from `public/assets/data/enemies_catalog.json` (`FOES_DB`), showcasing Cycle 08-25
 upgrades (3-octave hammered patina, medieval sabatons, QIP shackles, twin daggers, Bellman chassis),
 and writes `build/audits/iter_26_all_28_titans_roster_report.json`.
 """
@@ -59,8 +59,8 @@ def main() -> None:
     t0 = time.perf_counter()
     catalog_path = WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json"
     catalog = json.loads(catalog_path.read_text("utf-8"))
-    titans = catalog.get("titans", [])
-    assert len(titans) == 28, f"Expected 28 Wreckers, found {len(titans)}"
+    foes = catalog.get("foes", [])
+    assert len(foes) == 28, f"Expected 28 Wreckers, found {len(foes)}"
 
     equip_cache: Dict[str, List[Dict]] = {}
 
@@ -87,16 +87,16 @@ def main() -> None:
     roster_records: List[Dict[str, Any]] = []
     failures: List[str] = []
 
-    for titan in titans:
-        tid = titan["id"]
-        tname = titan["name"]
-        rig = titan["rigClass"]
-        eq = titan.get("equipment", {}) or {}
+    for foe in foes:
+        tid = foe["id"]
+        tname = foe["name"]
+        rig = foe["rigClass"]
+        eq = foe.get("equipment", {}) or {}
         wpn_id = eq.get("weaponId")
         off_id = eq.get("offhandWeaponId")
         shd_id = eq.get("shieldId")
 
-        glb_path = WORKSPACE / "public" / titan["modelPath"]
+        glb_path = WORKSPACE / "public" / foe["modelPath"]
         sc = rgp.load_scene_from_path_or_bytes(glb_path)
         n2i = {nd.name: i for i, nd in enumerate(sc.gltf.nodes or []) if nd.name}
         tex_count = len(sc.gltf.textures or [])
@@ -184,7 +184,7 @@ def main() -> None:
             ssaa=2,
         )
         cells.append(img)
-        boss_tag = " [BOSS]" if titan.get("isBoss") else (" [MINI]" if titan.get("isMiniBoss") else "")
+        boss_tag = " [BOSS]" if foe.get("isBoss") else (" [MINI]" if foe.get("isMiniBoss") else "")
         labels.append(f"{tid.replace('titan_', '#')}: {tname}{boss_tag}")
         gear_parts = [x for x in (wpn_id, off_id, shd_id if (shd_id and shd_id.startswith("shd_")) else None) if x]
         sublabels.append(f"{rig.replace('RIG_', '')} | {'+'.join(gear_parts) if gear_parts else 'unarmed'} | H={float(body_ys.max()):.2f}m")
@@ -193,8 +193,8 @@ def main() -> None:
             "id": tid,
             "name": tname,
             "rigClass": rig,
-            "isBoss": bool(titan.get("isBoss")),
-            "isMiniBoss": bool(titan.get("isMiniBoss")),
+            "isBoss": bool(foe.get("isBoss")),
+            "isMiniBoss": bool(foe.get("isMiniBoss")),
             "weaponId": wpn_id,
             "offhandWeaponId": off_id,
             "shieldId": shd_id if (shd_id and shd_id.startswith("shd_")) else None,
@@ -236,7 +236,7 @@ def main() -> None:
     elapsed = round(time.perf_counter() - t0, 2)
     report = {
         "cycle": 26,
-        "titansRendered": len(roster_records),
+        "foesRendered": len(roster_records),
         "gridCols": cols,
         "gridRows": rows,
         "cellSize": [cell_w, cell_h],
@@ -250,12 +250,12 @@ def main() -> None:
         "failures": failures,
         "previewPath": str(OUT_SHEET.relative_to(WORKSPACE)),
         "elapsedSec": elapsed,
-        "titans": roster_records,
+        "foes": roster_records,
     }
     OUT_REPORT.parent.mkdir(parents=True, exist_ok=True)
     OUT_REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    assert not failures, f"28-Titan roster audit failures: {failures}"
-    print(f"[render_all_28_titans_roster] Rendered 28/28 equipped Wreckers -> {OUT_SHEET} in {elapsed:.2f}s | Failures=0")
+    assert not failures, f"28-Foe roster audit failures: {failures}"
+    print(f"[render_all_28_foes_roster] Rendered 28/28 equipped Wreckers -> {OUT_SHEET} in {elapsed:.2f}s | Failures=0")
 
 
 if __name__ == "__main__":

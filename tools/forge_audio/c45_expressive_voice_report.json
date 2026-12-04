@@ -101,7 +101,7 @@
           "baseF0Hz": 100.0
         },
         "WRECKER_BARK": {
-          "referenceWav": "assets_src/voices/titan/actor_ref_blaidd.wav",
+          "referenceWav": "assets_src/voices/foe/actor_ref_blaidd.wav",
           "gradientSteps": 18,
           "initialLoss": 0.6578,
           "finalLoss": 0.14292,

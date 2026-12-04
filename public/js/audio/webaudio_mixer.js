@@ -7,22 +7,22 @@ COMBAT_VOCAL_EVENTS,
 CombatVocalDirector,
 HEAVY_FOLEY_CUES,
 HERO_CUE_POOLS,
-TITAN_VOCAL_ARCHETYPES,
+FOE_VOCAL_ARCHETYPES,
 getCombatVocalPreloadCueIds,
 resolveAnimationVocalEvent,
-resolveTitanVocalArchetype,
+resolveFoeVocalArchetype,
 } from "./combat_vocals.js";
 import {
-BESPOKE_WEAPON_AND_TITAN_FOLEY_CUES,
+BESPOKE_WEAPON_AND_FOE_FOLEY_CUES,
 EXPRESSIVE_VOICE_PIPELINE_V45,
 NEXTGEN_VOICE_PIPELINE_V44,
 resolveCharacterVocalProfile,
 resolvePlayerWeaponAudio,
-resolveTitanActionAudio,
+resolveFoeActionAudio,
 } from "./character_audio_profiles.js";
 export {
 ARCHETYPE_CUE_POOLS,
-BESPOKE_WEAPON_AND_TITAN_FOLEY_CUES,
+BESPOKE_WEAPON_AND_FOE_FOLEY_CUES,
 COMBAT_VOCALS_CATALOG,
 COMBAT_VOCAL_COOLDOWNS,
 COMBAT_VOCAL_EVENTS,
@@ -31,13 +31,13 @@ EXPRESSIVE_VOICE_PIPELINE_V45,
 HEAVY_FOLEY_CUES,
 NEXTGEN_VOICE_PIPELINE_V44,
 HERO_CUE_POOLS,
-TITAN_VOCAL_ARCHETYPES,
+FOE_VOCAL_ARCHETYPES,
 getCombatVocalPreloadCueIds,
 resolveAnimationVocalEvent,
 resolveCharacterVocalProfile,
 resolvePlayerWeaponAudio,
-resolveTitanActionAudio,
-resolveTitanVocalArchetype,
+resolveFoeActionAudio,
+resolveFoeVocalArchetype,
 };
 export const IB1_MUSIC_TRACKS = Object.freeze({
 track_01: { id: "track_01", title: "Two Hundred and Twelve", bpm: 72, loop: false, url: "assets/audio/music/track_01.m4a", baseHz: 73.42 },
@@ -118,7 +118,7 @@ ui_stat_upgrade: { pitchVar: 0.02, priority: 0.94, kind: "mastered", bus: "ui", 
 ui_engage_duel: { pitchVar: 0.015, priority: 0.98, kind: "engage_duel", bus: "ui", sidechainDb: 0 },
 ui_mastered: { pitchVar: 0.00, priority: 0.96, kind: "mastered", bus: "ui", sidechainDb: 0 },
 ...HEAVY_FOLEY_CUES,
-...BESPOKE_WEAPON_AND_TITAN_FOLEY_CUES,
+...BESPOKE_WEAPON_AND_FOE_FOLEY_CUES,
 ...Object.fromEntries(
 Object.values(COMBAT_VOCALS_CATALOG).map((v) => [
 v.id,
@@ -147,7 +147,7 @@ return "ui_equip";
 export function resolveIB1MusicTrack({
 screen = "EXPLORATION",
 nodeId = "NODE_01",
-titanId = null,
+foeId = null,
 rigClass = null,
 isMiniboss = false,
 } = {}) {
@@ -155,17 +155,17 @@ if (screen === "TITLE" || screen === "BLOODLINE_CARD") return "track_02";
 if (screen === "PROLOGUE_VOW") return "track_01";
 if (screen === "CREDITS") return "track_11";
 if (screen === "COMBAT" || screen === "ARENA_PVP") {
-if (titanId === "titan_07" || titanId === "titan_08") return "track_11";
-if (titanId === "titan_17" || nodeId === "NODE_00" || nodeId === "NODE_10") return "track_10";
+if (foeId === "titan_07" || foeId === "titan_08") return "track_11";
+if (foeId === "titan_17" || nodeId === "NODE_00" || nodeId === "NODE_10") return "track_10";
 if (
 isMiniboss ||
 rigClass === "RIG_D_GIANT" ||
 rigClass === "RIG_E_MECH" ||
-["titan_18", "titan_21", "titan_22", "titan_23", "titan_24", "titan_25", "titan_28"].includes(titanId)
+["titan_18", "titan_21", "titan_22", "titan_23", "titan_24", "titan_25", "titan_28"].includes(foeId)
 ) {
 return "track_08";
 }
-if (rigClass === "RIG_C_DUAL" || ["titan_02", "titan_19", "titan_20"].includes(titanId) || screen === "ARENA_PVP") {
+if (rigClass === "RIG_C_DUAL" || ["titan_02", "titan_19", "titan_20"].includes(foeId) || screen === "ARENA_PVP") {
 return "track_06";
 }
 if (nodeId === "NODE_01") return "track_03";
@@ -342,7 +342,7 @@ this.lastShieldFoley = null;
 this.lastFootstep = null;
 this.lastCombatVocal = null;
 this.lastWeaponAudio = null;
-this.lastTitanAudio = null;
+this.lastFoeAudio = null;
 this._lastPerfectParryAtSec = -999;
 this._lastFinisherCueAtSec = -999;
 this._lastShieldShatterAtSec = -999;
@@ -707,7 +707,7 @@ stateSpec.trackId ||
 resolveIB1MusicTrack({
 screen: isStoreOverlay ? "EXPLORATION" : screen,
 nodeId: stateSpec.nodeId || "NODE_01",
-titanId: stateSpec.titanId || null,
+foeId: stateSpec.foeId || null,
 rigClass: stateSpec.rigClass || null,
 isMiniboss: Boolean(stateSpec.isMiniboss),
 });
@@ -911,22 +911,22 @@ volume: clamp01((opts.volume ?? 1.0) * 0.78),
 this.lastWeaponAudio = { action: "hit", ...profile, cuePlayed: res.cueId };
 return { ...res, profile };
 }
-async playTitanSwing(titanSpec, opts = {}) {
-const profile = resolveTitanActionAudio(titanSpec, { isHeavy: Boolean(opts.isHeavy) });
+async playFoeSwing(foeSpec, opts = {}) {
+const profile = resolveFoeActionAudio(foeSpec, { isHeavy: Boolean(opts.isHeavy) });
 const res = await this.playSFX(profile.swingCue, {
 ...opts,
 pan: opts.pan ?? 0.12,
 });
-this.lastTitanAudio = { action: "swing", ...profile, cuePlayed: res.cueId };
+this.lastFoeAudio = { action: "swing", ...profile, cuePlayed: res.cueId };
 return { ...res, profile };
 }
-async playTitanHitPlayer(titanSpec, opts = {}) {
-const profile = resolveTitanActionAudio(titanSpec, { isHeavy: Boolean(opts.isHeavy) });
+async playFoeHitPlayer(foeSpec, opts = {}) {
+const profile = resolveFoeActionAudio(foeSpec, { isHeavy: Boolean(opts.isHeavy) });
 const res = await this.playSFX(profile.hitPlayerCue, {
 ...opts,
 pan: opts.pan ?? -0.08,
 });
-this.lastTitanAudio = { action: "hitPlayer", ...profile, cuePlayed: res.cueId };
+this.lastFoeAudio = { action: "hitPlayer", ...profile, cuePlayed: res.cueId };
 return { ...res, profile };
 }
 async playMaterialShieldBlock(materialClass = "STEEL", isHeavy = false, opts = {}) {
@@ -1050,9 +1050,9 @@ this._lastPerfectParryAtSec = -999;
 this._lastFinisherCueAtSec = -999;
 this._lastShieldShatterAtSec = -999;
 }
-preloadCombatVocals(titanSpec = {}) {
+preloadCombatVocals(foeSpec = {}) {
 if (!this.ctx || typeof this.ctx.decodeAudioData !== "function") return [];
-const cueIds = getCombatVocalPreloadCueIds(titanSpec);
+const cueIds = getCombatVocalPreloadCueIds(foeSpec);
 for (const id of cueIds) {
 this._loadBuffer(`assets/audio/sfx/${id}.m4a`);
 }

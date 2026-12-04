@@ -282,7 +282,7 @@ export function computeWeaponStrikeDamage({
   totalAttack,
   weaponElement = null,
   moveType = 'normal',
-  titanProfile = null,
+  foeProfile = null,
 }) {
   const mults = MOVE_DAMAGE_MULTIPLIERS[moveType];
   if (!mults) {
@@ -309,7 +309,7 @@ export function computeWeaponStrikeDamage({
     const normElemType = typeof weaponElement.type === 'string'
       ? weaponElement.type.trim().toLowerCase()
       : null;
-    elementalMultiplier = getElementalMultiplier(normElemType, titanProfile);
+    elementalMultiplier = getElementalMultiplier(normElemType, foeProfile);
     isElementImmune = elementalMultiplier === 0.0;
     elementalDamage = Math.floor(weaponElement.amount * elementalMultiplier * mults.elem);
     if (normElemType === 'drain' && elementalDamage > 0) {
@@ -390,7 +390,7 @@ export function computeShieldBlockOutcome({
  * Post-Battle Victory XP Formula with Ebbsworn's 5 Canonical Performance Modifiers (01 Sec 7.3).
  */
 export function computeBattleVictoryXP({
-  titanLevel,
+  foeLevel,
   battleDurationSec = 30,
   overkillHits = 0,
   maxComboTierReached = 0, // 0 none, 1 Huge (3-hit), 2 Mega (4-hit), 3 Ultra (5-hit)
@@ -400,7 +400,7 @@ export function computeBattleVictoryXP({
   spellsCast = 0,
   xpBonusMultiplier = 1.0,
 }) {
-  const lvl = Math.max(1, Math.floor(titanLevel));
+  const lvl = Math.max(1, Math.floor(foeLevel));
   const baseBattleXP = 75 + 35 * lvl;
 
   const bSpeed = 0.30 * clamp(1.0 - (battleDurationSec - 15.0) / 75.0, 0.0, 1.0);
@@ -864,13 +864,13 @@ export function restoreShieldBetweenBattles(state, date = new Date()) {
  * Post-Battle Wrecker Gold Drop & World Gold Bag Formulas (02 Sec 6.6 & 03 Sec 2.2).
  */
 export function computeBattleGoldDrop({
-  titanLevel,
+  foeLevel,
   overkillHits = 0,
   bloodline = 1,
   ngPlusCycle = 0,
   goldPlusBonus = 0,
 }) {
-  const lvl = Math.max(1, titanLevel);
+  const lvl = Math.max(1, foeLevel);
   const bEff = Math.max(1, Math.abs(bloodline)) + 10 * Math.max(0, ngPlusCycle);
   const overkillGold = Math.min(12, Math.max(0, overkillHits)) * Math.min(25, 4 + Math.floor(bEff * 2));
   const raw = 40 + 28 * lvl + 8 * (lvl ** 1.35) + overkillGold;

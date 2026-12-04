@@ -1,5 +1,5 @@
 /**
- * V5 Comprehensive 60 Hz End-to-End Human Playtest Bot, 146-Item Socket Continuity & 28-Titan Three.js Audit
+ * V5 Comprehensive 60 Hz End-to-End Human Playtest Bot, 146-Item Socket Continuity & 28-Foe Three.js Audit
  * (`tests/test_full_human_playtest_bot.mjs`)
  * Exclusive Owner: @research-verifier
  *
@@ -8,7 +8,7 @@
  *   1. Full 22-stage `HumanPlaytestBot` (`?bot=human`) driving Campaign + Store (all 5 tabs, turntable, potion)
  *      + Unsheathe/Sheathe + Boss Climb (`NODE_00` Shingle Reeve, `NODE_04` Brute, `NODE_06` Giant, `NODE_10`
  *      Shingle Reeve, `NODE_11` the Keeper Phase 1 & <=33% Reclaim Sword Phase 2 -> Ending: Break `FLOOR_GLOW`) + Survivor
- *      Arena + 1v1 Play-as-Titan PvP strictly via real DOM/pointer inputs (`anomalies.length === 0`), PLUS
+ *      Arena + 1v1 Play-as-Foe PvP strictly via real DOM/pointer inputs (`anomalies.length === 0`), PLUS
  *      Giant 1st & 2nd Weapon Disarm, Throat Tide Door -> Throat vaults (Kuero/Gortoel/Ealoseum), and Rebirth
  *      Chamber (`NODE_18` Bellman -> Zero-Heal the Cantor -> Ending: The Root `COAST_LIGHT`).
  *   2. All 146 Canonical Items (+ 10 Feast-Day Hood Calendar Variants = 156 `.glb` gear models: 54 weapons,
@@ -44,7 +44,7 @@ import {
   SHIELDS,
   WEAPONS,
 } from '../public/js/data/items_db.js';
-import { TITANS_DB } from '../public/js/data/enemies_db.js';
+import { FOES_DB } from '../public/js/data/enemies_db.js';
 import { ATTACK_CHAINS } from '../public/js/combat/enemy_ai.js';
 import { DIR, DIR_VECTORS } from '../public/js/combat/gestures.js';
 import { DUEL_STATES } from '../public/js/combat/combat_fsm.js';
@@ -517,9 +517,9 @@ function pointToSegmentDist3D(p, a, b) {
   return Math.hypot(p.x - (a.x + t * abx), p.y - (a.y + t * aby), p.z - (a.z + t * abz));
 }
 
-function resolveTitanSwingCandidates(swing, dbTitan) {
+function resolveFoeSwingCandidates(swing, dbFoe) {
   const cat = String(swing?.attackCategory || 'WEAPON_LIGHT').toUpperCase();
-  const rig = dbTitan?.rigClass || 'RIG_A_KNIGHT';
+  const rig = dbFoe?.rigClass || 'RIG_A_KNIGHT';
   const candidates = [];
   if (cat === 'SHIELD_BASH') {
     candidates.push('Attack_Shield_Bash', 'Block_Impact', 'Slash_L2R');
@@ -535,7 +535,7 @@ function resolveTitanSwingCandidates(swing, dbTitan) {
       swing?.triggersBlockBreakOnFinal || swing?.isHeavyOvercommit || swing?.isChop
     );
     if (isFinisher) {
-      if (dbTitan?.id === 'titan_07') candidates.push('Keeper_Lens_Flurry', 'Combo_Finish_Heavy');
+      if (dbFoe?.id === 'titan_07') candidates.push('Keeper_Lens_Flurry', 'Combo_Finish_Heavy');
       else if (rig === 'RIG_D_GIANT') candidates.push('Giant_Pillar_Sweep', 'Combo_Finish_Heavy');
       else if (rig === 'RIG_C_DUAL') candidates.push('Dual_Cross_Scissor', 'Combo_Finish_Heavy');
       else if (travel === 'D' || travel === 'CENTER') candidates.push('Combo_Finish_Heavy');
@@ -681,7 +681,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
     await bossGame.enterNode('NODE_04', { autoEngage: false, skipWalk: true });
     bossGame.currentEncounterSpec = {
       nodeId: 'NODE_04',
-      titanId: 'titan_22',
+      foeId: 'titan_22',
       level: 15,
       maxHP: 9000,
       slashDamage: 90,
@@ -689,22 +689,22 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
       animRate: 1.0,
       isBoss: false,
     };
-    await bossGame.spawnTitanActor('titan_22', [0, 0, -2.2], 0);
+    await bossGame.spawnFoeActor('titan_22', [0, 0, -2.2], 0);
     await bossGame.engageCurrentEncounter({ skipIntro: false });
     for (let f = 0; f < 65; f += 1) bossGame.stepFrame(DT_60HZ);
     assert.equal(bossGame.sceneActors.hero._gearStowedOnBack, false);
     // 1st Parry Break -> swaps club to 2H trunk (`disarmStage === 1`)
     bossGame.combatFSM._enterBreakWindow('PARRY_BREAK', 2.95, 6);
     await new Promise((r) => setTimeout(r, 10));
-    assert.equal(bossGame.combatFSM.titan.disarmStage, 1);
-    assert.equal(bossGame.sceneActors.titan.attachments.has('weapon'), true);
+    assert.equal(bossGame.combatFSM.foe.disarmStage, 1);
+    assert.equal(bossGame.sceneActors.foe.attachments.has('weapon'), true);
     bossGame.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
     for (let f = 0; f < 10; f += 1) bossGame.stepFrame(DT_60HZ);
     // 2nd Parry Break -> Bare-Handed Brawler (`disarmStage === 2`, weapon detached!)
     bossGame.combatFSM._enterBreakWindow('PARRY_BREAK', 2.95, 6);
     await new Promise((r) => setTimeout(r, 10));
-    assert.equal(bossGame.combatFSM.titan.disarmStage, 2);
-    assert.equal(bossGame.sceneActors.titan.attachments.has('weapon'), false);
+    assert.equal(bossGame.combatFSM.foe.disarmStage, 2);
+    assert.equal(bossGame.sceneActors.foe.attachments.has('weapon'), false);
 
     // 2) Throat Tide Door (`NODE_14`) + All 3 Lamp Court Kings (`NODE_15` the Tallywife, `NODE_16` the Windlass, `NODE_17` the Briner)
     await bossGame.enterNode('NODE_14', { autoEngage: false, skipWalk: true });
@@ -721,7 +721,7 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
       }
       for (let f = 0; f < 62; f += 1) bossGame.stepFrame(DT_60HZ); // Full Draw_Unsheathe @ 60 Hz
       bossGame.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-      bossGame.combatFSM.titan.hp = 5;
+      bossGame.combatFSM.foe.hp = 5;
       bossGame.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
       for (let f = 0; f < 175; f += 1) bossGame.stepFrame(DT_60HZ); // 1.75s Finishing Bonus + 0.95s Sheathe_Stow!
       assert.equal(bossGame.slot.soulCellsCleared[cellKey], true, `Expected Throat vault ${cellKey} cleared`);
@@ -737,10 +737,10 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
       await new Promise((r) => setTimeout(r, 15));
     }
     for (let f = 0; f < 62; f += 1) bossGame.stepFrame(DT_60HZ);
-    assert.equal(bossGame.combatFSM.titan.id, 'titan_28');
+    assert.equal(bossGame.combatFSM.foe.id, 'titan_28');
     bossGame.combatFSM.player.hp = 650;
     bossGame.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-    bossGame.combatFSM.titan.hp = 5;
+    bossGame.combatFSM.foe.hp = 5;
     bossGame.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
     for (let f = 0; f < 115; f += 1) bossGame.stepFrame(DT_60HZ);
     await new Promise((r) => setTimeout(r, 15));
@@ -748,11 +748,11 @@ test('1. Full 60 Hz HumanPlaytestBot (22 Stages + Boss Climb + Arena) & Dungeon/
       bossGame.ui.emit('CUTSCENE_COMPLETE', {});
       await new Promise((r) => setTimeout(r, 15));
     }
-    assert.equal(bossGame.combatFSM.titan.id, 'titan_08', 'Bellman defeat must spawn the Cantor');
+    assert.equal(bossGame.combatFSM.foe.id, 'titan_08', 'Bellman defeat must spawn the Cantor');
     assert.equal(bossGame.combatFSM.player.hp, 650, 'Zero heal allowed between Bellman and the Cantor');
 
     bossGame.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
-    bossGame.combatFSM.titan.hp = 5;
+    bossGame.combatFSM.foe.hp = 5;
     bossGame.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
     for (let f = 0; f < 115; f += 1) bossGame.stepFrame(DT_60HZ);
     await bossGame.continueAfterVictoryModal();
@@ -1125,16 +1125,16 @@ test('2. All 146 Items (+10 Holiday Helms = 156 Gear .glb Models) Animated at 60
 /* -------------------------------------------------------------------------- */
 
 test('3. All 28 Wreckers (titan_01..28.glb) Stepped at 60 Hz Through All Canonical ATTACK_CHAINS in Real Three.js 0.187.0 (0 Missing/Truncated/NaN)', async () => {
-  assert.equal(TITANS_DB.length, 28);
+  assert.equal(FOES_DB.length, 28);
   const sharedParsed = getCachedParsedGLB('assets/models/characters/forge_shared_clips.glb');
 
   let totalStrikesStepped = 0;
   let totalFramesEvaluated = 0;
 
-  for (const dbTitan of TITANS_DB) {
-    const buf = readPublicBuffer(dbTitan.modelPath);
-    const parsed = getCachedParsedGLB(dbTitan.modelPath);
-    const threeAsset = await buildThreeAssetFromGLBBuffer(buf, '', dbTitan.modelPath);
+  for (const dbFoe of FOES_DB) {
+    const buf = readPublicBuffer(dbFoe.modelPath);
+    const parsed = getCachedParsedGLB(dbFoe.modelPath);
+    const threeAsset = await buildThreeAssetFromGLBBuffer(buf, '', dbFoe.modelPath);
     const cloned = SkeletonUtils.clone(threeAsset.scene);
 
     const boneByName = new Map();
@@ -1143,7 +1143,7 @@ test('3. All 28 Wreckers (titan_01..28.glb) Stepped at 60 Hz Through All Canonic
       if (o.name) boneByName.set(o.name, o);
       if (o.isBone) allBones.push(o);
     });
-    assert.ok(allBones.length >= 52, `Expected >=52 Three.js bones on ${dbTitan.id}, got ${allBones.length}`);
+    assert.ok(allBones.length >= 52, `Expected >=52 Three.js bones on ${dbFoe.id}, got ${allBones.length}`);
 
     // Verify zero-fallback mounts (`WeaponMountR`, `ShieldMountL`, `OffhandMountL`)
     const wpnMount = resolveThreeMountObject(boneByName, 'weapon', 'WeaponMountR');
@@ -1157,19 +1157,19 @@ test('3. All 28 Wreckers (titan_01..28.glb) Stepped at 60 Hz Through All Canonic
     inst.bindSharedAnimations(sharedParsed);
 
     const chainIds = [
-      ...(dbTitan.combatProfile?.normalChains || []),
-      ...(dbTitan.combatProfile?.furyChains || []),
+      ...(dbFoe.combatProfile?.normalChains || []),
+      ...(dbFoe.combatProfile?.furyChains || []),
     ];
-    assert.ok(chainIds.length >= 2, `Expected >=2 attack chains on ${dbTitan.id}`);
+    assert.ok(chainIds.length >= 2, `Expected >=2 attack chains on ${dbFoe.id}`);
 
     const threeClipCache = new Map();
-    const testedClipsOnThisTitan = new Set();
+    const testedClipsOnThisFoe = new Set();
 
     // Also include core defensive/reaction clips alongside every strike of every canonical chain!
     const swingsToVerify = [];
     for (const cid of chainIds) {
       const chain = ATTACK_CHAINS[cid];
-      assert.ok(chain, `Unknown chain "${cid}" referenced by ${dbTitan.id}`);
+      assert.ok(chain, `Unknown chain "${cid}" referenced by ${dbFoe.id}`);
       for (let sIdx = 0; sIdx < chain.strikes.length; sIdx += 1) {
         const strike = chain.strikes[sIdx];
         swingsToVerify.push({
@@ -1180,7 +1180,7 @@ test('3. All 28 Wreckers (titan_01..28.glb) Stepped at 60 Hz Through All Canonic
     }
 
     for (const swing of swingsToVerify) {
-      const candidates = resolveTitanSwingCandidates(swing, dbTitan);
+      const candidates = resolveFoeSwingCandidates(swing, dbFoe);
       let resolvedClip = null;
       for (const cand of candidates) {
         resolvedClip = inst._resolveAnimationClip(cand);
@@ -1188,17 +1188,17 @@ test('3. All 28 Wreckers (titan_01..28.glb) Stepped at 60 Hz Through All Canonic
       }
       assert.ok(
         resolvedClip,
-        `[${dbTitan.id}] Missing animation clip for swing "${swing.name}" (tried: ${candidates.join(', ')})`
+        `[${dbFoe.id}] Missing animation clip for swing "${swing.name}" (tried: ${candidates.join(', ')})`
       );
       assert.ok(
         resolvedClip.duration >= 0.25,
-        `[${dbTitan.id}] Truncated clip "${resolvedClip.name}" duration=${resolvedClip.duration}s`
+        `[${dbFoe.id}] Truncated clip "${resolvedClip.name}" duration=${resolvedClip.duration}s`
       );
       totalStrikesStepped += 1;
 
       // Step every unique resolved clip + reaction clip on this Wrecker through full 60 Hz Three.js playback!
-      if (!testedClipsOnThisTitan.has(resolvedClip.name)) {
-        testedClipsOnThisTitan.add(resolvedClip.name);
+      if (!testedClipsOnThisFoe.has(resolvedClip.name)) {
+        testedClipsOnThisFoe.add(resolvedClip.name);
 
         let threeClip = threeClipCache.get(resolvedClip.name);
         if (!threeClip) {
@@ -1215,7 +1215,7 @@ test('3. All 28 Wreckers (titan_01..28.glb) Stepped at 60 Hz Through All Canonic
         assert.equal(inst.playAnimation(resolvedClip.name, { loop: false, crossFade: 0 }), true);
 
         const totalFrames = Math.ceil(threeClip.duration / DT_60HZ);
-        assert.ok(totalFrames >= 15, `[${dbTitan.id}] Expected >=15 frames at 60 Hz on ${resolvedClip.name}`);
+        assert.ok(totalFrames >= 15, `[${dbFoe.id}] Expected >=15 frames at 60 Hz on ${resolvedClip.name}`);
 
         for (let f = 0; f <= totalFrames; f += 1) {
           if (f > 0) {
@@ -1234,7 +1234,7 @@ test('3. All 28 Wreckers (titan_01..28.glb) Stepped at 60 Hz Through All Canonic
               assert.ok(
                 Number.isFinite(e[0]) && Number.isFinite(e[5]) && Number.isFinite(e[10]) &&
                 Number.isFinite(e[12]) && Number.isFinite(e[13]) && Number.isFinite(e[14]),
-                `Non-finite Three.js bone matrix on ${dbTitan.id} bone "${b.name}" in clip "${resolvedClip.name}" frame ${f}`
+                `Non-finite Three.js bone matrix on ${dbFoe.id} bone "${b.name}" in clip "${resolvedClip.name}" frame ${f}`
               );
             }
             for (let j = 0; j < inst.jointMatrices.length; j += 16) {
@@ -1243,7 +1243,7 @@ test('3. All 28 Wreckers (titan_01..28.glb) Stepped at 60 Hz Through All Canonic
                 Number.isFinite(inst.jointMatrices[j + 12]) &&
                 Number.isFinite(inst.jointMatrices[j + 13]) &&
                 Number.isFinite(inst.jointMatrices[j + 14]),
-                `Non-finite GLTFInstance jointMatrix on ${dbTitan.id} in clip "${resolvedClip.name}"`
+                `Non-finite GLTFInstance jointMatrix on ${dbFoe.id} in clip "${resolvedClip.name}"`
               );
             }
           }
@@ -1252,7 +1252,7 @@ test('3. All 28 Wreckers (titan_01..28.glb) Stepped at 60 Hz Through All Canonic
         // Verify swing ran to 100% completion without premature cutoff!
         assert.ok(
           action.time >= threeClip.duration * 0.98,
-          `[${dbTitan.id}] Swing clip "${resolvedClip.name}" cut off early at ${action.time.toFixed(3)}s / ${threeClip.duration.toFixed(3)}s`
+          `[${dbFoe.id}] Swing clip "${resolvedClip.name}" cut off early at ${action.time.toFixed(3)}s / ${threeClip.duration.toFixed(3)}s`
         );
         mixer.stopAllAction();
       }
@@ -1261,7 +1261,7 @@ test('3. All 28 Wreckers (titan_01..28.glb) Stepped at 60 Hz Through All Canonic
     // Also step `Idle_Combat`, `Dizzy_Stun_Open`, `Hit_React`, and `Death_Collapse` on every Wrecker!
     for (const coreName of ['Idle_Combat', 'Dizzy_Stun_Open', 'Hit_React', 'Death_Collapse']) {
       const cClip = inst._resolveAnimationClip(coreName);
-      assert.ok(cClip, `[${dbTitan.id}] Missing core clip "${coreName}"`);
+      assert.ok(cClip, `[${dbFoe.id}] Missing core clip "${coreName}"`);
       const tClip = parsedClipToThreeAnimationClip(cClip);
       const mixer = new THREE.AnimationMixer(cloned);
       const act = mixer.clipAction(tClip);

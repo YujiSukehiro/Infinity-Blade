@@ -688,7 +688,7 @@ test('4. Cold-Boot App Shell Stays Comfortably < 2.0 MiB (< 1.985 MiB) & Cycle 3
 
   // Cycle 39 OTS combat camera constants untouched
   const cam = new CameraChoreographer(16 / 9);
-  cam.setCombatAnchors([0, 0, 1.0], [0, 0, -1.0], { rigClass: 'RIG_A_KNIGHT', titanScale: 1.0 });
+  cam.setCombatAnchors([0, 0, 1.0], [0, 0, -1.0], { rigClass: 'RIG_A_KNIGHT', foeScale: 1.0 });
   cam.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
   assert.ok(Math.abs(cam.fovSpring.value - 53.5) < 1e-4);
   assert.ok(Math.abs(cam.eye[0] - 0.66) < 1e-4);

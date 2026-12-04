@@ -397,19 +397,19 @@ this._multiStrokeTimer = null;
 this._lastMagicFireMs = 0;
 this._lastSuperFireMs = 0;
 this._ghostPlayerPct = 100;
-this._ghostTitanPct = 100;
+this._ghostFoePct = 100;
 this._activeMainCallout = null;
 this._activeSubAlert = null;
 this.state = {
 playerHP: 600,
 playerMaxHP: 600,
-titanName: "HORNED GUARDIAN",
-titanLevel: 1,
-titanHP: 500,
-titanMaxHP: 500,
-titanAttackElement: null,
-titanResistances: [],
-titanImmunities: [],
+foeName: "HORNED GUARDIAN",
+foeLevel: 1,
+foeHP: 500,
+foeMaxHP: 500,
+foeAttackElement: null,
+foeResistances: [],
+foeImmunities: [],
 shieldHP: 19,
 maxShieldHP: 19,
 isBlocking: false,
@@ -435,7 +435,7 @@ coachingDemonstrations: { PARRY: 0, DODGE: 0, BLOCK: 0, STAB: 0, MAGIC: 0, SUPER
 colorblindMode: "NONE",
 reducedMotionScale: 1.0,
 subtitleSize: "STANDARD",
-titanTelegraph: null,
+foeTelegraph: null,
 };
 }
 mount(parent) {
@@ -452,7 +452,7 @@ show() {
 if (!this.el) return;
 this.pauseModalOpen = false;
 this._ghostPlayerPct = 100;
-this._ghostTitanPct = 100;
+this._ghostFoePct = 100;
 this._activeMainCallout = null;
 this._activeSubAlert = null;
 this.el.classList.remove("is-hidden");
@@ -474,7 +474,7 @@ if (this._parryTelegraphEl) {
 this._parryTelegraphEl.remove();
 this._parryTelegraphEl = null;
 }
-this.state.titanTelegraph = null;
+this.state.foeTelegraph = null;
 if (this.el) this.el.classList.add("is-hidden");
 }
 update(patch = {}) {
@@ -692,15 +692,15 @@ this.el.innerHTML = `<div class="ib-combat-top-bridge">
 <line x1="22" y1="19" x2="6" y2="4" /><line x1="21" y1="14" x2="17" y2="18" />
 </svg>
 </button>
-<div class="ib-hp-wing-right" data-titan-wing>
-<div class="ib-hp-num-right" data-titan-num>500</div>
-<div class="ib-hp-track" data-titan-track>
-<div class="ib-hp-ghost" data-titan-ghost style="right:0;width:100%;"></div>
-<div class="ib-hp-fill-titan" data-titan-fill style="width:100%;"></div>
+<div class="ib-hp-wing-right" data-foe-wing>
+<div class="ib-hp-num-right" data-foe-num>500</div>
+<div class="ib-hp-track" data-foe-track>
+<div class="ib-hp-ghost" data-foe-ghost style="right:0;width:100%;"></div>
+<div class="ib-hp-fill-foe" data-foe-fill style="width:100%;"></div>
 </div>
 </div>
 </div>
-<div class="ib-titan-meta-strip" data-titan-meta></div>
+<div class="ib-foe-meta-strip" data-foe-meta></div>
 <button type="button" class="ib-radial-btn ib-radial-super" data-super-btn title="Super Attack (Q)">
 <span class="ib-hud-keycap-badge" data-hud-badge="super">TAP</span>
 <svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#e4f6ff" stroke-width="2.8" stroke-linecap="round" style="position:relative;z-index:2;">
@@ -756,12 +756,12 @@ this.nodes = {
 playerGhost: q("[data-player-ghost]"),
 playerFill: q("[data-player-fill]"),
 playerNum: q("[data-player-num]"),
-titanWing: q("[data-titan-wing]"),
-titanTrack: q("[data-titan-track]"),
-titanGhost: q("[data-titan-ghost]"),
-titanFill: q("[data-titan-fill]"),
-titanNum: q("[data-titan-num]"),
-titanMeta: q("[data-titan-meta]"),
+foeWing: q("[data-foe-wing]"),
+foeTrack: q("[data-foe-track]"),
+foeGhost: q("[data-foe-ghost]"),
+foeFill: q("[data-foe-fill]"),
+foeNum: q("[data-foe-num]"),
+foeMeta: q("[data-foe-meta]"),
 pauseBtn: q("[data-pause-btn]"),
 superBtn: q("[data-super-btn]"),
 magicBtn: q("[data-magic-btn]"),
@@ -953,7 +953,7 @@ const motionScale = normalizeReducedMotionScale(s.reducedMotionScale, 1.0);
 this.el?.setAttribute?.("data-colorblind-mode", cbMode);
 this.el?.setAttribute?.("data-reduced-motion-scale", motionScale.toFixed(1));
 const pPct = Math.max(0, Math.min(100, (s.playerHP / Math.max(1, s.playerMaxHP)) * 100));
-const tPct = Math.max(0, Math.min(100, (s.titanHP / Math.max(1, s.titanMaxHP)) * 100));
+const tPct = Math.max(0, Math.min(100, (s.foeHP / Math.max(1, s.foeMaxHP)) * 100));
 this.nodes.playerFill.style.width = `${pPct.toFixed(1)}%`;
 this.nodes.playerFill.setAttribute("data-hp-color", cbPal.playerHp);
 this.nodes.playerFill.style.background =
@@ -971,39 +971,39 @@ this._pGhostTimer = setTimeout(() => {
 if (this.nodes?.playerGhost) this.nodes.playerGhost.style.width = `${this._ghostPlayerPct.toFixed(1)}%`;
 }, 130);
 }
-this.nodes.titanFill.style.width = `${tPct.toFixed(1)}%`;
-this.nodes.titanFill.setAttribute("data-hp-color", cbPal.enemyHp);
-this.nodes.titanFill.style.background =
+this.nodes.foeFill.style.width = `${tPct.toFixed(1)}%`;
+this.nodes.foeFill.setAttribute("data-hp-color", cbPal.enemyHp);
+this.nodes.foeFill.style.background =
 cbMode === "NONE"
 ? ""
 : `linear-gradient(180deg, ${cbPal.enemyHpHi} 0%, ${cbPal.enemyHp} 52%, ${cbPal.enemyHpLo} 100%)`;
-this.nodes.titanNum.textContent = `${Math.max(0, Math.ceil(s.titanHP))}`;
-const titanRatio = s.titanMaxHP > 0 ? s.titanHP / s.titanMaxHP : 1.0;
-const isBossEnraged = Boolean(s.bossEnraged || (s.titanHP > 0 && titanRatio < 0.35));
-this.nodes.titanTrack?.classList.toggle("is-boss-enraged", isBossEnraged);
-this.nodes.titanFill?.classList.toggle("is-boss-enraged", isBossEnraged);
-this.nodes.titanWing?.classList.toggle("is-boss-enraged", isBossEnraged);
-if (tPct >= this._ghostTitanPct) {
-this._ghostTitanPct = tPct;
-this.nodes.titanGhost.style.width = `${tPct.toFixed(1)}%`;
+this.nodes.foeNum.textContent = `${Math.max(0, Math.ceil(s.foeHP))}`;
+const foeRatio = s.foeMaxHP > 0 ? s.foeHP / s.foeMaxHP : 1.0;
+const isBossEnraged = Boolean(s.bossEnraged || (s.foeHP > 0 && foeRatio < 0.35));
+this.nodes.foeTrack?.classList.toggle("is-boss-enraged", isBossEnraged);
+this.nodes.foeFill?.classList.toggle("is-boss-enraged", isBossEnraged);
+this.nodes.foeWing?.classList.toggle("is-boss-enraged", isBossEnraged);
+if (tPct >= this._ghostFoePct) {
+this._ghostFoePct = tPct;
+this.nodes.foeGhost.style.width = `${tPct.toFixed(1)}%`;
 } else {
-this._ghostTitanPct = tPct;
+this._ghostFoePct = tPct;
 if (this._tGhostTimer) clearTimeout(this._tGhostTimer);
 this._tGhostTimer = setTimeout(() => {
-if (this.nodes?.titanGhost) this.nodes.titanGhost.style.width = `${this._ghostTitanPct.toFixed(1)}%`;
+if (this.nodes?.foeGhost) this.nodes.foeGhost.style.width = `${this._ghostFoePct.toFixed(1)}%`;
 }, 130);
 }
-const chips = [`<span class="ib-elem-chip" style="border-color:var(--ib-bevel-gold);color:var(--ib-gold-bright);">${escapeHtml(s.titanName)} LVL ${s.titanLevel}</span>`];
-if (s.titanAttackElement) {
-chips.push(`<span class="ib-elem-chip" style="border-color:#ff8438;color:#ffb482;">ATK: ${escapeHtml(s.titanAttackElement)}</span>`);
+const chips = [`<span class="ib-elem-chip" style="border-color:var(--ib-bevel-gold);color:var(--ib-gold-bright);">${escapeHtml(s.foeName)} LVL ${s.foeLevel}</span>`];
+if (s.foeAttackElement) {
+chips.push(`<span class="ib-elem-chip" style="border-color:#ff8438;color:#ffb482;">ATK: ${escapeHtml(s.foeAttackElement)}</span>`);
 }
-for (const r of s.titanResistances || []) {
+for (const r of s.foeResistances || []) {
 chips.push(`<span class="ib-elem-chip" style="border-color:#5ad8ff;color:#9ee8ff;">RES: ${escapeHtml(r)}</span>`);
 }
-for (const im of s.titanImmunities || []) {
+for (const im of s.foeImmunities || []) {
 chips.push(`<span class="ib-elem-chip" style="border-color:#ff5c5c;color:#ff9e9e;">IMMUNE: ${escapeHtml(im)}</span>`);
 }
-this.nodes.titanMeta.innerHTML = chips.join("");
+this.nodes.foeMeta.innerHTML = chips.join("");
 const supPct = Math.max(0, Math.min(100, s.superPct));
 this.nodes.superBtn.classList.toggle("is-ready", supPct >= 99.5);
 this.nodes.superBtn.style.background = `linear-gradient(0deg, #1b6eff ${supPct}%, #081224 ${supPct}%)`;
@@ -1062,7 +1062,7 @@ if (!this.nodes?.fxLayer) return;
 const s = this.state;
 const desc =
 !s.runeCanvasActive && !this.pauseModalOpen && !s.stabReticle && s.clashBalance == null && s.clashMeter == null
-? resolveParryTelegraphDescriptor(s.titanTelegraph, s.colorblindMode, s.inputMode)
+? resolveParryTelegraphDescriptor(s.foeTelegraph, s.colorblindMode, s.inputMode)
 : null;
 if (!desc) {
 if (this._parryTelegraphEl) {
@@ -1261,7 +1261,7 @@ this.state.clashBalance !== null && this.state.clashBalance !== undefined
 : 0.5);
 const balance = Number.isFinite(rawBalance) ? Math.max(0, Math.min(1, rawBalance)) : 0.5;
 const heroPct = (balance * 100).toFixed(1);
-const titanPct = ((1 - balance) * 100).toFixed(1);
+const foePct = ((1 - balance) * 100).toFixed(1);
 const clash = doc.createElement("div");
 clash.className = "ib-clash-widget";
 clash.innerHTML = `
@@ -1278,11 +1278,11 @@ clash.innerHTML = `
           <div class="ib-clash-tug-header">
             <span class="ib-clash-side-hero">RENN</span>
             <span class="ib-clash-side-pct">CLASH ${Math.round(balance * 100)}%</span>
-            <span class="ib-clash-side-titan">TITAN</span>
+            <span class="ib-clash-side-foe">FOE</span>
           </div>
           <div class="ib-clash-tug-track">
             <div class="ib-clash-hero-fill" style="width:${heroPct}%;"></div>
-            <div class="ib-clash-titan-fill" style="width:${titanPct}%;"></div>
+            <div class="ib-clash-foe-fill" style="width:${foePct}%;"></div>
             <div class="ib-clash-fulcrum" style="left:${heroPct}%;"></div>
           </div>
         </div>

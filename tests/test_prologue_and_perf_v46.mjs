@@ -287,8 +287,8 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
   assert.equal(game.phase, 'CUTSCENE');
   assert.equal(game.activeCutsceneCompiled?.id, 'SCENE_01_FALSE_LIGHT');
 
-  // Strictly NO dual-boss floor staging (`_prewarmedPrologueTitan` and `_prologueThroneObserver` are 100% gone!)
-  assert.equal(game._prewarmedPrologueTitan, null, '_prewarmedPrologueTitan must remain null');
+  // Strictly NO dual-boss floor staging (`_prewarmedPrologueFoe` and `_prologueThroneObserver` are 100% gone!)
+  assert.equal(game._prewarmedPrologueFoe, null, '_prewarmedPrologueFoe must remain null');
   assert.equal(game._prologueThroneObserver, null, '_prologueThroneObserver must remain null');
   assert.equal(
     loadedUrls.some((u) => u.includes('titan_07') || u.includes('wpn_43')),
@@ -296,34 +296,34 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
     `NODE_00 entry must NOT fetch titan_07.glb or wpn_43.glb (got: ${loadedUrls.join(', ')})`
   );
 
-  const introDarkKnight = game.sceneActors.titan;
+  const introDarkKnight = game.sceneActors.foe;
   assert.ok(introDarkKnight, 'The Dark Knight (titan_17) must be staged cleanly');
   assert.match(String(introDarkKnight.url || introDarkKnight._assetRef?.url || ''), /titan_17/);
 
-  const titanInstancesDuringIntro = [...game.renderer.instances].filter((inst) =>
+  const foeInstancesDuringIntro = [...game.renderer.instances].filter((inst) =>
     /titan_\d+/.test(String(inst.url || inst._assetRef?.url || ''))
   );
-  assert.equal(titanInstancesDuringIntro.length, 1, 'Strictly 1 Wrecker instance may exist in NODE_00');
+  assert.equal(foeInstancesDuringIntro.length, 1, 'Strictly 1 Wrecker instance may exist in NODE_00');
 
   // Complete SCENE_01_FALSE_LIGHT -> instant 1v1 combat with exact same Shingle Reeve instance!
   game.ui.emit('CUTSCENE_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 40));
 
   assert.equal(game.phase, 'COMBAT');
-  assert.equal(game.sceneActors.titan, introDarkKnight, 'NODE_00 combat must reuse exact Shingle Reeve instance with zero pop');
+  assert.equal(game.sceneActors.foe, introDarkKnight, 'NODE_00 combat must reuse exact Shingle Reeve instance with zero pop');
   assert.equal(game._prologueThroneObserver, null, 'the Keeper floor observer must NOT stand behind Shingle Reeve in NODE_00 combat');
 
-  const titanInstancesDuringCombat = [...game.renderer.instances].filter((inst) =>
+  const foeInstancesDuringCombat = [...game.renderer.instances].filter((inst) =>
     /titan_\d+/.test(String(inst.url || inst._assetRef?.url || ''))
   );
-  assert.equal(titanInstancesDuringCombat.length, 1, 'NODE_00 combat must render strictly 1 Titan (titan_17)');
+  assert.equal(foeInstancesDuringCombat.length, 1, 'NODE_00 combat must render strictly 1 Foe (titan_17)');
 
   // Verify clear diegetic champion callout + persistent boss role subtitle in CombatHUD!
   assert.equal(game._lastPrologueChampionCallout, "THE SHINGLE REEVE — BOARDING MASTER");
   const subAlert = game.ui.combatHUD.el.querySelector('.ib-combat-sub-alert');
   assert.ok(subAlert, 'Expected golden champion sub-alert banner on NODE_00 combat start');
   assert.match(subAlert.textContent, /THE SHINGLE REEVE — BOARDING MASTER/);
-  const metaText = collectDOMText(game.ui.combatHUD.nodes.titanMeta);
+  const metaText = collectDOMText(game.ui.combatHUD.nodes.foeMeta);
   assert.match(metaText, /THE SHINGLE REEVE — BOARDING MASTER LVL 20/);
 
   // Land 2 counter-hits -> SCENE_01B_BOARDING -> BLOODLINE_CARD -> SCENE_02 -> NODE_01!
@@ -345,9 +345,9 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
     await game._bloodlineVowStagePromise;
   }
   const stagedHero = game.sceneActors.hero;
-  const stagedTitan = game.sceneActors.titan;
+  const stagedFoe = game.sceneActors.foe;
   const stagedArena = game.sceneActors.arena;
-  assert.ok(stagedHero && stagedTitan && stagedArena, 'NODE_01 actors must be pre-staged during BLOODLINE_CARD');
+  assert.ok(stagedHero && stagedFoe && stagedArena, 'NODE_01 actors must be pre-staged during BLOODLINE_CARD');
 
   game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 25));
@@ -358,7 +358,7 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
   assert.equal(game.phase, 'EXPLORATION');
   assert.equal(game.slot.currentNodeId, 'NODE_01');
   assert.equal(game.sceneActors.hero, stagedHero);
-  assert.equal(game.sceneActors.titan, stagedTitan);
+  assert.equal(game.sceneActors.foe, stagedFoe);
   assert.equal(game.sceneActors.arena, stagedArena);
 
   game.destroy();

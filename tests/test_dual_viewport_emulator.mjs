@@ -108,7 +108,7 @@ function computeElementLayoutRect(el, viewportW, viewportH, safeInsets, dodgeSca
     const right = viewportW - sr;
     return { left, top: st + 4, width: right - left, height: 18, right, bottom: st + 22 };
   }
-  if (cls.contains('ib-titan-meta-strip')) {
+  if (cls.contains('ib-foe-meta-strip')) {
     const left = viewportW * 0.5 + 36;
     const right = viewportW - sr - 66;
     const w = Math.max(40, right - left);
@@ -906,7 +906,7 @@ test('1. Viewport 1 — iPhone Landscape Emulator (932x430, DPR 3, Touch, humanL
         ['Player HP Wing', queryVisible(iphone.uiRoot, '.ib-hp-wing-left')],
         ['Top Sword Pause Notch', queryVisible(iphone.uiRoot, '.ib-top-sword-notch')],
         ['Wrecker HP Wing', queryVisible(iphone.uiRoot, '.ib-hp-wing-right')],
-        ['Wrecker Meta Strip', queryVisible(iphone.uiRoot, '.ib-titan-meta-strip')],
+        ['Wrecker Meta Strip', queryVisible(iphone.uiRoot, '.ib-foe-meta-strip')],
         ['Super Orb', queryVisible(iphone.uiRoot, '[data-super-btn]')],
         ['Magic Orb', queryVisible(iphone.uiRoot, '[data-magic-btn]')],
         ['Dodge Left', queryVisible(iphone.uiRoot, '[data-dodge-left]')],
@@ -1148,7 +1148,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
       step60Hz(game, 1);
       const fsm = game.combatFSM;
       if (!fsm) break;
-      if (fsm.state === DUEL_STATES.TITAN_WINDUP && fsm.currentSwing) {
+      if (fsm.state === DUEL_STATES.FOE_WINDUP && fsm.currentSwing) {
         if (fsm.currentSwing !== trackedSwing) {
           trackedSwing = fsm.currentSwing;
           swingSeenAt = simClockSec;
@@ -1281,7 +1281,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
         ['Mac Player HP Wing', mac.uiRoot.querySelector('.ib-hp-wing-left')],
         ['Mac Top Sword Pause Notch', mac.uiRoot.querySelector('.ib-top-sword-notch')],
         ['Mac Wrecker HP Wing', mac.uiRoot.querySelector('.ib-hp-wing-right')],
-        ['Mac Wrecker Meta Strip', mac.uiRoot.querySelector('.ib-titan-meta-strip')],
+        ['Mac Wrecker Meta Strip', mac.uiRoot.querySelector('.ib-foe-meta-strip')],
         ['Mac Super Orb', mac.uiRoot.querySelector('[data-super-btn]')],
         ['Mac Magic Orb', mac.uiRoot.querySelector('[data-magic-btn]')],
         ['Mac Dodge Left', mac.uiRoot.querySelector('[data-dodge-left]')],
@@ -1407,8 +1407,8 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     assert.notEqual(game.combatFSM.state, DUEL_STATES.SWORD_CLASH_QTE, 'Space rapid taps must win Sword Clash QTE');
 
     // Keep Wrecker alive for full 8-way keyboard slash cluster + Space Super test!
-    game.combatFSM.titan.maxHP = Math.max(game.combatFSM.titan.maxHP, 5000);
-    game.combatFSM.titan.hp = 5000;
+    game.combatFSM.foe.maxHP = Math.max(game.combatFSM.foe.maxHP, 5000);
+    game.combatFSM.foe.hp = 5000;
 
     // 4G) Mac 8-Way Keyboard Slash Cluster (`KeyJ` L, `KeyL` R, `KeyI` U, `KeyK` D, `KeyU` UL) -> `ULTRA HIT!`
     game.combatFSM._enterBreakWindow('PARRY_BREAK', 5.0, 6);
@@ -1421,7 +1421,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
     assert.ok(game.combatFSM.comboTracker.combosCompleted.ULTRA >= 1, 'Mac IJKL keyboard slashes must trigger ULTRA HIT!');
 
     // 4H) Mac `Space` Super Activation -> Mouse-Drag Slow-Mo Slashes -> Victory `Sheathe_Stow`!
-    game.combatFSM.titan.hp = 60;
+    game.combatFSM.foe.hp = 60;
     game.combatFSM.state = DUEL_STATES.NEUTRAL_STANDOFF;
     game.combatFSM.superMeter = 100;
     step60Hz(game, 2);
@@ -1441,7 +1441,7 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
         mouseLeftDragSlash(f % 28 === 0 ? DIR.L : DIR.R);
       } else if (fsm.state === DUEL_STATES.FINISHING_BONUS_PHASE && f % 10 === 0) {
         mouseLeftDragSlash(DIR.U);
-      } else if (fsm.state === DUEL_STATES.TITAN_WINDUP && fsm.currentSwing) {
+      } else if (fsm.state === DUEL_STATES.FOE_WINDUP && fsm.currentSwing) {
         const rem = (fsm.currentSwing.scaledWindupSec || 0.55) - fsm.swingElapsedSec;
         if (rem <= 0.30 && rem > 0.05) {
           const pDir = typeof fsm.currentSwing.swingTravelDir === 'number'
@@ -1590,7 +1590,7 @@ test('3. Viewport 3 — Console / MFi Gamepad Emulator (1920x1080, DPR 2, Gamepa
         ['Player HP Wing', queryVisible(consoleView.uiRoot, '.ib-hp-wing-left')],
         ['Top Sword Pause Notch', queryVisible(consoleView.uiRoot, '.ib-top-sword-notch')],
         ['Wrecker HP Wing', queryVisible(consoleView.uiRoot, '.ib-hp-wing-right')],
-        ['Wrecker Meta Strip', queryVisible(consoleView.uiRoot, '.ib-titan-meta-strip')],
+        ['Wrecker Meta Strip', queryVisible(consoleView.uiRoot, '.ib-foe-meta-strip')],
         ['Super Orb', queryVisible(consoleView.uiRoot, '[data-super-btn]')],
         ['Magic Orb', queryVisible(consoleView.uiRoot, '[data-magic-btn]')],
         ['Dodge Left', queryVisible(consoleView.uiRoot, '[data-dodge-left]')],
@@ -1744,7 +1744,7 @@ test('4. Viewport 4 — Compact iPhone SE Landscape Emulator (667x375, DPR 2, To
         ['Player HP Wing', queryVisible(iphoneSE.uiRoot, '.ib-hp-wing-left')],
         ['Top Sword Pause Notch', queryVisible(iphoneSE.uiRoot, '.ib-top-sword-notch')],
         ['Wrecker HP Wing', queryVisible(iphoneSE.uiRoot, '.ib-hp-wing-right')],
-        ['Wrecker Meta Strip', queryVisible(iphoneSE.uiRoot, '.ib-titan-meta-strip')],
+        ['Wrecker Meta Strip', queryVisible(iphoneSE.uiRoot, '.ib-foe-meta-strip')],
         ['Super Orb', queryVisible(iphoneSE.uiRoot, '[data-super-btn]')],
         ['Magic Orb', queryVisible(iphoneSE.uiRoot, '[data-magic-btn]')],
         ['Dodge Left', queryVisible(iphoneSE.uiRoot, '[data-dodge-left]')],
@@ -1931,7 +1931,7 @@ test('5. Viewport 5 — QHD 27" Desktop Emulator (2560x1440, DPR 2, Keyboard + M
         ['Player HP Wing', queryVisible(qhd.uiRoot, '.ib-hp-wing-left')],
         ['Top Sword Pause Notch', queryVisible(qhd.uiRoot, '.ib-top-sword-notch')],
         ['Wrecker HP Wing', queryVisible(qhd.uiRoot, '.ib-hp-wing-right')],
-        ['Wrecker Meta Strip', queryVisible(qhd.uiRoot, '.ib-titan-meta-strip')],
+        ['Wrecker Meta Strip', queryVisible(qhd.uiRoot, '.ib-foe-meta-strip')],
         ['Super Orb', queryVisible(qhd.uiRoot, '[data-super-btn]')],
         ['Magic Orb', queryVisible(qhd.uiRoot, '[data-magic-btn]')],
         ['Dodge Left', queryVisible(qhd.uiRoot, '[data-dodge-left]')],

@@ -1,6 +1,6 @@
 {
   "cycle": 26,
-  "titansRendered": 28,
+  "foesRendered": 28,
   "gridCols": 7,
   "gridRows": 4,
   "cellSize": [
@@ -20,7 +20,7 @@
   "failures": [],
   "previewPath": "build/previews/iter06_all_28_titans_roster.png",
   "elapsedSec": 27.81,
-  "titans": [
+  "foes": [
     {
       "id": "titan_01",
       "name": "Hedge Knight",

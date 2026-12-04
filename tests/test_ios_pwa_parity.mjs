@@ -10,7 +10,7 @@
  *      and iOS `24px` screen-edge back-swipe slash protection.
  *   3. `public/css/style.css` Dynamic Island `env(safe-area-inset-*)` variables & portrait rotate guard.
  *   4. `public/sw.js` syntax, 100% `CORE_SHELL_ASSETS` & `public/js/` ES module pre-cache coverage, plus full
- *      `public/assets/` tree inventory (`156` shop icons, `22` arenas, `28` titans, `9` armors, `81` `.m4a` tracks).
+ *      `public/assets/` tree inventory (`156` shop icons, `22` arenas, `28` foes, `9` armors, `81` `.m4a` tracks).
  *   5. Live Service Worker execution (`vm` harness): `install` pre-cache, `activate` stale-cache purge,
  *      network-first online HTML/JS freshness, offline cache fallback, and iOS WebKit HTTP `206 Partial Content`
  *      `Range: bytes=start-end` & suffix `bytes=-N` slicing on real `.m4a` audio!
@@ -156,13 +156,13 @@ test('3. sw.js CORE_SHELL_ASSETS & Full public/ Tree Coverage (156 Icons, 22 Are
   // Verify full offline-cacheable `public/assets/` counts match canonical Ebbsworn inventory
   const shopIcons = walkFiles(path.join(PUBLIC_DIR, 'assets/ui/icons'), (n) => n.endsWith('.webp'));
   const arenas = walkFiles(path.join(PUBLIC_DIR, 'assets/models/arenas'), (n) => n.endsWith('.glb'));
-  const titans = walkFiles(path.join(PUBLIC_DIR, 'assets/models/characters'), (n) => /^titan_\d+\.glb$/.test(n));
+  const foes = walkFiles(path.join(PUBLIC_DIR, 'assets/models/characters'), (n) => /^titan_\d+\.glb$/.test(n));
   const heroArmors = walkFiles(path.join(PUBLIC_DIR, 'assets/models/equipment'), (n) => /^siris_arm_\d+\.glb$/.test(n));
   const audioTracks = walkFiles(path.join(PUBLIC_DIR, 'assets/audio'), (n) => n.endsWith('.m4a'));
 
   assert.equal(shopIcons.length, 156, 'Expected all 156 .webp shop icons');
   assert.equal(arenas.length, 22, 'Expected all 22 Stack & Coliseum arena .glb stages');
-  assert.equal(titans.length, 28, 'Expected all 28 bespoke Wrecker .glb models');
+  assert.equal(foes.length, 28, 'Expected all 28 bespoke Wrecker .glb models');
   assert.equal(heroArmors.length, 9, 'Expected all 9 Renn armor .glb rigs');
   assert.ok(audioTracks.length >= 113, `Expected >= 113 .m4a VO/SFX/Music/Vocal audio tracks, got ${audioTracks.length}`);
 });
@@ -952,11 +952,11 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
 
   const activeArena = makeMockAsset(10);
   const oldArena1 = makeMockAsset(1);
-  const oldTitan1 = makeMockAsset(2);
+  const oldFoe1 = makeMockAsset(2);
   const activeWeapon = makeMockAsset(11);
   mobileRenderer.assetCache.set('./assets/models/arenas/node_01_river_bridge.glb', activeArena);
   mobileRenderer.assetCache.set('./assets/models/arenas/node_00_prologue_throne.glb', oldArena1);
-  mobileRenderer.assetCache.set('./assets/models/characters/titan_07.glb', oldTitan1);
+  mobileRenderer.assetCache.set('./assets/models/characters/titan_07.glb', oldFoe1);
   mobileRenderer.assetCache.set('./assets/models/equipment/wpn_01.glb', activeWeapon);
 
   // Mark activeArena & attached activeWeapon as live in-scene instances
@@ -1827,15 +1827,15 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
   // Enter COMBAT (`NODE_11` the Keeper duel), damage Wrecker slightly, and verify exact HP & actor preservation across context restore!
   await game.engageCurrentEncounter({ skipIntro: true });
   assert.equal(game.phase, 'COMBAT');
-  assert.ok(game.combatFSM && game.sceneActors.titan);
-  game.combatFSM.titan.hp = Math.max(50, game.combatFSM.titan.hp - 77);
-  const expectedTitanHp = game.combatFSM.titan.hp;
+  assert.ok(game.combatFSM && game.sceneActors.foe);
+  game.combatFSM.foe.hp = Math.max(50, game.combatFSM.foe.hp - 77);
+  const expectedFoeHp = game.combatFSM.foe.hp;
   const expectedPlayerHp = game.combatFSM.player.hp;
 
   await game._handleWebGLContextRestored();
   assert.equal(game.phase, 'COMBAT');
-  assert.ok(game.sceneActors.arena && game.sceneActors.hero && game.sceneActors.titan, 'COMBAT context restore must rebuild arena, Renn & Wrecker');
-  assert.equal(game.combatFSM.titan.hp, expectedTitanHp, 'COMBAT context restore must preserve exact Wrecker HP');
+  assert.ok(game.sceneActors.arena && game.sceneActors.hero && game.sceneActors.foe, 'COMBAT context restore must rebuild arena, Renn & Wrecker');
+  assert.equal(game.combatFSM.foe.hp, expectedFoeHp, 'COMBAT context restore must preserve exact Wrecker HP');
   assert.equal(game.combatFSM.player.hp, expectedPlayerHp, 'COMBAT context restore must preserve exact Player HP');
   const diag = game.getMobileDiagnosticsSnapshot();
   assert.ok(diag.contextRestoredCount >= 2, `Expected contextRestoredCount >= 2, got ${diag.contextRestoredCount}`);

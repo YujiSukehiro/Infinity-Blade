@@ -12,10 +12,10 @@ import {
   COMBAT_VOCAL_EVENTS,
   CombatVocalDirector,
   HERO_CUE_POOLS,
-  TITAN_VOCAL_ARCHETYPES,
+  FOE_VOCAL_ARCHETYPES,
   getCombatVocalPreloadCueIds,
   resolveAnimationVocalEvent,
-  resolveTitanVocalArchetype,
+  resolveFoeVocalArchetype,
 } from "../public/js/audio/combat_vocals.js";
 import { resolveCharacterVocalProfile } from "../public/js/audio/character_audio_profiles.js";
 import { IB1_SFX_MANIFEST, WebAudioMixer } from "../public/js/audio/webaudio_mixer.js";
@@ -115,14 +115,14 @@ test("2. CombatVocalDirector round-robin variety, dodge breath separation, ripos
 
   // All 6 Wrecker archetypes resolve dedicated cues
   for (const [spec, expectedArch] of [
-    [{ titanId: "titan_07" }, TITAN_VOCAL_ARCHETYPES.RAIDRIAR],
-    [{ titanId: "titan_01" }, TITAN_VOCAL_ARCHETYPES.DEATHLESS_KNIGHT],
-    [{ titanId: "titan_10" }, TITAN_VOCAL_ARCHETYPES.COLOSSUS_BRUTE],
-    [{ titanId: "titan_19" }, TITAN_VOCAL_ARCHETYPES.FERAL_ASSASSIN],
-    [{ titanId: "titan_22" }, TITAN_VOCAL_ARCHETYPES.MONSTER],
-    [{ titanId: "titan_28" }, TITAN_VOCAL_ARCHETYPES.EXO_MECH],
+    [{ foeId: "titan_07" }, FOE_VOCAL_ARCHETYPES.RAIDRIAR],
+    [{ foeId: "titan_01" }, FOE_VOCAL_ARCHETYPES.DEATHLESS_KNIGHT],
+    [{ foeId: "titan_10" }, FOE_VOCAL_ARCHETYPES.COLOSSUS_BRUTE],
+    [{ foeId: "titan_19" }, FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN],
+    [{ foeId: "titan_22" }, FOE_VOCAL_ARCHETYPES.MONSTER],
+    [{ foeId: "titan_28" }, FOE_VOCAL_ARCHETYPES.EXO_MECH],
   ]) {
-    assert.equal(resolveTitanVocalArchetype(spec), expectedArch);
+    assert.equal(resolveFoeVocalArchetype(spec), expectedArch);
     const prof = resolveCharacterVocalProfile(spec);
     assert.equal(prof.archetype, expectedArch);
     assert.ok(prof.maxPitchVar <= 0.035);
@@ -136,9 +136,9 @@ test("3. Animation clip mapping & WebAudioMixer live combat dodge/riposte/finish
   assert.equal(resolveAnimationVocalEvent("Dodge_Left", { isPlayer: true }), COMBAT_VOCAL_EVENTS.HERO_DODGE);
   assert.equal(resolveAnimationVocalEvent("Combo_Finish_Ultra", { isPlayer: true }), COMBAT_VOCAL_EVENTS.HERO_FINISHER);
   assert.equal(resolveAnimationVocalEvent("Slash_UL2DR", { isPlayer: true }), COMBAT_VOCAL_EVENTS.HERO_ATTACK);
-  assert.equal(resolveAnimationVocalEvent("Slash_R2L", { isPlayer: false }), COMBAT_VOCAL_EVENTS.TITAN_ATTACK);
-  assert.equal(resolveAnimationVocalEvent("Keeper_Helio_Tempest", { isPlayer: false }), COMBAT_VOCAL_EVENTS.TITAN_HEAVY_ATTACK);
-  assert.equal(resolveAnimationVocalEvent("Dizzy_Stun_Open", { isPlayer: false }), COMBAT_VOCAL_EVENTS.TITAN_STAGGER);
+  assert.equal(resolveAnimationVocalEvent("Slash_R2L", { isPlayer: false }), COMBAT_VOCAL_EVENTS.FOE_ATTACK);
+  assert.equal(resolveAnimationVocalEvent("Keeper_Helio_Tempest", { isPlayer: false }), COMBAT_VOCAL_EVENTS.FOE_HEAVY_ATTACK);
+  assert.equal(resolveAnimationVocalEvent("Dizzy_Stun_Open", { isPlayer: false }), COMBAT_VOCAL_EVENTS.FOE_STAGGER);
   assert.equal(resolveAnimationVocalEvent("Hit_React_Heavy", { isPlayer: true }), COMBAT_VOCAL_EVENTS.HERO_STAGGER);
 
   const mixer = new WebAudioMixer();
@@ -168,10 +168,10 @@ test("3. Animation clip mapping & WebAudioMixer live combat dodge/riposte/finish
   mixer.resetCombatVocals();
   const animRes = await mixer.playAnimationVocal("Keeper_Helio_Tempest", {
     isPlayer: false,
-    titanId: "titan_07",
+    foeId: "titan_07",
   });
-  assert.equal(animRes.eventType, COMBAT_VOCAL_EVENTS.TITAN_HEAVY_ATTACK);
-  assert.equal(animRes.archetype, TITAN_VOCAL_ARCHETYPES.RAIDRIAR);
+  assert.equal(animRes.eventType, COMBAT_VOCAL_EVENTS.FOE_HEAVY_ATTACK);
+  assert.equal(animRes.archetype, FOE_VOCAL_ARCHETYPES.RAIDRIAR);
   assert.equal(animRes.cueId, "vox_raidriar_heavy_01");
 });
 

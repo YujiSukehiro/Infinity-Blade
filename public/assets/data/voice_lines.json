@@ -7139,13 +7139,13 @@
             0,
             1.8
           ],
-          "titanPos": [
+          "foePos": [
             0,
             0.95,
             -4.85
           ],
           "heroAnim": "Walk_Exploration",
-          "titanAnim": "skill_sovereign_wrath"
+          "foeAnim": "skill_sovereign_wrath"
         },
         {
           "kind": "dialogue",
@@ -7172,13 +7172,13 @@
             0,
             1.8
           ],
-          "titanPos": [
+          "foePos": [
             0,
             0.95,
             -4.85
           ],
           "heroAnim": "Draw_Unsheathe",
-          "titanAnim": "idle_marshal_stand"
+          "foeAnim": "idle_marshal_stand"
         },
         {
           "kind": "gesture",
@@ -7206,13 +7206,13 @@
             0,
             1.8
           ],
-          "titanPos": [
+          "foePos": [
             0,
             0,
             -2.2
           ],
           "heroAnim": "Idle_Combat",
-          "titanAnim": "Intro_Taunt"
+          "foeAnim": "Intro_Taunt"
         }
       ]
     },
@@ -7247,7 +7247,7 @@
           ],
           "fov": 40,
           "heroAnim": "Shield_Break_Stagger",
-          "titanAnim": "Attack_Shield_Bash"
+          "foeAnim": "Attack_Shield_Bash"
         },
         {
           "kind": "action",
@@ -7271,7 +7271,7 @@
           ],
           "fov": 36,
           "heroAnim": "Dizzy_Stun_Open",
-          "titanAnim": "Stab_Thrust"
+          "foeAnim": "Stab_Thrust"
         },
         {
           "kind": "dialogue",
@@ -7294,7 +7294,7 @@
           ],
           "fov": 34,
           "heroAnim": "Death_Collapse",
-          "titanAnim": "talk_explain"
+          "foeAnim": "talk_explain"
         },
         {
           "kind": "fade_black",
@@ -7347,7 +7347,7 @@
             1.8
           ],
           "heroAnim": "Idle_Exploration",
-          "titanAnim": null
+          "foeAnim": null
         },
         {
           "kind": "action",
@@ -7375,7 +7375,7 @@
             1.8
           ],
           "heroAnim": "Equip_Helm_Check",
-          "titanAnim": null
+          "foeAnim": null
         },
         {
           "kind": "dialogue",
@@ -7403,7 +7403,7 @@
             1.8
           ],
           "heroAnim": "skill_sovereign_wrath",
-          "titanAnim": null
+          "foeAnim": null
         }
       ]
     },
@@ -7438,7 +7438,7 @@
           ],
           "fov": 38,
           "heroAnim": "Death_Collapse",
-          "titanAnim": "Combo_Finish_Heavy"
+          "foeAnim": "Combo_Finish_Heavy"
         },
         {
           "kind": "fade_black",
@@ -7481,13 +7481,13 @@
             0,
             1.8
           ],
-          "titanPos": [
+          "foePos": [
             0,
             0.95,
             -4.85
           ],
           "heroAnim": "idle_marshal_stand",
-          "titanAnim": "skill_sovereign_wrath"
+          "foeAnim": "skill_sovereign_wrath"
         },
         {
           "kind": "dialogue",
@@ -7514,13 +7514,13 @@
             0,
             1.8
           ],
-          "titanPos": [
+          "foePos": [
             0,
             0.45,
             -3.2
           ],
           "heroAnim": "Draw_Unsheathe",
-          "titanAnim": "idle_marshal_stand"
+          "foeAnim": "idle_marshal_stand"
         },
         {
           "kind": "dialogue",
@@ -7547,13 +7547,13 @@
             0,
             0.85
           ],
-          "titanPos": [
+          "foePos": [
             0,
             0,
             -1.2
           ],
           "heroAnim": "Idle_Combat",
-          "titanAnim": "Equip_Weapon_Flourish"
+          "foeAnim": "Equip_Weapon_Flourish"
         }
       ]
     },
@@ -7588,7 +7588,7 @@
           ],
           "fov": 35,
           "heroAnim": "Stepback_Retreat",
-          "titanAnim": "idle_marshal_stand"
+          "foeAnim": "idle_marshal_stand"
         },
         {
           "kind": "dialogue",
@@ -7611,7 +7611,7 @@
           ],
           "fov": 36,
           "heroAnim": "Idle_Combat",
-          "titanAnim": "skill_sovereign_wrath"
+          "foeAnim": "skill_sovereign_wrath"
         }
       ]
     },
@@ -7646,7 +7646,7 @@
           ],
           "fov": 38,
           "heroAnim": "Shield_Break_Stagger",
-          "titanAnim": "Stab_Thrust"
+          "foeAnim": "Stab_Thrust"
         },
         {
           "kind": "dialogue",
@@ -7669,7 +7669,7 @@
           ],
           "fov": 35,
           "heroAnim": "Death_Collapse",
-          "titanAnim": "talk_explain"
+          "foeAnim": "talk_explain"
         },
         {
           "kind": "fade_black",
@@ -7708,7 +7708,7 @@
           ],
           "fov": 40,
           "heroAnim": "Shield_Break_Stagger",
-          "titanAnim": "Attack_Shield_Bash"
+          "foeAnim": "Attack_Shield_Bash"
         },
         {
           "kind": "dialogue",
@@ -7731,7 +7731,7 @@
           ],
           "fov": 40,
           "heroAnim": "Dizzy_Stun_Open",
-          "titanAnim": "talk_explain"
+          "foeAnim": "talk_explain"
         },
         {
           "kind": "diegetic_3d_choice",
@@ -7792,7 +7792,7 @@
           ],
           "fov": 39,
           "heroAnim": "Sheathe_Stow",
-          "titanAnim": "idle_marshal_stand"
+          "foeAnim": "idle_marshal_stand"
         },
         {
           "kind": "dialogue",
@@ -7815,7 +7815,7 @@
           ],
           "fov": 43,
           "heroAnim": "talk_nod_listen",
-          "titanAnim": "talk_explain"
+          "foeAnim": "talk_explain"
         },
         {
           "kind": "roll_credits",
@@ -7854,7 +7854,7 @@
           ],
           "fov": 40,
           "heroAnim": "Dodge_Left",
-          "titanAnim": "idle_marshal_stand"
+          "foeAnim": "idle_marshal_stand"
         },
         {
           "kind": "dialogue",
@@ -7877,7 +7877,7 @@
           ],
           "fov": 36,
           "heroAnim": "Equip_Weapon_Flourish",
-          "titanAnim": "Idle_Combat"
+          "foeAnim": "Idle_Combat"
         },
         {
           "kind": "dialogue",
@@ -7900,7 +7900,7 @@
           ],
           "fov": 34,
           "heroAnim": "Idle_Combat",
-          "titanAnim": "Keeper_Lens_Flurry"
+          "foeAnim": "Keeper_Lens_Flurry"
         }
       ]
     },
@@ -7938,7 +7938,7 @@
           ],
           "fov": 38,
           "heroAnim": "Stab_Thrust",
-          "titanAnim": "Hit_React"
+          "foeAnim": "Hit_React"
         },
         {
           "kind": "dialogue",
@@ -7961,7 +7961,7 @@
           ],
           "fov": 35,
           "heroAnim": "idle_marshal_stand",
-          "titanAnim": "Death_Collapse"
+          "foeAnim": "Death_Collapse"
         },
         {
           "kind": "action",
@@ -7984,7 +7984,7 @@
           ],
           "fov": 46,
           "heroAnim": "skill_sovereign_wrath",
-          "titanAnim": "Death_Collapse"
+          "foeAnim": "Death_Collapse"
         },
         {
           "kind": "roll_credits",
@@ -8025,7 +8025,7 @@
           ],
           "fov": 40,
           "heroAnim": "Stab_Thrust",
-          "titanAnim": null
+          "foeAnim": null
         },
         {
           "kind": "action",
@@ -8048,7 +8048,7 @@
           ],
           "fov": 46,
           "heroAnim": "Magic_Cast_Rune",
-          "titanAnim": null
+          "foeAnim": null
         }
       ]
     },
@@ -8083,7 +8083,7 @@
           ],
           "fov": 40,
           "heroAnim": "Draw_Unsheathe",
-          "titanAnim": "idle_marshal_stand"
+          "foeAnim": "idle_marshal_stand"
         },
         {
           "kind": "dialogue",
@@ -8106,7 +8106,7 @@
           ],
           "fov": 35,
           "heroAnim": "Idle_Combat",
-          "titanAnim": "Intro_Taunt"
+          "foeAnim": "Intro_Taunt"
         }
       ]
     },
@@ -8141,7 +8141,7 @@
           ],
           "fov": 45,
           "heroAnim": "Block_Idle",
-          "titanAnim": "Giant_Foot_Stomp"
+          "foeAnim": "Giant_Foot_Stomp"
         },
         {
           "kind": "dialogue",
@@ -8164,7 +8164,7 @@
           ],
           "fov": 44,
           "heroAnim": "Equip_Shield_Brace",
-          "titanAnim": "Giant_Bear_Grab"
+          "foeAnim": "Giant_Bear_Grab"
         }
       ]
     },
@@ -8199,7 +8199,7 @@
           ],
           "fov": 39,
           "heroAnim": "idle_marshal_stand",
-          "titanAnim": "talk_explain"
+          "foeAnim": "talk_explain"
         },
         {
           "kind": "dialogue",
@@ -8222,7 +8222,7 @@
           ],
           "fov": 36,
           "heroAnim": "talk_emphatic",
-          "titanAnim": "idle_marshal_stand"
+          "foeAnim": "idle_marshal_stand"
         },
         {
           "kind": "dialogue",
@@ -8245,7 +8245,7 @@
           ],
           "fov": 35,
           "heroAnim": "Draw_Unsheathe",
-          "titanAnim": "skill_sovereign_wrath"
+          "foeAnim": "skill_sovereign_wrath"
         }
       ]
     },
@@ -8280,7 +8280,7 @@
           ],
           "fov": 44,
           "heroAnim": "Draw_Unsheathe",
-          "titanAnim": "Mech_Turret_Spin"
+          "foeAnim": "Mech_Turret_Spin"
         },
         {
           "kind": "dialogue",
@@ -8303,7 +8303,7 @@
           ],
           "fov": 40,
           "heroAnim": "Idle_Combat",
-          "titanAnim": "Intro_Taunt"
+          "foeAnim": "Intro_Taunt"
         }
       ]
     },
@@ -8338,7 +8338,7 @@
           ],
           "fov": 41,
           "heroAnim": "idle_marshal_stand",
-          "titanAnim": "idle_relaxed"
+          "foeAnim": "idle_relaxed"
         },
         {
           "kind": "dialogue",
@@ -8361,7 +8361,7 @@
           ],
           "fov": 35,
           "heroAnim": "idle_marshal_stand",
-          "titanAnim": "talk_explain"
+          "foeAnim": "talk_explain"
         },
         {
           "kind": "dialogue",
@@ -8384,7 +8384,7 @@
           ],
           "fov": 35,
           "heroAnim": "Stepback_Retreat",
-          "titanAnim": "idle_marshal_stand"
+          "foeAnim": "idle_marshal_stand"
         },
         {
           "kind": "dialogue",
@@ -8407,7 +8407,7 @@
           ],
           "fov": 44,
           "heroAnim": "talk_nod_listen",
-          "titanAnim": "talk_explain"
+          "foeAnim": "talk_explain"
         },
         {
           "kind": "dialogue",
@@ -8430,7 +8430,7 @@
           ],
           "fov": 33,
           "heroAnim": "talk_emphatic",
-          "titanAnim": "idle_marshal_stand"
+          "foeAnim": "idle_marshal_stand"
         },
         {
           "kind": "dialogue",
@@ -8453,7 +8453,7 @@
           ],
           "fov": 36,
           "heroAnim": "Idle_Combat",
-          "titanAnim": "Dual_Cross_Scissor"
+          "foeAnim": "Dual_Cross_Scissor"
         },
         {
           "kind": "dialogue",
@@ -8476,7 +8476,7 @@
           ],
           "fov": 35,
           "heroAnim": "Equip_Weapon_Flourish",
-          "titanAnim": "Idle_Combat"
+          "foeAnim": "Idle_Combat"
         },
         {
           "kind": "dialogue",
@@ -8499,7 +8499,7 @@
           ],
           "fov": 34,
           "heroAnim": "Idle_Combat",
-          "titanAnim": "Intro_Taunt"
+          "foeAnim": "Intro_Taunt"
         }
       ]
     },
@@ -8537,7 +8537,7 @@
           ],
           "fov": 38,
           "heroAnim": "Stab_Thrust",
-          "titanAnim": "Hit_React"
+          "foeAnim": "Hit_React"
         },
         {
           "kind": "dialogue",
@@ -8560,7 +8560,7 @@
           ],
           "fov": 35,
           "heroAnim": "idle_marshal_stand",
-          "titanAnim": "Death_Collapse"
+          "foeAnim": "Death_Collapse"
         },
         {
           "kind": "dialogue",
@@ -8583,7 +8583,7 @@
           ],
           "fov": 35,
           "heroAnim": "Sheathe_Stow",
-          "titanAnim": "Death_Collapse"
+          "foeAnim": "Death_Collapse"
         },
         {
           "kind": "roll_credits",
@@ -8610,7 +8610,7 @@
           ],
           "fov": 46,
           "heroAnim": "idle_marshal_stand",
-          "titanAnim": "Death_Collapse"
+          "foeAnim": "Death_Collapse"
         }
       ]
     }

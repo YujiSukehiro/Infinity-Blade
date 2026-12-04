@@ -24,7 +24,7 @@ run_if_exists() {
 # 1. PBR Environment Scans + Procedural Hero Textures
 run_if_exists "tools/texture_builders/build_textures.py"
 
-# 2. 3D Parametric Equipment, Rigged Armors/Titans & Stack Stage Arenas (.glb + .webp icons)
+# 2. 3D Parametric Equipment, Rigged Armors/Foes & Stack Stage Arenas (.glb + .webp icons)
 run_if_exists "tools/mesh_builders/build_weapons.py"
 run_if_exists "tools/mesh_builders/build_shields_helms_rings.py"
 run_if_exists "tools/mesh_builders/build_characters.py"

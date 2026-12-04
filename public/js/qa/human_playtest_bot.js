@@ -4,7 +4,7 @@
  *
  * Drives a complete, non-partial human playthrough strictly via real DOM events
  * (`pointerdown` / `pointermove` / `pointerup` / `.click()` / `input`) on `<canvas>`
- * and UI buttons — ZERO cheat state mutations (`slot.gold`, `titan.hp`, `superMeter`,
+ * and UI buttons — ZERO cheat state mutations (`slot.gold`, `foe.hp`, `superMeter`,
  * or `combatFSM.state` are never mutated by the bot).
  *
  * Activated live in the browser via `?bot=human` (or `?playtest_bot=1`), mounting a
@@ -17,7 +17,7 @@ import { DIR, DIR_VECTORS, oppositeDir } from '../combat/gestures.js';
 import {
   DUEL_STATES,
   HUMAN_PLAYABLE_WINDUP_CAPS_SEC,
-  classifyTitanStrikeFloorTier,
+  classifyFoeStrikeFloorTier,
 } from '../combat/combat_fsm.js';
 import { GAMEPAD_BUTTONS } from '../input/gamepad_controller.js';
 import { UI_SCREENS } from '../ui/ui_manager.js';
@@ -74,7 +74,7 @@ export const PLAYTEST_STAGES = Object.freeze([
   '17_RETURN_TO_TITLE_SCREEN',
   '18_SURVIVOR_ARENA_WAVE',
   '19_MULTIPLAYER_1V1_LOBBY',
-  '20_MULTIPLAYER_TITAN_COMBAT',
+  '20_MULTIPLAYER_FOE_COMBAT',
   '21_FINAL_TELEMETRY_AUDIT',
   '22_COMPLETE',
 ]);
@@ -178,7 +178,7 @@ export class HumanPlaytestBot {
     // Telemetry sets & counters
     this.buttonsVerified = new Set();
     this.animationsVerified = new Set();
-    this.titanAnimationsVerified = new Set();
+    this.foeAnimationsVerified = new Set();
     this.combosVerified = new Set();
     this.slashDirsVerified = new Set();
     this.storeTabsVerified = new Set();
@@ -234,7 +234,7 @@ export class HumanPlaytestBot {
     this._sawUnsheatheHandFinish = false;
     this._sawSheatheHandStart = false;
     this._sawSheatheBackFinish = false;
-    this._titanPvpSwipes = 0;
+    this._foePvpSwipes = 0;
     this._roomsCleared = 0;
     this._prevHeroAnim = null;
     this._lastKnownPhase = null;
@@ -420,7 +420,7 @@ export class HumanPlaytestBot {
       visitedNodes: [...this.visitedNodes],
       buttonsVerified: [...this.buttonsVerified],
       animationsVerified: [...this.animationsVerified],
-      titanAnimationsVerified: [...this.titanAnimationsVerified],
+      foeAnimationsVerified: [...this.foeAnimationsVerified],
       storeTabsVerified: [...this.storeTabsVerified],
       slashDirsVerified: [...this.slashDirsVerified],
       combosVerified: [...this.combosVerified],
@@ -1107,9 +1107,9 @@ export class HumanPlaytestBot {
     }
 
     const hero = this.game.sceneActors?.hero;
-    const titan = this.game.sceneActors?.titan;
+    const foe = this.game.sceneActors?.foe;
     this._checkMatrixFinite(hero, 'hero');
-    this._checkMatrixFinite(titan, 'titan');
+    this._checkMatrixFinite(foe, 'foe');
 
     if (this.game.slot?.currentNodeId) {
       this.visitedNodes.add(this.game.slot.currentNodeId);
@@ -1179,7 +1179,7 @@ export class HumanPlaytestBot {
     }
 
     const activeSwing =
-      fsm && (curFsmState === DUEL_STATES.TITAN_WINDUP || curFsmState === DUEL_STATES.TITAN_ACTIVE_SWING)
+      fsm && (curFsmState === DUEL_STATES.FOE_WINDUP || curFsmState === DUEL_STATES.FOE_ACTIVE_SWING)
         ? fsm.currentSwing
         : null;
     if (activeSwing && activeSwing !== this._trackedSwingRef) {
@@ -1189,7 +1189,7 @@ export class HumanPlaytestBot {
 
       if (!activeSwing.isStepback) {
         this.windupsAudited += 1;
-        const tier = classifyTitanStrikeFloorTier(activeSwing);
+        const tier = classifyFoeStrikeFloorTier(activeSwing);
         const minPhysioSec =
           tier === 'UNBLOCKABLE_HEAVY'
             ? HUMAN_PLAYABLE_WINDUP_CAPS_SEC.UNBLOCKABLE_HEAVY_MIN_SEC
@@ -1277,10 +1277,10 @@ export class HumanPlaytestBot {
     this._lastKnownPhase = this.game.phase;
     this._prevFsmState = curFsmState;
 
-    const titanAnim = this._getActorClipState(titan);
-    if (titanAnim?.clipName) {
-      this.titanAnimationsVerified.add(titanAnim.clipName);
-      this.animationsVerified.add(`Titan:${titanAnim.clipName}`);
+    const foeAnim = this._getActorClipState(foe);
+    if (foeAnim?.clipName) {
+      this.foeAnimationsVerified.add(foeAnim.clipName);
+      this.animationsVerified.add(`Foe:${foeAnim.clipName}`);
     }
 
     // Track combos completed in active CombatFSM
@@ -1533,7 +1533,7 @@ export class HumanPlaytestBot {
       if (
         fsm.magicController?.hasCastableSpells?.() &&
         fsm.magicController.isReady() &&
-        !fsm.titan.immuneToAllElements
+        !fsm.foe.immuneToAllElements
       ) {
         if (this.isGamepadProfile) {
           this.tapGamepadButton(GAMEPAD_BUTTONS.X_SQUARE, 'magic_btn');
@@ -1578,7 +1578,7 @@ export class HumanPlaytestBot {
 
     // 9) Active Defense against Wrecker Windup / Active Swing!
     if (
-      (fsm.state === DUEL_STATES.TITAN_WINDUP || fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) &&
+      (fsm.state === DUEL_STATES.FOE_WINDUP || fsm.state === DUEL_STATES.FOE_ACTIVE_SWING) &&
       fsm.currentSwing
     ) {
       const sw = fsm.currentSwing;
@@ -1591,7 +1591,7 @@ export class HumanPlaytestBot {
         this.game.slot.currentNodeId !== 'NODE_00' &&
         !this.game.survivorSession &&
         fsm.player.hp >= fsm.player.maxHP &&
-        fsm.titan.slashDamage < fsm.player.hp * 0.45
+        fsm.foe.slashDamage < fsm.player.hp * 0.45
       ) {
         this._tookIntentionalChipForPotion = true;
         this._intentionalChipActiveOnSwing = true;
@@ -1618,7 +1618,7 @@ export class HumanPlaytestBot {
         allowSpecialDrills &&
         isFinalStrike &&
         validDodges.length > 0 &&
-        (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || remaining <= 0.38)
+        (fsm.state === DUEL_STATES.FOE_ACTIVE_SWING || remaining <= 0.38)
       ) {
         const side = validDodges[0];
         if (this.isGamepadProfile) {
@@ -1654,11 +1654,11 @@ export class HumanPlaytestBot {
       }
 
       if (sw.parryable) {
-        // Time parries inside `TITAN_ACTIVE_SWING` (`~250ms` window) when seeking Perfect-Parry Ripostes!
-        const shouldWaitForPerfectParry = this.ripostesLanded < 2 && fsm.state !== DUEL_STATES.TITAN_ACTIVE_SWING;
+        // Time parries inside `FOE_ACTIVE_SWING` (`~250ms` window) when seeking Perfect-Parry Ripostes!
+        const shouldWaitForPerfectParry = this.ripostesLanded < 2 && fsm.state !== DUEL_STATES.FOE_ACTIVE_SWING;
         const maxWindupRemain = this.isGamepadProfile ? 0.26 : 0.36;
         if (
-          fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING ||
+          fsm.state === DUEL_STATES.FOE_ACTIVE_SWING ||
           (!shouldWaitForPerfectParry && remaining <= maxWindupRemain)
         ) {
           const parryDir = this._chooseParryDirForSwing(sw);
@@ -1669,7 +1669,7 @@ export class HumanPlaytestBot {
       }
 
       // Unparryable shield bash / kick / grab -> hold valid Dodge button (or Shield if blockable)!
-      if (validDodges.length > 0 && (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || remaining <= 0.40)) {
+      if (validDodges.length > 0 && (fsm.state === DUEL_STATES.FOE_ACTIVE_SWING || remaining <= 0.40)) {
         const side = validDodges[0];
         if (this.isGamepadProfile) {
           this.beginHoldGamepadButton(
@@ -1706,7 +1706,7 @@ export class HumanPlaytestBot {
       if (
         sw.blockBehavior === 'BLOCKABLE' &&
         fsm.player.shieldHP > 2 &&
-        (fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING || remaining <= 0.40)
+        (fsm.state === DUEL_STATES.FOE_ACTIVE_SWING || remaining <= 0.40)
       ) {
         if (this.isGamepadProfile) {
           this.beginHoldGamepadButton(GAMEPAD_BUTTONS.LB_L1, 0.40, 'shield_block_hold');
@@ -2196,13 +2196,13 @@ export class HumanPlaytestBot {
             break;
           }
           if (this.isGamepadProfile) {
-            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_titan_orb');
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_foe_orb');
             this.cooldownSec = 0.12;
             break;
           }
           const engageOrb = this._q('.ib-engage-reticle');
           if (engageOrb) {
-            this.clickElement(this._parentOrSelf(engageOrb), 'engage_titan_orb');
+            this.clickElement(this._parentOrSelf(engageOrb), 'engage_foe_orb');
             this.cooldownSec = 0.12;
             break;
           }
@@ -2237,7 +2237,7 @@ export class HumanPlaytestBot {
         if (!fsm) break;
 
         // If Wrecker starts swinging mid-drill, defend cleanly first!
-        if (fsm.state === DUEL_STATES.TITAN_WINDUP || fsm.state === DUEL_STATES.TITAN_ACTIVE_SWING) {
+        if (fsm.state === DUEL_STATES.FOE_WINDUP || fsm.state === DUEL_STATES.FOE_ACTIVE_SWING) {
           const swingPerceived =
             this.humanLatencySec <= 0 ||
             this.totalSimulatedSec - this._swingFirstSeenAtSec >= this.humanLatencySec;
@@ -2624,13 +2624,13 @@ export class HumanPlaytestBot {
             break;
           }
           if (this.isGamepadProfile) {
-            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_titan_orb');
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_foe_orb');
             this.cooldownSec = 0.25;
             break;
           }
           const engageOrb = this._q('.ib-engage-reticle');
           if (engageOrb) {
-            this.clickElement(this._parentOrSelf(engageOrb), 'engage_titan_orb');
+            this.clickElement(this._parentOrSelf(engageOrb), 'engage_foe_orb');
             this.cooldownSec = 0.25;
             break;
           }
@@ -2796,9 +2796,9 @@ export class HumanPlaytestBot {
               this._advanceStage('16_BOSS_LANTERN_AND_ENDING_BREAK');
             }
             if (this.isGamepadProfile) {
-              this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_titan_orb');
+              this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_foe_orb');
             } else {
-              this.clickElement(this._parentOrSelf(engageOrb), 'engage_titan_orb');
+              this.clickElement(this._parentOrSelf(engageOrb), 'engage_foe_orb');
             }
             this.cooldownSec = 0.20;
             break;
@@ -3106,11 +3106,11 @@ export class HumanPlaytestBot {
                 this.tapGamepadButton(GAMEPAD_BUTTONS.DPAD_DOWN, 'title_dpad_mp');
                 this.cooldownSec = 0.06;
               } else {
-                this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'multiplayer_1v1_titan');
+                this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'multiplayer_1v1_foe');
                 this.cooldownSec = 0.22;
               }
             } else {
-              this.clickElement(mpBtn, 'multiplayer_1v1_titan');
+              this.clickElement(mpBtn, 'multiplayer_1v1_foe');
               this.cooldownSec = 0.22;
             }
           }
@@ -3121,46 +3121,46 @@ export class HumanPlaytestBot {
           if (this.isGamepadProfile) {
             this.buttonsVerified.add('mp_pick_titan_01');
             this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'mp_start_round');
-            this._titanPvpSwipes = 0;
+            this._foePvpSwipes = 0;
             this.cooldownSec = 0.25;
-            this._advanceStage('20_MULTIPLAYER_TITAN_COMBAT');
+            this._advanceStage('20_MULTIPLAYER_FOE_COMBAT');
             break;
           }
-          const pickT1 = this._q('[data-pick-titan="titan_01"]');
+          const pickT1 = this._q('[data-pick-foe="titan_01"]');
           if (pickT1) this.clickElement(pickT1, 'mp_pick_titan_01');
           const startRoundBtn = this._q('[data-start-round]');
           if (startRoundBtn) {
             this.clickElement(startRoundBtn, 'mp_start_round');
-            this._titanPvpSwipes = 0;
+            this._foePvpSwipes = 0;
             this.cooldownSec = 0.25;
-            this._advanceStage('20_MULTIPLAYER_TITAN_COMBAT');
+            this._advanceStage('20_MULTIPLAYER_FOE_COMBAT');
           }
         }
         break;
       }
 
-      case '20_MULTIPLAYER_TITAN_COMBAT': {
+      case '20_MULTIPLAYER_FOE_COMBAT': {
         if (
           phase === 'ARENA_PVP' &&
           !this.game._transitionLock &&
-          this.game.sceneActors?.titan &&
+          this.game.sceneActors?.foe &&
           this.game.sceneActors?.hero &&
-          this.game.arenaTitanCtrl &&
+          this.game.arenaFoeCtrl &&
           this.game.combatFSM
         ) {
           // Adjust heavy/fast slider on first frame via D-Pad Up or genuine DOM `Event`!
-          if (this._titanPvpSwipes === 0 && !this.buttonsVerified.has('titan_pvp_speed_slider')) {
+          if (this._foePvpSwipes === 0 && !this.buttonsVerified.has('foe_pvp_speed_slider')) {
             if (this.isGamepadProfile) {
-              this.tapGamepadButton(GAMEPAD_BUTTONS.DPAD_UP, 'titan_pvp_speed_slider');
+              this.tapGamepadButton(GAMEPAD_BUTTONS.DPAD_UP, 'foe_pvp_speed_slider');
               this.cooldownSec = 0.08;
               break;
             }
-            const slider = this._q('[data-titan-slider]');
+            const slider = this._q('[data-foe-slider]');
             if (slider) {
               slider.value = '0.80';
               slider.dispatchEvent?.(this._makeDOMEvent('input', { target: slider }));
               slider.dispatchEvent?.(this._makeDOMEvent('change', { target: slider }));
-              this.buttonsVerified.add('titan_pvp_speed_slider');
+              this.buttonsVerified.add('foe_pvp_speed_slider');
             }
           }
 
@@ -3168,9 +3168,9 @@ export class HumanPlaytestBot {
           const skullEl = this._q('.ib-fury-skull-pop');
           if (skullEl) {
             if (this.isGamepadProfile) {
-              this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'titan_pvp_fury_skull');
+              this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'foe_pvp_fury_skull');
             } else {
-              this.clickElement(skullEl, 'titan_pvp_fury_skull');
+              this.clickElement(skullEl, 'foe_pvp_fury_skull');
             }
             this.cooldownSec = 0.10;
             break;
@@ -3178,17 +3178,17 @@ export class HumanPlaytestBot {
 
           if (this.game.combatFSM.state === DUEL_STATES.NEUTRAL_STANDOFF) {
             const swipeDirs = [DIR.L, DIR.R, DIR.D, DIR.UL];
-            const d = swipeDirs[this._titanPvpSwipes % swipeDirs.length];
+            const d = swipeDirs[this._foePvpSwipes % swipeDirs.length];
             this.swipeCanvasDir(d);
-            this._titanPvpSwipes += 1;
-            this.buttonsVerified.add('titan_pvp_swipe_attack');
+            this._foePvpSwipes += 1;
+            this.buttonsVerified.add('foe_pvp_swipe_attack');
             this.cooldownSec = 0.25;
           }
 
-          if (this._titanPvpSwipes >= 4 && this.stageElapsedSec >= 2.2) {
+          if (this._foePvpSwipes >= 4 && this.stageElapsedSec >= 2.2) {
             this._advanceStage('21_FINAL_TELEMETRY_AUDIT');
           }
-        } else if (this._titanPvpSwipes >= 2) {
+        } else if (this._foePvpSwipes >= 2) {
           this._advanceStage('21_FINAL_TELEMETRY_AUDIT');
         }
         break;

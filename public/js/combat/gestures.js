@@ -581,7 +581,7 @@ export class StabReticleManager {
 
 /**
  * Unified Ebbsworn Touch / Pointer / Keyboard Input Recognizer.
- * Emits deterministic combat intents consumed by `CombatFSM` or `ArenaTitanController`:
+ * Emits deterministic combat intents consumed by `CombatFSM` or `ArenaFoeController`:
  *   - { type: 'DODGE_START', side: 'LEFT' | 'RIGHT' }
  *   - { type: 'DODGE_END', side: 'LEFT' | 'RIGHT' }
  *   - { type: 'BLOCK_START' }

@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { COMBAT_VOCALS_CATALOG } from "../public/js/audio/combat_vocals.js";
 import {
   CUTSCENES,
-  TITAN_TAUNT_VOICE_IDS,
+  FOE_TAUNT_VOICE_IDS,
   VOICE_LINES,
   VOICE_LINES_CATALOG,
 } from "../public/js/data/dialogue_pangean.js";
@@ -99,7 +99,7 @@ test("1. v47 Method-Acted Voice Forge pure-neural hygiene (0 oscillators, 0 synt
 });
 
 test("2. All 17 v47 method-acted .m4a assets (vo_01..07 + 10 vox_taunt_*) meet 44.1 kHz AAC-LC +faststart, <= 0.88 peak & 0 clipping", () => {
-  assert.deepEqual(TITAN_TAUNT_VOICE_IDS, V47_SLICE_VO_IDS.slice(3));
+  assert.deepEqual(FOE_TAUNT_VOICE_IDS, V47_SLICE_VO_IDS.slice(3));
   for (const tid of V47_COMBAT_TAUNT_IDS) {
     assert.ok(COMBAT_VOCALS_CATALOG[tid]?.isTaunt, `Expected ${tid} in COMBAT_VOCALS_CATALOG`);
   }

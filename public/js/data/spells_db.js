@@ -37,7 +37,7 @@ export const SPELLS_BY_ID = Object.freeze({
     totalDamageMultiplier: 1.0,
     slowFactor: 1.0,
     slowDurationSec: 0,
-    interruptsTitan: true,
+    interruptsFoe: true,
     vfxColorHex: '#FF4500',
     glyph: Object.freeze({
       ascii: 'O',
@@ -66,7 +66,7 @@ export const SPELLS_BY_ID = Object.freeze({
     totalDamageMultiplier: 1.0,
     slowFactor: 0.85,
     slowDurationSec: 5.0,
-    interruptsTitan: true,
+    interruptsFoe: true,
     vfxColorHex: '#40C4FF',
     glyph: Object.freeze({
       ascii: '┐ / |',
@@ -96,7 +96,7 @@ export const SPELLS_BY_ID = Object.freeze({
     totalDamageMultiplier: 1.25,
     slowFactor: 1.0,
     slowDurationSec: 0,
-    interruptsTitan: true,
+    interruptsFoe: true,
     vfxColorHex: '#00E5FF',
     glyph: Object.freeze({
       ascii: '/_/',
@@ -126,7 +126,7 @@ export const SPELLS_BY_ID = Object.freeze({
     totalDamageMultiplier: 1.35,
     slowFactor: 1.0,
     slowDurationSec: 0,
-    interruptsTitan: true,
+    interruptsFoe: true,
     vfxColorHex: '#76FF03',
     glyph: Object.freeze({
       ascii: 'X',
@@ -157,7 +157,7 @@ export const SPELLS_BY_ID = Object.freeze({
     totalDamageMultiplier: 1.25,
     slowFactor: 1.0,
     slowDurationSec: 0,
-    interruptsTitan: true,
+    interruptsFoe: true,
     vfxColorHex: '#FFF59D',
     glyph: Object.freeze({
       ascii: '/\\',
@@ -187,7 +187,7 @@ export const SPELLS_BY_ID = Object.freeze({
     totalDamageMultiplier: 1.0,
     slowFactor: 1.0,
     slowDurationSec: 0,
-    interruptsTitan: true,
+    interruptsFoe: true,
     vfxColorHex: '#AA00FF',
     glyph: Object.freeze({
       ascii: '\\/',
@@ -215,7 +215,7 @@ export const SPELLS_BY_ID = Object.freeze({
     totalDamageMultiplier: 1.0,
     slowFactor: 1.0,
     slowDurationSec: 0,
-    interruptsTitan: true,
+    interruptsFoe: true,
     vfxColorHex: '#69F0AE',
     glyph: Object.freeze({
       ascii: '|_|',
@@ -245,7 +245,7 @@ export const SPELLS_BY_ID = Object.freeze({
     totalDamageMultiplier: 1.0,
     slowFactor: 1.0,
     slowDurationSec: 0,
-    interruptsTitan: true,
+    interruptsFoe: true,
     vfxColorHex: '#82B1FF',
     glyph: Object.freeze({
       ascii: '| | / ∩',
@@ -305,11 +305,11 @@ export function computeRingCooldownSec(baseCooldownSec, totalMagicStat) {
  *   - 2.00x if Wrecker is weak to element (weaknesses / vulnerableElements) OR Wrecker's innateElement / baseElement opposes incoming element
  *   - 1.00x neutral
  */
-export function getElementalMultiplier(element, titanProfile = null) {
+export function getElementalMultiplier(element, foeProfile = null) {
   const elem = normalizeElementKey(element);
-  const profile = titanProfile?.combatProfile
-    ? { ...titanProfile.combatProfile, ...titanProfile }
-    : titanProfile;
+  const profile = foeProfile?.combatProfile
+    ? { ...foeProfile.combatProfile, ...foeProfile }
+    : foeProfile;
   if (!elem || !profile) return 1.0;
 
   if (
@@ -339,11 +339,11 @@ export function getElementalMultiplier(element, titanProfile = null) {
     ...normalizeElementList(profile.weaknesses),
     ...normalizeElementList(profile.vulnerableElements),
   ];
-  const titanInnate = normalizeElementKey(profile.innateElement ?? profile.baseElement);
+  const foeInnate = normalizeElementKey(profile.innateElement ?? profile.baseElement);
   const opposing = ELEMENT_OPPOSITIONS[elem];
   if (
     weaknesses.includes(elem) ||
-    (opposing && titanInnate === opposing)
+    (opposing && foeInnate === opposing)
   ) {
     return 2.0;
   }
@@ -352,9 +352,9 @@ export function getElementalMultiplier(element, titanProfile = null) {
 }
 
 /**
- * Evaluates a cast of spellId at tier (1..6) with totalMagicStat against optional titanProfile.
+ * Evaluates a cast of spellId at tier (1..6) with totalMagicStat against optional foeProfile.
  */
-export function evaluateSpellCast(spellId, tier, totalMagicStat, titanProfile = null) {
+export function evaluateSpellCast(spellId, tier, totalMagicStat, foeProfile = null) {
   const normalizedSpellId = normalizeElementKey(spellId);
   const spell = normalizedSpellId ? SPELLS_BY_ID[normalizedSpellId] : null;
   if (!spell) {
@@ -387,7 +387,7 @@ export function evaluateSpellCast(spellId, tier, totalMagicStat, titanProfile = 
       repairsBrokenShield: false,
       slowFactor: 1.0,
       slowDurationSec: 0,
-      interruptsTitan: true,
+      interruptsFoe: true,
     };
   }
 
@@ -411,14 +411,14 @@ export function evaluateSpellCast(spellId, tier, totalMagicStat, titanProfile = 
       repairsBrokenShield: true,
       slowFactor: 1.0,
       slowDurationSec: 0,
-      interruptsTitan: true,
+      interruptsFoe: true,
     };
   }
 
   // Offensive spell (Burst or DoT)
-  const resolvedProfile = titanProfile?.combatProfile
-    ? { ...titanProfile.combatProfile, ...titanProfile }
-    : titanProfile;
+  const resolvedProfile = foeProfile?.combatProfile
+    ? { ...foeProfile.combatProfile, ...foeProfile }
+    : foeProfile;
   if (resolvedProfile?.magicImmune || resolvedProfile?.immuneToAllMagicAndElements) {
     return {
       spellId: spell.id,
@@ -438,11 +438,11 @@ export function evaluateSpellCast(spellId, tier, totalMagicStat, titanProfile = 
       repairsBrokenShield: false,
       slowFactor: 1.0,
       slowDurationSec: 0,
-      interruptsTitan: false,
+      interruptsFoe: false,
     };
   }
 
-  const elementalMultiplier = getElementalMultiplier(spell.element, titanProfile);
+  const elementalMultiplier = getElementalMultiplier(spell.element, foeProfile);
   const isImmune = elementalMultiplier === 0.0;
   const scaledRaw = baseValue * spellMultiplier * elementalMultiplier;
 
@@ -471,7 +471,7 @@ export function evaluateSpellCast(spellId, tier, totalMagicStat, titanProfile = 
     repairsBrokenShield: false,
     slowFactor: isImmune ? 1.0 : spell.slowFactor,
     slowDurationSec: isImmune ? 0 : spell.slowDurationSec,
-    interruptsTitan: !isImmune,
+    interruptsFoe: !isImmune,
   };
 }
 

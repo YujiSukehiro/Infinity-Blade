@@ -1,22 +1,22 @@
 
 import {
   ALL_ELEMENTS,
-  BESPOKE_TITAN_PROFILES,
+  BESPOKE_FOE_PROFILES,
   ELEMENT_OPPOSITES,
   RIG_CLASSES,
   STAB_SOCKETS,
-  TITAN_ANIMATION_ARCHETYPES,
+  FOE_ANIMATION_ARCHETYPES,
   computeEnemyStats,
   createSeededRng,
-  getTitanById,
+  getFoeById,
   hashStringSeed,
 } from '../data/enemies_db.js';
 
-export { BESPOKE_TITAN_PROFILES, TITAN_ANIMATION_ARCHETYPES };
+export { BESPOKE_FOE_PROFILES, FOE_ANIMATION_ARCHETYPES };
 
-export function resolveTitanBespokeMotionProfile(titanOrId) {
-  const id = typeof titanOrId === 'string' ? titanOrId : titanOrId?.id || titanOrId?.titanId;
-  return (id && BESPOKE_TITAN_PROFILES[id]) || BESPOKE_TITAN_PROFILES.titan_01;
+export function resolveFoeBespokeMotionProfile(foeOrId) {
+  const id = typeof foeOrId === 'string' ? foeOrId : foeOrId?.id || foeOrId?.foeId;
+  return (id && BESPOKE_FOE_PROFILES[id]) || BESPOKE_FOE_PROFILES.titan_01;
 }
 
 const INV_SQRT2 = Math.SQRT1_2;
@@ -102,7 +102,7 @@ export const HUMAN_WINDUP_FLOORS_SEC = Object.freeze({
   HEAVY_SLAM: 0.82,
 });
 
-export function compressTitanSpeedScalar(rawSpeedScalar = 1.0) {
+export function compressFoeSpeedScalar(rawSpeedScalar = 1.0) {
   if (!Number.isFinite(rawSpeedScalar) || rawSpeedScalar <= 1.12) {
     return Math.max(0.35, rawSpeedScalar || 1.0);
   }
@@ -111,7 +111,7 @@ export function compressTitanSpeedScalar(rawSpeedScalar = 1.0) {
 
 export function computeHumanFairWindupSec(rawStrike, animSpeed = 1.0, isLeadStrike = false) {
   const baseSec = rawStrike?.windupDurationSec ?? (rawStrike?.windupMs ? rawStrike.windupMs / 1000 : 0.55);
-  const effSpeed = compressTitanSpeedScalar(animSpeed);
+  const effSpeed = compressFoeSpeedScalar(animSpeed);
   const rawScaled = baseSec / effSpeed;
 
   const parryable = rawStrike?.parryable !== false;
@@ -1213,17 +1213,17 @@ export function isParryAngleValid(swingSpec, playerSwipeVector2D, { strictOpposi
 }
 
 export class EnemyAIController {
-  constructor(titanOrId, options = {}) {
-    this.titan = typeof titanOrId === 'string' ? getTitanById(titanOrId) : titanOrId;
-    this.rig = RIG_CLASSES[this.titan.rigClass];
+  constructor(foeOrId, options = {}) {
+    this.foe = typeof foeOrId === 'string' ? getFoeById(foeOrId) : foeOrId;
+    this.rig = RIG_CLASSES[this.foe.rigClass];
     this.bloodline = options.bloodline ?? 1;
     this.ngPlusCycle = options.ngPlusCycle ?? 0;
     this.godKingKills = options.godKingKills ?? 0;
     this.isPrologueTutorial = Boolean(options.isPrologueTutorial);
     this.seed = options.seed ?? 1;
-    this.rng = createSeededRng(hashStringSeed(`ai:${this.titan.id}:${this.bloodline}:${this.seed}`));
+    this.rng = createSeededRng(hashStringSeed(`ai:${this.foe.id}:${this.bloodline}:${this.seed}`));
 
-    this.stats = options.precomputedStats ?? computeEnemyStats(this.titan, {
+    this.stats = options.precomputedStats ?? computeEnemyStats(this.foe, {
       level: options.level ?? null,
       bloodline: this.bloodline,
       encounterIndex: options.encounterIndex ?? 1,
@@ -1241,15 +1241,15 @@ export class EnemyAIController {
     this.openingSlashWindowSec = 0.45;
     this.aiCooldownSec = 0.55;
 
-    this.normalChains = [...this.titan.combatProfile.normalChains];
-    this.furyChains = [...this.titan.combatProfile.furyChains];
+    this.normalChains = [...this.foe.combatProfile.normalChains];
+    this.furyChains = [...this.foe.combatProfile.furyChains];
     this.activeChain = null;
     this.strikeIndex = 0;
     this.parriesInCurrentChain = 0;
     this.scratchedCurrentStrike = false;
 
     this.disarmCount = 0;
-    this.currentWeaponId = this.titan.equipment.weaponId;
+    this.currentWeaponId = this.foe.equipment.weaponId;
     this.isEnraged = false;
     this.raidriarPhase = 1;
     this.midFightDisarmTriggered = false;
@@ -1264,7 +1264,7 @@ export class EnemyAIController {
     this.activeStabPrompt = null;
     this.superSlowMoRemainingSec = 0;
     this.finishingHitsLanded = 0;
-    this.bespokeMotionProfile = resolveTitanBespokeMotionProfile(this.titan);
+    this.bespokeMotionProfile = resolveFoeBespokeMotionProfile(this.foe);
   }
 
   getBespokeMotionProfile() {
@@ -1272,7 +1272,7 @@ export class EnemyAIController {
   }
 
   get lowHpRageThreshold() {
-    return this.titan.combatProfile.lowHpRageThreshold ?? 0.35;
+    return this.foe.combatProfile.lowHpRageThreshold ?? 0.35;
   }
 
   get isMechOverdrive() {
@@ -1303,7 +1303,7 @@ export class EnemyAIController {
   }
 
   getActiveParryWindowSec() {
-    const isFastBoss = this.titan.id === 'titan_07' || this.titan.id === 'titan_21' || this.titan.id === 'titan_08';
+    const isFastBoss = this.foe.id === 'titan_07' || this.foe.id === 'titan_21' || this.foe.id === 'titan_08';
     return {
       leadSec: isFastBoss ? 0.20 : 0.24,
       graceSec: 0.03,
@@ -1314,7 +1314,7 @@ export class EnemyAIController {
     if (this.hp <= 0) return;
     const hpRatio = this.hp / this.maxHp;
 
-    if (this.titan.id === 'titan_07' && !this.midFightDisarmTriggered && hpRatio <= 0.33) {
+    if (this.foe.id === 'titan_07' && !this.midFightDisarmTriggered && hpRatio <= 0.33) {
       this.midFightDisarmTriggered = true;
       this.activeChain = null;
       this.activeStabPrompt = null;
@@ -1357,11 +1357,11 @@ export class EnemyAIController {
 
   selectNextChain() {
     let furyProb = 0.20;
-    if (this.raidriarPhase === 2 || (this.titan.id === 'titan_28' && this.isEnraged)) {
+    if (this.raidriarPhase === 2 || (this.foe.id === 'titan_28' && this.isEnraged)) {
       furyProb = 0.75;
     } else if (this.isEnraged) {
       furyProb = 0.60;
-    } else if (this.titan.id === 'titan_18' && this.ealoseumDetectedShieldTurtle) {
+    } else if (this.foe.id === 'titan_18' && this.ealoseumDetectedShieldTurtle) {
       furyProb = 0.65;
     }
 
@@ -1451,7 +1451,7 @@ export class EnemyAIController {
     this.disarmCount += 1;
     const previousWeapon = this.currentWeaponId;
     if (this.disarmCount === 1) {
-      this.currentWeaponId = this.titan.equipment.disarmBackupWeapons[0] ?? 'prop_tree_trunk';
+      this.currentWeaponId = this.foe.equipment.disarmBackupWeapons[0] ?? 'prop_tree_trunk';
       this.normalChains = ['D2'];
       this.furyChains = ['D2'];
       return {
@@ -1596,7 +1596,7 @@ export class EnemyAIController {
     let elemDmg = 0;
     let enemyHealed = 0;
 
-    if ((swingSpec.isChop || this.activeChain?.isFuryStepback || this.titan.id === 'titan_08') && this.stats.elementalPortion > 0) {
+    if ((swingSpec.isChop || this.activeChain?.isFuryStepback || this.foe.id === 'titan_08') && this.stats.elementalPortion > 0) {
       elemDmg = this.stats.elementalPortion;
       const primaryElem = this.stats.attackElements[0];
       if (primaryElem && hasElementCI(shieldResistances, primaryElem)) {
@@ -1671,7 +1671,7 @@ export class EnemyAIController {
       || this.parriesInCurrentChain >= this.stats.parriesRequired;
 
     if (triggersBreak) {
-      const isHeavyOvercommit = swingSpec.isChop || this.titan.rigClass === 'RIG_D_GIANT' || this.titan.rigClass === 'RIG_E_MECH';
+      const isHeavyOvercommit = swingSpec.isChop || this.foe.rigClass === 'RIG_D_GIANT' || this.foe.rigClass === 'RIG_E_MECH';
       const spec = isHeavyOvercommit ? BREAK_SPECS.HEAVY_PARRY_BREAK : BREAK_SPECS.PARRY_BREAK;
       const shouldSpawnStab = swingSpec.spawnsStabSocket ?? (rollFn() < 0.50 ? 'chest' : null);
       const disarmEvent = this._enterBreakWindow(spec, {
@@ -1771,7 +1771,7 @@ export class EnemyAIController {
       return { outcome: 'SHIELD_ALREADY_BROKEN_HIT', ...hit };
     }
 
-    if (this.titan.id === 'titan_18') {
+    if (this.foe.id === 'titan_18') {
       const lacksFireOrDrain = !hasElementCI(shieldResistances, 'fire') || !hasElementCI(shieldResistances, 'drain');
       if (lacksFireOrDrain) this.ealoseumDetectedShieldTurtle = true;
     }
@@ -1828,7 +1828,7 @@ export class EnemyAIController {
     const shieldHpAfter = playerShieldHp - shieldDrain;
     const isFinalStrike = this.strikeIndex === this.activeChain.strikes.length - 1;
     if (isFinalStrike && swingSpec.triggersBlockBreakOnFinal) {
-      const isFast = this.titan.id === 'titan_02' || this.titan.id === 'titan_07' || this.titan.id === 'titan_21';
+      const isFast = this.foe.id === 'titan_02' || this.foe.id === 'titan_07' || this.foe.id === 'titan_21';
       const dur = isFast ? BREAK_SPECS.BLOCK_BREAK.fastBossDurationSec : BREAK_SPECS.BLOCK_BREAK.baseDurationSec;
       this._enterBreakWindow(BREAK_SPECS.BLOCK_BREAK, { customDurationSec: dur });
       return {
@@ -1912,7 +1912,7 @@ export class EnemyAIController {
 
     if (this.state === AI_STATES.NEUTRAL_GUARD && this.openingSlashWindowSec <= 0 && !isSuperSlash) {
       this.aiCooldownSec = 0.15; // Immediate counter-chain!
-      return { outcome: 'BLOCKED_BY_TITAN_COUNTER', banner: 'Blocked!', damageDealt: 0 };
+      return { outcome: 'BLOCKED_BY_FOE_COUNTER', banner: 'Blocked!', damageDealt: 0 };
     }
 
     let isScratch = false;
@@ -1970,7 +1970,7 @@ export class EnemyAIController {
     }
 
     if (this.hp <= 0) {
-      const hasScriptedDeath = this.titan.id === 'titan_07' || this.titan.id === 'titan_28' || this.titan.id === 'titan_08';
+      const hasScriptedDeath = this.foe.id === 'titan_07' || this.foe.id === 'titan_28' || this.foe.id === 'titan_08';
       this.activeChain = null;
       this.activeStabPrompt = null;
       if (hasScriptedDeath) {
@@ -2096,7 +2096,7 @@ export class EnemyAIController {
     }
 
     if (this.hp <= 0) {
-      const hasScriptedDeath = this.titan.id === 'titan_07' || this.titan.id === 'titan_28' || this.titan.id === 'titan_08';
+      const hasScriptedDeath = this.foe.id === 'titan_07' || this.foe.id === 'titan_28' || this.foe.id === 'titan_08';
       this.state = hasScriptedDeath ? AI_STATES.DEFEATED : AI_STATES.FINISHING_BONUS;
       this.stateTimerSec = hasScriptedDeath ? 0 : 1.75;
       return { outcome: 'MAGIC_KO', damageDealt: finalDmg, enemyHp: 0 };

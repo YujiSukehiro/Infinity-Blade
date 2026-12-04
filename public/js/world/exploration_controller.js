@@ -27,8 +27,8 @@ const routes=getBranchRouteDescriptors(nodeId,saveSlot,{onlyUnlocked:true}).filt
 );
 for(const rt of routes){pois.push({id:rt.targetNodeId,linkId:rt.linkId,category:POI_CATEGORIES.ROUTE,subKind:rt.iconCategory,label:rt.label,destinationTitle:rt.destinationTitle,worldAnchor:[...rt.worldAnchor],isUnlocked:rt.isUnlocked,});
 }
-if(encounterAlive&&node.encounter){const tPos=node.encounter.titanSpawnPos||[0,0,-1.2];
-pois.push({id:node.encounter.fixedTitanId||node.encounter.fixedTitanIdBL1||node.encounter.titanPool?.[0]||'titan',category:POI_CATEGORIES.DUEL,subKind:node.encounter.isBoss?'boss_duel':'titan_duel',label:'Challenge Wrecker',worldAnchor:[tPos[0],tPos[1]+1.35,tPos[2]],titanSpawnPos:[...tPos],playerCombatPos:[...(node.encounter.playerCombatPos||[0,0,0.85])],isUnlocked:true,});
+if(encounterAlive&&node.encounter){const tPos=node.encounter.foeSpawnPos||[0,0,-1.2];
+pois.push({id:node.encounter.fixedFoeId||node.encounter.fixedFoeIdBL1||node.encounter.foePool?.[0]||'foe',category:POI_CATEGORIES.DUEL,subKind:node.encounter.isBoss?'boss_duel':'foe_duel',label:'Challenge Wrecker',worldAnchor:[tPos[0],tPos[1]+1.35,tPos[2]],foeSpawnPos:[...tPos],playerCombatPos:[...(node.encounter.playerCombatPos||[0,0,0.85])],isUnlocked:true,});
 }
 return pois;
 }

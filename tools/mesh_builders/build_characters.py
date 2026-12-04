@@ -8,7 +8,7 @@ V3.1 Live Browser QA Polish (`#88` Item 2 — Zero Blender CLI, 100% Pure Python
   - `siris_arm_01` (*Original Armor*) built on medieval `ashen_knight` (forged gunmetal-iron + aged bronze,
     zero modern leather jacket!) and `siris_arm_02` (*Bone Armor*) built on `skeletal_warrior` (calcified bone).
   - Position-welded area-weighted smooth vertex normals (`0.1mm` weld tolerance -> zero faceted triangles
-    on Hero/Titan backplates!) + Lengyel/MikkTSpace `TANGENT` (`VEC4`) attributes on every primitive.
+    on Hero/Foe backplates!) + Lengyel/MikkTSpace `TANGENT` (`VEC4`) attributes on every primitive.
   - Rasterized UV-island mask (`2px` interior erosion + white-gutter rejection) + `scipy.ndimage.distance_transform_edt`
     nearest-neighbor gutter dilation across `baseColor`, `ORM`, and `normal` maps -> zero white UV seam fringes!
   - Strict in-place `pelvis` X/Z lock (`x = x0, z = z0`), proud upright `Idle_Store_Portrait` clip embedded in
@@ -1244,7 +1244,7 @@ def build_mech_exo_armor_kit(
 
 
 # ==============================================================================
-# Cycle 06 & Cycle 07 (`#191` / `#199`): Full 28-Titan Roster Bespoke Helms,
+# Cycle 06 & Cycle 07 (`#191` / `#199`): Full 28-Foe Roster Bespoke Helms,
 # Medieval Minotaur Figurehead-Bearer, Knight Visors & Ancient Stack Constructs
 # ==============================================================================
 
@@ -1316,7 +1316,7 @@ def find_empty_uv_swatch_block(uv_inside: np.ndarray) -> Tuple[int, int, List[fl
 
 
 def build_boss_silhouette_kit(
-    titan_id: str,
+    foe_id: str,
     V: np.ndarray,
     J: np.ndarray,
     W: np.ndarray,
@@ -1328,7 +1328,7 @@ def build_boss_silhouette_kit(
 ) -> Dict:
     """
     Sculpts bespoke 3D helmets, crowns, Minotaur horns, knight visors, pauldrons, war-greaves,
-    and ancient furnace-grate constructs across the 28-Titan Ebbsworn roster (`#191` & `#199`).
+    and ancient furnace-grate constructs across the 28-Foe Ebbsworn roster (`#191` & `#199`).
     """
     n2i = dst_bind["name_to_idx"]
     wbm = dst_bind["world_bind_m"]
@@ -1348,7 +1348,7 @@ def build_boss_silhouette_kit(
     w_nk = np.sum(W * (J == nk_slot), axis=1) if nk_slot != hd_slot else np.zeros_like(w_hd)
 
     # Cycle 37: Measure sculpted `25,000`-triangle `TRELLIS.2` head bounds READ-ONLY — NEVER crush or clip `V[hd_mask]`!
-    if titan_id == "titan_09":
+    if foe_id == "titan_09":
         skull_mask = ((w_hd + 0.65 * w_nk) > 0.25) & (V[:, 1] > full_h * 0.72)
         vh = V[skull_mask].astype(np.float64)
         hx = float(np.median(vh[:, 0]))
@@ -1357,7 +1357,7 @@ def build_boss_silhouette_kit(
         hy1 = float(full_h * 0.968)
         rx_h = 0.148 * hs
         rz_h = 0.158 * hs
-    elif titan_id == "titan_14":
+    elif foe_id == "titan_14":
         skull_mask = ((w_hd + 0.65 * w_nk) > 0.25) & (V[:, 1] > full_h * 0.81)
         vh = V[skull_mask].astype(np.float64)
         hx = float(np.median(vh[:, 0]))
@@ -1366,7 +1366,7 @@ def build_boss_silhouette_kit(
         hy1 = float(full_h * 0.992)
         rx_h = 0.122 * hs
         rz_h = 0.136 * hs
-    elif titan_id == "titan_24":
+    elif foe_id == "titan_24":
         p_hd = wbm[n2i["head"], :3, 3]
         skull_mask = (w_hd > 0.30) & (V[:, 1] > float(p_hd[1] - 0.08 * hs))
         if np.any(skull_mask):
@@ -1381,14 +1381,14 @@ def build_boss_silhouette_kit(
             hx, hy0, hy1, hz = float(p_hd[0]), float(p_hd[1] - 0.06 * hs), float(p_hd[1] + 0.19 * hs), float(p_hd[2])
             rx_h, rz_h = 0.108 * hs, 0.118 * hs
     else:
-        hd_mask = ((w_hd + 0.65 * w_nk) > 0.26) & (V[:, 1] > full_h * 0.81) if titan_id in ("titan_01", "titan_03", "titan_05", "titan_06", "titan_21") else (w_hd > 0.25)
+        hd_mask = ((w_hd + 0.65 * w_nk) > 0.26) & (V[:, 1] > full_h * 0.81) if foe_id in ("titan_01", "titan_03", "titan_05", "titan_06", "titan_21") else (w_hd > 0.25)
         if np.any(hd_mask):
             vh = V[hd_mask].astype(np.float64)
             hx = float(np.median(vh[:, 0]))
             hz = float(0.5 * (np.percentile(vh[:, 2], 15) + np.percentile(vh[:, 2], 85)))
             hy1 = float(vh[:, 1].max())
             hy0 = float(max(vh[:, 1].min(), hy1 - 0.32 * hs))
-            if titan_id in ("titan_01", "titan_03", "titan_05", "titan_06", "titan_21"):
+            if foe_id in ("titan_01", "titan_03", "titan_05", "titan_06", "titan_21"):
                 hy0 = float(min(hy0, hy1 - 0.285 * hs))
             rx_h = float(np.clip(0.5 * (np.percentile(vh[:, 0], 85) - np.percentile(vh[:, 0], 15)) * 1.04, 0.100 * hs, 0.145 * hs))
             rz_h = float(np.clip(0.5 * (np.percentile(vh[:, 2], 88) - np.percentile(vh[:, 2], 12)) * 1.04, 0.110 * hs, 0.155 * hs))
@@ -1618,7 +1618,7 @@ def build_boss_silhouette_kit(
                 trim_uv, j_cf, w_cf_top,
             )
 
-    if titan_id == "titan_01":
+    if foe_id == "titan_01":
         # Shingle-Picker: Real sculpted `ashen_knight` medieval barbute helm accented with twin upward-swept iron temple horns!
         for sx in (-1.0, 1.0):
             p_hb = np.array([hx + sx * rx_h * 0.72, hy0 + 0.70 * hh, hz + 0.01 * hs], dtype=np.float64)
@@ -1630,7 +1630,7 @@ def build_boss_silhouette_kit(
                 horn_uv=uv_metal,
             )
 
-    elif titan_id == "titan_02":
+    elif foe_id == "titan_02":
         # Assassin: Real sculpted `hooded_archer` ranger hood + 3-Dagger Chest Bandolier + Bladed Forearm Bracers!
         sp3_s = get_slot("spine_03", sp2_slot)
         j_bd, w_bd = [sp3_s, sp2_slot, 0, 0], [0.60, 0.40, 0.0, 0.0]
@@ -1691,7 +1691,7 @@ def build_boss_silhouette_kit(
                 uv_glow, j_la, w_la1,
             )
 
-    elif titan_id == "titan_03":
+    elif foe_id == "titan_03":
         # Cavalier: Real sculpted `ashen_knight` helm + gilded sagittal comb & sweeping crimson Cavalier plume!
         _append_lofted_rings(
             verts, uvs, j_arr, w_arr, faces,
@@ -1710,7 +1710,7 @@ def build_boss_silhouette_kit(
             horn_uv=uv_glow,
         )
 
-    elif titan_id == "titan_05":
+    elif foe_id == "titan_05":
         # Lantern-Jack: Real sculpted `armored_paladin` Crusader helm + gilded crown diadem circlet!
         crn_rings = [
             np.array([[hx + ct * rx_h * 1.04, hy0 + yf_t * hh, hz + st * rz_h * 1.04] for ct, st in oct12], dtype=np.float64)
@@ -1718,11 +1718,11 @@ def build_boss_silhouette_kit(
         ]
         _append_lofted_rings(verts, uvs, j_arr, w_arr, faces, crn_rings, uv_metal, j_hd, w_hd1, cap_bottom=False, cap_top=False)
 
-    elif titan_id == "titan_06":
+    elif foe_id == "titan_06":
         # Pressed Hand: Real sculpted `bandit_scout` masked hood + sleek blackened spaulders!
         add_shoulder_pauldrons(uv_plate, spike_uv=None)
 
-    elif titan_id == "titan_09":
+    elif foe_id == "titan_09":
         # Figurehead-Bearer [MINI]: Real sculpted `goblin_warrior` fierce head + Massive 12-gon Curved Minotaur Bull Great-Horns!
         for sx in (-1.0, 1.0):
             p_socket = np.array([hx + sx * rx_h * 0.78, hy0 + 0.74 * hh, hz + 0.01 * hs], dtype=np.float64)
@@ -1752,7 +1752,7 @@ def build_boss_silhouette_kit(
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
         add_medieval_war_sabatons(uv_plate, uv_metal)
 
-    elif titan_id == "titan_08":
+    elif foe_id == "titan_08":
         # the Cantor: Real `hollow_warden` horned Lamp Court knight helm + 5-Blade Royal Sagittal Crest!
         for idx_c, (zf_c, h_c, tilt_z) in enumerate(((0.48, 0.15, 0.22), (0.20, 0.20, 0.04), (-0.10, 0.22, -0.18), (-0.40, 0.18, -0.36), (-0.68, 0.13, -0.52))):
             u_cr = np.array([0.0, 1.0, tilt_z], dtype=np.float64)
@@ -1766,7 +1766,7 @@ def build_boss_silhouette_kit(
                 uv_plate if idx_c % 2 == 0 else uv_metal, j_hd, w_hd1,
             )
 
-    elif titan_id == "titan_14":
+    elif foe_id == "titan_14":
         # Brute: Real sculpted `bandit_brute` head + riveted iron brow circlet studs & spiked pauldrons!
         b_rings_14 = [
             np.array([[hx + ct * rx_h * 1.03, hy0 + yf_b * hh, hz + st * rz_h * 1.03] for ct, st in oct12], dtype=np.float64)
@@ -1788,7 +1788,7 @@ def build_boss_silhouette_kit(
             )
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
 
-    elif titan_id == "titan_15":
+    elif foe_id == "titan_15":
         # Ballast-Bearer [MINI]: Real stag-horned `thornfolk_warchief` + Wyvern-Skull Trophy Pauldrons & Ossified Rib Harness!
         sp3_s = get_slot("spine_03", sp2_slot)
         for side, sx in (("l", 1.0), ("r", -1.0)):
@@ -1847,7 +1847,7 @@ def build_boss_silhouette_kit(
                     uv_plate, j_rb, w_rb,
                 )
 
-    elif titan_id == "titan_16":
+    elif foe_id == "titan_16":
         # Hatchwarden [MINI]: Real `skeletal_warrior` skull + Jagged 7-Spike Necrotic Iron Crown + Pauldrons + Tassets!
         crn_prof = [
             (0.58, 1.06, 1.04, 1.08),
@@ -1905,7 +1905,7 @@ def build_boss_silhouette_kit(
                     uv_metal, j_pl, w_pl1,
                 )
 
-    elif titan_id == "titan_19":
+    elif foe_id == "titan_19":
         # Rigger: Real `raider_queen` sculpted face + Twin 12-gon Swept Jester Crest Horns w/ Flush Brass Bells + Dagged Collar!
         for sx in (-1.0, 1.0):
             p_jb = np.array([hx + sx * rx_h * 0.50, hy0 + 0.84 * hh, hz], dtype=np.float64)
@@ -1940,7 +1940,7 @@ def build_boss_silhouette_kit(
                 uv_metal, j_nk, w_nk1,
             )
 
-    elif titan_id == "titan_20":
+    elif foe_id == "titan_20":
         # Flenser: Real `lizardman_warrior` head + Serrated Bronze-Scale Dorsal Crest + Spiked Forearm Plates!
         for idx_sc, (zf_s, h_s, tilt_s) in enumerate(((0.45, 0.16, 0.25), (0.05, 0.22, -0.10), (-0.38, 0.20, -0.45), (-0.75, 0.15, -0.72))):
             u_sc = np.array([0.0, 1.0, tilt_s], dtype=np.float64)
@@ -1997,7 +1997,7 @@ def build_boss_silhouette_kit(
                     uv_glow, j_la, w_la1,
                 )
 
-    elif titan_id == "titan_22":
+    elif foe_id == "titan_22":
         # Tide-Ox [MINI]: Real `orc_warrior` head + 12-gon Boar Tusks + Broken Iron Wrist Manacles/Chains + Pauldrons!
         for sx in (-1.0, 1.0):
             p_bt = np.array([hx + sx * rx_h * 0.64, hy0 + 0.16 * hh, hz + rz_h * 0.76], dtype=np.float64)
@@ -2044,7 +2044,7 @@ def build_boss_silhouette_kit(
                 )
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_plate)
 
-    elif titan_id == "titan_24":
+    elif foe_id == "titan_24":
         # Warden [MINI]: Real `salt_encrusted_ghoul` head inside open-barred Throat Jailer Iron Cage + Spiked Rack!
         for yf_cg in (0.04, 0.56, 1.06):
             cg_rings = []
@@ -2065,12 +2065,12 @@ def build_boss_silhouette_kit(
             )
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
 
-    elif titan_id == "titan_17":
+    elif foe_id == "titan_17":
         # v47 Cleanup: Removed obsolete bolted-on `add_shoulder_pauldrons` & duplicate box-cones (`hollow_warden`
         # carries native `TRELLIS.2` Gothic pauldrons & swept horns, baked via `forge_v3_meshes.forge_hero_characters`).
         pass
 
-    elif titan_id == "titan_18":
+    elif foe_id == "titan_18":
         # the Briner: Real sculpted `the_foreman` Lamp Court warlord head + Gilded Winged-Crown Diadem + Pauldrons + Core!
         crn_18 = [
             np.array([[hx + ct * rx_h * 1.04, hy0 + yf_e * hh, hz + st * rz_h * 1.04] for ct, st in oct12], dtype=np.float64)
@@ -2092,7 +2092,7 @@ def build_boss_silhouette_kit(
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
         add_chest_core(uv_plate, uv_metal)
 
-    elif titan_id == "titan_21":
+    elif foe_id == "titan_21":
         # the Tallywife: Real `bandit_scout` masked shadow-assassin head + Towering Golden V-Kuwagata Samurai Horns + Bladed Spaulders!
         for sx in (-1.0, 1.0):
             u_kw = np.array([sx * 0.48, 0.86, 0.16], dtype=np.float64)
@@ -2107,7 +2107,7 @@ def build_boss_silhouette_kit(
             )
         add_shoulder_pauldrons(uv_metal, spike_uv=uv_plate)
 
-    elif titan_id == "titan_23":
+    elif foe_id == "titan_23":
         # Executioner: Real `the_foreman` head + 5-Spike Dark-Iron Executioner Crown Circlet + Spiked Iron Pauldrons!
         crn_23 = [
             np.array([[hx + ct * rx_h * 1.04, hy0 + yf_x * hh, hz + st * rz_h * 1.04] for ct, st in oct12], dtype=np.float64)
@@ -2128,7 +2128,7 @@ def build_boss_silhouette_kit(
             )
         add_shoulder_pauldrons(uv_plate, spike_uv=uv_metal)
 
-    elif titan_id == "titan_25":
+    elif foe_id == "titan_25":
         # the Windlass: Real horned `thornfolk_warchief` + 5-Spire Ossuary Crown + Mammoth Tusks + Shattered QIP Shackle Chains!
         for deg_g, len_g in ((-38.0, 0.16), (-19.0, 0.21), (0.0, 0.26), (19.0, 0.21), (38.0, 0.16)):
             rad_g = math.radians(deg_g)
@@ -2193,7 +2193,7 @@ def build_boss_silhouette_kit(
                     uv_glow if lk_g == 2 else uv_metal, j_chg, w_chg1,
                 )
 
-    elif titan_id in ("titan_26", "titan_27"):
+    elif foe_id in ("titan_26", "titan_27"):
         # Lamp-Engine (`titan_26`) & Buoy-Walker (`titan_27`): Real `stone_sentinel` rune-golem head + Crown Battlements + Furnace Core!
         crn_26 = [
             np.array([[hx + ct * rx_h * 1.04, hy0 + yf_g * hh, hz + st * rz_h * 1.04] for ct, st in oct12], dtype=np.float64)
@@ -2212,7 +2212,7 @@ def build_boss_silhouette_kit(
                     np.array([0.0, 1.0, 0.0]), f_mer, -r_mer,
                     h_len=0.14 * hh, rx0=0.030 * hs, rz0=0.022 * hs, rx1=0.026 * hs, rz1=0.018 * hs, chamfer=0.22,
                 ),
-                uv_metal if titan_id == "titan_26" else uv_plate, j_hd, w_hd1,
+                uv_metal if foe_id == "titan_26" else uv_plate, j_hd, w_hd1,
             )
         add_shoulder_pauldrons(uv_plate, spike_uv=None)
         add_chest_core(uv_plate, uv_metal, grate_bars=3)
@@ -3558,7 +3558,7 @@ def get_clip_mapping_for_rig(
     rig_class: str,
     has_sovereign_clips: bool,
     local_clip_names: set,
-    titan_id: Optional[str] = None,
+    foe_id: Optional[str] = None,
 ) -> Dict[str, Tuple[str, str]]:
     # Cycle 19 `#301` Section 2: Precision 8-Octant Directional Sword-Slash Suite (`0°, 45°, 90°, 135°, 180°, 225°, 270°, 315°`)
     # shared uniformly across Renn (`siris_arm_01..09.glb`), `forge_shared_clips.glb`, and all 28 Wreckers (`titan_01..28.glb`)
@@ -3643,7 +3643,7 @@ def get_clip_mapping_for_rig(
         "Hit_React_Heavy": ("shared", "v5_hit_react_heavy"),
         "Death_Collapse": ("shared", "v5_death_collapse_knight"),
         "Stepback_Retreat": ("shared", "dodge_step_back"),
-        "Attack_Shield_Bash": ("shared", "v5_titan_shield_bash_kick" if rig_class != "PLAYER_KNIGHT" else "sns_heavy"),
+        "Attack_Shield_Bash": ("shared", "v5_foe_shield_bash_kick" if rig_class != "PLAYER_KNIGHT" else "sns_heavy"),
         "Attack_Kick_Roundhouse": ("shared", "skill_gale_rush"),
         "Attack_Punch_Backhand": ("shared", "gs_light_2"),
         # V5 Diegetic Unsheathe, Victory Sheathe & Store Gear-Change / Potion Clips (`#113` Section 1)
@@ -3657,7 +3657,7 @@ def get_clip_mapping_for_rig(
         "Use_Potion_Drink": ("shared", "v5_use_potion_drink"),
     }
 
-    if rig_class == "RIG_C_DUAL" or titan_id == "titan_02":
+    if rig_class == "RIG_C_DUAL" or foe_id == "titan_02":
         m["Dual_Cross_Scissor"] = ("shared", "v5_dual_cross_scissor")
         m["Dual_Whirlwind"] = ("shared", "v5_dual_whirlwind")
         m["Dual_Flurry_L2R"] = ("shared", "v5_dual_flurry_l2r")
@@ -3681,8 +3681,8 @@ def get_clip_mapping_for_rig(
         m["Keeper_Blade_Skyward"] = ("shared", "v5_raidriar_blade_skyward")
         m["Bellman_Hydraulic_Slam"] = ("shared", "v5_zeromech_hydraulic_slam")
         m["Cantor_Mirror_Fury"] = ("shared", "v5_archarin_mirror_fury")
-        m["Foe_Shield_Bash_Kick"] = ("shared", "v5_titan_shield_bash_kick")
-        m["Foe_Unblockable_Sky_Cleave"] = ("shared", "v5_titan_unblockable_sky_cleave")
+        m["Foe_Shield_Bash_Kick"] = ("shared", "v5_foe_shield_bash_kick")
+        m["Foe_Unblockable_Sky_Cleave"] = ("shared", "v5_foe_unblockable_sky_cleave")
         m["Intro_Taunt_Keeper"] = ("shared", "v5_intro_taunt_raidriar")
         m["Intro_Taunt_Bellman"] = ("shared", "v5_intro_taunt_zeromech")
         m["Intro_Taunt_Windlass"] = ("shared", "v5_intro_taunt_gortoel")
@@ -3719,8 +3719,8 @@ def get_clip_mapping_for_rig(
         "titan_25": "v5_intro_taunt_gortoel",
         "titan_28": "v5_intro_taunt_zeromech",
     }
-    if titan_id in boss_intro_map:
-        m["Intro_Taunt"] = ("shared", boss_intro_map[titan_id])
+    if foe_id in boss_intro_map:
+        m["Intro_Taunt"] = ("shared", boss_intro_map[foe_id])
 
     return m
 
@@ -8008,7 +8008,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         wpn_rel_sp3_185=[-0.40, 0.06, 0.18], y_blade=[-0.38, 0.80, 0.46], x_edge=[0.22, -0.46, 0.86],
         shd_rel_sp3_185=[0.28, 0.04, 0.34], rear_foot_pitch_deg=10.0,
     )
-    out_clips["v5_titan_shield_bash_kick"] = bake_keyframed_clip(1.38, [
+    out_clips["v5_foe_shield_bash_kick"] = bake_keyframed_clip(1.38, [
         (0.00, dR_cmb0, dp_cmb0),
         (0.30, dR_tbk_1, dp_tbk_1),
         (0.56, dR_tbk_2, dp_tbk_2),
@@ -8060,7 +8060,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         wpn_rel_sp3_185=[-0.30, 0.16, 0.26], y_blade=[-0.26, 0.84, 0.47], x_edge=[0.18, -0.47, 0.86],
         shd_rel_sp3_185=[0.34, 0.04, 0.24],
     )
-    out_clips["v5_titan_unblockable_sky_cleave"] = bake_keyframed_clip(1.62, [
+    out_clips["v5_foe_unblockable_sky_cleave"] = bake_keyframed_clip(1.62, [
         (0.00, dR_cmb0, dp_cmb0),
         (0.30, dR_tusc_coil, dp_tusc_coil),
         (0.58, dR_tusc_apex, dp_tusc_apex),
@@ -8168,8 +8168,8 @@ def synthesize_v5_diegetic_clips(shared_cache: Dict[str, Dict]) -> None:
         )
         for k, v in sc_map.items():
             shared_cache[f"v5_slug::{hero_slug}::{k}"] = v
-    titan_slugs = sorted({cfg["slug"] for cfg in TITAN_FORGE_MAPPING.values()} - {"armored_paladin", "ashen_knight"})
-    for t_slug in titan_slugs:
+    foe_slugs = sorted({cfg["slug"] for cfg in FOE_FORGE_MAPPING.values()} - {"armored_paladin", "ashen_knight"})
+    for t_slug in foe_slugs:
         full_map = synthesize_v5_diegetic_clips_for_slug(
             t_slug, shared_cache, only_octant_slashes=False, include_dual_clips=True, include_mech_clips=True
         )
@@ -8276,8 +8276,8 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
         "Keeper_Blade_Skyward": ("shared", "v5_raidriar_blade_skyward"),
         "Bellman_Hydraulic_Slam": ("shared", "v5_zeromech_hydraulic_slam"),
         "Cantor_Mirror_Fury": ("shared", "v5_archarin_mirror_fury"),
-        "Foe_Shield_Bash_Kick": ("shared", "v5_titan_shield_bash_kick"),
-        "Foe_Unblockable_Sky_Cleave": ("shared", "v5_titan_unblockable_sky_cleave"),
+        "Foe_Shield_Bash_Kick": ("shared", "v5_foe_shield_bash_kick"),
+        "Foe_Unblockable_Sky_Cleave": ("shared", "v5_foe_unblockable_sky_cleave"),
         "Intro_Taunt_Keeper": ("shared", "v5_intro_taunt_raidriar"),
         "Intro_Taunt_Bellman": ("shared", "v5_intro_taunt_zeromech"),
         "Intro_Taunt_Windlass": ("shared", "v5_intro_taunt_gortoel"),
@@ -8431,7 +8431,7 @@ HERO_FORGE_MAPPING: Dict[str, Dict] = {
     ),
 }
 
-TITAN_FORGE_MAPPING: Dict[str, Dict] = {
+FOE_FORGE_MAPPING: Dict[str, Dict] = {
     "titan_01": dict(slug="ashen_knight",         tint="#8C423A", strength=0.34, desat=0.16, ceramic=False, bright=1.04, contrast=1.10, metal=0.68, rough=0.82),
     "titan_02": dict(slug="hooded_archer",        tint="#3A424E", strength=0.32, desat=0.18, ceramic=False, bright=0.96, contrast=1.10, metal=0.26, rough=0.88),
     "titan_03": dict(slug="ashen_knight",         tint="#BA8B4A", strength=0.40, desat=0.18, ceramic=False, bright=1.06, contrast=1.10, metal=0.72, rough=0.78),
@@ -8488,7 +8488,7 @@ def build_single_forge_character_glb(
     emi_hex: Optional[str],
     emi_int: float,
     tuck_head_for_helm: bool,
-    titan_id: Optional[str],
+    foe_id: Optional[str],
     shared_cache: Dict[str, Dict],
     local_clip_cache: Dict[Tuple[str, str], Dict],
     retarget_rot_cache: Dict[Tuple[str, str, str], Dict[int, np.ndarray]],
@@ -8551,7 +8551,7 @@ def build_single_forge_character_glb(
     if not hasattr(build_single_forge_character_glb, "_somax_adapter"):
         build_single_forge_character_glb._somax_adapter = SOMAXAutoRigAdapter()
 
-    is_hero_armor = (titan_id is None)
+    is_hero_armor = (foe_id is None)
     V = build_single_forge_character_glb._somax_adapter.apply_heroic_anatomical_proportions(
         V, J, W, sk_joints, dst_bind["name_to_idx"], dst_bind["world_bind_m"],
         is_hero_armor=is_hero_armor, slug=slug,
@@ -8741,8 +8741,8 @@ def build_single_forge_character_glb(
     #   - `titan_07` (the Keeper): Towering 7-Spire Champagne-Gold Helio Sun-Crown Visor Helm!
     #   - `titan_28` (Bellman, silver-white + cyan Aegis) & `titan_09` (Drowned Bellman, obsidian + crimson Aegis):
     #     Cybernetic Exo-Visor Helm, Twin Shoulder Capacitor/Vent Pods & Segmented Hydraulic Sabaton Boots!
-    is_raidriar = (titan_id == "titan_07" and "head" in dst_bind["name_to_idx"])
-    is_zeromech = (titan_id == "titan_28" and "spine_01" in dst_bind["name_to_idx"])
+    is_raidriar = (foe_id == "titan_07" and "head" in dst_bind["name_to_idx"])
+    is_zeromech = (foe_id == "titan_28" and "spine_01" in dst_bind["name_to_idx"])
     # v47 Cleanup: Disabled obsolete sci-fi `is_darkmech` (`build_mech_exo_armor_kit`) on medieval `titan_09` Figurehead-Bearer!
     is_darkmech = False
     custom_boss_swatch: Optional[Tuple[int, int, Dict]] = None
@@ -8779,8 +8779,8 @@ def build_single_forge_character_glb(
         extra_kits.append(build_mech_exo_armor_kit(
             V, J, W, sk_joints, dst_bind, is_dark_mech=True, uv_plate_64=uv_plate_64, uv_metal=uv_met_d, uv_glow=uv_glw_d
         ))
-    elif titan_id in BOSS_KIT_SWATCHES and titan_id not in ("titan_09", "titan_17") and "head" in dst_bind["name_to_idx"]:
-        b_cfg = BOSS_KIT_SWATCHES[titan_id]
+    elif foe_id in BOSS_KIT_SWATCHES and foe_id not in ("titan_09", "titan_17") and "head" in dst_bind["name_to_idx"]:
+        b_cfg = BOSS_KIT_SWATCHES[foe_id]
         br0, bc0, uvp, uvm, uvg = find_empty_uv_swatch_block(uv_occ_kits)
         custom_boss_swatch = (br0, bc0, b_cfg)
         if b_cfg.get("emi_hex"):
@@ -8789,7 +8789,7 @@ def build_single_forge_character_glb(
         else:
             emi_hex = None
             emi_int = 0.0
-        extra_kits.append(build_boss_silhouette_kit(titan_id, V, J, W, sk_joints, dst_bind, uvp, uvm, uvg))
+        extra_kits.append(build_boss_silhouette_kit(foe_id, V, J, W, sk_joints, dst_bind, uvp, uvm, uvg))
 
     if extra_kits:
         # Recompute smooth normals on tucked base `V` first, then concatenate sculpted B-Rep armor kits!
@@ -9031,7 +9031,7 @@ def build_single_forge_character_glb(
         synthesize_bespoke_character_clips,
     )
 
-    char_id = titan_id if titan_id is not None else out_path.stem.replace("hero_", "")
+    char_id = foe_id if foe_id is not None else out_path.stem.replace("hero_", "")
     dst_bind["_servo_chassis_lock"] = (char_id == "titan_28")
 
     slug_prefix = f"v5_slug::{slug}::"
@@ -9630,7 +9630,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
             f"{b_clip} span too small: pelvis_dy={p_span:.3f}m (req {min_p_dy}), wpn_span={w_span:.3f}m (req {min_w_span})"
         )
 
-    def render_titan_wpn_shd_panel(t_sc, anim_n: str, t_s: float, yaw: float, pitch: float, zoom: float, w_dcs, s_dcs=None, h_max: float = 2.45) -> np.ndarray:
+    def render_foe_wpn_shd_panel(t_sc, anim_n: str, t_s: float, yaw: float, pitch: float, zoom: float, w_dcs, s_dcs=None, h_max: float = 2.45) -> np.ndarray:
         tn2i = {nd.name: i for i, nd in enumerate(t_sc.gltf.nodes or []) if nd.name}
         wm_t = t_sc.evaluate_world_nodes(anim_n, t_s)
         t_dcs, _, _ = t_sc.collect_posed_drawcalls(anim_n, t_s)
@@ -9660,10 +9660,10 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         hero_a08_sc, "Idle_Store_Portrait", 0.0, yaw=12.0, pitch=6.0, zoom=1.12,
         portrait_closeup=False, custom_gear=(hlm30_dcs, shd28_dcs, wpn28_dcs)
     )
-    i4_p3 = render_titan_wpn_shd_panel(raidriar_sc, "Keeper_Helio_Tempest", 0.82, yaw=24.0, pitch=10.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
-    i4_p4 = render_titan_wpn_shd_panel(raidriar_sc, "Keeper_Helio_Tempest", 1.06, yaw=28.0, pitch=12.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
-    i4_p5 = render_titan_wpn_shd_panel(zeromech_sc, "Bellman_Hydraulic_Slam", 0.98, yaw=26.0, pitch=12.0, zoom=1.02, w_dcs=wpn53_dcs, s_dcs=None, h_max=4.35)
-    i4_p6 = render_titan_wpn_shd_panel(archarin_sc, "Cantor_Mirror_Fury", 0.64, yaw=22.0, pitch=10.0, zoom=1.08, w_dcs=wpn_dcs, s_dcs=shd28_dcs, h_max=2.45)
+    i4_p3 = render_foe_wpn_shd_panel(raidriar_sc, "Keeper_Helio_Tempest", 0.82, yaw=24.0, pitch=10.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
+    i4_p4 = render_foe_wpn_shd_panel(raidriar_sc, "Keeper_Helio_Tempest", 1.06, yaw=28.0, pitch=12.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
+    i4_p5 = render_foe_wpn_shd_panel(zeromech_sc, "Bellman_Hydraulic_Slam", 0.98, yaw=26.0, pitch=12.0, zoom=1.02, w_dcs=wpn53_dcs, s_dcs=None, h_max=4.35)
+    i4_p6 = render_foe_wpn_shd_panel(archarin_sc, "Cantor_Mirror_Fury", 0.64, yaw=22.0, pitch=10.0, zoom=1.08, w_dcs=wpn_dcs, s_dcs=shd28_dcs, h_max=2.45)
 
     grid_i4 = np.concatenate([
         np.concatenate([i4_p1, i4_p2, i4_p3], axis=1),
@@ -9826,7 +9826,7 @@ def main() -> None:
         items_catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "items_catalog.json").read_text("utf-8"))
         enemies_catalog = json.loads((WORKSPACE / "public" / "assets" / "data" / "enemies_catalog.json").read_text("utf-8"))
         all_out_paths = [WORKSPACE / "public" / a["modelPath"] for a in items_catalog.get("armors", [])] + [
-            WORKSPACE / "public" / t["modelPath"] for t in enemies_catalog.get("titans", [])
+            WORKSPACE / "public" / t["modelPath"] for t in enemies_catalog.get("foes", [])
         ]
         verify_v4_sockets_and_render_grip_sheet(all_out_paths)
 
