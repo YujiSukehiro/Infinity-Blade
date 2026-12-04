@@ -621,7 +621,7 @@ def audit_exaggerated_combat_telemetry(shared_path: Path, arm01_path: Path, foe0
         medianChamberHoldDriftMeters=round(median_chamber_drift_m, 4),
         maxChamberHoldDriftMeters=round(max_chamber_drift_m, 4),
         maxSlashThoracicYawSpanDeg=round(max_slash_torsion_deg, 2),
-        raidriarSignatureTorsionDeg=round(foe_sig_torsion_deg, 2),
+        keeperSignatureTorsionDeg=round(foe_sig_torsion_deg, 2),
         minDodgeLateralBurstMeters=round(dodge_lat_m, 3),
         minDodgeChestLateralMeters=round(dodge_chest_lat_m, 3),
         worstDodgeHipCrouchMeters=round(dodge_crouch_m, 3),
@@ -1693,7 +1693,7 @@ def render_iter14_store_pose_bronze_and_skyward_sheet() -> None:
             fmax = np.array([0.78, 1.98, 0.62], dtype=np.float32)
         return rgp.render_single_view(all_dcs, fmin, fmax, 512, 512, yaw_deg=yaw, pitch_deg=5.0, zoom=1.18, ssaa=2)
 
-    def render_raidriar(t_sec: float, yaw: float, zoom: float = 1.12) -> np.ndarray:
+    def render_keeper(t_sec: float, yaw: float, zoom: float = 1.12) -> np.ndarray:
         body_dcs, _, _ = sc_r.collect_posed_drawcalls("Keeper_Blade_Skyward", t_sec)
         wm = sc_r.evaluate_world_nodes("Keeper_Blade_Skyward", t_sec)
         all_dcs = list(body_dcs)
@@ -1719,8 +1719,8 @@ def render_iter14_store_pose_bronze_and_skyward_sheet() -> None:
     ]
     bot_row = [
         load_gold_crop("gold_04_cutscene_throne_and_ui.jpg"),
-        render_raidriar(0.0, yaw=0.0, zoom=1.14),
-        render_raidriar(0.90, yaw=18.0, zoom=1.14),
+        render_keeper(0.0, yaw=0.0, zoom=1.14),
+        render_keeper(0.90, yaw=18.0, zoom=1.14),
         render_hero("siris_arm_03", "hlm_08", "wpn_16", "shd_17", yaw=-18.0, closeup=True),
     ]
     labels = [
@@ -3099,7 +3099,7 @@ def render_iter21_boss_big_moves_and_zeromech_sheet() -> None:
         "2. Zero Mech (#28) - Mech_Laser_Cannon | Aegis Forearm Discharge",
         f"3. Zero Mech (#28) - Mech_Turret_Spin | {turret_span_deg:.0f} deg Servo Sweep",
         f"4. Zero Mech (#28) - Mech_Jet_Leap_Slam | +{jet_apex_world_m:.2f}m Jet->Slam",
-        "5. Raidriar (#07) - Keeper_Lens_Flurry | Sovereign Cataclysm",
+        "5. Keeper (#07) - Keeper_Lens_Flurry | Sovereign Cataclysm",
         "6. Archarin (#08) - Combo_Finish_Ultra | Skybreaker->Execution",
         "7. Kuero (#21) - Boss_Intro_Tallywife | Inverted X-Draw->Crouch",
         "8. Gortoel (#25) - Boss_Intro_Windlass | QIP Shackle-Snap Roar",

@@ -1312,7 +1312,7 @@ test("12. Cycle 18 -8.0 dB Sidechain VO Auto-Ducking (55ms Attack / 280ms Releas
 
   // Automatic VO ducking engage on playVoiceLine + automatic release when VO ends / stops
   mixer.ctx = null;
-  await mixer.playVoiceLine("vo_01_raidriar_sacrifice", { durationHintSec: 0.04 });
+  await mixer.playVoiceLine("vo_01_keeper_sacrifice", { durationHintSec: 0.04 });
   assert.equal(mixer.voiceDuckingActive, true);
   assert.equal(mixer.voiceDuckScalar, VOICE_DUCK_GAIN);
   await new Promise((r) => setTimeout(r, 65));

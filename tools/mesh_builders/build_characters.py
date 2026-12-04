@@ -606,7 +606,7 @@ def _make_oriented_box_rings(
     return [r_bot, r_top]
 
 
-def build_raidriar_helio_sun_crown(
+def build_keeper_helio_sun_crown(
     V: np.ndarray,
     J: np.ndarray,
     W: np.ndarray,
@@ -3676,19 +3676,19 @@ def get_clip_mapping_for_rig(
         m["Mech_Jet_Leap_Slam"] = ("shared", "v5_mech_jet_leap_slam")
 
     if rig_class != "PLAYER_KNIGHT":
-        m["Keeper_Lens_Flurry"] = ("shared", "v5_raidriar_helio_tempest" if is_heavy_rig else "skill_sovereign_wrath")
-        m["Keeper_Helio_Tempest"] = ("shared", "v5_raidriar_helio_tempest")
-        m["Keeper_Blade_Skyward"] = ("shared", "v5_raidriar_blade_skyward")
+        m["Keeper_Lens_Flurry"] = ("shared", "v5_keeper_helio_tempest" if is_heavy_rig else "skill_sovereign_wrath")
+        m["Keeper_Helio_Tempest"] = ("shared", "v5_keeper_helio_tempest")
+        m["Keeper_Blade_Skyward"] = ("shared", "v5_keeper_blade_skyward")
         m["Bellman_Hydraulic_Slam"] = ("shared", "v5_zeromech_hydraulic_slam")
         m["Cantor_Mirror_Fury"] = ("shared", "v5_archarin_mirror_fury")
         m["Foe_Shield_Bash_Kick"] = ("shared", "v5_foe_shield_bash_kick")
         m["Foe_Unblockable_Sky_Cleave"] = ("shared", "v5_foe_unblockable_sky_cleave")
-        m["Intro_Taunt_Keeper"] = ("shared", "v5_intro_taunt_raidriar")
+        m["Intro_Taunt_Keeper"] = ("shared", "v5_intro_taunt_keeper")
         m["Intro_Taunt_Bellman"] = ("shared", "v5_intro_taunt_zeromech")
         m["Intro_Taunt_Windlass"] = ("shared", "v5_intro_taunt_gortoel")
         m["Intro_Taunt_Tallywife"] = ("shared", "v5_intro_taunt_kuero")
         m["Intro_Taunt_Briner"] = ("shared", "v5_intro_taunt_ealoseum")
-        m["Boss_Intro_Keeper"] = ("shared", "v5_intro_taunt_raidriar")
+        m["Boss_Intro_Keeper"] = ("shared", "v5_intro_taunt_keeper")
         m["Boss_Intro_Bellman"] = ("shared", "v5_intro_taunt_zeromech")
         m["Boss_Intro_Windlass"] = ("shared", "v5_intro_taunt_gortoel")
         m["Boss_Intro_Tallywife"] = ("shared", "v5_intro_taunt_kuero")
@@ -3713,7 +3713,7 @@ def get_clip_mapping_for_rig(
 
     # Cycle 11 `#234` Item 2.1: Bind bespoke `Intro_Taunt_*` directly to `Intro_Taunt` on each of the 5 named bosses too!
     boss_intro_map = {
-        "titan_07": "v5_intro_taunt_raidriar",
+        "titan_07": "v5_intro_taunt_keeper",
         "titan_18": "v5_intro_taunt_ealoseum",
         "titan_21": "v5_intro_taunt_kuero",
         "titan_25": "v5_intro_taunt_gortoel",
@@ -4506,7 +4506,7 @@ def grade_and_compress_textures(
     emissive_intensity: float = 0.0,
     stamp_zeromech_swatches: bool = False,
     stamp_darkmech_swatches: bool = False,
-    stamp_raidriar_swatches: bool = False,
+    stamp_keeper_swatches: bool = False,
     custom_boss_swatch: Optional[Tuple[int, int, Dict]] = None,
     stamp_dark_maille_swatch: bool = False,
     swatch_64_rc: Optional[Tuple[int, int]] = None,
@@ -4839,7 +4839,7 @@ def grade_and_compress_textures(
         nrm_out[r0_p:r1_p, c0_p:c1_p] = np.clip(nrm_patch * 255.0, 0.0, 255.0).astype(np.uint8)
 
     custom_has_emi = (custom_boss_swatch is not None and bool(custom_boss_swatch[2].get("emi_hex")))
-    has_boss_swatch = stamp_zeromech_swatches or stamp_darkmech_swatches or stamp_raidriar_swatches or custom_has_emi
+    has_boss_swatch = stamp_zeromech_swatches or stamp_darkmech_swatches or stamp_keeper_swatches or custom_has_emi
     if custom_boss_swatch is not None:
         br0, bc0, b_cfg = custom_boss_swatch
         br1 = min(1024, br0 + 28)
@@ -4934,7 +4934,7 @@ def grade_and_compress_textures(
                 0.0,
                 255.0,
             ).astype(np.uint8)
-    elif stamp_raidriar_swatches:
+    elif stamp_keeper_swatches:
         # Placed in dynamically verified empty UV gutter `boss_swatch_block_rc` + dedicated `64x64` royal Sun-King faceplate swatch!
         rb0, cb0 = boss_swatch_block_rc if boss_swatch_block_rc is not None else (992, 288)
         rb1 = min(1024, rb0 + 28)
@@ -5013,7 +5013,7 @@ def grade_and_compress_textures(
         if custom_has_emi:
             br0, bc0, b_cfg = custom_boss_swatch
             emi_arr[br0:min(1024, br0 + 28), bc0 + 70:bc0 + 98] = np.array(b_cfg["glow"], dtype=np.float32)
-        elif stamp_raidriar_swatches:
+        elif stamp_keeper_swatches:
             rb0, cb0 = boss_swatch_block_rc if boss_swatch_block_rc is not None else (992, 288)
             emi_arr[rb0:min(1024, rb0 + 28), cb0 + 70:cb0 + 98] = np.array([0.08, 0.92, 1.0], dtype=np.float32)
         elif stamp_darkmech_swatches:
@@ -7206,7 +7206,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         wpn_rel_sp3_185=[0.12, -0.22, 0.36], y_blade=[0.42, -0.46, 0.78], x_edge=[0.18, 0.86, 0.48],
         pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.38, -0.04, 0.16], rear_foot_pitch_deg=14.0,
     )
-    out_clips["v5_raidriar_helio_tempest"] = bake_keyframed_clip(1.68, [
+    out_clips["v5_keeper_helio_tempest"] = bake_keyframed_clip(1.68, [
         (0.00, dR_cmb0, dp_cmb0),
         (0.24, dR_rh_coil, dp_rh_coil),
         (0.44, dR_rh_spin1, dp_rh_spin1),
@@ -7489,7 +7489,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         wpn_rel_sp3_185=[-0.44, 0.14, 0.24], y_blade=[-0.62, 0.52, 0.58], x_edge=[0.22, -0.68, 0.70],
         pole_r=[-0.88, -0.26, 0.16], shd_rel_sp3_185=[0.38, 0.00, 0.22],
     )
-    out_clips["v5_intro_taunt_raidriar"] = bake_keyframed_clip(1.88, [
+    out_clips["v5_intro_taunt_keeper"] = bake_keyframed_clip(1.88, [
         (0.00, dR_cmb0, dp_cmb0),
         (0.56, dR_ir_pres, dp_ir_pres),
         (1.02, dR_ir_pres, dp_ir_pres),
@@ -7961,7 +7961,7 @@ def synthesize_v5_diegetic_clips_for_slug(
         np.array([0.86, -0.28, -0.24]),
         np.array([0.46, 0.06, 0.886]),
     )
-    out_clips["v5_raidriar_blade_skyward"] = bake_keyframed_clip(1.80, [
+    out_clips["v5_keeper_blade_skyward"] = bake_keyframed_clip(1.80, [
         (0.00, dR_rbs_0, dp_rbs_0),
         (0.90, dR_rbs_inh, dp_rbs_inh),
         (1.80, dR_rbs_0, dp_rbs_0),
@@ -8272,18 +8272,18 @@ def build_forge_shared_clips_glb(shared_cache: Dict[str, Dict]) -> Dict:
         "Mech_Laser_Cannon": ("shared", "v5_mech_laser_cannon"),
         "Mech_Jet_Leap_Slam": ("shared", "v5_mech_jet_leap_slam"),
         "Keeper_Lens_Flurry": ("shared", "skill_sovereign_wrath"),
-        "Keeper_Helio_Tempest": ("shared", "v5_raidriar_helio_tempest"),
-        "Keeper_Blade_Skyward": ("shared", "v5_raidriar_blade_skyward"),
+        "Keeper_Helio_Tempest": ("shared", "v5_keeper_helio_tempest"),
+        "Keeper_Blade_Skyward": ("shared", "v5_keeper_blade_skyward"),
         "Bellman_Hydraulic_Slam": ("shared", "v5_zeromech_hydraulic_slam"),
         "Cantor_Mirror_Fury": ("shared", "v5_archarin_mirror_fury"),
         "Foe_Shield_Bash_Kick": ("shared", "v5_foe_shield_bash_kick"),
         "Foe_Unblockable_Sky_Cleave": ("shared", "v5_foe_unblockable_sky_cleave"),
-        "Intro_Taunt_Keeper": ("shared", "v5_intro_taunt_raidriar"),
+        "Intro_Taunt_Keeper": ("shared", "v5_intro_taunt_keeper"),
         "Intro_Taunt_Bellman": ("shared", "v5_intro_taunt_zeromech"),
         "Intro_Taunt_Windlass": ("shared", "v5_intro_taunt_gortoel"),
         "Intro_Taunt_Tallywife": ("shared", "v5_intro_taunt_kuero"),
         "Intro_Taunt_Briner": ("shared", "v5_intro_taunt_ealoseum"),
-        "Boss_Intro_Keeper": ("shared", "v5_intro_taunt_raidriar"),
+        "Boss_Intro_Keeper": ("shared", "v5_intro_taunt_keeper"),
         "Boss_Intro_Bellman": ("shared", "v5_intro_taunt_zeromech"),
         "Boss_Intro_Windlass": ("shared", "v5_intro_taunt_gortoel"),
         "Boss_Intro_Tallywife": ("shared", "v5_intro_taunt_kuero"),
@@ -8741,7 +8741,7 @@ def build_single_forge_character_glb(
     #   - `titan_07` (the Keeper): Towering 7-Spire Champagne-Gold Helio Sun-Crown Visor Helm!
     #   - `titan_28` (Bellman, silver-white + cyan Aegis) & `titan_09` (Drowned Bellman, obsidian + crimson Aegis):
     #     Cybernetic Exo-Visor Helm, Twin Shoulder Capacitor/Vent Pods & Segmented Hydraulic Sabaton Boots!
-    is_raidriar = (foe_id == "titan_07" and "head" in dst_bind["name_to_idx"])
+    is_keeper = (foe_id == "titan_07" and "head" in dst_bind["name_to_idx"])
     is_zeromech = (foe_id == "titan_28" and "spine_01" in dst_bind["name_to_idx"])
     # v47 Cleanup: Disabled obsolete sci-fi `is_darkmech` (`build_mech_exo_armor_kit`) on medieval `titan_09` Figurehead-Bearer!
     is_darkmech = False
@@ -8754,13 +8754,13 @@ def build_single_forge_character_glb(
         uv_occ_kits[964:1024, 20:88] = True  # Protect chainmail swatch on `armored_paladin` / Renn!
 
     extra_kits: List[Dict] = []
-    if is_raidriar:
+    if is_keeper:
         rr0, rc0, uv_gold_64 = find_empty_uv_patch_64(uv_occ_kits, default_rc=(864, 608))
         swatch_64_rc = (rr0, rc0)
         uv_occ_kits[rr0:min(1024, rr0 + 64), rc0:min(1024, rc0 + 64)] = True
         rb0, cb0, _, uv_bez_r, uv_aeg_r = find_empty_uv_swatch_block(uv_occ_kits)
         boss_swatch_block_rc = (rb0, cb0)
-        extra_kits.append(build_raidriar_helio_sun_crown(
+        extra_kits.append(build_keeper_helio_sun_crown(
             V, J, W, sk_joints, dst_bind, uv_gold_64=uv_gold_64, uv_bezel=uv_bez_r, uv_aegis=uv_aeg_r
         ))
     elif is_zeromech:
@@ -8940,7 +8940,7 @@ def build_single_forge_character_glb(
         emissive_intensity=emi_int,
         stamp_zeromech_swatches=is_zeromech,
         stamp_darkmech_swatches=is_darkmech,
-        stamp_raidriar_swatches=is_raidriar,
+        stamp_keeper_swatches=is_keeper,
         custom_boss_swatch=custom_boss_swatch,
         stamp_dark_maille_swatch=(is_hero_armor or is_paladin_slug),
         swatch_64_rc=swatch_64_rc,
@@ -9606,7 +9606,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
     # 4. `titan_07` the Keeper `Keeper_Helio_Tempest` @ t=1.06s (Planted Overhead Ebbsworn Slam!)
     # 5. `titan_28` Bellman `Bellman_Hydraulic_Slam` @ t=0.98s (Servo-Stomp -> Twin-Piston Hydraulic Crush!)
     # 6. `titan_08` the Cantor `Cantor_Mirror_Fury` @ t=0.64s (Blazing 3-Beat Descendant Mirror Cross-Flurry!))
-    raidriar_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb")
+    keeper_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_07.glb")
     archarin_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_08.glb")
     zeromech_sc = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "characters" / "titan_28.glb")
     hlm30_dcs, _, _ = rgp.load_scene_from_path_or_bytes(WORKSPACE / "public" / "assets" / "models" / "equipment" / "hlm_30.glb").collect_posed_drawcalls(None, 0.0)
@@ -9616,7 +9616,7 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
 
     # Cycle 04 Strict Boss Signature & Tabard Assertions:
     for b_sc, b_clip, b_dur, min_p_dy, min_w_span in (
-        (raidriar_sc, "Keeper_Helio_Tempest", 1.68, 0.45, 0.85),
+        (keeper_sc, "Keeper_Helio_Tempest", 1.68, 0.45, 0.85),
         (zeromech_sc, "Bellman_Hydraulic_Slam", 1.82, 0.50, 1.40),
         (archarin_sc, "Cantor_Mirror_Fury", 1.62, 0.35, 0.85),
     ):
@@ -9660,8 +9660,8 @@ def verify_v4_sockets_and_render_grip_sheet(all_glb_paths: List[Path]) -> None:
         hero_a08_sc, "Idle_Store_Portrait", 0.0, yaw=12.0, pitch=6.0, zoom=1.12,
         portrait_closeup=False, custom_gear=(hlm30_dcs, shd28_dcs, wpn28_dcs)
     )
-    i4_p3 = render_foe_wpn_shd_panel(raidriar_sc, "Keeper_Helio_Tempest", 0.82, yaw=24.0, pitch=10.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
-    i4_p4 = render_foe_wpn_shd_panel(raidriar_sc, "Keeper_Helio_Tempest", 1.06, yaw=28.0, pitch=12.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
+    i4_p3 = render_foe_wpn_shd_panel(keeper_sc, "Keeper_Helio_Tempest", 0.82, yaw=24.0, pitch=10.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
+    i4_p4 = render_foe_wpn_shd_panel(keeper_sc, "Keeper_Helio_Tempest", 1.06, yaw=28.0, pitch=12.0, zoom=1.06, w_dcs=wpn_dcs, s_dcs=shd_dcs, h_max=2.55)
     i4_p5 = render_foe_wpn_shd_panel(zeromech_sc, "Bellman_Hydraulic_Slam", 0.98, yaw=26.0, pitch=12.0, zoom=1.02, w_dcs=wpn53_dcs, s_dcs=None, h_max=4.35)
     i4_p6 = render_foe_wpn_shd_panel(archarin_sc, "Cantor_Mirror_Fury", 0.64, yaw=22.0, pitch=10.0, zoom=1.08, w_dcs=wpn_dcs, s_dcs=shd28_dcs, h_max=2.45)
 

@@ -1911,7 +1911,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
         wpn_rel_sp3_185=[0.14, -0.25, 0.40], y_blade=[0.44, -0.52, 0.73], x_edge=[0.18, 0.84, 0.51],
         pole_r=[-0.84, -0.32, 0.28], shd_rel_sp3_185=[0.43, -0.08, 0.11], rear_foot_pitch_deg=15.0,
     )
-    out_clips["v5_raidriar_helio_tempest"] = bake_keyframed_clip(
+    out_clips["v5_keeper_helio_tempest"] = bake_keyframed_clip(
         1.68,
         [
             (0.00, dR_cmb0, dp_cmb0, 0.0),
@@ -2415,7 +2415,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
         wpn_rel_sp3_185=[-0.50, 0.16, 0.22], y_blade=[-0.68, 0.50, 0.54], x_edge=[0.22, -0.68, 0.70],
         pole_r=[-0.88, -0.24, 0.16], shd_rel_sp3_185=[0.42, -0.02, 0.18],
     )
-    out_clips["v5_intro_taunt_raidriar"] = bake_keyframed_clip(1.88, [
+    out_clips["v5_intro_taunt_keeper"] = bake_keyframed_clip(1.88, [
         (0.00, dR_cmb0, dp_cmb0),
         (0.54, dR_ir_pres, dp_ir_pres),
         (1.04, dR_ir_pres, dp_ir_pres),                # Regal Sovereign Chin-Lift Hold (`@0.80s` bullseye!)
@@ -2509,7 +2509,7 @@ def synthesize_exaggerated_v5_clips_for_slug(
             "v5_combo_finish_",
             "v5_super_strike",
             "v5_stab_thrust",
-            "v5_raidriar_helio_tempest",
+            "v5_keeper_helio_tempest",
             "v5_zeromech_hydraulic_slam",
             "v5_archarin_mirror_fury",
             "v5_foe_shield_bash_kick",

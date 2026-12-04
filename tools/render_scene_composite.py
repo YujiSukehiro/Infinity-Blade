@@ -1443,11 +1443,11 @@ def main() -> None:
     )
 
     # 4. Master Live Plate 04 (`gold_04`: Throne Cutscene Rule-of-Thirds OTS vs the Keeper Raising Dead Reckoning (`Keeper_Blade_Skyward`) + Open Ocular Storm Vista!)
-    raidriar_scene_probe = load_scene_from_path_or_bytes(WORKSPACE / "public/assets/models/characters/titan_07.glb")
-    has_skyward_clip = any(a.name == "Keeper_Blade_Skyward" for a in (raidriar_scene_probe.gltf.animations or []))
-    raidriar_clip = "Keeper_Blade_Skyward" if has_skyward_clip else "Magic_Cast_Rune"
-    raidriar_time = 0.95 if has_skyward_clip else 0.44
-    print(f"[render_scene_composite] Plate 04 the Keeper clip={raidriar_clip} (t={raidriar_time}s)")
+    keeper_scene_probe = load_scene_from_path_or_bytes(WORKSPACE / "public/assets/models/characters/titan_07.glb")
+    has_skyward_clip = any(a.name == "Keeper_Blade_Skyward" for a in (keeper_scene_probe.gltf.animations or []))
+    keeper_clip = "Keeper_Blade_Skyward" if has_skyward_clip else "Magic_Cast_Rune"
+    keeper_time = 0.95 if has_skyward_clip else 0.44
+    print(f"[render_scene_composite] Plate 04 the Keeper clip={keeper_clip} (t={keeper_time}s)")
 
     z_gold04 = {
         **ZONE_LIGHTING["ZONE_C"],
@@ -1480,8 +1480,8 @@ def main() -> None:
             "weapon": "assets/models/equipment/wpn_43.glb",
             "pos": [0.28, 0.24, -2.32],
             "face_target": [-1.04, 0.0, 1.56],
-            "anim": raidriar_clip,
-            "time": raidriar_time,
+            "anim": keeper_clip,
+            "time": keeper_time,
             "weapon_cyan_charge": True,
         },
         sky_yaw=-0.42,

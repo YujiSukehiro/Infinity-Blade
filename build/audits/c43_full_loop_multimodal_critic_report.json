@@ -196,7 +196,7 @@
         {
           "id": "vox_taunt_raidriar_03",
           "group": "vox",
-          "archetypeOrSpeaker": "RAIDRIAR",
+          "archetypeOrSpeaker": "KEEPER",
           "currentScore100": 63.67,
           "f1Hz": 380.0,
           "f2Hz": 1350.0,
@@ -244,7 +244,7 @@
         {
           "id": "vox_taunt_raidriar_02",
           "group": "vox",
-          "archetypeOrSpeaker": "RAIDRIAR",
+          "archetypeOrSpeaker": "KEEPER",
           "currentScore100": 64.56,
           "f1Hz": 360.0,
           "f2Hz": 1570.0,
@@ -260,7 +260,7 @@
         {
           "id": "vox_taunt_raidriar_04",
           "group": "vox",
-          "archetypeOrSpeaker": "RAIDRIAR",
+          "archetypeOrSpeaker": "KEEPER",
           "currentScore100": 64.78,
           "f1Hz": 355.0,
           "f2Hz": 1705.0,
@@ -1006,7 +1006,7 @@
           {
             "id": "vox_taunt_raidriar_03",
             "group": "vox",
-            "archetypeOrSpeaker": "RAIDRIAR",
+            "archetypeOrSpeaker": "KEEPER",
             "currentScore100": 63.67,
             "f1Hz": 380.0,
             "f2Hz": 1350.0,
@@ -1054,7 +1054,7 @@
           {
             "id": "vox_taunt_raidriar_02",
             "group": "vox",
-            "archetypeOrSpeaker": "RAIDRIAR",
+            "archetypeOrSpeaker": "KEEPER",
             "currentScore100": 64.56,
             "f1Hz": 360.0,
             "f2Hz": 1570.0,
@@ -1070,7 +1070,7 @@
           {
             "id": "vox_taunt_raidriar_04",
             "group": "vox",
-            "archetypeOrSpeaker": "RAIDRIAR",
+            "archetypeOrSpeaker": "KEEPER",
             "currentScore100": 64.78,
             "f1Hz": 355.0,
             "f2Hz": 1705.0,
@@ -1680,7 +1680,7 @@
         {
           "id": "vox_raidriar_atk_01",
           "group": "vox",
-          "archetype": "RAIDRIAR",
+          "archetype": "KEEPER",
           "vocalKind": "grunt",
           "durationSec": 0.46,
           "rmsDbfs": -17.48,
@@ -1709,7 +1709,7 @@
         {
           "id": "vox_raidriar_atk_02",
           "group": "vox",
-          "archetype": "RAIDRIAR",
+          "archetype": "KEEPER",
           "vocalKind": "grunt",
           "durationSec": 0.56,
           "rmsDbfs": -18.59,
@@ -1738,7 +1738,7 @@
         {
           "id": "vox_raidriar_heavy_01",
           "group": "vox",
-          "archetype": "RAIDRIAR",
+          "archetype": "KEEPER",
           "vocalKind": "grunt",
           "durationSec": 0.66,
           "rmsDbfs": -18.12,
@@ -2231,7 +2231,7 @@
         {
           "id": "vox_taunt_raidriar_01",
           "group": "vox",
-          "archetype": "RAIDRIAR",
+          "archetype": "KEEPER",
           "vocalKind": "taunt",
           "durationSec": 2.02,
           "rmsDbfs": -15.37,
@@ -2260,7 +2260,7 @@
         {
           "id": "vox_taunt_raidriar_02",
           "group": "vox",
-          "archetype": "RAIDRIAR",
+          "archetype": "KEEPER",
           "vocalKind": "taunt",
           "durationSec": 1.85,
           "rmsDbfs": -17.23,
@@ -2289,7 +2289,7 @@
         {
           "id": "vox_taunt_raidriar_03",
           "group": "vox",
-          "archetype": "RAIDRIAR",
+          "archetype": "KEEPER",
           "vocalKind": "taunt",
           "durationSec": 1.77,
           "rmsDbfs": -18.94,
@@ -2318,7 +2318,7 @@
         {
           "id": "vox_taunt_raidriar_04",
           "group": "vox",
-          "archetype": "RAIDRIAR",
+          "archetype": "KEEPER",
           "vocalKind": "taunt",
           "durationSec": 1.86,
           "rmsDbfs": -17.97,
@@ -2405,7 +2405,7 @@
         {
           "id": "vox_titan_hit_03",
           "group": "vox",
-          "archetype": "RAIDRIAR",
+          "archetype": "KEEPER",
           "vocalKind": "grunt",
           "durationSec": 0.52,
           "rmsDbfs": -21.5,

@@ -219,7 +219,7 @@ def render_v47_macro_showcase(out_path: Path) -> Dict:
 
     labels = [
         ((12, 10), "1. NODE_00 Prologue Throne Room (Cleaved Obsidian, Gothic Tracery & Braziers - <45k tris)"),
-        ((652, 10), "2. Raidriar (titan_07) + wpn_43 Dead Reckoning (2K Normal/Cavity/ORM + Crimson Mantle)"),
+        ((652, 10), "2. Keeper (titan_07) + wpn_43 Dead Reckoning (2K Normal/Cavity/ORM + Crimson Mantle)"),
         ((1292, 10), "3. Dark Knight (titan_17) & Figurehead-Bearer (titan_09 Barbute, Gorget & Ram-Horns)"),
         ((12, 550), "4. NODE_01 River Bridge (Iron Portcullis Vault & Multi-Spire Stack Keep - <45k tris)"),
         ((652, 550), "5. Wren (siris_arm_05 + Crab Shell) & Hero (siris_arm_01 + Watch Cap & Oak Targe)"),

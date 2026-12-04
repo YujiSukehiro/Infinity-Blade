@@ -47,7 +47,7 @@
           "baseF0Hz": 112.0
         },
         "KEEPER_VOICE": {
-          "referenceWav": "assets_src/voices/raidriar/actor_ref_death.wav",
+          "referenceWav": "assets_src/voices/keeper/actor_ref_death.wav",
           "gradientSteps": 18,
           "initialLoss": 0.99389,
           "finalLoss": 0.11453,

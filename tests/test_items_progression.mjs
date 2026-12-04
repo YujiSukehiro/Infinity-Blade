@@ -245,9 +245,9 @@ test('8 Castable Spells (Tiers 1-6), Oppositions, Cooldowns & the Keeper Lv 100+
   assert.equal(immuneCast.totalDamage, 0);
   assert.equal(immuneCast.interruptsFoe, false);
 
-  const raidriarImmuneCast = evaluateSpellCast('Fire', 5, 120, { immuneToAllMagicAndElements: true });
-  assert.equal(raidriarImmuneCast.isImmune, true);
-  assert.equal(raidriarImmuneCast.totalDamage, 0);
+  const keeperImmuneCast = evaluateSpellCast('Fire', 5, 120, { immuneToAllMagicAndElements: true });
+  assert.equal(keeperImmuneCast.isImmune, true);
+  assert.equal(keeperImmuneCast.totalDamage, 0);
 
   // Case-insensitive TitleCase <-> lowercase interop with enemies_db.js schemas
   assert.equal(getElementalMultiplier('Fire', { innateElement: 'Ice' }), 2.0);
@@ -421,7 +421,7 @@ test('Store Buy/Sell Lock, Armor Full-Heal, Stat Respec (100,000 * 2^R), Potions
 
   // Unlock rules: Dead Reckoning locked until the Keeper defeated
   assert.equal(isItemUnlockedInStore('wpn_43', state.unlockFlags), false);
-  state.unlockFlags.defeatedGodKing = true;
+  state.unlockFlags.defeatedKeeper = true;
   assert.equal(isItemUnlockedInStore('wpn_43', state.unlockFlags), true);
 
   // Spring Tide loanout & Ebb -10 permanent unlock
@@ -567,7 +567,7 @@ test('Test 7: Strict RPG Economy & NG+ Progression Monotonicity (Lv 1..200, Resp
 
     // Simulate mastering this item through NG+0 (Base) -> NG+1 (Item^2) -> NG+2 (Item^3) and allocating the earned SP
     const prog = createFreshPlayerProgressionState({ startingGold: 50_000_000 });
-    prog.unlockFlags.defeatedGodKing = true;
+    prog.unlockFlags.defeatedKeeper = true;
     prog.unlockFlags.defeatedZeroMech = true;
     prog.unlockFlags.reachedSpringTide10 = true;
 
@@ -604,7 +604,7 @@ test('Test 7: Strict RPG Economy & NG+ Progression Monotonicity (Lv 1..200, Resp
   const unlockCountByCycle = [0, 1, 2].map((ngPlusCycle) =>
     ALL_ITEMS.filter((it) => isItemUnlockedInStore(it, {
       ngPlusCycle,
-      defeatedGodKing: true,
+      defeatedKeeper: true,
       defeatedZeroMech: ngPlusCycle >= 1,
       reachedSpringTide10: true,
     })).length,
@@ -892,7 +892,7 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
       arm_01: { xp: 0, masteredTier: 0 },
     },
     unlockFlags: {
-      defeatedGodKing: false,
+      defeatedKeeper: false,
       defeatedZeroMech: false,
       reachedSpringTide10: false,
     },
@@ -941,7 +941,7 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
       rng_02: { xp: 1800, targetXp: 1800, masteredLevel: 2 },
     },
     unlockFlags: {
-      defeatedGodKing: true,
+      defeatedKeeper: true,
       defeatedZeroMech: true,
       reachedSpringTide10: true,
     },
@@ -1074,7 +1074,7 @@ test('Test 11: 500-Transaction Seeded Store/Inventory Fuzz Gate (Anti-Arbitrage,
   const pick = (arr) => arr[Math.floor(rand() * arr.length)];
 
   const state = createFreshPlayerProgressionState({ startingGold: 25_000_000, date: fixedDate });
-  state.unlockFlags.defeatedGodKing = true;
+  state.unlockFlags.defeatedKeeper = true;
   state.unlockFlags.defeatedZeroMech = true;
   state.unlockFlags.reachedSpringTide10 = true;
 

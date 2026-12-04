@@ -74,7 +74,7 @@ const HERO_SPEAKER_PROFILES = new Set(['HERO_PILOT', 'WREN_MATE']);
 export const TOTAL_CANONICAL_CUTSCENE_BEATS = 57;
 export const MIN_VO_TAIL_MARGIN_SEC = 0.38;
 
-export const RAIDRIAR_BLADE_SKYWARD_FALLBACKS = Object.freeze([
+export const KEEPER_BLADE_SKYWARD_FALLBACKS = Object.freeze([
   'Keeper_Blade_Skyward',
   'Intro_Taunt_Keeper',
   'Magic_Cast_Rune',
@@ -220,7 +220,7 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       speakerActor = HERO_SPEAKER_PROFILES.has(vl.speakerProfileId) ? 'hero' : 'foe';
     } else if (
       beat.actor === 'titan_07' ||
-      String(beat.anim || '').startsWith('Raidriar_') ||
+      String(beat.anim || '').startsWith('Keeper_') ||
       String(beat.anim || '').startsWith('Kuero_') ||
       String(beat.anim || '').startsWith('Gortoel_') ||
       String(beat.anim || '').startsWith('ZeroMech_') ||
@@ -231,28 +231,28 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
 
     let heroClip = beat.heroAnim || 'idle_marshal_stand';
     let foeClip = beat.foeAnim || 'idle_marshal_stand';
-    let useRaidriarSkywardChallenge = false;
+    let useKeeperSkywardChallenge = false;
 
     // Cycle 14: Route the Keeper's iconic Throne challenge beats + expressive boss/story beats
     if (canonicalId === 'SCENE_01_FALSE_LIGHT' && (beatIndex === 0 || beatIndex === 2)) {
       speakerActor = 'foe';
       foeClip = 'Keeper_Blade_Skyward';
-      useRaidriarSkywardChallenge = true;
+      useKeeperSkywardChallenge = true;
     } else if (canonicalId === 'SCENE_01_FALSE_LIGHT' && beatIndex === 1) {
       speakerActor = 'hero';
       foeClip = 'Keeper_Blade_Skyward';
-      useRaidriarSkywardChallenge = true;
+      useKeeperSkywardChallenge = true;
     } else if (
       canonicalId === 'SCENE_04A_LANTERN_FIRST' &&
       (beat.voiceLineId === 'vo_08_keeper_youre_early' || beat.voiceLineId === 'vo_10_keeper_choose_where')
     ) {
       speakerActor = 'foe';
       foeClip = 'Keeper_Blade_Skyward';
-      useRaidriarSkywardChallenge = true;
+      useKeeperSkywardChallenge = true;
     } else if (canonicalId === 'SCENE_04B_LANTERN_NEW_KEEPER' && beat.voiceLineId === 'vo_12_keeper_light_isnt') {
       speakerActor = 'foe';
       foeClip = 'Keeper_Blade_Skyward';
-      useRaidriarSkywardChallenge = true;
+      useKeeperSkywardChallenge = true;
     } else if (beat.voiceLineId === 'vo_14_keeper_want_trimming') {
       speakerActor = 'foe';
       foeClip = 'talk_explain';
@@ -266,7 +266,7 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       speakerActor = 'foe';
       foeClip = 'Keeper_Blade_Skyward';
       heroClip = 'Idle_Combat';
-      useRaidriarSkywardChallenge = true;
+      useKeeperSkywardChallenge = true;
     } else if (canonicalId === 'SCENE_07B_TALLYWIFE' && beatIndex === 1) {
       speakerActor = 'foe';
       foeClip = 'Intro_Taunt_Tallywife';
@@ -291,7 +291,7 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       speakerActor = 'foe';
       foeClip = 'Keeper_Blade_Skyward';
       heroClip = 'Dizzy_Stun_Open';
-      useRaidriarSkywardChallenge = true;
+      useKeeperSkywardChallenge = true;
     } else if (beat.kind === 'fade_black') {
       heroClip = 'Death_Collapse';
       foeClip = 'idle_marshal_stand';
@@ -303,8 +303,8 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
     const heroClipFallbacks = Object.freeze(
       heroClip === 'Idle_Combat' ? ['Idle_Combat'] : [heroClip, 'Idle_Combat']
     );
-    const foeClipFallbacks = useRaidriarSkywardChallenge
-      ? RAIDRIAR_BLADE_SKYWARD_FALLBACKS
+    const foeClipFallbacks = useKeeperSkywardChallenge
+      ? KEEPER_BLADE_SKYWARD_FALLBACKS
       : String(foeClip).startsWith('Intro_Taunt_')
         ? Object.freeze([foeClip, 'Intro_Taunt', 'Idle_Combat'])
         : Object.freeze(foeClip === 'Idle_Combat' ? ['Idle_Combat'] : [foeClip, 'Idle_Combat']);

@@ -964,7 +964,7 @@ export function resolveBossEnrageAuraState(foe = {}, fsmState = null) {
   const hpRatio = Math.max(0, Math.min(1, foe.hp / foe.maxHP));
   const foeId = String(foe.id || '').trim();
 
-  if ((foeId === 'titan_07' || foe.isRaidriar) && foe.raidriarPhase2) {
+  if ((foeId === 'titan_07' || foe.isKeeper) && foe.keeperPhase2) {
     const t = 1.0 - Math.min(1.0, hpRatio / 0.35);
     return Object.freeze({
       intensity: +Math.min(1.0, Math.max(0.78, 0.78 + 0.22 * t)).toFixed(4),
@@ -1441,7 +1441,7 @@ export function computeFoeElementMultiplier(element, foe = {}) {
   const elem = String(element).toLowerCase();
 
   // the Keeper Lv 100+ is 100% IMMUNE to ALL Magic & Elemental damage!
-  if (foe.immuneToAllElements || (foe.isRaidriar && (foe.level ?? 50) >= 100)) {
+  if (foe.immuneToAllElements || (foe.isKeeper && (foe.level ?? 50) >= 100)) {
     return 0.0;
   }
   // Construct immunity: Lamp-Engine / Buoy-Walker / Bellman immune to Poison & Drain (and Bellman to Ice/Shock)
@@ -2111,10 +2111,10 @@ export class CombatFSM {
       resistances: foeSpec.resistances ?? [],
       weaknesses: foeSpec.weaknesses ?? [],
       weaknessMultipliers: foeSpec.weaknessMultipliers ?? null,
-      isRaidriar: Boolean(foeSpec.isRaidriar || foeSpec.id === 'titan_07'),
-      isFirstRaidriarKillRun: Boolean(foeSpec.isFirstRaidriarKillRun),
-      raidriarChoiceTriggered: false,
-      raidriarPhase2: false,
+      isKeeper: Boolean(foeSpec.isKeeper || foeSpec.id === 'titan_07'),
+      isFirstKeeperKillRun: Boolean(foeSpec.isFirstKeeperKillRun),
+      keeperChoiceTriggered: false,
+      keeperPhase2: false,
       immuneToAllElements: Boolean(foeSpec.immuneToAllElements),
       isFastBoss: Boolean(foeSpec.isFastBoss || foeSpec.rig === 'RIG_C_DUAL'),
       parriesRequiredToBreak: foeSpec.parriesRequiredToBreak ?? 1,
@@ -2434,7 +2434,7 @@ export class CombatFSM {
     const bl = Math.max(1, rawBL, waveEqBL);
     const blScalar = Math.min(1.42, 1.0 + 0.035 * (bl - 1));
     const rageScalar = this.foe.hp <= 0.35 * this.foe.maxHP ? 1.15 : 1.0;
-    const phase2Scalar = this.foe.raidriarPhase2 ? 1.20 : 1.0;
+    const phase2Scalar = this.foe.keeperPhase2 ? 1.20 : 1.0;
     const baseSpeed =
       Number.isFinite(this.foe.speedScalar) && this.foe.speedScalar > 0
         ? this.foe.speedScalar
@@ -2853,19 +2853,19 @@ export class CombatFSM {
 
     // Check the Keeper <= 33% HP Mid-Fight Disarm Choice (`04` Sec 6.3 & `03` Sec 4.2)
     if (
-      this.foe.isRaidriar &&
-      !this.foe.raidriarPhase2 &&
+      this.foe.isKeeper &&
+      !this.foe.keeperPhase2 &&
       this.foe.hp > 0 &&
       this.foe.hp <= 0.33 * this.foe.maxHP
     ) {
-      if (this.foe.isFirstRaidriarKillRun && !this.foe.raidriarChoiceTriggered) {
-        this.foe.raidriarChoiceTriggered = true;
+      if (this.foe.isFirstKeeperKillRun && !this.foe.keeperChoiceTriggered) {
+        this.foe.keeperChoiceTriggered = true;
         this.slashBuffer.reset();
         this._enterState(DUEL_STATES.KEEPER_LENS_CHOICE, 8.0);
-        return { killed: false, raidriarChoice: true };
+        return { killed: false, keeperChoice: true };
       }
-      this.foe.raidriarPhase2 = true;
-      this._emit('RAIDRIAR_PHASE_2_ENRAGE', { foeHP: this.foe.hp });
+      this.foe.keeperPhase2 = true;
+      this._emit('KEEPER_PHASE_2_ENRAGE', { foeHP: this.foe.hp });
     }
 
     // Check Giant (`RIG_D_GIANT`) `<= 66%` (`PILLAR`) & `<= 33%` (`UNARMED`) HP Stagger-Break Disarm Thresholds!
@@ -2909,7 +2909,7 @@ export class CombatFSM {
 
   chooseBreakTheLens() {
     if (this.state !== DUEL_STATES.KEEPER_LENS_CHOICE) return false;
-    this.foe.raidriarPhase2 = true;
+    this.foe.keeperPhase2 = true;
     this._emit('LENS_BREAK_CHOSEN', {});
     this._enterNeutralStandoff(0.35);
     return true;
@@ -3811,7 +3811,7 @@ export class CombatFSM {
     this._emit('MAGIC_CAST_SUCCESS', castPayload);
 
     const killCheck = this._applyDamageToFoe(upfrontDmg, { source: 'MAGIC' });
-    if (killCheck.killed || killCheck.raidriarChoice) {
+    if (killCheck.killed || killCheck.keeperChoice) {
       this._pendingMagicStun = null;
     } else {
       this._enterState(DUEL_STATES.MAGIC_CAST_EFFECT, RUNE_CONSTANTS.CAST_ANIMATION_SEC);
@@ -3892,7 +3892,7 @@ export class CombatFSM {
     // Official Ebbsworn Stab rule: 2.0x Raw Physical ONLY (`0.0x` weapon elemental)
     const dmg = this._calculatePlayerSlashDamage(2.0, 0.0);
     const killCheck = this._applyDamageToFoe(dmg.physHitDmg, { source: 'STAB' });
-    if (killCheck.killed || killCheck.raidriarChoice) return;
+    if (killCheck.killed || killCheck.keeperChoice) return;
 
     if (hitInfo.sequenceComplete) {
       this._enterBreakWindow(
@@ -4447,7 +4447,7 @@ export class CombatFSM {
       wasImmune: dmg.wasImmune,
       source: 'SLASH',
     });
-    if (killCheck.killed || killCheck.raidriarChoice) return;
+    if (killCheck.killed || killCheck.keeperChoice) return;
 
     if (!inSuperFlurry && this.state === DUEL_STATES.BREAK_STUN_WINDOW) {
       this.breakHitsLanded += 1;

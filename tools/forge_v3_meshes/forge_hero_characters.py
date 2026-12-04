@@ -404,7 +404,7 @@ def _sculpt_horned_guardian_medieval_helm(
     }
 
 
-def _remap_raidriar_crown_uvs_into_rect(
+def _remap_keeper_crown_uvs_into_rect(
     UV_crown: np.ndarray,
     V_crown: np.ndarray,
     uv_rect: Tuple[float, float, float, float],
@@ -865,11 +865,11 @@ def rebuild_single_hero_character(cfg: Dict) -> Dict:
         # Upgrade the Keeper's 7-spire solar crown vertices (`17950:`) to real non-overlapping filigree UVs
         if V.shape[0] > 17950:
             rect_c = _allocate_uv_rect(uv_occ, 160, 160)
-            UV[17950:] = _remap_raidriar_crown_uvs_into_rect(UV[17950:], V[17950:], rect_c)
+            UV[17950:] = _remap_keeper_crown_uvs_into_rect(UV[17950:], V[17950:], rect_c)
 
         # Match `final_step_135.png`: the Keeper's deep royal crimson loin-tabard & left shoulder sovereign mantle!
         ymax_r = float(V[:, 1].max())
-        def raidriar_crimson_and_gold_override(Vh, Nh, alb, hgt, rgh, met):
+        def keeper_crimson_and_gold_override(Vh, Nh, alb, hgt, rgh, met):
             # Front/back central loin-tabard (`|x| < 0.115`, `y ∈ [0.34*H .. 0.52*H]`) + left shoulder drape (`x > 0.14`, `y ∈ [0.68*H .. 0.80*H]`, `z < 0.06`)
             in_tabard = (np.abs(Vh[:, 0]) < 0.112) & (Vh[:, 1] > 0.34 * ymax_r) & (Vh[:, 1] < 0.51 * ymax_r) & (Vh[:, 2] > 0.04)
             in_mantle = (Vh[:, 0] > 0.12) & (Vh[:, 1] > 0.67 * ymax_r) & (Vh[:, 1] < 0.80 * ymax_r) & (Vh[:, 2] < 0.08)
@@ -894,7 +894,7 @@ def rebuild_single_hero_character(cfg: Dict) -> Dict:
                 met[crown_m] = 0.94
             return alb, hgt, rgh, met
 
-        custom_override_fn = raidriar_crimson_and_gold_override
+        custom_override_fn = keeper_crimson_and_gold_override
 
     elif cid == "titan_17":
         # `hollow_warden` ALREADY has its native `TRELLIS.2` twin swept Gothic knight horns!

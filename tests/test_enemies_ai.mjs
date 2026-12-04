@@ -287,11 +287,11 @@ test('5. Prologue Shingle Reeve, the Keeper Lv 50 vs Lv 100+ Immunity & 33% HP D
   const hit1 = prologueDk.applyPlayerAttack({ rawPhysDmg: 20 });
   assert.equal(hit1.outcome, 'HIT_LANDED');
   const hit2 = prologueDk.applyPlayerAttack({ rawPhysDmg: 20 });
-  assert.equal(hit2.outcome, 'PROLOGUE_RAIDRIAR_INTERVENTION');
+  assert.equal(hit2.outcome, 'PROLOGUE_KEEPER_INTERVENTION');
   assert.equal(hit2.triggersCutscene, 'SCENE_01_SACRIFICE_EXECUTION');
 
   // the Keeper Level 50 (First Kill): takes Magic/Elemental damage & triggers 33% HP TEND Disarm Choice
-  const gk50 = new EnemyAIController('titan_07', { godKingKills: 0, ngPlusCycle: 0, seed: 2 });
+  const gk50 = new EnemyAIController('titan_07', { keeperKills: 0, ngPlusCycle: 0, seed: 2 });
   assert.equal(gk50.stats.level, 50);
   assert.equal(gk50.stats.maxHp, 6500);
   assert.equal(gk50.stats.immuneToAllMagicAndElements, false);
@@ -302,17 +302,17 @@ test('5. Prologue Shingle Reeve, the Keeper Lv 50 vs Lv 100+ Immunity & 33% HP D
 
   // Drop the Keeper below 33% HP (<= 2145 HP) -> triggers MID_FIGHT_DISARM_CHOICE
   const pushToChoice = gk50.applyPlayerAttack({ rawPhysDmg: 4000 });
-  assert.equal(pushToChoice.outcome, 'RAIDRIAR_MID_FIGHT_DISARM');
+  assert.equal(pushToChoice.outcome, 'KEEPER_MID_FIGHT_DISARM');
   assert.equal(gk50.state, AI_STATES.MID_FIGHT_DISARM_CHOICE);
 
   // Player taps Fallen Sword -> enters Phase 2 Enraged Fury!
   const reclaim = gk50.chooseBreakLens();
   assert.equal(reclaim.accepted, true);
   assert.equal(reclaim.phase, 2);
-  assert.equal(gk50.raidriarPhase, 2);
+  assert.equal(gk50.keeperPhase, 2);
 
   // the Keeper Level 100 (Post-1st Kill): 100% IMMUNE to ALL Magic & Elemental Damage!
-  const gk100 = new EnemyAIController('titan_07', { godKingKills: 1, ngPlusCycle: 0, seed: 2 });
+  const gk100 = new EnemyAIController('titan_07', { keeperKills: 1, ngPlusCycle: 0, seed: 2 });
   assert.equal(gk100.stats.level, 100);
   assert.equal(gk100.stats.maxHp, 19500);
   assert.equal(gk100.stats.immuneToAllMagicAndElements, true);
@@ -1195,7 +1195,7 @@ test('16. Cycle 27 Exhaustive >2,000-Strike (28 Wreckers x 16 Chains x BL 1..50 
           ebb: bl,
           encounterIndex: 6,
           ngPlusCycle: bl === 50 ? 5 : 0,
-          godKingKills: foe.id === 'titan_07' && enragedMode ? 3 : 0,
+          keeperKills: foe.id === 'titan_07' && enragedMode ? 3 : 0,
           playerStats: foe.id === 'titan_08' ? { level: 250, maxHp: 64000, baseSlashDmg: 4200 } : null,
           seed: 100 + foe.index,
         });
@@ -1204,7 +1204,7 @@ test('16. Cycle 27 Exhaustive >2,000-Strike (28 Wreckers x 16 Chains x BL 1..50 
           ai.hp = Math.max(1, Math.floor(ai.maxHp * 0.18));
           ai.isEnraged = true;
           if (foe.id === 'titan_07') {
-            ai.raidriarPhase = 2;
+            ai.keeperPhase = 2;
           }
           if (foe.id === 'titan_28') {
             assert.equal(ai.isMechOverdrive, true, 'titan_28 must activate isMechOverdrive when enraged');
@@ -1294,7 +1294,7 @@ test('16. Cycle 27 Exhaustive >2,000-Strike (28 Wreckers x 16 Chains x BL 1..50 
           ebb: bl,
           encounterIndex: 5,
           ngPlusCycle: ng,
-          godKingKills: ng,
+          keeperKills: ng,
           playerStats: { level: 50 + ng * 60 + Math.abs(bl) * 3, maxHp: 8000 + ng * 9000, baseSlashDmg: 550 + ng * 650 },
           seed: 31 + ng * 7,
         });

@@ -302,7 +302,7 @@ secondaryPaths=[];
 if(item.price<=85_000)secondaryPaths.push('WOODEN_CHEST_DROP');
 if(item.price<=350_000)secondaryPaths.push('ORNATE_CHEST_DROP');
 requiredMilestone='Ebb 1+ Standard Store';
-}else if(type==='boss_kill_store'){primaryPath='GOD_KING_BOSS_STORE_UNLOCK';
+}else if(type==='boss_kill_store'){primaryPath='KEEPER_BOSS_STORE_UNLOCK';
 sourceNodeId='NODE_11';
 requiredMilestone='Defeat the Keeper (titan_07) in NODE_11 -> Store (514,900 Gold)';
 }else if(type==='boss_drop_free'){const cellMeta=SOUL_CELL_DROP_BY_BOSS_ID[rule.bossId]||null;

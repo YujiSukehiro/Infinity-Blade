@@ -4,7 +4,7 @@
 **Benchmark Plates Inspected**:
 - `docs/reference_standards/gold_04_cutscene_throne_and_ui.jpg` (Lantern astronomical ring arch, elevated dais the Keeper raising glowing cyan *Dead Reckoning*, foreground Renn silhouette, and **regal dark-obsidian tapered subtitle ribbon with champagne-gold/cyan diamond filigree rules**)
 - `docs/reference_standards/gold_01_combat_finisher_flourish.jpg` (Heroic combat readability, dual white-gold/cyan slash arc, unobstructed viewport framing)
-- 2010 UE3 Reference Frames (`step_315_shot_1_raidriar_1155s.png`, `step_315_shot_2_char_1345s.png`, `step_177_shot_1_combat_378s.png`, `step_246_shot_2_magic_rune_2.png`, `step_356_shot_1_ib1_approach_332s.png`, `step_356_shot_2_ib1_courtyard_337s.png`)
+- 2010 UE3 Reference Frames (`step_315_shot_1_keeper_1155s.png`, `step_315_shot_2_char_1345s.png`, `step_177_shot_1_combat_378s.png`, `step_246_shot_2_magic_rune_2.png`, `step_356_shot_1_ib1_approach_332s.png`, `step_356_shot_2_ib1_courtyard_337s.png`)
 
 ---
 
@@ -147,7 +147,7 @@ Cross-auditing `public/js/data/dialogue_pangean.js` (`734` lines), `public/js/ma
 2. **All 4 Endings & Throat Awakening Flow Verified End-to-End**:
    - **Secret Ending 0 — Spring Tides (`BL -1 .. -10`)**: Losing or selecting `RESTART CLIMB` in `NODE_00` (`PROLOGUE_ENTER_SPRING_TIDE`) triggers `triggerSpringTideFromPrologue`, loaning `arm_16` (*Drowned Bellman*), unlocking `ach_back_to_the_future`, and permanently awarding *Drowned Bellman* on `BL -10`.
    - **Ending: Tend — Servant of the Keeper (`"Off the Chart"`)**: Selecting `LENS_CHOICE_TEND` at `<= 33%` the Keeper HP plays `SCENE_05A_ENDING_TEND` (`vo_15`), unlocks `ach_not_in_kansas`, rolls `CREDITS` (`ENDING_TEND`), and advances to `BL + 1` without unlocking `wpn_43`.
-   - **Ending: Break — Lens-Breaker (`"Now Stay Down!"`)**: Refusing (`SCENE_05B`) and defeating Phase 2 the Keeper plays `SCENE_06_ENDING_BREAK` (`vo_18`), activates `LIGHT_THROUGH_FLOORBOARDS` hologram, unlocks `ach_now_stay_down`, rolls `CREDITS` (`ENDING_BREAK`), increments `raidriarDefeatCount`, and unlocks *The Dead Reckoning* (`wpn_43`, `$514,900`) in the Store.
+   - **Ending: Break — Lens-Breaker (`"Now Stay Down!"`)**: Refusing (`SCENE_05B`) and defeating Phase 2 the Keeper plays `SCENE_06_ENDING_BREAK` (`vo_18`), activates `LIGHT_THROUGH_FLOORBOARDS` hologram, unlocks `ach_now_stay_down`, rolls `CREDITS` (`ENDING_BREAK`), increments `keeperDefeatCount`, and unlocks *The Dead Reckoning* (`wpn_43`, `$514,900`) in the Store.
    - **Throat `NODE_14A` Tide Door & 3 Lamp Court Throat vaults (`NODE_15` the Tallywife, `NODE_16` the Windlass, `NODE_17` the Briner)**: Entering `NODE_14A` with `wpn_43` activates `SCENE_07A_TIDE_DOOR`, unsealing the 3 Throat vaults (`shd_19`, `hlm_19`, `arm_17` *Leviathan* rewards + 3 Soul Keys) and opening `NODE_18`.
    - **Ending: The Root — True Awakening (`"All Good Things..."`) & `NewGame+` (`Item^2`)**: Defeating `Bellman` (`titan_11`) transitions with zero heal straight into `SCENE_08B_THE_ROOT` (`vo_25..31`) -> `the Cantor` (`titan_12`) -> `SCENE_08C_DAWN_CAUSEWAY` (`vo_32..33`, shattered moon `COAST_LIGHT` projection) -> `HOLOGRAM_CONSOLE` with **Continue Current Cycle** (`continueCurrentCycleAfterArcharin`) vs **Start NewGame+** (`startEbbNewGamePlus`, preserving Level/Stats/Gold while resetting gear ownership for `Item^2..Item^N` mastery).
 3. **Spoken VO Duration Mismatch Table (`public/assets/audio/vo/vo_01..33.m4a` vs `dialogue_pangean.js`)**:

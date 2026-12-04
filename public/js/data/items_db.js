@@ -615,7 +615,7 @@ const RAW_HELMETS = [
     { helmArchetype: 'samurai_kabuto', visorStyle: 'oni_mempo', hornStyle: 'crescent_kuwagata', primaryHex: '#37474F', secondaryHex: '#7B1FA2', trimHex: '#D4AF37', roughness: 0.24 },
     'A Lantern-Jack\'s helm built up from crab carapace, with flared neck plates.'],
   [23, 'Lens Hood', 'v1.0', 148100, { attack: 10, shield: 8 }, ['gold', 2], 8500, null,
-    { helmArchetype: 'god_king_crown', visorStyle: 'faceless_v_fluted', helmCrest: 'triple_crown_spires', spireCount: 3, faceless: true, primaryHex: '#E6D5AC', secondaryHex: '#212429', trimHex: '#FFF3D1', metallic: 0.92, roughness: 0.16 },
+    { helmArchetype: 'keeper_crown', visorStyle: 'faceless_v_fluted', helmCrest: 'triple_crown_spires', spireCount: 3, faceless: true, primaryHex: '#E6D5AC', secondaryHex: '#212429', trimHex: '#FFF3D1', metallic: 0.92, roughness: 0.16 },
     'The Keeper\'s lens-crown: a ring of prism segments that throws moving bars of light.'],
   [24, 'Dark Lantern', 'v1.2', 152350, { attack: 12 }, ['lifeDrop', 2], 12000, null,
     { helmArchetype: 'stealth_cowl', visorStyle: 'obsidian_seam', primaryHex: '#1C222B', secondaryHex: '#0F1318', trimHex: '#4FC3F7', roughness: 0.28, emissiveHex: '#00E5FF', emissiveIntensity: 0.95 },
@@ -967,11 +967,11 @@ export function isItemUnlockedInStore(itemOrId, unlockState = {}) {
 
   if (rule.type === 'boss_kill_store' && rule.bossId === 'titan_07') {
     return Boolean(
-      unlockState?.defeatedGodKing ||
-        uf.defeatedGodKing ||
+      unlockState?.defeatedKeeper ||
+        uf.defeatedKeeper ||
         unlockState?.infinityBladeStoreUnlocked ||
-        (unlockState?.godKingKillsTotal ?? 0) > 0 ||
-        (unlockState?.godKingKills ?? 0) > 0
+        (unlockState?.keeperKillsTotal ?? 0) > 0 ||
+        (unlockState?.keeperKills ?? 0) > 0
     );
   }
   if (rule.requiresSpringTide10) {

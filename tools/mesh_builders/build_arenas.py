@@ -1518,7 +1518,7 @@ def add_zone_pointlight_braziers(b: "MultiMaterialSceneBuilder", node_id: str) -
 def add_iron_wall_sconce(b: "MultiMaterialSceneBuilder", x: float, y: float, z: float, yaw: float = 0.0, scale: float = 1.0) -> None:
     """
     Sculpts the exact 2010 UE3 tapered 4-rib wrought-iron cage wall sconce with glowing
-    warm-white diffuser lantern (`step_315_shot_1_raidriar_1155s.png` & `step_356_shot_1`)!
+    warm-white diffuser lantern (`step_315_shot_1_keeper_1155s.png` & `step_356_shot_1`)!
     """
     s = scale
     iron_parts = [
@@ -4038,8 +4038,8 @@ def build_arena_for_node(node_id: str, node_spec: dict) -> MultiMaterialSceneBui
                 ], dtype=np.float64)
                 b.add("dark_plate_steel", sweep_tube_along_curve(umb_pts, np.array([0.13, 0.11, 0.12]), sides=6))
 
-                is_empty_raidriar_pod = (idx == 3 and s_idx == 1)
-                if not is_empty_raidriar_pod:
+                is_empty_keeper_pod = (idx == 3 and s_idx == 1)
+                if not is_empty_keeper_pod:
                     pod_bio_mat = "bio_emerald_cyan_core" if (idx + s_idx) % 2 == 1 else "cloning_vat_green"
                     b.add(pod_bio_mat, cyl_part(0.82, 3.52, 12, [sx, 2.26, cz]))
                     b.add("aegis_cyan_glow", cyl_part(0.24, 3.44, 8, [sx, 2.26, cz]))

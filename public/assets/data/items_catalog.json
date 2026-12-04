@@ -6846,7 +6846,7 @@
       "iconPath": "assets/ui/icons/hlm_23.webp",
       "description": "The Keeper's lens-crown: a ring of prism segments that throws moving bars of light.",
       "visualRecipe": {
-        "helmArchetype": "god_king_crown",
+        "helmArchetype": "keeper_crown",
         "visorStyle": "faceless_v_fluted",
         "helmCrest": "triple_crown_spires",
         "spireCount": 3,

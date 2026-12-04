@@ -3485,7 +3485,7 @@ test("Cycle 41 Studio-Transparent Direct WebAudioMixer (zoneConvolver == null, -
   assert.equal(resolveFoeVocalArchetype({ foeId: "titan_21", rigClass: "RIG_C_DUAL" }), FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
   assert.equal(resolveFoeVocalArchetype({ name: "Shadow Assassin" }), FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN);
   assert.equal(resolveFoeVocalArchetype({ foeId: "titan_28", rigClass: "RIG_E_MECH" }), FOE_VOCAL_ARCHETYPES.EXO_MECH);
-  assert.equal(resolveFoeVocalArchetype({ foeId: "titan_07" }), FOE_VOCAL_ARCHETYPES.RAIDRIAR);
+  assert.equal(resolveFoeVocalArchetype({ foeId: "titan_07" }), FOE_VOCAL_ARCHETYPES.KEEPER);
 
   // 2) Verify bespoke weapon-class & elemental resolvers + Wrecker archetype action resolvers
   assert.equal(resolvePlayerWeaponAudio("wpn_43").swingCue, "infinity_blade_swing");

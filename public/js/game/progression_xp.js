@@ -122,7 +122,7 @@ export function createFreshPlayerProgressionState(options = {}) {
       carryCap: options.classicCarryCap ? 5 : 99,
     },
     unlockFlags: {
-      defeatedGodKing: false,
+      defeatedKeeper: false,
       defeatedZeroMech: false,
       reachedSpringTide10: false,
       slainKuero: false,

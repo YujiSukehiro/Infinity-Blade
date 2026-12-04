@@ -1218,7 +1218,7 @@ export class EnemyAIController {
     this.rig = RIG_CLASSES[this.foe.rigClass];
     this.ebb = options.ebb ?? 1;
     this.ngPlusCycle = options.ngPlusCycle ?? 0;
-    this.godKingKills = options.godKingKills ?? 0;
+    this.keeperKills = options.keeperKills ?? 0;
     this.isPrologueTutorial = Boolean(options.isPrologueTutorial);
     this.seed = options.seed ?? 1;
     this.rng = createSeededRng(hashStringSeed(`ai:${this.foe.id}:${this.ebb}:${this.seed}`));
@@ -1227,7 +1227,7 @@ export class EnemyAIController {
       level: options.level ?? null,
       ebb: this.ebb,
       encounterIndex: options.encounterIndex ?? 1,
-      godKingKills: this.godKingKills,
+      keeperKills: this.keeperKills,
       ngPlusCycle: this.ngPlusCycle,
       isPrologueTutorial: this.isPrologueTutorial,
       playerStats: options.playerStats ?? null,
@@ -1251,7 +1251,7 @@ export class EnemyAIController {
     this.disarmCount = 0;
     this.currentWeaponId = this.foe.equipment.weaponId;
     this.isEnraged = false;
-    this.raidriarPhase = 1;
+    this.keeperPhase = 1;
     this.midFightDisarmTriggered = false;
     this.prologuePlayerHitsLanded = 0;
     this.ealoseumDetectedShieldTurtle = false;
@@ -1284,7 +1284,7 @@ export class EnemyAIController {
     const ebbScalar = Math.min(1.42, 1.00 + 0.035 * (blEff - 1));
     let speed = this.stats.speedScalar * ebbScalar;
 
-    if (this.raidriarPhase === 2) {
+    if (this.keeperPhase === 2) {
       speed *= 1.20;
     } else if (this.isEnraged) {
       speed *= 1.15;
@@ -1323,7 +1323,7 @@ export class EnemyAIController {
         this.stateTimerSec = 8.0; // 8s diegetic choice timer
         return;
       }
-      this._enterRaidriarPhase2();
+      this._enterKeeperPhase2();
       return;
     }
 
@@ -1332,8 +1332,8 @@ export class EnemyAIController {
     }
   }
 
-  _enterRaidriarPhase2() {
-    this.raidriarPhase = 2;
+  _enterKeeperPhase2() {
+    this.keeperPhase = 2;
     this.isEnraged = true;
     this.state = AI_STATES.NEUTRAL_GUARD;
     this.aiCooldownSec = 0.25;
@@ -1351,13 +1351,13 @@ export class EnemyAIController {
     if (this.state !== AI_STATES.MID_FIGHT_DISARM_CHOICE) {
       return { accepted: false };
     }
-    this._enterRaidriarPhase2();
+    this._enterKeeperPhase2();
     return { accepted: true, phase: 2, unlockedFuryChain: 'GK-3' };
   }
 
   selectNextChain() {
     let furyProb = 0.20;
-    if (this.raidriarPhase === 2 || (this.foe.id === 'titan_28' && this.isEnraged)) {
+    if (this.keeperPhase === 2 || (this.foe.id === 'titan_28' && this.isEnraged)) {
       furyProb = 0.75;
     } else if (this.isEnraged) {
       furyProb = 0.60;
@@ -1418,7 +1418,7 @@ export class EnemyAIController {
     this.activeStabPrompt = null;
     this.state = AI_STATES.NEUTRAL_GUARD;
     this.openingSlashWindowSec = 0;
-    const defaultIdle = this.isEnraged || this.raidriarPhase === 2 ? 0.25 : 0.65;
+    const defaultIdle = this.isEnraged || this.keeperPhase === 2 ? 0.25 : 0.65;
     this.aiCooldownSec = customCooldownSec ?? defaultIdle;
   }
 
@@ -1567,7 +1567,7 @@ export class EnemyAIController {
         this.stateTimerSec -= dt;
         if (this.stateTimerSec <= 0) {
           this.chooseBreakLens();
-          events.push({ type: 'RAIDRIAR_PHASE_2_AUTO_START' });
+          events.push({ type: 'KEEPER_PHASE_2_AUTO_START' });
         }
         break;
       }
@@ -1961,7 +1961,7 @@ export class EnemyAIController {
       if (this.prologuePlayerHitsLanded >= 2) {
         this.state = AI_STATES.PROLOGUE_SCRIPTED_EXECUTION;
         return {
-          outcome: 'PROLOGUE_RAIDRIAR_INTERVENTION',
+          outcome: 'PROLOGUE_KEEPER_INTERVENTION',
           damageDealt: totalDamage,
           enemyHp: this.hp,
           triggersCutscene: 'SCENE_01_SACRIFICE_EXECUTION',
@@ -2000,7 +2000,7 @@ export class EnemyAIController {
     this._checkRageAndPhaseTransitions();
     if (this.state === AI_STATES.MID_FIGHT_DISARM_CHOICE) {
       return {
-        outcome: 'RAIDRIAR_MID_FIGHT_DISARM',
+        outcome: 'KEEPER_MID_FIGHT_DISARM',
         damageDealt: totalDamage,
         enemyHp: this.hp,
       };

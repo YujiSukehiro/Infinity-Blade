@@ -83,9 +83,9 @@ export class VictoryDefeatModals {
   /**
    * Renders the iconic ~33% HP Keeper disarm diegetic 3D tap circles in world-projected space!
    */
-  showThroneDiegeticChoice({ raidriarScreenX = 0.52, raidriarScreenY = 0.36, swordScreenX = 0.38, swordScreenY = 0.76 } = {}) {
+  showThroneDiegeticChoice({ keeperScreenX = 0.52, keeperScreenY = 0.36, swordScreenX = 0.38, swordScreenY = 0.76 } = {}) {
     this.mode = "LENS_CHOICE";
-    this.data = { raidriarScreenX, raidriarScreenY, swordScreenX, swordScreenY };
+    this.data = { keeperScreenX, keeperScreenY, swordScreenX, swordScreenY };
     if (!this.el) return;
     this.el.classList.remove("is-hidden");
     this._renderThroneChoice();
@@ -233,7 +233,7 @@ export class VictoryDefeatModals {
     this.el.innerHTML = "";
 
     const isPrologueTutorial = Boolean(d.isPrologueTutorial);
-    const isGodKingExecution = Boolean(d.isGodKing);
+    const isKeeperExecution = Boolean(d.isKeeper);
 
     const backdrop = doc.createElement("div");
     backdrop.className = "ib-modal-backdrop";
@@ -243,7 +243,7 @@ export class VictoryDefeatModals {
           YOU HAVE BEEN DEFEATED
         </div>
         <div style="font-size:0.85rem;color:var(--ib-text-silver);margin-bottom:18px;">
-          ${isGodKingExecution
+          ${isKeeperExecution
             ? "The Keeper turns the lens on you. The flood takes you; the next ebb returns you with your level, gold, and blades."
             : (isPrologueTutorial
               ? "Retry the Shingle Reeve, or Restart the Climb to enter the secret Spring Tide!"
@@ -254,7 +254,7 @@ export class VictoryDefeatModals {
     `;
 
     const actHost = backdrop.querySelector("[data-defeat-actions]");
-    if (!isGodKingExecution) {
+    if (!isKeeperExecution) {
       const retryBtn = doc.createElement("button");
       retryBtn.className = "ib-btn ib-btn-cyan";
       retryBtn.textContent = "RESTART BATTLE";
@@ -352,8 +352,8 @@ export class VictoryDefeatModals {
 
     const joinNode = doc.createElement("div");
     joinNode.className = "ib-world-node";
-    joinNode.style.left = `${Math.round(d.raidriarScreenX * 100)}%`;
-    joinNode.style.top = `${Math.round(d.raidriarScreenY * 100)}%`;
+    joinNode.style.left = `${Math.round(d.keeperScreenX * 100)}%`;
+    joinNode.style.top = `${Math.round(d.keeperScreenY * 100)}%`;
     joinNode.innerHTML = `
       <div class="ib-blue-path-ring" style="border-color:var(--ib-gold-bright);">
         <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="#ffe28c" stroke-width="2.1" stroke-linejoin="round">

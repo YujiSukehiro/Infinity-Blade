@@ -150,12 +150,12 @@ V47_VERTICAL_SLICE_VO_SPECS: List[dict] = [
         "min_pcm_sec": 2.40,
         "max_pcm_sec": 4.80,
         "max_pause_sec": 0.38,
-        "eq_profile": "raidriar_sub_whisper",
+        "eq_profile": "keeper_sub_whisper",
         "director_note": "Cold, intimate, lethal sub-bass whisper-to-growl right beside dying Renn's ear, dripping with bone-chilling aristocratic contempt.",
         "takes": [
             {
                 "kind": "manifold",
-                "preset": "raidriar_whisper",
+                "preset": "keeper_whisper",
                 "text": "A worthy sacrifice, not yet.",
                 "instruct": "Speak at a steady, intimate pace in a bone-chilling, icy, sub-bass lethal whisper-to-growl right beside a fallen knight's ear, dripping with dark contempt.",
                 "temp": 0.78,
@@ -307,12 +307,12 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
         "id": "vox_taunt_raidriar_01",
         "role": "KEEPER_VOICE",
         "script": "Eyes to the Light!",
-        "eq_profile": "raidriar_roar",
+        "eq_profile": "keeper_roar",
         "director_note": "Thunderous, bone-rattling Lamp Court sovereign command!",
         "takes": [
             {
                 "kind": "manifold",
-                "preset": "raidriar_roar",
+                "preset": "keeper_roar",
                 "text": "Eyes to the Light!",
                 "instruct": "Bark in a thunderous, commanding, wrathful dark-fantasy Keeper bass-baritone! Fierce chest attack on 'KNEEL', booming sovereign authority!",
                 "temp": 0.86,
@@ -324,12 +324,12 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
         "id": "vox_taunt_raidriar_02",
         "role": "KEEPER_VOICE",
         "script": "The flood takes you here!",
-        "eq_profile": "raidriar_roar",
+        "eq_profile": "keeper_roar",
         "director_note": "Lethal, roaring sovereign wrath mid-duel!",
         "takes": [
             {
                 "kind": "manifold",
-                "preset": "raidriar_roar",
+                "preset": "keeper_roar",
                 "text": "The flood takes you here!",
                 "instruct": "Roar fiercely in a deep, wrathful dark-fantasy villain bass-baritone, explosive power on 'ends here!'",
                 "temp": 0.86,
@@ -341,12 +341,12 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
         "id": "vox_taunt_raidriar_03",
         "role": "KEEPER_VOICE",
         "script": "Predictable, pilot!",
-        "eq_profile": "raidriar_roar",
+        "eq_profile": "keeper_roar",
         "director_note": "Bone-chilling aristocratic contempt & sharp mid-parry sneer!",
         "takes": [
             {
                 "kind": "icl_dual",
-                "preset": "raidriar_roar",
+                "preset": "keeper_roar",
                 "ref_actor": "death",
                 "text": "Predictable, pilot!",
                 "instruct": "Snarl sharply with icy, bone-chilling aristocratic contempt and lethal dark authority!",
@@ -359,12 +359,12 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
         "id": "vox_taunt_raidriar_04",
         "role": "KEEPER_VOICE",
         "script": "Face Ebbsworn!",
-        "eq_profile": "raidriar_roar",
+        "eq_profile": "keeper_roar",
         "director_note": "Majestic, terrifying battle-cry raising Ebbsworn!",
         "takes": [
             {
                 "kind": "manifold",
-                "preset": "raidriar_roar",
+                "preset": "keeper_roar",
                 "text": "Face Ebbsworn!",
                 "instruct": "Bark and roar in a commanding, wrathful, booming dark-fantasy sovereign voice! Explosive chest projection on 'Face Ebbsworn!'",
                 "temp": 0.84,
@@ -372,7 +372,7 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
             },
             {
                 "kind": "manifold",
-                "preset": "raidriar_roar",
+                "preset": "keeper_roar",
                 "text": "Face Ebbsworn!",
                 "instruct": "Shout fiercely with thunderous Keeper authority and deep warrior chest voice!",
                 "temp": 0.82,
@@ -380,7 +380,7 @@ V47_COMBAT_TAUNT_10_SPECS: List[dict] = [
             },
             {
                 "kind": "manifold",
-                "preset": "raidriar_roar",
+                "preset": "keeper_roar",
                 "text": "Face Ebbsworn!",
                 "instruct": "Roar aggressively mid-battle in a powerful dark-fantasy sovereign baritone-bass!",
                 "temp": 0.85,
@@ -500,7 +500,7 @@ ACTOR_REF_CORPUS: Dict[str, dict] = {
         "transcript": "There's a festival being held at the castle on the southern edge of the Caelid Wilds, east of Limgrave.",
     },
     "death": {
-        "rel_path": "assets_src/voices/raidriar/actor_ref_death.wav",
+        "rel_path": "assets_src/voices/keeper/actor_ref_death.wav",
         "max_sec": 7.00,
         "transcript": "And I don't mean it metaphorically or rhetorically or poetically or theoretically or in any other fancy way.",
     },
@@ -1002,8 +1002,8 @@ def optimize_v47_speaker_presets(engine, steps: int = 36) -> Tuple[Dict[str, "to
         # (name, init_weights [ryan, u_fu, eric, dylan, aiden], masc_gain, bass_gain, grit_gain, actor_key, radius)
         ("wren_shout", [0.76, 0.08, 0.08, 0.08, 0.00], 0.55, 0.15, 0.45, "blaidd", 9.52),
         ("wren_veteran_roar", [0.64, 0.16, 0.10, 0.10, 0.00], 0.72, 0.30, 0.42, "morgan_freeman", 9.60),
-        ("raidriar_whisper", [0.22, 0.62, 0.10, 0.06, 0.00], 1.45, 1.05, 0.20, "death", 9.78),
-        ("raidriar_roar", [0.52, 0.32, 0.10, 0.06, 0.00], 1.05, 0.68, 0.48, "death", 9.68),
+        ("keeper_whisper", [0.22, 0.62, 0.10, 0.06, 0.00], 1.45, 1.05, 0.20, "death", 9.78),
+        ("keeper_roar", [0.52, 0.32, 0.10, 0.06, 0.00], 1.05, 0.68, 0.48, "death", 9.68),
         ("hero_vow", [0.72, 0.14, 0.04, 0.04, 0.06], 0.68, 0.22, 0.35, "blaidd", 9.60),
         ("dark_knight_roar", [0.60, 0.24, 0.10, 0.06, 0.00], 0.92, 0.52, 0.50, "blaidd", 9.66),
         ("brute_roar", [0.46, 0.38, 0.12, 0.04, 0.00], 1.28, 0.85, 0.52, "death", 9.74),
@@ -1102,8 +1102,8 @@ def _peaking_biquad(fc: float, q: float, gain_db: float, sr: int = OUT_SR):
 
 EQ_CHAINS: Dict[str, List[Tuple[float, float, float]]] = {
     "wren_heroic_baritone": [(105.0, 0.85, 2.2), (240.0, 1.10, -0.8), (2850.0, 0.85, 1.5), (6800.0, 1.10, -0.8)],
-    "raidriar_sub_whisper": [(74.0, 0.80, 3.2), (165.0, 1.00, 1.4), (2750.0, 0.90, 1.2), (6500.0, 1.10, -1.2)],
-    "raidriar_roar": [(86.0, 0.82, 2.8), (210.0, 1.10, -0.9), (2750.0, 0.88, 1.6), (6800.0, 1.10, -0.9)],
+    "keeper_sub_whisper": [(74.0, 0.80, 3.2), (165.0, 1.00, 1.4), (2750.0, 0.90, 1.2), (6500.0, 1.10, -1.2)],
+    "keeper_roar": [(86.0, 0.82, 2.8), (210.0, 1.10, -0.9), (2750.0, 0.88, 1.6), (6800.0, 1.10, -0.9)],
     "hero_heroic_vow": [(112.0, 0.85, 1.9), (245.0, 1.10, -0.7), (2950.0, 0.88, 1.5), (6900.0, 1.10, -0.8)],
     "dark_knight_bark": [(96.0, 0.84, 2.4), (225.0, 1.10, -0.8), (2900.0, 0.86, 1.7), (6800.0, 1.10, -0.9)],
     "colossus_brute_roar": [(78.0, 0.80, 3.1), (195.0, 1.05, -0.8), (2650.0, 0.90, 1.5), (6600.0, 1.10, -1.0)],

@@ -1745,11 +1745,11 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
     const throneTpl = await loadRealGlb('assets/models/arenas/node_11_throne_room.glb');
     const bridgeTpl = await loadRealGlb('assets/models/arenas/node_01_river_bridge.glb');
     const heroTpl = await loadRealGlb('assets/models/equipment/siris_arm_01.glb');
-    const raidriarTpl = await loadRealGlb('assets/models/characters/titan_07.glb');
+    const keeperTpl = await loadRealGlb('assets/models/characters/titan_07.glb');
     assert.ok(throneTpl.pooledTextureKeys.size > 0, 'Arena GLB must track pooledTextureKeys');
     assert.ok(bridgeTpl.pooledTextureKeys.size > 0, 'Second Arena GLB must track pooledTextureKeys');
     assert.ok(heroTpl.pooledTextureKeys.size > 0, 'Renn armor GLB must track pooledTextureKeys');
-    assert.ok(raidriarTpl.pooledTextureKeys.size > 0, 'the Keeper GLB must track pooledTextureKeys');
+    assert.ok(keeperTpl.pooledTextureKeys.size > 0, 'the Keeper GLB must track pooledTextureKeys');
     assert.ok(observedResizeWidths.includes(512), 'Mobile Nyquist sizing must decode shared tiled PBR maps at 512x512');
     assert.ok(observedResizeWidths.includes(256), 'Mobile Nyquist sizing must decode scalar ORM maps at 256x256');
 

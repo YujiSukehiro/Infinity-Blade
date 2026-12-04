@@ -1901,7 +1901,7 @@ export function auditScreenViewportCell(
    break;
   }
   case "13_THRONE_AND_HOLOGRAM": {
-   ui.showScreen(UI_SCREENS.LENS_CHOICE, { raidriarScreenX: 0.62, raidriarScreenY: 0.40, swordScreenX: 0.34, swordScreenY: 0.72, autoMusic: false });
+   ui.showScreen(UI_SCREENS.LENS_CHOICE, { keeperScreenX: 0.62, keeperScreenY: 0.40, swordScreenX: 0.34, swordScreenY: 0.72, autoMusic: false });
    mountedNodeCount = ui.modals.el.querySelectorAll(".ib-world-node").length;
    namedBoxes = [
     ["throneTopPrompt", rectBox(W * 0.5 - 160, st + 12, 320, 32)],

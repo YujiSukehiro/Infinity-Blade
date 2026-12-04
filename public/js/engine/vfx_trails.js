@@ -188,7 +188,7 @@ emitArcs: false,
 export function resolveBossEnrageAuraPalette(paletteType = "RAGE_CRIMSON") {
 const raw = String(paletteType || "RAGE_CRIMSON").trim().toUpperCase();
 if (BOSS_ENRAGE_AURA_PALETTES[raw]) return BOSS_ENRAGE_AURA_PALETTES[raw];
-if (raw.includes("HELIO") || raw.includes("AEGIS") || raw.includes("SOLAR") || raw.includes("RAIDRIAR")) {
+if (raw.includes("HELIO") || raw.includes("AEGIS") || raw.includes("SOLAR") || raw.includes("KEEPER")) {
 return BOSS_ENRAGE_AURA_PALETTES.HELIO_AEGIS;
 }
 if (raw.includes("MECH") || raw.includes("ARC") || raw.includes("SHOCK") || raw.includes("ZERO")) {

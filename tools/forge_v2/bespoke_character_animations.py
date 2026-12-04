@@ -326,13 +326,13 @@ def get_bespoke_clip_mapping(char_id: str, rig_class: str) -> Dict[str, str]:
             m["Bellman_Hydraulic_Slam"] = "v5_zeromech_hydraulic_slam"
 
         if char_id == "titan_07":  # The Keeper of the False Light
-            m["Keeper_Lens_Flurry"] = "v5_raidriar_helio_tempest"
-            m["Keeper_Helio_Tempest"] = "v5_raidriar_helio_tempest"
-            m["Keeper_Blade_Skyward"] = "v5_raidriar_blade_skyward"
+            m["Keeper_Lens_Flurry"] = "v5_keeper_helio_tempest"
+            m["Keeper_Helio_Tempest"] = "v5_keeper_helio_tempest"
+            m["Keeper_Blade_Skyward"] = "v5_keeper_blade_skyward"
             m["Cantor_Mirror_Fury"] = "v5_archarin_mirror_fury"
-            m["Intro_Taunt_Keeper"] = "v5_intro_taunt_raidriar"
-            m["Boss_Intro_Keeper"] = "v5_intro_taunt_raidriar"
-            m["Intro_Taunt"] = "v5_intro_taunt_raidriar"
+            m["Intro_Taunt_Keeper"] = "v5_intro_taunt_keeper"
+            m["Boss_Intro_Keeper"] = "v5_intro_taunt_keeper"
+            m["Intro_Taunt"] = "v5_intro_taunt_keeper"
             m["Cutscene_Throne_Command"] = "v5_cutscene_throne_command"
             m["Cutscene_Champion_Step_Down"] = "v5_cutscene_champion_step_down"
             m["Cutscene_Kneel_Wounded"] = "v5_cutscene_kneel_wounded"
@@ -2216,7 +2216,7 @@ def synthesize_bespoke_character_clips(
                 continue
             dur_k = max(1e-4, float(t_vec[-1]))
             is_death_k = "death_collapse" in stem_k
-            is_loop_k = stem_k in ("v5_clash_strain_loop", "v5_dizzy_stun_open", "v5_raidriar_blade_skyward")
+            is_loop_k = stem_k in ("v5_clash_strain_loop", "v5_dizzy_stun_open", "v5_keeper_blade_skyward")
 
             if not is_loop_k:
                 # Smooth quintic boundary morph: `w_start` decays over `[0..0.16s]`, `w_end` rises over `[dur-0.16s..dur]`

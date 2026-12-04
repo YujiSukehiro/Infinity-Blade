@@ -14,7 +14,7 @@ import {CASTLE_NODES,POI_CATEGORIES,buildGuidedPoiWalkPlan,evaluateCatmullRom3D,
 import {CUTSCENES,VOICE_LINES,formatGenerationalCard,selectThroneConfrontationCutscene} from './data/dialogue_pangean.js';
 import {ALL_ACHIEVEMENT_IDS,ACHIEVEMENTS_DB,evaluateAndUnlockAchievements,} from './game/achievements.js';
 import {SaveSystem,STARTER_LOADOUT,PROLOGUE_LOADOUT,CAREER_STATS_STORAGE_PREFIX,migrateLegacyIdentityTokens} from './game/save_system.js';
-import {beginCastleRun,completePrologueNormal,triggerSpringTideFromPrologue,restartEbbOne,computeNodeEncounterSpec,advanceToCastleNode,collectWorldPickup,openCastleChest,activateObeliskInDungeon,recordNodeVictory,handlePlayerDeath,resolveGodKingMidFightChoice,completeGodKingVictory,completeRebirthChamberVictory,continueCurrentCycleAfterArcharin,startNewGamePlus as startEbbNewGamePlus,SurvivorArenaSession,MultiplayerArenaMatch,ARENA_PLAYABLE_FOES,MP_PLAYABLE_FOES,} from './game/bloodlines.js';
+import {beginCastleRun,completePrologueNormal,triggerSpringTideFromPrologue,restartEbbOne,computeNodeEncounterSpec,advanceToCastleNode,collectWorldPickup,openCastleChest,activateObeliskInDungeon,recordNodeVictory,handlePlayerDeath,resolveKeeperMidFightChoice,completeKeeperVictory,completeRebirthChamberVictory,continueCurrentCycleAfterArcharin,startNewGamePlus as startEbbNewGamePlus,SurvivorArenaSession,MultiplayerArenaMatch,ARENA_PLAYABLE_FOES,MP_PLAYABLE_FOES,} from './game/bloodlines.js';
 import {ANIMATION_MANIFEST,CLASH_STRAIN_CLIP_CANDIDATES,PARRY_COUNTER_SLASH_CANDIDATES,FOE_SHIELD_BASH_KICK_CANDIDATES,FOE_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,resolveFoeBigMoveCandidates,RIG_DEATH_COLLAPSE_BY_RIG,resolveRigDeathCollapseCandidates,resolveRigDeathShockwaveSchedule,BOSS_INTRO_TAUNT_BY_FOE_ID,resolveBossIntroTauntCandidates,resolveDirectionalHitReactCandidates,} from './game/animation_manifest.js';
 import {EQUIP_SLOTS,computePlayerTotals,xpRequiredForNextLevel,getItemMasteryTargetXP,isItemMasteredInCycle,computeBattleVictoryXP,distributeBattleXPToLoadout,masterItemWithGold,equipItem,buyStoreItem,sellInventoryItem,grantFreeItemDrop,allocateSkillPoint,resetAllocatedStats,useHealthPotion,restoreShieldBetweenBattles,computeBattleGoldDrop,} from './game/progression_xp.js';
 import {DIR,DIR_VECTORS,DIR_ANIM_CLIPS,CombatInputController,clampSwipeSensitivity,} from './combat/gestures.js';
@@ -221,7 +221,7 @@ else if(up==='C'||up==='ENDING_ROOT')endingSet.add('ENDING_ROOT');
 }
 }
 if(slot?.tendedLight)endingSet.add('ENDING_TEND');
-if(slot?.defeatedGodKing||(slot?.godKingKillsTotal??0)>0)endingSet.add('ENDING_BREAK');
+if(slot?.defeatedKeeper||(slot?.keeperKillsTotal??0)>0)endingSet.add('ENDING_BREAK');
 if(slot?.defeatedZeroMech||
 slot?.newGamePlusEligible||
 (slot?.ngPlusCycle??0)>0
@@ -253,7 +253,7 @@ return{foesSlain,flawlessVictories,flawlessDuels:flawlessVictories,highestComboC
 export function syncSaveSlotState(slot){if(!slot.itemProgress)slot.itemProgress={};
 if(!Array.isArray(slot.ownedItems))slot.ownedItems=[];
 if(!slot.itemMastery)slot.itemMastery={};
-if(!slot.unlockFlags){slot.unlockFlags={defeatedGodKing:false,defeatedZeroMech:false,reachedSpringTide10:false,slainKuero:false,slainGortoel:false,slainEaloseum:false,};
+if(!slot.unlockFlags){slot.unlockFlags={defeatedKeeper:false,defeatedZeroMech:false,reachedSpringTide10:false,slainKuero:false,slainGortoel:false,slainEaloseum:false,};
 }
 for(const item of ALL_ITEMS){if(!slot.itemProgress[item.id]){slot.itemProgress[item.id]={itemId:item.id,owned:false,xp:0,masteredCycle:-1,everMastered:false,masteryCount:0,};
 }
@@ -272,8 +272,8 @@ if(mLegacy&&mLegacy.xp>rec.xp){rec.xp=mLegacy.xp;
 slot.itemMastery[id]={xp:rec.xp,masteredTier:rec.masteryCount||(rec.masteredCycle>=0?rec.masteredCycle+1:0),};
 }
 slot.ownedItems=rebuiltOwned;
-slot.defeatedGodKing=Boolean(slot.defeatedGodKing||slot.unlockFlags.defeatedGodKing||slot.godKingKillsTotal>0);
-slot.unlockFlags.defeatedGodKing=slot.defeatedGodKing;
+slot.defeatedKeeper=Boolean(slot.defeatedKeeper||slot.unlockFlags.defeatedKeeper||slot.keeperKillsTotal>0);
+slot.unlockFlags.defeatedKeeper=slot.defeatedKeeper;
 slot.defeatedZeroMech=Boolean(slot.defeatedZeroMech||slot.unlockFlags.defeatedZeroMech||slot.newGamePlusEligible);
 slot.unlockFlags.defeatedZeroMech=slot.defeatedZeroMech;
 slot.reachedSpringTide10=Boolean(slot.reachedSpringTide10||
@@ -1586,9 +1586,9 @@ await this.enterNode('NODE_18',{autoEngage:true,skipIntro:true});
 }else if(autostart==='store'){if(!this.slot.prologueCompleted){completePrologueNormal(this.slot,this._getWorldEnchantmentTiers());
 }
 this.slot.gold=Math.max(this.slot.gold,600_000);
-this.slot.defeatedGodKing=true;
+this.slot.defeatedKeeper=true;
 this.slot.infinityBladeStoreUnlocked=true;
-this.slot.unlockFlags.defeatedGodKing=true;
+this.slot.unlockFlags.defeatedKeeper=true;
 this._persist();
 await this.enterNode('NODE_01',{autoEngage:false,skipWalk:true});
 await this.openCharacterStore();
@@ -1988,11 +1988,11 @@ return Promise.all(tasks);
 _prewarmNodeStoryAudio(nodeId){const nid=String(nodeId||'').trim();
 const jobs=[];
 if(nid==='NODE_00'&&!this.slot?.prologueCompleted){jobs.push(this._prewarmCutsceneMedia('SCENE_01_FALSE_LIGHT',{musicTrackId:'track_10'}));
-}else if(nid==='NODE_10'){const throneCs=selectThroneConfrontationCutscene({godKingKills:this.slot?.godKingKillsTotal||0,equippedWeaponId:this.slot?.equipped?.weapon||'wpn_01',});
+}else if(nid==='NODE_10'){const throneCs=selectThroneConfrontationCutscene({keeperKills:this.slot?.keeperKillsTotal||0,equippedWeaponId:this.slot?.equipped?.weapon||'wpn_01',});
 jobs.push(this._prewarmCutsceneMedia(throneCs?.id||'SCENE_04A_LANTERN_FIRST',{musicTrackId:'track_10'}));
 if(typeof this.audio?.prewarmMusicTrack==='function'){jobs.push(this.audio.prewarmMusicTrack('track_11'));
 }
-}else if(nid==='NODE_11'){const throneCs=selectThroneConfrontationCutscene({godKingKills:this.slot?.godKingKillsTotal||0,equippedWeaponId:this.slot?.equipped?.weapon||'wpn_01',});
+}else if(nid==='NODE_11'){const throneCs=selectThroneConfrontationCutscene({keeperKills:this.slot?.keeperKillsTotal||0,equippedWeaponId:this.slot?.equipped?.weapon||'wpn_01',});
 jobs.push(this._prewarmCutsceneMedia(throneCs?.id||'SCENE_04A_LANTERN_FIRST',{musicTrackId:'track_11'}));
 jobs.push(this._prewarmCutsceneMedia('SCENE_04C_BLEACHED',{musicTrackId:'track_02'}));
 jobs.push(this._prewarmCutsceneMedia('SCENE_05_THE_LENS'));
@@ -2659,7 +2659,7 @@ this.combatFSM=new CombatFSM({rng:this.rng,strictOpposingParryOnly:this.settings
 const rec=this.slot.itemProgress[id]||{xp:0,masteredCycle:-1};
 const targetXP=getItemMasteryTargetXP(id,this.slot.ngPlusCycle);
 return{slot:sl,id,name:ITEMS_BY_ID[id]?.name||id,masteryXP:isItemMasteredInCycle(this.slot,id)?targetXP:rec.xp,masteryTargetXP:targetXP,xpGainMultiplier:totals.enchantments.slotXpGainMultipliers[sl]??1.0,};
-}),},foeSpec:{id:encSpec.foeId,name:dbFoe?.name||'Wrecker',level:encSpec.level,rig:rigClass,maxHP:encSpec.maxHP,slashDamage:encSpec.slashDamage,elementalType:elemType,elementalDamage:elemDmg,immunities:dbFoe?.combatProfile?.innateImmunities||[],resistances:dbFoe?.combatProfile?.innateResistances||[],weaknesses:dbFoe?.combatProfile?.vulnerableElements||[],weaknessMultipliers:encSpec.foeId==='titan_25'?{fire:1.5}:null,isRaidriar:encSpec.foeId==='titan_07',isFirstRaidriarKillRun:Boolean(encSpec.midFightLensChoiceAtHPFraction),immuneToAllElements:Boolean(encSpec.magicAndElementalImmune),isArcharin:encSpec.foeId==='titan_08',parriesRequiredToBreak:dbFoe?.combatProfile?.baseParriesToBreak??2,undisarmable:encSpec.foeId==='titan_25',speedScalar:encSpec.animRate??1.0,chains:resolvedChains.length>0?resolvedChains:null,},});
+}),},foeSpec:{id:encSpec.foeId,name:dbFoe?.name||'Wrecker',level:encSpec.level,rig:rigClass,maxHP:encSpec.maxHP,slashDamage:encSpec.slashDamage,elementalType:elemType,elementalDamage:elemDmg,immunities:dbFoe?.combatProfile?.innateImmunities||[],resistances:dbFoe?.combatProfile?.innateResistances||[],weaknesses:dbFoe?.combatProfile?.vulnerableElements||[],weaknessMultipliers:encSpec.foeId==='titan_25'?{fire:1.5}:null,isKeeper:encSpec.foeId==='titan_07',isFirstKeeperKillRun:Boolean(encSpec.midFightLensChoiceAtHPFraction),immuneToAllElements:Boolean(encSpec.magicAndElementalImmune),isArcharin:encSpec.foeId==='titan_08',parriesRequiredToBreak:dbFoe?.combatProfile?.baseParriesToBreak??2,undisarmable:encSpec.foeId==='titan_25',speedScalar:encSpec.animRate??1.0,chains:resolvedChains.length>0?resolvedChains:null,},});
 if(preserveAllState&&prevFSM){this.combatFSM.player.hp=prevFSM.player.hp;
 this.combatFSM.player.shieldHP=prevFSM.player.shieldHP;
 this.combatFSM.player.shieldBroken=prevFSM.player.shieldBroken;
@@ -3477,7 +3477,7 @@ this._lastGiantDisarmSpectacle={foeId:resolvedFoeId,stage,subAlertText:disarmSub
 this._syncFoeWeaponAttachment(this.sceneActors.foe,dbFoe,stage);
 break;
 }
-case 'RAIDRIAR_PHASE_2_ENRAGE':
+case 'KEEPER_PHASE_2_ENRAGE':
 case 'LENS_BREAK_CHOSEN':{this._syncBossEnrageAura();
 this.audio?.playCombatVocal?.('FOE_TAUNT',{foeId:dbFoe?.id,rigClass:dbFoe?.rigClass});
 break;
@@ -3649,7 +3649,7 @@ const W=this._viewportWidth();
 const H=this._viewportHeight();
 const raidPos=this.renderer.camera.projectToViewport([0,1.5,-2.0],W,H);
 const swordPos=this.renderer.camera.projectToViewport([-0.4,0.15,0.8],W,H);
-this.ui?.showScreen(UI_SCREENS.LENS_CHOICE,{raidriarScreenX:raidPos.visible?raidPos.x / W:0.52,raidriarScreenY:raidPos.visible?raidPos.y / H:0.36,swordScreenX:swordPos.visible?swordPos.x / W:0.38,swordScreenY:swordPos.visible?swordPos.y / H:0.76,});
+this.ui?.showScreen(UI_SCREENS.LENS_CHOICE,{keeperScreenX:raidPos.visible?raidPos.x / W:0.52,keeperScreenY:raidPos.visible?raidPos.y / H:0.36,swordScreenX:swordPos.visible?swordPos.x / W:0.38,swordScreenY:swordPos.visible?swordPos.y / H:0.76,});
 }
 async _handleBattleVictory(fsmRewards){const nodeId=this.slot.currentNodeId;
 this.slot.superMeter=this.combatFSM?.superMeter??0;
@@ -3738,7 +3738,7 @@ this.survivorSession=null;
 this.slot.currentHP=this.slot.maxHP;
 this._persist();
 this.phase='MODAL';
-this.ui?.showScreen(UI_SCREENS.DEFEAT,{isPrologueTutorial:false,isGodKing:false});
+this.ui?.showScreen(UI_SCREENS.DEFEAT,{isPrologueTutorial:false,isKeeper:false});
 return;
 }
 if(nodeId&&nodeId!=='NODE_00'){this._prewarmCutsceneMedia(nodeId==='NODE_11'?'SCENE_04C_BLEACHED':'SCENE_03_THE_FLOOD',{musicTrackId:'track_02'});
@@ -3746,7 +3746,7 @@ this._prewarmCutsceneMedia('SCENE_02_FIRST_EBB',{musicTrackId:'track_05'});
 }
 this._lastPrologueCounterHits=defeatEvt.counterHitsLanded??0;
 this.phase='MODAL';
-this.ui?.showScreen(UI_SCREENS.DEFEAT,{isPrologueTutorial:nodeId==='NODE_00',isGodKing:nodeId==='NODE_11',});
+this.ui?.showScreen(UI_SCREENS.DEFEAT,{isPrologueTutorial:nodeId==='NODE_00',isKeeper:nodeId==='NODE_11',});
 }
 async continueAfterVictoryModal(){this._pendingVictoryModal=null;
 this._flushPendingGearTransfer({immediate:true});
@@ -3755,7 +3755,7 @@ this.currentEncounterSpec=null;
 if(this.sceneActors.foe){this.renderer.removeInstance(this.sceneActors.foe);
 this.sceneActors.foe=null;
 }
-if(nodeId==='NODE_11'){const endB=completeGodKingVictory(this.slot,this._getWorldEnchantmentTiers());
+if(nodeId==='NODE_11'){const endB=completeKeeperVictory(this.slot,this._getWorldEnchantmentTiers());
 this._recordEndingUnlocked('ENDING_BREAK');
 this._notifyAchievements(endB.unlockedAchievements);
 this._persist();
@@ -4652,7 +4652,7 @@ this.combatPaused=false;
 await this.enterTitleScreen({skipSplash:true});
 break;
 case 'LENS_CHOICE_TEND':{this.combatFSM?.chooseTendLight();
-const tendRes=resolveGodKingMidFightChoice(this.slot,'CHOICE_TEND_LIGHT',this._getWorldEnchantmentTiers()
+const tendRes=resolveKeeperMidFightChoice(this.slot,'CHOICE_TEND_LIGHT',this._getWorldEnchantmentTiers()
 );
 this._recordEndingUnlocked('ENDING_TEND');
 this._notifyAchievements(tendRes.unlockedAchievements);
@@ -4662,7 +4662,7 @@ this.ui.showScreen(UI_SCREENS.CREDITS,{endingId:'ENDING_TEND',subtitle:'OFF THE 
 });
 break;
 }
-case 'LENS_CHOICE_BREAK':{const refRes=resolveGodKingMidFightChoice(this.slot,'CHOICE_BREAK_LENS',this._getWorldEnchantmentTiers()
+case 'LENS_CHOICE_BREAK':{const refRes=resolveKeeperMidFightChoice(this.slot,'CHOICE_BREAK_LENS',this._getWorldEnchantmentTiers()
 );
 this.playCutscene(refRes.cutscene,()=>{this.combatFSM?.chooseBreakTheLens();
 this.phase='COMBAT';

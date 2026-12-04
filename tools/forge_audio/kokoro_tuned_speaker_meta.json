@@ -29,10 +29,10 @@
       "targetF0Hz": 118.656
     },
     "KEEPER_VOICE": {
-      "dropInFolder": "assets_src/voices/raidriar/",
+      "dropInFolder": "assets_src/voices/keeper/",
       "referenceSources": [
         {
-          "label": "user:raidriar/actor_ref_death.wav",
+          "label": "user:keeper/actor_ref_death.wav",
           "offsetSec": 0.0,
           "weight": 1.0,
           "f0MedianHz": 82.196,

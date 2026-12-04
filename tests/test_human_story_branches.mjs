@@ -59,7 +59,7 @@ import {
   CUTSCENE_STORYBOARD_SPECS,
   CutsceneDirector,
   HOLOGRAM_CONTINENT_REGIONS,
-  RAIDRIAR_BLADE_SKYWARD_FALLBACKS,
+  KEEPER_BLADE_SKYWARD_FALLBACKS,
   TOTAL_CANONICAL_CUTSCENE_BEATS,
   auditAll33VoiceLinesCatalog,
   compileCutsceneBeatTimeline,
@@ -602,7 +602,7 @@ test('Branch B (humanLatencyMs: 250): the Keeper Duel to <=33% HP -> Diegetic TE
   });
   await game.boot({ searchParams: '?autostart=throne' });
   // Ensure the Keeper First-Kill `<= 33% HP` Join prompt is active and Renn has crisp mid-game attack
-  game.slot.defeatedGodKing = false;
+  game.slot.defeatedKeeper = false;
   game.slot.allocatedStats.attack = 85;
   syncSaveSlotState(game.slot);
   await game.enterNode('NODE_11', { autoEngage: false, skipWalk: true });
@@ -1346,9 +1346,9 @@ test('Cycle 13 Full 18-Cutscene / 57-Beat Continuous 60 Hz Stepping: Smoothstep 
 /* -------------------------------------------------------------------------- */
 
 test('Cycle 14 Keeper_Blade_Skyward Challenge Staging, Climactic Storm Lightning Spikes, Emerald-Cyan Throat vault Pulses & SCENE_08C Dawn Swell', async () => {
-  // 1) Verify exact `RAIDRIAR_BLADE_SKYWARD_FALLBACKS` chain & shorthand cutscene aliases
+  // 1) Verify exact `KEEPER_BLADE_SKYWARD_FALLBACKS` chain & shorthand cutscene aliases
   assert.deepEqual(
-    RAIDRIAR_BLADE_SKYWARD_FALLBACKS,
+    KEEPER_BLADE_SKYWARD_FALLBACKS,
     ['Keeper_Blade_Skyward', 'Intro_Taunt_Keeper', 'Magic_Cast_Rune'],
     'Keeper_Blade_Skyward must expose exact 3-clip fallback chain'
   );
@@ -1367,29 +1367,29 @@ test('Cycle 14 Keeper_Blade_Skyward Challenge Staging, Climactic Storm Lightning
   // 2) Verify the Keeper Throne Challenge beats route to `Keeper_Blade_Skyward` + fallback chain
   const tlPrologue = compileCutsceneBeatTimeline('SCENE_01_FALSE_LIGHT');
   assert.equal(tlPrologue.beats[0].foeClip, 'Keeper_Blade_Skyward');
-  assert.deepEqual(tlPrologue.beats[0].foeClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
+  assert.deepEqual(tlPrologue.beats[0].foeClipFallbacks, KEEPER_BLADE_SKYWARD_FALLBACKS);
   assert.equal(tlPrologue.beats[2].foeClip, 'Keeper_Blade_Skyward');
-  assert.deepEqual(tlPrologue.beats[2].foeClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
+  assert.deepEqual(tlPrologue.beats[2].foeClipFallbacks, KEEPER_BLADE_SKYWARD_FALLBACKS);
 
   const tlThrone = compileCutsceneBeatTimeline('SCENE_04_THRONE_CONFRONTATION');
   assert.equal(tlThrone.beats[0].foeClip, 'Keeper_Blade_Skyward');
   assert.equal(tlThrone.beats[0].thematicCue, 'YOUR_EBB_ENDS_HERE');
-  assert.deepEqual(tlThrone.beats[0].foeClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
+  assert.deepEqual(tlThrone.beats[0].foeClipFallbacks, KEEPER_BLADE_SKYWARD_FALLBACKS);
   assert.equal(tlThrone.beats[2].foeClip, 'Keeper_Blade_Skyward');
 
   const tlReborn = compileCutsceneBeatTimeline('SCENE_04B_LANTERN_NEW_KEEPER');
   assert.equal(tlReborn.beats[1].foeClip, 'Keeper_Blade_Skyward');
-  assert.deepEqual(tlReborn.beats[1].foeClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
+  assert.deepEqual(tlReborn.beats[1].foeClipFallbacks, KEEPER_BLADE_SKYWARD_FALLBACKS);
 
   const tlLensPrompt = compileCutsceneBeatTimeline('SCENE_05_THE_LENS_CHOICE');
   assert.equal(tlLensPrompt.beats[2].foeClip, 'Keeper_Blade_Skyward');
-  assert.deepEqual(tlLensPrompt.beats[2].foeClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
+  assert.deepEqual(tlLensPrompt.beats[2].foeClipFallbacks, KEEPER_BLADE_SKYWARD_FALLBACKS);
 
   const tlBreak = compileCutsceneBeatTimeline('SCENE_05B_BREAK_PHASE_2');
   assert.equal(tlBreak.beats[2].voiceLineId, 'vo_17_keeper_hands_off_light');
   assert.match(tlBreak.beats[2].subtitle, /Hands off the Light/i);
   assert.equal(tlBreak.beats[2].foeClip, 'Keeper_Blade_Skyward');
-  assert.deepEqual(tlBreak.beats[2].foeClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
+  assert.deepEqual(tlBreak.beats[2].foeClipFallbacks, KEEPER_BLADE_SKYWARD_FALLBACKS);
 
   // 3) Verify live fallback chain resolution (`Keeper_Blade_Skyward` -> `Intro_Taunt_Keeper` -> `Magic_Cast_Rune`)
   for (const [supportedSet, expectedResolved] of [
@@ -1930,7 +1930,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
     await playAndVerifyLiveCutscene(game, director, 'SCENE_02_FIRST_EBB');
   }
 
-  // the new Keeper Confrontation (`SCENE_04B_LANTERN_NEW_KEEPER` when `defeatedGodKing === true`)
+  // the new Keeper Confrontation (`SCENE_04B_LANTERN_NEW_KEEPER` when `defeatedKeeper === true`)
   await game.enterNode('NODE_11', { autoEngage: false, skipWalk: true });
   game.ui.emit('ENGAGE_FOE', {});
   await playAndVerifyLiveCutscene(game, director, 'SCENE_04B_LANTERN_NEW_KEEPER');
@@ -1977,7 +1977,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   assert.equal(gameR3.slot.darkMechUnlocked, true, 'Drowned Bellman unlock must persist after returning to BL 1');
 
   // Now fight the Keeper to <= 33% HP -> `SCENE_05_THE_LENS` -> Tend (`LENS_CHOICE_TEND`) -> `SCENE_05A_ENDING_TEND`!
-  gameR3.slot.defeatedGodKing = false;
+  gameR3.slot.defeatedKeeper = false;
   await gameR3.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
   gameR3.playCutscene(CUTSCENES.SCENE_05_THE_LENS, () => {
     gameR3._showDiegeticThroneChoice();
@@ -2012,7 +2012,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   });
   await gameR4.boot({ searchParams: '?autostart=throne' });
   const dirR4 = CutsceneDirector.attachToGame(gameR4);
-  gameR4.slot.defeatedGodKing = false;
+  gameR4.slot.defeatedKeeper = false;
 
   // Drop the Keeper to <= 33% HP -> opens `LENS_CHOICE` -> choose `LENS_CHOICE_BREAK` ("Refuse")!
   gameR4.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 6);
@@ -2023,7 +2023,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   gameR4.ui.emit('LENS_CHOICE_BREAK', {});
   await playAndVerifyLiveCutscene(gameR4, dirR4, 'SCENE_05B_BREAK_PHASE_2');
   assert.equal(gameR4.phase, 'COMBAT', 'Refusing the Keeper must resume Phase-2 Throne duel');
-  assert.equal(gameR4.combatFSM.foe.raidriarPhase2, true, 'the Keeper Phase-2 Helio Enrage flag must be active');
+  assert.equal(gameR4.combatFSM.foe.keeperPhase2, true, 'the Keeper Phase-2 Helio Enrage flag must be active');
 
   await slayActiveDuel(gameR4);
   await gameR4.continueAfterVictoryModal();
@@ -2706,14 +2706,14 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
     },
     {
       targetId: 'ach_lamp_out',
-      slot: { ebb: 1, godKingKillsTotal: 1 },
+      slot: { ebb: 1, keeperKillsTotal: 1 },
       event: {},
     },
     {
       targetId: 'ach_lens_breaker',
       slot: {
         ebb: 1,
-        godKingKillsTotal: 5,
+        keeperKillsTotal: 5,
         unlockedAchievements: { ach_lamp_out: { unlockedAt: 't0', points: 50 } },
       },
       event: {},

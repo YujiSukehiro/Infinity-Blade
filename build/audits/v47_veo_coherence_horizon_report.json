@@ -48,14 +48,14 @@
           "note": "clean"
         },
         {
-          "file": "God_King_Raidriar_descends_steps_ea5107bc.mp4",
+          "file": "Keeper_descends_steps_ea5107bc.mp4",
           "manualOnsetSec": 5.75,
           "detectedOnsetSec": null,
           "verdict": "false_negative",
           "note": "closed visor morphs into open mouth/face ~5.75-6.0s"
         },
         {
-          "file": "God_King_stabbing_kneeling_knight_49b64163.mp4",
+          "file": "Keeper_stabbing_kneeling_knight_49b64163.mp4",
           "manualOnsetSec": 1.4,
           "detectedOnsetSec": null,
           "verdict": "false_negative",
@@ -196,8 +196,8 @@
       "advisoryFirstIdentitySec": null
     },
     {
-      "file": "God_King_Raidriar_descends_steps_ea5107bc.mp4",
-      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/God_King_Raidriar_descends_steps_ea5107bc.mp4",
+      "file": "Keeper_descends_steps_ea5107bc.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Keeper_descends_steps_ea5107bc.mp4",
       "width": 1280,
       "height": 720,
       "fps": 24.0,
@@ -299,8 +299,8 @@
       "advisoryFirstIdentitySec": 1.5417
     },
     {
-      "file": "God_King_stabbing_kneeling_knight_49b64163.mp4",
-      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/God_King_stabbing_kneeling_knight_49b64163.mp4",
+      "file": "Keeper_stabbing_kneeling_knight_49b64163.mp4",
+      "path": "/Users/connor/.gemini/antigravity/brain/a63f99c5-a8ce-4916-9c85-ce95f328359d/scratch/raw_veo/Keeper_stabbing_kneeling_knight_49b64163.mp4",
       "width": 1280,
       "height": 720,
       "fps": 24.0,
@@ -1293,7 +1293,7 @@
       }
     },
     {
-      "sourceClip": "God_King_Raidriar_descends_steps_ea5107bc.mp4",
+      "sourceClip": "Keeper_descends_steps_ea5107bc.mp4",
       "startSec": 0.0,
       "cutSec": 4.6107,
       "segmentDurationSec": 4.6107,

@@ -2810,7 +2810,7 @@ export class HumanPlaytestBot {
           );
           if (pathBadges.length > 0) {
             let targetIdx = pathBadges.findIndex((n) =>
-              /GOD KING|LANTERN|MASSIVE CENTRAL GATE|CHALLENGE COURTYARD|MAIN COURTYARD|ATRIUM & ELEVATOR|INNER HALL/i.test(
+              /KEEPER|LANTERN|MASSIVE CENTRAL GATE|CHALLENGE COURTYARD|MAIN COURTYARD|ATRIUM & ELEVATOR|INNER HALL/i.test(
                 this._elementTextUpper(n)
               )
             );
@@ -2885,12 +2885,12 @@ export class HumanPlaytestBot {
             break;
           }
           if (this.isGamepadProfile) {
-            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_raidriar');
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'engage_keeper');
             this.cooldownSec = 0.20;
           } else {
             const engageOrb = this._q('.ib-engage-reticle');
             if (engageOrb) {
-              this.clickElement(this._parentOrSelf(engageOrb), 'engage_raidriar');
+              this.clickElement(this._parentOrSelf(engageOrb), 'engage_keeper');
               this.cooldownSec = 0.20;
             }
           }
@@ -2903,12 +2903,12 @@ export class HumanPlaytestBot {
         if (screen === UI_SCREENS.VICTORY) {
           this._roomsCleared += 1;
           if (this.isGamepadProfile) {
-            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'raidriar_victory_continue');
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'keeper_victory_continue');
             this.cooldownSec = 0.20;
           } else {
             const contBtn = this._q('[data-continue]');
             if (contBtn) {
-              this.clickElement(contBtn, 'raidriar_victory_continue');
+              this.clickElement(contBtn, 'keeper_victory_continue');
               this.cooldownSec = 0.20;
             }
           }
@@ -2942,13 +2942,13 @@ export class HumanPlaytestBot {
         }
         if (screen === UI_SCREENS.EBB_CARD) {
           if (this.isGamepadProfile) {
-            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'post_raidriar_ebb');
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'post_keeper_ebb');
             this.cooldownSec = 0.22;
             this._advanceStage(this.includeArenaModes ? '17_RETURN_TO_TITLE_SCREEN' : '21_FINAL_TELEMETRY_AUDIT');
           } else {
             const enterBtn = this._q('[data-begin-bl]');
             if (enterBtn) {
-              this.clickElement(enterBtn, 'post_raidriar_ebb');
+              this.clickElement(enterBtn, 'post_keeper_ebb');
               this.cooldownSec = 0.22;
               this._advanceStage(this.includeArenaModes ? '17_RETURN_TO_TITLE_SCREEN' : '21_FINAL_TELEMETRY_AUDIT');
             }

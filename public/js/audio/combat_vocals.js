@@ -15,13 +15,13 @@ export const COMBAT_VOCAL_EVENTS = Object.freeze({
 });
 
 export const FOE_VOCAL_ARCHETYPES = Object.freeze({
-  RAIDRIAR: "RAIDRIAR",
+  KEEPER: "KEEPER",
   DEATHLESS_KNIGHT: "DEATHLESS_KNIGHT",
   COLOSSUS_BRUTE: "COLOSSUS_BRUTE",
   FERAL_ASSASSIN: "FERAL_ASSASSIN",
   EXO_MECH: "EXO_MECH",
   MONSTER: "MONSTER",
-  GOD_KING: "RAIDRIAR",
+  KEEPER: "KEEPER",
   KNIGHT: "DEATHLESS_KNIGHT",
   BRUTE: "COLOSSUS_BRUTE",
   MECH: "EXO_MECH",
@@ -49,10 +49,10 @@ const _mkVox = (id, category, archetype, baseGain, pitchVar, priority, defaultPa
   });
 
 export const COMBAT_VOCALS_CATALOG = Object.freeze({
-  vox_taunt_raidriar_01: _mkVox("vox_taunt_raidriar_01", "taunt", "RAIDRIAR", 0.96, 0.015, 0.98, 0.10, "Eyes to the Light!"),
-  vox_taunt_raidriar_02: _mkVox("vox_taunt_raidriar_02", "taunt", "RAIDRIAR", 0.96, 0.015, 0.98, 0.10, "The flood takes you here!"),
-  vox_taunt_raidriar_03: _mkVox("vox_taunt_raidriar_03", "taunt", "RAIDRIAR", 0.95, 0.015, 0.98, 0.10, "Predictable, pilot!"),
-  vox_taunt_raidriar_04: _mkVox("vox_taunt_raidriar_04", "taunt", "RAIDRIAR", 0.98, 0.015, 0.99, 0.10, "Face Dead Reckoning!"),
+  vox_taunt_raidriar_01: _mkVox("vox_taunt_raidriar_01", "taunt", "KEEPER", 0.96, 0.015, 0.98, 0.10, "Eyes to the Light!"),
+  vox_taunt_raidriar_02: _mkVox("vox_taunt_raidriar_02", "taunt", "KEEPER", 0.96, 0.015, 0.98, 0.10, "The flood takes you here!"),
+  vox_taunt_raidriar_03: _mkVox("vox_taunt_raidriar_03", "taunt", "KEEPER", 0.95, 0.015, 0.98, 0.10, "Predictable, pilot!"),
+  vox_taunt_raidriar_04: _mkVox("vox_taunt_raidriar_04", "taunt", "KEEPER", 0.98, 0.015, 0.99, 0.10, "Face Dead Reckoning!"),
   vox_taunt_knight_01: _mkVox("vox_taunt_knight_01", "taunt", "DEATHLESS_KNIGHT", 0.94, 0.020, 0.96, 0.12, "Show me your steel!"),
   vox_taunt_knight_02: _mkVox("vox_taunt_knight_02", "taunt", "DEATHLESS_KNIGHT", 0.94, 0.020, 0.96, 0.12, "Is that all you carry, drowned one?"),
   vox_taunt_knight_03: _mkVox("vox_taunt_knight_03", "taunt", "DEATHLESS_KNIGHT", 0.95, 0.020, 0.96, 0.12, "You cannot break the Lamp Court!"),
@@ -63,9 +63,9 @@ export const COMBAT_VOCALS_CATALOG = Object.freeze({
   vox_knight_atk_01: _mkVox("vox_knight_atk_01", "foe_attack", "DEATHLESS_KNIGHT", 0.87, 0.030, 0.88, 0.14),
   vox_knight_atk_02: _mkVox("vox_knight_atk_02", "foe_attack", "DEATHLESS_KNIGHT", 0.88, 0.030, 0.88, 0.14),
   vox_knight_atk_03: _mkVox("vox_knight_atk_03", "foe_attack", "DEATHLESS_KNIGHT", 0.90, 0.030, 0.90, 0.14),
-  vox_raidriar_atk_01: _mkVox("vox_raidriar_atk_01", "foe_attack", "RAIDRIAR", 0.90, 0.025, 0.92, 0.12),
-  vox_raidriar_atk_02: _mkVox("vox_raidriar_atk_02", "foe_attack", "RAIDRIAR", 0.92, 0.025, 0.92, 0.12),
-  vox_raidriar_heavy_01: _mkVox("vox_raidriar_heavy_01", "foe_attack", "RAIDRIAR", 0.94, 0.025, 0.94, 0.12),
+  vox_raidriar_atk_01: _mkVox("vox_raidriar_atk_01", "foe_attack", "KEEPER", 0.90, 0.025, 0.92, 0.12),
+  vox_raidriar_atk_02: _mkVox("vox_raidriar_atk_02", "foe_attack", "KEEPER", 0.92, 0.025, 0.92, 0.12),
+  vox_raidriar_heavy_01: _mkVox("vox_raidriar_heavy_01", "foe_attack", "KEEPER", 0.94, 0.025, 0.94, 0.12),
   vox_brute_atk_01: _mkVox("vox_brute_atk_01", "foe_attack", "COLOSSUS_BRUTE", 0.91, 0.030, 0.91, 0.14),
   vox_brute_atk_02: _mkVox("vox_brute_atk_02", "foe_attack", "COLOSSUS_BRUTE", 0.94, 0.030, 0.93, 0.14),
   vox_brute_hit_01: _mkVox("vox_brute_hit_01", "foe_hit", "COLOSSUS_BRUTE", 0.92, 0.030, 0.92, 0.14),
@@ -81,7 +81,7 @@ export const COMBAT_VOCALS_CATALOG = Object.freeze({
   vox_mech_hit_01: _mkVox("vox_mech_hit_01", "foe_hit", "EXO_MECH", 0.92, 0.025, 0.92, 0.14),
   vox_titan_hit_01: _mkVox("vox_titan_hit_01", "foe_hit", "DEATHLESS_KNIGHT", 0.87, 0.030, 0.89, 0.14),
   vox_titan_hit_02: _mkVox("vox_titan_hit_02", "foe_hit", "DEATHLESS_KNIGHT", 0.89, 0.030, 0.89, 0.14),
-  vox_titan_hit_03: _mkVox("vox_titan_hit_03", "foe_hit", "RAIDRIAR", 0.90, 0.030, 0.90, 0.12),
+  vox_titan_hit_03: _mkVox("vox_titan_hit_03", "foe_hit", "KEEPER", 0.90, 0.030, 0.90, 0.12),
   vox_titan_stagger_01: _mkVox("vox_titan_stagger_01", "foe_stagger", "DEATHLESS_KNIGHT", 0.94, 0.030, 0.94, 0.12),
   vox_knight_stagger_01: _mkVox("vox_knight_stagger_01", "foe_stagger", "DEATHLESS_KNIGHT", 0.93, 0.030, 0.94, 0.12),
 
@@ -116,7 +116,7 @@ export function resolveFoeVocalArchetype({ foeId = null, rigClass = null, name =
   const tid = String(foeId || "").trim().toLowerCase();
   const rig = String(rigClass || "").trim().toUpperCase();
   const nm = String(name || "").trim().toLowerCase();
-  if (tid === "titan_07" || nm.includes("raidriar") || nm.includes("god king")) return FOE_VOCAL_ARCHETYPES.RAIDRIAR;
+  if (tid === "titan_07" || nm.includes("keeper")) return FOE_VOCAL_ARCHETYPES.KEEPER;
   if (MECH_FOE_IDS.has(tid) || rig === "RIG_E_MECH" || /\b(mech|golem|automaton)\b/.test(nm)) return FOE_VOCAL_ARCHETYPES.EXO_MECH;
   if (ASSASSIN_FOE_IDS.has(tid) || rig === "RIG_C_DUAL" || /(kuero|lizardman|sorok|archer|queen|assassin|jester|rogue)/.test(nm)) {
     return FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN;
@@ -127,7 +127,7 @@ export function resolveFoeVocalArchetype({ foeId = null, rigClass = null, name =
 }
 
 export const ARCHETYPE_CUE_POOLS = Object.freeze({
-  [FOE_VOCAL_ARCHETYPES.RAIDRIAR]: Object.freeze({
+  [FOE_VOCAL_ARCHETYPES.KEEPER]: Object.freeze({
     taunt: ["vox_taunt_raidriar_01", "vox_taunt_raidriar_02", "vox_taunt_raidriar_03", "vox_taunt_raidriar_04"],
     attack: ["vox_raidriar_atk_01", "vox_raidriar_atk_02", "vox_knight_atk_02"],
     heavyAttack: ["vox_raidriar_heavy_01", "vox_raidriar_atk_02", "vox_raidriar_atk_01"],

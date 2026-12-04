@@ -2265,7 +2265,7 @@
         "features": [
           "white_marble_floor",
           "monolithic_knight_statues",
-          "crimson_gold_raidriar_banners",
+          "crimson_gold_keeper_banners",
           "grand_dais_steps"
         ]
       },
@@ -2526,7 +2526,7 @@
         "baseLevelBL1": 50,
         "midFightChoiceThresholdHP": 0.33,
         "diegeticChoices": {
-          "joinGodKing": {
+          "joinKeeper": {
             "id": "CHOICE_TEND_LIGHT",
             "worldAnchor": [
               0,
@@ -3907,7 +3907,7 @@
         "features": [
           "white_titanium_lab_bulkheads",
           "glowing_clone_stasis_pods",
-          "open_empty_raidriar_pod",
+          "open_empty_keeper_pod",
           "central_planetary_holo_emitter",
           "earth_and_shattered_moon_hologram"
         ]

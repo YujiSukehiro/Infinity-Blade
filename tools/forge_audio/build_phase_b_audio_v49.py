@@ -113,7 +113,7 @@ SHING = "Knight_raising_greatsword_078f4f91.mp4"
 SWORDS = "Broadsword_swings_and_sword_parries_ad449f3a.mp4"
 DROP = "Knight_drops_sword_on_floor_827986b3.mp4"
 GUARDS = "Two_armored_knights_bracing_guards_ed1ecae7.mp4"
-IMPALE = "God_King_stabbing_kneeling_knight_49b64163.mp4"
+IMPALE = "Keeper_stabbing_kneeling_knight_49b64163.mp4"
 CATHEDRAL = "Knights_fighting_in_dark_cathedral_9117a66d.mp4"
 SPELLS = "Creating_sound_effects_for_sword_6bb3cdf4.mp4"
 VOW_TAKE = "Knight_vowing_revenge_before_for__37520119.mp4"
@@ -201,7 +201,7 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("throne_sovereign_shift", 0.350, "sovereign_step", 0.72, "onset"),
             ("thunder_flash_1", 1.670, "thunder_crack", 0.82, "peak"),
             ("hero_defiant_draw_jcut", 10.190, "sword_draw_shing", 0.88, "onset"),
-            ("raidriar_dais_step_jcut", 14.070, "boots_step_pair", 0.82, "onset"),
+            ("keeper_dais_step_jcut", 14.070, "boots_step_pair", 0.82, "onset"),
             ("thunder_flash_2", 15.937, "thunder_crack", 0.85, "peak"),
             ("infinity_blade_qip_ignite", 16.117, "qip_surge_charge", 0.78, "peak"),
             ("pre_duel_guard_jcut", 20.250, "sword_raise_shift", 0.75, "onset"),
@@ -220,7 +220,7 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
         "flashThunderPairs": [(6.749, 6.879)],
         "foley": [
             ("reborn_dais_steps", 0.200, "boots_step_pair", 0.78, "onset"),
-            ("raidriar_turn_jcut", 4.360, "sovereign_step", 0.76, "onset"),
+            ("keeper_turn_jcut", 4.360, "sovereign_step", 0.76, "onset"),
             ("thunder_flash_reborn", 6.879, "thunder_crack", 0.82, "peak"),
             ("duel_ready_shing_jcut", 12.350, "sword_draw_shing", 0.82, "onset"),
         ],
@@ -240,7 +240,7 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("qip_impale_stab", 1.265, "impale_stab", 0.92, "peak"),
             ("qip_impale_shockwave", 1.288, "qip_burst_discharge", 0.85, "peak"),
             ("hero_kneel_collapse", 1.820, "body_collapse_thud", 0.80, "peak"),
-            ("raidriar_step_over_jcut", 2.090, "sovereign_step", 0.74, "onset"),
+            ("keeper_step_over_jcut", 2.090, "sovereign_step", 0.74, "onset"),
             ("cycle_thunder_tail", 10.250, "thunder_rumble", 0.60, "onset"),
         ],
     },
@@ -258,7 +258,7 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("shield_bash_disarm", 0.100, "shield_bash_crush", 0.92, "peak"),
             ("disarmed_sword_tumble", 0.520, "sword_drop_clatter", 0.88, "onset"),
             ("disarmed_sword_skitter", 1.160, "sword_spin_skitter", 0.90, "peak"),
-            ("raidriar_offer_step_jcut", 1.790, "sovereign_step", 0.74, "onset"),
+            ("keeper_offer_step_jcut", 1.790, "sovereign_step", 0.74, "onset"),
             ("fallen_blade_glint_hum", 9.350, "qip_surge_charge", 0.52, "onset"),
         ],
     },
@@ -295,7 +295,7 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
             ("reclaim_blade_spark", 0.390, "steel_parry_ring", 0.88, "peak"),
             ("reclaim_blade_shing", 0.560, "sword_draw_shing", 0.92, "onset"),
             ("defiance_plant_jcut", 1.090, "armor_brace_kneel", 0.74, "onset"),
-            ("raidriar_wrath_guard_jcut", 4.930, "sword_raise_shift", 0.80, "onset"),
+            ("keeper_wrath_guard_jcut", 4.930, "sword_raise_shift", 0.80, "onset"),
             ("thunder_flash_phase2", 5.936, "thunder_crack", 0.86, "peak"),
             ("phase2_qip_eruption", 5.945, "qip_burst_discharge", 0.82, "peak"),
             ("phase2_shockwave", 6.014, "cathedral_shock", 0.80, "peak"),
@@ -314,8 +314,8 @@ PHASE_B_SCENES: Dict[str, Dict[str, Any]] = {
         "flashThunderPairs": [],
         "foley": [
             ("lens_plunge_whoosh", 0.550, "slash_whoosh", 0.78, "onset"),
-            ("raidriar_impale_hit", 1.595, "impale_stab", 0.92, "peak"),
-            ("raidriar_qip_shockwave", 1.624, "qip_burst_discharge", 0.88, "peak"),
+            ("keeper_impale_hit", 1.595, "impale_stab", 0.92, "peak"),
+            ("keeper_qip_shockwave", 1.624, "qip_burst_discharge", 0.88, "peak"),
             ("dying_king_brace_jcut", 2.690, "armor_brace_kneel", 0.72, "onset"),
             ("pedestal_walk_jcut", 9.560, "boots_step_pair", 0.80, "onset"),
             ("console_blade_slot", 9.820, "hilt_lock", 0.90, "peak"),
@@ -752,10 +752,10 @@ def step_vo(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
         scratch = Path(td)
 
         # 1a. Distinct fierce armored-knight taunt for `vo_06_wrecker_bark_no_name` ("No name, no debt!")
-        # Raw Veo acted take `Armored_knight_confronts_God_King_faef3b0d.mp4` [4.98..7.72s] (unused across all 33 VO).
+        # Raw Veo acted take `Armored_knight_confronts_Keeper_faef3b0d.mp4` [4.98..7.72s] (unused across all 33 VO).
         # Target input length 120,614 samples (2.7350s) -> AAC decoded duration ~2.758s (within 2.76s +/- 0.03s
         # AND padSec = 2.76 - pcmDur in [-0.06, 0.75] so dialogue_pangean.js requires zero edits).
-        src_faef = decode_media_to_stereo_44k(VEO_DIR / "Armored_knight_confronts_God_King_faef3b0d.mp4", scratch_dir=scratch)
+        src_faef = decode_media_to_stereo_44k(VEO_DIR / "Armored_knight_confronts_Keeper_faef3b0d.mp4", scratch_dir=scratch)
         raw_06 = extract_valley_snapped_window(src_faef, 4.97, 7.73, sr=SR, snap_ms=15.0, fade_in_ms=12.0, fade_out_ms=28.0, hp_hz=45.0)
         tilted_06 = apply_linear_warmth_tilt(raw_06, low_boost_db=2.2, low_cutoff_hz=360.0, hi_cut_db=-2.0, hi_cutoff_hz=2200.0)
         sized_06 = fit_exact_samples(tilted_06, int(round(2.7560 * SR)))
@@ -797,7 +797,7 @@ def step_vo(cp: Dict[str, Any], force: bool) -> Dict[str, Any]:
         details = {
             "vo_06_wrecker_bark_no_name": {
                 **res_06,
-                "source": "Armored_knight_confronts_God_King_faef3b0d.mp4 [4.98..7.72s]",
+                "source": "Armored_knight_confronts_Keeper_faef3b0d.mp4 [4.98..7.72s]",
                 "declaredDurationSec": 2.76,
                 "md5": md5_06,
                 "vo19Md5": md5_19,

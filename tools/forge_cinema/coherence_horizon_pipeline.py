@@ -59,9 +59,9 @@ WEAPON_SPIKE_TILE_RATIO = 8.5
 # Manual labels from 0.5s contact strips reviewed by poc-verifier BEFORE this detector revision.
 # onsetSec=None means no visible drift; "uncertain" clips are excluded from agreement scoring.
 MANUAL_REVIEW_LABELS: dict[str, dict[str, Any]] = {
-    "God_King_stabbing_kneeling_knight_49b64163.mp4": {"onsetSec": 1.4, "note": "scene jumps between ~1.0s and ~1.5s; later gore morph ~6.5s"},
+    "Keeper_stabbing_kneeling_knight_49b64163.mp4": {"onsetSec": 1.4, "note": "scene jumps between ~1.0s and ~1.5s; later gore morph ~6.5s"},
     "Knight_confronting_king_in_thron__54970348.mp4": {"onsetSec": 4.9, "note": "camera/actor jump between 4.5s and 5.0s"},
-    "God_King_Raidriar_descends_steps_ea5107bc.mp4": {"onsetSec": 5.75, "note": "closed visor morphs into open mouth/face ~5.75-6.0s"},
+    "Keeper_descends_steps_ea5107bc.mp4": {"onsetSec": 5.75, "note": "closed visor morphs into open mouth/face ~5.75-6.0s"},
     "Knight_confronts_king_on_throne_1a1e9325.mp4": {"onsetSec": None, "uncertain": True, "note": "fast sword motion ~1.5s; teleport not confirmed in strip"},
     "Knights_fighting_in_dark_cathedral_9117a66d.mp4": {"onsetSec": None, "uncertain": True, "note": "reported blade slap not visible at 0.5s sampling"},
     "Knight_makes_vow_with_sword_68d1044d.mp4": {"onsetSec": None, "uncertain": True, "note": "wide->close push-in 2.0-3.0s, cut vs dolly unclear"},
@@ -1014,12 +1014,12 @@ CANONICAL_VEO31_MASTER_PROVENANCE: list[dict[str, Any]] = [
 ]
 
 V1_COHORT_FILES = {
-    "God_King_stabbing_kneeling_knight_49b64163.mp4",
+    "Keeper_stabbing_kneeling_knight_49b64163.mp4",
     "Knight_confronting_king_in_thron__54970348.mp4",
     "Knight_makes_vow_with_sword_68d1044d.mp4",
     "Knight_confronts_king_on_throne_1a1e9325.mp4",
     "Knights_fighting_in_dark_cathedral_9117a66d.mp4",
-    "God_King_Raidriar_descends_steps_ea5107bc.mp4",
+    "Keeper_descends_steps_ea5107bc.mp4",
     "Wounded_knight_in_armor_kneeling_96741077.mp4",
 }
 
@@ -1075,7 +1075,7 @@ def run_empirical_study(
                 "Shingle Reeve steps down cathedral stairs raising blackened greatsword into guard opposite silver knight",
             ),
             (
-                "God_King_Raidriar_descends_steps_ea5107bc.mp4",
+                "Keeper_descends_steps_ea5107bc.mp4",
                 "SCENE_01B_BOARDING",
                 0,
                 180.0,

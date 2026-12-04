@@ -6,7 +6,7 @@ v47 Neural Concept, Veo 3.1 Ingredient & Orthographic Studio Turnaround Generato
 Uses locally cached `black-forest-labs/FLUX.2-klein-base-4B`, `black-forest-labs/FLUX.2-klein-4B`,
 and `ZhengPeng7/BiRefNet` (100% offline from `~/.cache/huggingface/hub` on Apple Metal MPS) to:
   1. Generate 6 photorealistic 16:9 *Elden Ring × Demon's Souls Remake* reference Ingredient PNGs
-     (`ref_wren.png`, `ref_hero.png`, `ref_raidriar.png`, `ref_dark_knight.png`,
+     (`ref_wren.png`, `ref_hero.png`, `ref_keeper.png`, `ref_dark_knight.png`,
       `ref_throne_room.png`, `ref_river_bridge.png`) and stage copies directly into
      `/Users/connor/.gemini/antigravity/brain/873ab0f2-b11a-4a22-a6f7-42e89e9b0f73/browser_sandbox/uploads/`.
   2. Generate isolated neutral-studio orthographic front/back/relief turnaround plates (`1024x1024`)
@@ -78,7 +78,7 @@ INGREDIENT_SPECS: List[Dict] = [
         ),
     },
     {
-        "filename": "ref_raidriar.png",
+        "filename": "ref_keeper.png",
         "seed": 4703,
         "prompt": (
             "Cinematic 16:9 photorealistic dark fantasy film still in the style of Demon's Souls PS5 Remake "

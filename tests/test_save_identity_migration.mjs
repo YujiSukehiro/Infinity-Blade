@@ -85,9 +85,9 @@ test('3. A schema-2 save from before the rename loads through SaveSystem with it
   assert.equal(slot.mode, 'OriginalGame');
   assert.equal(slot.ebb, 4);
   assert.equal(slot.completedEbbsCount, 3);
-  assert.equal(slot.defeatedGodKing, true);
-  assert.equal(slot.godKingKills, 3);
-  assert.equal(slot.godKingKillsTotal, 5);
+  assert.equal(slot.defeatedKeeper, true);
+  assert.equal(slot.keeperKills, 3);
+  assert.equal(slot.keeperKillsTotal, 5);
   assert.equal(slot.infinityBladeStoreUnlocked, true);
   assert.equal(slot.obeliskUnlocked, true);
   assert.deepEqual(slot.soulCellsCleared, { kuero: true, gortoel: false, ealoseum: true });
@@ -109,6 +109,6 @@ test('4. Legacy career stats and exported backups translate value-by-value', () 
   const imported = saves.importSlotJSON(2, JSON.stringify({ format: 'IB1_2010_SAVE_V2', slot: JSON.parse(OLD_SLOT_JSON) })); // LEGACY-KEEP
   assert.equal(imported.ok, true);
   assert.equal(imported.slot.ebb, 4);
-  assert.equal(imported.slot.godKingKills, 3);
+  assert.equal(imported.slot.keeperKills, 3);
   assert.equal(imported.slot.obeliskUnlocked, true);
 });

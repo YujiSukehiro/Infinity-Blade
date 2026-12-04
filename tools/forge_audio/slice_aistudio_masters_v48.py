@@ -131,8 +131,8 @@ MASTER_SPECS: List[Dict[str, Any]] = [
         ],
     },
     {
-        "masterFile": "raidriar_prologue_3lines_master.wav",
-        "speaker": "RAIDRIAR",
+        "masterFile": "keeper_prologue_3lines_master.wav",
+        "speaker": "KEEPER",
         "segments": [
             {
                 "id": "intro_1c",
@@ -251,8 +251,8 @@ MASTER_SPECS: List[Dict[str, Any]] = [
         ],
     },
     {
-        "masterFile": "raidriar_campaign_part1_master.wav",
-        "speaker": "RAIDRIAR",
+        "masterFile": "keeper_campaign_part1_master.wav",
+        "speaker": "KEEPER",
         "segments": [
             {
                 "id": "vo_02_reeve_sea_collects",
@@ -311,8 +311,8 @@ MASTER_SPECS: List[Dict[str, Any]] = [
         ],
     },
     {
-        "masterFile": "raidriar_campaign_part2_master.wav",
-        "speaker": "RAIDRIAR",
+        "masterFile": "keeper_campaign_part2_master.wav",
+        "speaker": "KEEPER",
         "segments": [
             {
                 "id": "vo_15_keeper_false_light_true_light",

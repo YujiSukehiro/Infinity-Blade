@@ -31,7 +31,7 @@
     "medianChamberHoldDriftMeters": 0.0358,
     "maxChamberHoldDriftMeters": 0.0542,
     "maxSlashThoracicYawSpanDeg": 150.07,
-    "raidriarSignatureTorsionDeg": 309.41,
+    "keeperSignatureTorsionDeg": 309.41,
     "minDodgeLateralBurstMeters": 0.48,
     "minDodgeChestLateralMeters": 0.523,
     "worstDodgeHipCrouchMeters": -0.26,

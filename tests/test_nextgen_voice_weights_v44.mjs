@@ -33,7 +33,7 @@ test("1. Next-Gen v44 pipeline metadata, 9 curated actor voice directories, and 
   const requiredRoleDirs = [
     "hero",
     "father",
-    "raidriar",
+    "keeper",
     "worker",
     "ealoseum",
     "kuero",
@@ -66,7 +66,7 @@ test("1. Next-Gen v44 pipeline metadata, 9 curated actor voice directories, and 
   }
 
   const prof = resolveCharacterVocalProfile({ foeId: "titan_07" });
-  assert.equal(prof.archetype, "RAIDRIAR");
+  assert.equal(prof.archetype, "KEEPER");
   assert.ok(getCombatVocalPreloadCueIds({ foeId: "titan_07" }).includes("vox_taunt_raidriar_03"));
 });
 

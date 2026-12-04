@@ -479,7 +479,7 @@ def linear_luma(rgb_lin: np.ndarray) -> np.ndarray:
 
 
 CANONICAL_ARMOR_PROFILES: dict[str, dict[str, Any]] = {
-    "raidriar": {
+    "keeper": {
         "metal_chroma": (0.94, 0.96, 1.04),  # Gunmetal-platinum w/ subtle brushed pale-gold warmth
         "target_p55_luma": 0.135,
         "target_p90_luma": 0.420,

@@ -556,11 +556,11 @@ test('Scratch chip hit, Multi-Parry chain, Giant 1st & 2nd Weapon Disarm, Clash 
 test('the Keeper 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N XP Split & Arena Wrecker PvP', () => {
   // 1) the Keeper Lv 100+ 100% Magic & Elemental Immunity
   assert.equal(
-    computeFoeElementMultiplier('fire', { isRaidriar: true, level: 100 }),
+    computeFoeElementMultiplier('fire', { isKeeper: true, level: 100 }),
     0.0
   );
   assert.equal(
-    computeFoeElementMultiplier('fire', { isRaidriar: true, level: 50 }),
+    computeFoeElementMultiplier('fire', { isKeeper: true, level: 50 }),
     1.0
   );
 
@@ -581,8 +581,8 @@ test('the Keeper 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N
     foeSpec: {
       id: 'titan_07',
       name: 'the Keeper',
-      isRaidriar: true,
-      isFirstRaidriarKillRun: true,
+      isKeeper: true,
+      isFirstKeeperKillRun: true,
       level: 50,
       maxHP: 600,
       slashDamage: 120,
@@ -598,7 +598,7 @@ test('the Keeper 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N
 
   // Tap Fallen Sword to refuse servitude & enter Phase 2!
   assert.equal(bossFsm.chooseBreakTheLens(), true);
-  assert.equal(bossFsm.foe.raidriarPhase2, true);
+  assert.equal(bossFsm.foe.keeperPhase2, true);
 
   // Deal finishing blow -> enters `1.75s` `FINISHING BONUS!` at `0.35x` speed!
   bossFsm._enterBreakWindow('PARRY_BREAK', 3.0, 5);
@@ -639,7 +639,7 @@ test('the Keeper 33% Throne Choice & Lv100+ Immunity, 1.75s Finishing Bonus, 1/N
   assert.equal(bossFsm.player.hp, 60 * 36);
 
   // 4) Update 1.3 Human-Controlled Wrecker PvP Controller (`ArenaFoeController`)
-  const pvpFoe = new ArenaFoeController(6, () => 0.5); // Tier 6: The God King (6 pips)
+  const pvpFoe = new ArenaFoeController(6, () => 0.5); // Tier 6: The Keeper (6 pips)
   assert.equal(pvpFoe.maxPips, 6);
   pvpFoe.setSlider(0.90); // Heavy Chop setting
   const chopSwing = pvpFoe.commandSwipeAttack(DIR.D);
@@ -854,13 +854,13 @@ test('Cycle 01 Human-Speed Floors across all 16 ATTACK_CHAINS × 28 Wreckers, <=
           maxHP: 1000,
           slashDamage: 100,
           speedScalar: foe.combatProfile?.baseSpeedScalar ?? 1.25,
-          isRaidriar: foe.id === 'titan_07',
+          isKeeper: foe.id === 'titan_07',
           parriesRequiredToBreak: 2,
         },
       });
       fsm.engageCombat(true);
       fsm.foe.hp = 200; // <= 35% HP Enraged!
-      if (foe.id === 'titan_07') fsm.foe.raidriarPhase2 = true;
+      if (foe.id === 'titan_07') fsm.foe.keeperPhase2 = true;
 
       fsm.startFoeChain(chain);
       if (fsm.state === DUEL_STATES.FOE_STEPBACK) {
@@ -2052,7 +2052,7 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
     ]) {
       const stats = computeEnemyStats(foe, {
         ebb: bl,
-        godKingKills: bl >= 50 ? 10 : Math.max(0, Math.floor(Math.abs(bl) / 3)),
+        keeperKills: bl >= 50 ? 10 : Math.max(0, Math.floor(Math.abs(bl) / 3)),
         ngPlusCycle: ngPlus,
         seed: 77,
       });
@@ -2070,14 +2070,14 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
             maxHP: stats.maxHp,
             slashDamage: stats.slashDmg,
             speedScalar: stats.speedScalar,
-            isRaidriar: foe.id === 'titan_07',
+            isKeeper: foe.id === 'titan_07',
             parriesRequiredToBreak: stats.parriesRequired,
           },
         });
         fsm.engageCombat(true);
         // Stress worst-case speed stacking: <35% HP Enrage + the Keeper Phase 2!
         fsm.foe.hp = Math.max(1, Math.floor(fsm.foe.maxHP * 0.25));
-        if (foe.id === 'titan_07') fsm.foe.raidriarPhase2 = true;
+        if (foe.id === 'titan_07') fsm.foe.keeperPhase2 = true;
 
         fsm.startFoeChain(chain);
         while (fsm.state === DUEL_STATES.FOE_STEPBACK) {
@@ -2982,7 +2982,7 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
   fsm.foe.immunities = [];
   fsm.foe.weaknesses = [];
   fsm.foe.innateElement = null;
-  fsm.foe.isRaidriar = false;
+  fsm.foe.isKeeper = false;
   fsm.foe.immuneToAllElements = false;
 
   // (A) FIRE (Tier 4 = 520 * 1.20 = 624 instant elemental burst, 0 DoT)
@@ -3087,8 +3087,8 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
   assert.equal(shieldRatios.at(-1), 1.0, 'Shield spell must restore visual shield battle-damage ratio to 1.0');
   game.advanceTime(0.95);
 
-  // (I) RAIDRIAR LV 100+ MAGIC IMMUNITY DEFLECTION (`0` dmg, `0` DoTs, `0` chill, `0` Shock stun, `'IMMUNE!'` callout!)
-  fsm.foe.isRaidriar = true;
+  // (I) KEEPER LV 100+ MAGIC IMMUNITY DEFLECTION (`0` dmg, `0` DoTs, `0` chill, `0` Shock stun, `'IMMUNE!'` callout!)
+  fsm.foe.isKeeper = true;
   fsm.foe.level = 100;
   fsm.chillRemainingSec = 0;
   fsm.activeDots = [];
@@ -3099,9 +3099,9 @@ test('Cycle 14 All-8-Spells Noisy Human-Jitter (±22°, Uneven Speed, 0.44s Lift
   for (const offensiveSpell of ['fire', 'ice', 'shock', 'poison', 'light', 'dark']) {
     callouts.length = 0;
     subAlerts.length = 0;
-    const raidriarHPBefore = fsm.foe.hp;
+    const keeperHPBefore = fsm.foe.hp;
     drawNoisySpellInCombat(offensiveSpell, 1);
-    assert.equal(fsm.foe.hp, raidriarHPBefore, `the Keeper Lv 100+ must take 0 damage from ${offensiveSpell}`);
+    assert.equal(fsm.foe.hp, keeperHPBefore, `the Keeper Lv 100+ must take 0 damage from ${offensiveSpell}`);
     assert.equal(fsm.activeDots.length, 0, `the Keeper Lv 100+ must ignore DoTs from ${offensiveSpell}`);
     assert.equal(fsm.chillRemainingSec, 0, `the Keeper Lv 100+ must ignore chill from ${offensiveSpell}`);
     assert.equal(fsm.getSnapshot().foeShockStunned, false, `the Keeper Lv 100+ must ignore Shock stun`);
@@ -3587,7 +3587,7 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
     BOSS_ENRAGE_AURA_PALETTES.RAGE_CRIMSON
   );
   assert.equal(
-    resolveBossEnrageAuraState({ id: 'titan_07', isRaidriar: true, raidriarPhase2: true, hp: 320, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
+    resolveBossEnrageAuraState({ id: 'titan_07', isKeeper: true, keeperPhase2: true, hp: 320, maxHP: 1000 }, DUEL_STATES.NEUTRAL_STANDOFF).palette,
     BOSS_ENRAGE_AURA_PALETTES.HELIO_AEGIS
   );
   assert.equal(
@@ -3599,7 +3599,7 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
     BOSS_ENRAGE_AURA_PALETTES.VOID_VIOLET
   );
   assert.equal(
-    resolveBossEnrageAuraState({ id: 'titan_07', isRaidriar: true, raidriarPhase2: true, hp: 300, maxHP: 1000 }, DUEL_STATES.FINISHING_BONUS_PHASE).intensity,
+    resolveBossEnrageAuraState({ id: 'titan_07', isKeeper: true, keeperPhase2: true, hp: 300, maxHP: 1000 }, DUEL_STATES.FINISHING_BONUS_PHASE).intensity,
     0.0
   );
 
@@ -3646,7 +3646,7 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
 
   // (a) Standard Wrecker >= 35% HP -> `0.0` -> drops `< 35%` HP -> `'RAGE_CRIMSON'`!
   fsm.foe.id = 'titan_09';
-  fsm.foe.isRaidriar = false;
+  fsm.foe.isKeeper = false;
   fsm.foe.hp = 500;
   game.stepFrame(FIXED_DT);
   assert.equal(auraCalls.at(-1)?.intensity, 0.0);
@@ -3672,8 +3672,8 @@ test('Cycle 17 Live Boss <35% Rage / Phase-2 3D Enrage Auras (`setBossEnrageAura
 
   // (d) `titan_07` the Keeper Phase 2 -> `'HELIO_AEGIS'`!
   fsm.foe.id = 'titan_07';
-  fsm.foe.isRaidriar = true;
-  fsm.foe.raidriarPhase2 = true;
+  fsm.foe.isKeeper = true;
+  fsm.foe.keeperPhase2 = true;
   fsm.foe.hp = 300;
   game.stepFrame(FIXED_DT);
   assert.equal(auraCalls.at(-1)?.palette, 'HELIO_AEGIS');
@@ -6560,7 +6560,7 @@ test('Cycle 27 1,000-Step Seeded Multi-Device Adversarial / Boundary-Frame Chaos
     slot.gold = 250_000;
     slot.unspentSkillPoints = 8;
     slot.potions = { small: 2, full: 3 };
-    slot.isFirstRaidriarKillRun = true;
+    slot.isFirstKeeperKillRun = true;
     game.saveSystem.saveSlot(sIdx, slot);
   }
   game.activeSlotIndex = 0;
@@ -6842,9 +6842,9 @@ test('Cycle 27 1,000-Step Seeded Multi-Device Adversarial / Boundary-Frame Chaos
     } else if (stepIdx === 480 || stepIdx === 780) {
       // Boundary Gate 4: `MID_FIGHT_DISARM_CHOICE` (`KEEPER_LENS_CHOICE` on `NODE_11` at `0.00005s` boundary)
       await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
-      game.combatFSM.foe.isRaidriar = true;
-      game.combatFSM.foe.isFirstRaidriarKillRun = true;
-      game.combatFSM.foe.raidriarChoiceTriggered = false;
+      game.combatFSM.foe.isKeeper = true;
+      game.combatFSM.foe.isFirstKeeperKillRun = true;
+      game.combatFSM.foe.keeperChoiceTriggered = false;
       game.combatFSM.foe.maxHP = 1000;
       game.combatFSM.foe.hp = 335;
       game.combatFSM._enterBreakWindow('PARRY_BREAK', 1.5, 4);

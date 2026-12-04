@@ -46,8 +46,8 @@
       ]
     },
     {
-      "masterFile": "raidriar_prologue_3lines_master.wav",
-      "speaker": "RAIDRIAR",
+      "masterFile": "keeper_prologue_3lines_master.wav",
+      "speaker": "KEEPER",
       "sourceSampleRateHz": 24000,
       "durationSec": 14.51,
       "segmentCount": 3,
@@ -120,8 +120,8 @@
       ]
     },
     {
-      "masterFile": "raidriar_campaign_part1_master.wav",
-      "speaker": "RAIDRIAR",
+      "masterFile": "keeper_campaign_part1_master.wav",
+      "speaker": "KEEPER",
       "sourceSampleRateHz": 24000,
       "durationSec": 45.99,
       "segmentCount": 6,
@@ -157,8 +157,8 @@
       ]
     },
     {
-      "masterFile": "raidriar_campaign_part2_master.wav",
-      "speaker": "RAIDRIAR",
+      "masterFile": "keeper_campaign_part2_master.wav",
+      "speaker": "KEEPER",
       "sourceSampleRateHz": 24000,
       "durationSec": 41.98,
       "segmentCount": 10,
@@ -319,7 +319,7 @@
       "activeRmsDbfs": -18.8,
       "overallRmsDbfs": -20.32,
       "sizeBytes": 1001116,
-      "sourceMaster": "raidriar_prologue_3lines_master.wav",
+      "sourceMaster": "keeper_prologue_3lines_master.wav",
       "transcript": "Pathetic mortal. Shingle Reeve \u2014 break him!"
     },
     {
@@ -329,7 +329,7 @@
       "activeRmsDbfs": -20.05,
       "overallRmsDbfs": -21.21,
       "sizeBytes": 656252,
-      "sourceMaster": "raidriar_prologue_3lines_master.wav",
+      "sourceMaster": "keeper_prologue_3lines_master.wav",
       "transcript": "Wreck-taker! Over the rail!"
     },
     {
@@ -339,7 +339,7 @@
       "activeRmsDbfs": -19.46,
       "overallRmsDbfs": -20.44,
       "sizeBytes": 541592,
-      "sourceMaster": "raidriar_prologue_3lines_master.wav",
+      "sourceMaster": "keeper_prologue_3lines_master.wav",
       "transcript": "The sea collects its debt."
     },
     {
@@ -472,7 +472,7 @@
       "activeRmsDbfs": -15.78,
       "overallRmsDbfs": -16.66,
       "lineId": "vo_02_reeve_sea_collects",
-      "sourceMaster": "raidriar_campaign_part1_master.wav",
+      "sourceMaster": "keeper_campaign_part1_master.wav",
       "transcript": "Wreck-taker. The sea collects its debt."
     },
     {
@@ -483,7 +483,7 @@
       "activeRmsDbfs": -15.67,
       "overallRmsDbfs": -16.29,
       "lineId": "vo_08_keeper_youre_early",
-      "sourceMaster": "raidriar_campaign_part1_master.wav",
+      "sourceMaster": "keeper_campaign_part1_master.wav",
       "transcript": "Come in, drowned one. Have you counted right? You're early. The sea usually takes longer to send the bill."
     },
     {
@@ -494,7 +494,7 @@
       "activeRmsDbfs": -15.06,
       "overallRmsDbfs": -15.98,
       "lineId": "vo_10_keeper_choose_where",
-      "sourceMaster": "raidriar_campaign_part1_master.wav",
+      "sourceMaster": "keeper_campaign_part1_master.wav",
       "transcript": "The sea was always going to have them. I only choose where. Eyes to the light!"
     },
     {
@@ -505,7 +505,7 @@
       "activeRmsDbfs": -16.16,
       "overallRmsDbfs": -16.85,
       "lineId": "vo_12_keeper_light_isnt",
-      "sourceMaster": "raidriar_campaign_part1_master.wav",
+      "sourceMaster": "keeper_campaign_part1_master.wav",
       "transcript": "Marl's dead. The Light isn't. What did you think you were killing? A keeper. There is always another keeper."
     },
     {
@@ -516,7 +516,7 @@
       "activeRmsDbfs": -15.19,
       "overallRmsDbfs": -15.78,
       "lineId": "vo_13_keeper_not_one_ship",
-      "sourceMaster": "raidriar_campaign_part1_master.wav",
+      "sourceMaster": "keeper_campaign_part1_master.wav",
       "transcript": "Not one ship I didn't weep for. Not one I'd give back. Down you go — the ebb will hand you up again."
     },
     {
@@ -527,7 +527,7 @@
       "activeRmsDbfs": -15.09,
       "overallRmsDbfs": -16.99,
       "lineId": "vo_14_keeper_want_trimming",
-      "sourceMaster": "raidriar_campaign_part1_master.wav",
+      "sourceMaster": "keeper_campaign_part1_master.wav",
       "transcript": "Wait! You have proven your worth. Join me \u2014 serve at my side!"
     },
     {
@@ -538,7 +538,7 @@
       "activeRmsDbfs": -15.74,
       "overallRmsDbfs": -16.72,
       "lineId": "vo_15_keeper_false_light_true_light",
-      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "sourceMaster": "keeper_campaign_part2_master.wav",
       "transcript": "False light, true light: light. Lift the crown. There — a ship is already altering course toward you. Count them as they come, Keeper. You won't need the names any more."
     },
     {
@@ -549,7 +549,7 @@
       "activeRmsDbfs": -16.1,
       "overallRmsDbfs": -16.8,
       "lineId": "vo_17_keeper_hands_off_light",
-      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "sourceMaster": "keeper_campaign_part2_master.wav",
       "transcript": "Hands off the Light! Back to the sea, drowned one!"
     },
     {
@@ -560,7 +560,7 @@
       "activeRmsDbfs": -16.19,
       "overallRmsDbfs": -17.56,
       "lineId": "vo_18_keeper_look_down",
-      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "sourceMaster": "keeper_campaign_part2_master.wav",
       "transcript": "Break the lens... the Light does not sink. Look down, drowned one. Look below."
     }
   ],
@@ -573,7 +573,7 @@
       "activeRmsDbfs": -15.42,
       "overallRmsDbfs": -15.86,
       "cueId": "vox_taunt_raidriar_01",
-      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "sourceMaster": "keeper_campaign_part2_master.wav",
       "transcript": "Eyes to the Light!"
     },
     {
@@ -584,7 +584,7 @@
       "activeRmsDbfs": -16.26,
       "overallRmsDbfs": -16.38,
       "cueId": "vox_taunt_raidriar_02",
-      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "sourceMaster": "keeper_campaign_part2_master.wav",
       "transcript": "The flood takes you here!"
     },
     {
@@ -595,7 +595,7 @@
       "activeRmsDbfs": -16.01,
       "overallRmsDbfs": -16.8,
       "cueId": "vox_taunt_raidriar_03",
-      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "sourceMaster": "keeper_campaign_part2_master.wav",
       "transcript": "Predictable, pilot!"
     },
     {
@@ -606,7 +606,7 @@
       "activeRmsDbfs": -16.12,
       "overallRmsDbfs": -16.38,
       "cueId": "vox_taunt_raidriar_04",
-      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "sourceMaster": "keeper_campaign_part2_master.wav",
       "transcript": "Face the Infinity Blade!"
     },
     {
@@ -617,7 +617,7 @@
       "activeRmsDbfs": -15.8,
       "overallRmsDbfs": -17.04,
       "cueId": "vox_raidriar_atk_01",
-      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "sourceMaster": "keeper_campaign_part2_master.wav",
       "transcript": "Hah!"
     },
     {
@@ -628,7 +628,7 @@
       "activeRmsDbfs": -15.03,
       "overallRmsDbfs": -16.27,
       "cueId": "vox_raidriar_atk_02",
-      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "sourceMaster": "keeper_campaign_part2_master.wav",
       "transcript": "Hyah!"
     },
     {
@@ -639,7 +639,7 @@
       "activeRmsDbfs": -16.81,
       "overallRmsDbfs": -17.09,
       "cueId": "vox_raidriar_heavy_01",
-      "sourceMaster": "raidriar_campaign_part2_master.wav",
+      "sourceMaster": "keeper_campaign_part2_master.wav",
       "transcript": "FALL!"
     },
     {

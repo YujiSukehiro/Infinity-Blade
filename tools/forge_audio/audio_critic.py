@@ -65,7 +65,7 @@ ROLE_REFERENCE_SPECS: Dict[str, dict] = {
         "cfg_weight": 0.56,
     },
     "KEEPER_VOICE": {
-        "folder": "raidriar",
+        "folder": "keeper",
         "refs": [("death", 1.0)],
         "offset_sec": 0.0,
         "target_f0_hz": 88.0,

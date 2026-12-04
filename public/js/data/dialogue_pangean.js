@@ -1373,8 +1373,8 @@ export function formatGenerationalCard(ebb = 1, rng = Math.random) {
  * Selects the appropriate Lantern pre-fight cutscene based on whether the Keeper
  * has already been slain in the current save (K >= 1) or player wields wpn_43.
  */
-export function selectThroneConfrontationCutscene({ godKingKills = 0, equippedWeaponId = 'wpn_01' } = {}) {
-  if (godKingKills >= 1 || equippedWeaponId === 'wpn_43') {
+export function selectThroneConfrontationCutscene({ keeperKills = 0, equippedWeaponId = 'wpn_01' } = {}) {
+  if (keeperKills >= 1 || equippedWeaponId === 'wpn_43') {
     return CUTSCENES.SCENE_04B_LANTERN_NEW_KEEPER;
   }
   return CUTSCENES.SCENE_04A_LANTERN_FIRST;

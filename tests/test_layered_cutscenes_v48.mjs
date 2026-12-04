@@ -6,7 +6,7 @@
  *
  * Verifies:
  *   1. Master layered cutscene builder & `vfx_layer_compositor.py` expose Per-Character Armor
- *      Chromaticity Lock (`raidriar`, `wren`, `dark_knight`, `hero`), Sanctuary background
+ *      Chromaticity Lock (`keeper`, `wren`, `dark_knight`, `hero`), Sanctuary background
  *      stone harmonization (while preserving `#ff8428` brazier flames), `24fps` optical-flow
  *      conform (`[0.78x..1.15x]`), and Master AgX 3D Cinema Grade.
  *   2. All 3 rendered multi-layer cutscenes (`SCENE_01_FALSE_LIGHT.mp4`, `SCENE_01B_BOARDING.mp4`,
@@ -166,8 +166,8 @@ test("1. Master layered cutscene builder & vfx_layer_compositor expose armor loc
     "warm_armor = np.full((h, w, 3), [0.22, 0.14, 0.06], dtype=np.float32)",
     "warm_armor[10:25, 10:30] = [0.04, 0.75, 0.95]  # cyan blade",
     "cool_armor = np.full((h, w, 3), [0.12, 0.15, 0.21], dtype=np.float32)",
-    "l1 = lock_character_armor_chromaticity(warm_armor, fg_a, 'raidriar', strength=0.85)",
-    "l2 = lock_character_armor_chromaticity(cool_armor, fg_a, 'raidriar', strength=0.85)",
+    "l1 = lock_character_armor_chromaticity(warm_armor, fg_a, 'keeper', strength=0.85)",
+    "l2 = lock_character_armor_chromaticity(cool_armor, fg_a, 'keeper', strength=0.85)",
     "armor_gap_before = float(np.abs(warm_armor[40:80, 40:120] - cool_armor[40:80, 40:120]).mean())",
     "armor_gap_after = float(np.abs(l1[40:80, 40:120] - l2[40:80, 40:120]).mean())",
     "cyan_kept = float(l1[12:22, 12:28, 2].mean())",
@@ -185,7 +185,7 @@ test("1. Master layered cutscene builder & vfx_layer_compositor expose armor loc
   ].join("\n");
 
   const res = JSON.parse(execFileSync(PYTHON_BIN, ["-c", pyCheck], { cwd: ROOT_DIR, encoding: "utf8" }).trim());
-  assert.deepEqual(res.profiles, ["wren", "dark_knight", "raidriar", "hero"]);
+  assert.deepEqual(res.profiles, ["wren", "dark_knight", "keeper", "hero"]);
   assert.ok(res.harmChromaGap < res.rawChromaGap * 0.42, "Sanctuary plate harmonization must unify stone chromaticity across rooms");
   assert.ok(res.armorGapAfter < res.armorGapBefore * 0.42, "Per-character armor lock must unify steel across shots");
   assert.ok(res.cyanKept > 0.85, "Armor chromaticity lock must protect cyan Dead Reckoning runes");
@@ -258,11 +258,11 @@ test("2. All 3 multi-layer cutscenes obey shared plate lock, [0.78x..1.15x] conf
   const execPlates = Object.fromEntries(manifest.scenes.SCENE_01B_BOARDING.subShots.map((s) => [s.label, s.plateId]));
   const vowPlates = Object.fromEntries(manifest.scenes.SCENE_02_FIRST_EBB.subShots.map((s) => [s.label, s.plateId]));
 
-  assert.equal(introPlates.intro_1c_s1_raidriar_throne_wide, "plate_throne_dais");
-  assert.equal(introPlates.intro_1c_s2_raidriar_command_closeup, "plate_throne_dais");
-  assert.equal(execPlates.exec_2b_raidriar_rises_from_throne_vfx, "plate_throne_dais");
+  assert.equal(introPlates.intro_1c_s1_keeper_throne_wide, "plate_throne_dais");
+  assert.equal(introPlates.intro_1c_s2_keeper_command_closeup, "plate_throne_dais");
+  assert.equal(execPlates.exec_2b_keeper_rises_from_throne_vfx, "plate_throne_dais");
   assert.equal(introPlates.intro_1d_dark_knight_stairs_vfx, "plate_wet_stairs");
-  assert.equal(execPlates.exec_2c_raidriar_descends_stairs_vfx, "plate_wet_stairs");
+  assert.equal(execPlates.exec_2c_keeper_descends_stairs_vfx, "plate_wet_stairs");
   assert.equal(execPlates.exec_2a_disarm_sword_drop, "plate_sanctuary_floor");
   assert.equal(execPlates.exec_2d_wren_execution_vfx, "plate_sanctuary_floor");
   assert.equal(

@@ -115,7 +115,7 @@ test("2. CombatVocalDirector round-robin variety, dodge breath separation, ripos
 
   // All 6 Wrecker archetypes resolve dedicated cues
   for (const [spec, expectedArch] of [
-    [{ foeId: "titan_07" }, FOE_VOCAL_ARCHETYPES.RAIDRIAR],
+    [{ foeId: "titan_07" }, FOE_VOCAL_ARCHETYPES.KEEPER],
     [{ foeId: "titan_01" }, FOE_VOCAL_ARCHETYPES.DEATHLESS_KNIGHT],
     [{ foeId: "titan_10" }, FOE_VOCAL_ARCHETYPES.COLOSSUS_BRUTE],
     [{ foeId: "titan_19" }, FOE_VOCAL_ARCHETYPES.FERAL_ASSASSIN],
@@ -171,7 +171,7 @@ test("3. Animation clip mapping & WebAudioMixer live combat dodge/riposte/finish
     foeId: "titan_07",
   });
   assert.equal(animRes.eventType, COMBAT_VOCAL_EVENTS.FOE_HEAVY_ATTACK);
-  assert.equal(animRes.archetype, FOE_VOCAL_ARCHETYPES.RAIDRIAR);
+  assert.equal(animRes.archetype, FOE_VOCAL_ARCHETYPES.KEEPER);
   assert.equal(animRes.cueId, "vox_raidriar_heavy_01");
 });
 

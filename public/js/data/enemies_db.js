@@ -331,7 +331,7 @@ export const BESPOKE_FOE_PROFILES = Object.freeze({
   titan_04: mkProf('SILENT_BLADEMASTER', 'chudan_centerline_poise', 2.2, -32, 1.08, 0.078, 'Combo_Finish_Mega'),
   titan_05: mkProf('BASTION_EXECUTIONER', 'citadel_watch_wall', 5.5, -24, 1.08, 0.068, 'Foe_Shield_Bash_Kick', false),
   titan_06: mkProf('BASTION_EXECUTIONER', 'skirmisher_loose_brawler', 8.5, -30, 1.14, 0.095, 'Combo_Finish_Heavy'),
-  titan_07: mkProf('SOVEREIGN_DUELIST', 'godking_regal_high_point', -2.5, -22, 0.98, 0.032, 'Keeper_Helio_Tempest'),
+  titan_07: mkProf('SOVEREIGN_DUELIST', 'keeper_regal_high_point', -2.5, -22, 0.98, 0.032, 'Keeper_Helio_Tempest'),
   titan_08: mkProf('SOVEREIGN_DUELIST', 'scion_mirror_fencer', -1.0, -25, 1.02, 0.044, 'Cantor_Mirror_Fury'),
   titan_09: mkProf('HULKING_BRUTE_JAILER', 'horned_ram_bulwark', 9.5, -16, 1.26, 0.088, 'Foe_Unblockable_Sky_Cleave', false),
   titan_10: mkProf('BASTION_EXECUTIONER', 'cerulean_tower_phalanx', 4.0, -22, 1.12, 0.064, 'Foe_Shield_Bash_Kick', false),
@@ -701,7 +701,7 @@ export const FOES_DB = Object.freeze([
       disarmable: false,
       guaranteedDropItemId: null,
       unlocksStoreItemId: 'wpn_43',
-      voiceProfile: 'raidriar_regal_pangean',
+      voiceProfile: 'keeper_regal_pangean',
     },
   },
   {
@@ -1975,12 +1975,12 @@ export function getSpawnPoolForNode(nodeId, { ebb = 1, ngPlusCycle = 0 } = {}) {
 export function computeRegularEnemyLevel({
   ebb = 1,
   encounterIndex = 1,
-  godKingKills = 0,
+  keeperKills = 0,
   ngPlusCycle = 0,
   rng = null,
 } = {}) {
   const n = Math.max(1, Math.min(10, encounterIndex));
-  const raidriarCap = 50 + 50 * Math.max(0, godKingKills) + 50 * Math.max(0, ngPlusCycle);
+  const keeperCap = 50 + 50 * Math.max(0, keeperKills) + 50 * Math.max(0, ngPlusCycle);
 
   // Spring Tides (-1 .. -10): All Wreckers scale starting at Level 50+
   if (ebb < 0) {
@@ -1994,8 +1994,8 @@ export function computeRegularEnemyLevel({
     return Math.round(50 * ngPlusCycle + 1 + 4.5 * (n - 1) + 5 * (effectiveBl - 1));
   }
 
-  // Fresh Ebb 1 (GodKingKills == 0, NG+ == 0)
-  if (ebb === 1 && godKingKills === 0) {
+  // Fresh Ebb 1 (KeeperKills == 0, NG+ == 0)
+  if (ebb === 1 && keeperKills === 0) {
     if (n === 1) return 1; // Fight #1 on Cobblestone Bridge is fixed Level 1
     const jitter = rng ? (rng() < 0.5 ? 0 : 1) : 0;
     return Math.round(1 + 1.6 * (n - 1)) + jitter;
@@ -2003,7 +2003,7 @@ export function computeRegularEnemyLevel({
 
   // Subsequent Ebbs (B >= 2, NG+ == 0)
   const rawLevel = Math.round(5 * (ebb - 1) + 2.2 * n);
-  return Math.max(2, Math.min(raidriarCap - 5, rawLevel));
+  return Math.max(2, Math.min(keeperCap - 5, rawLevel));
 }
 
 /**
@@ -2014,7 +2014,7 @@ export function computeEnemyStats(foeOrId, {
   level = null,
   ebb = 1,
   encounterIndex = 1,
-  godKingKills = 0,
+  keeperKills = 0,
   ngPlusCycle = 0,
   isPrologueTutorial = false,
   playerStats = null,
@@ -2057,7 +2057,7 @@ export function computeEnemyStats(foeOrId, {
 
   // 2. The Keeper of the False Light (`titan_07`) Milestone Scaling
   if (foe.id === 'titan_07') {
-    const killMilestone = Math.max(1, (godKingKills || 0) + 1 + (ngPlusCycle || 0));
+    const killMilestone = Math.max(1, (keeperKills || 0) + 1 + (ngPlusCycle || 0));
     const gkLevel = level ?? (50 * killMilestone);
     const k = gkLevel / 50;
     const exactHpTable = { 50: 6500, 100: 19500, 150: 38000, 200: 62000 };
@@ -2185,15 +2185,15 @@ export function computeEnemyStats(foeOrId, {
   let resolvedLevel = level;
   if (resolvedLevel == null) {
     if (foe.id === 'titan_17') {
-      const raidriarCap = 50 + 50 * Math.max(0, godKingKills) + 50 * Math.max(0, ngPlusCycle);
-      resolvedLevel = ebb === 1 && godKingKills === 0 && ngPlusCycle === 0
+      const keeperCap = 50 + 50 * Math.max(0, keeperKills) + 50 * Math.max(0, ngPlusCycle);
+      resolvedLevel = ebb === 1 && keeperKills === 0 && ngPlusCycle === 0
         ? 12
-        : Math.min(raidriarCap - 5, 5 * Math.max(0, ebb - 1) + 18 + 50 * Math.max(0, ngPlusCycle));
+        : Math.min(keeperCap - 5, 5 * Math.max(0, ebb - 1) + 18 + 50 * Math.max(0, ngPlusCycle));
     } else {
       resolvedLevel = computeRegularEnemyLevel({
         ebb,
         encounterIndex,
-        godKingKills,
+        keeperKills,
         ngPlusCycle,
         rng,
       });

@@ -30,7 +30,7 @@ test('1. All 6 Photorealistic 16:9 FLUX.2 Concept/Veo-3.1 Ingredient Plates & 15
   const expectedIngredients = [
     'ref_wren.png',
     'ref_hero.png',
-    'ref_raidriar.png',
+    'ref_keeper.png',
     'ref_dark_knight.png',
     'ref_throne_room.png',
     'ref_river_bridge.png',

@@ -103,7 +103,7 @@
             "harmonizeStrength": 0.88
           }
         },
-        "exec_2b_raidriar_rises_from_throne_vfx": {
+        "exec_2b_keeper_rises_from_throne_vfx": {
           "status": "rendered",
           "renderSec": 103.4,
           "matteMetrics": {
@@ -119,7 +119,7 @@
             "footContactJitterPx": 0.0873
           }
         },
-        "exec_2c_raidriar_descends_stairs_vfx": {
+        "exec_2c_keeper_descends_stairs_vfx": {
           "status": "rendered",
           "renderSec": 107.4,
           "matteMetrics": {
@@ -219,7 +219,7 @@
             "footContactJitterPx": 0.0
           }
         },
-        "lore_0b_s1_god_king_dais": {
+        "lore_0b_s1_keeper_dais": {
           "status": "rendered",
           "renderSec": 52.6,
           "matteMetrics": {
@@ -277,7 +277,7 @@
             "harmonizeStrength": 0.88
           }
         },
-        "intro_1c_s1_raidriar_throne_wide": {
+        "intro_1c_s1_keeper_throne_wide": {
           "status": "rendered",
           "renderSec": 41.5,
           "matteMetrics": {
@@ -293,7 +293,7 @@
             "footContactJitterPx": 0.0766
           }
         },
-        "intro_1c_s2_raidriar_command_closeup": {
+        "intro_1c_s2_keeper_command_closeup": {
           "status": "rendered",
           "renderSec": 86.9,
           "matteMetrics": {

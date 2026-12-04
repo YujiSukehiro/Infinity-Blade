@@ -157,8 +157,8 @@ export const LEGACY_IDENTITY_TOKENS = Object.freeze([
 ]);
 export const CURRENT_IDENTITY_TOKENS = Object.freeze([
   'ebb', 'springTideDepth', 'completedEbbsCount', 'ngPlusEbbsCompleted',
-  'ebbIndex', 'defeatedGodKing', 'defeatedZeroMech', 'reachedSpringTide10', 'tendedLight',
-  'godKingKills', 'godKingKillsTotal', 'infinityBladeStoreUnlocked', 'obeliskUnlocked', 'soulCellsCleared',
+  'ebbIndex', 'defeatedKeeper', 'defeatedZeroMech', 'reachedSpringTide10', 'tendedLight',
+  'keeperKills', 'keeperKillsTotal', 'infinityBladeStoreUnlocked', 'obeliskUnlocked', 'soulCellsCleared',
   'kuero', 'gortoel', 'ealoseum', 'dragoorDropsClaimed', 'darkMechUnlocked', 'darkMechLoanActive',
   'darkMechLoadout', 'lensChoiceSeenThisRun', 'slainKuero', 'slainGortoel', 'slainEaloseum',
   'loanedSpringTideSet', 'enteredSpringTide', 'foeWins', 'selectedFoeId',
@@ -424,12 +424,12 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
     ngPlusEbbsCompleted: 0,
 
     // Boss & Throat Unlock State (synced with both progression_xp.js unlockFlags and items_db.js top-level flags)
-    defeatedGodKing: false,
+    defeatedKeeper: false,
     defeatedZeroMech: false,
     reachedSpringTide10: false,
     tendedLight: false,
-    godKingKills: 0,      // Kills in current OG/NG+ cycle (drives the Keeper Lv = 50 + 50*K + 50*C)
-    godKingKillsTotal: 0, // Lifetime kills across all cycles (drives "Lens-Breaker" 5x achievement)
+    keeperKills: 0,      // Kills in current OG/NG+ cycle (drives the Keeper Lv = 50 + 50*K + 50*C)
+    keeperKillsTotal: 0, // Lifetime kills across all cycles (drives "Lens-Breaker" 5x achievement)
     infinityBladeStoreUnlocked: false,
     obeliskUnlocked: false,
     soulCellsCleared: {
@@ -512,7 +512,7 @@ export function migrateSaveSlotSchema(rawCandidate, slotIndex = 0) {
     }
     if (!isPlainObject(migrated.unlockFlags)) {
       migrated.unlockFlags = {
-        defeatedGodKing: Boolean(migrated.defeatedGodKing),
+        defeatedKeeper: Boolean(migrated.defeatedKeeper),
         defeatedZeroMech: Boolean(migrated.defeatedZeroMech),
         reachedSpringTide10: Boolean(migrated.reachedSpringTide10),
         slainKuero: Boolean(migrated.soulCellsCleared?.kuero),
@@ -660,8 +660,8 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   checkEconomyField('unspentSkillPoints', 0, 0, 99_999);
   checkEconomyField('restatCount', 0, 0, 99_999);
   checkEconomyField('statRespecCount', out.restatCount, 0, 99_999);
-  checkEconomyField('godKingKills', 0, 0, 99_999);
-  checkEconomyField('godKingKillsTotal', out.godKingKills, 0, 999_999);
+  checkEconomyField('keeperKills', 0, 0, 99_999);
+  checkEconomyField('keeperKillsTotal', out.keeperKills, 0, 999_999);
   checkEconomyField('completedEbbsCount', 0, 0, 999_999);
   checkEconomyField('ngPlusEbbsCompleted', 0, 0, 999_999);
   checkEconomyField('bestSurvivorWave', 0, 0, 99_999);
@@ -798,8 +798,8 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   };
 
   const rawUF = isPlainObject(migrated.unlockFlags) ? migrated.unlockFlags : {};
-  out.defeatedGodKing = Boolean(migrated.defeatedGodKing || rawUF.defeatedGodKing || out.godKingKillsTotal > 0);
-  out.infinityBladeStoreUnlocked = Boolean(migrated.infinityBladeStoreUnlocked || out.defeatedGodKing);
+  out.defeatedKeeper = Boolean(migrated.defeatedKeeper || rawUF.defeatedKeeper || out.keeperKillsTotal > 0);
+  out.infinityBladeStoreUnlocked = Boolean(migrated.infinityBladeStoreUnlocked || out.defeatedKeeper);
   out.defeatedZeroMech = Boolean(migrated.defeatedZeroMech || rawUF.defeatedZeroMech);
   out.newGamePlusEligible = Boolean(migrated.newGamePlusEligible || out.defeatedZeroMech);
   out.reachedSpringTide10 = Boolean(migrated.reachedSpringTide10 || rawUF.reachedSpringTide10);
@@ -808,7 +808,7 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   out.tendedLight = Boolean(migrated.tendedLight);
 
   out.unlockFlags = {
-    defeatedGodKing: out.defeatedGodKing,
+    defeatedKeeper: out.defeatedKeeper,
     defeatedZeroMech: out.defeatedZeroMech,
     reachedSpringTide10: out.reachedSpringTide10,
     slainKuero: Boolean(rawUF.slainKuero || out.soulCellsCleared.kuero),

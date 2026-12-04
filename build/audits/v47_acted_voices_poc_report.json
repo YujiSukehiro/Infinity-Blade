@@ -462,7 +462,7 @@
             "maxInternalGapSec": 0.588,
             "takeIdx": 0,
             "kind": "manifold",
-            "preset": "raidriar_whisper"
+            "preset": "keeper_whisper"
           },
           "candidates": [
             {
@@ -476,7 +476,7 @@
               "maxInternalGapSec": 0.588,
               "takeIdx": 0,
               "kind": "manifold",
-              "preset": "raidriar_whisper"
+              "preset": "keeper_whisper"
             }
           ],
           "directorNote": "Cold, intimate, lethal sub-bass whisper-to-growl right beside dying Renn's ear, dripping with bone-chilling aristocratic contempt."
@@ -800,7 +800,7 @@
             "maxInternalGapSec": 0.072,
             "takeIdx": 0,
             "kind": "manifold",
-            "preset": "raidriar_roar"
+            "preset": "keeper_roar"
           },
           "candidates": [
             {
@@ -814,7 +814,7 @@
               "maxInternalGapSec": 0.072,
               "takeIdx": 0,
               "kind": "manifold",
-              "preset": "raidriar_roar"
+              "preset": "keeper_roar"
             }
           ],
           "directorNote": "Thunderous, bone-rattling Lamp Court sovereign command!"
@@ -850,7 +850,7 @@
             "maxInternalGapSec": 0.096,
             "takeIdx": 0,
             "kind": "manifold",
-            "preset": "raidriar_roar"
+            "preset": "keeper_roar"
           },
           "candidates": [
             {
@@ -864,7 +864,7 @@
               "maxInternalGapSec": 0.096,
               "takeIdx": 0,
               "kind": "manifold",
-              "preset": "raidriar_roar"
+              "preset": "keeper_roar"
             }
           ],
           "directorNote": "Lethal, roaring sovereign wrath mid-duel!"
@@ -900,7 +900,7 @@
             "maxInternalGapSec": 0.48,
             "takeIdx": 0,
             "kind": "icl_dual",
-            "preset": "raidriar_roar"
+            "preset": "keeper_roar"
           },
           "candidates": [
             {
@@ -914,7 +914,7 @@
               "maxInternalGapSec": 0.48,
               "takeIdx": 0,
               "kind": "icl_dual",
-              "preset": "raidriar_roar"
+              "preset": "keeper_roar"
             }
           ],
           "directorNote": "Bone-chilling aristocratic contempt & sharp mid-parry sneer!"
@@ -950,7 +950,7 @@
             "maxInternalGapSec": 0.036,
             "takeIdx": 0,
             "kind": "manifold",
-            "preset": "raidriar_roar"
+            "preset": "keeper_roar"
           },
           "candidates": [
             {
@@ -964,7 +964,7 @@
               "maxInternalGapSec": 0.036,
               "takeIdx": 0,
               "kind": "manifold",
-              "preset": "raidriar_roar"
+              "preset": "keeper_roar"
             },
             {
               "score": 147.468,
@@ -977,7 +977,7 @@
               "maxInternalGapSec": 0.144,
               "takeIdx": 1,
               "kind": "manifold",
-              "preset": "raidriar_roar"
+              "preset": "keeper_roar"
             },
             {
               "score": 126.794,
@@ -990,7 +990,7 @@
               "maxInternalGapSec": 0.072,
               "takeIdx": 2,
               "kind": "manifold",
-              "preset": "raidriar_roar"
+              "preset": "keeper_roar"
             }
           ],
           "directorNote": "Majestic, terrifying battle-cry raising The Infinity Blade!"

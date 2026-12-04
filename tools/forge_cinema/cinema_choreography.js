@@ -425,8 +425,8 @@ const HERO_AEGIS = {
   shd: "/assets/models/equipment/shd_25.glb",
 };
 
-const RAIDRIAR_ACTOR = {
-  id: "raidriar",
+const KEEPER_ACTOR = {
+  id: "keeper",
   body: "/assets/models/characters/titan_07.glb",
   wpn: "/assets/models/equipment/wpn_43.glb",
   shd: "/assets/models/equipment/shd_12.glb",
@@ -448,7 +448,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_00_prologue_throne.glb",
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
-    actors: [WREN_GEAR, RAIDRIAR_ACTOR, DARK_KNIGHT_ACTOR],
+    actors: [WREN_GEAR, KEEPER_ACTOR, DARK_KNIGHT_ACTOR],
     props: [],
     beats: [
       {
@@ -472,7 +472,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "loop",
             clipSpeed: 1.05,
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.0, 1.36, -7.65],
             posTo: [0.0, 1.36, -7.65],
             snapFloor: true,
@@ -512,7 +512,7 @@ export const SCENE_CHOREOGRAPHY = {
             uRange: [0.22, 0.96],
             isSpeaking: true,
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.0, 1.36, -7.65],
             posTo: [0.0, 1.36, -7.65],
             snapFloor: true,
@@ -554,7 +554,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["Idle_Combat", "Equip_Shield_Brace"],
             clipMode: "loop",
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.0, 1.36, -7.65],
             posTo: [0.0, 1.36, -7.65],
             snapFloor: true,
@@ -586,7 +586,7 @@ export const SCENE_CHOREOGRAPHY = {
     tailHoldSec: 1.65,
     actors: [
       { ...WREN_GEAR, wpn: null },
-      RAIDRIAR_ACTOR,
+      KEEPER_ACTOR,
       { ...DARK_KNIGHT_ACTOR, wpn: null },
     ],
     props: [
@@ -637,7 +637,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.0, 0.65],
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.05, 0.68, -6.10],
             posTo: [0.06, 0.03, -0.78],
             snapFloor: true,
@@ -678,7 +678,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.55, 0.95],
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.06, 0.03, -0.78],
             posTo: [0.04, 0.03, -0.56],
             snapFloor: true,
@@ -725,7 +725,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.05, 0.98],
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.04, 0.03, -0.56],
             posTo: [0.06, 0.03, -0.68],
             snapFloor: true,
@@ -893,7 +893,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
-    actors: [HERO_THRONE, RAIDRIAR_ACTOR],
+    actors: [HERO_THRONE, KEEPER_ACTOR],
     props: [],
     beats: [
       {
@@ -916,7 +916,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["idle_marshal_stand", "Idle_Combat"],
             clipMode: "loop",
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.0, 1.02, -7.10],
             posTo: [0.05, 0.03, -2.35],
             snapFloor: true,
@@ -949,7 +949,7 @@ export const SCENE_CHOREOGRAPHY = {
             uRange: [0.15, 0.98],
             isSpeaking: true,
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.05, 0.03, -2.35],
             posTo: [0.08, 0.03, -1.85],
             snapFloor: true,
@@ -982,7 +982,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["Idle_Combat", "Equip_Shield_Brace"],
             clipMode: "loop",
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.08, 0.03, -1.85],
             posTo: [0.12, 0.03, -1.35],
             snapFloor: true,
@@ -1004,7 +1004,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_GOLDEN",
     tailHoldSec: 1.65,
-    actors: [HERO_REBORN, RAIDRIAR_ACTOR],
+    actors: [HERO_REBORN, KEEPER_ACTOR],
     props: [],
     beats: [
       {
@@ -1028,7 +1028,7 @@ export const SCENE_CHOREOGRAPHY = {
             uRange: [0.0, 0.92],
             isSpeaking: true,
           },
-          raidriar: {
+          keeper: {
             posFrom: [-0.12, 0.68, -6.20],
             posTo: [-0.12, 0.35, -5.60],
             snapFloor: true,
@@ -1058,7 +1058,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["Idle_Combat"],
             clipMode: "loop",
           },
-          raidriar: {
+          keeper: {
             posFrom: [-0.12, 0.35, -5.60],
             posTo: [-0.12, 0.03, -1.42],
             snapFloor: true,
@@ -1080,7 +1080,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
-    actors: [{ ...HERO_THRONE, wpn: null }, RAIDRIAR_ACTOR],
+    actors: [{ ...HERO_THRONE, wpn: null }, KEEPER_ACTOR],
     props: [
       {
         id: "fallen_hero_throne_sword",
@@ -1118,7 +1118,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.15, 0.95],
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.08, 0.03, -0.68],
             posTo: [0.06, 0.03, -0.54],
             snapFloor: true,
@@ -1149,7 +1149,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.18, 0.99],
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.06, 0.03, -0.54],
             posTo: [0.08, 0.03, -0.78],
             snapFloor: true,
@@ -1170,7 +1170,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_GOLDEN",
     tailHoldSec: 1.85,
-    actors: [{ ...HERO_THRONE, wpn: null }, RAIDRIAR_ACTOR],
+    actors: [{ ...HERO_THRONE, wpn: null }, KEEPER_ACTOR],
     props: [
       {
         id: "disarmed_choice_sword",
@@ -1211,7 +1211,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.0, 0.92],
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.14, 0.03, -0.82],
             posTo: [0.22, 0.03, -1.18],
             snapFloor: true,
@@ -1242,7 +1242,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.72, 0.98],
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.22, 0.03, -1.18],
             posTo: [0.20, 0.03, -1.12],
             snapFloor: true,
@@ -1265,7 +1265,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_GOLDEN",
     tailHoldSec: 1.65,
-    actors: [{ ...HERO_THRONE, wpn: null }, RAIDRIAR_ACTOR],
+    actors: [{ ...HERO_THRONE, wpn: null }, KEEPER_ACTOR],
     props: [
       {
         id: "abandoned_hero_sword",
@@ -1297,7 +1297,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.0, 0.88],
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.04, 0.03, -1.35],
             posTo: [0.04, 0.03, -1.18],
             snapFloor: true,
@@ -1328,7 +1328,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.75, 0.98],
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.04, 0.03, -1.18],
             posTo: [0.04, 0.03, -1.08],
             snapFloor: true,
@@ -1351,7 +1351,7 @@ export const SCENE_CHOREOGRAPHY = {
     arena: "/assets/models/arenas/node_11_throne_room.glb",
     lighting: "THRONE_STORM",
     tailHoldSec: 1.65,
-    actors: [{ ...HERO_THRONE, wpn: "/assets/models/equipment/wpn_22.glb" }, RAIDRIAR_ACTOR],
+    actors: [{ ...HERO_THRONE, wpn: "/assets/models/equipment/wpn_22.glb" }, KEEPER_ACTOR],
     props: [
       {
         id: "reclaim_floor_sword",
@@ -1386,7 +1386,7 @@ export const SCENE_CHOREOGRAPHY = {
             uRange: [0.0, 0.85],
             weaponVisibleAfterU: 0.28,
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.18, 0.03, -1.22],
             posTo: [0.15, 0.03, -1.32],
             snapFloor: true,
@@ -1419,7 +1419,7 @@ export const SCENE_CHOREOGRAPHY = {
             uRange: [0.15, 0.96],
             isSpeaking: true,
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.15, 0.03, -1.32],
             posTo: [0.08, 0.03, -1.38],
             snapFloor: true,
@@ -1455,7 +1455,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["Idle_Combat"],
             clipMode: "loop",
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.08, 0.03, -1.38],
             posTo: [0.08, 0.03, -1.32],
             snapFloor: true,
@@ -1479,7 +1479,7 @@ export const SCENE_CHOREOGRAPHY = {
     tailHoldSec: 1.65,
     actors: [
       { ...HERO_THRONE, wpn: "/assets/models/equipment/wpn_43.glb", infinityGlow: true },
-      { ...RAIDRIAR_ACTOR, wpn: null, infinityGlow: false },
+      { ...KEEPER_ACTOR, wpn: null, infinityGlow: false },
     ],
     props: [
       {
@@ -1523,7 +1523,7 @@ export const SCENE_CHOREOGRAPHY = {
             clipMode: "progress_range",
             uRange: [0.05, 0.92],
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.48, 0.03, -0.35],
             posTo: [0.52, 0.03, -0.40],
             snapFloor: true,
@@ -1553,7 +1553,7 @@ export const SCENE_CHOREOGRAPHY = {
             clips: ["Walk_Exploration", "idle_marshal_stand"],
             clipMode: "loop",
           },
-          raidriar: {
+          keeper: {
             posFrom: [0.85, 0.03, -0.58],
             posTo: [0.96, 0.03, -0.65],
             snapFloor: true,
@@ -1587,7 +1587,7 @@ export const SCENE_CHOREOGRAPHY = {
             uRange: [0.15, 0.95],
             weaponVisible: false,
           },
-          raidriar: {
+          keeper: {
             posFrom: [1.05, 0.03, -0.68],
             posTo: [1.05, 0.03, -0.68],
             snapFloor: true,

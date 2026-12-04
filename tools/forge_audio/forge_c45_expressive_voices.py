@@ -169,7 +169,7 @@ ROLE_EXPRESSIVE_CONFIGS: Dict[str, dict] = {
         "probe_text": "Pilot. The chart shows nothing on that bearing.",
     },
     "KEEPER_VOICE": {
-        "ref_wav": "assets_src/voices/raidriar/actor_ref_death.wav",
+        "ref_wav": "assets_src/voices/keeper/actor_ref_death.wav",
         "acoustic_voices": [("am_onyx", 0.48), ("bm_lewis", 0.30), ("im_nicola", 0.22)],
         "prosody_voices": [("bm_lewis", 0.44), ("bm_fable", 0.36), ("am_fenrir", 0.20)],
         "espeak_lang": "en-us",

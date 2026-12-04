@@ -138,13 +138,13 @@ test("2. Distinct Weapon Classes, Elemental Overlays & Wrecker Archetypes resolv
   assert.ok(observedClasses.has("INFINITY_RELIC"));
 
   // Verify Wrecker archetypes resolve to distinct swings, player-hit impacts & vocal archetypes
-  const raidriar = resolveFoeActionAudio("titan_07", { isHeavy: true });
+  const keeper = resolveFoeActionAudio("titan_07", { isHeavy: true });
   const colossus = resolveFoeActionAudio("titan_22", { isHeavy: true });
   const assassin = resolveFoeActionAudio("titan_19", { isHeavy: false });
   const mech = resolveFoeActionAudio("titan_28", { isHeavy: true });
   const knight = resolveFoeActionAudio("titan_01", { isHeavy: false });
 
-  assert.equal(raidriar.swingCue, "infinity_blade_swing");
+  assert.equal(keeper.swingCue, "infinity_blade_swing");
   assert.equal(colossus.swingCue, "titan_swing_colossus");
   assert.equal(colossus.hitPlayerCue, "titan_hit_colossus");
   assert.equal(assassin.swingCue, "titan_swing_assassin");

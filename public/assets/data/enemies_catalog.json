@@ -977,12 +977,12 @@
         "disarmable": false,
         "guaranteedDropItemId": null,
         "unlocksStoreItemId": "wpn_43",
-        "voiceProfile": "raidriar_regal_pangean"
+        "voiceProfile": "keeper_regal_pangean"
       },
       "animationArchetype": "SOVEREIGN_DUELIST",
       "bespokeMotionProfile": {
         "archetype": "SOVEREIGN_DUELIST",
-        "stanceStyle": "godking_regal_high_point",
+        "stanceStyle": "keeper_regal_high_point",
         "gaitStyle": "aristocratic_measured_stride",
         "allowSpin360": true,
         "servoChassisLock": false,

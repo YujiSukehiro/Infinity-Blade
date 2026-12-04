@@ -220,8 +220,8 @@ export function evaluateAndUnlockAchievements(slotState, event = {}, timestampIs
     if (slotState.unlockFlags) slotState.unlockFlags.tendedLight = true;
     grant('ach_off_the_chart');
   }
-  const totalGkKills = Math.max(slotState.godKingKillsTotal ?? 0, slotState.godKingKills ?? 0);
-  if (event.type === 'ENDING_BREAK_LENS_BROKEN' || totalGkKills >= 1 || slotState.defeatedGodKing) {
+  const totalGkKills = Math.max(slotState.keeperKillsTotal ?? 0, slotState.keeperKills ?? 0);
+  if (event.type === 'ENDING_BREAK_LENS_BROKEN' || totalGkKills >= 1 || slotState.defeatedKeeper) {
     grant('ach_lamp_out');
   }
   if (totalGkKills >= 5) {

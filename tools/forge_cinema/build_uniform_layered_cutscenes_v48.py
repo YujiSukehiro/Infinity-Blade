@@ -19,7 +19,7 @@ set with 100% uniform architecture, armor palette, lighting, weather, and color 
         + `ref_river_bridge.png`)
   - Layer 1: `ZhengPeng7/BiRefNet` + `SAM 2` Spatio-Temporal Tracked Isolated Foreground Actors
       + Guided Filter + `DISOpticalFlow` Temporal Alpha Stabilization
-      + Per-Character Armor Chromaticity Lock (`raidriar`, `wren`, `dark_knight`, `hero`)
+      + Per-Character Armor Chromaticity Lock (`keeper`, `wren`, `dark_knight`, `hero`)
   - Layer 2: Physical Grounding
       * Smooth-tracked perspective contact ground shadow
       * Vertically flipped blurred wet-stone specular floor reflection
@@ -1166,14 +1166,14 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     # Beat 3 (`intro_1c` = 60f + 85f = 145f = 6.0417s):
     #   1c_s1: Wide Shared Locked Obsidian Throne Dais + Isolated Slatted-Visor the Keeper (`4d9bac15` 0.0..2.30s -> 60f = 1.0909x)
     s_1c_1 = render_isolated_actor_on_shared_plate(
-        label="intro_1c_s1_raidriar_throne_wide",
+        label="intro_1c_s1_keeper_throne_wide",
         fg_clip_path=VEO_DIR / "King_giving_command_in_studio_4d9bac15.mp4",
         fg_start_sec=0.0,
         fg_end_sec=2.30,
         target_frames=60,
         bg_lin_seq=vault.get_throne_dais_seq(60, zoom_push=0.018, base_zoom=1.0),
         plate_id="plate_throne_dais",
-        armor_profile="raidriar",
+        armor_profile="keeper",
         backdrop_mode="slate_dark",
         scale=1.0,
         offset_xy=(0.0, 0.0),
@@ -1181,14 +1181,14 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     )
     #   1c_s2: 1.20x Axial Close-Up on EXACT SAME Shared Locked Throne Dais + Slatted-Visor the Keeper (`4d9bac15` 0.65..3.92s -> 85f = 1.0759x)
     s_1c_2 = render_isolated_actor_on_shared_plate(
-        label="intro_1c_s2_raidriar_command_closeup",
+        label="intro_1c_s2_keeper_command_closeup",
         fg_clip_path=VEO_DIR / "King_giving_command_in_studio_4d9bac15.mp4",
         fg_start_sec=0.65,
         fg_end_sec=None,
         target_frames=85,
         bg_lin_seq=vault.get_throne_dais_seq(85, zoom_push=0.025, base_zoom=1.20, offset_y=-0.06),
         plate_id="plate_throne_dais",
-        armor_profile="raidriar",
+        armor_profile="keeper",
         backdrop_mode="slate_dark",
         scale=1.20,
         offset_xy=(0.0, 0.10),
@@ -1269,8 +1269,8 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
         crf=18,
         maxrate_kbps=1080,
     )
-    manifest["standaloneVfxClips"]["intro_1c_raidriar_command_vfx"] = _save_standalone_vfx_clip(
-        "intro_1c_raidriar_command_vfx", s_1c_2, "throne_sanctuary"
+    manifest["standaloneVfxClips"]["intro_1c_keeper_command_vfx"] = _save_standalone_vfx_clip(
+        "intro_1c_keeper_command_vfx", s_1c_2, "throne_sanctuary"
     )
     manifest["standaloneVfxClips"]["intro_1d_dark_knight_stairs_vfx"] = _save_standalone_vfx_clip(
         "intro_1d_dark_knight_stairs_vfx", s_1d, "throne_stairs"
@@ -1322,14 +1322,14 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
 
     # Beat 1 (`exec_2b` = 99f = 4.1250s, `c4db769d` 94f -> 99f = 1.0532x on Shared `plate_throne_dais`!):
     s_2b = render_isolated_actor_on_shared_plate(
-        label="exec_2b_raidriar_rises_from_throne_vfx",
+        label="exec_2b_keeper_rises_from_throne_vfx",
         fg_clip_path=VEO_DIR / "King_raising_greatsword_from_throne_c4db769d.mp4",
         fg_start_sec=0.0,
         fg_end_sec=None,
         target_frames=99,
         bg_lin_seq=vault.get_throne_dais_seq(99, zoom_push=0.026, base_zoom=1.0),
         plate_id="plate_throne_dais",
-        armor_profile="raidriar",
+        armor_profile="keeper",
         backdrop_mode="lit_scene",
         roi_box_norm=(0.24, 0.04, 0.76, 0.99),
         anchor_point_norm=(0.50, 0.50),
@@ -1338,14 +1338,14 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
 
     # Beat 2 (`exec_2c` = 84f = 3.5000s, `48c21a02` 0.25..3.75s = 1.000x on Shared `plate_wet_stairs`!):
     s_2c = render_isolated_actor_on_shared_plate(
-        label="exec_2c_raidriar_descends_stairs_vfx",
+        label="exec_2c_keeper_descends_stairs_vfx",
         fg_clip_path=VEO_DIR / "Armored_sovereign_descends_marbl__48c21a02.mp4",
         fg_start_sec=0.25,
         fg_end_sec=3.75,
         target_frames=84,
         bg_lin_seq=vault.get_wet_stairs_seq(84, zoom_push=0.022, base_zoom=1.0),
         plate_id="plate_wet_stairs",
-        armor_profile="raidriar",
+        armor_profile="keeper",
         backdrop_mode="lit_scene",
         roi_box_norm=(0.15, 0.03, 0.78, 0.99),
         anchor_point_norm=(0.52, 0.52),
@@ -1450,11 +1450,11 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
         crf=18,
         maxrate_kbps=1120,
     )
-    manifest["standaloneVfxClips"]["exec_2b_raidriar_rises_from_throne_vfx"] = _save_standalone_vfx_clip(
-        "exec_2b_raidriar_rises_from_throne_vfx", s_2b, "throne_sanctuary", SLICED_VO_DIR / "exec_2b.wav"
+    manifest["standaloneVfxClips"]["exec_2b_keeper_rises_from_throne_vfx"] = _save_standalone_vfx_clip(
+        "exec_2b_keeper_rises_from_throne_vfx", s_2b, "throne_sanctuary", SLICED_VO_DIR / "exec_2b.wav"
     )
-    manifest["standaloneVfxClips"]["exec_2c_raidriar_descends_stairs_vfx"] = _save_standalone_vfx_clip(
-        "exec_2c_raidriar_descends_stairs_vfx", s_2c, "throne_stairs", SLICED_VO_DIR / "exec_2c.wav"
+    manifest["standaloneVfxClips"]["exec_2c_keeper_descends_stairs_vfx"] = _save_standalone_vfx_clip(
+        "exec_2c_keeper_descends_stairs_vfx", s_2c, "throne_stairs", SLICED_VO_DIR / "exec_2c.wav"
     )
     manifest["standaloneVfxClips"]["exec_2d_wren_execution_vfx"] = _save_standalone_vfx_clip(
         "exec_2d_wren_execution_vfx", s_2d, "cathedral_floor", SLICED_VO_DIR / "exec_2d.wav"
@@ -1678,11 +1678,11 @@ V49_SCENES: dict[str, dict[str, Any]] = {
         "shots": [
             dict(label="exec_2a_disarm_sword_drop", kind="hybrid", clip="827986b3", src=(0, 72), n=72, flip_x=True,
                  plate_id="plate_sanctuary_floor", profile="wren", profile_right="dark_knight", zone="sanctuary", strength=0.88, zoom=(1.040, 1.068)),
-            dict(label="exec_2b_raidriar_rises_from_throne_vfx", kind="iso", clip="c4db769d", src=(12, 93), n=93, plate="throne_dais",
-                 profile="raidriar", backdrop="lit_scene", roi=(0.20, 0.02, 0.80, 0.99), anchor=(0.50, 0.50),
+            dict(label="exec_2b_keeper_rises_from_throne_vfx", kind="iso", clip="c4db769d", src=(12, 93), n=93, plate="throne_dais",
+                 profile="keeper", backdrop="lit_scene", roi=(0.20, 0.02, 0.80, 0.99), anchor=(0.50, 0.50),
                  emissive=1.30, zoom=(1.080, 1.115)),
-            dict(label="exec_2c_raidriar_descends_stairs_vfx", kind="iso", clip="48c21a02", src=(81, 170), n=90, plate="wet_stairs",
-                 profile="raidriar", backdrop="lit_scene", roi=(0.08, 0.00, 0.96, 0.99), anchor=(0.56, 0.45),
+            dict(label="exec_2c_keeper_descends_stairs_vfx", kind="iso", clip="48c21a02", src=(81, 170), n=90, plate="wet_stairs",
+                 profile="keeper", backdrop="lit_scene", roi=(0.08, 0.00, 0.96, 0.99), anchor=(0.56, 0.45),
                  emissive=1.30, refl=0.20, rim_decontam=True, zoom=(1.110, 1.148)),
             dict(label="exec_2d_wren_execution_vfx", kind="iso", clip="96741077", src=(90, 189), n=114, plate="sanctuary_floor",
                  profile="wren", backdrop="lit_scene", roi=(0.12, 0.04, 0.86, 0.99), anchor=(0.45, 0.58),
@@ -1698,8 +1698,8 @@ V49_SCENES: dict[str, dict[str, Any]] = {
             dict(label="lore_0a_s1_lantimor_fortress_bridge", kind="plate", plate="lantimor_bridge", n=90, zoom=(1.000, 1.035), pan_x=0.02),
             dict(label="lore_0a_s2_empty_obsidian_throne", kind="plate", plate="throne_dais", n=78, zoom=(1.040, 1.072)),
             dict(label="lore_0a_s3_citadel_storm", kind="plate", plate="citadel_storm_trim", src=(15, 93), n=79, zoom=(1.030, 1.068)),
-            dict(label="lore_0b_s1_god_king_dais", kind="iso", clip="c7d3f891", src=(0, 16), n=84, pingpong=True, plate="throne_dais",
-                 profile="raidriar", backdrop="lit_scene", roi=(0.06, 0.00, 0.92, 1.00), anchor=(0.40, 0.45),
+            dict(label="lore_0b_s1_keeper_dais", kind="iso", clip="c7d3f891", src=(0, 16), n=84, pingpong=True, plate="throne_dais",
+                 profile="keeper", backdrop="lit_scene", roi=(0.06, 0.00, 0.92, 1.00), anchor=(0.40, 0.45),
                  emissive=1.25, zoom=(1.060, 1.088)),
             dict(label="lore_0b_s2_wren_portal", kind="hybrid", clip="637cf4b3", src=(11, 88), n=78,
                  plate_id="plate_sanctuary_portal", profile="wren", zone="sanctuary", strength=0.88, zoom=(1.040, 1.068)),
@@ -1708,10 +1708,10 @@ V49_SCENES: dict[str, dict[str, Any]] = {
                  hybrid_res=512, hybrid_stride=4, zoom=(1.070, 1.096)),
             dict(label="intro_1a_ots_draw_point", kind="hybrid", clip="1a1e9325", src=(0, 108), n=120,
                  plate_id="plate_sanctuary_nave", profile="wren", profile_right="dark_knight", zone="sanctuary", strength=0.88, zoom=(1.120, 1.158)),
-            dict(label="intro_1c_s1_raidriar_throne_wide", kind="iso", clip="4d9bac15", src=(0, 17), n=50, pingpong=True, plate="throne_dais",
-                 profile="raidriar", backdrop="slate_dark", emissive=1.25, zoom=(1.080, 1.102)),
-            dict(label="intro_1c_s2_raidriar_command_closeup", kind="iso", clip="4d9bac15", src=(17, 93), n=77, plate="throne_dais",
-                 profile="raidriar", backdrop="slate_dark", scale=1.22, offset=(0.0, 0.40), plate_offset_y=-0.06, dolly_offset_y=-0.06,
+            dict(label="intro_1c_s1_keeper_throne_wide", kind="iso", clip="4d9bac15", src=(0, 17), n=50, pingpong=True, plate="throne_dais",
+                 profile="keeper", backdrop="slate_dark", emissive=1.25, zoom=(1.080, 1.102)),
+            dict(label="intro_1c_s2_keeper_command_closeup", kind="iso", clip="4d9bac15", src=(17, 93), n=77, plate="throne_dais",
+                 profile="keeper", backdrop="slate_dark", scale=1.22, offset=(0.0, 0.40), plate_offset_y=-0.06, dolly_offset_y=-0.06,
                  emissive=1.28, zoom=(1.240, 1.272)),
             dict(label="intro_1d_dark_knight_stairs_vfx", kind="iso", clip="f318e556", src=(0, 93), n=108, plate="wet_stairs",
                  profile="dark_knight", backdrop="lit_scene", roi=(0.22, 0.00, 0.78, 1.00), anchor=(0.50, 0.52),

@@ -425,7 +425,7 @@ export class MossZetaRealtimeHarness {
         goal = 'EXPLORE_SWEEP_ROOM_LOOT';
         instruction = 'Collect visible 3D gold bags, potions, and unlocked chests';
       } else if (obs.hasEngageOrb) {
-        goal = obs.nodeId === 'NODE_11' ? 'BOSS_ENGAGE_GOD_KING' : 'EXPLORE_ENGAGE_FOE';
+        goal = obs.nodeId === 'NODE_11' ? 'BOSS_ENGAGE_KEEPER' : 'EXPLORE_ENGAGE_FOE';
         instruction = 'Tap Engage reticle to draw blade at 1.0x real-time';
       } else {
         goal = 'EXPLORE_ASCEND_CITADEL_ROUTE';
@@ -436,7 +436,7 @@ export class MossZetaRealtimeHarness {
         goal = 'PROLOGUE_PARRY_AND_RIPOSTE';
         instruction = 'Parry Shingle Reeve windups after 250ms perceptual read';
       } else if (obs.nodeId === 'NODE_11') {
-        goal = 'BOSS_GOD_KING_DUEL';
+        goal = 'BOSS_KEEPER_DUEL';
         instruction = 'Counter the Keeper chains, cast knot signals, and unleash combos';
       } else if (obs.hpRatio < 0.35) {
         goal = 'DUEL_DEFENSIVE_SURVIVAL';
@@ -1251,7 +1251,7 @@ export class MossZetaRealtimeHarness {
         if (pathBadges.length > 0) {
           const preferred =
             pathBadges.find((n) =>
-              /GOD KING|LANTERN|MASSIVE CENTRAL GATE|CHALLENGE COURTYARD|MAIN COURTYARD|ATRIUM|INNER HALL/i.test(
+              /KEEPER|LANTERN|MASSIVE CENTRAL GATE|CHALLENGE COURTYARD|MAIN COURTYARD|ATRIUM|INNER HALL/i.test(
                 String(n.textContent || '')
               )
             ) || pathBadges[0];

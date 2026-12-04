@@ -5,7 +5,7 @@
   "curatedActorReferences": {
     "HERO_PILOT": "assets_src/voices/hero/actor_ref_blaidd.wav",
     "WREN_MATE": "assets_src/voices/father/actor_ref_morgan_freeman.wav",
-    "KEEPER_VOICE": "assets_src/voices/raidriar/actor_ref_death.wav",
+    "KEEPER_VOICE": "assets_src/voices/keeper/actor_ref_death.wav",
     "CANTOR_VOICE": "assets_src/voices/worker/actor_ref_gandalf.wav",
     "BRINER_VOICE": "assets_src/voices/ealoseum/actor_ref_gandalf.wav",
     "TALLYWIFE_VOICE": "assets_src/voices/kuero/actor_ref_attenborough.wav",

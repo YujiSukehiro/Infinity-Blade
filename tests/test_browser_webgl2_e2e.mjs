@@ -808,7 +808,7 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     // 6. the Keeper Lantern (`?autostart=throne`, NODE_11) -> <=33% HP Choice -> Ending: Tend & Ending: Break (`FLOOR_GLOW` hologram)
     await game.boot({ searchParams: "?autostart=throne" });
     harness.stepRafFrames(2);
-    game.combatFSM.foe.isFirstRaidriarKillRun = true;
+    game.combatFSM.foe.isFirstKeeperKillRun = true;
     game._showDiegeticThroneChoice();
     assert.equal(game.ui.activeScreen, UI_SCREENS.LENS_CHOICE);
 

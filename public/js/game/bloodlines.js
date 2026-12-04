@@ -258,7 +258,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
   const randomFn = rng || createSeededRng((slot.currentRun?.runSeed ?? 1) + enc.encounterIndex * 37);
   const C = Math.max(0, slot.ngPlusCycle ?? 0);
   const B = slot.ebb ?? 1;
-  const K = Math.max(0, slot.godKingKills ?? 0);
+  const K = Math.max(0, slot.keeperKills ?? 0);
 
   // 1. Tutorial Prologue Shingle Reeve
   if (nodeId === 'NODE_00') {
@@ -299,7 +299,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
       magicAndElementalImmune: level >= 100,
       midFightLensChoiceAtHPFraction: showLensPrompt ? 0.33 : null,
       preFightCutscene: selectThroneConfrontationCutscene({
-        godKingKills: slot.godKingKillsTotal ?? K,
+        keeperKills: slot.keeperKillsTotal ?? K,
         equippedWeaponId: slot.equipped?.weapon
       })
     };
@@ -632,7 +632,7 @@ export function handlePlayerDeath(slot, worldEnchantments = {}) {
  * - 'CHOICE_TEND_LIGHT' -> Ending: Tend ("Off the Chart", restarts next Ebb without incrementing K)
  * - 'CHOICE_BREAK_LENS' -> Refusal cutscene & Phase 2 Keeper Fury
  */
-export function resolveGodKingMidFightChoice(slot, choiceId, worldEnchantments = {}) {
+export function resolveKeeperMidFightChoice(slot, choiceId, worldEnchantments = {}) {
   slot.currentRun.lensChoiceSeenThisRun = true;
 
   if (choiceId === 'CHOICE_TEND_LIGHT') {
@@ -659,17 +659,17 @@ export function resolveGodKingMidFightChoice(slot, choiceId, worldEnchantments =
  * Completes Ending: Break (Slaying the Keeper in NODE_11):
  * - Unlocks wpn_43 (Dead Reckoning) for Store purchase at 514,900 Gold (NOT dropped free into inventory!)
  * - Checks "Waste Not, Want Not" BEFORE resetting currentRun
- * - Increments godKingKills (+50 the Keeper Level next run) and advances to Ebb B + 1
+ * - Increments keeperKills (+50 the Keeper Level next run) and advances to Ebb B + 1
  */
-export function completeGodKingVictory(slot, worldEnchantments = {}) {
+export function completeKeeperVictory(slot, worldEnchantments = {}) {
   if (!slot.currentRun.clearedEncounterNodes.includes('NODE_11')) {
     slot.currentRun.clearedEncounterNodes.push('NODE_11');
   }
-  slot.godKingKills = (slot.godKingKills ?? 0) + 1;
-  slot.godKingKillsTotal = (slot.godKingKillsTotal ?? 0) + 1;
+  slot.keeperKills = (slot.keeperKills ?? 0) + 1;
+  slot.keeperKillsTotal = (slot.keeperKillsTotal ?? 0) + 1;
   slot.infinityBladeStoreUnlocked = true;
-  slot.defeatedGodKing = true;
-  if (slot.unlockFlags) slot.unlockFlags.defeatedGodKing = true;
+  slot.defeatedKeeper = true;
+  if (slot.unlockFlags) slot.unlockFlags.defeatedKeeper = true;
 
   const victoryAch = evaluateAndUnlockAchievements(slot, { type: 'ENDING_BREAK_LENS_BROKEN' });
   const nextGen = advanceNextEbbGeneration(slot, worldEnchantments);
@@ -680,7 +680,7 @@ export function completeGodKingVictory(slot, worldEnchantments = {}) {
     hologramType: 'LIGHT_THROUGH_FLOORBOARDS',
     infinityBladeGrantedFree: false,
     infinityBladeStorePriceGold: 514900,
-    nextGodKingLevel: 50 + 50 * slot.godKingKills + 50 * (slot.ngPlusCycle ?? 0),
+    nextKeeperLevel: 50 + 50 * slot.keeperKills + 50 * (slot.ngPlusCycle ?? 0),
     newEbb: nextGen.newEbb,
     unlockedAchievements: [...victoryAch, ...nextGen.unlockedAchievements]
   };
@@ -730,7 +730,7 @@ export function startNewGamePlus(slot) {
   slot.ngPlusCycle = (slot.ngPlusCycle ?? 0) + 1;
   slot.mode = 'NewGamePlus';
   slot.ebb = 1;
-  slot.godKingKills = 0;
+  slot.keeperKills = 0;
   slot.gold = 0;
   slot.potions = { small: 0, full: 1, carryCap: slot.potions?.carryCap ?? 99 };
   slot.statRespecCount = 0;

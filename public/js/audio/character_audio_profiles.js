@@ -188,13 +188,13 @@ export function resolveFoeActionAudio(foeSpec = null, { isHeavy = false } = {}) 
     archetype: resolved.vocalArchetype || null,
   });
 
-  if (tid === "titan_07" || vocalArchetype === FOE_VOCAL_ARCHETYPES.RAIDRIAR) {
+  if (tid === "titan_07" || vocalArchetype === FOE_VOCAL_ARCHETYPES.KEEPER) {
     return {
       foeId: tid || "titan_07",
       swingCue: isHeavy ? "infinity_blade_swing" : "titan_whoosh_heavy",
       hitPlayerCue: "wpn_hit_heavy_crush",
       footstepPitch: 0.94,
-      vocalArchetype: FOE_VOCAL_ARCHETYPES.RAIDRIAR,
+      vocalArchetype: FOE_VOCAL_ARCHETYPES.KEEPER,
     };
   }
 

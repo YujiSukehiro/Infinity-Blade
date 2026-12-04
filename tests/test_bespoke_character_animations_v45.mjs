@@ -511,26 +511,26 @@ test('5. v46 Expressive Physical Story-Acting Cutscene Clips (15 clips) exhibit 
   assert.ok(ahGazeDeg >= 18.0 && ahGazeDeg <= 25.5, `Cutscene_Awe_Hologram gaze elevation (${ahGazeDeg.toFixed(2)}°) must be in [18°, 25.5°]`);
 
   // 5B. the Keeper (`titan_07`), Shingle Reeve (`titan_17`), the Cantor (`titan_08`), the Windlass (`titan_25`)
-  const raidriar = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_07.glb'));
-  raidriar.update(0);
-  const rPel = raidriar.nodeNameMap.get('pelvis');
-  const rHl = raidriar.nodeNameMap.get('hand_l');
-  const rWpn = raidriar.resolveBoneNode('WeaponMountR', 15);
+  const keeper = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_07.glb'));
+  keeper.update(0);
+  const rPel = keeper.nodeNameMap.get('pelvis');
+  const rHl = keeper.nodeNameMap.get('hand_l');
+  const rWpn = keeper.resolveBoneNode('WeaponMountR', 15);
 
-  sampleAt(raidriar, 'Cutscene_Throne_Command', 1.42);
-  assert.ok(getNodePos(raidriar, rHl)[2] - getNodePos(raidriar, rPel)[2] >= 0.40, 'Cutscene_Throne_Command must sweep left hand forward');
+  sampleAt(keeper, 'Cutscene_Throne_Command', 1.42);
+  assert.ok(getNodePos(keeper, rHl)[2] - getNodePos(keeper, rPel)[2] >= 0.40, 'Cutscene_Throne_Command must sweep left hand forward');
 
-  sampleAt(raidriar, 'Cutscene_Offer_Hand', 1.50);
-  assert.ok(getNodePos(raidriar, rHl)[2] - getNodePos(raidriar, rPel)[2] >= 0.45, 'Cutscene_Offer_Hand must extend open left hand forward');
+  sampleAt(keeper, 'Cutscene_Offer_Hand', 1.50);
+  assert.ok(getNodePos(keeper, rHl)[2] - getNodePos(keeper, rPel)[2] >= 0.45, 'Cutscene_Offer_Hand must extend open left hand forward');
 
-  sampleAt(raidriar, 'Cutscene_Execute_Impale', 1.18);
-  const eiApexY = getNodePos(raidriar, rWpn)[1];
-  sampleAt(raidriar, 'Cutscene_Execute_Impale', 1.54);
-  const eiLowY = getNodePos(raidriar, rWpn)[1];
+  sampleAt(keeper, 'Cutscene_Execute_Impale', 1.18);
+  const eiApexY = getNodePos(keeper, rWpn)[1];
+  sampleAt(keeper, 'Cutscene_Execute_Impale', 1.54);
+  const eiLowY = getNodePos(keeper, rWpn)[1];
   assert.ok(eiApexY - eiLowY >= 0.68, `Cutscene_Execute_Impale downward impale (${(eiApexY - eiLowY).toFixed(3)}m) < 0.68m`);
 
-  sampleAt(raidriar, 'Cutscene_Impaled_Collapse', 2.50);
-  assert.ok(getNodePos(raidriar, rPel)[1] <= 0.36, 'Cutscene_Impaled_Collapse must slump down onto the flagstones');
+  sampleAt(keeper, 'Cutscene_Impaled_Collapse', 2.50);
+  assert.ok(getNodePos(keeper, rPel)[1] <= 0.36, 'Cutscene_Impaled_Collapse must slump down onto the flagstones');
 
   const darkKnight = new GLTFInstance(loadParsedGLB('assets/models/characters/titan_17.glb'));
   sampleAt(darkKnight, 'Cutscene_Champion_Step_Down', 0.0);

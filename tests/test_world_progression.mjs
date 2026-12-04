@@ -62,7 +62,7 @@ import {
   advanceToCastleNode,
   beginCastleRun,
   collectWorldPickup,
-  completeGodKingVictory,
+  completeKeeperVictory,
   completePrologueNormal,
   completeRebirthChamberVictory,
   computeNodeEncounterSpec,
@@ -70,7 +70,7 @@ import {
   handlePlayerDeath,
   openCastleChest,
   recordNodeVictory,
-  resolveGodKingMidFightChoice,
+  resolveKeeperMidFightChoice,
   restartEbbOne,
   startNewGamePlus,
   triggerSpringTideFromPrologue
@@ -396,10 +396,10 @@ test('6. Endings A & B, the Keeper scaling/immunity, and "Waste Not, Want Not" 1
   assert.equal(checkWasteNotWantNotRun(slot), true);
 
   // Refuse TEND -> Slay the Keeper (Ending: Break)
-  const breakRes = resolveGodKingMidFightChoice(slot, 'CHOICE_BREAK_LENS');
+  const breakRes = resolveKeeperMidFightChoice(slot, 'CHOICE_BREAK_LENS');
   assert.equal(breakRes.resumesCombatPhase2, true);
 
-  const endB = completeGodKingVictory(slot);
+  const endB = completeKeeperVictory(slot);
   assert.equal(endB.endingCode, 'ENDING_BREAK');
   assert.equal(endB.hologramType, 'LIGHT_THROUGH_FLOORBOARDS');
   assert.equal(endB.infinityBladeGrantedFree, false);
@@ -417,11 +417,11 @@ test('6. Endings A & B, the Keeper scaling/immunity, and "Waste Not, Want Not" 1
   assert.equal(gkSpec2.magicAndElementalImmune, true);
   assert.equal(gkSpec2.preFightCutscene.id, 'SCENE_04B_LANTERN_NEW_KEEPER');
 
-  // Test Ending: Tend (TEND -> "Off the Chart") without incrementing godKingKills
-  const endA = resolveGodKingMidFightChoice(slot, 'CHOICE_TEND_LIGHT');
+  // Test Ending: Tend (TEND -> "Off the Chart") without incrementing keeperKills
+  const endA = resolveKeeperMidFightChoice(slot, 'CHOICE_TEND_LIGHT');
   assert.equal(endA.endingCode, 'ENDING_TEND');
   assert.ok(slot.unlockedAchievements.ach_off_the_chart);
-  assert.equal(slot.godKingKills, 1);
+  assert.equal(slot.keeperKills, 1);
   assert.equal(slot.ebb, 3);
 });
 
@@ -584,8 +584,8 @@ test('9. Seamless cross-module SaveSlotState compatibility with progression_xp.j
 
   // Before defeating the Keeper, wpn_43 (Dead Reckoning) is locked in Store; after Ending: Break, it unlocks!
   assert.equal(isItemUnlockedInStore('wpn_43', slot), false);
-  completeGodKingVictory(slot);
-  assert.equal(slot.unlockFlags.defeatedGodKing, true);
+  completeKeeperVictory(slot);
+  assert.equal(slot.unlockFlags.defeatedKeeper, true);
   assert.equal(isItemUnlockedInStore('wpn_43', slot), true);
 });
 
@@ -1216,7 +1216,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   assert.ok(game.slot.unlockedAchievements.ach_five_ebbs, '8/15 Royal Ebb');
 
   // 5) 5x Keeper Kills (`ach_lens_breaker`)
-  while ((game.slot.godKingKillsTotal ?? 0) < 5) {
+  while ((game.slot.keeperKillsTotal ?? 0) < 5) {
     await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
     await slayActiveFoeWithComboStabAndMagic();
     await game.continueAfterVictoryModal();
@@ -1963,11 +1963,11 @@ test('15. Cycle 11 50-Ebb Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-Master
       if (bl % 9 === 0) {
         // Slay the Keeper (Ending: Break) along full upper castle DAG on BL 9, 18, 27, 36, 45 -> 5x Keeper kills!
         walkUpperRouteToThrone(slot0);
-        completeGodKingVictory(slot0);
+        completeKeeperVictory(slot0);
       } else if (bl === 10) {
         // Exercise Ending: Tend (TEND) on BL 10
         walkUpperRouteToThrone(slot0);
-        resolveGodKingMidFightChoice(slot0, 'CHOICE_TEND_LIGHT');
+        resolveKeeperMidFightChoice(slot0, 'CHOICE_TEND_LIGHT');
       } else {
         // The Flood and the next ebb
         handlePlayerDeath(slot0);
@@ -1976,7 +1976,7 @@ test('15. Cycle 11 50-Ebb Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-Master
   }
 
   assert.equal(slot0.ebb, 50, 'Must reach Ebb 50 cleanly');
-  assert.equal(slot0.godKingKills, 5, 'Must accumulate 5 Keeper kills across 50-Ebb climb');
+  assert.equal(slot0.keeperKills, 5, 'Must accumulate 5 Keeper kills across 50-Ebb climb');
   assert.ok(slot0.unlockedAchievements.ach_five_ebbs, 'BL 50 climb must unlock Royal Ebb');
   assert.ok(slot0.unlockedAchievements.ach_lens_breaker, '5 Keeper kills must unlock Lens-Breaker');
 
@@ -2587,7 +2587,7 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   assert.equal(slot.reachedSpringTide10, true, 'Permanent BL -10 Drowned Bellman Store unlock must persist');
 
   // Stage B: Defeat the Keeper (`wpn_43` Store unlock) -> Ending: The Root -> Enter NG+^1 -> Ending: The Root -> Enter NG+^2 (`wpn_52` Shard unlock)!
-  completeGodKingVictory(slot);
+  completeKeeperVictory(slot);
   assert.equal(isItemUnlockedInStore('wpn_43', slot), true, 'Defeating the Keeper must unlock wpn_43 in Store');
 
   completeRebirthChamberVictory(slot);
@@ -2765,11 +2765,11 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   walkUpperCastle(false);
   assert.equal(slot.currentNodeId, 'NODE_11');
   await playAndVerifyCutscene(selectThroneConfrontationCutscene({
-    godKingKills: slot.godKingKillsTotal,
+    keeperKills: slot.keeperKillsTotal,
     equippedWeaponId: slot.equipped.weapon,
   }));
   await playAndVerifyCutscene('SCENE_05_THE_LENS');
-  const endARes = resolveGodKingMidFightChoice(slot, 'CHOICE_TEND_LIGHT');
+  const endARes = resolveKeeperMidFightChoice(slot, 'CHOICE_TEND_LIGHT');
   await playAndVerifyCutscene(endARes.cutscene);
   assert.equal(endARes.endingCode, 'ENDING_TEND');
   assert.equal(slot.ebb, 2);
@@ -2780,13 +2780,13 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   // Ebb 2 Scion: 100% Upper-Castle Loot Sweep (`ach_nothing_overboard`) -> Refuse the Keeper (`SCENE_05B`) -> Ending: Break (`SCENE_06`)!
   walkUpperCastle(true);
   await playAndVerifyCutscene('SCENE_05_THE_LENS');
-  const breakRes = resolveGodKingMidFightChoice(slot, 'CHOICE_BREAK_LENS');
+  const breakRes = resolveKeeperMidFightChoice(slot, 'CHOICE_BREAK_LENS');
   await playAndVerifyCutscene(breakRes.cutscene);
   assert.equal(breakRes.resumesCombatPhase2, true);
-  const endBRes = completeGodKingVictory(slot);
+  const endBRes = completeKeeperVictory(slot);
   await playAndVerifyCutscene(endBRes.cutscene);
   assert.equal(slot.ebb, 3);
-  assert.equal(slot.defeatedGodKing, true);
+  assert.equal(slot.defeatedKeeper, true);
   assert.ok(slot.unlockedAchievements.ach_nothing_overboard, '6/15 Waste Not, Want Not');
   assert.ok(slot.unlockedAchievements.ach_lamp_out, '7/15 Now Stay Down!');
   slot = checkpointSaveRoundTrip(slot, 'Checkpoint 3: Post-Ending: Break');
@@ -2794,16 +2794,16 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   /* ========================================================================
    * PHASE 3: the new Keeper (5 Kills) -> Tide Door -> 3 Throat vaults -> Ending: The Root -> NG+ (Item^2)
    * ======================================================================== */
-  // Slay the new Keeper (`SCENE_04B`) 4 more times (`godKingKillsTotal === 5`, `ebb === 7 >= 5`)!
-  while ((slot.godKingKillsTotal ?? 0) < 5) {
+  // Slay the new Keeper (`SCENE_04B`) 4 more times (`keeperKillsTotal === 5`, `ebb === 7 >= 5`)!
+  while ((slot.keeperKillsTotal ?? 0) < 5) {
     walkUpperCastle(false);
     const rebornScene = selectThroneConfrontationCutscene({
-      godKingKills: slot.godKingKillsTotal,
+      keeperKills: slot.keeperKillsTotal,
       equippedWeaponId: slot.equipped.weapon,
     });
     assert.equal(rebornScene.id, 'SCENE_04B_LANTERN_NEW_KEEPER');
     await playAndVerifyCutscene(rebornScene);
-    completeGodKingVictory(slot);
+    completeKeeperVictory(slot);
   }
   assert.ok(slot.unlockedAchievements.ach_five_ebbs, '8/15 Royal Ebb');
   assert.ok(slot.unlockedAchievements.ach_lens_breaker, '9/15 Lens-Breaker');
@@ -3432,13 +3432,13 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   assert.equal(sDeath.obeliskUnlocked, true, 'Tide Door unlock persists across Ebbs within same NG+ cycle');
   assert.deepEqual(sDeath.soulCellsCleared, { kuero: true, gortoel: true, ealoseum: false });
 
-  // 2) Ending: Tend (`resolveGodKingMidFightChoice('CHOICE_TEND_LIGHT')`)
+  // 2) Ending: Tend (`resolveKeeperMidFightChoice('CHOICE_TEND_LIGHT')`)
   const sEndA = structuredClone(baseSnap);
   sEndA.currentNodeId = 'NODE_11';
-  const resA = resolveGodKingMidFightChoice(sEndA, 'CHOICE_TEND_LIGHT');
+  const resA = resolveKeeperMidFightChoice(sEndA, 'CHOICE_TEND_LIGHT');
   assert.equal(resA.endingCode, 'ENDING_TEND');
   assert.equal(sEndA.ebb, 7);
-  assert.equal(sEndA.godKingKills, 0, 'Ending: Tend must NOT increment godKingKills');
+  assert.equal(sEndA.keeperKills, 0, 'Ending: Tend must NOT increment keeperKills');
   assert.ok(sEndA.unlockedAchievements.ach_off_the_chart);
   assert.equal(sEndA.level, 24);
   assert.equal(totalSkillPointBudget(sEndA), baseSPBudget);
@@ -3447,13 +3447,13 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   assert.equal(sEndA.itemProgress.wpn_14.xp, 650);
   assert.deepEqual(sEndA.currentRun.openedChests, []);
 
-  // 3) Ending: Break (`completeGodKingVictory`)
+  // 3) Ending: Break (`completeKeeperVictory`)
   const sEndB = structuredClone(baseSnap);
   sEndB.currentNodeId = 'NODE_11';
-  const resB = completeGodKingVictory(sEndB);
+  const resB = completeKeeperVictory(sEndB);
   assert.equal(resB.endingCode, 'ENDING_BREAK');
   assert.equal(sEndB.ebb, 7);
-  assert.equal(sEndB.godKingKills, 1);
+  assert.equal(sEndB.keeperKills, 1);
   assert.equal(sEndB.infinityBladeStoreUnlocked, true);
   assert.equal(sEndB.ownedItems.includes('wpn_43'), false, 'Ending: Break unlocks wpn_43 in Store, never grants free');
   assert.equal(isItemUnlockedInStore('wpn_43', sEndB), true);
@@ -3554,7 +3554,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   let dynSlot = createFreshSaveSlot(0, 'Six-Cycle Dynasty');
   completePrologueNormal(dynSlot);
   // Unlock the Keeper Store + BL -10 Drowned Bellman in NG+0 so Store tier deltas isolate NG+1 vs NG+2+ unlocks cleanly
-  completeGodKingVictory(dynSlot);
+  completeKeeperVictory(dynSlot);
   dynSlot.darkMechUnlocked = true;
   dynSlot.reachedSpringTide10 = true;
   dynSlot.unlockFlags.reachedSpringTide10 = true;
