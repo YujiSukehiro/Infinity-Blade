@@ -75,12 +75,12 @@
 
     // Service Worker Registration & Plain-HTTP Local Dev Guard (v48):
     // Enabled on HTTPS origins (including GitHub Pages, https://127.0.0.1 & https://localhost) and ?sw=1.
-    // Purged only on plain http://127.0.0.1 or http://localhost (without ?sw=1), ?nosw=1, or ibapp:.
+    // Purged only on plain http://127.0.0.1 or http://localhost (without ?sw=1), ?nosw=1, or ebbapp:.
     if ("serviceWorker" in navigator) {
-      const PURGE_KEY = 'ib_sw_purged_v48';
+      const PURGE_KEY = 'ebb_sw_purged_v1';
       const swParams = new URLSearchParams(location.search);
       const swExplicitEnable = swParams.get("sw") === "1";
-      const swExplicitDisable = swParams.get("nosw") === "1" || location.protocol === "ibapp:";
+      const swExplicitDisable = swParams.get("nosw") === "1" || location.protocol === "ebbapp:";
       const isLocalHost = location.hostname === "127.0.0.1" || location.hostname === "localhost";
       const isPlainHttpLocalDev = isLocalHost && location.protocol !== "https:" && !swExplicitEnable;
       const shouldPurgeSw = swExplicitDisable || isPlainHttpLocalDev;

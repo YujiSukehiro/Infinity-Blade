@@ -13,7 +13,7 @@ import {ATTACK_CHAINS} from './combat/enemy_ai.js';
 import {CASTLE_NODES,POI_CATEGORIES,buildGuidedPoiWalkPlan,evaluateCatmullRom3D,getAvailableOutgoingLinks,getNodeVantageWaypoints,getSkeletonKeyCount,resolveEntryVantageSpec,} from './data/castle_graph.js';
 import {CUTSCENES,VOICE_LINES,formatGenerationalCard,selectThroneConfrontationCutscene} from './data/dialogue_pangean.js';
 import {ALL_ACHIEVEMENT_IDS,ACHIEVEMENTS_DB,evaluateAndUnlockAchievements,} from './game/achievements.js';
-import {SaveSystem,STARTER_LOADOUT,PROLOGUE_LOADOUT,} from './game/save_system.js';
+import {SaveSystem,STARTER_LOADOUT,PROLOGUE_LOADOUT,CAREER_STATS_STORAGE_PREFIX,migrateLegacyIdentityTokens} from './game/save_system.js';
 import {beginCastleRun,completePrologueNormal,triggerNegativeBloodlineFromPrologue,restartBloodlineOne,computeNodeEncounterSpec,advanceToCastleNode,collectWorldPickup,openCastleChest,activateObeliskInDungeon,recordNodeVictory,handlePlayerDeath,resolveGodKingMidFightChoice,completeGodKingVictory,completeRebirthChamberVictory,continueCurrentCycleAfterArcharin,startNewGamePlus as startBloodlineNewGamePlus,SurvivorArenaSession,MultiplayerArenaMatch,ARENA_PLAYABLE_TITANS,MP_PLAYABLE_TITANS,} from './game/bloodlines.js';
 import {ANIMATION_MANIFEST,CLASH_STRAIN_CLIP_CANDIDATES,PARRY_COUNTER_SLASH_CANDIDATES,TITAN_SHIELD_BASH_KICK_CANDIDATES,TITAN_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,resolveTitanBigMoveCandidates,RIG_DEATH_COLLAPSE_BY_RIG,resolveRigDeathCollapseCandidates,resolveRigDeathShockwaveSchedule,BOSS_INTRO_TAUNT_BY_TITAN_ID,resolveBossIntroTauntCandidates,resolveDirectionalHitReactCandidates,} from './game/animation_manifest.js';
 import {EQUIP_SLOTS,computePlayerTotals,xpRequiredForNextLevel,getItemMasteryTargetXP,isItemMasteredInCycle,computeBattleVictoryXP,distributeBattleXPToLoadout,masterItemWithGold,equipItem,buyStoreItem,sellInventoryItem,grantFreeItemDrop,allocateSkillPoint,resetAllocatedStats,useHealthPotion,restoreShieldBetweenBattles,computeBattleGoldDrop,} from './game/progression_xp.js';
@@ -201,7 +201,7 @@ const alignedLines=cid
 return{id:cutsceneSpec.id,title:rawTitle||cutsceneSpec.id,musicTrack:cutsceneSpec.musicTrack||null,...(typeof cutsceneSpec.hasNativeVideoAudio==='boolean'?{hasNativeVideoAudio:cutsceneSpec.hasNativeVideoAudio}:{}),lines:alignedLines,};
 }
 export const ARENA_MULTIPLAYER_TITANS=MP_PLAYABLE_TITANS;
-export const CAREER_STATS_STORAGE_PREFIX='ib1_2010_career_stats_';
+export {CAREER_STATS_STORAGE_PREFIX};
 export function normalizeCareerStats(raw=null,slot=null){const src=raw&&typeof raw==='object'?raw:{};
 const toNonNegInt=(v,fb=0)=>{const n=Number(v);
 return Number.isFinite(n)?Math.max(0,Math.trunc(n)):fb;
@@ -1076,7 +1076,7 @@ const raw=
 typeof this.saveSystem?._safeGetItem==='function'
 ?this.saveSystem._safeGetItem(key,`CAREER_${slotIndex}`)
 :this.saveSystem?.storage?.getItem?.(key);
-if(raw){persisted=JSON.parse(raw);
+if(raw){persisted=migrateLegacyIdentityTokens(JSON.parse(raw));
 }
 }catch{}
 const cur=slot?.careerStats&&typeof slot.careerStats==='object'?slot.careerStats:{};

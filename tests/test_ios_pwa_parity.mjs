@@ -17,7 +17,7 @@
  *   6. Native iOS / iPadOS `WKWebView` Swift Wrapper (`ios/InfinityBladeWrapper/`) configuration:
  *      `allowsInlineMediaPlayback = true`, `mediaTypesRequiringUserActionForPlayback = []`,
  *      `allowsBackForwardNavigationGestures = false`, `preferredScreenEdgesDeferringSystemGestures = .all`,
- *      `BundledGameSchemeHandler` `ibapp://` HTTP 206 slicing & path-traversal guard, `AVAudioSession`, and `Info.plist`.
+ *      `BundledGameSchemeHandler` `ebbapp://` HTTP 206 slicing & path-traversal guard, `AVAudioSession`, and `Info.plist`.
  */
 
 import test from 'node:test';
@@ -173,7 +173,7 @@ test('4. Live sw.js Execution: Install Pre-Cache, Stale Purge, Network-First Dev
 
   // Build in-memory CacheStorage & disk-backed network simulator
   const cacheBuckets = new Map();
-  cacheBuckets.set('infinity-blade-ib1-pwa-v1-stale', new Map([['https://ib1.local/old.js', new Response('old')]]));
+  cacheBuckets.set('infinity-blade-ib1-pwa-v1-stale', new Map([['https://ib1.local/old.js', new Response('old')]])); // LEGACY-KEEP
 
   const normalizeKey = (reqOrUrl) => {
     const raw = typeof reqOrUrl === 'string' ? reqOrUrl : reqOrUrl.url;
@@ -271,7 +271,7 @@ test('4. Live sw.js Execution: Install Pre-Cache, Stale Purge, Network-First Dev
   listeners.get('activate')({ waitUntil: (p) => activatePromises.push(p) });
   await Promise.all(activatePromises);
   assert.equal(claimedClients, true);
-  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v1-stale'), false, 'activate must purge stale cache versions');
+  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v1-stale'), false, 'activate must purge stale cache versions'); // LEGACY-KEEP
   assert.equal(cacheBuckets.size, 1);
 
   const dispatchSwFetch = async (urlStr, init = {}) => {
@@ -345,7 +345,7 @@ test('5. Native iPhone / iPad WKWebView Swift Wrapper (ios/InfinityBladeWrapper/
   // Mandatory WKWebView inline & zero-gesture media/WebAudio playback configuration
   assert.match(gameWebViewSwift, /allowsInlineMediaPlayback\s*=\s*true/);
   assert.match(gameWebViewSwift, /mediaTypesRequiringUserActionForPlayback\s*=\s*\[\s*\]/);
-  assert.match(gameWebViewSwift, /setURLSchemeHandler\(BundledGameSchemeHandler\(\),\s*forURLScheme:\s*"ibapp"\)/);
+  assert.match(gameWebViewSwift, /setURLSchemeHandler\(BundledGameSchemeHandler\(\),\s*forURLScheme:\s*"ebbapp"\)/);
 
   // Rubber-banding, edge-back-swipe, link-preview & system-edge-gesture deferral locks
   assert.match(gameWebViewSwift, /scrollView\.isScrollEnabled\s*=\s*false/);
@@ -812,7 +812,7 @@ test('7. Cycle 28 Turnkey package.json Scripts, Mac + iPhone README Guide Accura
   assert.match(appSwift, /GameWebViewContainer\(\)/);
   assert.match(webSwift, /final\s+class\s+BundledGameSchemeHandler:\s*NSObject,\s*WKURLSchemeHandler/);
   assert.match(webSwift, /struct\s+GameWebViewContainer:\s*UIViewControllerRepresentable/);
-  assert.match(webSwift, /ibapp:\/\/local\/index\.html/);
+  assert.match(webSwift, /ebbapp:\/\/local\/index\.html/);
   assert.match(plistXml, /<\?xml\s+version="1\.0"/);
   assert.match(plistXml, /<plist\s+version="1\.0">/);
   assert.match(plistXml, /<\/plist>/);
@@ -1002,8 +1002,9 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.match(lanServerSrc, /\/__ib_telemetry\/latest/, 'serve_https_lan.py must expose /__ib_telemetry/latest');
 
   const swSrc = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
-  assert.match(swSrc, /CACHE_NAME\s*=\s*"infinity-blade-ib1-pwa-v50"/, 'sw.js must bump cache version to v50 for full-game 18-scene clock-slaved cinema & hot 206 Range cache');
-  assert.match(swSrc, /"infinity-blade-ib1-pwa-v49"/, 'sw.js LEGACY_CACHE_NAMES must retain v49');
+  assert.match(swSrc, /CACHE_NAME\s*=\s*"ebbsworn-pwa-v1"/, 'sw.js must use the ebbsworn-pwa cache (replacing legacy v50) for full-game 18-scene clock-slaved cinema & hot 206 Range cache');
+  assert.match(swSrc, /"infinity-blade-ib1-pwa-v49"/, 'sw.js LEGACY_CACHE_NAMES must retain v49'); // LEGACY-KEEP
+  assert.match(swSrc, /"infinity-blade-ib1-pwa-v50"/, 'sw.js LEGACY_CACHE_NAMES must retain v50'); // LEGACY-KEEP
 });
 
 test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob Store, 1600ms/500ms Hanging-Socket Abort & HTTPS/?sw=1 Bootstrap Gate', async () => {
@@ -1101,7 +1102,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
       txScopes,
       indexedDB: {
         open(name, version = 1) {
-          assert.equal(name, 'ib_device_asset_pack_v1');
+          assert.equal(name, 'ebb_asset_pack_v1');
           const req = { result: dbObj, onupgradeneeded: null, onsuccess: null, onerror: null, onblocked: null };
           queueMicrotask(() => {
             dbObj.closed = false;
@@ -1284,7 +1285,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   const activateWait = [];
   swListeners.get('activate')({ waitUntil: (p) => activateWait.push(p) });
   await Promise.all(activateWait);
-  assert.equal(cacheBuckets.has('infinity-blade-ib1-pwa-v50'), true, 'sw.js must open infinity-blade-ib1-pwa-v50 cache');
+  assert.equal(cacheBuckets.has('ebbsworn-pwa-v1'), true, 'sw.js must open ebbsworn-pwa-v1 cache');
 
   const dispatchFetch = async (urlStr, init = {}) => {
     const { mode, ...rest } = init;
@@ -1589,7 +1590,7 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   const inlineScripts = [...htmlSource.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   assert.equal(inlineScripts.length, 1, 'Expected inline bootstrap script in public/index.html');
   const bootstrapScript = inlineScripts[0];
-  assert.match(bootstrapScript, /ib_sw_purged_v48/);
+  assert.match(bootstrapScript, /ebb_sw_purged_v1/);
 
   const runIndexBootstrap = async (href, { isSecureContext = true, hadController = false } = {}) => {
     const loc = new URL(href);
@@ -1675,12 +1676,12 @@ test('10. Cycle 43 Unified sw.js v44 + IndexedDB v2 Pipeline, Zero-Pinned-Blob S
   });
   assert.equal(httpSw1.unregisteredCount, 0);
 
-  // c) http://127.0.0.1:8090/ (plain HTTP without ?sw=1) -> purges SW & reloads once under ib_sw_purged_v48!
+  // c) http://127.0.0.1:8090/ (plain HTTP without ?sw=1) -> purges SW & reloads once under ebb_sw_purged_v1!
   const plainHttpLocal = await runIndexBootstrap('http://127.0.0.1:8090/', { isSecureContext: true, hadController: true });
   assert.equal(plainHttpLocal.registeredArgs, null);
   assert.equal(plainHttpLocal.unregisteredCount, 1);
   assert.equal(plainHttpLocal.reloaded, true);
-  assert.equal(plainHttpLocal.sessionMap.get('ib_sw_purged_v48'), '1');
+  assert.equal(plainHttpLocal.sessionMap.get('ebb_sw_purged_v1'), '1');
 
   // d) https://127.0.0.1:8443/?nosw=1 -> purges SW!
   const httpsNoSw = await runIndexBootstrap('https://127.0.0.1:8443/?nosw=1', { isSecureContext: true });

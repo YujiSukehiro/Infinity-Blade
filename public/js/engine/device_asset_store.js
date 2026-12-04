@@ -1,5 +1,6 @@
 
-const DB_NAME = "ib_device_asset_pack_v1";
+const DB_NAME = "ebb_asset_pack_v1";
+const LEGACY_DB_NAMES = ["ib_device_asset_pack_v1"]; // LEGACY-KEEP
 const DB_VERSION = 2;
 const STORE_ASSETS = "assets";
 const STORE_BLOBS = "blobs";
@@ -102,7 +103,7 @@ export class DeviceAssetStore {
     this.installedBytes = 0;
     this.isNativeBundle = Boolean(
       typeof globalThis.location !== "undefined" &&
-        (globalThis.location.protocol === "ibapp:" || globalThis.location.protocol === "file:")
+        (globalThis.location.protocol === "ebbapp:" || globalThis.location.protocol === "file:")
     );
     this.objectUrlCache = new Map(); // Zero-pinned-Blob invariant: stays empty (`size === 0`)
     this._pendingImageBinds = [];
@@ -154,6 +155,10 @@ export class DeviceAssetStore {
     } catch {
     }
 
+    try {
+      // The pre-Ebbsworn asset pack is re-downloadable: drop it rather than migrate it.
+      for (const legacyDb of LEGACY_DB_NAMES) globalThis.indexedDB?.deleteDatabase?.(legacyDb);
+    } catch {}
     try {
       this.db = await new Promise((resolve, reject) => {
         const req = globalThis.indexedDB.open(DB_NAME, DB_VERSION);

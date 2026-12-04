@@ -2,7 +2,7 @@
 
 > **Zero-Xcode Option (Instant Wireless iPhone App)**: You do **NOT** need Xcode to play *Infinity Blade* fullscreen and offline on a physical iPhone! Run `npm start` (or `./scripts/play_on_mac_and_iphone.sh`), scan the built-in QR code in **Options -> Play on iPhone / iPad**, and tap **Share -> Add to Home Screen** in iOS Safari.
 
-This folder now includes a **ready-to-build Xcode project** (`InfinityBlade.xcodeproj`) that bundles `public/` directly into `InfinityBlade.app/public` and serves it offline over `ibapp://local/index.html?nosw=1` with full `HTTP 206 Partial Content` `.m4a` slicing, landscape orientation lock, and iOS system-edge gesture deferral.
+This folder now includes a **ready-to-build Xcode project** (`InfinityBlade.xcodeproj`) that bundles `public/` directly into `InfinityBlade.app/public` and serves it offline over `ebbapp://local/index.html?nosw=1` with full `HTTP 206 Partial Content` `.m4a` slicing, landscape orientation lock, and iOS system-edge gesture deferral.
 
 ---
 

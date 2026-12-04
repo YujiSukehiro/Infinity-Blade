@@ -12,27 +12,29 @@
  *     cached ArrayBuffers — mandatory for iOS Safari / WebKit `.m4a` audio decoding when offline!
  */
 
-const CACHE_NAME = "infinity-blade-ib1-pwa-v50";
+const CACHE_NAME = "ebbsworn-pwa-v1";
 const LEGACY_CACHE_NAMES = [
-  "infinity-blade-ib1-pwa-v1",
-  "infinity-blade-ib1-pwa-v2",
-  "infinity-blade-ib1-pwa-v3",
-  "infinity-blade-ib1-pwa-v37",
-  "infinity-blade-ib1-pwa-v38",
-  "infinity-blade-ib1-pwa-v39",
-  "infinity-blade-ib1-pwa-v40",
-  "infinity-blade-ib1-pwa-v41",
-  "infinity-blade-ib1-pwa-v42",
-  "infinity-blade-ib1-pwa-v43",
-  "infinity-blade-ib1-pwa-v44",
-  "infinity-blade-ib1-pwa-v45",
-  "infinity-blade-ib1-pwa-v46",
-  "infinity-blade-ib1-pwa-v47",
-  "infinity-blade-ib1-pwa-v48",
-  "infinity-blade-ib1-pwa-v49",
+  "infinity-blade-ib1-pwa-v1", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v2", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v3", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v37", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v38", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v39", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v40", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v41", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v42", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v43", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v44", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v45", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v46", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v47", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v48", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v49", // LEGACY-KEEP
+  "infinity-blade-ib1-pwa-v50", // LEGACY-KEEP
 ];
 
-const DB_NAME = "ib_device_asset_pack_v1";
+const DB_NAME = "ebb_asset_pack_v1";
+const LEGACY_DB_NAMES = ["ib_device_asset_pack_v1"]; // LEGACY-KEEP
 const DB_VERSION = 2;
 const STORE_ASSETS = "assets";
 const STORE_BLOBS = "blobs";
@@ -191,6 +193,11 @@ self.addEventListener("activate", (event) => {
       await Promise.all(
         keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
       );
+      // Explicitly drop every cache name an older install may have used, and the old asset database.
+      await Promise.all(LEGACY_CACHE_NAMES.map((k) => caches.delete(k).catch(() => false)));
+      try {
+        for (const legacyDb of LEGACY_DB_NAMES) idb?.deleteDatabase?.(legacyDb);
+      } catch {}
       await self.clients.claim();
     })()
   );

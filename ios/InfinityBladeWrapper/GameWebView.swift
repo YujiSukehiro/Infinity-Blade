@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 import WebKit
 
-/// Custom `WKURLSchemeHandler` (`ibapp://local/...`) that serves the bundled `public/`
+/// Custom `WKURLSchemeHandler` (`ebbapp://local/...`) that serves the bundled `public/`
 /// directory offline inside a native iPhone / iPad `WKWebView` with full `.glb`, `.webp`,
 /// `.m4a` MIME types, path-traversal protection, and spec-compliant HTTP `206 Partial Content`
 /// byte-range slicing (including suffix ranges `bytes=-N`) for WebKit audio decoders.
@@ -118,7 +118,7 @@ final class FullscreenGameHostViewController: UIViewController {
         configureAudioSession()
 
         let config = WKWebViewConfiguration()
-        config.setURLSchemeHandler(BundledGameSchemeHandler(), forURLScheme: "ibapp")
+        config.setURLSchemeHandler(BundledGameSchemeHandler(), forURLScheme: "ebbapp")
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.defaultWebpagePreferences.allowsContentJavaScript = true
@@ -135,7 +135,7 @@ final class FullscreenGameHostViewController: UIViewController {
 
         view.addSubview(webView)
 
-        if let url = URL(string: "ibapp://local/index.html?nosw=1") {
+        if let url = URL(string: "ebbapp://local/index.html?nosw=1") {
             webView.load(URLRequest(url: url))
         }
     }

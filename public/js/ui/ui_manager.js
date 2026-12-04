@@ -41,7 +41,8 @@ export {
  buildControlsGuideInnerHTML,
  upgradeControlsGuideCard,
 };
-export const ACCESSIBILITY_STORAGE_KEY = "ib1_2010_accessibility_options";
+import { ACCESSIBILITY_STORAGE_KEY, migrateLegacyStorageKeys } from "../game/save_system.js";
+export { ACCESSIBILITY_STORAGE_KEY };
 export const VICTORY_RANK_SEALS = Object.freeze(["S+", "S", "A", "B", "C"]);
 export function formatZetaOverlayText(telemetry = null) {
  if (!telemetry || typeof telemetry !== "object") return "";
@@ -676,6 +677,7 @@ export class UIManager {
     this.saveSystem?.storageBackend ||
     this.saveSystem?.storage ||
     (typeof localStorage !== "undefined" ? localStorage : null);
+   migrateLegacyStorageKeys(backend);
    const raw = backend?.getItem?.(ACCESSIBILITY_STORAGE_KEY);
    if (raw) {
     const parsed = JSON.parse(raw);
@@ -1012,7 +1014,7 @@ export class UIManager {
      const blob = new Blob([json], { type: "application/json" });
      const url = URL.createObjectURL(blob);
      a.href = url;
-     a.download = "infinity_blade_5slot_backup.json";
+     a.download = "ebbsworn_saves.json";
      a.click();
      setTimeout(() => URL.revokeObjectURL?.(url), 500);
     }

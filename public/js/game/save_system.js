@@ -17,10 +17,10 @@ import {
 } from './progression_xp.js';
 
 export const MAX_SAVE_SLOTS = 5;
-export const CURRENT_SAVE_SCHEMA_VERSION = 2;
-export const SAVE_STORAGE_PREFIX = 'ib1_2010_save_slot_';
-export const GLOBAL_SETTINGS_KEY = 'ib1_2010_global_settings';
-export const SAVE_EXPORT_FORMAT = 'IB1_2010_SAVE_V2';
+export const CURRENT_SAVE_SCHEMA_VERSION = 3;
+export const SAVE_STORAGE_PREFIX = 'ebbsworn_save_slot_';
+export const GLOBAL_SETTINGS_KEY = 'ebbsworn_settings';
+export const SAVE_EXPORT_FORMAT = 'EBBSWORN_SAVE_V3';
 
 /**
  * Canonical 4-piece Bloodline 1 Starter Loadout (02_items_equipment_and_magic.md Sec 0 & 6.4):
@@ -113,6 +113,148 @@ const VALID_MODES = new Set(['Prologue', 'OriginalGame', 'NegativeBloodline', 'N
 
 function hasOwnKey(obj, key) {
   return Boolean(obj) && typeof key === 'string' && Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+/* ------------------------------------------------------------------------------------------
+ * One-time identity migration for saves written before the game became Ebbsworn (schema <= 2).
+ *
+ * `LEGACY_IDENTITY_TOKENS[i]` is a key or string value as an old save may contain it;
+ * `CURRENT_IDENTITY_TOKENS[i]` is what the same thing is called today. The two lists are parallel
+ * and must keep the same length and order. Entries that are equal are no-ops.
+ * Lines tagged LEGACY-KEEP hold old names on purpose: do not rename them.
+ * ---------------------------------------------------------------------------------------- */
+export const LEGACY_SAVE_STORAGE_PREFIX = 'ib1_2010_save_slot_'; // LEGACY-KEEP
+export const LEGACY_GLOBAL_SETTINGS_KEY = 'ib1_2010_global_settings'; // LEGACY-KEEP
+export const LEGACY_CAREER_STATS_STORAGE_PREFIX = 'ib1_2010_career_stats_'; // LEGACY-KEEP
+export const LEGACY_ACCESSIBILITY_STORAGE_KEY = 'ib1_2010_accessibility_options'; // LEGACY-KEEP
+export const LEGACY_SAVE_EXPORT_FORMATS = Object.freeze(['IB1_2010_SAVE_V2']); // LEGACY-KEEP
+export const CAREER_STATS_STORAGE_PREFIX = 'ebbsworn_career_';
+export const ACCESSIBILITY_STORAGE_KEY = 'ebbsworn_accessibility';
+
+const LEGACY_FOE_ID_PATTERN = /^titan_(\d\d)$/; // LEGACY-KEEP
+const CURRENT_FOE_ID_PREFIX = 'titan_';
+
+export const LEGACY_IDENTITY_TOKENS = Object.freeze([
+  'bloodline', 'negativeBloodlineDepth', 'completedBloodlinesCount', 'ngPlusBloodlinesCompleted', // LEGACY-KEEP
+  'bloodlineIndex', 'defeatedGodKing', 'defeatedZeroMech', 'reachedNegativeBloodline10', 'joinedGodKing', // LEGACY-KEEP
+  'godKingKills', 'godKingKillsTotal', 'infinityBladeStoreUnlocked', 'obeliskUnlocked', 'soulCellsCleared', // LEGACY-KEEP
+  'kuero', 'gortoel', 'ealoseum', 'dragoorDropsClaimed', 'darkMechUnlocked', 'darkMechLoanActive', // LEGACY-KEEP
+  'darkMechLoadout', 'raidriarJoinPromptSeenThisRun', 'slainKuero', 'slainGortoel', 'slainEaloseum', // LEGACY-KEEP
+  'loanedNegativeBloodlineSet', 'enteredNegativeBloodline', 'titanWins', 'selectedTitanId', // LEGACY-KEEP
+  'selectedTitanTier', 'unlockedTitanIds', 'titansSlain', 'titanGold', 'titanId', 'NegativeBloodline', // LEGACY-KEEP
+  'ENDING_A', 'ENDING_B', 'ENDING_C', 'ENDING_A_JOIN_RAIDRIAR', 'ENDING_B_GOD_KING_SLAIN', // LEGACY-KEEP
+  'ENDING_C_ARCHARIN_SLAIN', 'OBELISK_ACTIVATED', 'NG_PLUS_BLOODLINE_COMPLETED', 'CHOICE_JOIN_RAIDRIAR', // LEGACY-KEEP
+  'ARENA_COLISEUM', 'ach_training_day', 'ach_circle_of_life', 'ach_royal_bloodline', 'ach_howd_you_do_that', // LEGACY-KEEP
+  'ach_delved_too_deeply', 'ach_not_in_kansas', 'ach_now_stay_down', 'ach_usurper', 'ach_waste_not_want_not', // LEGACY-KEEP
+  'ach_prison_break', 'ach_king_slayer', 'ach_all_good_things', 'ach_new_mastery', 'ach_survivor', // LEGACY-KEEP
+  'ach_titan_master', 'SCENE_01_PROLOGUE_INTRO', 'SCENE_01_EXECUTION', 'SCENE_02_BLOODLINE_VOW', // LEGACY-KEEP
+  'SCENE_03_PLAYER_DEATH_MIDCASTLE', 'SCENE_04A_THRONE_CONFRONTATION_FIRST', // LEGACY-KEEP
+  'SCENE_04B_THRONE_CONFRONTATION_REBORN', 'SCENE_04C_THRONE_PLAYER_DEFEAT', // LEGACY-KEEP
+  'SCENE_05_JOIN_ME_DISARM_PROMPT', 'SCENE_05A_ENDING_A_COMPLIANCE', 'SCENE_05B_REFUSE_JOIN_PHASE_2', // LEGACY-KEEP
+  'SCENE_06_ENDING_B_USURPER', 'SCENE_07A_OBELISK_ACTIVATE', 'SCENE_07B_KUERO_INTRO', // LEGACY-KEEP
+  'SCENE_07C_GORTOEL_INTRO', 'SCENE_07D_EALOSEUM', 'SCENE_08A_ZEROMECH_INTRO', 'SCENE_08B_ARCHARIN_REVEAL', // LEGACY-KEEP
+  'SCENE_08C_EARTH_MOON_HOLOGRAM', // LEGACY-KEEP
+]);
+export const CURRENT_IDENTITY_TOKENS = Object.freeze([
+  'bloodline', 'negativeBloodlineDepth', 'completedBloodlinesCount', 'ngPlusBloodlinesCompleted',
+  'bloodlineIndex', 'defeatedGodKing', 'defeatedZeroMech', 'reachedNegativeBloodline10', 'joinedGodKing',
+  'godKingKills', 'godKingKillsTotal', 'infinityBladeStoreUnlocked', 'obeliskUnlocked', 'soulCellsCleared',
+  'kuero', 'gortoel', 'ealoseum', 'dragoorDropsClaimed', 'darkMechUnlocked', 'darkMechLoanActive',
+  'darkMechLoadout', 'raidriarJoinPromptSeenThisRun', 'slainKuero', 'slainGortoel', 'slainEaloseum',
+  'loanedNegativeBloodlineSet', 'enteredNegativeBloodline', 'titanWins', 'selectedTitanId',
+  'selectedTitanTier', 'unlockedTitanIds', 'titansSlain', 'titanGold', 'titanId', 'NegativeBloodline',
+  'ENDING_A', 'ENDING_B', 'ENDING_C', 'ENDING_A_JOIN_RAIDRIAR', 'ENDING_B_GOD_KING_SLAIN',
+  'ENDING_C_ARCHARIN_SLAIN', 'OBELISK_ACTIVATED', 'NG_PLUS_BLOODLINE_COMPLETED', 'CHOICE_JOIN_RAIDRIAR',
+  'ARENA_COLISEUM', 'ach_training_day', 'ach_circle_of_life', 'ach_royal_bloodline', 'ach_howd_you_do_that',
+  'ach_delved_too_deeply', 'ach_not_in_kansas', 'ach_now_stay_down', 'ach_usurper', 'ach_waste_not_want_not',
+  'ach_prison_break', 'ach_king_slayer', 'ach_all_good_things', 'ach_new_mastery', 'ach_survivor',
+  'ach_titan_master', 'SCENE_01_PROLOGUE_INTRO', 'SCENE_01_EXECUTION', 'SCENE_02_BLOODLINE_VOW',
+  'SCENE_03_PLAYER_DEATH_MIDCASTLE', 'SCENE_04A_THRONE_CONFRONTATION_FIRST',
+  'SCENE_04B_THRONE_CONFRONTATION_REBORN', 'SCENE_04C_THRONE_PLAYER_DEFEAT',
+  'SCENE_05_JOIN_ME_DISARM_PROMPT', 'SCENE_05A_ENDING_A_COMPLIANCE', 'SCENE_05B_REFUSE_JOIN_PHASE_2',
+  'SCENE_06_ENDING_B_USURPER', 'SCENE_07A_OBELISK_ACTIVATE', 'SCENE_07B_KUERO_INTRO',
+  'SCENE_07C_GORTOEL_INTRO', 'SCENE_07D_EALOSEUM', 'SCENE_08A_ZEROMECH_INTRO', 'SCENE_08B_ARCHARIN_REVEAL',
+  'SCENE_08C_EARTH_MOON_HOLOGRAM',
+]);
+
+let _legacyIdentityMap = null;
+function legacyIdentityMap() {
+  if (!_legacyIdentityMap) {
+    _legacyIdentityMap = new Map();
+    const n = Math.min(LEGACY_IDENTITY_TOKENS.length, CURRENT_IDENTITY_TOKENS.length);
+    for (let i = 0; i < n; i++) {
+      if (LEGACY_IDENTITY_TOKENS[i] !== CURRENT_IDENTITY_TOKENS[i]) {
+        _legacyIdentityMap.set(LEGACY_IDENTITY_TOKENS[i], CURRENT_IDENTITY_TOKENS[i]);
+      }
+    }
+  }
+  return _legacyIdentityMap;
+}
+
+/** Maps one legacy key or string value to its current name (returns the input when unchanged). */
+export function translateLegacyIdentityToken(token) {
+  if (typeof token !== 'string' || token.length === 0 || token.length > 96) return token;
+  const m = LEGACY_FOE_ID_PATTERN.exec(token);
+  if (m) return `${CURRENT_FOE_ID_PREFIX}${m[1]}`;
+  const hit = legacyIdentityMap().get(token);
+  return hit === undefined ? token : hit;
+}
+
+/**
+ * Deep-copies a parsed legacy save, renaming every legacy key and every legacy string value.
+ * Free-text fields the player typed (`slotLabel`) are left alone. If both the legacy and the
+ * current key are present on one object, the current key wins.
+ */
+export function migrateLegacyIdentityTokens(value, depth = 0) {
+  if (depth > 14) return value;
+  if (typeof value === 'string') return translateLegacyIdentityToken(value);
+  if (Array.isArray(value)) return value.map((v) => migrateLegacyIdentityTokens(v, depth + 1));
+  if (!isPlainObject(value)) return value;
+  const out = {};
+  for (const key of Object.keys(value)) {
+    if (DANGEROUS_KEY_SET.has(key)) continue;
+    const nextKey = translateLegacyIdentityToken(key);
+    if (nextKey !== key && Object.prototype.hasOwnProperty.call(value, nextKey)) continue;
+    out[nextKey] = key === 'slotLabel' ? value[key] : migrateLegacyIdentityTokens(value[key], depth + 1);
+  }
+  return out;
+}
+
+const _storageKeysMigrated = typeof WeakSet === 'function' ? new WeakSet() : null;
+/**
+ * One-time localStorage key migration: copies each pre-Ebbsworn key to its new name (unless the
+ * new key already holds data) and removes the old key. Safe to call repeatedly.
+ */
+export function migrateLegacyStorageKeys(backend) {
+  if (!backend || typeof backend.getItem !== 'function' || typeof backend.setItem !== 'function') return 0;
+  if (_storageKeysMigrated && typeof backend === 'object') {
+    if (_storageKeysMigrated.has(backend)) return 0;
+    _storageKeysMigrated.add(backend);
+  }
+  const pairs = [
+    [LEGACY_GLOBAL_SETTINGS_KEY, GLOBAL_SETTINGS_KEY],
+    [LEGACY_ACCESSIBILITY_STORAGE_KEY, ACCESSIBILITY_STORAGE_KEY],
+  ];
+  for (let i = 0; i < MAX_SAVE_SLOTS; i++) {
+    pairs.push([`${LEGACY_SAVE_STORAGE_PREFIX}${i}`, `${SAVE_STORAGE_PREFIX}${i}`]);
+    pairs.push([`${LEGACY_CAREER_STATS_STORAGE_PREFIX}${i}`, `${CAREER_STATS_STORAGE_PREFIX}${i}`]);
+  }
+  let moved = 0;
+  for (const [oldKey, newKey] of pairs) {
+    try {
+      const oldVal = backend.getItem(oldKey);
+      if (oldVal === null || oldVal === undefined) continue;
+      const newVal = backend.getItem(newKey);
+      if (newVal === null || newVal === undefined) {
+        backend.setItem(newKey, oldVal);
+        moved += 1;
+      }
+      if (typeof backend.removeItem === 'function') backend.removeItem(oldKey);
+    } catch {
+      // Quota or privacy-mode failure: leave the old key in place and try again next boot.
+    }
+  }
+  return moved;
 }
 
 /**
@@ -238,7 +380,7 @@ export function resolveStorageBackend(customBackend = null) {
   if (customBackend) return customBackend;
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
-      const testKey = '__ib1_storage_probe__';
+      const testKey = '__ebbsworn_storage_probe__';
       window.localStorage.setItem(testKey, '1');
       window.localStorage.removeItem(testKey);
       return window.localStorage;
@@ -351,14 +493,19 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
 }
 
 /**
- * Upgrades legacy v0/v1/partial save payloads to `CURRENT_SAVE_SCHEMA_VERSION` (v2),
+ * Upgrades legacy v0/v1/v2/partial save payloads to `CURRENT_SAVE_SCHEMA_VERSION` (v3),
  * backfilling Cycle 15–23 fields (`accessibility`, `coachingCounts`, `openedChests`,
  * `ngPlusTier`, `negativeBloodlineDepth`) with lossless defaults.
  */
 export function migrateSaveSlotSchema(rawCandidate, slotIndex = 0) {
   if (!isPlainObject(rawCandidate)) return rawCandidate;
-  const { cleaned: migrated } = stripPrototypePollutionKeys(rawCandidate);
-  const prevVersion = Number(migrated.schemaVersion ?? 0);
+  const { cleaned: strippedLegacy } = stripPrototypePollutionKeys(rawCandidate);
+  const prevVersion = Number(strippedLegacy.schemaVersion ?? 0);
+  // Saves from before schema 3 may still use pre-Ebbsworn field names and ids: rename them first.
+  const migrated =
+    !Number.isFinite(prevVersion) || prevVersion < 3
+      ? migrateLegacyIdentityTokens(strippedLegacy)
+      : strippedLegacy;
   if (!Number.isFinite(prevVersion) || prevVersion < CURRENT_SAVE_SCHEMA_VERSION) {
     if (migrated.currentLevelXP === undefined && Number.isFinite(Number(migrated.characterXP))) {
       migrated.currentLevelXP = Math.max(0, Math.trunc(Number(migrated.characterXP)));
@@ -781,6 +928,7 @@ export function sanitizeGlobalSettings(candidate) {
 export class SaveSystem {
   constructor(storageBackend = null) {
     this.storage = resolveStorageBackend(storageBackend);
+    migrateLegacyStorageKeys(this.storage);
     this.fallbackMemoryMap = new Map();
     this.storageFallbackActive = false;
     this.lastStorageWarning = null;
