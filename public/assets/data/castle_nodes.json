@@ -951,9 +951,9 @@
       },
       "encounter": {
         "firstEbbTuning": {
-          "hpScale": 0.9,
-          "damageScale": 0.75,
-          "animRateScale": 0.92
+          "hpScale": 1,
+          "damageScale": 1,
+          "animRateScale": 1
         },
         "encounterIndex": 3,
         "isTutorial": false,
@@ -1146,9 +1146,9 @@
       },
       "encounter": {
         "firstEbbTuning": {
-          "hpScale": 0.9,
-          "damageScale": 0.8,
-          "animRateScale": 0.95,
+          "hpScale": 1,
+          "damageScale": 1,
+          "animRateScale": 1,
           "excludeFoeIds": [
             "foe_22"
           ]
@@ -1364,6 +1364,11 @@
         "inspectPitchDeg": 15
       },
       "encounter": {
+        "firstEbbTuning": {
+          "hpScale": 1,
+          "damageScale": 0.9,
+          "animRateScale": 1
+        },
         "encounterIndex": 5,
         "isTutorial": false,
         "isBoss": false,
@@ -1567,6 +1572,11 @@
         "inspectPitchDeg": 15
       },
       "encounter": {
+        "firstEbbTuning": {
+          "hpScale": 0.8,
+          "damageScale": 0.7,
+          "animRateScale": 1
+        },
         "encounterIndex": 6,
         "isTutorial": false,
         "isBoss": false,
@@ -1768,6 +1778,11 @@
         "inspectPitchDeg": 15
       },
       "encounter": {
+        "firstEbbTuning": {
+          "hpScale": 0.9,
+          "damageScale": 0.85,
+          "animRateScale": 1
+        },
         "encounterIndex": 7,
         "isTutorial": false,
         "isBoss": false,
@@ -1947,6 +1962,11 @@
         "inspectPitchDeg": 15
       },
       "encounter": {
+        "firstEbbTuning": {
+          "hpScale": 0.85,
+          "damageScale": 0.75,
+          "animRateScale": 1
+        },
         "encounterIndex": 8,
         "isTutorial": false,
         "isBoss": false,
@@ -2138,6 +2158,11 @@
         "inspectPitchDeg": 15
       },
       "encounter": {
+        "firstEbbTuning": {
+          "hpScale": 0.65,
+          "damageScale": 0.55,
+          "animRateScale": 1
+        },
         "encounterIndex": 9,
         "isTutorial": false,
         "isBoss": false,
@@ -2351,6 +2376,11 @@
         "inspectPitchDeg": 15
       },
       "encounter": {
+        "firstEbbTuning": {
+          "hpScale": 0.5,
+          "damageScale": 0.5,
+          "animRateScale": 1
+        },
         "encounterIndex": 10,
         "isTutorial": false,
         "isBoss": true,
@@ -3305,6 +3335,11 @@
         "inspectPitchDeg": 15
       },
       "encounter": {
+        "firstEbbTuning": {
+          "hpScale": 0.8,
+          "damageScale": 0.7,
+          "animRateScale": 1
+        },
         "encounterIndex": 14,
         "isTutorial": false,
         "isBoss": false,
