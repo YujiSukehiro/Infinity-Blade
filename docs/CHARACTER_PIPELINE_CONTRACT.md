@@ -321,6 +321,12 @@ from 6.4.
 
 ## 7. Before handing a character over
 
+`python3 tools/character_contract/install_character.py <animated.glb> [--target foe_NN|hero_arm_NN] [--dry-run]` does
+steps 1 and 2 below in one go: it re-encodes embedded PNGs as WebP (colour maps lossy at luma PSNR >= 42 dB, data
+maps near-lossless), runs the checker, and copies the file into `public/` only if the checker passes, the target has
+an `enemies_db.js` / `items_db.js` entry and the file is within 10% of 3.5 MiB. Crops and `report.json` go to
+`build/character_install/<name>/`.
+
 1. `node tools/character_contract/check_character_glb.mjs <file> --role foe` (or `--role hero`) prints `PASS`.
 2. Copy to the path in section 2, add or update the `enemies_db.js` entry, run `python3 tools/build_asset_manifest.py`.
 3. Run the test suite.
