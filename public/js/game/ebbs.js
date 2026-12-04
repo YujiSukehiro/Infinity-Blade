@@ -377,8 +377,12 @@ export function computeNodeEncounterSpec(nodeId, slot, {
   if (!foeId && B === 1 && C === 0 && enc.fixedFoeIdBL1) {
     foeId = enc.fixedFoeIdBL1; // Figurehead-Bearer fixed on Ebb 1 Fight #1
   }
+  // Early-climb onboarding (data: castle_graph `encounter.firstEbbTuning`, Ebb 1 / no Next Moon only).
+  const tuning = B === 1 && C === 0 && K === 0 ? enc.firstEbbTuning || null : null;
   if (!foeId) {
-    const pool = enc.foePool.filter((id) => id !== 'foe_16' || B >= 3 || C >= 1); // Hatchwarden appears BL3+
+    const excluded = new Set(tuning?.excludeFoeIds || []);
+    let pool = enc.foePool.filter((id) => id !== 'foe_16' || B >= 3 || C >= 1); // Hatchwarden appears BL3+
+    if (pool.some((id) => !excluded.has(id))) pool = pool.filter((id) => !excluded.has(id));
     foeId = pool[Math.floor(randomFn() * pool.length)] || enc.foePool[0];
   }
 
@@ -391,15 +395,20 @@ export function computeNodeEncounterSpec(nodeId, slot, {
   const shieldDrain = Math.min(3, Math.max(1, (isGiantOrGolem ? 3 : 1) + Math.floor(Math.abs(B) / 4)));
   const animRate = Math.min(1.38, 1.00 + 0.38 * (Math.log(1 + level / 25) / Math.log(11)));
 
+  const hpScale = tuning?.hpScale ?? 1;
+  const damageScale = tuning?.damageScale ?? 1;
+  const animRateScale = tuning?.animRateScale ?? 1;
+
   return {
     nodeId,
     foeId,
     level,
-    maxHP,
-    slashDamage,
+    maxHP: Math.max(1, Math.round(maxHP * hpScale)),
+    slashDamage: Math.max(1, Math.round(slashDamage * damageScale)),
     shieldDrain,
-    animRate: Number(animRate.toFixed(3)),
+    animRate: Number((animRate * animRateScale).toFixed(3)),
     isBoss: Boolean(enc.isBoss),
+    firstEbbTuned: Boolean(tuning),
     magicAndElementalImmune: false
   };
 }

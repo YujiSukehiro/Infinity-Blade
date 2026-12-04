@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Play Ebbsworn from the title screen through the NODE_01 fight in headless WebKit, like a person on a phone.
+"""Play Ebbsworn from the title screen through the prologue and the NODE_01 fight in headless WebKit, like a person on a phone.
 
-    <python with playwright> tools/qa/play_node01_webkit.py [--port N] [--out DIR] [--max-min 12]
+    <python with playwright> tools/qa/play_node01_webkit.py [--port N] [--out DIR] [--max-min 12] [--until node01|node02]
 
 Serves public/ on 127.0.0.1 only (ephemeral port unless --port), opens an iPhone 14 Pro Max landscape viewport
 (932 x 430 CSS px at 3x, touch, iOS Safari UA) and drives the game only through the screen: taps on visible buttons
 and pointer swipes on the canvas. In a fight it reads the on-screen telegraph label ("SWIPE <arrow>", "DODGE!",
-"BLOCK / DODGE") and answers it (swipe that way to parry, hold the shield, hold a dodge chevron), swipes to attack while the foe is
-open or squaring up, and taps through blade locks.
-The first cutscene is watched for a while (beats must advance), later ones are skipped with the Skip button.
-Combat events are read from the fight's own event log for the report, never written.
+"BLOCK / DODGE") for *what* to do, and the foe's wind-up progress (what a player sees of the swing coming) for *when*:
+the parry swipe is released inside the late-wind-up parry window instead of the moment the label appears.
+It holds the shield / a dodge chevron for the other prompts, swipes to attack while the foe is open, and taps through
+blade locks. The first cutscene is watched for a while (beats must advance), later ones are skipped with Skip.
+Combat state is only read, never written.
 
-Writes <out>/report.json (timeline, combat event counts per fight, frame-time stats per phase, console errors, page
-errors, failed requests, and the reason it stopped) and screenshots at each phase change. Exit 0 when the NODE_01 fight
-ended (won or lost) and no page error was thrown.
+Each run writes to its own folder <out>/<YYYYmmdd-HHMMSS>/: report.json (timeline, combat event counts and outcome
+per fight, frame-time stats per phase, console errors, page errors, failed requests, the reason it stopped) and
+screenshots at each phase change. Exit 0 when the goal (--until) was reached and no page error was thrown:
+node01 = the NODE_01 fight was won; node02 = NODE_02 was entered after winning NODE_01.
 """
 import argparse
 import functools
@@ -62,6 +64,9 @@ SNAP_JS = r"""() => {
     fsmState: f ? f.state : null, hp: f && f.player ? [Math.round(f.player.hp), Math.round(f.player.maxHP)] : null,
     foeHp: f && f.foe ? [Math.round(f.foe.hp), Math.round(f.foe.maxHP)] : null,
     events: f && f.eventLog ? f.eventLog.map((e) => [e.type, +(e.battleTimeSec || 0).toFixed(3)]) : [],
+    // wind-up timing a player reads off the foe's body; only used to choose *when* to answer the on-screen prompt
+    swing: f && f.currentSwing ? { id: f.chainIndex + ':' + (f.currentSwing.moveName || ''), windup: +(f.currentSwing.scaledWindupSec || 0.55).toFixed(3),
+      elapsed: +(f.swingElapsedSec || 0).toFixed(3), lead: +(f.currentSwing.lateWindupParryLeadSec || 0.38).toFixed(3) } : null,
     cutBeat: (document.body.innerText.match(/BEAT (\d+) \/ (\d+)/) || []).slice(1).map(Number) };
 }"""
 
@@ -86,13 +91,17 @@ def main() -> int:
     ap.add_argument("--max-min", type=float, default=12.0)
     ap.add_argument("--watch-first-cutscene-sec", type=float, default=12.0)
     ap.add_argument("--query", default="fresh=1")
+    ap.add_argument("--until", choices=("node01", "node02"), default="node02")
+    ap.add_argument("--seed", type=int, default=7)
     a = ap.parse_args()
     from playwright.sync_api import sync_playwright
+    a.out = a.out / time.strftime("%Y%m%d-%H%M%S")
     a.out.mkdir(parents=True, exist_ok=True)
+    print(f"run folder: {a.out}", flush=True)
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", a.port), functools.partial(Quiet, directory=str(PUBLIC)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     port = srv.server_address[1]
-    rng = random.Random(7)
+    rng = random.Random(a.seed)
     rep = {"url": f"http://127.0.0.1:{port}/?{a.query}", "viewport": "932x430@3x touch, iOS Safari UA", "timeline": [], "fights": [],
            "console": [], "pageErrors": [], "failedRequests": [], "frameStats": {}, "cutscenes": [], "stopReason": None}
     t0 = time.time()
@@ -122,14 +131,14 @@ def main() -> int:
             def tap(x, y):
                 pg.touchscreen.tap(x, y)
 
-            def swipe(dx, dy, length=170):
+            def swipe(dx, dy, length=170, steps=6):
                 n = math.hypot(dx, dy) or 1
                 cx, cy = 466 + rng.uniform(-40, 40), 215 + rng.uniform(-30, 30)
                 x0, y0 = cx - dx / n * length / 2, cy - dy / n * length / 2
                 pg.mouse.move(x0, y0)
                 pg.mouse.down()
-                for k in range(1, 7):
-                    pg.mouse.move(x0 + dx / n * length * k / 6, y0 + dy / n * length * k / 6)
+                for k in range(1, steps + 1):
+                    pg.mouse.move(x0 + dx / n * length * k / steps, y0 + dy / n * length * k / steps)
                     pg.wait_for_timeout(14)
                 pg.mouse.up()
 
@@ -166,7 +175,7 @@ def main() -> int:
 
             last_phase, fight, cut_seen, cut_started = None, None, 0, None
             last_attack, acted_prompt, prompt_since = 0.0, None, 0.0
-            node01_done = False
+            node01_won, goal = False, None
             deadline = t0 + a.max_min * 60
             idle_since = time.time()
             while time.time() < deadline:
@@ -175,10 +184,17 @@ def main() -> int:
                 if ph != last_phase:
                     log(f"phase {last_phase} -> {ph}", node=node, buttons=[x["t"] for x in snap["buttons"]][:10], shot=shot(f"{ph}_{node}"))
                     if last_phase == "COMBAT" and fight:
-                        fight["end"] = {"phase": ph, "hp": snap["hp"], "foeHp": snap["foeHp"]}
+                        ev = fight["events"]
+                        fight["won"] = bool(ev.get("BATTLE_VICTORY") or ev.get("FOE_DEFEATED") or ph in ("VICTORY_SHEATHE", "VICTORY"))
+                        fight["end"] = {"phase": ph, "hp": snap["hp"], "foeHp": snap["foeHp"], "screen": [x["t"] for x in snap["buttons"]][:6]}
+                        parries = ev.get("PLAYER_PARRY_SUCCESS", 0)
+                        fight["parryRate"] = round(parries / max(1, fight["parrySwipes"]), 2)
                         rep["fights"].append(fight)
-                        if fight["node"] == "NODE_01":
-                            node01_done = True
+                        log(f"fight over at {fight['node']}", won=fight["won"], parries=parries, parrySwipes=fight["parrySwipes"], hits=ev.get("PLAYER_HIT", 0))
+                        if fight["node"] == "NODE_01" and fight["won"]:
+                            node01_won = True
+                            if a.until == "node01":
+                                goal = "NODE_01 fight won"
                     if ph == "COMBAT":
                         fight = {"node": node, "startHp": snap["hp"], "startFoeHp": snap["foeHp"], "parrySwipes": 0, "dodges": 0, "blocks": 0, "attackSwipes": 0, "events": {}}
                         rep["frameStats"][f"combat_{node}"] = stats(pg.evaluate(FRAMES_JS, 2500))
@@ -189,10 +205,12 @@ def main() -> int:
                         rep["frameStats"][f"exploration_{node}"] = stats(pg.evaluate(FRAMES_JS, 2500))
                     last_phase = ph
                     idle_since = time.time()
-                if node01_done:
+                if node01_won and a.until == "node02" and node == "NODE_02" and ph in ("EXPLORATION", "COMBAT"):
+                    goal = f"NODE_01 won, NODE_02 entered ({ph})"
+                if goal:
                     pg.wait_for_timeout(2500)
-                    shot("node01_fight_over")
-                    rep["stopReason"] = "NODE_01 fight finished"
+                    shot("goal")
+                    rep["stopReason"] = goal
                     break
                 if ph == "CUTSCENE":
                     beat = snap["cutBeat"]
@@ -210,24 +228,35 @@ def main() -> int:
                     fight["events"] = {}
                     for ev, _ in snap["events"]:
                         fight["events"][ev] = fight["events"].get(ev, 0) + 1
-                    pr, st = snap["prompt"], snap["fsmState"]
+                    pr, st, sw = snap["prompt"], snap["fsmState"], snap["swing"]
                     now = time.time()
-                    if pr and pr != acted_prompt:
+                    swing_id = sw["id"] + f"@{sw['windup']}" if sw else None
+                    if pr and swing_id and swing_id != acted_prompt and st in ("FOE_WINDUP", "FOE_ACTIVE_SWING"):
+                        remaining = sw["windup"] - sw["elapsed"] if st == "FOE_WINDUP" else 0.0
                         if pr.startswith(("SWIPE", "DRAG")):
-                            pg.wait_for_timeout(rng.randint(60, 160))     # human reaction time
+                            # release inside the late wind-up window: remaining <= lead; aim for ~60% into it,
+                            # minus the ~0.12 s the swipe gesture itself takes, plus human jitter
+                            target = sw["lead"] * 0.55 + 0.12 + rng.uniform(-0.04, 0.04)
+                            if remaining > target:
+                                pg.wait_for_timeout(min(25, int((remaining - target) * 1000)))
+                                continue
                             dx, dy = ARROWS[pr[-1]]
-                            swipe(dx, dy)
+                            swipe(dx, dy, steps=4)
                             fight["parrySwipes"] += 1
                         elif pr == "BLOCK / DODGE":
-                            hold(466, 388, 650)                           # hold the shield
+                            if remaining > 0.45:
+                                pg.wait_for_timeout(25)
+                                continue
+                            hold(466, 388, 750)                           # hold the shield through the blow
                             fight["blocks"] = fight.get("blocks", 0) + 1
                         else:
+                            if remaining > 0.32:
+                                pg.wait_for_timeout(25)
+                                continue
                             hold(49 if rng.random() < 0.5 else 883, 382, 420)
                             fight["dodges"] += 1
-                        acted_prompt = pr
+                        acted_prompt = swing_id
                         continue
-                    if not pr:
-                        acted_prompt = None
                     if st == "SWORD_CLASH_QTE":
                         tap(466 + rng.uniform(-60, 60), 215 + rng.uniform(-40, 40))
                         pg.wait_for_timeout(60)
@@ -242,14 +271,18 @@ def main() -> int:
                     continue
                 if ph == "EXPLORATION":
                     # engage the node's fight: tap the foe marker (its label carries the level), else any route forward
-                    lvl = [bt for bt in snap["buttons"] if "LVL" in bt["t"].upper()]
-                    marker = pg.evaluate("() => { const e = [...document.querySelectorAll('div, span, button')].find((x) => /\\u2022 LVL \\d+/.test(x.textContent || '') && x.children.length < 3 && x.getBoundingClientRect().width > 0 && x.getBoundingClientRect().width < 400); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, e.textContent.trim().slice(0, 60)]; }")
+                    lvl = [bt for bt in snap["buttons"] if "LVL" in bt["t"].upper() and not bt["t"].lstrip().startswith("$")]
+                    marker = pg.evaluate("() => { const e = [...document.querySelectorAll('div, span, button')].find((x) => /\\u2022 LVL \\d+/.test(x.textContent || '') && !/^\\s*\\$/.test(x.textContent || '') && x.children.length < 3 && x.getBoundingClientRect().width > 0 && x.getBoundingClientRect().width < 400); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, e.textContent.trim().slice(0, 60)]; }")
                     if time.time() - idle_since > 4:
+                        route = [bt for bt in snap["buttons"] if "ROUTE" in bt["t"].upper()]
                         if marker:
                             log("tap foe marker", label=marker[2])
                             tap(marker[0], marker[1])
                         elif lvl:
                             tap(lvl[0]["x"], lvl[0]["y"])
+                        elif route:
+                            log("tap route", label=route[0]["t"])
+                            tap(route[0]["x"], route[0]["y"])
                         idle_since = time.time()
                     pg.wait_for_timeout(300)
                     continue
@@ -270,7 +303,7 @@ def main() -> int:
         srv.shutdown()
         rep["elapsedSec"] = round(time.time() - t0, 1)
         (a.out / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
-    ok = rep["stopReason"] == "NODE_01 fight finished" and not rep["pageErrors"]
+    ok = bool(rep["stopReason"]) and rep["stopReason"].startswith("NODE_01") and not rep["pageErrors"]
     print(f"{'OK' if ok else 'NOT OK'}: {rep['stopReason']}; {len(rep['pageErrors'])} page errors, "
           f"{sum(1 for c in rep['console'] if c.startswith('[error]'))} console errors")
     return 0 if ok else 1
