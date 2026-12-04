@@ -236,12 +236,12 @@
       ]
     }
   },
-  "bloodlinePaletteTiers": [
+  "ebbPaletteTiers": [
     {
       "tier": 1,
       "name": "Washed Up",
-      "minBloodline": 1,
-      "maxBloodline": 1,
+      "minEbb": 1,
+      "maxEbb": 1,
       "primaryMetalHex": "#6E6A63",
       "secondaryClothHex": "#5A3A2E",
       "trimHex": "#8C7248",
@@ -261,8 +261,8 @@
     {
       "tier": 2,
       "name": "Salted",
-      "minBloodline": 2,
-      "maxBloodline": 3,
+      "minEbb": 2,
+      "maxEbb": 3,
       "primaryMetalHex": "#8F969E",
       "secondaryClothHex": "#8A1F1F",
       "trimHex": "#B89752",
@@ -283,8 +283,8 @@
     {
       "tier": 3,
       "name": "Glassed",
-      "minBloodline": 4,
-      "maxBloodline": 6,
+      "minEbb": 4,
+      "maxEbb": 6,
       "primaryMetalHex": "#3D434D",
       "secondaryClothHex": "#1F3A68",
       "trimHex": "#DFB657",
@@ -307,8 +307,8 @@
     {
       "tier": 4,
       "name": "Lit",
-      "minBloodline": 7,
-      "maxBloodline": 9999,
+      "minEbb": 7,
+      "maxEbb": 9999,
       "primaryMetalHex": "#1B1D24",
       "secondaryClothHex": "#4A0E17",
       "trimHex": "#E5C675",

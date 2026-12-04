@@ -342,7 +342,7 @@ export function compileCutsceneBeatTimeline(sceneIdOrSpec) {
       // `gold_04` Throne Confrontation ("The flood takes you here" / "So, the cycle continues...")
       beatLightingMood = 'STORM_TEMPEST_CLIMAX';
       stormFlashTrigger = true;
-      thematicCue = 'YOUR_BLOODLINE_ENDS_HERE';
+      thematicCue = 'YOUR_EBB_ENDS_HERE';
     } else if (canonicalId === 'SCENE_04A_LANTERN_FIRST' && beat.voiceLineId === 'vo_10_keeper_choose_where') {
       beatLightingMood = 'STORM_TEMPEST_CLIMAX';
       stormFlashTrigger = true;

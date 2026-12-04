@@ -1481,10 +1481,10 @@ export function computeFoeElementMultiplier(element, foe = {}) {
  */
 export function computeFlatShieldDrain(
   baseSwingShieldDrain = 1,
-  bloodlineIndex = 1,
+  ebbIndex = 1,
   hasBluntShieldMod = false
 ) {
-  const effectiveBL = Math.max(1, Math.abs(bloodlineIndex));
+  const effectiveBL = Math.max(1, Math.abs(ebbIndex));
   const raw = baseSwingShieldDrain + Math.floor(effectiveBL / 4);
   const divisor = hasBluntShieldMod ? 2 : 1;
   return Math.max(1, Math.floor(raw / divisor));
@@ -1989,7 +1989,7 @@ export class CombatFSM {
         ? false
         : (options.strictOpposingParryOnly ?? true);
     this.mode = options.mode ?? 'CAMPAIGN'; // 'CAMPAIGN' | 'SURVIVAL' | 'ARENA_PVP'
-    this.bloodlineIndex = options.bloodlineIndex ?? 1;
+    this.ebbIndex = options.ebbIndex ?? 1;
     this.survivorWave = Math.max(0, Number(options.survivorWave) || 0);
     this.onEvent = options.onEvent ?? null;
     this.enemyChainProvider = options.enemyChainProvider ?? null;
@@ -2429,7 +2429,7 @@ export class CombatFSM {
   }
 
   _computeEffectiveFoeAnimSpeed() {
-    const rawBL = Number.isFinite(this.bloodlineIndex) ? Math.abs(this.bloodlineIndex) : 1;
+    const rawBL = Number.isFinite(this.ebbIndex) ? Math.abs(this.ebbIndex) : 1;
     const waveEqBL = this.survivorWave > 0 ? Math.ceil(this.survivorWave / 2) : 1;
     const bl = Math.max(1, rawBL, waveEqBL);
     const blScalar = Math.min(1.42, 1.0 + 0.035 * (bl - 1));
@@ -3253,7 +3253,7 @@ export class CombatFSM {
 
       const shieldDrain = computeFlatShieldDrain(
         swing.shieldDrainPoints ?? swing.baseSwingShieldDrain ?? 1,
-        this.bloodlineIndex,
+        this.ebbIndex,
         this.player.hasBluntShieldMod
       );
       const shieldBefore = this.player.shieldHP;

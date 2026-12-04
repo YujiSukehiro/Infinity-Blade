@@ -408,7 +408,7 @@ test('4. SOMA-X Clavicle Guardrail, 180° Parry Mirror Accuracy & FSM Lost Ark /
   // Live CombatFSM riposte slow-mo & kinetic payload check
   const events = [];
   const fsm = new CombatFSM({
-    bloodlineIndex: 3,
+    ebbIndex: 3,
     foe: getFoeById('titan_07'),
     onEvent: (evt) => events.push(evt),
   });

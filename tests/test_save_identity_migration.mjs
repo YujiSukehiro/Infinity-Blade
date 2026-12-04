@@ -83,8 +83,8 @@ test('3. A schema-2 save from before the rename loads through SaveSystem with it
   assert.equal(slot.schemaVersion, CURRENT_SAVE_SCHEMA_VERSION);
   assert.equal(slot.slotLabel, 'My bloodline', 'player-typed label is never rewritten'); // LEGACY-KEEP
   assert.equal(slot.mode, 'OriginalGame');
-  assert.equal(slot.bloodline, 4);
-  assert.equal(slot.completedBloodlinesCount, 3);
+  assert.equal(slot.ebb, 4);
+  assert.equal(slot.completedEbbsCount, 3);
   assert.equal(slot.defeatedGodKing, true);
   assert.equal(slot.godKingKills, 3);
   assert.equal(slot.godKingKillsTotal, 5);
@@ -108,7 +108,7 @@ test('4. Legacy career stats and exported backups translate value-by-value', () 
   const saves = new SaveSystem(makeBackend());
   const imported = saves.importSlotJSON(2, JSON.stringify({ format: 'IB1_2010_SAVE_V2', slot: JSON.parse(OLD_SLOT_JSON) })); // LEGACY-KEEP
   assert.equal(imported.ok, true);
-  assert.equal(imported.slot.bloodline, 4);
+  assert.equal(imported.slot.ebb, 4);
   assert.equal(imported.slot.godKingKills, 3);
   assert.equal(imported.slot.obeliskUnlocked, true);
 });

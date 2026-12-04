@@ -1603,18 +1603,18 @@ test("Cycle 09: Progressive 3D shield battle-damage (setShieldDamageRatio), 14+ 
   assert.ok(energyShards[0].b > energyShards[0].r * 2.5, "Energy shield shards must glow bright Aegis cyan");
 });
 
-test("Cycle 10: Generational Ebb Atmospheres (setBloodlineAtmosphere, >=0.28 shadow readability & Blood-Eclipse lightning)", async () => {
-  const { InfinityBladeRenderer, computeBloodlineAtmosphereProfile } = await import("../public/js/engine/renderer_pbr.js");
+test("Cycle 10: Generational Ebb Atmospheres (setEbbAtmosphere, >=0.28 shadow readability & Blood-Eclipse lightning)", async () => {
+  const { InfinityBladeRenderer, computeEbbAtmosphereProfile } = await import("../public/js/engine/renderer_pbr.js");
 
   // 1. Verify all 5 generational profiles & `(bl - 1) % 4` cycling + `>= 0.28` shadow/ambient readability floor!
-  const pPrologue = computeBloodlineAtmosphereProfile(0, "ZONE_C_THRONE_PEAK");
-  const pBL1 = computeBloodlineAtmosphereProfile(1, "ZONE_A_EXTERIOR");
-  const pBL2 = computeBloodlineAtmosphereProfile(2, "ZONE_A_EXTERIOR");
-  const pBL3 = computeBloodlineAtmosphereProfile(3, "ZONE_C_THRONE_PEAK");
-  const pBL4 = computeBloodlineAtmosphereProfile(4, "ZONE_A_EXTERIOR");
-  const pBL5 = computeBloodlineAtmosphereProfile(5, "ZONE_A_EXTERIOR");
-  const pNeg1 = computeBloodlineAtmosphereProfile(-1, "ZONE_C_THRONE_PEAK");
-  const pNeg10Dungeon = computeBloodlineAtmosphereProfile(-10, "ZONE_D_DUNGEON_SCIFI");
+  const pPrologue = computeEbbAtmosphereProfile(0, "ZONE_C_THRONE_PEAK");
+  const pBL1 = computeEbbAtmosphereProfile(1, "ZONE_A_EXTERIOR");
+  const pBL2 = computeEbbAtmosphereProfile(2, "ZONE_A_EXTERIOR");
+  const pBL3 = computeEbbAtmosphereProfile(3, "ZONE_C_THRONE_PEAK");
+  const pBL4 = computeEbbAtmosphereProfile(4, "ZONE_A_EXTERIOR");
+  const pBL5 = computeEbbAtmosphereProfile(5, "ZONE_A_EXTERIOR");
+  const pNeg1 = computeEbbAtmosphereProfile(-1, "ZONE_C_THRONE_PEAK");
+  const pNeg10Dungeon = computeEbbAtmosphereProfile(-10, "ZONE_D_DUNGEON_SCIFI");
 
   assert.equal(pPrologue.presetId, "GOLDEN_STORM_BREAK");
   assert.equal(pBL1.presetId, "GOLDEN_STORM_BREAK");
@@ -1640,14 +1640,14 @@ test("Cycle 10: Generational Ebb Atmospheres (setBloodlineAtmosphere, >=0.28 sha
     );
   }
 
-  // 2. Verify `renderer.setBloodlineAtmosphere(bloodlineNum, zoneId)` updates Three.js lights, fog & heightened ZONE_C lightning!
+  // 2. Verify `renderer.setEbbAtmosphere(ebbNum, zoneId)` updates Three.js lights, fog & heightened ZONE_C lightning!
   const proto = InfinityBladeRenderer.prototype;
   const mockRenderer = {
     useThreePipeline: true,
     activeZone: ZONE_PALETTES.ZONE_A,
     postFX: { bloomThreshold: 0.8, bloomIntensity: 0.4 },
-    _bloodlineNum: 1,
-    bloodlineAtmosphere: pBL1,
+    _ebbNum: 1,
+    ebbAtmosphere: pBL1,
     _lightningCooldown: 14.0,
     _lightningAge: -1.0,
     _lightningDuration: 0.44,
@@ -1656,11 +1656,11 @@ test("Cycle 10: Generational Ebb Atmospheres (setBloodlineAtmosphere, >=0.28 sha
     hemiLight: new THREE.HemisphereLight(0xffffff, 0x000000, 1.0),
     rimDirLight: new THREE.DirectionalLight(0xffffff, 1.0),
     threeScene: { fog: new THREE.FogExp2(0x000000, 0.01) },
-    setBloodlineAtmosphere: proto.setBloodlineAtmosphere,
+    setEbbAtmosphere: proto.setEbbAtmosphere,
     _stepStormLightning: proto._stepStormLightning,
   };
 
-  const appliedEclipse = mockRenderer.setBloodlineAtmosphere(-3, "ZONE_C_THRONE_PEAK");
+  const appliedEclipse = mockRenderer.setEbbAtmosphere(-3, "ZONE_C_THRONE_PEAK");
   assert.equal(appliedEclipse.presetId, "BLOOD_ECLIPSE");
   assert.equal(mockRenderer.activeZone.id, "ZONE_C");
   assert.ok(mockRenderer._lightningCooldown <= 7.6, "Blood-Eclipse must clamp lightning cooldown into heightened [4.2..7.6s] band");
@@ -1669,7 +1669,7 @@ test("Cycle 10: Generational Ebb Atmospheres (setBloodlineAtmosphere, >=0.28 sha
   // Verify ZONE_C fires storm lightning during Blood-Eclipse!
   mockRenderer._lightningCooldown = 0.05;
   const pulse = mockRenderer._stepStormLightning(0.06, "ZONE_C");
-  assert.ok(pulse > 0.0, "ZONE_C Throne Peak must trigger distant eclipse lightning when bloodline < 0");
+  assert.ok(pulse > 0.0, "ZONE_C Throne Peak must trigger distant eclipse lightning when ebb < 0");
 });
 
 test("Cycle 11: Stack micro-relief PBR textures & 50-Room / 28-Foe / 9-Armor GPU zero-leak endurance gate (getResourceTelemetry)", async () => {
@@ -2217,7 +2217,7 @@ test("Cycle 18: Store HERO/FULL_BODY zoom toggle (setStoreZoomMode), ZONE_D +10%
   const {
     InfinityBladeRenderer,
     STORE_ZOOM_MODES,
-    computeBloodlineAtmosphereProfile,
+    computeEbbAtmosphereProfile,
   } = await import("../public/js/engine/renderer_pbr.js");
 
   assert.equal(STORE_ZOOM_MODES.HERO, "HERO");
@@ -2245,8 +2245,8 @@ test("Cycle 18: Store HERO/FULL_BODY zoom toggle (setStoreZoomMode), ZONE_D +10%
   assert.ok(heroFov < fullFov && heroZ < fullZ, `HERO zoom (${heroFov}deg, z=${heroZ}) must be tighter/closer than FULL_BODY (${fullFov}deg, z=${fullZ})`);
 
   // 2. Verify ZONE_D_DUNGEON +10% midtone vault fill lift preserves strong shadow readability
-  const baseExteriorAtmo = computeBloodlineAtmosphereProfile(1, "ZONE_A");
-  const dungeonAtmo = computeBloodlineAtmosphereProfile(1, "ZONE_D_DUNGEON");
+  const baseExteriorAtmo = computeEbbAtmosphereProfile(1, "ZONE_A");
+  const dungeonAtmo = computeEbbAtmosphereProfile(1, "ZONE_D_DUNGEON");
   assert.ok(dungeonAtmo.ambientReadability >= 0.34, `Expected lifted ZONE_D_DUNGEON ambientReadability >= 0.34, got ${dungeonAtmo.ambientReadability}`);
   assert.ok(
     dungeonAtmo.studioFillIntensity >= baseExteriorAtmo.studioFillIntensity * 1.099,
@@ -2990,16 +2990,16 @@ test("Cycle 25: Organic Stack Torch/Brazier Micro-Flicker (±6% intensity, ±1.2
   assert.equal(renderer.getAdaptiveQualityTelemetry().stepUpCount, 3);
 });
 
-test("Cycle 26: Generational Ebb 4-Atmospheres 2x2 Showcase Sheet (pairwiseLabDistance >= 14.0, <= 1.2% clip) & setBloodlineAtmosphere parity", async () => {
+test("Cycle 26: Generational Ebb 4-Atmospheres 2x2 Showcase Sheet (pairwiseLabDistance >= 14.0, <= 1.2% clip) & setEbbAtmosphere parity", async () => {
   const { InfinityBladeRenderer } = await import("../public/js/engine/renderer_pbr.js");
 
-  // 1. Verify live renderer.setBloodlineAtmosphere across BL 1 (Golden Storm), BL 2 (Crimson Dusk), BL 3+ (Silver Moonlight) & BL -1..-10 (Blood-Eclipse)
+  // 1. Verify live renderer.setEbbAtmosphere across BL 1 (Golden Storm), BL 2 (Crimson Dusk), BL 3+ (Silver Moonlight) & BL -1..-10 (Blood-Eclipse)
   const renderer = new InfinityBladeRenderer(null, { headlessThree: true, width: 932, height: 430 });
-  const p1 = renderer.setBloodlineAtmosphere(1, "ZONE_A");
-  const p2 = renderer.setBloodlineAtmosphere(2, "ZONE_A");
-  const p3 = renderer.setBloodlineAtmosphere(3, "ZONE_A");
-  const pNeg1 = renderer.setBloodlineAtmosphere(-1, "ZONE_A");
-  const pNeg10 = renderer.setBloodlineAtmosphere(-10, "ZONE_A");
+  const p1 = renderer.setEbbAtmosphere(1, "ZONE_A");
+  const p2 = renderer.setEbbAtmosphere(2, "ZONE_A");
+  const p3 = renderer.setEbbAtmosphere(3, "ZONE_A");
+  const pNeg1 = renderer.setEbbAtmosphere(-1, "ZONE_A");
+  const pNeg10 = renderer.setEbbAtmosphere(-10, "ZONE_A");
 
   assert.equal(p1.presetId, "GOLDEN_STORM_BREAK");
   assert.equal(p2.presetId, "CRIMSON_DUSK");
@@ -3016,11 +3016,11 @@ test("Cycle 26: Generational Ebb 4-Atmospheres 2x2 Showcase Sheet (pairwiseLabDi
   assert.ok(p3.sunColorRGB[2] > p3.sunColorRGB[0] * 1.25, "Silver Moonlight must shift key light cobalt-silver (B > R)");
   assert.ok(pNeg1.rimColorRGB[0] > pNeg1.rimColorRGB[1] * 2.0, "Blood-Eclipse must project crimson corona rim light");
 
-  // 2. Verify Cycle 26 2x2 PBR Showcase Sheet report (`iter_26_bloodline_4atmospheres_report.json` & `iter26_bloodline_4atmospheres_sheet.png`)
+  // 2. Verify Cycle 26 2x2 PBR Showcase Sheet report (`iter_26_bloodline_4atmospheres_report.json` & `iter26_ebb_4atmospheres_sheet.png`)
   const reportPath = path.join(WORKSPACE, "build/audits/iter_26_bloodline_4atmospheres_report.json");
-  const previewPath = path.join(WORKSPACE, "build/previews/iter26_bloodline_4atmospheres_sheet.png");
+  const previewPath = path.join(WORKSPACE, "build/previews/iter26_ebb_4atmospheres_sheet.png");
   assert.ok(fs.existsSync(reportPath), "Missing iter_26_bloodline_4atmospheres_report.json");
-  assert.ok(fs.existsSync(previewPath) && fs.statSync(previewPath).size > 400_000, "iter26_bloodline_4atmospheres_sheet.png must exist and be >400KB");
+  assert.ok(fs.existsSync(previewPath) && fs.statSync(previewPath).size > 400_000, "iter26_ebb_4atmospheres_sheet.png must exist and be >400KB");
 
   const rep = JSON.parse(fs.readFileSync(reportPath, "utf-8"));
   assert.equal(rep.cycle, 26);
@@ -3066,7 +3066,7 @@ test("Cycle 27: Master 3x2 (3840x1620 UHD) 6-Pillar 12-Hour Quality Benchmark Sh
   assert.ok(rep.summary.maxSurfaceHighlightClipPct <= 1.2);
   assert.ok(rep.summary.clipsAudited >= 2680);
   assert.ok(rep.summary.maxArmorStretchRatio <= 1.85);
-  assert.ok(rep.summary.minBloodlinePairwiseLabDistance >= 14.0);
+  assert.ok(rep.summary.minEbbPairwiseLabDistance >= 14.0);
   assert.equal(rep.summary.modularPairingsAudited, 1116);
   assert.equal(rep.summary.shopIconsAudited, 156);
   assert.equal(rep.summary.cutscenesVerified, 18);
@@ -3113,7 +3113,7 @@ test("Cycle 28: Expanded 11-Sheet / 285-Cell Blind Perceptual Quality Critic Aud
     all_54_wpns_29_shields_equipped: 84,
     all_23_rings_and_8_spells: 32,
     hero_12_signature_actions: 12,
-    bloodline_4_atmospheres: 4,
+    ebb_4_atmospheres: 4,
     master_6_pillar_showcase: 6,
   };
   assert.equal(Object.keys(ext.all11SheetSummaries).length, 11);
@@ -3393,7 +3393,7 @@ test("Cycle 39: AgXToneMapping (0.90), soft-knee sun compression, clamped irradi
 
   // 2. Verify clamped combat irradiance & flashPointLight <= 1.10
   renderer.setZoneByNode("NODE_01");
-  renderer.setBloodlineAtmosphere(1);
+  renderer.setEbbAtmosphere(1);
   renderer.camera.setState(CAMERA_STATES.NEUTRAL_STANDOFF, { snap: true });
   renderer.triggerContactFlash([0, 1.3, -0.8], 4.5, 4.5, 4.5);
   renderer.renderFrame(1 / 60);

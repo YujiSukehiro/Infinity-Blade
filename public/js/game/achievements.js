@@ -203,16 +203,16 @@ export function evaluateAndUnlockAchievements(slotState, event = {}, timestampIs
   if (event.type === 'PROLOGUE_COMPLETED' || slotState.prologueCompleted) {
     grant('ach_first_ebb');
   }
-  if (slotState.bloodline >= 2 || (slotState.completedBloodlinesCount ?? 0) >= 1) {
+  if (slotState.ebb >= 2 || (slotState.completedEbbsCount ?? 0) >= 1) {
     grant('ach_ebb_and_flood');
   }
-  if (slotState.bloodline >= 5) {
+  if (slotState.ebb >= 5) {
     grant('ach_five_ebbs');
   }
-  if (slotState.bloodline <= -1) {
+  if (slotState.ebb <= -1) {
     grant('ach_sounding_taken');
   }
-  if (slotState.bloodline <= -10 || slotState.darkMechUnlocked || slotState.unlockFlags?.reachedNegativeBloodline10) {
+  if (slotState.ebb <= -10 || slotState.darkMechUnlocked || slotState.unlockFlags?.reachedSpringTide10) {
     grant('ach_below_the_waterline');
   }
   if (event.type === 'ENDING_TEND_CROWN_LIFTED' || slotState.tendedLight || slotState.unlockFlags?.tendedLight) {
@@ -242,10 +242,10 @@ export function evaluateAndUnlockAchievements(slotState, event = {}, timestampIs
     grant('ach_all_hands_answered');
   }
   if (
-    event.type === 'NG_PLUS_BLOODLINE_COMPLETED' ||
+    event.type === 'NG_PLUS_EBB_COMPLETED' ||
     ((slotState.ngPlusCycle ?? 0) >= 1 &&
-      ((slotState.ngPlusBloodlinesCompleted ?? 0) >= 1 ||
-        (slotState.bloodline ?? 1) >= 2 ||
+      ((slotState.ngPlusEbbsCompleted ?? 0) >= 1 ||
+        (slotState.ebb ?? 1) >= 2 ||
         event.type === 'ENDING_ROOT_STALK_CUT'))
   ) {
     grant('ach_hand_of_every_trade');

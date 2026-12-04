@@ -1653,7 +1653,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             )
 
             # 2. Direct & synthesize Opening Prologue + Ebb Vow + Stack Taunts (vo_01..vo_07)
-            print("[2/4] Directing & synthesizing 7 Prologue/Bloodline/Castle VO lines (vo_01..vo_07)...")
+            print("[2/4] Directing & synthesizing 7 Prologue/Ebb/Castle VO lines (vo_01..vo_07)...")
             import soundfile as sf
 
             for sp in V47_VERTICAL_SLICE_VO_SPECS:

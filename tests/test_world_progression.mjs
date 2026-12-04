@@ -14,7 +14,7 @@ import {
   clampNodeLookPan,
   createSeededRng,
   evaluateCatmullRom3D,
-  generateBloodlinePickups,
+  generateEbbPickups,
   getAvailableOutgoingLinks,
   sampleNodeCameraRail,
   tryActivateDungeonObelisk
@@ -71,9 +71,9 @@ import {
   openCastleChest,
   recordNodeVictory,
   resolveGodKingMidFightChoice,
-  restartBloodlineOne,
+  restartEbbOne,
   startNewGamePlus,
-  triggerNegativeBloodlineFromPrologue
+  triggerSpringTideFromPrologue
 } from '../public/js/game/bloodlines.js';
 
 import {
@@ -225,7 +225,7 @@ test('4. Prologue -> Ebb 1 starter stats, forks, and Elevator infinite grind loo
 
   const res = completePrologueNormal(slot);
   assert.equal(slot.mode, 'OriginalGame');
-  assert.equal(slot.bloodline, 1);
+  assert.equal(slot.ebb, 1);
   assert.equal(slot.currentNodeId, 'NODE_01');
   assert.deepEqual(slot.equipped, STARTER_LOADOUT);
   assert.deepEqual(slot.ownedItems, STARTER_OWNED_ITEMS);
@@ -242,7 +242,7 @@ test('4. Prologue -> Ebb 1 starter stats, forks, and Elevator infinite grind loo
   recordNodeVictory(slot, 'NODE_01');
   advanceToCastleNode(slot, 'NODE_02');
   const forkALinksBL1 = getAvailableOutgoingLinks('NODE_02', {
-    bloodline: slot.bloodline,
+    ebb: slot.ebb,
     ngPlusCycle: slot.ngPlusCycle,
     visitedNodes: slot.currentRun.visitedNodes
   });
@@ -278,13 +278,13 @@ test('5. Secret Spring Tides (-1 to -10), Drowned Bellman unlock, and Restart at
   const slot = createFreshSaveSlot(1);
 
   // Trigger secret Spring Tide by dying in NODE_00 without landing counter-hits
-  const negRes = triggerNegativeBloodlineFromPrologue(slot, {
+  const negRes = triggerSpringTideFromPrologue(slot, {
     landedCounterHitsInTutorial: 0,
     selectedRestartCastle: true
   });
-  assert.equal(negRes.enteredNegativeBloodline, true);
-  assert.equal(slot.mode, 'NegativeBloodline');
-  assert.equal(slot.bloodline, -1);
+  assert.equal(negRes.enteredSpringTide, true);
+  assert.equal(slot.mode, 'SpringTide');
+  assert.equal(slot.ebb, -1);
   assert.deepEqual(slot.equipped, DARK_MECH_LOADOUT);
   assert.equal(slot.maxHP, 3120);
   assert.ok(slot.unlockedAchievements.ach_sounding_taken);
@@ -297,16 +297,16 @@ test('5. Secret Spring Tides (-1 to -10), Drowned Bellman unlock, and Restart at
   for (let step = 0; step < 9; step++) {
     handlePlayerDeath(slot);
   }
-  assert.equal(slot.bloodline, -10);
+  assert.equal(slot.ebb, -10);
   assert.equal(slot.darkMechUnlocked, true);
   assert.ok(slot.unlockedAchievements.ach_below_the_waterline);
 
   // Give player earned gold & level, then "Restart at Ebb 1"
   slot.gold = 85000;
   slot.level = 18;
-  restartBloodlineOne(slot);
+  restartEbbOne(slot);
   assert.equal(slot.mode, 'OriginalGame');
-  assert.equal(slot.bloodline, 1);
+  assert.equal(slot.ebb, 1);
   assert.equal(slot.darkMechLoanActive, false);
   assert.deepEqual(slot.equipped, STARTER_LOADOUT);
   assert.equal(slot.gold, 85000);
@@ -408,7 +408,7 @@ test('6. Endings A & B, the Keeper scaling/immunity, and "Waste Not, Want Not" 1
   assert.ok(slot.unlockedAchievements.ach_lamp_out);
   assert.ok(slot.unlockedAchievements.ach_nothing_overboard);
   assert.ok(slot.unlockedAchievements.ach_ebb_and_flood);
-  assert.equal(slot.bloodline, 2);
+  assert.equal(slot.ebb, 2);
 
   // On Ebb 2, the Keeper is now Level 100, 100% Magic & Elemental Immune, and plays Reborn cutscene!
   const gkSpec2 = computeNodeEncounterSpec('NODE_11', slot);
@@ -422,7 +422,7 @@ test('6. Endings A & B, the Keeper scaling/immunity, and "Waste Not, Want Not" 1
   assert.equal(endA.endingCode, 'ENDING_TEND');
   assert.ok(slot.unlockedAchievements.ach_off_the_chart);
   assert.equal(slot.godKingKills, 1);
-  assert.equal(slot.bloodline, 3);
+  assert.equal(slot.ebb, 3);
 });
 
 test('7. Throat Tide Door, Throat vaults (Leviathan Drops), Zero-Heal the Cantor Mirror Duel, Ending: The Root & NewGame+', () => {
@@ -430,7 +430,7 @@ test('7. Throat Tide Door, Throat vaults (Leviathan Drops), Zero-Heal the Cantor
   completePrologueNormal(slot);
   // Advance to Ebb 2 so Well shortcut (FORK_A -> NODE_12) is open, and buy Dead Reckoning (wpn_43)
   handlePlayerDeath(slot);
-  assert.equal(slot.bloodline, 2);
+  assert.equal(slot.ebb, 2);
 
   slot.ownedItems.push('wpn_43');
   slot.equipped.weapon = 'wpn_43';
@@ -1124,16 +1124,16 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   // 1) Secret Spring Tide -1 (`ach_sounding_taken`) -> -10 (`ach_below_the_waterline`)
   await game.enterNode('NODE_00', { autoEngage: true, skipIntro: true });
   game.combatFSM._applyFoeHitToPlayer(9999, 0, null, 'PROLOGUE_FAIL');
-  game.ui.emit('PROLOGUE_ENTER_NEGATIVE_BLOODLINE', {});
+  game.ui.emit('PROLOGUE_ENTER_SPRING_TIDE', {});
   await new Promise((r) => setTimeout(r, 15));
   assert.ok(game.slot.unlockedAchievements.ach_sounding_taken, '1/15 Howd You Do That?');
 
   for (let i = 0; i < 9; i++) {
-    game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
+    game.ui.emit('DEFEAT_NEXT_EBB', {});
     await new Promise((r) => setTimeout(r, 5));
     game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
   }
-  assert.equal(game.slot.bloodline, -10);
+  assert.equal(game.slot.ebb, -10);
   assert.ok(game.slot.unlockedAchievements.ach_below_the_waterline, '2/15 Delved Too Deeply');
 
   // 2) Replay Prologue Tutorial & land 2 counter-hits -> `ach_first_ebb` (resets cleanly to Ebb 1!)
@@ -1151,7 +1151,7 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   assert.ok(game.slot.unlockedAchievements.ach_first_ebb, '3/15 Training Day');
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
   await new Promise((r) => setTimeout(r, 20));
-  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  game.ui.emit('EBB_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 20));
   if (game.phase === 'CUTSCENE') {
     game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
@@ -1208,8 +1208,8 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   assert.ok(game.slot.unlockedAchievements.ach_off_the_chart, '7/15 Off the Chart');
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
 
-  while (game.slot.bloodline < 5) {
-    game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
+  while (game.slot.ebb < 5) {
+    game.ui.emit('DEFEAT_NEXT_EBB', {});
     await new Promise((r) => setTimeout(r, 5));
     game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
   }
@@ -1256,12 +1256,12 @@ test('13. End-to-End Live Reachability of All 15 Canonical Achievements Across F
   // 7) Start New Game+ (`Item^2` Re-Mastery + Ebb Completion -> `ach_hand_of_every_trade`)
   game.ui.emit('START_NEW_GAME_PLUS', {});
   await new Promise((r) => setTimeout(r, 15));
-  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  game.ui.emit('EBB_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 15));
   game.slot.gold = 50000;
   game.ui.emit('INSTANT_MASTER_ITEM', { itemId: 'wpn_01' }); // Exercise NG+ Item^2 Mastery!
   await new Promise((r) => setTimeout(r, 10));
-  game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
+  game.ui.emit('DEFEAT_NEXT_EBB', {});
   await new Promise((r) => setTimeout(r, 10));
   game.ui.emit('CUTSCENE_COMPLETE', { skipped: true });
   assert.ok(game.slot.unlockedAchievements.ach_hand_of_every_trade, '13/15 New Mastery');
@@ -1860,7 +1860,7 @@ test('14. 15-Wave Survivor Escalation (Persistent HP/Shield, Level-Up & Armor He
   mpGame.destroy();
 });
 
-test('15. Cycle 11 50-Bloodline Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-Mastery & 5-Slot Corrupted-Save Self-Healing Gate', async () => {
+test('15. Cycle 11 50-Ebb Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-Mastery & 5-Slot Corrupted-Save Self-Healing Gate', async () => {
   // Verify `public/js/world/save_system.js` barrel re-exports 1:1 with `public/js/game/save_system.js`
   const worldSaveMod = await import('../public/js/world/save_system.js');
   assert.equal(worldSaveMod.SaveSystem, SaveSystem);
@@ -1881,7 +1881,7 @@ test('15. Cycle 11 50-Bloodline Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-
     const s = saveSys.getOrCreateSlot(i, `Sentinel Lineage ${i + 1}`);
     completePrologueNormal(s);
     s.gold = (i + 1) * 11_111;
-    s.bloodline = i + 1;
+    s.ebb = i + 1;
     saveSys.saveSlot(i, s);
   }
 
@@ -1896,7 +1896,7 @@ test('15. Cycle 11 50-Bloodline Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-
   };
 
   const walkDungeonRouteToRebirth = (s) => {
-    if (s.bloodline < 2) {
+    if (s.ebb < 2) {
       handlePlayerDeath(s); // Ensure Well shortcut (Ebb >= 2) is open
     }
     s.ownedItems = [...new Set([...s.ownedItems, 'wpn_43'])];
@@ -1917,16 +1917,16 @@ test('15. Cycle 11 50-Bloodline Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-
   };
 
   /* ========================================================================
-   * PART A: 50-Bloodline Ebb Endurance (BL 1 -> BL 50) on Slot 0
+   * PART A: 50-Ebb Ebb Endurance (BL 1 -> BL 50) on Slot 0
    * ======================================================================== */
   let slot0 = saveSys.loadSlot(0);
   slot0.gold = 0;
-  slot0.bloodline = 1;
+  slot0.ebb = 1;
   beginCastleRun(slot0, { seed: 5001 });
 
   let prevNode01Level = 0;
   for (let bl = 1; bl <= 50; bl++) {
-    assert.equal(slot0.bloodline, bl, `Expected Ebb ${bl}`);
+    assert.equal(slot0.ebb, bl, `Expected Ebb ${bl}`);
 
     const enc01 = computeNodeEncounterSpec('NODE_01', slot0);
     const enc06 = computeNodeEncounterSpec('NODE_06', slot0);
@@ -1944,7 +1944,7 @@ test('15. Cycle 11 50-Bloodline Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-
     const xpRes = distributeBattleXPToLoadout(slot0, 850 + bl * 120);
     const goldDrop = computeBattleGoldDrop({
       foeLevel: enc06.level,
-      bloodline: bl,
+      ebb: bl,
       ngPlusCycle: slot0.ngPlusCycle,
     });
     slot0.gold += goldDrop;
@@ -1975,8 +1975,8 @@ test('15. Cycle 11 50-Bloodline Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-
     }
   }
 
-  assert.equal(slot0.bloodline, 50, 'Must reach Ebb 50 cleanly');
-  assert.equal(slot0.godKingKills, 5, 'Must accumulate 5 Keeper kills across 50-Bloodline climb');
+  assert.equal(slot0.ebb, 50, 'Must reach Ebb 50 cleanly');
+  assert.equal(slot0.godKingKills, 5, 'Must accumulate 5 Keeper kills across 50-Ebb climb');
   assert.ok(slot0.unlockedAchievements.ach_five_ebbs, 'BL 50 climb must unlock Royal Ebb');
   assert.ok(slot0.unlockedAchievements.ach_lens_breaker, '5 Keeper kills must unlock Lens-Breaker');
 
@@ -2002,7 +2002,7 @@ test('15. Cycle 11 50-Bloodline Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-
   const ng1 = startNewGamePlus(slot0);
   assert.equal(ng1.ngPlusCycle, 1);
   assert.equal(slot0.ngPlusCycle, 1);
-  assert.equal(slot0.bloodline, 1);
+  assert.equal(slot0.ebb, 1);
   assert.equal(slot0.gold, 0, 'NewGame+ Cycle 1 resets gold to 0');
   assert.equal(slot0.level, levelBeforeNG1, 'NewGame+ Cycle 1 preserves Character Level from BL 50');
   assert.equal(
@@ -2055,12 +2055,12 @@ test('15. Cycle 11 50-Bloodline Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-
   );
   saveSys.saveSlot(0, slot0);
 
-  // Verify Slots 1..4 remained 100% isolated during Slot 0's 50-Bloodline + NG+^2 + NG+^3 marathon!
+  // Verify Slots 1..4 remained 100% isolated during Slot 0's 50-Ebb + NG+^2 + NG+^3 marathon!
   for (let i = 1; i < MAX_SAVE_SLOTS; i++) {
     const untouched = saveSys.loadSlot(i);
     assert.equal(untouched.slotLabel, `Sentinel Lineage ${i + 1}`);
     assert.equal(untouched.gold, (i + 1) * 11_111, `Slot ${i} gold must remain strictly isolated`);
-    assert.equal(untouched.bloodline, i + 1, `Slot ${i} bloodline must remain strictly isolated`);
+    assert.equal(untouched.ebb, i + 1, `Slot ${i} ebb must remain strictly isolated`);
   }
 
   /* ========================================================================
@@ -2091,7 +2091,7 @@ test('15. Cycle 11 50-Bloodline Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-
       slotIndex: 1,
       prologueCompleted: true,
       mode: 'InvalidBrokenMode',
-      bloodline: -999,
+      ebb: -999,
       ngPlusCycle: -4,
       level: -15,
       gold: -88888,
@@ -2111,7 +2111,7 @@ test('15. Cycle 11 50-Bloodline Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-
     JSON.stringify({
       schemaVersion: 1,
       prologueCompleted: true,
-      bloodline: 7,
+      ebb: 7,
       gold: 4200,
       level: 12,
       // Missing itemProgress, unlockFlags, potions, soulCellsCleared, currentRun
@@ -2143,20 +2143,20 @@ test('15. Cycle 11 50-Bloodline Ebb Endurance, NewGame+ (Item^2 / Item^3) Multi-
 
   // Verify specific repairs: Slot 1 clamped spring tide to -10 & repaired weapon to starter, Slot 3 migrated v1->v2, Slot 4 stayed untouched!
   const rec1 = saveSys.loadSlot(1);
-  assert.equal(rec1.bloodline, -10);
+  assert.equal(rec1.ebb, -10);
   assert.equal(rec1.gold, 0);
   assert.equal(rec1.equipped.weapon, 'wpn_01');
   assert.equal(rec1.equipped.ring, null);
 
   const rec3 = saveSys.loadSlot(3);
-  assert.equal(rec3.bloodline, 7);
+  assert.equal(rec3.ebb, 7);
   assert.equal(rec3.gold, 4200);
   assert.ok(rec3.itemProgress?.wpn_01, 'Legacy v1 Slot 3 must backfill full itemProgress table');
 
   const rec4 = saveSys.loadSlot(4);
   assert.equal(rec4.slotLabel, 'Sentinel Lineage 5');
   assert.equal(rec4.gold, 55_555, 'Control Slot 4 must remain completely uncorrupted');
-  assert.equal(rec4.bloodline, 5);
+  assert.equal(rec4.ebb, 5);
 
   // Direct `sanitizeSaveSlotState` check against literal JS `NaN` & `Infinity`
   const { slot: nanHealed, healed: wasNanHealed } = sanitizeSaveSlotState(
@@ -2444,7 +2444,7 @@ test('16. Cycle 15 Stack Exploration Pickups, Wooden vs Ornate Skeleton-Key Ches
   const wellLinkBL1 = forkABL1.find((b) => b.targetNodeId === 'NODE_12');
   assert.equal(wellLinkBL1.isUnlocked, false);
   assert.match(wellLinkBL1.lockHint || '', /Ebb 2/i);
-  bl1Slot.bloodline = 2;
+  bl1Slot.ebb = 2;
   const wellLinkBL2 = getBranchRouteDescriptors('NODE_02', bl1Slot).find((b) => b.targetNodeId === 'NODE_12');
   assert.equal(wellLinkBL2.isUnlocked, true);
   assert.equal(wellLinkBL2.lockHint, null);
@@ -2522,7 +2522,7 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
     store: 125,
     boss_kill_store: 1,
     boss_drop_free: 3,
-    negative_bloodline_10: 5,
+    spring_tide_10: 5,
     ng_plus: 7,
     ng_plus_2: 1,
   });
@@ -2564,27 +2564,27 @@ test('17. Cycle 17 Complete 146/146 Canonical Item Obtainability & Zero-Orphan P
   const slot = createFreshSaveSlot(1);
 
   // Stage A: Prologue Death (`0` counter-hits) -> Spring Tide `-1` (Drowned Bellman loanout) -> Ebb `-10` permanent unlock!
-  triggerNegativeBloodlineFromPrologue(slot, { counterHitsLanded: 0 });
-  assert.equal(slot.bloodline, -1);
+  triggerSpringTideFromPrologue(slot, { counterHitsLanded: 0 });
+  assert.equal(slot.ebb, -1);
   assert.equal(slot.equipped.armor, DARK_MECH_LOADOUT_IDS.armor); // `arm_09` (`siris_arm_09.glb`)
   assert.equal(slot.equipped.helmet, DARK_MECH_LOADOUT_IDS.helmet); // `hlm_31`
   assert.equal(slot.equipped.weapon, DARK_MECH_LOADOUT_IDS.weapon); // `wpn_54`
   assert.equal(slot.equipped.shield, DARK_MECH_LOADOUT_IDS.shield); // `shd_29`
   assert.equal(slot.equipped.ring, DARK_MECH_LOADOUT_IDS.ring); // `rng_23`
 
-  while (slot.bloodline > -10) {
+  while (slot.ebb > -10) {
     handlePlayerDeath(slot);
   }
-  assert.equal(slot.bloodline, -10);
-  assert.equal(slot.reachedNegativeBloodline10, true);
+  assert.equal(slot.ebb, -10);
+  assert.equal(slot.reachedSpringTide10, true);
   for (const dmId of Object.values(DARK_MECH_LOADOUT_IDS)) {
     assert.equal(isItemUnlockedInStore(dmId, slot), true, `Drowned Bellman item ${dmId} must unlock permanently at BL -10`);
   }
 
-  // Restart at Ebb 1 -> return cleanly to Ebb 1 while keeping `reachedNegativeBloodline10 === true`!
-  restartBloodlineOne(slot);
-  assert.equal(slot.bloodline, 1);
-  assert.equal(slot.reachedNegativeBloodline10, true, 'Permanent BL -10 Drowned Bellman Store unlock must persist');
+  // Restart at Ebb 1 -> return cleanly to Ebb 1 while keeping `reachedSpringTide10 === true`!
+  restartEbbOne(slot);
+  assert.equal(slot.ebb, 1);
+  assert.equal(slot.reachedSpringTide10, true, 'Permanent BL -10 Drowned Bellman Store unlock must persist');
 
   // Stage B: Defeat the Keeper (`wpn_43` Store unlock) -> Ending: The Root -> Enter NG+^1 -> Ending: The Root -> Enter NG+^2 (`wpn_52` Shard unlock)!
   completeGodKingVictory(slot);
@@ -2709,30 +2709,30 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
    * PHASE 1: Prologue Wreck -> Spring Tide -1..-10 -> Restart BL 1
    * ======================================================================== */
   await playAndVerifyCutscene('SCENE_01_FALSE_LIGHT');
-  triggerNegativeBloodlineFromPrologue(slot, { counterHitsLanded: 0 });
-  assert.equal(slot.bloodline, -1);
+  triggerSpringTideFromPrologue(slot, { counterHitsLanded: 0 });
+  assert.equal(slot.ebb, -1);
   assert.ok(slot.unlockedAchievements.ach_sounding_taken, '1/15 Howd You Do That?');
   assert.equal(slot.darkMechLoanActive, true);
 
   // Fall across Spring Tides -1 -> -10, experiencing both Mid-Castle Death (SCENE_03) & Throne Death (SCENE_04C)!
-  while (slot.bloodline > -10) {
-    if (slot.bloodline === -5) {
+  while (slot.ebb > -10) {
+    if (slot.ebb === -5) {
       slot.currentNodeId = 'NODE_11';
     }
     const dRes = handlePlayerDeath(slot);
     await playAndVerifyCutscene(dRes.deathCutscene);
   }
-  assert.equal(slot.bloodline, -10);
+  assert.equal(slot.ebb, -10);
   assert.equal(slot.darkMechUnlocked, true);
   assert.ok(slot.unlockedAchievements.ach_below_the_waterline, '2/15 Delved Too Deeply');
-  slot = checkpointSaveRoundTrip(slot, 'Checkpoint 1: Post-Bloodline -10');
+  slot = checkpointSaveRoundTrip(slot, 'Checkpoint 1: Post-Ebb -10');
 
   // Complete Prologue Execution & Tutorial -> Restart at Ebb 1!
   await playAndVerifyCutscene('SCENE_01B_BOARDING');
-  restartBloodlineOne(slot);
+  restartEbbOne(slot);
   completePrologueNormal(slot, { seed: 77 });
   await playAndVerifyCutscene('SCENE_02_FIRST_EBB');
-  assert.equal(slot.bloodline, 1);
+  assert.equal(slot.ebb, 1);
   assert.equal(slot.darkMechUnlocked, true, 'Drowned Bellman permanent Store unlock must survive Restart BL 1');
   assert.ok(slot.unlockedAchievements.ach_first_ebb, '3/15 Training Day');
 
@@ -2772,7 +2772,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   const endARes = resolveGodKingMidFightChoice(slot, 'CHOICE_TEND_LIGHT');
   await playAndVerifyCutscene(endARes.cutscene);
   assert.equal(endARes.endingCode, 'ENDING_TEND');
-  assert.equal(slot.bloodline, 2);
+  assert.equal(slot.ebb, 2);
   assert.ok(slot.unlockedAchievements.ach_off_the_chart, '4/15 Off the Chart');
   assert.ok(slot.unlockedAchievements.ach_ebb_and_flood, '5/15 Circle of Life');
   slot = checkpointSaveRoundTrip(slot, 'Checkpoint 2: Post-Ending: Tend');
@@ -2785,7 +2785,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   assert.equal(breakRes.resumesCombatPhase2, true);
   const endBRes = completeGodKingVictory(slot);
   await playAndVerifyCutscene(endBRes.cutscene);
-  assert.equal(slot.bloodline, 3);
+  assert.equal(slot.ebb, 3);
   assert.equal(slot.defeatedGodKing, true);
   assert.ok(slot.unlockedAchievements.ach_nothing_overboard, '6/15 Waste Not, Want Not');
   assert.ok(slot.unlockedAchievements.ach_lamp_out, '7/15 Now Stay Down!');
@@ -2794,7 +2794,7 @@ test('18. Cycle 19 Single-Save Continuous Full-Career Marathon Gate (Prologue ->
   /* ========================================================================
    * PHASE 3: the new Keeper (5 Kills) -> Tide Door -> 3 Throat vaults -> Ending: The Root -> NG+ (Item^2)
    * ======================================================================== */
-  // Slay the new Keeper (`SCENE_04B`) 4 more times (`godKingKillsTotal === 5`, `bloodline === 7 >= 5`)!
+  // Slay the new Keeper (`SCENE_04B`) 4 more times (`godKingKillsTotal === 5`, `ebb === 7 >= 5`)!
   while ((slot.godKingKillsTotal ?? 0) < 5) {
     walkUpperCastle(false);
     const rebornScene = selectThroneConfrontationCutscene({
@@ -3151,7 +3151,7 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
   // Trigger mid-session QuotaExceededError -> must NOT throw, must preserve live progress in memory, and record lastStorageWarning!
   quotaLocked = true;
   slot0.gold = 88_888;
-  slot0.bloodline = 4;
+  slot0.ebb = 4;
   assert.doesNotThrow(() => {
     quotaSaveSys.saveSlot(0, slot0);
     quotaSaveSys.saveGlobalSettings({
@@ -3171,7 +3171,7 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
   // Reloading while quota is STILL exceeded must return the latest 88,888g / BL 4 state (zero progress loss!)
   const reloadedDuringQuota = quotaSaveSys.loadSlot(0);
   assert.equal(reloadedDuringQuota.gold, 88_888, 'In-memory fallback must return latest post-quota gold without reverting to stale storage');
-  assert.equal(reloadedDuringQuota.bloodline, 4);
+  assert.equal(reloadedDuringQuota.ebb, 4);
   const settingsDuringQuota = quotaSaveSys.loadGlobalSettings();
   assert.equal(settingsDuringQuota.musicVolume, 0.42);
   assert.equal(settingsDuringQuota.accessibility.colorblindMode, 'DEUTERANOPIA');
@@ -3216,8 +3216,8 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
   const legacyV1Payload = {
     schemaVersion: 1,
     prologueCompleted: true,
-    mode: 'NegativeBloodline',
-    bloodline: -4,
+    mode: 'SpringTide',
+    ebb: -4,
     ngPlusCycle: 2,
     level: 19,
     gold: 74_500,
@@ -3235,13 +3235,13 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
       visitedNodes: ['NODE_01', 'NODE_02', 'NODE_03A', 'NODE_04'],
       openedChests: ['chest_01'],
     },
-    // Intentionally missing: accessibility, coachingCounts, top-level openedChests, ngPlusTier, negativeBloodlineDepth, unlockFlags, itemProgress
+    // Intentionally missing: accessibility, coachingCounts, top-level openedChests, ngPlusTier, springTideDepth, unlockFlags, itemProgress
   };
 
   const migCheck = migrateSaveSlotSchema(legacyV1Payload, 2);
   assert.equal(migCheck.schemaVersion, CURRENT_SAVE_SCHEMA_VERSION);
   assert.equal(migCheck.ngPlusTier, 2);
-  assert.equal(migCheck.negativeBloodlineDepth, 4);
+  assert.equal(migCheck.springTideDepth, 4);
   assert.deepEqual(migCheck.openedChests, ['chest_01']);
 
   const migSaveSys = new SaveSystem();
@@ -3254,7 +3254,7 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
   assert.equal(migratedSlot.gold, 74_500);
   assert.equal(migratedSlot.level, 19);
   assert.equal(migratedSlot.currentLevelXP, 1_850);
-  assert.equal(migratedSlot.bloodline, -4);
+  assert.equal(migratedSlot.ebb, -4);
   assert.equal(migratedSlot.equipped.weapon, 'wpn_12');
   assert.equal(migratedSlot.currentNodeId, 'NODE_04');
 
@@ -3264,7 +3264,7 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
   assert.deepEqual(migratedSlot.openedChests, ['chest_01']);
   assert.deepEqual(migratedSlot.currentRun.openedChests, ['chest_01']);
   assert.equal(migratedSlot.ngPlusTier, 2);
-  assert.equal(migratedSlot.negativeBloodlineDepth, 4);
+  assert.equal(migratedSlot.springTideDepth, 4);
 
   /* ========================================================================
    * PART C: Hostile / Tampered Import Sanitization & Zero Prototype Pollution
@@ -3283,7 +3283,7 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
       '"skeletonKeys":-12,' +
       '"ngPlusCycle":-3,' +
       '"ngPlusTier":-9,' +
-      '"negativeBloodlineDepth":999,' +
+      '"springTideDepth":999,' +
       '"allocatedStats":{"health":-15,"attack":"NaN","__proto__":{"statPolluted":1}},' +
       '"equipped":{"weapon":"toString","shield":"wpn_fake_999","helmet":"__proto__","armor":"constructor","ring":"valueOf"},' +
       '"ownedItems":["wpn_01","wpn_does_not_exist","__proto__","toString","constructor"],' +
@@ -3324,7 +3324,7 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
   assert.equal(clean.skeletonKeys, 0);
   assert.equal(clean.ngPlusCycle, 0);
   assert.equal(clean.ngPlusTier, 0);
-  assert.equal(clean.negativeBloodlineDepth, 10, 'Out-of-bounds negativeBloodlineDepth (999) must clamp to max 10');
+  assert.equal(clean.springTideDepth, 10, 'Out-of-bounds springTideDepth (999) must clamp to max 10');
   assert.deepEqual(clean.equipped, STARTER_LOADOUT, 'Object.prototype method names ("toString", "constructor", "valueOf") must NEVER pass item lookup');
   assert.deepEqual(clean.ownedItems.sort(), [...STARTER_OWNED_ITEMS].sort());
   assert.deepEqual(clean.masteredItems, ['wpn_01']);
@@ -3337,8 +3337,8 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
   assert.equal(clean.accessibility.stickDeadzone, 0.05);
   assert.equal(clean.accessibility.swipeSensitivity, 1.50);
 
-  // Also verify negative negativeBloodlineDepth (-99) clamps to 0 & hostile 5-slot Bundle Import strips prototype pollution cleanly
-  const negDepthSlotJSON = '{"negativeBloodlineDepth":-99,"__proto__":{"bundleSlotPolluted":true}}';
+  // Also verify negative springTideDepth (-99) clamps to 0 & hostile 5-slot Bundle Import strips prototype pollution cleanly
+  const negDepthSlotJSON = '{"springTideDepth":-99,"__proto__":{"bundleSlotPolluted":true}}';
   const hostileBundleJSON =
     '{"slots":[' + hostileRawJSON + ',' + negDepthSlotJSON + ',null],"globalSettings":{"__proto__":' +
     '{"badGlobalProto":1},"musicVolume":-9,"dodgeButtonScale":99}}';
@@ -3349,7 +3349,7 @@ test('21. Cycle 23 SaveSystem QuotaExceededError Fallback, Legacy v1 Schema Migr
   assert.equal(({}).pollutedAdmin, undefined);
   assert.equal(({}).bundleSlotPolluted, undefined);
   assert.equal(({}).badGlobalProto, undefined);
-  assert.equal(hostileSaveSys.loadSlot(1).negativeBloodlineDepth, 0, 'Negative negativeBloodlineDepth (-99) must clamp to 0');
+  assert.equal(hostileSaveSys.loadSlot(1).springTideDepth, 0, 'Negative springTideDepth (-99) must clamp to 0');
   assert.equal(hostileSaveSys.loadGlobalSettings().musicVolume, 0.0);
   assert.equal(hostileSaveSys.loadGlobalSettings().dodgeButtonScale, 1.50);
 });
@@ -3371,7 +3371,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   const buildMidCareerBaselineSlot = () => {
     const s = createFreshSaveSlot(0, 'Carryover Matrix Baseline');
     completePrologueNormal(s);
-    s.bloodline = 6;
+    s.ebb = 6;
     s.level = 24;
     s.currentLevelXP = 1_450;
     s.totalLifetimeXP = 189_400;
@@ -3418,7 +3418,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   // 1) Mid-climb Flood return (`handlePlayerDeath`)
   const sDeath = structuredClone(baseSnap);
   handlePlayerDeath(sDeath);
-  assert.equal(sDeath.bloodline, 7);
+  assert.equal(sDeath.ebb, 7);
   assert.equal(sDeath.level, 24);
   assert.equal(sDeath.currentLevelXP, 1_450);
   assert.equal(totalSkillPointBudget(sDeath), baseSPBudget);
@@ -3437,7 +3437,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   sEndA.currentNodeId = 'NODE_11';
   const resA = resolveGodKingMidFightChoice(sEndA, 'CHOICE_TEND_LIGHT');
   assert.equal(resA.endingCode, 'ENDING_TEND');
-  assert.equal(sEndA.bloodline, 7);
+  assert.equal(sEndA.ebb, 7);
   assert.equal(sEndA.godKingKills, 0, 'Ending: Tend must NOT increment godKingKills');
   assert.ok(sEndA.unlockedAchievements.ach_off_the_chart);
   assert.equal(sEndA.level, 24);
@@ -3452,7 +3452,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   sEndB.currentNodeId = 'NODE_11';
   const resB = completeGodKingVictory(sEndB);
   assert.equal(resB.endingCode, 'ENDING_BREAK');
-  assert.equal(sEndB.bloodline, 7);
+  assert.equal(sEndB.ebb, 7);
   assert.equal(sEndB.godKingKills, 1);
   assert.equal(sEndB.infinityBladeStoreUnlocked, true);
   assert.equal(sEndB.ownedItems.includes('wpn_43'), false, 'Ending: Break unlocks wpn_43 in Store, never grants free');
@@ -3468,7 +3468,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   sEndCCont.currentNodeId = 'NODE_18';
   completeRebirthChamberVictory(sEndCCont);
   continueCurrentCycleAfterArcharin(sEndCCont);
-  assert.equal(sEndCCont.bloodline, 7);
+  assert.equal(sEndCCont.ebb, 7);
   assert.equal(sEndCCont.ngPlusCycle, 0);
   assert.equal(sEndCCont.newGamePlusEligible, true);
   assert.equal(sEndCCont.level, 24);
@@ -3484,7 +3484,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   completeRebirthChamberVictory(sEndCNG);
   startNewGamePlus(sEndCNG);
   assert.equal(sEndCNG.ngPlusCycle, 1);
-  assert.equal(sEndCNG.bloodline, 1);
+  assert.equal(sEndCNG.ebb, 1);
   assert.equal(sEndCNG.level, 24, 'NewGame+ preserves exact Character Level');
   assert.equal(totalSkillPointBudget(sEndCNG), baseSPBudget, 'NewGame+ preserves exact allocated + unspent Skill Points');
   assert.deepEqual(sEndCNG.allocatedStats, baseSnap.allocatedStats);
@@ -3502,46 +3502,46 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
 
   // 5) Spring Tides `-1..-10` -> `Restart at Ebb 1` (Early-Exit Smuggle Guard vs BL -10 Permanent Unlock)
   const negSlot = createFreshSaveSlot(1, 'Negative Carryover');
-  triggerNegativeBloodlineFromPrologue(negSlot, {
+  triggerSpringTideFromPrologue(negSlot, {
     landedCounterHitsInTutorial: 0,
     selectedRestartCastle: true,
   });
-  assert.equal(negSlot.bloodline, -1);
+  assert.equal(negSlot.ebb, -1);
   assert.equal(negSlot.darkMechLoanActive, true);
   assert.equal(negSlot.equipped.weapon, 'wpn_54');
 
-  // Descend only to BL -5 (< 10 depth) & call `restartBloodlineOne` -> must strip loaned Drowned Bellman without unlocking in Store!
-  while (negSlot.bloodline > -5) {
+  // Descend only to BL -5 (< 10 depth) & call `restartEbbOne` -> must strip loaned Drowned Bellman without unlocking in Store!
+  while (negSlot.ebb > -5) {
     handlePlayerDeath(negSlot);
   }
-  assert.equal(negSlot.bloodline, -5);
+  assert.equal(negSlot.ebb, -5);
   assert.equal(negSlot.darkMechUnlocked, false);
   const earlyExitCopy = structuredClone(negSlot);
-  restartBloodlineOne(earlyExitCopy);
-  assert.equal(earlyExitCopy.bloodline, 1);
+  restartEbbOne(earlyExitCopy);
+  assert.equal(earlyExitCopy.ebb, 1);
   assert.equal(earlyExitCopy.darkMechLoanActive, false);
   assert.deepEqual(earlyExitCopy.equipped, STARTER_LOADOUT, 'Leaving Negative BL before -10 must strip loaned Drowned Bellman gear');
   assert.equal(isItemUnlockedInStore('wpn_54', earlyExitCopy), false);
 
-  // Now finish descending -5 -> -10 -> unlocks Drowned Bellman permanently in Store -> `restartBloodlineOne` keeps unlock!
-  while (negSlot.bloodline > -10) {
+  // Now finish descending -5 -> -10 -> unlocks Drowned Bellman permanently in Store -> `restartEbbOne` keeps unlock!
+  while (negSlot.ebb > -10) {
     handlePlayerDeath(negSlot);
   }
-  assert.equal(negSlot.bloodline, -10);
+  assert.equal(negSlot.ebb, -10);
   assert.equal(negSlot.darkMechUnlocked, true);
-  restartBloodlineOne(negSlot);
-  assert.equal(negSlot.bloodline, 1);
+  restartEbbOne(negSlot);
+  assert.equal(negSlot.ebb, 1);
   assert.equal(negSlot.darkMechUnlocked, true);
   for (const dmId of DARK_MECH_ITEM_IDS) {
     assert.equal(isItemUnlockedInStore(dmId, negSlot), true, `${dmId} must remain unlocked in Store after BL -10 -> BL 1`);
   }
 
-  // Repeated `restartBloodlineOne` spam (10x) on positive slot must yield 0 Gold / XP / Skill-Point duplication!
+  // Repeated `restartEbbOne` spam (10x) on positive slot must yield 0 Gold / XP / Skill-Point duplication!
   const spamSlot = buildMidCareerBaselineSlot();
   for (let r = 0; r < 10; r += 1) {
-    restartBloodlineOne(spamSlot);
+    restartEbbOne(spamSlot);
   }
-  assert.equal(spamSlot.bloodline, 1);
+  assert.equal(spamSlot.ebb, 1);
   assert.equal(spamSlot.gold, 642_500, 'Restart at Ebb 1 spam must NOT duplicate or alter Gold');
   assert.equal(spamSlot.level, 24, 'Restart at Ebb 1 spam must NOT duplicate Level');
   assert.equal(spamSlot.currentLevelXP, 1_450, 'Restart at Ebb 1 spam must NOT duplicate XP');
@@ -3556,8 +3556,8 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
   // Unlock the Keeper Store + BL -10 Drowned Bellman in NG+0 so Store tier deltas isolate NG+1 vs NG+2+ unlocks cleanly
   completeGodKingVictory(dynSlot);
   dynSlot.darkMechUnlocked = true;
-  dynSlot.reachedNegativeBloodline10 = true;
-  dynSlot.unlockFlags.reachedNegativeBloodline10 = true;
+  dynSlot.reachedSpringTide10 = true;
+  dynSlot.unlockFlags.reachedSpringTide10 = true;
 
   const baseWpn01Target = getItemMasteryTargetXP('wpn_01', 0);
   const storeCountByCycle = [];
@@ -3672,7 +3672,7 @@ test('22. Cycle 26 Exhaustive NG+0 -> NG+5 Multi-Cycle Inheritance, Restart at E
       assert.equal(ngStep.ngPlusCycle, cycle + 1);
       assert.equal(dynSlot.ngPlusCycle, cycle + 1);
       assert.equal(ngStep.masteryTargetMultiplier, cycle + 2);
-      assert.equal(dynSlot.bloodline, 1);
+      assert.equal(dynSlot.ebb, 1);
       assert.equal(dynSlot.gold, 0);
       assert.equal(dynSlot.level, lvlSnapshot, `NG+${cycle} -> NG+${cycle + 1} must conserve Level`);
       assert.equal(totalSkillPointBudget(dynSlot), spSnapshot, `NG+${cycle} -> NG+${cycle + 1} must conserve total SP`);

@@ -58,7 +58,7 @@ export const PLAYTEST_STAGES = Object.freeze([
   '01_TITLE_AND_ACHIEVEMENTS',
   '02_START_SOLO_PROLOGUE_CUTSCENE',
   '03_PROLOGUE_DARK_KNIGHT_DUEL',
-  '04_BLOODLINE_1_TRANSITION',
+  '04_EBB_1_TRANSITION',
   '05_NODE_01_EXPLORATION_AND_3D_LOOT',
   '06_STORE_ALL_5_TABS_AND_TURNTABLE',
   '07_ENGAGE_UNSHEATHE_TRANSFER',
@@ -1902,12 +1902,12 @@ export class HumanPlaytestBot {
               }
             }
           } else {
-            this._advanceStage('04_BLOODLINE_1_TRANSITION');
+            this._advanceStage('04_EBB_1_TRANSITION');
           }
           break;
         }
-        if (this.game.slot.prologueCompleted || screen === UI_SCREENS.BLOODLINE_CARD) {
-          this._advanceStage('04_BLOODLINE_1_TRANSITION');
+        if (this.game.slot.prologueCompleted || screen === UI_SCREENS.EBB_CARD) {
+          this._advanceStage('04_EBB_1_TRANSITION');
           break;
         }
         if (screen === UI_SCREENS.DEFEAT) {
@@ -1924,7 +1924,7 @@ export class HumanPlaytestBot {
         break;
       }
 
-      case '04_BLOODLINE_1_TRANSITION': {
+      case '04_EBB_1_TRANSITION': {
         if (screen === UI_SCREENS.CUTSCENE) {
           if (this.isGamepadProfile) {
             this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'cutscene_skip');
@@ -1938,14 +1938,14 @@ export class HumanPlaytestBot {
           }
           break;
         }
-        if (screen === UI_SCREENS.BLOODLINE_CARD) {
+        if (screen === UI_SCREENS.EBB_CARD) {
           if (this.isGamepadProfile) {
-            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'bloodline_enter');
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'ebb_enter');
             this.cooldownSec = 0.18;
           } else {
             const enterBtn = this._q('[data-begin-bl]');
             if (enterBtn) {
-              this.clickElement(enterBtn, 'bloodline_enter');
+              this.clickElement(enterBtn, 'ebb_enter');
               this.cooldownSec = 0.18;
             }
           }
@@ -2729,14 +2729,14 @@ export class HumanPlaytestBot {
           break;
         }
 
-        if (screen === UI_SCREENS.BLOODLINE_CARD) {
+        if (screen === UI_SCREENS.EBB_CARD) {
           if (this.isGamepadProfile) {
-            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'bloodline_enter');
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'ebb_enter');
             this.cooldownSec = 0.20;
           } else {
             const enterBtn = this._q('[data-begin-bl]');
             if (enterBtn) {
-              this.clickElement(enterBtn, 'bloodline_enter');
+              this.clickElement(enterBtn, 'ebb_enter');
               this.cooldownSec = 0.20;
             }
           }
@@ -2940,15 +2940,15 @@ export class HumanPlaytestBot {
           }
           break;
         }
-        if (screen === UI_SCREENS.BLOODLINE_CARD) {
+        if (screen === UI_SCREENS.EBB_CARD) {
           if (this.isGamepadProfile) {
-            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'post_raidriar_bloodline');
+            this.tapGamepadButton(GAMEPAD_BUTTONS.A_CROSS, 'post_raidriar_ebb');
             this.cooldownSec = 0.22;
             this._advanceStage(this.includeArenaModes ? '17_RETURN_TO_TITLE_SCREEN' : '21_FINAL_TELEMETRY_AUDIT');
           } else {
             const enterBtn = this._q('[data-begin-bl]');
             if (enterBtn) {
-              this.clickElement(enterBtn, 'post_raidriar_bloodline');
+              this.clickElement(enterBtn, 'post_raidriar_ebb');
               this.cooldownSec = 0.22;
               this._advanceStage(this.includeArenaModes ? '17_RETURN_TO_TITLE_SCREEN' : '21_FINAL_TELEMETRY_AUDIT');
             }

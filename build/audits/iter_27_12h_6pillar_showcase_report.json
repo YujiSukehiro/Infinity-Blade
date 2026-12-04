@@ -23,7 +23,7 @@
     },
     "clipsAudited": 2795,
     "maxArmorStretchRatio": 1.779,
-    "minBloodlinePairwiseLabDistance": 19.666,
+    "minEbbPairwiseLabDistance": 19.666,
     "modularPairingsAudited": 1116,
     "shopIconsAudited": 156,
     "cutscenesVerified": 18,

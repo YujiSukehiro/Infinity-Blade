@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import {
   ALL_ELEMENTS,
   ARENA_MULTIPLAYER_FOES,
-  BLOODLINE_PALETTE_TIERS,
+  EBB_PALETTE_TIERS,
   BONE_INDICES,
   BONE_NAME_TO_INDEX,
   PROCEDURAL_FOE_NAMES,
@@ -111,8 +111,8 @@ test('2. Procedural Skerrant Naming, Stack Node Spawn Pools, Scaling & 5-Modifie
   // Story bosses keep exact names; regular Wreckers generate deterministic Skerrant titles
   assert.equal(generateFoeDisplayName('titan_07', { seed: 42 }), 'The Keeper of the False Light');
   assert.equal(generateFoeDisplayName('titan_18', { seed: 42 }), 'The Briner');
-  const regName1 = generateFoeDisplayName('titan_01', { seed: 42, bloodline: 2, nodeId: 'NODE_02' });
-  const regName2 = generateFoeDisplayName('titan_01', { seed: 42, bloodline: 2, nodeId: 'NODE_02' });
+  const regName1 = generateFoeDisplayName('titan_01', { seed: 42, ebb: 2, nodeId: 'NODE_02' });
+  const regName2 = generateFoeDisplayName('titan_01', { seed: 42, ebb: 2, nodeId: 'NODE_02' });
   assert.equal(regName1, regName2);
   assert.notEqual(regName1, 'Shingle-Picker');
   assert.ok(PROCEDURAL_FOE_NAMES.personalNames.some((n) => regName1.split(' ').includes(n)), 'generated name carries a Skerrant given name');
@@ -124,19 +124,19 @@ test('2. Procedural Skerrant Naming, Stack Node Spawn Pools, Scaling & 5-Modifie
   );
 
   // Node spawn pools
-  const bl1Bridge = getSpawnPoolForNode('NODE_01', { bloodline: 1, ngPlusCycle: 0 });
+  const bl1Bridge = getSpawnPoolForNode('NODE_01', { ebb: 1, ngPlusCycle: 0 });
   assert.equal(bl1Bridge.length, 1);
   assert.equal(bl1Bridge[0].id, 'titan_09');
   assert.equal(getSpawnPoolForNode('NODE_11')[0].id, 'titan_07');
   assert.equal(getSpawnPoolForNode('NODE_18').length, 2);
 
   // Level scaling: BL1, Negative BL, NG+
-  assert.equal(computeRegularEnemyLevel({ bloodline: 1, encounterIndex: 1 }), 1);
-  assert.ok(computeRegularEnemyLevel({ bloodline: -1, encounterIndex: 1 }) >= 50);
-  assert.equal(computeRegularEnemyLevel({ bloodline: 1, encounterIndex: 1, ngPlusCycle: 1 }), 51);
+  assert.equal(computeRegularEnemyLevel({ ebb: 1, encounterIndex: 1 }), 1);
+  assert.ok(computeRegularEnemyLevel({ ebb: -1, encounterIndex: 1 }) >= 50);
+  assert.equal(computeRegularEnemyLevel({ ebb: 1, encounterIndex: 1, ngPlusCycle: 1 }), 51);
 
   // Lv 1 Figurehead-Bearer benchmark (~361 HP, 29 Slash, 58 Chop vs 600 HP starter player)
-  const lv1Hg = computeEnemyStats('titan_09', { level: 1, bloodline: 1 });
+  const lv1Hg = computeEnemyStats('titan_09', { level: 1, ebb: 1 });
   assert.equal(lv1Hg.maxHp, 361);
   assert.equal(lv1Hg.slashDmg, 29);
   assert.equal(lv1Hg.chopDmg, 58);
@@ -342,7 +342,7 @@ test('6. the Briner Dual Fire+Drain Shield-Bleed & NODE_18 Bellman -> the Cantor
   const unresistedBlock = ealoseum.resolvePlayerBlock({
     playerShieldHp: 50,
     shieldResistances: ['Ice'],
-    bloodlineIndex: 4,
+    ebbIndex: 4,
   });
   assert.equal(unresistedBlock.outcome, 'BLOCKED_CONTINUE');
   assert.equal(unresistedBlock.physicalDamage, 0);
@@ -355,7 +355,7 @@ test('6. the Briner Dual Fire+Drain Shield-Bleed & NODE_18 Bellman -> the Cantor
   const dragoorBlock = ealoseum.resolvePlayerBlock({
     playerShieldHp: 50,
     shieldResistances: ['Fire', 'Shock', 'Drain'],
-    bloodlineIndex: 4,
+    ebbIndex: 4,
   });
   assert.equal(dragoorBlock.elementalBleedDamage, 0);
   assert.equal(dragoorBlock.enemyHealed, 0);
@@ -410,7 +410,7 @@ test('6. the Briner Dual Fire+Drain Shield-Bleed & NODE_18 Bellman -> the Cantor
 
 test('7. Low-HP <35% Rage Speed-Up, Ballast-Bearer <40% Rage, Dodge/Block Breaks & Post-KO Finishing Bonus', () => {
   // Ballast-Bearer (`titan_15`) enters Rage at <=40% HP (earlier than standard 35%)
-  const marrow = new EnemyAIController('titan_15', { level: 20, bloodline: 3, seed: 4 });
+  const marrow = new EnemyAIController('titan_15', { level: 20, ebb: 3, seed: 4 });
   const baseSpeed = marrow.getEffectiveSpeedScalar();
   assert.equal(marrow.isEnraged, false);
 
@@ -461,7 +461,7 @@ test('8. Case-Insensitive Lowercase <-> TitleCase Element Interop (`items_db` / 
   const lcShieldBlock = ealoseum.resolvePlayerBlock({
     playerShieldHp: 65,
     shieldResistances: ['fire', 'shock', 'drain'],
-    bloodlineIndex: 4,
+    ebbIndex: 4,
   });
   assert.equal(lcShieldBlock.elementalBleedDamage, 0);
   assert.equal(lcShieldBlock.enemyHealed, 0);
@@ -647,7 +647,7 @@ test('10. Cycle 21 RIG_E_MECH (E1/E2 Chains, >=620ms Heavy Laser/Leap Floors, <5
   }
 
   // 3. Bellman (`titan_28`) `<50%` HP (`lowHpRageThreshold === 0.50`) Servo Overdrive Transition
-  const zeroMech = new EnemyAIController('titan_28', { ngPlusCycle: 0, bloodline: 5, seed: 21 });
+  const zeroMech = new EnemyAIController('titan_28', { ngPlusCycle: 0, ebb: 5, seed: 21 });
   assert.equal(zeroMech.lowHpRageThreshold, 0.50);
   assert.equal(zeroMech.isEnraged, false);
   assert.equal(zeroMech.isMechOverdrive, false);
@@ -1184,15 +1184,15 @@ test('16. Cycle 27 Exhaustive >2,000-Strike (28 Wreckers x 16 Chains x BL 1..50 
   };
 
   // Part A: All 28 Wreckers x All Reachable Chains (16/16 chains covered) x BL [1, 10, 25, 50, -1, -10] x [Normal, Enraged/Overdrive/Phase-2]
-  const bloodlinesToAudit = [1, 10, 25, 50, -1, -10];
+  const ebbsToAudit = [1, 10, 25, 50, -1, -10];
   for (const foe of FOES_DB) {
     const chainIds = collectReachableChainIds(foe);
     assert.ok(chainIds.length >= 1, `${foe.id} must have >=1 reachable attack chain`);
 
-    for (const bl of bloodlinesToAudit) {
+    for (const bl of ebbsToAudit) {
       for (const enragedMode of [false, true]) {
         const ai = new EnemyAIController(foe.id, {
-          bloodline: bl,
+          ebb: bl,
           encounterIndex: 6,
           ngPlusCycle: bl === 50 ? 5 : 0,
           godKingKills: foe.id === 'titan_07' && enragedMode ? 3 : 0,
@@ -1252,7 +1252,7 @@ test('16. Cycle 27 Exhaustive >2,000-Strike (28 Wreckers x 16 Chains x BL 1..50 
       for (const enragedMode of [false, true]) {
         const waveAi = new EnemyAIController(foe.id, {
           precomputedStats: waveSpec.enemy,
-          bloodline: Math.max(1, Math.ceil(wave / 3)),
+          ebb: Math.max(1, Math.ceil(wave / 3)),
           seed: wave + playerLevel,
         });
         if (enragedMode) {
@@ -1291,7 +1291,7 @@ test('16. Cycle 27 Exhaustive >2,000-Strike (28 Wreckers x 16 Chains x BL 1..50 
       let prevPosBlHp = 0;
       for (const bl of [1, 10, 25, 50, -1, -10]) {
         const stats = computeEnemyStats(foe.id, {
-          bloodline: bl,
+          ebb: bl,
           encounterIndex: 5,
           ngPlusCycle: ng,
           godKingKills: ng,
@@ -1369,7 +1369,7 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
 
   // Part A: Prove 28/28 Bestiary Reachability (0 dead/unreachable Wreckers) + Zero Boss Leaks into Regular Courtyard Nodes
   const campaignReachedIds = new Set();
-  const negBloodlineReachedIds = new Set();
+  const negEbbReachedIds = new Set();
   const survivorReachedIds = new Set();
   const pvpPlayableIds = new Set(ARENA_MULTIPLAYER_FOES.map((entry) => entry.foeId));
 
@@ -1377,7 +1377,7 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
   for (const hubNode of HUB_NON_COMBAT_NODES) {
     for (const bl of [1, 3, 10, -1, -10]) {
       assert.deepEqual(
-        getSpawnPoolForNode(hubNode, { bloodline: bl, ngPlusCycle: 0 }),
+        getSpawnPoolForNode(hubNode, { ebb: bl, ngPlusCycle: 0 }),
         [],
         `Hub node ${hubNode} must never spawn Wreckers`
       );
@@ -1387,7 +1387,7 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
   // Verify dedicated boss rooms spawn their exact canonical bosses
   for (const [bossNode, expectedIds] of Object.entries(BOSS_DEDICATED_NODES)) {
     for (const bl of [1, 5, -5]) {
-      const pool = getSpawnPoolForNode(bossNode, { bloodline: bl, ngPlusCycle: 0 });
+      const pool = getSpawnPoolForNode(bossNode, { ebb: bl, ngPlusCycle: 0 });
       assert.deepEqual(
         pool.map((t) => t.id),
         expectedIds,
@@ -1395,7 +1395,7 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
       );
       pool.forEach((t) => {
         campaignReachedIds.add(t.id);
-        if (bl < 0) negBloodlineReachedIds.add(t.id);
+        if (bl < 0) negEbbReachedIds.add(t.id);
       });
     }
   }
@@ -1404,8 +1404,8 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
   for (const regNode of REGULAR_COMBAT_NODES) {
     for (const ng of [0, 1, 3]) {
       for (const bl of [1, 2, 5, 15, -1, -10]) {
-        const poolA = getSpawnPoolForNode(regNode, { bloodline: bl, ngPlusCycle: ng });
-        const poolB = getSpawnPoolForNode(regNode, { bloodline: bl, ngPlusCycle: ng });
+        const poolA = getSpawnPoolForNode(regNode, { ebb: bl, ngPlusCycle: ng });
+        const poolB = getSpawnPoolForNode(regNode, { ebb: bl, ngPlusCycle: ng });
         assert.ok(poolA.length >= 1, `Regular combat node ${regNode} [BL=${bl},NG+${ng}] must have >=1 Wrecker`);
         assert.deepEqual(
           poolA.map((t) => t.id),
@@ -1426,7 +1426,7 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
             );
           }
           campaignReachedIds.add(t.id);
-          if (bl < 0) negBloodlineReachedIds.add(t.id);
+          if (bl < 0) negEbbReachedIds.add(t.id);
         }
 
         // BL1 NG+0 Bridge Fight #1 lock + level progression determinism
@@ -1434,7 +1434,7 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
           assert.deepEqual(poolA.map((t) => t.id), ['titan_09']);
         }
         if (bl === 1 && ng === 0) {
-          const fullPool = getSpawnPoolForNode(regNode, { bloodline: 2, ngPlusCycle: 0 });
+          const fullPool = getSpawnPoolForNode(regNode, { ebb: 2, ngPlusCycle: 0 });
           if (fullPool.some((x) => x.patch === 'v1.0')) {
             for (const t of poolA) {
               assert.equal(t.patch, 'v1.0', `BL1 NG+0 node ${regNode} must prefer v1.0 base Wreckers, got ${t.id} (${t.patch})`);
@@ -1445,14 +1445,14 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
     }
 
     // Verify deterministic level progression across Ebbs & NG+ on seeded node spawns
-    const poolBl2 = getSpawnPoolForNode(regNode, { bloodline: 2, ngPlusCycle: 0 });
+    const poolBl2 = getSpawnPoolForNode(regNode, { ebb: 2, ngPlusCycle: 0 });
     const sampleFoe = poolBl2[0];
-    const s1 = computeEnemyStats(sampleFoe.id, { bloodline: 1, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
-    const s1Repeat = computeEnemyStats(sampleFoe.id, { bloodline: 1, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
-    const s2 = computeEnemyStats(sampleFoe.id, { bloodline: 2, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
-    const s5 = computeEnemyStats(sampleFoe.id, { bloodline: 5, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
-    const sNeg = computeEnemyStats(sampleFoe.id, { bloodline: -1, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
-    const sNg1 = computeEnemyStats(sampleFoe.id, { bloodline: 2, encounterIndex: 2, ngPlusCycle: 1, seed: 42 });
+    const s1 = computeEnemyStats(sampleFoe.id, { ebb: 1, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
+    const s1Repeat = computeEnemyStats(sampleFoe.id, { ebb: 1, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
+    const s2 = computeEnemyStats(sampleFoe.id, { ebb: 2, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
+    const s5 = computeEnemyStats(sampleFoe.id, { ebb: 5, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
+    const sNeg = computeEnemyStats(sampleFoe.id, { ebb: -1, encounterIndex: 2, ngPlusCycle: 0, seed: 42 });
+    const sNg1 = computeEnemyStats(sampleFoe.id, { ebb: 2, encounterIndex: 2, ngPlusCycle: 1, seed: 42 });
     assert.deepEqual(s1, s1Repeat, `Seeded computeEnemyStats must be 100% deterministic on ${sampleFoe.id}`);
     assert.ok(s1.level <= s2.level && s2.level < s5.level && s5.level < sNeg.level, `${regNode} level progression violated`);
     assert.ok(s2.level < sNg1.level, `${regNode} NG+1 level must exceed NG+0`);
@@ -1468,7 +1468,7 @@ test('17. Cycle 28 Exhaustive 28/28 Bestiary Reachability, Binary .glb STAB_SOCK
 
   const allReachedUnion = new Set([
     ...campaignReachedIds,
-    ...negBloodlineReachedIds,
+    ...negEbbReachedIds,
     ...survivorReachedIds,
     ...pvpPlayableIds,
   ]);

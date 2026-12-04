@@ -17,7 +17,7 @@ export class TitleScreen {
     this._splashTimers = [];
     this.state = {
       activeSlot: 1,
-      bloodline: 1,
+      ebb: 1,
       level: 1,
       ngPlusCycle: 0,
       hasSave: false,
@@ -125,7 +125,7 @@ export class TitleScreen {
     const slotBadge = doc.createElement("button");
     slotBadge.className = "ib-btn ib-btn-gold";
     const ngTag = this.state.ngPlusCycle > 0 ? ` NG+${this.state.ngPlusCycle}` : "";
-    slotBadge.textContent = `SLOT ${this.state.activeSlot}: EBB ${this.state.bloodline}${ngTag} • LVL ${this.state.level}`;
+    slotBadge.textContent = `SLOT ${this.state.activeSlot}: EBB ${this.state.ebb}${ngTag} • LVL ${this.state.level}`;
     slotBadge.addEventListener("click", () => {
       this.audio?.unlockAudio?.();
       this.audio?.playSFX?.("ui_card_select");
@@ -189,7 +189,7 @@ export class TitleScreen {
       const modes = [
         {
           id: "START_CAMPAIGN",
-          label: this.state.hasSave ? `CONTINUE EBB ${this.state.bloodline}` : "SOLO CAMPAIGN",
+          label: this.state.hasSave ? `CONTINUE EBB ${this.state.ebb}` : "SOLO CAMPAIGN",
           cls: "ib-btn ib-btn-gold ib-title-medallion-btn",
           svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="20" x2="20" y2="4"/><polyline points="13,4 20,4 20,11"/><line x1="6" y1="13" x2="11" y2="18"/></svg>`,
         },

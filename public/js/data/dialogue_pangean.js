@@ -1350,22 +1350,22 @@ export const CUTSCENES = Object.freeze({
  * - Ebb >= 2 shows 18, 19, 20, or 21 TIDES UNDER;
  * - The first Spring Tide (-1) shows "SPRING TIDE RISING" ("SPRING TIDE 1").
  */
-export function formatGenerationalCard(bloodline = 1, rng = Math.random) {
-  if (bloodline < 0) {
-    const years = bloodline === -1 ? 20 : 18 + Math.floor(rng() * 4);
+export function formatGenerationalCard(ebb = 1, rng = Math.random) {
+  if (ebb < 0) {
+    const years = ebb === -1 ? 20 : 18 + Math.floor(rng() * 4);
     return {
       yearsLater: years,
-      bloodline,
-      headline: bloodline === -1 ? 'SPRING TIDE RISING' : `${years} TIDES UNDER`,
-      subheadline: `SPRING TIDE ${Math.abs(bloodline)}`
+      ebb,
+      headline: ebb === -1 ? 'SPRING TIDE RISING' : `${years} TIDES UNDER`,
+      subheadline: `SPRING TIDE ${Math.abs(ebb)}`
     };
   }
-  const years = bloodline === 1 ? 20 : 18 + Math.floor(rng() * 4);
+  const years = ebb === 1 ? 20 : 18 + Math.floor(rng() * 4);
   return {
     yearsLater: years,
-    bloodline,
+    ebb,
     headline: `${years} TIDES UNDER`,
-    subheadline: `EBB ${bloodline}`
+    subheadline: `EBB ${ebb}`
   };
 }
 

@@ -248,7 +248,7 @@ test("2. Beat schedule & VO duration sync match 1:1 across CutsceneDirector, com
 
   for (const sceneId of ALL_18_CUTSCENE_IDS) {
     const sched = compileCinemaVideoBeatSchedule(sceneId);
-    const uiCompiled = compileCutsceneForUI(CUTSCENES[sceneId], { yearsLater: 20, bloodline: 1 });
+    const uiCompiled = compileCutsceneForUI(CUTSCENES[sceneId], { yearsLater: 20, ebb: 1 });
     assert.ok(sched && uiCompiled);
     assert.equal(sched.beats.length, uiCompiled.lines.length, `${sceneId} beat count mismatch`);
 

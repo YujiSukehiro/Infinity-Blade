@@ -289,7 +289,7 @@ this.selectedItemId = null;
 this.optionsOpen = false;
 this._dragX = null;
 this.state = {
-bloodline: 1,
+ebb: 1,
 ngPlusCycle: 0,
 level: 1,
 xpCurrent: 0,
@@ -647,7 +647,7 @@ const info = doc.createElement("div");
 info.style.cssText = "padding:7px 10px;background:rgba(8,14,22,0.82);border:1px solid rgba(120,165,205,0.35);border-radius:6px;font-size:0.74rem;";
 info.innerHTML = `
       <div style="font-family:var(--ib-font-display);font-weight:800;color:var(--ib-gold-bright);">
-        EBB ${s.bloodline}${ngStr} • LEVEL ${s.level}
+        EBB ${s.ebb}${ngStr} • LEVEL ${s.level}
       </div>
       <div style="color:var(--ib-shield-soft);margin-top:2px;">
         HP: ${Math.ceil(s.playerHP)} / ${Math.ceil(s.playerMaxHP)} • XP: ${Number(s.xpCurrent).toLocaleString("en-US")} / ${Number(s.xpNextLevel).toLocaleString("en-US")}
@@ -1285,7 +1285,7 @@ this.onAction("SET_ACCESSIBILITY_OPTIONS", { subtitleSize });
 backdrop.querySelector("[data-restart-bl1]")?.addEventListener("click", () => {
 this.audio?.playSFX?.("ui_engage_duel");
 this.optionsOpen = false;
-this.onAction("RESTART_BLOODLINE_ONE", {});
+this.onAction("RESTART_EBB_ONE", {});
 });
 backdrop.querySelector("[data-tutorial]")?.addEventListener("click", () => {
 this.audio?.playSFX?.("ui_engage_duel");

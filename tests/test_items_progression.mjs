@@ -64,8 +64,8 @@ import {
   restoreShieldBetweenBattles,
   computeBattleGoldDrop,
   computeWorldGoldBagValue,
-  applyNegativeBloodlineLoanout,
-  exitNegativeBloodlineLoanout,
+  applySpringTideLoanout,
+  exitSpringTideLoanout,
   startNewGamePlus,
 } from '../public/js/game/progression_xp.js';
 
@@ -425,11 +425,11 @@ test('Store Buy/Sell Lock, Armor Full-Heal, Stat Respec (100,000 * 2^R), Potions
   assert.equal(isItemUnlockedInStore('wpn_43', state.unlockFlags), true);
 
   // Spring Tide loanout & Ebb -10 permanent unlock
-  applyNegativeBloodlineLoanout(state);
+  applySpringTideLoanout(state);
   assert.equal(state.equipped.weapon, DARK_MECH_LOADOUT_IDS.weapon);
   assert.equal(sellInventoryItem(state, 'wpn_54').reason, 'cannot_sell_loaned_gear');
-  exitNegativeBloodlineLoanout(state, true);
-  assert.equal(state.unlockFlags.reachedNegativeBloodline10, true);
+  exitSpringTideLoanout(state, true);
+  assert.equal(state.unlockFlags.reachedSpringTide10, true);
   assert.equal(isItemUnlockedInStore('wpn_54', state.unlockFlags), true);
 
   // NewGame+ transition preserves Level & Skill Points, wipes Gold & gear, doubles Mastery XP (Item [2])
@@ -462,8 +462,8 @@ test('Store Buy/Sell Lock, Armor Full-Heal, Stat Respec (100,000 * 2^R), Potions
 
   state.currentShieldHP = 0;
   assert.equal(restoreShieldBetweenBattles(state), 19);
-  assert.ok(computeBattleGoldDrop({ foeLevel: 5, bloodline: 1 }) >= 75);
-  assert.equal(computeWorldGoldBagValue({ uniformBase: 45, bloodline: 1 }), 45);
+  assert.ok(computeBattleGoldDrop({ foeLevel: 5, ebb: 1 }) >= 75);
+  assert.equal(computeWorldGoldBagValue({ uniformBase: 45, ebb: 1 }), 45);
   assert.equal(xpRequiredForNextLevel(1), 500);
   assert.equal(cumulativeXPForLevel(3), 500 + 765);
 });
@@ -569,7 +569,7 @@ test('Test 7: Strict RPG Economy & NG+ Progression Monotonicity (Lv 1..200, Resp
     const prog = createFreshPlayerProgressionState({ startingGold: 50_000_000 });
     prog.unlockFlags.defeatedGodKing = true;
     prog.unlockFlags.defeatedZeroMech = true;
-    prog.unlockFlags.reachedNegativeBloodline10 = true;
+    prog.unlockFlags.reachedSpringTide10 = true;
 
     const primaryStat = item.category === 'weapon' ? 'attack'
       : item.category === 'shield' ? 'shield'
@@ -606,7 +606,7 @@ test('Test 7: Strict RPG Economy & NG+ Progression Monotonicity (Lv 1..200, Resp
       ngPlusCycle,
       defeatedGodKing: true,
       defeatedZeroMech: ngPlusCycle >= 1,
-      reachedNegativeBloodline10: true,
+      reachedSpringTide10: true,
     })).length,
   );
   assert.ok(
@@ -616,18 +616,18 @@ test('Test 7: Strict RPG Economy & NG+ Progression Monotonicity (Lv 1..200, Resp
 
   for (let cyc = 0; cyc < 2; cyc += 1) {
     assert.ok(
-      computeBattleGoldDrop({ foeLevel: 50, bloodline: 5, ngPlusCycle: cyc + 1 })
-        >= computeBattleGoldDrop({ foeLevel: 50, bloodline: 5, ngPlusCycle: cyc }),
+      computeBattleGoldDrop({ foeLevel: 50, ebb: 5, ngPlusCycle: cyc + 1 })
+        >= computeBattleGoldDrop({ foeLevel: 50, ebb: 5, ngPlusCycle: cyc }),
     );
     assert.ok(
-      computeWorldGoldBagValue({ uniformBase: 50, bloodline: 5, ngPlusCycle: cyc + 1 })
-        > computeWorldGoldBagValue({ uniformBase: 50, bloodline: 5, ngPlusCycle: cyc }),
+      computeWorldGoldBagValue({ uniformBase: 50, ebb: 5, ngPlusCycle: cyc + 1 })
+        > computeWorldGoldBagValue({ uniformBase: 50, ebb: 5, ngPlusCycle: cyc }),
     );
   }
 
   let prevGoldDrop = 0;
   for (const tLvl of [1, 10, 25, 50, 100, 150, 200]) {
-    const gd = computeBattleGoldDrop({ foeLevel: tLvl, bloodline: 5, ngPlusCycle: 2 });
+    const gd = computeBattleGoldDrop({ foeLevel: tLvl, ebb: 5, ngPlusCycle: 2 });
     assert.ok(Number.isSafeInteger(gd) && gd > prevGoldDrop, `Wrecker Lv ${tLvl} gold drop ${gd} must exceed ${prevGoldDrop}`);
     prevGoldDrop = gd;
   }
@@ -894,7 +894,7 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
     unlockFlags: {
       defeatedGodKing: false,
       defeatedZeroMech: false,
-      reachedNegativeBloodline10: false,
+      reachedSpringTide10: false,
     },
   };
 
@@ -943,7 +943,7 @@ test('Test 10: Store Catalog Quick-Filter Modes (ALL / OWNED / UNMASTERED / ELEM
     unlockFlags: {
       defeatedGodKing: true,
       defeatedZeroMech: true,
-      reachedNegativeBloodline10: true,
+      reachedSpringTide10: true,
     },
   };
   const rngAll = filterStoreCatalogItems(RINGS, 'ALL', endgameSlot);
@@ -1076,7 +1076,7 @@ test('Test 11: 500-Transaction Seeded Store/Inventory Fuzz Gate (Anti-Arbitrage,
   const state = createFreshPlayerProgressionState({ startingGold: 25_000_000, date: fixedDate });
   state.unlockFlags.defeatedGodKing = true;
   state.unlockFlags.defeatedZeroMech = true;
-  state.unlockFlags.reachedNegativeBloodline10 = true;
+  state.unlockFlags.reachedSpringTide10 = true;
 
   const opCounts = {
     buy: 0,

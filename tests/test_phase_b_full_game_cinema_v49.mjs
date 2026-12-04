@@ -493,7 +493,7 @@ test("4. NODE_10..NODE_18 pre-warm cutscene masters + boss tracks, preserve ambi
   const director = CutsceneDirector.attachToGame(game);
   assert.ok(director);
   game.slot.prologueCompleted = true;
-  game.slot.bloodline = 2;
+  game.slot.ebb = 2;
 
   // 1) NODE_10 & NODE_11 Lantern Room pre-warms + the Keeper SCENE_04A -> track_11 J-cut + astral_hall continuity
   await game.enterNode("NODE_10", { autoEngage: false, skipWalk: true });

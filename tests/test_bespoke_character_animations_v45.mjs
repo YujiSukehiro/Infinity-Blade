@@ -206,9 +206,9 @@ test('2. 8 Distinct Wrecker Martial Archetypes & Pairwise Non-Identical Per-Char
     seenArchetypes.add(t.animationArchetype);
     seenStanceStyles.add(t.bespokeMotionProfile.stanceStyle);
 
-    const stats = computeEnemyStats(t.id, { bloodline: 2, seed: 7 });
+    const stats = computeEnemyStats(t.id, { ebb: 2, seed: 7 });
     assert.equal(stats.animationArchetype, t.animationArchetype);
-    const ai = new EnemyAIController(t.id, { bloodline: 2, seed: 7 });
+    const ai = new EnemyAIController(t.id, { ebb: 2, seed: 7 });
     assert.deepEqual(ai.getBespokeMotionProfile(), resolveFoeBespokeMotionProfile(t.id));
   }
   assert.equal(seenArchetypes.size, 8, 'All 8 martial archetypes must be represented across FOES_DB');

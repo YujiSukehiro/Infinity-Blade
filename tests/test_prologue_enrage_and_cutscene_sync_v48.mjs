@@ -713,7 +713,7 @@ test('4. All 18 cutscenes (SCENE_01..SCENE_08C) activate native master audio, en
 
     const player = new CutscenePlayer({ audio: mockAudio });
     player.mount(uiRoot);
-    const compiled = compileCutsceneForUI(CUTSCENES[sceneId], { yearsLater: 20, bloodline: 2 });
+    const compiled = compileCutsceneForUI(CUTSCENES[sceneId], { yearsLater: 20, ebb: 2 });
 
     player.playScene(compiled);
     assert.equal(player._nativeAudioActive, true, `${sceneId} must activate continuous native master audio`);

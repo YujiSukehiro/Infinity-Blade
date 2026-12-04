@@ -45,7 +45,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Equipped by default at Ebb 1 start; also purchasable in Store if sold."
       },
       "stats": {
@@ -111,7 +111,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -177,7 +177,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -247,7 +247,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -316,7 +316,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -385,7 +385,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -454,7 +454,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -523,7 +523,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -592,7 +592,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -662,7 +662,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -728,7 +728,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -801,7 +801,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -870,7 +870,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -936,7 +936,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1005,7 +1005,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1071,7 +1071,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1140,7 +1140,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1209,7 +1209,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1278,7 +1278,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1347,7 +1347,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1416,7 +1416,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1485,7 +1485,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1551,7 +1551,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1621,7 +1621,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1687,7 +1687,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1756,7 +1756,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1826,7 +1826,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1892,7 +1892,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -1961,7 +1961,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -2030,7 +2030,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -2099,7 +2099,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -2165,7 +2165,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -2238,7 +2238,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -2307,7 +2307,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -2376,7 +2376,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -2442,7 +2442,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -2511,7 +2511,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -2580,7 +2580,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -2646,7 +2646,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -2715,7 +2715,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -2784,7 +2784,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -2853,7 +2853,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -2919,7 +2919,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": "titan_07",
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Unlocked for purchase in the Store (514,900 Gold) after defeating The Keeper of the False Light; opens the NODE_14A Tide Door."
       },
       "stats": {
@@ -2992,7 +2992,7 @@
         "purchasableInStore": false,
         "minNgPlus": 0,
         "bossId": "titan_18",
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Guaranteed free drop upon defeating the Briner in the Brine Cistern (NODE_17)."
       },
       "stats": {
@@ -3061,7 +3061,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -3130,7 +3130,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -3199,7 +3199,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -3268,7 +3268,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -3337,7 +3337,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -3406,7 +3406,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -3472,7 +3472,7 @@
         "purchasableInStore": true,
         "minNgPlus": 1,
         "bossId": "titan_28",
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Unlocked in Store upon entering the Next Moon after defeating the Bellman & the Cantor."
       },
       "stats": {
@@ -3541,7 +3541,7 @@
         "purchasableInStore": true,
         "minNgPlus": 2,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Unlocked in Store upon reaching NewGame++ (Cycle 2)."
       },
       "stats": {
@@ -3610,7 +3610,7 @@
         "purchasableInStore": true,
         "minNgPlus": 1,
         "bossId": "titan_28",
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Unlocked in Store upon entering the Next Moon after defeating the Bellman."
       },
       "stats": {
@@ -3675,11 +3675,11 @@
       "baseMasteryXP": 100000,
       "starter": false,
       "unlockRule": {
-        "type": "negative_bloodline_10",
+        "type": "spring_tide_10",
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": true,
+        "requiresSpringTide10": true,
         "description": "Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10."
       },
       "stats": {
@@ -3749,7 +3749,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Equipped by default at Ebb 1 start; also purchasable in Store if sold."
       },
       "stats": {
@@ -3801,7 +3801,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -3853,7 +3853,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -3909,7 +3909,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -3961,7 +3961,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4016,7 +4016,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4070,7 +4070,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4124,7 +4124,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4176,7 +4176,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4232,7 +4232,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4287,7 +4287,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4343,7 +4343,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4398,7 +4398,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4452,7 +4452,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4508,7 +4508,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4563,7 +4563,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4622,7 +4622,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4677,7 +4677,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4733,7 +4733,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4787,7 +4787,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4843,7 +4843,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4899,7 +4899,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -4951,7 +4951,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -5007,7 +5007,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -5061,7 +5061,7 @@
         "purchasableInStore": false,
         "minNgPlus": 0,
         "bossId": "titan_25",
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Guaranteed free drop upon defeating the Windlass in the Windlass Pit (NODE_16)."
       },
       "stats": {
@@ -5117,7 +5117,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -5169,7 +5169,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -5225,7 +5225,7 @@
         "purchasableInStore": true,
         "minNgPlus": 1,
         "bossId": "titan_28",
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Unlocked in Store upon entering the Next Moon after defeating the Bellman."
       },
       "stats": {
@@ -5277,11 +5277,11 @@
       "baseMasteryXP": 25000,
       "starter": false,
       "unlockRule": {
-        "type": "negative_bloodline_10",
+        "type": "spring_tide_10",
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": true,
+        "requiresSpringTide10": true,
         "description": "Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10."
       },
       "stats": {
@@ -5335,7 +5335,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Equipped by default at Ebb 1 start; also purchasable in Store if sold."
       },
       "stats": {
@@ -5390,7 +5390,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -5445,7 +5445,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -5500,7 +5500,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -5555,7 +5555,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -5610,7 +5610,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -5665,7 +5665,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -5720,7 +5720,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -5775,7 +5775,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6111,7 +6111,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6166,7 +6166,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6221,7 +6221,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6276,7 +6276,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6331,7 +6331,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6386,7 +6386,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6441,7 +6441,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6496,7 +6496,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6551,7 +6551,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6606,7 +6606,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6661,7 +6661,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6716,7 +6716,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6771,7 +6771,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6826,7 +6826,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6881,7 +6881,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6936,7 +6936,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -6991,7 +6991,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -7046,7 +7046,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -7101,7 +7101,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -7156,7 +7156,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -7211,7 +7211,7 @@
         "purchasableInStore": true,
         "minNgPlus": 1,
         "bossId": "titan_28",
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Unlocked in Store upon entering NewGame+ (pairs with Fathom Nine Dress)."
       },
       "stats": {
@@ -7262,11 +7262,11 @@
       "baseMasteryXP": 75000,
       "starter": false,
       "unlockRule": {
-        "type": "negative_bloodline_10",
+        "type": "spring_tide_10",
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": true,
+        "requiresSpringTide10": true,
         "description": "Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10."
       },
       "stats": {
@@ -7605,7 +7605,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Equipped by default at Ebb 1 start; also purchasable in Store if sold."
       },
       "stats": {
@@ -7654,7 +7654,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -7703,7 +7703,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -7756,7 +7756,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -7805,7 +7805,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -7854,7 +7854,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -7903,7 +7903,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -7952,7 +7952,7 @@
         "purchasableInStore": true,
         "minNgPlus": 1,
         "bossId": "titan_28",
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Unlocked in Store upon entering the Next Moon after defeating the Bellman."
       },
       "stats": {
@@ -8001,11 +8001,11 @@
       "baseMasteryXP": 150000,
       "starter": false,
       "unlockRule": {
-        "type": "negative_bloodline_10",
+        "type": "spring_tide_10",
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": true,
+        "requiresSpringTide10": true,
         "description": "Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10."
       },
       "stats": {
@@ -8060,7 +8060,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8113,7 +8113,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8166,7 +8166,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8219,7 +8219,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8272,7 +8272,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8333,7 +8333,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8390,7 +8390,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8451,7 +8451,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8512,7 +8512,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8569,7 +8569,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8630,7 +8630,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8687,7 +8687,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8744,7 +8744,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8805,7 +8805,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8858,7 +8858,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8915,7 +8915,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -8976,7 +8976,7 @@
         "purchasableInStore": false,
         "minNgPlus": 0,
         "bossId": "titan_21",
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Guaranteed free drop upon defeating the Tallywife in the Counting Vault (NODE_15)."
       },
       "stats": {
@@ -9033,7 +9033,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -9086,7 +9086,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -9147,7 +9147,7 @@
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Available in the standard Store."
       },
       "stats": {
@@ -9208,7 +9208,7 @@
         "purchasableInStore": true,
         "minNgPlus": 1,
         "bossId": "titan_28",
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Unlocked in Store upon entering NewGame+."
       },
       "stats": {
@@ -9261,7 +9261,7 @@
         "purchasableInStore": true,
         "minNgPlus": 1,
         "bossId": null,
-        "requiresNegativeBloodline10": false,
+        "requiresSpringTide10": false,
         "description": "Unlocked in Store in NewGame+."
       },
       "stats": {
@@ -9318,11 +9318,11 @@
       "baseMasteryXP": 75000,
       "starter": false,
       "unlockRule": {
-        "type": "negative_bloodline_10",
+        "type": "spring_tide_10",
         "purchasableInStore": true,
         "minNgPlus": 0,
         "bossId": null,
-        "requiresNegativeBloodline10": true,
+        "requiresSpringTide10": true,
         "description": "Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10."
       },
       "stats": {

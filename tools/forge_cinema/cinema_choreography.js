@@ -2136,7 +2136,7 @@ export const SCENE_CHOREOGRAPHY = {
         },
       },
       {
-        // Beat 1 (4.95s): the Cantor inspects reborn hands & addresses Renn ("Heh - the bloodline has indeed grown strong...")
+        // Beat 1 (4.95s): the Cantor inspects reborn hands & addresses Renn ("Heh - the ebb has indeed grown strong...")
         camera: {
           eyeFrom: [-0.78, 1.36, 0.25],
           eyeTo: [-0.54, 1.42, -0.22],

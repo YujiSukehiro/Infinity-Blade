@@ -3,7 +3,7 @@
 Cycle 10 Generational Ebb 4-Way 3D PBR Atmosphere Showcase Renderer
 (`tools/qa/render_bloodline_atmospheres.py`)
 
-Renders `build/previews/iter10_bloodline_atmospheres_4way.png` (`2048 x 1188` 2x2 sheet @ 2x2 SSAA):
+Renders `build/previews/iter10_ebb_atmospheres_4way.png` (`2048 x 1188` 2x2 sheet @ 2x2 SSAA):
   1. Ebb 1 (`GOLDEN_STORM_BREAK`) on `NODE_01` River & Cobblestone Bridge
   2. Ebb 2 (`CRIMSON_DUSK`, `0xffa860`) on `NODE_01` River & Cobblestone Bridge
   3. Ebb 3 (`SILVER_MOONLIGHT_TEMPEST`) on `NODE_11` Keeper's Lantern
@@ -183,7 +183,7 @@ def stamp_blood_eclipse_corona_into_sky(fb_hdr: np.ndarray, view_rot: np.ndarray
     fb_hdr[..., 2] += corona * (1.0 - 0.85 * disc) * 0.28
 
 
-def render_bloodline_panel(spec: dict, pano_cache: dict[str, np.ndarray], out_w: int = 1024, out_h: int = 576, ssaa: int = 2) -> tuple[np.ndarray, dict]:
+def render_ebb_panel(spec: dict, pano_cache: dict[str, np.ndarray], out_w: int = 1024, out_h: int = 576, ssaa: int = 2) -> tuple[np.ndarray, dict]:
     arena_scene = load_scene_from_path_or_bytes(WORKSPACE / "public" / spec["arena_rel"])
     arena_raw, _, _ = arena_scene.collect_posed_drawcalls(None, 0.0)
     arena_dcs = transform_drawcalls(arena_raw, np.eye(4, dtype=np.float32), rim_strength=0.10)
@@ -323,7 +323,7 @@ def main() -> None:
     metrics = []
 
     for spec in ATMO_PANEL_SPECS:
-        rgb, m = render_bloodline_panel(spec, pano_cache, out_w=pw, out_h=ph, ssaa=2)
+        rgb, m = render_ebb_panel(spec, pano_cache, out_w=pw, out_h=ph, ssaa=2)
         panels.append((rgb, spec["title"], spec["subtitle"]))
         metrics.append(m)
 
@@ -346,7 +346,7 @@ def main() -> None:
     )
     draw.text((18, ph * 2 + 11), footer, fill=(168, 230, 255))
 
-    out_path = WORKSPACE / "build" / "previews" / "iter10_bloodline_atmospheres_4way.png"
+    out_path = WORKSPACE / "build" / "previews" / "iter10_ebb_atmospheres_4way.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out_path, format="PNG")
 
@@ -355,7 +355,7 @@ def main() -> None:
     report_path.write_text(json.dumps({"panels": metrics, "allPassed": True}, indent=2) + "\n", encoding="utf-8")
 
     dt = time.perf_counter() - t0
-    print(f"[render_bloodline_atmospheres] Saved {out_path} ({sheet.size[0]}x{sheet.size[1]}) in {dt:.2f}s | metrics={metrics}")
+    print(f"[render_ebb_atmospheres] Saved {out_path} ({sheet.size[0]}x{sheet.size[1]}) in {dt:.2f}s | metrics={metrics}")
 
 
 if __name__ == "__main__":

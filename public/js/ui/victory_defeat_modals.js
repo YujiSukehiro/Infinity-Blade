@@ -34,7 +34,7 @@ export class VictoryDefeatModals {
     this.onAction = onAction;
     this.audio = audio;
     this.el = null;
-    this.mode = null; // 'VICTORY' | 'DEFEAT' | 'BLOODLINE_CARD' | 'LENS_CHOICE' | 'HOLOGRAM_CONSOLE'
+    this.mode = null; // 'VICTORY' | 'DEFEAT' | 'EBB_CARD' | 'LENS_CHOICE' | 'HOLOGRAM_CONSOLE'
     this.data = {};
   }
 
@@ -65,19 +65,19 @@ export class VictoryDefeatModals {
     this._renderDefeat();
   }
 
-  showBloodlineTransition({
+  showEbbTransition({
     yearsLater = 20,
-    bloodline = 2,
+    ebb = 2,
     headline = null,
     subheadline = null,
     note = "Retains Gold, XP, Level & Equipment",
   } = {}) {
-    this.mode = "BLOODLINE_CARD";
-    this.data = { yearsLater, bloodline, headline, subheadline, note };
+    this.mode = "EBB_CARD";
+    this.data = { yearsLater, ebb, headline, subheadline, note };
     if (!this.el) return;
     this.el.classList.remove("is-hidden");
     this.audio?.playMusic?.("track_02", { fadeSec: 0.6 });
-    this._renderBloodlineCard();
+    this._renderEbbCard();
   }
 
   /**
@@ -272,25 +272,25 @@ export class VictoryDefeatModals {
     nextBlBtn.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_modal_open");
       this.hide();
-      this.onAction(isPrologueTutorial ? "PROLOGUE_ENTER_NEGATIVE_BLOODLINE" : "DEFEAT_NEXT_BLOODLINE", {});
+      this.onAction(isPrologueTutorial ? "PROLOGUE_ENTER_SPRING_TIDE" : "DEFEAT_NEXT_EBB", {});
     });
     actHost.appendChild(nextBlBtn);
 
     this.el.appendChild(backdrop);
   }
 
-  _renderBloodlineCard() {
+  _renderEbbCard() {
     const doc = this.el.ownerDocument;
-    const { yearsLater = 20, bloodline = 2, headline = null, subheadline = null, note = "Retains Gold, XP, Level & Equipment" } = this.data;
+    const { yearsLater = 20, ebb = 2, headline = null, subheadline = null, note = "Retains Gold, XP, Level & Equipment" } = this.data;
     this.el.innerHTML = "";
 
-    const blNum = Number(bloodline) || 1;
+    const blNum = Number(ebb) || 1;
     const isNegative = blNum < 0;
     const roman = toRomanNumeral(Math.abs(blNum));
 
     const blackout = doc.createElement("div");
-    blackout.className = `ib-bloodline-card-vignette${isNegative ? " is-negative-eclipse" : ""}`;
-    blackout.setAttribute("data-bloodline-theme", isNegative ? "negative-eclipse" : "golden-scion");
+    blackout.className = `ib-ebb-card-vignette${isNegative ? " is-negative-eclipse" : ""}`;
+    blackout.setAttribute("data-ebb-theme", isNegative ? "negative-eclipse" : "golden-scion");
 
     const diamondStroke = isNegative ? "#ff6868" : "#eec462";
     const diamondFill = isNegative ? "rgba(255, 72, 88, 0.38)" : "rgba(107, 228, 255, 0.32)";
@@ -317,13 +317,13 @@ export class VictoryDefeatModals {
 
     blackout.innerHTML = `
       ${ruleSvg}
-      <div class="ib-bloodline-kicker">
+      <div class="ib-ebb-kicker">
         ${escapeHtml(kickerText)}
       </div>
-      <div class="ib-bloodline-main-title">
+      <div class="ib-ebb-main-title">
         ${escapeHtml(mainTitle)}
       </div>
-      <div class="ib-bloodline-scion-sub" data-bloodline-subtitle>
+      <div class="ib-ebb-scion-sub" data-ebb-subtitle>
         ${escapeHtml(scionSubtitle)}
       </div>
       <div style="font-size:0.82rem;color:${isNegative ? "#ffb8c0" : "var(--ib-shield-soft)"};margin-bottom:2px;">
@@ -335,7 +335,7 @@ export class VictoryDefeatModals {
     blackout.querySelector("[data-begin-bl]")?.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_engage_duel");
       this.hide();
-      this.onAction("BLOODLINE_CARD_COMPLETE", { bloodline: blNum });
+      this.onAction("EBB_CARD_COMPLETE", { ebb: blNum });
     });
     this.el.appendChild(blackout);
   }
@@ -436,7 +436,7 @@ export class VictoryDefeatModals {
       this.audio?.playSFX?.("magic_ready");
       if (!canStartNgPlus) {
         this.hide();
-        this.onAction("HOLOGRAM_PROCEED_NEXT_BLOODLINE", { endingId });
+        this.onAction("HOLOGRAM_PROCEED_NEXT_EBB", { endingId });
         return;
       }
       // Ending: The Root choice: Continue Current Lineage OR Start NewGame+ (Item^2 re-mastery!)
@@ -473,7 +473,7 @@ export class VictoryDefeatModals {
     backdrop.querySelector("[data-cont-bl]")?.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_modal_close");
       this.hide();
-      this.onAction("HOLOGRAM_PROCEED_NEXT_BLOODLINE", { endingId });
+      this.onAction("HOLOGRAM_PROCEED_NEXT_EBB", { endingId });
     });
     backdrop.querySelector("[data-start-ngp]")?.addEventListener("click", () => {
       this.audio?.playSFX?.("ui_mastered");

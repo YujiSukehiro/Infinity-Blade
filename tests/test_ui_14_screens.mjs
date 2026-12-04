@@ -427,7 +427,7 @@ test("2. UIManager mounts all 14 Ebbsworn screens/views, Store badges, Arena 6-F
   ui.showScreen(UI_SCREENS.DEFEAT, { isMidCastle: true });
   assert.match(ui.modals.el.allHtmlText(), /DEFEATED|EBB|WRECKER/i);
 
-  ui.showScreen(UI_SCREENS.BLOODLINE_CARD, { headline: "20 TIDES UNDER", subheadline: "EBB 2" });
+  ui.showScreen(UI_SCREENS.EBB_CARD, { headline: "20 TIDES UNDER", subheadline: "EBB 2" });
   assert.match(ui.modals.el.allHtmlText(), /20 TIDES UNDER/);
 
   ui.showScreen(UI_SCREENS.LENS_CHOICE, {});
@@ -703,7 +703,7 @@ test("6. Cycle 12 5-Slot Save Export/Import Backup Controls & Gold-Cyan RIPOSTE!
     clear: () => mem.clear(),
   };
   const saveSys = new SaveSystem(storage);
-  const slot0 = saveSys.saveSlot(0, { mode: "CAMPAIGN", gold: 77700, level: 19, bloodline: 6 });
+  const slot0 = saveSys.saveSlot(0, { mode: "CAMPAIGN", gold: 77700, level: 19, ebb: 6 });
 
   const doc = createMockDoc();
   const root = doc.createElement("div");
@@ -1113,17 +1113,17 @@ test("10. Cycle 16 Ceremonial Victory Tally (+1,250 XP / +850 GOLD / ★ ITEM MA
   assert.match(vicHtml, /LEVEL UP! LVL 14 • \+2 SKILL POINTS EARNED/);
 
   // 2) Generational Ebb Scion Card (Positive Ebb II & Spring Tide -1 Crimson Eclipse)
-  ui.showScreen(UI_SCREENS.BLOODLINE_CARD, { yearsLater: 20, bloodline: 2 });
-  const blCardPos = ui.modals.el.querySelector(".ib-bloodline-card-vignette");
-  assert.equal(blCardPos.getAttribute("data-bloodline-theme"), "golden-scion");
-  assert.ok(ui.modals.el.querySelector("[data-bloodline-subtitle]"));
+  ui.showScreen(UI_SCREENS.EBB_CARD, { yearsLater: 20, ebb: 2 });
+  const blCardPos = ui.modals.el.querySelector(".ib-ebb-card-vignette");
+  assert.equal(blCardPos.getAttribute("data-ebb-theme"), "golden-scion");
+  assert.ok(ui.modals.el.querySelector("[data-ebb-subtitle]"));
   assert.match(blCardPos.allHtmlText(), /──❖──/);
   assert.match(blCardPos.allHtmlText(), /EBB II — SLACK WATER/);
 
-  ui.showScreen(UI_SCREENS.BLOODLINE_CARD, { yearsLater: 0, bloodline: -1, note: "Drowned Hitch Loaned" });
-  const blCardNeg = ui.modals.el.querySelector(".ib-bloodline-card-vignette");
+  ui.showScreen(UI_SCREENS.EBB_CARD, { yearsLater: 0, ebb: -1, note: "Drowned Hitch Loaned" });
+  const blCardNeg = ui.modals.el.querySelector(".ib-ebb-card-vignette");
   assert.equal(blCardNeg.classList.contains("is-negative-eclipse"), true);
-  assert.equal(blCardNeg.getAttribute("data-bloodline-theme"), "negative-eclipse");
+  assert.equal(blCardNeg.getAttribute("data-ebb-theme"), "negative-eclipse");
   assert.match(blCardNeg.allHtmlText(), /SPRING TIDE I — THE REACH RUNS HIGH/);
 
   // 3) Ceremonial Credits Roll: Skerrant filigree + 2x Fast-Forward + Return to Title + 0 px² overlap (932x430 & 1440x900)
@@ -1468,7 +1468,7 @@ test("14. Cycle 20 Ebb-1 Tutorial Coaching Prompts (0 px² Overlap, >=2 Demo & B
 
   // 1) Verify all 5 Ebb-1 Coaching Prompts render in safe HUD zone (`top: safe-top + 116px`) with 0 px² overlap
   ui.showScreen(UI_SCREENS.COMBAT);
-  ui.combatHUD.update({ bloodline: 1, coachingHintsEnabled: true });
+  ui.combatHUD.update({ ebb: 1, coachingHintsEnabled: true });
 
   for (const [skillKey, expectedText] of Object.entries(TUTORIAL_COACHING_PROMPTS)) {
     ui.combatHUD.showCoachingPrompt(skillKey);
@@ -1516,16 +1516,16 @@ test("14. Cycle 20 Ebb-1 Tutorial Coaching Prompts (0 px² Overlap, >=2 Demo & B
   assert.equal(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]"), null);
   assert.equal(ui.combatHUD.isCoachingSkillEligible("PARRY"), false);
 
-  // Other skills with <2 demos still show in BL 1, then auto-retire immediately in BL 2+ (`bloodline !== 1`)
+  // Other skills with <2 demos still show in BL 1, then auto-retire immediately in BL 2+ (`ebb !== 1`)
   ui.combatHUD.showCoachingPrompt("DODGE");
   assert.ok(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]"));
-  ui.combatHUD.update({ bloodline: 2 });
+  ui.combatHUD.update({ ebb: 2 });
   assert.equal(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]"), null, "Must auto-retire in BL 2+");
-  ui.combatHUD.update({ bloodline: -1 });
+  ui.combatHUD.update({ ebb: -1 });
   assert.equal(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]"), null, "Must auto-retire in Negative BL");
 
   // Options `Coaching Hints` toggle (`[data-opt-coaching]`) disables/re-enables hints in BL 1
-  ui.combatHUD.update({ bloodline: 1 });
+  ui.combatHUD.update({ ebb: 1 });
   assert.ok(ui.combatHUD.nodes.fxLayer.querySelector("[data-coaching-prompt]"));
   ui.showScreen(UI_SCREENS.CHARACTER_STORE, { openOptions: true });
   const optCoach = ui.characterStoreUI.el.querySelector("[data-opt-coaching]");
@@ -1655,7 +1655,7 @@ test("15. Cycle 21 Dynamic TOUCH / KEYBOARD / GAMEPAD HUD Keycap Badges, Coachin
   ui.on("*", (action, payload) => events.push({ action, payload }));
 
   ui.showScreen(UI_SCREENS.COMBAT);
-  ui.combatHUD.update({ hasMagicRing: true, superPct: 100, magicPct: 100, bloodline: 1 });
+  ui.combatHUD.update({ hasMagicRing: true, superPct: 100, magicPct: 100, ebb: 1 });
 
   // 1) Default TOUCH mode -> verify micro-glyphs & BL1 coaching prompt
   assert.equal(ui.getInputMode(), "TOUCH");

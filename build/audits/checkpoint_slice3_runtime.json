@@ -60,8 +60,8 @@
     "prologueDisarmPendingSec": 0.8,
     "prologueDisarmExecutionJCutAtSec": 0.6,
     "prologueDisarmExecutionJCutFadeSec": 0.2,
-    "bloodlineCardStagePrewarm": ["SCENE_02_FIRST_EBB", "track_05"],
-    "node01AfterBloodlineVow": {
+    "ebbCardStagePrewarm": ["SCENE_02_FIRST_EBB", "track_05"],
+    "node01AfterEbbVow": {
       "reuseStagedScene": true,
       "skipWalk": false
     }

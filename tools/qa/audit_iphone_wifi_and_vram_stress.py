@@ -634,9 +634,9 @@ def main() -> int:
                   await waitUntil(() => g.phase === 'CUTSCENE', 15000, 'SCENE_01B');
                   g.ui.emit('CUTSCENE_COMPLETE', {});
                   await fastTick();
-                  g.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+                  g.ui.emit('EBB_CARD_COMPLETE', {});
                   await waitUntil(() => !g._transitionLock && g.phase === 'CUTSCENE' && Boolean(g.sceneActors.arena), 20000, 'SCENE_02 Ebb Vow');
-                  checkpoints.push(await recordCheckpoint('3_Bloodline_Vow_SCENE_02'));
+                  checkpoints.push(await recordCheckpoint('3_Ebb_Vow_SCENE_02'));
 
                   // 4. NODE_01 Exploration
                   await g.enterNode('NODE_01', { autoEngage: false, skipWalk: true });

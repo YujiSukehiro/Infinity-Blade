@@ -316,7 +316,7 @@ DRAMATIC_VO_33_SPECS: Dict[str, dict] = {
     },
     "vo_08_keeper_youre_early": {
         "emotion": "SOVEREIGN_DISDAIN",
-        "script": "So... the cycle continues. Your bloodline has grown strong, yet you remain mortal.",
+        "script": "So... the cycle continues. Your ebb has grown strong, yet you remain mortal.",
         "f0_hz": 88.0, "speed": 0.91, "contour_gain": 1.58, "climax_pos": 0.56, "end_lift_st": -1.2, "chest_drive": 0.36, "exag": 0.64,
     },
     "vo_09_renn_steering_at_you": {
@@ -401,7 +401,7 @@ DRAMATIC_VO_33_SPECS: Dict[str, dict] = {
     },
     "vo_25_cantor_true_eye": {
         "emotion": "ANCIENT_MENACE",
-        "script": "Heh... the bloodline has indeed grown strong. You are most impressive.",
+        "script": "Heh... the ebb has indeed grown strong. You are most impressive.",
         "f0_hz": 102.0, "speed": 0.91, "contour_gain": 1.60, "climax_pos": 0.68, "end_lift_st": 0.0, "chest_drive": 0.40, "exag": 0.68,
     },
     "vo_26_renn_what_is_it": {

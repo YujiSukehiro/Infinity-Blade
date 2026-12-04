@@ -993,7 +993,7 @@ test('9. Cycle 32 Physical iPhone GPU Fast-Path, DPR Clamp, Atomic Wi-Fi Prefetc
   assert.match(mainSrc, /installGameOnDevice/, 'main.js must expose installGameOnDevice() for persistent on-device installation');
   assert.match(mainSrc, /warmSceneGPU/, 'main.js must pre-warm shaders and textures via warmSceneGPU() during scene loads');
   assert.match(mainSrc, /_prefetchUrlsParallel/, 'main.js must prefetch .glb URLs in parallel BEFORE clearScene()');
-  assert.match(mainSrc, /_bloodlineVowStagePromise/, 'main.js must synchronize Ebb 1 card background staging with BLOODLINE_CARD_COMPLETE');
+  assert.match(mainSrc, /_ebbVowStagePromise/, 'main.js must synchronize Ebb 1 card background staging with EBB_CARD_COMPLETE');
   assert.match(mainSrc, /\/__ib_telemetry/, 'main.js must stream mobile diagnostics beacons to /__ib_telemetry');
 
   const lanServerSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'serve_https_lan.py'), 'utf8');

@@ -130,8 +130,8 @@
         "Title_to_Intro": -30.44,
         "Intro_to_NODE00_track10": -31.26,
         "Disarm_to_Execution": -26.63,
-        "Execution_to_BloodlineCard": -28.64,
-        "BloodlineCard_to_Vow": -27.39,
+        "Execution_to_EbbCard": -28.64,
+        "EbbCard_to_Vow": -27.39,
         "Vow_to_NODE01_track05": -32.62
       }
     }

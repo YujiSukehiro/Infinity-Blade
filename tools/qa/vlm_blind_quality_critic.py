@@ -702,8 +702,8 @@ EXTENDED_SHEET_SPECS = [
         "labels": [f"Signature_Action_{i + 1:02d}" for i in range(12)],
     },
     {
-        "key": "bloodline_4_atmospheres",
-        "file": "iter26_bloodline_4atmospheres_sheet.png",
+        "key": "ebb_4_atmospheres",
+        "file": "iter26_ebb_4atmospheres_sheet.png",
         "cols": 2,
         "rows": 2,
         "pad": 0,

@@ -1173,10 +1173,10 @@ test('2. Viewport 2 — MacBook Pro Desktop Emulator (1440x900, DPR 2, Keyboard 
         const ff = queryVisible(mac.uiRoot, '.ib-cutscene-ff-btn');
         if (ff) mouseClickEl(ff);
         else game.ui.emit('CUTSCENE_COMPLETE', {});
-      } else if (game.ui.activeScreen === UI_SCREENS.BLOODLINE_CARD) {
+      } else if (game.ui.activeScreen === UI_SCREENS.EBB_CARD) {
         const beginBl = queryVisible(mac.uiRoot, '[data-begin-bl]');
         if (beginBl) mouseClickEl(beginBl);
-        else game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+        else game.ui.emit('EBB_CARD_COMPLETE', {});
       }
       await new Promise((r) => setTimeout(r, 25));
       step60Hz(game, 5);

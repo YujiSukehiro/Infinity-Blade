@@ -137,8 +137,8 @@
         "minQualityScore100": 92.03,
         "maxSurfaceHighlightClipPct": 0.0
       },
-      "bloodline_4_atmospheres": {
-        "file": "iter26_bloodline_4atmospheres_sheet.png",
+      "ebb_4_atmospheres": {
+        "file": "iter26_ebb_4atmospheres_sheet.png",
         "resolution": [
           2048,
           1240
@@ -3613,8 +3613,8 @@
           }
         ]
       },
-      "bloodline_4_atmospheres": {
-        "file": "iter26_bloodline_4atmospheres_sheet.png",
+      "ebb_4_atmospheres": {
+        "file": "iter26_ebb_4atmospheres_sheet.png",
         "resolution": [
           2048,
           1240
@@ -3625,7 +3625,7 @@
         "maxSurfaceHighlightClipPct": 0.0,
         "cells": [
           {
-            "cellId": "bloodline_4_atmospheres::BL1_Golden_Storm",
+            "cellId": "ebb_4_atmospheres::BL1_Golden_Storm",
             "roiShape": [
               984,
               466
@@ -3645,7 +3645,7 @@
             "qualityScore100": 100.0
           },
           {
-            "cellId": "bloodline_4_atmospheres::BL2_Crimson_Dusk",
+            "cellId": "ebb_4_atmospheres::BL2_Crimson_Dusk",
             "roiShape": [
               984,
               466
@@ -3665,7 +3665,7 @@
             "qualityScore100": 99.36
           },
           {
-            "cellId": "bloodline_4_atmospheres::BL3_Silver_Moonlight",
+            "cellId": "ebb_4_atmospheres::BL3_Silver_Moonlight",
             "roiShape": [
               984,
               466
@@ -3685,7 +3685,7 @@
             "qualityScore100": 98.29
           },
           {
-            "cellId": "bloodline_4_atmospheres::BL_Neg_Blood_Eclipse",
+            "cellId": "ebb_4_atmospheres::BL_Neg_Blood_Eclipse",
             "roiShape": [
               984,
               466

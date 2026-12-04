@@ -6,7 +6,7 @@
 import {
   CASTLE_NODES,
   createSeededRng,
-  generateBloodlinePickups,
+  generateEbbPickups,
   getAvailableOutgoingLinks,
   rollChestReward,
   tryActivateDungeonObelisk
@@ -140,7 +140,7 @@ export function beginCastleRun(slot, {
 } = {}) {
   const effectiveSeed = seed !== null
     ? seed
-    : ((slot.slotIndex + 1) * 7919 + (slot.ngPlusCycle * 104729) + (slot.bloodline + 50) * 131);
+    : ((slot.slotIndex + 1) * 7919 + (slot.ngPlusCycle * 104729) + (slot.ebb + 50) * 131);
 
   const rng = createSeededRng(effectiveSeed);
   slot.currentNodeId = 'NODE_01';
@@ -151,8 +151,8 @@ export function beginCastleRun(slot, {
     clearedEncounterNodes: [],
     openedChests: [],
     lensChoiceSeenThisRun: false,
-    spawnedPickupsByNode: generateBloodlinePickups({
-      bloodline: slot.bloodline,
+    spawnedPickupsByNode: generateEbbPickups({
+      ebb: slot.ebb,
       ngPlusCycle: slot.ngPlusCycle,
       goldDropTier,
       lifeDropTier,
@@ -161,7 +161,7 @@ export function beginCastleRun(slot, {
     })
   };
 
-  const genCard = formatGenerationalCard(slot.bloodline || 1, rng);
+  const genCard = formatGenerationalCard(slot.ebb || 1, rng);
   return {
     nodeId: 'NODE_01',
     cutscene: CUTSCENES.SCENE_02_FIRST_EBB,
@@ -176,7 +176,7 @@ export function beginCastleRun(slot, {
 export function completePrologueNormal(slot, worldEnchantments = {}) {
   slot.prologueCompleted = true;
   slot.mode = 'OriginalGame';
-  slot.bloodline = 1;
+  slot.ebb = 1;
   slot.equipped = { ...STARTER_LOADOUT };
   slot.ownedItems = [...new Set([...slot.ownedItems, ...STARTER_OWNED_ITEMS])];
   slot.maxHP = 600;
@@ -187,7 +187,7 @@ export function completePrologueNormal(slot, worldEnchantments = {}) {
   const runStart = beginCastleRun(slot, worldEnchantments);
   return {
     executionCutscene: CUTSCENES.SCENE_01B_BOARDING,
-    nextBloodlineIntro: runStart.cutscene,
+    nextEbbIntro: runStart.cutscene,
     generationalCard: runStart.generationalCard,
     unlockedAchievements: [...unlocked, ...runStart.unlockedAchievements]
   };
@@ -198,7 +198,7 @@ export function completePrologueNormal(slot, worldEnchantments = {}) {
  * Must happen in NODE_00 Prologue when player dies to Shingle Reeve WITHOUT landing counter-hits
  * and selects "Restart the Climb" -> boots into Ebb -1 wearing loaned Drowned Bellman set!
  */
-export function triggerNegativeBloodlineFromPrologue(slot, {
+export function triggerSpringTideFromPrologue(slot, {
   landedCounterHitsInTutorial = 0,
   selectedRestartCastle = true
 } = {}) {
@@ -207,8 +207,8 @@ export function triggerNegativeBloodlineFromPrologue(slot, {
   }
 
   slot.savedPositiveEquipped = { ...STARTER_LOADOUT };
-  slot.mode = 'NegativeBloodline';
-  slot.bloodline = -1;
+  slot.mode = 'SpringTide';
+  slot.ebb = -1;
   slot.darkMechLoanActive = true;
   slot.equipped = { ...DARK_MECH_LOADOUT };
   // Drowned Fathom Dress grants +50 Health (+3000 HP) atop innate 2 (+120 HP) = 3,120 HP!
@@ -218,8 +218,8 @@ export function triggerNegativeBloodlineFromPrologue(slot, {
   const runStart = beginCastleRun(slot);
   const unlocked = evaluateAndUnlockAchievements(slot);
   return {
-    enteredNegativeBloodline: true,
-    bloodline: slot.bloodline,
+    enteredSpringTide: true,
+    ebb: slot.ebb,
     equippedLoadout: { ...slot.equipped },
     unlockedAchievements: [...runStart.unlockedAchievements, ...unlocked]
   };
@@ -230,14 +230,14 @@ export function triggerNegativeBloodlineFromPrologue(slot, {
  * Resets castle position and regular Wrecker scaling back to Ebb 1 while keeping
  * 100% of Character Level, Skill Points, Gold, Owned/Mastered Equipment, and the Keeper kill count!
  */
-export function restartBloodlineOne(slot, worldEnchantments = {}) {
+export function restartEbbOne(slot, worldEnchantments = {}) {
   if (slot.darkMechLoanActive) {
     slot.darkMechLoanActive = false;
     // Strip loaned Drowned Bellman pieces unless the player actually purchased them after unlocking BL -10
     slot.equipped = { ...(slot.savedPositiveEquipped || STARTER_LOADOUT) };
   }
   slot.mode = slot.ngPlusCycle >= 1 ? 'NewGamePlus' : 'OriginalGame';
-  slot.bloodline = 1;
+  slot.ebb = 1;
   return beginCastleRun(slot, worldEnchantments);
 }
 
@@ -257,7 +257,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
   const enc = node.encounter;
   const randomFn = rng || createSeededRng((slot.currentRun?.runSeed ?? 1) + enc.encounterIndex * 37);
   const C = Math.max(0, slot.ngPlusCycle ?? 0);
-  const B = slot.bloodline ?? 1;
+  const B = slot.ebb ?? 1;
   const K = Math.max(0, slot.godKingKills ?? 0);
 
   // 1. Tutorial Prologue Shingle Reeve
@@ -410,7 +410,7 @@ export function computeNodeEncounterSpec(nodeId, slot, {
  */
 export function advanceToCastleNode(slot, targetNodeId) {
   const available = getAvailableOutgoingLinks(slot.currentNodeId, {
-    bloodline: slot.bloodline,
+    ebb: slot.ebb,
     ngPlusCycle: slot.ngPlusCycle,
     visitedNodes: slot.currentRun.visitedNodes,
     obeliskUnlocked: slot.obeliskUnlocked,
@@ -487,7 +487,7 @@ export function openCastleChest(slot, nodeId, {
 
   const reward = rollChestReward({
     chestType: chest.type,
-    bloodline: slot.bloodline,
+    ebb: slot.ebb,
     ngPlusCycle: slot.ngPlusCycle,
     goldPlusTier,
     itemDropTier,
@@ -581,31 +581,31 @@ export function recordNodeVictory(slot, nodeId) {
 /**
  * Advances the Ebb counter after Death or Ending: Tend / Ending: Break, preserving 100% of gear, XP, level, and gold.
  */
-function advanceNextBloodlineGeneration(slot, worldEnchantments = {}) {
-  slot.completedBloodlinesCount = (slot.completedBloodlinesCount ?? 0) + 1;
+function advanceNextEbbGeneration(slot, worldEnchantments = {}) {
+  slot.completedEbbsCount = (slot.completedEbbsCount ?? 0) + 1;
   if (slot.ngPlusCycle >= 1) {
-    slot.ngPlusBloodlinesCompleted = (slot.ngPlusBloodlinesCompleted ?? 0) + 1;
+    slot.ngPlusEbbsCompleted = (slot.ngPlusEbbsCompleted ?? 0) + 1;
   }
 
-  if (slot.mode === 'NegativeBloodline' || slot.bloodline < 0) {
-    slot.bloodline -= 1;
-    if (slot.bloodline <= -10 && !slot.darkMechUnlocked) {
+  if (slot.mode === 'SpringTide' || slot.ebb < 0) {
+    slot.ebb -= 1;
+    if (slot.ebb <= -10 && !slot.darkMechUnlocked) {
       slot.darkMechUnlocked = true;
-      slot.reachedNegativeBloodline10 = true;
-      if (slot.unlockFlags) slot.unlockFlags.reachedNegativeBloodline10 = true;
+      slot.reachedSpringTide10 = true;
+      if (slot.unlockFlags) slot.unlockFlags.reachedSpringTide10 = true;
     }
   } else {
-    slot.bloodline += 1;
+    slot.ebb += 1;
   }
 
   slot.superMeter = 0.0;
   const runStart = beginCastleRun(slot, worldEnchantments);
   const ngAch = slot.ngPlusCycle >= 1
-    ? evaluateAndUnlockAchievements(slot, { type: 'NG_PLUS_BLOODLINE_COMPLETED' })
+    ? evaluateAndUnlockAchievements(slot, { type: 'NG_PLUS_EBB_COMPLETED' })
     : [];
 
   return {
-    newBloodline: slot.bloodline,
+    newEbb: slot.ebb,
     generationalCard: runStart.generationalCard,
     introCutscene: runStart.cutscene,
     unlockedAchievements: [...runStart.unlockedAchievements, ...ngAch]
@@ -620,7 +620,7 @@ export function handlePlayerDeath(slot, worldEnchantments = {}) {
     ? CUTSCENES.SCENE_04C_BLEACHED
     : CUTSCENES.SCENE_03_THE_FLOOD;
 
-  const transition = advanceNextBloodlineGeneration(slot, worldEnchantments);
+  const transition = advanceNextEbbGeneration(slot, worldEnchantments);
   return {
     deathCutscene,
     ...transition
@@ -637,12 +637,12 @@ export function resolveGodKingMidFightChoice(slot, choiceId, worldEnchantments =
 
   if (choiceId === 'CHOICE_TEND_LIGHT') {
     const endAch = evaluateAndUnlockAchievements(slot, { type: 'ENDING_TEND_CROWN_LIFTED' });
-    const nextGen = advanceNextBloodlineGeneration(slot, worldEnchantments);
+    const nextGen = advanceNextEbbGeneration(slot, worldEnchantments);
     return {
       endingCode: 'ENDING_TEND',
       cutscene: CUTSCENES.SCENE_05A_ENDING_TEND,
       resumesCombatPhase2: false,
-      newBloodline: nextGen.newBloodline,
+      newEbb: nextGen.newEbb,
       unlockedAchievements: [...endAch, ...nextGen.unlockedAchievements]
     };
   }
@@ -672,7 +672,7 @@ export function completeGodKingVictory(slot, worldEnchantments = {}) {
   if (slot.unlockFlags) slot.unlockFlags.defeatedGodKing = true;
 
   const victoryAch = evaluateAndUnlockAchievements(slot, { type: 'ENDING_BREAK_LENS_BROKEN' });
-  const nextGen = advanceNextBloodlineGeneration(slot, worldEnchantments);
+  const nextGen = advanceNextEbbGeneration(slot, worldEnchantments);
 
   return {
     endingCode: 'ENDING_BREAK',
@@ -681,7 +681,7 @@ export function completeGodKingVictory(slot, worldEnchantments = {}) {
     infinityBladeGrantedFree: false,
     infinityBladeStorePriceGold: 514900,
     nextGodKingLevel: 50 + 50 * slot.godKingKills + 50 * (slot.ngPlusCycle ?? 0),
-    newBloodline: nextGen.newBloodline,
+    newEbb: nextGen.newEbb,
     unlockedAchievements: [...victoryAch, ...nextGen.unlockedAchievements]
   };
 }
@@ -713,7 +713,7 @@ export function completeRebirthChamberVictory(slot) {
  * Post-Ending: The Root Option 1: Continue Current Game Cycle (keep all items, gold, and Leviathan gear).
  */
 export function continueCurrentCycleAfterArcharin(slot, worldEnchantments = {}) {
-  return advanceNextBloodlineGeneration(slot, worldEnchantments);
+  return advanceNextEbbGeneration(slot, worldEnchantments);
 }
 
 /**
@@ -729,14 +729,14 @@ export function startNewGamePlus(slot) {
 
   slot.ngPlusCycle = (slot.ngPlusCycle ?? 0) + 1;
   slot.mode = 'NewGamePlus';
-  slot.bloodline = 1;
+  slot.ebb = 1;
   slot.godKingKills = 0;
   slot.gold = 0;
   slot.potions = { small: 0, full: 1, carryCap: slot.potions?.carryCap ?? 99 };
   slot.statRespecCount = 0;
   slot.restatCount = 0;
   slot.darkMechLoanActive = false;
-  slot.loanedNegativeBloodlineSet = false;
+  slot.loanedSpringTideSet = false;
 
   // Reset inventory to 4-piece starter loadout while keeping historical mastery tiers for Item^(C+1) re-mastery
   slot.equipped = { ...STARTER_LOADOUT };
@@ -763,7 +763,7 @@ export function startNewGamePlus(slot) {
   const runStart = beginCastleRun(slot);
   return {
     ngPlusCycle: slot.ngPlusCycle,
-    bloodline: slot.bloodline,
+    ebb: slot.ebb,
     gold: slot.gold,
     ownedItems: [...slot.ownedItems],
     masteryTargetMultiplier: slot.ngPlusCycle + 1,

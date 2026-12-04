@@ -832,8 +832,8 @@
           "meanHighlightShadowSeparationL": 53.23,
           "maxSurfaceHighlightClipPct": 0.0
         },
-        "bloodline_4_atmospheres": {
-          "file": "iter26_bloodline_4atmospheres_sheet.png",
+        "ebb_4_atmospheres": {
+          "file": "iter26_ebb_4atmospheres_sheet.png",
           "resolution": [
             2048,
             1240

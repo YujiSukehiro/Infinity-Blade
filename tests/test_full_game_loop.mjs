@@ -331,14 +331,14 @@ test('Title boot, Skerrant Cutscene compiler ("Two hundred and twelve. Start aga
   assert.equal(game.combatFSM.state, DUEL_STATES.PLAYER_DEFEAT);
 
   // Trigger "Restart Stack" -> Spring Tide -1 wearing loaned Drowned Bellman set!
-  const { triggerNegativeBloodlineFromPrologue } = await import('../public/js/game/bloodlines.js');
-  const negRes = triggerNegativeBloodlineFromPrologue(game.slot, {
+  const { triggerSpringTideFromPrologue } = await import('../public/js/game/bloodlines.js');
+  const negRes = triggerSpringTideFromPrologue(game.slot, {
     landedCounterHitsInTutorial: 0,
     selectedRestartCastle: true,
   });
   syncSaveSlotState(game.slot);
-  assert.equal(negRes.enteredNegativeBloodline, true);
-  assert.equal(game.slot.bloodline, -1);
+  assert.equal(negRes.enteredSpringTide, true);
+  assert.equal(game.slot.ebb, -1);
   assert.equal(game.slot.equipped.weapon, 'wpn_54'); // Drowned Clapper
   assert.equal(game.slot.equipped.armor, 'arm_09'); // Drowned Fathom Dress
   assert.ok(game.slot.unlockedAchievements.ach_sounding_taken);
@@ -351,7 +351,7 @@ test('Title boot, Skerrant Cutscene compiler ("Two hundred and twelve. Start aga
   game2.combatFSM.slashBuffer.reset();
   game2.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
   assert.equal(game2.slot.prologueCompleted, true);
-  assert.equal(game2.slot.bloodline, 1);
+  assert.equal(game2.slot.ebb, 1);
   assert.equal(game2.slot.maxHP, 600);
   assert.ok(game2.slot.unlockedAchievements.ach_first_ebb);
 });
@@ -654,8 +654,8 @@ test('Full UIManager DOM mounting (`index.html` IDs), Magic Rune Y-inversion, St
   assert.equal(proGame.activeCutsceneCompiled?.id, 'SCENE_01B_BOARDING');
   proGame.ui.emit('CUTSCENE_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 15));
-  assert.equal(proGame.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
-  proGame.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  assert.equal(proGame.ui.activeScreen, UI_SCREENS.EBB_CARD);
+  proGame.ui.emit('EBB_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(proGame.activeCutsceneCompiled?.id, 'SCENE_02_FIRST_EBB');
   proGame.ui.emit('CUTSCENE_COMPLETE', {});
@@ -710,8 +710,8 @@ test('Full UIManager DOM mounting (`index.html` IDs), Magic Rune Y-inversion, St
   game.ui.emit('CUTSCENE_COMPLETE', {});
   assert.equal(game.ui.activeScreen, UI_SCREENS.CREDITS);
   game.ui.emit('CREDITS_COMPLETE', { endingId: 'ENDING_TEND' });
-  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
-  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  assert.equal(game.ui.activeScreen, UI_SCREENS.EBB_CARD);
+  game.ui.emit('EBB_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 10));
   assert.equal(game.slot.currentNodeId, 'NODE_01');
   assert.equal(game.ui.activeScreen, UI_SCREENS.EXPLORATION);
@@ -740,7 +740,7 @@ test('Full UIManager DOM mounting (`index.html` IDs), Magic Rune Y-inversion, St
   assert.equal(game.slot.ngPlusCycle, 1);
   assert.equal(game.slot.level, levelBeforeNg);
   assert.equal(game.slot.equipped.weapon, 'wpn_01');
-  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
+  assert.equal(game.ui.activeScreen, UI_SCREENS.EBB_CARD);
 
   game.destroy();
 });
@@ -994,7 +994,7 @@ test('V5 Diegetic Unsheathe/Sheathe Socket Transfers, Flicker-Free Store Gear An
   });
   // Pre-dirty slot to verify `?fresh=1` resets cleanly back to a brand-new Prologue slot!
   botGame.slot.prologueCompleted = true;
-  botGame.slot.bloodline = 4;
+  botGame.slot.ebb = 4;
   botGame.saveSystem.saveSlot(botGame.activeSlotIndex, botGame.slot);
 
   await botGame.boot({ searchParams: '?bot=human&fresh=1' });
@@ -1162,7 +1162,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
 
   // Seed slot for rich full-loop combat, magic, store, rebirth & survivor coverage
   game.slot.prologueCompleted = true;
-  game.slot.bloodline = 1;
+  game.slot.ebb = 1;
   game.slot.gold = 350_000;
   game.slot.unspentSkillPoints = 4;
   game.slot.potions = { small: 4, full: 4 };
@@ -1215,7 +1215,7 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
         Number.isFinite(s.level) &&
         Number.isFinite(s.currentHP) &&
         Number.isFinite(s.maxHP) &&
-        Number.isFinite(s.bloodline) &&
+        Number.isFinite(s.ebb) &&
         s.maxHP > 0,
       `Frame ${f}: non-finite slot stat (${JSON.stringify({ gold: s.gold, xp: s.currentLevelXP, level: s.level, hp: s.currentHP, maxHP: s.maxHP })})`
     );
@@ -1483,17 +1483,17 @@ test('7. Cycle 21 10,000-Frame Continuous Full-Game Endurance Soak Gate (166.7s 
       game.combatFSM._applyFoeHitToPlayer(999_999, 0, null, 'SOAK_REBIRTH');
     } else if (frame === 4160) {
       combatCoverage.cutscenesPlayed += 1;
-      game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
+      game.ui.emit('DEFEAT_NEXT_EBB', {});
     } else if (frame === 4460) {
       game.ui.emit('CUTSCENE_COMPLETE', {});
     } else if (frame === 4560) {
-      game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+      game.ui.emit('EBB_CARD_COMPLETE', {});
     } else if (frame === 4860) {
       if (game.phase === 'CUTSCENE') {
         combatCoverage.cutscenesPlayed += 1;
         game.ui.emit('CUTSCENE_COMPLETE', {});
       }
-      combatCoverage.rebirthCompleted = game.slot.bloodline >= 2;
+      combatCoverage.rebirthCompleted = game.slot.ebb >= 2;
       combatCoverage.roomsVisited.add(game.slot.currentNodeId);
     }
 
@@ -1692,15 +1692,15 @@ test('8. Cycle 45 1v1 Shingle Reeve Prologue (titan_17 Champion Staging), Englis
   assert.match(modalTreeText, /Two hundred and twelve\. Start again\./);
   assert.equal(/Brask grep|Ve,\s*drenn/i.test(modalTreeText), false, 'Ebb Card note must be plain speech, not Skerrant');
 
-  if (game._bloodlineVowStagePromise) {
-    await game._bloodlineVowStagePromise;
+  if (game._ebbVowStagePromise) {
+    await game._ebbVowStagePromise;
   }
   const stagedHeroBeforeVow = game.sceneActors.hero;
   const stagedFoeBeforeVow = game.sceneActors.foe;
   const stagedArenaBeforeVow = game.sceneActors.arena;
   assert.ok(stagedHeroBeforeVow && stagedFoeBeforeVow && stagedArenaBeforeVow, 'NODE_01 actors must be pre-staged before SCENE_02_FIRST_EBB');
 
-  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  game.ui.emit('EBB_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 25));
   assert.equal(game.phase, 'CUTSCENE');
   assert.equal(game.sceneActors.hero, stagedHeroBeforeVow);

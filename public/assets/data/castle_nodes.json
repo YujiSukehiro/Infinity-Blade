@@ -711,7 +711,7 @@
             1.05,
             -4.55
           ],
-          "condition": "bloodline_gte_2"
+          "condition": "ebb_gte_2"
         }
       ]
     },

@@ -109,7 +109,7 @@ export const DEFAULT_GLOBAL_SETTINGS = Object.freeze({
   accessibility: DEFAULT_ACCESSIBILITY_SETTINGS,
 });
 
-const VALID_MODES = new Set(['Prologue', 'OriginalGame', 'NegativeBloodline', 'NewGamePlus']);
+const VALID_MODES = new Set(['Prologue', 'OriginalGame', 'SpringTide', 'NewGamePlus']);
 
 function hasOwnKey(obj, key) {
   return Boolean(obj) && typeof key === 'string' && Object.prototype.hasOwnProperty.call(obj, key);
@@ -156,15 +156,15 @@ export const LEGACY_IDENTITY_TOKENS = Object.freeze([
   'SCENE_08C_EARTH_MOON_HOLOGRAM', // LEGACY-KEEP
 ]);
 export const CURRENT_IDENTITY_TOKENS = Object.freeze([
-  'bloodline', 'negativeBloodlineDepth', 'completedBloodlinesCount', 'ngPlusBloodlinesCompleted',
-  'bloodlineIndex', 'defeatedGodKing', 'defeatedZeroMech', 'reachedNegativeBloodline10', 'tendedLight',
+  'ebb', 'springTideDepth', 'completedEbbsCount', 'ngPlusEbbsCompleted',
+  'ebbIndex', 'defeatedGodKing', 'defeatedZeroMech', 'reachedSpringTide10', 'tendedLight',
   'godKingKills', 'godKingKillsTotal', 'infinityBladeStoreUnlocked', 'obeliskUnlocked', 'soulCellsCleared',
   'kuero', 'gortoel', 'ealoseum', 'dragoorDropsClaimed', 'darkMechUnlocked', 'darkMechLoanActive',
   'darkMechLoadout', 'lensChoiceSeenThisRun', 'slainKuero', 'slainGortoel', 'slainEaloseum',
-  'loanedNegativeBloodlineSet', 'enteredNegativeBloodline', 'foeWins', 'selectedFoeId',
-  'selectedFoeTier', 'unlockedFoeIds', 'foesSlain', 'foeGold', 'foeId', 'NegativeBloodline',
+  'loanedSpringTideSet', 'enteredSpringTide', 'foeWins', 'selectedFoeId',
+  'selectedFoeTier', 'unlockedFoeIds', 'foesSlain', 'foeGold', 'foeId', 'SpringTide',
   'ENDING_TEND', 'ENDING_BREAK', 'ENDING_ROOT', 'ENDING_TEND_CROWN_LIFTED', 'ENDING_BREAK_LENS_BROKEN',
-  'ENDING_ROOT_STALK_CUT', 'OBELISK_ACTIVATED', 'NG_PLUS_BLOODLINE_COMPLETED', 'CHOICE_TEND_LIGHT',
+  'ENDING_ROOT_STALK_CUT', 'OBELISK_ACTIVATED', 'NG_PLUS_EBB_COMPLETED', 'CHOICE_TEND_LIGHT',
   'ARENA_COLISEUM', 'ach_first_ebb', 'ach_ebb_and_flood', 'ach_five_ebbs', 'ach_sounding_taken',
   'ach_below_the_waterline', 'ach_off_the_chart', 'ach_lamp_out', 'ach_lens_breaker', 'ach_nothing_overboard',
   'ach_tide_door', 'ach_officers_below', 'ach_all_hands_answered', 'ach_hand_of_every_trade', 'ach_dry_dock_standing',
@@ -412,21 +412,21 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
     createdAt: nowIso,
     updatedAt: nowIso,
 
-    // Progression & Cycle Mode: 'Prologue' | 'OriginalGame' | 'NegativeBloodline' | 'NewGamePlus'
+    // Progression & Cycle Mode: 'Prologue' | 'OriginalGame' | 'SpringTide' | 'NewGamePlus'
     mode: 'Prologue',
     prologueCompleted: false,
     ngPlusCycle: 0,
     ngPlusTier: 0,
     newGamePlusEligible: false,
-    bloodline: 0, // 0 during NODE_00 Prologue; becomes 1 on normal completion or -1 on secret loss
-    negativeBloodlineDepth: 0,
-    completedBloodlinesCount: 0,
-    ngPlusBloodlinesCompleted: 0,
+    ebb: 0, // 0 during NODE_00 Prologue; becomes 1 on normal completion or -1 on secret loss
+    springTideDepth: 0,
+    completedEbbsCount: 0,
+    ngPlusEbbsCompleted: 0,
 
     // Boss & Throat Unlock State (synced with both progression_xp.js unlockFlags and items_db.js top-level flags)
     defeatedGodKing: false,
     defeatedZeroMech: false,
-    reachedNegativeBloodline10: false,
+    reachedSpringTide10: false,
     tendedLight: false,
     godKingKills: 0,      // Kills in current OG/NG+ cycle (drives the Keeper Lv = 50 + 50*K + 50*C)
     godKingKillsTotal: 0, // Lifetime kills across all cycles (drives "Lens-Breaker" 5x achievement)
@@ -495,7 +495,7 @@ export function createFreshSaveSlot(slotIndex = 0, slotLabel = null) {
 /**
  * Upgrades legacy v0/v1/v2/partial save payloads to `CURRENT_SAVE_SCHEMA_VERSION` (v3),
  * backfilling Cycle 15–23 fields (`accessibility`, `coachingCounts`, `openedChests`,
- * `ngPlusTier`, `negativeBloodlineDepth`) with lossless defaults.
+ * `ngPlusTier`, `springTideDepth`) with lossless defaults.
  */
 export function migrateSaveSlotSchema(rawCandidate, slotIndex = 0) {
   if (!isPlainObject(rawCandidate)) return rawCandidate;
@@ -514,7 +514,7 @@ export function migrateSaveSlotSchema(rawCandidate, slotIndex = 0) {
       migrated.unlockFlags = {
         defeatedGodKing: Boolean(migrated.defeatedGodKing),
         defeatedZeroMech: Boolean(migrated.defeatedZeroMech),
-        reachedNegativeBloodline10: Boolean(migrated.reachedNegativeBloodline10),
+        reachedSpringTide10: Boolean(migrated.reachedSpringTide10),
         slainKuero: Boolean(migrated.soulCellsCleared?.kuero),
         slainGortoel: Boolean(migrated.soulCellsCleared?.gortoel),
         slainEaloseum: Boolean(migrated.soulCellsCleared?.ealoseum),
@@ -530,9 +530,9 @@ export function migrateSaveSlotSchema(rawCandidate, slotIndex = 0) {
   if (migrated.ngPlusTier === undefined) {
     migrated.ngPlusTier = sanitizeFiniteInt(migrated.ngPlusCycle, 0, 0, 9999);
   }
-  if (migrated.negativeBloodlineDepth === undefined) {
-    const rawBl = Number(migrated.bloodline);
-    migrated.negativeBloodlineDepth = migrated.reachedNegativeBloodline10
+  if (migrated.springTideDepth === undefined) {
+    const rawBl = Number(migrated.ebb);
+    migrated.springTideDepth = migrated.reachedSpringTide10
       ? 10
       : Number.isFinite(rawBl) && rawBl < 0
         ? Math.min(10, Math.abs(Math.trunc(rawBl)))
@@ -628,18 +628,18 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   }
 
   // 2) Ebb index validation
-  const rawBL = Number(migrated.bloodline);
+  const rawBL = Number(migrated.ebb);
   if (!Number.isFinite(rawBL)) {
-    out.bloodline = out.prologueCompleted ? 1 : 0;
-    issues.push('BLOODLINE_NAN_REPAIRED');
+    out.ebb = out.prologueCompleted ? 1 : 0;
+    issues.push('EBB_NAN_REPAIRED');
   } else if (!out.prologueCompleted && out.mode === 'Prologue') {
-    out.bloodline = 0;
-  } else if (out.mode === 'NegativeBloodline' || rawBL < 0) {
-    out.bloodline = Math.max(-10, Math.min(-1, Math.trunc(rawBL)));
-    if (out.bloodline !== rawBL) issues.push('NEGATIVE_BLOODLINE_CLAMPED');
+    out.ebb = 0;
+  } else if (out.mode === 'SpringTide' || rawBL < 0) {
+    out.ebb = Math.max(-10, Math.min(-1, Math.trunc(rawBL)));
+    if (out.ebb !== rawBL) issues.push('SPRING_TIDE_CLAMPED');
   } else {
-    out.bloodline = Math.max(1, Math.min(999_999, Math.trunc(rawBL)));
-    if (out.bloodline !== rawBL) issues.push('POSITIVE_BLOODLINE_CLAMPED');
+    out.ebb = Math.max(1, Math.min(999_999, Math.trunc(rawBL)));
+    if (out.ebb !== rawBL) issues.push('POSITIVE_EBB_CLAMPED');
   }
 
   // 3) Economy, Level, XP & Skill Points (strictly finite & non-negative!)
@@ -662,8 +662,8 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   checkEconomyField('statRespecCount', out.restatCount, 0, 99_999);
   checkEconomyField('godKingKills', 0, 0, 99_999);
   checkEconomyField('godKingKillsTotal', out.godKingKills, 0, 999_999);
-  checkEconomyField('completedBloodlinesCount', 0, 0, 999_999);
-  checkEconomyField('ngPlusBloodlinesCompleted', 0, 0, 999_999);
+  checkEconomyField('completedEbbsCount', 0, 0, 999_999);
+  checkEconomyField('ngPlusEbbsCompleted', 0, 0, 999_999);
   checkEconomyField('bestSurvivorWave', 0, 0, 99_999);
   checkEconomyField('bestSurvivorGold', 0, 0, 999_999_999);
   checkEconomyField('multiplayerMatchesWon', 0, 0, 99_999);
@@ -802,27 +802,27 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
   out.infinityBladeStoreUnlocked = Boolean(migrated.infinityBladeStoreUnlocked || out.defeatedGodKing);
   out.defeatedZeroMech = Boolean(migrated.defeatedZeroMech || rawUF.defeatedZeroMech);
   out.newGamePlusEligible = Boolean(migrated.newGamePlusEligible || out.defeatedZeroMech);
-  out.reachedNegativeBloodline10 = Boolean(migrated.reachedNegativeBloodline10 || rawUF.reachedNegativeBloodline10);
-  out.darkMechUnlocked = Boolean(migrated.darkMechUnlocked || out.reachedNegativeBloodline10);
+  out.reachedSpringTide10 = Boolean(migrated.reachedSpringTide10 || rawUF.reachedSpringTide10);
+  out.darkMechUnlocked = Boolean(migrated.darkMechUnlocked || out.reachedSpringTide10);
   out.obeliskUnlocked = Boolean(migrated.obeliskUnlocked);
   out.tendedLight = Boolean(migrated.tendedLight);
 
   out.unlockFlags = {
     defeatedGodKing: out.defeatedGodKing,
     defeatedZeroMech: out.defeatedZeroMech,
-    reachedNegativeBloodline10: out.reachedNegativeBloodline10,
+    reachedSpringTide10: out.reachedSpringTide10,
     slainKuero: Boolean(rawUF.slainKuero || out.soulCellsCleared.kuero),
     slainGortoel: Boolean(rawUF.slainGortoel || out.soulCellsCleared.gortoel),
     slainEaloseum: Boolean(rawUF.slainEaloseum || out.soulCellsCleared.ealoseum),
   };
 
-  const derivedNegDepth = out.reachedNegativeBloodline10
+  const derivedNegDepth = out.reachedSpringTide10
     ? 10
-    : out.bloodline < 0
-      ? Math.min(10, Math.abs(out.bloodline))
+    : out.ebb < 0
+      ? Math.min(10, Math.abs(out.ebb))
       : 0;
-  const rawNegDepth = strippedCandidate.negativeBloodlineDepth;
-  out.negativeBloodlineDepth = Math.max(
+  const rawNegDepth = strippedCandidate.springTideDepth;
+  out.springTideDepth = Math.max(
     derivedNegDepth,
     sanitizeFiniteInt(rawNegDepth ?? derivedNegDepth, derivedNegDepth, 0, 10)
   );
@@ -830,7 +830,7 @@ export function sanitizeSaveSlotState(candidate, slotIndex = 0) {
     rawNegDepth !== undefined &&
     (typeof rawNegDepth !== 'number' || !Number.isFinite(rawNegDepth) || rawNegDepth < 0 || rawNegDepth > 10 || !Number.isInteger(rawNegDepth))
   ) {
-    issues.push('NEGATIVE_BLOODLINE_DEPTH_CLAMPED');
+    issues.push('SPRING_TIDE_DEPTH_CLAMPED');
   }
 
   out.accessibility = sanitizeAccessibilitySettings(migrated.accessibility);
@@ -1215,7 +1215,7 @@ export class SaveSystem {
           exists: true,
           slotLabel: slot.slotLabel,
           mode: slot.mode,
-          bloodline: slot.bloodline,
+          ebb: slot.ebb,
           ngPlusCycle: slot.ngPlusCycle,
           level: slot.level,
           gold: slot.gold,

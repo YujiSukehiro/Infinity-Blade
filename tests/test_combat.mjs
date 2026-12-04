@@ -844,7 +844,7 @@ test('Cycle 01 Human-Speed Floors across all 16 ATTACK_CHAINS × 28 Wreckers, <=
   for (const foe of FOES_DB) {
     for (const chain of Object.values(ATTACK_CHAINS)) {
       const fsm = new CombatFSM({
-        bloodlineIndex: 10,
+        ebbIndex: 10,
         playerSpec: { maxHP: 1000, totalAttackStat: 40, totalShieldStat: 20 },
         foeSpec: {
           id: foe.id,
@@ -1868,7 +1868,7 @@ test('Cycle 09 Directional Hit-React Routing (`Hit_React_Left`/`Right`/`Heavy`),
   game.destroy();
 });
 
-test('Cycle 10 Ebb Atmospheres (`setBloodlineAtmosphere`), Material-Aware Shield Foley (`classifyShieldMaterial` -> `WOOD`/`BONE`/`STEEL`/`ENERGY`) & `0.52s` Exploration Rail Footsteps', async () => {
+test('Cycle 10 Ebb Atmospheres (`setEbbAtmosphere`), Material-Aware Shield Foley (`classifyShieldMaterial` -> `WOOD`/`BONE`/`STEEL`/`ENERGY`) & `0.52s` Exploration Rail Footsteps', async () => {
   const { InfinityBladeGame, classifyShieldMaterial, resolveExplorationSurfaceType } = await import(
     '../public/js/main.js'
   );
@@ -1891,11 +1891,11 @@ test('Cycle 10 Ebb Atmospheres (`setBloodlineAtmosphere`), Material-Aware Shield
   assert.equal(resolveExplorationSurfaceType('NODE_01'), 'STONE');
   assert.equal(resolveExplorationSurfaceType('NODE_11'), 'STONE');
 
-  // 2) Live `renderer.setBloodlineAtmosphere(bloodline, zone)` across Prologue (`0`), `BL 1`, `BL 2`, and `BL -1`!
+  // 2) Live `renderer.setEbbAtmosphere(ebb, zone)` across Prologue (`0`), `BL 1`, `BL 2`, and `BL -1`!
   const game = new InfinityBladeGame({ rng: () => 0.5 });
   const atmoCalls = [];
-  game.renderer.setBloodlineAtmosphere = (bl, zone) => {
-    atmoCalls.push({ bloodline: bl, zone });
+  game.renderer.setEbbAtmosphere = (bl, zone) => {
+    atmoCalls.push({ ebb: bl, zone });
   };
   const footsteps = [];
   game.audio.playExplorationFootstep = (surfaceType, stepIdx) => {
@@ -1907,13 +1907,13 @@ test('Cycle 10 Ebb Atmospheres (`setBloodlineAtmosphere`), Material-Aware Shield
   };
 
   await game.boot({ searchParams: '?autostart=prologue' });
-  assert.equal(atmoCalls.at(-1)?.bloodline, 0, 'Prologue NODE_00 must request Ebb 0 atmosphere');
+  assert.equal(atmoCalls.at(-1)?.ebb, 0, 'Prologue NODE_00 must request Ebb 0 atmosphere');
   assert.equal(atmoCalls.at(-1)?.zone, 'ZONE_C_THRONE_PEAK');
 
   game.slot.prologueCompleted = true;
-  game.slot.bloodline = 1;
+  game.slot.ebb = 1;
   await game.enterNode('NODE_01', { skipWalk: false });
-  assert.deepEqual(atmoCalls.at(-1), { bloodline: 1, zone: 'ZONE_A_EXTERIOR' });
+  assert.deepEqual(atmoCalls.at(-1), { ebb: 1, zone: 'ZONE_A_EXTERIOR' });
 
   // 3) Advance `2.15s` along `NODE_01` (`STONE`), `NODE_02` (`WOOD`), and `NODE_13` (`DUNGEON`) Exploration rails ->
   //    verify rhythmic `0.52s` footstep cadence (`floor(2.15 / 0.52) === 4` steps: `0, 1, 2, 3`)!
@@ -1926,17 +1926,17 @@ test('Cycle 10 Ebb Atmospheres (`setBloodlineAtmosphere`), Material-Aware Shield
   );
 
   footsteps.length = 0;
-  game.slot.bloodline = 2;
+  game.slot.ebb = 2;
   await game.enterNode('NODE_02', { skipWalk: false });
-  assert.deepEqual(atmoCalls.at(-1), { bloodline: 2, zone: 'ZONE_A_EXTERIOR' });
+  assert.deepEqual(atmoCalls.at(-1), { ebb: 2, zone: 'ZONE_A_EXTERIOR' });
   game.advanceTime(1.10);
   assert.equal(footsteps[0]?.surfaceType, 'WOOD', 'NODE_02 Drawbridge must play WOOD footsteps');
   assert.equal(footsteps.length, 2);
 
   footsteps.length = 0;
-  game.slot.bloodline = -3; // Spring Tide Blood-Eclipse!
+  game.slot.ebb = -3; // Spring Tide Blood-Eclipse!
   await game.enterNode('NODE_13', { skipWalk: false });
-  assert.deepEqual(atmoCalls.at(-1), { bloodline: -3, zone: 'ZONE_D_DUNGEON_SCIFI' });
+  assert.deepEqual(atmoCalls.at(-1), { ebb: -3, zone: 'ZONE_D_DUNGEON_SCIFI' });
   game.advanceTime(1.10);
   assert.equal(footsteps[0]?.surfaceType, 'DUNGEON', 'ZONE_D Throat must play DUNGEON footsteps');
 
@@ -2051,7 +2051,7 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
       [12, 25, 2],
     ]) {
       const stats = computeEnemyStats(foe, {
-        bloodline: bl,
+        ebb: bl,
         godKingKills: bl >= 50 ? 10 : Math.max(0, Math.floor(Math.abs(bl) / 3)),
         ngPlusCycle: ngPlus,
         seed: 77,
@@ -2059,7 +2059,7 @@ test('Cycle 11a Bespoke Boss Entrance Routing (5 Bosses + Intro_Taunt Fallback) 
       for (const chain of Object.values(ATTACK_CHAINS)) {
         const fsm = new CombatFSM({
           mode: survWave > 0 ? 'SURVIVAL' : 'CAMPAIGN',
-          bloodlineIndex: bl,
+          ebbIndex: bl,
           survivorWave: survWave,
           playerSpec: { maxHP: 2000, totalAttackStat: 80, totalShieldStat: 30 },
           foeSpec: {
@@ -3222,7 +3222,7 @@ test('Cycle 15 Foe_Shield_Bash_Kick & Foe_Unblockable_Sky_Cleave Routing (Gracef
   // 3) Physiological Human Windup Floors (`>= 520ms` kick/bash, `>= 620ms` unblockable heavy) across `BL 1`, `BL 25`, `BL 50` & `Wave 25`!
   for (const [bl, wave] of [[1, 0], [25, 0], [50, 0], [1, 25]]) {
     const floorFsm = new CombatFSM({
-      bloodlineIndex: bl,
+      ebbIndex: bl,
       survivorWave: wave,
       foeSpec: { id: 'titan_21', name: 'Isaude Pell, the Tallywife', rig: 'RIG_C_DUAL', level: 200, maxHP: 9000, speedScalar: 1.55 },
     });
@@ -4543,7 +4543,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
     for (const stageIdx of [0, 1, 2]) {
       const gFsm = new CombatFSM({
         rng: () => 0.5,
-        bloodlineIndex: 50,
+        ebbIndex: 50,
         survivorWave: 25,
         foeSpec: {
           id: 'titan_22',
@@ -4618,7 +4618,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
     // (a) Simulate `250ms`-latency human PARRYING both twin strikes cleanly at Ebb 50!
     const dualParryFsm = new CombatFSM({
       rng: () => 0.99,
-      bloodlineIndex: 50,
+      ebbIndex: 50,
       survivorWave: 25,
       playerSpec: { maxHP: 1000 },
       foeSpec: {
@@ -4685,7 +4685,7 @@ test('Cycle 20 Live RIG_D_GIANT 2-Stage Weapon-Disarm (CLUB -> PILLAR -> UNARMED
     // (b) Simulate `250ms`-latency human DODGING both twin strikes cleanly (`LEFT -> RIGHT` AND `RIGHT -> RIGHT`)!
     const dualDodgeFsm = new CombatFSM({
       rng: () => 0.99,
-      bloodlineIndex: 50,
+      ebbIndex: 50,
       survivorWave: 25,
       playerSpec: { maxHP: 1000 },
       foeSpec: {
@@ -5735,7 +5735,7 @@ test('Cycle 24 Post-Duel Combat Craft Telemetry & Rank Evaluator (S+ Flawless / 
   const expectedBaseGold = computeBattleGoldDrop({
     foeLevel: game.currentEncounterSpec.level,
     overkillHits: 0,
-    bloodline: game.slot.bloodline,
+    ebb: game.slot.ebb,
     ngPlusCycle: game.slot.ngPlusCycle,
     goldPlusBonus: computePlayerTotals(game.slot).enchantments.goldBonus,
   });
@@ -5810,7 +5810,7 @@ test('Cycle 24 Post-Duel Combat Craft Telemetry & Rank Evaluator (S+ Flawless / 
   const expectedNode2BaseGold = computeBattleGoldDrop({
     foeLevel: game.currentEncounterSpec.level,
     overkillHits: 0,
-    bloodline: game.slot.bloodline,
+    ebb: game.slot.ebb,
     ngPlusCycle: game.slot.ngPlusCycle,
     goldPlusBonus: computePlayerTotals(game.slot).enchantments.goldBonus,
   });

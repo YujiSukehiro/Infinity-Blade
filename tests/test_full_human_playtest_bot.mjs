@@ -1374,7 +1374,7 @@ test('4. V5.2 THREE.AnimationMixer Faded-Out LoopOnce Crossfade Guard (Equip_Wea
   const storage = makeMemoryStorage();
 
   try {
-    // 1) Pre-dirty slot (`prologueCompleted = true`, `bloodline = 4`), then boot with `?bot=human&fresh=1`
+    // 1) Pre-dirty slot (`prologueCompleted = true`, `ebb = 4`), then boot with `?bot=human&fresh=1`
     const hFresh = createLandscapeDOMHarness(932, 430);
     hFresh.win.location.search = '?bot=human&fresh=1';
     globalThis.window = hFresh.win;
@@ -1388,7 +1388,7 @@ test('4. V5.2 THREE.AnimationMixer Faded-Out LoopOnce Crossfade Guard (Equip_Wea
     });
     await seedGame.boot({ searchParams: '' });
     seedGame.slot.prologueCompleted = true;
-    seedGame.slot.bloodline = 4;
+    seedGame.slot.ebb = 4;
     seedGame._persist();
     seedGame.destroy();
 
@@ -1424,7 +1424,7 @@ test('4. V5.2 THREE.AnimationMixer Faded-Out LoopOnce Crossfade Guard (Equip_Wea
     ngPrep._grantDebugEndgameKit({ withInfinityBlade: true });
     ngPrep.slot.prologueCompleted = true;
     ngPrep.slot.ngPlusCycle = 1;
-    ngPrep.slot.bloodline = 2;
+    ngPrep.slot.ebb = 2;
     syncSaveSlotState(ngPrep.slot);
     ngPrep._persist();
     ngPrep.destroy();

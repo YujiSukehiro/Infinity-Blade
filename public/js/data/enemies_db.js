@@ -139,12 +139,12 @@ export const RIG_CLASSES = Object.freeze({
   },
 });
 
-export const BLOODLINE_PALETTE_TIERS = Object.freeze([
+export const EBB_PALETTE_TIERS = Object.freeze([
   {
     tier: 1,
     name: 'Washed Up',
-    minBloodline: 1,
-    maxBloodline: 1,
+    minEbb: 1,
+    maxEbb: 1,
     primaryMetalHex: '#6E6A63',
     secondaryClothHex: '#5A3A2E',
     trimHex: '#8C7248',
@@ -159,8 +159,8 @@ export const BLOODLINE_PALETTE_TIERS = Object.freeze([
   {
     tier: 2,
     name: 'Salted',
-    minBloodline: 2,
-    maxBloodline: 3,
+    minEbb: 2,
+    maxEbb: 3,
     primaryMetalHex: '#8F969E',
     secondaryClothHex: '#8A1F1F',
     trimHex: '#B89752',
@@ -175,8 +175,8 @@ export const BLOODLINE_PALETTE_TIERS = Object.freeze([
   {
     tier: 3,
     name: 'Glassed',
-    minBloodline: 4,
-    maxBloodline: 6,
+    minEbb: 4,
+    maxEbb: 6,
     primaryMetalHex: '#3D434D',
     secondaryClothHex: '#1F3A68',
     trimHex: '#DFB657',
@@ -191,8 +191,8 @@ export const BLOODLINE_PALETTE_TIERS = Object.freeze([
   {
     tier: 4,
     name: 'Lit',
-    minBloodline: 7,
-    maxBloodline: 9999,
+    minEbb: 7,
+    maxEbb: 9999,
     primaryMetalHex: '#1B1D24',
     secondaryClothHex: '#4A0E17',
     trimHex: '#E5C675',
@@ -1908,29 +1908,29 @@ export function getFoesByRig(rigClass) {
   return FOES_DB.filter((t) => t.rigClass === rigClass);
 }
 
-export function getPaletteTierForBloodline(bloodline = 1, ngPlusCycle = 0) {
-  if (bloodline < 0 || ngPlusCycle > 0) {
-    return BLOODLINE_PALETTE_TIERS[3];
+export function getPaletteTierForEbb(ebb = 1, ngPlusCycle = 0) {
+  if (ebb < 0 || ngPlusCycle > 0) {
+    return EBB_PALETTE_TIERS[3];
   }
-  for (const tier of BLOODLINE_PALETTE_TIERS) {
-    if (bloodline >= tier.minBloodline && bloodline <= tier.maxBloodline) {
+  for (const tier of EBB_PALETTE_TIERS) {
+    if (ebb >= tier.minEbb && ebb <= tier.maxEbb) {
       return tier;
     }
   }
-  return BLOODLINE_PALETTE_TIERS[3];
+  return EBB_PALETTE_TIERS[3];
 }
 
 /**
  * Generates authentic Ebbsworn Pre-Combat Inspection display name & title.
  * Story bosses always keep their exact canonical names.
  */
-export function generateFoeDisplayName(foeOrId, { seed = 1, bloodline = 1, nodeId = 'NODE_01' } = {}) {
+export function generateFoeDisplayName(foeOrId, { seed = 1, ebb = 1, nodeId = 'NODE_01' } = {}) {
   const foe = typeof foeOrId === 'string' ? getFoeById(foeOrId) : foeOrId;
   if (foe.isBoss) {
     return foe.name;
   }
   // Ebb 1 Bridge Fight #1 canonically introduces "Figurehead-Bearer" or Skerrant name
-  const combinedSeed = hashStringSeed(`${foe.id}:${bloodline}:${nodeId}:${seed}`);
+  const combinedSeed = hashStringSeed(`${foe.id}:${ebb}:${nodeId}:${seed}`);
   const rng = createSeededRng(combinedSeed);
   const { personalNames, prefixes, epithets } = PROCEDURAL_FOE_NAMES;
   const personal = personalNames[Math.floor(rng() * personalNames.length)];
@@ -1945,9 +1945,9 @@ export function generateFoeDisplayName(foeOrId, { seed = 1, bloodline = 1, nodeI
 /**
  * Returns the canonical Ebbsworn enemy spawn pool for a given Garrow Stack node.
  */
-export function getSpawnPoolForNode(nodeId, { bloodline = 1, ngPlusCycle = 0 } = {}) {
+export function getSpawnPoolForNode(nodeId, { ebb = 1, ngPlusCycle = 0 } = {}) {
   if (nodeId === 'NODE_00') return [FOES_BY_ID.titan_17];
-  if (nodeId === 'NODE_01' && bloodline === 1 && ngPlusCycle === 0) {
+  if (nodeId === 'NODE_01' && ebb === 1 && ngPlusCycle === 0) {
     return [FOES_BY_ID.titan_09]; // Fixed Level 1 Figurehead-Bearer on BL1 Bridge
   }
   if (nodeId === 'NODE_10') return [FOES_BY_ID.titan_17]; // Pre-Throne Shingle Reeve
@@ -1962,7 +1962,7 @@ export function getSpawnPoolForNode(nodeId, { bloodline = 1, ngPlusCycle = 0 } =
     (t) => !t.isBoss && t.spawnNodes.includes(nodeId)
   );
   // Ballast-Bearer & Hatchwarden & Dual-Wielders unlock cleanly from BL2+ (while still available in full roster)
-  if (bloodline === 1 && ngPlusCycle === 0) {
+  if (ebb === 1 && ngPlusCycle === 0) {
     const bl1Pool = matching.filter((t) => t.patch === 'v1.0');
     if (bl1Pool.length > 0) return bl1Pool;
   }
@@ -1973,7 +1973,7 @@ export function getSpawnPoolForNode(nodeId, { bloodline = 1, ngPlusCycle = 0 } =
  * Computes canonical regular enemy level per Stack Node, Ebb, Keeper Kills & NG+ cycle.
  */
 export function computeRegularEnemyLevel({
-  bloodline = 1,
+  ebb = 1,
   encounterIndex = 1,
   godKingKills = 0,
   ngPlusCycle = 0,
@@ -1983,26 +1983,26 @@ export function computeRegularEnemyLevel({
   const raidriarCap = 50 + 50 * Math.max(0, godKingKills) + 50 * Math.max(0, ngPlusCycle);
 
   // Spring Tides (-1 .. -10): All Wreckers scale starting at Level 50+
-  if (bloodline < 0) {
-    const negDepth = Math.abs(bloodline);
+  if (ebb < 0) {
+    const negDepth = Math.abs(ebb);
     return Math.round(50 + 5 * (negDepth - 1) + 3 * (n - 1));
   }
 
   // New Game+ Cycles (G >= 1): Base regular enemies start at Level 50*G + 1 (e.g. Lv 51 in NG+1)
   if (ngPlusCycle >= 1) {
-    const effectiveBl = Math.max(1, bloodline);
+    const effectiveBl = Math.max(1, ebb);
     return Math.round(50 * ngPlusCycle + 1 + 4.5 * (n - 1) + 5 * (effectiveBl - 1));
   }
 
   // Fresh Ebb 1 (GodKingKills == 0, NG+ == 0)
-  if (bloodline === 1 && godKingKills === 0) {
+  if (ebb === 1 && godKingKills === 0) {
     if (n === 1) return 1; // Fight #1 on Cobblestone Bridge is fixed Level 1
     const jitter = rng ? (rng() < 0.5 ? 0 : 1) : 0;
     return Math.round(1 + 1.6 * (n - 1)) + jitter;
   }
 
   // Subsequent Ebbs (B >= 2, NG+ == 0)
-  const rawLevel = Math.round(5 * (bloodline - 1) + 2.2 * n);
+  const rawLevel = Math.round(5 * (ebb - 1) + 2.2 * n);
   return Math.max(2, Math.min(raidriarCap - 5, rawLevel));
 }
 
@@ -2012,7 +2012,7 @@ export function computeRegularEnemyLevel({
  */
 export function computeEnemyStats(foeOrId, {
   level = null,
-  bloodline = 1,
+  ebb = 1,
   encounterIndex = 1,
   godKingKills = 0,
   ngPlusCycle = 0,
@@ -2022,8 +2022,8 @@ export function computeEnemyStats(foeOrId, {
 } = {}) {
   const foe = typeof foeOrId === 'string' ? getFoeById(foeOrId) : foeOrId;
   const rig = RIG_CLASSES[foe.rigClass];
-  const rng = createSeededRng(hashStringSeed(`${foe.id}:${bloodline}:${encounterIndex}:${ngPlusCycle}:${seed}`));
-  const paletteTier = getPaletteTierForBloodline(bloodline, ngPlusCycle);
+  const rng = createSeededRng(hashStringSeed(`${foe.id}:${ebb}:${encounterIndex}:${ngPlusCycle}:${seed}`));
+  const paletteTier = getPaletteTierForEbb(ebb, ngPlusCycle);
 
   // 1. Prologue Shingle Reeve Tutorial Override (`NODE_00`)
   if (foe.id === 'titan_17' && isPrologueTutorial) {
@@ -2094,7 +2094,7 @@ export function computeEnemyStats(foeOrId, {
       maxDisarms: 0,
       animationArchetype: foe.animationArchetype,
       bespokeMotionProfile: foe.bespokeMotionProfile,
-      paletteTier: BLOODLINE_PALETTE_TIERS[3],
+      paletteTier: EBB_PALETTE_TIERS[3],
     };
   }
 
@@ -2133,7 +2133,7 @@ export function computeEnemyStats(foeOrId, {
       maxDisarms: 0,
       animationArchetype: foe.animationArchetype,
       bespokeMotionProfile: foe.bespokeMotionProfile,
-      paletteTier: BLOODLINE_PALETTE_TIERS[3],
+      paletteTier: EBB_PALETTE_TIERS[3],
     };
   }
 
@@ -2177,7 +2177,7 @@ export function computeEnemyStats(foeOrId, {
       guaranteedDropItemId: foe.combatProfile.guaranteedDropItemId ?? null,
       animationArchetype: foe.animationArchetype,
       bespokeMotionProfile: foe.bespokeMotionProfile,
-      paletteTier: BLOODLINE_PALETTE_TIERS[3],
+      paletteTier: EBB_PALETTE_TIERS[3],
     };
   }
 
@@ -2186,12 +2186,12 @@ export function computeEnemyStats(foeOrId, {
   if (resolvedLevel == null) {
     if (foe.id === 'titan_17') {
       const raidriarCap = 50 + 50 * Math.max(0, godKingKills) + 50 * Math.max(0, ngPlusCycle);
-      resolvedLevel = bloodline === 1 && godKingKills === 0 && ngPlusCycle === 0
+      resolvedLevel = ebb === 1 && godKingKills === 0 && ngPlusCycle === 0
         ? 12
-        : Math.min(raidriarCap - 5, 5 * Math.max(0, bloodline - 1) + 18 + 50 * Math.max(0, ngPlusCycle));
+        : Math.min(raidriarCap - 5, 5 * Math.max(0, ebb - 1) + 18 + 50 * Math.max(0, ngPlusCycle));
     } else {
       resolvedLevel = computeRegularEnemyLevel({
-        bloodline,
+        ebb,
         encounterIndex,
         godKingKills,
         ngPlusCycle,
@@ -2243,7 +2243,7 @@ export function computeEnemyStats(foeOrId, {
   // Parries required scales with level & rig class
   let parriesRequired = foe.combatProfile.parriesRequiredBase;
   if (foe.rigClass === 'RIG_A_KNIGHT') {
-    if (resolvedLevel <= 5 && bloodline === 1) parriesRequired = 1;
+    if (resolvedLevel <= 5 && ebb === 1) parriesRequired = 1;
     else if (resolvedLevel < 50) parriesRequired = 2;
     else parriesRequired = 3;
   } else if (foe.rigClass === 'RIG_B_BRUTE') {
@@ -2253,7 +2253,7 @@ export function computeEnemyStats(foeOrId, {
   return {
     foeId: foe.id,
     name: foe.name,
-    displayName: generateFoeDisplayName(foe, { seed, bloodline, nodeId: `ENC_${encounterIndex}` }),
+    displayName: generateFoeDisplayName(foe, { seed, ebb, nodeId: `ENC_${encounterIndex}` }),
     rigClass: foe.rigClass,
     scale: foe.scale,
     isBoss: foe.isBoss,
@@ -2376,7 +2376,7 @@ export function computeSurvivalWaveEnemy(waveNumber = 1, playerLevel = 10, seed 
   const pickedId = pool[Math.floor(rng() * pool.length)];
   const stats = computeEnemyStats(pickedId, {
     level: waveLevel,
-    bloodline: Math.max(1, Math.ceil(w / 3)),
+    ebb: Math.max(1, Math.ceil(w / 3)),
     seed: w + seed,
   });
 

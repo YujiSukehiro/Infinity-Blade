@@ -550,17 +550,17 @@ test('Branch A (humanLatencyMs: 250): Prologue Death -> RESTART CLIMB -> Secret 
   bot.clickElement(restartCastleBtn);
   await new Promise((r) => setTimeout(r, 20));
 
-  assert.equal(game.slot.bloodline, -1, 'RESTART CLIMB from Prologue Death must enter Ebb -1');
+  assert.equal(game.slot.ebb, -1, 'RESTART CLIMB from Prologue Death must enter Ebb -1');
   assert.equal(
     game.slot.equipped.armor,
     'arm_09',
     'Ebb -1 with 0 counter-hits must loan Drowned Bellman armor (arm_09)'
   );
-  const negCard = formatGenerationalCard(game.slot.bloodline);
+  const negCard = formatGenerationalCard(game.slot.ebb);
   assert.ok(
     String(negCard.headline || '').toUpperCase().includes('SPRING TIDE') ||
       Number(negCard.yearsLater) < 0 ||
-      String(negCard.bloodlineLabel || '').includes('-1'),
+      String(negCard.ebbLabel || '').includes('-1'),
     'formatGenerationalCard(-1) must format the first Spring Tide (-1 / SPRING TIDE RISING)'
   );
   assert.equal(game.slot.currentNodeId, 'NODE_01');
@@ -654,7 +654,7 @@ test('Branch B (humanLatencyMs: 250): the Keeper Duel to <=33% HP -> Diegetic TE
   assert.ok(contBlBtn, 'Ending: Tend Credits must show CONTINUE EBB > button');
   bot.clickElement(contBlBtn);
   await new Promise((r) => setTimeout(r, 15));
-  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
+  assert.equal(game.ui.activeScreen, UI_SCREENS.EBB_CARD);
 
   bot.clickElement(bot._q('[data-begin-bl]'));
   await new Promise((r) => setTimeout(r, 20));
@@ -891,7 +891,7 @@ test('Branch C (humanLatencyMs: 250): NODE_14A Tide Door -> 3 Throat vaults (Kue
   assert.equal(game.slot.ngPlusCycle, 1, 'BEGIN NEWGAME+ must increment ngPlusCycle to 1 (Item^2 re-mastery)');
   assert.equal(game.slot.level, levelBeforeNgPlus, 'NewGame+ must preserve character Level');
   assert.equal(game.slot.equipped.weapon, 'wpn_01', 'NewGame+ resets equipped gear to starter loadout for Item^2 re-mastery');
-  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
+  assert.equal(game.ui.activeScreen, UI_SCREENS.EBB_CARD);
 
   bot.clickElement(bot._q('[data-begin-bl]'));
   await new Promise((r) => setTimeout(r, 20));
@@ -1373,7 +1373,7 @@ test('Cycle 14 Keeper_Blade_Skyward Challenge Staging, Climactic Storm Lightning
 
   const tlThrone = compileCutsceneBeatTimeline('SCENE_04_THRONE_CONFRONTATION');
   assert.equal(tlThrone.beats[0].foeClip, 'Keeper_Blade_Skyward');
-  assert.equal(tlThrone.beats[0].thematicCue, 'YOUR_BLOODLINE_ENDS_HERE');
+  assert.equal(tlThrone.beats[0].thematicCue, 'YOUR_EBB_ENDS_HERE');
   assert.deepEqual(tlThrone.beats[0].foeClipFallbacks, RAIDRIAR_BLADE_SKYWARD_FALLBACKS);
   assert.equal(tlThrone.beats[2].foeClip, 'Keeper_Blade_Skyward');
 
@@ -1425,7 +1425,7 @@ test('Cycle 14 Keeper_Blade_Skyward Challenge Staging, Climactic Storm Lightning
 
   for (const [sceneId, expectedCue] of [
     ['SCENE_02_FIRST_EBB', 'TWO_HUNDRED_AND_TWELVE'],
-    ['SCENE_04A_LANTERN_FIRST', 'YOUR_BLOODLINE_ENDS_HERE'],
+    ['SCENE_04A_LANTERN_FIRST', 'YOUR_EBB_ENDS_HERE'],
     ['SCENE_05B_BREAK_PHASE_2', 'THEN_DIE_LIKE_ALL_THE_REST'],
   ]) {
     const beforeTriggers = rendererStormTriggers;
@@ -1826,7 +1826,7 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   const assertNoExplorationDeadEnd = (game, routeLabel) => {
     assert.equal(game.phase, 'EXPLORATION', `${routeLabel} must end in live EXPLORATION`);
     const links = getAvailableOutgoingLinks(game.slot.currentNodeId, {
-      bloodline: game.slot.bloodline,
+      ebb: game.slot.ebb,
       ngPlusCycle: game.slot.ngPlusCycle,
       visitedNodes: game.slot.currentRun.visitedNodes,
       obeliskUnlocked: game.slot.obeliskUnlocked,
@@ -1863,14 +1863,14 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   game.combatFSM.slashBuffer.reset();
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.R, vector: DIR_VECTORS[DIR.R] });
   await playAndVerifyLiveCutscene(game, director, 'SCENE_01B_BOARDING');
-  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD, 'Prologue Wreck must transition to The First Ebb card');
+  assert.equal(game.ui.activeScreen, UI_SCREENS.EBB_CARD, 'Prologue Wreck must transition to The First Ebb card');
   routesCompletedWithoutDeadEnd.push('ROUTE_1_PROLOGUE_SACRIFICE');
 
   /* ========================================================================
    * ROUTE 2: Standard Ebb Climb -> the Keeper Victory -> Ending: Break
    * (`SCENE_02`, `SCENE_03`, `SCENE_04A`, `SCENE_04C`, `SCENE_04B`, `SCENE_06` Beacons)
    * ======================================================================== */
-  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  game.ui.emit('EBB_CARD_COMPLETE', {});
   await playAndVerifyLiveCutscene(game, director, 'SCENE_02_FIRST_EBB');
   assert.equal(game.slot.currentNodeId, 'NODE_01');
   assertNoExplorationDeadEnd(game, 'Route 2 Start');
@@ -1879,15 +1879,15 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   await game.engageCurrentEncounter({ skipIntro: true });
   game.combatFSM._applyFoeHitToPlayer(999_999, 0, null, 'MIDCASTLE_DEATH');
   assert.equal(game.ui.activeScreen, UI_SCREENS.DEFEAT);
-  game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
+  game.ui.emit('DEFEAT_NEXT_EBB', {});
   await playAndVerifyLiveCutscene(game, director, 'SCENE_03_THE_FLOOD');
-  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
-  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  assert.equal(game.ui.activeScreen, UI_SCREENS.EBB_CARD);
+  game.ui.emit('EBB_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 15));
   if (game.phase === 'CUTSCENE') {
     await playAndVerifyLiveCutscene(game, director, 'SCENE_02_FIRST_EBB');
   }
-  assert.equal(game.slot.bloodline, 2);
+  assert.equal(game.slot.ebb, 2);
 
   // First Throne Confrontation (`SCENE_04A_LANTERN_FIRST`) + Throne Defeat (`SCENE_04C_BLEACHED`)
   await game.enterNode('NODE_11', { autoEngage: false, skipWalk: true });
@@ -1895,14 +1895,14 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   await playAndVerifyLiveCutscene(game, director, 'SCENE_04A_LANTERN_FIRST');
   assert.equal(game.combatFSM.foe.id, 'titan_07');
   game.combatFSM._applyFoeHitToPlayer(999_999, 0, null, 'THRONE_DEATH');
-  game.ui.emit('DEFEAT_NEXT_BLOODLINE', {});
+  game.ui.emit('DEFEAT_NEXT_EBB', {});
   await playAndVerifyLiveCutscene(game, director, 'SCENE_04C_BLEACHED');
-  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  game.ui.emit('EBB_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 15));
   if (game.phase === 'CUTSCENE') {
     await playAndVerifyLiveCutscene(game, director, 'SCENE_02_FIRST_EBB');
   }
-  assert.equal(game.slot.bloodline, 3);
+  assert.equal(game.slot.ebb, 3);
 
   // Return to Throne & slay the Keeper -> Ending: Break (`SCENE_06_ENDING_BREAK` + 8 Global Stack Beacons)
   await game.enterNode('NODE_11', { autoEngage: true, skipIntro: true });
@@ -1922,9 +1922,9 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   assert.equal(game.ui.activeScreen, UI_SCREENS.CREDITS);
   game.ui.emit('CREDITS_COMPLETE', { endingId: 'ENDING_BREAK' });
   assert.equal(game.ui.activeScreen, UI_SCREENS.HOLOGRAM_CONSOLE);
-  game.ui.emit('HOLOGRAM_PROCEED_NEXT_BLOODLINE', { endingId: 'ENDING_BREAK' });
-  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
-  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  game.ui.emit('HOLOGRAM_PROCEED_NEXT_EBB', { endingId: 'ENDING_BREAK' });
+  assert.equal(game.ui.activeScreen, UI_SCREENS.EBB_CARD);
+  game.ui.emit('EBB_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 15));
   if (game.phase === 'CUTSCENE') {
     await playAndVerifyLiveCutscene(game, director, 'SCENE_02_FIRST_EBB');
@@ -1953,27 +1953,27 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   await gameR3.boot({ searchParams: '?autostart=prologue' });
   const dirR3 = CutsceneDirector.attachToGame(gameR3);
 
-  // Enter Spring Tide -1 via 0-counter-hit Prologue death -> RESTART CLIMB (`PROLOGUE_ENTER_NEGATIVE_BLOODLINE`)
+  // Enter Spring Tide -1 via 0-counter-hit Prologue death -> RESTART CLIMB (`PROLOGUE_ENTER_SPRING_TIDE`)
   gameR3.combatFSM._applyFoeHitToPlayer(999_999, 0, null, 'PROLOGUE_NEG_BL');
   assert.equal(gameR3.ui.activeScreen, UI_SCREENS.DEFEAT);
-  gameR3.ui.emit('PROLOGUE_ENTER_NEGATIVE_BLOODLINE', {});
+  gameR3.ui.emit('PROLOGUE_ENTER_SPRING_TIDE', {});
   await new Promise((r) => setTimeout(r, 15));
-  assert.equal(gameR3.slot.bloodline, -1);
+  assert.equal(gameR3.slot.ebb, -1);
   assert.equal(gameR3.slot.equipped.armor, 'arm_09'); // Loaned Drowned Fathom Dress
 
-  // Descend Spring Tides -1 -> -10 -> Drowned Bellman permanent unlock -> Return to BL 1 (`RESTART_BLOODLINE_ONE`)!
-  while (gameR3.slot.bloodline > -10) {
+  // Descend Spring Tides -1 -> -10 -> Drowned Bellman permanent unlock -> Return to BL 1 (`RESTART_EBB_ONE`)!
+  while (gameR3.slot.ebb > -10) {
     handlePlayerDeath(gameR3.slot, gameR3._getWorldEnchantmentTiers());
   }
   syncSaveSlotState(gameR3.slot);
-  assert.equal(gameR3.slot.bloodline, -10);
+  assert.equal(gameR3.slot.ebb, -10);
   assert.equal(gameR3.slot.darkMechUnlocked, true);
   for (const dmId of DARK_MECH_ITEM_IDS) {
     assert.equal(isItemUnlockedInStore(dmId, gameR3.slot), true, `BL -10 must permanently unlock ${dmId} in Store`);
   }
-  gameR3.ui.emit('RESTART_BLOODLINE_ONE', {});
+  gameR3.ui.emit('RESTART_EBB_ONE', {});
   await new Promise((r) => setTimeout(r, 15));
-  assert.equal(gameR3.slot.bloodline, 1, 'RESTART_BLOODLINE_ONE must return cleanly from BL -10 to BL 1');
+  assert.equal(gameR3.slot.ebb, 1, 'RESTART_EBB_ONE must return cleanly from BL -10 to BL 1');
   assert.equal(gameR3.slot.darkMechUnlocked, true, 'Drowned Bellman unlock must persist after returning to BL 1');
 
   // Now fight the Keeper to <= 33% HP -> `SCENE_05_THE_LENS` -> Tend (`LENS_CHOICE_TEND`) -> `SCENE_05A_ENDING_TEND`!
@@ -1990,8 +1990,8 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   assert.ok(gameR3.slot.unlockedAchievements.ach_off_the_chart);
   assert.equal(gameR3.ui.activeScreen, UI_SCREENS.CREDITS);
   gameR3.ui.emit('CREDITS_COMPLETE', { endingId: 'ENDING_TEND' });
-  assert.equal(gameR3.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
-  gameR3.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  assert.equal(gameR3.ui.activeScreen, UI_SCREENS.EBB_CARD);
+  gameR3.ui.emit('EBB_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 15));
   if (gameR3.phase === 'CUTSCENE') {
     await playAndVerifyLiveCutscene(gameR3, dirR3, 'SCENE_02_FIRST_EBB');
@@ -2029,8 +2029,8 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   await gameR4.continueAfterVictoryModal();
   await playAndVerifyLiveCutscene(gameR4, dirR4, 'SCENE_06_ENDING_BREAK');
   gameR4.ui.emit('CREDITS_COMPLETE', { endingId: 'ENDING_BREAK' });
-  gameR4.ui.emit('HOLOGRAM_PROCEED_NEXT_BLOODLINE', { endingId: 'ENDING_BREAK' });
-  gameR4.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  gameR4.ui.emit('HOLOGRAM_PROCEED_NEXT_EBB', { endingId: 'ENDING_BREAK' });
+  gameR4.ui.emit('EBB_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 15));
   if (gameR4.phase === 'CUTSCENE') {
     await playAndVerifyLiveCutscene(gameR4, dirR4, 'SCENE_02_FIRST_EBB');
@@ -2100,8 +2100,8 @@ test('10. Cycle 24 Grand Finale — Exhaustive 6-Route Storyline × 18-Cutscene 
   game.ui.emit('START_NEW_GAME_PLUS', {});
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(game.slot.ngPlusCycle, 1);
-  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
-  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  assert.equal(game.ui.activeScreen, UI_SCREENS.EBB_CARD);
+  game.ui.emit('EBB_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 15));
   if (game.phase === 'CUTSCENE') {
     await playAndVerifyLiveCutscene(game, director, 'SCENE_02_FIRST_EBB');
@@ -2533,7 +2533,7 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
     // Also audit sequential UI subtitle cue windows compiled via compileCutsceneForUI
     const spec = CUTSCENES[sceneId];
     assert.ok(spec, `CUTSCENES[${sceneId}] must exist`);
-    const uiCompiled = compileCutsceneForUI(spec, { bloodline: 2, yearsLater: 20 });
+    const uiCompiled = compileCutsceneForUI(spec, { ebb: 2, yearsLater: 20 });
     assert.ok(uiCompiled && Array.isArray(uiCompiled.lines) && uiCompiled.lines.length >= 1);
 
     let uiCursorSec = 0;
@@ -2664,7 +2664,7 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
   // Verify negative boundary guards on King Slayer & Survivor before threshold
   assert.equal(
     evaluateAndUnlockAchievements({
-      bloodline: 1,
+      ebb: 1,
       soulCellsCleared: { kuero: true, gortoel: true, ealoseum: false },
       bestSurvivorWave: 9,
     }).length,
@@ -2676,43 +2676,43 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
   const ISOLATED_TRIGGER_PROBES = [
     {
       targetId: 'ach_first_ebb',
-      slot: { bloodline: 1 },
+      slot: { ebb: 1 },
       event: { type: 'PROLOGUE_COMPLETED' },
     },
     {
       targetId: 'ach_ebb_and_flood',
-      slot: { bloodline: 2 },
+      slot: { ebb: 2 },
       event: {},
     },
     {
       targetId: 'ach_five_ebbs',
-      slot: { bloodline: 5, unlockedAchievements: { ach_ebb_and_flood: { unlockedAt: 't0', points: 10 } } },
+      slot: { ebb: 5, unlockedAchievements: { ach_ebb_and_flood: { unlockedAt: 't0', points: 10 } } },
       event: {},
     },
     {
       targetId: 'ach_sounding_taken',
-      slot: { bloodline: -1 },
+      slot: { ebb: -1 },
       event: {},
     },
     {
       targetId: 'ach_below_the_waterline',
-      slot: { bloodline: -10, unlockedAchievements: { ach_sounding_taken: { unlockedAt: 't0', points: 15 } } },
+      slot: { ebb: -10, unlockedAchievements: { ach_sounding_taken: { unlockedAt: 't0', points: 15 } } },
       event: {},
     },
     {
       targetId: 'ach_off_the_chart',
-      slot: { bloodline: 1 },
+      slot: { ebb: 1 },
       event: { type: 'ENDING_TEND_CROWN_LIFTED' },
     },
     {
       targetId: 'ach_lamp_out',
-      slot: { bloodline: 1, godKingKillsTotal: 1 },
+      slot: { ebb: 1, godKingKillsTotal: 1 },
       event: {},
     },
     {
       targetId: 'ach_lens_breaker',
       slot: {
-        bloodline: 1,
+        ebb: 1,
         godKingKillsTotal: 5,
         unlockedAchievements: { ach_lamp_out: { unlockedAt: 't0', points: 50 } },
       },
@@ -2721,7 +2721,7 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
     {
       targetId: 'ach_nothing_overboard',
       slot: {
-        bloodline: 1,
+        ebb: 1,
         currentRun: fullUpperRun,
         unlockedAchievements: { ach_lamp_out: { unlockedAt: 't0', points: 50 } },
       },
@@ -2729,32 +2729,32 @@ test('11. Cycle 27 Complete 33-VO Skerrant Lexicon Consistency, Zero-Overlapping
     },
     {
       targetId: 'ach_tide_door',
-      slot: { bloodline: 1 },
+      slot: { ebb: 1 },
       event: { type: 'OBELISK_ACTIVATED' },
     },
     {
       targetId: 'ach_officers_below',
-      slot: { bloodline: 1, soulCellsCleared: { kuero: true, gortoel: true, ealoseum: true } },
+      slot: { ebb: 1, soulCellsCleared: { kuero: true, gortoel: true, ealoseum: true } },
       event: {},
     },
     {
       targetId: 'ach_all_hands_answered',
-      slot: { bloodline: 1, ngPlusCycle: 0 },
+      slot: { ebb: 1, ngPlusCycle: 0 },
       event: { type: 'ENDING_ROOT_STALK_CUT' },
     },
     {
       targetId: 'ach_hand_of_every_trade',
-      slot: { bloodline: 1, ngPlusCycle: 1, ngPlusBloodlinesCompleted: 1 },
-      event: { type: 'NG_PLUS_BLOODLINE_COMPLETED' },
+      slot: { ebb: 1, ngPlusCycle: 1, ngPlusEbbsCompleted: 1 },
+      event: { type: 'NG_PLUS_EBB_COMPLETED' },
     },
     {
       targetId: 'ach_dry_dock_standing',
-      slot: { bloodline: 1, bestSurvivorWave: 10 },
+      slot: { ebb: 1, bestSurvivorWave: 10 },
       event: {},
     },
     {
       targetId: 'ach_wreckers_bane',
-      slot: { bloodline: 1, multiplayerMatchesWon: 1 },
+      slot: { ebb: 1, multiplayerMatchesWon: 1 },
       event: { type: 'ARENA_PVP_MATCH_WON' },
     },
   ];

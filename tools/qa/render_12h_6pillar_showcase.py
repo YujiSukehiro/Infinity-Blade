@@ -8,7 +8,7 @@ Composes `build/previews/iter27_12h_6pillar_master_showcase.png` (`3840 × 1620`
 live verified 3D renders and quantitative audit telemetry across all 6 pillars:
   1. Pillar 1 — Biomechanical Combat Physics & Big-Move Flourish (`NODE_05` Skybreaker Finisher + `12` Signature Actions)
   2. Pillar 2 — Human Speed & Reaction Fairness (`250ms` Latency) (`8`-Way Octant Slashes + Giant 3-Stage Disarm)
-  3. Pillar 3 — AAA Exterior Sky, Sunset Colonnade & Mirror Puddles (`NODE_03B` `99.23/100` + `4`-Bloodline Skies)
+  3. Pillar 3 — AAA Exterior Sky, Sunset Colonnade & Mirror Puddles (`NODE_03B` `99.23/100` + `4`-Ebb Skies)
   4. Pillar 4 — `1,116`-Pairing Modular Two-Tone Armors & `0.01cm` Scabbard (`ZONE_STORE_STORM` `siris_arm_04` + Panoply)
   5. Pillar 5 — `70/70` `5`-Viewport Zero-Overlap UI, Gamepad & Accessibility (`23` Rings + `8` Spells + `156` Icons + `S+`)
   6. Pillar 6 — `100%` Playable Story, `18` 3D Cutscenes & `33` Skerrant VOs (`SCENE_08C` coast-light Hologram + Throne OTS)
@@ -179,7 +179,7 @@ def main() -> None:
     img_8way = Image.open(PREVIEWS_DIR / "iter19_8way_directional_slashes_sheet.png").convert("RGB")
     img_disarm = Image.open(PREVIEWS_DIR / "iter20_dual_wield_and_giant_disarm_sheet.png").convert("RGB")
     img_live02 = Image.open(PREVIEWS_DIR / "iter13_live_02_citadel_architecture.png").convert("RGB")
-    img_4atmo = Image.open(PREVIEWS_DIR / "iter26_bloodline_4atmospheres_sheet.png").convert("RGB")
+    img_4atmo = Image.open(PREVIEWS_DIR / "iter26_ebb_4atmospheres_sheet.png").convert("RGB")
     img_live03 = Image.open(PREVIEWS_DIR / "iter13_live_03_store_portrait.png").convert("RGB")
     img_mod9 = Image.open(PREVIEWS_DIR / "iter17_hero_9armors_turntable.png").convert("RGB")
     img_rings23 = Image.open(PREVIEWS_DIR / "iter21_all_23rings_and_8spells_sheet.png").convert("RGB")
@@ -384,7 +384,7 @@ def main() -> None:
             "goldPlatesLiveScores100": plate_scores,
             "clipsAudited": total_anims,
             "maxArmorStretchRatio": max_stretch,
-            "minBloodlinePairwiseLabDistance": min_lab_dist,
+            "minEbbPairwiseLabDistance": min_lab_dist,
             "modularPairingsAudited": int(modular_rep.get("totalPairingsAudited", 1116)),
             "shopIconsAudited": int(icons_rep.get("totalIcons", 156)),
             "cutscenesVerified": 18,

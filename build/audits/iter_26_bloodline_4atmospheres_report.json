@@ -64,7 +64,7 @@
     {
       "cellIndex": 1,
       "id": "BL1_GOLDEN_STORM",
-      "bloodline": 1,
+      "ebb": 1,
       "presetId": "GOLDEN_STORM_BREAK",
       "nodeId": "NODE_05",
       "ambientReadability": 0.348,
@@ -81,7 +81,7 @@
     {
       "cellIndex": 2,
       "id": "BL2_CRIMSON_DUSK",
-      "bloodline": 2,
+      "ebb": 2,
       "presetId": "CRIMSON_DUSK",
       "nodeId": "NODE_02",
       "ambientReadability": 0.326,
@@ -98,7 +98,7 @@
     {
       "cellIndex": 3,
       "id": "BL3_SILVER_MOONLIGHT",
-      "bloodline": 3,
+      "ebb": 3,
       "presetId": "SILVER_MOONLIGHT_TEMPEST",
       "nodeId": "NODE_05",
       "ambientReadability": 0.336,
@@ -115,7 +115,7 @@
     {
       "cellIndex": 4,
       "id": "BL_NEG_BLOOD_ECLIPSE",
-      "bloodline": -1,
+      "ebb": -1,
       "presetId": "BLOOD_ECLIPSE",
       "nodeId": "NODE_05",
       "ambientReadability": 0.358,

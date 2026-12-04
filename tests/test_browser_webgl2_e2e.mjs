@@ -713,7 +713,7 @@ test("Part B: Real-GLB WebGL2 + Full DOM E2E across all 9 UI screens, combos, ru
     }
     assert.equal(game.ui.activeScreen, UI_SCREENS.CUTSCENE);
     game.ui.emit("CUTSCENE_COMPLETE");
-    assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
+    assert.equal(game.ui.activeScreen, UI_SCREENS.EBB_CARD);
 
     // 3. 3rd-Person Over-the-Shoulder Stack Exploration (`NODE_02`), Zero Auto-Walk, Guided POI Walk & 3D Chest Pick
     await game.enterNode("NODE_02", { autoEngage: false });

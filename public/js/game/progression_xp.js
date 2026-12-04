@@ -104,7 +104,7 @@ export function createFreshPlayerProgressionState(options = {}) {
     },
     gold: options.startingGold ?? 0,
     ngPlusCycle: 0,
-    bloodline: 1,
+    ebb: 1,
     restatCount: 0,
     equipped: {
       weapon: STARTER_LOADOUT_IDS.weapon,
@@ -114,7 +114,7 @@ export function createFreshPlayerProgressionState(options = {}) {
       ring: STARTER_LOADOUT_IDS.ring,
     },
     savedPositiveLoadout: null,
-    loanedNegativeBloodlineSet: false,
+    loanedSpringTideSet: false,
     itemProgress,
     potions: {
       small: options.startingSmallPotions ?? 0,
@@ -124,7 +124,7 @@ export function createFreshPlayerProgressionState(options = {}) {
     unlockFlags: {
       defeatedGodKing: false,
       defeatedZeroMech: false,
-      reachedNegativeBloodline10: false,
+      reachedSpringTide10: false,
       slainKuero: false,
       slainGortoel: false,
       slainEaloseum: false,
@@ -692,7 +692,7 @@ export function sellInventoryItem(state, itemId, date = new Date()) {
   const rec = state.itemProgress[itemId];
   if (!rec?.owned) return { ok: false, reason: 'item_not_owned' };
 
-  if (state.loanedNegativeBloodlineSet && Object.values(DARK_MECH_LOADOUT_IDS).includes(itemId)) {
+  if (state.loanedSpringTideSet && Object.values(DARK_MECH_LOADOUT_IDS).includes(itemId)) {
     return { ok: false, reason: 'cannot_sell_loaned_gear' };
   }
 
@@ -866,12 +866,12 @@ export function restoreShieldBetweenBattles(state, date = new Date()) {
 export function computeBattleGoldDrop({
   foeLevel,
   overkillHits = 0,
-  bloodline = 1,
+  ebb = 1,
   ngPlusCycle = 0,
   goldPlusBonus = 0,
 }) {
   const lvl = Math.max(1, foeLevel);
-  const bEff = Math.max(1, Math.abs(bloodline)) + 10 * Math.max(0, ngPlusCycle);
+  const bEff = Math.max(1, Math.abs(ebb)) + 10 * Math.max(0, ngPlusCycle);
   const overkillGold = Math.min(12, Math.max(0, overkillHits)) * Math.min(25, 4 + Math.floor(bEff * 2));
   const raw = 40 + 28 * lvl + 8 * (lvl ** 1.35) + overkillGold;
   return Math.floor(raw * (1.0 + Math.max(0, goldPlusBonus)));
@@ -880,11 +880,11 @@ export function computeBattleGoldDrop({
 export function computeWorldGoldBagValue({
   uniformBase = 45, // Uniform(25, 65)
   isLargePile = false,
-  bloodline = 1,
+  ebb = 1,
   ngPlusCycle = 0,
   goldPlusBonus = 0,
 }) {
-  const bEff = Math.max(1, Math.abs(bloodline)) + 10 * Math.max(0, ngPlusCycle);
+  const bEff = Math.max(1, Math.abs(ebb)) + 10 * Math.max(0, ngPlusCycle);
   const pileMult = isLargePile ? 2.5 : 1.0;
   const raw = clamp(uniformBase, 25, 65)
     * pileMult
@@ -896,10 +896,10 @@ export function computeWorldGoldBagValue({
 /**
  * Spring Tides (-1 to -10) Drowned Bellman Loanout & Unlock Helpers.
  */
-export function applyNegativeBloodlineLoanout(state, date = new Date()) {
-  if (!state.loanedNegativeBloodlineSet) {
+export function applySpringTideLoanout(state, date = new Date()) {
+  if (!state.loanedSpringTideSet) {
     state.savedPositiveLoadout = { ...state.equipped };
-    state.loanedNegativeBloodlineSet = true;
+    state.loanedSpringTideSet = true;
   }
   for (const [slot, itemId] of Object.entries(DARK_MECH_LOADOUT_IDS)) {
     state.itemProgress[itemId].owned = true;
@@ -911,11 +911,11 @@ export function applyNegativeBloodlineLoanout(state, date = new Date()) {
   return totals;
 }
 
-export function exitNegativeBloodlineLoanout(state, reachedMinus10 = false, date = new Date()) {
+export function exitSpringTideLoanout(state, reachedMinus10 = false, date = new Date()) {
   if (reachedMinus10) {
-    state.unlockFlags.reachedNegativeBloodline10 = true;
+    state.unlockFlags.reachedSpringTide10 = true;
   }
-  if (state.loanedNegativeBloodlineSet) {
+  if (state.loanedSpringTideSet) {
     for (const itemId of Object.values(DARK_MECH_LOADOUT_IDS)) {
       // Loaned pieces are un-loaned unless purchased permanently later in the Store
       state.itemProgress[itemId].owned = false;
@@ -924,9 +924,9 @@ export function exitNegativeBloodlineLoanout(state, reachedMinus10 = false, date
       ? { ...state.savedPositiveLoadout }
       : { ...STARTER_LOADOUT_IDS };
     state.savedPositiveLoadout = null;
-    state.loanedNegativeBloodlineSet = false;
+    state.loanedSpringTideSet = false;
   }
-  state.bloodline = 1;
+  state.ebb = 1;
   const totals = computePlayerTotals(state, date);
   state.currentHP = totals.maxHP;
   state.currentShieldHP = totals.maxShieldHP;
@@ -942,10 +942,10 @@ export function exitNegativeBloodlineLoanout(state, reachedMinus10 = false, date
 export function startNewGamePlus(state, date = new Date()) {
   state.unlockFlags.defeatedZeroMech = true;
   state.ngPlusCycle += 1;
-  state.bloodline = 1;
+  state.ebb = 1;
   state.gold = 0;
   state.restatCount = 0;
-  state.loanedNegativeBloodlineSet = false;
+  state.loanedSpringTideSet = false;
   state.savedPositiveLoadout = null;
   state.potions.small = 0;
   state.potions.full = 0;

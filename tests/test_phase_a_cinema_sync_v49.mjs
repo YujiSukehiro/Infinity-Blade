@@ -374,7 +374,7 @@ test("1. Canonical Phase A beat durations, offsets & VEO_CINEMA_SUBTITLES match 
   assert.ok(vowSched.beats.every((b) => b.voiceLineId === null));
 
   for (const sid of ["SCENE_01_FALSE_LIGHT", "SCENE_01B_BOARDING", "SCENE_02_FIRST_EBB"]) {
-    const uiComp = compileCutsceneForUI(CUTSCENES[sid], { yearsLater: 20, bloodline: 1 });
+    const uiComp = compileCutsceneForUI(CUTSCENES[sid], { yearsLater: 20, ebb: 1 });
     assert.ok(uiComp.lines.every((l) => l.voiceId === null), `${sid} UI lines must have voiceId=null`);
     const aligned = buildVeoAlignedLines(CUTSCENES[sid].beats, sid, false);
     assert.equal(aligned.length, VEO_CINEMA_BEAT_DURATIONS[sid].length);
@@ -658,13 +658,13 @@ test("4. Full Tutorial arc pre-warms masters, suppresses duplicate track_01, fir
   // Complete Execution -> Ebb 1 Card (450ms track_02 + citadel_wind, background pre-warm of SCENE_02_FIRST_EBB + track_05)
   game.ui.emit("CUTSCENE_COMPLETE", {});
   await new Promise((r) => setTimeout(r, 35));
-  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
+  assert.equal(game.ui.activeScreen, UI_SCREENS.EBB_CARD);
   assert.ok(musicCalls.some((m) => m.tid === "track_02" && Math.abs((m.opts?.fadeSec ?? 0) - 0.45) < 1e-3));
   assert.ok(prewarmedScenes.includes("SCENE_02_FIRST_EBB"));
   assert.ok(prewarmedTracks.includes("track_05"));
 
   // Complete Card -> SCENE_02_FIRST_EBB -> NODE_01 Exploration with skipWalk: false!
-  game.ui.emit("BLOODLINE_CARD_COMPLETE", {});
+  game.ui.emit("EBB_CARD_COMPLETE", {});
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(game.activeCutsceneCompiled?.id, "SCENE_02_FIRST_EBB");
 

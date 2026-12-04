@@ -94,9 +94,9 @@ if(Array.isArray(pickup.position)){renderer?.vfx?.spawnLootFountain?.([...pickup
 }
 return{collected:true,reason:null,nodeId,anchorId:pickup.anchorId||anchorId,kind:pickup.kind,pickup,};
 }
-function rollOrnateReliquaryReward({bloodline=1,ngPlusCycle=0,goldPlusTier='none',itemDropTier='none',unownedCandidateItemIds=[],rng=Math.random,}){const goldPlusBonus=WORLD_ENCHANTMENT_BONUSES.goldPlus[goldPlusTier]??0;
+function rollOrnateReliquaryReward({ebb=1,ngPlusCycle=0,goldPlusTier='none',itemDropTier='none',unownedCandidateItemIds=[],rng=Math.random,}){const goldPlusBonus=WORLD_ENCHANTMENT_BONUSES.goldPlus[goldPlusTier]??0;
 const itemDropBonus=WORLD_ENCHANTMENT_BONUSES.itemDrop[itemDropTier]??0;
-const absBL=bloodline<0?7+Math.abs(bloodline):Math.max(1,bloodline);
+const absBL=ebb<0?7+Math.abs(ebb):Math.max(1,ebb);
 const effectiveBL=absBL+10*Math.max(0,ngPlusCycle);
 const baseBag=55*(1+0.38*(effectiveBL-1));
 const itemChance=Math.min(0.75,0.28+itemDropBonus);
@@ -172,7 +172,7 @@ if(chestCategory==='ornate'){if(keysBefore<1){onFeedback?.(LOCKED_ORNATE_CHEST_F
 return{opened:false,reason:'REQUIRES_SKELETON_KEY',feedback:LOCKED_ORNATE_CHEST_FEEDBACK,chestId:chest.id,chestCategory:'ornate',keyConsumed:0,remainingKeys:0,reward:null,};
 }
 const remainingKeys=setSkeletonKeyCount(slot,keysBefore-1);
-const reward=rollOrnateReliquaryReward({bloodline:slot.bloodline??1,ngPlusCycle:slot.ngPlusCycle??0,goldPlusTier,itemDropTier,unownedCandidateItemIds:resolvedCandidates,rng,});
+const reward=rollOrnateReliquaryReward({ebb:slot.ebb??1,ngPlusCycle:slot.ngPlusCycle??0,goldPlusTier,itemDropTier,unownedCandidateItemIds:resolvedCandidates,rng,});
 run.openedChests.push(chest.id);
 applyChestRewardToSlot(slot,reward);
 renderer?.animatePropOpen?.(targetPropId,'ornate');
@@ -182,7 +182,7 @@ const msg='ORNATE RELIQUARY UNLOCKED';
 onFeedback?.(msg,{chestId:chest.id,nodeId,chestCategory:'ornate',reward});
 return{opened:true,reason:null,feedback:msg,chestId:chest.id,chestCategory:'ornate',keyConsumed:1,remainingKeys,reward,};
 }
-const reward=rollChestReward({chestType:'free_wooden',bloodline:slot.bloodline??1,ngPlusCycle:slot.ngPlusCycle??0,goldPlusTier,itemDropTier,unownedCandidateItemIds:resolvedCandidates,rng,});
+const reward=rollChestReward({chestType:'free_wooden',ebb:slot.ebb??1,ngPlusCycle:slot.ngPlusCycle??0,goldPlusTier,itemDropTier,unownedCandidateItemIds:resolvedCandidates,rng,});
 run.openedChests.push(chest.id);
 applyChestRewardToSlot(slot,reward);
 renderer?.animatePropOpen?.(targetPropId,'wooden');
@@ -218,7 +218,7 @@ return out;
 }
 export function getBranchRouteDescriptors(nodeId,saveSlot={},{onlyUnlocked=false}={}){const node=CASTLE_NODES[nodeId];
 if(!node)throw new Error(`Unknown castle node: ${nodeId}`);
-const runState={bloodline:saveSlot?.bloodline??1,ngPlusCycle:saveSlot?.ngPlusCycle??0,visitedNodes:saveSlot?.currentRun?.visitedNodes??saveSlot?.visitedNodes??[],obeliskUnlocked:Boolean(saveSlot?.obeliskUnlocked),soulCellsCleared:saveSlot?.soulCellsCleared??{kuero:false,gortoel:false,ealoseum:false},};
+const runState={ebb:saveSlot?.ebb??1,ngPlusCycle:saveSlot?.ngPlusCycle??0,visitedNodes:saveSlot?.currentRun?.visitedNodes??saveSlot?.visitedNodes??[],obeliskUnlocked:Boolean(saveSlot?.obeliskUnlocked),soulCellsCleared:saveSlot?.soulCellsCleared??{kuero:false,gortoel:false,ealoseum:false},};
 const unlockedSet=new Set(getAvailableOutgoingLinks(nodeId,runState).map((l)=>l.id)
 );
 const clearedEncounters=new Set(saveSlot?.currentRun?.clearedEncounterNodes||[]);
@@ -251,7 +251,7 @@ lockHint='Locked — Dead Reckoning required for the Tide Door';
 lockHint='Locked — Dead Reckoning required for the Tide Door & all 3 Throat vaults';
 }else if(!(cells.kuero&&cells.gortoel&&cells.ealoseum)){lockHint='Locked — Defeat the Tallywife, the Windlass, and the Briner in the 3 Throat vaults';
 }
-}else if(link.condition==='bloodline_gte_2'&&!isUnlocked){lockHint='Locked on Ebb 1 — Unlocks on Ebb 2+ (Tide Well route to the Throat)';
+}else if(link.condition==='ebb_gte_2'&&!isUnlocked){lockHint='Locked on Ebb 1 — Unlocks on Ebb 2+ (Tide Well route to the Throat)';
 }else if(link.condition==='balcony1_not_visited_this_run'&&visitedSet.has('NODE_03B')){lockHint='Quarter Gallery already visited this Ebb';
 }
 return Object.freeze({linkId:link.id,sourceNodeId:node.id,targetNodeId:link.targetNodeId,label:link.label,destinationTitle:targetNode?targetNode.name:link.targetNodeId,roomTitle:targetNode?targetNode.name:link.targetNodeId,destinationZone:targetNode?targetNode.zone:null,iconCategory,emblemGlyph,forkId:link.forkId||null,condition:link.condition,worldAnchor:Object.freeze([...(link.worldAnchor||[0,1.4,-6.0])]),isUnlocked,isCleared,requiresInfinityBlade,lockHint,});
@@ -278,7 +278,7 @@ else woodenChestIds.push(n.chest.id);
 if(n.obelisk)obeliskCount+=1;
 for(const a of n.pickupAnchors||[]){pickupAnchorIds.push(a.id);
 }
-const branches=getBranchRouteDescriptors(id,{bloodline:1,obeliskUnlocked:false});
+const branches=getBranchRouteDescriptors(id,{ebb:1,obeliskUnlocked:false});
 for(const b of branches){branchSummary.push({sourceNodeId:id,targetNodeId:b.targetNodeId,iconCategory:b.iconCategory,destinationTitle:b.destinationTitle,});
 }
 }
@@ -311,8 +311,8 @@ sourceNodeId=cellMeta?.nodeId||null;
 requiredMilestone=cellMeta
 ?`Open NODE_14A Tide Door with wpn_43 -> Defeat ${cellMeta.bossName} (${rule.bossId}) in ${cellMeta.nodeId}`
 :'Throat Boss Drop';
-}else if(type==='negative_bloodline_10'){primaryPath='NEGATIVE_BLOODLINE_10_STORE_UNLOCK';
-secondaryPaths=['NEGATIVE_BLOODLINE_LOANOUT'];
+}else if(type==='spring_tide_10'){primaryPath='SPRING_TIDE_10_STORE_UNLOCK';
+secondaryPaths=['SPRING_TIDE_LOANOUT'];
 sourceNodeId='NODE_00';
 requiredMilestone='Prologue Death -> Spring Tides -1..-10 (loaned -1..-10; permanently in Store at BL -10)';
 }else if(type==='ng_plus'){primaryPath='NEW_GAME_PLUS_1_STORE_UNLOCK';
@@ -327,11 +327,11 @@ const isOwned=slot
 ?Boolean(slot.itemProgress?.[item.id]?.owned||(slot.ownedItems||[]).includes(item.id))
 :false;
 const isStoreUnlocked=slot?isItemUnlockedInStore(item,slot):Boolean(rule.purchasableInStore&&type==='store');
-return Object.freeze({itemId:item.id,name:item.name,category:item.category,price:item.price,unlockRuleType:type,purchasableInStore:Boolean(rule.purchasableInStore),primaryPath,secondaryPaths:Object.freeze(secondaryPaths),sourceNodeId,bossId:rule.bossId||null,minNgPlus:rule.minNgPlus??0,requiresNegativeBloodline10:Boolean(rule.requiresNegativeBloodline10),requiredMilestone,isOrphan,isOwned,isStoreUnlocked,});
+return Object.freeze({itemId:item.id,name:item.name,category:item.category,price:item.price,unlockRuleType:type,purchasableInStore:Boolean(rule.purchasableInStore),primaryPath,secondaryPaths:Object.freeze(secondaryPaths),sourceNodeId,bossId:rule.bossId||null,minNgPlus:rule.minNgPlus??0,requiresSpringTide10:Boolean(rule.requiresSpringTide10),requiredMilestone,isOrphan,isOwned,isStoreUnlocked,});
 }
 export function auditAll146ItemObtainabilityMatrix(){const descriptors=ALL_ITEMS.map((it)=>resolveItemObtainabilityDescriptor(it));
 const orphans=descriptors.filter((d)=>d.isOrphan);
-const countsByTier={default_starter:0,store:0,boss_kill_store:0,boss_drop_free:0,negative_bloodline_10:0,ng_plus:0,ng_plus_2:0,};
+const countsByTier={default_starter:0,store:0,boss_kill_store:0,boss_drop_free:0,spring_tide_10:0,ng_plus:0,ng_plus_2:0,};
 for(const d of descriptors){countsByTier[d.unlockRuleType]=(countsByTier[d.unlockRuleType]||0)+1;
 }
 const resolvedHolidaySkinIds=new Set();
@@ -360,7 +360,7 @@ const checkScalar=(label,val,minVal=-Infinity)=>{if(typeof val!=='number'||!Numb
 };
 checkScalar('gold',slot.gold,0);
 checkScalar('level',slot.level,1);
-checkScalar('bloodline',slot.bloodline,-10);
+checkScalar('ebb',slot.ebb,-10);
 checkScalar('ngPlusCycle',slot.ngPlusCycle,0);
 checkScalar('currentHP',slot.currentHP,1);
 checkScalar('maxHP',totals.maxHP,600);
@@ -373,7 +373,7 @@ for(const statKey of['health','attack','shield','magic']){checkScalar(`allocated
 const seenSet=new Set(experiencedCutsceneIds);
 const missingCutsceneIds=ALL_18_CUTSCENE_IDS.filter((id)=>!seenSet.has(id));
 const missingAchievementIds=ALL_ACHIEVEMENT_IDS.filter((id)=>!slot.unlockedAchievements?.[id]);
-return{valid:nonFiniteFields.length===0&&Boolean(CASTLE_NODES[slot.currentNodeId]),nonFiniteFields,bloodline:slot.bloodline,ngPlusCycle:slot.ngPlusCycle,level:slot.level,gold:slot.gold,ownedItemCount:slot.ownedItems.length,achievementsUnlocked:achSummary.unlockedCount,achievementsTotal:ALL_ACHIEVEMENT_IDS.length,achievementPointsEarned:achSummary.earnedPoints,achievementPointsTotal:TOTAL_ACHIEVEMENT_POINTS,missingAchievementIds,cutscenesExperienced:ALL_18_CUTSCENE_IDS.length-missingCutsceneIds.length,cutscenesTotal:ALL_18_CUTSCENE_IDS.length,missingCutsceneIds,bestSurvivorWave:slot.bestSurvivorWave??0,multiplayerMatchesWon:slot.multiplayerMatchesWon??0,playerTotals:totals,achievementsDbCount:Object.keys(ACHIEVEMENTS_DB).length,};
+return{valid:nonFiniteFields.length===0&&Boolean(CASTLE_NODES[slot.currentNodeId]),nonFiniteFields,ebb:slot.ebb,ngPlusCycle:slot.ngPlusCycle,level:slot.level,gold:slot.gold,ownedItemCount:slot.ownedItems.length,achievementsUnlocked:achSummary.unlockedCount,achievementsTotal:ALL_ACHIEVEMENT_IDS.length,achievementPointsEarned:achSummary.earnedPoints,achievementPointsTotal:TOTAL_ACHIEVEMENT_POINTS,missingAchievementIds,cutscenesExperienced:ALL_18_CUTSCENE_IDS.length-missingCutsceneIds.length,cutscenesTotal:ALL_18_CUTSCENE_IDS.length,missingCutsceneIds,bestSurvivorWave:slot.bestSurvivorWave??0,multiplayerMatchesWon:slot.multiplayerMatchesWon??0,playerTotals:totals,achievementsDbCount:Object.keys(ACHIEVEMENTS_DB).length,};
 }
 export class ExplorationController{constructor({slot,renderer=null,onFeedback=null,rng=Math.random}={}){this.slot=slot;
 this.renderer=renderer;

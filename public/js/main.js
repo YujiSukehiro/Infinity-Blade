@@ -14,7 +14,7 @@ import {CASTLE_NODES,POI_CATEGORIES,buildGuidedPoiWalkPlan,evaluateCatmullRom3D,
 import {CUTSCENES,VOICE_LINES,formatGenerationalCard,selectThroneConfrontationCutscene} from './data/dialogue_pangean.js';
 import {ALL_ACHIEVEMENT_IDS,ACHIEVEMENTS_DB,evaluateAndUnlockAchievements,} from './game/achievements.js';
 import {SaveSystem,STARTER_LOADOUT,PROLOGUE_LOADOUT,CAREER_STATS_STORAGE_PREFIX,migrateLegacyIdentityTokens} from './game/save_system.js';
-import {beginCastleRun,completePrologueNormal,triggerNegativeBloodlineFromPrologue,restartBloodlineOne,computeNodeEncounterSpec,advanceToCastleNode,collectWorldPickup,openCastleChest,activateObeliskInDungeon,recordNodeVictory,handlePlayerDeath,resolveGodKingMidFightChoice,completeGodKingVictory,completeRebirthChamberVictory,continueCurrentCycleAfterArcharin,startNewGamePlus as startBloodlineNewGamePlus,SurvivorArenaSession,MultiplayerArenaMatch,ARENA_PLAYABLE_FOES,MP_PLAYABLE_FOES,} from './game/bloodlines.js';
+import {beginCastleRun,completePrologueNormal,triggerSpringTideFromPrologue,restartEbbOne,computeNodeEncounterSpec,advanceToCastleNode,collectWorldPickup,openCastleChest,activateObeliskInDungeon,recordNodeVictory,handlePlayerDeath,resolveGodKingMidFightChoice,completeGodKingVictory,completeRebirthChamberVictory,continueCurrentCycleAfterArcharin,startNewGamePlus as startEbbNewGamePlus,SurvivorArenaSession,MultiplayerArenaMatch,ARENA_PLAYABLE_FOES,MP_PLAYABLE_FOES,} from './game/bloodlines.js';
 import {ANIMATION_MANIFEST,CLASH_STRAIN_CLIP_CANDIDATES,PARRY_COUNTER_SLASH_CANDIDATES,FOE_SHIELD_BASH_KICK_CANDIDATES,FOE_UNBLOCKABLE_SKY_CLEAVE_CANDIDATES,resolveFoeBigMoveCandidates,RIG_DEATH_COLLAPSE_BY_RIG,resolveRigDeathCollapseCandidates,resolveRigDeathShockwaveSchedule,BOSS_INTRO_TAUNT_BY_FOE_ID,resolveBossIntroTauntCandidates,resolveDirectionalHitReactCandidates,} from './game/animation_manifest.js';
 import {EQUIP_SLOTS,computePlayerTotals,xpRequiredForNextLevel,getItemMasteryTargetXP,isItemMasteredInCycle,computeBattleVictoryXP,distributeBattleXPToLoadout,masterItemWithGold,equipItem,buyStoreItem,sellInventoryItem,grantFreeItemDrop,allocateSkillPoint,resetAllocatedStats,useHealthPotion,restoreShieldBetweenBattles,computeBattleGoldDrop,} from './game/progression_xp.js';
 import {DIR,DIR_VECTORS,DIR_ANIM_CLIPS,CombatInputController,clampSwipeSensitivity,} from './combat/gestures.js';
@@ -96,7 +96,7 @@ this.storeZoomMode=norm;
 this.camera?.setStoreZoomMode?.(norm);
 return norm;
 }
-setBloodlineAtmosphere(){}
+setEbbAtmosphere(){}
 resizeToDisplaySize(){}
 setZoneByNode(nodeId){this.activeZoneNode=nodeId;}
 setZonePalette(){}
@@ -160,7 +160,7 @@ const rawTitle=cutsceneSpec.titleCard
 ?cutsceneSpec.titleCardTemplate
 .replace('{TIDES} TIDES UNDER',yearsStr)
 .replace('{TIDES}',String(templateVars.yearsLater??20))
-.replace('{EBB}',String(templateVars.bloodline??1))
+.replace('{EBB}',String(templateVars.ebb??1))
 :'');
 const attachBeatChoreo=(obj,beat)=>({...obj,eyeFrom:beat.eyeFrom||beat.from||null,eyeTo:beat.eyeTo||beat.to||null,lookAt:beat.lookAt||null,fov:beat.fov||null,heroAnim:beat.heroAnim||null,foeAnim:beat.foeAnim||null,heroPos:beat.heroPos||null,foePos:beat.foePos||null,vfx:beat.vfx||null,});
 const cid=resolveCinemaVideoSceneId(cutsceneSpec.id);
@@ -253,7 +253,7 @@ return{foesSlain,flawlessVictories,flawlessDuels:flawlessVictories,highestComboC
 export function syncSaveSlotState(slot){if(!slot.itemProgress)slot.itemProgress={};
 if(!Array.isArray(slot.ownedItems))slot.ownedItems=[];
 if(!slot.itemMastery)slot.itemMastery={};
-if(!slot.unlockFlags){slot.unlockFlags={defeatedGodKing:false,defeatedZeroMech:false,reachedNegativeBloodline10:false,slainKuero:false,slainGortoel:false,slainEaloseum:false,};
+if(!slot.unlockFlags){slot.unlockFlags={defeatedGodKing:false,defeatedZeroMech:false,reachedSpringTide10:false,slainKuero:false,slainGortoel:false,slainEaloseum:false,};
 }
 for(const item of ALL_ITEMS){if(!slot.itemProgress[item.id]){slot.itemProgress[item.id]={itemId:item.id,owned:false,xp:0,masteredCycle:-1,everMastered:false,masteryCount:0,};
 }
@@ -276,18 +276,18 @@ slot.defeatedGodKing=Boolean(slot.defeatedGodKing||slot.unlockFlags.defeatedGodK
 slot.unlockFlags.defeatedGodKing=slot.defeatedGodKing;
 slot.defeatedZeroMech=Boolean(slot.defeatedZeroMech||slot.unlockFlags.defeatedZeroMech||slot.newGamePlusEligible);
 slot.unlockFlags.defeatedZeroMech=slot.defeatedZeroMech;
-slot.reachedNegativeBloodline10=Boolean(slot.reachedNegativeBloodline10||
+slot.reachedSpringTide10=Boolean(slot.reachedSpringTide10||
 slot.darkMechUnlocked||
-slot.unlockFlags.reachedNegativeBloodline10||
-slot.bloodline<=-10
+slot.unlockFlags.reachedSpringTide10||
+slot.ebb<=-10
 );
-slot.darkMechUnlocked=slot.reachedNegativeBloodline10;
-slot.unlockFlags.reachedNegativeBloodline10=slot.reachedNegativeBloodline10;
+slot.darkMechUnlocked=slot.reachedSpringTide10;
+slot.unlockFlags.reachedSpringTide10=slot.reachedSpringTide10;
 if(slot.soulCellsCleared){if(slot.soulCellsCleared.kuero)slot.unlockFlags.slainKuero=true;
 if(slot.soulCellsCleared.gortoel)slot.unlockFlags.slainGortoel=true;
 if(slot.soulCellsCleared.ealoseum)slot.unlockFlags.slainEaloseum=true;
 }
-slot.loanedNegativeBloodlineSet=Boolean(slot.darkMechLoanActive);
+slot.loanedSpringTideSet=Boolean(slot.darkMechLoanActive);
 slot.restatCount=Math.max(slot.restatCount??0,slot.statRespecCount??0);
 slot.statRespecCount=slot.restatCount;
 const totals=computePlayerTotals(slot);
@@ -662,7 +662,7 @@ this.rebirthPhase=1;// 1=Bellman,2=the Cantor
 this.postCutsceneCallback=null;
 this.activeCutsceneCompiled=null;
 this.cutsceneElapsedSec=0;
-this._pendingBloodlineVow=null;
+this._pendingEbbVow=null;
 this.returnScreenAfterStore=UI_SCREENS.EXPLORATION;
 this.storePortraitYawDeg=-22.0;// Heroic 3/4 right-58%Inventory/Store portrait yaw
 this.storeZoomMode=STORE_ZOOM_MODES.HERO;// Default waist/mid-thigh-up portrait framing(`HERO`<->`FULL_BODY`)
@@ -700,7 +700,7 @@ this._lastFoeFurySpecial=null;
 this._lastDirectionalHitReact=null;
 this._lastShieldDamageRatio=1.0;
 this._lastClashTugTelemetry=null;
-this._lastBloodlineAtmosphere=null;
+this._lastEbbAtmosphere=null;
 this._lastBossIntroTaunt=null;
 this._lastParryRiposte=null;
 this._lastDodgeCounter=null;
@@ -739,7 +739,7 @@ this._propOcclusionRaycastRuns=0;
 this._propOcclusionCacheHits=0;
 this._arenaTriangleRayTests=0;
 this._arenaTriangleIntersectionChecks=0;
-this._stagedBloodlineVowNode=null;
+this._stagedEbbVowNode=null;
 this._mobileTelemetry={frameCount:0,accumSec:0,frameMsRing:[],emptySceneFrames:0,lastAssetLoadMs:0,errors:[],enabled:typeof globalThis.window!=='undefined'&&typeof globalThis.fetch==='function',};
 this.playtestBot=null;
 this._bootSearchParams=null;
@@ -865,14 +865,14 @@ this._prewarmedPrologueFoe=null;
 this._prologueThroneObserver=null;
 this._prologueEnrageTriggered=false;
 this._prologueDisarmPendingSec=0;
-this._stagedBloodlineVowNode=null;
+this._stagedEbbVowNode=null;
 this.sceneActors={arena:null,hero:null,foe:null,worldProps:[],};
 this.renderer?.clearScene?.();
 if(savedPhase==='TITLE'){const titleNode=CASTLE_NODES.NODE_01;
 this.renderer?._ensureZonePanoramaLoaded?.(this._resolveZoneSkyPanoramaUri('NODE_01'));
 await this._prefetchUrlsParallel([titleNode.modelPath,...this._collectKnightLoadoutPaths(null),]);
 this.renderer?.setZoneByNode?.('NODE_01');
-this._syncBloodlineAtmosphere('NODE_01');
+this._syncEbbAtmosphere('NODE_01');
 const arenaAsset=await this._safeLoadGLB(titleNode.modelPath);
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 await this.spawnEquippedKnight([0,0,0.8],null,[0,0,1.8]);
@@ -887,7 +887,7 @@ const previewOrSlotLoadout=
 prevStoreLoadout||this.slot?.equipped||STARTER_LOADOUT;
 await this._prefetchUrlsParallel([storeNode.modelPath,...this._collectKnightLoadoutPaths(previewOrSlotLoadout),]);
 this.renderer?.setZoneByNode?.(storeNode.id);
-this._syncBloodlineAtmosphere(storeNode.id);
+this._syncEbbAtmosphere(storeNode.id);
 const arenaAsset=await this._safeLoadGLB(storeNode.modelPath);
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 const useDedicatedStoreState=Boolean(CAMERA_STATES.STORE_PORTRAIT);
@@ -965,7 +965,7 @@ prefetchUrls.push(p.kind==='skeleton_key'||p.kind==='key'?'assets/models/props/p
 this.renderer?._ensureZonePanoramaLoaded?.(this._resolveZoneSkyPanoramaUri(node.id));
 await this._prefetchUrlsParallel(prefetchUrls);
 this.renderer?.setZoneByNode?.(node.id);
-this._syncBloodlineAtmosphere(node.id);
+this._syncEbbAtmosphere(node.id);
 const arenaAsset=await this._safeLoadGLB(arenaModelPath);
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 if(savedPhase==='EXPLORATION'){const playerPos=node.encounter?.playerCombatPos||[0,0,1.8];
@@ -1653,14 +1653,14 @@ const totals=syncSaveSlotState(this.slot);
 this.slot.currentHP=totals.maxHP;
 this._persist();
 }
-_syncBloodlineAtmosphere(nodeId=null){const targetNodeId=nodeId||this.slot?.currentNodeId||'NODE_01';
+_syncEbbAtmosphere(nodeId=null){const targetNodeId=nodeId||this.slot?.currentNodeId||'NODE_01';
 const node=CASTLE_NODES[targetNodeId]||CASTLE_NODES.NODE_01;
 const zoneId=node?.zone||'ZONE_A_EXTERIOR';
 const isPrologue=targetNodeId==='NODE_00'&&!this.slot?.prologueCompleted;
-const effectiveBloodline=isPrologue?0:(this.slot?.bloodline??1);
-this._lastBloodlineAtmosphere={bloodline:effectiveBloodline,zone:zoneId,nodeId:targetNodeId,};
-this.renderer?.setBloodlineAtmosphere?.(effectiveBloodline,zoneId);
-return this._lastBloodlineAtmosphere;
+const effectiveEbb=isPrologue?0:(this.slot?.ebb??1);
+this._lastEbbAtmosphere={ebb:effectiveEbb,zone:zoneId,nodeId:targetNodeId,};
+this.renderer?.setEbbAtmosphere?.(effectiveEbb,zoneId);
+return this._lastEbbAtmosphere;
 }
 _collectKnightLoadoutPaths(equippedOverride=null){const eq=equippedOverride||this.slot?.equipped||STARTER_LOADOUT;
 const armSpec=getEffectiveItemSpec(eq.armor||'arm_01');
@@ -1891,11 +1891,11 @@ this._prewarmedPrologueFoe=null;
 this._prologueThroneObserver=null;
 this._prologueEnrageTriggered=false;
 this._prologueDisarmPendingSec=0;
-this._stagedBloodlineVowNode=null;
+this._stagedEbbVowNode=null;
 this._syncWeaponTrailElement(null);
 this.renderer.clearScene();
 this.renderer.setZoneByNode('NODE_01');
-this._syncBloodlineAtmosphere('NODE_01');
+this._syncEbbAtmosphere('NODE_01');
 const arenaAsset=await this._safeLoadGLB(CASTLE_NODES.NODE_01.modelPath);
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 await this.spawnEquippedKnight([0,0,0.8],null,[0,0,1.8]);
@@ -1908,7 +1908,7 @@ this._driveLoadingScreen(true,{title:'EBBSWORN',subtitle:'TRIMMING THE LAMP',pro
 await this._finalizeSceneLoadAndWarmGPUAsync();
 this._driveLoadingScreen(false,{progressPct:100});
 const unlockedCount=Object.keys(this.slot.unlockedAchievements||{}).length;
-if(this.ui){this.ui.titleScreen.update({activeSlot:this.activeSlotIndex+1,bloodline:this.slot.bloodline||1,level:this.slot.level||1,ngPlusCycle:this.slot.ngPlusCycle||0,hasSave:Boolean(this.slot.prologueCompleted),unlockedAchievementCount:unlockedCount,totalAchievements:ALL_ACHIEVEMENT_IDS.length,});
+if(this.ui){this.ui.titleScreen.update({activeSlot:this.activeSlotIndex+1,ebb:this.slot.ebb||1,level:this.slot.level||1,ngPlusCycle:this.slot.ngPlusCycle||0,hasSave:Boolean(this.slot.prologueCompleted),unlockedAchievementCount:unlockedCount,totalAchievements:ALL_ACHIEVEMENT_IDS.length,});
 this.ui.showScreen(UI_SCREENS.TITLE,{skipSplash});
 }
 }finally{if(this._enterNodeSeq===navSeq){this._transitionLock=false;
@@ -2020,8 +2020,8 @@ if(this.sceneActors.foe){this._preCutsceneFoePose={pos:[...this.sceneActors.foe.
 }else{this._preCutsceneFoePose=null;
 }
 this.postCutsceneCallback=onComplete||null;
-const genCard=formatGenerationalCard(this.slot.bloodline||1,this.rng);
-const compiled=compileCutsceneForUI(cutsceneSpec,{yearsLater:genCard.yearsLater,bloodline:this.slot.bloodline||1,headline:genCard.headline,});
+const genCard=formatGenerationalCard(this.slot.ebb||1,this.rng);
+const compiled=compileCutsceneForUI(cutsceneSpec,{yearsLater:genCard.yearsLater,ebb:this.slot.ebb||1,headline:genCard.headline,});
 this.activeCutsceneCompiled=compiled;
 this.cutsceneElapsedSec=0;
 this._activeCutsceneBeatIndex=-1;
@@ -2060,17 +2060,17 @@ this._activeVantageId='entry';
 this._explorationHeroPos=null;
 this._explorationHeroFaceTarget=null;
 const nodePreview=CASTLE_NODES[nodeId]||CASTLE_NODES.NODE_01;
-const canReuseBloodlineStage=Boolean(reuseStagedScene&&
-this._stagedBloodlineVowNode===nodePreview.id&&
+const canReuseEbbStage=Boolean(reuseStagedScene&&
+this._stagedEbbVowNode===nodePreview.id&&
 this.sceneActors.arena&&
 this.sceneActors.hero
 );
 const pillLabel=autoEngage?'PREPARING DUEL...':'LOADING THE STACK...';
 const loadTitle=`${String(nodePreview.name || 'THE STACK').toUpperCase()} — ${autoEngage ? 'PREPARING DUEL' : 'ENTERING CHAMBER'}`;
-if(!canReuseBloodlineStage){this._setTransitionLoadingPill(true,pillLabel,{immediate:true});
+if(!canReuseEbbStage){this._setTransitionLoadingPill(true,pillLabel,{immediate:true});
 this._driveLoadingScreen(true,{title:loadTitle,subtitle:'STREAMING CHAMBER & WRECKER ASSETS',progressPct:0,});
 }
-try{if(!canReuseBloodlineStage){await this._yieldBrowserPaintFrame();
+try{if(!canReuseEbbStage){await this._yieldBrowserPaintFrame();
 if(this._enterNodeSeq!==navSeq)return;
 }
 const node=CASTLE_NODES[nodeId]||CASTLE_NODES.NODE_01;
@@ -2084,7 +2084,7 @@ const totals=computePlayerTotals(this.slot);
 const nextEncounterSpec=(!isCleared&&node.encounter)
 ?computeNodeEncounterSpec(node.id,this.slot,{playerMaxHP:totals.maxHP,playerBaseSlashDmg:totals.rawPhysicalDamage,phase,})
 :null;
-if(canReuseBloodlineStage&&(!nextEncounterSpec||this.sceneActors.foe)){this._stagedBloodlineVowNode=null;
+if(canReuseEbbStage&&(!nextEncounterSpec||this.sceneActors.foe)){this._stagedEbbVowNode=null;
 this.currentEncounterSpec=nextEncounterSpec;
 this._exploreFootstepAccumSec=0;
 this._exploreFootstepIndex=0;
@@ -2135,12 +2135,12 @@ this._prewarmedPrologueFoe=null;
 this._prologueThroneObserver=null;
 this._prologueEnrageTriggered=false;
 this._prologueDisarmPendingSec=0;
-this._stagedBloodlineVowNode=null;
+this._stagedEbbVowNode=null;
 this._syncWeaponTrailElement(null);
 this.renderer.clearScene();
 this._applyBossEnrageAura(0.0,null);
 this.renderer.setZoneByNode(node.id);
-this._syncBloodlineAtmosphere(node.id);
+this._syncEbbAtmosphere(node.id);
 this._exploreFootstepAccumSec=0;
 this._exploreFootstepIndex=0;
 this.sceneActors.worldProps=[];
@@ -2495,7 +2495,7 @@ if(this._isPropOccludedByArena(camEye,prop)){return{x:rawX,y:rawY,inFront:false}
 }
 return{x:rawX,y:rawY,inFront:true};
 };
-const availLinks=getAvailableOutgoingLinks(node.id,{bloodline:this.slot.bloodline,ngPlusCycle:this.slot.ngPlusCycle,visitedNodes:this.slot.currentRun?.visitedNodes,obeliskUnlocked:this.slot.obeliskUnlocked,soulCellsCleared:this.slot.soulCellsCleared,}).filter((lk)=>!isEncounterAlive||lk.targetNodeId==='NODE_03B');
+const availLinks=getAvailableOutgoingLinks(node.id,{ebb:this.slot.ebb,ngPlusCycle:this.slot.ngPlusCycle,visitedNodes:this.slot.currentRun?.visitedNodes,obeliskUnlocked:this.slot.obeliskUnlocked,soulCellsCleared:this.slot.soulCellsCleared,}).filter((lk)=>!isEncounterAlive||lk.targetNodeId==='NODE_03B');
 const pathTargets=availLinks.map((lk,idx)=>{const p=projectNorm(lk.worldAnchor||[0,1.4,-6],0.35+idx*0.3,0.52);
 return{id:lk.targetNodeId,label:lk.label,screenX:p.x,screenY:p.y,inFront:p.inFront,};
 });
@@ -2651,7 +2651,7 @@ this.sceneActors.foe.setTransform(foeSpawnPos,foeRot,1.0);
 this.renderer.camera.setCombatAnchors(playerCombatPos,foeSpawnPos,{rigClass,foeScale:isFoeRole?(dbFoe?.scale||1.35):(dbFoe?.scale??1.0),isFoePvp:isFoeRole,});
 const prevFSM=this.combatFSM;
 this._lastDuelPerformanceReport=null;
-this.combatFSM=new CombatFSM({rng:this.rng,strictOpposingParryOnly:this.settings.allowColinearParry===true?false:true,mode:this.survivorSession?'SURVIVAL':(this.mpMatch?'ARENA_PVP':'CAMPAIGN'),bloodlineIndex:this.slot.bloodline||1,survivorWave:this.survivorSession?.wave??0,initialSuperMeter:isPrologue?0:(this.slot.superMeter??0),inputController:this.combatInput,onEvent:(evt)=>this._onCombatEvent(evt,dbFoe),playerSpec:{maxHP:isPrologue?600:totals.maxHP,currentHP:preserveAllState&&prevFSM
+this.combatFSM=new CombatFSM({rng:this.rng,strictOpposingParryOnly:this.settings.allowColinearParry===true?false:true,mode:this.survivorSession?'SURVIVAL':(this.mpMatch?'ARENA_PVP':'CAMPAIGN'),ebbIndex:this.slot.ebb||1,survivorWave:this.survivorSession?.wave??0,initialSuperMeter:isPrologue?0:(this.slot.superMeter??0),inputController:this.combatInput,onEvent:(evt)=>this._onCombatEvent(evt,dbFoe),playerSpec:{maxHP:isPrologue?600:totals.maxHP,currentHP:preserveAllState&&prevFSM
 ?prevFSM.player.hp
 :(isPrologue?600:(this.survivorSession?this.survivorSession.persistentHP:this.slot.currentHP)),totalAttackStat:totals.rawPhysicalDamage,weapon:{id:wpnSpec.id,name:wpnSpec.name,element:wpnSpec.element?.type||null,elementBonus:wpnSpec.element?.amount||0,audioProfile:wpnSpec.audioProfile,visualRecipe:wpnSpec.visualRecipe,},totalShieldStat:totals.maxShieldHP,shieldResistances:totals.shieldResistances,hasBluntShieldMod:totals.resolvedGear.shield?.id==='shd_02',totalMagicStat:totals.totalStats.magic,ring:ringControllerSpec,xpGearMultiplier:totals.enchantments.xpGlobalMultiplier,goldPlusBonus:totals.enchantments.goldBonus,equippedItems:EQUIP_SLOTS
 .filter((sl)=>Boolean(equippedMap[sl]))
@@ -3597,12 +3597,12 @@ playBestClip(this.sceneActors.foe,['Cutscene_Execute_Impale','Slash_U2D','Intro_
 });
 }
 }
-this.playCutscene(res.executionCutscene,()=>{if(this.ui){this._pendingBloodlineVow=res.nextBloodlineIntro||CUTSCENES.SCENE_02_FIRST_EBB;
+this.playCutscene(res.executionCutscene,()=>{if(this.ui){this._pendingEbbVow=res.nextEbbIntro||CUTSCENES.SCENE_02_FIRST_EBB;
 this.phase='MODAL';
 this.audio?.playMusic?.('track_02',{fadeSec:0.45,zone:'citadel_wind',inCombat:false});
-this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD,{yearsLater:res.generationalCard.yearsLater,bloodline:1,note:'Two hundred and twelve. Start again.',autoMusic:false,});
+this.ui.showScreen(UI_SCREENS.EBB_CARD,{yearsLater:res.generationalCard.yearsLater,ebb:1,note:'Two hundred and twelve. Start again.',autoMusic:false,});
 const vowStageSeq=this._enterNodeSeq;
-this._bloodlineVowStagePromise=(async()=>{const n1=CASTLE_NODES.NODE_01;
+this._ebbVowStagePromise=(async()=>{const n1=CASTLE_NODES.NODE_01;
 const eq=this.slot.equipped||STARTER_LOADOUT;
 const vowTotals=computePlayerTotals(this.slot);
 const vowEnc=n1.encounter
@@ -3616,7 +3616,7 @@ if(this._enterNodeSeq===vowStageSeq&&this.phase==='MODAL'){this._prewarmedProlog
 this._prologueThroneObserver=null;
 this.renderer.clearScene();
 this.renderer.setZoneByNode('NODE_01');
-this._syncBloodlineAtmosphere('NODE_01');
+this._syncEbbAtmosphere('NODE_01');
 const pPos=n1.encounter?.playerCombatPos||[0,0,1.8];
 const tPos=n1.encounter?.foeSpawnPos||[0,0,-2.2];
 const arenaAsset=await this._safeLoadGLB(n1.modelPath);
@@ -3630,7 +3630,7 @@ if(this._enterNodeSeq!==vowStageSeq)return;
 }
 await this._spawnNodeWorldProps(n1,vowStageSeq);
 if(this._enterNodeSeq!==vowStageSeq)return;
-this._stagedBloodlineVowNode='NODE_01';
+this._stagedEbbVowNode='NODE_01';
 await this._finalizeSceneLoadAndWarmGPUAsync();
 }
 })();
@@ -3702,7 +3702,7 @@ return;
 this.slot.currentHP=Math.max(1,this.combatFSM?.player.hp??this.slot.currentHP);
 const xpCalc=computeBattleVictoryXP({foeLevel:this.currentEncounterSpec?.level??1,battleDurationSec:this.combatFSM?.battleTimeSec??20,overkillHits:this.combatFSM?.metrics.overkillHits??0,maxComboTierReached:this.combatFSM?.comboTracker.maxComboTierReached??0,shieldHPEnd:this.combatFSM?.player.shieldHP??19,maxShieldHP:this.combatFSM?.player.maxShieldHP??19,supersUsed:this.combatFSM?.metrics.supersUsed??0,spellsCast:this.combatFSM?.metrics.magicsUsed??0,xpBonusMultiplier:fsmRewards.xpGearMultiplier??1.0,});
 const dist=distributeBattleXPToLoadout(this.slot,xpCalc.totalXP);
-const baseGoldEarned=computeBattleGoldDrop({foeLevel:this.currentEncounterSpec?.level??1,overkillHits:this.combatFSM?.metrics.overkillHits??0,bloodline:this.slot.bloodline,ngPlusCycle:this.slot.ngPlusCycle,goldPlusBonus:computePlayerTotals(this.slot).enchantments.goldBonus,});
+const baseGoldEarned=computeBattleGoldDrop({foeLevel:this.currentEncounterSpec?.level??1,overkillHits:this.combatFSM?.metrics.overkillHits??0,ebb:this.slot.ebb,ngPlusCycle:this.slot.ngPlusCycle,goldPlusBonus:computePlayerTotals(this.slot).enchantments.goldBonus,});
 const duelReport=this.combatFSM
 ?this.combatFSM.getDuelPerformanceReport({baseGold:baseGoldEarned})
 :computeDuelPerformanceReport({baseGold:baseGoldEarned});
@@ -4014,10 +4014,10 @@ const targetXp=getItemMasteryTargetXP(it,this.slot.ngPlusCycle);
 masteryById[it.id]={xp:rec.masteredCycle===this.slot.ngPlusCycle?targetXp:rec.xp,targetXp,masteredLevel:rec.masteredCycle===this.slot.ngPlusCycle?(this.slot.ngPlusCycle+1):0,};
 }
 const slotsSummary=this.saveSystem.listSlots().map((s)=>({slot:s.slotIndex+1,label:s.exists
-?`Slot ${s.slotIndex + 1} — EBB ${s.bloodline} • LVL ${s.level} (${s.gold.toLocaleString()}G)`
+?`Slot ${s.slotIndex + 1} — EBB ${s.ebb} • LVL ${s.level} (${s.gold.toLocaleString()}G)`
 :`Slot ${s.slotIndex + 1} — Empty`,}));
 const careerStats=this.getCareerStats();
-this.ui.characterStoreUI.update({bloodline:this.slot.bloodline||1,ngPlusCycle:this.slot.ngPlusCycle||0,level:this.slot.level,xpCurrent:this.slot.currentLevelXP,xpNextLevel:xpRequiredForNextLevel(this.slot.level),gold:this.slot.gold,potions:(this.slot.potions?.full||0)+(this.slot.potions?.small||0),playerHP:this.survivorSession?this.survivorSession.persistentHP:this.slot.currentHP,playerMaxHP:totals.maxHP,unspentStatPoints:this.slot.unspentSkillPoints,restatCount:this.slot.restatCount||0,stats:totals.allocatedStats,totalStats:totals.totalStats,equipped:{...this.slot.equipped},ownedIds:[...this.slot.ownedItems],masteryById,catalog,careerStats,activeSlot:this.activeSlotIndex+1,saveSlotsSummary:slotsSummary,musicVolume:this.settings.musicVolume,sfxVolume:this.settings.sfxVolume,dodgeScale:this.settings.dodgeButtonScale,storeZoomMode:this.storeZoomMode,turntablePassthrough:true,});
+this.ui.characterStoreUI.update({ebb:this.slot.ebb||1,ngPlusCycle:this.slot.ngPlusCycle||0,level:this.slot.level,xpCurrent:this.slot.currentLevelXP,xpNextLevel:xpRequiredForNextLevel(this.slot.level),gold:this.slot.gold,potions:(this.slot.potions?.full||0)+(this.slot.potions?.small||0),playerHP:this.survivorSession?this.survivorSession.persistentHP:this.slot.currentHP,playerMaxHP:totals.maxHP,unspentStatPoints:this.slot.unspentSkillPoints,restatCount:this.slot.restatCount||0,stats:totals.allocatedStats,totalStats:totals.totalStats,equipped:{...this.slot.equipped},ownedIds:[...this.slot.ownedItems],masteryById,catalog,careerStats,activeSlot:this.activeSlotIndex+1,saveSlotsSummary:slotsSummary,musicVolume:this.settings.musicVolume,sfxVolume:this.settings.sfxVolume,dodgeScale:this.settings.dodgeButtonScale,storeZoomMode:this.storeZoomMode,turntablePassthrough:true,});
 }
 async startSurvivorMode(){this.mpMatch=null;
 syncSaveSlotState(this.slot);
@@ -4034,7 +4034,7 @@ this.slot.currentNodeId='ARENA_COLISEUM';
 this._syncWeaponTrailElement(null);
 this.renderer.clearScene();
 this.renderer.setZoneByNode('ARENA_COLISEUM');
-this._syncBloodlineAtmosphere('ARENA_COLISEUM');
+this._syncEbbAtmosphere('ARENA_COLISEUM');
 const arenaAsset=await this._safeLoadGLB(CASTLE_NODES.ARENA_COLISEUM.modelPath);
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 await this.spawnEquippedKnight([0,0,1.8],null,[0,0,-2.2]);
@@ -4244,7 +4244,7 @@ this.sceneActors.foe=null;
 this._syncWeaponTrailElement(null);
 this.renderer.clearScene();
 this.renderer.setZoneByNode('ARENA_COLISEUM');
-this._syncBloodlineAtmosphere('ARENA_COLISEUM');
+this._syncEbbAtmosphere('ARENA_COLISEUM');
 const arenaAsset=await this._safeLoadGLB(CASTLE_NODES.ARENA_COLISEUM.modelPath);
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 const foeSpec=getFoeById(foeTierSpec.foeId)||getFoeById('titan_01');
@@ -4313,25 +4313,25 @@ break;
 case 'CREDITS_COMPLETE':{const endingId=payload.endingId;
 if(endingId==='ENDING_TEND'){this.renderer.hologramMode=null;
 this.phase='MODAL';
-const genCard=formatGenerationalCard(this.slot.bloodline||1,this.rng);
-this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD,{yearsLater:genCard.yearsLater,bloodline:this.slot.bloodline,headline:genCard.headline,note:'The ebb sets her back on the Shingle.',});
+const genCard=formatGenerationalCard(this.slot.ebb||1,this.rng);
+this.ui.showScreen(UI_SCREENS.EBB_CARD,{yearsLater:genCard.yearsLater,ebb:this.slot.ebb,headline:genCard.headline,note:'The ebb sets her back on the Shingle.',});
 }else{const canNgPlus=endingId==='ENDING_ROOT'&&Boolean(this.slot.newGamePlusEligible);
 this.phase='MODAL';
 this.ui.showScreen(UI_SCREENS.HOLOGRAM_CONSOLE,{endingId,canStartNgPlus:canNgPlus,consoleScreenX:0.50,consoleScreenY:0.58,});
 }
 break;
 }
-case 'HOLOGRAM_PROCEED_NEXT_BLOODLINE':{this.renderer.hologramMode=null;
+case 'HOLOGRAM_PROCEED_NEXT_EBB':{this.renderer.hologramMode=null;
 if(payload.endingId==='ENDING_ROOT'){continueCurrentCycleAfterArcharin(this.slot,this._getWorldEnchantmentTiers());
 this._persist();
 }
 this.phase='MODAL';
-const genCard=formatGenerationalCard(this.slot.bloodline||1,this.rng);
-this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD,{yearsLater:genCard.yearsLater,bloodline:this.slot.bloodline,headline:genCard.headline,});
+const genCard=formatGenerationalCard(this.slot.ebb||1,this.rng);
+this.ui.showScreen(UI_SCREENS.EBB_CARD,{yearsLater:genCard.yearsLater,ebb:this.slot.ebb,headline:genCard.headline,});
 break;
 }
 case 'START_NEW_GAME_PLUS':{this.renderer.hologramMode=null;
-startBloodlineNewGamePlus(this.slot);
+startEbbNewGamePlus(this.slot);
 for(const it of ALL_ITEMS){const rec=this.slot.itemProgress[it.id];
 rec.owned=Boolean(it.starter);
 rec.xp=0;
@@ -4339,16 +4339,16 @@ rec.xp=0;
 syncSaveSlotState(this.slot);
 this._persist();
 this.phase='MODAL';
-this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD,{yearsLater:20,bloodline:1,note:`NewGame+${this.slot.ngPlusCycle}: Level & Stats Kept — Re-Master Gear (Item^${this.slot.ngPlusCycle + 1})!`,});
+this.ui.showScreen(UI_SCREENS.EBB_CARD,{yearsLater:20,ebb:1,note:`NewGame+${this.slot.ngPlusCycle}: Level & Stats Kept — Re-Master Gear (Item^${this.slot.ngPlusCycle + 1})!`,});
 break;
 }
-case 'BLOODLINE_CARD_COMPLETE':{if(this._transitionLock)break;
-if(this._pendingBloodlineVow){const vowScene=this._pendingBloodlineVow;
-this._pendingBloodlineVow=null;
+case 'EBB_CARD_COMPLETE':{if(this._transitionLock)break;
+if(this._pendingEbbVow){const vowScene=this._pendingEbbVow;
+this._pendingEbbVow=null;
 this._transitionLock=true;
 this._setTransitionLoadingPill(true);
-try{if(this._bloodlineVowStagePromise){await this._bloodlineVowStagePromise;
-this._bloodlineVowStagePromise=null;
+try{if(this._ebbVowStagePromise){await this._ebbVowStagePromise;
+this._ebbVowStagePromise=null;
 }else if(!this.sceneActors.arena||!this.sceneActors.hero){const n1=CASTLE_NODES.NODE_01;
 const eq=this.slot.equipped||STARTER_LOADOUT;
 const vowTotals=computePlayerTotals(this.slot);
@@ -4363,7 +4363,7 @@ this._prewarmedPrologueFoe=null;
 this._prologueThroneObserver=null;
 this.renderer.clearScene();
 this.renderer.setZoneByNode('NODE_01');
-this._syncBloodlineAtmosphere('NODE_01');
+this._syncEbbAtmosphere('NODE_01');
 const pPos=n1.encounter?.playerCombatPos||[0,0,1.8];
 const tPos=n1.encounter?.foeSpawnPos||[0,0,-2.2];
 const arenaAsset=await this._safeLoadGLB(n1.modelPath);
@@ -4373,7 +4373,7 @@ this.currentEncounterSpec=vowEnc;
 if(vowEnc){await this.spawnFoeActor(vowEnc.foeId,tPos,0,pPos);
 }
 await this._spawnNodeWorldProps(n1);
-this._stagedBloodlineVowNode='NODE_01';
+this._stagedEbbVowNode='NODE_01';
 this.renderer.evictUnusedAssets?.();
 }
 }finally{this._transitionLock=false;
@@ -4684,19 +4684,19 @@ if(this.slot.currentNodeId==='NODE_00'){await this.enterNode('NODE_00',{autoEnga
 await this.engageCurrentEncounter({skipIntro:true});
 }
 break;
-case 'PROLOGUE_ENTER_NEGATIVE_BLOODLINE':{const negRes=triggerNegativeBloodlineFromPrologue(this.slot,{landedCounterHitsInTutorial:this._lastPrologueCounterHits||0,selectedRestartCastle:true,});
+case 'PROLOGUE_ENTER_SPRING_TIDE':{const negRes=triggerSpringTideFromPrologue(this.slot,{landedCounterHitsInTutorial:this._lastPrologueCounterHits||0,selectedRestartCastle:true,});
 syncSaveSlotState(this.slot);
 this._notifyAchievements(negRes.unlockedAchievements);
 this._persist();
 await this.enterNode('NODE_01');
 break;
 }
-case 'DEFEAT_NEXT_BLOODLINE':{const deathRes=handlePlayerDeath(this.slot,this._getWorldEnchantmentTiers());
+case 'DEFEAT_NEXT_EBB':{const deathRes=handlePlayerDeath(this.slot,this._getWorldEnchantmentTiers());
 syncSaveSlotState(this.slot);
 this._notifyAchievements(deathRes.unlockedAchievements);
 this._persist();
 this.playCutscene(deathRes.deathCutscene,()=>{this.phase='MODAL';
-this.ui.showScreen(UI_SCREENS.BLOODLINE_CARD,{yearsLater:deathRes.generationalCard.yearsLater,bloodline:deathRes.newBloodline,});
+this.ui.showScreen(UI_SCREENS.EBB_CARD,{yearsLater:deathRes.generationalCard.yearsLater,ebb:deathRes.newEbb,});
 });
 break;
 }
@@ -4757,8 +4757,8 @@ this._loadCareerStatsForSlot(newIdx,this.slot);
 await this.enterTitleScreen({skipSplash:true});
 break;
 }
-case 'RESTART_BLOODLINE_ONE':
-restartBloodlineOne(this.slot,this._getWorldEnchantmentTiers());
+case 'RESTART_EBB_ONE':
+restartEbbOne(this.slot,this._getWorldEnchantmentTiers());
 syncSaveSlotState(this.slot);
 this._persist();
 await this.enterNode('NODE_01');
@@ -5265,9 +5265,9 @@ return;
 if(activeScreen===UI_SCREENS.CUTSCENE||this.phase==='CUTSCENE'){const skipBtn=this._queryVisibleGamepad('.ib-cutscene-ff-btn');
 if(skipBtn)skipBtn.click();
 else this.ui?.emit?.('CUTSCENE_COMPLETE',{});
-}else if(activeScreen===UI_SCREENS.BLOODLINE_CARD){const beginBtn=this._queryVisibleGamepad('[data-begin-bl]');
+}else if(activeScreen===UI_SCREENS.EBB_CARD){const beginBtn=this._queryVisibleGamepad('[data-begin-bl]');
 if(beginBtn)beginBtn.click();
-else this.ui?.emit?.('BLOODLINE_CARD_COMPLETE',{});
+else this.ui?.emit?.('EBB_CARD_COMPLETE',{});
 }else if(activeScreen===UI_SCREENS.VICTORY){const contBtn=this._queryVisibleGamepad('[data-continue]');
 if(contBtn)contBtn.click();
 else this.ui?.emit?.('VICTORY_CONTINUE',{});
@@ -5283,7 +5283,7 @@ if(credBtn)credBtn.click();
 else this.ui?.emit?.('CREDITS_COMPLETE',{endingId:'ENDING_BREAK'});
 }else if(activeScreen===UI_SCREENS.HOLOGRAM_CONSOLE){const holoNode=this._queryVisibleGamepad('.ib-world-node');
 if(holoNode)holoNode.click();
-else this.ui?.emit?.('HOLOGRAM_PROCEED_NEXT_BLOODLINE',{endingId:'ENDING_BREAK'});
+else this.ui?.emit?.('HOLOGRAM_PROCEED_NEXT_EBB',{endingId:'ENDING_BREAK'});
 }else if(activeScreen===UI_SCREENS.ARENA_PVP){const subMode=this.ui?.arenaHUD?.state?.subMode;
 if(subMode==='SURVIVOR_BANNER'){const nextWaveBtn=this._queryVisibleGamepad('[data-surv-next]');
 if(nextWaveBtn)nextWaveBtn.click();
@@ -5797,7 +5797,7 @@ const p95Ms=sorted[Math.min(sorted.length-1,Math.floor(sorted.length*0.95))];
 const maxMs=sorted[sorted.length-1];
 const resTel=this.renderer?.getResourceTelemetry?.()||{};
 const vramBk=resTel.vramBreakdown||this.renderer?.getVramByteBreakdown?.()||null;
-return{ts:Date.now(),phase:this.phase,nodeId:this.slot?.currentNodeId||null,bloodline:this.slot?.bloodline||1,fps:+(1000 / Math.max(1,meanMs)).toFixed(1),p95FrameMs:+p95Ms.toFixed(2),maxFrameMs:+maxMs.toFixed(2),emptySceneFrames:mt.emptySceneFrames||0,lastAssetLoadMs:mt.lastAssetLoadMs||0,isMobileFastPath:Boolean(resTel.isMobileFastPath),portraitGuardActive:Boolean(this._portraitGuardActive),cachedAssets:resTel.cachedAssets??0,evictedAssetCount:resTel.evictedAssetCount??0,webglTextures:resTel.webglTextures??0,webglGeometries:resTel.webglGeometries??0,webglPrograms:resTel.webglPrograms??0,pooledUniqueTextures:resTel.pooledUniqueTextures??vramBk?.pooledUniqueTextures??0,cpuImageBitmapBytes:resTel.cpuImageBitmapBytes??vramBk?.cpuImageBitmapBytes??0,vramBytes:resTel.vramBytes??vramBk?.totalBytes??0,vramMB:resTel.vramMB??vramBk?.totalMB??0,shaderWarmCount:this.renderer?._shaderWarmCount||0,contextLostCount:resTel.contextLostCount??0,contextRestoredCount:resTel.contextRestoredCount??(this._sceneContextRestores||0),onDevicePack:deviceAssetStore.getStatus(),viewport:{w:this._viewportWidth?.()||0,h:this._viewportHeight?.()||0,dpr:globalThis.window?.devicePixelRatio||1,},userAgent:globalThis.navigator?.userAgent||'headless',errors:(mt.errors||[]).slice(-5),};
+return{ts:Date.now(),phase:this.phase,nodeId:this.slot?.currentNodeId||null,ebb:this.slot?.ebb||1,fps:+(1000 / Math.max(1,meanMs)).toFixed(1),p95FrameMs:+p95Ms.toFixed(2),maxFrameMs:+maxMs.toFixed(2),emptySceneFrames:mt.emptySceneFrames||0,lastAssetLoadMs:mt.lastAssetLoadMs||0,isMobileFastPath:Boolean(resTel.isMobileFastPath),portraitGuardActive:Boolean(this._portraitGuardActive),cachedAssets:resTel.cachedAssets??0,evictedAssetCount:resTel.evictedAssetCount??0,webglTextures:resTel.webglTextures??0,webglGeometries:resTel.webglGeometries??0,webglPrograms:resTel.webglPrograms??0,pooledUniqueTextures:resTel.pooledUniqueTextures??vramBk?.pooledUniqueTextures??0,cpuImageBitmapBytes:resTel.cpuImageBitmapBytes??vramBk?.cpuImageBitmapBytes??0,vramBytes:resTel.vramBytes??vramBk?.totalBytes??0,vramMB:resTel.vramMB??vramBk?.totalMB??0,shaderWarmCount:this.renderer?._shaderWarmCount||0,contextLostCount:resTel.contextLostCount??0,contextRestoredCount:resTel.contextRestoredCount??(this._sceneContextRestores||0),onDevicePack:deviceAssetStore.getStatus(),viewport:{w:this._viewportWidth?.()||0,h:this._viewportHeight?.()||0,dpr:globalThis.window?.devicePixelRatio||1,},userAgent:globalThis.navigator?.userAgent||'headless',errors:(mt.errors||[]).slice(-5),};
 }
 _stepMobileTelemetry(dt){const mt=this._mobileTelemetry;
 if(!mt)return;

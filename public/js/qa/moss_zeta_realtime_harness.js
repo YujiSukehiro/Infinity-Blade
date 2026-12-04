@@ -403,11 +403,11 @@ export class MossZetaRealtimeHarness {
     } else if (
       obs.activeScreen === UI_SCREENS.VICTORY ||
       obs.activeScreen === UI_SCREENS.DEFEAT ||
-      obs.activeScreen === UI_SCREENS.BLOODLINE_CARD ||
+      obs.activeScreen === UI_SCREENS.EBB_CARD ||
       obs.activeScreen === UI_SCREENS.CREDITS ||
       obs.activeScreen === UI_SCREENS.HOLOGRAM_CONSOLE
     ) {
-      goal = 'MODAL_ADVANCE_BLOODLINE';
+      goal = 'MODAL_ADVANCE_EBB';
       instruction = 'Confirm post-duel modal transition';
     } else if (obs.phase === 'STORE' || obs.activeScreen === UI_SCREENS.CHARACTER_STORE) {
       goal = 'STORE_EQUIP_ALLOCATE_AND_RETURN';
@@ -582,7 +582,7 @@ export class MossZetaRealtimeHarness {
         this._findButtonByText('SOLO CAMPAIGN') || this._findButtonByText('CONTINUE EBB')
       ),
       hasCutsceneSkip: Boolean(this._q('.ib-cutscene-ff-btn')),
-      hasBloodlineBegin: Boolean(this._q('[data-begin-bl]')),
+      hasEbbBegin: Boolean(this._q('[data-begin-bl]')),
       hasVictoryContinue: Boolean(this._q('[data-continue]')),
       hasDefeatRetry: Boolean(
         this._findButtonByText('RESTART BATTLE') || this._findButtonByText('SAVE & NEXT EBB')
@@ -742,11 +742,11 @@ export class MossZetaRealtimeHarness {
         payload: { selector: '[data-continue]' },
       };
     }
-    if (obs.activeScreen === UI_SCREENS.BLOODLINE_CARD && obs.hasBloodlineBegin) {
+    if (obs.activeScreen === UI_SCREENS.EBB_CARD && obs.hasEbbBegin) {
       return {
         kind: 'TAP_SELECTOR',
         category: 'UI',
-        label: 'ENTER_BLOODLINE',
+        label: 'ENTER_EBB',
         payload: { selector: '[data-begin-bl]' },
       };
     }

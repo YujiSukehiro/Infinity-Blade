@@ -1525,7 +1525,7 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
     # Beat 2 (`vow_3` = 108f = 4.5000s, `37520119` 2.90..7.40s = 1.000x):
     #   Isolated rising Renn in identical closed-visor helm before the Garrow Stack on `plate_lantimor_bridge`!
     s_vow_3 = render_isolated_actor_on_shared_plate(
-        label="vow_3_hero_bloodline_vow_vfx",
+        label="vow_3_hero_ebb_vow_vfx",
         fg_clip_path=VEO_DIR / "Knight_vowing_revenge_before_for__37520119.mp4",
         fg_start_sec=2.90,
         fg_end_sec=7.40,
@@ -1589,8 +1589,8 @@ def build_all_uniform_layered_cutscenes() -> dict[str, Any]:
         crf=18,
         maxrate_kbps=1120,
     )
-    manifest["standaloneVfxClips"]["vow_3_hero_bloodline_vow_vfx"] = _save_standalone_vfx_clip(
-        "vow_3_hero_bloodline_vow_vfx", s_vow_3, "river_bridge", SLICED_VO_DIR / "vow_3.wav"
+    manifest["standaloneVfxClips"]["vow_3_hero_ebb_vow_vfx"] = _save_standalone_vfx_clip(
+        "vow_3_hero_ebb_vow_vfx", s_vow_3, "river_bridge", SLICED_VO_DIR / "vow_3.wav"
     )
     manifest["scenes"]["SCENE_02_FIRST_EBB"] = {
         "beatDurationsSec": vow_beat_durs,
@@ -1665,7 +1665,7 @@ V49_SCENES: dict[str, dict[str, Any]] = {
             dict(label="vow_2_hero_kneels_on_bridge", kind="iso", clip="37520119", src=(0, 50), n=54, plate="lantimor_bridge",
                  profile="hero", backdrop="lit_scene", scale=0.98, offset=(-0.02, 0.02), roi=(0.40, 0.04, 0.95, 1.00),
                  anchor=(0.68, 0.58), emissive=0.0, refl=0.19, shadow=0.68, zoom=(1.060, 1.092)),
-            dict(label="vow_3_hero_bloodline_vow_vfx", kind="iso", clip="37520119", src=(51, 150), n=108, plate="lantimor_bridge",
+            dict(label="vow_3_hero_ebb_vow_vfx", kind="iso", clip="37520119", src=(51, 150), n=108, plate="lantimor_bridge",
                  profile="hero", backdrop="lit_scene", scale=1.04, offset=(0.00, 0.01), roi=(0.28, 0.00, 0.99, 1.00),
                  anchor=(0.66, 0.50), emissive=0.0, refl=0.12, shadow=0.55, zoom=(1.130, 1.175)),
         ],

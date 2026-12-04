@@ -197,7 +197,7 @@ export const UI_SCREENS = Object.freeze({
  CHARACTER_STORE: "CHARACTER_STORE",
  VICTORY: "VICTORY",
  DEFEAT: "DEFEAT",
- BLOODLINE_CARD: "BLOODLINE_CARD",
+ EBB_CARD: "EBB_CARD",
  LENS_CHOICE: "LENS_CHOICE",
  HOLOGRAM_CONSOLE: "HOLOGRAM_CONSOLE",
  CREDITS: "CREDITS",
@@ -267,7 +267,7 @@ export const ALL_14_SCREEN_LAYOUT_IDS = Object.freeze([
  "09_STORE_OPTIONS",
  "10_VICTORY",
  "11_DEFEAT",
- "12_BLOODLINE_CARD",
+ "12_EBB_CARD",
  "13_THRONE_AND_HOLOGRAM",
  "14_ARENA_PVP_AND_CREDITS",
 ]);
@@ -1035,7 +1035,7 @@ export class UIManager {
     const summaries = this.saveSystem.listSlots().map((sl) => ({
      slot: sl.slotIndex + 1,
      label: sl.exists
-      ? `Slot ${sl.slotIndex + 1} — EBB ${sl.bloodline} • LVL ${sl.level}`
+      ? `Slot ${sl.slotIndex + 1} — EBB ${sl.ebb} • LVL ${sl.level}`
       : `Slot ${sl.slotIndex + 1} — Empty`,
     }));
     this.characterStoreUI?.update?.({ saveSlotsSummary: summaries });
@@ -1125,8 +1125,8 @@ export class UIManager {
    case UI_SCREENS.DEFEAT:
     this.modals.showDefeat(options);
     break;
-   case UI_SCREENS.BLOODLINE_CARD:
-    this.modals.showBloodlineTransition(options);
+   case UI_SCREENS.EBB_CARD:
+    this.modals.showEbbTransition(options);
     break;
    case UI_SCREENS.LENS_CHOICE:
     this.combatHUD.show(); // Keep Lantern duel context visible behind diegetic 3D circles
@@ -1322,7 +1322,7 @@ export class UIManager {
    resolvedSlots = this.saveSystem.listSlots().map((sl) => ({
     slot: sl.slotIndex + 1,
     label: sl.exists
-     ? `Slot ${sl.slotIndex + 1} — EBB ${sl.bloodline} • LVL ${sl.level}`
+     ? `Slot ${sl.slotIndex + 1} — EBB ${sl.ebb} • LVL ${sl.level}`
      : `Slot ${sl.slotIndex + 1} — Empty`,
    }));
   }
@@ -1660,7 +1660,7 @@ export function auditScreenViewportCell(
     hasMagicRing: true,
     superPct: 100,
     magicPct: 100,
-    bloodline: 1,
+    ebb: 1,
    });
    ui.combatHUD.showCallout("HUGE HIT!", "cyan");
    ui.combatHUD.showCallout("RIPOSTE! (1.35x)", "riposte");
@@ -1880,13 +1880,13 @@ export function auditScreenViewportCell(
    namedBoxes = [
     ["defeatHeadline", rectBox(mL + 16, mT + 18, mW - 32, 96)],
     ["restartBattleBtn", rectBox(mL + 16, mT + mH - btnH - 14, btnW, btnH)],
-    ["nextBloodlineBtn", rectBox(mL + mW - 16 - btnW, mT + mH - btnH - 14, btnW, btnH)],
+    ["nextEbbBtn", rectBox(mL + mW - 16 - btnW, mT + mH - btnH - 14, btnW, btnH)],
    ];
    interactiveIndices = [1, 2];
    break;
   }
-  case "12_BLOODLINE_CARD": {
-   ui.showScreen(UI_SCREENS.BLOODLINE_CARD, { yearsLater: 20, bloodline: 2, autoMusic: false });
+  case "12_EBB_CARD": {
+   ui.showScreen(UI_SCREENS.EBB_CARD, { yearsLater: 20, ebb: 2, autoMusic: false });
    mountedNodeCount = ui.modals.el.querySelectorAll("[data-begin-bl]").length;
    const cx = W * 0.5;
    const cy = H * 0.5;

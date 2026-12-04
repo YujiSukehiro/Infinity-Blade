@@ -3,7 +3,7 @@
 Cycle 26 Generational Ebb Sky & Exterior Atmosphere `2 × 2` (`4`-Cell) PBR Showcase Sheet
 (`tools/qa/render_bloodline_4atmospheres_sheet.py`)
 
-Renders `build/previews/iter26_bloodline_4atmospheres_sheet.png` (`2048 × 1208` `2 × 2` widescreen `16:9` @ `2x SSAA`)
+Renders `build/previews/iter26_ebb_4atmospheres_sheet.png` (`2048 × 1208` `2 × 2` widescreen `16:9` @ `2x SSAA`)
 and `build/audits/iter_26_bloodline_4atmospheres_report.json` across all 4 canonical Ebbsworn generational moods:
   1. Cell 1 (`Ebb 1` — Golden Storm, `NODE_05` Long Bridge): Warm amber horizon sun breaks, slate storm clouds & wet stone puddles
   2. Cell 2 (`Ebb 2` — Crimson Dusk, `NODE_02` Drawbridge): Deep scarlet-crimson sunset horizon, warm ember rim & crimson puddle reflections
@@ -48,7 +48,7 @@ from render_scene_composite import (
     transform_drawcalls,
 )
 
-OUT_PREVIEW = WORKSPACE / "build" / "previews" / "iter26_bloodline_4atmospheres_sheet.png"
+OUT_PREVIEW = WORKSPACE / "build" / "previews" / "iter26_ebb_4atmospheres_sheet.png"
 OUT_REPORT = WORKSPACE / "build" / "audits" / "iter_26_bloodline_4atmospheres_report.json"
 ARTIFACT_DIR = Path("/Users/connor/.gemini/antigravity/brain/5202dda1-c474-4f6d-a02c-e6abc8c3767f")
 
@@ -89,7 +89,7 @@ def load_ui_font(size: int, bold: bool = False):
 
 
 @njit(cache=True)
-def rasterize_bloodline_drawcall(
+def rasterize_ebb_drawcall(
     fb_hdr: np.ndarray,
     zbuf: np.ndarray,
     v_cam: np.ndarray,
@@ -459,7 +459,7 @@ PANEL_SPECS = [
     {
         "cellIndex": 1,
         "id": "BL1_GOLDEN_STORM",
-        "bloodline": 1,
+        "ebb": 1,
         "presetId": "GOLDEN_STORM_BREAK",
         "mode": "GOLDEN_STORM",
         "title": "01 • EBB 1 — GOLDEN STORM (NODE_05 LONG BRIDGE)",
@@ -504,7 +504,7 @@ PANEL_SPECS = [
     {
         "cellIndex": 2,
         "id": "BL2_CRIMSON_DUSK",
-        "bloodline": 2,
+        "ebb": 2,
         "presetId": "CRIMSON_DUSK",
         "mode": "CRIMSON_DUSK",
         "title": "02 • EBB 2 — CRIMSON DUSK (NODE_02 DRAWBRIDGE)",
@@ -548,7 +548,7 @@ PANEL_SPECS = [
     {
         "cellIndex": 3,
         "id": "BL3_SILVER_MOONLIGHT",
-        "bloodline": 3,
+        "ebb": 3,
         "presetId": "SILVER_MOONLIGHT_TEMPEST",
         "mode": "SILVER_MOONLIGHT",
         "title": "03 • EBB 3+ — SILVER MOONLIGHT (NODE_05 LONG BRIDGE)",
@@ -592,7 +592,7 @@ PANEL_SPECS = [
     {
         "cellIndex": 4,
         "id": "BL_NEG_BLOOD_ECLIPSE",
-        "bloodline": -1,
+        "ebb": -1,
         "presetId": "BLOOD_ECLIPSE",
         "mode": "BLOOD_ECLIPSE",
         "title": "04 • SPRING TIDE (-1..-10) — BLOOD-ECLIPSE SOLAR CORONA",
@@ -714,7 +714,7 @@ def render_atmosphere_cell(
             m = dc["mat"]
             em_fac = m["emissive_factor"]
             em_tex = solid_zero if np.all(em_fac == 0.0) else m["emissive_tex"]
-            rasterize_bloodline_drawcall(
+            rasterize_ebb_drawcall(
                 fb_hdr,
                 zbuf,
                 v_cam,
@@ -804,7 +804,7 @@ def render_atmosphere_cell(
     cell_report = {
         "cellIndex": spec["cellIndex"],
         "id": spec["id"],
-        "bloodline": spec["bloodline"],
+        "ebb": spec["ebb"],
         "presetId": spec["presetId"],
         "nodeId": spec["node_id"],
         "ambientReadability": spec["ambient_readability"],
@@ -867,7 +867,7 @@ def main() -> None:
         rep["renderSec"] = round(time.perf_counter() - c_t0, 2)
         cell_reports.append(rep)
         print(
-            f"[bloodline_4atmo] ({idx + 1}/4) {rep['id']:<24} | L*={rep['labLMean']:5.1f} a*={rep['labAMean']:+6.2f} b*={rep['labBMean']:+6.2f} | clip={rep['surfaceHighlightClipPct']:.4f}% | {rep['renderSec']:.2f}s"
+            f"[ebb_4atmo] ({idx + 1}/4) {rep['id']:<24} | L*={rep['labLMean']:5.1f} a*={rep['labAMean']:+6.2f} b*={rep['labBMean']:+6.2f} | clip={rep['surfaceHighlightClipPct']:.4f}% | {rep['renderSec']:.2f}s"
         )
 
     pairwise = []
@@ -933,7 +933,7 @@ def main() -> None:
     }
     OUT_REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(
-        f"[bloodline_4atmo] DONE -> {OUT_PREVIEW.name} ({sheet_w}x{sheet_h}) in {elapsed:.2f}s | minPairwiseLab={min_lab_dist:.2f} (>=14.0) | maxClip={max_surf_clip:.4f}% (<=1.2%)"
+        f"[ebb_4atmo] DONE -> {OUT_PREVIEW.name} ({sheet_w}x{sheet_h}) in {elapsed:.2f}s | minPairwiseLab={min_lab_dist:.2f} (>=14.0) | maxClip={max_surf_clip:.4f}% (<=1.2%)"
     )
 
 

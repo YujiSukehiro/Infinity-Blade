@@ -1216,16 +1216,16 @@ export class EnemyAIController {
   constructor(foeOrId, options = {}) {
     this.foe = typeof foeOrId === 'string' ? getFoeById(foeOrId) : foeOrId;
     this.rig = RIG_CLASSES[this.foe.rigClass];
-    this.bloodline = options.bloodline ?? 1;
+    this.ebb = options.ebb ?? 1;
     this.ngPlusCycle = options.ngPlusCycle ?? 0;
     this.godKingKills = options.godKingKills ?? 0;
     this.isPrologueTutorial = Boolean(options.isPrologueTutorial);
     this.seed = options.seed ?? 1;
-    this.rng = createSeededRng(hashStringSeed(`ai:${this.foe.id}:${this.bloodline}:${this.seed}`));
+    this.rng = createSeededRng(hashStringSeed(`ai:${this.foe.id}:${this.ebb}:${this.seed}`));
 
     this.stats = options.precomputedStats ?? computeEnemyStats(this.foe, {
       level: options.level ?? null,
-      bloodline: this.bloodline,
+      ebb: this.ebb,
       encounterIndex: options.encounterIndex ?? 1,
       godKingKills: this.godKingKills,
       ngPlusCycle: this.ngPlusCycle,
@@ -1280,9 +1280,9 @@ export class EnemyAIController {
   }
 
   getEffectiveSpeedScalar() {
-    const blEff = this.bloodline < 0 ? Math.abs(this.bloodline) + 6 : Math.max(1, this.bloodline);
-    const bloodlineScalar = Math.min(1.42, 1.00 + 0.035 * (blEff - 1));
-    let speed = this.stats.speedScalar * bloodlineScalar;
+    const blEff = this.ebb < 0 ? Math.abs(this.ebb) + 6 : Math.max(1, this.ebb);
+    const ebbScalar = Math.min(1.42, 1.00 + 0.035 * (blEff - 1));
+    let speed = this.stats.speedScalar * ebbScalar;
 
     if (this.raidriarPhase === 2) {
       speed *= 1.20;
@@ -1758,7 +1758,7 @@ export class EnemyAIController {
   resolvePlayerBlock({
     playerShieldHp = 19,
     shieldResistances = [],
-    bloodlineIndex = 1,
+    ebbIndex = 1,
     hasBluntShieldMod = false,
   } = {}) {
     const swingSpec = this.getCurrentSwing();
@@ -1788,7 +1788,7 @@ export class EnemyAIController {
       };
     }
 
-    const blBonus = Math.floor(Math.max(0, bloodlineIndex) / 4);
+    const blBonus = Math.floor(Math.max(0, ebbIndex) / 4);
     const divisor = hasBluntShieldMod && swingSpec.baseSwingShieldDrain >= 2 ? 2 : 1;
     const shieldDrain = Math.max(1, Math.floor((swingSpec.baseSwingShieldDrain + blBonus) / divisor));
 

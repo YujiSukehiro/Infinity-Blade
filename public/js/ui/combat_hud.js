@@ -427,7 +427,7 @@ clashMeter: null,
 clashBalance: null,
 runeCanvasActive: false,
 runeRemainingPct: 1.0,
-bloodline: 1,
+ebb: 1,
 inputMode: "TOUCH",
 coachingHintsEnabled: true,
 activeCoachingSkill: null,
@@ -1166,7 +1166,7 @@ if (this.nodes.badgeMagic) this.nodes.badgeMagic.textContent = map.magic;
 }
 isCoachingSkillEligible(skillKey) {
 if (!this.state.coachingHintsEnabled) return false;
-if (Number(this.state.bloodline ?? 1) !== 1) return false;
+if (Number(this.state.ebb ?? 1) !== 1) return false;
 const norm = String(skillKey || "").trim().toUpperCase();
 if (!TUTORIAL_COACHING_PROMPTS_BY_MODE.TOUCH[norm]) return false;
 const demos = Number(this.state.coachingDemonstrations?.[norm] || 0);
@@ -1194,7 +1194,7 @@ this._renderCoachingPrompt();
 return this.isCoachingSkillEligible(this.state.activeCoachingSkill);
 }
 _resolveCurrentCoachingSkill() {
-if (!this.state.coachingHintsEnabled || Number(this.state.bloodline ?? 1) !== 1) {
+if (!this.state.coachingHintsEnabled || Number(this.state.ebb ?? 1) !== 1) {
 return null;
 }
 if (this.state.activeCoachingSkill && this.isCoachingSkillEligible(this.state.activeCoachingSkill)) {

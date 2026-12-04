@@ -326,7 +326,7 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
   const metaText = collectDOMText(game.ui.combatHUD.nodes.foeMeta);
   assert.match(metaText, /THE SHINGLE REEVE — BOARDING MASTER LVL 20/);
 
-  // Land 2 counter-hits -> SCENE_01B_BOARDING -> BLOODLINE_CARD -> SCENE_02 -> NODE_01!
+  // Land 2 counter-hits -> SCENE_01B_BOARDING -> EBB_CARD -> SCENE_02 -> NODE_01!
   game.combatFSM._enterBreakWindow('PARRY_BREAK', 3.0, 5);
   game.combatFSM.handleIntent({ type: 'SLASH_SWIPE', dir: DIR.L, vector: DIR_VECTORS[DIR.L] });
   game.combatFSM.slashBuffer.reset();
@@ -339,17 +339,17 @@ test("1. Prologue NODE_00 Spawns Strictly 1 Wrecker (the Shingle Reeve), Elimina
   game.ui.emit('CUTSCENE_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(game.phase, 'MODAL');
-  assert.equal(game.ui.activeScreen, UI_SCREENS.BLOODLINE_CARD);
+  assert.equal(game.ui.activeScreen, UI_SCREENS.EBB_CARD);
 
-  if (game._bloodlineVowStagePromise) {
-    await game._bloodlineVowStagePromise;
+  if (game._ebbVowStagePromise) {
+    await game._ebbVowStagePromise;
   }
   const stagedHero = game.sceneActors.hero;
   const stagedFoe = game.sceneActors.foe;
   const stagedArena = game.sceneActors.arena;
-  assert.ok(stagedHero && stagedFoe && stagedArena, 'NODE_01 actors must be pre-staged during BLOODLINE_CARD');
+  assert.ok(stagedHero && stagedFoe && stagedArena, 'NODE_01 actors must be pre-staged during EBB_CARD');
 
-  game.ui.emit('BLOODLINE_CARD_COMPLETE', {});
+  game.ui.emit('EBB_CARD_COMPLETE', {});
   await new Promise((r) => setTimeout(r, 25));
   assert.equal(game.phase, 'CUTSCENE');
 

@@ -151,7 +151,7 @@ foeId = null,
 rigClass = null,
 isMiniboss = false,
 } = {}) {
-if (screen === "TITLE" || screen === "BLOODLINE_CARD") return "track_02";
+if (screen === "TITLE" || screen === "EBB_CARD") return "track_02";
 if (screen === "PROLOGUE_VOW") return "track_01";
 if (screen === "CREDITS") return "track_11";
 if (screen === "COMBAT" || screen === "ARENA_PVP") {

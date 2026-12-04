@@ -270,7 +270,7 @@ test("2. All 3 multi-layer cutscenes obey shared plate lock, [0.78x..1.15x] conf
     "plate_lantimor_bridge"
   );
   assert.equal(vowPlates.vow_2_hero_kneels_on_bridge, "plate_lantimor_bridge");
-  assert.equal(vowPlates.vow_3_hero_bloodline_vow_vfx, "plate_lantimor_bridge");
+  assert.equal(vowPlates.vow_3_hero_ebb_vow_vfx, "plate_lantimor_bridge");
 
   // Verify every beat (including J-cut lead-ins & L-cut clause_b across Beat 3 -> Beat 4)
   // has >= +0.35s tail margin over its lossless Google AI Studio voice stem(s)!
@@ -317,7 +317,7 @@ test("3. CutscenePlayer & CutsceneDirector sync 1:1 with exact 5-beat / 4-beat /
     );
 
     const sched = compileCinemaVideoBeatSchedule(sid);
-    const uiComp = compileCutsceneForUI(CUTSCENES[sid], { yearsLater: 20, bloodline: 1 });
+    const uiComp = compileCutsceneForUI(CUTSCENES[sid], { yearsLater: 20, ebb: 1 });
     assert.equal(sched.beats.length, VEO_CINEMA_BEAT_DURATIONS[sid].length);
     assert.equal(uiComp.lines.length, VEO_CINEMA_BEAT_DURATIONS[sid].length);
 

@@ -40,7 +40,7 @@ function makeUnlock(rule) {
       purchasableInStore: true,
       minNgPlus: 0,
       bossId: null,
-      requiresNegativeBloodline10: false,
+      requiresSpringTide10: false,
       description: rule === 'starter'
         ? 'Equipped by default at Ebb 1 start; also purchasable in Store if sold.'
         : 'Available in the standard Store.',
@@ -51,7 +51,7 @@ function makeUnlock(rule) {
     purchasableInStore: rule.purchasableInStore ?? true,
     minNgPlus: rule.minNgPlus ?? 0,
     bossId: rule.bossId ?? null,
-    requiresNegativeBloodline10: Boolean(rule.requiresNegativeBloodline10),
+    requiresSpringTide10: Boolean(rule.requiresSpringTide10),
     description: rule.description,
   };
 }
@@ -330,7 +330,7 @@ const RAW_WEAPONS = [
     { bladeProfile: 'scifi_ceramic_panel', length: 1.12, width: 0.088, splitCore: true, guardStyle: 'angular_mech_handguard', primaryHex: '#F5F7FA', secondaryHex: '#546E7A', trimHex: '#00E5FF', roughness: 0.18, emissiveHex: '#FF1744', emissiveIntensity: 2.5 },
     'Fathom Nine\'s bell clapper. Every stroke takes something away.'],
   [54, 'Drowned Clapper', 'v1.2', 2495000, 199, ['dark', 301], null, null, 100000,
-    { type: 'negative_bloodline_10', requiresNegativeBloodline10: true, purchasableInStore: true, description: 'Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10.' },
+    { type: 'spring_tide_10', requiresSpringTide10: true, purchasableInStore: true, description: 'Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10.' },
     'blade_heavy',
     { bladeProfile: 'scifi_ceramic_panel', length: 1.12, width: 0.088, splitCore: true, guardStyle: 'angular_mech_handguard', primaryHex: '#181A1F', secondaryHex: '#2C2F38', trimHex: '#FF1744', roughness: 0.20, emissiveHex: '#AA00FF', emissiveIntensity: 2.8 },
     'The same clapper after a season on the seabed, crusted and faintly lit. Nothing on the Stack hits harder.'],
@@ -477,7 +477,7 @@ const RAW_SHIELDS = [
     { shieldShape: 'scifi_riot_panel', width: 0.68, height: 0.94, cutoutCount: 4, reliefMotif: 'reactive_armor_chevrons', primaryHex: '#F5F7FA', secondaryHex: '#546E7A', trimHex: '#00E5FF', roughness: 0.18, emissiveHex: '#00E5FF', emissiveIntensity: 1.7 },
     'The third porthole of Fathom Nine\'s helmet. The strongest shield on the Stack.'],
   [29, 'Drowned Porthole', 'v1.2', 1450600, 25, 25, [], null, 25000,
-    { type: 'negative_bloodline_10', requiresNegativeBloodline10: true, purchasableInStore: true, description: 'Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10.' },
+    { type: 'spring_tide_10', requiresSpringTide10: true, purchasableInStore: true, description: 'Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10.' },
     { shieldShape: 'scifi_riot_panel', width: 0.68, height: 0.94, cutoutCount: 4, reliefMotif: 'reactive_armor_chevrons', primaryHex: '#181A1F', secondaryHex: '#2C2F38', trimHex: '#FF1744', roughness: 0.20, emissiveHex: '#FF1744', emissiveIntensity: 1.9 },
     'The same porthole after a season on the seabed, crusted and faintly lit.'],
 ];
@@ -640,7 +640,7 @@ const RAW_HELMETS = [
     { helmArchetype: 'scifi_exo_helm', visorStyle: 'sealed_hud_optics', faceless: true, primaryHex: '#F5F7FA', secondaryHex: '#455A64', trimHex: '#00E5FF', roughness: 0.16, emissiveHex: '#00E5FF', emissiveIntensity: 1.85 },
     'Fathom Nine\'s riveted copper helmet: three portholes, one lit.'],
   [31, 'Drowned Dome', 'v1.2', 1075000, { attack: 25 }, ['lifeDrop', 2], 75000,
-    { type: 'negative_bloodline_10', requiresNegativeBloodline10: true, purchasableInStore: true, description: 'Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10.' },
+    { type: 'spring_tide_10', requiresSpringTide10: true, purchasableInStore: true, description: 'Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10.' },
     { helmArchetype: 'scifi_exo_helm', visorStyle: 'sealed_hud_optics', faceless: true, primaryHex: '#181A1F', secondaryHex: '#2C2F38', trimHex: '#FF1744', roughness: 0.18, emissiveHex: '#FF1744', emissiveIntensity: 2.1 },
     'The same dome after a season on the seabed, crusted and faintly lit.'],
 ];
@@ -722,7 +722,7 @@ const RAW_ARMORS = [
     { armorArchetype: 'scifi_exoskeleton', plateDensity: 0.96, pauldronStyle: 'hydraulic_mech_servos', chestMotif: 'reactor_ceramic_rig', clothTabard: false, primaryHex: '#F5F7FA', secondaryHex: '#455A64', trimHex: '#00E5FF', roughness: 0.16, emissiveHex: '#00E5FF', emissiveIntensity: 1.85 },
     'The clockwork diving dress itself: riveted copper, lead soles, bellows on the back. Nothing protects better.'],
   [9, 'Drowned Fathom Dress', 'v1.2', 1350600, 50, 50, ['xpGain', 3], 150000,
-    { type: 'negative_bloodline_10', requiresNegativeBloodline10: true, purchasableInStore: true, description: 'Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10.' },
+    { type: 'spring_tide_10', requiresSpringTide10: true, purchasableInStore: true, description: 'Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10.' },
     { armorArchetype: 'scifi_exoskeleton', plateDensity: 0.96, pauldronStyle: 'hydraulic_mech_servos', chestMotif: 'reactor_ceramic_rig', clothTabard: false, primaryHex: '#181A1F', secondaryHex: '#2C2F38', trimHex: '#FF1744', roughness: 0.18, emissiveHex: '#FF1744', emissiveIntensity: 2.1 },
     'The same dress after a season on the seabed. It hits back.'],
 ];
@@ -848,7 +848,7 @@ const RAW_RINGS = [
     { bandProfile: 'razor_spiked_iron', bezelStyle: 'thorn_cluster', gemCount: 3, primaryHex: '#2D2936', secondaryHex: '#6A1B9A', gemHex: '#D500F9', emissiveIntensity: 2.4 },
     'A spiked iron ring crackling with Slack, Corposant and Fathom.'],
   [23, 'Drowned Hitch', 'v1.2', 1500000, 0, { attack: 50, shield: 5 }, [], null, 75000,
-    { type: 'negative_bloodline_10', requiresNegativeBloodline10: true, purchasableInStore: true, description: 'Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10.' },
+    { type: 'spring_tide_10', requiresSpringTide10: true, purchasableInStore: true, description: 'Loaned during Spring Tides (-1 to -10); permanently unlocked in Store after reaching Spring Tide -10.' },
     { bandProfile: 'stealth_carbon_mech', bezelStyle: 'crimson_power_cells', gemCount: 0, primaryHex: '#181A1F', secondaryHex: '#2C2F38', gemHex: '#FF1744', emissiveHex: '#FF1744', emissiveIntensity: 1.9 },
     'The Bellman\'s hitch after a season on the seabed. No signals; it lends the bosun\'s arm instead.'],
 ];
@@ -974,12 +974,12 @@ export function isItemUnlockedInStore(itemOrId, unlockState = {}) {
         (unlockState?.godKingKills ?? 0) > 0
     );
   }
-  if (rule.requiresNegativeBloodline10) {
+  if (rule.requiresSpringTide10) {
     return Boolean(
-      unlockState?.reachedNegativeBloodline10 ||
-        uf.reachedNegativeBloodline10 ||
+      unlockState?.reachedSpringTide10 ||
+        uf.reachedSpringTide10 ||
         unlockState?.darkMechUnlocked ||
-        (typeof unlockState?.bloodline === 'number' && unlockState.bloodline <= -10)
+        (typeof unlockState?.ebb === 'number' && unlockState.ebb <= -10)
     );
   }
   if (rule.bossId === 'titan_28' && !unlockState?.defeatedZeroMech && !uf.defeatedZeroMech && ngPlus < 1) {
