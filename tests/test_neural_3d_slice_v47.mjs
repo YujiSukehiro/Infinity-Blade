@@ -74,7 +74,8 @@ test('2. All 8 Rebuilt Hero Blades, Shields & Helms Carry Full Raycast-Baked PBR
   const gearSpecs = [
     { rel: 'assets/models/equipment/wpn_43.glb', minTris: 8000, maxTris: 26000, emissive: true, minY: [-0.28, -0.18], maxY: [1.20, 1.34] },
     { rel: 'assets/models/equipment/wpn_22.glb', minTris: 6000, maxTris: 22000, emissive: false, minY: [-0.29, -0.19], maxY: [1.05, 1.18] },
-    { rel: 'assets/models/equipment/wpn_01.glb', minTris: 6000, maxTris: 22000, emissive: false, minY: [-0.29, -0.19], maxY: [0.98, 1.10] },
+    // wpn_01 is no longer the plate-baked 1.05 m sword: it is the parametric Ship's Cutlass sized to Odalie Renn's animated
+    // weapon (tests/test_cast_install.mjs pins its reach)
     { rel: 'assets/models/equipment/shd_01.glb', minTris: 6000, maxTris: 24000, emissive: false, minZ: [-0.06, -0.02], maxZ: [0.08, 0.16] },
     { rel: 'assets/models/equipment/shd_12.glb', minTris: 6000, maxTris: 24000, emissive: true, minZ: [-0.06, -0.02], maxZ: [0.07, 0.15] },
     { rel: 'assets/models/equipment/shd_18.glb', minTris: 6000, maxTris: 24000, emissive: false, minZ: [-0.06, -0.02], maxZ: [0.08, 0.16] },

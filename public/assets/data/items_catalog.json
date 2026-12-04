@@ -90,7 +90,14 @@
         "emissiveIntensity": 0,
         "trailType": "physical",
         "trailHex": "#FF5A1F",
-        "particleEffect": "none"
+        "particleEffect": "none",
+        "meshShape": {
+          "bladeProfile": "ship_cutlass",
+          "length": 0.64,
+          "width": 0.054,
+          "curvature": 0.22,
+          "guardStyle": "hooked_knuckle"
+        }
       }
     },
     {

@@ -1887,6 +1887,9 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
         return build_kraken_dynamo_club(item)
 
     rec = item["visualRecipe"]
+    if rec.get("meshShape"):
+        # model-only geometry (e.g. wpn_01: a cutlass sized to the hero's animated weapon); combat class reads the rest
+        rec = {**rec, **rec["meshShape"]}
     pal = rec["metalPalette"]
     archetype = rec["weaponArchetype"]
     profile = rec["bladeProfile"]
@@ -2653,12 +2656,21 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build all 54 Ebbsworn weapons + 3 Giant backup weapons (.glb & .webp)")
     parser.add_argument("--icons", action="store_true", help="Render 256x256 RGBA .webp shop icons for all 54 weapons")
     parser.add_argument("--preview-tag", default=None, help="Render hero turnaround sheets (e.g. v1, v2) to build/previews/")
+    parser.add_argument("--only", action="append", default=[], help="rebuild only these weapon ids (e.g. --only wpn_01); skips the giant backups and icons")
     args = parser.parse_args()
 
     t0 = time.perf_counter()
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     weapons = catalog["weapons"]
     assert len(weapons) == 54, f"Expected 54 weapons, got {len(weapons)}"
+    if args.only:
+        EQUIP_OUT_DIR.mkdir(parents=True, exist_ok=True)
+        for item in weapons:
+            if item["id"] in args.only:
+                # a parametric build (the --only path never runs the neural plate rebuild of forge_hero_gear.BLADE_SPECS)
+                tris = build_parametric_weapon(item).export_glb(EQUIP_OUT_DIR / f"{item['id']}.glb")
+                print(f"[build_weapons] {item['id']} {item['name']}: {tris:,} tris")
+        return
 
     from forge_v3_meshes.forge_hero_gear import BLADE_SPECS, build_neural_blade
     EQUIP_OUT_DIR.mkdir(parents=True, exist_ok=True)

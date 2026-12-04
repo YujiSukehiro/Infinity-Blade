@@ -132,13 +132,19 @@ function buildWeaponEntry([
       trailType: defaultTrailType,
       trailHex: defaultTrailHex,
       particleEffect: recipe.particleEffect ?? (element ? element.type : 'none'),
+      // model-only geometry overrides (tools/mesh_builders/build_weapons.py), when the mesh differs from the class fields
+      ...(recipe.meshShape ? { meshShape: { ...recipe.meshShape } } : {}),
     },
   };
 }
 
 const RAW_WEAPONS = [
   [1, 'Ship\'s Cutlass', 'v1.0', 320, 4, null, null, null, 640, 'starter', 'blade_standard',
-    { bladeProfile: 'arming_fuller', length: 0.94, width: 0.058, guardStyle: 'downturned_iron', primaryHex: '#B4BCC4', secondaryHex: '#6E7680', trimHex: '#596068', roughness: 0.32 },
+    // meshShape: the model is a short curved ship's cutlass with a knuckle bow, sized to Odalie Renn's animated weapon (grip
+    // to tip ~0.75 m, her body's asset.extras.weapons segment); the combat feel / audio class still reads the fields
+    // above (a balanced sword), so the starter weapon plays as before
+    { bladeProfile: 'arming_fuller', length: 0.94, width: 0.058, guardStyle: 'downturned_iron', primaryHex: '#B4BCC4', secondaryHex: '#6E7680', trimHex: '#596068', roughness: 0.32,
+      meshShape: { bladeProfile: 'ship_cutlass', length: 0.64, width: 0.054, curvature: 0.22, guardStyle: 'hooked_knuckle' } },
     'Issue cutlass from the arms chest of the Patient Wren. Short, plain, and still sharp after the reef.'],
   [2, 'Boathook', 'v1.0', 450, 5, null, null, null, 820, null, 'blade_standard',
     { bladeProfile: 'curved_hawkbill', length: 0.88, width: 0.064, curvature: 0.22, guardStyle: 'hooked_knuckle', primaryHex: '#7A8086', secondaryHex: '#3D4247', trimHex: '#9C7A3C', roughness: 0.42 },
