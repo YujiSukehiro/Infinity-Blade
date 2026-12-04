@@ -1,0 +1,390 @@
+{
+ "_comment": "Cast-foe weapon models: each cast foe keeps its enemies_db weapon item (combat class, audio, element, palette); the model it holds is the base item's recipe + meshShape, the shape and size its forge body was animated around (tools/forge_v4/character_specs/<cast>.json weapons, the body's asset.extras.weapons segment: length = grip to tip). Build: python3 tools/mesh_builders/build_weapons.py --cast -> public/assets/models/characters/cast/weapons/<id>.glb (on-demand media) + index.json (foe id -> weapon / offhand model) that the game reads for cast bodies only.",
+ "weapons": [
+  {
+   "id": "shingle_picker_hook",
+   "baseItem": "wpn_09",
+   "foes": [
+    "foe_01"
+   ],
+   "hand": "weapon",
+   "note": "spec hook 0.6 m",
+   "meshShape": {
+    "weaponArchetype": "hook",
+    "length": 0.63,
+    "hookRadius": 0.055,
+    "shaftRadius": 0.013,
+    "handle": 0.13,
+    "woodHandle": true
+   }
+  },
+  {
+   "id": "gaffman_spear",
+   "baseItem": "wpn_08",
+   "foes": [
+    "foe_02"
+   ],
+   "hand": "weapon",
+   "note": "spec spear 1.6 m",
+   "meshShape": {
+    "weaponArchetype": "polearm",
+    "headStyle": "spear",
+    "length": 1.61,
+    "butt": 0.35,
+    "width": 0.036,
+    "headLength": 0.3,
+    "shaftRadius": 0.017
+   }
+  },
+  {
+   "id": "prize_master_sabre",
+   "baseItem": "wpn_05",
+   "foes": [
+    "foe_03"
+   ],
+   "hand": "weapon",
+   "note": "spec sabre",
+   "meshShape": {
+    "weaponArchetype": "sword",
+    "bladeProfile": "cavalry_saber",
+    "length": 0.8,
+    "width": 0.05,
+    "curvature": 0.18,
+    "serrationCount": 0,
+    "spineNotches": 0,
+    "guardStyle": "hooked_knuckle"
+   }
+  },
+  {
+   "id": "chainwarden_mace",
+   "baseItem": "wpn_52",
+   "foes": [
+    "foe_04"
+   ],
+   "hand": "weapon",
+   "note": "spec mace",
+   "meshShape": {
+    "weaponArchetype": "mace",
+    "bladeProfile": "flanged_cast_mace",
+    "length": 0.66,
+    "width": 0.15,
+    "curvature": 0
+   }
+  },
+  {
+   "id": "lantern_jack_boathook",
+   "baseItem": "wpn_21",
+   "foes": [
+    "foe_05"
+   ],
+   "hand": "weapon",
+   "note": "spec boathook 1.4 m",
+   "meshShape": {
+    "weaponArchetype": "polearm",
+    "headStyle": "boathook",
+    "length": 1.36,
+    "butt": 0.34,
+    "width": 0.06,
+    "headLength": 0.2,
+    "shaftRadius": 0.018
+   }
+  },
+  {
+   "id": "pressed_hand_cutlass",
+   "baseItem": "wpn_24",
+   "foes": [
+    "foe_06"
+   ],
+   "hand": "weapon",
+   "note": "spec cutlass",
+   "meshShape": {
+    "weaponArchetype": "sword",
+    "bladeProfile": "ship_cutlass",
+    "length": 0.64,
+    "width": 0.054,
+    "curvature": 0.22,
+    "serrationCount": 0,
+    "spineNotches": 0,
+    "guardStyle": "hooked_knuckle"
+   }
+  },
+  {
+   "id": "the_keeper_glaive",
+   "baseItem": "wpn_43",
+   "foes": [
+    "foe_07"
+   ],
+   "hand": "weapon",
+   "note": "spec glaive 2.0 m two-handed",
+   "meshShape": {
+    "weaponArchetype": "polearm",
+    "headStyle": "glaive",
+    "length": 2.37,
+    "butt": 0.42,
+    "width": 0.06,
+    "headLength": 0.58,
+    "shaftRadius": 0.022,
+    "curvature": 0.14,
+    "ironShaft": true
+   }
+  },
+  {
+   "id": "mistress_evenlode_spear",
+   "baseItem": "wpn_10",
+   "foes": [
+    "foe_08"
+   ],
+   "hand": "weapon",
+   "note": "spec spear 1.8 m",
+   "meshShape": {
+    "weaponArchetype": "polearm",
+    "headStyle": "spear",
+    "length": 1.7,
+    "butt": 0.33,
+    "width": 0.034,
+    "headLength": 0.3,
+    "shaftRadius": 0.016
+   }
+  },
+  {
+   "id": "signal_brute_lamp_mace_foe_10",
+   "baseItem": "wpn_07",
+   "foes": [
+    "foe_10"
+   ],
+   "hand": "weapon",
+   "note": "spec mace 0.95 m; signal-lamp glow bands",
+   "meshShape": {
+    "weaponArchetype": "mace",
+    "bladeProfile": "flanged_cast_mace",
+    "length": 1.0,
+    "width": 0.2,
+    "curvature": 0,
+    "emissiveIntensity": 1.6
+   }
+  },
+  {
+   "id": "signal_brute_lamp_mace_foe_11",
+   "baseItem": "wpn_18",
+   "foes": [
+    "foe_11"
+   ],
+   "hand": "weapon",
+   "note": "spec mace 0.95 m; signal-lamp glow bands",
+   "meshShape": {
+    "weaponArchetype": "mace",
+    "bladeProfile": "flanged_cast_mace",
+    "length": 1.0,
+    "width": 0.2,
+    "curvature": 0,
+    "emissiveIntensity": 1.6
+   }
+  },
+  {
+   "id": "signal_brute_lamp_mace_foe_12",
+   "baseItem": "wpn_17",
+   "foes": [
+    "foe_12"
+   ],
+   "hand": "weapon",
+   "note": "spec mace 0.95 m; signal-lamp glow bands",
+   "meshShape": {
+    "weaponArchetype": "mace",
+    "bladeProfile": "flanged_cast_mace",
+    "length": 1.0,
+    "width": 0.2,
+    "curvature": 0,
+    "emissiveIntensity": 1.6
+   }
+  },
+  {
+   "id": "signal_brute_lamp_mace_foe_13",
+   "baseItem": "wpn_25",
+   "foes": [
+    "foe_13"
+   ],
+   "hand": "weapon",
+   "note": "spec mace 0.95 m; signal-lamp glow bands",
+   "meshShape": {
+    "weaponArchetype": "mace",
+    "bladeProfile": "flanged_cast_mace",
+    "length": 1.0,
+    "width": 0.2,
+    "curvature": 0,
+    "emissiveIntensity": 1.6
+   }
+  },
+  {
+   "id": "stevedore_cargo_hook",
+   "baseItem": "wpn_11",
+   "foes": [
+    "foe_14"
+   ],
+   "hand": "weapon",
+   "note": "spec hook 0.6 m (body segment 0.81 grip to tip)",
+   "meshShape": {
+    "weaponArchetype": "hook",
+    "length": 0.81,
+    "hookRadius": 0.075,
+    "shaftRadius": 0.018,
+    "handle": 0.12,
+    "tHandle": true
+   }
+  },
+  {
+   "id": "brannoch_tole_maul",
+   "baseItem": "wpn_32",
+   "foes": [
+    "foe_17"
+   ],
+   "hand": "weapon",
+   "note": "spec maul 1.0 m",
+   "meshShape": {
+    "weaponArchetype": "mace",
+    "bladeProfile": "flanged_cast_mace",
+    "length": 0.9,
+    "width": 0.26,
+    "curvature": 0
+   }
+  },
+  {
+   "id": "rigger_hook",
+   "baseItem": "wpn_26",
+   "foes": [
+    "foe_19"
+   ],
+   "hand": "both",
+   "note": "spec twin hooks 0.38 m",
+   "meshShape": {
+    "weaponArchetype": "hook",
+    "length": 0.48,
+    "hookRadius": 0.045,
+    "shaftRadius": 0.012,
+    "handle": 0.11,
+    "woodHandle": true
+   }
+  },
+  {
+   "id": "isaude_pell_cargo_hook_r",
+   "baseItem": "wpn_05",
+   "foes": [
+    "foe_21"
+   ],
+   "hand": "weapon",
+   "note": "spec twin cargo hooks",
+   "meshShape": {
+    "weaponArchetype": "hook",
+    "length": 0.54,
+    "hookRadius": 0.055,
+    "shaftRadius": 0.014,
+    "handle": 0.11,
+    "tHandle": true
+   }
+  },
+  {
+   "id": "isaude_pell_cargo_hook_l",
+   "baseItem": "wpn_45",
+   "foes": [
+    "foe_21"
+   ],
+   "hand": "offhand",
+   "note": "spec twin cargo hooks",
+   "meshShape": {
+    "weaponArchetype": "hook",
+    "length": 0.54,
+    "hookRadius": 0.055,
+    "shaftRadius": 0.014,
+    "handle": 0.11,
+    "tHandle": true
+   }
+  },
+  {
+   "id": "hulk_capstan_bar_foe_22",
+   "baseItem": "wpn_31",
+   "foes": [
+    "foe_22"
+   ],
+   "hand": "weapon",
+   "note": "spec capstan bar; body segment 2.8 m grip to tip",
+   "meshShape": {
+    "weaponArchetype": "polearm",
+    "headStyle": "bar",
+    "length": 2.82,
+    "butt": 0.12,
+    "width": 0.0,
+    "headLength": 0.0,
+    "shaftRadius": 0.08
+   }
+  },
+  {
+   "id": "hulk_capstan_bar_foe_23",
+   "baseItem": "wpn_05",
+   "foes": [
+    "foe_23"
+   ],
+   "hand": "weapon",
+   "note": "spec capstan bar; body segment 2.8 m grip to tip",
+   "meshShape": {
+    "weaponArchetype": "polearm",
+    "headStyle": "bar",
+    "length": 2.82,
+    "butt": 0.12,
+    "width": 0.0,
+    "headLength": 0.0,
+    "shaftRadius": 0.08
+   }
+  },
+  {
+   "id": "hulk_capstan_bar_foe_24",
+   "baseItem": "wpn_36",
+   "foes": [
+    "foe_24"
+   ],
+   "hand": "weapon",
+   "note": "spec capstan bar; body segment 2.8 m grip to tip",
+   "meshShape": {
+    "weaponArchetype": "polearm",
+    "headStyle": "bar",
+    "length": 2.82,
+    "butt": 0.12,
+    "width": 0.0,
+    "headLength": 0.0,
+    "shaftRadius": 0.08
+   }
+  },
+  {
+   "id": "hob_capstan_bar",
+   "baseItem": "wpn_31",
+   "foes": [
+    "foe_25"
+   ],
+   "hand": "weapon",
+   "note": "spec capstan bar 1.5 m; body segment 2.8 m grip to tip",
+   "meshShape": {
+    "weaponArchetype": "polearm",
+    "headStyle": "bar",
+    "length": 2.8,
+    "butt": 0.12,
+    "width": 0.0,
+    "headLength": 0.0,
+    "shaftRadius": 0.08
+   }
+  },
+  {
+   "id": "fathom_nine_mace",
+   "baseItem": "wpn_53",
+   "foes": [
+    "foe_28"
+   ],
+   "hand": "weapon",
+   "note": "spec mace 0.8 m (body segment 1.18 grip to tip)",
+   "meshShape": {
+    "weaponArchetype": "mace",
+    "bladeProfile": "flanged_cast_mace",
+    "length": 0.98,
+    "width": 0.2,
+    "curvature": 0
+   }
+  }
+ ]
+}

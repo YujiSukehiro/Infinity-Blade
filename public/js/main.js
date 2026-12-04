@@ -494,10 +494,7 @@ break;
 }
 }
 }
-const apexSpec=resolveStrikeApexSpec(matchedClipName);
-const rawApexFrac=
-matchedClipName==='Slash_L2R'&&clipDur>0.90?0.450:apexSpec.apexFrac;
-const apexFrac=clipDur>0.80?rawApexFrac:0.60;
+const apexFrac=resolveFoeStrikeApexTime(matchedClipName,clipDur)/clipDur;
 const chamberFrac=clipDur>0.80?0.270:0.300;
 const windupSec=Math.max(0.22,swing.scaledWindupSec??swing.windupDurationSec??0.55);
 const activeHalfLeadSec=clipDur>0.80?Math.min(0.05,(swing.activeWindowSec??0.0)*0.5):0.0;
@@ -507,22 +504,9 @@ const speed=Number.isFinite(swing.enrageAnimSpeed)
 :clamp((clipDur*apexFrac)/ impactTargetSec,0.38,1.38);
 return{candidates,speed,matchedClipName,apexFrac,chamberFrac,clipDurationSec:clipDur};
 }
-/** Clip time a foe strike clip is at when its blade lands (what _syncFoeStrikeApexAndContact seeks to at contact). */
-export function resolveFoeStrikeApexTime(clipName,clipDur){const dur=Math.max(0.10,Number(clipDur)||0.60);
-const spec=resolveStrikeApexSpec(clipName);
-const rawApex=clipName==='Slash_L2R'&&dur>0.90?0.450:spec.apexFrac;
-return dur*(dur>0.80?rawApex:0.60);
-}
-/**
- * Playback speed for the foe's strike clip over the active swing window: the clip time still to cover (from where the
- * wind-up hold left it to the apex the contact seeks to) over the window time left, so the blade arrives at the apex at
- * contact instead of overshooting and snapping back (long re-timed clips) or jumping forward. Presentation only.
- */
-export function computeFoeActiveSwingSpeed(clipTimeSec,apexTimeSec,remainingWindowSec,minSpeed=0.15,maxSpeed=2.2){const remainClip=Number(apexTimeSec)-Number(clipTimeSec);
-if(!Number.isFinite(remainClip))return 1.0;
-if(remainClip<=0)return minSpeed;
-return clamp(remainClip/ Math.max(0.05,Number(remainingWindowSec)||0),minSpeed,maxSpeed);
-}
+/** foe strike clip: contact time; active-swing speed reaching it when the window closes */
+export function resolveFoeStrikeApexTime(n,d){d=Math.max(0.10,Number(d)||0.60);return d*(d>0.80?(n==='Slash_L2R'&&d>0.90?0.450:resolveStrikeApexSpec(n).apexFrac):0.60);}
+export function computeFoeActiveSwingSpeed(t,apex,remSec,lo=0.15,hi=2.2){const r=apex-t;return Number.isFinite(r)?(r<=0?lo:clamp(r/Math.max(0.05,Number(remSec)||0),lo,hi)):1.0;}
 export function computeFoeWindupClipTime(windupFrac01,clipDur=0.95,chamberFrac=0.270,apexFrac=0.460
 ){const u=clamp(Number(windupFrac01)||0,0.0,1.0);
 const safeDur=Math.max(0.20,Number(clipDur)||0.95);
@@ -1188,7 +1172,7 @@ const arenaAsset=await this._safeLoadGLB(modelPath);
 if(stillCurrent&&!stillCurrent())return null;
 this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
 return this.sceneActors.arena;}
-/** Load a GLB or null on failure (no procedural stand-in): used for on-demand cast bodies so the caller can fall back to a precached model. */
+/** GLB or null on failure (on-demand cast bodies fall back to a precached model) */
 async _loadGLBOrNull(path){try{return await this.renderer.loadGLBAsset(path);
 }catch{return null;
 }
@@ -1472,7 +1456,7 @@ playBestClip(hero,cam.isWalkingRail
 :['Idle_Exploration','Idle_Combat'],{loop:true,speed:1.0,restart:false}
 );
 }
-/** New-cast body (enemies_db castModelPath, installed by tools/character_contract/install_cast.py) unless ?cast=0; else the old model. */
+/** cast body (castModelPath, tools/character_contract/install_cast.py) unless ?cast=0 */
 _resolveFoeModelPath(dbFoe,foeId){if(this._castEnabled===true&&dbFoe?.castModelPath)return dbFoe.castModelPath;
 return dbFoe?.modelPath||`assets/models/characters/${foeId}.glb`;
 }
@@ -1573,11 +1557,13 @@ if(mode==='stagger'&&foeInst){playBestClip(foeInst,['Dizzy_Stun_Open','Shield_Br
 return this._lastWeaponDisarmPresentation;
 }
 async _syncFoeWeaponAttachment(foeInst,dbFoe,disarmStage=0){if(!foeInst||!dbFoe)return;
-// new-cast bodies wear their own costume (no shield / helmet items). Their weapon follows asset.extras.weapons:
-// mesh "baked" = the weapon is part of the body (no item; a disarm staggers instead of dropping a mesh),
-// mesh "item" (or no declaration) = the fighter's enemies_db weapon item, laid along the declared segment by attachEquipment.
+let cw=null;
+// cast bodies: own costume (no shield/helmet); weapon per asset.extras.weapons: "baked" in the mesh, else the item (or
+// its cast model, cast/weapons/index.json) laid along the declared segment
 if(foeInst._castBody){foeInst.attachEquipment?.('shield',null);foeInst.attachEquipment?.('helmet',null);
 const pres=foeInst.getWeaponPresentation?.()||{mesh:null,disarm:'drop'};
+this._castWpns??=await fetch('assets/models/characters/cast/weapons/index.json').then((r)=>r.json()).catch(()=>({}));
+cw=this._castWpns[dbFoe.id];
 if(pres.mesh==='baked'){foeInst.attachEquipment?.('weapon',null);foeInst.attachEquipment?.('offhand',null);
 if(dbFoe.rigClass==='RIG_D_GIANT'&&dbFoe.id!=='foe_25'){const weaponStage=getGiantWeaponStage(disarmStage);
 this._lastGiantWeaponStage=weaponStage;
@@ -1591,7 +1577,7 @@ if(dbFoe.rigClass==='RIG_D_GIANT'&&dbFoe.id!=='foe_25'){const weaponStage=getGia
 this._lastGiantWeaponStage=weaponStage;
 this.renderer?.setFoeWeaponStage?.(weaponStage);
 if(disarmStage===0){const wpnId=dbFoe.equipment?.weaponId||'wpn_giant_club';
-const wpnPath=ITEMS_BY_ID[wpnId]?.modelPath||`assets/models/equipment/${wpnId}.glb`;
+const wpnPath=cw?.weapon||ITEMS_BY_ID[wpnId]?.modelPath||`assets/models/equipment/${wpnId}.glb`;
 const wpnAsset=await this._safeLoadGLB(wpnPath);
 foeInst.attachEquipment('weapon',new GLTFInstance(wpnAsset));
 }else if(disarmStage===1){const stage1Prop=dbFoe.id==='foe_24'?'wpn_giant_pillar':'wpn_giant_trunk';
@@ -1607,15 +1593,15 @@ this.renderer?.setFoeWeaponStage?.(GIANT_WEAPON_STAGES.CLUB);
 }
 if(dbFoe.rigClass==='RIG_C_DUAL'){const mainWpnId=dbFoe.equipment?.weaponId||'wpn_05';
 const offWpnId=dbFoe.equipment?.offhandWeaponId||mainWpnId;
-const mainPath=ITEMS_BY_ID[mainWpnId]?.modelPath||`assets/models/equipment/${mainWpnId}.glb`;
-const offPath=ITEMS_BY_ID[offWpnId]?.modelPath||`assets/models/equipment/${offWpnId}.glb`;
+const mainPath=cw?.weapon||ITEMS_BY_ID[mainWpnId]?.modelPath||`assets/models/equipment/${mainWpnId}.glb`;
+const offPath=cw?.offhand||ITEMS_BY_ID[offWpnId]?.modelPath||`assets/models/equipment/${offWpnId}.glb`;
 const[mainAsset,offAsset]=await Promise.all([this._safeLoadGLB(mainPath),this._safeLoadGLB(offPath),]);
 foeInst.attachEquipment('weapon',new GLTFInstance(mainAsset));
 foeInst.attachEquipment('offhand',new GLTFInstance(offAsset));
 return;
 }
 const wpnId=dbFoe.equipment?.weaponId;
-if(wpnId&&ITEMS_BY_ID[wpnId]){const wpnAsset=await this._safeLoadGLB(ITEMS_BY_ID[wpnId].modelPath);
+if(cw?.weapon||ITEMS_BY_ID[wpnId]){const wpnAsset=await this._safeLoadGLB(cw?.weapon||ITEMS_BY_ID[wpnId].modelPath);
 foeInst.attachEquipment('weapon',new GLTFInstance(wpnAsset));
 }
 const shdId=dbFoe.equipment?.shieldId;
@@ -1630,7 +1616,7 @@ async boot({searchParams=null}={}){const params=searchParams instanceof URLSearc
 :(globalThis.location?.search||'')
 );
 this._bootSearchParams=params;
-/* new-cast bodies (enemies_db castModelPath) are the default; ?cast=0 (or settings.castBodies === false) keeps the old models. Weapons on cast bodies follow asset.extras.weapons (see _syncFoeWeaponAttachment). */this._castEnabled=params.get('cast')!=='0'&&this.settings?.castBodies!==false;this._heroCastEnabled=params.get('hero')!=='0'&&this.settings?.heroCastBody!==false;
+/* cast bodies on unless ?cast=0 / settings.castBodies false */this._castEnabled=params.get('cast')!=='0'&&this.settings?.castBodies!==false;this._heroCastEnabled=params.get('hero')!=='0'&&this.settings?.heroCastBody!==false;
 // Secret Spring Tide route: the prologue is unloseable unless the player arms the
 // old 'die to the Reeve' secret with ?springtide=1 (or settings.secretSpringTideRoute).
 this._springTideRouteArmed=params.get('springtide')==='1'||this.settings?.secretSpringTideRoute===true;
@@ -2959,10 +2945,9 @@ const tp=[this.combatFoeAnchor[0]-pFwd[0]*this.foeLungeSpring.value,this.combatF
 const tYaw=computeYawFacing(this.combatFoeAnchor,this.combatPlayerAnchor);
 foe.setTransform(tp,Quat.setAxisAngle(Quat.create(),[0,1,0],tYaw),1.0);
 }
-if(foe?.activeAnim&&!foe.animLoop){this._seekActorClipTime(foe,resolveFoeStrikeApexTime(foe.activeAnim.name,foe.activeAnim.duration||0.60));
-// the follow-through plays at the clip's own speed again (the active window may have slowed or sped it to the apex)
-if(foe._activeSwingSpeedFor&&Number.isFinite(foe._preActiveSwingSpeed))foe.animSpeed=foe._preActiveSwingSpeed;
-foe._activeSwingSpeedFor=null;
+if(foe?.activeAnim&&!foe.animLoop){this._seekActorClipTime(foe,resolveFoeStrikeApexTime(foe.activeAnim.name,foe.activeAnim.duration));
+if(foe._swSpd!=null)foe.animSpeed=foe._swSpd;
+foe._swSpd=foe._swFor=null;
 }
 if(visualHitstopSec>0&&this.renderer?.camera){this.hitstopTimerSec=Math.max(this.hitstopTimerSec,visualHitstopSec);
 this.renderer.camera.hitstopRemaining=Math.max(this.renderer.camera.hitstopRemaining||0,visualHitstopSec
@@ -5845,13 +5830,9 @@ const tChamberTime=computeFoeWindupClipTime(windupU,tDur,0.270,rawApex);
 this._seekActorClipTime(this.sceneActors.foe,tChamberTime);
 }
 }
-// active swing: retime the strike clip so it reaches its apex exactly when the window closes (contact)
-const swingFoe=this.sceneActors.foe;
-if(isFoeActiveSwing&&curSw&&!isFoePvpRole&&swingFoe?.activeAnim&&!swingFoe.animLoop&&(swingFoe.activeAnim.duration||0)>0.70&&
-swingFoe._activeSwingSpeedFor!==curSw&&!Number.isFinite(curSw.enrageAnimSpeed)){swingFoe._activeSwingSpeedFor=curSw;
-swingFoe._preActiveSwingSpeed=swingFoe.animSpeed;
-swingFoe.animSpeed=computeFoeActiveSwingSpeed(swingFoe.animTime,resolveFoeStrikeApexTime(swingFoe.activeAnim.name,swingFoe.activeAnim.duration),
-this.combatFSM.stateTimerSec);
+const sf=this.sceneActors.foe;
+if(isFoeActiveSwing&&curSw&&!isFoePvpRole&&sf?.activeAnim&&!sf.animLoop&&sf.activeAnim.duration>0.70&&sf._swFor!==curSw&&!(curSw.enrageAnimSpeed>0)){sf._swFor=curSw;sf._swSpd=sf.animSpeed;
+sf.animSpeed=computeFoeActiveSwingSpeed(sf.animTime,resolveFoeStrikeApexTime(sf.activeAnim.name,sf.activeAnim.duration),this.combatFSM.stateTimerSec);
 }
 const isFoePvpSwinging=
 this.phase==='ARENA_PVP'&&

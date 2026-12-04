@@ -1,0 +1,67 @@
+{
+ "foe_01": {
+  "weapon": "assets/models/characters/cast/weapons/shingle_picker_hook.glb"
+ },
+ "foe_02": {
+  "weapon": "assets/models/characters/cast/weapons/gaffman_spear.glb"
+ },
+ "foe_03": {
+  "weapon": "assets/models/characters/cast/weapons/prize_master_sabre.glb"
+ },
+ "foe_04": {
+  "weapon": "assets/models/characters/cast/weapons/chainwarden_mace.glb"
+ },
+ "foe_05": {
+  "weapon": "assets/models/characters/cast/weapons/lantern_jack_boathook.glb"
+ },
+ "foe_06": {
+  "weapon": "assets/models/characters/cast/weapons/pressed_hand_cutlass.glb"
+ },
+ "foe_07": {
+  "weapon": "assets/models/characters/cast/weapons/the_keeper_glaive.glb"
+ },
+ "foe_08": {
+  "weapon": "assets/models/characters/cast/weapons/mistress_evenlode_spear.glb"
+ },
+ "foe_10": {
+  "weapon": "assets/models/characters/cast/weapons/signal_brute_lamp_mace_foe_10.glb"
+ },
+ "foe_11": {
+  "weapon": "assets/models/characters/cast/weapons/signal_brute_lamp_mace_foe_11.glb"
+ },
+ "foe_12": {
+  "weapon": "assets/models/characters/cast/weapons/signal_brute_lamp_mace_foe_12.glb"
+ },
+ "foe_13": {
+  "weapon": "assets/models/characters/cast/weapons/signal_brute_lamp_mace_foe_13.glb"
+ },
+ "foe_14": {
+  "weapon": "assets/models/characters/cast/weapons/stevedore_cargo_hook.glb"
+ },
+ "foe_17": {
+  "weapon": "assets/models/characters/cast/weapons/brannoch_tole_maul.glb"
+ },
+ "foe_19": {
+  "offhand": "assets/models/characters/cast/weapons/rigger_hook.glb",
+  "weapon": "assets/models/characters/cast/weapons/rigger_hook.glb"
+ },
+ "foe_21": {
+  "offhand": "assets/models/characters/cast/weapons/isaude_pell_cargo_hook_l.glb",
+  "weapon": "assets/models/characters/cast/weapons/isaude_pell_cargo_hook_r.glb"
+ },
+ "foe_22": {
+  "weapon": "assets/models/characters/cast/weapons/hulk_capstan_bar_foe_22.glb"
+ },
+ "foe_23": {
+  "weapon": "assets/models/characters/cast/weapons/hulk_capstan_bar_foe_23.glb"
+ },
+ "foe_24": {
+  "weapon": "assets/models/characters/cast/weapons/hulk_capstan_bar_foe_24.glb"
+ },
+ "foe_25": {
+  "weapon": "assets/models/characters/cast/weapons/hob_capstan_bar.glb"
+ },
+ "foe_28": {
+  "weapon": "assets/models/characters/cast/weapons/fathom_nine_mace.glb"
+ }
+}

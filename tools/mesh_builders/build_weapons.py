@@ -83,6 +83,8 @@ sys.path.insert(0, str(WORKSPACE / "tools"))
 
 CATALOG_PATH = WORKSPACE / "public" / "assets" / "data" / "items_catalog.json"
 EQUIP_OUT_DIR = WORKSPACE / "public" / "assets" / "models" / "equipment"
+CAST_WEAPONS_PATH = Path(__file__).resolve().parent / "cast_weapons.json"
+CAST_WEAPONS_OUT_DIR = WORKSPACE / "public" / "assets" / "models" / "characters" / "cast" / "weapons"
 ICONS_OUT_DIR = WORKSPACE / "public" / "assets" / "ui" / "icons"
 PREVIEWS_DIR = WORKSPACE / "build" / "previews"
 
@@ -1870,6 +1872,180 @@ def build_etched_skerrant_rune_glyphs(
 
 
 # ---------------------------------------------------------------------------
+# Cast-foe shaft weapons: polearms (spear / boathook / glaive / capstan bar) and hooks
+# ---------------------------------------------------------------------------
+
+def _sweep(path: list, radii: list, sections: int = 14, cap: bool = True) -> trimesh.Trimesh:
+    """Tube along a polyline in the XY plane (z = 0); radii per point (a tuple (rn, rz) for an elliptic section)."""
+    P = np.asarray(path, dtype=float)
+    n = len(P)
+    verts, faces = [], []
+    for i in range(n):
+        t = P[min(i + 1, n - 1)] - P[max(i - 1, 0)]
+        t = t / (np.linalg.norm(t) or 1.0)
+        nrm = np.array([-t[1], t[0], 0.0])
+        zax = np.array([0.0, 0.0, 1.0])
+        rn, rz = radii[i] if isinstance(radii[i], (tuple, list)) else (radii[i], radii[i])
+        for k in range(sections):
+            a = 2 * math.pi * k / sections
+            verts.append(P[i] + nrm * rn * math.cos(a) + zax * rz * math.sin(a))
+    for i in range(n - 1):
+        for k in range(sections):
+            kn = (k + 1) % sections
+            a, c, d, e = i * sections + k, (i + 1) * sections + k, i * sections + kn, (i + 1) * sections + kn
+            faces.extend([[a, c, e], [a, e, d]])
+    if cap:
+        for idx, rng in ((0, range(sections)), (n - 1, range(sections))):
+            ci = len(verts)
+            verts.append(P[idx])
+            for k in rng:
+                kn = (k + 1) % sections
+                f = [ci, idx * sections + kn, idx * sections + k]
+                faces.append(f if idx == 0 else [f[0], f[2], f[1]])
+    return trimesh.Trimesh(vertices=np.array(verts), faces=faces, process=False)
+
+
+def _blade_loft(stations: list) -> trimesh.Trimesh:
+    """Flat blade in the XY plane: stations (cx, cy, nx, ny, w_front, w_back, half_thick), a diamond section each."""
+    verts, faces = [], []
+    for cx, cy, nx, ny, wf, wb, ht in stations:
+        verts += [[cx + nx * wf, cy + ny * wf, 0.0], [cx, cy, ht], [cx - nx * wb, cy - ny * wb, 0.0], [cx, cy, -ht]]
+    for i in range(len(stations) - 1):
+        for k in range(4):
+            kn = (k + 1) % 4
+            a, c, d, e = i * 4 + k, (i + 1) * 4 + k, i * 4 + kn, (i + 1) * 4 + kn
+            faces.extend([[a, c, e], [a, e, d]])
+    last = (len(stations) - 1) * 4
+    faces.extend([[0, 2, 1], [0, 3, 2], [last, last + 1, last + 2], [last, last + 2, last + 3]])
+    return trimesh.Trimesh(vertices=np.array(verts), faces=faces, process=False)
+
+
+def _band(y: float, r: float, mat_h: float = 0.022, sections: int = 16) -> trimesh.Trimesh:
+    c = trimesh.creation.cylinder(radius=r, height=mat_h, sections=sections)
+    c.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+    c.apply_translation([0.0, y, 0.0])
+    return c
+
+
+def build_cast_shaft_weapon(b, rec, archetype, mat_primary, mat_secondary, mat_trim, mat_grip, mat_emissive, emi_intensity):
+    """Weapons the forge's cast bodies were animated around (character_specs weapons): origin = the grip (the point the
+    game lays on the hand along the body's declared weapon segment), +Y toward the tip, `length` = grip to tip,
+    `butt` = shaft behind the hand. The head curves toward +X."""
+    length = float(rec["length"])
+    width = float(rec["width"])
+    thick = float(rec.get("thickness", 0.012))
+    head = rec.get("headStyle", "spear")
+    butt = float(rec.get("butt", 0.0))
+    r_shaft = float(rec.get("shaftRadius", 0.018))
+    wood = MatSpec(mat_grip.name.replace("_Grip", "_Haft"), hex_to_rgba(rec.get("haftHex", "#6B4A2E")), 0.05, 0.74,
+                   tex_set="env_heavy_wood", use_albedo_tex=True)
+
+    if archetype == "hook":
+        # handle in the fist, a forged shank, then a J-hook bending toward +X and back down to a point
+        h_len = float(rec.get("handle", 0.13))
+        hook_r = float(rec.get("hookRadius", 0.07))
+        shank_top = max(h_len + 0.02, length - hook_r * 1.6)
+        grip = trimesh.creation.cylinder(radius=r_shaft * 1.25, height=h_len + 0.04, sections=14)
+        grip.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        grip.apply_translation([0.0, (h_len - 0.04) * 0.5 - 0.02, 0.0])
+        b.add_mesh(grip, wood if rec.get("woodHandle") else mat_grip, crease_deg=45.0)
+        if rec.get("tHandle"):
+            # cargo-hook T bar across the fist
+            tb = trimesh.creation.cylinder(radius=r_shaft * 1.1, height=0.12, sections=12)
+            tb.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
+            tb.apply_translation([0.0, -0.03, 0.0])
+            b.add_mesh(tb, wood, crease_deg=45.0)
+        b.add_mesh(_band(h_len, r_shaft * 1.55, 0.02), mat_trim, crease_deg=30.0)
+        path, radii = [], []
+        for i in range(8):
+            y = h_len + (shank_top - h_len) * i / 7
+            path.append([0.0, y, 0.0]); radii.append((r_shaft * 0.95, r_shaft * 0.8))
+        # the bend: a half circle centred +X of the shank top, then a short point back down
+        cx, cy = hook_r, shank_top
+        for i in range(1, 17):
+            a = math.pi - math.pi * 1.15 * i / 16
+            path.append([cx + hook_r * math.cos(a), cy + hook_r * math.sin(a), 0.0])
+            radii.append((r_shaft * (0.95 - 0.55 * i / 16), r_shaft * (0.8 - 0.45 * i / 16)))
+        b.add_mesh(_sweep(path, radii, 12), mat_primary, crease_deg=40.0)
+        tipd = np.array(path[-1]) - np.array(path[-2])
+        tipd /= np.linalg.norm(tipd)
+        pt = trimesh.creation.cone(radius=r_shaft * 0.42, height=0.045, sections=8)
+        pt.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+        ang = math.atan2(tipd[1], tipd[0]) - math.pi / 2
+        pt.apply_transform(trimesh.transformations.rotation_matrix(ang, [0, 0, 1]))
+        pt.apply_translation(path[-1])
+        b.add_mesh(pt, mat_trim, crease_deg=30.0)
+        return b
+
+    # polearm: shaft from -butt to the head socket
+    sock_y = length - float(rec.get("headLength", 0.3))
+    shaft_mat = mat_secondary if rec.get("ironShaft") else wood
+    if head == "bar":
+        # capstan bar: a long squared-off wooden bar, thicker toward the striking end, iron-shod at both ends
+        ys = np.linspace(-butt, length, 24)
+        path = [[0.0, y, 0.0] for y in ys]
+        radii = [r_shaft * (0.82 + 0.28 * ((y + butt) / (length + butt))) for y in ys]
+        b.add_mesh(_sweep(path, radii, 8), wood, crease_deg=50.0)
+        for fy, rr in ((-butt + 0.05, radii[0] * 1.12), (length - 0.06, radii[-1] * 1.12), (length - 0.30, radii[-1] * 1.10),
+                       (0.25 * length, radii[8] * 1.1)):
+            b.add_mesh(_band(fy, rr, 0.07, 8), mat_secondary, crease_deg=30.0)
+        cap = trimesh.creation.cylinder(radius=radii[-1] * 0.9, height=0.03, sections=8)
+        cap.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        cap.apply_translation([0.0, length + 0.01, 0.0])
+        b.add_mesh(cap, mat_trim, crease_deg=30.0)
+        return b
+    shaft = _sweep([[0.0, -butt, 0.0], [0.0, sock_y, 0.0]], [r_shaft, r_shaft * 0.92], 16)
+    b.add_mesh(shaft, shaft_mat, crease_deg=50.0)
+    ferrule = trimesh.creation.cone(radius=r_shaft * 1.15, height=0.07, sections=12)
+    ferrule.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+    ferrule.apply_translation([0.0, -butt, 0.0])
+    b.add_mesh(ferrule, mat_trim, crease_deg=30.0)
+    # wrapped grip where the hand sits and a socket collar under the head
+    wrap = _band(0.0, r_shaft * 1.18, 0.20, 14)
+    b.add_mesh(wrap, mat_grip, crease_deg=45.0)
+    b.add_mesh(_band(sock_y, r_shaft * 1.45, 0.07, 12), mat_trim, crease_deg=30.0)
+    hl = length - sock_y
+    if head == "spear":
+        st = []
+        for i in range(14):
+            u = i / 13
+            w = width * (0.35 + 0.65 * math.sin(min(1.0, u * 1.6) * math.pi * 0.5)) * (1.0 - u ** 2.2)
+            st.append((0.0, sock_y + 0.03 + u * (hl - 0.03), 1.0, 0.0, w + 0.002, w + 0.002, thick * (1.0 - 0.7 * u) + 0.002))
+        b.add_mesh(_blade_loft(st), mat_primary, crease_deg=28.0)
+    elif head == "boathook":
+        # straight spike on top plus a back-curved hook on the +X side
+        spike = trimesh.creation.cone(radius=r_shaft * 0.9, height=hl, sections=8)
+        spike.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+        spike.apply_translation([0.0, sock_y + 0.03, 0.0])
+        b.add_mesh(spike, mat_primary, crease_deg=30.0)
+        # the hook: out of the socket on +X, up over a half circle and curling back down toward the shaft
+        hr = width
+        path, radii = [], []
+        for i in range(14):
+            a = math.pi - math.pi * 1.25 * i / 13
+            path.append([hr * (1 + math.cos(a)), sock_y + 0.06 + hr * 0.9 * math.sin(a), 0.0])
+            radii.append((r_shaft * (0.75 - 0.5 * i / 13), r_shaft * (0.62 - 0.4 * i / 13)))
+        b.add_mesh(_sweep(path, radii, 10), mat_primary, crease_deg=40.0)
+    elif head == "glaive":
+        # a long single-edged blade, the cutting edge on +X, swept back at the point
+        st = []
+        for i in range(18):
+            u = i / 17
+            sweep_x = float(rec.get("curvature", 0.15)) * hl * (u ** 2)
+            w = width * (0.55 + 0.45 * math.sin(u * math.pi * 0.85)) * (1.0 - u ** 3)
+            st.append((sweep_x, sock_y + 0.03 + u * (hl - 0.03), 1.0, 0.0, w + 0.002, w * 0.25 + 0.004, thick * (1.0 - 0.6 * u) + 0.002))
+        b.add_mesh(_blade_loft(st), mat_primary, crease_deg=28.0)
+        spur = trimesh.creation.cone(radius=0.016, height=0.11, sections=6)
+        spur.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 0, 1]))
+        spur.apply_translation([-0.05, sock_y + 0.08, 0.0])
+        b.add_mesh(spur, mat_trim, crease_deg=28.0)
+    if emi_intensity > 0.05:
+        for k in range(3):
+            b.add_mesh(_band(sock_y - 0.05 - 0.05 * k, r_shaft * 1.22, 0.012, 12), mat_emissive, crease_deg=40.0)
+    return b
+
+
+# ---------------------------------------------------------------------------
 # General Parametric Generator for All Remaining Weapons (Axes, Maces, Swords)
 # ---------------------------------------------------------------------------
 
@@ -1979,6 +2155,10 @@ def build_parametric_weapon(item: dict) -> MultiMatGLBBuilder:
         emissive=emi_rgb,
         tex_set=None,
     )
+
+    if archetype in ("polearm", "hook"):
+        # cast-foe weapons (tools/mesh_builders/cast_weapons.json): no sword hilt; length = grip (origin) to tip
+        return build_cast_shaft_weapon(b, rec, archetype, mat_primary, mat_secondary, mat_trim, mat_grip, mat_emissive, emi_intensity)
 
     # 1. Hilt
     grip_parts, guard_parts, trim_parts = build_sculpted_hilt(
@@ -2657,12 +2837,34 @@ def main() -> None:
     parser.add_argument("--icons", action="store_true", help="Render 256x256 RGBA .webp shop icons for all 54 weapons")
     parser.add_argument("--preview-tag", default=None, help="Render hero turnaround sheets (e.g. v1, v2) to build/previews/")
     parser.add_argument("--only", action="append", default=[], help="rebuild only these weapon ids (e.g. --only wpn_01); skips the giant backups and icons")
+    parser.add_argument("--cast", action="store_true",
+                        help="build only the cast-foe weapon models of tools/mesh_builders/cast_weapons.json (public/assets/models/characters/cast/weapons/ + index.json)")
     args = parser.parse_args()
 
     t0 = time.perf_counter()
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     weapons = catalog["weapons"]
     assert len(weapons) == 54, f"Expected 54 weapons, got {len(weapons)}"
+    if args.cast:
+        # a cast foe keeps its enemies_db weapon item (combat class, audio, element); only the model it holds is its own:
+        # the base item's recipe + meshShape, the shape the forge animated the body around (character_specs weapons)
+        by_id = {w["id"]: w for w in weapons}
+        out_dir = CAST_WEAPONS_OUT_DIR
+        out_dir.mkdir(parents=True, exist_ok=True)
+        index: dict[str, dict] = {}
+        for e in json.loads(CAST_WEAPONS_PATH.read_text(encoding="utf-8"))["weapons"]:
+            base = json.loads(json.dumps(by_id[e["baseItem"]]))
+            base["id"] = e["id"]
+            base["visualRecipe"]["meshShape"] = e["meshShape"]
+            tris = build_parametric_weapon(base).export_glb(out_dir / f"{e['id']}.glb")
+            rel = f"assets/models/characters/cast/weapons/{e['id']}.glb"
+            for foe in e["foes"]:
+                slots = ("weapon", "offhand") if e.get("hand") == "both" else (e.get("hand", "weapon"),)
+                for slot in slots:
+                    index.setdefault(foe, {})[slot] = rel
+            print(f"[build_weapons] cast/weapons/{e['id']}.glb ({e['baseItem']} {base['name']}): {tris:,} tris")
+        (out_dir / "index.json").write_text(json.dumps(index, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        return
     if args.only:
         EQUIP_OUT_DIR.mkdir(parents=True, exist_ok=True)
         for item in weapons:
