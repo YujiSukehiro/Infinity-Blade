@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { parseGLB, GLTFInstance } from '../public/js/engine/gltf_loader.js';
 import { ARMORS } from '../public/js/data/items_db.js';
 import { FOES_DB } from '../public/js/data/enemies_db.js';
+import { auditTwistWeights } from '../tools/character_contract/check_character_glb.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE_ROOT = path.resolve(__dirname, '..');
@@ -32,6 +33,19 @@ const PUBLIC_DIR = path.join(WORKSPACE_ROOT, 'public');
 const PY_BIN = fs.existsSync(path.join(WORKSPACE_ROOT, '.venv/bin/python'))
   ? path.join(WORKSPACE_ROOT, '.venv/bin/python')
   : '/opt/homebrew/bin/python3.11';
+
+/** The JSON chunk of a .glb (no buffers parsed). */
+function glbJson(file) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const head = Buffer.alloc(20);
+    fs.readSync(fd, head, 0, 20, 0);
+    const len = head.readUInt32LE(12);
+    const js = Buffer.alloc(len);
+    fs.readSync(fd, js, 0, len, 20);
+    return JSON.parse(js.toString('utf8'));
+  } finally { fs.closeSync(fd); }
+}
 
 test('1. GLTFInstance.getBoneSkinningDiagnostics() verifies all 37 rigged characters, zero-alloc reuse & fault detection', () => {
   const all37 = [
@@ -57,7 +71,11 @@ test('1. GLTFInstance.getBoneSkinningDiagnostics() verifies all 37 rigged charac
     assert.equal(diag.maxSkinJoints, 128);
     assert.equal(diag.finiteJointMatrices, true, `${entry.rel}: non-finite jointMatrices`);
     assert.ok(diag.twistJointCount >= 4, `${entry.rel}: expected >= 4 twist joints, got ${diag.twistJointCount}`);
-    assert.ok(diag.maxTwistSkinWeight <= 1e-5, `${entry.rel}: twist skin weight leak ${diag.maxTwistSkinWeight}`);
+    const tw = auditTwistWeights(parsed);
+    assert.equal(diag.twistDriven, tw.declared, `${entry.rel}: twistDriven must follow asset.extras.skinFixups`);
+    if (!tw.declared) assert.ok(diag.maxTwistSkinWeight <= 1e-5, `${entry.rel}: twist skin weight leak ${diag.maxTwistSkinWeight} without skinFixups`);
+    else assert.ok(diag.maxTwistSkinWeight > 1e-5, `${entry.rel}: skinFixups declared but no twist skin weight`);
+    assert.deepEqual(tw.errors, [], `${entry.rel}: twist weights inconsistent with the declaration`);
     assert.equal(diag.twistRestIntegrity, true, `${entry.rel}: twistRestIntegrity failed`);
     assert.equal(diag.socketBindValid, true, `${entry.rel}: socketBindValid failed`);
     assert.equal(diag.sockets.weapon, 'WeaponMountR');
@@ -156,7 +174,17 @@ test('3. c43_full_loop_multimodal_critic_report.json unifies 3D Bone/Silhouette,
   const bone = rep.domains.boneAndSilhouetteArticulation;
   assert.equal(bone.riggedCharactersAudited, 37);
   assert.equal(bone.deepPosedCharactersAudited, 15);
-  assert.equal(bone.allTwistWeightsZero, true);
+  // Twist weights: zero for rigs without asset.extras.skinFixups, consistent with the declaration for rigs with it.
+  const declaredNow = [...ARMORS, ...FOES_DB].filter((e) => glbJson(path.join(PUBLIC_DIR, e.modelPath)).asset?.extras?.skinFixups).length;
+  if (bone.skinFixupsRigCount === undefined) {
+    // report written before the critic knew about skinFixups: only valid while no shipped rig declares it
+    assert.equal(declaredNow, 0, 'a shipped rig declares skinFixups; re-run tools/qa/full_loop_multimodal_critic.py to refresh the report');
+    assert.equal(bone.allTwistWeightsZero, true);
+  } else {
+    assert.equal(bone.skinFixupsRigCount, declaredNow, 'report is stale: skinFixups rig count differs from the shipped files');
+    assert.equal(bone.allUndeclaredTwistWeightsZero, true);
+    assert.equal(bone.allDeclaredTwistWeightsConsistent, true);
+  }
   assert.equal(bone.all5SocketsCalibrated, true);
   assert.ok(bone.heroMaxMacroEdgeStretchRatio <= 2.80);
   assert.ok(bone.heroMinBladeTorsoDistMeters > 0.16);
@@ -210,4 +238,36 @@ test('4. CLI execution speed (< 8s) & Cold-Boot Shell (< 2.0 MiB) remain intact 
   const dtSec = (performance.now() - t0) / 1000;
   assert.match(out, /Audited 285 total cells/);
   assert.ok(dtSec < 8.0, `Expected vlm_blind_quality_critic.py CLI < 8.0s, took ${dtSec.toFixed(2)}s`);
+});
+
+test('5. full_loop_multimodal_critic.py audit_twist_weights follows skinFixups (same rule as the contract checker)', () => {
+  // Extract just the rule from the critic (no numpy / model imports) and run it on the four cases.
+  const py = `
+import ast, json, sys
+src = open("tools/qa/full_loop_multimodal_critic.py", encoding="utf-8").read()
+mod = ast.parse(src)
+keep = [n for n in mod.body if (isinstance(n, ast.FunctionDef) and n.name == "audit_twist_weights")
+        or (isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "DRIVEN_TWIST_BONES" for t in n.targets))]
+ns = {}
+exec(compile(ast.Module(body=[ast.parse("from __future__ import annotations").body[0]] + keep, type_ignores=[]), "critic", "exec"), ns)
+f = ns["audit_twist_weights"]
+FIX = {"version": 1, "upperarm_twist": "counter", "upperarm_twist_frac": 0.5, "lowerarm_twist": "with_wrist", "lowerarm_twist_frac": 0.75, "blend": "linear"}
+zero = {b: 0.0 for b in ns["DRIVEN_TWIST_BONES"]} | {"thigh_twist_01_l": 0.0, "thigh_twist_01_r": 0.0}
+armed = dict(zero, upperarm_twist_01_l=0.55, lowerarm_twist_01_r=0.86)
+print(json.dumps({
+  "undeclaredZero": f(None, zero, 0.0),
+  "undeclaredWeighted": f(None, armed, 0.86),
+  "declaredWeighted": f(FIX, armed, 0.86),
+  "declaredZero": f(FIX, zero, 0.0),
+  "declaredThigh": f(FIX, dict(armed, thigh_twist_01_l=0.3), 0.86),
+  "declaredBadValue": f(dict(FIX, upperarm_twist="dual_quat"), armed, 0.86),
+}))
+`;
+  const out = JSON.parse(execFileSync('python3', ['-c', py], { cwd: WORKSPACE_ROOT, encoding: 'utf8' }));
+  assert.deepEqual(out.undeclaredZero, []);
+  assert.equal(out.undeclaredWeighted.length, 1);
+  assert.deepEqual(out.declaredWeighted, []);
+  assert.ok(out.declaredZero.some((e) => e.includes('no arm twist bone')));
+  assert.ok(out.declaredThigh.some((e) => e.includes('thigh_twist_01_l')));
+  assert.ok(out.declaredBadValue.some((e) => e.includes('upperarm_twist')));
 });

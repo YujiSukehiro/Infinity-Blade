@@ -66,6 +66,58 @@ export function familyFallbacks(name) {
   return ['Idle_Combat'];
 }
 
+/** The four arm twist bones a `skinFixups` rig weights and the engine drives (contract section 4, layout B). */
+export const DRIVEN_TWIST_BONES = Object.freeze(SIDES.flatMap((s) => [`upperarm_twist_01_${s}`, `lowerarm_twist_01_${s}`]));
+export const TWIST_ZERO_EPS = 1e-5;
+/** A driven twist bone must carry at least this much weight somewhere, or the declaration describes a different skin. */
+export const TWIST_MIN_DRIVEN_WEIGHT = 0.05;
+
+/**
+ * Twist-bone skin weights checked against the rig's declaration (contract section 4).
+ *   no skinFixups (layout A): every `*twist*` joint carries zero weight (<= 1e-5).
+ *   skinFixups (layout B):    the declaration uses only implemented values, all four arm twist bones are joints of the
+ *                             skin and at least one carries real weight (>= TWIST_MIN_DRIVEN_WEIGHT; one that carries
+ *                             none is a warning), and no other twist joint (thigh_twist_*) is weighted, because the
+ *                             engine drives only the arm bones.
+ * @returns {{declared:boolean, maxTwistWeight:number, perBone:Object<string,number>, errors:string[], warnings:string[], ok:boolean}}
+ */
+export function auditTwistWeights(parsed) {
+  const skin = parsed.skins[0] || { joints: [] };
+  const perBone = {};
+  const slotName = skin.joints.map((j) => parsed.nodes[j]?.name || '');
+  slotName.forEach((n) => { if (/twist/i.test(n)) perBone[n] = 0; });
+  for (const m of parsed.meshes) for (const p of m.primitives) {
+    if (!p.joints || !p.weights) continue;
+    for (let i = 0; i < p.joints.length; i++) {
+      const n = slotName[p.joints[i]];
+      if (n in perBone && p.weights[i] > perBone[n]) perBone[n] = p.weights[i];
+    }
+  }
+  const fix = parsed.skinFixups || null;
+  const maxTwistWeight = Math.max(0, ...Object.values(perBone));
+  const errors = [], warnings = [];
+  if (!fix) {
+    if (maxTwistWeight > TWIST_ZERO_EPS) errors.push(`twist bones are weighted (max ${maxTwistWeight.toFixed(4)}) but asset.extras.skinFixups is not declared`);
+  } else {
+    if (fix.upperarm_twist !== 'counter') errors.push(`skinFixups.upperarm_twist is "${fix.upperarm_twist}", expected "counter"`);
+    if (fix.lowerarm_twist !== 'with_wrist') errors.push(`skinFixups.lowerarm_twist is "${fix.lowerarm_twist}", expected "with_wrist"`);
+    if (fix.blend && fix.blend !== 'linear') errors.push(`skinFixups.blend is "${fix.blend}", expected "linear"`);
+    for (const k of ['upperarm_twist_frac', 'lowerarm_twist_frac']) {
+      if (fix[k] != null && !(Number.isFinite(fix[k]) && fix[k] > 0 && fix[k] <= 1)) errors.push(`skinFixups.${k} is ${fix[k]}, expected a number in (0, 1]`);
+    }
+    const driven = DRIVEN_TWIST_BONES.filter((b) => (perBone[b] ?? 0) >= TWIST_MIN_DRIVEN_WEIGHT);
+    if (driven.length === 0) errors.push(`skinFixups is declared but no arm twist bone carries skin weight (max ${maxTwistWeight.toFixed(4)}): the declaration does not describe this skin`);
+    for (const b of DRIVEN_TWIST_BONES) {
+      if (!(b in perBone)) errors.push(`skinFixups is declared but "${b}" is not a joint of the skin`);
+      else if (!driven.includes(b)) warnings.push(`skinFixups is declared but "${b}" carries little or no skin weight (max ${perBone[b].toFixed(4)})`);
+    }
+    for (const [b, w] of Object.entries(perBone)) {
+      if (!DRIVEN_TWIST_BONES.includes(b) && w > TWIST_ZERO_EPS) errors.push(`"${b}" is weighted (max ${w.toFixed(4)}) but the engine only drives the arm twist bones`);
+    }
+  }
+  return { declared: Boolean(fix), maxTwistWeight, perBone, errors, warnings, ok: errors.length === 0 };
+}
+
 let _shared = null;
 export function loadSharedClips() {
   if (_shared === null) _shared = fs.existsSync(SHARED_CLIPS_PATH) ? parseGLB(fs.readFileSync(SHARED_CLIPS_PATH)) : false;
@@ -130,11 +182,7 @@ export function checkCharacter(parsed, { role = 'foe', sharedParsed = loadShared
   const diag = inst.getBoneSkinningDiagnostics({ sockets: {} });
   const fix = parsed.skinFixups;
   if (diag.maxTwistSkinWeight > 1e-5 && !fix) errors.push(`skin is weighted to twist bones (max ${diag.maxTwistSkinWeight.toFixed(3)}) but asset.extras.skinFixups is absent, so nothing drives them`);
-  if (fix) {
-    if (fix.upperarm_twist !== 'counter') errors.push(`skinFixups.upperarm_twist is "${fix.upperarm_twist}"; the engine implements "counter"`);
-    if (fix.lowerarm_twist !== 'with_wrist') errors.push(`skinFixups.lowerarm_twist is "${fix.lowerarm_twist}"; the engine implements "with_wrist"`);
-    if (fix.blend && fix.blend !== 'linear') errors.push(`skinFixups.blend is "${fix.blend}"; the engine skins with linear blend only`);
-  }
+  if (fix) { const tw = auditTwistWeights(parsed); errors.push(...tw.errors); warnings.push(...tw.warnings); }
   if (!diag.socketBindValid) errors.push('a socket resolves to a degenerate transform');
 
   // --- materials

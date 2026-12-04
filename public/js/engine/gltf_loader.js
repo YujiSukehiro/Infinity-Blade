@@ -1067,7 +1067,8 @@ export class GLTFInstance {
         for (let i = 0; i < p.joints.length; i++) if (tMask[p.joints[i]] && p.weights[i] > maxW) maxW = p.weights[i];
       this.parsed._maxTwistW = maxW;
     }
-    let finiteJoints = true, twistCount = 0, twistOk = this.parsed._maxTwistW <= 1e-5;
+    // twist weight is only a fault when nothing drives the bones (no skinFixups); unit quaternions are checked for every rig
+    let finiteJoints = true, twistCount = 0, twistOk = this.parsed._maxTwistW <= 1e-5 || Boolean(this.parsed.skinFixups);
     for (let i = 0, lim = Math.min(boneCount, MAX_SKIN_JOINTS) * 16; i < lim; i++) if (!Number.isFinite(this.jointMatrices[i])) { finiteJoints = false; break; }
     for (let j = 0; j < boneCount; j++) {
       const nIdx = joints[j];

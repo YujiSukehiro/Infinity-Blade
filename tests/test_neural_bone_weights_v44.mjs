@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import { GLTFInstance, parseGLB } from '../public/js/engine/gltf_loader.js';
 import { Quat } from '../public/js/engine/math.js';
+import { auditTwistWeights } from '../tools/character_contract/check_character_glb.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE_ROOT = path.resolve(__dirname, '..');
@@ -139,7 +140,7 @@ test('2. Cycle 43 Quantitative Before (v43) vs After (v44) Report & SOTA 2025-20
   );
 });
 
-test('3. All 37 Character/Armor GLBs: Zero Cross-Limb Leakage, Zero Twist Weight, Spine Collinearity & Sockets', () => {
+test('3. All 37 Character/Armor GLBs: Zero Cross-Limb Leakage, Twist Weight per skinFixups, Spine Collinearity & Sockets', () => {
   const itemsCatalog = JSON.parse(fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/assets/data/items_catalog.json'), 'utf8'));
   const enemiesCatalog = JSON.parse(fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/assets/data/enemies_catalog.json'), 'utf8'));
 
@@ -154,7 +155,13 @@ test('3. All 37 Character/Armor GLBs: Zero Cross-Limb Leakage, Zero Twist Weight
     const diag = inst.getBoneSkinningDiagnostics();
     assert.ok(diag.boneCount >= 52 && diag.boneCount <= 128, `${rel}: expected 52..128 bones, got ${diag.boneCount}`);
     assert.equal(diag.finiteJointMatrices, true, `${rel}: non-finite joint skinning matrices`);
-    assert.ok(diag.maxTwistSkinWeight <= 1e-5, `${rel}: non-zero twist skin weight ${diag.maxTwistSkinWeight}`);
+    // Layout A (no asset.extras.skinFixups): twist bones carry zero weight. Layout B (declared): the arm twist
+    // bones carry weight consistent with the declaration (docs/CHARACTER_PIPELINE_CONTRACT.md section 4).
+    const tw = auditTwistWeights(inst.parsed);
+    assert.equal(diag.twistDriven, tw.declared, `${rel}: loader twistDriven must follow the skinFixups declaration`);
+    if (!tw.declared) assert.ok(diag.maxTwistSkinWeight <= 1e-5, `${rel}: non-zero twist skin weight ${diag.maxTwistSkinWeight} without skinFixups`);
+    else assert.ok(diag.maxTwistSkinWeight > 1e-5, `${rel}: skinFixups declared but no twist skin weight`);
+    assert.deepEqual(tw.errors, [], `${rel}: twist weights inconsistent with the declaration`);
     assert.equal(diag.twistRestIntegrity, true, `${rel}: twist rest quaternion integrity failed`);
     assert.equal(diag.socketBindValid, true, `${rel}: calibrated socket bind matrix invalid`);
 
@@ -216,6 +223,38 @@ test('3. All 37 Character/Armor GLBs: Zero Cross-Limb Leakage, Zero Twist Weight
       assert.ok(downDot >= 0.79, `${rel}: Idle_Combat upperarm_${side} downDot=${downDot.toFixed(4)} < 0.79`);
     }
   }
+});
+
+test('3b. Twist-weight rule follows asset.extras.skinFixups: zero when undeclared, weighted arm twist bones when declared', () => {
+  const FIX = { version: 1, upperarm_twist: 'counter', upperarm_twist_frac: 0.5, lowerarm_twist: 'with_wrist', lowerarm_twist_frac: 0.75, blend: 'linear' };
+  const load = () => { const b = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/assets/models/characters/foe_01.glb')); return parseGLB(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
+  const slotOf = (p, name) => p.skins[0].joints.findIndex((j) => p.nodes[j].name === name);
+  const weight = (p, name, w, at = 0) => { const pr = p.meshes[0].primitives[0]; pr.joints[at * 4] = slotOf(p, name); pr.weights[at * 4] = w; };
+
+  // shipped layout A: no declaration, no weight
+  const a = load();
+  assert.equal(a.skinFixups, null);
+  assert.deepEqual(auditTwistWeights(a).errors, []);
+  // weighted without a declaration: refused
+  weight(a, 'upperarm_twist_01_l', 0.6);
+  assert.ok(auditTwistWeights(a).errors.some((e) => e.includes('skinFixups is not declared')));
+  // the same skin declared: accepted, and the loader treats it as driven rather than as a twist fault
+  a.skinFixups = { ...FIX };
+  assert.deepEqual(auditTwistWeights(a).errors, []);
+  const inst = new GLTFInstance({ parsed: a, url: 'synthetic' }); inst.update(0);
+  const d = inst.getBoneSkinningDiagnostics();
+  assert.equal(d.twistDriven, true);
+  assert.equal(d.twistRestIntegrity, true);
+  // declared but nothing weighted: the declaration does not describe the skin
+  const b = load(); b.skinFixups = { ...FIX };
+  assert.ok(auditTwistWeights(b).errors.some((e) => e.includes('no arm twist bone carries skin weight')));
+  // declared, but a thigh twist bone (never driven) is weighted
+  const c = load(); c.skinFixups = { ...FIX };
+  weight(c, 'lowerarm_twist_01_r', 0.7, 0); weight(c, 'thigh_twist_01_l', 0.3, 1);
+  assert.ok(auditTwistWeights(c).errors.some((e) => e.includes('thigh_twist_01_l')));
+  // unimplemented convention
+  c.skinFixups = { ...FIX, lowerarm_twist: 'free' };
+  assert.ok(auditTwistWeights(c).errors.some((e) => e.includes('lowerarm_twist')));
 });
 
 test('4. Scabbard Draw/Stow Socket Handoff Precision (<= 1.20cm) Preserved Under v44 Neural Bone Pivots', () => {

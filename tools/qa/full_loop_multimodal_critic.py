@@ -493,6 +493,40 @@ def _evaluate_pose_sheet_silhouettes(
     }
 
 
+DRIVEN_TWIST_BONES = ("upperarm_twist_01_l", "lowerarm_twist_01_l", "upperarm_twist_01_r", "lowerarm_twist_01_r")
+
+
+def audit_twist_weights(fixups: dict | None, per_bone_w: dict[str, float], max_twist_w: float) -> list[str]:
+    """Twist-bone weights against the rig's `asset.extras.skinFixups` declaration.
+
+    Same rule as auditTwistWeights in tools/character_contract/check_character_glb.mjs: without a declaration every
+    twist joint carries zero weight (<= 1e-5); with one, the values are the implemented ones, all four arm twist bones
+    are joints, at least one carries real weight (>= 0.05) and no other twist joint is weighted.
+    """
+    if not fixups:
+        return [f"non-zero twist-bone skin weight {round(max_twist_w, 7)} without asset.extras.skinFixups"] if max_twist_w > 1e-5 else []
+    errs: list[str] = []
+    if fixups.get("upperarm_twist") != "counter":
+        errs.append(f"skinFixups.upperarm_twist is {fixups.get('upperarm_twist')!r}, expected 'counter'")
+    if fixups.get("lowerarm_twist") != "with_wrist":
+        errs.append(f"skinFixups.lowerarm_twist is {fixups.get('lowerarm_twist')!r}, expected 'with_wrist'")
+    if fixups.get("blend") not in (None, "linear"):
+        errs.append(f"skinFixups.blend is {fixups.get('blend')!r}, expected 'linear'")
+    for k in ("upperarm_twist_frac", "lowerarm_twist_frac"):
+        v = fixups.get(k)
+        if v is not None and not (isinstance(v, (int, float)) and 0 < v <= 1):
+            errs.append(f"skinFixups.{k} is {v!r}, expected a number in (0, 1]")
+    for b in DRIVEN_TWIST_BONES:
+        if b not in per_bone_w:
+            errs.append(f"skinFixups declared but {b} is not a joint of the skin")
+    if not any(per_bone_w.get(b, 0.0) >= 0.05 for b in DRIVEN_TWIST_BONES):
+        errs.append("skinFixups declared but no arm twist bone carries skin weight")
+    for b, w in per_bone_w.items():
+        if b not in DRIVEN_TWIST_BONES and w > 1e-5:
+            errs.append(f"{b} is weighted ({round(w, 4)}) but only the arm twist bones are driven")
+    return errs
+
+
 def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -> tuple[dict[str, Any], list[str]]:
     t0 = time.perf_counter()
     errors: list[str] = []
@@ -510,6 +544,7 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
             slot for slot, nd_i in enumerate(sc.joints) if "twist" in sc.nodes[nd_i]["name"].lower()
         }
         max_twist_w = 0.0
+        per_bone_w: dict[str, float] = {sc.nodes[sc.joints[s]]["name"]: 0.0 for s in twist_slots}
         if twist_slots:
             t_lut = np.zeros(max(256, bone_count + 1), dtype=bool)
             for s in twist_slots:
@@ -519,12 +554,22 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
                     mask = t_lut[prim["joints"]]
                     if np.any(mask):
                         max_twist_w = max(max_twist_w, float(prim["weights"][mask].max()))
+                        for s in twist_slots:
+                            m_s = prim["joints"] == s
+                            if np.any(m_s):
+                                nm = sc.nodes[sc.joints[s]]["name"]
+                                per_bone_w[nm] = max(per_bone_w[nm], float(prim["weights"][m_s].max()))
+        fixups = ((sc.gltf.get("asset") or {}).get("extras") or {}).get("skinFixups")
+        fixups = fixups if isinstance(fixups, dict) else None
+        twist_errors = audit_twist_weights(fixups, per_bone_w, max_twist_w)
         missing_socks = [sk for sk in required_sockets if sk not in sc.node_by_name]
         return {
             "model": p.name,
             "boneCount": bone_count,
             "twistJointCount": len(twist_slots),
             "maxTwistSkinWeight": round(max_twist_w, 7),
+            "skinFixupsDeclared": fixups is not None,
+            "twistWeightErrors": twist_errors,
             "missingSockets": missing_socks,
             "animCount": len(sc.animations),
             "scene": sc,
@@ -536,8 +581,10 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
     for ri in rig_infos:
         if not (52 <= ri["boneCount"] <= 128):
             errors.append(f"{ri['model']}: boneCount={ri['boneCount']} outside [52..128]")
-        if ri["maxTwistSkinWeight"] > 1e-5:
-            errors.append(f"{ri['model']}: non-zero twist-bone skin weight {ri['maxTwistSkinWeight']}")
+        # Layout A (no asset.extras.skinFixups): zero twist weight. Layout B (declared): arm twist bones weighted as
+        # declared, driven by the loader (docs/CHARACTER_PIPELINE_CONTRACT.md section 4).
+        for te in ri["twistWeightErrors"]:
+            errors.append(f"{ri['model']}: {te}")
         if ri["missingSockets"]:
             errors.append(f"{ri['model']}: missing calibrated sockets {ri['missingSockets']}")
 
@@ -679,6 +726,7 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
             "model": ri["model"],
             "boneCount": ri["boneCount"],
             "maxTwistSkinWeight": ri["maxTwistSkinWeight"],
+            "skinFixupsDeclared": ri["skinFixupsDeclared"],
             "worstMacroStretchRatio": round(model_worst_stretch, 4),
             "minJointPinchRetentionRatio": round(model_worst_pinch, 4),
             "minBladeTorsoClearanceMeters": round(model_min_bt, 4) if is_hero else None,
@@ -773,6 +821,9 @@ def evaluate_3d_bone_and_silhouette_domain(vit: ViTDualBackboneSaliencyEngine) -
         "riggedCharactersAudited": len(rig_infos),
         "deepPosedCharactersAudited": len(character_pose_audits),
         "allTwistWeightsZero": all(r["maxTwistSkinWeight"] <= 1e-5 for r in rig_infos),
+        "skinFixupsRigCount": sum(1 for r in rig_infos if r["skinFixupsDeclared"]),
+        "allUndeclaredTwistWeightsZero": all(r["maxTwistSkinWeight"] <= 1e-5 for r in rig_infos if not r["skinFixupsDeclared"]),
+        "allDeclaredTwistWeightsConsistent": all(not r["twistWeightErrors"] for r in rig_infos if r["skinFixupsDeclared"]),
         "all5SocketsCalibrated": all(len(r["missingSockets"]) == 0 for r in rig_infos),
         "heroMaxMacroEdgeStretchRatio": round(max_macro_stretch, 4),
         "heroMaxP99EdgeStretchRatio": round(max_p99_stretch, 4),

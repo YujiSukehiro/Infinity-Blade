@@ -314,8 +314,9 @@ from 6.4.
 2. Copy to the path in section 2, add or update the `enemies_db.js` entry, run `python3 tools/build_asset_manifest.py`.
 3. Run the test suite.
 
-Known follow-up when the first layout-B rig is installed under `public/`: `tests/test_neural_bone_weights_v44.mjs`,
-`tests/test_full_loop_multimodal_critic_v44.mjs` and `tools/qa/full_loop_multimodal_critic.py` assert that every
-shipped rig has zero twist-bone skin weight. That was the only layout when they were written. They will need a
-second branch (weighted twist bones are valid when `skinFixups` is declared; the loader reports this as
-`twistDriven` in `getBoneSkinningDiagnostics`). They have not been changed here.
+Twist-weight assertions in the suite follow the declaration: `tests/test_neural_bone_weights_v44.mjs`,
+`tests/test_full_loop_multimodal_critic_v44.mjs` and `tools/qa/full_loop_multimodal_critic.py` require zero twist
+weight only for rigs without `skinFixups`. A rig that declares it must weight at least one arm twist bone (all four
+must be joints), use only the implemented values, and leave `thigh_twist_01_*` unweighted (`auditTwistWeights` in
+the checker, `audit_twist_weights` in the critic). The loader reports `twistDriven` and does not count driven
+weight as a `twistRestIntegrity` fault.
