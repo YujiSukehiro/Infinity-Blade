@@ -1,0 +1,74 @@
+{
+ "version": 1,
+ "layout": "shoulder",
+ "arenas": {
+  "auction_floor": {
+   "name": "The Auction Floor",
+   "nodes": [
+    "NODE_06"
+   ],
+   "bytes": 4046295
+  },
+  "causeway": {
+   "name": "The Causeway and Chain Gate",
+   "nodes": [
+    "NODE_02"
+   ],
+   "bytes": 4359048
+  },
+  "figurehead_yard": {
+   "name": "Figurehead Yard",
+   "nodes": [
+    "NODE_04"
+   ],
+   "bytes": 3896757
+  },
+  "gallery_of_bells": {
+   "name": "The Gallery of Bells",
+   "nodes": [
+    "NODE_08"
+   ],
+   "bytes": 4506829
+  },
+  "lantern": {
+   "name": "The Watch Room and the Lantern",
+   "nodes": [
+    "NODE_10",
+    "NODE_11"
+   ],
+   "bytes": 3624089
+  },
+  "oil_stair": {
+   "name": "The Oil Stair",
+   "nodes": [
+    "NODE_09"
+   ],
+   "bytes": 4003267
+  },
+  "ropewalk": {
+   "name": "The Ropewalk",
+   "nodes": [
+    "NODE_05"
+   ],
+   "bytes": 4154487
+  },
+  "shingle": {
+   "name": "The Shingle",
+   "nodes": [
+    "NODE_01"
+   ],
+   "bytes": 4028602
+  }
+ },
+ "nodes": {
+  "NODE_01": "shingle",
+  "NODE_02": "causeway",
+  "NODE_04": "figurehead_yard",
+  "NODE_05": "ropewalk",
+  "NODE_06": "auction_floor",
+  "NODE_08": "gallery_of_bells",
+  "NODE_09": "oil_stair",
+  "NODE_10": "lantern",
+  "NODE_11": "lantern"
+ }
+}

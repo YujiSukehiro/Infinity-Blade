@@ -969,8 +969,7 @@ this.renderer?._ensureZonePanoramaLoaded?.(this._resolveZoneSkyPanoramaUri(node.
 await this._prefetchUrlsParallel(prefetchUrls);
 this.renderer?.setZoneByNode?.(node.id);
 this._syncEbbAtmosphere(node.id);
-const arenaAsset=await this._safeLoadGLB(arenaModelPath);
-this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
+await this._spawnArenaForNode(node.id,arenaModelPath);
 if(savedPhase==='EXPLORATION'){const playerPos=node.encounter?.playerCombatPos||[0,0,1.8];
 const foePos=node.encounter?.foeSpawnPos||[0,0,-2.2];
 await this.spawnEquippedKnight(playerPos,knightLoadout,foePos);
@@ -1146,6 +1145,18 @@ _getWorldEnchantmentTiers(){const totals=syncSaveSlotState(this.slot);
 const helmEnch=totals.resolvedGear.helmet?.enchantment;
 return{goldDropTier:helmEnch?.type==='goldDrop'?enchantmentTierSymbol(helmEnch.tier):'none',lifeDropTier:helmEnch?.type==='lifeDrop'?enchantmentTierSymbol(helmEnch.tier):'none',goldPlusTier:helmEnch?.type==='gold'?enchantmentTierSymbol(helmEnch.tier):'none',itemDropTier:helmEnch?.type==='itemDrop'?enchantmentTierSymbol(helmEnch.tier):'none',};
 }
+/* Arena for a node: the projected-panorama arena when assets/arenas/index.json maps the node to one, else the GLB
+   at modelPath. `stillCurrent` lets a caller drop the result when a newer scene load has started meanwhile. */
+async _spawnArenaForNode(nodeId,modelPath,stillCurrent=null){const node=CASTLE_NODES[nodeId];
+if(node&&node.modelPath===modelPath&&typeof this.renderer.loadPanoArena==='function'){const standoff=resolveCombatStandoffPositions(nodeId);
+const pano=await this.renderer.loadPanoArena(nodeId,{playerPos:standoff.playerPos,foePos:standoff.foePos,url:modelPath});
+if(stillCurrent&&!stillCurrent()){if(pano)this.renderer.clearPanoArena?.();return null;}
+if(pano){this.sceneActors.arena=pano;return pano;}}
+else{this.renderer.clearPanoArena?.();}
+const arenaAsset=await this._safeLoadGLB(modelPath);
+if(stillCurrent&&!stillCurrent())return null;
+this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
+return this.sceneActors.arena;}
 async _safeLoadGLB(path){try{return await this.renderer.loadGLBAsset(path);
 }catch{const fallbackParsed=createProceduralFallbackParsedGLB(path);
 if(this.renderer.gl&&this.renderer.fallbackTextures){const uploaded=await uploadParsedGLB(this.renderer.gl,fallbackParsed,this.renderer.fallbackTextures
@@ -1899,8 +1910,7 @@ this._syncWeaponTrailElement(null);
 this.renderer.clearScene();
 this.renderer.setZoneByNode('NODE_01');
 this._syncEbbAtmosphere('NODE_01');
-const arenaAsset=await this._safeLoadGLB(CASTLE_NODES.NODE_01.modelPath);
-this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
+await this._spawnArenaForNode('NODE_01',CASTLE_NODES.NODE_01.modelPath);
 await this.spawnEquippedKnight([0,0,0.8],null,[0,0,1.8]);
 if(this.sceneActors.hero)this.sceneActors.hero.visible=true;
 this.renderer.camera.setCombatAnchors([0,0,0.8],[0,0,-2.5]);
@@ -2165,8 +2175,7 @@ this._syncEbbAtmosphere(node.id);
 this._exploreFootstepAccumSec=0;
 this._exploreFootstepIndex=0;
 this.sceneActors.worldProps=[];
-const arenaAsset=await this._safeLoadGLB(node.modelPath);
-this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
+await this._spawnArenaForNode(node.id,node.modelPath);
 const playerPos=node.encounter?.playerCombatPos||[0,0,1.8];
 const foePos=node.encounter?.foeSpawnPos||[0,0,-2.2];
 this.currentEncounterSpec=nextEncounterSpec;
@@ -3646,9 +3655,7 @@ this.renderer.setZoneByNode('NODE_01');
 this._syncEbbAtmosphere('NODE_01');
 const pPos=n1.encounter?.playerCombatPos||[0,0,1.8];
 const tPos=n1.encounter?.foeSpawnPos||[0,0,-2.2];
-const arenaAsset=await this._safeLoadGLB(n1.modelPath);
-if(this._enterNodeSeq!==vowStageSeq)return;
-this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
+if(!(await this._spawnArenaForNode(n1.id,n1.modelPath,()=>this._enterNodeSeq===vowStageSeq)))return;
 await this.spawnEquippedKnight(pPos,eq,tPos);
 if(this._enterNodeSeq!==vowStageSeq)return;
 this.currentEncounterSpec=vowEnc;
@@ -4062,8 +4069,7 @@ this._syncWeaponTrailElement(null);
 this.renderer.clearScene();
 this.renderer.setZoneByNode('ARENA_DRY_DOCK');
 this._syncEbbAtmosphere('ARENA_DRY_DOCK');
-const arenaAsset=await this._safeLoadGLB(CASTLE_NODES.ARENA_DRY_DOCK.modelPath);
-this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
+await this._spawnArenaForNode('ARENA_DRY_DOCK',CASTLE_NODES.ARENA_DRY_DOCK.modelPath);
 await this.spawnEquippedKnight([0,0,1.8],null,[0,0,-2.2]);
 await this.spawnFoeActor(waveSpec.foeId,[0,0,-2.2],0,[0,0,1.8]);
 this.renderer.evictUnusedAssets?.();
@@ -4272,8 +4278,7 @@ this._syncWeaponTrailElement(null);
 this.renderer.clearScene();
 this.renderer.setZoneByNode('ARENA_DRY_DOCK');
 this._syncEbbAtmosphere('ARENA_DRY_DOCK');
-const arenaAsset=await this._safeLoadGLB(CASTLE_NODES.ARENA_DRY_DOCK.modelPath);
-this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
+await this._spawnArenaForNode('ARENA_DRY_DOCK',CASTLE_NODES.ARENA_DRY_DOCK.modelPath);
 const foeSpec=getFoeById(foeTierSpec.foeId)||getFoeById('foe_01');
 const rigClass=foeSpec?.rigClass||foeTierSpec.rig||'RIG_A_KNIGHT';
 const standoff=resolveCombatStandoffPositions('ARENA_DRY_DOCK',rigClass);
@@ -4393,8 +4398,7 @@ this.renderer.setZoneByNode('NODE_01');
 this._syncEbbAtmosphere('NODE_01');
 const pPos=n1.encounter?.playerCombatPos||[0,0,1.8];
 const tPos=n1.encounter?.foeSpawnPos||[0,0,-2.2];
-const arenaAsset=await this._safeLoadGLB(n1.modelPath);
-this.sceneActors.arena=this.renderer.spawnInstance(arenaAsset);
+await this._spawnArenaForNode(n1.id,n1.modelPath);
 await this.spawnEquippedKnight(pPos,eq,tPos);
 this.currentEncounterSpec=vowEnc;
 if(vowEnc){await this.spawnFoeActor(vowEnc.foeId,tPos,0,pPos);

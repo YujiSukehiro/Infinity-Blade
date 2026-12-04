@@ -596,6 +596,8 @@ this._rebuildMatrices(fovDeg);
 return { worldTimeScale: timeScale, hitstopActive: false };
 }
 _rebuildMatrices(fovDeg = this.fovSpring.value) {
+// Projected-panorama arenas keep the eye inside the volume their projection is valid for (renderer.loadPanoArena).
+if (this.panoCameraHook) this.panoCameraHook(this.eye, this.target);
 Mat4.lookAt(this.viewMatrix, this.eye, this.target, this.up);
 Vec3.set(this.camRight, this.viewMatrix[0], this.viewMatrix[4], this.viewMatrix[8]);
 Vec3.set(this.camUp, this.viewMatrix[1], this.viewMatrix[5], this.viewMatrix[9]);
