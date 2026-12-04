@@ -19,10 +19,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ARROWS = {"→": (1, 0), "↗": (1, -1), "↑": (0, -1), "↖": (-1, -1), "←": (-1, 0), "↙": (-1, 1), "↓": (0, 1), "↘": (1, 1)}
-OPEN = ("NEUTRAL_STANDOFF", "BREAK_STUN_WINDOW", "FOE_STEPBACK", "FOE_GUARD_DEFLECT", "STAB_OPPORTUNITY")
+OPEN = ("NEUTRAL_STANDOFF", "BREAK_STUN_WINDOW", "FOE_STEPBACK", "FOE_GUARD_DEFLECT")
 UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) "
       "Version/18.0 Mobile/15E148 Safari/604.1")
-DEFAULT_FOES = "foe_01,foe_02,foe_03,foe_04,foe_05,foe_07,foe_08,foe_10,foe_14,foe_15,foe_17,foe_19,foe_22,foe_26"
+DEFAULT_FOES = ("foe_01,foe_02,foe_03,foe_04,foe_05,foe_06,foe_07,foe_08,foe_10,foe_14,foe_15,foe_17,foe_19,foe_21,foe_22,foe_25,foe_26,"
+               "foe_28")
 
 STATE_JS = """() => { const g = window.__EB_GAME__; const f = g && g.combatFSM;
   return { phase: g ? g.phase : null, st: f ? f.state : null, foeHp: f && f.foe ? f.foe.hp : null, foeId: g && g.sceneActors.foe ? g.sceneActors.foe.foeId : null,
@@ -34,7 +35,9 @@ STATE_JS = """() => { const g = window.__EB_GAME__; const f = g && g.combatFSM;
       if ((/^(SWIPE|DRAG) [→↗↑↖←↙↓↘]$/.test(t) || t === 'DODGE! ◀ ▶' || t === 'BLOCK / DODGE') && e.getBoundingClientRect().width > 0) return t; } return null; })(),
     swing: f && f.currentSwing ? { w: f.currentSwing.scaledWindupSec || 0.55, e: f.swingElapsedSec || 0, move: f.currentSwing.moveName || null } : null }; }"""
 
-HERO_VIS_JS = """(v) => { const h = window.__EB_GAME__.sceneActors.hero; if (h) { h.visible = v; if (h._threeRoot) h._threeRoot.visible = v; }
+HERO_VIS_JS = """(v) => { const h = window.__EB_GAME__.sceneActors.hero; if (h) { h.visible = v; if (h._threeRoot) h._threeRoot.visible = v;
+    // her shield / sword are separate instances riding her bones: hide them too (else the shield floats in front of the foe)
+    for (const att of (h.attachments ? h.attachments.values() : [])) { const i = att && att.instance; if (i) { i.visible = v; if (i._threeRoot) i._threeRoot.visible = v; } } }
   return true; }"""
 
 SWAP_JS = """async (foeId) => { const g = window.__EB_GAME__;
@@ -149,6 +152,9 @@ def main() -> int:
                             hold(466, 388, 750)
                         else:
                             hold(49 if i % 2 else 883, 382, 420)
+                    elif s["st"] == "STAB_OPPORTUNITY":
+                        # the gamepad confirm's stab (what the stab reticle tap does); giants open this way, not by parries
+                        pg.evaluate("() => window.__EB_GAME__.combatFSM.handleIntent({ type: 'STAB_KEY_TAP' })")
                     elif s["st"] in OPEN:
                         swipe(*[(1, 0), (-1, 0), (0, 1), (1, 1)][i % 4])
                     elif s["st"] == "SWORD_CLASH_QTE":
@@ -158,14 +164,18 @@ def main() -> int:
 
                 hp0 = pg.evaluate(STATE_JS)["foeHp"]
                 hit = False
+                seen = {}
                 for i in range(160):
                     s = step(i)
+                    seen[s["st"]] = seen.get(s["st"], 0) + 1
+                    if s["prompt"]:
+                        seen["prompt " + s["prompt"]] = seen.get("prompt " + s["prompt"], 0) + 1
                     if s["foeHp"] is not None and hp0 is not None and s["foeHp"] < hp0:
                         r["shots"].append([shot("4_hit", foe, cast), s["clip"], s["st"]])
                         hit = True
                         break
                 if not hit:
-                    r["notes"].append("no hit landed")
+                    r["notes"].append("no hit landed; states seen " + json.dumps(seen))
                 # death
                 pg.evaluate("() => { const f = window.__EB_GAME__.combatFSM; if (f && f.foe) f.foe.hp = 1; }")
                 dead = None
@@ -183,7 +193,8 @@ def main() -> int:
                     wait_for(lambda s: s["clip"] == "Death_Collapse", 8)
                     pg.evaluate("""() => { const st = document.createElement('style'); st.id = '__qa_hide_ui';
                       st.textContent = '* { visibility: hidden !important; } canvas { visibility: visible !important; }'; document.head.appendChild(st);
-                      const h = window.__EB_GAME__.sceneActors.hero; if (h) { h.visible = false; if (h._threeRoot) h._threeRoot.visible = false; } }""")
+                      } """)
+                    pg.evaluate(HERO_VIS_JS, False)
                     for tag, ms in (("5_death_a", 500), ("6_death_b", 1000), ("7_death_c", 1800)):
                         pg.wait_for_timeout(ms)
                         s = pg.evaluate(STATE_JS)
