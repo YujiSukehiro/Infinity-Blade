@@ -43,7 +43,7 @@ echo ""
 echo "  3. Install Permanent 100% Offline iPhone Home-Screen App ($0, Never Expires):"
 echo "     Run with '--tunnel' (or in another terminal: cloudflared tunnel --url http://localhost:${PORT})"
 echo "     Open the https://*.trycloudflare.com link in iPhone Safari ->"
-echo "     Tap Share [↑] -> 'Add to Home Screen' -> Launch 'Infinity Blade' in Landscape!"
+echo "     Tap Share [↑] -> 'Add to Home Screen' -> Launch 'Ebbsworn' in Landscape!"
 echo "------------------------------------------------------------------------"
 echo "  Scan with iPhone Camera (${LAN_URL}):"
 "$PY_BIN" scripts/serve_https_lan.py --print-qr "$LAN_URL" || true

@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Infinity Blade",
-  "short_name": "Infinity Blade",
-  "description": "Faithful 3D WebGL2 recreation of Infinity Blade (2010, v1.0–v1.4: Deathless Kings, Arena & Awakening).",
+  "name": "Ebbsworn",
+  "short_name": "Ebbsworn",
+  "description": "Ebbsworn: one-on-one swipe duels up a wreck-built lighthouse. The sea returns what the Light has taken.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

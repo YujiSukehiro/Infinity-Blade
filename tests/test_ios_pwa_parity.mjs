@@ -741,15 +741,15 @@ test('7. Cycle 28 Turnkey package.json Scripts, Mac + iPhone README Guide Accura
     'Okabe-Ito',
     'Reduced Motion',
     'Large Subtitles',
-    'Ending A',
-    'Ending B',
-    'Ending C',
-    'Negative Bloodlines',
-    'Kuero',
-    'Gortoel',
-    'Ealoseum',
-    'Archarin',
-    'NewGame+',
+    'Ending: Tend',
+    'Ending: Break',
+    'the Root',
+    'Spring Tides',
+    'Tallywife',
+    'Windlass',
+    'Briner',
+    'Cantor',
+    'Next Moon',
     'Survivor',
     'Multiplayer',
   ]) {
@@ -1853,7 +1853,7 @@ test('11. Cycle 34 End-to-End Integration: PBRTexturePool Deduplication, <=135 M
   void UIManager;
 });
 
-test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/infinity-blade/), .nojekyll, deploy-pages.yml & Subpath-Safe sw.js v37 + DeviceAssetStore Gate', async () => {
+test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/ebbsworn/), .nojekyll, deploy-pages.yml & Subpath-Safe sw.js v37 + DeviceAssetStore Gate', async () => {
   // 1) Verify static GitHub Pages deployment files (`public/.nojekyll`, `.github/workflows/deploy-pages.yml`, subpath-relative manifests & index.html)
   const nojekyllPath = path.join(PUBLIC_DIR, '.nojekyll');
   assert.ok(fs.existsSync(nojekyllPath), 'public/.nojekyll must exist for GitHub Pages static deployment');
@@ -1879,17 +1879,17 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/infini
   assert.equal(manifestJson.icons[0].src, './assets/ui/app_icon_180.png');
   assert.equal(manifestJson.icons[1].src, './assets/ui/app_icon_512.png');
 
-  // 2) Verify sw.js v37 under GitHub Pages project subpath `https://connor.github.io/infinity-blade/`
+  // 2) Verify sw.js v37 under GitHub Pages project subpath `https://connor.github.io/ebbsworn/`
   const swSource = fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'), 'utf8');
   const ghOrigin = 'https://connor.github.io';
-  const ghSubpathBase = `${ghOrigin}/infinity-blade/`;
+  const ghSubpathBase = `${ghOrigin}/ebbsworn/`;
 
   const realVoBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/audio/vo/vo_03_cliff_avenge_vow.m4a'));
   const realGlbBytes = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/models/equipment/wpn_43.glb'));
   const voAb = realVoBytes.buffer.slice(realVoBytes.byteOffset, realVoBytes.byteOffset + realVoBytes.byteLength);
   const glbAb = realGlbBytes.buffer.slice(realGlbBytes.byteOffset, realGlbBytes.byteOffset + realGlbBytes.byteLength);
 
-  // Mock IndexedDB storing canonical `"assets/..."` keys (independent of `/infinity-blade/` subpath!)
+  // Mock IndexedDB storing canonical `"assets/..."` keys (independent of `/ebbsworn/` subpath!)
   const idbAssetsMap = new Map([
     [
       'assets/models/equipment/wpn_43.glb',
@@ -1991,10 +1991,10 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/infini
     if (!online) throw new TypeError('Simulated Offline on GitHub Pages');
     const u = new URL(typeof reqOrUrl === 'string' ? reqOrUrl : reqOrUrl.url, ghSubpathBase);
     assert.ok(
-      u.pathname.startsWith('/infinity-blade/'),
-      `GitHub Pages subpath fetch leaked to root origin instead of /infinity-blade/: ${u.href}`
+      u.pathname.startsWith('/ebbsworn/'),
+      `GitHub Pages subpath fetch leaked to root origin instead of /ebbsworn/: ${u.href}`
     );
-    const rel = u.pathname.slice('/infinity-blade/'.length) || 'index.html';
+    const rel = u.pathname.slice('/ebbsworn/'.length) || 'index.html';
     const diskPath = path.join(PUBLIC_DIR, rel);
     if (!fs.existsSync(diskPath)) return new Response('Not Found', { status: 404 });
     return new Response(fs.readFileSync(diskPath), { status: 200 });
@@ -2060,32 +2060,32 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/infini
   online = false;
   netRequests = 0;
 
-  // a) Sibling repo `https://connor.github.io/other-repo/index.html` must NOT be intercepted by `/infinity-blade/sw.js`
+  // a) Sibling repo `https://connor.github.io/other-repo/index.html` must NOT be intercepted by `/ebbsworn/sw.js`
   const siblingResp = await dispatchGhFetch('https://connor.github.io/other-repo/index.html');
-  assert.equal(siblingResp, null, 'sw.js scoped to /infinity-blade/ must ignore sibling GitHub Pages repos');
+  assert.equal(siblingResp, null, 'sw.js scoped to /ebbsworn/ must ignore sibling GitHub Pages repos');
 
-  // b) Subpath shell navigation (`https://connor.github.io/infinity-blade/?bot=zeta`) & ES module (`js/main.js`)
-  const offlineNav = await dispatchGhFetch('https://connor.github.io/infinity-blade/?bot=zeta', { mode: 'navigate' });
+  // b) Subpath shell navigation (`https://connor.github.io/ebbsworn/?bot=zeta`) & ES module (`js/main.js`)
+  const offlineNav = await dispatchGhFetch('https://connor.github.io/ebbsworn/?bot=zeta', { mode: 'navigate' });
   assert.equal(offlineNav.status, 200);
-  assert.match(await offlineNav.text(), /Infinity Blade/);
+  assert.match(await offlineNav.text(), /Ebbsworn/);
 
-  const offlineMain = await dispatchGhFetch('https://connor.github.io/infinity-blade/js/main.js');
+  const offlineMain = await dispatchGhFetch('https://connor.github.io/ebbsworn/js/main.js');
   assert.equal(offlineMain.status, 200);
   assert.match(await offlineMain.text(), /InfinityBladeGame/);
 
-  const offlineManifest = await dispatchGhFetch('https://connor.github.io/infinity-blade/assets/asset_manifest.json');
+  const offlineManifest = await dispatchGhFetch('https://connor.github.io/ebbsworn/assets/asset_manifest.json');
   assert.equal(offlineManifest.status, 200);
   assert.equal((await offlineManifest.json()).packVersion, 'v37-gh-pages');
 
   // c) Subpath `.glb` & HTTP 206 `.m4a` Range requests resolve canonical `"assets/..."` keys directly from IndexedDB with 0 network calls!
   netRequests = 0;
-  const subGlb = await dispatchGhFetch('https://connor.github.io/infinity-blade/assets/models/equipment/wpn_43.glb?v=37');
+  const subGlb = await dispatchGhFetch('https://connor.github.io/ebbsworn/assets/models/equipment/wpn_43.glb?v=37');
   assert.equal(subGlb.status, 200);
   assert.equal(subGlb.headers.get('Content-Type'), 'model/gltf-binary');
   assert.deepEqual(Buffer.from(await subGlb.arrayBuffer()), realGlbBytes);
   assert.equal(netRequests, 0, 'Subpath IndexedDB asset hit must issue 0 network calls');
 
-  const subVoRange = await dispatchGhFetch('https://connor.github.io/infinity-blade/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+  const subVoRange = await dispatchGhFetch('https://connor.github.io/ebbsworn/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
     headers: { Range: 'bytes=64-319' },
   });
   assert.equal(subVoRange.status, 206);
@@ -2093,7 +2093,7 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/infini
   assert.equal(subVoRange.headers.get('Content-Range'), `bytes 64-319/${realVoBytes.length}`);
   assert.deepEqual(Buffer.from(await subVoRange.arrayBuffer()), realVoBytes.subarray(64, 320));
 
-  const subVoSuffix = await dispatchGhFetch('https://connor.github.io/infinity-blade/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
+  const subVoSuffix = await dispatchGhFetch('https://connor.github.io/ebbsworn/assets/audio/vo/vo_03_cliff_avenge_vow.m4a', {
     headers: { Range: 'bytes=-80' },
   });
   assert.equal(subVoSuffix.status, 206);
@@ -2132,10 +2132,10 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/infini
     data: new Uint8Array([0, 0, 0, 0]).buffer,
   });
   // Force sw.js to ingest the real disk asset_manifest.json (whose wpn_43.glb hash != 'h_glb_v37_stale')
-  const freshManifestResp = await dispatchGhFetch('https://connor.github.io/infinity-blade/assets/asset_manifest.json');
+  const freshManifestResp = await dispatchGhFetch('https://connor.github.io/ebbsworn/assets/asset_manifest.json');
   assert.equal(freshManifestResp.status, 200);
   netRequests = 0;
-  const refreshedGlbResp = await dispatchGhFetch('https://connor.github.io/infinity-blade/assets/models/equipment/wpn_43.glb');
+  const refreshedGlbResp = await dispatchGhFetch('https://connor.github.io/ebbsworn/assets/models/equipment/wpn_43.glb');
   assert.equal(refreshedGlbResp.status, 200);
   assert.equal(netRequests, 1, 'Stale v37 IDB hash must bypass IDB when online so v38 delta-install fetches fresh asset bytes');
   assert.deepEqual(Buffer.from(await refreshedGlbResp.arrayBuffer()), realGlbBytes);
@@ -2148,7 +2148,7 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/infini
     data: glbAb,
   });
 
-  // 3) Verify DeviceAssetStore under `https://connor.github.io/infinity-blade/` keeps canonical `"assets/..."` keys in IDB
+  // 3) Verify DeviceAssetStore under `https://connor.github.io/ebbsworn/` keeps canonical `"assets/..."` keys in IDB
   //    while resolving sync/fetch URLs relative to the app base (`./assets/...`)!
   const { DeviceAssetStore, normalizeAssetPath, resolveRelativeAssetUrl } = await import(
     '../public/js/engine/device_asset_store.js'
@@ -2168,14 +2168,14 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/infini
     );
     Object.defineProperty(globalThis, 'location', {
       configurable: true,
-      value: new URL('https://connor.github.io/infinity-blade/index.html'),
+      value: new URL('https://connor.github.io/ebbsworn/index.html'),
     });
     assert.equal(
-      normalizeAssetPath('https://connor.github.io/infinity-blade/assets/models/equipment/wpn_43.glb?v=37'),
+      normalizeAssetPath('https://connor.github.io/ebbsworn/assets/models/equipment/wpn_43.glb?v=37'),
       'assets/models/equipment/wpn_43.glb'
     );
     assert.equal(
-      normalizeAssetPath('/infinity-blade/assets/ui/icons/wpn_43.webp'),
+      normalizeAssetPath('/ebbsworn/assets/ui/icons/wpn_43.webp'),
       'assets/ui/icons/wpn_43.webp'
     );
     assert.equal(
@@ -2194,7 +2194,7 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/infini
       value: async (u) => {
         fetchedUrls.push(String(u));
         const resolved = new URL(String(u), ghSubpathBase);
-        assert.ok(resolved.pathname.startsWith('/infinity-blade/assets/'));
+        assert.ok(resolved.pathname.startsWith('/ebbsworn/assets/'));
         if (String(u).endsWith('asset_manifest.json')) {
           return new Response(JSON.stringify(idbMetaMap.get('install_state_v1').manifest), { status: 200 });
         }
@@ -2205,16 +2205,16 @@ test('12. Cycle 37 GitHub Pages Subpath Hosting (https://connor.github.io/infini
     const ghStore = new DeviceAssetStore();
     await ghStore.init();
     assert.equal(fetchedUrls[0], './assets/asset_manifest.json', 'refreshManifest() must fetch ./assets/asset_manifest.json relative to subpath base');
-    assert.equal(ghStore.isAssetInstalled('https://connor.github.io/infinity-blade/assets/models/equipment/wpn_43.glb'), true);
+    assert.equal(ghStore.isAssetInstalled('https://connor.github.io/ebbsworn/assets/models/equipment/wpn_43.glb'), true);
     assert.equal(ghStore.resolveAssetUrlSync('assets/ui/title_logo.png'), './assets/ui/title_logo.png');
 
     // Installed asset reads straight from IndexedDB (`0` network fetches)
     const beforeLen = fetchedUrls.length;
-    const hitBuf = await ghStore.fetchArrayBuffer('https://connor.github.io/infinity-blade/assets/models/equipment/wpn_43.glb');
+    const hitBuf = await ghStore.fetchArrayBuffer('https://connor.github.io/ebbsworn/assets/models/equipment/wpn_43.glb');
     assert.equal(hitBuf.byteLength, realGlbBytes.byteLength);
     assert.equal(fetchedUrls.length, beforeLen, 'Installed subpath asset must read directly from IndexedDB');
 
-    // Uninstalled asset fetches `./assets/...` relative to `/infinity-blade/` base URL
+    // Uninstalled asset fetches `./assets/...` relative to `/ebbsworn/` base URL
     await ghStore.fetchArrayBuffer('assets/ui/icons/shd_01.webp');
     assert.equal(fetchedUrls[fetchedUrls.length - 1], './assets/ui/icons/shd_01.webp');
   } finally {

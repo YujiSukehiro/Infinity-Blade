@@ -1,8 +1,8 @@
 {
-  "name": "infinity-blade-ib1-recreation",
+  "name": "ebbsworn",
   "version": "1.4.0",
   "private": true,
-  "description": "Complete 1:1 WebGL2 & iOS Fullscreen PWA / WKWebView recreation of Infinity Blade (2010, v1.0-v1.4)",
+  "description": "Ebbsworn: a WebGL2 swipe-duel game for the browser, iOS fullscreen PWA and WKWebView",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"

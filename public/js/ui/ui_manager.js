@@ -378,7 +378,7 @@ export class UIManager {
     </div>
     <div class="ib-portrait-kicker">CITADEL WIDESCREEN PRESENTATION</div>
     <div class="ib-portrait-title">ROTATE DEVICE TO LANDSCAPE</div>
-    <div class="ib-portrait-sub">Infinity Blade is crafted for widescreen landscape. Rotate your phone horizontally to resume.</div>
+    <div class="ib-portrait-sub">Ebbsworn is made for widescreen landscape. Rotate your phone horizontally to resume.</div>
     <div class="ib-portrait-filigree" aria-hidden="true">
      <span class="ib-portrait-filigree-line"></span>
      <span class="ib-portrait-filigree-gem">❖</span>
@@ -511,7 +511,7 @@ export class UIManager {
   crest.append(outerRing, innerRing, glyph);
   const kicker = doc.createElement("div");
   kicker.className = "ib-loading-kicker";
-  kicker.textContent = "INFINITY BLADE • CITADEL STREAMING";
+  kicker.textContent = "EBBSWORN • SLACK WATER";
   const titleEl = doc.createElement("div");
   titleEl.className = "ib-loading-title";
   titleEl.setAttribute("data-loading-title", "true");

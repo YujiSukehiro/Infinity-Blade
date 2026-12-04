@@ -437,7 +437,7 @@ test("2. UIManager mounts all 14 IB1 screens/views, Store badges, Arena 6-Titan 
   assert.match(ui.modals.el.allHtmlText(), /ib-holo-console-plate/);
 
   ui.showScreen(UI_SCREENS.CREDITS, { endingId: "ENDING_C", subtitle: "THE TRUE AWAKENING" });
-  assert.match(ui.cutscenePlayer.el.allHtmlText(), /ChAIR Entertainment/);
+  assert.match(ui.cutscenePlayer.el.allHtmlText(), /THE PILOT<\/strong> — Odalie Renn/);
 
   ui.showScreen(UI_SCREENS.ARENA_PVP, { subMode: "MP_LOBBY", arenaGold: 1500 });
   assert.match(ui.arenaHUD.el.allHtmlText(), /ib-pvp-titan-grid/);

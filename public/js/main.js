@@ -1802,7 +1802,7 @@ card.style.cssText=
 const title=doc.createElement('div');
 title.style.cssText=
 'font-size:15px;font-weight:900;letter-spacing:0.14em;color:#ffe28c;margin-bottom:8px;';
-title.textContent='INSTALLING INFINITY BLADE TO DEVICE';
+title.textContent='INSTALLING EBBSWORN TO DEVICE';
 subLabel=doc.createElement('div');
 subLabel.style.cssText='font-size:12px;color:#b9c7dc;margin-bottom:16px;line-height:1.45;';
 subLabel.textContent=
@@ -1878,13 +1878,13 @@ if(managePill)this._setTransitionLoadingPill(false);
 }
 async enterTitleScreen({skipSplash=false}={}){const navSeq=++this._enterNodeSeq;
 this._transitionLock=true;
-this._driveLoadingScreen(true,{title:'INFINITY BLADE',subtitle:'PREPARING CITADEL RAMPARTS',progressPct:0,});
+this._driveLoadingScreen(true,{title:'EBBSWORN',subtitle:'SOUNDING THE CAUSEWAY',progressPct:0,});
 try{this._closeAchievementsModal();
 this._gamepadTitleMenuIndex=0;
 this.renderer?._ensureZonePanoramaLoaded?.(this._resolveZoneSkyPanoramaUri('NODE_01'));
 await this._prefetchUrlsParallel([CASTLE_NODES.NODE_01.modelPath,...this._collectKnightLoadoutPaths(null),]);
 if(this._enterNodeSeq!==navSeq)return;
-this._driveLoadingScreen(true,{title:'INFINITY BLADE',subtitle:'STAGING KNIGHT ARMOR & ARENA',progressPct:45,});
+this._driveLoadingScreen(true,{title:'EBBSWORN',subtitle:'LAYING OUT OILSKIN & DECK',progressPct:45,});
 this.phase='TITLE';
 this.combatFSM=null;
 this._prewarmedPrologueTitan=null;
@@ -1904,7 +1904,7 @@ this.renderer.camera.setCombatAnchors([0,0,0.8],[0,0,-2.5]);
 this.renderer.camera.turntableYawDeg=24;
 this.renderer.camera.setState(CAMERA_STATES.CHARACTER_TURNTABLE,{snap:true});
 this.renderer.camera.update(0.001);
-this._driveLoadingScreen(true,{title:'INFINITY BLADE',subtitle:'COMPILING PBR SHADERS',progressPct:85,});
+this._driveLoadingScreen(true,{title:'EBBSWORN',subtitle:'TRIMMING THE LAMP',progressPct:85,});
 await this._finalizeSceneLoadAndWarmGPUAsync();
 this._driveLoadingScreen(false,{progressPct:100});
 const unlockedCount=Object.keys(this.slot.unlockedAchievements||{}).length;

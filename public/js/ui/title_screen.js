@@ -1,7 +1,7 @@
 /**
- * Infinity Blade (2010, v1.0-v1.4) — Screen 01: Boot Splash & Live 3D Title Screen
- * Covers ChAIR -> Epic/Unreal boot splash, live 3D Dark Citadel vista overlay,
- * Tap-to-Start prompt, and Update 1.3 Arena Mode Selector (Solo / Survivor / Multiplayer 1v1).
+ * Ebbsworn — Screen 01: Boot Splash & Live 3D Title Screen
+ * Covers the two-card boot splash, live 3D Garrow Stack vista overlay,
+ * Tap-to-Start prompt, and the Dry Dock Mode Selector (Solo / Survivor / Multiplayer 1v1).
  */
 
 import { buildSaveBackupRowHTML, bindSaveBackupControls } from "./title_options_ui.js";
@@ -70,8 +70,8 @@ export class TitleScreen {
       const crest = this.el?.querySelector("[data-splash-crest]");
       const sub = this.el?.querySelector("[data-splash-sub]");
       if (crest && sub) {
-        crest.textContent = "EPIC GAMES";
-        sub.textContent = "POWERED BY UNREAL TECHNOLOGY";
+        crest.textContent = "THE SEA RETURNS";
+        sub.textContent = "WHAT THE LIGHT HAS TAKEN";
       }
     }, 1350);
 
@@ -92,8 +92,8 @@ export class TitleScreen {
       const splash = doc.createElement("div");
       splash.className = "ib-splash-overlay";
       splash.innerHTML = `
-        <div class="ib-splash-crest" data-splash-crest>ChAIR ENTERTAINMENT</div>
-        <div class="ib-splash-sub" data-splash-sub>A DONALD MUSTARD PRODUCTION</div>
+        <div class="ib-splash-crest" data-splash-crest>EBBSWORN</div>
+        <div class="ib-splash-sub" data-splash-sub>SLACK WATER ON THE VENNAR REACH</div>
       `;
       splash.addEventListener("pointerdown", () => {
         this.audio?.unlockAudio?.();
@@ -141,7 +141,7 @@ export class TitleScreen {
 
     topbar.append(achBtn, rightSlotWrap);
 
-    // Center Chiseled INFINITY BLADE Logo
+    // Center engraved EBBSWORN Logo
     const logo = doc.createElement("img");
     logo.className = "ib-title-logo-img";
     if (
@@ -152,7 +152,7 @@ export class TitleScreen {
     } else {
       logo.src = deviceAssetStore.resolveAssetUrlSync("assets/ui/title_logo.png");
     }
-    logo.alt = "INFINITY BLADE";
+    logo.alt = "EBBSWORN";
 
     // Bottom Tap-to-Start OR Update 1.3 Mode Selector Bar
     const bottomWrap = doc.createElement("div");
