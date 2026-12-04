@@ -5,7 +5,8 @@
  *    including the compact core-glTF storage the installer writes (normalized SHORT rotations, normalized
  *    UNSIGNED_SHORT weights / UVs, 16-bit indices) decoded back to unit quaternions / weights summing to 1;
  *  - cast bodies are the default; ?cast=0 keeps the old modelPath (which stays in the precached pack as the offline fallback);
- *  - cast bodies are on-demand media (asset_manifest onDemand, not the precached files), at most 120 MiB together;
+ *  - cast bodies are on-demand media (asset_manifest onDemand, not the precached files), at most 220 MiB together (19 bodies at
+ *    the 10 MiB real-mesh budget + 10%);
  *  - every cast body declares its weapon (asset.extras.weapons, contract 5.3) and the engine lays the weapon item along it.
  */
 import test from 'node:test';
@@ -100,7 +101,7 @@ test('cast bodies are on-demand media, outside the precached pack (old models st
     bytes += onDemand.get(rel).bytes;
   }
   for (const f of castFoes) if (f.id !== 'hero') assert.ok(files.has(f.modelPath), `${f.id}: fallback ${f.modelPath} precached`);
-  assert.ok(bytes <= 120 * MiB, `on-demand cast bodies ${(bytes / MiB).toFixed(1)} MiB > 120 MiB`);
+  assert.ok(bytes <= 220 * MiB, `on-demand cast bodies ${(bytes / MiB).toFixed(1)} MiB > 220 MiB`);
 });
 
 test('every cast body declares its weapon segment; the weapon item lies along it and drives the blade segment', () => {
@@ -155,4 +156,16 @@ test('a baked-weapon body: no item, trails follow the declared segment, a disarm
   assert.equal(actorHoldsWeapon(body, 'weapon'), true);
   assert.ok(played.length > 0, 'a stagger clip was asked for');
   g.destroy();
+});
+
+test("the starter weapon (wpn_01, Ship's Cutlass) is sized to the hero body's animated cutlass", () => {
+  const P = readGlb(HERO_CAST_BODY.modelPath);
+  const seg = P.weaponDecl?.segments.find((sg) => sg.slot === 'weapon');
+  assert.ok(seg, 'hero body declares its weapon segment');
+  const hand = P.nodes.findIndex((n) => n.name === seg.bone);
+  const grip = computeDeclaredWeaponGrip(P, seg, hand);
+  const gripToTip = Math.hypot(...grip.position.map((g, i) => seg.tip[i] - g));
+  const W = readGlb('assets/models/equipment/wpn_01.glb');
+  const tipY = Math.max(...W.meshes.flatMap((m) => m.primitives.map((pr) => pr.boundsMax?.[1] ?? pr.maxY ?? -Infinity)), W.boundsMax?.[1] ?? -Infinity);
+  assert.ok(Math.abs(tipY - gripToTip) < 0.08, `wpn_01 reaches ${tipY.toFixed(3)} m from the grip, the hero's clips swing ${gripToTip.toFixed(3)} m`);
 });
