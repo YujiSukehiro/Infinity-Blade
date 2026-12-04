@@ -507,6 +507,22 @@ const speed=Number.isFinite(swing.enrageAnimSpeed)
 :clamp((clipDur*apexFrac)/ impactTargetSec,0.38,1.38);
 return{candidates,speed,matchedClipName,apexFrac,chamberFrac,clipDurationSec:clipDur};
 }
+/** Clip time a foe strike clip is at when its blade lands (what _syncFoeStrikeApexAndContact seeks to at contact). */
+export function resolveFoeStrikeApexTime(clipName,clipDur){const dur=Math.max(0.10,Number(clipDur)||0.60);
+const spec=resolveStrikeApexSpec(clipName);
+const rawApex=clipName==='Slash_L2R'&&dur>0.90?0.450:spec.apexFrac;
+return dur*(dur>0.80?rawApex:0.60);
+}
+/**
+ * Playback speed for the foe's strike clip over the active swing window: the clip time still to cover (from where the
+ * wind-up hold left it to the apex the contact seeks to) over the window time left, so the blade arrives at the apex at
+ * contact instead of overshooting and snapping back (long re-timed clips) or jumping forward. Presentation only.
+ */
+export function computeFoeActiveSwingSpeed(clipTimeSec,apexTimeSec,remainingWindowSec,minSpeed=0.15,maxSpeed=2.2){const remainClip=Number(apexTimeSec)-Number(clipTimeSec);
+if(!Number.isFinite(remainClip))return 1.0;
+if(remainClip<=0)return minSpeed;
+return clamp(remainClip/ Math.max(0.05,Number(remainingWindowSec)||0),minSpeed,maxSpeed);
+}
 export function computeFoeWindupClipTime(windupFrac01,clipDur=0.95,chamberFrac=0.270,apexFrac=0.460
 ){const u=clamp(Number(windupFrac01)||0,0.0,1.0);
 const safeDur=Math.max(0.20,Number(clipDur)||0.95);
@@ -2943,12 +2959,10 @@ const tp=[this.combatFoeAnchor[0]-pFwd[0]*this.foeLungeSpring.value,this.combatF
 const tYaw=computeYawFacing(this.combatFoeAnchor,this.combatPlayerAnchor);
 foe.setTransform(tp,Quat.setAxisAngle(Quat.create(),[0,1,0],tYaw),1.0);
 }
-if(foe?.activeAnim&&!foe.animLoop){const spec=resolveStrikeApexSpec(foe.activeAnim.name);
-const dur=Math.max(0.10,foe.activeAnim.duration||0.60);
-const rawApex=
-foe.activeAnim.name==='Slash_L2R'&&dur>0.90?0.450:spec.apexFrac;
-const apexFrac=dur>0.80?rawApex:0.60;
-this._seekActorClipTime(foe,dur*apexFrac);
+if(foe?.activeAnim&&!foe.animLoop){this._seekActorClipTime(foe,resolveFoeStrikeApexTime(foe.activeAnim.name,foe.activeAnim.duration||0.60));
+// the follow-through plays at the clip's own speed again (the active window may have slowed or sped it to the apex)
+if(foe._activeSwingSpeedFor&&Number.isFinite(foe._preActiveSwingSpeed))foe.animSpeed=foe._preActiveSwingSpeed;
+foe._activeSwingSpeedFor=null;
 }
 if(visualHitstopSec>0&&this.renderer?.camera){this.hitstopTimerSec=Math.max(this.hitstopTimerSec,visualHitstopSec);
 this.renderer.camera.hitstopRemaining=Math.max(this.renderer.camera.hitstopRemaining||0,visualHitstopSec
@@ -5830,6 +5844,14 @@ const rawApex=tAnim.name==='Slash_L2R'&&tDur>0.90?0.450:aSpec.apexFrac;
 const tChamberTime=computeFoeWindupClipTime(windupU,tDur,0.270,rawApex);
 this._seekActorClipTime(this.sceneActors.foe,tChamberTime);
 }
+}
+// active swing: retime the strike clip so it reaches its apex exactly when the window closes (contact)
+const swingFoe=this.sceneActors.foe;
+if(isFoeActiveSwing&&curSw&&!isFoePvpRole&&swingFoe?.activeAnim&&!swingFoe.animLoop&&(swingFoe.activeAnim.duration||0)>0.70&&
+swingFoe._activeSwingSpeedFor!==curSw&&!Number.isFinite(curSw.enrageAnimSpeed)){swingFoe._activeSwingSpeedFor=curSw;
+swingFoe._preActiveSwingSpeed=swingFoe.animSpeed;
+swingFoe.animSpeed=computeFoeActiveSwingSpeed(swingFoe.animTime,resolveFoeStrikeApexTime(swingFoe.activeAnim.name,swingFoe.activeAnim.duration),
+this.combatFSM.stateTimerSec);
 }
 const isFoePvpSwinging=
 this.phase==='ARENA_PVP'&&
